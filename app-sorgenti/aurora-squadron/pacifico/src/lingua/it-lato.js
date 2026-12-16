@@ -169,4 +169,16 @@ export default {
   "THE RABAUL WATCH": "LA VEDETTA DI RABAUL",
   "RABAUL, EAST LAGOON": "RABAUL, LAGUNA EST",
   "Fortresses are over Rabaul again: {} of them, with {} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.": "Le Fortress sono di nuovo su Rabaul: {} bombardieri, con {} caccia di copertura. Ogni bombardiere che passa ci costa una pista e una nave. Tieni il cielo sul porto.",
+  // (regole 95) obiettivi propri del lato giapponese
+  "LANDING AT TASSAFARONGA": "SBARCO A TASSAFARONGA",
+  "TASSAFARONGA BEACH, EASTERN ISLAND": "TASSAFARONGA BEACH, EASTERN ISLAND",
+  "Our troop transports have put the first wave into landing craft, and the American batteries and fighters are waiting. Get {} landing craft onto the beach: once the troops are ashore, the airfield falls.": "I nostri trasporti truppe hanno calato la prima ondata nei mezzi da sbarco, e le batterie e i caccia americani aspettano. Porta {} mezzi da sbarco sulla spiaggia: una volta a terra le truppe, il campo cade.",
+  "Get {} landing craft onto the beach": "Porta {} mezzi da sbarco sulla spiaggia",
+  "Finish within {}:{}": "Finisci entro {}:{}",
+  "The American fighters that hunt our convoys take off from Henderson Field. Destroy the {} aircraft parked on the ramp and silence {} of the guns that cover them.": "I caccia americani che danno la caccia ai nostri convogli decollano da Henderson Field. Distruggi i {} aerei parcheggiati sul piazzale e zittisci {} dei cannoni che li coprono.",
+  "Destroy {} parked aircraft": "Distruggi {} aerei parcheggiati",
+  "Six Bettys fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: at least {} of the {} must come back.": "Sei Betty volano su Lunga Roads in pieno giorno e tu sei l'unica scorta. I caccia americani saliranno ad incontrarli: almeno {} su {} devono tornare.",
+  "Keep {} Bettys alive": "Tieni in vita {} Betty",
+  "{} Bettys survive": "{} Betty si salvano",
+  "AIRCRAFT": "AEREI",
 };

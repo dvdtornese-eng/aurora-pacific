@@ -169,4 +169,16 @@ export default {
   "THE RABAUL WATCH": "DIE WACHE VON RABAUL",
   "RABAUL, EAST LAGOON": "RABAUL, OSTLAGUNE",
   "Fortresses are over Rabaul again: {} of them, with {} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.": "Fortresses sind wieder über Rabaul: {} davon, mit {} Jägern als Deckung. Jeder Bomber, der durchkommt, kostet uns eine Piste und ein Schiff. Halte den Himmel über dem Hafen.",
+  // (regole 95) obiettivi propri del lato giapponese
+  "LANDING AT TASSAFARONGA": "LANDUNG BEI TASSAFARONGA",
+  "TASSAFARONGA BEACH, EASTERN ISLAND": "TASSAFARONGA BEACH, EASTERN ISLAND",
+  "Our troop transports have put the first wave into landing craft, and the American batteries and fighters are waiting. Get {} landing craft onto the beach: once the troops are ashore, the airfield falls.": "Unsere Truppentransporter haben die erste Welle in die Landungsboote gesetzt, und die amerikanischen Batterien und Jäger warten. Bring {} Landungsboote an den Strand: Sind die Truppen erst an Land, fällt der Flugplatz.",
+  "Get {} landing craft onto the beach": "Bring {} Landungsboote an den Strand",
+  "Finish within {}:{}": "Fertig in {}:{}",
+  "The American fighters that hunt our convoys take off from Henderson Field. Destroy the {} aircraft parked on the ramp and silence {} of the guns that cover them.": "Die amerikanischen Jäger, die unsere Konvois jagen, starten von Henderson Field. Zerstöre die {} Flugzeuge, die auf dem Vorfeld stehen, und schalte {} der Geschütze aus, die sie decken.",
+  "Destroy {} parked aircraft": "Zerstöre {} geparkte Flugzeuge",
+  "Six Bettys fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: at least {} of the {} must come back.": "Sechs Bettys fliegen bei Tageslicht nach Lunga Roads, und du bist ihre einzige Eskorte. Amerikanische Jäger werden aufsteigen: Mindestens {} von {} müssen zurückkommen.",
+  "Keep {} Bettys alive": "Halte {} Bettys am Leben",
+  "{} Bettys survive": "{} Bettys überleben",
+  "AIRCRAFT": "FLUGZEUGE",
 };
