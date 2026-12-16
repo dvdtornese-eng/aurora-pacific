@@ -245,7 +245,7 @@ const ruote = 1.5;
     if (fase === 'avvicina' && s.rulla) { fase = 'ferma'; tocco = true; await foto('tocco'); await p.waitForTimeout(300); await foto('cavo'); await p.evaluate(() => { window.__ap.fase = 'ferma'; }); }
     if (fase === 'ferma' && s.vel < 0.5 && !ferma) { ferma = true; await foto('fermo'); await p.evaluate(() => window.__volo.impostaVisuale('ala')); await p.waitForTimeout(500); await foto('fermo-ala'); await p.evaluate(() => window.__volo.impostaVisuale('dietro')); }
     if (fase === 'ferma' && s.salute === 100) { fase = 'decolla'; riarmato = true; await foto('riarmato'); await p.evaluate(() => { window.__ap.fase = 'decolla'; }); }
-    if (fase === 'decolla' && !contoFoto && await p.evaluate(() => window.__volo.partita().cataConto > 95)) { contoFoto = true; await foto('conto-catapulta'); }
+    if (fase === 'decolla' && !contoFoto && await p.evaluate(() => window.__volo.partita().cataConto > 88)) { contoFoto = true; await foto('conto-catapulta'); }
     if (fase === 'decolla' && catFoto < 3 && await p.evaluate(() => window.__volo.partita().cata)) { catFoto++; await foto('catapulta-' + catFoto); }
     if (fase === 'decolla' && !s.rulla) { fase = 'sali'; decollo = true; await foto('decollo'); await p.waitForTimeout(800); await foto('decollo-2'); break; }
     if (s.schianti) { ok('nessuno schianto nel ciclo', false, JSON.stringify(s)); break; }

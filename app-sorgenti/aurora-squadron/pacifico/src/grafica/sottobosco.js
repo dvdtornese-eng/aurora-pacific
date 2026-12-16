@@ -11,7 +11,7 @@
 //     qualità: più corta sul telefono. Il tetto di copie è fisso, quando non bastano restano le più vicine.
 // Il tempo del vento lo dà scena.js (VENTO.tempo), lo stesso delle piante.
 import * as THREE from 'three';
-import { quotaSuolo } from '../sim/mondo.js';
+import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 import { VENTO, GLSL_ALFA_LONTANA } from './foglie.js';
 import { vicinoPista } from './terra.js';
 
@@ -125,6 +125,10 @@ export function creaSottobosco(mondo, q, livello = 'media') {
     if (!dentro) return null;
     const M = [], C = [];
     const passo = cfg.passo, nx = Math.ceil(CELLA / passo);
+    // (16/12) le celle si calcolano una volta e restano: se la portaerei passa di qui, in quotaSuolo il suo ponte conta come terra (25 m)
+    // e i ciuffi nascerebbero sul ponte, per sempre. Si calcola con la nave spostata lontano (terra vera soltanto)
+    const naveX = PORTAEREI.x; PORTAEREI.x = 1e7;
+    try {
     for (let a = 0; a < nx; a++) for (let b = 0; b < nx; b++) {
       const gi = ci * nx + a, gj = cj * nx + b;
       const x = x0 + (a + h2(gi, gj, seme)) * passo, z = z0 + (b + h2(gi, gj, seme + 1)) * passo;
@@ -144,6 +148,7 @@ export function creaSottobosco(mondo, q, livello = 'media') {
       col.copy(TINTE[Math.min(3, Math.floor(k))]).lerp(TINTE[Math.min(3, Math.floor(k) + 1)], k % 1).multiplyScalar(1.25 + h2(gi, gj, seme + 10) * 0.5);
       C.push(col.r, col.g, col.b);
     }
+    } finally { PORTAEREI.x = naveX; }
     return M.length ? { n: M.length / 16, M: new Float32Array(M), C: new Float32Array(C), x: x0 + CELLA / 2, z: z0 + CELLA / 2 } : null;
   }
 

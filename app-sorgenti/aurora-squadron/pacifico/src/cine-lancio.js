@@ -33,11 +33,13 @@ export function creaCineLancio({ scena }) {
         scena.cinepresa({ pos: [cx, y + 1.6, cz], mira: [partita.pos[0], partita.pos[1] + 1.4, partita.pos[2]], fov: 42 - 6 * Math.min(1, et / 1.5), scossa: et < 0.8 ? 0.3 : 0.05 });
         return true;
       }
-      // il lancio: l'ufficiale sta a 6 m avanti e 8 m a sinistra dell'aereo; la camera sulla stessa linea, due metri e mezzo oltre di lui
-      // (12,5 m avanti, 16,5 a sinistra, bassa): lui sta in primo piano e l'aereo dietro. Dopo il via la camera si alza un poco
+      // il lancio: l'ufficiale sta a 6 m avanti e 8 m a sinistra dell'aereo. La camera gli sta 4 m dietro, sulla linea aereo-ufficiale, un po'
+      // spostata di lato e all'altezza dei suoi occhi: lui è in primo piano a sinistra, l'aereo dietro. Dopo il via la camera si ferma e
+      // guarda l'aereo che parte (si alza un poco)
       const lento = Math.min(1, Math.max(0, (et - 0.7) / 2));
-      const [cx, cz] = naveInMondo(X + dx * 12.5 - dz * 16.5, Z + dz * 12.5 + dx * 16.5);
-      scena.cinepresa({ pos: [cx, y + 1.5 + 0.9 * lento, cz], mira: [partita.pos[0] - dx * 2 * (1 - lento) , partita.pos[1] + 1.3, partita.pos[2] - dz * 2 * (1 - lento)], fov: 38 - 4 * lento, scossa: et > 0.7 && et < 1.6 ? 0.25 : 0.05 });
+      const [cx, cz] = naveInMondo(X + dx * 6 - dz * 8 + (dx * 6 - dz * 8) * 0.4 + dz * 1.3, Z + dz * 6 + dx * 8 + (dz * 6 + dx * 8) * 0.4 - dx * 1.3);
+      const [ox, oz] = naveInMondo(X + dx * 6 - dz * 8, Z + dz * 6 + dx * 8), m = 0.35 * (1 - lento);   // quanto la mira resta sull'ufficiale
+      scena.cinepresa({ pos: [cx, y + 1.35 + 1.2 * lento, cz], mira: [partita.pos[0] * (1 - m) + ox * m, y + 1.3 + (partita.pos[1] - y - 1.3) * lento, partita.pos[2] * (1 - m) + oz * m], fov: 52 - 12 * lento, scossa: et > 0.7 && et < 1.6 ? 0.25 : 0.05 });
       return true;
     },
   };
