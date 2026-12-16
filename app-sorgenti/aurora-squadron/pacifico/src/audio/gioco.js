@@ -35,6 +35,8 @@ import { CAMPIONI } from '../apertura/campioni-dati.js';
 import { decodifica } from '../suoni.js';
 import { creaPeso } from './peso.js';
 import { creaTerra } from './terra.js';
+import { creaTeatri } from './teatri.js';
+import { cielo as cieloDi } from '../sim/sole.js';
 import { creaPonte } from './ponte.js';
 import { creaCannoni } from './cannoni.js';
 import { TASTO } from '../sim/volo.js';
@@ -146,7 +148,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
+  let terra = null, ponte = null, teatri = null, ambienteAl = 0, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -244,6 +246,9 @@ export function creaAudioGioco(suoni) {
     anelli.gocce = anello(gocce(), [0, 4], mix); anelli.gocce.lp.frequency.value = 6500;
     anelli.sibilo = anello(buf.vento, ciclo('vento'), fuori, 2600); anelli.sibilo.lp.frequency.value = 9000;
     anelli.mare = anello(onda(), [0, 6], fuori, 0, true); anelli.mare.lp.frequency.value = 1800;
+    // (16/12) gli ambienti dei teatri (gabbiani, giungla, vento in quota: audio/teatri.js) e la pioggia sulla lamiera (un rullare grave)
+    teatri = creaTeatri(ctx, fuori);
+    anelli.carlinga = anello(buf.vento, ciclo('vento'), fuori, 150); anelli.carlinga.lp.frequency.value = 700; anelli.carlinga.src.playbackRate.value = 0.55;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
     terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso);
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) {
@@ -974,6 +979,7 @@ export function creaAudioGioco(suoni) {
     porta(N.lp.frequency, (L.cabina ? 110 : 170) + 160 * sulPonte, 0.2);
     porta(N.src.playbackRate, 0.62, 0.3);
     orienta(N, dx / d, dy / d, dz / d, d, L, ctx.currentTime);
+    ambientiTeatro(partita, acceso);
     const A = partita.terreno?.atollo;
     if (!A) { porta(M.g.gain, 0, 0.3); return; }
     const ex = L.x - A.cx, ez = L.z - A.cz, er = Math.hypot(ex, ez) || 1;
@@ -984,6 +990,33 @@ export function creaAudioGioco(suoni) {
     porta(M.g.gain, gm, 0.3);
     porta(M.lp.frequency, L.cabina ? 900 : 1900 * (0.6 + 0.4 * basso), 0.3);
     orienta(M, mx / dm, my / dm, mz / dm, dm, L, ctx.currentTime);
+  }
+  // (16/12) gli ambienti dei teatri: quanto è vicina la terra (isole, in 2D: il riquadro dell'isola) o la cresta della barriera, e a che quota;
+  // gabbiani fino a 500 m, uccelli fino a 350 m, insetti fino a 180 m, vento da 500 m a 2500 m. Ogni 0,2 s basta
+  function ambientiTeatro(partita, acceso) {
+    if (!teatri) return;
+    const t = ctx.currentTime; if (t - ambienteAl < 0.2) return; ambienteAl = t;
+    if (muto || !(acceso || partita.rulla)) { teatri.zitto(); return; }
+    const T = partita.terreno, y = L.y;
+    let dTerra = Infinity, dGiungla = Infinity;
+    for (const i of T?.isole || []) {
+      const b = i.box; if (!b) continue;
+      const d = Math.hypot(Math.max(b.x0 - L.x, 0, L.x - b.x1), Math.max(b.z0 - L.z, 0, L.z - b.z1));
+      if (d < dTerra) dTerra = d;
+      if ((i.giungla || (T.teatro === 1 && i.nemica)) && d < dGiungla) dGiungla = d;
+    }
+    const A = T?.atollo, dCresta = A && !A.assente ? Math.abs(Math.hypot(L.x - A.cx, L.z - A.cz) - A.r) : Infinity;
+    const prox = (d, r) => { const x = lim(1 - d / r, 0, 1); return x * x * (3 - 2 * x); };
+    const sotto = (alt, k) => lim(1 - (y - k) / alt, 0, 1);
+    let notte = false;
+    if (partita.progCielo) { const ora = cieloDi(partita.progCielo, partita.passo / 60).ora; notte = ora < 5.5 || ora > 19.5; }
+    const giungla = prox(dGiungla, 800);
+    teatri.aggiorna({
+      gabbiani: Math.max(prox(dTerra, 1300), prox(dCresta, 1000)) * sotto(460, 40),
+      uccelli: Math.max(giungla, 0.35 * prox(dTerra, 900)) * sotto(310, 40),
+      insetti: Math.max(giungla, 0.2 * prox(dTerra, 500)) * sotto(160, 20),
+      giungla: giungla > 0.05, notte, vento: lim((y - 500) / 2000, 0, 1), cabina: L.cabina, tempesta: tempo.pioggia,
+    });
   }
   const _u = [0, 0, 0];
   function altriAerei(partita, acceso) {
@@ -1094,6 +1127,7 @@ export function creaAudioGioco(suoni) {
       porta(anelli.gocce.g.gain, muto ? 0 : (L.cabina ? 0.12 : 0.07) * p, 0.4);
       porta(anelli.gocce.src.playbackRate, 0.85 + 0.3 * p, 0.4);
       porta(anelli.sibilo.g.gain, muto ? 0 : 0.2 * p * p, 0.4);
+      porta(anelli.carlinga.g.gain, muto ? 0 : (L.cabina ? 0.2 : 0.04) * p, 0.4);   // la pioggia sulla lamiera: un rullare grave, forte solo da dentro
     },
     // il tuono (forza 0..1, già in ritardo dal lampo: lo manda scena.tuono()): da vicino un colpo secco, poi un rombo che rotola; da lontano solo
     // il rombo. Dalla cabina arriva più cupo (il tettuccio)
