@@ -382,10 +382,16 @@ const tintaAsso = hex => { let c = LIVREE.get(hex); if (!c) LIVREE.set(hex, c = 
 // (16/12) una bruciatura a bordo irregolare: un disco il cui raggio ondeggia (da 0,6 a 1,0), in 14 punti, più un anello esterno
 // più chiaro-trasparente (il colore dei vertici fa da alfa: l'orlo sfuma)
 function geometriaBruciatura() {
-  const N = 14, pos = [0, 0, 0], col = [1, 1, 1, 1], ind = [];
+  // al centro il foro annerito (colore scuro, pieno), intorno un anello di lamiera piegata e lucida (grigio chiaro, irregolare,
+  // con l'orlo che sfuma): il bordo chiaro si legge anche su uno scafo scuro
+  const N = 14, pos = [0, 0, 0], col = [0.03, 0.025, 0.02, 1], ind = [];
   let semi = 5; const rnd = () => (semi = (semi * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < N; i++) { const a = i / N * 6.283, r = 0.55 + rnd() * 0.45; pos.push(Math.cos(a) * r, Math.sin(a) * r, 0); col.push(1, 1, 1, 0.55); }
-  for (let i = 0; i < N; i++) ind.push(0, 1 + i, 1 + (i + 1) % N);
+  for (let i = 0; i < N; i++) { const a = i / N * 6.283, r = 0.38 + rnd() * 0.18; pos.push(Math.cos(a) * r, Math.sin(a) * r, 0); col.push(0.04, 0.03, 0.025, 1); }
+  for (let i = 0; i < N; i++) { const a = (i + 0.4) / N * 6.283, r = 0.8 + rnd() * 0.45; pos.push(Math.cos(a) * r, Math.sin(a) * r, 0); col.push(0.62, 0.58, 0.52, 0.15); }
+  for (let i = 0; i < N; i++) {
+    const a = 1 + i, b = 1 + (i + 1) % N, c = 1 + N + i, d = 1 + N + (i + 1) % N;
+    ind.push(0, a, b, a, c, b, b, c, d);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(ind);
   return g;
@@ -579,29 +585,52 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // (segue la sua posa). Si disegnano solo quelle vive e vicine; una chiamata di disegno sola
   const MAXFN = 120;
   const foriNave = new THREE.InstancedMesh(geometriaBruciatura(),
-    new THREE.MeshBasicMaterial({ color: 0x7a2c0a, vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAXFN);
+    new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAXFN);
   foriNave.count = 0; foriNave.frustumCulled = false; foriNave.renderOrder = 2; scena.add(foriNave); ritaglio.segui(foriNave);
   // dove cade un colpo sullo scafo: un raggio contro il modello della nave (una volta sola per foro, poi si ricorda). Il foro
   // sta ATTACCATO alla lamiera, con la sua normale; se il raggio non trova niente (nessun modello vero) il foro non si disegna
   const raggio = new THREE.Raycaster(), matRaggio = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), ricordaFori = new Map(), puntaR = new THREE.Vector3(), dirR = new THREE.Vector3();
+  const quotaPonte = new Map();   // per modello: la quota del ponte scoperto (il piano orizzontale più basso lungo la mezzeria)
+  const trovaPonte = (nm, malla, T) => {
+    if (quotaPonte.has(nm)) return quotaPonte.get(nm);
+    const q = [];
+    for (let i = 0; i < 16; i++) {
+      raggio.set(puntaR.set(((i % 3) - 1) * 1.2, 80, (i / 15 - 0.5) * 0.8 * T.lungo), dirR.set(0, -1, 0));
+      const h = raggio.intersectObject(malla, false)[0];
+      if (h && h.face && h.face.normal.y > 0.85) q.push(h.point.y);
+    }
+    q.sort((a, b) => a - b);
+    const y = q.length ? q[Math.floor(q.length * 0.3)] : null;   // il 30º percentile: sotto cannoni, torri e sovrastrutture
+    quotaPonte.set(nm, y);
+    return y;
+  };
+  // Il foro si cerca fino a 8 volte: sul fianco vale solo una lamiera quasi verticale (non un cannone), sul ponte solo un piano
+  // orizzontale alla quota del ponte (non il tetto di una sovrastruttura)
   const postoForo = (nm, geo, k, j, T, W) => {
     const chiave = nm + ':' + k + ':' + j;
     if (ricordaFori.has(chiave)) return ricordaFori.get(chiave);
+    const malla = new THREE.Mesh(geo, matRaggio), flanco = j % 2 === 0, ponte = flanco ? null : trovaPonte(nm, malla, T);
     let r = null;
-    const flanco = j % 2 === 0, lato = caso01(k + 3, j) < 0.5 ? -1 : 1, u = (caso01(k, j) - 0.5) * 0.7 * T.lungo;
-    if (flanco) { puntaR.set(lato * (W + 40), 3 + caso01(k + 7, j) * 5, u); dirR.set(-lato, 0, 0); }
-    else { puntaR.set((caso01(k + 5, j) - 0.5) * W * 1.2, 80, u); dirR.set(0, -1, 0); }
-    raggio.set(puntaR, dirR);
-    const malla = new THREE.Mesh(geo, matRaggio);
-    const colpi = raggio.intersectObject(malla, false);
-    if (colpi.length) {
-      const c = colpi[0], nn = c.face ? c.face.normal.clone() : new THREE.Vector3(0, 1, 0);
-      if (nn.dot(dirR) > 0) nn.negate();   // la normale guarda verso chi spara
-      r = { p: c.point.clone().addScaledVector(nn, 0.12), n: nn };
+    for (let t = 0; t < 8 && !r; t++) {
+      const lato = caso01(k + 3, j + t * 7) < 0.5 ? -1 : 1, u = (caso01(k + t, j) - 0.5) * 0.7 * T.lungo;
+      if (flanco) { puntaR.set(lato * (W + 40), 2.5 + caso01(k + 7, j + t) * 5, u); dirR.set(-lato, 0, 0); }
+      else if (ponte === null) break;
+      else { puntaR.set((caso01(k + 5, j + t) - 0.5) * W * 0.9, 80, u); dirR.set(0, -1, 0); }
+      raggio.set(puntaR, dirR);
+      const c = raggio.intersectObject(malla, false)[0];
+      if (!c || !c.face) continue;
+      const nn = c.face.normal.clone();
+      if (nn.dot(dirR) > 0) nn.negate();
+      if (flanco ? (Math.abs(nn.x) < 0.6 || Math.abs(nn.y) > 0.65) : (nn.y < 0.85 || Math.abs(c.point.y - ponte) > 1.2)) continue;
+      r = { p: c.point.clone().addScaledVector(nn, 0.1), n: nn };
     }
     ricordaFori.set(chiave, r);
     return r;
   };
+  // il bagliore di brace nei fori freschi (gli ultimi due colpi, per 30 s): un disco arancio additivo che pulsa
+  const bragia = new THREE.InstancedMesh(new THREE.CircleGeometry(0.55, 10),
+    new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 40);
+  bragia.count = 0; bragia.frustumCulled = false; bragia.renderOrder = 3; scena.add(bragia); ritaglio.segui(bragia);
   const mLoc = new THREE.Object3D(), qLoc = new THREE.Quaternion(), zLoc = new THREE.Vector3(0, 0, 1), mFor = new THREE.Matrix4(), PONTE = [22, 10, 7, 8];   // quota del ponte per tipo di nave
   const caso01 = (a, b) => { const q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q); };
   const gente = [];   // { x, z, vx, vz, da (passo), raft, fase }
@@ -1045,7 +1074,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     for (const im of terra.mezzi) im.instanceMatrix.needsUpdate = true;
 
     // ---- navi: avanzano lungo la rotta (interpolate tra due passi) e lasciano la scia ----
-    let nscie = 0, nschiume = 0, nolio = 0, nfori = 0;   // (nscie: solo la portaerei ferma, vedi sotto)
+    let nscie = 0, nschiume = 0, nolio = 0, nfori = 0, nbragia = 0;   // (nscie: solo la portaerei ferma, vedi sotto)
     const usate = new Map(), usateL = new Map(), usateS = [0, 0, 0, 0];
     s.navi.forEach((n, k) => {
       const T = TIPI_NAVE[n.tipo];
@@ -1104,6 +1133,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       if (im) im.setMatrixAt(i, d.matrix); else eroe.disegna(d.matrix, dt, eff, fumaOra);
       // (16/12) danni progressivi: un foro annerito per ogni colpo (a turno sul fianco e sul ponte) e, dal secondo colpo, incendi
       // fissi sul ponte con un nastro di fumo continuo ciascuno; più si è danneggiata, più fuma e scura
+      if (n.danni !== n._dv) { n._dv = n.danni; n._tD = tempo; }   // quando è arrivato l'ultimo colpo (per la brace)
       if (n.vivo && n.danni > 0 && im && dxn * dxn + dzn * dzn < 2500 * 2500) {
         const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1)), W = LARGO_NAVE[n.tipo] / 2;
         for (let j = 0; j < Math.min(10, n.danni) && nfori < MAXFN; j++) {
@@ -1114,6 +1144,12 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
           mLoc.position.copy(P.p); mLoc.quaternion.copy(qLoc); mLoc.rotateZ(caso01(k + 17, j) * 6.28);
           mLoc.scale.set(r * (0.8 + caso01(k, j + 21) * 0.6), r, r); mLoc.updateMatrix();
           foriNave.setMatrixAt(nfori++, mFor.multiplyMatrices(d.matrix, mLoc.matrix));
+          // brace: solo i due colpi più recenti, finché hanno meno di 30 s; pulsa e si spegne piano
+          if (j >= n.danni - 2 && nbragia < 40 && tempo - n._tD < 30) {
+            const spegni = 1 - (tempo - n._tD) / 30, pulsa = 0.75 + 0.25 * Math.sin(tempo * 7 + j * 2 + k);
+            mLoc.position.addScaledVector(P.n, 0.08); mLoc.scale.setScalar(r * 0.6 * spegni * pulsa + 0.2);
+            mLoc.updateMatrix(); bragia.setMatrixAt(nbragia++, mFor.multiplyMatrices(d.matrix, mLoc.matrix));
+          }
         }
         const nf = Math.min(3, Math.ceil(n.danni / 3));
         if (!n.fuochiD) n.fuochiD = [{}, {}, {}];
@@ -1218,6 +1254,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       naufraghi.setMatrixAt(ng, d.matrix); naufraghi.setColorAt(ng++, o.raft ? COL_ZATTERA : o.gil ? COL_GIUBBOTTO : COL_MARINAIO);
     }
     naufraghi.count = ng; naufraghi.instanceMatrix.needsUpdate = true; if (naufraghi.instanceColor) naufraghi.instanceColor.needsUpdate = true;
+    bragia.count = nbragia; bragia.visible = nbragia > 0; bragia.instanceMatrix.needsUpdate = true;
     foriNave.count = nfori; foriNave.visible = nfori > 0; foriNave.instanceMatrix.needsUpdate = true;
     chiazze.count = nolio; chiazze.visible = nolio > 0; chiazze.instanceMatrix.needsUpdate = true;
     scie.count = nscie; scie.visible = nscie > 0; scie.instanceMatrix.needsUpdate = true;
