@@ -120,7 +120,7 @@ console.log('l\'appontaggio vero, con la fisica del ponte');
   const avvicina = (s, pend, oltre) => {
     const g = pista(s), d = (g.p.ax - s.pos[0]) * g.ux + (g.p.az - s.pos[2]) * g.uz, lat = -(s.pos[0] - g.p.ax) * g.uz + (s.pos[2] - g.p.az) * g.ux;
     const hc = s.pos[1] - (g.p.quota + RUOTE), voluta = clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
-    const rot = s.dir[0] * g.uz - s.dir[2] * g.ux, voluta2 = clamp(0.004 * lat, -0.12, 0.12);
+    const rot = s.dir[0] * g.uz - s.dir[2] * g.ux, voluta2 = clamp(0.012 * lat, -0.12, 0.12);
     return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
   };
   const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });
@@ -129,6 +129,7 @@ console.log('l\'appontaggio vero, con la fisica del ponte');
   const g = pista(s), dist = 1400, oltre = 66, lat = 0;
   { const a = atan2(-g.ux, -g.uz); s.pos = [g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat]; s.q = [cos(a / 2), 0, sen(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [g.ux, 0, g.uz]; s.vel = 62; }
   s.salute = 40; s.cartucce = 100; s.carb = 0.4;
+  s.vento = { vx: 0, vz: 0, forza: 0 };   // (regole 56) col vento la nave vira per mettersi controvento e la linea si sposta: qui si prova il ponte, non il vento
   const tutti = new Set(), t0 = s.passo; let bonus = -1, onda2 = -1;
   for (let i = 0; i < 60 * 80 && onda2 < 0 && s.finitoAl < 0; i++) {
     s.invulnerabileFino = 1e9;
