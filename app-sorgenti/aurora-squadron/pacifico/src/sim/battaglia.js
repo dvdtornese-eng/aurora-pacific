@@ -73,6 +73,8 @@ export const BATTAGLIA = {
   // arrivano a pelo d'acqua (`quota`, m) e a `sgancio` metri lanciano un siluro (`velSiluro` m/s, vive `vitaSiluro` passi)
   // puntato dove sarà la nave; G3M in formazione che la bombardano dall'alto (un'incursione con `nave`). `danno` per
   // siluro e per bomba sullo scafo, su una salute di 100. I cannoni della nave sparano agli attaccanti vicini.
+  // (regole 71) bombardieri in picchiata (SBD): arrivano ad alta quota, a `inizio` m dalla nave puntano giù, sganciano a `sgancio` m di quota
+  picchiata: { quota: 1700, vel: 72, inizio: 2100, velPic: 108, sgancio: 420, bombe: 2 },
   flotta: { salute: 100, quota: 30, vel: 74, sgancio: 950, velSiluro: 22, vitaSiluro: 3300, dannoSiluro: 34, dannoBomba: 6,
     cannoni: { portata: 1000, cadenza: 8, probabilita: 0.01 } },
   // (2/12) nel dogfight, dove la battaglia di sfondo non c'è: ogni tanto una V di tre B-17 attraversa l'arena in alto,
@@ -552,6 +554,9 @@ function pilota(s, a) {
   } else if (a.siluro) {
     vVoluta = pilotaSiluro(s, a, D);
     if (a.via) return;
+  } else if (a.picchia) {
+    vVoluta = pilotaPicchiata(s, a, D);
+    if (a.via) return;
   } else if (a.ruolo === 1 && a.incursione) {
     // bombardiere dell'incursione: verso l'obiettivo tenendo il suo posto nella formazione (spostato di lato come nel
     // cuneo, ristretto un po'); sopra sgancia una bomba ogni mezzo secondo, finite le bombe torna alla sua base.
@@ -640,7 +645,7 @@ function pilota(s, a) {
   const avanti = Math.max(quotaSolida(s.terreno, a.x + a.fx * a.vel * 2.5, a.z + a.fz * a.vel * 2.5), quotaSolida(s.terreno, a.x, a.z));
   const lD = Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]) || 1;
   D[0] /= lD; D[1] /= lD; D[2] /= lD;
-  const franco = a.siluro ? 12 : 110;   // gli aerosiluranti volano a pelo d'acqua
+  const franco = a.siluro || (a.picchia && !a.aCasa) ? 12 : 110;   // gli aerosiluranti volano a pelo d'acqua
   if (a.y - avanti < franco) D[1] = Math.max(D[1], (franco - (a.y - avanti)) / 60);
   if (a.y > 2000) D[1] = Math.min(D[1], -0.2);
   const ax = a.x - AREA.cx, az = a.z - AREA.cz, da = Math.sqrt(ax * ax + az * az);
@@ -766,6 +771,45 @@ export function siluranteMissione(s, o) {
   }
   s.incursioni++;
   s.eventi.push('siluranti');
+}
+
+// (regole 71) i bombardieri in picchiata (SBD) sulla portaerei amica, in contemporanea con gli aerosiluranti come a Midway: `n`
+// aerei entrano dal bordo dell'arena in alto, a un'altra direzione dei siluranti
+export function picchiataMissione(s, o) {
+  const A = s.arena, F = BATTAGLIA.picchiata, [ux, uz] = versoCaso(s), r = A.raggio + 600;
+  for (let k = 0; k < o.n; k++) {
+    const lato = (k - (o.n - 1) / 2) * 90, dietro = k * 55;
+    const x = A.cx + ux * (r + dietro) - uz * lato, z = A.cz + uz * (r + dietro) + ux * lato;
+    const a = nuovoAereo(s, GIAPPONE, 6, 1, x, F.quota + (k & 1) * 60, z, -ux, -uz);
+    a.missione = 1; a.picchia = 1; a.incursione = 1; a.capo = -1; a.vel = F.vel; a.nave = 1;
+    a.casaX = A.cx + ux * (A.raggio + 4500); a.casaZ = A.cz + uz * (A.raggio + 4500);
+    s.stormo.push(a);
+  }
+  s.incursioni++;
+  s.eventi.push('incursione');
+}
+
+// un bombardiere in picchiata: alla quota di arrivo verso la nave; a `inizio` m (in orizzontale) punta il muso giù e accelera, a
+// `sgancio` m di quota lascia le bombe sulla nave e rimette il muso su, poi esce dritto verso casa. Restituisce la velocità voluta
+function pilotaPicchiata(s, a, D) {
+  const F = BATTAGLIA.picchiata, P = PORTAEREI;
+  if (a.aCasa) {
+    const dx = a.casaX - a.x, dz = a.casaZ - a.z, dO = Math.sqrt(dx * dx + dz * dz) || 1;
+    D[0] = dx / dO; D[2] = dz / dO; D[1] = a.y < 450 ? 0.5 : (900 - a.y) / 600;
+    const A = s.arena, ex = a.x - A.cx, ez = a.z - A.cz;
+    if (ex * ex + ez * ez > (A.raggio + 1800) * (A.raggio + 1800) || dO < 400) a.via = 1;
+    return F.velPic;
+  }
+  const dx = P.x - a.x, dz = P.z - a.z, dO = Math.sqrt(dx * dx + dz * dz) || 1;
+  D[0] = dx / dO; D[2] = dz / dO;
+  if (!a.pic && dO < F.inizio) a.pic = 1;
+  if (!a.pic) { D[1] = (F.quota - a.y) / 300; return F.vel; }
+  D[1] = -Math.min(1.6, Math.max(0.15, (a.y - P.quota) / Math.max(dO, 150)));
+  if (a.y < F.sgancio || dO < 160) {
+    for (let k = 0; k < F.bombe; k++) sgancia(s, a, a.x + (k - 0.5) * 18, a.z);
+    a.aCasa = 1;
+  }
+  return F.velPic;
 }
 
 // un aerosilurante: verso la portaerei a pelo d'acqua; a `sgancio` metri, col muso girato verso di lei, lancia il siluro

@@ -102,8 +102,11 @@ for (const id of SOLO) {
   // un nemico davanti al muso, per vedere com'è vestito
   for (let k = 0; k < 60 && !(await p.evaluate(() => window.__volo.partita().zeri.length)); k++) await p.waitForTimeout(1000);
   await p.evaluate(() => { window.__tieni = setInterval(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9;
-    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = 0; } }); }, 10); });
-  if (process.env.MODELLO) await p.evaluate(m => { window.__M = +m; }, process.env.MODELLO);   // MODELLO=5: i nemici sono G3M (visti dal Giappone: B-17)
+    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = +(window.__ID || 0); if (k !== 0) z.vivo = 0; else {   // MODELLO: l'aereo nemico fermo davanti, il giocatore gli vola accanto a 30 m (foto da vicino)
+      if (!window.__B) window.__B = [s.pos[0], s.pos[1], s.pos[2]];
+      z.x = window.__B[0]; z.y = window.__B[1]; z.z = window.__B[2]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.bancata = 0; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel;
+      s.pos[0] = z.x - s.dir[0] * 85 + s.dir[2] * 30; s.pos[1] = z.y + 22; s.pos[2] = z.z - s.dir[2] * 85 - s.dir[0] * 30; } }}); }, 10); });
+  if (process.env.MODELLO) await p.evaluate(([m, i]) => { window.__M = +m; window.__ID = +i; }, [process.env.MODELLO, process.env.ID || 0]);   // MODELLO=5: i nemici sono G3M (visti dal Giappone: B-17)
   await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/${nome}-${id}-5-nemico.png` });
   await p.context().close();
 }

@@ -4,9 +4,22 @@
 // id e stelle): cambiano nome, testo e luogo, scritti qui per tipo di missione (caccia, incursione, misto, scorta, flotta, attacco)
 // con i numeri veri di ogni missione. `applicaLato(si)` riscrive i testi in MISSIONI; con `false` rimette gli originali. Solo testi:
 // niente di ciò che si conta nella simulazione e nel registro cambia.
-import { MISSIONI } from './sim/missioni.js';
+import { MISSIONI, CAPITOLI } from './sim/missioni.js';
 
 const ORIG = new Map();
+// le dieci operazioni vissute dal Giappone (nome e testo): stessa campagna, vista dall'altra parte
+const OPERAZIONI = [null,
+  { nome: 'DAWN PATROL', testo: 'June 1942. The American carriers are somewhere north-east of the atoll. First patrols, first contacts.' },
+  { nome: 'THE LONG WAVE', testo: 'The enemy has found our anchorage. Their bombers and Grummans come in waves: the fleet and the runways must hold.' },
+  { nome: 'FLAK ALLEY', testo: 'Their guns have learned to hit back. Our strikes now face real anti-aircraft fire.' },
+  { nome: 'SEA LANES', testo: 'Convoys feed the American advance. Cut the sea lanes, one hull at a time.' },
+  { nome: 'HAWK SQUADRONS', testo: 'Their elite units are in the air. Hard difficulty from here on, and an ace with a name.' },
+  { nome: 'THE AIRFIELDS', testo: 'Take the war to their runways: aircraft on the ramp, guns on the perimeter.' },
+  { nome: 'CARRIER HUNT', testo: 'Find the American flat-tops. Without them there is no second wave.' },
+  { nome: 'STORM FRONT', testo: 'Fighters, bombers and ships all at once. Fewer breaks, bigger numbers.' },
+  { nome: 'BLACK SKY', testo: 'The sky fills with smoke and black tails. The enemy is throwing everything in.' },
+  { nome: 'THE LAST OPERATION', testo: 'Everything that is left, on both sides. The fleet is decided here.' },
+];
 const tipoDi = m => m.attacco ? 'A' : m.eventi.some(e => e.tipo === 'flotta') ? 'F' : m.eventi.some(e => e.tipo === 'scorta') ? 'S'
   : m.eventi.some(e => e.tipo === 'incursione') ? (m.ondate.length ? 'M' : 'I') : 'C';
 // i nomi legati a una fazione (un asso, un bombardiere) si cambiano; gli altri restano
@@ -61,6 +74,11 @@ function testoGiap(m, i, t) {
 }
 
 export function applicaLato(si) {
+  for (const c of CAPITOLI) {
+    if (!ORIG.has('cap' + c.id)) ORIG.set('cap' + c.id, { nome: c.nome, testo: c.testo });
+    const o = ORIG.get('cap' + c.id), g = OPERAZIONI[c.id];
+    c.nome = si && g ? g.nome : o.nome; c.testo = si && g ? g.testo : o.testo;
+  }
   MISSIONI.forEach((m, i) => {
     if (!ORIG.has(m.id)) ORIG.set(m.id, { nome: m.nome, testo: m.testo, zona: m.zona });
     const o = ORIG.get(m.id);

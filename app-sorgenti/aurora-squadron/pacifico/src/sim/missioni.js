@@ -33,7 +33,8 @@
 //               'cannoni' (almeno n postazioni distrutte), 'ordigni' (D1: al massimo n bombe e razzi usati)
 // La missione finisce quando ogni obiettivo è deciso: riuscita se sono tutti fatti, fallita appena uno non si può più fare.
 
-import { incursioneMissione, cacciaMissione, scortaMissione, siluranteMissione, creaFlotta } from './battaglia.js';
+import { incursioneMissione, cacciaMissione, scortaMissione, siluranteMissione, picchiataMissione, creaFlotta } from './battaglia.js';
+import { giapponese } from '../lato.js';
 import { GIAPPONE } from '../squadre.js';
 import { ARENA } from './mondo.js';
 import { STATO } from './nemici.js';
@@ -249,7 +250,11 @@ function lancia(s, e) {
   if (e.tipo === 'incursione') incursioneMissione(s, e);
   else if (e.tipo === 'caccia') cacciaMissione(s, e);
   else if (e.tipo === 'flotta') creaFlotta(s);               // (42) la portaerei amica da difendere
-  else if (e.tipo === 'siluranti') siluranteMissione(s, e);  // (42) aerosiluranti B5N sulla portaerei
+  else if (e.tipo === 'siluranti') {
+    siluranteMissione(s, e);  // (42) aerosiluranti B5N sulla portaerei
+    // (regole 71) dalla parte del Giappone la difesa della flotta è come a Midway: con i siluranti americani arrivano insieme gli SBD in picchiata
+    if (giapponese(s.aereo) && s.nave) picchiataMissione(s, { n: Math.max(2, Math.ceil(e.n * 0.7)) });
+  }
   else if (e.tipo === 'scorta') { scortaMissione(s, e); s.mis.scortaFine = s.passo + e.durata * HZ; s.mis.b17 = 3; }
 }
 
