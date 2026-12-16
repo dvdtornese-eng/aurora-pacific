@@ -37,6 +37,8 @@ import { creaPeso } from './peso.js';
 import { creaTerra } from './terra.js';
 import { creaTeatri } from './teatri.js';
 import { creaImpatti } from './impatti.js';
+import { creaFirma, MOTORE_AEREO, MOTORE_MODELLO } from './motori-firma.js';
+import { MODELLI_BATTAGLIA } from '../sim/battaglia.js';
 import { cielo as cieloDi } from '../sim/sole.js';
 import { creaPonte } from './ponte.js';
 import { creaCannoni } from './cannoni.js';
@@ -115,7 +117,9 @@ const MOTORE_NEMICO = {
   caccia: { lontano: 1400, ref: 70, g: 'zero' }, bombardiere: { lontano: 2600, ref: 220, g: 'bombardiere' },
   bimotore: { lontano: 2200, ref: 150, g: 'bimotore' }, attacco: { lontano: 1700, ref: 90, g: 'attacco' },
 };
-const tipoMotore = (a, tipo) => a.m === 'g3m' ? 'bimotore' : (a.m === 'b5n' || a.m === 'd3a') ? 'attacco' : tipo;
+// (16/12) a.m è l'indice in MODELLI_BATTAGLIA (sim/battaglia.js), non il nome: prima il confronto con 'g3m' non scattava mai
+const modelloDi = a => (typeof a.m === 'number' ? MODELLI_BATTAGLIA[a.m] : a.m);
+const tipoMotore = (a, tipo) => { const m = modelloDi(a); return m === 'g3m' ? 'bimotore' : (m === 'b5n' || m === 'd3a') ? 'attacco' : tipo; };
 const PROFILO_BASE = { tono: 1, sub: 1, chiaro: 1, galoppo: 1 };
 // i tre suoni dei gruppi di voci: quante insieme al massimo (oltre, la più vecchia sfuma)
 const VOCI = { armi: 12, nemici: 14, scoppi: 12, colpi: 6, passaggi: 2, radio: 2, ambiente: 4 };
@@ -149,7 +153,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1, dipVoce = null, uscitaRadio = null, dipFino = 0;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, teatri = null, impatti = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
+  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -856,6 +860,10 @@ export function creaAudioGioco(suoni) {
     const buco = adesso < tosseFino ? 0.3 : 1;
     const forte = acceso ? G.motore * (0.72 + 0.45 * giri) * (L.cabina ? 1.1 : 1) * ruvido * buco : 0;
     const chiaro = (L.cabina ? 2400 + 2200 * giri : 4200 + 7500 * giri) * P.chiaro;
+    // (16/12) la firma del motore: scoppio dei cilindri, grumo dei radiali, pale, sibilo del V12 (audio/motori-firma.js), sopra i campioni
+    { const chiave = MOTORE_AEREO[partita.aereo] || 'merlin';
+      if (!firmaIo || firmaIo.tipo !== chiave) { firmaIo?.fine(); firmaIo = creaFirma(ctx, mix, chiave); }
+      firmaIo.imposta(giri, acceso ? forte * 0.2 : 0); }
     const Mo = anelli;
     // il galoppo del minimo: un'onda lenta sul volume, forte da fermi, sparita già a mezzo gas
     const galoppo = acceso ? forte * 0.32 * P.galoppo * Math.pow(lim(1 - giri * 2, 0, 1), 1.5) : 0;
@@ -941,6 +949,7 @@ export function creaAudioGioco(suoni) {
     for (const z of partita.zeri || []) if (z.vivo && z.asso) strato = 'asso';
     for (const z of partita.zeri || []) if (z.vivo && z.boss) strato = 'boss';
     for (const a of partita.stormo || []) if (a.vivo && a.boss) strato = 'boss';
+    for (const n of partita.navi || []) if (n.vivo && n.boss) strato = 'boss';   // (regole 90) la corazzata del boss
     suoni.stratoMusica?.(partita.finitoAl >= 0 ? null : strato);
     suoni.intensita?.(intensita);
     ambienti(partita, acceso);
@@ -1118,7 +1127,7 @@ export function creaAudioGioco(suoni) {
       const A = slot.a;
       const MN = MOTORE_NEMICO[slot.tipo];
       const lontano = MN.lontano;
-      if (!a || d > lontano) { porta(A.g.gain, 0, 0.3); slot.chi = null; return; }
+      if (!a || d > lontano) { porta(A.g.gain, 0, 0.3); slot.chi = null; for (const k in slot.firme || {}) slot.firme[k].imposta(0.8, 0); return; }
       const ux = (a.x - L.x) / (d || 1), uy = (a.y - L.y) / (d || 1), uz = (a.z - L.z) / (d || 1);
       _u[0] = ux; _u[1] = uy; _u[2] = uz;
       const v = a.vel || 0;
@@ -1131,6 +1140,12 @@ export function creaAudioGioco(suoni) {
       slot.chi = a.id ?? a;
       porta(A.g.gain, g, cambio ? 0.25 : 0.06);
       porta(A.src.playbackRate, slot.tono * doppler, cambio ? 0.2 : 0.05);
+      { // la firma del motore di chi sta passando (modello → motore e quanti): una voce per tipo, solo quella giusta suona
+        const [tm, nm] = MOTORE_MODELLO[modelloDi(a)] || (slot.tipo === 'bombardiere' ? ['r1820', 4] : slot.tipo === 'bimotore' ? ['kinsei', 2] : slot.squadra === 'U' ? ['merlin', 1] : ['sakae', 1]);
+        const kf = `${tm}${nm}`; slot.firme = slot.firme || {};
+        if (!slot.firme[kf]) slot.firme[kf] = creaFirma(ctx, A.lp, tm, nm);
+        for (const k in slot.firme) slot.firme[k].imposta(k === kf ? 0.8 + Math.min(0.3, (v - 60) / 200) : 0.8, k === kf ? 0.2 : 0, doppler);
+      }
       porta(A.lp.frequency, filtroAria(d), 0.1);
       orienta(A, ux, uy, uz, d, L, ctx.currentTime);
     });
@@ -1146,7 +1161,8 @@ export function creaAudioGioco(suoni) {
     // il decollo già programmato non continua in pausa o nel menu
     for (const v of voci.ambiente) { try { v.g.gain.cancelScheduledValues(ctx.currentTime); v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); v.src.stop(ctx.currentTime + 0.3); } catch { /* già finita */ } }
     voci.ambiente.length = 0;
-    for (const s of nemiciAnelli) porta(s.a.g.gain, 0, 0.08);
+    for (const s of nemiciAnelli) { porta(s.a.g.gain, 0, 0.08); for (const k in s.firme || {}) s.firme[k].imposta(0.8, 0); }
+    firmaIo?.imposta(0.5, 0);
     if (picchiata) { try { picchiata.src.stop(ctx.currentTime + 0.3); } catch { /* finita */ } picchiata = null; }
     impatti?.zitto(); vPrec = null;
     colpiRaffica = 0; ultimoSparo = -1;

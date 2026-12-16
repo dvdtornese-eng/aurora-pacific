@@ -2,6 +2,7 @@
 export default {
   "Flagship bomber inbound with heavy escort. Bring it down!": "Flaggschiff-Bomber im Anflug mit starker Eskorte. Holt ihn runter!",
   "Flagship down! Outstanding, Red Leader!": "Flaggschiff abgeschossen! Hervorragend, Red Leader!",
+  "Enemy battleship in the lagoon! Heavy flak, stay low and hit her with bombs!": "Feindliches Schlachtschiff in der Lagune! Schwere Flak: bleib tief und triff es mit Bomben!",
   "Damage control has patched our hull.": "Die Schadenskontrolle hat den Rumpf abgedichtet.",
   "Special ammo loaded: extra rockets and bombs.": "Spezialmunition geladen: zusätzliche Raketen und Bomben.",
   "Another fighter is joining your wing.": "Ein weiterer Jäger schließt sich deinem Flügel an.",
@@ -412,4 +413,6 @@ export default {
   "I have a bandit on me, Leader! Can't shake him!": "Ich habe einen Bandit am Heck, Leader! Werde ihn nicht los!",
   "Zero smoking, heading home. Run him down if you can!": "Zero qualmt und dreht heim. Hol ihn dir, wenn du kannst!",
   "Grumman smoking, heading home. Run him down if you can!": "Grumman qualmt und dreht heim. Hol ihn dir, wenn du kannst!",
+  "Escorts, break off and take him! Do not let him touch the bombers!": "Begleitschutz, ausscheren und ihn nehmen! Lasst ihn nicht an die Bomber!",
+  "I am on him! Fighters, cover the bombers!": "Ich hab ihn! Jäger, deckt die Bomber!",
 };

@@ -33,7 +33,7 @@ function creaVolo() {
       if (r < 3) { s.rulla = 1; s.vel = 0; s.hR = 0; w.cabina = false; w.spinta = 0; w.b = 0; }
       else { s.rulla = 0; s.vel = 62; s.hR = 9; w.cabina = r >= 6; w.spinta = (62 - 24) / (160 - 24); w.b = 0; }
     } else {
-      s.aereo = 'p51'; s.rulla = 0; s.vel = 62; s.hR = 9; w.cabina = false; w.spinta = (62 - 24) / (160 - 24); w.b = 0;
+      s.aereo = 'p51'; s.rulla = 1; s.vel = 0; s.hR = 0; w.cabina = false; w.spinta = 0; w.b = 0;   // l'aereo proprio fermo al minimo: si sente il nemico che passa
       const j = Math.floor((t - 72) / 6), rr = (t - 72) - j * 6;
       w.stormo = [{ id: j, vivo: true, x: -210 + 70 * rr, y: 910, z: -160, vel: 70, fx: 1, fy: 0, fz: 0, m: PASSANTI[j], squadra: 0, ruolo: j === 2 ? 1 : 0 }];
     }
@@ -50,7 +50,8 @@ function creaVolo() {
   return w;
 }
 
-async function rendi(modo, { seme = 7, durata = DURATA } = {}) {
+async function rendi(modo, { seme = 7, durata = DURATA, senza = [] } = {}) {
+  globalThis.__SENZA_FIRMA = senza.includes('firma');   // --senza=firma: senza la firma dei motori (audio/motori-firma.js)
   const n = Math.ceil(durata * SR / Q) * Q;
   const ctx = new OfflineAudioContext(4, n, SR);
   const vecchi = { AC: window.AudioContext, wAC: window.webkitAudioContext, random: Math.random };

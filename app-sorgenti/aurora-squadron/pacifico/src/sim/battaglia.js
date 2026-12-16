@@ -248,7 +248,7 @@ export function incursioneMissione(s, o) {
   let vx = dx - dz * g, vz = dz + dx * g;
   const lv = Math.sqrt(vx * vx + vz * vz);
   vx /= lv; vz /= lv;
-  const x0 = T[0] - vx * 4400, z0 = T[1] - vz * 4400;
+  const x0 = T[0] - vx * (4400 + (o.lontano || 0)), z0 = T[1] - vz * (4400 + (o.lontano || 0));   // (regole 93) lontano: metri in più di strada, per dare il tempo di arrivare
   const nuovi = formazione(s, x0, z0, vx, vz, o.bombardieri, o.scorta, obiettivo, o.quota, o.serrata);   // (42) quota e serrata: bombardieri in alto e stretti
   for (const a of nuovi) { a.missione = 1; a.mvx = vx; a.mvz = vz; a.casaX = T[0] + vx * 4500; a.casaZ = T[1] + vz * 4500; if (o.nave && a.ruolo === 1) a.nave = 1; }
   s.incursioni++;
@@ -789,7 +789,7 @@ export function creaFlotta(s) {
 // Aerosiluranti B5N di una missione: `o.n` in fila trasversale che entrano dal bordo dell'arena da un lato a caso,
 // a pelo d'acqua, dritti verso la portaerei. o: { n }
 export function siluranteMissione(s, o) {
-  const A = s.arena, F = BATTAGLIA.flotta, [ux, uz] = versoCaso(s), r = A.raggio + 500;
+  const A = s.arena, F = BATTAGLIA.flotta, [ux, uz] = versoCaso(s), r = A.raggio + 500 + (o.lontano || 0);
   for (let k = 0; k < o.n; k++) {
     const lato = (k - (o.n - 1) / 2) * 120, dietro = (k & 1) * 70;
     const x = A.cx + ux * (r + dietro) - uz * lato, z = A.cz + uz * (r + dietro) + ux * lato;

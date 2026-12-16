@@ -2,6 +2,7 @@
 export default {
   "Flagship bomber inbound with heavy escort. Bring it down!": "旗艦の爆撃機が護衛付きで接近中。撃ち落とせ！",
   "Flagship down! Outstanding, Red Leader!": "旗艦撃墜！見事だ、Red Leader！",
+  "Enemy battleship in the lagoon! Heavy flak, stay low and hit her with bombs!": "敵戦艦が礁湖に侵入！対空砲火が激しい、低く飛んで爆弾で叩け！",
   "Damage control has patched our hull.": "応急班が船体を修理した。",
   "Special ammo loaded: extra rockets and bombs.": "特殊弾を搭載：ロケット弾と爆弾を追加。",
   "Another fighter is joining your wing.": "もう1機が君の僚機に加わる。",
@@ -412,4 +413,6 @@ export default {
   "I have a bandit on me, Leader! Can't shake him!": "リーダー、バンディットに張りつかれた！ 振り切れない！",
   "Zero smoking, heading home. Run him down if you can!": "ゼロが煙を吐いて帰投する。できるなら追い詰めろ！",
   "Grumman smoking, heading home. Run him down if you can!": "グラマンが煙を吐いて帰投する。できるなら追い詰めろ！",
+  "Escorts, break off and take him! Do not let him touch the bombers!": "護衛隊、離脱して奴を討て！ 爆撃機に触れさせるな！",
+  "I am on him! Fighters, cover the bombers!": "仕留める！ 戦闘機は爆撃機を護れ！",
 };

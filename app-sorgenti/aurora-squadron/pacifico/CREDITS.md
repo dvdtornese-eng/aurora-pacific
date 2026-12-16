@@ -317,3 +317,4 @@ Gli strati dell'asso e del boss (`src/musica-strati.js`), il brano del menu dall
 I suoni dell'interfaccia (`src/interfaccia-suoni.js`: tasti da macchina da scrivere, telegrafo, fruscio di carta, timbro) sono sintetizzati in codice: nessun file, nessuna licenza esterna.
 Gli ambienti dei teatri (`src/audio/teatri.js`: gabbiani, uccelli, cicale e grilli, vento in quota) sono sintetizzati in codice: nessun file, nessuna licenza esterna.
 I suoni d'impatto (`src/audio/impatti.js`: colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori) sono sintetizzati in codice: nessun file, nessuna licenza esterna.
+Le firme dei motori (`src/audio/motori-firma.js`: V12 Merlin/Allison, radiali R-2800, Sakae, Kinsei, R-2600, R-1820, numero di cilindri, pale e sovralimentatore) sono sintetizzate in codice: nessun file, nessuna licenza esterna. [DA VERIFICARE] all'ascolto.

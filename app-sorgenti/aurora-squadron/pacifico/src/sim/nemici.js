@@ -868,6 +868,8 @@ function contraerea(s, vg, giocatoreVivo) {
     const r = s.drittoRif;
     s.dritto = r && s.dir[0] * r[0] + s.dir[1] * r[1] + s.dir[2] * r[2] > 0.9976 ? Math.min((s.dritto | 0) + 30, 600) : Math.max(0, (s.dritto | 0) - 90);
     s.drittoRif = [s.dir[0], s.dir[1], s.dir[2]];
+    // (regole 92) chi picchia (muso giù di più di 17°, ancora sopra i 60 m) ha una rotta prevedibile: le navi lo prendono di mira tutte insieme
+    s.picchia = s.dir[1] < -0.3 && s.pos[1] > 60 ? 1 : 0;
   }
   // dogfight: niente contraerea (né a terra né sulle navi), solo il duello. Fanno eccezione le missioni d'attacco (D1, regole 31):
   // lì c'è, e dall'operazione 3 fa anche danno (s.flakDanno, vedi sparaDisturbo e lo scoppio delle granate)
@@ -893,8 +895,10 @@ function contraerea(s, vg, giocatoreVivo) {
   const inferno = flotta < N.inferno * N.inferno;
   for (const n of s.navi) {
     if (amica(n.squadra) || !n.vivo) continue;
+    const nascosta = cortinaSu(s, n);   // dentro la cortina di un cacciatorpediniere (anche la sua) si mira male
     for (const g of n.armi) {
       g.x = n.x + n.fx * g.lungo; g.z = n.z + n.fz * g.lungo;
+      g.picchia = s.picchia ? 1 : 0; g.nascosta = nascosta;
       if (g.tipo && s.pos[1] < N.quotaPesante) { sparaSulMare(s, g, vg, giocatoreVivo); continue; }   // (43) chi vola basso prende i cannoni di bordo a colonne d'acqua
       sparaDisturbo(s, g, g.tipo ? N.pesante : inferno ? N.leggeraInferno : N.leggera, g.tipo, vg, giocatoreVivo);
     }
@@ -963,6 +967,16 @@ const N_DANNO_LEGGERA = 1.5;
 const flakFattore = s => (s.mis && s.mis.flakFattore) || 1;
 
 // una postazione (o una nave) che spara vicino al giocatore; g: x, y, z, prossimo, raffica, mx..mz (canna), sx..sz (scarto)
+// (regole 92) una nave sta dentro la cortina se un cacciatorpediniere che la sta stendendo è a meno di 450 m
+function cortinaSu(s, n) {
+  for (const m of s.navi) {
+    if (!m.fumo || !m.vivo || amica(m.squadra) !== amica(n.squadra)) continue;
+    const dx = m.x - n.x, dz = m.z - n.z;
+    if (dx * dx + dz * dz < 450 * 450) return 1;
+  }
+  return 0;
+}
+
 function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   if (!giocatoreVivo || s.passo < NEMICI.tregua) return;
   const dx = s.pos[0] - g.x, dy = s.pos[1] - g.y, dz = s.pos[2] - g.z;
@@ -971,8 +985,13 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   // punto previsto (anticipo al primo ordine) più lo scarto della raffica in corso
   // (16/12) il livello difficile corregge il tempo di volo sul punto previsto e la caduta del tracciante; il facile
   // anticipa solo a metà (Lv.anticipo), come gli Zero
-  const Lv = livello(s), dr = s.dritto | 0, a = dr > 180 ? Math.max(Lv.anticipo, 0.85) : Lv.anticipo;   // chi vola dritto è previsto meglio
-  const kd = 1 - (Lv.anticipo >= 1 ? 0.5 : 0.25) * Math.min(1, dr / 360);                             // e preso a cadenza più alta
+  const Lv = livello(s), dr = s.dritto | 0, pic = g.picchia | 0;
+  let a = dr > 180 ? Math.max(Lv.anticipo, 0.85) : Lv.anticipo;   // chi vola dritto è previsto meglio
+  if (pic) a = Math.max(a, 0.95);                                  // (91) e chi picchia ancora di più
+  let kd = 1 - (Lv.anticipo >= 1 ? 0.5 : 0.25) * Math.min(1, dr / 360);                             // e preso a cadenza più alta
+  if (pic) kd *= 0.7;
+  if (g.nascosta) kd *= 1.5;                                       // (91) nella cortina si spara più piano
+  const sc = (pic ? 0.6 : 1) * (g.nascosta ? 2 : 1);               // e lo scarto della salva: più stretto sul picchiatore, più largo nel fumo
   let tVolo = dist / R.vel;
   if (a >= 1) {
     const ex = dx + vg[0] * tVolo, ey = dy + vg[1] * tVolo, ez = dz + vg[2] * tVolo;
@@ -983,7 +1002,7 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   g.mx = px / lp; g.my = py / lp; g.mz = pz / lp;
   if (s.passo < g.prossimo) return;
   if (tipo === 0) {
-    if (g.raffica === 0) { scarto(s, g, s.flakDanno ? 3 : 18, s.flakDanno ? 16 : 45); concentra(s, g); }   // nuova raffica: nuovo punto accanto all'aereo (D4: più vicino)
+    if (g.raffica === 0) { scarto(s, g, (s.flakDanno ? 3 : 18) * sc, (s.flakDanno ? 16 : 45) * sc); concentra(s, g); }   // nuova raffica: nuovo punto accanto all'aereo (D4: più vicino)
     g.prossimo = s.passo + Math.max(2, Math.round(R.cadenza * kd));
     if (++g.raffica >= R.raffica / R.cadenza) { g.raffica = 0; g.prossimo = s.passo + R.pausa + Math.floor(casuale(s) * 40); }
     spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA * flakFattore(s) : 0, 1);
@@ -995,7 +1014,7 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
     // granata a tempo: scoppia a 20-80 m dal punto dove sarà l'aereo
     // (23/11) una salva di R.salva granate: la prima a 20-80 m, le altre più larghe, scaglionate di qualche passo
     for (let k = 0; k < R.salva; k++) {
-      scarto(s, g, k ? 60 : 20, k ? 220 : 80);
+      scarto(s, g, (k ? 60 : 20) * sc, (k ? 220 : 80) * sc);
       if (!k) concentra(s, g);
       s.granate.push({ x: g.x + dx + vg[0] * tVolo * a + g.sx, y: Math.max(NEMICI.quotaPesante, g.y + dy + vg[1] * tVolo * a + g.sy), z: g.z + dz + vg[2] * tVolo * a + g.sz, quando: s.passo + Math.max(20, Math.floor(tVolo * 60)) + k * 7 });
     }

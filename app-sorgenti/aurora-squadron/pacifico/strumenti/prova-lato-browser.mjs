@@ -68,7 +68,7 @@ const W = +(W0 || 844), H = +(H0 || 390), nome = `${W}x${H}`, tocco = W < 1000;
 const SOLO = (process.env.SOLO || 'a6m,jfight,p51,f4u').split(',');
 const { MODELLO_GREGARIO, giapponese } = await import(path.join(PAC, 'src/lato.js'));
 for (const id of SOLO) {
-  const p = await apri(W, H, tocco, id, 'scramble');
+  const p = await apri(W, H, tocco, id, process.env.MISSIONE || 'scramble');
   await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 1e9; });
   await p.waitForTimeout(1500);
   const i = await p.evaluate(() => { const s = window.__volo.partita(); return { aereo: s.aereo, m: s.stormo.filter(a => a.gregario).map(a => a.m), n: s.nGregari, zeri: s.zeri.length }; });
@@ -102,13 +102,13 @@ for (const id of SOLO) {
   // un nemico davanti al muso, per vedere com'è vestito
   for (let k = 0; k < 60 && !(await p.evaluate(() => window.__volo.partita().zeri.length)); k++) await p.waitForTimeout(1000);
   await p.evaluate(() => { window.__tieni = setInterval(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9;
-    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = +(window.__ID || 0); if (k !== 0) z.vivo = 0; else {   // MODELLO: l'aereo nemico fermo, ripreso da fuori con la cinepresa libera (__scena.cinepresa) a 40 m
+    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = +(window.__ID || 0); if (window.__ASSO) z.asso = 1; if (k !== 0) z.vivo = 0; else {   // MODELLO: l'aereo nemico fermo, ripreso da fuori con la cinepresa libera (__scena.cinepresa) a 40 m
       if (!window.__B) window.__B = [s.pos[0] + s.dir[0] * 300, s.pos[1] + 20, s.pos[2] + s.dir[2] * 300];
       z.x = window.__B[0]; z.y = window.__B[1]; z.z = window.__B[2]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.bancata = 0; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel;
       s.pos[0] = z.x - s.dir[0] * 600; s.pos[1] = z.y; s.pos[2] = z.z - s.dir[2] * 600;
       const d = +(window.__DIST || 42), lx = -s.dir[2], lz = s.dir[0];
       window.__scena.cinepresa({ pos: [z.x + s.dir[0] * d * 0.6 + lx * d, z.y + d * 0.28, z.z + s.dir[2] * d * 0.6 + lz * d], mira: [z.x, z.y, z.z], fov: 38 }); } }}); }, 10); });
-  if (process.env.MODELLO) await p.evaluate(([m, i]) => { window.__M = +m; window.__ID = +i; }, [process.env.MODELLO, process.env.ID || 0]);   // MODELLO=5: i nemici sono G3M (visti dal Giappone: B-17)
+  if (process.env.MODELLO) await p.evaluate(([m, i, a]) => { window.__M = +m; window.__ID = +i; window.__ASSO = !!a; }, [process.env.MODELLO, process.env.ID || 0, process.env.ASSO || '']);   // MODELLO=5: i nemici sono G3M (visti dal Giappone: B-17)
   await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/${nome}-${id}-5-nemico.png` });
   await p.context().close();
 }
