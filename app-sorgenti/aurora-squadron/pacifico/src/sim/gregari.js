@@ -249,6 +249,13 @@ export function zeriControGregari(s) {
   }
 }
 
+// uno Zero che ha scelto questo gregario come bersaglio spara: raffica finta e colpo a probabilità (la dispersione dell'abilità
+// del pilota la allarga: il novellino non arriva qui, ma il normale sì)
+export function zeroSparaGregario(s, z, a, disp) {
+  s.lampi.push({ tipo: 'raffica', x: z.x + z.fx * 5, y: z.y + z.fy * 5, z: z.z + z.fz * 5, fx: z.fx, fy: z.fy, fz: z.fz, sq: GIAPPONE });
+  if (casuale(s) < GREGARI.zeroProbabilita * 2 / disp) ferisciGregario(s, a, GREGARI.zeroDanno);
+}
+
 // colpito da chiunque (gli Zero qui sopra, i cannoni in coda dei G3M in battaglia.js: ferisciAereo fa lo stesso lavoro)
 export function ferisciGregario(s, a, danno) {
   if (!a.vivo) return;
