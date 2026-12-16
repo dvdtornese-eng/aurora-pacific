@@ -29,6 +29,7 @@ import { amica } from './squadre.js';
 import { piantaBasi } from './grafica/basi.js';
 import { CABINA } from './grafica/cabine.js';
 import { PRIMO } from './aerei/index.js';
+import { t as trad, italiano } from './lingua.js';
 
 const OTTONE = '#b8925a', OTTONE_SCURO = '#6e5430', CREMA = '#efe4c4', QUADRANTE = '#15130f', LANCETTA = '#ff9a2e';
 const FONT = 'Georgia, "Times New Roman", serif';
@@ -183,9 +184,9 @@ function cuoci(partita) {
     for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); }
     const raggio = Math.max(x1 - x0, z1 - z0) * 0.4;
     // la base nemica si chiama così e basta: il nome dello scenario («EAST») si confondeva con EASTERN I.
-    if (i.nemica) etichette.push({ x: m.base.cx, z: m.base.cz, raggio, testo: 'ENEMY BASE', nemica: true });
+    if (i.nemica) etichette.push({ x: m.base.cx, z: m.base.cz, raggio, testo: trad('ENEMY BASE'), nemica: true });
     else if (i.nome === 'Eastern Island' || i.nome === 'Sand Island') {
-      etichette.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, raggio, testo: i.etichetta || (i.nome === 'Eastern Island' ? 'EASTERN I.' : 'SAND I.'), nemica: false });
+      etichette.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, raggio, testo: trad(i.etichetta || (i.nome === 'Eastern Island' ? 'EASTERN I.' : 'SAND I.')), nemica: false });
     }
   }
 
@@ -437,7 +438,7 @@ export function creaHud(canvas, scena) {
       if (grande) {
         g.save(); g.translate(s * r * 0.62, c * r * 0.62); g.rotate(a);
         g.font = `bold ${Math.round(r * 0.24)}px ${FONT}`; g.fillStyle = i === 0 ? LANCETTA : CREMA;
-        g.fillText('NESW'[i / 9], 0, 0); g.restore();
+        g.fillText((italiano ? 'NESO' : 'NESW')[i / 9], 0, 0); g.restore();
       }
     }
     g.restore();
@@ -723,7 +724,7 @@ export function creaHud(canvas, scena) {
         const ty = y + 14 + 12, ca = altezzaAereo(), sa = scalaAereo();
         if (dietro && Math.abs(x - w / 2) < 0.23 * sa * h + 40 && ty + 8 > (ca - 0.02 * sa) * h && ty < (ca + 0.16 * sa) * h) continue;
         g.font = `bold 13px ${FONT}`;
-        const testo = `${q.testo} ${distTesto(dist)}`;
+        const testo = `${trad(q.testo)} ${distTesto(dist)}`;
         // né sopra il collimatore
         if (mirX !== null && Math.abs(x - mirX) < g.measureText(testo).width / 2 + mirR - 16 && Math.abs(ty - mirY) < mirR - 18) continue;
         g.strokeText(testo, x, ty); g.fillText(testo, x, ty);

@@ -216,6 +216,7 @@ const BATTUTA_URGENTE = 0.012;   // le frasi urgenti (priorità 0) si battono al
 const ABBATTUTI_OGNI = 3; // degli abbattimenti la radio ne commenta uno su tre
 
 import { veste } from './lato.js';
+import { t as tradotto } from './lingua.js';
 
 export function creaRadio(el, suoni, segnala = () => {}) {
   const ultimo = {}, giro = {}, dette = [], righe = [];
@@ -241,6 +242,7 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     let [chi, cosa, nemico] = l[giro[tipo]];
     const pri = PRIORITA[tipo] ?? 1;
     if (giap) { chi = veste(chi); cosa = veste(cosa); }
+    cosa = tradotto(cosa);   // (16/12) prima del cognome dei gregari: «Red Two» è nella frase italiana come in quella inglese
     // (16/12) i gregari con un nome: RED TWO / RED THREE diventano «ENS DUNN» e nel testo il cognome
     const posto = chi === 'RED TWO' ? 0 : chi === 'RED THREE' ? 1 : -1;
     if (posto >= 0 && nomi[posto]) { chi = nomi[posto].etichetta; cosa = cosa.replace(/Red (Two|Three)/g, m => (m === 'Red Two') === (posto === 0) ? nomi[posto].cognome.charAt(0) + nomi[posto].cognome.slice(1).toLowerCase() : m); }
@@ -252,6 +254,7 @@ export function creaRadio(el, suoni, segnala = () => {}) {
 
   // una riga nuova in fondo alla chat
   function mostra({ chi, cosa, nemico, pri }, tempo) {
+    chi = tradotto(chi); cosa = tradotto(cosa);   // tradotte prima di batterle a macchina: a pezzi l'osservatore non le riconoscerebbe
     const p = document.createElement('p');
     const b = document.createElement('b'), t = document.createElement('span'), sr = document.createElement('span');
     b.textContent = chi;
