@@ -181,5 +181,25 @@ function appontaggio(nome, oltre, opzioni = {}) {
   const f = () => { const s = nuovaPartita(1); s.salute = 30; for (let i = 0; i < 5; i++) vai(s, { sx: 0, sy: 0, b: 0 }); return [s.guasto | 0, s.guastoDeciso | 0]; };
   ok(f().join() === f().join() && f()[1] === 1, `il guasto da danno si decide una volta e allo stesso modo (guasto ${f()[0]})`);
 }
+{
+  console.log('9. il traffico attorno alla portaerei (solo grafica): circuito, avvicinamento, partenza');
+  const { creaTraffico } = await import('../src/grafica/traffico-ponte.js');
+  const tr = creaTraffico(), s = nuovaPartita(1); s.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z]; s.rulla = 0;
+  const leggi = tmp => { const r = tr.aggiorna(s, tmp, 3); return { circ: r.filter(a => a.id < 7010), arr: r.find(a => a.id === 7010), par: r.find(a => a.id === 7011) }; };
+  const q = leggi(10);
+  ok(q.circ.length === 3 && q.circ.every(a => Math.abs(Math.hypot(a.x - PORTAEREI.x, a.z - PORTAEREI.z) - 1600) < 1), 'tre caccia sul circuito a 1600 m dalla nave');
+  const vo = { ...q.circ[0] }, vv = leggi(10.1).circ[0]; const ang = (vv.x - vo.x) * vo.fx + (vv.z - vo.z) * vo.fz;
+  ok(ang > 0, 'vanno avanti nella direzione in cui guardano');
+  const tocco = leggi(45).arr, [ax, az] = [PORTAEREI.pista.a[0], PORTAEREI.pista.a[1]];
+  const { naveInMondo } = await import('../src/sim/mondo.js');
+  const dp = naveInMondo(ax + (PORTAEREI.pista.b[0] - ax) * 66 / 187, az + (PORTAEREI.pista.b[1] - az) * 66 / 187);
+  ok(tocco && Math.hypot(tocco.x - dp[0], tocco.z - dp[1]) < 3 && Math.abs(tocco.y - (PORTAEREI.quota + 2.44)) < 0.3, `l'avvicinamento tocca il ponte al cavo 3 (a ${tocco ? Math.hypot(tocco.x - dp[0], tocco.z - dp[1]).toFixed(1) : '?'} m)`);
+  const alto = leggi(30).arr; ok(alto && alto.y > PORTAEREI.quota + 40 && alto.y < PORTAEREI.quota + 120, `a 15 s dal tocco è a ${alto ? (alto.y - PORTAEREI.quota).toFixed(0) : '?'} m sul ponte`);
+  const v1 = { ...leggi(60).par }, v2 = leggi(70).par; ok(v1 && v2 && v2.y > v1.y && v2.y - PORTAEREI.quota > 15, `chi parte sale (${v1 && (v1.y - PORTAEREI.quota).toFixed(0)} → ${v2 && (v2.y - PORTAEREI.quota).toFixed(0)} m)`);
+  s.pos = [PORTAEREI.x - 20 * Math.sin(PORTAEREI.psi + Math.PI), 150, PORTAEREI.z];   // in finale, dietro la nave
+  const [fx2, fz2] = naveInMondo(PORTAEREI.pista.a[0] - 0.1 * (PORTAEREI.pista.b[0] - PORTAEREI.pista.a[0]) * 20, PORTAEREI.pista.a[1] - 0.1 * (PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]) * 20);
+  s.pos = [fx2, PORTAEREI.quota + 60, fz2];
+  const f = leggi(45); ok(!f.arr && f.circ.length === 3, 'con il giocatore in finale restano solo i caccia del circuito');
+}
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

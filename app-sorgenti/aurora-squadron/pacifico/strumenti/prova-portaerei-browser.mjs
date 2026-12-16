@@ -145,14 +145,32 @@ const ruote = 1.5;
   });
   await p.waitForTimeout(700); await foto('manica-a-vento');
   await p.evaluate(() => window.__scena.cinepresa(null));
+  // (regole 65) il traffico attorno alla nave: la cinepresa libera da poppa e in alto guarda la nave (circuito a 1600 m, avvicinamento
+  // e partenza). SOLO=traffico fa solo questo, una foto ogni 8 s per 90 s (il ciclo è di 100 s); nel test normale una sola foto
+  {
+    const guarda = () => p.evaluate(() => {
+      const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
+      const [cx, cz] = al(-300, 520), [tx, tz] = al(0, 40);
+      S.cinepresa({ pos: [cx, N.q + 140, cz], mira: [tx, N.q + 40, tz], fov: 62 });
+    });
+    await p.evaluate(() => window.__metti(700, 150, 120, 70));
+    if (process.env.SOLO === 'traffico') {
+      for (let k = 0; k < 12; k++) { await guarda(); await p.waitForTimeout(k % 2 ? 7000 : 3000);
+        // a ogni foto dispari la cinepresa va vicino a un aereo del traffico (di preferenza chi atterra o parte)
+        if (k % 2 === 0) await p.evaluate(() => { const T = window.__traffico || [], a = T.find(x => x[0] === 7010) || T.find(x => x[0] === 7011) || T[0]; if (!a) return; { const P = window.__volo.partita(); P.invulnerabileFino = 1e9; P.pos = [a[1] + 55, a[2] + 14, a[3] + 40]; P.vel = 0.1; } window.__scena.cinepresa({ pos: [a[1] + 55, a[2] + 14, a[3] + 40], mira: [a[1], a[2], a[3]], fov: 40 }); }), await p.waitForTimeout(600); await foto('traffico-' + String(k + 1).padStart(2, '0')); }
+      await b.close(); process.exit(0);
+    }
+    await guarda(); await p.waitForTimeout(1500); await foto('traffico'); await p.evaluate(() => window.__scena.cinepresa(null));
+  }
   // (regole 65) la barricata alzata per un guasto (gancio che non scende): rete di traverso al ponte, vista da poppa
   await p.evaluate(() => { window.__volo.partita().guasto = 1; });
   await p.evaluate(() => {
     const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
-    const [cx, cz] = al(-6, 170), [tx, tz] = al(-9, 20);
-    S.cinepresa({ pos: [cx, N.q + 14, cz], mira: [tx, N.q + 3, tz], fov: 45 });
+    const [cx, cz] = al(-70, 30), [tx, tz] = al(-13, 4);   // da babordo e in alto: la rete di traverso al ponte, a 122 m da poppa
+    S.cinepresa({ pos: [cx, N.q + 25, cz], mira: [tx, N.q + 2, tz], fov: 50 });
   });
-  await p.waitForTimeout(1200); await foto('barricata');
+  await p.waitForTimeout(1200);
+  await foto('barricata');
   await p.evaluate(() => { window.__volo.partita().guasto = 0; window.__scena.cinepresa(null); });
   // (regole 63) il mare mosso: vento forte, la nave beccheggia; foto del ponte di lato da 120 m, e di notte l'LSO con la palla
   await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 9, vz: 0, forza: 9 }; });

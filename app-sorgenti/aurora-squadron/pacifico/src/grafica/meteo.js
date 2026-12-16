@@ -284,6 +284,7 @@ export function creaMeteo(pezzi) {
 
   let prog = programma(1), forzaProva = {};
   let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1;
+  let mareSim = 0;   // 0..1, dalla simulazione (impostaMare)
   const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0, furia: 0 };   // furia 0..1: quanto è tempesta (mare, vento, audio)
 
   function reimposta(seme, forza = forzaProva) {
@@ -434,7 +435,9 @@ export function creaMeteo(pezzi) {
     // (16/12) il temporale vero: mare più mosso e con le creste bianche, meno vista, le tende di pioggia sotto le nuvole
     const furia = Math.min(1, stato.temporale * 0.85 + stato.pioggia * 0.3);
     stato.furia = furia;
-    if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = furia;
+    // (regole 65) un solo livello di mare per grafica e simulazione: il mare della simulazione (vento e cielo, s.rotta.mare, quello che
+    // fa beccheggiare la portaerei) conta metà in tinta; col temporale vince la furia
+    if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = Math.max(furia, mareSim * 0.5);
     scena.fog.density = comuni.nebbiaDens.value *= 1 + 0.45 * stato.temporale;
     aggiornaTende(t, camera, guizzo);
 
@@ -483,5 +486,5 @@ export function creaMeteo(pezzi) {
   // telefono in affanno (vedi scena.risparmia): meno gocce intorno alla camera. Le prime della lista sono quelle che
   // si vedono già con la pioggia leggera, quindi tagliare la coda toglie solo un po' di fitto
   function risparmia(n) { tendeMax = [8, 5, 5, 3][n]; pioggia.geometry.setDrawRange(0, Math.round(gocceTot * [1, 0.6, 0.6, 0.35][n]) * 2); }
-  return { reimposta, aggiorna, tuono, impostaCelle: c => { celle = c && c.length ? c : null; }, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
+  return { reimposta, aggiorna, tuono, impostaMare: m => { mareSim = m || 0; }, impostaCelle: c => { celle = c && c.length ? c : null; }, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
 }

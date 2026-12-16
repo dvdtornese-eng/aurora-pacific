@@ -1176,6 +1176,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // zero quando la camera sta ferma (aereo giù, passaggio)
     const ripresa = vetrinaStato.attiva || cine.attiva;
     const v = fermo || vv === VISTA.passaggio || ripresa ? 0 : s.vel, dir = s.dir || [F.x, F.y, F.z];
+    meteo.impostaMare(s.rotta ? s.rotta.mare : 0);
     meteo.aggiorna(s.passo / 60, dt, camera, fermo || ripresa ? VISTA.dietro : vv, v, dir[0] * v, dir[1] * v, dir[2] * v);
     // (16/12) il bagliore degli scoppi vicini: luce arancio breve su cielo e sole (di notte si nota di più)
     if (effetti.bagliore > 0.01) {

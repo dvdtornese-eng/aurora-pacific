@@ -9,6 +9,7 @@
 // vedono più quando i file sono arrivati. Muso verso −z, come il Wildcat.
 
 import { posaNave } from './grafica/posa-nave.js';
+import { creaTraffico } from './grafica/traffico-ponte.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STATO } from './sim/nemici.js';
@@ -1041,6 +1042,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
 
   // vista: { camera, pos (della camera), perPixel, p e F dell'aereo, sole } costruita da scena.disegna a ogni
   // fotogramma (serve ai segni sopra i bersagli, ai traccianti e al ritaglio delle copie)
+  let traffico = null;
+  const debugT = typeof location !== 'undefined' && location.search.includes('debug');
   function aggiorna(s, a, dt, tempo, vista) {
     // prima di scrivere: le copie tornano intere come le ha lasciate il fotogramma prima (vedi grafica/ritaglio.js)
     ritaglio.rimetti();
@@ -1114,6 +1117,12 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     };
     giap = giapponese(s.aereo);
     for (const z of s.zeri) inCoda(z, indiceVolo(z), 1);
+    // (regole 65) il traffico attorno alla portaerei amica: circuito d'attesa, avvicinamento e partenza dalla catapulta (solo grafica)
+    if (!s.scuola && !s.lezione && s.terreno.piste.some(q => q.ponte) && !vista?.senzaTraffico) {
+      if (!traffico) traffico = creaTraffico();
+      const vT = IDX[giap ? 'zero' : 'f4u'];
+      if (vT !== undefined) { const tt = traffico.aggiorna(s, tempo, vT); for (const t of tt) inCoda(t, t.v, 1); if (debugT) window.__traffico = tt.map(t => [t.id, Math.round(t.x), Math.round(t.y), Math.round(t.z)]); }   // (?debug) le posizioni, per le foto di strumenti/prova-portaerei-browser.mjs
+    }
     if (s.stormo) for (const b of s.stormo) {
       inCoda(b, indiceVolo(b), b.ruolo ? 1.3 : 1);
     }
