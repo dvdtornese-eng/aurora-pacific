@@ -220,7 +220,7 @@ const COL = {
   // (5/12) per grafica/fiamme.js, dalle foto: fuliggine, fumo, polvere (niente rosa, niente nero puro)
   // (16/12) la palla di fuoco breve di uno Zero abbattuto: color sabbia, non arancio
   sabbia: K('#e0c288'), sabbiaScura: K('#9c7e4e'),
-  fuliggine: K('#26201d'), fumoMedio: K('#4a443f'), fumoVecchio: K('#6e6862'), condensa: K('#f2f6f8'), terra: K('#8a7a64'), terraChiara: K('#ad9f88'),
+  fuliggine: K('#26201d'), fumoMedio: K('#4a443f'), fumoVecchio: K('#6e6862'), condensa: K('#f2f6f8'), bolle: K('#e2f7ea'), bolleVecchie: K('#a9ddc9'), terra: K('#8a7a64'), terraChiara: K('#ad9f88'),
 };
 const caso = (a, b) => a + Math.random() * (b - a);
 const intorno = r => (Math.random() - 0.5) * 2 * r;
@@ -259,8 +259,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     detrito: { r0: 0.45, r1: 2.6, vita: 1.6, op: 0.7, da: COL.fuliggine, a: COL.fumoMedio, sale: 0.4, passo: 1, ruvido: 0.6, grana: 4 },
     // il razzo: un filo chiaro dritto che resta nell'aria
     razzo: { r0: 0.3, r1: 2.4, vita: 2.6, op: 0.8, da: COL.condensa, a: COL.fumoChiaro, sale: 0.25, passo: 1.5, ruvido: 0.45, grana: 6 },
-    // (42) la scia di un siluro in acqua: un filo bianco basso, che si allarga piano e dura qualche secondo
-    siluro: { r0: 0.45, r1: 2.2, vita: 5.5, op: 0.8, da: COL.condensa, a: COL.fumoChiaro, sale: 0, passo: 3, ruvido: 0.35, grana: 8 },
+    // (42) la scia di un siluro: bolle bianco-verdi, sottile e continua, piatta sull'acqua, che si allarga piano
+    siluro: { r0: 0.55, r1: 3.6, vita: 14, op: 0.85, da: COL.bolle, a: COL.bolleVecchie, sale: 0, passo: 3, ruvido: 0.7, grana: 3.5, piatto: true },
     // (43) le navi: la scia di poppa, un nastro piatto e largo steso sull'acqua che si allarga e svanisce in mezzo minuto;
     // i bracci dell'onda di prua, due fili più stretti che partono dagli spigoli della prua e si aprono
     scieNave: { r0: 2.5, r1: 9, vita: 34, op: 0.5, da: COL.condensa, a: COL.schiuma, sale: 0, passo: 7, ruvido: 0.7, grana: 18, piatto: true },
@@ -288,9 +288,19 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const STILE_SFILACCIO = { r0: 1.1, r1: 4.6, vita: 3.2, op: 0.7, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1.1, passo: 1.2, ruvido: 1, grana: 3.5 };
   const getti = [], cortine = [], sfilacci = [];
   // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
-  function filoAcqua(x, z, vx, vy, vz, l = 1) {
+  function filoAcqua(x, z, vx, vy, vz, l = 1, st = null) {
     if (getti.length > 60) return;
-    getti.push({ x, y: 0.3, z, vx, vy, vz, l, t: 0, vita: Math.max(0.6, 2 * vy / PESO) + 0.5, fine: false });
+    getti.push({ x, y: 0.3, z, vx, vy, vz, l, st, t: 0, vita: Math.max(0.6, 2 * vy / PESO) + 0.5, fine: false });
+  }
+  // un siluro nella fiancata: una colonna stretta e alta (40-60 m) di getti che restano pieni fino a terra, la base che si
+  // apre e la cortina di schiuma che ricade
+  const STILE_ALTO = { ...STILE_GETTO, r0: 0.8, r1: 2.6, vita: 3.4, op: 0.9, passo: 3 };
+  function siluro(x, z) {
+    getti.length = Math.min(getti.length, 30);   // il posto per la colonna c'è sempre
+    for (let k = 0; k < 18; k++) { const a = k * 2.4, v = caso(0.5, 4);
+      filoAcqua(x + Math.cos(a) * v, z + Math.sin(a) * v, Math.cos(a) * v, caso(28, 45), Math.sin(a) * v, 2.4, STILE_ALTO); }
+    for (let k = 0; k < 10; k++) { const a = k * 0.63, v = caso(9, 16); filoAcqua(x, z, Math.cos(a) * v, caso(7, 15), Math.sin(a) * v, 1.8); }
+    cortina(x, z, 1.4);
   }
   function cortina(x, z, g) {
     if (cortine.length > 8) return;
@@ -585,15 +595,15 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     if (caldi.length >= 12) caldi.shift();
     caldi.push({ x, y, z, r, t: 0, vita });
   }
-  function rogo(x, y, z, forza = 1) {
+  function rogo(x, y, z, forza = 1, alte = false) {
     caldo(x, y + 2, z, 6 * forza, 0.6);
     if (api.cinema) return rogoCinema(x, y, z, forza);
-    colonnaFumo(x, y, z, forza, 4);
+    colonnaFumo(x, y, z, forza, 4, alte);
   }
   // (16/12) gli incendi: una colonna a nastro continuo (niente sbuffi in fila) con le fiamme alla base. Chi brucia chiama
   // rogo ogni tanto: le chiamate vicine (entro 15 m) sono lo stesso incendio, che si spegne `resta` secondi dopo l'ultima
   const colonne = [], MAX_COLONNE = 10;
-  function colonnaFumo(x, y, z, forza, resta) {
+  function colonnaFumo(x, y, z, forza, resta, alte = false) {
     let c = colonne.find(c => Math.abs(c.x - x) < 15 && Math.abs(c.z - z) < 15 && Math.abs(c.y - y) < 20);
     if (!c) {
       if (colonne.length >= MAX_COLONNE) {   // tutti occupati: il nuovo prende il posto del più lontano, se è più vicino di lui
@@ -601,7 +611,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
         if (distanza(x, y, z) >= distanza(colonne[k].x, colonne[k].y, colonne[k].z)) return;
         colonne.splice(k, 1);
       }
-      colonne.push(c = { x, y, z, forza, resta, fiamma: 0, a: {}, b: {} });
+      colonne.push(c = { x, y, z, forza, resta, alte, fiamma: 0, a: {}, b: {} });
     } else {   // una nave che brucia si muove: la base la segue
       c.x += (x - c.x) * 0.15; c.y += (y - c.y) * 0.15; c.z += (z - c.z) * 0.15;
       c.forza = Math.max(c.forza, forza); c.resta = Math.max(c.resta, resta);
@@ -619,8 +629,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       if (f >= 1.5) nastri.segui(c.b, c.x + 2.5 * f, c.y + 1, c.z - 1.5 * f, STILI.colonna, 0.8 * vivo, 0.6 * f);   // i grandi: due fili intrecciati
       if ((c.fiamma -= dt) > 0 || distanza(c.x, c.y, c.z) > 2500) continue;
       c.fiamma = 0.11;
-      lancia(c.x + intorno(1.6 * f), c.y + caso(0, 1), c.z + intorno(1.6 * f), intorno(1), caso(4, 7) * Math.sqrt(f), intorno(1), {
-        tipo: TIPI.fuoco, r0: 1.5 * f, r1: caso(2.6, 3.6) * f, crescita: 2, vita: caso(0.6, 1), calore: caso(1.05, 1.2), freddo: 0.5,
+      const h = c.alte ? 2.4 : 1;   // sulle navi lingue più alte e vive
+      lancia(c.x + intorno(1.6 * f), c.y + caso(0, 1), c.z + intorno(1.6 * f), intorno(1), caso(4, 7) * Math.sqrt(f) * h, intorno(1), {
+        tipo: TIPI.fuoco, r0: 1.5 * f, r1: caso(2.6, 3.6) * f * (c.alte ? 1.3 : 1), crescita: 2, vita: caso(0.6, 1) * (c.alte ? 1.3 : 1), calore: caso(1.05, 1.2), freddo: 0.5,
         tinta: COL.fuliggine, erosione: 0.8, grav: -3 });
     }
   }
@@ -737,7 +748,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       if (q.t > q.vita || q.fine) { getti.splice(i, 1); continue; }
       q.vy -= PESO * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       if (q.y < 0.25 && q.vy < 0) { q.fine = true; q.y = 0.25; }
-      nastriAcqua.segui(q, q.x, q.y, q.z, STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
+      nastriAcqua.segui(q, q.x, q.y, q.z, q.st || STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
     }
     for (let i = sfilacci.length - 1; i >= 0; i--) {
       const f = sfilacci[i], att = Math.exp(-1.5 * dt);
@@ -764,8 +775,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   }
   // schiuma bianca sull'acqua intorno a una nave che affonda: bolle e ribollire basso, qualche spruzzo che sale
   function schiuma(x, z, forza = 1) {
-    fumo.lancia(x + intorno(3), 0.6, z + intorno(3), intorno(1.5), caso(0.3, 1.2), intorno(1.5), caso(2, 4) * forza, caso(9, 16) * forza,
-      caso(2.5, 4), COL.spruzzo, COL.schiuma, 0.8, 0, 0.6);
+    fumo.lancia(x + intorno(3), 0.3, z + intorno(3), intorno(1.5), caso(0.1, 0.5), intorno(1.5), caso(1, 2) * forza, caso(4, 8) * forza,
+      caso(2.5, 4), COL.spruzzo, COL.schiuma, 0.45, 0, 0.6);
     if (Math.random() < 0.35) fumo.lancia(x + intorno(2), 0.5, z + intorno(2), intorno(2), caso(4, 9), intorno(2), 0.8, caso(3, 5) * forza,
       caso(0.8, 1.3), COL.spruzzo, COL.schiuma, 0.85, 12, 0.5);
   }
@@ -897,7 +908,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // `bocca`), così si vede da dove parte ogni fila di traccianti
   const bocca = (x, y, z) => lampo(x, y, z, 2.2, 0.06, 1.3);
   // fx: Effekseer (scena.js lo mette qui dopo averlo creato; null finché non c'è)
-  const api = { cinema: 0, bagliore: 0, caldi, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, condensaAlta, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
+  const api = { cinema: 0, bagliore: 0, caldi, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, condensaAlta, nastro, nastri, rogo, flak, siluro, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
     quanti: () => fumo.quanti() + fuoco.quanti() + fiamme.quanti() };
   return api;
 }
