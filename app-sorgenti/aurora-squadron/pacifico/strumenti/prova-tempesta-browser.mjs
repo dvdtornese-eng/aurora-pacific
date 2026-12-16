@@ -64,7 +64,7 @@ async function apri(W, H, tocco, missione, extra = '') {
 for (const [W, H, tocco, tag] of [[844, 390, true, 'tel'], [1280, 720, false, 'pc']]) {
   for (const [nome, lontano] of [['lontano', 2600], ['dentro', 0]]) {
     if (tag === 'pc' && nome === 'dentro') continue;
-    const p = await apri(W, H, tocco, 'ironwall', '');
+    const p = await apri(W, H, tocco, 'ironwall', '&debug');
     const st = await p.evaluate(l => {
       const s = window.__volo.partita(); s.invulnerabileFino = 1e9;
       const c = s.tempesta[0]; s.pos[0] = c.x - s.dir[0] * l; s.pos[2] = c.z - s.dir[2] * l; s.pos[1] = 500;   // l metri prima della cella, lungo la rotta: la cella resta davanti
@@ -75,7 +75,12 @@ for (const [W, H, tocco, tag] of [[844, 390, true, 'tel'], [1280, 720, false, 'p
     await p.screenshot({ path: `${OUT}/${tag}-${nome}.png` });
     console.log(`${tag} ${nome}: livello ${st.meteo.livello.toFixed(2)} celle ${st.celle} turb ${f.turb.toFixed(2)} chiamate ${f.info.chiamate}`);
     ok(`${tag} ${nome}: tempesta accesa`, st.meteo.livello > 2.5 && st.celle === 3);
-    if (nome === 'dentro') ok('turbolenza dentro la cella', f.turb > 0.5);
+    if (nome === 'dentro') {
+      ok('turbolenza dentro la cella', f.turb > 0.5);
+      // l'evento per l'audio: aurora:fulmine con distanza, ritardo, forza e intensità della pioggia
+      const ev = await p.evaluate(async () => { let e = null; window.addEventListener('aurora:fulmine', x => { e = x.detail; }, { once: true }); window.__meteo.fulmineOra(); await new Promise(r => setTimeout(r, 2500)); return e; });
+      ok('evento aurora:fulmine', !!ev && ev.distanza > 0 && ev.intensita > 0.5, JSON.stringify(ev));
+    }
     await p.context().close();
   }
 }
