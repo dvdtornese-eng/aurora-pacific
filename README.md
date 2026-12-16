@@ -10,8 +10,8 @@
 *(for now the game sits behind the tornil.it sign-in while it is in testing; the code here is what that page runs)*
 
 <p align="center">
-  <img src="docs/media/aurora-pacific-gameplay.gif" alt="Gameplay: the CINEMA camera follows a P-51D over the lagoon" width="480"><br>
-  <a href="docs/media/aurora-pacific-gameplay.mp4">▶ Watch the 38-second gameplay trailer (mp4)</a> — recorded from the game itself: best moments of flights played by an autopilot, shot with the CINEMA camera.
+  <img src="docs/media/aurora-pacific-gameplay.gif" alt="Gameplay: a carrier hit by a P-51D, shot with the CINEMA camera" width="480"><br>
+  <a href="docs/media/aurora-pacific-gameplay.mp4">▶ Watch the 40-second gameplay trailer (mp4)</a> — recorded from the game itself: a thunderstorm dogfight, a bomber raid, the landing beach at sunset, a carrier sinking and a carrier landing, cut on the beat (87 BPM) from mission flights played by an autopilot and shot with the CINEMA camera.
 </p>
 
 | | |
