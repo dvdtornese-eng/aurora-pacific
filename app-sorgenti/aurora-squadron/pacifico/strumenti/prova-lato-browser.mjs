@@ -55,7 +55,7 @@ async function apri(W, H, tocco, id, missione, query = '') {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}${process.env.NOTTE ? "&debug=1" : ""}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}${process.env.NOTTE || process.env.MODELLO ? "&debug=1" : ""}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   await p.evaluate(m => window.__volo.vaiMissione(m), missione);
@@ -102,10 +102,12 @@ for (const id of SOLO) {
   // un nemico davanti al muso, per vedere com'è vestito
   for (let k = 0; k < 60 && !(await p.evaluate(() => window.__volo.partita().zeri.length)); k++) await p.waitForTimeout(1000);
   await p.evaluate(() => { window.__tieni = setInterval(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9;
-    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = +(window.__ID || 0); if (k !== 0) z.vivo = 0; else {   // MODELLO: l'aereo nemico fermo davanti, il giocatore gli vola accanto a 30 m (foto da vicino)
-      if (!window.__B) window.__B = [s.pos[0], s.pos[1], s.pos[2]];
+    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = +(window.__ID || 0); if (k !== 0) z.vivo = 0; else {   // MODELLO: l'aereo nemico fermo, ripreso da fuori con la cinepresa libera (__scena.cinepresa) a 40 m
+      if (!window.__B) window.__B = [s.pos[0] + s.dir[0] * 300, s.pos[1] + 20, s.pos[2] + s.dir[2] * 300];
       z.x = window.__B[0]; z.y = window.__B[1]; z.z = window.__B[2]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.bancata = 0; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel;
-      s.pos[0] = z.x - s.dir[0] * 85 + s.dir[2] * 30; s.pos[1] = z.y + 22; s.pos[2] = z.z - s.dir[2] * 85 - s.dir[0] * 30; } }}); }, 10); });
+      s.pos[0] = z.x - s.dir[0] * 600; s.pos[1] = z.y; s.pos[2] = z.z - s.dir[2] * 600;
+      const d = +(window.__DIST || 42), lx = -s.dir[2], lz = s.dir[0];
+      window.__scena.cinepresa({ pos: [z.x + s.dir[0] * d * 0.6 + lx * d, z.y + d * 0.28, z.z + s.dir[2] * d * 0.6 + lz * d], mira: [z.x, z.y, z.z], fov: 38 }); } }}); }, 10); });
   if (process.env.MODELLO) await p.evaluate(([m, i]) => { window.__M = +m; window.__ID = +i; }, [process.env.MODELLO, process.env.ID || 0]);   // MODELLO=5: i nemici sono G3M (visti dal Giappone: B-17)
   await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/${nome}-${id}-5-nemico.png` });
   await p.context().close();

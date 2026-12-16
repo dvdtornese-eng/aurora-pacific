@@ -5,6 +5,7 @@
 // Tutto si ricava dalle missioni già completate (c.missioni) più un solo numero salvato per isola (c.fronte.pen): i salvataggi
 // vecchi si leggono intatti. Qui solo logica e dati, niente schermo.
 import { MISSIONI, CAPITOLI } from './sim/missioni.js';
+import { giapponese } from './lato.js';
 
 export const PEN_MAX = 60;      // la pressione non sale oltre
 export const PERSA_DA = 40;     // a questa pressione un'isola presa torna al nemico
@@ -24,6 +25,32 @@ export const ISOLE = [
   { k: 9, nome: 'OKINAWA', x: 56, y: 17, testo: 'The sky is full. Everything they have is up.' },
   { k: 10, nome: 'JAPANESE HOME WATERS', x: 38, y: 7, testo: 'The last operation. The war is decided here.' },
 ];
+
+// (regole 76) il fronte visto dal Giappone: le stesse dieci caselle, ma le isole sono le sue stazioni e la carta va dal Giappone verso
+// le Hawaii o verso l'Australia (si sceglie nella carta, ricordato su questo dispositivo). Le prime sono avamposti già suoi
+// da consolidare; il fronte avanza di isola in isola come per gli Alleati. Le posizioni dell'ottava via per le Hawaii sono quelle
+// della carta americana a rovescio (Giappone in alto, Hawaii in basso).
+const STAZIONI = {
+  hawaii: [
+    ['WAKE ISLAND', 'Our forward outpost. Hold it and every raid breaks here first.'], ['MARSHALL ATOLLS', 'Lagoons and airstrips: the staging ground for the eastern push.'],
+    ['GILBERT ISLANDS', 'Coral runways on the edge of enemy range. Fighters first.'], ['HOWLAND AND BAKER', 'Two specks of sand with an airfield each. Whoever owns them sees Hawaii.'],
+    ['PALMYRA ATOLL', 'Their picket line in the central Pacific. Break it.'], ['JOHNSTON ATOLL', 'The last stepping stone before the islands.'],
+    ['MIDWAY', 'Their outpost. Take the atoll and the way east is open.'], ['FRENCH FRIGATE SHOALS', 'A flying-boat base on the road to Oahu.'],
+    ['KAUAI', 'The first of the Hawaiian islands. Everything they have is up.'], ['PEARL HARBOR', 'The last operation. The war is decided here.'],
+  ].map(([nome, testo], i) => ({ k: i + 1, nome, testo, x: ISOLE[N_ISOLE - 1 - i].x, y: ISOLE[N_ISOLE - 1 - i].y })),
+  australia: [
+    ['TRUK LAGOON', 'Our great anchorage. Fleet and fighters gather here.'], ['RABAUL', 'The airfields of New Britain. The southern push starts here.'],
+    ['LAE AND SALAMAUA', 'Jungle strips on the New Guinea coast.'], ['PORT MORESBY', 'The enemy base across the mountains. Take it from the air first.'],
+    ['GUADALCANAL', 'A runway in the jungle and a sea full of ships.'], ['CORAL SEA', 'Carriers on both sides. Find them first.'],
+    ['NEW CALEDONIA', 'Nickel, airfields and the supply lane to Australia.'], ['TORRES STRAIT', 'The narrow passage to the Australian coast.'],
+    ['CAPE YORK', 'The northern tip of Australia. Their last outer defences.'], ['AUSTRALIAN HOME WATERS', 'The last operation. The war is decided here.'],
+  ].map(([nome, testo], i) => ({ k: i + 1, nome, testo, x: [50, 42, 62, 40, 58, 34, 60, 44, 64, 48][i], y: [8, 19, 30, 41, 52, 62, 72, 81, 89, 96][i] })),
+};
+const ROTTA_CHIAVE = 'aurora-pacifico:rotta-giap';
+export const rottaGiap = () => { try { return localStorage.getItem(ROTTA_CHIAVE) === 'australia' ? 'australia' : 'hawaii'; } catch { return 'hawaii'; } };
+export const scegliRotta = r => { try { localStorage.setItem(ROTTA_CHIAVE, r === 'australia' ? 'australia' : 'hawaii'); } catch { /* niente */ } };
+// le isole della carta: quelle americane, o le stazioni giapponesi (`giap`: il giocatore pilota un aereo giapponese)
+export const isoleDi = giap => (giap ? STAZIONI[rottaGiap()] : ISOLE);
 
 export const pulisciFronte = d => {
   const pen = Array.isArray(d?.pen) ? d.pen : [];
@@ -45,7 +72,7 @@ export function isola(c, k, meno = 0) {
 // tutte le isole, con lo stato: 'tenuta' (nostra), 'persa' (presa e riperduta), 'fronte' (la prossima da prendere), 'nemica'.
 // `linea` = quante isole di fila, da Midway, sono nostre: il fronte è subito dopo
 export function fronte(c) {
-  const v = ISOLE.map(i => ({ ...i, ...isola(c, i.k) }));
+  const v = isoleDi(giapponese(c.aereo)).map(i => ({ ...i, ...isola(c, i.k) }));
   let linea = 0;
   while (linea < v.length && v[linea].tenuta) linea++;
   v.forEach((x, j) => { x.stato = x.tenuta ? 'tenuta' : x.persa ? 'persa' : j === linea ? 'fronte' : 'nemica'; });
@@ -89,10 +116,22 @@ const PRESA = [
   'The sky over the island is finally ours. Every plane they had is on the bottom or on the ramp, burning.',
   'The war in the Pacific is over where it counts. Crews on deck cheered until they lost their voices.',
 ];
-export function cinegiornale(k, cambia) {
-  const i = ISOLE[k - 1];
+const PRESA_GIAP = [
+  'Wake is quiet. The first raiders came and went; our fighters are still on the ramp.',
+  'The lagoons of the Marshalls are ours, and the staging ground is ready.',
+  'Coral runways, fighters on every one. The Gilberts are held.',
+  'Two specks of sand, and Hawaii is within reach. Our flag is on both.',
+  'Their picket line is broken. The central Pacific is open.',
+  'Johnston is ours. The islands lie just beyond the horizon.',
+  'The atoll is taken. Crews cheer on the flight decks as the sun goes down.',
+  'The flying-boat base is silent. The road to Oahu is clear.',
+  'The first Hawaiian island is ours. Every plane they had is on the bottom or on the ramp.',
+  'The war in the Pacific is decided where it counts. The fleet cheers until the men lose their voices.',
+];
+export function cinegiornale(k, cambia, giap = false) {
+  const i = isoleDi(giap)[k - 1];
   if (!i) return null;
   if (cambia === 'persa') return { titolo: `${i.nome}: LOST`, testo: `The enemy counterattacked at dawn and took ${i.nome} back. Our units fell back to the sea. The front has moved.` };
   if (cambia === 'ripresa') return { titolo: `${i.nome}: RETAKEN`, testo: `Our flag is back on ${i.nome}. The counterattack broke on the beaches and the front holds again.` };
-  return { titolo: `${i.nome}: OURS`, testo: PRESA[k - 1] };
+  return { titolo: `${i.nome}: OURS`, testo: giap ? PRESA_GIAP[k - 1] : PRESA[k - 1] };
 }

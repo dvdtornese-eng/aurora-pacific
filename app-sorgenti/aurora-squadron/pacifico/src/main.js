@@ -1266,7 +1266,7 @@ document.addEventListener('pacifico:clip', e => {
   montaClip(x.reg);
 });
 // (16/12) i consigli del primo volo (consigli.js)
-const consigli = creaConsigli({ el: $('consiglio'), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
+const consigli = creaConsigli({ el: $('consiglio'), giap: () => giapponese(aereoScelto(leggiCarriera())), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
   visti: () => leggiPref().consigliVisti || [], ricorda: id => { const p = leggiPref(); scriviPref({ ...p, consigliVisti: [...new Set([...(p.consigliVisti || []), id])] }); } });
 // ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): schede di titolo e, per ogni missione ricordata, il suo montaggio
 const cg = creaCinegiornale({ radice: $('cinegiornale') });

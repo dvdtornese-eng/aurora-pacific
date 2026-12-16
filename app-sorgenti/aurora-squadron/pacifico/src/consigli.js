@@ -24,7 +24,9 @@ const OCCASIONI = {
 const COME = d => (d === 'mouse' || d === 'tastiera' ? 'tastiera' : d === 'gamepad' ? 'gamepad' : 'tocco');
 const bersagliTerra = s => { const r = []; for (const a of s.aTerra || []) if (a.vivo && !amica(a.squadra)) r.push(a); for (const m of s.mezzi || []) if (m.vivo && !amica(m.squadra)) r.push(m); return r; };
 
-export function creaConsigli({ el, dispositivo, voli, visti, ricorda }) {
+// (regole 76) dal lato giapponese il nemico è un caccia americano: lo stesso che disegna nemici3d.js (indice dell'id sui quattro tipi)
+const NOMI_USA = ['CORSAIR', 'MUSTANG', 'THUNDERBOLT', 'LIGHTNING'];
+export function creaConsigli({ el, dispositivo, voli, visti, ricorda, giap = () => false }) {
   let fase = 'sterzo', t = 0, mosso = 0, chiudiA = 0, attivo = true, testo = '', occ = false;
   const visti_ = visti;
   const mostra = (s, secondi = 0) => { if (s === testo) return; testo = s; el.textContent = s; el.hidden = !s; if (s) { el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); } chiudiA = secondi ? t + secondi : 0; };
@@ -32,7 +34,7 @@ export function creaConsigli({ el, dispositivo, voli, visti, ricorda }) {
   function primo(s, c, dt) {
       if (!s.zeri.length) { mostra(''); return; }
       const d = dispositivo();
-      if (s.abbattuti > 0 && fase !== 'fine') { fase = 'fine'; mostra('ZERO DOWN! NOW FINISH THE REST', 4); return; }
+      if (s.abbattuti > 0 && fase !== 'fine') { fase = 'fine'; mostra(`${giap() ? 'YANKEE' : 'ZERO'} DOWN! NOW FINISH THE REST`, 4); return; }
       if (fase === 'fine') return;
       if (fase === 'sterzo') {
         if (t > 1) mostra(TESTI.sterzo[d] || TESTI.sterzo.tocco);
@@ -50,7 +52,8 @@ export function creaConsigli({ el, dispositivo, voli, visti, ricorda }) {
         if (cosA > 0.93 && dm < 1200) { fase = 'fuoco'; mostra(''); }
       } else if (fase === 'fuoco') {
         if (cosA < 0.8 || dm > 1800) { fase = 'punta'; mostra(''); return; }   // l'ha perso di vista: torna a indicare dov'è
-        mostra(TESTI.fuoco[d] || TESTI.fuoco.tocco);
+        const t = TESTI.fuoco[d] || TESTI.fuoco.tocco;
+        mostra(giap() ? t.replace('ZERO', NOMI_USA[(n.id | 0) % 4]) : t);
       }
   }
   // una occasione per volta, controllata ogni quarto di secondo circa; appena detta si ricorda (una volta sola)
