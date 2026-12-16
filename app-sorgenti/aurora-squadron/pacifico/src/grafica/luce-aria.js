@@ -91,29 +91,34 @@ function creaNebbia() {
 
 // ---------------------------------------------------------------- arcobaleno
 function creaArco() {
-  const SEG = 96, T0 = 39.2 * Math.PI / 180, T1 = 43.8 * Math.PI / 180, pos = [], par = [], idx = [];
-  for (let i = 0; i <= SEG; i++) for (let k = 0; k < 2; k++) {
-    const f = i / SEG * Math.PI * 2, th = k ? T1 : T0;
-    pos.push(RAGGIO_CIELO * Math.sin(th) * Math.cos(f), RAGGIO_CIELO * Math.sin(th) * Math.sin(f), RAGGIO_CIELO * Math.cos(th)); par.push(k);
-    if (i < SEG) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  // l'arco principale (38°–45,5° dal punto opposto al sole) e quello secondario, più debole e con i colori rovesciati (50°–55°)
+  const SEG = 96, BANDE = [[38 * Math.PI / 180, 45.5 * Math.PI / 180, 0], [50 * Math.PI / 180, 55 * Math.PI / 180, 1]], pos = [], par = [], idx = [];
+  for (const [T0, T1, sec] of BANDE) {
+    const base = pos.length / 3;
+    for (let i = 0; i <= SEG; i++) for (let k = 0; k < 2; k++) {
+      const f = i / SEG * Math.PI * 2, th = k ? T1 : T0;
+      pos.push(RAGGIO_CIELO * Math.sin(th) * Math.cos(f), RAGGIO_CIELO * Math.sin(th) * Math.sin(f), RAGGIO_CIELO * Math.cos(th)); par.push(k, sec);
+      if (i < SEG) { const a = base + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('t', new THREE.Float32BufferAttribute(par, 1));
+  g.setAttribute('t', new THREE.Float32BufferAttribute(par, 2));
   g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
     uniforms: { forza: { value: 0 } },
-    vertexShader: `attribute float t; varying float vT; varying float vY;
+    vertexShader: `attribute vec2 t; varying vec2 vT; varying float vY;
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vT = t; vY = (w.y - modelMatrix[3].y) / ${RAGGIO_CIELO.toFixed(1)}; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float forza; varying float vT; varying float vY;
+    fragmentShader: `uniform float forza; varying vec2 vT; varying float vY;
       void main() {
-        // dal viola (dentro) al rosso (fuori); il bordo del nastro sfuma
-        float h = 0.78 * (1.0 - vT);
+        // dal viola (dentro) al rosso (fuori); il secondario al contrario; il bordo del nastro sfuma
+        float u = vT.y > 0.5 ? 1.0 - vT.x : vT.x;
+        float h = 0.78 * (1.0 - u);
         vec3 c = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-        float a = sin(3.14159 * vT);
-        a = pow(a, 0.9) * forza * smoothstep(0.0, 0.1, vY);   // sotto l'orizzonte niente
+        float a = sin(3.14159 * vT.x);
+        a = pow(a, 0.8) * forza * smoothstep(0.0, 0.08, vY) * (vT.y > 0.5 ? 0.38 : 1.0);   // sotto l'orizzonte niente
         if (a < 0.01) discard;
-        gl_FragColor = vec4(c * 0.8, a * 0.55);
+        gl_FragColor = vec4(mix(c, vec3(1.0), 0.18) * 0.95, a * 0.8);
       }`,
     transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
   });
@@ -155,11 +160,11 @@ function creaRaggi() {
         float bordo = smoothstep(1.0, 0.25, abs(u)), lungo = smoothstep(0.0, 0.25, v) * (1.0 - smoothstep(0.6, 1.0, v)) * 0.6 + 0.4 * (1.0 - v);
         float onda = 0.75 + 0.25 * sin(tempo * 0.4 + vQ.z * 9.0 + u * 3.0);
         vec3 d = normalize(vW - cameraPosition);
-        float verso = pow(max(dot(d, soleDir), 0.0), 3.0);   // si vede guardando verso il sole
+        float verso = 0.3 + 0.7 * pow(max(dot(d, soleDir), 0.0), 2.0);   // più forti verso il sole, ma si vedono anche di lato
         float dist = length(vW - cameraPosition);
         float a = bordo * lungo * onda * verso * forza * smoothstep(200.0, 1200.0, dist) * (1.0 - smoothstep(6000.0, 9000.0, dist));
         if (a < 0.005) discard;
-        gl_FragColor = vec4(soleCol * 0.9, a * 0.5);
+        gl_FragColor = vec4(soleCol * 0.95, a * 0.6);
       }`,
     transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
   });
@@ -217,7 +222,7 @@ export function creaLuceAria(scena) {
       const az = Math.atan2(soleDir.z, soleDir.x);
       u.alto.value = 900 + 500 * (1 - Math.min(1, stato.nebbia));
       for (let i = 0; i < RAGGI; i++) {
-        const a = ancore[i], ang = az + (a[0] / GIRO - 0.5) * 1.9, d = 1500 + (a[1] / GIRO) * 3500;
+        const a = ancore[i], ang = az + (a[0] / GIRO - 0.5) * 3.6, d = 1500 + (a[1] / GIRO) * 3500;
         // la posizione dipende dalla camera (come se i raggi stessero sempre davanti): scorre piano col tempo
         const x = cp.x + Math.cos(ang) * d + Math.sin(c.t * 0.05 + i) * 60, z = cp.z + Math.sin(ang) * d;
         b[i].set(x, z, a[2], 1);
