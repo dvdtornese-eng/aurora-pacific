@@ -70,7 +70,7 @@ for (const [modo, opz] of [['esplora', {}], ['dogfight', {}], ['esplora', { miss
     passo(s, { sx: 0, sy: 0, b: 8 | 16 });
     if (k % 60) continue;
     for (const n of s.navi) {
-      if (!n.vivo) continue;
+      if (!n.vivo || n.kMuove) continue;   // (98) chi si stringe attorno alla portaerei va dove guarda, ma con la prua che segue piano
       const vx = n.x - n.ox, vz = n.z - n.oz, v = Math.hypot(vx, vz);
       if (v * 60 < 1) { ferme++; continue; }
       peggio = Math.max(peggio, Math.abs(Math.atan2(n.fx * vz - n.fz * vx, n.fx * vx + n.fz * vz)) * 180 / Math.PI);

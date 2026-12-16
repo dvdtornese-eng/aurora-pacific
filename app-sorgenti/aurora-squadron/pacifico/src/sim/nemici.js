@@ -1246,7 +1246,7 @@ export function improntaNemici(s, v) {
   v.push(s.fase, s.faseFino, s.fineAttacco, s.difficile);
   improntaSommergibili(s, v);
   improntaSbarco(s, v);
-  for (const n of s.navi) { v.push(n.x, n.z, n.prossimo, n.raffica, n.danni, n.salute, n.scudo, n.vivo, n.dev, n.rot); for (const g of n.armi) v.push(g.prossimo, g.raffica); }
+  for (const n of s.navi) { v.push(n.x, n.z, n.prossimo, n.raffica, n.danni, n.salute, n.scudo, n.vivo, n.dev, n.rot, n.k || 1); for (const g of n.armi) v.push(g.prossimo, g.raffica); }
   v.push(s.caso, s.salute, s.abbattuti, s.distruttiTerra, s.distruttaContraerea, s.ondata, s.prossimaOndata, s.abbattutoVolte, s.zeri.length, s.colpiNemici.length, s.granate.length);
   for (const z of s.zeri) v.push(z.x, z.y, z.z, z.fx, z.fy, z.fz, z.vel, z.stato, z.salute, z.scudo);
   for (const a of s.aTerra) v.push(a.salute, a.scudo);

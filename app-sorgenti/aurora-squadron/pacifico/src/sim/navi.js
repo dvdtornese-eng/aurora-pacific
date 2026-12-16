@@ -201,14 +201,47 @@ function minaccia(s, x, z, giapponese) {
 }
 
 // posizione di ogni nave al passo attuale: il centro della formazione sulla sua rotta, la nave al suo posto
+// (regole 98) il comandante di flotta: quando il giocatore attacca (è entro RAGGIO_COMANDO dal gruppo, o una nave del gruppo è già
+// in allarme) i cacciatorpediniere e gli incrociatori si stringono attorno alla portaerei fino al 60% della distanza di formazione
+// (in circa 30 s); finito il pericolo (e dopo 20 s di calma) tornano al posto. Le portaerei non si muovono dal loro posto.
+const COMANDO = { raggio: 3200, min: 0.6, passo: 0.0002 };
+function comandante(s) {
+  const att = {};
+  const R2 = COMANDO.raggio * COMANDO.raggio;
+  for (const n of s.navi) {
+    if (!n.vivo || n.fisso || n.dorm || amica(n.squadra)) continue;
+    const dx = n.x - s.pos[0], dz = n.z - s.pos[2];
+    if (s.passo >= s.fermoFino && dx * dx + dz * dz < R2 || s.passo < n.zigFino) att[n.flottiglia] = s.passo;
+  }
+  for (const n of s.navi) {
+    if (n.fisso || n.tipo === 0 || amica(n.squadra) || s.scuola) continue;
+    if (att[n.flottiglia] !== undefined) n.allarmeCmd = s.passo;
+    const stringi = s.passo - (n.allarmeCmd === undefined ? -1e9 : n.allarmeCmd) < 1200;
+    const meta = stringi ? COMANDO.min : 1;
+    const k0 = n.k === undefined ? 1 : n.k;
+    n.k = k0 + Math.max(-COMANDO.passo, Math.min(COMANDO.passo, meta - k0));
+    n.kMuove = n.k !== k0 ? 1 : 0;
+  }
+}
+
 export function muoviNavi(s) {
   const t = s.passo / 60;
+  comandante(s);
   for (const n of s.navi) {
     if (n.fisso) continue;   // (regole 72) le navi dello sbarco le muove sim/sbarco.js
     const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
     n.ox = n.x; n.oz = n.z;
     if (!n.vivo) continue;   // affondata: resta dove è andata giù
-    postoNave(f, n.avanti, n.destra, angoloRotta(f, t), n);
+    const pfx = n.fx, pfz = n.fz;
+    postoNave(f, n.avanti * (n.k === undefined ? 1 : n.k), n.destra * (n.k === undefined ? 1 : n.k), angoloRotta(f, t), n);
+    if (n.kMuove) {
+      // (98) mentre si stringe o si allarga la nave va davvero dove guarda: la prua segue il moto (virando piano, 10% a passo)
+      const vx = n.x - n.ox, vz = n.z - n.oz, lv = Math.sqrt(vx * vx + vz * vz) || 1;
+      const ax = n.kPrima ? pfx : n.fx, az = n.kPrima ? pfz : n.fz;   // dalla tangente al primo passo
+      const bx = ax * 0.9 + vx / lv * 0.1, bz = az * 0.9 + vz / lv * 0.1, lb = Math.sqrt(bx * bx + bz * bz) || 1;
+      n.fx = bx / lb; n.fz = bz / lb;
+    }
+    n.kPrima = n.kMuove;
     // (regole 72) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
     // indietro rispetto alla formazione (al massimo 900 m). Integra a ogni passo; senza danni non cambia nulla
     const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
