@@ -116,7 +116,7 @@ const FRASI = {
   riarmato: [['GROUND CREW', 'Fueled and armed. Good hunting, Leader!']],
   // (SURVIVAL, regole 61) il boss e i potenziamenti che arrivano col riarmo
   bossArriva: [['LADY LEX', 'Flagship bomber inbound with heavy escort. Bring it down!']],
-  corazzataArriva: [['LADY LEX', 'Enemy battleship in the lagoon! Heavy flak, stay low and hit her with bombs!']],
+  corazzataArriva: [['LADY LEX', 'Battleship Kirishima in the lagoon! Heavy flak, stay low and hit her with bombs!']],
   bossGiu: [['LADY LEX', 'Flagship down! Outstanding, Red Leader!']],
   potCarrier: [['LADY LEX', 'Damage control has patched our hull.']],
   potMunizioni: [['GROUND CREW', 'Special ammo loaded: extra rockets and bombs.']],

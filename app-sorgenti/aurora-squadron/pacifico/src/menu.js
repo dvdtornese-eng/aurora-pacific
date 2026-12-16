@@ -871,12 +871,16 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <div><dt>RUNS</dt><dd>${S.partite}</dd></div>
       </dl>
       <p class="scuola-testo"><b>DAILY CHALLENGE ${giornoSfida()}</b>: the same world for every pilot today. ${S.giorno.d === giornoSfida() ? `Your best today: ${mille(S.giorno.p)} points, wave ${S.giorno.o} (${S.giorno.partite} run${S.giorno.partite === 1 ? '' : 's'}).` : 'You have not flown it yet today.'}</p>
+      <label class="surv-teatro opzioni"><span>${tx('Theatre')}</span> <select id="surv-teatro">${[['-1', 'All, in turn'], ['0', 'Midway'], ['1', 'Jungle volcano'], ['2', 'Coral atoll']].map(([v, n]) => `<option value="${v}">${tx(n)}</option>`).join('')}</select></label>
       <h3>TOP ${TOP_MAX}</h3>
       ${classificaSurv(S)}
       <div class="scelte"><button type="button" class="m-btn" data-ico="riprendi" id="surv-dopo">CLOSE</button>
         <button type="button" class="m-btn" data-ico="elica" id="surv-giorno" data-base${pronto() ? '' : ' disabled'}>DAILY CHALLENGE</button>
         <button type="button" class="m-btn primario" data-ico="elica" id="surv-via" data-base${pronto() ? '' : ' disabled'}>START</button></div>
     </div>`;
+    // (regole 91) il teatro si sceglie anche da qui: è la stessa opzione di OPTIONS → Video (main.js)
+    const tSel = $('surv-teatro'), tOpz = $('o-teatro');
+    if (tSel && tOpz) { tSel.value = tOpz.value; tSel.addEventListener('change', () => { tOpz.value = tSel.value; tOpz.dispatchEvent(new Event('change')); }); }
     $('surv-dopo').addEventListener('click', chiudi);
     $('surv-via').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id); });
     $('surv-giorno').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id, true); });

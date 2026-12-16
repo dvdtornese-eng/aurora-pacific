@@ -114,6 +114,17 @@ async function giro(nome, W, H, tocco, giorno = false) {
   await p.evaluate(() => document.getElementById('t-razzi').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
   await p.waitForFunction(() => window.__volo.partita().mis.potDato === 1, null, { timeout: 10000 }).catch(() => {});
   ok('il terzo pulsante sceglie il gregario', await p.evaluate(() => window.__volo.partita().mis.pot === 'gregario'));
+  // (regole 91) il boss pari: la corazzata nemica; foto dell'aereo che la punta
+  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.mis.stato = 0; s.mis.onda = 9; s.mis.completate = 9; s.mis.rifatto = 1; s.mis.potDato = 1; s.mis.scelta = 0; s.mis.pausaFino = s.passo; });
+  await p.waitForFunction(() => window.__volo.partita().mis.bossNave >= 0, null, { timeout: 30000 }).catch(() => {});
+  const nave = await p.evaluate(() => { const s = window.__volo.partita(), n = s.navi[s.mis.bossNave]; if (!n) return null;
+    const dx = n.x - s.pos[0], dz = n.z - s.pos[2], d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, a = Math.atan2(-ux, -uz);
+    s.pos = [n.x - ux * 700, 260, n.z - uz * 700]; s.q = [Math.cos(a / 2), 0, Math.sin(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [ux, 0, uz]; s.vel = 70;
+    return [Math.round(n.x), Math.round(n.z), n.saluteMax]; });
+  console.log('  corazzata', JSON.stringify(nave));
+  ok('la corazzata del boss c\'è', !!nave);
+  await p.waitForTimeout(1500);
+  await p.screenshot({ path: `${OUT}/corazzata-${W}.png` });
   // (regole 61) i temi: la notte (ondata 6), la tempesta (7) e il boss (5) col loro cielo e la loro riga nell'HUD
   for (const [onda, nome, tema] of [[5, 'NIGHT RAID', 'notte'], [6, 'STORM FRONT', 'tempesta'], [4, 'BOSS', 'boss']]) {
     await p.evaluate(o => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.mis.stato = 0; s.mis.onda = o; s.mis.rifatto = 1; s.mis.pausaFino = s.passo; }, onda);

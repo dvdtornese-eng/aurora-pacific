@@ -251,12 +251,12 @@ export function muoviNavi(s) {
 export const quotaNave = 0;
 export { USA };
 
-// (SURVIVAL, regole 90) la «corazzata» del boss: un incrociatore nemico (dormiente, se no uno già in acqua) con salute e scudo
+// (SURVIVAL, regole 90) la «corazzata» del boss: un incrociatore nemico della squadra della laguna (dormiente, se no uno già in acqua) con salute e scudo
 // moltiplicati; ha le sue armi pesanti e conta come boss (musica, punti). Ritorna l'indice in s.navi, o -1
 export function nominaCorazzata(s, mult) {
   svegliaNavi(s, 1, NAVE.INCROCIATORE);
   let i = s.navi.findIndex(n => n.boss && n.vivo);
-  if (i < 0) i = s.navi.findIndex(n => n.tipo === NAVE.INCROCIATORE && n.vivo && n.squadra === GIAPPONE && !n.boss && !n.fisso);
+  if (i < 0) i = s.navi.findIndex(n => n.tipo === NAVE.INCROCIATORE && n.vivo && !n.dorm && !n.boss && FLOTTIGLIE[n.flottiglia] && FLOTTIGLIE[n.flottiglia].solo === 'surv');
   if (i < 0) return -1;
   const n = s.navi[i];
   n.boss = 1; n.salute *= mult; n.saluteMax *= mult; n.scudo *= mult; n.scudoMax *= mult;
