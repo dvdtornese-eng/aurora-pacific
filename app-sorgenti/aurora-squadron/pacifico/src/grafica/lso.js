@@ -115,6 +115,11 @@ export function creaLso(scena, terreno) {
     for (let y = 0.8; y < alt; y += 0.9) pts.push(...P(-m, y), ...P(m, y));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
     barricata.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xf2e6c8 })));
+    // la rete vera e propria (un velo chiaro) e i due montanti: si vede anche da lontano
+    const rete = new THREE.Mesh(new THREE.PlaneGeometry(2 * m, alt), new THREE.MeshBasicMaterial({ color: 0xf2e6c8, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
+    rete.position.set(0, 0, 0); rete.geometry.translate(0, alt / 2, 0); rete.rotation.y = Math.atan2(ux, uz) + Math.PI / 2; rete.position.set(cx, Q, cz);
+    barricata.add(rete);
+    for (const k of [-m, m]) { const mo = new THREE.Mesh(new THREE.BoxGeometry(0.5, alt + 0.6, 0.5), new THREE.MeshBasicMaterial({ color: 0xd9a21b })); mo.position.set(cx + perpX * k, Q + alt / 2, cz + perpZ * k); barricata.add(mo); }
   }
   // (regole 56) la manica a vento sull'isola: un palo e quattro tronchi di cono arancio e bianchi. Punta dove va il vento (nelle
   // coordinate della nave) e si abbassa col vento debole: orizzontale da 12 m/s, floscia a vento zero

@@ -53,7 +53,7 @@ async function apri(W, H, tocco, id, query = '') {
   carrieraServita = carrieraDi(id); const vera = carrieraServita;
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
   await ctx.addInitScript(([v, r]) => {
-    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
+    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true })); localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
   }, [vera, REG]);
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
@@ -62,6 +62,7 @@ async function apri(W, H, tocco, id, query = '') {
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   if (await p.$('#foglio[aria-modal="true"]:not([hidden])')) { await p.keyboard.press('Escape'); await p.waitForTimeout(600); }
+  await p.waitForSelector('#vai', { state: 'visible', timeout: 120000 });   // (16/12) il menu aspetta il caricamento della flotta
   await p.click('#vai');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
@@ -185,7 +186,7 @@ const ruote = 1.5;
   });
   ok('almeno 3 aerei parcheggiati sul ponte di prua', sulPonte.length >= 3, JSON.stringify(sulPonte));
   // ---- il ciclo: avvicinamento da 1,4 km, tocco, cavo, riarmo, catapulta, decollo ----
-  await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; window.__ap.fase = 'avvicina'; });
+  await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; s.guastoDeciso = 1; window.__ap.fase = 'avvicina'; });
   let catFoto = 0, s = await stato(p), fase = 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
   const radioVista = new Set();
   const lim = Date.now() + 6 * 60000;
