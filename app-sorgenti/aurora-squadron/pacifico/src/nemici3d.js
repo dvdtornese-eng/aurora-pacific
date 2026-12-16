@@ -742,6 +742,71 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       }
     }
   }
+  // ---- (regole +1) lo sbarco anfibio: mezzi da sbarco con la scia, batterie costiere, cortina di fumo dei cacciatorpediniere ----
+  const sbGr = new THREE.Group(); scena.add(sbGr);
+  const sbMatScafo = new THREE.MeshStandardMaterial({ color: 0x5b6240, roughness: 0.85, metalness: 0.1 });
+  const sbMatScuro = new THREE.MeshStandardMaterial({ color: 0x2a2f1f, roughness: 0.9 });
+  const sbMatSacchi = new THREE.MeshStandardMaterial({ color: 0x8a7a58, roughness: 1 });
+  const sbMatCanna = new THREE.MeshStandardMaterial({ color: 0x3a3d3a, roughness: 0.6, metalness: 0.4 });
+  const sbMatBruciato = new THREE.MeshStandardMaterial({ color: 0x1b1a18, roughness: 1 });
+  let sbMezziDi = null, sbBattDi = null; const sbMezzi = [], sbBatt = [], sbNavi = [{}, {}, {}];
+  function costruisciSbarco(s) {
+    while (sbGr.children.length) sbGr.remove(sbGr.children[0]);
+    sbMezzi.length = 0; sbBatt.length = 0; sbMezziDi = s.sbarchi; sbBattDi = s.batterieCosta;
+    for (const m of s.sbarchi) {
+      const g = new THREE.Group();
+      const scafo = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.7, 11), sbMatScafo); scafo.position.y = 0.4; g.add(scafo);
+      const prua = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.7, 2.4), sbMatScafo); prua.position.set(0, 0.2, 6.3); prua.rotation.x = 0.35; g.add(prua);
+      const rampa = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.2, 2.4), sbMatScuro); rampa.position.set(0, 0.6, 7.6); rampa.rotation.x = -0.15; g.add(rampa);
+      const cabina = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2, 2.4), sbMatScafo); cabina.position.set(1.0, 1.9, -4); g.add(cabina);
+      for (let k = 0; k < 8; k++) { const u = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.6), sbMatScuro); u.position.set(-1.5 + (k % 3) * 1.2, 1.7, 1 + Math.floor(k / 3) * 1.4); g.add(u); }
+      g.visible = false; sbGr.add(g);
+      sbMezzi.push({ g, rampa, chi: {}, chiFumo: {}, ru: 0 });
+    }
+    for (const b of s.batterieCosta) {
+      const g = new THREE.Group();
+      const sacchi = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.8, 1.6, 12), sbMatSacchi); sacchi.position.y = 0.5; g.add(sacchi);
+      const perno = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 2.2, 8), sbMatCanna); perno.position.y = 2; g.add(perno);
+      const brandeggio = new THREE.Group(); brandeggio.position.y = 3;
+      const canna = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 8), sbMatCanna); canna.position.set(0, 0.3, 4.2); canna.rotation.x = -0.18; brandeggio.add(canna);
+      const scudo = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 0.3), sbMatCanna); scudo.position.set(0, 0.4, 0.9); brandeggio.add(scudo);
+      g.add(brandeggio); g.position.set(b.x, b.y - 0.3, b.z); g.visible = false; sbGr.add(g);
+      sbBatt.push({ g, brandeggio, sacchi, perno, chi: {}, vistoVivo: true });
+    }
+  }
+  function aggiornaSbarco(s, dt) {
+    if (s.sbarchi !== sbMezziDi || s.batterieCosta !== sbBattDi) costruisciSbarco(s);
+    if (!s.sbarco) return;
+    for (let k = 0; k < s.sbarchi.length; k++) {
+      const m = s.sbarchi[k], V = sbMezzi[k], dx = m.x - pos[0], dz = m.z - pos[2], lont2 = dx * dx + dz * dz;
+      const el = m.vivo ? 0 : (s.passo - m.affondataAl) / 60;
+      if (lont2 > 9000 * 9000 || (!m.vivo && el > 14)) { V.g.visible = false; continue; }
+      V.g.visible = true;
+      const onda = m.vivo && !m.sbarcato ? Math.sin(oraT * 1.7 + k) * 0.08 : 0;
+      V.g.position.set(m.x, 0.15 + onda - (m.vivo ? 0 : 2.2 * smussa(el / 6)), m.z);
+      V.g.rotation.set(m.vivo ? Math.sin(oraT * 1.3 + k * 1.7) * 0.025 : 0.25 * smussa(el / 6), Math.atan2(m.fx, m.fz), m.vivo ? Math.sin(oraT * 1.1 + k) * 0.03 : 0.4 * smussa(el / 6), 'YXZ');
+      V.ru = m.sbarcato ? Math.min(1, V.ru + dt * 0.8) : 0; V.rampa.rotation.x = -0.15 + 0.9 * V.ru;
+      if (m.vivo && !m.sbarcato) {
+        eff.nastro(V.chi, m.x - m.fx * 6, 0.35, m.z - m.fz * 6, 'scieNave', 0.8, 0.45);
+        if (lont2 < 1500 * 1500 && Math.random() < 0.3) eff.schiuma(m.x + m.fx * 6, m.z + m.fz * 6, 0.35);
+      }
+      if (!m.vivo && el < 9) eff.fumata(m.x, 2.5, m.z, V.chiFumo, 2, 1);
+      else if (m.vivo && m.salute < m.saluteMax * 0.5) eff.fumata(m.x - m.fx * 3, 3, m.z - m.fz * 3, V.chiFumo, 1, 0.6);
+    }
+    for (let k = 0; k < s.batterieCosta.length; k++) {
+      const b = s.batterieCosta[k], V = sbBatt[k], dx = b.x - pos[0], dz = b.z - pos[2], lont2 = dx * dx + dz * dz;
+      V.g.visible = lont2 < 9000 * 9000;
+      if (!V.g.visible) continue;
+      if (b.vivo) V.brandeggio.rotation.y = b.mira;
+      else {
+        if (V.vistoVivo) { V.vistoVivo = false; V.sacchi.material = sbMatBruciato; V.brandeggio.rotation.z = 0.5; V.brandeggio.rotation.x = 0.25; V.perno.material = sbMatBruciato; }
+        const e = (s.passo - b.distruttaAl) / 60;
+        if (b.distruttaAl >= 0 && e < 45) eff.nastro(V.chi, b.x, b.y + 2, b.z, 'fumataScura', 1, 1.2);
+      }
+    }
+    // la cortina: i cacciatorpediniere (non l'incrociatore) stendono un nastro largo e bianco dietro di sé
+    s.sbarco.navi.forEach((n, i) => { if (n.fumo && n.vivo) eff.nastro(sbNavi[i], n.x - n.fx * 55, 4, n.z - n.fz * 55, 'cortina', 1, 1); });
+  }
   const olio = [];   // { x, z, da (passo), r (raggio finale m) }
   const VITA_OLIO = 150;
   // la regia dell'affondamento di una nave, ogni fotogramma finché va giù. giu: secondi dall'affondamento
@@ -1357,6 +1422,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       chiazze.setMatrixAt(nolio++, d.matrix);
     }
     aggiornaSomm(s, dt);
+    aggiornaSbarco(s, dt);
     // naufraghi: alla deriva e dondolano; spariscono dopo 220 s
     let ng = 0;
     for (let q = caduti.length - 1; q >= 0; q--) {

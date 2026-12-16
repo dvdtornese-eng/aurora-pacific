@@ -59,6 +59,7 @@ export const CAPITOLI = [
 
 // Le missioni (nove scritte a mano, le altre dal generatore) stanno in missioni-dati.js: qui il motore, i testi e le stelle.
 import { MISSIONI_DATI } from './missioni-dati.js';
+import { sbarcoStato } from './sbarco.js';
 export { DIFFICOLTA } from './missioni-dati.js';
 export const MISSIONI = MISSIONI_DATI;
 export const MISSIONE = Object.fromEntries(MISSIONI.map(m => [m.id, m]));
@@ -271,6 +272,7 @@ function decidi(s, o, b17) {
     const { inGioco, futuri } = bombardieriRimasti(s);
     return inGioco + futuri === 0 && s.siluri.length === 0 ? 1 : 0;
   }
+  if (o.tipo === 'sbarco') return sbarcoStato(s, o.n);   // (regole +1) i mezzi da sbarco arrivati alla spiaggia
   if (o.tipo === 'navi') return s.naviAffondate >= o.n ? 1 : 0;
   if (o.tipo === 'portaerei') return (s.portaereiGiu | 0) >= o.n ? 1 : 0;   // (regole 32) portaerei affondate dal giocatore
   if (o.tipo === 'terra') return s.distruttiTerra >= o.n ? 1 : 0;
@@ -336,6 +338,7 @@ function provaStella(s, st) {
 // ---- testi per il menu e il debriefing (in inglese, come tutta l'interfaccia del gioco) ----
 export function testoObiettivo(o, def) {
   if (o.tipo === 'zeri') return `Shoot down all ${def.ondate.reduce((a, b) => a + b, 0)} Zeros`;
+  if (o.tipo === 'sbarco') return `Get ${o.n} landing craft onto the beach`;
   if (o.tipo === 'bombardieri') return `Shoot down at least ${o.n} bombers`;
   if (o.tipo === 'flotta') return 'Keep the carrier afloat and stop every attacker';
   if (o.tipo === 'navi') return `Sink at least ${o.n} enemy ships`;
@@ -376,6 +379,7 @@ export function righeMissione(s) {
     if (o.tipo === 'bombardieri') r.push(['BOMBERS', `${s.giuBombardieri}/${o.n}`]);
     else if (o.tipo === 'flotta') r.push(['CARRIER', `${s.nave ? Math.ceil(s.nave.salute) : 100}%`]);
     else if (o.tipo === 'portaerei') r.push(['CARRIER', `${Math.min(s.portaereiGiu | 0, o.n)}/${o.n}`]);
+    else if (o.tipo === 'sbarco') r.push(['LANDED', `${Math.min(s.sbarcati | 0, o.n)}/${o.n}`]);
     else if (o.tipo === 'navi') r.push(['SHIPS', `${Math.min(s.naviAffondate, o.n)}/${o.n}`]);
     else if (o.tipo === 'terra') r.push(['TARGETS', `${Math.min(s.distruttiTerra, o.n)}/${o.n}`]);
     else if (o.tipo === 'cannoni') r.push(['GUNS', `${Math.min(s.distruttaContraerea, o.n)}/${o.n}`]);

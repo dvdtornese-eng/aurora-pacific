@@ -43,6 +43,14 @@ const FRASI = {
     ['RED THREE', 'Look at her go! That ship is finished.'],
     ['MIDWAY', 'Observers report a ship sinking. Fine work.'],
     ['RED TWO', 'She\'s rolling over! Look at that smoke!']],
+  sbarcato: [
+    ['MIDWAY', 'Boat on the sand! Marines ashore.'],
+    ['RED TWO', 'Another one is on the beach. Keep them coming.'],
+    ['RED THREE', 'They\'re getting off! Keep those guns quiet!']],
+  sbarcoPerso: [
+    ['MIDWAY', 'Landing craft hit! She\'s going down.'],
+    ['RED TWO', 'We lost a boat. Silence that battery!'],
+    ['RED THREE', 'Another boat gone. Cover them, Leader!']],
   sommergibile: [
     ['RED TWO', 'Oil and bubbles! The sub is going down.'],
     ['MIDWAY', 'Confirmed: submarine sunk. Good hunting.'],
