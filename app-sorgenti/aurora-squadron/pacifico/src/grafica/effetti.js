@@ -464,10 +464,10 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       // (16/12) il getto è un nastro: un filo principale che sale dritto e due più bassi di lato (niente pile di sbuffi)
       // (16/12) la colonna si apre: il filo centrale dritto più alcuni getti che escono a raggiera, più bassi e più lenti, e
       // ricadono a velo (la cortina nasce da sola dove toccano l'acqua)
-      filoAcqua(x, z, intorno(0.4), caso(11, 16) * Math.sqrt(g), intorno(0.4), 1.4 * g);
+      filoAcqua(x, z, intorno(1.4) * g, caso(11, 15) * Math.sqrt(g), intorno(1.4) * g, 1.1 * g);
       if (d <= DETTAGLIO_FINO * 2) for (let k = 0; k < 4; k++) {
-        const a = Math.random() * 6.283, v = caso(1.6, 4.2) * g;
-        filoAcqua(x, z, Math.cos(a) * v, caso(6, 11) * Math.sqrt(g), Math.sin(a) * v, g);
+        const a = (k + Math.random()) * 1.571, v = caso(2.8, 5.5) * g;
+        filoAcqua(x, z, Math.cos(a) * v, caso(6, 11.5) * Math.sqrt(g), Math.sin(a) * v, g);
       }
       fumo.lancia(x, y + 0.2, z, 0, 0.2, 0, 0.6 * g, caso(2.6, 3.4) * g, caso(1.8, 2.4), COL.spruzzo, COL.schiuma, 0.7, 0, 1);
       return;
