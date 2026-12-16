@@ -1342,7 +1342,8 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 /* ---- (16/12) la modalità foto (foto.js) ---- */
 #foto-velo{position:fixed;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
 #foto-grana{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;image-rendering:pixelated;opacity:.06;mix-blend-mode:overlay}
-#foto-velo[hidden],#foto-grana[hidden],#foto-barra[hidden]{display:none}
+#foto-dof{position:fixed;inset:0;z-index:11;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-mask-image:radial-gradient(ellipse at center,transparent 28%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 28%,#000 78%)}
+#foto-dof[hidden],#foto-velo[hidden],#foto-grana[hidden],#foto-barra[hidden]{display:none}
 #foto-barra{width:max-content;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:17;display:grid;gap:6px;justify-items:center;max-width:calc(100vw - 16px)}
 #foto-avviso{margin:0;font:600 10px var(--testo);letter-spacing:.2em;color:rgba(239,230,205,.85);text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:center}
 #foto-barra .foto-riga{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 8px;border-radius:18px;background:rgba(8,12,14,.62);border:1px solid rgba(239,230,205,.25)}

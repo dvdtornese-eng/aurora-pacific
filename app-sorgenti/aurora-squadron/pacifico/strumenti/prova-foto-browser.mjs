@@ -121,6 +121,14 @@ if (d) { await d.saveAs(`${FOTO}/${W}x${H}-salvata-seppia.jpg`); }
 await p.waitForTimeout(800);
 const larg1 = await p.evaluate(() => document.getElementById('mondo').width);
 ok('dopo lo scatto la risoluzione torna quella di prima', larg0 === larg1, `${larg0} → ${larg1}; immagine ${info && info.w}`);
+for (const f of ['kodachrome', 'cinegiornale']) {
+  await clic(`[data-filtro="${f}"]`); await clic('[data-dof]'); await p.waitForTimeout(500);
+  ok(`${f}: FOCUS BLUR acceso`, await p.evaluate(() => !document.getElementById('foto-dof').hidden));
+  await p.screenshot({ path: `${FOTO}/${W}x${H}-foto-${f}-dof.png` });
+  const dl2 = p.waitForEvent('download', { timeout: 30000 }).catch(() => null); await clic('[data-salva]'); const d2 = await dl2;
+  ok(`${f}: SAVE`, !!d2); if (d2) await d2.saveAs(`${FOTO}/${W}x${H}-salvata-${f}-dof.jpg`);
+  await p.waitForTimeout(800); await clic('[data-dof]');
+}
 for (const f of ['bn', 'colore', 'sbiadito']) { await clic(`[data-filtro="${f}"]`); await p.waitForTimeout(400); await p.screenshot({ path: `${FOTO}/${W}x${H}-foto-${f}.png` }); }
 await clic('[data-esci]'); await p.waitForTimeout(500);
 ok('DONE torna alla pausa', await p.evaluate(() => window.__volo.modo() === 'pausa' && document.getElementById('foto-barra').hidden && !document.body.classList.contains('foto') && !document.getElementById('foto-entra').hidden));

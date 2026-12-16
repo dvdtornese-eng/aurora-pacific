@@ -497,10 +497,12 @@
 <!-- (16/12) la modalità foto (foto.js): velo con vignetta, grana e barra dei filtri -->
 <div id="foto-velo" hidden aria-hidden="true"></div>
 <canvas id="foto-grana" width="320" height="180" hidden aria-hidden="true"></canvas>
+<div id="foto-dof" hidden aria-hidden="true"></div>
 <div id="foto-barra" hidden>
   <p id="foto-avviso" role="status">DRAG TO ORBIT · PINCH OR WHEEL TO ZOOM</p>
   <div class="foto-riga">
-    <button type="button" data-filtro="nessuno">NONE</button><button type="button" data-filtro="seppia">SEPIA</button><button type="button" data-filtro="bn">B&amp;W</button><button type="button" data-filtro="colore">COLOR</button><button type="button" data-filtro="sbiadito">FADED</button>
+    <button type="button" data-filtro="nessuno">NONE</button><button type="button" data-filtro="seppia">SEPIA</button><button type="button" data-filtro="bn">B&amp;W</button><button type="button" data-filtro="colore">COLOR</button><button type="button" data-filtro="kodachrome">KODACHROME</button><button type="button" data-filtro="cinegiornale">NEWSREEL</button><button type="button" data-filtro="sbiadito">FADED</button>
+    <button type="button" data-dof>FOCUS BLUR</button>
     <button type="button" data-salva class="primo">SAVE</button><button type="button" data-esci>DONE</button>
   </div>
 </div>

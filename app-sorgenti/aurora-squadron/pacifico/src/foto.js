@@ -18,22 +18,31 @@ const FILTRI = {
     px: (o, r, g, b) => { const v = (lum(r, g, b) - 128) * 1.18 + 128; o[0] = o[1] = o[2] = v; } },
   colore: { nome: 'COLOR', css: 'saturate(1.5) contrast(1.1)',
     px: (o, r, g, b) => { const l = lum(r, g, b); o[0] = (l + (r - l) * 1.5 - 128) * 1.1 + 128; o[1] = (l + (g - l) * 1.5 - 128) * 1.1 + 128; o[2] = (l + (b - l) * 1.5 - 128) * 1.1 + 128; } },
+  // pellicola Kodachrome: rossi e gialli pieni, ombre dense, un velo caldo
+  kodachrome: { nome: 'KODACHROME', css: 'saturate(1.5) contrast(1.15) sepia(.14) hue-rotate(-5deg) brightness(1.02)', gr: 20,
+    px: (o, r, g, b) => { const l = lum(r, g, b); o[0] = (l + (r - l) * 1.5) * 1.04; o[1] = l + (g - l) * 1.45; o[2] = (l + (b - l) * 1.4) * 0.92; for (let k = 0; k < 3; k++) o[k] = (o[k] - 128) * 1.15 + 130; } },
+  // cinegiornale: bianco e nero duro, grana grossa, bordi scuri
+  cinegiornale: { nome: 'NEWSREEL', css: 'grayscale(1) contrast(1.4) brightness(.96) sepia(.08)', gr: 46, vig: 0.8,
+    px: (o, r, g, b) => { const v = (lum(r, g, b) - 128) * 1.4 + 124; o[0] = v * 1.02; o[1] = v; o[2] = v * 0.96; } },
   sbiadito: { nome: 'FADED', css: 'saturate(.6) sepia(.25) brightness(1.02) contrast(.92)',
     px: (o, r, g, b) => { const l = lum(r, g, b); o[0] = (l + (r - l) * 0.6) * 0.88 + 34; o[1] = (l + (g - l) * 0.6) * 0.88 + 28; o[2] = (l + (b - l) * 0.6) * 0.88 + 20; } },
 };
 export const ORDINE_FILTRI = Object.keys(FILTRI);
 
-export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, alza = () => {}, abbassa = () => {}, finestra = window }) {
+export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null, avviso, alza = () => {}, abbassa = () => {}, finestra = window }) {
   // alza() porta la scena alla risoluzione e alla qualità massime, abbassa() rimette quelle del volo: solo per lo scatto
-  let acceso = false, filtro = 'nessuno', chiesta = false, nFot = 0, fase = 0, attesa = 0;
+  let acceso = false, filtro = 'nessuno', fuoco = false, chiesta = false, nFot = 0, fase = 0, attesa = 0;
   const gctx = grana.getContext('2d'), rumore = gctx.createImageData(grana.width, grana.height);
 
   function applica() {
     canvas.style.filter = FILTRI[filtro].css;
+    if (dof) dof.hidden = !fuoco;
+    barra.querySelectorAll('[data-dof]').forEach(b => b.classList.toggle('on', fuoco));
     velo.hidden = filtro === 'nessuno'; grana.hidden = filtro === 'nessuno';
     barra.querySelectorAll('[data-filtro]').forEach(b => b.classList.toggle('on', b.dataset.filtro === filtro));
   }
   barra.querySelectorAll('[data-filtro]').forEach(b => b.addEventListener('click', () => { filtro = b.dataset.filtro; applica(); }));
+  barra.querySelectorAll('[data-dof]').forEach(b => b.addEventListener('click', () => { fuoco = !fuoco; applica(); }));
   barra.querySelector('[data-salva]').addEventListener('click', () => { chiesta = true; });
   barra.addEventListener('pointerdown', e => e.stopPropagation());
 
@@ -53,14 +62,25 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, al
     const ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(canvas, 0, 0, w, h);
     const F = FILTRI[filtro];
-    if (F.px) {
+    if (F.px || fuoco) {
+      // profondità di campo: copia sfocata (ridotta a un sesto e riallargata) mescolata verso i bordi, il centro resta a fuoco
+      let sf = null;
+      if (fuoco) {
+        const pc = document.createElement('canvas'); pc.width = Math.max(1, w / 6 | 0); pc.height = Math.max(1, h / 6 | 0);
+        const pcx = pc.getContext('2d', { willReadFrequently: true }); pcx.imageSmoothingQuality = 'high'; pcx.drawImage(canvas, 0, 0, pc.width, pc.height);
+        const gr2 = document.createElement('canvas'); gr2.width = w; gr2.height = h;
+        const gx = gr2.getContext('2d', { willReadFrequently: true }); gx.imageSmoothingQuality = 'high'; gx.drawImage(pc, 0, 0, w, h);
+        sf = gx.getImageData(0, 0, w, h).data;
+      }
       const img = ctx.getImageData(0, 0, w, h), d = img.data, o = [0, 0, 0];
       const cx = w / 2, cy = h / 2, mezza = Math.hypot(cx, cy);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        F.px(o, d[i], d[i + 1], d[i + 2]);
-        const t = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / mezza - 0.5) / 0.6)), vig = 1 - 0.55 * t * t * (3 - 2 * t);
-        const gr = (Math.random() - 0.5) * 26;
+        let R = d[i], G = d[i + 1], B = d[i + 2];
+        if (sf) { const q = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / mezza - 0.28) / 0.5)), m = q * q * (3 - 2 * q); R += (sf[i] - R) * m; G += (sf[i + 1] - G) * m; B += (sf[i + 2] - B) * m; }
+        if (F.px) F.px(o, R, G, B); else { o[0] = R; o[1] = G; o[2] = B; }
+        const t = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / mezza - 0.5) / 0.6)), vig = F.px ? 1 - (F.vig || 0.55) * t * t * (3 - 2 * t) : 1;
+        const gr = F.px ? (Math.random() - 0.5) * (F.gr || 26) : 0;
         d[i] = o[0] * vig + gr; d[i + 1] = o[1] * vig + gr; d[i + 2] = o[2] * vig + gr;   // Uint8ClampedArray: si tiene tra 0 e 255 da sola
       }
       ctx.putImageData(img, 0, 0);
@@ -86,7 +106,7 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, al
   return {
     attiva: () => acceso,
     entra() { acceso = true; camera.manuale(true); barra.hidden = false; applica(); avviso.textContent = 'DRAG TO ORBIT · PINCH OR WHEEL TO ZOOM'; },
-    esci() { if (!acceso) return; if (fase) abbassa(); fase = 0; acceso = false; chiesta = false; camera.manuale(false); barra.hidden = true; canvas.style.filter = ''; velo.hidden = true; grana.hidden = true; },
+    esci() { if (!acceso) return; if (fase) abbassa(); fase = 0; acceso = false; chiesta = false; camera.manuale(false); barra.hidden = true; canvas.style.filter = ''; if (dof) dof.hidden = true; velo.hidden = true; grana.hidden = true; },
     // a ogni fotogramma, prima del disegno: la camera attorno all'aereo
     prima(p) { if (acceso) camera.camera(p, false); },
     // a ogni fotogramma, subito dopo il disegno: la grana che cambia e, se chiesto, la cattura

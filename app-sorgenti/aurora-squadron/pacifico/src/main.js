@@ -400,7 +400,7 @@ const replayCam = creaReplayCam({ scena, barra: $('replay-barra'), tieni: () => 
   return e === 'ok' ? 'SAVED' : e === 'gia' ? 'ALREADY SAVED' : e === 'pieno' ? 'FULL' : 'FAILED';
 } });
 // (16/12) la modalità foto: dalla pausa, camera libera, filtri d'epoca e immagine salvata (foto.js)
-const foto = creaFoto({ scena, camera: replayCam, canvas: $('mondo'), barra: $('foto-barra'), velo: $('foto-velo'), grana: $('foto-grana'), avviso: $('foto-avviso'),
+const foto = creaFoto({ scena, camera: replayCam, canvas: $('mondo'), barra: $('foto-barra'), velo: $('foto-velo'), grana: $('foto-grana'), dof: $('foto-dof'), avviso: $('foto-avviso'),
   alza: () => { scena.risparmia(0); scena.pixel(4); misura(); },   // al massimo che lo schermo sa dare (scena.pixel non va oltre il suo dpr)
   abbassa: () => { scena.risparmia(SCALA.s[gradino].risparmio); scena.pixel(dprAttuale); misura(); } });
 function entraFoto() { if (modo !== 'pausa' || foto.attiva()) return; document.body.classList.add('foto'); foto.entra(); }
