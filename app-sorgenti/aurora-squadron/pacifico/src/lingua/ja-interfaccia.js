@@ -317,4 +317,6 @@ export default {
   'Plays the first start again: the intro, an empty pilot record and the real locks. It uses a throwaway pilot, so nothing is saved and your real record is untouched.':
     '初回起動をもう一度体験します。イントロ、空の記録、本番のロックが入ります。使い捨てパイロットなので何も保存されず、本当の記録には影響しません。',
   'To start a new test pilot, go back to the main menu first.': '新しいテストパイロットを始めるには、先にメインメニューへ戻ってください。',
+  "Catapult shot cam": "カタパルト射出カメラ",
+  "a short film-style shot of the launch from the deck, then back to your view": "発艦を甲板から映画風に短く映し、そのあと自分の視点に戻る",
 };

@@ -317,4 +317,6 @@ export default {
   'Plays the first start again: the intro, an empty pilot record and the real locks. It uses a throwaway pilot, so nothing is saved and your real record is untouched.':
     'Rejoue le tout premier lancement : l’intro, un livret vide et les vrais verrous. Il utilise un pilote jetable : rien n’est enregistré et ton vrai livret n’est pas touché.',
   'To start a new test pilot, go back to the main menu first.': 'Pour lancer un nouveau pilote d’essai, retourne d’abord au menu principal.',
+  "Catapult shot cam": "Caméra du catapultage",
+  "a short film-style shot of the launch from the deck, then back to your view": "un bref plan de cinéma du catapultage depuis le pont, puis retour à ta vue",
 };
