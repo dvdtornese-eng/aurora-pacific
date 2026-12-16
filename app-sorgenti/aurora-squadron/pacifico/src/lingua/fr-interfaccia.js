@@ -213,6 +213,8 @@ export default {
   'flak bursts and hits': 'éclatements de flak et impacts',
   'Reduced': 'Réduites',
   'Kill cam': 'Caméra de victoire',
+  'Deck shot cams': "Caméras du pont",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "un court plan de cinéma depuis le pont au lancement de la catapulte et quand la crosse accroche le câble, puis retour à ta vue ; un toucher ou Entrée le passe",
   'slow motion when you shoot down or sink something; tap or Enter skips it': 'ralenti quand tu abats ou coules quelque chose ; touche ou Entrée pour passer',
   'On': 'Activée',
   'Operation films': 'Films d’opération',

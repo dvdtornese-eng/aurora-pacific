@@ -13,6 +13,9 @@ import { GIAPPONESI } from '../src/lato.js';
 if (process.env.FORZA_GIAP) GIAPPONESI.push('p51');
 if (process.env.FORZA_USA) GIAPPONESI.length = 0;   // l'aereo giapponese sul ponte americano (confronto)
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
+// (16/12) la nave ora si tiene lontana dalla costa: dalla partenza di Midway ha Sand Island a ovest, a 800 m. Le prove di appontaggio partono
+// da mare aperto a nord, così la rotta della nave non dipende dalla costa (la costa ha la sua prova, la 10)
+const nuovaAperta = (...a) => { const s = nuovaPartita(...a); s.rotta.x = -1900; s.rotta.z = -3400; posaPortaerei(s.rotta, s.terreno); return s; };
 
 const RUOTE = AEREI[process.env.AEREO || 'p51'].ruote;
 let errori = 0;
@@ -36,7 +39,7 @@ function avvicina(s, g0, pend, oltre) {
   return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: process.env.FRENA ? TASTO.FRENO : 0 };
 }
 function parti(dist, lat, oltre) {
-  const s = nuovaPartita(1, 'esplora', { aereo: process.env.AEREO || 'p51' }), g = pista(s);
+  const s = nuovaAperta(1, 'esplora', { aereo: process.env.AEREO || 'p51' }), g = pista(s);
   metti(s, g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat, g.ux, g.uz, 62);
   s.salute = 40; s.guastoDeciso = 1;   // (regole 65) i guasti da danno si provano a parte
   return { s, g };
@@ -44,7 +47,7 @@ function parti(dist, lat, oltre) {
 
 console.log('1. il ponte è solido e la pista angolata sta sul ponte');
 {
-  const s = nuovaPartita(1, 'esplora', { aereo: process.env.AEREO || 'p51' }), g = pista(s), m = s.terreno;
+  const s = nuovaAperta(1, 'esplora', { aereo: process.env.AEREO || 'p51' }), g = pista(s), m = s.terreno;
   const cx = (g.p.ax + g.p.bx) / 2, cz = (g.p.az + g.p.bz) / 2;
   ok(Math.abs(quotaSuolo(m, cx, cz) - PORTAEREI.quota) < 0.01, `a metà pista il suolo è a ${PORTAEREI.quota} m`);
   ok(quotaSuolo(m, PORTAEREI.x - 300, PORTAEREI.z) < 0, 'fuori dalla nave è mare');
@@ -126,7 +129,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
 }
 {
   console.log('5. il vento: la nave si mette controvento, la deriva e la velocità sul ponte');
-  const s = nuovaPartita(1);
+  const s = nuovaAperta(1);
   ok(s.vento && s.vento.forza === 4 && s.vento.vx === 4, `vento di partenza da ovest 4 m/s (${s.vento.vx},${s.vento.vz})`);
   // il giocatore sta vicino alla nave: dopo un po' la prua guarda il vento (da dove soffia)
   s.vento = { vx: 4.2, vz: 4.2, forza: 5.94 };   // soffia verso sudest: viene da nordovest
@@ -136,14 +139,14 @@ function appontaggio(nome, oltre, opzioni = {}) {
   const contro = -(prua[0] * s.vento.vx + prua[1] * s.vento.vz) / s.vento.forza;
   ok(contro > 0.97, `la prua è controvento (coseno ${contro.toFixed(3)})`);
   // la deriva: in volo l'aereo è portato dal vento
-  const t = nuovaPartita(1);
+  const t = nuovaAperta(1);
   t.vento = { vx: 0, vz: 10, forza: 10 }; metti(t, 0, 800, 0, 1, 0, 80);
   const z0 = t.pos[2]; for (let i = 0; i < 60; i++) vai(t, { sx: 0, sy: 0, b: 0 });
   ok(t.pos[2] - z0 > 7, `1 s di vento a 10 m/s sposta l'aereo di ${(t.pos[2] - z0).toFixed(1)} m`);
 }
 {
   console.log('6. la nave è già controvento e ferma sulla rotta quando il giocatore arriva in finale da lontano');
-  const s = nuovaPartita(1); s.vento = { vx: 0, vz: -6, forza: 6 };   // dal sud: serve una virata di 90°+
+  const s = nuovaAperta(1); s.vento = { vx: 0, vz: -6, forza: 6 };   // dal sud: serve una virata di 90°+
   const A = [PORTAEREI.x, PORTAEREI.z]; let dMin = 1e9, errTardi = 0;
   for (let i = 0; i < 60 * 200; i++) {
     const t = i / 60, d = Math.max(1200, 9500 - 62 * t);   // arriva da est a 62 m/s da 9,5 km
@@ -155,7 +158,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
 }
 {
   console.log('7. mare mosso: il ponte beccheggia e alza, e il pilota automatico appontta lo stesso');
-  const s = nuovaPartita(1); s.vento = { vx: 9, vz: 0, forza: 9 };
+  const s = nuovaAperta(1); s.vento = { vx: 9, vz: 0, forza: 9 };
   let bmax = 0, amax = 0, rmax = 0, dq = 0, q0 = null;
   for (let i = 0; i < 60 * 30; i++) { s.pos[0] = PORTAEREI.x + 1500; s.pos[1] = 400; s.pos[2] = PORTAEREI.z; s.invulnerabileFino = 1e9; vai(s, { sx: 0, sy: 0, b: 0 });
     bmax = Math.max(bmax, Math.abs(PORTAEREI.beccheggio)); amax = Math.max(amax, Math.abs(PORTAEREI.alza)); rmax = Math.max(rmax, Math.abs(PORTAEREI.rollio)); }
@@ -258,6 +261,27 @@ function appontaggio(nome, oltre, opzioni = {}) {
   let tocchi = 0, q0 = null;
   for (const fine = tmp + 300; tmp < fine; tmp += 0.25) for (const a of tr2.aggiorna(s2, tmp, 3)) { const q = a.y - PORTAEREI.quota; if (q < 2.6 && q > 2.3 && (!q0 || tmp - q0 > 20)) { tocchi++; q0 = tmp; } }
   ok(tocchi >= 2, 'liberata la zona, gli aerei in attesa scendono e toccano (' + tocchi + ' atterraggi in 300 s)');
+}
+{
+  console.log('10. la costa: la nave non va mai sopra terra (tutti i teatri e gli scenari, vento da lati diversi, giocatore vicino e lontano)');
+  const { semeTeatro, quotaSuolo, naveIniziale, avanzaNave, posaPortaerei, ventoDi, naveInMondo } = await import('../src/sim/mondo.js');
+  let peggio = -99, dove = '', mondi = 0, senza = 0;
+  for (const [t, sc, semeV, vicino] of [0, 1, 2].flatMap(t => [1, 2, 3, 4].map(sc => [t, sc, 2 + sc * 5 + t, (sc + t) % 2 === 0]))) {
+    const s = nuovaPartita(semeTeatro(sc, t), 'esplora'), nv = naveIniziale(), vento = ventoDi(semeV);
+    const terra = (x, z) => quotaSuolo(s.terreno, x, z) > 0.1;
+    for (let i = 0; i < 60 * 1500; i++) {
+      avanzaNave(nv, vento, vicino ? { x: nv.x + 6000, y: 100, z: nv.z } : { x: 1e6, y: 3000, z: 1e6 }, 1 / 60, 0, terra);
+      if (i % 120 === 0) {
+        posaPortaerei(nv, s.terreno);
+        const pts = []; for (const Z of [-120, -60, 0, 60, 120]) for (const X of [-20, 0, 20]) pts.push(naveInMondo(X, Z));
+        const sx = PORTAEREI.x; PORTAEREI.x = 1e7;   // senza lo scafo stesso, che in quotaSuolo conta come ponte
+        for (const [x, z] of pts) { const q = quotaSuolo(s.terreno, x, z); if (q > peggio) { peggio = q; dove = `teatro ${t} scenario ${sc} a ${(i / 60) | 0} s`; } }
+        PORTAEREI.x = sx;
+      }
+    }
+    mondi++;
+  }
+  ok(peggio < 0.1, `${mondi} mondi, 25 min ciascuno: il punto più alto sotto lo scafo è ${peggio.toFixed(1)} m (${dove}); sotto 0,1 = sempre sull'acqua`);
 }
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

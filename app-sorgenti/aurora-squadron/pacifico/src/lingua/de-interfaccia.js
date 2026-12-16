@@ -213,6 +213,8 @@ export default {
   'flak bursts and hits': 'Flak-Explosionen und Treffer',
   'Reduced': 'Reduziert',
   'Kill cam': 'Kill-Cam',
+  'Deck shot cams': "Deck-Kameras",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "eine kurze Filmeinstellung vom Deck beim Katapultstart und wenn der Haken das Fangseil fasst, dann zurück zu deiner Ansicht; Tippen oder Eingabe überspringt sie",
   'slow motion when you shoot down or sink something; tap or Enter skips it': 'Zeitlupe, wenn du etwas abschießt oder versenkst; Tippen oder Enter überspringt sie',
   'On': 'An',
   'Operation films': 'Einsatzfilme',

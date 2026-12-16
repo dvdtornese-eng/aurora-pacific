@@ -213,6 +213,8 @@ export default {
   'flak bursts and hits': '対空砲火の炸裂と被弾',
   'Reduced': '控えめ',
   'Kill cam': 'キルカメラ',
+  'Deck shot cams': "甲板カメラ",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "カタパルト発進時とフックがワイヤーを捉えた時に、甲板からの短い映画風ショットを流し、その後あなたの視点に戻ります。タップかEnterでスキップ",
   'slow motion when you shoot down or sink something; tap or Enter skips it': '撃墜・撃沈時にスローモーション。タップかEnterでスキップ',
   'On': 'オン',
   'Operation films': '作戦ムービー',

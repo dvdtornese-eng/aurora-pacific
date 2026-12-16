@@ -97,7 +97,7 @@ export function vestiPortaerei(giap) { Object.assign(PORTAEREI, giap ? GEOM_GIAP
 export const VEL_NAVE = 9, OMEGA_GIRO = 9 / 1200, OMEGA_MAX = 0.03, TIENI_VENTO = 1800;
 const CASA = { x: -1900, z: -1400, raggio: 1200 };
 const NAVE0 = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
-export const naveIniziale = () => ({ x: NAVE0.x, z: NAVE0.z, psi: NAVE0.psi, w: 0, tieni: 0, t: 0, mare: 0 });
+export const naveIniziale = () => ({ x: NAVE0.x, z: NAVE0.z, psi: NAVE0.psi, w: 0, tieni: 0, t: 0, mare: 0, n: 0, evita: 0, evitaT: 0 });
 // (regole 62) il mare mosso: dal vento (forza/10, 0 nella scuola) viene un beccheggio (±1,7° a mare 1, periodo 8,5 s) e un'alzata del ponte
 // (±1,2 m, periodo 8,5 s sfasato): il ponte è un piano che si alza e si inclina attorno a Z = 0. Dipendono solo dal tempo della rotta
 export const quotaPonte = (Z, X = 0) => PORTAEREI.quota + PORTAEREI.alza - Z * sen(PORTAEREI.beccheggio) + X * sen(PORTAEREI.rollio);
@@ -157,7 +157,17 @@ export function posaPortaerei(nv, m) {
   }
 }
 // un passo di dt secondi della rotta `nv`; `g` = {x, y, z} del giocatore
-export function avanzaNave(nv, vento, g, dt, mareMin = 0) {
+// (16/12) la costa: `terra(x, z)` dice se un punto è terra o secca. Ogni 6 passi la nave guarda avanti lungo la rotta (150..900 m, tre punti
+// di fianco fino a ±110 m, fino a 1,1 km); se trova terra vira dalla parte con più mare (alla virata massima, raggio 300 m) e tiene quella virata
+// finché davanti il mare è libero (almeno 8 s): ha la precedenza sul controvento e sul giro attorno a casa. Vale per ogni teatro e scenario
+const LIBERO = 1100;   // m di mare libero davanti per dirsi al sicuro
+const DIST_COSTA = [150, 250, 350, 450, 550, 650, 750, 850, 950, 1050, 1150], LATI_COSTA = [0, -55, 55, -110, 110];
+function liberoAvanti(nv, psi, terra) {
+  const fx = -sen(psi), fz = -cos(psi), lx = -fz, lz = fx;
+  for (const d of DIST_COSTA) for (const s of LATI_COSTA) if (terra(nv.x + fx * d + lx * s, nv.z + fz * d + lz * s)) return d;
+  return Infinity;
+}
+export function avanzaNave(nv, vento, g, dt, mareMin = 0, terra = null) {
   // il giro controvento parte presto (da 10 km, sotto i 1500 m): a 1,7°/s una virata di 150° dura 90 s, un aereo a 60 m/s ne fa 5,4 km;
   // in finale (entro 4 km) la nave tiene la rotta qualunque cosa faccia il giro attorno a casa
   const dG = Math.sqrt((g.x - nv.x) ** 2 + (g.z - nv.z) ** 2), vicino = dG < 10000 && g.y < PORTAEREI.quota + 1500;
@@ -171,6 +181,20 @@ export function avanzaNave(nv, vento, g, dt, mareMin = 0) {
     const th = atan2(rz, rx), beta = Math.max(-1, Math.min(1, (dCasa - CASA.raggio) / 500)) * 0.8;
     const fx = -sen(th) * cos(beta) - cos(th) * sen(beta), fz = cos(th) * cos(beta) - sen(th) * sen(beta);
     w = -OMEGA_GIRO + 0.2 * giraAttorno(atan2(-fx, -fz) - nv.psi);
+  }
+  if (terra) {
+    nv.n = (nv.n | 0) + 1;
+    if (nv.n % 6 === 0) {
+      const c0 = liberoAvanti(nv, nv.psi, terra);
+      // si sceglie una nuova rotta se è la prima volta, se la scelta è scaduta o se la terra è vicina (sotto 450 m davanti)
+      if (c0 < LIBERO && (!nv.evita || nv.evitaT <= 0 || c0 < 450)) {
+        // la rotta libera più vicina a quella attuale (a destra o a sinistra, a passi di 0,2 rad); se non ce n'è, la più libera
+        let mig = 0, migC = c0;
+        for (let k = 1; k <= 16 && migC < LIBERO; k++) for (const sg of [1, -1]) { const c = liberoAvanti(nv, nv.psi + sg * 0.2 * k, terra); if (c > migC) { migC = c; mig = sg * 0.2 * k; } }
+        nv.evita = 1; nv.obj = nv.psi + mig; nv.evitaT = 180;
+      } else if (nv.evita && nv.evitaT <= 0 && c0 >= LIBERO) nv.evita = 0;
+    }
+    if (nv.evita) { w = giraAttorno(nv.obj - nv.psi) * 0.5 / dt * Math.min(1, dt * 12); nv.evitaT--; }
   }
   w = Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, w));
   nv.w = w; nv.psi += w * dt; nv.t += dt; nv.mare = Math.max(mareMin, Math.min(1, vento.forza / 10));

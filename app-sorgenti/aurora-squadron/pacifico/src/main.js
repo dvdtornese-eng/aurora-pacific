@@ -414,6 +414,9 @@ const cineLancio = creaCineLancio({ scena });
   const sel = $('o-cinelancio'), si = pref.cinelancio !== 'no';
   sel.value = si ? 'si' : 'no'; cineLancio.abilita(si);
   sel.addEventListener('change', e => { cineLancio.abilita(e.target.value === 'si'); scriviPref({ ...leggiPref(), cinelancio: e.target.value }); });
+  // un tocco nuovo o Invio saltano la ripresa (il turbo già premuto non conta: è un tocco cominciato prima)
+  window.addEventListener('pointerdown', () => { if (cineLancio.attiva()) cineLancio.ferma(); }, true);
+  window.addEventListener('keydown', e => { if (cineLancio.attiva() && (e.code === 'Enter' || e.code === 'NumpadEnter')) cineLancio.ferma(); }, true);
 }
 {
   const sel = $('o-killcam'), si = pref.killcam !== 'no';
@@ -1780,7 +1783,7 @@ function consumaEventi() {
     else if (e === 'potenziamento') { const P = { carrier: 'potCarrier', munizioni: 'potMunizioni', gregario: 'potGregario' }[partita.mis && partita.mis.pot]; if (P) radio.di(P, tempo); }
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
     else if (e.startsWith('lso') || e === 'bolter') radio.di(e, tempo);
-    else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
+    else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); if (!killcam.attiva() && !filmati.attivo()) cineLancio.avvia(partita, tempo, 'cavo'); }
     else if (/^cavo[1-4]$/.test(e)) radio.di(e, tempo);
     else if (e === 'cata3' || e === 'cata2' || e === 'cata1') { comandi.vibra(0.25 * k, 60); if (e === 'cata1' && !killcam.attiva() && !filmati.attivo()) cineLancio.avvia(partita, tempo); }
     else if (e === 'catapulta') { radio.di('catapulta', tempo); scena.scuoti(k * 0.3, 0.6); comandi.vibra(0.6 * k, 200); }

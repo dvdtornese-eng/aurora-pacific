@@ -347,7 +347,7 @@ function portaereiAvanti(s) {
   const prima = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
   // (regole 65) il cielo cattivo alza il mare anche senza vento forte: temporale 0,9, pioggia 0,5
   const lc = !s.scuola && s.cielo ? s.cielo.livello | 0 : 0;
-  avanzaNave(s.rotta, s.vento, { x: s.pos[0], y: s.pos[1], z: s.pos[2] }, PASSO, lc >= 3 ? 0.9 : lc >= 2 ? 0.5 : 0);
+  avanzaNave(s.rotta, s.vento, { x: s.pos[0], y: s.pos[1], z: s.pos[2] }, PASSO, lc >= 3 ? 0.9 : lc >= 2 ? 0.5 : 0, (x, z) => quotaSuolo(s.terreno, x, z) > 0.1);   // la costa: la nave se ne tiene lontana (mondo.js)
   posaPortaerei(s.rotta, s.terreno);
   if (!s.rulla || !s.terreno.piste[s.pistaTerra].ponte) return;
   const dp = PORTAEREI.psi - prima.psi, c0 = cos(prima.psi), n0 = sen(prima.psi);

@@ -212,6 +212,8 @@ export default {
   'flak bursts and hits': 'explosões de flak e acertos',
   'Reduced': 'Reduzido',
   'Kill cam': 'Câmera de abates',
+  'Deck shot cams': "Câmeras do convés",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "uma curta tomada de cinema do convés no lançamento da catapulta e quando o gancho pega o cabo, depois volta à tua vista; um toque ou Enter pula",
   'slow motion when you shoot down or sink something; tap or Enter skips it': 'câmera lenta quando você abate ou afunda algo; toque ou Enter pula',
   'On': 'Ligada',
   'Operation films': 'Filmes da operação',
