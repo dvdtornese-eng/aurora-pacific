@@ -1743,6 +1743,14 @@ function proponiKillCam(tipo) {
   if (killcam.proponi(tipo, b, partita, tempo, { replay: !!rivedendo, colpitoDa: colpitoOra, scuola: !!partita.scuola })) document.body.classList.add('killcam');
 }
 
+// (16/12) la camera dell'arma: lanciato un siluro, o una bomba con una nave nemica davanti, segue l'ordigno fino all'impatto
+function camArma() {
+  const s = partita, o = s.ordigni[s.ordigni.length - 1];
+  if (!o || modo !== 'volo' || epilogo || montaggio || !(o.t === 0 || o.t === 1 || o.t === 4)) return;
+  const siluro = !!s.siluroCarico, n = naveVicina(s, true);
+  if (!n || (n.x - s.pos[0]) ** 2 + (n.z - s.pos[2]) ** 2 > 3000 * 3000) return;
+  if (killcam.proponi('arma', o, s, tempo, { replay: !!rivedendo, colpitoDa: colpitoOra, scuola: !!s.scuola, finito: () => !s.ordigni.includes(o), testoCam: siluro ? 'TORPEDO AWAY' : 'BOMBS AWAY' })) document.body.classList.add('killcam');
+}
 function consumaEventi() {
   const k = SCOSSA[scossa];
   flakVisto = false;
@@ -1862,6 +1870,7 @@ function consumaEventi() {
     if (e === 'abbattuto') { radio.di('abbattuto', tempo); proponiKillCam('aereo'); }   // uno su tre, lo decide radio.js
     else if (e === 'affondata' || e === 'affondataPortaerei') proponiKillCam(e === 'affondata' ? 'nave' : 'portaerei');
     else if (e === 'bomba' && propria) radio.di('sgancio', tempo);
+    if (e === 'bomba' && propria) camArma();
     else if (e === 'bomba') { const b = partita.lampi.findLast?.(l => l.tipo === 'bomba'); radio.di('bomba', tempo, b && { x: b.x, y: b.y + 30, z: b.z, testo: tx('UNDER ATTACK') }); }
     else if (e === 'colpito' && partita.salute < 35) radio.di('fumo', tempo);
     else if (e === 'colpito' && partita.salute < 80) radio.di('colpito', tempo);
