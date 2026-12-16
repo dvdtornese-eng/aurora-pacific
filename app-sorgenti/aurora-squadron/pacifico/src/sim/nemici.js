@@ -54,6 +54,11 @@ export const LIVELLI = [
 // tattiche più dure. Moltiplicatori su vel/virata/portata/dispersione; reazione: tempo prima della prima raffica;
 // mira: di quanto si allarga il cono di fuoco; immelmann: probabilità minima del mezzo looping. Non fuggono mai.
 const ASSO = { vel: 1.1, virata: 1.2, portata: 1.3, dispersione: 0.7, mira: 0.01, reazione: 0.4, immelmann: 0.35 };
+// (16/12) la coppia: con due Zero all'attacco uno fa da ESCA (viene dritto addosso al giocatore, per prendersi la sua
+// attenzione) e l'altro da CACCIATORE: sale dalla parte del sole (SOLE, la direzione della luce del gioco, qui come
+// numeri fissi: la grafica la muove col meteo ma la simulazione non deve dipenderne) e si tuffa quando l'esca è vicina.
+// Se uno dei due è colpito chiama aiuto alla radio e l'altro attacca subito.
+const SOLE = [0.793, 0.463, -0.396], COPPIA = { sole: 1200, esca: 800, attesa: 600, avanti: 5 };
 export const livello = s => LIVELLI[s.difficile ? 1 : 0];
 
 export const NEMICI = {
@@ -416,6 +421,27 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
 
   // decisioni, ogni 6 passi (sfasate tra gli Zero)
   if ((s.passo + z.id) % 6 === 0) {
+    // la coppia: il compagno è l'altro Zero all'inseguimento entro 2,5 km; l'id più basso fa l'esca
+    if (z.stato !== STATO.INSEGUE) { z.ruolo = 0; z.tuffo = 0; }
+    else if (livello(s).coppia && !s.scuola && !z.asso) {
+      let c = null, dc = 2500 * 2500;
+      for (const o of s.zeri) if (o !== z && o.vivo && o.stato === STATO.INSEGUE && !o.asso) { const d2 = (o.x - z.x) ** 2 + (o.y - z.y) ** 2 + (o.z - z.z) ** 2; if (d2 < dc) { dc = d2; c = o; } }
+      const nuovo = c && !z.ruolo;
+      z.ruolo = c ? (z.id < c.id ? 1 : 2) : 0; z.compagno = c ? c.id : -1;
+      if (nuovo) { z.ruoloDa = s.passo; z.tuffo = 0; if (s.passo >= (s.coppiaFino | 0)) { s.coppiaFino = s.passo + 900; s.eventi.push('zeroCoppia'); } }
+      if (z.ruolo === 2 && !z.tuffo && c) {
+        // il cacciatore si tuffa: l'esca è vicina al giocatore, o è stata colpita, o ha aspettato abbastanza
+        const ex = s.pos[0] - c.x, ey = s.pos[1] - c.y, ez = s.pos[2] - c.z;
+        const px = s.pos[0] - z.x, py = s.pos[1] - z.y, pz = s.pos[2] - z.z;
+        // ... o il cacciatore ha già la quota (200 m sopra) ed è a meno di 1,8 km
+        const incima = py < -200 && px * px + py * py + pz * pz < 1800 * 1800;
+        if (ex * ex + ey * ey + ez * ez < COPPIA.esca * COPPIA.esca || incima || s.passo - z.ruoloDa > COPPIA.attesa) z.tuffo = 1;
+      }
+      if (colpito && c && s.passo >= (s.aiutoFino | 0)) {   // sotto attacco: chiama aiuto, il compagno attacca subito
+        s.aiutoFino = s.passo + 600; s.eventi.push('zeroAiuto');
+        c.tuffo = 1; c.prossimoColpo = Math.min(c.prossimoColpo, s.passo + 10);
+      }
+    }
     if (inDuello(s, z)) { if (z.stato === STATO.INSEGUE) z.stato = STATO.PATTUGLIA; }   // la scorta lascia il duello all'asso
     else if (z.stato === STATO.PATTUGLIA && s.fase === FASE.ATTACCO && giocatoreVivo && dist < 4500 && (z.asso || s.attaccano < livello(s).attaccanti)) {
       z.stato = STATO.INSEGUE; s.attaccano++;
@@ -454,7 +480,20 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     // da lontano: punta a un punto dietro il giocatore (per mettersi in coda); da vicino: mira con l'anticipo
     let px, py, pz;
     const Lv = livello(s);
-    if (dist > 650) {
+    if (z.ruolo === 1 && dist > 650) {
+      // esca: dritto addosso al giocatore, un filo più in basso, col suo anticipo
+      const t = dist / 120;
+      px = s.pos[0] + vg[0] * t; py = s.pos[1] + vg[1] * t - 30; pz = s.pos[2] + vg[2] * t;
+    } else if (z.ruolo === 2 && !z.tuffo) {
+      // cacciatore, in attesa: sale al punto sopra il giocatore dalla parte del sole
+      // (davanti al giocatore di qualche secondo di volo, altrimenti non lo raggiunge mai)
+      px = s.pos[0] + SOLE[0] * COPPIA.sole + vg[0] * COPPIA.avanti; pz = s.pos[2] + SOLE[2] * COPPIA.sole + vg[2] * COPPIA.avanti;
+      py = Math.min(s.pos[1] + SOLE[1] * COPPIA.sole, s.arena ? s.arena.tetto - 250 : 2200);
+    } else if (z.ruolo === 2 && dist > 650) {
+      // cacciatore in picchiata: intercetta il giocatore (nessun giro dietro)
+      const t = dist / 130;
+      px = s.pos[0] + vg[0] * t; py = s.pos[1] + vg[1] * t; pz = s.pos[2] + vg[2] * t;
+    } else if (dist > 650) {
       const dietro = clamp(dist * 0.25, 60, 220);
       px = s.pos[0] - T[0] * dietro; py = s.pos[1] - T[1] * dietro; pz = s.pos[2] - T[2] * dietro;
       // in coppia: con un altro Zero all'attacco il secondo (id dispari) arriva di lato e più in alto, l'altro in coda:
@@ -479,7 +518,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     D[0] = px - z.x; D[1] = py - z.y; D[2] = pz - z.z;
     // troppo vicino e di fronte: passa oltre invece di speronare
     if (dist < 70 && allineato > 0.5) { D[1] += 60; }
-    vVoluta = dist > 900 ? N.velFuga : N.velZero * (z.asso ? ASSO.vel : 1);
+    vVoluta = dist > 900 || (z.ruolo === 2 && !z.tuffo) ? N.velFuga : N.velZero * (z.asso ? ASSO.vel : 1);
     // primo contatto: da qui conta la durata dell'attacco
     if (dist < 900 && s.fase === FASE.ATTACCO && s.faseFino < 0 && s.passo >= treguaDi(s)) {
       const L = livello(s);
@@ -554,7 +593,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
 
   // fuoco: a raffiche, solo con il giocatore davanti al muso e abbastanza vicino
   const L = livello(s);
-  if (z.stato === STATO.INSEGUE && s.fase === FASE.ATTACCO && giocatoreVivo && s.passo >= treguaDi(s) && dist < N.portataZero * (z.asso ? ASSO.portata : 1) && allineato > L.mira - (z.asso ? ASSO.mira : 0) && s.passo >= z.prossimoColpo) {
+  if (z.stato === STATO.INSEGUE && !(z.ruolo === 2 && !z.tuffo) && s.fase === FASE.ATTACCO && giocatoreVivo && s.passo >= treguaDi(s) && dist < N.portataZero * (z.asso ? ASSO.portata : 1) && allineato > L.mira - (z.asso ? ASSO.mira : 0) && s.passo >= z.prossimoColpo) {
     z.prossimoColpo = s.passo + N.cadenzaZero;
     z.raffica++;
     if (z.raffica >= L.raffica / N.cadenzaZero) { z.raffica = 0; z.prossimoColpo = s.passo + N.pausaRaffica; }

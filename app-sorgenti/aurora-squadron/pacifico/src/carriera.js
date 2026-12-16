@@ -27,9 +27,10 @@
 
 import { MISSIONI, CAPITOLI, stelleMissione, punteggioSurv } from './sim/missioni.js';
 import { AEREI } from './sim/volo.js';
+import { assegna, chiudiVolo as chiudiSquadra, ROSTER_MAX } from './squadriglia.js';
 import { AEREI_GIOCO } from './aerei/index.js';
-import { GRADI, gradoDi, MEDAGLIE, MEDAGLIA, controllaMedaglie, motivazioneDi, sfideDi, provaSfide, PUNTI_SFIDA, SBLOCCHI, LIVREE, LIVREA, missioniFatte } from './onori.js';
-export { MEDAGLIE, MEDAGLIA, sfideDi, SBLOCCHI, LIVREE, LIVREA, PUNTI_SFIDA, missioniFatte };
+import { GRADI, gradoDi, MEDAGLIE, MEDAGLIA, controllaMedaglie, motivazioneDi, sfideDi, provaSfide, PUNTI_SFIDA, SBLOCCHI, LIVREE, LIVREA, missioniFatte, DIARIO_MAX, paginaDiario } from './onori.js';
+export { paginaDiario, MEDAGLIE, MEDAGLIA, sfideDi, SBLOCCHI, LIVREE, LIVREA, PUNTI_SFIDA, missioniFatte };
 
 // L'interruttore: true = tutto aperto per le prove (aerei coi punti, capitoli e missioni). Si mette false per il gioco
 // vero, e tornano le soglie.
@@ -193,7 +194,8 @@ function vuota() {
     v: VERSIONE, pilota: { nome: '', nominativo: '' }, aereo: 'p51',
     punti: 0, voli: 0, vittorie: 0, migliore: 0, secondi: 0, bombardieri: 0, terra: 0,
     navi: 0, portaerei: 0, appontaggi: 0, atterraggi: 0, abbattuto: 0, schianti: 0,   // (16/12) le statistiche del libretto
-    missioni: {}, trofei: {}, medaglie: {}, dal: oggi(),
+    missioni: {}, trofei: {}, medaglie: {}, diario: [], dal: oggi(),
+    squadra: [], reclute: 0,   // (16/12) i compagni di squadriglia con nome e carriera (squadriglia.js)
     sopravvivenza: { partite: 0, record: 0, onda: 0, top: [] },   // (16/12) la classifica locale della SOPRAVVIVENZA: le dieci migliori
     agg: 0,   // quando sono cambiati nome, nominativo o aereo (ms): tra due dispositivi vince la scelta più recente
   };
@@ -212,6 +214,23 @@ function pulisciSurv(d) {
   return r;
 }
 const CONTATORI = ['punti', 'voli', 'vittorie', 'migliore', 'secondi', 'bombardieri', 'terra', 'navi', 'portaerei', 'appontaggi', 'atterraggi', 'abbattuto', 'schianti'];
+// una pagina del diario di guerra (onori.js, paginaDiario), con ogni voce controllata; null se non è una pagina
+function pulisciPagina(e) {
+  if (!e || typeof e !== 'object' || typeof e.d !== 'string' || !DATA.test(e.d)) return null;
+  const k = e.k === 'm' || e.k === 'd' || e.k === 'o' ? e.k : null;
+  if (!k || (k === 'm' && !MISSIONI.some(m => m.id === e.m))) return null;
+  return { d: e.d, k, m: k === 'm' ? e.m : '', e: e.e ? 1 : 0, a: intero(e.a, 999), t: intero(e.t, 999), v: intero(e.v, 99), p: intero(e.p, 99), g: intero(e.g, 99), s: intero(e.s, 3), T: intero(e.T, 86400), i: intero(e.i) };
+}
+// un compagno di squadriglia (squadriglia.js), controllato; null se non lo è
+function pulisciPilota(e) {
+  if (!e || typeof e !== 'object') return null;
+  const n = pulisciTesto(e.n, 14).toUpperCase();
+  const id = intero(e.id, 1e6);
+  if (!n || !id) return null;
+  const s = intero(e.s, 2);
+  return { id, n, a: intero(e.a, 999), v: intero(e.v, 9999), s, r: s === 1 ? Math.max(1, intero(e.r, 9)) : 0 };
+}
+const chiavePagina = e => [e.d, e.k, e.m, e.i, e.a, e.t, e.T].join('|');
 // una carriera qualsiasi (dal dispositivo o da un file) → una carriera pulita, o null se non lo è affatto
 export function pulisci(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
@@ -239,6 +258,15 @@ export function pulisci(d) {
   }
   const tr = d.trofei && typeof d.trofei === 'object' ? d.trofei : {};
   for (const t of TROFEI) if (typeof tr[t.id] === 'string' && DATA.test(tr[t.id])) c.trofei[t.id] = tr[t.id];
+  c.diario = (Array.isArray(d.diario) ? d.diario : []).map(pulisciPagina).filter(Boolean).slice(-DIARIO_MAX);
+  c.reclute = intero(d.reclute, 100000);
+  const visti = new Set();
+  for (const x of Array.isArray(d.squadra) ? d.squadra.slice(0, 80) : []) {
+    const q = pulisciPilota(x);
+    if (q && !visti.has(q.id)) { visti.add(q.id); c.squadra.push(q); }
+  }
+  c.squadra = c.squadra.slice(-ROSTER_MAX);
+  c.reclute = Math.max(c.reclute, ...c.squadra.map(q => q.id));
   const me = d.medaglie && typeof d.medaglie === 'object' ? d.medaglie : {};
   for (const m of MEDAGLIE) if (typeof me[m.id] === 'string' && DATA.test(me[m.id])) c.medaglie[m.id] = me[m.id];
   return c;
@@ -390,12 +418,20 @@ export function contaVolo(s) {
   c.terra += terra;
   c.navi += s.naviAffondate | 0; c.portaerei += s.portaereiGiu | 0; c.appontaggi += s.appontaggi | 0; c.atterraggi += s.atterraggi | 0;
   c.abbattuto += s.abbattutoVolte | 0; c.schianti += s.schianti | 0;
+  // i compagni di squadriglia: chi ha volato conta il volo, chi è caduto muore o torna ferito (solo voli veri con gregari assegnati)
+  const squadra = Array.isArray(s.squadra) && s.squadra.length && !s.scuola ? chiudiSquadra(c, s.squadra, s.stormo || [], s.seme | 0) : [];
+  // il diario: una pagina per volo, ma non per le lezioni della scuola
+  if (!s.scuola) {
+    const pag = pulisciPagina({ d: oggi(), k: s.mis ? 'm' : s.arena ? 'd' : 'o', m: s.mis ? s.mis.def.id : '', e: s.esito > 0 || (!s.mis && s.finitoAl >= 0) ? 1 : 0,
+      a: presi, t: terra, v: s.naviAffondate | 0, p: s.gregariPersi | 0, g: s.nGregari | 0, s: missione ? somma(missione.stelle) : 0, T: Math.round((s.finitoAl >= 0 ? s.finitoAl : s.passo) / HZ), i: c.voli });
+    if (pag) { c.diario.push(pag); if (c.diario.length > DIARIO_MAX) c.diario.splice(0, c.diario.length - DIARIO_MAX); }
+  }
   const trofei = controllaTrofei(c, v);
   const medaglie = controllaMedaglie(c, v, oggi());
   const aerei = CATALOGO.filter(a => a.tipo === 'punti' && puntiPrima < a.punti && c.punti >= a.punti).map(a => a.id);
   const gradoDopo = gradoDi(c.vittorie);
   scrivi(c);
-  return { totale, righe, missione, surv, trofei, medaglie, aerei, grado: gradoDopo > gradoPrima ? gradoDopo : -1, punti: c.punti };
+  return { totale, righe, missione, surv, trofei, medaglie, aerei, squadra, grado: gradoDopo > gradoPrima ? gradoDopo : -1, punti: c.punti };
 }
 
 // ---- il salvataggio in un file (BACKUP) ----
@@ -454,6 +490,20 @@ export function unisci(a, b) {
   sa.partite = Math.max(sa.partite, sb.partite); sa.record = Math.max(sa.record, sb.record); sa.onda = Math.max(sa.onda, sb.onda);
   c.sopravvivenza = pulisciSurv(sa);
   for (const [id, d] of Object.entries(r.trofei)) if (!c.trofei[id] || d < c.trofei[id]) c.trofei[id] = d;
+  {   // il diario: le pagine di tutte e due, una volta sola ciascuna, in ordine di data e di volo
+    const viste = new Map();
+    for (const e of [...c.diario, ...r.diario]) viste.set(chiavePagina(e), e);
+    c.diario = [...viste.values()].sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : x.i - y.i)).slice(-DIARIO_MAX);
+  }
+  {   // la squadriglia: ogni pilota una volta sola; vale la copia con più voli (a pari voli, più abbattimenti, poi lo stato peggiore)
+    const per = new Map(c.squadra.map(p => [p.id, p]));
+    for (const q of r.squadra) {
+      const x = per.get(q.id);
+      if (!x || q.n === x.n && (q.v > x.v || q.v === x.v && (q.a > x.a || q.a === x.a && q.s > x.s))) per.set(q.id, q);
+    }
+    c.squadra = [...per.values()].sort((x, y) => x.id - y.id).slice(-ROSTER_MAX);
+    c.reclute = Math.max(c.reclute, r.reclute);
+  }
   for (const [id, d] of Object.entries(r.medaglie)) if (!c.medaglie[id] || d < c.medaglie[id]) c.medaglie[id] = d;
   controllaMedaglie(c, null, oggi());
   controllaTrofei(c, null);   // i numeri uniti possono valere un trofeo che nessuna delle due aveva
@@ -469,3 +519,16 @@ export function sbloccato(c, tipo, id) {
   return { aperto: vero || tuttoAperto(), prova: !vero && tuttoAperto(), motivo: vero ? '' : r.testo };
 }
 export const motivazione = (id, c) => motivazioneDi(MEDAGLIA[id], c, GRADI[gradoDi(c.vittorie)].nome);
+
+// ---- i compagni di squadriglia del prossimo volo: gli id dei piloti (posto k = gregario k). Gli ospiti non scrivono
+// (niente reclute vere), il pilota di prova sì ----
+export function assegnaSquadra(n) {
+  const c = leggi();
+  if (ospite && !prova) return assegna(c, n, false).map(p => p.id);
+  const prima = c.reclute;
+  const ps = assegna(c, n, true);
+  if (c.reclute !== prima) scrivi(c, true);
+  return ps.map(p => p.id);
+}
+// per il briefing: chi volerebbe adesso, senza scrivere niente
+export function anteprimaSquadra(n) { return assegna(leggi(), n, false); }

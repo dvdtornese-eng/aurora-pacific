@@ -564,6 +564,14 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const MAXNAUF = 70;
   const naufraghi = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAXNAUF);
   naufraghi.count = 0; naufraghi.frustumCulled = false; scena.add(naufraghi); ritaglio.segui(naufraghi);
+  // (16/12) i fori anneriti sullo scafo e sul ponte: un disco scuro per ogni colpo preso (fino a 10 a nave), fermo sulla nave
+  // (segue la sua posa). Si disegnano solo quelle vive e vicine; una chiamata di disegno sola
+  const MAXFN = 120;
+  const foriNave = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 12),
+    new THREE.MeshBasicMaterial({ color: 0x7a2c0a, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAXFN);
+  foriNave.count = 0; foriNave.frustumCulled = false; foriNave.renderOrder = 2; scena.add(foriNave); ritaglio.segui(foriNave);
+  const mLoc = new THREE.Object3D(), mFor = new THREE.Matrix4(), PONTE = [22, 10, 7, 8];   // quota del ponte per tipo di nave
+  const caso01 = (a, b) => { const q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q); };
   const gente = [];   // { x, z, vx, vz, da (passo), raft, fase }
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
   const olio = [];   // { x, z, da (passo), r (raggio finale m) }
@@ -1005,7 +1013,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     for (const im of terra.mezzi) im.instanceMatrix.needsUpdate = true;
 
     // ---- navi: avanzano lungo la rotta (interpolate tra due passi) e lasciano la scia ----
-    let nscie = 0, nschiume = 0, nolio = 0;   // (nscie: solo la portaerei ferma, vedi sotto)
+    let nscie = 0, nschiume = 0, nolio = 0, nfori = 0;   // (nscie: solo la portaerei ferma, vedi sotto)
     const usate = new Map(), usateL = new Map(), usateS = [0, 0, 0, 0];
     s.navi.forEach((n, k) => {
       const T = TIPI_NAVE[n.tipo];
@@ -1056,8 +1064,31 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       // (16/12) sbandamento: si piega sul fianco sempre più in fretta e una delle due estremità si alza (prua o poppa,
       // a seconda della nave) mentre scende
       if (!n.vivo) { const [rol, bec] = inclina(k, giu); d.rotateZ(rol); d.rotateX(bec); }
+      else if (n.danni > 2) {   // (16/12) la nave danneggiata si piega piano da un lato (fino a ~8°) e appoppa un poco
+        const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
+        d.rotateZ((k % 2 ? 1 : -1) * 0.14 * smussa((dm - 0.2) / 0.8)); d.rotateX(0.03 * smussa((dm - 0.3) / 0.7));
+      }
       d.updateMatrix();
       if (im) im.setMatrixAt(i, d.matrix); else eroe.disegna(d.matrix, dt, eff, fumaOra);
+      // (16/12) danni progressivi: un foro annerito per ogni colpo (a turno sul fianco e sul ponte) e, dal secondo colpo, incendi
+      // fissi sul ponte con un nastro di fumo continuo ciascuno; più si è danneggiata, più fuma e scura
+      if (n.vivo && n.danni > 0 && im && dxn * dxn + dzn * dzn < 2500 * 2500) {
+        const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1)), W = LARGO_NAVE[n.tipo] / 2;
+        for (let j = 0; j < Math.min(10, n.danni) && nfori < MAXFN; j++) {
+          const u = (caso01(k, j) - 0.5) * 0.7 * T.lungo, flanco = j % 2 === 0, lato = caso01(k + 3, j) < 0.5 ? -1 : 1, r = 1.8 + caso01(k, j + 9) * 2.4 + n.danni * 0.08;
+          if (flanco) { mLoc.position.set(lato * (W + 0.15), 4 + caso01(k + 7, j) * 3, u); mLoc.rotation.set(0, lato * Math.PI / 2, 0); }
+          else { mLoc.position.set((caso01(k + 5, j) - 0.5) * W * 1.2, PONTE[n.tipo] + 0.1, u); mLoc.rotation.set(-Math.PI / 2, 0, 0); }
+          mLoc.scale.setScalar(r); mLoc.updateMatrix();
+          foriNave.setMatrixAt(nfori++, mFor.multiplyMatrices(d.matrix, mLoc.matrix));
+        }
+        const nf = Math.min(3, Math.ceil(n.danni / 3));
+        if (!n.fuochiD) n.fuochiD = [{}, {}, {}];
+        if (n.danni >= 2 && fumaOra) for (let j = 0; j < nf; j++) {
+          v.set((caso01(k + 11, j) - 0.5) * W, PONTE[n.tipo] + 1, (caso01(k + 13, j) - 0.5) * 0.6 * T.lungo).applyMatrix4(d.matrix);
+          eff.fumata(v.x, v.y + 3, v.z, n.fuochiD[j], 0.8 + 0.5 * dm * 2, dm > 0.55 ? 1 : 0.3);
+          if (Math.random() < 0.35) eff.rogo(v.x, v.y, v.z, 0.7 + dm);
+        }
+      }
       // la schiuma resta sull'acqua (non dondola): centrata sulla linea di galleggiamento del modello
       if (nschiume < MAXN && n.vivo) {
         const ls = vera ? flotta[nm].userData.scafo : null;
@@ -1153,6 +1184,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       naufraghi.setMatrixAt(ng, d.matrix); naufraghi.setColorAt(ng++, o.raft ? COL_ZATTERA : o.gil ? COL_GIUBBOTTO : COL_MARINAIO);
     }
     naufraghi.count = ng; naufraghi.instanceMatrix.needsUpdate = true; if (naufraghi.instanceColor) naufraghi.instanceColor.needsUpdate = true;
+    foriNave.count = nfori; foriNave.visible = nfori > 0; foriNave.instanceMatrix.needsUpdate = true;
     chiazze.count = nolio; chiazze.visible = nolio > 0; chiazze.instanceMatrix.needsUpdate = true;
     scie.count = nscie; scie.visible = nscie > 0; scie.instanceMatrix.needsUpdate = true;
     schiume.count = nschiume; schiume.visible = nschiume > 0; schiume.instanceMatrix.needsUpdate = true;
@@ -1211,7 +1243,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     for (let i = incendi.length - 1; i >= 0; i--) {
       const f = incendi[i];
       if (tempo > f.fino) { incendi.splice(i, 1); continue; }
-      if (fumaOra && Math.random() < 0.45) eff.rogo(f.x, f.y, f.z, f.forza * Math.min(1, (f.fino - tempo) / 8 + 0.3));
+      if (fumaOra && Math.random() < 0.45 && !(f.acqua && f.fino - tempo > 3.5)) eff.rogo(f.x, f.y, f.z, f.forza * Math.min(1, (f.fino - tempo) / 8 + 0.3));   // la benzina sull'acqua prima arde, solo dopo fuma
+      if (f.acqua && fumaOra) eff.fuocoAcqua(f.x, f.z, Math.min(1, (f.fino - tempo) / 4 + 0.2));   // (16/12) benzina che arde sull'acqua
     }
 
     // ultimo: tutte le copie sono scritte, ora si tengono solo quelle che si vedono (e, a parte, quelle che fanno ombra)
@@ -1266,7 +1299,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         if (l.aereo && !lontano(l, 3500)) {
           const lf = Math.hypot(l.fx || 0, l.fz || 0) || 1, ux = (l.fx || 0) / lf, uz = (l.fz || 0) / lf, g = l.aereo;
           eff.schianto(l.x, l.y, l.z, g, ux, uz, mare);
-          for (let k = 1; k <= 3 && incendi.length < 16; k++) incendi.push({ x: l.x + ux * k * 14 * g, y: mare ? 0.4 : l.y, z: l.z + uz * k * 14 * g, fino: oraT + (mare ? 9 : 30), forza: mare ? 0.8 : 1 });
+          for (let k = 1; k <= 3 && incendi.length < 16; k++) incendi.push({ x: l.x + ux * k * 14 * g, y: mare ? 0.4 : l.y, z: l.z + uz * k * 14 * g, fino: oraT + (mare ? 9 : 30), forza: mare ? 0.8 : 1, acqua: mare });
         }
       } else if (l.tipo === 'zeroColpito') {
         if (!lontano(l, 4000)) eff.esplodi(l.x, l.y, l.z, 0.75, false, true);       // colpito in aria: vampata color sabbia, poi scoppia e comincia a cadere in fiamme

@@ -292,3 +292,28 @@ body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition
 /* il pulsante delle medaglie nella testata dell'hangar */
 .g-medaglie{flex:none;padding:6px 10px;border-radius:3px;border:1px solid rgba(20,34,43,.5);background:rgba(20,34,43,.08);color:var(--inchiostro);font:700 10.5px var(--titolo);letter-spacing:.14em;cursor:pointer}
 .g-medaglie[aria-pressed="true"]{background:var(--ambra);border-color:#7a4e10}
+
+/* ---- (16/12) il diario di guerra: pagine di carta scritte a macchina, l'ultima in cima ---- */
+.diario{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.diario .pagina{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:6px;padding:12px 14px 12px 18px;
+  color:var(--inchiostro);background:var(--foglio);border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 3px 0 0 rgba(213,80,58,.35);border-left:1px solid rgba(20,34,43,.25)}
+.diario .pagina:nth-child(odd){transform:rotate(-.25deg)}
+.diario .pagina:nth-child(even){transform:rotate(.2deg)}
+.diario time{font:700 10.5px var(--carta);letter-spacing:.1em;color:rgba(20,34,43,.65);align-self:center}
+.diario b{font:700 13px var(--titolo);letter-spacing:.12em;color:var(--inchiostro);align-self:center}
+.diario .pg-esito{font:700 9.5px var(--titolo);letter-spacing:.16em;padding:2px 6px;border:2px solid currentColor;border-radius:3px;transform:rotate(3deg);-webkit-mask:var(--scrosta);mask:var(--scrosta)}
+.diario .ok .pg-esito{color:#2f7a45}
+.diario .ko .pg-esito{color:var(--timbro)}
+.diario p{grid-column:1/-1;margin:0;font:500 12.5px/1.55 var(--carta);color:#1b2a33}
+
+/* ---- (16/12) la squadriglia: i compagni con nome, grado e abbattimenti; i caduti nel memoriale ---- */
+.squadra{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.squadra li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:8px 12px;color:var(--inchiostro);background:var(--foglio);border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.squadra b{font:700 13px var(--titolo);letter-spacing:.1em}
+.squadra small{font:600 11px var(--carta);color:rgba(20,34,43,.7);grid-column:1}
+.squadra i{font:700 9.5px var(--titolo);font-style:normal;letter-spacing:.14em;grid-column:2;grid-row:1 / span 2;align-self:center;color:#2f7a45}
+.squadra .ferito i{color:#a8741a}
+.squadra .caduto{opacity:.78}
+.squadra .caduto b{text-decoration:line-through;text-decoration-thickness:1px}
+.squadra .caduto i{color:var(--timbro)}
+.d-squadra .caduto b{color:var(--timbro)}

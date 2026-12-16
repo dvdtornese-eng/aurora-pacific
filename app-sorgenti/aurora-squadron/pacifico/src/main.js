@@ -33,7 +33,8 @@ import { caricaCaccia } from './grafica/caccia.js';
 import { creaTosse } from './grafica/danni-aereo.js';
 import { CIELO } from './apertura/copione.js';
 import { creaMenu } from './menu.js';
-import { missioniDi } from './carriera.js';
+import { missioniDi, assegnaSquadra } from './carriera.js';
+import { cognome as cognomeCompagno, nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva } from './carriera.js';
 import { avviaSincro, quandoSincro, statoSincro } from './sincro.js';
 import { MISSIONE, righeMissione, punteggioSurv } from './sim/missioni.js';
@@ -324,6 +325,14 @@ $('o-effetti').addEventListener('input', e => {
   suoni.avvia(); suoni.effetti(volEffetti / 100);
   const ora = performance.now();
   if (ora - provaEffettiAl > 140) { provaEffettiAl = ora; audio.prova(); }
+});
+// (16/12) il volume della radio (statica e clic delle righe radio), per conto suo
+let volRadio = Number.isFinite(pref.radio) ? pref.radio : 100;
+$('o-radio').value = volRadio;
+audio.volumeRadio(volRadio / 100);
+$('o-radio').addEventListener('input', e => {
+  volRadio = Number(e.target.value); scriviPref({ ...leggiPref(), radio: volRadio });
+  audio.volumeRadio(volRadio / 100); audio.radio({ durata: 0.6 });
 });
 // (9/12) il volume generale (Davide, «MASTER PROMPT»: master, musica, effetti): tutto quello che il gioco suona
 let volGenerale = Number.isFinite(pref.generale) ? pref.generale : 100;
@@ -778,6 +787,7 @@ let corrente = null;
 let scuolaCorrente = null, lezioneFinitaAl = -1;
 function nuovoVolo(replay, missione = null, lezione = 0) {
   salvaInterrotto();
+  if (montaggio) fermaMontaggio();
   killcam.azzera(); document.body.classList.remove('killcam'); kcK = 1;
   confronto = replay ? replay.impronta : null;
   // il primo volo usa lo scenario già in vista dal menu, i successivi passano al prossimo
@@ -800,6 +810,12 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
     prossima.carico === armamento.carico && prossima.nastro === armamento.nastro && prossima.pilota === armamento.pilota;
   partita = giaPronta ? prossima : nuovaPartita(seme, mod, { missione: corrente, aereo, scuola: scuolaCorrente, ...armamento });
   prossima = null;
+  // (16/12) i compagni di squadriglia: nome e carriera ai gregari del volo (non nei replay né nella scuola); la radio li chiama per nome
+  partita.squadra = !replay && !scuolaCorrente && partita.nGregari ? assegnaSquadra(partita.nGregari) : [];
+  {
+    const ros = leggiCarriera().squadra;
+    radio.nomi(partita.squadra.map(id => { const q = ros.find(x => x.id === id); return q ? { etichetta: nomeCompagno(q).replace(/ [A-Z]\. /, ' '), cognome: cognomeCompagno(q) } : null; }));
+  }
   const semeMeteo = replay ? (replay.meteo ?? 1) : nuovoSemeMeteo();
   // (16/12, teatri) senza un cielo della missione parte quello del teatro (ora e foschia; il tempo resta quello del seme)
   const cieloVolo = provaMeteo((corrente && !scuolaCorrente ? MISSIONE[corrente].cielo : null) || (scuolaCorrente ? null : TEATRI[partita.terreno.teatro].cielo));
@@ -1090,6 +1106,72 @@ function tornaAlMenu() {
 }
 $('lascia-si').addEventListener('click', tornaAlMenu);
 $('rivedi').addEventListener('click', () => { salvaInterrotto(); if (!salvato) return; suoni.avvia(); $('esito').hidden = true; nuovoVolo(salvato); });
+// ---- (16/12) il montaggio dei «momenti migliori»: dal debriefing si rigioca il volo registrato saltando a ogni uccisione,
+// affondamento e passaggio ravvicinato (annotati nel registro: segnaMomento), tre secondi prima e due dopo, sempre con la
+// camera CINEMA. Fra un momento e l'altro la simulazione corre da sola (stessi passi, senza disegnare) sotto un taglio nero.
+// Si può passare al prossimo (NEXT) o chiudere (END). A fine montaggio: la schermata di fine del replay.
+let montaggio = null;   // { seg: [{ da, a, tipo }], i, fase: 'salta' | 'gioca' }
+const PESO_MOMENTO = { 3: 4, 2: 3, 1: 2, 4: 1 };
+function segmentiMomenti(mom) {
+  const scelti = [...(mom || [])].sort((x, y) => PESO_MOMENTO[y[1]] - PESO_MOMENTO[x[1]] || x[0] - y[0]).slice(0, 8).sort((x, y) => x[0] - y[0]);
+  const seg = [];
+  for (const [p, t] of scelti) {
+    const da = Math.max(0, p - 180), a = p + 120, u = seg[seg.length - 1];
+    if (u && da <= u.a + 60) { u.a = a; if (PESO_MOMENTO[t] > PESO_MOMENTO[u.tipo]) u.tipo = t; } else seg.push({ da, a, tipo: t });
+  }
+  return seg;
+}
+const extraMontaggio = vedi => { for (const s of ['#rp-momento', '[data-prossimo]', '[data-finemontaggio]']) $('replay-barra').querySelector(s).hidden = !vedi; };
+function scriviMomento() {
+  const m = montaggio; $('rp-momento').textContent = `${m.i + 1}/${m.seg.length} · ${NOME_MOMENTO[m.seg[m.i].tipo]}`;
+}
+function avviaMontaggio(reg) {
+  const seg = segmentiMomenti(reg && reg.momenti);
+  if (!seg.length) return false;
+  nuovoVolo(reg);
+  montaggio = { seg, i: 0, fase: 'salta' };
+  replayCam.imposta('cinema'); extraMontaggio(true); scriviMomento();
+  document.body.classList.add('taglio');
+  return true;
+}
+function fermaMontaggio() {
+  montaggio = null; document.body.classList.remove('taglio'); extraMontaggio(false); replayCam.imposta('segui');
+}
+function finisciMontaggio() {
+  if (!montaggio) return;
+  fermaMontaggio(); rivedendo = null; confronto = null;
+  mostraFine('Best moments finished.', null, null, true);
+}
+// il salto: la simulazione corre fino all'inizio del momento (fino a 150 passi per fotogramma); true = questo fotogramma è del salto
+function montaggioSalta() {
+  const m = montaggio;
+  if (m.fase !== 'salta') return false;
+  const da = m.seg[m.i].da;
+  for (let n = 0; n < 150 && partita.passo < da; n++) {
+    const c = rivedendo();
+    if (!c) { finisciMontaggio(); return true; }
+    passo(partita, c); partita.eventi.length = 0; passiEventi.length = 0;
+  }
+  if (partita.passo >= da) { m.fase = 'gioca'; accumulo = 0; document.body.classList.remove('taglio'); scriviMomento(); }
+  return true;
+}
+// dopo i passi di un fotogramma: finito il momento si passa al prossimo (o si chiude)
+function controllaMontaggio() {
+  const m = montaggio; if (!m || m.fase !== 'gioca' || partita.passo < m.seg[m.i].a) return;
+  if (++m.i >= m.seg.length) { finisciMontaggio(); return; }
+  m.fase = 'salta'; document.body.classList.add('taglio');
+}
+$('replay-barra').querySelector('[data-prossimo]').addEventListener('click', () => {
+  const m = montaggio; if (!m) return;
+  if (++m.i >= m.seg.length) { finisciMontaggio(); return; }
+  m.fase = 'salta'; document.body.classList.add('taglio');
+});
+$('replay-barra').querySelector('[data-finemontaggio]').addEventListener('click', finisciMontaggio);
+document.addEventListener('click', e => {
+  if (!e.target.closest?.('#d-momenti') || !salvato) return;
+  if (!(salvato.momenti || []).length) { const n = $('d-tieni-esito'); if (n) n.textContent = 'No highlights in this flight.'; return; }
+  menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; avviaMontaggio(salvato);
+});
 // (16/12) «WATCH REPLAY» nel debriefing: rigioca il volo dai comandi registrati (il determinismo lo rifà identico), con le kill cam
 document.addEventListener('click', e => {
   if (!e.target.closest?.('#d-replay') || !salvato) return;
@@ -1192,6 +1274,7 @@ window.addEventListener('blur', () => { if (modo === 'volo' && !telefono && !riv
 // che si spegne, le bande del cinema e il timbro MISSION COMPLETE con le stelle; poi il buio e il debriefing animato.
 // Un tocco, un clic, Invio, Esc o la pausa saltano l'epilogo. Il replay finisce come prima (il confronto dell'impronta)
 function fineVolo() {
+  if (montaggio) fermaMontaggio();
   if (rivedendo) {
     const imp = improntaStato(partita);
     const testo = confronto === imp
@@ -1344,6 +1427,7 @@ function ciclo(ora) {
       // fermi ad aspettare il clic: nessun passo, l'aereo si disegna dov'è, l'acrobazia chiesta si scarta
       accumulo = 0; copiaPrima(); comandi.stato.manovra = false; comandi.stato.carrello = false; comandi.stato.ordini = false; comandi.stato.armi = 0;
     } else {
+      if (montaggio && montaggioSalta()) { copiaPrima(); } else {
       kcK = killcam.attiva() ? killcam.avanza(dt, tempo) : 1; if (kcK === 1 && document.body.classList.contains('killcam') && !killcam.attiva()) document.body.classList.remove('killcam');
       accumulo = Math.min(accumulo + dt * kcK * (rivedendo ? replayCam.velocita() : 1), PASSO * (rivedendo ? 24 : 8));
       let fatti = 0;
@@ -1364,6 +1448,9 @@ function ciclo(ora) {
       if (!fatti && cmd && (cmd.b & TASTO.MANOVRA)) comandi.chiediManovra();
       if (!fatti && cmd && (cmd.b & TASTO.CARRELLO)) comandi.chiediCarrello();
       if (!fatti && cmd && (cmd.b & TASTO.ORDINE)) comandi.chiediOrdini();
+      if (!rivedendo && (++kcConta & 7) === 0) cercaVicino();
+      if (montaggio) controllaMontaggio();
+      }
       misuraFps(Math.min(vero, 1));   // oltre 1 s è una pausa del telefono, non lentezza
     }
   } else aggiornaAttesa();
@@ -1459,8 +1546,25 @@ function flakVicino(k) {
 }
 
 // la kill cam: chi è appena caduto (il lampo «zeroColpito» dice dove, l'aereo caduto più vicino è quello) o l'ultima nave affondata
+// (16/12) i momenti migliori del volo vero (uccisioni, affondamenti, passaggi ravvicinati) si annotano nel registro: [passo, tipo]
+// con tipo 1 uccisione, 2 nave, 3 portaerei, 4 passaggio ravvicinato. Non entrano nell'impronta né nei comandi.
+const NOME_MOMENTO = { 1: 'KILL', 2: 'SHIP SUNK', 3: 'CARRIER SUNK', 4: 'CLOSE CALL' };
+let ultimoVicino = -1e9, kcConta = 0;
+function segnaMomento(tipo) {
+  if (!registro || rivedendo || partita.scuola) return;
+  (registro.momenti ||= []).push([partita.passo, tipo]);
+}
+function cercaVicino() {
+  const s = partita;
+  if (!registro || rivedendo || s.scuola || s.passo - ultimoVicino < 480) return;
+  for (const z of s.zeri || []) {
+    if (!z.vivo) continue;
+    if ((z.x - s.pos[0]) ** 2 + (z.y - s.pos[1]) ** 2 + (z.z - s.pos[2]) ** 2 < 70 * 70) { ultimoVicino = s.passo; segnaMomento(4); return; }
+  }
+}
 function proponiKillCam(tipo) {
-  if (modo !== 'volo' || epilogo) return;
+  if (modo === 'volo' && !epilogo) segnaMomento(tipo === 'aereo' ? 1 : tipo === 'nave' ? 2 : 3);
+  if (modo !== 'volo' || epilogo || montaggio) return;
   let b = null;
   if (tipo === 'aereo') {
     const l = partita.lampi.findLast?.(x => x.tipo === 'zeroColpito'); if (!l) return;
@@ -1555,6 +1659,7 @@ function consumaEventi() {
     else if (e === 'scoppio') { if (!reg) suoni.esplosione(0.5); if (colpoNostro) radio.di('colpoNostro', tempo); }
     else if (e === 'abbattutoIo') { if (!reg) suoni.schianto(); scena.scuoti(k); comandi.vibra(1, 500); }
     else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); }   // (D3) l'asso della missione parla alla radio
+    else if (e === 'zeroCoppia' || e === 'zeroAiuto') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
     else if (e === 'assoSfida') { const A = partita.mis && partita.mis.def.asso; if (A && A.sfida) radio.parla(A.nome, A.sfida, tempo); }   // l'asso sfida e allontana la scorta
     else if (e === 'assoAbbattuto') { const A = partita.mis && partita.mis.def.asso; if (A && A.perso) radio.parla(A.nome, A.perso, tempo); }   // l'asso abbattuto saluta
     else if (e === 'ondata') { radio.di(partita.ondata === 1 ? 'ondata' : 'ondataBis', tempo, centroDi(partita.zeri.filter(z => z.vivo), 'ZEROS')); }

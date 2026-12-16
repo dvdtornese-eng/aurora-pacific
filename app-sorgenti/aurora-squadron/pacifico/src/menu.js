@@ -25,8 +25,10 @@ import {
   stelleDi, stelleTotali, STELLE_MAX, missioniDi, stelleCapitolo, capitoloAperto, missioneAperta, prossimaMissione,
   missioneDopo, TROFEI, trofeo, cambiaProfilo, esporta, daFile, sostituisci, FILE_MAX, ROMANI, SBLOCCA_TUTTO,
   vistaDaGiocatore, impostaVistaGiocatore, daOspite, inProva, TOP_MAX,
-  MEDAGLIE, MEDAGLIA, motivazione, sfideDi, sbloccato, LIVREE, missioniFatte,
+  MEDAGLIE, MEDAGLIA, paginaDiario, motivazione, sfideDi, sbloccato, LIVREE, missioniFatte, anteprimaSquadra,
 } from './carriera.js';
+import { nomeCompleto as nomeCompagno } from './squadriglia.js';
+import { GREGARI_CAPITOLO } from './sim/gregari.js';
 import { nastrino, medagliaSvg, FORME_INSEGNA } from './medaglie-svg.js';
 import { rigaNuovoPilota, collegaNuovoPilota } from './nuovo-pilota.js';
 import { alaGuadagnate } from './scuola.js';
@@ -35,6 +37,7 @@ import { carica as caricaUltimo } from './registro.js';
 import { CARICHI, NASTRI, PILOTI } from './sim/armi.js';
 import { leggiHangar, scriviHangar } from './hangar.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
+import { giapponese, veste } from './lato.js';
 
 const $ = id => document.getElementById(id);
 
@@ -72,6 +75,8 @@ const NOTE = {
   dogfight: `A few Zeros at a time, a small arena over the lagoon. You start at ${ARENA.quota.toLocaleString('en-US')}\u00a0m. No bombers, no flak.`,
   esplora: `The whole map: the enemy island, fleets at sea, bombers and flak. You start at ${REGOLE.quotaPartenza.toLocaleString('en-US')}\u00a0m.`,
 };
+// (16/12) i testi con «Zero» dalla parte del Giappone parlano del nemico giusto (lato.js)
+const dalLato = t => (giapponese(aereoScelto(leggi())) ? veste(t) : t);
 const SOTTO_VIA = { dogfight: 'DOGFIGHT', esplora: 'OPEN BATTLE' };
 
 // ---- numeri veri della simulazione, già nelle unità di chi legge ----
@@ -386,17 +391,19 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         + `<dd><span class="vs-barra loro"><i data-v="${(b / m).toFixed(3)}"></i></span><b>${b} ${u}</b></dd></div>`;
     }).join('');
     const breve = AEREO[mio].breve;
+    // (16/12) dalla parte del Giappone (lato.js) il nemico è americano: stesse cifre, altro nome
+    const V = giapponese(mio) ? veste : t => t, nomeNemico = giapponese(mio) ? 'F4F Wildcat' : 'A6M Zero';
     h.innerHTML = `${rigaProva()}${scalaAerei(c, mio)}${aerei}
       <div data-scheda="nemico" data-titolo="GUNS &amp; ENEMY" data-breve="ENEMY">
         <p class="nota">.50 cal guns: rounds leave at ${REGOLE.velColpo} m/s, reach about ${PORTATA_KM} km and drop with gravity, so far targets need a lead. Highest altitude ${REGOLE.tetto.toLocaleString('en-US')} m.</p>
         <h3>GUN UPGRADES <small>${breve}, victories in one flight</small></h3>
         <table class="armi">
-          <thead><tr><th>LEVEL</th><th>FROM</th><th>DAMAGE</th><th>RATE</th><th>HITS TO DOWN A ZERO</th></tr></thead>
+          <thead><tr><th>LEVEL</th><th>FROM</th><th>DAMAGE</th><th>RATE</th><th>${V('HITS TO DOWN A ZERO')}</th></tr></thead>
           <tbody>${armi}</tbody>
         </table>
-        <h3>KNOW YOUR ENEMY <small>${breve} <i class="pallino noi"></i> · A6M Zero <i class="pallino loro"></i></small></h3>
+        <h3>KNOW YOUR ENEMY <small>${breve} <i class="pallino noi"></i> · ${nomeNemico} <i class="pallino loro"></i></small></h3>
         <dl class="vs">${confronto}</dl>
-        <p class="nota">A Zero soaks up ${DUREZZA_ZERO} damage: ${NEMICI.scudoZero} of armor, then ${NEMICI.saluteZero} of hull. It cruises faster than you, so use your boost, and turn inside it. Zeros only fire from close in, under ${NEMICI.portataZero} m, with you in front of their nose. On Easy they hit you little and never shoot you down; on Hard they attack longer, more often and more accurately, and they can.</p>
+        <p class="nota">${V(`A Zero soaks up ${DUREZZA_ZERO} damage: ${NEMICI.scudoZero} of armor, then ${NEMICI.saluteZero} of hull. It cruises faster than you, so use your boost, and turn inside it. Zeros only fire from close in, under ${NEMICI.portataZero} m, with you in front of their nose. On Easy they hit you little and never shoot you down; on Hard they attack longer, more often and more accurately, and they can.`)}</p>
       </div>`;
     for (const d of h.querySelectorAll('[data-prestazioni]')) barre(d, prestazioni(d.dataset.prestazioni));
     lunghezze(h);
@@ -667,6 +674,12 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       const quando = c.trofei[t.id];
       return `<li class="${quando ? 'preso' : 'chiuso'}"><span class="coppa" aria-hidden="true"></span><b>${t.nome}</b><small>${t.testo}</small><i>${quando ? esc(quando) : 'LOCKED'}</i></li>`;
     }).join('');
+    const pagine = c.diario.slice().reverse().map(e => {
+      const g = paginaDiario(e);
+      return `<li class="pagina${g.esito === true ? ' ok' : g.esito === false ? ' ko' : ''}"><time>${g.data}</time><b>${g.titolo}</b>${g.esito === null ? '' : `<span class="pg-esito">${g.esito ? 'COMPLETE' : 'FAILED'}</span>`}<p>${esc(g.testo)}</p></li>`;
+    }).join('');
+    const riga = p => `<li class="${p.s === 2 ? 'caduto' : p.s === 1 ? 'ferito' : ''}"><b>${esc(nomeCompagno(p))}</b><small>${p.a} ${p.a === 1 ? 'kill' : 'kills'} · ${p.v} ${p.v === 1 ? 'flight' : 'flights'}</small><i>${p.s === 2 ? 'KILLED IN ACTION' : p.s === 1 ? `WOUNDED · ${p.r} ${p.r === 1 ? 'flight' : 'flights'} to heal` : 'FIT TO FLY'}</i></li>`;
+    const viviSq = c.squadra.filter(p => p.s !== 2).sort((x, y) => y.a - x.a || y.v - x.v), cadutiSq = c.squadra.filter(p => p.s === 2).sort((x, y) => y.id - x.id);
     const premiate = MEDAGLIE.filter(m => c.medaglie[m.id]).length;
     const medaglie = MEDAGLIE.map(m => {
       const quando = c.medaglie[m.id];
@@ -715,6 +728,15 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <div data-scheda="medaglie" data-titolo="MEDALS · ${premiate}/${MEDAGLIE.length}" data-breve="MEDALS">
         <p class="nota">Awards of the Pacific war. Each one has its citation, read out when you earn it.</p>
         <ul class="medaglie">${medaglie}</ul>
+      </div>
+      <div data-scheda="diario" data-titolo="WAR DIARY · ${c.diario.length}" data-breve="DIARY">
+        <p class="nota">A page is written after every flight: date, kills and the friends you lost. The last ${60} flights are kept.</p>
+        ${pagine ? `<ol class="diario">${pagine}</ol>` : '<p class="nota">No pages yet. Fly a mission and the first one writes itself.</p>'}
+      </div>
+      <div data-scheda="squadriglia" data-titolo="SQUADRON · ${viviSq.length}" data-breve="SQUADRON">
+        <p class="nota">Your wingmen in the chapters where you fly with a flight. They rise in rank with their kills, and when one is shot down he may not come back.</p>
+        ${viviSq.length ? `<ul class="squadra">${viviSq.map(riga).join('')}</ul>` : '<p class="nota">No wingmen yet. They join you on the first mission with a flight.</p>'}
+        ${cadutiSq.length ? `<h3>IN MEMORIAM</h3><ul class="squadra memoriale">${cadutiSq.map(riga).join('')}</ul>` : ''}
       </div>
       <div data-scheda="trofei" data-titolo="TROPHIES · ${presi}/${TROFEI.length}" data-breve="TROPHIES">
         <ul class="trofei">${trofei}</ul>
@@ -1060,17 +1082,19 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const k = CAPITOLI.find(x => x.id === m.capitolo), n = missioniDi(m.capitolo).indexOf(m) + 1;
     const livello = m.livello ? 'Hard, always' : 'Standard';
     const aiuto = { facile: 'Easy', medio: 'Medium', difficile: 'Hard' }[$('o-aiuto').value] || 'Medium';
-    const prove = [['Complete the mission', s[0]], ...m.stelle.map((st, i) => [testoStella(st), s[i + 1]])];
+    const prove = [['Complete the mission', s[0]], ...m.stelle.map((st, i) => [dalLato(testoStella(st)), s[i + 1]])];
     const puoi = a.aperto && pronto();
     $('missione-foglio').innerHTML = `
       <span class="timbro" aria-hidden="true">ORDERS</span>
       <p class="m-cap">CHAPTER ${ROMANI[k.id - 1]} · ${k.nome} · MISSION ${n}</p>
-      <p class="m-testo">${m.testo}</p>
+      <p class="m-testo">${dalLato(m.testo)}</p>
       <div class="m-zona"><canvas id="m-zona-tela" aria-hidden="true"></canvas><span class="m-luogo"><small>AREA OF OPERATIONS</small>${m.zona.luogo}</span><b class="m-nord" aria-hidden="true">N</b></div>
       <h3>OBJECTIVE</h3>
-      <ul class="m-lista obiettivi">${m.obiettivi.map(o => `<li>${testoObiettivo(o, m)}</li>`).join('')}</ul>
+      <ul class="m-lista obiettivi">${m.obiettivi.map(o => `<li>${dalLato(testoObiettivo(o, m))}</li>`).join('')}</ul>
       <h3>STARS ${stelle(s)}</h3>
       <ul class="m-lista prove">${prove.map(([t, x]) => `<li class="${x ? 'si' : ''}">${STELLA}<span>${t}</span></li>`).join('')}</ul>
+      ${GREGARI_CAPITOLO[m.capitolo] ? `<h3>YOUR WINGMEN</h3>
+      <ul class="squadra">${anteprimaSquadra(GREGARI_CAPITOLO[m.capitolo]).map((p, k) => `<li class="${p.s === 1 ? 'ferito' : ''}"><b>${esc(nomeCompagno(p))}</b><small>RED ${k ? 'THREE' : 'TWO'} · ${p.a} ${p.a === 1 ? 'kill' : 'kills'} · ${p.v} ${p.v === 1 ? 'flight' : 'flights'}${p.provisorio ? ' · new arrival' : ''}</small></li>`).join('')}</ul>` : ''}
       <h3>CHALLENGES <small>+100 points each, once</small></h3>
       <ul class="m-lista sfide">${sfideDi(m).map((f, i) => `<li class="${r?.sfide?.[i] ? 'si' : ''}">${SIGILLO}<span><b>${f.nome}</b> ${f.testo}</span></li>`).join('')}</ul>
       <dl class="m-info">
@@ -1114,8 +1138,8 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const m = s.mis.def, ok = s.esito > 0, st = r?.missione?.stelle || [0, 0, 0], nuove = r?.missione?.nuove || [];
     const fatti = s.mis.fatti;
     const prove = [
-      ...m.obiettivi.map((o, i) => [testoObiettivo(o, m), fatti[i] > 0, fatti[i] < 0]),
-      ...m.stelle.map((x, i) => [testoStella(x), !!st[i + 1], ok && !st[i + 1]]),
+      ...m.obiettivi.map((o, i) => [dalLato(testoObiettivo(o, m)), fatti[i] > 0, fatti[i] < 0]),
+      ...m.stelle.map((x, i) => [dalLato(testoStella(x)), !!st[i + 1], ok && !st[i + 1]]),
     ];
     const righe = (r?.righe || []).map(([t, p]) => `<div><dt>${t}</dt><dd>+${mille(p)}</dd></div>`).join('');
     const trofei = (r?.trofei || []).map(id => trofeo(id)).filter(Boolean)
@@ -1134,6 +1158,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <b>${nuovo.nome}</b>
         <p class="radiogramma"><small>WIRELESS · PRIORITY</small><span class="rg-testo">BASE TO ${esc(cs)}: ORDERS CAME THROUGH. YOU ARE PROMOTED TO ${nuovo.nome}, EFFECTIVE IMMEDIATELY. WELL DONE. OUT.</span></p></div>`;
     })() : '';
+    const squadra = (r?.squadra || []).map(e => `<li class="${e.tipo}"><span><b>${esc(e.nome)}</b> ${e.tipo === 'caduto' ? 'was shot down and did not come back.' : e.tipo === 'ferito' ? 'was shot down, but bailed out and is back wounded.' : `is promoted to ${e.grado}.`}</span></li>`).join('');
     const dopo = ok ? missioneDopo(m.id) : null;
     const c = leggi(), dopoAperta = dopo && missioneAperta(c, dopo).aperto;
     $('debriefing-foglio').innerHTML = `
@@ -1146,6 +1171,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <dl class="d-punti">${righe || '<div><dt>No points this time</dt><dd>+0</dd></div>'}<div class="totale"><dt>TOTAL</dt><dd>+${mille(r?.totale || 0)}</dd></div></dl>
       <p class="nota d-carriera">Career: ${mille(c.punti)} points · ★ ${stelleTotali(c)}/${STELLE_MAX}</p>
       ${sfide ? `<h3 class="d-h">CHALLENGES</h3><ul class="m-lista d-sfide sfide">${sfide}</ul>` : ''}
+      ${squadra ? `<h3 class="d-h">YOUR SQUADRON</h3><ul class="m-lista d-squadra">${squadra}</ul>` : ''}
       ${medaglieNuove ? `<h3 class="d-h">MEDALS AWARDED</h3><ul class="medaglie">${medaglieNuove}</ul>` : ''}
       ${trofei ? `<h3 class="d-h">NEW TROPHIES</h3><ul class="trofei">${trofei}</ul>` : ''}
       ${aerei || grado ? `<ul class="m-lista d-novita">${grado}${aerei}</ul>` : ''}
@@ -1154,7 +1180,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <button type="button" class="m-btn" data-ico="rivedi" id="d-ancora"${ok && dopoAperta ? '' : ' data-base'}>RETRY</button>
         ${dopoAperta ? `<button type="button" class="m-btn vola" data-ico="elica" id="d-dopo" data-base>NEXT MISSION</button>` : ''}
       </div>
-      <div class="scelte"><button type="button" class="m-btn" data-ico="rivedi" id="d-replay" data-base>WATCH REPLAY</button><button type="button" class="m-btn" data-ico="briefing" id="d-tieni" data-base>SAVE REPLAY</button></div>
+      <div class="scelte"><button type="button" class="m-btn" data-ico="rivedi" id="d-replay" data-base>WATCH REPLAY</button><button type="button" class="m-btn" data-ico="briefing" id="d-tieni" data-base>SAVE REPLAY</button><button type="button" class="m-btn" data-ico="rivedi" id="d-momenti" data-base>BEST MOMENTS</button></div>
       <p class="nota" id="d-tieni-esito" role="status"></p>`;
     $('d-tieni').addEventListener('click', () => { $('d-tieni-esito').textContent = preferiti.MESSAGGIO[preferiti.aggiungi(caricaUltimo(), m.nome)]; });
     $('d-campagna').addEventListener('click', () => apri('campagna', { scheda: `c${m.capitolo}` }));
@@ -1190,6 +1216,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <div class="scelte">
         <button type="button" class="m-btn" data-ico="rivedi" id="d-ancora" data-base>FLY AGAIN</button>
         <button type="button" class="m-btn" data-ico="rivedi" id="d-replay">WATCH REPLAY</button>
+        <button type="button" class="m-btn" data-ico="rivedi" id="d-momenti">BEST MOMENTS</button>
       </div>`;
     $('d-ancora').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id); });
     componi($('debriefing-foglio'), r?.totale || 0, false);
@@ -1276,7 +1303,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   function modalita(m) {
     modalitaOra = m;
     $('vai').dataset.sotto = SOTTO_VIA[m] || '';
-    $('campo-nota').textContent = NOTE[m] || '';
+    $('campo-nota').textContent = dalLato(NOTE[m] || '');
   }
 
   // ---- le carte: le miniature delle due modalità e il radar ----

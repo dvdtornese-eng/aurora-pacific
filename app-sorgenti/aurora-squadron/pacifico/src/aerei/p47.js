@@ -13,7 +13,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs)
   carrello: new URL('../modelli/carrello-p47.glb', import.meta.url).href,
   // (16/12) dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); messi a occhio con le foto da sotto
-  carico: { z: -1.5, ala: [[2, -1.25], [3, -1.25], [4, -0.9], [5, -0.6]], stazioni: { bombe: [2.5, 3.2, 3.9], grappolo: [4.6, 5.2], razzi: [2.6, 3.0, 3.4, 3.8, 4.2, 4.6, 5.0, 5.4] } },
+  carico: { z: -1.3, ala: [[3, -0.57], [3.5, -0.52], [4, -0.46], [4.5, -0.4], [5, -0.35], [5.5, -0.3], [6, -0.25]], stazioni: { bombe: [3.2, 3.92, 4.64], grappolo: [4.64, 3.92], razzi: [5.9, 5.63, 5.36, 5.09, 4.82, 4.55, 4.28, 4.01] } },
   sagoma: { giro: 0 },
   cabina: new URL('../grafica/cabine/p47.webp', import.meta.url).href,
   occhi: [0, 0.92, -0.95],
@@ -22,7 +22,7 @@ export default {
   bocche: [[2.73, -0.395, -2.99], [2.91, -0.385, -2.85]],
   eliche: [{ x: -0.03, z: -5.004, pale: 4, raggio: 1.97, verso: 1 }],
   tettuccio: { da: -1.92, arco: -1.24, a: -0.08, bordo: [[-1.94, 0.70], [-1.55, 0.62], [-1.30, 0.50], [-1.20, 0.47], [-0.06, 0.46]],
-    xmax: 0.62, alto: 1.2, archi: [-1.905, -1.21, -0.78, -0.40, -0.095], pilotaZ: -0.75, palpebra: 0.68, telaio: '#3d4231' },
+    xmax: 0.62, alto: 1.2, archi: [-1.905, -1.21, -0.78, -0.40, -0.095], pilotaZ: -0.75, pilotaScala: 1.08, palpebra: 0.68, telaio: '#3d4231' },
   // come si prepara il modello dal file di Meshy (strumenti/prepara-caccia.mjs, che spiega ogni campo; misure del 6/12):
   // nella POSA misura (apertura vera), beccheggio, dischi, carrello; nel riferimento del GIOCO sotto e pale
   preparazione: {

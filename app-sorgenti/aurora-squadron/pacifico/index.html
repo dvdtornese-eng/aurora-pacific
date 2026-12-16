@@ -424,6 +424,8 @@
               <input type="range" id="o-musica" min="0" max="100" step="5" value="50" aria-label="Music volume"></label>
             <label class="qualita musica"><span>Sound effects <small>engine, guns, explosions, rain</small></span>
               <input type="range" id="o-effetti" min="0" max="100" step="5" value="100" aria-label="Sound effects volume"></label>
+            <label class="qualita musica"><span>Radio volume <small>static and squelch of the radio lines</small></span>
+              <input type="range" id="o-radio" min="0" max="100" step="5" value="100" aria-label="Radio volume"></label>
           </div>
         </section>
         <!-- l'hangar e il libretto del pilota: li riempie menu.js (numeri veri delle regole e dei voli fatti) -->
@@ -489,6 +491,7 @@
 <div id="replay-barra" hidden>
   <b>REPLAY</b>
   <button type="button" data-vel="0.5">½×</button><button type="button" data-vel="1">1×</button><button type="button" data-vel="2">2×</button><button type="button" data-vel="4">4×</button>
+  <span id="rp-momento" hidden></span><button type="button" data-prossimo hidden>NEXT ▶</button><button type="button" data-finemontaggio hidden>END</button>
   <button type="button" data-cam>FOLLOW CAM</button><button type="button" data-tieni>★ SAVE</button>
 </div>
 <!-- (16/12) la modalità foto (foto.js): velo con vignetta, grana e barra dei filtri -->
@@ -501,6 +504,7 @@
     <button type="button" data-salva class="primo">SAVE</button><button type="button" data-esci>DONE</button>
   </div>
 </div>
+<div id="taglio" aria-hidden="true"></div>
 <div id="killcam" hidden aria-hidden="true">
   <i class="ep-banda su"></i><i class="ep-banda giu"></i>
   <p id="kc-testo"></p>

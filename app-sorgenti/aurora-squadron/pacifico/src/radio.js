@@ -129,6 +129,8 @@ const FRASI = {
   ordineHome: [['RED TWO', 'Copy, heading home. Be careful, Leader.'], ['RED THREE', 'Red Three, returning to base.']],
   gregariInVolo: [['RED TWO', 'Red Two on your wing, Leader.'], ['RED THREE', 'Red Three in position. Ready when you are.']],
   gregarioSplash: [['RED TWO', 'Splash one Zero! He\'s going down!'], ['RED THREE', 'Got him! Scratch one Zero for the flight.']],
+  zeroCoppia: [['ZERO LEAD', 'Bait going in. Come down out of the sun!', 1], ['ZERO TWO', 'I am the bait. Hit him from above!', 1]],
+  zeroAiuto: [['ZERO LEAD', 'I am hit! Help me, he is on me!', 1], ['ZERO TWO', 'Under attack! Somebody cover me!', 1]],
   gregarioCoda: [['RED TWO', 'Leader, bandit on your six! I\'m on him, keep it steady!'], ['RED THREE', 'Zero on your tail, Leader! Breaking in, hold on!']],
   gregarioAvvista: [['RED TWO', 'Bandit in sight, Leader! Going in.'], ['RED THREE', 'Contact! Zero, closing. I\'ll take him.']],
   gregarioAbbattuto: [['RED TWO', 'I\'m hit! Going down, Leader!'], ['RED THREE', 'Mayday, Mayday! I\'m hit bad!']],
@@ -200,9 +202,9 @@ const FRASI = {
     ['MIDWAY', 'All stations, keep radio chatter short.']],
 };
 // la priorità di ogni tipo (quelli non elencati sono 1: obiettivi e pericoli)
-const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
+const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, zeroAiuto: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
 // dopo una frase di questo tipo, per quanti secondi non se ne ripete un'altra uguale
-const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
+const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, zeroCoppia: 40, zeroAiuto: 25, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
 const PASSO = 8;          // secondi tra due righe, al minimo
 const AL_MINUTO = 4;      // righe al massimo in 60 secondi
 const VITA = 12;          // secondi che una riga resta sullo schermo (poi sparisce in 0,6 s, vedi stile.css).
@@ -223,6 +225,7 @@ export function creaRadio(el, suoni, segnala = () => {}) {
 
   // (C, scuola di volo) nella scuola parla solo l'istruttore: delle frasi del gioco restano le risposte ai gregari e la pista
   let scuola = false;
+  let nomi = [];   // i nomi dei gregari del volo: [{ etichetta, cognome }], posto 0 = RED TWO
   const NELLA_SCUOLA = new Set(['ordineCover', 'ordineAttack', 'ordineForm', 'carrello', 'atterra', 'atterraggioDuro', 'riarmato', 'decollo', 'ricompare']);
   // una frase dell'istruttore: subito (priorità 0, fuori dal passo di 8 s e dal limite al minuto), sempre a mano
   function parla(chi, cosa, tempo) { coda = { chi, cosa, nemico: false, pri: 0, quando: tempo }; }
@@ -238,6 +241,9 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     let [chi, cosa, nemico] = l[giro[tipo]];
     const pri = PRIORITA[tipo] ?? 1;
     if (giap) { chi = veste(chi); cosa = veste(cosa); }
+    // (16/12) i gregari con un nome: RED TWO / RED THREE diventano «ENS DUNN» e nel testo il cognome
+    const posto = chi === 'RED TWO' ? 0 : chi === 'RED THREE' ? 1 : -1;
+    if (posto >= 0 && nomi[posto]) { chi = nomi[posto].etichetta; cosa = cosa.replace(/Red (Two|Three)/g, m => (m === 'Red Two') === (posto === 0) ? nomi[posto].cognome.charAt(0) + nomi[posto].cognome.slice(1).toLowerCase() : m); }
     if (pri === 1) ultimoPericolo = tempo;
     if (dove) segnala(dove.x, dove.y, dove.z, !nemico && dove.amico, dove.testo, 12);
     // in coda ne aspetta una sola: entra se la coda è vuota, se è più importante o, a pari importanza, perché è più nuova
@@ -300,5 +306,5 @@ export function creaRadio(el, suoni, segnala = () => {}) {
   function prova(elenco, tempo) {
     for (const [chi, cosa, nemico] of elenco) mostra({ chi, cosa, nemico, pri: 1 }, tempo);
   }
-  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
+  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
 }

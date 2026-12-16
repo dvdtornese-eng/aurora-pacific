@@ -808,7 +808,10 @@ export function creaEdifici(mondo, aggiungi = null) {
         const y = p.getY(i);
         // un po' storto, come un tetto crollato da una parte
         p.setY(i, e.y + (y - e.y) * 0.18 + ((p.getX(i) - e.x) * 0.05));
-        c.setXYZ(i, c.getX(i) * 0.22 + 0.03, c.getY(i) * 0.2 + 0.025, c.getZ(i) * 0.18 + 0.02);
+        // (16/12) macerie annerite e bruciate: carbone caldo con un filo di brace, non il blu scuro di prima (la luce del cielo
+        // è azzurra: su un nero puro il blu vinceva). Un po' di variazione da un vertice all'altro, come legno carbonizzato.
+        const br = 0.5 + 0.5 * Math.sin(i * 12.9898), lum = (c.getX(i) + c.getY(i) + c.getZ(i)) / 3;
+        c.setXYZ(i, 0.075 + lum * 0.14 + br * 0.03, 0.05 + lum * 0.10 + br * 0.015, 0.038 + lum * 0.07);
       }
       toccate.add(m);
     }
@@ -851,7 +854,7 @@ export function creaEdifici(mondo, aggiungi = null) {
     ms.set(s[0], s[1] * (giu ? 0.25 : 1), s[2]);
     mm.compose(mp, mq, ms);
     cc.copy(r.tinta ? new THREE.Color(r.tinta) : BIANCO);
-    if (giu) cc.setRGB(cc.r * 0.22 + 0.03, cc.g * 0.2 + 0.025, cc.b * 0.18 + 0.02);
+    if (giu) { const lum = (cc.r + cc.g + cc.b) / 3; cc.setRGB(0.075 + lum * 0.14, 0.05 + lum * 0.10, 0.038 + lum * 0.07); }
     for (const im of [vicino, lontano]) {
       if (!im) continue;
       im.setMatrixAt(i, mm); im.setColorAt(i, cc);

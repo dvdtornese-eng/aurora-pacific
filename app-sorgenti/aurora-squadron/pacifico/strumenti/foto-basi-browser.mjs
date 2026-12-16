@@ -104,6 +104,11 @@ const solo = process.env.SOLO ? process.env.SOLO.split(',') : null;
 const [BX, BZ] = H ? H[0] : [-67, -13];
 const scatta = async (n, pos, mira) => { await ferma(pos, mira); await p.waitForTimeout(2200); await p.screenshot({ path: `${OUT}/${PRE}-${n}.png` }); console.log('foto', n); };
 for (const [n, pos, mira] of SCATTI) if (!solo || solo.includes(n)) await scatta(n, pos, mira);
+if (!solo || solo.includes('traffico')) {   // un soldato e un mezzo: la camera si mette a 14 m da loro
+  const T = await p.evaluate(() => { const g = window.__scena.traffico(), r = {}; g.children.forEach((im, k) => { const e = im.instanceMatrix.array; r[k] = [e[12], e[13], e[14], im.count]; }); return r; });
+  console.log('TRAFFICO', JSON.stringify(T));
+  for (const k of Object.keys(T)) await scatta('traffico' + k, [T[k][0] - 12, T[k][1] + 5, T[k][2] + 12], [T[k][0], T[k][1] + 1, T[k][2]]);
+}
 // l'attacco: sei bombe sul gruppo di hangar, poi si guarda dopo qualche secondo
 if (!solo || solo.includes('bombe')) {
   await p.evaluate(([BX, BZ]) => { const l = []; for (let k = 0; k < 7; k++) l.push({ tipo: 'bomba', x: BX + (k - 3) * 30 + (k % 2) * 9, y: 5, z: BZ + ((k * 37) % 50) - 25 }); window.__volo.lampi(l); }, [BX, BZ]);

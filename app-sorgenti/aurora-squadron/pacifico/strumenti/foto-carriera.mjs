@@ -17,6 +17,7 @@ const { VERSIONE_REGOLE } = await import(path.join(PAC, 'src/registro.js'));
 const { AEREI_GIOCO } = await import(path.join(PAC, 'src/aerei/index.js'));
 C.cambiaProfilo('Prova', 'TORNY');
 { const c = C.leggi(); Object.assign(c, { voli: 27, vittorie: 24, navi: 6, portaerei: 0, appontaggi: 3, atterraggi: 9, abbattuto: 2, bombardieri: 4, terra: 9, secondi: 9000, punti: 4200, migliore: 7 });
+  c.diario = [{ d: '2026-12-10', k: 'm', m: 'convoy', e: 0, a: 3, t: 0, v: 0, p: 1, g: 2, s: 0, T: 140, i: 25 }, { d: '2026-12-12', k: 'd', m: '', e: 1, a: 8, t: 0, v: 0, p: 0, g: 0, s: 0, T: 300, i: 26 }, { d: '2026-12-14', k: 'o', m: '', e: 0, a: 4, t: 5, v: 2, p: 0, g: 0, s: 0, T: 400, i: 27 }];
   c.medaglie = { campagna: '2026-12-10', air: '2026-12-12', cuore: '2026-12-14' }; C.sostituisci(c, true); }
 const carrieraDi = id => { const c = C.leggi(); c.aereo = id; c.punti = 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
 const REG = JSON.stringify({ v: VERSIONE_REGOLE, seme: 1, modalita: 'dogfight', righe: [[0, 0, 0, 10]], aereo: 'p51' });
@@ -77,6 +78,9 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.evaluate(() => { const s = document.querySelector('[data-scheda="medaglie"]'); const b = [...document.querySelectorAll('#pilota-foglio ~ * [data-t], .linguette button, [role=tab]')].find(x => /MEDALS/.test(x.textContent)); if (b) b.click(); });
   await p.waitForTimeout(700);
   await foto(p, nome, '2-medaglie');
+  await p.evaluate(() => { const b = [...document.querySelectorAll('.linguette button, [role=tab]')].find(x => /DIARY/.test(x.textContent)); if (b) b.click(); });
+  await p.waitForTimeout(600);
+  await foto(p, nome, '2b-diario');
   await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(300);
   await p.evaluate(() => window.__volo.menu.apri('missione', { id: 'convoy' })); await p.waitForTimeout(900);
   await p.evaluate(() => { const f = document.getElementById('missione-foglio'); f.scrollTop = f.scrollHeight; document.querySelector('#missione-foglio .sfide')?.scrollIntoView(); });

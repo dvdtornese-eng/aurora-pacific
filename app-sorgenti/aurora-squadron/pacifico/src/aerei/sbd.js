@@ -14,7 +14,7 @@ export default {
   carrello: new URL('../modelli/carrello-sbd.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico): ventre dell'ala misurato sul file
   // (x 2: −0,79 … x 5: −0,51), mezza corda a z −1,9; stazioni a occhio [DA VERIFICARE] con le foto da sotto
-  carico: { z: -1.9, ala: [[2, -0.79], [3, -0.67], [4, -0.59], [5, -0.51]], stazioni: { bombe: [2.6, 3.3, 4.0], grappolo: [4.6, 5.1], razzi: [2.6, 2.95, 3.3, 3.65, 4.0, 4.35, 4.7, 5.05] } },
+  carico: { z: -1.63, ala: [[2.5, -0.74], [3, -0.64], [4, -0.52], [4.5, -0.45], [5, -0.38], [5.5, -0.33]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] cabina SEGNAPOSTO: è quella del P-47 (p47.webp, copiata): quadranti e scritte del P-47, non del Dauntless.
   // Senza Blender non si è potuta rifare (strumenti/cabine/cabina.py)
@@ -27,7 +27,7 @@ export default {
   eliche: [{ x: 0, z: -5.78, pale: 3, raggio: 1.9, verso: 1 }],
   // abitacolo biposto: il vetro va dal parabrezza (z −3,25) alla fine del posto del mitragliere (z +0,2); il pilota siede davanti
   tettuccio: { da: -3.25, arco: -2.86, a: 0.2, bordo: [[-3.26, 0.9], [-3.0, 0.78], [-2.7, 0.66], [-2.0, 0.64], [-1.0, 0.65], [-0.2, 0.69], [0.22, 0.82]],
-    xmax: 0.62, alto: 1.5, archi: [-2.84, -2.35, -1.78, -1.0, -0.25], pilotaZ: -2.45, palpebra: 0.85, telaio: '#2f3a33' },
+    xmax: 0.62, alto: 1.5, archi: [-2.84, -2.35, -1.78, -1.0, -0.25], pilotaZ: -2.45, pilotaScala: 1.15, palpebra: 0.85, telaio: '#2f3a33' },
   // come si prepara il modello dal file di Meshy (strumenti/prepara-caccia.mjs spiega ogni campo; misure del 16/12 sul file posato):
   // apertura scelta 11,2 m (il file ha l'ala corta: la lunghezza che ne esce è 12,2 m; quella vera sarebbe 12,65 e 10,1 m);
   // muso già dritto; asse dell'elica a y −0,28; il carrello è chiuso, via solo il ruotino di coda; pale ferme via

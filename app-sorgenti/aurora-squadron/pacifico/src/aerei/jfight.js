@@ -17,7 +17,7 @@ export default {
   carrello: new URL('../modelli/carrello-jfight.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico): ventre dell'ala misurato sul file
   // (x 2: −0,73 … x 5: −0,42), stazioni fra i carenaggi dei cannoni e la punta [DA VERIFICARE] a occhio con le foto da sotto
-  carico: { z: -1.2, ala: [[2, -0.73], [3, -0.61], [4, -0.51], [5, -0.42]], stazioni: { bombe: [2.5, 3.2, 3.9], grappolo: [4.5, 5.0], razzi: [2.6, 2.95, 3.3, 3.65, 4.0, 4.35, 4.7, 5.05] } },
+  carico: { z: -0.77, ala: [[2.5, -0.68], [3, -0.61], [4, -0.51], [5, -0.42], [5.5, -0.35]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] cabina SEGNAPOSTO: è quella del Corsair (f4u.webp, copiata): quadranti e scritte americane. Senza Blender non
   // si è potuta rifare una cabina giapponese (strumenti/cabine/cabina.py)
@@ -29,7 +29,7 @@ export default {
   // il file ha solo l'ogiva (nessuna pala): disco dietro l'ogiva (z −3,95), tre pale di 1,55 m [DA VERIFICARE] pale e raggio
   eliche: [{ x: 0, z: -3.95, pale: 3, raggio: 1.55, verso: 1 }],
   tettuccio: { da: -1.04, arco: -0.48, a: 0.78, bordo: [[-1.06, 0.80], [-0.95, 0.70], [-0.80, 0.52], [-0.50, 0.50], [0.10, 0.50], [0.40, 0.55], [0.65, 0.68], [0.80, 0.80]],
-    xmax: 0.62, alto: 1.15, archi: [-1.02, -0.48, 0.2, 0.76], pilotaZ: -0.1, palpebra: 0.68, telaio: '#3a3f36' },
+    xmax: 0.62, alto: 1.15, archi: [-1.02, -0.48, 0.2, 0.76], pilotaZ: -0.1, pilotaScala: 1.15, palpebra: 0.68, telaio: '#3a3f36' },
   // come si prepara il modello dal file di Meshy (strumenti/prepara-caccia.mjs spiega ogni campo; misure del 16/12 sul file posato):
   // apertura scelta 11 m (lunghezza che ne esce: 9,11 m); muso già dritto; asse dell'elica a y −0,5; il file non ha carrello né pale
   preparazione: { misura: 11, beccheggio: 0, dischi: [[0, -0.5, -3.95]], carrello: [], sotto: [], pale: [] },

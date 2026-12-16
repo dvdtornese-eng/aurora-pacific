@@ -467,6 +467,7 @@ export function giraTesta(testa, dt, rol, beccheggio) {
 //   xmax, alto    il vetro sta in |x| < xmax e sotto y = alto (sopra passa il filo dell'antenna del Corsair)
 //   archi         le z delle sezioni dove va un tubo del telaio
 //   pilotaZ, palpebra, telaio   la testa del pilota (z), l'altezza della palpebra del cruscotto, il colore del telaio
+//   pilotaScala   (16/12) la taglia del pilota in questa cabina, 1 = quella del P-51D (cabine più larghe: pilota più grande)
 export function creaTettuccioDalFile(corpo, M, pilota = null) {
   const g = corpo.geometry, bordoM = z => spezzata(M.bordo, z);
   const zona = c => Math.abs(c.x) < M.xmax && c.y < M.alto && c.z > M.da - 0.02 && c.z < M.a + 0.02;
@@ -615,7 +616,9 @@ export function creaTettuccioDalFile(corpo, M, pilota = null) {
   const dentro = new THREE.Mesh(unisci(pezziDentro), fondo);
   dentro.name = 'Pilota';
   let testa;
-  if (pilota) testa = postoPilota(0, y, z);
+  // (16/12) pilotaScala: il pilota del gioco è fatto della taglia del P-51D; nelle cabine più larghe (le Meshy dei quattro aerei
+  // nuovi) sarebbe sperduto, quindi la scheda ne dà la scala (1 = quella del P-51D). Si scala attorno al centro della testa.
+  if (pilota) { testa = postoPilota(0, y, z); testa.scale.setScalar(M.pilotaScala || 1); }
   else {
     testa = new THREE.Mesh(geometriaTesta(), fondo);
     testa.name = 'TestaPilota';

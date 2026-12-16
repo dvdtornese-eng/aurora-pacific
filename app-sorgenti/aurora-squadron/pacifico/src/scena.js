@@ -42,6 +42,7 @@ import { insegui, kEsatta } from './insegui.js';
 import { geometriaScia, materialeScia, luceScia, scieDiNotte, lumeScia, stendiScia, scia } from './grafica/traccianti.js';
 import { creaBasi, edificiBasi } from './grafica/basi.js';
 import { creaRisacca } from './grafica/risacca.js';
+import { creaTraffico } from './grafica/traffico-basi.js';
 import { creaSegniGuerra } from './grafica/segni-guerra.js';
 import { creaRilievi, cima } from './grafica/rilievi.js';
 import { RILIEVI } from './sim/rilievi.js';
@@ -259,7 +260,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   scena.add(mare);
   // tutto quello che dipende dal mondo (isole, piste, edifici, piante, basi) sta in un gruppo: con un altro scenario
   // (vedi sim/mondo.js) si butta e si rifà, insieme al fondale del mare
-  let terra = null, isole = null, piante = null, sottobosco = null, edifici = null, basi = null, guerra = null, risacca = null, semeTerra = null, terrenoInUso = null;
+  let terra = null, isole = null, piante = null, sottobosco = null, edifici = null, basi = null, guerra = null, risacca = null, traffico = null, semeTerra = null, terrenoInUso = null;
   // (3/12) le cose piccole delle basi (tende, sacchetti, fusti, casse, antenne, bunker) sono InstancedMesh che coprono tutta
   // l'isola (e la base nemica): per three.js sono un solo blocco grande, così ogni fotogramma le disegnava tutte, anche
   // quelle alle spalle o a chilometri, e le rifaceva nella mappa delle ombre (misurato: il 16% dei triangoli del telefono
@@ -295,12 +296,13 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     const sotto = creaSottobosco(p.terreno, q, livello);   // (16/12) ciuffi e macchia bassa tra gli alberi
     // (16/12) la risacca sulle rive e i segni della guerra (crateri, incendi): vedi grafica/risacca.js e segni-guerra.js
     const risacca = creaRisacca(p.terreno), guerra = creaSegniGuerra(p.terreno, { rogo: (...a) => effetti.rogo(...a) });
-    gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, guerra);
+    const traffico = creaTraffico(p.terreno, p, q);   // soldati e mezzi che si muovono (fuori da `basi`: il ritaglio non li tocca)
+    gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, guerra, traffico);
     if (q.ombre) {
       for (const g of [edifici, basi]) g.traverse(o => { if (o.isMesh && !o.userData.senzaOmbra) o.castShadow = true; });
       ombrePiante(pi);
     }
-    return { seme: p.terreno.seme, terreno: p.terreno, terra: gruppo, isole: is, piante: pi, sottobosco: sotto, edifici, basi, guerra, risacca, fondale: null };
+    return { seme: p.terreno.seme, terreno: p.terreno, terra: gruppo, isole: is, piante: pi, sottobosco: sotto, edifici, basi, guerra, risacca, traffico, fondale: null };
   }
   // alberi, palme e rocce fanno ombra solo in alta (sono tanti); i cespugli mai, sono bassi
   function ombrePiante(pi) { if (q.ombre >= 2048) for (const m of pi.userData.ombre) m.castShadow = true; }
@@ -327,7 +329,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       butta(terra);
       mare.userData.usa(nuova.fondale || mare.userData.prepara(p.terreno));
     }
-    ({ terra, isole, piante, sottobosco, edifici, basi, guerra, risacca } = nuova);
+    ({ terra, isole, piante, sottobosco, edifici, basi, guerra, risacca, traffico } = nuova);
     terrenoInUso = nuova.terreno;
     if (ritaglioBasi) for (const im of copieDi(basi)) ritaglioBasi.segui(im);
     scena.add(terra);
@@ -707,9 +709,9 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const passa = { punto: new THREE.Vector3(), pronto: false, fov: 40 };
   const tmp = { F: new THREE.Vector3(), U: new THREE.Vector3(), q: new THREE.Quaternion(), q0: new THREE.Quaternion(), p: new THREE.Vector3(), m: new THREE.Matrix4(), v: new THREE.Vector3(), w: new THREE.Vector3(), mira: new THREE.Vector3(), U2: new THREE.Vector3(), qv: new THREE.Quaternion(), qvP: new THREE.Quaternion() };
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
-  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
+  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
     // (10/12) per le foto dei rottami: la cinepresa ferma, i rottami, gli edifici (x, y, z, r, h)
-    cinepresa: c => cinepresa(c), rottami, edifici: () => edifici && edifici.userData.edifici, fx,
+    cinepresa: c => cinepresa(c), traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
     // (15/12) per le foto degli alberi (strumenti/foto-alberi.mjs): il gruppo delle piante in uso
     piante: () => piante }; }
 
@@ -1188,6 +1190,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     ordigni.aggiorna(s, dt, vista.perPixel);
     colpiEdifici(s);
     guerra.userData.aggiorna(tempo, dt, camera);
+    traffico.userData.aggiorna(tempo);
     rottami.aggiorna(rottamiAccesi ? s : null, dt, camera, risparmio);
     isole.userData.aggiorna(camera.position);
     // con la camera intera: si disegnano solo le piante dentro l'inquadratura

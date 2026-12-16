@@ -195,3 +195,26 @@ export function gradoDi(vittorie) {
   while (i + 1 < GRADI.length && vittorie >= GRADI[i + 1].da) i++;
   return i;
 }
+
+// ---- il diario di guerra (16/12): una pagina per volo, scritta da sola. Si salva solo una riga di numeri
+// ({ d data, k 'm' missione | 'd' dogfight | 'o' open battle, m id, e esito, a abbattuti, t bersagli a terra, v navi, p compagni
+// persi, g compagni partiti, s stelle, T secondi, i numero del volo }) e il testo lo si compone al momento ----
+export const DIARIO_MAX = 60;
+const CHIUSURE_BUONE = ['Coffee, a cigarette, and the ground crew counting holes in the wings.', 'The crews cheered us in. Tomorrow we go again.', 'Wrote this by the lamp in the ready room. Hands still shaking a little.', 'Chow was cold, but nobody complained.'];
+const CHIUSURE_CATTIVE = ['Nobody said much on the way back.', 'We will do better. We have to.', 'Spent the evening going over every turn in my head.', 'The briefing officer was kind about it. That made it worse.'];
+const MESI = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+export function dataDiario(d) { const [y, m, g] = d.split('-').map(Number); return `${g} ${MESI[m - 1] || ''} ${y}`; }
+export function paginaDiario(e) {
+  const m = e.k === 'm' ? MISSIONI.find(x => x.id === e.m) : null;
+  const titolo = m ? m.nome : e.k === 'd' ? 'DOGFIGHT' : 'OPEN BATTLE';
+  const s = [];
+  s.push(m ? `Orders: ${m.nome.toLowerCase()}, ${m.zona.luogo.toLowerCase()}.` : e.k === 'd' ? 'Free fight over the lagoon.' : 'Patrol over the whole theatre.');
+  s.push(e.a ? `${e.a} enem${e.a === 1 ? 'y' : 'ies'} shot down.` : 'No kills.');
+  if (e.t) s.push(`${e.t} ground target${e.t === 1 ? '' : 's'} hit.`);
+  if (e.v) s.push(`${e.v} ship${e.v === 1 ? '' : 's'} sunk.`);
+  if (e.p) s.push(`Lost ${e.p} ${e.p === 1 ? 'wingman' : 'wingmen'}: God rest ${e.p === 1 ? 'him' : 'them'}.`);
+  else if (e.g) s.push('All my wingmen came home.');
+  if (m) s.push(e.e ? `Mission complete${e.s ? `, ${e.s} of 3 stars` : ''}.` : 'Mission failed.');
+  s.push((e.e || !m ? CHIUSURE_BUONE : CHIUSURE_CATTIVE)[e.i % 4]);
+  return { titolo, data: dataDiario(e.d), testo: s.join(' '), esito: m ? !!e.e : null };
+}

@@ -209,7 +209,7 @@ function ferisciZero(s, z, a) {
   if (z.salute <= 0) {
     z.lato = casuale(s) < 0.5 ? -1 : 1;
     z.vivo = 0; z.stato = STATO.CADE; z.abbattutoAl = s.passo;
-    s.abbattutiGregari++;
+    s.abbattutiGregari++; a.abb = (a.abb | 0) + 1;   // (16/12) gli abbattimenti del singolo pilota: fuori dall'impronta
     s.eventi.push('gregarioSplash');
     s.lampi.push({ tipo: 'zeroColpito', x: z.x, y: z.y, z: z.z });
     a.bersaglio = -1;

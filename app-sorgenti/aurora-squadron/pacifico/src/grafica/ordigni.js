@@ -9,13 +9,16 @@
 // Solo grafica: qui si può usare Math liberamente.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const MAX = { bomba: 24, grappolo: 12, bombetta: 160, razzo: 16, siluro: 12 };
 const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3 };
 // misure in metri: lunghezza e larghezza del corpo (la geometria è alta 1 e larga 1, la matrice la scala)
+// (16/12, proporzioni d'epoca) sotto l'ala sono grandi come in volo: bomba da 500 lb (circa 1,5 m, 0,36 m di diametro, un po'
+// ingrandita per vedersi), razzo HVAR da 5 pollici (1,8 m, 0,13 m): prima erano il doppio e coprivano l'ala
 const MISURE = {
-  bomba: { lungo: 3.2, largo: 0.8 }, grappolo: { lungo: 3.6, largo: 1.05 },
-  bombetta: { lungo: 0.9, largo: 0.28 }, razzo: { lungo: 2.4, largo: 0.22 },
+  bomba: { lungo: 1.7, largo: 0.42 }, grappolo: { lungo: 1.9, largo: 0.5 },
+  bombetta: { lungo: 0.7, largo: 0.2 }, razzo: { lungo: 1.7, largo: 0.15 },
   siluro: { lungo: 5.3, largo: 0.55 },   // (42) il siluro dei B5N (Type 91), in acqua verso la portaerei amica
 };
 // la forma non deve sparire da lontano: sullo schermo mai meno di tanti pixel di larghezza
@@ -38,14 +41,49 @@ function corpo(profilo, scuro, chiaro, banda = null, lati = 8) {
   return g;
 }
 
+// (16/12) quattro pinne piane a croce (lastre sottili) dal tratto [da, a] del corpo, sporgenti fino a `raggio` (in unità del
+// corpo: il raggio del corpo è 0,5). Si fonde con la geometria del corpo: un solo oggetto, nessuna chiamata di disegno in più.
+function pinneCroce(corpoGeo, { da, a, raggio, colore }) {
+  const pezzi = [corpoGeo.index ? corpoGeo.toNonIndexed() : corpoGeo];
+  pezzi[0].deleteAttribute('uv');
+  const c = new THREE.Color(colore);
+  for (const giro of [0, Math.PI / 2]) {
+    const b = new THREE.BoxGeometry(0.04, raggio * 2, a - da);
+    b.translate(0, 0, (da + a) / 2 - 0.5);                // la punta del corpo sta a z −0,5, la coda a +0,5
+    b.rotateZ(giro);
+    const g = b.toNonIndexed(); g.deleteAttribute('uv');
+    const col = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < col.length; i += 3) { col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    pezzi.push(g);                                         // due lastre incrociate = quattro pinne
+  }
+  return mergeGeometries(pezzi);
+}
+const senzaUv = g => { const n = g.index ? g.toNonIndexed() : g.clone(); n.deleteAttribute('uv'); return n; };
+// il carico appeso porta con sé il suo piloncino (o le due slitte del razzo): sopra il corpo, alto `alto` metri, lungo `lungo`
+function conPilone(geo, mis, alto, lungo, larghezza = 0.07) {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  if (g.attributes.uv) g.deleteAttribute('uv');
+  const h = alto / mis.largo, w = larghezza / mis.largo, l = lungo / mis.lungo;
+  const p = new THREE.BoxGeometry(w, h * 1.2, l).toNonIndexed(); p.deleteAttribute('uv');
+  p.translate(0, 0.5 + h * 0.5, 0.04);                    // dal dorso del corpo (un filo dentro) fino al ventre dell'ala
+  const col = new Float32Array(p.attributes.position.count * 3);
+  for (let i = 0; i < col.length; i += 3) { col[i] = 0.2; col[i + 1] = 0.21; col[i + 2] = 0.2; }
+  p.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return mergeGeometries([g, p]);
+}
+
 export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
-  // bomba: ogiva tonda, ventre pieno, coda che si stringe con la deriva (la coda finisce a un anello sottile)
-  const gBomba = corpo([[0, 0], [0.06, 0.26], [0.2, 0.43], [0.45, 0.5], [0.7, 0.4], [0.88, 0.22], [1, 0.3]], '#2c3028', '#2c3028');
-  // grappolo: più tozzo, con una fascia chiara a metà (la riconosci subito in volo)
-  const gGrappolo = corpo([[0, 0], [0.07, 0.3], [0.22, 0.46], [0.5, 0.5], [0.75, 0.42], [0.9, 0.24], [1, 0.32]], '#3b3f35', '#e0d6a8', [0.34, 0.52]);
+  // (16/12) bomba d'epoca (tipo AN-M64): naso a ogiva con la spoletta, corpo pieno, coda che si stringe, quattro pinne a croce
+  // fra la coda e il bordo, una fascia gialla dietro l'ogiva. Pinne comprese, tutto in una geometria sola.
+  const gBomba = pinneCroce(corpo([[0, 0], [0.012, 0.09], [0.05, 0.2], [0.13, 0.38], [0.24, 0.48], [0.38, 0.5], [0.58, 0.5], [0.74, 0.42], [0.86, 0.3], [0.9, 0.26]], '#4b5036', '#c8b24c', [0.15, 0.2], 10),
+    { da: 0.72, a: 1, raggio: 0.64, colore: '#3d422d' });
+  // grappolo: più tozzo, con una fascia chiara a metà (la riconosci subito in volo), pinne più piccole
+  const gGrappolo = pinneCroce(corpo([[0, 0], [0.012, 0.1], [0.06, 0.24], [0.16, 0.42], [0.28, 0.5], [0.55, 0.5], [0.75, 0.43], [0.88, 0.32], [0.92, 0.28]], '#4d5239', '#e0d6a8', [0.34, 0.52], 10),
+    { da: 0.76, a: 1, raggio: 0.6, colore: '#3d422d' });
   const gBombetta = corpo([[0, 0], [0.12, 0.35], [0.4, 0.5], [0.8, 0.3], [1, 0.4]], '#272a24', '#272a24', null, 6);
-  // razzo: tubo sottile con ogiva e pinne a croce di due piastre sottili
-  const gRazzo = corpo([[0, 0], [0.08, 0.3], [0.2, 0.5], [0.9, 0.5], [1, 0.42]], '#8d9186', '#8d9186');
+  // razzo HVAR: tubo sottile con ogiva, una fascia chiara dietro l'ogiva; le pinne sono a parte (gPinne)
+  const gRazzo = corpo([[0, 0], [0.04, 0.2], [0.12, 0.42], [0.22, 0.5], [0.95, 0.5], [1, 0.4]], '#6f7658', '#c9c3a0', [0.2, 0.26], 8);
   const matCorpo = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.35 });
   // il punto luminoso in fondo al razzo: additivo, non dipende dalla luce
   const gLume = new THREE.IcosahedronGeometry(0.5, 1);
@@ -72,7 +110,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   {
     // quattro triangoli sottili alla coda (z da 0,28 a 0,5): due piani in croce, doppia faccia
     const p = [], r = 0.5;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.push(dx * 0.5 * r * 2, dy * 0.5 * r * 2, 0.5, dx * 0.1, dy * 0.1, 0.26, dx * 0.1, dy * 0.1, 0.5);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.push(dx * 1.1 * r * 2, dy * 1.1 * r * 2, 0.5, dx * 0.1, dy * 0.1, 0.24, dx * 0.1, dy * 0.1, 0.5);   // (16/12) sporgono più del corpo, come le pinne HVAR
     gPinne.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
     const c = new Float32Array(p.length); for (let i = 0; i < c.length; i += 3) { c[i] = 0.35; c[i + 1] = 0.36; c[i + 2] = 0.33; }
     gPinne.setAttribute('color', new THREE.BufferAttribute(c, 3));
@@ -80,6 +118,11 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   }
   const matPinne = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
   const imPinne = fare(gPinne, matPinne, MAX.razzo);
+  // le stesse forme per il carico appeso, ognuna col suo piloncino (il razzo con le pinne e due slitte)
+  const PILONE = { bomba: 0.1, grappolo: 0.1, razzo: 0.05 };
+  const gBombaApp = conPilone(gBomba, MISURE.bomba, PILONE.bomba, 0.6, 0.07);
+  const gGrappoloApp = conPilone(gGrappolo, MISURE.grappolo, PILONE.grappolo, 0.66, 0.07);
+  const gRazzoApp = conPilone(mergeGeometries([senzaUv(gRazzo), gPinne]), MISURE.razzo, PILONE.razzo, 0.9, 0.04);
 
   // ---- (16/12) il carico appeso sotto le ali dell'aereo del giocatore ----
   // Le stesse forme delle bombe e dei razzi in volo (stesse geometrie), ma come oggetti fissi figli del gruppo dell'aereo:
@@ -89,7 +132,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   // Ordine di sparizione: bombe sinistra-destra, dentro prima; razzi a coppie (come la salva), da dentro a fuori.
   const carico = { bombe: null, grappoli: null, razzi: null, pinne: null, gruppo: null };
   // un po' di luce propria: appesi sotto l'ala stanno sempre in ombra e vedrebbero neri
-  const matAppeso = matCorpo.clone(); matAppeso.emissive = new THREE.Color('#2a2f24'); matAppeso.envMapIntensity = 0.6;
+  const matAppeso = matCorpo.clone(); matAppeso.emissive = new THREE.Color('#2a2f24'); matAppeso.envMapIntensity = 0.6; matAppeso.side = THREE.DoubleSide;   // doppia faccia: ci sono le pinne sottili
   const ventre = (ala, x) => {   // la quota del ventre dell'ala a x metri dal centro (interpolata, ferma agli estremi)
     if (x <= ala[0][0]) return ala[0][1];
     for (let i = 1; i < ala.length; i++) if (x <= ala[i][0]) { const a = ala[i - 1], b = ala[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
@@ -103,15 +146,16 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     const G = carico.gruppo = new THREE.Group(); G.userData.carico = true;
     // (16/12, fluidità) ogni specie di carico è una InstancedMesh sola: i pezzi spariscono nell'ordine dello sgancio, quindi
     // basta il conto (`count`) di quelli ancora appesi. Prima erano 42 mesh, una chiamata di disegno l'una.
-    const pezzo = (lista, mis, x, lato, ala, z, scala = 1) => {
-      const sx = mis.largo * scala, sz = mis.lungo * scala;
-      lista.push(new THREE.Matrix4().compose(new THREE.Vector3(lato * x, ventre(ala, x) - sx * 0.5 - 0.06, z), new THREE.Quaternion(), new THREE.Vector3(sx, sx, sz)));
+    // (16/12) ogni pezzo sta a (x, quota, z) dalla scheda: x della stazione, quota = ventre misurato dell'ala in quel punto meno
+    // l'altezza del piloncino meno mezzo corpo, z uguale per tutti (assi paralleli alla fusoliera, ala sinistra specchio della destra)
+    const pezzo = (lista, mis, x, lato, ala, z, pilone) => {
+      lista.push(new THREE.Matrix4().compose(new THREE.Vector3(lato * x, ventre(ala, x) - pilone - mis.largo * 0.5, z), new THREE.Quaternion(), new THREE.Vector3(mis.largo, mis.largo, mis.lungo)));
     };
-    const st = scheda.stazioni, ala = scheda.ala, z = scheda.z, zr = z - 1.1;
+    const st = scheda.stazioni, ala = scheda.ala, z = scheda.z;
     const mB = [], mG = [], mR = [];
-    for (const x of st.bombe) for (const lato of [-1, 1]) pezzo(mB, MISURE.bomba, x, lato, ala, z, 0.6);
-    for (const x of st.grappolo) for (const lato of [-1, 1]) pezzo(mG, MISURE.grappolo, x, lato, ala, zr + 1.1, 0.6);
-    for (const x of st.razzi) for (const lato of [-1, 1]) pezzo(mR, MISURE.razzo, x, lato, ala, zr, 0.7);
+    for (const x of st.bombe) for (const lato of [-1, 1]) pezzo(mB, MISURE.bomba, x, lato, ala, z, PILONE.bomba);
+    for (const x of st.grappolo) for (const lato of [-1, 1]) pezzo(mG, MISURE.grappolo, x, lato, ala, z, PILONE.grappolo);
+    for (const x of st.razzi) for (const lato of [-1, 1]) pezzo(mR, MISURE.razzo, x, lato, ala, z, PILONE.razzo);
     const fai = (geo, mat, mats) => {
       if (!mats.length) return null;
       const im = new THREE.InstancedMesh(geo, mat, mats.length);
@@ -119,15 +163,15 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       im.userData.carico = true; im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; im.visible = false; im.count = 0;
       G.add(im); return im;
     };
-    carico.bombe = fai(gBomba, matAppeso, mB); carico.grappoli = fai(gGrappolo, matAppeso, mG);
-    carico.razzi = fai(gRazzo, matAppeso, mR); carico.pinne = fai(gPinne, matPinne, mR);   // le pinne seguono il razzo
+    carico.bombe = fai(gBombaApp, matAppeso, mB); carico.grappoli = fai(gGrappoloApp, matAppeso, mG);
+    carico.razzi = fai(gRazzoApp, matAppeso, mR);
     aereoGruppo.add(G);
   }
   // quanti pezzi si vedono: tutti dove c'è un carico (`ord`), nessuno altrove (trailer, menu, Dogfight, missioni di caccia)
   function mostraCarico(s) {
     if (!carico.gruppo) return;
     const o = s && s.ord;
-    for (const [im, n] of [[carico.bombe, o ? o.b : 0], [carico.grappoli, o ? o.g : 0], [carico.razzi, o ? o.r : 0], [carico.pinne, o ? o.r : 0]]) {
+    for (const [im, n] of [[carico.bombe, o ? o.b : 0], [carico.grappoli, o ? o.g : 0], [carico.razzi, o ? o.r : 0]]) {
       if (!im) continue;
       im.count = Math.max(0, Math.min(im.instanceMatrix.count, n | 0)); im.visible = im.count > 0;
     }

@@ -743,6 +743,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
         tipo: TIPI.fuoco, r0: 2 * g, r1: 5.5 * g, crescita: 2, vita: caso(0.8, 1.4), calore: 1.2, freddo: 0.6, tinta: COL.fuliggine, op: 0.9, erosione: 0.7, grav: -1.5 });
     }
     if (mare) {
+      for (let k = 0; k < 8; k++) fuocoAcqua(x + ux * k * 7, z + uz * k * 7, 1.2 * g);
       for (let k = 0; k < 6; k++) fumo.lancia(x + ux * k * 8 + intorno(4), 0.8, z + uz * k * 8 + intorno(4), intorno(2), caso(6, 12), intorno(2), 1.2 * g, caso(4, 7) * g, caso(1.5, 2.5), COL.fumoGrigio, COL.fumoChiaro, 0.5, 4, 0.4);
       return;
     }
@@ -752,6 +753,13 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     }
     lampo(x, y + 2, z, 18 * g, 0.1, 1.6);
   }
+  // (16/12) un fuoco largo e basso sull'acqua (carburante che brucia): lingue arancio lunghe 3-8 m, con un alone di luce
+  function fuocoAcqua(x, z, f = 1) {
+    // lampi arancio che durano, non fuoco di fuliggine: sull'acqua scuro il fuoco di particelle si legge nero
+    for (let k = 0; k < 3; k++) lampo(x + intorno(7), 1.5 + Math.random() * 2, z + intorno(7), (6 + Math.random() * 5) * f + 2, caso(0.3, 0.55), 1.7);
+    if (Math.random() < 0.5) lancia(x + intorno(5), 1, z + intorno(5), intorno(1), caso(4, 7), intorno(1), {
+      tipo: TIPI.fuoco, r0: 1.6 * f + 0.8, r1: 3.5 * f + 1, crescita: 1.8, vita: caso(0.5, 0.8), calore: 1.6, freddo: 0.2, tinta: COL.sabbia, op: 1, erosione: 0.5, grav: -2.5 });
+  }
   function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); detriti.length = 0; }
   // quanto più del bianco brilla il fuoco: 1 quando la post-produzione si spegne (risparmio 3, vedi scena.risparmia)
   function luce(v) { fumo.mat.uniforms.lume.value = v; fuoco.mat.uniforms.lume.value = v; fiamme.lume(v); }
@@ -760,7 +768,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // `bocca`), così si vede da dove parte ogni fila di traccianti
   const bocca = (x, y, z) => lampo(x, y, z, 2.2, 0.06, 1.3);
   // fx: Effekseer (scena.js lo mette qui dopo averlo creato; null finché non c'è)
-  const api = { cinema: 0, bagliore: 0, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, bocca, aggiorna, svuota, lume: luce,
+  const api = { cinema: 0, bagliore: 0, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
     quanti: () => fumo.quanti() + fuoco.quanti() + fiamme.quanti() };
   return api;
 }

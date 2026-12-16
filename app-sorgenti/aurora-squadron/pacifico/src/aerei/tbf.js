@@ -15,7 +15,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs)
   carrello: new URL('../modelli/carrello-tbf.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); ventre dell'ala misurato a fette
-  carico: { z: -1.5, ala: [[2, -0.65], [3, -0.55], [4, -0.45], [5, -0.35], [6, -0.27]], stazioni: { bombe: [3.2, 4.2, 5.2], grappolo: [6.0, 6.7], razzi: [3.4, 3.9, 4.4, 4.9, 5.4, 5.9, 6.4, 6.9] } },
+  carico: { z: -1.7, ala: [[3.5, -0.41], [4.5, -0.36], [5.5, -0.22], [6.5, -0.14], [7.5, -0.03], [8, 0.03]], stazioni: { bombe: [3.6, 4.32, 5.04], grappolo: [5.04, 4.32], razzi: [7.6, 7.33, 7.06, 6.79, 6.52, 6.25, 5.98, 5.71] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] la cabina COCKPIT è un SEGNAPOSTO: copia di p47.webp (radiale monoposto). La cabina vera del TBF si fa con Blender (strumenti/cabine/cabina.py)
   cabina: new URL('../grafica/cabine/tbf.webp', import.meta.url).href,
@@ -26,7 +26,7 @@ export default {
   // pale: tre (Hamilton Standard). Il piano sta appena davanti al labbro della cappottatura (z −6,53)
   eliche: [{ x: 0, z: -6.68, pale: 3, raggio: 2.3, verso: 1 }],
   tettuccio: { da: -3.62, arco: -3.0, a: 0.15, bordo: [[-3.64, 1.08], [-3.5, 0.98], [-3.3, 0.9], [-2.9, 0.84], [-2.0, 0.82], [0.17, 0.8]],
-    xmax: 0.62, liscia: 40, assiale: true, tangenti: 0.4, alto: 1.72, archi: [], pilotaZ: -2.6, palpebra: 1.1, telaio: '#3a3f36' },
+    xmax: 0.62, liscia: 40, assiale: true, tangenti: 0.4, alto: 1.72, archi: [], pilotaZ: -2.6, pilotaScala: 1.2, palpebra: 1.1, telaio: '#3a3f36' },
   // come si prepara il modello dal file di Meshy (strumenti/prepara-caccia.mjs spiega ogni campo)
   // nella POSA: dischi = centro del disco dell'elica; carrello = gambe e ruote sotto le ali e ruotino di coda
   preparazione: { misura: 16.5, beccheggio: 0, dischi: [[0, -0.275, -6.02]],

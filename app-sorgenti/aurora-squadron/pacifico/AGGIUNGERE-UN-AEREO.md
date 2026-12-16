@@ -81,3 +81,14 @@ Il primo aereo (`PRIMO` in `src/aerei/index.js`) ha un costruttore suo, `grafica
 'mustang'`): ogiva rossa disegnata in codice (`elica.ogiva`), tettuccio a bolla disegnato su misura (`creaTettuccio`,
 campi `bordo`, `cima`, `pianta`), superfici di comando che si muovono (`grafica/superfici.js`). Il suo modello si prepara
 con `prepara-p51.mjs`, non con `prepara-caccia.mjs`. Gli aerei nuovi usano `costruttore: 'caccia'`.
+
+## Carico sotto le ali, pilota, fazione (16/12)
+
+- `carico` (scheda): `z` unico per tutti i pezzi (assi paralleli alla fusoliera), `ala` = quota del ventre misurata sul modello lungo quella z
+  ([[x, y]…], lato destro), `stazioni`: x dei pezzi. Le bombe vanno da dentro a fuori, i grappoli da fuori a dentro (così con 2 bombe + 1 grappolo
+  o con 1 bomba + 2 grappoli non si sovrappongono), i razzi dalla punta dell'ala verso l'interno. Per misurare e fotografare:
+  `node strumenti/foto-carichi.mjs --foto=cartella` (misure: `--misure=file.json --z='{"p51":-1.56,…}'`). Le stazioni stanno fuori dal carrello e
+  dal bimotore; con carico completo non devono toccarsi (distanza ≥ larghezza dei pezzi).
+- `tettuccio.pilotaScala` (1 = taglia del P-51D): il pilota si scala attorno alla testa; le cabine larghe dei modelli Meshy vogliono più di 1.
+  Foto della cabina: `strumenti/foto-carichi.mjs --cabine --foto=cartella`.
+- Gregari e avversari per fazione (regole 51, `sim/lato.js`, nemici3d.js): prova `strumenti/prova-fazioni-browser.mjs` (`AEREI=a6m,f4u`).

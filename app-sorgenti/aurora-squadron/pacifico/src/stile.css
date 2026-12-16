@@ -1349,3 +1349,11 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 #foto-barra button{font:600 12px var(--testo);letter-spacing:.08em;color:var(--crema);background:transparent;border:1px solid rgba(239,230,205,.3);border-radius:999px;min-width:44px;min-height:34px;padding:0 12px;cursor:pointer}
 #foto-barra button.on,#foto-barra button.primo{background:var(--ambra);color:#111;border-color:var(--ambra)}
 body.foto #schermo{display:none!important}
+
+/* ---- (16/12) il montaggio dei momenti migliori (main.js, montaggio) ---- */
+#taglio{position:fixed;inset:0;z-index:14;background:#000;opacity:0;pointer-events:none;transition:opacity .18s ease}
+body.taglio #taglio{opacity:1}
+#rp-momento{font:600 10px var(--testo);letter-spacing:.14em;color:var(--crema);padding:0 6px}
+#rp-momento[hidden]{display:none}
+#replay-barra{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);border-radius:18px}
+#replay-barra button,#rp-momento{white-space:nowrap}

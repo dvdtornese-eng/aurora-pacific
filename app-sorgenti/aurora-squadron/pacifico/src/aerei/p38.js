@@ -13,7 +13,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs)
   carrello: new URL('../modelli/carrello-p38.glb', import.meta.url).href,
   // (16/12) dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); messi a occhio con le foto da sotto
-  carico: { z: -1.6, ala: [[3, -0.4], [5, -0.3], [7, -0.2]], stazioni: { bombe: [3.3, 4.0, 4.7], grappolo: [5.4, 6.1], razzi: [3.4, 3.9, 4.4, 4.9, 5.4, 5.9, 6.4, 6.9] } },
+  carico: { z: -0.88, ala: [[3.5, -0.09], [4, -0.04], [4.5, 0], [5, 0.08], [5.5, 0.13], [6, 0.2], [6.5, 0.27], [7, 0.32], [7.5, 0.39], [8, 0.46]], stazioni: { bombe: [4.2, 4.92, 5.64], grappolo: [5.64, 4.92], razzi: [7.6, 7.33, 7.06, 6.79, 6.52, 6.25, 5.98, 5.71] } },
   sagoma: { giro: 0 },
   cabina: new URL('../grafica/cabine/p38.webp', import.meta.url).href,
   occhi: [0, 0.70, -2.2],
@@ -25,7 +25,7 @@ export default {
   // il vetro dietro la testa scende lungo la coda della gondola fino a z −0,95 (a U, visto da sopra)
   tettuccio: { da: -3.15, arco: -2.41, a: -0.95, bordo: [[-3.17, 0.47], [-2.95, 0.40], [-2.7, 0.37], [-2.2, 0.38], [-1.8, 0.39],
     [-1.5, 0.35], [-1.3, 0.32], [-1.1, 0.33], [-0.93, 0.41]],
-    xmax: 0.47, alto: 1.0, archi: [-3.135, -2.41, -1.73, -1.40, -1.15], pilotaZ: -2.05, palpebra: 0.47, telaio: '#3f4536' },
+    xmax: 0.47, alto: 1.0, archi: [-3.135, -2.41, -1.73, -1.40, -1.15], pilotaZ: -2.05, pilotaScala: 1.05, palpebra: 0.47, telaio: '#3f4536' },
   // come si prepara il modello dal file di Meshy (strumenti/prepara-caccia.mjs, che spiega ogni campo; misure del 6/12):
   // nella POSA misura (apertura vera), beccheggio, dischi, carrello; nel riferimento del GIOCO sotto e pale
   preparazione: {

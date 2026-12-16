@@ -75,7 +75,8 @@ export function creaReplayCam({ scena, barra, finestra = window, tieni = () => {
       mira[0] = p[0]; mira[1] = p[1]; mira[2] = p[2]; fov = 36;
     } else {                    // duello: dietro e di lato, guarda a metà tra l'aereo e il nemico
       pos[0] = p[0] - fx * 26 + rx * 14 * cin.lato; pos[1] = p[1] + 8; pos[2] = p[2] - fz * 26 + rz * 14 * cin.lato;
-      mira[0] = (p[0] + nemico[0]) / 2; mira[1] = (p[1] + nemico[1]) / 2; mira[2] = (p[2] + nemico[2]) / 2; fov = 52;
+      const n = nemico || p;   // il nemico può cadere a metà inquadratura: allora si guarda l'aereo
+      mira[0] = (p[0] + n[0]) / 2; mira[1] = (p[1] + n[1]) / 2; mira[2] = (p[2] + n[2]) / 2; fov = 52;
     }
     pos[1] = Math.max(5, pos[1]);
     scena.cinepresa({ pos, mira, fov, scossa, mano, vento: 0 });
@@ -83,6 +84,8 @@ export function creaReplayCam({ scena, barra, finestra = window, tieni = () => {
 
   return {
     st, cin,
+    // la camera da fuori (il montaggio dei momenti migliori usa il cinema)
+    imposta(c) { st.cam = c; st.libera = c === 'libera'; cin.t = 1e9; if (c === 'segui') scena.cinepresa(null); disegnaBarra(); },
     // (il mouse si sblocca: serve per la barra e per girare la camera)
     // la camera libera senza la barra del replay (modalità foto)
     manuale(si) { acceso = !!si; st.libera = !!si; if (si && document.pointerLockElement) document.exitPointerLock?.(); if (!si) { scena.cinepresa(null); punti.clear(); } },

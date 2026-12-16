@@ -31,7 +31,13 @@ export function creaSuoni() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
-    generale = ctx.createGain(); generale.gain.value = livelloGenerale; generale.connect(ctx.destination);
+    generale = ctx.createGain(); generale.gain.value = livelloGenerale;
+    // (16/12) il limitatore finale sul bus principale (musica + effetti + trailer): prende solo i picchi sopra −2 dBFS. Il compressore di Web
+    // Audio alza da sé il volume sotto soglia (makeup automatico): per soglia −2 e rapporto 20 è 1,141, qui tolto con 0,876
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+    const limComp = ctx.createGain(); limComp.gain.value = 0.876;
+    generale.connect(lim); lim.connect(limComp); limComp.connect(ctx.destination);
     uscitaMusica = ctx.createGain(); uscitaMusica.gain.value = 1; uscitaMusica.connect(generale);
     bus = ctx.createGain(); bus.gain.value = livelloEffetti; bus.connect(generale);
     volume = ctx.createGain(); volume.gain.value = 0.0; volume.connect(bus);

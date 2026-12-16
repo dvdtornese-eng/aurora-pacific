@@ -17,7 +17,7 @@ export default {
   carrello: new URL('../modelli/carrello-a6m.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico): ventre dell'ala misurato a fette
   // (x 2: −0,79, 3: −0,61, 4: −0,43, 5: −0,22), carico a metà corda [DA VERIFICARE a occhio con le foto da sotto]
-  carico: { z: -1.7, ala: [[2, -0.79], [3, -0.61], [4, -0.43], [5, -0.22]], stazioni: { bombe: [2.3, 3.0], grappolo: [3.7, 4.3], razzi: [2.4, 2.8, 3.2, 3.6, 4.0, 4.4, 4.8, 5.2] } },
+  carico: { z: -1.41, ala: [[2.25, -0.76], [3, -0.62], [4, -0.42], [5, -0.22], [6, -0.03]], stazioni: { bombe: [2.2, 2.92, 3.64], grappolo: [3.64, 2.92], razzi: [5.65, 5.38, 5.11, 4.84, 4.57, 4.3, 4.03, 3.76] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] cabina: segnaposto, copia di quella del Corsair (un radiale, cabina simile) finché non si costruisce
   // quella dello Zero con Blender (strumenti/cabine/cabina.py)
@@ -32,7 +32,7 @@ export default {
   // lungo fino a z 1,02. Il bordo è la linea dove il vetro dipinto finisce sulla lamiera
   tettuccio: { da: -2.56, arco: -2.12, a: 1.02,
     bordo: [[-2.58, 0.95], [-2.5, 0.94], [-2.26, 0.69], [-2.17, 0.62], [-1.43, 0.62], [0.45, 0.62], [0.6, 0.6], [0.9, 0.68], [1.04, 0.72]],
-    xmax: 0.55, alto: 1.5, archi: [-2.14, -1.42, -1.0, -0.6, -0.22, 0.2, 0.52], pilotaZ: -0.78, palpebra: 0.72, telaio: '#b4b8b2', liscia: 12, tangenti: 0.5 },
+    xmax: 0.55, alto: 1.5, archi: [-2.14, -1.42, -1.0, -0.6, -0.22, 0.2, 0.52], pilotaZ: -0.78, pilotaScala: 1.12, palpebra: 0.72, telaio: '#b4b8b2', liscia: 12, tangenti: 0.5 },
   // come si prepara il modello dal file di Meshy (strumenti/prepara-caccia.mjs spiega ogni campo)
   preparazione: {
     misura: 12, beccheggio: 10.3, dischi: [[0, 0.56, -4.95]],

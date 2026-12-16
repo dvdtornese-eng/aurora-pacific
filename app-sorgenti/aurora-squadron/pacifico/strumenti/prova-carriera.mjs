@@ -63,5 +63,59 @@ const u = C.unisci(C.leggi(), altra);
 verifica('unione: medaglie, navi e sfide tenute', !!u.medaglie.onore && !!u.medaglie.air && u.navi === 40 && u.missioni[m0.id].sfide.some(Boolean));
 verifica('unire due volte non cambia', JSON.stringify(C.unisci(u, altra)) === JSON.stringify(u));
 verifica('peso del salvataggio con 100 missioni sotto i 64 KB', (() => { const x = C.carrieraVuota(); for (const m of MISSIONI) x.missioni[m.id] = { stelle: [1, 1, 1], volte: 9, riuscite: 9, tempo: 99999, sfide: [1, 1] }; return JSON.stringify(x).length < 64 * 1024; })());
+// diario di guerra
+c = C.leggi();
+verifica('ogni volo scrive una pagina (tranne la scuola)', c.diario.length === 4, `pagine ${c.diario.length}`);
+const pag = C.paginaDiario(c.diario[0]);
+verifica('la pagina ha titolo, data e testo', pag.titolo === m0.nome && /^\d+ [A-Z]{3} \d{4}$/.test(pag.data) && pag.testo.includes('shot down'));
+const sc = volo({ mis: null }); sc.scuola = { lezione: 1 };
+const nPrima = C.leggi().diario.length; C.contaVolo(sc);
+verifica('una lezione di scuola non scrive pagina', C.leggi().diario.length === nPrima);
+const comp = volo({ gregariPersi: 2, nGregari: 3 }); C.contaVolo(comp);
+const ultimo = C.leggi().diario.at(-1);
+verifica('i compagni persi vanno nel diario', ultimo.p === 2 && C.paginaDiario(ultimo).testo.includes('Lost 2 wingmen'));
+for (let k = 0; k < 70; k++) C.contaVolo(volo());
+verifica('il diario tiene solo le ultime 60 pagine', C.leggi().diario.length === 60);
+const u2 = C.unisci(C.leggi(), C.leggi());
+verifica('unire il diario con se stesso non duplica', u2.diario.length === 60);
+const sporca = JSON.parse(JSON.stringify(C.leggi())); sporca.diario.push({ d: 'oggi', k: 'm', m: 'x' }, { d: '2026-12-16', k: 'z' }, 7);
+verifica('le pagine sporche si scartano', C.pulisci(sporca).diario.length === 60);
+
+// i compagni di squadriglia: nomi, carriera, ferite e morti
+const SQ = await import('../src/squadriglia.js');
+memoria.clear();
+let q = C.leggi();
+const ids = C.assegnaSquadra(2);
+q = C.leggi();
+verifica('assegnare 2 gregari crea 2 piloti con nome', ids.length === 2 && q.squadra.length === 2 && q.squadra.every(p => /^[A-Z]\. [A-Z]+/.test(p.n)), q.squadra.map(p => p.n).join(','));
+verifica('chiamare di nuovo assegna gli stessi', C.assegnaSquadra(2).join() === ids.join());
+verifica('l\'anteprima non scrive reclute', C.anteprimaSquadra(4).length === 4 && C.leggi().squadra.length === 2);
+const voloSq = (abb0, abb1, vivo1) => { const s = volo({ mis: null }); s.mis = { def: MISSIONI[0], saluteMin: 100, b17Salvi: -1, fatti: [], prossimo: 0, scortaFine: -1 }; s.squadra = ids; s.seme = 3; s.stormo = [{ gregario: 1, posto: 0, vivo: 1, abb: abb0 }, { gregario: 1, posto: 1, vivo: vivo1, abb: abb1 }]; return s; };
+let rs = C.contaVolo(voloSq(3, 0, 1));
+q = C.leggi();
+verifica('abbattimenti e voli del compagno si contano', q.squadra.find(p => p.id === ids[0]).a === 3 && q.squadra.every(p => p.v === 1) && rs.squadra.some(e => e.tipo === 'promosso'));
+// chi cade: o muore o torna ferito, in modo deterministico
+let sorti = new Set();
+for (let k = 0; k < 12; k++) { const s = voloSq(0, 0, 0); s.seme = k; const copia = C.leggi(); const r = C.contaVolo(s); const e = r.squadra.find(x => x.id === ids[1]); if (e) sorti.add(e.tipo); if (C.leggi().squadra.find(p => p.id === ids[1])?.s === 2) break; }
+verifica('chi cade muore o torna ferito', sorti.size > 0 && [...sorti].every(x => x === 'caduto' || x === 'ferito'), [...sorti].join());
+q = C.leggi();
+verifica('ci sono sempre due piloti pronti (i caduti sono rimpiazzati)', C.assegnaSquadra(2).length === 2 && C.leggi().squadra.filter(p => p.s !== 2).length >= 2);
+// ferito: guarisce dopo due voli senza di lui
+const f = JSON.parse(JSON.stringify(C.leggi())); f.squadra.push({ id: 99, n: 'X. TEST', a: 5, v: 4, s: 1, r: 2 }); f.reclute = 99; C.sostituisci(f, true);
+const only = [...C.assegnaSquadra(2)];
+verifica('il ferito non vola finché non guarisce', !only.includes(99));
+const voloAltri = () => { const s = voloSq(0, 0, 1); s.squadra = only; return s; };
+C.contaVolo(voloAltri()); C.contaVolo(voloAltri());
+verifica('dopo due voli il ferito è di nuovo in forma', C.leggi().squadra.find(p => p.id === 99).r === 0 && C.assegnaSquadra(2).includes(99));
+// salvataggio vecchio (senza squadra) e pulizia
+const vv = C.pulisci(vecchio);
+verifica('un salvataggio senza squadra parte con la squadra vuota', vv.squadra.length === 0 && vv.reclute === 0);
+const brutta = JSON.parse(JSON.stringify(C.leggi())); brutta.squadra = [{ id: 1, n: '<b>HACK</b>', a: -3, v: 5, s: 9, r: 4 }, { id: 1, n: 'DUP' }, 5, { n: 'NOID' }];
+const pul = C.pulisci(brutta);
+verifica('i piloti sporchi si ripuliscono', pul.squadra.length === 1 && !/[<>]/.test(pul.squadra[0].n) && pul.squadra[0].a === 0 && pul.squadra[0].s === 2 && pul.squadra[0].r === 0, JSON.stringify(pul.squadra));
+const A = { ...C.carrieraVuota(), squadra: [{ id: 1, n: 'J. DUNN', a: 2, v: 3, s: 0, r: 0 }], reclute: 1 }, B = { ...C.carrieraVuota(), squadra: [{ id: 1, n: 'J. DUNN', a: 4, v: 5, s: 0, r: 0 }, { id: 2, n: 'R. HALE', a: 0, v: 1, s: 2, r: 0 }], reclute: 2 };
+const U = C.unisci(A, B), U2 = C.unisci(U, B);
+verifica('unire le squadriglie tiene la copia più esperta e non duplica', U.squadra.length === 2 && U.squadra[0].a === 4 && JSON.stringify(U) === JSON.stringify(U2) && U.reclute === 2);
+verifica('i gradi dei compagni salgono con gli abbattimenti', SQ.gradoCompagno(0) === 0 && SQ.gradoCompagno(3) === 1 && SQ.gradoCompagno(30) === 4);
 console.log(errori ? `${errori} NON RIUSCITE` : 'tutto ok');
 process.exit(errori ? 1 : 0);

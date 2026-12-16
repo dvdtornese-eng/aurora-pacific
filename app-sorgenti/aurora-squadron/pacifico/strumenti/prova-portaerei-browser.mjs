@@ -127,6 +127,16 @@ const ruote = 1.5;
   for (const n of ['1', '2', '3']) { await p.evaluate(() => window.__metti(70, 0, 38, 30)); await p.waitForTimeout(900); await foto('personale-ascensore-' + n); await p.waitForTimeout(8000); }
   // (16/12) la scorta (incrociatore e due cacciatorpediniere) e il personale da lontano, di giorno
   for (const [n, d, l, q] of [['scorta-a', 150, -260, 260], ['scorta-b', 150, 260, 260], ['personale-lontano', 700, 0, 90], ['personale-medio', 330, 20, 60]]) { await p.evaluate(a => window.__metti(...a), [d, l, q, 62]); await p.waitForTimeout(1200); await foto(n); }
+  // (16/12) il personale di coperta da 60, 250 e 600 m: la cinepresa libera staccata dall'aereo (scena.cinepresa), puntata sugli aerei di prua
+  for (const d of [60, 250, 600]) {
+    await p.evaluate(dist => {
+      const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
+      const [cx, cz] = al(-dist * 0.9, -60 + dist * 0.3), [tx, tz] = al(16, -72);
+      S.cinepresa({ pos: [cx, N.q + 6 + dist * 0.25, cz], mira: [tx, N.q + 2, tz], fov: 40 });
+    }, d);
+    await p.waitForTimeout(700); await foto('personale-' + d + 'm');
+  }
+  await p.evaluate(() => window.__scena.cinepresa(null));
   // (16/12) di notte: le luci del ponte (ora 22 forzata col meteo di debug), da 1,5 km, da 250 m e sul ponte
   await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 })); await p.waitForTimeout(800);
   for (const [n, d, l, q] of [['notte-lontana', 1500, 0, 160], ['notte-finale', 250, 0, 22], ['notte-ponte', 40, 0, 14]]) { await p.evaluate(a => window.__metti(...a), [d, l, q, 62]); await p.waitForTimeout(1200); await foto(n); }

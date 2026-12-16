@@ -14,7 +14,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs)
   carrello: new URL('../modelli/carrello-f4u.glb', import.meta.url).href,
   // (16/12) dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); messi a occhio con le foto da sotto
-  carico: { z: -1.4, ala: [[2, -1.3], [3, -1.3], [4, -1.26], [5, -0.9]], stazioni: { bombe: [2.3, 3.0, 3.7], grappolo: [4.4, 5.0], razzi: [2.4, 2.8, 3.2, 3.6, 4.0, 4.4, 4.8, 5.2] } },
+  carico: { z: -1.43, ala: [[3, -0.65], [3.5, -0.57], [4, -0.44], [4.5, -0.36], [5, -0.28], [5.5, -0.18], [6, -0.05]], stazioni: { bombe: [3.1, 3.82, 4.54], grappolo: [4.54, 3.82], razzi: [5.95, 5.68, 5.41, 5.14, 4.87, 4.6, 4.33, 4.06] } },
   sagoma: { giro: 0 },
   cabina: new URL('../grafica/cabine/f4u.webp', import.meta.url).href,
   occhi: [0, 1.0, -0.24],
@@ -23,7 +23,7 @@ export default {
   bocche: [[3.05, -0.47, -2.70], [3.45, -0.41, -2.67]],
   eliche: [{ x: 0, z: -4.462, pale: 3, raggio: 2.0, verso: 1 }],
   tettuccio: { da: -0.80, arco: -0.30, a: 0.40, bordo: [[-0.82, 0.86], [-0.34, 0.815], [0.0, 0.805], [0.42, 0.815]],
-    xmax: 0.5, alto: 1.4, archi: [-0.785, -0.30, 0.05, 0.385], pilotaZ: -0.05, palpebra: 0.84, telaio: '#1c2433' },
+    xmax: 0.5, alto: 1.4, archi: [-0.785, -0.30, 0.05, 0.385], pilotaZ: -0.05, pilotaScala: 1.0, palpebra: 0.84, telaio: '#1c2433' },
   // come si prepara il modello dal file di Meshy (strumenti/prepara-caccia.mjs, che spiega ogni campo; misure del 6/12):
   // nella POSA misura (apertura vera), beccheggio, dischi, carrello; nel riferimento del GIOCO sotto e pale
   preparazione: {

@@ -35,8 +35,9 @@ import { CAMPIONI } from '../apertura/campioni-dati.js';
 import { decodifica } from '../suoni.js';
 import { creaPeso } from './peso.js';
 import { creaTerra } from './terra.js';
+import { creaPonte } from './ponte.js';
 import { TASTO } from '../sim/volo.js';
-import { quotaSuolo } from '../sim/mondo.js';
+import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
 const SUONO = 343;                  // m/s
 const RITARDO_MAX = 1.3;            // s: oltre (più di 450 m) il suono arriva comunque dopo 1,3 s
@@ -113,10 +114,10 @@ export function creaAudioGioco(suoni) {
   let stato = 'no';                 // 'no' · 'carica' · 'si' (tutto decodificato) · 'errore'
   const buf = {};                   // i fogli (armi, colpi, motori, passaggi, radio) e i suoni del trailer per nome
   let ctx = null, montato = false;
-  let mix = null, gruppi = {}, voci = {}, peso = null;
+  let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0;
+  let terra = null, ponte = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -165,7 +166,9 @@ export function creaAudioGioco(suoni) {
     // il tettuccio: dalla cabina il mondo (non le proprie armi né il motore) arriva più scuro e più piano
     const fuori = ctx.createBiquadFilter(); fuori.type = 'lowpass'; fuori.frequency.value = 20000; fuori.Q.value = 0.5;
     const fuoriG = ctx.createGain(); fuoriG.gain.value = 1;
-    fuori.connect(fuoriG); fuoriG.connect(mix);
+    // (16/12) il mix dinamico: tutto il mondo di fuori passa da `pri`, che si abbassa quando arriva un suono importante (colpo preso, radio)
+    pri = ctx.createGain(); pri.gain.value = 1;
+    fuori.connect(fuoriG); fuoriG.connect(pri); pri.connect(mix);
     gruppi = { proprio: mix, fuori, tettoFiltro: fuori, tettoG: fuoriG };
     for (const k of Object.keys(VOCI)) voci[k] = [];
 
@@ -195,8 +198,14 @@ export function creaAudioGioco(suoni) {
       { tipo: 'caccia', squadra: 'U', a: anello(buf.motori, M.merlinBasso.ciclo, fuori, 0, true), tono: 1.0, chi: null },
       { tipo: 'bombardiere', squadra: '*', a: anello(buf.motori, M.quadrimotore.ciclo, fuori, 0, true), tono: 1.0, chi: null },
     ];
+    // (16/12) le acustiche dei luoghi: il rombo grave della portaerei (macchine e ponte, posto sulla nave) e la risacca sulla barriera
+    // (rumore con la sua onda di 6 s, posto sul punto della cresta più vicino). Anelli 3D che aggiorna luoghi()
+    anelli.nave = anello(buf.motori, M.quadrimotore.ciclo, fuori, 0, true); anelli.nave.lp.frequency.value = 170;
+    // (16/12, regole 40) il fischio del vento dai fori della lamiera: il vento registrato, passa-alto e stretto, che cresce coi fori e con la velocità
+    anelli.fori = anello(buf.vento, ciclo('vento'), mix, 2300); anelli.fori.lp.frequency.value = 5200;
+    anelli.mare = anello(onda(), [0, 6], fuori, 0, true); anelli.mare.lp.frequency.value = 1800;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
-    terra = creaTerra(ctx, mix, peso);
+    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso);
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) {
       const o = ctx.createOscillator(); o.frequency.value = 6;
       const g = ctx.createGain(); g.gain.value = 0;
@@ -206,6 +215,13 @@ export function creaAudioGioco(suoni) {
     montato = true;
   }
 
+  // sei secondi di rumore con un'onda sopra (sale e ricade una volta sola: in loop non si sente il giro), per la risacca
+  function onda() {
+    const n = ctx.sampleRate * 6, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let prec = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; prec = prec * 0.6 + w * 0.4; d[i] = prec * (0.25 + 0.75 * Math.pow(0.5 - 0.5 * Math.cos(2 * Math.PI * i / n), 1.5)); }
+    return b;
+  }
   // un anello che gira sempre, a volume zero finché non serve: sorgente → filtro → volume → pan → uscita
   // alto: se > 0 un passa-alto (Hz) davanti a tutto
   // spazio: true = un PannerNode 3D (HRTF in cuffia: davanti, dietro, sopra, sotto; equalpower sul telefono, che costa meno)
@@ -241,7 +257,7 @@ export function creaAudioGioco(suoni) {
     }
     const t0 = ctx.currentTime + LATENZA, t1 = t0 + 0.06 + durata + 0.15;
     radioFino = t1 + 0.3;
-    const vol = G.radio * (urgente ? 0.55 : 0.4) * (nemico ? 1.15 : 1);
+    const vol = G.radio * livelloRadio * (urgente ? 0.55 : 0.4) * (nemico ? 1.15 : 1);
     const src = ctx.createBufferSource(); src.buffer = rumoreRadio; src.loop = true;
     const alto = ctx.createBiquadFilter(); alto.type = 'highpass'; alto.frequency.value = nemico ? 700 : 450;
     const banda = ctx.createBiquadFilter(); banda.type = 'lowpass'; banda.frequency.value = nemico ? 3300 : 2800; banda.Q.value = 1.4;
@@ -371,6 +387,18 @@ export function creaAudioGioco(suoni) {
   const metallo = (dur = 0.25) => { const [da, du] = aCaso(METALLO); return [buf.impatti, da, Math.min(du, dur), 0]; };
 
   // la musica si abbassa un attimo sotto un colpo forte (colonna.js)
+  // (16/12) i suoni importanti (colpi presi, radio, allarme) abbassano il mondo di fuori (non i propri motori e armi) per `secondi`:
+  // scende in 15 ms e risale piano, e il più forte vince finché dura
+  let schivaFino = 0, schivaQuanto = 0;
+  function schiva(quanto, secondi) {
+    if (!pri) return;
+    const t = ctx.currentTime;
+    if (t < schivaFino && quanto < schivaQuanto) return;
+    schivaFino = t + secondi; schivaQuanto = quanto;
+    pri.gain.cancelScheduledValues(t);
+    pri.gain.setTargetAtTime(1 - quanto, t, 0.015);
+    pri.gain.setTargetAtTime(1, t + secondi, 0.28);
+  }
   function abbassa(quanto, secondi, quando) {
     ultimoVicino = Math.max(ultimoVicino, ctx.currentTime);
     suoni.abbassaMusica?.(quanto, secondi, quando);
@@ -558,7 +586,13 @@ export function creaAudioGioco(suoni) {
         suona(b, da, du, { g: G.colpito, rate: 0.95 + Math.random() * 0.1, pan: (Math.random() - 0.5) * 0.5, gruppo: 'colpi', uscita: mix });
         const [b2, da2, du2, c2] = boatoACaso();
         suona(b2, da2, Math.min(du2, 0.6), { colpo: c2, g: 0.35, rate: 1.4, filtro: 420, gruppo: 'colpi', uscita: mix });
-        ultimaAzione = ctx.currentTime; abbassa(0.35, 0.6);
+        ultimaAzione = ctx.currentTime; abbassa(0.35, 0.6); schiva(0.35, 0.45);
+        // (16/12, regole 40) dalla cabina il tettuccio si incrina: uno schiocco secco di vetro e il suo tintinnio, ogni tanto
+        if (L.cabina && Math.random() < 0.6) {
+          const t = ctx.currentTime + LATENZA;
+          peso.schiocco(t, { f: 5200 + Math.random() * 1500, q: 2.2, dur: 0.06, g: 0.34, pan: (Math.random() - 0.5) * 0.6 });
+          peso.schiocco(t + 0.03 + Math.random() * 0.05, { f: 7500, q: 3, dur: 0.03, g: 0.18, pan: (Math.random() - 0.5) * 0.8 });
+        }
         return true;
       }
       case 'schianto': case 'abbattutoIo': {
@@ -601,13 +635,18 @@ export function creaAudioGioco(suoni) {
         peso.tonfo(istante(passo) + 0.01, { f0: 90, f1: 32, dur: 0.7, g: 0.6, eco: 0.2 });
         const [b, da, du] = metallo(0.5); suona(b, da, du, { quando: istante(passo) + 0.03, g: G.metallo * 1.0, rate: 0.55, gruppo: 'colpi', uscita: mix });
         terra.stridio(istante(passo) + 0.05, { discesa: 4, vel: Math.min(partita.vel + 20, 60) });
+        ponte.strappo(istante(passo) + 0.02);
         return true;
       }
       case 'catapulta': {
         const [b, da, du, c] = pezzoBanca('passaggi', 'radente'); suona(b, da, Math.min(du, 1.6), { colpo: Math.min(c, 0.1), g: 0.4, rate: 0.7, filtro: 1400, gruppo: 'colpi', uscita: mix });
         peso.tonfo(istante(passo) + 0.01, { f0: 60, f1: 26, dur: 0.55, g: 0.5, eco: 0.1 });
+        ponte.fischio(Math.max(ctx.currentTime, istante(passo) - 0.5), { fischi: 1, durata: 0.35 });   // l'ufficiale di ponte dà il via
+        ponte.vapore(istante(passo) + 0.02);
         return true;
       }
+      // il richiamo: mancato il cavo, o «wave off» dal segnalatore: due fischi corti
+      case 'bolter': case 'lsoRiprova': ponte.fischio(istante(passo), { fischi: 2, durata: 0.22, forza: 0.9 }); return false;
       // (16/12, D1) le armi d'attacco del giocatore, coi fogli che ci sono già (niente file nuovi). Lo sgancio è un colpo sul
       // metallo (i ganci) più un soffio d'aria; i razzi un passaggio veloce di aereo e il colpo di partenza; il grappolo che si
       // apre un crepitio di metallo, da dove si apre. Lo scoppio a terra lo suona il lampo (bombaNave, esplosione, bombaMare);
@@ -737,7 +776,12 @@ export function creaAudioGioco(suoni) {
     // le gomme sulla pista (anche con le ruote che toccano appena: hR sotto 2 cm)
     if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt); else terra.zitto();
     porta(Mo.vento.src.playbackRate, 0.8 + 0.45 * aria, 0.2);
-    porta(Mo.vento.lp.frequency, 1500 + 7000 * aria, 0.2);
+    // (16/12) il vento cambia con la vista: col tettuccio chiuso (cabina) cupo e senza fischio, fuori aperto e sibilante
+    porta(Mo.vento.lp.frequency, L.cabina ? 900 + 2200 * aria : 1500 + 7000 * aria, 0.2);
+    // (16/12, regole 40) i fori nella lamiera: più la salute cala, più fori (la grafica li toglie solo a salute ≥ 96); il vento ci fischia dentro
+    const fori = acceso ? lim((100 - (partita.salute ?? 100)) / 12, 0, 6) : 0;
+    porta(anelli.fori.g.gain, fori > 0.4 ? 0.2 * (fori / 6) * lim(s * s * 1.2, 0.1, 1.3) * (L.cabina ? 1.25 : 0.8) : 0, 0.3);
+    porta(anelli.fori.src.playbackRate, 1.5 + 0.5 * s, 0.3);
     // il fischio della picchiata: parte quando si scende forte e veloci, sfuma quando si riprende
     if (acceso && giu > 0.45 && s > 0.75 && !picchiata && adesso - ultimaPicchiata > 10) {
       const [b, da, du] = pezzoTrailer('picchiata');
@@ -752,6 +796,7 @@ export function creaAudioGioco(suoni) {
 
     // gli altri aerei: i motori dei più vicini (Doppler, distanza, lato) e i passaggi ravvicinati
     altriAerei(partita, acceso);
+    luoghi(partita, acceso);
 
     // la musica che segue l'azione: calma 0,3; nemici in vista 0,6; combattimento 1
     let minimo = Infinity;
@@ -813,6 +858,28 @@ export function creaAudioGioco(suoni) {
     }
   }
 
+  // (16/12) l'acustica dei luoghi: la portaerei romba vicino alla nave (di più sopra il ponte), la risacca si sente vicino alla barriera
+  // e a bassa quota, e dentro la cabina arrivano più cupe
+  function luoghi(partita, acceso) {
+    const N = anelli.nave, M = anelli.mare;
+    const dx = PORTAEREI.x - L.x, dy = PORTAEREI.quota - L.y, dz = PORTAEREI.z - L.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    const sulPonte = lim((140 - d) / 90, 0, 1);
+    const gn = acceso ? 0.2 * att(d, 380) * (1 + 0.5 * sulPonte) * (d < 3200 ? 1 : 0) : 0;
+    porta(N.g.gain, gn, 0.25);
+    porta(N.lp.frequency, (L.cabina ? 110 : 170) + 160 * sulPonte, 0.2);
+    porta(N.src.playbackRate, 0.62, 0.3);
+    orienta(N, dx / d, dy / d, dz / d, d, L, ctx.currentTime);
+    const A = partita.terreno?.atollo;
+    if (!A) { porta(M.g.gain, 0, 0.3); return; }
+    const ex = L.x - A.cx, ez = L.z - A.cz, er = Math.hypot(ex, ez) || 1;
+    const px = A.cx + ex / er * A.r, pz = A.cz + ez / er * A.r;     // il punto della cresta più vicino
+    const mx = px - L.x, my = -L.y, mz = pz - L.z, dm = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
+    const basso = lim(1 - (L.y - 20) / 380, 0.08, 1);              // da alto la risacca quasi sparisce
+    const gm = acceso || partita.rulla ? 0.45 * att(dm, 260) * basso * (Math.abs(er - A.r) < 1500 ? 1 : 0) : 0;
+    porta(M.g.gain, gm, 0.3);
+    porta(M.lp.frequency, L.cabina ? 900 : 1900 * (0.6 + 0.4 * basso), 0.3);
+    orienta(M, mx / dm, my / dm, mz / dm, dm, L, ctx.currentTime);
+  }
   const _u = [0, 0, 0];
   function altriAerei(partita, acceso) {
     const p = partita.pos, d0 = partita.dir || [0, 0, -1], vp = partita.vel || 0;
@@ -898,11 +965,15 @@ export function creaAudioGioco(suoni) {
     const t = ctx.currentTime;
     tosseFino = t + 0.4; giriMotore = Math.max(0.25, giriMotore * 0.55); scoppiettio = t + 0.8;
     peso.tonfo(t + LATENZA, { f0: 110, f1: 45, dur: 0.12, g: 0.3, pan: 0, armonica: 0.3 });
+    // (16/12) gli scoppi a vuoto dello scarico mentre i giri calano: tre colpi secchi e scuri, ravvicinati
+    for (const dt of [0.06, 0.15, 0.27]) peso.schiocco(t + LATENZA + dt, { f: 260 + Math.random() * 240, q: 0.9, dur: 0.07, g: 0.26, pan: (Math.random() - 0.5) * 0.3 });
   }
 
   return {
     carica,
     pronto,
+    // (16/12) il volume della radio (statica e clic), 0..1: Impostazioni → Audio
+    volumeRadio(v) { livelloRadio = Math.max(0, Math.min(1, v)); },
     tosse,
     // tutti gli eventi di un fotogramma (partita.eventi) con il passo in cui è nato ognuno (passi[i]); torna quelli che
     // non ha suonato (li fa il sintetizzatore di suoni.js), tutti se i suoni registrati non ci sono ancora
@@ -931,7 +1002,8 @@ export function creaAudioGioco(suoni) {
       if (!pronto()) return suoni.radio?.();
       if (!montato) monta();
       const [b, da, du] = pezzoBanca('radio', 'statica');
-      suona(b, da, du, { g: G.radio, rate: 0.96 + Math.random() * 0.08, gruppo: 'radio', uscita: mix });
+      schiva(urgente ? 0.4 : 0.25, durata + 0.4);
+      suona(b, da, du, { g: G.radio * livelloRadio, rate: 0.96 + Math.random() * 0.08, gruppo: 'radio', uscita: mix });
       filtroRadio(nemico, urgente, durata);
     },
     // un colpo delle .50, per sentire il volume quando si muove il cursore (Impostazioni → Audio)
