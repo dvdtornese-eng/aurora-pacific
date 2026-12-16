@@ -42,18 +42,34 @@ function creaBombardiere() {
   };
 }
 
+// la scorta ai mezzi da sbarco: in orbita bassa (80 m) attorno ai mezzi vivi, per riprenderli da vicino; se uno Zero è a meno di 700 m si combatte
+function creaScorta() {
+  let th = 0;
+  return s => {
+    const v = (s.sbarchi || []).filter(m => m.vivo && !m.sbarcato); if (!v.length) return null;
+    for (const z of s.zeri || []) if (z.vivo && (z.x - s.pos[0]) ** 2 + (z.y - s.pos[1]) ** 2 + (z.z - s.pos[2]) ** 2 < 700 * 700) return null;
+    let cx = 0, cz = 0; for (const m of v) { cx += m.x; cz += m.z; } cx /= v.length; cz /= v.length;
+    th += 0.0035;
+    const mx = cx + 420 * Math.cos(th), mz = cz + 420 * Math.sin(th), quota = 90;
+    const F = norm(s.dir), R = norm(cr(F, [0, 1, 0])), d = norm([mx - s.pos[0], quota - s.pos[1], mz - s.pos[2]]);
+    const r = d[0] * R[0] + d[1] * R[1] + d[2] * R[2], f = d[0] * F[0] + d[1] * F[1] + d[2] * F[2];
+    const sx = f < 0 && Math.abs(r) < 0.2 ? 100 : cl(Math.round(r * 220), -100, 100);
+    const sy = cl(Math.round(100 * (cl((quota - s.pos[1]) / 400, -0.3, 0.2) - s.dir[1])), -100, 100);
+    return { sx, sy, b: s.vel < 80 ? 2 : 0 };
+  };
+}
 const voli = [];
 for (let seme = SEME0; seme < SEME0 + N; seme++) {
   const s = nuovaPartita(seme, 'dogfight', { missione: MIS, aereo: 'p51' });
   // come nuovoVolo() del gioco: il cielo della missione (o del teatro) e il seme del tempo, che la simulazione legge (turbolenza, vento)
   s.semeMeteo = 1; s.cielo = MISSIONE[MIS].cielo || TEATRI[s.terreno.teatro].cielo;
-  const caccia = creaPilota(ABILITA.bravo, seme), bomb = (MODO === 'bombe' || MODO === 'navi' || MODO === 'sbarco') ? creaBombardiere() : null;
+  const caccia = creaPilota(ABILITA.bravo, seme), scorta = MODO === 'scorta' ? creaScorta() : null, bomb = (MODO === 'bombe' || MODO === 'navi' || MODO === 'sbarco') ? creaBombardiere() : null;
   const reg = nuovoRegistro(seme); reg.modalita = 'dogfight'; reg.aereo = 'p51'; reg.missione = MIS; reg.meteo = 1; reg.momenti = [];
   let ultimoVicino = -1e9, i = 0;
   let fineDa = -1;   // dopo la vittoria si continua un po': l'affondamento e i fumi si vedono dopo, non nel momento del colpo
   for (; i < PASSI; i++) {
     if ((s.esito || s.finitoAl >= 0) && fineDa < 0) fineDa = i; if (fineDa >= 0 && i - fineDa > (+process.env.EXTRA || 1200)) break;
-    const c = (bomb && bomb(s)) || caccia(s); annota(reg, c); passo(s, c);
+    const c = (scorta && scorta(s)) || (bomb && bomb(s)) || caccia(s); annota(reg, c); passo(s, c);
     if (process.env.DBG && i % 300 === 0) console.error(i, s.pos.map(Math.round).join(","), Math.round(s.vel), "salute", Math.round(s.salute), "ord", JSON.stringify(s.ord), "navi", s.navi.filter(n => n.vivo && n.squadra === 0 && n.tipo === 0).map(n => Math.round(n.salute) + "/" + n.saluteMax).join(" "));
     for (const e of s.eventi) { const t = e === 'abbattuto' ? 1 : e === 'affondata' ? 2 : e === 'affondataPortaerei' ? 3 : 0; if (t) reg.momenti.push([s.passo, t]); }
     s.eventi.length = 0; s.lampi.length = 0;

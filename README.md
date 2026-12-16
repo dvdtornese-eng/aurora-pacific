@@ -12,6 +12,7 @@
 <p align="center">
   <img src="docs/media/aurora-pacific-gameplay.gif" alt="Gameplay: a carrier hit by a P-51D, shot with the CINEMA camera" width="480"><br>
   <a href="docs/media/aurora-pacific-gameplay.mp4">▶ Watch the 40-second gameplay trailer (mp4)</a> — recorded from the game itself: a thunderstorm dogfight, a bomber raid, the landing beach at sunset, a carrier sinking and a carrier landing, cut on the beat (87 BPM) from mission flights played by an autopilot and shot with the CINEMA camera.
+  <br><a href="docs/media/aurora-pacific-vertical.mp4">▶ Vertical 9:16 cut (25 s, 720x1280) for phones and social</a> — filmed natively in portrait.
 </p>
 
 | | |
