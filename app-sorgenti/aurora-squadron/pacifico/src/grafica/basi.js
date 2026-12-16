@@ -424,7 +424,7 @@ export function creaBasi(mondo, partita, q, riflessi = null) {
   // Pezzi minuti e fermi (vedi MINUTI): finiscono nella mesh unita dei minuti, nessuna chiamata di disegno in più. Un caso a parte ----
   {
     const casoD = casuale(2612 + mondo.seme), terraD = (x, z) => { const y = quotaSuolo(mondo, x, z); return y > 1.6 && y < 14 && !vicinoPista(mondo, x, z, 3); };
-    const chiazza = colora(new THREE.CircleGeometry(1, 9).rotateX(-Math.PI / 2), '#ffffff');
+    const chiazza = colora(new THREE.CircleGeometry(1, 5).rotateX(-Math.PI / 2), '#ffffff');
     const sentieri = [], crateri = [], sacchi = [];
     for (const sq of [...new Set(P.baracche.map(b => b.sq))]) {
       const dest = [...P.hangar, ...P.torri, ...P.serbatoi].filter(d => d.sq === sq || d.sq === undefined && sq === GIAPPONE);
@@ -451,9 +451,9 @@ export function creaBasi(mondo, partita, q, riflessi = null) {
       }
     }
     const vecchio = unisci([   // un cratere coperto d'erba: terra scura al centro, anello verde, bordo chiaro; basso e piatto
-      colora(new THREE.CircleGeometry(0.55, 12).rotateX(-Math.PI / 2).translate(0, 0.06, 0), '#3d3426'),
-      colora(new THREE.RingGeometry(0.55, 0.85, 12).rotateX(-Math.PI / 2).translate(0, 0.05, 0), '#5f7335'),
-      colora(new THREE.RingGeometry(0.85, 1.1, 12).rotateX(-Math.PI / 2).translate(0, 0.04, 0), '#8c8260'),
+      colora(new THREE.CircleGeometry(0.55, 8).rotateX(-Math.PI / 2).translate(0, 0.06, 0), '#3d3426'),
+      colora(new THREE.RingGeometry(0.55, 0.85, 8).rotateX(-Math.PI / 2).translate(0, 0.05, 0), '#5f7335'),
+      colora(new THREE.RingGeometry(0.85, 1.1, 8).rotateX(-Math.PI / 2).translate(0, 0.04, 0), '#8c8260'),
     ]);
     const filaSacchi = unisci([scatolaC(3.4, 0.5, 0.9, 0, 0.25, 0, '#ffffff'), scatolaC(2.6, 0.45, 0.8, 0, 0.72, 0, '#ffffff', 0.94)]);
     gruppo.userData.dettagli = { sentieri, crateri, sacchi };   // per le foto
