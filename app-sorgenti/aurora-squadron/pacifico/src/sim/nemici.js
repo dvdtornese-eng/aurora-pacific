@@ -223,7 +223,7 @@ export function creaNemici(s) {
   s.lampi = [];                // per la grafica: scoppi, esplosioni (non entrano nell'impronta, la grafica li consuma)
   s.abbattuti = 0; s.distruttiTerra = 0; s.distruttiAerei = 0; s.distruttaContraerea = 0;
   s.zeriTotali = s.ondate.reduce((a, b) => a + b, 0);
-  s.ala = [0, 0]; s.colpiPresi = 0; s.fuoco = 0; s.spegni = 0; s.salto = null;   // (16/12) danni delle ali del giocatore (ferisci)
+  s.ala = [0, 0]; s.colpiPresi = 0; s.motore = 0; s.fuoco = 0; s.spegni = 0; s.salto = null;   // (16/12) danni delle ali del giocatore (ferisci)
   s.salute = NEMICI.saluteGiocatore; s.colpitoAl = -1000; s.invulnerabileFino = 0; s.abbattutoVolte = 0;
 }
 
@@ -1108,6 +1108,8 @@ export function ferisci(s, danno, lato = 0) {
   s.colpiPresi++;
   const ia = lato > 0 ? 1 : lato < 0 ? 0 : s.colpiPresi & 1;
   s.ala[ia] = Math.min(1, s.ala[ia] + (prima - s.salute) / 50);
+  // (16/12) il primo colpo sotto il 72% guasta il motore: 1 = perdita di glicole (fumo bianco, tira meno), 2 = olio (fumo nero, perde colpi)
+  if (!s.motore && s.salute < 72 && s.salute > 0) s.motore = (s.colpiPresi & 1) ? 1 : 2;
   s.invulnerabileFino = s.passo + L.grazia;
   s.colpitoAl = s.passo;
   s.eventi.push('colpito');

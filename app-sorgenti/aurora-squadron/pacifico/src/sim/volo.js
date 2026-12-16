@@ -287,7 +287,7 @@ export function baseVicina(s, x, z) {
 // il riarmo completo: salute, ali, carico, pieno di carburante e mitragliatrici cariche (pista nostra, sopravvivenza)
 function riarmoCompleto(s) {
   s.guasto = 0; s.guastoDeciso = 0; s.barricata = 0;
-  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0; riarmaArmi(s);
+  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0; s.motore = 0; riarmaArmi(s);
   if (s.carb >= 0) { s.carb = 1; s.secco = 0; }
   if (s.cartucce >= 0) s.cartucce = MUNIZIONI.colpi;   // (39) e le mitragliatrici
 }
@@ -419,7 +419,7 @@ export function passo(s, cmd) {
   // agilità secondo la velocità (da 0,62 col turbo a 1,25 col freno; 1 in crociera): vedi REGOLE.diretto
   // (16/12) un'ala colpita: i comandi rispondono meno (fino a −22% con un'ala fuori uso)
   const dannoAla = s.ala[0] > s.ala[1] ? s.ala[0] : s.ala[1], sbilancio = s.ala[1] - s.ala[0];
-  const agile = clamp(1 + D.agilita * (P.velCrociera - s.vel) / P.velCrociera, D.agileMin, D.agileMax) * (1 - 0.22 * dannoAla);
+  const agile = clamp(1 + D.agilita * (P.velCrociera - s.vel) / P.velCrociera, D.agileMin, D.agileMax) * (1 - 0.22 * dannoAla) * (1 - 0.2 * clamp((65 - s.salute) / 65, 0, 1));   // (16/12) e con la cellula malconcia (sotto il 65%) fino a −20%
   let beccheggio = sy * P.rateBeccheggio * agile;
   // (regole 32) con le ruote giù a pochi metri dalla pista la richiamata (flare) viene da sola se lo stick non tira già, e dopo lo
   // stacco la cabrata è dolce e limitata per qualche secondo: il decollo non va mai in verticale
@@ -508,6 +508,12 @@ export function passo(s, cmd) {
     if (s.pos[1] - suolo - quotaRuote(s) < PISTA.quotaFlare && sullaPista(s.terreno.piste, s.pos[0], s.pos[2], 150, 30) >= 0) voluta = Math.min(voluta, P.velFreno * PISTA.velCarrelloFreno);
   }
   voluta = consuma(s, cmd, voluta);   // (35) a secco il motore non tira
+  // (16/12) il motore guasto: glicole = scalda e tira fino al 30% in meno; olio = perde colpi (mezzo secondo a mezza potenza, sempre più spesso)
+  if (s.motore && s.salute > 0) {
+    const m = clamp((72 - s.salute) / 72, 0, 1);
+    if (s.motore === 1) voluta *= 1 - 0.3 * m;
+    else { const per = Math.round(480 - 330 * m); if (s.passo % per === 0) s.eventi.push('tosse'); if (s.passo % per < 36) voluta *= 0.5; }
+  }
   ruota(s.q, 0, 0, -1, _T);
   // resistenza indotta: virare e cabrare forte costa velocità (non nelle manovre: sono scatti decisi dal pulsante)
   const sforzo = s.manovra ? 0 : s.wP * s.wP + s.wY * s.wY;
@@ -556,7 +562,7 @@ export function passo(s, cmd) {
   // urto col suolo o con l'acqua: con il carrello giù, su una pista, ben allineati e piano è un atterraggio (B1), il resto
   // è lo schianto di sempre
   const solido = quotaSolida(s.terreno, s.pos[0], s.pos[2]);
-  if (s.pos[1] <= solido + (giu(s) ? quotaRuote(s) : PISTA.altRuote) && !tocca(s, b, solido)) schianto(s);
+  if (s.pos[1] <= solido + (giu(s) ? quotaRuote(s) : PISTA.altRuote) && !tocca(s, b, solido)) { if (!ammaraggio(s, solido)) schianto(s); }
   passoOrdigni(s);
   passoNemici(s, _T);
   passoBattaglia(s);
@@ -625,6 +631,18 @@ function spara(s, cmd, mirato, mDist) {
     s.spari++;
     s.eventi.push('sparo');
   }
+}
+
+// (16/12) l'ammaraggio di fortuna: con l'aereo malconcio (motore guasto, fuoco, secco o salute sotto 50), carrello su, sul mare,
+// piano (scendendo meno di 9 gradi) e sotto la crociera, non è uno schianto: si posa sull'acqua e lo recuperano
+function ammaraggio(s, solido) {
+  if (solido > 0.5 || s.carrello || s.guasto === 2 || s.salute <= 0) return false;
+  if (!(s.motore || s.fuoco || s.secco || s.salute < 50)) return false;
+  if (s.dir[1] < -0.16 || s.vel > s.P.velCrociera) return false;
+  s.fuoco = 0; s.ammaraggi = (s.ammaraggi || 0) + 1;
+  s.fermoFino = s.passo + 240;
+  s.eventi.push('ammaraggio');
+  return true;
 }
 
 function schianto(s) {
@@ -1040,7 +1058,7 @@ function ricompari(s) {
   s.carrello = 0; s.carrelloMan = 0; s.rulla = 0; s.pistaTerra = -1; s.riarmo = 0;   // si riparte in aria, a carrello su
   s.hR = 0; s.vR = 0; s.fiR = 0; s.salita = 0;
   s.colpi.length = 0;
-  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0; s.fuoco = 0; s.spegni = 0; s.salto = null; s.guasto = 0; s.guastoDeciso = 0; s.barricata = 0;
+  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0; s.motore = 0; s.fuoco = 0; s.spegni = 0; s.salto = null; s.guasto = 0; s.guastoDeciso = 0; s.barricata = 0;
   riarmaArmi(s);   // (regole 31) chi ricompare riparte con il carico pieno
   if (s.carb >= 0) { s.carb = 1; s.secco = 0; }   // (35) e con il pieno
   if (s.cartucce >= 0) s.cartucce = MUNIZIONI.colpi;   // (39) e le mitragliatrici cariche
@@ -1058,7 +1076,7 @@ export function improntaStato(s) {
   if (s.cavo || s.cata) v.push(s.cavo, s.cata);   // (36) solo con un cavo o la catapulta in corso
   for (const c of s.colpi) v.push(c.x, c.y, c.z);
   improntaArmi(s, v);   // (31) solo dopo il primo sgancio
-  if (s.colpiPresi) v.push(s.colpiPresi, s.ala[0], s.ala[1], s.fuoco, s.spegni);
+  if (s.colpiPresi) v.push(s.colpiPresi, s.ala[0], s.ala[1], s.fuoco, s.spegni, s.motore, s.ammaraggi || 0);
   if (s.salto) v.push(s.salto.x, s.salto.y, s.salto.z, s.salto.aperto, s.salto.fine);   // (16/12) solo dal primo colpo preso
   if (s.carbUsato) v.push(s.carb, s.secco);   // (35) solo dalla prima riserva
   if (s.cartUsate) v.push(s.cartucce);   // (39) solo da quando le munizioni sono poche

@@ -1440,6 +1440,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     if (inMare) { const d = partita.dir || [0, 0, -1]; effetti.tuffo(pos[0], pos[2], 1.2, d[0], d[2]); return; }
     effetti.esplodi(pos[0], Math.max(pos[1], 1), pos[2], 2, true);
   }
+  // (16/12) l'ammaraggio di fortuna: solo la colonna d'acqua, senza esplosione né relitti
+  function ammaraggio(pos) { const d = partita.dir || [0, 0, -1]; effetti.tuffo(pos[0], pos[2], 0.9, d[0], d[2]); }
   function info() { return { chiamate: renderer.info.render.calls, triangoli: renderer.info.render.triangles, sbuffi: nemici.sbuffi(), gocce: meteo.gocce() }; }
   function pixel(dpr) { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dpr)); }
   // semeMeteo: il cielo di questo volo; prova: { livello, ora } fissati da ?meteo= e ?ora= (vedi main.js)
@@ -1629,7 +1631,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     else scuoti(fAltre, tettoAltre);
   }
   // vistaInfo(nome): { nome, titolo, mirino, lente } della visuale (di quella in uso senza nome)
-  return { misura, disegna, proietta, segniScuola, cabina2d, schianto, info, pixel, reimposta, prepara, risparmia, risparmio: () => risparmio, cambiaVisuale,
+  return { misura, disegna, proietta, segniScuola, cabina2d, schianto, ammaraggio, info, pixel, reimposta, prepara, risparmia, risparmio: () => risparmio, cambiaVisuale,
     bordi: () => (schermo ? (schermo.acceso() ? schermo.bordi : 'spento') : (q.antialias ? 'msaa' : 'nessuno')), visuale: () => visuale,
     guardaDietro, guardaIndietro: () => sguardo,
     // la vetrina del menu: vetrina(x, y) la accende, vetrina(null) la spegne (vedi sopra)

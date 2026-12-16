@@ -1712,7 +1712,9 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       // chiaro e sottile, verso il 45% grigio e più largo, sotto il 28% nero e fitto. In più un nastro dall'ala che ha preso
       // più colpi (sopra metà ala rotta)
       const dan = (72 - s.salute) / 72;
-      eff.fumata(s.pos[0], s.pos[1], s.pos[2], fumoMio, 0.3 + dan * 1.3, dan > 0.6 ? 1 : dan > 0.35 ? 0.3 : 0);
+      // (16/12) il guasto decide il colore: glicole (1) vapore bianco che ingrossa, olio (2) fumo scuro fin dall'inizio
+      const colore = s.motore === 1 ? (dan > 0.85 ? 0.25 : 0) : s.motore === 2 ? (dan > 0.3 ? 1 : 0.6) : dan > 0.6 ? 1 : dan > 0.35 ? 0.3 : 0;
+      eff.fumata(s.pos[0], s.pos[1], s.pos[2], fumoMio, (0.3 + dan * 1.3) * (s.motore === 1 ? 1.7 : 1), colore);
       if (s.ala) for (let l = 0; l < 2; l++) {
         if (s.ala[l] < 0.45) continue;
         const dx = (l ? 1 : -1) * 4.6, w = s.q[0], x = s.q[1], y = s.q[2], z = s.q[3];
