@@ -162,16 +162,17 @@ function generaMissione(g) {
     m.attacco = true; m.scenario = g.scenario; m.ondate = g.zeri ? T.ondate.slice(0, 1) : []; m.primaOndata = 70;
     m.obiettivi = g.obiettivi; m.stelle = g.stelle;
   }
+  if (g.sommergibili) m.sommergibili = g.sommergibili;   // (regole 61)
   return m;
 }
 
 // ---- le missioni nuove (D2) ----
 const NUOVE = [
-  { id: 'northpatrol', capitolo: 1, operazione: 1, d: 1, tipo: 'caccia', nome: 'NORTH PATROL', zona: { cx: -3000, cz: -5500, luogo: 'NORTH OF THE REEF' },
+  { id: 'northpatrol', capitolo: 1, operazione: 1, d: 1, tipo: 'caccia', sommergibili: 2, nome: 'NORTH PATROL', zona: { cx: -3000, cz: -5500, luogo: 'NORTH OF THE REEF' },
     testo: 'A routine patrol far out on the northern edge of the atoll. Two pairs of Zeros are sniffing around: send them home.' },
   { id: 'strays', capitolo: 1, operazione: 1, d: 1, tipo: 'incursione', nome: 'STRAY BOMBERS', zona: { cx: -6500, cz: -1500, luogo: 'WEST OF SAND ISLAND' },
     testo: 'A handful of Nell bombers lost their way and are drifting over the western reef. They still carry their bombs.' },
-  { id: 'dusk', capitolo: 1, operazione: 1, d: 2, tipo: 'caccia', nome: 'DUSK PATROL', zona: { cx: -5500, cz: 1500, luogo: 'WEST REEF, AT DUSK' },
+  { id: 'dusk', capitolo: 1, operazione: 1, d: 2, tipo: 'caccia', sommergibili: 2, nome: 'DUSK PATROL', zona: { cx: -5500, cz: 1500, luogo: 'WEST REEF, AT DUSK' },
     testo: 'Last patrol of the day. The light is going and so are the Zeros: five of them, in two groups.' },
   { id: 'relief', capitolo: 2, operazione: 2, d: 3, tipo: 'scorta', nome: 'RELIEF FLIGHT', zona: { cx: -2500, cz: 2000, luogo: 'SOUTH OF SPIT ISLAND' },
     testo: 'Three B-17s are ferrying supplies to the atoll. Hunters are already on their track: keep the bombers alive.' },

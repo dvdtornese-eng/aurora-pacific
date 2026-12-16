@@ -680,6 +680,68 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   }
 
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
+  // ---- (16/12, regole 61) i sommergibili: scafo, torretta, periscopio con la sua scia, immersione e affondamento ----
+  const sommGr = new THREE.Group(); scena.add(sommGr);
+  const sommMat = new THREE.MeshStandardMaterial({ color: 0x5a666a, roughness: 0.8, metalness: 0.15 });
+  const sommMatPer = new THREE.MeshStandardMaterial({ color: 0x15191b, roughness: 0.5, metalness: 0.5 });
+  let sommDi = null; const sommV = [];
+  function costruisciSomm(lista) {
+    while (sommGr.children.length) sommGr.remove(sommGr.children[0]);
+    sommV.length = 0; sommDi = lista;
+    for (const m of lista) {
+      const g = new THREE.Group(), S = 78;
+      const scafo = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, S - 14, 14, 1).rotateX(Math.PI / 2), sommMat); g.add(scafo);
+      const prua = new THREE.Mesh(new THREE.SphereGeometry(3.3, 14, 8), sommMat); prua.scale.set(1, 1, 2.1); prua.position.z = (S - 14) / 2; g.add(prua);
+      const poppa = new THREE.Mesh(new THREE.SphereGeometry(3.3, 14, 8), sommMat); poppa.scale.set(0.9, 0.9, 1.9); poppa.position.z = -(S - 14) / 2; g.add(poppa);
+      const torre = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.6, 11), sommMat); torre.position.set(0, 4.4, 4); g.add(torre);
+      const ponte = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.5, 60), sommMat); ponte.position.set(0, 2.9, -2); g.add(ponte);
+      const cannone = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 5, 6).rotateX(Math.PI / 2), sommMatPer); cannone.position.set(0, 3.7, 22); g.add(cannone);
+      g.visible = false; sommGr.add(g);
+      const per = new THREE.Group();
+      per.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 4, 6), sommMatPer));
+      const testa = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.9), sommMatPer); testa.position.set(0, 1.9, 0.3); per.add(testa);
+      per.visible = false; sommGr.add(per);
+      sommV.push({ g, per, chi: {}, chiPoppa: {}, chiFumo: {}, olio: 0, spruzzo: 0, vistoVivo: true });
+    }
+  }
+  function aggiornaSomm(s, dt) {
+    const L = s.sommergibili || [];
+    if (L !== sommDi) costruisciSomm(L);
+    for (let k = 0; k < L.length; k++) {
+      const m = L[k], V = sommV[k];
+      const dx = m.x - pos[0], dz = m.z - pos[2], lont2 = dx * dx + dz * dz;
+      const el = m.vivo ? 0 : (s.passo - m.affondataAl) / 60;
+      if (!m.vivo && el > 16) { V.g.visible = false; V.per.visible = false; continue; }
+      if (lont2 > 9000 * 9000) { V.g.visible = false; V.per.visible = false; continue; }
+      const ang = Math.atan2(m.fx, m.fz);
+      let giu = m.prof * 9, beccheggio = 0;
+      if (!m.vivo) {   // affonda di poppa con la prua in alto, 14 s
+        const u = Math.min(1, el / 14); giu = 9 * smussa(u) + m.prof * 9 + 2; beccheggio = -0.45 * smussa(Math.min(1, el / 6));
+      }
+      V.g.position.set(m.x, -0.9 - giu + (m.vivo ? Math.sin(oraT * 0.9 + k) * 0.12 * (1 - m.prof) : 0), m.z);
+      V.g.rotation.set(beccheggio, ang, m.vivo ? Math.sin(oraT * 0.7 + k * 2) * 0.03 * (1 - m.prof) : 0.5 * smussa(Math.min(1, el / 8)), 'YXZ');
+      V.g.visible = true;
+      // il periscopio: su quando è sotto (e vivo), con la sua scia a nastro
+      const sott = m.vivo && m.prof > 0.45;
+      V.per.visible = sott;
+      if (sott) {
+        const px = m.x + m.fx * 6, pz = m.z + m.fz * 6;
+        V.per.position.set(px, 0.15 + (1 - Math.min(1, m.prof)) * 0.6, pz); V.per.rotation.y = ang;
+        eff.nastro(V.chi, px, 0.28, pz, 'scia', 0.9, 0.55);
+        if (Math.random() < 0.25 && lont2 < 2500 * 2500) eff.schiuma(px, pz, 0.12);
+      } else if (m.vivo) {
+        // in superficie: la scia dello scafo a poppa
+        eff.nastro(V.chiPoppa, m.x - m.fx * 36, 0.3, m.z - m.fz * 36, 'scia', 0.9, 2.2);
+        if (m.prof > 0.02 && m.prof < 0.45 && Math.random() < 0.5 && lont2 < 3000 * 3000) eff.schiuma(m.x + m.fx * 20, m.z + m.fz * 20, 0.7);   // l'immersione
+      }
+      if (!m.vivo) {
+        // fumo di nafta e bolle, poi l'olio
+        if (el < 10 && Math.random() < 0.5) { eff.fumata(m.x - m.fx * 20, 3, m.z - m.fz * 20, V.chiFumo, 2, 1); }
+        if (el < 12 && Math.random() < 0.4) eff.schiuma(m.x + (Math.random() - 0.5) * 30, m.z + (Math.random() - 0.5) * 30, 1.2);
+        if (!V.olio && el > 3) { V.olio = 1; if (olio.length < 24) olio.push({ x: m.x, z: m.z, da: m.affondataAl, r: 55 }); }
+      }
+    }
+  }
   const olio = [];   // { x, z, da (passo), r (raggio finale m) }
   const VITA_OLIO = 150;
   // la regia dell'affondamento di una nave, ogni fotogramma finché va giù. giu: secondi dall'affondamento
@@ -1294,6 +1356,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       d.position.set(o.x, 0.2, o.z); d.rotation.set(0, q, 0); d.scale.set(sc, 1, sc * 0.8); d.updateMatrix();
       chiazze.setMatrixAt(nolio++, d.matrix);
     }
+    aggiornaSomm(s, dt);
     // naufraghi: alla deriva e dondolano; spariscono dopo 220 s
     let ng = 0;
     for (let q = caduti.length - 1; q >= 0; q--) {
@@ -1456,6 +1519,9 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         if (!lontano(l, 5000)) eff.colonna(l.x, l.z, l.g || 1);   // (43) un colpo dei cannoni di bordo caduto in mare
       } else if (l.tipo === 'bocca') {
         if (!lontano(l, 3500)) eff.esplodi(l.x, l.y, l.z, 0.35, false);   // (43) la bocca del pezzo grosso di una nave
+      } else if (l.tipo === 'sommergibileAffondato') {
+        // (regole 61) lo scoppio, la colonna d'acqua e un secondo scoppio dopo un attimo
+        if (!lontano(l, 7000)) { eff.esplodi(l.x, 2, l.z, 1.7, false); eff.colonna(l.x, l.z, 1.8); eff.colonna(l.x + l.fx * 25, l.z + l.fz * 25, 1.2); }
       } else if (l.tipo === 'bombaNave') {
         if (!lontano(l, 6000)) { eff.esplodi(l.x, l.y, l.z, 1.6, true); if (!sulPonte) eff.colonna(l.x, l.z, 0.8); }   // presa: sul ponte
       } else if (l.tipo === 'bomba') {

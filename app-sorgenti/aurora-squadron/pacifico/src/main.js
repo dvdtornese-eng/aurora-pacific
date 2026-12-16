@@ -1791,6 +1791,7 @@ function consumaEventi() {
     else if (e === 'naveColpita') { if (!reg) suoni.esplosione(0.45); scena.scuoti(k * 0.2, 0.4); radio.di('naveColpita', tempo); }
     else if (e === 'naveAffondata') { radio.di('naveAffondata', tempo); comandi.vibra(0.7 * k, 200); }
     else if (e === 'cacciatori') { radio.di('cacciatori', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.cacciatore), tx('ZEROS'))); }
+    else if (e === 'sommergibile') { let m = null; for (const q of partita.sommergibili || []) if (!q.vivo && (!m || q.affondataAl > m.affondataAl)) m = q; radio.di(e, tempo, m && { x: m.x, y: 5, z: m.z, testo: tx('SUB SUNK') }); }
     else if (e === 'affondata' || e === 'affondataPortaerei') { const n = naveVicina(partita, false); radio.di(e, tempo, n && { x: n.x, y: 10, z: n.z, testo: tx('SINKING') }); }
     else if (e === 'contrattacco') radio.di('contrattacco', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.contro), 'B-17'));
     else if (e === 'sorvolo') radio.di('sorvolo', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.sorvolo), 'B-17'));

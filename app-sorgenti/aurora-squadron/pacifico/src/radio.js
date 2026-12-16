@@ -43,6 +43,10 @@ const FRASI = {
     ['RED THREE', 'Look at her go! That ship is finished.'],
     ['MIDWAY', 'Observers report a ship sinking. Fine work.'],
     ['RED TWO', 'She\'s rolling over! Look at that smoke!']],
+  sommergibile: [
+    ['RED TWO', 'Oil and bubbles! The sub is going down.'],
+    ['MIDWAY', 'Confirmed: submarine sunk. Good hunting.'],
+    ['RED THREE', 'Got her! Nothing left but a slick.']],
   bomba: [
     ['MIDWAY', 'Hits on Eastern Island! Get those bombers!'],
     ['MIDWAY', 'Bombs on the runway! Hangar two is burning!'],

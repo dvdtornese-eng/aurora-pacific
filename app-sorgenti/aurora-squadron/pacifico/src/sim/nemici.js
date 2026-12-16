@@ -24,6 +24,7 @@ import { quotaSolida, quotaSuolo, AREA } from './mondo.js';
 import { GIAPPONE, USA, amica } from '../squadre.js';
 import { accendiFuoco } from './emergenza.js';
 import { creaNavi, muoviNavi, TIPI_NAVE } from './navi.js';
+import { creaSommergibili, muoviSommergibili, improntaSommergibili } from './sommergibili.js';
 import { programma, cielo, buio, direzioneSoleVett } from './sole.js';
 
 export const STATO = { PATTUGLIA: 0, INSEGUE: 1, SCHIVA: 2, FUGGE: 3, CADE: 4 };
@@ -192,6 +193,7 @@ export function creaNemici(s) {
   // nel dogfight i bersagli a terra restano dove sono (lontano dall'arena) ma non contano
   s.terraTotale = s.arena && !(s.mis && s.mis.def.attacco) ? 0 : s.aTerra.filter(a => !amica(a.squadra)).length + s.mezzi.filter(m => !amica(m.squadra)).length;
   creaNavi(s);
+  creaSommergibili(s);
   // fasi: si comincia con un attacco (che però conta solo dal primo contatto e dopo la tregua iniziale)
   s.fase = FASE.ATTACCO; s.faseFino = -1; s.fineAttacco = -100000; s.ingaggio = 0; s.miraZero = 0;
   s.zeri = [];
@@ -303,6 +305,7 @@ export function passoNemici(s, T) {
   aggiornaFase(s);
   aggiornaDuello(s);
   muoviNavi(s);
+  muoviSommergibili(s);
   // ondate: la prossima parte quando non resta nessuno Zero che combatte (quelli in fuga o che cadono non contano)
   let inAria = 0;
   for (const z of s.zeri) if (z.stato !== STATO.FUGGE && z.stato !== STATO.CADE) inAria++;
@@ -1088,6 +1091,7 @@ export function perdiAggancio(s) {
 // numeri dei nemici per l'impronta
 export function improntaNemici(s, v) {
   v.push(s.fase, s.faseFino, s.fineAttacco, s.difficile);
+  improntaSommergibili(s, v);
   for (const n of s.navi) { v.push(n.x, n.z, n.prossimo, n.raffica, n.danni, n.salute, n.scudo, n.vivo, n.dev, n.rot); for (const g of n.armi) v.push(g.prossimo, g.raffica); }
   v.push(s.caso, s.salute, s.abbattuti, s.distruttiTerra, s.distruttaContraerea, s.ondata, s.prossimaOndata, s.abbattutoVolte, s.zeri.length, s.colpiNemici.length, s.granate.length);
   for (const z of s.zeri) v.push(z.x, z.y, z.z, z.fx, z.fy, z.fz, z.vel, z.stato, z.salute, z.scudo);
