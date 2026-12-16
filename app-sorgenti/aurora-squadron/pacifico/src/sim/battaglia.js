@@ -66,7 +66,7 @@ export const BATTAGLIA = {
   // `vita` passi, dispersione = quella del livello × `dispersione` (mirare da un'arma girevole su un aereo che balla è
   // più difficile); `cono`: il coseno oltre il quale il giocatore è davanti al muso, dove le armi di difesa non arrivano
   // (G3M: torretta sul dorso, cannone in coda e finestrini laterali; B5N e D3A: una mitragliatrice dietro al pilota)
-  difesa: { raggio: 2200, stretta: 0.03, fianco: 0.22, dietro: 0.08, virata: 180, velUscita: 62, giocatore: 0.8, vicino: 250, portataAiuto: 650 },
+  difesa: { raggio: 2200, stretta: 0.03, fianco: 0.22, dietro: 0.08, virata: 180, velUscita: 62, giocatore: 0.8, vicino: 250, portataAiuto: 650, codaCos: -0.6, codaQuota: 0.3, codaDisp: 0.55, codaDanno: 2.2, altoSen: 0.2, altoSalta: 0.55 },
   mitraglieri: { portata: 520, cadenza: 5, raffica: 8, pausa: 75, vel: 760, vita: 80, dispersione: 1.5, conoG3M: 0.6, cono: 0.15 },
   // (16/12, regole 42, Davide: nemici nuovi, «aerosiluranti che attaccano la portaerei amica a bassa quota») la portaerei
   // americana può essere attaccata nelle missioni di difesa della flotta (`s.nave`, creata dall'evento 'flotta'): B5N che
@@ -503,12 +503,17 @@ function mitraglieri(s, a) {
   const d = Math.sqrt(d2) || 1;
   // fuoco incrociato: se l'attaccante più vicino alla formazione è un altro aereo, il giocatore (se non è già addosso) non è il bersaglio
   if (minacciaFormazione(s).id >= 0 && d > BATTAGLIA.difesa.vicino) return;
-  if ((a.fx * dx + a.fy * dy + a.fz * dz) / d > (a.m === 5 ? M.conoG3M : M.cono)) return;
+  const cm = (a.fx * dx + a.fy * dy + a.fz * dz) / d;      // coseno tra il muso e il giocatore: 1 davanti, -1 dietro
+  if (cm > (a.m === 5 ? M.conoG3M : M.cono)) return;
+  // gli angoli di tiro (taratura 16/12): da dietro e allo stesso livello (la coda e le torrette) sparano meglio e fanno
+  // più male; dall'alto (più di ~20° sopra) l'angolo si chiude e metà delle raffiche non parte
+  const dif = BATTAGLIA.difesa, coda = cm < dif.codaCos && Math.abs(dy / d) < dif.codaQuota;
+  if (dy / d > dif.altoSen && casuale(s) < dif.altoSalta) return;
   // dove sarà il giocatore quando arriva il colpo, un po' più in alto per la caduta (metà di g·t²)
   const t = d / M.vel, v = s.vel;
   const px = dx + s.dir[0] * v * t, py = dy + s.dir[1] * v * t + 4.9 * t * t, pz = dz + s.dir[2] * v * t;
   const l = Math.sqrt(px * px + py * py + pz * pz) || 1;
-  spara(s, a.x + dx / d * 9, a.y + dy / d * 9, a.z + dz / d * 9, px / l, py / l, pz / l, M.vel, livello(s).dispersione * M.dispersione, M.vita, livello(s).danno, 0);
+  spara(s, a.x + dx / d * 9, a.y + dy / d * 9, a.z + dz / d * 9, px / l, py / l, pz / l, M.vel, livello(s).dispersione * M.dispersione * (coda ? dif.codaDisp : 1), M.vita, livello(s).danno * (coda ? dif.codaDanno : 1), 0);
   s.eventi.push('sparoNemico');
   a.mitraColpi = (a.mitraColpi || 0) + 1;
   if (a.mitraColpi >= M.raffica) { a.mitraColpi = 0; a.mitraPausa = s.passo + M.pausa + Math.floor(casuale(s) * 40); }
