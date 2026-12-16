@@ -232,6 +232,7 @@ import { t as tradotto } from './lingua.js';
 export function creaRadio(el, suoni, segnala = () => {}) {
   const ultimo = {}, giro = {}, dette = [], righe = [];
   let notte = false, pioggia = false, aperta = false, giap = false;   // (51) giap: il giocatore è dalla parte del Giappone
+  let dillo = null;   // (regole 66) la radio parlata: voce-radio.js, opzionale
   let coda = null, ultimaRiga = -1e9, ultimoPericolo = -1e9, prossimaChiacchiera = 75, abbattuti = 0;
   const ridotto = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -282,6 +283,7 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     while (righe.length > RIGHE) righe.shift().p.remove();
     ultimaRiga = tempo; dette.push(tempo);
     suoni.radio?.({ nemico: !!nemico, urgente: pri === 0, durata: Math.min(6, cosa.length * (pri === 0 ? BATTUTA_URGENTE : BATTUTA)) });
+    if (dillo) dillo(cosa, { giap, nemico: !!nemico, urgente: pri === 0 });
   }
 
   // a ogni fotogramma
@@ -316,10 +318,11 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     coda = null; ultimaRiga = -1e9; ultimoPericolo = -1e9; dette.length = 0; abbattuti = 0; aperta = false;
     for (const r of righe) r.p.remove();
     righe.length = 0; el.hidden = true;
+    if (dillo) dillo(null);
   }
   // per le prove e le foto (window.__volo.radio): riempie la chat subito, senza la coda né i limiti di passo e di minuto
   function prova(elenco, tempo) {
     for (const [chi, cosa, nemico] of elenco) mostra({ chi, cosa, nemico, pri: 1 }, tempo);
   }
-  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
+  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, voce: f => { dillo = f; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
 }

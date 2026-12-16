@@ -3,6 +3,8 @@
 // (replay-cam, foto, killcam, filmati, preferiti, nuovo-pilota, navigazione).
 export default {
   "Radio volume": "Volume radio",
+  "Radio voice": "Voce radio",
+  "the radio lines read aloud with the browser's voices (off by default)": "le comunicazioni radio lette ad alta voce con le voci del browser (spenta di base)",
   "static and squelch of the radio lines": "fruscio e squelch delle comunicazioni radio",
   "Not during a flight: change the language from the main menu": "Non durante il volo: cambia la lingua dal menu principale",
   "NEXT ▶": "AVANTI ▶",

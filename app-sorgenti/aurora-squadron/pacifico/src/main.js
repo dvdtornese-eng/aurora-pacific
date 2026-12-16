@@ -17,6 +17,7 @@ import { creaScala, REGOLE_SCALA } from './scala.js';
 import { creaComandi } from './comandi.js';
 import { creaHud } from './hud.js';
 import { creaRadio } from './radio.js';
+import { creaVoceRadio } from './voce-radio.js';
 import { giapponese, veste } from './lato.js';
 import { creaKillCam } from './killcam.js';
 import { creaReplayCam } from './replay-cam.js';
@@ -339,7 +340,16 @@ audio.volumeRadio(volRadio / 100);
 $('o-radio').addEventListener('input', e => {
   volRadio = Number(e.target.value); scriviPref({ ...leggiPref(), radio: volRadio });
   audio.volumeRadio(volRadio / 100); audio.radio({ durata: 0.6 });
+  voceRadio.volume(volRadio / 100);
 });
+// (regole 66) la radio parlata, opzionale e spenta di default: SETTINGS → AUDIO → Radio voice. Segue il volume radio.
+const voceRadio = creaVoceRadio();
+{
+  const cas = $('o-radio-voce');
+  if (!voceRadio.disponibile) cas.closest('label').hidden = true;   // browser senza voci
+  cas.checked = !!pref.voceRadio; voceRadio.accendi(cas.checked); voceRadio.volume(volRadio / 100);
+  cas.addEventListener('change', () => { scriviPref({ ...leggiPref(), voceRadio: cas.checked }); voceRadio.accendi(cas.checked); });
+}
 // (9/12) il volume generale (Davide, «MASTER PROMPT»: master, musica, effetti): tutto quello che il gioco suona
 let volGenerale = Number.isFinite(pref.generale) ? pref.generale : 100;
 $('o-generale').value = volGenerale;
@@ -420,6 +430,7 @@ document.addEventListener('pacifico:replay', e => {
   menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; nuovoVolo(x.reg);
 });
 const radio = creaRadio($('radio'), audio, (x, y, z, amico, testo, durata) => strumenti.segnala(x, y, z, amico, testo, durata));
+radio.voce((testo, o) => (testo ? voceRadio.dillo(testo, o) : voceRadio.ferma()));
 // il cielo del menu (si tiene anche quando nel menu si cambia modalità)
 const semeMenu = nuovoSemeMeteo();
 scena.impostaMeteo(semeMenu, cieloMenu());
