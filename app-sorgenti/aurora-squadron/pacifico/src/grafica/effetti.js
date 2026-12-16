@@ -268,12 +268,13 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // goccia grossa: sale, ricade, e il suo nastro bianco disegna l'arco; sulla superficie si ferma e svanisce. Un
   // insieme di nastri a parte (una chiamata di disegno in più, punti corti) per non rubare i posti ai fumi
   const nastriAcqua = creaNastri(scena, { quanti: Math.round(40 * tanti), punti: 26, camera });
-  const STILE_GETTO = { r0: 0.12, r1: 0.55, vita: 1.1, op: 0.9, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 0.9, ruvido: 0.35, grana: 3 };
+  const STILE_GETTO = { r0: 0.35, r1: 1.2, vita: 1.7, op: 0.85, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.6, ruvido: 0.8, grana: 2.5 };
+  const PESO = 16;   // l'acqua ricade svelta, come gli altri spruzzi: con 9,8 gli archi durano troppo e si vedono solo le salite
   const getti = [];
   // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
   function filoAcqua(x, z, vx, vy, vz, l = 1) {
     if (getti.length > 60) return;
-    getti.push({ x, y: 0.3, z, vx, vy, vz, l, t: 0, vita: Math.max(0.6, 2 * vy / 9.8) + 0.5, fine: false });
+    getti.push({ x, y: 0.3, z, vx, vy, vz, l, t: 0, vita: Math.max(0.6, 2 * vy / PESO) + 0.5, fine: false });
   }
   // metri dalla camera (0 se non c'è: tutto pieno)
   const distanza = (x, y, z) => camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) : 0;
@@ -658,9 +659,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       const q = getti[i];
       q.t += dt;
       if (q.t > q.vita || q.fine) { getti.splice(i, 1); continue; }
-      q.vy -= 9.8 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      q.vy -= PESO * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       if (q.y < 0.25 && q.vy < 0) { q.fine = true; q.y = 0.25; }
-      nastriAcqua.segui(q, q.x, q.y, q.z, STILE_GETTO, 1 - 0.5 * q.t / q.vita, q.l);
+      nastriAcqua.segui(q, q.x, q.y, q.z, STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
     }
     fumo.aggiorna(dt); fuoco.aggiorna(dt); fiamme.aggiorna(dt, vista); nastri.aggiorna(dt, vista && vista.perPixel); nastriAcqua.aggiorna(dt, vista && vista.perPixel);
   }
@@ -700,8 +701,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     if (api.cinema) return colonnaCinema(x, z, g);
     // (16/12) la colonna: getti a nastro che salgono a 25-45 m e ricadono aprendosi, più un velo basso di nebbia d'acqua
     const nj = Math.round((distanza(x, 2, z) > DETTAGLIO_FINO ? 6 : 12) * Math.min(g, 1.6));
-    for (let k = 0; k < nj; k++) { const a = Math.random() * 6.283, r = caso(0, 4) * g, v = caso(1, 6) * g;
-      filoAcqua(x + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a) * v, caso(22, 42) * g, Math.sin(a) * v, 2.4 * g); }
+    for (let k = 0; k < nj; k++) { const a = Math.random() * 6.283, r = caso(0, 4) * g, v = caso(3, 13) * g;
+      filoAcqua(x + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a) * v, caso(16, 30) * Math.sqrt(g), Math.sin(a) * v, 2 * g); }
     for (let k = 0; k < 3; k++) fumo.lancia(x + intorno(4 * g), 0.5, z + intorno(4 * g), intorno(2), caso(8, 14) * g, intorno(2),
       caso(3, 5) * g, caso(7, 11) * g, caso(1.6, 2.4), COL.spruzzo, COL.schiuma, 0.5, 14, 0.4);
     for (let k = 0; k < 6; k++) schiuma(x + intorno(10 * g), z + intorno(10 * g), 1.2 * g);
@@ -728,7 +729,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     // (16/12) a nastri: ogni getto è un arco bianco, la colonna è un mazzo di archi
     for (let k = 0; k < 10 * g * mezzo; k++) {
       const avanti = caso(2, 7);
-      filoAcqua(x + intorno(1.2 * g), z + intorno(1.2 * g), intorno(2) * g + fx * avanti, caso(19, 33) * sg, intorno(2) * g + fz * avanti, 1.8 * g);
+      filoAcqua(x + intorno(1.2 * g), z + intorno(1.2 * g), intorno(6) * g + fx * avanti, caso(16, 32) * sg, intorno(6) * g + fz * avanti, 1.6 * g);
     }
     for (let k = 0; k < 3; k++) fumo.lancia(x + intorno(1.6 * g), 0.5, z + intorno(1.6 * g), intorno(1.6) * g + fx * 3, caso(10, 16) * sg, intorno(1.6) * g + fz * 3,
       caso(1.2, 1.8) * g, caso(3.5, 5) * g, caso(1.7, 2.3), COL.spruzzo, COL.schiuma, 0.5, 14, 0.25);
