@@ -19,11 +19,11 @@ export const SBARCO = {
   vel: 9.5,            // m/s dei mezzi
   salute: 700,         // un mezzo
   colpo: 220,          // danno di un colpo di batteria a segno
-  probColpo: 0.14,     // quanti colpi delle batterie vanno a segno
+  probColpo: 0.16,     // quanti colpi delle batterie vanno a segno
   tiroMin: 420, tiroVar: 200,   // passi tra due colpi di una batteria (7-10 s)
   portata: 3000,       // m dalla batteria
   battSalute: 1500,    // una batteria (una bomba la distrugge, due razzi)
-  bombardaDanno: 60,   // quanto toglie alle batterie un colpo di nave a segno
+  bombardaDanno: 50,   // quanto toglie alle batterie un colpo di nave a segno
   zeroRaggio: 600,     // m: uno Zero più vicino di così a un mezzo lo mitraglia
   zeroDanno: 0.5,      // salute per passo (30 al secondo)
 };
@@ -32,7 +32,7 @@ export const SBARCO = {
 function posto(sb, dist, lat) { return [sb.sx + sb.ux * dist - sb.uz * lat, sb.sz + sb.uz * dist + sb.ux * lat]; }
 
 export function creaSbarco(s) {
-  s.sbarchi = []; s.batterieCosta = []; s.sbarcati = 0; s.sbarcoPersi = 0; s.batterieGiu = 0; s.sbarco = null;
+  s.sbarchi = []; s.batterieCosta = []; s.sbarcati = 0; s.sbarcoFatto = -1; s.sbarcoPersi = 0; s.batterieGiu = 0; s.sbarco = null;
   const N = s.mis && s.mis.def && s.mis.def.sbarco | 0;
   if (!N || s.scuola) return;
   const b = s.terreno.base;
@@ -54,10 +54,11 @@ export function creaSbarco(s) {
     s.sbarchi.push({ x, z, ox: x, oz: z, fx: -sb.ux, fz: -sb.uz, vivo: 1, sbarcato: 0, salute: SBARCO.salute, saluteMax: SBARCO.salute, affondataAl: -1, sbarcatoAl: -1, colpitoAl: -1 });
   }
   // le batterie: sulla terra dietro la spiaggia, a tratti di lato; si cerca terra soda entrando verso l'interno
-  const lati = [-150, -50, 60, 160];
+  // (regole 72) sulla costa, non sul pendio: dalla riva verso l'interno di 15 m alla volta, la prima quota fra 0,6 e 7 m
+  const lati = [-170, -60, 55, 165];
   lati.forEach((lat, j) => {
-    let dist = -90 - j * 25, x = 0, z = 0, ok = false;
-    for (let q = 0; q < 8 && !ok; q++, dist -= 40) { [x, z] = posto(sb, dist, lat); ok = quotaSuolo(s.terreno, x, z) > 1.0; }
+    let x = 0, z = 0, ok = false;
+    for (let q = 0; q < 16 && !ok; q++) { [x, z] = posto(sb, -15 - q * 15 - (j & 1) * 12, lat); const h = quotaSuolo(s.terreno, x, z); ok = h > 0.6 && h < 7; }
     if (ok) s.batterieCosta.push({ x, y: quotaSuolo(s.terreno, x, z) + 1, z, vivo: 1, salute: SBARCO.battSalute, saluteMax: SBARCO.battSalute, prossimo: 600 + j * 150, distruttaAl: -1, colpitoAl: -1, mira: 0 });
   });
   // le navi: un incrociatore davanti alla spiaggia e due cacciatorpediniere che le vanno avanti e indietro (la cortina di fumo)
@@ -165,12 +166,14 @@ export function colpisciSbarco(s, x, y, z, R, danno, cala) {
 // l'obiettivo: -1 se i mezzi rimasti non bastano più
 export function sbarcoStato(s, n) {
   if (!s.sbarco) return 0;
-  if (s.sbarcati >= n) return 1;
+  // (regole 72) riuscita 20 s dopo il sesto mezzo a terra: si vedono scendere i soldati e avanzare i carri
+  if (s.sbarcati >= n) { if (s.sbarcoFatto === undefined || s.sbarcoFatto < 0) s.sbarcoFatto = s.passo; return s.passo - s.sbarcoFatto >= 1200 ? 1 : 0; }
   return s.sbarchi.length - s.sbarcoPersi < n ? -1 : 0;
 }
 
 export function improntaSbarco(s, v) {
   if (!s.sbarco) return;
+  v.push(s.sbarcoFatto);
   for (const m of s.sbarchi) v.push(m.x, m.z, m.salute, m.sbarcato);
   for (const b of s.batterieCosta) v.push(b.salute, b.prossimo);
 }

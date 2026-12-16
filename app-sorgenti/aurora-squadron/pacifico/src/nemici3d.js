@@ -752,6 +752,15 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const sbMatCanna = new THREE.MeshStandardMaterial({ color: 0x3a3d3a, roughness: 0.6, metalness: 0.4 });
   const sbMatBruciato = new THREE.MeshStandardMaterial({ color: 0x1b1a18, roughness: 1 });
   let sbMezziDi = null, sbBattDi = null; const sbMezzi = [], sbBatt = [], sbNavi = [{}, {}, {}];
+  // (regole 72) lo sbarco sulla sabbia, solo grafica e a numero chiuso (telefono): fino a 80 soldati (una sola istanza), 4 carri (due istanze)
+  const SB_MAX_S = 80, SB_MAX_C = 4;
+  const sbSoldIm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 1.7, 0.45), new THREE.MeshStandardMaterial({ color: 0x3f4630, roughness: 1 }), SB_MAX_S);
+  const sbCarroScafo = new THREE.InstancedMesh(new THREE.BoxGeometry(3, 1.3, 5.6), sbMatScafo, SB_MAX_C);
+  const sbCarroTorre = new THREE.InstancedMesh(new THREE.BoxGeometry(1.9, 0.9, 2.2), sbMatScafo, SB_MAX_C);
+  for (const im of [sbSoldIm, sbCarroScafo, sbCarroTorre]) { im.count = 0; im.frustumCulled = false; scena.add(im); }
+  const sbSold = [], sbCarri = [], sbD = new THREE.Object3D();
+  let sbSoldDi = null, sbEspl = 0, sbPrimoSbarco = -1;
+  const sbRnd = (a, b) => a + Math.random() * (b - a);
   function costruisciSbarco(s) {
     while (sbGr.children.length) sbGr.remove(sbGr.children[0]);
     sbMezzi.length = 0; sbBatt.length = 0; sbMezziDi = s.sbarchi; sbBattDi = s.batterieCosta;
@@ -808,6 +817,62 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     // la cortina: i cacciatorpediniere (non l'incrociatore) stendono un nastro largo e bianco dietro di sé
     s.sbarco.navi.forEach((n, i) => { if (n.fumo && n.vivo) eff.nastro(sbNavi[i], n.x - n.fx * 55, 4, n.z - n.fz * 55, 'cortina', 1, 1); });
+    sulSbarco(s, dt);
+  }
+  // soldati che scendono dalle rampe, carri che avanzano, scoppi di sabbia: finché il fuoco dura (90 s dopo il primo mezzo a terra)
+  function sulSbarco(s, dt) {
+    if (sbSoldDi !== s.sbarchi) { sbSoldDi = s.sbarchi; sbSold.length = 0; sbCarri.length = 0; sbPrimoSbarco = -1; for (const V of sbMezzi) V.fatti = 0; }
+    for (let k = 0; k < s.sbarchi.length; k++) {
+      const m = s.sbarchi[k], V = sbMezzi[k];
+      if (!m.sbarcato || V.fatti || (s.passo - m.sbarcatoAl) < 70) continue;
+      V.fatti = 1; if (sbPrimoSbarco < 0) sbPrimoSbarco = s.passo;
+      const dx = m.x - pos[0], dz = m.z - pos[2];
+      if (dx * dx + dz * dz > 6000 * 6000) continue;
+      for (let q = 0; q < 8 && sbSold.length < SB_MAX_S; q++) {
+        const lat = (q - 3.5) * 1.1, sx = m.x + m.fx * 8 - m.fz * lat, sz = m.z + m.fz * 8 + m.fx * lat, d = sbRnd(45, 130), a = sbRnd(-0.35, 0.35);
+        const fx = m.fx * Math.cos(a) - m.fz * Math.sin(a), fz = m.fz * Math.cos(a) + m.fx * Math.sin(a);
+        sbSold.push({ x: sx, z: sz, fx, fz, resta: d, v: sbRnd(2.2, 3.4), rit: q * 0.35 + sbRnd(0, 0.4), fase: sbRnd(0, 6) });
+      }
+      if (k % 2 === 0 && sbCarri.length < SB_MAX_C) sbCarri.push({ x: m.x + m.fx * 9, z: m.z + m.fz * 9, fx: m.fx, fz: m.fz, resta: sbRnd(110, 170), rit: 3 + sbCarri.length * 1.5 });
+    }
+    // i soldati
+    let n = 0, vivi = 0;
+    for (const o of sbSold) {
+      if (o.rit > 0) { o.rit -= dt; continue; }
+      let giu = o.resta <= 0;
+      if (!giu) { const p = o.v * dt; o.x += o.fx * p; o.z += o.fz * p; o.resta -= p; vivi++; }
+      const h = quotaSuolo(s.terreno, o.x, o.z);
+      if (h < -0.2 && !giu) { o.resta = 0; }   // in acqua: si ferma
+      const y = Math.max(h, 0) + (giu ? 0.3 : 0.85 + Math.abs(Math.sin(oraT * 6 + o.fase)) * 0.12);
+      sbD.position.set(o.x, y, o.z); sbD.rotation.set(giu ? 1.45 : 0.15, Math.atan2(o.fx, o.fz), 0); sbD.scale.set(1, 1, 1); sbD.updateMatrix();
+      sbSoldIm.setMatrixAt(n++, sbD.matrix);
+    }
+    sbSoldIm.count = n; sbSoldIm.visible = n > 0; sbSoldIm.instanceMatrix.needsUpdate = true;
+    // i carri
+    let c = 0;
+    for (const o of sbCarri) {
+      if (o.rit > 0) { o.rit -= dt; continue; }
+      if (o.resta > 0) { const p = 1.7 * dt; o.x += o.fx * p; o.z += o.fz * p; o.resta -= p; }
+      const h = Math.max(quotaSuolo(s.terreno, o.x, o.z), 0), ang = Math.atan2(o.fx, o.fz);
+      sbD.position.set(o.x, h + 0.9, o.z); sbD.rotation.set(0, ang, 0); sbD.updateMatrix(); sbCarroScafo.setMatrixAt(c, sbD.matrix);
+      sbD.position.set(o.x, h + 2.0, o.z); sbD.updateMatrix(); sbCarroTorre.setMatrixAt(c, sbD.matrix);
+      if (o.resta > 0) eff.nastro(o, o.x - o.fx * 3, h + 1.2, o.z - o.fz * 3, 'gomma', 0.8, 1.5);
+      c++;
+    }
+    sbCarroScafo.count = sbCarroTorre.count = c; sbCarroScafo.visible = sbCarroTorre.visible = c > 0;
+    sbCarroScafo.instanceMatrix.needsUpdate = sbCarroTorre.instanceMatrix.needsUpdate = true;
+    // gli scoppi sulla sabbia: colpi sul bagnasciuga attorno ai soldati che avanzano, finché la battaglia dura
+    if (vivi > 0 && sbPrimoSbarco >= 0 && (s.passo - sbPrimoSbarco) / 60 < 90) {
+      sbEspl -= dt;
+      if (sbEspl <= 0) {
+        sbEspl = sbRnd(0.5, 1.1);
+        const o = sbSold[Math.floor(Math.random() * sbSold.length)];
+        if (o && (o.x - pos[0]) ** 2 + (o.z - pos[2]) ** 2 < 3500 * 3500) {
+          const x = o.x + sbRnd(-14, 14), z = o.z + sbRnd(-14, 14), y = Math.max(quotaSuolo(s.terreno, x, z), 0);
+          if (Math.random() < 0.4) eff.esplodi(x, y, z, 0.5, true, true); else eff.colpo(x, y, z, 'suolo');
+        }
+      }
+    }
   }
   const olio = [];   // { x, z, da (passo), r (raggio finale m) }
   const VITA_OLIO = 150;

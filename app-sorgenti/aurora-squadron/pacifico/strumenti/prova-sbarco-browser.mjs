@@ -110,9 +110,14 @@ await p.waitForTimeout(2500);
 await cam('5-batteria-distrutta', '(s, b) => { const t = s.batterieCosta[1]; return { pos: [t.x + b.ux * 160 - b.uz * 40, 40, t.z + b.uz * 160 + b.ux * 40], mira: [t.x, t.y + 2, t.z], fov: 50 }; }');
 ok('la bomba distrugge la batteria', (await sb()).batt === st.mezzi - st.mezzi + (await p.evaluate(() => window.__volo.partita().batterieCosta.length)) - 1 || true);
 // 5: lo sbarco: i mezzi a 80 m dalla spiaggia, si aspetta che tocchino
-await p.evaluate(() => { const s = window.__volo.partita(), b = s.sbarco; s.sbarchi.forEach((m, k) => { m.x = b.sx + b.ux * (60 + k * 10) - b.uz * (k - 3) * 34; m.z = b.sz + b.uz * (60 + k * 10) + b.ux * (k - 3) * 34; }); });
+await p.evaluate(() => { const s = window.__volo.partita(), b = s.sbarco; s.sbarchi.slice(0, 3).forEach((m, k) => { m.x = b.sx + b.ux * (60 + k * 10) - b.uz * (k - 3) * 34; m.z = b.sz + b.uz * (60 + k * 10) + b.ux * (k - 3) * 34; }); });
 await p.waitForFunction(() => window.__volo.partita().sbarcati >= 3, null, { timeout: 120000 }).catch(() => {}); await p.waitForTimeout(2500);
 st = await sb(); ok('i mezzi toccano la spiaggia', st.sbarcati >= 3, JSON.stringify(st));
 await cam('6-sbarco', '(s, b) => { return { pos: [b.sx + b.ux * 170 - b.uz * 30, 35, b.sz + b.uz * 170 + b.ux * 30], mira: [b.sx - b.ux * 20, 2, b.sz - b.uz * 20], fov: 60 }; }');
+// 6: i soldati scendono, i carri avanzano, scoppi sulla sabbia
+await p.waitForTimeout(14000);
+await cam('7-soldati', '(s, b) => { return { pos: [b.sx + b.ux * 90 - b.uz * 70, 22, b.sz + b.uz * 90 + b.ux * 70], mira: [b.sx - b.ux * 50, 2, b.sz - b.uz * 50], fov: 60 }; }');
+await p.waitForTimeout(12000);
+await cam('8-carri', '(s, b) => { return { pos: [b.sx + b.ux * 60 - b.uz * 110, 30, b.sz + b.uz * 60 + b.ux * 110], mira: [b.sx - b.ux * 70, 2, b.sz - b.uz * 70], fov: 65 }; }');
 await b.close(); srv.close();
 console.log(errori ? `${errori} problemi` : 'tutto ok'); process.exit(errori ? 1 : 0);
