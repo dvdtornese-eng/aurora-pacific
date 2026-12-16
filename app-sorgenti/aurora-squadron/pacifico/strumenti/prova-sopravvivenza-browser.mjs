@@ -58,9 +58,11 @@ async function giro(nome, W, H, tocco, giorno = false) {
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   // l'offerta della scuola di volo (nuovo pilota) si chiude se c'è
-  if (await p.waitForSelector('#scuola-dopo', { state: 'visible', timeout: 8000 }).catch(() => null)) { await p.click('#scuola-dopo'); await p.waitForTimeout(500); }
+  if (await p.waitForSelector('#scuola-dopo', { state: 'visible', timeout: 40000 }).catch(() => null)) { await p.click('#scuola-dopo'); await p.waitForTimeout(500); }
   // il percorso vero: pulsante SURVIVAL del menu, foglio, START
-  await p.click('#b-surv');
+  await p.waitForSelector('#b-surv', { state: 'visible', timeout: 120000 });   // l'apertura (caricamento) lenta in swiftshader
+  await p.screenshot({ path: `${OUT}/${nome}-0-menu.png` });
+  await p.click('#b-surv', { timeout: 8000 });
   await p.waitForSelector('#surv-via');
   await p.screenshot({ path: `${OUT}/${nome}-1-foglio.png` });
   ok('il foglio SURVIVAL si apre con START', !!(await p.$('#surv-via:not([disabled])')));
@@ -91,7 +93,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
   await p.screenshot({ path: `${OUT}/${nome}-2b-pausa.png` });
   // le navi nemiche: si porta la partita all'ondata 6 e si guardano da vicino
   await p.evaluate(() => { const s = window.__volo.partita(); s.mis.onda = 5; s.mis.pausaFino = s.passo; });
-  await p.waitForFunction(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).length === 2, null, { timeout: 30000 });
+  await p.waitForFunction(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).length >= 1, null, { timeout: 30000 });
   await p.evaluate(() => {
     const s = window.__volo.partita(), n = s.navi.find(x => x.flottiglia === 4 && x.vivo);
     window.__tieni = setInterval(() => { const m = s.navi.find(x => x.flottiglia === 4 && x.vivo); if (!m) return; s.pos[0] = m.x - m.fz * 380; s.pos[2] = m.z + m.fx * 380; s.pos[1] = 170; s.vel = 60; s.invulnerabileFino = 1e9;

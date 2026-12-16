@@ -116,10 +116,10 @@ console.log('le navi nemiche');
   ok(base === s.navi.length - 8 && !nuovaPartita(5, 'esplora').navi.some(n => n.dorm), `fuori dalla sopravvivenza le navi sono le solite (${base})`);
   const avanza = (k, f) => { for (let i = 0; i < k; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); if (f) f(); s.eventi.length = 0; s.lampi.length = 0; } };
   let sveglie = 0;
-  while (s.mis.onda < 6 && s.passo < 60 * 900) { avanza(60, () => { pulisci(s); }); }
+  while (s.mis.onda < 2 && s.passo < 60 * 900) { avanza(60, () => { pulisci(s); }); }
   avanza(60 * 2, () => pulisci(s));
   const vive = s.navi.filter(n => n.vivo && n.squadra === 0 && n.flottiglia === 4);
-  ok(s.mis.onda >= 6 && vive.length === 2, `all'ondata 6 entrano due navi (${vive.length})`);
+  ok(s.mis.onda >= 2 && vive.length === 1, `dall'ondata 2 entra una nave nemica, poi una ogni due ondate (${vive.length})`);
   const A = s.arena;
   ok(vive.every(n => Math.hypot(n.x - A.cx, n.z - A.cz) < A.raggio - 200), 'dentro l\'arena');
   const p0 = punteggioSurv(s);

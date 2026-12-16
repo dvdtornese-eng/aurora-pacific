@@ -79,10 +79,12 @@ MISSIONE[SOPRAVVIVENZA.id] = SOPRAVVIVENZA;
 // durata massima di un'ondata prima che parta anche la successiva, punti
 // (poi) pausa = la finestra per appontare sulla portaerei (bonus); scaduta, il riarmo è automatico e dopo `ripresa` parte l'ondata;
 // se si è riarmati a terra l'ondata parte dopo `ripresa` dal riarmo. Navi nemiche: da ondata `naviDa`, ogni terza, `naviOgni` alla volta
-export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, tempoMax: 100 * HZ, punti: { aereo: 100, battaglia: 120, onda: 300, bomba: 15, nave: 300, incrociatore: 500, appontaggio: 500, boss: 1000 }, nave: 25, dannoNave: 0.5, naviDa: 6, naviOgni: 2,
+export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, tempoMax: 100 * HZ, punti: { aereo: 100, battaglia: 120, onda: 300, bomba: 15, nave: 300, incrociatore: 500, appontaggio: 500, boss: 1000 }, nave: 25, dannoNave: 0.5, naviDa: 2, naviOgni: 1, naviCada: 2,
   // la crescita delle ondate (tarata con strumenti/tara-sopravvivenza.mjs): Zero = base + pendenza·n (al più max); siluranti sulle ondate
   // dispari da `siluriDa`: base + (n − siluriDa)/2 (al più max); bombardieri sulle ondate pari da `incDa`: base + n/2 (al più max)
-  onde: { zeriBase: 2, zeriPend: 0.9, zeriMax: 12, siluriDa: 3, siluriBase: 2, siluriMax: 7, incDa: 4, incBase: 3, incMax: 10, scortaMax: 6 },
+  onde: { zeriBase: 2, zeriPend: 0.9, zeriMax: 12, siluriDa: 3, siluriBase: 2, siluriMax: 7, incDa: 4, incBase: 3, incMax: 10, scortaMax: 6,
+    // (regole 72) quanto cresce ogni cosa per ondata, e da che ondata i nemici sono al livello difficile
+    incPend: 0.5, scortaPend: 0.5, siluriPend: 0.5, livelloDa: 6 },
   // (regole 59) le ondate a tema: dopo la prima girano in questo ordine, e ogni quinta è un BOSS (non conta nel giro)
   ciclo: ['zeri', 'bombardieri', 'siluranti', 'assi', 'notte', 'tempesta'], bossOgni: 5, bossSalute: 4,
   // i potenziamenti dati col riarmo, a turno: la portaerei si ripara, munizioni speciali (razzi e bombe), un gregario in più
@@ -178,13 +180,13 @@ function passoSopravvivenza(s) {
 function lanciaOnda(s) {
   const M = s.mis, n = ++M.onda;
   M.stato = 1; M.lancio = s.passo;
-  const W = SURV.onde, tema = temaDi(n), grandi = n >> 1;
+  const W = SURV.onde, tema = temaDi(n), grandi = Math.floor(n * W.incPend), scorte = Math.floor(n * W.scortaPend), cresceSiluri = Math.max(0, Math.floor((n - W.siluriDa) * W.siluriPend));
   M.tema = tema; M.assoOnda = 0; M.bossId = -1;
   let zeri = Math.min(W.zeriBase + Math.floor(n * W.zeriPend), W.zeriMax);
   if (tema === 'zeri' && n > 1) zeri = Math.min(Math.ceil(zeri * 1.3), W.zeriMax);
   else if (tema === 'bombardieri' || tema === 'siluranti' || tema === 'boss') zeri = Math.max(2, Math.ceil(zeri * 0.6));
   s.ondate.push(zeri); s.zeriTotali += zeri; s.prossimaOndata = 0;
-  const siluri = k => siluranteMissione(s, { n: Math.min(W.siluriBase + k, W.siluriMax) });
+  const siluri = k => siluranteMissione(s, { n: Math.min(W.siluriBase + k, W.siluriMax) });   // k = quanti in più della base
   const incursione = (bombardieri, scorta, nave, boss) => {
     const prima = s.prossimoStormo;
     incursioneMissione(s, { bombardieri: Math.min(bombardieri, W.incMax), scorta: Math.min(scorta, W.scortaMax), nave });
@@ -194,11 +196,11 @@ function lanciaOnda(s) {
     }
   };
   switch (tema) {
-    case 'bombardieri': incursione(W.incBase + grandi, Math.max(2, grandi), n >= W.incDa); break;
-    case 'siluranti': siluri(Math.max(0, (n - W.siluriDa) >> 1)); break;
+    case 'bombardieri': incursione(W.incBase + grandi, Math.max(2, scorte), n >= W.incDa); break;
+    case 'siluranti': siluri(cresceSiluri); break;
     case 'assi': M.assoOnda = 1; break;
-    case 'notte': incursione(W.incBase - 1, 2, false); break;   // di notte i bombardieri vanno su Midway, non sulla portaerei
-    case 'tempesta': siluri(Math.max(0, grandi - 1)); break;
+    case 'notte': incursione(W.incBase - 1, 2, true); break;
+    case 'tempesta': siluri(Math.max(0, cresceSiluri - 1)); break;
     case 'boss': {
       const k = Math.floor(n / SURV.bossOgni);
       M.assoOnda = 1;
@@ -207,9 +209,9 @@ function lanciaOnda(s) {
       break;
     }
   }
-  if (n >= 6) M.livello = 1;
+  if (n >= W.livelloDa) M.livello = 1;
   // dalle ondate alte (ogni terza) due navi nemiche in più entrano nella laguna: affondarle vale punti, e sparano
-  if (n >= SURV.naviDa && n % 3 === 0 && svegliaNavi(s, SURV.naviOgni)) { M.naviSvegliate += SURV.naviOgni; s.eventi.push('naviNemiche'); }
+  if (n >= SURV.naviDa && (n - SURV.naviDa) % SURV.naviCada === 0 && svegliaNavi(s, SURV.naviOgni)) { M.naviSvegliate += SURV.naviOgni; s.eventi.push('naviNemiche'); }
   s.eventi.push('ondaSurv');
 }
 // il boss è caduto sotto i colpi (non uscito dall'arena): vale i suoi punti, una volta sola
