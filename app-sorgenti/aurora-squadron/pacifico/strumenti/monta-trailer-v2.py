@@ -20,7 +20,7 @@ TAGLI = [
   ('sbarco', 3300, 4, 4), ('sbarco', 5300, 4, 1), ('sbarco', 6200, 2, 1),
   ('storm', 2700, 2, 4),
   ('carrier', 4950, 4, 3), ('carrier', 5160, 9, 3),
-  ('landing', 6480, 7, 3), ('landing', 7285, 4, 3),
+  ('landing', 7050, 7, 3), ('landing', 7700, 4, 3),
 ]
 REGISTRI = {s: f'{D}/{s}.json' for s in ('storm', 'bombers', 'sbarco', 'carrier', 'landing')}
 

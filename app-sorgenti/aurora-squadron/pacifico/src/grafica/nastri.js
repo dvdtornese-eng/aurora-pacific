@@ -197,7 +197,9 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       const v0 = v;
       tmp.prima.copy(tmp.destra);
       for (let k = 0; k < r.n; k++) {
-        const j = idx(i, k), ampio = st.vento ? 3 : 1, ja = idx(i, Math.max(0, k - ampio)), jb = idx(i, Math.min(r.n - 1, k + ampio));   // le colonne, larghe, con la direzione presa su più punti: se no i triangoli si accavallano a righe
+        // le colonne, larghe, con una direzione sola (coda → testa): con quella di ogni tratto i lati si incrociavano e facevano
+        // schegge scure
+        const j = idx(i, k), ja = idx(i, st.vento ? 0 : Math.max(0, k - 1)), jb = idx(i, st.vento ? r.n - 1 : Math.min(r.n - 1, k + 1));
         const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2];
         tmp.t.set(P[jb * 3] - P[ja * 3], P[jb * 3 + 1] - P[ja * 3 + 1], P[jb * 3 + 2] - P[ja * 3 + 2]);
         tmp.c.set(cp.x - x, cp.y - y, cp.z - z);

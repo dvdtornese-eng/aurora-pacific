@@ -8,7 +8,8 @@
 // usa la copia leggera di ogni modello (`lod`, vedi strumenti/aggiungi-lod.mjs): dall'1/12 le sagome in codice non si
 // vedono più quando i file sono arrivati. Muso verso −z, come il Wildcat.
 
-import { posaNave } from './grafica/posa-nave.js';
+import { altezzaOnda, ONDA } from './grafica/onda.js';
+import { posaNave, sbanda, sbandata } from './grafica/posa-nave.js';
 import { creaTraffico } from './grafica/traffico-ponte.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -170,7 +171,7 @@ function geometriaJeep() {
 // Il mare si disegna per primo e non usa la profondità (vedi grafica/mare.js): tutto quello che sta sotto quota zero gli
 // finisce sopra. Per questo le navi affondate si vedevano ancora intere, come se l'acqua fosse trasparente (Davide 26/11).
 // Le navi si tagliano a quota zero, come i rilievi: si vede solo la parte fuori dall'acqua, e affondando spariscono davvero.
-const PELO_ACQUA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const PELO_ACQUA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);   // (16/12) il taglio scende con le onde: 0,5 m a mare calmo, fino a 2,4 m col temporale (l'acqua vera copre il resto dello scafo)
 // (27/11) la copia tagliata si fa una volta per materiale e si riusa: prima ogni volo nuovo ne faceva 5–11 e non le
 // buttava mai. Non si buttano nemmeno ora, di proposito: sono al massimo otto (una per modello di nave e una per le
 // scatole) e buttarle a ogni volo libererebbe anche il loro programma, da ricompilare al fotogramma dopo (uno scatto)
@@ -695,7 +696,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     if (dm > 0.2 && fumaOra) for (let j = 0; j < 2; j++) {
       mondo((j - 0.5) * W * 0.4, quotaP + 1, (j ? 0.1 : -0.15) * T.lungo);
       eff.fumata(v.x, v.y + 6, v.z, V.chiH[j], 2.2 + 2 * dm, 1);
-      if (Math.random() < 0.4) eff.rogo(v.x, v.y, v.z, 1.6 + dm);
+      if (Math.random() < 0.4) eff.rogo(v.x, v.y, v.z, 1.6 + dm, true);
     }
     // il ponte piegato: due lamiere strappate che si alzano a rampa (più danno, più alte), una arruginita e una scura
     if (dm > 0.3) {
@@ -929,7 +930,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     if (!V.scoppio && giu > 0.4) {
       V.scoppio = 1;
       eff.esplodi(x, 8, z, g, false); eff.colonna(x, z, g * 0.7);
-      for (let j = 0; j < 5; j++) eff.rogo(x + n.fx * (Math.random() - 0.5) * lungo * 0.6, 8, z + n.fz * (Math.random() - 0.5) * lungo * 0.6, 1.8);
+      for (let j = 0; j < 5; j++) eff.rogo(x + n.fx * (Math.random() - 0.5) * lungo * 0.6, 8, z + n.fz * (Math.random() - 0.5) * lungo * 0.6, 1.8, true);
     }
     if (!V.secondo && giu > (grande ? 3.2 : 2.4)) {
       V.secondo = 1;
@@ -943,7 +944,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         const u = (j - 1) * 0.3 + 0.1 * Math.sin(giu * 0.7 + j), lat = Math.sin(giu * 0.3 + k) * 4;
         const px = x + n.fx * lungo * u - n.fz * lat, pz = z + n.fz * lungo * u + n.fx * lat, py = Math.max(2, (grande ? 14 : 8) - giu * 0.1);
         eff.fumata(px, py + 4 + giu * 0.4, pz, V.chi[j], 1.2 + 1.4 * forza, 1);
-        if (Math.random() < 0.5) eff.rogo(px, py, pz, 0.8 + forza);
+        if (Math.random() < 0.5) eff.rogo(px, py, pz, 0.8 + forza, true);
       }
     }
     // il gorgo: quando la nave sta per sparire l'acqua gira in cerchio e ribolle dove era la poppa
@@ -1036,7 +1037,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     const rotta = Math.hypot(sc.vx, sc.vz) > 2 ? Math.atan2(-sc.vx, -sc.vz) : PORTAEREI.psi;
     let dif = rotta - sc.psi; dif = Math.atan2(Math.sin(dif), Math.cos(dif));
     sc.psi += Math.max(-0.05 * h, Math.min(0.05 * h, dif));
-    deScorta.position.set(sc.x, 0, sc.z);
+    deScorta.position.set(sc.x, altezzaOnda(sc.x, sc.z), sc.z);
     deScorta.rotation.set(0.012 * mare * Math.sin(tempo / 6 + sc.k * 2), sc.psi, 0.02 * mare * Math.sin(tempo / 8.5 + sc.k)); deScorta.updateMatrix();
     sc.im.setMatrixAt(0, deScorta.matrix); sc.im.instanceMatrix.needsUpdate = true;
   }
@@ -1262,6 +1263,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   let traffico = null;
   const debugT = typeof location !== 'undefined' && location.search.includes('debug');
   function aggiorna(s, a, dt, tempo, vista) {
+    PELO_ACQUA.constant = 0.5 + 1.9 * ONDA.tempesta;
     // prima di scrivere: le copie tornano intere come le ha lasciate il fotogramma prima (vedi grafica/ritaglio.js)
     ritaglio.rimetti();
     if (rifareTerra) { rifareTerra = false; costruisciTerra(ultima); }
@@ -1461,7 +1463,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       }
       if (!daVicino && (n.danni || !n.vivo) && fumaOra && Math.random() < (n.vivo ? Math.min(0.9, 0.15 + n.danni * 0.03) : Math.max(0, 0.7 - giu / 60))) {
         const lungo = (Math.random() - 0.5) * T.lungo * 0.7;
-        eff.rogo(x + n.fx * lungo, Math.max(2, (n.tipo === 0 ? 14 : 8) - giu * 0.4), z + n.fz * lungo, n.vivo ? Math.min(1.6, 0.6 + n.danni * 0.03) : 1.6);
+        eff.rogo(x + n.fx * lungo, Math.max(2, (n.tipo === 0 ? 14 : 8) - giu * 0.4), z + n.fz * lungo, n.vivo ? Math.min(1.6, 0.6 + n.danni * 0.03) : 1.6, true);
       }
       // scende a velocità quasi costante (un filo più lenta all'inizio), fino a 70 m: le navi più alte spariscono tutte
       const t = Math.min(1, giu / AFFONDA);
@@ -1469,7 +1471,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       // (2/12) la nave galleggia: sale e scende di qualche decina di centimetri, rolla e beccheggia piano, ognuna col suo
       // ritmo; le piccole si muovono di più. Solo grafica (la simulazione non lo sa); affondando il moto si spegne
       const onda = (n.vivo ? 1 : Math.max(0, 1 - giu / 10)) * Math.min(1, 115 / T.lungo), fase = k * 2.399;
-      d.position.set(x, yg + 0.3 * onda * Math.sin(tempo * 0.88 + fase), z); d.scale.setScalar(1);
+      d.position.set(x, yg + 0.3 * onda * Math.sin(tempo * 0.88 + fase) + altezzaOnda(x, z) * (n.vivo ? 1 : Math.max(0, 1 - giu / 10)), z); d.scale.setScalar(1);   // (16/12) sale e scende con l'onda vera del mare
       // il punto guardato sta alla STESSA quota della nave: se no, mentre scende, lo scafo si alzerebbe di prua
       d.lookAt(v.set(x - n.fx, d.position.y, z - n.fz));   // lookAt punta +z: guardando dietro, la prua (−z) va avanti
       d.rotateZ(0.011 * onda * Math.sin(tempo * 0.74 + fase * 1.7));   // rollio (circa 8 s), poco più di mezzo grado
@@ -1481,6 +1483,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
         d.rotateZ((k % 2 ? 1 : -1) * 0.14 * smussa((dm - 0.2) / 0.8)); d.rotateX(0.03 * smussa((dm - 0.3) / 0.7));
       }
+      if (n.vivo && n.silurata) d.rotateZ(sbandata(oraT - n.silurata.t, n.silurata.lato));
       d.updateMatrix();
       if (im) im.setMatrixAt(i, d.matrix); else eroe.disegna(d.matrix, dt, eff, fumaOra);
       // (16/12) danni progressivi: un foro annerito per ogni colpo (a turno sul fianco e sul ponte) e, dal secondo colpo, incendi
@@ -1509,7 +1512,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         if (n.danni >= 2 && fumaOra) for (let j = 0; j < nf; j++) {
           v.set((caso01(k + 11, j) - 0.5) * W, PONTE[n.tipo] + 1, (caso01(k + 13, j) - 0.5) * 0.6 * T.lungo).applyMatrix4(d.matrix);
           eff.fumata(v.x, v.y + 3, v.z, n.fuochiD[j], 0.8 + 0.5 * dm * 2, dm > 0.55 ? 1 : 0.3);
-          if (Math.random() < 0.35) eff.rogo(v.x, v.y, v.z, 0.7 + dm);
+          if (Math.random() < 0.35) eff.rogo(v.x, v.y, v.z, 0.7 + dm, true);
         }
       }
       // la schiuma resta sull'acqua (non dondola): centrata sulla linea di galleggiamento del modello
@@ -1710,7 +1713,9 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       // chiaro e sottile, verso il 45% grigio e più largo, sotto il 28% nero e fitto. In più un nastro dall'ala che ha preso
       // più colpi (sopra metà ala rotta)
       const dan = (72 - s.salute) / 72;
-      eff.fumata(s.pos[0], s.pos[1], s.pos[2], fumoMio, 0.3 + dan * 1.3, dan > 0.6 ? 1 : dan > 0.35 ? 0.3 : 0);
+      // (16/12) il guasto decide il colore: glicole (1) vapore bianco che ingrossa, olio (2) fumo scuro fin dall'inizio
+      const colore = s.motore === 1 ? (dan > 0.85 ? 0.25 : 0) : s.motore === 2 ? (dan > 0.3 ? 1 : 0.6) : dan > 0.6 ? 1 : dan > 0.35 ? 0.3 : 0;
+      eff.fumata(s.pos[0], s.pos[1], s.pos[2], fumoMio, (0.3 + dan * 1.3) * (s.motore === 1 ? 1.7 : 1), colore);
       if (s.ala) for (let l = 0; l < 2; l++) {
         if (s.ala[l] < 0.45) continue;
         const dx = (l ? 1 : -1) * 4.6, w = s.q[0], x = s.q[1], y = s.q[2], z = s.q[3];
@@ -1838,6 +1843,15 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       } else if (l.tipo === 'sommergibileAffondato') {
         // (regole 66) lo scoppio, la colonna d'acqua e un secondo scoppio dopo un attimo
         if (!lontano(l, 7000)) { eff.esplodi(l.x, 2, l.z, 1.7, false); eff.colonna(l.x, l.z, 1.8); eff.colonna(l.x + l.fx * 25, l.z + l.fz * 25, 1.2); }
+      } else if (l.tipo === 'bombaNave' && l.y === 4) {
+        // un siluro nella fiancata (solo i siluri colpiscono a 4 m): di una nave nemica (il Mk 13 del TBF) o, se lì non ce
+        // n'è, della portaerei amica. Colonna d'acqua fuori dallo scafo e la nave che sbanda (solo grafica)
+        const n = (ultima.navi || []).find(n => Math.hypot(l.x - n.x, l.z - n.z) < TIPI_NAVE[n.tipo].lungo / 2 + 5);
+        const P = PORTAEREI, rx = n ? -n.fz : Math.cos(P.psi), rz = n ? n.fx : -Math.sin(P.psi);   // il lato destro
+        const lato = Math.sign((l.x - (n || P).x) * rx + (l.z - (n || P).z) * rz) || 1;
+        if (n) { n.silurata = { t: oraT, lato }; eff.esplodi(l.x + rx * lato * 3, 5, l.z + rz * lato * 3, 1.8, false); }   // per la portaerei lo scoppio è il lampo 'esplosione' che arriva insieme
+        else sbanda(lato);
+        eff.siluro(l.x + rx * lato * 6, l.z + rz * lato * 6);
       } else if (l.tipo === 'bombaNave') {
         if (!lontano(l, 6000)) { eff.esplodi(l.x, l.y, l.z, 1.6, true); if (!sulPonte) eff.colonna(l.x, l.z, 0.8); }   // presa: sul ponte
       } else if (l.tipo === 'bomba') {

@@ -67,6 +67,8 @@ export function creaPilota(ab, segno = 1, op = {}) {
   // dove puntare: lontano, un punto alto sopra il bersaglio; vicino, il bersaglio; dopo il passaggio (o con la fuga attiva), via verso il mare
   function puntoTerra(s, b, F) {
     const dx = s.pos[0] - b.x, dz = s.pos[2] - b.z, D = Math.hypot(dx, dz) || 1;
+    // caccia: dopo un passaggio ci si allontana finché non si è a 2600 m, così il prossimo è una picchiata in linea e non un giro stretto sopra il bersaglio
+    if (op.caccia) { if (s.passo < st.fuga || D < 350) st.salida = true; else if (D > (op.salida || 600)) st.salida = false; if (st.salida) return { x: b.x + dx / D * 4000, y: Math.max(s.pos[1], (b.y ?? 8) + 700), z: b.z + dz / D * 4000 }; }
     if (s.passo < st.fuga || D < 350) { if (D < 350 && s.passo >= st.fuga) st.fuga = s.passo + 360; return { x: b.x + dx / D * 4000, y: Math.max(s.pos[1], (b.y ?? 8) + 700), z: b.z + dz / D * 4000 }; }
     if (D > 2300) return { x: b.x, y: (b.y ?? 8) + ab.picchia + 200, z: b.z };
     return { x: b.x, y: b.y ?? 8, z: b.z };
@@ -92,13 +94,14 @@ export function creaPilota(ab, segno = 1, op = {}) {
       return [x0 + vx * tt - mx * tt, z0 + vz * tt - mz * tt];
     };
     const D = Math.hypot(b.x - s.pos[0], b.z - s.pos[2]);
+    const tol = ab.tolleranza + (op.caccia && s.navi.includes(b) ? 30 : 0);   // una nave è lunga: ci si accontenta di cadere sullo scafo
     if (s.ord.b > 0 || s.ord.g > 0) {
       const p = caduta(s.pos[0], s.pos[1] - 2.5, s.pos[2], s.dir[0] * s.vel, s.dir[1] * s.vel, s.dir[2] * s.vel, 9.8);
-      if (p && Math.hypot(p[0] - b.x, p[1] - b.z) < ab.tolleranza && D < 1500 && s.pos[1] - (b.y ?? 8) > 90 && s.pos[1] - (b.y ?? 8) < 800) { st.sparo = s.ord.b > 0 ? TASTO.BOMBA : TASTO.GRAPPOLO; st.fuga = s.passo + 300; return; }
+      if (p && Math.hypot(p[0] - b.x, p[1] - b.z) < tol && D < 1500 && s.pos[1] - (b.y ?? 8) > 90 && s.pos[1] - (b.y ?? 8) < 800) { st.sparo = s.ord.b > 0 ? TASTO.BOMBA : TASTO.GRAPPOLO; st.fuga = s.passo + 300; return; }
     }
-    if (s.ord.r >= 2 && D > 300 && D < 900 && s.pos[1] - (b.y ?? 8) < 450) {
+    if (s.ord.r >= 2 && D > 300 && D < (op.caccia ? 1200 : 900) && s.pos[1] - (b.y ?? 8) < (op.caccia ? 600 : 450)) {
       const v = 380 + s.vel, p = caduta(s.pos[0], s.pos[1] - 0.6, s.pos[2], F[0] * v, F[1] * v, F[2] * v, 3.5);
-      if (p && Math.hypot(p[0] - b.x, p[1] - b.z) < ab.tolleranza * 0.5) { st.sparo = TASTO.RAZZI; st.fuga = s.passo + 240; }
+      if (p && Math.hypot(p[0] - b.x, p[1] - b.z) < tol * (op.caccia ? 1.2 : 0.5)) { st.sparo = TASTO.RAZZI; st.fuga = s.passo + 240; }
     }
   }
   return function comando(s) {
@@ -122,9 +125,10 @@ export function creaPilota(ab, segno = 1, op = {}) {
           yaw = Math.atan2(mr, mf); pitch = Math.atan2(mu, Math.hypot(mf, mr));
         }
         yaw += rumore() * ab.errore; pitch += rumore() * ab.errore;
-        sx = clamp(Math.round(ab.guadagno * 100 * yaw), -100, 100);
-        sy = clamp(Math.round(ab.guadagno * 100 * pitch), -100, 100);
-        if (!st.terra && s.miraD > 0 && Math.abs(yaw) < ab.cono && Math.abs(pitch) < ab.cono) fuoco = 1;
+        const gu = st.terra ? Math.min(ab.guadagno, 4) : ab.guadagno;   // in picchiata sul bersaglio a terra il guadagno alto fa oscillare la mira
+        sx = clamp(Math.round(gu * 100 * yaw), -100, 100);
+        sy = clamp(Math.round(gu * 100 * pitch), -100, 100);
+        if (!op.caccia && !st.terra && s.miraD > 0 && Math.abs(yaw) < ab.cono && Math.abs(pitch) < ab.cono) fuoco = 1;   // (caccia: solo la regola della sagoma, qui sotto: le cartucce sono 480)
         // caccia: spara se l'errore di mira in metri (angolo × distanza) sta dentro la sagoma, anche senza il mirino del gioco
         if (op.caccia && !st.terra && st.bers && d < ab.portata && Math.hypot(yaw, pitch) * d < ab.sagoma) fuoco = 1;
         if (ab.turbo && d > ab.turboD && Math.abs(yaw) < ab.turboY && (s.carb > 0.3 || (s.carb < 0 && (op.terreno || op.terra)))) turbo = 1;   // carb -1: il carburante è spento nel volo (c'è sempre turbo)
@@ -132,7 +136,7 @@ export function creaPilota(ab, segno = 1, op = {}) {
         if (op.caccia && !st.terra && d < ab.frena && Math.abs(yaw) < 0.5 && (t.vel || 0) > 0 && s.vel > t.vel * 0.9) freno = 1;
       } else sx = 25;   // niente da inseguire: si gira piano sopra la laguna
       // (bravo) dentro il raggio della contraerea delle navi, senza un nemico a tiro: si vira via da loro, in alto
-      if (ab.evita) {
+      if (ab.evita && !(op.terra && st.terra)) {   // (con un bersaglio a terra da bombardare si va, non si gira al largo)
         let m = null, dm = Infinity;
         for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE) { const d = Math.hypot(n.x - s.pos[0], n.z - s.pos[2]); if (d < dm) { dm = d; m = n; } }
         const dT = t ? Math.hypot(t.x - s.pos[0], t.z - s.pos[2]) : 1e9;

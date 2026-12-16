@@ -130,12 +130,12 @@ function generaMissione(g) {
     m.stelle = [{ tipo: 'tempo', s: T.tempo }, { tipo: 'integro' }];
   } else if (g.tipo === 'incursione') {
     m.ondate = g.zeri ? [T.ondate[0]] : []; m.primaOndata = g.zeri ? 50 : 0;
-    m.eventi = [{ a: 15, tipo: 'incursione', lontano: Math.max(1400, 2600 - 100 * g.d), bombardieri: T.inc[0], scorta: T.inc[1] }];
+    m.eventi = [{ a: 15, tipo: 'incursione', lontano: 2600, bombardieri: T.inc[0], scorta: T.inc[1] }];
     m.obiettivi = [{ tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'bombardieri', n: T.inc[0] }];
   } else if (g.tipo === 'scorta') {
     m.ondate = [2]; m.primaOndata = 30;
-    const nc = Math.max(2, Math.ceil(T.caccia * 0.67));   // (regole 81) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
+    const nc = Math.max(2, Math.ceil(T.caccia * (g.d >= 8 ? 0.45 : 0.67)));   // (regole 81) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
     m.eventi = [{ a: 3, tipo: 'scorta', durata: 150, ...(g.nScorta ? { n: g.nScorta } : {}) }, { a: 25, tipo: 'caccia', n: nc }, { a: 75, tipo: 'caccia', n: nc }, { a: 120, tipo: 'caccia', n: nc }];
     m.obiettivi = [{ tipo: 'scorta', vivi: g.vivi || 1 }];
     m.stelle = [{ tipo: 'b17', n: g.nScorta || 3 }, { tipo: 'abbattuti', n: 2 + 3 * nc - 1 }];
@@ -156,7 +156,7 @@ function generaMissione(g) {
     m.stelle = [{ tipo: 'nave', min: 70 }, { tipo: 'tempo', s: T.tempo }];
   } else if (g.tipo === 'misto') {
     // Zero nel cielo e, poco dopo, i bombardieri: bisogna scegliere
-    m.ondate = T.ondate.slice(0, 2); m.eventi = [{ a: 45, tipo: 'incursione', lontano: 2400, bombardieri: T.inc[0], scorta: T.inc[1] }];
+    m.ondate = T.ondate.slice(0, 2); m.eventi = [{ a: 45, tipo: 'incursione', lontano: 3600, bombardieri: T.inc[0], scorta: T.inc[1] }];
     m.obiettivi = [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'integro' }];
   } else if (g.tipo === 'sbarco') {
@@ -336,7 +336,7 @@ function convertiInFlotta(m, c) {
 // mentre gli Zero attaccano; va intercettata prima che sganci. Nelle caccia dalla difficoltà 3 in su ----
 function aggiungiAlti(m) {
   const n = Math.min(9, 3 + Math.floor(m.difficolta / 2));
-  m.eventi = [...m.eventi, { a: 45, tipo: 'incursione', bombardieri: n, scorta: 0, quota: 1500, serrata: 0.55 }];
+  m.eventi = [...m.eventi, { a: 45, tipo: 'incursione', lontano: 3600, bombardieri: n, scorta: 0, quota: 1500, serrata: 0.55 }];
   m.obiettivi = [...m.obiettivi, { tipo: 'bombardieri', n: Math.ceil(n * 0.7) }];
   m.stelle = [{ tipo: 'bombe', max: 4 }, m.stelle[1]];
   m.testo += ` A tight formation of ${n} bombers is climbing to 1500 m behind them: stop it before it reaches the runways.`;

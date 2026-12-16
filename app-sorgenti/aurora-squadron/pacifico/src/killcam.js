@@ -11,6 +11,8 @@ const TIPI = {
   // durata e rallentatore in secondi veri; giro = quanti radianti gira attorno; d = distanza, su = quota sopra il bersaglio
   aereo: { durata: 1.7, lento: 0.22, lentoFino: 1.0, giro: 0.9, d: 62, su: 14, fov: 46, pausa: 18, testo: 'SPLASH ONE', maxD: 900 },
   nave: { durata: 2.8, lento: 0.28, lentoFino: 1.7, giro: 0.8, d: 230, su: 70, fov: 42, pausa: 9, testo: 'SHIP SUNK', maxD: 3500 },
+  // (16/12) la camera segue l'ordigno lanciato (siluro o bombe) fino all'impatto: `arma` = dura finché c'è, poi ancora 1,3 s sul colpo
+  arma: { durata: 9, lento: 0.45, lentoFino: 8, giro: 0.6, d: 34, su: 9, fov: 52, pausa: 5, testo: 'WEAPON AWAY', maxD: 200, arma: 1 },
   portaerei: { durata: 3.4, lento: 0.25, lentoFino: 2.2, giro: 0.9, d: 300, su: 90, fov: 42, pausa: 9, testo: 'CARRIER SUNK', maxD: 4500 },
 };
 
@@ -29,7 +31,7 @@ export function creaKillCam({ scena, radice, testo }) {
   }
 
   // bersaglio: un oggetto con x, y, z che la simulazione continua a muovere (un aereo che cade), o un punto fermo
-  function proponi(tipo, bersaglio, partita, tempo, { replay = false, colpitoDa = 0, scuola = false } = {}) {
+  function proponi(tipo, bersaglio, partita, tempo, { replay = false, colpitoDa = 0, scuola = false, finito = null, testoCam = '' } = {}) {
     const T = TIPI[tipo];
     if (!acceso || c || !T || menoMoto.matches || scuola || !bersaglio) return false;
     if (partita.finitoAl >= 0 || partita.passo < 600) return false;          // niente alla fine del volo né subito dopo il via
@@ -39,8 +41,8 @@ export function creaKillCam({ scena, radice, testo }) {
     if (dx * dx + dy * dy + dz * dz > T.maxD * T.maxD) return false;
     // da che parte si gira: dal lato del giocatore, così nell'inquadratura c'è anche il suo traccianti
     const l = Math.hypot(dx, dz) || 1;
-    c = { T, b: bersaglio, t: 0, a0: Math.atan2(-dx / l, dz / l), verso: (partita.passo & 1) ? 1 : -1, ox: bersaglio.x, oy: bersaglio.y, oz: bersaglio.z, k: T.lento };
-    testo.textContent = T.testo;
+    c = { T, b: bersaglio, t: 0, a0: Math.atan2(-dx / l, dz / l), verso: (partita.passo & 1) ? 1 : -1, finito, chiuso: -1, ox: bersaglio.x, oy: bersaglio.y, oz: bersaglio.z, k: T.lento };
+    testo.textContent = testoCam || T.testo;
     radice.hidden = false; void radice.offsetWidth; radice.classList.add('dentro');
     metti();
     return true;
@@ -49,7 +51,7 @@ export function creaKillCam({ scena, radice, testo }) {
   function metti() {
     const { T, b } = c;
     // il bersaglio che cade e sparisce (y < -10) si lascia dov'era
-    if (b.vivo !== undefined && b.y > -10) { c.ox = b.x; c.oy = b.y; c.oz = b.z; }
+    if (T.arma || (b.vivo !== undefined && b.y > -10)) { c.ox = b.x; c.oy = b.y; c.oz = b.z; }
     const f = Math.min(1, c.t / T.durata), ang = c.a0 + c.verso * T.giro * (f * f * (3 - 2 * f) - 0.5);
     const d = T.d * (1.1 - 0.25 * f);
     pos[0] = c.ox + Math.sin(ang) * d; pos[2] = c.oz - Math.cos(ang) * d;
@@ -63,8 +65,9 @@ export function creaKillCam({ scena, radice, testo }) {
     if (!c) return 1;
     c.t += dt;
     const { T } = c;
-    if (c.t >= T.durata) { ferma(); ultima = tempo; return 1; }
-    c.k = c.t < T.lentoFino ? T.lento : T.lento + (1 - T.lento) * (c.t - T.lentoFino) / (T.durata - T.lentoFino);
+    if (T.arma && c.chiuso < 0 && c.finito && c.finito()) c.chiuso = c.t + 1.3;   // l'ordigno è arrivato: ancora un attimo sull'impatto
+    if (c.t >= T.durata || (c.chiuso >= 0 && c.t >= c.chiuso)) { ferma(); ultima = tempo; return 1; }
+    c.k = T.arma ? T.lento : c.t < T.lentoFino ? T.lento : T.lento + (1 - T.lento) * (c.t - T.lentoFino) / (T.durata - T.lentoFino);
     metti();
     return c.k;
   }

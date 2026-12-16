@@ -12,6 +12,7 @@ import './stile.css';
 import './stile-40.css';   // (16/12) la veste anni '40, dopo lo stile di base
 import { nuovaPartita, passo, assi, improntaStato, PASSO, HZ, REGOLE, MANOVRE, TASTO, MODALITA, CARBURANTE, MUNIZIONI, serveBase, baseVicina } from './sim/volo.js';
 import { amica } from './squadre.js';
+import { collegaImpostazioni } from './impostazioni40.js';
 import { creaScena, QUALITA } from './scena.js';
 import { creaScala, REGOLE_SCALA } from './scala.js';
 import { creaComandi } from './comandi.js';
@@ -175,6 +176,7 @@ opz.facile = pref.facile ?? true;
 opz.inverti = pref.inverti ?? false;
 $('o-facile').checked = opz.facile; $('o-inverti').checked = opz.inverti;
 $('o-qualita').value = qualita;
+collegaImpostazioni({ QUALITA, ora: () => qualita, fps: () => fpsUltimo });
 // (15/12, D9 di Davide: «non voglio altri pulsanti, mettilo come impostazione: facile, media, difficile») L'AIUTO ALLA MIRA
 // è un'impostazione sola a tre livelli, che prende il posto di «Auto fire» e di «Level Easy/Hard»:
 //   facile     fuoco automatico + le linee guida della traiettoria (le disegna la scena, grafica/segni.js)
@@ -316,6 +318,7 @@ const suoni = creaSuoni();
 // (15/12) i suoni registrati del volo (audio/gioco.js): si scaricano dopo il trailer (vedi ciclo); fino ad allora, o se
 // non arrivano, suonano i vecchi suoni fatti in codice di suoni.js
 const audio = creaAudioGioco(suoni);
+const tosseDelMotore = () => { audio.tosse(); scena.scossaScoppio(0.3 * SCOSSA[scossa], 0.3, 0.22 * SCOSSA[scossa], 0.3); if (SCOSSA[scossa]) comandi.vibra(0.35, 70); };
 const tosseMotore = creaTosse();   // (16/12) quando tossisce il motore del giocatore colpito (grafica/danni-aereo.js)
 let audioChiesto = false, dtAudio = 0;
 let ultimiTasti = 0;   // (16/12) i bit dell'ultimo comando: manetta e freni per l'audio del motore e delle gomme
@@ -1743,6 +1746,14 @@ function proponiKillCam(tipo) {
   if (killcam.proponi(tipo, b, partita, tempo, { replay: !!rivedendo, colpitoDa: colpitoOra, scuola: !!partita.scuola })) document.body.classList.add('killcam');
 }
 
+// (16/12) la camera dell'arma: lanciato un siluro, o una bomba con una nave nemica davanti, segue l'ordigno fino all'impatto
+function camArma() {
+  const s = partita, o = s.ordigni[s.ordigni.length - 1];
+  if (!o || modo !== 'volo' || epilogo || montaggio || !(o.t === 0 || o.t === 1 || o.t === 4)) return;
+  const siluro = !!s.siluroCarico, n = naveVicina(s, true);
+  if (!n || (n.x - s.pos[0]) ** 2 + (n.z - s.pos[2]) ** 2 > 3000 * 3000) return;
+  if (killcam.proponi('arma', o, s, tempo, { replay: !!rivedendo, colpitoDa: colpitoOra, scuola: !!s.scuola, finito: () => !s.ordigni.includes(o), testoCam: siluro ? 'TORPEDO AWAY' : 'BOMBS AWAY' })) document.body.classList.add('killcam');
+}
 function consumaEventi() {
   const k = SCOSSA[scossa];
   flakVisto = false;
@@ -1826,6 +1837,8 @@ function consumaEventi() {
     else if (e === 'scoppio') { if (!reg) suoni.esplosione(0.5); if (colpoNostro) radio.di('colpoNostro', tempo); }
     // (16/12) fuoco al motore, lancio col paracadute, recupero (sim/emergenza.js)
     else if (e === 'fuoco') { radio.di('fuoco', tempo); messaggio('ENGINE FIRE! DIVE TO PUT IT OUT, OR BAIL OUT (J)', 4); comandi.vibra(0.8, 200); scena.scuoti(k * 0.5); }
+    else if (e === 'tosse') { if (audio.pronto()) tosseDelMotore(); }
+    else if (e === 'ammaraggio') { radio.di('ammaraggio', tempo); if (!reg) suoni.schianto(); scena.ammaraggio(partita.pos); scena.scuoti(k * 0.6); comandi.vibra(0.8, 250); messaggio('DITCHED · WAIT FOR PICKUP', 3.5); }
     else if (e === 'fuocoSpento') { radio.di('fuocoSpento', tempo); messaggio('FIRE OUT', 2.5); }
     else if (e === 'saltoBasso') messaggio('TOO LOW TO BAIL OUT', 2.5);
     else if (e === 'salto') {
@@ -1862,6 +1875,7 @@ function consumaEventi() {
     if (e === 'abbattuto') { radio.di('abbattuto', tempo); proponiKillCam('aereo'); }   // uno su tre, lo decide radio.js
     else if (e === 'affondata' || e === 'affondataPortaerei') proponiKillCam(e === 'affondata' ? 'nave' : 'portaerei');
     else if (e === 'bomba' && propria) radio.di('sgancio', tempo);
+    if (e === 'bomba' && propria) camArma();
     else if (e === 'bomba') { const b = partita.lampi.findLast?.(l => l.tipo === 'bomba'); radio.di('bomba', tempo, b && { x: b.x, y: b.y + 30, z: b.z, testo: tx('UNDER ATTACK') }); }
     else if (e === 'colpito' && partita.salute < 35) radio.di('fumo', tempo);
     else if (e === 'colpito' && partita.salute < 80) radio.di('colpito', tempo);
@@ -1876,9 +1890,8 @@ function consumaEventi() {
   const spinta = Math.max(0, Math.min(1, (partita.vel - REGOLE.velMin) / (REGOLE.velMax - REGOLE.velMin)));   // a terra la velocità scende sotto la minima in volo
   const acceso = modo === 'volo' && !attesa && partita.passo >= partita.fermoFino;
   // (16/12) il motore colpito tossisce ogni tanto: il suono, uno scossone leggero dello schermo e un colpetto al telefono
-  if (tosseMotore(partita.salute, tempo, acceso && audio.pronto())) {
-    audio.tosse(); scena.scossaScoppio(0.3 * SCOSSA[scossa], 0.3, 0.22 * SCOSSA[scossa], 0.3); if (SCOSSA[scossa]) comandi.vibra(0.35, 70);
-  }
+  // (16/12) col motore guastato dalla simulazione (partita.motore) la tosse arriva dall'evento 'tosse' (è lei che toglie potenza); senza, a caso
+  if (!partita.motore && tosseMotore(partita.salute, tempo, acceso && audio.pronto())) tosseDelMotore();
   // (15/12) motori, vento, aerei vicini e musica che segue l'azione: audio/gioco.js; il motore fatto in codice tace
   if (audio.pronto() && modo === 'volo' && !attesa) { suoni.motore(spinta, false); audio.fonteSoccorso(scena.soccorso()); audio.aggiorna(partita, scena.vista(), scena.visuale(), acceso, spinta, dtAudio, ultimiTasti); }
   else { suoni.motore(spinta, acceso && !audio.pronto()); audio.zitto(); }

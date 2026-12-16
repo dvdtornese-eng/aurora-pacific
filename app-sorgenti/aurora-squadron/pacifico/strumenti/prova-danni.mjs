@@ -1,6 +1,7 @@
 // Prova dei danni all'ala del giocatore (16/12): `node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-danni.mjs`
 import { nuovaPartita, passo, improntaStato } from '../src/sim/volo.js';
 import { ferisci } from '../src/sim/nemici.js';
+import { quotaSolida, quotaSuolo } from '../src/sim/mondo.js';
 
 let errori = 0;
 const ok = (c, m) => { console.log(`  ${c ? 'ok' : 'ERRORE'}: ${m}`); if (!c) errori++; };
@@ -78,5 +79,38 @@ const incendia = () => { const s = nuovaPartita(1, 'dogfight'); s.difficile = 1;
   ok(!f.salto.morto && !f.salto.fine, 'facile: il pilota resta invulnerabile');
   vola2(d, 200, 8 | 64);
   ok(!d.salto && d.salute === 100, 'dopo il colpo ricompare in volo');
+}
+// motore guasto, comandi più pigri, ammaraggio di fortuna
+{
+  const sano = nuovaPartita(1, 'dogfight'), glic = nuovaPartita(1, 'dogfight'), olio = nuovaPartita(1, 'dogfight');
+  for (const s of [sano, glic, olio]) { vola2(s, 20); s.pos[1] = 1500; }
+  glic.motore = 1; glic.salute = 30; olio.motore = 2; olio.salute = 30;
+  let tosse = 0, vmin = 1e9; const vg = []; 
+  for (let i = 0; i < 1200; i++) { for (const s of [sano, glic, olio]) { passo(s, { sx: 0, sy: 0, b: 8 | 64 | 1 }); } tosse += olio.eventi.filter(e => e === 'tosse').length; vmin = Math.min(vmin, olio.vel); for (const s of [sano, glic, olio]) { s.eventi.length = 0; s.salute = 30; s.pos[1] = 1500; } }
+  ok(glic.vel < sano.vel - 5, `glicole: tira meno (${glic.vel.toFixed(0)} contro ${sano.vel.toFixed(0)} m/s col turbo)`);
+  ok(tosse >= 3 && vmin < sano.vel - 8, `olio: perde colpi (${tosse} tosse in 20 s, velocità minima ${vmin.toFixed(0)})`);
+  const a = nuovaPartita(1, 'dogfight'), b2 = nuovaPartita(1, 'dogfight'); vola2(a, 20); vola2(b2, 20); a.salute = 20; a.invulnerabileFino = 0;
+  vola2(a, 40, 8 | 64); vola2(b2, 40, 8 | 64);
+  const prima = (s, sy) => { for (let i = 0; i < 30; i++) passo(s, { sx: 0, sy, b: 8 | 64 }); s.eventi.length = 0; return Math.asin(Math.max(-1, Math.min(1, s.dir[1]))); };
+  const aa = prima(a, 1) + prima(a, 1), bb = prima(b2, 1) + prima(b2, 1);
+  ok(aa < bb * 0.95, `con la cellula malconcia la cabrata è più lenta (${aa.toFixed(3)} contro ${bb.toFixed(3)} rad)`);
+  // ammaraggio: si cerca un punto di mare, si mette l'aereo a 1 m dall'acqua, piano e sotto la crociera
+  const prova = (malconcio, scendi) => {
+    const s = nuovaPartita(1, 'dogfight'); vola2(s, 20);
+    let x = 0, z = 0, ok2 = false;
+    for (let r = 100; r < 9000 && !ok2; r += 100) for (let k = 0; k < 16 && !ok2; k++) { x = s.pos[0] + Math.cos(k * 0.39) * r; z = s.pos[2] + Math.sin(k * 0.39) * r; if (quotaSuolo(s.terreno, x, z) < -3) ok2 = true; }
+    if (!ok2) return null;
+    if (malconcio) { s.motore = 1; s.salute = 30; s.invulnerabileFino = 1e9; s.guastoDeciso = 1; }
+    s.pos[0] = x; s.pos[2] = z; s.vel = s.P.velCrociera * 0.8;
+    // piano: a 1 m dall'acqua a muso livellato; ripido: da 500 m, stick a picchiare
+    s.pos[1] = quotaSolida(s.terreno, x, z) + (scendi ? 500 : 1);
+    let amm = 0, sch = 0;
+    for (let i = 0; i < 5000; i++) { passo(s, { sx: 0, sy: scendi && s.dir[1] > -0.5 ? -1 : 0, b: 8 | 64 }); amm += s.eventi.filter(e => e === 'ammaraggio').length; sch += s.eventi.filter(e => e === 'schianto').length; s.eventi.length = 0; if (amm || sch) break; s.salute = malconcio ? 30 : s.salute; }
+    return { amm, sch, s };
+  };
+  const m1 = prova(true, 0), m2 = prova(false, 0), m3 = prova(true, 1);
+  ok(m1 && m1.amm === 1 && m1.sch === 0, 'ammaraggio: aereo malconcio, piano, sul mare: si posa e lo recuperano');
+  ok(m2 && m2.sch === 1 && m2.amm === 0, 'aereo sano sul mare: schianto come prima');
+  ok(m3 && m3.sch === 1 && m3.amm === 0, 'malconcio ma in picchiata ripida: schianto');
 }
 process.exit(errori ? 1 : 0);
