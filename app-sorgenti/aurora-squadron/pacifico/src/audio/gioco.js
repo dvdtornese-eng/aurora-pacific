@@ -93,7 +93,25 @@ const PROFILO = {
   f4u: { tono: 0.9, sub: 1.3, chiaro: 0.85, galoppo: 1.5 },                         // R-2800 «grosso»
   p47: { tono: 0.86, sub: 1.4, chiaro: 0.8, galoppo: 1.4, turbina: 1 },             // R-2800 e turbocompressore
   a6m: { tono: 1.22, sub: 0.55, chiaro: 1.2, galoppo: 1.1 },                        // Sakae: radiale piccolo, più acuto e leggero
+  tbf: { tono: 0.88, sub: 1.25, chiaro: 0.88, galoppo: 1.35 },                      // R-2600 Cyclone, pesante: siluratore
+  sbd: { tono: 0.98, sub: 0.95, chiaro: 0.95, galoppo: 1.15 },                      // R-1820 Cyclone, medio
+  jfight: { tono: 1.12, sub: 0.7, chiaro: 1.12, galoppo: 1.05 },                    // caccia giapponese leggero
 };
+// (16/12) le armi del giocatore per aereo: mm (calibro: 12,7 = .50, 7,7), cannone = ogni n-esimo colpo è un 20 mm, pesante = più bocche da fuoco (più colpo sotto)
+const ARMA = {
+  a6m: { mm: 7.7, cannone: 3 },       // due 7,7 mm sul cofano e due cannoni da 20 mm nelle ali
+  jfight: { mm: 7.7 },
+  f4u: { mm: 12.7, pesante: 1.15 },   // sei .50
+  p47: { mm: 12.7, pesante: 1.3 },    // otto .50
+  p51: { mm: 12.7 }, p38: { mm: 12.7, cannone: 4 },   // quattro .50 e un 20 mm sul muso
+  sbd: { mm: 12.7 }, tbf: { mm: 12.7 },
+};
+// (16/12) gli altri aerei: motori per modello (g3m bimotore, b5n/d3a un radiale d'attacco), con distanza di ascolto e volume
+const MOTORE_NEMICO = {
+  caccia: { lontano: 1400, ref: 70, g: 'zero' }, bombardiere: { lontano: 2600, ref: 220, g: 'bombardiere' },
+  bimotore: { lontano: 2200, ref: 150, g: 'bimotore' }, attacco: { lontano: 1700, ref: 90, g: 'attacco' },
+};
+const tipoMotore = (a, tipo) => a.m === 'g3m' ? 'bimotore' : (a.m === 'b5n' || a.m === 'd3a') ? 'attacco' : tipo;
 const PROFILO_BASE = { tono: 1, sub: 1, chiaro: 1, galoppo: 1 };
 // i tre suoni dei gruppi di voci: quante insieme al massimo (oltre, la più vecchia sfuma)
 const VOCI = { armi: 12, nemici: 14, scoppi: 12, colpi: 6, passaggi: 2, radio: 2, ambiente: 4 };
@@ -101,7 +119,7 @@ const VOCI = { armi: 12, nemici: 14, scoppi: 12, colpi: 6, passaggi: 2, radio: 2
 const G = {
   sparo: 0.5, ruggito: 0.26, coda: 0.42,
   motore: 0.56, abitacolo: 0.3, vento: 0.34, picchiata: 0.32,
-  zero: 0.55, bombardiere: 0.7, passaggio: 0.85,
+  zero: 0.55, bombardiere: 0.7, bimotore: 0.62, attacco: 0.52, passaggio: 0.85,
   flak: 1.9, esplosione: 1.0, boato: 0.75, tuffo: 0.8, nave: 1.2,
   nemico: 0.5, contraerea: 0.62, raffica: 0.45, cannone: 0.16,
   centro: 0.3, colpito: 0.85, metallo: 0.4, radio: 0.16, sirena: 0.7, allarme: 0.2, mayday: 0.5,
@@ -207,6 +225,9 @@ export function creaAudioGioco(suoni) {
       { tipo: 'caccia', squadra: 'G', a: anello(buf.motori, M.radiale.ciclo, fuori, 0, true), tono: 1.24, chi: null },
       { tipo: 'caccia', squadra: 'U', a: anello(buf.motori, M.merlinBasso.ciclo, fuori, 0, true), tono: 1.0, chi: null },
       { tipo: 'bombardiere', squadra: '*', a: anello(buf.motori, M.quadrimotore.ciclo, fuori, 0, true), tono: 1.0, chi: null },
+      // (16/12) il bimotore G3M (radiale più grave) e l'aerosilurante/bombardiere in picchiata B5N/D3A (un radiale, più basso dei caccia)
+      { tipo: 'bimotore', squadra: '*', a: anello(buf.motori, M.radiale.ciclo, fuori, 0, true), tono: 0.8, chi: null },
+      { tipo: 'attacco', squadra: '*', a: anello(buf.motori, M.radiale.ciclo, fuori, 0, true), tono: 0.93, chi: null },
     ];
     // (16/12) le acustiche dei luoghi: il rombo grave della portaerei (macchine e ponte, posto sulla nave) e la risacca sulla barriera
     // (rumore con la sua onda di 6 s, posto sul punto della cresta più vicino). Anelli 3D che aggiorna luoghi()
@@ -429,14 +450,25 @@ export function creaAudioGioco(suoni) {
   }
 
   // ---- le .50 del giocatore ----
-  function sparo(passo) {
+  let armaRate = 1;   // il tono del ruggito della raffica col calibro dell'aereo
+  function sparo(passo, aereo) {
     const t = istante(passo);
+    const A = ARMA[aereo] || ARMA.p51, leggera = A.mm < 10;
     const [b, da, du] = pezzoBanca('armi', 'mg');
     lato = -lato;
     if (traccia) traccia.push(t);
-    suona(b, da, du, { quando: t, g: G.sparo * (0.86 + Math.random() * 0.14), rate: 0.95 + Math.random() * 0.1, pan: 0.13 * lato, gruppo: 'armi', uscita: mix, eco: 0.08 });
+    armaRate = leggera ? 1.22 : 1;
+    // 7,7 mm: colpo più acuto e leggero; .50: pieno, e più bocche da fuoco (f4u, p47) un po' più forti
+    suona(b, da, du, { quando: t, g: G.sparo * (leggera ? 0.7 : 1) * (A.pesante || 1) * (0.86 + Math.random() * 0.14), rate: (leggera ? 1.22 : 0.95) + Math.random() * 0.1, pan: 0.13 * lato, gruppo: 'armi', uscita: mix, eco: 0.08 });
     // il pugno di ogni colpo: un tonfo breve sotto lo schiocco (il tono cambia un filo a ogni colpo: non è una macchina)
-    peso.tonfo(t, { f0: 165 + Math.random() * 40, f1: 62, dur: 0.075, g: 0.3, pan: 0.1 * lato, armonica: 0 });
+    peso.tonfo(t, { f0: (leggera ? 215 : 165) + Math.random() * 40, f1: 62, dur: leggera ? 0.055 : 0.075, g: (leggera ? 0.17 : 0.3) * (A.pesante || 1), pan: 0.1 * lato, armonica: 0 });
+    // il cannone da 20 mm: ogni n-esimo colpo un botto più lento e profondo (il campione dell'antiaerea, più grave), col suo pugno
+    if (A.cannone && (colpiRaffica % A.cannone) === 0) {
+      const [bc, dc, duc] = pezzoBanca('armi', 'aa');
+      suona(bc, dc, duc, { quando: t, g: G.sparo * 0.95, rate: 0.8 + Math.random() * 0.06, pan: -0.25 * lato, gruppo: 'armi', uscita: mix, eco: 0.14 });
+      peso.tonfo(t, { f0: 105, f1: 38, dur: 0.14, g: 0.45, pan: -0.15 * lato, armonica: 0.2, eco: 0.1 });
+      peso.schiocco(t, { f: 1500, q: 0.9, dur: 0.035, g: 0.18, pan: -0.25 * lato });
+    }
     if (t - ultimoSparo > 0.2) colpiRaffica = 0;
     colpiRaffica++; ultimoSparo = t; ultimaAzione = t;
   }
@@ -445,6 +477,7 @@ export function creaAudioGioco(suoni) {
     const adesso = ctx.currentTime;
     const spara = ultimoSparo > 0 && adesso < ultimoSparo + 0.1;
     porta(anelli.ruggito.g.gain, spara && colpiRaffica >= 2 ? G.ruggito : 0, spara ? 0.04 : 0.06);
+    porta(anelli.ruggito.src.playbackRate, armaRate, 0.1);
     if (!spara && colpiRaffica >= 3 && adesso > ultimoSparo + 0.02) {
       const c = BANCA.armi.voci.coda;
       // la coda comincia col suo ultimo colpo: si salta lo schiocco e si entra nel rimbombo
@@ -552,12 +585,14 @@ export function creaAudioGioco(suoni) {
   // un evento della simulazione (gli stessi di partita.eventi): true se l'ha suonato, false se tocca al sintetizzatore
   function evento(e, partita, passo, n) {
     switch (e) {
-      case 'sparo': sparo(passo); return true;
+      case 'sparo': sparo(passo, partita.aereo); return true;
       case 'sparoNemico': {
         const c = doveColpo(partita, 0, n.sparoNemico++);
         if (!c) return true;
-        const [b, da, du] = pezzoBanca('armi', 'mg');
-        const v = nelMondo(b, da, du, c.x, c.y, c.z, { ref: 40, g: G.nemico, rate: 1.16 + Math.random() * 0.12, gruppo: 'nemici', eco: 0.12 });
+        // lo Zero spara 7,7 mm acuti e, ogni quarto colpo, un 20 mm più lento e profondo
+        const cannone = (n.sparoNemico % 4) === 0;
+        const [b, da, du] = pezzoBanca('armi', cannone ? 'aa' : 'mg');
+        const v = nelMondo(b, da, du, c.x, c.y, c.z, { ref: cannone ? 55 : 40, g: cannone ? G.nemico * 1.25 : G.nemico, rate: cannone ? 0.84 + Math.random() * 0.06 : 1.16 + Math.random() * 0.12, gruppo: 'nemici', eco: 0.12 });
         const dn = Math.hypot(c.x - L.x, c.y - L.y, c.z - L.z) || 1;
         if (dn < 600) peso.tonfo(ctx.currentTime + LATENZA + dn / SUONO, { f0: 150 + Math.random() * 40, f1: 60, dur: 0.07, g: 0.22 * att(dn, 40), pan: (((c.x - L.x) * L.rx + (c.y - L.y) * L.ry + (c.z - L.z) * L.rz) / dn) * 0.7, armonica: 0 });
         if (v && Math.hypot(c.x - L.x, c.y - L.y, c.z - L.z) < 400) ultimaAzione = ctx.currentTime;
@@ -913,7 +948,7 @@ export function creaAudioGioco(suoni) {
       const dx = a.x - L.x, dy = a.y - L.y, dz = a.z - L.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       // i motori dei più vicini
       nemiciAnelli.forEach((slot, i) => {
-        if (slot.tipo !== tipo || (slot.squadra !== '*' && slot.squadra !== sq)) return;
+        if (slot.tipo !== tipoMotore(a, tipo) || (slot.squadra !== '*' && slot.squadra !== sq)) return;
         // il secondo slot giapponese prende il secondo più vicino
         if (d < migliori[i].d && !migliori.some((m, j) => j < i && m.a === a)) migliori[i] = { a, d };
       });
@@ -945,7 +980,8 @@ export function creaAudioGioco(suoni) {
     nemiciAnelli.forEach((slot, i) => {
       const { a, d } = migliori[i];
       const A = slot.a;
-      const lontano = slot.tipo === 'bombardiere' ? 2600 : 1400;
+      const MN = MOTORE_NEMICO[slot.tipo];
+      const lontano = MN.lontano;
       if (!a || d > lontano) { porta(A.g.gain, 0, 0.3); slot.chi = null; return; }
       const ux = (a.x - L.x) / (d || 1), uy = (a.y - L.y) / (d || 1), uz = (a.z - L.z) / (d || 1);
       _u[0] = ux; _u[1] = uy; _u[2] = uz;
@@ -953,8 +989,8 @@ export function creaAudioGioco(suoni) {
       const vs = (a.fx || 0) * v * ux + (a.fy || 0) * v * uy + (a.fz || 0) * v * uz;
       const vl = L.vx * ux + L.vy * uy + L.vz * uz;
       const doppler = lim((SUONO + vl) / (SUONO + vs), 0.7, 1.45);
-      const ref = slot.tipo === 'bombardiere' ? 220 : 70;
-      const g = (slot.tipo === 'bombardiere' ? G.bombardiere : G.zero) * att(d, ref) * (acceso ? 1 : 0.6);
+      const ref = MN.ref;
+      const g = G[MN.g] * att(d, ref) * (acceso ? 1 : 0.6);
       const cambio = slot.chi !== (a.id ?? a);
       slot.chi = a.id ?? a;
       porta(A.g.gain, g, cambio ? 0.25 : 0.06);

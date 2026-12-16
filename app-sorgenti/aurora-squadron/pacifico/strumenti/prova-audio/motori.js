@@ -8,8 +8,8 @@
 import { creaAudioGioco, COMPRESSORE, LIMITATORE, dinamica } from '../../src/audio/gioco.js';
 import { TASTO } from '../../src/sim/volo.js';
 
-const SR = 48000, Q = 128, HZ = 60, DURATA = 54;
-export const TRATTI = [['p51', 0, 9], ['p38', 9, 18], ['f4u', 18, 27], ['p47', 27, 36], ['a6m', 36, 45], ['f4u-cabina-ponte', 45, 54]];
+const SR = 48000, Q = 128, HZ = 60, DURATA = 90;
+export const TRATTI = [['p51', 0, 9], ['p38', 9, 18], ['f4u', 18, 27], ['p47', 27, 36], ['a6m', 36, 45], ['tbf', 45, 54], ['sbd', 54, 63], ['jfight', 63, 72], ['g3m', 72, 78], ['b5n', 78, 84], ['b17', 84, 90]];
 
 function conSeme(a) {
   return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -19,24 +19,27 @@ const pausa = ms => new Promise(ok => veroTimeout(ok, ms));
 
 // i motori a confronto: per ogni aereo 9 s: 3 s al minimo sul ponte (fermo, vista da dietro), 3 s in crociera da fuori, 3 s in crociera dalla cabina.
 // L'ultimo tratto: il Corsair al minimo e poi a tutto gas, dalla cabina. Nessuna simulazione: la partita finta ha solo ciò che l'audio legge.
-const ORDINE = ['p51', 'p38', 'f4u', 'p47', 'a6m'];
+const ORDINE = ['p51', 'p38', 'f4u', 'p47', 'a6m', 'tbf', 'sbd', 'jfight'];
+const PASSANTI = ['g3m', 'b5n', 'b17'];   // 6 s ciascuno: passano da sinistra a destra a 160 m davanti, a 70 m/s
 function creaVolo() {
   const s = { passo: 0, pos: [0, 900, 0], dir: [0, 0, -1], vel: 0, aereo: 'p51', rulla: 1, hR: 0, suolo: 0, salute: 100, eventi: [], terreno: null };
-  const w = { s, eventi: [], b: 0, prossimo: 0, cabina: false, tosse: false, spinta: 0 };
+  const w = { s, eventi: [], b: 0, prossimo: 0, cabina: false, tosse: false, spinta: 0, stormo: [] };
   w.passo = () => {
     s.passo++;
     const t = s.passo / HZ, k = Math.floor(t / 9), r = t - k * 9;
-    if (k < 5) {
+    w.stormo = [];
+    if (t < 72) {
       s.aereo = ORDINE[k];
       if (r < 3) { s.rulla = 1; s.vel = 0; s.hR = 0; w.cabina = false; w.spinta = 0; w.b = 0; }
       else { s.rulla = 0; s.vel = 62; s.hR = 9; w.cabina = r >= 6; w.spinta = (62 - 24) / (160 - 24); w.b = 0; }
     } else {
-      s.aereo = 'f4u'; w.cabina = true;
-      if (r < 4) { s.rulla = 1; s.vel = 0; s.hR = 0; w.spinta = 0; w.b = 0; } else { s.rulla = 1; s.vel = 30; s.hR = 0; w.spinta = 0.04; w.b = TASTO.TURBO; }
+      s.aereo = 'p51'; s.rulla = 0; s.vel = 62; s.hR = 9; w.cabina = false; w.spinta = (62 - 24) / (160 - 24); w.b = 0;
+      const j = Math.floor((t - 72) / 6), rr = (t - 72) - j * 6;
+      w.stormo = [{ id: j, vivo: true, x: -210 + 70 * rr, y: 910, z: -160, vel: 70, fx: 1, fy: 0, fz: 0, m: PASSANTI[j], squadra: 0, ruolo: j === 2 ? 1 : 0 }];
     }
   };
   w.vistaAudio = () => ({ passo: s.passo, pos: s.pos, dir: s.dir, vel: s.vel, aereo: s.aereo, rulla: s.rulla, hR: s.hR, suolo: 0, salute: 100,
-    zeri: [], stormo: [], navi: [], mezzi: [], colpiNemici: [], lampi: [], terreno: null, eventi: [] });
+    zeri: [], stormo: w.stormo, navi: [], mezzi: [], colpiNemici: [], lampi: [], terreno: null, eventi: [] });
   // la camera di dietro: 12 m dietro e 3 sopra, guarda avanti
   const el = new Float32Array(16);
   w.camera = () => {
