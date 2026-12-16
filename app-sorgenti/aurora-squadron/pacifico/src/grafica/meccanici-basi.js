@@ -58,7 +58,7 @@ export function creaMeccanici(mondo, partita, q = {}) {
   gruppo.userData = { aggiorna() {}, quanti: () => 0 };
   if (SPENTO) return gruppo;
   const P = piantaBasi(mondo, partita);
-  const MAX = q.piante >= 2000 ? 24 : q.piante >= 1000 ? 15 : 9;   // aerei seguiti (tre uomini l'uno)
+  const MAX = q.piante >= 2000 ? 24 : q.piante >= 1000 ? 12 : 8;   // aerei seguiti (tre uomini l'uno)
   const suolo = (x, z) => quotaSuolo(mondo, x, z);
   const lavoro = [], fisse = [];
   partita.aTerra.slice(0, MAX).forEach((a, ia) => {
@@ -77,7 +77,7 @@ export function creaMeccanici(mondo, partita, q = {}) {
     fisse.push(...tubo([a.x + 3.2, a.z + 9.2], [a.x + 1.1, a.z + 7.6], suolo));
   });
   if (!lavoro.length) return gruppo;
-  const uomo = uomoGeometria({ tinta: 1, pantaloni: [0.3, 0.3, 0.24], leggero: true });
+  const uomo = uomoGeometria({ tinta: 1, pantaloni: [0.3, 0.3, 0.24], leggero: true, senzaVolto: true });
   const mat = materialeUomini();
   const im = new THREE.InstancedMesh(uomo, mat, lavoro.length);
   const moto = new THREE.InstancedBufferAttribute(new Float32Array(lavoro.length * 2), 2); uomo.setAttribute('moto', moto);

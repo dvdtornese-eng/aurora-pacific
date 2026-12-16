@@ -48,7 +48,7 @@ function braccio(manica, tinta, guanto, o = 0) {
 
 // L'uomo intero. opzioni: maglia [r,g,b] (con tinta: 1 il colore lo mette l'istanza), pantaloni, elmo [r,g,b] o null (capelli),
 // occhialoni (sull'elmo), braccia [sinistro, destro]: quali mettere (le altre le attacca chi le vuole muovere: `bracciaUomo`)
-export function uomoGeometria({ maglia = [0.9, 0.9, 0.9], tinta = 0, pantaloni = [0.3, 0.3, 0.24], elmo = null, occhialoni = false, braccia = [true, true], guanti = null, leggero = false } = {}) {
+export function uomoGeometria({ maglia = [0.9, 0.9, 0.9], tinta = 0, pantaloni = [0.3, 0.3, 0.24], elmo = null, occhialoni = false, braccia = [true, true], guanti = null, leggero = false, senzaVolto = false } = {}) {
   RID = leggero ? 0.6 : 1;
   const el = elmo || maglia, tel = elmo ? 0 : tinta, mano = guanti || PELLE, p = [];
   for (const l of [-1, 1]) {
@@ -66,8 +66,9 @@ export function uomoGeometria({ maglia = [0.9, 0.9, 0.9], tinta = 0, pantaloni =
     colora(new THREE.CylinderGeometry(0.2, 0.158, 0.56, Math.max(6, Math.round(10 * RID)), 1).scale(1, 1, 0.62).translate(0, 1.18, 0), maglia, tinta),   // busto
     tubo([0, 1.43, 0], [0, 1.495, -0.005], 0.082, 0.066, maglia, tinta, 8),                              // colletto
     tubo([0, 1.42, 0], [0, 1.52, -0.01], 0.056, 0.05, PELLE, 0, 7),                                      // collo
-    ovale([0, 1.62, -0.005], 0.085, 0.108, 0.098, PELLE, 0, 9, 7),                                       // testa
-    ovale([0, 1.595, -0.098], 0.016, 0.022, 0.028, PELLE, 0, 5, 4),                                       // naso
+    ovale([0, 1.62, -0.005], 0.085, 0.108, 0.098, PELLE, 0, 9, 7));                                       // testa
+  // (16/12) senzaVolto: per chi si vede solo da lontano (meccanici delle basi) niente naso, occhi, bocca, mento, sopracciglia e orecchie
+  if (!senzaVolto) p.push(ovale([0, 1.595, -0.098], 0.016, 0.022, 0.028, PELLE, 0, 5, 4),                                       // naso
     ovale([-0.034, 1.628, -0.088], 0.017, 0.01, 0.01, BIANCO, 0, 5, 3), ovale([0.034, 1.628, -0.088], 0.017, 0.01, 0.01, BIANCO, 0, 5, 3),
     ovale([-0.034, 1.628, -0.095], 0.008, 0.008, 0.005, OCCHIALI, 0, 4, 3), ovale([0.034, 1.628, -0.095], 0.008, 0.008, 0.005, OCCHIALI, 0, 4, 3),   // occhi
     ovale([0, 1.562, -0.083], 0.024, 0.005, 0.01, LABBRA, 0, 6, 3),                                       // bocca

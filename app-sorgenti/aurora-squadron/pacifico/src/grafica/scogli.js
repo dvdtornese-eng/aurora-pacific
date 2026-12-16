@@ -16,7 +16,7 @@ function casuale(seme) {
 
 export function creaScogli(mondo, q = {}) {
   const caso = casuale(1612 * 7 + mondo.seme);
-  const tanti = q.piante >= 2000 ? 1 : q.piante >= 1000 ? 0.7 : 0.45;
+  const tanti = q.piante >= 2000 ? 1 : q.piante >= 1000 ? 0.5 : 0.4;
   const MAX = Math.floor(700 * tanti);
   const g = new THREE.IcosahedronGeometry(1, 0), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {   // ogni vertice un po' spostato (a facce piatte, le facce restano separate: va bene per una roccia)
