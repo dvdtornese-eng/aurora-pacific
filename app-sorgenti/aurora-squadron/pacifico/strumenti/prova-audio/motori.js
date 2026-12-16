@@ -8,8 +8,8 @@
 import { creaAudioGioco, COMPRESSORE, LIMITATORE, dinamica } from '../../src/audio/gioco.js';
 import { TASTO } from '../../src/sim/volo.js';
 
-const SR = 48000, Q = 128, HZ = 60, DURATA = 90;
-export const TRATTI = [['p51', 0, 9], ['p38', 9, 18], ['f4u', 18, 27], ['p47', 27, 36], ['a6m', 36, 45], ['tbf', 45, 54], ['sbd', 54, 63], ['jfight', 63, 72], ['g3m', 72, 78], ['b5n', 78, 84], ['b17', 84, 90]];
+const SR = 48000, Q = 128, HZ = 60, DURATA = 100;
+export const TRATTI = [['p51', 0, 9], ['p38', 9, 18], ['f4u', 18, 27], ['p47', 27, 36], ['a6m', 36, 45], ['tbf', 45, 54], ['sbd', 54, 63], ['jfight', 63, 72], ['g3m', 72, 78], ['b5n', 78, 84], ['b17', 84, 90], ['avvio-f4u', 90, 100]];
 
 function conSeme(a) {
   return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -28,6 +28,8 @@ function creaVolo() {
     s.passo++;
     const t = s.passo / HZ, k = Math.floor(t / 9), r = t - k * 9;
     w.stormo = [];
+    w.acceso = true;
+    if (t >= 90) { s.aereo = 'f4u'; s.rulla = 1; s.vel = 0; s.hR = 0; w.cabina = false; w.spinta = 0; w.b = 0; w.acceso = t >= 91; return; }
     if (t < 72) {
       s.aereo = ORDINE[k];
       if (r < 3) { s.rulla = 1; s.vel = 0; s.hR = 0; w.cabina = false; w.spinta = 0; w.b = 0; }
@@ -87,7 +89,7 @@ async function rendi(modo, { seme = 7, durata = DURATA, senza = [] } = {}) {
       audio.eventi(vistaA, passiEventi);
       suoni.motore(spinta, false);
       if (w.tosse) audio.tosse();
-      audio.aggiorna(vistaA, w.camera(), w.cabina ? 'cabina' : 'dietro', true, spinta, dt || 1 / 60, w.b);
+      audio.aggiorna(vistaA, w.camera(), w.cabina ? 'cabina' : 'dietro', w.acceso, spinta, dt || 1 / 60, w.b);
       passiEventi.length = 0;
     }
     fotogramma();

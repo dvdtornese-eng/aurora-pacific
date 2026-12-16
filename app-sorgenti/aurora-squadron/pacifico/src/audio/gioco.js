@@ -42,6 +42,7 @@ import { MODELLI_BATTAGLIA } from '../sim/battaglia.js';
 import { cielo as cieloDi } from '../sim/sole.js';
 import { creaPonte } from './ponte.js';
 import { creaCannoni } from './cannoni.js';
+import { creaAvviamento, DURATA_AVVIO } from './avviamento.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
@@ -153,7 +154,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1, dipVoce = null, uscitaRadio = null, dipFino = 0;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
+  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, avvia = null, avvio = null, avvioFino = 0, accesoPrec = false, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -260,7 +261,7 @@ export function creaAudioGioco(suoni) {
     impatti = creaImpatti(ctx, mix);   // (16/12) colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori
     anelli.carlinga = anello(buf.vento, ciclo('vento'), fuori, 150); anelli.carlinga.lp.frequency.value = 700; anelli.carlinga.src.playbackRate.value = 0.55;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
-    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso);
+    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso); avvia = creaAvviamento(ctx, mix);
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) {
       const o = ctx.createOscillator(); o.frequency.value = 6;
       const g = ctx.createGain(); g.gain.value = 0;
@@ -846,6 +847,17 @@ export function creaAudioGioco(suoni) {
     const salita = partita.dir ? lim(partita.dir[1], 0, 1) : 0;
     const voluta = aTerra ? (turbo ? 1 : 0.05) : (turbo ? 1 : frena ? 0.3 : 0.62) + 0.12 * salita;
     giriMotore += (voluta - giriMotore) * Math.min(1, dt * (voluta > giriMotore ? 1.5 : 0.8));
+    // (16/12) l'avviamento a cartuccia: quando il motore si accende a terra (pista o ponte) parte la sequenza (audio/avviamento.js):
+    // scoppio, elica a strappi, primi scoppi irregolari; poi il minimo balbetta ancora un poco
+    if (acceso && !accesoPrec && aTerra && avvia && !muto) {
+      const g = MOTORE_AEREO[partita.aereo] === 'merlin' || MOTORE_AEREO[partita.aereo] === 'allison' ? 85 : 60;
+      avvio = avvia.parti(ctx.currentTime + LATENZA, { grave: g }); avvioFino = adesso + DURATA_AVVIO;
+    }
+    accesoPrec = acceso;
+    const inAvvio = acceso && avvio && adesso < avvioFino;
+    const gAvvio = inAvvio ? avvio.giri(ctx.currentTime + LATENZA) : 1;
+    // al minimo a terra il motore «cammina»: i giri ondeggiano piano e irregolari
+    const balbetta = aTerra && !turbo ? 0.03 * Math.sin(adesso * 2.3) + 0.025 * Math.sin(adesso * 7.1 + 1) + (inAvvio ? 0.05 * Math.sin(adesso * 23) : 0) : 0;
     if (acceso && ultimaVoluta >= 0.9 && voluta < 0.5 && giriMotore > 0.6) scoppiettio = adesso + 1.4;
     ultimaVoluta = voluta;
     if (acceso && adesso < scoppiettio && Math.random() < dt * 7) {
@@ -853,12 +865,12 @@ export function creaAudioGioco(suoni) {
       peso.tonfo(tt, { f0: 150 + Math.random() * 60, f1: 60, dur: 0.05, g: 0.16 + Math.random() * 0.1, pan: pn, armonica: 0.2 });
       peso.schiocco(tt, { f: 900 + Math.random() * 900, q: 1.2, dur: 0.025, g: 0.07, pan: pn });
     }
-    const giri = lim(giriMotore + giu * 0.25 * s, 0, 1.25);
+    const giri = lim((giriMotore + giu * 0.25 * s) * gAvvio + balbetta, 0, 1.25);
     // (16/12) motore malconcio: sotto il 40% di salute gira «ruvido» (il volume traballa un po'), e a ogni tosse il volume crolla un
     // attimo e i giri calano (vedi tosse())
     const ruvido = acceso && partita.salute < 40 ? 1 - (40 - partita.salute) / 40 * 0.3 * Math.random() : 1;
     const buco = adesso < tosseFino ? 0.3 : 1;
-    const forte = acceso ? G.motore * (0.72 + 0.45 * giri) * (L.cabina ? 1.1 : 1) * ruvido * buco : 0;
+    const forte = acceso ? (inAvvio ? 0.12 + 0.88 * gAvvio : 1) * G.motore * (0.72 + 0.45 * giri) * (L.cabina ? 1.1 : 1) * ruvido * buco : 0;
     const chiaro = (L.cabina ? 2400 + 2200 * giri : 4200 + 7500 * giri) * P.chiaro;
     // (16/12) la firma del motore: scoppio dei cilindri, grumo dei radiali, pale, sibilo del V12 (audio/motori-firma.js), sopra i campioni
     { const chiave = MOTORE_AEREO[partita.aereo] || 'merlin';
