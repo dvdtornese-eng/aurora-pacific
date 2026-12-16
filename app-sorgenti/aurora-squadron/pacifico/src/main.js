@@ -114,7 +114,7 @@ const INTRO = {
 // il menu (4/12): fogli, hangar, libretto del pilota, carte e radar, navigazione con tastiera e gamepad (menu.js).
 // START del gamepad: in volo la pausa, in pausa riprende, nel menu e a fine volo parte; B senza foglio aperto: in pausa
 // riprende. Chi usa il gamepad nel menu vola col gamepad: niente attesa del clic del mouse
-collegaLingua();
+collegaLingua(() => modo);
 const menu = creaMenu({
   modo: () => modo,
   soloDogfight,   // sul telefono si vola solo in Dogfight (le scritte per chi non ha l'account lo dicono)

@@ -2,6 +2,7 @@
 // Copre index.html (menu, schede, fogli, comandi, impostazioni, crediti) e i piccoli moduli dell'interfaccia
 // (replay-cam, foto, killcam, filmati, preferiti, nuovo-pilota, navigazione).
 export default {
+  "Not during a flight: change the language from the main menu": "Non durante il volo: cambia la lingua dal menu principale",
   "NEXT ▶": "AVANTI ▶",
   // ---- clic per volare, HUD, pulsanti a schermo ----
   'CLICK TO FLY': 'CLICCA PER VOLARE',
@@ -168,7 +169,7 @@ export default {
   'levels out by itself (fly too low and you crash)': 'si raddrizza da solo (se voli troppo basso ti schianti)',
   'Invert up/down': 'Inverti su/giù',
   'Language': 'Lingua',
-  'changing it reloads the game': 'se la cambi il gioco si ricarica',
+  'changing it reloads the game; only from the main menu, not in flight': 'se la cambi il gioco si ricarica; solo dal menu principale, non in volo',
   'Aim help': 'Aiuto alla mira',
   'Easy: guide lines and auto fire · Medium: auto fire and lead marker · Hard: no help at all':
     'Facile: linee guida e fuoco automatico · Media: fuoco automatico e segno di anticipo · Difficile: nessun aiuto',

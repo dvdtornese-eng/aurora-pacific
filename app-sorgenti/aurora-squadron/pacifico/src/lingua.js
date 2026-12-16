@@ -133,12 +133,23 @@ if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia, { once: true }); else avvia();
 }
 
-/** La scelta della lingua nelle impostazioni: salva e ricarica. */
-export function collegaScelta() {
+/** La scelta della lingua nelle impostazioni: salva e ricarica. In volo e in pausa è bloccata (ricaricare farebbe perdere il volo):
+ *  `modo` dice dov'è il gioco ('menu' | 'volo' | 'pausa' | 'fine'). */
+export function collegaScelta(modo = () => 'menu') {
   const sel = document.getElementById('o-lingua');
   if (!sel) return;
   sel.value = LINGUA;
+  const aggiorna = () => {
+    const m = modo(); const bloccata = m === 'volo' || m === 'pausa';
+    sel.disabled = bloccata;
+    sel.title = bloccata ? tr('Not during a flight: change the language from the main menu') : '';
+  };
+  aggiorna();
+  document.addEventListener('click', aggiorna, true);   // il foglio delle impostazioni si apre con un clic o un tasto: si riguarda a ogni apertura
+  document.addEventListener('keyup', aggiorna, true);
   sel.addEventListener('change', () => {
+    aggiorna();
+    if (sel.disabled) { sel.value = LINGUA; return; }
     try { localStorage.setItem(CHIAVE, sel.value); } catch { /* memoria privata */ }
     const u = new URL(location.href); u.searchParams.delete('lingua');
     location.replace(u.toString());
