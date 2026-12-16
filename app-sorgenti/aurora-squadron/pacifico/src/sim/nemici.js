@@ -345,7 +345,8 @@ export function passoNemici(s, T) {
     if (s.prossimaOndata <= 0) s.prossimaOndata = s.passo + (s.arena ? NEMICI.dogfight.pausaOndata : NEMICI.pausaOndata);
     if (s.passo >= s.prossimaOndata) { lanciaOndata(s); s.prossimaOndata = 0; }
   }
-  const giocatoreVivo = s.passo >= s.fermoFino;
+  // (16/12) col paracadute aperto, solo nelle difficoltà alte, il pilota è un bersaglio (piccolo): i nemici lo cercano
+  const giocatoreVivo = s.passo >= s.fermoFino || pilotaEsposto(s);
   const vg = [s.dir[0] * s.vel, s.dir[1] * s.vel, s.dir[2] * s.vel];   // velocità vera del giocatore
   s.attaccano = 0;
   for (const z of s.zeri) if (z.stato === STATO.INSEGUE || z.stato === STATO.SCHIVA) s.attaccano++;
@@ -1039,7 +1040,7 @@ function scarto(s, g, min, max) {
 
 // traccianti nemici: avanzano, colpiscono il giocatore o finiscono a terra
 function muoviColpiNemici(s, giocatoreVivo) {
-  const dt = 1 / 60, r2 = NEMICI.raggioGiocatore * NEMICI.raggioGiocatore;
+  const dt = 1 / 60, r2 = s.salto ? 6.25 : NEMICI.raggioGiocatore * NEMICI.raggioGiocatore;   // il pilota è piccolo: 2,5 m
   let k = 0;
   for (const c of s.colpiNemici) {
     if (s.passo > c.fine) continue;
@@ -1068,7 +1069,16 @@ function muoviColpiNemici(s, giocatoreVivo) {
 
 // il giocatore viene colpito
 // lato: +1 colpo dalla parte dell'ala destra, −1 sinistra, 0 al centro o senza direzione (scoppio): l'ala toccata si danneggia
+// il pilota che scende col paracadute aperto (solo nelle difficoltà alte) si può colpire: un colpo e non si salva
+export const pilotaEsposto = s => !!(s.salto && s.difficile && s.salto.aperto && !s.salto.fine);
 export function ferisci(s, danno, lato = 0) {
+  if (pilotaEsposto(s)) {
+    s.salute = 0; s.salto.fine = s.passo; s.salto.morto = 1;
+    s.fermoFino = s.passo + 120;
+    s.lampi.push({ tipo: 'esplosione', x: s.salto.x, y: s.salto.y, z: s.salto.z });
+    s.eventi.push('pilotaColpito');
+    return;
+  }
   if (s.passo < s.invulnerabileFino || s.passo < s.fermoFino) return;
   const L = livello(s);
   // facile: la salute non scende mai sotto saluteMin (non si viene abbattuti); dopo ogni colpo, qualche secondo di grazia

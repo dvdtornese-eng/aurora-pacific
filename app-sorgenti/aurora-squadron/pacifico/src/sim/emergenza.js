@@ -62,6 +62,7 @@ export function passoSalto(s) {
     z.vx += 0.012; z.vz += 0.004;                // un filo di vento
   }
   z.x += z.vx * dt; z.y += z.vy * dt; z.z += z.vz * dt;
+  if (z.aperto && s.difficile) { s.pos[0] = z.x; s.pos[1] = z.y; s.pos[2] = z.z; }   // i nemici mirano al pilota
   const sotto = quotaSolida(s.terreno, z.x, z.z);
   if (z.y <= sotto) {
     z.y = sotto; z.fine = s.passo; z.mare = sotto < 0.6 ? 1 : 0;
