@@ -43,6 +43,7 @@ import { missioniDi, assegnaSquadra } from './carriera.js';
 import { cognome as cognomeCompagno, nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva, giornoSfida, semeDelGiorno } from './carriera.js';
 import { avviaSincro, quandoSincro, statoSincro } from './sincro.js';
+import { installaInterfaccia } from './interfaccia-suoni.js';   // (16/12) clic da macchina da scrivere, telegrafo, carta, timbro
 import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv } from './sim/missioni.js';
 import { NOMI_ORDINE } from './sim/gregari.js';
 import { creaAggancio } from './aggancio.js';
@@ -326,6 +327,7 @@ function sbloccaAudio() {
   if (suoni.pronto()) for (const g of GESTI) removeEventListener(g, sbloccaAudio, true);
 }
 for (const g of GESTI) addEventListener(g, sbloccaAudio, true);
+const suoniUI = installaInterfaccia(suoni, $('foglio'));
 // effetti sonori (4/12): da 0 a 100, si ricordano su questo dispositivo. Spostando il cursore si sente uno sparo
 let volEffetti = Number.isFinite(pref.effetti) ? pref.effetti : 100;
 $('o-effetti').value = volEffetti;
@@ -1486,6 +1488,7 @@ function avviaEpilogo(testo, rapporto, fine) {
   epilogo = { da: oraEp(), testo, rapporto, fine, comando, ridotto, buio: false, k: 1 };
   clearTimeout(epilogoUscita);
   suoni.finaleMusica(ok);
+  suoniUI.timbro(ok);   // (16/12) il timbro sul rapporto
   const surv = s.mis && s.mis.def.sopravvivenza;
   ep.titolo.textContent = surv ? 'SURVIVAL OVER' : s.mis ? (ok ? 'MISSION COMPLETE' : 'MISSION FAILED') : s.arena ? 'ARENA CLEARED' : 'MISSION COMPLETE';
   ep.sotto.textContent = surv ? `${s.mis.completate} WAVES · ${punteggioSurv(s)} POINTS` : `${s.mis ? `${s.mis.def.nome} · ` : ''}${formatoTempo(fine.passi)}`;
@@ -2067,7 +2070,7 @@ window.__volo = { consigli, catenaMomenti,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
   impostaVisuale: v => impostaVisuale(v),
-  suoni, killcam,   // (16/12) la prova della musica (strumenti/prova-audio-musica-browser.mjs)
+  suoni, killcam, suoniUI,   // (16/12) la prova della musica (strumenti/prova-audio-musica-browser.mjs)
     partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
   modalita: () => modalita, scegliModalita, soloDogfight, menu,
   // (6/12) la campagna: una missione dal via, la carriera salvata

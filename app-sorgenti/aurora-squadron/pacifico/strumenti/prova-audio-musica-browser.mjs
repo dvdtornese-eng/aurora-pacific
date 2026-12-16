@@ -75,13 +75,13 @@ async function apri(W, H, tocco, id, query = '', senzaVia = false) {
 }
 
 const LW = 1280, LH = 720;
-const p = await apri(LW, LH, false, cosa === 'menu-giap' ? 'a6m' : 'p51', '&debug', cosa !== 'volo');
+const p = await apri(LW, LH, false, cosa === 'menu-giap' ? 'a6m' : 'p51', (cosa === 'ui' ? '&debug&soloeffetti' : '&debug'), cosa.startsWith('menu') || cosa === 'ui');
 await p.evaluate(() => {
   window.__chunks = [];
   // due registrazioni: tutto il bus (effetti compresi) e la sola MUSICA (si aggancia all'uscita della musica: suoni.prese().musica)
   window.__rec = new MediaRecorder(window.__dest.stream, { mimeType: 'audio/webm;codecs=opus' });
   window.__rec.ondataavailable = e => window.__chunks.push(e.data);
-  const pr = window.__volo.suoni.prese(), d2 = pr.ctx.createMediaStreamDestination(); pr.musica.connect(d2);
+  const pr = window.__volo.suoni.prese(), d2 = pr.ctx.createMediaStreamDestination(); (new URLSearchParams(location.search).has('soloeffetti') ? pr.effetti : pr.musica).connect(d2);
   window.__chunks2 = []; window.__rec2 = new MediaRecorder(d2.stream, { mimeType: 'audio/webm;codecs=opus' });
   window.__rec2.ondataavailable = e => window.__chunks2.push(e.data);
   window.__rec.start(500); window.__rec2.start(500); window.__t0 = Date.now(); window.__marche = [];
@@ -99,6 +99,26 @@ if (cosa === 'volo') {
   for (let i = 0; i < 60 && (await stato()).kc; i++) await attesa(0.25);
   await marca('killcam-fine'); ok('la kill cam è finita', !(await stato()).kc);
   await attesa(9);
+} else if (cosa === 'ab') {
+  // A/B dello strato col combattimento in corso: la chiamata a ogni fotogramma si spegne e lo strato si comanda qui. 8 s senza, 8 s boss, 8 s senza, 8 s boss, 8 s asso
+  await p.evaluate(() => { window.__sm = window.__volo.suoni.stratoMusica.bind(window.__volo.suoni); window.__volo.suoni.stratoMusica = () => {}; });
+  await attesa(6);
+  for (const q of [null, 'boss', null, 'boss', 'asso', null]) { await marca(String(q)); await p.evaluate(q => window.__sm(q), q); await attesa(9); }
+} else if (cosa === 'ui') {
+  // i suoni dell'interfaccia sul bus degli effetti: ogni gesto con la sua marca (la musica del menu non entra: si registra solo il bus effetti)
+  const gesto = async (nome, f, pausa = 1.6) => { await marca(nome); await f(); await attesa(pausa); };
+  await attesa(1.5);
+  await gesto('clic-menu', () => p.getByText('SETTINGS', { exact: true }).first().click());                       // apre il foglio: clic + fruscio
+  await gesto('scheda', () => p.locator('#linguette [role=tab]').nth(1).click().catch(() => {}));
+  await gesto('interruttore', () => p.evaluate(() => { const e = document.getElementById('o-killcam'); e.value = 'no'; e.dispatchEvent(new Event('change', { bubbles: true })); }));
+  await gesto('cursore', async () => { for (const v of [40, 60, 80]) { await p.evaluate(v => { const e = document.getElementById('o-radio'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v); await attesa(0.15); } });
+  await gesto('chiudi', () => p.locator('#foglio-chiudi, #foglio .chiudi, #foglio button').first().click().catch(() => p.keyboard.press('Escape')));
+  await gesto('mappa-campagna', () => p.getByText('CAMPAIGN', { exact: true }).first().click(), 2.5);
+  await gesto('chiudi2', () => p.keyboard.press('Escape'));
+  await gesto('timbro-vittoria', () => p.evaluate(() => window.__volo.suoniUI.timbro(true)));
+  await gesto('timbro-sconfitta', () => p.evaluate(() => window.__volo.suoniUI.timbro(false)));
+  await gesto('telegrafo', () => p.evaluate(() => window.__volo.suoniUI.telegrafo('...---...')), 2.5);
+  await gesto('fly', () => p.click('#vai'), 3);
 } else await attesa(24);
 const blob64 = await p.evaluate(() => new Promise(ok => {
   window.__rec.onstop = () => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(new Blob(window.__chunks, { type: 'audio/webm' })); };

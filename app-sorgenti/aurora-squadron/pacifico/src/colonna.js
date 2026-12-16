@@ -138,7 +138,7 @@ export function creaColonna(ctx, destinazione, riserva) {
   });
 
   // lo strato suona solo in volo, con la musica accesa
-  function applicaStrato() { strati.strato(acceso && inCorso === 'volo' && !guasta ? stratoVoluto : null, LIVELLO_STRATO); }
+  function applicaStrato() { strati.strato(acceso && inCorso === 'volo' && !guasta ? stratoVoluto : null, stratoVoluto === 'boss' ? 1.2 : 1.1); }
   return {
     // 'menu', 'menuGiap' o 'volo'. A musica ferma il cambio si fa alla prossima partenza; a musica accesa sfuma e cambia
     scegli(quale) {

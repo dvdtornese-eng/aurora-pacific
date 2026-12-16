@@ -51,8 +51,10 @@ export function creaStrati(ctx, destinazione) {
       if (s === 0 && battuta % 2 === 0) ottone(t, 86, 1.4, 0.022, 2600);   // un'ottava alta (re) che sfiora
     } else if (nome === 'boss') {
       const s = p % 8, battuta = Math.floor(p / 8);
-      if (s === 0 || s === 3 || s === 4 || s === 6) { timpano(t, 44, s === 0 ? 1 : 0.7, 0.55); schiocco(t, s === 0 ? 0.3 : 0.18); }
-      if (s === 0 && battuta % 2 === 1) { for (const n of [38, 45, 50]) ottone(t, n, 1.2, 0.05, 1500); }   // il colpo d'ottone
+      if (s === 0 || s === 3 || s === 4 || s === 6) { timpano(t, 44, s === 0 ? 1.4 : 1, 0.55); schiocco(t, s === 0 ? 0.4 : 0.25); }
+      // il motivo del boss (riconoscibile): re-re-la-sol# / sol-sol#-la lunga, in ottoni bassi raddoppiati all'ottava, ogni due battute
+      const M = battuta % 2 === 0 ? [[0, 2, 38], [3, 1, 38], [4, 2, 45], [6, 2, 44]] : [[0, 3, 43], [3, 1, 44], [4, 4, 45]];
+      for (const [i, d, n] of M) if (i === s) { ottone(t, n, d * PASSO.boss * 0.95, 0.16, 1900); ottone(t, n + 12, d * PASSO.boss * 0.95, 0.09, 2300); }
     }
   }
   const PASSO = { asso: 0.325, boss: 0.3 };   // un ottavo: asso a 92 BPM, boss a 100
@@ -68,7 +70,7 @@ export function creaStrati(ctx, destinazione) {
       clearInterval(timer); nome = quale; passo = 0;
       if (!nome) { uscita.gain.setTargetAtTime(0, ctx.currentTime, 0.6); return; }
       prossimo = ctx.currentTime + 0.1;
-      pad = nome === 'asso' ? tappeto([50, 57, 62], 'sawtooth', 1100, 0.06, 13) : tappeto([38, 45, 44], 'sawtooth', 700, 0.07, 0);
+      pad = nome === 'asso' ? tappeto([50, 57, 62], 'sawtooth', 1100, 0.06, 13) : tappeto([38, 45, 44], 'sawtooth', 800, 0.12, 0);
       uscita.gain.cancelScheduledValues(ctx.currentTime); uscita.gain.setTargetAtTime(livello, ctx.currentTime, 0.8);
       timer = setInterval(pianifica, 50); pianifica();
     },
