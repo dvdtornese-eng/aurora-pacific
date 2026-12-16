@@ -17,7 +17,7 @@ const A_MANO = [
     id: 'bombers', capitolo: 1, nome: 'BOMBERS INBOUND', livello: 0,
     zona: { cx: -200, cz: -1700, luogo: 'NORTH OF EASTERN ISLAND' },
     testo: 'A formation of Nell bombers is heading for Eastern Island. Break it up before they reach the runways.',
-    ondate: [2], primaOndata: 50, eventi: [{ a: 15, tipo: 'incursione', bombardieri: 6, scorta: 4 }],
+    ondate: [2], primaOndata: 50, eventi: [{ a: 15, tipo: 'incursione', lontano: 2400, bombardieri: 6, scorta: 4 }],
     obiettivi: [{ tipo: 'bombardieri', n: 3 }],
     stelle: [{ tipo: 'bombe', max: 8 }, { tipo: 'bombardieri', n: 6 }],
   },
@@ -126,11 +126,11 @@ function generaMissione(g) {
   const m = { id: g.id, capitolo: g.capitolo, nome: g.nome, livello: g.livello ? 1 : 0, operazione: g.operazione, zona: g.zona, testo: g.testo, difficolta: g.d,
     ondate: [], primaOndata: 2.5, eventi: [], obiettivi: [], stelle: [] };
   if (g.tipo === 'caccia') {
-    m.ondate = T.ondate; m.obiettivi = [{ tipo: 'zeri' }];
+    m.ondate = g.d >= 9 ? T.ondate.slice(0, 2).map(n => Math.max(3, n - 1)) : T.ondate; m.obiettivi = [{ tipo: 'zeri' }];
     m.stelle = [{ tipo: 'tempo', s: T.tempo }, { tipo: 'integro' }];
   } else if (g.tipo === 'incursione') {
     m.ondate = g.zeri ? [T.ondate[0]] : []; m.primaOndata = g.zeri ? 50 : 0;
-    m.eventi = [{ a: 15, tipo: 'incursione', bombardieri: T.inc[0], scorta: T.inc[1] }];
+    m.eventi = [{ a: 15, tipo: 'incursione', lontano: Math.max(1400, 2600 - 100 * g.d), bombardieri: T.inc[0], scorta: T.inc[1] }];
     m.obiettivi = [{ tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'bombardieri', n: T.inc[0] }];
   } else if (g.tipo === 'scorta') {
@@ -146,17 +146,17 @@ function generaMissione(g) {
     const n = Math.max(3, Math.min(6, 2 + Math.floor(g.d / 2)));
     m.ondate = g.zeri ? T.ondate.slice(0, 1) : []; m.primaOndata = 60;
     m.eventi = [{ a: 0, tipo: 'flotta' }];
-    if (g.bomb) m.eventi.push({ a: 12, tipo: 'incursione', bombardieri: Math.min(T.inc[0], 10), scorta: Math.min(T.inc[1], 6), nave: true }, { a: 75, tipo: 'siluranti', n });
+    if (g.bomb) m.eventi.push({ a: 12, tipo: 'incursione', lontano: 2400, bombardieri: Math.min(T.inc[0], 10), scorta: Math.min(T.inc[1], 6), nave: true }, { a: 75, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
     else {
-      m.eventi.push({ a: 12, tipo: 'siluranti', n });
-      m.eventi.push({ a: 75, tipo: 'siluranti', n });
-      if (g.d >= 8) m.eventi.push({ a: 140, tipo: 'siluranti', n });
+      m.eventi.push({ a: 12, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
+      m.eventi.push({ a: 100 + 10 * n, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
+      if (g.d >= 8) m.eventi.push({ a: 190 + 10 * n, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
     }
     m.obiettivi = [{ tipo: 'flotta' }, ...(g.zeri ? [{ tipo: 'zeri' }] : [])];
     m.stelle = [{ tipo: 'nave', min: 70 }, { tipo: 'tempo', s: T.tempo }];
   } else if (g.tipo === 'misto') {
     // Zero nel cielo e, poco dopo, i bombardieri: bisogna scegliere
-    m.ondate = T.ondate.slice(0, 2); m.eventi = [{ a: 45, tipo: 'incursione', bombardieri: T.inc[0], scorta: T.inc[1] }];
+    m.ondate = T.ondate.slice(0, 2); m.eventi = [{ a: 45, tipo: 'incursione', lontano: 2400, bombardieri: T.inc[0], scorta: T.inc[1] }];
     m.obiettivi = [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'integro' }];
   } else if (g.tipo === 'sbarco') {
@@ -165,7 +165,7 @@ function generaMissione(g) {
     m.obiettivi = [{ tipo: 'sbarco', n: g.sbarco - 1 }];
     m.stelle = [{ tipo: 'tempo', s: 300 }, { tipo: 'integro' }];
   } else {   // 'attacco': i bersagli e le stelle li dà la specifica
-    m.attacco = true; m.scenario = g.scenario; m.ondate = g.zeri ? T.ondate.slice(0, 1) : []; m.primaOndata = 70;
+    m.attacco = true; m.scenario = g.scenario; m.ondate = g.zeri ? [Math.max(3, T.ondate[0] - (g.d >= 9 ? 3 : 0))] : []; m.primaOndata = 70;
     m.obiettivi = g.obiettivi; m.stelle = g.stelle;
   }
   if (g.sommergibili) m.sommergibili = g.sommergibili;   // (regole 66)
@@ -299,13 +299,13 @@ const FINALI = {
   8: finale(8, { nome: 'STORM OF STEEL', d: 11, tipo: 'misto',
     asso: { nome: 'ACE SHIRO', tinta: '#ff9a3a', sfida: 'Wingmen, hold off. White wing flies alone today.', perso: 'Shiro falls. The storm goes on without him.', frase: 'Shiro, orange wing. Count your bullets, American; I count my kills.' },
     testo: 'Everything at once: four waves of Zeros and the biggest bomber stream they can launch. Hold the line.',
-    ondate: [5, 6, 5, 4], eventi: [{ a: 50, tipo: 'incursione', bombardieri: 14, scorta: 10 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 8 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
+    ondate: [5, 6, 5, 4], eventi: [{ a: 50, tipo: 'incursione', lontano: 1200, bombardieri: 14, scorta: 10 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 8 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
   9: finale(9, { nome: 'ACE RYU AND THE BLACK TAILS', d: 11, asso: { nome: 'ACE RYU', tinta: '#2a2a33', sfida: 'Black Tails, stand back. This duel belongs to Ryu.', perso: 'Ryu is down. The Black Tails fly on.', frase: 'Ryu of the Black Tails. Your Midway ends here, Red Leader.' },
     testo: 'The black-tailed squadron comes in with a raid right behind it. Ryu leads them: break the squadron, then the bombers.',
     ondate: [5, 5, 5], eventi: [{ a: 90, tipo: 'incursione', bombardieri: 12, scorta: 8 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 6 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
   10: finale(10, { nome: 'MIDWAY, ONCE MORE', d: 12, asso: { nome: 'ADMIRAL\'S WINGMAN', tinta: '#b469e0', sfida: 'Fall back, all of you. The Admiral\'s wingman fights alone.', perso: 'The wingman is gone. Tell the admiral...', frase: 'Admiral\'s wingman. We turn Midway to ash today, or we do not turn back at all.' },
     testo: 'The last operation: the admiral\'s wingman leads the final assault. Four waves of Zeros and two bomber streams. Nothing is left after this.',
-    ondate: [6, 6, 5, 5], eventi: [{ a: 40, tipo: 'incursione', bombardieri: 14, scorta: 10 }, { a: 180, tipo: 'incursione', bombardieri: 12, scorta: 8 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 10 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
+    ondate: [4, 3, 3], eventi: [{ a: 40, tipo: 'incursione', lontano: 0, bombardieri: 8, scorta: 5 }, { a: 110, tipo: 'incursione', lontano: 0, bombardieri: 6, scorta: 4 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 5 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
 };
 
 // ---- (42) le missioni di difesa della flotta: otto slot generati qui sopra diventano difesa della portaerei amica ----

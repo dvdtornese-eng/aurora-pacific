@@ -37,7 +37,7 @@ export function creaPilota(ab, segno = 1, op = {}) {
     const d2 = o => (o.x - s.pos[0]) ** 2 + (o.y - s.pos[1]) ** 2 + (o.z - s.pos[2]) ** 2;
     for (const a of s.stormo) if (a.vivo && a.squadra === GIAPPONE && a.missione) {
       const A = s.arena, dx = a.x - A.cx, dz = a.z - A.cz;
-      if (dx * dx + dz * dz > (A.raggio + A.rientro) ** 2) continue;
+      if (!op.caccia && dx * dx + dz * dz > (A.raggio + A.rientro) ** 2) continue;   // caccia: si va incontro agli attaccanti anche fuori dall'arena
       classi[a.siluro ? 0 : a.ruolo === 1 ? 1 : 3].push(a);
     }
     for (const z of s.zeri) if (z.vivo && z.stato !== 3 && z.stato !== 4) classi[2].push(z);
