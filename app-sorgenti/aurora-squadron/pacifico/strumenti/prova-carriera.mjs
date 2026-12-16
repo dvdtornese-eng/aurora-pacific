@@ -117,5 +117,39 @@ const A = { ...C.carrieraVuota(), squadra: [{ id: 1, n: 'J. DUNN', a: 2, v: 3, s
 const U = C.unisci(A, B), U2 = C.unisci(U, B);
 verifica('unire le squadriglie tiene la copia più esperta e non duplica', U.squadra.length === 2 && U.squadra[0].a === 4 && JSON.stringify(U) === JSON.stringify(U2) && U.reclute === 2);
 verifica('i gradi dei compagni salgono con gli abbattimenti', SQ.gradoCompagno(0) === 0 && SQ.gradoCompagno(3) === 1 && SQ.gradoCompagno(30) === 4);
+
+// il fronte del Pacifico: isole, pressione, presa e perdita, rinforzi e perdite di squadriglia
+const FR = await import('../src/fronte.js');
+memoria.clear();
+let fc = C.leggi();
+let F0 = FR.fronte(fc);
+verifica('10 isole, nessuna nostra a carriera vuota; il fronte è la prima', F0.isole.length === 10 && F0.linea === 0 && F0.isole[0].stato === 'fronte' && F0.isole[1].stato === 'nemica');
+verifica('un salvataggio vecchio senza fronte parte da pressione zero', C.pulisci(vecchio).fronte.pen.every(x => x === 0) && C.pulisci({ ...vecchio, fronte: { pen: [999, -4, 'x'] } }).fronte.pen.slice(0, 3).join() === '60,0,0');
+const del = k => MISSIONI.filter(m => m.capitolo === k);
+const volaMis = (def, esito) => { const s = nuovaPartita(5, 'dogfight'); Object.assign(s, { passo: 60 * 90, finitoAl: 60 * 90, esito, abbattuti: 3, spari: 100, centrati: 50 }); s.mis = { def, saluteMin: 100, b17Salvi: -1, fatti: def.obiettivi.map(() => esito > 0 ? 1 : -1), prossimo: 0, scortaFine: -1 }; return s; };
+// completa le prime 9 missioni del capitolo 1 (diretto sui dati), poi la decima in volo: l'isola si prende
+fc = C.leggi();
+for (const m of del(1).slice(0, 9)) fc.missioni[m.id] = { stelle: [1, 0, 0], volte: 1, riuscite: 1, tempo: 100, sfide: [0, 0] };
+C.sostituisci(fc, true);
+const ultimaM = del(1)[9];
+let rf = C.contaVolo(volaMis(ultimaM, -1));
+fc = C.leggi();
+verifica('una missione fallita alza la pressione di 8 e non prende l\'isola', rf.fronte && rf.fronte.cambia === null && fc.fronte.pen[0] === 8 && !FR.isola(fc, 1).presa);
+rf = C.contaVolo(volaMis(ultimaM, 1));
+fc = C.leggi();
+verifica('completata l\'ultima missione l\'isola è presa: il fronte avanza e arriva un rinforzo', rf.fronte.cambia === 'presa' && FR.fronte(fc).linea === 1 && FR.fronte(fc).isole[1].stato === 'fronte' && rf.squadra.some(e => e.tipo === 'rinforzo'), JSON.stringify(rf.fronte));
+verifica('la presa fa scendere la pressione di 4', fc.fronte.pen[0] === 4);
+// controffensiva: molte missioni fallite su un'isola presa la fanno perdere
+let persa = null, nf = 0;
+for (let k = 0; k < 8 && !persa; k++) { const r = C.contaVolo(volaMis(ultimaM, -1)); nf++; if (r.fronte.cambia === 'persa') persa = r; }
+fc = C.leggi();
+verifica('dopo troppe sconfitte l\'isola si perde: il fronte arretra e un compagno resta ferito', !!persa && FR.fronte(fc).isole[0].stato === 'persa' && FR.fronte(fc).linea === 0 && fc.squadra.some(p => p.s === 1), `dopo ${nf} sconfitte, pen ${fc.fronte.pen[0]}`);
+const rRip = C.contaVolo(volaMis(ultimaM, 1));
+verifica('vincere di nuovo la riprende', rRip.fronte.cambia === 'ripresa' && FR.fronte(C.leggi()).isole[0].stato === 'tenuta', JSON.stringify(rRip.fronte));
+const cb = C.contaVolo(volaMis(ultimaM, 0));
+verifica('una missione lasciata a metà non tocca il fronte', cb.fronte === null);
+const mg = C.unisci(C.leggi(), { ...C.carrieraVuota(), voli: 2, fronte: { pen: [50, 0, 0, 0, 0, 0, 0, 0, 0, 0] } });
+verifica('unire due carriere tiene il fronte di quella con più voli, in modo ripetibile', mg.fronte.pen[0] === C.leggi().fronte.pen[0] && JSON.stringify(C.unisci(mg, mg)) === JSON.stringify(mg));
+verifica('la missione consigliata è la prima non fatta', FR.missioneConsigliata(C.leggi(), 2).id === del(2)[0].id);
 console.log(errori ? `${errori} NON RIUSCITE` : 'tutto ok');
 process.exit(errori ? 1 : 0);

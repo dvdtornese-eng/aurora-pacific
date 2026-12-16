@@ -317,3 +317,43 @@ body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition
 .squadra .caduto b{text-decoration:line-through;text-decoration-thickness:1px}
 .squadra .caduto i{color:var(--timbro)}
 .d-squadra .caduto b{color:var(--timbro)}
+
+/* ---- (16/12) il fronte del Pacifico: carta di mare con le dieci isole, la strada del fronte, la scheda dell'isola ---- */
+.foglio[data-pagina=fronte] [data-pagina=fronte]{display:block}
+.fronte-btn{width:100%;margin:0 0 10px}
+.fronte-carta{position:relative;width:100%;aspect-ratio:100/140;max-height:min(70vh,640px);margin:0 auto 14px;border-radius:6px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 45%,#2a5d77,#173b50 70%,#10293a);box-shadow:inset 0 0 0 2px rgba(240,232,208,.25),0 3px 0 rgba(0,0,0,.35)}
+.fronte-carta svg{position:absolute;inset:0;width:100%;height:100%}
+.fronte-carta .f-rotta{fill:none;stroke:rgba(236,226,196,.5);stroke-width:.7;stroke-dasharray:1.6 1.6;vector-effect:non-scaling-stroke}
+.fronte-carta .f-nostra{fill:none;stroke:#7fc4e8;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.isola{position:absolute;transform:translate(-50%,-50%);display:block;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.is-tondo{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:700 13px var(--titolo);color:#14222b;background:#c9c3ad;border:2px solid #14222b;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.isola.tenuta .is-tondo{background:#8fd0f0}
+.isola.fronte .is-tondo{background:#ffc94a;box-shadow:0 0 0 4px rgba(255,201,74,.3),0 2px 0 rgba(0,0,0,.4)}
+.isola.persa .is-tondo{background:#e9b3a6;box-shadow:0 0 0 3px rgba(213,80,58,.45),0 2px 0 rgba(0,0,0,.4)}
+.isola.nemica .is-tondo{background:#7f8a90;color:#20292e}
+.isola.scelta .is-tondo{outline:3px solid #fff;outline-offset:2px}
+.is-nome{position:absolute;top:50%;transform:translateY(-50%);display:grid;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px #000}
+.is-nome.dx{left:36px}.is-nome.sx{right:36px;text-align:right}
+.is-nome b{font:700 10.5px var(--titolo);letter-spacing:.12em;color:#f3ecd4}
+.is-nome i{font:600 9.5px var(--carta);font-style:normal;letter-spacing:.1em;color:#bfd6e2}
+.isola.persa .is-nome i{color:#ffb4a4}
+.fronte-scheda{padding:12px 14px;margin:0 0 14px;color:var(--inchiostro);background:var(--foglio);border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.fs-testa{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fs-testa b{font:700 14px var(--titolo);letter-spacing:.12em}
+.fs-testa small{font:700 10px var(--titolo);letter-spacing:.14em;color:#2c6f93}
+.fronte-scheda.fronte .fs-testa small{color:#a8741a}
+.fronte-scheda.persa .fs-testa small{color:var(--timbro)}
+.fronte-scheda.nemica .fs-testa small{color:#59666d}
+.fronte-scheda .m-testo{color:var(--inchiostro)}
+.fs-numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.fs-numeri dt{font:700 9px var(--titolo);letter-spacing:.12em;color:rgba(20,34,43,.65)}
+.fs-numeri dd{margin:2px 0 0;font:700 17px var(--titolo)}
+.fs-barra{display:block;margin:0 0 10px}
+.f-elenco{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.f-miss{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.f-miss .stelle{flex:none}
+.f-miss svg.ico-lucchetto{width:16px;height:16px}
+.d-fronte{margin:0 0 10px;padding:8px 12px;border-radius:3px;background:rgba(143,208,240,.12);border-left:4px solid #8fd0f0}
+.d-fronte.persa{background:rgba(213,80,58,.12);border-left-color:var(--timbro)}
+.d-fronte.giu{background:rgba(255,201,74,.1);border-left-color:#ffc94a}
