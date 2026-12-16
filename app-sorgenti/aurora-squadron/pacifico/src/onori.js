@@ -190,6 +190,20 @@ export const GRADI = [
   { da: 60, nome: 'COMMANDER', insegna: 'foglia', colore: ARGENTO },
   { da: 120, nome: 'CAPTAIN', insegna: 'aquila', colore: ARGENTO },
 ];
+// (regole 79) dalla parte del Giappone gradi e livree della Marina imperiale: stessi id, stesse soglie, solo nomi, colori e testi
+// (`vestiOnori(true)`, chiamata con applicaLato). Le medaglie restano com'erano.
+const GRADI_GIAP = ['PETTY OFFICER 1ST CLASS', 'WARRANT OFFICER', 'ENSIGN', 'LIEUTENANT (J.G.)', 'LIEUTENANT', 'LIEUTENANT COMMANDER'];
+const LIVREE_GIAP = {
+  std: { nome: 'STANDARD', testo: 'The grey-green of the Imperial Navy fighters as they left the Nagoya line.' },
+  mare: { nome: 'DEEP GREEN', testo: 'The dark green upper surfaces of the Zeros that flew from the carriers in 1942.', tinta: '#8aa088' },
+  notte: { nome: 'NIGHT RAIDER', testo: 'Flat black for the dark hours.' },
+  oro: { nome: 'AKAGI RED', testo: 'The red of the rising sun, for the one who sank a carrier.', tinta: '#d98a7a' },
+};
+const ORIG_ONORI = { gradi: GRADI.map(g => ({ nome: g.nome, colore: g.colore })), livree: LIVREE.map(l => ({ nome: l.nome, testo: l.testo, tinta: l.tinta })) };
+export function vestiOnori(si) {
+  GRADI.forEach((g, i) => { g.nome = si ? GRADI_GIAP[i] : ORIG_ONORI.gradi[i].nome; g.colore = si ? ORO : ORIG_ONORI.gradi[i].colore; });
+  LIVREE.forEach((l, i) => { const x = si ? { ...ORIG_ONORI.livree[i], ...LIVREE_GIAP[l.id] } : ORIG_ONORI.livree[i]; l.nome = x.nome; l.testo = x.testo; l.tinta = x.tinta; });
+}
 export function gradoDi(vittorie) {
   let i = 0;
   while (i + 1 < GRADI.length && vittorie >= GRADI[i + 1].da) i++;

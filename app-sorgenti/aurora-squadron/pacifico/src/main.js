@@ -842,6 +842,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   prossima = null;
   // (16/12) i compagni di squadriglia: nome e carriera ai gregari del volo (non nei replay né nella scuola); la radio li chiama per nome
   partita.squadra = !replay && !scuolaCorrente && partita.nGregari ? assegnaSquadra(partita.nGregari) : [];
+  applicaLato(giapponese(partita.aereo));   // (regole 79) prima della radio: i nomi dei compagni dalla parte giusta
   {
     const ros = leggiCarriera().squadra;
     radio.nomi(partita.squadra.map(id => { const q = ros.find(x => x.id === id); return q ? { etichetta: nomeCompagno(q).replace(/ [A-Z]\. /, ' '), cognome: cognomeCompagno(q) } : null; }));
