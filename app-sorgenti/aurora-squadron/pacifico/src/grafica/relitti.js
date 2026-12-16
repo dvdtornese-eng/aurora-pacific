@@ -46,19 +46,56 @@ function aereoAbbattuto(nemico) {
     cilindro(0.33, 1.0, 0.8, 1.6, 0, '#2b3338', 1, 6),                                                  // l'abitacolo
   ]);
 }
-// carcassa di nave (40-60 m): scafo di lamiera arrugginita arenato, il fianco rotto con le coste a vista, mezza plancia e un fumaiolo
-function carcassaNave(L) {
-  const p = [
-    scatola(L * 0.5, 4.2, 9.5, -L * 0.25, 2.1, 0, '#5a3f30'), scatola(L * 0.3, 3.0, 9.2, L * 0.15, 1.5, 0.2, '#4f382b'),   // lo scafo in tre sezioni, spezzato a metà
-    scatola(L * 0.16, 3.6, 8.2, L * 0.38, 1.8, -0.3, '#5f4231'),
-    col(new THREE.ConeGeometry(4.3, 9, 4).rotateY(Math.PI / 4).scale(1, 1, 1).rotateZ(-Math.PI / 2).translate(L * 0.46 + 4.5, 1.5, 0), '#574034'),   // la prua a punta
-    scatola(L * 0.3, 2.2, 6.5, -L * 0.12, 5.3, 0, '#737568', 0.75), scatola(5.0, 3.0, 4.6, -L * 0.1, 7.7, 0, '#6e7064', 0.7),   // sovrastruttura e plancia
-    cilindro(1.5, 5.0, -L * 0.22, 8.0, 0, '#3f3a36', 1, 10).rotateZ(1.2),                                      // il fumaiolo, caduto di traverso
-    scatola(L * 0.4, 0.12, 2.2, -L * 0.2, 4.25, 2.5, '#8a4f2e'), scatola(L * 0.25, 0.12, 1.6, L * 0.1, 3.1, -2.0, '#7b4a2e'),   // chiazze di ruggine sul ponte
+// carcassa di nave (40-60 m): uno scafo vero, fatto a sezioni (larga a mezza nave, affilata a prua, la linea del ponte che sale alle
+// estremità), arenato: sotto la linea d'acqua nero e viscido, sulla linea d'acqua una fascia di alghe verdi, sopra lamiera a
+// macchie di ruggine. A metà il fianco è sfondato: il ponte manca, si vede l'interno scuro e le coste storte; in coda
+// sovrastruttura, fumaiolo caduto e un albero piegato. Il colore lo dà ogni vertice (nessuna texture).
+function carcassaNave(L, caso) {
+  const N = 16, mezza = L / 2, larg = 4.8, linea = 1.9;   // stazioni, mezza lunghezza, mezza larghezza, quota della linea d'acqua
+  const colore = (x, y, z) => {
+    const n = Math.sin(x * 0.9 + z * 1.3) * 0.5 + Math.sin(x * 2.3 - z * 0.7) * 0.3 + Math.sin(y * 3.1 + x * 0.4) * 0.2;   // macchie, ripetibili
+    const c = new THREE.Color();
+    if (y < linea - 0.9) return c.set('#2a2b22').multiplyScalar(0.9 + n * 0.1);                    // sotto: nero e fango
+    if (y < linea + 0.5) { const t = (y - (linea - 0.9)) / 1.4; return c.set('#2f3a22').lerp(new THREE.Color('#587036'), Math.min(1, t * 1.2 + n * 0.25)); }   // le alghe
+    const rug = new THREE.Color('#5a3f30').lerp(new THREE.Color('#9a5a30'), Math.max(0, Math.min(1, 0.5 + n)));    // ruggine a macchie
+    return rug.lerp(new THREE.Color('#6d6a5e'), Math.max(0, n - 0.45) * 1.4);                      // lamiera grigia dove la ruggine non c'è
+  };
+  const prof = [[1, 4.4], [0.97, 3.0], [0.86, 1.8], [0.62, 0.5], [0.3, -0.5], [0, -0.9]];   // mezza sezione: [larghezza relativa, quota]
+  const pos = [], cl = [], ind = [];
+  const rotto = i => i >= 6 && i <= 10;               // le stazioni dove il ponte è sfondato
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1) * 2 - 1, x = u * mezza;
+    const taglia = u > 0 ? 1 - Math.pow(u, 2.6) : 1 - Math.pow(-u, 3.4) * 0.6;
+    const b = larg * Math.sqrt(Math.max(taglia, 0.02)), sale = 0.9 * u * u;
+    for (const lato of [-1, 1]) for (const [w, y0] of prof) {
+      const y = y0 + (y0 > 3 ? sale - (rotto(i) ? 1.6 + 0.5 * Math.sin(i * 5.1) : 0) : y0 > 1 ? sale * 0.4 : 0), z = lato * w * b;
+      pos.push(x, y, z); const c = colore(x, y, z); cl.push(c.r, c.g, c.b);
+    }
+  }
+  const M = prof.length * 2, anello = (i, k) => i * M + k;   // per ogni stazione: prima il lato -1 (dal ponte alla chiglia), poi il lato +1
+  // l'ordine dei punti di una stazione: lato -1 dal ponte alla chiglia (0..5), lato +1 dal ponte alla chiglia (6..11): si cuce chiglia con chiglia
+  const giro = [0, 1, 2, 3, 4, 5, 11, 10, 9, 8, 7, 6];
+  for (let i = 0; i < N - 1; i++) for (let k = 0; k < M - 1; k++) {
+    const a = anello(i, giro[k]), b = anello(i, giro[k + 1]), c = anello(i + 1, giro[k]), d = anello(i + 1, giro[k + 1]);
+    ind.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.setIndex(ind);
+  const scafo = g.toNonIndexed(); scafo.computeVertexNormals();
+  const p = [scafo,
+    scatola(L * 0.3, 0.1, 6.2, L * 0.04, 1.3, 0, '#1c1915'),                                    // l'interno scuro dove il ponte è sfondato
+    scatola(L * 0.22, 2.2, 6.0, -L * 0.28, 5.6, 0, '#7a7c70', 0.8), scatola(5.0, 3.0, 4.4, -L * 0.27, 8.0, 0, '#6e7064', 0.7),   // sovrastruttura e plancia (a poppa)
+    scatola(1.0, 0.5, 5.5, -L * 0.27, 9.6, 0, '#4a4c44'),                                         // il tetto della plancia
+    cilindro(1.4, 5.0, -L * 0.18, 7.8, 2.2, '#3f3a36', 1, 10).rotateZ(1.25),                     // il fumaiolo, caduto di traverso
+    scatola(0.35, 13, 0.35, -L * 0.1, 8.5, 0, '#4a3a2e').rotateZ(0.5),                           // un albero piegato
   ];
-  for (let i = 0; i < 9; i++) p.push(scatola(0.25, 3.6 + (i % 3) * 0.6, 0.25, -L * 0.42 + i * L * 0.09, 4.6 + (i % 2) * 0.3, 4.9, '#5b3d2e'));   // le coste
+  for (let i = 0; i < 7; i++) {                           // le coste storte del fianco sfondato
+    const x = -L * 0.02 + i * L * 0.035;
+    p.push(scatola(0.22, 2.4 + caso() * 1.8, 0.22, x, 3.2 + sale0(x, L), (i % 2 ? 1 : -1) * (3.2 + caso()), '#5b3d2e').rotateZ((caso() - 0.5) * 0.6));
+  }
   return mergeGeometries(p);
 }
+const sale0 = (x, L) => 0.9 * (x / (L / 2)) ** 2;
 
 // mondo: il mondo della partita; q: la qualità. Torna un Mesh (o un gruppo vuoto se non c'è costa)
 export function creaRelitti(mondo, q = {}) {
@@ -100,12 +137,12 @@ export function creaRelitti(mondo, q = {}) {
   for (let k = 0; k < nNavi; k++) {     // carcasse di nave: più al largo, in 1-3 m d'acqua, parallele alla riva
     const p = posto(18, 55, -3.2, -0.6, 160); if (!p) continue;
     const L = 38 + caso() * 22;
-    metti('nave', carcassaNave(L), p, p.ang + Math.PI / 2 + (caso() - 0.5) * 0.5, 1.4 + caso() * 0.8, [0.1, 0.12]);
+    metti('nave', carcassaNave(L, caso), p, p.ang + Math.PI / 2 + (caso() - 0.5) * 0.5, 1.4 + caso() * 0.8, [0.1, 0.12]);
   }
   if (!pezzi.length) return gruppo;
   const g = mergeGeometries(pezzi);
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
   m.name = 'relitti'; m.receiveShadow = true; m.userData.senzaOmbra = true; m.userData.quanti = pezzi.length; m.userData.elenco = elenco;   // l'elenco serve alle foto
   return m;
 }

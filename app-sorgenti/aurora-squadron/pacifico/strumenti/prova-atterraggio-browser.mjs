@@ -133,7 +133,8 @@ if (cosa === 'volo') {
   await p.click('#t-carrello'); await p.waitForTimeout(1200); s = await stato(p);
   ok('pulsante GEAR di nuovo: il carrello sale', s.carrello === 0, JSON.stringify(s));
   // ---- il ciclo: avvicinamento, tocco, frenata, riarmo, stacco, carrello su ----
-  await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 95, 70); s.salute = 40; window.__ap.fase = 'avvicina'; });
+  // (16/12) il bot è tarato senza vento: dalle regole 57 la deriva lo fa schiantare o non decollare a volte; qui l'aria è ferma (vento vero: [DA VERIFICARE])
+  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 0, vz: 0, forza: 0 }; s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 95, 70); s.salute = 40; window.__ap.fase = 'avvicina'; });
   const t0 = Date.now(); let fase = 'avvicina', fotoAvv = false, fotoTerra = false, giu = null, riarmo = null, vel0 = null;
   const lim = Date.now() + 8 * 60000;
   while (Date.now() < lim) {

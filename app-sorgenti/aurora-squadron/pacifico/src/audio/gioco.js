@@ -230,6 +230,9 @@ export function creaAudioGioco(suoni) {
     const Am = BANCA.ambienti.voci;
     anelli.cabina = anello(buf.ambienti, Am.cabina.ciclo, mix);
     anelli.jeep = anello(buf.ambienti, Am.jeep.ciclo, fuori);
+    // (16/12) i mezzi di soccorso del pilota lanciato (grafica/catalina.js, soccorso-terra.js): due motori radiali del Catalina e la jeep
+    anelli.catalinaA = anello(buf.motori, M.radiale.ciclo, fuori, 0, true); anelli.catalinaB = anello(buf.motori, M.radiale.ciclo, fuori, 0, true);
+    anelli.jeepS = anello(buf.ambienti, Am.jeep.ciclo, fuori, 0, true);
     anelli.fuoco = anello(buf.ambienti, Am.fuocoLontano.ciclo, fuori, 120);
     anelli.elica = anello(buf.ambienti, Am.elicaLontana.ciclo, fuori);
     // gli aerei vicini: due caccia giapponesi (radiale più acuto), un caccia americano (Merlin), un bombardiere
@@ -537,6 +540,8 @@ export function creaAudioGioco(suoni) {
     for (let i = c.length - 1; i >= 0; i--) if (c[i].tipo === tipo && n++ === salta) return c[i];
     return null;
   }
+  // (16/12) le ruote sono sul ponte della portaerei: vicino alla nave e alla quota del ponte
+  const sulPonte = p => !!p.pos && Math.abs(p.pos[1] - PORTAEREI.quota) < 12 && Math.hypot(p.pos[0] - PORTAEREI.x, p.pos[2] - PORTAEREI.z) < 160;
   const inMare = (partita, x, z) => !partita.terreno || quotaSuolo(partita.terreno, x, z) < 0.3;   // senza terreno (prove): mare
 
   function lampo(partita, l) {
@@ -751,13 +756,14 @@ export function creaAudioGioco(suoni) {
         return true;
       }
       // il conto alla rovescia dell'ufficiale di lancio: un fischio corto per richiamo, l'ultimo più lungo
-      case 'cata3': case 'cata2': ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
+      case 'cata3': ponte.pressione(istante(passo), 3); ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
+      case 'cata2': ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
       case 'cata1': ponte.fischio(istante(passo), { fischi: 1, durata: 0.3, forza: 0.9 }); return false;
       case 'catapulta': {
         const [b, da, du, c] = pezzoBanca('passaggi', 'radente'); suona(b, da, Math.min(du, 1.6), { colpo: Math.min(c, 0.1), g: 0.4, rate: 0.7, filtro: 1400, gruppo: 'colpi', uscita: mix });
         peso.tonfo(istante(passo) + 0.01, { f0: 60, f1: 26, dur: 0.55, g: 0.5, eco: 0.1 });
         ponte.fischio(Math.max(ctx.currentTime, istante(passo) - 0.5), { fischi: 1, durata: 0.35 });   // l'ufficiale di ponte dà il via
-        ponte.vapore(istante(passo) + 0.02);
+        ponte.vapore(istante(passo) + 0.02); ponte.corsa(istante(passo) + 0.02);
         return true;
       }
       // il richiamo: mancato il cavo, o «wave off» dal segnalatore: due fischi corti
@@ -922,7 +928,7 @@ export function creaAudioGioco(suoni) {
     const raff = 1 + forzaVento * Math.max(0, ond + 0.25) * 1.6;
     porta(Mo.vento.g.gain, G.vento * (fondo + aria) * raff * (L.cabina ? 0.7 : 1) * (acceso ? 1 : 0), 0.2);
     // le gomme sulla pista (anche con le ruote che toccano appena: hR sotto 2 cm)
-    if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt); else terra.zitto();
+    if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt, sulPonte(partita)); else terra.zitto();
     porta(Mo.vento.src.playbackRate, (0.8 + 0.45 * aria) * (1 + 0.08 * forzaVento * ond), 0.2);
     // (16/12) il vento cambia con la vista: col tettuccio chiuso (cabina) cupo e senza fischio, fuori aperto e sibilante
     porta(Mo.vento.lp.frequency, L.cabina ? 900 + 2200 * aria : 1500 + 7000 * aria, 0.2);
@@ -945,6 +951,7 @@ export function creaAudioGioco(suoni) {
     // gli altri aerei: i motori dei più vicini (Doppler, distanza, lato) e i passaggi ravvicinati
     altriAerei(partita, acceso);
     luoghi(partita, acceso);
+    soccorso();
     strutturaESirena(partita, acceso, dt);
 
     // la musica che segue l'azione: calma 0,3; nemici in vista 0,6; combattimento 1
@@ -1016,6 +1023,28 @@ export function creaAudioGioco(suoni) {
 
   // (16/12) l'acustica dei luoghi: la portaerei romba vicino alla nave (di più sopra il ponte), la risacca si sente vicino alla barriera
   // e a bassa quota, e dentro la cabina arrivano più cupe
+  // (16/12) il Catalina (fonte.tipo 'catalina': x, y, z, v la velocità, giri 0..1) e la jeep ('jeep') che vengono a prendere il pilota: sono
+  // solo grafica, il main passa la loro posizione con fonteSoccorso(); due motori radiali un po' scordati fra loro, più acuti da vicino
+  let fonte = null;
+  function soccorso() {
+    const C = [anelli.catalinaA, anelli.catalinaB], J = anelli.jeepS;
+    const f = !muto && fonte && fonte.attivo ? fonte : null;
+    const dx = f ? f.x - L.x : 0, dy = f ? f.y - L.y : 0, dz = f ? f.z - L.z : 0, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    const t = ctx.currentTime, cat = f && f.tipo === 'catalina', jp = f && f.tipo === 'jeep';
+    const vs = f ? (f.vx * dx + f.vy * dy + f.vz * dz) / d : 0, vl = (L.vx * dx + L.vy * dy + L.vz * dz) / d;
+    const doppler = lim((SUONO + vl) / (SUONO + vs), 0.85, 1.2);
+    for (let i = 0; i < 2; i++) {
+      const A = C[i];
+      porta(A.g.gain, cat ? 0.3 * att(d, 420) * lim((2400 - d) / 600, 0, 1) * (0.55 + 0.45 * f.giri) : 0, 0.2);
+      porta(A.src.playbackRate, (0.62 + 0.5 * (f ? f.giri : 0) + i * 0.025) * doppler, 0.15);
+      porta(A.lp.frequency, L.cabina ? 900 : filtroAria(d), 0.15);
+      if (cat) orienta(A, dx / d, dy / d, dz / d, d, L, t);
+    }
+    porta(J.g.gain, jp ? 0.5 * att(d, 160) * lim((800 - d) / 200, 0, 1) * lim(0.5 + f.v / 14, 0.5, 1.1) : 0, 0.2);
+    porta(J.src.playbackRate, 0.8 * doppler, 0.15);
+    porta(J.lp.frequency, filtroAria(d), 0.15);
+    if (jp) orienta(J, dx / d, dy / d, dz / d, d, L, t);
+  }
   function luoghi(partita, acceso) {
     const N = anelli.nave, M = anelli.mare;
     const dx = PORTAEREI.x - L.x, dy = PORTAEREI.quota - L.y, dz = PORTAEREI.z - L.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
@@ -1233,6 +1262,8 @@ export function creaAudioGioco(suoni) {
     // (16/12) il volume della radio (statica e clic), 0..1: Impostazioni → Audio
     volumeRadio(v) { livelloRadio = Math.max(0, Math.min(1, v)); },
     tosse, paracaduteSuono,
+    // (16/12) dove sta il mezzo di soccorso { attivo, tipo, x, y, z, vx, vy, vz, v, giri } o null (scena.soccorso())
+    fonteSoccorso(f) { fonte = f; },
     // tutti gli eventi di un fotogramma (partita.eventi) con il passo in cui è nato ognuno (passi[i]); torna quelli che
     // non ha suonato (li fa il sintetizzatore di suoni.js), tutti se i suoni registrati non ci sono ancora
     eventi(partita, passi) {

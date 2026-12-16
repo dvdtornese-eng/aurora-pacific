@@ -25,12 +25,13 @@ function svgMappa(f, giap = false) {
   <rect width="320" height="200" class="fm-mare"/>
   <g class="fm-griglia">${griglia}</g>
   <g class="fm-terra"${giap ? ' transform="rotate(180 160 100)"' : ''}><path d="M236 18c18-6 36 2 42 14s-6 22-22 22-30-12-20-36z" opacity=".55"/><path d="M118 168c14-4 26 4 24 14s-14 12-24 8-6-18 0-22z" opacity=".5"/><path d="M20 38c10-8 24-6 26 4s-8 16-20 14-14-10-6-18z" opacity=".5"/></g>
-  <ellipse cx="${mx}" cy="${my}" rx="13" ry="8" class="fm-atollo"/><circle cx="${mx - 3}" cy="${my + 1}" r="2.4" class="fm-isola"/><circle cx="${mx + 4}" cy="${my - 1}" r="1.6" class="fm-isola"/>
-  <text x="${mx}" y="${my + 20}" class="fm-nome" text-anchor="middle">${giap ? 'AIRBASE' : 'MIDWAY'}</text>
+  ${giap ? `<g class="fm-atollo" transform="translate(${mx} ${my})"><path d="M-17 2L-12 6H15L18 2 15-1H-12z" class="fm-atollo"/><rect x="-6" y="-5" width="7" height="4" class="fm-isola"/></g>`
+    : `<ellipse cx="${mx}" cy="${my}" rx="13" ry="8" class="fm-atollo"/><circle cx="${mx - 3}" cy="${my + 1}" r="2.4" class="fm-isola"/><circle cx="${mx + 4}" cy="${my - 1}" r="1.6" class="fm-isola"/>`}
+  <text x="${mx}" y="${my + 20}" class="fm-nome" text-anchor="middle">${giap ? 'AKAGI' : 'MIDWAY'}</text>
   <path id="fm-rotta-ombra" d="M${mx} ${my}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" class="fm-rotta-ombra"/>
   <path id="fm-rotta" d="M${mx} ${my}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" class="fm-rotta"/>
   <g id="fm-aereo" class="fm-aereo"><path d="M0-5L1.4-1 6 1.4v1.4L1.2 1.6 1 4.6 2.6 5.8v1L0 6.2-2.6 6.8v-1L-1 4.6-1.2 1.6-6 2.8V1.4L-1.4-1z"/></g>
-  <g id="fm-bersaglio" class="fm-bersaglio"><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="11" class="fm-onda"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.2" class="fm-punto"/>
+  <g id="fm-bersaglio" class="fm-bersaglio">${giap ? `<path d="M-6-5L6 0-6 5z" id="fm-freccia" class="fm-freccia" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${(Math.atan2(by - cy, bx - cx) * 180 / Math.PI).toFixed(1)}) translate(-15 0)"/>` : ''}<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="11" class="fm-onda"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.2" class="fm-punto"/>
     <text x="${bx.toFixed(1)}" y="${(by - 15).toFixed(1)}" class="fm-nome rosso" text-anchor="middle">${giap ? veste(f.marca) : f.marca}</text></g>
   <g class="fm-nord" transform="translate(${giap ? '24 170' : '296 30'})"><path d="M0-14L4 0 0-3-4 0z"${giap ? ' transform="rotate(180)"' : ''}/><text y="${giap ? 26 : 12}" text-anchor="middle">N</text></g>
 </svg>`;
@@ -70,6 +71,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
   function mappa() {
     if (!mappaOn || !rotta) return;
     const p = prog(t);
+    const fr = pannello.querySelector('#fm-freccia'); if (fr) fr.style.opacity = p > 0.97 ? 1 : 0;   // la punta compare quando la rotta arriva
     rotta.style.strokeDashoffset = (lungh * (1 - p)).toFixed(1);
     const q = rotta.getPointAtLength(lungh * p), q2 = rotta.getPointAtLength(Math.min(lungh, lungh * p + 1));
     aer.setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${(Math.atan2(q2.y - q.y, q2.x - q.x) * 180 / Math.PI + 90).toFixed(1)})`);

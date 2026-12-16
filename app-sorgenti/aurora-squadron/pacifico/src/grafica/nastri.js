@@ -97,15 +97,23 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
   const STACCA = 0.3;            // senza chiamate per tanto, il nastro si stacca da chi lo lasciava
 
   const idx = (i, k) => i * punti + ((N[i].inizio + k) % punti);
-  function nuovo(chi, stile) {
-    // un posto libero; se non c'è, il nastro staccato più vecchio (o, al limite, il più vecchio in assoluto)
-    let scelto = -1, piuVecchio = Infinity;
+  // quanto è lontano dalla camera un nastro (il suo ultimo punto)
+  const lontananza = (i) => { if (!camera) return 0; const j = idx(i, N[i].n - 1); return Math.hypot(P[j * 3] - camera.position.x, P[j * 3 + 1] - camera.position.y, P[j * 3 + 2] - camera.position.z); };
+  function nuovo(chi, stile, x, y, z) {
+    // un posto libero; se non c'è, il nastro staccato più vecchio; poi la scia di nave (stesa sull'acqua) più lontana: le
+    // navi di una flotta riempivano tutti i posti e fumo, detriti e colonne ripartivano da zero a ogni fotogramma, senza
+    // vedersi mai. Una scia di nave nuova toglie solo una scia più lontana di lei, se no aspetta (-1)
+    let libero = -1, staccato = -1, nave = -1, altro = -1, vecchio = Infinity, vecchioA = Infinity;
+    let lungi = stile.piatto && camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) + 50 : -1;
     for (let i = 0; i < quanti; i++) {
       const r = N[i];
-      if (r.libero) { scelto = i; break; }
-      const eta = r.staccato ? r.ultima - 1e6 : r.ultima;
-      if (eta < piuVecchio) { piuVecchio = eta; scelto = i; }
+      if (r.libero) { libero = i; break; }
+      if (r.staccato) { if (r.ultima < vecchio) { vecchio = r.ultima; staccato = i; } }
+      else if (r.stile.piatto) { const l = lontananza(i); if (l > lungi) { lungi = l; nave = i; } }
+      else if (r.ultima < vecchioA) { vecchioA = r.ultima; altro = i; }
     }
+    const scelto = libero >= 0 ? libero : staccato >= 0 ? staccato : nave >= 0 ? nave : stile.piatto ? -1 : altro;
+    if (scelto < 0) return -1;
     const r = N[scelto];
     if (!r.libero && r.chi) mappa.delete(r.chi);
     Object.assign(r, { libero: false, chi, stile, inizio: 0, n: 0, ultima: ora, staccato: false, metri: 0, v: 0, tFermo: ora });
@@ -133,7 +141,8 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       if (dx * dx + dy * dy + dz * dz > 120 * 120) { r.staccato = true; r = null; }
     }
     if (!r) {
-      i = nuovo(chi, stile); r = N[i];
+      i = nuovo(chi, stile, x, y, z); if (i < 0) return;
+      r = N[i];
       aggiungi(i, x, y, z, alfa, largo);   // la coda ferma
       aggiungi(i, x, y, z, alfa, largo);   // la testa che segue
       return;
@@ -144,13 +153,13 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
     const jt = idx(i, r.n - 1), jp = idx(i, r.n - 2);
     const mossa = Math.hypot(x - P[jt * 3], y - P[jt * 3 + 1], z - P[jt * 3 + 2]);
     if (dtc > 0) r.v += (mossa / dtc - r.v) * 0.3;
-    r.metri += mossa;
+    r.metri += mossa + (stile.vento && dtc > 0 ? stile.sale * dtc : 0);   // colonna ferma alla base: il rumore scorre lo stesso
     P[jt * 3] = x; P[jt * 3 + 1] = y; P[jt * 3 + 2] = z; T[jt] = ora; A[jt] = alfa; W[jt] = largo; S[jt] = r.metri;
     const dp = Math.hypot(x - P[jp * 3], y - P[jp * 3 + 1], z - P[jp * 3 + 2]);
     // il passo: quello dello stile, più lungo da lontano e quando si va così veloci che i punti non basterebbero
     const lontano = camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) > 1500 ? 2.5 : 1 : 1;
     const passo = Math.max(stile.passo * lontano, r.v * stile.vita / (punti - 6));
-    if (dp >= passo || ora - r.tFermo > 0.25) { r.tFermo = ora; aggiungi(i, x, y, z, alfa, largo); }
+    if (dp >= passo || ora - r.tFermo > (stile.vento ? 0.7 : 0.25)) { r.tFermo = ora; aggiungi(i, x, y, z, alfa, largo); }
   }
 
   const tmp = { t: new THREE.Vector3(), c: new THREE.Vector3(), s: new THREE.Vector3(), prima: new THREE.Vector3(), destra: new THREE.Vector3() };
@@ -170,7 +179,15 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       if (!r.staccato && ora - r.ultima > STACCA) r.staccato = true;
       const st = r.stile;
       // il fumo sale piano; i punti morti escono dalla coda
-      if (st.sale && dt > 0) for (let k = 0; k < r.n - (r.staccato ? 0 : 1); k++) P[idx(i, k) * 3 + 1] += st.sale * dt;
+      // colonna di fumo (st.vento: {x, z}): i punti salgono meno man mano che il fumo si raffredda, il vento li prende
+      // piano (così la colonna si curva invece di restare una riga) e ondeggiano un poco
+      if (st.vento && dt > 0) for (let k = 0; k < r.n - (r.staccato ? 0 : 1); k++) {
+        const j = idx(i, k), eta = ora - T[j], preso = Math.min(1, eta / 6);
+        P[j * 3] += (st.vento.x * preso + Math.sin(S[j] * 0.11 + eta * 0.7) * 0.6) * dt;
+        P[j * 3 + 1] += st.sale * (1 - 0.6 * Math.min(1, eta / st.vita)) * dt;
+        P[j * 3 + 2] += (st.vento.z * preso + Math.cos(S[j] * 0.08 + eta * 0.6) * 0.6) * dt;
+      }
+      if (!st.vento && st.sale && dt > 0) for (let k = 0; k < r.n - (r.staccato ? 0 : 1); k++) P[idx(i, k) * 3 + 1] += st.sale * dt;
       while (r.n && ora - T[idx(i, 0)] > st.vita) { r.inizio = (r.inizio + 1) % punti; r.n--; }
       if (r.n < 2) {   // finito: il posto torna libero
         r.libero = true; if (r.chi) mappa.delete(r.chi); r.chi = null; r.n = 0;
@@ -180,7 +197,7 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       const v0 = v;
       tmp.prima.copy(tmp.destra);
       for (let k = 0; k < r.n; k++) {
-        const j = idx(i, k), ja = idx(i, Math.max(0, k - 1)), jb = idx(i, Math.min(r.n - 1, k + 1));
+        const j = idx(i, k), ampio = st.vento ? 3 : 1, ja = idx(i, Math.max(0, k - ampio)), jb = idx(i, Math.min(r.n - 1, k + ampio));   // le colonne, larghe, con la direzione presa su più punti: se no i triangoli si accavallano a righe
         const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2];
         tmp.t.set(P[jb * 3] - P[ja * 3], P[jb * 3 + 1] - P[ja * 3 + 1], P[jb * 3 + 2] - P[ja * 3 + 2]);
         tmp.c.set(cp.x - x, cp.y - y, cp.z - z);

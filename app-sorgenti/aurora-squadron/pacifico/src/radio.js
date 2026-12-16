@@ -170,7 +170,7 @@ const FRASI = {
   fuoco: [['RED TWO', 'Fire in your engine, Leader! Nose down, dive it out!'], ['RED THREE', 'You\'re burning, Leader! Dive! Dive!']],
   fuocoSpento: [['RED TWO', 'Fire\'s out! Nice flying, Leader.']],
   salto: [['RED TWO', 'Chute! I see a chute! Red Leader is out!']],
-  salvoMare: [['MIDWAY', 'Rescue boat on the way. We\'ll pick him up, hold tight, Red Leader.']],
+  salvoMare: [['MIDWAY', 'A Catalina is inbound. We\'ll pick him up, hold tight, Red Leader.']],
   pilotaColpito: [['MIDWAY', 'Red Leader was hit in the chute. We lost him.']],
   salvoTerra: [['MIDWAY', 'Red Leader is down safe. Ground crew is bringing him back.']],
   // (16/12, N9) prima erano scritte a schermo: ora le dice la radio. Le urgenti sono di priorità 0 (saltano il passo)

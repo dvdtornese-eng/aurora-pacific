@@ -419,4 +419,8 @@ export default {
   "Grumman smoking, heading home. Run him down if you can!": "Grumman echando humo, vuelve a casa. ¡Aliquílalo si puedes!",
   "Escorts, break off and take him! Do not let him touch the bombers!": "¡Escoltas, rompan y vayan a por él! ¡Que no toque a los bombarderos!",
   "I am on him! Fighters, cover the bombers!": "¡Lo tengo! ¡Cazas, cubran a los bombarderos!",
+  "A Catalina is inbound. We'll pick him up, hold tight, Red Leader.": "Un Catalina va hacia allí. Lo recogeremos, aguanta, Red Leader.",
+  "Red Leader was hit in the chute. We lost him.": "Red Leader fue alcanzado en el paracaídas. Lo perdimos.",
+  "A Catalina is inbound. We'll pick him up, hold tight, Sakura Leader.": "Un Catalina va hacia allí. Lo recogeremos, aguanta, Sakura Leader.",
+  "Sakura Leader was hit in the chute. We lost him.": "Sakura Leader fue alcanzado en el paracaídas. Lo perdimos.",
 };

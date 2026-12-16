@@ -319,4 +319,6 @@ export default {
   'Plays the first start again: the intro, an empty pilot record and the real locks. It uses a throwaway pilot, so nothing is saved and your real record is untouched.':
     'Spielt den ersten Start nach: das Intro, ein leeres Pilotenbuch und die echten Sperren. Es nutzt einen Wegwerf-Piloten, also wird nichts gesichert und dein echtes Pilotenbuch bleibt unberührt.',
   'To start a new test pilot, go back to the main menu first.': 'Für einen neuen Testpiloten geh zuerst zurück ins Hauptmenü.',
+  "Catapult shot cam": "Katapultstart-Kamera",
+  "a short film-style shot of the launch from the deck, then back to your view": "eine kurze Filmeinstellung des Starts vom Deck aus, dann zurück zu deiner Ansicht",
 };

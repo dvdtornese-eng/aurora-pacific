@@ -11,14 +11,15 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-const MAX = { bomba: 24, grappolo: 12, bombetta: 160, razzo: 16, siluro: 12 };
-const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3 };
+const MAX = { bomba: 24, grappolo: 12, bombetta: 160, razzo: 16, siluro: 12, mk13: 4 };
+const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3, SILURO: 4 };
 // misure in metri: lunghezza e larghezza del corpo (la geometria è alta 1 e larga 1, la matrice la scala)
 // (16/12, proporzioni d'epoca) sotto l'ala sono grandi come in volo: bomba da 500 lb (circa 1,5 m, 0,36 m di diametro, un po'
 // ingrandita per vedersi), razzo HVAR da 5 pollici (1,8 m, accorciato a 1,25 per stare nella corda dell'ala; 0,13 m): prima erano il doppio e coprivano l'ala
 const MISURE = {
   bomba: { lungo: 1.7, largo: 0.42 }, grappolo: { lungo: 1.9, largo: 0.5 },
   bombetta: { lungo: 0.7, largo: 0.2 }, razzo: { lungo: 1.25, largo: 0.13 },
+  mk13: { lungo: 4.1, largo: 0.57 },   // (regole 100) il Mk 13 del TBF: 13,5 piedi (4,1 m) per 22,4 pollici (0,57 m)
   siluro: { lungo: 5.3, largo: 0.55 },   // (42) il siluro dei B5N (Type 91), in acqua verso la portaerei amica
 };
 // la forma non deve sparire da lontano: sullo schermo mai meno di tanti pixel di larghezza
@@ -104,6 +105,20 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   // (42) il siluro: ogiva tonda, corpo lungo, coda sottile; grigio scuro con la testa chiara. Corre a pelo d'acqua
   const gSiluro = corpo([[0, 0], [0.05, 0.3], [0.14, 0.46], [0.5, 0.5], [0.85, 0.4], [1, 0.28]], '#3a3f3a', '#c9b88a', [0, 0.14]);
   const imSiluro = fare(gSiluro, matCorpo, MAX.siluro);
+  // (regole 100) il siluro Mk 13 d'aereo: ogiva tonda e tozza, corpo cilindrico grigio, coda che si stringe; in coda le quattro
+  // alette a croce dentro un anello a scatola di legno (la «scatola» che lo frenava in acqua) e il piccolo elica contro-rotante
+  const gMk13 = (() => {
+    const c = pinneCroce(corpo([[0, 0], [0.012, 0.2], [0.04, 0.38], [0.09, 0.48], [0.16, 0.5], [0.78, 0.5], [0.88, 0.4], [0.94, 0.3], [0.97, 0.26], [1, 0.2]], '#59606a', '#8f949a', [0.1, 0.13], 12),
+      { da: 0.84, a: 1, raggio: 0.55, colore: '#a88a5a' });
+    const legno = new THREE.Color('#a88a5a'), pezzi = [c];
+    for (const [dx, dy, w, h] of [[0, 0.58, 1.2, 0.05], [0, -0.58, 1.2, 0.05], [0.58, 0, 0.05, 1.2], [-0.58, 0, 0.05, 1.2]]) {
+      const b = new THREE.BoxGeometry(w, h, 0.17).toNonIndexed(); b.deleteAttribute('uv'); b.translate(dx, dy, 0.5 - 0.085);
+      const col = new Float32Array(b.attributes.position.count * 3); for (let i = 0; i < col.length; i += 3) { col[i] = legno.r; col[i + 1] = legno.g; col[i + 2] = legno.b; }
+      b.setAttribute('color', new THREE.BufferAttribute(col, 3)); pezzi.push(b);
+    }
+    return mergeGeometries(pezzi);
+  })();
+  const imMk13 = fare(gMk13, matCorpo, MAX.mk13);
   const imLume = fare(gLume, matLume, MAX.razzo);
   // le pinne del razzo: due piastre in croce, una sola geometria condivisa col corpo non c'è, quindi un quinto pool
   const gPinne = new THREE.BufferGeometry();
@@ -145,7 +160,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   function montaCarico(scheda) {
     if (!aereoGruppo) return;
     if (carico.gruppo) { aereoGruppo.remove(carico.gruppo); carico.gruppo = null; }
-    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = carico.pilastri = null;
+    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = carico.pilastri = carico.siluro = null;
     if (!scheda) return;
     const G = carico.gruppo = new THREE.Group(); G.userData.carico = true;
     // (16/12, fluidità) ogni specie di carico è una InstancedMesh sola: i pezzi spariscono nell'ordine dello sgancio, quindi
@@ -166,7 +181,9 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     for (const x of st.bombe) for (const lato of [-1, 1]) pil(MISURE.bomba, x, lato, z, PILONE.bomba, PIL.bomba);
     for (const x of st.grappolo) for (const lato of [-1, 1]) pil(MISURE.grappolo, x, lato, z, PILONE.grappolo, PIL.grappolo);
     for (const x of st.razzi) for (const lato of [-1, 1]) pil(MISURE.razzo, x, lato, scheda.zr ?? z, PILONE.razzo, PIL.razzo);
-    carico.mat = { b: mB, g: mG, r: mR };
+    // (regole 100) il Mk 13 sta sull'asse, semi-incassato nel ventre della fusoliera (`scheda.siluro`: y del centro e z del centro)
+    const mS = scheda.siluro ? [new THREE.Matrix4().compose(new THREE.Vector3(0, scheda.siluro.y, scheda.siluro.z), new THREE.Quaternion(), new THREE.Vector3(MISURE.mk13.largo, MISURE.mk13.largo, MISURE.mk13.lungo))] : [];
+    carico.mat = { b: mB, g: mG, r: mR, s: mS };
     const fai = (geo, mat, mats) => {
       if (!mats.length) return null;
       const im = new THREE.InstancedMesh(geo, mat, mats.length);
@@ -175,7 +192,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       G.add(im); return im;
     };
     carico.bombe = fai(gBombaApp, matAppeso, mB); carico.grappoli = fai(gGrappoloApp, matAppeso, mG);
-    carico.razzi = fai(gRazzoApp, matAppeso, mR);
+    carico.razzi = fai(gRazzoApp, matAppeso, mR); carico.siluro = fai(gMk13, matAppeso, mS);
     if (mP.length) {
       const ip = new THREE.InstancedMesh(gPilone, matAppeso, mP.length);
       mP.forEach((mm, i) => ip.setMatrixAt(i, mm));
@@ -189,7 +206,9 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     if (!carico.gruppo) return;
     const o = s && s.ord;
     if (carico.pilastri) carico.pilastri.visible = !!o;
-    for (const [im, n] of [[carico.bombe, o ? o.b : 0], [carico.grappoli, o ? o.g : 0], [carico.razzi, o ? o.r : 0]]) {
+    const mk = !!(s && s.siluroCarico && carico.siluro);   // col siluro non ci sono bombe sotto le ali: l'unico pezzo «b» è il Mk 13
+    if (carico.siluro) { carico.siluro.count = mk && o && o.b > 0 ? 1 : 0; carico.siluro.visible = carico.siluro.count > 0; }
+    for (const [im, n] of [[carico.bombe, o && !mk ? o.b : 0], [carico.grappoli, o ? o.g : 0], [carico.razzi, o ? o.r : 0]]) {
       if (!im) continue;
       im.count = Math.max(0, Math.min(im.instanceMatrix.count, n | 0)); im.visible = im.count > 0;
     }
@@ -230,7 +249,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     if (p) return p;
     p = { ox: 0, oy: 0, oz: 0, t: 0, nuovo: true };
     partenze.set(o, p);
-    const lista = carico.gruppo && carico.mat && (o.t === TIPO.BOMBA ? carico.mat.b : o.t === TIPO.GRAPPOLO ? carico.mat.g : o.t === TIPO.RAZZO ? carico.mat.r : null);
+    const lista = carico.gruppo && carico.mat && ((o.t === TIPO.BOMBA || o.t === TIPO.SILURO) ? carico.mat.b : o.t === TIPO.GRAPPOLO ? carico.mat.g : o.t === TIPO.RAZZO ? carico.mat.r : null);
     if (o.pz === undefined || !lista) return p;
     let k = o.pz;
     if (o.t === TIPO.RAZZO) {   // il lato: se l'asse x dell'aereo guarda a sinistra della salva, i due razzi si scambiano
@@ -253,7 +272,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     perPixel = pPx || perPixel;
     mostraCarico(s);
     const L2 = s && s.ordigni;
-    let nb = 0, ng = 0, nbt = 0, nr = 0, ns = 0;
+    let nb = 0, ng = 0, nbt = 0, nr = 0, ns = 0, nm = 0;
     nUltime = 0;
     if (L2) for (let i = 0; i < L2.length; i++) {
       const o = L2[i];
@@ -266,6 +285,10 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
         if (ng >= MAX.grappolo) continue;
         const p = partenza(o), f = dolce(p.t); p.t += dt;
         stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.grappolo, p.t < 2.5 ? 0.17 * Math.exp(-p.t * 2.2) * Math.cos(p.t * 6.5) : 0); imGrappolo.setMatrixAt(ng++, m);
+      } else if (o.t === TIPO.SILURO) {   // (99) il siluro Mk 13 che cade dal TBF
+        if (nm >= MAX.mk13) continue;
+        const p = partenza(o), f = dolce(p.t); p.t += dt;
+        stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.mk13, p.t < 2.5 ? 0.12 * Math.exp(-p.t * 2) * Math.cos(p.t * 5) : 0); imMk13.setMatrixAt(nm++, m);
       } else if (o.t === TIPO.BOMBETTA) {
         if (nbt >= MAX.bombetta) continue;
         stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.bombetta); imBombetta.setMatrixAt(nbt++, m);
@@ -293,9 +316,17 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       stendi(q.x, 0.35, q.z, q.vx, 0, q.vz, MISURE.siluro); imSiluro.setMatrixAt(ns++, m);
       if (dt > 0) effetti.nastro(q, q.x - q.vx * 0.2, 0.2, q.z - q.vz * 0.2, 'siluro');
     }
+    // (99) i siluri del giocatore (partita.mk13), gli stessi corpo e scia
+    const MK = s && s.mk13;
+    if (MK) for (let i = 0; i < MK.length && nm < MAX.mk13; i++) {
+      const q = MK[i];
+      stendi(q.x, 0.35, q.z, q.vx, 0, q.vz, MISURE.mk13); imMk13.setMatrixAt(nm++, m);
+      if (dt > 0) effetti.nastro(q, q.x - q.vx * 0.2, 0.2, q.z - q.vz * 0.2, 'siluro');
+    }
     imSiluro.count = ns; if (ns) imSiluro.instanceMatrix.needsUpdate = true;
+    imMk13.count = nm; if (nm) imMk13.instanceMatrix.needsUpdate = true;
     imBomba.count = nb; imGrappolo.count = ng; imBombetta.count = nbt; imRazzo.count = nr; imPinne.count = nr; imLume.count = nr;
-    for (const im of [imBomba, imGrappolo, imBombetta, imRazzo, imPinne, imLume, imSiluro]) im.visible = im.count > 0;   // niente chiamata a vuoto
+    for (const im of [imBomba, imGrappolo, imBombetta, imRazzo, imPinne, imLume, imSiluro, imMk13]) im.visible = im.count > 0;   // niente chiamata a vuoto
     if (nb) imBomba.instanceMatrix.needsUpdate = true;
     if (ng) imGrappolo.instanceMatrix.needsUpdate = true;
     if (nbt) imBombetta.instanceMatrix.needsUpdate = true;
@@ -337,8 +368,8 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   }
 
   function svuota() {
-    imBomba.count = imGrappolo.count = imBombetta.count = imRazzo.count = imPinne.count = imLume.count = imSiluro.count = 0; nUltime = 0;
-    for (const im of [imBomba, imGrappolo, imBombetta, imRazzo, imPinne, imLume, imSiluro]) im.visible = false;
+    imBomba.count = imGrappolo.count = imBombetta.count = imRazzo.count = imPinne.count = imLume.count = imSiluro.count = imMk13.count = 0; nUltime = 0;
+    for (const im of [imBomba, imGrappolo, imBombetta, imRazzo, imPinne, imLume, imSiluro, imMk13]) im.visible = false;
   }
   return { aggiorna, lampi, svuota, montaCarico };
 }

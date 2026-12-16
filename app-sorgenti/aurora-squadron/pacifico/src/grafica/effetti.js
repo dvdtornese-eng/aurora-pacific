@@ -238,6 +238,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const { lancia } = fiamme;
   // (16/12) le scie continue (grafica/nastri.js): condensa, fumo di chi è colpito o cade, razzi, detriti, gomme
   const nastri = creaNastri(scena, { quanti: Math.round(64 * tanti), punti: 112, camera });
+  const VENTO_COLONNA = { x: 0, z: 0 };
   // gli stili dei nastri (vedi nastri.js): raggio, vita, opacità, colori, quanto salgono, passo, quanto si sfilacciano
   const STILI = {
     // il filo di vapore all'estremità dell'ala: sottilissimo alla nascita, si apre in una fascia morbida e svanisce
@@ -252,6 +253,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     scia: { r0: 1.4, r1: 8.5, vita: 4.2, op: 0.85, da: COL.fuliggine, a: COL.fumoMedio, sale: 0.5, passo: 3, ruvido: 0.75, grana: 11 },
     // la colonna di chi precipita: più grossa, piena e lunga della `scia` (che serve anche a periscopi e navi)
     caduta: { r0: 1.8, r1: 12, vita: 5.5, op: 0.95, da: COL.nero, a: COL.fumoMedio, sale: 0.5, passo: 3, ruvido: 0.75, grana: 11 },
+    // (16/12) la colonna di un incendio a terra o di un relitto: nera e stretta alla base, sale, si allarga e si piega
+    colonna: { r0: 2.2, r1: 15, vita: 20, op: 0.9, da: COL.nero, a: COL.fumoMedio, sale: 6.5, passo: 5, ruvido: 0.65, grana: 16, vento: VENTO_COLONNA },
     // i detriti che volano via da uno scoppio: fili di fumo scuro
     detrito: { r0: 0.45, r1: 2.6, vita: 1.6, op: 0.7, da: COL.fuliggine, a: COL.fumoMedio, sale: 0.4, passo: 1, ruvido: 0.6, grana: 4 },
     // il razzo: un filo chiaro dritto che resta nell'aria
@@ -346,6 +349,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     // nati al suolo, il terreno ne tagliava la metà bassa con una riga dritta
     const efk = sabbia ? null : conFx('scoppio', x, aTerra ? y + 2.5 * gl : y, z, d, g);   // lampo, palla di fuoco, fuliggine, onda e scintille
     if (!efk) lampo(x, y, z, 12 + 5 * gl, 0.09, 1.4);   // il quadrato è più grande di quello che si vede: il nucleo ne prende metà
+    const suolo = aTerra && !api.cinema;
+    if (suolo && g >= 1.25) lampo(x, y + 3 * gl, z, 18 * gl, 0.12, 1.8);   // (16/12) a terra il lampo è più forte, sempre breve
     if (sabbia) for (let k = 0; k < (d > FUMO_PIENO_FINO ? 1 : 3); k++) {   // la vampata: pochi sbuffi sabbia che si gonfiano e svaniscono
       lancia(x + intorno(1 * g), y + intorno(0.8 * g), z + intorno(1 * g), intorno(6), intorno(4), intorno(6), {
         tipo: TIPI.fumo, r0: 2.2 * g, r1: caso(6, 7.5) * g, crescita: 3, vita: caso(0.15, 0.3), tinta: COL.sabbia, tinta2: COL.sabbiaScura,
@@ -355,7 +360,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     for (let k = 0; k < nf; k++) {                                                                      // palla di fuoco
       const a = Math.random() * 6.283, v = caso(5, 11) * Math.sqrt(g);
       lancia(x + intorno(1.2 * g), y + intorno(1 * g), z + intorno(1.2 * g), Math.cos(a) * v, caso(1, 6) * Math.sqrt(g), Math.sin(a) * v, {
-        tipo: TIPI.fuoco, r0: 2.2 * g, r1: caso(6, 7.5) * g, crescita: 3, vita: caso(2.2, 3.2), calore: caso(1.1, 1.25), freddo: caso(0.2, 0.3),
+        tipo: TIPI.fuoco, r0: 2.2 * g, r1: caso(6, 7.5) * g * (suolo ? 0.8 : 1), crescita: 3, vita: caso(2.2, 3.2) * (suolo ? 0.6 : 1), calore: caso(1.1, 1.25), freddo: caso(0.2, 0.3),
         tinta: COL.fuliggine, tinta2: COL.fumoMedio, erosione: 0.75, grav: -2.5, attrito: 3.2, ritardo: caso(0, 0.05) });
     }
     if (d <= DETTAGLIO_FINO) {
@@ -363,12 +368,23 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       const nd = Math.round(4 * g);   // (15/12, giro 3) quattro per un caccia, prima tre
       for (let k = 0; k < nd && detriti.length < 30; k++) {                                            // detriti con la scia
         const a = Math.random() * 6.283, v = caso(18, 38);
-        detriti.push({ x, y, z, vx: Math.cos(a) * v, vy: caso(8, 28), vz: Math.sin(a) * v, t: 0, vita: caso(1.1, 2), resto: 0 });
+        // a terra salgono, ricadono e si fermano dove toccano
+        detriti.push({ x, y, z, vx: Math.cos(a) * v, vy: caso(8, 28) + (suolo ? 6 : 0), vz: Math.sin(a) * v, t: 0, vita: suolo ? caso(3, 5) : caso(1.1, 2), resto: 0, y0: suolo ? y - 2.5 : -1e9 });
       }
     }
     // (15/12, giro 3: «fumo nero che sale») il fumo che resta parte nero e si schiarisce meno (fino a #4a443f, prima
     // #6e6862), e sale più in fretta
-    sbuffi(x, y + 2 * g, z, d > FUMO_PIENO_FINO ? 2 : Math.round(3 + 1.5 * g), g, { a: COL.fumoMedio, sale: 4.8 });   // fumo che resta
+    if (!suolo) sbuffi(x, y + 2 * g, z, d > FUMO_PIENO_FINO ? 2 : Math.round(3 + 1.5 * g), g, { a: COL.fumoMedio, sale: 4.8 });   // fumo che resta
+    else {   // a terra: pochi sbuffi brevi alla base, il fumo che resta è la colonna a nastro
+      sbuffi(x, y + 2 * g, z, 2, g, { a: COL.fumoMedio, sale: 4.8, vita0: 2, vita1: 3.5, op: 0.75 });
+      if (g >= 1) colonnaFumo(x, y, z, 0.6 * gl, 4);
+    }
+    // (16/12) l'onda d'urto: un anello di polvere scura, basso, che corre via e si ferma a 30-40 m
+    if (suolo && g >= 1.25 && d < 2500) for (let k = 0; k < 30; k++) {
+      const a = k / 30 * 6.283 + intorno(0.06), v = caso(64, 74) * Math.sqrt(gl / 1.8);
+      fumo.lancia(x + Math.cos(a) * 4, y + 0.6, z + Math.sin(a) * 4, Math.cos(a) * v, caso(0.5, 2), Math.sin(a) * v,
+        1.6 * gl, caso(3.8, 4.6) * gl, caso(1.1, 1.6), COL.terra, COL.terraChiara, 0.85, 0.5, 2);
+    }
     if (api.cinema && d <= FUMO_PIENO_FINO) esplodiCinema(x, y, z, g, aTerra, d);
     if (aTerra) {                                                                                       // terra e polvere
       lancia(x, y + 3 * g, z, 0, 0, 0, { tipo: TIPI.terra, r0: 4 * g, r1: 8.5 * g, crescita: 2.5, vita: 1.5, tinta: COL.terra, tinta2: COL.terraChiara,
@@ -572,13 +588,41 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   function rogo(x, y, z, forza = 1) {
     caldo(x, y + 2, z, 6 * forza, 0.6);
     if (api.cinema) return rogoCinema(x, y, z, forza);
-    const lontano = distanza(x, y, z) > 2500;
-    if (!lontano && Math.random() < 0.5) lancia(x + intorno(2), y + caso(0, 1.5), z + intorno(2), 0, caso(1.5, 3.5), 0, {
-      tipo: TIPI.fuoco, r0: 1.3 * forza, r1: 3 * forza, crescita: 2, vita: caso(0.7, 1), calore: caso(0.95, 1.1), freddo: 0.6,
-      tinta: COL.fuliggine, erosione: 0.8, grav: -2 });
-    if (Math.random() < (lontano ? 0.3 : 0.55)) lancia(x + intorno(2), y + 1, z + intorno(2), intorno(1), caso(6, 10), intorno(1), {
-      tipo: TIPI.fumo, r0: 2.5 * forza, r1: caso(12, 17) * forza, crescita: 1.6, vita: caso(5, 7), tinta: COL.fuliggine, tinta2: COL.fumoVecchio,
-      op: 0.8, erosione: 0.6, grav: -0.2, attrito: 0.15 });
+    colonnaFumo(x, y, z, forza, 4);
+  }
+  // (16/12) gli incendi: una colonna a nastro continuo (niente sbuffi in fila) con le fiamme alla base. Chi brucia chiama
+  // rogo ogni tanto: le chiamate vicine (entro 15 m) sono lo stesso incendio, che si spegne `resta` secondi dopo l'ultima
+  const colonne = [], MAX_COLONNE = 10;
+  function colonnaFumo(x, y, z, forza, resta) {
+    let c = colonne.find(c => Math.abs(c.x - x) < 15 && Math.abs(c.z - z) < 15 && Math.abs(c.y - y) < 20);
+    if (!c) {
+      if (colonne.length >= MAX_COLONNE) {   // tutti occupati: il nuovo prende il posto del più lontano, se è più vicino di lui
+        let k = 0; for (let i = 1; i < colonne.length; i++) if (distanza(colonne[i].x, colonne[i].y, colonne[i].z) > distanza(colonne[k].x, colonne[k].y, colonne[k].z)) k = i;
+        if (distanza(x, y, z) >= distanza(colonne[k].x, colonne[k].y, colonne[k].z)) return;
+        colonne.splice(k, 1);
+      }
+      colonne.push(c = { x, y, z, forza, resta, fiamma: 0, a: {}, b: {} });
+    } else {   // una nave che brucia si muove: la base la segue
+      c.x += (x - c.x) * 0.15; c.y += (y - c.y) * 0.15; c.z += (z - c.z) * 0.15;
+      c.forza = Math.max(c.forza, forza); c.resta = Math.max(c.resta, resta);
+    }
+  }
+  function aggiornaColonne(dt) {
+    // il vento della partita; con aria ferma gli alisei (da nord-est), se no la colonna è un palo
+    const calma = Math.hypot(VENTO_ARIA.x, VENTO_ARIA.z) < 2.5;
+    VENTO_COLONNA.x = calma ? -3.2 : VENTO_ARIA.x; VENTO_COLONNA.z = calma ? 2.2 : VENTO_ARIA.z;
+    for (let i = colonne.length - 1; i >= 0; i--) {
+      const c = colonne[i];
+      if ((c.resta -= dt) <= 0) { colonne.splice(i, 1); continue; }
+      const f = Math.min(2.6, c.forza), vivo = Math.min(1, c.resta);
+      nastri.segui(c.a, c.x, c.y + 2, c.z, STILI.colonna, vivo, 0.35 + 0.65 * f);
+      if (f >= 1.5) nastri.segui(c.b, c.x + 2.5 * f, c.y + 1, c.z - 1.5 * f, STILI.colonna, 0.8 * vivo, 0.6 * f);   // i grandi: due fili intrecciati
+      if ((c.fiamma -= dt) > 0 || distanza(c.x, c.y, c.z) > 2500) continue;
+      c.fiamma = 0.11;
+      lancia(c.x + intorno(1.6 * f), c.y + caso(0, 1), c.z + intorno(1.6 * f), intorno(1), caso(4, 7) * Math.sqrt(f), intorno(1), {
+        tipo: TIPI.fuoco, r0: 1.5 * f, r1: caso(2.6, 3.6) * f, crescita: 2, vita: caso(0.6, 1), calore: caso(1.05, 1.2), freddo: 0.5,
+        tinta: COL.fuliggine, erosione: 0.8, grav: -3 });
+    }
   }
   // (10/12, trailer) una nave che brucia nel trailer: lingue di fuoco più grandi e una colonna di fumo nero che sale
   // per un centinaio di metri e si piega col vento (sempre dalla stessa parte), invece dei pennacchi da 15 m del gioco.
@@ -662,6 +706,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   }
   function aggiorna(dt, vista) {
     aggiornaBagliore(dt);
+    aggiornaColonne(dt);
     for (let i = caldi.length - 1; i >= 0; i--) { caldi[i].t += dt; if (caldi[i].t > caldi[i].vita) caldi.splice(i, 1); }
     if (vista && vista.perPixel) fuoco.mat.uniforms.pxM.value = vista.perPixel;
     // la foschia che ha deciso il meteo (con la pioggia è più fitta): prima restava quella dell'avvio
@@ -671,14 +716,14 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     for (let i = detriti.length - 1; i >= 0; i--) {
       const d = detriti[i];
       d.t += dt;
-      if (d.t > d.vita) { detriti.splice(i, 1); continue; }
+      if (d.t > d.vita || (d.vy < 0 && d.y < d.y0)) { detriti.splice(i, 1); continue; }
       const ox = d.x, oy = d.y, oz = d.z;
       d.vy -= 9.8 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
       d.resto += Math.hypot(d.x - ox, d.y - oy, d.z - oz);
       // (16/12) il fumo è un nastro che segue il detrito; il fuoco solo vicino alla testa, corto
       const f = 1 - d.t / d.vita, passo = 2.4, nuovi = Math.min(4, Math.floor(d.resto / passo));
       nastri.segui(d, d.x, d.y, d.z, STILI.detrito, 0.45 + 0.55 * f, 0.7 + 0.5 * f);
-      for (let k = 0; k < nuovi; k++) {
+      for (let k = 0; k < nuovi && d.t < 0.8; k++) {   // il fuoco solo all'inizio: dopo resta il filo di fumo (niente file di pallini)
         const u = 1 - (k + 1) / nuovi;
         lancia(d.x + (ox - d.x) * u, d.y + (oy - d.y) * u, d.z + (oz - d.z) * u, 0, 0.5, 0, {
           tipo: TIPI.fuoco, r0: 0.7 + 0.4 * f, r1: 1.4 + 0.5 * f, crescita: 1.6, vita: caso(0.25, 0.45), calore: 0.7 + 0.6 * f, freddo: 0.5,
@@ -807,8 +852,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     if (d <= FUMO_PIENO_FINO) fumo.lancia(x, 1.5, z, intorno(1), caso(2, 4), intorno(1), 1.5 * g, caso(6, 10) * g, caso(3, 4.5), COL.fumoGrigio, COL.fumoChiaro, 0.3, -0.2, 0.4, 0.5);
   }
   // (16/12) un deposito di carburante che salta: palla di fuoco grande, scoppi a catena, anello di polvere e fiamme che corre via
-  // (l'onda d'urto), colonna di fumo nero a nastro. g: grandezza (1 = un serbatoio)
-  function deposito(x, y, z, g = 1, chi = null) {
+  // (l'onda d'urto, la fa esplodi), colonna di fumo nero a nastro. g: grandezza (1 = un serbatoio)
+  function deposito(x, y, z, g = 1) {
     // (16/12) il lampo bianco-arancio che abbaglia, grande come l'edificio, e la palla di fuoco più alta e larga
     lampo(x, y + 6 * g, z, 40 * g, 0.18, 2.2);
     esplodi(x, y + 2, z, 2.4 * g, true);
@@ -816,13 +861,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       tipo: TIPI.fuoco, r0: 5 * g, r1: 13 * g, crescita: 2.2, vita: caso(0.9, 1.5), calore: 1.3, freddo: 0.55, tinta: COL.fuliggine, op: 0.95, erosione: 0.7, grav: -3 }); }
     for (let k = 0; k < 4; k++) esplodi(x + intorno(8 * g), y + caso(2, 9), z + intorno(8 * g), 1.2 * g, true);
     for (let k = 0; k < 6; k++) rogo(x + intorno(6 * g), y, z + intorno(6 * g), 1.6 * g);
-    const d = distanza(x, y, z);
-    if (d < 3000) for (let k = 0; k < 22; k++) {   // l'onda d'urto: anello basso di polvere e vampate
-      const a = k / 22 * 6.283 + intorno(0.12), v = caso(22, 34) * g;
-      fumo.lancia(x + Math.cos(a) * 4 * g, y + 0.8, z + Math.sin(a) * 4 * g, Math.cos(a) * v, caso(1, 3), Math.sin(a) * v,
-        caso(1.5, 2.4) * g, caso(5, 8) * g, caso(1.3, 2.2), COL.sabbia, COL.sabbiaScura, 0.75, 6, 0.5);
-    }
-    if (chi) nastri.segui(chi, x, y + 6, z, STILI.fumataScura, 1, 2.6 * g);
+    colonnaFumo(x, y, z, 2.6 * Math.min(g, 1.3), 6);
   }
   // (16/12) lo schianto di un aereo: il carburante schizza lungo la rotta (ux, uz) in vampate; a terra, in più, l'impatto solleva
   // un anello di polvere e un cratere di fuoco; in mare, getti di vapore e una chiazza di fuoco sull'acqua. g: grandezza
@@ -850,7 +889,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     for (let k = 0; k < 2; k++) if (Math.random() < 0.6) lancia(x + intorno(7), 0.8, z + intorno(7), intorno(1), caso(2.5, 6), intorno(1), {
       tipo: TIPI.fuoco, r0: 0.9 * f + 0.6, r1: 2.6 * f + 0.8, crescita: 1.8, vita: caso(0.5, 0.9), calore: 1.15, freddo: 0.35, tinta: COL.fuliggine, tinta2: COL.fumoMedio, op: 0.95, erosione: 0.75, grav: -2.5 });
   }
-  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); nastriAcqua.svuota(); detriti.length = 0; getti.length = 0; cortine.length = 0; sfilacci.length = 0; }
+  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); nastriAcqua.svuota(); detriti.length = 0; getti.length = 0; cortine.length = 0; sfilacci.length = 0; colonne.length = 0; }
   // quanto più del bianco brilla il fuoco: 1 quando la post-produzione si spegne (risparmio 3, vedi scena.risparmia)
   function luce(v) { fumo.mat.uniforms.lume.value = v; fuoco.mat.uniforms.lume.value = v; fiamme.lume(v); }
   // cinema: lo accende scena.cinema solo mentre gira il trailer (vedi esplodiCinema)

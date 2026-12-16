@@ -1200,7 +1200,8 @@ function scriviMomento() {
   if (m.cg && m.fase === 'gioca') cg.voce(rigaVoce(m.seg[m.i].tipo, m.cg.n++, giapponese(aereoScelto(leggiCarriera()))));   // (cinegiornale) la voce fuori campo
 }
 function avviaMontaggio(reg, registra = false, max = 8) {
-  const seg = segmentiMomenti(reg && reg.momenti, max);
+  // (16/12) `reg.segmenti` [[da, a, tipo]…] stabilisce i tagli a mano (solo il trailer di gameplay, strumenti/filma-scena.mjs)
+  const seg = reg && reg.segmenti ? reg.segmenti.map(([da, a, tipo]) => ({ da, a, tipo: tipo || 1 })) : segmentiMomenti(reg && reg.momenti, max);
   if (!seg.length) return false;
   nuovoVolo(reg);
   montaggio = { seg, i: 0, fase: 'salta', registra: registra && clip.avvia() };
@@ -1877,7 +1878,7 @@ function consumaEventi() {
     audio.tosse(); scena.scossaScoppio(0.3 * SCOSSA[scossa], 0.3, 0.22 * SCOSSA[scossa], 0.3); if (SCOSSA[scossa]) comandi.vibra(0.35, 70);
   }
   // (15/12) motori, vento, aerei vicini e musica che segue l'azione: audio/gioco.js; il motore fatto in codice tace
-  if (audio.pronto() && modo === 'volo' && !attesa) { suoni.motore(spinta, false); audio.aggiorna(partita, scena.vista(), scena.visuale(), acceso, spinta, dtAudio, ultimiTasti); }
+  if (audio.pronto() && modo === 'volo' && !attesa) { suoni.motore(spinta, false); audio.fonteSoccorso(scena.soccorso()); audio.aggiorna(partita, scena.vista(), scena.visuale(), acceso, spinta, dtAudio, ultimiTasti); }
   else { suoni.motore(spinta, acceso && !audio.pronto()); audio.zitto(); }
   // (SURVIVAL, regole 61) le ondate a tema cambiano il cielo: la notte con la luna, la tempesta; le altre il cielo del volo
   if (partita.mis && partita.mis.def.sopravvivenza && partita.mis.tema !== temaCielo) {
@@ -2095,7 +2096,7 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = { consigli, catenaMomenti,
+window.__volo = { consigli, catenaMomenti, segmentoMontaggio: () => (montaggio ? montaggio.i : -1),
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)

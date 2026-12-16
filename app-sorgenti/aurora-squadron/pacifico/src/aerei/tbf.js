@@ -15,7 +15,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs)
   carrello: new URL('../modelli/carrello-tbf.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); ventre dell'ala misurato a fette
-  carico: { z: -1.7, zr: -1.99, ala: [[3.5, -0.41], [4.5, -0.36], [5.5, -0.22], [6.5, -0.14], [7.5, -0.03], [8, 0.03]], stazioni: { bombe: [3.6, 4.32, 5.04], grappolo: [5.04, 4.32], razzi: [7.6, 7.33, 7.06, 6.79, 6.52, 6.25, 5.98, 5.71] } },
+  carico: { siluro: { y: -1.76, z: 0.8 }, z: -1.7, zr: -1.99, ala: [[3.5, -0.41], [4.5, -0.36], [5.5, -0.22], [6.5, -0.14], [7.5, -0.03], [8, 0.03]], stazioni: { bombe: [3.6, 4.32, 5.04], grappolo: [5.04, 4.32], razzi: [7.6, 7.33, 7.06, 6.79, 6.52, 6.25, 5.98, 5.71] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] la cabina COCKPIT è un SEGNAPOSTO: copia di p47.webp (radiale monoposto). La cabina vera del TBF si fa con Blender (strumenti/cabine/cabina.py)
   cabina: new URL('../grafica/cabine/tbf.webp', import.meta.url).href,

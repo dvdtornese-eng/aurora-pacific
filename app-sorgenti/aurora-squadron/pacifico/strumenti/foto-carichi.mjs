@@ -1,5 +1,6 @@
 // Foto ravvicinate del carico appeso sotto le ali di ogni aereo del giocatore e misura delle ali a fette (16/12).
 // Uso: node app-sorgenti/aurora-squadron/pacifico/strumenti/foto-carichi.mjs --foto=cartella [--lato=700] [--id=p51,f4u] [--misure=file.json]
+// --siluro: mostra il Mk 13 sotto la fusoliera (TBF) al posto delle bombe; le misure del ventre centrale stanno in `ventreCentrale` del file delle misure.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +19,7 @@ const errori = []; pagina.on('pageerror', e => errori.push(String(e)));
 await pagina.goto(`${base}index.html`, { waitUntil: 'commit' });
 await pagina.setContent('<!doctype html><body></body>');
 const ids = opz.id ? String(opz.id).split(',') : null;
-const ris = await pagina.evaluate(async ({ base, lato, ids, misuraSolo, z, ord, cabine }) => (await import(`${base}strumenti/foto-carichi-pagina.js`))[cabine ? 'cabine' : 'lavora'](base, lato, ids, { misuraSolo, z, ord }), { base, lato: Number(opz.lato) || 700, ids, misuraSolo: !opz.foto, z: opz.z ? JSON.parse(opz.z) : null, ord: opz.ord ? JSON.parse(opz.ord) : null, cabine: !!opz.cabine });
+const ris = await pagina.evaluate(async ({ base, lato, ids, misuraSolo, z, ord, cabine, siluro }) => (await import(`${base}strumenti/foto-carichi-pagina.js`))[cabine ? 'cabine' : 'lavora'](base, lato, ids, { misuraSolo, z, ord, siluro }), { base, lato: Number(opz.lato) || 700, ids, misuraSolo: !opz.foto, z: opz.z ? JSON.parse(opz.z) : null, ord: opz.ord ? JSON.parse(opz.ord) : null, cabine: !!opz.cabine, siluro: !!opz.siluro });
 await browser.close(); await server.close();
 if (errori.length) { console.error(errori); process.exit(1); }
 if (opz.foto) mkdirSync(opz.foto, { recursive: true });
