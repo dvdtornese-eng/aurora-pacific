@@ -28,6 +28,7 @@
 // (PIATTAFORMA), con qualche testa di corallo vicino alla riva. Lo shader prende il fondale più basso tra le due
 // texture; la barriera dell'atollo e il suo colore non cambiano.
 
+import { ONDA } from './onda.js';
 import * as THREE from 'three';
 import { quotaSuolo } from '../sim/mondo.js';
 import { RILIEVI, quotaRilievi } from '../sim/rilievi.js';
@@ -729,11 +730,12 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
   // lo scorrere delle onde: calcolato qui in doppia precisione e ridotto alla parte frazionaria, così non salta mai
   const inizio = performance.now();
   const fr = x => x - Math.floor(x);
-  m.onBeforeRender = () => {
+  m.onBeforeRender = (rend, sc, cam) => {
     const t = (performance.now() - inizio) / 1000;
     scorri.set(fr(t * -0.0036), fr(t * 0.0048), fr(t * 0.0071), fr(t * -0.0052));
     scorri2.set(fr(t * -0.013), fr(t * 0.0091), fr(t * 0.031), fr(t * 0.017));
     mat.uniforms.ora.value = t % 6283.185307179586;   // multiplo di 2π: le onde lunghe non saltano
+    ONDA.ora = mat.uniforms.ora.value; ONDA.tempesta = mat.uniforms.tempesta.value; ONDA.cx = cam.position.x; ONDA.cz = cam.position.z;   // per le navi (onda.js)
   };
   return m;
 }

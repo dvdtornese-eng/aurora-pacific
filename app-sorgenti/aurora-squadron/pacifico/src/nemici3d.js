@@ -8,6 +8,7 @@
 // usa la copia leggera di ogni modello (`lod`, vedi strumenti/aggiungi-lod.mjs): dall'1/12 le sagome in codice non si
 // vedono più quando i file sono arrivati. Muso verso −z, come il Wildcat.
 
+import { altezzaOnda, ONDA } from './grafica/onda.js';
 import { posaNave } from './grafica/posa-nave.js';
 import { creaTraffico } from './grafica/traffico-ponte.js';
 import * as THREE from 'three';
@@ -170,7 +171,7 @@ function geometriaJeep() {
 // Il mare si disegna per primo e non usa la profondità (vedi grafica/mare.js): tutto quello che sta sotto quota zero gli
 // finisce sopra. Per questo le navi affondate si vedevano ancora intere, come se l'acqua fosse trasparente (Davide 26/11).
 // Le navi si tagliano a quota zero, come i rilievi: si vede solo la parte fuori dall'acqua, e affondando spariscono davvero.
-const PELO_ACQUA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const PELO_ACQUA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);   // (16/12) il taglio scende con le onde: 0,5 m a mare calmo, fino a 2,4 m col temporale (l'acqua vera copre il resto dello scafo)
 // (27/11) la copia tagliata si fa una volta per materiale e si riusa: prima ogni volo nuovo ne faceva 5–11 e non le
 // buttava mai. Non si buttano nemmeno ora, di proposito: sono al massimo otto (una per modello di nave e una per le
 // scatole) e buttarle a ogni volo libererebbe anche il loro programma, da ricompilare al fotogramma dopo (uno scatto)
@@ -1036,7 +1037,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     const rotta = Math.hypot(sc.vx, sc.vz) > 2 ? Math.atan2(-sc.vx, -sc.vz) : PORTAEREI.psi;
     let dif = rotta - sc.psi; dif = Math.atan2(Math.sin(dif), Math.cos(dif));
     sc.psi += Math.max(-0.05 * h, Math.min(0.05 * h, dif));
-    deScorta.position.set(sc.x, 0, sc.z);
+    deScorta.position.set(sc.x, altezzaOnda(sc.x, sc.z), sc.z);
     deScorta.rotation.set(0.012 * mare * Math.sin(tempo / 6 + sc.k * 2), sc.psi, 0.02 * mare * Math.sin(tempo / 8.5 + sc.k)); deScorta.updateMatrix();
     sc.im.setMatrixAt(0, deScorta.matrix); sc.im.instanceMatrix.needsUpdate = true;
   }
@@ -1262,6 +1263,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   let traffico = null;
   const debugT = typeof location !== 'undefined' && location.search.includes('debug');
   function aggiorna(s, a, dt, tempo, vista) {
+    PELO_ACQUA.constant = 0.5 + 1.9 * ONDA.tempesta;
     // prima di scrivere: le copie tornano intere come le ha lasciate il fotogramma prima (vedi grafica/ritaglio.js)
     ritaglio.rimetti();
     if (rifareTerra) { rifareTerra = false; costruisciTerra(ultima); }
@@ -1469,7 +1471,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       // (2/12) la nave galleggia: sale e scende di qualche decina di centimetri, rolla e beccheggia piano, ognuna col suo
       // ritmo; le piccole si muovono di più. Solo grafica (la simulazione non lo sa); affondando il moto si spegne
       const onda = (n.vivo ? 1 : Math.max(0, 1 - giu / 10)) * Math.min(1, 115 / T.lungo), fase = k * 2.399;
-      d.position.set(x, yg + 0.3 * onda * Math.sin(tempo * 0.88 + fase), z); d.scale.setScalar(1);
+      d.position.set(x, yg + 0.3 * onda * Math.sin(tempo * 0.88 + fase) + altezzaOnda(x, z) * (n.vivo ? 1 : Math.max(0, 1 - giu / 10)), z); d.scale.setScalar(1);   // (16/12) sale e scende con l'onda vera del mare
       // il punto guardato sta alla STESSA quota della nave: se no, mentre scende, lo scafo si alzerebbe di prua
       d.lookAt(v.set(x - n.fx, d.position.y, z - n.fz));   // lookAt punta +z: guardando dietro, la prua (−z) va avanti
       d.rotateZ(0.011 * onda * Math.sin(tempo * 0.74 + fase * 1.7));   // rollio (circa 8 s), poco più di mezzo grado
