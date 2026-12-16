@@ -100,6 +100,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
     if (!s.rulla && s.pos[1] - quotaSuolo(s.terreno, s.pos[0], s.pos[2]) > 30) break;
   }
   const senzaCata = !!s.terreno.piste[s.pistaTerra]?.senzaCata || ['a6m','jfight'].includes(process.env.AEREO) || process.env.FORZA_GIAP;
+  if (!senzaCata) { const o = ev2.filter(e => /^cata[123]$|^catapulta$/.test(e)).join(' '); ok(o === 'cata3 cata2 cata1 catapulta', 'conto alla rovescia dell\'ufficiale di lancio prima del via (' + o + ')'); }
   ok(senzaCata ? !cata : cata, senzaCata ? 'ponte giapponese: niente catapulta, corsa libera' : 'la catapulta lancia da fermi');
   ok(staccato && !s.rulla, `decollo dal ponte (vel max ${vmax.toFixed(0)} m/s)`);
   ok(s.pos[1] > 20 && s.vel > 40 && !ev2.includes('schianto'), `vola via dalla prua, quota ${s.pos[1].toFixed(0)} m, ${s.vel.toFixed(0)} m/s, senza schianto`);

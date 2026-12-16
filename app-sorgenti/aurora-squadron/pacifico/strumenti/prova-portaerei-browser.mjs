@@ -207,6 +207,14 @@ const ruote = 1.5;
   // (16/12) di notte: le luci del ponte (ora 22 forzata col meteo di debug), da 1,5 km, da 250 m e sul ponte
   await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 })); await p.waitForTimeout(800);
   for (const [n, d, l, q] of [['notte-lontana', 1500, 0, 160], ['notte-finale', 250, 0, 22], ['notte-ponte', 40, 0, 14]]) { await p.evaluate(a => window.__metti(...a), [d, l, q, 62]); await p.waitForTimeout(1200); await foto(n); }
+  // (16/12) il segnalatore con le palette luminose, di notte: la cinepresa dietro e a sinistra della piattaforma, il giocatore in finale che arriva basso (wave off)
+  await p.evaluate(() => window.__metti(180, 0, 12, 62)); await p.waitForTimeout(800);
+  await p.evaluate(() => {
+    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), s = Math.sin(N.psi), al = (x, z) => [N.x + x * c + z * s, N.z - x * s + z * c];
+    const [cx, cz] = al(-33, 118), [mx, mz] = al(-24.5, 62);
+    S.cinepresa({ pos: [cx, N.q + 4, cz], mira: [mx, N.q + 2.5, mz], fov: 40 });
+  });
+  await p.waitForTimeout(1200); await foto('notte-palette'); await p.evaluate(() => window.__scena.cinepresa(null));
   await p.evaluate(() => window.__meteo.reimposta(1, {}));
   if (process.env.VISTE) {   // di fianco, a una cinquantina di metri sul mare dai due lati: il ponte con gli aerei parcheggiati e l'isola
     for (const [lat, n] of [[-90, 'fianco-a'], [90, 'fianco-b']]) {
@@ -226,7 +234,7 @@ const ruote = 1.5;
   ok('almeno 3 aerei parcheggiati sul ponte di prua', sulPonte.length >= 3, JSON.stringify(sulPonte));
   // ---- il ciclo: avvicinamento da 1,4 km, tocco, cavo, riarmo, catapulta, decollo ----
   await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; s.guastoDeciso = 1; window.__ap.fase = 'avvicina'; });
-  let catFoto = 0, s = await stato(p), fase = 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
+  let contoFoto = false, catFoto = 0, s = await stato(p), fase = 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
   const radioVista = new Set();
   const lim = Date.now() + 6 * 60000;
   while (Date.now() < lim) {
@@ -237,6 +245,7 @@ const ruote = 1.5;
     if (fase === 'avvicina' && s.rulla) { fase = 'ferma'; tocco = true; await foto('tocco'); await p.waitForTimeout(300); await foto('cavo'); await p.evaluate(() => { window.__ap.fase = 'ferma'; }); }
     if (fase === 'ferma' && s.vel < 0.5 && !ferma) { ferma = true; await foto('fermo'); await p.evaluate(() => window.__volo.impostaVisuale('ala')); await p.waitForTimeout(500); await foto('fermo-ala'); await p.evaluate(() => window.__volo.impostaVisuale('dietro')); }
     if (fase === 'ferma' && s.salute === 100) { fase = 'decolla'; riarmato = true; await foto('riarmato'); await p.evaluate(() => { window.__ap.fase = 'decolla'; }); }
+    if (fase === 'decolla' && !contoFoto && await p.evaluate(() => window.__volo.partita().cataConto > 75)) { contoFoto = true; await p.evaluate(() => window.__volo.impostaVisuale('ala')); await foto('conto-catapulta'); await p.evaluate(() => window.__volo.impostaVisuale('dietro')); }
     if (fase === 'decolla' && catFoto < 3 && await p.evaluate(() => window.__volo.partita().cata)) { catFoto++; await foto('catapulta-' + catFoto); }
     if (fase === 'decolla' && !s.rulla) { fase = 'sali'; decollo = true; await foto('decollo'); await p.waitForTimeout(800); await foto('decollo-2'); break; }
     if (s.schianti) { ok('nessuno schianto nel ciclo', false, JSON.stringify(s)); break; }

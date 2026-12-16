@@ -1771,6 +1771,7 @@ function consumaEventi() {
     else if (e.startsWith('lso') || e === 'bolter') radio.di(e, tempo);
     else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
     else if (/^cavo[1-4]$/.test(e)) radio.di(e, tempo);
+    else if (e === 'cata3' || e === 'cata2' || e === 'cata1') comandi.vibra(0.25 * k, 60);
     else if (e === 'catapulta') { radio.di('catapulta', tempo); scena.scuoti(k * 0.3, 0.6); comandi.vibra(0.6 * k, 200); }
     else if (e === 'riserva' || e === 'secco' || e === 'munizioni' || e === 'winchester') radio.di(e, tempo);   // (35) il carburante: torna a Midway
     // (B2) i gregari: la radio risponde agli ordini (subito, vedi priorità 0 in radio.js) e racconta come vanno; i loro

@@ -213,7 +213,7 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
     hR: 0, vR: 0, fiR: 0, salita: 0,
     // (regole 37) la portaerei: cavo = quale cavo d'arresto tiene l'aereo (0 nessuno), cavoFreno la sua frenata in m/s², cata 1 = la catapulta
     // lo sta lanciando; lso* i richiami del segnalatore (solo radio: non contano per l'impronta)
-    cavo: 0, cavoFreno: 0, cata: 0, bolter: 0, lsoPasso: -1e9, lsoTipo: '',
+    cavo: 0, cavoFreno: 0, cata: 0, cataConto: 0, bolter: 0, lsoPasso: -1e9, lsoTipo: '',
     // (regole 56) il vento della partita (dove soffia, m/s) e la rotta della portaerei (si mette controvento quando serve)
     vento: lezione ? { vx: 0, vz: 0, forza: 0 } : ventoDi(seme), rotta: naveIniziale(),
     // (regole 62) le celle di temporale delle missioni col cielo da tempesta, e quanto si è dentro una cella (turb 0..1, solo grafica)
@@ -783,7 +783,13 @@ function passoRulla(s, cmd) {
   // (regole 37) sul ponte: il cavo d'arresto che tiene l'aereo lo frena di colpo; la catapulta lo lancia da fermi col turbo
   if (s.cavo) acc -= s.cavoFreno;
   else if (pista.ponte && aTerra) {
-    if (!pista.senzaCata && !s.cata && turbo && v < 4 && !freno) { s.cata = 1; s.eventi.push('catapulta'); }
+    // (regole 92) il conto alla rovescia: col turbo dato da fermi l'ufficiale di lancio dà tre richiami (uno ogni 0,7 s) e l'aereo resta
+    // tenuto; il via parte al terzo, e lasciando il turbo il conto si azzera
+    if (!pista.senzaCata && !s.cata && turbo && v < 4 && !freno) {
+      s.cataConto++; acc = 0;
+      if (s.cataConto === 1) s.eventi.push('cata3'); else if (s.cataConto === 43) s.eventi.push('cata2'); else if (s.cataConto === 85) s.eventi.push('cata1');
+      if (s.cataConto >= 127) { s.cata = 1; s.cataConto = 0; s.eventi.push('catapulta'); }
+    } else if (!s.cata) s.cataConto = 0;
     if (s.cata) { if (turbo && v < PISTA.cataVel) acc += PISTA.cata; else s.cata = 0; }
   }
   v = clamp(v + acc * dt, 0, PISTA.velMaxTerra);
