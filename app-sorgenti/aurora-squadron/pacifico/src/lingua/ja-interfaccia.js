@@ -2,6 +2,7 @@
 // Copre index.html (menu, schede, fogli, comandi, impostazioni, crediti) e i piccoli moduli dell'interfaccia
 // (replay-cam, foto, killcam, filmati, preferiti, nuovo-pilota, navigazione).
 export default {
+  "the full 36-second trailer, made in the game engine (at start-up a 12-second cut plays)": "ゲームエンジンで作った36秒の完全版トレーラー（起動時は12秒版が流れます）",
   "Bail out (J)": "脱出 (J)",
   "Radio volume": "無線音量",
   "Radio voice": "無線音声",

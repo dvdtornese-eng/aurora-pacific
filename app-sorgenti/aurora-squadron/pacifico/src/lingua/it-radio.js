@@ -2,6 +2,17 @@
 // Radio di bordo (radio.js), apertura (didascalie, caricamento), ordini ai gregari. Le righe «giapponesi» sono le stesse frasi
 // passate da veste() in lato.js (Sakura, AIRBASE, Betty, Grumman…): la radio dalla parte del Giappone.
 export default {
+  "Flagship bomber inbound with heavy escort. Bring it down!": "Bombardiere ammiraglio in arrivo con forte scorta. Abbattetelo!",
+  "Flagship down! Outstanding, Red Leader!": "Ammiraglio abbattuto! Eccezionale, Red Leader!",
+  "Damage control has patched our hull.": "Gli antidanni hanno rattoppato lo scafo.",
+  "Special ammo loaded: extra rockets and bombs.": "Munizioni speciali caricate: razzi e bombe extra.",
+  "Another fighter is joining your wing.": "Un altro caccia si unisce alla tua ala.",
+  "You fly well, American. Not well enough!": "Voli bene, americano. Non abbastanza!",
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader, il gancio risulta su. Stiamo montando la barriera. Con calma.",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader, il carrello è bloccato. Montiamo la barriera. Portala giù piano.",
+  "Gear won't come down. Land on the belly, we have the barricade.": "Il carrello non scende. Atterra di pancia, c'è la barriera.",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "Barriera! Bell'aggancio, Red Leader. Sano e salvo a bordo.",
+  "Too fast for the barricade! Go around!": "Troppo veloce per la barriera! Riattacca!",
   "Oil and bubbles! The sub is going down.": "Olio e bolle! Il sommergibile affonda.",
   "Confirmed: submarine sunk. Good hunting.": "Confermato: sommergibile affondato. Buona caccia.",
   "Got her! Nothing left but a slick.": "Preso! Resta solo una chiazza di nafta.",

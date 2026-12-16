@@ -2,6 +2,17 @@
 // Radio di bordo (radio.js), apertura (didascalie, caricamento), ordini ai gregari. Le righe «giapponesi» sono le stesse frasi
 // passate da veste() in lato.js (Sakura, AIRBASE, Betty, Grumman…): la radio dalla parte del Giappone.
 export default {
+  "Flagship bomber inbound with heavy escort. Bring it down!": "Bombardier amiral en approche avec forte escorte. Abattez-le !",
+  "Flagship down! Outstanding, Red Leader!": "Amiral abattu ! Magnifique, Red Leader !",
+  "Damage control has patched our hull.": "Les dégâts de coque sont colmatés.",
+  "Special ammo loaded: extra rockets and bombs.": "Munitions spéciales chargées : roquettes et bombes en plus.",
+  "Another fighter is joining your wing.": "Un autre chasseur rejoint ton aile.",
+  "You fly well, American. Not well enough!": "Tu voles bien, Américain. Pas assez !",
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader, ta crosse est rentrée. On tend la barrière. Doucement.",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader, ton train est bloqué. On tend la barrière. Pose-la doucement.",
+  "Gear won't come down. Land on the belly, we have the barricade.": "Le train ne sort pas. Pose-toi sur le ventre, on a la barrière.",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "Barrière ! Bel accrochage, Red Leader. Sain et sauf à bord.",
+  "Too fast for the barricade! Go around!": "Trop vite pour la barrière ! Remets les gaz !",
   "Oil and bubbles! The sub is going down.": "De l'huile et des bulles ! Le sous-marin coule.",
   "Confirmed: submarine sunk. Good hunting.": "Confirmé : sous-marin coulé. Bonne chasse.",
   "Got her! Nothing left but a slick.": "Touché ! Il ne reste qu'une nappe d'huile.",

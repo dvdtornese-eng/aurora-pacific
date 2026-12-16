@@ -2,6 +2,17 @@
 // Radio de a bordo (radio.js), apertura (leyendas, carga), órdenes a los escoltas. Las líneas «japonesas» son las mismas frases
 // pasadas por veste() en lato.js (Sakura, AIRBASE, Betty, Grumman…): la radio del lado japonés.
 export default {
+  "Flagship bomber inbound with heavy escort. Bring it down!": "¡Bombardero insignia en camino con fuerte escolta! ¡Derríbenlo!",
+  "Flagship down! Outstanding, Red Leader!": "¡Insignia derribada! ¡Excelente, Red Leader!",
+  "Damage control has patched our hull.": "Control de averías ha parcheado el casco.",
+  "Special ammo loaded: extra rockets and bombs.": "Munición especial cargada: cohetes y bombas extra.",
+  "Another fighter is joining your wing.": "Otro caza se une a tu ala.",
+  "You fly well, American. Not well enough!": "Vuelas bien, americano. ¡No lo bastante!",
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader, tienes el gancho arriba. Armamos la barrera. Con calma.",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader, el tren está atascado. Armamos la barrera. Entra suave.",
+  "Gear won't come down. Land on the belly, we have the barricade.": "El tren no baja. Aterriza de panza, tenemos la barrera.",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "¡Barrera! Buen enganche, Red Leader. A salvo a bordo.",
+  "Too fast for the barricade! Go around!": "¡Demasiado rápido para la barrera! ¡Da otra vuelta!",
   "Oil and bubbles! The sub is going down.": "¡Aceite y burbujas! El submarino se hunde.",
   "Confirmed: submarine sunk. Good hunting.": "Confirmado: submarino hundido. Buena caza.",
   "Got her! Nothing left but a slick.": "¡Dado! Solo queda una mancha de aceite.",

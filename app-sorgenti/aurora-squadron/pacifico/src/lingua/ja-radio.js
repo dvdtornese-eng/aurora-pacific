@@ -1,5 +1,16 @@
 // Dizionario inglese → giapponese (radio). Stesse chiavi di it-radio.js; `{}` = pezzo variabile.
 export default {
+  "Flagship bomber inbound with heavy escort. Bring it down!": "旗艦の爆撃機が護衛付きで接近中。撃ち落とせ！",
+  "Flagship down! Outstanding, Red Leader!": "旗艦撃墜！見事だ、Red Leader！",
+  "Damage control has patched our hull.": "応急班が船体を修理した。",
+  "Special ammo loaded: extra rockets and bombs.": "特殊弾を搭載：ロケット弾と爆弾を追加。",
+  "Another fighter is joining your wing.": "もう1機が君の僚機に加わる。",
+  "You fly well, American. Not well enough!": "腕はいいな、アメリカ人。だが足りん！",
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader、フックが上がっている。バリケードを張る。落ち着け。",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader、脚が出ない。バリケードを張る。ゆっくり降ろせ。",
+  "Gear won't come down. Land on the belly, we have the barricade.": "脚が出ない。胴体着陸だ、バリケードがある。",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "バリケード！見事だ、Red Leader。無事着艦。",
+  "Too fast for the barricade! Go around!": "バリケードには速すぎる！着艦をやり直せ！",
   "Oil and bubbles! The sub is going down.": "油と泡だ！潜水艦が沈む。",
   "Confirmed: submarine sunk. Good hunting.": "確認、潜水艦撃沈。いい狩りだ。",
   "Got her! Nothing left but a slick.": "やった！油膜だけだ。",

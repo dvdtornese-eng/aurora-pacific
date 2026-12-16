@@ -2,6 +2,7 @@
 // Copre index.html (menu, schede, fogli, comandi, impostazioni, crediti) e i piccoli moduli dell'interfaccia
 // (replay-cam, foto, killcam, filmati, preferiti, nuovo-pilota, navigazione).
 export default {
+  "the full 36-second trailer, made in the game engine (at start-up a 12-second cut plays)": "der volle 36-Sekunden-Trailer, mit der Spiel-Engine gemacht (beim Start läuft eine 12-Sekunden-Fassung)",
   "Radio voice": "Funkstimme",
   "the radio lines read aloud with the browser's voices (off by default)": "die Funksprüche werden mit den Stimmen des Browsers vorgelesen (standardmäßig aus)",
   "Bail out (J)": "Aussteigen (J)",

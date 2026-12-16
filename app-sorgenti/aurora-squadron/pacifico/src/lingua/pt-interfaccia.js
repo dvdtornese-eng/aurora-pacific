@@ -1,6 +1,7 @@
 // Dicionário inglês → português do Brasil (interface). Chave = frase inglesa como está no código; `{}` = pedaço variável.
 // Cobre index.html (menu, abas, folhas, comandos, configurações, créditos) e os pequenos módulos da interface.
 export default {
+  "the full 36-second trailer, made in the game engine (at start-up a 12-second cut plays)": "o trailer completo de 36 segundos, feito no motor do jogo (ao iniciar, roda um corte de 12 segundos)",
   "Bail out (J)": "Saltar (J)",
   "Radio volume": "Volume do rádio",
   "Radio voice": "Voz do rádio",

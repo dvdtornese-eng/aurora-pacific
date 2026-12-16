@@ -1,5 +1,16 @@
 // Dizionario inglese → tedesco (radio). Stesse chiavi di it-radio.js; `{}` = pezzo variabile.
 export default {
+  "Flagship bomber inbound with heavy escort. Bring it down!": "Flaggschiff-Bomber im Anflug mit starker Eskorte. Holt ihn runter!",
+  "Flagship down! Outstanding, Red Leader!": "Flaggschiff abgeschossen! Hervorragend, Red Leader!",
+  "Damage control has patched our hull.": "Die Schadenskontrolle hat den Rumpf abgedichtet.",
+  "Special ammo loaded: extra rockets and bombs.": "Spezialmunition geladen: zusätzliche Raketen und Bomben.",
+  "Another fighter is joining your wing.": "Ein weiterer Jäger schließt sich deinem Flügel an.",
+  "You fly well, American. Not well enough!": "Du fliegst gut, Amerikaner. Nicht gut genug!",
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader, dein Haken ist oben. Die Barrikade wird gespannt. Ganz ruhig.",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader, dein Fahrwerk klemmt. Die Barrikade wird gespannt. Bring sie sanft rein.",
+  "Gear won't come down. Land on the belly, we have the barricade.": "Das Fahrwerk kommt nicht runter. Bauchlandung, die Barrikade steht.",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "Barrikade! Guter Fang, Red Leader. Sicher an Bord.",
+  "Too fast for the barricade! Go around!": "Zu schnell für die Barrikade! Durchstarten!",
   "Oil and bubbles! The sub is going down.": "Öl und Blasen! Das U-Boot sinkt.",
   "Confirmed: submarine sunk. Good hunting.": "Bestätigt: U-Boot versenkt. Gute Jagd.",
   "Got her! Nothing left but a slick.": "Getroffen! Nur ein Ölfleck bleibt.",

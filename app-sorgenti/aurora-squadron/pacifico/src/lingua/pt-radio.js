@@ -1,5 +1,16 @@
 // Dizionario inglese → portoghese brasiliano (radio). Stesse chiavi di it-radio.js; `{}` = pezzo variabile.
 export default {
+  "Flagship bomber inbound with heavy escort. Bring it down!": "Bombardeiro-chefe chegando com escolta pesada. Derrubem!",
+  "Flagship down! Outstanding, Red Leader!": "Chefe abatido! Excelente, Red Leader!",
+  "Damage control has patched our hull.": "O controle de avarias remendou o casco.",
+  "Special ammo loaded: extra rockets and bombs.": "Munição especial carregada: foguetes e bombas extras.",
+  "Another fighter is joining your wing.": "Outro caça está entrando na sua ala.",
+  "You fly well, American. Not well enough!": "Você voa bem, americano. Não o bastante!",
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader, seu gancho está recolhido. Armando a barreira. Com calma.",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader, seu trem travou. Armando a barreira. Entre devagar.",
+  "Gear won't come down. Land on the belly, we have the barricade.": "O trem não desce. Pouse de barriga, temos a barreira.",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "Barreira! Boa captura, Red Leader. A salvo a bordo.",
+  "Too fast for the barricade! Go around!": "Rápido demais para a barreira! Arremeta!",
   "Oil and bubbles! The sub is going down.": "Óleo e bolhas! O submarino está afundando.",
   "Confirmed: submarine sunk. Good hunting.": "Confirmado: submarino afundado. Boa caçada.",
   "Got her! Nothing left but a slick.": "Peguei! Só restou uma mancha de óleo.",
