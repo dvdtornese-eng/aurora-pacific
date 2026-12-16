@@ -440,3 +440,10 @@ body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition
 /* contatori in alto a sinistra: una targhetta scura sotto, perché si leggano sopra il cielo chiaro */
 .angolo.sx{padding:5px 10px 4px 6px;background:linear-gradient(90deg,rgba(10,18,22,.62),rgba(10,18,22,.3) 85%,transparent);border-radius:2px}
 @media (max-height:500px){.riga b{font-size:19px}}
+
+/* ---- (16/12) telefono in verticale: i contatori vanno a capo prima dei tre pulsanti tondi, niente sovrapposizioni ---- */
+@media (max-width:480px) and (orientation:portrait){
+  .angolo.sx{flex-wrap:wrap;gap:4px 12px;max-width:calc(100vw - 176px)}
+  .angolo.dx .tondo{width:36px;height:36px;margin-left:5px}
+  #carico{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
+}

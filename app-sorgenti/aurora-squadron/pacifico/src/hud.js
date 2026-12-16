@@ -679,19 +679,27 @@ export function creaHud(canvas, scena) {
   // Lo usano la freccia del bersaglio più vicino (disegna) e i segnali della radio (segnaliSchermo).
   const memFreccia = { lato: 0 };   // da che parte la freccia del bersaglio scansa il proprio aereo
   const distTesto = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} M` : `${(d / 1000).toFixed(1)} KM`;
-  function triangolo(a, dist, col, memoria) {
-    const P = posFreccia(w, h, a, memoria);
-    g.save(); g.translate(P.x, P.y); g.rotate(a);
+  // (16/12) sul telefono la freccia è più grande e porta il tipo del bersaglio (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE) sopra
+  // la distanza: il colore resta il rosso dei nemici (Davide, 27/11) e dell'amico verde, il tipo lo dice la scritta
+  function triangolo(a, dist, col, memoria, tipo = '') {
+    const P = posFreccia(w, h, a, memoria), k = telefono || Math.min(w, h) < 500 ? 1.3 : 1;
+    g.save(); g.translate(P.x, P.y); g.rotate(a); g.scale(k, k);
     g.beginPath(); g.moveTo(18, 0); g.lineTo(-6, -12); g.lineTo(-2, 0); g.lineTo(-6, 12); g.closePath();
     g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = 'rgba(6,10,12,.8)'; g.stroke();
     g.fillStyle = col; g.fill();
     g.restore();
-    g.font = `bold 11px ${FONT}`; g.lineWidth = 3; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `bold ${Math.round(11 * k)}px ${FONT}`; g.lineWidth = 3; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.strokeStyle = 'rgba(6,10,12,.8)'; g.fillStyle = col;
-    // la distanza sopra la freccia nella metà bassa, sotto nell'altra
-    const ty = P.y + (P.su ? -28 : 26);
-    const testo = distTesto(dist);
-    g.strokeText(testo, P.x, ty); g.fillText(testo, P.x, ty);
+    // la distanza sopra la freccia nella metà bassa, sotto nell'altra; il tipo ancora più in là
+    const ty = P.y + (P.su ? -28 * k : 26 * k), testo = distTesto(dist);
+    // sul bordo dello schermo le scritte non si tagliano: il centro si tiene dentro, a mezza scritta dal bordo
+    const mez = Math.max(g.measureText(testo).width, tipo ? tipo.length * 6 * k : 0) / 2 + 6, tx = Math.min(w - mez, Math.max(mez, P.x));
+    g.strokeText(testo, tx, ty); g.fillText(testo, tx, ty);
+    if (tipo) {
+      const t2 = ty + (P.su ? -13 * k : 13 * k);
+      g.font = `bold ${Math.round(9 * k)}px ${FONT}`; g.globalAlpha = 0.85;
+      g.strokeText(tipo, tx, t2); g.fillText(tipo, tx, t2); g.globalAlpha = 1;
+    }
   }
 
   // i segnali della radio sullo schermo. Davanti: un anello rosso (amico blu) che lampeggia, disegnato dai segni, con
@@ -1014,7 +1022,7 @@ export function creaHud(canvas, scena) {
     cabinaSotto(s);   // in cabina l'immagine del collimatore, sotto a tutto
     if (conSegnali) segnaliSchermo(s, freccia);
     else for (const q of segnali) q.anello = false;
-    if (freccia) triangolo(freccia.ang, freccia.dist, freccia.amica ? VERDE : ROSSO, memFreccia);
+    if (freccia) triangolo(freccia.ang, freccia.dist, freccia.amica ? VERDE : ROSSO, memFreccia, freccia.tipo);
     const piccolo = Math.min(w, h) < 500;
     // la prua in gradi (0 = nord = −z, in senso orario verso est = +x)
     let prua = Math.atan2(F[0], -F[2]) * 180 / Math.PI; if (prua < 0) prua += 360;

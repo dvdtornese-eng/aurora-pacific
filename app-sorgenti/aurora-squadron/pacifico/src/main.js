@@ -1953,20 +1953,20 @@ function aggiornaHud() {
   // La freccia del bersaglio fuori schermo (1/12, Davide: una sola specie di freccia, il triangolo rosso, con la
   // distanza): verso lo Zero più vicino se è entro 3 km; altrimenti verso il bersaglio a terra più vicino (la base).
   // Qui si decide solo dove sta (angolo e distanza); la disegna hud.js, come i segnali della radio.
-  let vicino = null, dv = Infinity, frecciaDati = null;
-  const cerca = lista => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; } } };
+  let vicino = null, dv = Infinity, frecciaDati = null, tipoV = '';
+  const cerca = (lista, tipo = 'ZERO') => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; tipoV = tipo; } } };
   cerca(s.zeri);
   // (6/12) nelle missioni anche i bombardieri e gli Zero che cacciano i B-17 (stanno nello stormo della battaglia)
-  if (s.mis) cerca(s.stormo);
+  if (s.mis) cerca(s.stormo, 'BOMBER');
   // nel Dogfight la freccia indica sempre lo Zero più vicino (a terra non c'è niente da cercare)
-  if (!s.arena && (!vicino || dv > 3000)) { vicino = null; dv = Infinity; cerca(s.aTerra); cerca(s.mezzi); cerca(s.contraerea); }
+  if (!s.arena && (!vicino || dv > 3000)) { vicino = null; dv = Infinity; cerca(s.aTerra, 'GROUND'); cerca(s.mezzi, 'TRUCK'); cerca(s.contraerea, 'FLAK'); }
   if (!vicino) cerca(s.zeri);
   // (regole 39) se serve il pieno o il riarmo la freccia diventa verde e indica la pista nostra più vicina (Midway o il ponte
   // della portaerei), finché non la si vede (lì c'è l'anello verde di segni.js)
   let amicaFreccia = false;
   if (serveBase(s)) {
     const b = baseVicina(s, s.pos[0], s.pos[2]);
-    if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
+    if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; tipoV = 'BASE'; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
   }
   if (vicino) {
     const p = scena.proietta(vicino.x, vicino.y, vicino.z);
@@ -1975,7 +1975,7 @@ function aggiornaHud() {
       // direzione dal centro dello schermo; se il bersaglio è dietro si capovolge
       let vx = (p.x - 0.5) * w, vy = (p.y - 0.5) * h;
       if (!p.davanti) { vx = -vx; vy = -vy; if (Math.abs(vx) + Math.abs(vy) < 1) vy = h; }
-      frecciaDati = { ang: Math.atan2(vy, vx), dist: dv, amica: amicaFreccia };
+      frecciaDati = { ang: Math.atan2(vy, vx), dist: dv, amica: amicaFreccia, tipo: tipoV };
     }
   }
 
