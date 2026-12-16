@@ -72,7 +72,7 @@ async function apri(W, H, tocco, id, query = '') {
 }
 const LW = +(process.argv[2] || 1280), LH = +(process.argv[3] || 720), tocco = LW < 900, nome = `${LW}x${LH}`;
 const p = await apri(LW, LH, tocco, 'p51', '&debug');
-const dammi = (salute, ala) => p.evaluate(([sa, al]) => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.salute = sa; s.ala = al; s.colpiPresi = 1; }, [salute, ala]);
+const dammi = (salute, ala) => p.evaluate(([sa, al]) => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.salute = sa; s.ala = al; s.colpiPresi += 3; }, [salute, ala]);
 const info = () => p.evaluate(() => {
   const s = window.__volo.partita(), f = window.__scena.fori, o = document.getElementById('olio');
   return { salute: s.salute, fori: f.count, olio: +o.style.opacity, ala: s.ala.map(x => +x.toFixed(2)) };
@@ -105,7 +105,7 @@ await p.evaluate(() => { const s = window.__volo.partita(); s.salute = 100; s.al
 await p.waitForTimeout(1500); i = await info(); ok('riparato: via fori e olio', i.fori === 0 && i.olio === 0, JSON.stringify(i));
 // ---- fuoco al motore e lancio col paracadute ----
 await vista('dietro');
-await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.salute = 20; s.ala = [0.2, 0.2]; s.colpiPresi = 1; s.fuoco = 1; s.pos[1] = Math.max(s.pos[1], 1400); });
+await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.salute = 20; s.ala = [0.2, 0.2]; s.colpiPresi += 3; s.fuoco = 1; s.pos[1] = Math.max(s.pos[1], 1400); });
 await p.waitForTimeout(1500);
 ok('fuoco: pulsante BAIL OUT visibile', await p.evaluate(() => !document.getElementById('t-salta').hidden));
 await foto('7-fuoco');

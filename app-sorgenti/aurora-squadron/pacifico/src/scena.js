@@ -1353,7 +1353,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     catalina.aggiorna(s.salto, sulMare, dt);
     soccorsoT.aggiorna(s.salto, !!s.salto && !sulMare, dt, tempo);
     // (16/12) danni del proprio aereo: fori (solo dove l'aereo si vede), olio sul parabrezza (solo dalla cabina)
-    if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0); }   // l'olio è sul parabrezza: solo dalla cabina
+    if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0, s.colpiPresi || 0); }   // l'olio è sul parabrezza: solo dalla cabina
     if (s.vento) { VENTO_ARIA.x = s.vento.vx; VENTO_ARIA.z = s.vento.vz; }
     effetti.aggiorna(dt, vista);
     fx.aggiorna(dt);
