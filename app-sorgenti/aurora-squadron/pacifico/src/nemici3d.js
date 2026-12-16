@@ -1595,8 +1595,11 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     // (regole 38) la portaerei in moto: la nave e gli aerei sul ponte seguono la sua posa; la scia lunga dietro di lei
     if (terra.ferma.length) {
       posaNave(posaBase);
+      // (16/12) gli aerei fermi sul ponte (5-9k triangoli l'uno) oltre 3 km dalla portaerei non si disegnano (telefono, triangoli)
+      const vicina = !s || !s.pos || (s.pos[0] - posaBase.elements[12]) ** 2 + (s.pos[2] - posaBase.elements[14]) ** 2 < 3000 * 3000;
       for (const im of terra.ferma) {
-        const L = im.userData.locali; if (!L) continue;
+        im.visible = vicina;
+        const L = im.userData.locali; if (!L || !vicina) continue;
         for (let k = 0; k < L.length; k++) im.setMatrixAt(k, posaMat.multiplyMatrices(posaBase, L[k]));
         im.instanceMatrix.needsUpdate = true;
       }

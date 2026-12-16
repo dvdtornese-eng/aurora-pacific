@@ -269,7 +269,7 @@ async function profilo(page) {
   return page.evaluate(() => {
     const { scena, camera, renderer } = window.__scena;
     const tutti = [];
-    const etic = o => { let t = o.name || o.type; const m = o.isMesh && o.geometry ? o : null; if (m) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const c = g.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); t += ` ${m.material?.color ? '#' + m.material.color.getHexString() : ''} t${Math.round((g.index ? g.index.count : (g.attributes.position?.count || 0)) / 3)}${m.isInstancedMesh ? ' x' + m.count : ''} r${Math.round(g.boundingSphere.radius)} @${Math.round(c.x)},${Math.round(c.y)},${Math.round(c.z)}`; } return t; };
+    const etic = o => { let t = o.name || o.type; const m = o.isMesh && o.geometry ? o : null; if (m) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const c = g.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); t += ` ${m.material?.color ? '#' + m.material.color.getHexString() : ''} t${Math.round((g.index ? g.index.count : (g.attributes.position?.count || 0)) / 3)}${m.isInstancedMesh ? ' x' + m.count : ''} r${Math.round(g.boundingSphere.radius)} @${Math.round(c.x)},${Math.round(c.y)},${Math.round(c.z)}`; } t += ' {' + Object.keys(o.userData || {}).slice(0, 4).join(',') + '}' + (o.material && o.material.name ? ' mat:' + o.material.name : ''); return t; };
     const raccogli = (g, pre) => { for (const o of g.children) { tutti.push([pre + etic(o), o]); } };
     raccogli(scena, '');
     const righe = [];

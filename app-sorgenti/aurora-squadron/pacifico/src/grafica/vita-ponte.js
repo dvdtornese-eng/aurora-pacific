@@ -83,6 +83,8 @@ export function creaVitaPonte(scena, flotta, istanze, matDi, giap = false) {
     tutte,
     aggiorna(s, tempo) {
       mat.userData.tempo.value = tempo;
+      // (16/12) l'equipaggio di coperta (1167 triangoli a testa) oltre 2 km è un puntino: non si disegna (telefono, budget dei triangoli)
+      if (s && s.pos) { const [nx, nz] = naveInMondo(0, 0); gente.visible = (s.pos[0] - nx) ** 2 + (s.pos[2] - nz) ** 2 < 2000 * 2000; }
       const q = Q(), dt = Math.min(0.1, Math.max(0, tempo - tPrima)); tPrima = tempo;
       posaNave(base);
       // il personale
