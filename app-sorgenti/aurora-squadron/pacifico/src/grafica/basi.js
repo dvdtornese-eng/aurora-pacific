@@ -562,8 +562,37 @@ export function creaBasi(mondo, partita, q, riflessi = null) {
     strade.renderOrder = -1;   // prima delle altre cose trasparenti (fumo, nuvole)
     gruppo.add(strade);
   }
+  fondiMinuti(gruppo, mat);
   for (const o of gruppo.children) if (o.isInstancedMesh) { o.receiveShadow = true; o.computeBoundingSphere(); }
   return gruppo;
+}
+
+// (16/12, fluidità) i pezzi minuti e fermi (sacchetti, casse, pali…) erano un InstancedMesh per tipo, cioè una chiamata di disegno per
+// tipo (e un'altra per l'ombra). Qui diventano una mesh sola: posizione e colore di ogni copia cotti nei vertici. Stessi triangoli.
+// Restano a copie le tende (tante) e i cannoni (la contraerea li legge per indice).
+const MINUTI = new Set(['sacchetti', 'casse', 'pioli', 'pali', 'fusti', 'antenne', 'bunker', 'piazzole', 'ripari', 'maniche', 'fari']);
+function fondiMinuti(gruppo, mat) {
+  const m4 = new THREE.Matrix4(), c = new THREE.Color(), celle = new Map(), vecchi = [], CELLA_M = 1500;   // una mesh per cella: le celle fuori vista non si disegnano
+  for (const im of gruppo.children) {
+    if (!im.isInstancedMesh || !MINUTI.has(im.name)) continue;
+    const base = im.geometry.index ? im.geometry.toNonIndexed() : im.geometry;
+    for (let i = 0; i < im.count; i++) {
+      const g = new THREE.BufferGeometry();
+      for (const k of ['position', 'normal', 'color']) g.setAttribute(k, base.attributes[k].clone());
+      im.getMatrixAt(i, m4); g.applyMatrix4(m4);
+      if (im.instanceColor) { im.getColorAt(i, c); const col = g.attributes.color; for (let j = 0; j < col.count; j++) col.setXYZ(j, col.getX(j) * c.r, col.getY(j) * c.g, col.getZ(j) * c.b); }
+      const k = Math.floor(m4.elements[12] / CELLA_M) + ',' + Math.floor(m4.elements[14] / CELLA_M);
+      if (!celle.has(k)) celle.set(k, []);
+      celle.get(k).push(g);
+    }
+    vecchi.push(im);
+  }
+  for (const im of vecchi) { gruppo.remove(im); im.dispose(); }
+  for (const pezzi of celle.values()) {
+    const m = new THREE.Mesh(mergeGeometries(pezzi), mat);
+    m.name = 'minuti'; m.receiveShadow = true;
+    gruppo.add(m);
+  }
 }
 
 // numeri ripetibili da due interi (per le piccole variazioni di colore delle strade)
