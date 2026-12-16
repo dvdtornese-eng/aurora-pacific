@@ -1,0 +1,25 @@
+// Avviso (NON blocca mai) se Eastern Island in qualità media supera il tetto di chiamate di disegno (150, REGOLE-GRAFICA.md).
+// Serve la compilazione in dist/ con un finto accesso, lancia misura-scene.mjs (scena eastern, formato traverso e telefono, SwiftShader:
+// le chiamate non dipendono dalla scheda grafica) e scrive un ::warning:: per GitHub Actions. Esce sempre con 0.
+//   npm run build && npm run avviso-disegni          (serve Playwright con Chromium: npx playwright install chromium)
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util';
+const RAD = path.resolve(import.meta.dirname, '../../../../dist/_privato/apps/aurora-squadron/pacifico');
+const TETTO = 150;
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.json': 'application/json' };
+const srv = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x'); let p = u.pathname;
+  if (p === '/api/sessione.php') { r.setHeader('content-type', 'application/json'); return r.end(JSON.stringify({ autenticato: true, csrf: 't', utente: 'prova' })); }
+  const B = '/apps/aurora-squadron/pacifico/';
+  if (!p.startsWith(B)) { r.statusCode = 404; return r.end(); }
+  const f = path.join(RAD, p.slice(B.length) || 'index.html');
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); }
+  r.setHeader('content-type', mime[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r);
+}).listen(0);
+try {
+  const url = `http://127.0.0.1:${srv.address().port}/apps/aurora-squadron/pacifico/`;
+  const { stdout: out } = await promisify(execFile)('node', [path.join(import.meta.dirname, 'misura-scene.mjs'), url, '--formati=traverso,telefono', '--scene=eastern'], { encoding: 'utf8', timeout: 900000, maxBuffer: 1 << 24 });   // asincrono: il server finto sta in questo stesso processo
+  const righe = [...out.matchAll(/(traverso|telefono) eastern: \d+ triangoli, (\d+) chiamate/g)].map(m => [m[1], Number(m[2])]);
+  if (!righe.length) console.log('::warning::avviso-disegni: non sono riuscito a leggere la misura di Eastern Island');
+  for (const [f, n] of righe) console.log(n > TETTO ? `::warning::Eastern Island (${f}, qualità media): ${n} chiamate di disegno, sopra il tetto di ${TETTO}. Fondi o togli oggetti prima di aggiungerne.` : `Eastern Island (${f}): ${n} chiamate, tetto ${TETTO}: ok`);
+} catch (e) { console.log(`::warning::avviso-disegni non è riuscito a misurare: ${String(e.stderr || e.message).split('\n').filter(Boolean).slice(-4).join(' | ')}`); }
+srv.close(); process.exit(0);
