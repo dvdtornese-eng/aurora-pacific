@@ -37,20 +37,27 @@ export function creaPilota(ab, segno = 1, op = {}) {
     for (const c of classi) if (c.length) { let m = c[0], dm = d2(m); for (const o of c) { const d = d2(o); if (d < dm) { dm = d; m = o; } } return m; }
     return null;
   }
-  // la batteria viva più vicina, se non ci sono Zero a meno di 1800 m e il pilota non sta uscendo da un passaggio
+  // il bersaglio a terra o in mare più vicino che la missione chiede (batterie costiere, aerei e mezzi a terra, cannoni, navi),
+  // se non ci sono Zero a meno di 1800 m
   function scegliTerra(s) {
-    if (!s.batterieCosta) return null;
     for (const z of s.zeri) if (z.vivo && z.stato !== 3 && z.stato !== 4 && (z.x - s.pos[0]) ** 2 + (z.z - s.pos[2]) ** 2 < 1800 * 1800) return null;
+    const ob = s.mis ? s.mis.def.obiettivi.map(o => o.tipo) : [];
+    const c = [];
+    if (s.batterieCosta) for (const b of s.batterieCosta) if (b.vivo) c.push(b);
+    if (ob.includes('terra')) { for (const a of s.aTerra) if (a.vivo && a.squadra === GIAPPONE) c.push(a); for (const m of s.mezzi) if (m.vivo && m.squadra === GIAPPONE) c.push(m); }
+    if (ob.includes('cannoni')) for (const g of s.contraerea) if (g.vivo) c.push(g);
+    if (ob.includes('navi')) for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE) c.push(n);
+    if (ob.includes('portaerei')) for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE && n.tipo === 0) c.push(n);
     let m = null, dm = Infinity;
-    for (const b of s.batterieCosta) { if (!b.vivo) continue; const d = (b.x - s.pos[0]) ** 2 + (b.z - s.pos[2]) ** 2; if (d < dm) { dm = d; m = b; } }
+    for (const b of c) { const d = (b.x - s.pos[0]) ** 2 + (b.z - s.pos[2]) ** 2; if (d < dm) { dm = d; m = b; } }
     return m;
   }
   // dove puntare: lontano, un punto alto sopra il bersaglio; vicino, il bersaglio; dopo il passaggio (o con la fuga attiva), via verso il mare
   function puntoTerra(s, b, F) {
     const dx = s.pos[0] - b.x, dz = s.pos[2] - b.z, D = Math.hypot(dx, dz) || 1;
-    if (s.passo < st.fuga || D < 350) { if (D < 350 && s.passo >= st.fuga) st.fuga = s.passo + 360; return { x: b.x + dx / D * 4000, y: Math.max(s.pos[1], b.y + 700), z: b.z + dz / D * 4000 }; }
-    if (D > 2300) return { x: b.x, y: b.y + ab.picchia + 200, z: b.z };
-    return { x: b.x, y: b.y, z: b.z };
+    if (s.passo < st.fuga || D < 350) { if (D < 350 && s.passo >= st.fuga) st.fuga = s.passo + 360; return { x: b.x + dx / D * 4000, y: Math.max(s.pos[1], (b.y ?? 8) + 700), z: b.z + dz / D * 4000 }; }
+    if (D > 2300) return { x: b.x, y: (b.y ?? 8) + ab.picchia + 200, z: b.z };
+    return { x: b.x, y: b.y ?? 8, z: b.z };
   }
   // guarda avanti lungo il muso: se il rilievo sale sopra la traiettoria (con un franco) tira su, tanto più forte quanto è vicino
   function evitaTerreno(s, F) {
@@ -68,15 +75,16 @@ export function creaPilota(ab, segno = 1, op = {}) {
     const b = st.terra; if (!b || !s.ord || s.carrello || s.passo < s.ordPronto) return;
     const { F } = assi(s);
     const caduta = (x0, y0, z0, vx, vy, vz, g) => {   // quando arriva alla quota del bersaglio: punto (x, z)
-      const a = 0.5 * g, c = y0 - b.y, disc = vy * vy + 4 * a * c; if (disc < 0) return null;
-      const tt = (vy + Math.sqrt(disc)) / (2 * a); return [x0 + vx * tt, z0 + vz * tt];
+      const a = 0.5 * g, c = y0 - (b.y ?? 8), disc = vy * vy + 4 * a * c; if (disc < 0) return null;
+      const tt = (vy + Math.sqrt(disc)) / (2 * a), mx = (b.x - (b.ox ?? b.x)) * 60, mz = (b.z - (b.oz ?? b.z)) * 60;   // il bersaglio che si muove: dove sarà
+      return [x0 + vx * tt - mx * tt, z0 + vz * tt - mz * tt];
     };
     const D = Math.hypot(b.x - s.pos[0], b.z - s.pos[2]);
     if (s.ord.b > 0 || s.ord.g > 0) {
       const p = caduta(s.pos[0], s.pos[1] - 2.5, s.pos[2], s.dir[0] * s.vel, s.dir[1] * s.vel, s.dir[2] * s.vel, 9.8);
-      if (p && Math.hypot(p[0] - b.x, p[1] - b.z) < ab.tolleranza && D < 1500 && s.pos[1] - b.y > 90 && s.pos[1] - b.y < 800) { st.sparo = s.ord.b > 0 ? TASTO.BOMBA : TASTO.GRAPPOLO; st.fuga = s.passo + 300; return; }
+      if (p && Math.hypot(p[0] - b.x, p[1] - b.z) < ab.tolleranza && D < 1500 && s.pos[1] - (b.y ?? 8) > 90 && s.pos[1] - (b.y ?? 8) < 800) { st.sparo = s.ord.b > 0 ? TASTO.BOMBA : TASTO.GRAPPOLO; st.fuga = s.passo + 300; return; }
     }
-    if (s.ord.r >= 2 && D > 300 && D < 900 && s.pos[1] - b.y < 450) {
+    if (s.ord.r >= 2 && D > 300 && D < 900 && s.pos[1] - (b.y ?? 8) < 450) {
       const v = 380 + s.vel, p = caduta(s.pos[0], s.pos[1] - 0.6, s.pos[2], F[0] * v, F[1] * v, F[2] * v, 3.5);
       if (p && Math.hypot(p[0] - b.x, p[1] - b.z) < ab.tolleranza * 0.5) { st.sparo = TASTO.RAZZI; st.fuga = s.passo + 240; }
     }
@@ -105,7 +113,7 @@ export function creaPilota(ab, segno = 1, op = {}) {
         sx = clamp(Math.round(ab.guadagno * 100 * yaw), -100, 100);
         sy = clamp(Math.round(ab.guadagno * 100 * pitch), -100, 100);
         if (!st.terra && s.miraD > 0 && Math.abs(yaw) < ab.cono && Math.abs(pitch) < ab.cono) fuoco = 1;
-        if (ab.turbo && d > ab.turboD && Math.abs(yaw) < ab.turboY && s.carb > 0.3) turbo = 1;
+        if (ab.turbo && d > ab.turboD && Math.abs(yaw) < ab.turboY && (s.carb > 0.3 || (s.carb < 0 && (op.terreno || op.terra)))) turbo = 1;   // carb -1: il carburante è spento nel volo (c'è sempre turbo)
       } else sx = 25;   // niente da inseguire: si gira piano sopra la laguna
       // quota: mai sotto i 350 m (45 contro i siluranti) né sopra i 1700
       const piano = t && t.siluro ? 45 : 350;   // i siluranti volano a pelo d'acqua: ci si scende

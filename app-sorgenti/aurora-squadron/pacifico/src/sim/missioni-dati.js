@@ -26,9 +26,9 @@ const A_MANO = [
     zona: { cx: -2800, cz: -3400, luogo: 'NORTH LAGOON' },
     testo: 'Three B-17s are circling over the lagoon, waiting for the strike order. Keep the Zeros off them.',
     ondate: [2], primaOndata: 30,
-    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 15, tipo: 'caccia', n: 3 }, { a: 60, tipo: 'caccia', n: 3 }, { a: 105, tipo: 'caccia', n: 3 }],
+    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 25, tipo: 'caccia', n: 2 }, { a: 75, tipo: 'caccia', n: 2 }, { a: 120, tipo: 'caccia', n: 3 }],
     obiettivi: [{ tipo: 'scorta', vivi: 1 }],
-    stelle: [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 8 }],
+    stelle: [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 7 }],
   },
   {
     id: 'twofronts', capitolo: 2, nome: 'TWO FRONTS', livello: 0,
@@ -68,7 +68,7 @@ const A_MANO = [
     zona: { cx: -800, cz: 3700, luogo: 'OPEN OCEAN, SOUTH OF THE REEF' },
     testo: 'The last B-17s on the island must get away. Three hunter groups are coming for them.',
     ondate: [3, 3], primaOndata: 10,
-    eventi: [{ a: 3, tipo: 'scorta', durata: 180 }, { a: 15, tipo: 'caccia', n: 4 }, { a: 75, tipo: 'caccia', n: 4 }, { a: 135, tipo: 'caccia', n: 4 }],
+    eventi: [{ a: 3, tipo: 'scorta', durata: 180 }, { a: 25, tipo: 'caccia', n: 3 }, { a: 85, tipo: 'caccia', n: 3 }, { a: 145, tipo: 'caccia', n: 4 }],
     obiettivi: [{ tipo: 'scorta', vivi: 1 }],
     stelle: [{ tipo: 'b17', n: 2 }, { tipo: 'integro' }],
   },
@@ -135,9 +135,10 @@ function generaMissione(g) {
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'bombardieri', n: T.inc[0] }];
   } else if (g.tipo === 'scorta') {
     m.ondate = [2]; m.primaOndata = 30;
-    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 15, tipo: 'caccia', n: T.caccia }, { a: 60, tipo: 'caccia', n: T.caccia }, { a: 105, tipo: 'caccia', n: T.caccia }];
+    const nc = Math.max(2, Math.ceil(T.caccia * 0.5));   // (regole 78) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
+    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 25, tipo: 'caccia', n: nc }, { a: 75, tipo: 'caccia', n: nc }, { a: 120, tipo: 'caccia', n: nc }];
     m.obiettivi = [{ tipo: 'scorta', vivi: 1 }];
-    m.stelle = [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 6 + g.d }];
+    m.stelle = [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 2 + 3 * nc - 1 }];
   } else if (g.tipo === 'flotta') {
     // (42) difesa della flotta: la portaerei amica nella laguna, aerosiluranti B5N a pelo d'acqua a ondate; con `bomb`
     // anche una formazione di G3M che la bombarda dall'alto (con mitraglieri di coda) e la scorta di Zero. Stelle: la nave
