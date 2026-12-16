@@ -578,7 +578,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   chiazze.count = 0; chiazze.frustumCulled = false; chiazze.renderOrder = 1; scena.add(chiazze); ritaglio.segui(chiazze);
   // (16/12) naufraghi e scialuppe dopo un affondamento (solo navi grandi): scatolette che dondolano sull'acqua e vanno alla deriva.
   // Una chiamata di disegno sola; scialuppe arancio, marinai scuri
-  const MAXNAUF = 70;
+  const MAXNAUF = 120;
   const naufraghi = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAXNAUF);
   naufraghi.count = 0; naufraghi.frustumCulled = false; scena.add(naufraghi); ritaglio.segui(naufraghi);
   // (16/12) i fori anneriti sullo scafo e sul ponte: un disco scuro per ogni colpo preso (fino a 10 a nave), fermo sulla nave
@@ -634,6 +634,50 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const mLoc = new THREE.Object3D(), qLoc = new THREE.Quaternion(), zLoc = new THREE.Vector3(0, 0, 1), mFor = new THREE.Matrix4(), PONTE = [22, 10, 7, 8];   // quota del ponte per tipo di nave
   const caso01 = (a, b) => { const q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q); };
   const gente = [];   // { x, z, vx, vz, da (passo), raft, fase }
+  // (16/12) la portaerei nemica colpita, come a Midway: l'hangar brucia, scoppiano i depositi (a soglie di danno), il ponte si
+  // piega verso l'alto e gli aerei in fiamme scivolano in mare dal bordo. Solo grafica. extra: pezzi da disegnare in questo fotogramma
+  // (con la stessa scatola dei naufraghi), caduti: aerei che cadono
+  const extra = [], caduti = [];
+  const COL_LAMIERA = new THREE.Color(0x4a4640), COL_ARRUGGINITO = new THREE.Color(0x5a2e16), COL_AEREO_BRUCIATO = new THREE.Color(0x1c1a17);
+  const mExtra = new THREE.Matrix4();
+  function portaereiColpita(n, k, T, W, dm, dt, tempo, fumaOra, quotaP) {
+    if (!n.vfxC) n.vfxC = { soglia: 0, prossimo: 0, chiH: [{}, {}] };
+    const V = n.vfxC, nave = d.matrix;   // la posa della nave (d è già aggiornato)
+    const mondo = (lx, ly, lz) => v.set(lx, ly, lz).applyMatrix4(nave);
+    // scoppi alle soglie: 35%, 60%, 85% di danno: il deposito dell'hangar, poi quello dei siluri, poi i serbatoi
+    const soglie = [0.35, 0.6, 0.85];
+    while (V.soglia < 3 && dm > soglie[V.soglia]) {
+      const u = (V.soglia - 1) * 0.28 * T.lungo, g = 1.8 + V.soglia * 0.5;
+      mondo((Math.random() - 0.5) * W * 0.5, quotaP + 2, u);
+      eff.esplodi(v.x, v.y, v.z, g, false); eff.colonna(v.x + (Math.random() - 0.5) * 30, v.z + (Math.random() - 0.5) * 30, 0.6);
+      for (let j = 0; j < 5; j++) eff.rogo(v.x + (Math.random() - 0.5) * 12, v.y, v.z + (Math.random() - 0.5) * 12, 2);
+      V.soglia++;
+    }
+    // l'hangar: due nastri di fumo nero larghi sul ponte, a metà nave, con vampate
+    if (dm > 0.2 && fumaOra) for (let j = 0; j < 2; j++) {
+      mondo((j - 0.5) * W * 0.4, quotaP + 1, (j ? 0.1 : -0.15) * T.lungo);
+      eff.fumata(v.x, v.y + 6, v.z, V.chiH[j], 2.2 + 2 * dm, 1);
+      if (Math.random() < 0.4) eff.rogo(v.x, v.y, v.z, 1.6 + dm);
+    }
+    // il ponte piegato: due lamiere strappate che si alzano a rampa (più danno, più alte), una arruginita e una scura
+    if (dm > 0.3) {
+      const al = Math.min(1, (dm - 0.3) / 0.5);
+      for (const [i, lz, tilt, larg, col] of [[0, -0.18, 0.5, 0.7, COL_LAMIERA], [1, 0.12, -0.4, 0.55, COL_ARRUGGINITO]]) {
+        mLoc.position.set((i - 0.5) * W * 0.25, quotaP + 1 + al * 2.5, lz * T.lungo); mLoc.rotation.set(tilt * al, (i - 0.5) * 0.25, (i - 0.5) * 0.15);
+        mLoc.scale.set(W * larg, 0.7, 16 + 8 * al); mLoc.updateMatrix();
+        extra.push({ m: new THREE.Matrix4().multiplyMatrices(nave, mLoc.matrix), c: col });
+      }
+    }
+    // aerei in fiamme che scivolano in mare: dal danno 25%, uno ogni 4-8 s, dal bordo del ponte
+    if (dm > 0.25 && tempo >= V.prossimo && caduti.length < 8) {
+      V.prossimo = tempo + 4 + Math.random() * 4;
+      const lato = Math.random() < 0.5 ? -1 : 1;
+      mondo(lato * W * 0.48, quotaP + 1.5, (Math.random() - 0.5) * 0.5 * T.lungo);
+      const lx = v.x, ly = v.y, lz = v.z; v.set(lato, 0, 0).transformDirection(nave);
+      caduti.push({ x: lx, y: ly, z: lz, vx: v.x * 5, vy: 0, vz: v.z * 5, rot: Math.atan2(v.x, v.z), chi: {}, t: 0 });
+    }
+  }
+
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
   const olio = [];   // { x, z, da (passo), r (raggio finale m) }
   const VITA_OLIO = 150;
@@ -1151,6 +1195,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
             mLoc.updateMatrix(); bragia.setMatrixAt(nbragia++, mFor.multiplyMatrices(d.matrix, mLoc.matrix));
           }
         }
+        if (n.tipo === 0) portaereiColpita(n, k, T, W, dm, dt, tempo, fumaOra, vera ? (trovaPonte(nm, new THREE.Mesh(vera.geometry, matRaggio), T) ?? PONTE[0]) : PONTE[0]);
         const nf = Math.min(3, Math.ceil(n.danni / 3));
         if (!n.fuochiD) n.fuochiD = [{}, {}, {}];
         if (n.danni >= 2 && fumaOra) for (let j = 0; j < nf; j++) {
@@ -1245,6 +1290,13 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     // naufraghi: alla deriva e dondolano; spariscono dopo 220 s
     let ng = 0;
+    for (let q = caduti.length - 1; q >= 0; q--) {
+      const a = caduti[q]; a.t += dt; a.vy -= 9.8 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; a.vx *= 1 + 0.5 * dt; a.vz *= 1 + 0.5 * dt;
+      if (fumaOra) { eff.fumata(a.x, a.y + 1, a.z, a.chi, 1.6, 1); if (Math.random() < 0.5) eff.rogo(a.x, a.y, a.z, 0.8); }
+      if (a.y <= 0.3) { eff.tuffo(a.x, a.z, 1.2, a.vx, a.vz); caduti.splice(q, 1); continue; }
+      d.position.set(a.x, a.y, a.z); d.rotation.set(a.t * 0.8, a.rot, a.t * 0.5); d.scale.set(11, 1.6, 9); d.updateMatrix();
+      extra.push({ m: d.matrix.clone(), c: COL_AEREO_BRUCIATO });
+    }
     for (let q = gente.length - 1; q >= 0; q--) {
       const o = gente[q], et = (s.passo - o.da) / 60;
       if (et < 0 || et > 220) { gente.splice(q, 1); continue; }
@@ -1253,6 +1305,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       d.scale.set(dim, o.raft ? 1.1 : 0.6, o.raft ? 2.4 : dim); d.updateMatrix();
       naufraghi.setMatrixAt(ng, d.matrix); naufraghi.setColorAt(ng++, o.raft ? COL_ZATTERA : o.gil ? COL_GIUBBOTTO : COL_MARINAIO);
     }
+    for (const e of extra) { if (ng >= MAXNAUF) break; naufraghi.setMatrixAt(ng, e.m); naufraghi.setColorAt(ng++, e.c); }
+    extra.length = 0;
     naufraghi.count = ng; naufraghi.instanceMatrix.needsUpdate = true; if (naufraghi.instanceColor) naufraghi.instanceColor.needsUpdate = true;
     bragia.count = nbragia; bragia.visible = nbragia > 0; bragia.instanceMatrix.needsUpdate = true;
     foriNave.count = nfori; foriNave.visible = nfori > 0; foriNave.instanceMatrix.needsUpdate = true;
