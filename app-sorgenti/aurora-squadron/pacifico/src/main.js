@@ -117,7 +117,6 @@ const INTRO = {
 // il menu (4/12): fogli, hangar, libretto del pilota, carte e radar, navigazione con tastiera e gamepad (menu.js).
 // START del gamepad: in volo la pausa, in pausa riprende, nel menu e a fine volo parte; B senza foglio aperto: in pausa
 // riprende. Chi usa il gamepad nel menu vola col gamepad: niente attesa del clic del mouse
-collegaLingua(() => modo);
 const menu = creaMenu({
   modo: () => modo,
   soloDogfight,   // sul telefono si vola solo in Dogfight (le scritte per chi non ha l'account lo dicono)
@@ -595,6 +594,7 @@ function aggiornaIndietro() {
 }
 
 let modo = 'menu';              // 'menu' | 'volo' | 'pausa' | 'fine'
+collegaLingua(() => modo);   // (16/12) la scelta della lingua nelle impostazioni (bloccata in volo e in pausa)
 // in pausa e alla fine si disegnano solo un paio di fotogrammi (all'ingresso, dopo un cambio di misura o il ritorno
 // alla scheda), poi la scena resta ferma: il telefono non scalda per un'immagine immobile
 let ridisegna = 2;
