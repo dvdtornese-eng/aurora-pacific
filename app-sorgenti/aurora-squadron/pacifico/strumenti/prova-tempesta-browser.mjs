@@ -1,4 +1,4 @@
-// Prova nel browser dei temporali (16/12, regole 61): tende di pioggia, mare mosso, celle con turbolenza. Foto in $FOTO (di base /tmp/tempesta).
+// Prova nel browser dei temporali (16/12, regole 62): tende di pioggia, mare mosso, celle con turbolenza. Foto in $FOTO (di base /tmp/tempesta).
 //   npx vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js   (prima si compila il gioco)
 // Modello: prova-meteo-browser.mjs (sito finto con l'accesso fatto). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';

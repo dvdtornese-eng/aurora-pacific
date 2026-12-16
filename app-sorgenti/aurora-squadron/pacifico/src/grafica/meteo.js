@@ -126,7 +126,7 @@ const modulo = (x, l) => ((x % l) + l) % l;
 // e alto ALTEZZA m) sempre rivolti alla camera, con righe di pioggia che scorrono verso il basso nello shader, un velo
 // morbido tra le righe e i bordi che sfumano. Niente puntini. I teli sono fermi nel mondo (portati piano dal vento);
 // quando uno resta a più di 6 km dalla camera salta dall'altra parte e riappare già sfumato (distanza), senza che si veda.
-// Se la missione ha le celle di temporale della simulazione (regole 61) i primi tre teli stanno sopra quelle.
+// Se la missione ha le celle di temporale della simulazione (regole 62) i primi tre teli stanno sopra quelle.
 const TENDE = 8, ALTEZZA = 1100, GIRO = 12000;
 function creaTende() {
   const pos = new Float32Array(TENDE * 4 * 3), idx = [];

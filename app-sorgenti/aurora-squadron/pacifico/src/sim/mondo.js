@@ -107,7 +107,7 @@ export function ventoDi(seme) {
   const a = (h(1) - 0.5) * (140 * Math.PI / 180), forza = 3 + 6 * h(2);
   return { vx: forza * cos(a), vz: forza * sen(a), forza };
 }
-// (regole 61) le celle di temporale di una missione col cielo da tempesta (`cielo.livello` 3): tre nuclei dentro l'arena,
+// (regole 62) le celle di temporale di una missione col cielo da tempesta (`cielo.livello` 3): tre nuclei dentro l'arena,
 // scelti dal seme (posto e raggio 650-1050 m). Dentro e intorno a una cella l'aria è mossa: raffica() dà la spinta.
 export function celleTempesta(seme, arena) {
   const h = k => { const x = Math.sin(((seme | 0) + 31 * k) * 78.233) * 43758.5453; return x - Math.floor(x); };

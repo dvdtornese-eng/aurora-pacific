@@ -1133,7 +1133,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       camera.rotateZ(Math.sin(f * 1.7) * 0.025 * t2 * t2);
       camera.rotateX(Math.sin(f * 2.3 + 0.4) * vv.giro * t2 * t2);
     }
-    // (regole 61) turbolenza: nelle celle di temporale la camera sobbalza e rolla piano, più forte con l'aereo vicino al centro
+    // (regole 62) turbolenza: nelle celle di temporale la camera sobbalza e rolla piano, più forte con l'aereo vicino al centro
     if (s.turb > 0.02 && !fermo && vv.scossa && !cine.attiva && !menoMoto.matches) {
       const f = tempo * 7.3, amp = Math.min(0.25, vv.scossa * 0.4) * s.turb;
       camera.position.y += (Math.sin(f) + 0.6 * Math.sin(f * 2.3 + 1)) * amp;
@@ -1384,7 +1384,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     if (nuova.terreno.seme !== semeTerra) { costruisciTerra(nuova); nitide(terra); nitide(mare); }
     else { edifici.userData.ripristina(); guerra.userData.svuota(); }
     meteo.reimposta(semeMeteo, prova);
-    meteo.impostaCelle(nuova.tempesta);   // (regole 61) le celle di temporale della missione, se ne ha
+    meteo.impostaCelle(nuova.tempesta);   // (regole 62) le celle di temporale della missione, se ne ha
     fari.reimposta(nuova);
     nemici.reimposta(nuova);
     ordigni.svuota();

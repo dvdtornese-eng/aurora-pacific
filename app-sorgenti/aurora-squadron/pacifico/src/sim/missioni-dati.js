@@ -367,7 +367,7 @@ const CIELO_A_MANO = {
 };
 const CIELO_SLOT = [null, { ora: 7.3, livello: 0, foschia: 2.6 }, { ora: 5.9, livello: 1 }, null, { ora: 11, livello: 2 },
   { ora: 18.1, livello: 0 }, { ora: 22, livello: 0 }, { ora: 14.5, livello: 3 }, { ora: 22.5, livello: 3 }, null];
-// (16/12, tempeste) nelle operazioni pari anche il posto 3 è un temporale del mattino, con le celle di turbolenza (regole 61)
+// (16/12, tempeste) nelle operazioni pari anche il posto 3 è un temporale del mattino, con le celle di turbolenza (regole 62)
 const CIELO_TEMPESTA = { ora: 9.5, livello: 3 };
 const CIELO_FINALE = k => (k % 2 ? { ora: 18.2, livello: 1 } : { ora: 23, livello: 0 });
 export const MISSIONI_DATI = ORDINE.map((id, i) => {
