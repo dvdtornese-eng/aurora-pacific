@@ -916,6 +916,8 @@ function mostra(m) {
   if (m === 'pausa' && corrente) $('vai').dataset.sotto = MISSIONE[corrente].nome;
   else if (m === 'pausa' && scuolaCorrente) $('vai').dataset.sotto = 'FLIGHT SCHOOL';
   $('vai').classList.toggle('lungo', m === 'fine' && !corrente);   // FLY AGAIN: la scritta grande non ci starebbe
+  // la pausa mostra gli obiettivi della missione in corso (menu.pausaObiettivi)
+  { const po = $('pausa-obiettivi'), h = m === 'pausa' ? menu.pausaObiettivi(partita) : ''; po.innerHTML = h; po.hidden = !h; }
   $('riprendi').classList.add('lungo');               // RESUME: a tutta grandezza toccava l'icona
   // in pausa si può rivedere anche il volo in corso (viene salvato quando si preme il pulsante)
   $('rivedi').hidden = !((salvato || (m === 'pausa' && registro && registro.passi > 0)) && m !== 'volo');

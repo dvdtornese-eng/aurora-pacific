@@ -456,3 +456,24 @@ body:not(.in-volo) #mappa-tocco{pointer-events:none}
 /* carta tattica grande (16/12): il consiglio e, in orizzontale, la chat della radio le lasciano il posto */
 body.carta-grande #consiglio{opacity:0;pointer-events:none}
 @media (orientation:landscape){body.carta-grande #radio{opacity:0}}
+
+/* (16/12) pausa: foglio degli ordini con gli obiettivi della missione, a destra (sotto, a tutta larghezza, sul telefono stretto) */
+#pausa-obiettivi{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:min(300px,32vw);max-height:calc(100% - 28px);overflow:auto;
+  padding:12px 14px 10px;background:var(--foglio,#efe4c4);color:var(--inchiostro);border:2px solid var(--inchiostro);outline:1px dashed rgba(20,34,43,.5);outline-offset:-6px;box-shadow:0 6px 18px rgba(0,0,0,.4);transform:rotate(1.2deg);font-family:var(--carta,'Courier Prime',monospace)}
+#pausa-obiettivi[hidden]{display:none}
+#pausa-obiettivi h3{margin:0 0 4px;font:700 15px/1.1 var(--titolo,'Stardos Stencil',serif);letter-spacing:.06em;text-transform:uppercase}
+#pausa-obiettivi .po-sotto{margin:8px 0 3px;font-size:10px;letter-spacing:.16em;opacity:.7}
+#pausa-obiettivi .po-lista{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.3}
+#pausa-obiettivi .po-lista li{display:flex;gap:6px;padding:2px 0 2px 16px;position:relative}
+#pausa-obiettivi .po-lista li::before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border:1.5px solid var(--inchiostro)}
+#pausa-obiettivi .po-lista li.si::before{background:var(--inchiostro)}
+#pausa-obiettivi .po-lista li.no{text-decoration:line-through;opacity:.6}
+#pausa-obiettivi .po-lista li svg{display:none}
+@media (max-width:700px) and (orientation:portrait){#pausa-obiettivi{position:relative;right:auto;top:auto;width:auto;margin:0 16px;transform:none;grid-area:auto}}
+#pausa-obiettivi .po-lista li span{color:var(--inchiostro);text-shadow:none;font-weight:400}
+#pausa-obiettivi .po-lista li::before{transform:none;border-radius:0;background:transparent}
+#pausa-obiettivi .po-lista li.si::before{background:var(--inchiostro)}
+@media (max-height:500px) and (orientation:landscape){#pausa-obiettivi{top:62px;max-height:calc(100% - 76px)}}
+@media (max-width:700px) and (orientation:portrait){#pausa-obiettivi .po-lista.prove,#pausa-obiettivi .po-sotto:nth-of-type(2){display:none}}
+@media (max-width:700px) and (orientation:portrait){#pausa-obiettivi{position:absolute;left:16px;right:16px;top:auto;bottom:30px;margin:0;max-height:none;overflow:visible}}
+@media (max-width:700px) and (orientation:portrait){#pausa-obiettivi{left:auto;right:12px;top:128px;bottom:auto;width:min(58%,230px);transform:rotate(1.2deg)}}
