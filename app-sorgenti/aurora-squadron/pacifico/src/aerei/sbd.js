@@ -14,7 +14,7 @@ export default {
   carrello: new URL('../modelli/carrello-sbd.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico): ventre dell'ala misurato sul file
   // (x 2: −0,79 … x 5: −0,51), mezza corda a z −1,9; stazioni a occhio [DA VERIFICARE] con le foto da sotto
-  carico: { z: -1.63, ala: [[2.5, -0.74], [3, -0.64], [4, -0.52], [4.5, -0.45], [5, -0.38], [5.5, -0.33]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
+  carico: { z: -1.63, zr: -1.66, ala: [[2.5, -0.74], [3, -0.64], [4, -0.52], [4.5, -0.45], [5, -0.38], [5.5, -0.33]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] cabina SEGNAPOSTO: è quella del P-47 (p47.webp, copiata): quadranti e scritte del P-47, non del Dauntless.
   // Senza Blender non si è potuta rifare (strumenti/cabine/cabina.py)

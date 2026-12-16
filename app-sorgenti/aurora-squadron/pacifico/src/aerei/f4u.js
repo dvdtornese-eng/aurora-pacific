@@ -14,7 +14,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs)
   carrello: new URL('../modelli/carrello-f4u.glb', import.meta.url).href,
   // (16/12) dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); messi a occhio con le foto da sotto
-  carico: { z: -1.43, ala: [[3, -0.65], [3.5, -0.57], [4, -0.44], [4.5, -0.36], [5, -0.28], [5.5, -0.18], [6, -0.05]], stazioni: { bombe: [3.1, 3.82, 4.54], grappolo: [4.54, 3.82], razzi: [5.95, 5.68, 5.41, 5.14, 4.87, 4.6, 4.33, 4.06] } },
+  carico: { z: -1.43, zr: -1.64, ala: [[3, -0.65], [3.5, -0.57], [4, -0.44], [4.5, -0.36], [5, -0.28], [5.5, -0.18], [6, -0.05]], stazioni: { bombe: [3.1, 3.82, 4.54], grappolo: [4.54, 3.82], razzi: [5.95, 5.68, 5.41, 5.14, 4.87, 4.6, 4.33, 4.06] } },
   sagoma: { giro: 0 },
   cabina: new URL('../grafica/cabine/f4u.webp', import.meta.url).href,
   occhi: [0, 1.0, -0.24],

@@ -379,6 +379,17 @@ const COL_TINTA = SQUADRE.map(q => new THREE.Color(q.tinta));
 // la livrea dell'asso (16/12): un colore per ogni asso (missioni-dati.js), moltiplicato sul modello dello Zero
 const LIVREE = new Map();
 const tintaAsso = hex => { let c = LIVREE.get(hex); if (!c) LIVREE.set(hex, c = new THREE.Color(hex)); return c; };
+// (16/12) una bruciatura a bordo irregolare: un disco il cui raggio ondeggia (da 0,6 a 1,0), in 14 punti, più un anello esterno
+// più chiaro-trasparente (il colore dei vertici fa da alfa: l'orlo sfuma)
+function geometriaBruciatura() {
+  const N = 14, pos = [0, 0, 0], col = [1, 1, 1, 1], ind = [];
+  let semi = 5; const rnd = () => (semi = (semi * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < N; i++) { const a = i / N * 6.283, r = 0.55 + rnd() * 0.45; pos.push(Math.cos(a) * r, Math.sin(a) * r, 0); col.push(1, 1, 1, 0.55); }
+  for (let i = 0; i < N; i++) ind.push(0, 1 + i, 1 + (i + 1) % N);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(ind);
+  return g;
+}
 const smussa = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 // (16/12) quanto si inclina una nave che affonda: [rollio, beccheggio] in radianti. Metà vanno giù di poppa (la prua si
 // alza), le altre di prua; ognuna si corica su un lato. Il rollio accelera: i primi 10 s piano, poi si corica in fretta
@@ -567,10 +578,31 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // (16/12) i fori anneriti sullo scafo e sul ponte: un disco scuro per ogni colpo preso (fino a 10 a nave), fermo sulla nave
   // (segue la sua posa). Si disegnano solo quelle vive e vicine; una chiamata di disegno sola
   const MAXFN = 120;
-  const foriNave = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 12),
-    new THREE.MeshBasicMaterial({ color: 0x7a2c0a, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAXFN);
+  const foriNave = new THREE.InstancedMesh(geometriaBruciatura(),
+    new THREE.MeshBasicMaterial({ color: 0x7a2c0a, vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAXFN);
   foriNave.count = 0; foriNave.frustumCulled = false; foriNave.renderOrder = 2; scena.add(foriNave); ritaglio.segui(foriNave);
-  const mLoc = new THREE.Object3D(), mFor = new THREE.Matrix4(), PONTE = [22, 10, 7, 8];   // quota del ponte per tipo di nave
+  // dove cade un colpo sullo scafo: un raggio contro il modello della nave (una volta sola per foro, poi si ricorda). Il foro
+  // sta ATTACCATO alla lamiera, con la sua normale; se il raggio non trova niente (nessun modello vero) il foro non si disegna
+  const raggio = new THREE.Raycaster(), matRaggio = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), ricordaFori = new Map(), puntaR = new THREE.Vector3(), dirR = new THREE.Vector3();
+  const postoForo = (nm, geo, k, j, T, W) => {
+    const chiave = nm + ':' + k + ':' + j;
+    if (ricordaFori.has(chiave)) return ricordaFori.get(chiave);
+    let r = null;
+    const flanco = j % 2 === 0, lato = caso01(k + 3, j) < 0.5 ? -1 : 1, u = (caso01(k, j) - 0.5) * 0.7 * T.lungo;
+    if (flanco) { puntaR.set(lato * (W + 40), 3 + caso01(k + 7, j) * 5, u); dirR.set(-lato, 0, 0); }
+    else { puntaR.set((caso01(k + 5, j) - 0.5) * W * 1.2, 80, u); dirR.set(0, -1, 0); }
+    raggio.set(puntaR, dirR);
+    const malla = new THREE.Mesh(geo, matRaggio);
+    const colpi = raggio.intersectObject(malla, false);
+    if (colpi.length) {
+      const c = colpi[0], nn = c.face ? c.face.normal.clone() : new THREE.Vector3(0, 1, 0);
+      if (nn.dot(dirR) > 0) nn.negate();   // la normale guarda verso chi spara
+      r = { p: c.point.clone().addScaledVector(nn, 0.12), n: nn };
+    }
+    ricordaFori.set(chiave, r);
+    return r;
+  };
+  const mLoc = new THREE.Object3D(), qLoc = new THREE.Quaternion(), zLoc = new THREE.Vector3(0, 0, 1), mFor = new THREE.Matrix4(), PONTE = [22, 10, 7, 8];   // quota del ponte per tipo di nave
   const caso01 = (a, b) => { const q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q); };
   const gente = [];   // { x, z, vx, vz, da (passo), raft, fase }
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
@@ -1075,10 +1107,12 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       if (n.vivo && n.danni > 0 && im && dxn * dxn + dzn * dzn < 2500 * 2500) {
         const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1)), W = LARGO_NAVE[n.tipo] / 2;
         for (let j = 0; j < Math.min(10, n.danni) && nfori < MAXFN; j++) {
-          const u = (caso01(k, j) - 0.5) * 0.7 * T.lungo, flanco = j % 2 === 0, lato = caso01(k + 3, j) < 0.5 ? -1 : 1, r = 1.8 + caso01(k, j + 9) * 2.4 + n.danni * 0.08;
-          if (flanco) { mLoc.position.set(lato * (W + 0.15), 4 + caso01(k + 7, j) * 3, u); mLoc.rotation.set(0, lato * Math.PI / 2, 0); }
-          else { mLoc.position.set((caso01(k + 5, j) - 0.5) * W * 1.2, PONTE[n.tipo] + 0.1, u); mLoc.rotation.set(-Math.PI / 2, 0, 0); }
-          mLoc.scale.setScalar(r); mLoc.updateMatrix();
+          const P = vera && vera.geometry ? postoForo(nm, vera.geometry, k, j, T, W) : null;
+          if (!P) continue;
+          const r = 1.6 + caso01(k, j + 9) * 2.2 + n.danni * 0.07;
+          qLoc.setFromUnitVectors(zLoc, P.n);   // il disco giace sulla lamiera (la sua faccia guarda la normale)
+          mLoc.position.copy(P.p); mLoc.quaternion.copy(qLoc); mLoc.rotateZ(caso01(k + 17, j) * 6.28);
+          mLoc.scale.set(r * (0.8 + caso01(k, j + 21) * 0.6), r, r); mLoc.updateMatrix();
           foriNave.setMatrixAt(nfori++, mFor.multiplyMatrices(d.matrix, mLoc.matrix));
         }
         const nf = Math.min(3, Math.ceil(n.danni / 3));

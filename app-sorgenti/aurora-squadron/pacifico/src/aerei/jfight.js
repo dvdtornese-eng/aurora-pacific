@@ -17,7 +17,7 @@ export default {
   carrello: new URL('../modelli/carrello-jfight.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico): ventre dell'ala misurato sul file
   // (x 2: −0,73 … x 5: −0,42), stazioni fra i carenaggi dei cannoni e la punta [DA VERIFICARE] a occhio con le foto da sotto
-  carico: { z: -0.77, ala: [[2.5, -0.68], [3, -0.61], [4, -0.51], [5, -0.42], [5.5, -0.35]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
+  carico: { z: -0.77, zr: -1.16, ala: [[2.5, -0.68], [3, -0.61], [4, -0.51], [5, -0.42], [5.5, -0.35]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] cabina SEGNAPOSTO: è quella del Corsair (f4u.webp, copiata): quadranti e scritte americane. Senza Blender non
   // si è potuta rifare una cabina giapponese (strumenti/cabine/cabina.py)

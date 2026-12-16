@@ -99,7 +99,7 @@ export function creaNavi(s) {
     for (const [tipo, avanti, destra] of f.navi) {
       s.navi.push({ dorm: f.solo ? 1 : 0, flottiglia: i, tipo, avanti, destra, squadra: f.squadra, x: 0, z: 0, ox: 0, oz: 0, fx: 0, fz: -1,
         prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0, danni: 0,
-        dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0,
+        ritardo: 0, dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0,
         vivo: f.solo ? 0 : 1, affondataAl: f.solo ? -1e9 : -1, salute: TIPI_NAVE[tipo].salute, saluteMax: TIPI_NAVE[tipo].salute, scudo: TIPI_NAVE[tipo].scudo, scudoMax: TIPI_NAVE[tipo].scudo });
     }
   });
@@ -122,7 +122,7 @@ export function svegliaNavi(s, k) {
     if (fatte >= k) break;
     if (!n.dorm) continue;
     const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
-    n.dorm = 0; n.vivo = 1; n.affondataAl = -1; n.salute = n.saluteMax; n.scudo = n.scudoMax;
+    n.ritardo = 0; n.dorm = 0; n.vivo = 1; n.affondataAl = -1; n.salute = n.saluteMax; n.scudo = n.scudoMax;
     postoNave(f, n.avanti, n.destra, angoloRotta(f, s.passo / 60), n);
     n.ox = n.x; n.oz = n.z;
     for (const a of n.armi) { a.x = n.x; a.z = n.z; }
@@ -184,6 +184,11 @@ export function muoviNavi(s) {
     n.ox = n.x; n.oz = n.z;
     if (!n.vivo) continue;   // affondata: resta dove è andata giù
     postoNave(f, n.avanti, n.destra, angoloRotta(f, t), n);
+    // (regole +1) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
+    // indietro rispetto alla formazione (al massimo 900 m). Integra a ogni passo; senza danni non cambia nulla
+    const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
+    if (dm > 0.15) n.ritardo = Math.min(900, (n.ritardo || 0) + f.vel * 0.7 * Math.min(1, (dm - 0.15) / 0.6) * DT_N);
+    if (n.ritardo) { n.x -= n.fx * n.ritardo; n.z -= n.fz * n.ritardo; }
     // manovra evasiva: allarme se qualcosa sta per cadere vicino (e la nave è dell'altra parte rispetto a chi lo sgancia)
     const E = EVASIVA[n.tipo];
     if (!s.scuola && !amica(n.squadra) && minaccia(s, n.x, n.z, n.squadra === GIAPPONE)) {

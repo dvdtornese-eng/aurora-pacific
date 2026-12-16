@@ -26,7 +26,8 @@ export default {
   carrello: new URL('../modelli/carrello-p51.glb', import.meta.url).href,
   // la sagoma dall'alto per il selettore sopra FLY (strumenti/crea-sagome.mjs): giro in gradi per il muso in su
   // (16/12) dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); messi a occhio con le foto da sotto
-  carico: { z: -1.38, ala: [[2.75, -1.09], [3.5, -1.03], [4.0, -0.95], [4.5, -0.88], [5.0, -0.8], [5.5, -0.74]], stazioni: { bombe: [2.85, 3.57, 4.29], grappolo: [4.29, 3.57], razzi: [5.45, 5.18, 4.91, 4.64, 4.37, 4.1, 3.83, 3.56] } },
+  // zr: la linea dei razzi (z), centrata nella corda dell'ala dove stanno, più corti della bomba per non sporgere
+  carico: { z: -1.38, zr: -1.73, ala: [[2.75, -1.09], [3.5, -1.03], [4.0, -0.95], [4.5, -0.88], [5.0, -0.8], [5.5, -0.74]], stazioni: { bombe: [2.85, 3.57, 4.29], grappolo: [4.29, 3.57], razzi: [5.45, 5.18, 4.91, 4.64, 4.37, 4.1, 3.83, 3.56] } },
   sagoma: { giro: 0 },
   // l'immagine della visuale COCKPIT (grafica/cabine.js, fatta con strumenti/cabine/cabina.py)
   cabina: new URL('../grafica/cabine/p51d.webp', import.meta.url).href,

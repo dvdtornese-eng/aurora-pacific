@@ -13,7 +13,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs)
   carrello: new URL('../modelli/carrello-p47.glb', import.meta.url).href,
   // (16/12) dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico); messi a occhio con le foto da sotto
-  carico: { z: -1.3, ala: [[3, -0.57], [3.5, -0.52], [4, -0.46], [4.5, -0.4], [5, -0.35], [5.5, -0.3], [6, -0.25]], stazioni: { bombe: [3.2, 3.92, 4.64], grappolo: [4.64, 3.92], razzi: [5.9, 5.63, 5.36, 5.09, 4.82, 4.55, 4.28, 4.01] } },
+  carico: { z: -1.3, zr: -1.7, ala: [[3, -0.57], [3.5, -0.52], [4, -0.46], [4.5, -0.4], [5, -0.35], [5.5, -0.3], [6, -0.25]], stazioni: { bombe: [3.2, 3.92, 4.64], grappolo: [4.64, 3.92], razzi: [5.85, 5.58, 5.31, 5.04, 4.77, 4.5, 4.23, 3.96] } },
   sagoma: { giro: 0 },
   cabina: new URL('../grafica/cabine/p47.webp', import.meta.url).href,
   occhi: [0, 0.92, -0.95],

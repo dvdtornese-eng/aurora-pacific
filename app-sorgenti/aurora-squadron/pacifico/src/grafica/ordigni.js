@@ -15,10 +15,10 @@ const MAX = { bomba: 24, grappolo: 12, bombetta: 160, razzo: 16, siluro: 12 };
 const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3 };
 // misure in metri: lunghezza e larghezza del corpo (la geometria è alta 1 e larga 1, la matrice la scala)
 // (16/12, proporzioni d'epoca) sotto l'ala sono grandi come in volo: bomba da 500 lb (circa 1,5 m, 0,36 m di diametro, un po'
-// ingrandita per vedersi), razzo HVAR da 5 pollici (1,8 m, 0,13 m): prima erano il doppio e coprivano l'ala
+// ingrandita per vedersi), razzo HVAR da 5 pollici (1,8 m, accorciato a 1,25 per stare nella corda dell'ala; 0,13 m): prima erano il doppio e coprivano l'ala
 const MISURE = {
   bomba: { lungo: 1.7, largo: 0.42 }, grappolo: { lungo: 1.9, largo: 0.5 },
-  bombetta: { lungo: 0.7, largo: 0.2 }, razzo: { lungo: 1.7, largo: 0.15 },
+  bombetta: { lungo: 0.7, largo: 0.2 }, razzo: { lungo: 1.25, largo: 0.13 },
   siluro: { lungo: 5.3, largo: 0.55 },   // (42) il siluro dei B5N (Type 91), in acqua verso la portaerei amica
 };
 // la forma non deve sparire da lontano: sullo schermo mai meno di tanti pixel di larghezza
@@ -155,7 +155,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     const mB = [], mG = [], mR = [];
     for (const x of st.bombe) for (const lato of [-1, 1]) pezzo(mB, MISURE.bomba, x, lato, ala, z, PILONE.bomba);
     for (const x of st.grappolo) for (const lato of [-1, 1]) pezzo(mG, MISURE.grappolo, x, lato, ala, z, PILONE.grappolo);
-    for (const x of st.razzi) for (const lato of [-1, 1]) pezzo(mR, MISURE.razzo, x, lato, ala, z, PILONE.razzo);
+    for (const x of st.razzi) for (const lato of [-1, 1]) pezzo(mR, MISURE.razzo, x, lato, ala, scheda.zr ?? z, PILONE.razzo);
     const fai = (geo, mat, mats) => {
       if (!mats.length) return null;
       const im = new THREE.InstancedMesh(geo, mat, mats.length);

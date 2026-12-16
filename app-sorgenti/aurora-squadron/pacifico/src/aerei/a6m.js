@@ -17,7 +17,7 @@ export default {
   carrello: new URL('../modelli/carrello-a6m.glb', import.meta.url).href,
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico): ventre dell'ala misurato a fette
   // (x 2: −0,79, 3: −0,61, 4: −0,43, 5: −0,22), carico a metà corda [DA VERIFICARE a occhio con le foto da sotto]
-  carico: { z: -1.41, ala: [[2.25, -0.76], [3, -0.62], [4, -0.42], [5, -0.22], [6, -0.03]], stazioni: { bombe: [2.2, 2.92, 3.64], grappolo: [3.64, 2.92], razzi: [5.65, 5.38, 5.11, 4.84, 4.57, 4.3, 4.03, 3.76] } },
+  carico: { z: -1.41, zr: -1.54, ala: [[2.25, -0.76], [3, -0.62], [4, -0.42], [5, -0.22], [6, -0.03]], stazioni: { bombe: [2.2, 2.92, 3.64], grappolo: [3.64, 2.92], razzi: [5.65, 5.38, 5.11, 4.84, 4.57, 4.3, 4.03, 3.76] } },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] cabina: segnaposto, copia di quella del Corsair (un radiale, cabina simile) finché non si costruisce
   // quella dello Zero con Blender (strumenti/cabine/cabina.py)
