@@ -4,14 +4,14 @@
 // dopo 40 s il carico torna pieno (il volo alla pista e il riarmo che un giocatore farebbe). Tetto 600 s di volo.
 import { nuovaPartita, passo } from '../src/sim/volo.js';
 import { MISSIONI } from '../src/sim/missioni.js';
-import { creaPilota, ABILITA } from './pilota-auto.mjs';
+import { creaPilota, abilita } from './pilota-auto.mjs';
 const [DA = 0, A = 99, N = 3, AB = 'discreto,bravo'] = process.argv.slice(2);
 for (let i = +DA; i <= +A && i < MISSIONI.length; i++) {
   const m = MISSIONI[i];
   for (const nome of AB.split(',')) {
     let ok = 0, tempi = 0, schianti = 0, stelle = 0, sb = 0;
     for (let seme = 1; seme <= +N; seme++) {
-      const s = nuovaPartita(1, 'dogfight', { missione: m.id }), pilota = creaPilota(ABILITA[nome], seme, { terreno: true, terra: true });
+      const s = nuovaPartita(1, 'dogfight', { missione: m.id }), pilota = creaPilota(abilita(nome, !process.env.SENZA_CACCIA), seme, { terreno: true, terra: true, caccia: !process.env.SENZA_CACCIA });
       const pieno = s.ord ? { ...s.ord } : null; let riarmo = -1;
       for (let k = 0; k < 600 * 60 && !s.esito; k++) {
         if (s.ord && pieno) {
