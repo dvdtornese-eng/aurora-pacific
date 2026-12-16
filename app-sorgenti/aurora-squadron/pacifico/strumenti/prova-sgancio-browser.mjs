@@ -75,6 +75,10 @@ for (const id of elenco) {
   const conto = () => p.evaluate(() => { const s = window.__volo.partita(); return { ord: { ...s.ord }, in: s.ordigni.length }; });
   await p.keyboard.press('Digit1');
   const frames = [];
+  // dove parte l'ordigno rispetto all'asse dell'aereo (metri, + = destra): deve stare vicino al suo pilone
+  const lat = () => p.evaluate(() => { const s = window.__volo.partita(), o = s.ordigni[0]; if (!o) return null; const l = Math.hypot(s.dir[0], s.dir[2]) || 1, rx = -s.dir[2] / l, rz = s.dir[0] / l;
+    return { lat: +((o.x - s.pos[0]) * rx + (o.z - s.pos[2]) * rz).toFixed(2), giu: +(o.y - s.pos[1]).toFixed(2), vOrd: [o.vx, o.vz].map(v => +v.toFixed(1)), vAer: [s.dir[0] * s.vel, s.dir[2] * s.vel].map(v => +v.toFixed(1)) }; });
+  console.log('  partenza sim', JSON.stringify(await lat()));
   for (let k = 0; k < 4; k++) { await p.waitForTimeout(120); await p.screenshot({ path: `${OUT}/${nome}-${id}-bomba-${k}.png` }); }
   await p.waitForTimeout(500);
   await p.keyboard.press('Digit3');
