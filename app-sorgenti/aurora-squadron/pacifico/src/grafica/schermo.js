@@ -320,18 +320,18 @@ void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) {
   // la sua curva e la sua testa che avanza; dietro la testa resta un filo che si asciuga. Rifrangono un poco l'immagine
   if (rivoli.x > 0.0) {
     float asp = dimensione.x / dimensione.y, taglio = 0.0; vec2 sp = vec2(0.0);
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < 5; i++) {
       float f = float(i), h = fract(sin(f * 12.9898 + 4.1) * 43758.5453), h2 = fract(sin(f * 78.233 + 1.7) * 12345.6789);
       float giro = fract(rivoli.z * (0.05 + 0.1 * rivoli.y) * (0.6 + h2) + h);            // 0..1: dov'è la testa lungo il filo
       float y = uv.y - 0.08, testa = giro * 1.15, lungo = 0.3 + 0.3 * h2;
       float x = (0.08 + 0.84 * h) + (h2 - 0.5) * 0.35 * y + 0.018 * sin(y * 11.0 + f * 2.3 + rivoli.z * 0.3);
       float d = abs(uv.x - x) * asp;
-      float m = (1.0 - smoothstep(0.0025, 0.0075, d)) * smoothstep(testa - lungo, testa - lungo * 0.2, y) * (1.0 - smoothstep(testa - 0.01, testa, y)) * step(0.0, y);
+      float m = (1.0 - smoothstep(0.0012, 0.0045, d)) * smoothstep(testa - lungo, testa - lungo * 0.2, y) * (1.0 - smoothstep(testa - 0.01, testa, y)) * step(0.0, y);
       taglio = max(taglio, m); sp += vec2((h - 0.5) * 2.0, 0.0) * m;
     }
     if (taglio > 0.0) {
       vec3 dentro = min(texture2D(inputBuffer, uv + sp * 0.006 + vec2(0.0, -0.003 * taglio)).rgb, vec3(1.0));
-      o.rgb = mix(o.rgb, dentro, taglio * rivoli.x) * (1.0 - 0.1 * taglio * rivoli.x) + 0.035 * taglio * rivoli.x;
+      o.rgb = mix(o.rgb, dentro, taglio * rivoli.x * 0.7) + 0.045 * taglio * rivoli.x;   // trasparenti: solo un riflesso chiaro, niente scuro
     }
   }
   if (forza > 0.0) {

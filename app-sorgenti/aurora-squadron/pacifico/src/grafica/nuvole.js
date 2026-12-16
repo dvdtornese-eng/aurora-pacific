@@ -181,7 +181,7 @@ const FRAGMENT = `
     // al punto dove è caduto (a 2-3 km si spegne), blu-bianca
     if (lampi.w > 0.01) {
       float dl = distance(vW, lampi.xyz), dentroN = smoothstep(0.1, 0.8, nv);
-      c = mix(c, vec3(0.78, 0.86, 1.0), clamp(lampi.w * exp(-dl / 1500.0) * (0.35 + 0.65 * dentroN) * 1.1, 0.0, 0.92));
+      c = mix(c, vec3(0.78, 0.86, 1.0), clamp(lampi.w * exp(-dl / 2600.0) * (0.5 + 0.5 * dentroN) * 1.9, 0.0, 0.97));
     }
     // sotto il bianco, come il cielo: nell'immagine a colori estesi solo il disco del sole supera 1, ed è così che i
     // riflessi della lente (grafica/lente.js) sanno se il sole è coperto. Un bordo in controluce sopra 1 li lascerebbe
