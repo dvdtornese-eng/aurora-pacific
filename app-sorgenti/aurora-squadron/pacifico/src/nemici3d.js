@@ -815,8 +815,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       tutte.push(si); scortaNavi.push({ nm, X, Z });
     }
     // (regole 38) il personale di coperta e l'ascensore (grafica/vita-ponte.js)
-    // (52) il personale e l'ascensore sono disegnati sul ponte americano: sul giapponese non ci sono (ancora)
-    vitaPonte = giap ? null : creaVitaPonte(scena, flotta, istanze, matDi);
+    // (60) il personale di coperta e l'ascensore hanno la versione giapponese (uniformi cachi, ascensore a dritta, avanti)
+    vitaPonte = creaVitaPonte(scena, flotta, istanze, matDi, giap);
     if (vitaPonte) tutte.push(...vitaPonte.tutte);
     return tutte;
   }

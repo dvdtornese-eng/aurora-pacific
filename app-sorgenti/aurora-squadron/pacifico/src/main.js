@@ -434,7 +434,7 @@ apertura = creaApertura({
 $('o-intro').addEventListener('click', () => { menu.chiudiTutto(); apertura.rivedi(); aggiornaMusica(); });
 // (16/12) i filmati d'inizio operazione (filmati.js, copioni in apertura/filmati-dati.js): mappa, decollo, formazione, bersaglio.
 // Partono prima della prima missione di ogni operazione (vaiMissione) e finiscono col volo; si saltano con un tocco o Invio
-const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: () => scena.cambiaAereo('p51') });
+const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: ae => scena.cambiaAereo(giapponese(ae) ? ae : 'p51') });
 {
   const sel = $('o-filmati'); sel.value = pref.filmati || 'prima';
   sel.addEventListener('change', e => scriviPref({ ...leggiPref(), filmati: e.target.value }));
@@ -452,7 +452,9 @@ function avviaFilmato(k, fine) {
   menu.chiudiTutto(); apertura.menu(false);
   filmoAcceso = true; aggiornaMusica();
   // (16/12) il filmato gira nel teatro dell'operazione, sullo scenario 2 (la base che le inquadrature cercano, vedi filmati-dati.js)
-  filmati.gira(k, nuovaPartita(semeTeatro(2, TEATRO_OPERAZIONE[k] | 0), 'esplora'), () => { filmoAcceso = false; fine(); });
+  // (regole 60) chi gioca per il Giappone vede il filmato dalla sua parte: il suo aereo, il ponte giapponese, la corsa libera senza catapulta
+  const ae = aereoScelto(leggiCarriera()), lato = giapponese(ae) ? ae : 'p51';
+  filmati.gira(k, nuovaPartita(semeTeatro(2, TEATRO_OPERAZIONE[k] | 0), 'esplora', { aereo: lato }), () => { filmoAcceso = false; fine(); }, lato);
 }
 
 // ---- (15/12, N1 del piano master; Davide: un pulsante «NEW PILOT» per rifare il primo avvio) ----
