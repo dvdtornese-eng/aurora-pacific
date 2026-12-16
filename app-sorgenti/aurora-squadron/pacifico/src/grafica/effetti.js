@@ -272,14 +272,18 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const nastriAcqua = creaNastri(scena, { quanti: Math.round(72 * tanti), punti: 26, camera });
   const STILE_GETTO = { r0: 0.35, r1: 1.2, vita: 1.7, op: 0.85, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.6, ruvido: 0.8, grana: 2.5 };
   const PESO = 16;   // l'acqua ricade svelta, come gli altri spruzzi: con 9,8 gli archi durano troppo e si vedono solo le salite
-  // la ricaduta: dove un getto tocca l'acqua nasce un nastro piatto largo che scivola verso l'esterno e si allarga; tanti
-  // vicini si sovrappongono in una cortina di schiuma continua, senza strisce separate
-  const STILE_CORTINA = { r0: 1.2, r1: 4.5, vita: 3.2, op: 0.5, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 0.7, grana: 6, piatto: true };
+  // la ricaduta: un anello di schiuma piatto e chiuso, disegnato in un colpo quando i getti tornano giù; invecchiando si
+  // allarga (r0 → r1) e si sfilaccia. Un nastro per getto lasciava tavolette separate
+  const STILE_CORTINA = { r0: 3, r1: 9, vita: 3.6, op: 0.48, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 1, grana: 3.5, piatto: true };
   const getti = [], cortine = [];
   // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
   function filoAcqua(x, z, vx, vy, vz, l = 1) {
     if (getti.length > 60) return;
     getti.push({ x, y: 0.3, z, vx, vy, vz, l, t: 0, vita: Math.max(0.6, 2 * vy / PESO) + 0.5, fine: false });
+  }
+  function cortina(x, z, g) {
+    if (cortine.length > 8) return;
+    cortine.push({ x, z, r: 7 * g, l: 0.7 * g, fra: 0.9 }, { x, z, r: 18 * g, l: g, fra: 2 });
   }
   // metri dalla camera (0 se non c'è: tutto pieno)
   const distanza = (x, y, z) => camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) : 0;
@@ -665,18 +669,19 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       q.t += dt;
       if (q.t > q.vita || q.fine) { getti.splice(i, 1); continue; }
       q.vy -= PESO * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
-      if (q.y < 0.25 && q.vy < 0) {
-        q.fine = true; q.y = 0.25;
-        if (cortine.length < 40) cortine.push({ x: q.x, y: 0.25, z: q.z, vx: q.vx * 0.22, vz: q.vz * 0.22, l: Math.min(2.5, q.l), t: 0, vita: 1.6 });
-      }
+      if (q.y < 0.25 && q.vy < 0) { q.fine = true; q.y = 0.25; }
       nastriAcqua.segui(q, q.x, q.y, q.z, STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
     }
     for (let i = cortine.length - 1; i >= 0; i--) {
       const c = cortine[i];
-      c.t += dt;
-      if (c.t > c.vita) { cortine.splice(i, 1); continue; }
-      c.x += c.vx * dt; c.z += c.vz * dt;
-      nastriAcqua.segui(c, c.x, c.y, c.z, STILE_CORTINA, 1 - c.t / c.vita, 0.6 + 0.5 * c.l);
+      if ((c.fra -= dt) > 0) continue;
+      cortine.splice(i, 1);
+      // 24 passi: un giro intero più due, così la giuntura (la coda è trasparente) si chiude
+      const chi = {};
+      for (let k = 0; k < 24; k++) {
+        const a = k / 22 * 6.283, r = c.r * (1 + 0.2 * Math.sin(3 * a + c.x) + 0.12 * Math.sin(5 * a + c.z));
+        nastriAcqua.segui(chi, c.x + Math.cos(a) * r, 0.25, c.z + Math.sin(a) * r, STILE_CORTINA, 1, c.l);
+      }
     }
     fumo.aggiorna(dt); fuoco.aggiorna(dt); fiamme.aggiorna(dt, vista); nastri.aggiorna(dt, vista && vista.perPixel); nastriAcqua.aggiorna(dt, vista && vista.perPixel);
   }
@@ -718,6 +723,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     const nj = Math.round((distanza(x, 2, z) > DETTAGLIO_FINO ? 6 : 12) * Math.min(g, 1.6));
     for (let k = 0; k < nj; k++) { const a = Math.random() * 6.283, r = caso(0, 4) * g, v = caso(3, 13) * g;
       filoAcqua(x + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a) * v, caso(16, 30) * Math.sqrt(g), Math.sin(a) * v, 2 * g); }
+    cortina(x, z, g);
     for (let k = 0; k < 3; k++) fumo.lancia(x + intorno(4 * g), 0.5, z + intorno(4 * g), intorno(2), caso(8, 14) * g, intorno(2),
       caso(3, 5) * g, caso(7, 11) * g, caso(1.6, 2.4), COL.spruzzo, COL.schiuma, 0.5, 14, 0.4);
     for (let k = 0; k < 6; k++) schiuma(x + intorno(10 * g), z + intorno(10 * g), 1.2 * g);
@@ -748,6 +754,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     }
     for (let k = 0; k < 3; k++) fumo.lancia(x + intorno(1.6 * g), 0.5, z + intorno(1.6 * g), intorno(1.6) * g + fx * 3, caso(10, 16) * sg, intorno(1.6) * g + fz * 3,
       caso(1.2, 1.8) * g, caso(3.5, 5) * g, caso(1.7, 2.3), COL.spruzzo, COL.schiuma, 0.5, 14, 0.25);
+    cortina(x + fx * 5 * g, z + fz * 5 * g, 0.75 * g);
     // il ventaglio: getti bassi e lunghi lungo la rotta, aperti a V
     for (let k = 0; k < 7 * g * mezzo; k++) {
       const ap = intorno(0.55), v = caso(14, 30) * sg;
