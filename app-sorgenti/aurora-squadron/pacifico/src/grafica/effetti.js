@@ -309,6 +309,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   function esplodi(x, y, z, g = 1, aTerra = false, sabbia = false) {
     const d = distanza(x, y, z), gl = Math.min(g, 2);
     luceScoppio(d, 0.55 * gl);
+    if (!api.cinema) caldo(x, y, z, 9 * gl, 2.5);
     // (13/12) a terra lo scoppio di Effekseer parte qualche metro più su: i suoi sbuffi sono quadrati rivolti alla camera e,
     // nati al suolo, il terreno ne tagliava la metà bassa con una riga dritta
     const efk = sabbia ? null : conFx('scoppio', x, aTerra ? y + 2.5 * gl : y, z, d, g);   // lampo, palla di fuoco, fuliggine, onda e scintille
@@ -522,7 +523,16 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   }
   // una colonna che sale da un relitto a terra o in mare (fuoco basso, fumo nero alto). Chiamata qualche volta al
   // secondo per ogni incendio (fino a 16 insieme): il fumo, a sbuffi grandi che durano, ne prende uno su due
+  // (16/12) punti caldi per l'aria che trema (schermo.js `calore`): un fuoco vivo e uno scoppio recente. Max 12; chi è già
+  // lì entro 8 m si rinnova invece di aggiungersi (rogo è chiamato a ogni fotogramma)
+  const caldi = [];
+  function caldo(x, y, z, r, vita) {
+    for (const c of caldi) if (Math.abs(c.x - x) < 8 && Math.abs(c.z - z) < 8 && Math.abs(c.y - y) < 8) { c.t = 0; c.vita = Math.max(c.vita, vita); c.r = Math.max(c.r, r); return; }
+    if (caldi.length >= 12) caldi.shift();
+    caldi.push({ x, y, z, r, t: 0, vita });
+  }
   function rogo(x, y, z, forza = 1) {
+    caldo(x, y + 2, z, 6 * forza, 0.6);
     if (api.cinema) return rogoCinema(x, y, z, forza);
     const lontano = distanza(x, y, z) > 2500;
     if (!lontano && Math.random() < 0.5) lancia(x + intorno(2), y + caso(0, 1.5), z + intorno(2), 0, caso(1.5, 3.5), 0, {
@@ -609,6 +619,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   }
   function aggiorna(dt, vista) {
     aggiornaBagliore(dt);
+    for (let i = caldi.length - 1; i >= 0; i--) { caldi[i].t += dt; if (caldi[i].t > caldi[i].vita) caldi.splice(i, 1); }
     if (vista && vista.perPixel) fuoco.mat.uniforms.pxM.value = vista.perPixel;
     // la foschia che ha deciso il meteo (con la pioggia è più fitta): prima restava quella dell'avvio
     if (scena.fog) fumo.mat.uniforms.nebbiaDens.value = fuoco.mat.uniforms.nebbiaDens.value = scena.fog.density;
@@ -768,7 +779,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // `bocca`), così si vede da dove parte ogni fila di traccianti
   const bocca = (x, y, z) => lampo(x, y, z, 2.2, 0.06, 1.3);
   // fx: Effekseer (scena.js lo mette qui dopo averlo creato; null finché non c'è)
-  const api = { cinema: 0, bagliore: 0, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
+  const api = { cinema: 0, bagliore: 0, caldi, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
     quanti: () => fumo.quanti() + fuoco.quanti() + fiamme.quanti() };
   return api;
 }
