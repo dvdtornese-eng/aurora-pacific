@@ -197,6 +197,9 @@ export function semeDelGiorno(data, n) {
   for (let i = 0; i < data.length; i++) h = Math.imul(h ^ data.charCodeAt(i), 16777619) >>> 0;
   return (h % n) + 1;
 }
+// (regole 107) il modificatore della sfida del giorno: lo stesso per tutti, dalla data
+export const MODI_SFIDA = ['notte', 'tempesta', 'cannoni'];
+export function modDelGiorno(data) { return MODI_SFIDA[semeDelGiorno(data, MODI_SFIDA.length) - 1]; }
 export function oggi() { const d = new Date(); return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`; }
 
 function vuota() {
@@ -225,7 +228,7 @@ function pulisciSurv(d) {
       r.top.push({
         p: intero(x.p), o: intero(x.o, 999), d: typeof x.d === 'string' && DATA.test(x.d) ? x.d : oggi(),
         n: pulisciTesto(x.n, NOME_MAX), a: typeof x.a === 'string' && /^[a-z0-9_]{1,16}$/.test(x.a) ? x.a : '',
-        g: typeof x.g === 'string' && DATA.test(x.g) ? x.g : '',
+        g: typeof x.g === 'string' && DATA.test(x.g) ? x.g : '', m: MODI_SFIDA.includes(x.m) ? x.m : '',
       });
     }
   }
@@ -445,7 +448,7 @@ export function contaVolo(s) {
     const nome = c.pilota.nome || c.pilota.nominativo || 'PILOT';
     S.partite++;
     const record = punti > S.record;
-    const voce = { p: punti, o: onda, d: oggi(), n: nome, a: typeof s.aereo === 'string' ? s.aereo : '', g };
+    const voce = { p: punti, o: onda, d: oggi(), n: nome, a: typeof s.aereo === 'string' ? s.aereo : '', g, m: MODI_SFIDA.includes(s.mis.mod) ? s.mis.mod : '' };
     if (punti > 0) { S.top.push(voce); S.top.sort((a, b) => b.p - a.p); S.top.length = Math.min(S.top.length, TOP_MAX); }
     const posto = S.top.indexOf(voce) + 1;
     let giornoMeglio = false;
@@ -455,7 +458,7 @@ export function contaVolo(s) {
       if (punti > S.giorno.p) { S.giorno.p = punti; S.giorno.o = onda; giornoMeglio = true; }
     }
     S.record = Math.max(S.record, punti); S.onda = Math.max(S.onda, onda);
-    surv = { punti, onda, record, posto: posto || 0, migliore: S.record, nome, aereo: voce.a, sfida: g, giornoMeglio, giorno: g ? S.giorno.p : 0 };
+    surv = { punti, onda, record, posto: posto || 0, migliore: S.record, nome, aereo: voce.a, mod: voce.m, sfida: g, giornoMeglio, giorno: g ? S.giorno.p : 0 };
   } else if (s.mis) {
     const d = s.mis.def, st = stelleMissione(s);
     const r = c.missioni[d.id] || { stelle: [0, 0, 0], volte: 0, riuscite: 0, tempo: 0, sfide: [0, 0] };

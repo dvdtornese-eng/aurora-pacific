@@ -67,6 +67,8 @@ async function giro(nome, W, H, tocco, giorno = false) {
   await p.screenshot({ path: `${OUT}/${nome}-1-foglio.png` });
   ok('il foglio SURVIVAL si apre con START', !!(await p.$('#surv-via:not([disabled])')));
   ok('il foglio ha la sfida del giorno', !!(await p.$('#surv-giorno:not([disabled])')));
+  ok('il foglio ha il selettore dei modificatori e quello del teatro', !!(await p.$('#surv-mod')) && !!(await p.$('#surv-teatro')));
+  if (!giorno) await p.selectOption('#surv-mod', 'cannoni');
   await p.click(giorno ? '#surv-giorno' : '#surv-via');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
   ok('si vola la sopravvivenza', await p.evaluate(() => window.__volo.corrente() === 'survival'));
@@ -75,7 +77,12 @@ async function giro(nome, W, H, tocco, giorno = false) {
     const atteso = (() => { const d = new Date().toISOString().slice(0, 10); let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d.charCodeAt(i), 16777619) >>> 0; return [d, (h % 12) + 1]; })();
     const dato = await p.evaluate(() => { const s = window.__volo.partita(); return [s.sfidaGiorno, s.seme]; });
     ok('la sfida del giorno ha il mondo della data', dato[0] === atteso[0] && dato[1] === atteso[1], JSON.stringify([dato, atteso]));
-  } else ok('il volo normale non è una sfida', await p.evaluate(() => !window.__volo.partita().sfidaGiorno));
+    const modAtteso = (() => { let h = 2166136261; for (let i = 0; i < atteso[0].length; i++) h = Math.imul(h ^ atteso[0].charCodeAt(i), 16777619) >>> 0; return ['notte', 'tempesta', 'cannoni'][h % 3]; })();
+    ok('la sfida del giorno ha il modificatore della data (' + modAtteso + ')', await p.evaluate(m => window.__volo.partita().mis.mod === m, modAtteso));
+  } else {
+    ok('il volo normale non è una sfida', await p.evaluate(() => !window.__volo.partita().sfidaGiorno));
+    ok('il modificatore scelto nel foglio (solo cannoni) vale', await p.evaluate(() => window.__volo.partita().mis.mod === 'cannoni'));
+  }
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; });
   await p.waitForFunction(() => window.__volo.partita().mis.onda >= 1, null, { timeout: 60000 });
