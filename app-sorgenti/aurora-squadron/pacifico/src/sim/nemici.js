@@ -240,7 +240,7 @@ function lanciaOndata(s) {
     });
   }
   // (D3, regole 32) l'asso di una missione: nell'ultima ondata il primo Zero ha il doppio di scudo e di salute, ed è annunciato alla radio
-  if (s.mis && s.mis.def.asso && s.ondata === s.ondate.length - 1 && n > 0) {
+  if (s.mis && (s.mis.def.asso || s.mis.assoOnda) && s.ondata === s.ondate.length - 1 && n > 0) {
     const a = s.zeri[s.zeri.length - n];
     a.salute *= 2; a.saluteMax *= 2; a.scudo *= 2; a.scudoMax *= 2; a.asso = 1;
     s.eventi.push('asso');
@@ -298,6 +298,7 @@ function aggiornaSole(s) {
   s.buio = buio(ora);
   // attacco dal sole solo di giorno e con il sole abbastanza alto da vedercisi dentro (almeno 12° sull'orizzonte)
   s.soleUtile = s.buio < 0.3 && s.sole[1] > 0.2 ? 1 : 0;
+  if (s.mis && s.mis.tema === 'notte') { s.buio = 1; s.soleUtile = 0; }   // (SURVIVAL, ondata di notte) niente sole alle spalle degli Zero
 }
 
 export function passoNemici(s, T) {

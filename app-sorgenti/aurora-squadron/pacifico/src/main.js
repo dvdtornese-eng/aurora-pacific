@@ -86,6 +86,7 @@ const SCENARIO_FISSO = parseInt(parametri.get('scenario'), 10);
 const NS = SCENARI.length, NT = TEATRI.length, TEATRO_URL = parseInt(parametri.get('teatro'), 10);
 let teatroScelto = Number.isFinite(TEATRO_URL) && TEATRO_URL >= 0 && TEATRO_URL < NT ? TEATRO_URL : (Number.isInteger(pref.teatro) && pref.teatro >= 0 && pref.teatro < NT ? pref.teatro : -1);   // -1: tutti
 const scenarioDi = seme => ((seme - 1) % NS + NS) % NS + 1;
+let temaCielo = 'zeri';   // il tema dell'ondata di cui il cielo è già vestito (SURVIVAL, regole 61)
 let semeOra = Number.isFinite(SCENARIO_FISSO) ? (teatroScelto >= 0 ? semeTeatro(scenarioDi(SCENARIO_FISSO), teatroScelto) : SCENARIO_FISSO)
   : teatroScelto >= 0 ? semeTeatro(1 + Math.floor(Math.random() * NS), teatroScelto) : 1 + Math.floor(Math.random() * NS * NT);
 const prossimoSeme = () => (Number.isFinite(SCENARIO_FISSO) ? (teatroScelto >= 0 ? semeTeatro(scenarioDi(SCENARIO_FISSO), teatroScelto) : SCENARIO_FISSO)
@@ -813,7 +814,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   // il primo volo usa lo scenario già in vista dal menu, i successivi passano al prossimo
   if (!replay && partita.passo > 0) semeOra = prossimoSeme();
   const sfida = !replay && !lezione && missione && MISSIONE[missione] && MISSIONE[missione].sopravvivenza ? sfidaProssima : '';
-  sfidaProssima = '';
+  sfidaProssima = ''; temaCielo = 'zeri';
   if (sfida) semeOra = semeDelGiorno(sfida, NS * NT);   // la sfida del giorno: il mondo è quello della data
   const seme = replay ? replay.seme : semeOra;
   // la missione e l'aereo: dal registro per il replay (i voli di prima non li scrivono: nessuna missione, il P-51D),
@@ -1739,6 +1740,10 @@ function consumaEventi() {
     else if (e === 'ritocco') { if (!reg) suoni.gomme(0.6); scena.scuoti(k * Math.min(0.25, 0.04 + 0.04 * partita.toccoDiscesa), 0.3); comandi.vibra(0.35 * k, 50); }
     else if (e === 'atterraggioDuro') { radio.di('atterraggioDuro', tempo); if (!reg) suoni.gomme(1.2); scena.scuoti(k); comandi.vibra(0.9 * k, 160); }
     else if (e === 'riarmato') radio.di('riarmato', tempo);
+    // (SURVIVAL, regole 61) il boss arriva e cade; il potenziamento del riarmo
+    else if (e === 'boss') radio.di('bossArriva', tempo);
+    else if (e === 'bossGiu') radio.di('bossGiu', tempo);
+    else if (e === 'potenziamento') { const P = { carrier: 'potCarrier', munizioni: 'potMunizioni', gregario: 'potGregario' }[partita.mis && partita.mis.pot]; if (P) radio.di(P, tempo); }
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
     else if (e.startsWith('lso') || e === 'bolter') radio.di(e, tempo);
     else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
@@ -1791,7 +1796,7 @@ function consumaEventi() {
     else if (e === 'salvoMare') { radio.di('salvoMare', tempo); messaggio('PICKED UP AT SEA', 3); }
     else if (e === 'salvoTerra') { radio.di('salvoTerra', tempo); messaggio('SAFE ON THE GROUND', 3); }
     else if (e === 'abbattutoIo') { if (!reg) suoni.schianto(); scena.scuoti(k); comandi.vibra(1, 500); }
-    else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); }   // (D3) l'asso della missione parla alla radio
+    else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); else if (partita.mis && partita.mis.def.sopravvivenza) radio.di('asso', tempo); }   // (D3) l'asso della missione parla alla radio
     else if (e === 'zeroCoppia' || e === 'zeroAiuto') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
     else if (e === 'assoSfida') { const A = partita.mis && partita.mis.def.asso; if (A && A.sfida) radio.parla(A.nome, A.sfida, tempo); }   // l'asso sfida e allontana la scorta
     else if (e === 'assoAbbattuto') { const A = partita.mis && partita.mis.def.asso; if (A && A.perso) radio.parla(A.nome, A.perso, tempo); }   // l'asso abbattuto saluta
@@ -1834,6 +1839,11 @@ function consumaEventi() {
   // (15/12) motori, vento, aerei vicini e musica che segue l'azione: audio/gioco.js; il motore fatto in codice tace
   if (audio.pronto() && modo === 'volo' && !attesa) { suoni.motore(spinta, false); audio.aggiorna(partita, scena.vista(), scena.visuale(), acceso, spinta, dtAudio, ultimiTasti); }
   else { suoni.motore(spinta, acceso && !audio.pronto()); audio.zitto(); }
+  // (SURVIVAL, regole 61) le ondate a tema cambiano il cielo: la notte con la luna, la tempesta; le altre il cielo del volo
+  if (partita.mis && partita.mis.def.sopravvivenza && partita.mis.tema !== temaCielo) {
+    temaCielo = partita.mis.tema;
+    scena.impostaMeteo(partita.semeMeteo ?? 1, temaCielo === 'notte' ? { ora: 22, livello: 0 } : temaCielo === 'tempesta' ? { ora: 14.5, livello: 3 } : (partita.cielo || {}));
+  }
   // pioggia e tuoni
   const cielo = scena.meteo();
   if (modo === 'volo' && !attesa) {

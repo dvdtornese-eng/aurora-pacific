@@ -5,7 +5,7 @@ import { nuovaPartita, passo, improntaStato } from '../src/sim/volo.js';
 import { quotaSuolo, posaPortaerei } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
-import { passoMissione, MISSIONI, MISSIONE, SOPRAVVIVENZA, SURV, viteRimaste, punteggioSurv, righeMissione } from '../src/sim/missioni.js';
+import { passoMissione, MISSIONI, MISSIONE, SOPRAVVIVENZA, SURV, viteRimaste, punteggioSurv, righeMissione, temaDi } from '../src/sim/missioni.js';
 
 let errori = 0;
 const ok = (c, msg) => { if (!c) { console.error('  ✗ ' + msg); errori++; } else console.log('  ✓ ' + msg); };
@@ -61,7 +61,50 @@ console.log('il riarmo');
   for (let i = 0; i < 60 * 70 && !riarmato; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); riarmato = s.eventi.includes('riarmato'); s.eventi.length = 0; s.lampi.length = 0; pulisci(s); }
   ok(riarmato, 'finita l\'ondata arriva il riarmo');
   ok(s.carb === 1 && s.cartucce > 400 && s.salute === 100, 'pieno, munizioni e salute rifatti');
-  ok(s.nave.salute === 40 + SURV.nave, 'la portaerei si rimette un poco in sesto');
+  ok(s.nave.salute === Math.min(s.nave.max, 40 + SURV.nave + SURV.riparaNave) && s.mis.pot === 'carrier', 'la portaerei si rimette in sesto, e il primo potenziamento è la riparazione');
+}
+
+console.log('i temi, il boss e i potenziamenti');
+{
+  const seq = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(temaDi);
+  ok(JSON.stringify(seq) === JSON.stringify(['zeri', 'bombardieri', 'siluranti', 'assi', 'boss', 'notte', 'tempesta', 'zeri', 'bombardieri', 'boss', 'siluranti']), 'i temi girano e ogni quinta è il boss ' + seq.join(','));
+  // si portano le ondate a mano: ognuna parte, si guarda cosa nasce
+  const prova = n => {
+    const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+    passo(s, { sx: 0, sy: 0, b: F });
+    s.mis.onda = n - 1; s.mis.completate = n - 1; s.mis.pausaFino = s.passo;
+    for (let i = 0; i < 60 * 25; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); if (s.stormo.some(x => x.siluro && x.vivo)) s.visti = (s.visti | 0) + 1; }
+    return s;
+  };
+  const b2 = prova(2), t3 = prova(3), a4 = prova(4), n6 = prova(6), p7 = prova(7), bo = prova(5), bo10 = prova(10);
+  ok(b2.mis.tema === 'bombardieri' && b2.stormo.filter(x => x.ruolo === 1 && !x.siluro && x.vivo).length >= 4, 'onda di bombardieri: una formazione');
+  ok(t3.mis.tema === 'siluranti' && t3.visti > 0, 'onda di siluranti');
+  ok(a4.mis.tema === 'assi' && a4.zeri.some(z => z.asso) && a4.zeri.some(z => z.asso && z.salute > 0), 'onda con un asso');
+  ok(n6.mis.tema === 'notte' && n6.buio === 1 && n6.soleUtile === 0, 'onda di notte: niente sole per gli Zero');
+  ok(p7.mis.tema === 'tempesta' && p7.visti > 0, 'onda di tempesta con i siluranti');
+  const capo = bo.stormo.find(x => x.boss);
+  ok(capo && capo.salute >= 4 * 3 && bo.mis.bossId === capo.id && bo.zeri.some(z => z.asso), 'il boss: bombardiere capo con molta salute, e un asso');
+  ok(bo10.stormo.some(x => x.boss) && bo10.visti > 0, 'il secondo boss porta anche i siluranti');
+  // il boss abbattuto vale punti
+  const p0 = punteggioSurv(bo);
+  capo.salute = 0; capo.vivo = 0;
+  bo.mis.stato = 1; bo.zeri.length = 0; bo.mis.lancio = bo.passo - SURV.tempoMax;   // l'ondata scade
+  passo(bo, { sx: 0, sy: 0, b: F });
+  ok(bo.mis.bossPresi === 1 && punteggioSurv(bo) >= p0 + SURV.punti.boss, 'il boss abbattuto vale 1000 punti');
+  // i potenziamenti, a turno
+  const pot = k => { const s = nuovaPartita(5, 'dogfight', { missione: 'survival' }); passo(s, { sx: 0, sy: 0, b: F }); s.mis.onda = k; s.mis.completate = k; s.mis.stato = 0; s.mis.rifatto = 2; s.mis.potDato = 0; s.mis.pausaFino = s.passo + 600; s.nave.salute = 90; return s; };
+  const pm = pot(2); const rPrima = pm.ord ? pm.ord.r : 0; passo(pm, { sx: 0, sy: 0, b: F });
+  ok(pm.mis.pot === 'munizioni' && pm.ord.r === rPrima + SURV.razziExtra && pm.ord.b >= SURV.bombeExtra, 'munizioni speciali: razzi e bombe in più');
+  const pg = pot(3); const prima = pg.stormo.filter(x => x.gregario).length; passo(pg, { sx: 0, sy: 0, b: F });
+  ok(pg.mis.pot === 'gregario' && pg.stormo.filter(x => x.gregario && x.vivo).length === prima + 1 && pg.gregariVivi === 1, 'un gregario in più');
+  const pg2 = pot(3); pg2.gregariVivi = 2; passo(pg2, { sx: 0, sy: 0, b: F });
+  ok(pg2.mis.pot === 'carrier', 'già due gregari: la portaerei si ripara invece');
+  const una = pot(2); const dueV = pot(2); passo(una, { sx: 0, sy: 0, b: F }); passo(dueV, { sx: 0, sy: 0, b: F }); passo(una, { sx: 0, sy: 0, b: F });
+  ok(una.mis.potDato === 1 && una.ord.r === dueV.ord.r, 'un potenziamento solo per pausa');
+  // il gregario extra vola davvero con noi per qualche secondo
+  for (let i = 0; i < 60 * 10; i++) { pg.pos[1] = 1200; pg.invulnerabileFino = 1e9; passo(pg, { sx: 0, sy: 0, b: F }); }
+  const gr = pg.stormo.find(x => x.gregario && x.vivo);
+  ok(!!gr && Math.hypot(gr.x - pg.pos[0], gr.z - pg.pos[2]) < 900, 'il gregario extra è in formazione');
 }
 
 console.log('le navi nemiche');

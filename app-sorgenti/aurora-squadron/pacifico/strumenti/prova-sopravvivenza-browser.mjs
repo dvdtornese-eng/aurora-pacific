@@ -102,6 +102,17 @@ async function giro(nome, W, H, tocco, giorno = false) {
   const nv = await p.evaluate(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).map(n => [Math.round(n.x), Math.round(n.z)]));
   console.log('  navi nemiche', JSON.stringify(nv));
   await p.evaluate(() => clearInterval(window.__tieni));
+  // (regole 61) i temi: la notte (ondata 6), la tempesta (7) e il boss (5) col loro cielo e la loro riga nell'HUD
+  for (const [onda, nome, tema] of [[5, 'NIGHT RAID', 'notte'], [6, 'STORM FRONT', 'tempesta'], [4, 'BOSS', 'boss']]) {
+    await p.evaluate(o => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.mis.stato = 0; s.mis.onda = o; s.mis.rifatto = 1; s.mis.pausaFino = s.passo; }, onda);
+    await p.waitForFunction(n => { const e = document.getElementById('riga-m1'); return e && e.textContent.includes(n); }, nome, { timeout: 30000 }).catch(() => {});
+    await p.waitForTimeout(3500);
+    const hudT = await p.evaluate(() => document.getElementById('riga-m1').textContent);
+    const met = await p.evaluate(() => window.__volo.meteo());
+    console.log('  tema', tema, 'HUD', hudT, 'meteo', JSON.stringify(met).slice(0, 120));
+    ok(`l'ondata ${tema} lo scrive nell'HUD`, hudT.includes(nome));
+    await p.screenshot({ path: `${OUT}/tema-${tema}-${W}.png` });
+  }
   // si finiscono le vite: abbattuto tre volte
   await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 0; s.abbattutoVolte = 3; s.abbattuti = 4; });
   await p.waitForFunction(() => window.__volo.modo() === 'fine' && !document.getElementById('debriefing-foglio').closest('[hidden]'), null, { timeout: 30000 }).catch(() => {});
