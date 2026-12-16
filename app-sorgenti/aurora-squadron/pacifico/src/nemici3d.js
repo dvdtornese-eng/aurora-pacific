@@ -742,7 +742,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       }
     }
   }
-  // ---- (regole +1) lo sbarco anfibio: mezzi da sbarco con la scia, batterie costiere, cortina di fumo dei cacciatorpediniere ----
+  // ---- (regole 72) lo sbarco anfibio: mezzi da sbarco con la scia, batterie costiere, cortina di fumo dei cacciatorpediniere ----
   const sbGr = new THREE.Group(); scena.add(sbGr);
   const sbMatScafo = new THREE.MeshStandardMaterial({ color: 0x5b6240, roughness: 0.85, metalness: 0.1 });
   const sbMatScuro = new THREE.MeshStandardMaterial({ color: 0x2a2f1f, roughness: 0.9 });

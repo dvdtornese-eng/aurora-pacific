@@ -272,7 +272,7 @@ function decidi(s, o, b17) {
     const { inGioco, futuri } = bombardieriRimasti(s);
     return inGioco + futuri === 0 && s.siluri.length === 0 ? 1 : 0;
   }
-  if (o.tipo === 'sbarco') return sbarcoStato(s, o.n);   // (regole +1) i mezzi da sbarco arrivati alla spiaggia
+  if (o.tipo === 'sbarco') return sbarcoStato(s, o.n);   // (regole 72) i mezzi da sbarco arrivati alla spiaggia
   if (o.tipo === 'navi') return s.naviAffondate >= o.n ? 1 : 0;
   if (o.tipo === 'portaerei') return (s.portaereiGiu | 0) >= o.n ? 1 : 0;   // (regole 32) portaerei affondate dal giocatore
   if (o.tipo === 'terra') return s.distruttiTerra >= o.n ? 1 : 0;

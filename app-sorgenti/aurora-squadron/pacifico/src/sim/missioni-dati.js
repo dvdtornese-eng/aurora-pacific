@@ -159,7 +159,7 @@ function generaMissione(g) {
     m.obiettivi = [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'integro' }];
   } else if (g.tipo === 'sbarco') {
-    // (regole +1) lo sbarco anfibio: N mezzi verso la spiaggia della base nemica (sim/sbarco.js), Zero a ondate che li mitragliano
+    // (regole 72) lo sbarco anfibio: N mezzi verso la spiaggia della base nemica (sim/sbarco.js), Zero a ondate che li mitragliano
     m.attacco = true; m.scenario = 1; m.sbarco = g.sbarco; m.ondate = T.ondate.slice(0, 2); m.primaOndata = 55;
     m.obiettivi = [{ tipo: 'sbarco', n: g.sbarco - 1 }];
     m.stelle = [{ tipo: 'tempo', s: 300 }, { tipo: 'integro' }];
@@ -313,7 +313,7 @@ const FINALI = {
 const CONVERSIONI = { 3: { 3: 'F' }, 4: { 5: 'S', 7: 'D' }, 5: { 6: 'F' }, 6: { 0: 'F' }, 7: { 0: 'D' }, 8: { 8: 'F' }, 9: { 5: 'D' }, 10: { 3: 'D' } };
 const NOMI_FLOTTA = { F: ['TORPEDO ALLEY', 'LOW AND FAST', 'WAVE SKIMMERS', 'FLAT TOP DEFENSE'], D: ['SHIELD THE FLATTOP', 'FLEET DEFENSE', 'STEEL UMBRELLA', 'CARRIER SHIELD'] };
 const _nf = { F: 0, D: 0 };
-// (regole +1) lo sbarco anfibio: stesso modo, uno slot si rifà come sbarco con lo stesso id, la stessa difficoltà e livello
+// (regole 72) lo sbarco anfibio: stesso modo, uno slot si rifà come sbarco con lo stesso id, la stessa difficoltà e livello
 const NOMI_SBARCO = ['BEACHHEAD', 'LANDING CRAFT'];
 let _ns = 0;
 function convertiInSbarco(m) {

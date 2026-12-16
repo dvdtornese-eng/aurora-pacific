@@ -1,4 +1,4 @@
-// Aurora Squadron: Pacific 1942 — lo sbarco anfibio (16/12, regole +1).
+// Aurora Squadron: Pacific 1942 — lo sbarco anfibio (16/12, regole 72).
 //
 // Una missione con `def.sbarco = N`: N mezzi da sbarco americani partono al largo della base nemica e vanno dritti verso la
 // spiaggia. Quattro batterie costiere sparano ai mezzi (colonne d'acqua, ogni tanto un colpo a segno), gli Zero che passano
@@ -9,7 +9,7 @@
 //
 // [DA VERIFICARE] Velocità, salute e rapidità del fuoco sono inventate: la prova (prova-sbarco-browser.mjs) le tara.
 
-import { sen, cos } from './numeri.js';
+import { sen, cos, atan2 } from './numeri.js';
 import { quotaSuolo } from './mondo.js';
 import { casuale } from './nemici.js';
 import { aggiungiNaveFissa } from './navi.js';
@@ -114,7 +114,7 @@ export function muoviSbarco(s, inizio = false) {
     for (const m of s.sbarchi) { if (!m.vivo || m.sbarcato) continue; const d = (m.x - b.x) ** 2 + (m.z - b.z) ** 2; if (d < d0) { d0 = d; m0 = m; } }
     if (!m0) { b.prossimo = passo + 60; continue; }
     b.prossimo = passo + SBARCO.tiroMin + Math.floor(casuale(s) * SBARCO.tiroVar);
-    b.mira = Math.atan2(m0.x - b.x, m0.z - b.z);
+    b.mira = atan2(m0.x - b.x, m0.z - b.z);
     s.lampi.push({ tipo: 'bocca', x: b.x, y: b.y + 2, z: b.z });
     if (casuale(s) < SBARCO.probColpo) {
       m0.salute -= SBARCO.colpo; m0.colpitoAl = passo;

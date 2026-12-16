@@ -192,12 +192,12 @@ function minaccia(s, x, z, giapponese) {
 export function muoviNavi(s) {
   const t = s.passo / 60;
   for (const n of s.navi) {
-    if (n.fisso) continue;   // (regole +1) le navi dello sbarco le muove sim/sbarco.js
+    if (n.fisso) continue;   // (regole 72) le navi dello sbarco le muove sim/sbarco.js
     const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
     n.ox = n.x; n.oz = n.z;
     if (!n.vivo) continue;   // affondata: resta dove è andata giù
     postoNave(f, n.avanti, n.destra, angoloRotta(f, t), n);
-    // (regole +1) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
+    // (regole 72) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
     // indietro rispetto alla formazione (al massimo 900 m). Integra a ogni passo; senza danni non cambia nulla
     const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
     if (dm > 0.15) n.ritardo = Math.min(900, (n.ritardo || 0) + f.vel * 0.7 * Math.min(1, (dm - 0.15) / 0.6) * DT_N);

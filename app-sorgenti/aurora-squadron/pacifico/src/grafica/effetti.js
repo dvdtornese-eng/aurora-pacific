@@ -257,7 +257,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     // i bracci dell'onda di prua, due fili più stretti che partono dagli spigoli della prua e si aprono
     scieNave: { r0: 2.5, r1: 9, vita: 34, op: 0.5, da: COL.condensa, a: COL.schiuma, sale: 0, passo: 7, ruvido: 0.7, grana: 18, piatto: true },
     scieProra: { r0: 0.8, r1: 4.5, vita: 12, op: 0.6, da: COL.condensa, a: COL.schiuma, sale: 0, passo: 4, ruvido: 0.5, grana: 9, piatto: true },
-    // (regole +1) la cortina di fumo dei cacciatorpediniere dello sbarco: un nastro largo e bianco sull'acqua che dura mezzo minuto
+    // (regole 72) la cortina di fumo dei cacciatorpediniere dello sbarco: un nastro largo e bianco sull'acqua che dura mezzo minuto
     cortina: { r0: 5, r1: 22, vita: 30, op: 0.62, da: COL.condensa, a: COL.fumoChiaro, sale: 0.5, passo: 9, ruvido: 0.8, grana: 20 },
     // le gomme che strisciano sulla pista: un nastro basso di fumo chiaro che si allarga
     gomma: { r0: 0.3, r1: 2.6, vita: 1.8, op: 0.55, da: COL.fumoChiaro, a: COL.fumoGrigio, sale: 0.5, passo: 0.6, ruvido: 0.55, grana: 3 },
