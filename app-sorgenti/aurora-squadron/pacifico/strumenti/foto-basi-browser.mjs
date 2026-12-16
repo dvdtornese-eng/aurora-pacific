@@ -123,6 +123,11 @@ if (!solo || solo.includes('relitti')) {   // i relitti: uno per tipo, da 35 m
   console.log('RELITTI', JSON.stringify(R));
   if (R) for (const [n, e] of Object.entries(R.per)) await scatta('relitto-' + n, [e.x - 28, Math.max(e.y, 0) + 9, e.z + 30], [e.x, Math.max(e.y, 0) + 1, e.z]);
 }
+if (!solo || solo.includes('terreno')) {   // sentieri, crateri coperti d'erba, sacchi lungo le piste (16/12)
+  const T = await p.evaluate(() => { let d = null; window.__scena.scena.traverse(o => { if (o.userData && o.userData.dettagli) d = o.userData.dettagli; }); if (!d) return null; const y = (a, f) => a.find(f); return { n: [d.sentieri.length, d.crateri.length, d.sacchi.length], sac: y(d.sacchi, e => e.sq !== 1 && e.x < 1000) || d.sacchi[0], cra: y(d.crateri, e => e.x < 1000) || d.crateri[0], sen: y(d.sentieri, e => e.x < 1000) || d.sentieri[0] }; });
+  console.log('TERRENO', JSON.stringify(T));
+  if (T) for (const [n, e] of [['sacchi', T.sac], ['cratere', T.cra], ['sentiero', T.sen]]) if (e) await scatta('terreno-' + n, [e.x - 22, 14, e.z + 22], [e.x, 0, e.z]);
+}
 if (!solo || solo.includes('vita')) {   // bandiere, fumo e luci (16/12): uno per tipo e squadra; con ORA=22 le luci di notte
   const V = await p.evaluate(() => { const t = window.__scena.traffico(); const m = t && t.userData.vita; if (!m) return null; const per = {}; for (const e of m.userData.elenco) { const k = e.tipo + (e.x > 2000 ? '-nem' : '-est'); if (!per[k]) per[k] = e; } return { n: m.userData.elementi, tris: m.geometry.attributes.position.count / 3, per }; });
   console.log('VITA', JSON.stringify(V));
