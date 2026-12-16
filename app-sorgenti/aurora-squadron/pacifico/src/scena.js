@@ -206,13 +206,12 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   let latoOmbra = 0;
   let mustang = null;   // il P-51D quando è arrivato: chi fa la sua ombra lo decide aggiornaOmbra
   const piede = new THREE.Vector3();
-  // (16/12) i depositi di carburante saltati: per 40 s un nastro di fumo nero continuo e qualche vampata
+  // (16/12) i depositi di carburante saltati: per 40 s fiamme e colonna di fumo nero (effetti.rogo)
   const depositiBrucia = [];
   function bruciaDepositi() {
     for (let i = depositiBrucia.length - 1; i >= 0; i--) {
       const e = depositiBrucia[i], et = (performance.now() - e.fuoco0) / 1000;
       if (et > 40) { depositiBrucia.splice(i, 1); continue; }
-      effetti.fumata(e.x, e.y + 8 + et * 0.4, e.z, e.chiFumo, 2.2 * (1 - et / 55), 1);
       if (Math.random() < 0.3) effetti.rogo(e.x + (Math.random() - 0.5) * e.r, e.y, e.z + (Math.random() - 0.5) * e.r, 1.4);
     }
   }
@@ -1571,7 +1570,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
         guerra.userData.bruciato(preso);
         if (rottamiAccesi) rottami.crollo(preso);
         nemici.lampi([{ tipo: 'esplosione', x: preso.x, y: preso.y + 2, z: preso.z }]);
-        if (preso.carburante) { preso.chiFumo = {}; preso.fuoco0 = performance.now(); depositiBrucia.push(preso); effetti.deposito(preso.x, preso.y, preso.z, Math.max(1, preso.r / 6), preso.chiFumo); }
+        if (preso.carburante) { preso.fuoco0 = performance.now(); depositiBrucia.push(preso); effetti.deposito(preso.x, preso.y, preso.z, Math.max(1, preso.r / 6)); }
         if (preso.r > 12) nemici.lampi([{ tipo: 'esplosione', x: preso.x + preso.r * 0.4, y: preso.y + 4, z: preso.z - preso.r * 0.3 }]);
         s.eventi.push('distrutto');
       }
