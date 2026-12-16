@@ -88,7 +88,7 @@ export const NEMICI = {
   attaccanti: 2,               // quanti Zero possono attaccare il giocatore insieme; gli altri gli girano attorno
   tregua: 900,                 // passi iniziali (15 s) in cui nessuno spara: il tempo di prendere la mano
   reazione: [80, 150],         // passi tra l'inizio di un attacco e la prima raffica (tempo di reazione del pilota)
-  velZero: 92, velFuga: 118, velSchiva: 84, virataZero: 0.72,  // m/s, rad/s
+  velZero: 92, velDura: 105, velFuga: 118, velSchiva: 84, virataZero: 0.72,  // m/s, rad/s
   saluteZero: 170, raggioZero: 8,   // 24/11: più duri (prima 100)   // il danno dei colpi del giocatore sta in POTENZIAMENTI (volo.js)
   // scudo (23/11, Davide: «prima distruggi lo scudo e poi la vita»): i colpi del giocatore lo consumano prima della
   // salute. Sopra ogni nemico la barra arancio è lo scudo, quella rossa la vita (disegnate in main.js).
@@ -699,7 +699,10 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
 
   // (2/12) via il tonneau di 40 passi a ogni schivata (la piroetta di cui parlava Davide): ora la virata e le ali le
   // fa gira, con i tempi di un aereo vero. Nelle schivate si tira un quarto in più, non la metà
-  gira(z, D, N.virataZero * (z.stato === STATO.SCHIVA ? 1.25 : 1) * (z.asso ? ASSO.virata : AB.virata), dt, libero < 90 ? GIRA_EMERGENZA : GIRA_CACCIA);
+  // (regole N) il punto debole dello Zero: oltre `velDura` m/s i comandi si induriscono e la virata cala fino al 45% in meno
+  // (a `velDura` + 35 m/s). Chi lo insegue in picchiata o in velocità lo gira attorno; i veterani lo sanno e non tirano a quella velocità
+  const dura = s.scuola ? 1 : 1 - 0.45 * clamp((z.vel - NEMICI.velDura) / 35, 0, 1);
+  gira(z, D, N.virataZero * dura * (z.stato === STATO.SCHIVA ? 1.25 : 1) * (z.asso ? ASSO.virata : AB.virata), dt, libero < 90 ? GIRA_EMERGENZA : GIRA_CACCIA);
 
   // velocità come per il giocatore: si rallenta in salita e si accelera in picchiata; e le virate strette costano
   // (oltre 1,5 g, 0,9 m/s² per ogni g in più)

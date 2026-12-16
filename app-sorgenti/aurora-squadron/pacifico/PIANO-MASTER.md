@@ -328,3 +328,4 @@ Non è un parere legale.
 - 16/12 siluro Mk 13 del TBF (carico mk13, tasto bomba, s.mk13, navi pettinano la scia); numeri miei [DA VERIFICARE]; carico appeso mostra una bomba al posto del siluro
 - 16/12 HUD siluro: pulsante TORP con bordo verde/rosso (quota<90 m, vel<85 m/s), segno d'acqua verde/rosso; foto in aurora-pacifico/siluro-1612, strumenti/foto-siluro-browser.mjs
 - 16/12 aerosiluranti nemici a tenaglia (siluranteMissione, evento tenaglia, radio tenaglia da tradurre); 55° a sinistra/destra della rotta della portaerei [DA VERIFICARE]
+- 16/12 Zero: virata -45% oltre 105 m/s (velDura, NEMICI); solo bot, non giocato [DA VERIFICARE]
