@@ -102,7 +102,8 @@ for (const id of SOLO) {
   // un nemico davanti al muso, per vedere com'è vestito
   for (let k = 0; k < 60 && !(await p.evaluate(() => window.__volo.partita().zeri.length)); k++) await p.waitForTimeout(1000);
   await p.evaluate(() => { window.__tieni = setInterval(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9;
-    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; }); }, 10); });
+    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = 0; } }); }, 10); });
+  if (process.env.MODELLO) await p.evaluate(m => { window.__M = +m; }, process.env.MODELLO);   // MODELLO=5: i nemici sono G3M (visti dal Giappone: B-17)
   await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/${nome}-${id}-5-nemico.png` });
   await p.context().close();
 }

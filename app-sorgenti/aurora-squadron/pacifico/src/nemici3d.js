@@ -534,7 +534,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     const proprio = () => nome ? (nome === 'zero' && a.id % 2 ? IDX.zero2 : IDX[VESTE[nome] || nome]) : varianteVolo(a);
     if (!giap || a.gregario) return proprio();
     if (!nome) return IDX[CACCIA_USA[a.id % 4]];                        // gli Zero che attaccano il giocatore
-    if (a.squadra === GIAPPONE) return IDX[NEMICO_USA[nome] || CACCIA_USA[a.id % 4]];
+    if (a.squadra === GIAPPONE) return IDX[(nome === 'g3m' && a.id % 2 === 0 ? 'b17' : NEMICO_USA[nome]) || CACCIA_USA[a.id % 4]];   // (regole 66) i G3M nemici: B-17 e B-25 a metà
     return nome === 'b17' ? IDX.g3m : IDX[CACCIA_GIAP[a.id % 3]];       // gli americani della battaglia, visti dal Giappone
   }
   const americano = sq => (sq === USA) !== giap;   // come si vede una squadra: gli aerei e le navi americani dall'altra parte
