@@ -277,6 +277,8 @@ export default {
   "SCORE": "得点",
   "NEXT {} · {}s · {}": "次{1}・{2}秒・{3}",
   "NEXT {} · {}s": "次{1}・{2}秒",
+  'PICK 1 REPAIR · 2 AMMO · 3 WINGMAN · {}s': "選択 1 修理 · 2 弾薬 · 3 僚機 · {1}秒",
+  'PICK 1 REPAIR · 2 AMMO · 3 WINGMAN · {}s · {}': "選択 1 修理 · 2 弾薬 · 3 僚機 · {1}秒 · {2}",
   "LAND ON DECK +{} · {}s · {}": "着艦+{1}・{2}秒・{3}",
   "LAND ON DECK +{} · {}s": "着艦+{1}・{2}秒",
   "COVER": "援護",

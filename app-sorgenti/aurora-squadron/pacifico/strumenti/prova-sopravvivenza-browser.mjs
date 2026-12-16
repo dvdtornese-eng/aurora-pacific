@@ -104,6 +104,16 @@ async function giro(nome, W, H, tocco, giorno = false) {
   const nv = await p.evaluate(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).map(n => [Math.round(n.x), Math.round(n.z)]));
   console.log('  navi nemiche', JSON.stringify(nv));
   await p.evaluate(() => clearInterval(window.__tieni));
+  // (regole 89) la scelta del potenziamento: la riga dice PICK, i tre pulsanti diventano REPAIR / AMMO / WINGMAN, il terzo sceglie il gregario
+  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.mis.stato = 0; s.mis.onda = 2; s.mis.completate = 2; s.mis.rifatto = 2; s.mis.scelta = 1; s.mis.potDato = 0; s.mis.tastoPrec = 0; s.mis.pausaFino = s.passo + 3000; });
+  await p.waitForFunction(() => document.getElementById('riga-m1').textContent.includes('PICK'), null, { timeout: 20000 }).catch(() => {});
+  const bt = await p.evaluate(() => ['t-bomba', 't-grappolo', 't-razzi'].map(i => { const e = document.getElementById(i); return [e.textContent.replace(/\d+$/, '').trim(), e.hidden]; }));
+  console.log('  scelta', JSON.stringify(bt));
+  ok('i pulsanti diventano REPAIR / AMMO / WINGMAN', bt.map(x => x[0]).join() === 'REPAIR,AMMO,WINGMAN' && bt.every(x => !x[1]));
+  await p.screenshot({ path: `${OUT}/scelta-${W}.png` });
+  await p.evaluate(() => document.getElementById('t-razzi').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
+  await p.waitForFunction(() => window.__volo.partita().mis.potDato === 1, null, { timeout: 10000 }).catch(() => {});
+  ok('il terzo pulsante sceglie il gregario', await p.evaluate(() => window.__volo.partita().mis.pot === 'gregario'));
   // (regole 61) i temi: la notte (ondata 6), la tempesta (7) e il boss (5) col loro cielo e la loro riga nell'HUD
   for (const [onda, nome, tema] of [[5, 'NIGHT RAID', 'notte'], [6, 'STORM FRONT', 'tempesta'], [4, 'BOSS', 'boss']]) {
     await p.evaluate(o => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.mis.stato = 0; s.mis.onda = o; s.mis.rifatto = 1; s.mis.pausaFino = s.passo; }, onda);

@@ -1985,6 +1985,18 @@ function aggiornaHud() {
       if (prima > 0 && v <= 0) radio.di(O.b <= 0 && O.g <= 0 && O.r <= 0 ? 'finitoTutto' : chiave, tempo);
     }
   }
+  // (SURVIVAL, regole 89) mentre si sceglie il potenziamento i tre pulsanti delle armi diventano REPAIR / AMMO / WINGMAN (stessi bit dei tasti 1/2/3)
+  const sceglie = !!(s.mis && s.mis.scelta && !s.mis.potDato) && !!O;
+  if (scritti.sceglie !== sceglie) {
+    scritti.sceglie = sceglie;
+    const nomi = ['REPAIR', 'AMMO', 'WINGMAN'], ori = ['BOMB', 'CLUSTER', 'ROCKETS'];
+    [hud.tb, hud.tg, hud.tr].forEach((b, i) => {
+      b.firstChild.nodeValue = sceglie ? nomi[i] : ori[i];
+      b.classList.toggle('scelta', sceglie);
+      if (sceglie) { b.hidden = false; b.disabled = false; b.lastElementChild.textContent = i + 1; }
+      else { const Pn = s.ordPieno; b.hidden = !Pn || ![Pn.b, Pn.g, Pn.r][i]; scritti[['ordB', 'ordG', 'ordR'][i]] = -1; }
+    });
+  }
   if (!hud.messaggio.hidden && tempo > messaggioFino) hud.messaggio.hidden = true;
   if (inCoda && tempo >= vistaFino) {
     const m = inCoda; inCoda = null;
