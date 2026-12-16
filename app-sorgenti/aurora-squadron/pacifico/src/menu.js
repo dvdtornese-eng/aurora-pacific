@@ -38,10 +38,9 @@ import * as preferiti from './preferiti.js';
 import { carica as caricaUltimo } from './registro.js';
 import { CARICHI, NASTRI, PILOTI } from './sim/armi.js';
 import { leggiHangar, scriviHangar } from './hangar.js';
-import { giapponese, vesteNemiciIn } from './lato.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
 import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
-import { giapponese, veste } from './lato.js';
+import { giapponese, veste, vesteNemiciIn } from './lato.js';
 
 const $ = id => document.getElementById(id);
 
