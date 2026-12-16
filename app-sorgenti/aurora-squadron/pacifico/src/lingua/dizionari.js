@@ -31,10 +31,28 @@ import de4 from './de-scuola.js';
 import de5 from './de-varie.js';
 import de6 from './de-menu.js';
 import de7 from './de-hud.js';
+import ja0 from './ja-interfaccia.js';
+import ja1 from './ja-missioni.js';
+import ja2 from './ja-radio.js';
+import ja3 from './ja-carriera.js';
+import ja4 from './ja-scuola.js';
+import ja5 from './ja-varie.js';
+import ja6 from './ja-menu.js';
+import ja7 from './ja-hud.js';
+import pt0 from './pt-interfaccia.js';
+import pt1 from './pt-missioni.js';
+import pt2 from './pt-radio.js';
+import pt3 from './pt-carriera.js';
+import pt4 from './pt-scuola.js';
+import pt5 from './pt-varie.js';
+import pt6 from './pt-menu.js';
+import pt7 from './pt-hud.js';
 
 export const DIZIONARI = {
   it: [it0, it1, it2, it3, it4, it5, it6, it7],
   es: [es0, es1, es2, es3, es4, es5, es6, es7],
   fr: [fr0, fr1, fr2, fr3, fr4, fr5, fr6, fr7],
   de: [de0, de1, de2, de3, de4, de5, de6, de7],
+  ja: [ja0, ja1, ja2, ja3, ja4, ja5, ja6, ja7],
+  pt: [pt0, pt1, pt2, pt3, pt4, pt5, pt6, pt7],
 };

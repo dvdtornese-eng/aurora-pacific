@@ -1,5 +1,7 @@
 // Dizionario inglese → francese (varie). Chiave = frase inglese com'è nel codice; `{}` = pezzo variabile.
 export default {
+  "日本語": "日本語",
+  "Português": "Português",
   "Español": "Español",
   "Français": "Français",
   "Deutsch": "Deutsch",

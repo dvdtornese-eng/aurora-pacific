@@ -1,5 +1,7 @@
 // Diccionario inglés → español (varie). Mismas claves que it-varie.js; `{}` = pieza variable.
 export default {
+  "日本語": "日本語",
+  "Português": "Português",
   "Español": "Español",
   "Français": "Français",
   "Deutsch": "Deutsch",

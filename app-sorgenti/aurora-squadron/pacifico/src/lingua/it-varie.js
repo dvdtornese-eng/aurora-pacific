@@ -3,6 +3,8 @@ export default {
   "Español": "Español",
   "Français": "Français",
   "Deutsch": "Deutsch",
+  "日本語": "日本語",
+  "Português": "Português",
   // nomi di risorse e licenze (crediti): restano com'è
   "Aurora Squadron: Pacific 1942": "Aurora Squadron: Pacific 1942",
   "CC BY 4.0": "CC BY 4.0",

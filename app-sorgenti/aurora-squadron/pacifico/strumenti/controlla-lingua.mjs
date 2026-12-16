@@ -9,7 +9,7 @@ const PAC = path.resolve(import.meta.dirname, '..');
 const dir = path.join(PAC, 'src/lingua');
 const NOMI = ['interfaccia', 'missioni', 'radio', 'carriera', 'scuola', 'varie', 'menu', 'hud'];
 const carica = async l => { const o = {}; for (const n of NOMI) { const f = path.join(dir, `${l}-${n}.js`); if (fs.existsSync(f)) Object.assign(o, (await import(f)).default); } return o; };
-const LING = ['it', 'es', 'fr', 'de'];
+const LING = ['it', 'es', 'fr', 'de', 'ja', 'pt'];
 const DIZ = {}; for (const l of LING) DIZ[l] = await carica(l);
 const IT = DIZ.it;
 const compila = d => { const e = new Set(); const m = []; for (const k of Object.keys(d)) { if (k.includes('{}')) m.push(new RegExp('^' + k.split('{}').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$', 's')); else e.add(k); } return { e, m }; };

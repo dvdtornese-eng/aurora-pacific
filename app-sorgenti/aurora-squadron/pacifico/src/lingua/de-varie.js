@@ -1,5 +1,7 @@
 // Dizionario inglese → tedesco (varie). Stesse chiavi di it-varie.js; `{}` = pezzo variabile.
 export default {
+  "日本語": "日本語",
+  "Português": "Português",
   "Español": "Español",
   "Français": "Français",
   "Deutsch": "Deutsch",
