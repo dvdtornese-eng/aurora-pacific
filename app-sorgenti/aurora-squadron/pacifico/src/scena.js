@@ -44,7 +44,7 @@ import { creaFx } from './grafica/fx/effekseer.js';
 import { insegui, kEsatta } from './insegui.js';
 import { geometriaScia, materialeScia, luceScia, scieDiNotte, lumeScia, stendiScia, scia } from './grafica/traccianti.js';
 import { creaBasi, edificiBasi } from './grafica/basi.js';
-import { creaDistanza } from './grafica/distanza.js';
+import { creaDistanza, creaDistanzaPunti } from './grafica/distanza.js';
 import { creaRisacca } from './grafica/risacca.js';
 import { creaScogli } from './grafica/scogli.js';
 import { creaRelitti } from './grafica/relitti.js';
@@ -269,7 +269,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   scena.add(mare);
   // tutto quello che dipende dal mondo (isole, piste, edifici, piante, basi) sta in un gruppo: con un altro scenario
   // (vedi sim/mondo.js) si butta e si rifà, insieme al fondale del mare
-  let distanza = null, terra = null, isole = null, piante = null, sottobosco = null, edifici = null, basi = null, guerra = null, risacca = null, traffico = null, semeTerra = null, terrenoInUso = null;
+  let distanza = null, distanzaT = null, terra = null, isole = null, piante = null, sottobosco = null, edifici = null, basi = null, guerra = null, risacca = null, traffico = null, semeTerra = null, terrenoInUso = null;
   // (3/12) le cose piccole delle basi (tende, sacchetti, fusti, casse, antenne, bunker) sono InstancedMesh che coprono tutta
   // l'isola (e la base nemica): per three.js sono un solo blocco grande, così ogni fotogramma le disegnava tutte, anche
   // quelle alle spalle o a chilometri, e le rifaceva nella mappa delle ombre (misurato: il 16% dei triangoli del telefono
@@ -310,6 +310,15 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     traffico.add(traffico.userData.vita = creaVitaBasi(p.terreno, p, q, edifici));   // (16/12) bandiere, fumo e riflettori: una sola chiamata di disegno
     gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, creaScogli(p.terreno, q), creaRelitti(p.terreno, q), guerra, traffico);
     distanza = q.distanzaFissi ? creaDistanza([edifici, basi], q.distanzaFissi) : null;   // (16/12) mesh fisse lontane non disegnate
+    // traffico e vita delle basi (sempre disegnati perché fuori dal ritaglio): spenti se nessun punto sta entro il raggio
+    const istanze = m => () => { const a = m.instanceMatrix.array; a.inizio = 12; a.passo = 16; return a; };
+    const vitaP = traffico.userData.vita.userData.elenco.length ? (() => { const e = traffico.userData.vita.userData.elenco, a = new Float32Array(e.length * 3); e.forEach((k, i) => a.set([k.x, k.y, k.z], i * 3)); return () => a; })() : null;
+    // soldati e mezzi (560 triangoli l'uno) e meccanici (1167): a più di un chilometro sono un puntino. La vita delle basi (bandiere, fumo) si vede da più lontano
+    distanzaT = q.distanzaFissi ? creaDistanzaPunti([
+      ...traffico.children.filter(o => o.isInstancedMesh).map(m => [m, istanze(m), 1100]),
+      ...traffico.userData.meccanici.children.filter(o => o.isInstancedMesh).map(m => [m, istanze(m), 900]),
+      ...(vitaP ? [[traffico.userData.vita, vitaP, q.distanzaFissi * 0.7]] : []),
+    ], 1100) : null;
     if (q.ombre) {
       for (const g of [edifici, basi]) g.traverse(o => { if (o.isMesh && !o.userData.senzaOmbra) o.castShadow = true; });
       ombrePiante(pi);
@@ -1224,6 +1233,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     }
     aggiornaOmbra(p, fermo); bruciaDepositi();
     if (distanza) distanza.aggiorna(camera);
+    if (distanzaT) distanzaT.aggiorna(camera);
 
     // metri per pixel a un metro dalla camera: la larghezza di una scia a distanza d è d × questo × pixel voluti
     // la vista di questo fotogramma, per gli effetti, i traccianti, i segni sopra i bersagli e il collimatore

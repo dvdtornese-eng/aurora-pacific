@@ -255,11 +255,41 @@ async function volo(formato, modalita, nomi) {
       if (POSE[nome]) for (let k = 0; k < 4; k++) { await metti(page, POSE[nome]); await page.evaluate(n => window.__fotogrammi(n), ATTESA / 4); }
       else await page.evaluate(n => window.__fotogrammi(n), ATTESA);
       out[nome] = { ...(await campiona(page)), memoria: await memoria(page) };
+      if (opz.profilo) passo(`${formato} ${nome} profilo (triangoli, chiamate per gruppo):\n` + (await profilo(page)));
       if (opz.foto) await page.screenshot({ path: join(opz.foto, `${formato}-${nome}.png`) });
       passo(`${formato} ${nome}: ${out[nome].triangoli.picco} triangoli, ${out[nome].chiamate.picco} chiamate, ${out[nome].memoria.totaleMB} MB`);
     }
   } finally { await ctx.close(); }
   return out;
+}
+
+// --profilo: per ogni gruppo della scena (e per i figli del gruppo «terra»), i triangoli e le chiamate che disegna da solo
+// (si nascondono tutti gli altri e si disegna un fotogramma). Serve a trovare cosa pesa in una posa.
+async function profilo(page) {
+  return page.evaluate(() => {
+    const { scena, camera, renderer } = window.__scena;
+    const tutti = [];
+    const etic = o => { let t = o.name || o.type; const m = o.isMesh && o.geometry ? o : null; if (m) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const c = g.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); t += ` ${m.material?.color ? '#' + m.material.color.getHexString() : ''} t${Math.round((g.index ? g.index.count : (g.attributes.position?.count || 0)) / 3)}${m.isInstancedMesh ? ' x' + m.count : ''} r${Math.round(g.boundingSphere.radius)} @${Math.round(c.x)},${Math.round(c.y)},${Math.round(c.z)}`; } return t; };
+    const raccogli = (g, pre) => { for (const o of g.children) { tutti.push([pre + etic(o), o]); } };
+    raccogli(scena, '');
+    const righe = [];
+    const misura = (nome, oggetti) => {
+      const prima = new Map();
+      scena.traverse(o => prima.set(o, o.visible));
+      scena.traverse(o => { if (o !== scena) o.visible = false; });
+      for (const o of oggetti) { let a = o; while (a && a !== scena) { a.visible = true; a = a.parent; } o.traverse(x => { x.visible = prima.get(x); }); }
+      renderer.info.reset(); renderer.render(scena, camera);
+      const r = renderer.info.render;
+      righe.push([r.triangles, r.calls, nome]);
+      for (const [o, v] of prima) o.visible = v;
+    };
+    for (const [nome, o] of tutti) {
+      if (!o.children.length || o.children.length > 40) { misura(nome, [o]); continue; }
+      misura(nome + ' (tutto)', [o]);
+      for (const f of o.children) misura(`  ${nome}/${etic(f)}`, [f]);
+    }
+    return righe.filter(r => r[0] > 1500 || r[1] > 3).sort((a, b) => b[0] - a[0]).slice(0, 40).map(r => `${String(r[0]).padStart(7)} tri ${String(r[1]).padStart(3)} ch  ${r[2]}`).join('\n');
+  });
 }
 
 async function trailer(formato) {
