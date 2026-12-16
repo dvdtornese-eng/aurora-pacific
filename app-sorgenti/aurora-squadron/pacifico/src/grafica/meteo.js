@@ -441,7 +441,7 @@ export function creaMeteo(pezzi) {
     stato.furia = furia;
     // (regole 65) un solo livello di mare per grafica e simulazione: il mare della simulazione (vento e cielo, s.rotta.mare, quello che
     // fa beccheggiare la portaerei) conta metà in tinta; col temporale vince la furia
-    if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = Math.max(furia, mareSim * 0.5);
+    if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = Math.max(furia, mareSim * 0.85);
     scena.fog.density = comuni.nebbiaDens.value *= 1 + 0.45 * stato.temporale;
     aggiornaTende(t, camera, guizzo);
     OMBRA.soleOmbra.value.copy(soleDir); OMBRA.forzaOmbra.value = liscio(0.15, 0.7, k.sole.g) * (1 - B);   // ombra dei cumuli sul suolo (come sul mare)
