@@ -38,6 +38,25 @@ export const ORDINE_MARE = 0.5, ORDINE_CIELO = 0.6, STENCIL_MARE = 2;
 // shader) e il mare, disegnato dopo, salta quei pixel. Così la riva la decide solo l'isola, a quota zero, e non più
 // la gara di profondità col mare, che dipende dalla scheda video (vedi in fondo a creaMare).
 export const STENCIL_TERRA = 4;
+// (16/12) la maglia del mare per le onde vere: anelli attorno al centro (la nave segue la camera a passi di 40 m), uno ogni 28 m fino a
+// 700 m e poi sempre più larghi fino a 30 km; 96 spicchi. Circa 10.000 triangoli, fitti solo dove le onde si vedono da vicino.
+function anelliMare() {
+  const SP = 96, raggi = [0];
+  let r = 28;
+  while (r < 700) { raggi.push(r); r += 28; }
+  while (r < 30000) { raggi.push(r); r *= 1.15; }
+  raggi.push(30000);
+  const pos = new Float32Array((1 + (raggi.length - 1) * SP) * 3), idx = [];
+  let n = 1;
+  for (let j = 1; j < raggi.length; j++) for (let i = 0; i < SP; i++) { const a = i / SP * Math.PI * 2; pos[n * 3] = Math.cos(a) * raggi[j]; pos[n * 3 + 2] = Math.sin(a) * raggi[j]; n++; }
+  const v = (j, i) => 1 + (j - 1) * SP + (i % SP);
+  for (let i = 0; i < SP; i++) idx.push(0, v(1, i + 1), v(1, i));
+  for (let j = 1; j < raggi.length - 1; j++) for (let i = 0; i < SP; i++) idx.push(v(j, i), v(j, i + 1), v(j + 1, i), v(j, i + 1), v(j + 1, i + 1), v(j + 1, i));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
+  return g;
+}
+
 export function segnaTerra(mat) {
   mat.stencilWrite = true; mat.stencilRef = STENCIL_TERRA; mat.stencilWriteMask = STENCIL_TERRA; mat.stencilFuncMask = 0xff;
   mat.stencilFunc = THREE.AlwaysStencilFunc;
@@ -402,8 +421,24 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
       soleDir: { value: soleDir }, soleCol: { value: new THREE.Color(colori.sole) },
     },
     vertexShader: `
+      // (16/12) onde vere: i vertici si alzano e si abbassano con le stesse due onde lunghe del disegno (fase uguale, direzione e passo
+      // uguali); l'ampiezza cresce con la tempesta (livello del mare della simulazione compreso), sparisce con la distanza (la maglia è
+      // fitta solo vicino alla camera) e nei bassi fondali (laguna, riva), dove l'acqua resta piatta
+      uniform sampler2D fondale; uniform vec4 riquadro; uniform float ora, tempesta;
       varying vec3 vMondo;
-      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vMondo = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        float d = length(w.xz - cameraPosition.xz);
+        vec2 uvF = (w.xz - riquadro.xy) / riquadro.z;
+        float prof = 1000.0;
+        if (uvF.x >= 0.0 && uvF.y >= 0.0 && uvF.x <= 1.0 && uvF.y <= 1.0) { float r = texture2D(fondale, uvF).r; prof = r * r * riquadro.w; }
+        float a1 = (0.25 + 1.7 * tempesta) * (1.0 - smoothstep(400.0, 1000.0, d));
+        float a2 = (0.1 + 0.7 * tempesta) * (1.0 - smoothstep(100.0, 350.0, d));
+        float f1 = dot(w.xz, vec2(-0.6, 0.8)) * 0.0475 - ora * 0.68, f2 = dot(w.xz, vec2(-0.83, 0.56)) * 0.071 - ora * 0.83;
+        w.y += (a1 * sin(f1) + a2 * sin(f2)) * smoothstep(2.0, 22.0, prof);
+        vMondo = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
     fragmentShader: `
       precision highp float;
       uniform sampler2D fondale, onde, celle, lontano, ombre; uniform vec3 riquadroO; uniform vec4 riquadro, scorri, scorri2; uniform vec3 atollo, riquadroL; uniform float pendenza, ora, tempesta;
@@ -635,7 +670,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         // (16/12) col vento forte la schiuma si stira in strisce lunghe nella direzione del mare (nastri bianchi, non puntini)
         vec2 dv = vec2(-0.6, 0.8), tv = vec2(0.8, 0.6);
         float stri = texture2D(celle, vec2(dot(p, dv) / 1400.0 - ora * 0.012, dot(p, tv) / 60.0)).r;
-        stri = smoothstep(0.45, 0.7, stri) * (0.6 + 0.4 * smoothstep(0.4, 0.8, altezza + 0.15 * cos(fase1))) * smoothstep(0.2, 0.55, tempesta) * smoothstep(20.0, 40.0, prof);
+        stri = smoothstep(0.55, 0.8, stri) * smoothstep(0.3, 0.7, macro.x) * 0.75 * (0.6 + 0.4 * smoothstep(0.4, 0.8, altezza + 0.15 * cos(fase1))) * smoothstep(0.2, 0.55, tempesta) * smoothstep(20.0, 40.0, prof);
         creste = max(creste, stri * 1.1);
         col = mix(col, vec3(0.92, 0.95, 0.95) * (0.75 + 0.25 * luceSole), min(creste * 0.9, 0.95) / (1.0 + dist / (2500.0 + 2500.0 * tempesta)));
 
@@ -672,7 +707,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
   mat.stencilWrite = true; mat.stencilRef = STENCIL_MARE; mat.stencilWriteMask = STENCIL_MARE; mat.stencilFuncMask = STENCIL_TERRA;
   mat.stencilFunc = THREE.EqualStencilFunc;
   mat.stencilFail = THREE.KeepStencilOp; mat.stencilZFail = THREE.KeepStencilOp; mat.stencilZPass = THREE.ReplaceStencilOp;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(52000, 52000, 1, 1).rotateX(-Math.PI / 2), mat);
+  const m = new THREE.Mesh(anelliMare(), mat);
   m.renderOrder = ORDINE_MARE;   // dopo le cose solide (0), prima del cielo
   m.frustumCulled = false;
   m.receiveShadow = false;
