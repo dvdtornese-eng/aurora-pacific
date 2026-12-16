@@ -42,6 +42,7 @@ import { insegui, kEsatta } from './insegui.js';
 import { geometriaScia, materialeScia, luceScia, scieDiNotte, lumeScia, stendiScia, scia } from './grafica/traccianti.js';
 import { creaBasi, edificiBasi } from './grafica/basi.js';
 import { creaRisacca } from './grafica/risacca.js';
+import { creaScogli } from './grafica/scogli.js';
 import { creaTraffico } from './grafica/traffico-basi.js';
 import { creaSegniGuerra } from './grafica/segni-guerra.js';
 import { creaRilievi, cima } from './grafica/rilievi.js';
@@ -297,7 +298,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // (16/12) la risacca sulle rive e i segni della guerra (crateri, incendi): vedi grafica/risacca.js e segni-guerra.js
     const risacca = creaRisacca(p.terreno), guerra = creaSegniGuerra(p.terreno, { rogo: (...a) => effetti.rogo(...a) });
     const traffico = creaTraffico(p.terreno, p, q);   // soldati e mezzi che si muovono (fuori da `basi`: il ritaglio non li tocca)
-    gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, guerra, traffico);
+    gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, creaScogli(p.terreno, q), guerra, traffico);
     if (q.ombre) {
       for (const g of [edifici, basi]) g.traverse(o => { if (o.isMesh && !o.userData.senzaOmbra) o.castShadow = true; });
       ombrePiante(pi);

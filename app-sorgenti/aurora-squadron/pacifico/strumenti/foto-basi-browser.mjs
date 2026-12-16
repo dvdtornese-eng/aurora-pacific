@@ -66,7 +66,7 @@ async function apri(W, H, tocco, id, query = '') {
   return p;
 }
 const PRE = process.argv[2] || 'x';
-const TEA = process.env.TEATRO ? `&teatro=${process.env.TEATRO}&scenario=1&ora=10&meteo=0` : '';
+const TEA = `&teatro=${process.env.TEATRO || 0}&scenario=1&ora=10&meteo=0`;   // sempre lo stesso mondo, se no le coordinate cambiano
 const p = await apri(1280, 720, false, 'p51', `&debug${TEA}`);
 await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.vel = 0; });
 // i centri dei gruppi di hangar delle due basi (nemica: x > 3000)
@@ -87,6 +87,7 @@ const COST = process.env.COSTA ? JSON.parse(process.env.COSTA) : await p.evaluat
 console.log("COSTA=" + JSON.stringify(COST));
 const costaDi = (c, d, h) => { const l = Math.hypot(c[2], c[3]) || 1; return [[c[0] + c[2] / l * d, h, c[1] + c[3] / l * d], [c[0] - c[2] / l * 25, 0.5, c[1] - c[3] / l * 25]]; };
 const H = process.env.TEATRO ? await p.evaluate(() => window.__scena.edifici().filter(e => e.h === 14 && e.x < 1500).slice(0, 3).map(e => [e.x, e.z])) : null;
+const PT = await p.evaluate(() => { const q = window.__volo.partita().terreno.piste[3], L = Math.hypot(q.bx - q.ax, q.bz - q.az); return { ax: q.ax, az: q.az, ux: (q.bx - q.ax) / L, uz: (q.bz - q.az) / L, cx: (q.ax + q.bx) / 2, cz: (q.az + q.bz) / 2 }; });
 const SCATTI = H ? [
   ['hangar-vicino', [H[0][0] - 70, 17, H[0][1] + 60], [H[0][0], 6, H[0][1]]],
   ['hangar-alto', [H[0][0] - 240, 90, H[0][1] + 220], [H[0][0], 4, H[0][1]]],
@@ -96,6 +97,10 @@ const SCATTI = H ? [
   ['hangar-alto', [-300, 90, 230], [-67, 4, -13]],
   ['nemica-vicino', [4728, 18, -364], [4808, 6, -444]],
   ['nemica-alto', [4500, 110, -150], [4700, 4, -480]],
+  ['pista-terra', [PT.ax - PT.ux * 60, 9, PT.az - PT.uz * 60], [PT.cx, 3, PT.cz]],
+  ['pista-terra-alta', [PT.ax - PT.ux * 90 + PT.uz * 30, 70, PT.az - PT.uz * 90 - PT.ux * 30], [PT.cx, 2, PT.cz]],
+  ['riva-palme', ...costaDi(COST.est, 70, 7)],
+  ['riva-nem-bassa', ...costaDi(COST.nem, 35, 5)],
   ['riva-est', ...costaDi(COST.est, 55, 14)],
   ['riva-est-bassa', ...costaDi(COST.est, 28, 4)],
   ['riva-nem', ...costaDi(COST.nem, 60, 16)],
