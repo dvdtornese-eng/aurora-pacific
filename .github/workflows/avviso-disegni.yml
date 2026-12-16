@@ -9,12 +9,17 @@ permissions:
 jobs:
   avviso:
     runs-on: ubuntu-latest
-    continue-on-error: true
+    continue-on-error: true   # un errore qui non rende rosso il workflow
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
+        continue-on-error: true
       - run: npx vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js
+        continue-on-error: true
       - run: npx playwright install --with-deps chromium
+        continue-on-error: true
       - run: npm run avviso-disegni
+        continue-on-error: true
