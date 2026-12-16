@@ -17,7 +17,7 @@ const NEMICI = [[/ZEROS/g, 'YANKEES'], [/Zeros/g, 'Grummans'], [/Zero/g, 'Grumma
 const VOCI = [
   [/RED THREE/g, 'SAKURA THREE'], [/RED TWO/g, 'SAKURA TWO'], [/Red Leader/g, 'Sakura Leader'], [/Red Three/g, 'Sakura Three'],
   [/Red Two/g, 'Sakura Two'], [/Red flight/g, 'Sakura flight'], [/MIDWAY/g, 'AIRBASE'], [/Midway/g, 'the base'],
-  [/FORTRESS LEAD/g, 'BETTY LEAD'], [/Fortress(es)?/g, 'Betty$1'], [/LADY LEX/g, 'AKAGI'], [/Navy/g, 'Fleet'], ...NEMICI,
+  [/FORTRESS LEAD/g, 'BETTY LEAD'], [/Fortress(es)?/g, 'Betty$1'], [/LADY LEX/g, 'AKAGI'], [/\bLSO\b/g, 'LANDING OFFICER'], [/Navy/g, 'Fleet'], ...NEMICI,
 ];
 export function veste(testo) { for (const [da, a] of VOCI) testo = testo.replace(da, a); return testo; }
 export function vesteNemici(testo) { for (const [da, a] of NEMICI) testo = testo.replace(da, a); return testo; }

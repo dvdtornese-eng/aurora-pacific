@@ -90,19 +90,21 @@ const CORSA_GIAP = [[0, -40, 3, 2.3], [1.3, -40, 3, 2.3], [2.5, -23.7, 3, 2.3], 
 
 // l'atterraggio sulla portaerei (filmato finale): la formazione rientra da poppa, il capo tocca al terzo cavo e il gancio lo
 // ferma (come in sim/pista.js: cavo 3 a 66 m dal bordo di poppa, frenata in 60 m). Coordinate della nave, posizioni [DA VERIFICARE]
-const atterraggio = (da, a, f) => ({
+const atterraggio = (da, a, f, giap = false) => ({
   da, a, nome: 'atterraggio', soggetto: 'eroe',
   luogo: () => {
     const fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi);
     return { x: PORTAEREI.x, z: PORTAEREI.z, y: PORTAEREI.quota, rotta: Math.atan2(fz, fx), vel: 0 };
   },
   attori: {
-    eroe: { ruolo: 'eroe', chiavi: [[0, -430, -2, 30], [3.0, -280, -3, 17], [6.0, -62, -7, 3.2], [6.5, -34, -8, 2.3], [7.2, 10, -9, 2.3], [7.9, 18, -9, 2.3], [(a - da), 18, -9, 2.3]],
+    eroe: { ruolo: 'eroe', chiavi: giap   // (regole 64) sul ponte giapponese la pista è la mezzeria (destra +3), l'isola sta a sinistra
+      ? [[0, -430, 3, 30], [3.0, -280, 3, 17], [6.0, -62, 3, 3.2], [6.5, -34, 3, 2.3], [7.2, 10, 3, 2.3], [7.9, 18, 3, 2.3], [(a - da), 18, 3, 2.3]]
+      : [[0, -430, -2, 30], [3.0, -280, -3, 17], [6.0, -62, -7, 3.2], [6.5, -34, -8, 2.3], [7.2, 10, -9, 2.3], [7.9, 18, -9, 2.3], [(a - da), 18, -9, 2.3]],
       pilota: t => ({ guarda: [0, 0, -1], gesto: t > 7.4 ? ['saluto', t - 7.4] : null }) },
     g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -520, 20, 36], [6.0, -170, 8, 14], [(a - da), 90, -2, 30]] },
   },
   camera(t, A, o) {
-    o.pos = A.fermo(55, -50, 7);
+    o.pos = A.fermo(55, giap ? 50 : -50, 7);
     const e = A.p('eroe');
     o.mira = [e[0], e[1] + 1.2, e[2]];
     o.su = A.inclina(o.pos, o.mira, -0.5);
@@ -287,7 +289,7 @@ export function copioneOperazione(k, aereo = 'p51') {
   let t = 0, navetta = null;
   const metti = (fn, d, ...resto) => { inq.push(fn(t, t + d, ...resto)); t += d; };
   metti((da, a) => mappa(da, a, k, f), 6.5);
-  if (f.tipo === 'finale') { metti((da, a) => rotta(da, a, R, f), 5.0); metti((da, a) => atterraggio(da, a, f), 8.6); return { durata: t, cinema: true, cielo: f.cielo, inquadrature: inq }; }
+  if (f.tipo === 'finale') { metti((da, a) => rotta(da, a, R, f), 5.0); metti((da, a) => atterraggio(da, a, f, giap), 8.6); if (giap) for (const q of inq) for (const at of Object.values(q.attori || {})) if (at.modello === 'p51') at.modello = mod; return { durata: t, cinema: true, cielo: f.cielo, inquadrature: inq }; }
   navetta = giap ? null : { da: t };   // il decollo dalla catapulta comincia qui (filmati.js: navetta e vapore)
   metti((da, a) => decolloNave(da, a, f, giap), 5.5);
   metti((da, a) => rotta(da, a, R, f), 5.0);

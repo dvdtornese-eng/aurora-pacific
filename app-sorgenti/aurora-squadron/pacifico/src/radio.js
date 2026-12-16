@@ -216,6 +216,7 @@ const BATTUTA_URGENTE = 0.012;   // le frasi urgenti (priorità 0) si battono al
 const ABBATTUTI_OGNI = 3; // degli abbattimenti la radio ne commenta uno su tre
 
 import { veste } from './lato.js';
+import { FRASI_GIAP } from './radio-giap.js';
 import { t as tradotto } from './lingua.js';
 
 export function creaRadio(el, suoni, segnala = () => {}) {
@@ -233,7 +234,7 @@ export function creaRadio(el, suoni, segnala = () => {}) {
 
   // tipo: una chiave di FRASI; dove (facoltativo): { x, y, z, testo, amico } il luogo di cui parla la frase
   function di(tipo, tempo, dove = null) {
-    const l = FRASI[tipo];
+    const l = (giap && FRASI_GIAP[tipo]) || FRASI[tipo];   // (regole 64) dalla parte del Giappone le frasi sono della Marina imperiale
     if (!l || (scuola && !NELLA_SCUOLA.has(tipo))) return;
     if (tipo === 'abbattuto' && ++abbattuti % ABBATTUTI_OGNI !== 1) return;   // il primo, il quarto, il settimo...
     if (tempo - (ultimo[tipo] ?? -1e9) < (PAUSA[tipo] ?? 0)) return;
