@@ -1331,7 +1331,9 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     componi($('debriefing-foglio'), r?.totale || 0, nuove.some(Boolean));
     scriviRadiogramma($('debriefing-foglio'));
     // (16/12) il comandante: la frase a macchina con la bocca a tempo
-    fermaCmd?.(); const frase = fraseComandante({ ok, abbattuti: f.abbattuti, nominativo: c.pilota.nominativo, giap: giapponese(aereoScelto(c)) });
+    fermaCmd?.(); const sq = r?.squadra || [], frase = fraseComandante({ ok, abbattuti: f.abbattuti, nominativo: c.pilota.nominativo, giap: giapponese(aereoScelto(c)), abbattutoVolte: f.abbattutoVolte,
+      caduti: sq.filter(e => e.tipo === 'caduto').map(e => e.nome), feriti: sq.filter(e => e.tipo === 'ferito').map(e => e.nome), stelle: st.filter(Boolean).length,
+      precisione: f.spari ? Math.round(f.centrati / f.spari * 100) : null, record: !!r?.missione?.record });
     fermaCmd = parlaComandante($('debriefing-foglio').querySelector('.cmd-ritratto'), $('debriefing-foglio').querySelector('.cmd-testo'), frase);
     return { titolo: ok ? 'DEBRIEFING' : 'DEBRIEFING · MISSION FAILED' };
   };

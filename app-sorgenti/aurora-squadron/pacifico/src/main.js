@@ -2079,6 +2079,9 @@ window.__volo = { consigli, catenaMomenti,
   impronta: () => improntaStato(partita), info: () => scena.info(), fps: () => ({ fps: fpsUltimo, dpr: dprAttuale, risparmio: scena.risparmio(), gradino, chiusi: scala.chiusi(tempoVolo), scala: SCALA.s }), risparmia: n => scena.risparmia(n), comandi, meteo: () => scena.meteo(), fulmine: () => scena.fulmineOra(),
   // (26/11) per fotografare gli effetti: scoppi, esplosioni e colpi disegnati dove si vuole (solo grafica)
   lampi: l => scena.lampi(l),
+  naufraghiVisti: () => scena.naufraghiVisti(),
+  naufraghiAttorno: (r, passo = partita.passo) => scena.naufraghiAttorno(passo, r),
+  naufraghiProva: (x, z, passo = partita.passo) => scena.naufraghiProva(passo, x, z),   // (16/12) marinai in acqua e barca di soccorso, per le foto
   // (10/12) i rottami di Jolt: info() (stato, pezzi, ms), prova('aereo'|'relitto'|'edificio'|'mezzo'|'nave'|'schianto', x, y, z)
   rottami: () => scena.rottami(), provaRottami: (cosa, x, y, z) => scena.rottami().prova(cosa, x, y, z, partita),
   // un segnale della radio in un punto del mondo (solo grafica: anello, nome e freccia fuori schermo, vedi hud.js)

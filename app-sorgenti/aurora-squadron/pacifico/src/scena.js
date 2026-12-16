@@ -1649,6 +1649,9 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // l'elenco dei segnali della radio (hud.js): gli anelli sullo schermo li disegnano i segni, sotto lo stencil
     segnali: elenco => nemici.segnali(elenco),
     comparse: lista => comparse.imposta(lista),
+    naufraghiProva: (passo, x, z) => nemici.naufraghiProva(passo, x, z),
+    naufraghiVisti: () => nemici.naufraghiVisti(),
+    naufraghiAttorno: (passo, r) => nemici.naufraghiAttorno(passo, r),
     nascondiLso: si => lso.nascondi && lso.nascondi(si),
     navettaLso: (a, d, k) => lso.navetta && lso.navetta(a, d, k),
     meteo: () => meteo.stato(), tuono: () => meteo.tuono(partita.passo / 60), impostaMeteo: (seme, prova) => meteo.reimposta(seme, prova), fulmineOra: meteo.fulmineOra };

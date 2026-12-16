@@ -51,11 +51,40 @@ export function parlaComandante(svg, el, testo, avvio = 700) {
   return () => { clearTimeout(via); clearInterval(timer); clearInterval(palpebre); };
 }
 
-// la frase del comandante: l'esito, quanti nemici, e un consiglio. Inglese d'epoca, breve
-export function fraseComandante({ ok, abbattuti, nominativo, giap }) {
-  const cs = (nominativo || 'PILOT').toUpperCase();
-  if (giap) return ok ? `Well flown, ${cs}. ${abbattuti ? abbattuti + ' enemy aircraft down' : 'The objective is ours'}. The Emperor will hear of this. Rest, and be ready.`
-    : `${cs}, the mission failed. Study what went wrong and fly again. The fleet needs you.`;
-  return ok ? `Well done, ${cs}. ${abbattuti ? abbattuti + ' enemy down' : 'Objective achieved'}. Get some rest, we fly again at dawn.`
-    : `${cs}, that one got away from us. Check your aircraft, clear your head, and we go again. Out.`;
+// la frase del comandante: tre pezzi (l'esito, i nemici e le perdite, un consiglio o un saluto), ognuno scelto da una riserva di
+// varianti con un numero che dipende dal pilota e dal volo (stessa partita = stesse parole). Inglese d'epoca, breve.
+// dati: { ok, abbattuti, nominativo, giap, abbattutoVolte, caduti: [nomi], feriti: [nomi], stelle (0..3), precisione (0..100 o null), record }
+const scegli = (lista, n) => lista[Math.abs(n) % lista.length];
+export function fraseComandante(d) {
+  const cs = (d.nominativo || 'PILOT').toUpperCase(), a = d.abbattuti | 0, v = d.abbattutoVolte | 0, caduti = d.caduti || [], feriti = d.feriti || [];
+  let seme = 7; for (const ch of cs) seme = (seme * 31 + ch.charCodeAt(0)) | 0; seme += a * 13 + v * 7 + (d.stelle | 0) * 3 + caduti.length;
+  const J = !!d.giap;
+  // 1 · l'esito
+  const aperture = d.ok
+    ? (J ? [`Well flown, ${cs}.`, `${cs}, the mission is accomplished.`, `Excellent, ${cs}. The fleet is pleased.`, `${cs}, you did your duty.`]
+         : [`Well done, ${cs}.`, `Nice flying, ${cs}.`, `${cs}, mission accomplished.`, `Good work out there, ${cs}.`])
+    : (J ? [`${cs}, the mission failed.`, `${cs}, we did not reach the objective.`, `A hard day, ${cs}.`]
+         : [`${cs}, that one got away from us.`, `${cs}, we did not make it today.`, `Tough one, ${cs}.`]);
+  // 2 · i nemici, la mira, il record
+  let corpo = '';
+  if (a === 0) corpo = d.ok ? 'Not a shot wasted, and the objective is ours.' : 'No kills on the board.';
+  else if (a === 1) corpo = 'One enemy down.';
+  else if (a < 5) corpo = scegli([`${a} enemy aircraft down.`, `${a} kills, and you came back.`, `${a} kills confirmed. Good shooting.`], seme);
+  else if (a < 9) corpo = scegli([`${a} enemy down. That is a squadron's work.`, `${a} confirmed kills. The whole base is talking about it.`], seme);
+  else corpo = scegli([`${a} enemy down! The sky was yours today.`, `${a} kills. I have not seen the like since the war began.`], seme);
+  if (d.precisione != null && d.precisione >= 45 && a > 0) corpo += ` ${d.precisione}% on target, that is a marksman.`;
+  if (d.record && d.ok) corpo += ' A new best, too.';
+  // 3 · le perdite
+  let perdite = '';
+  if (caduti.length) perdite = ` We lost ${caduti.length > 1 ? caduti.length + ' of ours, ' : ''}${caduti.slice(0, 2).join(' and ')}${caduti.length > 2 ? ' and others' : ''}. We will remember ${caduti.length > 1 ? 'them' : 'him'}.`;
+  else if (feriti.length) perdite = ` ${feriti.slice(0, 2).join(' and ')} bailed out and ${feriti.length > 1 ? 'are' : 'is'} safe, that is what matters.`;
+  else if (v > 1) perdite = ` They shot you down ${v} times today.`;
+  else if (v === 1) perdite = ' You went into the water once, but you are here.';
+  // 4 · la chiusura
+  const chiusure = d.ok
+    ? (J ? ['Rest, and be ready.', 'The Emperor will hear of this.', 'Eat, sleep, and fly again.']
+         : ['Get some rest, we fly again at dawn.', 'Go get a hot meal. Out.', 'The coffee is on me tonight.'])
+    : (J ? ['Study what went wrong and fly again.', 'The fleet needs you. Go again.']
+         : ['Clear your head and we go again. Out.', 'Check your aircraft, then try it once more.']);
+  return `${scegli(aperture, seme)} ${corpo}${perdite} ${scegli(chiusure, seme >> 3)}`.replace(/\s+/g, ' ').trim();
 }
