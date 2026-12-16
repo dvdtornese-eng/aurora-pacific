@@ -99,6 +99,7 @@ export function creaCatalina(scena) {
 
   function aggiorna(z, mare, dt) {
     if (!attivo) { if (z && mare && z.aperto && !z.fine && z.t0 !== ultimo) avvia(z); else return; }
+    if (z && z.morto && !preso) { attivo = false; gruppo.visible = false; scia.visible = false; return; }   // il pilota è stato colpito (sim/nemici.js ferisci): niente da raccogliere
     if (z && !z.fine) { px = z.x; pz = z.z; }   // finché scende, la rotta segue il pilota
     t += dt;
     let s, y, v, beccheggio = 0, rollio = 0;
