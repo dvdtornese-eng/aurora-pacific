@@ -184,18 +184,33 @@ function creaTende() {
 
 // ---------------------------------------------------------------- la saetta
 
-// una striscia a zigzag dalla base delle nuvole al mare, larga qualche metro e rivolta alla camera, accesa per un attimo
+// (16/12) la saetta: un nucleo sottile a zigzag dalla base delle nuvole al mare, un alone largo e tenue attorno, tre rami che si staccano
+// a metà altezza. Tutto in un solo disegno (strisce con il colore su ogni vertice, somma di luce); la larghezza cresce con la distanza,
+// così da vicino è un filo e da lontano resta una riga visibile.
 function creaSaetta() {
-  const PUNTI = 18;
+  const PUNTI = 18, STRISCE = 5;   // 0 alone, 1 nucleo, 2-4 rami
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PUNTI * 2 * 3), 3));
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STRISCE * PUNTI * 2 * 3), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(STRISCE * PUNTI * 2 * 3), 3));
   const idx = [];
-  for (let i = 0; i < PUNTI - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (let k = 0; k < STRISCE; k++) for (let i = 0; i < PUNTI - 1; i++) { const a = (k * PUNTI + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   g.setIndex(idx);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#eef3ff', transparent: true, blending: THREE.AdditiveBlending,
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true, transparent: true, blending: THREE.AdditiveBlending,
     depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }));
   m.frustumCulled = false; m.visible = false; m.renderOrder = 1;
   const p = [], lato = new THREE.Vector3(), verso = new THREE.Vector3();
+  const ALONE = [0.2, 0.28, 0.5], NUCLEO = [1, 1, 1], RAMO = [0.62, 0.7, 0.95];
+  // una striscia: punti (x,y,z) in p, larghezza metà `l` in m (con affusolamento verso la fine), colore c
+  function striscia(k, pts, l, c, fine) {
+    const a = g.attributes.position.array, col = g.attributes.color.array;
+    for (let i = 0; i < PUNTI; i++) {
+      const w = l * (fine ? 1 - 0.95 * i / (PUNTI - 1) : (i === PUNTI - 1 ? 0.4 : 1));
+      const o = (k * PUNTI + i) * 6, q = i * 3;
+      a[o] = pts[q] - lato.x * w; a[o + 1] = pts[q + 1]; a[o + 2] = pts[q + 2] - lato.z * w;
+      a[o + 3] = pts[q] + lato.x * w; a[o + 4] = pts[q + 1]; a[o + 5] = pts[q + 2] + lato.z * w;
+      for (let t = 0; t < 2; t++) { col[o + t * 3] = c[0]; col[o + t * 3 + 1] = c[1]; col[o + t * 3 + 2] = c[2]; }
+    }
+  }
   m.userData.disegna = (x, z, camera) => {
     p.length = 0;
     let px = x, pz = z;
@@ -204,14 +219,24 @@ function creaSaetta() {
       p.push(px, y, pz);
       px += (Math.random() - 0.5) * 90; pz += (Math.random() - 0.5) * 90;
     }
-    verso.set(camera.position.x - x, 0, camera.position.z - z).normalize();
-    lato.set(-verso.z, 0, verso.x).multiplyScalar(7);   // 14 m: a 3–4 km resta una riga ben visibile
-    const a = g.attributes.position.array;
-    for (let i = 0; i < PUNTI; i++) {
-      const w = i === PUNTI - 1 ? 0.4 : 1;
-      a.set([p[i * 3] - lato.x * w, p[i * 3 + 1], p[i * 3 + 2] - lato.z * w, p[i * 3] + lato.x * w, p[i * 3 + 1], p[i * 3 + 2] + lato.z * w], i * 6);
+    verso.set(camera.position.x - x, 0, camera.position.z - z);
+    const d = Math.max(150, verso.length()); verso.normalize();
+    lato.set(-verso.z, 0, verso.x);
+    const nucleo = 0.5 + d * 0.0011;   // metà larghezza: ~1 m a 400 m, ~5 m a 4 km
+    striscia(0, p, nucleo * 7, ALONE, false);
+    striscia(1, p, nucleo, NUCLEO, false);
+    for (let r = 0; r < 3; r++) {
+      const da = 3 + Math.floor(Math.random() * 7), ramo = [];
+      let bx = p[da * 3], bz = p[da * 3 + 2];
+      const ang = Math.random() * 6.283, dx = Math.cos(ang) * 55, dz = Math.sin(ang) * 55;
+      for (let i = 0; i < PUNTI; i++) {
+        const y = p[da * 3 + 1] * (1 - i / (PUNTI - 1) * 0.75);
+        ramo.push(bx, y, bz);
+        bx += dx * 0.5 + (Math.random() - 0.5) * 60; bz += dz * 0.5 + (Math.random() - 0.5) * 60;
+      }
+      striscia(2 + r, ramo, nucleo * 0.45, RAMO, true);
     }
-    g.attributes.position.needsUpdate = true;
+    g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
   };
   return m;
 }
