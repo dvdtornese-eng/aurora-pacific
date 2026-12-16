@@ -144,6 +144,17 @@ const ruote = 1.5;
   });
   await p.waitForTimeout(700); await foto('manica-a-vento');
   await p.evaluate(() => window.__scena.cinepresa(null));
+  // (regole 63) il mare mosso: vento forte, la nave beccheggia; foto del ponte di lato da 120 m, e di notte l'LSO con la palla
+  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 9, vz: 0, forza: 9 }; });
+  await p.waitForTimeout(2500);
+  await p.evaluate(() => {
+    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
+    const [cx, cz] = al(150, 20), [tx, tz] = al(0, 0);
+    S.cinepresa({ pos: [cx, N.q + 12, cz], mira: [tx, N.q + 4, tz], fov: 45 });
+  });
+  await p.waitForTimeout(1500); await foto('mare-mosso-a');
+  await p.waitForTimeout(3000); await foto('mare-mosso-b');
+  await p.evaluate(() => window.__scena.cinepresa(null));
   // (16/12) di notte: le luci del ponte (ora 22 forzata col meteo di debug), da 1,5 km, da 250 m e sul ponte
   await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 })); await p.waitForTimeout(800);
   for (const [n, d, l, q] of [['notte-lontana', 1500, 0, 160], ['notte-finale', 250, 0, 22], ['notte-ponte', 40, 0, 14]]) { await p.evaluate(a => window.__metti(...a), [d, l, q, 62]); await p.waitForTimeout(1200); await foto(n); }

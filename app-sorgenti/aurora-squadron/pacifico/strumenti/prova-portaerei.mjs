@@ -6,7 +6,7 @@
 // Esce con codice 1 se un controllo fallisce.
 import { nuovaPartita, passo, improntaStato, TASTO } from '../src/sim/volo.js';
 import { PISTA } from '../src/sim/pista.js';
-import { quotaSuolo, PORTAEREI } from '../src/sim/mondo.js';
+import { quotaSuolo, PORTAEREI, posaPortaerei, quotaPonte } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { GIAPPONESI } from '../src/lato.js';
 // FORZA_GIAP=1: il P-51 vola dal ponte giapponese (per provare il ponte con un aereo che sa appontare)
@@ -60,7 +60,7 @@ console.log('1. il ponte è solido e la pista angolata sta sul ponte');
 
 function appontaggio(nome, oltre, opzioni = {}) {
   console.log(`2. appontaggio (${nome}), punto di tocco a ${oltre} m dal bordo`);
-  const { s, g } = parti(1400, opzioni.lat || 0, oltre);
+  const { s, g } = parti(1400, opzioni.lat || 0, oltre, opzioni.vento);
   const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0;
   for (let i = 0; i < 4500; i++) {
     const c = s.rulla ? { sx: 0, sy: 0, b: opzioni.turbo && s.vel > 5 ? TASTO.TURBO : 0 } : avvicina(s, g, 0.0612, oltre);
@@ -148,6 +148,18 @@ function appontaggio(nome, oltre, opzioni = {}) {
     if (d < 4000) errTardi = Math.max(errTardi, Math.acos(Math.min(1, c)));
   }
   ok(errTardi < 0.05, `da 4 km in poi la rotta sbaglia al massimo ${(errTardi * 57.3).toFixed(1)}° dal vento`);
+}
+{
+  console.log('7. mare mosso: il ponte beccheggia e alza, e il pilota automatico appontta lo stesso');
+  const s = nuovaPartita(1); s.vento = { vx: 9, vz: 0, forza: 9 };
+  let bmax = 0, amax = 0, dq = 0, q0 = null;
+  for (let i = 0; i < 60 * 30; i++) { s.pos[0] = PORTAEREI.x + 1500; s.pos[1] = 400; s.pos[2] = PORTAEREI.z; s.invulnerabileFino = 1e9; vai(s, { sx: 0, sy: 0, b: 0 });
+    bmax = Math.max(bmax, Math.abs(PORTAEREI.beccheggio)); amax = Math.max(amax, Math.abs(PORTAEREI.alza)); }
+  ok(bmax > 0.02 && bmax < 0.04, `beccheggio massimo ${(bmax * 57.3).toFixed(2)}°`);
+  ok(amax > 0.8 && amax < 1.3, `alzata massima ${amax.toFixed(2)} m`);
+  const p = s.terreno.piste[4]; ok(Math.abs(p.quota - quotaPonte((PORTAEREI.pista.a[1] + PORTAEREI.pista.b[1]) / 2)) < 1e-9, 'la quota della pista segue il ponte');
+  const r = appontaggio('mare forza 9', 66, { vento: { vx: 9, vz: 0, forza: 9 } });
+  ok(r.tutti.includes('cavo') && !r.tutti.includes('schianto'), `con mare forza 9 si prende un cavo senza schianto (${[...new Set(r.tutti)].join(' ')})`);
 }
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

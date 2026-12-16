@@ -8,6 +8,7 @@
 //   · il segnalatore: un uomo con la giacca gialla sulla piattaforma di sinistra, con due palette: braccia dritte se si è sulla linea,
 //     un po' giù se si è alti, un po' su se si è bassi, sopra la testa e agitate nel «wave off».
 // Niente luci vere, niente ombre, un solo gruppo: una ventina di mesh in tutto.
+import { posaNave } from './posa-nave.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { uomoGeometria, bracciaUomo, materialeUomini } from './uomo.js';
@@ -36,7 +37,7 @@ export function creaLso(scena, terreno) {
   const [aX, aZ] = PORTAEREI.pista.a, [bX, bZ] = PORTAEREI.pista.b;
   const px = bX - aX, pz = bZ - aZ, L = Math.hypot(px, pz), ux = px / L, uz = pz / L;
   g.matrixAutoUpdate = false;
-  const seguiNave = () => { g.matrix.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z); g.matrixWorldNeedsUpdate = true; };
+  const seguiNave = () => { posaNave(g.matrix); g.matrixWorldNeedsUpdate = true; };
   seguiNave();
 
   // ---- i cavi d'arresto ----

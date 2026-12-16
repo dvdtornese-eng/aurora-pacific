@@ -326,6 +326,8 @@ function componi(s) {
 // (regole 38, 56) la portaerei naviga: a ogni passo avanza lungo la sua rotta (mondo.js, `avanzaNave`). Un aereo che rulla
 // sul ponte (fermo, in corsa, sotto il cavo) si muove con la nave come un corpo solo: posizione e rotta girano con lei
 function portaereiAvanti(s) {
+  // (regole 62) il vento segue il cielo del volo: main.js mette s.semeMeteo dopo aver creato la partita (la scuola resta senza vento)
+  if (s.semeMeteo !== undefined && s.ventoDi !== s.semeMeteo) { s.ventoDi = s.semeMeteo; if (!s.scuola) s.vento = ventoDi(s.semeMeteo); }
   posaPortaerei(s.rotta, s.terreno);                          // la posa di questa partita (altre partite possono aver mosso il globale)
   const prima = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
   avanzaNave(s.rotta, s.vento, { x: s.pos[0], y: s.pos[1], z: s.pos[2] }, PASSO);

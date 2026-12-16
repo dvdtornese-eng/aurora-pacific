@@ -8,6 +8,7 @@
 // usa la copia leggera di ogni modello (`lod`, vedi strumenti/aggiungi-lod.mjs): dall'1/12 le sagome in codice non si
 // vedono più quando i file sono arrivati. Muso verso −z, come il Wildcat.
 
+import { posaNave } from './grafica/posa-nave.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STATO } from './sim/nemici.js';
@@ -1240,7 +1241,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     });
     // (regole 38) la portaerei in moto: la nave e gli aerei sul ponte seguono la sua posa; la scia lunga dietro di lei
     if (terra.ferma.length) {
-      posaBase.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z);
+      posaNave(posaBase);
       for (const im of terra.ferma) {
         const L = im.userData.locali; if (!L) continue;
         for (let k = 0; k < L.length; k++) im.setMatrixAt(k, posaMat.multiplyMatrices(posaBase, L[k]));

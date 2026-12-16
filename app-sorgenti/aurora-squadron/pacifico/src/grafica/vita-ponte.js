@@ -7,6 +7,7 @@
 //     e risale con un altro. 30 secondi per ciclo, ogni ciclo un aereo diverso.
 // Tutto sta nelle coordinate della nave (X a dritta, Z verso poppa) e segue la nave a ogni fotogramma; le istanze sono create
 // da nemici3d.js (`istanze`, `matDi`) così hanno gli stessi materiali, le stesse luci e il taglio per distanza delle altre.
+import { posaNave } from './posa-nave.js';
 import * as THREE from 'three';
 import { uomoGeometria, materialeUomini } from './uomo.js';
 import { PORTAEREI, naveInMondo } from '../sim/mondo.js';
@@ -71,7 +72,7 @@ export function creaVitaPonte(scena, flotta, istanze, matDi) {
     aggiorna(s, tempo) {
       mat.userData.tempo.value = tempo;
       const q = Q(), dt = Math.min(0.1, Math.max(0, tempo - tPrima)); tPrima = tempo;
-      base.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z);
+      posaNave(base);
       // il personale
       PERSONE.forEach(([X, Z, , amp, fase], i) => {
         let z = Z, ry = fase * 0.9, su = 0;
