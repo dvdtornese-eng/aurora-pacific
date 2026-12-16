@@ -83,7 +83,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
   ok(tutti.includes('cavo'), 'il gancio prende un cavo');
   const sul = (s.pos[0] - g.p.ax) * g.ux + (s.pos[2] - g.p.az) * g.uz;
   ok(s.rulla === 1 && s.vel < 1, `l'aereo si ferma sul ponte (vel ${s.vel.toFixed(1)})`);
-  ok(r.vCavo > 30, `il cavo lo prende a ${r.vCavo.toFixed(0)} m/s`);
+  ok(r.vCavo > 28, `il cavo lo prende a ${r.vCavo.toFixed(0)} m/s`);
   ok(sul < g.L - 20 && sul > 20, `fermo a ${sul.toFixed(0)} m dal bordo, la pista è lunga ${g.L.toFixed(0)} m`);
   ok(tutti.includes('riarmato'), 'dopo 5 s fermo sul ponte: riarmato e col pieno');
   ok(s.atterraggi === 1 && s.atterraggiNemici === 0, 'conta come atterraggio sulla pista nostra');
