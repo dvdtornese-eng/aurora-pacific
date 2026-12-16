@@ -67,7 +67,7 @@ const W = +(W0 || 844), H = +(H0 || 390), nome = `${W}x${H}`, tocco = W < 1000;
 const elenco = (process.env.AEREI || 'f4u').split(',');
 for (const id of elenco) {
   const p = await apri(W, H, tocco, id, 'scramble');
-  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.ord = { b: 4, g: 2, r: 8 }; s.ordPieno = { b: 4, g: 2, r: 8 }; s.ordTasto = 0; });
+  await p.evaluate(sil => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; const o = sil ? { b: 1, g: 0, r: 4 } : { b: 4, g: 2, r: 8 }; s.ord = { ...o }; s.ordPieno = { ...o }; s.siluroCarico = sil ? 1 : 0; s.ordTasto = 0; }, id === 'tbf');
   await p.waitForTimeout(1500);
   await p.evaluate(v => window.__volo.impostaVisuale(v), process.env.VISTA || 'ala');
   await p.waitForTimeout(1000);
@@ -80,7 +80,7 @@ for (const id of elenco) {
   await p.keyboard.press('Digit3');
   for (let k = 0; k < 4; k++) { await p.waitForTimeout(100); await p.screenshot({ path: `${OUT}/${nome}-${id}-razzi-${k}.png` }); }
   const c = await conto();
-  ok(`${id}: dopo uno sgancio e una salva`, c.ord.b === 3 && c.ord.r === 6, JSON.stringify(c));
+  ok(`${id}: dopo uno sgancio e una salva`, (id === 'tbf' ? c.ord.b === 0 && c.ord.r === 2 : c.ord.b === 3 && c.ord.r === 6), JSON.stringify(c));
   await p.waitForTimeout(1500);
   await p.screenshot({ path: `${OUT}/${nome}-${id}-dopo.png` });
   await p.context().close();

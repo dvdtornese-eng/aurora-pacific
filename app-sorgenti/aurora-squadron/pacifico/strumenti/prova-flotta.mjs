@@ -32,7 +32,7 @@ for (const id of [flotta[0].id, flotta.find(m => m.eventi.some(e => e.nave)).id]
   }
   console.log('  eventi:', JSON.stringify(ev), 'scafo', a.nave.salute, 'esito', a.esito, 'a', (a.passo / 60).toFixed(0), 's');
   ok(improntaStato(a) === improntaStato(b), 'stessa partita, stessa impronta');
-  ok(ev.siluranti || ev.incursione, 'gli attaccanti arrivano');
+  ok(ev.siluranti || ev.tenaglia || ev.incursione, 'gli attaccanti arrivano');
   ok(!ev.siluranti || ev.finito || (sil && ev.siluro >= 1), `i siluri entrano in acqua (picco ${picco})`);
   ok(a.nave.salute < 100 || ev.siluro >= 1, 'senza difesa la portaerei viene colpita o almeno attaccata');
 }

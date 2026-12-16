@@ -634,9 +634,9 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         float creste = smoothstep(0.80 - 0.16 * tempesta, 0.97 - 0.1 * tempesta, altezza) * smoothstep(0.55 - 0.25 * tempesta, 0.9, 1.0 - mossa) * smoothstep(20.0, 40.0, prof) * (0.7 + 0.6 * tempesta);
         // (16/12) col vento forte la schiuma si stira in strisce lunghe nella direzione del mare (nastri bianchi, non puntini)
         vec2 dv = vec2(-0.6, 0.8), tv = vec2(0.8, 0.6);
-        float stri = texture2D(celle, vec2(dot(p, dv) / 420.0 - ora * 0.012, dot(p, tv) / 26.0)).r;
-        stri = smoothstep(0.62, 0.9, stri) * smoothstep(0.82, 0.98, altezza + 0.12 * cos(fase1)) * smoothstep(0.3, 0.8, tempesta) * smoothstep(20.0, 40.0, prof);
-        creste = max(creste, stri * 0.9);
+        float stri = texture2D(celle, vec2(dot(p, dv) / 1400.0 - ora * 0.012, dot(p, tv) / 60.0)).r;
+        stri = smoothstep(0.45, 0.7, stri) * (0.6 + 0.4 * smoothstep(0.4, 0.8, altezza + 0.15 * cos(fase1))) * smoothstep(0.2, 0.55, tempesta) * smoothstep(20.0, 40.0, prof);
+        creste = max(creste, stri * 1.1);
         col = mix(col, vec3(0.92, 0.95, 0.95) * (0.75 + 0.25 * luceSole), min(creste * 0.9, 0.95) / (1.0 + dist / (2500.0 + 2500.0 * tempesta)));
 
         gl_FragColor = vec4(atmFoschia(col, vMondo - cameraPosition, 1.0), 1.0);
