@@ -70,30 +70,52 @@ export const PORTAEREI = {
   cavi: [42, 54, 66, 78],                               // metri dal bordo di poppa lungo la pista
   vx: 0, vz: 0, w: 0,                                   // (regole 38) velocità della nave (m/s) e quanto gira (rad/s), messe da posaPortaerei
 };
-// (regole 38) la portaerei NAVIGA: un giro largo (raggio 1200 m) a 9 m/s (circa 17 nodi) attorno a un punto nella laguna, verso nord
-// (la prua gira a destra); 840 s per un giro. Parte dove stava ferma (x −1900, z −200, prua a
-// ovest, quindi si atterra da est, controvento: il vento nel gioco non c'è, ma sul ponte le velocità si sottraggono). La posizione è
-// una funzione del tempo di simulazione, così lo stesso volo rifà lo stesso mondo. PORTAEREI.x/z/psi sono sempre quelli dell'ultimo
-// `posaPortaerei`: la grafica e la fisica li leggono da lì
-export const VEL_NAVE = 9, RAGGIO_NAVE = 1200;
+// (regole 38, 56) la portaerei NAVIGA a 9 m/s (circa 17 nodi). Di solito fa un giro largo (raggio 1200 m, verso nord, la prua gira a
+// destra) attorno a un punto della laguna; quando il giocatore le si avvicina (meno di 3,5 km e sotto i 900 m sul ponte) o parte dal
+// ponte, si mette CONTROVENTO (con una virata di 1,1°/s al massimo) e ci resta 30 s dopo che lui se ne è andato. Poi torna sulla sua
+// pista circolare di 1200 m attorno a un punto della laguna (si piega verso l'interno se è fuori, verso l'esterno se è dentro). La posa (x, z, psi) è un piccolo stato della partita (`s.rotta`, naveIniziale),
+// non una funzione del tempo: un volo uguale rifà la stessa rotta. PORTAEREI.x/z/psi sono sempre quelli dell'ultimo `posaPortaerei`:
+// la grafica e la fisica li leggono da lì
+export const VEL_NAVE = 9, OMEGA_GIRO = 9 / 1200, OMEGA_MAX = 0.02, TIENI_VENTO = 1800;
+const CASA = { x: -1900, z: -1400, raggio: 1200 };
 const NAVE0 = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
-export function posaPortaerei(t) {
-  const w = -VEL_NAVE / RAGGIO_NAVE, p = NAVE0.psi + w * t;
-  PORTAEREI.psi = p;
-  PORTAEREI.x = NAVE0.x + (VEL_NAVE / w) * (cos(p) - cos(NAVE0.psi));
-  PORTAEREI.z = NAVE0.z - (VEL_NAVE / w) * (sen(p) - sen(NAVE0.psi));
-  PORTAEREI.vx = -VEL_NAVE * sen(p); PORTAEREI.vz = -VEL_NAVE * cos(p); PORTAEREI.w = w;
+export const naveIniziale = () => ({ x: NAVE0.x, z: NAVE0.z, psi: NAVE0.psi, w: 0, tieni: 0 });
+const giraAttorno = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+// (regole 56) il vento di una partita: `vx, vz` dove soffia (m/s), `forza`. Il seme 1 (il predefinito) è un vento da ovest di 4 m/s;
+// gli altri semi lo cambiano di direzione (da ovest, tra sudovest e nordovest) e di forza (3-9 m/s). Soffia sempre da ovest-ish:
+// la portaerei va verso ovest, lontano dall'atollo
+export function ventoDi(seme) {
+  if ((seme | 0) === 1) return { vx: 4, vz: 0, forza: 4 };
+  const h = k => { const x = Math.sin(((seme | 0) + k) * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const a = (h(1) - 0.5) * (140 * Math.PI / 180), forza = 3 + 6 * h(2);
+  return { vx: forza * cos(a), vz: forza * sen(a), forza };
 }
-// muove la nave al tempo t e rimette a posto la pista del ponte nel terreno `m`; restituisce la posa di prima
-export function muoviPortaerei(m, t) {
-  const prima = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
-  posaPortaerei(t);
-  const p = m.piste.find(q => q.ponte);
+export function posaPortaerei(nv, m) {
+  PORTAEREI.x = nv.x; PORTAEREI.z = nv.z; PORTAEREI.psi = nv.psi; PORTAEREI.w = nv.w;
+  PORTAEREI.vx = -VEL_NAVE * sen(nv.psi); PORTAEREI.vz = -VEL_NAVE * cos(nv.psi);
+  const p = m && m.piste.find(q => q.ponte);
   if (p) {
     const P = PORTAEREI, [ax, az] = naveInMondo(P.pista.a[0], P.pista.a[1]), [bx, bz] = naveInMondo(P.pista.b[0], P.pista.b[1]);
     p.ax = ax; p.az = az; p.bx = bx; p.bz = bz;
   }
-  return prima;
+}
+// un passo di dt secondi della rotta `nv`; `g` = {x, y, z} del giocatore
+export function avanzaNave(nv, vento, g, dt) {
+  const vicino = Math.hypot(g.x - nv.x, g.z - nv.z) < 3500 && g.y < PORTAEREI.quota + 900;
+  if (vicino) nv.tieni = TIENI_VENTO; else if (nv.tieni > 0) nv.tieni--;
+  const rx = nv.x - CASA.x, rz = nv.z - CASA.z, dCasa = Math.hypot(rx, rz);
+  let w;
+  if (nv.tieni > 0 && vento.forza > 0.5 && dCasa < CASA.raggio + 500) w = giraAttorno(Math.atan2(vento.vx, vento.vz) - nv.psi) / dt;
+  else {
+    // la pista circolare attorno al punto di casa: rotta voluta = la tangente (in senso orario visto dall'alto), piegata verso
+    // l'interno se la nave è più fuori del raggio e verso l'esterno se è più dentro; la virata segue con un anticipo (il giro di regime)
+    const th = Math.atan2(rz, rx), beta = Math.max(-1, Math.min(1, (dCasa - CASA.raggio) / 500)) * 0.8;
+    const fx = -sen(th) * cos(beta) - cos(th) * sen(beta), fz = cos(th) * cos(beta) - sen(th) * sen(beta);
+    w = -OMEGA_GIRO + 0.2 * giraAttorno(Math.atan2(-fx, -fz) - nv.psi);
+  }
+  w = Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, w));
+  nv.w = w; nv.psi += w * dt;
+  nv.x += -VEL_NAVE * sen(nv.psi) * dt; nv.z += -VEL_NAVE * cos(nv.psi) * dt;
 }
 // (regole 38) il punto (X, Z) della nave sta dentro il contorno dello scafo visto dall'alto? (interpolazione di `profilo`)
 export function dentroScafo(X, Z) {
@@ -285,7 +307,7 @@ export function creaMondo(seme = 1) {
     for (let k = 0; k < i.p.length; k += 2) { x0 = Math.min(x0, i.p[k]); x1 = Math.max(x1, i.p[k]); z0 = Math.min(z0, i.p[k + 1]); z1 = Math.max(z1, i.p[k + 1]); }
     i.box = { x0, x1, z0, z1 };
   }
-  posaPortaerei(0);   // ogni mondo nuovo parte con la nave dove stava
+  posaPortaerei(naveIniziale());   // ogni mondo nuovo parte con la nave dove stava
   const piste = [...PISTE_MIDWAY, base.pista, pistaPortaerei()];   // la quinta (indice 4) è la portaerei
   // il riquadro della pista nemica, per spianarla in quotaSuolo senza guardare tutte le piste ovunque
   const pn = base.pista, mb = pn.largo / 2 + 30;

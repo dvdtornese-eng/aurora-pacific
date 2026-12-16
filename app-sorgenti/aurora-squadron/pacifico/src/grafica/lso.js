@@ -100,6 +100,24 @@ export function creaLso(scena, terreno) {
   const matLuci = (size, att) => new THREE.PointsMaterial({ size, sizeAttenuation: att, map: mapLuci, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   const luciVicine = new THREE.Points(geoLuci, matLuci(1.1, true)), luciLontane = new THREE.Points(geoLuci, matLuci(6, false));
   for (const l of [luciVicine, luciLontane]) { l.visible = false; l.frustumCulled = false; l.renderOrder = 2; g.add(l); }
+  // (regole 56) la manica a vento sull'isola: un palo e quattro tronchi di cono arancio e bianchi. Punta dove va il vento (nelle
+  // coordinate della nave) e si abbassa col vento debole: orizzontale da 12 m/s, floscia a vento zero
+  const manica = new THREE.Group(); manica.position.set(31, Q + 36, 4); g.add(manica);
+  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 5), new THREE.MeshLambertMaterial({ color: 0x555555 }));
+  palo.position.y = -2; manica.add(palo);
+  const sacca = new THREE.Group(); manica.add(sacca);
+  for (let k = 0; k < 4; k++) {
+    const r0 = 0.55 - k * 0.1, r1 = r0 - 0.1;
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1.1, 8, 1, true), new THREE.MeshLambertMaterial({ color: k % 2 ? 0xf4f4f0 : 0xe8541c, side: THREE.DoubleSide }));
+    tr.rotation.z = Math.PI / 2; tr.position.x = 0.6 + k * 1.1; sacca.add(tr);
+  }
+  const posaManica = vento => {
+    const c = Math.cos(PORTAEREI.psi), s = Math.sin(PORTAEREI.psi), vx = vento ? vento.vx : 0, vz = vento ? vento.vz : 0;
+    const lx = vx * c - vz * s, lz = vx * s + vz * c, f = vento ? vento.forza : 0;
+    if (f > 0.2) manica.rotation.y = Math.atan2(-lz, lx);
+    sacca.rotation.z = -(1 - Math.min(1, f / 12)) * Math.PI / 2;
+  };
+  posaManica(null);
   scena.add(g);
 
   // (16/12) la navetta e la guida della catapulta, solo nei filmati d'operazione (filmati.js): fuori dal gruppo `g`, che nei
@@ -176,6 +194,7 @@ export function creaLso(scena, terreno) {
       luciVicine.visible = luciLontane.visible = forza > 0;
       luciVicine.material.opacity = forza; luciLontane.material.opacity = forza * 0.85;
       seguiNave();
+      posaManica(s && s.vento);
       // le luci grandi almeno ~12 px da lontano: dim = max(dim in metri, distanza × 0.015)
       lente.getWorldPosition(v);
       const dist = camera.position.distanceTo(v), min = clamp(dist * 0.014, 0, 14);

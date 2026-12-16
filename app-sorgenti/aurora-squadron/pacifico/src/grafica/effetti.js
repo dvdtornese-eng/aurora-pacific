@@ -188,7 +188,8 @@ function creaParticelle(scena, max, additivo, ordine, soleDir, lume) {
       if (t < 0) continue;                       // non ancora nata (ritardo)
       const att = Math.exp(-F[i * 4 + 1] * dt);
       V[i * 3] *= att; V[i * 3 + 1] = V[i * 3 + 1] * att - F[i * 4] * dt; V[i * 3 + 2] *= att;
-      P[i * 3] += V[i * 3] * dt; P[i * 3 + 1] += V[i * 3 + 1] * dt; P[i * 3 + 2] += V[i * 3 + 2] * dt;
+      const kv = 0.5 + Math.min(1, P[i * 3 + 1] / 150) * 0.5;
+      P[i * 3] += (V[i * 3] + VENTO_ARIA.x * kv) * dt; P[i * 3 + 1] += V[i * 3 + 1] * dt; P[i * 3 + 2] += (V[i * 3 + 2] + VENTO_ARIA.z * kv) * dt;
       F[i * 4 + 2] += F[i * 4 + 3] * dt;
       const f = t / vita, cf = Math.min(1, f * 3);
       Ce[m * 4] = P[i * 3]; Ce[m * 4 + 1] = P[i * 3 + 1]; Ce[m * 4 + 2] = P[i * 3 + 2];
@@ -226,6 +227,8 @@ const intorno = r => (Math.random() - 0.5) * 2 * r;
 
 // soleDir: verso il sole (lo stesso vettore che muove il meteo); lume: vedi splendore() in grafica/schermo.js;
 // camera: per la distanza degli scoppi (da lontano meno particelle)
+// (regole 56) il vento sull'aria: scena.js lo imposta a ogni fotogramma (m/s, x e z del mondo); il fumo ne è portato, di più in alto
+export const VENTO_ARIA = { x: 0, z: 0 };
 export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume = 1, camera = null) {
   const tanti = q.ombre >= 2048 ? 1 : q.piante > 1000 ? 0.75 : 0.5;     // meno particelle sui telefoni deboli
   const fumo = creaParticelle(scena, Math.round(1100 * tanti), false, 3, soleDir, lume);
@@ -535,7 +538,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // (10/12, trailer) una nave che brucia nel trailer: lingue di fuoco più grandi e una colonna di fumo nero che sale
   // per un centinaio di metri e si piega col vento (sempre dalla stessa parte), invece dei pennacchi da 15 m del gioco.
   // Davide (analisi): «la portaerei che brucia al titolo» deve leggersi da lontano
-  const VENTO_FUMO = [3.2, 0, 1.4];
+  const VENTO_FUMO = [0, 0, 0];   // (regole 56) il resto lo fa VENTO_ARIA
   function rogoCinema(x, y, z, forza) {
     // con la riserva quasi piena (telefoni: 450 particelle) meno fiamme e meno fumo, ma la colonna resta
     const lontano = distanza(x, y, z) > 3500, pieno = fiamme.quanti() > fiamme.max * 0.75;

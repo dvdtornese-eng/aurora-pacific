@@ -31,7 +31,7 @@ import { caricaNuvole, creaNuvoleVere } from './grafica/nuvole.js';
 import { cuociLontane } from './grafica/sagome.js';
 import { VENTO } from './grafica/foglie.js';
 import { STRATO_OMBRE } from './grafica/ritaglio.js';
-import { creaEffetti } from './grafica/effetti.js';
+import { creaEffetti, VENTO_ARIA } from './grafica/effetti.js';
 import { creaOrdigni } from './grafica/ordigni.js';
 import { creaRullaggio } from './grafica/rullaggio.js';
 import { creaLso } from './grafica/lso.js';
@@ -1303,6 +1303,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     condensaGiocatore(tempo, fermo);
     // (16/12) danni del proprio aereo: fori (solo dove l'aereo si vede), olio sul parabrezza (solo dalla cabina)
     if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0); }   // l'olio è sul parabrezza: solo dalla cabina
+    if (s.vento) { VENTO_ARIA.x = s.vento.vx; VENTO_ARIA.z = s.vento.vz; }
     effetti.aggiorna(dt, vista);
     fx.aggiorna(dt);
     // (10/12) in vetrina niente righe del vento: l'aereo del menu sta fermo nel cielo, le righe che passano sembravano graffi

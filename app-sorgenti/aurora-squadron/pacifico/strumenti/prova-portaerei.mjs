@@ -116,5 +116,22 @@ function appontaggio(nome, oltre, opzioni = {}) {
   const f = () => { const { s, g } = parti(1400, 0, 66); for (let i = 0; i < 1800; i++) vai(s, s.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(s, g, 0.0612, 66)); return improntaStato(s); };
   ok(f() === f(), 'impronta uguale');
 }
+{
+  console.log('5. il vento: la nave si mette controvento, la deriva e la velocità sul ponte');
+  const s = nuovaPartita(1);
+  ok(s.vento && s.vento.forza === 4 && s.vento.vx === 4, `vento di partenza da ovest 4 m/s (${s.vento.vx},${s.vento.vz})`);
+  // il giocatore sta vicino alla nave: dopo un po' la prua guarda il vento (da dove soffia)
+  s.vento = { vx: 4.2, vz: 4.2, forza: 5.94 };   // soffia verso sudest: viene da nordovest
+  s.pos[0] = PORTAEREI.x + 1500; s.pos[2] = PORTAEREI.z; s.pos[1] = 400;
+  for (let i = 0; i < 60 * 150; i++) { s.pos[0] = PORTAEREI.x + 1500; s.pos[1] = 400; s.pos[2] = PORTAEREI.z; vai(s, { sx: 0, sy: 0, b: 0 }); }
+  const prua = [-sen(PORTAEREI.psi), -cos(PORTAEREI.psi)];
+  const contro = -(prua[0] * s.vento.vx + prua[1] * s.vento.vz) / s.vento.forza;
+  ok(contro > 0.97, `la prua è controvento (coseno ${contro.toFixed(3)})`);
+  // la deriva: in volo l'aereo è portato dal vento
+  const t = nuovaPartita(1);
+  t.vento = { vx: 0, vz: 10, forza: 10 }; metti(t, 0, 800, 0, 1, 0, 80);
+  const z0 = t.pos[2]; for (let i = 0; i < 60; i++) vai(t, { sx: 0, sy: 0, b: 0 });
+  ok(t.pos[2] - z0 > 7, `1 s di vento a 10 m/s sposta l'aereo di ${(t.pos[2] - z0).toFixed(1)} m`);
+}
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

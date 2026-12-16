@@ -13,7 +13,7 @@
 // Assi: x a destra, y in alto, z verso chi guarda. L'aereo, senza rotazione, punta verso −z (come in three.js).
 
 import { sen, cos, clamp, rng, impronta, GRADI } from './numeri.js';
-import { creaMondo, semeTeatro, quotaSolida, quotaSuolo, AREA, ARENA, PORTAEREI, muoviPortaerei } from './mondo.js';
+import { creaMondo, semeTeatro, quotaSolida, quotaSuolo, AREA, ARENA, PORTAEREI, posaPortaerei, avanzaNave, naveIniziale, ventoDi } from './mondo.js';
 import { PISTA, ASSETTO, ASSETTO_RISERVA, incidenza, lineaPista, valutaTocco, dentroZona, sullaPista, lungoPista, erroreLso } from './pista.js';
 import { leggiOrdine } from './gregari.js';
 import { creaNemici, passoNemici, colpoContro, inMira, improntaNemici, perdiAggancio, NEMICI } from './nemici.js';
@@ -211,6 +211,8 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
     // (regole 37) la portaerei: cavo = quale cavo d'arresto tiene l'aereo (0 nessuno), cavoFreno la sua frenata in m/s², cata 1 = la catapulta
     // lo sta lanciando; lso* i richiami del segnalatore (solo radio: non contano per l'impronta)
     cavo: 0, cavoFreno: 0, cata: 0, bolter: 0, lsoPasso: -1e9, lsoTipo: '',
+    // (regole 56) il vento della partita (dove soffia, m/s) e la rotta della portaerei (si mette controvento quando serve)
+    vento: lezione ? { vx: 0, vz: 0, forza: 0 } : ventoDi(seme), rotta: naveIniziale(),   // la scuola di volo è senza vento
   };
   s.pos[1] = lezione ? lezione.quota : arena ? arena.quota : REGOLE.quotaPartenza;
   s.qv = s.q.slice(); s.rol = 0;
@@ -317,10 +319,13 @@ function componi(s) {
   s.bancata = sen(a) + 0;
 }
 
-// (regole 38) la portaerei naviga: a ogni passo si rimette dove sta al tempo del volo (mondo.js, `muoviPortaerei`). Un aereo che rulla
+// (regole 38, 56) la portaerei naviga: a ogni passo avanza lungo la sua rotta (mondo.js, `avanzaNave`). Un aereo che rulla
 // sul ponte (fermo, in corsa, sotto il cavo) si muove con la nave come un corpo solo: posizione e rotta girano con lei
 function portaereiAvanti(s) {
-  const prima = muoviPortaerei(s.terreno, s.passo * PASSO);
+  posaPortaerei(s.rotta, s.terreno);                          // la posa di questa partita (altre partite possono aver mosso il globale)
+  const prima = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
+  avanzaNave(s.rotta, s.vento, { x: s.pos[0], y: s.pos[1], z: s.pos[2] }, PASSO);
+  posaPortaerei(s.rotta, s.terreno);
   if (!s.rulla || !s.terreno.piste[s.pistaTerra].ponte) return;
   const dp = PORTAEREI.psi - prima.psi, c0 = cos(prima.psi), n0 = sen(prima.psi);
   const ex = s.pos[0] - prima.x, ez = s.pos[2] - prima.z;
@@ -504,7 +509,8 @@ export function passo(s, cmd) {
       s.dir[0] *= lo; s.dir[2] *= lo; s.dir[1] = -m;
     }
   }
-  s.pos[0] += s.dir[0] * s.vel * dt; s.pos[1] += s.dir[1] * s.vel * dt; s.pos[2] += s.dir[2] * s.vel * dt;
+  // (regole 56) l'aereo vola dentro l'aria, e l'aria si muove: il vento lo porta (deriva)
+  s.pos[0] += (s.dir[0] * s.vel + s.vento.vx) * dt; s.pos[1] += s.dir[1] * s.vel * dt; s.pos[2] += (s.dir[2] * s.vel + s.vento.vz) * dt;
 
   limiti(s, P);
 
@@ -644,11 +650,12 @@ function tocca(s, b, solido) {
   const lf = Math.sqrt(fx * fx + fz * fz); fx /= lf; fz /= lf;
   const vh = s.vel * Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]);   // a terra conta la sola velocità orizzontale
   s.rulla = 1; s.pistaTerra = i; s.carrelloMan = 0; s.riarmo = 0;
-  s.vel = vh;
-  // (regole 38) sul ponte in moto la corsa si conta rispetto al ponte: la velocità della nave si toglie
-  if (s.terreno.piste[i].ponte) {
-    const hl = Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]) || 1;
-    s.vel = Math.max(0, vh * (s.dir[0] * fx + s.dir[2] * fz) / hl - (PORTAEREI.vx * fx + PORTAEREI.vz * fz));
+  // (regole 38, 56) a terra conta la velocità rispetto al suolo, o al ponte che si muove: quella dell'aria più il vento, meno la nave
+  {
+    const hl = Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]) || 1, W = s.vento;
+    let gv = vh * (s.dir[0] * fx + s.dir[2] * fz) / hl + (W.vx * fx + W.vz * fz);
+    if (s.terreno.piste[i].ponte) gv -= PORTAEREI.vx * fx + PORTAEREI.vz * fz;
+    s.vel = Math.max(0, gv);
   }
   s.dir[0] = fx; s.dir[1] = 0; s.dir[2] = fz;
   qDaDirezione(fx, fz, s.q); qDaDirezione(fx, fz, s.qv); s.rol = 0; s.bancata = 0;
@@ -704,13 +711,15 @@ function passoRulla(s, cmd) {
   // l'assetto voluto: coda giù da fermi, su in corsa (in mezzo dolce), ruotato per il decollo
   const k = clamp((v - PISTA.vCodaGiu) / (PISTA.vCodaSu - PISTA.vCodaGiu), 0, 1), coda = k * k * (3 - 2 * k);
   let fiT = A.triciclo ? A.riposo : A.riposo + (A.corsa - A.riposo) * coda;
-  const ruotato = turbo && (v >= PISTA.velStaccoAuto || (sy > 0.2 && v >= PISTA.velStacco));
+  // (regole 56) le ali sentono la velocità rispetto all'aria: quella al suolo più il vento di prua (sul ponte, quello che passa sul ponte)
+  const testa = -((s.vento.vx - (pista.ponte ? PORTAEREI.vx : 0)) * fx + (s.vento.vz - (pista.ponte ? PORTAEREI.vz : 0)) * fz), vA = Math.max(0, v + testa);
+  const ruotato = turbo && (vA >= PISTA.velStaccoAuto || (sy > 0.2 && vA >= PISTA.velStacco));
   if (ruotato) fiT = A.ruota + 0.03 * Math.max(0, sy);
   else if (turbo || v < PISTA.vCodaSu) fiT += sy * PISTA.stickAssetto * coda;   // all'atterraggio veloce lo stick non rialza il muso
   // la portanza: col quadrato della velocità e con l'assetto (da zero, 0,1 rad sotto la corsa, a 1 nell'assetto di decollo).
   // Senza manetta il pilota tiene l'aereo giù: non lascia che le ali reggano più di 0,6 volte il peso (un tocco veloce col
   // muso alto non fa ripartire l'aereo: lo abbassa)
-  const zero = Math.min(A.corsa, A.riposo) - 0.1, q2 = (v / PISTA.velPorta) * (v / PISTA.velPorta);
+  const zero = Math.min(A.corsa, A.riposo) - 0.1, q2 = (vA / PISTA.velPorta) * (vA / PISTA.velPorta);
   if (!turbo && q2 > PISTA.tieniGiu) fiT = Math.min(fiT, zero + PISTA.tieniGiu / q2 * (A.ruota - zero));
   const lo = assettoMin(A), hi = assettoMax(A);
   fiT = clamp(fiT, lo, hi);
@@ -836,9 +845,10 @@ function passoLso(s) {
 // avanti e in su) e il muso nell'assetto che aveva a terra. Col turbo è un decollo: per 6 s la cabrata resta dolce (s.salita)
 function stacca(s, turbo) {
   let v = s.vel, fx = s.dir[0], fz = s.dir[2];
-  // (regole 38) dal ponte in moto si parte con la velocità della nave in più: la rotta e la velocità tornano quelle del mondo
-  if (s.terreno.piste[s.pistaTerra] && s.terreno.piste[s.pistaTerra].ponte) {
-    fx = fx * v + PORTAEREI.vx; fz = fz * v + PORTAEREI.vz;
+  // (regole 38, 56) dalla pista si parte con la velocità rispetto all'aria: quella al suolo (più la nave, se è il ponte) meno il vento
+  {
+    const W = s.vento, ponte = s.terreno.piste[s.pistaTerra] && s.terreno.piste[s.pistaTerra].ponte;
+    fx = fx * v + (ponte ? PORTAEREI.vx : 0) - W.vx; fz = fz * v + (ponte ? PORTAEREI.vz : 0) - W.vz;
     v = Math.sqrt(fx * fx + fz * fz) || 1; fx /= v; fz /= v;
     s.dir[0] = fx; s.dir[2] = fz; s.vel = v;
   }
