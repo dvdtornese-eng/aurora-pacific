@@ -104,6 +104,18 @@ export function creaLso(scena, terreno) {
   const matLuci = (size, att) => new THREE.PointsMaterial({ size, sizeAttenuation: att, map: mapLuci, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   const luciVicine = new THREE.Points(geoLuci, matLuci(1.1, true)), luciLontane = new THREE.Points(geoLuci, matLuci(6, false));
   for (const l of [luciVicine, luciLontane]) { l.visible = false; l.frustumCulled = false; l.renderOrder = 2; g.add(l); }
+  // (regole 65) la barricata: una rete tesa di traverso al ponte tra due montanti, a PISTA.barricata metri da poppa. Si alza solo
+  // quando l'aereo ha un guasto (gancio o carrello), si abbassa quando non serve
+  const barricata = new THREE.Group(); barricata.visible = false; g.add(barricata);
+  {
+    const d = PISTA.barricata, cx = aX + ux * d, cz = aZ + uz * d, m = pista.largo / 2 + 1.5, alt = 4.6, pts = [];
+    const P = (k, y) => [cx + perpX * k, Q + y, cz + perpZ * k];
+    pts.push(...P(-m, 0), ...P(-m, alt), ...P(m, 0), ...P(m, alt), ...P(-m, alt), ...P(m, alt));
+    for (let k = -m; k <= m + 0.01; k += 1.2) pts.push(...P(k, 0.3), ...P(k, alt));
+    for (let y = 0.8; y < alt; y += 0.9) pts.push(...P(-m, y), ...P(m, y));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    barricata.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xf2e6c8 })));
+  }
   // (regole 56) la manica a vento sull'isola: un palo e quattro tronchi di cono arancio e bianchi. Punta dove va il vento (nelle
   // coordinate della nave) e si abbassa col vento debole: orizzontale da 12 m/s, floscia a vento zero
   const manica = new THREE.Group(); manica.position.set(31, Q + 36, 4); g.add(manica);
@@ -200,6 +212,7 @@ export function creaLso(scena, terreno) {
       luciVicine.material.opacity = forza; luciLontane.material.opacity = forza * 0.85;
       seguiNave();
       posaManica(s && s.vento);
+      barricata.visible = !!(s && s.guasto);
       // le luci grandi almeno ~12 px da lontano: dim = max(dim in metri, distanza × 0.015)
       lente.getWorldPosition(v);
       const dist = camera.position.distanceTo(v), min = clamp(dist * 0.014, 0, 14);

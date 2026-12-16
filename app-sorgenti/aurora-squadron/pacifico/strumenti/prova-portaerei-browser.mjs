@@ -144,6 +144,15 @@ const ruote = 1.5;
   });
   await p.waitForTimeout(700); await foto('manica-a-vento');
   await p.evaluate(() => window.__scena.cinepresa(null));
+  // (regole 65) la barricata alzata per un guasto (gancio che non scende): rete di traverso al ponte, vista da poppa
+  await p.evaluate(() => { window.__volo.partita().guasto = 1; });
+  await p.evaluate(() => {
+    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
+    const [cx, cz] = al(-6, 170), [tx, tz] = al(-9, 20);
+    S.cinepresa({ pos: [cx, N.q + 14, cz], mira: [tx, N.q + 3, tz], fov: 45 });
+  });
+  await p.waitForTimeout(1200); await foto('barricata');
+  await p.evaluate(() => { window.__volo.partita().guasto = 0; window.__scena.cinepresa(null); });
   // (regole 63) il mare mosso: vento forte, la nave beccheggia; foto del ponte di lato da 120 m, e di notte l'LSO con la palla
   await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 9, vz: 0, forza: 9 }; });
   await p.waitForTimeout(2500);

@@ -73,6 +73,9 @@ export const PISTA = {
   // (regole 37) la portaerei: gancio d'arresto, cavi, catapulta e segnalatore (LSO)
   gancio: 5,             // m: il gancio sta dietro le ruote principali
   cavoStop: [55, 60, 66, 72], // m: in quanto spazio il cavo 1, 2, 3, 4 ferma l'aereo (decelerazione costante v²/2d: da 50 m/s circa 23 m/s²)
+  barricata: 122,        // m dal bordo di poppa (lungo la pista): la rete d'emergenza, alzata quando il gancio o il carrello non vanno
+  barricataVel: 80,      // m/s sul ponte: oltre, la rete cede (si va a sbattere o si riparte)
+  barricataStop: 45,     // m: in quanto spazio la rete ferma l'aereo (da 70 m/s sono 5,5 g: duro, ma si scende)
   bolterDopo: 6,         // m oltre l'ultimo cavo, senza averlo preso: «bolter», si riparte a tutta manetta
   cata: 30,              // m/s² in più dalla catapulta (si parte da fermi col turbo sul ponte)
   cataVel: 56,           // m/s: velocità di lancio, poi la catapulta molla e restano le ali
@@ -172,7 +175,7 @@ export function valutaTocco(piste, x, z, muso, dir, vel, b, esito) {
   if (Math.abs((muso[0] * r[1] + muso[2] * r[2]) / lm) < PISTA.allineaTocco) return 0;
   if (Math.abs(b) > PISTA.bancataMax) return 0;
   if (muso[1] < PISTA.muso[0] || muso[1] > PISTA.muso[1]) return 0;
-  const discesa = Math.max(0, -dir[1] * vel);
+  const discesa = Math.max(0, -dir[1] * vel + (piste[i].vy || 0));   // (regole 63) un ponte che sale fa scendere l'aereo più in fretta, rispetto a lui
   if (discesa > PISTA.discesaMax) return 0;
   esito[0] = i; esito[1] = discesa;
   return discesa >= PISTA.discesaDura ? 2 : 1;
