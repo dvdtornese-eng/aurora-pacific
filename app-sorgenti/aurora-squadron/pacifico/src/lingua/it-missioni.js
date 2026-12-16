@@ -2,6 +2,13 @@
 // Copre sim/missioni-dati.js (nomi, luoghi, testi, assi), sim/missioni.js (capitoli, obiettivi, stelle, righe dell'HUD),
 // sim/mondo.js (teatri, etichette) e sim/gregari.js (ordini). Verificato con la prova su tutte le 100 missioni.
 export default {
+  'Keep your distance, my pilots. Kage will take him alone.': "State alla larga, miei piloti. Kage se la vede da solo con lui.",
+  'Hoshi flies alone now. Clear the sky, all of you.': "Hoshi vola da solo ora. Liberate il cielo, tutti.",
+  'Stay clear, boys. The Americans on my deck are mine alone.': "State fuori, ragazzi. Gli americani sul mio ponte sono solo miei.",
+  'Wingmen, hold off. White wing flies alone today.': "Gregari, fermi. Oggi l'ala bianca vola da sola.",
+  'Black Tails, stand back. This duel belongs to Ryu.': "Black Tails, indietro. Questo duello è di Ryu.",
+  "Fall back, all of you. The Admiral's wingman fights alone.": "Indietro, tutti. Il gregario dell'ammiraglio combatte da solo.",
+  'Shiro, orange wing. Count your bullets, American; I count my kills.': "Shiro, ala arancione. Conta i tuoi proiettili, americano: io conto le mie vittorie.",
   // ---- i capitoli (le dieci operazioni) ----
   'DAWN PATROL': "ALBA DI RONDA",
   'June 1942. The Japanese fleet is somewhere north-west of Midway. First patrols, first contacts.': "Giugno 1942. La flotta giapponese è da qualche parte a nord-ovest di Midway. Prime pattuglie, primi contatti.",

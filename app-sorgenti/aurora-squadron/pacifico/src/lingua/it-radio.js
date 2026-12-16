@@ -2,6 +2,10 @@
 // Radio di bordo (radio.js), apertura (didascalie, caricamento), ordini ai gregari. Le righe «giapponesi» sono le stesse frasi
 // passate da veste() in lato.js (Sakura, AIRBASE, Betty, Grumman…): la radio dalla parte del Giappone.
 export default {
+  "Bait going in. Come down out of the sun!": "Io faccio da esca. Scendete dal sole!",
+  "I am the bait. Hit him from above!": "Sono l'esca. Colpitelo dall'alto!",
+  "I am hit! Help me, he is on me!": "Sono colpito! Aiutatemi, ce l'ho addosso!",
+  "Under attack! Somebody cover me!": "Sotto attacco! Qualcuno mi copra!",
   'Bombers inbound from the east, angels two!': 'Bombardieri da est, angels two!',
   'Bombers over the reef. Break them up!': 'Bombardieri sulla barriera. Spezzateli!',
   'Bombers eleven o\'clock low, heading for the island!': 'Bombardieri alle undici, bassi, verso l\'isola!',

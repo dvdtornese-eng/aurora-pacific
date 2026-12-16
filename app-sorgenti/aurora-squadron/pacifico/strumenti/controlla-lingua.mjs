@@ -35,7 +35,7 @@ try {
   const { MISSIONI, SOPRAVVIVENZA, CAPITOLI } = await import(path.join(PAC, 'src/sim/missioni.js'));
   for (const m of [...MISSIONI, SOPRAVVIVENZA]) {
     guarda(m.nome, `missione ${m.id}`); guarda(m.testo, `missione ${m.id}`); guarda(m.zona?.luogo, `missione ${m.id}`);
-    if (m.asso) { guarda(m.asso.nome, `asso ${m.id}`); guarda(m.asso.frase, `asso ${m.id}`); guarda(m.asso.perso, `asso ${m.id}`); }
+    if (m.asso) { guarda(m.asso.nome, `asso ${m.id}`); guarda(m.asso.frase, `asso ${m.id}`); guarda(m.asso.perso, `asso ${m.id}`); guarda(m.asso.sfida, `asso ${m.id}`); }
   }
   for (const c of CAPITOLI || []) guarda(c.nome, 'capitolo');
 } catch (e) { console.log('(missioni non lette: ' + e.message.split('\n')[0] + ')'); }

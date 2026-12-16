@@ -1,5 +1,17 @@
 // Dizionario inglese → italiano (varie). Chiave = frase inglese com'è nel codice; `{}` = pezzo variabile.
 export default {
+  // nomi di risorse e licenze (crediti): restano com'è
+  "Aurora Squadron: Pacific 1942": "Aurora Squadron: Pacific 1942",
+  "CC BY 4.0": "CC BY 4.0",
+  "Volcano terrain": "Volcano terrain",
+  "USS Indianapolis": "USS Indianapolis",
+  "Sketchfab Standard": "Sketchfab Standard",
+  "Island Tree 01": "Island Tree 01",
+  "Pixabay Content License": "Pixabay Content License",
+  "Apache License 2.0": "Apache License 2.0",
+  "incompetech.com": "incompetech.com",
+  "Creative Commons: By Attribution 4.0": "Creative Commons: By Attribution 4.0",
+  "dev": "dev",
   // ---- kill cam e filmati d'operazione ----
   'SHIP SUNK': 'NAVE AFFONDATA',
   'CARRIER SUNK': 'PORTAEREI AFFONDATA',

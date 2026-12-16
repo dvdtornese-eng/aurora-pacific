@@ -2,6 +2,8 @@
 // Copre index.html (menu, schede, fogli, comandi, impostazioni, crediti) e i piccoli moduli dell'interfaccia
 // (replay-cam, foto, killcam, filmati, preferiti, nuovo-pilota, navigazione).
 export default {
+  "Radio volume": "Volume radio",
+  "static and squelch of the radio lines": "fruscio e squelch delle comunicazioni radio",
   "Not during a flight: change the language from the main menu": "Non durante il volo: cambia la lingua dal menu principale",
   "NEXT ▶": "AVANTI ▶",
   // ---- clic per volare, HUD, pulsanti a schermo ----
