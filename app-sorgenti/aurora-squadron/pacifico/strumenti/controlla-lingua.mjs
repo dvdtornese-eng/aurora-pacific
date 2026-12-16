@@ -38,6 +38,11 @@ try {
     if (m.asso) { guarda(m.asso.nome, `asso ${m.id}`); guarda(m.asso.frase, `asso ${m.id}`); guarda(m.asso.perso, `asso ${m.id}`); guarda(m.asso.sfida, `asso ${m.id}`); }
   }
   for (const c of CAPITOLI || []) guarda(c.nome, 'capitolo');
+  // le stesse cento missioni dalla parte del Giappone (missioni-lato.js riscrive nome, testo e luogo)
+  const { applicaLato } = await import(path.join(PAC, 'src/missioni-lato.js'));
+  applicaLato(true);
+  for (const m of MISSIONI) { guarda(m.nome, `missione ${m.id} (Giappone)`); guarda(m.testo, `missione ${m.id} (Giappone)`); guarda(m.zona?.luogo, `missione ${m.id} (Giappone)`); }
+  applicaLato(false);
 } catch (e) { console.log('(missioni non lette: ' + e.message.split('\n')[0] + ')'); }
 
 // 3. la radio: le coppie ['CHI', 'frase'] di radio.js
