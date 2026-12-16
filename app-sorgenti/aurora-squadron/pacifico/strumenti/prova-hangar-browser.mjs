@@ -46,6 +46,15 @@ const port = srv.address().port;
 let errori = 0;
 const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+// clic su una voce del carico e attesa che risulti scelta: sulla macchina carica (due prove insieme) il primo clic può cadere
+// mentre il foglio si ridisegna e va perso, e il carico scelto resta quello di base (causa dell'intermittenza, 16/12)
+async function scegli(p, sel) {
+  for (let i = 0; i < 4; i++) {
+    await p.click(sel);
+    try { await p.waitForFunction(q => document.querySelector(q)?.classList.contains('scelta'), sel, { timeout: 1500 }); return; } catch { await p.waitForTimeout(300); }
+  }
+  console.error('clic perso su', sel);
+}
 const attendi = ms => new Promise(r => setTimeout(r, ms));
 
 async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
@@ -98,13 +107,13 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.click('#g-carico');
   await p.waitForTimeout(600);
   await p.screenshot({ path: `${OUT}/${nome}-2-loadout-armi.png` });
-  await p.click('.c-voce[data-gruppo="aria"][data-id="r8"]');
-  await p.click('.c-voce[data-gruppo="attacco"][data-id="heavy"]');
+  await scegli(p, '.c-voce[data-gruppo="aria"][data-id="r8"]');
+  await scegli(p, '.c-voce[data-gruppo="attacco"][data-id="heavy"]');
   await p.click('#linguette [data-scheda="nastro"]'); await p.waitForTimeout(300);
-  await p.click('.c-voce[data-gruppo="nastro"][data-id="tracer"]');
+  await scegli(p, '.c-voce[data-gruppo="nastro"][data-id="tracer"]');
   await p.screenshot({ path: `${OUT}/${nome}-3-loadout-nastro.png` });
   await p.click('#linguette [data-scheda="pilota"]'); await p.waitForTimeout(300);
-  await p.click('.c-voce[data-gruppo="pilota"][data-id="moreno"]');
+  await scegli(p, '.c-voce[data-gruppo="pilota"][data-id="moreno"]');
   await p.screenshot({ path: `${OUT}/${nome}-4-loadout-pilota.png` });
   await p.click('#c-fatto'); await p.waitForTimeout(500);
   ok('dopo DONE si torna all\'hangar con il carico nuovo', /8 HVAR ROCKETS · ALL TRACERS · LT. RAY MORENO/.test(await p.textContent('#g-carico-t')), await p.textContent('#g-carico-t'));

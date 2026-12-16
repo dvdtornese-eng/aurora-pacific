@@ -2,7 +2,8 @@
 export default {
   "Flagship bomber inbound with heavy escort. Bring it down!": "Flaggschiff-Bomber im Anflug mit starker Eskorte. Holt ihn runter!",
   "Flagship down! Outstanding, Red Leader!": "Flaggschiff abgeschossen! Hervorragend, Red Leader!",
-  "Enemy battleship in the lagoon! Heavy flak, stay low and hit her with bombs!": "Feindliches Schlachtschiff in der Lagune! Schwere Flak: bleib tief und triff es mit Bomben!",
+  "Battleship Kirishima in the lagoon! Heavy flak, stay low and hit her with bombs!": "Schlachtschiff Kirishima in der Lagune! Schwere Flak: bleib tief und triff es mit Bomben!",
+  "Battleship North Carolina in the lagoon! Heavy flak, stay low and hit her with bombs!": "Schlachtschiff North Carolina in der Lagune! Schwere Flak: bleib tief und triff es mit Bomben!",
   "Damage control has patched our hull.": "Die Schadenskontrolle hat den Rumpf abgedichtet.",
   "Special ammo loaded: extra rockets and bombs.": "Spezialmunition geladen: zusätzliche Raketen und Bomben.",
   "Another fighter is joining your wing.": "Ein weiterer Jäger schließt sich deinem Flügel an.",

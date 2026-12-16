@@ -211,7 +211,7 @@ function esplodi(s, x, y, z, R, danno) {
     const dx = a.x - x, dy = a.y - y, dz = a.z - z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), q = cala(d, R, danno);
     if (q <= 0) continue;
     danneggia(a, q); a.colpitoAl = s.passo; r.terra = true;
-    if (a.salute <= 0) { a.vivo = 0; a.distruttoAl = s.passo; s.distruttiTerra++; s.eventi.push('distrutto'); s.lampi.push({ tipo: 'esplosione', x: a.x, y: a.y, z: a.z }); }
+    if (a.salute <= 0) { a.vivo = 0; a.distruttoAl = s.passo; s.distruttiTerra++; s.distruttiAerei = (s.distruttiAerei | 0) + 1; s.eventi.push('distrutto'); s.lampi.push({ tipo: 'esplosione', x: a.x, y: a.y, z: a.z }); }
   }
   for (const m of s.mezzi) {
     if (!m.vivo || amica(m.squadra)) continue;

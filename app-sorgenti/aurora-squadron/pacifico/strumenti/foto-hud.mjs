@@ -76,6 +76,10 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.evaluate(() => { window.__volo.radio([['RED TWO', 'Bogeys at your 2 o\'clock, Leader. Ships ahead.', true], ['RED THREE', 'Red Three in position. Ready when you are.', false], ['CIC', 'Convoy sighted, bearing 090.', false]]); });
   await p.waitForTimeout(1200);
   await foto(p, nome, process.env.ETICHETTA || 'hud');
+  // gli avvisi: poco carburante, poche munizioni, salute bassa
+  await p.evaluate(() => { const s = window.__volo.partita(); s.carb = 0.12; s.cartucce = 40; s.salute = Math.min(s.salute, 28); s.invulnerabileFino = 1e9; });
+  await p.waitForTimeout(900);
+  await foto(p, nome, (process.env.ETICHETTA || 'hud') + '-avvisi');
   // un nemico fuori vista: l'aereo gira di 90° e la freccia di bordo con tipo e distanza si accende
   await p.evaluate(() => document.getElementById('mappa-tocco').click()); await p.waitForTimeout(900);
   await foto(p, nome, (process.env.ETICHETTA || 'hud') + '-mappa');

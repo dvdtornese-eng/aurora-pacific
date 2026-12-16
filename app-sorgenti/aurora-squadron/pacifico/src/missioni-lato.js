@@ -49,10 +49,12 @@ const ASSI_USA = {
 // (regole 89) cinque missioni «storiche» del lato giapponese: stesse caselle e stessi obiettivi (la sim non cambia), ma con un nome,
 // un luogo e un ordine propri, scritti sulla guerra vista da Rabaul e dalle isole del sud
 const SPECIALI = {
-  op4m6: { nome: 'STOP THE LANDING', luogo: 'TENARU BEACH, EASTERN ISLAND', testo: m => `American transports are putting Marines ashore at dawn. Sink ${m.obiettivi.find(o => o.tipo === 'sbarco').n} landing craft before they reach the sand: once the Marines are ashore, the airfield falls.` },
-  op6m2: { nome: 'HENDERSON FIELD', luogo: 'HENDERSON FIELD, SOUTHEAST ISLAND', testo: m => `The American fighters that hunt our convoys take off from Henderson Field. Burn ${m.obiettivi.find(o => o.tipo === 'terra').n} aircraft and vehicles on the ramp and put the runway out of use.` },
+  op4m6: { nome: 'LANDING AT TASSAFARONGA', luogo: 'TASSAFARONGA BEACH, EASTERN ISLAND', testo: m => `Our troop transports have put the first wave into landing craft, and the American batteries and fighters are waiting. Get ${m.obiettivi.find(o => o.tipo === 'sbarco').n} landing craft onto the beach: once the troops are ashore, the airfield falls.` },
+  op6m2: { nome: 'HENDERSON FIELD', luogo: 'HENDERSON FIELD, SOUTHEAST ISLAND', testo: () => 'The American fighters that hunt our convoys take off from Henderson Field. Destroy the 4 aircraft parked on the ramp and silence 4 of the guns that cover them.',
+    obiettivi: [{ tipo: 'aerei', n: 4 }, { tipo: 'cannoni', n: 4 }] },
   op8m8: { nome: 'THE CACTUS GUNS', luogo: 'CACTUS FIELD, GUN BELT', testo: m => `The guns around the field have sunk too many of our bombers. Silence ${m.obiettivi.find(o => o.tipo === 'cannoni').n} of them so the next wave can get in.` },
-  op5m5: { nome: 'BETTY ESCORT TO LUNGA', luogo: 'LUNGA ROADS, SOUTH REEF', testo: () => 'Our Betties fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: bring the bombers there and bring them home.' },
+  op5m5: { nome: 'BETTY ESCORT TO LUNGA', luogo: 'LUNGA ROADS, SOUTH REEF', testo: () => 'Six Bettys fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: at least 4 of the 6 must come back.',
+    eventi: m => m.eventi.map(e => (e.tipo === 'scorta' ? { ...e, n: 6 } : e)), obiettivi: [{ tipo: 'scorta', vivi: 4 }], stelle: m => [{ tipo: 'b17', n: 6 }, m.stelle[1]] },
   op4m9: { nome: 'THE RABAUL WATCH', luogo: 'RABAUL, EAST LAGOON', testo: m => { const e = m.eventi.find(x => x.tipo === 'incursione'); return `Fortresses are over Rabaul again: ${e ? e.bombardieri : 6} of them, with ${e ? e.scorta : 0} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.`; } },
 };
 const COLORE_ASSO = { 'ACE TAKEDA': 'jade', 'ACE SORA': 'silver', 'ACE MORI': 'bronze', 'ACE HAYATE': 'teal' };
@@ -107,15 +109,17 @@ export function applicaLato(si) {
     c.nome = si && g ? g.nome : o.nome; c.testo = si && g ? g.testo : o.testo;
   }
   MISSIONI.forEach((m, i) => {
-    if (!ORIG.has(m.id)) ORIG.set(m.id, { nome: m.nome, testo: m.testo, zona: m.zona, asso: m.asso ? { ...m.asso } : null });
+    if (!ORIG.has(m.id)) ORIG.set(m.id, { nome: m.nome, testo: m.testo, zona: m.zona, asso: m.asso ? { ...m.asso } : null, obiettivi: m.obiettivi, eventi: m.eventi, stelle: m.stelle });
     const o = ORIG.get(m.id);
     if (m.asso && o.asso) Object.assign(m.asso, si && ASSI_USA[o.asso.nome] ? ASSI_USA[o.asso.nome] : o.asso);   // (regole 86) gli assi
+    m.obiettivi = o.obiettivi; m.eventi = o.eventi; m.stelle = o.stelle;   // (regole 95) gli obiettivi propri del lato giapponese tornano come prima
     if (!si) { m.nome = o.nome; m.testo = o.testo; m.zona = o.zona; return; }
     m.nome = NOMI[o.nome] || o.nome;
     m.testo = testoGiap(m, i, tipoDi(m));
     if (o.asso && ASSI_USA[o.asso.nome]) m.testo += o.asso.nome in COLORE_ASSO ? ` ${m.asso.nome} flies with them, ${COLORE_ASSO[o.asso.nome]} markings: he will challenge you on the radio.` : ` ${m.asso.nome} leads them and will challenge you on the radio.`;
     let l = o.zona.luogo; for (const [da, a] of LUOGHI) l = l.replace(da, a);
     m.zona = { ...o.zona, luogo: l };
-    const sp = SPECIALI[m.id]; if (sp) { m.nome = sp.nome; m.testo = sp.testo(m); m.zona = { ...o.zona, luogo: sp.luogo }; }   // (regole 89)
+    const sp = SPECIALI[m.id]; if (sp) { m.nome = sp.nome; m.testo = sp.testo(m); m.zona = { ...o.zona, luogo: sp.luogo };
+      if (sp.eventi) m.eventi = sp.eventi(m); if (sp.obiettivi) m.obiettivi = sp.obiettivi; if (sp.stelle) m.stelle = sp.stelle(m); }   // (regole 89)
   });
 }

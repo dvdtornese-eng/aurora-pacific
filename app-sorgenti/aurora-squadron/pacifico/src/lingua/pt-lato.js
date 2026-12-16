@@ -169,4 +169,16 @@ export default {
   "THE RABAUL WATCH": "A VIGIA DE RABAUL",
   "RABAUL, EAST LAGOON": "RABAUL, LAGOA LESTE",
   "Fortresses are over Rabaul again: {} of them, with {} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.": "As Fortress estão de novo sobre Rabaul: {} delas, com {} caças de cobertura. Cada bombardeiro que passa nos custa uma pista e um navio. Segure o céu sobre o porto.",
+  // (regole 95) obiettivi propri del lato giapponese
+  "LANDING AT TASSAFARONGA": "DESEMBARQUE EM TASSAFARONGA",
+  "TASSAFARONGA BEACH, EASTERN ISLAND": "TASSAFARONGA BEACH, EASTERN ISLAND",
+  "Our troop transports have put the first wave into landing craft, and the American batteries and fighters are waiting. Get {} landing craft onto the beach: once the troops are ashore, the airfield falls.": "Os nossos transportes de tropas puseram a primeira onda nas lanchas de desembarque, e as baterias e os caças americanos esperam. Leve {} lanchas de desembarque até a praia: com as tropas em terra, o aeródromo cai.",
+  "Get {} landing craft onto the beach": "Leve {} lanchas de desembarque até a praia",
+  "Finish within {}:{}": "Termine em até {}:{}",
+  "The American fighters that hunt our convoys take off from Henderson Field. Destroy the {} aircraft parked on the ramp and silence {} of the guns that cover them.": "Os caças americanos que caçam os nossos comboios decolam de Henderson Field. Destrua os {} aviões estacionados no pátio e silencie {} dos canhões que os cobrem.",
+  "Destroy {} parked aircraft": "Destrua {} aviões estacionados",
+  "Six Bettys fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: at least {} of the {} must come back.": "Seis Betty voam a Lunga Roads em plena luz do dia e você é a única escolta. Os caças americanos virão ao encontro: pelo menos {} dos {} devem voltar.",
+  "Keep {} Bettys alive": "Mantenha {} Betty vivos",
+  "{} Bettys survive": "{} Betty sobrevivem",
+  "AIRCRAFT": "AVIÕES",
 };

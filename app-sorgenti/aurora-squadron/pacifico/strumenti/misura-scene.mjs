@@ -9,6 +9,7 @@
 //
 //   dogfight  il primo fotogramma del Dogfight dopo FLY (la simulazione resta ferma: col mouse il volo aspetta il clic)
 //   eastern   passaggio basso, 120 m, sopra Eastern Island verso ovest: la vista con più oggetti del gioco
+//   alto250 / alto500   a 250 e 500 m sopra Midway, in picchiata dolce verso Eastern Island (16/12)
 //   flotta    attacco in picchiata alle due portaerei giapponesi da 1,5 km, 500 m di quota (volo libero)
 //   trailer   tutto il trailer in prova (?intro=prova, tempo finto a passi di 1/12 s): il picco di ogni inquadratura
 //             (la «picchiata» è la scena del piano; il picco vero può stare altrove)
@@ -50,7 +51,7 @@ const FORMATI = {
   traverso: { w: 844, h: 390, q: 'media' },
   pc: { w: 1280, h: 720, q: 'alta' },
 };
-const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer'];
+const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer', 'alto250', 'alto500', 'posa'];
 const formati = (opz.formati ? String(opz.formati).split(',') : Object.keys(FORMATI)).filter(f => FORMATI[f]);
 const scene = (opz.scene ? String(opz.scene).split(',') : SCENE).filter(s => SCENE.includes(s));
 const [TRAILER_DA, TRAILER_A] = String(opz.trailer || '0-36.2').split('-').map(Number);
@@ -68,10 +69,21 @@ const NOMI_TRAILER = (() => {
   } catch { return []; }
 })();
 
+// (16/12) sceglie il primo Playwright che ha davvero un Chromium installato (quello del repository, senza `npx playwright install
+// chromium`, non basta: prima questo dava un errore oscuro dentro l'avvio del browser)
+import { existsSync } from 'node:fs';
 function trovaPlaywright() {
   const req = createRequire(import.meta.url);
-  for (const p of [process.env.PLAYWRIGHT, 'playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js'].filter(Boolean)) { try { return req(p); } catch { /* prossimo */ } }
-  throw new Error('playwright non trovato: NODE_PATH=$(npm root -g) o PLAYWRIGHT=/percorso/node_modules/playwright');
+  const trovati = [];
+  for (const p of [process.env.PLAYWRIGHT, 'playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js'].filter(Boolean)) {
+    try {
+      const pw = req(p);
+      let percorso = ''; try { percorso = pw.chromium.executablePath(); } catch { /* niente */ }
+      if (opz.gpu || (percorso && existsSync(percorso))) return pw;
+      trovati.push(`${p} (manca il Chromium: npx playwright install chromium)`);
+    } catch { /* prossimo */ }
+  }
+  throw new Error(`Playwright con Chromium non trovato${trovati.length ? ': ' + trovati.join('; ') : ''}. Installalo (npm ci && npx playwright install chromium) o punta PLAYWRIGHT=/percorso/node_modules/playwright/index.js`);
 }
 const { chromium } = trovaPlaywright();
 const browser = opz.gpu
@@ -209,8 +221,13 @@ async function metti(page, p) {
   }, p);
 }
 const POSE = {
+  // --posa=x,z,y,verso_x,verso_z,giu: una posa a piacere (16/12), per cercare dove la scena pesa di più
+  posa: (() => { const [x, z, y, vx, vz, giu] = String(opz.posa || '700,250,300,-1100,-100,-10').split(',').map(Number); return { x, z, y, verso: [vx, vz], giu }; })(),
   eastern: { x: 1500, z: 300, y: 120, verso: [-1100, -100], giu: -3 },
   flotta: { flotta: true, da: 1500, y: 500, verso: [0, 0], giu: -18 },
+  // (16/12) a 250 e 500 m sopra Midway e le sue basi, guardando in giù verso Eastern Island (il caso che portava il telefono a 190-205 chiamate)
+  alto250: { x: 700, z: 250, y: 250, verso: [-1100, -100], giu: -10 },
+  alto500: { x: 700, z: 250, y: 500, verso: [-1100, -100], giu: -18 },
 };
 
 async function volo(formato, modalita, nomi) {
@@ -285,7 +302,7 @@ for (const f of formati) {
   const r = risultati.formati[f] = { schermo: `${FORMATI[f].w}x${FORMATI[f].h}`, q: FORMATI[f].q, scene: {} };
   passo(`${f} (${r.schermo}, ${r.q})`);
   if (scene.includes('dogfight')) Object.assign(r.scene, await volo(f, 'dogfight', ['dogfight']));
-  const libere = scene.filter(s => s === 'eastern' || s === 'flotta');
+  const libere = scene.filter(s => ['eastern', 'flotta', 'alto250', 'alto500', 'posa'].includes(s));
   if (libere.length) Object.assign(r.scene, await volo(f, 'esplora', libere));
   if (scene.includes('trailer')) r.scene.trailer = await trailer(f);
 }

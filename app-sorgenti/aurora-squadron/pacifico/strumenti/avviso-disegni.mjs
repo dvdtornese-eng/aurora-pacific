@@ -1,7 +1,8 @@
 // Avviso (NON blocca mai) se Eastern Island in qualità media supera il tetto di chiamate di disegno (150, REGOLE-GRAFICA.md).
 // Serve la compilazione in dist/ con un finto accesso, lancia misura-scene.mjs (scena eastern, formato traverso e telefono, SwiftShader:
 // le chiamate non dipendono dalla scheda grafica) e scrive un ::warning:: per GitHub Actions. Esce sempre con 0.
-//   npm run build && npm run avviso-disegni          (serve Playwright con Chromium: npx playwright install chromium)
+//   npm run build && npm run avviso-disegni          (serve Playwright con Chromium: npx playwright install chromium,
+//   oppure PLAYWRIGHT=/percorso/node_modules/playwright/index.js se è installato altrove; senza, scrive un avviso ed esce con 0)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util';
 const RAD = path.resolve(import.meta.dirname, '../../../../dist/_privato/apps/aurora-squadron/pacifico');
 const TETTO = 150;
@@ -21,5 +22,9 @@ try {
   const righe = [...out.matchAll(/(traverso|telefono) eastern: \d+ triangoli, (\d+) chiamate/g)].map(m => [m[1], Number(m[2])]);
   if (!righe.length) console.log('::warning::avviso-disegni: non sono riuscito a leggere la misura di Eastern Island');
   for (const [f, n] of righe) console.log(n > TETTO ? `::warning::Eastern Island (${f}, qualità media): ${n} chiamate di disegno, sopra il tetto di ${TETTO}. Fondi o togli oggetti prima di aggiungerne.` : `Eastern Island (${f}): ${n} chiamate, tetto ${TETTO}: ok`);
-} catch (e) { console.log(`::warning::avviso-disegni non è riuscito a misurare: ${String(e.stderr || e.message).split('\n').filter(Boolean).slice(-4).join(' | ')}`); }
+} catch (e) {
+  // l'avviso non blocca mai: se la misura non parte (Playwright o Chromium mancanti, rete…) lo dice e basta
+  const dettaglio = String(e.stderr || e.message).split('\n').filter(l => /Error|non trovato|manca|Timeout/.test(l)).slice(0, 3).join(' | ') || String(e.message).split('\n')[0];
+  console.log(`::warning::avviso-disegni non è riuscito a misurare (non è un errore del gioco): ${dettaglio}`);
+}
 srv.close(); process.exit(0);

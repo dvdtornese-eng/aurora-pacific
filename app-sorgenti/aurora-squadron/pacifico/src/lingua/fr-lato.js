@@ -169,4 +169,16 @@ export default {
   "THE RABAUL WATCH": "LA GARDE DE RABAUL",
   "RABAUL, EAST LAGOON": "RABAUL, LAGON EST",
   "Fortresses are over Rabaul again: {} of them, with {} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.": "Les Fortress sont de nouveau sur Rabaul : {} d'entre elles, avec {} chasseurs de couverture. Chaque bombardier qui passe nous coûte une piste et un navire. Tiens le ciel au-dessus du port.",
+  // (regole 95) obiettivi propri del lato giapponese
+  "LANDING AT TASSAFARONGA": "DÉBARQUEMENT À TASSAFARONGA",
+  "TASSAFARONGA BEACH, EASTERN ISLAND": "TASSAFARONGA BEACH, EASTERN ISLAND",
+  "Our troop transports have put the first wave into landing craft, and the American batteries and fighters are waiting. Get {} landing craft onto the beach: once the troops are ashore, the airfield falls.": "Nos transports de troupes ont mis la première vague dans les barges de débarquement, et les batteries et les chasseurs américains attendent. Amène {} barges de débarquement sur la plage : une fois les troupes à terre, le terrain tombe.",
+  "Get {} landing craft onto the beach": "Amène {} barges de débarquement sur la plage",
+  "Finish within {}:{}": "Termine en {}:{}",
+  "The American fighters that hunt our convoys take off from Henderson Field. Destroy the {} aircraft parked on the ramp and silence {} of the guns that cover them.": "Les chasseurs américains qui traquent nos convois décollent d'Henderson Field. Détruis les {} avions au parking sur l'aire de stationnement et fais taire {} des canons qui les couvrent.",
+  "Destroy {} parked aircraft": "Détruis {} avions au parking",
+  "Six Bettys fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: at least {} of the {} must come back.": "Six Betty volent sur Lunga Roads en plein jour et tu es leur seule escorte. Les chasseurs américains viendront à leur rencontre : au moins {} sur {} doivent rentrer.",
+  "Keep {} Bettys alive": "Garde {} Betty en vie",
+  "{} Bettys survive": "{} Betty survivent",
+  "AIRCRAFT": "AVIONS",
 };

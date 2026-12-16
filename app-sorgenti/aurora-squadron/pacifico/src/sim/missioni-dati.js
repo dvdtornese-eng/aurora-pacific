@@ -136,9 +136,9 @@ function generaMissione(g) {
   } else if (g.tipo === 'scorta') {
     m.ondate = [2]; m.primaOndata = 30;
     const nc = Math.max(2, Math.ceil(T.caccia * 0.67));   // (regole 81) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
-    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 25, tipo: 'caccia', n: nc }, { a: 75, tipo: 'caccia', n: nc }, { a: 120, tipo: 'caccia', n: nc }];
-    m.obiettivi = [{ tipo: 'scorta', vivi: 1 }];
-    m.stelle = [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 2 + 3 * nc - 1 }];
+    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150, ...(g.nScorta ? { n: g.nScorta } : {}) }, { a: 25, tipo: 'caccia', n: nc }, { a: 75, tipo: 'caccia', n: nc }, { a: 120, tipo: 'caccia', n: nc }];
+    m.obiettivi = [{ tipo: 'scorta', vivi: g.vivi || 1 }];
+    m.stelle = [{ tipo: 'b17', n: g.nScorta || 3 }, { tipo: 'abbattuti', n: 2 + 3 * nc - 1 }];
   } else if (g.tipo === 'flotta') {
     // (42) difesa della flotta: la portaerei amica nella laguna, aerosiluranti B5N a pelo d'acqua a ondate; con `bomb`
     // anche una formazione di G3M che la bombarda dall'alto (con mitraglieri di coda) e la scorta di Zero. Stelle: la nave

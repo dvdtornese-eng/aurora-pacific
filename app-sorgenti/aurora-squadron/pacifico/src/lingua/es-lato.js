@@ -169,4 +169,16 @@ export default {
   "THE RABAUL WATCH": "LA GUARDIA DE RABAUL",
   "RABAUL, EAST LAGOON": "RABAUL, LAGUNA ESTE",
   "Fortresses are over Rabaul again: {} of them, with {} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.": "Las Fortress vuelven a estar sobre Rabaul: {} de ellas, con {} cazas de cobertura. Cada bombardero que pasa nos cuesta una pista y un barco. Mantén el cielo sobre el puerto.",
+  // (regole 95) obiettivi propri del lato giapponese
+  "LANDING AT TASSAFARONGA": "DESEMBARCO EN TASSAFARONGA",
+  "TASSAFARONGA BEACH, EASTERN ISLAND": "TASSAFARONGA BEACH, EASTERN ISLAND",
+  "Our troop transports have put the first wave into landing craft, and the American batteries and fighters are waiting. Get {} landing craft onto the beach: once the troops are ashore, the airfield falls.": "Nuestros transportes de tropas han pasado la primera oleada a las lanchas de desembarco, y las baterías y los cazas americanos esperan. Lleva {} lanchas de desembarco a la playa: con las tropas en tierra, el aeródromo cae.",
+  "Get {} landing craft onto the beach": "Lleva {} lanchas de desembarco a la playa",
+  "Finish within {}:{}": "Termina en {}:{}",
+  "The American fighters that hunt our convoys take off from Henderson Field. Destroy the {} aircraft parked on the ramp and silence {} of the guns that cover them.": "Los cazas americanos que cazan nuestros convoyes despegan de Henderson Field. Destruye los {} aviones aparcados en la plataforma y silencia {} de los cañones que los cubren.",
+  "Destroy {} parked aircraft": "Destruye {} aviones aparcados",
+  "Six Bettys fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: at least {} of the {} must come back.": "Seis Betty vuelan a Lunga Roads de día y tú eres su única escolta. Los cazas americanos subirán a su encuentro: al menos {} de los {} deben volver.",
+  "Keep {} Bettys alive": "Mantén vivos {} Betty",
+  "{} Bettys survive": "Sobreviven {} Betty",
+  "AIRCRAFT": "AVIONES",
 };

@@ -169,4 +169,16 @@ export default {
   "THE RABAUL WATCH": "ラバウル防衛",
   "RABAUL, EAST LAGOON": "ラバウル、東ラグーン",
   "Fortresses are over Rabaul again: {} of them, with {} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.": "フォートレスが再びラバウル上空に現れた。{}機、掩護戦闘機{}機を伴う。一機でも突破すれば滑走路と艦を失う。港の空を死守せよ。",
+  // (regole 95) obiettivi propri del lato giapponese
+  "LANDING AT TASSAFARONGA": "タサファロンガ上陸",
+  "TASSAFARONGA BEACH, EASTERN ISLAND": "タサファロンガ海岸、イースタン島",
+  "Our troop transports have put the first wave into landing craft, and the American batteries and fighters are waiting. Get {} landing craft onto the beach: once the troops are ashore, the airfield falls.": "我が輸送船団は第一波を上陸用舟艇に移した。アメリカ軍の砲台と戦闘機が待ち構えている。上陸用舟艇{}隻を浜に着けよ。部隊が上陸すれば飛行場は陥落する。",
+  "Get {} landing craft onto the beach": "上陸用舟艇{}隻を浜に着ける",
+  "Finish within {}:{}": "{}:{}以内に完了",
+  "The American fighters that hunt our convoys take off from Henderson Field. Destroy the {} aircraft parked on the ramp and silence {} of the guns that cover them.": "我が船団を狙うアメリカ軍戦闘機は、ヘンダーソン飛行場から発進する。駐機場に並ぶ航空機{}機を破壊し、それを守る砲{}門を黙らせろ。",
+  "Destroy {} parked aircraft": "駐機中の航空機{}機を破壊",
+  "Six Bettys fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: at least {} of the {} must come back.": "Bettyが6機、昼間にルンガ泊地へ向かう。護衛は君だけだ。アメリカ軍戦闘機が迎撃に上がってくる。{2}機のうち最低{1}機は帰還させねばならない。",
+  "Keep {} Bettys alive": "Bettyを{}機守る",
+  "{} Bettys survive": "Bettyが{}機生還",
+  "AIRCRAFT": "機体",
 };
