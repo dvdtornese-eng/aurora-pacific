@@ -910,7 +910,7 @@ function contraerea(s, vg, giocatoreVivo) {
     if (d2 < 160 * 160 && s.passo >= s.fermoFino) s.eventi.push('flakVicino');
     // (D4, regole 31) nelle missioni d'attacco dall'operazione 3 lo scoppio fa male, ma solo a chi sta sopra i 380 m
     // (la pesante non spara a chi vola basso) e a meno di `raggio` metri dallo scoppio
-    if (s.flakDanno && giocatoreVivo && s.pos[1] >= N.quotaPesante && d2 < N.pesante.raggio * N.pesante.raggio) ferisci(s, N.pesante.danno);
+    if (s.flakDanno && giocatoreVivo && s.pos[1] >= N.quotaPesante && d2 < N.pesante.raggio * N.pesante.raggio) ferisci(s, N.pesante.danno * flakFattore(s));
   }
   s.granate.length = k;
 }
@@ -958,6 +958,8 @@ function sbarramento(s, vg, giocatoreVivo) {
 
 // il danno di un tracciante della contraerea leggera quando fa danno (D4): quanto un colpo di Zero e mezzo
 const N_DANNO_LEGGERA = 1.5;
+// (SURVIVAL, regole 83) la contraerea fa più danno a ogni ondata (missioni.js, lanciaOnda): 1 in tutte le altre partite
+const flakFattore = s => (s.mis && s.mis.flakFattore) || 1;
 
 // una postazione (o una nave) che spara vicino al giocatore; g: x, y, z, prossimo, raffica, mx..mz (canna), sx..sz (scarto)
 function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
@@ -983,7 +985,7 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
     if (g.raffica === 0) { scarto(s, g, s.flakDanno ? 3 : 18, s.flakDanno ? 16 : 45); concentra(s, g); }   // nuova raffica: nuovo punto accanto all'aereo (D4: più vicino)
     g.prossimo = s.passo + Math.max(2, Math.round(R.cadenza * kd));
     if (++g.raffica >= R.raffica / R.cadenza) { g.raffica = 0; g.prossimo = s.passo + R.pausa + Math.floor(casuale(s) * 40); }
-    spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA : 0, 1);
+    spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA * flakFattore(s) : 0, 1);
     s.eventi.push('contraerea');
   } else {
     // (24/11) scoppi solo in alto: chi vola basso non lo prende di mira la pesante (resta la leggera, a traccianti)

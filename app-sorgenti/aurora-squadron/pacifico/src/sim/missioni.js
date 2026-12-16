@@ -84,11 +84,13 @@ export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, t
   // dispari da `siluriDa`: base + (n − siluriDa)/2 (al più max); bombardieri sulle ondate pari da `incDa`: base + n/2 (al più max)
   onde: { zeriBase: 2, zeriPend: 0.9, zeriMax: 12, siluriDa: 3, siluriBase: 2, siluriMax: 7, incDa: 4, incBase: 3, incMax: 10, scortaMax: 6,
     // (regole 72) quanto cresce ogni cosa per ondata, e da che ondata i nemici sono al livello difficile
-    incPend: 0.5, scortaPend: 0.5, siluriPend: 0.5, livelloDa: 6 },
+    incPend: 0.5, scortaPend: 0.5, siluriPend: 0.5, livelloDa: 6,
+    // il danno della contraerea al giocatore cresce con le ondate: flakBase + flakPend·(n − 1), al più flakMax (1 = com'era)
+    flakBase: 0.6, flakPend: 0.2, flakMax: 2.2 },
   // (regole 59) le ondate a tema: dopo la prima girano in questo ordine, e ogni quinta è un BOSS (non conta nel giro)
   ciclo: ['zeri', 'bombardieri', 'siluranti', 'assi', 'notte', 'tempesta'], bossOgni: 5, bossSalute: 4,
   // i potenziamenti dati col riarmo, a turno: la portaerei si ripara, munizioni speciali (razzi e bombe), un gregario in più
-  potenziamenti: ['carrier', 'munizioni', 'gregario'], riparaNave: 40, razziExtra: 8, bombeExtra: 2 };
+  potenziamenti: ['carrier', 'munizioni', 'gregario'], sceltaTempo: 10 * HZ, riparaNave: 40, razziExtra: 8, bombeExtra: 2 };
 // il tema di un'ondata: ogni quinta il boss, le altre a turno (1 = Zero)
 export const TEMI = { zeri: 'FIGHTER SWEEP', bombardieri: 'BOMBER RAID', siluranti: 'TORPEDO RUN', assi: 'ACE HUNT', notte: 'NIGHT RAID', tempesta: 'STORM FRONT', boss: 'BOSS' };
 export const temaDi = n => (n % SURV.bossOgni === 0 ? 'boss' : SURV.ciclo[(n - Math.floor(n / SURV.bossOgni) - 1) % SURV.ciclo.length]);
@@ -107,7 +109,7 @@ export function creaMissione(def) {
     saluteMin: 100,                               // la salute più bassa toccata (stella 'integro')
     // (16/12) solo nella sopravvivenza: onda in corso, 0 pausa / 1 ondata in volo, fino a che passo dura la pausa, quando è
     // partita l'ondata, quante ne sono state vinte, e `riarma` = 1 chiede a volo.js il riarmo completo
-    ...(def.sopravvivenza ? { onda: 0, stato: 0, pausaFino: 0, lancio: 0, completate: 0, avviata: 0, riarma: 0, rifatto: 0, appontaggi: 0, naviSvegliate: 0, tema: 'zeri', assoOnda: 0, bossId: -1, bossPresi: 0, potDato: 0, pot: '' } : {}),
+    ...(def.sopravvivenza ? { onda: 0, stato: 0, pausaFino: 0, lancio: 0, completate: 0, avviata: 0, riarma: 0, rifatto: 0, appontaggi: 0, naviSvegliate: 0, tema: 'zeri', assoOnda: 0, flakFattore: 1, bossId: -1, bossPresi: 0, potDato: 0, pot: '', scelta: 0, tastoPrec: 0 } : {}),
   };
 }
 // ---- un passo: eventi, obiettivi, fine ----
@@ -160,16 +162,22 @@ function passoSopravvivenza(s) {
     // sulla pista parte senza; chi non lo fa viene riarmato da solo quando scade
     if (M.onda > 0 && !M.rifatto) {
       const a = riarmatoAterra(s);
-      if (a) { M.rifatto = a + 1; if (a === 2) M.appontaggi++; M.pausaFino = Math.min(M.pausaFino, s.passo + SURV.ripresa); s.eventi.push(a === 2 ? 'appontaggioBonus' : 'riarmoPista'); }
+      if (a) { M.rifatto = a + 1; if (a === 2) M.appontaggi++; M.scelta = 1; M.pausaFino = s.passo + SURV.sceltaTempo; M.tastoPrec = s.tastiArmi | 0; s.eventi.push(a === 2 ? 'appontaggioBonus' : 'riarmoPista'); }
       // (se si sta appontando, in corsa sul ponte o sulla pista, si aspetta fino a 10 s in più: il riarmo a terra arriva da solo)
       else if (s.passo >= M.pausaFino && !(s.rulla && s.passo < M.pausaFino + 10 * HZ)) { M.rifatto = 1; M.riarma = 1; M.pausaFino = s.passo + SURV.ripresa; s.eventi.push('riarmato'); }
     }
-    if (M.onda > 0 && M.rifatto && !M.potDato) potenzia(s);
+    if (M.scelta && !M.potDato) {
+      // riarmato a terra: il giocatore sceglie con i tasti 1/2/3 (bomba, grappolo, razzi); scaduto il tempo, sceglie la rotazione
+      const nuovi = (s.tastiArmi | 0) & ~M.tastoPrec; M.tastoPrec = s.tastiArmi | 0;
+      const k = nuovi & 1 ? 0 : nuovi & 2 ? 1 : nuovi & 4 ? 2 : -1;
+      if (k >= 0) { potenzia(s, SURV.potenziamenti[k]); M.pausaFino = Math.min(M.pausaFino, s.passo + SURV.ripresa); }
+      else if (s.passo >= M.pausaFino - SURV.ripresa) { potenzia(s); }
+    } else if (M.onda > 0 && M.rifatto && !M.potDato) potenzia(s);
     if (s.passo >= M.pausaFino) lanciaOnda(s);
     return;
   }
   if (ondaFinita(s) || s.passo >= M.lancio + SURV.tempoMax) {
-    M.completate++; M.stato = 0; M.pausaFino = s.passo + SURV.pausa; M.rifatto = 0; M.potDato = 0; M.pot = '';
+    M.completate++; M.stato = 0; M.pausaFino = s.passo + SURV.pausa; M.rifatto = 0; M.potDato = 0; M.pot = ''; M.scelta = 0;
     if (M.bossId >= 0) bossPreso(s);
     if (s.nave) s.nave.salute = Math.min(s.nave.max, s.nave.salute + SURV.nave);   // anche la portaerei si rimette un poco in sesto
     s.eventi.push('ondaFinita');
@@ -182,6 +190,7 @@ function lanciaOnda(s) {
   M.stato = 1; M.lancio = s.passo;
   const W = SURV.onde, tema = temaDi(n), grandi = Math.floor(n * W.incPend), scorte = Math.floor(n * W.scortaPend), cresceSiluri = Math.max(0, Math.floor((n - W.siluriDa) * W.siluriPend));
   M.tema = tema; M.assoOnda = 0; M.bossId = -1;
+  M.flakFattore = Math.min(W.flakMax, W.flakBase + W.flakPend * (n - 1));
   let zeri = Math.min(W.zeriBase + Math.floor(n * W.zeriPend), W.zeriMax);
   if (tema === 'zeri' && n > 1) zeri = Math.min(Math.ceil(zeri * 1.3), W.zeriMax);
   else if (tema === 'bombardieri' || tema === 'siluranti' || tema === 'boss') zeri = Math.max(2, Math.ceil(zeri * 0.6));
@@ -221,10 +230,10 @@ function bossPreso(s) {
   M.bossId = -1;
 }
 // il potenziamento che arriva col riarmo (una volta per pausa): a turno, ma se la portaerei è messa male si ripara per prima
-function potenzia(s) {
+function potenzia(s, scelto) {
   const M = s.mis, P = SURV.potenziamenti;
-  let tipo = P[(M.completate - 1) % P.length];
-  if (s.nave && s.nave.salute < s.nave.max * 0.5) tipo = 'carrier';
+  let tipo = scelto || P[(M.completate - 1) % P.length];
+  if (!scelto && s.nave && s.nave.salute < s.nave.max * 0.5) tipo = 'carrier';
   if (tipo === 'carrier' && s.nave) s.nave.salute = Math.min(s.nave.max, s.nave.salute + SURV.riparaNave);
   else if (tipo === 'munizioni') {
     if (!s.ordPieno) { s.ordPieno = { b: 2, g: 0, r: 4 }; s.ord = { ...s.ordPieno }; }
@@ -232,7 +241,7 @@ function potenzia(s) {
   } else if (tipo === 'gregario' && !aggiungiGregario(s)) {   // già due in volo: al loro posto la portaerei si ripara
     tipo = 'carrier'; if (s.nave) s.nave.salute = Math.min(s.nave.max, s.nave.salute + SURV.riparaNave);
   }
-  M.pot = tipo; M.potDato = 1; s.eventi.push('potenziamento');
+  M.pot = tipo; M.potDato = 1; M.scelta = 0; s.eventi.push('potenziamento');
 }
 // l'ondata è vinta: Zero finiti, nessun aereo della battaglia ancora dentro l'arena, nessun siluro in acqua
 function ondaFinita(s) {
@@ -378,7 +387,7 @@ export function righeMissione(s) {
     const pausa = M.stato === 0 && M.onda > 0;
     const resta = Math.max(0, Math.ceil((M.pausaFino - s.passo) / HZ));
     // nella pausa: finché si può appontare dice quanto manca (bonus), poi che l'ondata arriva
-    const stato = pausa ? (M.rifatto ? `NEXT ${M.onda + 1} · ${resta}s${M.pot ? ` · ${NOMI_POT[M.pot]}` : ''}` : `LAND ON DECK +${SURV.punti.appontaggio} · ${resta}s`) : `${Math.max(1, M.onda)} · ${TEMI[M.tema]}`;
+    const stato = pausa ? (M.rifatto ? (M.scelta && !M.potDato ? `PICK 1 REPAIR · 2 AMMO · 3 WINGMAN · ${resta}s` : `NEXT ${M.onda + 1} · ${resta}s${M.pot ? ` · ${NOMI_POT[M.pot]}` : ''}`) : `LAND ON DECK +${SURV.punti.appontaggio} · ${resta}s`) : `${Math.max(1, M.onda)} · ${TEMI[M.tema]}`;
     r.push([pausa ? 'REARM' : 'WAVE', `${stato} · ${'♥'.repeat(viteRimaste(s)) || '—'}`], ['SCORE', String(punteggioSurv(s))]);
     return r;
   }

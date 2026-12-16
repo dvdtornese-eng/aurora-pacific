@@ -365,6 +365,7 @@ export function passo(s, cmd) {
   s.passo++;
   portaereiAvanti(s);
   guastoDaDanno(s);
+  s.tastiArmi = ((cmd.b & TASTO.BOMBA) ? 1 : 0) | ((cmd.b & TASTO.GRAPPOLO) ? 2 : 0) | ((cmd.b & TASTO.RAZZI) ? 4 : 0);   // (SURVIVAL) la scelta del potenziamento
   leggiOrdine(s, cmd.b & TASTO.ORDINE);   // (B2) cambia l'ordine ai gregari, se ce ne sono
   // le missioni del capitolo III sono sempre al livello difficile
   s.difficile = (cmd.b & TASTO.DIFFICILE) || (s.mis && s.mis.livello) ? 1 : 0;

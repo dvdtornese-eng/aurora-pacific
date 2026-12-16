@@ -101,6 +101,16 @@ console.log('i temi, il boss e i potenziamenti');
   ok(pg2.mis.pot === 'carrier', 'già due gregari: la portaerei si ripara invece');
   const una = pot(2); const dueV = pot(2); passo(una, { sx: 0, sy: 0, b: F }); passo(dueV, { sx: 0, sy: 0, b: F }); passo(una, { sx: 0, sy: 0, b: F });
   ok(una.mis.potDato === 1 && una.ord.r === dueV.ord.r, 'un potenziamento solo per pausa');
+  // la scelta: riarmati a terra, 1/2/3 (bit bomba, grappolo, razzi) decidono; senza tasti decide la rotazione a fine tempo
+  const sc = k => { const s = pot(2); s.mis.rifatto = 2; s.mis.scelta = 1; s.mis.pausaFino = s.passo + SURV.sceltaTempo; s.mis.tastoPrec = 0; s.nave.salute = 90; return s; };
+  const zt1 = sc(); passo(zt1, { sx: 0, sy: 0, b: F | 4096 }); passo(zt1, { sx: 0, sy: 0, b: F });
+  ok(zt1.mis.pot === 'carrier' && zt1.mis.potDato === 1 && zt1.mis.pausaFino <= zt1.passo + SURV.ripresa, 'tasto 1: riparazione scelta, l\'ondata si avvicina');
+  const zt3 = sc(); passo(zt3, { sx: 0, sy: 0, b: F | 16384 }); passo(zt3, { sx: 0, sy: 0, b: F });
+  ok(zt3.mis.pot === 'gregario' && zt3.gregariVivi === 1, 'tasto 3: gregario scelto');
+  const zt0 = sc(); passo(zt0, { sx: 0, sy: 0, b: F });
+  ok(!zt0.mis.potDato && righeMissione(zt0)[0][1].startsWith('PICK'), 'senza tasti si aspetta e l\'HUD chiede la scelta');
+  for (let i = 0; i < SURV.sceltaTempo && !zt0.mis.potDato; i++) passo(zt0, { sx: 0, sy: 0, b: F });
+  ok(zt0.mis.potDato === 1, 'scaduto il tempo sceglie la rotazione');
   // il gregario extra vola davvero con noi per qualche secondo
   for (let i = 0; i < 60 * 10; i++) { pg.pos[1] = 1200; pg.invulnerabileFino = 1e9; passo(pg, { sx: 0, sy: 0, b: F }); }
   const gr = pg.stormo.find(x => x.gregario && x.vivo);
@@ -152,7 +162,7 @@ console.log('l\'appontaggio tra le ondate');
   passoMissione(b);   // (lo stato a terra si forza: la fisica del volo lo toglierebbe, l'aereo è in aria)
   ok(b.mis.appontaggi === 1 && b.mis.rifatto === 3, 'appontaggio con riarmo: bonus');
   ok(punteggioSurv(b) === p0 + SURV.punti.appontaggio, `vale ${SURV.punti.appontaggio} punti`);
-  ok(b.mis.pausaFino - prima <= SURV.ripresa + 2, 'l\'ondata successiva parte presto');
+  ok(b.mis.scelta === 1 && b.mis.pausaFino - prima <= SURV.sceltaTempo + 2, 'si apre la scelta del potenziamento, poi parte l\'ondata');
 }
 
 console.log('l\'appontaggio vero, con la fisica del ponte');
@@ -177,7 +187,7 @@ console.log('l\'appontaggio vero, con la fisica del ponte');
   const tutti = new Set(), t0 = s.passo; let bonus = -1, onda2 = -1;
   for (let i = 0; i < 60 * 80 && onda2 < 0 && s.finitoAl < 0; i++) {
     s.invulnerabileFino = 1e9;
-    passo(s, s.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(s, 0.0612, oltre));
+    passo(s, s.rulla ? { sx: 0, sy: 0, b: bonus > 0 && s.passo === bonus + 5 ? 4096 : 0 } : avvicina(s, 0.0612, oltre));
     for (const e of s.eventi) { tutti.add(e); if (e === 'appontaggioBonus' && bonus < 0) bonus = s.passo; }
     s.eventi.length = 0; s.lampi.length = 0; pulisci(s);
     if (s.mis.onda === 2) onda2 = s.passo;
@@ -186,7 +196,7 @@ console.log('l\'appontaggio vero, con la fisica del ponte');
   ok(tutti.has('cavo') && tutti.has('atterra'), 'tocco buono sul ponte e cavo d\'arresto');
   ok(bonus > 0 && s.mis.appontaggi === 1 && s.mis.rifatto === 3, 'riarmato sul ponte: bonus di appontaggio, una volta sola');
   ok(bonus - t0 < SURV.pausa, `dentro la finestra (${((bonus - t0) / 60).toFixed(0)} s su ${SURV.pausa / 60})`);
-  ok(onda2 > 0 && onda2 - bonus <= SURV.ripresa + 2, 'l\'ondata 2 parte pochi secondi dopo');
+  ok(onda2 > 0 && onda2 - bonus <= SURV.ripresa + 12 && s.mis.pot === 'carrier', 'scelta col tasto 1, l\'ondata 2 parte pochi secondi dopo');
   ok(s.carb > 0.95 && s.cartucce > 400, 'pieno e munizioni rifatti dal riarmo vero a bordo');
   ok(!tutti.has('riarmato') || true, 'riarmo a terra');
 }
