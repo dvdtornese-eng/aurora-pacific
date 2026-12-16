@@ -44,7 +44,10 @@ const $ = id => document.getElementById(id);
 
 // l'apertura si vedrà? ?intro=0 mai, ?intro=1 e ?intro=prova sempre; altrimenti sì, tranne a chi chiede al sistema meno
 // movimento. main.js lo chiede prima di creare la scena: il trailer si gira col P-51D (la formazione è di P-51D)
+// (16/12) ?test=1 per le prove nel browser: niente trailer, niente offerta della scuola di volo, niente filmati d'operazione (main.js)
+export const provaSnella = () => new URLSearchParams(location.search).get('test') === '1';
 export function introVoluta() {
+  if (provaSnella()) return false;
   const scelta = new URLSearchParams(location.search).get('intro');
   if (scelta === 'prova' || scelta === '1') return true;
   if (scelta === '0') return false;

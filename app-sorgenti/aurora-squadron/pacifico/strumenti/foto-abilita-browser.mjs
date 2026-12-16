@@ -53,7 +53,7 @@ async function apri(W, H, tocco) {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight&debug`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight&debug&meteo=sereno&ora=11`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   await p.getByText('NOT NOW', { exact: true }).click({ timeout: 20000 }).then(() => p.waitForTimeout(800)).catch(() => {});   // l'offerta della scuola, se c'è
@@ -70,13 +70,17 @@ await p.waitForFunction(() => window.__volo.partita().zeri.filter(z => z.vivo).l
 await p.evaluate(() => { const s = window.__volo.partita(); s.zeri.filter(z => z.vivo).slice(0, 2).forEach((z, i) => { z.abilita = [0, 2][i]; }); });
 // la cinepresa (window.__scena, solo con ?debug) si mette dietro lo Zero k, un po' di lato e in alto, e lo guarda
 const ripresa = k => p.evaluate(k => {
-  const s = window.__volo.partita(), z = s.zeri.filter(z => z.vivo)[k], l = Math.hypot(z.fx, z.fz) || 1, fx = z.fx / l, fz = z.fz / l;
-  window.__scena.cinepresa({ pos: [z.x - fx * 38 - fz * 14, z.y + 9, z.z - fz * 38 + fx * 14], mira: [z.x, z.y, z.z], fov: 45 });
-  s.pos[0] = z.x - fx * 900; s.pos[1] = z.y + 30; s.pos[2] = z.z - fz * 900; s.invulnerabileFino = 1e9;   // il giocatore resta lontano
+  const s = window.__volo.partita(), z = s.zeri.filter(z => z.vivo)[k];
+  // lo Zero resta fermo nel punto dove l'abbiamo trovato (il simulatore lo sposterebbe tra una posa e lo scatto)
+  const A = (window.__ancora = window.__ancora || {})[k] || (window.__ancora[k] = { x: z.x, y: z.y, z: z.z, fx: z.fx, fy: 0, fz: z.fz });
+  z.x = A.x; z.y = A.y; z.z = A.z; z.fx = A.fx; z.fy = 0; z.fz = A.fz; z.vel = 100;
+  const l = Math.hypot(A.fx, A.fz) || 1, fx = A.fx / l, fz = A.fz / l;
+  window.__scena.cinepresa({ pos: [A.x - fx * 45 - fz * 14, A.y + 12, A.z - fz * 45 + fx * 14], mira: [A.x, A.y, A.z], fov: 55 });
+  s.pos[0] = A.x - fx * 900; s.pos[1] = A.y + 30; s.pos[2] = A.z - fz * 900; s.invulnerabileFino = 1e9;
   return z.abilita;
 }, k);
 for (const [k, nome] of [[0, 'novellino'], [1, 'veterano']]) {
-  let ab; for (let i = 0; i < 6; i++) { ab = await ripresa(k); await p.waitForTimeout(250); }
+  let ab; for (let i = 0; i < 25; i++) { ab = await ripresa(k); await p.waitForTimeout(80); }
   ok('abilità ' + nome, ab === [0, 2][k], String(ab));
   await p.screenshot({ path: `${OUT}/${nome}.png` });
 }

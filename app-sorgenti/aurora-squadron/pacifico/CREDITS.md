@@ -316,3 +316,4 @@ rifatto il 6/12 (schiocco, corpo basso e coda, quattro varianti calcolate all'av
 Gli strati dell'asso e del boss (`src/musica-strati.js`), il brano del menu dalla parte del Giappone (`src/musica-giappone.js`, scala hirajoshi) e il silenzio della kill cam sono musica originale suonata in codice con Web Audio: nessun file, nessuna licenza esterna. [DA VERIFICARE] all'ascolto su telefono.
 I suoni dell'interfaccia (`src/interfaccia-suoni.js`: tasti da macchina da scrivere, telegrafo, fruscio di carta, timbro) sono sintetizzati in codice: nessun file, nessuna licenza esterna.
 Gli ambienti dei teatri (`src/audio/teatri.js`: gabbiani, uccelli, cicale e grilli, vento in quota) sono sintetizzati in codice: nessun file, nessuna licenza esterna.
+I suoni d'impatto (`src/audio/impatti.js`: colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori) sono sintetizzati in codice: nessun file, nessuna licenza esterna.

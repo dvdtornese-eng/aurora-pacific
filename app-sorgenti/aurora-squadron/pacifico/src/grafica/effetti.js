@@ -280,7 +280,10 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // la ricaduta: un anello di schiuma piatto e chiuso, disegnato in un colpo quando i getti tornano giù; invecchiando si
   // allarga (r0 → r1) e si sfilaccia. Un nastro per getto lasciava tavolette separate
   const STILE_CORTINA = { r0: 3, r1: 9, vita: 3.6, op: 0.48, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 1, grana: 3.5, piatto: true };
-  const getti = [], cortine = [];
+  // (16/12) la nuvola nera della contraerea che si sfilaccia: pochi nastri scuri che partono dal centro dello scoppio,
+  // rallentano e salgono, aprendosi in bave di fumo (sopra la nuvola a fotogrammi, che resta il corpo)
+  const STILE_SFILACCIO = { r0: 1.1, r1: 4.6, vita: 3.2, op: 0.7, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1.1, passo: 1.2, ruvido: 1, grana: 3.5 };
+  const getti = [], cortine = [], sfilacci = [];
   // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
   function filoAcqua(x, z, vx, vy, vz, l = 1) {
     if (getti.length > 60) return;
@@ -605,6 +608,11 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       tipo: TIPI.fumo, r0: 4 * g, r1: caso(12, 15) * g, crescita: 2, vita: caso(4.5, 6.5), tinta: COL.flak, tinta2: COL.flakChiaro,
       op: 0.8, erosione: 0.65, attrito: 0.6, ritardo: caso(0.04, 0.2) });
     if (vicino && !pieno && !efk) scintille(x, y, z, 4, 40, 70, 0.25, 0.4, 9);
+    // le bave: 3 nastri scuri che escono a raggiera, solo da vicino (max 18 vivi)
+    if (d < 1600 && sfilacci.length < 18) for (let k = 0; k < 3; k++) {
+      const a = Math.random() * 6.283, e = caso(-0.3, 0.9), v = caso(22, 46), c = Math.cos(e);
+      sfilacci.push({ x, y, z, vx: Math.cos(a) * c * v, vy: Math.sin(e) * v + 3, vz: Math.sin(a) * c * v, f: caso(0, 6.283), l: caso(0.7, 1.3), t: 0, vita: caso(2.4, 3.2) });
+    }
   }
 
   // (10/12, giro 5) lo scoppio nel trailer. Davide (analisi): «flak a macchie»: da vicino e a decine erano palle
@@ -680,6 +688,16 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       q.vy -= PESO * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       if (q.y < 0.25 && q.vy < 0) { q.fine = true; q.y = 0.25; }
       nastriAcqua.segui(q, q.x, q.y, q.z, STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
+    }
+    for (let i = sfilacci.length - 1; i >= 0; i--) {
+      const f = sfilacci[i], att = Math.exp(-1.5 * dt);
+      f.t += dt;
+      if (f.t > f.vita) { sfilacci.splice(i, 1); continue; }
+      f.vx *= att; f.vy *= att; f.vz *= att;
+      // il ricciolo: la punta serpeggia, così la bava non è una riga dritta
+      const s = Math.sin(f.f + f.t * 9) * 11, u = Math.cos(f.f * 2 + f.t * 6.5) * 11;
+      f.x += (f.vx + s) * dt; f.y += (f.vy + u) * dt; f.z += (f.vz - s) * dt;
+      nastriAcqua.segui(f, f.x, f.y, f.z, STILE_SFILACCIO, 1 - f.t / f.vita, f.l);
     }
     for (let i = cortine.length - 1; i >= 0; i--) {
       const c = cortine[i];
@@ -827,7 +845,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     for (let k = 0; k < 2; k++) if (Math.random() < 0.6) lancia(x + intorno(7), 0.8, z + intorno(7), intorno(1), caso(2.5, 6), intorno(1), {
       tipo: TIPI.fuoco, r0: 0.9 * f + 0.6, r1: 2.6 * f + 0.8, crescita: 1.8, vita: caso(0.5, 0.9), calore: 1.15, freddo: 0.35, tinta: COL.fuliggine, tinta2: COL.fumoMedio, op: 0.95, erosione: 0.75, grav: -2.5 });
   }
-  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); nastriAcqua.svuota(); detriti.length = 0; getti.length = 0; cortine.length = 0; }
+  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); nastriAcqua.svuota(); detriti.length = 0; getti.length = 0; cortine.length = 0; sfilacci.length = 0; }
   // quanto più del bianco brilla il fuoco: 1 quando la post-produzione si spegne (risparmio 3, vedi scena.risparmia)
   function luce(v) { fumo.mat.uniforms.lume.value = v; fuoco.mat.uniforms.lume.value = v; fiamme.lume(v); }
   // cinema: lo accende scena.cinema solo mentre gira il trailer (vedi esplodiCinema)

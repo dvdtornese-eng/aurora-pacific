@@ -34,7 +34,7 @@ import { creaAudioGioco } from './audio/gioco.js';
 import { SCENARI, ARENA, TEATRI, semeTeatro } from './sim/mondo.js';
 import { TEATRO_OPERAZIONE } from './sim/missioni-dati.js';
 import { aereiPronti, seguiFlotta, modelliPronti, flottaPuoPartire, anticipa, sonoPronti, quotaDi, ESSENZIALI, NAVI_APERTURA } from './grafica/flotta.js';
-import { creaApertura, introVoluta } from './apertura/apertura.js';
+import { creaApertura, introVoluta, provaSnella } from './apertura/apertura.js';
 import { caricaCaccia } from './grafica/caccia.js';
 import { creaTosse } from './grafica/danni-aereo.js';
 import { CIELO } from './apertura/copione.js';
@@ -459,7 +459,7 @@ const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: ae => s
 }
 function vuoleFilmato(id, k = 0) {   // k: il filmato finale (11) non guarda la prima missione dell'operazione
   const m = MISSIONE[id], scelta = leggiPref().filmati || 'prima';
-  if (!m || m.sopravvivenza || scelta === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches || filmati.attivo()) return false;
+  if (!m || m.sopravvivenza || scelta === 'no' || provaSnella() || matchMedia('(prefers-reduced-motion: reduce)').matches || filmati.attivo()) return false;
   if (!k && missioniDi(m.operazione)[0].id !== id) return false;
   return scelta === 'sempre' || !(leggiPref().filmatiVisti || []).includes(k || m.operazione);
 }
@@ -1143,7 +1143,7 @@ function aggiornaSegni(p) {
 }
 // dopo il trailer, a chi non l'ha mai vista (e a chi rifà il primo avvio con NEW PILOT): la proposta EARN YOUR WINGS
 function proponiScuola() {
-  if (modo !== 'menu' || scuolaVista() || !(inProva() || leggiCarriera().voli === 0)) return;
+  if (provaSnella() || modo !== 'menu' || scuolaVista() || !(inProva() || leggiCarriera().voli === 0)) return;
   segnaVista();
   menu.apri('scuola', { offerta: true });
 }
@@ -1819,7 +1819,7 @@ function consumaEventi() {
     else if (e === 'salvoTerra') { radio.di('salvoTerra', tempo); messaggio('SAFE ON THE GROUND', 3); }
     else if (e === 'abbattutoIo') { if (!reg) suoni.schianto(); scena.scuoti(k); comandi.vibra(1, 500); }
     else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); else if (partita.mis && partita.mis.def.sopravvivenza) radio.di('asso', tempo); }   // (D3) l'asso della missione parla alla radio
-    else if (e === 'zeroCoppia' || e === 'zeroAiuto' || e === 'ondataNovellini' || e === 'ondataVeterani' || e === 'gregarioAttaccato' || e === 'zeroRientro') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
+    else if (e === 'zeroCoppia' || e === 'zeroAiuto' || e === 'ondataNovellini' || e === 'ondataVeterani' || e === 'gregarioAttaccato' || e === 'zeroRientro' || e === 'zeroSole') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
     else if (e === 'assoSfida') { const A = partita.mis && partita.mis.def.asso; if (A && A.sfida) radio.parla(A.nome, A.sfida, tempo); }   // l'asso sfida e allontana la scorta
     else if (e === 'assoAbbattuto') { const A = partita.mis && partita.mis.def.asso; if (A && A.perso) radio.parla(A.nome, A.perso, tempo); }   // l'asso abbattuto saluta
     else if (e === 'ondata') { radio.di(partita.ondata === 1 ? 'ondata' : 'ondataBis', tempo, centroDi(partita.zeri.filter(z => z.vivo), tx('ZEROS'))); }
@@ -2079,6 +2079,9 @@ window.__volo = { consigli, catenaMomenti,
   impronta: () => improntaStato(partita), info: () => scena.info(), fps: () => ({ fps: fpsUltimo, dpr: dprAttuale, risparmio: scena.risparmio(), gradino, chiusi: scala.chiusi(tempoVolo), scala: SCALA.s }), risparmia: n => scena.risparmia(n), comandi, meteo: () => scena.meteo(), fulmine: () => scena.fulmineOra(),
   // (26/11) per fotografare gli effetti: scoppi, esplosioni e colpi disegnati dove si vuole (solo grafica)
   lampi: l => scena.lampi(l),
+  naufraghiVisti: () => scena.naufraghiVisti(),
+  naufraghiAttorno: (r, passo = partita.passo) => scena.naufraghiAttorno(passo, r),
+  naufraghiProva: (x, z, passo = partita.passo) => scena.naufraghiProva(passo, x, z),   // (16/12) marinai in acqua e barca di soccorso, per le foto
   // (10/12) i rottami di Jolt: info() (stato, pezzi, ms), prova('aereo'|'relitto'|'edificio'|'mezzo'|'nave'|'schianto', x, y, z)
   rottami: () => scena.rottami(), provaRottami: (cosa, x, y, z) => scena.rottami().prova(cosa, x, y, z, partita),
   // un segnale della radio in un punto del mondo (solo grafica: anello, nome e freccia fuori schermo, vedi hud.js)

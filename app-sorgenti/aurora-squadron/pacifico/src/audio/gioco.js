@@ -36,6 +36,7 @@ import { decodifica } from '../suoni.js';
 import { creaPeso } from './peso.js';
 import { creaTerra } from './terra.js';
 import { creaTeatri } from './teatri.js';
+import { creaImpatti } from './impatti.js';
 import { cielo as cieloDi } from '../sim/sole.js';
 import { creaPonte } from './ponte.js';
 import { creaCannoni } from './cannoni.js';
@@ -148,7 +149,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, teatri = null, ambienteAl = 0, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
+  let terra = null, ponte = null, teatri = null, impatti = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -248,6 +249,7 @@ export function creaAudioGioco(suoni) {
     anelli.mare = anello(onda(), [0, 6], fuori, 0, true); anelli.mare.lp.frequency.value = 1800;
     // (16/12) gli ambienti dei teatri (gabbiani, giungla, vento in quota: audio/teatri.js) e la pioggia sulla lamiera (un rullare grave)
     teatri = creaTeatri(ctx, fuori);
+    impatti = creaImpatti(ctx, mix);   // (16/12) colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori
     anelli.carlinga = anello(buf.vento, ciclo('vento'), fuori, 150); anelli.carlinga.lp.frequency.value = 700; anelli.carlinga.src.playbackRate.value = 0.55;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
     terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso);
@@ -654,6 +656,7 @@ export function creaAudioGioco(suoni) {
         if (!raro('schegge', 0.4)) return true;
         const [b, da, du] = metallo(0.3);
         suona(b, da, du, { quando: ctx.currentTime + 0.08, g: G.metallo * 0.7, rate: 1.25, pan: (Math.random() - 0.5) * 0.6, gruppo: 'colpi' });
+        impatti?.grandine(ctx.currentTime + 0.1, { pan: (Math.random() - 0.5) * 1.2, forza: L.cabina ? 1 : 0.8 });   // le schegge grandinano sulla lamiera
         ultimaAzione = ctx.currentTime;
         return true;
       }
@@ -669,9 +672,11 @@ export function creaAudioGioco(suoni) {
         // colpiti: i proiettili sulla propria lamiera, forte e vicino, e un colpo sordo sotto
         if (!raro('colpito', 0.07)) return true;
         const [b, da, du] = metallo(0.3);
-        suona(b, da, du, { g: G.colpito, rate: 0.95 + Math.random() * 0.1, pan: (Math.random() - 0.5) * 0.5, gruppo: 'colpi', uscita: mix });
+        const dr = direzioneOstile(partita);
+        suona(b, da, du, { g: G.colpito, rate: 0.95 + Math.random() * 0.1, pan: dr.pan * 0.8, gruppo: 'colpi', uscita: mix });
         const [b2, da2, du2, c2] = boatoACaso();
         suona(b2, da2, Math.min(du2, 0.6), { colpo: c2, g: 0.35, rate: 1.4, filtro: 420, gruppo: 'colpi', uscita: mix });
+        if (impatti) { impatti.lamiera(ctx.currentTime + 0.004, { pan: dr.pan, dietro: dr.dietro, forza: L.cabina ? 1 : 0.85 }); }
         ultimaAzione = ctx.currentTime; abbassa(0.35, 0.6); schiva(0.35, 0.45);
         // (16/12, regole 40) dalla cabina il tettuccio si incrina: uno schiocco secco di vetro e il suo tintinnio, ogni tanto
         if (L.cabina && Math.random() < 0.6) {
@@ -901,6 +906,7 @@ export function creaAudioGioco(suoni) {
     // gli altri aerei: i motori dei più vicini (Doppler, distanza, lato) e i passaggi ravvicinati
     altriAerei(partita, acceso);
     luoghi(partita, acceso);
+    strutturaESirena(partita, acceso, dt);
 
     // la musica che segue l'azione: calma 0,3; nemici in vista 0,6; combattimento 1
     let minimo = Infinity;
@@ -1018,6 +1024,35 @@ export function creaAudioGioco(suoni) {
       giungla: giungla > 0.05, notte, vento: lim((y - 500) / 2000, 0, 1), cabina: L.cabina, tempesta: tempo.pioggia,
     });
   }
+  // (16/12) da che parte vengono i colpi: il nemico armato più vicino (entro 2,5 km); pan sul lato, dietro 0..1
+  function direzioneOstile(partita) {
+    let best = null, db = 2500;
+    const prova = a => { if (!a.vivo) return; const d = Math.hypot(a.x - L.x, a.y - L.y, a.z - L.z); if (d < db) { db = d; best = a; } };
+    for (const z of partita.zeri || []) prova(z);
+    for (const a of partita.stormo || []) if (a.squadra !== 1) prova(a);
+    if (!best) return { pan: (Math.random() - 0.5) * 0.8, dietro: 0.3 };
+    const ux = (best.x - L.x) / db, uy = (best.y - L.y) / db, uz = (best.z - L.z) / db;
+    return { pan: lim((ux * L.rx + uy * L.ry + uz * L.rz) * 1.1, -1, 1), dietro: lim(-(ux * L.fx + uy * L.fy + uz * L.fz), 0, 1) };
+  }
+  // (16/12) la struttura che si lamenta ad alti g (carico = accelerazione propria / 9,8, dalla velocità del giocatore) e la sirena dei tuffatori nemici
+  function strutturaESirena(partita, acceso, dt) {
+    if (!impatti) return;
+    const dir = partita.dir || [0, 0, -1], v = partita.vel || 0, vx = dir[0] * v, vy = dir[1] * v, vz = dir[2] * v;
+    if (vPrec && dt > 0 && dt < 0.2 && acceso && !partita.rulla) {
+      const g = Math.hypot((vx - vPrec[0]) / dt, (vy - vPrec[1]) / dt + 9.8, (vz - vPrec[2]) / dt) / 9.8;
+      gCarico += (lim(g, 0, 12) - gCarico) * Math.min(1, dt / 0.15);
+    } else gCarico += (1 - gCarico) * Math.min(1, dt / 0.3);
+    vPrec = [vx, vy, vz];
+    impatti.scricchiolio(gCarico, L.cabina, dt);
+    let tf = null, dt2 = 3500;
+    for (const a of partita.stormo || []) {
+      if (!a.vivo || a.squadra === 1 || !a.picchia || (a.fy ?? 0) > -0.25) continue;
+      const d = Math.hypot(a.x - L.x, a.y - L.y, a.z - L.z); if (d < dt2) { dt2 = d; tf = a; }
+    }
+    if (!tf) { impatti.sirena({ attiva: false }); return; }
+    const ux = (tf.x - L.x) / dt2, uy = (tf.y - L.y) / dt2, uz = (tf.z - L.z) / dt2, vs = (tf.fx * ux + tf.fy * uy + tf.fz * uz) * tf.vel, vl = L.vx * ux + L.vy * uy + L.vz * uz;
+    impatti.sirena({ attiva: true, vel: tf.vel, dop: lim((SUONO + vl) / (SUONO + vs), 0.85, 1.25), pan: lim((ux * L.rx + uy * L.ry + uz * L.rz) * 0.9, -1, 1), volume: att(dt2, 900) * lim((3500 - dt2) / 800, 0, 1), aria: filtroAria(dt2) });
+  }
   const _u = [0, 0, 0];
   function altriAerei(partita, acceso) {
     const p = partita.pos, d0 = partita.dir || [0, 0, -1], vp = partita.vel || 0;
@@ -1094,6 +1129,7 @@ export function creaAudioGioco(suoni) {
     voci.ambiente.length = 0;
     for (const s of nemiciAnelli) porta(s.a.g.gain, 0, 0.08);
     if (picchiata) { try { picchiata.src.stop(ctx.currentTime + 0.3); } catch { /* finita */ } picchiata = null; }
+    impatti?.zitto(); vPrec = null;
     colpiRaffica = 0; ultimoSparo = -1;
   }
 

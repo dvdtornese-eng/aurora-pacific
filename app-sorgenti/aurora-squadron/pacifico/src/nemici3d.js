@@ -27,6 +27,7 @@ import { senzaCarrello, perVolo, puntoElica, ELICHE } from './grafica/carrelli.j
 import { creaAereiVivi } from './grafica/aerei-vivi.js';
 import { creaPortaereiEroe } from './grafica/portaerei-eroe.js';
 import { creaVitaPonte } from './grafica/vita-ponte.js';
+import { uomoGeometria, materialeUomini } from './grafica/uomo.js';
 import { creaMaterialeElicheIstanze, GIRO_FANTASMI } from './grafica/elica.js';
 
 const AMEIRO = '#bdb99c', CAPPOTTATURA = '#1d201f', ROSSO = '#b3252b', VETRO = '#2a3a44';
@@ -380,8 +381,8 @@ const LARGO_NAVE = [30, 20, 11, 17];
 const COL_TINTA = SQUADRE.map(q => new THREE.Color(q.tinta));
 // la livrea dell'asso (16/12): un colore per ogni asso (missioni-dati.js), moltiplicato sul modello dello Zero
 const LIVREE = new Map();
-// (16/12) l'abilità si vede: il novellino è più chiaro (verde pallido), il veterano più scuro e rosso
-const TINTA_ABIL = [new THREE.Color('#c8dea0'), null, new THREE.Color('#d5604a')];
+// (16/12) l'abilità si vede: il novellino è giallo-sabbia (moltiplicatori oltre 1: il verde del modello da solo darebbe solo oliva), il veterano più scuro e rosso
+const TINTA_ABIL = [new THREE.Color(3, 2.3, 0.6), null, new THREE.Color('#d5604a')];
 const tintaAsso = hex => { let c = LIVREE.get(hex); if (!c) LIVREE.set(hex, c = new THREE.Color(hex)); return c; };
 // (16/12) una bruciatura a bordo irregolare: un disco il cui raggio ondeggia (da 0,6 a 1,0), in 14 punti, più un anello esterno
 // più chiaro-trasparente (il colore dei vertici fa da alfa: l'orlo sfuma)
@@ -586,6 +587,14 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const MAXNAUF = 120;
   const naufraghi = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAXNAUF);
   naufraghi.count = 0; naufraghi.frustumCulled = false; scena.add(naufraghi); ritaglio.segui(naufraghi);
+  // (16/12) i marinai in acqua sono uomini veri (grafica/uomo.js, leggeri): dalle spalle in su fuori dall'acqua, un braccio alzato che
+  // agita (moto 2 dello shader). Le zattere e i pezzi di nave restano scatole. Una chiamata di disegno
+  const MAXUMANI = 60, matUmani = materialeUomini();
+  const umani = new THREE.InstancedMesh(uomoGeometria({ tinta: 1, leggero: true }), matUmani, MAXUMANI);
+  const motoUmani = new THREE.InstancedBufferAttribute(new Float32Array(MAXUMANI * 2), 2); umani.geometry.setAttribute('moto', motoUmani);
+  umani.count = 0; umani.frustumCulled = false; umani.castShadow = false; umani.setColorAt(0, new THREE.Color(1, 1, 1)); scena.add(umani); ritaglio.segui(umani);
+  // la barca di soccorso (solo grafica): dopo 25 s da un affondamento arriva da lontano, raccoglie i marinai vicini uno dopo l'altro e riparte
+  let barca = null, ultimoPasso = -1, ultimoNu = -1;
   // (16/12) i fori anneriti sullo scafo e sul ponte: un disco scuro per ogni colpo preso (fino a 10 a nave), fermo sulla nave
   // (segue la sua posa). Si disegnano solo quelle vive e vicine; una chiamata di disegno sola
   const MAXFN = 120;
@@ -684,6 +693,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   }
 
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
+  const COL_MARINAIO_VERO = new THREE.Color(0x3a4150), COL_BARCA = new THREE.Color(0x6d7478), COL_ZATTERA_BIANCA = new THREE.Color(0xe6e4da);
   // ---- (16/12, regole 66) i sommergibili: scafo, torretta, periscopio con la sua scia, immersione e affondamento ----
   const sommGr = new THREE.Group(); scena.add(sommGr);
   const sommMat = new THREE.MeshStandardMaterial({ color: 0x5a666a, roughness: 0.8, metalness: 0.15 });
@@ -1545,9 +1555,42 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       extra.push({ m: d.matrix.clone(), c: COL_AEREO_BRUCIATO });
       for (let f = 0; f < 3; f++) eff.rogo(a.x + (Math.random() - 0.5) * 8, a.y + 1, a.z + (Math.random() - 0.5) * 8, 1.5);   // l'aereo brucia tutto
     }
+    let nu = 0; ultimoPasso = s.passo;
+    // la barca: il marinaio più vicino a lei (o al giocatore, se non c'è ancora) non ancora raccolto, dopo 25 s dall'affondamento
+    {
+      let bers = null, bd = 1e12;
+      for (const o of gente) {
+        const et = (s.passo - o.da) / 60;
+        if (o.raft || o.preso || et < 25 || et > 200) continue;
+        const x = o.x + o.vx * et, z = o.z + o.vz * et, dd = barca ? (x - barca.x) ** 2 + (z - barca.z) ** 2 : (x - pos[0]) ** 2 + (z - pos[2]) ** 2;
+        if (dd < bd) { bd = dd; bers = { o, x, z }; }
+      }
+      if (bers && !barca && bd < 6000 * 6000) { const a0 = Math.random() * 6.283; barca = { x: bers.x + Math.cos(a0) * 450, z: bers.z + Math.sin(a0) * 450, rot: 0, via: 0 }; }
+      if (barca) {
+        if (bers && Math.hypot(bers.x - barca.x, bers.z - barca.z) < 700) {
+          const dx = bers.x - barca.x, dz = bers.z - barca.z, dist = Math.hypot(dx, dz), v = Math.min(13, dist * 1.5 + 2);
+          barca.rot = Math.atan2(dx, dz); barca.x += dx / dist * v * dt; barca.z += dz / dist * v * dt;
+          if (dist < 9) bers.o.preso = true;
+        } else { barca.via += dt; barca.x += Math.sin(barca.rot) * 13 * dt; barca.z += Math.cos(barca.rot) * 13 * dt; if (barca.via > 25) barca = null; }
+      }
+      if (barca) {
+        const sr = Math.sin(barca.rot), cr = Math.cos(barca.rot), bob = 0.15 * Math.sin(tempo * 1.7);
+        d.position.set(barca.x, 0.6 + bob, barca.z); d.rotation.set(0, barca.rot, 0); d.scale.set(2.8, 1.3, 9); d.updateMatrix(); extra.push({ m: d.matrix.clone(), c: COL_BARCA });
+        d.position.set(barca.x - sr * 0.8, 1.9 + bob, barca.z - cr * 0.8); d.scale.set(2.2, 1.4, 3.2); d.updateMatrix(); extra.push({ m: d.matrix.clone(), c: COL_ZATTERA_BIANCA });
+      }
+    }
     for (let q = gente.length - 1; q >= 0; q--) {
       const o = gente[q], et = (s.passo - o.da) / 60;
       if (et < 0 || et > 220) { gente.splice(q, 1); continue; }
+      if (o.preso) continue;
+      if (!o.raft) {   // un marinaio vero: spalle e testa fuori dall'acqua, un braccio che agita
+        if (nu < MAXUMANI) {
+          const ing = Math.min(4, Math.max(1, Math.hypot(o.x - pos[0], o.z - pos[2]) / 160)), bob = 0.12 * Math.sin(tempo * 1.3 + o.fase);
+          d.position.set(o.x + o.vx * et, -0.95 * ing + bob, o.z + o.vz * et); d.rotation.set(0, o.fase, 0); d.scale.setScalar(ing); d.updateMatrix();
+          umani.setMatrixAt(nu, d.matrix); umani.setColorAt(nu, o.gil ? COL_GIUBBOTTO : COL_MARINAIO_VERO); motoUmani.setXY(nu, 2, o.fase * 3); nu++;
+        }
+        continue;
+      }
       const ing = Math.min(4, Math.max(1, Math.hypot(o.x - pos[0], o.z - pos[2]) / 160)), dim = (o.raft ? 4 : 1.1) * ing, y = 0.1 + 0.25 * Math.sin(tempo * 1.3 + o.fase) + dim * 0.2;
       d.position.set(o.x + o.vx * et, y, o.z + o.vz * et); d.rotation.set(0.12 * Math.sin(tempo + o.fase), o.fase, 0.12 * Math.cos(tempo * 0.8 + o.fase));
       d.scale.set(dim, o.raft ? 1.1 : 0.6, o.raft ? 2.4 : dim); d.updateMatrix();
@@ -1555,6 +1598,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     for (const e of extra) { if (ng >= MAXNAUF) break; naufraghi.setMatrixAt(ng, e.m); naufraghi.setColorAt(ng++, e.c); }
     extra.length = 0;
+    ultimoNu = nu; umani.count = nu; matUmani.userData.tempo.value = tempo;
+    if (nu) { umani.instanceMatrix.needsUpdate = true; umani.instanceColor.needsUpdate = true; motoUmani.needsUpdate = true; }
     naufraghi.count = ng; naufraghi.instanceMatrix.needsUpdate = true; if (naufraghi.instanceColor) naufraghi.instanceColor.needsUpdate = true;
     bragia.count = nbragia; bragia.visible = nbragia > 0; bragia.instanceMatrix.needsUpdate = true;
     foriNave.count = nfori; foriNave.visible = nfori > 0; foriNave.instanceMatrix.needsUpdate = true;
@@ -1748,6 +1793,10 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const NOMI_TIPO = { f4u: 'CORSAIR', p51: 'MUSTANG', p47: 'THUNDERBOLT', p38: 'LIGHTNING', tbf: 'AVENGER', sbd: 'DAUNTLESS', b25: 'B-25', b17: 'B-17', g3m: 'BETTY', b5n: 'KATE', d3a: 'VAL', zero: 'ZERO', zero2: 'ZERO', shinden: 'SHINDEN' };
   const tipoNemico = a => NOMI_TIPO[VOLO[indiceVolo(a)]] || '';
   return { aggiorna, lampi, reimposta, cinema, tipoNemico, sbuffi: () => eff.quanti(), segni: on => segni.mostra(on), bersaglio: () => segni.bersaglio(),
+    // (16/12) per le prove: otto marinai (e una zattera) in acqua attorno al punto di vista, affondati 26 s fa, così la barca di soccorso parte subito
+    naufraghiVisti: () => [umani.count, ultimoNu, pos.map(Math.round), gente.length, ultimoPasso, barca ? [Math.round(barca.x), Math.round(barca.z)] : null],
+    naufraghiProva: (passo, px, pz) => { for (let i = 0; i < 9; i++) gente.push({ x: px + 12 + (i % 3) * 14, z: pz + 10 + Math.floor(i / 3) * 14, vx: 0.2, vz: 0.1, da: passo - 26 * 60, raft: i === 8, gil: i % 2 === 0, fase: i * 1.7 }); },
+    naufraghiAttorno: (passo, r) => { for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; gente.push({ x: pos[0] + Math.cos(a) * r, z: pos[2] + Math.sin(a) * r, vx: 0.2, vz: 0.1, da: passo - 26 * 60, raft: i % 8 === 7, gil: i % 2 === 0, fase: i * 1.7 }); } },
     segnali: elenco => segni.segnali(elenco), copie: () => ritaglio.conta(), ritaglio, relitto, eroe,
     // (15/12) il trailer: attesaEroe() la promessa della sua portaerei (o null), scaldaEroe() il trailer partirà: i file della
     // portaerei si scaricano appena c'è la portaerei del gioco (ne prende la forma del ponte, vedi portaerei-eroe.js)

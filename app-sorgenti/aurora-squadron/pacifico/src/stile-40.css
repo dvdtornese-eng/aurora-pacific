@@ -482,3 +482,25 @@ body.carta-grande #consiglio{opacity:0;pointer-events:none}
 .d-comandante{display:flex;align-items:center;gap:12px;margin:10px 0;padding:8px 10px;border-left:3px solid #8fd19e;background:rgba(0,0,0,.3)}
 .cmd-ritratto{flex:0 0 76px;width:76px;height:auto;border-radius:6px;background:#1a2430}
 .cmd-testo{margin:0;min-height:3.2em;font:500 12px/1.55 var(--carta);letter-spacing:.03em;color:#e4eddc;text-align:left}
+/* ---- (16/12) fine missione da blockbuster e passaggi tra le pagine ---- */
+/* le stelle guadagnate si accendono una a una (anche le vecchie), con un lampo; le nuove brillano di più */
+.d-stelle .stelle i:not(.piena) svg{opacity:.45}
+.d-stelle .stelle .piena svg{animation:stella-accesa-40 .7s cubic-bezier(.2,1.4,.4,1) calc(var(--d,0s) + .15s) both}
+.d-stelle .stelle .piena:nth-child(2) svg{animation-delay:calc(var(--d,0s) + .65s)}
+.d-stelle .stelle .piena:nth-child(3) svg{animation-delay:calc(var(--d,0s) + 1.15s)}
+.d-stelle .stelle .piena.nuova svg{filter:drop-shadow(0 0 10px rgba(255,190,70,.9))}
+@keyframes stella-accesa-40{0%{transform:scale(0) rotate(-60deg);opacity:0;filter:brightness(3)}65%{transform:scale(1.3) rotate(8deg);opacity:1;filter:brightness(2) drop-shadow(0 0 14px rgba(255,200,90,1))}100%{transform:none;filter:drop-shadow(0 0 6px rgba(255,190,70,.5))}}
+.d-stelle .stelle{filter:none}
+/* le medaglie cadono come timbri */
+.medaglie li.d-entra{animation-name:medaglia-40;animation-duration:.6s}
+@keyframes medaglia-40{0%{opacity:0;transform:scale(1.6) rotate(-6deg)}55%{opacity:1;transform:scale(.95) rotate(1deg)}100%{opacity:1;transform:none}}
+/* NEXT MISSION pulsa piano quando i pulsanti arrivano */
+.scelte.tre .m-btn.vola{animation:pulsa-40 2.2s ease-in-out 2.4s infinite}
+@keyframes pulsa-40{50%{box-shadow:0 0 0 3px rgba(255,170,60,.35),0 0 18px rgba(255,170,60,.5)}}
+.subito .stelle .piena svg,.subito .scelte.tre .m-btn.vola{animation:none}
+/* da una pagina all'altra del foglio */
+.cambia{animation:cambia-40 .32s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cambia-40{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cambia,.d-stelle .stelle .piena svg,.medaglie li.d-entra,.scelte.tre .m-btn.vola{animation:none!important}}
+/* i pulsanti RETRY / NEXT MISSION restano in vista in fondo al debriefing */
+.foglio[data-pagina=debriefing] .scelte.tre{position:sticky;bottom:-1px;z-index:2;padding:10px 0 6px;margin-top:10px;background:linear-gradient(to top,#0e1a21 72%,rgba(14,26,33,0))}

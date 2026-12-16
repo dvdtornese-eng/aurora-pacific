@@ -30,11 +30,11 @@ export const FRASI_GIAP = {
     ['AIRBASE', 'Bombs on the airfield! Intercept them!'],
     ['AIRBASE', 'Runway hit! Hangar two is burning!']],
   nemicoIncursione: [
-    ['YANKEE LEAD', 'Target in sight. Begin the run!', 1],
-    ['YANKEE ESCORT', 'Fighters, stay close. Bombers, hold formation!', 1]],
+    ['ENTERPRISE LEAD', 'Target in sight. Begin the run!', 1],
+    ['HORNET ESCORT', 'Fighters, stay close. Bombers, hold formation!', 1]],
   nemicoFlotta: [
     ['US DESTROYER', 'Enemy aircraft over the fleet! Fire!', 1],
-    ['US CARRIER', 'Japanese fighter overhead! Fill the sky!', 1]],
+    ['ENTERPRISE', 'Japanese fighter overhead! Fill the sky!', 1]],
   nemicoBase: [['ENEMY AIRFIELD', 'Japanese plane over the field! Open fire!', 1]],
   contrattacco: [
     ['AIRBASE', 'Bombers off to the enemy carriers. Cover them!'],
@@ -87,8 +87,8 @@ export const FRASI_GIAP = {
   ordineHome: [['SAKURA TWO', 'Ryokai, heading home. Take care, Leader.'], ['SAKURA THREE', 'Sakura Three, returning to base.']],
   gregariInVolo: [['SAKURA TWO', 'Sakura Two on your wing, Leader.'], ['SAKURA THREE', 'Sakura Three in position. Ready.']],
   gregarioSplash: [['SAKURA TWO', 'Teki-ki down! He is going in!'], ['SAKURA THREE', 'Shot down one for the flight!']],
-  zeroCoppia: [['YANKEE LEAD', 'Bait going in. Come down out of the sun!', 1], ['YANKEE TWO', 'I am the bait. Hit him from above!', 1]],
-  zeroAiuto: [['YANKEE LEAD', 'I am hit! Help me, he is on me!', 1], ['YANKEE TWO', 'Under attack! Somebody cover me!', 1]],
+  zeroCoppia: [['ENTERPRISE LEAD', 'Bait going in. Come down out of the sun!', 1], ['ENTERPRISE TWO', 'I am the bait. Hit him from above!', 1]],
+  zeroAiuto: [['ENTERPRISE LEAD', 'I am hit! Help me, he is on me!', 1], ['ENTERPRISE TWO', 'Under attack! Somebody cover me!', 1]],
   gregarioCoda: [['SAKURA TWO', 'Leader, teki on your six! I take him, steady!'], ['SAKURA THREE', 'Grumman on your tail! Breaking in, hold!']],
   gregarioAvvista: [['SAKURA TWO', 'Teki-ki in sight, Leader! Going in.'], ['SAKURA THREE', 'Contact! Grumman, closing. Mine.']],
   gregarioAbbattuto: [['SAKURA TWO', 'I am hit! Tenno Heika Banzai!'], ['SAKURA THREE', 'Hit bad, Leader! Going down! Banzai!']],

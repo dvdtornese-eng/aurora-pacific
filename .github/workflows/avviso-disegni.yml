@@ -1,0 +1,20 @@
+# Avviso (non blocca niente): dice se Eastern Island in qualità media supera le 150 chiamate di disegno. Vedi strumenti/avviso-disegni.mjs.
+name: Avviso chiamate di disegno
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  avviso:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js
+      - run: npx playwright install --with-deps chromium
+      - run: npm run avviso-disegni
