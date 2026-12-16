@@ -66,7 +66,7 @@ async function apri(W, H, tocco, id, query = '') {
   return p;
 }
 const PRE = process.argv[2] || 'x';
-const TEA = `&teatro=${process.env.TEATRO || 0}&scenario=1&ora=10&meteo=0`;   // sempre lo stesso mondo, se no le coordinate cambiano
+const TEA = `&teatro=${process.env.TEATRO || 0}&scenario=1&ora=${process.env.ORA || 10}&meteo=0`;   // sempre lo stesso mondo, se no le coordinate cambiano
 const p = await apri(1280, 720, false, 'p51', `&debug${TEA}`);
 await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.vel = 0; });
 // i centri dei gruppi di hangar delle due basi (nemica: x > 3000)
@@ -122,6 +122,11 @@ if (!solo || solo.includes('relitti')) {   // i relitti: uno per tipo, da 35 m
   const R = await p.evaluate(() => { const m = window.__scena.scena.getObjectByName('relitti'); if (!m || !m.geometry) return null; const b = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox); const per = {}; for (const e of m.userData.elenco) if (!per[e.tipo]) per[e.tipo] = e; return { tris: m.geometry.attributes.position.count / 3, quanti: m.userData.quanti, per }; });
   console.log('RELITTI', JSON.stringify(R));
   if (R) for (const [n, e] of Object.entries(R.per)) await scatta('relitto-' + n, [e.x - 28, Math.max(e.y, 0) + 9, e.z + 30], [e.x, Math.max(e.y, 0) + 1, e.z]);
+}
+if (!solo || solo.includes('vita')) {   // bandiere, fumo e luci (16/12): uno per tipo e squadra; con ORA=22 le luci di notte
+  const V = await p.evaluate(() => { const t = window.__scena.traffico(); const m = t && t.userData.vita; if (!m) return null; const per = {}; for (const e of m.userData.elenco) { const k = e.tipo + (e.x > 2000 ? '-nem' : '-est'); if (!per[k]) per[k] = e; } return { n: m.userData.elementi, tris: m.geometry.attributes.position.count / 3, per }; });
+  console.log('VITA', JSON.stringify(V));
+  if (V) for (const [n, e] of Object.entries(V.per)) await scatta('vita-' + n, [e.x - 24, e.y + (n.startsWith('fumo') ? 12 : n.startsWith('luce') ? 14 : 3), e.z + 26], [e.x, e.y + (n.startsWith('fumo') ? 14 : 0), e.z]);
 }
 if (!solo || solo.includes('difese')) {   // reti mimetiche, bunker e trincee: prima e dopo le bombe
   const D = await p.evaluate(() => { const l = window.__scena.edifici(); const f = (r, h) => l.find(e => e.r === r && e.h === h && e.x < 1500); return { rete: f(5, 3), bunker: f(6, 3.4), trincea: f(15, 1.1) }; });

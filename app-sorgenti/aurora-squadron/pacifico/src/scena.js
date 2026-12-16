@@ -46,6 +46,7 @@ import { creaRisacca } from './grafica/risacca.js';
 import { creaScogli } from './grafica/scogli.js';
 import { creaRelitti } from './grafica/relitti.js';
 import { creaTraffico } from './grafica/traffico-basi.js';
+import { creaVitaBasi } from './grafica/vita-basi.js';
 import { creaMeccanici } from './grafica/meccanici-basi.js';
 import { creaComparse } from './grafica/comparse.js';
 import { creaSegniGuerra } from './grafica/segni-guerra.js';
@@ -303,6 +304,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     const risacca = creaRisacca(p.terreno), guerra = creaSegniGuerra(p.terreno, { rogo: (...a) => effetti.rogo(...a) });
     const traffico = creaTraffico(p.terreno, p, q);   // soldati e mezzi che si muovono (fuori da `basi`: il ritaglio non li tocca)
     traffico.add(traffico.userData.meccanici = creaMeccanici(p.terreno, p, q));   // (16/12) i meccanici attorno agli aerei a terra
+    traffico.add(traffico.userData.vita = creaVitaBasi(p.terreno, p, q, edifici));   // (16/12) bandiere, fumo e riflettori: una sola chiamata di disegno
     gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, creaScogli(p.terreno, q), creaRelitti(p.terreno, q), guerra, traffico);
     if (q.ombre) {
       for (const g of [edifici, basi]) g.traverse(o => { if (o.isMesh && !o.userData.senzaOmbra) o.castShadow = true; });
@@ -1229,6 +1231,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     colpiEdifici(s);
     guerra.userData.aggiorna(tempo, dt, camera);
     traffico.userData.aggiorna(tempo);
+    traffico.userData.vita.userData.aggiorna(meteo.stato().buio);
     traffico.userData.meccanici.userData.aggiorna(tempo, dt, s);
     rottami.aggiorna(rottamiAccesi ? s : null, dt, camera, risparmio);
     isole.userData.aggiorna(camera.position);
