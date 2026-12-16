@@ -44,12 +44,15 @@ import { geometriaScia, materialeScia, luceScia, scieDiNotte, lumeScia, stendiSc
 import { creaBasi, edificiBasi } from './grafica/basi.js';
 import { creaRisacca } from './grafica/risacca.js';
 import { creaScogli } from './grafica/scogli.js';
+import { creaRelitti } from './grafica/relitti.js';
 import { creaTraffico } from './grafica/traffico-basi.js';
 import { creaMeccanici } from './grafica/meccanici-basi.js';
+import { creaComparse } from './grafica/comparse.js';
 import { creaSegniGuerra } from './grafica/segni-guerra.js';
 import { creaRilievi, cima } from './grafica/rilievi.js';
 import { RILIEVI } from './sim/rilievi.js';
 import { creaMeteo } from './grafica/meteo.js';
+import { OMBRA } from './grafica/ombra-nuvole.js';
 import { creaFari } from './grafica/fari.js';
 import { creaSchermo, splendore, SCHERMO } from './grafica/schermo.js';
 import { creaSegni } from './scuola-segni.js';
@@ -301,7 +304,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     const risacca = creaRisacca(p.terreno), guerra = creaSegniGuerra(p.terreno, { rogo: (...a) => effetti.rogo(...a) });
     const traffico = creaTraffico(p.terreno, p, q);   // soldati e mezzi che si muovono (fuori da `basi`: il ritaglio non li tocca)
     traffico.add(traffico.userData.meccanici = creaMeccanici(p.terreno, p, q));   // (16/12) i meccanici attorno agli aerei a terra
-    gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, creaScogli(p.terreno, q), guerra, traffico);
+    gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, creaScogli(p.terreno, q), creaRelitti(p.terreno, q), guerra, traffico);
     if (q.ombre) {
       for (const g of [edifici, basi]) g.traverse(o => { if (o.isMesh && !o.userData.senzaOmbra) o.castShadow = true; });
       ombrePiante(pi);
@@ -400,7 +403,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     nuvoleVere = creaNuvoleVere(forme, { comuni, soleDir: SOLE, centro: AREA, q });
     nuvoleVere.risparmia(risparmio);
     scena.add(nuvoleVere.gruppo);
-    mare.userData.ombre(nuvoleVere.ombreSulMare());
+    { const om = nuvoleVere.ombreSulMare(); mare.userData.ombre(om); OMBRA.ombraNuv.value = om.texture; OMBRA.riqOmbra.value.set(om.x, om.z, om.lato); }   // (16/12) la stessa mappa per il suolo (ombra-nuvole.js)
     for (const n of nuvole) {
       scena.remove(n);
       n.geometry.dispose(); n.material.uniforms.mappa.value.dispose(); n.material.dispose();
@@ -639,7 +642,20 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // di virata si stimano ogni 0,1 s da quanto gira la rotta e da quanto va veloce; semiala in metri per aereo
   const SEMIALA = { a6m: 6.0, p51: 5.6, p47: 6.2, p38: 7.9, f4u: 6.2, jfight: 5.5, sbd: 5.6, tbf: 8.2 };
   const cond = { t: 0, fx: 0, fy: 0, fz: -1, x: 0, y: 0, z: 0, g: 0, kl: {}, kr: {}, viva: false, f: new THREE.Vector3(), tip: new THREE.Vector3() };
+  // (16/12) vicino al tetto (da 1650 m) anche l'aereo del giocatore lascia le scie di condensa lunghe, dalle estremità delle ali
+  const alta = { kl: {}, kr: {}, viva: false };
+  function condensaAltaGiocatore(fermo) {
+    const gp = aereo.gruppo, forza = fermo || vetrinaStato.attiva || cine.attiva ? 0 : Math.min(1, Math.max(0, (gp.position.y - 1650) / 150));
+    if (forza < 0.03) { if (alta.viva) { alta.kl = {}; alta.kr = {}; alta.viva = false; } return; }
+    alta.viva = true;
+    const b = SEMIALA[attuale] || 6;
+    for (const [k, lato] of [[alta.kl, -1], [alta.kr, 1]]) {
+      cond.tip.set(lato * b, 0, 0.3).applyQuaternion(gp.quaternion).add(gp.position);
+      effetti.condensaAlta(cond.tip.x, cond.tip.y, cond.tip.z, k, forza);
+    }
+  }
   function condensaGiocatore(tempo, fermo) {
+    condensaAltaGiocatore(fermo);
     const gp = aereo.gruppo, c = cond;
     if (fermo || vetrinaStato.attiva || cine.attiva) { c.g = 0; c.t = tempo; return; }
     c.f.set(0, 0, -1).applyQuaternion(gp.quaternion);
@@ -666,6 +682,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const paracadute = creaParacadute(scena);   // (16/12) il pilota lanciato dall'aereo perso
   const olioTela = document.getElementById('olio'), olio = olioTela ? creaOlio(olioTela) : null;
   const rullaggio = creaRullaggio(effetti, scena);   // (16/12, regole 32) l'aereo a terra: assetto, fumo e segni delle gomme
+  const comparse = creaComparse(scena);   // (16/12) le persone che il filmato mette in scena (saluti, corse)
   const lso = creaLso(scena, partita.terreno);       // (16/12, regole 36) i cavi, la palla e il segnalatore del ponte della portaerei
   const nemici = creaNemici3d(scena, partita, effetti, q, lume, riflessi, (gruppo, texture = true) => {
     if (texture) gruppo.traverse(o => { for (const m of [].concat(o.material || [])) for (const t of [m.map, m.normalMap]) if (t) renderer.initTexture(t); });
@@ -714,7 +731,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const passa = { punto: new THREE.Vector3(), pronto: false, fov: 40 };
   const tmp = { F: new THREE.Vector3(), U: new THREE.Vector3(), q: new THREE.Quaternion(), q0: new THREE.Quaternion(), p: new THREE.Vector3(), m: new THREE.Matrix4(), v: new THREE.Vector3(), w: new THREE.Vector3(), mira: new THREE.Vector3(), U2: new THREE.Vector3(), qv: new THREE.Quaternion(), qvP: new THREE.Quaternion() };
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
-  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
+  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { ombra: OMBRA, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
     // (10/12) per le foto dei rottami: la cinepresa ferma, i rottami, gli edifici (x, y, z, r, h)
     cinepresa: c => cinepresa(c), traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
     // (15/12) per le foto degli alberi (strumenti/foto-alberi.mjs): il gruppo delle piante in uso
@@ -948,7 +965,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     aereo.gruppo.position.copy(p);
     aereo.gruppo.quaternion.copy(q0);
     rullaggio.posa(aereo.gruppo, s, p, q0, dt);
-    lso.aggiorna(s, camera, tempo, meteo.stato().buio);
+    lso.aggiorna(s, camera, tempo, meteo.stato().buio); comparse.aggiorna(tempo);
     // (16/12) catapulta: il vapore esce dalla guida dietro la navetta, ogni 0,05 s (solo grafica)
     const cat = lso.catapulta && lso.catapulta(s);
     if (cat && tempo - vapCata > 0.05) {
@@ -1127,11 +1144,11 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
 
     // (16/12) il pilota si è lanciato: la camera gli gira attorno (si vede il paracadute aprirsi), l'aereo non c'è più
     if (s.salto && fermo && !cine.attiva) {
-      const z = s.salto, ang = (s.passo - z.t0) / 60 * 0.3 + 0.6, dist = z.aperto ? 24 : 16;
+      const z = s.salto, ang = (s.passo - z.t0) / 60 * 0.3 + 0.6, dist = z.aperto ? 32 : 16;
       const qy = Math.max(z.y + 4, quotaSolida(s.terreno, z.x + Math.sin(ang) * dist, z.z + Math.cos(ang) * dist) + 3);
       camera.position.set(z.x + Math.sin(ang) * dist, qy, z.z + Math.cos(ang) * dist);
       camera.up.set(0, 1, 0);
-      camera.lookAt(z.x, z.y + (z.aperto ? 3 : 0.5), z.z);
+      camera.lookAt(z.x, z.y + (z.aperto ? 4.5 : 0.5), z.z);
       cam.pronta = false;   // alla rinascita la camera di dietro riparte da capo
     }
     // scossa: ai colpi subiti e agli scoppi vicini uno scossone che cala. (5/12) Niente più tremolio mentre si spara,
@@ -1623,7 +1640,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     cambiaAereo, impostaLivrea, mostraBacheca,
     viste: VISTE, vistaInfo: nome => (VISTA[nome] || vv).info, renderer, lampi, sparo, scuoti, scossaScoppio, vibrazione, aiuto,
     // il bersaglio principale ({ dist, L, dentro, tipo, x, y, z } o null) e la vista dell'ultimo fotogramma (vedi disegna)
-    bersaglio: () => nemici.bersaglio(), vista: () => vista,
+    bersaglio: () => nemici.bersaglio(), tipoNemico: a => nemici.tipoNemico(a), vista: () => vista,
     // a che altezza dello schermo (0 in alto, 1 in basso) sta l'origine del proprio aereo visto da dietro in volo dritto:
     // la camera lo tiene lì (vedi CHASE_ARENA), la HUD ci tiene le frecce e i nomi lontani
     altezzaAereo: () => (partita.arena ? CHASE_ARENA : CHASE_LIBERO).altezza,
@@ -1631,6 +1648,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     scalaAereo: () => scalaChase,
     // l'elenco dei segnali della radio (hud.js): gli anelli sullo schermo li disegnano i segni, sotto lo stencil
     segnali: elenco => nemici.segnali(elenco),
+    comparse: lista => comparse.imposta(lista),
     nascondiLso: si => lso.nascondi && lso.nascondi(si),
     navettaLso: (a, d, k) => lso.navetta && lso.navetta(a, d, k),
     meteo: () => meteo.stato(), tuono: () => meteo.tuono(partita.passo / 60), impostaMeteo: (seme, prova) => meteo.reimposta(seme, prova), fulmineOra: meteo.fulmineOra };

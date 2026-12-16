@@ -56,8 +56,8 @@ async function apri(W, H, tocco) {
   await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=esplora`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
-  if (await p.$('#foglio[data-pagina=scuola]:not([hidden]) #scuola-dopo')) { await p.click('#scuola-dopo'); await p.waitForTimeout(800); }   // l'offerta della scuola
-  await p.click('#vai');
+  await p.getByText('NOT NOW', { exact: true }).click({ timeout: 20000 }).then(() => p.waitForTimeout(800)).catch(() => {});   // l'offerta della scuola, se c'è
+  await p.click('#vai', { timeout: 8000 }).catch(async e => { await p.screenshot({ path: `${OUT}/errore-menu.png` }); throw e; });
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.waitForTimeout(2500);

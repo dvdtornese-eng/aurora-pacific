@@ -53,15 +53,15 @@ async function apri(W, H, tocco, id, query = '') {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
-  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=${process.env.QUAL || "bassa"}&modalita=dogfight${query}`);
+  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 300000 });
   await p.waitForTimeout(1500);
   for (let k = 0; k < 8 && await p.$('#foglio[aria-modal="true"]:not([hidden])'); k++) { const no = await p.$('#scuola-dopo'); if (no) await no.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(700); }   // il foglio può arrivare in ritardo
   for (let k = 0; k < 10; k++) {   // il foglio della scuola può arrivare proprio ora: si chiude e si riprova
     const no = await p.$('#scuola-dopo'); if (no && await no.isVisible()) await no.click({ timeout: 3000 }).catch(() => {});
     if (await p.click('#vai', { timeout: 2500 }).then(() => true, () => false)) break;
   }
-  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 300000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -100,6 +100,10 @@ const SCATTI = H ? [
   ['pista-terra', [PT.ax - PT.ux * 60, 9, PT.az - PT.uz * 60], [PT.cx, 3, PT.cz]],
   ['pista-terra-alta', [PT.ax - PT.ux * 90 + PT.uz * 30, 70, PT.az - PT.uz * 90 - PT.ux * 30], [PT.cx, 2, PT.cz]],
   ['riva-palme', ...costaDi(COST.est, 70, 7)],
+  ['vicino-palme', ...costaDi(COST.est, 45, 6)],
+  ['vicino-scogli', ...costaDi(COST.est, 30, 4)],
+  ['vicino-scogli-nem', ...costaDi(COST.nem, 32, 4)],
+  ['vicino-pista', [PT.ax + PT.ux * 30 + PT.uz * 6, 3.2, PT.az + PT.uz * 30 - PT.ux * 6], [PT.ax + PT.ux * 80, 2.3, PT.az + PT.uz * 80]],
   ['riva-nem-bassa', ...costaDi(COST.nem, 35, 5)],
   ['riva-est', ...costaDi(COST.est, 55, 14)],
   ['riva-est-bassa', ...costaDi(COST.est, 28, 4)],
@@ -113,6 +117,19 @@ if (!solo || solo.includes('traffico')) {   // un soldato e un mezzo: la camera 
   const T = await p.evaluate(() => { const g = window.__scena.traffico(), r = {}; g.children.forEach((im, k) => { const e = im.instanceMatrix.array; r[k] = [e[12], e[13], e[14], im.count]; }); return r; });
   console.log('TRAFFICO', JSON.stringify(T));
   for (const k of Object.keys(T)) await scatta('traffico' + k, [T[k][0] - 12, T[k][1] + 5, T[k][2] + 12], [T[k][0], T[k][1] + 1, T[k][2]]);
+}
+if (!solo || solo.includes('relitti')) {   // i relitti: uno per tipo, da 35 m
+  const R = await p.evaluate(() => { const m = window.__scena.scena.getObjectByName('relitti'); if (!m || !m.geometry) return null; const b = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox); const per = {}; for (const e of m.userData.elenco) if (!per[e.tipo]) per[e.tipo] = e; return { tris: m.geometry.attributes.position.count / 3, quanti: m.userData.quanti, per }; });
+  console.log('RELITTI', JSON.stringify(R));
+  if (R) for (const [n, e] of Object.entries(R.per)) await scatta('relitto-' + n, [e.x - 28, Math.max(e.y, 0) + 9, e.z + 30], [e.x, Math.max(e.y, 0) + 1, e.z]);
+}
+if (!solo || solo.includes('difese')) {   // reti mimetiche, bunker e trincee: prima e dopo le bombe
+  const D = await p.evaluate(() => { const l = window.__scena.edifici(); const f = (r, h) => l.find(e => e.r === r && e.h === h && e.x < 1500); return { rete: f(5, 3), bunker: f(6, 3.4), trincea: f(15, 1.1) }; });
+  console.log('DIFESE', JSON.stringify(D));
+  for (const [n, e] of Object.entries(D)) if (e) await scatta('difesa-' + n, [e.x - 30, e.y + 11, e.z + 30], [e.x, e.y + 1, e.z]);
+  await p.evaluate(D => { const l = []; for (const e of Object.values(D)) if (e) l.push({ tipo: 'bomba', x: e.x, y: e.y, z: e.z }); window.__volo.lampi(l); }, D);
+  await p.waitForTimeout(3000);
+  for (const [n, e] of Object.entries(D)) if (e) await scatta('difesa-' + n + '-dopo', [e.x - 30, e.y + 11, e.z + 30], [e.x, e.y + 1, e.z]);
 }
 // l'attacco: sei bombe sul gruppo di hangar, poi si guarda dopo qualche secondo
 if (!solo || solo.includes('bombe')) {

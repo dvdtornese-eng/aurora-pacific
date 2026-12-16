@@ -242,11 +242,16 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const STILI = {
     // il filo di vapore all'estremità dell'ala: sottilissimo alla nascita, si apre in una fascia morbida e svanisce
     condensa: { r0: 0.08, r1: 0.95, vita: 2.2, op: 0.66, da: COL.condensa, a: COL.fumoChiaro, sale: 0, passo: 2, ruvido: 0.5, grana: 6 },
+    // (16/12) le scie di condensa ad alta quota: un nastro bianco lungo, sottile alla nascita, che si apre piano e dura quasi
+    // venti secondi (bombardieri in quota e chi vola vicino al tetto): dietro un aereo veloce sono quasi due chilometri
+    altaQuota: { r0: 0.5, r1: 4.5, vita: 18, op: 0.5, da: COL.condensa, a: COL.fumoChiaro, sale: 0.15, passo: 6, ruvido: 0.5, grana: 16 },
     // chi è colpito e vola ancora: un filo grigio che si apre; più danno, più scuro (fumataScura)
     fumata: { r0: 0.7, r1: 4.2, vita: 2.4, op: 0.55, da: COL.fumoGrigio, a: COL.fumoChiaro, sale: 1, passo: 2.5, ruvido: 0.7, grana: 7 },
     fumataScura: { r0: 0.9, r1: 5.5, vita: 3.6, op: 0.7, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1, passo: 2.5, ruvido: 0.7, grana: 8 },
     // chi cade in fiamme: la colonna di fumo nero dietro la fiammata, larga e lunga
     scia: { r0: 1.4, r1: 8.5, vita: 4.2, op: 0.85, da: COL.fuliggine, a: COL.fumoMedio, sale: 0.5, passo: 3, ruvido: 0.75, grana: 11 },
+    // la colonna di chi precipita: più grossa, piena e lunga della `scia` (che serve anche a periscopi e navi)
+    caduta: { r0: 1.8, r1: 12, vita: 5.5, op: 0.95, da: COL.nero, a: COL.fumoMedio, sale: 0.5, passo: 3, ruvido: 0.75, grana: 11 },
     // i detriti che volano via da uno scoppio: fili di fumo scuro
     detrito: { r0: 0.45, r1: 2.6, vita: 1.6, op: 0.7, da: COL.fuliggine, a: COL.fumoMedio, sale: 0.4, passo: 1, ruvido: 0.6, grana: 4 },
     // il razzo: un filo chiaro dritto che resta nell'aria
@@ -257,6 +262,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     // i bracci dell'onda di prua, due fili più stretti che partono dagli spigoli della prua e si aprono
     scieNave: { r0: 2.5, r1: 9, vita: 34, op: 0.5, da: COL.condensa, a: COL.schiuma, sale: 0, passo: 7, ruvido: 0.7, grana: 18, piatto: true },
     scieProra: { r0: 0.8, r1: 4.5, vita: 12, op: 0.6, da: COL.condensa, a: COL.schiuma, sale: 0, passo: 4, ruvido: 0.5, grana: 9, piatto: true },
+    // (regole 72) la cortina di fumo dei cacciatorpediniere dello sbarco: un nastro largo e bianco sull'acqua che dura mezzo minuto
+    cortina: { r0: 5, r1: 22, vita: 30, op: 0.62, da: COL.condensa, a: COL.fumoChiaro, sale: 0.5, passo: 9, ruvido: 0.8, grana: 20 },
     // le gomme che strisciano sulla pista: un nastro basso di fumo chiaro che si allarga
     gomma: { r0: 0.3, r1: 2.6, vita: 1.8, op: 0.55, da: COL.fumoChiaro, a: COL.fumoGrigio, sale: 0.5, passo: 0.6, ruvido: 0.55, grana: 3 },
   };
@@ -264,6 +271,25 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const nastro = (chi, x, y, z, nome, alfa = 1, largo = 1) => nastri.segui(chi, x, y, z, STILI[nome], alfa, largo);
   // detriti che volano via lasciando una scia (pochi: si muovono qui, la scia sono particelle di fiamme)
   const detriti = [];
+  // (16/12) l'acqua alzata dagli scoppi e dai colpi: getti a nastro (non puntini). Un getto è la traiettoria di una
+  // goccia grossa: sale, ricade, e il suo nastro bianco disegna l'arco; sulla superficie si ferma e svanisce. Un
+  // insieme di nastri a parte (una chiamata di disegno in più, punti corti) per non rubare i posti ai fumi
+  const nastriAcqua = creaNastri(scena, { quanti: Math.round(72 * tanti), punti: 26, camera });
+  const STILE_GETTO = { r0: 0.35, r1: 1.2, vita: 1.7, op: 0.85, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.6, ruvido: 0.8, grana: 2.5 };
+  const PESO = 16;   // l'acqua ricade svelta, come gli altri spruzzi: con 9,8 gli archi durano troppo e si vedono solo le salite
+  // la ricaduta: un anello di schiuma piatto e chiuso, disegnato in un colpo quando i getti tornano giù; invecchiando si
+  // allarga (r0 → r1) e si sfilaccia. Un nastro per getto lasciava tavolette separate
+  const STILE_CORTINA = { r0: 3, r1: 9, vita: 3.6, op: 0.48, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 1, grana: 3.5, piatto: true };
+  const getti = [], cortine = [];
+  // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
+  function filoAcqua(x, z, vx, vy, vz, l = 1) {
+    if (getti.length > 60) return;
+    getti.push({ x, y: 0.3, z, vx, vy, vz, l, t: 0, vita: Math.max(0.6, 2 * vy / PESO) + 0.5, fine: false });
+  }
+  function cortina(x, z, g) {
+    if (cortine.length > 8) return;
+    cortine.push({ x, z, r: 7 * g, l: 0.7 * g, fra: 0.9 }, { x, z, r: 18 * g, l: g, fra: 2 });
+  }
   // metri dalla camera (0 se non c'è: tutto pieno)
   const distanza = (x, y, z) => camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) : 0;
   // oltre DETTAGLIO_FINO niente scintille né detriti, oltre FUMO_PIENO_FINO solo lampo e fumo
@@ -432,12 +458,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       // lato e lascia una chiazza di schiuma che resta un attimo sull'acqua. Da lontano (dove si mira: 300-600 m) il
       // getto vero sarebbe di pochi pixel: cresce con la distanza (g), così si vede dove vanno i colpi
       const d = distanza(x, y, z), g = Math.min(2.2, Math.max(1, d / 220));
-      for (let k = 0; k < 5; k++) fumo.lancia(x + intorno(0.25 * g), y + 0.2, z + intorno(0.25 * g), intorno(0.6), caso(11, 16) * (1 - k * 0.1) * Math.sqrt(g), intorno(0.6),
-        caso(0.3, 0.45) * g, caso(1.1, 1.6) * g, caso(0.9, 1.2), COL.spruzzo, COL.schiuma, 1, 16, 0.7, k * 0.03);
-      if (d <= DETTAGLIO_FINO) for (let k = 0; k < 5; k++) {
-        const a = Math.random() * 6.283, v = caso(3, 6) * g;
-        fumo.lancia(x, y + 0.5, z, Math.cos(a) * v, caso(6, 10), Math.sin(a) * v, 0.15 * g, caso(0.35, 0.55) * g, caso(0.7, 1), COL.spruzzo, COL.schiuma, 0.9, 14, 0.3);
-      }
+      // (16/12) il getto è un nastro: un filo principale che sale dritto e due più bassi di lato (niente pile di sbuffi)
+      filoAcqua(x, z, intorno(0.5), caso(11, 16) * Math.sqrt(g), intorno(0.5), 1.4 * g);
+      if (d <= DETTAGLIO_FINO * 2) for (let k = 0; k < 2; k++) filoAcqua(x, z, intorno(2.5), caso(6, 10) * Math.sqrt(g), intorno(2.5), g);
       fumo.lancia(x, y + 0.2, z, 0, 0.2, 0, 0.6 * g, caso(2.6, 3.4) * g, caso(1.8, 2.4), COL.spruzzo, COL.schiuma, 0.7, 0, 1);
       return;
     }
@@ -480,13 +503,13 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     // del passo (raggio 1,2-1,25 volte il passo), così il successivo lo copre e non si vedono perline
     // (5/12: con raggio 2 m ogni 4 m, da 700 m la scia era una fila di palline)
     const lontano = distanza(x, y, z) > 1500 ? 2 : 1, passoF = 1.4 * forza * lontano, passoS = 4 * forza * lontano;
-    // la fiamma: sbuffi piccoli e fitti che durano poco (si raffreddano in fumo scuro appena dietro l'aereo)
+    // la fiamma: sbuffi piccoli e fitti, corta (10-30 m a 110 m/s: con vite lunghe era un salsicciotto arancio di 90 m)
     const rF = Math.max(1.4 * forza, 1.2 * passoF);
     lungo(da, 'fiamma', tratto, passoF, 16, (u) => lancia(x - dx * u + intorno(0.3), y - dy * u + intorno(0.3), z - dz * u + intorno(0.3), intorno(1), caso(0, 1), intorno(1), {
-      tipo: TIPI.fuoco, r0: rF, r1: rF * 2.3, crescita: 2, vita: caso(0.35, 0.8), calore: caso(1.1, 1.25), freddo: 0.75,
+      tipo: TIPI.fuoco, r0: rF, r1: rF * 2.3, crescita: 2, vita: caso(0.1, 0.28), calore: caso(1.15, 1.3), freddo: 0.75,
       tinta: COL.fuliggine, op: 0.8, erosione: 0.8, attrito: 1, grav: -1 }));   // vite sparse: il nero sfuma nel grigio, non si stacca
     // il fumo nero (16/12): un nastro solo che si allarga e resta qualche secondo, non più sbuffi in fila
-    if (chi) nastri.segui(chi, x, y, z, STILI.scia, 1, forza);
+    if (chi) nastri.segui(chi, x, y, z, STILI.caduta, 1, forza);
     if (da) { da.x = x; da.y = y; da.z = z; }
   }
   // il fumo grigio di chi è colpito ma vola ancora: stessa idea, un filo leggero che si apre e sparisce presto
@@ -505,6 +528,10 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // quanto è denso e largo, e quando la virata si allenta il filo si assottiglia e sparisce da solo
   function condensa(x, y, z, chi, forza) {
     nastri.segui(chi, x, y, z, STILI.condensa, Math.min(1, 0.12 + 0.95 * forza), 0.7 + 0.5 * forza);
+  }
+  // forza 0-1: quanto è in alto (decide la grandezza e l'opacità); un nastro continuo da ogni punto che `chi` ricorda
+  function condensaAlta(x, y, z, chi, forza) {
+    nastri.segui(chi, x, y, z, STILI.altaQuota, Math.min(1, 0.25 + 0.75 * forza), 0.8 + 0.5 * forza);
   }
   // dove era chi lascia la scia l'ultima volta (la scia nasce lungo il tratto fatto da allora)
   function segno(chi, x, y, z) {
@@ -646,7 +673,26 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       }
       d.resto -= nuovi * passo;
     }
-    fumo.aggiorna(dt); fuoco.aggiorna(dt); fiamme.aggiorna(dt, vista); nastri.aggiorna(dt, vista && vista.perPixel);
+    for (let i = getti.length - 1; i >= 0; i--) {
+      const q = getti[i];
+      q.t += dt;
+      if (q.t > q.vita || q.fine) { getti.splice(i, 1); continue; }
+      q.vy -= PESO * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      if (q.y < 0.25 && q.vy < 0) { q.fine = true; q.y = 0.25; }
+      nastriAcqua.segui(q, q.x, q.y, q.z, STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
+    }
+    for (let i = cortine.length - 1; i >= 0; i--) {
+      const c = cortine[i];
+      if ((c.fra -= dt) > 0) continue;
+      cortine.splice(i, 1);
+      // 24 passi: un giro intero più due, così la giuntura (la coda è trasparente) si chiude
+      const chi = {};
+      for (let k = 0; k < 24; k++) {
+        const a = k / 22 * 6.283, r = c.r * (1 + 0.2 * Math.sin(3 * a + c.x) + 0.12 * Math.sin(5 * a + c.z));
+        nastriAcqua.segui(chi, c.x + Math.cos(a) * r, 0.25, c.z + Math.sin(a) * r, STILE_CORTINA, 1, c.l);
+      }
+    }
+    fumo.aggiorna(dt); fuoco.aggiorna(dt); fiamme.aggiorna(dt, vista); nastri.aggiorna(dt, vista && vista.perPixel); nastriAcqua.aggiorna(dt, vista && vista.perPixel);
   }
   // schiuma bianca sull'acqua intorno a una nave che affonda: bolle e ribollire basso, qualche spruzzo che sale
   function schiuma(x, z, forza = 1) {
@@ -682,8 +728,13 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // (25/11) una bomba grossa in mare: una colonna d'acqua alta che ricade, con la schiuma alla base
   function colonna(x, z, g = 1) {
     if (api.cinema) return colonnaCinema(x, z, g);
-    for (let k = 0; k < 14 * g; k++) fumo.lancia(x + intorno(5 * g), 0.5, z + intorno(5 * g), intorno(4) * g, caso(22, 42) * g, intorno(4) * g,
-      caso(3, 5) * g, caso(9, 15) * g, caso(2, 3.2), COL.spruzzo, COL.schiuma, 0.9, 14, 0.4);
+    // (16/12) la colonna: getti a nastro che salgono a 25-45 m e ricadono aprendosi, più un velo basso di nebbia d'acqua
+    const nj = Math.round((distanza(x, 2, z) > DETTAGLIO_FINO ? 6 : 12) * Math.min(g, 1.6));
+    for (let k = 0; k < nj; k++) { const a = Math.random() * 6.283, r = caso(0, 4) * g, v = caso(3, 13) * g;
+      filoAcqua(x + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a) * v, caso(16, 30) * Math.sqrt(g), Math.sin(a) * v, 2 * g); }
+    cortina(x, z, g);
+    for (let k = 0; k < 3; k++) fumo.lancia(x + intorno(4 * g), 0.5, z + intorno(4 * g), intorno(2), caso(8, 14) * g, intorno(2),
+      caso(3, 5) * g, caso(7, 11) * g, caso(1.6, 2.4), COL.spruzzo, COL.schiuma, 0.5, 14, 0.4);
     for (let k = 0; k < 6; k++) schiuma(x + intorno(10 * g), z + intorno(10 * g), 1.2 * g);
     // (16/12) l'onda d'urto: un anello di spruzzi bassi che corre via dal punto d'impatto
     const anello = g > 0.6 && distanza(x, 2, z) < 2500 ? 16 : 0;
@@ -705,21 +756,23 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     const d = distanza(x, 2, z), mezzo = d > DETTAGLIO_FINO ? 0.5 : 1, sg = Math.sqrt(g);
     // la colonna: tanti sbuffi stretti che salgono a 15-35 m e ricadono, un po' spinti in avanti. (2/12 sera) Stretti e
     // fitti, non grossi: con sbuffi da 8-13 m la colonna si gonfiava in una palla di cotone che sembrava una nuvola
+    // (16/12) a nastri: ogni getto è un arco bianco, la colonna è un mazzo di archi
     for (let k = 0; k < 18 * g * mezzo; k++) {
       const avanti = caso(2, 7);
-      fumo.lancia(x + intorno(1.6 * g), 0.5, z + intorno(1.6 * g), intorno(1.6) * g + fx * avanti, caso(19, 33) * sg, intorno(1.6) * g + fz * avanti,
-        caso(0.9, 1.5) * g, caso(3, 5) * g, caso(1.7, 2.5), COL.spruzzo, COL.schiuma, 0.95, 14, 0.25, caso(0, 0.15));
+      filoAcqua(x + intorno(1.2 * g), z + intorno(1.2 * g), intorno(6) * g + fx * avanti, caso(16, 32) * sg, intorno(6) * g + fz * avanti, 2.4 * g);
     }
+    for (let k = 0; k < 3; k++) fumo.lancia(x + intorno(1.6 * g), 0.5, z + intorno(1.6 * g), intorno(1.6) * g + fx * 3, caso(10, 16) * sg, intorno(1.6) * g + fz * 3,
+      caso(1.2, 1.8) * g, caso(3.5, 5) * g, caso(1.7, 2.3), COL.spruzzo, COL.schiuma, 0.5, 14, 0.25);
+    cortina(x + fx * 5 * g, z + fz * 5 * g, 0.75 * g);
     // il ventaglio: getti bassi e lunghi lungo la rotta, aperti a V
-    for (let k = 0; k < 12 * g * mezzo; k++) {
+    for (let k = 0; k < 7 * g * mezzo; k++) {
       const ap = intorno(0.55), v = caso(14, 30) * sg;
-      fumo.lancia(x + fx * 2, 0.6, z + fz * 2, (fx - fz * ap) * v, caso(5, 12), (fz + fx * ap) * v,
-        caso(0.7, 1.1) * g, caso(2.5, 4) * g, caso(1.2, 2), COL.spruzzo, COL.schiuma, 0.9, 12, 0.6, caso(0, 0.1));
+      filoAcqua(x + fx * 2, z + fz * 2, (fx - fz * ap) * v, caso(5, 12), (fz + fx * ap) * v, 1.5 * g);
     }
     // la corona: goccioloni che schizzano tutt'intorno e ricadono (solo da vicino)
-    if (d <= DETTAGLIO_FINO) for (let k = 0; k < 14; k++) {
+    if (d <= DETTAGLIO_FINO) for (let k = 0; k < 8; k++) {
       const a = Math.random() * 6.283, v = caso(6, 14) * g;
-      fumo.lancia(x, 1, z, Math.cos(a) * v, caso(9, 16), Math.sin(a) * v, 0.3 * g, caso(0.8, 1.3) * g, caso(1, 1.6), COL.spruzzo, COL.schiuma, 0.95, 16, 0.2);
+      filoAcqua(x, z, Math.cos(a) * v, caso(9, 16), Math.sin(a) * v, 0.9 * g);
     }
     // il velo di nebbia che resta: largo, basso e lento, porta via un po' del bianco col vento della corsa
     for (let k = 0; k < 4 * g; k++) fumo.lancia(x + intorno(6 * g), 2, z + intorno(6 * g), intorno(1.5) + fx * 2, caso(0.5, 2), intorno(1.5) + fz * 2,
@@ -757,7 +810,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
         tipo: TIPI.fuoco, r0: 2 * g, r1: 5.5 * g, crescita: 2, vita: caso(0.8, 1.4), calore: 1.2, freddo: 0.6, tinta: COL.fuliggine, op: 0.9, erosione: 0.7, grav: -1.5 });
     }
     if (mare) {
-      for (let k = 0; k < 8; k++) fuocoAcqua(x + ux * k * 7, z + uz * k * 7, 1.2 * g);
+      for (let k = 0; k < 5; k++) fuocoAcqua(x + ux * k * 9 + intorno(5), z + uz * k * 9 + intorno(5), 1.2 * g);
       for (let k = 0; k < 6; k++) fumo.lancia(x + ux * k * 8 + intorno(4), 0.8, z + uz * k * 8 + intorno(4), intorno(2), caso(6, 12), intorno(2), 1.2 * g, caso(4, 7) * g, caso(1.5, 2.5), COL.fumoGrigio, COL.fumoChiaro, 0.5, 4, 0.4);
       return;
     }
@@ -767,14 +820,14 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     }
     lampo(x, y + 2, z, 18 * g, 0.1, 1.6);
   }
-  // (16/12) un fuoco largo e basso sull'acqua (carburante che brucia): lingue arancio lunghe 3-8 m, con un alone di luce
+  // (16/12) un fuoco largo e basso sull'acqua (carburante che brucia): lingue arancio sparse, con un alone debole.
+  // L'alone forte e a tre per volta faceva una fila di palle bianche accecanti
   function fuocoAcqua(x, z, f = 1) {
-    // lampi arancio che durano, non fuoco di fuliggine: sull'acqua scuro il fuoco di particelle si legge nero
-    for (let k = 0; k < 3; k++) lampo(x + intorno(7), 1.5 + Math.random() * 2, z + intorno(7), (6 + Math.random() * 5) * f + 2, caso(0.3, 0.55), 1.7);
-    if (Math.random() < 0.5) lancia(x + intorno(5), 1, z + intorno(5), intorno(1), caso(4, 7), intorno(1), {
-      tipo: TIPI.fuoco, r0: 1.6 * f + 0.8, r1: 3.5 * f + 1, crescita: 1.8, vita: caso(0.5, 0.8), calore: 1.6, freddo: 0.2, tinta: COL.sabbia, op: 1, erosione: 0.5, grav: -2.5 });
+    if (Math.random() < 0.35) lampo(x + intorno(5), 1, z + intorno(5), (2 + Math.random() * 2) * f + 1, caso(0.2, 0.35), 0.7);
+    for (let k = 0; k < 2; k++) if (Math.random() < 0.6) lancia(x + intorno(7), 0.8, z + intorno(7), intorno(1), caso(2.5, 6), intorno(1), {
+      tipo: TIPI.fuoco, r0: 0.9 * f + 0.6, r1: 2.6 * f + 0.8, crescita: 1.8, vita: caso(0.5, 0.9), calore: 1.15, freddo: 0.35, tinta: COL.fuliggine, tinta2: COL.fumoMedio, op: 0.95, erosione: 0.75, grav: -2.5 });
   }
-  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); detriti.length = 0; }
+  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); nastriAcqua.svuota(); detriti.length = 0; getti.length = 0; cortine.length = 0; }
   // quanto più del bianco brilla il fuoco: 1 quando la post-produzione si spegne (risparmio 3, vedi scena.risparmia)
   function luce(v) { fumo.mat.uniforms.lume.value = v; fuoco.mat.uniforms.lume.value = v; fiamme.lume(v); }
   // cinema: lo accende scena.cinema solo mentre gira il trailer (vedi esplodiCinema)
@@ -782,7 +835,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // `bocca`), così si vede da dove parte ogni fila di traccianti
   const bocca = (x, y, z) => lampo(x, y, z, 2.2, 0.06, 1.3);
   // fx: Effekseer (scena.js lo mette qui dopo averlo creato; null finché non c'è)
-  const api = { cinema: 0, bagliore: 0, caldi, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
+  const api = { cinema: 0, bagliore: 0, caldi, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, condensaAlta, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
     quanti: () => fumo.quanti() + fuoco.quanti() + fiamme.quanti() };
   return api;
 }

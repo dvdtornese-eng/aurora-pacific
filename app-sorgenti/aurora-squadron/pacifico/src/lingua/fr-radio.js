@@ -2,6 +2,17 @@
 // Radio di bordo (radio.js), apertura (didascalie, caricamento), ordini ai gregari. Le righe «giapponesi» sono le stesse frasi
 // passate da veste() in lato.js (Sakura, AIRBASE, Betty, Grumman…): la radio dalla parte del Giappone.
 export default {
+  "Flagship bomber inbound with heavy escort. Bring it down!": "Bombardier amiral en approche avec forte escorte. Abattez-le !",
+  "Flagship down! Outstanding, Red Leader!": "Amiral abattu ! Magnifique, Red Leader !",
+  "Damage control has patched our hull.": "Les dégâts de coque sont colmatés.",
+  "Special ammo loaded: extra rockets and bombs.": "Munitions spéciales chargées : roquettes et bombes en plus.",
+  "Another fighter is joining your wing.": "Un autre chasseur rejoint ton aile.",
+  "You fly well, American. Not well enough!": "Tu voles bien, Américain. Pas assez !",
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader, ta crosse est rentrée. On tend la barrière. Doucement.",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader, ton train est bloqué. On tend la barrière. Pose-la doucement.",
+  "Gear won't come down. Land on the belly, we have the barricade.": "Le train ne sort pas. Pose-toi sur le ventre, on a la barrière.",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "Barrière ! Bel accrochage, Red Leader. Sain et sauf à bord.",
+  "Too fast for the barricade! Go around!": "Trop vite pour la barrière ! Remets les gaz !",
   "Oil and bubbles! The sub is going down.": "De l'huile et des bulles ! Le sous-marin coule.",
   "Confirmed: submarine sunk. Good hunting.": "Confirmé : sous-marin coulé. Bonne chasse.",
   "Got her! Nothing left but a slick.": "Touché ! Il ne reste qu'une nappe d'huile.",
@@ -394,4 +405,14 @@ export default {
   'TAP FOR SOUND': "TOUCHE POUR SON",
   'CLICK OR PRESS A KEY FOR SOUND': "CLIQUE OU APPUIE SUR UNE TOUCHE POUR LE SON",
   'SOUND ON': "SON ACTIVÉ",
+  "Green flight inbound, sounds like rookies. They will make mistakes.": "Une patrouille de bleus arrive, on dirait des recrues. Ils feront des erreurs.",
+  "Those Zeros are fresh out of school, Leader. Press them!": "Ces Zéro sortent tout juste de l'école, Chef. Mets-leur la pression !",
+  "Those Grummans are fresh out of school, Leader. Press them!": "Ces Grumman sortent tout juste de l'école, Chef. Mets-leur la pression !",
+  "Veteran flight inbound! Watch the vertical, they come from above.": "Une patrouille de vétérans arrive ! Surveille la verticale, ils viennent d'en haut.",
+  "Old hands, Leader. They will dive away if you get on their tail.": "Des vieux de la vieille, Chef. Ils plongeront si tu te mets sur leur queue.",
+  "Leader, a Zero is on my wing! Little help here!": "Chef, un Zéro est sur mon aile ! Un peu d'aide ici !",
+  "Leader, a Grumman is on my wing! Little help here!": "Chef, un Grumman est sur mon aile ! Un peu d'aide ici !",
+  "I have a bandit on me, Leader! Can't shake him!": "J'ai un bandit sur le dos, Chef ! Je n'arrive pas à le semer !",
+  "Zero smoking, heading home. Run him down if you can!": "Zéro qui fume, il rentre. Rattrape-le si tu peux !",
+  "Grumman smoking, heading home. Run him down if you can!": "Grumman qui fume, il rentre. Rattrape-le si tu peux !",
 };

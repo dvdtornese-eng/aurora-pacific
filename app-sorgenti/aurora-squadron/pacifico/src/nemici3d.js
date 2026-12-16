@@ -380,6 +380,8 @@ const LARGO_NAVE = [30, 20, 11, 17];
 const COL_TINTA = SQUADRE.map(q => new THREE.Color(q.tinta));
 // la livrea dell'asso (16/12): un colore per ogni asso (missioni-dati.js), moltiplicato sul modello dello Zero
 const LIVREE = new Map();
+// (16/12) l'abilità si vede: il novellino è più chiaro (verde pallido), il veterano più scuro e rosso
+const TINTA_ABIL = [new THREE.Color('#c8dea0'), null, new THREE.Color('#d5604a')];
 const tintaAsso = hex => { let c = LIVREE.get(hex); if (!c) LIVREE.set(hex, c = new THREE.Color(hex)); return c; };
 // (16/12) una bruciatura a bordo irregolare: un disco il cui raggio ondeggia (da 0,6 a 1,0), in 14 punti, più un anello esterno
 // più chiaro-trasparente (il colore dei vertici fa da alfa: l'orlo sfuma)
@@ -535,7 +537,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     const proprio = () => nome ? (nome === 'zero' && a.id % 2 ? IDX.zero2 : IDX[VESTE[nome] || nome]) : varianteVolo(a);
     if (!giap || a.gregario) return proprio();
     if (!nome) return IDX[CACCIA_USA[a.id % 4]];                        // gli Zero che attaccano il giocatore
-    if (a.squadra === GIAPPONE) return IDX[NEMICO_USA[nome] || CACCIA_USA[a.id % 4]];
+    if (a.squadra === GIAPPONE) return IDX[(nome === 'g3m' && a.id % 2 === 0 ? 'b17' : NEMICO_USA[nome]) || CACCIA_USA[a.id % 4]];   // (regole 66) i G3M nemici: B-17 e B-25 a metà
     return nome === 'b17' ? IDX.g3m : IDX[CACCIA_GIAP[a.id % 3]];       // gli americani della battaglia, visti dal Giappone
   }
   const americano = sq => (sq === USA) !== giap;   // come si vede una squadra: gli aerei e le navi americani dall'altra parte
@@ -740,6 +742,136 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         if (el < 10 && Math.random() < 0.5) { eff.fumata(m.x - m.fx * 20, 3, m.z - m.fz * 20, V.chiFumo, 2, 1); }
         if (el < 12 && Math.random() < 0.4) eff.schiuma(m.x + (Math.random() - 0.5) * 30, m.z + (Math.random() - 0.5) * 30, 1.2);
         if (!V.olio && el > 3) { V.olio = 1; if (olio.length < 24) olio.push({ x: m.x, z: m.z, da: m.affondataAl, r: 55 }); }
+      }
+    }
+  }
+  // ---- (regole 72) lo sbarco anfibio: mezzi da sbarco con la scia, batterie costiere, cortina di fumo dei cacciatorpediniere ----
+  const sbGr = new THREE.Group(); scena.add(sbGr);
+  const sbMatScafo = new THREE.MeshStandardMaterial({ color: 0x5b6240, roughness: 0.85, metalness: 0.1 });
+  const sbMatScuro = new THREE.MeshStandardMaterial({ color: 0x2a2f1f, roughness: 0.9 });
+  const sbMatSacchi = new THREE.MeshStandardMaterial({ color: 0x8a7a58, roughness: 1 });
+  const sbMatCanna = new THREE.MeshStandardMaterial({ color: 0x3a3d3a, roughness: 0.6, metalness: 0.4 });
+  const sbMatBruciato = new THREE.MeshStandardMaterial({ color: 0x1b1a18, roughness: 1 });
+  let sbMezziDi = null, sbBattDi = null; const sbMezzi = [], sbBatt = [], sbNavi = [{}, {}, {}];
+  // (regole 72) lo sbarco sulla sabbia, solo grafica e a numero chiuso (telefono): fino a 80 soldati (una sola istanza), 4 carri (due istanze)
+  const SB_MAX_S = 80, SB_MAX_C = 4;
+  const sbSoldIm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 1.7, 0.45), new THREE.MeshStandardMaterial({ color: 0x3f4630, roughness: 1 }), SB_MAX_S);
+  const sbCarroScafo = new THREE.InstancedMesh(new THREE.BoxGeometry(3, 1.3, 5.6), sbMatScafo, SB_MAX_C);
+  const sbCarroTorre = new THREE.InstancedMesh(new THREE.BoxGeometry(1.9, 0.9, 2.2), sbMatScafo, SB_MAX_C);
+  for (const im of [sbSoldIm, sbCarroScafo, sbCarroTorre]) { im.count = 0; im.frustumCulled = false; scena.add(im); }
+  const sbSold = [], sbCarri = [], sbD = new THREE.Object3D();
+  let sbSoldDi = null, sbEspl = 0, sbPrimoSbarco = -1;
+  const sbRnd = (a, b) => a + Math.random() * (b - a);
+  function costruisciSbarco(s) {
+    while (sbGr.children.length) sbGr.remove(sbGr.children[0]);
+    sbMezzi.length = 0; sbBatt.length = 0; sbMezziDi = s.sbarchi; sbBattDi = s.batterieCosta;
+    for (const m of s.sbarchi) {
+      const g = new THREE.Group();
+      const scafo = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.7, 11), sbMatScafo); scafo.position.y = 0.4; g.add(scafo);
+      const prua = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.7, 2.4), sbMatScafo); prua.position.set(0, 0.2, 6.3); prua.rotation.x = 0.35; g.add(prua);
+      const rampa = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.2, 2.4), sbMatScuro); rampa.position.set(0, 0.6, 7.6); rampa.rotation.x = -0.15; g.add(rampa);
+      const cabina = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2, 2.4), sbMatScafo); cabina.position.set(1.0, 1.9, -4); g.add(cabina);
+      for (let k = 0; k < 8; k++) { const u = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.6), sbMatScuro); u.position.set(-1.5 + (k % 3) * 1.2, 1.7, 1 + Math.floor(k / 3) * 1.4); g.add(u); }
+      g.visible = false; sbGr.add(g);
+      sbMezzi.push({ g, rampa, chi: {}, chiFumo: {}, ru: 0 });
+    }
+    for (const b of s.batterieCosta) {
+      const g = new THREE.Group();
+      const sacchi = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.8, 1.6, 12), sbMatSacchi); sacchi.position.y = 0.5; g.add(sacchi);
+      const perno = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 2.2, 8), sbMatCanna); perno.position.y = 2; g.add(perno);
+      const brandeggio = new THREE.Group(); brandeggio.position.y = 3;
+      const canna = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 8), sbMatCanna); canna.position.set(0, 0.3, 4.2); canna.rotation.x = -0.18; brandeggio.add(canna);
+      const scudo = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 0.3), sbMatCanna); scudo.position.set(0, 0.4, 0.9); brandeggio.add(scudo);
+      g.add(brandeggio); g.position.set(b.x, b.y - 0.3, b.z); g.visible = false; sbGr.add(g);
+      sbBatt.push({ g, brandeggio, sacchi, perno, chi: {}, vistoVivo: true });
+    }
+  }
+  function aggiornaSbarco(s, dt) {
+    if (s.sbarchi !== sbMezziDi || s.batterieCosta !== sbBattDi) costruisciSbarco(s);
+    if (!s.sbarco) return;
+    for (let k = 0; k < s.sbarchi.length; k++) {
+      const m = s.sbarchi[k], V = sbMezzi[k], dx = m.x - pos[0], dz = m.z - pos[2], lont2 = dx * dx + dz * dz;
+      const el = m.vivo ? 0 : (s.passo - m.affondataAl) / 60;
+      if (lont2 > 9000 * 9000 || (!m.vivo && el > 14)) { V.g.visible = false; continue; }
+      V.g.visible = true;
+      const onda = m.vivo && !m.sbarcato ? Math.sin(oraT * 1.7 + k) * 0.08 : 0;
+      V.g.position.set(m.x, 0.15 + onda - (m.vivo ? 0 : 2.2 * smussa(el / 6)), m.z);
+      V.g.rotation.set(m.vivo ? Math.sin(oraT * 1.3 + k * 1.7) * 0.025 : 0.25 * smussa(el / 6), Math.atan2(m.fx, m.fz), m.vivo ? Math.sin(oraT * 1.1 + k) * 0.03 : 0.4 * smussa(el / 6), 'YXZ');
+      V.ru = m.sbarcato ? Math.min(1, V.ru + dt * 0.8) : 0; V.rampa.rotation.x = -0.15 + 0.9 * V.ru;
+      if (m.vivo && !m.sbarcato) {
+        eff.nastro(V.chi, m.x - m.fx * 6, 0.35, m.z - m.fz * 6, 'scieNave', 0.8, 0.45);
+        if (lont2 < 1500 * 1500 && Math.random() < 0.3) eff.schiuma(m.x + m.fx * 6, m.z + m.fz * 6, 0.35);
+      }
+      if (!m.vivo && el < 9) eff.fumata(m.x, 2.5, m.z, V.chiFumo, 2, 1);
+      else if (m.vivo && m.salute < m.saluteMax * 0.5) eff.fumata(m.x - m.fx * 3, 3, m.z - m.fz * 3, V.chiFumo, 1, 0.6);
+    }
+    for (let k = 0; k < s.batterieCosta.length; k++) {
+      const b = s.batterieCosta[k], V = sbBatt[k], dx = b.x - pos[0], dz = b.z - pos[2], lont2 = dx * dx + dz * dz;
+      V.g.visible = lont2 < 9000 * 9000;
+      if (!V.g.visible) continue;
+      if (b.vivo) V.brandeggio.rotation.y = b.mira;
+      else {
+        if (V.vistoVivo) { V.vistoVivo = false; V.sacchi.material = sbMatBruciato; V.brandeggio.rotation.z = 0.5; V.brandeggio.rotation.x = 0.25; V.perno.material = sbMatBruciato; }
+        const e = (s.passo - b.distruttaAl) / 60;
+        if (b.distruttaAl >= 0 && e < 45) eff.nastro(V.chi, b.x, b.y + 2, b.z, 'fumataScura', 1, 1.2);
+      }
+    }
+    // la cortina: i cacciatorpediniere (non l'incrociatore) stendono un nastro largo e bianco dietro di sé
+    s.sbarco.navi.forEach((n, i) => { if (n.fumo && n.vivo) eff.nastro(sbNavi[i], n.x - n.fx * 55, 4, n.z - n.fz * 55, 'cortina', 1, 1); });
+    sulSbarco(s, dt);
+  }
+  // soldati che scendono dalle rampe, carri che avanzano, scoppi di sabbia: finché il fuoco dura (90 s dopo il primo mezzo a terra)
+  function sulSbarco(s, dt) {
+    if (sbSoldDi !== s.sbarchi) { sbSoldDi = s.sbarchi; sbSold.length = 0; sbCarri.length = 0; sbPrimoSbarco = -1; for (const V of sbMezzi) V.fatti = 0; }
+    for (let k = 0; k < s.sbarchi.length; k++) {
+      const m = s.sbarchi[k], V = sbMezzi[k];
+      if (!m.sbarcato || V.fatti || (s.passo - m.sbarcatoAl) < 70) continue;
+      V.fatti = 1; if (sbPrimoSbarco < 0) sbPrimoSbarco = s.passo;
+      const dx = m.x - pos[0], dz = m.z - pos[2];
+      if (dx * dx + dz * dz > 6000 * 6000) continue;
+      for (let q = 0; q < 8 && sbSold.length < SB_MAX_S; q++) {
+        const lat = (q - 3.5) * 1.1, sx = m.x + m.fx * 8 - m.fz * lat, sz = m.z + m.fz * 8 + m.fx * lat, d = sbRnd(45, 130), a = sbRnd(-0.35, 0.35);
+        const fx = m.fx * Math.cos(a) - m.fz * Math.sin(a), fz = m.fz * Math.cos(a) + m.fx * Math.sin(a);
+        sbSold.push({ x: sx, z: sz, fx, fz, resta: d, v: sbRnd(2.2, 3.4), rit: q * 0.35 + sbRnd(0, 0.4), fase: sbRnd(0, 6) });
+      }
+      if (k % 2 === 0 && sbCarri.length < SB_MAX_C) sbCarri.push({ x: m.x + m.fx * 9, z: m.z + m.fz * 9, fx: m.fx, fz: m.fz, resta: sbRnd(110, 170), rit: 3 + sbCarri.length * 1.5 });
+    }
+    // i soldati
+    let n = 0, vivi = 0;
+    for (const o of sbSold) {
+      if (o.rit > 0) { o.rit -= dt; continue; }
+      let giu = o.resta <= 0;
+      if (!giu) { const p = o.v * dt; o.x += o.fx * p; o.z += o.fz * p; o.resta -= p; vivi++; }
+      const h = quotaSuolo(s.terreno, o.x, o.z);
+      if (h < -0.2 && !giu) { o.resta = 0; }   // in acqua: si ferma
+      const y = Math.max(h, 0) + (giu ? 0.3 : 0.85 + Math.abs(Math.sin(oraT * 6 + o.fase)) * 0.12);
+      sbD.position.set(o.x, y, o.z); sbD.rotation.set(giu ? 1.45 : 0.15, Math.atan2(o.fx, o.fz), 0); sbD.scale.set(1, 1, 1); sbD.updateMatrix();
+      sbSoldIm.setMatrixAt(n++, sbD.matrix);
+    }
+    sbSoldIm.count = n; sbSoldIm.visible = n > 0; sbSoldIm.instanceMatrix.needsUpdate = true;
+    // i carri
+    let c = 0;
+    for (const o of sbCarri) {
+      if (o.rit > 0) { o.rit -= dt; continue; }
+      if (o.resta > 0) { const p = 1.7 * dt; o.x += o.fx * p; o.z += o.fz * p; o.resta -= p; }
+      const h = Math.max(quotaSuolo(s.terreno, o.x, o.z), 0), ang = Math.atan2(o.fx, o.fz);
+      sbD.position.set(o.x, h + 0.9, o.z); sbD.rotation.set(0, ang, 0); sbD.updateMatrix(); sbCarroScafo.setMatrixAt(c, sbD.matrix);
+      sbD.position.set(o.x, h + 2.0, o.z); sbD.updateMatrix(); sbCarroTorre.setMatrixAt(c, sbD.matrix);
+      if (o.resta > 0) eff.nastro(o, o.x - o.fx * 3, h + 1.2, o.z - o.fz * 3, 'gomma', 0.8, 1.5);
+      c++;
+    }
+    sbCarroScafo.count = sbCarroTorre.count = c; sbCarroScafo.visible = sbCarroTorre.visible = c > 0;
+    sbCarroScafo.instanceMatrix.needsUpdate = sbCarroTorre.instanceMatrix.needsUpdate = true;
+    // gli scoppi sulla sabbia: colpi sul bagnasciuga attorno ai soldati che avanzano, finché la battaglia dura
+    if (vivi > 0 && sbPrimoSbarco >= 0 && (s.passo - sbPrimoSbarco) / 60 < 90) {
+      sbEspl -= dt;
+      if (sbEspl <= 0) {
+        sbEspl = sbRnd(0.5, 1.1);
+        const o = sbSold[Math.floor(Math.random() * sbSold.length)];
+        if (o && (o.x - pos[0]) ** 2 + (o.z - pos[2]) ** 2 < 3500 * 3500) {
+          const x = o.x + sbRnd(-14, 14), z = o.z + sbRnd(-14, 14), y = Math.max(quotaSuolo(s.terreno, x, z), 0);
+          if (Math.random() < 0.4) eff.esplodi(x, y, z, 0.5, true, true); else eff.colpo(x, y, z, 'suolo');
+        }
       }
     }
   }
@@ -1014,6 +1146,23 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const fumoAla = [{}, {}];
   const fumoFuoco = {};   // il fumo nero del motore in fiamme   // e uno per ogni ala molto colpita (16/12)
   const geoAla = [];
+  // (16/12) scie di condensa ad alta quota: i bombardieri sopra QUOTA_SCIA metri lasciano un nastro bianco lungo da ogni estremità d'ala
+  const QUOTA_SCIA = 1150, alta = new WeakMap();
+  function condensaAlta(a, v) {
+    const g = dz.position, forza = Math.min(1, Math.max(0, (g.y - QUOTA_SCIA) / 350));
+    let st = alta.get(a);
+    if (forza < 0.03) { if (st && st.viva) { st.kl = {}; st.kr = {}; st.viva = false; } return; }
+    if (!st) { st = { kl: {}, kr: {}, viva: true }; alta.set(a, st); }
+    st.viva = true;
+    let ala = geoAla[v];
+    if (!ala) {
+      const geo = zeriIm[v].geometry; if (!geo.boundingBox) geo.computeBoundingBox();
+      const b = geo.boundingBox;
+      ala = geoAla[v] = { x: Math.max(Math.abs(b.min.x), b.max.x) * 0.97, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 };
+    }
+    eff.condensaAlta(...tipAla.set(-ala.x, ala.y, ala.z).applyMatrix4(dz.matrix).toArray(), st.kl, forza);
+    eff.condensaAlta(...tipAla.set(ala.x, ala.y, ala.z).applyMatrix4(dz.matrix).toArray(), st.kr, forza);
+  }
   function condensaAli(a, v) {
     const g = dz.position;
     let st = virata.get(a);
@@ -1074,7 +1223,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       dz.position.set(x, y, z);
       orienta(dz, a.fx, a.fy, a.fz, a.bancata);   // (2/12) la bancata è quella vera di sim/nemici.js gira: anche rovesciati
       dz.updateMatrix();
-      const tinta = a.asso && s.mis && s.mis.def.asso ? tintaAsso(s.mis.def.asso.tinta) : COL_TINTA[a.squadra || 0];     // chi cade resta del suo colore: brucia, non diventa nero
+      const tinta = a.asso && s.mis && s.mis.def.asso ? tintaAsso(s.mis.def.asso.tinta) : (a.abilita !== undefined && TINTA_ABIL[a.abilita]) || COL_TINTA[a.squadra || 0];     // chi cade resta del suo colore: brucia, non diventa nero
       if (!vivi.disegna(a, dz.matrix, tinta, dt, s)) {
         const im = vero ? zeriIm[v] : lontaniIm[v], k = vero ? nz[v]++ : nf[v]++;
         im.setMatrixAt(k, dz.matrix);
@@ -1097,6 +1246,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         }
       }
       if (a.vivo && (vero || dx * dx + dy * dy + dz2 * dz2 < 1500 * 1500)) condensaAli(a, v);
+      if (grande && a.vivo && dz.position.y > QUOTA_SCIA && dx * dx + dy * dy + dz2 * dz2 < 6000 * 6000) condensaAlta(a, v);
       if (!fumaZ) return;
       const g = dz.position;
       // chi cade: fiamme e fumo nero dietro; danneggiato: fumo che cresce con la vita persa (da grigio chiaro e sottile a nero e fitto)
@@ -1366,6 +1516,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       chiazze.setMatrixAt(nolio++, d.matrix);
     }
     aggiornaSomm(s, dt);
+    aggiornaSbarco(s, dt);
     // naufraghi: alla deriva e dondolano; spariscono dopo 220 s
     let ng = 0;
     for (let q = caduti.length - 1; q >= 0; q--) {
@@ -1575,7 +1726,10 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     return { chiave: VOLO[v], geometria: zeriIm[v].geometry, materiale: zeriIm[v].material, tinta: COL_TINTA[a.squadra || 0] };
   }
 
-  return { aggiorna, lampi, reimposta, cinema, sbuffi: () => eff.quanti(), segni: on => segni.mostra(on), bersaglio: () => segni.bersaglio(),
+  // (regole 78) il nome vero del tipo con cui si vede un aereo nemico (per la freccia dell'HUD): dal lato giapponese CORSAIR, MUSTANG, B-17...
+  const NOMI_TIPO = { f4u: 'CORSAIR', p51: 'MUSTANG', p47: 'THUNDERBOLT', p38: 'LIGHTNING', tbf: 'AVENGER', sbd: 'DAUNTLESS', b25: 'B-25', b17: 'B-17', g3m: 'BETTY', b5n: 'KATE', d3a: 'VAL', zero: 'ZERO', zero2: 'ZERO', shinden: 'SHINDEN' };
+  const tipoNemico = a => NOMI_TIPO[VOLO[indiceVolo(a)]] || '';
+  return { aggiorna, lampi, reimposta, cinema, tipoNemico, sbuffi: () => eff.quanti(), segni: on => segni.mostra(on), bersaglio: () => segni.bersaglio(),
     segnali: elenco => segni.segnali(elenco), copie: () => ritaglio.conta(), ritaglio, relitto, eroe,
     // (15/12) il trailer: attesaEroe() la promessa della sua portaerei (o null), scaldaEroe() il trailer partirà: i file della
     // portaerei si scaricano appena c'è la portaerei del gioco (ne prende la forma del ponte, vedi portaerei-eroe.js)

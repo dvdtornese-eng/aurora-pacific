@@ -2,6 +2,7 @@
 // Cubre index.html (menú, pestañas, hojas, mandos, ajustes, créditos) y los módulos pequeños de la interfaz
 // (replay-cam, foto, killcam, películas, favoritos, nuevo-piloto, navegación).
 export default {
+  "the full 36-second trailer, made in the game engine (at start-up a 12-second cut plays)": "el tráiler completo de 36 segundos, hecho con el motor del juego (al arrancar se ve un corte de 12 segundos)",
   "Radio voice": "Voz de radio",
   "the radio lines read aloud with the browser's voices (off by default)": "las frases de radio leídas en voz alta con las voces del navegador (desactivado por defecto)",
   "Bail out (J)": "Saltar en paracaídas (J)",

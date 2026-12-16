@@ -43,6 +43,14 @@ const FRASI = {
     ['RED THREE', 'Look at her go! That ship is finished.'],
     ['MIDWAY', 'Observers report a ship sinking. Fine work.'],
     ['RED TWO', 'She\'s rolling over! Look at that smoke!']],
+  sbarcato: [
+    ['MIDWAY', 'Boat on the sand! Marines ashore.'],
+    ['RED TWO', 'Another one is on the beach. Keep them coming.'],
+    ['RED THREE', 'They\'re getting off! Keep those guns quiet!']],
+  sbarcoPerso: [
+    ['MIDWAY', 'Landing craft hit! She\'s going down.'],
+    ['RED TWO', 'We lost a boat. Silence that battery!'],
+    ['RED THREE', 'Another boat gone. Cover them, Leader!']],
   sommergibile: [
     ['RED TWO', 'Oil and bubbles! The sub is going down.'],
     ['MIDWAY', 'Confirmed: submarine sunk. Good hunting.'],
@@ -106,6 +114,13 @@ const FRASI = {
   ],
   atterraggioDuro: [['MIDWAY', 'Hard landing, Leader! Easy on the brakes.']],
   riarmato: [['GROUND CREW', 'Fueled and armed. Good hunting, Leader!']],
+  // (SURVIVAL, regole 61) il boss e i potenziamenti che arrivano col riarmo
+  bossArriva: [['LADY LEX', 'Flagship bomber inbound with heavy escort. Bring it down!']],
+  bossGiu: [['LADY LEX', 'Flagship down! Outstanding, Red Leader!']],
+  potCarrier: [['LADY LEX', 'Damage control has patched our hull.']],
+  potMunizioni: [['GROUND CREW', 'Special ammo loaded: extra rockets and bombs.']],
+  potGregario: [['MIDWAY', 'Another fighter is joining your wing.']],
+  asso: [['ENEMY ACE', 'You fly well, American. Not well enough!', 1]],
   decollo: [['MIDWAY', 'Airborne! Gear up when you\'re clear.']],
   // (16/12, regole 36) la portaerei: il segnalatore (LSO) guida l'appontaggio, i cavi, il bolter, la catapulta. Sono risposte a quello
   // che si fa (priorità 0, vedi PRIORITA): subito, fuori dal passo e dal limite al minuto. Il pilota è Red Leader, la nave «Lady Lex»
@@ -139,6 +154,10 @@ const FRASI = {
   gregariInVolo: [['RED TWO', 'Red Two on your wing, Leader.'], ['RED THREE', 'Red Three in position. Ready when you are.']],
   gregarioSplash: [['RED TWO', 'Splash one Zero! He\'s going down!'], ['RED THREE', 'Got him! Scratch one Zero for the flight.']],
   zeroCoppia: [['ZERO LEAD', 'Bait going in. Come down out of the sun!', 1], ['ZERO TWO', 'I am the bait. Hit him from above!', 1]],
+  ondataNovellini: [['MIDWAY', 'Green flight inbound, sounds like rookies. They will make mistakes.'], ['RED TWO', 'Those Zeros are fresh out of school, Leader. Press them!']],
+  ondataVeterani: [['MIDWAY', 'Veteran flight inbound! Watch the vertical, they come from above.'], ['RED TWO', 'Old hands, Leader. They will dive away if you get on their tail.']],
+  gregarioAttaccato: [['RED TWO', 'Leader, a Zero is on my wing! Little help here!'], ['RED THREE', 'I have a bandit on me, Leader! Can\'t shake him!']],
+  zeroRientro: [['MIDWAY', 'Zero smoking, heading home. Run him down if you can!']],
   zeroAiuto: [['ZERO LEAD', 'I am hit! Help me, he is on me!', 1], ['ZERO TWO', 'Under attack! Somebody cover me!', 1]],
   gregarioCoda: [['RED TWO', 'Leader, bandit on your six! I\'m on him, keep it steady!'], ['RED THREE', 'Zero on your tail, Leader! Breaking in, hold on!']],
   gregarioAvvista: [['RED TWO', 'Bandit in sight, Leader! Going in.'], ['RED THREE', 'Contact! Zero, closing. I\'ll take him.']],
@@ -217,9 +236,9 @@ const FRASI = {
     ['MIDWAY', 'All stations, keep radio chatter short.']],
 };
 // la priorità di ogni tipo (quelli non elencati sono 1: obiettivi e pericoli)
-const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, guasto1: 0, guasto2: 0, guastoCarrello: 0, barricata: 0, barricataSfondata: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, fuoco: 0, fuocoSpento: 0, salto: 0, salvoMare: 0, salvoTerra: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, zeroAiuto: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
+const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, guasto1: 0, guasto2: 0, guastoCarrello: 0, barricata: 0, barricataSfondata: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, fuoco: 0, fuocoSpento: 0, salto: 0, salvoMare: 0, salvoTerra: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, ondataNovellini: 1, ondataVeterani: 1, gregarioAttaccato: 1, zeroRientro: 1, zeroAiuto: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, bossArriva: 0, bossGiu: 0, potCarrier: 2, potMunizioni: 2, potGregario: 2, asso: 0, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
 // dopo una frase di questo tipo, per quanti secondi non se ne ripete un'altra uguale
-const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, guastoCarrello: 15, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, zeroCoppia: 40, zeroAiuto: 25, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
+const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, guastoCarrello: 15, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, zeroCoppia: 40, ondataNovellini: 30, ondataVeterani: 30, gregarioAttaccato: 25, zeroRientro: 25, zeroAiuto: 25, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
 const PASSO = 8;          // secondi tra due righe, al minimo
 const AL_MINUTO = 4;      // righe al massimo in 60 secondi
 const VITA = 12;          // secondi che una riga resta sullo schermo (poi sparisce in 0,6 s, vedi stile.css).

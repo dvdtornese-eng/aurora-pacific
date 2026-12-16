@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Aurora Squadron: Pacific 1942</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Aurora Squadron: Pacific 1942. A 3D combat flight game in your browser: dogfights over Midway, a 100-mission campaign, carrier landings, kill cam, replays and photo mode. Phone first.">
+<!-- anteprime di condivisione (16/12): l'immagine sta nel repository pubblico, perché la pagina del gioco sta dietro l'accesso -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurora Squadron">
+<meta property="og:title" content="Aurora Squadron: Pacific 1942">
+<meta property="og:description" content="Fly a P-51D over Midway, June 1942: dogfights, a 100-mission campaign, carrier landings, kill cam, replays and a photo mode. In your browser, phone first.">
+<meta property="og:url" content="https://www.tornil.it/apps/aurora-squadron/pacifico/">
+<meta property="og:image" content="https://raw.githubusercontent.com/dvdtornese-eng/aurora-pacific/main/docs/img/cover.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="A P-51D Mustang over the Midway lagoon, with the game menu">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aurora Squadron: Pacific 1942">
+<meta name="twitter:description" content="Fly a P-51D over Midway, June 1942. A 3D combat flight game in your browser, phone first.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/dvdtornese-eng/aurora-pacific/main/docs/img/cover.jpg">
 <meta name="theme-color" content="#123E5C">
 <!-- gioco installabile sulla schermata Home (2/12): da lì si apre a tutto schermo, senza le barre del browser.
      use-credentials: il manifesto sta dietro l'accesso (gate.php) e senza il cookie la richiesta verrebbe respinta -->
@@ -54,6 +69,7 @@
     <button id="musica" class="tondo nota-musica" type="button" aria-label="Music" aria-pressed="true" title="Music on/off (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2.5V15"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path class="barra-ombra" d="M4 4l16 16"/><path class="barra" d="M4 4l16 16"/></svg></button>
     <button id="pausa" class="tondo" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
+  <button id="mappa-tocco" type="button" aria-label="Tactical map: tap to enlarge or shrink (N)"></button>
   <div id="colpito"></div>
   <div id="messaggio" hidden></div>
   <!-- (16/12 sera) la scuola di volo: titolo del passo, tasti e barra (main.js, segniScuola); le frecce e gli anelli sono 3D (scuola-segni.js) -->
@@ -110,6 +126,7 @@
 
 <div id="schermo" class="pannello">
   <div class="menu">
+    <aside id="pausa-obiettivi" class="foglio-carta" hidden aria-label="Mission objectives"></aside>
     <header class="marchio">
       <svg viewBox="0 0 700 176" role="img" aria-label="Aurora Squadron: Pacific 1942">
         <defs>
@@ -386,7 +403,7 @@
             <label><input type="checkbox" id="o-facile" checked> <span>Easy flight <small>levels out by itself (fly too low and you crash)</small></span></label>
             <label><input type="checkbox" id="o-inverti"> <span>Invert up/down</span></label>
             <label class="qualita"><span>Language <small>changing it reloads the game; only from the main menu, not in flight</small></span>
-              <select id="o-lingua"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
+              <select id="o-lingua"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="pt">Português</option></select></label>
             <label class="qualita"><span>Aim help <small>Easy: guide lines and auto fire · Medium: auto fire and lead marker · Hard: no help at all</small></span>
               <select id="o-aiuto"><option value="facile">Easy</option><option value="medio">Medium</option><option value="difficile">Hard</option></select></label>
           </div>
@@ -415,7 +432,7 @@
             <!-- (5/12) la riga di ?debug anche dalla schermata Home dell'iPhone, dove l'indirizzo non si può cambiare; (10/12) solo per la sessione -->
             <label><input type="checkbox" id="o-info"> <span>Performance info <small>build, frames per second and sharpness, top left in flight; switches off when you close the game</small></span></label>
             <!-- (9/12) il trailer d'apertura si vede una volta per sessione: qui di nuovo (apertura.js, rivedi) -->
-            <div class="qualita riga-intro"><span>Intro <small>the 15-second trailer, made in the game engine</small></span>
+            <div class="qualita riga-intro"><span>Intro <small>the full 36-second trailer, made in the game engine (at start-up a 12-second cut plays)</small></span>
               <button type="button" id="o-intro" class="m-btn piccolo" data-ico="rivedi">WATCH INTRO</button></div>
           </div>
           <div class="opzioni" data-scheda="audio" data-titolo="AUDIO" hidden>

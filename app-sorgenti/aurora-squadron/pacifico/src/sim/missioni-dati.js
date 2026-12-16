@@ -26,9 +26,9 @@ const A_MANO = [
     zona: { cx: -2800, cz: -3400, luogo: 'NORTH LAGOON' },
     testo: 'Three B-17s are circling over the lagoon, waiting for the strike order. Keep the Zeros off them.',
     ondate: [2], primaOndata: 30,
-    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 15, tipo: 'caccia', n: 3 }, { a: 60, tipo: 'caccia', n: 3 }, { a: 105, tipo: 'caccia', n: 3 }],
+    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 20, tipo: 'caccia', n: 3 }, { a: 70, tipo: 'caccia', n: 2 }, { a: 115, tipo: 'caccia', n: 3 }],
     obiettivi: [{ tipo: 'scorta', vivi: 1 }],
-    stelle: [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 8 }],
+    stelle: [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 7 }],
   },
   {
     id: 'twofronts', capitolo: 2, nome: 'TWO FRONTS', livello: 0,
@@ -68,7 +68,7 @@ const A_MANO = [
     zona: { cx: -800, cz: 3700, luogo: 'OPEN OCEAN, SOUTH OF THE REEF' },
     testo: 'The last B-17s on the island must get away. Three hunter groups are coming for them.',
     ondate: [3, 3], primaOndata: 10,
-    eventi: [{ a: 3, tipo: 'scorta', durata: 180 }, { a: 15, tipo: 'caccia', n: 4 }, { a: 75, tipo: 'caccia', n: 4 }, { a: 135, tipo: 'caccia', n: 4 }],
+    eventi: [{ a: 3, tipo: 'scorta', durata: 180 }, { a: 25, tipo: 'caccia', n: 3 }, { a: 85, tipo: 'caccia', n: 3 }, { a: 145, tipo: 'caccia', n: 4 }],
     obiettivi: [{ tipo: 'scorta', vivi: 1 }],
     stelle: [{ tipo: 'b17', n: 2 }, { tipo: 'integro' }],
   },
@@ -135,9 +135,10 @@ function generaMissione(g) {
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'bombardieri', n: T.inc[0] }];
   } else if (g.tipo === 'scorta') {
     m.ondate = [2]; m.primaOndata = 30;
-    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 15, tipo: 'caccia', n: T.caccia }, { a: 60, tipo: 'caccia', n: T.caccia }, { a: 105, tipo: 'caccia', n: T.caccia }];
+    const nc = Math.max(2, Math.ceil(T.caccia * 0.67));   // (regole 81) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
+    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 25, tipo: 'caccia', n: nc }, { a: 75, tipo: 'caccia', n: nc }, { a: 120, tipo: 'caccia', n: nc }];
     m.obiettivi = [{ tipo: 'scorta', vivi: 1 }];
-    m.stelle = [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 6 + g.d }];
+    m.stelle = [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 2 + 3 * nc - 1 }];
   } else if (g.tipo === 'flotta') {
     // (42) difesa della flotta: la portaerei amica nella laguna, aerosiluranti B5N a pelo d'acqua a ondate; con `bomb`
     // anche una formazione di G3M che la bombarda dall'alto (con mitraglieri di coda) e la scorta di Zero. Stelle: la nave
@@ -158,6 +159,11 @@ function generaMissione(g) {
     m.ondate = T.ondate.slice(0, 2); m.eventi = [{ a: 45, tipo: 'incursione', bombardieri: T.inc[0], scorta: T.inc[1] }];
     m.obiettivi = [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'integro' }];
+  } else if (g.tipo === 'sbarco') {
+    // (regole 72) lo sbarco anfibio: N mezzi verso la spiaggia della base nemica (sim/sbarco.js), Zero a ondate che li mitragliano
+    m.attacco = true; m.scenario = 1; m.sbarco = g.sbarco; m.ondate = T.ondate.slice(0, 2); m.primaOndata = 55;
+    m.obiettivi = [{ tipo: 'sbarco', n: g.sbarco - 1 }];
+    m.stelle = [{ tipo: 'tempo', s: 300 }, { tipo: 'integro' }];
   } else {   // 'attacco': i bersagli e le stelle li dà la specifica
     m.attacco = true; m.scenario = g.scenario; m.ondate = g.zeri ? T.ondate.slice(0, 1) : []; m.primaOndata = 70;
     m.obiettivi = g.obiettivi; m.stelle = g.stelle;
@@ -305,9 +311,18 @@ const FINALI = {
 // ---- (42) le missioni di difesa della flotta: otto slot generati qui sopra diventano difesa della portaerei amica ----
 // Si generano prima come gli altri (così nomi e zone di tutte le altre missioni non si spostano) e poi si rifanno con lo
 // stesso id, la stessa difficoltà e lo stesso livello. F = solo aerosiluranti, D = bombardieri in formazione e aerosiluranti.
-const CONVERSIONI = { 3: { 3: 'F' }, 4: { 7: 'D' }, 5: { 6: 'F' }, 6: { 0: 'F' }, 7: { 0: 'D' }, 8: { 8: 'F' }, 9: { 5: 'D' }, 10: { 3: 'D' } };
+const CONVERSIONI = { 3: { 3: 'F' }, 4: { 5: 'S', 7: 'D' }, 5: { 6: 'F' }, 6: { 0: 'F' }, 7: { 0: 'D' }, 8: { 8: 'F' }, 9: { 5: 'D' }, 10: { 3: 'D' } };
 const NOMI_FLOTTA = { F: ['TORPEDO ALLEY', 'LOW AND FAST', 'WAVE SKIMMERS', 'FLAT TOP DEFENSE'], D: ['SHIELD THE FLATTOP', 'FLEET DEFENSE', 'STEEL UMBRELLA', 'CARRIER SHIELD'] };
 const _nf = { F: 0, D: 0 };
+// (regole 72) lo sbarco anfibio: stesso modo, uno slot si rifà come sbarco con lo stesso id, la stessa difficoltà e livello
+const NOMI_SBARCO = ['BEACHHEAD', 'LANDING CRAFT'];
+let _ns = 0;
+function convertiInSbarco(m) {
+  const d = m.difficolta;
+  return generaMissione({ id: m.id, nome: NOMI_SBARCO[_ns++ % NOMI_SBARCO.length], d, livello: m.livello, tipo: 'sbarco', sbarco: d >= 7 ? 8 : 7,
+    zona: { cx: 4670, cz: -1480, luogo: 'EAST ISLAND, THE BEACH' },
+    testo: 'The Marines go ashore at dawn. Their landing craft are running for the beach under the coast guns, and Zeros will try to strafe them: silence the batteries, shoot down the Zeros, and get at least six craft onto the sand. The cruiser and destroyers are shelling the shore and laying smoke.' });
+}
 function convertiInFlotta(m, c) {
   const d = m.difficolta, T = DIFFICOLTA[d];
   const testo = c === 'F'
@@ -331,7 +346,24 @@ function aggiungiAlti(m) {
 // ---- il montaggio ----
 const TUTTE = [...A_MANO, ...NUOVE];
 const GEN = [];
-for (let k = 3; k <= 10; k++) PIANI[k].split('').forEach((l, j) => { const m = generaSlot(k, j, l), c = CONVERSIONI[k] && CONVERSIONI[k][j]; GEN.push(c ? convertiInFlotta(m, c) : (l === 'c' && m.difficolta >= 3 ? aggiungiAlti(m) : m)); });
+// (16/12) gli assi di metà campagna (operazioni IV-VII): in una missione di caccia o mista per operazione, l'ultima ondata ha un asso
+// con nome e livrea propria (come i finali: scudo e salute doppi, sfida alla radio, la scorta si allontana). Nomi e colori inventati.
+const ASSI_MEZZO = {
+  4: { nome: 'ACE TAKEDA', tinta: '#3fb58a', sfida: 'Jade wing takes the Americans. Hold the circle, Takeda flies this one.', perso: 'Takeda is hit... the jade wing goes down.', frase: 'Takeda, jade wing. They call me the Heron. Let us see you try.' },
+  5: { nome: 'ACE SORA', tinta: '#e6e6f0', sfida: 'Silver wing speaking. Keep clear, brothers, I want him alone.', perso: 'Sora falling. Tell the carrier... silver wing is out.', frase: 'This is Sora, silver wing. I do not miss twice.' },
+  6: { nome: 'ACE MORI', tinta: '#9c5a2e', sfida: 'Bronze wing on him. All Zeros, break off and watch.', perso: 'Mori is down. The bronze wing is finished.', frase: 'Mori, bronze wing. Forty victories over the China coast. Come closer.' },
+  7: { nome: 'ACE HAYATE', tinta: '#2ec4c4', sfida: 'Hayate here. Let the young ones stay out of this fight.', perso: 'Hayate... the wind has dropped.', frase: 'Hayate, the storm wing. Last flight before the carrier group: make it count.' },
+};
+const jAsso = k => { let r = -1; PIANI[k].split('').forEach((l, j) => { if ((l === 'c' || l === 'm') && !(CONVERSIONI[k] && CONVERSIONI[k][j])) r = j; }); return r; };
+for (let k = 3; k <= 10; k++) PIANI[k].split('').forEach((l, j) => {
+  const m = generaSlot(k, j, l), c = CONVERSIONI[k] && CONVERSIONI[k][j];
+  const r = c ? (c === 'S' ? convertiInSbarco(m) : convertiInFlotta(m, c)) : (l === 'c' && m.difficolta >= 3 ? aggiungiAlti(m) : m);
+  if (ASSI_MEZZO[k] && j === jAsso(k) && r.ondate && r.ondate.length) {
+    r.asso = ASSI_MEZZO[k];
+    r.testo += ` ${r.asso.nome} flies with them, ${r.asso.nome === 'ACE SORA' ? 'silver' : r.asso.nome === 'ACE TAKEDA' ? 'jade' : r.asso.nome === 'ACE MORI' ? 'bronze' : 'teal'} markings: he will challenge you on the radio.`;
+  }
+  GEN.push(r);
+});
 // le zone dei finali non d'attacco: quelle che restano nella lista
 for (const k of [3, 5, 8, 9, 10]) { const [cx, cz] = ZONE_GENERATE[_zona++]; FINALI[k].zona = { cx, cz, luogo: nomeLuogo(cx, cz) }; }
 for (const k of [4, 6, 7]) { const z = zonaAttacco(k === 4 ? 'N' : 'T'); const F = FINALI[k]; F.zona = z.zona; }

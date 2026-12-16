@@ -146,7 +146,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0;
+  let terra = null, ponte = null, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -793,6 +793,13 @@ export function creaAudioGioco(suoni) {
     porta(gruppi.tettoFiltro.frequency, L.cabina ? 3200 : 20000, 0.1);
     porta(gruppi.tettoG.gain, (L.cabina ? 0.75 : 1) * (adesso < radioFino ? 0.55 : 1), 0.1);   // la radio parla: il mondo di fuori scende, la voce non è coperta
 
+    // (16/12) caduta libera del pilota lanciato: un fruscio di vento che continua finché non si apre il paracadute
+    const sz = partita.salto;
+    if (sz && !sz.aperto && !sz.fine && adesso > ventoSalto) {
+      ventoSalto = adesso + 0.35;
+      peso.schiocco(adesso + LATENZA, { f: 500 + Math.random() * 400, q: 0.5, dur: 0.7, g: 0.14, pan: (Math.random() - 0.5) * 0.3 });
+    }
+
     // il proprio motore
     const tipo = MOTORE[partita.aereo] || 'merlin';
     const P = PROFILO[partita.aereo] || PROFILO_BASE;
@@ -899,6 +906,12 @@ export function creaAudioGioco(suoni) {
     if (minimo < 900 || adesso - ultimaAzione < 5 || adesso - ultimoVicino < 4) voglia = 1;
     if (!acceso) voglia = Math.min(voglia, 0.5);
     intensita += (voglia - intensita) * Math.min(1, dt / (voglia > intensita ? 1.2 : 5));
+    // gli strati: l'asso o il boss vivo (e a meno di 4 km) fanno entrare il loro strato sopra il brano; quando cadono, esce
+    let strato = null;
+    for (const z of partita.zeri || []) if (z.vivo && z.asso) strato = 'asso';
+    for (const z of partita.zeri || []) if (z.vivo && z.boss) strato = 'boss';
+    for (const a of partita.stormo || []) if (a.vivo && a.boss) strato = 'boss';
+    suoni.stratoMusica?.(partita.finitoAl >= 0 ? null : strato);
     suoni.intensita?.(intensita);
     ambienti(partita, acceso);
   }
@@ -1053,6 +1066,13 @@ export function creaAudioGioco(suoni) {
 
   // (16/12) una tosse del motore colpito (da main.js, quando lo decide grafica/danni-aereo.js): il volume cade per 0,4 s, i giri
   // calano di colpo e dagli scarichi escono gli scoppiettii
+  // (16/12) il lancio ('salto': il colpo dell'uscita e il vento) e l'apertura della calotta ('apre': lo strappo e il tonfo d'aria)
+  function paracaduteSuono(fase) {
+    if (!ctx || !montato) return;
+    const t = ctx.currentTime + LATENZA;
+    if (fase === 'salto') { peso.tonfo(t, { f0: 120, f1: 40, dur: 0.3, g: 0.3 }); peso.schiocco(t, { f: 450, q: 0.5, dur: 1.4, g: 0.22 }); }
+    else { peso.schiocco(t, { f: 320, q: 0.6, dur: 0.5, g: 0.34 }); peso.tonfo(t + 0.03, { f0: 90, f1: 38, dur: 0.4, g: 0.4, armonica: 0.15 }); }
+  }
   function tosse() {
     if (!ctx || !montato) return;
     const t = ctx.currentTime;
@@ -1071,7 +1091,7 @@ export function creaAudioGioco(suoni) {
       if (!pronto() || !montato) return;
       tempo.pioggia = lim(cielo?.pioggia ?? 0, 0, 1.4); tempo.temp = lim(cielo?.temporale ?? 0, 0, 1);
       const p = tempo.pioggia > 0.02 ? tempo.pioggia : 0;
-      porta(anelli.gocce.g.gain, muto ? 0 : (L.cabina ? 0.2 : 0.07) * p, 0.4);
+      porta(anelli.gocce.g.gain, muto ? 0 : (L.cabina ? 0.12 : 0.07) * p, 0.4);
       porta(anelli.gocce.src.playbackRate, 0.85 + 0.3 * p, 0.4);
       porta(anelli.sibilo.g.gain, muto ? 0 : 0.2 * p * p, 0.4);
     },
@@ -1095,7 +1115,7 @@ export function creaAudioGioco(suoni) {
     },
     // (16/12) il volume della radio (statica e clic), 0..1: Impostazioni → Audio
     volumeRadio(v) { livelloRadio = Math.max(0, Math.min(1, v)); },
-    tosse,
+    tosse, paracaduteSuono,
     // tutti gli eventi di un fotogramma (partita.eventi) con il passo in cui è nato ognuno (passi[i]); torna quelli che
     // non ha suonato (li fa il sintetizzatore di suoni.js), tutti se i suoni registrati non ci sono ancora
     eventi(partita, passi) {

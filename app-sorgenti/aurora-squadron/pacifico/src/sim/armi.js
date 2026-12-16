@@ -21,6 +21,7 @@ import { casuale, danneggia, affonda, feriscoZero } from './nemici.js';
 import { feriscoStormo } from './battaglia.js';
 import { TIPI_NAVE } from './navi.js';
 import { colpisciSommergibili } from './sommergibili.js';
+import { colpisciSbarco } from './sbarco.js';
 import { amica, USA } from '../squadre.js';
 
 const DT = 1 / 60;
@@ -238,6 +239,7 @@ function esplodi(s, x, y, z, R, danno) {
     s.eventi.push('centro');
     if (n.salute <= 0) affonda(s, n);
   }
+  if (s.sbarco && colpisciSbarco(s, x, y, z, R, danno, cala)) r.terra = true;   // le batterie costiere
   if (s.sommergibili && s.sommergibili.length && colpisciSommergibili(s, x, y, z, R, danno, cala) === 2) r.nave = true;   // (regole 66)
   return r;
 }

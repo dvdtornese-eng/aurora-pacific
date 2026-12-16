@@ -49,22 +49,32 @@ export function creaGregari(s) {
   s.ordine = ORDINE.COVER; s.ordineTasto = 0; s.nGregari = 0; s.gregariVivi = 0; s.abbattutiGregari = 0; s.gregariPersi = 0;
   const n = s.mis ? (GREGARI_CAPITOLO[s.mis.def.capitolo] | 0) : s.scuola ? s.scuola.gregari : 0;   // (C) la lezione dei gregari ne vuole due
   if (!n) return;
-  const dx = s.dir[0], dz = s.dir[2], l = Math.sqrt(dx * dx + dz * dz) || 1, fx = dx / l, fz = dz / l;
-  for (let k = 0; k < n; k++) {
-    const [dietro, lato] = GREGARI.posto.FORM, sg = k ? -1 : 1;
-    // (rx, rz) = a destra del giocatore, orizzontale
-    const x = s.pos[0] - fx * dietro * (1 + k * 0.4) - fz * lato * sg, z = s.pos[2] - fz * dietro * (1 + k * 0.4) + fx * lato * sg;
-    s.stormo.push({
-      id: s.prossimoStormo++, squadra: USA, m: MODELLO_GREGARIO[s.aereo] ?? GREGARI.modello, ruolo: 0, x, y: s.pos[1] + GREGARI.quotaDa, z,
-      ox: x, oy: s.pos[1] + GREGARI.quotaDa, oz: z, fx, fy: 0, fz, vel: s.vel, bancata: 0,
-      salute: GREGARI.salute, saluteMax: GREGARI.salute, scudo: 0, scudoMax: 0, vivo: 1, bersaglio: -1, prossimo: 0,
-      obiettivo: 0, lato: k ? -1 : 1, colpitoAl: -1, sciolta: 0,
-      gregario: 1, posto: k, missione: 1,     // `missione`: se cade non torna come rinforzo (vedi passoBattaglia)
-      raffica: 0,
-    });
-    s.nGregari++;
-  }
+  for (let k = 0; k < n; k++) nuovoGregario(s, k);
   s.gregariVivi = s.nGregari;
+}
+
+// un gregario nuovo in formazione col giocatore, al posto k (0 a destra, 1 a sinistra, poi più dietro)
+function nuovoGregario(s, k) {
+  const dx = s.dir[0], dz = s.dir[2], l = Math.sqrt(dx * dx + dz * dz) || 1, fx = dx / l, fz = dz / l;
+  const [dietro, lato] = GREGARI.posto.FORM, sg = k % 2 ? -1 : 1;
+  // (rx, rz) = a destra del giocatore, orizzontale
+  const x = s.pos[0] - fx * dietro * (1 + k * 0.4) - fz * lato * sg, z = s.pos[2] - fz * dietro * (1 + k * 0.4) + fx * lato * sg;
+  s.stormo.push({
+    id: s.prossimoStormo++, squadra: USA, m: MODELLO_GREGARIO[s.aereo] ?? GREGARI.modello, ruolo: 0, x, y: s.pos[1] + GREGARI.quotaDa, z,
+    ox: x, oy: s.pos[1] + GREGARI.quotaDa, oz: z, fx, fy: 0, fz, vel: s.vel, bancata: 0,
+    salute: GREGARI.salute, saluteMax: GREGARI.salute, scudo: 0, scudoMax: 0, vivo: 1, bersaglio: -1, prossimo: 0,
+    obiettivo: 0, lato: k % 2 ? -1 : 1, colpitoAl: -1, sciolta: 0,
+    gregario: 1, posto: k, missione: 1,     // `missione`: se cade non torna come rinforzo (vedi passoBattaglia)
+    raffica: 0,
+  });
+  s.nGregari++;
+}
+// (SURVIVAL, potenziamento) un gregario in più, mai più di due in volo insieme; false se ce ne sono già due
+export function aggiungiGregario(s) {
+  if ((s.gregariVivi | 0) >= 2) return false;
+  nuovoGregario(s, (s.nGregari | 0) % 2);
+  s.gregariVivi = (s.gregariVivi | 0) + 1;
+  return true;
 }
 
 // ---- il pulsante: da volo.js ogni passo (vale il fronte, come il carrello) ----
@@ -237,6 +247,13 @@ export function zeriControGregari(s) {
       break;
     }
   }
+}
+
+// uno Zero che ha scelto questo gregario come bersaglio spara: raffica finta e colpo a probabilità (la dispersione dell'abilità
+// del pilota la allarga: il novellino non arriva qui, ma il normale sì)
+export function zeroSparaGregario(s, z, a, disp) {
+  s.lampi.push({ tipo: 'raffica', x: z.x + z.fx * 5, y: z.y + z.fy * 5, z: z.z + z.fz * 5, fx: z.fx, fy: z.fy, fz: z.fz, sq: GIAPPONE });
+  if (casuale(s) < GREGARI.zeroProbabilita * 2 / disp) ferisciGregario(s, a, GREGARI.zeroDanno);
 }
 
 // colpito da chiunque (gli Zero qui sopra, i cannoni in coda dei G3M in battaglia.js: ferisciAereo fa lo stesso lavoro)

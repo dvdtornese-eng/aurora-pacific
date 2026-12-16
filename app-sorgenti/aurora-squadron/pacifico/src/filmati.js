@@ -17,21 +17,22 @@ const SALTA_DOPO = 0.6;                   // il tocco che ha fatto partire il fi
 
 // la mappa in codice: mare scuro con reticolo, gli atolli come macchie, il Midway e il bersaglio. Coordinate 320 × 200
 function svgMappa(f, giap = false) {
-  const bx = f.bersaglio[0] * 320, by = f.bersaglio[1] * 200, mx = 64, my = 124;
+  // (regole 66) dalla parte del Giappone la carta è vista dall'altra parte: ruotata di 180° (la base amica a destra, il bersaglio a sinistra)
+  const bx = giap ? 320 - f.bersaglio[0] * 320 : f.bersaglio[0] * 320, by = giap ? 200 - f.bersaglio[1] * 200 : f.bersaglio[1] * 200, mx = giap ? 256 : 64, my = giap ? 76 : 124;
   const cx = (mx + bx) / 2 + (by - my) * 0.18, cy = (my + by) / 2 - (bx - mx) * 0.18;
   const griglia = [...Array(7)].map((_, i) => `<path d="M${(i + 1) * 40} 0V200"/>`).join('') + [...Array(4)].map((_, i) => `<path d="M0 ${(i + 1) * 40}H320"/>`).join('');
   return `<svg viewBox="0 0 320 200" role="img" aria-label="Map of the operation">
   <rect width="320" height="200" class="fm-mare"/>
   <g class="fm-griglia">${griglia}</g>
-  <g class="fm-terra"><path d="M236 18c18-6 36 2 42 14s-6 22-22 22-30-12-20-36z" opacity=".55"/><path d="M118 168c14-4 26 4 24 14s-14 12-24 8-6-18 0-22z" opacity=".5"/><path d="M20 38c10-8 24-6 26 4s-8 16-20 14-14-10-6-18z" opacity=".5"/></g>
+  <g class="fm-terra"${giap ? ' transform="rotate(180 160 100)"' : ''}><path d="M236 18c18-6 36 2 42 14s-6 22-22 22-30-12-20-36z" opacity=".55"/><path d="M118 168c14-4 26 4 24 14s-14 12-24 8-6-18 0-22z" opacity=".5"/><path d="M20 38c10-8 24-6 26 4s-8 16-20 14-14-10-6-18z" opacity=".5"/></g>
   <ellipse cx="${mx}" cy="${my}" rx="13" ry="8" class="fm-atollo"/><circle cx="${mx - 3}" cy="${my + 1}" r="2.4" class="fm-isola"/><circle cx="${mx + 4}" cy="${my - 1}" r="1.6" class="fm-isola"/>
   <text x="${mx}" y="${my + 20}" class="fm-nome" text-anchor="middle">${giap ? 'AIRBASE' : 'MIDWAY'}</text>
   <path id="fm-rotta-ombra" d="M${mx} ${my}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" class="fm-rotta-ombra"/>
   <path id="fm-rotta" d="M${mx} ${my}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" class="fm-rotta"/>
   <g id="fm-aereo" class="fm-aereo"><path d="M0-5L1.4-1 6 1.4v1.4L1.2 1.6 1 4.6 2.6 5.8v1L0 6.2-2.6 6.8v-1L-1 4.6-1.2 1.6-6 2.8V1.4L-1.4-1z"/></g>
   <g id="fm-bersaglio" class="fm-bersaglio"><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="11" class="fm-onda"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.2" class="fm-punto"/>
-    <text x="${bx.toFixed(1)}" y="${(by - 15).toFixed(1)}" class="fm-nome rosso" text-anchor="middle">${f.marca}</text></g>
-  <g class="fm-nord" transform="translate(296 30)"><path d="M0-14L4 0 0-3-4 0z"/><text y="12" text-anchor="middle">N</text></g>
+    <text x="${bx.toFixed(1)}" y="${(by - 15).toFixed(1)}" class="fm-nome rosso" text-anchor="middle">${giap ? veste(f.marca) : f.marca}</text></g>
+  <g class="fm-nord" transform="translate(${giap ? '24 170' : '296 30'})"><path d="M0-14L4 0 0-3-4 0z"${giap ? ' transform="rotate(180)"' : ''}/><text y="${giap ? 26 : 12}" text-anchor="middle">N</text></g>
 </svg>`;
 }
 
@@ -86,7 +87,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
     regia = creaRegia({ scena, suoni, copione: cop, segnale: (n, d) => segnali[n] && segnali[n](d) });
     regia.avvia(base);
     const cap = CAPITOLI.find(c => c.id === op);
-    titolo.innerHTML = op > 10 ? `<small>CAMPAIGN COMPLETE</small><b>${f.luogo}</b>` : `<small>OPERATION ${ROMANI[op]}</small><b>${cap ? cap.nome : f.luogo}</b>`;
+    titolo.innerHTML = op > 10 ? `<small>CAMPAIGN COMPLETE</small><b>${giap ? veste(f.luogo) : f.luogo}</b>` : `<small>OPERATION ${ROMANI[op]}</small><b>${cap ? cap.nome : f.luogo}</b>`;
     data.textContent = f.data;
     pannello.querySelector('.fm-carta').innerHTML = svgMappa(f, giap);
     rotta = pannello.querySelector('#fm-rotta'); aer = pannello.querySelector('#fm-aereo');
@@ -102,7 +103,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
     if (!attivo) return;
     attivo = false; clearInterval(digita); clearTimeout(radioRiga.t);
     try { regia.ferma(); } catch { /* già ferma */ }
-    scena.nascondiLso(false); scena.navettaLso(null); cat = null;
+    scena.nascondiLso(false); scena.navettaLso(null); scena.comparse(null); cat = null;
     regia = null;
     radice.hidden = true; radice.classList.remove('dentro'); pannello.classList.remove('dentro', 'esce'); radioEl.hidden = true;
     document.body.classList.remove('filmato');

@@ -17,7 +17,7 @@ function casuale(seme) {
 export function creaScogli(mondo, q = {}) {
   const caso = casuale(1612 * 7 + mondo.seme);
   const tanti = q.piante >= 2000 ? 1 : q.piante >= 1000 ? 0.7 : 0.45;
-  const MAX = Math.floor(420 * tanti);
+  const MAX = Math.floor(700 * tanti);
   const g = new THREE.IcosahedronGeometry(1, 0), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {   // ogni vertice un po' spostato (a facce piatte, le facce restano separate: va bene per una roccia)
     const k = 1 + Math.sin(i * 7.3) * 0.18 + Math.sin(i * 3.1) * 0.12;
@@ -36,12 +36,12 @@ export function creaScogli(mondo, q = {}) {
     if (n >= MAX) break;
     // a gruppi: dove il rumore lento è alto, uno scoglio ogni 2-3 punti; altrove raro
     const gruppo = 0.5 + 0.5 * Math.sin(c.x * 0.013 + Math.cos(c.z * 0.009) * 2.1);
-    if (caso() > 0.04 + gruppo * gruppo * 0.28) continue;
+    if (caso() > 0.10 + gruppo * gruppo * 0.5) continue;
     const dentro = caso() < 0.65, d = dentro ? 2 + caso() * 9 : -1 - caso() * 5;   // in acqua (verso il largo) o sulla sabbia
     const x = c.x + c.nx * d + (caso() - 0.5) * 6, z = c.z + c.nz * d + (caso() - 0.5) * 6;
     const y = quotaSuolo(mondo, x, z);
     if (y < -1.4 || y > 4) continue;
-    const r = 0.5 + Math.pow(caso(), 2.2) * 2.6;
+    const r = 0.8 + Math.pow(caso(), 1.8) * 3.4;
     qq.setFromAxisAngle(su, caso() * 6.28);
     m4.compose(pos.set(x, Math.max(y, -0.3) + r * 0.12, z), qq, sc.set(r * (1 + caso() * 0.6), r * (0.55 + caso() * 0.5), r * (1 + caso() * 0.5)));
     im.setMatrixAt(n, m4);

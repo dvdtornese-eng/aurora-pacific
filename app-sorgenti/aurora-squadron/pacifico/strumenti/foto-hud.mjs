@@ -60,6 +60,7 @@ async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
   return p;
 }
 
+const process_env_mis = !!process.env.MISSIONE;
 const FORMATI = [['verticale-390x844', 390, 844, true], ['orizzontale-844x390', 844, 390, true], ['pc-1280x720', 1280, 720, false]].filter(f => !process.env.SOLO || f[0].startsWith(process.env.SOLO));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 let errori = 0;
@@ -67,13 +68,21 @@ const foto = (p, nome, n) => p.screenshot({ path: `${OUT}/${nome}-${n}.png` });
 for (const [nome, W, H, tocco] of FORMATI) {
   console.log('---', nome);
   const p = await apri(W, H, tocco);
-  await p.evaluate(() => window.__volo.vaiMissione('convoy'));
+  await p.evaluate((MIS) => (MIS ? window.__volo.vaiMissione('convoy') : document.getElementById('vai').click()), process_env_mis);
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); if (!(await p.$('#clicca:not([hidden])'))) break; await p.mouse.click(W / 2, H / 2); } }
-  await p.waitForTimeout(2500);
+  await p.waitForFunction(() => !document.body.classList.contains('ap-carica') && !document.body.classList.contains('apertura'), null, { timeout: 90000 }).catch(() => {});
+  await p.waitForTimeout(4000);
   await p.evaluate(() => { window.__volo.radio([['RED TWO', 'Bogeys at your 2 o\'clock, Leader. Ships ahead.', true], ['RED THREE', 'Red Three in position. Ready when you are.', false], ['CIC', 'Convoy sighted, bearing 090.', false]]); });
   await p.waitForTimeout(1200);
   await foto(p, nome, process.env.ETICHETTA || 'hud');
+  // un nemico fuori vista: l'aereo gira di 90° e la freccia di bordo con tipo e distanza si accende
+  await p.evaluate(() => document.getElementById('mappa-tocco').click()); await p.waitForTimeout(900);
+  await foto(p, nome, (process.env.ETICHETTA || 'hud') + '-mappa');
+  await p.evaluate(() => document.getElementById('mappa-tocco').click());
+  await p.evaluate(() => { const s = window.__volo.partita(); const c = Math.SQRT1_2; s.q = [c, 0, c, 0]; s.qv = s.q.slice(); s.dir = [-1, 0, 0]; s.invulnerabileFino = 1e9; const z = s.zeri.find(z => z.vivo) || s.stormo.find(z => z.vivo); if (z) { z.x = s.pos[0] + 900; z.y = s.pos[1]; z.z = s.pos[2] + 300; } });
+  await p.waitForTimeout(1500);
+  await foto(p, nome, (process.env.ETICHETTA || 'hud') + '-freccia');
   await p.context().close();
 }
 await b.close(); srv.close();

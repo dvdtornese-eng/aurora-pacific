@@ -116,6 +116,11 @@ const bomba = k => p.evaluate(k => { const s = window.__volo.partita(), m = s.so
 const s0 = (await info())[0].salute; await bomba(0); await p.waitForTimeout(2500); const s1 = (await info())[0].salute;
 ok('bomba da sott\'acqua: danno ridotto ma c\'è', s1 < s0 && s1 > 0, `${s0} -> ${s1}`);
 await guarda(0, 260, 80); await foto('4-colonna-sotto', 0, 150, 50);
+// i razzi sul primo (ancora immerso): ogni razzo vale meno di una bomba
+const razzo = k => p.evaluate(k => { const s = window.__volo.partita(), m = s.sommergibili[k]; s.ordigni.push({ t: 3, pz: 0, x: m.x, y: 3, z: m.z, vx: 0, vy: -8, vz: 0, fine: s.passo + 2400 }); }, k);
+const r0 = (await info())[0].salute; await razzo(0); await p.waitForTimeout(2500); const r1 = (await info())[0].salute;
+ok('un razzo sul sommergibile immerso lo danneggia', r1 < r0, `${r0} -> ${r1}`);
+
 // il secondo, in superficie: guardato da 1000 m di quota non si immerge
 await guarda(1, 150, 1000); await p.waitForTimeout(400);
 let n = 0; while (n++ < 6 && (await info())[1].vivo) { await bomba(1); await p.waitForTimeout(400); }

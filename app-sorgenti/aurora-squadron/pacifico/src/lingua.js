@@ -6,16 +6,16 @@
 //     rimette i pezzi, già tradotti se anch'essi sono nel dizionario.
 //   • Le parole nell'HTML e nell'interfaccia si traducono da sole (un osservatore le guarda quando compaiono o cambiano).
 //   • Dove il testo non passa dal DOM (scritte disegnate sul canvas, titoli della finestra) si usa `t('English')`.
-//   • Lingue: en (il codice), it, es, fr, de. Si sceglie in SETTINGS → FLIGHT → Language; si salva su questo dispositivo e la pagina
+//   • Lingue: en (il codice), it, es, fr, de, ja, pt (portoghese del Brasile). Si sceglie in SETTINGS → FLIGHT → Language; si salva su questo dispositivo e la pagina
 //     si ricarica. Senza scelta si segue la lingua del telefono (se è una delle nostre, altrimenti inglese).
-// Regola per chi scrive testi nuovi: scrivi l'inglese nel codice e aggiungi la riga al dizionario giusto; `?lingua=it|es|fr|de|en`
+// Regola per chi scrive testi nuovi: scrivi l'inglese nel codice e aggiungi la riga al dizionario giusto; `?lingua=it|es|fr|de|ja|pt|en`
 // nell'indirizzo la forza per quella visita (serve alle foto e alle prove). `lingua.mancanti()` elenca le frasi viste senza traduzione.
 import { DIZIONARI } from './lingua/dizionari.js';
 
 const CHIAVE = 'pacifico-lingua';
 const ATTRIBUTI = ['title', 'aria-label', 'placeholder', 'alt', 'data-titolo', 'data-breve', 'data-testo', 'data-tip'];
 
-export const LINGUE = ['en', 'it', 'es', 'fr', 'de'];
+export const LINGUE = ['en', 'it', 'es', 'fr', 'de', 'ja', 'pt'];
 function scegli() {
   try {
     const q = new URLSearchParams(location.search).get('lingua');
@@ -32,7 +32,7 @@ export const LINGUA = scegli();
 export const italiano = LINGUA === 'it';
 const tradotta = LINGUA !== 'en';
 /** Le lettere della rosa dei venti, nell'ordine N E S W (nord, est, sud, ovest). */
-export const ROSA = { en: 'NESW', it: 'NESO', es: 'NESO', fr: 'NESO', de: 'NOSW' }[LINGUA];
+export const ROSA = { en: 'NESW', it: 'NESO', es: 'NESO', fr: 'NESO', de: 'NOSW', ja: '北東南西', pt: 'NLSO' }[LINGUA];
 
 // ---- il dizionario: frasi intere e frasi con i buchi ----
 const esatte = new Map();
@@ -91,6 +91,24 @@ export function tr(s) {
 export const t = tr;
 /** Le frasi viste finora che non hanno traduzione (prove). */
 export const mancanti = () => [...viste];
+
+// ---- il font giapponese: si scarica SOLO in giapponese (Noto Sans JP ridotto, OFL; strumenti/crea-font-giapponese.mjs) ----
+// Le stesse famiglie del gioco (Stardos Stencil, Courier Prime…) ricevono i caratteri giapponesi da questo file: il latino resta
+// nei loro font, il kanji che non c'è nel sottoinsieme ripiega sul font di sistema.
+function caricaFontGiapponese() {
+  if (LINGUA !== 'ja' || typeof FontFace === 'undefined' || !document.fonts) return;
+  const f400 = new URL('./font/noto-sans-jp-400.woff2', import.meta.url).href;
+  const f700 = new URL('./font/noto-sans-jp-700.woff2', import.meta.url).href;
+  const gamma = 'U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF';
+  const famiglie = ['Stardos Stencil', 'Courier Prime', 'Saira Stencil One', 'Chakra Petch', 'IBM Plex Mono'];
+  for (const fam of famiglie) {
+    for (const [peso, url] of [['400', f400], ['700', f700]]) {
+      const ff = new FontFace(fam, `url(${url}) format('woff2')`, { weight: peso, unicodeRange: gamma, display: 'swap' });
+      ff.load().then(() => document.fonts.add(ff)).catch(() => { /* resta il font di sistema */ });
+    }
+  }
+}
+caricaFontGiapponese();
 
 // ---- il DOM ----
 function nodoTesto(n) {

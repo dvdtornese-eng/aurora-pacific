@@ -114,6 +114,18 @@ export function creaNavi(s) {
   for (const n of s.navi) { n.ox = n.x; n.oz = n.z; }
 }
 
+// (16/12, sbarco) una nave americana che non sta in nessuna flottiglia: la posizione la decide chi la crea (sim/sbarco.js)
+export function aggiungiNaveFissa(s, tipo) {
+  const n = { dorm: 0, fisso: 1, flottiglia: -1, tipo, avanti: 0, destra: 0, squadra: USA, x: 0, z: 0, ox: 0, oz: 0, fx: 0, fz: -1,
+    prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0, danni: 0,
+    ritardo: 0, dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0,
+    vivo: 1, affondataAl: -1, salute: TIPI_NAVE[tipo].salute, saluteMax: TIPI_NAVE[tipo].salute, scudo: TIPI_NAVE[tipo].scudo, scudoMax: TIPI_NAVE[tipo].scudo };
+  const L = TIPI_NAVE[tipo].lungo;
+  n.armi = ARMI_NAVE[tipo].map(([a, k]) => ({ tipo: a, lungo: k * L, x: 0, y: a ? 12 : 8, z: 0, prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0 }));
+  s.navi.push(n);
+  return n;
+}
+
 // (16/12, SURVIVAL) sveglia fino a k navi nemiche addormentate: entrano nella laguna al loro posto sulla rotta, a scafo pieno.
 // Ritorna quante ne ha svegliate
 export function svegliaNavi(s, k) {
@@ -180,11 +192,12 @@ function minaccia(s, x, z, giapponese) {
 export function muoviNavi(s) {
   const t = s.passo / 60;
   for (const n of s.navi) {
+    if (n.fisso) continue;   // (regole 72) le navi dello sbarco le muove sim/sbarco.js
     const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
     n.ox = n.x; n.oz = n.z;
     if (!n.vivo) continue;   // affondata: resta dove è andata giù
     postoNave(f, n.avanti, n.destra, angoloRotta(f, t), n);
-    // (regole +1) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
+    // (regole 72) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
     // indietro rispetto alla formazione (al massimo 900 m). Integra a ogni passo; senza danni non cambia nulla
     const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
     if (dm > 0.15) n.ritardo = Math.min(900, (n.ritardo || 0) + f.vel * 0.7 * Math.min(1, (dm - 0.15) / 0.6) * DT_N);

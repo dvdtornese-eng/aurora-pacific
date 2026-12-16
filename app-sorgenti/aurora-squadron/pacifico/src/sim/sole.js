@@ -31,7 +31,7 @@ export function programma(seme, forza = {}) {
   const tratto = (liv, lungo) => { tratti.push({ da: t, a: t + lungo, liv }); t += lungo; };
   if (forza.livello != null) {
     tratto(forza.livello, 1e9);   // tempo fissato dalla prova (?meteo=): resta quello
-    return { ora0, tratti, fisso: forza.ora != null, foschia: forza.foschia };
+    return { ora0, tratti, fisso: forza.ora != null, foschia: forza.foschia, fx: forza.fx };
   }
   if (caso() < 0.2) tratto(VELATO, 40 + caso() * 30);
   while (t < 4 * 3600) {
@@ -44,7 +44,7 @@ export function programma(seme, forza = {}) {
       tratto(1, 30);                                     // smette
     }
   }
-  return { ora0, tratti, fisso: forza.ora != null, foschia: forza.foschia };
+  return { ora0, tratti, fisso: forza.ora != null, foschia: forza.foschia, fx: forza.fx };
 }
 
 // livello (0..3, con le sfumature) e ora all'istante t (secondi di partita)

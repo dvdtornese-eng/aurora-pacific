@@ -215,7 +215,7 @@ console.log('missioni d\'attacco');
 console.log('campagna');
 {
   const bombe = (s, b) => { s.ordigni.push({ t: 0, x: b.x, y: Math.max(1, b.y || 1), z: b.z, vx: 0, vy: -50, vz: 0, fine: 1e9 }); s.usoArmi++; avanti(s, 3); };
-  for (const m of MISSIONI.filter(m => m.attacco)) {
+  for (const m of MISSIONI.filter(m => m.attacco && !m.sbarco)) {
     const s = nuovaPartita(1, 'dogfight', { missione: m.id });
     const ost = s.navi.filter(n => n.squadra === 0);
     const bers = [...s.aTerra.filter(a => a.squadra === 0), ...s.mezzi.filter(x => x.squadra === 0)];

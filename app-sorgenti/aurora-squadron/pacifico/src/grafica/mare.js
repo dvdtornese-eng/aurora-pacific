@@ -614,10 +614,15 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         if (fT.b > 0.004) {
           float drs = length(p - atollo.xy) - atollo.z;
           float rompe = 0.5 + 0.5 * sin(drs * 0.11 + ora * 0.7);
-          float pizzo = texture2D(celle, p / 31.0 + scorri.xy * 5.0).r;
+          // le celle storte dal rumore fine (già letto): dritte facevano una rete a nido d'ape
+          float pizzo = texture2D(celle, p / 31.0 + scorri.xy * 5.0 + (fine - 0.5) * 0.35).r;
           // (16/12) la risacca si rompe a tratti lungo la barriera: piena tutto intorno sembrava una strada bianca
           float tratti = 0.12 + 0.88 * smoothstep(0.36, 0.66, fine.x * 0.45 + macro.x * 0.55);
-          float bianca = fT.b * tratti * mix(smoothstep(0.1, 0.55, 1.0 - pizzo) * (0.45 + 0.55 * rompe) * 1.5, 0.8, lontano);
+          // (16/12) un fronte che rompe (pieno solo sulla cresta dell'onda) e dietro il merletto sui bordi delle celle: prima
+          // il bianco era quasi pieno dappertutto, una fascia a pallini
+          float fronte = rompe * rompe * rompe;
+          float merletto = smoothstep(0.35, 1.0, 1.0 - pizzo) * smoothstep(0.25, 0.75, fine.y);
+          float bianca = fT.b * tratti * mix(merletto * (0.5 + 0.5 * fronte) + fronte * 0.75 + 0.12, 0.8, lontano) * 1.15;
           col = mix(col, vec3(0.93, 0.96, 0.97) * (0.75 + 0.25 * luceSole), clamp(bianca, 0.0, 0.92));
         }
 

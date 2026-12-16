@@ -339,4 +339,9 @@ export default {
   "Promoted to {}.": "Befördert zum {}.",
   "Trophy: {}.": "Trophäe: {}.",
   "Medal: {}.": "Medaille: {}.",
+  "DAILY CHALLENGE": "TAGESHERAUSFORDERUNG",
+  "FOCUS BLUR": "TIEFENUNSCHÄRFE",
+  "YOUR WINGMEN": "DEINE WINGMEN",
+  "No pages yet. Fly a mission and the first one writes itself.": "Noch keine Seiten. Flieg eine Mission, und die erste schreibt sich von selbst.",
+  "No wingmen yet. They join you on the first mission with a flight.": "Noch keine Wingmen. Sie schließen sich dir in der ersten Mission mit einer Staffel an.",
 };

@@ -18,6 +18,7 @@ import { creaComandi } from './comandi.js';
 import { creaHud } from './hud.js';
 import { creaRadio } from './radio.js';
 import { creaVoceRadio } from './voce-radio.js';
+import { applicaLato } from './missioni-lato.js';
 import { giapponese, veste } from './lato.js';
 import { creaKillCam } from './killcam.js';
 import { creaReplayCam } from './replay-cam.js';
@@ -42,6 +43,7 @@ import { missioniDi, assegnaSquadra } from './carriera.js';
 import { cognome as cognomeCompagno, nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva, giornoSfida, semeDelGiorno } from './carriera.js';
 import { avviaSincro, quandoSincro, statoSincro } from './sincro.js';
+import { installaInterfaccia } from './interfaccia-suoni.js';   // (16/12) clic da macchina da scrivere, telegrafo, carta, timbro
 import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv } from './sim/missioni.js';
 import { NOMI_ORDINE } from './sim/gregari.js';
 import { creaAggancio } from './aggancio.js';
@@ -62,7 +64,9 @@ function provaMeteo(dellaMissione) {
   // (16/12) il cielo della missione (sim/missioni-dati.js, `cielo`: ora, livello, foschia); ?meteo e ?ora lo scavalcano.
   // Le ore fuori dal giorno (alba, tramonto, notte) si chiedono solo da qui o con ?ora=
   const base = dellaMissione || {};
-  return { livello: livello ?? base.livello, ora: Number.isFinite(o) ? Math.max(4.5, Math.min(23.5, o)) : base.ora, foschia: base.foschia };
+  // (16/12) ?nebbia=0..1, ?arcobaleno=0..1 e ?raggi=0..1 li forzano (luce-aria.js)
+  const fx = {}; for (const [k, n] of [['nebbia', 'nebbia'], ['arco', 'arcobaleno'], ['raggi', 'raggi']]) { const v = parseFloat(parametri.get(n)); if (Number.isFinite(v)) fx[k] = Math.max(0, Math.min(1, v)); }
+  return { livello: livello ?? base.livello, ora: Number.isFinite(o) ? Math.max(4.5, Math.min(23.5, o)) : base.ora, foschia: base.foschia, fx: Object.keys(fx).length ? fx : undefined };
 }
 // (9/12) il cielo del menu e del trailer d'apertura: sereno, il sole del pomeriggio delle riprese (apertura/copione.js),
 // così fra l'ultima immagine del trailer e il menu dal vivo la luce non cambia. ?meteo e ?ora lo cambiano per le prove
@@ -85,6 +89,7 @@ const SCENARIO_FISSO = parseInt(parametri.get('scenario'), 10);
 const NS = SCENARI.length, NT = TEATRI.length, TEATRO_URL = parseInt(parametri.get('teatro'), 10);
 let teatroScelto = Number.isFinite(TEATRO_URL) && TEATRO_URL >= 0 && TEATRO_URL < NT ? TEATRO_URL : (Number.isInteger(pref.teatro) && pref.teatro >= 0 && pref.teatro < NT ? pref.teatro : -1);   // -1: tutti
 const scenarioDi = seme => ((seme - 1) % NS + NS) % NS + 1;
+let temaCielo = 'zeri';   // il tema dell'ondata di cui il cielo è già vestito (SURVIVAL, regole 61)
 let semeOra = Number.isFinite(SCENARIO_FISSO) ? (teatroScelto >= 0 ? semeTeatro(scenarioDi(SCENARIO_FISSO), teatroScelto) : SCENARIO_FISSO)
   : teatroScelto >= 0 ? semeTeatro(1 + Math.floor(Math.random() * NS), teatroScelto) : 1 + Math.floor(Math.random() * NS * NT);
 const prossimoSeme = () => (Number.isFinite(SCENARIO_FISSO) ? (teatroScelto >= 0 ? semeTeatro(scenarioDi(SCENARIO_FISSO), teatroScelto) : SCENARIO_FISSO)
@@ -132,7 +137,7 @@ const menu = creaMenu({
   pronto: () => pronto,
   // (6/12) scelto un aereo nell'hangar: la vetrina del menu lo mostra subito, e al via è già carico. In pausa il volo
   // c'è ancora: l'aereo in vista resta quello del volo (la scelta vale per il prossimo)
-  aereo: id => { if (scena) scena.cambiaAereo(modo === 'pausa' && partita?.aereo ? partita.aereo : id); },
+  aereo: id => { if (scena) scena.cambiaAereo(modo === 'pausa' && partita?.aereo ? partita.aereo : id); setTimeout(aggiornaMusica, 0); },   // (16/12) e il brano del menu segue il lato
   // (6/12) l'hangar a tutto schermo si apre o si chiude: l'aereo va nel suo posto libero (posaVetrina)
   vetrina: () => posaVetrina(),
   // (16/12) un dito che trascina l'aereo nell'hangar lo fa girare sul piatto
@@ -229,7 +234,8 @@ mostraMusica();
 // (colonna.js); in volo e in pausa la fila dei brani di sempre, in pausa e in attesa del clic più bassa. A scheda
 // nascosta il menu e la pausa tacciono (il volo col mouse decide da sé, vedi visibilitychange)
 let filmoAcceso = false;   // (16/12) durante un filmato d'operazione suona la musica di battaglia, non quella del menu
-const qualeMusica = () => (!filmoAcceso && (modo === 'menu' || modo === 'fine') ? 'menu' : 'volo');
+// (16/12) il menu dalla parte del Giappone ha il suo brano ('menuGiap', in codice): chi ha scelto Zero o Japanese Fighter
+const qualeMusica = () => (!filmoAcceso && (modo === 'menu' || modo === 'fine') ? (giapponese(aereoScelto(leggiCarriera())) ? 'menuGiap' : 'menu') : 'volo');
 const forzaMusica = () => {
   if (filmoAcceso) return 1;
   if (apertura && apertura.inCorso()) return 0;   // (9/12) caricamento e trailer: suona solo la musica del trailer
@@ -321,6 +327,7 @@ function sbloccaAudio() {
   if (suoni.pronto()) for (const g of GESTI) removeEventListener(g, sbloccaAudio, true);
 }
 for (const g of GESTI) addEventListener(g, sbloccaAudio, true);
+const suoniUI = installaInterfaccia(suoni, $('foglio'));
 // effetti sonori (4/12): da 0 a 100, si ricordano su questo dispositivo. Spostando il cursore si sente uno sparo
 let volEffetti = Number.isFinite(pref.effetti) ? pref.effetti : 100;
 $('o-effetti').value = volEffetti;
@@ -812,7 +819,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   // il primo volo usa lo scenario già in vista dal menu, i successivi passano al prossimo
   if (!replay && partita.passo > 0) semeOra = prossimoSeme();
   const sfida = !replay && !lezione && missione && MISSIONE[missione] && MISSIONE[missione].sopravvivenza ? sfidaProssima : '';
-  sfidaProssima = '';
+  sfidaProssima = ''; temaCielo = 'zeri';
   if (sfida) semeOra = semeDelGiorno(sfida, NS * NT);   // la sfida del giorno: il mondo è quello della data
   const seme = replay ? replay.seme : semeOra;
   // la missione e l'aereo: dal registro per il replay (i voli di prima non li scrivono: nessuna missione, il P-51D),
@@ -851,6 +858,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   registro = replay || scuolaCorrente ? null : nuovoRegistro(semeOra);   // la scuola non si registra né si rivede
   radio.cielo(cieloVolo.ora != null && (cieloVolo.ora < 6.2 || cieloVolo.ora > 18.8), cieloVolo.livello >= 2);   // (16/12) il commento sul cielo
   { const e = $('riga-zeri')?.lastElementChild; if (e) e.textContent = giapponese(partita.aereo) ? 'YANKEES' : 'ZEROS'; }   // (51) l'etichetta del conto nemici
+  applicaLato(giapponese(partita.aereo));   // (regole 66) nome e testo della missione dalla parte giusta
   radio.lato(giapponese(partita.aereo));   // (51) dalla parte del Giappone la radio ha altre voci e un altro nemico
   radio.nellaScuola(scuolaCorrente); scena.aiuto(LEZIONE[scuolaCorrente]?.aiuto || opz.aiuto);   // (C) solo l'istruttore parla; la lezione 5 vuole le linee del livello Facile
   if (registro) {
@@ -910,6 +918,8 @@ function mostra(m) {
   if (m === 'pausa' && corrente) $('vai').dataset.sotto = MISSIONE[corrente].nome;
   else if (m === 'pausa' && scuolaCorrente) $('vai').dataset.sotto = 'FLIGHT SCHOOL';
   $('vai').classList.toggle('lungo', m === 'fine' && !corrente);   // FLY AGAIN: la scritta grande non ci starebbe
+  // la pausa mostra gli obiettivi della missione in corso (menu.pausaObiettivi)
+  { const po = $('pausa-obiettivi'), h = m === 'pausa' ? menu.pausaObiettivi(partita) : ''; po.innerHTML = h; po.hidden = !h; }
   $('riprendi').classList.add('lungo');               // RESUME: a tutta grandezza toccava l'icona
   // in pausa si può rivedere anche il volo in corso (viene salvato quando si preme il pulsante)
   $('rivedi').hidden = !((salvato || (m === 'pausa' && registro && registro.passi > 0)) && m !== 'volo');
@@ -1232,6 +1242,15 @@ document.addEventListener('click', e => {
   if (!(salvato.momenti || []).length) { const n = $('d-tieni-esito'); if (n) n.textContent = 'No highlights in this flight.'; return; }
   menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; avviaMontaggio(salvato);
 });
+// i momenti migliori di più voli uno dopo l'altro (max `max` per volo): per il trailer di gameplay (strumenti/filma-trailer.mjs)
+function catenaMomenti(regs, max, alFine) {
+  let i = 0;
+  const avanti = () => {
+    while (i < regs.length) { const r = regs[i++]; if (avviaMontaggio(r, false, max)) { montaggio.cg = { avanti, n: i }; return; } }
+    if (alFine) alFine();
+  };
+  avanti();
+}
 // la clip video del montaggio (SAVE CLIP nel debriefing e nel libretto)
 function montaClip(reg) {
   if (!reg || !(reg.momenti || []).length) return 'No highlights in this flight.';
@@ -1252,7 +1271,7 @@ document.addEventListener('pacifico:clip', e => {
   montaClip(x.reg);
 });
 // (16/12) i consigli del primo volo (consigli.js)
-const consigli = creaConsigli({ el: $('consiglio'), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
+const consigli = creaConsigli({ el: $('consiglio'), giap: () => giapponese(aereoScelto(leggiCarriera())), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
   visti: () => leggiPref().consigliVisti || [], ricorda: id => { const p = leggiPref(); scriviPref({ ...p, consigliVisti: [...new Set([...(p.consigliVisti || []), id])] }); } });
 // ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): schede di titolo e, per ogni missione ricordata, il suo montaggio
 const cg = creaCinegiornale({ radice: $('cinegiornale') });
@@ -1314,6 +1333,8 @@ window.addEventListener('keydown', e => {
   // V la prossima visuale, C quella prima (Shift è BOOST: Shift+V cambiava visuale col turbo acceso)
   else if ((e.code === 'KeyV' || e.code === 'KeyC') && !e.repeat) cambiaVisuale(e.code === 'KeyV' ? 1 : -1);
   else if (e.code === 'KeyF' && !e.repeat) schermoIntero();
+  // N: la carta tattica (la minimappa ingrandita, con il vento)
+  else if (e.code === 'KeyN' && !e.repeat && modo === 'volo' && !e.ctrlKey && !e.metaKey && !e.altKey) commutaCartaTattica();
   // M: musica accesa o spenta, in volo e nei menu. Su un elenco a discesa M sceglierebbe la voce che comincia con M
   // (Medium della qualità, che ricarica il gioco): lì il tasto fa solo la musica
   else if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.target.closest?.('select')) e.preventDefault(); cambiaMusica(); }
@@ -1459,7 +1480,7 @@ const EPILOGO = { lento: 0.3, lentoFino: 1.1, normaleDa: 1.9, buioDa: 2.6, durat
 const ep = { radice: $('epilogo'), titolo: $('ep-titolo'), sotto: $('ep-sotto'), salta: $('ep-salta'), stelle: [...document.querySelectorAll('#ep-stelle i')] };
 let epilogo = null, epilogoUscita = 0;
 function avviaEpilogo(testo, rapporto, fine) {
-  killcam.ferma(); document.body.classList.remove('killcam'); kcK = 1;
+  killcam.ferma(); document.body.classList.remove('killcam'); kcK = 1; if (kcMuta) { kcMuta = false; suoni.silenzioKillcam(false); }
   const s = partita, ok = s.mis ? s.esito > 0 || !!s.mis.def.sopravvivenza : true;
   // i passi dell'epilogo: nessun comando (cloche al centro, niente fuoco né turbo), restano livello e dispositivo
   const comando = { sx: 0, sy: 0, b: ultimoComando.b & (TASTO.FACILE | TASTO.DIFFICILE | TASTO.PUNTA) };
@@ -1467,6 +1488,7 @@ function avviaEpilogo(testo, rapporto, fine) {
   epilogo = { da: oraEp(), testo, rapporto, fine, comando, ridotto, buio: false, k: 1 };
   clearTimeout(epilogoUscita);
   suoni.finaleMusica(ok);
+  suoniUI.timbro(ok);   // (16/12) il timbro sul rapporto
   const surv = s.mis && s.mis.def.sopravvivenza;
   ep.titolo.textContent = surv ? 'SURVIVAL OVER' : s.mis ? (ok ? 'MISSION COMPLETE' : 'MISSION FAILED') : s.arena ? 'ARENA CLEARED' : 'MISSION COMPLETE';
   ep.sotto.textContent = surv ? `${s.mis.completate} WAVES · ${punteggioSurv(s)} POINTS` : `${s.mis ? `${s.mis.def.nome} · ` : ''}${formatoTempo(fine.passi)}`;
@@ -1523,6 +1545,7 @@ function contestoCinema(dt) {
   return { f: s.dir || [0, 0, -1], nemico: n, dt };
 }
 let kcK = 1;   // il fattore di tempo della kill cam
+let kcMuta = false;   // (16/12) la musica è calata per la kill cam
 function ciclo(ora) {
   requestAnimationFrame(ciclo);
   const vero = Math.max(0, (ora - ultimo) / 1000 || 0);   // il tempo vero del fotogramma (per contare i fotogrammi)
@@ -1545,6 +1568,7 @@ function ciclo(ora) {
       accumulo = 0; copiaPrima(); comandi.stato.manovra = false; comandi.stato.carrello = false; comandi.stato.ordini = false; comandi.stato.armi = 0;
     } else {
       if (montaggio && montaggioSalta()) { copiaPrima(); } else {
+      { const kc = killcam.attiva(); if (kc !== kcMuta) { kcMuta = kc; suoni.silenzioKillcam(kc); } }   // (16/12) silenzio drammatico
       kcK = killcam.attiva() ? killcam.avanza(dt, tempo) : 1; if (kcK === 1 && document.body.classList.contains('killcam') && !killcam.attiva()) document.body.classList.remove('killcam');
       accumulo = Math.min(accumulo + dt * kcK * (rivedendo ? replayCam.velocita() : 1), PASSO * (rivedendo ? 24 : 8));
       let fatti = 0;
@@ -1737,6 +1761,10 @@ function consumaEventi() {
     else if (e === 'ritocco') { if (!reg) suoni.gomme(0.6); scena.scuoti(k * Math.min(0.25, 0.04 + 0.04 * partita.toccoDiscesa), 0.3); comandi.vibra(0.35 * k, 50); }
     else if (e === 'atterraggioDuro') { radio.di('atterraggioDuro', tempo); if (!reg) suoni.gomme(1.2); scena.scuoti(k); comandi.vibra(0.9 * k, 160); }
     else if (e === 'riarmato') radio.di('riarmato', tempo);
+    // (SURVIVAL, regole 61) il boss arriva e cade; il potenziamento del riarmo
+    else if (e === 'boss') radio.di('bossArriva', tempo);
+    else if (e === 'bossGiu') radio.di('bossGiu', tempo);
+    else if (e === 'potenziamento') { const P = { carrier: 'potCarrier', munizioni: 'potMunizioni', gregario: 'potGregario' }[partita.mis && partita.mis.pot]; if (P) radio.di(P, tempo); }
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
     else if (e.startsWith('lso') || e === 'bolter') radio.di(e, tempo);
     else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
@@ -1783,14 +1811,14 @@ function consumaEventi() {
     else if (e === 'saltoBasso') messaggio('TOO LOW TO BAIL OUT', 2.5);
     else if (e === 'salto') {
       radio.di('salto', tempo); comandi.vibra(0.7, 150);
-      const p = partita.pos; scena.rottami().prova('aereo', p[0], p[1], p[2], partita); if (!reg) suoni.esplosione(0.6);
+      const p = partita.pos; scena.rottami().prova('aereo', p[0], p[1], p[2], partita); if (!reg) suoni.esplosione(0.6); audio.paracaduteSuono('salto');
     }
-    else if (e === 'paracadute') { messaggio('CHUTE OPEN', 2); if (!reg) suoni.sgancio(); }
+    else if (e === 'paracadute') { messaggio('CHUTE OPEN', 2); audio.paracaduteSuono('apre'); }
     else if (e === 'salvoMare') { radio.di('salvoMare', tempo); messaggio('PICKED UP AT SEA', 3); }
     else if (e === 'salvoTerra') { radio.di('salvoTerra', tempo); messaggio('SAFE ON THE GROUND', 3); }
     else if (e === 'abbattutoIo') { if (!reg) suoni.schianto(); scena.scuoti(k); comandi.vibra(1, 500); }
-    else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); }   // (D3) l'asso della missione parla alla radio
-    else if (e === 'zeroCoppia' || e === 'zeroAiuto') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
+    else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); else if (partita.mis && partita.mis.def.sopravvivenza) radio.di('asso', tempo); }   // (D3) l'asso della missione parla alla radio
+    else if (e === 'zeroCoppia' || e === 'zeroAiuto' || e === 'ondataNovellini' || e === 'ondataVeterani' || e === 'gregarioAttaccato' || e === 'zeroRientro') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
     else if (e === 'assoSfida') { const A = partita.mis && partita.mis.def.asso; if (A && A.sfida) radio.parla(A.nome, A.sfida, tempo); }   // l'asso sfida e allontana la scorta
     else if (e === 'assoAbbattuto') { const A = partita.mis && partita.mis.def.asso; if (A && A.perso) radio.parla(A.nome, A.perso, tempo); }   // l'asso abbattuto saluta
     else if (e === 'ondata') { radio.di(partita.ondata === 1 ? 'ondata' : 'ondataBis', tempo, centroDi(partita.zeri.filter(z => z.vivo), tx('ZEROS'))); }
@@ -1802,6 +1830,7 @@ function consumaEventi() {
     else if (e === 'naveColpita') { if (!reg) suoni.esplosione(0.45); scena.scuoti(k * 0.2, 0.4); radio.di('naveColpita', tempo); }
     else if (e === 'naveAffondata') { radio.di('naveAffondata', tempo); comandi.vibra(0.7 * k, 200); }
     else if (e === 'cacciatori') { radio.di('cacciatori', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.cacciatore), tx('ZEROS'))); }
+    else if (e === 'sbarcato' || e === 'sbarcoPerso') radio.di(e, tempo);   // (regole 72)
     else if (e === 'sommergibile') { let m = null; for (const q of partita.sommergibili || []) if (!q.vivo && (!m || q.affondataAl > m.affondataAl)) m = q; radio.di(e, tempo, m && { x: m.x, y: 5, z: m.z, testo: tx('SUB SUNK') }); }
     else if (e === 'affondata' || e === 'affondataPortaerei') { const n = naveVicina(partita, false); radio.di(e, tempo, n && { x: n.x, y: 10, z: n.z, testo: tx('SINKING') }); }
     else if (e === 'contrattacco') radio.di('contrattacco', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.contro), 'B-17'));
@@ -1832,6 +1861,11 @@ function consumaEventi() {
   // (15/12) motori, vento, aerei vicini e musica che segue l'azione: audio/gioco.js; il motore fatto in codice tace
   if (audio.pronto() && modo === 'volo' && !attesa) { suoni.motore(spinta, false); audio.aggiorna(partita, scena.vista(), scena.visuale(), acceso, spinta, dtAudio, ultimiTasti); }
   else { suoni.motore(spinta, acceso && !audio.pronto()); audio.zitto(); }
+  // (SURVIVAL, regole 61) le ondate a tema cambiano il cielo: la notte con la luna, la tempesta; le altre il cielo del volo
+  if (partita.mis && partita.mis.def.sopravvivenza && partita.mis.tema !== temaCielo) {
+    temaCielo = partita.mis.tema;
+    scena.impostaMeteo(partita.semeMeteo ?? 1, temaCielo === 'notte' ? { ora: 22, livello: 0 } : temaCielo === 'tempesta' ? { ora: 14.5, livello: 3 } : (partita.cielo || {}));
+  }
   // pioggia e tuoni
   const cielo = scena.meteo();
   if (modo === 'volo' && !attesa) {
@@ -1856,8 +1890,20 @@ function messaggio(t, durata = 2.5) {
 }
 function messaggioVista(t, durata) { vistaFino = tempo + durata; scriviMessaggio(t, durata); }
 
+// (16/12) la carta tattica: il pulsante trasparente sopra la minimappa (si sposta quando la mappa cambia misura)
+const mappaTocco = $('mappa-tocco');
+let mappaChiave = '';
+function posaMappaTocco() {
+  const q = strumenti.riquadroMappa(), k = `${q.x}|${q.y}|${q.d}`;
+  if (k === mappaChiave) return;
+  mappaChiave = k;
+  mappaTocco.style.left = `${q.x}px`; mappaTocco.style.top = `${q.y}px`; mappaTocco.style.width = mappaTocco.style.height = `${q.d}px`;
+}
+function commutaCartaTattica() { document.body.classList.toggle('carta-grande', strumenti.commutaMappa()); ridisegna = 2; mappaChiave = ''; }
+mappaTocco.addEventListener('click', commutaCartaTattica);
 function aggiornaHud() {
   if (modo === 'menu') return;
+  posaMappaTocco();
   const s = partita;
   scrivi('zeri', `${s.abbattuti + (s.abbattutiGregari | 0)}/${s.zeriTotali}`);
   scrivi('terra', `${s.distruttiTerra}/${s.terraTotale}`);
@@ -1953,20 +1999,20 @@ function aggiornaHud() {
   // La freccia del bersaglio fuori schermo (1/12, Davide: una sola specie di freccia, il triangolo rosso, con la
   // distanza): verso lo Zero più vicino se è entro 3 km; altrimenti verso il bersaglio a terra più vicino (la base).
   // Qui si decide solo dove sta (angolo e distanza); la disegna hud.js, come i segnali della radio.
-  let vicino = null, dv = Infinity, frecciaDati = null;
-  const cerca = lista => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; } } };
+  let vicino = null, dv = Infinity, frecciaDati = null, tipoV = '';
+  const cerca = (lista, tipo = 'ZERO') => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; tipoV = giapponese(s.aereo) && scena.tipoNemico ? scena.tipoNemico(t) || tipo : tipo; } } };
   cerca(s.zeri);
   // (6/12) nelle missioni anche i bombardieri e gli Zero che cacciano i B-17 (stanno nello stormo della battaglia)
-  if (s.mis) cerca(s.stormo);
+  if (s.mis) cerca(s.stormo, 'BOMBER');
   // nel Dogfight la freccia indica sempre lo Zero più vicino (a terra non c'è niente da cercare)
-  if (!s.arena && (!vicino || dv > 3000)) { vicino = null; dv = Infinity; cerca(s.aTerra); cerca(s.mezzi); cerca(s.contraerea); }
+  if (!s.arena && (!vicino || dv > 3000)) { vicino = null; dv = Infinity; cerca(s.aTerra, 'GROUND'); cerca(s.mezzi, 'TRUCK'); cerca(s.contraerea, 'FLAK'); }
   if (!vicino) cerca(s.zeri);
   // (regole 39) se serve il pieno o il riarmo la freccia diventa verde e indica la pista nostra più vicina (Midway o il ponte
   // della portaerei), finché non la si vede (lì c'è l'anello verde di segni.js)
   let amicaFreccia = false;
   if (serveBase(s)) {
     const b = baseVicina(s, s.pos[0], s.pos[2]);
-    if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
+    if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; tipoV = 'BASE'; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
   }
   if (vicino) {
     const p = scena.proietta(vicino.x, vicino.y, vicino.z);
@@ -1975,7 +2021,7 @@ function aggiornaHud() {
       // direzione dal centro dello schermo; se il bersaglio è dietro si capovolge
       let vx = (p.x - 0.5) * w, vy = (p.y - 0.5) * h;
       if (!p.davanti) { vx = -vx; vy = -vy; if (Math.abs(vx) + Math.abs(vy) < 1) vy = h; }
-      frecciaDati = { ang: Math.atan2(vy, vx), dist: dv, amica: amicaFreccia };
+      frecciaDati = { ang: Math.atan2(vy, vx), dist: dv, amica: amicaFreccia, tipo: tipoV };
     }
   }
 
@@ -2019,12 +2065,13 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = { consigli,
+window.__volo = { consigli, catenaMomenti,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
   impostaVisuale: v => impostaVisuale(v),
-  partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
+  suoni, killcam, suoniUI,   // (16/12) la prova della musica (strumenti/prova-audio-musica-browser.mjs)
+    partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
   modalita: () => modalita, scegliModalita, soloDogfight, menu,
   // (6/12) la campagna: una missione dal via, la carriera salvata
   vaiMissione, vaiScuola, filmato: k => avviaFilmato(k, () => {}), vuoleFilmato, scuola: () => scuolaCorrente, corrente: () => corrente, carriera: () => leggiCarriera(), epilogo: () => !!epilogo,
