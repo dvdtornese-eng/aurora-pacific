@@ -87,11 +87,11 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null
     }
     return c;
   }
-  const nome = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `pacifico-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`; };
+  const nome = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `pacifico-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`; };
   function consegna(c) {
     c.toBlob(async blob => {
       if (!blob) { dillo('SAVE FAILED'); return; }
-      const file = new File([blob], nome(), { type: 'image/jpeg' });
+      const file = new File([blob], nome(), { type: 'image/png' });
       // sul telefono si condivide (Salva immagine, Foto…); altrove si scarica
       try {
         if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) { await navigator.share({ files: [file], title: 'Aurora Squadron: Pacific 1942' }); dillo('SHARED'); return; }
@@ -100,7 +100,7 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       dillo(`SAVED ${file.name}`);
       finestra.__ultimaFoto = { nome: file.name, w: c.width, h: c.height, byte: blob.size };   // per le prove
-    }, 'image/jpeg', 0.92);
+    }, 'image/png');
   }
 
   return {
