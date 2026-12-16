@@ -759,7 +759,7 @@ function passoRulla(s, cmd) {
   // (regole 37) sul ponte: il cavo d'arresto che tiene l'aereo lo frena di colpo; la catapulta lo lancia da fermi col turbo
   if (s.cavo) acc -= s.cavoFreno;
   else if (pista.ponte && aTerra) {
-    if (!s.cata && turbo && v < 4 && !freno) { s.cata = 1; s.eventi.push('catapulta'); }
+    if (!pista.senzaCata && !s.cata && turbo && v < 4 && !freno) { s.cata = 1; s.eventi.push('catapulta'); }
     if (s.cata) { if (turbo && v < PISTA.cataVel) acc += PISTA.cata; else s.cata = 0; }
   }
   v = clamp(v + acc * dt, 0, PISTA.velMaxTerra);

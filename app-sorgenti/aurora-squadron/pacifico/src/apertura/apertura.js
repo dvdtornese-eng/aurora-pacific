@@ -81,6 +81,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     menu: creaRegia({ scena, suoni, fonica, copione: MENU }),
   };
   let fase = 'carica', regia = regie.carica, t = 0, inizioFase = performance.now();
+  let suSalto = null;   // (16/12) main.js: chi salta durante il caricamento va al menu appena c'è il necessario, senza il trailer
   let musica = null, musicaPronta = !vuole, cattura = false, ingoiaFino = 0, saltaSubito = false;
   let padPrima = false, sfuma = null, logoCentro = '', disegnati = 0, dtUsato = 0, suonoVisto = 0, cabChiave = '';
   let attesa = null;   // il via del trailer che aspetta (vedi avviaTrailer)
@@ -245,7 +246,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   }
   // il gesto di saltare (Esc, SKIP, un tocco con l'audio acceso, il gamepad)
   function saltaOra() {
-    if (fase === 'carica') { saltaSubito = true; salta.hidden = true; return; }
+    if (fase === 'carica') { saltaSubito = true; salta.hidden = true; if (suSalto) suSalto(); return; }
     if (fase === 'trailer' && performance.now() - inizioFase < 350) return;   // il tocco che l'ha appena fatto partire
     if (fase === 'trailer' || fase === 'uscita') uscita(SFUMA_SALTA);
   }
@@ -493,7 +494,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     // (10/12, giro 5) il controllo delle inquadrature (apertura/controllo.js): soggetto grande e in quadro, camera lontana
     controlla: async (o = {}) => (await import('./controllo.js')).controlla({ scena, partita: partita(), copione: TRAILER, ...o }) };
   return {
-    fotogramma, dopo, progresso, pronto, menu, compagni, rivedi, musicaArrivata,
+    fotogramma, dopo, progresso, pronto, menu, compagni, rivedi, musicaArrivata, quandoSalta: f => { suSalto = f; },
     dt: () => dtUsato,   // il passo del tempo dell'ultimo fotogramma (il finto delle prove, o il vero): fumo e scintille lo seguono
     // in apertura (caricamento, trailer, uscita): il menu non si comanda e la sua musica tace
     inCorso: () => fase === 'carica' || fase === 'trailer' || fase === 'uscita' || rivedendo,

@@ -11,7 +11,7 @@
 // Nave: prua −z, dritta +x, il ponte a PONTE metri sull'acqua; gli stessi assi della versione leggera.
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nuovoLoader } from './gltf.js';
 import { vesti, CIELO_INTENSITA } from './flotta.js';
 import { texturePonte } from './ponte.js';
 
@@ -58,7 +58,7 @@ export function creaPortaereiEroe(scena, q, riflessi, taglia, compila = null) {
     if (stato) return stato;
     const info = flotta.portaereiGiap && flotta.portaereiGiap.userData.ponte;
     if (!info) return (stato = null);
-    stato = Promise.all([new GLTFLoader().loadAsync(pc ? FILE.pc : FILE.tel), pc ? new THREE.TextureLoader().loadAsync(FILE.ponte) : null]).then(([gltf, legno]) => {
+    stato = Promise.all([nuovoLoader().loadAsync(pc ? FILE.pc : FILE.tel), pc ? new THREE.TextureLoader().loadAsync(FILE.ponte) : null]).then(([gltf, legno]) => {
       gltf.scene.updateMatrixWorld(true);
       const nave = gltf.scene.getObjectByName('nave'), ponte = gltf.scene.getObjectByName('ponte');
       const base = { side: THREE.DoubleSide, envMap: riflessi || null };

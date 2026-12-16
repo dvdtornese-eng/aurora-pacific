@@ -8,6 +8,7 @@
 import { creaRegia } from './apertura/regia.js';
 import { copioneOperazione, FILMATI, navettaA, CATAPULTA } from './apertura/filmati-dati.js';
 import { PORTAEREI, naveInMondo } from './sim/mondo.js';
+import { giapponese, veste } from './lato.js';
 import { CAPITOLI } from './sim/missioni.js';
 
 const ROMANI = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -15,7 +16,7 @@ const MAPPA_DA = 0.8, MAPPA_FINO = 5.6;   // quando la rotta si disegna (s del f
 const SALTA_DOPO = 0.6;                   // il tocco che ha fatto partire il filmato non lo salta (s)
 
 // la mappa in codice: mare scuro con reticolo, gli atolli come macchie, il Midway e il bersaglio. Coordinate 320 × 200
-function svgMappa(f) {
+function svgMappa(f, giap = false) {
   const bx = f.bersaglio[0] * 320, by = f.bersaglio[1] * 200, mx = 64, my = 124;
   const cx = (mx + bx) / 2 + (by - my) * 0.18, cy = (my + by) / 2 - (bx - mx) * 0.18;
   const griglia = [...Array(7)].map((_, i) => `<path d="M${(i + 1) * 40} 0V200"/>`).join('') + [...Array(4)].map((_, i) => `<path d="M0 ${(i + 1) * 40}H320"/>`).join('');
@@ -24,7 +25,7 @@ function svgMappa(f) {
   <g class="fm-griglia">${griglia}</g>
   <g class="fm-terra"><path d="M236 18c18-6 36 2 42 14s-6 22-22 22-30-12-20-36z" opacity=".55"/><path d="M118 168c14-4 26 4 24 14s-14 12-24 8-6-18 0-22z" opacity=".5"/><path d="M20 38c10-8 24-6 26 4s-8 16-20 14-14-10-6-18z" opacity=".5"/></g>
   <ellipse cx="${mx}" cy="${my}" rx="13" ry="8" class="fm-atollo"/><circle cx="${mx - 3}" cy="${my + 1}" r="2.4" class="fm-isola"/><circle cx="${mx + 4}" cy="${my - 1}" r="1.6" class="fm-isola"/>
-  <text x="${mx}" y="${my + 20}" class="fm-nome" text-anchor="middle">MIDWAY</text>
+  <text x="${mx}" y="${my + 20}" class="fm-nome" text-anchor="middle">${giap ? 'AIRBASE' : 'MIDWAY'}</text>
   <path id="fm-rotta-ombra" d="M${mx} ${my}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" class="fm-rotta-ombra"/>
   <path id="fm-rotta" d="M${mx} ${my}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" class="fm-rotta"/>
   <g id="fm-aereo" class="fm-aereo"><path d="M0-5L1.4-1 6 1.4v1.4L1.2 1.6 1 4.6 2.6 5.8v1L0 6.2-2.6 6.8v-1L-1 4.6-1.2 1.6-6 2.8V1.4L-1.4-1z"/></g>
@@ -40,11 +41,12 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
   const pannello = $('#fl-mappa'), titolo = $('#fl-titolo'), data = $('#fl-data'), radioEl = $('#fl-radio'), salta = $('#fl-salta');
   const prova = new URLSearchParams(location.search).get('intro') === 'prova';
   let regia = null, t = 0, durata = 0, k = 0, attivo = false, terminare = null, inizio = 0, mappaOn = false, rotta = null, lungh = 0, aer = null;
-  let digita = null, cat = null, vapPrima = -1;
+  let digita = null, cat = null, vapPrima = -1, giap = false;
 
   function radioRiga(chi, testo) {
     clearInterval(digita); clearTimeout(radioRiga.t);
     radioEl.hidden = false; radioEl.classList.remove('esce');
+    if (giap) { chi = veste(chi); testo = veste(testo); }
     radioEl.querySelector('b').textContent = chi;
     const sp = radioEl.querySelector('span'); sp.textContent = '';
     suoni.radio();
@@ -74,19 +76,19 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
   }
 
   // base: la partita finta su cui si gira (main.js la crea e la passa); fine: cosa fare quando il filmato è finito
-  function gira(op, base, fine) {
+  function gira(op, base, fine, ae = 'p51') {
     const f = FILMATI[op]; if (!f || attivo) { fine(); return; }
     k = op; attivo = true; t = 0; terminare = fine; inizio = performance.now(); mappaOn = false;
-    const cop = copioneOperazione(op); durata = cop.durata; cat = cop.navetta; vapPrima = -1;
+    giap = giapponese(ae); const cop = copioneOperazione(op, ae); durata = cop.durata; cat = cop.navetta; vapPrima = -1;
     scena.reimposta(base, 1, cop.cielo);
     scena.nascondiLso(true);
-    aereo();
+    aereo(ae);
     regia = creaRegia({ scena, suoni, copione: cop, segnale: (n, d) => segnali[n] && segnali[n](d) });
     regia.avvia(base);
     const cap = CAPITOLI.find(c => c.id === op);
     titolo.innerHTML = op > 10 ? `<small>CAMPAIGN COMPLETE</small><b>${f.luogo}</b>` : `<small>OPERATION ${ROMANI[op]}</small><b>${cap ? cap.nome : f.luogo}</b>`;
     data.textContent = f.data;
-    pannello.querySelector('.fm-carta').innerHTML = svgMappa(f);
+    pannello.querySelector('.fm-carta').innerHTML = svgMappa(f, giap);
     rotta = pannello.querySelector('#fm-rotta'); aer = pannello.querySelector('#fm-aereo');
     lungh = rotta.getTotalLength();
     rotta.style.strokeDasharray = `${lungh.toFixed(1)}`; rotta.style.strokeDashoffset = lungh.toFixed(1);

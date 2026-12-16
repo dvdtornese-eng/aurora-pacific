@@ -97,7 +97,8 @@ function appontaggio(nome, oltre, opzioni = {}) {
     if (ev.includes('decollo')) staccato = true;
     if (!s.rulla && s.pos[1] - quotaSuolo(s.terreno, s.pos[0], s.pos[2]) > 30) break;
   }
-  ok(cata, 'la catapulta lancia da fermi');
+  const senzaCata = !!s.terreno.piste[s.pistaTerra]?.senzaCata || ['a6m','jfight'].includes(process.env.AEREO) || process.env.FORZA_GIAP;
+  ok(senzaCata ? !cata : cata, senzaCata ? 'ponte giapponese: niente catapulta, corsa libera' : 'la catapulta lancia da fermi');
   ok(staccato && !s.rulla, `decollo dal ponte (vel max ${vmax.toFixed(0)} m/s)`);
   ok(s.pos[1] > 20 && s.vel > 40 && !ev2.includes('schianto'), `vola via dalla prua, quota ${s.pos[1].toFixed(0)} m, ${s.vel.toFixed(0)} m/s, senza schianto`);
 }

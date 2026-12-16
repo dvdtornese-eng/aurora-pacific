@@ -75,7 +75,7 @@ export const PORTAEREI = {
 // ponte di volo piano e DRITTO (niente ponte angolato) a 19,5 m, da Z −124 a 123,7, largo ±16 (si stringe alle estremità), isola a sinistra
 // (X −20..−12, Z −6..18, in cima a 43 m: 24 m sopra il ponte). La pista d'appontaggio è la mezzeria spostata a dritta di 2 m perché le ali
 // restino lontane dall'isola; i cavi sono gli stessi quattro a 42, 54, 66, 78 m da poppa. [DA VERIFICARE] cavi e pista a occhio come per l'americana.
-const GEOM_USA = { quota: PORTAEREI.quota, scafo: PORTAEREI.scafo, isola: PORTAEREI.isola, profilo: PORTAEREI.profilo, pista: PORTAEREI.pista, cavi: PORTAEREI.cavi, oltreLato: 22 };
+const GEOM_USA = { quota: PORTAEREI.quota, scafo: PORTAEREI.scafo, isola: PORTAEREI.isola, profilo: PORTAEREI.profilo, pista: PORTAEREI.pista, cavi: PORTAEREI.cavi, oltreLato: 22, senzaCata: 0 };
 const GEOM_GIAP = {
   quota: 19.5,
   scafo: { semi: 16, poppa: 123, prua: -124 },
@@ -84,6 +84,7 @@ const GEOM_GIAP = {
   pista: { a: [2, 121], b: [2, -121], largo: 20 },
   cavi: [42, 54, 66, 78],
   oltreLato: 4,
+  senzaCata: 1,   // (regole 60) le portaerei giapponesi non avevano catapulte: si decolla con la corsa libera sul ponte
 };
 // da chiamare PRIMA di creare il mondo (creaMondo legge la pista del ponte): `giap` = il giocatore è dalla parte del Giappone
 export function vestiPortaerei(giap) { Object.assign(PORTAEREI, giap ? GEOM_GIAP : GEOM_USA); }
@@ -186,7 +187,7 @@ export function naveLocale(x, z) {
 }
 function pistaPortaerei() {
   const P = PORTAEREI, [ax, az] = naveInMondo(P.pista.a[0], P.pista.a[1]), [bx, bz] = naveInMondo(P.pista.b[0], P.pista.b[1]);
-  return { ax, az, bx, bz, largo: P.pista.largo, amica: true, ponte: 1, quota: P.quota, cavi: P.cavi, oltreLato: P.oltreLato || 22 };
+  return { ax, az, bx, bz, largo: P.pista.largo, amica: true, ponte: 1, quota: P.quota, cavi: P.cavi, oltreLato: P.oltreLato || 22, senzaCata: !!P.senzaCata };
 }
 
 // ---- la base nemica: un'isola vulcanica INVENTATA a est dell'atollo ----

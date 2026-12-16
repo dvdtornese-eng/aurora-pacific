@@ -6,6 +6,8 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { execSync } from 'node:child_process';
+import { comprimiModelli } from './strumenti/plugin-meshopt.mjs';
+import { serviceWorker } from './strumenti/plugin-sw.mjs';
 
 const qui = import.meta.dirname;
 
@@ -21,6 +23,7 @@ export default defineConfig({
   base: './',
   define: { __VERSIONE__: JSON.stringify(versione()) },
   // public/: il manifesto e le icone per aggiungere il gioco alla schermata Home (schermo intero sul telefono)
+  plugins: [comprimiModelli(), serviceWorker()],
   publicDir: resolve(qui, 'public'),
   build: {
     outDir: resolve(qui, '../../../dist/_privato/apps/aurora-squadron/pacifico'),

@@ -24,7 +24,7 @@
 // strumenti/controlla-modelli.mjs ricontrolla tutto a ogni build: un modello nuovo troppo scuro ferma la pubblicazione.
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nuovoLoader } from './gltf.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { misuraScafo, tappoScafo, lineaScafo } from './scafi.js';
 import { conPonte, texturePonte } from './ponte.js';
@@ -375,6 +375,13 @@ export function statoFlotta() {
   return { aerei: conta(aerei), apertura: conta([...aerei, ...NAVI_APERTURA]), tutti: conta(CODA), riprovati: stato.falliti };
 }
 // (9/12) si compie quando i modelli nominati sono arrivati (o lasciati perché rotti: resta quello in codice)
+// quanto manca ai modelli nominati (da 0 a 1, in byte come la barra del menu)
+export function quotaDi(nomi) {
+  let fatti = 0, attesi = 0;
+  for (const n of nomi) { const tot = stato.totale[n] || STIMA; attesi += tot; fatti += stato.pronti.has(n) ? tot : Math.min(tot, stato.byte[n] || 0); }
+  return attesi ? fatti / attesi : 1;
+}
+export const sonoPronti = nomi => nomi.every(n => stato.pronti.has(n));
 export function modelliPronti(nomi) {
   caricaFlotta();
   if (nomi.every(n => stato.pronti.has(n))) return Promise.resolve();
@@ -395,15 +402,34 @@ export function ogniModello(f) {
 
 let promessaAerei = null;
 let promessa = null;
+let daFare = null;
+// (16/12) gli aerei che servono subito in volo (i nemici di ogni missione, i P-51 amici, i bombardieri del primo minuto): FLY aspetta
+// solo questi e quello del pilota; gli altri (B-17, B-25, Corsair, P-38…) arrivano mentre si gioca e entrano in scena appena pronti
+export const ESSENZIALI = ['zero', 'zero2', 'shinden', 'g3m', 'p51', 'b5n', 'd3a'];
+// porta in testa alla coda (prima di tutti gli altri) i modelli nominati
+export function anticipa(nomi) {
+  if (!daFare) return;
+  const primi = nomi.filter(n => daFare.includes(n));
+  daFare = daFare.filter(n => !primi.includes(n)); daFare.unshift(...primi);
+}
+// (16/12, caricamento) i modelli della flotta partono dopo le cose da vedere subito (il proprio aereo, le piante, le nuvole):
+// così il menu si accende prima. main.js dice via con flottaPuoPartire(); senza, partono comunque dopo 6 secondi
+let via;
+const attesaVia = new Promise(r => { via = r; });
+export const flottaPuoPartire = () => via();
+// piante e rilievi (2,4 MB) aspettano che siano arrivati gli aerei che servono per partire (o 20 s dopo il via): chi preme FLY
+// presto non li trova in coda davanti. Poi arrivano subito, durante il volo se serve
+export const dopoEssenziali = () => attesaVia.then(() => Promise.race([modelliPronti(ESSENZIALI), attendi(20000)]));
 // carica tutti i modelli; risponde con { nome: geometria } quando sono arrivati tutti (un file rotto resta fuori: si usa
 // quello in codice). Per averli uno alla volta, appena arrivano: ogniModello()
 export function caricaFlotta() {
   if (!promessa) {
-    const loader = new GLTFLoader(), t0 = performance.now();
+    const loader = nuovoLoader(), t0 = performance.now();
     let fineAerei;
     promessaAerei = new Promise(r => { fineAerei = r; });
-    const daFare = CODA.slice();
+    daFare = CODA.slice(); anticipa(ESSENZIALI);
     const lavora = async () => {
+      await Promise.race([attesaVia, attendi(6000)]);
       while (daFare.length) {
         const nome = daFare.shift();
         const g = await caricaUno(loader, nome);

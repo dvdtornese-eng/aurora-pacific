@@ -47,12 +47,15 @@ else {
   } catch { nota = 'git non disponibile: storia saltata'; }
   if (log) {
     const scritto = new Map();   // numero → commit che lo ha scritto
-    let commit = null, ultimo = -1;
+    let commit = null, ultimo = -1, tolto = -1;   // tolto: il numero della riga che questo commit ha sostituito
     for (const r of log.split('\n')) {
-      if (r.startsWith('C ')) { commit = r.slice(2); continue; }
+      if (r.startsWith('C ')) { commit = r.slice(2); tolto = -1; continue; }
+      const t = /^-export const VERSIONE_REGOLE\s*=\s*(\d+)/.exec(r);
+      if (t) { tolto = +t[1]; continue; }
       const m = /^\+export const VERSIONE_REGOLE\s*=\s*(\d+)/.exec(r);
       if (!m) continue;
       const n = +m[1];
+      if (n === tolto) continue;   // lo stesso numero, solo il commento ritoccato: non è un lavoro nuovo
       if (n > PRIMO_CONTROLLATO && scritto.has(n) && scritto.get(n) !== commit) errori.push(`VERSIONE_REGOLE ${n}: scritta da due lavori (${scritto.get(n)} e ${commit}); rifai il rebase e prendi il numero dopo`);
       if (n > PRIMO_CONTROLLATO && n < ultimo) errori.push(`VERSIONE_REGOLE torna indietro da ${ultimo} a ${n} nel commit ${commit}`);
       if (!scritto.has(n)) scritto.set(n, commit);

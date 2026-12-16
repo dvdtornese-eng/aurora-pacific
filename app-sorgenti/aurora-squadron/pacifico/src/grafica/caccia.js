@@ -17,7 +17,7 @@
 // vanno rimisurate.
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nuovoLoader } from './gltf.js';
 import { creaTettuccioDalFile, giraTesta } from './tettuccio.js';
 import { caricaPilota, siediPilota } from './pilota-vivo.js';
 import { USA } from '../squadre.js';
@@ -124,7 +124,7 @@ function pezzi(clone) {
 export function caricaCaccia(id) {
   if (!CACCIA[id]) return Promise.reject(new Error('aereo senza modello: ' + id));
   if (!caricamenti[id]) {
-    caricamenti[id] = Promise.all([new GLTFLoader().loadAsync(CACCIA[id].file), caricaPilota(CACCIA[id].pilota), caricaCarrello(CACCIA[id].carrello)]).then(([g, pilota, gambe]) => {
+    caricamenti[id] = Promise.all([nuovoLoader().loadAsync(CACCIA[id].file), caricaPilota(CACCIA[id].pilota), caricaCarrello(CACCIA[id].carrello)]).then(([g, pilota, gambe]) => {
       datiPilota[CACCIA[id].pilota] = pilota;
       const m = prepara(id, g, pilota);
       if (gambe) m.add(gambe);

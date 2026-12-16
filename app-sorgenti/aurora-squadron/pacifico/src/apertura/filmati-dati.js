@@ -62,7 +62,7 @@ const mappa = (da, a, k, f) => ({
 // il decollo dalla portaerei americana (16/12): la nave è quella del gioco (PORTAEREI: il luogo si calcola quando l'inquadratura
 // comincia, dove la nave sta), la camera sul bordo sinistro a livello del ponte. Il capo parte da poppa sul ponte angolato,
 // corre sui 190 m del ponte e lascia la prua; il gregario passa sopra, già in volo. Coordinate della nave: avanti = verso prua
-const decolloNave = (da, a, f) => ({
+const decolloNave = (da, a, f, giap = false) => ({
   da, a, nome: 'decollo', soggetto: 'eroe',
   luogo: () => {
     const fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi);
@@ -71,20 +71,22 @@ const decolloNave = (da, a, f) => ({
   attori: {
     // la catapulta del gioco (sim/pista.js: +30 m/s² da fermi fino a 56 m/s, cioè 1,9 s e 52 m): motore a pieno 1,3 s, lo
     // strappo, la corsa fino alla prua (124 m dal centro) e l'ala che lo porta via. Posizioni sul ponte [DA VERIFICARE]
-    eroe: { ruolo: 'eroe', chiavi: [[0, 5, -10, 2.3], [1.3, 5, -10, 2.3], [1.9, 10.4, -10.3, 2.3], [2.5, 23.6, -11, 2.3], [3.17, 57.4, -12.5, 2.3], [3.8, 92.7, -15, 2.3], [4.36, 124, -18, 2.6], [4.9, 155, -20, 9], [(a - da), 190, -21, 20]],
+    eroe: { ruolo: 'eroe', chiavi: giap ? CORSA_GIAP : [[0, 5, -10, 2.3], [1.3, 5, -10, 2.3], [1.9, 10.4, -10.3, 2.3], [2.5, 23.6, -11, 2.3], [3.17, 57.4, -12.5, 2.3], [3.8, 92.7, -15, 2.3], [4.36, 124, -18, 2.6], [4.9, 155, -20, 9], [(a - da), 190, -21, 20]],
       pilota: t => ({ guarda: [0.1, 0, -1], gesto: t < 1.2 ? ['segnale', t] : null }) },
     g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -430, -30, 70], [(a - da), -40, -34, 80]] },
   },
   camera(t, A, o) {
-    o.pos = A.fermo(40, -52, 5);
+    o.pos = A.fermo(40, giap ? 52 : -52, 5);   // sul ponte giapponese la camera sta a dritta: a sinistra c'è l'isola
     const e = A.p('eroe');
     o.mira = [e[0], e[1] + 1.5, e[2]];
     o.su = A.inclina(o.pos, o.mira, -0.5);
     o.fov = zoom(A, o.pos, 'eroe', 0.4, 12, 52); o.vento = 0.2; o.mano = 0.6;
     return o;
   },
-  eventi: [{ t: 0.4, fai: 'segnale', nome: 'radio', chi: f.radio[1][0], testo: f.radio[1][1] }, { t: 1.3, fai: 'segnale', nome: 'catapulta' }, { t: 1.35, fai: 'scossa', forza: 0.35 }, { t: 3.4, fai: 'segnale', nome: 'passa' }],
+  eventi: [{ t: 0.4, fai: 'segnale', nome: 'radio', chi: f.radio[1][0], testo: f.radio[1][1] }, ...(giap ? [] : [{ t: 1.3, fai: 'segnale', nome: 'catapulta' }, { t: 1.35, fai: 'scossa', forza: 0.35 }]), { t: 3.4, fai: 'segnale', nome: 'passa' }],
 });
+// (regole 60) il ponte giapponese non ha la catapulta: corsa libera dal punto di partenza (40 m a poppa del centro) fino alla prua (124 m)
+const CORSA_GIAP = [[0, -40, 3, 2.3], [1.3, -40, 3, 2.3], [2.5, -23.7, 3, 2.3], [3.7, 25, 3, 2.3], [4.5, 76, 3, 2.6], [5.1, 124, 3, 4], [5.5, 150, 3, 12]];
 
 // l'atterraggio sulla portaerei (filmato finale): la formazione rientra da poppa, il capo tocca al terzo cavo e il gancio lo
 // ferma (come in sim/pista.js: cavo 3 a 66 m dal bordo di poppa, frenata in 60 m). Coordinate della nave, posizioni [DA VERIFICARE]
@@ -278,19 +280,21 @@ const base = (da, a, scen) => {
 };
 
 // ---- il copione di un'operazione ----
-export function copioneOperazione(k) {
+export function copioneOperazione(k, aereo = 'p51') {
+  const giap = aereo === 'a6m' || aereo === 'jfight', mod = aereo === 'a6m' ? 'zero' : aereo;
   const f = FILMATI[k], AZ = sole(f.cielo.ora), R = AZ - PI / 2 + 0.12;
   const inq = [];
   let t = 0, navetta = null;
   const metti = (fn, d, ...resto) => { inq.push(fn(t, t + d, ...resto)); t += d; };
   metti((da, a) => mappa(da, a, k, f), 6.5);
   if (f.tipo === 'finale') { metti((da, a) => rotta(da, a, R, f), 5.0); metti((da, a) => atterraggio(da, a, f), 8.6); return { durata: t, cinema: true, cielo: f.cielo, inquadrature: inq }; }
-  navetta = { da: t };   // il decollo dalla catapulta comincia qui (filmati.js: navetta e vapore)
-  metti((da, a) => decolloNave(da, a, f), 5.5);
+  navetta = giap ? null : { da: t };   // il decollo dalla catapulta comincia qui (filmati.js: navetta e vapore)
+  metti((da, a) => decolloNave(da, a, f, giap), 5.5);
   metti((da, a) => rotta(da, a, R, f), 5.0);
   if (f.tipo === 'caccia' || f.tipo === 'tutto') { metti((da, a) => zeri(da, a, AZ, f.cielo.ora > 20), 3.4); metti(colpito, 3.2); }
   if (f.tipo === 'flotta' || f.tipo === 'tutto') { metti(flotta, 2.2); metti(impatto, 3.0); }
   if (f.tipo === 'base') metti((da, a) => base(da, a, 1), 5.0);
+  if (giap) for (const q of inq) for (const at of Object.values(q.attori || {})) if (at.modello === 'p51') at.modello = mod;   // i gregari volano l'aereo del giocatore
   return { durata: t, cinema: true, cielo: f.cielo, inquadrature: inq, navetta, fleet: f.tipo === 'flotta' || f.tipo === 'tutto' };
 }
 // per la regia, che chiede alla flotta dov'è (sullaFlotta serve solo ai copioni che la usano: qui basta sulPonte)

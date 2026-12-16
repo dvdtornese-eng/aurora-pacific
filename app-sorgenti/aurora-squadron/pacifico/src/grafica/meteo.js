@@ -284,7 +284,7 @@ export function creaMeteo(pezzi) {
 
   let prog = programma(1), forzaProva = {};
   let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1;
-  const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0 };
+  const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0, furia: 0 };   // furia 0..1: quanto è tempesta (mare, vento, audio)
 
   function reimposta(seme, forza = forzaProva) {
     forzaProva = forza;
@@ -386,6 +386,9 @@ export function creaMeteo(pezzi) {
         }
         saetta.userData.disegna(sx, sz, camera);
         if (!secondo) tuoni.push({ quando: t + d / 340, forza: Math.min(1, 1.6 - d / 4000) });
+        // (16/12) per l'audio: ogni fulmine è un evento della finestra, `aurora:fulmine` (detail: distanza in m, ritardo del
+        // tuono in s, forza 0..1, secondo = 1 se è il guizzo di ripetizione, intensita = pioggia 0..1)
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('aurora:fulmine', { detail: { distanza: d, ritardo: d / 340, forza: Math.max(0, Math.min(1, 1.6 - d / 4000)), secondo: secondo ? 1 : 0, intensita: stato.pioggia } }));
       }
     }
     lampo = Math.max(0, lampo - Math.min(dt, 0.05) * 2.2);   // anche a pochi fotogrammi al secondo il lampo si vede
@@ -430,6 +433,7 @@ export function creaMeteo(pezzi) {
 
     // (16/12) il temporale vero: mare più mosso e con le creste bianche, meno vista, le tende di pioggia sotto le nuvole
     const furia = Math.min(1, stato.temporale * 0.85 + stato.pioggia * 0.3);
+    stato.furia = furia;
     if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = furia;
     scena.fog.density = comuni.nebbiaDens.value *= 1 + 0.45 * stato.temporale;
     aggiornaTende(t, camera, guizzo);

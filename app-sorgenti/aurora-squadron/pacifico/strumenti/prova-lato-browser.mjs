@@ -55,7 +55,7 @@ async function apri(W, H, tocco, id, missione, query = '') {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}${process.env.NOTTE ? "&debug=1" : ""}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   await p.evaluate(m => window.__volo.vaiMissione(m), missione);
@@ -94,6 +94,7 @@ for (const id of SOLO) {
       const v = [ux * Math.cos(rotta) - uz * Math.sin(rotta), ux * Math.sin(rotta) + uz * Math.cos(rotta)], a = Math.atan2(-v[0], -v[1]);
       s.pos = [c.ax - ux * d - uz * lat, c.quota + q, c.az - uz * d + ux * lat]; s.q = [Math.cos(a / 2), 0, Math.sin(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [v[0], 0, v[1]]; s.vel = 60; s.invulnerabileFino = 1e9;
     }, [d, lat, q, rotta]);
+    if (process.env.NOTTE) await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 }));   // NOTTE=1 (serve ?debug): le luci del ponte
     for (const [n, d, lat, q, rot] of [['ponte-lontano', 700, 120, 70, 0], ['ponte-vicino', 220, 40, 30, 0], ['ponte-finale', 110, 0, 12, 0], ['ponte-fianco', -70, 90, 30, -Math.PI / 2], ['ponte-fianco2', -70, -90, 30, Math.PI / 2]]) {
       await metti(d, lat, q, rot); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${nome}-${id}-${n}.png` });
     }

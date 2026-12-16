@@ -20,6 +20,7 @@ import { RILIEVI } from '../sim/rilievi.js';
 import { MAPPE } from './rilievi-mappe.js';
 import { dettaglioSuolo, C } from './terra.js';
 import { segnaTerra } from './mare.js';
+import { dopoEssenziali } from './flotta.js';
 
 const FILE = new URL('../modelli/rilievi.bin', import.meta.url).href;
 
@@ -307,6 +308,7 @@ function materiale(m, tex, nome, cimaQuota, dettaglio, cimaXZ, raggio) {
 
 // il file delle mappe: compresso (gzip) se lo strumento l'ha scritto così, e se il server non l'ha già aperto lui
 async function leggiFile() {
+  await dopoEssenziali();   // (16/12) dopo gli aerei per partire (grafica/flotta.js)
   const r = await fetch(FILE);
   if (!r.ok) throw new Error(r.status);
   const buf = await r.arrayBuffer(), b = new Uint8Array(buf, 0, 2);

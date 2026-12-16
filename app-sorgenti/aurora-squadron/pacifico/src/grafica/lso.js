@@ -168,6 +168,7 @@ export function creaLso(scena, terreno) {
     },
     // catapulta(s): la navetta in coordinate nave [X, Z, dx, dz] mentre la catapulta spinge, altrimenti null
     catapulta(s) {
+      if (PORTAEREI.senzaCata) { cataOn = false; gc.visible = false; return null; }   // ponte giapponese: corsa libera, niente catapulta
       const pronto = !!(s && !s.cata && s.rulla && s.terreno.piste[s.pistaTerra] && s.terreno.piste[s.pistaTerra].ponte && s.vel < 4 && !nascosto);
       const on = !!(s && s.cata && !nascosto);
       if (!on && !pronto) { cataOn = false; gc.visible = false; return null; }
