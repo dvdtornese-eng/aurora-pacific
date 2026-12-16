@@ -111,7 +111,7 @@ const INTRO = {
   dogfight: `June 1942, over the Midway lagoon. You start high, at ${metri(ARENA.quota)}: a few Zeros at a time come for you, no bombers, no flak. Shoot down every wave; nobody fires for the first 7 seconds. Fly past the dashed ring on the map and your plane turns back by itself. The red arrow points to the closest Zero, and the red diamond fills in when your aim is right. EVADE (or a double tap on the right) gets you out of their fire for a moment.`,
   // il testo di index.html (OPEN BATTLE, il volo libero di prima) con la quota di partenza vera della simulazione
   esplora: $('intro').textContent.replace('You start right off their coast,', `You start at ${metri(REGOLE.quotaPartenza)}, right off their coast,`)
-    .replace(tx('You start right off their coast,'), tx(`You start at ${metri(REGOLE.quotaPartenza)}, right off their coast,`)),   // (16/12) se l'HTML è già in italiano
+    .replace(tx('You start right off their coast'), tx(`You start at ${metri(REGOLE.quotaPartenza)}, right off their coast`)),   // (16/12) se l'HTML è già in italiano
 };
 // il menu (4/12): fogli, hangar, libretto del pilota, carte e radar, navigazione con tastiera e gamepad (menu.js).
 // START del gamepad: in volo la pausa, in pausa riprende, nel menu e a fine volo parte; B senza foglio aperto: in pausa

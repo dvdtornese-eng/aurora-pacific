@@ -1,4 +1,5 @@
-// Controllo della lingua italiana (16/12): elenca le frasi inglesi che NON hanno traduzione nei dizionari src/lingua/it-*.js.
+// Controllo delle lingue (16/12): elenca le frasi inglesi che NON hanno traduzione nei dizionari src/lingua/{it,es,fr,de}-*.js
+// (e le chiavi che una lingua non ha rispetto all'italiano, che è la lingua di riferimento).
 // NON blocca mai la build (esce sempre con 0): è un avviso. Guarda i testi che si possono leggere senza avviare il gioco:
 // l'HTML (index.html: testo e attributi), nome, testo e luogo di tutte le missioni, le frasi della radio (radio.js).
 // Per il resto (menu composti, HUD, volo) c'è strumenti/prova-lingua-browser.mjs, che apre il gioco vero.
@@ -6,14 +7,13 @@
 import fs from 'node:fs'; import path from 'node:path';
 const PAC = path.resolve(import.meta.dirname, '..');
 const dir = path.join(PAC, 'src/lingua');
-const esatte = new Set(); const modelli = [];
-for (const f of fs.readdirSync(dir).filter(f => /^it-.*\.js$/.test(f))) {
-  const d = (await import(path.join(dir, f))).default;
-  for (const k of Object.keys(d)) {
-    if (k.includes('{}')) modelli.push(new RegExp('^' + k.split('{}').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$', 's'));
-    else { esatte.add(k); }
-  }
-}
+const NOMI = ['interfaccia', 'missioni', 'radio', 'carriera', 'scuola', 'varie', 'menu', 'hud'];
+const carica = async l => { const o = {}; for (const n of NOMI) { const f = path.join(dir, `${l}-${n}.js`); if (fs.existsSync(f)) Object.assign(o, (await import(f)).default); } return o; };
+const LING = ['it', 'es', 'fr', 'de'];
+const DIZ = {}; for (const l of LING) DIZ[l] = await carica(l);
+const IT = DIZ.it;
+const compila = d => { const e = new Set(); const m = []; for (const k of Object.keys(d)) { if (k.includes('{}')) m.push(new RegExp('^' + k.split('{}').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$', 's')); else e.add(k); } return { e, m }; };
+let esatte = new Set(); let modelli = [];
 const coperta = s => {
   s = s.trim();
   if (!/[A-Za-z]{2}/.test(s)) return true;
@@ -22,8 +22,8 @@ const coperta = s => {
   const m = /^(.*?)([.…:!?]+)$/.exec(s);
   return !!(m && (esatte.has(m[1]) || modelli.some(r => r.test(m[1]))));
 };
-const mancano = new Map();   // frase → dove
-const guarda = (s, dove) => { if (s && !coperta(s) && !mancano.has(s.trim())) mancano.set(s.trim(), dove); };
+const frasi = new Map();   // frase → dove (tutte quelle trovate; la copertura si guarda dopo, lingua per lingua)
+const guarda = (s, dove) => { if (s && !frasi.has(s.trim())) frasi.set(s.trim(), dove); };
 
 // 1. l'HTML: testo tra i tag e attributi che si leggono
 const html = fs.readFileSync(path.join(PAC, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
@@ -47,10 +47,20 @@ for (const m of radio.matchAll(/\[\s*'([A-Z][A-Z0-9 .'-]*)'\s*,\s*('(?:[^'\\]|\\
   guarda(frase, 'radio.js');
 }
 
-if (mancano.size === 0) console.log(`lingua: ${esatte.size + modelli.length} voci, nessuna frase senza traduzione tra HTML, missioni e radio`);
-else {
-  console.log(`lingua: AVVISO, ${mancano.size} frasi senza traduzione italiana (la build continua). Aggiungile a src/lingua/it-*.js:`);
-  let n = 0; for (const [s, d] of mancano) { if (n++ < (process.argv.includes('--tutto') ? 1e9 : 60)) console.log(`  [${d}] ${JSON.stringify(s)}`); }
-  if (mancano.size > 60 && !process.argv.includes('--tutto')) console.log(`  … e altre ${mancano.size - 60}`);
+const TUTTO = process.argv.includes('--tutto');
+for (const l of LING) {
+  const c = compila(DIZ[l]); esatte = c.e; modelli = c.m;
+  const mancano = [...frasi].filter(([f]) => !coperta(f));
+  const senzaChiave = Object.keys(IT).filter(k => !(k in DIZ[l]));   // chiavi che l'italiano ha e questa lingua no
+  const vuote = Object.entries(DIZ[l]).filter(([k, v]) => !String(v).trim()).length;
+  // la frase lunga di OPEN BATTLE deve contenere la traduzione della sua parte «You start right off their coast» (main.js ci inserisce la quota)
+  const lunga = Object.keys(DIZ[l]).find(k => k.startsWith('June 1942. Zeros are coming in from the enemy island east of Midway.'));
+  const corta = DIZ[l]['You start right off their coast'];
+  const introOk = !lunga || !DIZ[l][lunga] || !corta || DIZ[l][lunga].includes(corta);
+  const voci = Object.keys(DIZ[l]).length;
+  if (!mancano.length && !senzaChiave.length && !vuote && introOk) { console.log(`lingua ${l}: ${voci} voci, tutto coperto (HTML, missioni, radio)`); continue; }
+  console.log(`lingua ${l}: AVVISO (la build continua) — ${voci} voci; ${mancano.length} frasi trovate senza traduzione, ${senzaChiave.length} chiavi che mancano rispetto all'italiano, ${vuote} vuote${introOk ? '' : '; INTRO: la frase di OPEN BATTLE non contiene «You start right off their coast» tradotta'}`);
+  let n = 0; for (const [f, d] of mancano) { if (n++ < (TUTTO ? 1e9 : 8)) console.log(`  [${d}] ${JSON.stringify(f)}`); }
+  if (TUTTO) for (const k of senzaChiave) console.log(`  [manca rispetto a it] ${JSON.stringify(k)}`);
 }
 process.exit(0);

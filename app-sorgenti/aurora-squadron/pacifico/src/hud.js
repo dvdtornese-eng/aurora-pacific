@@ -29,7 +29,7 @@ import { amica } from './squadre.js';
 import { piantaBasi } from './grafica/basi.js';
 import { CABINA } from './grafica/cabine.js';
 import { PRIMO } from './aerei/index.js';
-import { t as trad, italiano } from './lingua.js';
+import { t as trad, ROSA } from './lingua.js';
 
 const OTTONE = '#b8925a', OTTONE_SCURO = '#6e5430', CREMA = '#efe4c4', QUADRANTE = '#15130f', LANCETTA = '#ff9a2e';
 const FONT = 'Georgia, "Times New Roman", serif';
@@ -438,7 +438,7 @@ export function creaHud(canvas, scena) {
       if (grande) {
         g.save(); g.translate(s * r * 0.62, c * r * 0.62); g.rotate(a);
         g.font = `bold ${Math.round(r * 0.24)}px ${FONT}`; g.fillStyle = i === 0 ? LANCETTA : CREMA;
-        g.fillText((italiano ? 'NESO' : 'NESW')[i / 9], 0, 0); g.restore();
+        g.fillText(ROSA[i / 9], 0, 0); g.restore();
       }
     }
     g.restore();
