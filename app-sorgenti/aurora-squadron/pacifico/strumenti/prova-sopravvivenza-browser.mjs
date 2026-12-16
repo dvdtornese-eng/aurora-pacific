@@ -83,6 +83,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
     ok('il volo normale non è una sfida', await p.evaluate(() => !window.__volo.partita().sfidaGiorno));
     ok('il modificatore scelto nel foglio (solo cannoni) vale', await p.evaluate(() => window.__volo.partita().mis.mod === 'cannoni'));
   }
+  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; });
   await p.waitForFunction(() => window.__volo.partita().mis.onda >= 1, null, { timeout: 60000 });

@@ -2,7 +2,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url); const { chromium } = req('/opt/node-tools/node_modules/playwright/index.js');
-const RAD = '/home/claude/tornil/dist/_privato/apps/aurora-squadron/pacifico';
+const RAD = path.resolve(import.meta.dirname, '../../../../dist/_privato/apps/aurora-squadron/pacifico');   // (16/12) relativo: prima puntava a una cartella di un'altra macchina
 const OUT = process.env.FOTO || '/tmp/filmati'; fs.mkdirSync(OUT, { recursive: true });
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wasm': 'application/wasm' };
 const srv = http.createServer((q, r) => {

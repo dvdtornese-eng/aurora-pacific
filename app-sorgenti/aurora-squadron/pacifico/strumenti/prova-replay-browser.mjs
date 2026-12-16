@@ -66,6 +66,7 @@ async function apri(W, H, tocco, missione) {
   await p.waitForTimeout(1500);
   await p.evaluate(m => window.__volo.vaiMissione(m), missione);
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.waitForTimeout(2500);
   return p;

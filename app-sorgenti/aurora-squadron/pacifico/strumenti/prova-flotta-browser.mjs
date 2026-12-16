@@ -59,6 +59,7 @@ async function apri(W, H, tocco, missione) {
   await p.waitForTimeout(1500);
   await p.evaluate(m => window.__volo.vaiMissione(m), missione);
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.waitForTimeout(2500);
   return p;
@@ -95,7 +96,7 @@ for (const [nome, W, H, tocco] of FORMATI) {
   });
   console.log('  partenza', JSON.stringify(await trova()));
   let visto = false;
-  for (let i = 0; i < 220 && !visto; i++) {
+  for (let i = 0; i < 700 && !visto; i++) {   // (16/12) gli aerosiluranti arrivano verso i 100 s di gioco: sul computer lento 220 giri (110 s) non bastavano
     await p.waitForTimeout(500);
     // tiene l'aereo accanto alla nave (si sposta e gira): riposizione ogni mezzo secondo
     const r = await p.evaluate(() => { const s = window.__volo.partita(); return { siluri: s.siluri.length, stormo: s.stormo.filter(a => a.siluro && a.vivo).length, nave: s.nave.salute, t: Math.round(s.passo / 60) }; });

@@ -59,6 +59,7 @@ async function apri(W, H, tocco, id, missione, query = '') {
   await p.waitForTimeout(1500);
   await p.evaluate(m => window.__volo.vaiMissione(m), missione);
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -86,7 +87,9 @@ await p.waitForTimeout(1500);
 await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(700); i = await info(p);
 ok('clic sul pulsante: ordine FORM UP, e la radio risponde (anche senza i 8 s di passo)', i.ordine === 2 && i.testo === 'FORM UP' && i.riga >= 2, JSON.stringify(i));
 await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(500); i = await info(p);
-ok('altro clic: torna COVER', i.ordine === 0 && i.testo === 'COVER');
+ok('altro clic: MY TARGET', i.ordine === 3 && i.testo === 'MY TARGET', JSON.stringify(i));   // (16/12) gli ordini sono sei: COVER, ATTACK, FORM UP, MY TARGET, BREAK, GO HOME
+for (let k = 0; k < 3; k++) { await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(400); } i = await info(p);
+ok('dopo BREAK e GO HOME il giro torna a COVER', i.ordine === 0 && i.testo === 'COVER', JSON.stringify(i));
 for (let k = 0; k < 2; k++) { await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(200); } await p.waitForTimeout(300);   // FORM UP per la foto
 // i gregari in vista: la camera dietro il giocatore, FORM UP stretti sulle ali
 await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 1e9; });

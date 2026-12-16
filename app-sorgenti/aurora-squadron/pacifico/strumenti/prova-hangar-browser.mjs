@@ -45,8 +45,6 @@ const port = srv.address().port;
 
 let errori = 0;
 const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
-// (16/12) il foglio del carico si ridisegna appena aperto: sotto carico (swiftshader) il primo clic può cadere sul foglio vecchio, si riprova finché la voce è scelta
-const scegli = async (p, sel) => { for (let i = 0; i < 6; i++) { await p.click(sel); await p.waitForTimeout(250); if (await p.evaluate(s => document.querySelector(s) && document.querySelector(s).getAttribute('aria-pressed') === 'true', sel)) return; } };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 // clic su una voce del carico e attesa che risulti scelta: sulla macchina carica (due prove insieme) il primo clic può cadere
 // mentre il foglio si ridisegna e va perso, e il carico scelto resta quello di base (causa dell'intermittenza, 16/12)
@@ -85,6 +83,7 @@ async function inVolo(p, W, H, tocco, avvia, arg) {
     console.error('modo', await p.evaluate(() => [window.__volo.modo(), window.__volo.menu.aperto(), document.getElementById('foglio').dataset.pagina, window.__volo.modalita()]));
     await p.screenshot({ path: `${OUT}/errore.png` }); throw e;
   });
+  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.waitForTimeout(2000);
 }

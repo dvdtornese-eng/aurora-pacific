@@ -59,6 +59,7 @@ const dump = () => p.evaluate(() => JSON.stringify(Object.keys(localStorage).fil
 await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0`);
 await attendi(() => window.__volo && !document.getElementById('vai').disabled);
 await attendi(() => window.__volo.carriera().voli === 12);
+await attendi(() => !document.body.classList.contains('apertura'));   // (16/12) il caricamento con barra esce piano: il menu si vede solo dopo
 await p.waitForTimeout(2500);
 const disco0 = await dump(); const post0 = posts.length;
 ok('menu: pulsante FLIGHT SCHOOL', await p.evaluate(() => /FLIGHT SCHOOL/i.test(document.getElementById('b-scuola')?.textContent || '')));
