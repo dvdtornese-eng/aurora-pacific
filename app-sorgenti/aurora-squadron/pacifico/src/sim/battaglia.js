@@ -66,7 +66,7 @@ export const BATTAGLIA = {
   // `vita` passi, dispersione = quella del livello × `dispersione` (mirare da un'arma girevole su un aereo che balla è
   // più difficile); `cono`: il coseno oltre il quale il giocatore è davanti al muso, dove le armi di difesa non arrivano
   // (G3M: torretta sul dorso, cannone in coda e finestrini laterali; B5N e D3A: una mitragliatrice dietro al pilota)
-  difesa: { raggio: 2200, stretta: 0.03, fianco: 0.22, dietro: 0.08, virata: 180, velUscita: 62, giocatore: 0.8, vicino: 250, portataAiuto: 650, codaCos: -0.6, codaQuota: 0.3, codaDisp: 0.55, codaDanno: 2.2, altoSen: 0.2, altoSalta: 0.55 },
+  difesa: { raggio: 2200, stretta: 0.03, fianco: 0.22, dietro: 0.08, virata: 180, velUscita: 62, giocatore: 0.8, vicino: 250, intercettori: 2, portataAiuto: 650, codaCos: -0.6, codaQuota: 0.3, codaDisp: 0.55, codaDanno: 2.2, altoSen: 0.2, altoSalta: 0.55 },
   mitraglieri: { portata: 520, cadenza: 5, raffica: 8, pausa: 75, vel: 760, vita: 80, dispersione: 1.5, conoG3M: 0.6, cono: 0.15 },
   // (16/12, regole 42, Davide: nemici nuovi, «aerosiluranti che attaccano la portaerei amica a bassa quota») la portaerei
   // americana può essere attaccata nelle missioni di difesa della flotta (`s.nave`, creata dall'evento 'flotta'): B5N che
@@ -467,6 +467,18 @@ function minacciaFormazione(s) {
     if (d2 < dm) { dm = d2; r.id = b.id; }
   }
   r.stringi = r.id !== -2 ? 1 : 0;
+  // (16/12) se l'attaccante è il giocatore, le due scorte più vicine a lui rompono per intercettarlo (r.int: gli id)
+  if (r.id === -1) {
+    const sc = [];
+    for (const b of s.stormo) {
+      if (!b.vivo || b.squadra !== GIAPPONE || b.ruolo !== 0 || !b.incursione || b.aCasa) continue;
+      const dx = b.x - s.pos[0], dy = b.y - s.pos[1], dz = b.z - s.pos[2];
+      sc.push([dx * dx + dy * dy + dz * dz, b.id]);
+    }
+    sc.sort((p, q) => p[0] - q[0]);
+    r.int = sc.slice(0, D.intercettori).map(e => e[1]);
+    if (r.int.length && s.passo >= (s.scortaFino | 0)) { s.scortaFino = s.passo + 1500; s.eventi.push('scortaRompe'); }
+  }
   return r;
 }
 
@@ -599,6 +611,23 @@ function pilota(s, a) {
       }
     }
     if (tornava && dO < 500) { a.via = 1; return; }   // arrivato: atterra alla sua base (esce dalla battaglia)
+  } else if (a.ruolo === 0 && a.incursione && !a.aCasa && s.passo >= NEMICI.tregua && s.passo >= s.fermoFino && (minacciaFormazione(s).int || []).includes(a.id)) {
+    // (16/12) scorta che rompe per intercettare il giocatore: dritta su di lui con l'anticipo, e da 450 m spara raffiche vere
+    const dx = s.pos[0] - a.x, dy = s.pos[1] - a.y, dz = s.pos[2] - a.z;
+    dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    const t = dist < 700 ? dist / NEMICI.velColpoZero : dist / 140;
+    D[0] = dx + s.dir[0] * s.vel * t; D[1] = dy + s.dir[1] * s.vel * t + 4.9 * t * t; D[2] = dz + s.dir[2] * s.vel * t;
+    allineato = (a.fx * dx + a.fy * dy + a.fz * dz) / dist;
+    if (dist < 60 && allineato > 0.4) D[1] += 50 * a.lato;     // non lo sperona
+    vVoluta = dist > 800 ? B.vel[0] * 1.2 : B.vel[0];
+    if (dist < 450 && allineato > NEMICI.mira && s.passo >= (a.mitraPausa || 0)) {
+      if ((s.passo + a.id) % NEMICI.cadenzaZero === 0) {
+        spara(s, a.x + a.fx * 5, a.y + a.fy * 5, a.z + a.fz * 5, a.fx, a.fy, a.fz, NEMICI.velColpoZero, livello(s).dispersione, NEMICI.vitaColpoZero, livello(s).danno, 0);
+        s.eventi.push('sparoNemico');
+        a.mitraColpi = (a.mitraColpi || 0) + 1;
+        if (a.mitraColpi >= livello(s).raffica / NEMICI.cadenzaZero) { a.mitraColpi = 0; a.mitraPausa = s.passo + NEMICI.pausaRaffica; }
+      }
+    }
   } else if (a.ruolo === 0 && a.incursione && !(b && b.vivo && b.y > 150)) {
     // scorta: senza un caccia americano da inseguire resta al suo posto intorno al capo dei bombardieri
     const capo = a.aCasa ? null : capoIncursione(s, a);
