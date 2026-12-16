@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # serve la storia di registro.js per il controllo dei numeri delle regole
+      - name: Segni di conflitto e numeri delle regole doppi
+        run: node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs
       - uses: actions/setup-node@v5
         with:
           node-version: 22

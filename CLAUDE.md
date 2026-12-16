@@ -10,3 +10,10 @@ Leggi `app-sorgenti/aurora-squadron/pacifico/CLAUDE.md`/`STATO-PROGETTO.md` se c
 - Server, accesso, account e salvataggio online stanno nel repo privato `tornil` (non qui). Le prove che servono `server/gate.php`
   o `apps/apps.json` (prova-fx, prova-rottami…) vanno eseguite con tornil accanto.
 - Testi dell'interfaccia in italiano semplice; font e librerie in locale (niente CDN); ciò che non è verificato si segna `[DA VERIFICARE]`.
+
+## Controllo dei conflitti e dei numeri delle regole (16/12)
+
+`npm run build` e il workflow partono da `strumenti/controlla-conflitti.mjs` (anche `npm run controlla-conflitti`): si ferma se in un file
+resta un segno di conflitto (`<<<<<<<`, `>>>>>>>`) o se `VERSIONE_REGOLE` (src/registro.js) è definita due volte, è scritta da due commit
+diversi o torna indietro (dal 61 in poi). Se un numero è già preso: `git fetch`, rebase, e prendi il successivo.
+Prima del push si può attivare il controllo anche in locale (una volta per clone): `git config core.hooksPath .githooks`.
