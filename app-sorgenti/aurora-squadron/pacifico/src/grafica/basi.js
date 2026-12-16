@@ -38,7 +38,7 @@ export function piantaBasi(mondo, partita) {
   const caso = casuale(19420604 + mondo.seme * 7919);   // ogni scenario una pianta un po' diversa
   const casoNuovo = casuale(1612 + mondo.seme);   // un caso a parte per i dettagli di 16/12: la pianta di prima non si sposta
   const P = { hangar: [], baracche: [], torri: [], serbatoi: [], tralicci: [], antenne: [], tende: [], sacchetti: [], cannoni: [],
-    persone: [], fusti: [], casse: [], bunker: [], strade: [], piazzole: [], maniche: [], pali: [], recinti: [], ripari: [], fari: [] };
+    persone: [], fusti: [], casse: [], bunker: [], strade: [], piazzole: [], maniche: [], pali: [], recinti: [], ripari: [], fari: [], reti: [], bunkerC: [], trincee: [] };
   const occupati = [];   // [x, z, raggio]
   const terra = (x, z) => quotaSuolo(mondo, x, z);
   // un punto va bene se è sulla terra, in piano, lontano dalle piste e da quello che c'è già
@@ -193,6 +193,33 @@ export function piantaBasi(mondo, partita) {
       for (let k = 0; k < 2 + Math.floor(caso() * 4); k++) { const x = c.x + (caso() - 0.5) * 30, z = c.z + (caso() - 0.5) * 22; if (terraFerma(x, z)) P.persone.push({ x, z, a: caso() * 6.28, sq }); }
     }
 
+    // ---- (16/12) le difese: reti mimetiche, bunker di cemento e tronchi di cocco, trincee. Sono edifici veri (edificiBasi):
+    // si colpiscono e crollano come gli hangar. Un caso a parte (casoNuovo), così la pianta di prima non si sposta ----
+    for (const [x, z] of posti) {
+      for (let t = 0; t < 12; t++) {            // una rete mimetica tesa su quattro pali, accanto alla postazione (sulle tende e le casse)
+        const a = casoNuovo() * 6.28, r = 13 + casoNuovo() * 8, nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r;
+        if (!libero(nx, nz, 6, { pista: 6 })) continue;
+        prendi(nx, nz, 6); P.reti.push({ x: nx, z: nz, rot: casoNuovo() * 3.1, w: 9, d: 7, sq }); break;
+      }
+    }
+    for (let n = 0, t = 0; n < 3 && t < 300; t++) {   // bunker in cemento col tetto di tronchi e terra
+      const b0 = b.isola.box, x = b0.x0 + casoNuovo() * (b0.x1 - b0.x0), z = b0.z0 + casoNuovo() * (b0.z1 - b0.z0);
+      if (!libero(x, z, 8, { pista: 25 })) continue;
+      prendi(x, z, 8); n++; P.bunkerC.push({ x, z, rot: casoNuovo() * 3.1, sq });
+    }
+    for (const [x, z] of posti.slice(0, 3)) {    // una trincea a zig-zag a ogni postazione, 24-30 m dal centro
+      for (let t = 0; t < 10; t++) {
+        const a0 = casoNuovo() * 6.28, r = 24 + casoNuovo() * 6, pts = [];
+        let px = x + Math.cos(a0) * r, pz = z + Math.sin(a0) * r, dir = a0 + 1.57, buono = true;
+        for (let k = 0; k < 5 && buono; k++) {
+          if (!libero(px, pz, 2.5, { pista: 8 })) buono = false;
+          pts.push([px, pz]); dir += (k % 2 ? -1 : 1) * 0.6; px += Math.cos(dir) * 6.5; pz += Math.sin(dir) * 6.5;
+        }
+        if (!buono) continue;
+        prendi(pts[2][0], pts[2][1], 14); P.trincee.push({ pts, sq }); break;
+      }
+    }
+
     // ---- strade: l'anello dei mezzi, più un raccordo da ogni gruppo di edifici al punto più vicino dell'anello ----
     if (b.strada) {
       const anello = [...b.strada, b.strada[0]];
@@ -261,6 +288,28 @@ export function edificiBasi(mondo, partita) {
     }
     for (const s of P.serbatoi) { edificio(s.x, s.z, s.r, s.h, 120); serbatoio(s.x, s.z, s.r, s.h, s.hex); }
     for (const t of P.tralicci) { edificio(t.x, t.z, 3, t.h, 160); traliccio(t.x, t.z, t.h); }
+    // (16/12) le difese. In locale: x lungo l'asse della scatola, z di traverso; la rotazione è quella di three.js (rotateY)
+    const fuori = (x, z, rot, u, v) => [x + u * Math.cos(rot) + v * Math.sin(rot), z - u * Math.sin(rot) + v * Math.cos(rot)];
+    for (const r of P.reti) {
+      edificio(r.x, r.z, 5, 3, 70);
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, z] = fuori(r.x, r.z, r.rot, u * r.w * 0.45, v * r.d * 0.45); scatola(x, z, 0.25, 0.25, 2.5, 0, '#5a4630', '#5a4630'); }
+      scatola(r.x, r.z, r.w, r.d, 0.16, r.rot, r.sq === GIAPPONE ? '#566040' : '#4f5a3a', r.sq === GIAPPONE ? '#626d47' : '#5a6640', 2.5);   // la rete
+    }
+    for (const b of P.bunkerC) {
+      edificio(b.x, b.z, 6, 3.4, 320);
+      scatola(b.x, b.z, 8, 5, 2.4, b.rot, '#9d9b8e', '#8f8d80');                        // il cemento
+      scatola(b.x, b.z, 8.8, 5.8, 0.45, b.rot, '#6b5238', '#5a4632', 2.4);              // i tronchi di cocco
+      scatola(b.x, b.z, 9.4, 6.4, 0.4, b.rot, '#7d7a52', '#858257', 2.85);              // la terra sopra
+      const [ex, ez] = fuori(b.x, b.z, b.rot, 0, 2.55); scatola(ex, ez, 2.2, 0.3, 1.7, b.rot, '#26262a', '#26262a');   // la porta
+    }
+    for (const tr of P.trincee) {
+      const m = tr.pts[2]; edificio(m[0], m[1], 15, 1.1, 160);
+      for (let i = 0; i < tr.pts.length - 1; i++) {
+        const [ax, az] = tr.pts[i], [bx, bz] = tr.pts[i + 1], L = Math.hypot(bx - ax, bz - az) + 1, mx = (ax + bx) / 2, mz = (az + bz) / 2, rot = -Math.atan2(bz - az, bx - ax);
+        scatola(mx, mz, L, 1.7, 0.06, rot, '#3a342a', '#3a342a');                                   // il fondo scuro
+        for (const lato of [-1.35, 1.35]) { const [x, z] = fuori(mx, mz, rot, 0, lato); scatola(x, z, L, 0.9, 0.95, rot, '#a89a74', '#b3a57c'); }   // i parapetti di sacchi
+      }
+    }
     fine();
   };
 }
