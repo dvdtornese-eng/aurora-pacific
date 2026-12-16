@@ -60,13 +60,13 @@ const leggiLetterali = (file, solo) => {
   const t = fs.readFileSync(f, 'utf8').split('\n').filter(r => !/^\s*(import|\/\/|export .* from)/.test(r)).map(r => r.replace(/\/\/ .*$/, '')).join('\n');
   for (const m of t.matchAll(/'((?:[^'\\\n]|\\.){8,})'/g)) {
     const v = m[1].replace(/\\'/g, "'");
-    if (!/^[A-Z][A-Za-z,'.;:!?\- ]*[a-z]{2,}[A-Za-z,'.;:!?\- ]* [A-Za-z]/.test(v) && !/^[A-Z][A-Z' ,.!?()-]{7,}$/.test(v)) continue;
+    if (!/^[A-Z][A-Za-z,'.;:!?\- ]*[a-z]{2,}[A-Za-z,'.;:!?\- ]* [A-Za-z]/.test(v) && !/^[A-Z][A-Z0-9' ,.!?()·×+-]{7,}$/.test(v)) continue;
     if (/^(en-US|aurora|http|#|\.|[a-z-]+ [a-z-]+:)/.test(v) || /^[a-z0-9 .#:-]+$/.test(v)) continue;
     if (solo && !solo.test(m[0])) continue;
     guarda(v, file);
   }
 };
-leggiLetterali('fronte.js'); leggiLetterali('cinegiornale.js'); leggiLetterali('main.js', /^'[A-Z][A-Z0-9 !?,.'()-]+'$/);
+leggiLetterali('fronte.js'); leggiLetterali('cinegiornale.js'); leggiLetterali('main.js', /^'[A-Z][A-Z0-9 !?,.'()·×+-]+'$/);
 // i consigli del primo volo (consigli.js): frasi in maiuscolo, anche con «·» e punti interrogativi
 if (fs.existsSync(path.join(PAC, 'src/consigli.js'))) for (const m of fs.readFileSync(path.join(PAC, 'src/consigli.js'), 'utf8').matchAll(/'((?:[^'\\\n]|\\.){10,})'/g)) { const v = m[1].replace(/\\'/g, "'"); if (/^[A-Z0-9][A-Z0-9 ,.!?:·'()\/-]+$/.test(v) && v.includes(' ')) guarda(v, 'consigli.js'); }
 const TUTTO = process.argv.includes('--tutto');
