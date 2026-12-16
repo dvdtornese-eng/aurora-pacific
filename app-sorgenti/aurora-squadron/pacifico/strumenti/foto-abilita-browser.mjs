@@ -53,7 +53,7 @@ async function apri(W, H, tocco) {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight&debug`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   await p.getByText('NOT NOW', { exact: true }).click({ timeout: 20000 }).then(() => p.waitForTimeout(800)).catch(() => {});   // l'offerta della scuola, se c'è
@@ -68,20 +68,18 @@ const p = await apri(844, 390, true);
 await p.waitForFunction(() => window.__volo.partita().zeri.filter(z => z.vivo).length >= 2, null, { timeout: 200000, polling: 1000 });
 // i primi tre Zero: novellino, normale, veterano; il giocatore si mette dietro e accanto a loro, alla loro rotta
 await p.evaluate(() => { const s = window.__volo.partita(); s.zeri.filter(z => z.vivo).slice(0, 2).forEach((z, i) => { z.abilita = [0, 2][i]; }); });
-const segui = () => p.evaluate(() => {
-  const s = window.__volo.partita(), zs = s.zeri.filter(z => z.vivo).slice(0, 2);
-  let cx = 0, cy = 0, cz = 0; for (const z of zs) { cx += z.x; cy += z.y; cz += z.z; } cx /= zs.length; cy /= zs.length; cz /= zs.length;
-  const f = zs[0], l = Math.hypot(f.fx, f.fz) || 1, fx = f.fx / l, fz = f.fz / l;
-  s.pos[0] = cx - fx * 70 - fz * 150; s.pos[1] = cy + 25; s.pos[2] = cz - fz * 70 + fx * 150;
-  let dx = cx - s.pos[0], dy = cy - s.pos[1], dz = cz - s.pos[2]; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
-  s.dir[0] = dx; s.dir[1] = dy; s.dir[2] = dz; s.vel = 100; s.invulnerabileFino = 1e9;
-  const ang = Math.atan2(-dx, -dz), pit = Math.asin(dy), cy2 = Math.cos(ang / 2), sy = Math.sin(ang / 2), cx2 = Math.cos(pit / 2), sx = Math.sin(pit / 2);
-  s.q = [cy2 * cx2, cy2 * sx, sy * cx2, -sy * sx]; s.qv = s.q.slice(); s.rol = 0;
-  return zs.map(z => z.abilita);
-});
-let ab; for (let i = 0; i < 40; i++) { ab = await segui(); await p.waitForTimeout(150); }
-ok('novellino e veterano', JSON.stringify(ab) === '[0,2]', JSON.stringify(ab));
-await p.screenshot({ path: `${OUT}/colori-abilita.png` });
+// la cinepresa (window.__scena, solo con ?debug) si mette dietro lo Zero k, un po' di lato e in alto, e lo guarda
+const ripresa = k => p.evaluate(k => {
+  const s = window.__volo.partita(), z = s.zeri.filter(z => z.vivo)[k], l = Math.hypot(z.fx, z.fz) || 1, fx = z.fx / l, fz = z.fz / l;
+  window.__scena.cinepresa({ pos: [z.x - fx * 38 - fz * 14, z.y + 9, z.z - fz * 38 + fx * 14], mira: [z.x, z.y, z.z], fov: 45 });
+  s.pos[0] = z.x - fx * 900; s.pos[1] = z.y + 30; s.pos[2] = z.z - fz * 900; s.invulnerabileFino = 1e9;   // il giocatore resta lontano
+  return z.abilita;
+}, k);
+for (const [k, nome] of [[0, 'novellino'], [1, 'veterano']]) {
+  let ab; for (let i = 0; i < 6; i++) { ab = await ripresa(k); await p.waitForTimeout(250); }
+  ok('abilità ' + nome, ab === [0, 2][k], String(ab));
+  await p.screenshot({ path: `${OUT}/${nome}.png` });
+}
 await b.close(); srv.close();
 console.log(errori ? `${errori} NO` : 'tutto ok');
 process.exit(errori ? 1 : 0);

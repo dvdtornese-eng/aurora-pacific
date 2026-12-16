@@ -346,7 +346,24 @@ function aggiungiAlti(m) {
 // ---- il montaggio ----
 const TUTTE = [...A_MANO, ...NUOVE];
 const GEN = [];
-for (let k = 3; k <= 10; k++) PIANI[k].split('').forEach((l, j) => { const m = generaSlot(k, j, l), c = CONVERSIONI[k] && CONVERSIONI[k][j]; GEN.push(c ? (c === 'S' ? convertiInSbarco(m) : convertiInFlotta(m, c)) : (l === 'c' && m.difficolta >= 3 ? aggiungiAlti(m) : m)); });
+// (16/12) gli assi di metà campagna (operazioni IV-VII): in una missione di caccia o mista per operazione, l'ultima ondata ha un asso
+// con nome e livrea propria (come i finali: scudo e salute doppi, sfida alla radio, la scorta si allontana). Nomi e colori inventati.
+const ASSI_MEZZO = {
+  4: { nome: 'ACE TAKEDA', tinta: '#3fb58a', sfida: 'Jade wing takes the Americans. Hold the circle, Takeda flies this one.', perso: 'Takeda is hit... the jade wing goes down.', frase: 'Takeda, jade wing. They call me the Heron. Let us see you try.' },
+  5: { nome: 'ACE SORA', tinta: '#e6e6f0', sfida: 'Silver wing speaking. Keep clear, brothers, I want him alone.', perso: 'Sora falling. Tell the carrier... silver wing is out.', frase: 'This is Sora, silver wing. I do not miss twice.' },
+  6: { nome: 'ACE MORI', tinta: '#9c5a2e', sfida: 'Bronze wing on him. All Zeros, break off and watch.', perso: 'Mori is down. The bronze wing is finished.', frase: 'Mori, bronze wing. Forty victories over the China coast. Come closer.' },
+  7: { nome: 'ACE HAYATE', tinta: '#2ec4c4', sfida: 'Hayate here. Let the young ones stay out of this fight.', perso: 'Hayate... the wind has dropped.', frase: 'Hayate, the storm wing. Last flight before the carrier group: make it count.' },
+};
+const jAsso = k => { let r = -1; PIANI[k].split('').forEach((l, j) => { if ((l === 'c' || l === 'm') && !(CONVERSIONI[k] && CONVERSIONI[k][j])) r = j; }); return r; };
+for (let k = 3; k <= 10; k++) PIANI[k].split('').forEach((l, j) => {
+  const m = generaSlot(k, j, l), c = CONVERSIONI[k] && CONVERSIONI[k][j];
+  const r = c ? (c === 'S' ? convertiInSbarco(m) : convertiInFlotta(m, c)) : (l === 'c' && m.difficolta >= 3 ? aggiungiAlti(m) : m);
+  if (ASSI_MEZZO[k] && j === jAsso(k) && r.ondate && r.ondate.length) {
+    r.asso = ASSI_MEZZO[k];
+    r.testo += ` ${r.asso.nome} flies with them, ${r.asso.nome === 'ACE SORA' ? 'silver' : r.asso.nome === 'ACE TAKEDA' ? 'jade' : r.asso.nome === 'ACE MORI' ? 'bronze' : 'teal'} markings: he will challenge you on the radio.`;
+  }
+  GEN.push(r);
+});
 // le zone dei finali non d'attacco: quelle che restano nella lista
 for (const k of [3, 5, 8, 9, 10]) { const [cx, cz] = ZONE_GENERATE[_zona++]; FINALI[k].zona = { cx, cz, luogo: nomeLuogo(cx, cz) }; }
 for (const k of [4, 6, 7]) { const z = zonaAttacco(k === 4 ? 'N' : 'T'); const F = FINALI[k]; F.zona = z.zona; }
