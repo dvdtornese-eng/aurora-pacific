@@ -278,11 +278,12 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // goccia grossa: sale, ricade, e il suo nastro bianco disegna l'arco; sulla superficie si ferma e svanisce. Un
   // insieme di nastri a parte (una chiamata di disegno in più, punti corti) per non rubare i posti ai fumi
   const nastriAcqua = creaNastri(scena, { quanti: Math.round(72 * tanti), punti: 26, camera });
-  const STILE_GETTO = { r0: 0.35, r1: 1.2, vita: 1.7, op: 0.85, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.6, ruvido: 0.8, grana: 2.5 };
+  const STILE_GETTO = { r0: 0.35, r1: 1.6, vita: 1.9, op: 0.85, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.6, ruvido: 0.9, grana: 2.5, velo: true };
   const PESO = 16;   // l'acqua ricade svelta, come gli altri spruzzi: con 9,8 gli archi durano troppo e si vedono solo le salite
-  // la ricaduta: un anello di schiuma piatto e chiuso, disegnato in un colpo quando i getti tornano giù; invecchiando si
-  // allarga (r0 → r1) e si sfilaccia. Un nastro per getto lasciava tavolette separate
-  const STILE_CORTINA = { r0: 3, r1: 9, vita: 3.6, op: 0.48, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 1, grana: 3.5, piatto: true };
+  // la ricaduta: tre anelli di schiuma piatti, uno sopra l'altro, disegnati quando i getti tornano giù; invecchiando si
+  // allargano (r0 → r1, ognuno col suo passo) e si fondono in un velo sfilacciato. Uno per getto lasciava tavolette separate
+  const STILE_CORTINA = { r0: 3.5, r1: 11, vita: 3.6, op: 0.38, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 1, grana: 3.5, piatto: true, velo: true };
+  const STILE_CORTINA_LARGA = { ...STILE_CORTINA, r0: 2.5, r1: 16, vita: 4.6, op: 0.3, grana: 5.5 };
   // (16/12) la nuvola nera della contraerea che si sfilaccia: pochi nastri scuri che partono dal centro dello scoppio,
   // rallentano e salgono, aprendosi in bave di fumo (sopra la nuvola a fotogrammi, che resta il corpo)
   const STILE_SFILACCIO = { r0: 1.1, r1: 4.6, vita: 3.2, op: 0.7, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1.1, passo: 1.2, ruvido: 1, grana: 3.5 };
@@ -304,7 +305,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   }
   function cortina(x, z, g) {
     if (cortine.length > 8) return;
-    cortine.push({ x, z, r: 7 * g, l: 0.7 * g, fra: 0.9 }, { x, z, r: 18 * g, l: g, fra: 2 });
+    // mezza larghezza sempre minore del raggio: se no la striscia si ripiega su sé stessa e fa schegge
+    cortine.push({ x, z, r: 6 * g, l: 0.42 * g, fra: 0.7, st: STILE_CORTINA }, { x, z, r: 11 * g, l: 0.52 * g, fra: 1.3, st: STILE_CORTINA_LARGA },
+      { x, z, r: 17 * g, l: 0.75 * g, fra: 2, st: STILE_CORTINA });
   }
   // metri dalla camera (0 se non c'è: tutto pieno)
   const distanza = (x, y, z) => camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) : 0;
@@ -748,7 +751,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       if (q.t > q.vita || q.fine) { getti.splice(i, 1); continue; }
       q.vy -= PESO * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       if (q.y < 0.25 && q.vy < 0) { q.fine = true; q.y = 0.25; }
-      nastriAcqua.segui(q, q.x, q.y, q.z, q.st || STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
+      // ricadendo il getto si apre in un velo: più largo e più tenue
+      const giu = Math.min(1, Math.max(0, -q.vy / 14));
+      nastriAcqua.segui(q, q.x, q.y, q.z, q.st || STILE_GETTO, (1 - 0.8 * q.t / q.vita) * (1 - 0.4 * giu), q.l * (1 + 0.8 * giu));
     }
     for (let i = sfilacci.length - 1; i >= 0; i--) {
       const f = sfilacci[i], att = Math.exp(-1.5 * dt);
@@ -768,7 +773,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       const chi = {};
       for (let k = 0; k < 24; k++) {
         const a = k / 22 * 6.283, r = c.r * (1 + 0.2 * Math.sin(3 * a + c.x) + 0.12 * Math.sin(5 * a + c.z));
-        nastriAcqua.segui(chi, c.x + Math.cos(a) * r, 0.25, c.z + Math.sin(a) * r, STILE_CORTINA, 1, c.l);
+        nastriAcqua.segui(chi, c.x + Math.cos(a) * r, 0.25, c.z + Math.sin(a) * r, c.st, 1, c.l);
       }
     }
     fumo.aggiorna(dt); fuoco.aggiorna(dt); fiamme.aggiorna(dt, vista); nastri.aggiorna(dt, vista && vista.perPixel); nastriAcqua.aggiorna(dt, vista && vista.perPixel);
@@ -820,7 +825,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     for (let k = 0; k < anello; k++) {
       const a = k / anello * 6.283 + intorno(0.15), v = caso(16, 24) * g;
       fumo.lancia(x + Math.cos(a) * 5 * g, 0.5, z + Math.sin(a) * 5 * g, Math.cos(a) * v, caso(2, 4), Math.sin(a) * v,
-        caso(1, 1.6) * g, caso(3, 5) * g, caso(1.2, 2), COL.spruzzo, COL.schiuma, 0.8, 8, 0.6);
+        caso(1, 1.6) * g, caso(3, 5) * g, caso(1.2, 2), COL.spruzzo, COL.schiuma, 0.35, 8, 0.6);
     }
   }
   // (2/12) un aereo che finisce in mare. Davide: «quando un aereo cade in mare non deve esplodere sul mare come se fosse

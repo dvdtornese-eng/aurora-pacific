@@ -21,7 +21,7 @@ import { glslAria, UNIFORMI_ATM } from './atmosfera.js';
 
 // gli stili: r0, r1 raggio (metri) alla nascita e a fine vita; vita in secondi; op opacità; da, a colore alla nascita e
 // a fine vita (THREE.Color, li mette effetti.js); sale m/s verso l'alto; passo: metri minimi tra due punti; ruvido 0-1:
-// quanto il rumore la sfilaccia; grana: metri di scia per un ciclo del rumore
+// quanto il rumore la sfilaccia; grana: metri di scia per un ciclo del rumore; velo: acqua, bordo largo e sfrangiato
 export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = {}) {
   const VERT = quanti * punti * 2;
   const g = new THREE.BufferGeometry();
@@ -64,15 +64,18 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
         float n2 = rumore(vec2(vDati.x * 2.9 + 11.0, vDati.y * 2.4));
         float n = 0.62 * n1 + 0.38 * n2;
         // il bordo ondeggia col rumore (non una riga dritta) e il profilo è pieno al centro, morbido ai lati
-        float l = abs(vDati.y) * (1.0 + (rumore(vec2(vDati.x * 1.7 + 5.0, sign(vDati.y) * 7.0)) - 0.45) * 0.7 * vDati.w);
+        // velo (acqua): arriva come ruvido + 2
+        float velo = step(1.5, vDati.w), ruv = vDati.w - 2.0 * velo;
+        float frange = velo * (rumore(vec2(vDati.x * 5.3, vDati.y * 4.0 + 17.0)) - 0.5);
+        float l = abs(vDati.y) * (1.0 + (rumore(vec2(vDati.x * 1.7 + 5.0, sign(vDati.y) * 7.0)) - 0.45) * (0.7 + 0.7 * velo) * ruv + 0.6 * frange);
         float corpo = clamp(1.0 - l * l, 0.0, 1.0); corpo *= corpo;
-        float d = corpo * mix(1.0, 0.35 + 1.3 * n, vDati.w);
+        float d = corpo * mix(1.0, 0.35 + 1.3 * n, ruv) * (1.0 + 0.7 * frange);
         // l'erosione: con l'età la soglia sale e mangia prima le parti sottili
-        float s = vDati.z * 0.55 * vDati.w;
-        float a = vCol.a * smoothstep(s, s + 0.45, d);
+        float s = vDati.z * 0.55 * ruv;
+        float a = vCol.a * smoothstep(s, s + 0.45 + 0.65 * velo, d);
         if (a < 0.004) discard;
         // gli sbuffi più densi un po' più chiari (il sole sopra), i buchi più scuri: volume finto
-        vec3 c = vCol.rgb * (1.0 + (n1 - 0.5) * 0.45 * vDati.w);
+        vec3 c = vCol.rgb * (1.0 + (n1 - 0.5) * 0.45 * ruv);
         gl_FragColor = vec4(mix(c, vFoschiaCol, vFoschia), a);
         #include <colorspace_fragment>
       }`,
@@ -199,7 +202,9 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       for (let k = 0; k < r.n; k++) {
         // le colonne, larghe, con una direzione sola (coda → testa): con quella di ogni tratto i lati si incrociavano e facevano
         // schegge scure
-        const j = idx(i, k), ja = idx(i, st.vento ? 0 : Math.max(0, k - 1)), jb = idx(i, st.vento ? r.n - 1 : Math.min(r.n - 1, k + 1));
+        // i getti d'acqua, larghi, guardano tre punti più in là: in cima all'arco non si ripiegano in schegge
+        const q = st.velo && !st.piatto ? 3 : 1;
+        const j = idx(i, k), ja = idx(i, st.vento ? 0 : Math.max(0, k - q)), jb = idx(i, st.vento ? r.n - 1 : Math.min(r.n - 1, k + q));
         const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2];
         tmp.t.set(P[jb * 3] - P[ja * 3], P[jb * 3 + 1] - P[ja * 3 + 1], P[jb * 3 + 2] - P[ja * 3 + 2]);
         tmp.c.set(cp.x - x, cp.y - y, cp.z - z);
@@ -235,7 +240,7 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
         for (let lato = -1; lato <= 1; lato += 2) {
           Po[v * 3] = x + tmp.s.x * w * lato; Po[v * 3 + 1] = y + tmp.s.y * w * lato; Po[v * 3 + 2] = z + tmp.s.z * w * lato;
           Co[v * 4] = cr; Co[v * 4 + 1] = cg; Co[v * 4 + 2] = cb; Co[v * 4 + 3] = a;
-          Uo[v * 4] = u; Uo[v * 4 + 1] = lato; Uo[v * 4 + 2] = f; Uo[v * 4 + 3] = st.ruvido;
+          Uo[v * 4] = u; Uo[v * 4 + 1] = lato; Uo[v * 4 + 2] = f; Uo[v * 4 + 3] = st.ruvido + (st.velo ? 2 : 0);
           v++;
         }
       }
