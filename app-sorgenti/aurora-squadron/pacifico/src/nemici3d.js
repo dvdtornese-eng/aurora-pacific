@@ -380,8 +380,8 @@ const LARGO_NAVE = [30, 20, 11, 17];
 const COL_TINTA = SQUADRE.map(q => new THREE.Color(q.tinta));
 // la livrea dell'asso (16/12): un colore per ogni asso (missioni-dati.js), moltiplicato sul modello dello Zero
 const LIVREE = new Map();
-// (16/12) l'abilità si vede: il novellino è più chiaro (verde pallido), il veterano più scuro e rosso
-const TINTA_ABIL = [new THREE.Color('#c8dea0'), null, new THREE.Color('#d5604a')];
+// (16/12) l'abilità si vede: il novellino è giallo-sabbia (moltiplicatori oltre 1: il verde del modello da solo darebbe solo oliva), il veterano più scuro e rosso
+const TINTA_ABIL = [new THREE.Color(3, 2.3, 0.6), null, new THREE.Color('#d5604a')];
 const tintaAsso = hex => { let c = LIVREE.get(hex); if (!c) LIVREE.set(hex, c = new THREE.Color(hex)); return c; };
 // (16/12) una bruciatura a bordo irregolare: un disco il cui raggio ondeggia (da 0,6 a 1,0), in 14 punti, più un anello esterno
 // più chiaro-trasparente (il colore dei vertici fa da alfa: l'orlo sfuma)

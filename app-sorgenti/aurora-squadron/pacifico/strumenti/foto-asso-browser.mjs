@@ -53,7 +53,7 @@ async function apri(W, H, tocco) {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight&debug`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight&debug&meteo=sereno&ora=11`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   await p.evaluate(() => window.__volo.vaiMissione('op5m9'));
@@ -71,13 +71,16 @@ await p.waitForFunction(() => window.__volo.partita().zeri.some(z => z.asso && z
 await p.evaluate(() => clearInterval(window.__kill));
 const radio = await p.evaluate(() => [...document.querySelectorAll('#radio .sr')].map(e => e.textContent));
 ok('l\'asso si annuncia alla radio', radio.some(r => /SORA/i.test(r)), radio.slice(-2).join(' | '));
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 25; i++) {
   await p.evaluate(() => {
-    const s = window.__volo.partita(), z = s.zeri.find(z => z.asso && z.vivo), l = Math.hypot(z.fx, z.fz) || 1, fx = z.fx / l, fz = z.fz / l;
-    window.__scena.cinepresa({ pos: [z.x - fx * 42 - fz * 16, z.y + 10, z.z - fz * 42 + fx * 16], mira: [z.x, z.y, z.z], fov: 45 });
-    s.pos[0] = z.x - fx * 900; s.pos[1] = z.y + 30; s.pos[2] = z.z - fz * 900;
+    const s = window.__volo.partita(), z = s.zeri.find(z => z.asso && z.vivo);
+    const A = window.__ancora || (window.__ancora = { x: z.x, y: z.y, z: z.z, fx: z.fx, fz: z.fz });   // fermo dov'è, come per l'abilità
+    z.x = A.x; z.y = A.y; z.z = A.z; z.fx = A.fx; z.fy = 0; z.fz = A.fz; z.vel = 100;
+    const l = Math.hypot(A.fx, A.fz) || 1, fx = A.fx / l, fz = A.fz / l;
+    window.__scena.cinepresa({ pos: [A.x - fx * 45 - fz * 14, A.y + 12, A.z - fz * 45 + fx * 14], mira: [A.x, A.y, A.z], fov: 55 });
+    s.pos[0] = A.x - fx * 900; s.pos[1] = A.y + 30; s.pos[2] = A.z - fz * 900;
   });
-  await p.waitForTimeout(300);
+  await p.waitForTimeout(80);
 }
 await p.screenshot({ path: `${OUT}/asso-sora.png` });
 await b.close(); srv.close();

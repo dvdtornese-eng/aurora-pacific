@@ -435,7 +435,10 @@ function aggiornaFase(s) {
 //   SPIRALE  spirale in salita: cambia velocità con quota, il giocatore che lo segue rallenta
 //   IMMELMANN mezzo looping verso l'alto e mezzo tonneau: esce nella direzione opposta, più in alto e più lento
 //            (solo al livello che la usa, con aria sopra e sotto)
-const MOSSA = { VIRATA: 0, SPLIT: 1, SPIRALE: 2, IMMELMANN: 3 };
+//   FORBICI  (16/12) scissors: inverte la virata ogni 1,25 s con la velocità calata, perché chi lo segue gli scorra davanti
+//   SOLE     (16/12) rottura verso il sole: sale e punta il sole (s.sole), così il giocatore in coda lo perde nell'abbaglio;
+//            solo di giorno (s.soleUtile) e se lo Zero sta già verso il sole rispetto al giocatore
+const MOSSA = { VIRATA: 0, SPLIT: 1, SPIRALE: 2, IMMELMANN: 3, FORBICI: 4, SOLE: 5 };
 function iniziaSchivata(s, z, ux, uz) {
   z.stato = STATO.SCHIVA;
   z.timer = s.passo + 150 + Math.floor(casuale(s) * 120);
@@ -444,7 +447,14 @@ function iniziaSchivata(s, z, ux, uz) {
   z.lato = casuale(s) < 0.25 ? -lato : lato;
   z.giroDa = s.passo;
   const alto = z.y - quotaSolida(s.terreno, z.x, z.z), r = casuale(s);
-  z.mossa = alto > 600 && r < 0.25 ? MOSSA.SPLIT : r < 0.45 ? MOSSA.SPIRALE : MOSSA.VIRATA;
+  const ab = z.asso ? 2 : z.abilita === undefined ? 1 : z.abilita;
+  // verso il sole: il sole dev'essere dalla parte dello Zero rispetto al giocatore (ux, uz va dallo Zero al giocatore)
+  const soleOk = !s.scuola && s.soleUtile && s.sole && -(ux * s.sole[0] + uz * s.sole[2]) > -0.3 && alto > 250;
+  if (s.scuola) z.mossa = alto > 600 && r < 0.25 ? MOSSA.SPLIT : r < 0.45 ? MOSSA.SPIRALE : MOSSA.VIRATA;   // la scuola di volo resta com'era
+  else if (ab === 2) z.mossa = soleOk && r < 0.3 ? MOSSA.SOLE : alto > 900 && r < 0.55 ? MOSSA.SPLIT : r < 0.75 ? MOSSA.FORBICI : MOSSA.VIRATA;   // il veterano le conosce tutte
+  else if (ab === 0) z.mossa = r < 0.35 ? MOSSA.SPIRALE : MOSSA.VIRATA;   // il novellino: virata e basta
+  else z.mossa = alto > 600 && r < 0.25 ? MOSSA.SPLIT : r < 0.45 ? MOSSA.SPIRALE : soleOk && r < 0.55 ? MOSSA.SOLE : r < 0.7 ? MOSSA.FORBICI : MOSSA.VIRATA;
+  if (z.mossa === MOSSA.SOLE && s.passo >= (s.soleMossaFino | 0)) { s.soleMossaFino = s.passo + 1500; s.eventi.push('zeroSole'); }
   // Immelmann: nel livello che la usa, con 350 m d'aria sotto e almeno 700 m al soffitto, una volta su cinque
   const I = z.asso ? Math.max(ASSO.immelmann, livello(s).immelmann) : livello(s).immelmann * abil(z).imm, tetto = s.arena ? s.arena.tetto : 2400;
   if (I && alto > 350 && z.y < tetto - 700 && casuale(s) < I) {
@@ -641,12 +651,20 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     } else if (z.mossa === MOSSA.SPIRALE) {
       // spirale in salita: virata larga e cabrata, scambia velocità con quota
       D[0] = z.fx * 0.45 + Rx / lR * z.lato * 0.7; D[1] = 0.6; D[2] = z.fz * 0.45 + Rz / lR * z.lato * 0.7;
+    } else if (z.mossa === MOSSA.FORBICI) {
+      // scissors: un secondo e un quarto da un lato, poi dall'altro, quasi in piano
+      const fase = Math.floor((s.passo - z.giroDa) / 75) % 2 ? -1 : 1;
+      D[0] = z.fx * 0.1 + Rx / lR * z.lato * fase; D[1] = 0.05; D[2] = z.fz * 0.1 + Rz / lR * z.lato * fase;
+    } else if (z.mossa === MOSSA.SOLE) {
+      // rottura verso il sole: sale (almeno 0,2 di pendenza) puntando la direzione del sole
+      const hl = Math.sqrt(s.sole[0] * s.sole[0] + s.sole[2] * s.sole[2]) || 1;
+      D[0] = s.sole[0] / hl; D[1] = Math.max(0.2, s.sole[1]); D[2] = s.sole[2] / hl;
     } else {
       // virata stretta (break) verso un lato, quasi in piano; dopo 2,5 s può invertirla (forbici), di rado
       if (s.passo - z.giroDa >= 150 && (s.passo + z.id) % 30 === 0 && casuale(s) < 0.35) { z.lato = -z.lato; z.giroDa = s.passo; }
       D[0] = z.fx * 0.15 + Rx / lR * z.lato; D[1] = 0.08; D[2] = z.fz * 0.15 + Rz / lR * z.lato;
     }
-    vVoluta = N.velSchiva;
+    vVoluta = z.mossa === MOSSA.FORBICI ? N.velSchiva * 0.85 : N.velSchiva;
   } else if (z.rientro) {
     // (16/12) rientro alla base (o al centro dell'arena): dritto, in picchiata se il giocatore è vicino, poi in cerchio a 750 m
     const B = s.arena || s.terreno.base, bx = B.cx - z.x, bz = B.cz - z.z, lb = Math.sqrt(bx * bx + bz * bz) || 1;
