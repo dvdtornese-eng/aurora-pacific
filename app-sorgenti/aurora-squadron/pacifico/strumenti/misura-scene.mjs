@@ -51,7 +51,7 @@ const FORMATI = {
   traverso: { w: 844, h: 390, q: 'media' },
   pc: { w: 1280, h: 720, q: 'alta' },
 };
-const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer', 'alto250', 'alto500', 'posa'];
+const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer', 'alto250', 'alto500', 'posa', 'temporale'];
 const formati = (opz.formati ? String(opz.formati).split(',') : Object.keys(FORMATI)).filter(f => FORMATI[f]);
 const scene = (opz.scene ? String(opz.scene).split(',') : SCENE).filter(s => SCENE.includes(s));
 const [TRAILER_DA, TRAILER_A] = String(opz.trailer || '0-36.2').split('-').map(Number);
@@ -162,6 +162,7 @@ function preparaPagina() {
 }
 
 // ---------------------------------------------------------------- una pagina del gioco
+let meteoOra = String(opz.meteo || 'sereno');   // --meteo=temporale: il cielo fisso di tutte le scene (la scena `temporale` lo mette da sola)
 async function apri(formato, extra) {
   const F = FORMATI[formato];
   const ctx = await browser.newContext({ viewport: { width: F.w, height: F.h }, deviceScaleFactor: 1 });
@@ -171,7 +172,7 @@ async function apri(formato, extra) {
   await page.addInitScript(preparaPagina);
   // la proposta della scuola di volo (fase C) coprirebbe il tasto FLY: per le misure è già «vista»
   await page.addInitScript(() => { try { localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true })); } catch { /* niente */ } });
-  const url = `${base}${base.includes('?') ? '&' : '?'}${FISSI}&q=${F.q}&${extra}`;
+  const url = `${base}${base.includes('?') ? '&' : '?'}${FISSI.replace('meteo=sereno', `meteo=${meteoOra}`)}&q=${F.q}&${extra}`;
   await page.goto(url);
   return { ctx, page, url };
 }
@@ -222,6 +223,8 @@ async function metti(page, p) {
 }
 const POSE = {
   // --posa=x,z,y,verso_x,verso_z,giu: una posa a piacere (16/12), per cercare dove la scena pesa di più
+  // (16/12) al largo nel temporale (meteo temporale), 300 m, verso ovest: nuvole nere, tende di pioggia e navi lontane; la posa è quella di --posa se c'è
+  temporale: (() => { const [x, z, y, vx, vz, giu] = String(opz.posa || '-1500,-6000,300,-1000,0,-8').split(',').map(Number); return { x, z, y, verso: [vx, vz], giu }; })(),
   posa: (() => { const [x, z, y, vx, vz, giu] = String(opz.posa || '700,250,300,-1100,-100,-10').split(',').map(Number); return { x, z, y, verso: [vx, vz], giu }; })(),
   eastern: { x: 1500, z: 300, y: 120, verso: [-1100, -100], giu: -3 },
   flotta: { flotta: true, da: 1500, y: 500, verso: [0, 0], giu: -18 },
@@ -304,6 +307,7 @@ for (const f of formati) {
   if (scene.includes('dogfight')) Object.assign(r.scene, await volo(f, 'dogfight', ['dogfight']));
   const libere = scene.filter(s => ['eastern', 'flotta', 'alto250', 'alto500', 'posa'].includes(s));
   if (libere.length) Object.assign(r.scene, await volo(f, 'esplora', libere));
+  if (scene.includes('temporale')) { const prima = meteoOra; meteoOra = 'temporale'; Object.assign(r.scene, await volo(f, 'esplora', ['temporale'])); meteoOra = prima; }
   if (scene.includes('trailer')) r.scene.trailer = await trailer(f);
 }
 await browser.close();
