@@ -92,7 +92,18 @@ const decolloNave = (da, a, f, giap = false) => ({
   },
   // (16/12) sul ponte della catapulta: due saltano a salutare il pilota, uno gli fa il segnale con le braccia avanti, due corrono via
   // quando il motore va a pieno (1,3 s). Posizioni a occhio [DA VERIFICARE]; sul ponte giapponese non c'è la catapulta: niente
-  comparse: giap ? null : (() => {
+  comparse: (() => {
+    if (giap) {
+      // il ponte giapponese (16/12): niente catapulta, la corsa parte a 40 m dalla poppa. Quattro uomini a dritta (dalla parte della
+      // camera) agitano il braccio, in alto, come con la bandierina e il «banzai»: due in bianco (chi dirige), due in cachi. Lo fanno
+      // finché l'aereo è lontano (≈ 4 s); poi due corrono dietro alla corsa. Bandierine e grida non ci sono (solo l'uomo, il suono no)
+      // [DA VERIFICARE a occhio]
+      const sal = (colore, fase, p, fine) => tau => (tau > 6 ? null : { a: p[0], s: p[1], verso: [-40 - p[0], 3 - p[1]], moto: tau < fine ? 2 : 0, fase, colore });
+      const corre = (colore, fase, p, via, fine) => tau => (tau > 6 ? null : poi(colore, fase, p, 2, via, [[via, p[0], p[1]], [fine, p[0] + 34, p[1] - 4]], [-40 - p[0], 3 - p[1]])(tau));
+      const l = [sal(CREMA, 0, [-34, 12], 4.2), sal(CREMA, 1.4, [-46, 10.5], 3.8), corre(KAKI, 2.2, [-28, 14.5], 2.6, 5.2), corre(KAKI, 3.1, [-52, 13], 2.9, 5.5)];
+      return tau => l.map(f => f(tau));
+    }
+    return (() => {
     const sal = (colore, fase, p, fine) => tau => (tau > 5.5 ? null : { a: p[0], s: p[1], verso: [5 - p[0], -10 - p[1]], moto: tau < fine ? 2 : 0, fase, colore });
     const segn = tau => (tau > 5.5 ? null : tau < 1.5 ? { a: 13, s: -14, verso: [-8, 4], moto: 3, fase: 0.7, colore: VERDE }
       : { ...poi(VERDE, 0.7, [13, -14], 3, 0, [[1.5, 13, -14], [4.2, 9, -27]], [-8, 4])(tau) });
@@ -100,7 +111,8 @@ const decolloNave = (da, a, f, giap = false) => ({
     const c2 = poi(VIOLA, 2.6, [8, -5], 0, 0.9, [[0.9, 8, -5], [3.2, -14, 3]], [-3, -5]);
     const lista = [sal(GIALLO, 0, [6, -17.5], 3.2), sal(GIALLO, 2.1, [-2, -16], 3.6), segn, tau => (tau > 5.5 ? null : c1(tau)), tau => (tau > 5.5 ? null : c2(tau))];
     return tau => lista.map(f => f(tau));
-  })() || undefined,
+    })();
+  })(),
   camera(t, A, o) {
     o.pos = A.fermo(40, giap ? 52 : -52, 5);   // sul ponte giapponese la camera sta a dritta: a sinistra c'è l'isola
     const e = A.p('eroe');

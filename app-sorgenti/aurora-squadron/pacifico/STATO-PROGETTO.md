@@ -522,3 +522,6 @@ della campagna: 2 nel capitolo I, 1 nel II, 0 nel III e nessuno nel Dogfight e n
 
 ## Comparse nei filmati (16/12)
 `grafica/comparse.js` (una InstancedMesh, ≤10 uomini leggeri) + `comparse(tau, A)` nell'inquadratura (filmati-dati.js, regia.js lo converte in mondo e chiama scena.comparse). Decollo dalla portaerei USA: due che salutano il pilota, uno che segnala, due che corrono via a motore pieno. Base (op 6): sei meccanici che lavorano e poi corrono via al primo allarme, ingranditi 2,6x. Posizioni a occhio [DA VERIFICARE]. Foto: project-files aurora-pacifico/umani-1612/filmati-equipaggio.png (prova-filmati-browser.mjs op 1 e 6). Bocca del pilota col bordo morbido (gradiente in volto-pilota.js).
+
+## Ponte giapponese e comandante (16/12)
+Decollo dal ponte giapponese: 4 comparse (due in bianco che agitano il braccio, due in cachi che poi corrono dietro la corsa); niente bandierine né grida (solo uomini, nessun suono) [DA VERIFICARE]. Debriefing: `src/comandante.js` (SVG piatto del comandante, americano col berretto bianco, giapponese cachi) con la frase a macchina e la bocca che si apre a ogni lettera (vocali larghe), palpebre; inserito in menu.js sopra le stelle. Provato su una pagina di prova (non nel debriefing completo in gioco: l'harness è lento). Non è un 3D come i piloti.

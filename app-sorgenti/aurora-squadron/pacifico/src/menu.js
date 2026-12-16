@@ -40,6 +40,7 @@ import { leggiHangar, scriviHangar } from './hangar.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
 import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
 import { giapponese, veste, vesteNemiciIn } from './lato.js';
+import { comandanteSvg, parlaComandante, fraseComandante } from './comandante.js';
 import { applicaLato } from './missioni-lato.js';
 
 const $ = id => document.getElementById(id);
@@ -1299,6 +1300,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const c = leggi(), dopoAperta = dopo && missioneAperta(c, dopo).aperto;
     $('debriefing-foglio').innerHTML = `
       <div class="d-testa ${ok ? 'ok' : 'ko'}"><b>${ok ? 'MISSION COMPLETE' : 'MISSION FAILED'}</b><small>${m.nome} · ${tempoMissione(s.finitoAl >= 0 ? s.finitoAl : s.passo)}${r?.missione?.record && ok ? ' · NEW BEST' : ''}</small></div>
+      <div class="d-comandante">${comandanteSvg(giapponese(aereoScelto(c)))}<p class="cmd-testo" aria-live="polite"></p></div>
       ${promo}
       <div class="d-stelle">${stelle(st, nuove)}</div>
       <dl class="d-numeri">${numeri}</dl>
@@ -1325,6 +1327,9 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     $('d-dopo')?.addEventListener('click', () => { if (pronto()) vola(dopo.id); });
     componi($('debriefing-foglio'), r?.totale || 0, nuove.some(Boolean));
     scriviRadiogramma($('debriefing-foglio'));
+    // (16/12) il comandante: la frase a macchina con la bocca a tempo
+    fermaCmd?.(); const frase = fraseComandante({ ok, abbattuti: f.abbattuti, nominativo: c.pilota.nominativo, giap: giapponese(aereoScelto(c)) });
+    fermaCmd = parlaComandante($('debriefing-foglio').querySelector('.cmd-ritratto'), $('debriefing-foglio').querySelector('.cmd-testo'), frase);
     return { titolo: ok ? 'DEBRIEFING' : 'DEBRIEFING · MISSION FAILED' };
   };
   // (16/12) il debriefing della sopravvivenza: punteggio, ondate, il posto in classifica
@@ -1369,7 +1374,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   }
   // (16/12) il radiogramma di promozione si scrive lettera per lettera, con la telescrivente (suoni.js). Col «movimento ridotto»
   // il testo c'è subito e il suono no
-  let rgTimer = 0;
+  let rgTimer = 0, fermaCmd = null;
   function scriviRadiogramma(radice) {
     clearInterval(rgTimer);
     const el = radice.querySelector('.rg-testo');
