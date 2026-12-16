@@ -34,7 +34,7 @@ import { creaAudioGioco } from './audio/gioco.js';
 import { SCENARI, ARENA, TEATRI, semeTeatro } from './sim/mondo.js';
 import { TEATRO_OPERAZIONE } from './sim/missioni-dati.js';
 import { aereiPronti, seguiFlotta, modelliPronti, flottaPuoPartire, anticipa, sonoPronti, quotaDi, ESSENZIALI, NAVI_APERTURA } from './grafica/flotta.js';
-import { creaApertura, introVoluta } from './apertura/apertura.js';
+import { creaApertura, introVoluta, provaSnella } from './apertura/apertura.js';
 import { caricaCaccia } from './grafica/caccia.js';
 import { creaTosse } from './grafica/danni-aereo.js';
 import { CIELO } from './apertura/copione.js';
@@ -459,7 +459,7 @@ const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: ae => s
 }
 function vuoleFilmato(id, k = 0) {   // k: il filmato finale (11) non guarda la prima missione dell'operazione
   const m = MISSIONE[id], scelta = leggiPref().filmati || 'prima';
-  if (!m || m.sopravvivenza || scelta === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches || filmati.attivo()) return false;
+  if (!m || m.sopravvivenza || scelta === 'no' || provaSnella() || matchMedia('(prefers-reduced-motion: reduce)').matches || filmati.attivo()) return false;
   if (!k && missioniDi(m.operazione)[0].id !== id) return false;
   return scelta === 'sempre' || !(leggiPref().filmatiVisti || []).includes(k || m.operazione);
 }
@@ -1143,7 +1143,7 @@ function aggiornaSegni(p) {
 }
 // dopo il trailer, a chi non l'ha mai vista (e a chi rifà il primo avvio con NEW PILOT): la proposta EARN YOUR WINGS
 function proponiScuola() {
-  if (modo !== 'menu' || scuolaVista() || !(inProva() || leggiCarriera().voli === 0)) return;
+  if (provaSnella() || modo !== 'menu' || scuolaVista() || !(inProva() || leggiCarriera().voli === 0)) return;
   segnaVista();
   menu.apri('scuola', { offerta: true });
 }

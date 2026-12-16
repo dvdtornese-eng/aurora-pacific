@@ -55,8 +55,9 @@ async function apri(W, H, tocco, id, query = '') {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message, (e.stack||'').slice(0,400)); errori++; });
   p.on('console', m => { if (process.env.LOG_ALL) console.log('[c]', m.text().slice(0,200)); if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight${query}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 280000 });
+  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // il caricamento con la barra ha un'uscita lenta: il menu si vede solo dopo
   await p.waitForTimeout(1500);
   for (let k = 0; k < 8 && await p.$('#foglio[aria-modal="true"]:not([hidden])'); k++) { const no = await p.$('#scuola-dopo'); if (no) await no.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(700); }   // il foglio può arrivare in ritardo
   // il foglio della scuola può coprire FLY o offrirsi dopo il clic: si chiude con NOT NOW e si riprova finché non si vola
