@@ -281,7 +281,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
     }
     mondi++;
   }
-  ok(peggio < 0.1, `${mondi} mondi, 25 min ciascuno: il punto più alto sotto lo scafo è ${peggio.toFixed(1)} m (${dove}); sotto 0,1 = sempre sull'acqua`);
+  ok(peggio < 0.1, `${mondi} mondi, 25 min ciascuno: il punto più alto sotto lo scafo è ${peggio.toFixed(1)} m (${dove}); sotto 0 = mai su terra emersa. Le secche NON si contano: con fondale sotto 3 m la nave resta intrappolata (la laguna è tutta bassa, 1,8-9 m contro 8 m di pescaggio) e con la cresta a pelo d'acqua (-1,5) cambia la rotta di partenza di Midway`);
 }
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');
