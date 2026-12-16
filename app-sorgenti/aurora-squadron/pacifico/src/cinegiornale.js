@@ -1,0 +1,82 @@
+// Aurora Squadron: Pacific 1942 — il cinegiornale di fine operazione (16/12). Dopo l'ultima missione di ogni operazione, un
+// breve filmato d'epoca in bianco e nero: titoli in stile anni '40, voce fuori campo scritta a schermo e i momenti migliori
+// delle missioni dell'operazione (il montaggio di main.js, con la camera CINEMA). Si salta con SKIP, un tocco o Invio.
+// Solo grafica: le riprese sono repliche dei voli registrati e non entrano nella simulazione, nel registro né nell'impronta.
+//
+// Qui: i voli migliori di ogni operazione (localStorage `aurora-pacifico:cinegiornale`, al massimo TRE per operazione, quelli
+// coi momenti più forti), i testi, e l'interfaccia (schede di titolo, didascalia, grana, SKIP). Il montaggio lo fa main.js.
+
+const CHIAVE = 'aurora-pacifico:cinegiornale';
+const MAX_PER_OPERAZIONE = 3;
+const PESO = { 3: 4, 2: 3, 1: 2, 4: 1 };
+const ROMANI = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const VOCE = {   // la voce fuori campo, una riga per tipo di momento (a rotazione)
+  1: ['Another Zero goes down in flames.', 'The enemy fighter never saw him coming.', 'One less Zero over the lagoon.'],
+  2: ['A Japanese warship slips beneath the waves.', 'Her guns fall silent. The sea takes her.'],
+  3: ['The carrier is lost. The tide of the war has turned.'],
+  4: ['A close call. The pilot lives to fly again.', 'Too close for comfort, but he brings her home.'],
+};
+
+function leggi() { try { return JSON.parse(localStorage.getItem(CHIAVE)) || {}; } catch (e) { return {}; } }
+const forza = reg => (reg.momenti || []).reduce((n, m) => n + (PESO[m[1]] || 0), 0);
+
+// un volo vinto entra nell'operazione se ha momenti; restano i tre più forti
+export function ricorda(operazione, id, nome, reg) {
+  if (!operazione || !reg || !(reg.momenti || []).length) return;
+  const tutto = leggi(), v = (tutto[operazione] || []).filter(x => x.id !== id);
+  v.push({ id, nome, reg });
+  v.sort((a, b) => forza(b.reg) - forza(a.reg));
+  tutto[operazione] = v.slice(0, MAX_PER_OPERAZIONE);
+  try { localStorage.setItem(CHIAVE, JSON.stringify(tutto)); } catch (e) { /* memoria piena: niente cinegiornale, nient'altro */ }
+}
+export const voli = operazione => (leggi()[operazione] || []).slice().sort((a, b) => a.id < b.id ? -1 : 1);
+export function rigaVoce(tipo, n) { const v = VOCE[tipo] || VOCE[1]; return v[n % v.length]; }
+
+// radice: #cinegiornale (index.html) · fine(): il filmato è finito o saltato
+export function creaCinegiornale({ radice, finestra = window }) {
+  const $ = s => radice.querySelector(s);
+  const scheda = $('#cg-scheda'), riga1 = $('#cg-riga1'), riga2 = $('#cg-riga2'), riga3 = $('#cg-riga3'), voce = $('#cg-voce'), salta = $('#cg-salta'), grana = $('#cg-grana');
+  const gctx = grana.getContext('2d'), rumore = gctx.createImageData(grana.width, grana.height);
+  let attivo = false, inizio = 0, timer = null, digita = null, giro = 0, quando = null;
+
+  const nuovaGrana = () => {
+    const d = rumore.data;
+    for (let i = 0; i < d.length; i += 4) { const v = 128 + (Math.random() - 0.5) * 150; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    gctx.putImageData(rumore, 0, 0);
+  };
+  function chiudi(saltato) {
+    if (!attivo) return;
+    attivo = false; clearTimeout(timer); clearInterval(digita); clearInterval(giro);
+    radice.hidden = true; document.body.classList.remove('cinegiornale'); scheda.hidden = true; voce.hidden = true;
+    const f = quando; quando = null; if (f) f(saltato);
+  }
+  salta.addEventListener('click', e => { e.stopPropagation(); chiudi(true); });
+  finestra.addEventListener('keydown', e => { if (attivo && e.key === 'Enter' && performance.now() - inizio > 600) { e.preventDefault(); chiudi(true); } }, true);
+  radice.addEventListener('pointerdown', () => { if (attivo && performance.now() - inizio > 600) chiudi(true); });
+
+  return {
+    attivo: () => attivo,
+    // avvia(): mostra il velo del cinegiornale (bianco e nero, grana); alFine(saltato) quando si chiude
+    avvia(alFine) {
+      attivo = true; quando = alFine; inizio = performance.now();
+      radice.hidden = false; document.body.classList.add('cinegiornale');
+      scheda.hidden = true; voce.hidden = true; nuovaGrana();
+      giro = setInterval(nuovaGrana, 110);
+    },
+    // una scheda di titolo a tutto schermo (fondo nero), per `ms`, poi fa()
+    titolo(r1, r2, r3, ms, fa) {
+      if (!attivo) return;
+      riga1.textContent = r1; riga2.textContent = r2; riga3.textContent = r3 || '';
+      scheda.hidden = false; voce.hidden = true; scheda.classList.remove('entra'); void scheda.offsetWidth; scheda.classList.add('entra');
+      clearTimeout(timer); timer = setTimeout(() => { scheda.hidden = true; if (attivo) fa(); }, ms);
+    },
+    // la voce fuori campo in basso, scritta a macchina
+    voce(testo) {
+      clearInterval(digita); voce.hidden = false; voce.textContent = '';
+      let n = 0; digita = setInterval(() => { n += 1; voce.textContent = testo.slice(0, n); if (n >= testo.length) clearInterval(digita); }, 28);
+    },
+    nascondiVoce() { clearInterval(digita); voce.hidden = true; },
+    chiudi: () => chiudi(false),
+    ROMANI,
+  };
+}
