@@ -46,6 +46,15 @@ const ASSI_USA = {
   'ACE MORI': { nome: 'ACE BRAXTON', sfida: 'Bronze wing on him. All fighters, break off and watch.', perso: 'Braxton is down. The bronze wing is finished.', frase: 'Braxton, bronze wing. Forty victories over the Solomons. Come closer.' },
   'ACE HAYATE': { nome: 'ACE GALE', sfida: 'Gale here. Let the young ones stay out of this fight.', perso: 'Gale... the wind has dropped.', frase: 'Gale, the storm wing. Last flight before the carrier group: make it count.' },
 };
+// (regole 89) cinque missioni «storiche» del lato giapponese: stesse caselle e stessi obiettivi (la sim non cambia), ma con un nome,
+// un luogo e un ordine propri, scritti sulla guerra vista da Rabaul e dalle isole del sud
+const SPECIALI = {
+  op4m6: { nome: 'STOP THE LANDING', luogo: 'TENARU BEACH, EASTERN ISLAND', testo: m => `American transports are putting Marines ashore at dawn. Sink ${m.obiettivi.find(o => o.tipo === 'sbarco').n} landing craft before they reach the sand: once the Marines are ashore, the airfield falls.` },
+  op6m2: { nome: 'HENDERSON FIELD', luogo: 'HENDERSON FIELD, SOUTHEAST ISLAND', testo: m => `The American fighters that hunt our convoys take off from Henderson Field. Burn ${m.obiettivi.find(o => o.tipo === 'terra').n} aircraft and vehicles on the ramp and put the runway out of use.` },
+  op8m8: { nome: 'THE CACTUS GUNS', luogo: 'CACTUS FIELD, GUN BELT', testo: m => `The guns around the field have sunk too many of our bombers. Silence ${m.obiettivi.find(o => o.tipo === 'cannoni').n} of them so the next wave can get in.` },
+  op5m5: { nome: 'BETTY ESCORT TO LUNGA', luogo: 'LUNGA ROADS, SOUTH REEF', testo: () => 'Our Betties fly to Lunga Roads in daylight, and you are the only escort they have. American fighters will come up to meet them: bring the bombers there and bring them home.' },
+  op4m9: { nome: 'THE RABAUL WATCH', luogo: 'RABAUL, EAST LAGOON', testo: m => { const e = m.eventi.find(x => x.tipo === 'incursione'); return `Fortresses are over Rabaul again: ${e ? e.bombardieri : 6} of them, with ${e ? e.scorta : 0} fighters in cover. Every bomber that gets through costs us a runway and a ship. Hold the sky over the harbor.`; } },
+};
 const COLORE_ASSO = { 'ACE TAKEDA': 'jade', 'ACE SORA': 'silver', 'ACE MORI': 'bronze', 'ACE HAYATE': 'teal' };
 const pick = (l, i) => l[i % l.length];
 const somma = a => a.reduce((x, y) => x + y, 0);
@@ -107,5 +116,6 @@ export function applicaLato(si) {
     if (o.asso && ASSI_USA[o.asso.nome]) m.testo += o.asso.nome in COLORE_ASSO ? ` ${m.asso.nome} flies with them, ${COLORE_ASSO[o.asso.nome]} markings: he will challenge you on the radio.` : ` ${m.asso.nome} leads them and will challenge you on the radio.`;
     let l = o.zona.luogo; for (const [da, a] of LUOGHI) l = l.replace(da, a);
     m.zona = { ...o.zona, luogo: l };
+    const sp = SPECIALI[m.id]; if (sp) { m.nome = sp.nome; m.testo = sp.testo(m); m.zona = { ...o.zona, luogo: sp.luogo }; }   // (regole 89)
   });
 }
