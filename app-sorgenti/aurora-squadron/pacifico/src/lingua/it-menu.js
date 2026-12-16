@@ -1,6 +1,8 @@
 // Dizionario inglese → italiano (menu). Chiave = frase inglese com'è nel codice; `{}` = pezzo variabile.
 // Qui: i fogli del menu (briefing, hangar, pilota, campagna, carico, scuola, sopravvivenza, accesso), il debriefing e i messaggi di main.js.
 export default {
+  "FRONT MAP · {}/10 ISLANDS HELD": "MAPPA FRONTE · {}/10 ISOLE",
+  "FRONT MAP": "MAPPA FRONTE",
   "SQUADRON · {}": "SQUADRIGLIA · {}",
   "SQUADRON": "SQUADRA",
   "WAR DIARY · {}": "DIARIO · {}",
