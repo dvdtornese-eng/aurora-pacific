@@ -537,6 +537,8 @@ export function creaAudioGioco(suoni) {
     for (let i = c.length - 1; i >= 0; i--) if (c[i].tipo === tipo && n++ === salta) return c[i];
     return null;
   }
+  // (16/12) le ruote sono sul ponte della portaerei: vicino alla nave e alla quota del ponte
+  const sulPonte = p => !!p.pos && Math.abs(p.pos[1] - PORTAEREI.quota) < 12 && Math.hypot(p.pos[0] - PORTAEREI.x, p.pos[2] - PORTAEREI.z) < 160;
   const inMare = (partita, x, z) => !partita.terreno || quotaSuolo(partita.terreno, x, z) < 0.3;   // senza terreno (prove): mare
 
   function lampo(partita, l) {
@@ -751,13 +753,14 @@ export function creaAudioGioco(suoni) {
         return true;
       }
       // il conto alla rovescia dell'ufficiale di lancio: un fischio corto per richiamo, l'ultimo più lungo
-      case 'cata3': case 'cata2': ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
+      case 'cata3': ponte.pressione(istante(passo), 3); ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
+      case 'cata2': ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
       case 'cata1': ponte.fischio(istante(passo), { fischi: 1, durata: 0.3, forza: 0.9 }); return false;
       case 'catapulta': {
         const [b, da, du, c] = pezzoBanca('passaggi', 'radente'); suona(b, da, Math.min(du, 1.6), { colpo: Math.min(c, 0.1), g: 0.4, rate: 0.7, filtro: 1400, gruppo: 'colpi', uscita: mix });
         peso.tonfo(istante(passo) + 0.01, { f0: 60, f1: 26, dur: 0.55, g: 0.5, eco: 0.1 });
         ponte.fischio(Math.max(ctx.currentTime, istante(passo) - 0.5), { fischi: 1, durata: 0.35 });   // l'ufficiale di ponte dà il via
-        ponte.vapore(istante(passo) + 0.02);
+        ponte.vapore(istante(passo) + 0.02); ponte.corsa(istante(passo) + 0.02);
         return true;
       }
       // il richiamo: mancato il cavo, o «wave off» dal segnalatore: due fischi corti
@@ -922,7 +925,7 @@ export function creaAudioGioco(suoni) {
     const raff = 1 + forzaVento * Math.max(0, ond + 0.25) * 1.6;
     porta(Mo.vento.g.gain, G.vento * (fondo + aria) * raff * (L.cabina ? 0.7 : 1) * (acceso ? 1 : 0), 0.2);
     // le gomme sulla pista (anche con le ruote che toccano appena: hR sotto 2 cm)
-    if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt); else terra.zitto();
+    if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt, sulPonte(partita)); else terra.zitto();
     porta(Mo.vento.src.playbackRate, (0.8 + 0.45 * aria) * (1 + 0.08 * forzaVento * ond), 0.2);
     // (16/12) il vento cambia con la vista: col tettuccio chiuso (cabina) cupo e senza fischio, fuori aperto e sibilante
     porta(Mo.vento.lp.frequency, L.cabina ? 900 + 2200 * aria : 1500 + 7000 * aria, 0.2);

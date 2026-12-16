@@ -319,3 +319,4 @@ Gli ambienti dei teatri (`src/audio/teatri.js`: gabbiani, uccelli, cicale e gril
 I suoni d'impatto (`src/audio/impatti.js`: colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori) sono sintetizzati in codice: nessun file, nessuna licenza esterna.
 Le firme dei motori (`src/audio/motori-firma.js`: V12 Merlin/Allison, radiali R-2800, Sakae, Kinsei, R-2600, R-1820, numero di cilindri, pale e sovralimentatore) sono sintetizzate in codice: nessun file, nessuna licenza esterna. [DA VERIFICARE] all'ascolto.
 Il suono di avviamento a cartuccia del motore (`src/audio/avviamento.js`) è sintetizzato in codice: nessun file, nessuna licenza esterna.
+I suoni del rullaggio sul ponte, dei freni, del gancio sul cavo e della catapulta (`src/audio/terra.js`, `src/audio/ponte.js`) sono sintetizzati in codice: nessun file, nessuna licenza esterna.
