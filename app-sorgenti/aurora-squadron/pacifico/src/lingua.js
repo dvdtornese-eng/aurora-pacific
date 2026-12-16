@@ -92,6 +92,24 @@ export const t = tr;
 /** Le frasi viste finora che non hanno traduzione (prove). */
 export const mancanti = () => [...viste];
 
+// ---- il font giapponese: si scarica SOLO in giapponese (Noto Sans JP ridotto, OFL; strumenti/crea-font-giapponese.mjs) ----
+// Le stesse famiglie del gioco (Stardos Stencil, Courier Prime…) ricevono i caratteri giapponesi da questo file: il latino resta
+// nei loro font, il kanji che non c'è nel sottoinsieme ripiega sul font di sistema.
+function caricaFontGiapponese() {
+  if (LINGUA !== 'ja' || typeof FontFace === 'undefined' || !document.fonts) return;
+  const f400 = new URL('./font/noto-sans-jp-400.woff2', import.meta.url).href;
+  const f700 = new URL('./font/noto-sans-jp-700.woff2', import.meta.url).href;
+  const gamma = 'U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF';
+  const famiglie = ['Stardos Stencil', 'Courier Prime', 'Saira Stencil One', 'Chakra Petch', 'IBM Plex Mono'];
+  for (const fam of famiglie) {
+    for (const [peso, url] of [['400', f400], ['700', f700]]) {
+      const ff = new FontFace(fam, `url(${url}) format('woff2')`, { weight: peso, unicodeRange: gamma, display: 'swap' });
+      ff.load().then(() => document.fonts.add(ff)).catch(() => { /* resta il font di sistema */ });
+    }
+  }
+}
+caricaFontGiapponese();
+
 // ---- il DOM ----
 function nodoTesto(n) {
   const v = n.nodeValue;

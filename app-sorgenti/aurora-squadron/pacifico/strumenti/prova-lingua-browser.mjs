@@ -53,6 +53,7 @@ async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
     localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // niente invito alla scuola
   }, [vera, REG, hangar && JSON.stringify(hangar)]);
   const p = await ctx.newPage();
+  p.on('request', q => { if (/noto-sans-jp/.test(q.url())) fontJp.add(q.url().split('/').pop()); });
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
   await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?lingua=${LING}&intro=0&q=bassa&modalita=${modalita}`);
@@ -65,6 +66,7 @@ async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
 const FORMATI = [['verticale-390x844', 390, 844, true], ['orizzontale-844x390', 844, 390, true], ['pc-1280x720', 1280, 720, false]].filter(f => !process.env.SOLO || f[0].startsWith(process.env.SOLO));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 let errori = 0;
+const fontJp = new Set();   // i file del font giapponese scaricati (devono esserci solo con LINGUA=ja)
 const mancanti = new Set(); const fuori = [];
 // i testi che escono dal riquadro: un elemento visibile il cui contenuto è più largo/alto di lui (con overflow nascosto o testo a capo
 // impossibile), o che sfora lo schermo
@@ -111,4 +113,5 @@ for (const [nome, W, H, tocco] of FORMATI) {
 await b.close(); srv.close();
 console.log('\n== SENZA TRADUZIONE (' + mancanti.size + ') =='); [...mancanti].sort().forEach(x => console.log(JSON.stringify(x)));
 console.log('\n== FUORI DAL RIQUADRO (' + fuori.length + ') =='); [...new Set(fuori)].forEach(x => console.log(x));
+console.log('font giapponese scaricato:', fontJp.size ? [...fontJp].join(', ') : 'no');
 console.log(errori ? `${errori} errori` : 'fatto, foto in ' + OUT);
