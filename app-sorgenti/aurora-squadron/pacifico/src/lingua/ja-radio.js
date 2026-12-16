@@ -423,4 +423,9 @@ export default {
   "Red Leader was hit in the chute. We lost him.": "Red Leaderがパラシュートで撃たれた。彼を失った。",
   "A Catalina is inbound. We'll pick him up, hold tight, Sakura Leader.": "カタリナが向かっている。必ず拾い上げる、持ちこたえろ、Sakura Leader。",
   "Sakura Leader was hit in the chute. We lost him.": "Sakura Leaderがパラシュートで撃たれた。彼を失った。",
+  "Torpedo planes on both bows! They are pinching us!": "両舷に雷撃機！ 挟み撃ちだ！",
+  "Torpedo bombers from two sides, low on the water! Split up, Red Leader!": "両側から雷撃機、海面すれすれだ！ 散開しろ、Red Leader！",
+  "Red Leader is on the water. Catalina, go get him.": "Red Leaderが海上にいる。カタリナ、拾いに行け。",
+  "Torpedo bombers from two sides, low on the water! Split up, Sakura Leader!": "両側から雷撃機、海面すれすれだ！ 散開しろ、Sakura Leader！",
+  "Sakura Leader is on the water. Catalina, go get him.": "Sakura Leaderが海上にいる。カタリナ、拾いに行け。",
 };

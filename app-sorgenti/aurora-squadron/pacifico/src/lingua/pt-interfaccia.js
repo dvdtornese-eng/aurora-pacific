@@ -320,4 +320,5 @@ export default {
   'To start a new test pilot, go back to the main menu first.': 'Para iniciar um novo piloto de teste, volte antes ao menu principal.',
   "Catapult shot cam": "Câmera do lançamento",
   "a short film-style shot of the launch from the deck, then back to your view": "uma curta cena em estilo de cinema do lançamento a partir do convés, e depois volta à sua visão",
+  "Quality presets": "Predefinições de qualidade",
 };

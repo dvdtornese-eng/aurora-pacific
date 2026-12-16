@@ -426,4 +426,9 @@ export default {
   "Red Leader was hit in the chute. We lost him.": "Red Leader fue alcanzado en el paracaídas. Lo perdimos.",
   "A Catalina is inbound. We'll pick him up, hold tight, Sakura Leader.": "Un Catalina va hacia allí. Lo recogeremos, aguanta, Sakura Leader.",
   "Sakura Leader was hit in the chute. We lost him.": "Sakura Leader fue alcanzado en el paracaídas. Lo perdimos.",
+  "Torpedo planes on both bows! They are pinching us!": "¡Torpederos en ambas amuras! ¡Nos están cercando!",
+  "Torpedo bombers from two sides, low on the water! Split up, Red Leader!": "¡Torpederos por los dos lados, a ras del agua! ¡Sepárense, Red Leader!",
+  "Red Leader is on the water. Catalina, go get him.": "Red Leader está en el agua. Catalina, ve a por él.",
+  "Torpedo bombers from two sides, low on the water! Split up, Sakura Leader!": "¡Torpederos por los dos lados, a ras del agua! ¡Sepárense, Sakura Leader!",
+  "Sakura Leader is on the water. Catalina, go get him.": "Sakura Leader está en el agua. Catalina, ve a por él.",
 };
