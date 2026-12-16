@@ -80,7 +80,8 @@ const FORM = [['pc-960x540', 960, 540, false]];
 const p = await apri(960, 540, false, 'convoy');
 console.log('--- soccorso');
 // in volo sopra il mare aperto: si accende il fuoco (senza il quale non ci si lancia) e si preme J
-await p.evaluate(() => { const s = window.__volo.partita(); s.pos[0] = -3000; s.pos[2] = 3000; s.pos[1] = 420; s.dir[0] = 0; s.dir[1] = 0; s.dir[2] = -1; s.vel = 90; s.fuoco = 1; s.invulnerabileFino = 1e9; });
+await p.evaluate(t => { window.__terra = t; }, process.env.LUOGO === 'terra');
+await p.evaluate(() => { const s = window.__volo.partita(); if (window.__terra) { s.pos[0] = -4400; s.pos[2] = -200; s.pos[1] = 420; } else { s.pos[0] = -3000; s.pos[2] = 3000; s.pos[1] = 420; } s.dir[0] = 0; s.dir[1] = 0; s.dir[2] = -1; s.vel = 90; s.fuoco = 1; s.invulnerabileFino = 1e9; });
 await p.keyboard.press('j');
 const stato = () => p.evaluate(() => { const s = window.__volo.partita(), c = window.__scena.catalina.stato(), g = window.__scena.paracadute.gruppo; return { salto: !!s.salto, aperto: s.salto && s.salto.aperto, fine: s.salto && s.salto.fine, mare: s.salto && s.salto.mare, cat: c, p: [g.position.x, g.position.y, g.position.z], cv: window.__scena.catalina.gruppo.position.toArray() }; });
 const cam = (dx, dy, dz, ax = 0, ay = 0, az = 0, fov = 50, su = 'p') => p.evaluate(([dx, dy, dz, ax, ay, az, fov, su]) => { const q = window.__scena.paracadute.gruppo.position, c = window.__scena.catalina.gruppo.position, o = su === 'c' ? c : q; window.__scena.cinepresa({ pos: [o.x + dx, o.y + dy, o.z + dz], mira: [o.x + ax, o.y + ay, o.z + az], fov }); }, [dx, dy, dz, ax, ay, az, fov, su]);
@@ -91,6 +92,15 @@ await p.waitForFunction(() => { const z = window.__volo.partita().salto; return 
 await foto('1-camera-del-gioco');
 await p.evaluate(() => { window.__scena.provaSalto.dist = 4.2; }); await foto('1b-pilota-da-vicino');
 await p.evaluate(() => { window.__scena.provaSalto.dist = 9; }); await foto('1c-pilota-9-metri'); await p.evaluate(() => { window.__scena.provaSalto.dist = 0; });
+if (process.env.LUOGO === 'terra') {
+  // jeep e soldati: foto dalla cinepresa libera intorno alla jeep, a tempi dall'apertura (passi)
+  for (const [sec, nome, dx, dy, dz] of [[5, 't1-jeep-arriva', 25, 5, -40], [10.5, 't2-jeep-quasi-ferma', 22, 4, -26], [13.8, 't3-soldati-scendono', 16, 3, -14], [16, 't4-soldati-col-pilota', 12, 3, 10]]) {
+    await p.waitForFunction(m => { const s = window.__volo.partita(); return !s.salto || s.passo - s.salto.aperto >= m * 60; }, sec, { timeout: 280000 });
+    await p.evaluate(([dx, dy, dz]) => { const j = window.__scena.soccorsoT.jeep.position, q = window.__scena.paracadute.gruppo.position, f = window.__scena.soccorsoT.fonte(); const o = sec_o(f, j); window.__scena.cinepresa({ pos: [o.x + dx, o.y + dy, o.z + dz], mira: [o.x, o.y + 1, o.z], fov: 55 }); function sec_o(f, j) { return j; } }, [dx, dy, dz]);
+    await foto(nome);
+  }
+  await b.close(); srv.close(); console.log(errori ? 'ERRORI ' + errori : 'ok'); process.exit(0);
+}
 // 2) il Catalina in arrivo, in ammaraggio, fermo accanto al pilota
 for (const [t, nome, dx, dy, dz, ax, ay, az] of [[6, '2-arrivo', 40, 14, -60, 0, 8, 0], [11.8, '3-ammaraggio', 55, 8, 30, 0, 2, 0], [19.2, '4-accanto-al-pilota', 22, 6, 24, 0, 2, 0]]) {
   await p.waitForFunction(m => window.__scena.catalina.stato().t >= m, t, { timeout: 280000 });

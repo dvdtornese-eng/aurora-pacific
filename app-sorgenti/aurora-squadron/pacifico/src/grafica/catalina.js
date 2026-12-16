@@ -92,7 +92,7 @@ export function creaCatalina(scena) {
   // il copione (s: la posizione lungo la rotta rispetto al pilota, m; t: secondi dall'avvio)
   const D0 = 640, V0 = 44, DS = 110, V1 = 38, VF = 3, ATT = 8.5, STOP = -9;
   const TA = (D0 - DS) / V0, A = (V1 * V1 - VF * VF) / (2 * (DS + STOP)), TR = (V1 - VF) / A, T2 = TA + TR, S1 = -DS + V1 * TR - A * TR * TR / 2, S2 = S1 + VF * 2.5 / 2;
-  let attivo = false, t = 0, px = 0, pz = 0, fx = 0, fz = 1, ultimo = -1, preso = false;
+  let vOra = 0, attivo = false, t = 0, px = 0, pz = 0, fx = 0, fz = 1, ultimo = -1, preso = false;
   const stato = () => ({ attivo, t: +t.toFixed(1), preso });
 
   function avvia(z) { attivo = true; t = 0; preso = false; ultimo = z.t0; px = z.x; pz = z.z; const a = 0.6 + (z.t0 % 7) * 0.9; fx = Math.sin(a); fz = Math.cos(a); gruppo.visible = true; }
@@ -124,6 +124,7 @@ export function creaCatalina(scena) {
       y = 0.85 + dal * dal * 0.7; beccheggio = -0.02 - 0.1 * smooth(12, 14, u); rollio = 0;
       if (u > 55) { attivo = false; gruppo.visible = false; scia.visible = false; return; }
     }
+    vOra = v;
     // un fianco di 9 m: il pilota galleggia accanto allo scafo
     const rx = fz, rz = -fx, lato = 9;
     gruppo.position.set(px + fx * s + rx * lato, y - 0.9, pz + fz * s + rz * lato);
@@ -139,5 +140,7 @@ export function creaCatalina(scena) {
       scia.material.opacity = Math.min(0.6, 0.15 + v * 0.012);
     }
   }
-  return { aggiorna, gruppo, stato };
+  // per l'audio (audio/gioco.js, fonteSoccorso): dove sta e quanto corre
+  const fonte = () => (attivo ? { attivo: true, tipo: 'catalina', x: gruppo.position.x, y: gruppo.position.y + 3, z: gruppo.position.z, vx: fx * vOra, vy: 0, vz: fz * vOra, v: vOra, giri: Math.min(1, 0.35 + vOra / 60) } : null);
+  return { aggiorna, gruppo, stato, fonte };
 }

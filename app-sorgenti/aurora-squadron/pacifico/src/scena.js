@@ -38,6 +38,7 @@ import { creaLso } from './grafica/lso.js';
 import { creaForiAereo, creaOlio } from './grafica/danni-aereo.js';
 import { creaParacadute } from './grafica/paracadute.js';
 import { creaCatalina } from './grafica/catalina.js';
+import { creaSoccorsoTerra } from './grafica/soccorso-terra.js';
 import { creaRottami } from './grafica/rottami.js';
 import { creaFx } from './grafica/fx/effekseer.js';
 import { insegui, kEsatta } from './insegui.js';
@@ -683,6 +684,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const foriMiei = creaForiAereo(aereo.gruppo);
   const paracadute = creaParacadute(scena);   // (16/12) il pilota lanciato dall'aereo perso
   const provaSalto = { dist: 0 };   // solo per le foto (strumenti/prova-soccorso-browser.mjs): quanto sta vicina la camera al pilota lanciato
+  const soccorsoT = creaSoccorsoTerra(scena, (x, z) => quotaSolida(partita.terreno, x, z));   // (16/12) jeep e soldati che raggiungono il pilota caduto a terra
   const catalina = creaCatalina(scena);   // (16/12) l'idrovolante che lo raccoglie se cade in mare (solo grafica)
   const olioTela = document.getElementById('olio'), olio = olioTela ? creaOlio(olioTela) : null;
   const rullaggio = creaRullaggio(effetti, scena);   // (16/12, regole 32) l'aereo a terra: assetto, fumo e segni delle gomme
@@ -735,7 +737,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const passa = { punto: new THREE.Vector3(), pronto: false, fov: 40 };
   const tmp = { F: new THREE.Vector3(), U: new THREE.Vector3(), q: new THREE.Quaternion(), q0: new THREE.Quaternion(), p: new THREE.Vector3(), m: new THREE.Matrix4(), v: new THREE.Vector3(), w: new THREE.Vector3(), mira: new THREE.Vector3(), U2: new THREE.Vector3(), qv: new THREE.Quaternion(), qvP: new THREE.Quaternion() };
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
-  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { ombra: OMBRA, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, paracadute, catalina, provaSalto, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
+  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { ombra: OMBRA, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, paracadute, catalina, soccorsoT, provaSalto, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
     // (10/12) per le foto dei rottami: la cinepresa ferma, i rottami, gli edifici (x, y, z, r, h)
     cinepresa: c => cinepresa(c), traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
     // (15/12) per le foto degli alberi (strumenti/foto-alberi.mjs): il gruppo delle piante in uso
@@ -1347,7 +1349,9 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     }
     condensaGiocatore(tempo, fermo);
     paracadute.aggiorna(s.salto, s.passo, fermo && !cine.attiva, dt);
-    catalina.aggiorna(s.salto, !!(s.salto && quotaSolida(s.terreno, s.salto.x, s.salto.z) < 0.6), dt);
+    const sulMare = !!(s.salto && quotaSolida(s.terreno, s.salto.x, s.salto.z) < 0.6);
+    catalina.aggiorna(s.salto, sulMare, dt);
+    soccorsoT.aggiorna(s.salto, !!s.salto && !sulMare, dt, tempo);
     // (16/12) danni del proprio aereo: fori (solo dove l'aereo si vede), olio sul parabrezza (solo dalla cabina)
     if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0); }   // l'olio è sul parabrezza: solo dalla cabina
     if (s.vento) { VENTO_ARIA.x = s.vento.vx; VENTO_ARIA.z = s.vento.vz; }
@@ -1655,6 +1659,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // l'elenco dei segnali della radio (hud.js): gli anelli sullo schermo li disegnano i segni, sotto lo stencil
     segnali: elenco => nemici.segnali(elenco),
     comparse: lista => comparse.imposta(lista),
+    soccorso: () => catalina.fonte() || soccorsoT.fonte(),   // (16/12) per l'audio: dove sta il mezzo di soccorso
     naufraghiProva: (passo, x, z) => nemici.naufraghiProva(passo, x, z),
     naufraghiVisti: () => nemici.naufraghiVisti(),
     naufraghiAttorno: (passo, r) => nemici.naufraghiAttorno(passo, r),

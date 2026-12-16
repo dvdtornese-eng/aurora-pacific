@@ -40,12 +40,25 @@ export function creaParacadute(scena) {
   gruppo.add(calotta, funi, pilota);
   // il pilota vero: la maglia è centrata sulla testa; le forme semplici si spengono quando arriva. Tutti e due i piloti americani sono uguali
   const semplici = [...pilota.children];
-  let vero = null, tv = 0;
+  let vero = null, tv = 0, braccia = null, alzate = 0;
+  // le braccia alle funi: il braccio e l'avambraccio si girano verso l'alto (le ossa del file hanno la posa di riposo dritta, quindi
+  // il riferimento locale coincide con quello del mondo); i numeri sono le direzioni di riposo spalla→gomito e gomito→polso
+  const alza = dati => {
+    const V = (a, b) => dati.posti[b].clone().sub(dati.posti[a]).normalize();
+    return ['Sx', 'Dx'].map(l => {
+      const lato = l === 'Dx' ? 1 : -1;
+      const d1 = V('Braccio' + l, 'Avambraccio' + l), d2 = V('Avambraccio' + l, 'Mano' + l);
+      const t1 = new THREE.Vector3(lato * 0.55, 0.8, -0.12).normalize(), t2 = new THREE.Vector3(lato * 0.18, 1, 0.02).normalize();
+      const q1 = new THREE.Quaternion().setFromUnitVectors(d1, t1);
+      const q2 = q1.clone().invert().multiply(new THREE.Quaternion().setFromUnitVectors(d2, t2));
+      return { l, q1, q2 };
+    });
+  };
   caricaPilota('usa').then(dati => {
     if (!dati || vero) return;
     vero = creaPilota(dati, 0.52);
     vero.maglia.position.set(0, 1.18, 0);   // la testa sopra le funi che si raccolgono a y = 1,1: le spalle all'altezza dei moschettoni
-    vero.maglia.frustumCulled = false;
+    vero.maglia.frustumCulled = false; braccia = alza(dati);
     pilota.add(vero.maglia);
     for (const o of semplici) o.visible = false;
   }).catch(() => {});
@@ -74,6 +87,13 @@ export function creaParacadute(scena) {
       tv += dt;
       // a calotta aperta guarda in giro; in caduta libera tiene la testa dritta. Le mani restano sulle funi (come sui comandi)
       vero.muovi(dt, { t: tv, rol: 0, bec: 0, g: 1, gas: 0.3, guarda: null });
+      // a calotta aperta le mani afferrano le funi; in caduta libera le braccia restano come sono
+      alzate += ((z.aperto ? 1 : 0) - alzate) * Math.min(1, dt * 3);
+      if (alzate > 0.01) for (const b of braccia) {
+        const o = vero.ossa['Braccio' + b.l], a = vero.ossa['Avambraccio' + b.l];
+        o.quaternion.slerp(b.q1, alzate); a.quaternion.slerp(b.q2, alzate);
+        o.updateMatrixWorld(true);
+      }
     }
   }
   return { aggiorna, gruppo };

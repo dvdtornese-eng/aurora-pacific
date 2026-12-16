@@ -1875,7 +1875,7 @@ function consumaEventi() {
     audio.tosse(); scena.scossaScoppio(0.3 * SCOSSA[scossa], 0.3, 0.22 * SCOSSA[scossa], 0.3); if (SCOSSA[scossa]) comandi.vibra(0.35, 70);
   }
   // (15/12) motori, vento, aerei vicini e musica che segue l'azione: audio/gioco.js; il motore fatto in codice tace
-  if (audio.pronto() && modo === 'volo' && !attesa) { suoni.motore(spinta, false); audio.aggiorna(partita, scena.vista(), scena.visuale(), acceso, spinta, dtAudio, ultimiTasti); }
+  if (audio.pronto() && modo === 'volo' && !attesa) { suoni.motore(spinta, false); audio.fonteSoccorso(scena.soccorso()); audio.aggiorna(partita, scena.vista(), scena.visuale(), acceso, spinta, dtAudio, ultimiTasti); }
   else { suoni.motore(spinta, acceso && !audio.pronto()); audio.zitto(); }
   // (SURVIVAL, regole 61) le ondate a tema cambiano il cielo: la notte con la luna, la tempesta; le altre il cielo del volo
   if (partita.mis && partita.mis.def.sopravvivenza && partita.mis.tema !== temaCielo) {
