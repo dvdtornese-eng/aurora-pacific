@@ -1806,9 +1806,9 @@ function consumaEventi() {
     else if (e === 'saltoBasso') messaggio('TOO LOW TO BAIL OUT', 2.5);
     else if (e === 'salto') {
       radio.di('salto', tempo); comandi.vibra(0.7, 150);
-      const p = partita.pos; scena.rottami().prova('aereo', p[0], p[1], p[2], partita); if (!reg) suoni.esplosione(0.6);
+      const p = partita.pos; scena.rottami().prova('aereo', p[0], p[1], p[2], partita); if (!reg) suoni.esplosione(0.6); audio.paracaduteSuono('salto');
     }
-    else if (e === 'paracadute') { messaggio('CHUTE OPEN', 2); if (!reg) suoni.sgancio(); }
+    else if (e === 'paracadute') { messaggio('CHUTE OPEN', 2); audio.paracaduteSuono('apre'); }
     else if (e === 'salvoMare') { radio.di('salvoMare', tempo); messaggio('PICKED UP AT SEA', 3); }
     else if (e === 'salvoTerra') { radio.di('salvoTerra', tempo); messaggio('SAFE ON THE GROUND', 3); }
     else if (e === 'abbattutoIo') { if (!reg) suoni.schianto(); scena.scuoti(k); comandi.vibra(1, 500); }

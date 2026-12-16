@@ -31,7 +31,7 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
     ordini: false,               // ordine ai gregari chiesto (pulsante, tasto T, B del gamepad): vale una lettura (regole 28)
     armi: 0,                     // armi d'attacco chieste (bit TASTO.BOMBA, GRAPPOLO, RAZZI): valgono una lettura, come il carrello (regole 31)
     tocco2: { t: -1, x: 0, y: 0 },   // ultimo tocco sulla parte destra, per riconoscere il doppio tocco
-    padX: false, padY: false, padB: false, padCroce: [false, false, false],
+    padX: false, padY: false, padL3: false, padB: false, padCroce: [false, false, false],
     mira: creaMira(),            // il mouse come una cloche (vedi mira.js)
     puntaEVola: false,           // vero quando, in questa lettura, comanda il mouse
   };
@@ -183,7 +183,7 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
         turbo = tasto(7); freno = tasto(6);
       }
       // Mappa completa (16/12; prima Y valeva carrello e cambio vista insieme, B ordini e sguardo dietro insieme):
-      //   A / RB fuoco · RT turbo · LT freno · X acrobazia · Y carrello · LB ordine ai gregari
+      //   A / RB fuoco · RT turbo · LT freno · X acrobazia · Y carrello · LB ordine ai gregari · L3 lancio col paracadute
       //   B (tenuto) guardare dietro, in main.js · croce giù o R3 cambio vista, in main.js · croce su/sinistra/destra armi
       const x = tasto(2);
       if (x && !stato.padX) chiediManovra();
@@ -191,6 +191,9 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
       const y = tasto(3);
       if (y && !stato.padY) chiediCarrello();
       stato.padY = y;
+      const l3 = tasto(10);   // (16/12) L3: lancio col paracadute (solo con fuoco o salute quasi finita)
+      if (l3 && !stato.padL3) chiediSalto();
+      stato.padL3 = l3;
       const lb = tasto(4);
       if (lb && !stato.padB) chiediOrdini();
       stato.padB = lb;

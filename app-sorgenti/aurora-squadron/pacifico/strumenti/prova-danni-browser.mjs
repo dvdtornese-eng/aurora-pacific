@@ -59,9 +59,11 @@ async function apri(W, H, tocco, id, query = '') {
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 280000 });
   await p.waitForTimeout(1500);
   for (let k = 0; k < 8 && await p.$('#foglio[aria-modal="true"]:not([hidden])'); k++) { const no = await p.$('#scuola-dopo'); if (no) await no.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(700); }   // il foglio può arrivare in ritardo
-  for (let k = 0; k < 10; k++) {   // il foglio della scuola può arrivare proprio ora: si chiude e si riprova
-    const no = await p.$('#scuola-dopo'); if (no && await no.isVisible()) await no.click({ timeout: 3000 }).catch(() => {});
-    if (await p.click('#vai', { timeout: 2500 }).then(() => true, () => false)) break;
+  // il foglio della scuola può coprire FLY o offrirsi dopo il clic: si chiude con NOT NOW e si riprova finché non si vola
+  for (let k = 0; k < 10 && (await p.evaluate(() => window.__volo.modo())) !== 'volo'; k++) {
+    const no = await p.$('#scuola-dopo'); if (no && await no.isVisible()) { await no.click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(1200); }
+    await p.click('#vai', { timeout: 4000 }).catch(() => {});
+    await p.waitForTimeout(2500);
   }
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 280000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
