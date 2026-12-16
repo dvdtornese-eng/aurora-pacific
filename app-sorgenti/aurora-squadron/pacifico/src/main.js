@@ -996,7 +996,7 @@ function mostraCaricamento() {
   const altri = (mioPronto ? 1 : 0) + (pianteArrivate ? 1 : 0) + (nuvoleArrivate ? 1 : 0) + (apertura.musicaArrivata() ? 1 : 0);
   apertura.progresso(0.8 * ap.quota + 0.05 * altri,
     ap.pronti < ap.quanti ? `LOADING AIRCRAFT AND SHIPS · ${ap.pronti} OF ${ap.quanti}` : altri < 4 ? 'LOADING THE ISLANDS' : 'READY');
-  if (mioPronto && pianteArrivate && nuvoleArrivate) { flottaPuoPartire(); if (saltoChiesto || !conTrailerVoluto) prontoAlVia(); }
+  if (mioPronto && nuvoleArrivate) { flottaPuoPartire(); if (saltoChiesto || !conTrailerVoluto) prontoAlVia(); }
 }
 // (16/12, caricamento) il via non aspetta più tutti gli aerei della flotta (7 MB): bastano il proprio aereo, le piante e le
 // nuvole. Gli altri arrivano mentre si guarda il menu; chi preme FLY prima del loro arrivo vede la barra (vedi conAerei)
@@ -1023,8 +1023,8 @@ scena.aereoPronto.then(() => { mioPronto = true; mostraCaricamento(); });
 // piantePronte e nuvolePronte si compiono anche se il file non arriva (restano le forme in codice): il via non resta mai spento
 scena.piantePronte.then(() => { pianteArrivate = true; mostraCaricamento(); });
 scena.nuvolePronte.then(() => { nuvoleArrivate = true; mostraCaricamento(); });
-Promise.race([Promise.all([scena.aereoPronto, scena.piantePronte, scena.nuvolePronte]), new Promise(r => setTimeout(r, ATTESA_AEREI_MS))]).then(() => { flottaPuoPartire(); if (!conTrailerVoluto) prontoAlVia(); });
-apertura.quandoSalta(() => { saltoChiesto = true; Promise.all([scena.aereoPronto, scena.piantePronte, scena.nuvolePronte]).then(() => { prontoAlVia(); apertura.pronto(false); }); });
+Promise.race([Promise.all([scena.aereoPronto, scena.nuvolePronte]), new Promise(r => setTimeout(r, ATTESA_AEREI_MS))]).then(() => { flottaPuoPartire(); if (!conTrailerVoluto) prontoAlVia(); });
+apertura.quandoSalta(() => { saltoChiesto = true; Promise.all([scena.aereoPronto, scena.nuvolePronte]).then(() => { prontoAlVia(); apertura.pronto(false); }); });
 // (9/12) l'apertura passa al trailer quando ci sono anche le navi e la musica del trailer; se dopo ATTESA_AEREI_MS
 // mancano ancora, si va dritti al menu (il trailer coi modelli in codice non sarebbe il trailer)
 const musicaTrailer = new Promise(r => { const f = () => (apertura.musicaArrivata() ? r() : setTimeout(f, 100)); f(); });

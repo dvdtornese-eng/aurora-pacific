@@ -417,6 +417,9 @@ export function anticipa(nomi) {
 let via;
 const attesaVia = new Promise(r => { via = r; });
 export const flottaPuoPartire = () => via();
+// piante e rilievi (2,4 MB) aspettano che siano arrivati gli aerei che servono per partire (o 20 s dopo il via): chi preme FLY
+// presto non li trova in coda davanti. Poi arrivano subito, durante il volo se serve
+export const dopoEssenziali = () => attesaVia.then(() => Promise.race([modelliPronti(ESSENZIALI), attendi(20000)]));
 // carica tutti i modelli; risponde con { nome: geometria } quando sono arrivati tutti (un file rotto resta fuori: si usa
 // quello in codice). Per averli uno alla volta, appena arrivano: ogniModello()
 export function caricaFlotta() {
