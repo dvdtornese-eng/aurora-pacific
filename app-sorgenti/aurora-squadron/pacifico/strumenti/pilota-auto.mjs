@@ -56,7 +56,7 @@ export function creaPilota(ab, segno = 1, op = {}) {
     const ob = s.mis ? s.mis.def.obiettivi.map(o => o.tipo) : [];
     const c = [];
     if (s.batterieCosta) for (const b of s.batterieCosta) if (b.vivo) c.push(b);
-    if (ob.includes('terra')) { for (const a of s.aTerra) if (a.vivo && a.squadra === GIAPPONE) c.push(a); for (const m of s.mezzi) if (m.vivo && m.squadra === GIAPPONE) c.push(m); }
+    if (ob.includes('terra') || ob.includes('aerei')) { for (const a of s.aTerra) if (a.vivo && a.squadra === GIAPPONE) c.push(a); if (ob.includes('terra')) for (const m of s.mezzi) if (m.vivo && m.squadra === GIAPPONE) c.push(m); }
     if (ob.includes('cannoni')) for (const g of s.contraerea) if (g.vivo) c.push(g);
     if (ob.includes('navi')) for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE) c.push(n);
     if (ob.includes('portaerei')) for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE && n.tipo === 0) c.push(n);
