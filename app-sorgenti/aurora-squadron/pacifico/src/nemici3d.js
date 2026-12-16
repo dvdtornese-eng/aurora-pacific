@@ -1691,7 +1691,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     for (const e of extra) { if (ng >= MAXNAUF) break; naufraghi.setMatrixAt(ng, e.m); naufraghi.setColorAt(ng++, e.c); }
     extra.length = 0;
-    ultimoNu = nu; umani.count = nu; matUmani.userData.tempo.value = tempo;
+    ultimoNu = nu; umani.count = nu; umani.visible = nu > 0; matUmani.userData.tempo.value = tempo;
     if (nu) { umani.instanceMatrix.needsUpdate = true; umani.instanceColor.needsUpdate = true; motoUmani.needsUpdate = true; }
     naufraghi.count = ng; naufraghi.instanceMatrix.needsUpdate = true; if (naufraghi.instanceColor) naufraghi.instanceColor.needsUpdate = true;
     bragia.count = nbragia; bragia.visible = nbragia > 0; bragia.instanceMatrix.needsUpdate = true;
