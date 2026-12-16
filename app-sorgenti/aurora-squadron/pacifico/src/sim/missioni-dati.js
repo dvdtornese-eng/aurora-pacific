@@ -162,7 +162,7 @@ function generaMissione(g) {
     m.attacco = true; m.scenario = g.scenario; m.ondate = g.zeri ? T.ondate.slice(0, 1) : []; m.primaOndata = 70;
     m.obiettivi = g.obiettivi; m.stelle = g.stelle;
   }
-  if (g.sommergibili) m.sommergibili = g.sommergibili;   // (regole 61)
+  if (g.sommergibili) m.sommergibili = g.sommergibili;   // (regole 66)
   return m;
 }
 

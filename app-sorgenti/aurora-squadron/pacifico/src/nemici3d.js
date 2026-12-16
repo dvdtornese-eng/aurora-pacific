@@ -680,7 +680,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   }
 
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
-  // ---- (16/12, regole 61) i sommergibili: scafo, torretta, periscopio con la sua scia, immersione e affondamento ----
+  // ---- (16/12, regole 66) i sommergibili: scafo, torretta, periscopio con la sua scia, immersione e affondamento ----
   const sommGr = new THREE.Group(); scena.add(sommGr);
   const sommMat = new THREE.MeshStandardMaterial({ color: 0x5a666a, roughness: 0.8, metalness: 0.15 });
   const sommMatPer = new THREE.MeshStandardMaterial({ color: 0x15191b, roughness: 0.5, metalness: 0.5 });
@@ -1520,7 +1520,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       } else if (l.tipo === 'bocca') {
         if (!lontano(l, 3500)) eff.esplodi(l.x, l.y, l.z, 0.35, false);   // (43) la bocca del pezzo grosso di una nave
       } else if (l.tipo === 'sommergibileAffondato') {
-        // (regole 61) lo scoppio, la colonna d'acqua e un secondo scoppio dopo un attimo
+        // (regole 66) lo scoppio, la colonna d'acqua e un secondo scoppio dopo un attimo
         if (!lontano(l, 7000)) { eff.esplodi(l.x, 2, l.z, 1.7, false); eff.colonna(l.x, l.z, 1.8); eff.colonna(l.x + l.fx * 25, l.z + l.fz * 25, 1.2); }
       } else if (l.tipo === 'bombaNave') {
         if (!lontano(l, 6000)) { eff.esplodi(l.x, l.y, l.z, 1.6, true); if (!sulPonte) eff.colonna(l.x, l.z, 0.8); }   // presa: sul ponte

@@ -238,7 +238,7 @@ function esplodi(s, x, y, z, R, danno) {
     s.eventi.push('centro');
     if (n.salute <= 0) affonda(s, n);
   }
-  if (s.sommergibili && s.sommergibili.length && colpisciSommergibili(s, x, y, z, R, danno, cala) === 2) r.nave = true;   // (regole 61)
+  if (s.sommergibili && s.sommergibili.length && colpisciSommergibili(s, x, y, z, R, danno, cala) === 2) r.nave = true;   // (regole 66)
   return r;
 }
 

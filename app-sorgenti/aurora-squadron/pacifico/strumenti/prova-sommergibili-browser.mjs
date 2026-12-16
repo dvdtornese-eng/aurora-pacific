@@ -1,4 +1,4 @@
-// Prova nel browser dei sommergibili (16/12, regole 61): in superficie, immersione, periscopio, bombe, affondamento. Foto in $FOTO.
+// Prova nel browser dei sommergibili (16/12, regole 66): in superficie, immersione, periscopio, bombe, affondamento. Foto in $FOTO.
 // (derivata da prova-affondamento-browser.mjs)
 // Prova nel browser dell'affondamento (16/12): si affonda una nave a forza e si fotografano i secondi dopo.
 //   node strumenti/prova-affondamento-browser.mjs   (foto in $FOTO, di base /tmp/affonda)
