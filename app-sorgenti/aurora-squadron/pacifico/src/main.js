@@ -1995,7 +1995,7 @@ function aggiornaHud() {
   // distanza): verso lo Zero più vicino se è entro 3 km; altrimenti verso il bersaglio a terra più vicino (la base).
   // Qui si decide solo dove sta (angolo e distanza); la disegna hud.js, come i segnali della radio.
   let vicino = null, dv = Infinity, frecciaDati = null, tipoV = '';
-  const cerca = (lista, tipo = 'ZERO') => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; tipoV = tipo; } } };
+  const cerca = (lista, tipo = 'ZERO') => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; tipoV = giapponese(s.aereo) && scena.tipoNemico ? scena.tipoNemico(t) || tipo : tipo; } } };
   cerca(s.zeri);
   // (6/12) nelle missioni anche i bombardieri e gli Zero che cacciano i B-17 (stanno nello stormo della battaglia)
   if (s.mis) cerca(s.stormo, 'BOMBER');

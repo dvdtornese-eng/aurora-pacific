@@ -24,7 +24,7 @@ C.cambiaProfilo('Prova', 'TORNY');
   for (const m of MISSIONI.filter(m => m.capitolo <= 2 || (m.capitolo === 3 && ['0','1','2','3'].includes(String(MISSIONI.filter(x => x.capitolo === 3).indexOf(m)))))) c.missioni[m.id] = { stelle: [1, 1, 0], volte: 1, riuscite: 1, tempo: 120, sfide: [0, 0] };
   c.fronte = { pen: [0, 45, 8, 0, 0, 0, 0, 0, 0, 0] };
   c.medaglie = { campagna: '2026-12-10', air: '2026-12-12', cuore: '2026-12-14' }; C.sostituisci(c, true); }
-const carrieraDi = id => { const c = C.leggi(); c.aereo = id; c.punti = 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
+const carrieraDi = id => { const c = C.leggi(); c.aereo = id; if (['a6m', 'jfight'].includes(id)) c.lato = 'giap'; if (process.env.ROTTA) c.rotta = process.env.ROTTA; c.punti = 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
 const REG = JSON.stringify({ v: VERSIONE_REGOLE, seme: 1, modalita: 'dogfight', righe: [[0, 0, 0, 10]], aereo: 'p51' });
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
@@ -80,7 +80,6 @@ for (const [nome, W, H, tocco] of FORMATI) {
   if (await p.evaluate(() => window.__volo.menu.aperto())) { await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(500); }
   await p.evaluate(() => window.__volo.menu.apri('campagna')); await p.waitForTimeout(900);
   await foto(p, nome, '1-campagna');
-  if (process.env.ROTTA) await p.evaluate(r => localStorage.setItem('aurora-pacifico:rotta-giap', r), process.env.ROTTA);
   await p.evaluate(() => window.__volo.menu.apri('fronte')); await p.waitForTimeout(900);
   await foto(p, nome, '2-fronte');
   await p.evaluate(() => { const f = document.querySelector('#fronte-foglio'); f.querySelector('.fronte-scheda').scrollIntoView(); });

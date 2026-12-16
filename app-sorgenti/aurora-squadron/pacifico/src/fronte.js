@@ -46,12 +46,7 @@ const STAZIONI = {
     ['CAPE YORK', 'The northern tip of Australia. Their last outer defences.'], ['AUSTRALIAN HOME WATERS', 'The last operation. The war is decided here.'],
   ].map(([nome, testo], i) => ({ k: i + 1, nome, testo, x: [50, 42, 62, 40, 58, 34, 60, 44, 64, 48][i], y: [8, 19, 30, 41, 52, 62, 72, 81, 89, 96][i] })),
 };
-const ROTTA_CHIAVE = 'aurora-pacifico:rotta-giap';
-export const rottaGiap = () => { try { return localStorage.getItem(ROTTA_CHIAVE) === 'australia' ? 'australia' : 'hawaii'; } catch { return 'hawaii'; } };
-export const scegliRotta = r => { try { localStorage.setItem(ROTTA_CHIAVE, r === 'australia' ? 'australia' : 'hawaii'); } catch { /* niente */ } };
-// le isole della carta: quelle americane, o le stazioni giapponesi (`giap`: il giocatore pilota un aereo giapponese)
-export const isoleDi = giap => (giap ? STAZIONI[rottaGiap()] : ISOLE);
-
+export const isoleDi = (giap, rotta) => (giap ? STAZIONI[rotta === 'australia' ? 'australia' : 'hawaii'] : ISOLE);
 export const pulisciFronte = d => {
   const pen = Array.isArray(d?.pen) ? d.pen : [];
   return { pen: Array.from({ length: N_ISOLE }, (_, i) => Math.max(0, Math.min(PEN_MAX, Math.floor(Number(pen[i])) || 0))) };
@@ -72,7 +67,7 @@ export function isola(c, k, meno = 0) {
 // tutte le isole, con lo stato: 'tenuta' (nostra), 'persa' (presa e riperduta), 'fronte' (la prossima da prendere), 'nemica'.
 // `linea` = quante isole di fila, da Midway, sono nostre: il fronte è subito dopo
 export function fronte(c) {
-  const v = isoleDi(giapponese(c.aereo)).map(i => ({ ...i, ...isola(c, i.k) }));
+  const v = isoleDi(giapponese(c.aereo), c.rotta).map(i => ({ ...i, ...isola(c, i.k) }));
   let linea = 0;
   while (linea < v.length && v[linea].tenuta) linea++;
   v.forEach((x, j) => { x.stato = x.tenuta ? 'tenuta' : x.persa ? 'persa' : j === linea ? 'fronte' : 'nemica'; });
@@ -128,8 +123,8 @@ const PRESA_GIAP = [
   'The first Hawaiian island is ours. Every plane they had is on the bottom or on the ramp.',
   'The war in the Pacific is decided where it counts. The fleet cheers until the men lose their voices.',
 ];
-export function cinegiornale(k, cambia, giap = false) {
-  const i = isoleDi(giap)[k - 1];
+export function cinegiornale(k, cambia, giap = false, rotta = '') {
+  const i = isoleDi(giap, rotta)[k - 1];
   if (!i) return null;
   if (cambia === 'persa') return { titolo: `${i.nome}: LOST`, testo: `The enemy counterattacked at dawn and took ${i.nome} back. Our units fell back to the sea. The front has moved.` };
   if (cambia === 'ripresa') return { titolo: `${i.nome}: RETAKEN`, testo: `Our flag is back on ${i.nome}. The counterattack broke on the beaches and the front holds again.` };

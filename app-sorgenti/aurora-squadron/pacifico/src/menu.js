@@ -21,7 +21,7 @@ import { amica, GIAPPONE } from './squadre.js';
 import { creaNavigazione } from './navigazione.js';
 import { SCHEDA } from './aerei/index.js';
 import {
-  GRADI, ASSO, gradoDi, leggi, contaVolo, VOLO_MINIMO, CATALOGO, AEREO, statoAereo, aereoScelto, scegliAereo,
+  GRADI, ASSO, gradoDi, leggi, contaVolo, VOLO_MINIMO, CATALOGO, AEREO, statoAereo, aereoScelto, scegliAereo, rottaGiap, scegliRotta,
   stelleDi, stelleTotali, STELLE_MAX, missioniDi, stelleCapitolo, capitoloAperto, missioneAperta, prossimaMissione,
   missioneDopo, TROFEI, trofeo, cambiaProfilo, esporta, daFile, sostituisci, FILE_MAX, ROMANI, SBLOCCA_TUTTO,
   vistaDaGiocatore, impostaVistaGiocatore, daOspite, inProva, TOP_MAX, giornoSfida,
@@ -29,7 +29,7 @@ import {
 } from './carriera.js';
 import { nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { GREGARI_CAPITOLO } from './sim/gregari.js';
-import { fronte as datiFronte, missioneConsigliata, PERSA_DA, isoleDi, rottaGiap, scegliRotta, cinegiornale } from './fronte.js';
+import { fronte as datiFronte, missioneConsigliata, PERSA_DA, isoleDi, cinegiornale } from './fronte.js';
 import { nastrino, medagliaSvg, FORME_INSEGNA } from './medaglie-svg.js';
 import { rigaNuovoPilota, collegaNuovoPilota } from './nuovo-pilota.js';
 import { alaGuadagnate } from './scuola.js';
@@ -1094,7 +1094,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <p class="m-testo">${esc(sel.testo)} ${esc(info)}</p>
         <dl class="fs-numeri"><div><dt>MISSIONS DONE</dt><dd>${sel.fatte}/${sel.n}</dd></div><div><dt>CONTROL</dt><dd>${sel.controllo}%</dd></div><div><dt>ENEMY PRESSURE</dt><dd>${sel.pen}</dd></div></dl>
         <span class="avanza fs-barra"><i data-v="${(sel.controllo / 100).toFixed(3)}"></i></span>
-        ${sel.stato === 'tenuta' ? (() => { const cg = cinegiornale(sel.k, 'presa', giap); return `<div class="cine"><small>PACIFIC NEWSREEL · ARCHIVE</small><b>${esc(cg.titolo)}</b><p>${esc(cg.testo)}</p></div>`; })() : ''}
+        ${sel.stato === 'tenuta' ? (() => { const cg = cinegiornale(sel.k, 'presa', giap, rottaGiap()); return `<div class="cine"><small>PACIFIC NEWSREEL · ARCHIVE</small><b>${esc(cg.titolo)}</b><p>${esc(cg.testo)}</p></div>`; })() : ''}
         <ul class="f-elenco">${elenco}</ul>
       </div>
       <div class="scelte"><button type="button" class="m-btn" data-ico="campagna" id="f-indietro">CAMPAIGN</button>${consigliata && missioneAperta(c, consigliata).aperto ? `<button type="button" class="m-btn vola" data-ico="elica" id="f-vola" data-base${pronto() ? '' : ' disabled'}>${sel.fatte === sel.n ? 'RETAKE ISLAND' : 'NEXT MISSION'}</button>` : ''}</div>`;
@@ -1277,8 +1277,8 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <p class="radiogramma"><small>WIRELESS · PRIORITY</small><span class="rg-testo">BASE TO ${esc(cs)}: ORDERS CAME THROUGH. YOU ARE PROMOTED TO ${nuovo.nome}, EFFECTIVE IMMEDIATELY. WELL DONE. OUT.</span></p></div>`;
     })() : '';
     const squadra = (r?.squadra || []).map(e => `<li class="${e.tipo}"><span><b>${esc(e.nome)}</b> ${e.tipo === 'caduto' ? 'was shot down and did not come back.' : e.tipo === 'ferito' ? 'was shot down, but bailed out and is back wounded.' : e.tipo === 'rinforzo' ? 'arrives as a reinforcement.' : e.tipo === 'perso' ? 'was wounded in the fall of the island.' : `is promoted to ${e.grado}.`}</span></li>`).join('');
-    const fr = r?.fronte, nomeIsola = fr ? isoleDi(giapponese(aereoScelto(leggi())))[fr.k - 1].nome : '';
-    const cg = fr && fr.cambia ? cinegiornale(fr.k, fr.cambia, giapponese(aereoScelto(leggi()))) : null;
+    const fr = r?.fronte, nomeIsola = fr ? isoleDi(giapponese(aereoScelto(leggi())), rottaGiap())[fr.k - 1].nome : '';
+    const cg = fr && fr.cambia ? cinegiornale(fr.k, fr.cambia, giapponese(aereoScelto(leggi())), rottaGiap()) : null;
     const notiziaFronte = !fr ? '' : fr.cambia === 'presa' ? `<b>${esc(nomeIsola)} is ours.</b> The front moves forward.`
       : fr.cambia === 'persa' ? `<b>Counterattack: ${esc(nomeIsola)} is lost.</b> The front falls back. Win a mission there to retake it.`
       : fr.cambia === 'ripresa' ? `<b>${esc(nomeIsola)} is retaken.</b> The front holds.`

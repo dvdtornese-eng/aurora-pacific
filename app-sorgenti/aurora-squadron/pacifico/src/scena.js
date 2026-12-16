@@ -1637,7 +1637,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     cambiaAereo, impostaLivrea, mostraBacheca,
     viste: VISTE, vistaInfo: nome => (VISTA[nome] || vv).info, renderer, lampi, sparo, scuoti, scossaScoppio, vibrazione, aiuto,
     // il bersaglio principale ({ dist, L, dentro, tipo, x, y, z } o null) e la vista dell'ultimo fotogramma (vedi disegna)
-    bersaglio: () => nemici.bersaglio(), vista: () => vista,
+    bersaglio: () => nemici.bersaglio(), tipoNemico: a => nemici.tipoNemico(a), vista: () => vista,
     // a che altezza dello schermo (0 in alto, 1 in basso) sta l'origine del proprio aereo visto da dietro in volo dritto:
     // la camera lo tiene lì (vedi CHASE_ARENA), la HUD ci tiene le frecce e i nomi lontani
     altezzaAereo: () => (partita.arena ? CHASE_ARENA : CHASE_LIBERO).altezza,
