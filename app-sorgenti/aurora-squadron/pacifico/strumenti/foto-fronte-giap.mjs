@@ -75,7 +75,7 @@ const foto = (p, nome, n) => p.screenshot({ path: `${OUT}/${nome}-${n}.png` });
 for (const [nome, W, H, tocco] of FORMATI) {
   console.log('---', nome);
   const p = await apri(W, H, tocco);
-  await p.evaluate(() => localStorage.setItem('aurora-pacifico:vista-giocatore', '1'));
+  if (!process.env.TUTTO_APERTO) await p.evaluate(() => localStorage.setItem('aurora-pacifico:vista-giocatore', '1'));   // TUTTO_APERTO=1: niente blocchi, per vedere i testi dell'aereo scelto
   await p.reload(); await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 }); await p.waitForTimeout(1500);
   if (await p.evaluate(() => window.__volo.menu.aperto())) { await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(500); }
   await p.evaluate(() => window.__volo.menu.apri('campagna')); await p.waitForTimeout(900);
@@ -88,6 +88,13 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.evaluate(() => document.querySelector('[data-isola="2"]').click()); await p.waitForTimeout(500);
   await p.evaluate(() => document.querySelector('#fronte-foglio .fronte-scheda').scrollIntoView());
   await foto(p, nome, '4-isola-persa');
+  // (regole 79) il libretto del pilota (gradi imperiali) e il briefing di una missione con i compagni giapponesi
+  await p.evaluate(() => window.__volo.menu.apri('pilota')); await p.waitForTimeout(900);
+  await foto(p, nome, '5-pilota');
+  await p.evaluate(() => { const f = document.querySelector('#pilota-foglio'); f.scrollTop = 600; }); await p.waitForTimeout(300);
+  await foto(p, nome, '6-pilota-gradi');
+  await p.evaluate(() => window.__volo.menu.apri('missione', { id: 'scramble' })); await p.waitForTimeout(900);
+  await foto(p, nome, '7-briefing');
   await p.context().close();
 }
 await b.close(); srv.close();

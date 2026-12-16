@@ -1204,7 +1204,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const prove = [['Complete the mission', s[0]], ...m.stelle.map((st, i) => [dalLato(testoStella(st)), s[i + 1]])];
     const puoi = a.aperto && pronto();
     $('missione-foglio').innerHTML = `
-      <span class="timbro" aria-hidden="true">ORDERS</span>
+      <span class="timbro" aria-hidden="true">${giapponese(aereoScelto(c)) ? 'IMPERIAL NAVY ORDERS' : 'ORDERS'}</span>
       <p class="m-cap">CHAPTER ${ROMANI[k.id - 1]} · ${k.nome} · MISSION ${n}</p>
       <p class="m-testo">${dalLato(m.testo)}</p>
       <div class="m-zona"><canvas id="m-zona-tela" aria-hidden="true"></canvas><span class="m-luogo"><small>AREA OF OPERATIONS</small>${m.zona.luogo}</span><b class="m-nord" aria-hidden="true">N</b></div>
@@ -1213,7 +1213,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <h3>STARS ${stelle(s)}</h3>
       <ul class="m-lista prove">${prove.map(([t, x]) => `<li class="${x ? 'si' : ''}">${STELLA}<span>${t}</span></li>`).join('')}</ul>
       ${GREGARI_CAPITOLO[m.capitolo] ? `<h3>YOUR WINGMEN</h3>
-      <ul class="squadra">${anteprimaSquadra(GREGARI_CAPITOLO[m.capitolo]).map((p, k) => `<li class="${p.s === 1 ? 'ferito' : ''}"><b>${esc(nomeCompagno(p))}</b><small>RED ${k ? 'THREE' : 'TWO'} · ${p.a} ${p.a === 1 ? 'kill' : 'kills'} · ${p.v} ${p.v === 1 ? 'flight' : 'flights'}${p.provisorio ? ' · new arrival' : ''}</small></li>`).join('')}</ul>` : ''}
+      <ul class="squadra">${anteprimaSquadra(GREGARI_CAPITOLO[m.capitolo]).map((p, k) => `<li class="${p.s === 1 ? 'ferito' : ''}"><b>${esc(nomeCompagno(p))}</b><small>${giapponese(aereoScelto(c)) ? 'SAKURA' : 'RED'} ${k ? 'THREE' : 'TWO'} · ${p.a} ${p.a === 1 ? 'kill' : 'kills'} · ${p.v} ${p.v === 1 ? 'flight' : 'flights'}${p.provisorio ? ' · new arrival' : ''}</small></li>`).join('')}</ul>` : ''}
       <h3>CHALLENGES <small>+100 points each, once</small></h3>
       <ul class="m-lista sfide">${sfideDi(m).map((f, i) => `<li class="${r?.sfide?.[i] ? 'si' : ''}">${SIGILLO}<span><b>${f.nome}</b> ${f.testo}</span></li>`).join('')}</ul>
       <dl class="m-info">

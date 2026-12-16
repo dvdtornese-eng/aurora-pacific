@@ -5,6 +5,8 @@
 // con i numeri veri di ogni missione. `applicaLato(si)` riscrive i testi in MISSIONI; con `false` rimette gli originali. Solo testi:
 // niente di ciò che si conta nella simulazione e nel registro cambia.
 import { MISSIONI, CAPITOLI } from './sim/missioni.js';
+import { vestiOnori } from './onori.js';
+import { vestiSquadriglia } from './squadriglia.js';
 
 const ORIG = new Map();
 // le dieci operazioni vissute dal Giappone (nome e testo): stessa campagna, vista dall'altra parte
@@ -74,6 +76,7 @@ function testoGiap(m, i, t) {
 }
 
 export function applicaLato(si) {
+  vestiOnori(si); vestiSquadriglia(si);   // (regole 79) gradi, livree e compagni della Marina imperiale
   for (const c of CAPITOLI) {
     if (!ORIG.has('cap' + c.id)) ORIG.set('cap' + c.id, { nome: c.nome, testo: c.testo });
     const o = ORIG.get('cap' + c.id), g = OPERAZIONI[c.id];
