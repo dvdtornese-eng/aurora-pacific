@@ -64,4 +64,19 @@ const incendia = () => { const s = nuovaPartita(1, 'dogfight'); s.difficile = 1;
   const sano = nuovaPartita(1, 'dogfight'); vola2(sano, 1, 8 | TASTO.SALTA);
   ok(!sano.salto, 'senza emergenza il tasto non fa niente');
 }
+// pilota col paracadute aperto: colpibile solo nelle difficoltà alte
+{
+  const scendi = diff => {
+    const b = diff ? 8 | 64 : 8, s = incendia(); s.salute = 10; s.pos[1] = 1500; vola2(s, 10, b); vola2(s, 1, b | TASTO.SALTA);
+    for (let i = 0; i < 6000 && !(s.salto && s.salto.aperto); i++) vola2(s, 1, b);
+    return s;
+  };
+  const d = scendi(1), f = scendi(0);
+  d.invulnerabileFino = 0; f.invulnerabileFino = 0;
+  ferisci(d, 5, 0); ferisci(f, 5, 0);
+  ok(d.salto.morto && d.salto.fine && d.salute === 0, 'difficile: un colpo sul pilota col paracadute aperto lo abbatte');
+  ok(!f.salto.morto && !f.salto.fine, 'facile: il pilota resta invulnerabile');
+  vola2(d, 200, 8 | 64);
+  ok(!d.salto && d.salute === 100, 'dopo il colpo ricompare in volo');
+}
 process.exit(errori ? 1 : 0);
