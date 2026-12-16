@@ -103,7 +103,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
     if (!attivo) return;
     attivo = false; clearInterval(digita); clearTimeout(radioRiga.t);
     try { regia.ferma(); } catch { /* già ferma */ }
-    scena.nascondiLso(false); scena.navettaLso(null); cat = null;
+    scena.nascondiLso(false); scena.navettaLso(null); scena.comparse(null); cat = null;
     regia = null;
     radice.hidden = true; radice.classList.remove('dentro'); pannello.classList.remove('dentro', 'esce'); radioEl.hidden = true;
     document.body.classList.remove('filmato');

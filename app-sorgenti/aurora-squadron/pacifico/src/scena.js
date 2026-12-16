@@ -47,6 +47,7 @@ import { creaScogli } from './grafica/scogli.js';
 import { creaRelitti } from './grafica/relitti.js';
 import { creaTraffico } from './grafica/traffico-basi.js';
 import { creaMeccanici } from './grafica/meccanici-basi.js';
+import { creaComparse } from './grafica/comparse.js';
 import { creaSegniGuerra } from './grafica/segni-guerra.js';
 import { creaRilievi, cima } from './grafica/rilievi.js';
 import { RILIEVI } from './sim/rilievi.js';
@@ -681,6 +682,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const paracadute = creaParacadute(scena);   // (16/12) il pilota lanciato dall'aereo perso
   const olioTela = document.getElementById('olio'), olio = olioTela ? creaOlio(olioTela) : null;
   const rullaggio = creaRullaggio(effetti, scena);   // (16/12, regole 32) l'aereo a terra: assetto, fumo e segni delle gomme
+  const comparse = creaComparse(scena);   // (16/12) le persone che il filmato mette in scena (saluti, corse)
   const lso = creaLso(scena, partita.terreno);       // (16/12, regole 36) i cavi, la palla e il segnalatore del ponte della portaerei
   const nemici = creaNemici3d(scena, partita, effetti, q, lume, riflessi, (gruppo, texture = true) => {
     if (texture) gruppo.traverse(o => { for (const m of [].concat(o.material || [])) for (const t of [m.map, m.normalMap]) if (t) renderer.initTexture(t); });
@@ -963,7 +965,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     aereo.gruppo.position.copy(p);
     aereo.gruppo.quaternion.copy(q0);
     rullaggio.posa(aereo.gruppo, s, p, q0, dt);
-    lso.aggiorna(s, camera, tempo, meteo.stato().buio);
+    lso.aggiorna(s, camera, tempo, meteo.stato().buio); comparse.aggiorna(tempo);
     // (16/12) catapulta: il vapore esce dalla guida dietro la navetta, ogni 0,05 s (solo grafica)
     const cat = lso.catapulta && lso.catapulta(s);
     if (cat && tempo - vapCata > 0.05) {
@@ -1645,6 +1647,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     scalaAereo: () => scalaChase,
     // l'elenco dei segnali della radio (hud.js): gli anelli sullo schermo li disegnano i segni, sotto lo stencil
     segnali: elenco => nemici.segnali(elenco),
+    comparse: lista => comparse.imposta(lista),
     nascondiLso: si => lso.nascondi && lso.nascondi(si),
     navettaLso: (a, d, k) => lso.navetta && lso.navetta(a, d, k),
     meteo: () => meteo.stato(), tuono: () => meteo.tuono(partita.passo / 60), impostaMeteo: (seme, prova) => meteo.reimposta(seme, prova), fulmineOra: meteo.fulmineOra };

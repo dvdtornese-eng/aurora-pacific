@@ -189,6 +189,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     out[0] = x; out[1] = y; out[2] = z;
     return out;
   }
+  let comparseOn = false;
   const p0 = [0, 0, 0], p1 = [0, 0, 0];
   // muso e velocità dalla derivata del percorso; la virata (bancata) dal giro della rotta: φ = atan(V ω / g), come un
   // aereo vero in virata corretta, più il rollio scritto nel copione (tonneau, rovesciamenti)
@@ -796,6 +797,21 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
       const o = at.d.pilota ? at.d.pilota(tau, A) : null;
       at.ogg.pilota = !o ? null : { ...(Array.isArray(o.guarda) ? { verso: o.guarda } : o.guarda ? { guarda: inq.attori[o.guarda].ogg } : {}), gesto: o.gesto ? { nome: o.gesto[0], u: o.gesto[1] } : null, parla: !!o.parla };
       if (at === inq.eroe) set.pilota = at.ogg.pilota;
+    }
+    // (16/12) le comparse del filmato (grafica/comparse.js): inq.d.comparse(tau, A) torna [{ a, s, h, verso: [avanti, destra], moto, fase, colore, scala, suolo }]
+    // nel riferimento dell'inquadratura; qui diventano posizioni e direzioni nel mondo
+    if (scena.comparse) {
+      if (inq.d.comparse) {
+        const o = inq.rif(tau, oTmp), lista = [];
+        for (const c of inq.d.comparse(tau, A)) {
+          if (!c) continue;
+          aMondo(o, c.a, c.s, c.h || 0, pS);
+          if (c.suolo) pS[1] = quotaSolida(set.terreno, pS[0], pS[2]) + (c.h || 0);
+          const vx = o.dx * c.verso[0] + o.sx * c.verso[1], vz = o.dz * c.verso[0] + o.sz * c.verso[1];
+          lista.push({ x: pS[0], y: pS[1], z: pS[2], ry: Math.atan2(-vx, -vz), moto: c.moto, fase: c.fase, colore: c.colore, scala: c.scala });
+        }
+        scena.comparse(lista); comparseOn = true;
+      } else if (comparseOn) { scena.comparse(null); comparseOn = false; }
     }
     // negli elenchi della battaglia solo chi è presente (chi esce di scena sparisce, chi rientra torna: vedi presenza)
     set.zeri.length = 0; set.stormo.length = 0;
