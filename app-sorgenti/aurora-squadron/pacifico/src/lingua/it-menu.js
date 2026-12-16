@@ -339,4 +339,9 @@ export default {
   "Promoted to {}.": "Promosso a {}.",
   "Trophy: {}.": "Trofeo: {}.",
   "Medal: {}.": "Medaglia: {}.",
+  "DAILY CHALLENGE": "SFIDA DEL GIORNO",
+  "FOCUS BLUR": "SFOCATURA",
+  "YOUR WINGMEN": "I TUOI GREGARI",
+  "No pages yet. Fly a mission and the first one writes itself.": "Ancora nessuna pagina. Vola una missione e la prima si scrive da sola.",
+  "No wingmen yet. They join you on the first mission with a flight.": "Ancora nessun gregario. Si uniscono a te nella prima missione con una formazione.",
 };

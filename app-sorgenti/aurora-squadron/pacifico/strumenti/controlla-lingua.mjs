@@ -67,6 +67,8 @@ const leggiLetterali = (file, solo) => {
   }
 };
 leggiLetterali('fronte.js'); leggiLetterali('cinegiornale.js'); leggiLetterali('main.js', /^'[A-Z][A-Z0-9 !?,.'()-]+'$/);
+// i consigli del primo volo (consigli.js): frasi in maiuscolo, anche con «·» e punti interrogativi
+if (fs.existsSync(path.join(PAC, 'src/consigli.js'))) for (const m of fs.readFileSync(path.join(PAC, 'src/consigli.js'), 'utf8').matchAll(/'((?:[^'\\\n]|\\.){10,})'/g)) { const v = m[1].replace(/\\'/g, "'"); if (/^[A-Z0-9][A-Z0-9 ,.!?:·'()\/-]+$/.test(v) && v.includes(' ')) guarda(v, 'consigli.js'); }
 const TUTTO = process.argv.includes('--tutto');
 for (const l of LING) {
   const c = compila(DIZ[l]); esatte = c.e; modelli = c.m;

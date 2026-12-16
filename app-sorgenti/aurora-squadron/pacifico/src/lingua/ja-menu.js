@@ -339,4 +339,9 @@ export default {
   "Promoted to {}.": "{}に昇進。",
   "Trophy: {}.": "トロフィー：{}。",
   "Medal: {}.": "勲章：{}。",
+  "DAILY CHALLENGE": "デイリーチャレンジ",
+  "FOCUS BLUR": "被写界深度ぼかし",
+  "YOUR WINGMEN": "君の僚機",
+  "No pages yet. Fly a mission and the first one writes itself.": "まだページはありません。任務を飛べば、最初の1ページが自然に書かれます。",
+  "No wingmen yet. They join you on the first mission with a flight.": "まだ僚機はいません。編隊のある最初の任務で合流します。",
 };
