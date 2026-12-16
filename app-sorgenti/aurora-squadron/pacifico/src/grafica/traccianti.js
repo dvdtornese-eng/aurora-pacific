@@ -30,6 +30,7 @@ export function geometriaScia() {
 // (5/12, Davide: «gli spari sono diventati un po' troppo arancioni… rendilo più giallino come prima») la coda era calda
 // (fino a 200,180,160): moltiplicata per un giallo pieno diventava ambra, arancione senza post-produzione. Ora la coda
 // sfuma solo in trasparenza e il colore resta quello del colpo dalla punta alla fine.
+// (16/12) contro il cielo chiaro il filo arancio sui bordi è un po' più saturo e scuro (alone caldo attorno al nucleo bianco): si legge anche di giorno.
 // (15/12, giro 3: «traccianti più luminosi, nucleo bianco e bordo arancio») In larghezza tre fasce: il nucleo bianco al
 // centro (40-60%), poi giallo chiaro, e un filo arancio chiaro sui bordi; le tinte dei colpi sono più bianche (vedi ARMI
 // in scena.js). Il nucleo bianco può brillare di più senza che il bagliore lo faccia arancio (vedi LUME_SCIA): l'arancio
@@ -38,7 +39,7 @@ export function textureScia() {
   const cv = document.createElement('canvas'); cv.width = 32; cv.height = 128;
   const g = cv.getContext('2d');
   const colore = g.createLinearGradient(0, 0, 32, 0);
-  for (const [t, c] of [[0, '255,176,92'], [0.24, '255,192,110'], [0.34, '255,232,160'], [0.42, '255,252,236'], [0.58, '255,252,236'], [0.66, '255,232,160'], [0.76, '255,192,110'], [1, '255,176,92']]) colore.addColorStop(t, `rgb(${c})`);
+  for (const [t, c] of [[0, '232,128,48'], [0.24, '244,158,66'], [0.34, '255,222,140'], [0.42, '255,252,236'], [0.58, '255,252,236'], [0.66, '255,222,140'], [0.76, '244,158,66'], [1, '232,128,48']]) colore.addColorStop(t, `rgb(${c})`);
   g.fillStyle = colore; g.fillRect(0, 0, 32, 128);
   g.globalCompositeOperation = 'destination-in';
   const lungo = g.createLinearGradient(0, 0, 0, 128);
