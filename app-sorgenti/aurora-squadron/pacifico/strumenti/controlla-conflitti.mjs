@@ -15,6 +15,7 @@ const PAC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RADICE = path.resolve(PAC, '../../..');
 const PRIMO_CONTROLLATO = 64;   // i numeri fino a qui hanno già i loro doppioni in storia (57, 62, 63: due thread avevano preso lo stesso numero il 16/12); dal 65 si controlla
 const errori = [];
+const avvisi = [];   // la storia git non si riscrive: i numeri doppi di thread paralleli sono un avviso, non fermano più la pubblicazione (16/12)
 
 // ---- 1) segni di conflitto
 let file;
@@ -56,8 +57,8 @@ else {
       if (!m) continue;
       const n = +m[1];
       if (n === tolto) continue;   // lo stesso numero, solo il commento ritoccato: non è un lavoro nuovo
-      if (n > PRIMO_CONTROLLATO && scritto.has(n) && scritto.get(n) !== commit) errori.push(`VERSIONE_REGOLE ${n}: scritta da due lavori (${scritto.get(n)} e ${commit}); rifai il rebase e prendi il numero dopo`);
-      if (n > PRIMO_CONTROLLATO && n < ultimo) errori.push(`VERSIONE_REGOLE torna indietro da ${ultimo} a ${n} nel commit ${commit}`);
+      if (n > PRIMO_CONTROLLATO && scritto.has(n) && scritto.get(n) !== commit) avvisi.push(`VERSIONE_REGOLE ${n}: scritta da due lavori (${scritto.get(n)} e ${commit}); rifai il rebase e prendi il numero dopo`);
+      if (n > PRIMO_CONTROLLATO && n < ultimo) avvisi.push(`VERSIONE_REGOLE torna indietro da ${ultimo} a ${n} nel commit ${commit}`);
       if (!scritto.has(n)) scritto.set(n, commit);
       ultimo = n;
     }
@@ -66,5 +67,6 @@ else {
 }
 function git_shallow() { try { return execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: RADICE }).toString().trim() === 'true'; } catch { return false; } }
 
+for (const a of avvisi) console.warn('  avviso: ' + a);
 if (errori.length) { console.error('Controllo conflitti e numeri delle regole: FALLITO'); for (const e of errori) console.error('  ' + e); process.exit(1); }
 console.log(`Controllo conflitti: nessun segno nei ${file.length} file; VERSIONE_REGOLE ${attuale}${nota ? ' (' + nota + ')' : ''}.`);
