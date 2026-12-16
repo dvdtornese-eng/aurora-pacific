@@ -302,7 +302,7 @@ export function creaHud(canvas, scena) {
     return { ...r, x: w - r.x };
   }
   function posFrecciaBase(w, h, ang, memoria) {
-    const piccolo = Math.min(w, h) < 500, q = piccolo ? 34 : 46;
+    const piccolo = Math.min(w, h) < 500, q = piccolo ? 38 : 46;
     const cima = h - (piccolo ? 12 : 18) - q * 2.08;   // il bordo d'ottone in cima ai tre quadranti (vedi disegna)
     const c = Math.cos(ang), sn = Math.sin(ang), cy = 0.40 * h;
     // sul telefono a destra ci sono i pulsanti (210 px): l'ovale si stringe; sul computer arriva quasi al bordo
@@ -379,13 +379,13 @@ export function creaHud(canvas, scena) {
     grad.addColorStop(0, '#e2c58f'); grad.addColorStop(1, OTTONE_SCURO);
     g.beginPath(); g.arc(cx, cy, r * 1.08, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
     g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = QUADRANTE; g.fill();
-    g.fillStyle = 'rgba(239,228,196,.55)'; g.font = `${Math.round(r * 0.17)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(239,228,196,.55)'; g.font = `${Math.round(r * 0.2)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(titolo, cx, cy - r * 0.42);
   }
   // tacche su un arco da a0 a a1 (radianti, 0 = in alto, senso orario), n intervalli, numeri ogni `ogni`
   function tacche(cx, cy, r, a0, a1, n, ogni, etichetta) {
     g.strokeStyle = CREMA; g.fillStyle = CREMA;
-    g.font = `bold ${Math.round(r * 0.2)}px ${FONT}`;
+    g.font = `bold ${Math.round(r * 0.23)}px ${FONT}`;
     for (let i = 0; i <= n; i++) {
       const a = a0 + (a1 - a0) * i / n, grande = i % ogni === 0;
       const s = Math.sin(a), c = -Math.cos(a);
@@ -1022,7 +1022,7 @@ export function creaHud(canvas, scena) {
     const { r, mx, my } = posMappa(w, h);
     mappa(s, mx, my, r, F);
     // gli strumenti in basso al centro
-    const q = piccolo ? 34 : 46, gap = q * 2 + (piccolo ? 12 : 18), by = h - q - (piccolo ? 12 : 18);
+    const q = piccolo ? 38 : 46, gap = q * 2 + (piccolo ? 12 : 18), by = h - q - (piccolo ? 12 : 18);
     velocita(w / 2 - gap, by, q, s.vel * 3.6);
     bussola(w / 2, by, q, prua);
     altimetro(w / 2 + gap, by, q, quota);
