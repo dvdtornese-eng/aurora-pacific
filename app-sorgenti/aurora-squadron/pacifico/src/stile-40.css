@@ -447,3 +447,12 @@ body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition
   .angolo.dx .tondo{width:36px;height:36px;margin-left:5px}
   #carico{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
 }
+
+/* ---- (16/12) la carta tattica: il tocco trasparente sopra la minimappa ---- */
+#mappa-tocco{position:absolute;pointer-events:auto;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mappa-tocco:focus-visible{outline:2px solid var(--ambra);outline-offset:3px}
+body:not(.in-volo) #mappa-tocco{pointer-events:none}
+
+/* carta tattica grande (16/12): il consiglio e, in orizzontale, la chat della radio le lasciano il posto */
+body.carta-grande #consiglio{opacity:0;pointer-events:none}
+@media (orientation:landscape){body.carta-grande #radio{opacity:0}}

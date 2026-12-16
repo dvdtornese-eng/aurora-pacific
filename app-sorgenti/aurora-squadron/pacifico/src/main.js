@@ -1328,6 +1328,8 @@ window.addEventListener('keydown', e => {
   // V la prossima visuale, C quella prima (Shift è BOOST: Shift+V cambiava visuale col turbo acceso)
   else if ((e.code === 'KeyV' || e.code === 'KeyC') && !e.repeat) cambiaVisuale(e.code === 'KeyV' ? 1 : -1);
   else if (e.code === 'KeyF' && !e.repeat) schermoIntero();
+  // N: la carta tattica (la minimappa ingrandita, con il vento)
+  else if (e.code === 'KeyN' && !e.repeat && modo === 'volo' && !e.ctrlKey && !e.metaKey && !e.altKey) commutaCartaTattica();
   // M: musica accesa o spenta, in volo e nei menu. Su un elenco a discesa M sceglierebbe la voce che comincia con M
   // (Medium della qualità, che ricarica il gioco): lì il tasto fa solo la musica
   else if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.target.closest?.('select')) e.preventDefault(); cambiaMusica(); }
@@ -1880,8 +1882,20 @@ function messaggio(t, durata = 2.5) {
 }
 function messaggioVista(t, durata) { vistaFino = tempo + durata; scriviMessaggio(t, durata); }
 
+// (16/12) la carta tattica: il pulsante trasparente sopra la minimappa (si sposta quando la mappa cambia misura)
+const mappaTocco = $('mappa-tocco');
+let mappaChiave = '';
+function posaMappaTocco() {
+  const q = strumenti.riquadroMappa(), k = `${q.x}|${q.y}|${q.d}`;
+  if (k === mappaChiave) return;
+  mappaChiave = k;
+  mappaTocco.style.left = `${q.x}px`; mappaTocco.style.top = `${q.y}px`; mappaTocco.style.width = mappaTocco.style.height = `${q.d}px`;
+}
+function commutaCartaTattica() { document.body.classList.toggle('carta-grande', strumenti.commutaMappa()); ridisegna = 2; mappaChiave = ''; }
+mappaTocco.addEventListener('click', commutaCartaTattica);
 function aggiornaHud() {
   if (modo === 'menu') return;
+  posaMappaTocco();
   const s = partita;
   scrivi('zeri', `${s.abbattuti + (s.abbattutiGregari | 0)}/${s.zeriTotali}`);
   scrivi('terra', `${s.distruttiTerra}/${s.terraTotale}`);

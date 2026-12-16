@@ -77,6 +77,9 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.waitForTimeout(1200);
   await foto(p, nome, process.env.ETICHETTA || 'hud');
   // un nemico fuori vista: l'aereo gira di 90° e la freccia di bordo con tipo e distanza si accende
+  await p.evaluate(() => document.getElementById('mappa-tocco').click()); await p.waitForTimeout(900);
+  await foto(p, nome, (process.env.ETICHETTA || 'hud') + '-mappa');
+  await p.evaluate(() => document.getElementById('mappa-tocco').click());
   await p.evaluate(() => { const s = window.__volo.partita(); const c = Math.SQRT1_2; s.q = [c, 0, c, 0]; s.qv = s.q.slice(); s.dir = [-1, 0, 0]; s.invulnerabileFino = 1e9; const z = s.zeri.find(z => z.vivo) || s.stormo.find(z => z.vivo); if (z) { z.x = s.pos[0] + 900; z.y = s.pos[1]; z.z = s.pos[2] + 300; } });
   await p.waitForTimeout(1500);
   await foto(p, nome, (process.env.ETICHETTA || 'hud') + '-freccia');
