@@ -26,7 +26,7 @@ const A_MANO = [
     zona: { cx: -2800, cz: -3400, luogo: 'NORTH LAGOON' },
     testo: 'Three B-17s are circling over the lagoon, waiting for the strike order. Keep the Zeros off them.',
     ondate: [2], primaOndata: 30,
-    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 25, tipo: 'caccia', n: 2 }, { a: 75, tipo: 'caccia', n: 2 }, { a: 120, tipo: 'caccia', n: 3 }],
+    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 20, tipo: 'caccia', n: 3 }, { a: 70, tipo: 'caccia', n: 2 }, { a: 115, tipo: 'caccia', n: 3 }],
     obiettivi: [{ tipo: 'scorta', vivi: 1 }],
     stelle: [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 7 }],
   },
@@ -135,7 +135,7 @@ function generaMissione(g) {
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'bombardieri', n: T.inc[0] }];
   } else if (g.tipo === 'scorta') {
     m.ondate = [2]; m.primaOndata = 30;
-    const nc = Math.max(2, Math.ceil(T.caccia * 0.5));   // (regole 78) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
+    const nc = Math.max(2, Math.ceil(T.caccia * 0.67));   // (regole 81) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
     m.eventi = [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 25, tipo: 'caccia', n: nc }, { a: 75, tipo: 'caccia', n: nc }, { a: 120, tipo: 'caccia', n: nc }];
     m.obiettivi = [{ tipo: 'scorta', vivi: 1 }];
     m.stelle = [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 2 + 3 * nc - 1 }];
