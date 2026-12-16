@@ -325,3 +325,4 @@ Non è un parere legale.
 - 16/12 Scorte che intercettano (minacciaFormazione.int in battaglia.js, BATTAGLIA.difesa.intercettori 2): provato in sim (69 colpi veri di scorta in 85 s, bot dietro la formazione). Colpi totali al bot invariati (21): la taratura del danno e' da fare giocando [DA VERIFICARE]. 21 frasi radio non tradotte (avviso lingua).
 - 16/12 regole 92: navi nemiche più furbe sotto attacco aereo (virata stretta, cortina di fumo, flak concentrata sul picchiatore); numeri miei [DA VERIFICARE]
 - 16/12 regole 98: comandante di flotta nemico (navi si stringono attorno alla portaerei); foto cortina strumenti/foto-cortina-browser.mjs; il TBF non lancia siluri (nessun siluro del giocatore) [DA VERIFICARE]
+- 16/12 siluro Mk 13 del TBF (carico mk13, tasto bomba, s.mk13, navi pettinano la scia); numeri miei [DA VERIFICARE]; carico appeso mostra una bomba al posto del siluro

@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const MAX = { bomba: 24, grappolo: 12, bombetta: 160, razzo: 16, siluro: 12 };
-const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3 };
+const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3, SILURO: 4 };
 // misure in metri: lunghezza e larghezza del corpo (la geometria è alta 1 e larga 1, la matrice la scala)
 // (16/12, proporzioni d'epoca) sotto l'ala sono grandi come in volo: bomba da 500 lb (circa 1,5 m, 0,36 m di diametro, un po'
 // ingrandita per vedersi), razzo HVAR da 5 pollici (1,8 m, accorciato a 1,25 per stare nella corda dell'ala; 0,13 m): prima erano il doppio e coprivano l'ala
@@ -230,7 +230,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     if (p) return p;
     p = { ox: 0, oy: 0, oz: 0, t: 0, nuovo: true };
     partenze.set(o, p);
-    const lista = carico.gruppo && carico.mat && (o.t === TIPO.BOMBA ? carico.mat.b : o.t === TIPO.GRAPPOLO ? carico.mat.g : o.t === TIPO.RAZZO ? carico.mat.r : null);
+    const lista = carico.gruppo && carico.mat && ((o.t === TIPO.BOMBA || o.t === TIPO.SILURO) ? carico.mat.b : o.t === TIPO.GRAPPOLO ? carico.mat.g : o.t === TIPO.RAZZO ? carico.mat.r : null);
     if (o.pz === undefined || !lista) return p;
     let k = o.pz;
     if (o.t === TIPO.RAZZO) {   // il lato: se l'asse x dell'aereo guarda a sinistra della salva, i due razzi si scambiano
@@ -266,6 +266,10 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
         if (ng >= MAX.grappolo) continue;
         const p = partenza(o), f = dolce(p.t); p.t += dt;
         stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.grappolo, p.t < 2.5 ? 0.17 * Math.exp(-p.t * 2.2) * Math.cos(p.t * 6.5) : 0); imGrappolo.setMatrixAt(ng++, m);
+      } else if (o.t === TIPO.SILURO) {   // (99) il siluro Mk 13 che cade dal TBF
+        if (ns >= MAX.siluro) continue;
+        const p = partenza(o), f = dolce(p.t); p.t += dt;
+        stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.siluro); imSiluro.setMatrixAt(ns++, m);
       } else if (o.t === TIPO.BOMBETTA) {
         if (nbt >= MAX.bombetta) continue;
         stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.bombetta); imBombetta.setMatrixAt(nbt++, m);
@@ -290,6 +294,13 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     const SI = s && s.siluri;
     if (SI) for (let i = 0; i < SI.length && ns < MAX.siluro; i++) {
       const q = SI[i];
+      stendi(q.x, 0.35, q.z, q.vx, 0, q.vz, MISURE.siluro); imSiluro.setMatrixAt(ns++, m);
+      if (dt > 0) effetti.nastro(q, q.x - q.vx * 0.2, 0.2, q.z - q.vz * 0.2, 'siluro');
+    }
+    // (99) i siluri del giocatore (partita.mk13), gli stessi corpo e scia
+    const MK = s && s.mk13;
+    if (MK) for (let i = 0; i < MK.length && ns < MAX.siluro; i++) {
+      const q = MK[i];
       stendi(q.x, 0.35, q.z, q.vx, 0, q.vz, MISURE.siluro); imSiluro.setMatrixAt(ns++, m);
       if (dt > 0) effetti.nastro(q, q.x - q.vx * 0.2, 0.2, q.z - q.vz * 0.2, 'siluro');
     }
