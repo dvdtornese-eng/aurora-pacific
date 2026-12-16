@@ -114,6 +114,8 @@ async function premi(testo, nome) {
   if (!q) { console.log('NON TROVO', testo); return false; }
   await p.touchscreen.tap(q[0], q[1]); tocchi++; await p.waitForTimeout(1500); await foto(nome); await dirai(`dopo ${testo}`); return true;
 }
+{ const fine = p.waitForFunction(() => [...document.querySelectorAll('button')].some(e => /NOT NOW/.test(e.textContent) && e.getBoundingClientRect().width), null, { timeout: 120000 }); let k = 0, finito = false; fine.then(() => { finito = true; });
+  while (!finito && k < 40) { await Promise.race([p.waitForTimeout(3000), fine]); if (finito) break; await foto('apertura' + k++); console.log(`apertura t=${((Date.now() - t0) / 1000).toFixed(0)}s`, await p.evaluate(() => document.body.className.split(' ').filter(c => /^ap-/.test(c)).join(','))); } }
 await p.waitForFunction(() => [...document.querySelectorAll('button')].some(e => /NOT NOW/.test(e.textContent) && e.getBoundingClientRect().width), null, { timeout: 120000 });
 await dirai('trailer finito, offerta'); await foto('offerta');
 await premi('NOT NOW', 'dopo-notnow');
