@@ -173,7 +173,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 26000);
 
   // luci: sole del mattino e luce diffusa del cielo
-  const BAGLIORE = new THREE.Color('#ff9a45');
+  const BAGLIORE = new THREE.Color('#ff9a45'), puntoCaldo = new THREE.Vector3(), LATTE = new THREE.Color('#d9dde2');
   const luceCielo = new THREE.HemisphereLight('#dcecf7', '#8a8a6a', 1.25);
   scena.add(luceCielo);
   const sole = new THREE.DirectionalLight(COL.sole, 2.6);
@@ -1338,10 +1338,30 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       nebbiaNube += (Math.min(0.85, dentro * 1.6) - nebbiaNube) * (1 - Math.exp(-dt * 6));
       const o = nebbiaNube < 0.01 ? '0' : nebbiaNube.toFixed(2);
       if (o !== ultimaNube) { nube.style.opacity = o; ultimaNube = o; }
+      // (16/12) dentro la nuvola anche il mondo si fa latte: la nebbia si infittisce e vira al bianco-grigio (il meteo la
+      // riscrive a ogni fotogramma, quindi si somma qui e non si accumula). Il mare e le isole sotto spariscono nel bianco
+      if (nebbiaNube > 0.02) {
+        scena.fog.density = comuni.nebbiaDens.value = scena.fog.density + nebbiaNube * 0.004;
+        scena.fog.color.lerp(LATTE, nebbiaNube * 0.8); foschia.lerp(LATTE, nebbiaNube * 0.8);
+      }
     }
 
     // in risparmio l'ombra si ridisegna a fotogrammi alterni (ogni tre al livello più basso)
     if (q.ombre && risparmio) renderer.shadowMap.needsUpdate = contaOmbra++ % (risparmio >= 3 ? 3 : 2) === 0;
+    if (schermo && schermo.calore) {   // l'aria che trema sopra fuochi e scoppi vicini (max 4, i più vicini davanti alla camera)
+      const lista = [];
+      if (!cine.attiva) for (const c of effetti.caldi) {
+        if (lista.length >= 4) break;
+        puntoCaldo.set(c.x, c.y, c.z).sub(camera.position);
+        const dist = puntoCaldo.length();
+        if (dist > 450 || dist < 5) continue;
+        puntoCaldo.set(c.x, c.y, c.z).project(camera);
+        if (puntoCaldo.z > 1 || Math.abs(puntoCaldo.x) > 1.3 || Math.abs(puntoCaldo.y) > 1.3) continue;
+        const r = Math.min(0.5, c.r / (dist * Math.tan(camera.fov * Math.PI / 360) * 2));
+        lista.push({ x: puntoCaldo.x * 0.5 + 0.5, y: puntoCaldo.y * 0.5 + 0.5, r, f: Math.min(1, 1.2 - c.t / c.vita) * Math.min(1, 150 / dist) });
+      }
+      schermo.calore(lista);
+    }
     if (schermo) schermo.disegna(dt); else renderer.render(scena, camera);
     // (16/12 sera) i segni 3D della scuola di volo, sopra l'immagine finita (scuola-segni.js)
     if (datiSegni) {
