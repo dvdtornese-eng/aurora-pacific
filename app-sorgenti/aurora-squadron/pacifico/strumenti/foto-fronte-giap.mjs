@@ -93,6 +93,8 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await foto(p, nome, '5-pilota');
   await p.evaluate(() => { const f = document.querySelector('#pilota-foglio'); f.scrollTop = 600; }); await p.waitForTimeout(300);
   await foto(p, nome, '6-pilota-gradi');
+  await p.evaluate(() => window.__volo.menu.apri('pilota', { scheda: 'medaglie' })); await p.waitForTimeout(900);
+  await foto(p, nome, '6b-medaglie');
   await p.evaluate(() => window.__volo.menu.apri('missione', { id: 'scramble' })); await p.waitForTimeout(900);
   await foto(p, nome, '7-briefing');
   await p.context().close();
