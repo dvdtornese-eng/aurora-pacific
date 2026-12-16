@@ -194,6 +194,16 @@ const ruote = 1.5;
     await p.waitForTimeout(k ? 2500 : 4000); await foto('prua-mare-' + (k + 1));
   }
   await p.evaluate(() => window.__scena.cinepresa(null));
+  // (16/12) la scia di poppa, le onde lungo la fiancata e la scorta in formazione: tre viste dall'alto e da lontano, con la cinepresa libera
+  for (const [n, X, Z, q, tX, tZ, fov] of [['scia-poppa', 90, 420, 130, 0, 330, 60], ['fiancata', 150, -20, 45, 20, -20, 55], ['scorta-formazione', 2200, 1800, 900, 0, 0, 70], ['scorta-vicina', 1500, -900, 120, 950, -250, 55]]) {
+    await p.evaluate(a => {
+      const [X, Z, q, tX, tZ, fov] = a, S = window.__scena, N = S.nave(), c = Math.cos(N.psi), s = Math.sin(N.psi), al = (x, z) => [N.x + x * c + z * s, N.z - x * s + z * c];
+      const [cx, cz] = al(X, Z), [mx, mz] = al(tX, tZ);
+      S.cinepresa({ pos: [cx, q, cz], mira: [mx, 5, mz], fov });
+    }, [X, Z, q, tX, tZ, fov]);
+    await p.waitForTimeout(2500); await foto(n);
+  }
+  await p.evaluate(() => window.__scena.cinepresa(null));
   // (16/12) di notte: le luci del ponte (ora 22 forzata col meteo di debug), da 1,5 km, da 250 m e sul ponte
   await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 })); await p.waitForTimeout(800);
   for (const [n, d, l, q] of [['notte-lontana', 1500, 0, 160], ['notte-finale', 250, 0, 22], ['notte-ponte', 40, 0, 14]]) { await p.evaluate(a => window.__metti(...a), [d, l, q, 62]); await p.waitForTimeout(1200); await foto(n); }

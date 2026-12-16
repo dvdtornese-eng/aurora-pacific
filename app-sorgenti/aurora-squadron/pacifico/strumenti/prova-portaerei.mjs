@@ -199,7 +199,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
     // in volo: quota e distanza dalla nave sensate lungo il giro
     let hMax = 0, dMax = 0;
     for (let tmp = 0; tmp < tr.giro; tmp += 1) for (const a of tr.aggiorna(s, tmp, 3)) { hMax = Math.max(hMax, a.y - PORTAEREI.quota); dMax = Math.max(dMax, Math.hypot(a.x - PORTAEREI.x, a.z - PORTAEREI.z)); }
-    ok(hMax > 300 && hMax < 420 && dMax > 1800 && dMax < 3600, `quota massima ${hMax.toFixed(0)} m, distanza massima dalla nave ${dMax.toFixed(0)} m`);
+    ok(hMax > 300 && hMax < 420 && dMax > 1800 && dMax < 5500, `quota massima ${hMax.toFixed(0)} m, distanza massima dalla nave ${dMax.toFixed(0)} m`);
   }
   const tr = creaTraffico(), s = nuovaPartita(1); s.rulla = 0;
   // il tocco: l'aereo che arriva sta sul cavo 3 a quota del ponte
@@ -208,11 +208,32 @@ function appontaggio(nome, oltre, opzioni = {}) {
   for (let tmp = 0; tmp < tr.giro; tmp += 0.05) for (const a of tr.aggiorna(s, tmp, 3)) { const q = a.y - PORTAEREI.quota; if (q < 2.6 && q > 2.3 && !tocco && tmp > 20) tocco = [a.x, a.z, tmp]; }
   const { naveInMondo } = await import('../src/sim/mondo.js'), [px, pz] = naveInMondo(PORTAEREI.pista.a[0] + (PORTAEREI.pista.b[0] - PORTAEREI.pista.a[0]) * 66 / 187, PORTAEREI.pista.a[1] + (PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]) * 66 / 187);
   ok(tocco && Math.hypot(tocco[0] - px, tocco[1] - pz) < 25, `chi arriva tocca vicino al cavo 3 (a ${tocco ? Math.hypot(tocco[0] - px, tocco[1] - pz).toFixed(0) : '?'} m)`);
-  // in finale: niente aerei sull'ultimo tratto né sul ponte
+  // chi gioca arriva in finale: chi era già sceso finisce, gli altri aspettano in volo (nessuna sparizione), nessuno sul ponte
   const [bx, bz] = naveInMondo(PORTAEREI.pista.a[0] - 0.1 * 187 * (PORTAEREI.pista.b[0] - PORTAEREI.pista.a[0]) / 187 * 20, PORTAEREI.pista.a[1] - 0.1 * 187 * (PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]) / 187 * 20);
-  s.pos = [bx, PORTAEREI.quota + 60, bz];
-  let vicini = 0; for (let tmp = 0; tmp < tr.giro; tmp += 0.5) for (const a of tr.aggiorna(s, tmp, 3)) if (a.y - PORTAEREI.quota < 100 && Math.hypot(a.x - PORTAEREI.x, a.z - PORTAEREI.z) < 700) vicini++;
+  const tr2 = creaTraffico(), s2 = nuovaPartita(1); s2.rulla = 0; s2.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
+  let tmp = 0, prima = null, spariti = 0, salti = 0, aspetta = 0, vicini = 0, conta = 0, minVisti = 3;
+  for (; tmp < tr2.giro; tmp += 0.25) tr2.aggiorna(s2, tmp, 3);       // un giro con il giocatore lontano
+  s2.pos = [bx, PORTAEREI.quota + 60, bz];
+  const t0 = tmp;
+  for (; tmp < t0 + 400; tmp += 0.25) {
+    const r = tr2.aggiorna(s2, tmp, 3), ora = new Map(r.map(a => [a.id, [a.x, a.y, a.z, a.y - PORTAEREI.quota]]));
+    if (tmp > t0 + 100) {   // dopo che chi era già in discesa ha finito
+      conta++;
+      for (const a of r) if (a.y - PORTAEREI.quota < 100 && Math.hypot(a.x - PORTAEREI.x, a.z - PORTAEREI.z) < 700) vicini++;
+      for (const a of r) if (a.y - PORTAEREI.quota > 250) aspetta++;
+    }
+    if (prima) for (const [id, q] of ora) { const o = prima.get(id); if (!o) continue; if (Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2]) / 0.25 > 110 && o[3] > 5 && q[3] > 5) salti++; }
+    if (prima) for (const [id, o] of prima) if (o[3] > 20 && !ora.has(id)) spariti++;
+    prima = ora;
+  }
   ok(vicini === 0, 'con il giocatore in finale nessun aereo sul ponte né nell\'ultimo tratto');
+  ok(spariti === 0 && aspetta > 0, 'chi non può scendere aspetta in volo e non sparisce mai in aria (' + spariti + ' spariti, ' + aspetta + ' rilievi in attesa)');
+  ok(salti === 0, 'nell\'attesa nessun salto');
+  // il giocatore se ne va: chi aspettava riprende a scendere e tocca
+  s2.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
+  let tocchi = 0, q0 = null;
+  for (const fine = tmp + 300; tmp < fine; tmp += 0.25) for (const a of tr2.aggiorna(s2, tmp, 3)) { const q = a.y - PORTAEREI.quota; if (q < 2.6 && q > 2.3 && (!q0 || tmp - q0 > 20)) { tocchi++; q0 = tmp; } }
+  ok(tocchi >= 2, 'liberata la zona, gli aerei in attesa scendono e toccano (' + tocchi + ' atterraggi in 300 s)');
 }
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

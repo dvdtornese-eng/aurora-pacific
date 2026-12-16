@@ -5,9 +5,7 @@
 //   3. sottovento: rotta opposta a quella della nave, 1,6 km a sinistra, in discesa;
 //   4. seconda virata a sinistra di 180° che rimette in linea con la pista, 1500 m a poppa del punto di tocco, e avvicinamento a 3,5°;
 //   5. tocco al cavo 3, frenata in 1,6 s e fermo; dopo 5 s l'aereo sparisce (va sotto), ricompare 4 s dopo alla catapulta e riparte.
-// Niente comparse a distanza: il giro è un percorso unico, chi decolla si lega al circuito e chi atterra ne esce. Tutto è nelle coordinate
-// della nave (X a dritta, Z verso poppa) e si porta in quelle del mondo ogni fotogramma. Se chi gioca è in finale o sul ponte, gli aerei
-// non entrano nell'ultimo tratto dell'avvicinamento né sul ponte né nella prima salita: ci sono solo dove non lo disturbano
+// Niente comparse a distanza: il giro è un percorso unico, chi decolla si lega al circuito e chi atterra ne esce. (16/12) Se chi gioca è in finale o sul ponte chi sta per scendere aspetta in volo (cerchio a destra a 300 m, un gradino di quota per aereo) e chi è sul ponte aspetta sotto coperta; mai sparizioni in aria. Tutto è nelle coordinate della nave (X a dritta, Z verso poppa) e si porta in quelle del mondo a ogni fotogramma.
 import { PORTAEREI, naveInMondo, naveLocale } from '../sim/mondo.js';
 import { USA } from '../squadre.js';
 
@@ -33,7 +31,11 @@ export function creaTraffico({ giap = false } = {}) {
   const AC = 45 / 2.2, FINE = L - 10 - 0.5 * AC * 2.2 * 2.2, TFINE = (-45 + Math.sqrt(45 * 45 + 8 * FINE)) / 4;
   const RUN = giap ? Math.sqrt((L - 10) / 1.5) : 2.2 + TFINE;   // la partenza dura fino a che l'aereo lascia la prua
   const TPONTE = 12 + RUN, TARIA = LARIA / VA, TLAP = TARIA + TPONTE;
+  const H = s1 + s2 + s3;                                    // fine del sottovento: qui chi non può scendere aspetta
   const aerei = [0, 1, 2].map(k => mk(7000 + k));
+  // lo stato di ogni aereo (modo 'a' = in volo sul giro, 'o' = in attesa, 'p' = sul ponte), avanza ogni fotogramma
+  let stato = null, ultimo = 0;
+  const inizia = tempo => { stato = aerei.map((_, k) => { const lap = (tempo + k * TLAP / 3) % TLAP; return lap < TARIA ? { m: 'a', l: lap * VA, f: 0, td: 0 } : { m: 'p', l: 0, f: 0, td: lap - TARIA }; }); ultimo = tempo; };
 
   const metti = (a, x, y, z, fx, fy, fz, bancata) => { a.x = a.ox = x; a.y = a.oy = y; a.z = a.oz = z; a.fx = fx; a.fy = fy; a.fz = fz; a.bancata = bancata; a.visibile = true; };
   // una posa nella nave: (X, Z) locali, quota sul ponte, direzione locale (hx, hz), pendenza
@@ -46,6 +48,9 @@ export function creaTraffico({ giap = false } = {}) {
     if (td < 5) {
       const t = Math.min(td, 1.62), d = 66 + VA * t - 0.5 * (VA / 1.62) * t * t, [X, Z] = lungoPista(d);
       posa(a, X, Z, DECK_ALT, uX, uZ, 0, 0);
+    } else if (td < 8) {   // fermo sul cavo, poi scende con l'ascensore: niente sparizioni
+      const [X, Z] = lungoPista(66 + 0.5 * VA * 1.62);
+      posa(a, X, Z, DECK_ALT - 9 * lisc(5, 8, td), uX, uZ, 0, 0);
     } else if (td >= 9) {
       const t = td - 12;
       let d = 10;
@@ -54,8 +59,14 @@ export function creaTraffico({ giap = false } = {}) {
         else { const tc = Math.min(t, 2.2), dopo = Math.max(0, t - 2.2); d = 10 + 0.5 * AC * tc * tc + 45 * dopo + 2 * dopo * dopo; }
       }
       const [X, Z] = lungoPista(Math.min(L, d));
-      posa(a, X, Z, DECK_ALT, uX, uZ, 0, 0);
+      posa(a, X, Z, DECK_ALT - 9 * (1 - lisc(9, 11, td)), uX, uZ, 0, 0);   // sale dall'ascensore alla catapulta
     }
+  }
+  // l'attesa: un cerchio a destra (lontano dalla nave) sul punto in cui finisce il sottovento, a 300 m più un gradino per aereo
+  function orbita(a, f, k) {
+    const sn = Math.sin(f), cs = Math.cos(f), fine = Math.min(lisc(0, 0.8, f), lisc(2 * Math.PI, 2 * Math.PI - 0.8, f));
+    posa(a, P3[0] + R * (-uX * sn + lX * (1 - cs)), P3[1] + R * (-uZ * sn + lZ * (1 - cs)), quotaSu(H)[0] + 35 * k * fine,
+      -uX * cs + lX * sn, -uZ * cs + lZ * sn, 0, -banc * Math.min(1, f / 0.4, (2 * Math.PI - f) / 0.4));
   }
   function aria(a, l) {
     const [h, pen] = quotaSu(l);
@@ -82,20 +93,36 @@ export function creaTraffico({ giap = false } = {}) {
     aggiorna(s, tempo, vModello) {
       const p = s.pos, [X, Z] = naveLocale(p[0], p[2]);
       for (const a of aerei) { a.visibile = false; a.v = vModello; }
-      if (Math.hypot(p[0] - PORTAEREI.x, p[2] - PORTAEREI.z) > 14000) return [];
-      // chi gioca è in finale (a poppa, entro 4,2 km) o sul ponte: gli aerei restano fuori dall'ultimo tratto, dal ponte e dalla prima salita
+      if (!stato || tempo < ultimo || tempo - ultimo > 5) inizia(tempo);
+      if (Math.hypot(p[0] - PORTAEREI.x, p[2] - PORTAEREI.z) > 14000) { ultimo = tempo; return []; }
+      // chi gioca è in finale (a poppa, entro 4,2 km) o sul ponte, o è vicino alla nave: nessun aereo parte, e chi arriva aspetta in volo
       const dietro = (X - aX) * uX + (Z - aZ) * uZ, lato = -(X - aX) * uZ + (Z - aZ) * uX, alto = p[1] - (PORTAEREI.quota + PORTAEREI.alza);
       const occupato = (Math.abs(lato) < 450 && dietro > -4200 && dietro < 330 && alto < 450) || (dietro > -50 && dietro < L + 50 && Math.abs(lato) < 60 && alto < 60);
-      aerei.forEach((a, k) => {
-        const lap = (tempo + k * TLAP / 3) % TLAP;
-        if (lap < TARIA) {
-          const l = lap * VA;
-          if (occupato && (l > LARIA - 700 || l < 650)) return;
-          aria(a, l);
-        } else {
-          if (occupato) return;
-          ponte(a, lap - TARIA);
-        }
+      const vicino = Math.hypot(p[0] - PORTAEREI.x, p[2] - PORTAEREI.z) < 700 && alto < 300;
+      const arrivo = Math.abs(lato) < 900 && dietro > -7500 && dietro < 330 && alto < 600;   // più largo: chi arriva deve avere il tempo di scendere prima
+      // chi sta sulla discesa, a meno di 1400 m dopo la fine del sottovento, ha davanti un aereo: chi segue aspetta
+      const davanti = () => stato.some(q => q.m === 'a' && q.l > H && q.l < H + 1400);
+      const dt = tempo - ultimo; ultimo = tempo;
+      for (let n = Math.ceil(dt / 0.25), i = 0; i < n; i++) {
+        const h = dt / n;
+        stato.forEach(q => {
+          if (q.m === 'a') {
+            const vecchio = q.l; q.l += VA * h;
+            if (vecchio < H && q.l >= H && (arrivo || davanti())) { q.m = 'o'; q.f = 0; q.l = H; }
+            else if (q.l >= LARIA) { q.m = 'p'; q.td = 0; q.l = 0; }
+          } else if (q.m === 'o') {
+            q.f += VA / R * h;
+            if (q.f >= 2 * Math.PI) { if (!arrivo && !davanti()) { q.m = 'a'; q.l = H; q.f = 0; } else q.f -= 2 * Math.PI; }
+          } else {
+            q.td += h;
+            if (q.td >= 8 && q.td < 9 && (occupato || vicino)) q.td = 8;   // aspetta sotto coperta finché il ponte è libero
+            if (q.td >= TPONTE) { q.m = 'a'; q.l = 0; }
+          }
+        });
+      }
+      stato.forEach((q, k) => {
+        const a = aerei[k];
+        if (q.m === 'a') aria(a, q.l); else if (q.m === 'o') orbita(a, q.f, k); else ponte(a, q.td);
       });
       return aerei.filter(a => a.visibile);
     },

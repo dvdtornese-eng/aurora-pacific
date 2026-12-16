@@ -557,9 +557,10 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const geoMezzo = [geometriaCamion(), geometriaJeep()];
   const geoNave = _naviG || (_naviG = [0, 1, 2, 3].map(geometriaNave));
   // scie delle navi: un quadrato steso sull'acqua dietro ogni poppa, tutte in una chiamata di disegno
-  const MAXN = 32;
+  const MAXN = 48;
   const posaBase = new THREE.Matrix4(), posaMat = new THREE.Matrix4();   // (regole 38) per muovere la portaerei
   const bracciPorta = [{}, {}];   // (regole 65) i due fili della prua della portaerei
+  const corpoPorta = [{}, {}, {}, {}, {}];   // (16/12) la scia di poppa (1 centrale + 2 agli spigoli) e i fili lungo le due fiancate
   const bracciNave = new WeakMap();   // (43) per ogni nave i due fili della prua (chiavi dei nastri)
   const scie = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5),
     new THREE.MeshBasicMaterial({ map: textureScia(), transparent: true, depthWrite: false, opacity: 0.75 }), MAXN);
@@ -982,8 +983,32 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   let vitaPonte = null, scortaNavi = [];
   // (52) il ponte giapponese è piano e stretto: gli aerei fermi stanno sul bordo sinistro, a poppa dell'isola, fuori dalla pista (X 2 ± 6)
   const SUL_PONTE_GIAP = [['zero', -12.5, 52], ['zero2', -12.5, 76], ['zero', -12.5, 100]];
-  // [modello, X a dritta, Z verso poppa] nelle coordinate della portaerei; dritta è il lato interno del giro
-  const SCORTA = [['indianapolis', 260, 470], ['chungmu', 380, -320], ['chungmu', 380, 240]];
+  // (16/12) la scorta in formazione attorno alla portaerei: [tipo, X a dritta, Z verso poppa] nelle coordinate della portaerei, 'C' =
+  // incrociatore, 'D' = cacciatorpediniere. Due incrociatori vicino ai fianchi, quattro cacciatorpediniere su un anello più largo; nessuno
+  // sulla linea dell'avvicinamento (a poppa, X ≈ 0) né sulla rotta di decollo (a prua)
+  const SCORTA = [['C', 950, -250], ['C', -1000, 350], ['D', 1700, 700], ['D', -1800, -500], ['D', 1000, -1500], ['D', -1000, 1300]];
+  const VEL_SCORTA = { C: 17, D: 22 };
+  // la guida di una nave di scorta: va verso il suo posto (nelle coordinate della portaerei) alla velocità del posto più una correzione,
+  // con velocità massima propria; la prua segue la rotta, e il mare grosso la fa beccheggiare e rollare un poco
+  const deScorta = new THREE.Object3D(); deScorta.rotation.order = 'YXZ';
+  function muoviScorta(sc, tempo, mare) {
+    const [sx, sz] = naveInMondo(sc.X, sc.Z);
+    if (sc.t === undefined || Math.abs(tempo - sc.t) > 3 || Math.hypot(sc.x - sx, sc.z - sz) > 2500) {
+      Object.assign(sc, { x: sx, z: sz, psi: PORTAEREI.psi, vx: -9 * Math.sin(PORTAEREI.psi), vz: -9 * Math.cos(PORTAEREI.psi), sx, sz, svx: 0, svz: 0, t: tempo });
+    }
+    const h = Math.min(0.1, Math.max(0, tempo - sc.t)); sc.t = tempo;
+    if (h > 0.001) { sc.svx += ((sx - sc.sx) / h - sc.svx) * Math.min(1, h * 2); sc.svz += ((sz - sc.sz) / h - sc.svz) * Math.min(1, h * 2); sc.sx = sx; sc.sz = sz; }
+    let dvx = sc.svx + 0.05 * (sx - sc.x), dvz = sc.svz + 0.05 * (sz - sc.z);
+    const vm = VEL_SCORTA[sc.tp], mod = Math.hypot(dvx, dvz); if (mod > vm) { dvx *= vm / mod; dvz *= vm / mod; }
+    sc.vx += (dvx - sc.vx) * Math.min(1, h * 0.6); sc.vz += (dvz - sc.vz) * Math.min(1, h * 0.6);
+    sc.x += sc.vx * h; sc.z += sc.vz * h;
+    const rotta = Math.hypot(sc.vx, sc.vz) > 2 ? Math.atan2(-sc.vx, -sc.vz) : PORTAEREI.psi;
+    let dif = rotta - sc.psi; dif = Math.atan2(Math.sin(dif), Math.cos(dif));
+    sc.psi += Math.max(-0.05 * h, Math.min(0.05 * h, dif));
+    deScorta.position.set(sc.x, 0, sc.z);
+    deScorta.rotation.set(0.012 * mare * Math.sin(tempo / 6 + sc.k * 2), sc.psi, 0.02 * mare * Math.sin(tempo / 8.5 + sc.k)); deScorta.updateMatrix();
+    sc.im.setMatrixAt(0, deScorta.matrix); sc.im.instanceMatrix.needsUpdate = true;
+  }
   function creaPortaereiFerma() {
     vitaPonte = null;
     const nave = flotta[giap ? 'portaereiGiap' : 'portaerei'], tutte = [];
@@ -1013,13 +1038,14 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     // dal lato interno della virata, lontano dalla terra). Solo grafica: non si colpiscono e non cambiano la simulazione
     scortaNavi = [];
     // (52) per chi gioca per il Giappone la scorta è giapponese: l'incrociatore Trento e due cacciatorpediniere Fubuki
-    for (const [nm0, X, Z] of SCORTA) {
-      const nm = giap ? (nm0 === 'indianapolis' ? 'trento' : 'fubuki') : nm0;
+    // (16/12) ognuna è una nave a sé: tiene il suo posto nella formazione con una piccola guida (vedi `muoviScorta`), così quando la
+    // portaerei vira la formazione si piega e le navi più lontane restano indietro invece di scivolare di lato come rigide
+    for (const [tp, X, Z] of SCORTA) {
+      const nm = tp === 'C' ? (giap ? 'trento' : 'indianapolis') : (giap ? 'fubuki' : 'chungmu');
       if (!flotta[nm]) continue;
       const si = istanze(scena, flotta[nm], 1, sottoMare(matDi(flotta[nm])));
-      si.castShadow = false; si.userData.locali = [new THREE.Matrix4().makeTranslation(X, 0, Z)];
-      si.setMatrixAt(0, new THREE.Matrix4().multiplyMatrices(base, si.userData.locali[0])); si.instanceMatrix.needsUpdate = true;
-      tutte.push(si); scortaNavi.push({ nm, X, Z });
+      si.castShadow = false; si.setMatrixAt(0, new THREE.Matrix4().multiplyMatrices(base, new THREE.Matrix4().makeTranslation(X, 0, Z))); si.instanceMatrix.needsUpdate = true;
+      tutte.push(si); scortaNavi.push({ nm, tp, X, Z, im: si, br: [{}, {}, {}], k: scortaNavi.length });
     }
     // (regole 38) il personale di coperta e l'ascensore (grafica/vita-ponte.js)
     // (60) il personale di coperta e l'ascensore hanno la versione giapponese (uniformi cachi, ascensore a dritta, avanti)
@@ -1498,6 +1524,21 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
           }
         }
       }
+      // (16/12) la scia di poppa più ricca (un nastro largo al centro e due agli spigoli di poppa, che si allargano e svaniscono) e le onde
+      // lungo le fiancate (due fili che nascono dalle spalle della prua e scorrono lungo lo scafo); più forti col mare grosso
+      {
+        const dxn = PORTAEREI.x - pos[0], dzn = PORTAEREI.z - pos[2], d2n = dxn * dxn + dzn * dzn;
+        if (d2n < 6000 * 6000) {
+          const ls = (flotta[giap ? 'portaereiGiap' : 'portaerei'] || {}).userData?.scafo, poppa = ls ? ls.poppa : 124, pr = ls ? ls.prua : -124, semi = (ls ? ls.largo : 34) / 2, mare = s.rotta ? s.rotta.mare : 0.3;
+          let [wx, wz] = naveInMondo(0, poppa * 0.9);
+          eff.nastro(corpoPorta[0], wx, 0.4, wz, 'scieNave', 1, 3.4 + 1.6 * mare);
+          for (let j = 0; j < 2; j++) {
+            const lato = j ? 1 : -1;
+            [wx, wz] = naveInMondo(lato * semi * 0.75, poppa * 0.86); eff.nastro(corpoPorta[1 + j], wx, 0.42, wz, 'scieNave', 0.9, 1.5 + 0.9 * mare);
+            if (d2n < 3000 * 3000) { [wx, wz] = naveInMondo(lato * semi * 0.97, pr * 0.5); eff.nastro(corpoPorta[3 + j], wx, 0.45, wz, 'scieProra', 0.55 + 0.4 * mare, 1.1 + 0.9 * mare); }
+          }
+        }
+      }
       if (nscie < MAXN) {
         const ls = (flotta[giap ? 'portaereiGiap' : 'portaerei'] || {}).userData?.scafo, poppa = ls ? ls.poppa : 124, fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi);
         d.rotation.set(0, PORTAEREI.psi, 0);
@@ -1506,15 +1547,23 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         scie.setMatrixAt(nscie++, d.matrix);
       }
     }
-    // (16/12) la scorta: schiuma, onda di prua e scia lunga, come per le navi in moto
+    // (16/12) la scorta: ogni nave segue il suo posto in formazione; schiuma, onda di prua, scia lunga e fili d'acqua come per le navi in moto
     for (const sc of terra.ferma.length ? scortaNavi : []) {
-      if (nschiume >= MAXN) break;
-      const [wx, wz] = naveInMondo(sc.X, sc.Z), ls = flotta[sc.nm].userData.scafo, fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi);
+      muoviScorta(sc, tempo, s.rotta ? s.rotta.mare : 0.3);
+      const dxs = sc.x - pos[0], dzs = sc.z - pos[2], vicina = dxs * dxs + dzs * dzs < 9000 * 9000;
+      sc.im.visible = vicina;
+      if (!vicina || nschiume >= MAXN) continue;
+      const fx = -Math.sin(sc.psi), fz = -Math.cos(sc.psi), ls = flotta[sc.nm].userData.scafo;
       const lungo = ls ? ls.poppa - ls.prua : 110, largo = ls ? ls.largo : 14, c = ls ? (ls.prua + ls.poppa) / 2 : 0, prua = ls ? ls.prua : -lungo / 2;
-      d.rotation.set(0, PORTAEREI.psi, 0);
-      d.position.set(wx - fx * c, 0.12, wz - fz * c); d.scale.set(largo, 1, lungo); d.updateMatrix(); schiume.setMatrixAt(nschiume, d.matrix);
-      d.position.set(wx - fx * prua, 0.15, wz - fz * prua); d.scale.setScalar(largo); d.updateMatrix(); onde.setMatrixAt(nschiume++, d.matrix);
-      if (nscie < MAXN) { d.position.set(wx - fx * lungo * 0.45, 0.4, wz - fz * lungo * 0.45); d.scale.set(largo * 0.9, 1, lungo * 1.8); d.updateMatrix(); scie.setMatrixAt(nscie++, d.matrix); }
+      d.rotation.set(0, sc.psi, 0);
+      d.position.set(sc.x - fx * c, 0.12, sc.z - fz * c); d.scale.set(largo, 1, lungo); d.updateMatrix(); schiume.setMatrixAt(nschiume, d.matrix);
+      d.position.set(sc.x - fx * prua, 0.15, sc.z - fz * prua); d.scale.setScalar(largo); d.updateMatrix(); onde.setMatrixAt(nschiume++, d.matrix);
+      if (nscie < MAXN) { d.position.set(sc.x - fx * lungo * 0.45, 0.4, sc.z - fz * lungo * 0.45); d.scale.set(largo * 0.9, 1, lungo * 1.8); d.updateMatrix(); scie.setMatrixAt(nscie++, d.matrix); }
+      if (dxs * dxs + dzs * dzs < 4000 * 4000) {
+        const mare = s.rotta ? s.rotta.mare : 0.3, semi = largo / 2;
+        eff.nastro(sc.br[0], sc.x - fx * lungo * 0.46, 0.35, sc.z - fz * lungo * 0.46, 'scieNave', 1, sc.tp === 'C' ? 1.5 : 1.1);
+        for (let j = 0; j < 2; j++) { const lato = j ? 1 : -1; eff.nastro(sc.br[1 + j], sc.x + fx * lungo * 0.3 - fz * semi * lato, 0.4, sc.z + fz * lungo * 0.3 + fx * semi * lato, 'scieProra', 0.6 + 0.3 * mare, 0.9 + 0.5 * mare); }
+      }
     }
     // (42) la portaerei amica colpita fuma dall'isola, sempre più nera (due nastri sotto il 35%): un filo continuo che segue la nave
     if (s.nave && s.nave.salute < 70 && terra.ferma.length) {
