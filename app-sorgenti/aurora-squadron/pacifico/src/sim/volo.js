@@ -30,7 +30,8 @@ export const HZ = 60;
 
 // MANOVRA: il pulsante delle acrobazie (vale il fronte: conta solo il passo in cui si preme);
 // DIFFICILE: nemici del livello difficile (vedi nemici.js)
-export const TASTO = { FUOCO: 1, TURBO: 2, FRENO: 4, FACILE: 8, AUTOFUOCO: 16, MANOVRA: 32, DIFFICILE: 64, PUNTA: 128, CARRELLO: 1024, ORDINE: 2048, BOMBA: 4096, GRAPPOLO: 8192, RAZZI: 16384 };
+import { SALTA as SALTA_BIT, passoEmergenza, passoSalto } from './emergenza.js';
+export const TASTO = { FUOCO: 1, TURBO: 2, FRENO: 4, FACILE: 8, AUTOFUOCO: 16, MANOVRA: 32, DIFFICILE: 64, PUNTA: 128, CARRELLO: 1024, ORDINE: 2048, BOMBA: 4096, GRAPPOLO: 8192, RAZZI: 16384, SALTA: SALTA_BIT };
 // BOMBA, GRAPPOLO, RAZZI: le armi d'attacco (armi.js, regole 31); valgono il fronte, come il carrello, e solo dove ci sono bersagli
 // ORDINE: il pulsante degli ordini ai gregari (T); vale il fronte come il carrello (regole 28, vedi gregari.js)
 // PUNTA: il comando viene da mouse o tastiera (resta nella registrazione; l'aiuto alla mira non c'è più per nessuno)
@@ -352,6 +353,7 @@ export function passo(s, cmd) {
   s.difficile = (cmd.b & TASTO.DIFFICILE) || (s.mis && s.mis.livello) ? 1 : 0;
   if (s.passo <= s.fermoFino) {           // dopo lo schianto: fermo finché non ricompare (i nemici intanto volano)
     if (s.passo === s.fermoFino) ricompari(s);
+    passoSalto(s);   // (16/12) il pilota che scende col paracadute
     ruota(s.q, 0, 0, -1, _T);
     s.miraD = 0;
     passoOrdigni(s);
@@ -360,6 +362,8 @@ export function passo(s, cmd) {
     controllaFine(s);
     return;
   }
+  passoEmergenza(s, cmd);   // (16/12) fuoco al motore e lancio col paracadute
+  if (s.salto) return;       // lanciato in questo passo: da qui in poi è «fermo»
   if (s.rulla) { passoRulla(s, cmd); return; }   // ruote a terra su una pista (B1): un'altra fisica, vedi sotto
   const D = P.diretto;   // (24/11, terzo giro) una sola guida per tutti i livelli: diretta, senza stallo né inerzia vera
   const sx = clamp(cmd.sx, -100, 100) / 100, sy = clamp(cmd.sy, -100, 100) / 100;
@@ -997,7 +1001,7 @@ function ricompari(s) {
   s.carrello = 0; s.carrelloMan = 0; s.rulla = 0; s.pistaTerra = -1; s.riarmo = 0;   // si riparte in aria, a carrello su
   s.hR = 0; s.vR = 0; s.fiR = 0; s.salita = 0;
   s.colpi.length = 0;
-  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0;
+  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0; s.fuoco = 0; s.spegni = 0; s.salto = null;
   riarmaArmi(s);   // (regole 31) chi ricompare riparte con il carico pieno
   if (s.carb >= 0) { s.carb = 1; s.secco = 0; }   // (35) e con il pieno
   if (s.cartucce >= 0) s.cartucce = MUNIZIONI.colpi;   // (39) e le mitragliatrici cariche
@@ -1014,7 +1018,8 @@ export function improntaStato(s) {
   if (s.cavo || s.cata) v.push(s.cavo, s.cata);   // (36) solo con un cavo o la catapulta in corso
   for (const c of s.colpi) v.push(c.x, c.y, c.z);
   improntaArmi(s, v);   // (31) solo dopo il primo sgancio
-  if (s.colpiPresi) v.push(s.colpiPresi, s.ala[0], s.ala[1]);   // (16/12) solo dal primo colpo preso
+  if (s.colpiPresi) v.push(s.colpiPresi, s.ala[0], s.ala[1], s.fuoco, s.spegni);
+  if (s.salto) v.push(s.salto.x, s.salto.y, s.salto.z, s.salto.aperto, s.salto.fine);   // (16/12) solo dal primo colpo preso
   if (s.carbUsato) v.push(s.carb, s.secco);   // (35) solo dalla prima riserva
   if (s.cartUsate) v.push(s.cartucce);   // (39) solo da quando le munizioni sono poche
   improntaNemici(s, v);

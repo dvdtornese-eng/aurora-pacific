@@ -948,7 +948,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // virata (grafica, non entra nella simulazione). Sopra circa 3 g il filo bianco compare, più fitto più la virata è stretta
   const virata = new WeakMap(), tipAla = new THREE.Vector3();
   const fumoMio = {};   // chi lascia il fumo del giocatore danneggiato (un nastro dal motore)
-  const fumoAla = [{}, {}];   // e uno per ogni ala molto colpita (16/12)
+  const fumoAla = [{}, {}];
+  const fumoFuoco = {};   // il fumo nero del motore in fiamme   // e uno per ogni ala molto colpita (16/12)
   const geoAla = [];
   function condensaAli(a, v) {
     const g = dz.position;
@@ -1337,6 +1338,13 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         // il punto sull'ala, a 4,6 m dal centro, girato come l'aereo (dx lungo l'asse destro)
         eff.fumata(s.pos[0] + dx * (1 - 2 * (y * y + z * z)), s.pos[1] + dx * 2 * (x * y + w * z), s.pos[2] + dx * 2 * (x * z - w * y), fumoAla[l], 0.25 + s.ala[l] * 0.8, s.ala[l] > 0.8 ? 1 : 0);
       }
+    }
+    // (16/12) fuoco al motore: fiamme e fumo nero dal muso, finché non si spegne picchiando (sim/emergenza.js)
+    if (fumaOra && s.fuoco && s.passo >= s.fermoFino) {
+      const w = s.q[0], x = s.q[1], y = s.q[2], z = s.q[3], dn = 3.4;
+      const nx = s.pos[0] - dn * 2 * (x * z + w * y), ny = s.pos[1] - dn * 2 * (y * z - w * x), nz = s.pos[2] - dn * (1 - 2 * (x * x + y * y));
+      eff.rogo(nx, ny, nz, 0.5);
+      eff.fumata(nx, ny, nz, fumoFuoco, 1.5, 1);
     }
     if (fumaOra) ultimoFumo = tempo;
 

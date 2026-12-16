@@ -22,6 +22,7 @@
 import { clamp, sen, cos, atan2, PI, DUE_PI } from './numeri.js';
 import { quotaSolida, quotaSuolo, AREA } from './mondo.js';
 import { GIAPPONE, USA, amica } from '../squadre.js';
+import { accendiFuoco } from './emergenza.js';
 import { creaNavi, muoviNavi, TIPI_NAVE } from './navi.js';
 import { programma, cielo, buio, direzioneSoleVett } from './sole.js';
 
@@ -203,7 +204,7 @@ export function creaNemici(s) {
   s.lampi = [];                // per la grafica: scoppi, esplosioni (non entrano nell'impronta, la grafica li consuma)
   s.abbattuti = 0; s.distruttiTerra = 0; s.distruttaContraerea = 0;
   s.zeriTotali = s.ondate.reduce((a, b) => a + b, 0);
-  s.ala = [0, 0]; s.colpiPresi = 0;   // (16/12) danni delle ali del giocatore (ferisci)
+  s.ala = [0, 0]; s.colpiPresi = 0; s.fuoco = 0; s.spegni = 0; s.salto = null;   // (16/12) danni delle ali del giocatore (ferisci)
   s.salute = NEMICI.saluteGiocatore; s.colpitoAl = -1000; s.invulnerabileFino = 0; s.abbattutoVolte = 0;
 }
 
@@ -954,13 +955,19 @@ export function ferisci(s, danno, lato = 0) {
   s.invulnerabileFino = s.passo + L.grazia;
   s.colpitoAl = s.passo;
   s.eventi.push('colpito');
-  if (s.salute <= 0) {
-    s.salute = 0;
-    s.abbattutoVolte++;
-    s.fermoFino = s.passo + 120;
-    s.lampi.push({ tipo: 'esplosione', x: s.pos[0], y: s.pos[1], z: s.pos[2] });
-    s.eventi.push('abbattutoIo');
-  }
+  // (16/12) sotto il 30% un colpo può dare fuoco al motore (non nel facile, dove non si scende sotto saluteMin): si spegne picchiando
+  if (s.salute < 30 && !s.fuoco && L.saluteMin === 0 && s.salute > 0) accendiFuoco(s);
+  if (s.salute <= 0) abbattiGiocatore(s);
+}
+
+// il giocatore è abbattuto: scoppia in aria e ricompare dopo 2 secondi (anche per il fuoco al motore, emergenza.js)
+export function abbattiGiocatore(s) {
+  s.salute = 0;
+  s.fuoco = 0;
+  s.abbattutoVolte++;
+  s.fermoFino = s.passo + 120;
+  s.lampi.push({ tipo: 'esplosione', x: s.pos[0], y: s.pos[1], z: s.pos[2] });
+  s.eventi.push('abbattutoIo');
 }
 
 // un colpo del giocatore su un bersaglio: prima consuma lo scudo, quello che avanza va sulla salute

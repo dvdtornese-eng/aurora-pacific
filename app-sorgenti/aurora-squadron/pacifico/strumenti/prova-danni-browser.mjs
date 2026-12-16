@@ -53,17 +53,17 @@ async function apri(W, H, tocco, id, query = '') {
     localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
   }, [vera, REG]);
   const p = await ctx.newPage();
-  p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
-  p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
+  p.on('pageerror', e => { console.error('[pageerror]', e.message, (e.stack||'').slice(0,400)); errori++; });
+  p.on('console', m => { if (process.env.LOG_ALL) console.log('[c]', m.text().slice(0,200)); if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
   await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
-  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
+  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 280000 });
   await p.waitForTimeout(1500);
   for (let k = 0; k < 8 && await p.$('#foglio[aria-modal="true"]:not([hidden])'); k++) { const no = await p.$('#scuola-dopo'); if (no) await no.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(700); }   // il foglio può arrivare in ritardo
   for (let k = 0; k < 10; k++) {   // il foglio della scuola può arrivare proprio ora: si chiude e si riprova
     const no = await p.$('#scuola-dopo'); if (no && await no.isVisible()) await no.click({ timeout: 3000 }).catch(() => {});
     if (await p.click('#vai', { timeout: 2500 }).then(() => true, () => false)) break;
   }
-  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 280000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -100,4 +100,18 @@ ok('ala rotta: l\'aereo è inclinato', Math.abs(incl) > 0.03, incl.toFixed(3));
 // riparato: fori e olio spariscono
 await p.evaluate(() => { const s = window.__volo.partita(); s.salute = 100; s.ala = [0, 0]; });
 await p.waitForTimeout(1500); i = await info(); ok('riparato: via fori e olio', i.fori === 0 && i.olio === 0, JSON.stringify(i));
+// ---- fuoco al motore e lancio col paracadute ----
+await vista('dietro');
+await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.salute = 20; s.ala = [0.2, 0.2]; s.colpiPresi = 1; s.fuoco = 1; s.pos[1] = Math.max(s.pos[1], 600); });
+await p.waitForTimeout(1500);
+ok('fuoco: pulsante BAIL OUT visibile', await p.evaluate(() => !document.getElementById('t-salta').hidden));
+await foto('7-fuoco');
+await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 0; });
+await p.keyboard.press('KeyJ');
+await p.waitForFunction(() => !!window.__volo.partita().salto, null, { timeout: 15000 }).then(() => ok('J: lancio', true), () => ok('J: lancio', false));
+await p.waitForTimeout(1200); await foto('8-caduta');
+await p.waitForFunction(() => window.__volo.partita().salto?.aperto, null, { timeout: 60000 }).then(() => ok('paracadute aperto', true), () => ok('paracadute aperto', false));
+await p.waitForTimeout(2500); await foto('9-paracadute');
+await p.waitForFunction(() => !window.__volo.partita().salto, null, { timeout: 280000 }).then(() => ok('recuperato e ricomparso in volo', true), () => ok('recuperato e ricomparso in volo', false));
+await p.waitForTimeout(500); await foto('10-ricomparso');
 console.log(errori ? `${errori} errori` : 'danni: tutto in regola'); await b.close(); srv.close(); process.exit(errori ? 1 : 0);

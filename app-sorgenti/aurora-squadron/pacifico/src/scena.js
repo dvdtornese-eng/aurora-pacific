@@ -36,6 +36,7 @@ import { creaOrdigni } from './grafica/ordigni.js';
 import { creaRullaggio } from './grafica/rullaggio.js';
 import { creaLso } from './grafica/lso.js';
 import { creaForiAereo, creaOlio } from './grafica/danni-aereo.js';
+import { creaParacadute } from './grafica/paracadute.js';
 import { creaRottami } from './grafica/rottami.js';
 import { creaFx } from './grafica/fx/effekseer.js';
 import { insegui, kEsatta } from './insegui.js';
@@ -662,6 +663,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   }
   // (16/12) i fori sulla lamiera del proprio aereo e l'olio sul parabrezza (grafica/danni-aereo.js)
   const foriMiei = creaForiAereo(aereo.gruppo);
+  const paracadute = creaParacadute(scena);   // (16/12) il pilota lanciato dall'aereo perso
   const olioTela = document.getElementById('olio'), olio = olioTela ? creaOlio(olioTela) : null;
   const rullaggio = creaRullaggio(effetti, scena);   // (16/12, regole 32) l'aereo a terra: assetto, fumo e segni delle gomme
   const lso = creaLso(scena, partita.terreno);       // (16/12, regole 36) i cavi, la palla e il segnalatore del ponte della portaerei
@@ -1123,6 +1125,15 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       camera.lookAt(tmp.mira.copy(p).addScaledVector(F, vicina.mira).addScaledVector(Uv, -bassa));
     }
 
+    // (16/12) il pilota si è lanciato: la camera gli gira attorno (si vede il paracadute aprirsi), l'aereo non c'è più
+    if (s.salto && fermo && !cine.attiva) {
+      const z = s.salto, ang = (s.passo - z.t0) / 60 * 0.3 + 0.6, dist = z.aperto ? 24 : 16;
+      const qy = Math.max(z.y + 4, quotaSolida(s.terreno, z.x + Math.sin(ang) * dist, z.z + Math.cos(ang) * dist) + 3);
+      camera.position.set(z.x + Math.sin(ang) * dist, qy, z.z + Math.cos(ang) * dist);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(z.x, z.y + (z.aperto ? 3 : 0.5), z.z);
+      cam.pronta = false;   // alla rinascita la camera di dietro riparte da capo
+    }
     // scossa: ai colpi subiti e agli scoppi vicini uno scossone che cala. (5/12) Niente più tremolio mentre si spara,
     // in nessuna visuale: la camera trema solo per la contraerea e i colpi presi (Davide). Visto da dietro anche quelli
     // non spostano la camera in mezzo al mondo: la girano attorno all'aereo fermo (vibraAereo, scossaScoppio)
@@ -1312,6 +1323,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       }
     }
     condensaGiocatore(tempo, fermo);
+    paracadute.aggiorna(s.salto, s.passo, fermo && !cine.attiva, dt);
     // (16/12) danni del proprio aereo: fori (solo dove l'aereo si vede), olio sul parabrezza (solo dalla cabina)
     if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0); }   // l'olio è sul parabrezza: solo dalla cabina
     if (s.vento) { VENTO_ARIA.x = s.vento.vx; VENTO_ARIA.z = s.vento.vz; }

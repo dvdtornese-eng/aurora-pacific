@@ -130,6 +130,8 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 .tasto.carrello.giu{background:rgba(150,225,130,.5)}
 /* gregari (B2): il pulsante dice l'ordine in corso (COVER, ATTACK, FORM UP) e a ogni tocco passa al prossimo; solo se ci sono gregari in volo.
    Sopra EVADE, a sinistra di LOOK BACK; colore per ordine (azzurro copri, rosso attacca, verde in formazione) */
+.tasto.salta{right:84px;bottom:252px;width:70px;height:46px;font-size:10px;line-height:1.1;letter-spacing:.05em;white-space:normal;color:#fff;background:rgba(190,40,30,.72);border-color:rgba(255,120,100,.95);animation:salta-lampeggia 0.7s ease-in-out infinite alternate}
+@keyframes salta-lampeggia{from{box-shadow:0 0 0 rgba(255,80,60,0)}to{box-shadow:0 0 14px rgba(255,80,60,.9)}}
 .tasto.ordini{right:84px;bottom:196px;width:62px;height:46px;font-size:9px;line-height:1.1;letter-spacing:.04em;white-space:normal;border-color:rgba(120,200,255,.75)}
 .tasto.ordini[data-ordine="1"]{border-color:rgba(255,110,90,.85)}
 .tasto.ordini[data-ordine="2"]{border-color:rgba(150,225,130,.8)}
