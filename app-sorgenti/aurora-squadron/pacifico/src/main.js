@@ -47,7 +47,7 @@ import { cognome as cognomeCompagno, nomeCompleto as nomeCompagno } from './squa
 import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva, giornoSfida, semeDelGiorno } from './carriera.js';
 import { avviaSincro, quandoSincro, statoSincro } from './sincro.js';
 import { installaInterfaccia } from './interfaccia-suoni.js';   // (16/12) clic da macchina da scrivere, telegrafo, carta, timbro
-import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv } from './sim/missioni.js';
+import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv, SURV } from './sim/missioni.js';
 import { NOMI_ORDINE } from './sim/gregari.js';
 import { creaAggancio } from './aggancio.js';
 import { LEZIONE, lezioneDopo, segniScuola } from './sim/scuola.js';
@@ -1792,6 +1792,7 @@ function consumaEventi() {
     // (SURVIVAL, regole 61) il boss arriva e cade; il potenziamento del riarmo
     else if (e === 'boss') radio.di('bossArriva', tempo);
     else if (e === 'corazzata') radio.di('corazzataArriva', tempo);
+    else if (e === 'ricoArriva' || e === 'ricoGiu' || e === 'ricoVia') radio.di(e, tempo);
     else if (e === 'bossGiu') radio.di('bossGiu', tempo);
     else if (e === 'potenziamento') { const P = { carrier: 'potCarrier', munizioni: 'potMunizioni', gregario: 'potGregario' }[partita.mis && partita.mis.pot]; if (P) radio.di(P, tempo); }
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
@@ -2066,6 +2067,22 @@ function aggiornaHud() {
     const b = baseVicina(s, s.pos[0], s.pos[2]);
     if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; tipoV = 'BASE'; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
   }
+  // (SURVIVAL, regole 91) i due obiettivi speciali: la corazzata del boss e il ricognitore. Freccia fuori schermo (se non c'è un nemico
+  // vicino) e, a vista, un'etichetta sopra l'obiettivo con nome, salute o punti e distanza
+  let obiettivo = null, testoOb = '', tipoOb = '';
+  if (s.mis && s.mis.def.sopravvivenza) {
+    const bn = s.mis.bossNave >= 0 ? s.navi[s.mis.bossNave] : null;
+    if (bn && bn.vivo) { obiettivo = { x: bn.x, y: 25, z: bn.z }; tipoOb = 'BATTLESHIP'; testoOb = `BATTLESHIP ${Math.ceil(100 * Math.max(0, bn.salute + Math.max(0, bn.scudo)) / (bn.saluteMax + bn.scudoMax))}%`; }
+    else if (s.mis.ricoId >= 0) { const r = s.stormo.find(a => a.id === s.mis.ricoId); if (r && r.vivo) { obiettivo = r; tipoOb = 'SCOUT'; testoOb = `SCOUT +${SURV.punti.ricognitore}`; } }
+  }
+  const marca = $('marca-obiettivo');
+  if (obiettivo) {
+    const dOb = Math.hypot(obiettivo.x - s.pos[0], obiettivo.y - s.pos[1], obiettivo.z - s.pos[2]);
+    if (!amicaFreccia && (!vicino || dv > 2000)) { vicino = obiettivo; tipoV = tipoOb; dv = dOb; }
+    const q = scena.proietta(obiettivo.x, obiettivo.y + 30, obiettivo.z);
+    if (q.davanti && q.x > 0.04 && q.x < 0.96 && q.y > 0.12 && q.y < 0.9) { marca.hidden = false; marca.textContent = `${testoOb} · ${(dOb / 1000).toFixed(1)} KM`; marca.style.left = `${q.x * 100}%`; marca.style.top = `${q.y * 100}%`; }
+    else marca.hidden = true;
+  } else if (!marca.hidden) marca.hidden = true;
   if (vicino) {
     const p = scena.proietta(vicino.x, vicino.y, vicino.z);
     const dentro = p.davanti && p.x > 0.04 && p.x < 0.96 && p.y > 0.06 && p.y < 0.94;

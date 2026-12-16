@@ -94,6 +94,21 @@ console.log('i temi, il boss e i potenziamenti');
   bo.mis.stato = 1; bo.zeri.length = 0; bo.mis.lancio = bo.passo - SURV.tempoMax;   // l'ondata scade
   passo(bo, { sx: 0, sy: 0, b: F });
   ok(bo.mis.bossPresi === 1 && punteggioSurv(bo) >= p0 + SURV.punti.boss, 'il boss abbattuto vale 1000 punti');
+  // il ricognitore: ondata 3, entra dopo 20 s, attraversa la laguna; abbatterlo vale punti, e non tiene aperta l'ondata
+  const rc = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (let i = 0; i < 60 * 4 + 5; i++) { rc.pos[1] = 1200; rc.invulnerabileFino = 1e9; passo(rc, { sx: 0, sy: 0, b: F }); }
+  rc.mis.onda = 2; rc.mis.stato = 0; rc.mis.pausaFino = rc.passo; passo(rc, { sx: 0, sy: 0, b: F });
+  for (let i = 0; i < 60 * 27; i++) { rc.pos[1] = 1200; rc.invulnerabileFino = 1e9; passo(rc, { sx: 0, sy: 0, b: F }); }
+  const rec = rc.stormo.find(a => a.ricogn);
+  ok(rc.mis.onda === 3 && rc.mis.ricoId >= 0 && rec && rec.vivo, 'ondata 3: entra il ricognitore');
+  const rp0 = punteggioSurv(rc); rec.salute = 0; rec.vivo = 0; passo(rc, { sx: 0, sy: 0, b: F });
+  ok(rc.mis.bonusPresi === 1 && rc.mis.ricoId === -1 && punteggioSurv(rc) >= rp0 + SURV.punti.ricognitore, 'il ricognitore abbattuto vale 400 punti');
+  const rv = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (let i = 0; i < 60 * 4 + 5; i++) { rv.pos[1] = 1200; rv.invulnerabileFino = 1e9; passo(rv, { sx: 0, sy: 0, b: F }); }
+  rv.mis.onda = 2; rv.mis.stato = 0; rv.mis.pausaFino = rv.passo; passo(rv, { sx: 0, sy: 0, b: F });
+  let uscito = false;
+  for (let i = 0; i < 60 * 130 && !uscito; i++) { rv.pos[1] = 1200; rv.invulnerabileFino = 1e9; passo(rv, { sx: 0, sy: 0, b: F }); uscito = rv.mis.onda === 3 && rv.mis.ricoDato === 1 && rv.mis.ricoId === -1; }
+  ok(uscito && rv.mis.bonusPresi === 0, 'se esce non vale niente');
   // i potenziamenti, a turno
   const pot = k => { const s = nuovaPartita(5, 'dogfight', { missione: 'survival' }); passo(s, { sx: 0, sy: 0, b: F }); s.mis.onda = k; s.mis.completate = k; s.mis.stato = 0; s.mis.rifatto = 2; s.mis.potDato = 0; s.mis.pausaFino = s.passo + 600; s.nave.salute = 90; return s; };
   const pm = pot(2); const rPrima = pm.ord ? pm.ord.r : 0; passo(pm, { sx: 0, sy: 0, b: F });
