@@ -66,7 +66,7 @@ async function apri(W, H, tocco, id, query = '') {
   await p.waitForSelector('#vai', { state: 'visible', timeout: 120000 });   // (16/12) il menu aspetta il caricamento della flotta
   await p.click('#vai');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
-  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 4, vz: 0, forza: 4 }; });   // (regole 65) il vento viene dal seme del cielo, a caso a ogni volo: la prova lo fissa (da ovest, 4 m/s)
+  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 4, vz: 0, forza: 4 }; s.cielo = Object.assign({}, s.cielo, { livello: 0 }); });   // (16/12) anche il livello del cielo è a caso (temporale = mare 0,9 e ponte che balla): fisso a sereno. (regole 65) il vento viene dal seme del cielo, a caso a ogni volo: la prova lo fissa (da ovest, 4 m/s)
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -78,7 +78,7 @@ const ruoteSuolo = p => p.evaluate(() => {
     for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) mn = Math.min(mn, m.localToWorld(g.position.clone().set(x, y, z)).y); });
   const e = g.rotation; return { sopra: +(mn - s.suolo).toFixed(2), beccheggio: +g.quaternion.x.toFixed(3) };
 });
-const stato = p => p.evaluate(() => { const s = window.__volo.partita(); return { carrello: s.carrello, man: s.carrelloMan, rulla: s.rulla, pista: s.pistaTerra, att: s.atterraggi, duri: s.atterraggiDuri, schianti: s.schianti, salute: s.salute, vel: +s.vel.toFixed(1), h: +(s.pos[1] - s.suolo).toFixed(1), passo: s.passo }; });
+const stato = p => p.evaluate(() => { const s = window.__volo.partita(); return { carrello: s.carrello, man: s.carrelloMan, rulla: s.rulla, pista: s.pistaTerra, att: s.atterraggi, duri: s.atterraggiDuri, schianti: s.schianti, salute: s.salute, vel: +s.vel.toFixed(1), h: +(s.pos[1] - s.suolo).toFixed(1), passo: s.passo, mare: +(s.rotta.mare || 0).toFixed(2), vento: +s.vento.forza.toFixed(1), cielo: s.cielo ? s.cielo.livello : -1, psi: +s.rotta.psi.toFixed(2) }; });
 
 // nella pagina: pilota automatico sul ponte (la stessa linea di strumenti/prova-portaerei.mjs: niente richiamata, si tiene la discesa)
 const PAGINA = ([RUOTE]) => {
@@ -234,6 +234,8 @@ const ruote = 1.5;
   ok('almeno 3 aerei parcheggiati sul ponte di prua', sulPonte.length >= 3, JSON.stringify(sulPonte));
   // ---- il ciclo: avvicinamento da 1,4 km, tocco, cavo, riarmo, catapulta, decollo ----
   await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; s.guastoDeciso = 1; window.__ap.fase = 'avvicina'; });
+  // (16/12) il ciclo vero parte con il vento di partenza (4 m/s): le foto del mare mosso l'avevano lasciato a 9 (mare 0,9, ponte che balla), e la prova falliva a caso
+  await p.evaluate(() => { window.__volo.partita().vento = { vx: 4, vz: 0, forza: 4 }; });
   let contoFoto = false, catFoto = 0, s = await stato(p), fase = 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
   const radioVista = new Set();
   const lim = Date.now() + 6 * 60000;
