@@ -808,7 +808,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
           aMondo(o, c.a, c.s, c.h || 0, pS);
           if (c.suolo) pS[1] = quotaSolida(set.terreno, pS[0], pS[2]) + (c.h || 0);
           const vx = o.dx * c.verso[0] + o.sx * c.verso[1], vz = o.dz * c.verso[0] + o.sz * c.verso[1];
-          lista.push({ x: pS[0], y: pS[1], z: pS[2], ry: Math.atan2(-vx, -vz), moto: c.moto, fase: c.fase, colore: c.colore, scala: c.scala });
+          lista.push({ x: pS[0], y: pS[1], z: pS[2], ry: Math.atan2(-vx, -vz), moto: c.moto, fase: c.fase, colore: c.colore, scala: c.scala, bandiera: c.bandiera });
         }
         scena.comparse(lista); comparseOn = true;
       } else if (comparseOn) { scena.comparse(null); comparseOn = false; }

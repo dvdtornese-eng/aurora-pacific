@@ -61,6 +61,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
     radio(d) { radioRiga(d.chi, d.testo); },
     passa() { suoni.passaggio && suoni.passaggio(1.6, 0.6, -0.6, 0.9); },
     catapulta() { suoni.sgancio && suoni.sgancio(); suoni.esplosione && suoni.esplosione(0.35); },
+    banzai() { suoni.banzai && suoni.banzai(); },
     boato() { suoni.boato && suoni.boato(0.8, 0.4, 0); },
   };
 

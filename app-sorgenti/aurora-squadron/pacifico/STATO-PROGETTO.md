@@ -525,3 +525,5 @@ della campagna: 2 nel capitolo I, 1 nel II, 0 nel III e nessuno nel Dogfight e n
 
 ## Ponte giapponese e comandante (16/12)
 Decollo dal ponte giapponese: 4 comparse (due in bianco che agitano il braccio, due in cachi che poi corrono dietro la corsa); niente bandierine né grida (solo uomini, nessun suono) [DA VERIFICARE]. Debriefing: `src/comandante.js` (SVG piatto del comandante, americano col berretto bianco, giapponese cachi) con la frase a macchina e la bocca che si apre a ogni lettera (vocali larghe), palpebre; inserito in menu.js sopra le stelle. Provato su una pagina di prova (non nel debriefing completo in gioco: l'harness è lento). Non è un 3D come i piloti.
+
+16/12 (poi): bandierine del sole rosso in mano ai giapponesi del decollo (comparse.js, seguono la mano con la formula del braccio alzato) e «banzai» sintetizzato (`suoni.banzai`, 4 voci, due volte ban-zai, segnale a 1,0 s: non ascoltato, solo scritto). Debriefing col comandante provato in gioco con foto-carriera.mjs (SOLO=orizz): foto in project-files umani-1612/debriefing-comandante-in-gioco.png.

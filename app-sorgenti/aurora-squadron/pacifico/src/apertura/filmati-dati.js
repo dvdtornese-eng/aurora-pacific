@@ -96,10 +96,10 @@ const decolloNave = (da, a, f, giap = false) => ({
     if (giap) {
       // il ponte giapponese (16/12): niente catapulta, la corsa parte a 40 m dalla poppa. Quattro uomini a dritta (dalla parte della
       // camera) agitano il braccio, in alto, come con la bandierina e il «banzai»: due in bianco (chi dirige), due in cachi. Lo fanno
-      // finché l'aereo è lontano (≈ 4 s); poi due corrono dietro alla corsa. Bandierine e grida non ci sono (solo l'uomo, il suono no)
+      // finché l'aereo è lontano (≈ 4 s); poi due corrono dietro alla corsa. Chi sta fermo ha la bandierina (sole rosso su bianco) e c'è il «banzai» sintetizzato (suoni.banzai, t 1,0 s)
       // [DA VERIFICARE a occhio]
-      const sal = (colore, fase, p, fine) => tau => (tau > 6 ? null : { a: p[0], s: p[1], verso: [-40 - p[0], 3 - p[1]], moto: tau < fine ? 2 : 0, fase, colore });
-      const corre = (colore, fase, p, via, fine) => tau => (tau > 6 ? null : poi(colore, fase, p, 2, via, [[via, p[0], p[1]], [fine, p[0] + 34, p[1] - 4]], [-40 - p[0], 3 - p[1]])(tau));
+      const sal = (colore, fase, p, fine) => tau => (tau > 6 ? null : { a: p[0], s: p[1], verso: [-40 - p[0], 3 - p[1]], moto: tau < fine ? 2 : 0, fase, colore, bandiera: tau < fine });
+      const corre = (colore, fase, p, via, fine) => tau => (tau > 6 ? null : { ...poi(colore, fase, p, 2, via, [[via, p[0], p[1]], [fine, p[0] + 34, p[1] - 4]], [-40 - p[0], 3 - p[1]])(tau), bandiera: tau < via });
       const l = [sal(CREMA, 0, [-34, 12], 4.2), sal(CREMA, 1.4, [-46, 10.5], 3.8), corre(KAKI, 2.2, [-28, 14.5], 2.6, 5.2), corre(KAKI, 3.1, [-52, 13], 2.9, 5.5)];
       return tau => l.map(f => f(tau));
     }
@@ -121,7 +121,7 @@ const decolloNave = (da, a, f, giap = false) => ({
     o.fov = zoom(A, o.pos, 'eroe', 0.4, 12, 52); o.vento = 0.2; o.mano = 0.6;
     return o;
   },
-  eventi: [{ t: 0.4, fai: 'segnale', nome: 'radio', chi: f.radio[1][0], testo: f.radio[1][1] }, ...(giap ? [] : [{ t: 1.3, fai: 'segnale', nome: 'catapulta' }, { t: 1.35, fai: 'scossa', forza: 0.35 }]), { t: 3.4, fai: 'segnale', nome: 'passa' }],
+  eventi: [{ t: 0.4, fai: 'segnale', nome: 'radio', chi: f.radio[1][0], testo: f.radio[1][1] }, ...(giap ? [] : [{ t: 1.3, fai: 'segnale', nome: 'catapulta' }, { t: 1.35, fai: 'scossa', forza: 0.35 }]), { t: 3.4, fai: 'segnale', nome: 'passa' }, ...(giap ? [{ t: 1.0, fai: 'segnale', nome: 'banzai' }] : [])],
 });
 // (regole 60) il ponte giapponese non ha la catapulta: corsa libera dal punto di partenza (40 m a poppa del centro) fino alla prua (124 m)
 const CORSA_GIAP = [[0, -40, 3, 2.3], [1.3, -40, 3, 2.3], [2.5, -23.7, 3, 2.3], [3.7, 25, 3, 2.3], [4.5, 76, 3, 2.6], [5.1, 124, 3, 4], [5.5, 150, 3, 12]];

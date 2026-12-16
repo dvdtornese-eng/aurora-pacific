@@ -172,8 +172,41 @@ export function creaSuoni() {
     o.connect(g); g.connect(bus); o.start(fine + 0.1); o.stop(fine + 1);
   }
 
+  // (16/12) «banzai!» gridato da un gruppetto sul ponte giapponese: due volte «ban-zai», sintetizzato (segnale a dente di sega con
+  // vibrato, due formanti che vanno da /a/ a /i/ sulla sillaba «zai», un soffio di rumore). Quattro voci un po' stonate e sfasate
+  function banzai() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime + 0.03;
+    for (let v = 0; v < 4; v++) {
+      const base = 118 + v * 17 + Math.random() * 8, ritardo = v * 0.018 + Math.random() * 0.02;
+      for (let r = 0; r < 2; r++) {
+        const t = t0 + ritardo + r * 0.82;
+        // [inizio, durata, altezza di partenza e di fine, formanti 1 e 2 di partenza e di fine]
+        for (const [i, d, f0, f1, a1, a2, b1, b2] of [[0, 0.26, 1.0, 1.1, 760, 1250, 700, 1150], [0.3, 0.46, 1.15, 1.45, 800, 1300, 330, 2300]]) {
+          const o = ctx.createOscillator(); o.type = 'sawtooth';
+          o.frequency.setValueAtTime(base * f0, t + i); o.frequency.linearRampToValueAtTime(base * f1, t + i + d);
+          const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5.5 + v * 0.3; lg.gain.value = 4; lfo.connect(lg); lg.connect(o.frequency);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t + i); g.gain.linearRampToValueAtTime(0.055, t + i + 0.04); g.gain.setValueAtTime(0.055, t + i + d * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + i + d);
+          for (const [fa, fb, q] of [[a1, b1, 7], [a2, b2, 9]]) {
+            const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q;
+            f.frequency.setValueAtTime(fa, t + i); f.frequency.linearRampToValueAtTime(fb, t + i + d);
+            o.connect(f); f.connect(g);
+          }
+          g.connect(bus); o.start(t + i); lfo.start(t + i); o.stop(t + i + d + 0.05); lfo.stop(t + i + d + 0.05);
+        }
+      }
+    }
+    if (rumore) for (let r = 0; r < 2; r++) {   // il fiato
+      const t = t0 + r * 0.82, s = ctx.createBufferSource(); s.buffer = rumore;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2800; f.Q.value = 0.8;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+      s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 0.3, 0.75);
+    }
+  }
+
   return {
-    avvia, telescrivente,
+    avvia, telescrivente, banzai,
     // spinta 0..1: il motore sale di tono con la velocità
     motore(spinta, acceso) {
       if (!ctx) return;
