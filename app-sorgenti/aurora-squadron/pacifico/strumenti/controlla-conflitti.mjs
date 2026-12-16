@@ -13,7 +13,7 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 const PAC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RADICE = path.resolve(PAC, '../../..');
-const PRIMO_CONTROLLATO = 60;   // i numeri fino a qui hanno già i loro doppioni in storia (57)
+const PRIMO_CONTROLLATO = 64;   // i numeri fino a qui hanno già i loro doppioni in storia (57, 62, 63: due thread avevano preso lo stesso numero il 16/12); dal 65 si controlla
 const errori = [];
 
 // ---- 1) segni di conflitto
