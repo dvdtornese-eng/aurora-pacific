@@ -47,6 +47,21 @@ for (const m of radio.matchAll(/\[\s*'([A-Z][A-Z0-9 .'-]*)'\s*,\s*('(?:[^'\\]|\\
   guarda(frase, 'radio.js');
 }
 
+
+// 4. testi scritti in tabelle e messaggi del codice (fronte.js, cinegiornale.js e i messaggio('...') di main.js): ogni stringa
+// letterale con almeno due parole inglesi (non un import, non un id). Qualche falso allarme è possibile: si risolve con una riga identica.
+const leggiLetterali = (file, solo) => {
+  const f = path.join(PAC, 'src', file); if (!fs.existsSync(f)) return;
+  const t = fs.readFileSync(f, 'utf8').split('\n').filter(r => !/^\s*(import|\/\/|export .* from)/.test(r)).map(r => r.replace(/\/\/ .*$/, '')).join('\n');
+  for (const m of t.matchAll(/'((?:[^'\\\n]|\\.){8,})'/g)) {
+    const v = m[1].replace(/\\'/g, "'");
+    if (!/^[A-Z][A-Za-z,'.;:!?\- ]*[a-z]{2,}[A-Za-z,'.;:!?\- ]* [A-Za-z]/.test(v) && !/^[A-Z][A-Z' ,.!?()-]{7,}$/.test(v)) continue;
+    if (/^(en-US|aurora|http|#|\.|[a-z-]+ [a-z-]+:)/.test(v) || /^[a-z0-9 .#:-]+$/.test(v)) continue;
+    if (solo && !solo.test(m[0])) continue;
+    guarda(v, file);
+  }
+};
+leggiLetterali('fronte.js'); leggiLetterali('cinegiornale.js'); leggiLetterali('main.js', /^'[A-Z][A-Z0-9 !?,.'()-]+'$/);
 const TUTTO = process.argv.includes('--tutto');
 for (const l of LING) {
   const c = compila(DIZ[l]); esatte = c.e; modelli = c.m;
