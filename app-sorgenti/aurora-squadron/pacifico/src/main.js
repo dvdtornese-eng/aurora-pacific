@@ -30,7 +30,7 @@ import { creaSuoni } from './suoni.js';
 import { creaAudioGioco } from './audio/gioco.js';
 import { SCENARI, ARENA, TEATRI, semeTeatro } from './sim/mondo.js';
 import { TEATRO_OPERAZIONE } from './sim/missioni-dati.js';
-import { aereiPronti, seguiFlotta, modelliPronti, NAVI_APERTURA } from './grafica/flotta.js';
+import { aereiPronti, seguiFlotta, modelliPronti, flottaPuoPartire, anticipa, sonoPronti, quotaDi, ESSENZIALI, NAVI_APERTURA } from './grafica/flotta.js';
 import { creaApertura, introVoluta } from './apertura/apertura.js';
 import { caricaCaccia } from './grafica/caccia.js';
 import { creaTosse } from './grafica/danni-aereo.js';
@@ -981,15 +981,34 @@ function mostraCaricamento() {
   // (6/12) anche le piante vere (palme, alberi, cespugli e rocce, vedi grafica/piante.js) e le nuvole vere
   // (grafica/nuvole.js) contano come un modello ciascuna
   const pronti = a.pronti + (mioPronto ? 1 : 0) + (pianteArrivate ? 1 : 0) + (nuvoleArrivate ? 1 : 0), quanti = a.quanti + 3;
-  $('caricamento-riempi').style.width = `${Math.round(pronti / quanti * 100)}%`;
-  $('caricamento-testo').textContent = `Loading models: ${pronti} of ${quanti}`;
+  if (attesaVolo) {   // FLY premuto prima dell'arrivo degli aerei: la barra segue i loro byte
+    const q = Math.round(quotaDi(attesaVolo) * 100);
+    $('caricamento-riempi').style.width = `${q}%`; $('caricamento-testo').textContent = `Loading aircraft: ${q}%`;
+  } else {
+    $('caricamento-riempi').style.width = `${Math.round(pronti / quanti * 100)}%`;
+    $('caricamento-testo').textContent = `Loading models: ${pronti} of ${quanti}`;
+  }
   // (9/12) la riga dell'apertura: i byte arrivati degli aerei e delle navi del trailer (quattro quinti), poi il proprio
   // aereo, le piante, le nuvole e la musica del trailer (un ventesimo ciascuno). Il testo dice cosa sta arrivando
   const ap = ultimaApertura || { quota: 0, pronti: 0, quanti: 1 };
   const altri = (mioPronto ? 1 : 0) + (pianteArrivate ? 1 : 0) + (nuvoleArrivate ? 1 : 0) + (apertura.musicaArrivata() ? 1 : 0);
   apertura.progresso(0.8 * ap.quota + 0.05 * altri,
     ap.pronti < ap.quanti ? `LOADING AIRCRAFT AND SHIPS · ${ap.pronti} OF ${ap.quanti}` : altri < 4 ? 'LOADING THE ISLANDS' : 'READY');
-  if (flottaPronta && mioPronto && pianteArrivate && nuvoleArrivate) prontoAlVia();
+  if (mioPronto && pianteArrivate && nuvoleArrivate) { flottaPuoPartire(); if (saltoChiesto || !conTrailerVoluto) prontoAlVia(); }
+}
+// (16/12, caricamento) il via non aspetta più tutti gli aerei della flotta (7 MB): bastano il proprio aereo, le piante e le
+// nuvole. Gli altri arrivano mentre si guarda il menu; chi preme FLY prima del loro arrivo vede la barra (vedi conAerei)
+const conTrailerVoluto = introVoluta();
+let saltoChiesto = false, attesaVolo = null;
+// i modelli che servono subito per partire: quelli di ogni missione e l'aereo scelto (gregari dello stesso aereo; l'A6M è lo Zero)
+const daAspettare = () => [...ESSENZIALI, ({ a6m: 'zero' })[aereoScelto(leggiCarriera())] || aereoScelto(leggiCarriera())];
+function conAerei(f) {
+  const nomi = daAspettare();
+  anticipa(nomi);
+  if (sonoPronti(nomi)) { f(); return; }
+  $('vai').disabled = true; $('caricamento').hidden = false; attesaVolo = nomi; mostraCaricamento();
+  const riparti = () => { attesaVolo = null; $('caricamento').hidden = true; $('vai').disabled = false; f(); };
+  Promise.race([modelliPronti(nomi), new Promise(r => setTimeout(r, ATTESA_AEREI_MS))]).then(riparti);
 }
 let ultimaApertura = null;
 seguiFlotta(s => {
@@ -1002,7 +1021,8 @@ scena.aereoPronto.then(() => { mioPronto = true; mostraCaricamento(); });
 // piantePronte e nuvolePronte si compiono anche se il file non arriva (restano le forme in codice): il via non resta mai spento
 scena.piantePronte.then(() => { pianteArrivate = true; mostraCaricamento(); });
 scena.nuvolePronte.then(() => { nuvoleArrivate = true; mostraCaricamento(); });
-Promise.race([Promise.all([aereiPronti(), scena.aereoPronto, scena.piantePronte, scena.nuvolePronte]), new Promise(r => setTimeout(r, ATTESA_AEREI_MS))]).then(prontoAlVia);
+Promise.race([Promise.all([scena.aereoPronto, scena.piantePronte, scena.nuvolePronte]), new Promise(r => setTimeout(r, ATTESA_AEREI_MS))]).then(() => { flottaPuoPartire(); if (!conTrailerVoluto) prontoAlVia(); });
+apertura.quandoSalta(() => { saltoChiesto = true; Promise.all([scena.aereoPronto, scena.piantePronte, scena.nuvolePronte]).then(() => { prontoAlVia(); apertura.pronto(false); }); });
 // (9/12) l'apertura passa al trailer quando ci sono anche le navi e la musica del trailer; se dopo ATTESA_AEREI_MS
 // mancano ancora, si va dritti al menu (il trailer coi modelli in codice non sarebbe il trailer)
 const musicaTrailer = new Promise(r => { const f = () => (apertura.musicaArrivata() ? r() : setTimeout(f, 100)); f(); });
@@ -1014,6 +1034,7 @@ Promise.race([tuttoPerTrailer.then(() => true), new Promise(r => setTimeout(() =
 // il via: FLY (volo veloce nella modalità scelta) o, in pausa, RESTART (lo stesso volo da capo, missione compresa)
 function vai(missione = modo === 'pausa' ? corrente : null) {
   if (!pronto) return;   // anche Invio passa di qui: prima degli aerei non si parte
+  if (!sonoPronti(daAspettare())) { conAerei(() => vai(missione)); return; }
   if (modo === 'pausa' && scuolaCorrente) { vaiScuola(scuolaCorrente); return; }   // RESTART dentro una lezione: la stessa lezione
   suoni.avvia();
   if (telefono && !pieno() && !standalone) entra();
@@ -1033,6 +1054,7 @@ function vaiMissione(id, sfida = false) {
 // (C, W11) una lezione della scuola di volo (dal foglio EARN YOUR WINGS del menu, o la lezione dopo quando una è finita)
 function vaiScuola(id) {
   if (!pronto || !LEZIONE[id]) return;
+  if (!sonoPronti(daAspettare())) { conAerei(() => vaiScuola(id)); return; }
   segnaVista();
   suoni.avvia();
   if (telefono && !pieno() && !standalone) entra();
@@ -1284,6 +1306,10 @@ window.addEventListener('keydown', e => {
 // aperto in memoria per giorni e al ritorno riparte com'era, col codice vecchio. Perciò, quando si torna alla pagina, si
 // chiede al server la pagina del gioco (mai dalla cache): se punta a un altro file di codice, nel menu si ricarica da sé;
 // in pausa o a fine volo compare il pulsante NEW VERSION (ricaricare farebbe perdere il volo in corso).
+// (16/12) dalla seconda visita i file del gioco (assets/, con l'impronta nel nome) arrivano dalla memoria del browser: sw.js lo scrive la
+// compilazione (strumenti/plugin-sw.mjs). Parte a pagina caricata, per non rubare banda ai modelli. `?sw=0` non lo registra (prove)
+if ('serviceWorker' in navigator && !import.meta.env.DEV && !/[?&]sw=0\b/.test(location.search))
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), { once: true });
 $('versione').textContent = typeof __VERSIONE__ !== 'undefined' ? __VERSIONE__ : 'dev';
 let ultimoControllo = 0, versioneNuova = null;
 async function controllaVersione() {

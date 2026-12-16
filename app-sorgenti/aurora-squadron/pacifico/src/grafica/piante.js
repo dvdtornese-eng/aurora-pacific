@@ -9,7 +9,7 @@
 // cespuglio di «Island Tree 01» di Poly Haven, la palma fatta da noi, tutti a ciuffi su cartoncini con la trasparenza a
 // maschera, vento e luce passante (foglie.js); li fa strumenti/prepara-alberi.mjs misto. La roccia resta quella di Meshy.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nuovoLoader } from './gltf.js';
 import { materialeFoglie, materialeOmbra } from './foglie.js';
 
 const URL_PIANTE = new URL('../modelli/piante.glb', import.meta.url).href;
@@ -27,7 +27,7 @@ export function caricaPiante() {
       try {
         const r = await fetch(URL_PIANTE, { credentials: 'same-origin' });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const gltf = await new GLTFLoader().parseAsync(await r.arrayBuffer(), '');
+        const gltf = await nuovoLoader().parseAsync(await r.arrayBuffer(), '');
         const forme = leggi(gltf);
         if (!forme) throw new SyntaxError('piante.glb senza tutte le specie');
         return forme;

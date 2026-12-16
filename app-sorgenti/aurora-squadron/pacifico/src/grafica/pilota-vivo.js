@@ -17,7 +17,7 @@
 // 32 bit del telefono farebbero tremare il pilota di qualche millimetro.
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nuovoLoader } from './gltf.js';
 import { ridotta } from './riduci.js';
 import { GRADI as GRADI_CARRIERA } from '../onori.js';
 import { FORME_INSEGNA } from '../medaglie-svg.js';
@@ -80,7 +80,7 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const caricati = {};
 // { geometria, materiale, posti: { osso: Vector3 } } o null se il file non arriva (la volta dopo riprova)
 export function caricaPilota(tipo = 'usa') {
-  return caricati[tipo] || (caricati[tipo] = new GLTFLoader().loadAsync(FILE[tipo]).then(gltf => {
+  return caricati[tipo] || (caricati[tipo] = nuovoLoader().loadAsync(FILE[tipo]).then(gltf => {
     let m = null;
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(o => { if (o.isSkinnedMesh && !m) m = o; });

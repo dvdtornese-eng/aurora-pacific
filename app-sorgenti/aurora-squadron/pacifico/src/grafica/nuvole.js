@@ -24,7 +24,7 @@
 // Le tre famiglie restano quelle di prima (grandi lontani, piccole in mezzo alla battaglia, «in mezzo» solo nel
 // difficile col tempo che cambia): le nuvole «in mezzo» non sfumano più, nascono piccole e crescono.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nuovoLoader } from './gltf.js';
 import { glslAria } from './atmosfera.js';
 import { rng } from '../sim/numeri.js';
 
@@ -40,7 +40,7 @@ export function caricaNuvole() {
       try {
         const r = await fetch(URL_NUVOLE, { credentials: 'same-origin' });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const gltf = await new GLTFLoader().parseAsync(await r.arrayBuffer(), '');
+        const gltf = await nuovoLoader().parseAsync(await r.arrayBuffer(), '');
         const maglie = {};
         gltf.scene.traverse(o => { if (o.isMesh) maglie[o.name] = o; });
         const forme = [];

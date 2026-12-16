@@ -21,7 +21,7 @@
 // P-51D vero: da lì partono la camera della visuale COCKPIT e la linea di mira.
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nuovoLoader } from './gltf.js';
 import { creaTettuccio, giraTesta } from './tettuccio.js';
 import { caricaPilota, siediPilota } from './pilota-vivo.js';
 import { USA } from '../squadre.js';
@@ -235,7 +235,7 @@ function pezzi(clone) {
 
 export function caricaMustang() {
   if (!caricamento) {
-    caricamento = Promise.all([new GLTFLoader().loadAsync(FILE), caricaPilota(), caricaCarrello(P51.carrello)]).then(([g, pilota, gambe]) => {
+    caricamento = Promise.all([nuovoLoader().loadAsync(FILE), caricaPilota(), caricaCarrello(P51.carrello)]).then(([g, pilota, gambe]) => {
       datiPilota = pilota;
       const m = prepara(g, pilota);
       if (gambe) m.add(gambe);
