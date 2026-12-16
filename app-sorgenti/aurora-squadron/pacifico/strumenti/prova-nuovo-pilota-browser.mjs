@@ -137,6 +137,7 @@ await nuovoPilota(2);
 
 // ---- un volo nel pilota di prova (solo con VOLO=1): conta nella prova, non nella carriera vera ----
 if (process.env.VOLO) {
+  await chiudiOfferta();   // il foglio «scuola di volo» riappare per ogni pilota nuovo e coprirebbe il pulsante
   await p.click('#vai');
   await attendi(() => window.__volo.modo() === 'volo', null, 90000);
   ok('volo in prova: parte', true);
