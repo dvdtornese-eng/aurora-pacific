@@ -1777,9 +1777,9 @@ function consumaEventi() {
   // pioggia e tuoni
   const cielo = scena.meteo();
   if (modo === 'volo' && !attesa) {
-    suoni.pioggia(cielo.pioggia);
+    suoni.pioggia(cielo.pioggia); audio.meteo(cielo);
     const tuono = scena.tuono();
-    if (tuono) { suoni.tuono(tuono); if (tuono > 0.6) comandi.vibra(0.2 * tuono, 60); }
+    if (tuono) { if (!audio.tuono(tuono)) suoni.tuono(tuono); if (tuono > 0.6) comandi.vibra(0.2 * tuono, 60); }
   }
 }
 

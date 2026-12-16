@@ -239,6 +239,10 @@ export function creaAudioGioco(suoni) {
     anelli.gemello = anello(buf.motori, M.merlinBasso.ciclo, mix);
     { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 1500; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 2;
       const g = ctx.createGain(); g.gain.value = 0; o.connect(f); f.connect(g); g.connect(mix); o.start(); anelli.turbina = { g, o, src: { playbackRate: { setTargetAtTime() {} } }, lp: { frequency: { setTargetAtTime() {} } } }; }
+    // (16/12) tempesta: le gocce sul tettuccio (colpetti a caso su un anello di 4 s, per la cabina), il sibilo della pioggia fuori (rumore alto,
+    // per l'esterno) e il fruscio del vento che a raffiche cresce. Li governa meteo()
+    anelli.gocce = anello(gocce(), [0, 4], mix); anelli.gocce.lp.frequency.value = 6500;
+    anelli.sibilo = anello(buf.vento, ciclo('vento'), fuori, 2600); anelli.sibilo.lp.frequency.value = 9000;
     anelli.mare = anello(onda(), [0, 6], fuori, 0, true); anelli.mare.lp.frequency.value = 1800;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
     terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso);
@@ -251,6 +255,16 @@ export function creaAudioGioco(suoni) {
     montato = true;
   }
 
+  // quattro secondi di colpetti secchi a caso (circa 70 al secondo, di forza diversa): le gocce sul vetro
+  function gocce() {
+    const SR = ctx.sampleRate, n = SR * 4, b = ctx.createBuffer(1, n, SR), d = b.getChannelData(0);
+    for (let k = 0; k < 280; k++) {
+      const i0 = Math.floor(Math.random() * (n - 400)), f = 0.25 + 0.75 * Math.random() * Math.random(), len = 60 + Math.floor(Math.random() * 200);
+      for (let j = 0; j < len; j++) d[i0 + j] += (Math.random() * 2 - 1) * f * Math.exp(-j / (len * 0.28));
+    }
+    // i bordi si raccordano da soli: il loop non ha scatti perché i colpetti stanno lontani dagli estremi
+    return b;
+  }
   // sei secondi di rumore con un'onda sopra (sale e ricade una volta sola: in loop non si sente il giro), per la risacca
   function onda() {
     const n = ctx.sampleRate * 6, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
@@ -452,6 +466,7 @@ export function creaAudioGioco(suoni) {
 
   // ---- le .50 del giocatore ----
   let contaNemici = 0;   // i colpi dello Zero nemico, per il 20 mm ogni quarto
+  const tempo = { pioggia: 0, temp: 0 };   // la tempesta (da meteo())
   let armaRate = 1;   // il tono del ruggito della raffica col calibro dell'aereo
   function sparo(passo, aereo) {
     const t = istante(passo);
@@ -537,7 +552,7 @@ export function creaAudioGioco(suoni) {
       case 'raffica': {
         // un altro aereo che spara: tre colpi in fila (i giapponesi, armi più piccole, più acuti)
         // un pezzo da nave americano (sq 1, vicino al mare: y < 40): un 5 pollici, botto di bocca e scoppio a tempo in quota lungo la canna
-        if ((l.sq === 1 || l.sq === 'U') && y < 40 && l.fx !== undefined) {
+        if (l.bocca === 0 && (l.sq === 1 || l.sq === 'U') && l.fx !== undefined) {
           if (!raro('cinque', 0.5)) break;
           sintMondo(cannoni.boom5, x, y, z, { ref: 420, g: 3 });
           sintMondo(cannoni.scoppio5, x + l.fx * 700, y + l.fy * 700 + 150, z + l.fz * 700, { ref: 380, g: 2.4, quando: ctx.currentTime + LATENZA + 1.1 });
@@ -606,7 +621,7 @@ export function creaAudioGioco(suoni) {
         if (!c) return true;
         // lo Zero spara 7,7 mm acuti e, ogni quarto colpo, un 20 mm più lento e profondo
         const cannone = (++contaNemici % 4) === 0;
-        if (cannone) { if (raro('c20n', 0.12)) sintMondo(cannoni.c20, c.x, c.y, c.z, { ref: 140, g: G.nemico * 6 }); return true; }
+        if (cannone) { if (raro('c20n', 0.12)) sintMondo(cannoni.c20, c.x, c.y, c.z, { ref: 140, g: G.nemico * 18 }); return true; }
         const [b, da, du] = pezzoBanca('armi', 'mg');
         const v = nelMondo(b, da, du, c.x, c.y, c.z, { ref: 40, g: G.nemico, rate: 1.16 + Math.random() * 0.12, gruppo: 'nemici', eco: 0.12 });
         const dn = Math.hypot(c.x - L.x, c.y - L.y, c.z - L.z) || 1;
@@ -619,7 +634,7 @@ export function creaAudioGioco(suoni) {
         if (!c) return true;
         const [b, da, du] = pezzoBanca('armi', 'aa');
         nelMondo(b, da, du, c.x, c.y, c.z, { ref: 90, g: G.contraerea * 0.5, rate: 0.92 + Math.random() * 0.16, gruppo: 'nemici' });
-        if (raro('c25', 0.05)) sintMondo(cannoni.c25, c.x, c.y, c.z, { ref: 300, g: 5.2 });   // la 25 mm giapponese: il «pom» a raffica
+        if (raro('c25', 0.05)) sintMondo(cannoni.c25, c.x, c.y, c.z, { ref: 300, g: 20 });   // la 25 mm giapponese: il «pom» a raffica
         return true;
       }
       case 'cannone': {
@@ -845,10 +860,14 @@ export function creaAudioGioco(suoni) {
     // il vento: cresce col quadrato della velocità, in picchiata di più
     const aria = acceso ? lim(s * s * 0.8 + giu * s * 0.6, 0, 1.3) : 0;
     const fondo = aTerra ? 0.03 + 0.09 * lim(partita.vel / 40, 0, 1) : 0.12;   // a terra, piano, l'aria quasi non si sente
-    porta(Mo.vento.g.gain, G.vento * (fondo + aria) * (L.cabina ? 0.7 : 1) * (acceso ? 1 : 0), 0.2);
+    // (16/12) le raffiche: con pioggia e temporale il vento sale e scende a ondate irregolari (somma di tre sinusoidi lente) e cambia tono
+    const forzaVento = tempo.temp * 0.8 + tempo.pioggia * 0.3;
+    const ond = 0.5 * Math.sin(adesso * 0.55) + 0.3 * Math.sin(adesso * 1.37 + 1.3) + 0.2 * Math.sin(adesso * 2.9 + 4.1);
+    const raff = 1 + forzaVento * Math.max(0, ond + 0.25) * 1.6;
+    porta(Mo.vento.g.gain, G.vento * (fondo + aria) * raff * (L.cabina ? 0.7 : 1) * (acceso ? 1 : 0), 0.2);
     // le gomme sulla pista (anche con le ruote che toccano appena: hR sotto 2 cm)
     if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt); else terra.zitto();
-    porta(Mo.vento.src.playbackRate, 0.8 + 0.45 * aria, 0.2);
+    porta(Mo.vento.src.playbackRate, (0.8 + 0.45 * aria) * (1 + 0.08 * forzaVento * ond), 0.2);
     // (16/12) il vento cambia con la vista: col tettuccio chiuso (cabina) cupo e senza fischio, fuori aperto e sibilante
     porta(Mo.vento.lp.frequency, L.cabina ? 900 + 2200 * aria : 1500 + 7000 * aria, 0.2);
     // (16/12, regole 40) i fori nella lamiera: più la salute cala, più fori (la grafica li toglie solo a salute ≥ 96); il vento ci fischia dentro
@@ -1046,6 +1065,34 @@ export function creaAudioGioco(suoni) {
   return {
     carica,
     pronto,
+    // (16/12) la tempesta: cielo = { pioggia 0..1, temporale 0..1 } (scena.meteo()). Gocce sul tettuccio in cabina, sibilo della pioggia
+    // da fuori; le raffiche di vento le fa aggiorna(). Da chiamare a ogni fotogramma in volo
+    meteo(cielo) {
+      if (!pronto() || !montato) return;
+      tempo.pioggia = lim(cielo?.pioggia ?? 0, 0, 1.4); tempo.temp = lim(cielo?.temporale ?? 0, 0, 1);
+      const p = tempo.pioggia > 0.02 ? tempo.pioggia : 0;
+      porta(anelli.gocce.g.gain, muto ? 0 : (L.cabina ? 0.2 : 0.07) * p, 0.4);
+      porta(anelli.gocce.src.playbackRate, 0.85 + 0.3 * p, 0.4);
+      porta(anelli.sibilo.g.gain, muto ? 0 : 0.2 * p * p, 0.4);
+    },
+    // il tuono (forza 0..1, già in ritardo dal lampo: lo manda scena.tuono()): da vicino un colpo secco, poi un rombo che rotola; da lontano solo
+    // il rombo. Dalla cabina arriva più cupo (il tettuccio)
+    tuono(forza) {
+      if (!pronto() || !montato) return false;
+      const t = ctx.currentTime + LATENZA, f = lim(forza, 0.05, 1), o = gruppi.fuori;
+      if (f > 0.55) cannoni.scoppio5(t, { uscita: o, g: 0.8 * f, lp: 4000, eco: 0.5 });   // la saetta vicina
+      peso.tonfo(t + 0.03, { f0: 62, f1: 24, dur: 1.4 + 1.6 * f, g: 0.5 * f, eco: 0.3 });
+      // il rombo che rotola: rumore scuro con tre ondate di volume a caso
+      const s0 = ctx.createBufferSource(); s0.buffer = buf.vento; s0.loop = true; s0.playbackRate.value = 0.4;
+      const lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.setValueAtTime(260 + 500 * f, t); lpf.frequency.exponentialRampToValueAtTime(70, t + 4.5);
+      const g = ctx.createGain(); const dur = 3 + 3 * f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9 * f, t + 0.15);
+      for (let k = 1; k <= 3; k++) { const tk = t + 0.4 + k * (dur / 4) * (0.7 + Math.random() * 0.6); g.gain.linearRampToValueAtTime(0.9 * f * (0.8 - k * 0.15) * (0.6 + 0.4 * Math.random()), tk); }
+      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+      s0.connect(lpf); lpf.connect(g); g.connect(o); peso.mandaAllEco(g, 0.35);
+      s0.start(t, Math.random() * 3); s0.stop(t + dur + 0.2);
+      abbassa(0.3 * f, 1.5, t);
+      return true;
+    },
     // (16/12) il volume della radio (statica e clic), 0..1: Impostazioni → Audio
     volumeRadio(v) { livelloRadio = Math.max(0, Math.min(1, v)); },
     tosse,
