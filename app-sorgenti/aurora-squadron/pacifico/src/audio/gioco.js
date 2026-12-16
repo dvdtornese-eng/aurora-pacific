@@ -1071,7 +1071,7 @@ export function creaAudioGioco(suoni) {
       if (!pronto() || !montato) return;
       tempo.pioggia = lim(cielo?.pioggia ?? 0, 0, 1.4); tempo.temp = lim(cielo?.temporale ?? 0, 0, 1);
       const p = tempo.pioggia > 0.02 ? tempo.pioggia : 0;
-      porta(anelli.gocce.g.gain, muto ? 0 : (L.cabina ? 0.2 : 0.07) * p, 0.4);
+      porta(anelli.gocce.g.gain, muto ? 0 : (L.cabina ? 0.12 : 0.07) * p, 0.4);
       porta(anelli.gocce.src.playbackRate, 0.85 + 0.3 * p, 0.4);
       porta(anelli.sibilo.g.gain, muto ? 0 : 0.2 * p * p, 0.4);
     },
