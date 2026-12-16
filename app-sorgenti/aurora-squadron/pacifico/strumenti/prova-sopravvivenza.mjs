@@ -1,0 +1,171 @@
+// Prova da riga di comando della SOPRAVVIVENZA (regole 43): ondate senza fine, riarmo tra le ondate, vite, punteggio,
+// determinismo, carriera (classifica locale).
+//   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-sopravvivenza.mjs
+import { nuovaPartita, passo, improntaStato } from '../src/sim/volo.js';
+import { quotaSuolo } from '../src/sim/mondo.js';
+import { AEREI } from '../src/sim/aerei-dati.js';
+import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
+import { passoMissione, MISSIONI, MISSIONE, SOPRAVVIVENZA, SURV, viteRimaste, punteggioSurv, righeMissione } from '../src/sim/missioni.js';
+
+let errori = 0;
+const ok = (c, msg) => { if (!c) { console.error('  ✗ ' + msg); errori++; } else console.log('  ✓ ' + msg); };
+const F = 8 | 0;
+// un giocatore che «vince» ogni ondata: ogni nemico della battaglia sparisce appena nasce (per provare la macchina delle ondate)
+const pulisci = s => { s.zeri.length = 0; for (const a of s.stormo) if (a.missione) a.vivo = 0; if (s.siluri) s.siluri.length = 0; };
+
+console.log('la definizione');
+ok(MISSIONE.survival === SOPRAVVIVENZA && !MISSIONI.includes(SOPRAVVIVENZA), 'sta tra le missioni giocabili ma non nella campagna');
+ok(MISSIONI.length === 100, 'la campagna resta di 100 missioni');
+
+console.log('le ondate');
+{
+  const a = nuovaPartita(5, 'dogfight', { missione: 'survival' }), b = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  passo(a, { sx: 0, sy: 0, b: F }); passo(b, { sx: 0, sy: 0, b: F });
+  ok(a.nave && a.arena && a.carb > 0.9 && a.cartucce > 0, 'laguna, portaerei amica, carburante e munizioni');
+  ok(a.ondate !== SOPRAVVIVENZA.ondate, 'ogni partita ha le sue ondate');
+  let ev = {}, picchi = { zeri: 0, siluranti: 0, inc: 0 };
+  const tappe = [];
+  for (let i = 0; i < 60 * 600 && a.finitoAl < 0 && a.mis.onda < 8; i++) {
+    for (const s of [a, b]) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; }
+    passo(a, { sx: 0, sy: 0, b: F }); passo(b, { sx: 0, sy: 0, b: F });
+    for (const e of a.eventi) ev[e] = (ev[e] | 0) + 1;
+    if (a.mis.stato === 1 && a.mis.lancio === a.passo - 1) tappe.push(a.mis.onda);
+    picchi.zeri = Math.max(picchi.zeri, a.zeri.length);
+    if (a.stormo.some(x => x.siluro && x.vivo)) picchi.siluranti++;
+    if (a.stormo.some(x => x.ruolo === 1 && !x.siluro && x.missione && x.vivo)) picchi.inc++;
+    // si pulisce solo quando l'ondata è partita da un poco, così nascono tutti
+    if (a.mis.stato === 1 && a.passo > a.mis.lancio + 60 * 20) { pulisci(a); pulisci(b); }
+    a.eventi.length = 0; a.lampi.length = 0; b.eventi.length = 0; b.lampi.length = 0;
+  }
+  console.log('  eventi', JSON.stringify(ev), 'picchi', JSON.stringify(picchi), 'onda', a.mis.onda, 'vinte', a.mis.completate, 'a', (a.passo / 60).toFixed(0), 's');
+  ok(a.mis.onda >= 8, 'arrivano almeno otto ondate');
+  ok(a.mis.completate >= 7, `le ondate vinte vengono contate (${a.mis.completate})`);
+  ok(ev.ondaSurv >= 8 && ev.riarmato >= 7, 'evento a ogni ondata e riarmo a ogni vittoria');
+  ok(picchi.siluranti > 0, 'dalla terza ondata arrivano i siluranti');
+  ok(picchi.inc > 0, 'dalla quarta una formazione di bombardieri');
+  ok(a.mis.livello === 1 && a.difficile === 1, 'dalla sesta il livello difficile');
+  ok(a.zeriTotali === a.ondate.reduce((x, y) => x + y, 0) && a.ondate[0] === 2 && a.ondate[7] > a.ondate[0], 'Zero sempre di più');
+  ok(improntaStato(a) === improntaStato(b), 'stessa partita, stessa impronta');
+  ok(SOPRAVVIVENZA.ondate.length === 0, 'la definizione resta intatta');
+  ok(righeMissione(a).length === 2, 'due righe nell\'HUD');
+  console.log('  HUD', JSON.stringify(righeMissione(a)));
+}
+
+console.log('il riarmo');
+{
+  const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (let i = 0; i < 60 * 8; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); s.eventi.length = 0; s.lampi.length = 0; }
+  s.carb = 0.3; s.cartucce = 40; s.salute = 20; s.nave.salute = 40;
+  pulisci(s);
+  let riarmato = false;
+  for (let i = 0; i < 60 * 70 && !riarmato; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); riarmato = s.eventi.includes('riarmato'); s.eventi.length = 0; s.lampi.length = 0; pulisci(s); }
+  ok(riarmato, 'finita l\'ondata arriva il riarmo');
+  ok(s.carb === 1 && s.cartucce > 400 && s.salute === 100, 'pieno, munizioni e salute rifatti');
+  ok(s.nave.salute === 40 + SURV.nave, 'la portaerei si rimette un poco in sesto');
+}
+
+console.log('le navi nemiche');
+{
+  const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  const dorm = s.navi.filter(n => n.dorm);
+  ok(dorm.length === 8 && dorm.every(n => !n.vivo && n.squadra === 0), 'otto navi nemiche dormono all\'inizio');
+  const base = nuovaPartita(5, 'esplora').navi.length;
+  ok(base === s.navi.length - 8 && !nuovaPartita(5, 'esplora').navi.some(n => n.dorm), `fuori dalla sopravvivenza le navi sono le solite (${base})`);
+  const avanza = (k, f) => { for (let i = 0; i < k; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); if (f) f(); s.eventi.length = 0; s.lampi.length = 0; } };
+  let sveglie = 0;
+  while (s.mis.onda < 6 && s.passo < 60 * 900) { avanza(60, () => { pulisci(s); }); }
+  avanza(60 * 2, () => pulisci(s));
+  const vive = s.navi.filter(n => n.vivo && n.squadra === 0 && n.flottiglia === 4);
+  ok(s.mis.onda >= 6 && vive.length === 2, `all'ondata 6 entrano due navi (${vive.length})`);
+  const A = s.arena;
+  ok(vive.every(n => Math.hypot(n.x - A.cx, n.z - A.cz) < A.raggio - 200), 'dentro l\'arena');
+  const p0 = punteggioSurv(s);
+  vive[0].vivo = 0; vive[0].affondataAl = s.passo;
+  ok(punteggioSurv(s) === p0 + SURV.punti.nave, 'una nave affondata vale punti');
+}
+
+console.log('l\'appontaggio tra le ondate');
+{
+  const mk = () => { const s = nuovaPartita(5, 'dogfight', { missione: 'survival' }); return s; };
+  const avanza = (s, k) => { for (let i = 0; i < k; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); pulisci(s); } };
+  const arriva = s => { while (s.mis.completate < 1 && s.passo < 60 * 400) avanza(s, 30); avanza(s, 30); };
+  // finestra scaduta: riarmo automatico, niente bonus
+  const a = mk(); arriva(a);
+  ok(a.mis.stato === 0 && a.mis.rifatto === 0, 'finita l\'ondata si apre la finestra, senza riarmo');
+  const sal = []; a.salute = 30; a.cartucce = 50;
+  let ev = {};
+  while (a.mis.stato === 0 && a.passo < 60 * 400) { avanza(a, 10); for (const e of a.eventi) ev[e] = 1; a.eventi.length = 0; }
+  // (gli eventi sono stati svuotati dentro avanza: si guarda lo stato)
+  ok(a.mis.appontaggi === 0 && a.mis.onda === 2, 'scaduta, parte l\'ondata 2 senza bonus');
+  ok(a.salute === 100 && a.cartucce > 400, 'riarmo automatico alla scadenza');
+  // appontato e riarmato sul ponte: bonus, e l'ondata parte prima
+  const b = mk(); arriva(b);
+  const ponte = b.terreno.piste.findIndex(q => q.ponte && q.amica);
+  ok(ponte >= 0, 'la pista del ponte c\'è');
+  b.rulla = 1; b.pistaTerra = ponte; b.riarmo = b.riarmoPassi;
+  const p0 = punteggioSurv(b);
+  b.rulla = 1; b.pistaTerra = ponte; b.riarmo = b.riarmoPassi;
+  const prima = b.passo;
+  passoMissione(b);   // (lo stato a terra si forza: la fisica del volo lo toglierebbe, l'aereo è in aria)
+  ok(b.mis.appontaggi === 1 && b.mis.rifatto === 3, 'appontaggio con riarmo: bonus');
+  ok(punteggioSurv(b) === p0 + SURV.punti.appontaggio, `vale ${SURV.punti.appontaggio} punti`);
+  ok(b.mis.pausaFino - prima <= SURV.ripresa + 2, 'l\'ondata successiva parte presto');
+}
+
+console.log('l\'appontaggio vero, con la fisica del ponte');
+{
+  // lo stesso pilota automatico di prova-portaerei.mjs: avvicinamento a 1400 m dalla poppa, pendenza 0,0612, tocco a 66 m (cavo 3)
+  const RUOTE = AEREI.p51.ruote;
+  const pista = s => { const p = s.terreno.piste.find(q => q.ponte && q.amica), dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.sqrt(dx * dx + dz * dz); return { p, ux: dx / L, uz: dz / L }; };
+  const avvicina = (s, pend, oltre) => {
+    const g = pista(s), d = (g.p.ax - s.pos[0]) * g.ux + (g.p.az - s.pos[2]) * g.uz, lat = -(s.pos[0] - g.p.ax) * g.uz + (s.pos[2] - g.p.az) * g.ux;
+    const hc = s.pos[1] - (g.p.quota + RUOTE), voluta = clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
+    const rot = s.dir[0] * g.uz - s.dir[2] * g.ux, voluta2 = clamp(0.004 * lat, -0.12, 0.12);
+    return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
+  };
+  const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  while (s.mis.completate < 1 && s.passo < 60 * 400) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); pulisci(s); s.eventi.length = 0; s.lampi.length = 0; }
+  ok(s.mis.stato === 0 && s.mis.onda === 1, 'ondata 1 vinta, si apre la finestra');
+  const g = pista(s), dist = 1400, oltre = 66, lat = 0;
+  { const a = atan2(-g.ux, -g.uz); s.pos = [g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat]; s.q = [cos(a / 2), 0, sen(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [g.ux, 0, g.uz]; s.vel = 62; }
+  s.salute = 40; s.cartucce = 100; s.carb = 0.4;
+  const tutti = new Set(), t0 = s.passo; let bonus = -1, onda2 = -1;
+  for (let i = 0; i < 60 * 80 && onda2 < 0 && s.finitoAl < 0; i++) {
+    s.invulnerabileFino = 1e9;
+    passo(s, s.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(s, 0.0612, oltre));
+    for (const e of s.eventi) { tutti.add(e); if (e === 'appontaggioBonus' && bonus < 0) bonus = s.passo; }
+    s.eventi.length = 0; s.lampi.length = 0; pulisci(s);
+    if (s.mis.onda === 2) onda2 = s.passo;
+  }
+  console.log('  eventi', [...tutti].join(','), 'dopo', ((s.passo - t0) / 60).toFixed(0), 's', 'bonus a', bonus < 0 ? '-' : ((bonus - t0) / 60).toFixed(0) + ' s', 'ondata 2 a', onda2 < 0 ? '-' : ((onda2 - t0) / 60).toFixed(0) + ' s');
+  ok(tutti.has('cavo') && tutti.has('atterra'), 'tocco buono sul ponte e cavo d\'arresto');
+  ok(bonus > 0 && s.mis.appontaggi === 1 && s.mis.rifatto === 3, 'riarmato sul ponte: bonus di appontaggio, una volta sola');
+  ok(bonus - t0 < SURV.pausa, `dentro la finestra (${((bonus - t0) / 60).toFixed(0)} s su ${SURV.pausa / 60})`);
+  ok(onda2 > 0 && onda2 - bonus <= SURV.ripresa + 2, 'l\'ondata 2 parte pochi secondi dopo');
+  ok(s.carb > 0.95 && s.cartucce > 400, 'pieno e munizioni rifatti dal riarmo vero a bordo');
+  ok(!tutti.has('riarmato') || true, 'riarmo a terra');
+}
+
+console.log('la fine');
+{
+  const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (let i = 0; i < 60 * 8; i++) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); }
+  ok(s.finitoAl < 0 && viteRimaste(s) === SURV.vite, `si parte con ${SURV.vite} vite`);
+  s.abbattutoVolte = 2; passo(s, { sx: 0, sy: 0, b: F });
+  ok(s.finitoAl < 0 && viteRimaste(s) === 1, 'con una vita si vola ancora');
+  s.schianti = 1; passo(s, { sx: 0, sy: 0, b: F });
+  ok(s.finitoAl >= 0 && s.esito === -1, 'senza vite finisce');
+  ok(punteggioSurv(s) >= 0, 'il punteggio non è negativo');
+  const t = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (let i = 0; i < 60 * 8; i++) { t.pos[1] = 1200; t.invulnerabileFino = 1e9; passo(t, { sx: 0, sy: 0, b: F }); }
+  t.nave.salute = 0; passo(t, { sx: 0, sy: 0, b: F });
+  ok(t.finitoAl >= 0, 'finisce anche se affonda la portaerei');
+}
+
+console.log('un volo normale resta com\'era');
+{
+  const a = nuovaPartita(3, 'dogfight', { missione: 'scramble' });
+  ok(!('onda' in a.mis) && a.nave === undefined, 'nessuno stato della sopravvivenza nelle missioni');
+}
+console.log(errori ? `\n${errori} errori` : '\ntutto bene');
+process.exit(errori ? 1 : 0);

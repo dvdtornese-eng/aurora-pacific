@@ -1,0 +1,214 @@
+// Aurora Squadron: Pacific 1942 — le flottiglie: gruppi di navi in formazione che girano sul mare.
+//
+// Stesse regole di volo.js (niente three.js, niente Math.random né trigonometria di Math): la posizione di ogni nave
+// è una funzione del passo, così non serve salvarla e il replay la ritrova uguale.
+// Davide (24/11, terzo giro): «le navi devono essere in assetto da flotta reale, più distanti, più allineate». Ogni
+// flottiglia è una formazione rigida come quelle vere: le portaerei al centro affiancate, gli incrociatori davanti e
+// dietro, i cacciatorpediniere in un anello di scorta largo un chilometro; i trasporti in due colonne. Il centro della
+// formazione gira lentamente su un cerchio largo e tutte le navi tengono il loro posto, con la prua nella rotta.
+//
+// [DA VERIFICARE] Composizione e rotte INVENTATE per la prova: il 4 giugno 1942 le portaerei giapponesi erano a
+// nord-ovest di Midway, molto più lontano dell'area di gioco. Qui servono vicine per vederle.
+
+import { sen, cos, clamp } from './numeri.js';
+import { GIAPPONE, USA, amica } from '../squadre.js';
+
+// tipi di nave: lunghezza (m, per la grafica e i segnalini), contraerea (solo i cacciatorpediniere)
+export const NAVE = { PORTAEREI: 0, INCROCIATORE: 1, CACCIA: 2, TRASPORTO: 3 };
+// salute e scudo (23/11): quanto serve per affondarla coi colpi del giocatore (un colpo toglie 10-13)
+export const TIPI_NAVE = [
+  // 24/11 Davide: «le navi non possono essere distrutte così facilmente, deve volerci molto tempo»: dieci volte tanto
+  { nome: 'carrier', lungo: 250, salute: 14000, scudo: 5000 },
+  { nome: 'cruiser', lungo: 190, salute: 9000, scudo: 3000 },
+  { nome: 'destroyer', lungo: 115, contraerea: true, salute: 4500, scudo: 1500 },
+  { nome: 'transport', lungo: 130, salute: 3500, scudo: 1000 },
+];
+
+// [tipo di arma (0 leggera, 1 pesante), posto lungo lo scafo (frazione della lunghezza)] per tipo di nave
+const ARMI_NAVE = [
+  [[0, 0.35], [0, -0.1], [0, -0.38], [1, 0.15], [1, -0.25]],   // portaerei
+  [[0, 0.3], [0, -0.3], [1, 0.2], [1, -0.2]],                   // incrociatore
+  [[0, 0.25], [0, -0.25]],                                       // cacciatorpediniere
+  [[0, 0]],                                                      // trasporto
+];
+
+// cx, cz, r: la rotta del centro (cerchio); verso: 1 antiorario visto dall'alto, −1 orario; vel in m/s (7 m/s ≈ 14 nodi)
+// navi: [tipo, avanti (m, lungo la rotta), destra (m)] nella formazione.
+// (6/12, Davide: «alcune navi si muovono di lato invece che andare avanti dritte») la formazione girava come un pezzo
+// unico attorno al centro della rotta, ma ogni nave teneva la prua della formazione: chi stava avanti o indietro
+// scivolava di lato fino a 68° (i cacciatorpediniere della pattuglia nel dogfight di 47°), e un paio stavano fermi nel
+// centro del cerchio. Ora ogni nave gira sul SUO cerchio, con la prua sulla tangente (vedi postoNave): `avanti` è il
+// tratto di rotta davanti al centro della formazione, `destra` sposta la nave su un cerchio più largo o più stretto.
+// Il raggio della rotta supera il lato interno della formazione di almeno 300 m (RAGGIO_MINIMO, più o meno il cerchio
+// di evoluzione di un cacciatorpediniere): anche le navi dal lato interno girano su un cerchio vero e non su sé stesse.
+const { PORTAEREI: P, INCROCIATORE: I, CACCIA: C, TRASPORTO: T } = NAVE;
+export const FLOTTIGLIE = [
+  // gruppo di portaerei giapponese: due portaerei affiancate, incrociatori in testa e in coda, otto cacciatorpediniere
+  // (6/12) raggio 1000 → 1350: il cacciatorpediniere a 950 m dal lato interno gira a 400 m dal centro, non a 50
+  { squadra: GIAPPONE, cx: 6750, cz: 1000, r: 1350, verso: 1, vel: 7, inizio: 0.4,
+    navi: [[P, 0, -380], [P, 0, 380], [I, 700, 0], [I, -700, 0], [C, 1000, -600], [C, 1000, 600], [C, 0, -950], [C, 0, 950],
+      [C, -1000, -600], [C, -1000, 600], [C, 1350, 0], [C, -1350, 0]] },
+  // convoglio di trasporti giapponese: due colonne di tre, scortate ai lati, in testa e in coda
+  // (6/12) raggio 800 → 1100: la scorta del lato interno stava ferma nel centro del cerchio (ora gira a 300 m); non di
+  // più, se no nello scenario 4 la scorta esterna passa sulla barriera
+  { squadra: GIAPPONE, cx: 6000, cz: -4000, r: 1100, verso: -1, vel: 5.5, inizio: 2.2,
+    navi: [[T, 450, -260], [T, 450, 260], [T, 0, -260], [T, 0, 260], [T, -450, -260], [T, -450, 260],
+      [C, 950, 0], [C, 0, -800], [C, 0, 800], [C, -950, 0]] },
+  // gruppo americano a sud di Midway (amico: non si colpisce)
+  // (6/12) raggio 700 → 1100, come sopra
+  { squadra: USA, cx: -1500, cz: 6200, r: 1100, verso: -1, vel: 7, inizio: 4.1,
+    navi: [[P, 0, 0], [I, 600, 0], [I, -600, 0], [C, 0, -700], [C, 0, 700], [C, 900, 0]] },
+  // Davide (2/12): «prevedi navi amiche anche». Il gruppo qui sopra sta a 7 km dalla laguna e non lo vedeva nessuno:
+  // una pattuglia americana in fila (un incrociatore tra due cacciatorpediniere) gira appena fuori dalla barriera a sud,
+  // a 3-4 km dall'arena del dogfight, l'unica modalità sui telefoni. Amica come l'altra.
+  // (3/12) Nel dogfight, però, a 3-4 km stava oltre il muro dell'arena e si vedeva solo dal bordo: lì la stessa
+  // pattuglia gira DENTRO l'arena (`arena`), nella laguna a nord di Spit Island, tra Sand Island ed Eastern Island,
+  // a meno di 1,4 km dal centro: il duello si combatte sopra le navi. La laguna è bassa (8-9 m, teste di corallo fino a
+  // 2 m): niente isole né piattaforme sotto la rotta in nessuno scenario (lo controlla prova.mjs)
+  { squadra: USA, cx: -1500, cz: 3300, r: 450, verso: 1, vel: 6, inizio: 1.3, arena: { cx: -2300, cz: -1300, r: 450 },
+    navi: [[I, 0, 0], [C, 480, 0], [C, -480, 0]] },
+  // (16/12, SURVIVAL) la squadra nemica che entra nella laguna dalle ondate alte (missioni.js, svegliaNavi): otto navi in un
+  // anello nella laguna a sud (acqua bassa e libera in tutti e quattro gli scenari, a più di 300 m dalla rotta della portaerei
+  // amica e lontano dalla pattuglia americana). Esistono solo nella sopravvivenza (`solo`), ferme «a dormire» (non vive, non
+  // si vedono) finché l'ondata non le sveglia. Il passo lungo la rotta è 2πr/8 ≈ 390 m
+  // (16/12, collaudo) anello spostato da (−2100, 600) r 500 a (−1350, −1250) r 350: nei teatri nuovi la laguna a sud ha secche da
+  // −1,4 m e la rotta passava sopra (prova.mjs, dogfight); qui il fondale peggiore è −2,0 m in tutti gli scenari 1-8, a 280 m dalla
+  // rotta della portaerei amica e a 950 m dal centro della pattuglia americana. Passo lungo la rotta 2π·350/8 ≈ 275 m
+  { squadra: GIAPPONE, solo: 'surv', cx: -1350, cz: -1250, r: 350, verso: 1, vel: 6, inizio: 0.7, arena: { cx: -1350, cz: -1250, r: 350 },
+    navi: [[C, 0, 0], [C, 275, 0], [I, 550, 0], [C, 825, 0], [C, 1100, 0], [I, 1375, 0], [C, 1650, 0], [C, 1925, 0]] },
+];
+// le rotte del dogfight: la flottiglia con le sue misure `arena` al posto di quelle del volo libero
+const IN_ARENA = FLOTTIGLIE.map(f => (f.arena ? { ...f, ...f.arena } : null));
+
+// la flottiglia i nel mondo m: le giapponesi girano dove dice lo scenario (m.flotte), le altre restano dove sono;
+// nel dogfight (arena vero) chi ha una rotta `arena` gira lì
+const spostate = new WeakMap();
+export function flottiglia(m, i, arena = false) {
+  if (arena && IN_ARENA[i]) return IN_ARENA[i];
+  const f = FLOTTIGLIE[i], c = m && m.flotte && f.squadra === GIAPPONE ? m.flotte[i] : null;
+  if (!c) return f;
+  let l = spostate.get(m);
+  if (!l) { l = []; spostate.set(m, l); }
+  return l[i] || (l[i] = { ...f, cx: c[0], cz: c[1] });
+}
+
+export function creaNavi(s) {
+  s.navi = [];
+  FLOTTIGLIE.forEach((f, i) => {
+    if (f.solo && !(s.mis && s.mis.def.sopravvivenza)) return;   // la squadra della sopravvivenza esiste solo lì
+    for (const [tipo, avanti, destra] of f.navi) {
+      s.navi.push({ dorm: f.solo ? 1 : 0, flottiglia: i, tipo, avanti, destra, squadra: f.squadra, x: 0, z: 0, ox: 0, oz: 0, fx: 0, fz: -1,
+        prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0, danni: 0,
+        dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0,
+        vivo: f.solo ? 0 : 1, affondataAl: f.solo ? -1e9 : -1, salute: TIPI_NAVE[tipo].salute, saluteMax: TIPI_NAVE[tipo].salute, scudo: TIPI_NAVE[tipo].scudo, scudoMax: TIPI_NAVE[tipo].scudo });
+    }
+  });
+  // le armi di ogni nave (24/11, «se ti avvicini si scatena un inferno di fuoco»): mitragliere leggere a traccianti e,
+  // su portaerei e incrociatori, cannoni a scoppio; lungo: dove stanno sullo scafo (m dalla metà verso la prua)
+  for (const n of s.navi) {
+    const L = TIPI_NAVE[n.tipo].lungo, armi = ARMI_NAVE[n.tipo];
+    n.armi = armi.map(([tipo, k]) => ({ tipo, lungo: k * L, x: n.x, y: tipo ? 12 : 8, z: n.z, prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0 }));
+  }
+  s.naviAffondate = 0;
+  muoviNavi(s);
+  for (const n of s.navi) { n.ox = n.x; n.oz = n.z; }
+}
+
+// (16/12, SURVIVAL) sveglia fino a k navi nemiche addormentate: entrano nella laguna al loro posto sulla rotta, a scafo pieno.
+// Ritorna quante ne ha svegliate
+export function svegliaNavi(s, k) {
+  let fatte = 0;
+  for (const n of s.navi) {
+    if (fatte >= k) break;
+    if (!n.dorm) continue;
+    const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
+    n.dorm = 0; n.vivo = 1; n.affondataAl = -1; n.salute = n.saluteMax; n.scudo = n.scudoMax;
+    postoNave(f, n.avanti, n.destra, angoloRotta(f, s.passo / 60), n);
+    n.ox = n.x; n.oz = n.z;
+    for (const a of n.armi) { a.x = n.x; a.z = n.z; }
+    fatte++;
+  }
+  return fatte;
+}
+
+// il lato interno della formazione resta almeno a tanto dal centro della rotta (lo controlla prova.mjs)
+export const RAGGIO_MINIMO = 300;
+
+// angolo del centro della formazione sulla rotta dopo t secondi
+export const angoloRotta = (f, t) => f.inizio + f.verso * f.vel * t / f.r;
+
+// dove sta e dove guarda la nave (avanti, destra) della flottiglia f quando il centro della formazione è all'angolo a.
+// La nave gira sul suo cerchio, attorno allo stesso centro: raggio r − verso·destra (destra = la rotta girata di 90°,
+// verso l'interno nei giri antiorari, verso l'esterno negli orari), `avanti` metri di rotta davanti al centro della
+// formazione. La prua sta sulla tangente del suo cerchio: va sempre avanti dritta, mai di lato.
+export function postoNave(f, avanti, destra, a, out = {}) {
+  const R = f.r - f.verso * destra, b = a + f.verso * avanti / f.r;
+  const cb = cos(b), sb = sen(b);
+  out.x = f.cx + cb * R; out.z = f.cz + sb * R;
+  out.fx = -sb * f.verso; out.fz = cb * f.verso;
+  return out;
+}
+
+// ---- (regole 43, 16/12) le manovre evasive: ogni nave tiene la sua posto nella formazione, ma se una bomba o un razzo
+// sta per cadere vicino si mette a zig-zag (la prua gira a destra e a sinistra, con la rotazione che ha una nave vera),
+// poi torna al suo posto. `dev` = quanto si è spostata di lato rispetto al posto in formazione (m), `rot` = quanto la prua
+// è girata rispetto alla rotta (rad). Lo spostamento di lato è velocità × sen(rot): la nave va davvero dove guarda.
+// Solo ordigni del giocatore e bombe dei B-17 (s.cadute): le navi della scuola di volo non manovrano (bersagli docili).
+const EVASIVA = [
+  // portaerei, incrociatore, cacciatorpediniere, trasporto: angolo massimo (rad), rotazione (rad/s), mezzo periodo (s)
+  { amp: 0.2, vira: 0.03, semi: 12 }, { amp: 0.3, vira: 0.05, semi: 9 }, { amp: 0.42, vira: 0.1, semi: 6 }, { amp: 0.26, vira: 0.04, semi: 10 },
+];
+const RAGGIO_ALLARME = 1100, QUOTA_ALLARME = 1600, DURATA_ALLARME = 360, DEV_MAX = 70;
+const DT_N = 1 / 60;
+
+// c'è qualcosa che sta per cadere entro RAGGIO_ALLARME da (x, z)? (ordigni del giocatore in discesa, bombe dei B-17)
+function minaccia(s, x, z, giapponese) {
+  const R2 = RAGGIO_ALLARME * RAGGIO_ALLARME;
+  if (s.ordigni) for (const o of s.ordigni) {
+    if (o.vy >= 0 || o.y > QUOTA_ALLARME) continue;
+    const dx = o.x - x, dz = o.z - z;
+    if (dx * dx + dz * dz < R2) return true;
+  }
+  if (giapponese && s.cadute) for (const c of s.cadute) {
+    const dx = c.x - x, dz = c.z - z;
+    if (dx * dx + dz * dz < R2 && c.quando - s.passo < 360) return true;
+  }
+  return false;
+}
+
+// posizione di ogni nave al passo attuale: il centro della formazione sulla sua rotta, la nave al suo posto
+export function muoviNavi(s) {
+  const t = s.passo / 60;
+  for (const n of s.navi) {
+    const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
+    n.ox = n.x; n.oz = n.z;
+    if (!n.vivo) continue;   // affondata: resta dove è andata giù
+    postoNave(f, n.avanti, n.destra, angoloRotta(f, t), n);
+    // manovra evasiva: allarme se qualcosa sta per cadere vicino (e la nave è dell'altra parte rispetto a chi lo sgancia)
+    const E = EVASIVA[n.tipo];
+    if (!s.scuola && !amica(n.squadra) && minaccia(s, n.x, n.z, n.squadra === GIAPPONE)) {
+      if (s.passo >= n.zigFino) { n.zigVerso = (n.avanti + n.destra) < 0 ? -1 : 1; n.zigProssimo = s.passo + Math.floor(E.semi * 30); }
+      n.zigFino = s.passo + DURATA_ALLARME;
+    }
+    let bersaglio;
+    if (s.passo < n.zigFino) {
+      if (s.passo >= n.zigProssimo) { n.zigVerso = -n.zigVerso; n.zigProssimo = s.passo + Math.floor(E.semi * 60); }
+      bersaglio = n.zigVerso * E.amp;
+    } else if (n.dev !== 0 || n.rot !== 0) {
+      // fine dell'allarme: torna al posto (regolatore con un po' di smorzamento: non oscilla)
+      const vDev = f.vel * sen(n.rot);
+      bersaglio = -clamp(0.05 * n.dev + 0.35 * vDev, -E.amp, E.amp);
+      if (Math.abs(n.dev) < 0.3 && Math.abs(n.rot) < 0.01) { n.dev = 0; n.rot = 0; bersaglio = 0; }
+    } else continue;
+    const passo = E.vira * DT_N;
+    n.rot += clamp(bersaglio - n.rot, -passo, passo);
+    n.dev = clamp(n.dev + f.vel * sen(n.rot) * DT_N, -DEV_MAX, DEV_MAX);
+    // di lato rispetto alla rotta (n.fz, −n.fx) e la prua girata di `rot`
+    const bx = n.fx, bz = n.fz, c = cos(n.rot), q = sen(n.rot);
+    n.x += bz * n.dev; n.z -= bx * n.dev;
+    n.fx = bx * c + bz * q; n.fz = bz * c - bx * q;
+  }
+}
+
+export const quotaNave = 0;
+export { USA };

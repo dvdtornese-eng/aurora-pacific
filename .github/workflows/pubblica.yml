@@ -1,0 +1,50 @@
+# Ogni push su main compila il gioco e lo carica su Aruba via FTP, nella sola cartella del gioco.
+# Il resto del sito (server PHP, accesso, account) sta nel repository privato tornil e non viene toccato.
+# Servono i Secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD e (facoltativa) la variabile FTP_CARTELLA, come in tornil.
+name: Pubblica il gioco
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pubblica-gioco
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Controlla che i Secrets FTP ci siano
+        id: controllo
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -z "$FTP_SERVER" ]; then
+            echo "pronto=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets FTP non configurati: compilo ma non pubblico."
+          else
+            echo "pronto=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Carica su Aruba via FTP
+        if: steps.controllo.outputs.pronto == 'si'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          security: loose
+          local-dir: ./dist/_privato/apps/aurora-squadron/pacifico/
+          server-dir: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-squadron/pacifico/

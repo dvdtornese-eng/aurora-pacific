@@ -1,0 +1,1351 @@
+@import "./menu/icone.css";
+@import "./menu/sagome.css";
+/* Aurora Squadron 3D — pagina di prova del volo (Fase 1) */
+@font-face{font-family:"Saira Stencil One";font-style:normal;font-weight:400;font-display:swap;src:url(../../src/font/saira-stencil-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url(../../src/font/chakra-petch-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url(../../src/font/chakra-petch-latin-700-normal.woff2) format("woff2")}
+
+:root{
+  --notte:#0d1418; --pannello:rgba(10,18,22,.9); --linea:#2c3d44;
+  --hud:#f2e6c8; --ambra:#ffb53d; --rosso:#ff5a3d; --cielo:#8fd3e8; --spento:#8da2a8;
+  --titolo:"Saira Stencil One","Impact","Arial Black",sans-serif;
+  --testo:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--notte);color:var(--hud);font-family:var(--testo);
+  user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#mondo{position:fixed;inset:0;width:100%;height:100%;display:block}
+#superficie{position:fixed;inset:0}
+/* mentre si vola il puntatore del mouse non si vede (si comanda col movimento); torna nel menu, in pausa e mentre il
+   volo aspetta il clic (CLICK TO FLY), così si vedono anche i pulsanti in alto */
+body.in-volo, body.in-volo *{cursor:none}
+body.in-volo.attesa, body.in-volo.attesa *{cursor:auto}
+body.in-volo.attesa #clicca, body.in-volo.attesa .tondo{cursor:pointer}
+/* il velo CLICK TO FLY (computer): tutto lo schermo, sotto l'HUD (i pulsanti in alto a destra restano premibili) */
+#clicca{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,11,14,.38)}
+#clicca .scheda{display:grid;gap:8px;justify-items:center;padding:18px 28px 16px;text-align:center;background:var(--pannello);border:1px solid var(--linea);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#clicca b{font:400 30px/1 var(--titolo);letter-spacing:.06em;color:var(--ambra)}
+#clicca span{font-size:13px;letter-spacing:.14em;color:var(--hud)}
+
+/* HUD */
+/* il bianco di quando si attraversa una nuvola */
+#nube{position:fixed;inset:0;pointer-events:none;background:#eef1f3;opacity:0}
+/* gocce sul vetro senza post-produzione (qualità bassa: le disegna grafica/meteo.js, in cabina e fuori) e il bagliore
+   dei fulmini */
+#gocce{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+/* olio che schizza sul parabrezza quando il motore è colpito (grafica/danni-aereo.js) */
+#olio{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
+#lampo{position:fixed;inset:0;pointer-events:none;background:#eef2ff;opacity:0;mix-blend-mode:screen}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+/* minimappa, strumenti d'epoca e collimatore (disegnati da hud.js); i segni sopra i bersagli sono in 3D (grafica/segni.js) */
+#strumenti{position:absolute;left:0;top:0;pointer-events:none}
+.angolo{position:absolute;top:max(10px,env(safe-area-inset-top));display:flex;gap:16px;align-items:flex-start}
+.angolo.sx{left:max(14px,env(safe-area-inset-left))}
+.angolo.dx{right:max(14px,env(safe-area-inset-right))}
+.riga{display:flex;flex-direction:column;line-height:1}
+.riga b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hud)}
+.riga span{font-size:10px;letter-spacing:.14em;color:var(--spento);margin-top:3px}
+.tondo{pointer-events:auto;margin-left:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(242,230,200,.45);background:rgba(10,18,22,.45);display:grid;place-items:center;padding:0}
+.tondo svg{width:18px;height:18px;stroke:var(--hud);stroke-width:2.6;fill:none;stroke-linecap:round}
+/* (5/12) la nota della musica (HUD e menu): spenta, la nota si attenua e la taglia una barra con un bordo scuro, che si
+   legge anche sopra il cielo chiaro */
+.nota-musica svg{overflow:visible;stroke-linejoin:round}
+.nota-musica .barra,.nota-musica .barra-ombra{display:none}
+.nota-musica.spenta circle,.nota-musica.spenta path:first-child{opacity:.72}
+.nota-musica.spenta .barra,.nota-musica.spenta .barra-ombra{display:inline}
+.nota-musica .barra-ombra{stroke:rgba(10,18,22,.9);stroke-width:5.4}
+.nota-musica .barra{stroke:var(--ambra);stroke-width:2.2}
+/* potenziamento delle armi: tre tacche, quelle raggiunte accese; quando sale lampeggiano un attimo */
+.tacche{display:flex;gap:4px;height:22px;align-items:center}
+.tacche i{display:block;width:14px;height:8px;border-radius:2px;border:1px solid rgba(242,230,200,.45);background:rgba(10,18,22,.45)}
+.tacche i.su{background:var(--ambra);border-color:var(--ambra)}
+#armi.sale .tacche i.su{animation:sale .9s ease-out 2}
+@keyframes sale{0%{background:#fff;box-shadow:0 0 10px #ffe03a}100%{box-shadow:none}}
+#salute{width:118px;height:7px;margin-top:6px;border-radius:4px;background:rgba(10,18,22,.55);border:1px solid rgba(242,230,200,.35);overflow:hidden;align-self:center}
+#salute i{display:block;height:100%;width:100%;background:#9fd88a;transform-origin:left center;transition:transform .15s,background .3s}
+#salute.basso i{background:var(--ambra)}
+#salute.critico i{background:var(--rosso)}
+#colpito{position:absolute;inset:0;box-shadow:inset 0 0 90px 30px rgba(255,60,30,.55);opacity:0;transition:opacity .35s ease-out}
+#colpito.ora{opacity:1;transition:none}
+/* scossa ridotta o spenta: niente lampo rosso a tutto schermo, resta un bordo leggero */
+body.scossa-spenta #colpito{box-shadow:inset 0 0 40px 8px rgba(255,60,30,.35)}
+#messaggio{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:700 16px/1 var(--testo);letter-spacing:.16em;color:var(--hud);background:rgba(10,18,22,.55);padding:7px 14px;border-radius:6px;white-space:nowrap}
+/* (12/12, piano W3) la radio di bordo (radio.js) come piccola chat a sinistra, sopra la minimappa: al massimo tre righe,
+   la più nuova in basso, le vecchie più tenui; bianca, senza sfondo, senza bordo, senza icone (Davide: «chat piccola
+   laterale che scorre, pochissime, bianche senza sfondo, carattere della seconda guerra mondiale»). Nome di chi parla
+   in Stardos Stencil, testo in Courier Prime (scelta C dell'anteprima del piano). Posto e misure li scrive hud.js
+   (zonaChat) come variabili sul #hud, così la chat e le frecce fuori schermo (posFreccia) usano gli stessi numeri;
+   i valori qui sono solo quelli di partenza. Sotto c'è la zona dello stick del telefono: la chat non prende i tocchi.
+   Prima della chat il messaggio centrale si spostava quando parlava la radio a destra: quelle regole non servono più */
+@font-face{font-family:"Stardos Stencil";font-style:normal;font-weight:700;font-display:swap;src:url(./font/stardos-stencil-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Courier Prime";font-style:normal;font-weight:400;font-display:swap;src:url(./font/courier-prime-latin-400-normal.woff2) format("woff2")}
+#radio{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:var(--chat-fondo,160px);width:var(--chat-larga,255px);
+  display:flex;flex-direction:column;gap:5px;pointer-events:none;
+  font:400 var(--chat-corpo,12.5px)/1.3 "Courier Prime","Courier New",monospace;color:#fff;
+  text-shadow:0 0 2px #000,0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.45)}
+#radio[hidden]{display:none}
+#radio p{margin:0;transition:opacity .6s linear}
+#radio b{font:700 1.08em/1 "Stardos Stencil","Courier New",monospace;letter-spacing:.03em}
+#radio p.nemico b{color:#ffcabe}   /* i nemici intercettati: solo il nome appena rosato, il testo resta bianco */
+#radio p:nth-last-child(2){opacity:.75}
+#radio p:nth-last-child(3){opacity:.45}
+#radio p.via{opacity:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#debug{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(64px,env(safe-area-inset-top));font:600 11px/1.4 ui-monospace,monospace;color:#d6f3ff;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:4px;white-space:pre}
+
+/* stick che compare sotto il pollice */
+#stick{position:fixed;left:0;top:0;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;
+  border:2px solid rgba(242,230,200,.35);background:rgba(10,18,22,.22);pointer-events:none}
+#pomello{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(242,230,200,.55);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+
+/* pulsanti a destra (solo telefono e tablet). (16/12) --k-tasti: grandezza scelta nelle opzioni (da 0,85 a 1,18), si cresce dall'angolo
+   in basso a destra. Mancini (body.mancino): lo stesso gruppo specchiato a sinistra; i testi si ri-specchiano dentro i tasti */
+#pulsanti{transform:scale(var(--k-tasti,1));transform-origin:100% 100%}
+body.mancino #pulsanti{right:auto;left:calc(max(16px,env(safe-area-inset-left)) + 105px * (var(--k-tasti,1) - 1));transform-origin:50% 100%;transform:scale(calc(-1 * var(--k-tasti,1)),var(--k-tasti,1))}
+body.mancino .tasto{transform:scaleX(-1)}
+body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
+/* mancini, telefono in orizzontale: anche gli angoli in alto si scambiano (i tre tondi a sinistra, i contatori e il carico a destra), perché la fila delle armi sale sotto i tondi. In verticale non serve */
+@media (orientation:landscape) and (max-height:500px){
+  body.mancino .angolo.sx{left:auto;right:max(14px,env(safe-area-inset-right))}
+  body.mancino .angolo.dx{right:auto;left:max(14px,env(safe-area-inset-left))}
+  body.mancino #carico,body.mancino #carburante{left:auto;right:max(14px,env(safe-area-inset-right))}
+}
+/* il colpetto dell'iPhone (input switch) sta fuori vista */
+.aptico{position:fixed;left:-60px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+#pulsanti{pointer-events:none;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:210px;height:190px}
+.tasto{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(242,230,200,.5);background:rgba(10,18,22,.38);color:var(--hud);
+  font:700 12px/1 var(--testo);letter-spacing:.1em;padding:0;touch-action:none}
+.tasto.premuto{background:rgba(255,181,61,.55);border-color:var(--ambra)}
+.tasto.fuoco{right:0;bottom:0;width:96px;height:96px;font-size:15px;border-color:rgba(255,90,61,.7)}
+.tasto.turbo{right:104px;bottom:44px;width:68px;height:68px}
+.tasto.freno{right:20px;bottom:110px;width:62px;height:62px}
+/* acrobazie: l'anello si riempie mentre il pulsante si ricarica (--carica da 0 a 1) */
+.tasto.manovra{right:100px;bottom:122px;width:64px;height:64px;font-size:10px;border-color:rgba(120,200,255,.7);
+  background:conic-gradient(rgba(120,200,255,.42) calc(var(--carica,1) * 360deg), rgba(10,18,22,.38) 0)}
+.tasto.manovra.pronta{box-shadow:0 0 12px rgba(120,200,255,.55)}
+/* carrello (B1): compare solo vicino al suolo o a carrello giù; a sinistra di BOOST, tra EVADE e VIEW. Verde, e pieno quando è giù */
+.tasto.carrello{right:180px;bottom:52px;width:50px;height:50px;font-size:10px;border-color:rgba(150,225,130,.75)}
+.tasto.carrello.giu{background:rgba(150,225,130,.5)}
+/* gregari (B2): il pulsante dice l'ordine in corso (COVER, ATTACK, FORM UP) e a ogni tocco passa al prossimo; solo se ci sono gregari in volo.
+   Sopra EVADE, a sinistra di LOOK BACK; colore per ordine (azzurro copri, rosso attacca, verde in formazione) */
+.tasto.ordini{right:84px;bottom:196px;width:62px;height:46px;font-size:9px;line-height:1.1;letter-spacing:.04em;white-space:normal;border-color:rgba(120,200,255,.75)}
+.tasto.ordini[data-ordine="1"]{border-color:rgba(255,110,90,.85)}
+.tasto.ordini[data-ordine="2"]{border-color:rgba(150,225,130,.8)}
+.tasto.ordini[data-ordine="3"]{border-color:rgba(255,190,70,.9)}
+.tasto.ordini[data-ordine="4"]{border-color:rgba(255,230,120,.85)}
+.tasto.ordini[data-ordine="5"]{border-color:rgba(190,190,200,.8)}
+/* armi d'attacco (16/12, D1): bomba, grappolo, razzi, solo dove ci sono (hidden se partita.ord è nullo), col numero rimasto;
+   spente a 0. Una colonna sul bordo destro sopra LOOK BACK (bordi a 262 px dal basso di #pulsanti: sopra c'è solo cielo, a
+   sinistra lo stick, gli strumenti e la minimappa). Telefono in orizzontale (poca altezza): una fila sotto i tre tondi
+   in alto a destra, tra loro e COVER/LOOK BACK */
+.tasto.arma{width:46px;height:46px;font-size:7.5px;line-height:1.15;letter-spacing:.02em;border-color:rgba(255,181,61,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tasto.arma b{font-size:15px;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
+.tasto.arma[hidden]{display:none}
+.tasto.arma:disabled{opacity:.35;border-color:rgba(242,230,200,.3)}
+.tasto.bomba{right:0;bottom:262px}
+.tasto.grappolo{right:0;bottom:314px}
+.tasto.razzi{right:0;bottom:366px}
+@media (orientation:landscape) and (max-height:500px){
+  .tasto.bomba{right:0;bottom:268px}
+  .tasto.grappolo{right:52px;bottom:268px}
+  .tasto.razzi{right:104px;bottom:268px}
+}
+/* il carico nell'HUD: tre contatori piccoli (B bombe, C grappolo, R razzi); in grigio a 0 */
+#carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 48px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
+#carico[hidden]{display:none}
+#carico span{font-size:10px;letter-spacing:.14em;color:var(--spento)}
+#carico i{font-style:normal;font-variant-numeric:tabular-nums}
+#carico i.zero{color:var(--spento)}
+/* (regole 35) carburante e servizio a terra: sotto il carico (o al suo posto se non c'è) */
+#carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 68px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
+#carburante[hidden]{display:none}
+#carburante.solo{top:calc(max(10px,env(safe-area-inset-top)) + 48px)}
+#carburante .barra{display:block;width:64px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
+#carburante .barra i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(var(--v,1));background:var(--hud)}
+#carburante.riserva{color:#ffb340}#carburante.riserva .barra i{background:#ffb340}
+#carburante.secco{color:#ff5a4f}#carburante.secco .barra i{background:#ff5a4f}
+/* (regole 39) le munizioni accanto al carburante, con i loro colori */
+#carburante #h-ammo-n{margin-left:6px;color:var(--spento)}#carburante #h-ammo-b i{background:var(--hud)}#h-ammo-n.riserva{color:#ffb340!important}#h-ammo-n.secco{color:#ff5a4f!important}
+#h-ammo-b.riserva i{background:#ffb340!important}#h-ammo-b.secco i{background:#ff5a4f!important}
+#carburante.servizio{color:#7ee08a}#carburante.servizio .barra i{background:#7ee08a}
+/* cambio di visuale: piccolo, in basso a sinistra di BOOST, fuori dal gruppo FIRE/BOOST che resta premuto in
+   combattimento (si preme ogni tanto). Lontano almeno 30 px da BOOST dove c'è posto; sugli schermi stretti (667 px)
+   si avvicina fin dove non tocca l'altimetro: lì resta a circa 13 px da BOOST e 11 px dall'altimetro */
+.tasto.vista{right:clamp(150px,calc(50vw - 182px),180px);bottom:0;width:40px;height:40px;font-size:9px;letter-spacing:.04em}
+/* guardare dietro (4/12): si tiene premuto, sopra BRAKE sul bordo destro, lontano da FIRE e BOOST (12 px da BRAKE, 42 da
+   EVADE) e dall'altimetro. Sugli schermi bassi (iPhone SE, 320 px) sta sotto i tre pulsanti tondi in alto */
+.tasto.dietro{right:28px;bottom:184px;width:46px;height:46px;font-size:8.5px;line-height:1.1;letter-spacing:.04em;white-space:normal}
+
+/* ---- menu, pausa e fine volo (4/12) ----
+   Davide (4/12, col modello di un menu da grande studio): marchio con le ali, pulsanti di lamiera rivettata, schede con
+   la testata di bronzo, radar, dietro la battaglia. Dietro c'è il gioco vero (scena.vetrina: il P-51D nel cielo con la
+   camera che gli gira attorno). Le trame (src/menu/lamiera.webp e ruggine.webp) nascono da strumenti/crea-lamiera.mjs,
+   le icone dei pulsanti da strumenti/crea-icone.mjs. Il posto libero per l'aereo è .posto (main.js, posaVetrina). Tre disposizioni:
+     - verticale (base): marchio in alto, aereo in mezzo, pulsanti in basso; sul tablet anche le schede sotto il marchio
+     - orizzontale basso o stretto (telefono girato): marchio e pulsanti a sinistra, aereo a destra, il pilota in piccolo
+     - largo (PC, iPad in orizzontale): marchio, pulsanti e schede a sinistra, l'aereo nel resto, il radar in basso a destra
+   Si muove solo il raggio del radar (fermo col «movimento ridotto», in pausa e a fine volo). */
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(../../src/font/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{--carta:"IBM Plex Mono",ui-monospace,"Courier New",monospace; --battuto:#e9dfc6; --crema:#efe6cd; --bronzo:#f0d9a4;
+  /* quattro ribattini, uno per angolo: si mettono sopra lo sfondo di pulsanti, cornici e schede */
+  --ribattino:radial-gradient(circle at 36% 32%,#f4f6f4 0 8%,#aab6b9 28%,#4d5a5e 58%,#1b2326 70%,transparent 75%);
+  --ribattini:var(--ribattino) left 6px top 6px/10px 10px no-repeat,var(--ribattino) right 6px top 6px/10px 10px no-repeat,
+    var(--ribattino) left 6px bottom 6px/10px 10px no-repeat,var(--ribattino) right 6px bottom 6px/10px 10px no-repeat;
+  --lamiera:url(./menu/lamiera.webp) 0 0/192px 192px;
+  /* (9/12) i colori del menu dopo l'apertura cinematica: blu notte e acciaio, l'ambra solo per il via. Niente ruggine,
+     niente bronzo, niente rosso (Davide, «nessun marrone o rosso dominante») */
+  --testata:linear-gradient(#3e5866,#1d2d36);
+  --fondo-blu:linear-gradient(#3f6f8c,#1b3749);
+  --fondo-via:linear-gradient(#ffc957,#e3920f);
+  --scritta-via:#0f1a20;
+  --ombra-via:inset 0 0 0 1px rgba(255,236,190,.3),inset 0 2px 0 rgba(255,246,220,.6),inset 0 -3px 0 rgba(120,60,0,.3),0 0 0 1px rgba(255,181,61,.3),0 6px 18px rgba(0,0,0,.55),0 0 26px rgba(255,181,61,.22)}
+
+/* il velo sopra la scena: angoli scuri (vignettatura) e il lato sinistro più scuro, dove stanno marchio e pulsanti */
+/* (9/12) il velo sta in ::before, così all'uscita dal trailer può comparire piano (apertura) */
+.pannello{position:fixed;inset:0;overflow:hidden;touch-action:none}
+.pannello::before{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .7s ease;
+  background:linear-gradient(90deg,rgba(4,9,12,.72),rgba(4,9,12,.38) 28%,rgba(4,9,12,0) 52%),
+    radial-gradient(ellipse 90% 85% at 62% 48%,rgba(4,9,12,0) 55%,rgba(4,9,12,.55) 100%),
+    linear-gradient(0deg,rgba(4,9,12,.55),rgba(4,9,12,0) 26%)}
+.menu{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;
+  gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.marchio{grid-area:1/1;justify-self:center;width:min(92%,520px);margin:0;pointer-events:none}
+.marchio svg{display:block;width:100%;height:auto;overflow:visible}
+.marchio text{font-family:var(--titolo)}
+.lg-t1{font-size:80px;letter-spacing:2px}
+.lg-t2{font-size:50px;letter-spacing:7px}
+.lg-t3{font:700 21px var(--testo);letter-spacing:8px}
+.posto{grid-area:2/1;pointer-events:none}
+.versione{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:2px;margin:0;font:500 9px var(--carta);letter-spacing:.08em;color:rgba(200,210,212,.45);pointer-events:none}
+
+/* ---- i pulsanti di lamiera: grana del metallo (overlay sul colore), luce dall'alto, ribattini ---- */
+.comandi-m{grid-area:4/1;display:grid;gap:8px;align-content:end;min-height:0}
+.azioni{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.m-btn{--fondo:linear-gradient(#5d7580,#34474f);--f:15px;position:relative;display:flex;align-items:center;justify-content:center;gap:.6em;
+  min-height:44px;padding:6px 14px 6px 40px;border-radius:6px;border:2px solid #0a1013;cursor:pointer;text-decoration:none;text-align:center;
+  font:700 var(--f)/1.05 var(--testo);letter-spacing:.08em;text-transform:uppercase;color:var(--crema);text-shadow:0 2px 0 rgba(0,0,0,.55);
+  background:var(--ribattini),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 22%,rgba(0,0,0,0) 60%,rgba(0,0,0,.32)),var(--lamiera),var(--fondo);
+  background-blend-mode:normal,normal,normal,normal,normal,overlay,normal;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.38),0 4px 10px rgba(0,0,0,.55);
+  transition:filter .12s,transform .08s}
+.m-btn::before{content:"";position:absolute;left:12px;top:50%;width:1.45em;height:1.45em;margin-top:-.725em;background:currentColor;
+  -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.m-btn[data-ico=elica]{--ico:var(--ico-elica)}
+.m-btn[data-ico=riprendi]{--ico:var(--ico-riprendi)}
+.m-btn[data-ico=rivedi]{--ico:var(--ico-rivedi)}
+.m-btn[data-ico=briefing]{--ico:var(--ico-briefing)}
+.m-btn[data-ico=comandi]{--ico:var(--ico-comandi)}
+.m-btn[data-ico=opzioni]{--ico:var(--ico-opzioni)}
+.m-btn[data-ico=crediti]{--ico:var(--ico-crediti)}
+.m-btn[data-ico=esci]{--ico:var(--ico-esci)}
+.m-btn[data-ico=hangar]{--ico:var(--ico-hangar)}
+.m-btn[data-ico=campagna]{--ico:var(--ico-campagna)}
+.m-btn[data-ico=trofei]{--ico:var(--ico-trofei)}
+/* HANGAR come pulsante solo dove la scheda dell'hangar non si vede (telefono: vedi più sotto) */
+#b-hangar{display:none}
+@media (hover:hover){.m-btn:hover:not(:disabled){filter:brightness(1.14) saturate(1.1)}}
+.m-btn:active:not(:disabled){transform:translateY(1px);filter:brightness(.92)}
+.m-btn:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.m-btn:disabled{cursor:progress;filter:grayscale(.5) brightness(.7)}
+/* il via (FLY, FLY AGAIN, in pausa RESUME): il più grande, di lamiera arancio; sotto, la modalità scelta */
+.m-btn.primario{order:-1;grid-column:1/-1;--fondo:var(--fondo-via);--f:26px;min-height:62px;flex-direction:column;gap:3px;
+  font-family:var(--titolo);font-weight:400;letter-spacing:.16em;color:var(--scritta-via);text-shadow:0 1px 0 rgba(255,244,214,.55);
+  box-shadow:var(--ombra-via)}
+.m-btn.primario::before{width:1.1em;height:1.1em;margin-top:-.55em;left:14px;filter:none}
+/* FLY AGAIN: più lunga, più piccola (l'icona resta della misura di FLY) */
+.m-btn.primario.lungo{font-size:calc(var(--f) * .76);letter-spacing:.1em}
+.m-btn.primario.lungo::before{width:1.45em;height:1.45em;margin-top:-.725em}
+.m-btn.primario[data-sotto]::after{content:attr(data-sotto);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 max(10px,.36em)/1.1 var(--testo);letter-spacing:.18em;color:rgba(16,26,32,.78);text-shadow:none}
+#riprendi,#rivedi{grid-column:1/-1}
+/* in pausa, dove i pulsanti stanno su due colonne: RESTART e REPLAY affiancati (REPLAY senza «last flight») */
+body[data-modo=pausa] #rivedi{grid-column:auto}
+body[data-modo=pausa] #rivedi .lungo{display:none}
+.azioni:has(#rivedi[hidden]) #vai:not(.primario){grid-column:1/-1}
+.m-btn.esci{grid-column:1/-1;--fondo:linear-gradient(#3b464c,#1a2226);min-height:38px;--f:13px;color:#cfd8dc}
+/* (6/12) dalla schermata Home EXIT non c'è: sul telefono HANGAR, che gli stava accanto, prende la riga intera */
+.azioni:has(#esci[hidden]):has(#al-menu[hidden]) #b-hangar{grid-column:1/-1}
+/* (6/12) CAMPAIGN: la seconda voce dopo il via, su una riga intera; (9/12) di lamiera blu acciaio (era verde oliva); in pausa non c'è */
+.m-btn.campagna{grid-column:1/-1;--fondo:var(--fondo-blu);min-height:50px;--f:18px;color:#eef6fa;
+  box-shadow:inset 0 0 0 1px rgba(170,215,240,.16),inset 0 2px 0 rgba(200,230,250,.3),inset 0 -3px 0 rgba(0,0,0,.36),0 4px 12px rgba(0,0,0,.55)}
+body[data-modo=pausa] #b-campagna{display:none}
+/* le scritte dei pulsanti stanno su una riga (le misure qui sotto lasciano il posto); se proprio non ci stanno, si
+   tagliano coi puntini invece di andare a capo fra i ribattini */
+.m-btn{white-space:nowrap}
+.m-btn:not(.primario){overflow:hidden;text-overflow:ellipsis}
+
+/* la barra del caricamento dei modelli */
+.caricamento{display:grid;gap:4px}
+.caricamento[hidden]{display:none}
+.caricamento p{font:500 10.5px/1.2 var(--carta);letter-spacing:.1em;color:var(--cielo);margin:0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.barra-carica{height:5px;border-radius:3px;background:rgba(10,18,22,.85);border:1px solid rgba(0,0,0,.6);overflow:hidden}
+.barra-carica i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(255,181,61,.45),var(--ambra));transition:width .25s linear}
+
+/* ---- avvisi sopra il cielo: risultato del volo, versione nuova, schermo intero ---- */
+/* (5/12) sopra gli avvisi, in alto a destra, la nota della musica: sta nella stessa casella della griglia, e gli avvisi
+   partono più in basso (--sotto-nota) per non finirci sotto */
+.menu{--sotto-nota:50px}
+.menu>.nota-musica{grid-area:2/1;align-self:start;justify-self:end;margin:0;z-index:2;cursor:pointer}
+.naviga .menu>.nota-musica:focus{outline:none;filter:drop-shadow(0 0 7px rgba(255,200,110,.85));border-color:var(--ambra)}
+.avvisi{grid-area:2/1;align-self:start;justify-self:center;display:grid;gap:8px;width:min(440px,100%);z-index:1;margin-top:var(--sotto-nota)}
+.avvisi>[hidden]{display:none}
+#esito,.suhome{margin:0;padding:9px 12px;border-radius:5px;font:500 12.5px/1.45 var(--carta);color:var(--crema);
+  background:var(--lamiera),linear-gradient(rgba(16,24,28,.93),rgba(10,16,19,.93));background-blend-mode:overlay,normal;
+  border:1px solid #0a1013;box-shadow:inset 0 0 0 1px rgba(255,181,61,.3),0 6px 18px rgba(0,0,0,.5)}
+#esito{border-left:4px solid var(--ambra)}
+/* (6/12) col debriefing aperto la riga dell'esito non serve: lo stesso testo sta, più grande, nel foglio */
+body:has(.foglio[data-pagina=debriefing]:not([hidden])) #esito{visibility:hidden}
+.suhome{color:var(--cielo);font-family:var(--testo);font-size:13px}
+.installa,.aggiorna{display:grid;gap:3px;width:100%;padding:10px 12px;border-radius:5px;font:700 13px var(--testo);letter-spacing:.12em;cursor:pointer;
+  background:rgba(10,16,19,.92);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.installa{border:1px solid var(--cielo);color:var(--cielo)}
+.aggiorna{border:1px solid var(--ambra);color:var(--ambra)}
+.installa small,.aggiorna small{font:600 11px var(--testo);letter-spacing:.04em;color:var(--hud)}
+.installa:focus-visible,.aggiorna:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+
+/* ---- le schede: lamiera scura con la testata d'acciaio e il filo ambra (9/12; era di bronzo) ---- */
+.schede{display:none}
+.scheda{margin:0;border:2px solid #0a1013;border-radius:6px;overflow:hidden;
+  background:var(--lamiera),linear-gradient(rgba(22,31,36,.94),rgba(11,17,20,.95));background-blend-mode:overlay,normal;
+  box-shadow:inset 0 0 0 1px rgba(176,201,214,.14),0 8px 22px rgba(0,0,0,.55)}
+.scheda>h2{margin:0;padding:7px 12px 6px;font:700 13px/1 var(--testo);letter-spacing:.12em;color:var(--bronzo);text-shadow:0 1px 0 rgba(0,0,0,.7);
+  background:var(--lamiera),var(--testata);background-blend-mode:overlay,normal;border-bottom:1px solid #081015;
+  box-shadow:inset 3px 0 0 var(--ambra),inset 0 1px 0 rgba(200,225,240,.28)}
+.scheda .corpo{padding:9px 11px 10px}
+/* il campo di battaglia: due carte (Dogfight e volo libero), quella scelta con la cornice ambra */
+.campi-lista{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.campo{display:grid;gap:3px;padding:4px 4px 6px;border-radius:4px;border:1px solid #2c3a40;background:rgba(6,10,12,.6);color:var(--hud);cursor:pointer;text-align:center;font:inherit}
+.campo canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:2px;background:#10262e}
+.campo b{font:700 11.5px/1.1 var(--testo);letter-spacing:.1em;margin-top:3px}
+.campo small{font:500 9.5px/1.2 var(--carta);color:var(--spento)}
+.campo[aria-checked=true]{border-color:var(--ambra);box-shadow:0 0 0 1px var(--ambra),0 0 14px rgba(255,181,61,.3)}
+.campo[aria-checked=true] b{color:var(--ambra)}
+.campo:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.nota{margin:8px 0 0;font:500 10.5px/1.4 var(--carta);color:var(--battuto)}
+/* l'hangar: le prestazioni del P-51D lette dalle regole del volo */
+.aereo{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px}
+.aereo b{font:400 17px/1 var(--titolo);letter-spacing:.06em;color:var(--crema)}
+.aereo small{font:500 9.5px var(--carta);letter-spacing:.1em;color:var(--spento);text-transform:uppercase}
+.dati{display:grid;grid-template-columns:auto minmax(20px,1fr) auto;align-items:center;gap:6px 8px;margin:0}
+.dati>div{display:contents}
+.dati dt{font:600 10.5px var(--testo);letter-spacing:.1em;color:var(--spento);white-space:nowrap}
+.dati dd{margin:0;text-align:right;font:500 11px var(--carta);color:var(--crema);white-space:nowrap}
+.dati .barra{height:7px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(0,0,0,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);overflow:hidden}
+.dati .barra i{display:block;height:100%;width:calc(var(--v,0) * 100%);background:linear-gradient(#ffd07a,#c97a1f);box-shadow:0 0 6px rgba(255,181,61,.5)}
+/* il pilota: il grado (con le sue mostrine), missioni, abbattimenti e quanto manca al grado dopo */
+#pilota .corpo{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.grado-ins{grid-row:1/3;width:34px;height:34px;display:grid;place-items:center;border-radius:4px;background:rgba(0,0,0,.4);border:1px solid #2c3a40}
+.grado-ins svg{width:26px;height:26px}
+.grado b{display:block;font:700 13px/1.1 var(--testo);letter-spacing:.08em;color:var(--crema);white-space:nowrap}
+.grado small{display:block;font:500 10px/1.3 var(--carta);color:var(--spento);margin-top:2px}
+.piatti{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 0}
+.piatti>div{display:flex;justify-content:space-between;align-items:baseline;padding:4px 7px;border-radius:3px;background:rgba(0,0,0,.35)}
+.piatti dt{font:600 10px var(--testo);letter-spacing:.1em;color:var(--spento)}
+.piatti dd{margin:0;font:700 15px/1 var(--testo);color:var(--ambra);font-variant-numeric:tabular-nums}
+.avanza{grid-column:1/-1;height:4px;border-radius:2px;background:rgba(0,0,0,.55);overflow:hidden}
+.avanza i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c97a1f,#ffd07a)}
+.prossimo{grid-column:1/-1;font:500 9.5px/1.3 var(--carta);color:var(--spento)}
+
+/* ---- il radar: cornice di metallo, fondo verde, la carta del campo, il raggio che gira ---- */
+.radar{display:none;position:relative;border-radius:50%;aspect-ratio:1;
+  background:var(--ribattini),radial-gradient(circle,#0b1512 0 63%,#3c474b 64%,#8d989b 68%,#36423f 72%,#141c1f 76%,#5d6a6e 79%,#1b2326 82%,transparent 83%);
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))}
+.radar canvas{position:absolute;inset:18.5%;width:63%;height:63%;border-radius:50%}
+.radar .spazza{position:absolute;inset:18.5%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(120,255,150,0) 0deg,rgba(120,255,150,0) 290deg,rgba(120,255,150,.08) 330deg,rgba(150,255,170,.42) 359deg,rgba(150,255,170,0) 360deg);
+  animation:spazza 4s linear infinite}
+@keyframes spazza{to{transform:rotate(360deg)}}
+body[data-modo=pausa] .spazza,body[data-modo=fine] .spazza{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.radar .spazza{animation:none}}
+.radar .punto{position:absolute;font:700 10px/1 var(--testo);color:#bfe9c8;text-shadow:0 1px 2px #000}
+.radar .n{top:12%;left:50%;transform:translateX(-50%)}
+.radar .s{bottom:12%;left:50%;transform:translateX(-50%)}
+.radar .e{right:12%;top:50%;transform:translateY(-50%)}
+.radar .o{left:12%;top:50%;transform:translateY(-50%)}
+
+/* ---- il foglio: briefing, comandi, impostazioni, crediti ---- */
+.foglio{position:absolute;inset:0;z-index:5;display:grid;place-items:center;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:rgba(3,7,9,.66)}
+.foglio[hidden]{display:none}
+.piastra{display:flex;flex-direction:column;width:min(680px,100%);max-height:100%;border:2px solid #0a1013;border-radius:8px;overflow:hidden;
+  background:var(--lamiera),linear-gradient(rgba(20,29,34,.97),rgba(10,16,19,.98));background-blend-mode:overlay,normal;
+  box-shadow:inset 0 0 0 1px rgba(176,201,214,.16),0 20px 60px rgba(0,0,0,.7)}
+.piastra>header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;
+  background:var(--lamiera),var(--testata);background-blend-mode:overlay,normal;border-bottom:1px solid #081015;box-shadow:inset 3px 0 0 var(--ambra),inset 0 1px 0 rgba(200,225,240,.28)}
+.piastra h2{margin:0;font:700 16px/1 var(--testo);letter-spacing:.14em;color:var(--bronzo);text-shadow:0 1px 0 rgba(0,0,0,.7)}
+.chiudi{flex:none;width:38px;height:38px;border-radius:5px;border:1px solid #081015;cursor:pointer;color:var(--crema);background:rgba(0,0,0,.3);position:relative}
+.chiudi::before{content:"";position:absolute;inset:10px;background:currentColor;-webkit-mask:var(--ico-chiudi) center/contain no-repeat;mask:var(--ico-chiudi) center/contain no-repeat}
+.chiudi:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.corpo-foglio{position:relative;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 18px 18px}
+.corpo-foglio>section{display:none}
+.foglio[data-pagina=briefing] [data-pagina=briefing],.foglio[data-pagina=comandi] [data-pagina=comandi],
+.foglio[data-pagina=opzioni] [data-pagina=opzioni],.foglio[data-pagina=crediti] [data-pagina=crediti],
+.foglio[data-pagina=hangar] [data-pagina=hangar],.foglio[data-pagina=pilota] [data-pagina=pilota],
+.foglio[data-pagina=lascia] [data-pagina=lascia],.foglio[data-pagina=campagna] [data-pagina=campagna],
+.foglio[data-pagina=missione] [data-pagina=missione],.foglio[data-pagina=debriefing] [data-pagina=debriefing],
+.foglio[data-pagina=carico] [data-pagina=carico]{display:block}
+/* la conferma per tornare al menu: un foglio stretto, due pulsanti affiancati (il rosso a destra, come EXIT in fondo) */
+.foglio[data-pagina=lascia] .piastra{width:min(460px,100%)}
+.lascia p{margin:0 0 16px;font:500 14px/1.6 var(--carta);color:var(--battuto)}
+.lascia .scelte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* misure fisse: il foglio sta fuori da .menu, dove gli schermi larghi misurano i pulsanti in --u. Tre classi: devono
+   vincere anche sulle regole di .m-btn.esci dei telefoni e dei tablet più sotto (una riga intera, scritta piccola) */
+.lascia .scelte .m-btn{grid-column:auto;min-height:46px;--f:14px;padding:6px 18px 6px 46px}
+.lascia .scelte .m-btn::before{left:20px}
+.corpo-foglio [data-scheda][hidden]{display:none}
+.timbro{float:right;margin:-2px 0 8px 12px;padding:3px 8px 2px;border:2px solid rgba(214,72,52,.8);border-radius:3px;color:rgba(232,86,64,.9);
+  font:400 13px/1 var(--titolo);letter-spacing:.14em;transform:rotate(-6deg)}
+#intro{font:500 13px/1.65 var(--carta);color:var(--battuto);margin:0}
+#aiuto{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#d9d1bb}
+#aiuto li+li{margin-top:8px}
+.opzioni{display:grid;gap:4px}
+.opzioni label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;padding:8px 10px 8px 7px;margin:0 -10px;border-radius:5px;border-left:3px solid transparent}
+.opzioni label[hidden]{display:none}
+.opzioni small{display:block;color:var(--spento);font-size:12px}
+.opzioni input{accent-color:var(--ambra);width:18px;height:18px;margin:1px 0 0}
+.opzioni .qualita{align-items:center;justify-content:space-between}
+.opzioni input[type=range]{width:150px;height:18px;margin:0}
+.opzioni select{background:#13222a;color:var(--hud);border:1px solid var(--linea);border-radius:4px;padding:6px 8px;font:600 13px var(--testo)}
+.crediti p{margin:0;font:500 11px/1.6 var(--carta);color:var(--spento)}
+.crediti a{color:var(--hud)}
+
+/* ---- le linguette del foglio (impostazioni: volo, video, audio; comandi: tastiera, gamepad, tocco) ---- */
+/* flex:none: con un foglio lungo (trofei, impostazioni) la colonna della piastra schiacciava le linguette (overflow-x le
+   lascia scendere a zero), e sul telefono girato le scritte si tagliavano a metà */
+.linguette{flex:none;display:flex;gap:4px;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none;background:rgba(0,0,0,.38);border-bottom:2px solid #3d3220}
+.linguette[hidden]{display:none}
+.linguetta{flex:1 1 0;min-width:max-content;padding:10px 14px 9px;border:1px solid #2c3a40;border-bottom:none;border-radius:5px 5px 0 0;cursor:pointer;
+  background:linear-gradient(#25333a,#151e23);color:var(--spento);font:700 12.5px/1 var(--testo);letter-spacing:.12em}
+.linguetta[aria-selected=true]{color:var(--crema);border-color:#5c7a88;background:var(--lamiera),linear-gradient(#3e515a,#25343b);background-blend-mode:overlay,normal;
+  box-shadow:inset 0 3px 0 var(--ambra),0 -4px 12px rgba(255,170,60,.12)}
+@media (hover:hover){.linguetta:hover{color:var(--crema)}}
+.linguetta:focus-visible{outline:2px solid var(--cielo);outline-offset:-3px}
+/* titolo breve solo dove le linguette non ci starebbero (telefono in verticale) */
+.linguetta .l-breve{display:none}
+@media (max-width:480px){
+  .linguetta{padding-inline:10px;letter-spacing:.08em}
+  .linguetta .l-lungo{display:none}
+  .linguetta .l-breve{display:inline}
+}
+
+/* ---- i comandi: tasti disegnati come tasti, una riga per comando ---- */
+.corpo-foglio h3{margin:18px 0 9px;font:700 12px/1 var(--testo);letter-spacing:.14em;color:var(--bronzo)}
+.corpo-foglio h3:first-child{margin-top:0}
+.corpo-foglio h3 small{margin-left:8px;font:500 10.5px var(--carta);letter-spacing:.02em;color:var(--spento)}
+.tasti-lista{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;align-items:center}
+.tasti-lista>div{display:contents}
+.tasti-lista dt{display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:flex-end;max-width:230px}
+.tasti-lista dd{margin:0;font:500 12.5px/1.45 var(--carta);color:var(--battuto)}
+@media (max-width:520px){.tasti-lista{grid-template-columns:minmax(0,1fr);gap:3px}.tasti-lista dt{justify-content:flex-start;margin-top:7px;max-width:none}}
+.guida kbd,.tasti-lista kbd{display:inline-grid;place-items:center;min-width:1.95em;height:1.95em;padding:0 .5em;border-radius:4px;border:1px solid #05080a;
+  background:linear-gradient(#46535a,#222c31);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #05080a;
+  font:700 10.5px/1 var(--testo);letter-spacing:.05em;color:var(--crema);white-space:nowrap}
+.guida kbd{font-size:9.5px}
+kbd[class^=tondo-]{width:1.95em;padding:0;border-radius:50%;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+kbd.tondo-a{background:radial-gradient(circle at 40% 32%,#7be08a,#1f7d2e)}
+kbd.tondo-b{background:radial-gradient(circle at 40% 32%,#ff8a7a,#a3261b)}
+kbd.tondo-x{background:radial-gradient(circle at 40% 32%,#8ac2ff,#22569c)}
+kbd.tondo-y{background:radial-gradient(circle at 40% 32%,#ffe17a,#a57a10);color:#2a1d00;text-shadow:none}
+
+/* ---- la guida coi tasti: sotto i pulsanti del menu, o in fondo al foglio aperto (navigazione.js) ---- */
+.guida{display:none;flex-wrap:wrap;justify-content:center;gap:5px 12px;padding:4px 2px 0;font:700 9.5px/1 var(--testo);letter-spacing:.1em;color:var(--crema);text-shadow:0 1px 2px #000;pointer-events:none}
+.guida span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.naviga .guida:not(:empty){display:flex}
+.piastra>.guida{padding:8px 12px;border-top:1px solid #3d3220;background:rgba(0,0,0,.38)}
+
+/* ---- l'hangar: il P-51D, le armi, il confronto con lo Zero ---- */
+.h-testa{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin:0 0 14px}
+.h-testa b{font:400 26px/1 var(--titolo);letter-spacing:.06em;color:var(--crema)}
+.h-testa small{font:500 10.5px var(--carta);letter-spacing:.12em;color:var(--spento);text-transform:uppercase}
+.dati.grande{gap:8px 12px}
+.dati.grande dt{font-size:11.5px}
+.dati.grande dd{font-size:12.5px}
+.dati.grande .barra{height:9px}
+.armi{width:100%;border-collapse:collapse;font:500 12.5px/1.3 var(--carta);color:var(--battuto)}
+.armi th,.armi td{padding:7px 6px;text-align:center;border-bottom:1px solid rgba(176,201,214,.12)}
+.armi thead th{font:700 9.5px/1.2 var(--testo);letter-spacing:.1em;color:var(--spento);vertical-align:bottom}
+.armi tbody th{font:400 16px/1 var(--titolo);color:var(--ambra)}
+.armi tbody tr:first-child td{color:var(--crema)}
+.vs{display:grid;gap:10px;margin:0}
+.vs-riga{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:4px 12px;align-items:center}
+.vs-riga dt{grid-row:span 2;font:600 10.5px var(--testo);letter-spacing:.1em;color:var(--spento)}
+.vs-riga dd{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 6.4em;gap:8px;align-items:center}
+.vs-riga b{font:500 11.5px var(--carta);color:var(--crema);text-align:right;white-space:nowrap}
+.vs-barra{height:8px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(0,0,0,.6);overflow:hidden}
+.vs-barra i{display:block;height:100%;width:calc(var(--v,0) * 100%)}
+.vs-barra.noi i{background:linear-gradient(#a9dcff,#3d82c2);box-shadow:0 0 6px rgba(120,190,255,.45)}
+.vs-barra.loro i{background:linear-gradient(#ffa192,#b5312a);box-shadow:0 0 6px rgba(255,110,90,.4)}
+.pallino{display:inline-block;width:8px;height:8px;margin:0 2px 1px;border-radius:50%;vertical-align:middle}
+.pallino.noi{background:#5aa7e0}
+.pallino.loro{background:#d6473a}
+.corpo-foglio .nota{font-size:11.5px;line-height:1.55;margin-top:10px}
+
+/* ---- il libretto del pilota: grado, numeri, la scala dei gradi ---- */
+.p-testa{display:flex;gap:14px;align-items:center;margin:0 0 14px}
+.p-testa>div{flex:1;display:grid;gap:6px;min-width:0}
+.p-testa b{font:700 18px/1.1 var(--testo);letter-spacing:.08em;color:var(--crema)}
+.p-testa small{font:500 11.5px var(--carta);color:var(--spento)}
+.p-testa .avanza{height:6px}
+.avanza i[data-v]{width:calc(var(--v,0) * 100%)}
+.grado-ins.grande{width:60px;height:60px;flex:none}
+.grado-ins.grande svg{width:46px;height:46px}
+.corpo-foglio em{font-style:normal;margin-left:6px;padding:2px 5px 1px;border-radius:3px;background:var(--ambra);color:#1a1005;font:700 .62em/1 var(--testo);letter-spacing:.1em;vertical-align:middle}
+.p-numeri{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.p-numeri>div{display:grid;gap:7px;align-content:start;padding:9px 10px;border-radius:4px;background:rgba(0,0,0,.35);border:1px solid rgba(176,201,214,.1)}
+.p-numeri dt{font:600 9.5px var(--testo);letter-spacing:.1em;color:var(--spento)}
+.p-numeri dd{margin:0;font:700 21px/1 var(--testo);color:var(--ambra);font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-numeri dd small{font:500 10px var(--carta);color:var(--spento)}
+@media (max-width:560px){.p-numeri{grid-template-columns:1fr 1fr}}
+.gradi{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gradi li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:6px 10px;border-radius:4px;background:rgba(0,0,0,.3);border:1px solid transparent}
+.gradi .grado-ins{grid-row:1/3;width:34px;height:34px}
+.gradi b{font:700 12.5px/1.2 var(--testo);letter-spacing:.08em;color:var(--crema)}
+.gradi small{grid-column:2;font:500 10.5px var(--carta);color:var(--spento)}
+.gradi li>i{grid-column:3;grid-row:1/3;font:700 10px var(--testo);letter-spacing:.1em;font-style:normal;color:var(--spento);white-space:nowrap}
+.gradi .attuale{border-color:var(--ambra);background:rgba(255,181,61,.1)}
+.gradi .attuale>i{color:var(--ambra)}
+.gradi .fatto>i{color:#8fd19e}
+.gradi .chiuso{opacity:.6}
+.gradi .chiuso .grado-ins svg{filter:grayscale(1) brightness(.8)}
+
+/* ---- (6/12) la carriera: campagna, briefing della missione, debriefing, aerei dell'hangar, trofei, profilo ---- */
+/* le stelle: piene d'oro, vuote incise; quelle appena prese entrano con un colpo */
+.stelle{display:inline-flex;gap:3px;vertical-align:middle}
+.stelle i{display:block;width:16px;height:16px}
+.stelle svg,.m-lista svg,.c-somma svg,.c-stelle svg{display:block;width:100%;height:100%;fill:rgba(0,0,0,.5);stroke:rgba(176,201,214,.4);stroke-width:1.3;stroke-linejoin:round}
+.stelle .piena svg,.m-lista .si svg,.c-somma svg,.c-stelle svg{fill:#ffc94a;stroke:#6e4206;filter:drop-shadow(0 0 4px rgba(255,190,70,.45))}
+@keyframes nuova-stella{0%{transform:scale(0) rotate(-50deg);opacity:0}70%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none}}
+.stelle .nuova svg{animation:nuova-stella .7s cubic-bezier(.2,1.4,.4,1) both}
+.stelle .nuova:nth-child(2) svg{animation-delay:.25s}
+.stelle .nuova:nth-child(3) svg{animation-delay:.5s}
+@media (prefers-reduced-motion:reduce){.stelle .nuova svg{animation:none}}
+.corpo-foglio h3 .stelle{margin-left:8px;vertical-align:-3px}
+.corpo-foglio h3 .stelle i{width:13px;height:13px}
+/* la campagna: le somme in cima, un capitolo per linguetta, le missioni come carte */
+.c-somma{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 14px;font:600 12px var(--testo);letter-spacing:.08em;color:var(--spento)}
+.c-somma>span{display:inline-flex;align-items:center;gap:5px}
+.c-somma b{font:700 19px/1 var(--testo);color:var(--ambra);font-variant-numeric:tabular-nums}
+.c-somma svg,.c-stelle svg{width:16px;height:16px}
+.c-prova,.c-chiuso{display:inline-block;padding:3px 7px 2px;border-radius:3px;font:700 9.5px/1.2 var(--testo);letter-spacing:.1em}
+.c-prova{border:1px dashed rgba(143,211,232,.65);color:var(--cielo)}
+.c-chiuso{border:1px solid rgba(255,90,61,.6);color:#ff8f78}
+.c-stelle{display:inline-flex;align-items:center;gap:5px;font:700 13px var(--testo);color:var(--crema)}
+.missioni-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:10px}
+.mis-carta{position:relative;display:grid;align-content:start;gap:6px;min-height:128px;padding:10px 12px 12px;text-align:left;cursor:pointer;color:var(--hud);font:inherit;
+  border:1px solid #2c3a40;border-radius:6px;background:var(--lamiera),linear-gradient(rgba(34,46,52,.95),rgba(14,21,25,.96));background-blend-mode:overlay,normal;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 4px 10px rgba(0,0,0,.45);transition:filter .12s,transform .08s}
+.mis-num{font:400 13px/1 var(--titolo);letter-spacing:.12em;color:var(--ambra)}
+.mis-carta b{padding-right:3.6em;font:700 14px/1.15 var(--testo);letter-spacing:.08em;color:var(--crema)}
+.mis-carta small{font:500 10.5px/1.4 var(--carta);color:var(--spento)}
+.mis-carta .stelle{margin-top:auto}
+.mis-carta .stelle i{width:19px;height:19px}
+.mis-tag{position:absolute;top:8px;right:8px;padding:3px 6px 2px;border-radius:3px;background:rgba(0,0,0,.5);font:700 9px/1.1 var(--testo);font-style:normal;letter-spacing:.12em;color:var(--cielo)}
+.mis-carta.fatta{border-color:rgba(255,181,61,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,181,61,.18),0 4px 10px rgba(0,0,0,.45)}
+.mis-carta.fatta .mis-tag{color:#8fd19e}
+.mis-carta.chiusa{filter:grayscale(.7) brightness(.7)}
+.mis-carta.chiusa .mis-tag{color:var(--spento)}
+@media (hover:hover){.mis-carta:hover{filter:brightness(1.14)}.mis-carta.chiusa:hover{filter:grayscale(.7) brightness(.82)}}
+.mis-carta:active{transform:translateY(1px)}
+.mis-carta:focus{outline:none}
+.mis-carta:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+@media (max-width:480px){.missioni-lista{grid-template-columns:minmax(0,1fr)}.mis-carta{min-height:0}}
+/* il briefing della missione: gli ordini col timbro, obiettivo, stelle, livello, aereo, record */
+.m-cap{margin:0 0 8px;font:700 10.5px/1.3 var(--testo);letter-spacing:.14em;color:var(--bronzo)}
+.m-testo{margin:0;font:500 13.5px/1.65 var(--carta);color:var(--battuto)}
+/* (6/12 pom.) la zona della missione: un ritaglio della carta col cerchio dell'arena (menu.js, disegnaZona) */
+.m-zona{position:relative;margin:14px 0 2px;height:clamp(120px,30vh,190px);border-radius:6px;overflow:hidden;background:#11283a;box-shadow:inset 0 0 0 1px rgba(176,201,214,.22)}
+.m-zona canvas{display:block;width:100%;height:100%}
+.m-zona.vuota canvas{visibility:hidden}
+.m-luogo{position:absolute;left:8px;bottom:8px;display:grid;gap:2px;padding:5px 9px 4px;border-radius:4px;background:rgba(5,10,13,.72);font:700 12px/1.15 var(--testo);letter-spacing:.1em;color:var(--ambra)}
+.m-luogo small{font:600 9px/1 var(--testo);letter-spacing:.16em;color:var(--spento)}
+.m-nord{position:absolute;right:9px;top:7px;font:700 11px/1 var(--testo);letter-spacing:.06em;color:rgba(176,201,214,.75)}
+.m-lista{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.m-lista li{display:flex;gap:9px;align-items:flex-start;font:500 12.5px/1.45 var(--carta);color:var(--battuto)}
+.m-lista svg{flex:none;width:15px;height:15px;margin-top:1px}
+.m-lista .si{color:var(--crema)}
+.m-lista .no{color:#e59a8a}
+.m-lista .no svg{stroke:rgba(255,110,90,.75)}
+.m-lista.obiettivi li::before,.m-lista.d-novita li::before{content:"";flex:none;width:8px;height:8px;margin:5px 3px 0 2px;transform:rotate(45deg)}
+.m-lista.obiettivi li::before{border:2px solid var(--ambra)}
+.m-lista.obiettivi li{color:var(--crema);font-weight:600}
+.m-lista.d-novita{margin-top:14px}
+.m-lista.d-novita li{color:var(--crema)}
+.m-lista.d-novita li::before{background:var(--ambra)}
+.m-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:18px 0 0}
+.m-info>div{display:grid;align-content:start;gap:6px;padding:8px 10px;border-radius:4px;background:rgba(0,0,0,.35);border:1px solid rgba(176,201,214,.1)}
+.m-info dt{font:600 9.5px var(--testo);letter-spacing:.1em;color:var(--spento)}
+.m-info dd{margin:0;font:600 12.5px/1.3 var(--testo);color:var(--crema)}
+/* i pulsanti in fondo ai fogli (missione, debriefing, profilo): misure fisse, come quelli della conferma */
+.corpo-foglio .scelte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.corpo-foglio .scelte.tre{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.corpo-foglio .scelte .m-btn,.h-azione .m-btn{grid-column:auto;min-height:46px;--f:14px;padding:6px 16px 6px 44px}
+.corpo-foglio .scelte .m-btn::before,.h-azione .m-btn::before{left:16px;width:1.45em;height:1.45em;margin-top:-.725em}
+.m-btn.vola,.m-btn.scegli{--fondo:var(--fondo-via);color:var(--scritta-via);text-shadow:0 1px 0 rgba(255,244,214,.55)}
+.m-btn.vola::before,.m-btn.scegli::before{filter:none}
+.corpo-foglio .m-btn:disabled{cursor:default;filter:grayscale(.85) brightness(.62)}
+@media (max-width:400px){.corpo-foglio .scelte .m-btn{--f:12.5px;padding-left:38px}.corpo-foglio .scelte .m-btn::before{left:12px}}
+/* l'hangar: un aereo per linguetta, lo stato (libero, sbloccato, in officina...), le prestazioni, il pulsante */
+.h-stato{padding:3px 7px 2px;border-radius:3px;border:1px solid currentColor}
+.h-testa .h-stato.officina{color:var(--spento);border-style:dashed}
+.h-testa .h-stato.scelto{color:var(--ambra)}
+.h-testa .h-stato.libero{color:#8fd19e}
+.h-testa .h-stato.prova{color:var(--cielo);border-style:dashed}
+.h-testa .h-stato.chiuso{color:#ff8f78}
+.h-testo{margin:0;font:500 12.5px/1.6 var(--carta);color:var(--battuto)}
+.h-azione{display:grid;margin:16px 0 0}
+#hangar-nota:empty{display:none}
+/* i trofei: la coppa (l'icona del menu) d'oro se preso, spenta se no, con la data */
+.trofei{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.trofei li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;row-gap:3px;align-items:center;padding:8px 10px;border-radius:4px;background:rgba(0,0,0,.3);border:1px solid rgba(176,201,214,.1)}
+.coppa{grid-row:1/4;display:block;width:30px;height:30px;color:#ffc94a;background:currentColor;
+  -webkit-mask:var(--ico-trofei) center/contain no-repeat;mask:var(--ico-trofei) center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(255,190,70,.4))}
+.trofei b{font:700 12px/1.2 var(--testo);letter-spacing:.06em;color:var(--crema)}
+.trofei small{font:500 10.5px/1.35 var(--carta);color:var(--spento)}
+.trofei li>i{font:700 9.5px/1 var(--testo);font-style:normal;letter-spacing:.1em;color:#8fd19e}
+.trofei .preso{border-color:rgba(255,181,61,.35)}
+.trofei .chiuso{opacity:.6}
+.trofei .chiuso .coppa{color:#56646a;filter:none}
+.trofei .chiuso>i{color:var(--spento)}
+/* il profilo: due caselle di testo (le uniche del gioco: qui si scrive, e si può selezionare il testo) */
+.opzioni input[type=text]{width:min(230px,46vw);height:auto;margin:0;padding:8px 10px;border:1px solid var(--linea);border-radius:4px;background:#13222a;color:var(--hud);
+  font:600 14px var(--testo);letter-spacing:.04em;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+.opzioni input[type=text]::placeholder{color:#5f7178}
+.opzioni input[type=text]:focus{outline:2px solid var(--ambra);outline-offset:1px}
+#pf-nominativo{text-transform:uppercase}
+.pf-conferma{margin-top:14px;padding:12px;border:1px solid rgba(255,90,61,.45);border-radius:5px;background:rgba(80,20,12,.28)}
+.pf-conferma p{margin:0;font:500 13px/1.5 var(--carta);color:var(--crema)}
+.pf-conferma .scelte{margin-top:12px}
+.pf-esito{color:var(--cielo)}
+.pf-esito:empty{display:none}
+/* il debriefing: l'esito grande, le tre stelle, gli obiettivi spuntati, i punti riga per riga */
+.d-testa{display:grid;gap:5px;justify-items:center;text-align:center;margin:2px 0 12px}
+.d-testa b{font:400 30px/1 var(--titolo);letter-spacing:.08em}
+.d-testa.ok b{color:var(--ambra);text-shadow:0 0 18px rgba(255,170,60,.35)}
+.d-testa.ko b{color:var(--rosso)}
+.d-testa small{font:500 11.5px var(--carta);letter-spacing:.06em;color:var(--spento)}
+.d-stelle{display:flex;justify-content:center;margin:0 0 16px}
+.d-stelle .stelle{gap:10px}
+.d-stelle .stelle i{width:46px;height:46px}
+.d-stelle .stelle i:nth-child(2){transform:translateY(-8px)}
+.d-punti{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:0}
+.d-punti>div{display:contents}
+.d-punti dt{font:500 12.5px/1.35 var(--carta);color:var(--battuto)}
+.d-punti dd{margin:0;text-align:right;font:700 13px/1.35 var(--testo);color:var(--crema);font-variant-numeric:tabular-nums}
+.d-punti .totale dt,.d-punti .totale dd{padding-top:8px;border-top:1px solid rgba(176,201,214,.22);font:700 15px var(--testo);letter-spacing:.1em;color:var(--ambra)}
+@media (max-height:500px){.d-testa b{font-size:24px}.d-stelle .stelle i{width:34px;height:34px}}
+/* (6/12) il debriefing a tempo (menu.js, componi): ogni parte entra col suo ritardo --d; un tocco mostra tutto subito */
+.d-numeri{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.d-numeri>div{display:grid;align-content:start;justify-items:center;gap:6px;padding:9px 6px 8px;border-radius:4px;background:rgba(0,0,0,.35);border:1px solid rgba(176,201,214,.1);text-align:center}
+.d-numeri dt{font:600 9px/1.2 var(--testo);letter-spacing:.1em;color:var(--spento)}
+.d-numeri dd{margin:0;font:700 20px/1 var(--testo);color:var(--ambra);font-variant-numeric:tabular-nums}
+@media (max-width:440px){.d-numeri{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.d-entra{animation:d-entra .45s cubic-bezier(.2,.9,.3,1) var(--d,0s) both}
+@keyframes d-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.d-testa.d-entra{animation-name:d-timbro}
+@keyframes d-timbro{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
+.d-stelle .nuova svg{animation-delay:calc(var(--d,0s) + .1s)}
+.d-stelle .nuova:nth-child(2) svg{animation-delay:calc(var(--d,0s) + .35s)}
+.d-stelle .nuova:nth-child(3) svg{animation-delay:calc(var(--d,0s) + .6s)}
+.subito .d-entra,.subito .stelle .nuova svg{animation:none}
+.foglio[data-pagina=debriefing] .piastra{animation:piastra-entra .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes piastra-entra{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.foglio[data-pagina=debriefing] .piastra,.d-entra{animation:none}}
+
+/* ---- (6/12) l'epilogo: tra la fine della missione e il debriefing (main.js, avviaEpilogo) ----
+   le bande del cinema entrano, il timbro cade con le stelle, poi il buio; all'uscita il buio si dissolve sul menu */
+#epilogo{position:fixed;inset:0;z-index:20;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#epilogo[hidden]{display:none}
+#epilogo.esce{pointer-events:none}
+body.epilogo #hud,body.epilogo #pulsanti,body.epilogo #stick{opacity:0;transition:opacity .5s ease;pointer-events:none}
+.ep-banda{position:absolute;left:0;right:0;height:11vh;background:#000;animation:ep-banda .6s cubic-bezier(.2,.8,.2,1) both}
+.ep-banda.su{top:0;transform:translateY(-100%)}
+.ep-banda.giu{bottom:0;transform:translateY(100%)}
+@keyframes ep-banda{to{transform:none}}
+.ep-timbro{position:absolute;left:50%;top:44%;display:grid;justify-items:center;gap:10px;padding:16px clamp(14px,4vw,28px) 14px;max-width:calc(100vw - 24px);border:3px solid currentColor;border-radius:6px;
+  color:var(--ambra);background:rgba(8,12,14,.42);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 10px 40px rgba(0,0,0,.45);
+  transform:translate(-50%,-50%) rotate(-4deg);animation:ep-timbro .55s cubic-bezier(.2,1.4,.4,1) .35s both}
+#epilogo.ko .ep-timbro{color:var(--rosso)}
+@keyframes ep-timbro{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(1.9)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}}
+.ep-timbro b{font:400 clamp(20px,6.2vw,64px)/1 var(--titolo);letter-spacing:.08em;white-space:nowrap;text-shadow:0 0 22px rgba(255,170,60,.35),0 2px 0 rgba(0,0,0,.6)}
+#epilogo.ko .ep-timbro b{text-shadow:0 0 22px rgba(255,80,60,.35),0 2px 0 rgba(0,0,0,.6)}
+.ep-timbro small{font:600 clamp(11px,1.6vw,14px)/1.2 var(--testo);letter-spacing:.14em;color:var(--crema);text-transform:uppercase;text-align:center}
+.ep-timbro .stelle{gap:10px}
+.ep-timbro .stelle[hidden]{display:none}
+.ep-timbro .stelle i{width:clamp(28px,5vw,44px);height:clamp(28px,5vw,44px)}
+.ep-timbro .stelle i:nth-child(2){transform:translateY(-6px)}
+.ep-timbro .stelle .piena svg{animation:nuova-stella .6s cubic-bezier(.2,1.4,.4,1) .8s both}
+.ep-timbro .stelle .piena:nth-child(2) svg{animation-delay:1s}
+.ep-timbro .stelle .piena:nth-child(3) svg{animation-delay:1.2s}
+.ep-salta{position:absolute;left:0;right:0;bottom:calc(11vh + 14px);margin:0;text-align:center;font:600 11px var(--testo);letter-spacing:.24em;color:rgba(239,230,205,.75);
+  text-shadow:0 1px 3px rgba(0,0,0,.8);animation:ep-salta .5s ease 1.1s both}
+@keyframes ep-salta{from{opacity:0}to{opacity:1}}
+.ep-velo{position:absolute;inset:0;background:#05090b;opacity:0;transition:opacity .6s ease-in;pointer-events:none}
+#epilogo.buio .ep-velo{opacity:1}
+#epilogo.esce .ep-banda,#epilogo.esce .ep-timbro,#epilogo.esce .ep-salta{display:none}
+#epilogo.esce .ep-velo{transition:none;animation:ep-velo-buio .55s ease-out both}
+#epilogo.esce.da-luce .ep-velo{animation-name:ep-velo-luce}
+@keyframes ep-velo-buio{from{opacity:1}to{opacity:0}}
+@keyframes ep-velo-luce{from{opacity:.7}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ep-banda,.ep-timbro,.ep-salta,.ep-timbro .stelle .piena svg{animation-duration:.01s;animation-delay:0s}}
+
+/* ---- (6/12) la build di prova: la riga col bottone della vista giocatore (campagna, hangar) ---- */
+.prova-riga{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-4px 0 14px}
+.c-prova.vera{border-style:solid;border-color:rgba(255,181,61,.7);color:var(--ambra)}
+.vista-btn{padding:6px 10px 5px;border-radius:4px;border:1px solid rgba(176,201,214,.35);background:rgba(0,0,0,.35);color:var(--crema);font:700 10px/1.1 var(--testo);letter-spacing:.1em;cursor:pointer}
+@media (hover:hover){.vista-btn:hover{border-color:var(--ambra);color:#fff}}
+.vista-btn:focus{outline:none}
+.vista-btn:focus-visible,.naviga .vista-btn:focus{outline:2px solid var(--scelta,#ffe9a8);outline-offset:2px}
+
+/* in cima alla campagna i totali e la riga della prova restano fermi mentre la mappa scorre sotto */
+.c-testa{position:sticky;top:-16px;z-index:4;margin:-16px -18px 12px;padding:12px 18px 2px;background:linear-gradient(rgba(16,24,28,.99),rgba(12,19,23,.97));box-shadow:0 6px 12px -6px rgba(0,0,0,.7)}
+.c-testa .c-somma{margin-bottom:10px}
+.c-testa .prova-riga{margin:0 0 10px}
+@media (max-height:500px){.c-testa{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:9px 18px}.c-testa .c-somma,.c-testa .prova-riga{margin:0}.c-testa .c-somma{gap:4px 12px}.c-testa .c-somma b{font-size:16px}}
+/* ---- (6/12) la mappa della campagna: la strada che sale su una carta nautica, una tappa per missione (menu.js) ---- */
+.mappa-c{position:relative;margin:0 -6px;border-radius:8px;overflow:hidden;
+  background:radial-gradient(ellipse at 28% 18%,rgba(64,140,160,.22),transparent 60%),radial-gradient(ellipse at 76% 72%,rgba(40,110,130,.2),transparent 55%),
+    repeating-linear-gradient(0deg,rgba(143,211,232,.07) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(143,211,232,.07) 0 1px,transparent 1px 48px),
+    linear-gradient(#0f2a35,#0a1d26);
+  box-shadow:inset 0 0 0 1px rgba(143,211,232,.15),inset 0 0 40px rgba(0,0,0,.5)}
+.mc-strada{position:absolute;left:0;top:0;width:100%;display:block;overflow:visible}
+.mc-strada path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.mc-strada .ombra{stroke:rgba(0,0,0,.4);stroke-width:12}
+.mc-strada .tutta{stroke:rgba(176,201,214,.6);stroke-width:3.5;stroke-dasharray:.5 11}
+.mc-strada .fatta{stroke:#ffc94a;stroke-width:5}
+.mc-insegna{position:absolute;left:50%;z-index:1;display:grid;justify-items:center;gap:4px;width:min(78%,330px);padding:7px 14px 6px;transform:translate(-50%,-50%);
+  border:1px solid #081015;border-radius:5px;background:var(--lamiera),var(--testata);background-blend-mode:overlay,normal;
+  box-shadow:inset 0 1px 0 rgba(200,225,240,.28),0 6px 14px rgba(0,0,0,.55);text-align:center;pointer-events:none}
+.mc-insegna b{font:700 12px/1.15 var(--testo);letter-spacing:.14em;color:var(--bronzo);text-shadow:0 1px 0 rgba(0,0,0,.7)}
+.mc-insegna small{display:inline-flex;align-items:center;gap:4px;font:700 11px/1 var(--testo);color:var(--crema)}
+.mc-insegna svg{width:13px;height:13px;fill:#ffc94a;stroke:#6e4206;stroke-width:1.3}
+.mc-insegna.chiusa{filter:grayscale(.8) brightness(.75)}
+.tappa-m{position:absolute;z-index:2;display:grid;justify-items:center;gap:5px;width:64px;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;
+  transform:translate(-50%,-29px);-webkit-tap-highlight-color:transparent}
+.tm-tondo{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:3px solid #56646a;
+  background:radial-gradient(circle at 35% 30%,#3c4c52,#141d21 70%);box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.12);transition:filter .12s}
+.tm-tondo b{font:400 26px/1 var(--titolo);color:var(--crema);text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.tappa-m .stelle i{width:15px;height:15px}
+.tappa-m .stelle i:nth-child(2){transform:translateY(3px)}
+.tappa-m.fatta .tm-tondo{border-color:#ffc94a;background:radial-gradient(circle at 35% 30%,#ffe3a0,#c7841f 55%,#6e4206);
+  box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 16px rgba(255,190,70,.45),0 4px 10px rgba(0,0,0,.6)}
+.tappa-m.fatta .tm-tondo b{color:#2a1a04;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+.tappa-m.aperta .tm-tondo,.tappa-m.qui .tm-tondo{border-color:var(--ambra)}
+.tappa-m.prova .tm-tondo{border-style:dashed;border-color:rgba(143,211,232,.8)}
+.tappa-m.chiusa .tm-tondo{filter:grayscale(1) brightness(.7)}
+.tappa-m.chiusa .tm-tondo b{opacity:.4}
+.tm-tondo .ico-lucchetto{position:absolute;right:-7px;bottom:-5px;width:25px;height:25px;padding:4px;border-radius:50%;background:#1b2326;border:1px solid #8da2a8;
+  fill:none;stroke:var(--crema);stroke-width:2.2;stroke-linejoin:round}
+.tappa-m.qui .tm-tondo::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--ambra);opacity:0;animation:tappa-qui 1.8s ease-out infinite}
+@keyframes tappa-qui{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.tm-aereo{position:absolute;left:50%;top:-42px;width:34px;height:34px;margin-left:-17px;pointer-events:none;animation:aereo-qui 2.4s ease-in-out infinite}
+.tm-aereo svg{display:block;width:100%;height:100%;fill:var(--crema);stroke:#081015;stroke-width:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+@keyframes aereo-qui{50%{transform:translateY(-5px)}}
+.tm-nome{position:absolute;top:9px;display:grid;gap:3px;width:max-content;max-width:min(42vw,230px);padding:5px 8px 4px;border-radius:4px;
+  background:rgba(5,10,13,.74);border:1px solid rgba(176,201,214,.14);text-align:left;pointer-events:none}
+.tm-nome.dx{left:calc(50% + 38px)}
+.tm-nome.sx{right:calc(50% + 38px);text-align:right}
+.tm-nome b{font:700 12px/1.15 var(--testo);letter-spacing:.06em;color:var(--crema)}
+.tm-nome i{font:700 9px/1 var(--testo);font-style:normal;letter-spacing:.12em;color:var(--cielo)}
+.tappa-m.fatta .tm-nome i{color:#8fd19e}
+.tappa-m.qui .tm-nome i{color:var(--ambra)}
+.tappa-m.chiusa .tm-nome{opacity:.72}
+.tappa-m.chiusa .tm-nome i{color:var(--spento)}
+.tappa-m:focus{outline:none}
+.tappa-m:focus-visible .tm-tondo,.naviga .tappa-m:focus .tm-tondo{outline:2px solid var(--scelta,#ffe9a8);outline-offset:5px}
+@media (hover:hover){.tappa-m:hover .tm-tondo{filter:brightness(1.15)}.tappa-m.chiusa:hover .tm-tondo{filter:grayscale(1) brightness(.85)}}
+.tappa-m:active .tm-tondo{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){.tappa-m.qui .tm-tondo::after,.tm-aereo{animation:none}}
+
+/* ---- (6/12) l'hangar: la scala degli aerei coi punti della carriera (menu.js, scalaAerei) ---- */
+.scala-aerei{margin:0 0 16px;padding:10px 12px 4px;border-radius:6px;background:rgba(0,0,0,.32);border:1px solid rgba(176,201,214,.12)}
+.sa-testa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font:600 10.5px/1.3 var(--testo);letter-spacing:.1em;color:var(--spento)}
+.sa-testa b{font:700 15px/1 var(--testo);color:var(--ambra);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.sa-pista{position:relative;height:88px;margin:6px 30px 0}
+.sa-binario{position:absolute;left:0;right:0;top:30px;height:6px;border-radius:3px;background:rgba(0,0,0,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.7);overflow:hidden}
+.sa-binario i{display:block;height:100%;width:calc(var(--v,0) * 100%);background:linear-gradient(90deg,#c97a1f,#ffd07a);box-shadow:0 0 8px rgba(255,181,61,.55)}
+.sa-tu{position:absolute;top:0;z-index:1;transform:translateX(-50%);padding:2px 5px 1px;border-radius:3px;background:var(--ambra);color:#1a1005;font:700 8.5px/1 var(--testo);letter-spacing:.1em}
+.sa-tu::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:var(--ambra)}
+.tappa-a{position:absolute;top:16px;display:grid;justify-items:center;gap:4px;width:66px;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transform:translateX(-50%)}
+.ta-tondo{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #56646a;background:radial-gradient(circle at 35% 30%,#3c4c52,#141d21 70%);box-shadow:0 3px 8px rgba(0,0,0,.55)}
+.ta-tondo svg{width:18px;height:18px;fill:none;stroke:var(--crema);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tappa-a b{font:700 11.5px/1 var(--testo);letter-spacing:.06em;color:var(--crema)}
+.tappa-a small{font:600 9.5px/1 var(--testo);letter-spacing:.06em;color:var(--spento);font-variant-numeric:tabular-nums}
+.tappa-a.presa .ta-tondo{border-color:#ffc94a;background:radial-gradient(circle at 35% 30%,#ffe3a0,#c7841f 55%,#6e4206)}
+.tappa-a.presa .ta-tondo svg{stroke:#2a1a04}
+.tappa-a.prova .ta-tondo{border-style:dashed;border-color:rgba(143,211,232,.8)}
+.tappa-a.chiusa .ta-tondo{filter:grayscale(1) brightness(.75)}
+.tappa-a.scelta .ta-tondo{box-shadow:0 0 0 3px rgba(5,10,13,.9),0 0 0 5px var(--ambra),0 0 14px rgba(255,181,61,.5)}
+.tappa-a.scelta b{color:var(--ambra)}
+.tappa-a:focus{outline:none}
+.tappa-a:focus-visible .ta-tondo,.naviga .tappa-a:focus .ta-tondo{outline:2px solid var(--scelta,#ffe9a8);outline-offset:3px}
+/* la scheda dell'hangar nel menu: il prossimo aereo da sbloccare e quanto manca */
+.h-prossimo{display:grid;gap:5px;margin-top:6px}
+.h-prossimo small{font:600 10px/1.25 var(--testo);letter-spacing:.08em;color:var(--spento)}
+.h-prossimo .barra{display:block;height:6px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(0,0,0,.6);overflow:hidden}
+.h-prossimo .barra i{display:block;height:100%;width:calc(var(--v,0) * 100%);background:linear-gradient(90deg,#c97a1f,#ffd07a)}
+
+/* ---- le schede che si aprono (hangar, pilota): una freccia nella testata, si accendono sotto il mouse ---- */
+.scheda.apribile{cursor:pointer;transition:filter .12s}
+.scheda.apribile>h2{position:relative;padding-right:2.4em}
+.scheda.apribile>h2::after{content:"";position:absolute;right:1em;top:50%;width:.5em;height:.5em;margin-top:-.3em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.75}
+@media (hover:hover){.scheda.apribile:hover{filter:brightness(1.12)}.scheda.apribile:hover>h2::after{opacity:1}}
+.scheda.apribile:focus{outline:none}
+.scheda.apribile:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+
+/* ---- la voce scelta con tastiera o gamepad (navigazione.js, classe .naviga su <html>): cornice chiara che pulsa e
+   luce intorno, diversa dall'ambra della modalità scelta ---- */
+:root{--scelta:#ffe9a8}
+@keyframes scelta{50%{outline-color:#fff8e0}}
+.naviga .m-btn:focus,.naviga .campo:focus,.naviga .scheda.apribile:focus,.naviga .chiudi:focus,.naviga .linguetta:focus,
+.naviga .installa:focus,.naviga .aggiorna:focus,.naviga .mis-carta:focus{outline:2px solid var(--scelta);outline-offset:2px;animation:scelta 1.3s ease-in-out infinite}
+.naviga .m-btn:focus{filter:brightness(1.2) saturate(1.1) drop-shadow(0 0 7px rgba(255,200,110,.75));z-index:1}
+.naviga .campo:focus,.naviga .scheda.apribile:focus,.naviga .chiudi:focus,.naviga .mis-carta:focus{filter:brightness(1.12) drop-shadow(0 0 8px rgba(255,200,110,.6))}
+.naviga .linguetta:focus{outline-offset:-3px;color:#fff}
+.naviga .opzioni label:has(:focus){background:linear-gradient(90deg,rgba(255,190,90,.2),rgba(255,190,90,.05));border-left-color:var(--scelta);box-shadow:inset 0 0 0 1px rgba(255,220,140,.32)}
+.naviga .opzioni :focus{outline:none}
+@media (prefers-reduced-motion:reduce){.naviga :focus{animation:none}}
+
+/* ---- telefono girato (o finestra stretta in orizzontale): marchio e pulsanti a sinistra, l'aereo a destra ---- */
+@media (min-aspect-ratio:11/10) and (max-height:559px),(min-aspect-ratio:11/10) and (max-width:959px){
+  .menu{grid-template-columns:clamp(220px,40vw,330px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 14px;
+    --ribattini:var(--ribattino) left 4px top 4px/8px 8px no-repeat,var(--ribattino) right 4px top 4px/8px 8px no-repeat,
+      var(--ribattino) left 4px bottom 4px/8px 8px no-repeat,var(--ribattino) right 4px bottom 4px/8px 8px no-repeat}
+  .marchio{grid-area:1/1;width:100%;justify-self:start}
+  .comandi-m{grid-area:2/1/4/2;align-content:start;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 3px 4px;margin:0 -3px}
+  .azioni{gap:6px}
+  .m-btn{min-height:36px;--f:12.5px;padding:5px 14px 5px 30px;letter-spacing:.05em}
+  .m-btn::before{left:9px;width:1.3em;height:1.3em;margin-top:-.65em}
+  .m-btn.primario{min-height:50px;--f:22px}
+  .m-btn.campagna{min-height:42px;--f:15px}
+  .m-btn.esci{min-height:32px;--f:11.5px}
+  .naviga .m-btn:focus{outline-offset:0}
+  .posto{grid-area:1/2/4/3}
+  .avvisi{grid-area:1/2/3/3;justify-self:end;width:min(360px,100%)}
+  .menu>.nota-musica{grid-area:1/2}
+  #esito,.suhome{font-size:11px;padding:7px 10px}
+  /* del pilota resta una targhetta in basso a destra */
+  .schede{display:block;grid-area:3/2;justify-self:end;align-self:end;max-width:100%}
+  .versione{display:none}
+}
+@media (min-aspect-ratio:11/10) and (max-height:359px){
+  .marchio{width:86%}
+  .caricamento p{display:none}
+  .m-btn{--f:11.5px;padding-right:12px;padding-left:26px}
+  .m-btn::before{left:7px}
+}
+/* la targhetta del pilota (telefono, in orizzontale e in verticale): solo grado e abbattimenti */
+@media (max-aspect-ratio:11/10),(min-aspect-ratio:11/10) and (max-height:559px),(min-aspect-ratio:11/10) and (max-width:959px){
+  .schede>#campi,.schede>#hangar{display:none}
+  #b-hangar{display:flex}
+  .m-btn.esci{grid-column:auto}
+  #pilota>h2,#pilota .piatti>div:first-child,#pilota .avanza,#pilota .prossimo{display:none}
+  #pilota .corpo{grid-template-columns:auto 1fr auto;padding:6px 8px;gap:2px 8px}
+  .grado-ins{grid-row:auto;width:30px;height:30px}
+  .grado-ins svg{width:22px;height:22px}
+  .grado b{font-size:11px}
+  .grado small{font-size:9.5px}
+  #pilota .piatti{grid-column:auto;grid-template-columns:1fr;margin:0}
+  #pilota .piatti>div{flex-direction:column;align-items:center;gap:2px;padding:3px 7px}
+  #pilota .piatti dt{font-size:8.5px}
+}
+/* verticale: il pilota sopra i pulsanti, a destra */
+@media (max-aspect-ratio:11/10){
+  .schede{display:block;grid-area:3/1;align-self:end;justify-self:end;max-width:100%}
+}
+/* tablet in verticale: le tre schede in fila sotto il marchio, pulsanti più grandi */
+@media (max-aspect-ratio:11/10) and (min-width:700px) and (min-height:900px){
+  .menu{grid-template-rows:auto auto minmax(0,1fr) auto;padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+  .marchio{width:min(70%,560px)}
+  .schede{grid-area:2/1;align-self:start;justify-self:stretch;width:auto;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;align-items:start}
+  .schede>#campi,.schede>#hangar{display:block}
+  #b-hangar{display:none}
+  .m-btn.esci{grid-column:1/-1}
+  #pilota>h2,#pilota .avanza,#pilota .prossimo{display:revert}
+  #pilota .piatti>div:first-child{display:flex}
+  #pilota .corpo{grid-template-columns:auto 1fr;padding:9px 11px 10px;gap:4px 10px}
+  #pilota .piatti{grid-column:1/-1;grid-template-columns:1fr 1fr;margin:4px 0 0}
+  #pilota .piatti>div{flex-direction:row;padding:4px 7px}
+  .grado-ins{grid-row:1/3}
+  .posto,.avvisi,.menu>.nota-musica{grid-area:3/1}
+  .comandi-m{grid-area:4/1;width:min(620px,100%);justify-self:center}
+  .m-btn{min-height:52px;--f:17px}
+  .m-btn.primario{min-height:72px;--f:32px}
+  .m-btn.campagna{min-height:60px;--f:21px}
+  .radar{display:block;grid-area:3/1;align-self:end;justify-self:start;width:clamp(150px,20vh,220px)}
+}
+
+/* ---- schermi larghi (PC, portatile, iPad in orizzontale): tutto si misura in --u, che cresce con lo schermo ---- */
+@media (min-aspect-ratio:11/10) and (min-width:960px) and (min-height:560px){
+  .menu{--u:min(1vw,1.72vh);grid-template-columns:calc(var(--u) * 19) calc(var(--u) * 18) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+    gap:calc(var(--u) * 1.4) calc(var(--u) * 1.8);padding:max(calc(var(--u) * 1.6),env(safe-area-inset-top)) max(calc(var(--u) * 2),env(safe-area-inset-right)) max(calc(var(--u) * 1.6),env(safe-area-inset-bottom)) max(calc(var(--u) * 2.4),env(safe-area-inset-left))}
+  .marchio{grid-area:1/1/2/3;justify-self:start;width:calc(var(--u) * 31)}
+  /* i pulsanti dentro una cornice di lamiera scura, coi suoi ribattini */
+  .comandi-m{grid-area:2/1;align-self:start;align-content:start;gap:calc(var(--u) * .7);padding:calc(var(--u) * 1.1) calc(var(--u) * 1);border-radius:8px;border:2px solid #0a1013;
+    background:var(--ribattini),var(--lamiera),linear-gradient(rgba(30,40,45,.92),rgba(15,21,24,.94));background-blend-mode:normal,normal,normal,normal,normal,overlay,normal;
+    box-shadow:inset 0 0 0 1px rgba(176,201,214,.12),inset 0 2px 0 rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.55)}
+  .azioni{grid-template-columns:minmax(0,1fr);gap:calc(var(--u) * .7)}
+  body[data-modo=pausa] #rivedi .lungo{display:inline}
+  .m-btn{min-height:calc(var(--u) * 3.5);--f:calc(var(--u) * 1.3);padding:calc(var(--u) * .4) calc(var(--u) * 1.8) calc(var(--u) * .4) calc(var(--u) * 3.6)}
+  .m-btn::before{left:calc(var(--u) * 1.1)}
+  .m-btn.primario{min-height:calc(var(--u) * 5);--f:calc(var(--u) * 2.3)}
+  .m-btn.primario::before{left:calc(var(--u) * 1.1)}
+  .m-btn.esci{min-height:calc(var(--u) * 2.9);--f:calc(var(--u) * 1.1)}
+  .m-btn.campagna{min-height:calc(var(--u) * 4);--f:calc(var(--u) * 1.6)}
+  #rivedi{--f:calc(var(--u) * 1.05)}
+  .caricamento p{font-size:max(10px,calc(var(--u) * .62))}
+  .schede{display:grid;grid-area:2/2;align-self:start;gap:calc(var(--u) * 1.1);font-size:var(--u)}
+  .scheda>h2{font-size:max(11px,calc(var(--u) * .8));padding:.6em .9em .5em}
+  .scheda .corpo{padding:calc(var(--u) * .65) calc(var(--u) * .75) calc(var(--u) * .75)}
+  .campo b{font-size:max(10px,calc(var(--u) * .7))}
+  .campo small,.nota,.prossimo,.grado small,.aereo small{font-size:max(9px,calc(var(--u) * .6))}
+  .aereo b{font-size:max(13px,calc(var(--u) * 1.1))}
+  .dati dt,.piatti dt{font-size:max(9px,calc(var(--u) * .64))}
+  .dati dd{font-size:max(10px,calc(var(--u) * .68))}
+  .dati .barra{height:max(6px,calc(var(--u) * .45))}
+  .grado b{font-size:max(11px,calc(var(--u) * .85))}
+  .piatti dd{font-size:max(13px,calc(var(--u) * 1))}
+  .grado-ins{width:calc(var(--u) * 2.3);height:calc(var(--u) * 2.3)}
+  .grado-ins svg{width:calc(var(--u) * 1.7);height:calc(var(--u) * 1.7)}
+  .posto{grid-area:1/3/4/4}
+  .avvisi{grid-area:1/3/3/4;justify-self:end;width:min(calc(var(--u) * 26),100%)}
+  .menu{--sotto-nota:max(52px,calc(var(--u) * 4.4))}
+  .menu>.nota-musica{grid-area:1/3;width:max(40px,calc(var(--u) * 3.4));height:max(40px,calc(var(--u) * 3.4))}
+  .menu>.nota-musica svg{width:45%;height:45%}
+  .radar{display:block;grid-area:2/3/4/4;align-self:end;justify-self:end;width:calc(var(--u) * 14)}
+  .radar .punto{font-size:max(9px,calc(var(--u) * .62))}
+  .versione{left:max(calc(var(--u) * 2.4),env(safe-area-inset-left))}
+}
+#ruota{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
+  border-radius:20px;padding:8px 14px;font-size:12px;pointer-events:none;white-space:nowrap}
+
+/* ---- (15/12, N6 del piano; prima 12/12 W2 e 6/12 pom.) l'aereo con cui parte FLY, sopra il via, in ogni modalità: una
+   riga sottile «◀ P-51D ▶» (prima una fila di sagome, troppo alta sul telefono in verticale). Una piastra scura alta
+   44 px: le frecce di lamiera alle due punte (44 × 44, quanto un dito), in mezzo la sagoma dall'alto
+   (src/menu/sagome.css, crea-sagome.mjs), la sigla grande e sotto il soprannome. L'aereo tuo ha la cornice ambra; uno
+   chiuso si vede spento, col lucchetto e i punti che mancano. #sa-cursore è il cursore invisibile che riceve la
+   navigazione da tastiera e gamepad (menu.js, aggiornaScelta): la sua luce si accende sulla piastra. In pausa no: il volo
+   in corso ha già il suo aereo ---- */
+.scelta-aereo{--alta:44px;display:grid;grid-template-columns:var(--alta) minmax(0,1fr) var(--alta);height:var(--alta);border-radius:6px;
+  border:1px solid rgba(176,201,214,.32);background:linear-gradient(rgba(14,22,26,.86),rgba(6,11,13,.9));
+  box-shadow:inset 0 1px 0 rgba(255,236,190,.12),0 4px 10px rgba(0,0,0,.45);transition:border-color .12s,box-shadow .12s}
+.scelta-aereo.mio{border-color:var(--ambra);box-shadow:inset 0 0 0 1px rgba(255,181,61,.55),0 0 14px rgba(255,181,61,.3),0 4px 10px rgba(0,0,0,.45)}
+body[data-modo=pausa] .scelta-aereo{display:none}
+.sa-giro{display:grid;place-items:center;margin:-1px;padding:0;border:2px solid #0a1013;border-radius:6px;cursor:pointer;color:var(--crema);
+  background:var(--lamiera),linear-gradient(#5d7580,#34474f);background-blend-mode:overlay,normal;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.38);transition:filter .12s,transform .08s,opacity .12s}
+.sa-giro svg{width:46%;max-width:22px;height:auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.sa-giro:disabled{cursor:default;opacity:.38;filter:grayscale(.6)}
+.sa-centro{position:relative;min-width:0;cursor:pointer}
+/* il cursore: copre la parte di mezzo (la navigazione lo trova lì), non si vede e non prende il dito */
+.sa-cursore{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+.sa-nome{display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:auto auto;justify-content:center;align-content:center;align-items:center;
+  column-gap:9px;row-gap:2px;height:100%;margin:0;padding:0 6px;color:var(--crema)}
+.sa-sagoma{grid-row:1/3;display:block;width:30px;height:30px;background:var(--ambra);-webkit-mask:var(--sagoma) center/contain no-repeat;mask:var(--sagoma) center/contain no-repeat;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.sa-nome b{font:400 20px/1 var(--titolo);letter-spacing:.06em;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.sa-nome small{min-width:0;font:700 14px/1 var(--testo);letter-spacing:.08em;color:var(--spento);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scelta-aereo.chiuso .sa-sagoma{background:rgba(239,230,205,.32)}
+.scelta-aereo.chiuso .sa-nome b{color:rgba(239,230,205,.5)}
+.scelta-aereo.chiuso .sa-nome small{color:#ff8f78}
+.scelta-aereo.chiuso .sa-nome small::before{content:"";display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;background:currentColor;
+  -webkit-mask:var(--ico-accedi) center/contain no-repeat;mask:var(--ico-accedi) center/contain no-repeat}
+@media (hover:hover){.sa-giro:hover:not(:disabled),.sa-centro:hover .sa-nome{filter:brightness(1.18)}}
+.sa-giro:active:not(:disabled){transform:translateY(1px);filter:brightness(.92)}
+.sa-giro:focus-visible,.scelta-aereo:has(.sa-cursore:focus-visible){outline:2px solid var(--cielo);outline-offset:2px}
+.naviga .sa-giro:focus,.naviga .scelta-aereo:has(.sa-cursore:focus){outline:2px solid var(--scelta);outline-offset:2px;animation:scelta 1.3s ease-in-out infinite}
+.naviga .sa-giro:focus{filter:brightness(1.2)}
+.naviga .scelta-aereo:has(.sa-cursore:focus) .sa-nome{filter:brightness(1.15) drop-shadow(0 0 6px rgba(255,200,110,.45))}
+/* schermi larghi: alta quanto i pulsanti, le misure crescono con --u */
+@media (min-aspect-ratio:11/10) and (min-width:960px) and (min-height:560px){
+  .scelta-aereo{--alta:max(44px,calc(var(--u) * 3.6))}
+  /* la colonna dei pulsanti è stretta (circa 115 px fra le frecce): niente sagoma, sigla sopra e soprannome (o i punti)
+     sotto, centrati; «TO GO» resta fuori */
+  .sa-sagoma{display:none}
+  .sa-nome{grid-template-columns:minmax(0,auto);justify-items:center;padding:0 4px}
+  .sa-nome b{font-size:max(18px,calc(var(--u) * 1.5))}
+  .sa-nome small{max-width:100%;font-size:max(14px,calc(var(--u) * .95));letter-spacing:.03em}
+  .sa-lungo{display:none}
+}
+/* tablet in verticale: un poco più alta, come i suoi pulsanti */
+@media (max-aspect-ratio:11/10) and (min-width:700px) and (min-height:900px){
+  .scelta-aereo{--alta:52px}
+  .sa-sagoma{width:36px;height:36px}
+  .sa-nome b{font-size:23px}
+  .sa-nome small{font-size:15px}
+}
+.g-giro{display:grid;place-items:center;padding:0;border:2px solid #0a1013;cursor:pointer;color:var(--crema);
+  background:var(--lamiera),linear-gradient(#5d7580,#34474f);background-blend-mode:overlay,normal;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.38),0 4px 10px rgba(0,0,0,.55);transition:filter .12s,transform .08s}
+.g-giro svg{width:55%;max-width:24px;height:auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+@media (hover:hover){.g-giro:hover{filter:brightness(1.18)}}
+.g-giro:active{transform:translateY(1px);filter:brightness(.92)}
+.g-giro:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.naviga .g-giro:focus{outline:2px solid var(--scelta);outline-offset:2px;animation:scelta 1.3s ease-in-out infinite;filter:brightness(1.2)}
+
+/* ---- (6/12 pom.) l'hangar a tutto schermo, come il garage dei giochi di corse (menu.js apriGarage): il menu sparisce,
+   l'aereo vero gira grande nel posto libero (.g-posto, main.js posaVetrina), sotto (o a destra) la piastra con nome,
+   frecce, stato, barre e il pulsante per andare avanti. Sta sotto il foglio (z-index 5): DETAILS apre l'hangar sopra ---- */
+body.in-garage .menu{visibility:hidden}
+body.in-garage .pannello::before{opacity:0}
+.garage{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse 75% 62% at 50% 40%,rgba(4,9,12,0) 50%,rgba(4,9,12,.6) 100%),linear-gradient(0deg,rgba(4,9,12,.78),rgba(4,9,12,0) 48%);
+  touch-action:none}
+.garage[hidden]{display:none}
+.g-testa{display:flex;align-items:center;gap:12px;min-width:0;padding:6px 6px 6px 16px;border:2px solid #0a1013;border-radius:8px;
+  background:var(--lamiera),linear-gradient(#80663a,#4c3a1c);background-blend-mode:overlay,normal;box-shadow:inset 0 1px 0 rgba(255,236,190,.35),0 8px 20px rgba(0,0,0,.5)}
+.g-testa h2{flex:none;margin:0;font:400 24px/1 var(--titolo);letter-spacing:.14em;color:var(--bronzo);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.g-carriera{flex:1;min-width:0;margin:0;text-align:right;font:700 10px/1.2 var(--testo);letter-spacing:.12em;color:rgba(255,236,200,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-carriera b{margin-left:4px;font:700 15px var(--testo);color:#fff3dc;font-variant-numeric:tabular-nums}
+.g-carriera span{color:rgba(255,236,200,.62)}
+.g-posto{min-height:0}
+.g-pannello{display:grid;gap:9px;align-content:start;justify-self:center;width:min(560px,100%);min-height:0;max-height:min(58vh,560px);overflow-y:auto;
+  overscroll-behavior:contain;touch-action:pan-y;padding:12px 14px 14px;border-radius:8px;border:2px solid #0a1013;
+  background:var(--ribattini),var(--lamiera),linear-gradient(rgba(20,29,34,.95),rgba(10,16,19,.97));background-blend-mode:normal,normal,normal,normal,overlay,normal;
+  box-shadow:inset 0 0 0 1px rgba(176,201,214,.14),inset 0 2px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.6)}
+.g-pannello .prova-riga{justify-content:center;margin:0}
+#g-prova:empty{display:none}
+.g-scelta{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:8px}
+.g-giro{width:46px;height:46px;border-radius:50%}
+.g-nome{display:grid;gap:4px;min-width:0;text-align:center}
+.g-nome small{font:500 10px/1 var(--carta);letter-spacing:.16em;color:var(--spento)}
+.g-nome b{font:400 clamp(20px,6.2vw,30px)/1.02 var(--titolo);letter-spacing:.06em;color:var(--crema);text-shadow:0 2px 0 rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-pallini{display:flex;justify-content:center;gap:8px}
+.g-pallini i{width:9px;height:9px;border-radius:50%;background:rgba(240,230,205,.3);border:1px solid rgba(0,0,0,.6);transition:transform .15s,background .15s}
+.g-pallini i.chiuso{background:rgba(110,120,125,.3)}
+.g-pallini i.mio{box-shadow:0 0 0 2px rgba(255,181,61,.6)}
+.g-pallini i.qui{background:var(--ambra);transform:scale(1.3)}
+.g-stato{justify-self:center;display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px 5px;border-radius:4px;border:1px solid transparent;
+  font:700 11.5px/1 var(--testo);letter-spacing:.14em;white-space:nowrap}
+.g-stato.scelto{color:#1a1005;background:var(--ambra);border-color:#7a4e10;box-shadow:0 0 14px rgba(255,181,61,.3)}
+.g-stato.prova{color:var(--cielo);border:1px dashed var(--cielo);background:rgba(143,211,232,.08)}
+.g-stato.chiuso{color:#ff8f78;border-color:rgba(255,143,120,.6);background:rgba(120,30,20,.32)}
+.g-stato.officina{color:var(--spento);border-color:rgba(141,162,168,.5);background:rgba(0,0,0,.3)}
+.g-stato .ico-lucchetto{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.g-testo{margin:0;font:500 11.5px/1.5 var(--carta);color:var(--battuto);text-align:center}
+.g-azioni{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr);gap:8px;margin-top:2px}
+/* (regole 35) la riga del carico nell'hangar e il foglio LOADOUT */
+.g-carico{margin:0;display:flex;gap:8px;align-items:baseline;justify-content:center;font:500 11px/1.35 var(--carta);color:var(--battuto);text-align:center}
+.g-carico small{font:700 9px/1 var(--testo);letter-spacing:.14em;color:var(--ambra);flex:none}
+.c-gruppo{margin-bottom:14px}
+.c-gruppo h3 .c-prossimo{margin-left:8px;padding:2px 6px 1px;border-radius:3px;background:rgba(255,181,61,.18);color:var(--ambra);font-size:.75em;letter-spacing:.12em}
+.c-voci{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.c-voce{display:grid;gap:4px;text-align:left;padding:10px 12px 9px;border-radius:6px;border:1px solid rgba(239,230,205,.22);background:rgba(0,0,0,.22);color:var(--battuto);cursor:pointer;font:inherit}
+.c-voce b{font:700 13px/1.2 var(--testo);letter-spacing:.08em;color:var(--crema)}
+.c-voce small{font:500 11px/1.4 var(--carta)}
+.c-voce .c-pezzi{font:700 9.5px/1.3 var(--testo);font-style:normal;letter-spacing:.1em;color:var(--spento)}
+.c-voce.scelta{border-color:var(--ambra);background:rgba(255,181,61,.13);box-shadow:inset 0 0 0 1px var(--ambra)}
+.c-voce.scelta b::after{content:" ✓";color:var(--ambra)}
+@media (hover:hover){.c-voce:hover{border-color:rgba(255,181,61,.6)}}
+#carico-foglio .scelte{margin-top:14px}
+.g-azioni .m-btn{min-height:48px;--f:13.5px;padding:6px 12px 6px 38px}
+.g-azioni .m-btn::before{left:11px}
+.m-btn.vola{--fondo:var(--fondo-via);color:var(--scritta-via);box-shadow:var(--ombra-via)}
+.g-pannello .guida{padding-top:2px}
+@media (max-width:480px){.g-carriera span{display:none}}
+/* (35) tre pulsanti in fila: sugli schermi stretti e bassi LOADOUT e DETAILS perdono l'icona, il via resta largo */
+@media (max-width:480px),(min-aspect-ratio:11/10) and (max-height:500px){
+  .g-azioni{grid-template-columns:minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.3fr);gap:6px}
+  .g-azioni .m-btn:not(.vola){padding-left:8px;padding-right:8px}
+  .g-azioni .m-btn:not(.vola)::before{display:none}
+}
+@media (min-aspect-ratio:11/10) and (max-height:500px){.g-carico{display:none}}
+@media (max-width:360px){.g-testa h2{font-size:20px}}
+/* orizzontale: l'aereo a sinistra, la piastra in una colonna a destra */
+@media (min-aspect-ratio:11/10){
+  .garage{grid-template-columns:minmax(0,1fr) clamp(270px,36vw,420px);grid-template-rows:auto minmax(0,1fr);gap:10px 14px;
+    background:linear-gradient(270deg,rgba(4,9,12,.7),rgba(4,9,12,0) 46%),radial-gradient(ellipse 70% 75% at 36% 50%,rgba(4,9,12,0) 52%,rgba(4,9,12,.55) 100%)}
+  .g-testa{grid-column:1/-1}
+  .g-posto{grid-area:2/1}
+  .g-pannello{grid-area:2/2;align-self:center;width:100%;max-height:100%}
+}
+/* telefono girato: tutto più fitto, la descrizione resta fuori (c'è DETAILS) */
+@media (min-aspect-ratio:11/10) and (max-height:500px){
+  .garage{gap:6px 10px}
+  .g-testa{padding:3px 4px 3px 12px}
+  .g-testa h2{font-size:18px}
+  .g-testa .chiudi{width:32px;height:32px}
+  .g-testa .chiudi::before{inset:8px}
+  .g-pannello{gap:6px;padding:8px 10px 10px}
+  .g-scelta{grid-template-columns:38px minmax(0,1fr) 38px}
+  .g-giro{width:38px;height:38px}
+  .g-nome b{font-size:20px}
+  .g-testo{display:none}
+  .dati.grande#g-dati{gap:4px 10px}
+  .g-azioni .m-btn{min-height:40px;--f:12px;padding-left:32px}
+  .g-azioni .m-btn::before{left:9px}
+}
+/* schermi larghi: misure che crescono con lo schermo, come il menu */
+@media (min-aspect-ratio:11/10) and (min-width:960px) and (min-height:560px){
+  .garage{--u:min(1vw,1.72vh);grid-template-columns:minmax(0,1fr) calc(var(--u) * 30);gap:calc(var(--u) * 1.4) calc(var(--u) * 2);
+    padding:max(calc(var(--u) * 1.6),env(safe-area-inset-top)) max(calc(var(--u) * 2),env(safe-area-inset-right)) max(calc(var(--u) * 1.6),env(safe-area-inset-bottom)) max(calc(var(--u) * 2.4),env(safe-area-inset-left))}
+  .g-testa{padding:calc(var(--u) * .5) calc(var(--u) * .5) calc(var(--u) * .5) calc(var(--u) * 1.4)}
+  .g-testa h2{font-size:calc(var(--u) * 2.2)}
+  .g-carriera{font-size:max(10px,calc(var(--u) * .75))}
+  .g-carriera b{font-size:max(15px,calc(var(--u) * 1.3))}
+  .g-pannello{gap:calc(var(--u) * .9);padding:calc(var(--u) * 1.3) calc(var(--u) * 1.4) calc(var(--u) * 1.4)}
+  .g-scelta{grid-template-columns:calc(var(--u) * 4) minmax(0,1fr) calc(var(--u) * 4)}
+  .g-giro{width:calc(var(--u) * 4);height:calc(var(--u) * 4)}
+  .g-nome small{font-size:max(10px,calc(var(--u) * .7))}
+  .g-nome b{font-size:calc(var(--u) * 2.4)}
+  .g-pallini i{width:max(9px,calc(var(--u) * .75));height:max(9px,calc(var(--u) * .75))}
+  .g-stato{font-size:max(11px,calc(var(--u) * .85))}
+  .g-testo{font-size:max(11px,calc(var(--u) * .82))}
+  .dati.grande#g-dati dt{font-size:max(11px,calc(var(--u) * .8))}
+  .dati.grande#g-dati dd{font-size:max(12px,calc(var(--u) * .86))}
+  #g-dati .barra{height:max(7px,calc(var(--u) * .55))}
+  .g-azioni .m-btn{min-height:calc(var(--u) * 4);--f:calc(var(--u) * 1.15);padding-left:calc(var(--u) * 3.2)}
+  .g-azioni .m-btn::before{left:calc(var(--u) * 1)}
+}
+/* il briefing: la riga PLANE è un pulsante che apre l'hangar (CHANGE) */
+.m-aereo{display:inline-flex;align-items:center;gap:8px;padding:0;border:none;background:none;cursor:pointer;font:inherit;color:inherit;text-align:right}
+.m-aereo span{padding:3px 6px 2px;border-radius:3px;border:1px solid rgba(255,181,61,.55);font:700 9px/1 var(--testo);letter-spacing:.12em;color:var(--ambra)}
+@media (hover:hover){.m-aereo:hover span{background:rgba(255,181,61,.15)}}
+.m-aereo:focus-visible span,.naviga .m-aereo:focus span{outline:2px solid var(--scelta);outline-offset:2px}
+
+/* (6/12, Davide: «Campagna solo con account») senza account CAMPAIGN porta il segno SIGN IN e apre la pagina «accedi»
+   (menu.js, invito): il lucchetto, perché serve l'account, SIGN IN verso la pagina d'accesso del sito e NOT NOW */
+.m-btn[data-ico=accedi]{--ico:var(--ico-accedi)}
+body[data-campagna=chiusa] #b-campagna::after{content:"SIGN IN";position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  padding:4px 7px 3px;border:1px solid rgba(255,244,210,.42);border-radius:3px;background:rgba(18,22,6,.5);
+  font:700 10px/1 var(--testo);letter-spacing:.14em;color:#fff4d2;text-shadow:none}
+.foglio[data-pagina=accedi] [data-pagina=accedi]{display:block}
+.foglio[data-pagina=accedi] .piastra{width:min(500px,100%)}
+.accedi{text-align:center;padding:4px 2px 2px}
+.accedi-ico{display:block;width:46px;height:46px;margin:2px auto 12px;background:var(--ambra);
+  -webkit-mask:var(--ico-accedi) center/contain no-repeat;mask:var(--ico-accedi) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,190,70,.35))}
+.accedi-testo{margin:0;font:500 14px/1.6 var(--carta);color:var(--battuto)}
+.accedi .nota{text-align:center}
+.corpo-foglio .scelte.uno{grid-template-columns:minmax(0,1fr)}
+.m-btn.accedi-via{--fondo:var(--fondo-blu);color:#eef6fa}
+/* nella colonna stretta dei computer al posto della scritta SIGN IN c'è solo il lucchetto (la scritta coprirebbe CAMPAIGN) */
+@media (min-aspect-ratio:11/10) and (min-width:960px) and (min-height:560px){
+  body[data-campagna=chiusa] #b-campagna{padding-right:calc(var(--u) * 3)}
+  body[data-campagna=chiusa] #b-campagna::after{content:"";padding:0;border:0;border-radius:0;background:currentColor;opacity:.9;
+    width:calc(var(--u) * 1.25);height:calc(var(--u) * 1.25);right:calc(var(--u) * 1.1);
+    -webkit-mask:var(--ico-accedi) center/contain no-repeat;mask:var(--ico-accedi) center/contain no-repeat}
+}
+
+/* ---- (9/12) l'apertura: caricamento, trailer, passaggio al menu (apertura.js) ----
+   Davide (9/12, «MASTER PROMPT»): caricamento cinematografico con l'avanzamento vero, trailer di 15 s col motore del gioco,
+   saltabile, poi il menu senza nero. Il marchio è quello del menu: apertura.js lo porta al centro con una trasformazione e
+   lo fa volare al suo posto alla fine. Classi su <body>: apertura (tutto il tempo), ap-carica, ap-visto (la scena c'è),
+   ap-trailer, ap-titolo (il titolo del trailer), ap-entra (il menu compare). (10/12) Niente più «tocca per cominciare»:
+   il trailer parte da solo, l'audio si sblocca col primo tocco (#ap-muto dice lo stato) */
+#ap-fermo{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#ap-fermo[hidden]{display:none}
+.ap-sfondo,#apertura{display:none}
+body.apertura .ap-sfondo,body.apertura #apertura{display:block}
+.ap-sfondo,#apertura{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+/* la laguna dall'alto si vede sotto un velo blu notte; prima che la scena sia disegnata il velo è pieno */
+.ap-velo{position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 50% 44%,#0e2534 0%,#07131b 62%,#03080c 100%);transition:opacity 1.8s ease}
+body.ap-visto .ap-velo{opacity:.58}
+body.ap-trailer .ap-velo{opacity:0;transition:opacity .6s ease}
+/* le ombre di tre formazioni di P-51D che passano sopra la laguna mentre si carica */
+.ap-sagome{position:absolute;inset:0;width:100%;height:100%;fill:#010508;opacity:0;transition:opacity 1.4s ease}
+body.ap-visto.ap-carica .ap-sagome{opacity:.34}
+.ap-stormo{animation:ap-s1 17s linear -4s infinite}
+.ap-stormo.s2{animation:ap-s2 24s linear -14s infinite}
+.ap-stormo.s3{animation:ap-s3 20s linear -9s infinite}
+@keyframes ap-s1{from{transform:translate(-120px,1250px) rotate(35deg)}to{transform:translate(1020px,-330px) rotate(35deg)}}
+@keyframes ap-s2{from{transform:translate(330px,1330px) rotate(35deg) scale(.6)}to{transform:translate(1420px,-210px) rotate(35deg) scale(.6)}}
+@keyframes ap-s3{from{transform:translate(-560px,1120px) rotate(35deg) scale(.82)}to{transform:translate(620px,-520px) rotate(35deg) scale(.82)}}
+
+/* il menu non si vede (il marchio sì) finché il trailer non lo chiama */
+body.apertura .pannello::before{opacity:0;transition:none}
+body.apertura .menu>:not(.marchio){visibility:hidden}
+body.apertura .marchio{transform-origin:50% 50%;will-change:transform}
+/* nel trailer il marchio sparisce e torna sul colpo dell'orchestra (ap-titolo), poi vola al suo posto (ap-entra) */
+body.ap-trailer .marchio{opacity:0;transition:opacity .5s ease}
+body.ap-trailer:is(.ap-titolo,.ap-entra) .marchio{opacity:1;transition:none}
+body.ap-entra .pannello::before{opacity:1;transition:opacity .8s ease}
+body.ap-entra .menu>:not(.marchio){visibility:visible;animation:ap-entra .55s cubic-bezier(.2,.7,.2,1) both}
+body.ap-entra .menu>.comandi-m{animation-delay:.08s}
+body.ap-entra .menu>.schede,body.ap-entra .menu>.radar{animation-delay:.16s}
+@keyframes ap-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* le bande del cinema (solo in orizzontale: in verticale toglierebbero troppo) */
+#apertura{--banda:0px}
+@media (min-aspect-ratio:1/1){#apertura{--banda:9vh}}
+.ap-banda{position:absolute;left:0;right:0;height:var(--banda);background:#000;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.ap-banda.su{top:0;transform:translateY(-100%)}
+.ap-banda.giu{bottom:0;transform:translateY(100%)}
+body.ap-trailer .ap-banda{transform:none}
+body.ap-entra .ap-banda{transform:translateY(-100%);transition-duration:.9s}
+body.ap-entra .ap-banda.giu{transform:translateY(100%)}
+/* il lampo del titolo: niente mix-blend-mode (costringerebbe a comporre tutto lo schermo in un passo in più a ogni fotogramma) */
+.ap-lampo{position:absolute;inset:0;background:#fff6e2;opacity:0}
+
+/* le didascalie: in basso a sinistra, sopra la banda, con il filetto ambra */
+.ap-dida{position:absolute;left:max(26px,env(safe-area-inset-left));bottom:calc(var(--banda) + max(22px,env(safe-area-inset-bottom)));margin:0;
+  padding-left:14px;border-left:2px solid var(--ambra);font:600 clamp(11px,1.5vw,15px)/1.3 var(--testo);letter-spacing:.32em;color:#f4efe2;
+  text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.5);opacity:0;transform:translateX(-8px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.ap-dida.vista{opacity:1;transform:none}
+
+/* la riga del caricamento: cosa arriva e quanto ne manca, sotto un filo ambra (classe diversa da quella di stato ap-carica del body) */
+.ap-avanza{position:absolute;left:50%;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 28px));width:min(440px,72vw);transform:translateX(-50%);
+  transition:opacity .5s ease}
+body:not(.ap-carica) .ap-avanza{opacity:0}
+body.ap-trailer .ap-avanza{opacity:0;transition:none}   /* col trailer la riga sparisce subito: lì sotto va la didascalia */
+.ap-riga{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 8px;font:600 11px/1 var(--testo);letter-spacing:.3em;
+  color:rgba(232,240,244,.78);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.ap-riga b{font:500 12px/1 var(--carta);letter-spacing:.06em;color:var(--ambra);font-variant-numeric:tabular-nums}
+.ap-linea{height:2px;background:rgba(200,220,230,.16);overflow:hidden}
+.ap-linea i{display:block;height:100%;background:linear-gradient(90deg,rgba(255,181,61,.4),var(--ambra));transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .35s ease-out;box-shadow:0 0 10px rgba(255,181,61,.6)}
+
+/* salta e senza suono: in basso a destra, sopra la banda */
+.ap-salta,.ap-muto{position:absolute;right:max(26px,env(safe-area-inset-right));margin:0;font:600 11px/1 var(--testo);letter-spacing:.28em;
+  color:rgba(244,239,226,.72);text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.ap-salta[hidden],.ap-muto[hidden]{display:none}
+/* SKIP è un pulsante vero (si tocca anche sopra la scena, che non prende i tocchi): area comoda per il dito */
+.ap-salta{bottom:calc(var(--banda) + max(12px,env(safe-area-inset-bottom) - 10px));pointer-events:auto;cursor:pointer;background:none;border:0;
+  padding:10px 0 10px 18px;animation:ap-compare .6s ease .3s both}
+.ap-salta:hover,.ap-salta:focus-visible{color:#fff;outline:none}
+.ap-muto{bottom:calc(var(--banda) + max(22px,env(safe-area-inset-bottom)) + 26px);display:flex;align-items:center;gap:8px;animation:ap-compare .5s ease .2s both}
+.ap-muto svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+/* audio bloccato: l'icona sbarrata pulsa piano; acceso: l'altoparlante con le onde, ambra, per un attimo */
+.ap-muto .acceso,.ap-muto.acceso .spento{display:none}
+.ap-muto.acceso .acceso{display:block}
+.ap-muto:not(.acceso){color:#f6efdc;animation:ap-compare .5s ease .2s both,ap-pulsa 1.8s ease-in-out 1s infinite}
+.ap-muto.acceso{color:var(--ambra)}
+@keyframes ap-pulsa{0%,100%{opacity:.6}50%{opacity:1}}
+/* (16/12) profondità di campo finta: la periferia del quadro si sfoca (backdrop-filter, solo nelle inquadrature che lo
+   chiedono, copione.js `fuoco`; l'opacità la muove apertura.js e la anima il compositore). Sotto la cabina */
+.ap-fuoco{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s ease;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  -webkit-mask-image:radial-gradient(ellipse 60% 56% at 50% 50%,transparent 34%,#000 100%);mask-image:radial-gradient(ellipse 60% 56% at 50% 50%,transparent 34%,#000 100%)}
+/* (16/12) i raggi di luce del sole (aperture tra le nuvole, polvere nell'aria): un disco di raggi chiari che gira piano
+   (animazione del compositore) e si sposta col sole sullo schermo con una trasformazione; si accende solo quando il sole
+   sta nell'inquadratura. Sopra la cabina, sotto bande e scritte */
+.ap-raggi{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;mix-blend-mode:screen;will-change:transform,opacity}
+.ap-raggi i{position:absolute;left:-55vmax;top:-55vmax;width:110vmax;height:110vmax;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,226,170,.5) 0,rgba(255,200,130,.14) 9%,transparent 30%),
+    repeating-conic-gradient(from 2deg,transparent 0 1.2deg,rgba(255,228,180,.22) 2deg,transparent 3.1deg,transparent 7.5deg),
+    repeating-conic-gradient(from 11deg,transparent 0 .9deg,rgba(255,206,146,.16) 1.7deg,transparent 2.6deg,transparent 5.142857deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 28%,transparent 68%);mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 28%,transparent 68%);
+  animation:ap-raggi-gira 120s linear infinite}
+@keyframes ap-raggi-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ap-raggi i{animation:none}}
+/* (10/12) la cabina del P-51D nelle inquadrature dalla cabina: apertura.js la mette alla scala vera degli angoli, il suo
+   collimatore sul punto dove guarda il muso; sopra, l'anello del collimatore. Sotto le bande e le scritte */
+.ap-cabina{position:absolute;inset:0;overflow:hidden}
+.ap-cabina[hidden]{display:none}
+.ap-cabina .ap-strumenti{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}
+.ap-cabina img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
+.ap-cabina i{position:absolute;left:0;top:0;border-radius:50%;border:1.5px solid rgba(255,176,72,.85);box-sizing:border-box;
+  box-shadow:0 0 6px rgba(255,150,40,.45),inset 0 0 6px rgba(255,150,40,.3)}
+.ap-cabina i::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(255,186,90,.95);
+  box-shadow:0 0 4px rgba(255,150,40,.7)}
+@keyframes ap-compare{from{opacity:0}to{opacity:1}}
+/* durante il titolo e l'uscita non resta niente in basso */
+body:is(.ap-titolo,.ap-entra) :is(.ap-salta,.ap-muto){visibility:hidden}
+body:is(.ap-titolo,.ap-entra) .ap-dida{opacity:0}
+@media (prefers-reduced-motion:reduce){.ap-stormo,.ap-muto{animation:none}}
+/* Impostazioni → Video: WATCH INTRO (rivede il trailer) */
+.opzioni .riga-intro{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px;padding:8px 10px 8px 7px;margin:0 -10px}
+.opzioni .riga-intro[hidden]{display:none}
+.m-btn.piccolo{grid-column:auto;min-height:36px;--f:12px;padding:5px 14px 5px 34px;flex:none}
+.m-btn.piccolo::before{left:10px}
+
+/* (16/12, fase C, W11) EARN YOUR WINGS: il foglio della scuola di volo (menu.js, riempi.scuola) */
+.foglio[data-pagina=scuola] [data-pagina=scuola],.foglio[data-pagina=sopravvivenza] [data-pagina=sopravvivenza]{display:block}
+.foglio[data-pagina=scuola] .piastra,.foglio[data-pagina=sopravvivenza] .piastra{width:min(520px,100%)}
+.scuola-testo{margin:0 0 12px;font:500 14px/1.6 var(--carta);color:var(--battuto)}
+.scuola-ali{display:block;width:46px;height:46px;margin:0 auto 10px;background:var(--ambra);
+  -webkit-mask:var(--ico-campagna) center/contain no-repeat;mask:var(--ico-campagna) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,190,70,.35))}
+.scuola-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.scuola-lez{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 10px;
+  border:1px solid rgba(255,244,210,.22);border-radius:4px;background:rgba(18,22,6,.45);color:#fff4d2;font:600 12px/1.2 var(--testo);letter-spacing:.08em;text-align:left;cursor:pointer}
+.scuola-lez b{font-size:15px;color:var(--ambra)}
+.scuola-lez i{font-style:normal;font-size:10px;letter-spacing:.14em;color:#9fe39a}
+.scuola-lez.fatta{border-color:rgba(159,227,154,.45)}
+.scuola-lez:focus-visible{outline:2px solid var(--ambra);outline-offset:1px}
+@media (max-width:400px){.scuola-lista{grid-template-columns:minmax(0,1fr)}}
+
+/* (16/12 sera) la scuola di volo: titolo grande del passo, tasti da premere e barra; rosso finché non lo fai, verde quando lo fai.
+   Le frecce e gli anelli 3D li disegna scuola-segni.js sopra la scena. */
+#scuola-segno{position:absolute;left:50%;top:calc(max(env(safe-area-inset-top),0px) + 66px);transform:translateX(-50%);display:grid;justify-items:center;gap:7px;width:min(92vw,560px);text-align:center;pointer-events:none}
+#scuola-segno[hidden]{display:none}
+.ss-n{font:700 11px/1 var(--testo);letter-spacing:.2em;color:var(--spento)}
+.ss-titolo{font:700 clamp(24px,6.4vw,40px)/1 "Stardos Stencil","Courier New",monospace;letter-spacing:.08em;color:#ff453a;text-shadow:0 0 14px rgba(255,59,48,.55),0 2px 3px rgba(0,0,0,.7);transition:color .18s,text-shadow .18s}
+#scuola-segno.ok .ss-titolo{color:#30d158;text-shadow:0 0 16px rgba(48,209,88,.6),0 2px 3px rgba(0,0,0,.7)}
+.ss-tasti{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ss-tasti span{padding:6px 14px 5px;border-radius:9px;border:2px solid #ff453a;background:rgba(40,8,6,.62);color:#ffd9d5;font:700 clamp(14px,3.8vw,19px)/1.1 var(--testo);letter-spacing:.1em;transition:background .18s,border-color .18s,color .18s}
+.ss-tasti span.ok{border-color:#30d158;background:rgba(6,40,16,.66);color:#d8ffe3}
+.ss-barra{width:min(70%,300px);height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.ss-barra i{display:block;height:100%;width:0;background:#ff453a;border-radius:4px;transition:background .18s}
+#scuola-segno.ok .ss-barra i{background:#30d158}
+
+/* ---- (16/12) la kill cam (killcam.js): bande del cinema e una riga; l'HUD si abbassa, si salta con un tocco ---- */
+#killcam{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none}
+#killcam[hidden]{display:none}
+#killcam .ep-banda{height:9vh;animation:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#killcam.dentro .ep-banda{transform:none}
+#kc-testo{position:absolute;left:0;right:0;bottom:calc(9vh + 12px);margin:0;text-align:center;font:600 12px var(--testo);letter-spacing:.3em;color:rgba(239,230,205,.9);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+body.killcam #hud,body.killcam #pulsanti,body.killcam #stick{opacity:.12;transition:opacity .25s ease}
+
+/* ---- (16/12) i filmati d'inizio operazione (filmati.js): la mappa con la rotta, la radio, SKIP; il resto del gioco si nasconde ---- */
+#filmato{position:fixed;inset:0;z-index:16;overflow:hidden;pointer-events:auto}
+#filmato[hidden]{display:none}
+#filmato .ep-banda{height:9vh;animation:none;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#filmato.dentro .ep-banda{transform:none}
+body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #stick,body.filmato #ruota,body.filmato #superficie{display:none!important}
+.fl-mappa{position:absolute;left:50%;top:50%;width:min(88vw,calc((72vh - 56px) * 1.6),600px);transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .6s ease,transform .6s ease;
+  background:rgba(8,22,34,.86);border:1px solid rgba(239,230,205,.35);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:10px 10px 8px}
+.fl-mappa.dentro{opacity:1;transform:translate(-50%,-50%)}
+.fl-mappa.dentro.esce{opacity:0;transform:translate(-50%,-50%) scale(1.04);transition-duration:.8s}
+.fl-testa{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:0 2px 6px;color:rgba(239,230,205,.92);font-family:var(--testo)}
+#fl-titolo small{display:block;font-size:10px;letter-spacing:.34em;opacity:.7}
+#fl-titolo b{display:block;font-size:clamp(13px,2.8vw,22px);letter-spacing:.12em;font-weight:700;white-space:nowrap}
+#fl-data{margin:0;font-size:clamp(9px,1.6vw,11px);letter-spacing:.16em;text-align:right;opacity:.75}
+.fm-carta svg{display:block;width:100%;height:auto;border-radius:3px}
+.fm-mare{fill:#12344d}
+.fm-griglia path{stroke:rgba(239,230,205,.12);stroke-width:.5;fill:none}
+.fm-terra path{fill:#2d4f5c}
+.fm-atollo{fill:#3d7480;stroke:rgba(239,230,205,.5);stroke-width:.6}
+.fm-isola{fill:#d9c9a0}
+.fm-nome{font:600 7px var(--testo);letter-spacing:.2em;fill:rgba(239,230,205,.92)}
+.fm-nome.rosso{fill:#ff8a7a}
+.fm-rotta-ombra{fill:none;stroke:rgba(239,230,205,.18);stroke-width:1.4;stroke-dasharray:2 3}
+.fm-rotta{fill:none;stroke:#f2d68a;stroke-width:1.8;stroke-linecap:round}
+.fm-aereo path{fill:#f2d68a;stroke:#12344d;stroke-width:.5}
+.fm-onda{fill:none;stroke:#ff6a58;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:fm-onda 1.6s ease-out infinite}
+.fm-punto{fill:#ff6a58}
+.fm-nord path{fill:rgba(239,230,205,.8)}.fm-nord text{font:600 7px var(--testo);fill:rgba(239,230,205,.8)}
+@keyframes fm-onda{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+.fl-radio{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(9vh + 14px);max-width:min(70vw,520px);margin:0;padding:8px 12px;border-left:2px solid #f2d68a;background:rgba(0,0,0,.45);
+  color:#efe6cd;font:500 clamp(11px,2vw,14px)/1.35 var(--testo);text-shadow:0 1px 2px #000;transition:opacity .5s}
+.fl-radio b{display:block;font-size:.78em;letter-spacing:.3em;color:#f2d68a;margin-bottom:2px}
+.fl-radio.esce{opacity:0}
+.fl-salta{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(9vh + 10px);padding:7px 14px;border:1px solid rgba(239,230,205,.5);border-radius:3px;background:rgba(0,0,0,.45);
+  color:#efe6cd;font:600 11px var(--testo);letter-spacing:.2em;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.fl-mappa,#filmato .ep-banda{transition-duration:.01s}.fm-onda{animation:none}}
+/* (16/12) la classifica locale della SOPRAVVIVENZA (menu.js: foglio SURVIVAL, libretto, debriefing) */
+.surv-top{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:4px}
+.surv-top li{display:grid;grid-template-columns:2em 1fr auto;align-items:baseline;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(255,255,255,.04)}
+.surv-top li b{opacity:.65;font-variant-numeric:tabular-nums}
+.surv-top li span{font-weight:700;font-variant-numeric:tabular-nums}
+.surv-top li small{opacity:.7}
+.surv-top li.nuova{border-color:#e8c25a;background:rgba(232,194,90,.14)}
+
+/* ---- (16/12) i comandi del replay (replay-cam.js) ---- */
+#replay-barra{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:16;display:flex;gap:6px;align-items:center;padding:5px 8px;border-radius:999px;background:rgba(8,12,14,.62);border:1px solid rgba(239,230,205,.25)}
+#replay-barra[hidden]{display:none}
+#replay-barra b{font:600 10px var(--testo);letter-spacing:.2em;color:var(--ambra);padding:0 4px}
+#replay-barra button{font:600 12px var(--testo);letter-spacing:.08em;color:var(--crema);background:transparent;border:1px solid rgba(239,230,205,.3);border-radius:999px;min-width:40px;min-height:32px;padding:0 10px;cursor:pointer}
+#replay-barra button.on{background:var(--ambra);color:#111;border-color:var(--ambra)}
+
+/* ---- (16/12) la modalità foto (foto.js) ---- */
+#foto-velo{position:fixed;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+#foto-grana{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;image-rendering:pixelated;opacity:.06;mix-blend-mode:overlay}
+#foto-velo[hidden],#foto-grana[hidden],#foto-barra[hidden]{display:none}
+#foto-barra{width:max-content;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:17;display:grid;gap:6px;justify-items:center;max-width:calc(100vw - 16px)}
+#foto-avviso{margin:0;font:600 10px var(--testo);letter-spacing:.2em;color:rgba(239,230,205,.85);text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:center}
+#foto-barra .foto-riga{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 8px;border-radius:18px;background:rgba(8,12,14,.62);border:1px solid rgba(239,230,205,.25)}
+#foto-barra button{font:600 12px var(--testo);letter-spacing:.08em;color:var(--crema);background:transparent;border:1px solid rgba(239,230,205,.3);border-radius:999px;min-width:44px;min-height:34px;padding:0 12px;cursor:pointer}
+#foto-barra button.on,#foto-barra button.primo{background:var(--ambra);color:#111;border-color:var(--ambra)}
+body.foto #schermo{display:none!important}

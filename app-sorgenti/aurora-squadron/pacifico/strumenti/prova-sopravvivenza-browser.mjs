@@ -1,0 +1,115 @@
+// Prova nel browser della SOPRAVVIVENZA (regole 43): menu, HUD, fine, debriefing e libretto, foto nei formati.
+//   npx vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js      (prima si compila il gioco)
+//   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-sopravvivenza-browser.mjs      (foto in $FOTO, di base /tmp/surv)
+// Modello: prova-atterraggio-browser.mjs (sito finto con l'accesso fatto). Il pulsante, il tasto T e la radio passano dal
+// percorso vero (clic e tastiera); foto in $FOTO (di base /tmp/attacco). Playwright: $PLAYWRIGHT.
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { createRequire } from 'node:module';
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
+const PAC = path.resolve(import.meta.dirname, '..');
+const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
+const MISS = process.env.MISSIONE || 'op3m4';
+const OUT = process.env.FOTO || '/tmp/surv'; fs.mkdirSync(OUT, { recursive: true });
+
+// la carriera di prova (stessa logica del gioco, con un localStorage finto), una per aereo
+const mem = new Map();
+globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: k => { mem.delete(k); } };
+const C = await import(path.join(PAC, 'src/carriera.js'));
+const { VERSIONE_REGOLE } = await import(path.join(PAC, 'src/registro.js'));
+const { AEREI_GIOCO } = await import(path.join(PAC, 'src/aerei/index.js'));
+C.cambiaProfilo('Prova', 'TORNY');
+const carrieraDi = id => { const c = C.leggi(); c.aereo = id; c.punti = 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
+const REG = JSON.stringify({ v: VERSIONE_REGOLE, seme: 1, modalita: 'dogfight', righe: [[0, 0, 0, 10]], aereo: 'p51' });
+
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
+let carrieraServita = carrieraDi('p51');
+const srv = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x'); let p = u.pathname;
+  const json = o => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); };
+  if (p === '/api/sessione.php') return json({ autenticato: true, csrf: 'tok', utente: 'davide' });
+  if (p === '/api/gestione.php') {
+    const az = u.searchParams.get('azione');
+    if (az === 'giochi.salvataggio') return json({ dati: JSON.parse(carrieraServita), giro: 3, aggiornato: '2026-12-16' });
+    if (az === 'giochi.salva') { q.resume(); return json({ salvato: true, giro: 4 }); }
+    r.statusCode = 404; return r.end();
+  }
+  if (!p.startsWith('/apps/aurora-squadron/pacifico/')) { r.statusCode = 404; return r.end(); }
+  p = p.slice('/apps/aurora-squadron/pacifico/'.length) || 'index.html'; const f = path.join(RAD, p);
+  if (!f.startsWith(RAD) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); }
+  r.setHeader('content-type', mime[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r);
+}).listen(0);
+const port = srv.address().port;
+
+
+let errori = 0;
+const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+
+
+async function giro(nome, W, H, tocco) {
+  console.log(`--- ${nome}`);
+  carrieraServita = carrieraDi('p51');
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
+  await ctx.addInitScript(([v, r]) => { localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); }, [carrieraServita, REG]);
+  const p = await ctx.newPage();
+  p.on('pageerror', e => { console.error('[pageerror]', e.stack); errori++; });
+  p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight`);
+  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
+  await p.waitForTimeout(1500);
+  // l'offerta della scuola di volo (nuovo pilota) si chiude se c'è
+  if (await p.waitForSelector('#scuola-dopo', { state: 'visible', timeout: 8000 }).catch(() => null)) { await p.click('#scuola-dopo'); await p.waitForTimeout(500); }
+  // il percorso vero: pulsante SURVIVAL del menu, foglio, START
+  await p.click('#b-surv');
+  await p.waitForSelector('#surv-via');
+  await p.screenshot({ path: `${OUT}/${nome}-1-foglio.png` });
+  ok('il foglio SURVIVAL si apre con START', !!(await p.$('#surv-via:not([disabled])')));
+  await p.click('#surv-via');
+  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  ok('si vola la sopravvivenza', await p.evaluate(() => window.__volo.corrente() === 'survival'));
+  if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
+  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; });
+  await p.waitForFunction(() => window.__volo.partita().mis.onda >= 1, null, { timeout: 60000 });
+  await p.waitForTimeout(9000);
+  const hud = await p.evaluate(() => ['riga-m1', 'riga-m2'].map(i => { const e = document.getElementById(i); return e && !e.hidden ? e.textContent : null; }));
+  console.log('  HUD', JSON.stringify(hud));
+  ok('l\'HUD mostra onda e punteggio', !!hud[0] && /WAVE/.test(hud[0]) && !!hud[1] && /SCORE/.test(hud[1]));
+  await p.screenshot({ path: `${OUT}/${nome}-2-volo.png` });
+  // la finestra tra le ondate: finita l'ondata 1 l'HUD invita ad appontare
+  await p.evaluate(() => { const s = window.__volo.partita(); s.zeri.length = 0; for (const a of s.stormo) if (a.missione) a.vivo = 0; s.ondata = s.ondate.length; });
+  await p.waitForFunction(() => { const e = document.getElementById('riga-m1'); return e && /LAND ON DECK/.test(e.textContent); }, null, { timeout: 30000 }).catch(() => {});
+  const hud2 = await p.evaluate(() => document.getElementById('riga-m1').textContent);
+  console.log('  HUD pausa', hud2);
+  ok('nella pausa l\'HUD dice di appontare', /LAND ON DECK/.test(hud2));
+  await p.screenshot({ path: `${OUT}/${nome}-2b-pausa.png` });
+  // le navi nemiche: si porta la partita all'ondata 6 e si guardano da vicino
+  await p.evaluate(() => { const s = window.__volo.partita(); s.mis.onda = 5; s.mis.pausaFino = s.passo; });
+  await p.waitForFunction(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).length === 2, null, { timeout: 30000 });
+  await p.evaluate(() => {
+    const s = window.__volo.partita(), n = s.navi.find(x => x.flottiglia === 4 && x.vivo);
+    window.__tieni = setInterval(() => { const m = s.navi.find(x => x.flottiglia === 4 && x.vivo); if (!m) return; s.pos[0] = m.x - m.fz * 380; s.pos[2] = m.z + m.fx * 380; s.pos[1] = 170; s.vel = 60; s.invulnerabileFino = 1e9;
+      const dx = m.x - s.pos[0], dz = m.z - s.pos[2], th = Math.atan2(-dx, -dz); s.q = [Math.cos(th / 2), 0, Math.sin(th / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir[0] = dx / 380; s.dir[1] = -0.15; s.dir[2] = dz / 380; }, 30);
+  });
+  await p.waitForTimeout(5000);
+  await p.screenshot({ path: `${OUT}/${nome}-2c-navi.png` });
+  const nv = await p.evaluate(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).map(n => [Math.round(n.x), Math.round(n.z)]));
+  console.log('  navi nemiche', JSON.stringify(nv));
+  await p.evaluate(() => clearInterval(window.__tieni));
+  // si finiscono le vite: abbattuto tre volte
+  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 0; s.abbattutoVolte = 3; s.abbattuti = 4; });
+  await p.waitForFunction(() => window.__volo.modo() === 'fine' && !document.getElementById('debriefing-foglio').closest('[hidden]'), null, { timeout: 30000 }).catch(() => {});
+  await p.waitForTimeout(5000);
+  await p.screenshot({ path: `${OUT}/${nome}-3-fine.png` });
+  const deb = await p.evaluate(() => document.getElementById('debriefing-foglio').innerText.slice(0, 300));
+  console.log('  debriefing:', deb.replace(/\n/g, ' | '));
+  ok('il debriefing mostra SURVIVAL OVER e la classifica', /SURVIVAL OVER/.test(deb) && /TOP 10/.test(deb));
+  const c = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora-pacifico:carriera')).sopravvivenza);
+  console.log('  carriera.sopravvivenza', JSON.stringify(c));
+  ok('la carriera ha il record e la classifica', c && c.partite === 1 && c.top.length === 1);
+  await ctx.close();
+}
+await giro('pc-1280x720', 1280, 720, false);
+await giro('telefono-844x390', 844, 390, true);
+await b.close(); srv.close();
+console.log(errori ? `${errori} errori` : 'tutto bene');
+process.exit(errori ? 1 : 0);

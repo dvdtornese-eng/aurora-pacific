@@ -1,0 +1,4 @@
+// Aurora Squadron: Pacific 1942 — dove stanno nel mondo le mappe dei rilievi (src/modelli/rilievi.bin).
+// Scritto da strumenti/cuoci-rilievi.mjs: non si cambia a mano, si rigenera con lo strumento.
+// n: celle per lato (i nodi sono n + 1); x0, z0: angolo della mappa; passo: metri tra due nodi; inizio: byte nel file.
+export const MAPPE = {"aogashima":{"n":256,"x0":3361.99,"z0":4427.37,"passo":14.5623,"inizio":0},"vulcano":{"n":256,"x0":900,"z0":-10600,"passo":18.7477,"inizio":264196},"uapou":{"n":512,"x0":-14548.57,"z0":-1548.57,"passo":11.9085,"inizio":528392},"kauai":{"n":512,"x0":-10329.57,"z0":4196.82,"passo":9.6247,"inizio":1581068},"oahu":{"n":512,"x0":-5500.77,"z0":-14951.91,"passo":12.275,"inizio":2633744},"verde":{"n":128,"x0":-4771.3,"z0":4110.78,"passo":7.8918,"inizio":3686420}};

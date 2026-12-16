@@ -1,0 +1,117 @@
+// Foto delle isole e delle basi (16/12): prima/dopo. Dopo la build di Vite: FOTO=/tmp/basi node strumenti/foto-basi-browser.mjs [prefisso] [qualita]
+// governa solo lo stick e il freno. Foto in $FOTO (di base /tmp/basi). Playwright: $PLAYWRIGHT.
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { createRequire } from 'node:module';
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
+const PAC = path.resolve(import.meta.dirname, '..');
+const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
+const [cosa = 'volo', W0, H0] = process.argv.slice(2);
+const OUT = process.env.FOTO || '/tmp/basi'; fs.mkdirSync(OUT, { recursive: true });
+
+// la carriera di prova (stessa logica del gioco, con un localStorage finto), una per aereo
+const mem = new Map();
+globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: k => { mem.delete(k); } };
+const C = await import(path.join(PAC, 'src/carriera.js'));
+const { VERSIONE_REGOLE } = await import(path.join(PAC, 'src/registro.js'));
+const { AEREI_GIOCO } = await import(path.join(PAC, 'src/aerei/index.js'));
+const { PISTA } = await import(path.join(PAC, 'src/sim/pista.js'));
+const { AEREI } = await import(path.join(PAC, 'src/sim/aerei-dati.js'));
+C.cambiaProfilo('Prova', 'TORNY');
+const carrieraDi = id => { const c = C.leggi(); c.aereo = id; c.punti = 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
+const REG = JSON.stringify({ v: VERSIONE_REGOLE, seme: 1, modalita: 'dogfight', righe: [[0, 0, 0, 10]], aereo: 'p51' });
+
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
+let carrieraServita = carrieraDi('p51');
+const srv = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x'); let p = u.pathname;
+  const json = o => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); };
+  if (p === '/api/sessione.php') return json({ autenticato: true, csrf: 'tok', utente: 'davide' });
+  if (p === '/api/gestione.php') {
+    const az = u.searchParams.get('azione');
+    if (az === 'giochi.salvataggio') return json({ dati: JSON.parse(carrieraServita), giro: 3, aggiornato: '2026-12-16' });
+    if (az === 'giochi.salva') { q.resume(); return json({ salvato: true, giro: 4 }); }
+    r.statusCode = 404; return r.end();
+  }
+  if (!p.startsWith('/apps/aurora-squadron/pacifico/')) { r.statusCode = 404; return r.end(); }
+  p = p.slice('/apps/aurora-squadron/pacifico/'.length) || 'index.html'; const f = path.join(RAD, p);
+  if (!f.startsWith(RAD) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); }
+  r.setHeader('content-type', mime[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r);
+}).listen(0);
+const port = srv.address().port;
+
+let errori = 0;
+const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+
+// apre il gioco in un formato, con l'aereo `id`; torna la pagina già in volo (modo 'volo')
+async function apri(W, H, tocco, id, query = '') {
+  carrieraServita = carrieraDi(id); const vera = carrieraServita;
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
+  await ctx.addInitScript(([v, r]) => {
+    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
+  }, [vera, REG]);
+  const p = await ctx.newPage();
+  p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
+  p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
+  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
+  await p.waitForTimeout(1500);
+  for (let k = 0; k < 8 && await p.$('#foglio[aria-modal="true"]:not([hidden])'); k++) { const no = await p.$('#scuola-dopo'); if (no) await no.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(700); }   // il foglio può arrivare in ritardo
+  for (let k = 0; k < 10; k++) {   // il foglio della scuola può arrivare proprio ora: si chiude e si riprova
+    const no = await p.$('#scuola-dopo'); if (no && await no.isVisible()) await no.click({ timeout: 3000 }).catch(() => {});
+    if (await p.click('#vai', { timeout: 2500 }).then(() => true, () => false)) break;
+  }
+  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
+  return p;
+}
+const PRE = process.argv[2] || 'x';
+const TEA = process.env.TEATRO ? `&teatro=${process.env.TEATRO}&scenario=1&ora=10&meteo=0` : '';
+const p = await apri(1280, 720, false, 'p51', `&debug${TEA}`);
+await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.vel = 0; });
+// i centri dei gruppi di hangar delle due basi (nemica: x > 3000)
+const B = await p.evaluate(() => {
+  const l = window.__scena.edifici().filter(e => e.h === 14), med = f => { const a = l.filter(f); return { x: a.reduce((t, e) => t + e.x, 0) / a.length, z: a.reduce((t, e) => t + e.z, 0) / a.length, y: a[0].y, n: a.length }; };
+  return { est: med(e => e.x < 1000 && e.x !== 130), nem: med(e => e.x > 2000), tutti: l.map(e => [Math.round(e.x), Math.round(e.z)]) };
+});
+console.log(JSON.stringify(B));
+const ferma = (pos, mira, fov = 55) => p.evaluate(a => window.__scena.cinepresa(a), { pos, mira, fov });
+const COST = process.env.COSTA ? JSON.parse(process.env.COSTA) : await p.evaluate(() => {   // due punti di costa: uno di Eastern Island (x < 1000), uno della base nemica, con il verso del mare
+  const r = window.__scena.scena.getObjectByName('risacca'), pos = r.geometry.attributes.position, tra = r.geometry.attributes.traverso, out = {};
+  for (let i = 0; i < pos.count; i += 3) {
+    const x = pos.getX(i), z = pos.getZ(i), k = x > 2000 ? 'nem' : (x < 1000 && x > -400 ? 'est' : null);
+    if (k && !out[k]) out[k] = [x, z, pos.getX(i + 2) - x, pos.getZ(i + 2) - z];   // vertice a terra e direzione verso il largo
+  }
+  return out;
+});
+console.log("COSTA=" + JSON.stringify(COST));
+const costaDi = (c, d, h) => { const l = Math.hypot(c[2], c[3]) || 1; return [[c[0] + c[2] / l * d, h, c[1] + c[3] / l * d], [c[0] - c[2] / l * 25, 0.5, c[1] - c[3] / l * 25]]; };
+const H = process.env.TEATRO ? await p.evaluate(() => window.__scena.edifici().filter(e => e.h === 14 && e.x < 1500).slice(0, 3).map(e => [e.x, e.z])) : null;
+const SCATTI = H ? [
+  ['hangar-vicino', [H[0][0] - 70, 17, H[0][1] + 60], [H[0][0], 6, H[0][1]]],
+  ['hangar-alto', [H[0][0] - 240, 90, H[0][1] + 220], [H[0][0], 4, H[0][1]]],
+  ['riva', ...costaDi(COST.est, 55, 14)], ['riva-bassa', ...costaDi(COST.est, 28, 4)],
+] : [
+  ['hangar-vicino', [-135, 17, 45], [-67, 6, -13]],
+  ['hangar-alto', [-300, 90, 230], [-67, 4, -13]],
+  ['nemica-vicino', [4728, 18, -364], [4808, 6, -444]],
+  ['nemica-alto', [4500, 110, -150], [4700, 4, -480]],
+  ['riva-est', ...costaDi(COST.est, 55, 14)],
+  ['riva-est-bassa', ...costaDi(COST.est, 28, 4)],
+  ['riva-nem', ...costaDi(COST.nem, 60, 16)],
+];
+const solo = process.env.SOLO ? process.env.SOLO.split(',') : null;
+const [BX, BZ] = H ? H[0] : [-67, -13];
+const scatta = async (n, pos, mira) => { await ferma(pos, mira); await p.waitForTimeout(2200); await p.screenshot({ path: `${OUT}/${PRE}-${n}.png` }); console.log('foto', n); };
+for (const [n, pos, mira] of SCATTI) if (!solo || solo.includes(n)) await scatta(n, pos, mira);
+// l'attacco: sei bombe sul gruppo di hangar, poi si guarda dopo qualche secondo
+if (!solo || solo.includes('bombe')) {
+  await p.evaluate(([BX, BZ]) => { const l = []; for (let k = 0; k < 7; k++) l.push({ tipo: 'bomba', x: BX + (k - 3) * 30 + (k % 2) * 9, y: 5, z: BZ + ((k * 37) % 50) - 25 }); window.__volo.lampi(l); }, [BX, BZ]);
+  await p.waitForTimeout(6000);
+  await scatta('bombe-vicino', [BX - 80, 24, BZ + 60], [BX, 4, BZ]);
+  await scatta('bombe-alto', [BX - 230, 90, BZ + 240], [BX, 4, BZ]);
+  await p.waitForTimeout(25000);
+  await scatta('bombe-dopo30s', [BX - 80, 30, BZ + 70], [BX, 4, BZ]);
+  await scatta('crateri-alto', [BX, 130, BZ + 60], [BX, 0, BZ]);
+}
+await b.close(); srv.close(); process.exit(errori ? 1 : 0);

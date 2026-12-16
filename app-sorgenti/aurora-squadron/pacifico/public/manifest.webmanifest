@@ -1,0 +1,19 @@
+{
+  "name": "Aurora Squadron: Pacific 1942",
+  "short_name": "Aurora 1942",
+  "description": "Wildcat dogfights over Midway, June 1942.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0e2e46",
+  "theme_color": "#123E5C",
+  "lang": "en",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icona-maschera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

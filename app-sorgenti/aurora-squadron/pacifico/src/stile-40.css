@@ -1,0 +1,294 @@
+/* Aurora Squadron: Pacific 1942 — la veste anni '40 dell'interfaccia (16/12, Davide: «look da blockbuster»).
+   Si carica DOPO stile.css e cambia solo l'aspetto, mai la struttura: carte nautiche, targhette di carta, timbri, scritte a
+   stencil e macchina da scrivere, blu notte e crema. Niente immagini da scaricare: la grana della carta e i segni della
+   carta nautica sono SVG dentro il foglio (data:, la CSP del gioco li ammette come le icone). Colori: Davide (9/12) non
+   vuole marrone o rosso dominanti: il crema è freddo, il rosso sta solo nei timbri piccoli.
+   Col «movimento ridotto» tutte le animazioni nuove sono spente (in fondo). */
+
+:root{
+  --titolo:"Stardos Stencil","Saira Stencil One",Impact,"Arial Black",sans-serif;
+  --carta:"Courier Prime","Courier New",ui-monospace,monospace;
+  --inchiostro:#14222b; --foglio-1:#e9e6d3; --foglio-2:#d2d2bd; --timbro:#d5503a;
+  --grana:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .1 0 0 0 0 .09 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px;
+  --grana-chiara:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .92 0 0 0 0 .85 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px;
+  /* l'inchiostro scrostato dei timbri: una maschera con buchi, come un timbro di gomma premuto male */
+  --scrosta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -2.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px;
+  --foglio:var(--grana),linear-gradient(#ebe8d6,#d3d3be);
+  --testata:linear-gradient(#27424f,#172a34);
+  --fondo-blu:linear-gradient(#2f5b73,#173344);
+  --notte-carta:var(--grana),repeating-linear-gradient(0deg,rgba(143,211,232,.045) 0 1px,transparent 1px 36px),repeating-linear-gradient(90deg,rgba(143,211,232,.045) 0 1px,transparent 1px 36px),linear-gradient(rgba(14,25,32,.97),rgba(8,15,19,.985));
+}
+
+/* ---- le targhette di carta: testate dei fogli, delle schede, dell'hangar e della mappa ---- */
+.piastra>header,.scheda>h2,.g-testa{
+  background:var(--foglio);background-blend-mode:normal;color:var(--inchiostro);
+  border-bottom:2px solid #0a1013;box-shadow:inset 0 -1px 0 rgba(20,34,43,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+.piastra>header::before,.g-testa::before{content:"";flex:none;width:9px;height:9px;margin:0 -2px 0 -6px;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#9aa6a8 0 20%,#3b4a50 62%,#12191c 70%);box-shadow:0 1px 0 rgba(255,255,255,.55)}
+.piastra h2,.scheda>h2,.g-testa h2{color:var(--inchiostro);text-shadow:0 1px 0 rgba(255,255,255,.5);font-family:var(--titolo);font-weight:700;letter-spacing:.16em}
+.scheda>h2{box-shadow:inset 3px 0 0 var(--ambra),inset 0 1px 0 rgba(255,255,255,.55)}
+.piastra .chiudi,.g-testa .chiudi{color:var(--inchiostro);background:rgba(20,34,43,.08);border:1px solid rgba(20,34,43,.45)}
+.piastra .chiudi:hover,.g-testa .chiudi:hover{background:rgba(213,80,58,.18)}
+.g-carriera,.g-carriera span{color:rgba(20,34,43,.72)}
+.g-carriera b{color:var(--inchiostro)}
+
+/* ---- i fogli e le schede: tavolo da carte, notte, con la cornice tratteggiata della carta nautica ---- */
+.piastra,.scheda,.g-pannello{background:var(--notte-carta);background-blend-mode:normal}
+.piastra{position:relative;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(176,201,214,.14),0 24px 70px rgba(0,0,0,.75)}
+.piastra::before,.g-pannello::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(233,230,211,.2);border-radius:3px;pointer-events:none;z-index:1}
+.g-pannello{position:relative;border-radius:5px}
+.scheda{border-radius:5px}
+.foglio{background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(3,7,9,.5),rgba(3,7,9,.82))}
+.linguette{background:rgba(0,0,0,.42);border-bottom:2px solid #0a1013}
+.linguetta{font-family:var(--titolo);letter-spacing:.14em;background:linear-gradient(#1f2f37,#121b20);border-radius:4px 4px 0 0}
+.linguetta[aria-selected=true]{background:var(--foglio);background-blend-mode:normal;color:var(--inchiostro);border-color:#0a1013;box-shadow:inset 0 3px 0 var(--ambra)}
+.corpo-foglio h3,.c-gruppo h3{font-family:var(--titolo);letter-spacing:.14em}
+.m-cap{font-family:var(--titolo);letter-spacing:.2em;color:#9fb7c2}
+.m-testo,.m-lista li,.nota,.g-testo,.g-carico,.dati dd{font-family:var(--carta)}
+.m-testo{font-size:13.5px;line-height:1.6;color:#e7e2cc}
+
+/* ---- i pulsanti: targhe di tela e acciaio con il filo cucito, scritta a stencil ---- */
+.m-btn{
+  font-family:var(--titolo);font-weight:700;letter-spacing:.08em;border-radius:4px;border-color:#070d10;
+  --fondo:linear-gradient(#314b58,#1c2c35);
+  background:var(--grana-chiara),linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0) 26%,rgba(0,0,0,.34)),var(--fondo);background-blend-mode:normal;
+  outline:1px dashed rgba(233,230,211,.38);outline-offset:-6px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 2px 0 rgba(255,255,255,.2),inset 0 -3px 0 rgba(0,0,0,.4),0 5px 12px rgba(0,0,0,.55)}
+.m-btn:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.m-btn.primario,.m-btn.vola,.m-btn.scegli{outline:2px solid rgba(15,26,32,.5);outline-offset:-6px;
+  --fondo:linear-gradient(#ffcd63,#e6941a)}
+.m-btn.primario{font-family:var(--titolo);letter-spacing:.16em;
+  box-shadow:inset 0 0 0 1px rgba(255,236,190,.35),inset 0 2px 0 rgba(255,248,226,.7),inset 0 -3px 0 rgba(120,60,0,.35),0 0 0 1px rgba(255,181,61,.35),0 8px 22px rgba(0,0,0,.55),0 0 30px rgba(255,181,61,.25)}
+.m-btn.campagna{--fondo:linear-gradient(#35687f,#183a4c)}
+.m-btn.esci{--fondo:linear-gradient(#2a363d,#151d22);outline-style:dotted}
+.m-btn.primario:focus-visible,.m-btn.vola:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ---- i dati dell'aereo: barre a tacche come gli strumenti di bordo ---- */
+.dati dt,.g-nome small,.aereo small,.c-somma{font-family:var(--titolo);letter-spacing:.14em}
+.dati .barra{height:9px;border-radius:1px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 6px,rgba(255,255,255,.05) 6px 8px);border:1px solid #05090b}
+.dati .barra i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
+.aereo b,.g-nome b{font-family:var(--titolo)}
+
+/* ---- l'hangar: il piatto girevole, un anello a terra che gira con l'aereo ---- */
+.garage{background:radial-gradient(ellipse 70% 58% at 50% 42%,rgba(4,9,12,0) 48%,rgba(4,9,12,.72) 100%),linear-gradient(0deg,rgba(4,9,12,.85),rgba(4,9,12,0) 52%)}
+.g-posto{position:relative;cursor:grab;touch-action:none}
+.g-posto:active{cursor:grabbing}
+/* il nastro della rotta: una fascia di tacche in basso che scorre con l'aereo (--giro, main.js), come la bussola di bordo */
+.g-posto::before{content:"";position:absolute;left:50%;bottom:2%;width:min(74%,520px);height:26px;transform:translateX(-50%);pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(233,230,211,.9) 0 2px,transparent 2px 14px) 0 100%/100% 9px no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,201,74,.95) 0 3px,transparent 3px 70px) 0 100%/100% 18px no-repeat;
+  background-position-x:calc(var(--giro,0) * -150px);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.g-posto::after{content:"";position:absolute;left:50%;bottom:calc(2% + 28px);margin-left:-6px;border:6px solid transparent;border-bottom-color:var(--ambra);border-top:0;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.g-stato.scelto{font-family:var(--titolo);letter-spacing:.2em;border-radius:2px;transform:rotate(-1.5deg)}
+.g-stato.prova{font-family:var(--titolo)}
+.g-pallini i{border-radius:1px;transform:rotate(45deg)}
+.g-pallini i.qui{transform:rotate(45deg) scale(1.3)}
+
+/* ---- il menu: il marchio e le schede ---- */
+.marchio svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.versione{font-family:var(--carta)}
+.scheda .corpo{position:relative}
+.campo{border-radius:3px;border-color:#33444c;background:rgba(6,10,12,.55)}
+.campo b{font-family:var(--titolo);letter-spacing:.14em}
+.campo[aria-checked=true]{border-color:var(--ambra);box-shadow:0 0 0 1px var(--ambra),0 0 16px rgba(255,181,61,.28)}
+.grado b{font-family:var(--titolo);letter-spacing:.12em}
+.piatti dd,.d-numeri dd,.c-somma b{font-family:var(--titolo)}
+
+/* ---- il briefing: il fascicolo degli ordini, con il timbro ---- */
+.timbro{font-family:var(--titolo);font-weight:700;letter-spacing:.2em;border:2px solid var(--timbro);border-radius:2px;color:var(--timbro);
+  -webkit-mask:var(--scrosta);mask:var(--scrosta);transform:rotate(3deg);box-shadow:inset 0 0 0 2px rgba(0,0,0,0),0 0 0 1px rgba(213,80,58,.0)}
+.foglio[data-pagina=missione] .piastra::after{content:"";position:absolute;left:0;right:0;top:44px;height:6px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--ambra) 0 14px,#101a20 14px 28px);opacity:.75;z-index:1}
+.m-zona{border-radius:3px;box-shadow:inset 0 0 0 2px #0a1013,inset 0 0 0 3px rgba(233,230,211,.4)}
+.m-luogo{background:var(--foglio);color:var(--inchiostro);border-radius:2px;font-family:var(--titolo);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.m-luogo small{color:rgba(20,34,43,.7)}
+.m-nord{color:#e9e6d3;font-family:var(--titolo)}
+.m-info>div{border-radius:2px;background:rgba(0,0,0,.32);border:1px solid rgba(233,230,211,.14)}
+.m-info dt{font-family:var(--titolo);letter-spacing:.14em}
+.mis-carta{border-radius:3px;background:var(--grana),linear-gradient(rgba(32,46,54,.96),rgba(13,21,26,.97));background-blend-mode:normal;
+  border-color:#31434b}
+.mis-num{font-family:var(--titolo)}
+
+/* ---- la carta nautica della campagna: acqua chiara, griglia di latitudine, scogli, rosa dei venti ---- */
+.mappa-c{border-radius:3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cg fill='%23c9bf9c' stroke='%2314222b' stroke-width='.35' stroke-opacity='.55'%3E%3Cpath d='M8 20c4-6 12-7 16-3 4 3 3 9-1 12-5 4-14 3-15-9z'/%3E%3Cpath d='M70 52c5-4 13-3 17 2 3 5-1 10-7 11-7 1-14-5-10-13z'/%3E%3Cpath d='M16 96c3-5 10-6 14-2 3 3 2 8-2 10-5 3-13 1-12-8z'/%3E%3Cpath d='M76 118c3-3 9-3 12 1 2 3 0 7-4 8-5 1-10-3-8-9z'/%3E%3C/g%3E%3Cg fill='none' stroke='%2314222b' stroke-opacity='.28' stroke-width='.3' stroke-dasharray='.8 1'%3E%3Cpath d='M4 17c4-6 14-8 20-3M64 49c6-6 17-5 22 3M13 93c4-6 12-7 18-2M71 115c4-4 12-4 16 1'/%3E%3C/g%3E%3C/svg%3E") center top/100% 100% repeat-y,
+    var(--grana-chiara),
+    repeating-linear-gradient(0deg,rgba(20,34,43,.13) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,rgba(20,34,43,.13) 0 1px,transparent 1px 56px),
+    radial-gradient(ellipse at 24% 14%,rgba(76,140,160,.3),transparent 60%),radial-gradient(ellipse at 78% 70%,rgba(60,120,140,.26),transparent 55%),
+    linear-gradient(#cfe0da,#bccfc9);
+  box-shadow:inset 0 0 0 2px #0a1013,inset 0 0 0 4px rgba(233,230,211,.65),inset 0 0 0 5px #0a1013,inset 0 0 60px rgba(20,60,80,.35)}
+.mappa-c::after{content:"";position:absolute;right:14px;top:14px;width:84px;height:84px;pointer-events:none;opacity:.62;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='none' stroke='%2314222b' stroke-width='.9'%3E%3Ccircle r='28'/%3E%3Ccircle r='20' stroke-dasharray='1 2'/%3E%3C/g%3E%3Cpath d='M0-46 5-5 0 0-5-5z' fill='%2314222b'/%3E%3Cpath d='M0 46 5 5 0 0-5 5z' fill='none' stroke='%2314222b' stroke-width='.8'/%3E%3Cpath d='M46 0 5-5 0 0 5 5z' fill='none' stroke='%2314222b' stroke-width='.8'/%3E%3Cpath d='M-46 0-5-5 0 0-5 5z' fill='none' stroke='%2314222b' stroke-width='.8'/%3E%3Cpath d='M0-30 3-12 0-8-3-12zM32 0 12 3 8 0 12-3zM0 30-3 12 0 8 3 12zM-32 0-12-3-8 0-12 3z' fill='%2314222b' opacity='.65' transform='rotate(45)'/%3E%3Ctext x='0' y='-49' font-family='serif' font-size='9' font-weight='700' text-anchor='middle' fill='%2314222b'%3EN%3C/text%3E%3C/svg%3E") center/contain no-repeat}
+.mc-strada .ombra{stroke:rgba(20,34,43,.18)}
+.mc-strada .tutta{stroke:#14222b;stroke-width:3;stroke-dasharray:.5 10;stroke-opacity:.8}
+.mc-strada .fatta{stroke:#1d4f6e;stroke-width:5}
+.mc-insegna{background:var(--foglio);background-blend-mode:normal;border:2px solid #0a1013;border-radius:2px;box-shadow:0 0 0 3px rgba(233,230,211,.0),0 5px 12px rgba(20,34,43,.45)}
+.mc-insegna b{color:var(--inchiostro);font-family:var(--titolo);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.mc-insegna small{color:var(--inchiostro)}
+.tm-tondo{border-color:#14222b;background:radial-gradient(circle at 35% 30%,#37566a,#101d26 72%);box-shadow:0 0 0 3px rgba(233,230,211,.85),0 5px 12px rgba(20,34,43,.55)}
+.tm-tondo b{font-family:var(--titolo)}
+.tappa-m.fatta .tm-tondo{border-color:#14222b;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d99a26 58%,#7a4e10);box-shadow:0 0 0 3px rgba(233,230,211,.9),0 0 0 4px #14222b,0 5px 12px rgba(20,34,43,.55)}
+.tappa-m.aperta .tm-tondo,.tappa-m.qui .tm-tondo{border-color:var(--ambra);box-shadow:0 0 0 3px rgba(233,230,211,.9),0 0 18px rgba(255,181,61,.55),0 5px 12px rgba(20,34,43,.55)}
+.tm-nome{background:var(--foglio);background-blend-mode:normal;border:1px solid #14222b;border-radius:2px;box-shadow:0 3px 8px rgba(20,34,43,.4)}
+.tm-nome b{color:var(--inchiostro);font-family:var(--titolo);letter-spacing:.08em}
+.tm-nome i{color:#23587a;font-family:var(--titolo)}
+.tappa-m.fatta .tm-nome i{color:#2a6b3b}
+.tappa-m.qui .tm-nome i{color:#9a5a00}
+.tappa-m.chiusa .tm-nome i{color:#5a666b}
+.tm-aereo svg{fill:var(--inchiostro);stroke:#e9e6d3;stroke-width:2}
+.stelle .piena svg,.m-lista .si svg,.c-somma svg,.c-stelle svg,.mc-insegna svg{stroke:#7a4e10}
+
+/* ---- la fine della missione: il timbro grosso e il rapporto ---- */
+.d-testa b,.ep-timbro b{font-family:var(--titolo);font-weight:700}
+.d-testa b{display:inline-block;padding:.12em .5em .06em;border:4px double currentColor;border-radius:3px;transform:rotate(-3deg);
+  -webkit-mask:var(--scrosta);mask:var(--scrosta)}
+.d-testa.ok b{color:#ffc94a;text-shadow:none}
+.d-testa.ko b{color:var(--timbro)}
+.d-numeri>div,.piatti>div{border-radius:2px;background:rgba(0,0,0,.32);border:1px solid rgba(233,230,211,.14)}
+.d-punti dt{font-family:var(--carta)}
+.d-punti .totale dt,.d-punti .totale dd{font-family:var(--titolo);letter-spacing:.14em;border-top:2px double rgba(233,230,211,.4)}
+.ep-timbro{border:4px double currentColor;border-radius:4px;background:rgba(6,10,12,.5);backdrop-filter:blur(2px);
+  box-shadow:0 0 0 2px rgba(0,0,0,.6),0 14px 50px rgba(0,0,0,.55)}
+.ep-timbro b{text-shadow:0 2px 0 rgba(0,0,0,.6);-webkit-mask:var(--scrosta);mask:var(--scrosta)}
+.ep-timbro small{font-family:var(--titolo);letter-spacing:.2em}
+.ep-banda{background:#000;box-shadow:0 0 40px rgba(0,0,0,.8)}
+.ep-salta{font-family:var(--titolo)}
+@keyframes d-timbro-40{0%{opacity:0;transform:rotate(-3deg) scale(2.1)}55%{opacity:1;transform:rotate(-3deg) scale(.94)}75%{transform:rotate(-3deg) scale(1.03)}100%{opacity:1;transform:rotate(-3deg)}}
+.d-testa.d-entra b{animation:d-timbro-40 .6s cubic-bezier(.2,.9,.3,1) var(--d,0s) both}
+.d-testa.d-entra{animation:none}
+
+/* ---- entrata dolce dei pulsanti del menu e dei fogli ---- */
+@keyframes m-entra-40{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+body.ap-visto .comandi-m .m-btn,body:not(.apertura) .comandi-m .m-btn{animation:m-entra-40 .5s cubic-bezier(.2,.8,.2,1) both}
+.comandi-m .m-btn:nth-child(2){animation-delay:.05s}.comandi-m .m-btn:nth-child(3){animation-delay:.1s}
+.azioni .m-btn:nth-child(1){animation-delay:.12s}.azioni .m-btn:nth-child(2){animation-delay:.17s}.azioni .m-btn:nth-child(3){animation-delay:.22s}
+.azioni .m-btn:nth-child(4){animation-delay:.27s}.azioni .m-btn:nth-child(5){animation-delay:.32s}.azioni .m-btn:nth-child(6){animation-delay:.37s}
+.azioni .m-btn:nth-child(n+7){animation-delay:.42s}
+@keyframes piastra-entra-40{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.foglio:not([hidden]) .piastra{animation:piastra-entra-40 .38s cubic-bezier(.2,.9,.3,1) both}
+@keyframes garage-entra-40{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.garage:not([hidden]) .g-pannello{animation:garage-entra-40 .5s cubic-bezier(.2,.9,.3,1) .1s both}
+.garage:not([hidden]) .g-testa{animation:m-entra-40 .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes strada-40{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .comandi-m .m-btn,.azioni .m-btn,.foglio:not([hidden]) .piastra,.garage:not([hidden]) .g-pannello,.garage:not([hidden]) .g-testa,.d-testa.d-entra b{animation:none!important}
+  .g-posto::before{transition:none}
+}
+
+.g-azioni{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr)!important}
+.g-azioni .m-btn{--f:12px;letter-spacing:.04em;padding:6px 6px 6px 36px}
+.g-azioni .m-btn:not(.vola){padding-left:6px}
+.g-azioni .m-btn:not(.vola)::before{display:none}
+.g-nome b{font-size:clamp(17px,4.6vw,24px);letter-spacing:.02em}
+.m-btn:not(.primario){padding-left:44px}
+.corpo-foglio .scelte .m-btn,.h-azione .m-btn{letter-spacing:.06em}
+
+/* ---- (16/12) la carriera: medaglie con nastro e motivazione, sfide di missione, sbloccati dell'hangar ---- */
+.medaglie{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.medaglie li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:start;padding:10px 12px 9px;
+  border-radius:3px;background:var(--grana-chiara),rgba(233,230,211,.1);border:1px solid rgba(233,230,211,.28)}
+.medaglie .medaglia{grid-row:1/5;width:44px;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.medaglie .medaglia.chiusa{filter:grayscale(1) brightness(.55);opacity:.7}
+.medaglie b{font:700 12px/1.25 var(--titolo);letter-spacing:.1em;color:var(--crema)}
+.medaglie .nastrino{display:block;width:72px;height:9px;border-radius:1px}
+.medaglie small{font:500 11px/1.45 var(--carta);color:var(--battuto)}
+.medaglie li.presa small{font-style:italic}
+.medaglie li>i{font:700 9.5px/1 var(--testo);font-style:normal;letter-spacing:.12em;color:#8fd19e}
+.medaglie li.chiusa{opacity:.82}
+.medaglie li.chiusa>i{color:var(--spento)}
+.medaglie li.presa{border-color:rgba(255,201,74,.5)}
+/* le sfide: un sigillo tondo, pieno a sfida presa */
+.m-lista.sfide li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:9px;align-items:start}
+.m-lista.sfide svg{width:18px;height:18px;fill:none;stroke:var(--spento);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.m-lista.sfide svg path{opacity:0}
+.m-lista.sfide .si svg{stroke:#8fd19e;fill:rgba(143,209,158,.18)}
+.m-lista.sfide .si svg path{opacity:1}
+.m-lista.sfide b{font:700 11px var(--titolo);letter-spacing:.1em;color:var(--crema)}
+.m-lista.sfide .nuova svg{stroke:var(--ambra)}
+/* ciò che l'hangar tiene chiuso */
+.c-voce.chiusa{opacity:.62;cursor:not-allowed}
+.c-blocco{display:flex;align-items:center;gap:6px;font:700 9.5px/1.3 var(--testo);font-style:normal;letter-spacing:.1em;color:var(--spento)}
+.c-blocco.prova{color:var(--ambra)}
+.c-blocco .ico-lucchetto{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* ---- (16/12) l'HUD in volo: numeri e scritte a stencil, cartellini di carta, pulsanti a tacche ---- */
+.riga b{font-family:var(--titolo);font-weight:700;letter-spacing:.02em}
+.riga span,#carico span,#carburante span{font-family:var(--titolo);letter-spacing:.2em}
+.riga{padding-left:7px;border-left:2px solid rgba(255,201,74,.75)}
+.tacche i{border-radius:0;transform:skewX(-14deg)}
+#salute,#carburante .barra{border-radius:0;background:repeating-linear-gradient(90deg,rgba(10,18,22,.7) 0 5px,rgba(255,255,255,.08) 5px 7px);border-color:rgba(233,230,211,.5)}
+#messaggio{font-family:var(--titolo);border-radius:2px;color:var(--inchiostro);background:var(--foglio);background-blend-mode:normal;border:2px solid #0a1013;
+  box-shadow:0 0 0 1px rgba(233,230,211,.6),0 6px 16px rgba(0,0,0,.5);text-shadow:none;letter-spacing:.2em}
+.tondo{border:2px solid rgba(233,230,211,.6);background:rgba(10,18,22,.55);box-shadow:0 0 0 2px rgba(0,0,0,.35),inset 0 0 0 3px rgba(10,18,22,.6)}
+.tasto{font-family:var(--titolo);letter-spacing:.1em;border-style:solid;
+  box-shadow:inset 0 0 0 4px rgba(10,18,22,.5),inset 0 0 0 5px rgba(233,230,211,.22),0 3px 8px rgba(0,0,0,.45)}
+.tasto.premuto{box-shadow:inset 0 0 0 4px rgba(255,181,61,.4),0 0 14px rgba(255,181,61,.5)}
+#clicca .scheda{background:var(--foglio);color:var(--inchiostro);border:2px solid #0a1013;border-radius:3px;box-shadow:0 0 0 1px rgba(233,230,211,.6),0 20px 60px rgba(0,0,0,.6)}
+#clicca b{font-family:var(--titolo);color:var(--inchiostro);letter-spacing:.14em}
+#clicca span{font-family:var(--titolo);color:rgba(20,34,43,.8)}
+#radio b{font-family:var(--titolo)}
+
+/* ---- le opzioni e i comandi: moduli da ufficio operazioni ---- */
+.corpo-foglio label{font-family:var(--carta)}
+.corpo-foglio select,.corpo-foglio input[type=text]{font-family:var(--carta);background:#e9e6d3;color:var(--inchiostro);border:2px solid #0a1013;border-radius:2px}
+.corpo-foglio input[type=checkbox]{accent-color:#ffb53d}
+.corpo-foglio input[type=range]{accent-color:#ffb53d}
+.corpo-foglio kbd,.guida kbd{font-family:var(--titolo);background:var(--foglio);color:var(--inchiostro);border:1px solid #0a1013;border-radius:3px;box-shadow:0 2px 0 #0a1013}
+/* telefono stretto: i contatori in alto già arrivano ai pulsanti, niente filo in più */
+@media (max-width:480px){.riga{padding-left:0;border-left:0}}
+
+/* ---- (16/12) caricamento: la riga della barra come la scala di una carta, SKIP come cartellino ---- */
+.ap-riga,.ap-riga span,.ap-riga b{font-family:var(--titolo);letter-spacing:.18em}
+.ap-linea{border-radius:0;background:repeating-linear-gradient(90deg,rgba(233,230,211,.28) 0 2px,rgba(255,255,255,.04) 2px 10px);box-shadow:0 0 0 1px rgba(233,230,211,.4)}
+.ap-linea i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px)}
+.ap-salta{font-family:var(--titolo);letter-spacing:.2em}
+.ap-dida{font-family:var(--carta)}
+
+/* ---- la pausa: un timbro rosso sopra il marchio ---- */
+.marchio{position:relative}
+body[data-modo=pausa] .marchio::after{content:"FLIGHT PAUSED";position:absolute;left:50%;top:100%;margin-top:2px;padding:.25em .7em .15em;transform:translateX(-50%) rotate(-4deg);
+  font:700 clamp(13px,3.2vw,22px)/1 var(--titolo);letter-spacing:.24em;white-space:nowrap;color:var(--timbro);border:3px double var(--timbro);border-radius:3px;
+  background:rgba(8,12,14,.6);-webkit-mask:var(--scrosta);mask:var(--scrosta);animation:timbro-pausa-40 .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes timbro-pausa-40{0%{opacity:0;transform:translateX(-50%) rotate(-10deg) scale(1.8)}100%{opacity:1;transform:translateX(-50%) rotate(-4deg)}}
+
+/* ---- SURVIVAL: lo stesso nastro a strisce del briefing, in cima al foglio ---- */
+.foglio[data-pagina=sopravvivenza] .piastra::after,.foglio[data-pagina=scuola] .piastra::after{content:"";position:absolute;left:0;right:0;top:44px;height:6px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--ambra) 0 14px,#101a20 14px 28px);opacity:.75;z-index:1}
+
+/* ---- passaggi morbidi: il menu si dissolve entrando nell'hangar, il velo dei fogli sale piano ---- */
+.menu{transition:opacity .3s ease,visibility 0s}
+body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+@keyframes velo-40{from{background-color:rgba(3,7,9,0)}}
+.foglio:not([hidden]){animation:velo-40 .35s ease both}
+@media (prefers-reduced-motion:reduce){.foglio:not([hidden]),body[data-modo=pausa] .marchio::after{animation:none!important}.menu{transition:none}}
+/* schermi larghi: il timbro della pausa sta a destra del marchio, non sopra i pulsanti */
+@media (min-width:900px) and (min-aspect-ratio:11/10){
+  body[data-modo=pausa] .marchio::after{left:100%;top:50%;margin:0 0 0 14px;transform:translateY(-50%) rotate(-4deg);animation-name:timbro-pausa-lato-40}
+}
+@keyframes timbro-pausa-lato-40{0%{opacity:0;transform:translateY(-50%) rotate(-10deg) scale(1.8)}100%{opacity:1;transform:translateY(-50%) rotate(-4deg)}}
+
+/* ---- (16/12) la cerimonia di promozione nel debriefing: timbro, insegne vecchia → nuova, radiogramma ---- */
+.d-promo{display:grid;justify-items:center;gap:8px;padding:12px 10px 14px;margin:0 0 12px;border-radius:3px;border:1px solid rgba(255,201,74,.5);
+  background:var(--grana-chiara),rgba(255,201,74,.07);text-align:center;position:relative}
+.timbro-promo{font:700 22px/1 var(--titolo);letter-spacing:.2em;color:#e9b93a;border:3px solid #e9b93a;border-radius:4px;padding:6px 14px 5px;
+  transform:rotate(-4deg);-webkit-mask:var(--scrosta);mask:var(--scrosta);opacity:.92}
+.promo-gradi{display:flex;align-items:center;gap:12px}
+.promo-gradi i{font:700 24px var(--titolo);color:var(--spento);font-style:normal}
+.promo-gradi .grado-ins{width:34px;height:34px;display:block;opacity:.7}
+.promo-gradi .grado-ins.grande{width:56px;height:56px;opacity:1}
+.d-promo>b{font:700 15px/1.2 var(--titolo);letter-spacing:.14em;color:var(--crema)}
+.radiogramma{margin:0;max-width:34em;font:500 11.5px/1.55 var(--carta);letter-spacing:.04em;color:#cfe7d6;text-align:left;padding:8px 10px;border-left:3px solid #8fd19e;background:rgba(0,0,0,.3)}
+.radiogramma small{display:block;font:700 9px var(--testo);letter-spacing:.16em;color:#8fd19e;margin-bottom:4px}
+@media (prefers-reduced-motion:no-preference){
+  .d-promo .timbro-promo{animation:promo-timbro .55s cubic-bezier(.2,1.4,.4,1) .3s both}
+  @keyframes promo-timbro{from{transform:rotate(-4deg) scale(2.2);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:.92}}
+}
+.rg-resto{visibility:hidden}
+
+/* il pulsante delle medaglie nella testata dell'hangar */
+.g-medaglie{flex:none;padding:6px 10px;border-radius:3px;border:1px solid rgba(20,34,43,.5);background:rgba(20,34,43,.08);color:var(--inchiostro);font:700 10.5px var(--titolo);letter-spacing:.14em;cursor:pointer}
+.g-medaglie[aria-pressed="true"]{background:var(--ambra);border-color:#7a4e10}

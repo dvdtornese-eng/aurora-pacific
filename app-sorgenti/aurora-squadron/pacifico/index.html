@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Aurora Squadron: Pacific 1942</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#123E5C">
+<!-- gioco installabile sulla schermata Home (2/12): da lì si apre a tutto schermo, senza le barre del browser.
+     use-credentials: il manifesto sta dietro l'accesso (gate.php) e senza il cookie la richiesta verrebbe respinta -->
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="/icona-apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aurora 1942">
+</head>
+<body class="apertura">
+<!-- Pagina di prova della Fase 3 di Aurora Squadron: Pacific 1942: Eastern Island di Midway, il mare e un P-51D,
+     più visuali (da dietro, cabina, dorso, ala, muso, coda, passaggio). Il gioco 2D resta in ../ e non usa nulla di
+     questa cartella. -->
+<canvas id="mondo"></canvas>
+<div id="nube"></div>
+<canvas id="gocce" aria-hidden="true"></canvas>
+<canvas id="olio" aria-hidden="true"></canvas>
+<div id="lampo"></div>
+<div id="superficie"></div>
+<!-- computer col mouse: il volo aspetta il clic che blocca il puntatore (main.js). Sta prima dell'HUD, così i pulsanti in
+     alto a destra restano sopra e si possono premere -->
+<div id="clicca" hidden><div class="scheda"><b>CLICK TO FLY</b><span>The mouse is your stick · Esc to pause</span></div></div>
+
+<div id="hud" hidden>
+  <canvas id="strumenti" aria-hidden="true"></canvas>
+  <div class="angolo sx">
+    <div class="riga" id="riga-zeri"><b id="h-zeri">0/8</b><span>ZEROS</span></div>
+    <!-- (6/12) le righe della missione della campagna (bombardieri, B-17 da scortare...): main.js, righeMissione -->
+    <div class="riga" id="riga-m1" hidden><b id="h-m1"></b><span id="h-m1-n"></span></div>
+    <div class="riga" id="riga-m2" hidden><b id="h-m2"></b><span id="h-m2-n"></span></div>
+    <div class="riga" id="riga-terra"><b id="h-terra">0/5</b><span>GROUND</span></div>
+    <div class="riga"><b id="h-tempo">0:00.0</b><span>TIME</span></div>
+    <div class="riga" id="armi" aria-label="Guns level 1 of 3"><b class="tacche"><i class="su"></i><i></i><i></i></b><span>GUNS</span></div>
+    <div id="salute" aria-label="Damage"><i id="h-salute"></i></div>
+  </div>
+  <!-- (16/12, D1) il carico delle armi d'attacco: solo dove ci sono (partita.ord), main.js lo scrive. Sotto la fila dei contatori, non dentro: sul telefono in verticale la fila è già piena -->
+  <div id="carico" hidden aria-label="Bombs 0, cluster 0, rockets 0"><span>LOAD</span><i id="h-cb">B0</i><i id="h-cg">C0</i><i id="h-cr">R0</i></div>
+  <!-- (16/12, hangar, regole 35) il carburante, solo nel volo libero (partita.carb ≥ 0): la barra si accorcia, ambra in riserva,
+       rossa a secco. Fermi su una pista di Midway diventa l'avanzamento del pieno e del riarmo (SERVICE). main.js la scrive -->
+  <div id="carburante" hidden><span id="h-fuel-n">FUEL</span><b class="barra"><i id="h-fuel"></i></b><span id="h-ammo-n">AMMO</span><b class="barra" id="h-ammo-b"><i id="h-ammo"></i></b></div>
+  <div class="angolo dx">
+    <button id="visuale" class="tondo" type="button" aria-label="Cockpit view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <!-- (5/12) la musica accesa o spenta, anche col tasto M (main.js, accendiMusica). Prima qui c'era lo schermo intero:
+         col mouse che fa da cloche non si poteva premere, sull'iPhone Safari non lo permette. Resta il tasto F e la casella
+         in Impostazioni → Video -->
+    <button id="musica" class="tondo nota-musica" type="button" aria-label="Music" aria-pressed="true" title="Music on/off (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2.5V15"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path class="barra-ombra" d="M4 4l16 16"/><path class="barra" d="M4 4l16 16"/></svg></button>
+    <button id="pausa" class="tondo" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="colpito"></div>
+  <div id="messaggio" hidden></div>
+  <!-- (16/12 sera) la scuola di volo: titolo del passo, tasti e barra (main.js, segniScuola); le frecce e gli anelli sono 3D (scuola-segni.js) -->
+  <div id="scuola-segno" hidden aria-live="off"><div class="ss-n"></div><div class="ss-titolo"></div><div class="ss-tasti"></div><div class="ss-barra"><i></i></div></div>
+  <!-- (12/12) la radio come piccola chat a sinistra sopra la minimappa: le righe <p> le aggiunge radio.js -->
+  <div id="radio" hidden role="log" aria-live="polite" aria-label="Radio"></div>
+  <div id="debug" hidden></div>
+</div>
+
+<div id="stick" hidden><div id="pomello"></div></div>
+<div id="pulsanti" hidden>
+  <button type="button" class="tasto fuoco" id="t-fuoco" aria-label="Fire">FIRE</button>
+  <button type="button" class="tasto turbo" id="t-turbo" aria-label="Boost">BOOST</button>
+  <button type="button" class="tasto freno" id="t-freno" aria-label="Brake">BRAKE</button>
+  <button type="button" class="tasto manovra" id="t-manovra" aria-label="Evasive move">EVADE</button>
+  <button type="button" class="tasto carrello" id="t-carrello" aria-label="Landing gear" hidden>GEAR</button>
+  <button type="button" class="tasto ordini" id="t-ordini" aria-label="Wingmen order (T)" hidden>COVER</button>
+  <!-- (16/12, D1) le armi d'attacco: compaiono solo dove ci sono (partita.ord), col numero rimasto -->
+  <button type="button" class="tasto arma bomba" id="t-bomba" aria-label="Bomb (1)" hidden>BOMB<b>0</b></button>
+  <button type="button" class="tasto arma grappolo" id="t-grappolo" aria-label="Cluster bomb (2)" hidden>CLUSTER<b>0</b></button>
+  <button type="button" class="tasto arma razzi" id="t-razzi" aria-label="Rockets (3)" hidden>ROCKETS<b>0</b></button>
+  <button type="button" class="tasto vista" id="t-vista" aria-label="Change view">VIEW</button>
+  <button type="button" class="tasto dietro" id="t-dietro" aria-label="Look back, hold">LOOK BACK</button>
+</div>
+
+<!-- menu, pausa e fine volo (4/12, Davide: «il livello del gioco sta salendo molto, devi migliorare il menu»). Dietro c'è il
+     gioco vero: il P-51D fermo nel cielo con l'elica che gira e la camera che gli gira attorno piano (scena.vetrina);
+     davanti il marchio con le ali, i pulsanti di lamiera rivettata e le schede (campo di battaglia, hangar, pilota) che
+     mostrano dati veri del gioco, più il radar con la carta del campo scelto. Briefing, comandi, impostazioni e crediti
+     si aprono in un foglio sopra il menu (menu.js). Tre disposizioni, tutte in stile.css: schermi larghi (marchio,
+     pulsanti e schede a sinistra, l'aereo e il radar a destra), telefono in orizzontale (pulsanti a sinistra, aereo a
+     destra) e verticale (marchio in alto, aereo in mezzo, pulsanti in basso). Il posto libero per l'aereo è `#posto`:
+     main.js lo misura (posaVetrina) e dice alla scena dove mettere l'aereo -->
+<!-- (9/12) l'apertura (src/apertura/apertura.js): mentre carica, la laguna di Midway vista dall'alto con il marchio al
+     centro e la riga dell'avanzamento vero; poi il trailer di 15 s fatto col motore del gioco; poi il menu, senza nero.
+     #ap-fermo è l'ultimo fotogramma del trailer, fermo, che sfuma sopra il menu dal vivo; #ap-sfondo il velo e le ombre
+     degli aerei che passano sopra la laguna mentre si carica. Stanno prima del menu: il marchio (che è quello del menu)
+     resta sopra di loro -->
+<canvas id="ap-fermo" hidden aria-hidden="true"></canvas>
+<div id="ap-sfondo" class="ap-sfondo" aria-hidden="true">
+  <i class="ap-velo"></i>
+  <svg class="ap-sagome" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <!-- un P-51D visto da sopra, il muso in alto (100 × 100) -->
+      <symbol id="ap-p51" viewBox="0 0 100 100"><path d="M50 3 53 8 54.2 18 54.3 33 96 38.5 97.5 41.5 96.5 45.5 54.3 49 53.3 66 52 80 67 82.5 68 87.5 51.6 89.5 50 97 48.4 89.5 32 87.5 33 82.5 48 80 46.7 66 45.7 49 3.5 45.5 2.5 41.5 4 38.5 45.7 33 45.8 18 47 8Z"/></symbol>
+      <g id="ap-quattro"><use href="#ap-p51" x="-40" y="-40" width="80" height="80"/><use href="#ap-p51" x="-120" y="40" width="80" height="80"/><use href="#ap-p51" x="40" y="40" width="80" height="80"/><use href="#ap-p51" x="120" y="120" width="80" height="80"/></g>
+    </defs>
+    <g class="ap-stormo s1"><use href="#ap-quattro"/></g>
+    <g class="ap-stormo s2"><use href="#ap-quattro"/></g>
+    <g class="ap-stormo s3"><use href="#ap-quattro"/></g>
+  </svg>
+</div>
+
+<div id="schermo" class="pannello">
+  <div class="menu">
+    <header class="marchio">
+      <svg viewBox="0 0 700 176" role="img" aria-label="Aurora Squadron: Pacific 1942">
+        <defs>
+          <linearGradient id="lg-metallo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf8e8"/><stop offset=".44" stop-color="#c3cbcc"/><stop offset=".54" stop-color="#76848a"/><stop offset="1" stop-color="#d9ddd6"/></linearGradient>
+          <linearGradient id="lg-ala" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ecdb"/><stop offset=".5" stop-color="#a7b2b5"/><stop offset="1" stop-color="#5e6b70"/></linearGradient>
+          <radialGradient id="lg-blu" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4a82cc"/><stop offset="1" stop-color="#12306a"/></radialGradient>
+          <radialGradient id="lg-crema" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#cdc3a6"/></radialGradient>
+          <filter id="lg-ombra" x="-8%" y="-12%" width="116%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="#000" flood-opacity=".75"/></filter>
+          <path id="lg-placca" d="M0 0H100L90 6.8H0z"/>
+          <g id="lg-ala-d" transform="translate(578 42) rotate(-6)">
+            <use href="#lg-placca" transform="scale(1.14 1)" fill="url(#lg-ala)" stroke="#0b1215" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <use href="#lg-placca" transform="translate(0 7.6) scale(1.05 1)" fill="url(#lg-ala)" stroke="#0b1215" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <use href="#lg-placca" transform="translate(0 15.2) scale(.94 1)" fill="url(#lg-ala)" stroke="#0b1215" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <use href="#lg-placca" transform="translate(0 22.8) scale(.82 1)" fill="url(#lg-ala)" stroke="#0b1215" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <use href="#lg-placca" transform="translate(0 30.4) scale(.68 1)" fill="url(#lg-ala)" stroke="#0b1215" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <use href="#lg-placca" transform="translate(0 38) scale(.5 1)" fill="url(#lg-ala)" stroke="#0b1215" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          </g>
+        </defs>
+        <g filter="url(#lg-ombra)">
+          <use href="#lg-ala-d"/>
+          <use href="#lg-ala-d" transform="matrix(-1 0 0 1 700 0)"/>
+          <g transform="translate(138 63)"><circle r="31" fill="#0b1215"/><circle r="28.5" fill="url(#lg-blu)" stroke="#e9eef6" stroke-width="2.4"/><polygon points="0.00,-15.00 3.59,-4.94 14.27,-4.64 5.80,1.89 8.82,12.14 0.00,6.10 -8.82,12.14 -5.80,1.89 -14.27,-4.64 -3.59,-4.94" transform="scale(1.12)" fill="#fff"/></g>
+          <g transform="translate(562 63)"><circle r="31" fill="#0b1215"/><circle r="28.5" fill="url(#lg-crema)" stroke="#7d7458" stroke-width="1.6"/><circle r="14.5" fill="#c8102e" stroke="#8a1020" stroke-width="1.2"/></g>
+        </g>
+        <text class="lg-t1" x="350" y="92" text-anchor="middle" textLength="346" lengthAdjust="spacingAndGlyphs" fill="url(#lg-metallo)" stroke="#0b1215" stroke-width="5.5" paint-order="stroke" stroke-linejoin="round" filter="url(#lg-ombra)">AURORA</text>
+        <text class="lg-t2" x="350" y="143" text-anchor="middle" fill="url(#lg-metallo)" stroke="#0b1215" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round" filter="url(#lg-ombra)">SQUADRON</text>
+        <path d="M168 162H236M464 162H532" stroke="#ffb53d" stroke-width="2"/>
+        <text class="lg-t3" x="350" y="170" text-anchor="middle" textLength="208" fill="#ffb53d" stroke="#0b1215" stroke-width="3" paint-order="stroke" stroke-linejoin="round">PACIFIC 1942</text>
+      </svg>
+    </header>
+
+    <!-- il posto libero per l'aereo: non si vede, lo misura main.js (posaVetrina) -->
+    <div class="posto" id="posto" aria-hidden="true"></div>
+
+    <!-- (5/12) la musica accesa o spenta anche nel menu, in pausa e a fine volo: la stessa nota dell'HUD, in alto a destra
+         sopra il cielo (gli avvisi qui sotto partono più in basso, stile.css) -->
+    <button type="button" id="musica-m" class="tondo nota-musica" aria-label="Music" aria-pressed="true" title="Music on/off (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2.5V15"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path class="barra-ombra" d="M4 4l16 16"/><path class="barra" d="M4 4l16 16"/></svg></button>
+
+    <!-- in alto a destra, sopra il cielo: il risultato del volo appena finito, la versione nuova pronta, il consiglio per
+         l'iPhone e l'installazione su Android (sono cose da leggere subito: non stanno dentro i fogli) -->
+    <div class="avvisi">
+      <p id="esito" hidden></p>
+      <!-- una versione nuova è stata pubblicata mentre il gioco restava aperto (main.js, controllaVersione) -->
+      <button type="button" id="aggiorna" class="aggiorna" hidden>NEW VERSION READY <small>tap to update (your paused flight ends)</small></button>
+      <!-- iPhone: Safari non lascia nascondere le sue barre a una pagina; dalla schermata Home il gioco è a tutto schermo -->
+      <p id="suhome" class="suhome" hidden><b>Full screen on iPhone:</b> Safari keeps its bars on web pages. Tap <b>Share</b>, then <b>Add to Home Screen</b>, and start the game from the new icon.</p>
+      <!-- Android: Chrome propone di installare il gioco (beforeinstallprompt, main.js) -->
+      <button type="button" id="installa" class="installa" hidden>INSTALL THE GAME <small>full screen from your home screen</small></button>
+    </div>
+
+    <nav class="comandi-m" aria-label="Menu">
+      <!-- la barra del caricamento dei modelli (1/12): il via è spento finché non arrivano gli aerei -->
+      <div id="caricamento" class="caricamento">
+        <div class="barra-carica"><i id="caricamento-riempi"></i></div>
+        <p id="caricamento-testo">Loading models</p>
+      </div>
+      <!-- (15/12, N6 del piano; prima 12/12 W2 e 6/12 pom., Davide: «gli aerei sbloccati te li puoi scegliere anche nella
+           partita singola, nel dogfight o nel free fly») l'aereo con cui parte FLY, in ogni modalità: una riga sottile
+           «◀ P-51D ▶» al posto della fila di sagome, che sul telefono in verticale si mangiava il menu. Le frecce passano
+           da un aereo all'altro del registro: uno che si può usare diventa subito il tuo, uno ancora chiuso si vede col
+           lucchetto e i punti che mancano (e un tocco in mezzo apre la sua scheda nell'hangar). #sa-cursore non si vede:
+           è la voce che sceglie la navigazione, e coi tasti ← → o con la croce del gamepad cambia aereo come i cursori
+           delle impostazioni (menu.js, aggiornaScelta) -->
+      <div class="scelta-aereo" id="scelta-aereo" role="group" aria-label="Your aircraft">
+        <button type="button" class="sa-giro" data-verso="-1" tabindex="-1" aria-label="Previous aircraft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg></button>
+        <div class="sa-centro">
+          <input type="range" class="sa-cursore" id="sa-cursore" min="0" max="0" step="1" value="0" aria-label="Aircraft">
+          <p class="sa-nome" aria-hidden="true"><i class="sa-sagoma" id="sa-sagoma"></i><b id="sa-sigla">P-51D</b><small id="sa-sotto">MUSTANG</small></p>
+        </div>
+        <button type="button" class="sa-giro" data-verso="1" tabindex="-1" aria-label="Next aircraft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
+      </div>
+      <div class="azioni">
+        <button type="button" id="vai" class="m-btn primario" data-ico="elica" disabled>FLY</button>
+        <button type="button" id="foto-entra" class="m-btn" data-ico="vista" hidden>PHOTO MODE</button>
+        <button type="button" id="riprendi" class="m-btn" data-ico="riprendi" hidden>RESUME</button>
+        <!-- (6/12) la campagna: capitoli, missioni con le stelle, briefing e debriefing (menu.js, carriera.js) -->
+        <button type="button" id="b-campagna" class="m-btn campagna" data-ico="campagna" data-garage="campagna">CAMPAIGN</button>
+        <!-- (16/12, fase C, W11) la scuola di volo: una sola sessione di volo con segni 3D e la radio (menu.js, scuola.js) -->
+        <button type="button" id="b-scuola" class="m-btn" data-ico="elica" data-foglio="scuola">FLIGHT SCHOOL</button>
+        <!-- (16/12) la sopravvivenza: ondate senza fine sopra la laguna, punteggio e classifica locale (menu.js, sim/missioni.js) -->
+        <button type="button" id="b-surv" class="m-btn" data-ico="elica" data-foglio="sopravvivenza">SURVIVAL</button>
+        <button type="button" id="rivedi" class="m-btn" data-ico="rivedi" aria-label="Replay last flight" hidden>REPLAY<span class="lungo"> LAST FLIGHT</span></button>
+        <button type="button" class="m-btn" data-ico="briefing" data-foglio="briefing">BRIEFING</button>
+        <button type="button" class="m-btn" data-ico="comandi" data-foglio="comandi">CONTROLS</button>
+        <button type="button" class="m-btn" data-ico="opzioni" data-foglio="opzioni">SETTINGS</button>
+        <button type="button" class="m-btn" data-ico="crediti" data-foglio="crediti">CREDITS</button>
+        <!-- l'hangar come pulsante solo dove la sua scheda non si vede (telefono); altrove si apre toccando la scheda -->
+        <button type="button" id="b-hangar" class="m-btn" data-ico="hangar" data-garage="menu">HANGAR</button>
+        <!-- (4/12 sera) in pausa al posto di EXIT: si torna al menu principale, dopo la conferma (il foglio «lascia») -->
+        <button type="button" id="al-menu" class="m-btn esci" data-ico="esci" data-foglio="lascia" hidden>MAIN MENU</button>
+        <!-- (6/12) EXIT porta al Portale (la lista delle app), mai al vecchio gioco 2D di ../: indirizzo e casi in main.js -->
+        <a id="esci" class="m-btn esci" data-ico="esci" href="/dashboard#/app" target="_top" aria-label="Leave the game">EXIT</a>
+      </div>
+      <!-- la guida coi tasti: si vede solo mentre si naviga con tastiera o gamepad; a foglio aperto passa in fondo al
+           foglio (navigazione.js) -->
+      <div id="guida" class="guida" aria-hidden="true"></div>
+    </nav>
+
+    <!-- le schede (schermi larghi; sul telefono resta solo il pilota, piccolo). Tutti i numeri sono veri: il campo di
+         battaglia è la modalità (la carta è quella cotta per la minimappa), l'hangar legge le regole del volo e il
+         pilota si ricorda i voli fatti su questo dispositivo (menu.js) -->
+    <aside class="schede" aria-label="Battlefield, hangar and pilot record">
+      <section class="scheda" id="campi">
+        <h2>BATTLEFIELD</h2>
+        <div class="corpo">
+          <!-- la modalità (2/12): sul telefono c'è solo il Dogfight e la scheda non si vede (main.js) -->
+          <div id="modalita" class="campi-lista" role="radiogroup" aria-label="Game mode">
+            <button type="button" class="campo" role="radio" aria-checked="true" data-modalita="dogfight"><canvas width="160" height="120" aria-hidden="true"></canvas><b>DOGFIGHT</b><small>Midway lagoon</small></button>
+            <button type="button" class="campo" role="radio" aria-checked="false" data-modalita="esplora"><canvas width="160" height="120" aria-hidden="true"></canvas><b>OPEN BATTLE</b><small>Midway, whole map</small></button>
+          </div>
+          <p class="nota" id="campo-nota"></p>
+        </div>
+      </section>
+      <!-- hangar e pilota si aprono in un foglio con tutti i dati (menu.js) -->
+      <section class="scheda apribile" id="hangar" data-garage="menu" role="button" tabindex="0" aria-label="Open the hangar">
+        <h2>HANGAR</h2>
+        <div class="corpo">
+          <p class="aereo"><b id="hangar-nome">P-51D MUSTANG</b><small>Your fighter</small></p>
+          <dl class="dati" id="hangar-dati"></dl>
+          <p class="nota" id="hangar-nota"></p>
+          <!-- (6/12) il prossimo aereo da sbloccare coi punti, con la barra (menu.js, mostraHangar) -->
+          <div class="h-prossimo" id="hangar-prossimo"><small id="hangar-prossimo-t"></small><span class="barra"><i id="hangar-prossimo-b"></i></span></div>
+        </div>
+      </section>
+      <section class="scheda apribile" id="pilota" data-foglio="pilota" role="button" tabindex="0" aria-label="Open the pilot record">
+        <h2>PILOT RECORD</h2>
+        <div class="corpo">
+          <span class="grado-ins" id="p-ins" aria-hidden="true"></span>
+          <div class="grado"><b id="p-grado">2ND LIEUTENANT</b><small id="p-sotto">No flights yet</small></div>
+          <dl class="piatti">
+            <div><dt>VICTORIES</dt><dd id="p-vittorie">0</dd></div>
+            <div><dt>POINTS</dt><dd id="p-punti">0</dd></div>
+          </dl>
+          <div class="avanza" aria-hidden="true"><i id="p-barra"></i></div>
+          <small class="prossimo" id="p-prossimo"></small>
+        </div>
+      </section>
+    </aside>
+
+    <!-- il radar: la carta del campo scelto (quella della minimappa) con i contatti veri della partenza e il raggio che gira -->
+    <div class="radar" role="img" aria-label="Radar chart of the chosen battlefield">
+      <canvas id="radar-tela" width="360" height="360"></canvas>
+      <i class="spazza"></i>
+      <span class="punto n">N</span><span class="punto e">E</span><span class="punto s">S</span><span class="punto o">W</span>
+    </div>
+
+    <p class="versione">Build <span id="versione">dev</span></p>
+  </div>
+
+
+  <!-- (6/12 pom., Davide: «quando entri nella campagna devi vedere l'aereo che hai al momento nell'hangar, un po' come
+       Need for Speed») l'hangar a tutto schermo: l'aereo vero gira nel posto libero (#garage-posto, lo misura main.js),
+       le frecce passano da un aereo all'altro (anche quelli ancora chiusi, da guardare), sotto i dati e il via. Si apre da
+       CAMPAIGN, da HANGAR e dal briefing (menu.js, apriGarage). Il foglio dei dettagli si apre sopra -->
+  <section id="garage" class="garage" hidden role="dialog" aria-modal="true" aria-labelledby="g-titolo">
+    <header class="g-testa">
+      <h2 id="g-titolo">HANGAR</h2>
+      <p class="g-carriera" id="g-carriera"></p>
+      <button type="button" id="g-bacheca" class="g-medaglie" aria-pressed="false">MEDALS</button>
+      <button type="button" id="g-chiudi" class="chiudi" aria-label="Close"></button>
+    </header>
+    <div class="g-posto" id="garage-posto" aria-hidden="true"></div>
+    <div class="g-pannello">
+      <div id="g-prova"></div>
+      <div class="g-scelta">
+        <button type="button" class="g-giro" data-verso="-1" aria-label="Previous plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg></button>
+        <div class="g-nome" aria-live="polite"><small id="g-quale"></small><b id="g-nome"></b></div>
+        <button type="button" class="g-giro" data-verso="1" aria-label="Next plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
+      </div>
+      <div class="g-pallini" id="g-pallini" aria-hidden="true"></div>
+      <p class="g-stato" id="g-stato"></p>
+      <p class="g-testo" id="g-testo"></p>
+      <dl class="dati grande" id="g-dati"></dl>
+      <!-- (16/12, regole 35) il carico del prossimo volo: armi, nastro, pilota. LOADOUT apre il foglio per cambiarlo (menu.js) -->
+      <p class="g-carico"><small>LOADOUT</small><span id="g-carico-t"></span></p>
+      <div class="g-azioni">
+        <button type="button" class="m-btn" data-ico="briefing" id="g-carico">LOADOUT</button>
+        <button type="button" class="m-btn" data-ico="hangar" id="g-dettagli">DETAILS</button>
+        <button type="button" class="m-btn vola" data-ico="campagna" id="g-via" data-base>CAMPAIGN MAP</button>
+      </div>
+      <div class="g-guida" id="g-guida"></div>
+    </div>
+  </section>
+
+
+  <!-- il foglio: briefing, comandi, impostazioni e crediti, uno alla volta, sopra il menu (menu.js) -->
+  <div id="foglio" class="foglio" hidden role="dialog" aria-modal="true" aria-labelledby="foglio-titolo">
+    <div class="piastra">
+      <header><h2 id="foglio-titolo">BRIEFING</h2><button type="button" id="foglio-chiudi" class="chiudi" aria-label="Close"></button></header>
+      <!-- le linguette del foglio aperto (impostazioni, comandi): le fa menu.js dalle parti [data-scheda] della pagina -->
+      <div id="linguette" class="linguette" role="tablist" hidden></div>
+      <div class="corpo-foglio">
+        <section data-pagina="briefing">
+          <span class="timbro" aria-hidden="true">TOP SECRET</span>
+          <p id="intro">June 1942. Zeros are coming in from the enemy island east of Midway. You start right off their coast, and nobody fires for the first 15 seconds. Shoot down every wave, then strafe the parked planes and the truck on their island. Every enemy is marked in red, in the air, on the ground or at sea, and your own side in blue. Markers appear only on targets that are close or right ahead of your sight; the map at the bottom left shows everything else. When the corners close in on a target, the small red diamond shows where to aim, and it fills in when your aim is right. Zeros attack in short bursts, then back off and circle at a distance until you go after them. Flak only shakes you, it never shoots you down. Ships sail in convoys around the islands. Tap EVADE (or double tap on the right) for a roll, an Immelmann or a jink: for a moment enemies cannot hit you. On Easy the plane answers the stick at once. On Hard it flies like the real thing: it has weight, it lags a little, and if you climb too steep it stalls.</p>
+        </section>
+        <!-- i comandi, una linguetta per dispositivo (si apre su quello in uso, menu.js). Sono quelli veri di comandi.js,
+             main.js e navigazione.js -->
+        <section data-pagina="comandi">
+          <div class="tasti-pagina" data-scheda="tasti" data-titolo="KEYBOARD &amp; MOUSE" data-breve="KEYBOARD">
+            <h3>IN FLIGHT</h3>
+            <dl class="tasti-lista">
+              <div><dt><kbd>MOUSE</kbd></dt><dd>Your stick. Move it right and the plane keeps turning right until you bring it back; move it up to climb, keep it up to loop. Click the game (or press Enter) to take the stick.</dd></div>
+              <div><dt><kbd>LEFT BUTTON</kbd></dt><dd>Fire (hold)</dd></div>
+              <div><dt><kbd>RIGHT BUTTON</kbd></dt><dd>Evade: a roll, an Immelmann or a jink</dd></div>
+              <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Climb, turn and dive</dd></div>
+              <div><dt><kbd>SPACE</kbd></dt><dd>Fire</dd></div>
+              <div><dt><kbd>SHIFT</kbd></dt><dd>Boost</dd></div>
+              <div><dt><kbd>Q</kbd></dt><dd>Brake</dd></div>
+              <div><dt><kbd>E</kbd></dt><dd>Evade</dd></div>
+              <div><dt><kbd>G</kbd></dt><dd>Landing gear</dd></div>
+              <div><dt><kbd>T</kbd></dt><dd>Orders to your wingmen</dd></div>
+              <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Bomb, cluster bomb, rockets</dd></div>
+              <div><dt><kbd>V</kbd> <kbd>C</kbd></dt><dd>Next and previous view</dd></div>
+              <div><dt><kbd>B</kbd> <kbd>WHEEL BUTTON</kbd></dt><dd>Look back at your tail, while you hold it</dd></div>
+              <div><dt><kbd>F</kbd></dt><dd>Full screen</dd></div>
+              <div><dt><kbd>M</kbd></dt><dd>Music on and off, in flight and in the menus</dd></div>
+              <div><dt><kbd>ESC</kbd> <kbd>P</kbd></dt><dd>Pause</dd></div>
+            </dl>
+            <h3>IN THE MENUS</h3>
+            <dl class="tasti-lista">
+              <div><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move the selection; left and right change a setting</dd></div>
+              <div><dt><kbd>ENTER</kbd></dt><dd>Select</dd></div>
+              <div><dt><kbd>ESC</kbd></dt><dd>Back: close a page, or resume the flight from the pause</dd></div>
+              <div><dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>Previous and next tab</dd></div>
+            </dl>
+          </div>
+          <div class="tasti-pagina" data-scheda="pad" data-titolo="GAMEPAD" hidden>
+            <h3>IN FLIGHT</h3>
+            <dl class="tasti-lista">
+              <div><dt><kbd>LEFT STICK</kbd></dt><dd>Fly: push forward to dive, pull back to climb</dd></div>
+              <div><dt><kbd class="tondo-a">A</kbd> <kbd>RB</kbd></dt><dd>Fire (the pad rumbles lightly while you shoot)</dd></div>
+              <div><dt><kbd>RT</kbd></dt><dd>Boost</dd></div>
+              <div><dt><kbd>LT</kbd></dt><dd>Brake</dd></div>
+              <div><dt><kbd class="tondo-x">X</kbd></dt><dd>Evade</dd></div>
+              <div><dt><kbd class="tondo-y">Y</kbd></dt><dd>Landing gear, up or down</dd></div>
+              <div><dt><kbd>LB</kbd></dt><dd>Wingmen order: cover, attack, form up</dd></div>
+              <div><dt><kbd class="tondo-b">B</kbd></dt><dd>Look back at your tail, while you hold it</dd></div>
+              <div><dt><kbd>D-PAD ↑</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Bomb, cluster bomb, rockets</dd></div>
+              <div><dt><kbd>D-PAD ↓</kbd> <kbd>R3</kbd></dt><dd>Next camera view</dd></div>
+              <div><dt><kbd>START</kbd></dt><dd>Pause</dd></div>
+            </dl>
+            <h3>IN THE MENUS</h3>
+            <dl class="tasti-lista">
+              <div><dt><kbd>D-PAD</kbd> <kbd>LEFT STICK</kbd></dt><dd>Move the selection; left and right change a setting</dd></div>
+              <div><dt><kbd class="tondo-a">A</kbd></dt><dd>Select</dd></div>
+              <div><dt><kbd class="tondo-b">B</kbd></dt><dd>Back: close a page, or resume the flight from the pause</dd></div>
+              <div><dt><kbd>LB</kbd> <kbd>RB</kbd></dt><dd>Previous and next tab</dd></div>
+              <div><dt><kbd>START</kbd></dt><dd>Fly, or resume the flight</dd></div>
+              <div><dt><kbd>RIGHT STICK</kbd></dt><dd>Scroll long pages</dd></div>
+            </dl>
+          </div>
+          <div class="tasti-pagina" data-scheda="tocco" data-titolo="TOUCH" hidden>
+            <h3>IN FLIGHT</h3>
+            <dl class="tasti-lista">
+              <div><dt><kbd>LEFT THUMB</kbd></dt><dd>Touch anywhere on the left and a stick appears. Up and down to climb and dive, left and right to turn.</dd></div>
+              <div><dt><kbd>FIRE</kbd> <kbd>BOOST</kbd> <kbd>BRAKE</kbd></dt><dd>The buttons under your right thumb</dd></div>
+              <div><dt><kbd>EVADE</kbd></dt><dd>A roll, an Immelmann or a jink; a double tap on the empty right side does the same</dd></div>
+              <div><dt><kbd>GEAR</kbd></dt><dd>Landing gear: it appears near the ground</dd></div>
+              <div><dt><kbd>COVER</kbd></dt><dd>Orders to your wingmen: tap for the next one (cover, attack, form up)</dd></div>
+              <div><dt><kbd>BOMB</kbd> <kbd>CLUSTER</kbd> <kbd>ROCKETS</kbd></dt><dd>The weapons you carry, with how many are left</dd></div>
+              <div><dt><kbd>TILT</kbd></dt><dd>Optional, in Settings → Controls: turn the phone like a wheel to bank, tilt it to climb and dive. Tap the stick side to recentre.</dd></div>
+              <div><dt><kbd>LEFT-HANDED</kbd></dt><dd>Settings → Controls swaps the sides: buttons on the left, stick on the right</dd></div>
+              <div><dt><kbd>VIEW</kbd></dt><dd>Tap for the next camera: chase, cockpit, fuselage, wing, nose, tail and fly-by. Hold it to go back to chase. The eye at the top right does the same.</dd></div>
+              <div><dt><kbd>LOOK BACK</kbd></dt><dd>Hold it to see your tail and who is behind you; let go to return</dd></div>
+              <div><dt><kbd>♪</kbd></dt><dd>Music on and off, at the top right, in flight and in the menu</dd></div>
+              <div><dt><kbd>❚❚</kbd></dt><dd>Pause, at the top right</dd></div>
+            </dl>
+          </div>
+        </section>
+        <!-- le impostazioni in tre linguette. Camera, schermo intero, musica ed effetti sonori: main.js e suoni.js -->
+        <section data-pagina="opzioni">
+          <div class="opzioni" data-scheda="volo" data-titolo="FLIGHT">
+            <label><input type="checkbox" id="o-facile" checked> <span>Easy flight <small>levels out by itself (fly too low and you crash)</small></span></label>
+            <label><input type="checkbox" id="o-inverti"> <span>Invert up/down</span></label>
+            <label class="qualita"><span>Aim help <small>Easy: guide lines and auto fire · Medium: auto fire and lead marker · Hard: no help at all</small></span>
+              <select id="o-aiuto"><option value="facile">Easy</option><option value="medio">Medium</option><option value="difficile">Hard</option></select></label>
+          </div>
+          <div class="opzioni" data-scheda="comandi" data-titolo="CONTROLS" hidden>
+            <label class="qualita"><span>Vibration <small>hits, guns, landings; on the gamepad and on the phone (iPhone: only the button taps)</small></span>
+              <select id="o-vibra"><option value="piena">Full</option><option value="leggera">Light</option><option value="spenta">Off</option></select></label>
+            <label class="qualita"><span>Button size <small>the touch buttons on the phone</small></span>
+              <select id="o-grandezza"><option value="piccoli">Small</option><option value="normali">Normal</option><option value="grandi">Large</option></select></label>
+            <label><input type="checkbox" id="o-mancino"> <span>Left-handed <small>buttons on the left, stick on the right</small></span></label>
+            <label><input type="checkbox" id="o-inclina"> <span>Tilt steering <small>turn the phone like a wheel to bank, tilt it to climb and dive; tap the stick side to recentre</small></span></label>
+          </div>
+          <div class="opzioni" data-scheda="video" data-titolo="VIDEO" hidden>
+            <label class="qualita"><span>Quality <small>changing it restarts the game</small></span>
+              <select id="o-qualita"><option value="alta">High</option><option value="media">Medium</option><option value="bassa">Low</option></select></label>
+            <label class="qualita"><span>Theatre <small>where free flights, Dogfight and Survival take place; All takes turns, the campaign picks its own</small></span>
+              <select id="o-teatro"><option value="-1">All, in turn</option><option value="0">Midway</option><option value="1">Jungle volcano</option><option value="2">Coral atoll</option></select></label>
+            <label class="qualita"><span>Camera <small>the view you fly with; V or Y changes it in flight</small></span>
+              <select id="o-visuale"></select></label>
+            <label class="qualita"><span>Screen shake <small>flak bursts and hits</small></span>
+              <select id="o-scossa"><option value="piena">Full</option><option value="ridotta">Reduced</option><option value="spenta">Off</option></select></label>
+            <label class="qualita"><span>Kill cam <small>slow motion when you shoot down or sink something; tap or Enter skips it</small></span>
+              <select id="o-killcam"><option value="si">On</option><option value="no">Off</option></select></label>
+            <label class="qualita"><span>Operation films <small>a short film before the first mission of each operation; tap or Enter skips it</small></span>
+              <select id="o-filmati"><option value="prima">First time only</option><option value="sempre">Always</option><option value="no">Off</option></select></label>
+            <label id="riga-intero" hidden><input type="checkbox" id="o-intero"> <span>Full screen <small>F on the keyboard</small></span></label>
+            <!-- (5/12) la riga di ?debug anche dalla schermata Home dell'iPhone, dove l'indirizzo non si può cambiare; (10/12) solo per la sessione -->
+            <label><input type="checkbox" id="o-info"> <span>Performance info <small>build, frames per second and sharpness, top left in flight; switches off when you close the game</small></span></label>
+            <!-- (9/12) il trailer d'apertura si vede una volta per sessione: qui di nuovo (apertura.js, rivedi) -->
+            <div class="qualita riga-intro"><span>Intro <small>the 15-second trailer, made in the game engine</small></span>
+              <button type="button" id="o-intro" class="m-btn piccolo" data-ico="rivedi">WATCH INTRO</button></div>
+          </div>
+          <div class="opzioni" data-scheda="audio" data-titolo="AUDIO" hidden>
+            <!-- (9/12) il volume di tutto: musica, effetti e trailer passano di qui (suoni.js, generale) -->
+            <label class="qualita musica"><span>Master volume <small>everything the game plays</small></span>
+              <input type="range" id="o-generale" min="0" max="100" step="5" value="100" aria-label="Master volume"></label>
+            <label><input type="checkbox" id="o-musica-acc" checked> <span>Music on <small>M on the keyboard, or the note at the top right</small></span></label>
+            <label class="qualita musica"><span>Music volume <small>three themes in the menu, five tracks in flight</small></span>
+              <input type="range" id="o-musica" min="0" max="100" step="5" value="50" aria-label="Music volume"></label>
+            <label class="qualita musica"><span>Sound effects <small>engine, guns, explosions, rain</small></span>
+              <input type="range" id="o-effetti" min="0" max="100" step="5" value="100" aria-label="Sound effects volume"></label>
+          </div>
+        </section>
+        <!-- l'hangar e il libretto del pilota: li riempie menu.js (numeri veri delle regole e dei voli fatti) -->
+        <section data-pagina="hangar" id="hangar-foglio"></section>
+        <section data-pagina="pilota" id="pilota-foglio"></section>
+        <!-- (6/12) la campagna, il briefing di una missione e il debriefing: li riempie menu.js a ogni apertura -->
+        <section data-pagina="campagna" id="campagna-foglio"></section>
+        <!-- (6/12) la campagna si gioca solo con l'account di tornil.it: senza, questa pagina lo spiega (menu.js) -->
+        <section data-pagina="accedi" id="accedi-foglio"></section>
+        <!-- (16/12, fase C, W11) EARN YOUR WINGS: le lezioni della scuola di volo, le riempie menu.js a ogni apertura -->
+        <section data-pagina="scuola" id="scuola-foglio"></section>
+        <section data-pagina="sopravvivenza" id="sopravvivenza-foglio"></section>
+        <section data-pagina="missione" id="missione-foglio" class="ordini"></section>
+        <section data-pagina="carico" id="carico-foglio"></section>
+        <section data-pagina="debriefing" id="debriefing-foglio"></section>
+        <!-- (4/12 sera) la conferma prima di lasciare il volo per il menu principale: il testo lo scrive menu.js coi
+             numeri veri del libretto; STAY è la voce di partenza per tastiera e gamepad (data-base) -->
+        <section data-pagina="lascia" class="lascia">
+          <p id="lascia-testo"></p>
+          <div class="scelte">
+            <button type="button" id="lascia-no" class="m-btn" data-ico="riprendi" data-base>STAY</button>
+            <button type="button" id="lascia-si" class="m-btn esci" data-ico="esci">MAIN MENU</button>
+          </div>
+        </section>
+        <section data-pagina="crediti" class="crediti">
+          <p>3D models from Sketchfab, simplified for the game: <a href="https://sketchfab.com/3d-models/trento-heavy-cruiser-33600f2ce2574ad0bf84b93f0951bb15" target="_blank" rel="noopener">Trento</a> by adrielcz (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/south-korean-destroyer-chung-mu-9cf33c04f8d244638806b8dc37de098f" target="_blank" rel="noopener">Chung Mu</a> by shangus930 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/japan-hybrid-warship-aki-377f2e2a464143bf8174df02e1f9a2c8" target="_blank" rel="noopener">Aki</a> by 全斗焕 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/shinden-fighter-airplane-0265d202c69f4c5d85c79f7d8a7a38cf" target="_blank" rel="noopener">Shinden</a> by jkillgore (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/nakajima-b5n-kate-bomber-4841dee6b37b430baa82ee9229daec59" target="_blank" rel="noopener">B5N</a> by abhinab.das000 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/douglas-sbd-3-685c95ec16a94c1b8d500615e5d3ec0f" target="_blank" rel="noopener">SBD</a> by PaintedTarget (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/north-american-t-28-trojan-edde4f8b63164e4fa1138fde42619234" target="_blank" rel="noopener">T-28</a> by Celezt (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/tank-tiger-2-f23650309a294143a7811737ca314219" target="_blank" rel="noopener">Tiger II</a> by maximus0075550 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/flakvierling-38-flugzeugabwehrkanone-38-836f12951045472ca9fbb13d4066fc1f" target="_blank" rel="noopener">Flakvierling</a> by trolosqlfod (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/pantsir-s1-3cb67b0bae10418190e7ce32142231e4" target="_blank" rel="noopener">Pantsir</a> by SanderWolf (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/3d-3d-model-of-aogashima-island-6926daecbee648c7b09c83ec481f8b5e" target="_blank" rel="noopener">Aogashima</a> by qshiro (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/volcano-terrain-environment-5bd0fcb7455141dfb06ff33b0ea4e79a" target="_blank" rel="noopener">Volcano terrain</a> by teej_FBX (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/b17-bomber-midland-dime-68660bbb4dd14d07b8fd0f3a7f80d7a9" target="_blank" rel="noopener">B-17</a> by Alex K Greenberg 3D (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/aichi-d3a-val-6f47d38de28b4a879481850b68bca501" target="_blank" rel="noopener">D3A</a> by helijah (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/uss-indianapolis-04f313e7be1f4a74b197547c069791a7" target="_blank" rel="noopener">USS Indianapolis</a> by nathanmiller5wtue (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/m71-quad-mounted-anti-air-gun-f8be4fd881b8493491362f70f97fa8f2" target="_blank" rel="noopener">M71</a> by thecalcman (<a href="https://sketchfab.com/licenses" target="_blank" rel="noopener">Sketchfab Standard</a>); <a href="https://sketchfab.com/3d-models/ua-pou-marquesas-island-ab9e9f82d5774675950ef211ae63580c" target="_blank" rel="noopener">Ua Pou</a> by SebastianSosnowski (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/kauai-island-hawaii-pacific-ocean-a108514634fe439b9bade0456bfd5bd8" target="_blank" rel="noopener">Kauai</a> by Nate Loper (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/oahu-hawaiian-island-south-pacific-0052bb3185e64a6a91e6c25f46313bf8" target="_blank" rel="noopener">Oahu</a> by Nate Loper (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://sketchfab.com/3d-models/green-island-79445f7196e24f4e833247f82aeaea0b" target="_blank" rel="noopener">Green Island</a> by bilgehan.korkmaz (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Zeros, A6M, P-51D, F4U Corsair, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, the Japanese Fighter, the Japanese twin-engine bomber, the aircraft carriers, the Japanese destroyer, the battleship, hangars, control tower, rocks, clouds and the seated pilot: models created with <a href="https://www.meshy.ai" target="_blank" rel="noopener">Meshy</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), simplified for the game. Trees and bushes: <a href="https://polyhaven.com/a/island_tree_01" target="_blank" rel="noopener">Island Tree 01</a> by Rob Tuytel and Rico Cilliers on Poly Haven (<a href="https://polyhaven.com/license" target="_blank" rel="noopener">CC0</a>), bush branches generated with <a href="https://github.com/dgreenheck/ez-tree" target="_blank" rel="noopener">EZ-Tree</a> by Daniel Greenheck (<a href="https://github.com/dgreenheck/ez-tree/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in <a href="https://www.blender.org" target="_blank" rel="noopener">Blender</a>. Real relief of Kauai, Oahu and Ua Pou: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Music: tracks by senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin and YevhenAstafiev on <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a> (<a href="https://pixabay.com/service/license-summary/" target="_blank" rel="noopener">Pixabay Content License</a>). In-game sounds (machine guns, engines, fly-bys, explosions, anti-aircraft fire, radio, air-raid siren, jeeps, takeoffs): recordings by DRAGON-STUDIO, ya_dmutro, imagne_impossible, designerschoice, SoundReality, AppleHillStudios, u_wxn5lzrjy3, PicassoCT, beerbelly38, Snipperbes, SoundsExciting, KIZILSUNGUR, Sunfire61, HeyHar, PWLPL and ScottishPerson on <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a> (<a href="https://pixabay.com/service/license-summary/" target="_blank" rel="noopener">Pixabay Content License</a>). Intro trailer sounds (engines, guns, flak, explosions, sea, wind, siren, radio): recordings by craigsmith, squashy555, beerbelly38 and qubodup on <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a>, released under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. Intro trailer radio voices: synthesized with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro-82M</a> (<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>). Menu music: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100539" target="_blank" rel="noopener">At Launch</a>, <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200092" target="_blank" rel="noopener">Americana</a> and <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100051" target="_blank" rel="noopener">Thaxted</a> (Holst, arr.) by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- (9/12) l'apertura, sopra il menu: la cabina del P-51D (le inquadrature dalla cabina, 10/12), bande del cinema,
+     didascalie, il lampo del titolo, la riga del caricamento, «salta» e lo stato dell'audio (finché il browser lo tiene
+     bloccato: «tocca per il suono»). Tutto lo comanda apertura.js -->
+<div id="apertura">
+  <i id="ap-fuoco" class="ap-fuoco"></i>
+  <div id="ap-cabina" class="ap-cabina" hidden aria-hidden="true"><img alt="" decoding="async"><i></i></div>
+  <div id="ap-raggi" class="ap-raggi" aria-hidden="true"><i></i></div>
+  <i class="ap-banda su"></i><i class="ap-banda giu"></i>
+  <i class="ap-lampo"></i>
+  <p id="ap-dida" class="ap-dida" aria-live="polite"></p>
+  <div class="ap-avanza" role="status" aria-live="polite">
+    <p class="ap-riga"><span id="ap-testo">LOADING</span><b id="ap-cento">0%</b></p>
+    <div class="ap-linea"><i id="ap-riempi"></i></div>
+  </div>
+  <button type="button" id="ap-salta" class="ap-salta" hidden>SKIP</button>
+  <p id="ap-muto" class="ap-muto" role="status" hidden><svg class="spento" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg class="acceso" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg><span>TAP FOR SOUND</span></p>
+</div>
+<!-- (6/12) l'epilogo: tra la fine della missione e il debriefing (main.js, avviaEpilogo). Bande del cinema, il timbro con
+     l'esito e le stelle, poi il buio che si dissolve sul debriefing. Un tocco lo salta -->
+<div id="epilogo" hidden>
+  <i class="ep-banda su"></i><i class="ep-banda giu"></i>
+  <div class="ep-timbro" role="status" aria-live="assertive">
+    <b id="ep-titolo">MISSION COMPLETE</b>
+    <span class="stelle" id="ep-stelle"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1l-6 3.5 1.5-6.8L2.3 9.2l6.9-.7z"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1l-6 3.5 1.5-6.8L2.3 9.2l6.9-.7z"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1l-6 3.5 1.5-6.8L2.3 9.2l6.9-.7z"/></svg></i></span>
+    <small id="ep-sotto"></small>
+  </div>
+  <p class="ep-salta" id="ep-salta">TAP TO CONTINUE</p>
+  <i class="ep-velo"></i>
+</div>
+<!-- (16/12) la kill cam: bande del cinema e una riga, mentre la camera gira attorno al bersaglio abbattuto (killcam.js) -->
+<!-- (16/12) i comandi del replay: velocità e telecamera libera (replay-cam.js) -->
+<div id="replay-barra" hidden>
+  <b>REPLAY</b>
+  <button type="button" data-vel="0.5">½×</button><button type="button" data-vel="1">1×</button><button type="button" data-vel="2">2×</button><button type="button" data-vel="4">4×</button>
+  <button type="button" data-cam>FOLLOW CAM</button><button type="button" data-tieni>★ SAVE</button>
+</div>
+<!-- (16/12) la modalità foto (foto.js): velo con vignetta, grana e barra dei filtri -->
+<div id="foto-velo" hidden aria-hidden="true"></div>
+<canvas id="foto-grana" width="320" height="180" hidden aria-hidden="true"></canvas>
+<div id="foto-barra" hidden>
+  <p id="foto-avviso" role="status">DRAG TO ORBIT · PINCH OR WHEEL TO ZOOM</p>
+  <div class="foto-riga">
+    <button type="button" data-filtro="nessuno">NONE</button><button type="button" data-filtro="seppia">SEPIA</button><button type="button" data-filtro="bn">B&amp;W</button><button type="button" data-filtro="colore">COLOR</button><button type="button" data-filtro="sbiadito">FADED</button>
+    <button type="button" data-salva class="primo">SAVE</button><button type="button" data-esci>DONE</button>
+  </div>
+</div>
+<div id="killcam" hidden aria-hidden="true">
+  <i class="ep-banda su"></i><i class="ep-banda giu"></i>
+  <p id="kc-testo"></p>
+</div>
+<!-- (16/12) i filmati d'inizio operazione (filmati.js): bande del cinema, la mappa con la rotta, la radio a macchina da scrivere -->
+<div id="filmato" hidden aria-hidden="true">
+  <i class="ep-banda su"></i><i class="ep-banda giu"></i>
+  <div id="fl-mappa" class="fl-mappa">
+    <div class="fl-testa"><div id="fl-titolo"></div><p id="fl-data"></p></div>
+    <div class="fm-carta"></div>
+  </div>
+  <p id="fl-radio" class="fl-radio" hidden><b></b><span></span></p>
+  <button type="button" id="fl-salta" class="fl-salta">SKIP</button>
+</div>
+<div id="ruota" hidden>Turn your phone sideways for a wider view</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,744 @@
+{
+ "quando": "2026-12-16T11:59:11.813Z",
+ "commit": "0ed4492+modifiche",
+ "url": "http://127.0.0.1:5180/",
+ "parametri": "debug&scenario=1&meteo=sereno&ora=11&dpr=1",
+ "gpu": false,
+ "budget": {
+  "media": {
+   "triangoli": 250000,
+   "chiamate": 150,
+   "particelle": 1500
+  },
+  "alta": {
+   "triangoli": 450000,
+   "chiamate": 220,
+   "particelle": 4000
+  }
+ },
+ "formati": {
+  "telefono": {
+   "schermo": "390x844",
+   "q": "media",
+   "scene": {
+    "dogfight": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 113803,
+      "mediana": 113797
+     },
+     "chiamate": {
+      "picco": 81,
+      "mediana": 81
+     },
+     "particelle": {
+      "picco": 57
+     },
+     "memoria": {
+      "textureMB": 137.1,
+      "immaginiMB": 11.8,
+      "bufferMB": 15.4,
+      "totaleMB": 164.2,
+      "geometrie": 88,
+      "texture": 83,
+      "heapMB": 159.3
+     }
+    },
+    "eastern": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 129120,
+      "mediana": 129110
+     },
+     "chiamate": {
+      "picco": 134,
+      "mediana": 134
+     },
+     "particelle": {
+      "picco": 62
+     },
+     "memoria": {
+      "textureMB": 139.9,
+      "immaginiMB": 11.8,
+      "bufferMB": 16.5,
+      "totaleMB": 168.2,
+      "geometrie": 149,
+      "texture": 93,
+      "heapMB": 159.3
+     }
+    },
+    "flotta": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 65576,
+      "mediana": 65566
+     },
+     "chiamate": {
+      "picco": 52,
+      "mediana": 52
+     },
+     "particelle": {
+      "picco": 112
+     },
+     "memoria": {
+      "textureMB": 161.7,
+      "immaginiMB": 11.8,
+      "bufferMB": 18,
+      "totaleMB": 191.4,
+      "geometrie": 151,
+      "texture": 97,
+      "heapMB": 159.3
+     }
+    },
+    "trailer": {
+     "tratto": [
+      0,
+      36.2
+     ],
+     "fotogrammi": 442,
+     "triangoli": {
+      "picco": 220433,
+      "dove": "virata 14.083 s",
+      "mediana": 87213
+     },
+     "chiamate": {
+      "picco": 140,
+      "mediana": 64
+     },
+     "particelle": {
+      "picco": 1254
+     },
+     "memoria": {
+      "textureMB": 188.4,
+      "immaginiMB": 11.8,
+      "bufferMB": 27.5,
+      "totaleMB": 227.7,
+      "geometrie": 163,
+      "texture": 114,
+      "heapMB": 124.9
+     },
+     "inquadrature": {
+      "gancio": {
+       "da": 0.167,
+       "a": 0.833,
+       "fotogrammi": 46,
+       "triangoli": 170222,
+       "chiamate": 71,
+       "particelle": 714
+      },
+      "squadriglia": {
+       "da": 3.167,
+       "a": 6,
+       "fotogrammi": 35,
+       "triangoli": 180881,
+       "chiamate": 140,
+       "particelle": 76
+      },
+      "elica": {
+       "da": 6.083,
+       "a": 7.583,
+       "fotogrammi": 19,
+       "triangoli": 81721,
+       "chiamate": 66,
+       "particelle": 74
+      },
+      "pilota": {
+       "da": 7.667,
+       "a": 9.583,
+       "fotogrammi": 24,
+       "triangoli": 109566,
+       "chiamate": 79,
+       "particelle": 84
+      },
+      "cabina": {
+       "da": 9.667,
+       "a": 10.75,
+       "fotogrammi": 14,
+       "triangoli": 86411,
+       "chiamate": 58,
+       "particelle": 91
+      },
+      "rottura": {
+       "da": 10.833,
+       "a": 12,
+       "fotogrammi": 15,
+       "triangoli": 107352,
+       "chiamate": 71,
+       "particelle": 94
+      },
+      "dal sole": {
+       "da": 12.083,
+       "a": 14,
+       "fotogrammi": 24,
+       "triangoli": 100359,
+       "chiamate": 70,
+       "particelle": 174
+      },
+      "virata": {
+       "da": 14.083,
+       "a": 16,
+       "fotogrammi": 24,
+       "triangoli": 220433,
+       "chiamate": 104,
+       "particelle": 141
+      },
+      "mirino": {
+       "da": 16.083,
+       "a": 18,
+       "fotogrammi": 24,
+       "triangoli": 87855,
+       "chiamate": 65,
+       "particelle": 185
+      },
+      "colpito": {
+       "da": 18.083,
+       "a": 21,
+       "fotogrammi": 36,
+       "triangoli": 141745,
+       "chiamate": 84,
+       "particelle": 184
+      },
+      "in mare": {
+       "da": 21.083,
+       "a": 24,
+       "fotogrammi": 36,
+       "triangoli": 218746,
+       "chiamate": 136,
+       "particelle": 334
+      },
+      "flotta": {
+       "da": 24.083,
+       "a": 26,
+       "fotogrammi": 24,
+       "triangoli": 63123,
+       "chiamate": 57,
+       "particelle": 952
+      },
+      "contraerea": {
+       "da": 26.083,
+       "a": 27.667,
+       "fotogrammi": 20,
+       "triangoli": 79909,
+       "chiamate": 58,
+       "particelle": 851
+      },
+      "picchiata": {
+       "da": 27.75,
+       "a": 29.583,
+       "fotogrammi": 23,
+       "triangoli": 99515,
+       "chiamate": 77,
+       "particelle": 1254
+      },
+      "impatto": {
+       "da": 29.667,
+       "a": 32.5,
+       "fotogrammi": 35,
+       "triangoli": 91446,
+       "chiamate": 69,
+       "particelle": 1082
+      },
+      "titolo": {
+       "da": 32.583,
+       "a": 36,
+       "fotogrammi": 42,
+       "triangoli": 145915,
+       "chiamate": 83,
+       "particelle": 1022
+      },
+      "#-1": {
+       "da": 36.083,
+       "a": 36.083,
+       "fotogrammi": 1,
+       "triangoli": 102212,
+       "chiamate": 71,
+       "particelle": 751
+      }
+     }
+    }
+   }
+  },
+  "traverso": {
+   "schermo": "844x390",
+   "q": "media",
+   "scene": {
+    "dogfight": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 133084,
+      "mediana": 133080
+     },
+     "chiamate": {
+      "picco": 95,
+      "mediana": 95
+     },
+     "particelle": {
+      "picco": 60
+     },
+     "memoria": {
+      "textureMB": 145.3,
+      "immaginiMB": 11.8,
+      "bufferMB": 17.5,
+      "totaleMB": 174.5,
+      "geometrie": 101,
+      "texture": 89,
+      "heapMB": 149.7
+     }
+    },
+    "eastern": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 129452,
+      "mediana": 129428
+     },
+     "chiamate": {
+      "picco": 137,
+      "mediana": 137
+     },
+     "particelle": {
+      "picco": 65
+     },
+     "memoria": {
+      "textureMB": 154.6,
+      "immaginiMB": 11.8,
+      "bufferMB": 18.2,
+      "totaleMB": 184.6,
+      "geometrie": 155,
+      "texture": 95,
+      "heapMB": 159.3
+     }
+    },
+    "flotta": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 114898,
+      "mediana": 114872
+     },
+     "chiamate": {
+      "picco": 55,
+      "mediana": 55
+     },
+     "particelle": {
+      "picco": 107
+     },
+     "memoria": {
+      "textureMB": 168.8,
+      "immaginiMB": 11.8,
+      "bufferMB": 19.9,
+      "totaleMB": 200.5,
+      "geometrie": 158,
+      "texture": 97,
+      "heapMB": 159.3
+     }
+    },
+    "trailer": {
+     "tratto": [
+      0,
+      36.2
+     ],
+     "fotogrammi": 442,
+     "triangoli": {
+      "picco": 232698,
+      "dove": "squadriglia 5.5 s",
+      "mediana": 113060
+     },
+     "chiamate": {
+      "picco": 165,
+      "mediana": 69
+     },
+     "particelle": {
+      "picco": 1224
+     },
+     "memoria": {
+      "textureMB": 188.4,
+      "immaginiMB": 11.8,
+      "bufferMB": 27.5,
+      "totaleMB": 227.7,
+      "geometrie": 165,
+      "texture": 115,
+      "heapMB": 124.9
+     },
+     "inquadrature": {
+      "gancio": {
+       "da": 0.167,
+       "a": 0.833,
+       "fotogrammi": 46,
+       "triangoli": 196068,
+       "chiamate": 122,
+       "particelle": 699
+      },
+      "squadriglia": {
+       "da": 3.167,
+       "a": 6,
+       "fotogrammi": 35,
+       "triangoli": 232698,
+       "chiamate": 165,
+       "particelle": 72
+      },
+      "elica": {
+       "da": 6.083,
+       "a": 7.583,
+       "fotogrammi": 19,
+       "triangoli": 113379,
+       "chiamate": 71,
+       "particelle": 76
+      },
+      "pilota": {
+       "da": 7.667,
+       "a": 9.583,
+       "fotogrammi": 24,
+       "triangoli": 170548,
+       "chiamate": 112,
+       "particelle": 85
+      },
+      "cabina": {
+       "da": 9.667,
+       "a": 10.75,
+       "fotogrammi": 14,
+       "triangoli": 148161,
+       "chiamate": 77,
+       "particelle": 87
+      },
+      "rottura": {
+       "da": 10.833,
+       "a": 12,
+       "fotogrammi": 15,
+       "triangoli": 121686,
+       "chiamate": 83,
+       "particelle": 87
+      },
+      "dal sole": {
+       "da": 12.083,
+       "a": 14,
+       "fotogrammi": 24,
+       "triangoli": 168645,
+       "chiamate": 108,
+       "particelle": 167
+      },
+      "virata": {
+       "da": 14.083,
+       "a": 16,
+       "fotogrammi": 24,
+       "triangoli": 152468,
+       "chiamate": 88,
+       "particelle": 147
+      },
+      "mirino": {
+       "da": 16.083,
+       "a": 18,
+       "fotogrammi": 24,
+       "triangoli": 82200,
+       "chiamate": 62,
+       "particelle": 178
+      },
+      "colpito": {
+       "da": 18.083,
+       "a": 21,
+       "fotogrammi": 36,
+       "triangoli": 158532,
+       "chiamate": 120,
+       "particelle": 177
+      },
+      "in mare": {
+       "da": 21.083,
+       "a": 24,
+       "fotogrammi": 36,
+       "triangoli": 215601,
+       "chiamate": 147,
+       "particelle": 331
+      },
+      "flotta": {
+       "da": 24.083,
+       "a": 26,
+       "fotogrammi": 24,
+       "triangoli": 71319,
+       "chiamate": 58,
+       "particelle": 939
+      },
+      "contraerea": {
+       "da": 26.083,
+       "a": 27.667,
+       "fotogrammi": 20,
+       "triangoli": 80817,
+       "chiamate": 62,
+       "particelle": 844
+      },
+      "picchiata": {
+       "da": 27.75,
+       "a": 29.583,
+       "fotogrammi": 23,
+       "triangoli": 126168,
+       "chiamate": 86,
+       "particelle": 1224
+      },
+      "impatto": {
+       "da": 29.667,
+       "a": 32.5,
+       "fotogrammi": 35,
+       "triangoli": 97624,
+       "chiamate": 72,
+       "particelle": 1147
+      },
+      "titolo": {
+       "da": 32.583,
+       "a": 36,
+       "fotogrammi": 42,
+       "triangoli": 231915,
+       "chiamate": 144,
+       "particelle": 1013
+      },
+      "#-1": {
+       "da": 36.083,
+       "a": 36.083,
+       "fotogrammi": 1,
+       "triangoli": 185498,
+       "chiamate": 130,
+       "particelle": 720
+      }
+     }
+    }
+   }
+  },
+  "pc": {
+   "schermo": "1280x720",
+   "q": "alta",
+   "scene": {
+    "dogfight": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 167489,
+      "mediana": 167307
+     },
+     "chiamate": {
+      "picco": 96,
+      "mediana": 94
+     },
+     "particelle": {
+      "picco": 68
+     },
+     "memoria": {
+      "textureMB": 270.6,
+      "immaginiMB": 69.3,
+      "bufferMB": 26.5,
+      "totaleMB": 366.4,
+      "geometrie": 101,
+      "texture": 86,
+      "heapMB": 159.3
+     }
+    },
+    "eastern": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 219832,
+      "mediana": 219818
+     },
+     "chiamate": {
+      "picco": 150,
+      "mediana": 150
+     },
+     "particelle": {
+      "picco": 60
+     },
+     "memoria": {
+      "textureMB": 320.5,
+      "immaginiMB": 69.3,
+      "bufferMB": 27.4,
+      "totaleMB": 417.2,
+      "geometrie": 155,
+      "texture": 94,
+      "heapMB": 159.3
+     }
+    },
+    "flotta": {
+     "fotogrammi": 25,
+     "triangoli": {
+      "picco": 109294,
+      "mediana": 109280
+     },
+     "chiamate": {
+      "picco": 55,
+      "mediana": 55
+     },
+     "particelle": {
+      "picco": 121
+     },
+     "memoria": {
+      "textureMB": 345.4,
+      "immaginiMB": 69.3,
+      "bufferMB": 29.1,
+      "totaleMB": 443.8,
+      "geometrie": 158,
+      "texture": 97,
+      "heapMB": 159.3
+     }
+    },
+    "trailer": {
+     "tratto": [
+      0,
+      36.2
+     ],
+     "fotogrammi": 436,
+     "triangoli": {
+      "picco": 402906,
+      "dove": "titolo 33.083 s",
+      "mediana": 201072
+     },
+     "chiamate": {
+      "picco": 167,
+      "mediana": 75
+     },
+     "particelle": {
+      "picco": 1419
+     },
+     "memoria": {
+      "textureMB": 382.8,
+      "immaginiMB": 69.3,
+      "bufferMB": 41.6,
+      "totaleMB": 493.7,
+      "geometrie": 168,
+      "texture": 113,
+      "heapMB": 132.6
+     },
+     "inquadrature": {
+      "gancio": {
+       "da": 0.167,
+       "a": 0.333,
+       "fotogrammi": 40,
+       "triangoli": 314794,
+       "chiamate": 125,
+       "particelle": 895
+      },
+      "squadriglia": {
+       "da": 3.167,
+       "a": 6,
+       "fotogrammi": 35,
+       "triangoli": 329377,
+       "chiamate": 160,
+       "particelle": 73
+      },
+      "elica": {
+       "da": 6.083,
+       "a": 7.583,
+       "fotogrammi": 19,
+       "triangoli": 207175,
+       "chiamate": 76,
+       "particelle": 73
+      },
+      "pilota": {
+       "da": 7.667,
+       "a": 9.583,
+       "fotogrammi": 24,
+       "triangoli": 212687,
+       "chiamate": 111,
+       "particelle": 79
+      },
+      "cabina": {
+       "da": 9.667,
+       "a": 10.75,
+       "fotogrammi": 14,
+       "triangoli": 233449,
+       "chiamate": 77,
+       "particelle": 81
+      },
+      "rottura": {
+       "da": 10.833,
+       "a": 12,
+       "fotogrammi": 15,
+       "triangoli": 222739,
+       "chiamate": 76,
+       "particelle": 85
+      },
+      "dal sole": {
+       "da": 12.083,
+       "a": 14,
+       "fotogrammi": 24,
+       "triangoli": 228679,
+       "chiamate": 97,
+       "particelle": 138
+      },
+      "virata": {
+       "da": 14.083,
+       "a": 16,
+       "fotogrammi": 24,
+       "triangoli": 255436,
+       "chiamate": 92,
+       "particelle": 143
+      },
+      "mirino": {
+       "da": 16.083,
+       "a": 18,
+       "fotogrammi": 24,
+       "triangoli": 181339,
+       "chiamate": 69,
+       "particelle": 174
+      },
+      "colpito": {
+       "da": 18.083,
+       "a": 21,
+       "fotogrammi": 36,
+       "triangoli": 240290,
+       "chiamate": 105,
+       "particelle": 173
+      },
+      "in mare": {
+       "da": 21.083,
+       "a": 24,
+       "fotogrammi": 36,
+       "triangoli": 387583,
+       "chiamate": 158,
+       "particelle": 333
+      },
+      "flotta": {
+       "da": 24.083,
+       "a": 26,
+       "fotogrammi": 24,
+       "triangoli": 188322,
+       "chiamate": 72,
+       "particelle": 944
+      },
+      "contraerea": {
+       "da": 26.083,
+       "a": 27.667,
+       "fotogrammi": 20,
+       "triangoli": 198912,
+       "chiamate": 75,
+       "particelle": 919
+      },
+      "picchiata": {
+       "da": 27.75,
+       "a": 29.583,
+       "fotogrammi": 23,
+       "triangoli": 209678,
+       "chiamate": 87,
+       "particelle": 1304
+      },
+      "impatto": {
+       "da": 29.667,
+       "a": 32.5,
+       "fotogrammi": 35,
+       "triangoli": 189292,
+       "chiamate": 87,
+       "particelle": 1419
+      },
+      "titolo": {
+       "da": 32.583,
+       "a": 36,
+       "fotogrammi": 42,
+       "triangoli": 402906,
+       "chiamate": 167,
+       "particelle": 1225
+      },
+      "#-1": {
+       "da": 36.083,
+       "a": 36.083,
+       "fotogrammi": 1,
+       "triangoli": 334717,
+       "chiamate": 128,
+       "particelle": 933
+      }
+     }
+    }
+   }
+  }
+ }
+}

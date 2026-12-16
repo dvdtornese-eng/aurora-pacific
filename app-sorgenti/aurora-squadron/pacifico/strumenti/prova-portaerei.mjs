@@ -1,0 +1,120 @@
+// Prova della portaerei americana (regole 36), senza browser:
+//   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-portaerei.mjs
+// Un pilota automatico a copione fa avvicinamenti al ponte angolato (pista 4): il carrello esce da solo, il segnalatore (LSO) parla,
+// il tocco sul ponte, il cavo d'arresto ferma l'aereo in pochi metri, il riarmo dopo 5 s, la catapulta e il decollo dalla prua, il
+// bolter (tocco oltre l'ultimo cavo: si riparte), lo schianto contro la poppa troppo bassi, e lo stesso volo due volte, stessa impronta.
+// Esce con codice 1 se un controllo fallisce.
+import { nuovaPartita, passo, improntaStato, TASTO } from '../src/sim/volo.js';
+import { PISTA } from '../src/sim/pista.js';
+import { quotaSuolo, PORTAEREI } from '../src/sim/mondo.js';
+import { AEREI } from '../src/sim/aerei-dati.js';
+import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
+
+const RUOTE = AEREI.p51.ruote;
+let errori = 0;
+const ok = (cond, msg) => { if (!cond) { console.error('  MALE: ' + msg); errori++; } else console.log('  ok: ' + msg); };
+const pista = s => { const p = s.terreno.piste[4], dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.sqrt(dx * dx + dz * dz); return { p, L, ux: dx / L, uz: dz / L }; };
+function metti(s, x, y, z, ux, uz, vel) {
+  const a = atan2(-ux, -uz);
+  s.pos = [x, y, z]; s.q = [cos(a / 2), 0, sen(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [ux, 0, uz]; s.vel = vel; s.invulnerabileFino = 1e9;
+}
+const vai = (s, cmd) => { s.eventi.length = 0; passo(s, cmd); return s.eventi.slice(); };
+// avvicinamento: pendenza tan verso un punto di tocco `oltre` metri dopo il bordo di poppa, quota rispetto al PONTE
+function avvicina(s, g0, pend, oltre) {
+  const g = pista(s);   // (regole 38) la nave gira: la pista si rilegge a ogni passo
+  const d = (g.p.ax - s.pos[0]) * g.ux + (g.p.az - s.pos[2]) * g.uz;
+  const lat = -(s.pos[0] - g.p.ax) * g.uz + (s.pos[2] - g.p.az) * g.ux;
+  const hc = s.pos[1] - (g.p.quota + RUOTE);
+  // sul ponte non si richiama: si tiene la linea fino al tocco (a 60 m/s sono 3,7 m/s di discesa, sotto i 6 dei tocchi duri)
+  const voluta = clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
+  // rotta voluta: verso la linea (lat positivo = a sinistra: serve rotta positiva), poi lo stick segue l'errore di rotta
+  const rot = (s.dir[0] * g.uz - s.dir[2] * g.ux), voluta2 = clamp(0.004 * lat, -0.12, 0.12);
+  return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
+}
+function parti(dist, lat, oltre) {
+  const s = nuovaPartita(1), g = pista(s);
+  metti(s, g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat, g.ux, g.uz, 62);
+  s.salute = 40;
+  return { s, g };
+}
+
+console.log('1. il ponte è solido e la pista angolata sta sul ponte');
+{
+  const s = nuovaPartita(1), g = pista(s), m = s.terreno;
+  const cx = (g.p.ax + g.p.bx) / 2, cz = (g.p.az + g.p.bz) / 2;
+  ok(Math.abs(quotaSuolo(m, cx, cz) - PORTAEREI.quota) < 0.01, `a metà pista il suolo è a ${PORTAEREI.quota} m`);
+  ok(quotaSuolo(m, PORTAEREI.x - 300, PORTAEREI.z) < 0, 'fuori dalla nave è mare');
+  ok(s.terreno.piste.length === 5 && g.p.ponte === 1 && g.p.amica, 'cinque piste, la quinta è il ponte e è amica');
+  ok(g.L > 170 && g.L < 200, `la pista è lunga ${g.L.toFixed(0)} m`);
+  // (regole 38) la nave naviga: dopo 60 s è più in là, di circa 9 m/s, e la pista del ponte l'ha seguita
+  const x0 = PORTAEREI.x, z0 = PORTAEREI.z, a0 = [g.p.ax, g.p.az];
+  for (let i = 0; i < 3600; i++) passo(s, { sx: 0, sy: 0, b: 0 });
+  const dn = Math.hypot(PORTAEREI.x - x0, PORTAEREI.z - z0), dp = Math.hypot(g.p.ax - a0[0], g.p.az - a0[1]);
+  ok(dn > 450 && dn < 560, `la nave dopo 60 s ha fatto ${dn.toFixed(0)} m`);
+  ok(Math.abs(dn - dp) < 130, 'la pista del ponte segue la nave');
+}
+
+function appontaggio(nome, oltre, opzioni = {}) {
+  console.log(`2. appontaggio (${nome}), punto di tocco a ${oltre} m dal bordo`);
+  const { s, g } = parti(1400, opzioni.lat || 0, oltre);
+  const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0;
+  for (let i = 0; i < 4500; i++) {
+    const c = s.rulla ? { sx: 0, sy: 0, b: opzioni.turbo && s.vel > 5 ? TASTO.TURBO : 0 } : avvicina(s, g, 0.0612, oltre);
+    const ev = vai(s, c); for (const e of ev) tutti.push(e);
+    if (ev.includes('atterra') || ev.includes('atterraggioDuro')) toccato = i;
+    if (ev.includes('cavo')) { cavoPasso = i; { const h = pista(s); xCavo = (s.pos[0] - h.p.ax) * h.ux + (s.pos[2] - h.p.az) * h.uz; } vCavo = s.vel; }
+    if (s.rulla && s.vel === 0 && fermo < 0) fermo = i;
+    if (ev.includes('schianto') || ev.includes('riarmato') || (opzioni.fermaA && toccato >= 0 && i - toccato > opzioni.fermaA)) break;
+  }
+  return { s, g, tutti, toccato, cavoPasso, fermo, xCavo, vCavo };
+}
+
+{
+  const r = appontaggio('al cavo 3', 66);
+  const { s, tutti } = r, g = pista(s);
+  ok(tutti.includes('carrello'), 'il carrello esce da solo sulla linea del ponte');
+  ok(tutti.includes('lsoVista'), 'il segnalatore dice «Roger ball» alla prima vista');
+  ok(tutti.includes('lsoTaglia'), 'il segnalatore dice «Cut» sul bordo di poppa');
+  ok(r.toccato >= 0 && !tutti.includes('schianto'), `tocco sul ponte senza schianto (eventi: ${[...new Set(tutti)].join(' ')})`);
+  ok(tutti.includes('cavo'), 'il gancio prende un cavo');
+  const sul = (s.pos[0] - g.p.ax) * g.ux + (s.pos[2] - g.p.az) * g.uz;
+  ok(s.rulla === 1 && s.vel < 1, `l'aereo si ferma sul ponte (vel ${s.vel.toFixed(1)})`);
+  ok(r.vCavo > 35, `il cavo lo prende a ${r.vCavo.toFixed(0)} m/s`);
+  ok(sul < g.L - 20 && sul > 20, `fermo a ${sul.toFixed(0)} m dal bordo, la pista è lunga ${g.L.toFixed(0)} m`);
+  ok(tutti.includes('riarmato'), 'dopo 5 s fermo sul ponte: riarmato e col pieno');
+  ok(s.atterraggi === 1 && s.atterraggiNemici === 0, 'conta come atterraggio sulla pista nostra');
+  // la catapulta e il decollo dalla prua
+  const ev2 = [];
+  let staccato = false, vmax = 0, cata = false;
+  for (let i = 0; i < 1200 && !s.schianti; i++) {
+    const ev = vai(s, { sx: 0, sy: s.vel >= PISTA.velStacco ? 60 : 0, b: TASTO.TURBO }); for (const e of ev) ev2.push(e);
+    vmax = Math.max(vmax, s.vel);
+    if (ev.includes('catapulta')) cata = true;
+    if (ev.includes('decollo')) staccato = true;
+    if (!s.rulla && s.pos[1] - quotaSuolo(s.terreno, s.pos[0], s.pos[2]) > 30) break;
+  }
+  ok(cata, 'la catapulta lancia da fermi');
+  ok(staccato && !s.rulla, `decollo dal ponte (vel max ${vmax.toFixed(0)} m/s)`);
+  ok(s.pos[1] > 20 && s.vel > 40 && !ev2.includes('schianto'), `vola via dalla prua, quota ${s.pos[1].toFixed(0)} m, ${s.vel.toFixed(0)} m/s, senza schianto`);
+}
+{
+  const r = appontaggio('lungo, oltre i cavi', 135, { turbo: true, fermaA: 400 });
+  console.log('   eventi:', [...new Set(r.tutti)].join(' '));
+  ok(r.tutti.includes('bolter'), 'tocco oltre l\'ultimo cavo: bolter');
+  ok(!r.tutti.includes('cavo'), 'nessun cavo preso');
+}
+{
+  console.log('3. troppo basso: contro la poppa');
+  const { s, g } = parti(160, 0, 66);
+  s.pos[1] = 12;   // sotto il ponte (25,5)
+  const tutti = [];
+  for (let i = 0; i < 1500 && !s.schianti; i++) for (const e of vai(s, avvicina(s, g, 0.0612, 66))) tutti.push(e);
+  ok(s.schianti >= 1 || tutti.includes('schianto'), 'a 12 m si va a sbattere contro lo scafo (schianto)');
+}
+{
+  console.log('4. lo stesso volo due volte dà la stessa impronta');
+  const f = () => { const { s, g } = parti(1400, 0, 66); for (let i = 0; i < 1800; i++) vai(s, s.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(s, g, 0.0612, 66)); return improntaStato(s); };
+  ok(f() === f(), 'impronta uguale');
+}
+if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
+console.log('tutto ok');
