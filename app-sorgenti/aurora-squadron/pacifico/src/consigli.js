@@ -5,7 +5,7 @@
 
 const VOLI_MAX = 1;   // si mostrano solo finché il pilota ha al più un volo alle spalle
 const TESTI = {
-  sterzo: { tocco: 'DRAG YOUR THUMB ANYWHERE TO STEER', mouse: 'MOVE THE MOUSE TO STEER', tastiera: 'ARROW KEYS OR WASD TO STEER', gamepad: 'LEFT STICK TO STEER' },
+  sterzo: { tocco: 'DRAG YOUR THUMB ON THE LEFT HALF OF THE SCREEN TO STEER', mouse: 'MOVE THE MOUSE TO STEER', tastiera: 'ARROW KEYS OR WASD TO STEER', gamepad: 'LEFT STICK TO STEER' },
   punta: { tocco: 'TURN TOWARD THE RED MARKER', mouse: 'TURN TOWARD THE RED MARKER', tastiera: 'TURN TOWARD THE RED MARKER', gamepad: 'TURN TOWARD THE RED MARKER' },
   fuoco: { tocco: 'KEEP THE ZERO IN THE RING · HOLD FIRE', mouse: 'KEEP THE ZERO IN THE RING · HOLD CLICK', tastiera: 'KEEP THE ZERO IN THE RING · HOLD SPACE', gamepad: 'KEEP THE ZERO IN THE RING · HOLD FIRE' },
 };

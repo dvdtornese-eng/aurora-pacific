@@ -222,7 +222,7 @@ export default {
   'Performance info': 'Info prestazioni',
   'build, frames per second and sharpness, top left in flight; switches off when you close the game': 'versione, fotogrammi al secondo e nitidezza, in alto a sinistra in volo; si spegne quando chiudi il gioco',
   'Intro': 'Intro',
-  'the 15-second trailer, made in the game engine': 'il trailer di 15 secondi, fatto col motore del gioco',
+  'the full 36-second trailer, made in the game engine (at start-up a 12-second cut plays)': "il trailer intero di 36 secondi, fatto col motore del gioco (all'avvio ne parte una versione di 12 secondi)",
   'WATCH INTRO': 'VEDI INTRO',
   'Master volume': 'Volume generale',
   'everything the game plays': 'tutto ciò che suona nel gioco',
