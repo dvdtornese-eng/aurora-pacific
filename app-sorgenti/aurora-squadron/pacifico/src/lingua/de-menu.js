@@ -1,6 +1,10 @@
 // Dizionario inglese → tedesco (menu). Stesse chiavi di it-menu.js; `{}` = pezzo variabile.
 // Qui: i fogli del menu (briefing, hangar, pilota, campagna, carico, scuola, sopravvivenza, accesso), il debriefing e i messaggi di main.js.
 export default {
+  "DAILY CHALLENGE {}": "TAGESHERAUSFORDERUNG {}",
+  ": the same world for every pilot today. You have not flown it yet today.": ": heute dieselbe Welt für alle Piloten. Du bist sie heute noch nicht geflogen.",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} run).": ": heute dieselbe Welt für alle Piloten. Dein Bestes heute: {} Punkte, Welle {} ({} Runde).",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} runs).": ": heute dieselbe Welt für alle Piloten. Dein Bestes heute: {} Punkte, Welle {} ({} Runden).",
   "FRONT MAP · {}/10 ISLANDS HELD": "FRONTKARTE · {}/10 INSELN",
   "FRONT MAP": "FRONTKARTE",
   "SQUADRON · {}": "STAFFEL · {}",

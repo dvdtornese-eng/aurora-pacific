@@ -1,6 +1,10 @@
 // Dizionario inglese → italiano (menu). Chiave = frase inglese com'è nel codice; `{}` = pezzo variabile.
 // Qui: i fogli del menu (briefing, hangar, pilota, campagna, carico, scuola, sopravvivenza, accesso), il debriefing e i messaggi di main.js.
 export default {
+  "DAILY CHALLENGE {}": "SFIDA DEL GIORNO {}",
+  ": the same world for every pilot today. You have not flown it yet today.": ": lo stesso mondo per ogni pilota, oggi. Oggi non l'hai ancora volata.",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} run).": ": lo stesso mondo per ogni pilota, oggi. Il tuo meglio oggi: {} punti, ondata {} ({} partita).",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} runs).": ": lo stesso mondo per ogni pilota, oggi. Il tuo meglio oggi: {} punti, ondata {} ({} partite).",
   "FRONT MAP · {}/10 ISLANDS HELD": "MAPPA FRONTE · {}/10 ISOLE",
   "FRONT MAP": "MAPPA FRONTE",
   "SQUADRON · {}": "SQUADRIGLIA · {}",

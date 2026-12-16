@@ -1,6 +1,10 @@
 // Diccionario inglés → español (menú). Mismas claves que it-menu.js; `{}` = pieza variable.
 // Aquí: las hojas del menú (briefing, hangar, piloto, campaña, carga, escuela, supervivencia, acceso), el debriefing y los mensajes de main.js.
 export default {
+  "DAILY CHALLENGE {}": "DESAFÍO DIARIO {}",
+  ": the same world for every pilot today. You have not flown it yet today.": ": el mismo mundo para todos los pilotos hoy. Hoy aún no la has volado.",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} run).": ": el mismo mundo para todos los pilotos hoy. Tu mejor marca hoy: {} puntos, oleada {} ({} partida).",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} runs).": ": el mismo mundo para todos los pilotos hoy. Tu mejor marca hoy: {} puntos, oleada {} ({} partidas).",
   "FRONT MAP · {}/10 ISLANDS HELD": "MAPA FRENTE · {}/10 ISLAS",
   "FRONT MAP": "MAPA FRENTE",
   "SQUADRON · {}": "ESCUADRÓN · {}",
