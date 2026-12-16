@@ -269,10 +269,12 @@ void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) {
   }
 }`;
 // (16/12) l'aria che trema sopra i fuochi: fino a 4 punti caldi (x, y in schermo 0..1, raggio in altezza di schermo, forza),
-// l'immagine sopra ognuno si sposta di poco con un'onda che sale. Solo mainUv: nessuna lettura in più. n = 0: niente
+// l'immagine sopra ognuno si sposta di poco con un'onda che sale. Rilegge la scena spostata, come le gocce (spostare le
+// coordinate di tutto il passaggio non può stare con la mescola SMAA). n = 0: niente
 const GLSL_CALORE = `
 uniform vec4 fonti[4]; uniform float n; uniform float tempo; uniform float asp;
-void mainUv(inout vec2 uv) {
+void mainImage(const in vec4 c, const in vec2 uv, out vec4 esce) {
+  esce = c;
   if (n < 0.5) return;
   vec2 o = vec2(0.0);
   for (int i = 0; i < 4; i++) {
@@ -284,9 +286,8 @@ void mainUv(inout vec2 uv) {
     float fase = uv.y * 70.0 - tempo * 7.0 + f.x * 31.0;
     o += vec2(sin(fase) + 0.5 * sin(fase * 2.3 + 1.7), 0.35 * cos(fase * 1.3)) * w * 0.0045;
   }
-  uv += o;
-}
-void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) { o = c; }`;
+  if (dot(o, o) > 1e-8) esce = vec4(min(texture2D(inputBuffer, uv + o).rgb, vec3(1.0)), c.a);
+}`;
 function effettoCalore() {
   const u = { fonti: new THREE.Uniform(Array.from({ length: 4 }, () => new THREE.Vector4())), n: new THREE.Uniform(0), tempo: new THREE.Uniform(0), asp: new THREE.Uniform(1.78) };
   return { effetto: new Effect('calore', GLSL_CALORE, { uniforms: new Map(Object.entries(u)) }), u };
