@@ -37,7 +37,7 @@ import { CIELO } from './apertura/copione.js';
 import { creaMenu } from './menu.js';
 import { missioniDi, assegnaSquadra } from './carriera.js';
 import { cognome as cognomeCompagno, nomeCompleto as nomeCompagno } from './squadriglia.js';
-import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva } from './carriera.js';
+import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva, giornoSfida, semeDelGiorno } from './carriera.js';
 import { avviaSincro, quandoSincro, statoSincro } from './sincro.js';
 import { MISSIONE, righeMissione, punteggioSurv } from './sim/missioni.js';
 import { NOMI_ORDINE } from './sim/gregari.js';
@@ -124,7 +124,7 @@ const menu = creaMenu({
   padUsato: () => { comandi.stato.dispositivo = 'gamepad'; },
   musica: () => cambiaMusica(),   // il tasto M a foglio aperto (il foglio si tiene tutti i tasti)
   // (6/12) la campagna: FLY MISSION (briefing), RETRY e NEXT MISSION (debriefing) partono da qui; si può solo col via acceso
-  vola: id => vaiMissione(id),
+  vola: (id, sfida) => vaiMissione(id, sfida),
   // (C, W11) il foglio EARN YOUR WINGS (menu.js): una lezione dal via
   scuola: id => vaiScuola(id),
   pronto: () => pronto,
@@ -796,6 +796,9 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   confronto = replay ? replay.impronta : null;
   // il primo volo usa lo scenario già in vista dal menu, i successivi passano al prossimo
   if (!replay && partita.passo > 0) semeOra = prossimoSeme();
+  const sfida = !replay && !lezione && missione && MISSIONE[missione] && MISSIONE[missione].sopravvivenza ? sfidaProssima : '';
+  sfidaProssima = '';
+  if (sfida) semeOra = semeDelGiorno(sfida, NS * NT);   // la sfida del giorno: il mondo è quello della data
   const seme = replay ? replay.seme : semeOra;
   // la missione e l'aereo: dal registro per il replay (i voli di prima non li scrivono: nessuna missione, il P-51D),
   // altrimenti quella chiesta e l'aereo scelto nell'hangar (carriera.js)
@@ -813,6 +816,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   const giaPronta = prossima && !replay && !corrente && !scuolaCorrente && prossima.seme === seme && prossima.modalita === mod && prossima.aereo === aereo && prossima.passo === 0 &&
     prossima.carico === armamento.carico && prossima.nastro === armamento.nastro && prossima.pilota === armamento.pilota;
   partita = giaPronta ? prossima : nuovaPartita(seme, mod, { missione: corrente, aereo, scuola: scuolaCorrente, ...armamento });
+  if (sfida) partita.sfidaGiorno = sfida;   // fuori dall'impronta: serve solo alla carriera e al debriefing
   prossima = null;
   // (16/12) i compagni di squadriglia: nome e carriera ai gregari del volo (non nei replay né nella scuola); la radio li chiama per nome
   partita.squadra = !replay && !scuolaCorrente && partita.nGregari ? assegnaSquadra(partita.nGregari) : [];
@@ -1017,8 +1021,11 @@ function vai(missione = modo === 'pausa' ? corrente : null) {
   if (!telefono) prendiCloche();   // mouse e touchpad: il puntatore resta nel gioco da subito (anche senza sparare)
 }
 // (6/12) una missione della campagna (dal briefing o dal debriefing): stesso via, sempre nell'arena
-function vaiMissione(id) {
+// (16/12) sfidaProssima: la sfida del giorno della SOPRAVVIVENZA: il mondo viene dalla data (UTC), uguale per tutti
+let sfidaProssima = '';
+function vaiMissione(id, sfida = false) {
   if (!MISSIONE[id]) return;
+  sfidaProssima = sfida && MISSIONE[id].sopravvivenza ? giornoSfida() : '';
   if (pronto && vuoleFilmato(id)) { avviaFilmato(MISSIONE[id].operazione, () => vai(id)); return; }
   vai(id);
 }

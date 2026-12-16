@@ -46,7 +46,7 @@ const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' +
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 
 
-async function giro(nome, W, H, tocco) {
+async function giro(nome, W, H, tocco, giorno = false) {
   console.log(`--- ${nome}`);
   carrieraServita = carrieraDi('p51');
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
@@ -64,9 +64,16 @@ async function giro(nome, W, H, tocco) {
   await p.waitForSelector('#surv-via');
   await p.screenshot({ path: `${OUT}/${nome}-1-foglio.png` });
   ok('il foglio SURVIVAL si apre con START', !!(await p.$('#surv-via:not([disabled])')));
-  await p.click('#surv-via');
+  ok('il foglio ha la sfida del giorno', !!(await p.$('#surv-giorno:not([disabled])')));
+  await p.click(giorno ? '#surv-giorno' : '#surv-via');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
   ok('si vola la sopravvivenza', await p.evaluate(() => window.__volo.corrente() === 'survival'));
+  if (giorno) {
+    // il seme viene dalla data (UTC): stesso hash di carriera.js, 12 mondi
+    const atteso = (() => { const d = new Date().toISOString().slice(0, 10); let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d.charCodeAt(i), 16777619) >>> 0; return [d, (h % 12) + 1]; })();
+    const dato = await p.evaluate(() => { const s = window.__volo.partita(); return [s.sfidaGiorno, s.seme]; });
+    ok('la sfida del giorno ha il mondo della data', dato[0] === atteso[0] && dato[1] === atteso[1], JSON.stringify([dato, atteso]));
+  } else ok('il volo normale non è una sfida', await p.evaluate(() => !window.__volo.partita().sfidaGiorno));
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; });
   await p.waitForFunction(() => window.__volo.partita().mis.onda >= 1, null, { timeout: 60000 });
@@ -103,12 +110,19 @@ async function giro(nome, W, H, tocco) {
   const deb = await p.evaluate(() => document.getElementById('debriefing-foglio').innerText.slice(0, 300));
   console.log('  debriefing:', deb.replace(/\n/g, ' | '));
   ok('il debriefing mostra SURVIVAL OVER e la classifica', /SURVIVAL OVER/.test(deb) && /TOP 10/.test(deb));
+  ok('il debriefing ha le statistiche e CONDIVIDI', /SHIPS SUNK/.test(deb + await p.evaluate(() => document.getElementById('debriefing-foglio').innerText)) && !!(await p.$('#d-condividi')));
+  await p.evaluate(() => { navigator.clipboard.writeText = async t => { window.__copiato = t; }; });
+  await p.click('#d-condividi');
+  await p.waitForTimeout(400);
+  const cop = await p.evaluate(() => window.__copiato || document.getElementById('d-condividi-esito').textContent);
+  console.log('  condiviso:', cop);
+  ok('SHARE SCORE dà il testo col punteggio', /SURVIVAL/.test(cop) && /points/.test(cop) && (!giorno || /DAILY/.test(cop)));
   const c = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora-pacifico:carriera')).sopravvivenza);
   console.log('  carriera.sopravvivenza', JSON.stringify(c));
-  ok('la carriera ha il record e la classifica', c && c.partite === 1 && c.top.length === 1);
+  ok('la carriera ha il record e la classifica', c && c.partite === 1 && c.top.length === 1 && !!c.top[0].n && !!c.top[0].a && (!giorno || (c.top[0].g && c.giorno.p === c.top[0].p)));
   await ctx.close();
 }
-await giro('pc-1280x720', 1280, 720, false);
+await giro('pc-1280x720', 1280, 720, false, true);
 await giro('telefono-844x390', 844, 390, true);
 await b.close(); srv.close();
 console.log(errori ? `${errori} errori` : 'tutto bene');

@@ -1326,7 +1326,7 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 @media (prefers-reduced-motion:reduce){.fl-mappa,#filmato .ep-banda{transition-duration:.01s}.fm-onda{animation:none}}
 /* (16/12) la classifica locale della SOPRAVVIVENZA (menu.js: foglio SURVIVAL, libretto, debriefing) */
 .surv-top{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:4px}
-.surv-top li{display:grid;grid-template-columns:2em 1fr auto;align-items:baseline;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(255,255,255,.04)}
+.surv-top li{display:grid;grid-template-columns:2em auto 1fr auto;align-items:baseline;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(255,255,255,.04)}
 .surv-top li b{opacity:.65;font-variant-numeric:tabular-nums}
 .surv-top li span{font-weight:700;font-variant-numeric:tabular-nums}
 .surv-top li small{opacity:.7}
@@ -1358,3 +1358,6 @@ body.taglio #taglio{opacity:1}
 #rp-momento[hidden]{display:none}
 #replay-barra{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);border-radius:18px}
 #replay-barra button,#rp-momento{white-space:nowrap}
+
+.surv-top li cite{font-style:normal;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.surv-top li{grid-template-columns:2em auto 1fr;}.surv-top li small{grid-column:2 / -1}}
