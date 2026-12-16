@@ -68,8 +68,9 @@ export function creaTraffico({ giap = false } = {}) {
     posa(a, P3[0] + R * (-uX * sn + lX * (1 - cs)), P3[1] + R * (-uZ * sn + lZ * (1 - cs)), quotaSu(H)[0] + 35 * k * fine,
       -uX * cs + lX * sn, -uZ * cs + lZ * sn, 0, -banc * Math.min(1, f / 0.4, (2 * Math.PI - f) / 0.4));
   }
-  function aria(a, l) {
-    const [h, pen] = quotaSu(l);
+  function aria(a, l, ex = 0) {
+    let [h, pen] = quotaSu(l);
+    if (ex && l < s1) { h += ex * (1 - l / s1); pen -= ex / s1; }   // dopo il riattacco: la quota in più si scioglie lungo la salita
     if (l < s1) { posa(a, B[0] + uX * l, B[1] + uZ * l, h, uX, uZ, pen, 0); return; }
     let r = l - s1;
     if (r < s2) {   // virata a sinistra attorno alla prua: da P1 con rotta u
@@ -98,6 +99,7 @@ export function creaTraffico({ giap = false } = {}) {
       // chi gioca è in finale (a poppa, entro 4,2 km) o sul ponte, o è vicino alla nave: nessun aereo parte, e chi arriva aspetta in volo
       const dietro = (X - aX) * uX + (Z - aZ) * uZ, lato = -(X - aX) * uZ + (Z - aZ) * uX, alto = p[1] - (PORTAEREI.quota + PORTAEREI.alza);
       const occupato = (Math.abs(lato) < 450 && dietro > -4200 && dietro < 330 && alto < 450) || (dietro > -50 && dietro < L + 50 && Math.abs(lato) < 60 && alto < 60);
+      const sulLinea = Math.abs(lato) < 250 && alto < 450 && dietro > -2500 && dietro < 150;
       const vicino = Math.hypot(p[0] - PORTAEREI.x, p[2] - PORTAEREI.z) < 700 && alto < 300;
       const arrivo = Math.abs(lato) < 900 && dietro > -7500 && dietro < 330 && alto < 600;   // più largo: chi arriva deve avere il tempo di scendere prima
       // chi sta sulla discesa, a meno di 1400 m dopo la fine del sottovento, ha davanti un aereo: chi segue aspetta
@@ -106,8 +108,17 @@ export function creaTraffico({ giap = false } = {}) {
       for (let n = Math.ceil(dt / 0.25), i = 0; i < n; i++) {
         const h = dt / n;
         stato.forEach(q => {
-          if (q.m === 'a') {
+          if (q.m === 'r') {   // riattacco: dritto sopra il ponte, in salita, poi si rimette nel giro alla prua
+            q.d += VA * h;
+            if (q.d >= L) { q.m = 'a'; q.l = 0; q.ex = q.h1 - quotaSu(0)[0]; }
+          } else if (q.m === 'a') {
             const vecchio = q.l; q.l += VA * h;
+            // chi è in finale e ha chi gioca dietro a meno di 1,5 km, in linea con la pista, vola via: wave off
+            if (q.l > LARIA - LF && q.l < LARIA - 60 && sulLinea) {
+              const d = 66 - (LARIA - q.l);
+              if (d > dietro && d - dietro < 1500) { q.m = 'r'; q.d = d; q.h0 = quotaSu(q.l)[0]; q.h1 = 70; q.ex = 0; }
+            }
+            if (q.m !== 'a') return;
             if (vecchio < H && q.l >= H && (arrivo || davanti())) { q.m = 'o'; q.f = 0; q.l = H; }
             else if (q.l >= LARIA) { q.m = 'p'; q.td = 0; q.l = 0; }
           } else if (q.m === 'o') {
@@ -122,7 +133,7 @@ export function creaTraffico({ giap = false } = {}) {
       }
       stato.forEach((q, k) => {
         const a = aerei[k];
-        if (q.m === 'a') aria(a, q.l); else if (q.m === 'o') orbita(a, q.f, k); else ponte(a, q.td);
+        if (q.m === 'a') aria(a, q.l, q.ex); else if (q.m === 'r') { const f = Math.min(1, Math.max(0, (q.d - (66 - 600)) / (L - 66 + 600))), hh = q.h0 + (q.h1 - q.h0) * f * f * (3 - 2 * f), [X, Z] = lungoPista(q.d); posa(a, X, Z, hh, uX, uZ, (q.h1 - q.h0) / (L - 66 + 600) * 1.5, 0); } else if (q.m === 'o') orbita(a, q.f, k); else ponte(a, q.td);
       });
       return aerei.filter(a => a.visibile);
     },

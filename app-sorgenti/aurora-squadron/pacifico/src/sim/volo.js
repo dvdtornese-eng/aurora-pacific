@@ -869,6 +869,8 @@ function passoLso(s) {
   if (prima < -40 || prima > PISTA.lsoDist) return;
   // dal muso quasi lungo la pista soltanto (la stessa tolleranza della linea d'avvicinamento)
   const lf = Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]);
+  // fuori asse da vicino anche col muso storto: wave off alla radio, e le palette (lso.js) sono già sopra la testa
+  if (prima > -10 && prima < 200 && Math.abs(lato) > 30 && s.passo - s.lsoPasso >= PISTA.lsoPausa) { s.lsoTipo = 'lsoRiprova'; s.lsoPasso = s.passo; s.eventi.push('lsoRiprova'); return; }
   if (lf < 0.3) return;
   const ux = p.bx - p.ax, uz = p.bz - p.az, L = Math.sqrt(ux * ux + uz * uz);
   if ((s.dir[0] * ux + s.dir[2] * uz) / (lf * L) < PISTA.allineaLinea) return;

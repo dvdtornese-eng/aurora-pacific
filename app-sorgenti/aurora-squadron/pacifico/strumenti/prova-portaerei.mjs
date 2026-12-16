@@ -229,6 +229,29 @@ function appontaggio(nome, oltre, opzioni = {}) {
   ok(vicini === 0, 'con il giocatore in finale nessun aereo sul ponte né nell\'ultimo tratto');
   ok(spariti === 0 && aspetta > 0, 'chi non può scendere aspetta in volo e non sparisce mai in aria (' + spariti + ' spariti, ' + aspetta + ' rilievi in attesa)');
   ok(salti === 0, 'nell\'attesa nessun salto');
+  // wave off: l'aereo in finale con il giocatore a 600 m dietro, sulla linea, non scende sul ponte: sorvola a quota e si rimette nel giro
+  {
+    const tr3 = creaTraffico(), s3 = nuovaPartita(1); s3.rulla = 0; s3.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
+    const [tx, tz] = naveInMondo(PORTAEREI.pista.a[0] + (PORTAEREI.pista.b[0] - PORTAEREI.pista.a[0]) * 66 / 187, PORTAEREI.pista.a[1] + (PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]) * 66 / 187);
+    let u = 0, messo = null, quotaSopra = 1e9, prima = null, salti = 0, fine = 0;
+    for (; u < 400; u += 0.25) {
+      const r = tr3.aggiorna(s3, u, 3);
+      if (!messo) {
+        const a = r.find(x => { const dd = Math.hypot(x.x - tx, x.z - tz), q = x.y - PORTAEREI.quota; return dd > 700 && dd < 1100 && q > 40 && q < 90 && ((tx - x.x) * x.fx + (tz - x.z) * x.fz) / dd > 0.9; });
+        if (a) { const dd = Math.hypot(a.x - tx, a.z - tz), ex = (tx - a.x) / dd, ez = (tz - a.z) / dd; s3.pos = [a.x - ex * 600, a.y, a.z - ez * 600]; messo = a.id; }
+      } else {
+        const a = r.find(x => x.id === messo);
+        if (a) {
+          if (fine < 160 && Math.hypot(a.x - tx, a.z - tz) < 150) quotaSopra = Math.min(quotaSopra, a.y - PORTAEREI.quota);
+          if (prima && Math.hypot(a.x - prima[0], a.y - prima[1], a.z - prima[2]) / 0.25 > 110) salti++;
+          prima = [a.x, a.y, a.z]; fine++;
+        } else prima = null;
+        if (fine > 60 && (!a)) break;
+      }
+    }
+    ok(messo !== null, 'un aereo in finale trovato per la prova del wave off');
+    ok(quotaSopra > 35 && salti === 0, 'wave off: sorvola il ponte a ' + quotaSopra.toFixed(0) + ' m, senza salti (' + salti + ')');
+  }
   // il giocatore se ne va: chi aspettava riprende a scendere e tocca
   s2.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
   let tocchi = 0, q0 = null;
