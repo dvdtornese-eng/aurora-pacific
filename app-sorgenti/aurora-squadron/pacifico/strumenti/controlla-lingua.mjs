@@ -41,7 +41,7 @@ try {
 } catch (e) { console.log('(missioni non lette: ' + e.message.split('\n')[0] + ')'); }
 
 // 3. la radio: le coppie ['CHI', 'frase'] di radio.js
-const radio = fs.readFileSync(path.join(PAC, 'src/radio.js'), 'utf8');
+const radio = ['radio.js', 'radio-giap.js'].map(f => fs.existsSync(path.join(PAC, 'src', f)) ? fs.readFileSync(path.join(PAC, 'src', f), 'utf8') : '').join('\n');
 for (const m of radio.matchAll(/\[\s*'([A-Z][A-Z0-9 .'-]*)'\s*,\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g)) {
   let frase; try { frase = eval(m[2]); } catch { continue; }   // solo una stringa letterale del nostro codice
   guarda(frase, 'radio.js');
@@ -50,7 +50,7 @@ for (const m of radio.matchAll(/\[\s*'([A-Z][A-Z0-9 .'-]*)'\s*,\s*('(?:[^'\\]|\\
 if (mancano.size === 0) console.log(`lingua: ${esatte.size + modelli.length} voci, nessuna frase senza traduzione tra HTML, missioni e radio`);
 else {
   console.log(`lingua: AVVISO, ${mancano.size} frasi senza traduzione italiana (la build continua). Aggiungile a src/lingua/it-*.js:`);
-  let n = 0; for (const [s, d] of mancano) { if (n++ < 60) console.log(`  [${d}] ${JSON.stringify(s)}`); }
-  if (mancano.size > 60) console.log(`  … e altre ${mancano.size - 60}`);
+  let n = 0; for (const [s, d] of mancano) { if (n++ < (process.argv.includes('--tutto') ? 1e9 : 60)) console.log(`  [${d}] ${JSON.stringify(s)}`); }
+  if (mancano.size > 60 && !process.argv.includes('--tutto')) console.log(`  … e altre ${mancano.size - 60}`);
 }
 process.exit(0);
