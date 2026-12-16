@@ -42,7 +42,7 @@ void main() {
     float h = dato.w, s = dato.z;
     float largo = (1.6 + h * 6.5) * (1.0 + rotto * 0.6);
     float ond = sin(h * 5.0 - uT * 0.9 + dato.y) * 0.9 * h + sin(h * 11.0 - uT * 1.7 + dato.y * 2.0) * 0.35 * h;
-    vec3 asse = (dato.y < 100.0) ? lato : vento;        // i due piani incrociati
+    vec3 asse = (dato.y < 100.0) ? lato : (dato.y < 300.0 ? vento : normalize(lato + vento));        // i due piani incrociati
     p = ancora + vec3(0.0, h * (30.0 + rotto * 20.0), 0.0) + vento * (h * h * 24.0) + lato * (ond * 3.0) + asse * (s * largo);
   } else if (tipo < 2.5) {     // luce: quadrato steso sul suolo
     p = mix(position, ancora, step(0.5, rotto));
@@ -66,7 +66,7 @@ void main() {
   } else if (tipo < 1.5) {                 // fumo: morbido ai bordi, più rado in alto, nero e fitto sopra un crollo
     float s = vDato.z, h = vDato.w;
     float striscia = 0.65 + 0.35 * sin(h * 9.0 - uT * 1.3 + vDato.y + s * 3.0);
-    float a = (1.0 - s * s) * pow(1.0 - h, 1.3) * smoothstep(0.0, 0.06, h) * striscia * mix(0.85, 1.0, vRotto);
+    float a = (1.0 - s * s) * pow(1.0 - h, 0.85) * smoothstep(0.0, 0.06, h) * striscia * mix(1.25, 1.2, vRotto);
     vec3 c = mix(vec3(0.72, 0.71, 0.68), vec3(0.09, 0.085, 0.08), vRotto) * (1.0 - 0.7 * uBuio);
     gl_FragColor = vec4(c * a, a);          // alfa premoltiplicato
   } else {                                 // luce: alone caldo che conta solo di notte, si somma al suolo
@@ -116,9 +116,9 @@ export function creaVitaBasi(mondo, partita, q = {}, edifici = null) {
 
   // ---- la colonna di fumo: sei pezzi, due piani incrociati ----
   function fumo(x, z, y0, e, spessa) {
-    const f = fase(), a = [x, y0, z], N = 6;
+    const f = fase(), a = [x, y0, z], N = 8;
     cosa(x, z, e, () => {
-      for (const piano of [0, 200]) for (let k = 0; k < N; k++) {
+      for (const piano of [0, 200, 400]) for (let k = 0; k < N; k++) {
         const h0 = k / N, h1 = (k + 1) / N;
         const co = [[-1, h0], [1, h0], [1, h1], [-1, h1]];
         quad(0, 0, 0, 0, (_, i) => { const [s, h] = co[i]; vert(x, y0, z, GRIGIO, 1, f + piano + (spessa ? 0 : 0), s, h, a); });

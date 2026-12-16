@@ -328,7 +328,7 @@ function aggiornaSole(s) {
   s.buio = buio(ora);
   // attacco dal sole solo di giorno e con il sole abbastanza alto da vedercisi dentro (almeno 12° sull'orizzonte)
   s.soleUtile = s.buio < 0.3 && s.sole[1] > 0.2 ? 1 : 0;
-  if (s.mis && s.mis.tema === 'notte') { s.buio = 1; s.soleUtile = 0; }   // (SURVIVAL, ondata di notte) niente sole alle spalle degli Zero
+  if (s.mis && (s.mis.tema === 'notte' || s.mis.mod === 'notte')) { s.buio = 1; s.soleUtile = 0; }   // (SURVIVAL, ondata di notte) niente sole alle spalle degli Zero
 }
 
 export function passoNemici(s, T) {
@@ -1183,6 +1183,7 @@ export function colpoContro(s, c, ex, ey, ez) {
     const lungo = ox * n.fx + oz * n.fz, lato = ox * n.fz - oz * n.fx;
     if (lungo < -L || lungo > L || lato < -L * 0.11 || lato > L * 0.11 || py < 0) continue;
     n.danni++;
+    n.colpiPeso = (n.colpiPeso || 0) + c.danno; n.colpiLungo = (n.colpiLungo || 0) + c.danno * lungo / L;   // dove arrivano i colpi (-1 poppa … +1 prua): solo la grafica lo legge
     danneggia(n, c.danno * (s.dannoTerra || 1));
     s.eventi.push('centro');
     s.lampi.push({ tipo: 'scintille', x: px, y: py, z: pz, nave: 1 });

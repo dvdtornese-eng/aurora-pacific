@@ -5,7 +5,7 @@ import { nuovaPartita, passo, improntaStato } from '../src/sim/volo.js';
 import { quotaSuolo, posaPortaerei } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
-import { passoMissione, MISSIONI, MISSIONE, SOPRAVVIVENZA, SURV, viteRimaste, punteggioSurv, righeMissione, temaDi } from '../src/sim/missioni.js';
+import { passoMissione, MISSIONI, MISSIONE, SOPRAVVIVENZA, SURV, viteRimaste, punteggioSurv, righeMissione, temaDi, MODIFICATORI } from '../src/sim/missioni.js';
 
 let errori = 0;
 const ok = (c, msg) => { if (!c) { console.error('  ✗ ' + msg); errori++; } else console.log('  ✓ ' + msg); };
@@ -94,6 +94,32 @@ console.log('i temi, il boss e i potenziamenti');
   bo.mis.stato = 1; bo.zeri.length = 0; bo.mis.lancio = bo.passo - SURV.tempoMax;   // l'ondata scade
   passo(bo, { sx: 0, sy: 0, b: F });
   ok(bo.mis.bossPresi === 1 && punteggioSurv(bo) >= p0 + SURV.punti.boss, 'il boss abbattuto vale 1000 punti');
+  // i modificatori: notte (sempre buio), tempesta (celle), cannoni (niente bombe né razzi); il punteggio è moltiplicato
+  const mn = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'notte' }), mt = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'tempesta' }), mc = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'cannoni' }), m0 = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (const x of [mn, mt, mc]) for (let i = 0; i < 120; i++) { x.pos[1] = 1200; x.invulnerabileFino = 1e9; passo(x, { sx: 0, sy: 0, b: F }); }
+  ok(mn.mis.mod === 'notte' && mn.buio === 1 && mn.soleUtile === 0, 'modificatore notte: buio e niente sole fin dall\'inizio');
+  ok(mt.mis.mod === 'tempesta' && !!mt.tempesta, 'modificatore tempesta: celle di temporale');
+  ok(mc.mis.mod === 'cannoni' && mc.ord.b === 0 && mc.ord.r === 0 && m0.ord && m0.ord.b > 0, 'modificatore cannoni: niente bombe né razzi');
+  mc.abbattuti = 10; m0.abbattuti = 10;
+  ok(punteggioSurv(mc) === Math.round(punteggioSurv(m0) * MODIFICATORI.cannoni.molt) && punteggioSurv(mc) > punteggioSurv(m0), 'il punteggio col modificatore è moltiplicato');
+  const cc = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'cannoni' }); passo(cc, { sx: 0, sy: 0, b: F }); cc.mis.onda = 1; cc.mis.completate = 1; cc.mis.stato = 0; cc.mis.rifatto = 2; cc.mis.potDato = 0; cc.mis.pausaFino = cc.passo + 600; cc.nave.salute = 90;
+  const cart = cc.cartucce; cc.mis.completate = 2; passo(cc, { sx: 0, sy: 0, b: F });
+  ok(cc.mis.pot === 'munizioni' && cc.cartucce > cart - 1, 'cannoni: il potenziamento munizioni dà cartucce');
+  // il ricognitore: ondata 3, entra dopo 20 s, attraversa la laguna; abbatterlo vale punti, e non tiene aperta l'ondata
+  const rc = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (let i = 0; i < 60 * 4 + 5; i++) { rc.pos[1] = 1200; rc.invulnerabileFino = 1e9; passo(rc, { sx: 0, sy: 0, b: F }); }
+  rc.mis.onda = 2; rc.mis.stato = 0; rc.mis.pausaFino = rc.passo; passo(rc, { sx: 0, sy: 0, b: F });
+  for (let i = 0; i < 60 * 27; i++) { rc.pos[1] = 1200; rc.invulnerabileFino = 1e9; passo(rc, { sx: 0, sy: 0, b: F }); }
+  const rec = rc.stormo.find(a => a.ricogn);
+  ok(rc.mis.onda === 3 && rc.mis.ricoId >= 0 && rec && rec.vivo, 'ondata 3: entra il ricognitore');
+  const rp0 = punteggioSurv(rc); rec.salute = 0; rec.vivo = 0; passo(rc, { sx: 0, sy: 0, b: F });
+  ok(rc.mis.bonusPresi === 1 && rc.mis.ricoId === -1 && punteggioSurv(rc) >= rp0 + SURV.punti.ricognitore, 'il ricognitore abbattuto vale 400 punti');
+  const rv = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (let i = 0; i < 60 * 4 + 5; i++) { rv.pos[1] = 1200; rv.invulnerabileFino = 1e9; passo(rv, { sx: 0, sy: 0, b: F }); }
+  rv.mis.onda = 2; rv.mis.stato = 0; rv.mis.pausaFino = rv.passo; passo(rv, { sx: 0, sy: 0, b: F });
+  let uscito = false;
+  for (let i = 0; i < 60 * 130 && !uscito; i++) { rv.pos[1] = 1200; rv.invulnerabileFino = 1e9; passo(rv, { sx: 0, sy: 0, b: F }); uscito = rv.mis.onda === 3 && rv.mis.ricoDato === 1 && rv.mis.ricoId === -1; }
+  ok(uscito && rv.mis.bonusPresi === 0, 'se esce non vale niente');
   // i potenziamenti, a turno
   const pot = k => { const s = nuovaPartita(5, 'dogfight', { missione: 'survival' }); passo(s, { sx: 0, sy: 0, b: F }); s.mis.onda = k; s.mis.completate = k; s.mis.stato = 0; s.mis.rifatto = 2; s.mis.potDato = 0; s.mis.pausaFino = s.passo + 600; s.nave.salute = 90; return s; };
   const pm = pot(2); const rPrima = pm.ord ? pm.ord.r : 0; passo(pm, { sx: 0, sy: 0, b: F });

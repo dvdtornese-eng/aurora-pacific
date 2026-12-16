@@ -10,7 +10,8 @@ La musica (cyberwave-orchestra-combat-loop.mp3) ha 87,0 BPM: la battuta dura 0,6
 un numero intero di battute e parte sul primo battito (la musica attacca a 0,68 s, dove cade il primo battito).
 """
 import json, os, subprocess, sys, shutil, math
-D = '/tmp/trailer2'; FPS = 24; BEAT = 60 / 87.0; FB = BEAT * FPS
+VERT = bool(os.environ.get('VERT'))   # VERT=1: la versione verticale 9:16 (720x1280), con i voli registrati sulla simulazione di allora
+D = '/tmp/trailer2v' if VERT else '/tmp/trailer2'; FPS = 24; BEAT = 60 / 87.0; FB = BEAT * FPS
 PAC = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 MUSICA = os.path.join(PAC, 'src/musica/cyberwave-orchestra-combat-loop.mp3'); OFFSET_MUSICA = 0.68
 # (scena, passo d'inizio, battute, tipo del momento)
@@ -22,6 +23,9 @@ TAGLI = [
   ('carrier', 4950, 4, 3), ('carrier', 5160, 9, 3),
   ('landing', 7050, 7, 3), ('landing', 7700, 4, 3),
 ]
+if VERT:
+    TAGLI = [('storm', 4700, 4, 1), ('bombers', 6190, 2, 1), ('bombers', 6290, 2, 1), ('bombers', 6490, 2, 1), ('bombers', 6610, 2, 1),
+             ('sbarco', 3400, 4, 4), ('sbarco', 4540, 2, 1), ('storm', 5760, 2, 1), ('sbarco', 3000, 4, 4), ('sbarco', 3750, 6, 4), ('landing', 7100, 6, 3)]
 REGISTRI = {s: f'{D}/{s}.json' for s in ('storm', 'bombers', 'sbarco', 'carrier', 'landing')}
 
 def frames_taglio():
@@ -43,7 +47,7 @@ def piani():
 def filma():
     scene = sorted({t[0] for t in TAGLI}) if len(sys.argv) < 3 else sys.argv[2:]
     for sc in scene:
-        subprocess.run(['node', os.path.join(PAC, 'strumenti/filma-scena.mjs'), REGISTRI[sc], '0', f'{D}/piano-{sc}.json', f'{D}/riprese/{sc}'], check=True)
+        subprocess.run(['node', os.path.join(PAC, 'strumenti/filma-scena.mjs'), REGISTRI[sc], '0', f'{D}/piano-{sc}.json', f'{D}/riprese/{sc}'], check=True, env={**os.environ, 'W': '720' if VERT else '1280', 'H': '1280' if VERT else '720'})
 
 def monta():
     nf = frames_taglio(); shutil.rmtree(f'{D}/seq', ignore_errors=True); os.makedirs(f'{D}/seq'); k = 0; mancano = []
@@ -58,8 +62,9 @@ def monta():
     def titolo(txt, x, y, t0, t1, size):
         return (f"drawtext=fontfile={fonte}:text='{txt}':fontcolor=white:fontsize={size}:x={x}:y={y}:borderw=2:bordercolor=black@0.7:"
                 f"alpha='if(lt(t,{t0}),0,if(lt(t,{t0 + .5}),(t-{t0})/.5,if(lt(t,{t1 - .5}),1,if(lt(t,{t1}),({t1}-t)/.5,0))))'")
-    vf = ','.join([titolo('AURORA SQUADRON', '(w-text_w)/2', 'h*0.38', 0.3, 5.3, 64), titolo('PACIFIC 1942', '(w-text_w)/2', 'h*0.38+80', 0.6, 5.3, 36),
-                   titolo('PLAY IN YOUR BROWSER', '(w-text_w)/2', 'h*0.44', T - 4.3, T - 0.2, 48), f'fade=t=in:st=0:d=0.4', f'fade=t=out:st={T - 0.5:.2f}:d=0.5'])
+    g, s2, s3 = (40, 26, 34) if VERT else (64, 36, 48)
+    vf = ','.join([titolo('AURORA SQUADRON', '(w-text_w)/2', 'h*0.30' if VERT else 'h*0.38', 0.3, 3.8, g), titolo('PACIFIC 1942', '(w-text_w)/2', ('h*0.30+60' if VERT else 'h*0.38+80'), 0.6, 3.8, s2),
+                   titolo('PLAY IN YOUR BROWSER', '(w-text_w)/2', 'h*0.30' if VERT else 'h*0.44', T - 3.3, T - 0.2, s3), f'fade=t=in:st=0:d=0.4', f'fade=t=out:st={T - 0.5:.2f}:d=0.5'])
     af = f'afade=t=in:st=0:d=0.3,afade=t=out:st={T - 2:.2f}:d=2'
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', str(FPS), '-i', f'{D}/seq/f%05d.jpg', '-ss', str(OFFSET_MUSICA), '-i', MUSICA, '-t', f'{T:.3f}',
                     '-vf', vf, '-af', af, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', f'{D}/trailer-v2.mp4'], check=True)

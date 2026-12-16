@@ -23,3 +23,21 @@ export function creaDistanza(gruppi, raggio) {
     quante: () => mesh.length,
   };
 }
+
+// Mesh a istanze o a punti sparsi (traffico, vita delle basi): si disegnano solo se almeno un loro punto sta entro `raggio`.
+// `punti()` torna un array piatto [x,y,z,...]; ogni 8 fotogrammi.
+export function creaDistanzaPunti(lista, raggio) {   // lista: [mesh, punti, raggio?]
+  let n = 0;
+  return {
+    aggiorna(camera) {
+      if (n++ % 8) return;
+      const c = camera.position;
+      for (const [m, punti, rag = raggio] of lista) {
+        const r2 = rag * rag, a = punti(), passo = a.passo || 3, o = a.inizio || 0;
+        let vicino = false;
+        for (let i = o; i + 2 < a.length; i += passo) { const dx = a[i] - c.x, dy = a[i + 1] - c.y, dz = a[i + 2] - c.z; if (dx * dx + dy * dy + dz * dz < r2) { vicino = true; break; } }
+        m.visible = vicino && m.userData.acceso !== false;
+      }
+    },
+  };
+}

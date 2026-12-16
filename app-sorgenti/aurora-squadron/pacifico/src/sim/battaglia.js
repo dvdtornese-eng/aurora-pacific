@@ -349,6 +349,18 @@ function sorvolo(s) {
   s.eventi.push('sorvolo');
 }
 
+// (SURVIVAL, regole 91) il ricognitore nemico: un solo aereo giapponese attraversa la laguna di lato in lato (come i B-17 di passaggio),
+// a 700 m; abbatterlo prima che esca è l'obiettivo bonus dell'ondata. Ritorna l'id
+export function ricognitoreMissione(s) {
+  const A = s.arena, [vx, vz] = versoCaso(s), scarto = (casuale(s) * 2 - 1) * 600, R = A.raggio + 400;
+  const ex = A.cx - vx * R - vz * scarto, ez = A.cz - vz * R + vx * scarto, ux = A.cx + vx * (A.raggio + 1600) - vz * scarto, uz = A.cz + vz * (A.raggio + 1600) + vx * scarto;
+  const a = nuovoAereo(s, GIAPPONE, 1, 1, ex, 700, ez, vx, vz);
+  a.sorvolo = 1; a.ricogn = 1; a.missione = 1; a.quota = 700; a.vel = 80; a.tx = ux; a.tz = uz;
+  a.salute = a.saluteMax = 90; a.scudo = a.scudoMax = 0;
+  s.stormo.push(a);
+  return a.id;
+}
+
 // un B-17: sale in quota verso la nave della sua pattuglia (dove sarà quando arrivano le bombe), sopra sgancia la
 // fila di bombe, poi torna a Midway ed esce dalla battaglia
 function pilotaB17(s, a, D) {
@@ -549,7 +561,7 @@ function pilota(s, a) {
     const dx = a.tx - a.x, dz = a.tz - a.z, dO = Math.sqrt(dx * dx + dz * dz) || 1;
     if (dO < 300) { a.via = 1; return; }
     D[0] = dx / dO; D[2] = dz / dO; D[1] = (a.quota - a.y) / 300;
-    vVoluta = BATTAGLIA.sorvolo.vel;
+    vVoluta = a.ricogn ? 80 : BATTAGLIA.sorvolo.vel;
   } else if (a.scorta) {
     // B-17 da scortare (missioni): in cerchio sopra la laguna finché dura la scorta (tangente al cerchio più una
     // correzione verso il suo raggio), poi dritto fuori dall'arena, dove esce dalla partita. I mitraglieri sparano agli Zero

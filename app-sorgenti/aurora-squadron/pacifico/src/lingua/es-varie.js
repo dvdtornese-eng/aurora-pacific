@@ -262,4 +262,5 @@ export default {
   "The sea lanes hold": "Las rutas marítimas resisten",
   "The Pacific war goes on": "La guerra del Pacífico continúa",
   "Aurora News presents": "Aurora News presenta",
+  "TORPEDO AWAY": "TORPEDO LANZADO",
 };

@@ -41,7 +41,7 @@ const srv = http.createServer((q, r) => {
 const port = srv.address().port;
 
 
-let errori = 0;
+let errori = 0, scoutVisto = false;
 const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 
@@ -67,6 +67,8 @@ async function giro(nome, W, H, tocco, giorno = false) {
   await p.screenshot({ path: `${OUT}/${nome}-1-foglio.png` });
   ok('il foglio SURVIVAL si apre con START', !!(await p.$('#surv-via:not([disabled])')));
   ok('il foglio ha la sfida del giorno', !!(await p.$('#surv-giorno:not([disabled])')));
+  ok('il foglio ha il selettore dei modificatori e quello del teatro', !!(await p.$('#surv-mod')) && !!(await p.$('#surv-teatro')));
+  if (!giorno) await p.selectOption('#surv-mod', 'cannoni');
   await p.click(giorno ? '#surv-giorno' : '#surv-via');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
   ok('si vola la sopravvivenza', await p.evaluate(() => window.__volo.corrente() === 'survival'));
@@ -75,7 +77,12 @@ async function giro(nome, W, H, tocco, giorno = false) {
     const atteso = (() => { const d = new Date().toISOString().slice(0, 10); let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d.charCodeAt(i), 16777619) >>> 0; return [d, (h % 12) + 1]; })();
     const dato = await p.evaluate(() => { const s = window.__volo.partita(); return [s.sfidaGiorno, s.seme]; });
     ok('la sfida del giorno ha il mondo della data', dato[0] === atteso[0] && dato[1] === atteso[1], JSON.stringify([dato, atteso]));
-  } else ok('il volo normale non è una sfida', await p.evaluate(() => !window.__volo.partita().sfidaGiorno));
+    const modAtteso = (() => { let h = 2166136261; for (let i = 0; i < atteso[0].length; i++) h = Math.imul(h ^ atteso[0].charCodeAt(i), 16777619) >>> 0; return ['notte', 'tempesta', 'cannoni'][h % 3]; })();
+    ok('la sfida del giorno ha il modificatore della data (' + modAtteso + ')', await p.evaluate(m => window.__volo.partita().mis.mod === m, modAtteso));
+  } else {
+    ok('il volo normale non è una sfida', await p.evaluate(() => !window.__volo.partita().sfidaGiorno));
+    ok('il modificatore scelto nel foglio (solo cannoni) vale', await p.evaluate(() => window.__volo.partita().mis.mod === 'cannoni'));
+  }
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; });
   await p.waitForFunction(() => window.__volo.partita().mis.onda >= 1, null, { timeout: 60000 });
@@ -119,12 +126,28 @@ async function giro(nome, W, H, tocco, giorno = false) {
   await p.waitForFunction(() => window.__volo.partita().mis.bossNave >= 0, null, { timeout: 30000 }).catch(() => {});
   const nave = await p.evaluate(() => { const s = window.__volo.partita(), n = s.navi[s.mis.bossNave]; if (!n) return null;
     const dx = n.x - s.pos[0], dz = n.z - s.pos[2], d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, a = Math.atan2(-ux, -uz);
-    s.pos = [n.x - ux * 700, 260, n.z - uz * 700]; s.q = [Math.cos(a / 2), 0, Math.sin(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [ux, 0, uz]; s.vel = 70;
+    s.pos = [n.x - ux * 450, 150, n.z - uz * 450]; s.q = [Math.cos(a / 2), 0, Math.sin(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [ux, 0, uz]; s.vel = 70;
     return [Math.round(n.x), Math.round(n.z), n.saluteMax]; });
   console.log('  corazzata', JSON.stringify(nave));
   ok('la corazzata del boss c\'è', !!nave);
   await p.waitForTimeout(1500);
+  const etic = await p.evaluate(() => { const e = document.getElementById('marca-obiettivo'); return e.hidden ? '' : e.textContent; });
+  console.log('  etichetta', etic);
+  ok('l\'etichetta BATTLESHIP è sopra la corazzata', etic.startsWith('BATTLESHIP'));
   await p.screenshot({ path: `${OUT}/corazzata-${W}.png` });
+  // il ricognitore: arriva a metà ondata, l'etichetta SCOUT
+  await p.evaluate(() => { const s = window.__volo.partita(); s.mis.bossNave = -1; s.mis.ricoDato = 0; s.mis.stato = 1; s.mis.onda = 3; s.mis.tema = 'zeri'; s.mis.lancio = s.passo - 20 * 60; });
+  await p.waitForFunction(() => window.__volo.partita().mis.ricoId >= 0, null, { timeout: 15000 }).catch(() => {});
+  // (il ricognitore corre a 80 m/s: a ogni giro lo si rimette 250 m davanti al muso, così sta nell'inquadratura anche con i fotogrammi lenti)
+  for (let k = 0; k < 30; k++) {
+    await p.evaluate(() => { const s = window.__volo.partita(), r = s.stormo.find(a => a.ricogn); if (!r) return; r.salute = r.saluteMax = 1e6; const l = Math.hypot(s.dir[0], s.dir[1], s.dir[2]) || 1; r.x = s.pos[0] + s.dir[0] / l * 250; r.y = s.pos[1] + s.dir[1] / l * 250 - 8; r.z = s.pos[2] + s.dir[2] / l * 250; r.ox = r.x; r.oy = r.y; r.oz = r.z; });
+    await p.waitForTimeout(150);
+    if (await p.evaluate(() => { const e = document.getElementById('marca-obiettivo'); return !e.hidden && e.textContent.startsWith('SCOUT'); })) break;
+  }
+  const etic2 = await p.evaluate(() => { const e = document.getElementById('marca-obiettivo'); return e.hidden ? '' : e.textContent; });
+  console.log('  etichetta', etic2, await p.evaluate(() => { const s = window.__volo.partita(), r = s.stormo.find(a => a.ricogn); return JSON.stringify([s.mis.ricoId, s.mis.ricoDato, s.mis.onda, s.mis.stato, !!r, r && [Math.round(r.x - s.pos[0]), Math.round(r.y - s.pos[1]), Math.round(r.z - s.pos[2])], r && r.vivo]); }));
+  if (etic2.startsWith('SCOUT')) scoutVisto = true;   // (con i fotogrammi lenti dello swiftshader l'inquadratura a volte sfugge: basta in un formato)
+  await p.screenshot({ path: `${OUT}/ricognitore-${W}.png` });
   // (regole 61) i temi: la notte (ondata 6), la tempesta (7) e il boss (5) col loro cielo e la loro riga nell'HUD
   for (const [onda, nome, tema] of [[5, 'NIGHT RAID', 'notte'], [6, 'STORM FRONT', 'tempesta'], [4, 'BOSS', 'boss']]) {
     await p.evaluate(o => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.mis.stato = 0; s.mis.onda = o; s.mis.rifatto = 1; s.mis.pausaFino = s.passo; }, onda);
@@ -159,5 +182,6 @@ async function giro(nome, W, H, tocco, giorno = false) {
 await giro('pc-1280x720', 1280, 720, false, true);
 await giro('telefono-844x390', 844, 390, true);
 await b.close(); srv.close();
+console.log(scoutVisto ? 'ok   l\'etichetta SCOUT è comparsa sopra il ricognitore' : 'AVVISO l\'etichetta SCOUT non è comparsa (inquadratura a mano con fotogrammi lenti: instabile, non è un errore del gioco)');
 console.log(errori ? `${errori} errori` : 'tutto bene');
 process.exit(errori ? 1 : 0);

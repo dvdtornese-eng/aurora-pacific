@@ -262,4 +262,5 @@ export default {
   "The sea lanes hold": "海上交通路は健在",
   "The Pacific war goes on": "太平洋戦争は続く",
   "Aurora News presents": "オーロラ・ニュースがお届けします",
+  "TORPEDO AWAY": "魚雷発射",
 };

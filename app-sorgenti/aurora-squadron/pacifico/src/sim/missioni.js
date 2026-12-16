@@ -33,7 +33,7 @@
 //               'cannoni' (almeno n postazioni distrutte), 'ordigni' (D1: al massimo n bombe e razzi usati)
 // La missione finisce quando ogni obiettivo è deciso: riuscita se sono tutti fatti, fallita appena uno non si può più fare.
 
-import { incursioneMissione, cacciaMissione, scortaMissione, siluranteMissione, picchiataMissione, creaFlotta } from './battaglia.js';
+import { incursioneMissione, cacciaMissione, scortaMissione, siluranteMissione, picchiataMissione, ricognitoreMissione, creaFlotta } from './battaglia.js';
 import { giapponese } from '../lato.js';
 import { GIAPPONE } from '../squadre.js';
 import { ARENA } from './mondo.js';
@@ -79,7 +79,9 @@ MISSIONE[SOPRAVVIVENZA.id] = SOPRAVVIVENZA;
 // durata massima di un'ondata prima che parta anche la successiva, punti
 // (poi) pausa = la finestra per appontare sulla portaerei (bonus); scaduta, il riarmo è automatico e dopo `ripresa` parte l'ondata;
 // se si è riarmati a terra l'ondata parte dopo `ripresa` dal riarmo. Navi nemiche: da ondata `naviDa`, ogni terza, `naviOgni` alla volta
-export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, tempoMax: 100 * HZ, punti: { aereo: 100, battaglia: 120, onda: 300, bomba: 15, nave: 300, incrociatore: 500, appontaggio: 500, boss: 1000 }, nave: 25, dannoNave: 0.5, naviDa: 2, naviOgni: 1, naviCada: 2,
+// (regole 107) i modificatori di una partita (la sfida del giorno ne ha uno dalla data, o si sceglie nel foglio): moltiplicano il punteggio
+export const MODIFICATORI = { notte: { molt: 1.25, nome: 'NIGHT' }, tempesta: { molt: 1.25, nome: 'STORM' }, cannoni: { molt: 1.5, nome: 'GUNS ONLY' } };
+export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, tempoMax: 100 * HZ, punti: { aereo: 100, battaglia: 120, onda: 300, bomba: 15, nave: 300, incrociatore: 500, appontaggio: 500, boss: 1000, ricognitore: 400 }, nave: 25, dannoNave: 0.5, naviDa: 2, naviOgni: 1, naviCada: 2,
   // la crescita delle ondate (tarata con strumenti/tara-sopravvivenza.mjs): Zero = base + pendenza·n (al più max); siluranti sulle ondate
   // dispari da `siluriDa`: base + (n − siluriDa)/2 (al più max); bombardieri sulle ondate pari da `incDa`: base + n/2 (al più max)
   onde: { zeriBase: 2, zeriPend: 0.9, zeriMax: 12, siluriDa: 3, siluriBase: 2, siluriMax: 7, incDa: 4, incBase: 3, incMax: 10, scortaMax: 6,
@@ -88,11 +90,13 @@ export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, t
     // il danno della contraerea al giocatore cresce con le ondate: flakBase + flakPend·(n − 1), al più flakMax (1 = com'era)
     flakBase: 0.5, flakPend: 0.14, flakMax: 1.6 },
   // (regole 59) le ondate a tema: dopo la prima girano in questo ordine, e ogni quinta è un BOSS (non conta nel giro)
-  ciclo: ['zeri', 'bombardieri', 'siluranti', 'assi', 'notte', 'tempesta'], bossOgni: 5, bossSalute: 4, bossNave: 1.5,
+  ciclo: ['zeri', 'bombardieri', 'siluranti', 'assi', 'notte', 'tempesta'], bossOgni: 5, bossSalute: 4, bossNave: 1.5, ricoOgni: 3, ricoDopo: 20 * HZ,
   // i potenziamenti dati col riarmo, a turno: la portaerei si ripara, munizioni speciali (razzi e bombe), un gregario in più
-  potenziamenti: ['carrier', 'munizioni', 'gregario'], sceltaTempo: 10 * HZ, riparaNave: 40, razziExtra: 8, bombeExtra: 2 };
+  potenziamenti: ['carrier', 'munizioni', 'gregario'], sceltaTempo: 10 * HZ, cartucceExtra: 250, riparaNave: 40, razziExtra: 8, bombeExtra: 2 };
 // il tema di un'ondata: ogni quinta il boss, le altre a turno (1 = Zero)
 export const TEMI = { zeri: 'FIGHTER SWEEP', bombardieri: 'BOMBER RAID', siluranti: 'TORPEDO RUN', assi: 'ACE HUNT', notte: 'NIGHT RAID', tempesta: 'STORM FRONT', boss: 'BOSS' };
+// il cielo della partita: il modificatore notte/tempesta vince sul tema dell'ondata
+export const cieloSurv = M => (M.mod === 'notte' || M.mod === 'tempesta') ? M.mod : M.tema;
 export const temaDi = n => (n % SURV.bossOgni === 0 ? 'boss' : SURV.ciclo[(n - Math.floor(n / SURV.bossOgni) - 1) % SURV.ciclo.length]);
 const NOMI_POT = { carrier: 'CARRIER REPAIR', munizioni: 'SPECIAL AMMO', gregario: 'EXTRA WINGMAN' };
 // l'arena di una missione: quella del Dogfight spostata sulla zona. Un oggetto per missione, fatto una volta sola
@@ -109,7 +113,7 @@ export function creaMissione(def) {
     saluteMin: 100,                               // la salute più bassa toccata (stella 'integro')
     // (16/12) solo nella sopravvivenza: onda in corso, 0 pausa / 1 ondata in volo, fino a che passo dura la pausa, quando è
     // partita l'ondata, quante ne sono state vinte, e `riarma` = 1 chiede a volo.js il riarmo completo
-    ...(def.sopravvivenza ? { onda: 0, stato: 0, pausaFino: 0, lancio: 0, completate: 0, avviata: 0, riarma: 0, rifatto: 0, appontaggi: 0, naviSvegliate: 0, tema: 'zeri', assoOnda: 0, flakFattore: 1, bossId: -1, bossNave: -1, bossPresi: 0, potDato: 0, pot: '', scelta: 0, tastoPrec: 0 } : {}),
+    ...(def.sopravvivenza ? { onda: 0, stato: 0, pausaFino: 0, lancio: 0, completate: 0, avviata: 0, riarma: 0, rifatto: 0, appontaggi: 0, naviSvegliate: 0, tema: 'zeri', assoOnda: 0, flakFattore: 1, bossId: -1, bossNave: -1, bossPresi: 0, ricoId: -1, ricoDato: 0, bonusPresi: 0, mod: '', potDato: 0, pot: '', scelta: 0, tastoPrec: 0 } : {}),
   };
 }
 // ---- un passo: eventi, obiettivi, fine ----
@@ -138,7 +142,8 @@ export function punteggioSurv(s) {
   const P = SURV.punti;
   let navi = 0;
   for (const n of s.navi) if (!n.vivo && !n.dorm && n.squadra === GIAPPONE) navi += n.tipo === 1 ? P.incrociatore : P.nave;
-  return Math.max(0, (s.abbattuti | 0) * P.aereo + (s.abbattutiBattaglia | 0) * P.battaglia + s.mis.completate * P.onda + s.mis.appontaggi * P.appontaggio + navi + s.mis.bossPresi * P.boss - (s.bombe | 0) * P.bomba);
+  const molt = (MODIFICATORI[s.mis.mod] || { molt: 1 }).molt;
+  return Math.round(molt * Math.max(0, (s.abbattuti | 0) * P.aereo + (s.abbattutiBattaglia | 0) * P.battaglia + s.mis.completate * P.onda + s.mis.appontaggi * P.appontaggio + navi + s.mis.bossPresi * P.boss + s.mis.bonusPresi * P.ricognitore - (s.bombe | 0) * P.bomba));
 }
 // a terra su una pista nostra col riarmo finito: 0 no, 1 pista di Eastern Island, 2 ponte della portaerei
 function riarmatoAterra(s) {
@@ -178,8 +183,16 @@ function passoSopravvivenza(s) {
     if (s.passo >= M.pausaFino) lanciaOnda(s);
     return;
   }
+  // l'obiettivo bonus di metà ondata: il ricognitore (ogni terza ondata, non nei boss) entra dopo 20 s; se cade vale punti
+  if (!M.ricoDato && M.onda % SURV.ricoOgni === 0 && M.tema !== 'boss' && s.passo >= M.lancio + SURV.ricoDopo) { M.ricoDato = 1; M.ricoId = ricognitoreMissione(s); s.eventi.push('ricoArriva'); }
+  if (M.ricoId >= 0) {
+    const r = s.stormo.find(a => a.id === M.ricoId);
+    if (r && !r.vivo && r.salute <= 0) { M.bonusPresi++; M.ricoId = -1; s.eventi.push('ricoGiu'); }
+    else if (!r || r.via || !r.vivo) { M.ricoId = -1; s.eventi.push('ricoVia'); }
+    else { const A = s.arena, dx = r.x - A.cx, dz = r.z - A.cz; if (r.passo0 === undefined) r.passo0 = s.passo; if (s.passo - r.passo0 > 30 * HZ && dx * dx + dz * dz > (A.raggio + 1000) * (A.raggio + 1000)) { M.ricoId = -1; s.eventi.push('ricoVia'); } }
+  }
   if (ondaFinita(s) || s.passo >= M.lancio + SURV.tempoMax) {
-    M.completate++; M.stato = 0; M.pausaFino = s.passo + SURV.pausa; M.rifatto = 0; M.potDato = 0; M.pot = ''; M.scelta = 0;
+    M.completate++; M.stato = 0; M.pausaFino = s.passo + SURV.pausa; M.rifatto = 0; M.potDato = 0; M.pot = ''; M.scelta = 0; M.ricoId = -1;
     if (M.bossId >= 0) bossPreso(s);
     if (s.nave) s.nave.salute = Math.min(s.nave.max, s.nave.salute + SURV.nave);   // anche la portaerei si rimette un poco in sesto
     s.eventi.push('ondaFinita');
@@ -191,7 +204,7 @@ function lanciaOnda(s) {
   const M = s.mis, n = ++M.onda;
   M.stato = 1; M.lancio = s.passo;
   const W = SURV.onde, tema = temaDi(n), grandi = Math.floor(n * W.incPend), scorte = Math.floor(n * W.scortaPend), cresceSiluri = Math.max(0, Math.floor((n - W.siluriDa) * W.siluriPend));
-  M.tema = tema; M.assoOnda = 0; M.bossId = -1;
+  M.tema = tema; M.assoOnda = 0; M.bossId = -1; M.ricoDato = 0;
   M.flakFattore = Math.min(W.flakMax, W.flakBase + W.flakPend * (n - 1));
   let zeri = Math.min(W.zeriBase + Math.floor(n * W.zeriPend), W.zeriMax);
   if (tema === 'zeri' && n > 1) zeri = Math.min(Math.ceil(zeri * 1.3), W.zeriMax);
@@ -241,6 +254,7 @@ function potenzia(s, scelto) {
   let tipo = scelto || P[(M.completate - 1) % P.length];
   if (!scelto && s.nave && s.nave.salute < s.nave.max * 0.5) tipo = 'carrier';
   if (tipo === 'carrier' && s.nave) s.nave.salute = Math.min(s.nave.max, s.nave.salute + SURV.riparaNave);
+  else if (tipo === 'munizioni' && M.mod === 'cannoni') s.cartucce += SURV.cartucceExtra;   // solo cannoni: le mitragliatrici
   else if (tipo === 'munizioni') {
     if (!s.ordPieno) { s.ordPieno = { b: 2, g: 0, r: 4 }; s.ord = { ...s.ordPieno }; }
     s.ord.r += SURV.razziExtra; s.ord.b += SURV.bombeExtra; s.ordPieno = { ...s.ordPieno, r: s.ordPieno.r + SURV.razziExtra, b: s.ordPieno.b + SURV.bombeExtra };
@@ -255,7 +269,7 @@ function ondaFinita(s) {
   for (const z of s.zeri) if (z.vivo && z.stato !== STATO.FUGGE && z.stato !== STATO.CADE) return false;
   const A = s.arena, lontano = (A.raggio + A.rientro) * (A.raggio + A.rientro);
   for (const a of s.stormo) {
-    if (!a.vivo || !a.missione || a.squadra !== GIAPPONE) continue;
+    if (!a.vivo || !a.missione || a.squadra !== GIAPPONE || a.ricogn) continue;
     const dx = a.x - A.cx, dz = a.z - A.cz;
     if (dx * dx + dz * dz > lontano) continue;   // uscito dall'arena: non si prende più
     return false;
@@ -420,7 +434,7 @@ export function righeMissione(s) {
 export function improntaMissione(s, v) {
   const M = s.mis;
   v.push(M.prossimo, M.scortaFine, M.b17, M.b17Salvi, M.saluteMin, s.esito || 0, s.giuBombardieri);
-  if (M.def.sopravvivenza) v.push(M.onda, M.stato, M.pausaFino, M.lancio, M.completate, M.rifatto, M.appontaggi, M.naviSvegliate, Object.keys(TEMI).indexOf(M.tema), M.bossPresi, M.bossNave, M.potDato, M.assoOnda);
+  if (M.def.sopravvivenza) v.push(M.onda, M.stato, M.pausaFino, M.lancio, M.completate, M.rifatto, M.appontaggi, M.naviSvegliate, Object.keys(TEMI).indexOf(M.tema), M.bossPresi, M.bossNave, M.bonusPresi, Object.keys(MODIFICATORI).indexOf(M.mod), M.ricoId, M.ricoDato, M.potDato, M.assoOnda);
   for (const f of M.fatti) v.push(f);
   if (s.portaereiGiu) v.push(s.portaereiGiu);   // (32) solo dopo la prima portaerei affondata
 }

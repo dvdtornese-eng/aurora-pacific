@@ -20,7 +20,7 @@ import { leggiOrdine } from './gregari.js';
 import { creaNemici, passoNemici, colpoContro, inMira, improntaNemici, perdiAggancio, NEMICI } from './nemici.js';
 import { RILIEVI } from './rilievi.js';
 import { creaBattaglia, passoBattaglia, colpoStormo, improntaBattaglia } from './battaglia.js';
-import { MISSIONE, creaMissione, passoMissione, improntaMissione, arenaMissione } from './missioni.js';
+import { MISSIONE, MODIFICATORI, creaMissione, passoMissione, improntaMissione, arenaMissione } from './missioni.js';
 import { AEREI } from './aerei-dati.js';
 import { creaArmi, riarmaArmi, sganciaArmi, passoOrdigni, improntaArmi, CARICHI, NASTRI, PILOTI, trova, famigliaCarico, caricoPer } from './armi.js';
 import { LEZIONE, partenzaScuola, creaScuola, preparaScuola, passoScuola, improntaScuola } from './scuola.js';
@@ -226,6 +226,12 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
   creaBattaglia(s);
   creaArmi(s, def, lezione, opzioni.carico, opzioni.aereo);
   allestisci(s, def, lezione, opzioni);
+  // (regole 107) il modificatore della sopravvivenza: notte (niente sole), tempesta (celle di temporale), cannoni (solo mitragliatrici)
+  if (def && def.sopravvivenza && MODIFICATORI[opzioni.modificatore]) {
+    const m = s.mis.mod = opzioni.modificatore;
+    if (m === 'tempesta' && arena) s.tempesta = celleTempesta(seme, arena);
+    if (m === 'cannoni') { s.ord = { b: 0, g: 0, r: 0 }; s.ordPieno = { b: 0, g: 0, r: 0 }; }
+  }
   // (regole 34, ritarate nelle 41) nelle missioni «affonda la portaerei» le portaerei nemiche reggono 3 bombe, o 2 bombe e un razzo ben piazzati (7000 in tutto), non di più
   if (def && def.obiettivi && def.obiettivi.some(o => o.tipo === 'portaerei')) for (const n of s.navi) if (n.squadra === 0 && n.tipo === 0) { n.salute = n.saluteMax = 5200; n.scudo = n.scudoMax = 1800; }
   if (lezione) preparaScuola(s);

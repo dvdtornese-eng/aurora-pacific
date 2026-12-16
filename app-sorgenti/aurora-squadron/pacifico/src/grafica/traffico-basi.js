@@ -78,7 +78,7 @@ export function creaTraffico(mondo, partita, q = {}) {
       for (let k = 0; k < (caso() < 0.5 ? 2 : 1); k++) soldati.push({ p: lungo, v: 1.1 + caso() * 0.5, o: caso() * lungo.L * 2, lato: 3.4 + caso(), sq: s.sq, giro: false });
     }
   }
-  const MAXS = q.piante >= 2000 ? 60 : q.piante >= 1000 ? 45 : 30;
+  const MAXS = q.piante >= 2000 ? 50 : q.piante >= 1000 ? 28 : 20;
   soldati.length = Math.min(soldati.length, MAXS);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const fatte = (geo, lista) => {

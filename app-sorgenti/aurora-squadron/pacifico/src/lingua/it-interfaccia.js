@@ -318,4 +318,5 @@ export default {
   'Plays the first start again: the intro, an empty pilot record and the real locks. It uses a throwaway pilot, so nothing is saved and your real record is untouched.':
     'Rifà la prima partenza: l\'intro, un libretto vuoto e i blocchi veri. Usa un pilota usa e getta, quindi niente si salva e il tuo libretto vero non viene toccato.',
   'To start a new test pilot, go back to the main menu first.': 'Per iniziare un nuovo pilota di prova, torna prima al menu principale.',
+  "Quality presets": "Preimpostazioni di qualità",
 };

@@ -37,7 +37,7 @@ const scelte = process.env.ABILITA ? process.env.ABILITA.split(',') : Object.key
 for (const nome of scelte) {
   const onde = [], punti = [], fine = { vite: 0, nave: 0, tempo: 0 }, durate = [];
   for (let seme = DA; seme <= A; seme++) {
-    const s = nuovaPartita(seme, 'dogfight', { missione: 'survival' }), pilota = creaPilota(ABILITA[nome], seme);
+    const s = nuovaPartita(seme, 'dogfight', { missione: 'survival', modificatore: process.env.MOD || '' }), pilota = creaPilota(ABILITA[nome], seme);
     let vite = viteRimaste(s);
     for (let i = 0; i < MIN * 3600 && s.finitoAl < 0; i++) {
       passo(s, pilota(s)); s.eventi.length = 0; s.lampi.length = 0;

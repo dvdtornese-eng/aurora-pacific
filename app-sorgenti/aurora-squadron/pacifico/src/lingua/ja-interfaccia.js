@@ -321,4 +321,5 @@ export default {
   'To start a new test pilot, go back to the main menu first.': '新しいテストパイロットを始めるには、先にメインメニューへ戻ってください。',
   "Catapult shot cam": "カタパルト射出カメラ",
   "a short film-style shot of the launch from the deck, then back to your view": "発艦を甲板から映画風に短く映し、そのあと自分の視点に戻る",
+  "Quality presets": "画質プリセット",
 };
