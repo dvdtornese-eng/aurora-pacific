@@ -683,6 +683,15 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const clampU = u => u < -0.45 ? -0.45 : u > 0.45 ? 0.45 : u;
   const COL_LAMIERA = new THREE.Color(0xb4b0a4), COL_ARRUGGINITO = new THREE.Color(0xb5612b), COL_AEREO_BRUCIATO = new THREE.Color(0xd8d4c4);
   const mExtra = new THREE.Matrix4();
+  // (16/12) gli aerei che scivolano in mare sono i modelli veri degli aerei parcheggiati (stessa geometria già caricata in `flotta`,
+  // un gruppo di istanze per modello, 14 al massimo); se il file non è ancora arrivato restano le scatole
+  const cadIm = new Map(), CAD_MAX = 14;
+  const nomeCaduto = (n, k) => americano(n.squadra) ? ['sbd', 'f4u', 'tbf'][k % 3] : ['zero', 'b5n', 'zero'][k % 3];
+  function cadPool(nome) {
+    let im = cadIm.get(nome);
+    if (!im && flotta[nome]) { im = istanze(scena, flotta[nome], CAD_MAX, matDi(flotta[nome])); im.count = 0; im.castShadow = false; im.userData.caduti = true; cadIm.set(nome, im); }
+    return im;
+  }
   function portaereiColpita(n, k, T, W, dm, dt, tempo, fumaOra, quotaP) {
     if (!n.vfxC) n.vfxC = { soglia: 0, prossimo: 0, prossimoH: 0, chiH: [{}, {}], chiP: [{}, {}, {}, {}] };
     const V = n.vfxC, nave = d.matrix;   // la posa della nave (d è già aggiornato)
@@ -735,7 +744,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       const lato = latoGiu(k);
       mondo(lato * W * 0.48, quotaP + 1.5, (Math.random() - 0.5) * 0.5 * T.lungo);
       const lx = v.x, ly = v.y, lz = v.z; v.set(lato, 0, 0).transformDirection(nave);
-      caduti.push({ x: lx, y: ly, z: lz, vx: v.x * 5, vy: 0, vz: v.z * 5, rot: Math.atan2(v.x, v.z), chi: {}, t: 0 });
+      caduti.push({ x: lx, y: ly, z: lz, vx: v.x * 5, vy: 0, vz: v.z * 5, rot: Math.atan2(v.x, v.z), chi: {}, t: 0, nome: nomeCaduto(n, caduti.length + k) });
     }
   }
 
@@ -750,7 +759,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     v.set(lato * W * 0.46, quotaP + 1.5, (Math.random() - 0.5) * 0.8 * T.lungo).applyMatrix4(nave);
     const px = v.x, py = v.y, pz = v.z; v.set(lato, 0, 0).transformDirection(nave);
     const f = 3 + Math.min(9, giu * 0.5);
-    caduti.push({ x: px, y: Math.max(py, 2), z: pz, vx: v.x * f, vy: 0, vz: v.z * f, rot: Math.atan2(v.x, v.z), chi: {}, t: 0 });
+    caduti.push({ x: px, y: Math.max(py, 2), z: pz, vx: v.x * f, vy: 0, vz: v.z * f, rot: Math.atan2(v.x, v.z), chi: {}, t: 0, nome: nomeCaduto(n, caduti.length + k) });
   }
 
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
@@ -1681,12 +1690,20 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     aggiornaSbarco(s, dt);
     // naufraghi: alla deriva e dondolano; spariscono dopo 220 s
     let ng = 0;
+    const nCad = new Map();
     for (let q = caduti.length - 1; q >= 0; q--) {
       const a = caduti[q]; a.t += dt; a.vy -= 9.8 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; a.vx *= 1 + 0.5 * dt; a.vz *= 1 + 0.5 * dt;
       if (fumaOra) { eff.fumata(a.x, a.y + 1, a.z, a.chi, 1.6, 1); if (Math.random() < 0.5) eff.rogo(a.x, a.y, a.z, 0.8); }
       if (a.y <= 0.3) { eff.tuffo(a.x, a.z, 1.2, a.vx, a.vz); caduti.splice(q, 1); continue; }
-      d.position.set(a.x, a.y, a.z); d.rotation.set(a.t * 0.8, a.rot, a.t * 0.5); d.scale.set(14, 2.2, 11); d.updateMatrix();
-      extra.push({ m: d.matrix.clone(), c: COL_AEREO_BRUCIATO });
+      const imc = cadPool(a.nome), j = imc ? (nCad.get(imc) || 0) : 0;
+      if (imc && j < CAD_MAX) {
+        // il modello vero, bruciato (scuro come i relitti), che cade girando su se stesso
+        d.position.set(a.x, a.y, a.z); d.rotation.set(a.t * 0.8, a.rot, a.t * 0.5); d.scale.setScalar(1); d.updateMatrix();
+        imc.setMatrixAt(j, d.matrix); imc.setColorAt(j, SCURO); nCad.set(imc, j + 1);
+      } else {
+        d.position.set(a.x, a.y, a.z); d.rotation.set(a.t * 0.8, a.rot, a.t * 0.5); d.scale.set(14, 2.2, 11); d.updateMatrix();
+        extra.push({ m: d.matrix.clone(), c: COL_AEREO_BRUCIATO });
+      }
       for (let f = 0; f < 3; f++) eff.rogo(a.x + (Math.random() - 0.5) * 8, a.y + 1, a.z + (Math.random() - 0.5) * 8, 1.5);   // l'aereo brucia tutto
     }
     let nu = 0; ultimoPasso = s.passo;
@@ -1732,6 +1749,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     for (const e of extra) { if (ng >= MAXNAUF) break; naufraghi.setMatrixAt(ng, e.m); naufraghi.setColorAt(ng++, e.c); }
     extra.length = 0;
+    for (const im of cadIm.values()) { const c = nCad.get(im) || 0; im.count = c; im.visible = c > 0; if (c) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } }
     ultimoNu = nu; umani.count = nu; umani.visible = nu > 0; matUmani.userData.tempo.value = tempo;
     if (nu) { umani.instanceMatrix.needsUpdate = true; umani.instanceColor.needsUpdate = true; motoUmani.needsUpdate = true; }
     naufraghi.count = ng; naufraghi.instanceMatrix.needsUpdate = true; if (naufraghi.instanceColor) naufraghi.instanceColor.needsUpdate = true;

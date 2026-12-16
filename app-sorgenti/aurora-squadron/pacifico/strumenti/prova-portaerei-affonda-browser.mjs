@@ -114,6 +114,9 @@ for (const [nome, W, H, tocco] of FORM) {
     if (manca > 0) await p.waitForFunction(m => { const s = window.__volo.partita(); return s.passo - s.navi.find(n => n.squadra === 1 && n.tipo === 0).affondataAl >= m; }, sec * 60, { timeout: 180000 });
     await guarda(330, 80); await p.waitForTimeout(150);
     await p.screenshot({ path: `${OUT}/${nome}-a${String(sec).padStart(2, '0')}s.png` });
+    // aerei veri che cadono: istanze dei modelli nel gruppo «caduti» (nemici3d.js, cadPool)
+    const cad = await p.evaluate(() => { let c = 0; window.__scena.scena.traverse(o => { if (o.isInstancedMesh && o.userData.caduti) c += o.count; }); return c; });
+    console.log(`  a${sec}s aerei veri in caduta: ${cad}`);
   }
   const fps = await p.evaluate(() => new Promise(r => { let n = 0; const t = performance.now(); const f = () => { n++; performance.now() - t < 1500 ? requestAnimationFrame(f) : r(n / 1.5); }; f(); }));
   console.log('  fps', Math.round(fps), 'errori', errori);
