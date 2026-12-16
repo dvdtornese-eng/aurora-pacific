@@ -24,9 +24,10 @@ TAGLI = [
   ('landing', 7050, 7, 3), ('landing', 7700, 4, 3),
 ]
 if VERT:
-    TAGLI = [('storm', 4700, 4, 1), ('bombers', 6190, 2, 1), ('bombers', 6290, 2, 1), ('bombers', 6490, 2, 1), ('bombers', 6610, 2, 1),
-             ('sbarco', 3400, 4, 4), ('sbarco', 4540, 2, 1), ('storm', 5760, 2, 1), ('sbarco', 3000, 4, 4), ('sbarco', 3750, 6, 4), ('landing', 7100, 6, 3)]
+    TAGLI = [('storm', 4700, 6, 1), ('bombers', 5750, 4, 1), ('bombers', 6350, 4, 1), ('bombers', 6480, 2, 1),
+             ('mezzi', 3300, 8, 4), ('mezzi', 3900, 4, 4), ('storm', 5760, 2, 1), ('landing', 7100, 6, 3)]
 REGISTRI = {s: f'{D}/{s}.json' for s in ('storm', 'bombers', 'sbarco', 'carrier', 'landing')}
+REGISTRI['mezzi'] = REGISTRI['sbarco']   # la stessa missione, ripresa con la camera dei mezzi da sbarco (MEZZI=1)
 
 def frames_taglio():
     """per ogni taglio i fotogrammi esatti: la fine cade sul battito, arrotondata al fotogramma più vicino"""
@@ -47,7 +48,7 @@ def piani():
 def filma():
     scene = sorted({t[0] for t in TAGLI}) if len(sys.argv) < 3 else sys.argv[2:]
     for sc in scene:
-        subprocess.run(['node', os.path.join(PAC, 'strumenti/filma-scena.mjs'), REGISTRI[sc], '0', f'{D}/piano-{sc}.json', f'{D}/riprese/{sc}'], check=True, env={**os.environ, 'W': '720' if VERT else '1280', 'H': '1280' if VERT else '720'})
+        subprocess.run(['node', os.path.join(PAC, 'strumenti/filma-scena.mjs'), REGISTRI[sc], '0', f'{D}/piano-{sc}.json', f'{D}/riprese/{sc}'], check=True, env={**os.environ, **({'MEZZI': '1'} if sc == 'mezzi' else {}), 'W': '720' if VERT else '1280', 'H': '1280' if VERT else '720'})
 
 def monta():
     nf = frames_taglio(); shutil.rmtree(f'{D}/seq', ignore_errors=True); os.makedirs(f'{D}/seq'); k = 0; mancano = []

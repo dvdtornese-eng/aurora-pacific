@@ -111,6 +111,7 @@ await p.evaluate(() => {
   window.__fintoAlza = () => { finto = vera() + 2000; };
 });
 await p.waitForTimeout(400); await p.evaluate(() => window.__fintoAlza());
+if (process.env.MEZZI) await p.evaluate(() => window.__volo.forzaCamMezzi(true));   // la camera dei mezzi da sbarco al posto del cinema
 await p.evaluate(r => { window.__fine = false; window.__volo.catenaMomenti([r], 99, () => { window.__fine = true; }); }, reg);
 let seg = -1, giri = 0, n = 0, tot = 0; const t0 = Date.now();
 while (giri < 400000) {

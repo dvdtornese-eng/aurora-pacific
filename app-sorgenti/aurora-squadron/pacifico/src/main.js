@@ -539,9 +539,30 @@ function impostaVisuale(v, avvisa) {
   if (avvisa) messaggioVista(`VIEW · ${scena.vistaInfo().titolo}`, 1.3);
   misura();
 }
+// (16/12) la camera dei mezzi da sbarco: nelle missioni di sbarco (BEACHHEAD) è una visuale in più, in fondo al giro del tasto V. Una
+// camera bassa che gira attorno al mezzo vivo più vicino, con la spiaggia davanti; solo grafica (la cinepresa della scena)
+let camMezzi = false, camMezziForza = false;   // camMezziForza: le riprese del trailer la tengono anche dentro il montaggio
+const camPos = [0, 0, 0], camMira = [0, 0, 0];
+function fermaCamMezzi() { if (!camMezzi || camMezziForza) return; camMezzi = false; scena.cinepresa(null); }
+function aggiornaCamMezzi() {
+  if (camMezziForza) replayCam.imposta('segui');   // dentro il montaggio il cinema si farebbe da parte
+  const s = partita; let m = null, dm = Infinity;
+  for (const x of s.sbarchi || []) { if (!x.vivo || x.sbarcato) continue; const d = (x.x - s.pos[0]) ** 2 + (x.z - s.pos[2]) ** 2; if (d < dm) { dm = d; m = x; } }
+  if (!m) { fermaCamMezzi(); messaggioVista('VIEW · NO LANDING CRAFT LEFT', 1.5); impostaVisuale(scena.viste[0], false); return; }
+  const a = tempo * 0.22, fx = m.fx || 0, fz = m.fz || 0, d = 46 + 10 * Math.sin(tempo * 0.5);
+  camPos[0] = m.x + Math.cos(a) * d - fx * 18; camPos[2] = m.z + Math.sin(a) * d - fz * 18; camPos[1] = 9 + 3 * Math.sin(tempo * 0.7);
+  camMira[0] = m.x + fx * 35; camMira[2] = m.z + fz * 35; camMira[1] = 4;
+  scena.cinepresa({ pos: camPos, mira: camMira, fov: 62, scossa: 0.15, mano: 0.6, vento: 0 });
+}
 // verso: 1 la prossima, −1 quella prima
 function cambiaVisuale(verso = 1) {
   const viste = scena.viste, i = viste.indexOf(scena.visuale());
+  if (camMezzi) {   // da qui si torna alla prima visuale (o all'ultima, andando indietro)
+    fermaCamMezzi(); impostaVisuale(viste[verso > 0 ? 0 : viste.length - 1], true); return;
+  }
+  if (partita.sbarco && modo === 'volo' && ((verso > 0 && i === viste.length - 1) || (verso < 0 && i === 0))) {
+    camMezzi = true; messaggioVista('VIEW · LANDING CRAFT', 1.3); return;
+  }
   impostaVisuale(viste[(i + verso + viste.length) % viste.length], true);
 }
 $('visuale').addEventListener('click', () => cambiaVisuale(1));
@@ -829,7 +850,7 @@ let scuolaCorrente = null, lezioneFinitaAl = -1;
 function nuovoVolo(replay, missione = null, lezione = 0) {
   salvaInterrotto();
   if (montaggio) fermaMontaggio();
-  killcam.azzera(); document.body.classList.remove('killcam'); kcK = 1;
+  killcam.azzera(); document.body.classList.remove('killcam'); kcK = 1; fermaCamMezzi();
   confronto = replay ? replay.impronta : null;
   // il primo volo usa lo scenario già in vista dal menu, i successivi passano al prossimo
   if (!replay && partita.passo > 0) semeOra = prossimoSeme();
@@ -1503,7 +1524,7 @@ const EPILOGO = { lento: 0.3, lentoFino: 1.1, normaleDa: 1.9, buioDa: 2.6, durat
 const ep = { radice: $('epilogo'), titolo: $('ep-titolo'), sotto: $('ep-sotto'), salta: $('ep-salta'), stelle: [...document.querySelectorAll('#ep-stelle i')] };
 let epilogo = null, epilogoUscita = 0;
 function avviaEpilogo(testo, rapporto, fine) {
-  killcam.ferma(); document.body.classList.remove('killcam'); kcK = 1; if (kcMuta) { kcMuta = false; suoni.silenzioKillcam(false); }
+  killcam.ferma(); fermaCamMezzi(); document.body.classList.remove('killcam'); kcK = 1; if (kcMuta) { kcMuta = false; suoni.silenzioKillcam(false); }
   const s = partita, ok = s.mis ? s.esito > 0 || !!s.mis.def.sopravvivenza : true;
   // i passi dell'epilogo: nessun comando (cloche al centro, niente fuoco né turbo), restano livello e dispositivo
   const comando = { sx: 0, sy: 0, b: ultimoComando.b & (TASTO.FACILE | TASTO.DIFFICILE | TASTO.PUNTA) };
@@ -1593,6 +1614,7 @@ function ciclo(ora) {
       if (montaggio && montaggioSalta()) { copiaPrima(); } else {
       { const kc = killcam.attiva(); if (kc !== kcMuta) { kcMuta = kc; suoni.silenzioKillcam(kc); } }   // (16/12) silenzio drammatico
       if (cineLancio.attiva()) cineLancio.passo(partita, tempo);
+      if (camMezzi && !killcam.attiva() && modo === 'volo' && (!montaggio || camMezziForza)) aggiornaCamMezzi();
       kcK = killcam.attiva() ? killcam.avanza(dt, tempo) : 1; if (kcK === 1 && document.body.classList.contains('killcam') && !killcam.attiva()) document.body.classList.remove('killcam');
       accumulo = Math.min(accumulo + dt * kcK * (rivedendo ? replayCam.velocita() : 1), PASSO * (rivedendo ? 24 : 8));
       let fatti = 0;
@@ -2138,7 +2160,7 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = { consigli, catenaMomenti, segmentoMontaggio: () => (montaggio ? montaggio.i : -1),
+window.__volo = { consigli, catenaMomenti, segmentoMontaggio: () => (montaggio ? montaggio.i : -1), forzaCamMezzi: on => { camMezziForza = false; fermaCamMezzi(); camMezziForza = camMezzi = !!on; if (!on) scena.cinepresa(null); }, camMezzi: () => camMezzi,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
