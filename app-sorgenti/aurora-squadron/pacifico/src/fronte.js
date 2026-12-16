@@ -74,3 +74,25 @@ export function missioneConsigliata(c, k) {
   const ms = missioniDi(k);
   return ms.find(m => !(c.missioni[m.id] && c.missioni[m.id].stelle[0])) || ms[0] || null;
 }
+
+// ---- il cinegiornale: poche righe da cinegiornale d'epoca quando un'isola cambia mano (testi inventati per il gioco, non
+// cronaca vera) ----
+const PRESA = [
+  'Our outpost stands. The first patrols are home and the flag still flies on the island.',
+  'The strip is ours. Pilots walked off the runway with sand on their boots and a grin on their faces.',
+  'The atoll is clear. Tonight the lagoon is quiet for the first time in weeks.',
+  'The convoy anchorage is silent. Their supply lines now end at our guns.',
+  'The great lagoon has fallen quiet. Their hawks have flown for the last time.',
+  'Runways cratered, revetments empty. The island is ours and the way west is open.',
+  'The carriers that hid here are gone. Their second wave will not be coming.',
+  'Black sand, black smoke, and our flag on the ridge. Marines call it the longest day.',
+  'The sky over the island is finally ours. Every plane they had is on the bottom or on the ramp, burning.',
+  'The war in the Pacific is over where it counts. Crews on deck cheered until they lost their voices.',
+];
+export function cinegiornale(k, cambia) {
+  const i = ISOLE[k - 1];
+  if (!i) return null;
+  if (cambia === 'persa') return { titolo: `${i.nome}: LOST`, testo: `The enemy counterattacked at dawn and took ${i.nome} back. Our units fell back to the sea. The front has moved.` };
+  if (cambia === 'ripresa') return { titolo: `${i.nome}: RETAKEN`, testo: `Our flag is back on ${i.nome}. The counterattack broke on the beaches and the front holds again.` };
+  return { titolo: `${i.nome}: OURS`, testo: PRESA[k - 1] };
+}
