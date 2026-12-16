@@ -64,7 +64,12 @@ export function creaLso(scena, terreno) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: colore, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     s.position.set(x, y, z); s.userData.dim = dim; lente.add(s); return s;
   };
-  const verdi = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5].map(x => sprite(0x38ff6a, x, 3.5, 0.4, 0.5));   // la linea giusta
+  // (16/12, fluidità) la linea giusta: sette luci verdi fisse = un solo Points (una chiamata invece di sette). Il lato in metri come
+  // quello degli sprite: three non conta il campo visivo nella grandezza dei punti, la correzione sta in aggiorna()
+  const DIM_VERDI = 0.5;
+  const geoVerdi = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1.5, -1, -0.5, 0, 0.5, 1, 1.5].flatMap(x => [x, 3.5, 0.4]), 3));
+  const verdi = new THREE.Points(geoVerdi, new THREE.PointsMaterial({ color: 0x38ff6a, size: DIM_VERDI, sizeAttenuation: true, map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  verdi.frustumCulled = false; lente.add(verdi);
   const palla = sprite(0xffb020, 0, 3.5, 0.45, 0.95);                                              // la palla
   const rosse = [1.6, 1.2, 0.8, 0.4].flatMap(y => [-1.65, 1.65].map(x => sprite(0xff2a1a, x, 3.5 + y * 1.1 + (y > 0 ? 0.5 : 0), 0.4, 0.55)));
   for (const r of rosse) r.visible = false;
@@ -234,7 +239,8 @@ export function creaLso(scena, terreno) {
       palla.position.y = 3.5 + (e ? sale : 0);
       palla.material.color.setHex(e && alto < -4 ? 0xff3a1a : 0xffb020);
       palla.material.opacity = e ? 1 : 0.35;
-      for (const l of [...verdi, palla]) { const d = Math.max(l.userData.dim, min * (l === palla ? 1.25 : 1)); l.scale.set(d, d, 1); }
+      { const d = Math.max(palla.userData.dim, min * 1.25); palla.scale.set(d, d, 1); }
+      verdi.material.size = Math.max(DIM_VERDI, min) / Math.tan(camera.fov * Math.PI / 360);   // come uno sprite: lato in metri
       lampo = riprova ? Math.floor(tempo * 4) % 2 : 0;
       for (const r of rosse) { r.visible = riprova && lampo === 1; const d = Math.max(r.userData.dim, min); r.scale.set(d, d, 1); }
       // il segnalatore: braccia dritte sulla linea, giù se alto, su se basso, in alto e agitate nel wave off

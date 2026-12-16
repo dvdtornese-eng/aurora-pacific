@@ -474,30 +474,36 @@ export function creaPiste(mondo) {
   const matSoglia = matSogliaFn();
   const tex = texturePista();
   let terraBattuta = null;
+  // (16/12, fluidità) tutte le piste d'asfalto sono una mesh sola, quelle di terra battuta una, le strisce delle soglie una: tre
+  // chiamate di disegno invece di dieci. La ripetizione della texture (prima per pista, in texture.repeat) ora sta nelle UV
+  const asfalto = [], terra = [], soglie = [];
+  const metti = (geo, rotY, x, y, z, ripeti) => {
+    if (ripeti) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * ripeti); }
+    geo.rotateY(rotY); geo.translate(x, y, z); return geo;
+  };
   for (const [indice, p] of mondo.piste.entries()) {
     if (p.ponte) continue;   // (regole 36) il ponte della portaerei ha il suo, nel modello della nave
     const lung = Math.hypot(p.bx - p.ax, p.bz - p.az) + 30;
     const dura = indice >= 3;                 // terra battuta
     if (dura && !terraBattuta) terraBattuta = texturePistaTerra();
-    const t = (dura ? terraBattuta : tex).clone(); t.repeat.set(1, lung / (p.largo * 4)); t.needsUpdate = true;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.largo, lung).rotateX(-Math.PI / 2),
-      new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    m.position.set((p.ax + p.bx) / 2, 2.22, (p.az + p.bz) / 2);
-    m.rotation.y = Math.atan2(p.bx - p.ax, p.bz - p.az);
-    m.receiveShadow = true;
-    gruppo.add(m);
+    const rot = Math.atan2(p.bx - p.ax, p.bz - p.az), cx = (p.ax + p.bx) / 2, cz = (p.az + p.bz) / 2;
+    (dura ? terra : asfalto).push(metti(new THREE.PlaneGeometry(p.largo, lung).rotateX(-Math.PI / 2), rot, cx, 2.22, cz, lung / (p.largo * 4)));
     if (dura) continue;                       // la terra battuta non ha le strisce della soglia
     // (26/11) testate della pista: le strisce bianche della soglia, un po' consumate, a 10 m da ogni capo. Prima la
     // pista finiva di colpo e dall'alto non si capiva da che parte atterrare
     for (const v of [-1, 1]) {
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(p.largo * 0.86, 22).rotateX(-Math.PI / 2), matSoglia);
-      s.rotation.y = m.rotation.y;
       const k = (lung / 2 - 24) * v, ux = (p.bx - p.ax) / (lung - 30), uz = (p.bz - p.az) / (lung - 30);
-      s.position.set(m.position.x + ux * k, 2.23, m.position.z + uz * k);
-      s.receiveShadow = true;
-      gruppo.add(s);
+      soglie.push(metti(new THREE.PlaneGeometry(p.largo * 0.86, 22).rotateX(-Math.PI / 2), rot, cx + ux * k, 2.23, cz + uz * k, 0));
     }
   }
+  const unisci = (lista, mat) => {
+    if (!lista.length) return;
+    const m = new THREE.Mesh(mergeGeometries(lista), mat);
+    m.receiveShadow = true; gruppo.add(m);
+    lista.forEach(g => g.dispose());
+  };
+  const matPista = t => { t.repeat.set(1, 1); return new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); };
+  unisci(asfalto, matPista(tex)); unisci(terra, terraBattuta && matPista(terraBattuta)); unisci(soglie, matSoglia);
   return gruppo;
 }
 // la soglia: strisce longitudinali su fondo trasparente (si vede la pista sotto), con la grana del corallo che le sporca
@@ -810,7 +816,7 @@ export function creaEdifici(mondo, aggiungi = null) {
   // in una maglia sola per tutto il mondo: three.js scarta da solo le zone fuori inquadratura e fuori dal riquadro
   // delle ombre (prima i 15 mila triangoli di tutte le basi si disegnavano sempre, due volte con l'ombra, anche con le
   // basi alle spalle o a chilometri). Una chiamata di disegno per zona e per materiale
-  const CELLA = 800;
+  const CELLA = 2000;
   const gruppo = new THREE.Group();
   const dove = [];   // per ogni lista, per ogni pezzo: [la maglia della sua zona, il suo primo vertice lì dentro]
   for (const [lista, map] of [[pareti, texturePareti()], [tetti, textureLamiera()], [metalli, textureMetallo()]]) {
@@ -904,7 +910,7 @@ export function creaEdifici(mondo, aggiungi = null) {
   // arriva il modello `nome` (geometria preparata da grafica/flotta.js e i suoi materiali): una copia per ogni posto, in
   // gruppi di copie per zona di ZONA_M metri. Ogni zona è un THREE.LOD: da vicino il modello, oltre LONTANO_M la sua
   // copia leggera (`lod`, un decimo dei triangoli); three.js scarta da solo le zone fuori inquadratura
-  const ZONA_M = 300, LONTANO_M = 450, vestiti = new Set();
+  const ZONA_M = 900, LONTANO_M = 450, vestiti = new Set();
   function vestiModello(nome, g, mat, matLontano, ombre) {
     if (vestiti.has(nome)) return;
     const miei = posti.filter(r => r.nome === nome);
