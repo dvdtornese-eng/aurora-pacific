@@ -367,11 +367,13 @@ const CIELO_A_MANO = {
 };
 const CIELO_SLOT = [null, { ora: 7.3, livello: 0, foschia: 2.6 }, { ora: 5.9, livello: 1 }, null, { ora: 11, livello: 2 },
   { ora: 18.1, livello: 0 }, { ora: 22, livello: 0 }, { ora: 14.5, livello: 3 }, { ora: 22.5, livello: 3 }, null];
+// (16/12, tempeste) nelle operazioni pari anche il posto 3 è un temporale del mattino, con le celle di turbolenza (regole 61)
+const CIELO_TEMPESTA = { ora: 9.5, livello: 3 };
 const CIELO_FINALE = k => (k % 2 ? { ora: 18.2, livello: 1 } : { ora: 23, livello: 0 });
 export const MISSIONI_DATI = ORDINE.map((id, i) => {
   const m = PER_ID[id];
   m.capitolo = m.operazione = Math.floor(i / 10) + 1;   // il capitolo della mappa è l'operazione
-  if (i >= 20 && !m.cielo) { const c = i % 10 === 9 ? CIELO_FINALE(Math.floor(i / 10) + 1) : CIELO_SLOT[i % 10]; if (c) m.cielo = c; }
+  if (i >= 20 && !m.cielo) { const k = Math.floor(i / 10) + 1, c = i % 10 === 9 ? CIELO_FINALE(k) : i % 10 === 3 && k % 2 === 0 ? CIELO_TEMPESTA : CIELO_SLOT[i % 10]; if (c) m.cielo = c; }
   else if (CIELO_A_MANO[id]) m.cielo = CIELO_A_MANO[id];
   if (i === 9) m.finale = true;   // 'twofronts' chiude l'operazione I
   if (i === 19) m.finale = true;  // 'ironwall' la II
