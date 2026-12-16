@@ -44,6 +44,7 @@ import { creaFx } from './grafica/fx/effekseer.js';
 import { insegui, kEsatta } from './insegui.js';
 import { geometriaScia, materialeScia, luceScia, scieDiNotte, lumeScia, stendiScia, scia } from './grafica/traccianti.js';
 import { creaBasi, edificiBasi } from './grafica/basi.js';
+import { creaDistanza } from './grafica/distanza.js';
 import { creaRisacca } from './grafica/risacca.js';
 import { creaScogli } from './grafica/scogli.js';
 import { creaRelitti } from './grafica/relitti.js';
@@ -83,8 +84,8 @@ const SOLE = new THREE.Vector3(0.72, 0.42, -0.36).normalize();
 // in media: lo Standard su uno scafo che riempie lo schermo costa troppo), con il cielo solo come luce
 export const QUALITA = {
   alta:  { dpr: 2,   dprMax: 2,   ombre: 2048, antialias: true,  passoIsole: 9,  fondale: 1024, piante: 2400, nuvole: 90, nebbia: 0.000085, lodIsole: 2400, lodVicino: 260,  lodLontano: 6500, sagoma: 96, anisotropia: 8, modelli: 'pbr', erroreRilievi: 0.75 },
-  media: { dpr: 2,   dprMax: 2,   ombre: 1024, antialias: true,  passoIsole: 13, fondale: 768,  piante: 1400, nuvole: 60, nebbia: 0.000095, lodIsole: 1800, lodVicino: 180,  lodLontano: 5000, sagoma: 64, anisotropia: 4, modelli: 'lambert', erroreRilievi: 1.33 },
-  bassa: { dpr: 1,   dprMax: 1.5, ombre: 0,    antialias: false, passoIsole: 20, fondale: 512,  piante: 600,  nuvole: 34, nebbia: 0.00011,  lodIsole: 1200, lodVicino: 130,  lodLontano: 3200, sagoma: 48, anisotropia: 2, modelli: 'lambert', erroreRilievi: 1.5 },
+  media: { distanzaFissi: 3500, dpr: 2,   dprMax: 2,   ombre: 1024, antialias: true,  passoIsole: 13, fondale: 768,  piante: 1400, nuvole: 60, nebbia: 0.000095, lodIsole: 1800, lodVicino: 180,  lodLontano: 5000, sagoma: 64, anisotropia: 4, modelli: 'lambert', erroreRilievi: 1.33 },
+  bassa: { distanzaFissi: 3000, dpr: 1,   dprMax: 1.5, ombre: 0,    antialias: false, passoIsole: 20, fondale: 512,  piante: 600,  nuvole: 34, nebbia: 0.00011,  lodIsole: 1200, lodVicino: 130,  lodLontano: 3200, sagoma: 48, anisotropia: 2, modelli: 'lambert', erroreRilievi: 1.5 },
 };
 
 // Le visuali. Davide (27/11): «un pulsante per cambiare visuale: dentro la cabina, fuori, e magari bloccata sull'ala o
@@ -268,7 +269,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   scena.add(mare);
   // tutto quello che dipende dal mondo (isole, piste, edifici, piante, basi) sta in un gruppo: con un altro scenario
   // (vedi sim/mondo.js) si butta e si rifà, insieme al fondale del mare
-  let terra = null, isole = null, piante = null, sottobosco = null, edifici = null, basi = null, guerra = null, risacca = null, traffico = null, semeTerra = null, terrenoInUso = null;
+  let distanza = null, terra = null, isole = null, piante = null, sottobosco = null, edifici = null, basi = null, guerra = null, risacca = null, traffico = null, semeTerra = null, terrenoInUso = null;
   // (3/12) le cose piccole delle basi (tende, sacchetti, fusti, casse, antenne, bunker) sono InstancedMesh che coprono tutta
   // l'isola (e la base nemica): per three.js sono un solo blocco grande, così ogni fotogramma le disegnava tutte, anche
   // quelle alle spalle o a chilometri, e le rifaceva nella mappa delle ombre (misurato: il 16% dei triangoli del telefono
@@ -308,6 +309,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     traffico.add(traffico.userData.meccanici = creaMeccanici(p.terreno, p, q));   // (16/12) i meccanici attorno agli aerei a terra
     traffico.add(traffico.userData.vita = creaVitaBasi(p.terreno, p, q, edifici));   // (16/12) bandiere, fumo e riflettori: una sola chiamata di disegno
     gruppo.add(is, creaPiste(p.terreno), edifici, pi, sotto, basi, risacca, creaScogli(p.terreno, q), creaRelitti(p.terreno, q), guerra, traffico);
+    distanza = q.distanzaFissi ? creaDistanza([edifici, basi], q.distanzaFissi) : null;   // (16/12) mesh fisse lontane non disegnate
     if (q.ombre) {
       for (const g of [edifici, basi]) g.traverse(o => { if (o.isMesh && !o.userData.senzaOmbra) o.castShadow = true; });
       ombrePiante(pi);
@@ -1221,6 +1223,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       mezzo.material.uniforms.presenza.value = presenzaMezzo;
     }
     aggiornaOmbra(p, fermo); bruciaDepositi();
+    if (distanza) distanza.aggiorna(camera);
 
     // metri per pixel a un metro dalla camera: la larghezza di una scia a distanza d è d × questo × pixel voluti
     // la vista di questo fotogramma, per gli effetti, i traccianti, i segni sopra i bersagli e il collimatore
