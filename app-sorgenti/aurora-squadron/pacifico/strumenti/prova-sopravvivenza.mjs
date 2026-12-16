@@ -84,7 +84,10 @@ console.log('i temi, il boss e i potenziamenti');
   ok(p7.mis.tema === 'tempesta' && p7.visti > 0, 'onda di tempesta con i siluranti');
   const capo = bo.stormo.find(x => x.boss);
   ok(capo && capo.salute >= 4 * 3 && bo.mis.bossId === capo.id && bo.zeri.some(z => z.asso), 'il boss: bombardiere capo con molta salute, e un asso');
-  ok(bo10.stormo.some(x => x.boss) && bo10.visti > 0, 'il secondo boss porta anche i siluranti');
+  const nb = bo10.navi[bo10.mis.bossNave];
+  ok(nb && nb.boss && nb.vivo && nb.tipo === 1 && nb.saluteMax === 9000 * SURV.bossNave && bo10.visti > 0 && !bo10.stormo.some(x => x.boss), 'il secondo boss è la corazzata (incrociatore con salute x1,5), con asso e siluranti');
+  const q0 = punteggioSurv(bo10); nb.salute = 0; nb.vivo = 0; nb.affondataAl = bo10.passo; passo(bo10, { sx: 0, sy: 0, b: F });
+  ok(bo10.mis.bossPresi === 1 && bo10.mis.bossNave === -1 && punteggioSurv(bo10) >= q0 + SURV.punti.boss, 'la corazzata affondata vale come il boss');
   // il boss abbattuto vale punti
   const p0 = punteggioSurv(bo);
   capo.salute = 0; capo.vivo = 0;

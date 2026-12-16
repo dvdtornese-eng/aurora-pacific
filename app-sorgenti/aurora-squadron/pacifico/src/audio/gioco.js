@@ -946,6 +946,7 @@ export function creaAudioGioco(suoni) {
     for (const z of partita.zeri || []) if (z.vivo && z.asso) strato = 'asso';
     for (const z of partita.zeri || []) if (z.vivo && z.boss) strato = 'boss';
     for (const a of partita.stormo || []) if (a.vivo && a.boss) strato = 'boss';
+    for (const n of partita.navi || []) if (n.vivo && n.boss) strato = 'boss';   // (regole 90) la corazzata del boss
     suoni.stratoMusica?.(partita.finitoAl >= 0 ? null : strato);
     suoni.intensita?.(intensita);
     ambienti(partita, acceso);

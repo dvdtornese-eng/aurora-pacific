@@ -1765,6 +1765,7 @@ function consumaEventi() {
     else if (e === 'riarmato') radio.di('riarmato', tempo);
     // (SURVIVAL, regole 61) il boss arriva e cade; il potenziamento del riarmo
     else if (e === 'boss') radio.di('bossArriva', tempo);
+    else if (e === 'corazzata') radio.di('corazzataArriva', tempo);
     else if (e === 'bossGiu') radio.di('bossGiu', tempo);
     else if (e === 'potenziamento') { const P = { carrier: 'potCarrier', munizioni: 'potMunizioni', gregario: 'potGregario' }[partita.mis && partita.mis.pot]; if (P) radio.di(P, tempo); }
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
