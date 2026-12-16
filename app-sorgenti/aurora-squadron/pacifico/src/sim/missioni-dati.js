@@ -353,7 +353,7 @@ for (const m of GEN) {
 const PER_ID = Object.fromEntries([...TUTTE, ...GEN].map(m => [m.id, m]));
 const ORDINE = [...ORDINE_I_II];
 for (let k = 3; k <= 10; k++) { for (let j = 0; j < 9; j++) ORDINE.push(`op${k}m${j + 1}`); ORDINE.push(`op${k}final`); }
-// (16/12) il cielo di ogni missione: solo grafica (grafica/meteo.js), non entra nella simulazione né nel replay.
+// (16/12) il cielo di ogni missione: lo legge la grafica (grafica/meteo.js) e, per il sole dei nemici, la simulazione (sim/sole.js).
 // ora fissa (alba 5,9, tramonto 18,1, notte 22), livello 0 sereno … 3 temporale, foschia = quante volte più fitta.
 // Senza `cielo` il tempo cambia da solo durante il volo, di giorno. Le prime venti missioni sono scelte a mano, le altre
 // ottanta seguono il posto che occupano nell'operazione (0..9), così ogni operazione ha una mattina di foschia, un'alba,

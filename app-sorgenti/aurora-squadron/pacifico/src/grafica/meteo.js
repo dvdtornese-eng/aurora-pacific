@@ -20,13 +20,11 @@
 
 import * as THREE from 'three';
 import { rng } from '../sim/numeri.js';
+import { programma, cielo, buio, liscio, direzioneSoleVett } from '../sim/sole.js';
 import { CIELO_MODELLI } from './flotta.js';
 import { creaVetro, RMAX } from './vetro.js';
 
 export const LIVELLI = ['sereno', 'nuvoloso', 'pioggia', 'temporale'];
-const ORA_MIN = 7, ORA_MAX = 17.5, SECONDI_ORA = 75, PASSAGGIO = 25;
-// la luna: sempre nello stesso punto del cielo (est-sudest, alta 38°); la direzione del «sole» ci va quando fa buio
-const LUNA = new THREE.Vector3(0.62, 0.62, 0.48).normalize();
 
 // colori del cielo sereno lungo il giorno (ora → colori e forza del sole)
 const GIORNO = [
@@ -51,76 +49,11 @@ const TEMPI = [
 ].map(t => ({ ...t, zenit: t.zenit && new THREE.Color(t.zenit), cielo: t.zenit ? new THREE.Color(t.cielo) : null,
   orizzonte: t.orizzonte && new THREE.Color(t.orizzonte), chiaro: new THREE.Color(t.chiaro), ombra: new THREE.Color(t.ombra), mare: new THREE.Color(t.mare) }));
 
-const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-// il programma di una partita: ora di partenza e i tratti di tempo, tutto dal seme.
-// (2/12) Davide: «piove sempre ... la pioggia arriva e va via dopo poco ... ci deve essere quasi sempre il sole». Prima il
-// tempo saliva o scendeva di un gradino ogni 60-130 s (una passeggiata a caso: metà del volo sotto le nuvole o la
-// pioggia). Ora il sereno è la regola e dura 2-4 minuti; poi passa qualcosa e se ne va:
-//   velato     qualche nuvola (livello 0,7: il sole passa ancora) per 40-70 s                       metà delle volte
-//   scroscio   nuvoloso 35-45 s, pioggia 30-45 s, nuvoloso 30 s: piove sì e no un minuto             un terzo
-//   temporale  come lo scroscio, col temporale in mezzo                                              il resto
-// e si torna al sereno. Il cambio sfuma negli ultimi PASSAGGIO secondi di ogni tratto (vedi cielo). Si parte col
-// sereno quattro volte su cinque, altrimenti velato. Nel livello difficile, quando il tempo cambia, compaiono anche le
-// nuvole in mezzo, alla quota dove si combatte (vedi NUVOLE_MEZZO in scena.js).
-export const VELATO = 0.7;
-export function programma(seme, forza = {}) {
-  const caso = rng((seme ^ 0x2c1b3c6d) >>> 0);
-  const ora0 = forza.ora ?? (ORA_MIN + caso() * 5);
-  const tratti = [];
-  let t = 0;
-  const tratto = (liv, lungo) => { tratti.push({ da: t, a: t + lungo, liv }); t += lungo; };
-  if (forza.livello != null) {
-    tratto(forza.livello, 1e9);   // tempo fissato dalla prova (?meteo=): resta quello
-    return { ora0, tratti, fisso: forza.ora != null, foschia: forza.foschia };
-  }
-  if (caso() < 0.2) tratto(VELATO, 40 + caso() * 30);
-  while (t < 4 * 3600) {
-    tratto(0, 120 + caso() * 120);                       // il sereno
-    const r = caso();
-    if (r < 0.5) tratto(VELATO, 40 + caso() * 30);       // qualche nuvola
-    else {
-      tratto(1, 35 + caso() * 10);                       // si copre
-      tratto(r < 0.85 ? 2 : 3, 30 + caso() * 15);        // piove (o il temporale)
-      tratto(1, 30);                                     // smette
-    }
-  }
-  return { ora0, tratti, fisso: forza.ora != null, foschia: forza.foschia };
-}
-
-// livello (0..3, con le sfumature) e ora all'istante t (secondi di partita)
-export function cielo(prog, t) {
-  const ora = prog.fisso ? prog.ora0 : Math.min(ORA_MAX, prog.ora0 + t / SECONDI_ORA);
-  const tr = prog.tratti;
-  let i = 0;
-  while (i < tr.length - 1 && t >= tr[i].a) i++;
-  let livello = tr[i].liv;
-  // negli ultimi PASSAGGIO secondi di un tratto si sfuma verso il prossimo
-  const prossimo = tr[i + 1];
-  if (prossimo) livello += (prossimo.liv - tr[i].liv) * liscio(tr[i].a - PASSAGGIO, tr[i].a, t);
-  return { ora, livello };
-}
-
-// direzione del sole all'ora data: sorge a est-nordest (+x è est, −z nord), a mezzogiorno è alto verso sud,
-// tramonta a ovest-nordovest. Midway sta a 28° nord: a giugno a mezzogiorno il sole è quasi a picco; lo teniamo a 72°
-// perché le ombre si leggano. Mai sotto i 16°: l'ombra dell'aereo resta vicina all'aereo.
-export function direzioneSole(ora, v) {
-  const o = Math.min(18, Math.max(6, ora));
-  const a = Math.PI * (o - 6) / 12;   // 0 all'alba, π al tramonto
-  // fino alle 17:30 e dalle 7 il minimo è 16° come prima; all'alba e al tramonto scende a 9° (più basso allungherebbe
-  // troppo le ombre, vedi scena.js)
-  const minimo = 9 + 7 * Math.min(liscio(6, 7, o), 1 - liscio(17.5, 18, o));
-  const alto = Math.max(minimo, 72 * Math.sin(a)) * Math.PI / 180;
-  const c = Math.cos(alto);
-  v.set(Math.cos(a) * c, Math.sin(alto), (-0.35 * Math.abs(Math.cos(a)) + 0.25 * Math.sin(a)) * c);
-  v.normalize();
-  // quanto è buio (0 giorno, 1 notte piena) e la luna che prende il posto del sole
-  const b = buio(ora);
-  if (b > 0) v.lerp(LUNA, liscio(0, 1, b)).normalize();
-  return v;
-}
-// 0 di giorno, 1 di notte: il sole tramonta tra le 18:00 e le 19:30 e sorge tra le 4:45 e le 6
-export function buio(ora) { return ora >= 12 ? liscio(18.0, 19.5, ora) : 1 - liscio(4.75, 6.0, ora); }
+// (16/12) programma(), cielo(), buio() e la direzione del sole stanno in sim/sole.js: la simulazione ci legge l'ora e il
+// sole dei nemici che attaccano dal sole, la grafica lo stesso cielo.
+export { VELATO, programma, cielo, buio } from '../sim/sole.js';
+export function direzioneSole(ora, v) { const d = direzioneSoleVett(ora); return v.set(d[0], d[1], d[2]); }
 
 function giorno(ora, k, chi) {
   let i = 0;

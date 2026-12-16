@@ -823,6 +823,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   const semeMeteo = replay ? (replay.meteo ?? 1) : nuovoSemeMeteo();
   // (16/12, teatri) senza un cielo della missione parte quello del teatro (ora e foschia; il tempo resta quello del seme)
   const cieloVolo = provaMeteo((corrente && !scuolaCorrente ? MISSIONE[corrente].cielo : null) || (scuolaCorrente ? null : TEATRI[partita.terreno.teatro].cielo));
+  partita.semeMeteo = semeMeteo; partita.cielo = cieloVolo;   // (16/12) la simulazione legge ora e sole dallo stesso cielo (sim/sole.js)
   scena.reimposta(partita, semeMeteo, cieloVolo);
   scena.cambiaAereo(aereo);   // di solito è già lui (scelto nell'hangar); un replay può chiederne un altro
   strumenti.prepara(partita);   // già pronta di solito (vedi preparaProssima); se no si cuoce ora, alla partenza

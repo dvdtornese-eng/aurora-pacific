@@ -54,7 +54,10 @@ che cambia qualcosa di grosso: se è vecchio, fidati del codice e di `git log`, 
 | `src/foto.js` | (16/12) Modalità foto: dalla pausa PHOTO MODE, camera libera (come il replay), filtri NONE/SEPIA/B&W/COLOR/FADED dal vivo (CSS sul canvas, vignetta, grana) e SAVE (JPEG rifatto pixel per pixel; sul telefono si condivide). Esc/DONE tornano alla pausa. Prova: `strumenti/prova-foto-browser.mjs` (anche kill cam portaerei). Per lo scatto si alza la risoluzione al massimo dello schermo e la qualità al massimo, poi si ripristinano |
 | (montaggio in `main.js`) | (16/12) BEST MOMENTS nel debriefing: il registro porta `momenti` [passo, tipo] (1 uccisione, 2 nave, 3 portaerei, 4 passaggio ravvicinato < 70 m; non entrano nell'impronta). Il montaggio rigioca il volo saltando (simulazione senza disegno, taglio nero) a ogni momento, 3 s prima e 2 dopo, max 8, con la camera CINEMA; NEXT/END. Prova: `strumenti/prova-momenti-browser.mjs` |
 | `src/clip.js` | (16/12) SAVE CLIP: registra il montaggio dei momenti migliori (MediaRecorder + captureStream, mp4 se il browser lo sa, altrimenti webm), pausa tra un salto e l'altro; sul telefono la condivisione nativa, sul PC il download. Pulsante nel debriefing e BEST MOMENTS / SAVE CLIP per ogni volo del libretto (scheda REPLAYS). Prova: `strumenti/prova-clip-browser.mjs` (mp4 h264 1280x720, 33 s). Non verificato: telefono vero, share sheet |
+<<<<<<< ours
 | `src/foto.js` (filtri) | (16/12) PHOTO MODE: in più KODACHROME (rossi pieni, ombre dense) e NEWSREEL (bianco e nero duro, grana grossa), FOCUS BLUR (profondità di campo: centro a fuoco, bordi sfocati; dal vivo con backdrop-filter, nel JPEG sfocatura a 1/6 mescolata pixel per pixel). Prova: `prova-foto-browser.mjs` (PC). Non verificato: telefono, Safari |
+=======
+>>>>>>> theirs
 | `src/registro.js` | Registrazione dei comandi e replay; **`VERSIONE_REGOLE` (oggi 26)** |
 | `src/scena.js` | La scena three.js: camera, visuali, vetrina del menu, aereo del giocatore |
 | `src/nemici3d.js` | Disegno di aerei in volo, a terra, navi, mezzi, contraerea (istanze, vicino/lontano, ritaglio) |

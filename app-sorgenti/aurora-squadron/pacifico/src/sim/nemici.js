@@ -23,6 +23,7 @@ import { clamp, sen, cos, atan2, PI, DUE_PI } from './numeri.js';
 import { quotaSolida, quotaSuolo, AREA } from './mondo.js';
 import { GIAPPONE, USA, amica } from '../squadre.js';
 import { creaNavi, muoviNavi, TIPI_NAVE } from './navi.js';
+import { programma, cielo, buio, direzioneSoleVett } from './sole.js';
 
 export const STATO = { PATTUGLIA: 0, INSEGUE: 1, SCHIVA: 2, FUGGE: 3, CADE: 4 };
 
@@ -55,10 +56,11 @@ export const LIVELLI = [
 // mira: di quanto si allarga il cono di fuoco; immelmann: probabilità minima del mezzo looping. Non fuggono mai.
 const ASSO = { vel: 1.1, virata: 1.2, portata: 1.3, dispersione: 0.7, mira: 0.01, reazione: 0.4, immelmann: 0.35 };
 // (16/12) la coppia: con due Zero all'attacco uno fa da ESCA (viene dritto addosso al giocatore, per prendersi la sua
-// attenzione) e l'altro da CACCIATORE: sale dalla parte del sole (SOLE, la direzione della luce del gioco, qui come
-// numeri fissi: la grafica la muove col meteo ma la simulazione non deve dipenderne) e si tuffa quando l'esca è vicina.
+// attenzione) e l'altro da CACCIATORE: sale dalla parte del sole (s.sole, la stessa direzione che disegna la grafica:
+// sim/sole.js, dall'ora e dal seme del cielo che main.js mette in `s.cielo` e `s.semeMeteo`) e si tuffa quando l'esca è
+// vicina. Di notte, o con il sole troppo basso, niente sole: l'attacco in coppia è quello di lato.
 // Se uno dei due è colpito chiama aiuto alla radio e l'altro attacca subito.
-const SOLE = [0.793, 0.463, -0.396], COPPIA = { sole: 1200, esca: 800, attesa: 600, avanti: 5 };
+const COPPIA = { sole: 1200, esca: 800, attesa: 600, avanti: 5 };
 export const livello = s => LIVELLI[s.difficile ? 1 : 0];
 
 export const NEMICI = {
@@ -285,7 +287,18 @@ function pilotaDocile(s, z) {
 }
 
 // ---- un passo dei nemici (dopo il volo del giocatore) ----
+// il sole dei nemici: una volta al secondo, dall'ora del cielo del volo (la stessa della grafica)
+function aggiornaSole(s) {
+  if (!s.progCielo) s.progCielo = programma(s.semeMeteo ?? 1, s.cielo || {});
+  const ora = cielo(s.progCielo, s.passo / 60).ora;
+  s.sole = direzioneSoleVett(ora, s.sole || [0, 0, 0]);
+  s.buio = buio(ora);
+  // attacco dal sole solo di giorno e con il sole abbastanza alto da vedercisi dentro (almeno 12° sull'orizzonte)
+  s.soleUtile = s.buio < 0.3 && s.sole[1] > 0.2 ? 1 : 0;
+}
+
 export function passoNemici(s, T) {
+  if (s.passo % 60 === 0 || !s.sole) aggiornaSole(s);
   aggiornaFase(s);
   aggiornaDuello(s);
   muoviNavi(s);
@@ -423,7 +436,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
   if ((s.passo + z.id) % 6 === 0) {
     // la coppia: il compagno è l'altro Zero all'inseguimento entro 2,5 km; l'id più basso fa l'esca
     if (z.stato !== STATO.INSEGUE) { z.ruolo = 0; z.tuffo = 0; }
-    else if (livello(s).coppia && !s.scuola && !z.asso) {
+    else if (livello(s).coppia && !s.scuola && !z.asso && s.soleUtile) {
       let c = null, dc = 2500 * 2500;
       for (const o of s.zeri) if (o !== z && o.vivo && o.stato === STATO.INSEGUE && !o.asso) { const d2 = (o.x - z.x) ** 2 + (o.y - z.y) ** 2 + (o.z - z.z) ** 2; if (d2 < dc) { dc = d2; c = o; } }
       const nuovo = c && !z.ruolo;
@@ -487,8 +500,8 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     } else if (z.ruolo === 2 && !z.tuffo) {
       // cacciatore, in attesa: sale al punto sopra il giocatore dalla parte del sole
       // (davanti al giocatore di qualche secondo di volo, altrimenti non lo raggiunge mai)
-      px = s.pos[0] + SOLE[0] * COPPIA.sole + vg[0] * COPPIA.avanti; pz = s.pos[2] + SOLE[2] * COPPIA.sole + vg[2] * COPPIA.avanti;
-      py = Math.min(s.pos[1] + SOLE[1] * COPPIA.sole, s.arena ? s.arena.tetto - 250 : 2200);
+      px = s.pos[0] + s.sole[0] * COPPIA.sole + vg[0] * COPPIA.avanti; pz = s.pos[2] + s.sole[2] * COPPIA.sole + vg[2] * COPPIA.avanti;
+      py = Math.min(s.pos[1] + s.sole[1] * COPPIA.sole, s.arena ? s.arena.tetto - 250 : 2200);
     } else if (z.ruolo === 2 && dist > 650) {
       // cacciatore in picchiata: intercetta il giocatore (nessun giro dietro)
       const t = dist / 130;
