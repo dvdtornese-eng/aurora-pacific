@@ -21,6 +21,7 @@ import { creaKillCam } from './killcam.js';
 import { creaReplayCam } from './replay-cam.js';
 import * as preferiti from './preferiti.js';
 import { creaFoto } from './foto.js';
+import { creaClip, clipPossibile } from './clip.js';
 import { creaFilmati } from './filmati.js';
 import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from './registro.js';
 import { creaSuoni } from './suoni.js';
@@ -1110,7 +1111,8 @@ $('rivedi').addEventListener('click', () => { salvaInterrotto(); if (!salvato) r
 // affondamento e passaggio ravvicinato (annotati nel registro: segnaMomento), tre secondi prima e due dopo, sempre con la
 // camera CINEMA. Fra un momento e l'altro la simulazione corre da sola (stessi passi, senza disegnare) sotto un taglio nero.
 // Si può passare al prossimo (NEXT) o chiudere (END). A fine montaggio: la schermata di fine del replay.
-let montaggio = null;   // { seg: [{ da, a, tipo }], i, fase: 'salta' | 'gioca' }
+const clip = creaClip({ canvas: $('mondo') });
+let montaggio = null;   // { seg: [{ da, a, tipo }], i, fase: 'salta' | 'gioca', registra }
 const PESO_MOMENTO = { 3: 4, 2: 3, 1: 2, 4: 1 };
 function segmentiMomenti(mom) {
   const scelti = [...(mom || [])].sort((x, y) => PESO_MOMENTO[y[1]] - PESO_MOMENTO[x[1]] || x[0] - y[0]).slice(0, 8).sort((x, y) => x[0] - y[0]);
@@ -1123,24 +1125,32 @@ function segmentiMomenti(mom) {
 }
 const extraMontaggio = vedi => { for (const s of ['#rp-momento', '[data-prossimo]', '[data-finemontaggio]']) $('replay-barra').querySelector(s).hidden = !vedi; };
 function scriviMomento() {
-  const m = montaggio; $('rp-momento').textContent = `${m.i + 1}/${m.seg.length} · ${NOME_MOMENTO[m.seg[m.i].tipo]}`;
+  const m = montaggio; $('rp-momento').textContent = `${m.registra ? '● REC ' : ''}${m.i + 1}/${m.seg.length} · ${NOME_MOMENTO[m.seg[m.i].tipo]}`;
 }
-function avviaMontaggio(reg) {
+function avviaMontaggio(reg, registra = false) {
   const seg = segmentiMomenti(reg && reg.momenti);
   if (!seg.length) return false;
   nuovoVolo(reg);
-  montaggio = { seg, i: 0, fase: 'salta' };
+  montaggio = { seg, i: 0, fase: 'salta', registra: registra && clip.avvia() };
+  clip.pausa();   // si registra solo dentro i momenti
   replayCam.imposta('cinema'); extraMontaggio(true); scriviMomento();
   document.body.classList.add('taglio');
   return true;
 }
 function fermaMontaggio() {
+  clip.annulla();
   montaggio = null; document.body.classList.remove('taglio'); extraMontaggio(false); replayCam.imposta('segui');
 }
 function finisciMontaggio() {
   if (!montaggio) return;
+  const registrata = montaggio.registra ? clip.ferma() : null;
   fermaMontaggio(); rivedendo = null; confronto = null;
-  mostraFine('Best moments finished.', null, null, true);
+  mostraFine(registrata ? 'Best moments finished. Saving the clip…' : 'Best moments finished.', null, null, true);
+  if (registrata) registrata.then(async f => {
+    if (!f) { $('esito').textContent = 'The clip could not be saved.'; return; }
+    const r = await clip.consegna(f);
+    $('esito').textContent = r === 'annullato' ? 'Best moments finished.' : `Best moments finished. Clip ${r === 'condiviso' ? 'shared' : `saved: ${f.name}`}.`;
+  });
 }
 // il salto: la simulazione corre fino all'inizio del momento (fino a 150 passi per fotogramma); true = questo fotogramma è del salto
 function montaggioSalta() {
@@ -1152,25 +1162,44 @@ function montaggioSalta() {
     if (!c) { finisciMontaggio(); return true; }
     passo(partita, c); partita.eventi.length = 0; passiEventi.length = 0;
   }
-  if (partita.passo >= da) { m.fase = 'gioca'; accumulo = 0; document.body.classList.remove('taglio'); scriviMomento(); }
+  if (partita.passo >= da) { m.fase = 'gioca'; accumulo = 0; document.body.classList.remove('taglio'); scriviMomento(); if (m.registra) clip.riprendi(); }
   return true;
 }
 // dopo i passi di un fotogramma: finito il momento si passa al prossimo (o si chiude)
 function controllaMontaggio() {
   const m = montaggio; if (!m || m.fase !== 'gioca' || partita.passo < m.seg[m.i].a) return;
   if (++m.i >= m.seg.length) { finisciMontaggio(); return; }
-  m.fase = 'salta'; document.body.classList.add('taglio');
+  m.fase = 'salta'; document.body.classList.add('taglio'); clip.pausa();
 }
 $('replay-barra').querySelector('[data-prossimo]').addEventListener('click', () => {
   const m = montaggio; if (!m) return;
   if (++m.i >= m.seg.length) { finisciMontaggio(); return; }
-  m.fase = 'salta'; document.body.classList.add('taglio');
+  m.fase = 'salta'; document.body.classList.add('taglio'); clip.pausa();
 });
 $('replay-barra').querySelector('[data-finemontaggio]').addEventListener('click', finisciMontaggio);
 document.addEventListener('click', e => {
   if (!e.target.closest?.('#d-momenti') || !salvato) return;
   if (!(salvato.momenti || []).length) { const n = $('d-tieni-esito'); if (n) n.textContent = 'No highlights in this flight.'; return; }
   menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; avviaMontaggio(salvato);
+});
+// la clip video del montaggio (SAVE CLIP nel debriefing e nel libretto)
+function montaClip(reg) {
+  if (!reg || !(reg.momenti || []).length) return 'No highlights in this flight.';
+  if (!clipPossibile($('mondo'))) return 'Video clips are not supported by this browser.';
+  menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true;
+  return avviaMontaggio(reg, true) ? '' : 'The clip could not be started.';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest?.('#d-clip') || !salvato) return;
+  const n = $('d-tieni-esito'), m = montaClip(salvato); if (m && n) n.textContent = m;
+});
+document.addEventListener('pacifico:momenti', e => {
+  const x = preferiti.elenco().find(q => q.id === e.detail.id); if (!x || preferiti.vecchio(x) || !(x.reg.momenti || []).length) return;
+  menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; avviaMontaggio(x.reg);
+});
+document.addEventListener('pacifico:clip', e => {
+  const x = preferiti.elenco().find(q => q.id === e.detail.id); if (!x || preferiti.vecchio(x)) return;
+  montaClip(x.reg);
 });
 // (16/12) «WATCH REPLAY» nel debriefing: rigioca il volo dai comandi registrati (il determinismo lo rifà identico), con le kill cam
 document.addEventListener('click', e => {

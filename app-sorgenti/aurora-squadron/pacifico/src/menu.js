@@ -760,6 +760,9 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       </div>`;
     lunghezze($('pilota-foglio'));
     $('pilota-foglio').querySelectorAll('[data-rp-guarda]').forEach(b => b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('pacifico:replay', { detail: { id: b.dataset.rpGuarda } }))));
+    for (const [att, ev] of [['rpMomenti', 'pacifico:momenti'], ['rpClip', 'pacifico:clip']]) {
+      $('pilota-foglio').querySelectorAll(`[data-${att.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}]`).forEach(b => b.addEventListener('click', () => document.dispatchEvent(new CustomEvent(ev, { detail: { id: b.dataset[att] } }))));
+    }
     $('pilota-foglio').querySelectorAll('[data-rp-togli]').forEach(b => b.addEventListener('click', () => { preferiti.togli(b.dataset.rpTogli); riempi.pilota(); }));
     preparaProfilo(c);
     collegaInvito($('pilota-foglio'));
@@ -770,7 +773,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const l = preferiti.elenco();
     if (!l.length) return '<p class="nota">No saved replays yet.</p>';
     return `<ul class="m-lista">${l.map(x => `<li><span><b>${esc(x.nome)}</b> · ${esc(x.quando)} · ${tempoMissione(x.passi)}${preferiti.vecchio(x) ? ' · <em>old rules, cannot be replayed</em>' : ''}</span>
-      <span class="scelte"><button type="button" class="m-btn piccolo" data-ico="rivedi" data-rp-guarda="${esc(x.id)}"${preferiti.vecchio(x) ? ' disabled' : ''}>WATCH</button><button type="button" class="m-btn piccolo" data-ico="esci" data-rp-togli="${esc(x.id)}">DELETE</button></span></li>`).join('')}</ul>`;
+      <span class="scelte"><button type="button" class="m-btn piccolo" data-ico="rivedi" data-rp-guarda="${esc(x.id)}"${preferiti.vecchio(x) ? ' disabled' : ''}>WATCH</button><button type="button" class="m-btn piccolo" data-ico="rivedi" data-rp-momenti="${esc(x.id)}"${preferiti.vecchio(x) || !(x.reg.momenti || []).length ? ' disabled' : ''}>BEST MOMENTS</button><button type="button" class="m-btn piccolo" data-ico="briefing" data-rp-clip="${esc(x.id)}"${preferiti.vecchio(x) || !(x.reg.momenti || []).length ? ' disabled' : ''}>SAVE CLIP</button><button type="button" class="m-btn piccolo" data-ico="esci" data-rp-togli="${esc(x.id)}">DELETE</button></span></li>`).join('')}</ul>`;
   }
   // dove sta la carriera (sincro.js): nell'account di tornil.it, con la copia di lavoro in questo browser
   let doveSalva = statoSincro();
@@ -1180,7 +1183,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <button type="button" class="m-btn" data-ico="rivedi" id="d-ancora"${ok && dopoAperta ? '' : ' data-base'}>RETRY</button>
         ${dopoAperta ? `<button type="button" class="m-btn vola" data-ico="elica" id="d-dopo" data-base>NEXT MISSION</button>` : ''}
       </div>
-      <div class="scelte"><button type="button" class="m-btn" data-ico="rivedi" id="d-replay" data-base>WATCH REPLAY</button><button type="button" class="m-btn" data-ico="briefing" id="d-tieni" data-base>SAVE REPLAY</button><button type="button" class="m-btn" data-ico="rivedi" id="d-momenti" data-base>BEST MOMENTS</button></div>
+      <div class="scelte"><button type="button" class="m-btn" data-ico="rivedi" id="d-replay" data-base>WATCH REPLAY</button><button type="button" class="m-btn" data-ico="briefing" id="d-tieni" data-base>SAVE REPLAY</button><button type="button" class="m-btn" data-ico="rivedi" id="d-momenti" data-base>BEST MOMENTS</button><button type="button" class="m-btn" data-ico="briefing" id="d-clip" data-base>SAVE CLIP</button></div>
       <p class="nota" id="d-tieni-esito" role="status"></p>`;
     $('d-tieni').addEventListener('click', () => { $('d-tieni-esito').textContent = preferiti.MESSAGGIO[preferiti.aggiungi(caricaUltimo(), m.nome)]; });
     $('d-campagna').addEventListener('click', () => apri('campagna', { scheda: `c${m.capitolo}` }));
@@ -1217,6 +1220,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <button type="button" class="m-btn" data-ico="rivedi" id="d-ancora" data-base>FLY AGAIN</button>
         <button type="button" class="m-btn" data-ico="rivedi" id="d-replay">WATCH REPLAY</button>
         <button type="button" class="m-btn" data-ico="rivedi" id="d-momenti">BEST MOMENTS</button>
+        <button type="button" class="m-btn" data-ico="briefing" id="d-clip">SAVE CLIP</button>
       </div>`;
     $('d-ancora').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id); });
     componi($('debriefing-foglio'), r?.totale || 0, false);
