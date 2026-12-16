@@ -45,6 +45,8 @@ const port = srv.address().port;
 
 let errori = 0;
 const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
+// (16/12) il foglio del carico si ridisegna appena aperto: sotto carico (swiftshader) il primo clic può cadere sul foglio vecchio, si riprova finché la voce è scelta
+const scegli = async (p, sel) => { for (let i = 0; i < 6; i++) { await p.click(sel); await p.waitForTimeout(250); if (await p.evaluate(s => document.querySelector(s) && document.querySelector(s).getAttribute('aria-pressed') === 'true', sel)) return; } };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 // clic su una voce del carico e attesa che risulti scelta: sulla macchina carica (due prove insieme) il primo clic può cadere
 // mentre il foglio si ridisegna e va perso, e il carico scelto resta quello di base (causa dell'intermittenza, 16/12)
@@ -70,7 +72,7 @@ async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message, (e.stack || '').split('\n').slice(0, 4).join(' | ')); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=${modalita}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=${modalita}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   if (await p.evaluate(() => window.__volo.menu.aperto())) { await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(500); }   // l'invito alla scuola

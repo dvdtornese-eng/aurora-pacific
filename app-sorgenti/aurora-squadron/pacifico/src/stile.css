@@ -130,7 +130,8 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 .tasto.carrello.giu{background:rgba(150,225,130,.5)}
 /* gregari (B2): il pulsante dice l'ordine in corso (COVER, ATTACK, FORM UP) e a ogni tocco passa al prossimo; solo se ci sono gregari in volo.
    Sopra EVADE, a sinistra di LOOK BACK; colore per ordine (azzurro copri, rosso attacca, verde in formazione) */
-.tasto.salta{right:84px;bottom:252px;width:70px;height:46px;font-size:10px;line-height:1.1;letter-spacing:.05em;white-space:normal;color:#fff;background:rgba(190,40,30,.72);border-color:rgba(255,120,100,.95);animation:salta-lampeggia 0.7s ease-in-out infinite alternate}
+/* (16/12, collaudo) BAIL OUT sta sopra la colonna delle armi (telefono in piedi) o a sinistra della loro fila (in orizzontale): prima copriva la radio e i pulsanti di grappolo e razzi */
+.tasto.salta{right:0;bottom:418px;width:70px;height:46px;font-size:10px;line-height:1.1;letter-spacing:.05em;white-space:normal;color:#fff;background:rgba(190,40,30,.72);border-color:rgba(255,120,100,.95);animation:salta-lampeggia 0.7s ease-in-out infinite alternate}
 @keyframes salta-lampeggia{from{box-shadow:0 0 0 rgba(255,80,60,0)}to{box-shadow:0 0 14px rgba(255,80,60,.9)}}
 .tasto.ordini{right:84px;bottom:196px;width:62px;height:46px;font-size:9px;line-height:1.1;letter-spacing:.04em;white-space:normal;border-color:rgba(120,200,255,.75)}
 .tasto.ordini[data-ordine="1"]{border-color:rgba(255,110,90,.85)}
@@ -153,6 +154,7 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
   .tasto.bomba{right:0;bottom:268px}
   .tasto.grappolo{right:52px;bottom:268px}
   .tasto.razzi{right:104px;bottom:268px}
+  .tasto.salta{right:162px;bottom:268px}
 }
 /* il carico nell'HUD: tre contatori piccoli (B bombe, C grappolo, R razzi); in grigio a 0 */
 #carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 48px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
