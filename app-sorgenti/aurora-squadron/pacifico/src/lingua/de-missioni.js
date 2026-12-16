@@ -277,6 +277,8 @@ export default {
   "SCORE": "PUNKTE",
   "NEXT {} · {}s · {}": "NÄCHSTE {1} · {2}s · {3}",
   "NEXT {} · {}s": "NÄCHSTE {1} · {2}s",
+  'PICK 1 REPAIR · 2 AMMO · 3 WINGMAN · {}s': "WÄHLE 1 REPARIEREN · 2 MUNITION · 3 FLÜGELMANN · {1}s",
+  'PICK 1 REPAIR · 2 AMMO · 3 WINGMAN · {}s · {}': "WÄHLE 1 REPARIEREN · 2 MUNITION · 3 FLÜGELMANN · {1}s · {2}",
   "LAND ON DECK +{} · {}s · {}": "AUF DECK LANDEN +{1} · {2}s · {3}",
   "LAND ON DECK +{} · {}s": "AUF DECK LANDEN +{1} · {2}s",
   "COVER": "DECKEN",

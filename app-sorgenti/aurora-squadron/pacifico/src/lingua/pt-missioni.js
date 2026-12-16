@@ -304,6 +304,8 @@ export default {
   'SCORE': "PONTOS",
   'NEXT {} · {}s · {}': "PRÓX. {1} · {2}s · {3}",
   'NEXT {} · {}s': "PRÓX. {1} · {2}s",
+  'PICK 1 REPAIR · 2 AMMO · 3 WINGMAN · {}s': "ESCOLHA 1 REPARAR · 2 MUNIÇÃO · 3 ALA · {1}s",
+  'PICK 1 REPAIR · 2 AMMO · 3 WINGMAN · {}s · {}': "ESCOLHA 1 REPARAR · 2 MUNIÇÃO · 3 ALA · {1}s · {2}",
   'LAND ON DECK +{} · {}s · {}': "POUSAR +{1} · {2}s · {3}",
   'LAND ON DECK +{} · {}s': "POUSAR +{1} · {2}s",
   'COVER': "COBRIR",

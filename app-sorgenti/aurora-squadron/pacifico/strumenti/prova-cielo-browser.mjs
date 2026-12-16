@@ -61,20 +61,22 @@ async function apri(W, H, tocco, missione, extra = '') {
   return p;
 }
 // [nome, parametri forzati, quota del volo (m), verso dove si guarda: 'sole' | 'anti' (opposto al sole) | null]
-const CASI = [['ombre-isole', '&ora=10.5&meteo=0', 420, null], ['ombre-alto', '&ora=10.5&meteo=0', 1100, null], ['scia-alta', '&ora=11&meteo=0', 1790, null]];
+const CASI = [['arcobaleno-fuori-asse', '&ora=16.8&meteo=0&arcobaleno=1', 700, 'anti', 25], ['raggi-di-lato', '&ora=7.6&meteo=1&raggi=1&nebbia=0', 500, 'sole', 70], ['cabina-pioggia', '&ora=11&meteo=2', 700, null, 0, 'cabina'], ['fulmine-nuvole', '&ora=15&meteo=3&debug', 600, null, 0], ['scia-alta', '&ora=11&meteo=0', 1560, null, 0]];
 for (const [W, H, tocco, tag] of [[844, 390, true, 'tel'], [1280, 720, false, 'pc']]) {
-  for (const [nome, extra, quota, verso] of CASI) {
+  for (const [nome, extra, quota, verso, fuori, visuale] of CASI) {
     
     const p = await apri(W, H, tocco, 'ironwall', extra);
-    await p.evaluate(([q, verso, ora]) => {
+    await p.evaluate(([q, verso, ora, fuori]) => {
       const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.pos[1] = q;
       if (verso) {   // la direzione del sole come in meteo.js (direzioneSole), girata verso o contro di lui
         const a = Math.PI * (ora - 6) / 12, x = Math.cos(a), z = -0.35 * Math.abs(Math.cos(a)) + 0.25 * Math.sin(a), g = verso === 'sole' ? 1 : -1;
-        const th = Math.atan2(-g * x, -g * z); s.q[0] = Math.cos(th / 2); s.q[1] = 0; s.q[2] = Math.sin(th / 2); s.q[3] = 0; s.qv = s.q.slice();
+        const th = Math.atan2(-g * x, -g * z) + fuori * Math.PI / 180; s.q[0] = Math.cos(th / 2); s.q[1] = 0; s.q[2] = Math.sin(th / 2); s.q[3] = 0; s.qv = s.q.slice();
       }
-    }, [quota, verso, +/ora=([\d.]+)/.exec(extra)[1]]);
+    }, [quota, verso, +/ora=([\d.]+)/.exec(extra)[1], fuori || 0]);
     await p.waitForFunction(() => !document.querySelector('#caricamento:not([hidden])') , null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(14000);
     const f = await p.evaluate(() => ({ info: window.__volo.info() }));
+    if (visuale) { await p.evaluate(v => window.__volo.impostaVisuale(v), visuale); await p.waitForTimeout(6000); }
+    if (nome === 'fulmine-nuvole') { await p.evaluate(() => window.__meteo.fulmineOra()); await p.waitForTimeout(700); }
     await p.screenshot({ path: `${OUT}/${tag}-${nome}.png` });
     console.log(`${tag} ${nome}: chiamate ${f.info.chiamate}`);
     await p.context().close();

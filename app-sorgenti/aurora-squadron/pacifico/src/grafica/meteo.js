@@ -286,7 +286,7 @@ export function creaMeteo(pezzi) {
   const bianco = new THREE.Color('#e9eeff'), cieloLuce = new THREE.Color('#dcecf7'), cieloGrigio = new THREE.Color('#aeb6bc');
 
   let prog = programma(1), forzaProva = {};
-  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1;
+  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1, lampoX = 0, lampoZ = 0;   // dove è caduto l'ultimo fulmine (le nuvole vicine si accendono dentro)
   let mareSim = 0;   // 0..1, dalla simulazione (impostaMare)
   const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0, furia: 0 };   // furia 0..1: quanto è tempesta (mare, vento, audio)
 
@@ -388,7 +388,7 @@ export function creaMeteo(pezzi) {
           const ang = Math.atan2(-e[10], -e[8]) + (Math.random() - 0.5) * (Math.random() < 0.75 ? 2.1 : 6.283);
           d = 1500 + Math.random() * 3500; sx = camera.position.x + Math.cos(ang) * d; sz = camera.position.z + Math.sin(ang) * d;
         }
-        saetta.userData.disegna(sx, sz, camera);
+        saetta.userData.disegna(sx, sz, camera); lampoX = sx; lampoZ = sz;
         if (!secondo) tuoni.push({ quando: t + d / 340, forza: Math.min(1, 1.6 - d / 4000) });
         // (16/12) per l'audio: ogni fulmine è un evento della finestra, `aurora:fulmine` (detail: distanza in m, ritardo del
         // tuono in s, forza 0..1, secondo = 1 se è il guizzo di ripetizione, intensita = pioggia 0..1)
@@ -427,6 +427,7 @@ export function creaMeteo(pezzi) {
     const dens = nebbiaBase * misto(L, 'foschia') * (prog.foschia || 1);
     comuni.nebbiaDens.value = dens; scena.fog.density = dens;
     for (const m of nuvoleMat) {
+      if (m.uniforms.lampi) m.uniforms.lampi.value.set(lampoX, 700, lampoZ, guizzo);   // il bagliore interno delle nuvole vicine al fulmine
       // col sole basso le cime delle nuvole prendono un filo del suo colore
       m.uniforms.chiaro.value.copy(TEMPI[i].chiaro).lerp(TEMPI[i + 1].chiaro, f).lerp(k.sole, 0.18 * passa);
       m.uniforms.ombra.value.copy(TEMPI[i].ombra).lerp(TEMPI[i + 1].ombra, f);
@@ -470,6 +471,8 @@ export function creaMeteo(pezzi) {
     if (schermo) {
       const u = schermo.uniformi;
       u.forza.value = gpu && vetro.quante() ? 1 : 0;
+      // (16/12) i rivoli sul tettuccio (solo in cabina: lì non c'è la lente), più forti con la pioggia vera
+      u.rivoli.value.set(gpu && !vista.lente ? liscio(0.25, 0.9, stato.pioggia) : 0, Math.min(1, (vel || 0) / 120), t % 600);
       // lente: spostamento (volte il raggio), bordo, luce, raggio oltre il quale non sposta di più (texel). Sulla lente
       // (fuori) le gocce sono sfocate: rifrangono meno, bordo e luce più tenui, contorno sfumato (morbido)
       const k = vetro.k * RMAX;
