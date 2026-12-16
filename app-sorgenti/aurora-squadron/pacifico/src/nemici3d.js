@@ -1145,6 +1145,23 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const fumoAla = [{}, {}];
   const fumoFuoco = {};   // il fumo nero del motore in fiamme   // e uno per ogni ala molto colpita (16/12)
   const geoAla = [];
+  // (16/12) scie di condensa ad alta quota: i bombardieri sopra QUOTA_SCIA metri lasciano un nastro bianco lungo da ogni estremità d'ala
+  const QUOTA_SCIA = 1150, alta = new WeakMap();
+  function condensaAlta(a, v) {
+    const g = dz.position, forza = Math.min(1, Math.max(0, (g.y - QUOTA_SCIA) / 350));
+    let st = alta.get(a);
+    if (forza < 0.03) { if (st && st.viva) { st.kl = {}; st.kr = {}; st.viva = false; } return; }
+    if (!st) { st = { kl: {}, kr: {}, viva: true }; alta.set(a, st); }
+    st.viva = true;
+    let ala = geoAla[v];
+    if (!ala) {
+      const geo = zeriIm[v].geometry; if (!geo.boundingBox) geo.computeBoundingBox();
+      const b = geo.boundingBox;
+      ala = geoAla[v] = { x: Math.max(Math.abs(b.min.x), b.max.x) * 0.97, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 };
+    }
+    eff.condensaAlta(...tipAla.set(-ala.x, ala.y, ala.z).applyMatrix4(dz.matrix).toArray(), st.kl, forza);
+    eff.condensaAlta(...tipAla.set(ala.x, ala.y, ala.z).applyMatrix4(dz.matrix).toArray(), st.kr, forza);
+  }
   function condensaAli(a, v) {
     const g = dz.position;
     let st = virata.get(a);
@@ -1226,6 +1243,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         }
       }
       if (a.vivo && (vero || dx * dx + dy * dy + dz2 * dz2 < 1500 * 1500)) condensaAli(a, v);
+      if (grande && a.vivo && dz.position.y > QUOTA_SCIA && dx * dx + dy * dy + dz2 * dz2 < 6000 * 6000) condensaAlta(a, v);
       if (!fumaZ) return;
       const g = dz.position;
       // chi cade: fiamme e fumo nero dietro; danneggiato: fumo che cresce con la vita persa (da grigio chiaro e sottile a nero e fitto)

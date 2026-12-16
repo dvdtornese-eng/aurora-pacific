@@ -24,6 +24,7 @@ import { programma, cielo, buio, liscio, direzioneSoleVett } from '../sim/sole.j
 import { CIELO_MODELLI } from './flotta.js';
 import { creaVetro, RMAX } from './vetro.js';
 import { creaLuceAria } from './luce-aria.js';
+import { OMBRA } from './ombra-nuvole.js';
 
 export const LIVELLI = ['sereno', 'nuvoloso', 'pioggia', 'temporale'];
 
@@ -439,6 +440,7 @@ export function creaMeteo(pezzi) {
     if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = furia;
     scena.fog.density = comuni.nebbiaDens.value *= 1 + 0.45 * stato.temporale;
     aggiornaTende(t, camera, guizzo);
+    OMBRA.soleOmbra.value.copy(soleDir); OMBRA.forzaOmbra.value = liscio(0.15, 0.7, k.sole.g) * (1 - B);   // ombra dei cumuli sul suolo (come sul mare)
     luce.aggiorna({ camera, t, dt, ora: c.ora, L, pioggia: stato.pioggia, buio: B, soleDir, soleCol: k.sole, passa, foschiaCol: foschia, foschiaProg: prog.foschia || 1, prova: prog.fx });
 
     // la pioggia

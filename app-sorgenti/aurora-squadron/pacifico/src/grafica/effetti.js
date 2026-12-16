@@ -242,6 +242,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const STILI = {
     // il filo di vapore all'estremità dell'ala: sottilissimo alla nascita, si apre in una fascia morbida e svanisce
     condensa: { r0: 0.08, r1: 0.95, vita: 2.2, op: 0.66, da: COL.condensa, a: COL.fumoChiaro, sale: 0, passo: 2, ruvido: 0.5, grana: 6 },
+    // (16/12) le scie di condensa ad alta quota: un nastro bianco lungo, sottile alla nascita, che si apre piano e dura quasi
+    // venti secondi (bombardieri in quota e chi vola vicino al tetto): dietro un aereo veloce sono quasi due chilometri
+    altaQuota: { r0: 0.5, r1: 4.5, vita: 18, op: 0.5, da: COL.condensa, a: COL.fumoChiaro, sale: 0.15, passo: 6, ruvido: 0.5, grana: 16 },
     // chi è colpito e vola ancora: un filo grigio che si apre; più danno, più scuro (fumataScura)
     fumata: { r0: 0.7, r1: 4.2, vita: 2.4, op: 0.55, da: COL.fumoGrigio, a: COL.fumoChiaro, sale: 1, passo: 2.5, ruvido: 0.7, grana: 7 },
     fumataScura: { r0: 0.9, r1: 5.5, vita: 3.6, op: 0.7, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1, passo: 2.5, ruvido: 0.7, grana: 8 },
@@ -523,6 +526,10 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // quanto è denso e largo, e quando la virata si allenta il filo si assottiglia e sparisce da solo
   function condensa(x, y, z, chi, forza) {
     nastri.segui(chi, x, y, z, STILI.condensa, Math.min(1, 0.12 + 0.95 * forza), 0.7 + 0.5 * forza);
+  }
+  // forza 0-1: quanto è in alto (decide la grandezza e l'opacità); un nastro continuo da ogni punto che `chi` ricorda
+  function condensaAlta(x, y, z, chi, forza) {
+    nastri.segui(chi, x, y, z, STILI.altaQuota, Math.min(1, 0.25 + 0.75 * forza), 0.8 + 0.5 * forza);
   }
   // dove era chi lascia la scia l'ultima volta (la scia nasce lungo il tratto fatto da allora)
   function segno(chi, x, y, z) {
@@ -826,7 +833,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // `bocca`), così si vede da dove parte ogni fila di traccianti
   const bocca = (x, y, z) => lampo(x, y, z, 2.2, 0.06, 1.3);
   // fx: Effekseer (scena.js lo mette qui dopo averlo creato; null finché non c'è)
-  const api = { cinema: 0, bagliore: 0, caldi, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
+  const api = { cinema: 0, bagliore: 0, caldi, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, condensaAlta, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
     quanti: () => fumo.quanti() + fuoco.quanti() + fiamme.quanti() };
   return api;
 }

@@ -51,6 +51,7 @@ import { creaSegniGuerra } from './grafica/segni-guerra.js';
 import { creaRilievi, cima } from './grafica/rilievi.js';
 import { RILIEVI } from './sim/rilievi.js';
 import { creaMeteo } from './grafica/meteo.js';
+import { OMBRA } from './grafica/ombra-nuvole.js';
 import { creaFari } from './grafica/fari.js';
 import { creaSchermo, splendore, SCHERMO } from './grafica/schermo.js';
 import { creaSegni } from './scuola-segni.js';
@@ -401,7 +402,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     nuvoleVere = creaNuvoleVere(forme, { comuni, soleDir: SOLE, centro: AREA, q });
     nuvoleVere.risparmia(risparmio);
     scena.add(nuvoleVere.gruppo);
-    mare.userData.ombre(nuvoleVere.ombreSulMare());
+    { const om = nuvoleVere.ombreSulMare(); mare.userData.ombre(om); OMBRA.ombraNuv.value = om.texture; OMBRA.riqOmbra.value.set(om.x, om.z, om.lato); }   // (16/12) la stessa mappa per il suolo (ombra-nuvole.js)
     for (const n of nuvole) {
       scena.remove(n);
       n.geometry.dispose(); n.material.uniforms.mappa.value.dispose(); n.material.dispose();
@@ -640,7 +641,20 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // di virata si stimano ogni 0,1 s da quanto gira la rotta e da quanto va veloce; semiala in metri per aereo
   const SEMIALA = { a6m: 6.0, p51: 5.6, p47: 6.2, p38: 7.9, f4u: 6.2, jfight: 5.5, sbd: 5.6, tbf: 8.2 };
   const cond = { t: 0, fx: 0, fy: 0, fz: -1, x: 0, y: 0, z: 0, g: 0, kl: {}, kr: {}, viva: false, f: new THREE.Vector3(), tip: new THREE.Vector3() };
+  // (16/12) vicino al tetto (da 1650 m) anche l'aereo del giocatore lascia le scie di condensa lunghe, dalle estremità delle ali
+  const alta = { kl: {}, kr: {}, viva: false };
+  function condensaAltaGiocatore(fermo) {
+    const gp = aereo.gruppo, forza = fermo || vetrinaStato.attiva || cine.attiva ? 0 : Math.min(1, Math.max(0, (gp.position.y - 1650) / 150));
+    if (forza < 0.03) { if (alta.viva) { alta.kl = {}; alta.kr = {}; alta.viva = false; } return; }
+    alta.viva = true;
+    const b = SEMIALA[attuale] || 6;
+    for (const [k, lato] of [[alta.kl, -1], [alta.kr, 1]]) {
+      cond.tip.set(lato * b, 0, 0.3).applyQuaternion(gp.quaternion).add(gp.position);
+      effetti.condensaAlta(cond.tip.x, cond.tip.y, cond.tip.z, k, forza);
+    }
+  }
   function condensaGiocatore(tempo, fermo) {
+    condensaAltaGiocatore(fermo);
     const gp = aereo.gruppo, c = cond;
     if (fermo || vetrinaStato.attiva || cine.attiva) { c.g = 0; c.t = tempo; return; }
     c.f.set(0, 0, -1).applyQuaternion(gp.quaternion);
@@ -715,7 +729,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const passa = { punto: new THREE.Vector3(), pronto: false, fov: 40 };
   const tmp = { F: new THREE.Vector3(), U: new THREE.Vector3(), q: new THREE.Quaternion(), q0: new THREE.Quaternion(), p: new THREE.Vector3(), m: new THREE.Matrix4(), v: new THREE.Vector3(), w: new THREE.Vector3(), mira: new THREE.Vector3(), U2: new THREE.Vector3(), qv: new THREE.Quaternion(), qvP: new THREE.Quaternion() };
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
-  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
+  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { ombra: OMBRA, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
     // (10/12) per le foto dei rottami: la cinepresa ferma, i rottami, gli edifici (x, y, z, r, h)
     cinepresa: c => cinepresa(c), traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
     // (15/12) per le foto degli alberi (strumenti/foto-alberi.mjs): il gruppo delle piante in uso

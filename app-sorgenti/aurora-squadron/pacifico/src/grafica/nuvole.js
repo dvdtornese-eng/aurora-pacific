@@ -65,7 +65,7 @@ export function caricaNuvole() {
 // quanto alte rispetto alla forma, a che distanza dalla camera cominciano a svanire (vicino), quali forme
 // (0–1 i banchi lunghi di «Violet», 2–4 i cumuli gonfi di «Dreamlit»). Le stesse misure di prima, viste intere
 export const FAMIGLIE = {
-  grandi: { seme: 9001, quante: 1, dMin: 1500, dMax: 11000, base: [620, 280], largo: [450, 600], alto: [0.85, 0.4], vicino: [15, 140], forme: [0, 0, 1, 2, 3, 4] },
+  grandi: { seme: 9001, quante: 1, dMin: 1500, dMax: 11000, base: [620, 280], largo: [560, 820], alto: [1.0, 0.5], vicino: [15, 140], forme: [0, 0, 1, 2, 3, 4] },
   piccole: { seme: 4242, quante: 1 / 3, dMin: 0, dMax: 5500, base: [250, 400], largo: [120, 180], alto: [0.8, 0.35], vicino: [4, 30], forme: [2, 3, 4, 1] },
   // solo nel livello difficile quando il tempo cambia: banchi più grossi tra 450 e 950 m, dove volano gli Zero
   mezzo: { seme: 5151, quante: 1 / 2, dMin: 0, dMax: 5200, base: [450, 380], largo: [260, 280], alto: [0.8, 0.35], vicino: [8, 60], forme: [0, 1, 2, 3, 4] },

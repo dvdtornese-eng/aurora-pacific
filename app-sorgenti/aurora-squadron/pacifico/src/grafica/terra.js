@@ -12,6 +12,7 @@
 //   e chioma a ciuffi, colori variati.
 // [DA VERIFICARE] La disposizione degli edifici è inventata per la prova: quella vera del 1942 va presa dalle carte.
 
+import { applicaOmbra } from './ombra-nuvole.js';
 import * as THREE from 'three';
 import { puntiCosta } from './risacca.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -92,6 +93,7 @@ function materialeSuolo(dettaglio) {
   // segnaTerra: dove il suolo si vede il mare non si disegna (la riva la decide la quota zero qui sotto, vedi mare.js)
   const mat = segnaTerra(new THREE.MeshLambertMaterial({ vertexColors: true }));
   mat.onBeforeCompile = s => {
+    applicaOmbra(s, 'vPos');   // (16/12) l'ombra dei cumuli (ombra-nuvole.js)
     s.uniforms.dettaglio = { value: dettaglio };
     s.uniforms.media = { value: dettaglio.userData.media };
     s.vertexShader = s.vertexShader
