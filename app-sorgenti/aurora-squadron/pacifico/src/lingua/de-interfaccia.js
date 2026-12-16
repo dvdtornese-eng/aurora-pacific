@@ -2,6 +2,9 @@
 // Copre index.html (menu, schede, fogli, comandi, impostazioni, crediti) e i piccoli moduli dell'interfaccia
 // (replay-cam, foto, killcam, filmati, preferiti, nuovo-pilota, navigazione).
 export default {
+  "Radio voice": "Funkstimme",
+  "the radio lines read aloud with the browser's voices (off by default)": "die Funksprüche werden mit den Stimmen des Browsers vorgelesen (standardmäßig aus)",
+  "Bail out (J)": "Aussteigen (J)",
   "Radio volume": "Funklautstärke",
   "static and squelch of the radio lines": "Rauschen und Squelch der Funkverbindungen",
   "Not during a flight: change the language from the main menu": "Nicht im Flug: Sprache im Hauptmenü ändern",

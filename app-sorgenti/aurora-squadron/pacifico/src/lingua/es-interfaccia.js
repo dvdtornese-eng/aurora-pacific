@@ -2,6 +2,9 @@
 // Cubre index.html (menú, pestañas, hojas, mandos, ajustes, créditos) y los módulos pequeños de la interfaz
 // (replay-cam, foto, killcam, películas, favoritos, nuevo-piloto, navegación).
 export default {
+  "Radio voice": "Voz de radio",
+  "the radio lines read aloud with the browser's voices (off by default)": "las frases de radio leídas en voz alta con las voces del navegador (desactivado por defecto)",
+  "Bail out (J)": "Saltar en paracaídas (J)",
   "Radio volume": "Volumen de radio",
   "static and squelch of the radio lines": "estática y squelch de las comunicaciones por radio",
   "Not during a flight: change the language from the main menu": "No durante el vuelo: cambia el idioma desde el menú principal",

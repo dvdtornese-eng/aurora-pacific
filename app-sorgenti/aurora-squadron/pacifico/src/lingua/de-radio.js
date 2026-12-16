@@ -1,5 +1,14 @@
 // Dizionario inglese → tedesco (radio). Stesse chiavi di it-radio.js; `{}` = pezzo variabile.
 export default {
+  "Oil and bubbles! The sub is going down.": "Öl und Blasen! Das U-Boot sinkt.",
+  "Confirmed: submarine sunk. Good hunting.": "Bestätigt: U-Boot versenkt. Gute Jagd.",
+  "Got her! Nothing left but a slick.": "Getroffen! Nur ein Ölfleck bleibt.",
+  "Fire in your engine, Leader! Nose down, dive it out!": "Feuer im Motor, Leader! Nase runter, sturz es aus!",
+  "You're burning, Leader! Dive! Dive!": "Du brennst, Leader! Sturz! Sturz!",
+  "Fire's out! Nice flying, Leader.": "Feuer aus! Gut geflogen, Leader.",
+  "Chute! I see a chute! Red Leader is out!": "Fallschirm! Ich sehe einen Fallschirm! Red Leader ist raus!",
+  "Rescue boat on the way. We'll pick him up, hold tight, Red Leader.": "Rettungsboot unterwegs. Wir holen dich, halt durch, Red Leader.",
+  "Red Leader is down safe. Ground crew is bringing him back.": "Red Leader ist heil gelandet. Das Bodenpersonal bringt ihn zurück.",
   "Teki bombers inbound from the east, high!": "Teki-Bomber von Osten, hoch!",
   "Enemy bombers over the reef. Intercept!": "Feindbomber über dem Riff. Abfangen!",
   "Teki bombers, eleven o'clock low! Totsugeki!": "Teki-Bomber, elf Uhr tief! Totsugeki!",

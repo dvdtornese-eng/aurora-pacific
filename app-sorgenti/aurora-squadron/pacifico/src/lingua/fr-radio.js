@@ -2,6 +2,15 @@
 // Radio di bordo (radio.js), apertura (didascalie, caricamento), ordini ai gregari. Le righe «giapponesi» sono le stesse frasi
 // passate da veste() in lato.js (Sakura, AIRBASE, Betty, Grumman…): la radio dalla parte del Giappone.
 export default {
+  "Oil and bubbles! The sub is going down.": "De l'huile et des bulles ! Le sous-marin coule.",
+  "Confirmed: submarine sunk. Good hunting.": "Confirmé : sous-marin coulé. Bonne chasse.",
+  "Got her! Nothing left but a slick.": "Touché ! Il ne reste qu'une nappe d'huile.",
+  "Fire in your engine, Leader! Nose down, dive it out!": "Feu au moteur, Leader ! Nez en bas, pique pour l'éteindre !",
+  "You're burning, Leader! Dive! Dive!": "Tu brûles, Leader ! Pique ! Pique !",
+  "Fire's out! Nice flying, Leader.": "Feu éteint ! Beau pilotage, Leader.",
+  "Chute! I see a chute! Red Leader is out!": "Parachute ! Je vois un parachute ! Red Leader a sauté !",
+  "Rescue boat on the way. We'll pick him up, hold tight, Red Leader.": "Vedette de sauvetage en route. On vient te chercher, tiens bon, Red Leader.",
+  "Red Leader is down safe. Ground crew is bringing him back.": "Red Leader est au sol, sain et sauf. L'équipe au sol le ramène.",
   // radio dalla parte del Giappone (radio-giap.js, regole 65): i termini giapponesi restano com'è
   "Teki bombers inbound from the east, high!": "Bombardiers teki en approche par l’est, en altitude !",
   "Enemy bombers over the reef. Intercept!": "Bombardiers ennemis sur le récif. Interceptez !",

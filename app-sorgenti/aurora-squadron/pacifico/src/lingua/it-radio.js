@@ -2,6 +2,15 @@
 // Radio di bordo (radio.js), apertura (didascalie, caricamento), ordini ai gregari. Le righe «giapponesi» sono le stesse frasi
 // passate da veste() in lato.js (Sakura, AIRBASE, Betty, Grumman…): la radio dalla parte del Giappone.
 export default {
+  "Oil and bubbles! The sub is going down.": "Olio e bolle! Il sommergibile affonda.",
+  "Confirmed: submarine sunk. Good hunting.": "Confermato: sommergibile affondato. Buona caccia.",
+  "Got her! Nothing left but a slick.": "Preso! Resta solo una chiazza di nafta.",
+  "Fire in your engine, Leader! Nose down, dive it out!": "Fuoco nel motore, Leader! Muso giù, picchia per spegnerlo!",
+  "You're burning, Leader! Dive! Dive!": "Stai bruciando, Leader! Picchia! Picchia!",
+  "Fire's out! Nice flying, Leader.": "Fuoco spento! Bel volo, Leader.",
+  "Chute! I see a chute! Red Leader is out!": "Paracadute! Vedo un paracadute! Red Leader è fuori!",
+  "Rescue boat on the way. We'll pick him up, hold tight, Red Leader.": "Barca di soccorso in arrivo. Ti recuperiamo, tieni duro, Red Leader.",
+  "Red Leader is down safe. Ground crew is bringing him back.": "Red Leader è a terra sano e salvo. La squadra a terra lo riporta.",
   // radio dalla parte del Giappone (radio-giap.js, regole 65): i termini giapponesi restano com'è
   "Teki bombers inbound from the east, high!": "Bombardieri teki in arrivo da est, in quota!",
   "Enemy bombers over the reef. Intercept!": "Bombardieri nemici sulla barriera. Intercettate!",
