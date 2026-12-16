@@ -1381,3 +1381,10 @@ body.cinegiornale #hud,body.cinegiornale #pulsanti,body.cinegiornale #stick,body
 #cg-voce{position:absolute;left:50%;bottom:max(46px,calc(8vh + 10px));transform:translateX(-50%);margin:0;max-width:min(88vw,760px);padding:8px 16px;font:italic 600 clamp(13px,2.6vw,20px) Georgia,serif;color:#fff;text-align:center;background:rgba(0,0,0,.55);border-top:1px solid #aaa;border-bottom:1px solid #aaa;pointer-events:none}
 #cg-voce[hidden]{display:none}
 #cinegiornale .fl-salta{position:absolute;top:auto;right:14px;bottom:max(12px,env(safe-area-inset-bottom))}
+
+/* ---- (16/12) i consigli del primo volo (consigli.js): una riga sotto gli strumenti in alto, non blocca i tocchi ---- */
+#consiglio{position:fixed;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px));transform:translateX(-50%);z-index:9;margin:0;max-width:min(86vw,520px);padding:8px 16px;border-radius:999px;background:rgba(8,12,14,.72);border:1px solid rgba(255,190,60,.7);color:#fff;font:700 13px var(--testo);letter-spacing:.12em;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
+#consiglio[hidden]{display:none}
+#consiglio.entra{animation:consiglio-entra .35s ease-out both}
+@keyframes consiglio-entra{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (orientation:portrait){#consiglio{bottom:auto;top:max(86px,calc(env(safe-area-inset-top) + 78px));max-width:min(84vw,360px)}}

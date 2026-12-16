@@ -24,6 +24,7 @@ import * as preferiti from './preferiti.js';
 import { creaFoto } from './foto.js';
 import { creaClip, clipPossibile } from './clip.js';
 import { creaFilmati } from './filmati.js';
+import { creaConsigli } from './consigli.js';
 import { creaCinegiornale, ricorda as ricordaVolo, voli as voliOperazione, rigaVoce } from './cinegiornale.js';
 import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from './registro.js';
 import { creaSuoni } from './suoni.js';
@@ -1239,6 +1240,9 @@ document.addEventListener('pacifico:clip', e => {
   const x = preferiti.elenco().find(q => q.id === e.detail.id); if (!x || preferiti.vecchio(x)) return;
   montaClip(x.reg);
 });
+// (16/12) i consigli del primo volo (consigli.js)
+const consigli = creaConsigli({ el: $('consiglio'), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
+  visti: () => leggiPref().consigliVisti || [], ricorda: id => { const p = leggiPref(); scriviPref({ ...p, consigliVisti: [...new Set([...(p.consigliVisti || []), id])] }); } });
 // ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): schede di titolo e, per ogni missione ricordata, il suo montaggio
 const cg = creaCinegiornale({ radice: $('cinegiornale') });
 function vuoleCinegiornale(s) {
@@ -1557,6 +1561,9 @@ function ciclo(ora) {
     }
   } else aggiornaAttesa();
   consumaEventi();
+  // (16/12) i consigli del primo volo: solo nel volo vero, uno alla volta, finché non c'è il primo abbattimento
+  if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva() && !cg.attivo());
+  else consigli.nascondi();
   if (lezioneFinitaAl >= 0 && tempo >= lezioneFinitaAl && modo === 'volo' && !epilogo) seguiLezione();
   const a = modo === 'volo' ? accumulo / PASSO : 1;
   const fermo = modo === 'pausa' || modo === 'fine';
@@ -1986,7 +1993,7 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = {
+window.__volo = { consigli,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)

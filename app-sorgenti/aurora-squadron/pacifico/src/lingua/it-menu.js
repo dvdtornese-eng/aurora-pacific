@@ -200,6 +200,7 @@ export default {
   // ---- scuola di volo e sopravvivenza ----
   "You have earned your wings. Fly the school again whenever you like.": "Hai guadagnato le ali. Rivola la scuola quando vuoi.",
   "New here? One short flight teaches you everything: steering, speed, evasive moves, guns, your wingmen and landing. Big arrows and rings on the screen show you what to do and turn green when you do it, and a voice on the radio explains. Nothing is saved to your pilot record.": "Sei nuovo? Un breve volo ti insegna tutto: virare, velocità, manovre evasive, mitragliatrici, i tuoi gregari e l'atterraggio. Grandi frecce e anelli sullo schermo ti mostrano cosa fare e diventano verdi quando ci riesci, e una voce alla radio ti spiega. Niente si salva nel libretto pilota.",
+  "New here? A short flight teaches steering, guns and landing, with arrows on screen and a voice on the radio. Nothing is saved to your record.": "Sei nuovo? Un breve volo insegna a virare, sparare e atterrare, con frecce sullo schermo e una voce alla radio. Niente si salva nel libretto.",
   "One short flight teaches you everything. Big arrows and rings on the screen turn green when you do it right, and a voice on the radio explains. Nothing is saved to your pilot record.": "Un breve volo ti insegna tutto. Grandi frecce e anelli sullo schermo diventano verdi quando fai bene, e una voce alla radio ti spiega. Niente si salva nel libretto pilota.",
   "FLY IT AGAIN": "RIVOLA",
   "START": "INIZIA",
