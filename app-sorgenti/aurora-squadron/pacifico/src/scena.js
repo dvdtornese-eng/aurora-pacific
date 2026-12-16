@@ -1144,11 +1144,11 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
 
     // (16/12) il pilota si è lanciato: la camera gli gira attorno (si vede il paracadute aprirsi), l'aereo non c'è più
     if (s.salto && fermo && !cine.attiva) {
-      const z = s.salto, ang = (s.passo - z.t0) / 60 * 0.3 + 0.6, dist = z.aperto ? 24 : 16;
+      const z = s.salto, ang = (s.passo - z.t0) / 60 * 0.3 + 0.6, dist = z.aperto ? 32 : 16;
       const qy = Math.max(z.y + 4, quotaSolida(s.terreno, z.x + Math.sin(ang) * dist, z.z + Math.cos(ang) * dist) + 3);
       camera.position.set(z.x + Math.sin(ang) * dist, qy, z.z + Math.cos(ang) * dist);
       camera.up.set(0, 1, 0);
-      camera.lookAt(z.x, z.y + (z.aperto ? 3 : 0.5), z.z);
+      camera.lookAt(z.x, z.y + (z.aperto ? 4.5 : 0.5), z.z);
       cam.pronta = false;   // alla rinascita la camera di dietro riparte da capo
     }
     // scossa: ai colpi subiti e agli scoppi vicini uno scossone che cala. (5/12) Niente più tremolio mentre si spara,

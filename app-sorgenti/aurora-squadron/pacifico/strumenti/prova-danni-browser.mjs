@@ -50,7 +50,7 @@ async function apri(W, H, tocco, id, query = '') {
   carrieraServita = carrieraDi(id); const vera = carrieraServita;
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
   await ctx.addInitScript(([v, r]) => {
-    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
+    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
   }, [vera, REG]);
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message, (e.stack||'').slice(0,400)); errori++; });
@@ -104,7 +104,7 @@ await p.evaluate(() => { const s = window.__volo.partita(); s.salute = 100; s.al
 await p.waitForTimeout(1500); i = await info(); ok('riparato: via fori e olio', i.fori === 0 && i.olio === 0, JSON.stringify(i));
 // ---- fuoco al motore e lancio col paracadute ----
 await vista('dietro');
-await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.salute = 20; s.ala = [0.2, 0.2]; s.colpiPresi = 1; s.fuoco = 1; s.pos[1] = Math.max(s.pos[1], 600); });
+await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.salute = 20; s.ala = [0.2, 0.2]; s.colpiPresi = 1; s.fuoco = 1; s.pos[1] = Math.max(s.pos[1], 1400); });
 await p.waitForTimeout(1500);
 ok('fuoco: pulsante BAIL OUT visibile', await p.evaluate(() => !document.getElementById('t-salta').hidden));
 await foto('7-fuoco');
@@ -112,7 +112,7 @@ await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 0; });
 await p.keyboard.press('KeyJ');
 await p.waitForFunction(() => !!window.__volo.partita().salto, null, { timeout: 15000 }).then(() => ok('J: lancio', true), () => ok('J: lancio', false));
 await p.waitForTimeout(1200); await foto('8-caduta');
-await p.waitForFunction(() => window.__volo.partita().salto?.aperto, null, { timeout: 60000 }).then(() => ok('paracadute aperto', true), () => ok('paracadute aperto', false));
+await p.waitForFunction(() => window.__volo.partita().salto?.aperto, null, { timeout: 120000, polling: 50 }).then(() => ok('paracadute aperto', true), () => ok('paracadute aperto', false));
 await p.waitForTimeout(2500); await foto('9-paracadute');
 await p.waitForFunction(() => !window.__volo.partita().salto, null, { timeout: 280000 }).then(() => ok('recuperato e ricomparso in volo', true), () => ok('recuperato e ricomparso in volo', false));
 await p.waitForTimeout(500); await foto('10-ricomparso');
