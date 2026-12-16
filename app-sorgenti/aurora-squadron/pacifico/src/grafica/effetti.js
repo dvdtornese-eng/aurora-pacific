@@ -267,10 +267,13 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // (16/12) l'acqua alzata dagli scoppi e dai colpi: getti a nastro (non puntini). Un getto è la traiettoria di una
   // goccia grossa: sale, ricade, e il suo nastro bianco disegna l'arco; sulla superficie si ferma e svanisce. Un
   // insieme di nastri a parte (una chiamata di disegno in più, punti corti) per non rubare i posti ai fumi
-  const nastriAcqua = creaNastri(scena, { quanti: Math.round(40 * tanti), punti: 26, camera });
+  const nastriAcqua = creaNastri(scena, { quanti: Math.round(72 * tanti), punti: 26, camera });
   const STILE_GETTO = { r0: 0.35, r1: 1.2, vita: 1.7, op: 0.85, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.6, ruvido: 0.8, grana: 2.5 };
   const PESO = 16;   // l'acqua ricade svelta, come gli altri spruzzi: con 9,8 gli archi durano troppo e si vedono solo le salite
-  const getti = [];
+  // la ricaduta: dove un getto tocca l'acqua nasce un nastro piatto largo che scivola verso l'esterno e si allarga; tanti
+  // vicini si sovrappongono in una cortina di schiuma continua, senza strisce separate
+  const STILE_CORTINA = { r0: 1.2, r1: 4.5, vita: 3.2, op: 0.5, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 0.7, grana: 6, piatto: true };
+  const getti = [], cortine = [];
   // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
   function filoAcqua(x, z, vx, vy, vz, l = 1) {
     if (getti.length > 60) return;
@@ -660,8 +663,18 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       q.t += dt;
       if (q.t > q.vita || q.fine) { getti.splice(i, 1); continue; }
       q.vy -= PESO * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
-      if (q.y < 0.25 && q.vy < 0) { q.fine = true; q.y = 0.25; }
+      if (q.y < 0.25 && q.vy < 0) {
+        q.fine = true; q.y = 0.25;
+        if (cortine.length < 40) cortine.push({ x: q.x, y: 0.25, z: q.z, vx: q.vx * 0.22, vz: q.vz * 0.22, l: Math.min(2.5, q.l), t: 0, vita: 1.6 });
+      }
       nastriAcqua.segui(q, q.x, q.y, q.z, STILE_GETTO, 1 - 0.85 * q.t / q.vita, q.l);
+    }
+    for (let i = cortine.length - 1; i >= 0; i--) {
+      const c = cortine[i];
+      c.t += dt;
+      if (c.t > c.vita) { cortine.splice(i, 1); continue; }
+      c.x += c.vx * dt; c.z += c.vz * dt;
+      nastriAcqua.segui(c, c.x, c.y, c.z, STILE_CORTINA, 1 - c.t / c.vita, 0.6 + 0.5 * c.l);
     }
     fumo.aggiorna(dt); fuoco.aggiorna(dt); fiamme.aggiorna(dt, vista); nastri.aggiorna(dt, vista && vista.perPixel); nastriAcqua.aggiorna(dt, vista && vista.perPixel);
   }
@@ -796,7 +809,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     if (Math.random() < 0.5) lancia(x + intorno(5), 1, z + intorno(5), intorno(1), caso(4, 7), intorno(1), {
       tipo: TIPI.fuoco, r0: 1.6 * f + 0.8, r1: 3.5 * f + 1, crescita: 1.8, vita: caso(0.5, 0.8), calore: 1.6, freddo: 0.2, tinta: COL.sabbia, op: 1, erosione: 0.5, grav: -2.5 });
   }
-  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); nastriAcqua.svuota(); detriti.length = 0; getti.length = 0; }
+  function svuota() { fumo.svuota(); fuoco.svuota(); fiamme.svuota(); nastri.svuota(); nastriAcqua.svuota(); detriti.length = 0; getti.length = 0; cortine.length = 0; }
   // quanto più del bianco brilla il fuoco: 1 quando la post-produzione si spegne (risparmio 3, vedi scena.risparmia)
   function luce(v) { fumo.mat.uniforms.lume.value = v; fuoco.mat.uniforms.lume.value = v; fiamme.lume(v); }
   // cinema: lo accende scena.cinema solo mentre gira il trailer (vedi esplodiCinema)
