@@ -88,8 +88,20 @@ for (const id of SOLO) {
   console.log('  radio:', JSON.stringify(radio));
   ok(`${id}: la radio ${giapponese(id) ? 'parla da giapponese (SAKURA, niente RED)' : 'resta americana (RED)'}`,
     radio.length > 0 && radio.every(r => giapponese(id) ? !/RED |Red Leader|Zero/.test(r) : !/SAKURA/.test(r)), radio.join(' | '));
+  if (process.env.PONTE) {   // la base amica: la portaerei vista da lontano, da vicino, in finale e di fianco (foto)
+    const metti = (d, lat, q, rotta = 0) => p.evaluate(([d, lat, q, rotta]) => {
+      const s = window.__volo.partita(), c = s.terreno.piste[4], dx = c.bx - c.ax, dz = c.bz - c.az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+      const v = [ux * Math.cos(rotta) - uz * Math.sin(rotta), ux * Math.sin(rotta) + uz * Math.cos(rotta)], a = Math.atan2(-v[0], -v[1]);
+      s.pos = [c.ax - ux * d - uz * lat, c.quota + q, c.az - uz * d + ux * lat]; s.q = [Math.cos(a / 2), 0, Math.sin(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [v[0], 0, v[1]]; s.vel = 60; s.invulnerabileFino = 1e9;
+    }, [d, lat, q, rotta]);
+    for (const [n, d, lat, q, rot] of [['ponte-lontano', 700, 120, 70, 0], ['ponte-vicino', 220, 40, 30, 0], ['ponte-finale', 110, 0, 12, 0], ['ponte-fianco', -70, 90, 30, -Math.PI / 2], ['ponte-fianco2', -70, -90, 30, Math.PI / 2]]) {
+      await metti(d, lat, q, rot); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${nome}-${id}-${n}.png` });
+    }
+  }
   // un nemico davanti al muso, per vedere com'è vestito
-  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.zeri.slice(0, 3).forEach((z, k) => { z.x = s.pos[0] + s.dir[0] * (160 + k * 40); z.y = s.pos[1] + 10 + k * 15; z.z = s.pos[2] + s.dir[2] * (160 + k * 40); z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; }); });
+  for (let k = 0; k < 60 && !(await p.evaluate(() => window.__volo.partita().zeri.length)); k++) await p.waitForTimeout(1000);
+  await p.evaluate(() => { window.__tieni = setInterval(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9;
+    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; }); }, 10); });
   await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/${nome}-${id}-5-nemico.png` });
   await p.context().close();
 }

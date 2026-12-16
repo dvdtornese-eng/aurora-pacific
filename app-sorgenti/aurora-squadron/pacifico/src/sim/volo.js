@@ -13,7 +13,8 @@
 // Assi: x a destra, y in alto, z verso chi guarda. L'aereo, senza rotazione, punta verso −z (come in three.js).
 
 import { sen, cos, clamp, rng, impronta, GRADI } from './numeri.js';
-import { creaMondo, semeTeatro, quotaSolida, quotaSuolo, AREA, ARENA, PORTAEREI, posaPortaerei, avanzaNave, naveIniziale, ventoDi } from './mondo.js';
+import { creaMondo, semeTeatro, quotaSolida, quotaSuolo, AREA, ARENA, PORTAEREI, posaPortaerei, avanzaNave, naveIniziale, ventoDi, vestiPortaerei } from './mondo.js';
+import { giapponese } from '../lato.js';
 import { PISTA, ASSETTO, ASSETTO_RISERVA, incidenza, lineaPista, valutaTocco, dentroZona, sullaPista, lungoPista, erroreLso } from './pista.js';
 import { leggiOrdine } from './gregari.js';
 import { creaNemici, passoNemici, colpoContro, inMira, improntaNemici, perdiAggancio, NEMICI } from './nemici.js';
@@ -162,6 +163,7 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
   const def = opzioni.missione ? MISSIONE[opzioni.missione] : null;
   // (regole 31) una missione d'attacco si vola in un posto preciso (la base o la flotta di uno scenario): lo scenario lo decide lei
   if (def && def.scenario) seme = semeTeatro(def.scenario, def.teatro | 0);   // (16/12) `teatro` 0 Midway, 1 giungla vulcanica, 2 atollo di corallo
+  vestiPortaerei(giapponese(opzioni.aereo));   // (regole 52) il ponte della base amica: americano o giapponese, secondo l'aereo
   const terreno = creaMondo(seme);
   // (C, regole 29) una lezione della scuola di volo: sempre nell'arena della laguna, con la sua partenza (scuola.js)
   const lezione = !def && opzioni.scuola ? LEZIONE[opzioni.scuola] || null : null;

@@ -751,9 +751,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // (6/12) portaerei e corazzata americane di Davide (Meshy). (10/12) La portaerei giapponese (portaereiGiap) e i
   // cacciatorpediniere giapponesi (fubuki) sono le navi del 1942 fatte con Meshy sul Mac di Davide; i cacciatorpediniere
   // americani restano il Chungmu
-  // (51) la portaerei amica resta quella col suo ponte (misurato sul modello americano: cavi, pista, catapulta); le altre navi
-  // si vestono secondo il lato del giocatore. Quelle americane: corazzata, Indianapolis, Chungmu; giapponesi: Trento, Fubuki, Aki
-  const nomeNave = n => n.tipo === 0 ? (n.squadra === USA || (giap && n.squadra === GIAPPONE) ? 'portaerei' : 'portaereiGiap')
+  // (51, 52) le navi si vestono secondo il lato del giocatore (la portaerei amica ha il suo ponte misurato: sim/mondo.js vestiPortaerei). Quelle americane: corazzata, Indianapolis, Chungmu; giapponesi: Trento, Fubuki, Aki
+  const nomeNave = n => n.tipo === 0 ? (americano(n.squadra) ? 'portaerei' : 'portaereiGiap')
     : n.tipo === 1 && americano(n.squadra) ? (n.avanti > 0 ? 'corazzata' : 'indianapolis')
     : n.tipo === 2 && !americano(n.squadra) ? 'fubuki' : ['', 'trento', 'chungmu', 'aki'][n.tipo];
   const TORRETTA = ['flak', 'pantsir'], MEZZO = ['tiger', null];
@@ -774,11 +773,13 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // gli aerei sul ponte di prua (coordinate della nave: X a dritta, Z verso poppa, a destra della pista angolata), da misurare a occhio
   const SUL_PONTE = [['tbf', 15, -36], ['sbd', 18, -60], ['f4u', 16, -82], ['tbf', 12, -106]];
   let vitaPonte = null, scortaNavi = [];
+  // (52) il ponte giapponese è piano e stretto: gli aerei fermi stanno sul bordo sinistro, a poppa dell'isola, fuori dalla pista (X 2 ± 6)
+  const SUL_PONTE_GIAP = [['zero', -12.5, 52], ['zero2', -12.5, 76], ['zero', -12.5, 100]];
   // [modello, X a dritta, Z verso poppa] nelle coordinate della portaerei; dritta è il lato interno del giro
   const SCORTA = [['indianapolis', 260, 470], ['chungmu', 380, -320], ['chungmu', 380, 240]];
   function creaPortaereiFerma() {
     vitaPonte = null;
-    const nave = flotta.portaerei, tutte = [];
+    const nave = flotta[giap ? 'portaereiGiap' : 'portaerei'], tutte = [];
     if (!nave) return tutte;
     const P = PORTAEREI, base = new THREE.Matrix4().makeRotationY(P.psi).setPosition(P.x, 0, P.z);
     // (regole 38) la nave naviga: ogni istanza ricorda la sua matrice nelle coordinate della nave (`locali`) e a ogni fotogramma
@@ -788,7 +789,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     tutte.push(im);
     // ogni aereo: l'istanza del suo modello (una per modello, tante copie quanti ne servono)
     const per = new Map();
-    for (const [nm, X, Z] of SUL_PONTE) if (flotta[nm]) { if (!per.has(nm)) per.set(nm, []); per.get(nm).push([X, Z]); }
+    for (const [nm, X, Z] of giap ? SUL_PONTE_GIAP : SUL_PONTE) if (flotta[nm]) { if (!per.has(nm)) per.set(nm, []); per.get(nm).push([X, Z]); }
     const ob = new THREE.Object3D();
     for (const [nm, posti] of per) {
       const g = flotta[nm], a = istanze(scena, g, posti.length, matDi(g));
@@ -804,7 +805,9 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     // (16/12) la scorta: un incrociatore e due cacciatorpediniere americani in formazione, rigidi con la portaerei (stanno tutti
     // dal lato interno della virata, lontano dalla terra). Solo grafica: non si colpiscono e non cambiano la simulazione
     scortaNavi = [];
-    for (const [nm, X, Z] of SCORTA) {
+    // (52) per chi gioca per il Giappone la scorta è giapponese: l'incrociatore Trento e due cacciatorpediniere Fubuki
+    for (const [nm0, X, Z] of SCORTA) {
+      const nm = giap ? (nm0 === 'indianapolis' ? 'trento' : 'fubuki') : nm0;
       if (!flotta[nm]) continue;
       const si = istanze(scena, flotta[nm], 1, sottoMare(matDi(flotta[nm])));
       si.castShadow = false; si.userData.locali = [new THREE.Matrix4().makeTranslation(X, 0, Z)];
@@ -812,8 +815,9 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       tutte.push(si); scortaNavi.push({ nm, X, Z });
     }
     // (regole 38) il personale di coperta e l'ascensore (grafica/vita-ponte.js)
-    vitaPonte = creaVitaPonte(scena, flotta, istanze, matDi);
-    tutte.push(...vitaPonte.tutte);
+    // (52) il personale e l'ascensore sono disegnati sul ponte americano: sul giapponese non ci sono (ancora)
+    vitaPonte = giap ? null : creaVitaPonte(scena, flotta, istanze, matDi);
+    if (vitaPonte) tutte.push(...vitaPonte.tutte);
     return tutte;
   }
 
@@ -1244,7 +1248,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       }
       if (vitaPonte) vitaPonte.aggiorna(s, tempo);
       if (nscie < MAXN) {
-        const ls = flotta.portaerei.userData.scafo, poppa = ls ? ls.poppa : 124, fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi);
+        const ls = (flotta[giap ? 'portaereiGiap' : 'portaerei'] || {}).userData?.scafo, poppa = ls ? ls.poppa : 124, fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi);
         d.rotation.set(0, PORTAEREI.psi, 0);
         d.position.set(PORTAEREI.x - fx * (poppa * 0.8), 0.4, PORTAEREI.z - fz * (poppa * 0.8));
         d.scale.set(34, 1, 380); d.updateMatrix();
@@ -1263,13 +1267,13 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     // (42) la portaerei amica colpita fuma dall'isola, sempre più nera (due nastri sotto il 35%): un filo continuo che segue la nave
     if (s.nave && s.nave.salute < 70 && terra.ferma.length) {
-      const [fx, fz] = naveInMondo(26, 25), fumo = s.nave.salute < 35 ? 'fumataScura' : 'fumata';
+      const [fx, fz] = naveInMondo(giap ? -16 : 26, giap ? 6 : 25), fumo = s.nave.salute < 35 ? 'fumataScura' : 'fumata';
       eff.nastro(PORTAEREI, fx, PORTAEREI.quota + 22, fz, fumo, 1, 2.2);
       if (s.nave.salute < 35) { const [gx, gz] = naveInMondo(-8, -40); eff.nastro(s.nave, gx, PORTAEREI.quota + 4, gz, 'scia', 1, 0.8); }
     }
     // (regole 36) la portaerei: la schiuma al pelo dell'acqua e l'onda di prua, come per le navi in moto
     if (terra.ferma.length && nschiume < MAXN) {
-      const P = PORTAEREI, ls = flotta.portaerei.userData.scafo, fx = -Math.sin(P.psi), fz = -Math.cos(P.psi);
+      const P = PORTAEREI, ls = (flotta[giap ? 'portaereiGiap' : 'portaerei'] || {}).userData?.scafo, fx = -Math.sin(P.psi), fz = -Math.cos(P.psi);
       const lungo = ls ? ls.poppa - ls.prua : 240, largo = ls ? ls.largo : 34, c = ls ? (ls.prua + ls.poppa) / 2 : 0;
       d.position.set(P.x - fx * c, 0.12, P.z - fz * c); d.rotation.set(0, P.psi, 0); d.scale.set(largo, 1, lungo); d.updateMatrix();
       schiume.setMatrixAt(nschiume, d.matrix);

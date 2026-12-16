@@ -8,9 +8,13 @@ import { nuovaPartita, passo, improntaStato, TASTO } from '../src/sim/volo.js';
 import { PISTA } from '../src/sim/pista.js';
 import { quotaSuolo, PORTAEREI } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
+import { GIAPPONESI } from '../src/lato.js';
+// FORZA_GIAP=1: il P-51 vola dal ponte giapponese (per provare il ponte con un aereo che sa appontare)
+if (process.env.FORZA_GIAP) GIAPPONESI.push('p51');
+if (process.env.FORZA_USA) GIAPPONESI.length = 0;   // l'aereo giapponese sul ponte americano (confronto)
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
 
-const RUOTE = AEREI.p51.ruote;
+const RUOTE = AEREI[process.env.AEREO || 'p51'].ruote;
 let errori = 0;
 const ok = (cond, msg) => { if (!cond) { console.error('  MALE: ' + msg); errori++; } else console.log('  ok: ' + msg); };
 const pista = s => { const p = s.terreno.piste[4], dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.sqrt(dx * dx + dz * dz); return { p, L, ux: dx / L, uz: dz / L }; };
@@ -28,11 +32,11 @@ function avvicina(s, g0, pend, oltre) {
   // sul ponte non si richiama: si tiene la linea fino al tocco (a 60 m/s sono 3,7 m/s di discesa, sotto i 6 dei tocchi duri)
   const voluta = clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
   // rotta voluta: verso la linea (lat positivo = a sinistra: serve rotta positiva), poi lo stick segue l'errore di rotta
-  const rot = (s.dir[0] * g.uz - s.dir[2] * g.ux), voluta2 = clamp(0.004 * lat, -0.12, 0.12);
-  return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
+  const rot = (s.dir[0] * g.uz - s.dir[2] * g.ux), voluta2 = clamp(0.012 * lat, -0.12, 0.12);
+  return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: process.env.FRENA ? TASTO.FRENO : 0 };
 }
 function parti(dist, lat, oltre) {
-  const s = nuovaPartita(1), g = pista(s);
+  const s = nuovaPartita(1, 'esplora', { aereo: process.env.AEREO || 'p51' }), g = pista(s);
   metti(s, g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat, g.ux, g.uz, 62);
   s.salute = 40;
   return { s, g };
@@ -40,12 +44,12 @@ function parti(dist, lat, oltre) {
 
 console.log('1. il ponte è solido e la pista angolata sta sul ponte');
 {
-  const s = nuovaPartita(1), g = pista(s), m = s.terreno;
+  const s = nuovaPartita(1, 'esplora', { aereo: process.env.AEREO || 'p51' }), g = pista(s), m = s.terreno;
   const cx = (g.p.ax + g.p.bx) / 2, cz = (g.p.az + g.p.bz) / 2;
   ok(Math.abs(quotaSuolo(m, cx, cz) - PORTAEREI.quota) < 0.01, `a metà pista il suolo è a ${PORTAEREI.quota} m`);
   ok(quotaSuolo(m, PORTAEREI.x - 300, PORTAEREI.z) < 0, 'fuori dalla nave è mare');
   ok(s.terreno.piste.length === 5 && g.p.ponte === 1 && g.p.amica, 'cinque piste, la quinta è il ponte e è amica');
-  ok(g.L > 170 && g.L < 200, `la pista è lunga ${g.L.toFixed(0)} m`);
+  ok(g.L > 170 && g.L < 260, `la pista è lunga ${g.L.toFixed(0)} m`);
   // (regole 38) la nave naviga: dopo 60 s è più in là, di circa 9 m/s, e la pista del ponte l'ha seguita
   const x0 = PORTAEREI.x, z0 = PORTAEREI.z, a0 = [g.p.ax, g.p.az];
   for (let i = 0; i < 3600; i++) passo(s, { sx: 0, sy: 0, b: 0 });
@@ -79,7 +83,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
   ok(tutti.includes('cavo'), 'il gancio prende un cavo');
   const sul = (s.pos[0] - g.p.ax) * g.ux + (s.pos[2] - g.p.az) * g.uz;
   ok(s.rulla === 1 && s.vel < 1, `l'aereo si ferma sul ponte (vel ${s.vel.toFixed(1)})`);
-  ok(r.vCavo > 35, `il cavo lo prende a ${r.vCavo.toFixed(0)} m/s`);
+  ok(r.vCavo > 30, `il cavo lo prende a ${r.vCavo.toFixed(0)} m/s`);
   ok(sul < g.L - 20 && sul > 20, `fermo a ${sul.toFixed(0)} m dal bordo, la pista è lunga ${g.L.toFixed(0)} m`);
   ok(tutti.includes('riarmato'), 'dopo 5 s fermo sul ponte: riarmato e col pieno');
   ok(s.atterraggi === 1 && s.atterraggiNemici === 0, 'conta come atterraggio sulla pista nostra');

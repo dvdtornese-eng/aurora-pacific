@@ -38,6 +38,7 @@ import * as preferiti from './preferiti.js';
 import { carica as caricaUltimo } from './registro.js';
 import { CARICHI, NASTRI, PILOTI } from './sim/armi.js';
 import { leggiHangar, scriviHangar } from './hangar.js';
+import { giapponese, vesteNemiciIn } from './lato.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
 import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
 import { giapponese, veste } from './lato.js';
@@ -208,6 +209,8 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     foglio.dataset.pagina = pagina;
     titolo.textContent = TITOLI[pagina];
     const da = riempi[pagina]?.(opzioni);
+    // (52) dalla parte del Giappone i nemici dei testi della campagna sono americani (lato.js)
+    if (['campagna', 'missione', 'debriefing', 'briefing'].includes(pagina) && giapponese(aereoScelto(leggi()))) vesteNemiciIn(foglio);
     if (da?.titolo) titolo.textContent = da.titolo;
     foglio.hidden = false;
     delete foglio.dataset.scheda;
