@@ -108,14 +108,14 @@ export function sganciaArmi(s, cmd, bBomba, bGrappolo, bRazzi, T) {
   s.ordTasto = premuti;
   if (!s.ord || !nuovi || s.carrello || s.passo < s.fermoFino) return;
   const O = s.ord;
-  if ((nuovi & 1) && O.b > 0 && s.passo >= s.ordPronto) { O.b--; lascia(s, TIPO.BOMBA); s.eventi.push('bomba'); }
-  else if ((nuovi & 2) && O.g > 0 && s.passo >= s.ordPronto) { O.g--; lascia(s, TIPO.GRAPPOLO); s.eventi.push('bomba'); }
+  if ((nuovi & 1) && O.b > 0 && s.passo >= s.ordPronto) { O.b--; lascia(s, TIPO.BOMBA, O.b); s.eventi.push('bomba'); }
+  else if ((nuovi & 2) && O.g > 0 && s.passo >= s.ordPronto) { O.g--; lascia(s, TIPO.GRAPPOLO, O.g); s.eventi.push('bomba'); }
   else if ((nuovi & 4) && O.r >= 2 && s.passo >= s.ordPronto) {
     // due razzi, uno per ala, dritti dove punta il muso (T, già calcolato dal chiamante). Il lato: destra dell'aereo ≈ (−T.z, T.x) in piano
     O.r -= 2;
     const lf = Math.sqrt(T[0] * T[0] + T[2] * T[2]) || 1, rx = -T[2] / lf, rz = T[0] / lf, v = ARMI.razzo.vel + s.vel;
     for (const lato of [-1, 1]) {
-      s.ordigni.push({ t: TIPO.RAZZO, x: s.pos[0] + rx * ARMI.razzo.lato * lato + T[0] * 4, y: s.pos[1] - 0.6, z: s.pos[2] + rz * ARMI.razzo.lato * lato + T[2] * 4,
+      s.ordigni.push({ t: TIPO.RAZZO, pz: O.r + (lato > 0 ? 1 : 0), x: s.pos[0] + rx * ARMI.razzo.lato * lato + T[0] * 4, y: s.pos[1] - 0.6, z: s.pos[2] + rz * ARMI.razzo.lato * lato + T[2] * 4,
         vx: T[0] * v, vy: T[1] * v, vz: T[2] * v, fine: s.passo + ARMI.razzo.vita });
     }
     s.usoArmi += 2; s.ordPronto = s.passo + ARMI.pausaRazzi;
@@ -124,8 +124,9 @@ export function sganciaArmi(s, cmd, bBomba, bGrappolo, bRazzi, T) {
 }
 
 // la bomba si stacca: ha la velocità vera dell'aereo (direzione di marcia, non del muso) e cade da lì
-function lascia(s, t) {
-  s.ordigni.push({ t, x: s.pos[0], y: s.pos[1] - 2.5, z: s.pos[2], vx: s.dir[0] * s.vel, vy: s.dir[1] * s.vel, vz: s.dir[2] * s.vel, fine: s.passo + 60 * 40 });
+// pz: l'indice del pezzo appeso che se ne va (la grafica lo fa partire dal suo pilone)
+function lascia(s, t, pz) {
+  s.ordigni.push({ t, pz, x: s.pos[0], y: s.pos[1] - 2.5, z: s.pos[2], vx: s.dir[0] * s.vel, vy: s.dir[1] * s.vel, vz: s.dir[2] * s.vel, fine: s.passo + 60 * 40 });
   s.usoArmi++; s.ordPronto = s.passo + ARMI.pausaBomba;
 }
 

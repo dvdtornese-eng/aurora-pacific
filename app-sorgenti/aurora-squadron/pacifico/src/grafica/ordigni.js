@@ -120,9 +120,13 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   const imPinne = fare(gPinne, matPinne, MAX.razzo);
   // le stesse forme per il carico appeso, ognuna col suo piloncino (il razzo con le pinne e due slitte)
   const PILONE = { bomba: 0.1, grappolo: 0.1, razzo: 0.05 };
-  const gBombaApp = conPilone(gBomba, MISURE.bomba, PILONE.bomba, 0.6, 0.07);
-  const gGrappoloApp = conPilone(gGrappolo, MISURE.grappolo, PILONE.grappolo, 0.66, 0.07);
-  const gRazzoApp = conPilone(mergeGeometries([senzaUv(gRazzo), gPinne]), MISURE.razzo, PILONE.razzo, 0.9, 0.04);
+  const gBombaApp = gBomba;
+  const gGrappoloApp = gGrappolo;
+  const gRazzoApp = mergeGeometries([senzaUv(gRazzo), gPinne]);
+  // (16/12, sgancio) i piloni restano fissi sull'ala anche dopo lo sgancio: un solo pool per tutti, box alto, largo e lungo come dice la matrice
+  const gPilone = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); gPilone.deleteAttribute('uv');
+  { const c = new Float32Array(gPilone.attributes.position.count * 3); for (let i = 0; i < c.length; i += 3) { c[i] = 0.2; c[i + 1] = 0.21; c[i + 2] = 0.2; } gPilone.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+  const PIL = { bomba: [0.07, 0.6], grappolo: [0.07, 0.66], razzo: [0.04, 0.9] };   // larghezza, lunghezza
 
   // ---- (16/12) il carico appeso sotto le ali dell'aereo del giocatore ----
   // Le stesse forme delle bombe e dei razzi in volo (stesse geometrie), ma come oggetti fissi figli del gruppo dell'aereo:
@@ -141,7 +145,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   function montaCarico(scheda) {
     if (!aereoGruppo) return;
     if (carico.gruppo) { aereoGruppo.remove(carico.gruppo); carico.gruppo = null; }
-    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = null;
+    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = carico.pilastri = null;
     if (!scheda) return;
     const G = carico.gruppo = new THREE.Group(); G.userData.carico = true;
     // (16/12, fluidità) ogni specie di carico è una InstancedMesh sola: i pezzi spariscono nell'ordine dello sgancio, quindi
@@ -156,6 +160,13 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     for (const x of st.bombe) for (const lato of [-1, 1]) pezzo(mB, MISURE.bomba, x, lato, ala, z, PILONE.bomba);
     for (const x of st.grappolo) for (const lato of [-1, 1]) pezzo(mG, MISURE.grappolo, x, lato, ala, z, PILONE.grappolo);
     for (const x of st.razzi) for (const lato of [-1, 1]) pezzo(mR, MISURE.razzo, x, lato, ala, scheda.zr ?? z, PILONE.razzo);
+    // i piloni: tutte le stazioni, sempre visibili (restano vuoti dopo lo sgancio)
+    const mP = [];
+    const pil = (mis, x, lato, z, pi, [w, l]) => mP.push(new THREE.Matrix4().compose(new THREE.Vector3(lato * x, ventre(ala, x) - pi * 0.5, z), new THREE.Quaternion(), new THREE.Vector3(w, pi * 1.3, l)));
+    for (const x of st.bombe) for (const lato of [-1, 1]) pil(MISURE.bomba, x, lato, z, PILONE.bomba, PIL.bomba);
+    for (const x of st.grappolo) for (const lato of [-1, 1]) pil(MISURE.grappolo, x, lato, z, PILONE.grappolo, PIL.grappolo);
+    for (const x of st.razzi) for (const lato of [-1, 1]) pil(MISURE.razzo, x, lato, scheda.zr ?? z, PILONE.razzo, PIL.razzo);
+    carico.mat = { b: mB, g: mG, r: mR };
     const fai = (geo, mat, mats) => {
       if (!mats.length) return null;
       const im = new THREE.InstancedMesh(geo, mat, mats.length);
@@ -165,12 +176,19 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     };
     carico.bombe = fai(gBombaApp, matAppeso, mB); carico.grappoli = fai(gGrappoloApp, matAppeso, mG);
     carico.razzi = fai(gRazzoApp, matAppeso, mR);
+    if (mP.length) {
+      const ip = new THREE.InstancedMesh(gPilone, matAppeso, mP.length);
+      mP.forEach((mm, i) => ip.setMatrixAt(i, mm));
+      ip.userData.carico = true; ip.castShadow = false; ip.receiveShadow = false; ip.frustumCulled = false;
+      G.add(ip); carico.pilastri = ip;
+    }
     aereoGruppo.add(G);
   }
   // quanti pezzi si vedono: tutti dove c'è un carico (`ord`), nessuno altrove (trailer, menu, Dogfight, missioni di caccia)
   function mostraCarico(s) {
     if (!carico.gruppo) return;
     const o = s && s.ord;
+    if (carico.pilastri) carico.pilastri.visible = !!o;
     for (const [im, n] of [[carico.bombe, o ? o.b : 0], [carico.grappoli, o ? o.g : 0], [carico.razzi, o ? o.r : 0]]) {
       if (!im) continue;
       im.count = Math.max(0, Math.min(im.instanceMatrix.count, n | 0)); im.visible = im.count > 0;
@@ -186,10 +204,15 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
 
   // scrive in m la matrice di un corpo con la punta verso (vx, vy, vz), lungo `lungo` e largo `largo` (ingranditi se da
   // lontano sarebbero più sottili di PIXEL_MINIMI), centrato in (x, y, z)
-  function stendi(x, y, z, vx, vy, vz, mis) {
+  function stendi(x, y, z, vx, vy, vz, mis, bec = 0) {
     A.set(vx, vy, vz); if (A.lengthSq() < 1e-6) A.set(0, -1, 0); A.normalize();
     L.crossVectors(A, SU); if (L.lengthSq() < 1e-4) L.set(1, 0, 0); L.normalize();   // lato
     U.crossVectors(L, A);                                                              // «su» del corpo
+    if (bec) {   // (sgancio) il muso si alza o si abbassa di `bec` radianti attorno all'asse laterale
+      const c = Math.cos(bec), sn = Math.sin(bec), ax = A.x, ay = A.y, az = A.z;
+      A.set(ax * c + U.x * sn, ay * c + U.y * sn, az * c + U.z * sn);
+      U.set(U.x * c - ax * sn, U.y * c - ay * sn, U.z * c - az * sn);
+    }
     const d = Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z);
     const k = Math.max(1, d * perPixel * PIXEL_MINIMI / mis.largo);
     // la geometria ha la punta in −z: l'asse z della matrice va all'indietro
@@ -197,6 +220,33 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     m.setPosition(x, y, z);
     return d;
   }
+
+  // (16/12, sgancio) ogni ordigno con `pz` (indice del pezzo appeso) parte dal suo pilone, non dal centro dell'aereo: la
+  // differenza fra il punto del pilone e quello della simulazione si tiene e si scioglie in due secondi e mezzo. La bomba
+  // si stacca col muso che beccheggia (piccola oscillazione che si smorza), il razzo si accende con una vampata.
+  const partenze = new WeakMap(), PW = new THREE.Vector3(), XW = new THREE.Vector3();
+  function partenza(o) {
+    let p = partenze.get(o);
+    if (p) return p;
+    p = { ox: 0, oy: 0, oz: 0, t: 0, nuovo: true };
+    partenze.set(o, p);
+    const lista = carico.gruppo && carico.mat && (o.t === TIPO.BOMBA ? carico.mat.b : o.t === TIPO.GRAPPOLO ? carico.mat.g : o.t === TIPO.RAZZO ? carico.mat.r : null);
+    if (o.pz === undefined || !lista) return p;
+    let k = o.pz;
+    if (o.t === TIPO.RAZZO) {   // il lato: se l'asse x dell'aereo guarda a sinistra della salva, i due razzi si scambiano
+      aereoGruppo.updateMatrixWorld(true);
+      XW.setFromMatrixColumn(aereoGruppo.matrixWorld, 0);
+      const vx = o.vx, vz = o.vz, l = Math.hypot(vx, vz) || 1;
+      if (XW.x * (-vz / l) + XW.z * (vx / l) < 0) k ^= 1;
+    }
+    const mm = lista[k];
+    if (!mm) return p;
+    aereoGruppo.updateMatrixWorld(true);
+    PW.setFromMatrixPosition(mm).applyMatrix4(aereoGruppo.matrixWorld);
+    p.ox = PW.x - o.x; p.oy = PW.y - o.y; p.oz = PW.z - o.z;
+    return p;
+  }
+  const dolce = t => { const f = Math.max(0, 1 - t / 2.5); return f * f * (3 - 2 * f); };
 
   // chiamata ogni fotogramma con la partita da disegnare (o con una senza ordigni: il trailer, il menu)
   function aggiorna(s, dt, pPx) {
@@ -209,23 +259,29 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       const o = L2[i];
       if (o.t === TIPO.BOMBA) {
         if (nb >= MAX.bomba) continue;
-        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.bomba); imBomba.setMatrixAt(nb++, m);
+        const p = partenza(o), f = dolce(p.t); p.t += dt;
+        stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.bomba, p.t < 2.5 ? 0.17 * Math.exp(-p.t * 2.2) * Math.cos(p.t * 6.5) : 0); imBomba.setMatrixAt(nb++, m);
         ultime[nUltime * 3] = o.x; ultime[nUltime * 3 + 1] = o.y; ultime[nUltime * 3 + 2] = o.z; nUltime++;
       } else if (o.t === TIPO.GRAPPOLO) {
         if (ng >= MAX.grappolo) continue;
-        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.grappolo); imGrappolo.setMatrixAt(ng++, m);
+        const p = partenza(o), f = dolce(p.t); p.t += dt;
+        stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.grappolo, p.t < 2.5 ? 0.17 * Math.exp(-p.t * 2.2) * Math.cos(p.t * 6.5) : 0); imGrappolo.setMatrixAt(ng++, m);
       } else if (o.t === TIPO.BOMBETTA) {
         if (nbt >= MAX.bombetta) continue;
         stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.bombetta); imBombetta.setMatrixAt(nbt++, m);
       } else if (o.t === TIPO.RAZZO) {
         if (nr >= MAX.razzo) continue;
-        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.razzo);
+        const p = partenza(o), f = dolce(p.t), qx = o.x + p.ox * f, qy = o.y + p.oy * f, qz = o.z + p.oz * f;
+        p.t += dt;
+        stendi(qx, qy, qz, o.vx, o.vy, o.vz, MISURE.razzo);
         imRazzo.setMatrixAt(nr, m); imPinne.setMatrixAt(nr, m);
-        // il punto luminoso: dietro la coda, sempre più grande di quanto sia largo il corpo
-        const d = Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z);
-        const r = Math.max(0.45, d * perPixel * 3.5), v = Math.hypot(o.vx, o.vy, o.vz) || 1;
+        // il punto luminoso: dietro la coda, sempre più grande di quanto sia largo il corpo; nei primi 0,4 s è la vampata dell'accensione
+        const d = Math.hypot(qx - camera.position.x, qy - camera.position.y, qz - camera.position.z);
+        const v = Math.hypot(o.vx, o.vy, o.vz) || 1, vamp = 1 + 3 * Math.max(0, 1 - p.t / 0.4);
+        const r = Math.max(0.45, d * perPixel * 3.5) * vamp;
         m.makeScale(r, r, r);
-        m.setPosition(o.x - o.vx / v * MISURE.razzo.lungo * 0.55, o.y - o.vy / v * MISURE.razzo.lungo * 0.55, o.z - o.vz / v * MISURE.razzo.lungo * 0.55);
+        m.setPosition(qx - o.vx / v * MISURE.razzo.lungo * 0.55, qy - o.vy / v * MISURE.razzo.lungo * 0.55, qz - o.vz / v * MISURE.razzo.lungo * 0.55);
+        if (p.nuovo && dt > 0) { p.nuovo = false; effetti.rogo(qx - o.vx / v * 2, qy, qz - o.vz / v * 2, 0.3); effetti.colpo(qx, qy, qz, 'aereo'); }
         imLume.setMatrixAt(nr, m);
         nr++;
       }
@@ -250,7 +306,8 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       const o = L2[i];
       if (o.t !== TIPO.RAZZO) continue;
       const v = Math.hypot(o.vx, o.vy, o.vz) || 1, e = MISURE.razzo.lungo;
-      effetti.nastro(o, o.x - o.vx / v * e, o.y - o.vy / v * e, o.z - o.vz / v * e, 'razzo');
+      const p = partenze.get(o), f = p ? dolce(p.t) : 0;
+      effetti.nastro(o, o.x + (p ? p.ox * f : 0) - o.vx / v * e, o.y + (p ? p.oy * f : 0) - o.vy / v * e, o.z + (p ? p.oz * f : 0) - o.vz / v * e, 'razzo');
     }
   }
 
