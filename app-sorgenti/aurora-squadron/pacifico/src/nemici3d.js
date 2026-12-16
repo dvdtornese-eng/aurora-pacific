@@ -717,7 +717,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       for (let j = 0; j < quanti; j++) {
         const u = clampU(p * 0.32 + (caso01(k + 31, j) - 0.5) * (0.5 + dm * 0.4)), lat = (caso01(k + 37, j) - 0.5) * W * 0.8;
         mondo(lat, quotaP + 1.2, u * T.lungo);
-        if (Math.random() < 0.6) eff.rogo(v.x, v.y + Math.random() * 2, v.z, 0.9 + dm * 1.4);
+        if (Math.random() < 0.6) eff.rogo(v.x, v.y + Math.random() * 2, v.z, 0.9 + dm * 1.4, true);
         if (j < 4 && fumaOra) eff.fumata(v.x, v.y + 3, v.z, V.chiP[j], 1.2 + 1.6 * dm, 1);
       }
     }
@@ -727,7 +727,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       const lat = (Math.random() < 0.5 ? -1 : 1) * W * 0.45, u = -0.12 + (Math.random() - 0.5) * 0.3;
       mondo(lat, quotaP - 4, u * T.lungo);
       eff.esplodi(v.x, v.y, v.z, 0.9 + dm, false);
-      for (let j = 0; j < 4; j++) eff.rogo(v.x + (Math.random() - 0.5) * 8, v.y + 2 + j, v.z + (Math.random() - 0.5) * 8, 1.8);
+      for (let j = 0; j < 4; j++) eff.rogo(v.x + (Math.random() - 0.5) * 8, v.y + 2 + j, v.z + (Math.random() - 0.5) * 8, 1.8, true);
     }
     // aerei in fiamme che scivolano in mare: dal danno 25%, ogni 3-8 s (più spesso con più danno), dal bordo del fianco che va sotto
     if (dm > 0.25 && tempo >= V.prossimo && caduti.length < 8) {
