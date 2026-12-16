@@ -22,7 +22,7 @@ export const SBARCO = {
   probColpo: 0.16,     // quanti colpi delle batterie vanno a segno
   tiroMin: 420, tiroVar: 200,   // passi tra due colpi di una batteria (7-10 s)
   portata: 3000,       // m dalla batteria
-  battSalute: 1500,    // una batteria (una bomba la distrugge, due razzi)
+  battSalute: 2000,    // una batteria (una bomba la distrugge, due razzi)
   bombardaDanno: 50,   // quanto toglie alle batterie un colpo di nave a segno
   zeroRaggio: 600,     // m: uno Zero più vicino di così a un mezzo lo mitraglia
   zeroDanno: 0.5,      // salute per passo (30 al secondo)
