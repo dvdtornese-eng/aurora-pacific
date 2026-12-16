@@ -8,7 +8,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const qui = path.resolve(import.meta.dirname, '..');
 const sorgente = process.argv[2]; if (!sorgente) { console.error('serve la cartella di @expo-google-fonts/noto-sans-jp'); process.exit(1); }
-const NOMI = ['interfaccia', 'missioni', 'radio', 'carriera', 'scuola', 'varie', 'menu', 'hud'];
+const NOMI = ['interfaccia', 'missioni', 'radio', 'carriera', 'scuola', 'varie', 'menu', 'hud', 'lato'];
 const caratteri = new Set();
 for (const n of NOMI) { const d = (await import(path.join(qui, `src/lingua/ja-${n}.js`))).default; for (const v of Object.values(d)) for (const c of String(v)) caratteri.add(c); }
 const testo = [...caratteri].join('');

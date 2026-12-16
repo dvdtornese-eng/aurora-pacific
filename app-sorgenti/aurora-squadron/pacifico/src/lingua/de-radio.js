@@ -412,4 +412,6 @@ export default {
   "I have a bandit on me, Leader! Can't shake him!": "Ich habe einen Bandit am Heck, Leader! Werde ihn nicht los!",
   "Zero smoking, heading home. Run him down if you can!": "Zero qualmt und dreht heim. Hol ihn dir, wenn du kannst!",
   "Grumman smoking, heading home. Run him down if you can!": "Grumman qualmt und dreht heim. Hol ihn dir, wenn du kannst!",
+  "Escorts, break off and take him! Do not let him touch the bombers!": "Begleitschutz, ausscheren und ihn nehmen! Lasst ihn nicht an die Bomber!",
+  "I am on him! Fighters, cover the bombers!": "Ich hab ihn! Jäger, deckt die Bomber!",
 };

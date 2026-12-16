@@ -412,4 +412,6 @@ export default {
   "I have a bandit on me, Leader! Can't shake him!": "リーダー、バンディットに張りつかれた！ 振り切れない！",
   "Zero smoking, heading home. Run him down if you can!": "ゼロが煙を吐いて帰投する。できるなら追い詰めろ！",
   "Grumman smoking, heading home. Run him down if you can!": "グラマンが煙を吐いて帰投する。できるなら追い詰めろ！",
+  "Escorts, break off and take him! Do not let him touch the bombers!": "護衛隊、離脱して奴を討て！ 爆撃機に触れさせるな！",
+  "I am on him! Fighters, cover the bombers!": "仕留める！ 戦闘機は爆撃機を護れ！",
 };
