@@ -16,9 +16,9 @@ const DISTANZA = 14;
 // occhi (centro dell'iride), bocca (centro e mezza larghezza), lenti degli occhiali (centro e normale), colore della pelle attorno agli occhi (lineare)
 const FACCIA = {
   usa: { occhi: [[0.0305, 0.1342, -0.0724], [-0.0318, 0.1343, -0.0691]], bocca: [-0.0055, 0.0752, -0.0949], bw: 0.022,
-    lenti: [[0.0436, 0.2115, -0.0762, 0.34, 0.45, -0.82], [-0.0437, 0.2102, -0.075, -0.41, 0.47, -0.78]], pelle: [0.31, 0.235, 0.165] },
+    lenti: [[0.0436, 0.2115, -0.0762, 0.34, 0.45, -0.82], [-0.0437, 0.2102, -0.075, -0.41, 0.47, -0.78]], pelle: [0.31, 0.235, 0.165], labbra: [0.2, 0.1, 0.085] },
   giap: { occhi: [[0.0313, 0.1203, -0.0342], [-0.036, 0.1203, -0.0277]], bocca: [-0.003, 0.0474, -0.0518], bw: 0.027,
-    lenti: [[0.0345, 0.2088, -0.0284, 0.41, 0.57, -0.71], [-0.0486, 0.2099, -0.0193, -0.44, 0.52, -0.73]], pelle: [0.62, 0.4, 0.32] },
+    lenti: [[0.0345, 0.2088, -0.0284, 0.41, 0.57, -0.71], [-0.0486, 0.2099, -0.0193, -0.44, 0.52, -0.73]], pelle: [0.62, 0.4, 0.32], labbra: [0.42, 0.2, 0.18] },
 };
 const BIANCO = [1, 1, 0.96], RIFLESSO = [0.42, 0.48, 0.57], GOLA = [0.05, 0.016, 0.016];
 
@@ -69,13 +69,18 @@ export function creaVolto(tipo, seme = 0) {
   // pezzi mobili: due palpebre e la bocca. Ognuno: una sfera con i suoi punti base, centro e misure (scala y cambia)
   const pezzi = [];
   const geoms = [];
-  const aggiungi = (centro, rx, ry, rz, colore) => {
-    const g = colora(new THREE.SphereGeometry(1, 8, 5), colore), pos = g.attributes.position, base = Float32Array.from(pos.array);
+  const aggiungi = (centro, rx, ry, rz, colore, bordo) => {
+    const g = colora(new THREE.SphereGeometry(1, 10, 6), colore), pos = g.attributes.position, base = Float32Array.from(pos.array);
+    // bordo morbido: dal centro scuro al colore delle labbra verso il contorno
+    if (bordo) for (let i = 0; i < pos.count; i++) {
+      const k = THREE.MathUtils.smoothstep(Math.hypot(base[i * 3], base[i * 3 + 1]), 0.2, 1);
+      for (let c = 0; c < 3; c++) g.attributes.color.array[i * 3 + c] = colore[c] + (bordo[c] - colore[c]) * k;
+    }
     pezzi.push({ g, pos, base, centro, rx, ry, rz, n: pos.count });
     geoms.push(g);
   };
   for (const o of F.occhi) aggiungi([o[0], o[1] + 0.0004, o[2] - 0.0026], 0.0128, 0.0068, 0.0008, F.pelle);
-  aggiungi([F.bocca[0], F.bocca[1], F.bocca[2] - 0.0035], F.bw * 0.6, 0.0062, 0.0016, GOLA);
+  aggiungi([F.bocca[0], F.bocca[1], F.bocca[2] - 0.0035], F.bw * 0.6, 0.0062, 0.0016, GOLA, F.labbra);
   const unita = mergeGeometries(geoms, false);
   // dopo il merge le posizioni stanno in un solo attributo: tengo l'indice di partenza di ogni pezzo
   let inizio = 0;
