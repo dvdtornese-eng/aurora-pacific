@@ -424,3 +424,19 @@ body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition
 .scuola-lez.fatta{border-left-color:#8fd19e}
 .scuola-lez.fatta b{border-color:#8fd19e;color:#8fd19e}
 @media (hover:hover){.scuola-lez:hover{border-color:var(--ambra);border-left-color:var(--ambra)}}
+
+/* ---- (16/12) la radio come striscia telegrafica: ogni riga è un nastro di carta con la scritta a macchina e il bordo forato;
+   i nemici intercettati hanno il nome in rosso timbro. Sono solo righe di testo: niente disegni in più ---- */
+#radio{gap:4px}
+#radio p{padding:3px 9px 3px 12px;background:linear-gradient(rgba(233,230,211,.94),rgba(206,206,188,.94));color:var(--inchiostro);border-radius:1px;
+  box-shadow:0 2px 6px rgba(0,0,0,.45);text-shadow:none;position:relative;font-family:var(--carta);
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 3px,#000 3.5px) 0 0/100% 8px repeat-y;mask:radial-gradient(circle at 0 50%,transparent 3px,#000 3.5px) 0 0/100% 8px repeat-y}
+#radio p::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:repeating-linear-gradient(0deg,rgba(20,34,43,.55) 0 2px,transparent 2px 6px)}
+#radio b{font-family:var(--titolo);color:#14222b;letter-spacing:.06em}
+#radio p.nemico b{color:var(--timbro)}
+#radio p:nth-last-child(2){opacity:.8}
+#radio p:nth-last-child(3){opacity:.55}
+
+/* contatori in alto a sinistra: una targhetta scura sotto, perché si leggano sopra il cielo chiaro */
+.angolo.sx{padding:5px 10px 4px 6px;background:linear-gradient(90deg,rgba(10,18,22,.62),rgba(10,18,22,.3) 85%,transparent);border-radius:2px}
+@media (max-height:500px){.riga b{font-size:19px}}
