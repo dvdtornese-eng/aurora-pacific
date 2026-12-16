@@ -794,7 +794,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     set.pilota = null;
     for (const at of inq.lista) {
       const o = at.d.pilota ? at.d.pilota(tau, A) : null;
-      at.ogg.pilota = !o ? null : { ...(Array.isArray(o.guarda) ? { verso: o.guarda } : o.guarda ? { guarda: inq.attori[o.guarda].ogg } : {}), gesto: o.gesto ? { nome: o.gesto[0], u: o.gesto[1] } : null };
+      at.ogg.pilota = !o ? null : { ...(Array.isArray(o.guarda) ? { verso: o.guarda } : o.guarda ? { guarda: inq.attori[o.guarda].ogg } : {}), gesto: o.gesto ? { nome: o.gesto[0], u: o.gesto[1] } : null, parla: !!o.parla };
       if (at === inq.eroe) set.pilota = at.ogg.pilota;
     }
     // negli elenchi della battaglia solo chi è presente (chi esce di scena sparisce, chi rientra torna: vedi presenza)

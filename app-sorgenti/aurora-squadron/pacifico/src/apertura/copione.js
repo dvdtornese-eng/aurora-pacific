@@ -247,7 +247,7 @@ export const TRAILER = {
       attori: {
         ...inFormazione(['eroe', 'g1', 'g2', 'g3']),
         eroe: { ruolo: 'eroe', chiavi: [[0, ...POSTI.eroe]], pilota: t => (t < 0.12 ? { guarda: [0, -0.1, -1] }
-          : t < 1.12 ? { guarda: [-0.62, 0.5, -1], gesto: ['indica', t - 0.2] } : { guarda: [1, -0.04, -0.42], gesto: ['segnale', t - 1.05] }) },
+          : t < 1.12 ? { guarda: [-0.62, 0.5, -1], gesto: ['indica', t - 0.2], parla: t > 0.15 } : { guarda: [1, -0.04, -0.42], gesto: ['segnale', t - 1.05], parla: t < 1.9 }) },   // (16/12) parla alla radio con la voce1 (7,75 s)
       },
       camera(t, A, o) {
         const f = liscio(0, 2.05, t);
