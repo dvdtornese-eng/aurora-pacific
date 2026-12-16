@@ -93,7 +93,7 @@ export function vestiPortaerei(giap) { Object.assign(PORTAEREI, giap ? GEOM_GIAP
 // pista circolare di 1200 m attorno a un punto della laguna (si piega verso l'interno se è fuori, verso l'esterno se è dentro). La posa (x, z, psi) è un piccolo stato della partita (`s.rotta`, naveIniziale),
 // non una funzione del tempo: un volo uguale rifà la stessa rotta. PORTAEREI.x/z/psi sono sempre quelli dell'ultimo `posaPortaerei`:
 // la grafica e la fisica li leggono da lì
-export const VEL_NAVE = 9, OMEGA_GIRO = 9 / 1200, OMEGA_MAX = 0.02, TIENI_VENTO = 1800;
+export const VEL_NAVE = 9, OMEGA_GIRO = 9 / 1200, OMEGA_MAX = 0.03, TIENI_VENTO = 1800;
 const CASA = { x: -1900, z: -1400, raggio: 1200 };
 const NAVE0 = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
 export const naveIniziale = () => ({ x: NAVE0.x, z: NAVE0.z, psi: NAVE0.psi, w: 0, tieni: 0 });
@@ -118,11 +118,13 @@ export function posaPortaerei(nv, m) {
 }
 // un passo di dt secondi della rotta `nv`; `g` = {x, y, z} del giocatore
 export function avanzaNave(nv, vento, g, dt) {
-  const vicino = Math.hypot(g.x - nv.x, g.z - nv.z) < 3500 && g.y < PORTAEREI.quota + 900;
+  // il giro controvento parte presto (da 10 km, sotto i 1500 m): a 1,7°/s una virata di 150° dura 90 s, un aereo a 60 m/s ne fa 5,4 km;
+  // in finale (entro 4 km) la nave tiene la rotta qualunque cosa faccia il giro attorno a casa
+  const dG = Math.hypot(g.x - nv.x, g.z - nv.z), vicino = dG < 10000 && g.y < PORTAEREI.quota + 1500;
   if (vicino) nv.tieni = TIENI_VENTO; else if (nv.tieni > 0) nv.tieni--;
   const rx = nv.x - CASA.x, rz = nv.z - CASA.z, dCasa = Math.hypot(rx, rz);
   let w;
-  if (nv.tieni > 0 && vento.forza > 0.5 && dCasa < CASA.raggio + 500) w = giraAttorno(Math.atan2(vento.vx, vento.vz) - nv.psi) / dt;
+  if (nv.tieni > 0 && vento.forza > 0.5 && (dCasa < CASA.raggio + 1500 || dG < 4000)) w = giraAttorno(Math.atan2(vento.vx, vento.vz) - nv.psi) / dt;
   else {
     // la pista circolare attorno al punto di casa: rotta voluta = la tangente (in senso orario visto dall'alto), piegata verso
     // l'interno se la nave è più fuori del raggio e verso l'esterno se è più dentro; la virata segue con un anticipo (il giro di regime)

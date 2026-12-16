@@ -137,5 +137,17 @@ function appontaggio(nome, oltre, opzioni = {}) {
   const z0 = t.pos[2]; for (let i = 0; i < 60; i++) vai(t, { sx: 0, sy: 0, b: 0 });
   ok(t.pos[2] - z0 > 7, `1 s di vento a 10 m/s sposta l'aereo di ${(t.pos[2] - z0).toFixed(1)} m`);
 }
+{
+  console.log('6. la nave è già controvento e ferma sulla rotta quando il giocatore arriva in finale da lontano');
+  const s = nuovaPartita(1); s.vento = { vx: 0, vz: -6, forza: 6 };   // dal sud: serve una virata di 90°+
+  const A = [PORTAEREI.x, PORTAEREI.z]; let dMin = 1e9, errTardi = 0;
+  for (let i = 0; i < 60 * 200; i++) {
+    const t = i / 60, d = Math.max(1200, 9500 - 62 * t);   // arriva da est a 62 m/s da 9,5 km
+    s.pos[0] = PORTAEREI.x + d; s.pos[1] = 300; s.pos[2] = PORTAEREI.z; s.invulnerabileFino = 1e9; vai(s, { sx: 0, sy: 0, b: 0 });
+    const prua = [-sen(PORTAEREI.psi), -cos(PORTAEREI.psi)], c = -(prua[0] * s.vento.vx + prua[1] * s.vento.vz) / s.vento.forza;
+    if (d < 4000) errTardi = Math.max(errTardi, Math.acos(Math.min(1, c)));
+  }
+  ok(errTardi < 0.05, `da 4 km in poi la rotta sbaglia al massimo ${(errTardi * 57.3).toFixed(1)}° dal vento`);
+}
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

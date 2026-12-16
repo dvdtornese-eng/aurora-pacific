@@ -136,6 +136,13 @@ const ruote = 1.5;
     }, d);
     await p.waitForTimeout(700); await foto('personale-' + d + 'm');
   }
+  // (regole 58) la manica a vento sull'isola (X 31, Z 4, 36 m sul ponte): da 35 m di lato, col vento di partenza da ovest 4 m/s
+  await p.evaluate(() => {
+    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
+    const [cx, cz] = al(-45, 18), [tx, tz] = al(31, 4);
+    S.cinepresa({ pos: [cx, N.q + 52, cz], mira: [tx, N.q + 36, tz], fov: 28 });
+  });
+  await p.waitForTimeout(700); await foto('manica-a-vento');
   await p.evaluate(() => window.__scena.cinepresa(null));
   // (16/12) di notte: le luci del ponte (ora 22 forzata col meteo di debug), da 1,5 km, da 250 m e sul ponte
   await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 })); await p.waitForTimeout(800);
