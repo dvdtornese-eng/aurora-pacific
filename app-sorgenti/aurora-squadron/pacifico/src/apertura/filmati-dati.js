@@ -30,6 +30,11 @@ const poi = (colore, fase, p, moto, via, corsa, guarda, scala = 1, suolo = false
   return { a, s, verso: fine ? [va || 1, vs] : [va, vs], moto: fine ? 1 : 4, fase, colore, scala, suolo };
 };
 
+// (regole 86) il filmato finale dalla parte del Giappone: la flotta americana si ritira, la nostra resta padrona del mare
+export const FINALE_GIAP = {
+  11: { data: 'JUNE 7, 1942 · 18:20', luogo: 'THE FLEET HOLDS', marca: 'THE AMERICANS WITHDRAW',
+    radio: [['AIRBASE', 'Sakura flight, the American carriers are turning away. The fleet is safe.'], ['LSO', 'Sakura Leader, you are on the glide path. Easy... cut!'], ['AKAGI', 'Well done, Sakura flight. The Emperor will hear of this day. Welcome home.']] },
+};
 // per ogni operazione (1..10): il cielo, che cosa si attacca (caccia | flotta | base | tutto), dove sta il bersaglio sulla
 // mappa (0..1 da sinistra e dall'alto, il Midway sta a [0.2, 0.62]), la data, le tre righe di radio
 export const FILMATI = {
@@ -326,7 +331,7 @@ const base = (da, a, scen) => {
 // ---- il copione di un'operazione ----
 export function copioneOperazione(k, aereo = 'p51') {
   const giap = aereo === 'a6m' || aereo === 'jfight', mod = aereo === 'a6m' ? 'zero' : aereo;
-  const f = FILMATI[k], AZ = sole(f.cielo.ora), R = AZ - PI / 2 + 0.12;
+  const f = giap && FINALE_GIAP[k] ? { ...FILMATI[k], ...FINALE_GIAP[k] } : FILMATI[k], AZ = sole(f.cielo.ora), R = AZ - PI / 2 + 0.12;
   const inq = [];
   let t = 0, navetta = null;
   const metti = (fn, d, ...resto) => { inq.push(fn(t, t + d, ...resto)); t += d; };

@@ -6,7 +6,7 @@
 // SVG con la rotta che si disegna, la radio a macchina da scrivere, le bande del cinema e SKIP.
 
 import { creaRegia } from './apertura/regia.js';
-import { copioneOperazione, FILMATI, navettaA, CATAPULTA } from './apertura/filmati-dati.js';
+import { copioneOperazione, FILMATI, FINALE_GIAP, navettaA, CATAPULTA } from './apertura/filmati-dati.js';
 import { PORTAEREI, naveInMondo } from './sim/mondo.js';
 import { giapponese, veste } from './lato.js';
 import { CAPITOLI } from './sim/missioni.js';
@@ -79,7 +79,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
 
   // base: la partita finta su cui si gira (main.js la crea e la passa); fine: cosa fare quando il filmato è finito
   function gira(op, base, fine, ae = 'p51') {
-    const f = FILMATI[op]; if (!f || attivo) { fine(); return; }
+    const f = giapponese(ae) && FINALE_GIAP[op] ? { ...FILMATI[op], ...FINALE_GIAP[op] } : FILMATI[op]; if (!f || attivo) { fine(); return; }
     k = op; attivo = true; t = 0; terminare = fine; inizio = performance.now(); mappaOn = false;
     giap = giapponese(ae); const cop = copioneOperazione(op, ae); durata = cop.durata; cat = cop.navetta; vapPrima = -1;
     scena.reimposta(base, 1, cop.cielo);

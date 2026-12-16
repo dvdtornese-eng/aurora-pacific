@@ -1185,7 +1185,7 @@ function segmentiMomenti(mom, max = 8) {
 const extraMontaggio = vedi => { for (const s of ['#rp-momento', '[data-prossimo]', '[data-finemontaggio]']) $('replay-barra').querySelector(s).hidden = !vedi; };
 function scriviMomento() {
   const m = montaggio; $('rp-momento').textContent = `${m.registra ? '● REC ' : ''}${m.i + 1}/${m.seg.length} · ${NOME_MOMENTO[m.seg[m.i].tipo]}`;
-  if (m.cg && m.fase === 'gioca') cg.voce(rigaVoce(m.seg[m.i].tipo, m.cg.n++));   // (cinegiornale) la voce fuori campo
+  if (m.cg && m.fase === 'gioca') cg.voce(rigaVoce(m.seg[m.i].tipo, m.cg.n++, giapponese(aereoScelto(leggiCarriera()))));   // (cinegiornale) la voce fuori campo
 }
 function avviaMontaggio(reg, registra = false, max = 8) {
   const seg = segmentiMomenti(reg && reg.momenti, max);
@@ -1286,17 +1286,18 @@ function avviaCinegiornale(op, fine) {
   const lista = voliOperazione(op), cap = CAPITOLI.find(c => c.id === op);
   const p = leggiPref(); scriviPref({ ...p, cgVisti: [...new Set([...(p.cgVisti || []), op])] });
   menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true;
+  const giap = giapponese(aereoScelto(leggiCarriera()));   // (regole 86) il cinegiornale della Marina imperiale
   const zeri = lista.reduce((n, v) => n + ((v.reg.risultato && v.reg.risultato.abbattuti) | 0), 0);
   cg.avvia(() => { if (montaggio) fermaMontaggio(); rivedendo = null; confronto = null; fine(); });
   const prossimo = i => {
-    if (i >= lista.length) { cg.titolo(`Operation ${cg.ROMANI[op]} complete`, zeri ? `${zeri} Zeros downed` : 'The sea lanes hold', 'The Pacific war goes on', 3800, () => cg.chiudi()); return; }
+    if (i >= lista.length) { cg.titolo(`Operation ${cg.ROMANI[op]} complete`, zeri ? `${zeri} ${giap ? 'Yankees' : 'Zeros'} downed` : 'The sea lanes hold', giap && op === 10 ? 'The Combined Fleet holds the Pacific' : 'The Pacific war goes on', 3800, () => cg.chiudi()); return; }
     const v = lista[i];
     cg.titolo(`Mission ${i + 1} of ${lista.length}`, v.nome, '', 1800, () => {
       if (!avviaMontaggio(v.reg, false, 3)) { prossimo(i + 1); return; }
       montaggio.cg = { avanti: () => prossimo(i + 1), n: i };
     });
   };
-  cg.titolo('Aurora News presents', `Operation ${cg.ROMANI[op]}`, cap ? cap.nome : '', 3400, () => prossimo(0));
+  cg.titolo(giap ? 'Imperial Navy News presents' : 'Aurora News presents', `Operation ${cg.ROMANI[op]}`, cap ? cap.nome : '', 3400, () => prossimo(0));
 }
 // (16/12) «WATCH REPLAY» nel debriefing: rigioca il volo dai comandi registrati (il determinismo lo rifà identico), con le kill cam
 document.addEventListener('click', e => {

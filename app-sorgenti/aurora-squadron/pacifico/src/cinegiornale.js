@@ -17,6 +17,13 @@ const VOCE = {   // la voce fuori campo, una riga per tipo di momento (a rotazio
   4: ['A close call. The pilot lives to fly again.', 'Too close for comfort, but he brings her home.'],
 };
 
+// (regole 86) la voce fuori campo dalla parte del Giappone: il cinegiornale della Marina imperiale
+const VOCE_GIAP = {
+  1: ['Another Grumman goes down in flames.', 'The American fighter never saw him coming.', 'One less Yankee over the lagoon.'],
+  2: ['An American warship slips beneath the waves.', 'Her guns fall silent. The sea takes her.'],
+  3: ['The American carrier is lost. The tide of the war has turned.'],
+  4: VOCE[4],
+};
 function leggi() { try { return JSON.parse(localStorage.getItem(CHIAVE)) || {}; } catch (e) { return {}; } }
 const forza = reg => (reg.momenti || []).reduce((n, m) => n + (PESO[m[1]] || 0), 0);
 
@@ -30,7 +37,7 @@ export function ricorda(operazione, id, nome, reg) {
   try { localStorage.setItem(CHIAVE, JSON.stringify(tutto)); } catch (e) { /* memoria piena: niente cinegiornale, nient'altro */ }
 }
 export const voli = operazione => (leggi()[operazione] || []).slice().sort((a, b) => a.id < b.id ? -1 : 1);
-export function rigaVoce(tipo, n) { const v = VOCE[tipo] || VOCE[1]; return v[n % v.length]; }
+export function rigaVoce(tipo, n, giap = false) { const T = giap ? VOCE_GIAP : VOCE; const v = T[tipo] || T[1]; return v[n % v.length]; }
 
 // radice: #cinegiornale (index.html) · fine(): il filmato è finito o saltato
 export function creaCinegiornale({ radice, finestra = window }) {

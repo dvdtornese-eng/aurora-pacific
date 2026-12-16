@@ -32,6 +32,21 @@ const NOMI = {
   'RELIEF FLIGHT': 'SUPPLY FLIGHT', 'RUNWAY DEFENSE': 'RUNWAY GUARD',
 };
 const LUOGHI = [[/THE FLEET, MIDWAY LAGOON/, 'OUR FLEET, THE ANCHORAGE'], [/MIDWAY LAGOON/, 'OUR LAGOON'], [/ENEMY /, 'AMERICAN '], [/EASTERN ISLAND/, 'THE AIRFIELD ISLAND'], [/SPIT ISLAND/, 'THE SEAPLANE BASE'], [/SAND ISLAND/, 'THE SEAPLANE BASE']];
+// (regole 86) dalla parte giapponese gli assi nemici sono americani, con nome, livrea (la tinta resta) e frasi proprie: stessa sim, stessi
+// numeri. Chiave = il nome dell'asso giapponese in sim/missioni-dati.js. Nomi inventati, non di persone reali.
+const ASSI_USA = {
+  'ACE KAGE': { nome: 'ACE COLE', sfida: 'Stay off him, boys. Cole takes this Zero alone.', perso: 'Cole... going in. Tell the carrier I tried.', frase: 'This is Cole. I have flown every sea of this war. Come on, Zero.' },
+  'ACE HOSHI': { nome: 'ACE MILLER', sfida: 'Miller flies alone now. Clear the sky, all of you.', perso: 'Miller is hit. Twelve... was not enough.', frase: 'Miller here. Twelve of your pilots have fallen to me. You will be the thirteenth.' },
+  'ACE IWAO': { nome: 'ACE TREMAINE', sfida: 'Stay clear, boys. Nobody touches my carrier.', perso: 'Tremaine is down. The carrier is on her own.', frase: 'Tremaine, guard of the carrier. Nobody drops a bomb on my deck.' },
+  'ACE SHIRO': { nome: 'ACE DELANEY', sfida: 'Wingmen, hold off. Orange wing flies alone today.', perso: 'Delaney falls. The storm goes on without him.', frase: 'Delaney, orange wing. Count your bullets, Zero; I count my kills.' },
+  'ACE RYU': { nome: 'ACE REYES', sfida: 'Black Tails, stand back. This duel belongs to Reyes.', perso: 'Reyes is down. The Black Tails fly on.', frase: 'Reyes of the Black Tails. Your carrier ends here, Sakura Leader.' },
+  "ADMIRAL'S WINGMAN": { nome: "COMMODORE'S WINGMAN", sfida: "Fall back, all of you. The Commodore's wingman fights alone.", perso: 'The wingman is gone. Tell the Commodore...', frase: "Commodore's wingman. We turn the Japanese fleet to ash today, or we do not turn back at all." },
+  'ACE TAKEDA': { nome: 'ACE HARLAN', sfida: 'Jade wing takes the Zeros. Hold the circle, Harlan flies this one.', perso: 'Harlan is hit... the jade wing goes down.', frase: 'Harlan, jade wing. They call me the Heron. Let us see you try.' },
+  'ACE SORA': { nome: 'ACE QUINN', sfida: 'Silver wing speaking. Keep clear, boys, I want him alone.', perso: 'Quinn falling. Tell the carrier... silver wing is out.', frase: 'This is Quinn, silver wing. I do not miss twice.' },
+  'ACE MORI': { nome: 'ACE BRAXTON', sfida: 'Bronze wing on him. All fighters, break off and watch.', perso: 'Braxton is down. The bronze wing is finished.', frase: 'Braxton, bronze wing. Forty victories over the Solomons. Come closer.' },
+  'ACE HAYATE': { nome: 'ACE GALE', sfida: 'Gale here. Let the young ones stay out of this fight.', perso: 'Gale... the wind has dropped.', frase: 'Gale, the storm wing. Last flight before the carrier group: make it count.' },
+};
+const COLORE_ASSO = { 'ACE TAKEDA': 'jade', 'ACE SORA': 'silver', 'ACE MORI': 'bronze', 'ACE HAYATE': 'teal' };
 const pick = (l, i) => l[i % l.length];
 const somma = a => a.reduce((x, y) => x + y, 0);
 
@@ -83,11 +98,13 @@ export function applicaLato(si) {
     c.nome = si && g ? g.nome : o.nome; c.testo = si && g ? g.testo : o.testo;
   }
   MISSIONI.forEach((m, i) => {
-    if (!ORIG.has(m.id)) ORIG.set(m.id, { nome: m.nome, testo: m.testo, zona: m.zona });
+    if (!ORIG.has(m.id)) ORIG.set(m.id, { nome: m.nome, testo: m.testo, zona: m.zona, asso: m.asso ? { ...m.asso } : null });
     const o = ORIG.get(m.id);
+    if (m.asso && o.asso) Object.assign(m.asso, si && ASSI_USA[o.asso.nome] ? ASSI_USA[o.asso.nome] : o.asso);   // (regole 86) gli assi
     if (!si) { m.nome = o.nome; m.testo = o.testo; m.zona = o.zona; return; }
     m.nome = NOMI[o.nome] || o.nome;
     m.testo = testoGiap(m, i, tipoDi(m));
+    if (o.asso && ASSI_USA[o.asso.nome]) m.testo += o.asso.nome in COLORE_ASSO ? ` ${m.asso.nome} flies with them, ${COLORE_ASSO[o.asso.nome]} markings: he will challenge you on the radio.` : ` ${m.asso.nome} leads them and will challenge you on the radio.`;
     let l = o.zona.luogo; for (const [da, a] of LUOGHI) l = l.replace(da, a);
     m.zona = { ...o.zona, luogo: l };
   });
