@@ -236,7 +236,11 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   // chiamate dopo la prima al più accorciano la sfumata già partita
   function uscita(secondi, dalCaricamento = false) {
     if (fase !== 'carica' && fase !== 'trailer' && fase !== 'uscita') return;
-    if (fase !== 'uscita') { voloLogo(dalCaricamento ? 900 : 500); corpo.classList.add('ap-entra'); }
+    if (fase !== 'uscita') {
+      voloLogo(dalCaricamento ? 900 : 500); corpo.classList.add('ap-entra');
+      // (16/12) schermata titolo: un aereo attraversa il cielo del menu mentre il logo prende il suo posto (stile-40.css)
+      corpo.classList.add('titolo-passa'); setTimeout(() => corpo.classList.remove('titolo-passa'), 5200);
+    }
     fase = 'uscita';
     salta.hidden = true; muto.hidden = true;
     chiudi(secondi);

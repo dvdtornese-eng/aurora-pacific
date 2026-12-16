@@ -12,6 +12,7 @@ import './stile.css';
 import './stile-40.css';   // (16/12) la veste anni '40, dopo lo stile di base
 import { nuovaPartita, passo, assi, improntaStato, PASSO, HZ, REGOLE, MANOVRE, TASTO, MODALITA, CARBURANTE, MUNIZIONI, serveBase, baseVicina } from './sim/volo.js';
 import { amica } from './squadre.js';
+import { collegaImpostazioni } from './impostazioni40.js';
 import { creaScena, QUALITA } from './scena.js';
 import { creaScala, REGOLE_SCALA } from './scala.js';
 import { creaComandi } from './comandi.js';
@@ -175,6 +176,7 @@ opz.facile = pref.facile ?? true;
 opz.inverti = pref.inverti ?? false;
 $('o-facile').checked = opz.facile; $('o-inverti').checked = opz.inverti;
 $('o-qualita').value = qualita;
+collegaImpostazioni({ QUALITA, ora: () => qualita, fps: () => fpsUltimo });
 // (15/12, D9 di Davide: «non voglio altri pulsanti, mettilo come impostazione: facile, media, difficile») L'AIUTO ALLA MIRA
 // è un'impostazione sola a tre livelli, che prende il posto di «Auto fire» e di «Level Easy/Hard»:
 //   facile     fuoco automatico + le linee guida della traiettoria (le disegna la scena, grafica/segni.js)

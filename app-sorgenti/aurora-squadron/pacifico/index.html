@@ -402,20 +402,26 @@
           <div class="opzioni" data-scheda="volo" data-titolo="FLIGHT">
             <label><input type="checkbox" id="o-facile" checked> <span>Easy flight <small>levels out by itself (fly too low and you crash)</small></span></label>
             <label><input type="checkbox" id="o-inverti"> <span>Invert up/down</span></label>
-            <label class="qualita"><span>Language <small>changing it reloads the game; only from the main menu, not in flight</small></span>
-              <select id="o-lingua"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="pt">Português</option></select></label>
             <label class="qualita"><span>Aim help <small>Easy: guide lines and auto fire · Medium: auto fire and lead marker · Hard: no help at all</small></span>
               <select id="o-aiuto"><option value="facile">Easy</option><option value="medio">Medium</option><option value="difficile">Hard</option></select></label>
+          </div>
+          <div class="opzioni" data-scheda="lingua" data-titolo="LANGUAGE" hidden>
+            <label class="qualita"><span>Language <small>changing it reloads the game; only from the main menu, not in flight</small></span>
+              <select id="o-lingua"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="pt">Português</option></select></label>
+            <p class="o-anteprima" id="o-lingua-prova" aria-live="polite"></p>
           </div>
           <div class="opzioni" data-scheda="comandi" data-titolo="CONTROLS" hidden>
             <label class="qualita"><span>Vibration <small>hits, guns, landings; on the gamepad and on the phone (iPhone: only the button taps)</small></span>
               <select id="o-vibra"><option value="piena">Full</option><option value="leggera">Light</option><option value="spenta">Off</option></select></label>
             <label class="qualita"><span>Button size <small>the touch buttons on the phone</small></span>
               <select id="o-grandezza"><option value="piccoli">Small</option><option value="normali">Normal</option><option value="grandi">Large</option></select></label>
+            <div class="o-anteprima o-bottoni" aria-hidden="true"><i id="o-prova-btn">FIRE</i><i class="s">BRAKE</i></div>
             <label><input type="checkbox" id="o-mancino"> <span>Left-handed <small>buttons on the left, stick on the right</small></span></label>
             <label><input type="checkbox" id="o-inclina"> <span>Tilt steering <small>turn the phone like a wheel to bank, tilt it to climb and dive; tap the stick side to recentre</small></span></label>
           </div>
           <div class="opzioni" data-scheda="video" data-titolo="VIDEO" hidden>
+            <!-- (16/12) i tre livelli di qualità come carte, con ciò che cambiano davvero e una stima (main.js, disegnaPreset) -->
+            <div id="o-preset" class="o-preset" role="group" aria-label="Quality presets"></div>
             <label class="qualita"><span>Quality <small>changing it restarts the game</small></span>
               <select id="o-qualita"><option value="alta">High</option><option value="media">Medium</option><option value="bassa">Low</option></select></label>
             <label class="qualita"><span>Theatre <small>where free flights, Dogfight and Survival take place; All takes turns, the campaign picks its own</small></span>
@@ -424,6 +430,7 @@
               <select id="o-visuale"></select></label>
             <label class="qualita"><span>Screen shake <small>flak bursts and hits</small></span>
               <select id="o-scossa"><option value="piena">Full</option><option value="ridotta">Reduced</option><option value="spenta">Off</option></select></label>
+            <div class="o-anteprima o-scossa" aria-hidden="true"><i id="o-prova-scossa">SAMPLE HIT</i></div>
             <label class="qualita"><span>Kill cam <small>slow motion when you shoot down or sink something; tap or Enter skips it</small></span>
               <select id="o-killcam"><option value="si">On</option><option value="no">Off</option></select></label>
             <label class="qualita"><span>Deck shot cams <small>a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it</small></span>

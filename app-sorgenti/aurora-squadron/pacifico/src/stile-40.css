@@ -530,3 +530,36 @@ body.carta-grande #consiglio{opacity:0;pointer-events:none}
 #carburante #h-fuel-n,#carburante #h-ammo-n{color:#f4ecd2}
 #carburante.riserva #h-fuel-n,#carburante #h-ammo-n.riserva{color:#ffb340!important}
 #carburante.secco #h-fuel-n,#carburante #h-ammo-n.secco{color:#14222b!important}
+
+/* ---- (16/12) impostazioni: carte di qualità e anteprime dal vivo ---- */
+.o-preset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.o-carta{display:grid;gap:5px;align-content:start;text-align:left;padding:9px 10px 8px;border:1.5px solid rgba(239,228,196,.35);border-radius:3px;background:rgba(14,26,33,.7);color:var(--crema,#efe4c4);cursor:pointer;font:inherit}
+.o-carta b{font:700 14px/1 var(--titolo,'Stardos Stencil',serif);letter-spacing:.1em}
+.o-carta small{font:400 11px/1.35 var(--carta,monospace);opacity:.8}
+.o-carta em{font:700 11px/1 var(--carta,monospace);font-style:normal;letter-spacing:.06em;color:#ffb340}
+.o-carta.in-uso{border-color:#ffb340;box-shadow:0 0 0 1px rgba(255,179,64,.5),inset 0 0 14px rgba(255,179,64,.12)}
+.o-carta:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.o-peso{display:block;height:6px;background:rgba(0,0,0,.5);border:1px solid rgba(239,228,196,.4)}
+.o-peso i{display:block;height:100%;width:calc(var(--w,1) * 100%);background:repeating-linear-gradient(90deg,#9fd88a 0 5px,transparent 5px 7px)}
+@media (max-width:520px){.o-preset{grid-template-columns:1fr}.o-carta{grid-template-columns:auto 1fr;column-gap:10px;align-items:center}.o-carta small,.o-carta em{grid-column:1/-1}}
+.o-anteprima{margin:2px 0 10px;padding:8px 10px;border:1px dashed rgba(239,228,196,.35);border-radius:3px;background:rgba(0,0,0,.25);color:var(--crema,#efe4c4);font:600 13px/1.2 var(--carta,monospace);min-height:44px;display:flex;gap:10px;align-items:center}
+.o-bottoni i{font-style:normal;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(239,228,196,.6);background:rgba(20,34,43,.8);font:700 10px/1 var(--titolo,serif);letter-spacing:.08em;transition:width .25s,height .25s;width:54px;height:54px}
+.o-bottoni i.s{width:40px;height:40px}
+.o-bottoni[data-g=piccoli] i{width:44px;height:44px}.o-bottoni[data-g=piccoli] i.s{width:32px;height:32px}
+.o-bottoni[data-g=grandi] i{width:66px;height:66px}.o-bottoni[data-g=grandi] i.s{width:50px;height:50px}
+.o-scossa i{font-style:normal;padding:8px 14px;border:2px solid rgba(239,228,196,.6);background:rgba(20,34,43,.8);letter-spacing:.12em}
+.o-scossa[data-s=piena] i.colpo{animation:prova-scossa-40 .45s linear}
+.o-scossa[data-s=ridotta] i.colpo{animation:prova-scossa-40 .45s linear;--k:.4}
+@keyframes prova-scossa-40{0%,100%{transform:none}15%{transform:translate(calc(-7px*var(--k,1)),calc(4px*var(--k,1)))}35%{transform:translate(calc(6px*var(--k,1)),calc(-5px*var(--k,1)))}55%{transform:translate(calc(-4px*var(--k,1)),calc(3px*var(--k,1)))}75%{transform:translate(calc(3px*var(--k,1)),calc(-2px*var(--k,1)))}}
+@media (prefers-reduced-motion:reduce){.o-scossa i.colpo,.o-bottoni i{animation:none!important;transition:none}}
+.o-carta em{display:block;width:auto;height:auto;background:none;border:0;padding:0;margin:0;box-shadow:none}
+@media (max-width:520px){#linguette .linguetta{padding-inline:10px;font-size:12px}}
+
+/* ---- (16/12) schermata titolo: l'aereo che passa e il lampo sul logo, una volta quando il menu si apre dopo il caricamento ---- */
+body.titolo-passa::after{content:"";position:fixed;z-index:30;pointer-events:none;top:11%;left:0;width:min(34vw,220px);aspect-ratio:5/3;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'><g fill='%2314222b'><path d='M8 60 L70 54 L176 52 Q194 56 176 62 L70 66 Z'/><path d='M88 56 L99 5 L119 5 L121 56 Z'/><path d='M88 64 L99 115 L119 115 L121 64 Z'/><path d='M164 57 L186 36 L192 36 L180 58 Z'/><path d='M164 61 L186 84 L192 84 L180 62 Z'/></g><circle cx='9' cy='60' r='6' fill='%23d5503a'/><ellipse cx='9' cy='60' rx='2.5' ry='24' fill='%2314222b' opacity='.45'/></svg>") center/contain no-repeat;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35));
+  transform:translateX(-30vw) rotate(-4deg);animation:aereo-passa-40 3.6s cubic-bezier(.35,.1,.45,1) .5s both}
+@keyframes aereo-passa-40{0%{transform:translate(-30vw,6vh) rotate(-8deg) scale(.8);opacity:0}12%{opacity:1}50%{transform:translate(55vw,-2vh) rotate(2deg) scale(1.15)}100%{transform:translate(135vw,-8vh) rotate(8deg) scale(.8);opacity:1}}
+body.titolo-passa .marchio svg{animation:logo-lampo-40 1.2s ease-out 1.3s both}
+@keyframes logo-lampo-40{0%{filter:none}30%{filter:brightness(1.9) drop-shadow(0 0 14px rgba(255,200,90,.9))}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){body.titolo-passa::after{display:none}body.titolo-passa .marchio svg{animation:none}}
