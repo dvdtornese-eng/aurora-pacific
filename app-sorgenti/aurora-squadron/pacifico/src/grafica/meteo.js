@@ -399,7 +399,7 @@ export function creaMeteo(pezzi) {
     const guizzo = lampo > 0 ? lampo * (lampo > 0.55 ? 1 : 0.45 + 0.55 * Math.abs(Math.sin(lampo * 40))) : 0;
     saetta.visible = guizzo > 0.25;
     saetta.material.opacity = Math.min(1, guizzo * 1.3);
-    if (lampoDom) { const o = guizzo > 0.02 ? (guizzo * 0.35).toFixed(2) : '0'; if (lampoDom.style.opacity !== o) lampoDom.style.opacity = o; }
+    if (lampoDom) { const o = guizzo > 0.02 ? (guizzo * 0.14).toFixed(2) : '0'; if (lampoDom.style.opacity !== o) lampoDom.style.opacity = o; }
 
     // luce del cielo: più grigia e un po' più debole col brutto, il lampo la accende
     luceCielo.intensity = 1.25 * misto(L, 'cielo2') * (1 - 0.7 * B) + guizzo * 2.5;
@@ -409,9 +409,9 @@ export function creaMeteo(pezzi) {
     CIELO_MODELLI.value = misto(L, 'cielo2') * (0.4 + 0.6 * passa) * (1 - 0.7 * B);
 
     // colori di cielo, foschia, mare, nuvole
-    mescola(L, 'zenit', k.zenit, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.6); cieloMat.uniforms.zenit.value.copy(k.a); mareMat.uniforms.zenit.value.copy(k.a);
-    mescola(L, 'cielo', k.cielo, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.6); cieloMat.uniforms.cielo.value.copy(k.a); mareMat.uniforms.cielo.value.copy(k.a);
-    mescola(L, 'orizzonte', k.foschia, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.4);
+    mescola(L, 'zenit', k.zenit, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.3); cieloMat.uniforms.zenit.value.copy(k.a); mareMat.uniforms.zenit.value.copy(k.a);
+    mescola(L, 'cielo', k.cielo, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.3); cieloMat.uniforms.cielo.value.copy(k.a); mareMat.uniforms.cielo.value.copy(k.a);
+    mescola(L, 'orizzonte', k.foschia, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.2);
     cieloMat.uniforms.orizzonte.value.copy(k.a); mareMat.uniforms.orizzonte.value.copy(k.a);
     foschia.copy(k.a); scena.fog.color.copy(k.a);
     if (scena.background && scena.background.isColor) scena.background.copy(k.a);
@@ -432,7 +432,7 @@ export function creaMeteo(pezzi) {
       m.uniforms.chiaro.value.copy(TEMPI[i].chiaro).lerp(TEMPI[i + 1].chiaro, f).lerp(k.sole, 0.18 * passa);
       m.uniforms.ombra.value.copy(TEMPI[i].ombra).lerp(TEMPI[i + 1].ombra, f);
       m.uniforms.chiaro.value.multiplyScalar(0.12 + 0.88 * lum); m.uniforms.ombra.value.multiplyScalar(0.12 + 0.88 * lum);
-      if (guizzo) { m.uniforms.chiaro.value.lerp(bianco, guizzo * 0.5); m.uniforms.ombra.value.lerp(bianco, guizzo * 0.3); }
+      if (guizzo) { m.uniforms.chiaro.value.lerp(bianco, guizzo * 0.12); m.uniforms.ombra.value.lerp(bianco, guizzo * 0.05); }
     }
     if (pezzi.macchia) pezzi.macchia.userData.forza = (0.35 + 0.65 * passa) * lum;
 
