@@ -424,7 +424,18 @@ function ferito(eff, o, tempo, fumaOra, quota = 1.5) {
   const V = o.vfxF || (o.vfxF = { chi: {}, st: 0 });
   if (f > 0.35 && V.st < 1) { V.st = 1; eff.esplodi(o.x, o.y + 1, o.z, 0.3, true); }
   if (f > 0.65 && V.st < 2) { V.st = 2; eff.esplodi(o.x, o.y + 1, o.z, 0.45, true); eff.rogo(o.x, o.y + 1, o.z, 0.7); }
-  if (f > 0.3 && fumaOra) eff.fumata(o.x, o.y + quota, o.z, V.chi, 0.5 + 1.1 * f, 0.3 + 0.7 * f);
+  // un bersaglio fermo non trascina il nastro: il punto d'emissione sale (9 m/s) e ogni 5 s ricomincia; due nastri sfalsati
+  // di 2,5 s, così una colonna c'è sempre. Un mezzo in marcia trascina il suo nastro da solo
+  if (f > 0.3 && fumaOra) {
+    const forza = 0.9 + 1.6 * f, scuro = 0.3 + 0.7 * f;
+    for (let k = 0; k < 2; k++) {
+      const ph = ((tempo + k * 2.5) % 5);
+      const nastro = V.chi2 || (V.chi2 = [{}, {}]);
+      if (ph < (V['ph' + k] ?? 9)) nastro[k] = {};
+      V['ph' + k] = ph;
+      eff.fumata(o.x, o.y + quota + (o.vel > 2 ? 0 : ph * 9), o.z, nastro[k], forza, scuro);
+    }
+  }
   return Math.min(4, Math.ceil(f * 4));
 }
 const AFFONDA = 75;   // secondi per andare sotto (Davide 24/11: «piano piano»)
@@ -836,7 +847,10 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       if (b.vivo) {
         V.brandeggio.rotation.y = b.mira;
         const f = 1 - Math.max(0, b.salute) / b.saluteMax;
-        if (f > 0.3) eff.nastro(V.chi, b.x, b.y + 2, b.z, 'fumataScura', Math.min(1, f + 0.2), 0.6 + f);
+        if (f > 0.3) {
+          if (!V.t0 || (s.passo / 60) - V.t0 > 5) { V.t0 = (s.passo / 60); V.chi = {}; }
+          eff.nastro(V.chi, b.x, b.y + 2 + ((s.passo / 60) - V.t0) * 9, b.z, 'fumataScura', Math.min(1, f + 0.2), 0.6 + f);
+        }
         if (f > 0.35 && !V.st1) { V.st1 = 1; eff.esplodi(b.x, b.y + 1, b.z, 0.35, true); }
         if (f > 0.65 && !V.st2) { V.st2 = 1; eff.esplodi(b.x, b.y + 1, b.z, 0.5, true); eff.rogo(b.x, b.y + 1, b.z, 0.7); V.sacchi.material = sbMatBruciato; }
       } else {
