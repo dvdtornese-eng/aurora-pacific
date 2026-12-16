@@ -558,6 +558,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // scie delle navi: un quadrato steso sull'acqua dietro ogni poppa, tutte in una chiamata di disegno
   const MAXN = 32;
   const posaBase = new THREE.Matrix4(), posaMat = new THREE.Matrix4();   // (regole 38) per muovere la portaerei
+  const bracciPorta = [{}, {}];   // (regole 65) i due fili della prua della portaerei
   const bracciNave = new WeakMap();   // (43) per ogni nave i due fili della prua (chiavi dei nastri)
   const scie = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5),
     new THREE.MeshBasicMaterial({ map: textureScia(), transparent: true, depthWrite: false, opacity: 0.75 }), MAXN);
@@ -1269,7 +1270,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     for (const z of s.zeri) inCoda(z, indiceVolo(z), 1);
     // (regole 65) il traffico attorno alla portaerei amica: circuito d'attesa, avvicinamento e partenza dalla catapulta (solo grafica)
     if (!s.scuola && !s.lezione && s.terreno.piste.some(q => q.ponte) && !vista?.senzaTraffico) {
-      if (!traffico) traffico = creaTraffico();
+      if (!traffico || traffico.giap !== giap) traffico = creaTraffico({ giap });
       const vT = IDX[giap ? 'zero' : 'f4u'];
       if (vT !== undefined) { const tt = traffico.aggiorna(s, tempo, vT); for (const t of tt) inCoda(t, t.v, 1); if (debugT) window.__traffico = tt.map(t => [t.id, Math.round(t.x), Math.round(t.y), Math.round(t.z)]); }   // (?debug) le posizioni, per le foto di strumenti/prova-portaerei-browser.mjs
     }
@@ -1470,6 +1471,23 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         im.instanceMatrix.needsUpdate = true;
       }
       if (vitaPonte) vitaPonte.aggiorna(s, tempo);
+      // (regole 65) la prua della portaerei che fende il mare: due fili a nastro dagli spigoli della prua e gli spruzzi alzati a particelle, più forti col
+      // mare grosso (s.rotta.mare, lo stesso che la fa beccheggiare); quando la prua scende e picchia sull'onda lo spruzzo è un getto doppio
+      {
+        const dxn = PORTAEREI.x - pos[0], dzn = PORTAEREI.z - pos[2], d2n = dxn * dxn + dzn * dzn;
+        if (d2n < 3000 * 3000) {
+          const ls = (flotta[giap ? 'portaereiGiap' : 'portaerei'] || {}).userData?.scafo, pr = ls ? ls.prua : -124;
+          const fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi), mare = s.rotta ? s.rotta.mare : 0.3;
+          const [bx, bz] = naveInMondo(0, pr), mezza = 11;
+          for (let j = 0; j < 2; j++) { const lato = j ? 1 : -1; eff.nastro(bracciPorta[j], bx - fz * mezza * lato - fx * 18, 0.45, bz + fx * mezza * lato - fz * 18, 'scieProra', 0.55 + 0.45 * mare, 1.5 + 1.4 * mare); }
+          if (fumaOra && d2n < 1500 * 1500) {
+            const picchia = PORTAEREI.beccheggio < 0 && PORTAEREI.vBecc < 0 && mare > 0.3;
+            const q = 0.45 + 0.5 * mare + (picchia ? 0.4 : 0);
+            if (Math.random() < q) eff.prua(bx, bz, fx, fz, 1.1 + 1.6 * mare + (picchia ? 0.9 : 0));
+            if (picchia && Math.random() < 0.7) eff.prua(bx + fz * 8, bz - fx * 8, fx, fz, 1.6 + mare);
+          }
+        }
+      }
       if (nscie < MAXN) {
         const ls = (flotta[giap ? 'portaereiGiap' : 'portaerei'] || {}).userData?.scafo, poppa = ls ? ls.poppa : 124, fx = -Math.sin(PORTAEREI.psi), fz = -Math.cos(PORTAEREI.psi);
         d.rotation.set(0, PORTAEREI.psi, 0);

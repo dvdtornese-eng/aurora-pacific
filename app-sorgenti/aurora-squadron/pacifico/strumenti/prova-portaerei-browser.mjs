@@ -65,6 +65,7 @@ async function apri(W, H, tocco, id, query = '') {
   await p.waitForSelector('#vai', { state: 'visible', timeout: 120000 });   // (16/12) il menu aspetta il caricamento della flotta
   await p.click('#vai');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
+  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 4, vz: 0, forza: 4 }; });   // (regole 65) il vento viene dal seme del cielo, a caso a ogni volo: la prova lo fissa (da ovest, 4 m/s)
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -182,6 +183,15 @@ const ruote = 1.5;
   });
   await p.waitForTimeout(1500); await foto('mare-mosso-a');
   await p.waitForTimeout(3000); await foto('mare-mosso-b');
+  // (regole 65) la prua nel mare grosso: spruzzi e fili d'acqua dagli spigoli, da 120 m davanti e di lato, a 6 m sull'acqua
+  for (let k = 0; k < 3; k++) {
+    await p.evaluate(() => {
+      const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
+      const [cx, cz] = al(60, -200), [tx, tz] = al(0, -140);
+      S.cinepresa({ pos: [cx, 7, cz], mira: [tx, 8, tz], fov: 55 });
+    });
+    await p.waitForTimeout(k ? 2500 : 4000); await foto('prua-mare-' + (k + 1));
+  }
   await p.evaluate(() => window.__scena.cinepresa(null));
   // (16/12) di notte: le luci del ponte (ora 22 forzata col meteo di debug), da 1,5 km, da 250 m e sul ponte
   await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 })); await p.waitForTimeout(800);
