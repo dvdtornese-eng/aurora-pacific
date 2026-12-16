@@ -85,6 +85,16 @@ const FREQ_ALTRI = 24000;
 // il motore di ogni aereo del giocatore (src/aerei: P-51D Merlin; P-38 due V-1710, un V12 come il Merlin; F4U e P-47
 // il radiale R-2800)
 const MOTORE = { a6m: 'radiale', p51: 'merlin', p38: 'merlin', f4u: 'radiale', p47: 'radiale', jfight: 'radiale', sbd: 'radiale', tbf: 'radiale' };
+// (16/12) il timbro di ogni motore, sui due anelli registrati (Merlin, radiale): tono (1 = come registrato), sub (i bassi sotto), chiaro (gli acuti),
+// galoppo (il borbottio al minimo), gemello (il secondo motore battente del bimotore), turbina (il sibilo del turbocompressore)
+const PROFILO = {
+  p51: { tono: 1, sub: 1, chiaro: 1, galoppo: 1 },                                  // V12 Merlin
+  p38: { tono: 0.95, sub: 0.8, chiaro: 1.05, galoppo: 0.8, gemello: 1 },            // due V-1710 che battono tra loro
+  f4u: { tono: 0.9, sub: 1.3, chiaro: 0.85, galoppo: 1.5 },                         // R-2800 «grosso»
+  p47: { tono: 0.86, sub: 1.4, chiaro: 0.8, galoppo: 1.4, turbina: 1 },             // R-2800 e turbocompressore
+  a6m: { tono: 1.22, sub: 0.55, chiaro: 1.2, galoppo: 1.1 },                        // Sakae: radiale piccolo, più acuto e leggero
+};
+const PROFILO_BASE = { tono: 1, sub: 1, chiaro: 1, galoppo: 1 };
 // i tre suoni dei gruppi di voci: quante insieme al massimo (oltre, la più vecchia sfuma)
 const VOCI = { armi: 12, nemici: 14, scoppi: 12, colpi: 6, passaggi: 2, radio: 2, ambiente: 4 };
 // i volumi di base (provati con strumenti/prova-audio.mjs: musica sotto gli effetti di 3-6 dB, picchi sotto −1 dBFS)
@@ -203,6 +213,10 @@ export function creaAudioGioco(suoni) {
     anelli.nave = anello(buf.motori, M.quadrimotore.ciclo, fuori, 0, true); anelli.nave.lp.frequency.value = 170;
     // (16/12, regole 40) il fischio del vento dai fori della lamiera: il vento registrato, passa-alto e stretto, che cresce coi fori e con la velocità
     anelli.fori = anello(buf.vento, ciclo('vento'), mix, 2300); anelli.fori.lp.frequency.value = 5200;
+    // (16/12) i timbri dei motori: il secondo motore del bimotore (stesso anello, un filo più alto: il battimento) e il sibilo del turbo
+    anelli.gemello = anello(buf.motori, M.merlinBasso.ciclo, mix);
+    { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 1500; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 2;
+      const g = ctx.createGain(); g.gain.value = 0; o.connect(f); f.connect(g); g.connect(mix); o.start(); anelli.turbina = { g, o, src: { playbackRate: { setTargetAtTime() {} } }, lp: { frequency: { setTargetAtTime() {} } } }; }
     anelli.mare = anello(onda(), [0, 6], fuori, 0, true); anelli.mare.lp.frequency.value = 1800;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
     terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso);
@@ -714,6 +728,7 @@ export function creaAudioGioco(suoni) {
 
     // il proprio motore
     const tipo = MOTORE[partita.aereo] || 'merlin';
+    const P = PROFILO[partita.aereo] || PROFILO_BASE;
     const s = lim(spinta, 0, 1.2);
     const giu = partita.dir ? lim(-partita.dir[1], 0, 1) : 0;
     // (16/12, regole 32) i giri vengono dalla MANETTA, non più dalla velocità: a terra il minimo (e col turbo tutto gas per il
@@ -737,10 +752,10 @@ export function creaAudioGioco(suoni) {
     const ruvido = acceso && partita.salute < 40 ? 1 - (40 - partita.salute) / 40 * 0.3 * Math.random() : 1;
     const buco = adesso < tosseFino ? 0.3 : 1;
     const forte = acceso ? G.motore * (0.72 + 0.45 * giri) * (L.cabina ? 1.1 : 1) * ruvido * buco : 0;
-    const chiaro = L.cabina ? 2400 + 2200 * giri : 4200 + 7500 * giri;
+    const chiaro = (L.cabina ? 2400 + 2200 * giri : 4200 + 7500 * giri) * P.chiaro;
     const Mo = anelli;
     // il galoppo del minimo: un'onda lenta sul volume, forte da fermi, sparita già a mezzo gas
-    const galoppo = acceso ? forte * 0.32 * Math.pow(lim(1 - giri * 2, 0, 1), 1.5) : 0;
+    const galoppo = acceso ? forte * 0.32 * P.galoppo * Math.pow(lim(1 - giri * 2, 0, 1), 1.5) : 0;
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) porta(Mo[k].galoppo.o.frequency, 5.5 + 10 * giri, 0.2);
     porta(Mo.merlinBasso.galoppo.g.gain, tipo === 'merlin' ? galoppo : 0, 0.15); porta(Mo.subM.galoppo.g.gain, tipo === 'merlin' ? galoppo * 0.5 : 0, 0.15);
     porta(Mo.radiale.galoppo.g.gain, tipo !== 'merlin' ? galoppo : 0, 0.15); porta(Mo.subR.galoppo.g.gain, tipo !== 'merlin' ? galoppo * 0.5 : 0, 0.15);
@@ -748,21 +763,27 @@ export function creaAudioGioco(suoni) {
       // la fondamentale da 66 Hz (il minimo, cupo) a 184 Hz (tutto gas): l'anello basso registrato a ~118, l'alto a ~168
       const f = 66 + 118 * giri;
       const m = lim((f - 118) / 50, 0, 1);
-      porta(Mo.merlinBasso.src.playbackRate, lim(f / 118, 0.5, 1.6), 0.12);
-      porta(Mo.merlinAlto.src.playbackRate, lim(f / 168, 0.4, 1.2), 0.12);
+      porta(Mo.merlinBasso.src.playbackRate, lim(f / 118 * P.tono, 0.5, 1.7), 0.12);
+      porta(Mo.merlinAlto.src.playbackRate, lim(f / 168 * P.tono, 0.4, 1.3), 0.12);
       porta(Mo.merlinBasso.g.gain, forte * Math.cos(m * Math.PI / 2), 0.1);
       porta(Mo.merlinAlto.g.gain, forte * Math.sin(m * Math.PI / 2) * 1.05, 0.1);
       porta(Mo.radiale.g.gain, 0, 0.1);
-      porta(Mo.subM.src.playbackRate, lim(f / 236, 0.25, 0.8), 0.12); porta(Mo.subM.g.gain, forte * 0.55, 0.1);
+      porta(Mo.subM.src.playbackRate, lim(f / 236 * P.tono, 0.25, 0.85), 0.12); porta(Mo.subM.g.gain, forte * 0.55 * P.sub, 0.1);
       porta(Mo.subR.g.gain, 0, 0.1);
     } else {
-      porta(Mo.radiale.src.playbackRate, 0.6 + 0.68 * giri, 0.12);
+      porta(Mo.radiale.src.playbackRate, (0.6 + 0.68 * giri) * P.tono, 0.12);
       porta(Mo.radiale.g.gain, forte * 1.05, 0.1);
       porta(Mo.merlinBasso.g.gain, 0, 0.1); porta(Mo.merlinAlto.g.gain, 0, 0.1);
-      porta(Mo.subR.src.playbackRate, (0.6 + 0.68 * giri) * 0.5, 0.12); porta(Mo.subR.g.gain, forte * 0.6, 0.1);
+      porta(Mo.subR.src.playbackRate, (0.6 + 0.68 * giri) * 0.5 * P.tono, 0.12); porta(Mo.subR.g.gain, forte * 0.6 * P.sub, 0.1);
       porta(Mo.subM.g.gain, 0, 0.1);
     }
-    for (const k of ['merlinBasso', 'merlinAlto', 'radiale']) porta(Mo[k].lp.frequency, chiaro, 0.15);
+    for (const k of ['merlinBasso', 'merlinAlto', 'radiale', 'gemello']) porta(Mo[k].lp.frequency, chiaro, 0.15);
+    // il bimotore: un secondo Merlin-ino un filo più alto (3,5%), il battimento si sente più forte dal di fuori
+    porta(Mo.gemello.src.playbackRate, lim((66 + 118 * giri) / 118 * P.tono * 1.035, 0.5, 1.8), 0.12);
+    porta(Mo.gemello.g.gain, P.gemello && tipo === 'merlin' ? forte * Math.cos(lim((66 + 118 * giri - 118) / 50, 0, 1) * Math.PI / 2) * 0.8 * (L.cabina ? 0.8 : 1) : 0, 0.1);
+    // il turbocompressore del P-47: un sibilo che sale coi giri, più udibile da fuori
+    porta(Mo.turbina.g.gain, P.turbina && acceso ? 0.02 * (0.3 + giri) * (L.cabina ? 0.6 : 1) : 0, 0.15);
+    Mo.turbina.o.frequency.setTargetAtTime(900 + 1500 * giri, ctx.currentTime, 0.2);
     porta(Mo.abitacolo.g.gain, acceso && L.cabina ? G.abitacolo * 0.75 * (0.7 + 0.5 * s) : 0, 0.15);
     porta(Mo.abitacolo.src.playbackRate, 0.9 + 0.25 * giri, 0.15);
     // il rombo di cabina registrato (Pixabay) sotto l'abitacolo, col tono che segue i giri
