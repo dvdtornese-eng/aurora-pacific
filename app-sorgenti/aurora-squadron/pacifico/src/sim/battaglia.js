@@ -66,6 +66,7 @@ export const BATTAGLIA = {
   // `vita` passi, dispersione = quella del livello × `dispersione` (mirare da un'arma girevole su un aereo che balla è
   // più difficile); `cono`: il coseno oltre il quale il giocatore è davanti al muso, dove le armi di difesa non arrivano
   // (G3M: torretta sul dorso, cannone in coda e finestrini laterali; B5N e D3A: una mitragliatrice dietro al pilota)
+  difesa: { raggio: 2200, stretta: 0.03, fianco: 0.22, dietro: 0.08, virata: 180, velUscita: 62, giocatore: 0.8, vicino: 250, portataAiuto: 650 },
   mitraglieri: { portata: 520, cadenza: 5, raffica: 8, pausa: 75, vel: 760, vita: 80, dispersione: 1.5, conoG3M: 0.6, cono: 0.15 },
   // (16/12, regole 42, Davide: nemici nuovi, «aerosiluranti che attaccano la portaerei amica a bassa quota») la portaerei
   // americana può essere attaccata nelle missioni di difesa della flotta (`s.nave`, creata dall'evento 'flotta'): B5N che
@@ -441,12 +442,45 @@ function piuVicino(s, a, squadra, raggio) {
   return z;
 }
 
+// La difesa dei bombardieri (16/12, Davide: «si difendano in modo credibile»): ogni 20 passi si cerca l'attaccante più
+// vicino al baricentro della formazione (il giocatore pesa 0,8 sulla distanza: è lui il pericolo). Entro `raggio` la
+// formazione si stringe (a.stretta sale piano verso 1) e il fuoco incrociato si concentra su di lui: i cannoni sparano a
+// quell'aereo e i mitraglieri al giocatore solo se è lui l'attaccante (o è già a 250 m). id -1 = il giocatore.
+function minacciaFormazione(s) {
+  const D = BATTAGLIA.difesa;
+  if (s.difesa && s.passo - s.difesa.passo < 20) return s.difesa;
+  const r = s.difesa = { passo: s.passo, stringi: 0, id: -2 };
+  let cx = 0, cy = 0, cz = 0, n = 0;
+  for (const b of s.stormo) if (b.vivo && b.squadra === GIAPPONE && b.ruolo === 1 && b.incursione && !b.aCasa) { cx += b.x; cy += b.y; cz += b.z; n++; }
+  if (!n) return r;
+  cx /= n; cy /= n; cz /= n;
+  let dm = D.raggio * D.raggio;
+  if (s.pos && s.passo >= s.fermoFino) {
+    const dx = s.pos[0] - cx, dy = s.pos[1] - cy, dz = s.pos[2] - cz, d2 = (dx * dx + dy * dy + dz * dz) * D.giocatore * D.giocatore;
+    if (d2 < dm) { dm = d2; r.id = -1; }
+  }
+  for (const b of s.stormo) {
+    if (!b.vivo || b.squadra !== USA) continue;
+    const dx = b.x - cx, dy = b.y - cy, dz = b.z - cz, d2 = dx * dx + dy * dy + dz * dz;
+    if (d2 < dm) { dm = d2; r.id = b.id; }
+  }
+  r.stringi = r.id !== -2 ? 1 : 0;
+  return r;
+}
+
 // i due cannoni in coda al G3M: ogni tanto (ogni mitraglieriG3M passi) una raffica per cannone contro il caccia
 // americano più vicino entro 450 m (colpi finti, a probabilità). Contro il giocatore sparano i colpi veri di mitraglieri.
 function cannoniG3M(s, a) {
   const B = BATTAGLIA;
   if ((s.passo + a.id) % B.mitraglieriG3M !== 0) return;
-  const z = piuVicino(s, a, USA, 450);
+  let z = null;
+  const m = minacciaFormazione(s);
+  if (m.id >= 0) {
+    // il fuoco incrociato: tutti sull'attaccante della formazione, se è a tiro (entro portataAiuto)
+    for (const b of s.stormo) if (b.id === m.id) { z = b; break; }
+    if (z) { const ex = z.x - a.x, ey = z.y - a.y, ez = z.z - a.z, pa = B.difesa.portataAiuto; if (!z.vivo || ex * ex + ey * ey + ez * ez > pa * pa) z = null; }
+  }
+  if (!z) z = piuVicino(s, a, USA, 450);
   if (!z) return;
   const ex = z.x - a.x, ey = z.y - a.y, ez = z.z - a.z, l = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
   for (let k = 0; k < 2; k++) {
@@ -467,6 +501,8 @@ function mitraglieri(s, a) {
   const dx = s.pos[0] - a.x, dy = s.pos[1] - a.y, dz = s.pos[2] - a.z, d2 = dx * dx + dy * dy + dz * dz;
   if (d2 > M.portata * M.portata) { a.mitraColpi = 0; return; }
   const d = Math.sqrt(d2) || 1;
+  // fuoco incrociato: se l'attaccante più vicino alla formazione è un altro aereo, il giocatore (se non è già addosso) non è il bersaglio
+  if (minacciaFormazione(s).id >= 0 && d > BATTAGLIA.difesa.vicino) return;
   if ((a.fx * dx + a.fy * dy + a.fz * dz) / d > (a.m === 5 ? M.conoG3M : M.cono)) return;
   // dove sarà il giocatore quando arriva il colpo, un po' più in alto per la caduta (metà di g·t²)
   const t = d / M.vel, v = s.vel;
@@ -520,21 +556,31 @@ function pilota(s, a) {
     const base = s.terreno.base, tornava = a.aCasa;
     // (missioni) la rotta e il punto d'uscita sono quelli dell'incursione della missione, non della base nemica
     const o = metaDi(a), vx = a.mvx ?? base.versoMidwayX, vz = a.mvz ?? base.versoMidwayZ;
-    if (!a.aCasa && (s.passo + a.id) % 10 === 0 && piuVicino(s, a, USA, 700)) a.sciolta = s.passo + B.rottura;
-    const sciolta = s.passo < a.sciolta, colpito = a.colpitoAl >= 0 && s.passo - a.colpitoAl < 60 && !a.aCasa;
+    // formazione che si stringe all'arrivo dell'attaccante; il bombardiere colpito esce dalla formazione (D.virata passi di
+    // virata di lato in discesa, poi all'obiettivo da solo, più lento)
+    const DF = B.difesa, m = minacciaFormazione(s);
+    a.stretta = (a.stretta || 0) + ((a.aCasa || s.scuola ? 0 : m.stringi) - (a.stretta || 0)) * DF.stretta;
+    if (a.colpitoAl >= 0 && !a.esce && !a.aCasa && !s.scuola) { a.esce = s.passo + 1; s.eventi.push('bombardiereEsce'); }
+    const esce = a.esce && !a.aCasa, virata = esce && s.passo - a.esce < DF.virata;
+    const sciolta = s.passo < a.sciolta || esce, colpito = a.colpitoAl >= 0 && s.passo - a.colpitoAl < 60 && !a.aCasa;
+    const kf = 0.45 - (0.45 - DF.fianco) * a.stretta, kd = 0.2 - (0.2 - DF.dietro) * a.stretta;
     let tx, tz;
     if (a.aCasa) { tx = (a.casaX ?? base.cx) + vz * a.fianco; tz = (a.casaZ ?? base.cz) - vx * a.fianco; }
     else if (sciolta) { tx = o[0]; tz = o[1]; }
-    else { tx = o[0] - vz * a.fianco * 0.45 - vx * a.dietro * 0.2; tz = o[1] + vx * a.fianco * 0.45 - vz * a.dietro * 0.2; }
+    else { tx = o[0] - vz * a.fianco * kf - vx * a.dietro * kd; tz = o[1] + vx * a.fianco * kf - vz * a.dietro * kd; }
     const dx = tx - a.x, dz = tz - a.z, dO = Math.sqrt(dx * dx + dz * dz) || 1;
     D[0] = dx / dO; D[2] = dz / dO; D[1] = (a.quota - a.y) / 300;
-    if (colpito) {
+    if (virata) {
+      // esce di lato (verso il suo lato della formazione) scendendo, poi punta all'obiettivo da solo
+      const hx = D[0], hz = D[2];
+      D[0] = hx - hz * a.lato * 0.9; D[2] = hz + hx * a.lato * 0.9; D[1] = a.y > 250 ? -0.12 : 0;
+    } else if (colpito) {
       // lo scarto: di lato, da un verso e poi dall'altro ogni B.scarto passi (si parte dal lato dell'aereo)
       const sg = (Math.floor((s.passo - a.colpitoAl) / B.scarto) % 2 ? -1 : 1) * a.lato;
       const hx = D[0], hz = D[2];
       D[0] = hx - hz * sg * 0.9; D[2] = hz + hx * sg * 0.9;
     }
-    vVoluta = 72;
+    vVoluta = esce ? DF.velUscita : 72;
     if (!a.aCasa && (dO < 110 || (a.sganciate && s.passo >= a.prossimo))) {
       if (s.passo >= a.prossimo) {
         sgancia(s, a, a.x, a.z);
