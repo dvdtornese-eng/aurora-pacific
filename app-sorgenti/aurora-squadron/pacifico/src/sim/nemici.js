@@ -635,7 +635,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     // dura un secondo buono, non un lampo
     const alto = z.y - quotaSolida(s.terreno, z.x, z.z);
     if (z.mossa === MOSSA.IMMELMANN && z.imm === 0 && (z.vel < 62 || z.y > (s.arena ? s.arena.tetto - 250 : 2200))) z.mossa = MOSSA.VIRATA;   // senza fiato o al soffitto: niente looping
-    if (z.mossa === MOSSA.SPLIT && (z.fy < -0.55 || alto < 350)) z.mossa = MOSSA.VIRATA;     // giù abbastanza: si riprende
+    if (z.mossa === MOSSA.SPLIT && (z.fy < -0.55 || alto < 600)) z.mossa = MOSSA.VIRATA;     // giù abbastanza: si riprende
     if (z.mossa === MOSSA.SPIRALE && (z.vel < 70 || z.y > (s.arena ? s.arena.tetto - 250 : 2200))) z.mossa = MOSSA.VIRATA;
     if (z.mossa === MOSSA.IMMELMANN) {
       // fase 0: tira su fino alla verticale; fase 1: dalla cima si rovescia e riparte nella direzione opposta
@@ -684,7 +684,9 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
   const libero = z.y - avanti;
   const lD = Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]) || 1;
   D[0] /= lD; D[1] /= lD; D[2] /= lD;
-  if (libero < 120) { D[1] = Math.max(D[1], (120 - libero) / 60); }
+  // (16/12) il margine cresce con la picchiata (3,5 s di discesa): le manovre difensive non finiscono più in mare
+  const margine = 120 + Math.max(0, -z.fy) * z.vel * 3.5;
+  if (libero < margine) { D[1] = Math.max(D[1], (margine - libero) / 60); }
   if (z.y > (s.arena ? s.arena.tetto - 150 : 2400)) D[1] = Math.min(D[1], -0.2);
   const ax = z.x - AREA.cx, az = z.z - AREA.cz, da = Math.sqrt(ax * ax + az * az);
   if (da > AREA.raggio - 200) { const f = clamp((da - AREA.raggio + 200) / 300, 0, 2); D[0] -= ax / da * f; D[2] -= az / da * f; }
@@ -859,6 +861,13 @@ export function feriscoZero(s, z, danno, x, y, zz) {
 // La leggera mira a un punto spostato di 18-45 m dall'aereo (cambia a ogni raffica), la pesante fa scoppiare le
 // granate a 20-80 m: lo scoppio scuote l'aereo e lo schermo, ma non toglie salute.
 function contraerea(s, vg, giocatoreVivo) {
+  // (16/12) s.dritto: da quanti passi (fino a 600) il giocatore vola dritto (la rotta cambia meno di 4° in mezzo secondo): le
+  // batterie lo vedono e sparano più spesso e meglio; ogni virata azzera in fretta (−90 ogni mezzo secondo)
+  if (s.passo % 30 === 0) {
+    const r = s.drittoRif;
+    s.dritto = r && s.dir[0] * r[0] + s.dir[1] * r[1] + s.dir[2] * r[2] > 0.9976 ? Math.min((s.dritto | 0) + 30, 600) : Math.max(0, (s.dritto | 0) - 90);
+    s.drittoRif = [s.dir[0], s.dir[1], s.dir[2]];
+  }
   // dogfight: niente contraerea (né a terra né sulle navi), solo il duello. Fanno eccezione le missioni d'attacco (D1, regole 31):
   // lì c'è, e dall'operazione 3 fa anche danno (s.flakDanno, vedi sparaDisturbo e lo scoppio delle granate)
   if (s.arena && !(s.mis && s.mis.def.attacco)) return;
@@ -937,11 +946,11 @@ function sbarramento(s, vg, giocatoreVivo) {
   let gy = S.quotaMin + casuale(s) * (S.quotaMax - S.quotaMin);
   // il giocatore vola dentro la zona, ad alta quota: uno scoppio su tre gli arriva intorno (sulla sua rotta)
   const dentro = (px - cx) * (px - cx) + (pz - cz) * (pz - cz) < r * r * 2.2;
-  if (giocatoreVivo && dentro && s.pos[1] > S.quotaMin - 60 && casuale(s) < 0.35) {
+  if (giocatoreVivo && dentro && s.pos[1] > S.quotaMin - 60 && casuale(s) < (s.dritto > 120 ? 0.6 : 0.35)) {
     const lv = Math.sqrt(vg[0] * vg[0] + vg[1] * vg[1] + vg[2] * vg[2]) || 1;
     let x = casuale(s) - 0.5, y = casuale(s) - 0.5, z = casuale(s) - 0.5;
     const l = Math.sqrt(x * x + y * y + z * z) || 1, d = S.min + casuale(s) * (S.max - S.min), avanti = casuale(s) * 300;
-    gx = px + x / l * d + vg[0] / lv * avanti; gy = s.pos[1] + y / l * d; gz = pz + z / l * d + vg[2] / lv * avanti;
+    gx = px + x / l * d + vg[0] / lv * avanti; gy = s.pos[1] + y / l * d + (s.dritto > 120 ? vg[1] / lv * avanti : 0); gz = pz + z / l * d + vg[2] / lv * avanti;   // volando dritto lo scoppio è alla quota prevista
   }
   if (gy < S.quotaMin) gy = S.quotaMin;
   s.granate.push({ x: gx, y: gy, z: gz, quando: s.passo + 1 });
@@ -959,7 +968,8 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   // punto previsto (anticipo al primo ordine) più lo scarto della raffica in corso
   // (16/12) il livello difficile corregge il tempo di volo sul punto previsto e la caduta del tracciante; il facile
   // anticipa solo a metà (Lv.anticipo), come gli Zero
-  const Lv = livello(s), a = Lv.anticipo;
+  const Lv = livello(s), dr = s.dritto | 0, a = dr > 180 ? Math.max(Lv.anticipo, 0.85) : Lv.anticipo;   // chi vola dritto è previsto meglio
+  const kd = 1 - (Lv.anticipo >= 1 ? 0.5 : 0.25) * Math.min(1, dr / 360);                             // e preso a cadenza più alta
   let tVolo = dist / R.vel;
   if (a >= 1) {
     const ex = dx + vg[0] * tVolo, ey = dy + vg[1] * tVolo, ez = dz + vg[2] * tVolo;
@@ -971,20 +981,25 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   if (s.passo < g.prossimo) return;
   if (tipo === 0) {
     if (g.raffica === 0) { scarto(s, g, s.flakDanno ? 3 : 18, s.flakDanno ? 16 : 45); concentra(s, g); }   // nuova raffica: nuovo punto accanto all'aereo (D4: più vicino)
-    g.prossimo = s.passo + R.cadenza;
+    g.prossimo = s.passo + Math.max(2, Math.round(R.cadenza * kd));
     if (++g.raffica >= R.raffica / R.cadenza) { g.raffica = 0; g.prossimo = s.passo + R.pausa + Math.floor(casuale(s) * 40); }
     spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA : 0, 1);
     s.eventi.push('contraerea');
   } else {
     // (24/11) scoppi solo in alto: chi vola basso non lo prende di mira la pesante (resta la leggera, a traccianti)
     if (s.pos[1] < NEMICI.quotaPesante) return;
-    g.prossimo = s.passo + R.cadenza + Math.floor(casuale(s) * 30);
+    g.prossimo = s.passo + Math.round(R.cadenza * kd) + Math.floor(casuale(s) * 30);
     // granata a tempo: scoppia a 20-80 m dal punto dove sarà l'aereo
     // (23/11) una salva di R.salva granate: la prima a 20-80 m, le altre più larghe, scaglionate di qualche passo
     for (let k = 0; k < R.salva; k++) {
       scarto(s, g, k ? 60 : 20, k ? 220 : 80);
       if (!k) concentra(s, g);
       s.granate.push({ x: g.x + dx + vg[0] * tVolo * a + g.sx, y: Math.max(NEMICI.quotaPesante, g.y + dy + vg[1] * tVolo * a + g.sy), z: g.z + dz + vg[2] * tVolo * a + g.sz, quando: s.passo + Math.max(20, Math.floor(tVolo * 60)) + k * 7 });
+    }
+    // (16/12) se il giocatore vola dritto da più di 3 s, una granata in più un secondo più avanti sulla sua rotta, alla quota che avrà
+    if (dr > 180) {
+      const t2 = tVolo + 1;
+      s.granate.push({ x: g.x + dx + vg[0] * t2, y: Math.max(NEMICI.quotaPesante, g.y + dy + vg[1] * t2), z: g.z + dz + vg[2] * t2, quando: s.passo + Math.max(20, Math.floor(t2 * 60)) + 4 });
     }
     g.sx = g.sy = g.sz = 0;
     s.eventi.push('cannone');
