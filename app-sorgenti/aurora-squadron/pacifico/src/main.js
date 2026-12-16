@@ -1964,7 +1964,7 @@ function aggiornaHud() {
       scritti.fuel = chiave;
       hud.fuelB.style.setProperty('--v', v.toFixed(3));
       hud.fuel.className = stato; hud.fuel.classList.toggle('solo', !haArmi);
-      hud.fuelN.textContent = serv ? 'SERVICE' : s.secco ? 'NO FUEL' : 'FUEL';
+      hud.fuelN.textContent = serv ? 'SERVICE' : s.secco ? 'NO FUEL' : stato === 'riserva' ? 'LOW FUEL' : 'FUEL';
       hud.fuel.setAttribute('aria-label', serv ? `Refuel and rearm ${Math.round(v * 100)}%` : `Fuel ${Math.round(v * 100)}%`);
     }
     // (regole 39) le munizioni delle mitragliatrici, accanto: ambra quando sono poche, rosse a zero
@@ -1973,7 +1973,7 @@ function aggiornaHud() {
       scritti.ammo = ca;
       hud.ammo.style.setProperty('--v', a.toFixed(3));
       hud.ammoN.className = s.cartucce === 0 ? 'secco' : a <= MUNIZIONI.poche ? 'riserva' : '';
-      hud.ammoN.textContent = s.cartucce === 0 ? 'NO AMMO' : 'AMMO';
+      hud.ammoN.textContent = s.cartucce === 0 ? 'NO AMMO' : a <= MUNIZIONI.poche ? 'LOW AMMO' : 'AMMO';
       hud.ammo.parentElement.className = 'barra ' + hud.ammoN.className;
     }
   }
