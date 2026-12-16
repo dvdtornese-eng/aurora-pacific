@@ -311,3 +311,6 @@ rifatto il 6/12 (schiocco, corpo basso e coda, quattro varianti calcolate all'av
 | SBD Dauntless, carrello (16/12) | Fatto in codice (`strumenti/carrello-sbd-a-codice.mjs`), forma [DA VERIFICARE]. File: `src/modelli/carrello-sbd.glb` | Nostro |
 | Cabina del SBD Dauntless: `sbd.webp` (16/12) | Fatta da noi in Blender con `strumenti/cabine/cabina.py sbd` (cruscotto con i quadranti di `quadranti.py`, muso, collimatore), stessa tecnica delle altre cabine; strumenti, targhette e colori sono ispirati, non copiati da foto [DA VERIFICARE con Davide: somiglianza alla cabina vera] | Nostro |
 | Font giapponese «Noto Sans JP» ridotto (16/12) | Google / Adobe, pesi 400 e 700, ridotti ai soli caratteri dei dizionari ja con fonttools da `strumenti/crea-font-giapponese.mjs` (sorgente: pacchetto npm @expo-google-fonts/noto-sans-jp). File: `src/font/noto-sans-jp-400.woff2`, `noto-sans-jp-700.woff2`; si scarica solo in giapponese | SIL OFL 1.1 (testo: https://openfontlicense.org) |
+
+## Musica in codice (16/12)
+Gli strati dell'asso e del boss (`src/musica-strati.js`), il brano del menu dalla parte del Giappone (`src/musica-giappone.js`, scala hirajoshi) e il silenzio della kill cam sono musica originale suonata in codice con Web Audio: nessun file, nessuna licenza esterna. [DA VERIFICARE] all'ascolto su telefono.

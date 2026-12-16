@@ -136,7 +136,7 @@ const menu = creaMenu({
   pronto: () => pronto,
   // (6/12) scelto un aereo nell'hangar: la vetrina del menu lo mostra subito, e al via è già carico. In pausa il volo
   // c'è ancora: l'aereo in vista resta quello del volo (la scelta vale per il prossimo)
-  aereo: id => { if (scena) scena.cambiaAereo(modo === 'pausa' && partita?.aereo ? partita.aereo : id); },
+  aereo: id => { if (scena) scena.cambiaAereo(modo === 'pausa' && partita?.aereo ? partita.aereo : id); setTimeout(aggiornaMusica, 0); },   // (16/12) e il brano del menu segue il lato
   // (6/12) l'hangar a tutto schermo si apre o si chiude: l'aereo va nel suo posto libero (posaVetrina)
   vetrina: () => posaVetrina(),
   // (16/12) un dito che trascina l'aereo nell'hangar lo fa girare sul piatto
@@ -233,7 +233,8 @@ mostraMusica();
 // (colonna.js); in volo e in pausa la fila dei brani di sempre, in pausa e in attesa del clic più bassa. A scheda
 // nascosta il menu e la pausa tacciono (il volo col mouse decide da sé, vedi visibilitychange)
 let filmoAcceso = false;   // (16/12) durante un filmato d'operazione suona la musica di battaglia, non quella del menu
-const qualeMusica = () => (!filmoAcceso && (modo === 'menu' || modo === 'fine') ? 'menu' : 'volo');
+// (16/12) il menu dalla parte del Giappone ha il suo brano ('menuGiap', in codice): chi ha scelto Zero o Japanese Fighter
+const qualeMusica = () => (!filmoAcceso && (modo === 'menu' || modo === 'fine') ? (giapponese(aereoScelto(leggiCarriera())) ? 'menuGiap' : 'menu') : 'volo');
 const forzaMusica = () => {
   if (filmoAcceso) return 1;
   if (apertura && apertura.inCorso()) return 0;   // (9/12) caricamento e trailer: suona solo la musica del trailer
@@ -1475,7 +1476,7 @@ const EPILOGO = { lento: 0.3, lentoFino: 1.1, normaleDa: 1.9, buioDa: 2.6, durat
 const ep = { radice: $('epilogo'), titolo: $('ep-titolo'), sotto: $('ep-sotto'), salta: $('ep-salta'), stelle: [...document.querySelectorAll('#ep-stelle i')] };
 let epilogo = null, epilogoUscita = 0;
 function avviaEpilogo(testo, rapporto, fine) {
-  killcam.ferma(); document.body.classList.remove('killcam'); kcK = 1;
+  killcam.ferma(); document.body.classList.remove('killcam'); kcK = 1; if (kcMuta) { kcMuta = false; suoni.silenzioKillcam(false); }
   const s = partita, ok = s.mis ? s.esito > 0 || !!s.mis.def.sopravvivenza : true;
   // i passi dell'epilogo: nessun comando (cloche al centro, niente fuoco né turbo), restano livello e dispositivo
   const comando = { sx: 0, sy: 0, b: ultimoComando.b & (TASTO.FACILE | TASTO.DIFFICILE | TASTO.PUNTA) };
@@ -1539,6 +1540,7 @@ function contestoCinema(dt) {
   return { f: s.dir || [0, 0, -1], nemico: n, dt };
 }
 let kcK = 1;   // il fattore di tempo della kill cam
+let kcMuta = false;   // (16/12) la musica è calata per la kill cam
 function ciclo(ora) {
   requestAnimationFrame(ciclo);
   const vero = Math.max(0, (ora - ultimo) / 1000 || 0);   // il tempo vero del fotogramma (per contare i fotogrammi)
@@ -1561,6 +1563,7 @@ function ciclo(ora) {
       accumulo = 0; copiaPrima(); comandi.stato.manovra = false; comandi.stato.carrello = false; comandi.stato.ordini = false; comandi.stato.armi = 0;
     } else {
       if (montaggio && montaggioSalta()) { copiaPrima(); } else {
+      { const kc = killcam.attiva(); if (kc !== kcMuta) { kcMuta = kc; suoni.silenzioKillcam(kc); } }   // (16/12) silenzio drammatico
       kcK = killcam.attiva() ? killcam.avanza(dt, tempo) : 1; if (kcK === 1 && document.body.classList.contains('killcam') && !killcam.attiva()) document.body.classList.remove('killcam');
       accumulo = Math.min(accumulo + dt * kcK * (rivedendo ? replayCam.velocita() : 1), PASSO * (rivedendo ? 24 : 8));
       let fatti = 0;
@@ -2062,7 +2065,8 @@ window.__volo = { consigli, catenaMomenti,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
   impostaVisuale: v => impostaVisuale(v),
-  partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
+  suoni, killcam,   // (16/12) la prova della musica (strumenti/prova-audio-musica-browser.mjs)
+    partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
   modalita: () => modalita, scegliModalita, soloDogfight, menu,
   // (6/12) la campagna: una missione dal via, la carriera salvata
   vaiMissione, vaiScuola, filmato: k => avviaFilmato(k, () => {}), vuoleFilmato, scuola: () => scuolaCorrente, corrente: () => corrente, carriera: () => leggiCarriera(), epilogo: () => !!epilogo,

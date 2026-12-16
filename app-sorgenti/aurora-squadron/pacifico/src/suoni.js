@@ -243,6 +243,9 @@ export function creaSuoni() {
     intensita(x) { musica?.intensita?.(x); },
     // (16/12) fanfara o lamento a fine volo (finale.js, dentro colonna.js)
     finaleMusica(vittoria) { musica?.finale?.(vittoria); },
+    // (16/12) gli strati dell'asso e del boss ('asso' | 'boss' | null) e il silenzio drammatico della kill cam
+    stratoMusica(quale) { musica?.strato?.(quale); },
+    silenzioKillcam(si) { musica?.silenzioDrammatico?.(si); },
     abbassaMusica(quanto, secondi, quando) { musica?.abbassa?.(quanto, secondi, quando); },
     // l'audio suona davvero: il contesto c'è ed è partito (i browser lo lasciano fermo finché non si tocca la pagina)
     pronto: () => !!ctx && ctx.state === 'running',

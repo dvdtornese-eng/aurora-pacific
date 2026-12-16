@@ -899,6 +899,12 @@ export function creaAudioGioco(suoni) {
     if (minimo < 900 || adesso - ultimaAzione < 5 || adesso - ultimoVicino < 4) voglia = 1;
     if (!acceso) voglia = Math.min(voglia, 0.5);
     intensita += (voglia - intensita) * Math.min(1, dt / (voglia > intensita ? 1.2 : 5));
+    // gli strati: l'asso o il boss vivo (e a meno di 4 km) fanno entrare il loro strato sopra il brano; quando cadono, esce
+    let strato = null;
+    for (const z of partita.zeri || []) if (z.vivo && z.asso) strato = 'asso';
+    for (const z of partita.zeri || []) if (z.vivo && z.boss) strato = 'boss';
+    for (const a of partita.stormo || []) if (a.vivo && a.boss) strato = 'boss';
+    suoni.stratoMusica?.(partita.finitoAl >= 0 ? null : strato);
     suoni.intensita?.(intensita);
     ambienti(partita, acceso);
   }
