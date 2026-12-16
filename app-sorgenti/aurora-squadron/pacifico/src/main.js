@@ -21,6 +21,7 @@ import { creaVoceRadio } from './voce-radio.js';
 import { applicaLato } from './missioni-lato.js';
 import { giapponese, veste } from './lato.js';
 import { creaKillCam } from './killcam.js';
+import { creaCineLancio } from './cine-lancio.js';
 import { creaReplayCam } from './replay-cam.js';
 import * as preferiti from './preferiti.js';
 import { creaFoto } from './foto.js';
@@ -407,6 +408,13 @@ if (scena.coperturaSole) scena.coperturaSole(strumenti.coperturaCabina);
 // le voci della radio di bordo (24/11): quando una frase parla di un luogo, il luogo lampeggia su mappa e schermo (hud.js)
 // (16/12) la kill cam: la camera gira attorno a chi hai abbattuto o affondato, al rallentatore (killcam.js). Si spegne dalle opzioni
 const killcam = creaKillCam({ scena, radice: $('killcam'), testo: $('kc-testo') });
+// (16/12) la ripresa breve del lancio dalla catapulta (cine-lancio.js), spenta dalle opzioni
+const cineLancio = creaCineLancio({ scena });
+{
+  const sel = $('o-cinelancio'), si = pref.cinelancio !== 'no';
+  sel.value = si ? 'si' : 'no'; cineLancio.abilita(si);
+  sel.addEventListener('change', e => { cineLancio.abilita(e.target.value === 'si'); scriviPref({ ...leggiPref(), cinelancio: e.target.value }); });
+}
 {
   const sel = $('o-killcam'), si = pref.killcam !== 'no';
   sel.value = si ? 'si' : 'no'; killcam.abilita(si);
@@ -886,6 +894,7 @@ function mostra(m) {
   modo = m; ridisegna = 2;
   const inVolo = m === 'volo';
   replayCam.mostra(inVolo && !!rivedendo);
+  if (!inVolo && cineLancio.attiva()) cineLancio.ferma();
   if (!inVolo && killcam.attiva()) { killcam.ferma(); document.body.classList.remove('killcam'); }
   if (inVolo) { fpsConta = 0; fpsTempo = 0; fpsAttesa = 3; }   // la misura dei fotogrammi riparte dopo il via
   $('schermo').hidden = inVolo;
@@ -1571,6 +1580,7 @@ function ciclo(ora) {
     } else {
       if (montaggio && montaggioSalta()) { copiaPrima(); } else {
       { const kc = killcam.attiva(); if (kc !== kcMuta) { kcMuta = kc; suoni.silenzioKillcam(kc); } }   // (16/12) silenzio drammatico
+      if (cineLancio.attiva()) cineLancio.passo(partita, tempo);
       kcK = killcam.attiva() ? killcam.avanza(dt, tempo) : 1; if (kcK === 1 && document.body.classList.contains('killcam') && !killcam.attiva()) document.body.classList.remove('killcam');
       accumulo = Math.min(accumulo + dt * kcK * (rivedendo ? replayCam.velocita() : 1), PASSO * (rivedendo ? 24 : 8));
       let fatti = 0;
@@ -1772,7 +1782,7 @@ function consumaEventi() {
     else if (e.startsWith('lso') || e === 'bolter') radio.di(e, tempo);
     else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
     else if (/^cavo[1-4]$/.test(e)) radio.di(e, tempo);
-    else if (e === 'cata3' || e === 'cata2' || e === 'cata1') comandi.vibra(0.25 * k, 60);
+    else if (e === 'cata3' || e === 'cata2' || e === 'cata1') { comandi.vibra(0.25 * k, 60); if (e === 'cata1' && !killcam.attiva() && !filmati.attivo()) cineLancio.avvia(partita, tempo); }
     else if (e === 'catapulta') { radio.di('catapulta', tempo); scena.scuoti(k * 0.3, 0.6); comandi.vibra(0.6 * k, 200); }
     else if (e === 'riserva' || e === 'secco' || e === 'munizioni' || e === 'winchester') radio.di(e, tempo);   // (35) il carburante: torna a Midway
     // (B2) i gregari: la radio risponde agli ordini (subito, vedi priorità 0 in radio.js) e racconta come vanno; i loro

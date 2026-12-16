@@ -212,6 +212,8 @@ export default {
   'flak bursts and hits': 'esplosioni di flak e colpi',
   'Reduced': 'Ridotta',
   'Kill cam': 'Ripresa abbattimenti',
+  'Catapult shot cam': 'Ripresa del lancio',
+  'a short film-style shot of the launch from the deck, then back to your view': 'una breve ripresa da film del lancio dal ponte, poi si torna alla tua vista',
   'slow motion when you shoot down or sink something; tap or Enter skips it': 'rallentatore quando abbatti o affondi qualcosa; tocca o premi Enter per saltarla',
   'On': 'Accesa',
   'Operation films': 'Filmati operazione',

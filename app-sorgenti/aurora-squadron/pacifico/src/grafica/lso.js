@@ -27,6 +27,8 @@ function disco() {
   return t;
 }
 
+// (16/12) l'unico materiale dei due segnalatori: di notte prende una luce propria (emissive, vedi aggiorna), così le figure si leggono
+const matLum = materialeUomini();
 export function creaLso(scena, terreno) {
   const pista = terreno.piste.find(p => p.ponte);
   if (!pista) return { aggiorna() {} };
@@ -78,11 +80,13 @@ export function creaLso(scena, terreno) {
   const uomo = new THREE.Group(); uomo.position.set(-4.2, 0.2, 0); lente.add(uomo);
   // (16/12) un uomo vero (grafica/uomo.js) in giacca gialla e elmo giallo, senza le braccia: quelle sono due perni alla spalla che
   // girano con rotation.z (0 = orizzontali), ognuna con la sua paletta in mano
-  uomo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], braccia: [false, false] }), materialeUomini()));
+  uomo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], braccia: [false, false] }), matLum));
+  // il faro della piattaforma: un grande alone caldo dietro la figura (di notte)
+  const alonePiatt = new THREE.Sprite(new THREE.SpriteMaterial({ map: disco(), color: 0xffd9a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); alonePiatt.position.set(-4.2, 1.5, -0.6); alonePiatt.scale.set(5.5, 5.5, 1); alonePiatt.visible = false; lente.add(alonePiatt);
   const aloniPalette = [];
   const braccia = [-1, 1].map(lato => {
     const perno = new THREE.Group(); perno.position.set(lato * 0.26, 1.385, 0);
-    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09], lato), materialeUomini()));
+    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09], lato), matLum));
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.04), paletta); p.position.set(lato * 0.78, 0, -0.06); perno.add(p);
     // (16/12) di notte le palette sono luminose (il segnalatore le tiene accese: arancio acceso e un alone), spente di giorno
     const al = new THREE.Sprite(new THREE.SpriteMaterial({ map: disco(), color: 0xff8a30, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); al.position.set(lato * 0.78, 0, -0.1); al.scale.set(1.4, 1.4, 1); al.visible = false; perno.add(al); aloniPalette.push(al);
@@ -155,9 +159,9 @@ export function creaLso(scena, terreno) {
   // e braccio puntato verso prua (via!). Guarda verso -Z del suo gruppo; chi lo usa lo gira lungo la corsa
   function creaSegnalatoreLancio() {
     const gr = new THREE.Group(), corpo = new THREE.Group(); gr.add(corpo); gr.visible = false;
-    corpo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], occhialoni: true, braccia: [true, false] }), materialeUomini()));
+    corpo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], occhialoni: true, braccia: [true, false] }), matLum));
     const perno = new THREE.Group(); perno.position.set(0.26, 1.385, 0); corpo.add(perno);
-    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09]), materialeUomini()));
+    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09]), matLum));
     // (16/12) di notte: la bacchetta luminosa in mano (un tubo giallo acceso e il suo alone), spenta di giorno
     const bacchetta = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 6), new THREE.MeshBasicMaterial({ color: 0xffe060 })); bacchetta.position.set(0, -0.78, 0); perno.add(bacchetta);
     const alone = new THREE.Sprite(new THREE.SpriteMaterial({ map: disco(), color: 0xffd040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); alone.position.set(0, -0.95, 0); alone.scale.set(1.1, 1.1, 1); perno.add(alone);
@@ -228,6 +232,8 @@ export function creaLso(scena, terreno) {
       const forza = Math.min(1, Math.max(0, (buio - 0.45) / 0.35));
       luciVicine.visible = luciLontane.visible = forza > 0;
       luciVicine.material.opacity = forza; luciLontane.material.opacity = forza * 0.85;
+      matLum.emissive.setRGB(0.55 * forza, 0.42 * forza, 0.22 * forza);   // la luce sulle figure dei segnalatori
+      alonePiatt.visible = forza > 0; alonePiatt.material.opacity = 0.55 * forza;
       paletta.color.setHex(forza > 0 ? 0xffb060 : 0xe8541c); paletta.emissive.setHex(forza > 0 ? 0xff7a20 : 0x000000); paletta.emissiveIntensity = forza;
       for (const al of aloniPalette) { al.visible = forza > 0; al.material.opacity = forza; const dd = Math.max(1.4, camera.position.distanceTo(v) * 0.02); al.scale.set(dd, dd, 1); }
       sigC.lume(forza); sigN.lume(forza);
