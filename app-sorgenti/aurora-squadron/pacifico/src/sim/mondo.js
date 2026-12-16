@@ -108,17 +108,17 @@ const giraAttorno = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Mat
 // la portaerei va verso ovest, lontano dall'atollo
 export function ventoDi(seme) {
   if ((seme | 0) === 1) return { vx: 4, vz: 0, forza: 4 };
-  const h = k => { const x = Math.sin(((seme | 0) + k) * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const h = k => { const x = sen(((seme | 0) + k) * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const a = (h(1) - 0.5) * (140 * Math.PI / 180), forza = 3 + 6 * h(2);
   return { vx: forza * cos(a), vz: forza * sen(a), forza };
 }
 // (regole 62) le celle di temporale di una missione col cielo da tempesta (`cielo.livello` 3): tre nuclei dentro l'arena,
 // scelti dal seme (posto e raggio 650-1050 m). Dentro e intorno a una cella l'aria è mossa: raffica() dà la spinta.
 export function celleTempesta(seme, arena) {
-  const h = k => { const x = Math.sin(((seme | 0) + 31 * k) * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const h = k => { const x = sen(((seme | 0) + 31 * k) * 78.233) * 43758.5453; return x - Math.floor(x); };
   return [0, 1, 2].map(i => {
     const a = (i / 3 + h(i) * 0.3) * 2 * Math.PI, d = arena.raggio * (0.15 + 0.55 * h(i + 7));
-    return { x: arena.cx + Math.cos(a) * d, z: arena.cz + Math.sin(a) * d, r: 650 + 400 * h(i + 13) };
+    return { x: arena.cx + cos(a) * d, z: arena.cz + sen(a) * d, r: 650 + 400 * h(i + 13) };
   });
 }
 // la spinta dell'aria al passo `n` nel punto (x, z): k 0..1 (quanto si è dentro una cella), poi velocità m/s di raffica
@@ -127,14 +127,14 @@ const _raf = { k: 0, vx: 0, vy: 0, vz: 0 };
 export function raffica(celle, x, z, n) {
   let k = 0;
   for (const c of celle) {
-    const d = Math.hypot(x - c.x, z - c.z) / c.r, f = d >= 1.6 ? 0 : d <= 0.5 ? 1 : (1.6 - d) / 1.1;
+    const d = Math.sqrt((x - c.x) ** 2 + (z - c.z) ** 2) / c.r, f = d >= 1.6 ? 0 : d <= 0.5 ? 1 : (1.6 - d) / 1.1;
     if (f > k) k = f;
   }
   k = k * k * (3 - 2 * k);
   const t = n / 60;
   _raf.k = k;
-  _raf.vy = k * (5.5 * Math.sin(t * 0.55) + 3 * Math.sin(t * 1.9 + 1.3) + 1.5 * Math.sin(t * 5.3));
-  _raf.vx = k * 2.4 * Math.sin(t * 1.3 + 1); _raf.vz = k * 2.4 * Math.sin(t * 1.1 + 2);
+  _raf.vy = k * (5.5 * sen(t * 0.55) + 3 * sen(t * 1.9 + 1.3) + 1.5 * sen(t * 5.3));
+  _raf.vx = k * 2.4 * sen(t * 1.3 + 1); _raf.vz = k * 2.4 * sen(t * 1.1 + 2);
   return _raf;
 }
 export function posaPortaerei(nv, m) {
@@ -151,17 +151,17 @@ export function posaPortaerei(nv, m) {
 export function avanzaNave(nv, vento, g, dt) {
   // il giro controvento parte presto (da 10 km, sotto i 1500 m): a 1,7°/s una virata di 150° dura 90 s, un aereo a 60 m/s ne fa 5,4 km;
   // in finale (entro 4 km) la nave tiene la rotta qualunque cosa faccia il giro attorno a casa
-  const dG = Math.hypot(g.x - nv.x, g.z - nv.z), vicino = dG < 10000 && g.y < PORTAEREI.quota + 1500;
+  const dG = Math.sqrt((g.x - nv.x) ** 2 + (g.z - nv.z) ** 2), vicino = dG < 10000 && g.y < PORTAEREI.quota + 1500;
   if (vicino) nv.tieni = TIENI_VENTO; else if (nv.tieni > 0) nv.tieni--;
-  const rx = nv.x - CASA.x, rz = nv.z - CASA.z, dCasa = Math.hypot(rx, rz);
+  const rx = nv.x - CASA.x, rz = nv.z - CASA.z, dCasa = Math.sqrt(rx ** 2 + rz ** 2);
   let w;
-  if (nv.tieni > 0 && vento.forza > 0.5 && (dCasa < CASA.raggio + 1500 || dG < 4000)) w = giraAttorno(Math.atan2(vento.vx, vento.vz) - nv.psi) / dt;
+  if (nv.tieni > 0 && vento.forza > 0.5 && (dCasa < CASA.raggio + 1500 || dG < 4000)) w = giraAttorno(atan2(vento.vx, vento.vz) - nv.psi) / dt;
   else {
     // la pista circolare attorno al punto di casa: rotta voluta = la tangente (in senso orario visto dall'alto), piegata verso
     // l'interno se la nave è più fuori del raggio e verso l'esterno se è più dentro; la virata segue con un anticipo (il giro di regime)
-    const th = Math.atan2(rz, rx), beta = Math.max(-1, Math.min(1, (dCasa - CASA.raggio) / 500)) * 0.8;
+    const th = atan2(rz, rx), beta = Math.max(-1, Math.min(1, (dCasa - CASA.raggio) / 500)) * 0.8;
     const fx = -sen(th) * cos(beta) - cos(th) * sen(beta), fz = cos(th) * cos(beta) - sen(th) * sen(beta);
-    w = -OMEGA_GIRO + 0.2 * giraAttorno(Math.atan2(-fx, -fz) - nv.psi);
+    w = -OMEGA_GIRO + 0.2 * giraAttorno(atan2(-fx, -fz) - nv.psi);
   }
   w = Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, w));
   nv.w = w; nv.psi += w * dt; nv.t += dt; nv.mare = Math.min(1, vento.forza / 10);
