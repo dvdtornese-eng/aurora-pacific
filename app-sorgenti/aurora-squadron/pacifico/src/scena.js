@@ -36,6 +36,7 @@ import { creaOrdigni } from './grafica/ordigni.js';
 import { creaRullaggio } from './grafica/rullaggio.js';
 import { creaLso } from './grafica/lso.js';
 import { creaForiAereo, creaOlio } from './grafica/danni-aereo.js';
+import { creaParacadute } from './grafica/paracadute.js';
 import { creaRottami } from './grafica/rottami.js';
 import { creaFx } from './grafica/fx/effekseer.js';
 import { insegui, kEsatta } from './insegui.js';
@@ -173,7 +174,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 26000);
 
   // luci: sole del mattino e luce diffusa del cielo
-  const BAGLIORE = new THREE.Color('#ff9a45');
+  const BAGLIORE = new THREE.Color('#ff9a45'), puntoCaldo = new THREE.Vector3(), LATTE = new THREE.Color('#d9dde2');
   const luceCielo = new THREE.HemisphereLight('#dcecf7', '#8a8a6a', 1.25);
   scena.add(luceCielo);
   const sole = new THREE.DirectionalLight(COL.sole, 2.6);
@@ -662,6 +663,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   }
   // (16/12) i fori sulla lamiera del proprio aereo e l'olio sul parabrezza (grafica/danni-aereo.js)
   const foriMiei = creaForiAereo(aereo.gruppo);
+  const paracadute = creaParacadute(scena);   // (16/12) il pilota lanciato dall'aereo perso
   const olioTela = document.getElementById('olio'), olio = olioTela ? creaOlio(olioTela) : null;
   const rullaggio = creaRullaggio(effetti, scena);   // (16/12, regole 32) l'aereo a terra: assetto, fumo e segni delle gomme
   const lso = creaLso(scena, partita.terreno);       // (16/12, regole 36) i cavi, la palla e il segnalatore del ponte della portaerei
@@ -1123,6 +1125,15 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       camera.lookAt(tmp.mira.copy(p).addScaledVector(F, vicina.mira).addScaledVector(Uv, -bassa));
     }
 
+    // (16/12) il pilota si è lanciato: la camera gli gira attorno (si vede il paracadute aprirsi), l'aereo non c'è più
+    if (s.salto && fermo && !cine.attiva) {
+      const z = s.salto, ang = (s.passo - z.t0) / 60 * 0.3 + 0.6, dist = z.aperto ? 24 : 16;
+      const qy = Math.max(z.y + 4, quotaSolida(s.terreno, z.x + Math.sin(ang) * dist, z.z + Math.cos(ang) * dist) + 3);
+      camera.position.set(z.x + Math.sin(ang) * dist, qy, z.z + Math.cos(ang) * dist);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(z.x, z.y + (z.aperto ? 3 : 0.5), z.z);
+      cam.pronta = false;   // alla rinascita la camera di dietro riparte da capo
+    }
     // scossa: ai colpi subiti e agli scoppi vicini uno scossone che cala. (5/12) Niente più tremolio mentre si spara,
     // in nessuna visuale: la camera trema solo per la contraerea e i colpi presi (Davide). Visto da dietro anche quelli
     // non spostano la camera in mezzo al mondo: la girano attorno all'aereo fermo (vibraAereo, scossaScoppio)
@@ -1312,6 +1323,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       }
     }
     condensaGiocatore(tempo, fermo);
+    paracadute.aggiorna(s.salto, s.passo, fermo && !cine.attiva, dt);
     // (16/12) danni del proprio aereo: fori (solo dove l'aereo si vede), olio sul parabrezza (solo dalla cabina)
     if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0); }   // l'olio è sul parabrezza: solo dalla cabina
     if (s.vento) { VENTO_ARIA.x = s.vento.vx; VENTO_ARIA.z = s.vento.vz; }
@@ -1338,10 +1350,30 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       nebbiaNube += (Math.min(0.85, dentro * 1.6) - nebbiaNube) * (1 - Math.exp(-dt * 6));
       const o = nebbiaNube < 0.01 ? '0' : nebbiaNube.toFixed(2);
       if (o !== ultimaNube) { nube.style.opacity = o; ultimaNube = o; }
+      // (16/12) dentro la nuvola anche il mondo si fa latte: la nebbia si infittisce e vira al bianco-grigio (il meteo la
+      // riscrive a ogni fotogramma, quindi si somma qui e non si accumula). Il mare e le isole sotto spariscono nel bianco
+      if (nebbiaNube > 0.02) {
+        scena.fog.density = comuni.nebbiaDens.value = scena.fog.density + nebbiaNube * 0.004;
+        scena.fog.color.lerp(LATTE, nebbiaNube * 0.8); foschia.lerp(LATTE, nebbiaNube * 0.8);
+      }
     }
 
     // in risparmio l'ombra si ridisegna a fotogrammi alterni (ogni tre al livello più basso)
     if (q.ombre && risparmio) renderer.shadowMap.needsUpdate = contaOmbra++ % (risparmio >= 3 ? 3 : 2) === 0;
+    if (schermo && schermo.calore) {   // l'aria che trema sopra fuochi e scoppi vicini (max 4, i più vicini davanti alla camera)
+      const lista = [];
+      if (!cine.attiva) for (const c of effetti.caldi) {
+        if (lista.length >= 4) break;
+        puntoCaldo.set(c.x, c.y, c.z).sub(camera.position);
+        const dist = puntoCaldo.length();
+        if (dist > 450 || dist < 5) continue;
+        puntoCaldo.set(c.x, c.y, c.z).project(camera);
+        if (puntoCaldo.z > 1 || Math.abs(puntoCaldo.x) > 1.3 || Math.abs(puntoCaldo.y) > 1.3) continue;
+        const r = Math.min(0.5, c.r / (dist * Math.tan(camera.fov * Math.PI / 360) * 2));
+        lista.push({ x: puntoCaldo.x * 0.5 + 0.5, y: puntoCaldo.y * 0.5 + 0.5, r, f: Math.min(1, 1.2 - c.t / c.vita) * Math.min(1, 150 / dist) });
+      }
+      schermo.calore(lista);
+    }
     if (schermo) schermo.disegna(dt); else renderer.render(scena, camera);
     // (16/12 sera) i segni 3D della scuola di volo, sopra l'immagine finita (scuola-segni.js)
     if (datiSegni) {

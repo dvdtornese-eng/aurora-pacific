@@ -43,6 +43,10 @@ const FRASI = {
     ['RED THREE', 'Look at her go! That ship is finished.'],
     ['MIDWAY', 'Observers report a ship sinking. Fine work.'],
     ['RED TWO', 'She\'s rolling over! Look at that smoke!']],
+  sommergibile: [
+    ['RED TWO', 'Oil and bubbles! The sub is going down.'],
+    ['MIDWAY', 'Confirmed: submarine sunk. Good hunting.'],
+    ['RED THREE', 'Got her! Nothing left but a slick.']],
   bomba: [
     ['MIDWAY', 'Hits on Eastern Island! Get those bombers!'],
     ['MIDWAY', 'Bombs on the runway! Hangar two is burning!'],
@@ -140,6 +144,12 @@ const FRASI = {
   gregarioAvvista: [['RED TWO', 'Bandit in sight, Leader! Going in.'], ['RED THREE', 'Contact! Zero, closing. I\'ll take him.']],
   gregarioAbbattuto: [['RED TWO', 'I\'m hit! Going down, Leader!'], ['RED THREE', 'Mayday, Mayday! I\'m hit bad!']],
   abbattutoIo: [['RED TWO', 'Red Leader is hit! Bail out, bail out!']],
+  // (16/12) fuoco al motore e lancio col paracadute
+  fuoco: [['RED TWO', 'Fire in your engine, Leader! Nose down, dive it out!'], ['RED THREE', 'You\'re burning, Leader! Dive! Dive!']],
+  fuocoSpento: [['RED TWO', 'Fire\'s out! Nice flying, Leader.']],
+  salto: [['RED TWO', 'Chute! I see a chute! Red Leader is out!']],
+  salvoMare: [['MIDWAY', 'Rescue boat on the way. We\'ll pick him up, hold tight, Red Leader.']],
+  salvoTerra: [['MIDWAY', 'Red Leader is down safe. Ground crew is bringing him back.']],
   // (16/12, N9) prima erano scritte a schermo: ora le dice la radio. Le urgenti sono di priorità 0 (saltano il passo)
   schianto: [['MIDWAY', 'Red Leader is down! Crash crew, go go go!']],
   suolo: [['MIDWAY', 'Pull up, Red Leader! Pull up!'], ['RED TWO', 'Leader, the water! Pull up!']],
@@ -207,7 +217,7 @@ const FRASI = {
     ['MIDWAY', 'All stations, keep radio chatter short.']],
 };
 // la priorità di ogni tipo (quelli non elencati sono 1: obiettivi e pericoli)
-const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, guasto1: 0, guasto2: 0, guastoCarrello: 0, barricata: 0, barricataSfondata: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, zeroAiuto: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
+const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, guasto1: 0, guasto2: 0, guastoCarrello: 0, barricata: 0, barricataSfondata: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, fuoco: 0, fuocoSpento: 0, salto: 0, salvoMare: 0, salvoTerra: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, zeroAiuto: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
 // dopo una frase di questo tipo, per quanti secondi non se ne ripete un'altra uguale
 const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, guastoCarrello: 15, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, zeroCoppia: 40, zeroAiuto: 25, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
 const PASSO = 8;          // secondi tra due righe, al minimo
@@ -221,11 +231,13 @@ const BATTUTA_URGENTE = 0.012;   // le frasi urgenti (priorità 0) si battono al
 const ABBATTUTI_OGNI = 3; // degli abbattimenti la radio ne commenta uno su tre
 
 import { veste } from './lato.js';
+import { FRASI_GIAP } from './radio-giap.js';
 import { t as tradotto } from './lingua.js';
 
 export function creaRadio(el, suoni, segnala = () => {}) {
   const ultimo = {}, giro = {}, dette = [], righe = [];
   let notte = false, pioggia = false, aperta = false, giap = false;   // (51) giap: il giocatore è dalla parte del Giappone
+  let dillo = null;   // (regole 66) la radio parlata: voce-radio.js, opzionale
   let coda = null, ultimaRiga = -1e9, ultimoPericolo = -1e9, prossimaChiacchiera = 75, abbattuti = 0;
   const ridotto = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -238,7 +250,7 @@ export function creaRadio(el, suoni, segnala = () => {}) {
 
   // tipo: una chiave di FRASI; dove (facoltativo): { x, y, z, testo, amico } il luogo di cui parla la frase
   function di(tipo, tempo, dove = null) {
-    const l = FRASI[tipo];
+    const l = (giap && FRASI_GIAP[tipo]) || FRASI[tipo];   // (regole 64) dalla parte del Giappone le frasi sono della Marina imperiale
     if (!l || (scuola && !NELLA_SCUOLA.has(tipo))) return;
     if (tipo === 'abbattuto' && ++abbattuti % ABBATTUTI_OGNI !== 1) return;   // il primo, il quarto, il settimo...
     if (tempo - (ultimo[tipo] ?? -1e9) < (PAUSA[tipo] ?? 0)) return;
@@ -276,6 +288,7 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     while (righe.length > RIGHE) righe.shift().p.remove();
     ultimaRiga = tempo; dette.push(tempo);
     suoni.radio?.({ nemico: !!nemico, urgente: pri === 0, durata: Math.min(6, cosa.length * (pri === 0 ? BATTUTA_URGENTE : BATTUTA)) });
+    if (dillo) dillo(cosa, { giap, nemico: !!nemico, urgente: pri === 0 });
   }
 
   // a ogni fotogramma
@@ -310,10 +323,11 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     coda = null; ultimaRiga = -1e9; ultimoPericolo = -1e9; dette.length = 0; abbattuti = 0; aperta = false;
     for (const r of righe) r.p.remove();
     righe.length = 0; el.hidden = true;
+    if (dillo) dillo(null);
   }
   // per le prove e le foto (window.__volo.radio): riempie la chat subito, senza la coda né i limiti di passo e di minuto
   function prova(elenco, tempo) {
     for (const [chi, cosa, nemico] of elenco) mostra({ chi, cosa, nemico, pri: 1 }, tempo);
   }
-  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
+  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, voce: f => { dillo = f; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
 }

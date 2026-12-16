@@ -200,6 +200,7 @@ export default {
   // ---- scuola di volo e sopravvivenza ----
   "You have earned your wings. Fly the school again whenever you like.": "Hai guadagnato le ali. Rivola la scuola quando vuoi.",
   "New here? One short flight teaches you everything: steering, speed, evasive moves, guns, your wingmen and landing. Big arrows and rings on the screen show you what to do and turn green when you do it, and a voice on the radio explains. Nothing is saved to your pilot record.": "Sei nuovo? Un breve volo ti insegna tutto: virare, velocità, manovre evasive, mitragliatrici, i tuoi gregari e l'atterraggio. Grandi frecce e anelli sullo schermo ti mostrano cosa fare e diventano verdi quando ci riesci, e una voce alla radio ti spiega. Niente si salva nel libretto pilota.",
+  "New here? A short flight teaches steering, guns and landing, with arrows on screen and a voice on the radio. Nothing is saved to your record.": "Sei nuovo? Un breve volo insegna a virare, sparare e atterrare, con frecce sullo schermo e una voce alla radio. Niente si salva nel libretto.",
   "One short flight teaches you everything. Big arrows and rings on the screen turn green when you do it right, and a voice on the radio explains. Nothing is saved to your pilot record.": "Un breve volo ti insegna tutto. Grandi frecce e anelli sullo schermo diventano verdi quando fai bene, e una voce alla radio ti spiega. Niente si salva nel libretto pilota.",
   "FLY IT AGAIN": "RIVOLA",
   "START": "INIZIA",
@@ -297,8 +298,8 @@ export default {
 
   // ---- main.js: messaggi, pausa, fine volo, avvisi ----
   "June 1942, over the Midway lagoon. You start high, at {}: a few Zeros at a time come for you, no bombers, no flak. Shoot down every wave; nobody fires for the first 7 seconds. Fly past the dashed ring on the map and your plane turns back by itself. The red arrow points to the closest Zero, and the red diamond fills in when your aim is right. EVADE (or a double tap on the right) gets you out of their fire for a moment.": "Giugno 1942, sulla laguna di Midway. Parti in alto, a {}: pochi Zero alla volta ti vengono incontro, niente bombardieri, niente flak. Abbatti ogni ondata; nei primi 7 secondi nessuno spara. Supera l'anello tratteggiato sulla mappa e il tuo aereo torna indietro da solo. La freccia rossa indica lo Zero più vicino, e il rombo rosso si riempie quando la mira è giusta. EVADE (o un doppio tocco a destra) ti toglie dal loro fuoco per un attimo.",
-  "You start right off their coast,": "Parti proprio davanti alla loro costa,",
-  "You start at {}, right off their coast,": "Parti a {}, proprio davanti alla loro costa,",
+  "You start right off their coast": "Parti proprio davanti alla loro costa",
+  "You start at {}, right off their coast": "Parti a {}, proprio davanti alla loro costa",
   "This device could not start 3D graphics (WebGL). The classic game still works.": "Questo dispositivo non riesce ad avviare la grafica 3D (WebGL). Il gioco classico funziona lo stesso.",
   "NO DATA": "NESSUN DATO",
   "SAVED": "SALVATO",

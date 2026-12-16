@@ -17,6 +17,7 @@ import { creaScala, REGOLE_SCALA } from './scala.js';
 import { creaComandi } from './comandi.js';
 import { creaHud } from './hud.js';
 import { creaRadio } from './radio.js';
+import { creaVoceRadio } from './voce-radio.js';
 import { giapponese, veste } from './lato.js';
 import { creaKillCam } from './killcam.js';
 import { creaReplayCam } from './replay-cam.js';
@@ -24,6 +25,7 @@ import * as preferiti from './preferiti.js';
 import { creaFoto } from './foto.js';
 import { creaClip, clipPossibile } from './clip.js';
 import { creaFilmati } from './filmati.js';
+import { creaConsigli } from './consigli.js';
 import { creaCinegiornale, ricorda as ricordaVolo, voli as voliOperazione, rigaVoce } from './cinegiornale.js';
 import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from './registro.js';
 import { creaSuoni } from './suoni.js';
@@ -110,12 +112,11 @@ const INTRO = {
   dogfight: `June 1942, over the Midway lagoon. You start high, at ${metri(ARENA.quota)}: a few Zeros at a time come for you, no bombers, no flak. Shoot down every wave; nobody fires for the first 7 seconds. Fly past the dashed ring on the map and your plane turns back by itself. The red arrow points to the closest Zero, and the red diamond fills in when your aim is right. EVADE (or a double tap on the right) gets you out of their fire for a moment.`,
   // il testo di index.html (OPEN BATTLE, il volo libero di prima) con la quota di partenza vera della simulazione
   esplora: $('intro').textContent.replace('You start right off their coast,', `You start at ${metri(REGOLE.quotaPartenza)}, right off their coast,`)
-    .replace(tx('You start right off their coast,'), tx(`You start at ${metri(REGOLE.quotaPartenza)}, right off their coast,`)),   // (16/12) se l'HTML è già in italiano
+    .replace(tx('You start right off their coast'), tx(`You start at ${metri(REGOLE.quotaPartenza)}, right off their coast`)),   // (16/12) se l'HTML è già in italiano
 };
 // il menu (4/12): fogli, hangar, libretto del pilota, carte e radar, navigazione con tastiera e gamepad (menu.js).
 // START del gamepad: in volo la pausa, in pausa riprende, nel menu e a fine volo parte; B senza foglio aperto: in pausa
 // riprende. Chi usa il gamepad nel menu vola col gamepad: niente attesa del clic del mouse
-collegaLingua(() => modo);
 const menu = creaMenu({
   modo: () => modo,
   soloDogfight,   // sul telefono si vola solo in Dogfight (le scritte per chi non ha l'account lo dicono)
@@ -159,7 +160,7 @@ mostraModalita();
 // ---- comandi ----
 const comandi = creaComandi({
   superficie: $('superficie'), stick: $('stick'), pomello: $('pomello'),
-  tasti: { FUOCO: $('t-fuoco'), TURBO: $('t-turbo'), FRENO: $('t-freno') }, manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'),
+  tasti: { FUOCO: $('t-fuoco'), TURBO: $('t-turbo'), FRENO: $('t-freno') }, manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'), salta: $('t-salta'),
   armi: { bomba: $('t-bomba'), grappolo: $('t-grappolo'), razzi: $('t-razzi') },
 });
 const opz = comandi.stato.opzioni;
@@ -338,7 +339,16 @@ audio.volumeRadio(volRadio / 100);
 $('o-radio').addEventListener('input', e => {
   volRadio = Number(e.target.value); scriviPref({ ...leggiPref(), radio: volRadio });
   audio.volumeRadio(volRadio / 100); audio.radio({ durata: 0.6 });
+  voceRadio.volume(volRadio / 100);
 });
+// (regole 66) la radio parlata, opzionale e spenta di default: SETTINGS → AUDIO → Radio voice. Segue il volume radio.
+const voceRadio = creaVoceRadio();
+{
+  const cas = $('o-radio-voce');
+  if (!voceRadio.disponibile) cas.closest('label').hidden = true;   // browser senza voci
+  cas.checked = !!pref.voceRadio; voceRadio.accendi(cas.checked); voceRadio.volume(volRadio / 100);
+  cas.addEventListener('change', () => { scriviPref({ ...leggiPref(), voceRadio: cas.checked }); voceRadio.accendi(cas.checked); });
+}
 // (9/12) il volume generale (Davide, «MASTER PROMPT»: master, musica, effetti): tutto quello che il gioco suona
 let volGenerale = Number.isFinite(pref.generale) ? pref.generale : 100;
 $('o-generale').value = volGenerale;
@@ -419,6 +429,7 @@ document.addEventListener('pacifico:replay', e => {
   menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; nuovoVolo(x.reg);
 });
 const radio = creaRadio($('radio'), audio, (x, y, z, amico, testo, durata) => strumenti.segnala(x, y, z, amico, testo, durata));
+radio.voce((testo, o) => (testo ? voceRadio.dillo(testo, o) : voceRadio.ferma()));
 // il cielo del menu (si tiene anche quando nel menu si cambia modalità)
 const semeMenu = nuovoSemeMeteo();
 scena.impostaMeteo(semeMenu, cieloMenu());
@@ -583,6 +594,7 @@ function aggiornaIndietro() {
 }
 
 let modo = 'menu';              // 'menu' | 'volo' | 'pausa' | 'fine'
+collegaLingua(() => modo);   // (16/12) la scelta della lingua nelle impostazioni (bloccata in volo e in pausa)
 // in pausa e alla fine si disegnano solo un paio di fotogrammi (all'ingresso, dopo un cambio di misura o il ritorno
 // alla scheda), poi la scena resta ferma: il telefono non scalda per un'immagine immobile
 let ridisegna = 2;
@@ -1239,6 +1251,9 @@ document.addEventListener('pacifico:clip', e => {
   const x = preferiti.elenco().find(q => q.id === e.detail.id); if (!x || preferiti.vecchio(x)) return;
   montaClip(x.reg);
 });
+// (16/12) i consigli del primo volo (consigli.js)
+const consigli = creaConsigli({ el: $('consiglio'), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
+  visti: () => leggiPref().consigliVisti || [], ricorda: id => { const p = leggiPref(); scriviPref({ ...p, consigliVisti: [...new Set([...(p.consigliVisti || []), id])] }); } });
 // ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): schede di titolo e, per ogni missione ricordata, il suo montaggio
 const cg = creaCinegiornale({ radice: $('cinegiornale') });
 function vuoleCinegiornale(s) {
@@ -1557,6 +1572,9 @@ function ciclo(ora) {
     }
   } else aggiornaAttesa();
   consumaEventi();
+  // (16/12) i consigli del primo volo: solo nel volo vero, uno alla volta, finché non c'è il primo abbattimento
+  if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva() && !cg.attivo());
+  else consigli.nascondi();
   if (lezioneFinitaAl >= 0 && tempo >= lezioneFinitaAl && modo === 'volo' && !epilogo) seguiLezione();
   const a = modo === 'volo' ? accumulo / PASSO : 1;
   const fermo = modo === 'pausa' || modo === 'fine';
@@ -1759,6 +1777,17 @@ function consumaEventi() {
     else if (e === 'razzi') { if (!reg) suoni.razzi(); comandi.vibra(0.35 * k, 50); radio.di('razzi', tempo); }
     else if (e === 'grappoloAperto') radio.di('grappoloAperto', tempo);
     else if (e === 'scoppio') { if (!reg) suoni.esplosione(0.5); if (colpoNostro) radio.di('colpoNostro', tempo); }
+    // (16/12) fuoco al motore, lancio col paracadute, recupero (sim/emergenza.js)
+    else if (e === 'fuoco') { radio.di('fuoco', tempo); messaggio('ENGINE FIRE! DIVE TO PUT IT OUT, OR BAIL OUT (J)', 4); comandi.vibra(0.8, 200); scena.scuoti(k * 0.5); }
+    else if (e === 'fuocoSpento') { radio.di('fuocoSpento', tempo); messaggio('FIRE OUT', 2.5); }
+    else if (e === 'saltoBasso') messaggio('TOO LOW TO BAIL OUT', 2.5);
+    else if (e === 'salto') {
+      radio.di('salto', tempo); comandi.vibra(0.7, 150);
+      const p = partita.pos; scena.rottami().prova('aereo', p[0], p[1], p[2], partita); if (!reg) suoni.esplosione(0.6);
+    }
+    else if (e === 'paracadute') { messaggio('CHUTE OPEN', 2); if (!reg) suoni.sgancio(); }
+    else if (e === 'salvoMare') { radio.di('salvoMare', tempo); messaggio('PICKED UP AT SEA', 3); }
+    else if (e === 'salvoTerra') { radio.di('salvoTerra', tempo); messaggio('SAFE ON THE GROUND', 3); }
     else if (e === 'abbattutoIo') { if (!reg) suoni.schianto(); scena.scuoti(k); comandi.vibra(1, 500); }
     else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); }   // (D3) l'asso della missione parla alla radio
     else if (e === 'zeroCoppia' || e === 'zeroAiuto') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
@@ -1773,6 +1802,7 @@ function consumaEventi() {
     else if (e === 'naveColpita') { if (!reg) suoni.esplosione(0.45); scena.scuoti(k * 0.2, 0.4); radio.di('naveColpita', tempo); }
     else if (e === 'naveAffondata') { radio.di('naveAffondata', tempo); comandi.vibra(0.7 * k, 200); }
     else if (e === 'cacciatori') { radio.di('cacciatori', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.cacciatore), tx('ZEROS'))); }
+    else if (e === 'sommergibile') { let m = null; for (const q of partita.sommergibili || []) if (!q.vivo && (!m || q.affondataAl > m.affondataAl)) m = q; radio.di(e, tempo, m && { x: m.x, y: 5, z: m.z, testo: tx('SUB SUNK') }); }
     else if (e === 'affondata' || e === 'affondataPortaerei') { const n = naveVicina(partita, false); radio.di(e, tempo, n && { x: n.x, y: 10, z: n.z, testo: tx('SINKING') }); }
     else if (e === 'contrattacco') radio.di('contrattacco', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.contro), 'B-17'));
     else if (e === 'sorvolo') radio.di('sorvolo', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.sorvolo), 'B-17'));
@@ -1812,7 +1842,7 @@ function consumaEventi() {
 }
 
 // ---- HUD ----
-const hud = { m1: $('h-m1'), m1n: $('h-m1-n'), m2: $('h-m2'), m2n: $('h-m2-n'), zeri: $('h-zeri'), terra: $('h-terra'), salute: $('h-salute'), saluteBox: $('salute'), colpito: $('colpito'), messaggio: $('messaggio'), tempo: $('h-tempo'), debug: $('debug'), manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'), armi: $('armi'), carico: $('carico'), cb: $('h-cb'), cg: $('h-cg'), cr: $('h-cr'), tb: $('t-bomba'), tg: $('t-grappolo'), tr: $('t-razzi'), fuel: $('carburante'), fuelB: $('h-fuel'), fuelN: $('h-fuel-n'), ammo: $('h-ammo'), ammoN: $('h-ammo-n'), tacche: [...document.querySelectorAll('#armi .tacche i')] };
+const hud = { m1: $('h-m1'), m1n: $('h-m1-n'), m2: $('h-m2'), m2n: $('h-m2-n'), zeri: $('h-zeri'), terra: $('h-terra'), salute: $('h-salute'), saluteBox: $('salute'), colpito: $('colpito'), messaggio: $('messaggio'), tempo: $('h-tempo'), debug: $('debug'), manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'), salta: $('t-salta'), armi: $('armi'), carico: $('carico'), cb: $('h-cb'), cg: $('h-cg'), cr: $('h-cr'), tb: $('t-bomba'), tg: $('t-grappolo'), tr: $('t-razzi'), fuel: $('carburante'), fuelB: $('h-fuel'), fuelN: $('h-fuel-n'), ammo: $('h-ammo'), ammoN: $('h-ammo-n'), tacche: [...document.querySelectorAll('#armi .tacche i')] };
 const scritti = {};
 const scrivi = (k, v) => { if (scritti[k] !== v) { scritti[k] = v; hud[k].textContent = v; } };
 let pericoloVisto = '', fps = 60, colpitoOra = -10, messaggioFino = 0, ultimaVibra = 0;
@@ -1853,6 +1883,9 @@ function aggiornaHud() {
   if (scritti.gear !== gear) { scritti.gear = gear; hud.carrello.hidden = !gear; }
   const giu = !!s.carrello;
   if (scritti.giu !== giu) { scritti.giu = giu; hud.carrello.classList.toggle('giu', giu); }
+  // (16/12) pulsante BAIL OUT: solo col motore in fiamme o con la salute quasi finita, in volo
+  const emerg = !!((s.fuoco || s.salute < 15) && !s.rulla && s.passo >= s.fermoFino && !s.salto);
+  if (scritti.emerg !== emerg) { scritti.emerg = emerg; hud.salta.hidden = !emerg; }
   // pulsante degli ordini ai gregari: c'è solo se ne restano in volo; dice l'ordine che hanno adesso (si preme per il prossimo)
   const gregari = !!s.gregariVivi;
   if (scritti.gregari !== gregari) { scritti.gregari = gregari; hud.ordini.hidden = !gregari; }
@@ -1986,7 +2019,7 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = {
+window.__volo = { consigli,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)

@@ -17,6 +17,7 @@ import { liscio, mix, mix3 } from './regia.js';
 export const ORA = 16.6;                 // le 16:36: sole basso (26°) a ovest-nordovest, luce calda ma ancora piena
 export const CIELO = { livello: 0, ora: ORA };
 export const DURATA = 36.0;             // da qui le immagini del trailer sfumano nel menu dal vivo (la musica sfuma con loro)
+export const INIZIO_CORTO = 24.02;      // (16/12) la versione corta del trailer (12 s) parte da qui: la flotta nemica, la contraerea, la picchiata, il titolo
 export const COLPO_MUSICA = 32.57;       // il colpo dell'orchestra: entra il titolo
 export const MUSICA_TRAILER = new URL('../musica/apertura-epic-3.mp3', import.meta.url).href;
 // (10/12) l'arco della musica (moltiplica il suo volume, [istante s, quanto]): ferma fino alla flotta, poi sale lungo

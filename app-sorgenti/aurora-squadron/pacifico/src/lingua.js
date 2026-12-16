@@ -6,42 +6,39 @@
 //     rimette i pezzi, già tradotti se anch'essi sono nel dizionario.
 //   • Le parole nell'HTML e nell'interfaccia si traducono da sole (un osservatore le guarda quando compaiono o cambiano).
 //   • Dove il testo non passa dal DOM (scritte disegnate sul canvas, titoli della finestra) si usa `t('English')`.
-//   • La lingua si sceglie in SETTINGS → FLIGHT → Language; si salva su questo dispositivo e la pagina si ricarica.
-//     Senza scelta si segue la lingua del telefono (italiano se è italiano, altrimenti inglese).
-// Regola per chi scrive testi nuovi: scrivi l'inglese nel codice e aggiungi la riga al dizionario giusto; `?lingua=it` o `?lingua=en`
+//   • Lingue: en (il codice), it, es, fr, de. Si sceglie in SETTINGS → FLIGHT → Language; si salva su questo dispositivo e la pagina
+//     si ricarica. Senza scelta si segue la lingua del telefono (se è una delle nostre, altrimenti inglese).
+// Regola per chi scrive testi nuovi: scrivi l'inglese nel codice e aggiungi la riga al dizionario giusto; `?lingua=it|es|fr|de|en`
 // nell'indirizzo la forza per quella visita (serve alle foto e alle prove). `lingua.mancanti()` elenca le frasi viste senza traduzione.
-import it1 from './lingua/it-interfaccia.js';
-import it2 from './lingua/it-missioni.js';
-import it3 from './lingua/it-radio.js';
-import it4 from './lingua/it-carriera.js';
-import it5 from './lingua/it-scuola.js';
-import it6 from './lingua/it-varie.js';
-import it7 from './lingua/it-menu.js';
-import it8 from './lingua/it-hud.js';
+import { DIZIONARI } from './lingua/dizionari.js';
 
 const CHIAVE = 'pacifico-lingua';
 const ATTRIBUTI = ['title', 'aria-label', 'placeholder', 'alt', 'data-titolo', 'data-breve', 'data-testo', 'data-tip'];
 
+export const LINGUE = ['en', 'it', 'es', 'fr', 'de'];
 function scegli() {
   try {
     const q = new URLSearchParams(location.search).get('lingua');
-    if (q === 'it' || q === 'en') return q;
+    if (LINGUE.includes(q)) return q;
   } catch { /* nessun indirizzo */ }
   try {
     const s = localStorage.getItem(CHIAVE);
-    if (s === 'it' || s === 'en') return s;
+    if (LINGUE.includes(s)) return s;
   } catch { /* memoria privata */ }
-  try { return /^it\b/i.test(navigator.language || '') ? 'it' : 'en'; } catch { return 'en'; }
+  try { const n = (navigator.language || '').slice(0, 2).toLowerCase(); return LINGUE.includes(n) ? n : 'en'; } catch { return 'en'; }
 }
 
 export const LINGUA = scegli();
 export const italiano = LINGUA === 'it';
+const tradotta = LINGUA !== 'en';
+/** Le lettere della rosa dei venti, nell'ordine N E S W (nord, est, sud, ovest). */
+export const ROSA = { en: 'NESW', it: 'NESO', es: 'NESO', fr: 'NESO', de: 'NOSW' }[LINGUA];
 
 // ---- il dizionario: frasi intere e frasi con i buchi ----
 const esatte = new Map();
 const modelli = [];
-const tutti = [it1, it2, it3, it4, it5, it6, it7, it8];
-if (italiano) {
+const tutti = DIZIONARI[LINGUA] || [];
+if (tradotta) {
   for (const d of tutti) {
     for (const [en, it] of Object.entries(d)) {
       if (en.includes('{}')) {
@@ -72,7 +69,7 @@ function cerca(s) {
 
 /** La frase tradotta (o com'è, se non c'è). Tiene gli spazi davanti e dietro. */
 export function tr(s) {
-  if (!italiano || !s || !haLettere.test(s)) return s;
+  if (!tradotta || !s || !haLettere.test(s)) return s;
   const c = cache.get(s);
   if (c !== undefined) return c;
   const t = s.trim();
@@ -117,8 +114,8 @@ function visita(radice) {
 }
 
 function avvia() {
-  document.documentElement.lang = italiano ? 'it' : 'en';
-  if (!italiano) return;
+  document.documentElement.lang = LINGUA;
+  if (!tradotta) return;
   visita(document.documentElement);
   document.title = tr(document.title);
   new MutationObserver(lista => {

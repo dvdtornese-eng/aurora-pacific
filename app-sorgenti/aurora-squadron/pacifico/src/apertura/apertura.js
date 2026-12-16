@@ -26,7 +26,7 @@
 
 import { creaRegia } from './regia.js';
 import { creaFonica } from './fonica.js';
-import { TRAILER, MENU, CARICAMENTO, ORA, MUSICA_TRAILER, DURATA, ARCO_MUSICA, ARCO_MIX } from './copione.js';
+import { TRAILER, MENU, CARICAMENTO, ORA, MUSICA_TRAILER, DURATA, INIZIO_CORTO, ARCO_MUSICA, ARCO_MIX } from './copione.js';
 import { decodifica } from '../suoni.js';
 import { CABINA } from '../grafica/cabine.js';
 import { creaStrumenti } from './strumenti.js';
@@ -136,12 +136,12 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     if (fase !== 'carica') return;
     progresso(1, 'READY');
     if (!vuole || !trailer || !musicaPronta || saltaSubito) { uscita(SFUMA_FINE, true); return; }
-    avviaTrailer();
+    avviaTrailer(true);   // (16/12) all'avvio la versione corta; quella intera si rivede da WATCH INTRO
   }
 
   // ---------------------------------------------------------------- il trailer
 
-  function avviaTrailer() {
+  function avviaTrailer(corto = false) {
     fase = 'trailer'; inizioFase = performance.now();
     corpo.classList.remove('ap-carica', 'ap-entra', 'ap-titolo');
     corpo.classList.add('apertura', 'ap-trailer');
@@ -152,7 +152,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     salta.hidden = prova;
     aereo(true);
     regia.ferma();
-    regia = regie.trailer; t = daProva;
+    regia = regie.trailer; t = daProva || (corto && !prova ? INIZIO_CORTO : 0);   // la musica e gli effetti si agganciano da soli a un istante a metà (fonica: come allo sblocco tardivo)
     regia.avvia(partita());
     // (15/12) le texture e i programmi del trailer alla scheda video adesso, e la sua portaerei se sta arrivando
     // (scena.preparaTrailer): prima salivano col primo fotogramma e coi primi sguardi su isole e navi, a trailer avviato
@@ -482,7 +482,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
       fonica.menu(false);
       el.hidden = false;
       corpo.classList.add('apertura');
-      avviaTrailer();
+      avviaTrailer(false);
     });
   }
 

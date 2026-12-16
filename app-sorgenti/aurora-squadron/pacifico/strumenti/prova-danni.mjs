@@ -26,4 +26,42 @@ ok(improntaStato(a0) === improntaStato(a1), 'senza colpi nessun cambiamento');
 // scoppio senza lato: si alternano
 const c = nuovaPartita(1, 'dogfight'); colpisci(c, 0, 6);
 ok(c.ala[0] > 0 && c.ala[1] > 0, 'senza lato i danni si dividono fra le ali');
+
+// ---- fuoco al motore e lancio col paracadute (emergenza.js) ----
+import { TASTO } from '../src/sim/volo.js';
+const vola2 = (s, n, b = 8, sy = 0) => { for (let i = 0; i < n; i++) { passo(s, { sx: 0, sy, b }); s.eventi.length = 0; } };
+const incendia = () => { const s = nuovaPartita(1, 'dogfight'); s.difficile = 1; vola2(s, 30, 8 | 64); s.salute = 36; s.invulnerabileFino = 0; s.pos[1] = 1500; colpisci(s, 1, 2); return s; };
+{
+  const f = incendia();
+  ok(f.fuoco === 1, `un colpo sotto il 30% accende il fuoco (salute ${f.salute.toFixed(1)})`);
+  const s0 = f.salute; vola2(f, 120, 8 | 64);
+  ok(f.salute < s0 - 1.5, `il fuoco brucia la salute (${s0.toFixed(1)} → ${f.salute.toFixed(1)})`);
+  // picchiata: muso giù finché non si spegne
+  let spento = false;
+  for (let i = 0; i < 1500 && !spento; i++) { passo(f, { sx: 0, sy: f.dir[1] > -0.6 ? -100 : 0, b: 8 | 64 | 2 }); if (!f.fuoco) spento = true; f.eventi.length = 0; f.pos[1] = Math.max(f.pos[1], 900); }
+  ok(spento, 'picchiando il fuoco si spegne');
+  const facile = nuovaPartita(1, 'dogfight'); vola2(facile, 30, 8); facile.salute = 36; facile.invulnerabileFino = 0; colpisci(facile, 1, 3);
+  ok(!facile.fuoco, 'nel facile non c\'è fuoco (la salute non scende sotto il minimo)');
+  // senza fare niente: il fuoco uccide
+  const m = incendia(); vola2(m, 3000, 8 | 64);
+  ok(m.abbattutoVolte >= 1, 'lasciato bruciare, l\'aereo è perso');
+}
+{
+  const s = incendia(); vola2(s, 10, 8 | 64);
+  vola2(s, 1, 8 | 64 | TASTO.SALTA);
+  ok(s.salto && s.abbattutoVolte === 1 && s.passo < s.fermoFino, 'J col fuoco: lancio, aereo perso');
+  let aperto = 0, fine = 0;
+  for (let i = 0; i < 6000 && !s.salto.fine; i++) { passo(s, { sx: 0, sy: 0, b: 8 | 64 }); if (s.salto.aperto && !aperto) aperto = i; s.eventi.length = 0; }
+  ok(aperto > 30 && s.salto.fine, `si apre il paracadute (dopo ${aperto} passi) e si tocca terra o mare`);
+  ok(s.salto.y - 0 < 1, `a terra: quota ${s.salto.y.toFixed(1)}, ${s.salto.mare ? 'in mare' : 'a terra'}`);
+  const salvato = s.salto.fine; vola2(s, 320, 8 | 64);
+  ok(!s.salto && s.salute === 100 && s.passo > salvato, 'dopo 5 s ricompare in volo, salute piena');
+  const a = incendia(), b = incendia();
+  for (const z of [a, b]) { vola2(z, 10, 8 | 64); vola2(z, 1, 8 | 64 | TASTO.SALTA); vola2(z, 900, 8 | 64); }
+  ok(improntaStato(a) === improntaStato(b), 'lancio: due voli uguali, stessa impronta');
+  const basso = incendia(); basso.pos[1] = basso.suolo + 20; basso.pos[1] = 25; vola2(basso, 1, 8 | 64 | TASTO.SALTA);
+  ok(!basso.salto, 'troppo vicino al suolo non ci si lancia');
+  const sano = nuovaPartita(1, 'dogfight'); vola2(sano, 1, 8 | TASTO.SALTA);
+  ok(!sano.salto, 'senza emergenza il tasto non fa niente');
+}
 process.exit(errori ? 1 : 0);

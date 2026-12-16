@@ -829,7 +829,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   riempi.scuola = ({ offerta } = {}) => {
     const ali = alaGuadagnate();
     const testo = ali ? 'You have earned your wings. Fly the school again whenever you like.'
-      : offerta ? 'New here? One short flight teaches you everything: steering, speed, evasive moves, guns, your wingmen and landing. Big arrows and rings on the screen show you what to do and turn green when you do it, and a voice on the radio explains. Nothing is saved to your pilot record.'
+      : offerta ? 'New here? A short flight teaches steering, guns and landing, with arrows on screen and a voice on the radio. Nothing is saved to your record.'
         : 'One short flight teaches you everything. Big arrows and rings on the screen turn green when you do it right, and a voice on the radio explains. Nothing is saved to your pilot record.';
     $('scuola-foglio').innerHTML = `<div class="scuola">
       ${ali ? '<span class="scuola-ali" aria-hidden="true"></span>' : ''}

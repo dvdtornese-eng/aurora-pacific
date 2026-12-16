@@ -70,6 +70,7 @@
   <button type="button" class="tasto freno" id="t-freno" aria-label="Brake">BRAKE</button>
   <button type="button" class="tasto manovra" id="t-manovra" aria-label="Evasive move">EVADE</button>
   <button type="button" class="tasto carrello" id="t-carrello" aria-label="Landing gear" hidden>GEAR</button>
+  <button type="button" class="tasto salta" id="t-salta" aria-label="Bail out (J)" hidden>BAIL OUT</button>
   <button type="button" class="tasto ordini" id="t-ordini" aria-label="Wingmen order (T)" hidden>COVER</button>
   <!-- (16/12, D1) le armi d'attacco: compaiono solo dove ci sono (partita.ord), col numero rimasto -->
   <button type="button" class="tasto arma bomba" id="t-bomba" aria-label="Bomb (1)" hidden>BOMB<b>0</b></button>
@@ -385,7 +386,7 @@
             <label><input type="checkbox" id="o-facile" checked> <span>Easy flight <small>levels out by itself (fly too low and you crash)</small></span></label>
             <label><input type="checkbox" id="o-inverti"> <span>Invert up/down</span></label>
             <label class="qualita"><span>Language <small>changing it reloads the game; only from the main menu, not in flight</small></span>
-              <select id="o-lingua"><option value="en">English</option><option value="it">Italiano</option></select></label>
+              <select id="o-lingua"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
             <label class="qualita"><span>Aim help <small>Easy: guide lines and auto fire · Medium: auto fire and lead marker · Hard: no help at all</small></span>
               <select id="o-aiuto"><option value="facile">Easy</option><option value="medio">Medium</option><option value="difficile">Hard</option></select></label>
           </div>
@@ -428,6 +429,7 @@
               <input type="range" id="o-effetti" min="0" max="100" step="5" value="100" aria-label="Sound effects volume"></label>
             <label class="qualita musica"><span>Radio volume <small>static and squelch of the radio lines</small></span>
               <input type="range" id="o-radio" min="0" max="100" step="5" value="100" aria-label="Radio volume"></label>
+            <label><input type="checkbox" id="o-radio-voce"> <span>Radio voice <small>the radio lines read aloud with the browser's voices (off by default)</small></span></label>
           </div>
         </section>
         <!-- l'hangar e il libretto del pilota: li riempie menu.js (numeri veri delle regole e dei voli fatti) -->
@@ -534,6 +536,7 @@
   <p id="cg-voce" hidden></p>
   <button type="button" id="cg-salta" class="fl-salta">SKIP</button>
 </div>
+<p id="consiglio" role="status" hidden aria-live="polite"></p>
 <div id="ruota" hidden>Turn your phone sideways for a wider view</div>
 <script type="module" src="./src/main.js"></script>
 </body>

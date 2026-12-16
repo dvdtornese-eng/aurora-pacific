@@ -130,6 +130,8 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 .tasto.carrello.giu{background:rgba(150,225,130,.5)}
 /* gregari (B2): il pulsante dice l'ordine in corso (COVER, ATTACK, FORM UP) e a ogni tocco passa al prossimo; solo se ci sono gregari in volo.
    Sopra EVADE, a sinistra di LOOK BACK; colore per ordine (azzurro copri, rosso attacca, verde in formazione) */
+.tasto.salta{right:84px;bottom:252px;width:70px;height:46px;font-size:10px;line-height:1.1;letter-spacing:.05em;white-space:normal;color:#fff;background:rgba(190,40,30,.72);border-color:rgba(255,120,100,.95);animation:salta-lampeggia 0.7s ease-in-out infinite alternate}
+@keyframes salta-lampeggia{from{box-shadow:0 0 0 rgba(255,80,60,0)}to{box-shadow:0 0 14px rgba(255,80,60,.9)}}
 .tasto.ordini{right:84px;bottom:196px;width:62px;height:46px;font-size:9px;line-height:1.1;letter-spacing:.04em;white-space:normal;border-color:rgba(120,200,255,.75)}
 .tasto.ordini[data-ordine="1"]{border-color:rgba(255,110,90,.85)}
 .tasto.ordini[data-ordine="2"]{border-color:rgba(150,225,130,.8)}
@@ -1381,3 +1383,13 @@ body.cinegiornale #hud,body.cinegiornale #pulsanti,body.cinegiornale #stick,body
 #cg-voce{position:absolute;left:50%;bottom:max(46px,calc(8vh + 10px));transform:translateX(-50%);margin:0;max-width:min(88vw,760px);padding:8px 16px;font:italic 600 clamp(13px,2.6vw,20px) Georgia,serif;color:#fff;text-align:center;background:rgba(0,0,0,.55);border-top:1px solid #aaa;border-bottom:1px solid #aaa;pointer-events:none}
 #cg-voce[hidden]{display:none}
 #cinegiornale .fl-salta{position:absolute;top:auto;right:14px;bottom:max(12px,env(safe-area-inset-bottom))}
+
+/* ---- (16/12) i consigli del primo volo (consigli.js): una riga sotto gli strumenti in alto, non blocca i tocchi ---- */
+#consiglio{position:fixed;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px));transform:translateX(-50%);z-index:9;margin:0;max-width:min(86vw,520px);padding:8px 16px;border-radius:999px;background:rgba(8,12,14,.72);border:1px solid rgba(255,190,60,.7);color:#fff;font:700 13px var(--testo);letter-spacing:.12em;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
+#consiglio[hidden]{display:none}
+#consiglio.entra{animation:consiglio-entra .35s ease-out both}
+@keyframes consiglio-entra{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (orientation:portrait){#consiglio{bottom:auto;top:max(86px,calc(env(safe-area-inset-top) + 78px));max-width:min(84vw,360px)}}
+
+/* (16/12) SKIP del trailer d'apertura: un pulsante vero e subito visibile, anche su telefono */
+.ap-salta{animation:none!important;padding:9px 16px!important;border:1px solid rgba(244,239,226,.55)!important;border-radius:999px;background:rgba(0,0,0,.5)!important;color:#fff!important;letter-spacing:.24em}

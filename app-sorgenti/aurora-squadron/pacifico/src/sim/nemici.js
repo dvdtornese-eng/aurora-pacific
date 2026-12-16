@@ -22,7 +22,9 @@
 import { clamp, sen, cos, atan2, PI, DUE_PI } from './numeri.js';
 import { quotaSolida, quotaSuolo, AREA } from './mondo.js';
 import { GIAPPONE, USA, amica } from '../squadre.js';
+import { accendiFuoco } from './emergenza.js';
 import { creaNavi, muoviNavi, TIPI_NAVE } from './navi.js';
+import { creaSommergibili, muoviSommergibili, improntaSommergibili } from './sommergibili.js';
 import { programma, cielo, buio, direzioneSoleVett } from './sole.js';
 
 export const STATO = { PATTUGLIA: 0, INSEGUE: 1, SCHIVA: 2, FUGGE: 3, CADE: 4 };
@@ -191,6 +193,7 @@ export function creaNemici(s) {
   // nel dogfight i bersagli a terra restano dove sono (lontano dall'arena) ma non contano
   s.terraTotale = s.arena && !(s.mis && s.mis.def.attacco) ? 0 : s.aTerra.filter(a => !amica(a.squadra)).length + s.mezzi.filter(m => !amica(m.squadra)).length;
   creaNavi(s);
+  creaSommergibili(s);
   // fasi: si comincia con un attacco (che però conta solo dal primo contatto e dopo la tregua iniziale)
   s.fase = FASE.ATTACCO; s.faseFino = -1; s.fineAttacco = -100000; s.ingaggio = 0; s.miraZero = 0;
   s.zeri = [];
@@ -203,7 +206,7 @@ export function creaNemici(s) {
   s.lampi = [];                // per la grafica: scoppi, esplosioni (non entrano nell'impronta, la grafica li consuma)
   s.abbattuti = 0; s.distruttiTerra = 0; s.distruttaContraerea = 0;
   s.zeriTotali = s.ondate.reduce((a, b) => a + b, 0);
-  s.ala = [0, 0]; s.colpiPresi = 0;   // (16/12) danni delle ali del giocatore (ferisci)
+  s.ala = [0, 0]; s.colpiPresi = 0; s.fuoco = 0; s.spegni = 0; s.salto = null;   // (16/12) danni delle ali del giocatore (ferisci)
   s.salute = NEMICI.saluteGiocatore; s.colpitoAl = -1000; s.invulnerabileFino = 0; s.abbattutoVolte = 0;
 }
 
@@ -302,6 +305,7 @@ export function passoNemici(s, T) {
   aggiornaFase(s);
   aggiornaDuello(s);
   muoviNavi(s);
+  muoviSommergibili(s);
   // ondate: la prossima parte quando non resta nessuno Zero che combatte (quelli in fuga o che cadono non contano)
   let inAria = 0;
   for (const z of s.zeri) if (z.stato !== STATO.FUGGE && z.stato !== STATO.CADE) inAria++;
@@ -954,13 +958,19 @@ export function ferisci(s, danno, lato = 0) {
   s.invulnerabileFino = s.passo + L.grazia;
   s.colpitoAl = s.passo;
   s.eventi.push('colpito');
-  if (s.salute <= 0) {
-    s.salute = 0;
-    s.abbattutoVolte++;
-    s.fermoFino = s.passo + 120;
-    s.lampi.push({ tipo: 'esplosione', x: s.pos[0], y: s.pos[1], z: s.pos[2] });
-    s.eventi.push('abbattutoIo');
-  }
+  // (16/12) sotto il 30% un colpo può dare fuoco al motore (non nel facile, dove non si scende sotto saluteMin): si spegne picchiando
+  if (s.salute < 30 && !s.fuoco && L.saluteMin === 0 && s.salute > 0) accendiFuoco(s);
+  if (s.salute <= 0) abbattiGiocatore(s);
+}
+
+// il giocatore è abbattuto: scoppia in aria e ricompare dopo 2 secondi (anche per il fuoco al motore, emergenza.js)
+export function abbattiGiocatore(s) {
+  s.salute = 0;
+  s.fuoco = 0;
+  s.abbattutoVolte++;
+  s.fermoFino = s.passo + 120;
+  s.lampi.push({ tipo: 'esplosione', x: s.pos[0], y: s.pos[1], z: s.pos[2] });
+  s.eventi.push('abbattutoIo');
 }
 
 // un colpo del giocatore su un bersaglio: prima consuma lo scudo, quello che avanza va sulla salute
@@ -1081,6 +1091,7 @@ export function perdiAggancio(s) {
 // numeri dei nemici per l'impronta
 export function improntaNemici(s, v) {
   v.push(s.fase, s.faseFino, s.fineAttacco, s.difficile);
+  improntaSommergibili(s, v);
   for (const n of s.navi) { v.push(n.x, n.z, n.prossimo, n.raffica, n.danni, n.salute, n.scudo, n.vivo, n.dev, n.rot); for (const g of n.armi) v.push(g.prossimo, g.raffica); }
   v.push(s.caso, s.salute, s.abbattuti, s.distruttiTerra, s.distruttaContraerea, s.ondata, s.prossimaOndata, s.abbattutoVolte, s.zeri.length, s.colpiNemici.length, s.granate.length);
   for (const z of s.zeri) v.push(z.x, z.y, z.z, z.fx, z.fy, z.fz, z.vel, z.stato, z.salute, z.scudo);

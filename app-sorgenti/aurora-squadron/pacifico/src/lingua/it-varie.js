@@ -1,5 +1,8 @@
 // Dizionario inglese → italiano (varie). Chiave = frase inglese com'è nel codice; `{}` = pezzo variabile.
 export default {
+  "Español": "Español",
+  "Français": "Français",
+  "Deutsch": "Deutsch",
   // nomi di risorse e licenze (crediti): restano com'è
   "Aurora Squadron: Pacific 1942": "Aurora Squadron: Pacific 1942",
   "CC BY 4.0": "CC BY 4.0",
