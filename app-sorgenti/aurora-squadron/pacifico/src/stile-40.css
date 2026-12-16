@@ -395,3 +395,32 @@ body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition
 .d-fronte{margin:0 0 10px;padding:8px 12px;border-radius:3px;background:rgba(143,208,240,.12);border-left:4px solid #8fd0f0}
 .d-fronte.persa{background:rgba(213,80,58,.12);border-left-color:var(--timbro)}
 .d-fronte.giu{background:rgba(255,201,74,.1);border-left-color:#ffc94a}
+
+/* ---- (16/12) il libretto del pilota: tessera di carta in cima, numeri a stencil, i gradi come un ruolino coi timbri ---- */
+.p-testa{padding:10px 12px;background:var(--foglio);border:2px solid #0a1013;border-radius:3px;box-shadow:0 0 0 1px rgba(233,230,211,.5),0 6px 14px rgba(0,0,0,.45)}
+.p-testa b{font-family:var(--titolo);color:var(--inchiostro);letter-spacing:.14em;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.p-testa small{color:#34444d}
+.p-testa .avanza{background:rgba(20,34,43,.28);border-radius:0}
+.p-testa .avanza i{background:linear-gradient(90deg,#1d4f6e,#3f89b0)}
+.grado-ins.grande{background:#14222b;border:2px solid #0a1013;border-radius:3px}
+.p-numeri>div{border-radius:2px;background:rgba(0,0,0,.34);border:1px solid rgba(233,230,211,.14)}
+.p-numeri dt{font-family:var(--titolo);letter-spacing:.14em}
+.p-numeri dd{font-family:var(--titolo)}
+.gradi li{border-radius:2px;background:rgba(0,0,0,.3);border:1px solid rgba(233,230,211,.1)}
+.gradi b{font-family:var(--titolo);letter-spacing:.12em}
+.gradi li>i{font-family:var(--titolo);padding:.25em .5em .15em;border:2px double currentColor;border-radius:2px;transform:rotate(-3deg);-webkit-mask:var(--scrosta);mask:var(--scrosta)}
+.gradi .attuale{border-color:var(--ambra);background:rgba(255,181,61,.09)}
+.gradi .attuale>i{color:var(--ambra)}
+.gradi .fatto>i{color:#8fd19e}
+.corpo-foglio em{font-family:var(--titolo);border-radius:2px}
+
+/* ---- la scuola di volo: lezioni come biglietti, il numero in un timbro tondo ---- */
+.scuola-testo{font-family:var(--carta);color:#e7e2cc}
+.scuola-ali{width:54px;height:54px;background:var(--ambra);filter:drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(255,190,70,.3))}
+.scuola-lez{border-radius:2px;border:1px solid rgba(233,230,211,.24);background:var(--grana),rgba(14,22,28,.7);font-family:var(--titolo);letter-spacing:.1em;
+  border-left:4px solid rgba(233,230,211,.35)}
+.scuola-lez b{display:grid;place-items:center;width:1.7em;height:1.7em;border:2px solid var(--ambra);border-radius:50%;font:700 13px/1 var(--titolo);color:var(--ambra)}
+.scuola-lez i{font-family:var(--titolo);padding:.2em .4em .1em;border:2px double currentColor;border-radius:2px;transform:rotate(-4deg)}
+.scuola-lez.fatta{border-left-color:#8fd19e}
+.scuola-lez.fatta b{border-color:#8fd19e;color:#8fd19e}
+@media (hover:hover){.scuola-lez:hover{border-color:var(--ambra);border-left-color:var(--ambra)}}
