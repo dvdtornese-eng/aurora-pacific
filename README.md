@@ -62,7 +62,7 @@ npm run build     # builds into dist/_privato/apps/aurora-squadron/pacifico/
 
 The game lives in `app-sorgenti/aurora-squadron/pacifico/` (read `STATO-PROGETTO.md` there for the current state, and `PIANO-MASTER.md` for the plan). It is plain JavaScript ES modules with [three.js](https://threejs.org), [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js), [Effekseer](https://effekseer.github.io/) and Vite; no CDN, no inline scripts. Browser tests are Playwright scripts in `strumenti/`.
 
-A push to `main` builds the game and uploads it to the site (`.github/workflows/pubblica.yml`, FTP secrets stored in the repository settings). Sign-in, accounts and online saving live in the private tornil.it site (`/api/…`): this repository contains only the game.
+Since 16/12 the online game is published from this repository (the copy inside tornil is frozen). A push to `main` builds the game and uploads it to the site (`.github/workflows/pubblica.yml`, FTP secrets stored in the repository settings). Sign-in, accounts and online saving live in the private tornil.it site (`/api/…`): this repository contains only the game.
 
 ## Credits
 
