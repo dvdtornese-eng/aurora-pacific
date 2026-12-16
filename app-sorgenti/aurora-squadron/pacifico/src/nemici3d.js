@@ -1415,6 +1415,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     const usate = new Map(), usateL = new Map(), usateS = [0, 0, 0, 0];
     s.navi.forEach((n, k) => {
       const T = TIPI_NAVE[n.tipo];
+      if (n.fumo && n.vivo) eff.nastro(n.chiCortina || (n.chiCortina = {}), n.x - n.fx * 55, 4, n.z - n.fz * 55, 'cortina', 1, 1);   // (91) la cortina dei cacciatorpediniere
       const x = n.ox + (n.x - n.ox) * a, z = n.oz + (n.z - n.oz) * a;
       // affondata (Davide 24/11): resta dov'è, DRITTA, diventa nera come bruciata, intorno ribolle tanta schiuma e scende
       // piano piano sotto la superficie in 75 s; poi sparisce. Non la si colpisce più (la simulazione la salta: n.vivo = 0)
