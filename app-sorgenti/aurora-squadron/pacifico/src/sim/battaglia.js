@@ -789,18 +789,28 @@ export function creaFlotta(s) {
 
 // Aerosiluranti B5N di una missione: `o.n` in fila trasversale che entrano dal bordo dell'arena da un lato a caso,
 // a pelo d'acqua, dritti verso la portaerei. o: { n }
+// (regole N) a TENAGLIA: da due aerei in su i B5N si dividono in due gruppi che arrivano dalle due prue della portaerei (55° a sinistra
+// e a destra della sua rotta) alla stessa distanza e alla stessa velocità, così i siluri partono insieme dai due lati e la nave, che
+// può scartare da una parte sola, non li evita tutti. Nella scuola e con un aereo solo resta l'attacco da un lato a caso.
 export function siluranteMissione(s, o) {
-  const A = s.arena, F = BATTAGLIA.flotta, [ux, uz] = versoCaso(s), r = A.raggio + 500 + (o.lontano || 0);
+  const A = s.arena, F = BATTAGLIA.flotta, r = A.raggio + 500 + (o.lontano || 0);
+  const tenaglia = o.n >= 2 && !s.scuola;
+  let [ux, uz] = tenaglia ? [0, 0] : versoCaso(s);
+  const hx = -sen(PORTAEREI.psi), hz = -cos(PORTAEREI.psi), sx = -hz, sz = hx;   // la rotta della nave e la sua destra
   for (let k = 0; k < o.n; k++) {
-    const lato = (k - (o.n - 1) / 2) * 120, dietro = (k & 1) * 70;
-    const x = A.cx + ux * (r + dietro) - uz * lato, z = A.cz + uz * (r + dietro) + ux * lato;
+    if (tenaglia) { const v = k & 1 ? 1 : -1; ux = hx * 0.574 + sx * 0.819 * v; uz = hz * 0.574 + sz * 0.819 * v; }
+    const gr = tenaglia ? k >> 1 : k, ng = tenaglia ? (o.n + 1 - (k & 1)) >> 1 : o.n;   // posto nel suo gruppo e quanti sono
+    const lato = (gr - (ng - 1) / 2) * 120, dietro = tenaglia ? 0 : (k & 1) * 70;
+    // a tenaglia si parte dalla stessa distanza dalla NAVE (non dal centro dell'arena), così i due gruppi arrivano insieme
+    const bx = tenaglia ? PORTAEREI.x : A.cx, bz = tenaglia ? PORTAEREI.z : A.cz, rr = tenaglia ? r + Math.sqrt((PORTAEREI.x - A.cx) ** 2 + (PORTAEREI.z - A.cz) ** 2) : r;
+    const x = bx + ux * (rr + dietro) - uz * lato, z = bz + uz * (rr + dietro) + ux * lato;
     const a = nuovoAereo(s, GIAPPONE, 1, 1, x, F.quota + (k & 1) * 8, z, -ux, -uz);
     a.missione = 1; a.siluro = 1; a.incursione = 1; a.capo = -1; a.vel = F.vel;
     a.casaX = A.cx + ux * (A.raggio + 4500); a.casaZ = A.cz + uz * (A.raggio + 4500);
     s.stormo.push(a);
   }
   s.incursioni++;
-  s.eventi.push('siluranti');
+  s.eventi.push(tenaglia ? 'tenaglia' : 'siluranti');
 }
 
 // (regole 71) i bombardieri in picchiata (SBD) sulla portaerei amica, in contemporanea con gli aerosiluranti come a Midway: `n`

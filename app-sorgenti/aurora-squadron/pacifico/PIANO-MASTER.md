@@ -327,3 +327,4 @@ Non è un parere legale.
 - 16/12 regole 98: comandante di flotta nemico (navi si stringono attorno alla portaerei); foto cortina strumenti/foto-cortina-browser.mjs; il TBF non lancia siluri (nessun siluro del giocatore) [DA VERIFICARE]
 - 16/12 siluro Mk 13 del TBF (carico mk13, tasto bomba, s.mk13, navi pettinano la scia); numeri miei [DA VERIFICARE]; carico appeso mostra una bomba al posto del siluro
 - 16/12 HUD siluro: pulsante TORP con bordo verde/rosso (quota<90 m, vel<85 m/s), segno d'acqua verde/rosso; foto in aurora-pacifico/siluro-1612, strumenti/foto-siluro-browser.mjs
+- 16/12 aerosiluranti nemici a tenaglia (siluranteMissione, evento tenaglia, radio tenaglia da tradurre); 55° a sinistra/destra della rotta della portaerei [DA VERIFICARE]

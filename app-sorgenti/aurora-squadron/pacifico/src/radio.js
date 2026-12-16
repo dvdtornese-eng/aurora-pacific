@@ -97,6 +97,11 @@ const FRASI = {
     ['LADY LEX', 'Torpedo planes low on the water! Red Leader, get them!'],
     ['RED TWO', 'Torpedo bombers on the deck, heading for the carrier!'],
   ],
+  // (103) i siluranti arrivano da due lati insieme
+  tenaglia: [
+    ['LADY LEX', 'Torpedo planes on both bows! They are pinching us!'],
+    ['RED TWO', 'Torpedo bombers from two sides, low on the water! Split up, Red Leader!'],
+  ],
   naveColpita: [
     ['LADY LEX', 'We\'re hit! Damage control to the hangar deck!'],
     ['LADY LEX', 'Hit amidships! She\'ll take a few more, not many.'],
