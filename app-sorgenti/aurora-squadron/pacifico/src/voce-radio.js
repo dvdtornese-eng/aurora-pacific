@@ -17,6 +17,7 @@ export function creaVoceRadio() {
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) ferma(); });
   return {
     disponibile: !!ss,
+    parlando: () => acceso && volume > 0,   // (16/12) il mix fa posto alla voce solo se parla davvero
     accendi(si) { acceso = !!si && !!ss; if (!acceso) ferma(); },
     volume(v) { volume = Math.max(0, Math.min(1, v)); if (!volume) ferma(); },
     ferma,

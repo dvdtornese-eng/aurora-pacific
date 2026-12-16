@@ -84,6 +84,7 @@ await p.evaluate(() => {
   const pr = window.__volo.suoni.prese(), d2 = pr.ctx.createMediaStreamDestination(); (new URLSearchParams(location.search).has('soloeffetti') ? pr.effetti : pr.musica).connect(d2);
   window.__chunks2 = []; window.__rec2 = new MediaRecorder(d2.stream, { mimeType: 'audio/webm;codecs=opus' });
   window.__rec2.ondataavailable = e => window.__chunks2.push(e.data);
+  if (window.__volo.audio?.nodoRadio) { const d3 = pr.ctx.createMediaStreamDestination(); window.__volo.audio.nodoRadio()?.connect(d3); window.__chunks3 = []; window.__rec3 = new MediaRecorder(d3.stream, { mimeType: 'audio/webm;codecs=opus' }); window.__rec3.ondataavailable = e => window.__chunks3.push(e.data); window.__rec3.start(500); }
   window.__rec.start(500); window.__rec2.start(500); window.__t0 = Date.now(); window.__marche = [];
 });
 const marca = nome => p.evaluate(n => window.__marche.push([n, (Date.now() - window.__t0) / 1000]), nome);
@@ -104,6 +105,20 @@ if (cosa === 'volo') {
   await p.evaluate(() => { window.__sm = window.__volo.suoni.stratoMusica.bind(window.__volo.suoni); window.__volo.suoni.stratoMusica = () => {}; });
   await attesa(6);
   for (const q of [null, 'boss', null, 'boss', 'asso', null]) { await marca(String(q)); await p.evaluate(q => window.__sm(q), q); await attesa(9); }
+} else if (cosa === 'mix') {
+  // il mix complessivo: combattimento pieno (fuoco a raffiche, nemici, musica) e tre scariche della radio (la durata 1,4 s) a 14, 24 e 34 s
+  await attesa(8); await marca('combattimento');
+  const fuoco = async () => { for (let i = 0; i < 40 && !fine; i++) { await p.keyboard.down('Space'); await attesa(1.6); await p.keyboard.up('Space'); await attesa(0.8); } };
+  let fine = false; const f = fuoco().catch(() => {}).then(() => { fine = true; });
+  const radio = [8, 18, 28]; let k = 0;
+  const t0 = Date.now();
+  while ((Date.now() - t0) / 1000 < 42) {
+    const q = (Date.now() - t0) / 1000;
+    if (k < radio.length && q >= radio[k]) { await marca('radio'); await p.evaluate(() => window.__volo.audio.radio({ urgente: true, durata: 1.4 })); k++; }
+    await attesa(0.2);
+  }
+  fine = true; await p.keyboard.up('Space'); await f;
+  await marca('fine');
 } else if (cosa === 'ui') {
   // i suoni dell'interfaccia sul bus degli effetti: ogni gesto con la sua marca (la musica del menu non entra: si registra solo il bus effetti)
   const gesto = async (nome, f, pausa = 1.6) => { await marca(nome); await f(); await attesa(pausa); };
@@ -130,6 +145,10 @@ const blob2 = await p.evaluate(() => new Promise(ok => {
   window.__rec2.stop();
 }));
 fs.writeFileSync(`${OUT}/solo-musica-${cosa}.webm`, Buffer.from(blob2, 'base64'));
+if (await p.evaluate(() => !!window.__rec3)) {
+  const blob3 = await p.evaluate(() => new Promise(ok => { window.__rec3.onstop = () => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(new Blob(window.__chunks3, { type: 'audio/webm' })); }; window.__rec3.stop(); }));
+  fs.writeFileSync(`${OUT}/solo-radio-${cosa}.webm`, Buffer.from(blob3, 'base64'));
+}
 fs.writeFileSync(`${OUT}/marche-${cosa}.json`, JSON.stringify(await p.evaluate(() => window.__marche)));
 ok('audio registrato', blob64.length > 20000, `${(blob64.length * 0.75 / 1024).toFixed(0)} KB`);
 console.log(errori ? `${errori} errori` : 'musica: tutto in regola'); await b.close(); srv.close(); process.exit(errori ? 1 : 0);

@@ -146,7 +146,7 @@ export function creaAudioGioco(suoni) {
   let stato = 'no';                 // 'no' · 'carica' · 'si' (tutto decodificato) · 'errore'
   const buf = {};                   // i fogli (armi, colpi, motori, passaggi, radio) e i suoni del trailer per nome
   let ctx = null, montato = false;
-  let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1;
+  let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1, dipVoce = null, uscitaRadio = null, dipFino = 0;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
   let terra = null, ponte = null, teatri = null, impatti = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
@@ -194,7 +194,11 @@ export function creaAudioGioco(suoni) {
     const caldo = ctx.createGain(); caldo.gain.value = 1;
     peso = creaPeso(ctx, mix);
     peso.calore(ctx, mix, caldo);
-    caldo.connect(comp); comp.connect(c1); c1.connect(limitatore); limitatore.connect(c2); c2.connect(p.effetti);
+    // (16/12, passaggio di mix) la radio resta intelligibile: mentre parla, tutto il resto (anche i PROPRI motori e armi, che non passano da
+    // `pri`) perde 15 dB nella banda della voce (peaking a 1,5 kHz) davanti al compressore; la radio entra dopo (uscitaRadio), senza dip
+    dipVoce = ctx.createBiquadFilter(); dipVoce.type = 'peaking'; dipVoce.frequency.value = 1500; dipVoce.Q.value = 0.5; dipVoce.gain.value = 0;
+    uscitaRadio = ctx.createGain(); uscitaRadio.gain.value = 1; uscitaRadio.connect(comp);
+    caldo.connect(dipVoce); dipVoce.connect(comp); comp.connect(c1); c1.connect(limitatore); limitatore.connect(c2); c2.connect(p.effetti);
     // il tettuccio: dalla cabina il mondo (non le proprie armi né il motore) arriva più scuro e più piano
     const fuori = ctx.createBiquadFilter(); fuori.type = 'lowpass'; fuori.frequency.value = 20000; fuori.Q.value = 0.5;
     const fuoriG = ctx.createGain(); fuoriG.gain.value = 1;
@@ -334,15 +338,27 @@ export function creaAudioGioco(suoni) {
       for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 3.2); }
       w.curve = c; banda.connect(w); nodo = w;
     }
-    src.connect(alto); alto.connect(banda); nodo.connect(g); g.connect(mix);
+    src.connect(alto); alto.connect(banda); nodo.connect(g); g.connect(uscitaRadio || mix);
     src.start(t0, Math.random() * 0.8); src.stop(t1 + 0.05);
     // i due clic dello squelch: un colpo secco, una raffica di 12 ms di rumore filtrato
     for (const [t, f, k] of [[t0, 2200, 1.6], [t1, 1500, 2.2]]) {
       const c = ctx.createBufferSource(); c.buffer = rumoreRadio;
       const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 0.9;
       const cg = ctx.createGain(); cg.gain.setValueAtTime(vol * k, t); cg.gain.setTargetAtTime(0, t + 0.004, 0.006);
-      c.connect(fl); fl.connect(cg); cg.connect(mix); c.start(t, Math.random() * 0.8); c.stop(t + 0.06);
+      c.connect(fl); fl.connect(cg); cg.connect(uscitaRadio || mix); c.start(t, Math.random() * 0.8); c.stop(t + 0.06);
     }
+  }
+  // il posto per la radio: il mondo di fuori scende di `quanto`, la banda della voce perde 9 dB su tutto il resto, la musica scende della metà.
+  // Scende in 30 ms, risale in ~0,4 s dopo `secondi`; un'altra chiamata allunga soltanto
+  function parlaRadio(secondi, quanto) {
+    const t = ctx.currentTime;
+    schiva(quanto, secondi);
+    suoni.abbassaMusica?.(0.5, secondi, t);
+    if (!dipVoce) return;
+    dipFino = Math.max(dipFino, t + secondi);
+    dipVoce.gain.cancelScheduledValues(t);
+    dipVoce.gain.setTargetAtTime(-15, t, 0.03);
+    dipVoce.gain.setTargetAtTime(0, dipFino, 0.35);
   }
   // ---- suonare un pezzo ----
   // b: il buffer; da/durata: il pezzo nel buffer; quando: istante sull'orologio dell'audio dell'evento; colpo: dove sta
@@ -1213,10 +1229,14 @@ export function creaAudioGioco(suoni) {
       if (!pronto()) return suoni.radio?.();
       if (!montato) monta();
       const [b, da, du] = pezzoBanca('radio', 'statica');
-      schiva(urgente ? 0.4 : 0.25, durata + 0.4);
-      suona(b, da, du, { g: G.radio * livelloRadio, rate: 0.96 + Math.random() * 0.08, gruppo: 'radio', uscita: mix });
+      parlaRadio(durata + 0.4, urgente ? 0.6 : 0.5);
+      suona(b, da, du, { g: G.radio * livelloRadio, rate: 0.96 + Math.random() * 0.08, gruppo: 'radio', uscita: uscitaRadio || mix });
       filtroRadio(nemico, urgente, durata);
     },
+    // (16/12) la voce della radio parla (voce-radio.js: speechSynthesis non passa dal WebAudio, quindi non si sente qui): per `secondi` il mondo,
+    // i propri motori e armi e la musica fanno posto alla voce
+    nodoRadio: () => uscitaRadio,   // per le prove (il livello della radio da sola)
+    radioParla(secondi) { if (pronto() && montato) parlaRadio(secondi + 0.3, 0.45); },
     // un colpo delle .50, per sentire il volume quando si muove il cursore (Impostazioni → Audio)
     prova() {
       if (!pronto()) return suoni.sparo();

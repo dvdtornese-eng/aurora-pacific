@@ -436,7 +436,7 @@ document.addEventListener('pacifico:replay', e => {
   menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; nuovoVolo(x.reg);
 });
 const radio = creaRadio($('radio'), audio, (x, y, z, amico, testo, durata) => strumenti.segnala(x, y, z, amico, testo, durata));
-radio.voce((testo, o) => (testo ? voceRadio.dillo(testo, o) : voceRadio.ferma()));
+radio.voce((testo, o) => { if (!testo) { voceRadio.ferma(); return; } voceRadio.dillo(testo, o); if (voceRadio.parlando()) audio.radioParla(0.5 + testo.length * 0.06); });   // (16/12) la voce fa posto nel mix (stima 60 ms a carattere)
 // il cielo del menu (si tiene anche quando nel menu si cambia modalità)
 const semeMenu = nuovoSemeMeteo();
 scena.impostaMeteo(semeMenu, cieloMenu());
@@ -2072,7 +2072,7 @@ window.__volo = { consigli, catenaMomenti,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
   impostaVisuale: v => impostaVisuale(v),
-  suoni, killcam, suoniUI,   // (16/12) la prova della musica (strumenti/prova-audio-musica-browser.mjs)
+  suoni, killcam, suoniUI, audio,   // (16/12) la prova della musica (strumenti/prova-audio-musica-browser.mjs)
     partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
   modalita: () => modalita, scegliModalita, soloDogfight, menu,
   // (6/12) la campagna: una missione dal via, la carriera salvata
