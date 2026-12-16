@@ -176,6 +176,7 @@ opz.facile = pref.facile ?? true;
 opz.inverti = pref.inverti ?? false;
 $('o-facile').checked = opz.facile; $('o-inverti').checked = opz.inverti;
 $('o-qualita').value = qualita;
+let fpsConta = 0, fpsTempo = 0, fpsAttesa = 3, fpsUltimo = 0;   // prima di collegaImpostazioni: la chiama subito
 collegaImpostazioni({ QUALITA, ora: () => qualita, fps: () => fpsUltimo });
 // (15/12, D9 di Davide: «non voglio altri pulsanti, mettilo come impostazione: facile, media, difficile») L'AIUTO ALLA MIRA
 // è un'impostazione sola a tre livelli, che prende il posto di «Auto fire» e di «Level Easy/Hard»:
@@ -703,7 +704,7 @@ let tempoVolo = 0;                 // secondi di volo misurato (per i gradini ch
 let dprAttuale = DPR_FISSO > 0 ? DPR_FISSO : SCALA.s[gradino].dpr;
 const FPS_FISSO = DPR_FISSO > 0;
 scena.pixel(dprAttuale);
-let fpsConta = 0, fpsTempo = 0, fpsAttesa = 3, fpsUltimo = 0;
+// (fpsConta… sono dichiarati più in alto, prima di collegaImpostazioni)
 function vaiGradino(k) {
   gradino = Math.max(0, Math.min(SCALA.s.length - 1, k));
   const g = SCALA.s[gradino];
