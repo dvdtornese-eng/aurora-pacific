@@ -1,6 +1,10 @@
 // Dizionario inglese → francese (menu). Chiave = frase inglese com'è nel codice; `{}` = pezzo variabile.
 // Qui: i fogli del menu (briefing, hangar, pilota, campagna, carico, scuola, sopravvivenza, accesso), il debriefing e i messaggi di main.js.
 export default {
+  "DAILY CHALLENGE {}": "DÉFI DU JOUR {}",
+  ": the same world for every pilot today. You have not flown it yet today.": ": le même monde pour tous les pilotes aujourd'hui. Tu ne l'as pas encore volée aujourd'hui.",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} run).": ": le même monde pour tous les pilotes aujourd'hui. Ton meilleur score du jour : {} points, vague {} ({} partie).",
+  ": the same world for every pilot today. Your best today: {} points, wave {} ({} runs).": ": le même monde pour tous les pilotes aujourd'hui. Ton meilleur score du jour : {} points, vague {} ({} parties).",
   "FRONT MAP · {}/10 ISLANDS HELD": "CARTE DU FRONT · {}/10 ÎLES",
   "FRONT MAP": "CARTE DU FRONT",
   "SQUADRON · {}": "ESCADRILLE · {}",
