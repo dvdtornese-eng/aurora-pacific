@@ -559,7 +559,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     for (let k = 0; k < uv.count; k++) uv.setX(k, (v + uv.getX(k)) / 3);   // la colonna v della texture
     return g.rotateX(-Math.PI / 2).translate(0, 0, -1.2);
   });
-  const lampoFronte = new THREE.PlaneGeometry(1.7, 1.7);
+  const lampoFronte = new THREE.PlaneGeometry(1, 1);   // (16/12) da dietro due palle tonde: il disco frontale è più piccolo
   const bocche = [0, 1, 2, 3].map(i => {
     const g = new THREE.Group();
     for (const r of [0, Math.PI / 2]) { const m = new THREE.Mesh(lampoRaggi[0], fiammaMat); m.rotation.z = r; g.add(m); }

@@ -282,7 +282,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const STILE_CORTINA = { r0: 3, r1: 9, vita: 3.6, op: 0.48, da: COL.spruzzo, a: COL.schiuma, sale: 0, passo: 1.2, ruvido: 1, grana: 3.5, piatto: true };
   // (16/12) la nuvola nera della contraerea che si sfilaccia: pochi nastri scuri che partono dal centro dello scoppio,
   // rallentano e salgono, aprendosi in bave di fumo (sopra la nuvola a fotogrammi, che resta il corpo)
-  const STILE_SFILACCIO = { r0: 0.9, r1: 3.8, vita: 2.8, op: 0.62, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1.1, passo: 1.6, ruvido: 0.85, grana: 7 };
+  const STILE_SFILACCIO = { r0: 1.1, r1: 4.6, vita: 3.2, op: 0.7, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1.1, passo: 1.2, ruvido: 1, grana: 3.5 };
   const getti = [], cortine = [], sfilacci = [];
   // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
   function filoAcqua(x, z, vx, vy, vz, l = 1) {
@@ -610,8 +610,8 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     if (vicino && !pieno && !efk) scintille(x, y, z, 4, 40, 70, 0.25, 0.4, 9);
     // le bave: 3 nastri scuri che escono a raggiera, solo da vicino (max 18 vivi)
     if (d < 1600 && sfilacci.length < 18) for (let k = 0; k < 3; k++) {
-      const a = Math.random() * 6.283, e = caso(-0.3, 0.9), v = caso(14, 26), c = Math.cos(e);
-      sfilacci.push({ x, y, z, vx: Math.cos(a) * c * v, vy: Math.sin(e) * v + 3, vz: Math.sin(a) * c * v, l: 1, t: 0, vita: caso(2, 2.8) });
+      const a = Math.random() * 6.283, e = caso(-0.3, 0.9), v = caso(22, 46), c = Math.cos(e);
+      sfilacci.push({ x, y, z, vx: Math.cos(a) * c * v, vy: Math.sin(e) * v + 3, vz: Math.sin(a) * c * v, f: caso(0, 6.283), l: caso(0.7, 1.3), t: 0, vita: caso(2.4, 3.2) });
     }
   }
 
@@ -694,7 +694,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       f.t += dt;
       if (f.t > f.vita) { sfilacci.splice(i, 1); continue; }
       f.vx *= att; f.vy *= att; f.vz *= att;
-      f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+      // il ricciolo: la punta serpeggia, così la bava non è una riga dritta
+      const s = Math.sin(f.f + f.t * 9) * 11, u = Math.cos(f.f * 2 + f.t * 6.5) * 11;
+      f.x += (f.vx + s) * dt; f.y += (f.vy + u) * dt; f.z += (f.vz - s) * dt;
       nastriAcqua.segui(f, f.x, f.y, f.z, STILE_SFILACCIO, 1 - f.t / f.vita, f.l);
     }
     for (let i = cortine.length - 1; i >= 0; i--) {
