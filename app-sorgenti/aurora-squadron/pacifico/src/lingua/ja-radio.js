@@ -416,4 +416,8 @@ export default {
   "Grumman smoking, heading home. Run him down if you can!": "グラマンが煙を吐いて帰投する。できるなら追い詰めろ！",
   "Escorts, break off and take him! Do not let him touch the bombers!": "護衛隊、離脱して奴を討て！ 爆撃機に触れさせるな！",
   "I am on him! Fighters, cover the bombers!": "仕留める！ 戦闘機は爆撃機を護れ！",
+  "A Catalina is inbound. We'll pick him up, hold tight, Red Leader.": "カタリナが向かっている。必ず拾い上げる、持ちこたえろ、Red Leader。",
+  "Red Leader was hit in the chute. We lost him.": "Red Leaderがパラシュートで撃たれた。彼を失った。",
+  "A Catalina is inbound. We'll pick him up, hold tight, Sakura Leader.": "カタリナが向かっている。必ず拾い上げる、持ちこたえろ、Sakura Leader。",
+  "Sakura Leader was hit in the chute. We lost him.": "Sakura Leaderがパラシュートで撃たれた。彼を失った。",
 };
