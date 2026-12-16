@@ -9,6 +9,11 @@
 ▶ **Play:** <https://www.tornil.it/apps/aurora-squadron/pacifico/>
 *(for now the game sits behind the tornil.it sign-in while it is in testing; the code here is what that page runs)*
 
+<p align="center">
+  <img src="docs/media/aurora-pacific-gameplay.gif" alt="Gameplay: the CINEMA camera follows a P-51D over the lagoon" width="480"><br>
+  <a href="docs/media/aurora-pacific-gameplay.mp4">▶ Watch the 38-second gameplay trailer (mp4)</a> — recorded from the game itself: best moments of flights played by an autopilot, shot with the CINEMA camera.
+</p>
+
 | | |
 |---|---|
 | ![Flying over the lagoon with bombs under the wings](docs/img/volo.jpg) | ![The enemy carrier ablaze behind the menu](docs/img/portaerei.jpg) |

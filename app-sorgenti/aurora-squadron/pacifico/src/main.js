@@ -1235,6 +1235,15 @@ document.addEventListener('click', e => {
   if (!(salvato.momenti || []).length) { const n = $('d-tieni-esito'); if (n) n.textContent = 'No highlights in this flight.'; return; }
   menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true; avviaMontaggio(salvato);
 });
+// i momenti migliori di più voli uno dopo l'altro (max `max` per volo): per il trailer di gameplay (strumenti/filma-trailer.mjs)
+function catenaMomenti(regs, max, alFine) {
+  let i = 0;
+  const avanti = () => {
+    while (i < regs.length) { const r = regs[i++]; if (avviaMontaggio(r, false, max)) { montaggio.cg = { avanti, n: i }; return; } }
+    if (alFine) alFine();
+  };
+  avanti();
+}
 // la clip video del montaggio (SAVE CLIP nel debriefing e nel libretto)
 function montaClip(reg) {
   if (!reg || !(reg.momenti || []).length) return 'No highlights in this flight.';
@@ -2032,7 +2041,7 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = { consigli,
+window.__volo = { consigli, catenaMomenti,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
