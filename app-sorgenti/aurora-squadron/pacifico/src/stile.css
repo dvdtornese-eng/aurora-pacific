@@ -146,6 +146,8 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 .tasto.arma{width:46px;height:46px;font-size:7.5px;line-height:1.15;letter-spacing:.02em;border-color:rgba(255,181,61,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .tasto.arma b{font-size:15px;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
 .tasto.arma[hidden]{display:none}
+.tasto.arma[data-lancio=ok]{border-color:#5ee87a;color:#5ee87a}
+.tasto.arma[data-lancio=no]{border-color:#ff3b30;color:#ff3b30}
 .tasto.arma:disabled{opacity:.35;border-color:rgba(242,230,200,.3)}
 .tasto.bomba{right:0;bottom:262px}
 .tasto.grappolo{right:0;bottom:314px}

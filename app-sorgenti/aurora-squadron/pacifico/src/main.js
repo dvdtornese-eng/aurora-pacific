@@ -32,7 +32,8 @@ import { creaCinegiornale, ricorda as ricordaVolo, voli as voliOperazione, rigaV
 import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from './registro.js';
 import { creaSuoni } from './suoni.js';
 import { creaAudioGioco } from './audio/gioco.js';
-import { SCENARI, ARENA, TEATRI, semeTeatro } from './sim/mondo.js';
+import { SCENARI, ARENA, TEATRI, semeTeatro, quotaSuolo } from './sim/mondo.js';
+import { ARMI } from './sim/armi.js';
 import { TEATRO_OPERAZIONE } from './sim/missioni-dati.js';
 import { aereiPronti, seguiFlotta, modelliPronti, flottaPuoPartire, anticipa, sonoPronti, quotaDi, ESSENZIALI, NAVI_APERTURA } from './grafica/flotta.js';
 import { creaApertura, introVoluta, provaSnella } from './apertura/apertura.js';
@@ -1991,8 +1992,14 @@ function aggiornaHud() {
       hud.ammo.parentElement.className = 'barra ' + hud.ammoN.className;
     }
   }
+  // (regole 101) col siluro Mk 13 il pulsante dice TORP e si accende di verde (quota < 90 m dal mare e velocità < 85 m/s) o di rosso
   if (O) {
-    for (const [k, v, el, bt, lettera, chiave] of [['ordB', O.b, hud.cb, hud.tb, 'B', 'finitoBombe'], ['ordG', O.g, hud.cg, hud.tg, 'C', 'finitoGrappoli'], ['ordR', O.r, hud.cr, hud.tr, 'R', 'finitoRazzi']]) {
+    const sil = !!s.siluroCarico, lancio = !sil ? '' : (s.pos[1] - Math.max(quotaSuolo(s.terreno, s.pos[0], s.pos[2]), 0) <= ARMI.siluro.quotaMax && s.vel <= ARMI.siluro.velMax) ? 'ok' : 'no';
+    if (scritti.sil !== sil) { scritti.sil = sil; hud.tb.firstChild.nodeValue = sil ? 'TORP' : 'BOMB'; hud.tb.setAttribute('aria-label', sil ? 'Torpedo (1)' : 'Bomb (1)'); scritti.ordB = undefined; }
+    if (scritti.lancio !== lancio) { scritti.lancio = lancio; if (lancio) hud.tb.dataset.lancio = lancio; else delete hud.tb.dataset.lancio; }
+  }
+  if (O) {
+    for (const [k, v, el, bt, lettera, chiave] of [['ordB', O.b, hud.cb, hud.tb, s.siluroCarico ? 'T' : 'B', 'finitoBombe'], ['ordG', O.g, hud.cg, hud.tg, 'C', 'finitoGrappoli'], ['ordR', O.r, hud.cr, hud.tr, 'R', 'finitoRazzi']]) {
       if (scritti[k] === v) continue;
       const prima = scritti[k];
       scritti[k] = v;
@@ -2005,7 +2012,7 @@ function aggiornaHud() {
   const sceglie = !!(s.mis && s.mis.scelta && !s.mis.potDato) && !!O;
   if (scritti.sceglie !== sceglie) {
     scritti.sceglie = sceglie;
-    const nomi = ['REPAIR', 'AMMO', 'WINGMAN'], ori = ['BOMB', 'CLUSTER', 'ROCKETS'];
+    const nomi = ['REPAIR', 'AMMO', 'WINGMAN'], ori = [s.siluroCarico ? 'TORP' : 'BOMB', 'CLUSTER', 'ROCKETS'];
     [hud.tb, hud.tg, hud.tr].forEach((b, i) => {
       b.firstChild.nodeValue = sceglie ? nomi[i] : ori[i];
       b.classList.toggle('scelta', sceglie);
