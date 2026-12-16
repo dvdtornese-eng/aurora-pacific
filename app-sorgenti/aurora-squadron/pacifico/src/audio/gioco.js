@@ -36,6 +36,7 @@ import { decodifica } from '../suoni.js';
 import { creaPeso } from './peso.js';
 import { creaTerra } from './terra.js';
 import { creaPonte } from './ponte.js';
+import { creaCannoni } from './cannoni.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
@@ -145,7 +146,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0;
+  let terra = null, ponte = null, cannoni = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -240,7 +241,7 @@ export function creaAudioGioco(suoni) {
       const g = ctx.createGain(); g.gain.value = 0; o.connect(f); f.connect(g); g.connect(mix); o.start(); anelli.turbina = { g, o, src: { playbackRate: { setTargetAtTime() {} } }, lp: { frequency: { setTargetAtTime() {} } } }; }
     anelli.mare = anello(onda(), [0, 6], fuori, 0, true); anelli.mare.lp.frequency.value = 1800;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
-    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso);
+    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso);
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) {
       const o = ctx.createOscillator(); o.frequency.value = 6;
       const g = ctx.createGain(); g.gain.value = 0;
@@ -450,6 +451,7 @@ export function creaAudioGioco(suoni) {
   }
 
   // ---- le .50 del giocatore ----
+  let contaNemici = 0;   // i colpi dello Zero nemico, per il 20 mm ogni quarto
   let armaRate = 1;   // il tono del ruggito della raffica col calibro dell'aereo
   function sparo(passo, aereo) {
     const t = istante(passo);
@@ -464,10 +466,7 @@ export function creaAudioGioco(suoni) {
     peso.tonfo(t, { f0: (leggera ? 215 : 165) + Math.random() * 40, f1: 62, dur: leggera ? 0.055 : 0.075, g: (leggera ? 0.17 : 0.3) * (A.pesante || 1), pan: 0.1 * lato, armonica: 0 });
     // il cannone da 20 mm: ogni n-esimo colpo un botto più lento e profondo (il campione dell'antiaerea, più grave), col suo pugno
     if (A.cannone && (colpiRaffica % A.cannone) === 0) {
-      const [bc, dc, duc] = pezzoBanca('armi', 'aa');
-      suona(bc, dc, duc, { quando: t, g: G.sparo * 0.95, rate: 0.8 + Math.random() * 0.06, pan: -0.25 * lato, gruppo: 'armi', uscita: mix, eco: 0.14 });
-      peso.tonfo(t, { f0: 105, f1: 38, dur: 0.14, g: 0.45, pan: -0.15 * lato, armonica: 0.2, eco: 0.1 });
-      peso.schiocco(t, { f: 1500, q: 0.9, dur: 0.035, g: 0.18, pan: -0.25 * lato });
+      cannoni.c20(t, { uscita: mix, g: 0.95, pan: -0.25 * lato, eco: 0.14 });   // il 20 mm sintetizzato (audio/cannoni.js)
     }
     if (t - ultimoSparo > 0.2) colpiRaffica = 0;
     colpiRaffica++; ultimoSparo = t; ultimaAzione = t;
@@ -537,6 +536,13 @@ export function creaAudioGioco(suoni) {
       }
       case 'raffica': {
         // un altro aereo che spara: tre colpi in fila (i giapponesi, armi più piccole, più acuti)
+        // un pezzo da nave americano (sq 1, vicino al mare: y < 40): un 5 pollici, botto di bocca e scoppio a tempo in quota lungo la canna
+        if ((l.sq === 1 || l.sq === 'U') && y < 40 && l.fx !== undefined) {
+          if (!raro('cinque', 0.5)) break;
+          sintMondo(cannoni.boom5, x, y, z, { ref: 420, g: 3 });
+          sintMondo(cannoni.scoppio5, x + l.fx * 700, y + l.fy * 700 + 150, z + l.fz * 700, { ref: 380, g: 2.4, quando: ctx.currentTime + LATENZA + 1.1 });
+          break;
+        }
         if (!raro('raffica', 0.05)) break;
         const rate = l.sq === 0 || l.sq === 'G' ? 1.2 : 1.0;
         const t0 = ctx.currentTime + LATENZA;
@@ -582,6 +588,15 @@ export function creaAudioGioco(suoni) {
     });
   }
 
+  // un suono sintetizzato (audio/cannoni.js) dove succede (x, y, z): volume con la distanza, ritardo del suono, lato e aria
+  function sintMondo(fn, x, y, z, { ref = 90, g = 1, quando = null, eco } = {}) {
+    const dx = x - L.x, dy = y - L.y, dz = z - L.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    const a = g * att(d, ref);
+    if (a < 0.004) return;
+    const pan = ((dx * L.rx + dy * L.ry + dz * L.rz) / d) * 0.85;
+    const q = (quando ?? ctx.currentTime + LATENZA) + Math.min(d / SUONO, RITARDO_MAX);
+    fn(q, { uscita: gruppi.fuori, g: a, pan, lp: filtroAria(d), ...(eco === undefined ? {} : { eco }) });
+  }
   // un evento della simulazione (gli stessi di partita.eventi): true se l'ha suonato, false se tocca al sintetizzatore
   function evento(e, partita, passo, n) {
     switch (e) {
@@ -590,9 +605,10 @@ export function creaAudioGioco(suoni) {
         const c = doveColpo(partita, 0, n.sparoNemico++);
         if (!c) return true;
         // lo Zero spara 7,7 mm acuti e, ogni quarto colpo, un 20 mm più lento e profondo
-        const cannone = (n.sparoNemico % 4) === 0;
-        const [b, da, du] = pezzoBanca('armi', cannone ? 'aa' : 'mg');
-        const v = nelMondo(b, da, du, c.x, c.y, c.z, { ref: cannone ? 55 : 40, g: cannone ? G.nemico * 1.25 : G.nemico, rate: cannone ? 0.84 + Math.random() * 0.06 : 1.16 + Math.random() * 0.12, gruppo: 'nemici', eco: 0.12 });
+        const cannone = (++contaNemici % 4) === 0;
+        if (cannone) { if (raro('c20n', 0.12)) sintMondo(cannoni.c20, c.x, c.y, c.z, { ref: 140, g: G.nemico * 6 }); return true; }
+        const [b, da, du] = pezzoBanca('armi', 'mg');
+        const v = nelMondo(b, da, du, c.x, c.y, c.z, { ref: 40, g: G.nemico, rate: 1.16 + Math.random() * 0.12, gruppo: 'nemici', eco: 0.12 });
         const dn = Math.hypot(c.x - L.x, c.y - L.y, c.z - L.z) || 1;
         if (dn < 600) peso.tonfo(ctx.currentTime + LATENZA + dn / SUONO, { f0: 150 + Math.random() * 40, f1: 60, dur: 0.07, g: 0.22 * att(dn, 40), pan: (((c.x - L.x) * L.rx + (c.y - L.y) * L.ry + (c.z - L.z) * L.rz) / dn) * 0.7, armonica: 0 });
         if (v && Math.hypot(c.x - L.x, c.y - L.y, c.z - L.z) < 400) ultimaAzione = ctx.currentTime;
@@ -602,7 +618,8 @@ export function creaAudioGioco(suoni) {
         const c = doveColpo(partita, 1, n.contraerea++);
         if (!c) return true;
         const [b, da, du] = pezzoBanca('armi', 'aa');
-        nelMondo(b, da, du, c.x, c.y, c.z, { ref: 90, g: G.contraerea, rate: 0.92 + Math.random() * 0.16, gruppo: 'nemici' });
+        nelMondo(b, da, du, c.x, c.y, c.z, { ref: 90, g: G.contraerea * 0.5, rate: 0.92 + Math.random() * 0.16, gruppo: 'nemici' });
+        if (raro('c25', 0.05)) sintMondo(cannoni.c25, c.x, c.y, c.z, { ref: 300, g: 5.2 });   // la 25 mm giapponese: il «pom» a raffica
         return true;
       }
       case 'cannone': {
