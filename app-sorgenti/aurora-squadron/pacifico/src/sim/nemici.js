@@ -73,9 +73,9 @@ const COPPIA = { sole: 1200, esca: 800, attesa: 600, avanti: 5 };
 // Il novellino ogni tanto sbaglia (manda la mira di lato 2,5 s) e non cambia mai bersaglio; il veterano arriva dall'alto,
 // usa di più la verticale, cambia bersaglio (un gregario più vicino o ferito) e in svantaggio scappa in picchiata.
 const ABIL = [
-  { reazione: 1.8, disp: 2.4, schiva: 0.3, anticipo: 0.5, vel: 0.94, virata: 0.85, fuga: 1.3, imm: 0 },
-  { reazione: 1, disp: 1, schiva: 1, anticipo: 1, vel: 1, virata: 1, fuga: 1, imm: 1 },
-  { reazione: 0.6, disp: 0.5, schiva: 1.5, anticipo: 1, vel: 1.03, virata: 1.1, fuga: 0.9, imm: 2 },
+  { reazione: 1.8, disp: 2.4, schiva: 0.3, anticipo: 0.5, vel: 0.94, virata: 0.85, fuga: 1.3, imm: 0, portata: 0.9, cono: -0.004, raffica: 1.3, pausa: 1.3, cad: 1.2 },
+  { reazione: 1, disp: 1, schiva: 1, anticipo: 1, vel: 1, virata: 1, fuga: 1, imm: 1, portata: 1, cono: 0, raffica: 1, pausa: 1, cad: 1 },
+  { reazione: 0.6, disp: 0.5, schiva: 1.5, anticipo: 1, vel: 1.03, virata: 1.1, fuga: 0.9, imm: 2, portata: 1.2, cono: 0.012, raffica: 1, pausa: 0.3, mira: 0.985, cad: 0.4 },
 ];
 const abil = z => ABIL[z.abilita === undefined ? 1 : z.abilita];
 const _VP = [0, 0, 0], _VV = [0, 0, 0];
@@ -501,6 +501,10 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
 
   // decisioni, ogni 6 passi (sfasate tra gli Zero)
   if ((s.passo + z.id) % 6 === 0) {
+    // (16/12) due veterani all'inseguimento si coordinano (z.coordinata): il cacciatore si tuffa prima (esca a 1,4 volte la distanza)
+    // e la tenaglia si allarga di più (1,6 volte)
+    z.coordinata = 0;
+    if (z.stato === STATO.INSEGUE && z.abilita === 2 && !z.asso && !s.scuola) for (const o of s.zeri) if (o !== z && o.vivo && o.stato === STATO.INSEGUE && o.abilita === 2 && !o.asso) { z.coordinata = 1; break; }
     // la coppia: il compagno è l'altro Zero all'inseguimento entro 2,5 km; l'id più basso fa l'esca
     if (z.stato !== STATO.INSEGUE) { z.ruolo = 0; z.tuffo = 0; z.vitt = -1; }
     else if (livello(s).coppia && !s.scuola && !z.asso && s.soleUtile) {
@@ -515,7 +519,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
         const px = P[0] - z.x, py = P[1] - z.y, pz = P[2] - z.z;
         // ... o il cacciatore ha già la quota (200 m sopra) ed è a meno di 1,8 km
         const incima = py < -200 && px * px + py * py + pz * pz < 1800 * 1800;
-        if (ex * ex + ey * ey + ez * ez < COPPIA.esca * COPPIA.esca || incima || s.passo - z.ruoloDa > COPPIA.attesa) z.tuffo = 1;
+        if (ex * ex + ey * ey + ez * ez < (COPPIA.esca * (z.coordinata ? 1.4 : 1)) ** 2 || incima || s.passo - z.ruoloDa > COPPIA.attesa) z.tuffo = 1;
       }
       if (colpito && c && s.passo >= (s.aiutoFino | 0)) {   // sotto attacco: chiama aiuto, il compagno attacca subito
         s.aiutoFino = s.passo + 600; s.eventi.push('zeroAiuto');
@@ -589,7 +593,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
       // in coppia: con un altro Zero all'attacco il secondo (id dispari) arriva di lato e più in alto, l'altro in coda:
       // il giocatore non può fuggire a tutti e due. Più si è vicini meno ci si allarga (da 650 m si mira dritto).
       if (s.attaccano >= 2 && Lv.coppia && !s.scuola) {   // la scuola di volo resta prevedibile: niente accerchiamenti
-        const lat = (z.id & 1 ? 1 : -1) * Lv.coppia * clamp((dist - 650) / 350, 0, 1);
+        const lat = (z.id & 1 ? 1 : -1) * Lv.coppia * (z.coordinata ? 1.6 : 1) * clamp((dist - 650) / 350, 0, 1);
         const rl = Math.sqrt(T[0] * T[0] + T[2] * T[2]) || 1;
         px += -T[2] / rl * lat; pz += T[0] / rl * lat; py += (z.id & 1) * Lv.coppia * 0.3;
       }
@@ -607,6 +611,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     }
     if (z.errore > s.passo) { px += -uz * z.erLato * 250; pz += ux * z.erLato * 250; }   // il novellino sbaglia la mira
     D[0] = px - z.x; D[1] = py - z.y; D[2] = pz - z.z;
+    z.allMira = (z.fx * D[0] + z.fy * D[1] + z.fz * D[2]) / (Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]) || 1);   // quanto il muso è sul punto di mira (con l'anticipo)
     // troppo vicino e di fronte: passa oltre invece di speronare
     if (dist < 70 && allineato > 0.5) { D[1] += 60; }
     vVoluta = dist > 900 || (z.ruolo === 2 && !z.tuffo) ? N.velFuga : N.velZero * (z.asso ? ASSO.vel : AB.vel);
@@ -691,10 +696,10 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
 
   // fuoco: a raffiche, solo con il giocatore davanti al muso e abbastanza vicino
   const L = livello(s);
-  if (z.stato === STATO.INSEGUE && !(z.ruolo === 2 && !z.tuffo) && s.fase === FASE.ATTACCO && giocatoreVivo && s.passo >= treguaDi(s) && dist < N.portataZero * (z.asso ? ASSO.portata : 1) && allineato > L.mira - (z.asso ? ASSO.mira : 0) && s.passo >= z.prossimoColpo) {
-    z.prossimoColpo = s.passo + N.cadenzaZero;
+  if (z.stato === STATO.INSEGUE && !(z.ruolo === 2 && !z.tuffo) && s.fase === FASE.ATTACCO && giocatoreVivo && s.passo >= treguaDi(s) && dist < N.portataZero * (z.asso ? ASSO.portata : AB.portata) && (z.abilita === 2 && !z.asso ? z.allMira > AB.mira : allineato > L.mira - (z.asso ? ASSO.mira : AB.cono)) && s.passo >= z.prossimoColpo) {
+    z.prossimoColpo = s.passo + Math.max(2, Math.round(N.cadenzaZero * AB.cad));
     z.raffica++;
-    if (z.raffica >= L.raffica / N.cadenzaZero) { z.raffica = 0; z.prossimoColpo = s.passo + N.pausaRaffica; }
+    if (z.raffica >= L.raffica / N.cadenzaZero * AB.raffica) { z.raffica = 0; z.prossimoColpo = s.passo + Math.floor(N.pausaRaffica * AB.pausa); }
     if (vit) zeroSparaGregario(s, z, vit, AB.disp);   // contro un gregario: colpi finti a probabilità (i veri sono solo per il giocatore)
     else {
       spara(s, z.x + z.fx * 5, z.y + z.fy * 5, z.z + z.fz * 5, z.fx, z.fy, z.fz, N.velColpoZero, L.dispersione * (z.asso ? ASSO.dispersione : AB.disp), N.vitaColpoZero, L.danno, 0);
