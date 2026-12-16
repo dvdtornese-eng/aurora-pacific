@@ -2,7 +2,9 @@
 // quando è nel mirino. Serve a tarare la SOPRAVVIVENZA (tara-sopravvivenza.mjs): `abilita` dice quanto è bravo.
 //   abilita: { ogni: passi tra una decisione e l'altra, guadagno: quanto forte tira lo stick, errore: rumore sulla mira (rad),
 //             schiva: 1 = usa il pulsante delle manovre quando viene colpito, turbo: 1 = usa il turbo in inseguimento,
-//             navi: 1 = va a caccia delle navi (rischioso: i loro cannoni sparano), 0 = le lascia stare }
+//             navi: 1 = va a caccia delle navi (rischioso: i loro cannoni sparano), 0 = le lascia stare,
+//             evita: raggio (m) entro cui tiene lontano l'aereo dalle navi nemiche sveglie (la contraerea pesante arriva a 3400 m):
+//             sceglie prima i bersagli fuori da quel raggio e, se ci sta dentro senza un nemico a tiro, vira per allontanarsi }
 // Deterministico: il rumore viene da un contatore, non da Math.random.
 import { assi, TASTO } from '../src/sim/volo.js';
 import { GIAPPONE } from '../src/squadre.js';
@@ -12,7 +14,7 @@ export const ABILITA = {
   // terreno (look-ahead m, franco m) e bombe (tolleranza di caduta m, quota di picchiata m) servono solo con le opzioni di creaPilota
   principiante: { ogni: 20, guadagno: 0.9, errore: 0.10, cono: 0.09, schiva: 0, turbo: 0, turboD: 250, turboY: 0.7, navi: 0, vede: 400, franco: 80, tolleranza: 70, picchia: 500 },
   discreto:     { ogni: 4, guadagno: 2.5, errore: 0.03, cono: 0.06, schiva: 1, turbo: 1, turboD: 250, turboY: 0.7, navi: 0, vede: 700, franco: 110, tolleranza: 30, picchia: 450 },
-  bravo:        { ogni: 2, guadagno: 3, errore: 0.012, cono: 0.045, schiva: 1, turbo: 1, turboD: 150, turboY: 1, navi: 1, vede: 900, franco: 90, tolleranza: 14, picchia: 400 },
+  bravo:        { ogni: 2, guadagno: 3, errore: 0.012, cono: 0.045, schiva: 1, turbo: 1, turboD: 150, turboY: 1, navi: 0, evita: 3300, vede: 900, franco: 90, tolleranza: 14, picchia: 400 },
 };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -35,6 +37,10 @@ export function creaPilota(ab, segno = 1, op = {}) {
     }
     for (const z of s.zeri) if (z.vivo && z.stato !== 3 && z.stato !== 4) classi[2].push(z);
     if (ab.navi) for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE) classi[4].push(n);
+    // chi sta lontano dalle navi sveglie si sceglie per primo; se non c'è altro, anche gli altri
+    const sveglie = ab.evita ? s.navi.filter(n => n.vivo && n.squadra === GIAPPONE) : [];
+    const fuori = o => !sveglie.some(n => (n.x - o.x) ** 2 + (n.z - o.z) ** 2 < ab.evita * ab.evita);
+    if (sveglie.length) { const lontani = classi.map(c => c.filter(fuori)); if (lontani.some((c, i) => i < 4 && c.length)) for (let i = 0; i < 4; i++) classi[i] = lontani[i]; }
     for (const c of classi) if (c.length) { let m = c[0], dm = d2(m); for (const o of c) { const d = d2(o); if (d < dm) { dm = d; m = o; } } return m; }
     return null;
   }
@@ -116,6 +122,17 @@ export function creaPilota(ab, segno = 1, op = {}) {
         if (!st.terra && s.miraD > 0 && Math.abs(yaw) < ab.cono && Math.abs(pitch) < ab.cono) fuoco = 1;
         if (ab.turbo && d > ab.turboD && Math.abs(yaw) < ab.turboY && (s.carb > 0.3 || (s.carb < 0 && (op.terreno || op.terra)))) turbo = 1;   // carb -1: il carburante è spento nel volo (c'è sempre turbo)
       } else sx = 25;   // niente da inseguire: si gira piano sopra la laguna
+      // (bravo) dentro il raggio della contraerea delle navi, senza un nemico a tiro: si vira via da loro, in alto
+      if (ab.evita) {
+        let m = null, dm = Infinity;
+        for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE) { const d = Math.hypot(n.x - s.pos[0], n.z - s.pos[2]); if (d < dm) { dm = d; m = n; } }
+        const dT = t ? Math.hypot(t.x - s.pos[0], t.z - s.pos[2]) : 1e9;
+        if (m && dm < ab.evita && dT > 700) {
+          const ax = s.pos[0] - m.x, az = s.pos[2] - m.z, af = ax * F[0] + az * F[2], ar = ax * R[0] + az * R[2];
+          sx = clamp(Math.round(ab.guadagno * 100 * Math.atan2(ar, af)), -100, 100); fuoco = 0;
+          if (s.pos[1] < 700 && F[1] < 0.3) sy = clamp(sy + 40, -100, 100);
+        }
+      }
       // quota: mai sotto i 350 m (45 contro i siluranti) né sopra i 1700
       const piano = t && t.siluro ? 45 : 350;   // i siluranti volano a pelo d'acqua: ci si scende
       if (s.pos[1] < piano && F[1] < 0.3) sy = clamp(sy + 60, -100, 100);
