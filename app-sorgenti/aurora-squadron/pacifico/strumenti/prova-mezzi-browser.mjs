@@ -92,8 +92,32 @@ for (; giri < 12 && !dentro; giri++) { await p.evaluate(() => window.__volo.camb
 ok('dopo le visuali normali arriva la camera dei mezzi', dentro, `dopo ${giri} pressioni`);
 await p.waitForTimeout(2500); await p.screenshot({ path: `${OUT}/mezzi-1.png` });
 await p.waitForTimeout(3000); await p.screenshot({ path: `${OUT}/mezzi-2.png` });
+// autopilota livellato: in 3 secondi di vista dai mezzi il muso resta all'orizzonte e la quota non crolla
+const A = await p.evaluate(() => { const s = window.__volo.partita(); return [s.dir[1], s.pos[1]]; });
+await p.waitForTimeout(3000);
+const B = await p.evaluate(() => { const s = window.__volo.partita(); return [s.dir[1], s.pos[1]]; });
+ok('autopilota livellato: muso all\'orizzonte e quota tenuta', Math.abs(B[0]) < 0.25 && B[1] > 100, `dir.y ${A[0].toFixed(2)}→${B[0].toFixed(2)}, quota ${A[1] | 0}→${B[1] | 0}`);
+// un nemico vicino durante la vista: si torna alla prima visuale con l'avviso
+const fuori = await p.evaluate(() => {
+  const s = window.__volo.partita(), z = s.zeri[0] || s.stormo.find(a => a.squadra !== 1); if (!z) return false;
+  z.vivo = true; z.x = s.pos[0] + 300; z.y = s.pos[1]; z.z = s.pos[2] + 300; return true;
+});
+if (fuori) {
+  await p.waitForTimeout(1200);
+  ok('con un nemico vicino la vista dai mezzi si chiude', !(await p.evaluate(() => window.__volo.camMezzi())));
+  let nuovo = false;
+  for (let i = 0; i < 12 && !nuovo; i++) { await p.evaluate(() => window.__volo.cambiaVisuale(1)); nuovo = await p.evaluate(() => window.__volo.camMezzi()); }
+  ok('e con il nemico vicino non si riapre', !nuovo);
+} else {
+  // nessun nemico in volo in questa missione: si prova la regola sul posto con un nemico finto (non entra nella simulazione)
+  const r = await p.evaluate(() => {
+    const s = window.__volo.partita(), q = s.pos, f = (d, vivo = true) => ({ pos: q, zeri: [{ vivo, x: q[0] + d, y: q[1], z: q[2] }], stormo: [] });
+    return [window.__volo.nemicoVicino(f(300)), window.__volo.nemicoVicino(f(3000)), window.__volo.nemicoVicino(f(300, false))];
+  });
+  ok('un nemico entro 1200 m conta, uno lontano o morto no', r[0] === true && r[1] === false && r[2] === false, JSON.stringify(r));
+}
 await p.evaluate(() => window.__volo.cambiaVisuale(1)); await p.waitForTimeout(800);
-ok('una pressione ancora torna alla prima visuale', (await vis()) === (await p.evaluate(() => window.__volo.visuale())));
+if (fuori) console.log('(ritorno alla prima visuale già verificato)'); else ok('una pressione ancora torna alla prima visuale', (await vis()) === (await p.evaluate(() => window.__volo.visuale())));
 await p.screenshot({ path: `${OUT}/mezzi-3-ritorno.png` });
 await p.context().close(); await b.close(); srv.close();
 console.log(errori ? `${errori} NO` : 'tutto ok'); process.exit(errori ? 1 : 0);

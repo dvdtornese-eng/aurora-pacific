@@ -24,7 +24,7 @@ TAGLI = [
   ('landing', 7050, 7, 3), ('landing', 7700, 4, 3),
 ]
 if VERT:
-    TAGLI = [('storm', 4700, 6, 1), ('bombers', 5750, 4, 1), ('bombers', 6350, 4, 1), ('bombers', 6480, 2, 1),
+    TAGLI = [('storm', 4700, 6, 1), ('bombers', 5750, 4, 1), ('bombers', 6350, 4, 1), ('bombers', 6700, 2, 1),
              ('mezzi', 3300, 8, 4), ('mezzi', 3900, 4, 4), ('storm', 5760, 2, 1), ('landing', 7100, 6, 3)]
 REGISTRI = {s: f'{D}/{s}.json' for s in ('storm', 'bombers', 'sbarco', 'carrier', 'landing')}
 REGISTRI['mezzi'] = REGISTRI['sbarco']   # la stessa missione, ripresa con la camera dei mezzi da sbarco (MEZZI=1)

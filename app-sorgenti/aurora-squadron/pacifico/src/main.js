@@ -11,7 +11,7 @@ import { collegaScelta as collegaLingua, t as tx } from './lingua.js';   // (16/
 import './stile.css';
 import './stile-40.css';   // (16/12) la veste anni '40, dopo lo stile di base
 import { nuovaPartita, passo, assi, improntaStato, PASSO, HZ, REGOLE, MANOVRE, TASTO, MODALITA, CARBURANTE, MUNIZIONI, serveBase, baseVicina } from './sim/volo.js';
-import { amica } from './squadre.js';
+import { amica, USA } from './squadre.js';
 import { collegaImpostazioni } from './impostazioni40.js';
 import { creaScena, QUALITA } from './scena.js';
 import { creaScala, REGOLE_SCALA } from './scala.js';
@@ -543,6 +543,19 @@ function impostaVisuale(v, avvisa) {
 // camera bassa che gira attorno al mezzo vivo più vicino, con la spiaggia davanti; solo grafica (la cinepresa della scena)
 let camMezzi = false, camMezziForza = false;   // camMezziForza: le riprese del trailer la tengono anche dentro il montaggio
 const camPos = [0, 0, 0], camMira = [0, 0, 0];
+// (16/12) con la vista dai mezzi l'aereo vola da solo, livellato (l'ala dritta, il muso all'orizzonte, mai sotto 150 m), ma solo se non
+// c'è un nemico vicino: con un nemico entro 1200 m la vista non si apre e, se ne arriva uno, si torna alla prima visuale con un avviso
+const RAGGIO_NEMICO = 1200;
+function nemicoVicino(s) {
+  const r2 = RAGGIO_NEMICO * RAGGIO_NEMICO, p = s.pos;
+  for (const z of s.zeri || []) if (z.vivo && (z.x - p[0]) ** 2 + (z.y - p[1]) ** 2 + (z.z - p[2]) ** 2 < r2) return true;
+  for (const a of s.stormo || []) if (a.vivo && a.squadra !== USA && (a.x - p[0]) ** 2 + (a.y - p[1]) ** 2 + (a.z - p[2]) ** 2 < r2) return true;
+  return false;
+}
+function comandoLivellato(s, cmd) {
+  const sotto = s.pos[1] < 150, sy = Math.max(-100, Math.min(100, Math.round(-s.dir[1] * 300) + (sotto ? 60 : 0)));
+  return { sx: 0, sy, b: cmd.b & (TASTO.TURBO | TASTO.FRENO | TASTO.FACILE | TASTO.AUTOFUOCO | TASTO.DIFFICILE | TASTO.PUNTA) };
+}
 function fermaCamMezzi() { if (!camMezzi || camMezziForza) return; camMezzi = false; scena.cinepresa(null); }
 function aggiornaCamMezzi() {
   if (camMezziForza) replayCam.imposta('segui');   // dentro il montaggio il cinema si farebbe da parte
@@ -561,7 +574,8 @@ function cambiaVisuale(verso = 1) {
     fermaCamMezzi(); impostaVisuale(viste[verso > 0 ? 0 : viste.length - 1], true); return;
   }
   if (partita.sbarco && modo === 'volo' && ((verso > 0 && i === viste.length - 1) || (verso < 0 && i === 0))) {
-    camMezzi = true; messaggioVista('VIEW · LANDING CRAFT', 1.3); return;
+    if (nemicoVicino(partita)) { messaggioVista('ENEMY NEARBY · LANDING CRAFT VIEW OFF', 1.8); impostaVisuale(viste[verso > 0 ? 0 : viste.length - 1], false); return; }
+    camMezzi = true; messaggioVista('VIEW · LANDING CRAFT · AUTOPILOT LEVEL', 1.8); return;
   }
   impostaVisuale(viste[(i + verso + viste.length) % viste.length], true);
 }
@@ -1604,7 +1618,11 @@ function ciclo(ora) {
     aggiornaIndietro();
     // il comando si legge una volta per fotogramma e vale per i passi di questo fotogramma (anche in attesa del clic:
     // così ci si accorge del gamepad)
-    const cmd = rivedendo ? null : comandi.leggi(partita, dt);
+    let cmd = rivedendo ? null : comandi.leggi(partita, dt);
+    if (cmd && camMezzi && !camMezziForza && !montaggio) {
+      if (nemicoVicino(partita)) { fermaCamMezzi(); messaggioVista('ENEMY NEARBY · AUTOPILOT OFF', 1.8); impostaVisuale(scena.viste[0], false); }
+      else cmd = comandoLivellato(partita, cmd);
+    }
     aggiornaAttesa();
     if (epilogo) passiEpilogo(dt);   // (6/12) dopo la fine: rallentatore senza comandi, poi il debriefing
     else if (attesa) {
@@ -2160,7 +2178,7 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = { consigli, catenaMomenti, segmentoMontaggio: () => (montaggio ? montaggio.i : -1), forzaCamMezzi: on => { camMezziForza = false; fermaCamMezzi(); camMezziForza = camMezzi = !!on; if (!on) scena.cinepresa(null); }, camMezzi: () => camMezzi,
+window.__volo = { consigli, catenaMomenti, segmentoMontaggio: () => (montaggio ? montaggio.i : -1), forzaCamMezzi: on => { camMezziForza = false; fermaCamMezzi(); camMezziForza = camMezzi = !!on; if (!on) scena.cinepresa(null); }, camMezzi: () => camMezzi, nemicoVicino,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
