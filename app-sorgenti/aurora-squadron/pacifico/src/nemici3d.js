@@ -638,7 +638,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // piega verso l'alto e gli aerei in fiamme scivolano in mare dal bordo. Solo grafica. extra: pezzi da disegnare in questo fotogramma
   // (con la stessa scatola dei naufraghi), caduti: aerei che cadono
   const extra = [], caduti = [];
-  const COL_LAMIERA = new THREE.Color(0x4a4640), COL_ARRUGGINITO = new THREE.Color(0x5a2e16), COL_AEREO_BRUCIATO = new THREE.Color(0x1c1a17);
+  const COL_LAMIERA = new THREE.Color(0xb4b0a4), COL_ARRUGGINITO = new THREE.Color(0xb5612b), COL_AEREO_BRUCIATO = new THREE.Color(0xd8d4c4);
   const mExtra = new THREE.Matrix4();
   function portaereiColpita(n, k, T, W, dm, dt, tempo, fumaOra, quotaP) {
     if (!n.vfxC) n.vfxC = { soglia: 0, prossimo: 0, chiH: [{}, {}] };
@@ -663,8 +663,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     if (dm > 0.3) {
       const al = Math.min(1, (dm - 0.3) / 0.5);
       for (const [i, lz, tilt, larg, col] of [[0, -0.18, 0.5, 0.7, COL_LAMIERA], [1, 0.12, -0.4, 0.55, COL_ARRUGGINITO]]) {
-        mLoc.position.set((i - 0.5) * W * 0.25, quotaP + 1 + al * 2.5, lz * T.lungo); mLoc.rotation.set(tilt * al, (i - 0.5) * 0.25, (i - 0.5) * 0.15);
-        mLoc.scale.set(W * larg, 0.7, 16 + 8 * al); mLoc.updateMatrix();
+        mLoc.position.set((i - 0.5) * W * 0.25, quotaP + 1.5 + al * 4, lz * T.lungo); mLoc.rotation.set(tilt * al * 1.3, (i - 0.5) * 0.25, (i - 0.5) * 0.15);
+        mLoc.scale.set(W * larg * 1.2, 1.3, 22 + 10 * al); mLoc.updateMatrix();
         extra.push({ m: new THREE.Matrix4().multiplyMatrices(nave, mLoc.matrix), c: col });
       }
     }
@@ -1298,8 +1298,9 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       const a = caduti[q]; a.t += dt; a.vy -= 9.8 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; a.vx *= 1 + 0.5 * dt; a.vz *= 1 + 0.5 * dt;
       if (fumaOra) { eff.fumata(a.x, a.y + 1, a.z, a.chi, 1.6, 1); if (Math.random() < 0.5) eff.rogo(a.x, a.y, a.z, 0.8); }
       if (a.y <= 0.3) { eff.tuffo(a.x, a.z, 1.2, a.vx, a.vz); caduti.splice(q, 1); continue; }
-      d.position.set(a.x, a.y, a.z); d.rotation.set(a.t * 0.8, a.rot, a.t * 0.5); d.scale.set(11, 1.6, 9); d.updateMatrix();
+      d.position.set(a.x, a.y, a.z); d.rotation.set(a.t * 0.8, a.rot, a.t * 0.5); d.scale.set(14, 2.2, 11); d.updateMatrix();
       extra.push({ m: d.matrix.clone(), c: COL_AEREO_BRUCIATO });
+      for (let f = 0; f < 3; f++) eff.rogo(a.x + (Math.random() - 0.5) * 8, a.y + 1, a.z + (Math.random() - 0.5) * 8, 1.5);   // l'aereo brucia tutto
     }
     for (let q = gente.length - 1; q >= 0; q--) {
       const o = gente[q], et = (s.passo - o.da) / 60;
