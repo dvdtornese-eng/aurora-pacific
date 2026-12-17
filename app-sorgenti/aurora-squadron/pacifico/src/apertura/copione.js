@@ -474,8 +474,9 @@ export const TRAILER = {
       camera(t, A, o) {
         // (13/12) la portaerei nuova regge da vicino: 270 m di fianco invece di 470
         // sul telefono dritto più verso prua: di scorcio la nave ci sta tutta
-        o.pos = A.stretto() ? A.fermo(235, 220, 9) : A.fermo(120, 285, 9);
         const f = liscio(0, 1.98, t);
+        // (17/12) la camera si avvicina alla nave e sale mentre la squadriglia scende: dolly lento, non un punto fisso
+        o.pos = A.stretto() ? A.fermo(mix(235, 205, f), mix(220, 196, f), mix(9, 15, f)) : A.fermo(mix(120, 88, f), mix(285, 255, f), mix(9, 16, f));
         // sul telefono dritto il campo orizzontale è stretto: la mira resta più verso la portaerei (all'origine del luogo),
         // la formazione che scende da sopra ci sta lo stesso (il campo verticale lì è largo)
         // (giro 5) prima la portaerei stava tagliata sul bordo sinistro: ora la mira parte da lei e scivola appena verso la
@@ -586,7 +587,9 @@ export const TRAILER = {
       },
       camera(t, A, o) {
         const st = A.stretto();      // sul telefono dritto più verso prua, come nella 12
-        o.pos = st ? A.fermo(240, 98, 6) : A.fermo(195, 135, 6);
+        // (17/12) sale appena durante l'impatto (la nave deve restare intera nel quadro; un avvicinamento la tagliava a destra)
+        const h = liscio(0, 2.95, t);
+        o.pos = st ? A.fermo(mix(240, 225, h), mix(98, 84, h), 6) : A.fermo(mix(195, 200, h), mix(135, 135, h), mix(6, 7, h));
         const g = liscio(1.7, 2.95, t);
         o.mira = mix3(A.fermo(st ? 42 : 10, 0, PONTE + 6), A.fermo(st ? 25 : -35, 0, PONTE + (st ? 16 : 26)), g);
         o.su = A.inclina(o.pos, o.mira, -2);
