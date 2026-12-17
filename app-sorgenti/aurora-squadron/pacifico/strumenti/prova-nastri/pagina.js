@@ -2,6 +2,7 @@
 // fuma, cade, e razzi. Usa grafica/effetti.js così com'è, prima e dopo i nastri (16/12): stesse traiettorie, stesso tempo.
 import * as THREE from 'three';
 import { creaEffetti } from '../../src/grafica/effetti.js';
+import { geometriaScia, materialeScia, stendiScia } from '../../src/grafica/traccianti.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -111,6 +112,47 @@ const SCENE = {
     camera.position.set(0, 610, 160); camera.lookAt(0, 600, 0);
     let fatto = false;
     return () => { if (!fatto) { fatto = true; eff.esplodi(0, 600, 0, 1.2, false); } };
+  },
+
+  // (17/12) un duello visto da dietro: uno Zero a 180 m, i traccianti del giocatore (due scie per ala) che lo prendono,
+  // colpi con lampo e scintille sulle ali, fumo che parte; di lato la raffica sul mare
+  sparo(t0) {
+    const g = aereo('#c9c4a8'), geo = geometriaScia(), mat = materialeScia(1.4), colpi = [], a1 = {};
+    const mesh = () => { const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.frustumCulled = false; scena.add(m); return m; };
+    camera.position.set(0, 900, 0); camera.up.set(0, 1, 0);
+    let t1 = 0, ncolpi = 0;
+    const perPixel = () => 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+    return (t, dt) => {
+      const zz = new THREE.Vector3(14 * Math.sin(t * 0.7), 903 + 4 * Math.sin(t * 1.3), -190 + 6 * Math.sin(t));
+      posa(g, zz, new THREE.Vector3(0.12, 0, -1).normalize(), new THREE.Vector3(Math.sin(t * 0.7) * 0.4, 1, 0).normalize());
+      camera.lookAt(0, 902, -100);
+      t1 -= dt;
+      if (t1 <= 0) { t1 = 0.05;
+        for (const lx of [-3.6, 3.6, -2.6, 2.6]) colpi.push({ m: mesh(), x: lx, y: 898.5, z: -4, vx: -lx * 0.02, vy: 0.4, vz: -870, t: 0 }); }
+      for (let i = colpi.length - 1; i >= 0; i--) {
+        const c = colpi[i]; c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt;
+        const bersaglio = c.z < zz.z + 4;
+        if (bersaglio || c.t > 0.5) { scena.remove(c.m); colpi.splice(i, 1);
+          if (bersaglio && Math.random() < 0.5) { eff.colpo(zz.x + (Math.random() - 0.5) * 10, zz.y + (Math.random() - 0.5), zz.z + 4, 'aereo'); ncolpi++; if (ncolpi > 6) eff.fumata(zz.x - 3, zz.y, zz.z, a1, 1.2, 0.6); }
+          continue; }
+        stendiScia(c.m.matrix, c.x, c.y, c.z, c.vx, c.vy, c.vz, camera.position, perPixel(), 3.2, 0.05, 40);
+      }
+    };
+  },
+  // la raffica sul mare da bassa quota: getti d'acqua e schiuma, camera dietro le traiettorie
+  mare(t0) {
+    camera.position.set(0, 60, 0); camera.lookAt(0, 20, -300);
+    let t1 = 0;
+    return (t, dt) => {
+      t1 -= dt;
+      if (t1 <= 0) { t1 = 0.045; const z = -150 - t * 70 - Math.random() * 20; eff.colpo((Math.random() - 0.5) * 6 + Math.sin(t) * 10, 0, z, 'mare'); }
+    };
+  },
+  // la contraerea: tre scoppi di flak davanti, uno vicino, camera ferma
+  flak(t0) {
+    camera.position.set(0, 900, 0); camera.lookAt(0, 905, -400);
+    let n = 0;
+    return (t) => { if (t > n * 0.35 && n < 5) { eff.flak(-60 + n * 40, 905 + (n % 2) * 25, -240 - n * 40); n++; } };
   },
   // le gomme sulla pista: due ruote che toccano e strisciano (solo dopo: prima erano sbuffi di rullaggio.js)
   gomme(t0) {

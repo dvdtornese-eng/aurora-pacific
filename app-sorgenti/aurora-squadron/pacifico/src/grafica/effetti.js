@@ -286,7 +286,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   const STILE_CORTINA_LARGA = { ...STILE_CORTINA, r0: 2.5, r1: 16, vita: 4.6, op: 0.3, grana: 5.5 };
   // (16/12) la nuvola nera della contraerea che si sfilaccia: pochi nastri scuri che partono dal centro dello scoppio,
   // rallentano e salgono, aprendosi in bave di fumo (sopra la nuvola a fotogrammi, che resta il corpo)
-  const STILE_SFILACCIO = { r0: 1.1, r1: 4.6, vita: 3.2, op: 0.7, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1.1, passo: 1.2, ruvido: 1, grana: 3.5 };
+  const STILE_SFILACCIO = { r0: 0.8, r1: 3.6, vita: 2.6, op: 0.4, da: COL.fumoScuro, a: COL.fumoGrigio, sale: 1.1, passo: 1.2, ruvido: 1, grana: 3.5 };
   const getti = [], cortine = [], sfilacci = [];
   // un getto da (x, z) sul mare con velocità (vx, vy, vz); l: larghezza (1 = un colpo di mitragliatrice)
   function filoAcqua(x, z, vx, vy, vz, l = 1, st = null) {
@@ -489,16 +489,17 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       // sottile di qualche metro che ricade (sbuffi uno sopra l'altro: partono uno dopo l'altro), schizza goccioline di
       // lato e lascia una chiazza di schiuma che resta un attimo sull'acqua. Da lontano (dove si mira: 300-600 m) il
       // getto vero sarebbe di pochi pixel: cresce con la distanza (g), così si vede dove vanno i colpi
-      const d = distanza(x, y, z), g = Math.min(2.2, Math.max(1, d / 220));
+      const d = distanza(x, y, z), g = Math.min(2.8, Math.max(1.3, d / 170));   // (17/12) più grosso: da 300 m un getto da .50 è un pennacchio bianco, non un filo
       // (16/12) il getto è un nastro: un filo principale che sale dritto e due più bassi di lato (niente pile di sbuffi)
       // (16/12) la colonna si apre: il filo centrale dritto più alcuni getti che escono a raggiera, più bassi e più lenti, e
       // ricadono a velo (la cortina nasce da sola dove toccano l'acqua)
       filoAcqua(x, z, intorno(1.4) * g, caso(11, 15) * Math.sqrt(g), intorno(1.4) * g, 1.1 * g);
-      if (d <= DETTAGLIO_FINO * 2) for (let k = 0; k < 4; k++) {
-        const a = (k + Math.random()) * 1.571, v = caso(2.8, 5.5) * g;
+      if (d <= DETTAGLIO_FINO * 2) for (let k = 0; k < 7; k++) {
+        const a = (k + Math.random()) * 0.898, v = caso(2.8, 5.5) * g;
         filoAcqua(x, z, Math.cos(a) * v, caso(6, 11.5) * Math.sqrt(g), Math.sin(a) * v, g);
       }
-      fumo.lancia(x, y + 0.2, z, 0, 0.2, 0, 0.6 * g, caso(2.6, 3.4) * g, caso(1.8, 2.4), COL.spruzzo, COL.schiuma, 0.7, 0, 1);
+      fumo.lancia(x, y + 0.2, z, 0, 0.2, 0, 0.8 * g, caso(3.4, 4.4) * g, caso(2.2, 3), COL.spruzzo, COL.schiuma, 0.8, 0, 1);
+      fumo.lancia(x, y + 2 * g, z, intorno(0.5), caso(1.5, 3), intorno(0.5), 0.9 * g, caso(2.4, 3.4) * g, caso(1.4, 2), COL.spruzzo, COL.fumoChiaro, 0.45, 0, 1);   // (17/12) la nebbia che resta sopra il getto
       return;
     }
     const vicino = distanza(x, y, z) <= DETTAGLIO_FINO;
@@ -509,16 +510,26 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       if (vicino) scintille(x, y + 0.2, z, 2, 4, 9, 0.15, 0.3, 20);
       return;
     }
-    // su un aereo o su una nave: un lampo di un metro, schegge accese, uno sbuffo grigio
-    if (!conFx('colpo', x, y, z, distanza(x, y, z), dove === 'nave' ? 1.4 : 1)) {   // lampo e schegge: Effekseer, se c'è
-      lampo(x, y, z, 2.6, 0.07, 1.3);
-      if (vicino) scintille(x, y, z, 5, 15, 40, 0.25, 0.5, 12);
+    // su un aereo o su una nave. (17/12, «effetti slopy, voglio Call of Duty») Prima: una nuvoletta grigia che copriva il
+    // punto d'impatto e scintille minuscole. Ora, come in un gioco di oggi: un lampo caldo netto, una raggiera di strisce
+    // incandescenti che sfrecciano e cadono (lunghe, non pallini), lamierini scuri, e solo un soffio sottile di fumo
+    // chiaro che si sfilaccia. Tutto cresce con la distanza (sz) perché a 300 m un colpo sia ancora un lampo e non un puntino.
+    const dd = distanza(x, y, z), sz = Math.min(3.2, Math.max(1, dd / 130)), nave = dove === 'nave';
+    if (!conFx('colpo', x, y, z, dd, nave ? 1.4 : 1)) lampo(x, y, z, 3.4 * sz * (nave ? 1.3 : 1), 0.08, 1.5);
+    else lampo(x, y, z, 1.4 * sz, 0.05, 1.4);
+    if (dd <= 1500) striscie(x, y, z, vicino ? 12 : 7, sz);
+    lancia(x, y, z, intorno(0.8), caso(0.3, 1.4), intorno(0.8), { tipo: TIPI.fumo, r0: 0.5 * sz, r1: (nave ? 3.6 : 2.6) * sz, vita: caso(0.9, 1.5),
+      tinta: COL.fumoGrigio, tinta2: COL.fumoChiaro, op: 0.5, erosione: 0.85, grav: -0.7, attrito: 1.2 });
+    if (vicino) schegge(x, y, z, nave ? 4 : 3);
+  }
+  // (17/12) le strisce incandescenti di un colpo: punti caldi molto allungati lungo la corsa, bianchi alla nascita e arancio
+  // quando cadono; metà esce a ventaglio nella direzione opposta alla camera (si vedono sempre), il resto a sfera
+  function striscie(x, y, z, quante, sz = 1) {
+    for (let k = 0; k < quante; k++) {
+      const a = Math.random() * 6.283, e = caso(-0.45, 1), v = caso(20, 55) * (0.7 + sz * 0.3), o = 1 - Math.abs(e) * 0.5;
+      lancia(x, y, z, Math.cos(a) * v * o, e * v, Math.sin(a) * v * o, { tipo: TIPI.punto, r0: caso(0.16, 0.26) * sz, r1: 0.05 * sz, crescita: 1,
+        vita: caso(0.22, 0.5), calore: 1.5, freddo: 2.2, erosione: 0, grav: 11, attrito: 0.9, allunga: 0.07, giro: 0 });
     }
-    // (15/12, giro 3: «colpo a segno ben visibile») lo sbuffo parte scuro (prima grigio medio) ed è un po' più grande, e da
-    // vicino schizzano via tre-quattro schegge scure che cadono
-    lancia(x, y, z, intorno(1), caso(0.5, 2), intorno(1), { tipo: TIPI.fumo, r0: 0.9, r1: dove === 'nave' ? 6 : 4.6, vita: caso(1.4, 2.1),
-      tinta: COL.fumoScuro, tinta2: COL.fumoGrigio, op: 0.78, erosione: 0.7, grav: -0.5, attrito: 1 });
-    if (vicino) schegge(x, y, z, dove === 'nave' ? 4 : 3);
   }
   // schegge: pezzetti scuri di lamiera che volano via e cadono (alfa normale, non brillano)
   function schegge(x, y, z, quante) {
@@ -663,7 +674,12 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     if (api.cinema) return flakCinema(x, y, z, d);
     const vicino = d < 1600, pieno = fiamme.quanti() > fiamme.max * 0.7, g = vicino ? 1.25 : 1;
     const efk = conFx('flak', x, y, z, d, g);   // lampo, cuore di fuoco, sbuffo scuro e schegge
-    if (!efk) lampo(x, y, z, 7 * g, 0.09, 1.2);
+    if (!efk) lampo(x, y, z, 10 * g, 0.09, 1.5);
+    // (17/12) il cuore di fuoco: una vampata arancio-rossa che si spegne in un quarto di secondo dentro la nube nera, e le
+    // schegge che escono a raggiera (strisce incandescenti): così lo scoppio ha un istante di luce e non è solo una macchia
+    if (d < 4000) lancia(x, y, z, 0, 0.5, 0, { tipo: TIPI.fuoco, r0: 2.5 * g, r1: 7 * g, crescita: 3, vita: caso(0.22, 0.34), calore: 1.35, freddo: 1.5,
+      tinta: COL.rosso, tinta2: COL.spento, op: 1, erosione: 0.4, giro: intorno(0.2) });
+    if (d < 2600) striscie(x, y, z, vicino ? 14 : 8, Math.min(3.4, Math.max(1.6, d / 500)) * 1.5);
     lancia(x, y, z, 0, 0.3, 0, { tipo: TIPI.flak, r0: 5 * g, r1: 12 * g, crescita: 4, vita: caso(3.5, 5), calore: 0.65, freddo: 0.035,
       tinta: COL.flak, tinta2: COL.flakChiaro, op: 0.95, erosione: 0.75, giro: intorno(0.15) });
     const n = pieno ? 0 : vicino ? 3 : d > 3500 ? 1 : 2;
