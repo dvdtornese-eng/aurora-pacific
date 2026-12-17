@@ -1627,7 +1627,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
         if (e.carburante) effetti.deposito(e.x, e.y, e.z, Math.max(1, e.r / 6));
       }
     }
-    for (const l of lista) if (l.tipo === 'bomba') guerra.userData.cratere(l.x, l.z);
+    for (const l of lista) { if (l.tipo === 'bomba') guerra.userData.cratere(l.x, l.z); else if (l.tipo === 'esplosione') guerra.userData.bruciatoAScoppio(l); }
     ordigni.lampi(lista);
     nemici.lampi(lista);
   }

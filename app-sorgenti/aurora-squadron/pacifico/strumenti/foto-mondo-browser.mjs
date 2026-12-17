@@ -127,6 +127,14 @@ if (vuole('sole')) {   // contro il sole basso del mattino (screenshot di Davide
     await scatta('sole-giu' + gi, A, [A[0] + dx * 3000, A[1] - Math.tan(pt) * 3000, A[2] + dz * 3000], 60); }
   await p.waitForTimeout(500);
 }
+if (vuole('bruciato')) {   // il bruciato a terra dopo gli scoppi (17/12): 3 aerei schiantati e 4 scoppi vicini, poi l'isola da bassa quota
+  await p.evaluate(() => { const L = [[-200, 5, 0, 1, 0.6, -0.8], [-240, 4, 30, 1, 0.9, 0.2], [-170, 4, -35, 1, -0.5, -0.85], [-215, 4, -15, 0], [-185, 4, 15, 0], [-260, 4, -5, 0], [-150, 4, 5, 0]];
+    window.__scena.lampi(L.map(([x, y, z, a, fx, fz]) => ({ tipo: 'esplosione', x, y, z, aereo: a, fx, fz }))); });
+  await scatta('bruciato-basso', [-330, 22, 160], [-200, 2, 0], 60);
+  await scatta('bruciato-alto', [-120, 70, 140], [-210, 0, 0], 60);
+  const q = await p.evaluate(() => window.__scena.scena.getObjectByName('crateri').userData.quanti());
+  ok('bruciato: le chiazze ci sono nella scena (' + JSON.stringify(q) + ')', q.chiazze >= 5);
+}
 if (vuole('contrasto')) {   // CONTROLLO (17/12, scena sbiadita): da 1200 m, di mattina, il mare non deve essere un velo bianco
   const A = [-700, 1200, -700], az = 110 * Math.PI / 180;
   for (const gi of [8, 16]) { const dx = Math.sin(az), dz = -Math.cos(az), pt = gi * Math.PI / 180;

@@ -101,5 +101,25 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
   ok(`bagliore: la soglia (${soglia && soglia[1]}) sta almeno al bianco`, !!soglia && +soglia[1] >= 1.0);
 }
 
+// 6. BRUCIATO A TERRA (17/12): ogni scoppio sulla terra lascia una chiazza nera; in acqua, in aria e sul ponte della portaerei no
+{
+  const { creaSegniGuerra, ALTEZZA_BRUCIATO } = await import(path.join(PAC, 'src/grafica/segni-guerra.js'));
+  const mondo = creaMondo(3), isola = mondo.isole[0], b = isola.box;
+  const terra = []; let mare = null;
+  for (let x = b.x0; x < b.x1 && terra.length < 5; x += 50) for (let z = b.z0; z < b.z1 && terra.length < 5; z += 50) if (quotaSuolo(mondo, x, z) > 2) terra.push([x, z]);
+  for (let x = b.x0 - 400; x < b.x0 - 100 && !mare; x += 30) if (quotaSuolo(mondo, x, b.z0 - 300) < 0.3) mare = [x, b.z0 - 300];
+  const g = creaSegniGuerra(mondo, { rogo() {} }), U = g.userData;
+  ok('bruciato: partenza vuota e disegno spento', U.quanti().chiazze === 0 && U.chiazze.visible === false);
+  const y0 = quotaSuolo(mondo, ...terra[0]);
+  ok('bruciato: scoppio a terra → una chiazza', U.bruciatoAScoppio({ tipo: 'esplosione', x: terra[0][0], z: terra[0][1], y: y0 + 1 }) === true && U.quanti().chiazze === 1 && U.chiazze.visible);
+  ok('bruciato: aereo schiantato a terra (con rotta) → chiazza', U.bruciatoAScoppio({ tipo: 'esplosione', x: terra[1][0], z: terra[1][1], y: quotaSuolo(mondo, ...terra[1]) + 1, aereo: 1, fx: 0.6, fz: -0.8 }) === true && U.quanti().chiazze === 2);
+  ok('bruciato: scoppio in aria (oltre ' + ALTEZZA_BRUCIATO + ' m) → niente', U.bruciatoAScoppio({ tipo: 'esplosione', x: terra[2][0], z: terra[2][1], y: quotaSuolo(mondo, ...terra[2]) + ALTEZZA_BRUCIATO + 20 }) === false && U.quanti().chiazze === 2);
+  if (mare) ok('bruciato: scoppio in mare → niente', U.bruciatoAScoppio({ tipo: 'esplosione', x: mare[0], z: mare[1], y: 2 }) === false && U.quanti().chiazze === 2);
+  for (let i = 0; i < 100; i++) U.bruciatoAScoppio({ tipo: 'esplosione', x: terra[0][0] + i, z: terra[0][1], y: y0 + 1 });
+  ok('bruciato: al massimo 60 chiazze (le vecchie lasciano il posto)', U.quanti().chiazze === 60);
+  U.svuota();
+  ok('bruciato: svuota() le toglie e spegne il disegno', U.quanti().chiazze === 0 && !U.chiazze.visible);
+}
+
 console.log(errori ? `prova-mondo3d: ${errori} controlli falliti` : 'prova-mondo3d: tutto in regola');
 process.exit(errori ? 1 : 0);
