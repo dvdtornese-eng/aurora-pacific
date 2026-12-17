@@ -67,7 +67,7 @@ async function apri(W, H, tocco, id, query = '') {
 }
 const PRE = process.argv[2] || 'x';
 const TEA = process.env.TEA ?? `&teatro=${process.env.TEATRO || 0}&scenario=1&ora=${process.env.ORA || 10}&meteo=0`;   // sempre lo stesso mondo, se no le coordinate cambiano
-const p = await apri(1280, 720, false, 'p51', `&debug${TEA}`);
+const p = await apri(+(process.env.LARGO || 1280), +(process.env.ALTO || 720), false, 'p51', `&debug${TEA}`);
 await p.evaluate(v => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; if (!v) s.vel = 0; }, !!process.env.VIVO);
 await p.evaluate(v => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; if (!v) s.vel = 0; }, !!process.env.VIVO);
 // i centri dei gruppi di hangar delle due basi (nemica: x > 3000)
