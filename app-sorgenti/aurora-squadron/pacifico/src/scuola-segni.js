@@ -111,7 +111,7 @@ export function creaSegni(renderer) {
         if (!q) continue;
         const m = segna[si++]; m.visible = true;
         m.position.set(q.x, q.y + Math.sin(tempo * 5) * 0.03 * mezzaH, -D); m.rotation.set(0, tempo * 1.5, Math.PI);
-        m.scale.setScalar(scala(12, dist(g.x, g.y, g.z)) * 1.3);
+        m.scale.setScalar(scala(3.2, dist(g.x, g.y, g.z)));
         colora(m, ok, dt, fatto);
       }
     }

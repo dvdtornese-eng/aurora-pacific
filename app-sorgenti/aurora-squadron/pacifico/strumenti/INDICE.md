@@ -276,3 +276,5 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 ## voci (1)
 
 - `voci-trailer.py` — Le voci radio del trailer d'apertura (giro 5, 10/12): quattro battute in inglese dei piloti dei P-51.
+
+- `prova-navi-distanze.mjs` — Nessuna coppia di navi si compenetra (regole 109); `RAPIDA=1` nella build. `foto-ordini-browser.mjs` — foto degli ordini ai gregari (segni 3D), serve la build.

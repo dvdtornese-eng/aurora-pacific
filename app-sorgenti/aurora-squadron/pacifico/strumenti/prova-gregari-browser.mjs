@@ -116,11 +116,11 @@ await p.context().close();
 
 // ---- capitolo II: un gregario; capitolo III: nessuno e il pulsante sparisce ----
 p = await apri(W, H, tocco, 'p51', 'sharpshooter'); await p.waitForTimeout(800); i = await info(p);
-ok('capitolo II: 1 gregario, pulsante visibile', i.n === 1 && i.vivi === 1 && !i.nascosto, JSON.stringify(i));
+ok('capitolo II: 2 gregari, pulsante visibile (17/12)', i.n === 2 && i.vivi === 2 && !i.nascosto, JSON.stringify(i));
 await p.screenshot({ path: `${OUT}/${nome}-capitolo2.png` });
 await p.context().close();
 p = await apri(W, H, tocco, 'p51', 'op3m1'); await p.waitForTimeout(800); i = await info(p);
-ok('capitolo III: nessun gregario, il pulsante non c\'è', i.n === 0 && i.nascosto, JSON.stringify(i));
+ok('capitolo III: 1 gregario, pulsante visibile (17/12)', i.n === 1 && !i.nascosto, JSON.stringify(i));
 await p.context().close();
 // il Dogfight veloce: niente gregari
 {

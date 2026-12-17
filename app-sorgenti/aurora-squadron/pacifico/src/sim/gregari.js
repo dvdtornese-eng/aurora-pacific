@@ -36,7 +36,7 @@ export const GREGARI = {
   // il posto in formazione, rispetto al giocatore (metri: dietro, di lato); k = 0 a destra, k = 1 a sinistra
   // (17/12) il «dietro» negativo è DAVANTI: i gregari volano leggermente più avanti del giocatore, ai due lati, così si vedono sempre;
   // AVANTI è dove vanno quando l'ordine è «attacca» e non c'è ancora nessuno Zero in vista (si staccano in avanti, si vedono partire)
-  posto: { COVER: [-90, 140], FORM: [-45, 55], BREAK: [-200, 600], AVANTI: [-1100, 240] },
+  posto: { COVER: [-60, 45], FORM: [-40, 30], BREAK: [-200, 600], AVANTI: [-1100, 240] },
   quotaDa: -12,            // un filo sotto il giocatore
   portata: 520, mira: 0.975, cadenza: 6, probabilita: 0.2, danno: 10, raffica: 14, pausa: 55,
   cerca: 3500,             // ATTACK: entro quanto cercano uno Zero (m)

@@ -167,6 +167,7 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   }
   ok(`vita in volo: rollio fino a ${rolMax.toFixed(1)}°, beccheggio ${becMax.toFixed(1)}°`, rolMax >= 4 && becMax >= 1.5);
   ok(`vita in volo: mai scossette (rollio ${velMax.toFixed(1)}°/s ≤ 14)`, velMax <= 14);
+}
 
 // 6. NAVI (17/12: «alcune navi si intersecavano e andavano insieme»): una nave ferita restava indietro e attraversava quelle dietro.
 //    Dopo ogni passo gli scafi restano a più di 20 m (sim/navi.js, separaNavi); prova rapida nei casi con feriti e formazione stretta.
