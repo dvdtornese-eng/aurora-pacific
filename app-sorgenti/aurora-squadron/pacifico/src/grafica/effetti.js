@@ -889,6 +889,13 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     for (let k = 0; k < (d > DETTAGLIO_FINO ? 4 : 7); k++) fumo.lancia(x + intorno(1.8 * g), 0.5 + k * 1.2 * g, z + intorno(1.8 * g), intorno(1.6) * g + fx * 3, caso(9, 17) * sg, intorno(1.6) * g + fz * 3,
       caso(1.6, 2.4) * g, caso(5, 8) * g, caso(1.9, 2.8), COL.spruzzo, COL.schiuma, 0.62, 14, 0.25, caso(0, 0.25));
     cortina(x + fx * 5 * g, z + fz * 5 * g, 0.75 * g);
+    // (17/12) la nebbia d'acqua che si apre a corona quando la colonna ricade: sbuffi bassi che corrono in fuori a raggiera
+    // (dopo mezzo secondo), chiari e trasparenti, così attorno alla colonna c'è un anello di schiuma sospesa e non solo il getto
+    if (d <= DETTAGLIO_FINO * 2) for (let k = 0; k < 8; k++) {
+      const a = (k + Math.random()) / 8 * 6.283, v = caso(5, 11) * g;
+      fumo.lancia(x + Math.cos(a) * 2 * g, 1.5, z + Math.sin(a) * 2 * g, Math.cos(a) * v, caso(0.5, 2), Math.sin(a) * v,
+        caso(2, 3) * g, caso(7, 11) * g, caso(2.2, 3.2), COL.spruzzo, COL.schiuma, 0.36, 0, 1.1, caso(0.35, 0.8));
+    }
     // il ventaglio: getti bassi e lunghi lungo la rotta, aperti a V
     for (let k = 0; k < 7 * g * mezzo; k++) {
       const ap = intorno(0.55), v = caso(14, 30) * sg;
