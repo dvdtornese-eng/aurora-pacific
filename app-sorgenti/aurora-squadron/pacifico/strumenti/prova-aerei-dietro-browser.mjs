@@ -15,7 +15,7 @@ const PAC = path.join(QUI, '..');
 const RAD = path.join(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const req = createRequire(import.meta.url);
 const { chromium } = req(process.env.PLAYWRIGHT || 'playwright');
-const AEREI = ['p51', 'f4u', 'p47', 'p38', 'a6m', 'jfight', 'sbd', 'tbf'];
+const AEREI = process.env.SOLO ? ['p51', ...process.env.SOLO.split(',')] : ['p51', 'f4u', 'p47', 'p38', 'a6m', 'jfight', 'sbd', 'tbf'];
 const [W, H] = [+process.argv[2] || 844, +process.argv[3] || 390];
 const OUT = process.argv[4] || '/tmp/aerei-dietro';
 fs.mkdirSync(OUT, { recursive: true });

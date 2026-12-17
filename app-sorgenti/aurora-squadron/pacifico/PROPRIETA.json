@@ -86,7 +86,8 @@
    [
     "src/grafica/**",
     "src/modelli/**",
-    "src/{scala,scena,nemici3d}.js",
+    "src/{scala,scena,nemici3d,forma-aerei}.js",
+    "strumenti/{forma-aereo,controlla-forma}.mjs",
     "REGOLE-GRAFICA.md",
     "ALBERI.md",
     "CREDITS.md",
