@@ -654,7 +654,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const ordigni = creaOrdigni(scena, effetti, camera, aereo.gruppo);   // (16/12) bombe, grappoli e razzi del giocatore (grafica/ordigni.js)
   // (16/12) la condensa dalle ali anche per l'aereo del giocatore (come per gli Zero, vedi nemici3d.js condensaAli): i g
   // di virata si stimano ogni 0,1 s da quanto gira la rotta e da quanto va veloce; semiala in metri per aereo
-  const SEMIALA = { a6m: 6.0, p51: 5.6, p47: 6.2, p38: 7.9, f4u: 6.2, jfight: 5.5, sbd: 5.6, tbf: 8.2 };
+  const SEMIALA = { a6m: 6.0, p51: 5.6, p47: 6.2, p38: 7.9, f4u: 6.2, jfight: 5.5, sbd: 5.6, tbf: 8.2, f6f: 6.5 };
   const cond = { t: 0, fx: 0, fy: 0, fz: -1, x: 0, y: 0, z: 0, g: 0, kl: {}, kr: {}, viva: false, f: new THREE.Vector3(), tip: new THREE.Vector3() };
   // (16/12) vicino al tetto (da 1900 m: più in basso, vista da dietro, la scia era un cuneo bianco davanti agli occhi) anche l'aereo del giocatore lascia le scie di condensa lunghe, dalle estremità delle ali
   const alta = { kl: {}, kr: {}, viva: false };

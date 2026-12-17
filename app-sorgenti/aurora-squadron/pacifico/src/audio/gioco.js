@@ -95,7 +95,7 @@ const FREQ_ALTRI = 24000;
 
 // il motore di ogni aereo del giocatore (src/aerei: P-51D Merlin; P-38 due V-1710, un V12 come il Merlin; F4U e P-47
 // il radiale R-2800)
-const MOTORE = { a6m: 'radiale', p51: 'merlin', p38: 'merlin', f4u: 'radiale', p47: 'radiale', jfight: 'radiale', sbd: 'radiale', tbf: 'radiale' };
+const MOTORE = { a6m: 'radiale', p51: 'merlin', p38: 'merlin', f4u: 'radiale', p47: 'radiale', jfight: 'radiale', sbd: 'radiale', tbf: 'radiale', f6f: 'radiale' };
 // (16/12) il timbro di ogni motore, sui due anelli registrati (Merlin, radiale): tono (1 = come registrato), sub (i bassi sotto), chiaro (gli acuti),
 // galoppo (il borbottio al minimo), gemello (il secondo motore battente del bimotore), turbina (il sibilo del turbocompressore)
 const PROFILO = {
@@ -106,7 +106,8 @@ const PROFILO = {
   a6m: { tono: 1.22, sub: 0.55, chiaro: 1.2, galoppo: 1.1 },                        // Sakae: radiale piccolo, più acuto e leggero
   tbf: { tono: 0.88, sub: 1.25, chiaro: 0.88, galoppo: 1.35 },                      // R-2600 Cyclone, pesante: siluratore
   sbd: { tono: 0.98, sub: 0.95, chiaro: 0.95, galoppo: 1.15 },                      // R-1820 Cyclone, medio
-  jfight: { tono: 1.12, sub: 0.7, chiaro: 1.12, galoppo: 1.05 },                    // caccia giapponese leggero
+  jfight: { tono: 1.12, sub: 0.7, chiaro: 1.12, galoppo: 1.05 },
+  f6f: { tono: 0.9, sub: 1.25, chiaro: 0.88, galoppo: 1.4 },                        // R-2800 come il Corsair                    // caccia giapponese leggero
 };
 // (16/12) le armi del giocatore per aereo: mm (calibro: 12,7 = .50, 7,7), cannone = ogni n-esimo colpo è un 20 mm, pesante = più bocche da fuoco (più colpo sotto)
 const ARMA = {
@@ -116,6 +117,7 @@ const ARMA = {
   p47: { mm: 12.7, pesante: 1.3 },    // otto .50
   p51: { mm: 12.7 }, p38: { mm: 12.7, cannone: 4 },   // quattro .50 e un 20 mm sul muso
   sbd: { mm: 12.7 }, tbf: { mm: 12.7 },
+  f6f: { mm: 12.7, pesante: 1.15 },   // sei .50
 };
 // (16/12) gli altri aerei: motori per modello (g3m bimotore, b5n/d3a un radiale d'attacco), con distanza di ascolto e volume
 const MOTORE_NEMICO = {

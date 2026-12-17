@@ -19,8 +19,8 @@ export const MOTORI = {
   r1820:   { cil: 9, rpm: [600, 2300], pale: 3, grumo: 0.8, sibilo: 0, scuro: 1000, nome: 'Wright R-1820 Cyclone' },
 };
 // aereo del giocatore (id del gioco) → motore, e modello dei battaglioni (sim/battaglia.js MODELLI_BATTAGLIA) → motore e quanti
-export const MOTORE_AEREO = { p51: 'merlin', p38: 'allison', f4u: 'r2800', p47: 'r2800t', a6m: 'sakae', jfight: 'homare', tbf: 'r2600', sbd: 'r1820' };
-export const MOTORE_MODELLO = { zero: ['sakae', 1], b5n: ['sakae', 1], d3a: ['kinsei', 1], g3m: ['kinsei', 2], b17: ['r1820', 4], f4f: ['r2800t', 1], f4u: ['r2800', 1], p51: ['merlin', 1], p38: ['allison', 2], tbf: ['r2600', 1], sbd: ['r1820', 1], jfight: ['homare', 1] };
+export const MOTORE_AEREO = { p51: 'merlin', p38: 'allison', f4u: 'r2800', p47: 'r2800t', a6m: 'sakae', jfight: 'homare', tbf: 'r2600', sbd: 'r1820', f6f: 'r2800' };
+export const MOTORE_MODELLO = { zero: ['sakae', 1], b5n: ['sakae', 1], d3a: ['kinsei', 1], g3m: ['kinsei', 2], b17: ['r1820', 4], f4f: ['r2800t', 1], f4u: ['r2800', 1], p51: ['merlin', 1], p38: ['allison', 2], tbf: ['r2600', 1], sbd: ['r1820', 1], jfight: ['homare', 1], f6f: ['r2800', 1] };
 
 export function creaFirma(ctx, uscita, tipo, molti = 1) {
   const S = MOTORI[tipo] || MOTORI.sakae, n = Math.max(S.motori || 1, molti);

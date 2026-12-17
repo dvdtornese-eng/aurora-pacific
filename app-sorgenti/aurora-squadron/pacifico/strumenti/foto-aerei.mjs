@@ -19,11 +19,11 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
+import { lanciaBrowser } from './comune.mjs';
 
 const qui = dirname(fileURLToPath(import.meta.url));
 const gioco = resolve(qui, '..');
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
 const opz = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
 const LATO = Number(opz.lato) || 320;
 
@@ -31,7 +31,7 @@ const LATO = Number(opz.lato) || 320;
 const server = await createServer({ root: gioco, configFile: false, logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] }, server: { port: 0, host: '127.0.0.1' } });
 await server.listen();
 const base = server.resolvedUrls.local[0];
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await lanciaBrowser({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const pagina = await browser.newPage({ viewport: { width: LATO, height: LATO } });
 const errori = [];
 pagina.on('pageerror', e => errori.push(String(e)));
