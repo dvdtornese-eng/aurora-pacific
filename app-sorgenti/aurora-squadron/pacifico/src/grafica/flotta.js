@@ -28,6 +28,7 @@ import { nuovoLoader } from './gltf.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { misuraScafo, tappoScafo, lineaScafo } from './scafi.js';
 import { conPonte, texturePonte } from './ponte.js';
+import { ripitturata } from './pittura-navi.js';
 import { ridotta } from './riduci.js';
 
 const file = nome => new URL(`../modelli/${nome}.glb`, import.meta.url).href;
@@ -50,7 +51,7 @@ export const FLOTTA = {
   // («08 On Deck», ponte angolato moderno: un compromesso finché non ne fa una della guerra); l'Akagi di Sketchfab è
   // tolta: quella giapponese è la stessa col ponte di legno (sotto) finché Davide non ne fa una.
   // Pescaggio: la fascia rossa della carena di Meshy, misurata di fianco (8 m su 250)
-  portaerei: { f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25 }, specchia: true,
+  portaerei: { f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25, usura: 1 }, specchia: true,
     // (17/12, Davide: «alcune portaerei non sono della seconda guerra mondiale, sono moderne, ci atterra un F-35»): il modello di
     // Meshy «08 On Deck» (supercarrier con ponte angolato) è tolto. La portaerei americana è lo stesso scafo anni '40 di quella
     // giapponese, SPECCHIATO (isola a dritta come Enterprise, Hornet e Yorktown) col ponte di legno tinto di grigio-blu e il numero 6
@@ -60,23 +61,23 @@ export const FLOTTA = {
   // Hiryu: isola a sinistra, fumaiolo a dritta piegato in giù. Davide (12/12): quella di prima «come modello 3D è
   // pessima». Il ponte sta a 30,5 m dal fondo, quindi 19,3 m sopra l'acqua come prima (copione.js, PONTE).
   // Nel trailer la prima portaerei è la versione da vicino dello stesso modello (grafica/portaerei-eroe.js)
-  portaereiGiap: { f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25 },
+  portaereiGiap: { f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25, usura: 1 },
     // (9/12) il ponte di volo ridisegnato dritto al caricamento (grafica/ponte.js): i triangoli in su a ±1 m dal ponte
     ponte: { quote: [18.3, 20.3], stile: 'giap' } },
   // (2/12) il Trento è un modello «al galleggiamento» (fondo piatto all'altezza dell'acqua): con 6,5 m di pescaggio
   // navigava con tutto lo scafo sott'acqua (Davide: «alcune navigano da sotto»). Ora affonda solo di 60 cm
-  trento: { f: file('nave-trento'), tipo: 'nave', avanti: '+z', misura: 190, pescaggio: 0.6, luce: { k: 1.9 } },
-  chungmu: { f: file('nave-chungmu'), tipo: 'nave', avanti: '+z', misura: 115, pescaggio: 4, pieghe: true, luce: { k: 1.15 } },
+  trento: { f: file('nave-trento'), tipo: 'nave', avanti: '+z', misura: 190, pescaggio: 0.6, luce: { k: 1.9, usura: 1 }, pittura: 'kure' },
+  chungmu: { f: file('nave-chungmu'), tipo: 'nave', avanti: '+z', misura: 115, pescaggio: 4, pieghe: true, luce: { k: 1.15, usura: 1 } },
   // (10/12) il cacciatorpediniere giapponese: un Fubuki fatto con Meshy sul Mac di Davide (tre torri binate, due fumaioli,
   // lanciasiluri a centro nave), ridotto come la portaerei. Carena rossa fino a 3,9-4,4 m, poi la fascia scura: a 4,2 m
   // resta fuori dall'acqua solo la fascia scura. Il Chungmu (moderno) resta ai cacciatorpediniere americani
-  fubuki: { f: file('nave-fubuki'), tipo: 'nave', avanti: '-x', misura: 118, pescaggio: 4.2, pieghe: true, luce: { k: 1.1 } },
-  aki: { f: file('nave-aki'), tipo: 'nave', avanti: '+z', misura: 130, pescaggio: 5, pieghe: true, luce: { k: 1.15 } },
+  fubuki: { f: file('nave-fubuki'), tipo: 'nave', avanti: '-x', misura: 118, pescaggio: 4.2, pieghe: true, luce: { k: 1.1, usura: 1 } },
+  aki: { f: file('nave-aki'), tipo: 'nave', avanti: '+z', misura: 130, pescaggio: 5, pieghe: true, luce: { k: 1.15, usura: 1 } },
   // 25/11, i modelli trovati da Davide: gli incrociatori americani. 6/12: la nave di testa (era la Iowa di Sketchfab, non
   // commerciale) è la corazzata di Davide fatta con Meshy («Dreadnought Dawn»); sotto la linea d'acqua Meshy l'ha
   // dipinta nera: 2,4 m su 215, misurati di fianco
-  corazzata: { f: file('nave-corazzata'), tipo: 'nave', avanti: '-x', misura: 215, pescaggio: 2.4, pieghe: true, luce: { k: 2.3 } },
-  indianapolis: { f: file('nave-indianapolis'), tipo: 'nave', avanti: '+z', misura: 186, pescaggio: 6.5, pieghe: true, luce: { k: 1.15 } },
+  corazzata: { f: file('nave-corazzata'), tipo: 'nave', avanti: '-x', misura: 215, pescaggio: 2.4, pieghe: true, luce: { k: 2.3, usura: 1 } },
+  indianapolis: { f: file('nave-indianapolis'), tipo: 'nave', avanti: '+z', misura: 186, pescaggio: 6.5, pieghe: true, luce: { k: 1.15, usura: 1 } },
   // aerei
   // 1/12: Zero, P-51 e bimotore giapponese rifatti da Davide con Meshy e ridotti con alleggerisci-modello.mjs
   zero: { f: file('aereo-zero'), tipo: 'aereo', avanti: '-x', misura: 12, luce: { k: 1.7 } },
@@ -287,6 +288,7 @@ export function prepara(gltf, c) {
   g.userData.muso = g.boundingBox.min.z;
   g.userData.luce = c.luce || null;
   g.userData.tipo = c.tipo;
+  g.userData.pittura = c.pittura || null;
   g.userData.posa = posa;
   if (gl) {
     let l = normali(gl, c);
@@ -516,9 +518,22 @@ const COLORE_VERTICE = `
 vTinta = vec3( 1.0 );
 #ifdef USE_INSTANCING_COLOR
 	vTinta = instanceColor.rgb;
-#endif`;
+#endif
+vUsura = vec4( position.y, abs( normal.y ), position.x, position.z );`;
 const COLORE_FRAMMENTO = `#include <color_fragment>
-diffuseColor.rgb = luceK * pow( max( luceFondo + ( 1.0 - luceFondo ) * diffuseColor.rgb, vec3( 1e-5 ) ), vec3( luceGamma ) ) * vTinta;`;
+diffuseColor.rgb = luceK * pow( max( luceFondo + ( 1.0 - luceFondo ) * diffuseColor.rgb, vec3( 1e-5 ) ), vec3( luceGamma ) ) * vTinta;
+if ( usuraNave > 0.5 ) {
+	// (17/12) usura delle navi: la fascia rosso scuro alla linea d'acqua, lo scafo sporco subito sopra, le righe di ruggine
+	// che colano dalle murate. Solo sulle facce in piedi (le coperte restano come sono); quota 0 = galleggiamento
+	float p = 1.0 - smoothstep( 0.35, 0.75, vUsura.y );
+	float fascia = ( 1.0 - smoothstep( 0.25, 0.85, vUsura.x ) ) * p;
+	float sporco = ( 1.0 - smoothstep( 0.7, 3.4, vUsura.x ) ) * p;
+	float riga = fract( sin( dot( vec2( floor( ( vUsura.z + vUsura.w ) * 1.7 ), 3.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+	float cola = step( 0.82, riga ) * p * smoothstep( 0.9, 2.0, vUsura.x ) * ( 1.0 - smoothstep( 4.0, 9.0, vUsura.x ) );
+	diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.66, 0.56, 0.5 ), sporco * 0.75 );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.34, 0.2, 0.15 ) * luceK, cola * 0.4 );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.2, 0.07, 0.06 ) * luceK, fascia * 0.9 );
+}`;
 const CIELO_FRAMMENTO = `#include <lights_fragment_maps>
 #if defined( RE_IndirectDiffuse )
 	iblIrradiance *= luceCielo;
@@ -538,18 +553,18 @@ function cuci(shader) {
     return;
   }
   Object.assign(shader.uniforms, this.userData.uniformiLuce, { luceCielo: CIELO_MODELLI });
-  shader.vertexShader = 'varying vec3 vTinta;\n' + shader.vertexShader.replace(MARCA_VERTICE, COLORE_VERTICE);
-  shader.fragmentShader = 'uniform float luceK, luceGamma, luceCielo;\nuniform vec3 luceFondo;\nvarying vec3 vTinta;\n'
+  shader.vertexShader = 'varying vec3 vTinta;\nvarying vec4 vUsura;\n' + shader.vertexShader.replace(MARCA_VERTICE, COLORE_VERTICE);
+  shader.fragmentShader = 'uniform float luceK, luceGamma, luceCielo, usuraNave;\nuniform vec3 luceFondo;\nvarying vec3 vTinta;\nvarying vec4 vUsura;\n'
     + shader.fragmentShader.replace(MARCA_COLORE, COLORE_FRAMMENTO).replace(MARCA_CIELO, CIELO_FRAMMENTO);
 }
-const chiaveLuce = () => 'aurora-luce-modelli-1';
+const chiaveLuce = () => 'aurora-luce-modelli-2';
 
 // prepara un materiale (Lambert o Standard, con colori nei vertici) alla luce dei modelli: correzione del colore
 // (vedi `luce` in FLOTTA; senza: nessuna) e cielo che segue il meteo. Valori in uniform: un programma per tutti.
 export function vesti(mat, luce = null) {
-  const { k = 1, gamma = 1, fondo = '#000000' } = luce || {};
+  const { k = 1, gamma = 1, fondo = '#000000', usura = 0 } = luce || {};
   mat.userData.luce = luce;
-  mat.userData.uniformiLuce = { luceK: { value: k }, luceGamma: { value: gamma }, luceFondo: { value: new THREE.Color(fondo) } };
+  mat.userData.uniformiLuce = { luceK: { value: k }, luceGamma: { value: gamma }, luceFondo: { value: new THREE.Color(fondo) }, usuraNave: { value: usura } };
   mat.onBeforeCompile = cuci;
   mat.customProgramCacheKey = chiaveLuce;
   return mat;
@@ -570,7 +585,7 @@ export function materialeModello(g, modo = 'lambert', riflessi = null) {
   if (m) return m;
   // (16/12) sui telefoni le texture si riducono prima di arrivare alla scheda (grafica/riduci.js); le navi grandi a 1024
   const tipoColore = g.userData.tipo === 'nave' ? 'nave' : 'colore';
-  const base = { vertexColors: true, map: g.userData.mappa ? ridotta(g.userData.mappa, tipoColore) : null, side: THREE.DoubleSide, envMap: riflessi || null };
+  const base = { vertexColors: true, map: g.userData.mappa ? ridotta(ripitturata(g.userData.mappa, g.userData.pittura), tipoColore) : null, side: THREE.DoubleSide, envMap: riflessi || null };
   if (g.userData.mappaNormali) Object.assign(base, { normalMap: ridotta(g.userData.mappaNormali, 'normali'), normalScale: g.userData.scalaNormali });
   m = modo === 'pbr'
     ? new THREE.MeshStandardMaterial({ ...base, roughness: 0.85, metalness: 0, envMapIntensity: CIELO_INTENSITA.pbr })

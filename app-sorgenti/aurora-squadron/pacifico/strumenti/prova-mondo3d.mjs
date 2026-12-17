@@ -84,6 +84,13 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
   const sc = leggi('src/scena.js'), ld = /LATTE_DENS = ([\d.]+)/.exec(sc), lm = /LATTE_MESCOLA = ([\d.]+)/.exec(sc);
   ok(`nebbia «latte» in nuvola: densità ${ld && ld[1]} ≤ 0,0025 (prima 0,004: bianco totale a 1200 m)`, !!ld && +ld[1] <= 0.0025);
   ok(`nebbia «latte» in nuvola: mescola ${lm && lm[1]} ≤ 0,6 (prima 0,8)`, !!lm && +lm[1] <= 0.6);
+  // 4. NAVI D'EPOCA (17/12): il Trento giapponese aveva le strisce rosse e bianche di riconoscimento della marina italiana; ora ha il
+  //    tavolato (pittura «kure» in grafica/pittura-navi.js) e ogni nave ha la linea d'acqua rosso scuro con lo scafo sporco (usura)
+  const fl = leggi('src/grafica/flotta.js'), righeNavi = fl.split('\n').filter(r => /^\s{2}(portaerei|portaereiGiap|trento|chungmu|fubuki|aki|corazzata|indianapolis): \{/.test(r));
+  ok(`navi: ${righeNavi.length} su 8 col controllo d'usura (luce.usura)`, righeNavi.length === 8 && righeNavi.every(r => /usura: 1/.test(r) || /usura: 1/.test(fl.slice(fl.indexOf(r), fl.indexOf(r) + 900))));
+  ok('Trento: pittura «kure» (via le strisce rosse e bianche)', /trento: \{[^\n]*pittura: 'kure'/.test(fl));
+  const { PITTURE } = await import(path.join(PAC, 'src/grafica/pittura-navi.js'));
+  ok('pittura «kure»: ridipinge le strisce', PITTURE.kure && PITTURE.kure.strisce === true);
   const df = /DENS_FOSCHIA = ([\d.]+)/.exec(leggi('src/grafica/meteo.js'));
   ok(`foschia: densità × ${df && df[1]} ≤ 0,85 (prima 1: scena sbiadita)`, !!df && +df[1] <= 0.85);
   const sch = leggi('src/grafica/schermo.js');
