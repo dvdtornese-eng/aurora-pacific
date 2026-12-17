@@ -53,7 +53,7 @@ export function creaLso(scena, terreno) {
   // ---- la palla e il segnalatore, sul bordo sinistro in fondo, a poppa del punto di tocco ----
   // coordinate della nave (X a dritta, Z verso poppa): a sinistra della pista e un po' a poppa del cavo 3
   const lungoZ = aZ - pista.cavi[2] * Math.abs(uz);   // Z del cavo 3
-  const lente = new THREE.Group(); lente.position.set(-24.5, Q, lungoZ);
+  const lente = new THREE.Group(); lente.position.set(-Math.min(24.5, PORTAEREI.scafo.semi - 2), Q, lungoZ);   // (17/12) sul bordo sinistro: col ponte stretto di 32 m sta a −14
   // guarda indietro, lungo l'asse della pista verso poppa (−u)
   lente.rotation.y = Math.atan2(-ux, -uz);
   g.add(lente);

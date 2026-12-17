@@ -50,7 +50,11 @@ export const FLOTTA = {
   // («08 On Deck», ponte angolato moderno: un compromesso finché non ne fa una della guerra); l'Akagi di Sketchfab è
   // tolta: quella giapponese è la stessa col ponte di legno (sotto) finché Davide non ne fa una.
   // Pescaggio: la fascia rossa della carena di Meshy, misurata di fianco (8 m su 250)
-  portaerei: { f: file('nave-portaerei'), tipo: 'nave', avanti: '-x', misura: 250, pescaggio: 8, pieghe: true, luce: { k: 1.5, gamma: 0.5 } },
+  portaerei: { f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25 }, specchia: true,
+    // (17/12, Davide: «alcune portaerei non sono della seconda guerra mondiale, sono moderne, ci atterra un F-35»): il modello di
+    // Meshy «08 On Deck» (supercarrier con ponte angolato) è tolto. La portaerei americana è lo stesso scafo anni '40 di quella
+    // giapponese, SPECCHIATO (isola a dritta come Enterprise, Hornet e Yorktown) col ponte di legno tinto di grigio-blu e il numero 6
+    ponte: { quote: [18.3, 20.3], stile: 'usa' } },
   // (13/12, W5b) la portaerei giapponese rifatta: modello nuovo di Meshy rifinito in Blender sul Mac di Davide
   // (strumenti/prepara-portaerei.py: scafo, gallerie e fumaiolo di Meshy; ponte, isola, alberi e armi rifatti), tipo
   // Hiryu: isola a sinistra, fumaiolo a dritta piegato in giù. Davide (12/12): quella di prima «come modello 3D è
@@ -169,6 +173,23 @@ function sciogli(maglia) {
   return g;
 }
 
+// (17/12) specchio sull'asse x (destra ↔ sinistra): i triangoli girano il verso, così normali e «rivolto in su» restano giusti
+function specchiaX(g) {
+  const P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) P.setX(i, -P.getX(i));
+  if (g.index) {
+    const I = g.index.array;
+    for (let i = 0; i + 2 < I.length; i += 3) { const t = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = t; }
+    g.index.needsUpdate = true;
+  } else {
+    for (const att of Object.values(g.attributes)) {
+      const k = att.itemSize, A = att.array;
+      for (let v = 0; v + 2 < att.count; v += 3) for (let j = 0; j < k; j++) { const a = A[(v + 1) * k + j]; A[(v + 1) * k + j] = A[(v + 2) * k + j]; A[(v + 2) * k + j] = a; }
+    }
+  }
+  P.needsUpdate = true;
+}
+
 // le normali: con gli spigoli per i modelli con `pieghe`, lisce per gli altri
 function normali(g, c) {
   if (!c.pieghe) { g.computeVertexNormals(); return g; }
@@ -244,6 +265,7 @@ export function prepara(gltf, c) {
   // il muso: dove vuole il gioco (−z per aerei e navi, +z per i mezzi a terra)
   const verso = c.tipo === 'terra' || c.tipo === 'edificio' ? 0 : Math.PI;
   for (const x of tutte) x.rotateY(verso - ANGOLO[c.avanti]);
+  if (c.specchia) for (const x of tutte) specchiaX(x);   // (17/12) la stessa nave con l'isola dall'altra parte
   // misura vera: apertura alare (x) per gli aerei, lunghezza (z) per il resto; la contraerea a ingombro massimo
   g.computeBoundingBox();
   let b = g.boundingBox, dim = b.getSize(new THREE.Vector3());
