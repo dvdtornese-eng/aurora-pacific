@@ -53,6 +53,17 @@ async function apri(W, H, tocco, id, query = '', senzaVia = false) {
   await ctx.addInitScript(() => {
     const AC = window.AudioContext;
     window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__ctx = this; window.__dest = this.createMediaStreamDestination(); } };
+    // (17/12) stato del grafo audio dal vivo: sorgenti accese, riduzione dei compressori, ogni secondo (window.__grafo)
+    if (location.search.includes('senzafirma')) window.__SENZA_FIRMA = true;
+    window.__grafo = []; window.__srcV = []; window.__dcV = [];
+    for (const nome of ['createBufferSource', 'createOscillator']) {
+      const o = AC.prototype[nome];
+      AC.prototype[nome] = function () { const n = o.call(this); const r = { t0: Infinity, fine: Infinity, nome, pila: (new Error().stack || '').split('\n').slice(2, 4).map(l => l.trim().replace(/.*\//, '')).join(' < ') }; window.__srcV.push(r); const st = n.start, sp = n.stop;
+        n.start = function (t = 0, off, dur) { r.t0 = Math.max(t, 0); r.loop = n.loop; r.n = n; if (dur !== undefined) r.fine = r.t0 + dur; else if (!n.loop && n.buffer) r.fine = r.t0 + n.buffer.duration / Math.max(0.01, n.playbackRate.value); return st.apply(n, arguments); };
+        n.stop = function (t = 0) { r.fine = Math.min(r.fine, t); return sp.apply(n, arguments); }; return n; };
+    }
+    const cd = AC.prototype.createDynamicsCompressor; AC.prototype.createDynamicsCompressor = function () { const n = cd.call(this); window.__dcV.push(n); return n; };
+    setInterval(() => { const c = window.__ctx; if (!c) return; const t = c.currentTime; let a = 0, l = 0, osc = 0; for (const r of window.__srcV) if (r.t0 <= t && t < r.fine) { a++; if (r.loop) l++; if (r.nome === 'createOscillator') osc++; } window.__grafo.push({ osc2: t > 20 && t < 22 ? window.__srcV.filter(r => r.t0 <= t && t < r.fine && r.nome === 'createOscillator').map(r => Math.round(r.n.frequency.value) + ' ' + r.n.type + ' ' + r.pila) : undefined, f: window.__srcV.filter(r => r.t0 <= t && t < r.fine && r.nome === 'createOscillator').map(r => Math.round(r.n.frequency.value)).sort((a, b) => a - b).join(','), t: +t.toFixed(1), attive: a, loop: l, osc, rid: window.__dcV.map(n => +n.reduction.toFixed(1)) }); window.__srcV = window.__srcV.filter(r => t < r.fine + 1); }, 1000);
     const oc = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (t, ...r) { const res = oc.call(this, t, ...r); if (window.__ctx && t === window.__ctx.destination) oc.call(this, window.__dest); return res; };
   });
@@ -75,7 +86,7 @@ async function apri(W, H, tocco, id, query = '', senzaVia = false) {
 }
 
 const LW = 1280, LH = 720;
-const p = await apri(LW, LH, false, cosa === 'menu-giap' ? 'a6m' : 'p51', (cosa === 'ui' ? '&debug&soloeffetti' : '&debug'), cosa.startsWith('menu') || cosa === 'ui');
+const p = await apri(LW, LH, false, cosa === 'menu-giap' ? 'a6m' : 'p51', (cosa === 'ui' || cosa === 'mix' ? '&debug&soloeffetti' : '&debug') + (process.env.SENZAFIRMA ? '&senzafirma' : ''), cosa.startsWith('menu') || cosa === 'ui');
 await p.evaluate(() => {
   window.__chunks = [];
   // due registrazioni: tutto il bus (effetti compresi) e la sola MUSICA (si aggancia all'uscita della musica: suoni.prese().musica)
@@ -135,6 +146,7 @@ if (cosa === 'volo') {
   await gesto('telegrafo', () => p.evaluate(() => window.__volo.suoniUI.telegrafo('...---...')), 2.5);
   await gesto('fly', () => p.click('#vai'), 3);
 } else await attesa(24);
+console.log('GRAFO', JSON.stringify(await p.evaluate(() => window.__grafo)));
 const blob64 = await p.evaluate(() => new Promise(ok => {
   window.__rec.onstop = () => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(new Blob(window.__chunks, { type: 'audio/webm' })); };
   window.__rec.stop();

@@ -91,6 +91,14 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('sibilo del motore: volume ≤ 0,015', !!sib && +sib[1] <= 0.015, sib ? sib[1] : '');
 }
 
+// 7d. FIRMA SINTETICA DEI MOTORI SPENTA (17/12, «l'audio è un caos»): le seghe/quadre di motori-firma.js sopra i campioni davano toni fissi
+//     (221, 441, 1319, 3085 Hz, +18 dB). Misurato nel gioco vero; qui il controllo che resti spenta e che nessun oscillatore continuo
+//     nuovo entri nel mix senza averlo misurato (stesso test: prova-audio-musica-browser.mjs mix, picchi stazionari ≤ 10 dB).
+{
+  const g = leggi('src/audio/gioco.js');
+  ok('motori: firma sintetica spenta (FIRMA_SINTETICA = false)', /const FIRMA_SINTETICA = false;/.test(g) && /if \(FIRMA_SINTETICA\) \{ const chiave/.test(g) && /if \(FIRMA_SINTETICA\) \{ \/\/ la firma/.test(g));
+}
+
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 {
   const a = leggi('src/apertura/apertura.js');

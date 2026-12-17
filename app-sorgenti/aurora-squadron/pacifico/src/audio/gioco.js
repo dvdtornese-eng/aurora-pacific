@@ -46,6 +46,10 @@ import { creaAvviamento, DURATA_AVVIO } from './avviamento.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
+// (17/12) la firma sintetizzata dei motori (motori-firma.js: dente di sega e onda quadra a frequenza dello scoppio, sopra i campioni) NON suona più:
+// misurato nel gioco vero (prova-audio-musica-browser.mjs mix) dava toni fissi a 221, 441, 1319 e 3085 Hz, 18 dB sopra il fondo, stonati rispetto
+// al campione (il rombo che «ronza»); senza, i picchi stazionari scendono a 8 dB. I motori restano i campioni, per tipo d'aereo.
+const FIRMA_SINTETICA = false;
 const SUONO = 343;                  // m/s
 const RITARDO_MAX = 1.3;            // s: oltre (più di 450 m) il suono arriva comunque dopo 1,3 s
 const LATENZA = 0.035;              // s: margine sull'orologio dell'audio per suonare a tempo
@@ -879,7 +883,7 @@ export function creaAudioGioco(suoni) {
     const forte = acceso ? (inAvvio ? 0.12 + 0.88 * gAvvio : 1) * G.motore * (0.72 + 0.45 * giri) * (L.cabina ? 1.1 : 1) * ruvido * buco : 0;
     const chiaro = (L.cabina ? 2400 + 2200 * giri : 4200 + 7500 * giri) * P.chiaro;
     // (16/12) la firma del motore: scoppio dei cilindri, grumo dei radiali, pale, sibilo del V12 (audio/motori-firma.js), sopra i campioni
-    { const chiave = MOTORE_AEREO[partita.aereo] || 'merlin';
+    if (FIRMA_SINTETICA) { const chiave = MOTORE_AEREO[partita.aereo] || 'merlin';
       if (!firmaIo || firmaIo.tipo !== chiave) { firmaIo?.fine(); firmaIo = creaFirma(ctx, mix, chiave); }
       firmaIo.imposta(giri, acceso ? forte * 0.2 : 0); }
     const Mo = anelli;
@@ -1185,7 +1189,7 @@ export function creaAudioGioco(suoni) {
       slot.chi = a.id ?? a;
       porta(A.g.gain, g, cambio ? 0.25 : 0.06);
       porta(A.src.playbackRate, slot.tono * doppler, cambio ? 0.2 : 0.05);
-      { // la firma del motore di chi sta passando (modello → motore e quanti): una voce per tipo, solo quella giusta suona
+      if (FIRMA_SINTETICA) { // la firma del motore di chi sta passando (modello → motore e quanti): una voce per tipo, solo quella giusta suona
         const [tm, nm] = MOTORE_MODELLO[modelloDi(a)] || (slot.tipo === 'bombardiere' ? ['r1820', 4] : slot.tipo === 'bimotore' ? ['kinsei', 2] : slot.squadra === 'U' ? ['merlin', 1] : ['sakae', 1]);
         const kf = `${tm}${nm}`; slot.firme = slot.firme || {};
         if (!slot.firme[kf]) slot.firme[kf] = creaFirma(ctx, A.lp, tm, nm);
