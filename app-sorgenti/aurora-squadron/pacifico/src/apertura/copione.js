@@ -146,7 +146,7 @@ const formazione = T => ({ x: -2350 + Math.cos(R_FORM) * V_FORM * (T - 3.1), z: 
 // i posti nella formazione (a, s, h): il capo, il gregario a destra, la seconda coppia a sinistra, la seconda sezione
 const POSTI = { eroe: [0, 0, 0], g1: [-15, 19, -1.4], g2: [-17, -23, -1], g3: [-33, -45, -2.6], g4: [-130, 46, 9], g5: [-148, 72, 7] };
 export const inFormazione = (nomi = Object.keys(POSTI)) => Object.fromEntries(nomi.map((n, i) => [n,
-  n === 'eroe' ? { ruolo: 'eroe', chiavi: [[0, ...POSTI.eroe]] } : { ruolo: 'gregario', modello: 'f4u', id: i, chiavi: [[0, ...POSTI[n]]] }]));
+  n === 'eroe' ? { ruolo: 'eroe', chiavi: [[0, ...POSTI.eroe]] } : { ruolo: 'gregario', modello: 'f6f', id: i, chiavi: [[0, ...POSTI[n]]] }]));
 // il duello: una virata a destra larga 727 m a 140 m/s (70° di inclinazione) sulla laguna, poco a nord di Sand Island
 // (giro 5) il gancio: il punto della laguna dove stava la camera della prima inquadratura (820 m davanti alla formazione
 // all'inizio, 95 a destra), fermo, col muso della formazione
@@ -180,8 +180,8 @@ export const TRAILER = {
       luogo: GANCIO,
       attori: {
         eroe: { ruolo: 'eroe', chiavi: [[0, -440, -15, 12], [3.1, -10, -14, 9]], pilota: () => ({ guarda: [0.22, -0.06, -1] }) },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -500, 8, 14], [3.1, -66, 6, 11]] },
-        g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -520, -40, 15], [3.1, -88, -38, 12]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -500, 8, 14], [3.1, -66, 6, 11]] },
+        g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -520, -40, 15], [3.1, -88, -38, 12]] },
       },
       camera(t, A, o) {
         o.pos = A.fermo(0, 0, 3);
@@ -205,9 +205,9 @@ export const TRAILER = {
         ...inFormazione(),
         // il capo si gira verso il gregario e lo saluta; il gregario guarda il capo
         eroe: { ruolo: 'eroe', chiavi: [[0, 0, 0, 0], [1.5, 1.5, 0.6, 1.1], [2.96, 3, 0, 0.2]], pilota: t => ({ guarda: t < 2.4 ? 'g1' : [0, 0, -1] }) },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -15, 19, -1.4], [1.45, -14, 19.8, -0.4], [2.96, -15.5, 19, -1.6]], pilota: t => ({ guarda: t < 1.9 ? 'eroe' : [0.3, 0.3, -1] }) },
-        g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -17, -23, -1], [1.6, -16, -22.4, -2], [2.96, -17.4, -23, -0.8]] },
-        g3: { ruolo: 'gregario', modello: 'f4u', id: 3, chiavi: [[0, -33, -45, -2.6], [1.35, -34, -44.4, -1.7], [2.96, -32.4, -45.5, -2.8]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -15, 19, -1.4], [1.45, -14, 19.8, -0.4], [2.96, -15.5, 19, -1.6]], pilota: t => ({ guarda: t < 1.9 ? 'eroe' : [0.3, 0.3, -1] }) },
+        g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -17, -23, -1], [1.6, -16, -22.4, -2], [2.96, -17.4, -23, -0.8]] },
+        g3: { ruolo: 'gregario', modello: 'f6f', id: 3, chiavi: [[0, -33, -45, -2.6], [1.35, -34, -44.4, -1.7], [2.96, -32.4, -45.5, -2.8]] },
       },
       camera(t, A, o) {
         const f = liscio(0, 2.96, t);
@@ -251,8 +251,8 @@ export const TRAILER = {
       },
       camera(t, A, o) {
         const f = liscio(0, 2.05, t);
-        // (17/12) la camera era misurata sul P-51D (pilota a z −0,86); sul Corsair la testa sta 34 cm più su e 81 cm più indietro
-        const S = [0, 0.34, 0.81];
+        // (17/12) la camera era misurata sul P-51D (pilota a z −0,86); sull'Hellcat la testa sta 46 cm più su e 80 cm più indietro
+        const S = [0, 0.72, 0.8];
         const da = mix3([2.35 + S[0], 0.92 + S[1], -2.45 + S[2]], [1.72 + S[0], 0.72 + S[1], -1.95 + S[2]], f), a = [0 + S[0], 0.33 + S[1], -0.98 + S[2]];
         o.locale = { da, a };
         o.pos = A.punto('eroe', da[0], da[1], da[2]); o.mira = A.punto('eroe', a[0], a[1], a[2]);
@@ -269,8 +269,8 @@ export const TRAILER = {
       luogo: formazione(9.65),
       attori: {
         eroe: { ruolo: 'eroe', chiavi: [[0, 0, 0, 0]] },
-        g4: { ruolo: 'gregario', modello: 'f4u', id: 4, percorso: manovra(66, -20, -6, 0.1, -3.5, 1.2, 0.7) },
-        g5: { ruolo: 'gregario', modello: 'f4u', id: 5, percorso: manovra(84, -38, -7.5, 0.25, -3.5, 1.2, 0.7) },
+        g4: { ruolo: 'gregario', modello: 'f6f', id: 4, percorso: manovra(66, -20, -6, 0.1, -3.5, 1.2, 0.7) },
+        g5: { ruolo: 'gregario', modello: 'f6f', id: 5, percorso: manovra(84, -38, -7.5, 0.25, -3.5, 1.2, 0.7) },
       },
       camera(t, A, o) {
         o.cabina = true;
@@ -289,9 +289,9 @@ export const TRAILER = {
       luogo: formazione(10.75),
       attori: {
         eroe: { ruolo: 'eroe', percorso: manovra(0, 0, 0, 0.15, 15, 3) },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, percorso: manovra(-15, 19, -1.4, 0.32, 15, 3) },
-        g2: { ruolo: 'gregario', modello: 'f4u', id: 2, percorso: manovra(-17, -23, -1, 0.52, 15, 3) },
-        g3: { ruolo: 'gregario', modello: 'f4u', id: 3, percorso: manovra(-33, -45, -2.6, 0.72, 15, 3) },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, percorso: manovra(-15, 19, -1.4, 0.32, 15, 3) },
+        g2: { ruolo: 'gregario', modello: 'f6f', id: 2, percorso: manovra(-17, -23, -1, 0.52, 15, 3) },
+        g3: { ruolo: 'gregario', modello: 'f6f', id: 3, percorso: manovra(-33, -45, -2.6, 0.72, 15, 3) },
       },
       camera(t, A, o) {
         const f = liscio(0.2, 1.32, t);
@@ -432,7 +432,7 @@ export const TRAILER = {
       attori: {
         zc: { ruolo: 'zero', id: 0, chiavi: [[0, 330, -150, 70], [1.0, 250, -66, 36], [1.9, 175, 10, 0]], rollio: [[0, -10], [0.8, 7], [1.5, -12], [1.9, -20]] },
         eroe: { ruolo: 'eroe', chiavi: [[0, -300, 35, 70], [2.4, 0, 12, 40], [3.02, 80, 4, 44]] },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -340, 70, 80], [2.4, -40, 50, 48], [3.02, 40, 44, 50]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -340, 70, 80], [2.4, -40, 50, 48], [3.02, 40, 44, 50]] },
       },
       camera(t, A, o) {
         o.pos = A.fermo(0, 0, 2.6);
@@ -460,11 +460,11 @@ export const TRAILER = {
       luogo: sulPonte,
       attori: {
         eroe: { ruolo: 'eroe', chiavi: [[0, -560, -40, 270], [1.0, -350, -18, 180], [2.1, -140, 0, 102]] },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -582, -18, 266], [1.0, -372, 4, 177], [2.1, -163, 22, 100]] },
-        g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -588, -65, 264], [1.0, -378, -43, 176], [2.1, -168, -25, 98]] },
-        g3: { ruolo: 'gregario', modello: 'f4u', id: 3, chiavi: [[0, -610, -90, 260], [1.0, -400, -68, 172], [2.1, -191, -50, 94]] },
-        g4: { ruolo: 'gregario', modello: 'f4u', id: 4, chiavi: [[0, -720, 30, 330], [1.0, -520, 46, 242], [2.1, -315, 60, 154]] },
-        g5: { ruolo: 'gregario', modello: 'f4u', id: 5, chiavi: [[0, -750, 10, 338], [1.0, -548, 24, 250], [2.1, -343, 36, 160]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -582, -18, 266], [1.0, -372, 4, 177], [2.1, -163, 22, 100]] },
+        g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -588, -65, 264], [1.0, -378, -43, 176], [2.1, -168, -25, 98]] },
+        g3: { ruolo: 'gregario', modello: 'f6f', id: 3, chiavi: [[0, -610, -90, 260], [1.0, -400, -68, 172], [2.1, -191, -50, 94]] },
+        g4: { ruolo: 'gregario', modello: 'f6f', id: 4, chiavi: [[0, -720, 30, 330], [1.0, -520, 46, 242], [2.1, -315, 60, 154]] },
+        g5: { ruolo: 'gregario', modello: 'f6f', id: 5, chiavi: [[0, -750, 10, 338], [1.0, -548, 24, 250], [2.1, -343, 36, 160]] },
       },
       camera(t, A, o) {
         // (13/12) la portaerei nuova regge da vicino: 270 m di fianco invece di 470
@@ -508,8 +508,8 @@ export const TRAILER = {
       luogo: sulPonte,
       attori: {
         eroe: { ruolo: 'eroe', chiavi: [[0, -520, 4, 120], [1.7, -120, 2, 45]] },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -560, 34, 132], [1.7, -170, 28, 56]] },
-        g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -590, -30, 140], [1.7, -205, -24, 64]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -560, 34, 132], [1.7, -170, 28, 56]] },
+        g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -590, -30, 140], [1.7, -205, -24, 64]] },
       },
       camera(t, A, o) {
         // (10/12) con la portaerei del 1942 l'isola sta a sinistra (destra negativa) e il fumaiolo a dritta: dalla camera
@@ -544,7 +544,7 @@ export const TRAILER = {
         // in pianta dritto sull'asse del ponte (a 20 m sull'acqua): a 250 m/s anche 8 m di scarto laterale fanno una virata
         // di 70° (φ = atan(Vω/g)); il punto più basso è 14 m sopra il ponte, sotto la cima dell'isola che sta di lato
         eroe: { ruolo: 'eroe', chiavi: [[0, -345, 0, 225], [0.4, -260, 0, 165], [1.2, -95, 0, 50], [1.65, 10, 0, 34], [2.0, 100, 0, 46]], rollio: [[0, -3], [0.4, 4], [1.2, -3], [2.0, 0]] },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -390, 28, 235], [0.4, -300, 30, 175], [1.2, -140, 34, 60], [2.0, 40, 40, 45]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -390, 28, 235], [0.4, -300, 30, 175], [1.2, -140, 34, 60], [2.0, 40, 40, 45]] },
       },
       camera(t, A, o) {
         o.pos = dietro(A, 'eroe', t, 0.06, -4, 1.2, 3.6);
@@ -575,9 +575,9 @@ export const TRAILER = {
       luogo: sulPonte,
       attori: {
         eroe: { ruolo: 'eroe', chiavi: [[0, 95, 0, 44], [0.7, 200, 122, 24], [1.4, 300, 250, 50]] },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -150, 10, 95], [0.7, 10, 8, 44], [1.4, 165, 60, 42]] },
-        g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -330, -25, 150], [1.0, -95, -5, 60], [2.0, 130, 60, 48]] },
-        g3: { ruolo: 'gregario', modello: 'f4u', id: 3, chiavi: [[0.9, -420, 25, 170], [2.0, -170, 8, 66], [2.95, 50, 0, 50]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -150, 10, 95], [0.7, 10, 8, 44], [1.4, 165, 60, 42]] },
+        g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -330, -25, 150], [1.0, -95, -5, 60], [2.0, 130, 60, 48]] },
+        g3: { ruolo: 'gregario', modello: 'f6f', id: 3, chiavi: [[0.9, -420, 25, 170], [2.0, -170, 8, 66], [2.95, 50, 0, 50]] },
       },
       camera(t, A, o) {
         const st = A.stretto();      // sul telefono dritto più verso prua, come nella 12
@@ -614,9 +614,9 @@ export const TRAILER = {
         // (giro 5) Davide: nel titolo nessun aereo. Ora la formazione esce dal fumo della portaerei e passa sopra la camera
         // (30 m) mentre il titolo si posa, poi sale verso il sole
         eroe: { ruolo: 'eroe', chiavi: [[0, 300, -26, 40], [1.0, 440, -34, 44], [2.0, 580, -40, 75], [4.5, 900, -40, 170]] },
-        g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, 280, -6, 42], [1.0, 420, -14, 46], [2.0, 560, -20, 77], [4.5, 880, -20, 172]] },
-        g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, 276, -50, 41], [1.0, 416, -58, 45], [2.0, 556, -64, 76], [4.5, 876, -64, 171]] },
-        g3: { ruolo: 'gregario', modello: 'f4u', id: 3, chiavi: [[0, 250, -70, 39], [1.0, 390, -78, 43], [2.0, 530, -84, 74], [4.5, 850, -84, 169]] },
+        g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, 280, -6, 42], [1.0, 420, -14, 46], [2.0, 560, -20, 77], [4.5, 880, -20, 172]] },
+        g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, 276, -50, 41], [1.0, 416, -58, 45], [2.0, 556, -64, 76], [4.5, 876, -64, 171]] },
+        g3: { ruolo: 'gregario', modello: 'f6f', id: 3, chiavi: [[0, 250, -70, 39], [1.0, 390, -78, 43], [2.0, 530, -84, 74], [4.5, 850, -84, 169]] },
       },
       camera(t, A, o) {
         o.pos = A.fermo(440, -40, 16);
@@ -661,8 +661,8 @@ export const MENU = {
     vita: VITA_MENU,
     attori: {
       eroe: { ruolo: 'eroe' },
-      g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -42, 36, -5]] },
-      g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -78, -46, -10]] },
+      g1: { ruolo: 'gregario', modello: 'f6f', id: 1, chiavi: [[0, -42, 36, -5]] },
+      g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -78, -46, -10]] },
     },
     camera: null,
     inizio(set) { set._lontano = 6 + Math.random() * 8; },

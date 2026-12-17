@@ -7,5 +7,5 @@
 import { MODELLI_BATTAGLIA } from '../sim/battaglia.js';
 
 const MODELLO = Object.fromEntries(MODELLI_BATTAGLIA.map((n, i) => [n, i]));
-export const modelloAttore = d => MODELLO[d.modello || (d.ruolo === 'zero' ? 'zero' : 'f4u')] ?? (d.ruolo === 'zero' ? MODELLO.zero : MODELLO.f4u);
+export const modelloAttore = d => MODELLO[d.modello || (d.ruolo === 'zero' ? 'zero' : 'f6f')] ?? (d.ruolo === 'zero' ? MODELLO.zero : MODELLO.f6f);
 export const nomeModelloAttore = d => MODELLI_BATTAGLIA[modelloAttore(d)];

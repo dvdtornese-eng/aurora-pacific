@@ -301,8 +301,8 @@ try {
   // scena parte col Corsair blu (17/12; la formazione del trailer è di soli Corsair, le inquadrature sull'elica e sul pilota sono
   // misurate su di lui); l'aereo scelto si carica intanto e torna nella scena col menu (apertura.js, aereo)
   const scelto = aereoScelto(leggiCarriera()), conTrailer = introVoluta();
-  scena = creaScena($('mondo'), partita, qualita, conTrailer ? 'f4u' : scelto);
-  if (conTrailer && scelto !== 'f4u') caricaCaccia(scelto).catch(() => {});
+  scena = creaScena($('mondo'), partita, qualita, conTrailer ? 'f6f' : scelto);
+  if (conTrailer && scelto !== 'f6f') caricaCaccia(scelto).catch(() => {});
 } catch (err) {
   document.body.classList.remove('apertura');   // (9/12) niente apertura: il menu si vede subito
   $('intro').textContent = 'This device could not start 3D graphics (WebGL). The classic game still works.';
@@ -462,14 +462,14 @@ scena.impostaMeteo(semeMenu, cieloMenu());
 // sblocca anche l'audio
 apertura = creaApertura({
   scena, suoni, partita: () => partita, volumeMusica, telefono,
-  aereo: trailer => scena.cambiaAereo(trailer ? 'f4u' : aereoScelto(leggiCarriera())),
+  aereo: trailer => scena.cambiaAereo(trailer ? 'f6f' : aereoScelto(leggiCarriera())),
   // (10/12) a trailer finito, con il menu già fermo, si scarica la fisica dei rottami (Jolt, ~0,9 MB): mai prima
   fine: () => { aggiornaMusica(); posaVetrina(); menu.entra(); setTimeout(() => scena.caricaRottami(), 1500); proponiScuola(); },
 });
 $('o-intro').addEventListener('click', () => { menu.chiudiTutto(); apertura.rivedi(); aggiornaMusica(); });
 // (16/12) i filmati d'inizio operazione (filmati.js, copioni in apertura/filmati-dati.js): mappa, decollo, formazione, bersaglio.
 // Partono prima della prima missione di ogni operazione (vaiMissione) e finiscono col volo; si saltano con un tocco o Invio
-const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: ae => scena.cambiaAereo(giapponese(ae) ? ae : 'f4u') });
+const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: ae => scena.cambiaAereo(giapponese(ae) ? ae : 'f6f') });
 {
   const sel = $('o-filmati'); sel.value = pref.filmati || 'prima';
   sel.addEventListener('change', e => scriviPref({ ...leggiPref(), filmati: e.target.value }));
@@ -488,7 +488,7 @@ function avviaFilmato(k, fine) {
   filmoAcceso = true; aggiornaMusica();
   // (16/12) il filmato gira nel teatro dell'operazione, sullo scenario 2 (la base che le inquadrature cercano, vedi filmati-dati.js)
   // (regole 60) chi gioca per il Giappone vede il filmato dalla sua parte: il suo aereo, il ponte giapponese, la corsa libera senza catapulta
-  const ae = aereoScelto(leggiCarriera()), lato = giapponese(ae) ? ae : 'f4u';
+  const ae = aereoScelto(leggiCarriera()), lato = giapponese(ae) ? ae : 'f6f';
   filmati.gira(k, nuovaPartita(semeTeatro(2, TEATRO_OPERAZIONE[k] | 0), 'esplora', { aereo: lato }), () => { filmoAcceso = false; fine(); }, lato);
 }
 

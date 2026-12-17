@@ -68,11 +68,11 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
 
   const corpo = document.body, el = $('apertura'), marchio = document.querySelector('.marchio'), fermo = $('ap-fermo');
   const dida = $('ap-dida'), salta = $('ap-salta'), muto = $('ap-muto'), mutoTesto = muto.querySelector('span'), lampo = el.querySelector('.ap-lampo');
-  const AEREO_TRAILER = 'f4u';   // (17/12, Davide: «non voglio più P-51D, voglio quelli blu delle portaerei») il trailer vola col Corsair blu della Navy
+  const AEREO_TRAILER = 'f6f';   // (17/12, Davide: «non voglio più P-51D, voglio quelli blu delle portaerei») il trailer vola col Corsair blu della Navy
   const cab = $('ap-cabina'), cabImg = cab.querySelector('img'), reticolo = cab.querySelector('i');
   const raggi = $('ap-raggi'), fuoco = $('ap-fuoco');
   const strumenti = creaStrumenti(cab);   // (16/12) le lancette vive sopra la foto della cabina (strumenti.js)
-  cabImg.src = CABINA.url[AEREO_TRAILER];    // la cabina dell'aereo del trailer (17/12: il Corsair; strumenti vivi solo se è il P-51D): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
+  cabImg.src = CABINA.url[AEREO_TRAILER];    // la cabina dell'aereo del trailer (17/12: l'Hellcat; strumenti vivi solo se è il P-51D): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
 
   const fonica = creaFonica({ suoni, prova, arco: ARCO_MUSICA, dinamica: ARCO_MIX });
   if (vuole) fonica.carica();

@@ -80,7 +80,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
   }
 
   // base: la partita finta su cui si gira (main.js la crea e la passa); fine: cosa fare quando il filmato è finito
-  function gira(op, base, fine, ae = 'f4u') {
+  function gira(op, base, fine, ae = 'f6f') {
     const f = giapponese(ae) && FINALE_GIAP[op] ? { ...FILMATI[op], ...FINALE_GIAP[op] } : FILMATI[op]; if (!f || attivo) { fine(); return; }
     k = op; attivo = true; t = 0; terminare = fine; inizio = performance.now(); mappaOn = false;
     giap = giapponese(ae); const cop = copioneOperazione(op, ae); durata = cop.durata; cat = cop.navetta; vapPrima = -1;
