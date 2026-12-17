@@ -75,7 +75,7 @@ export const PORTAEREI = {
 // ponte di volo piano e DRITTO (niente ponte angolato) a 19,5 m, da Z −124 a 123,7, largo ±16 (si stringe alle estremità), isola a sinistra
 // (X −20..−12, Z −6..18, in cima a 43 m: 24 m sopra il ponte). La pista d'appontaggio è la mezzeria spostata a dritta di 2 m perché le ali
 // restino lontane dall'isola; i cavi sono gli stessi quattro a 42, 54, 66, 78 m da poppa. [DA VERIFICARE] cavi e pista a occhio come per l'americana.
-const GEOM_USA = { quota: PORTAEREI.quota, scafo: PORTAEREI.scafo, isola: PORTAEREI.isola, profilo: PORTAEREI.profilo, pista: PORTAEREI.pista, cavi: PORTAEREI.cavi, oltreLato: 4, senzaCata: 0 };
+const GEOM_USA = { quota: PORTAEREI.quota, scafo: PORTAEREI.scafo, isola: PORTAEREI.isola, profilo: PORTAEREI.profilo, pista: PORTAEREI.pista, cavi: PORTAEREI.cavi, oltreLato: 8, senzaCata: 0 };
 const GEOM_GIAP = {
   quota: 19.5,
   scafo: { semi: 16, poppa: 123, prua: -124 },
