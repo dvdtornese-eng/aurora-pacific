@@ -109,7 +109,7 @@ const SCENE = {
   },
   // uno scoppio in aria: i detriti che volano via col loro fumo
   scoppio(t0) {
-    camera.position.set(0, 610, 160); camera.lookAt(0, 600, 0);
+    camera.position.set(0, 604, 90); camera.lookAt(0, 602, 0);
     let fatto = false;
     return () => { if (!fatto) { fatto = true; eff.esplodi(0, 600, 0, 1.2, false); } };
   },

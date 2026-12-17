@@ -385,9 +385,17 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
         detriti.push({ x, y, z, vx: Math.cos(a) * v, vy: caso(8, 28) + (suolo ? 6 : 0), vz: Math.sin(a) * v, t: 0, vita: suolo ? caso(3, 5) : caso(1.1, 2), resto: 0, y0: suolo ? y - 2.5 : -1e9 });
       }
     }
+    // (17/12, «fuoco a strati come nel riferimento») la palla di fuoco non è un solo getto: dopo il primo lampo si riaccendono due-tre
+    // vampate rosso-arancio più larghe che salgono (con la luce di sotto), e una raggiera di strisce incandescenti che cadono
+    if (!sabbia && d < FUMO_PIENO_FINO && fiamme.quanti() < fiamme.max * 0.75) for (let k = 0; k < (d > DETTAGLIO_FINO ? 2 : 3); k++) {
+      lancia(x + intorno(2.2 * g), y + caso(0, 2.5 * g), z + intorno(2.2 * g), intorno(4), caso(3, 8), intorno(4), {
+        tipo: TIPI.fuoco, r0: 3 * g, r1: caso(7, 10) * g * (suolo ? 0.8 : 1), crescita: 2.5, vita: caso(1.1, 1.7), calore: caso(1.0, 1.15), freddo: 0.45,
+        tinta: COL.fuliggine, tinta2: COL.fumoMedio, erosione: 0.7, grav: -3.5, attrito: 2.2, ritardo: caso(0.1, 0.35) });
+    }
+    if (d < 1500) striscie(x, y, z, Math.round(14 + 6 * gl), 1.4 + 0.5 * gl);
     // (15/12, giro 3: «fumo nero che sale») il fumo che resta parte nero e si schiarisce meno (fino a #4a443f, prima
     // #6e6862), e sale più in fretta
-    if (!suolo) sbuffi(x, y + 2 * g, z, d > FUMO_PIENO_FINO ? 2 : Math.round(3 + 1.5 * g), g, { a: COL.fumoMedio, sale: 4.8 });   // fumo che resta
+    if (!suolo) sbuffi(x, y + 2 * g, z, d > FUMO_PIENO_FINO ? 2 : Math.round(3 + 1.5 * g), g, { da: COL.fumoScuro, a: COL.fumoVecchio, sale: 4.8, op: 0.78 });   // fumo che resta
     else {   // a terra: pochi sbuffi brevi alla base, il fumo che resta è la colonna a nastro
       sbuffi(x, y + 2 * g, z, 2, g, { a: COL.fumoMedio, sale: 4.8, vita0: 2, vita1: 3.5, op: 0.75 });
       if (g >= 1) colonnaFumo(x, y, z, 0.6 * gl, 4);
@@ -877,8 +885,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       const avanti = caso(2, 7);
       filoAcqua(x + intorno(1.2 * g), z + intorno(1.2 * g), intorno(6) * g + fx * avanti, caso(16, 32) * sg, intorno(6) * g + fz * avanti, 2.4 * g);
     }
-    for (let k = 0; k < 3; k++) fumo.lancia(x + intorno(1.6 * g), 0.5, z + intorno(1.6 * g), intorno(1.6) * g + fx * 3, caso(10, 16) * sg, intorno(1.6) * g + fz * 3,
-      caso(1.2, 1.8) * g, caso(3.5, 5) * g, caso(1.7, 2.3), COL.spruzzo, COL.schiuma, 0.5, 14, 0.25);
+    // (17/12) il corpo della colonna: sbuffi a fotogrammi più grossi e più fitti, illuminati dal sole (prima tre sbuffi sottili)
+    for (let k = 0; k < (d > DETTAGLIO_FINO ? 4 : 7); k++) fumo.lancia(x + intorno(1.8 * g), 0.5 + k * 1.2 * g, z + intorno(1.8 * g), intorno(1.6) * g + fx * 3, caso(9, 17) * sg, intorno(1.6) * g + fz * 3,
+      caso(1.6, 2.4) * g, caso(5, 8) * g, caso(1.9, 2.8), COL.spruzzo, COL.schiuma, 0.62, 14, 0.25, caso(0, 0.25));
     cortina(x + fx * 5 * g, z + fz * 5 * g, 0.75 * g);
     // il ventaglio: getti bassi e lunghi lungo la rotta, aperti a V
     for (let k = 0; k < 7 * g * mezzo; k++) {
