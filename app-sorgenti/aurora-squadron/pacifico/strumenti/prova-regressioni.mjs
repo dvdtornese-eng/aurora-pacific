@@ -126,5 +126,36 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   }
 }
 
+// 12. NEMICI DEL TRAILER E PILOTA FERMO (17/12: «p51d che sparano altri p51d invece dei giapponesi»; «il pilota non deve alzare le mani»).
+//     Causa del primo: gli attori `ruolo: 'zero'` senza `modello` prendevano il default 'p51' e nemici3d disegna ciò che dice `m`.
+//     Qui: ogni nemico del trailer si disegna come Zero (modello giapponese), ogni amico come aereo americano; nessun gesto con le
+//     mani nel trailer (solo `forza`: lo Zero colpito che lotta con la cloche); la vita in volo muove davvero gli aerei.
+{
+  const { TRAILER } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
+  const { nomeModelloAttore } = await import(new URL('../src/apertura/modello-attore.js', import.meta.url).href);
+  const { vitaPosa } = await import(new URL('../src/apertura/vita.js', import.meta.url).href);
+  const GIAP = new Set(['zero', 'b5n', 'd3a', 'g3m', 'jfight']), USA_ = new Set(['p51', 'f4u', 'p47', 'f4f', 'p38', 'tbf', 'sbd', 'b17']);
+  let nemici = 0, storti = [];
+  for (const q of TRAILER.inquadrature) for (const [nome, d] of Object.entries(q.attori || {})) {
+    const m = nomeModelloAttore(d);
+    if (d.ruolo === 'zero') { nemici++; if (!GIAP.has(m)) storti.push(`${q.nome}/${nome}=${m}`); }
+    else if (!USA_.has(m)) storti.push(`${q.nome}/${nome}=${m}`);
+  }
+  ok(`trailer: tutti i ${nemici} nemici sono giapponesi, gli amici americani`, nemici > 0 && !storti.length, storti.join(' '));
+  const reg = leggi('src/apertura/regia.js');
+  ok('regia: il modello dell\'attore viene da modelloAttore (niente default p51 per gli Zero)', /m:\s*modelloAttore\(d\)/.test(reg) && !/d\.modello \|\| 'p51'/.test(reg));
+  const cop = leggi('src/apertura/copione.js');
+  const gesti = [...cop.matchAll(/gesto:\s*\['(\w+)'/g)].map(m => m[1]).filter(g => g !== 'forza');
+  ok('trailer: il pilota non fa gesti con le mani (solo testa e bocca)', gesti.length === 0, gesti.join(','));
+  // la vita in volo: in 2,5 s (un'inquadratura) rollio e beccheggio cambiano abbastanza da vedersi, ma piano (niente scossette)
+  let rolMax = 0, becMax = 0, velMax = 0, prev = null;
+  for (let s = 0; s < 6; s++) for (let t = 0; t <= 2.5; t += 0.05) {
+    const v = vitaPosa(10 + s * 7 + t, 1.3 + s * 2.1, 1, {}); rolMax = Math.max(rolMax, Math.abs(v.rol)); becMax = Math.max(becMax, Math.abs(v.bec));
+    if (prev && t > 0) velMax = Math.max(velMax, Math.abs(v.rol - prev) / 0.05); prev = v.rol;
+  }
+  ok(`vita in volo: rollio fino a ${rolMax.toFixed(1)}°, beccheggio ${becMax.toFixed(1)}°`, rolMax >= 4 && becMax >= 1.5);
+  ok(`vita in volo: mai scossette (rollio ${velMax.toFixed(1)}°/s ≤ 14)`, velMax <= 14);
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

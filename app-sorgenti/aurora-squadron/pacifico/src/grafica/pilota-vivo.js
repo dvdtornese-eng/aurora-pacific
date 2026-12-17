@@ -16,6 +16,7 @@
 // Lo scheletro sta nel riferimento dell'aereo, non nel mondo (bindMode 'detached'): a chilometri dall'origine i numeri a
 // 32 bit del telefono farebbero tremare il pilota di qualche millimetro.
 
+import { aggiungiDettaglio } from './pilota-dettaglio.js';
 import * as THREE from 'three';
 import { nuovoLoader } from './gltf.js';
 import { ridotta } from './riduci.js';
@@ -138,6 +139,7 @@ export function caricaPilota(tipo = 'usa') {
     if (materiale.map) materiale.map = ridotta(materiale.map, 'colore');
     if (materiale.normalMap) materiale.normalMap = ridotta(materiale.normalMap, 'normali');
     if (materiale.map) materiale.map.anisotropy = 4;
+    aggiungiDettaglio(materiale, tipo);   // (17/12) pori, trama e cuoio consumato (pilota-dettaglio.js)
     // (13/12) la tuta giapponese è scura e sotto le centine dello Zero diventava una sagoma nera: il cielo che entra dal
     // vetro, che qui non si calcola, è questo poco di luce propria coi colori della stoffa
     if (tipo === 'giap' && materiale.map) { materiale.color.setScalar(1.6); materiale.emissive.setScalar(0.3); materiale.emissiveMap = materiale.map; }

@@ -204,8 +204,8 @@ export const TRAILER = {
       attori: {
         ...inFormazione(),
         // il capo si gira verso il gregario e lo saluta; il gregario guarda il capo
-        eroe: { ruolo: 'eroe', chiavi: [[0, 0, 0, 0], [1.5, 1.5, 0.6, 1.1], [2.96, 3, 0, 0.2]], pilota: t => ({ guarda: t < 2.4 ? 'g1' : [0, 0, -1], gesto: ['saluto', t - 0.7] }) },
-        g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -15, 19, -1.4], [1.45, -14, 19.8, -0.4], [2.96, -15.5, 19, -1.6]], pilota: t => ({ guarda: t < 1.9 ? 'eroe' : [0.3, 0.3, -1], gesto: ['segnale', t - 1.5] }) },
+        eroe: { ruolo: 'eroe', chiavi: [[0, 0, 0, 0], [1.5, 1.5, 0.6, 1.1], [2.96, 3, 0, 0.2]], pilota: t => ({ guarda: t < 2.4 ? 'g1' : [0, 0, -1] }) },
+        g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -15, 19, -1.4], [1.45, -14, 19.8, -0.4], [2.96, -15.5, 19, -1.6]], pilota: t => ({ guarda: t < 1.9 ? 'eroe' : [0.3, 0.3, -1] }) },
         g2: { ruolo: 'gregario', modello: 'p51', id: 2, chiavi: [[0, -17, -23, -1], [1.6, -16, -22.4, -2], [2.96, -17.4, -23, -0.8]] },
         g3: { ruolo: 'gregario', modello: 'p51', id: 3, chiavi: [[0, -33, -45, -2.6], [1.35, -34, -44.4, -1.7], [2.96, -32.4, -45.5, -2.8]] },
       },
@@ -247,7 +247,7 @@ export const TRAILER = {
       attori: {
         ...inFormazione(['eroe', 'g1', 'g2', 'g3']),
         eroe: { ruolo: 'eroe', chiavi: [[0, ...POSTI.eroe]], pilota: t => (t < 0.12 ? { guarda: [0, -0.1, -1] }
-          : t < 1.12 ? { guarda: [-0.62, 0.5, -1], gesto: ['indica', t - 0.2], parla: t > 0.15 } : { guarda: [1, -0.04, -0.42], gesto: ['segnale', t - 1.05], parla: t < 1.9 }) },   // (16/12) parla alla radio con la voce1 (7,75 s)
+          : t < 1.12 ? { guarda: [-0.62, 0.5, -1], parla: t > 0.15 } : { guarda: [1, -0.04, -0.42], parla: t < 1.9 }) },   // (16/12) parla alla radio con la voce1 (7,75 s)
       },
       camera(t, A, o) {
         const f = liscio(0, 2.05, t);
