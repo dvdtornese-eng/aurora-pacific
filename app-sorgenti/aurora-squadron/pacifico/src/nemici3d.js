@@ -1362,7 +1362,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         }
       }
       if (a.vivo && (vero || dx * dx + dy * dy + dz2 * dz2 < 1500 * 1500)) condensaAli(a, v);
-      if (grande && a.vivo && dz.position.y > QUOTA_SCIA && dx * dx + dy * dy + dz2 * dz2 < 6000 * 6000) condensaAlta(a, v);
+      if (grande > 1 && a.vivo && dz.position.y > QUOTA_SCIA && dx * dx + dy * dy + dz2 * dz2 < 6000 * 6000) condensaAlta(a, v);
       if (!fumaZ) return;
       const g = dz.position;
       // chi cade: fiamme e fumo nero dietro; danneggiato: fumo che cresce con la vita persa (da grigio chiaro e sottile a nero e fitto)

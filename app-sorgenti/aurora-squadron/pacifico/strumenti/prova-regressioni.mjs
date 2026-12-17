@@ -265,5 +265,16 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('pilota: normal map attenuata (≤ 0,3) sul corpo', /normalScale\.setScalar\((0(\.\d+)?)\)/.test(pv) && +pv.match(/normalScale\.setScalar\(([\d.]+)\)/)[1] <= 0.3);
 }
 
+// 16. SCIE ALTE SOLO AI BOMBARDIERI (17/12: i gregari e i caccia nemici lasciavano nastri bianchi larghissimi, perché `grande` è un
+// fattore di scala sempre vero). La condensa alta (nastro da 6 m, 20 s) parte solo dai pesanti (fattore > 1); la condensa
+// delle ali dei caccia parte solo oltre 5 g; il nastro alto non supera 3 m di raggio.
+{
+  const n3 = leggi('src/nemici3d.js'), ef = leggi('src/grafica/effetti.js');
+  ok('scie alte: solo se grande > 1 (bombardieri), non per ogni aereo', /grande > 1 && a\.vivo && dz\.position\.y > QUOTA_SCIA/.test(n3));
+  ok('condensa delle ali dei caccia: da 5 g', /\(st\.g - 5\) \/ 3/.test(n3));
+  const r1 = +ef.match(/altaQuota: \{ r0: [\d.]+, r1: ([\d.]+)/)[1];
+  ok('nastro alto: raggio finale ≤ 3 m', r1 <= 3, `r1 ${r1}`);
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);
