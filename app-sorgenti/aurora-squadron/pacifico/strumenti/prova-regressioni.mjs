@@ -189,6 +189,19 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
     ok(`${modo}: i gregari volano davanti al giocatore`, gr.every(g => (g.x - s.pos[0]) * s.dir[0] + (g.z - s.pos[2]) * s.dir[2] > 10));
     ok(`${modo}: nessun carico di bombe o razzi`, s.ord === null);
   }
+  // (17/12, Davide: «hai mischiato le animazioni della scuola con quelle del Dogfight») i segni degli ordini ai gregari hanno uno stile
+  // proprio (ordini: 1 → ambra/azzurro, anelli sottili), durano 5 s dopo l'ordine e non esistono nella scuola; il Dogfight non mostra segni della scuola
+  const { segniOrdini } = await import(path.join(PAC, 'src/sim/gregari.js'));
+  const { segniScuola } = await import(path.join(PAC, 'src/sim/scuola.js'));
+  const dg = nuovaPartita(1, 'dogfight');
+  ok('dogfight: nessun segno senza ordine recente', segniOrdini(dg) === null && segniScuola(dg) === null);
+  dg.ordineAl = dg.passo; dg.ordine = 1;
+  const so = segniOrdini(dg);
+  ok('dogfight: dopo un ordine i segni sono di stile «ordini», mai da scuola', !!so && so.ordini === 1 && so.n === 0);
+  dg.passo += 400;
+  ok('dogfight: i segni degli ordini spariscono dopo 5 s', segniOrdini(dg) === null);
+  const sc0 = nuovaPartita(1, 'dogfight', { scuola: 1 }); sc0.ordineAl = sc0.passo;
+  ok('scuola: niente segni degli ordini (ha i suoi)', segniOrdini(sc0) === null);
   ok('missione d\'attacco: carico completo', nuovaPartita(1, 'dogfight', { missione: 'convoy' }).ord !== null);
   ok('scuola: al massimo 14 passi', LEZIONI[0].passi.length <= 14, String(LEZIONI[0].passi.length));
   ok('scuola: nessun carico all\'inizio', nuovaPartita(1, 'dogfight', { scuola: 1 }).ord === null);

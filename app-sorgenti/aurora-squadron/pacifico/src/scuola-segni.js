@@ -11,6 +11,9 @@
 import * as THREE from 'three';
 
 const ROSSO = new THREE.Color(0xff3b30), VERDE = new THREE.Color(0x30d158), BIANCO = new THREE.Color(0xffffff);
+// (17/12) gli ordini ai gregari NON si vestono come la scuola: ambra → azzurro, anelli sottili, nessuna freccia grande
+const AMBRA = new THREE.Color(0xffb020), AZZURRO = new THREE.Color(0x39c5ff);
+let palette = [ROSSO, VERDE];
 const D = 6;   // distanza dei segni dalla camera dei segni (unità arbitrarie: conta solo il rapporto con l'altezza)
 
 // una freccia piatta che punta in su (+Y), con un po' di spessore e il bordo smussato
@@ -31,7 +34,7 @@ export function creaSegni(renderer) {
   sc.add(new THREE.AmbientLight(0xffffff, 1.4));
   const luce = new THREE.DirectionalLight(0xffffff, 2.2); luce.position.set(-2, 3, 4); sc.add(luce);
   const freccia = geometriaFreccia();
-  const anello = new THREE.TorusGeometry(1, 0.11, 14, 48);
+  const anello = new THREE.TorusGeometry(1, 0.11, 14, 48), anelloFino = new THREE.TorusGeometry(1, 0.045, 10, 48);
 
   // le «caselle»: tre frecce e due anelli (+ la freccia che dice da che parte), riusati a ogni fotogramma
   const mk = (geo, n) => Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, materiale()); m.visible = false; m.userData.col = 0; sc.add(m); return m; });
@@ -41,7 +44,7 @@ export function creaSegni(renderer) {
   // colora una casella: ok = 1 verde, 0 rosso, con un passaggio morbido
   function colora(m, ok, dt, lampo) {
     m.userData.col += ((ok ? 1 : 0) - m.userData.col) * (1 - Math.exp(-dt * 14));
-    const c = m.material.color.copy(ROSSO).lerp(VERDE, m.userData.col);
+    const c = m.material.color.copy(palette[0]).lerp(palette[1], m.userData.col);
     m.material.emissive.copy(c);
     m.material.emissiveIntensity = 0.5 + 0.5 * m.userData.col + (lampo ? 0.6 : 0);
     if (lampo) c.lerp(BIANCO, 0.25);
@@ -59,6 +62,7 @@ export function creaSegni(renderer) {
     const grande = Math.min(mezzaH * 0.34, mezzaW * 0.34);   // un po' più di un terzo dell'altezza, anche in verticale
     for (const m of [...frecce, ...anelli, ...anelli2, ...punte, ...segna]) m.visible = false;
     if (!dati) return;
+    palette = dati.ordini ? [AMBRA, AZZURRO] : [ROSSO, VERDE];
     let fi = 0, ai = 0, si = 0;
     const R = dati.ref, scala = (raggio, d) => Math.min(mezzaH * 0.3, Math.max(mezzaH * 0.035, raggio / (Math.max(d, 30) * FOV) * mezzaH));
     const dist = (x, y, z) => R ? Math.hypot(x - R.x, y - R.y, z - R.z) : 400;
@@ -91,7 +95,8 @@ export function creaSegni(renderer) {
         fuori = fuori || cx !== sx || cy !== sy;
         const x = (cx - 0.5) * 2 * mezzaW, y = -(cy - 0.5) * 2 * mezzaH;
         const r = anelli[ai], r2 = anelli2[ai]; ai++;
-        for (const q of [r, r2]) { q.visible = true; q.position.set(x, y, -D); q.rotation.set(0, 0, 0); }
+        const fino = dati.ordini; r.geometry = fino ? anelloFino : anello; r2.visible = !fino;
+        for (const q of fino ? [r] : [r, r2]) { q.visible = true; q.position.set(x, y, -D); q.rotation.set(0, 0, 0); }
         const raggio = scala(g.t === 'meta' ? 130 : g.t === 'ordine' ? 70 : 45, dist(g.x, g.y, g.z)) * (ok ? 1.1 : 1 + 0.12 * Math.sin(tempo * 6));
         r.scale.setScalar(raggio); r2.scale.setScalar(raggio * 0.58);
         r2.rotation.z = tempo * 1.2;
