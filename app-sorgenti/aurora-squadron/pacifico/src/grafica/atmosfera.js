@@ -19,6 +19,14 @@
 // three né un Array), così un solo aggiornamento a fotogramma vale per tutti.
 import * as THREE from 'three';
 
+// (17/12, Davide: «tutta la scena è bianca, il mare quasi bianco a strisce, le nuvole che riempiono lo schermo») l'alone del sole
+// nel cielo, nella foschia e nel mare riflesso: largo (potenza 6) e stretto (potenza 90). Con 0,18 e 0,35 il cielo e la foschia
+// verso il sole superavano il bianco su mezzo schermo e il bagliore della post-produzione (soglia 1,0, solo qualità media e alta:
+// per questo nel cloud in bassa non si vedeva) li stendeva su tutto come un velo di latte. Ora l'alone resta sotto il bianco
+// (strumenti/prova-mondo3d.mjs controlla i tre posti dove è scritto); il disco vero del sole (potenza 1800) è a parte
+export const ALONE_SOLE = { largo: 0.07, stretto: 0.2 };
+// il cielo, la foschia e il mare riflesso non vanno mai oltre questo (il bianco è 1,0): solo il disco del sole lo supera
+export const TETTO_ALONE = '0.985';
 // quota di scala della foschia (m): salendo di tanto l'aria è e volte più rada (foschia marina bassa)
 export const QUOTA_ARIA = 1200;
 // quanto in fretta si perde ogni canale (rosso, verde, blu): pesati sulla luminosità fanno circa 1, così la foschia
@@ -47,7 +55,7 @@ uniform vec3 atmCielo, atmSole, atmSoleCol;
 vec3 atmColore(vec3 d) {
   vec3 c = mix(${col}, atmCielo, smoothstep(0.0, 0.18, max(d.y, 0.0)));
   float s = max(dot(d, atmSole), 0.0), s2 = s * s;
-  return c + atmSoleCol * (s2 * s2 * s2 * 0.18 + pow(s, 90.0) * 0.35);
+  return min(c + atmSoleCol * (s2 * s2 * s2 * ${ALONE_SOLE.largo.toFixed(2)} + pow(s, 90.0) * ${ALONE_SOLE.stretto.toFixed(2)}), vec3(${TETTO_ALONE}));
 }
 float atmDirada(vec3 rel, float sale) {
   // la densità media lungo il raggio, salendo di rel.y con l'aria che si dirada: (1 - e^-k) / k, con k = salita / quota

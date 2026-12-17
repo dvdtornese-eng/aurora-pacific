@@ -11,11 +11,21 @@
 //     qualità: più corta sul telefono. Il tetto di copie è fisso, quando non bastano restano le più vicine.
 // Il tempo del vento lo dà scena.js (VENTO.tempo), lo stesso delle piante.
 import * as THREE from 'three';
-import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
+import { quotaSuolo } from '../sim/mondo.js';
+import { senzaNave } from './senza-nave.js';
 import { VENTO, GLSL_ALFA_LONTANA } from './foglie.js';
 import { vicinoPista } from './terra.js';
 
 const CELLA = 40;
+// (17/12, Davide: «alcuni pezzi di erba sono più alti degli alberi e degli aerei, e c'è erba sulle portaerei») un ciuffo vero di Midway
+// (graminacee, scaevola) è alto da 20 cm a 1,2 m: i ciuffi misuravano fino a 4,7 m d'altezza e 7,6 m di larghezza. Questi tetti li
+// controlla strumenti/prova-mondo3d.mjs (nella build): più alti di così un ciuffo non nasce
+export const CIUFFO = { altezzaMax: 1.3, larghezzaMax: 2.0 };
+// le misure di un ciuffo (larghezza, altezza, profondità in metri) da tre numeri a caso 0..1 e dalla densità del posto 0..1
+export function misuraCiuffo(r5, r7, r8, dens) {
+  const base = (0.42 + r5 * 0.5) * (0.75 + dens * 0.5);
+  return [base * (1.0 + r7 * 0.5), base * (0.55 + r8 * 0.5), base * 1.0];
+}
 // per qualità: portata (m), passo della griglia dei ciuffi (m), tetto di copie, celle nuove per chiamata
 const LIVELLI = {
   alta: { portata: 320, passo: 4.2, tetto: 12000, nuove: 10 },
@@ -127,8 +137,7 @@ export function creaSottobosco(mondo, q, livello = 'media') {
     const passo = cfg.passo, nx = Math.ceil(CELLA / passo);
     // (16/12) le celle si calcolano una volta e restano: se la portaerei passa di qui, in quotaSuolo il suo ponte conta come terra (25 m)
     // e i ciuffi nascerebbero sul ponte, per sempre. Si calcola con la nave spostata lontano (terra vera soltanto)
-    const naveX = PORTAEREI.x; PORTAEREI.x = 1e7;
-    try {
+    return senzaNave(() => {
     for (let a = 0; a < nx; a++) for (let b = 0; b < nx; b++) {
       const gi = ci * nx + a, gj = cj * nx + b;
       const x = x0 + (a + h2(gi, gj, seme)) * passo, z = z0 + (b + h2(gi, gj, seme + 1)) * passo;
@@ -139,17 +148,17 @@ export function creaSottobosco(mondo, q, livello = 'media') {
       if (y < 1.5 || vicinoPista(mondo, x, z, 14)) continue;
       const nem = isole.some(is => is.nemica && x > is.box.x0 && x < is.box.x1 && z > is.box.z0 && z < is.box.z1);
       if (nem && y > 60) continue;
-      // più alto di 3 m la macchia; sulla sabbia bassa la paglia
-      const s = (1.3 + h2(gi, gj, seme + 5) * 1.5) * (0.8 + dens * 0.8);
+      // ciuffi d'erba e macchia bassa in scala vera (vedi CIUFFO): da 15 cm a 1,3 m
+      const [sx, sy, sz] = misuraCiuffo(h2(gi, gj, seme + 5), h2(gi, gj, seme + 7), h2(gi, gj, seme + 8), dens);
       qq.setFromAxisAngle(asse, h2(gi, gj, seme + 6) * 6.283);
-      m.compose(pp.set(x, y - 0.05, z), qq, sc.set(s * (1.1 + h2(gi, gj, seme + 7) * 0.6), s * (0.55 + h2(gi, gj, seme + 8) * 0.5), s * 1.1));
+      m.compose(pp.set(x, y - 0.03, z), qq, sc.set(sx, sy, sz));
       M.push(...m.elements);
       const t = h2(gi, gj, seme + 9) * 0.9, k = y > 3.2 ? 1.2 + t : t;
       col.copy(TINTE[Math.min(3, Math.floor(k))]).lerp(TINTE[Math.min(3, Math.floor(k) + 1)], k % 1).multiplyScalar(1.25 + h2(gi, gj, seme + 10) * 0.5);
       C.push(col.r, col.g, col.b);
     }
-    } finally { PORTAEREI.x = naveX; }
-    return M.length ? { n: M.length / 16, M: new Float32Array(M), C: new Float32Array(C), x: x0 + CELLA / 2, z: z0 + CELLA / 2 } : null;
+      return M.length ? { n: M.length / 16, M: new Float32Array(M), C: new Float32Array(C), x: x0 + CELLA / 2, z: z0 + CELLA / 2 } : null;
+    });
   }
 
   const ultima = new THREE.Vector3(1e9, 1e9, 1e9), ultimoSguardo = new THREE.Vector3(), fwd = new THREE.Vector3(), v = new THREE.Vector3();

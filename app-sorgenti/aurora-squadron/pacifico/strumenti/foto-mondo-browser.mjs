@@ -4,7 +4,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
-const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
+const RAD = process.env.DIST || path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [cosa = 'volo', W0, H0] = process.argv.slice(2);
 const OUT = process.env.FOTO || '/tmp/basi'; fs.mkdirSync(OUT, { recursive: true });
 
@@ -54,22 +54,22 @@ async function apri(W, H, tocco, id, query = '') {
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
   await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=${process.env.QUAL || "bassa"}&modalita=dogfight${query}`);
-  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 300000 });
+  await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 900000 });
   await p.waitForTimeout(1500);
   for (let k = 0; k < 8 && await p.$('#foglio[aria-modal="true"]:not([hidden])'); k++) { const no = await p.$('#scuola-dopo'); if (no) await no.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(700); }   // il foglio può arrivare in ritardo
   for (let k = 0; k < 10; k++) {   // il foglio della scuola può arrivare proprio ora: si chiude e si riprova
     const no = await p.$('#scuola-dopo'); if (no && await no.isVisible()) await no.click({ timeout: 3000 }).catch(() => {});
     if (await p.click('#vai', { timeout: 2500 }).then(() => true, () => false)) break;
   }
-  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 300000 });
+  await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 900000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
 const PRE = process.argv[2] || 'x';
-const TEA = `&teatro=${process.env.TEATRO || 0}&scenario=1&ora=${process.env.ORA || 10}&meteo=0`;   // sempre lo stesso mondo, se no le coordinate cambiano
+const TEA = process.env.TEA ?? `&teatro=${process.env.TEATRO || 0}&scenario=1&ora=${process.env.ORA || 10}&meteo=0`;   // sempre lo stesso mondo, se no le coordinate cambiano
 const p = await apri(1280, 720, false, 'p51', `&debug${TEA}`);
-await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.vel = 0; });
-await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.vel = 0; });
+await p.evaluate(v => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; if (!v) s.vel = 0; }, !!process.env.VIVO);
+await p.evaluate(v => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; if (!v) s.vel = 0; }, !!process.env.VIVO);
 // i centri dei gruppi di hangar delle due basi (nemica: x > 3000)
 const B = await p.evaluate(() => {
   const l = window.__scena.edifici().filter(e => e.h === 14), med = f => { const a = l.filter(f); return { x: a.reduce((t, e) => t + e.x, 0) / a.length, z: a.reduce((t, e) => t + e.z, 0) / a.length, y: a[0].y, n: a.length }; };
@@ -106,5 +106,14 @@ if (vuole('base')) {   // la portaerei amica della laguna: da fianco, dall'alto,
   await scatta('base-alto', [N.x + dx * 60 - fx * 60, 130, N.z + dz * 60 - fz * 60], [N.x, Q * 0.6, N.z], 60);
   await scatta('base-ponte', [N.x - fx * 140 + dx * 10, Q + 14, N.z - fz * 140 + dz * 10], [N.x + fx * 20, Q, N.z + fz * 20], 60);
   await scatta('base-isola', [N.x + dx * 70 + fx * 40, Q + 30, N.z + dz * 70 + fz * 40], [N.x + dx * 25, Q + 15, N.z + dz * 25], 60);
+}
+if (vuole('vivo')) {   // il gioco com'è, senza ritocchi: il fotogramma di chi gioca (Davide, 17/12: scena sbiadita)
+  for (const t of [1, 4, 9]) { await p.waitForTimeout(t === 1 ? 1500 : 4000); await p.screenshot({ path: `${OUT}/${PRE}-vivo-${t}.png` }); console.log('foto vivo', t, JSON.stringify(await p.evaluate(() => { const s = window.__volo.partita(); return [s.pos.map(Math.round), window.__meteo && window.__meteo.stato ? window.__meteo.stato() : null]; }))); }
+}
+if (vuole('sole')) {   // contro il sole basso del mattino (screenshot di Davide, 17/12): camera a 1200 m, rotta 110°, giù di 6° e di 14°
+  const A = [-700, 1200, -700], az = (+(process.env.ROTTA || 110)) * Math.PI / 180;
+  for (const gi of [2, 8, 16]) { const dx = Math.sin(az), dz = -Math.cos(az), pt = gi * Math.PI / 180;
+    await scatta('sole-giu' + gi, A, [A[0] + dx * 3000, A[1] - Math.tan(pt) * 3000, A[2] + dz * 3000], 60); }
+  await p.waitForTimeout(500);
 }
 await b.close(); process.exit(errori ? 1 : 0);
