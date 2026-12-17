@@ -23,6 +23,8 @@ export default {
   'FUEL': '燃料',
   'NO FUEL': '燃料切れ',
   'AMMO': '弾薬',
+  'OUT OF AMMO': '弾薬切れ',
+  'LAND AT BASE TO REARM AND REFUEL · {} KM': '基地に着陸して再武装・給油 · {} KM',
   'NO AMMO': '弾切れ',
   'SERVICE': '整備',
   'Guns level {} of {}': '機銃レベル {1}/{2}',

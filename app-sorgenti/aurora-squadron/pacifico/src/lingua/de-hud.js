@@ -23,6 +23,8 @@ export default {
   'FUEL': 'SPRIT',
   'NO FUEL': 'LEER',
   'AMMO': 'MUNI',
+  'OUT OF AMMO': 'KEINE MUNITION',
+  'LAND AT BASE TO REARM AND REFUEL · {} KM': 'Lande an der Basis zum Aufmunitionieren und Tanken · {} KM',
   'NO AMMO': 'KEINE MUNI',
   'SERVICE': 'WARTUNG',
   'Guns level {} of {}': 'Waffenstufe {} von {}',

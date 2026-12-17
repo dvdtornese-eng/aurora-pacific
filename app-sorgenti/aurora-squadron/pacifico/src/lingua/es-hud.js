@@ -23,6 +23,8 @@ export default {
   'FUEL': 'COMB.',
   'NO FUEL': 'SIN COMB.',
   'AMMO': 'MUNIC.',
+  'OUT OF AMMO': 'SIN MUNICIÓN',
+  'LAND AT BASE TO REARM AND REFUEL · {} KM': 'Aterriza en la base para rearmar y repostar · {} KM',
   'NO AMMO': 'SIN MUN.',
   'SERVICE': 'SERVICIO',
   'Guns level {} of {}': 'Nivel de armas {} de {}',

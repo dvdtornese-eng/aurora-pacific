@@ -1408,3 +1408,10 @@ body.cinegiornale #hud,body.cinegiornale #pulsanti,body.cinegiornale #stick,body
 /* (SURVIVAL, regole 91) l'etichetta sopra la corazzata del boss o il ricognitore */
 #marca-obiettivo{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font:700 12px/1 var(--testo);letter-spacing:.12em;color:#ffd24a;background:rgba(10,18,22,.6);border:1px solid #ffd24a;border-radius:3px;padding:4px 8px;white-space:nowrap;z-index:5}
 #marca-obiettivo::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-4px;border:4px solid transparent;border-top-color:#ffd24a;border-bottom:0}
+
+/* (17/12) rientro alla base: quando sono finite le munizioni o il carburante e il giocatore non sa come ripartire, un cartello fisso
+   in alto dice che cosa è successo, dove andare (la freccia verde) e che cosa fare (atterrare sulla pista: riarmo e pieno automatici) */
+#rtb{position:absolute;left:50%;top:29%;transform:translateX(-50%);pointer-events:none;z-index:6;text-align:center;font:700 12px/1.25 var(--testo);letter-spacing:.12em;color:#e8f2ec;background:rgba(10,24,16,.72);border:1px solid #6fe39a;border-radius:4px;padding:6px 14px;max-width:80vw}
+#rtb b{display:block;font-size:15px;color:#ff6b57;letter-spacing:.16em}
+#rtb.riserva b{color:#ffd24a}
+#rtb span{display:block;color:#bff0cf}

@@ -23,6 +23,8 @@ export default {
   'FUEL': 'CARB.',
   'NO FUEL': 'À SEC',
   'AMMO': 'MUNIT.',
+  'OUT OF AMMO': 'PLUS DE MUNITIONS',
+  'LAND AT BASE TO REARM AND REFUEL · {} KM': 'Atterris à la base pour réarmer et faire le plein · {} KM',
   'NO AMMO': 'À VIDE',
   'SERVICE': 'SERVICE',
   'Guns level {} of {}': 'Armes niveau {} sur {}',

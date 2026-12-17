@@ -88,7 +88,10 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   let musica = null, musicaPronta = !vuole, cattura = false, ingoiaFino = 0, saltaSubito = false;
   let padPrima = false, sfuma = null, logoCentro = '', disegnati = 0, dtUsato = 0, suonoVisto = 0, cabChiave = '';
   let attesa = null;   // il via del trailer che aspetta (vedi avviaTrailer)
-  regia.avvia(partita());
+  // (17/12) il trailer e il caricamento girano SEMPRE con il P-51D e gli Zero: chi ha in carriera un aereo giapponese vedeva i nemici
+  // vestiti da americani (lato.js) contro il proprio gruppo di P-51: «aerei americani che sparano ad altri americani»
+  const partitaTrailer = () => Object.create(partita(), { aereo: { value: 'p51' } });
+  regia.avvia(partitaTrailer());
 
   // la musica del trailer si decodifica subito (si può anche prima del primo tocco): conta nel caricamento
   function caricaMusica() {
@@ -156,7 +159,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     aereo(true);
     regia.ferma();
     regia = regie.trailer; t = daProva || (corto && !prova ? INIZIO_CORTO : 0);   // la musica e gli effetti si agganciano da soli a un istante a metà (fonica: come allo sblocco tardivo)
-    regia.avvia(partita());
+    regia.avvia(partitaTrailer());
     // (15/12) le texture e i programmi del trailer alla scheda video adesso, e la sua portaerei se sta arrivando
     // (scena.preparaTrailer): prima salivano col primo fotogramma e coi primi sguardi su isole e navi, a trailer avviato
     let pronta;
