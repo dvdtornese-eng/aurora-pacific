@@ -154,6 +154,18 @@ const SCENE = {
     let n = 0;
     return (t) => { if (t > n * 0.35 && n < 5) { eff.flak(-60 + n * 40, 905 + (n % 2) * 25, -240 - n * 40); n++; } };
   },
+  // (17/12) un relitto che brucia a terra/sul mare: fuoco e colonna di fumo, camera bassa a 120 m
+  relitto(t0) {
+    camera.position.set(30, 14, 70); camera.lookAt(0, 22, 0);
+    let fatto = false;
+    return (t) => { if (!fatto) { fatto = true; eff.schianto(0, 2, 0, 1.4, 1, 0, false); } eff.rogo(0, 2, 0, 1, false); };
+  },
+  // un aereo che cade in mare: tuffo, getti, schiuma
+  tuffo(t0) {
+    camera.position.set(30, 8, 80); camera.lookAt(0, 12, 0);
+    let fatto = false;
+    return () => { if (!fatto) { fatto = true; eff.tuffo(0, 0, 1.3, 0, -1); } };
+  },
   // le gomme sulla pista: due ruote che toccano e strisciano (solo dopo: prima erano sbuffi di rullaggio.js)
   gomme(t0) {
     camera.position.set(-30, 6, 40); camera.lookAt(10, 1, 0);

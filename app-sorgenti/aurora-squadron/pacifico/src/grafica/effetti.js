@@ -254,7 +254,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     // la colonna di chi precipita: più grossa, piena e lunga della `scia` (che serve anche a periscopi e navi)
     caduta: { r0: 1.8, r1: 12, vita: 5.5, op: 0.95, da: COL.nero, a: COL.fumoMedio, sale: 0.5, passo: 3, ruvido: 0.75, grana: 11 },
     // (16/12) la colonna di un incendio a terra o di un relitto: nera e stretta alla base, sale, si allarga e si piega
-    colonna: { r0: 2.2, r1: 15, vita: 20, op: 0.9, da: COL.nero, a: COL.fumoMedio, sale: 6.5, passo: 5, ruvido: 0.65, grana: 16, vento: VENTO_COLONNA },
+    colonna: { r0: 2.2, r1: 15, vita: 20, op: 0.55, da: COL.fumoScuro, a: COL.fumoVecchio, sale: 6.5, passo: 5, ruvido: 0.65, grana: 16, vento: VENTO_COLONNA },
     // i detriti che volano via da uno scoppio: fili di fumo scuro
     detrito: { r0: 0.45, r1: 2.6, vita: 1.6, op: 0.7, da: COL.fuliggine, a: COL.fumoMedio, sale: 0.4, passo: 1, ruvido: 0.6, grana: 4 },
     // il razzo: un filo chiaro dritto che resta nell'aria
@@ -643,9 +643,25 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
       if (f >= 1.5) nastri.segui(c.b, c.x + 2.5 * f, c.y + 1, c.z - 1.5 * f, STILI.colonna, 0.8 * vivo, 0.6 * f);   // i grandi: due fili intrecciati
       if ((c.fiamma -= dt) > 0 || distanza(c.x, c.y, c.z) > 2500) continue;
       c.fiamma = 0.11;
+      // (17/12, «cubetti sfumati di un colore unico, nero») il nastro da solo è un tubo piatto: sopra gli si mettono sbuffi di
+      // fumo a fotogrammi (illuminati dal sole, chiari da un lato e scuri dall'altro, che si sfilacciano) e braci che salgono,
+      // così la colonna ha volume e un'origine incandescente. Con la riserva piena restano solo nastro e fiamme
+      if (fiamme.quanti() < fiamme.max * 0.7) {
+        c.fumo = (c.fumo || 0) - 1;
+        if (c.fumo <= 0) {
+          c.fumo = 2;
+          const vx = VENTO_COLONNA.x * 0.6, vz = VENTO_COLONNA.z * 0.6, h2 = c.alte ? 1.6 : 1;
+          lancia(c.x + intorno(1.2 * f), c.y + 2 + caso(0, 2), c.z + intorno(1.2 * f), vx + intorno(0.8), caso(5, 9) * h2, vz + intorno(0.8), {
+            tipo: TIPI.fumo, r0: 1.4 * f, r1: caso(7, 11) * f, crescita: 2.2, vita: caso(4.5, 6.5), tinta: COL.fuliggine, tinta2: COL.fumoVecchio,
+            op: 0.85, erosione: 0.6, grav: -0.5, attrito: 0.35 });
+        }
+        if (distanza(c.x, c.y, c.z) < 900) for (let k = 0; k < 2; k++) lancia(c.x + intorno(1.5 * f), c.y + 1, c.z + intorno(1.5 * f), intorno(2.5), caso(6, 15), intorno(2.5), {
+          tipo: TIPI.punto, r0: caso(0.12, 0.2), r1: 0.04, crescita: 1, vita: caso(0.7, 1.7), calore: 1.35, freddo: 1.4, erosione: 0, grav: -1.5, attrito: 0.5, allunga: 0.02, giro: 0 });
+      }
+      if (Math.random() < 0.5) lampo(c.x, c.y + 2.5, c.z, 4.5 * f, 0.14, 0.9);   // il chiarore della base
       const h = c.alte ? 2.4 : 1;   // sulle navi lingue più alte e vive
       lancia(c.x + intorno(1.6 * f), c.y + caso(0, 1), c.z + intorno(1.6 * f), intorno(1), caso(4, 7) * Math.sqrt(f) * h, intorno(1), {
-        tipo: TIPI.fuoco, r0: 1.5 * f, r1: caso(2.6, 3.6) * f * (c.alte ? 1.3 : 1), crescita: 2, vita: caso(0.6, 1) * (c.alte ? 1.3 : 1), calore: caso(1.05, 1.2), freddo: 0.5,
+        tipo: TIPI.fuoco, r0: 1.8 * f, r1: caso(3.6, 5) * f * (c.alte ? 1.3 : 1), crescita: 2, vita: caso(0.7, 1.15) * (c.alte ? 1.3 : 1), calore: caso(1.25, 1.45), freddo: 0.38,
         tinta: COL.fuliggine, erosione: 0.8, grav: -3 });
     }
   }

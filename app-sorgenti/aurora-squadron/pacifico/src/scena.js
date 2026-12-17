@@ -682,7 +682,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       } else c.g = 0;
       c.t = tempo; c.fx = c.f.x; c.fy = c.f.y; c.fz = c.f.z; c.x = gp.position.x; c.y = gp.position.y; c.z = gp.position.z;
     }
-    const forza = Math.min(1, Math.max(0, (c.g - 3) / 3.5));
+    const forza = Math.min(1, Math.max(0, (c.g - 5) / 3));
     if (forza < 0.03) { if (c.viva) { c.kl = {}; c.kr = {}; c.viva = false; } return; }
     c.viva = true;
     const b = SEMIALA[attuale] || 6;

@@ -18,7 +18,7 @@ const [uscita = '/tmp/prova-nastri'] = args.filter(a => !a.startsWith('--'));
 mkdirSync(uscita, { recursive: true });
 const W = +(opz.w || 1280), H = +(opz.h || 720);
 // scena: passi prima della foto, quanti fotogrammi di sequenza
-const SCENE = { virata: [240, 50], dietro: [150, 30], fumo: [200, 40], razzi: [80, 30], scoppio: [55, 30], gomme: [80, 30], sparo: [100, 24], mare: [70, 24], flak: [70, 24] };
+const SCENE = { virata: [240, 50], dietro: [150, 30], fumo: [200, 40], razzi: [80, 30], scoppio: [55, 30], gomme: [80, 30], sparo: [100, 24], mare: [70, 24], flak: [70, 24], relitto: [150, 24], tuffo: [40, 24] };
 const scelte = opz.scene ? String(opz.scene).split(',') : Object.keys(SCENE);
 
 const server = await createServer({ configFile: join(import.meta.dirname, '../vite.config.js'), server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });

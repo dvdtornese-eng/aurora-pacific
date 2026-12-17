@@ -1291,7 +1291,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       } else st.g = 0;
       st.t = oraT; st.fx = a.fx; st.fy = a.fy; st.fz = a.fz; st.x = g.x; st.y = g.y; st.z = g.z;
     }
-    const forza = Math.min(1, Math.max(0, (st.g - 3) / 3.5));
+    const forza = Math.min(1, Math.max(0, (st.g - 5) / 3));
     if (forza < 0.03) { if (st.vivaCondensa) { st.kl = {}; st.kr = {}; st.vivaCondensa = false; } return; }
     st.vivaCondensa = true;
     let ala = geoAla[v];
