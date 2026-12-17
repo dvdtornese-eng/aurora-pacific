@@ -168,6 +168,22 @@ function materialeSuolo(dettaglio) {
             diffuseColor.rgb *= mix(vec3(1.0), luce * mix(vec3(1.0), tinta, vedoA), bosco);
           }
         }
+        // (17/12) pendenza: dove il suolo è ripido (la normale dalle derivate, niente texture in più) affiora la roccia a strati,
+        // più chiara sugli spigoli; da vicino (entro 160 m) un granello fine di sassi e terra rompe la grana liscia dei prati
+        {
+          vec3 nn = normalize(cross(dFdx(vPos), dFdy(vPos)));
+          float pend = 1.0 - abs(nn.y);
+          float vivo = smoothstep(3.0, 9.0, vPos.y) * (1.0 - clamp(vTipo.r / peso * 0.9, 0.0, 1.0));
+          float roc2 = smoothstep(0.26, 0.46, pend + (rumoreM(xz / 17.0) - 0.5) * 0.14) * vivo;
+          float strato = rumoreM(vec2(vPos.y * 0.55, (xz.x + xz.y) * 0.04)) * 0.6 + rumoreM(xz / 3.0) * 0.4;
+          vec3 rocciaC = mix(vec3(0.30, 0.26, 0.21), vec3(0.52, 0.46, 0.38), strato) * (0.75 + d2.r * 0.6);
+          diffuseColor.rgb = mix(diffuseColor.rgb, rocciaC, roc2 * 0.85);
+          float vicino = 1.0 - smoothstep(40.0, 160.0, dCam);
+          if (vicino > 0.0) {
+            vec4 g1 = texture2D(dettaglio, xz / 1.9 + 0.43), g2 = texture2D(dettaglio, xz / 0.7 + 0.11);
+            diffuseColor.rgb *= 1.0 + ((g1.g - 0.5) * 0.4 + (g2.r - 0.5) * 0.25) * vicino;
+          }
+        }
         // (17/12, Davide: «il monte è un blob grigio») i fianchi del monte hanno canaloni a raggiera dalla cima, serpeggianti, creste
         // più chiare e fondi scuri (la stessa idea dei rilievi veri, grafica/rilievi.js: nel colore, non nei triangoli), e a quote
         // diverse fasce di roccia, cenere e terra. Sotto qualche pixel di larghezza svaniscono (niente sfarfallio da lontano)

@@ -94,6 +94,7 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
   // 5. BOSCO (17/12): l'interno delle isole col monte era un prato senza alberi; ora le chiome sono nello shader del suolo (zero triangoli)
   const tt = leggi('src/grafica/terra.js');
   ok('suolo: chiome del bosco nello shader (chiome, sulMonte)', /vec3 chiome\(vec2 p\)/.test(tt) && /sulMonte/.test(tt) && /smoothstep\(0\.55, 0\.15, pixC/.test(tt));
+  ok('suolo: roccia sui pendii (derivate) e granello fine da vicino', /dFdx\(vPos\)/.test(tt) && /roc2/.test(tt) && /vicino = 1\.0 - smoothstep\(40\.0, 160\.0, dCam\)/.test(tt));
   const df = /DENS_FOSCHIA = ([\d.]+)/.exec(leggi('src/grafica/meteo.js'));
   ok(`foschia: densità × ${df && df[1]} ≤ 0,85 (prima 1: scena sbiadita)`, !!df && +df[1] <= 0.85);
   const sch = leggi('src/grafica/schermo.js');
