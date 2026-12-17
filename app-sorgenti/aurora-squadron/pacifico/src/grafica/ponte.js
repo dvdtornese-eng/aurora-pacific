@@ -23,7 +23,8 @@ const CELLA = 0.5;                 // m: la griglia della forma del ponte (per l
 const LATO = 2048;                 // px: l'immagine lungo la nave (di traverso un quarto); la portaerei del trailer 4096
 
 // i triangoli del ponte: rivolti in su (più di 0.93) e con il centro fra le quote del ponte
-function delPonte(P, t, quote) {
+function delPonte(P, t, quote, limite = Infinity) {
+  if (t >= limite) return false;   // (17/12) i dettagli aggiunti da dettagli-navi.js (in coda alla geometria) non sono ponte
   const a = t * 9;
   const ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2];
   const vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
@@ -35,10 +36,10 @@ function delPonte(P, t, quote) {
 
 // la forma del ponte, dalla geometria del modello: limiti, griglia dentro/fuori, distanza dal bordo, asse della mezzeria
 function misura(g, quote) {
-  const P = g.attributes.position.array, n = P.length / 9;
+  const P = g.attributes.position.array, n = P.length / 9, lim = g.userData.dettagli ? g.userData.dettagli.base : Infinity;
   let zmin = Infinity, zmax = -Infinity, xmin = Infinity, xmax = -Infinity, quanti = 0;
   for (let t = 0; t < n; t++) {
-    if (!delPonte(P, t, quote)) continue;
+    if (!delPonte(P, t, quote, lim)) continue;
     quanti++;
     for (let k = 0; k < 3; k++) {
       const x = P[t * 9 + k * 3], z = P[t * 9 + k * 3 + 2];
@@ -50,7 +51,7 @@ function misura(g, quote) {
   const dentro = new Uint8Array(nz * nx);
   // ogni triangolo sulla griglia: le celle col centro dentro
   for (let t = 0; t < n; t++) {
-    if (!delPonte(P, t, quote)) continue;
+    if (!delPonte(P, t, quote, lim)) continue;
     const a = t * 9, ax = P[a], az = P[a + 2], bx = P[a + 3], bz = P[a + 5], cx = P[a + 6], cz = P[a + 8];
     const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(d) < 1e-9) continue;
     const i0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - zmin) / CELLA)), i1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - zmin) / CELLA));
@@ -94,10 +95,10 @@ function misura(g, quote) {
 
 // la geometria con il ponte nel secondo gruppo e le sue coordinate di texture in pianta
 function dividi(g, info) {
-  const P = g.attributes.position.array, n = P.length / 9;
+  const P = g.attributes.position.array, n = P.length / 9, lim = g.userData.dettagli ? g.userData.dettagli.base : Infinity;
   const ponte = new Uint8Array(n);
   let np = 0;
-  for (let t = 0; t < n; t++) if (delPonte(P, t, info.quote)) { ponte[t] = 1; np++; }
+  for (let t = 0; t < n; t++) if (delPonte(P, t, info.quote, lim)) { ponte[t] = 1; np++; }
   if (!np) return g;
   const ordine = new Uint32Array(n);
   let k = 0;

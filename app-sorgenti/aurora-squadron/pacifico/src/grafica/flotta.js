@@ -28,6 +28,7 @@ import { nuovoLoader } from './gltf.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { misuraScafo, tappoScafo, lineaScafo } from './scafi.js';
 import { conPonte, texturePonte } from './ponte.js';
+import { conDettagli, tintaDiNave } from './dettagli-navi.js';
 import { ripitturata } from './pittura-navi.js';
 import { ridotta } from './riduci.js';
 
@@ -51,7 +52,7 @@ export const FLOTTA = {
   // («08 On Deck», ponte angolato moderno: un compromesso finché non ne fa una della guerra); l'Akagi di Sketchfab è
   // tolta: quella giapponese è la stessa col ponte di legno (sotto) finché Davide non ne fa una.
   // Pescaggio: la fascia rossa della carena di Meshy, misurata di fianco (8 m su 250)
-  portaerei: { f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25, usura: 1 }, specchia: true,
+  portaerei: { dett: 'portaerei-usa', f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25, usura: 1 }, specchia: true,
     // (17/12, Davide: «alcune portaerei non sono della seconda guerra mondiale, sono moderne, ci atterra un F-35»): il modello di
     // Meshy «08 On Deck» (supercarrier con ponte angolato) è tolto. La portaerei americana è lo stesso scafo anni '40 di quella
     // giapponese, SPECCHIATO (isola a dritta come Enterprise, Hornet e Yorktown) col ponte di legno tinto di grigio-blu e il numero 6
@@ -61,23 +62,23 @@ export const FLOTTA = {
   // Hiryu: isola a sinistra, fumaiolo a dritta piegato in giù. Davide (12/12): quella di prima «come modello 3D è
   // pessima». Il ponte sta a 30,5 m dal fondo, quindi 19,3 m sopra l'acqua come prima (copione.js, PONTE).
   // Nel trailer la prima portaerei è la versione da vicino dello stesso modello (grafica/portaerei-eroe.js)
-  portaereiGiap: { f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25, usura: 1 },
+  portaereiGiap: { dett: 'portaerei-giap', f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25, usura: 1 },
     // (9/12) il ponte di volo ridisegnato dritto al caricamento (grafica/ponte.js): i triangoli in su a ±1 m dal ponte
     ponte: { quote: [18.3, 20.3], stile: 'giap' } },
   // (2/12) il Trento è un modello «al galleggiamento» (fondo piatto all'altezza dell'acqua): con 6,5 m di pescaggio
   // navigava con tutto lo scafo sott'acqua (Davide: «alcune navigano da sotto»). Ora affonda solo di 60 cm
-  trento: { f: file('nave-trento'), tipo: 'nave', avanti: '+z', misura: 190, pescaggio: 0.6, luce: { k: 1.9, usura: 1 }, pittura: 'kure' },
-  chungmu: { f: file('nave-chungmu'), tipo: 'nave', avanti: '+z', misura: 115, pescaggio: 4, pieghe: true, luce: { k: 1.15, usura: 1 } },
+  trento: { dett: 'incrociatore-giap', f: file('nave-trento'), tipo: 'nave', avanti: '+z', misura: 190, pescaggio: 0.6, luce: { k: 1.9, usura: 1 }, pittura: 'kure' },
+  chungmu: { dett: 'caccia-usa', f: file('nave-chungmu'), tipo: 'nave', avanti: '+z', misura: 115, pescaggio: 4, pieghe: true, luce: { k: 1.15, usura: 1 } },
   // (10/12) il cacciatorpediniere giapponese: un Fubuki fatto con Meshy sul Mac di Davide (tre torri binate, due fumaioli,
   // lanciasiluri a centro nave), ridotto come la portaerei. Carena rossa fino a 3,9-4,4 m, poi la fascia scura: a 4,2 m
   // resta fuori dall'acqua solo la fascia scura. Il Chungmu (moderno) resta ai cacciatorpediniere americani
-  fubuki: { f: file('nave-fubuki'), tipo: 'nave', avanti: '-x', misura: 118, pescaggio: 4.2, pieghe: true, luce: { k: 1.1, usura: 1 } },
-  aki: { f: file('nave-aki'), tipo: 'nave', avanti: '+z', misura: 130, pescaggio: 5, pieghe: true, luce: { k: 1.15, usura: 1 } },
+  fubuki: { dett: 'caccia-giap', f: file('nave-fubuki'), tipo: 'nave', avanti: '-x', misura: 118, pescaggio: 4.2, pieghe: true, luce: { k: 1.1, usura: 1 } },
+  aki: { dett: 'trasporto-giap', f: file('nave-aki'), tipo: 'nave', avanti: '+z', misura: 130, pescaggio: 5, pieghe: true, luce: { k: 1.15, usura: 1 } },
   // 25/11, i modelli trovati da Davide: gli incrociatori americani. 6/12: la nave di testa (era la Iowa di Sketchfab, non
   // commerciale) è la corazzata di Davide fatta con Meshy («Dreadnought Dawn»); sotto la linea d'acqua Meshy l'ha
   // dipinta nera: 2,4 m su 215, misurati di fianco
-  corazzata: { f: file('nave-corazzata'), tipo: 'nave', avanti: '-x', misura: 215, pescaggio: 2.4, pieghe: true, luce: { k: 2.3, usura: 1 } },
-  indianapolis: { f: file('nave-indianapolis'), tipo: 'nave', avanti: '+z', misura: 186, pescaggio: 6.5, pieghe: true, luce: { k: 1.15, usura: 1 } },
+  corazzata: { dett: 'corazzata-usa', f: file('nave-corazzata'), tipo: 'nave', avanti: '-x', misura: 215, pescaggio: 2.4, pieghe: true, luce: { k: 2.3, usura: 1 } },
+  indianapolis: { dett: 'incrociatore-usa', f: file('nave-indianapolis'), tipo: 'nave', avanti: '+z', misura: 186, pescaggio: 6.5, pieghe: true, luce: { k: 1.15, usura: 1 } },
   // aerei
   // 1/12: Zero, P-51 e bimotore giapponese rifatti da Davide con Meshy e ridotti con alleggerisci-modello.mjs
   zero: { f: file('aereo-zero'), tipo: 'aereo', avanti: '-x', misura: 12, luce: { k: 1.7 } },
@@ -283,6 +284,9 @@ export function prepara(gltf, c) {
   g = normali(g, c);
   if (c.tipo === 'nave') g = riempiScafo(g, 2);
   g.computeBoundingBox(); g.computeBoundingSphere();
+  // (17/12) i dettagli delle navi (grafica/dettagli-navi.js): mitragliere, gabbie, radar, scialuppe, idrovolanti; stessa geometria e stessa texture
+  let tinta = null;
+  if (c.dett) { tinta = tintaDiNave(g); g = conDettagli(g, c.dett, 1, tinta); }
   // per chi lo usa: quanto sta il centro sopra le ruote (aerei parcheggiati) e dove sta il muso (disco dell'elica)
   g.userData.basso = -g.boundingBox.min.y;
   g.userData.muso = g.boundingBox.min.z;
@@ -294,6 +298,7 @@ export function prepara(gltf, c) {
     let l = normali(gl, c);
     if (c.tipo === 'nave') l = riempiScafo(l, 4);
     l.computeBoundingBox(); l.computeBoundingSphere();
+    if (c.dett) l = conDettagli(l, c.dett, 0, tinta);
     Object.assign(l.userData, { basso: g.userData.basso, muso: g.userData.muso, luce: g.userData.luce });
     g.userData.lod = l;
   }
