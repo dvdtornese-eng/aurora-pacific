@@ -42,12 +42,10 @@ import { MODELLI_BATTAGLIA } from '../sim/battaglia.js';
 import { cielo as cieloDi } from '../sim/sole.js';
 import { creaPonte } from './ponte.js';
 import { creaCannoni } from './cannoni.js';
-import { creaSpruzzi } from './spruzzi.js';
 import { creaAvviamento, DURATA_AVVIO } from './avviamento.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
-const sfiorato = new WeakSet();   // proiettili nemici già sentiti passare (17/12)
 const SUONO = 343;                  // m/s
 const RITARDO_MAX = 1.3;            // s: oltre (più di 450 m) il suono arriva comunque dopo 1,3 s
 const LATENZA = 0.035;              // s: margine sull'orologio dell'audio per suonare a tempo
@@ -156,7 +154,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1, dipVoce = null, uscitaRadio = null, dipFino = 0;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, spruzzi = null, avvia = null, avvio = null, avvioFino = 0, accesoPrec = false, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
+  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, avvia = null, avvio = null, avvioFino = 0, accesoPrec = false, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -266,7 +264,7 @@ export function creaAudioGioco(suoni) {
     impatti = creaImpatti(ctx, mix);   // (16/12) colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori
     anelli.carlinga = anello(buf.vento, ciclo('vento'), fuori, 150); anelli.carlinga.lp.frequency.value = 700; anelli.carlinga.src.playbackRate.value = 0.55;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
-    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso); spruzzi = creaSpruzzi(ctx, peso); avvia = creaAvviamento(ctx, mix);
+    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso); avvia = creaAvviamento(ctx, mix);
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) {
       const o = ctx.createOscillator(); o.frequency.value = 6;
       const g = ctx.createGain(); g.gain.value = 0;
@@ -619,14 +617,7 @@ export function creaAudioGioco(suoni) {
         const [b, da, du] = metallo(0.18); nelMondo(b, da, du, x, y, z, { ref: 50, g: G.metallo, rate: 1.1, gruppo: 'nemici' });
         break;
       }
-      case 'impatto': {
-        // (17/12) un proiettile finito in mare o a terra: schiaffo e «bloop» o tonfo di sabbia, dove succede (prima muto). Pochi per volta: una raffica
-        // fa decine di impatti al secondo, se ne sentono uno ogni 55 ms al più (di più sotto i colpi vicini)
-        if (!spruzzi || !raro('impatto', 0.055)) break;
-        sintMondo(l.mare ? spruzzi.spruzzo : spruzzi.polvere, x, y, z, { ref: 70, g: l.mare ? 5 : 4 });
-        break;
-      }
-      default: break;   // scintille: li fanno vedere la grafica e il suono del centro
+      default: break;   // impatto (colpi in mare o a terra), scintille: li fanno vedere la grafica e il suono del centro
     }
   }
 
@@ -1296,21 +1287,6 @@ export function creaAudioGioco(suoni) {
       if (!pronto()) return;
       if (!montato) monta();
       for (const l of partita.lampi) lampo(partita, l);
-      // (17/12) i traccianti nemici che sfiorano la camera (entro 28 m): lo schiocco del proiettile che passa, una sola volta per proiettile
-      if (spruzzi && partita.colpiNemici) {
-        let fatti = 0;
-        for (const c of partita.colpiNemici) {
-          if (fatti >= 2 || sfiorato.has(c)) continue;
-          const dx = c.x - L.x, dy = c.y - L.y, dz = c.z - L.z, d2 = dx * dx + dy * dy + dz * dz;
-          if (d2 > 784) continue;                              // 28 m
-          sfiorato.add(c);
-          if (!raro('schiocco', 0.07)) continue;
-          const d = Math.sqrt(d2) || 1, v = (c.vx * c.vx + c.vy * c.vy + c.vz * c.vz) ** 0.5 || 1;
-          if ((dx * c.vx + dy * c.vy + dz * c.vz) / (d * v) > 0.3) continue;   // si allontana già (e si è già sentito): niente
-          spruzzi.schiocco(ctx.currentTime + LATENZA, { uscita: gruppi.fuori, g: 6 * (1 - d / 40), pan: ((dx * L.rx + dy * L.ry + dz * L.rz) / d) * 0.9, lp: L.cabina ? 6500 : 0, eco: 0.03 });
-          fatti++;
-        }
-      }
     },
     aggiorna,
     zitto,

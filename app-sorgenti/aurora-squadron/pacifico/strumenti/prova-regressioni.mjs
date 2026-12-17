@@ -87,17 +87,6 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('sibilo del motore: volume ≤ 0,015', !!sib && +sib[1] <= 0.015, sib ? sib[1] : '');
 }
 
-// 7b. SUONI DI IMPATTO E SCHIOCCHI (17/12, «suoni ancora da migliorare»): i colpi in mare/a terra e i proiettili che sfiorano erano muti.
-//     Ora li fa audio/spruzzi.js (solo rumore filtrato e toni che SCENDONO: mai un oscillatore a frequenza fissa, per non rifare il fischio Larsen).
-//     Misurato con `prova-audio.mjs --pagina=spruzzi` (banda 5-12 kHz +15 dB sugli spruzzi sul fondo del volo, picco < -6 dBFS); qui il controllo sul codice.
-{
-  const sp = leggi('src/audio/spruzzi.js'), g = leggi('src/audio/gioco.js');
-  const osc = (sp.match(/createOscillator\(/g) || []).length, rampe = (sp.match(/frequency\.exponentialRampToValueAtTime/g) || []).length;
-  ok('spruzzi: ogni oscillatore ha una rampa di frequenza (nessun tono fisso)', osc >= 1 && rampe >= osc, `${osc}/${rampe}`);
-  ok("spruzzi: nessun oscillatore continuo (start senza stop)", !/\.start\(0\)/.test(sp) && /o\.stop\(/.test(sp));
-  ok("spruzzi: collegati in gioco.js (lampo 'impatto' e proiettili sfiorati)", /case 'impatto':/.test(g) && /spruzzi\.spruzzo/.test(g) && /spruzzi\.schiocco/.test(g));
-}
-
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 {
   const a = leggi('src/apertura/apertura.js');
