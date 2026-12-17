@@ -100,5 +100,31 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('camera dietro: distanza scalata con aperturaAereo / CHASE_APERTURA', /const sc = Math\.min\([\d.]+, Math\.max\(1, aperturaAereo \/ CHASE_APERTURA\)\)/.test(sc) && /\* sc - lag/.test(sc));
 }
 
+// 10. TRAILER BLOCCATO (17/12: «il video di presentazione è cambiato… l'hai tagliato»): durata, numero e confini delle scene sono quelli dell'originale
+//     (36 s, 16 inquadrature). Se si cambia il copione apposta, si aggiorna questa tabella nello stesso commit.
+{
+  const { TRAILER, DURATA } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
+  const ATTESE = [['gancio', 0, 3.1], ['squadriglia', 3.1, 6.06], ['elica', 6.06, 7.6], ['pilota', 7.6, 9.65], ['cabina', 9.65, 10.75], ['rottura', 10.75, 12.07], ['dal sole', 12.07, 14], ['virata', 14, 16], ['mirino', 16, 18.06], ['colpito', 18.06, 21], ['in mare', 21, 24.02], ['flotta', 24.02, 26], ['contraerea', 26, 27.7], ['picchiata', 27.7, 29.62], ['impatto', 29.62, 32.57], ['titolo', 32.57, 37]];
+  const q = TRAILER.inquadrature;
+  ok('trailer: durata 36 s', DURATA === 36 && TRAILER.durata === 36);
+  ok('trailer: 16 inquadrature come l\'originale', q.length === ATTESE.length, q.length);
+  ok('trailer: nomi e confini delle scene invariati', ATTESE.every((a, i) => q[i] && q[i].nome === a[0] && q[i].da === a[1] && q[i].a === a[2]));
+}
+
+// 11. PROPORZIONI DEGLI AEREI (17/12): apertura alare di ogni aereo del giocatore = quella vera (±3 %). L'inquadratura da dietro
+//     (larghezza sullo schermo ±15 % dal P-51D) si misura nel browser con prova-aerei-dietro-browser.mjs.
+{
+  const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
+  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
+  const lista = Array.isArray(AEREI_GIOCO) ? AEREI_GIOCO : Object.values(AEREI_GIOCO);
+  for (const a of lista) {
+    if (a.id === 'p51') continue;   // il riferimento: modello fatto a mano, apertura 11,3 (CHASE_APERTURA)
+    const vera = VERE[a.id];
+    if (vera === undefined) { ok(`aereo ${a.id}: apertura nota`, false, 'aereo nuovo: aggiungerlo a VERE'); continue; }
+    const m = a.preparazione && a.preparazione.misura;
+    ok(`aereo ${a.id}: apertura ${m} m ≈ ${vera} m`, !!m && Math.abs(m - vera) / vera <= 0.03);
+  }
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);
