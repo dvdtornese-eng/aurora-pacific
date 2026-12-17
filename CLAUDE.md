@@ -2,7 +2,7 @@
 
 Repository pubblico (così le Actions sono gratis): **mai password, chiavi, token o dati personali in nessun file**, nemmeno nei documenti o nei commit.
 Il gioco sta in `app-sorgenti/aurora-squadron/pacifico/` (stessa struttura di prima, i comandi e i percorsi delle prove non cambiano).
-Leggi `app-sorgenti/aurora-squadron/pacifico/CLAUDE.md`/`STATO-PROGETTO.md` se ci sono, e `CREDITS.md` per le licenze (ogni risorsa nuova va scritta lì).
+Leggi prima `app-sorgenti/aurora-squadron/pacifico/CLAUDE.md` (corto); gli altri documenti solo se servono. Per le licenze `CREDITS.md` (ogni risorsa nuova va scritta lì).
 
 - Compilare: `npm ci && npm run build` → `dist/_privato/apps/aurora-squadron/pacifico/`. Provare: `npm run dev`.
 - Un push su `main` compila e carica su Aruba solo la cartella del gioco (`.github/workflows/pubblica.yml`, Secrets FTP del repo).
