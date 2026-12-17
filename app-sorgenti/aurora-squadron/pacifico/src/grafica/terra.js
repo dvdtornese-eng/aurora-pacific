@@ -102,6 +102,17 @@ function materialeSuolo(dettaglio) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform sampler2D dettaglio; uniform vec4 media; varying vec4 vTipo, vMonte; varying vec3 vPos;
         float hashM(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        vec2 hashC(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+        // chiome del bosco: celle sfalsate (distanza dal centro più vicino), 0 al centro della chioma, 1 tra una chioma e l'altra
+        vec3 chiome(vec2 p) {
+          vec2 i = floor(p), f = fract(p); float d1 = 9.0; float id = 0.0;
+          for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+            vec2 g = vec2(float(a), float(b)), o = hashC(i + g);
+            float d = length(g + o - f);
+            if (d < d1) { d1 = d; id = hashM(i + g); }
+          }
+          return vec3(d1, id, 0.0);
+        }
         float rumoreM(vec2 p) {
           vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(hashM(i), hashM(i + vec2(1.0, 0.0)), f.x), mix(hashM(i + vec2(0.0, 1.0)), hashM(i + vec2(1.0, 1.0)), f.x), f.y);
@@ -140,6 +151,23 @@ function materialeSuolo(dettaglio) {
         // l'erba alta più gialla, quella bassa più verde; la macchia più scura nelle ombre tra le foglie
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 1.06, 0.72), vTipo.g / peso * smoothstep(0.4, 0.8, d2.g));
         diffuseColor.rgb *= 1.0 - vTipo.b / peso * (1.0 - smoothstep(0.15, 0.5, d1.b)) * 0.35;
+        // (17/12, Davide: «voglio la grafica di quel livello») il bosco fitto (giungla, macchia densa) ha le chiome: grumi di verde
+        // più chiaro al centro e ombre scure tra l'una e l'altra, di due grandezze, con tinte diverse da chioma a chioma. Dal vivo
+        // sono pochi alberi veri; il resto lo dà il colore (zero triangoli). Sotto un pixel per chioma svanisce nella media
+        {
+          float fittoB = smoothstep(0.5, 0.85, vTipo.b / peso);
+          float sulMonte = vMonte.z > 0.0 ? (1.0 - smoothstep(90.0, 150.0, vPos.y)) * smoothstep(2.5, 7.0, vPos.y) : 0.0;   // le isole col monte: tutto il fianco è bosco, sopra la roccia
+          float bosco = max(fittoB, sulMonte) * (1.0 - clamp(vTipo.a / peso * 2.0, 0.0, 1.0));
+          if (bosco > 0.01 && dCam < 4200.0) {
+            float pixC = length(fwidth(xz));
+            vec3 cA = chiome(xz / 11.0), cB = chiome(xz / 4.3 + 7.7);
+            float vedoA = smoothstep(0.55, 0.15, pixC / 11.0), vedoB = smoothstep(0.55, 0.15, pixC / 4.3);
+            float chA = 1.0 - smoothstep(0.18, 0.62, cA.x), chB = 1.0 - smoothstep(0.15, 0.55, cB.x);
+            float luce = 1.0 + (chA - 0.5) * 0.95 * vedoA + (chB - 0.5) * 0.45 * vedoB;
+            vec3 tinta = mix(vec3(0.9, 1.0, 0.82), vec3(1.12, 1.05, 0.8), cA.y);
+            diffuseColor.rgb *= mix(vec3(1.0), luce * mix(vec3(1.0), tinta, vedoA), bosco);
+          }
+        }
         // (17/12, Davide: «il monte è un blob grigio») i fianchi del monte hanno canaloni a raggiera dalla cima, serpeggianti, creste
         // più chiare e fondi scuri (la stessa idea dei rilievi veri, grafica/rilievi.js: nel colore, non nei triangoli), e a quote
         // diverse fasce di roccia, cenere e terra. Sotto qualche pixel di larghezza svaniscono (niente sfarfallio da lontano)

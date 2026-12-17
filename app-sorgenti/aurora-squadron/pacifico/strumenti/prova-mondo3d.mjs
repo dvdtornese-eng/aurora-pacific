@@ -91,6 +91,9 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
   ok('Trento: pittura «kure» (via le strisce rosse e bianche)', /trento: \{[^\n]*pittura: 'kure'/.test(fl));
   const { PITTURE } = await import(path.join(PAC, 'src/grafica/pittura-navi.js'));
   ok('pittura «kure»: ridipinge le strisce', PITTURE.kure && PITTURE.kure.strisce === true);
+  // 5. BOSCO (17/12): l'interno delle isole col monte era un prato senza alberi; ora le chiome sono nello shader del suolo (zero triangoli)
+  const tt = leggi('src/grafica/terra.js');
+  ok('suolo: chiome del bosco nello shader (chiome, sulMonte)', /vec3 chiome\(vec2 p\)/.test(tt) && /sulMonte/.test(tt) && /smoothstep\(0\.55, 0\.15, pixC/.test(tt));
   const df = /DENS_FOSCHIA = ([\d.]+)/.exec(leggi('src/grafica/meteo.js'));
   ok(`foschia: densità × ${df && df[1]} ≤ 0,85 (prima 1: scena sbiadita)`, !!df && +df[1] <= 0.85);
   const sch = leggi('src/grafica/schermo.js');
