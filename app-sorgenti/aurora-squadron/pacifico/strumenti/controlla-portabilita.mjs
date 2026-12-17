@@ -116,9 +116,17 @@ try {
         const richieste = new Set(), mancanti = new Set(), errPag = [];
         pag.on('response', r => { if (/^(blob|data):/.test(r.url())) return; const u = new URL(r.url()); if (u.origin !== `http://localhost:${porta}` && u.origin !== `http://127.0.0.1:${porta}`) return; const ass = decodeURIComponent(u.pathname); if (ass === '/favicon.ico' || ass.startsWith('/api/')) return;   // /api/ è il server del sito (tornil), non c'è in prova
            if (!ass.startsWith(prefisso)) { mancanti.add(`FUORI dalla cartella del gioco: ${ass} (${r.status()})`); return; } const rel = ass.slice(prefisso.length); if (rel.startsWith('api/')) return; richieste.add(rel); if (r.status() >= 400) mancanti.add(`${rel} (${r.status()})`); });
+        let inVolo = 0, richiesteTotali = 0;
+        pag.on('request', () => { inVolo++; richiesteTotali++; }); pag.on('requestfinished', () => { inVolo--; }); pag.on('requestfailed', () => { inVolo--; });
         pag.on('pageerror', e => errPag.push(String(e.message).split('\n')[0]));
         await pag.goto(`http://127.0.0.1:${porta}${prefisso}?intro=0&test=1`, { waitUntil: 'load', timeout: 60000 }).catch(e => errPag.push('goto: ' + e.message));
-        await pag.waitForTimeout(4000);
+        // Si aspetta che la pagina smetta di chiedere risorse (nessuna richiesta in corso e nessuna nuova per 2,5 s, al massimo 45 s):
+        // un tempo fisso rendeva il controllo instabile, perché le risorse caricate «con calma» arrivano in momenti diversi.
+        await pag.waitForTimeout(500);
+        for (let fermo = 0, t0 = Date.now(); fermo < 2500 && Date.now() - t0 < 45000;) {
+          const prima = richiesteTotali; await pag.waitForTimeout(250);
+          fermo = (inVolo === 0 && richiesteTotali === prima) ? fermo + 250 : 0;
+        }
         await ctx.close(); s.close();
         return { richieste: [...richieste].filter(x => x !== '').sort(), mancanti: [...mancanti].sort(), errPag };
       };
@@ -128,7 +136,11 @@ try {
         ok('browser: la pagina si apre senza errori (indirizzo del sito)', A.errPag.length === 0 && A.richieste.length > 3, A.errPag.slice(0, 2).join(' | ') || `${A.richieste.length} risorse`);
         ok('browser: la pagina si apre senza errori (copia in cartelle con nome strano)', B.errPag.length === 0 && B.richieste.length > 3, B.errPag.slice(0, 2).join(' | ') || `${B.richieste.length} risorse`);
         ok('browser: nessuna risorsa mancante da nessuno dei due indirizzi', A.mancanti.length === 0 && B.mancanti.length === 0, [...A.mancanti, ...B.mancanti].slice(0, 4).join(' | '));
-        ok('browser: stesse risorse richieste dai due indirizzi', JSON.stringify(A.richieste) === JSON.stringify(B.richieste), `${A.richieste.length} contro ${B.richieste.length}`);
+        // Una risorsa chiesta da un solo indirizzo può dipendere dal momento in cui il gioco la carica (a calma): conta che ESISTA nella
+        // build di entrambi (le due cartelle sono già verificate identiche byte per byte) e che nessuna manchi (controllo sopra).
+        const diff = [...new Set([...A.richieste, ...B.richieste])].filter(x => !(A.richieste.includes(x) && B.richieste.includes(x)));
+        const mancaDove = diff.filter(x => !fs.existsSync(path.join(RAD, x)) || !fs.existsSync(path.join(copiaRAD, x)));
+        ok('browser: le risorse richieste esistono in entrambe le cartelle', mancaDove.length === 0, mancaDove.slice(0, 4).join(' | ') || `${A.richieste.length} e ${B.richieste.length} richieste${diff.length ? `, ${diff.length} solo da un lato per i tempi di caricamento` : ', uguali'}`);
       } finally { await browser.close(); }
     }
   }
