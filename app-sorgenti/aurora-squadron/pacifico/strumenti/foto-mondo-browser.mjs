@@ -105,7 +105,8 @@ if (vuole('navi')) {
 // ---- terreno: l'isola vera (Eastern, x<1000) da quota di volo, da vicino, da lontano (isole sullo sfondo)
 if (vuole('terreno')) {
   const SC = [['volo-100', [-900, 110, 700], [-100, 0, -100]], ['volo-60', [-500, 60, 420], [-120, 0, -60]], ['basso-25', [-330, 22, 160], [-150, 2, -40]], ['erba-8', [-300, 9, 120], [-200, 2, 40]],
-    ['lontano', [-1800, 150, 1500], [4000, 100, -300]], ['monti', [3400, 140, 700], [4700, 120, -400]]];
+    ['lontano', [-1800, 150, 1500], [4000, 100, -300]], ['monti', [3400, 140, 700], [4700, 120, -400]],
+    ...(process.env.TEATRO === '1' ? [['interno', [0, 70, -700], [450, 60, -1250]], ['sand', [-3600, 90, 350], [-4350, 60, -150]]] : [])];   // giungla: dentro l'isola, sul monte
   for (const [n, pos, mira] of SC) await scatta('terra-' + n, pos, mira, 60);
 }
 if (vuole('base')) {   // la portaerei amica della laguna: da fianco, dall'alto, da vicino sul ponte
