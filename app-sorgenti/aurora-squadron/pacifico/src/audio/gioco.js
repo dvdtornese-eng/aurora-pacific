@@ -386,6 +386,11 @@ export function creaAudioGioco(suoni) {
     if (off >= fine - 0.02) return null;
     const lista = voci[gruppo];
     for (let i = lista.length - 1; i >= 0; i--) if (lista[i].fine < adesso) lista.splice(i, 1);
+    // (17/12) lo stesso pezzo (stesso buffer, stesso punto) che parte più di due volte entro 25 ms si somma e suona «a palla»: la terza non suona, la seconda più piano
+    let gemelli = 0;
+    for (const v of lista) if (v.b === b && v.da === off && Math.abs(v.t - t) < 0.025) gemelli++;
+    if (gemelli >= 2) return null;
+    if (gemelli === 1) g *= 0.7;
     if (lista.length >= VOCI[gruppo]) {
       // troppe voci: tace la più debole (anche se deve ancora partire: un colpo lontano in arrivo), in 30 ms; se la più
       // debole è questa nuova, non suona. Così cento colpi lontani non coprono mai lo scoppio vicino
@@ -422,7 +427,7 @@ export function creaAudioGioco(suoni) {
     const dur = (fine - off) / rate;
     if (in3d) p3Fine.push(t + dur);
     src.start(t, off, fine - off);
-    const v = { src, g: gn, fine: t + dur, forza: g };
+    const v = { src, g: gn, fine: t + dur, forza: g, b, da: off, t };
     lista.push(v);
     return v;
   }
@@ -497,7 +502,7 @@ export function creaAudioGioco(suoni) {
   function istante(passo) {
     const adesso = ctx.currentTime;
     let t = ancoraT + (passo - ancoraP) / HZ;
-    if (ancoraT < 0 || t < adesso + 0.004 || t > adesso + 0.14) { ancoraT = adesso + LATENZA; ancoraP = passo; t = ancoraT; }
+    if (ancoraT < 0 || t < adesso + 0.004 || t > adesso + 0.2) { ancoraT = adesso + LATENZA; ancoraP = passo; t = ancoraT; }
     return t;
   }
 
@@ -1280,6 +1285,12 @@ export function creaAudioGioco(suoni) {
       if (!pronto()) return partita.eventi;
       if (!montato) monta();
       const n = { sparoNemico: 0, contraerea: 0 };
+      // (17/12) fotogramma lento (telefono: 10-20 al secondo): in un fotogramma ci sono più passi della simulazione. Gli eventi si scorrono dal
+      // più nuovo (per i colpi nemici), ma l'ancora dei tempi parte dal passo PIÙ VECCHIO: così i passi cadono in fila (ognuno al suo istante)
+      // e non tutti sullo stesso istante, dove i colpi uguali si sommano e suonano «a palla»
+      let vecchio = Infinity;
+      for (let i = 0; i < partita.eventi.length; i++) vecchio = Math.min(vecchio, passi[i] ?? partita.passo);
+      if (vecchio < Infinity) istante(vecchio);
       // i colpi nemici si cercano dal fondo: l'ultimo evento è il colpo più nuovo, quindi si va al contrario
       const resto = [];
       for (let i = partita.eventi.length - 1; i >= 0; i--) {

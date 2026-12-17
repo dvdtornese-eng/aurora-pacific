@@ -99,6 +99,15 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('motori: firma sintetica spenta (FIRMA_SINTETICA = false)', /const FIRMA_SINTETICA = false;/.test(g) && /if \(FIRMA_SINTETICA\) \{ const chiave/.test(g) && /if \(FIRMA_SINTETICA\) \{ \/\/ la firma/.test(g));
 }
 
+// 7e. SUONI IDENTICI A PALLA SUL TELEFONO (17/12): con fotogrammi lenti più passi della simulazione cadevano sullo stesso istante e i colpi uguali si
+//     sommavano. Ora l'ancora dei tempi parte dal passo più vecchio del fotogramma e `suona` non lascia partire più di 2 pezzi identici in 25 ms.
+//     Misurato: prova-audio.mjs con FOT_MS=100 (10 fotogrammi/s) identici insieme 4 → 1. Qui il controllo sul codice.
+{
+  const g = leggi('src/audio/gioco.js');
+  ok('suoni: ancora dei tempi dal passo più vecchio del fotogramma', /if \(vecchio < Infinity\) istante\(vecchio\);/.test(g));
+  ok('suoni: tetto ai pezzi identici entro 25 ms', /if \(gemelli >= 2\) return null;/.test(g) && /Math\.abs\(v\.t - t\) < 0\.025/.test(g));
+}
+
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 {
   const a = leggi('src/apertura/apertura.js');

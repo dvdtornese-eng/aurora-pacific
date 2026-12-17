@@ -62,7 +62,7 @@ try {
   const file = {};
   // (17/12) quanto lavorano compressore e limitatore: a ogni fotogramma finto si legge la riduzione (dB) di ogni DynamicsCompressor del contesto fuori linea
   await page.addInitScript(() => {
-    window.__dc = []; window.__rid = {};
+    window.__dc = []; window.__rid = {}; window.__starts = []; window.__bufId = new WeakMap(); let __nb = 0;
     const cr = OfflineAudioContext.prototype.createDynamicsCompressor;
     OfflineAudioContext.prototype.createDynamicsCompressor = function () { const n = cr.call(this); window.__dc.push(n); return n; };
     // sorgenti (buffer e oscillatori) accese in ogni istante del fotogramma: partenza, durata o stop; i loop senza stop restano accesi
@@ -72,7 +72,7 @@ try {
       cls.prototype[nome] = function () {
         const n = o.call(this); const r = { t0: Infinity, fine: Infinity, loop: false, osc: nome === 'createOscillator' }; window.__src.push(r);
         const st = n.start, sp = n.stop;
-        n.start = function (t = 0, off, dur) { r.t0 = Math.max(t, 0); r.loop = !!n.loop; if (dur !== undefined) r.fine = r.t0 + dur; else if (!n.loop && n.buffer) r.fine = r.t0 + n.buffer.duration / Math.max(0.01, n.playbackRate.value); return st.apply(n, arguments); };
+        n.start = function (t = 0, off, dur) { r.t0 = Math.max(t, 0); r.loop = !!n.loop; if (n.buffer && !n.loop) { if (!window.__bufId.has(n.buffer)) window.__bufId.set(n.buffer, ++__nb); window.__starts.push([r.t0, window.__bufId.get(n.buffer), Math.round((off || 0) * 1000)]); } if (dur !== undefined) r.fine = r.t0 + dur; else if (!n.loop && n.buffer) r.fine = r.t0 + n.buffer.duration / Math.max(0.01, n.playbackRate.value); return st.apply(n, arguments); };
         n.stop = function (t = 0) { r.fine = Math.min(r.fine, t); return sp.apply(n, arguments); };
         return n;
       };
@@ -80,6 +80,7 @@ try {
     const su = OfflineAudioContext.prototype.suspend;
     OfflineAudioContext.prototype.suspend = function (t) { return su.call(this, t).then(() => { { const t = this.currentTime; let c = 0, l = 0; for (const r of window.__src) if (r.t0 <= t && t < r.fine) { c++; if (r.fine === Infinity) l++; } window.__attive.push([t, c, l]); } window.__dc.forEach((n, i) => { (window.__rid[i] = window.__rid[i] || []).push(n.reduction); }); }); };
   });
+  if (process.env.FOT_MS) await page.addInitScript(ms => { window.__fotMs = ms; }, Number(process.env.FOT_MS));
   await page.exposeFunction('__salvaPezzo', (modo, i, b64) => {
     const f = join(USCITA, `${modo}-dati.f32`);
     if (i === 0) writeFileSync(f, Buffer.alloc(0));
@@ -97,6 +98,8 @@ try {
     risultati[modo] = r;
     r.riduzione = await page.evaluate(() => Object.values(window.__rid).map(a => ({ n: a.length, media: a.reduce((x, y) => x + y, 0) / a.length, sotto3: a.filter(v => v < -3).length / a.length, sotto6: a.filter(v => v < -6).length / a.length, min: Math.min(...a) })));
     r.sorgenti = await page.evaluate(() => { const a = window.__attive; return { massimo: Math.max(...a.map(x => x[1])), massimoLoop: Math.max(...a.map(x => x[2])), media: a.reduce((x, y) => x + y[1], 0) / a.length, perSecondo: a.filter((_, i) => i % 40 === 0).map(x => [+x[0].toFixed(0), x[1]]) }; });
+    r.gemelli = await page.evaluate(() => { const st = window.__starts.slice().sort((a, b) => a[0] - b[0]); let peggio = 0, coppie = 0; for (let i = 0; i < st.length; i++) { let n = 1; for (let j = i + 1; j < st.length && st[j][0] - st[i][0] < 0.025; j++) if (st[j][1] === st[i][1] && st[j][2] === st[i][2]) n++; if (n > 1) coppie++; peggio = Math.max(peggio, n); } return { partenze: st.length, gemelliInsieme: coppie, peggio }; });
+    console.log('  suoni identici partiti insieme (25 ms):', JSON.stringify(r.gemelli));
     console.log('  sorgenti accese insieme:', JSON.stringify({ massimo: r.sorgenti.massimo, loopSenzaFine: r.sorgenti.massimoLoop, media: +r.sorgenti.media.toFixed(0) }));
     console.log('  riduzione dinamica (dB; compressore, limitatore…):', JSON.stringify(r.riduzione.map(x => ({ media: +x.media.toFixed(1), min: +x.min.toFixed(1), '%<-3': +(100 * x.sotto3).toFixed(0), '%<-6': +(100 * x.sotto6).toFixed(0) }))));
     console.log(`  ${r.tempoRendering} s, ${r.fotogrammi} fotogrammi, costo ${JSON.stringify(r.costoMs)} ms`);
