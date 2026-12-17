@@ -298,8 +298,9 @@ export function improntaGregari(s, v) {
 // segno sopra l'aereo, e finché dura l'ordine un anello sul punto dove sta andando (lo Zero che attacca, il punto «là davanti»
 // dove va a cercarlo, la pista se torna a casa). Verde = sta già facendo quello che ha detto il giocatore, rosso = non ancora.
 export function segniOrdini(s) {
-  if (!s.gregariVivi) return null;
-  const segni = [], recente = s.passo - s.ordineAl < 300;
+  // (17/12) solo per 5 s dopo l'ordine, e con uno stile tutto suo (ambra/azzurro): non deve sembrare la scuola
+  if (!s.gregariVivi || s.passo - s.ordineAl >= 300 || s.scuola) return null;
+  const segni = [], recente = true;
   const hx = s.dir[0], hz = s.dir[2], hl = Math.sqrt(hx * hx + hz * hz) || 1, fx = hx / hl, fz = hz / hl;
   let anelli = 0;
   for (const a of s.stormo) {
@@ -309,7 +310,7 @@ export function segniOrdini(s) {
     let ok = true, bersaglio = null;
     if (s.ordine === ORDINE.HOME) {
       const P = s.terreno.piste[0], x = (P.ax + P.bx) / 2, z = (P.az + P.bz) / 2;
-      ok = Math.hypot(a.x - x, a.z - z) < 900;
+      ok = (a.x - x) * (a.x - x) + (a.z - z) * (a.z - z) < 810000;
       if (!anelli++) segni.push({ t: 'ordine', x, y: 120, z, ok });
     } else if (s.ordine === ORDINE.ATTACK || s.ordine === ORDINE.TARGET) {
       ok = !!b;
@@ -319,5 +320,5 @@ export function segniOrdini(s) {
     if (bersaglio && anelli < 3) { anelli++; segni.push({ t: 'ordine', x: bersaglio.x, y: bersaglio.y, z: bersaglio.z, ok: true }); }
     if (recente) segni.push({ t: 'compagno', x: a.x, y: a.y, z: a.z, ok });
   }
-  return segni.length ? { titolo: '', n: 0, di: 0, prog: 0, segni, ref: { x: s.pos[0], y: s.pos[1], z: s.pos[2], fx: s.dir[0], fy: s.dir[1], fz: s.dir[2] } } : null;
+  return segni.length ? { ordini: 1, titolo: '', n: 0, di: 0, prog: 0, segni, ref: { x: s.pos[0], y: s.pos[1], z: s.pos[2], fx: s.dir[0], fy: s.dir[1], fz: s.dir[2] } } : null;
 }

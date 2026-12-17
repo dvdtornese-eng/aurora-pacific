@@ -13,3 +13,6 @@ Ogni agente di `.claude/agents/` ha UN'area (file in `app-sorgenti/aurora-squadr
 9. **Testi** dell'interfaccia in italiano semplice, font e librerie in locale, risorse nuove in `CREDITS.md`, ciò che non è verificato si segna `[DA VERIFICARE]`. Mai password, chiavi, token o dati personali in nessun file (repo pubblico).
 10. **Finisci il lavoro**: implementato → provato → verificato → pubblicato. Non fermarti a metà e non chiedere il permesso di proseguire: Davide ha autorizzato pubblicare su main. Riferisci solo: cosa è cambiato, file, prove fatte, cosa resta.
 11. **Prove nel browser** (`*-browser.mjs`): una alla volta, lente (SwiftShader), servono `npm run build` e Playwright; URL con `?intro=0&test=1`.
+
+## Ogni modifica su ogni dispositivo (17/12, regola di Davide)
+Prima di pubblicare, ogni agente prova il proprio cambiamento su Mac/desktop, iPhone (390x844 e 844x390) e tablet (iPad in piedi e di lato), a tocco e a mouse: `npm run build` + `npm run prova-dispositivi` (o la sua prova specifica con `?q=bassa` e il profilo telefono). Dichiara nel commit su quali dispositivi/motori hai provato; ciò che non è visto su WebKit/Safari vero è `[DA VERIFICARE su Safari]`. Audio, comandi a tocco, HUD e prestazioni contano quanto la grafica.

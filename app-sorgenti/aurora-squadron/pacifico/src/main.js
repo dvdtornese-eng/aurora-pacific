@@ -70,7 +70,7 @@ function provaMeteo(dellaMissione) {
   const base = dellaMissione || {};
   // (16/12) ?nebbia=0..1, ?arcobaleno=0..1 e ?raggi=0..1 li forzano (luce-aria.js)
   const fx = {}; for (const [k, n] of [['nebbia', 'nebbia'], ['arco', 'arcobaleno'], ['raggi', 'raggi']]) { const v = parseFloat(parametri.get(n)); if (Number.isFinite(v)) fx[k] = Math.max(0, Math.min(1, v)); }
-  return { livello: livello ?? base.livello, ora: Number.isFinite(o) ? Math.max(4.5, Math.min(23.5, o)) : base.ora, foschia: base.foschia, fx: Object.keys(fx).length ? fx : undefined };
+  return { livello: livello ?? base.livello, ora: Number.isFinite(o) ? Math.max(4.5, Math.min(23.5, o)) : base.ora, foschia: Number.isFinite(parseFloat(parametri.get('foschia'))) ? parseFloat(parametri.get('foschia')) : base.foschia, fx: Object.keys(fx).length ? fx : undefined };
 }
 // (9/12) il cielo del menu e del trailer d'apertura: sereno, il sole del pomeriggio delle riprese (apertura/copione.js),
 // così fra l'ultima immagine del trailer e il menu dal vivo la luce non cambia. ?meteo e ?ora lo cambiano per le prove
@@ -1962,6 +1962,8 @@ function consumaEventi() {
 }
 
 // ---- HUD ----
+// (17/12, telefono in verticale: i contatori vanno a capo e coprivano LOAD e le barre) il carico e il carburante stanno sotto il blocco dei contatori, qualunque altezza abbia: --sx-fondo
+{ const sx = document.querySelector('#hud .angolo.sx'), h = $('hud'); if (sx && h && window.ResizeObserver) new ResizeObserver(() => { h.style.setProperty('--sx-fondo', Math.ceil(sx.getBoundingClientRect().bottom - h.getBoundingClientRect().top) + 'px'); }).observe(sx); }
 const hud = { m1: $('h-m1'), m1n: $('h-m1-n'), m2: $('h-m2'), m2n: $('h-m2-n'), zeri: $('h-zeri'), terra: $('h-terra'), salute: $('h-salute'), saluteBox: $('salute'), colpito: $('colpito'), messaggio: $('messaggio'), tempo: $('h-tempo'), debug: $('debug'), manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'), salta: $('t-salta'), armi: $('armi'), carico: $('carico'), cb: $('h-cb'), cg: $('h-cg'), cr: $('h-cr'), tb: $('t-bomba'), tg: $('t-grappolo'), tr: $('t-razzi'), fuel: $('carburante'), fuelB: $('h-fuel'), fuelN: $('h-fuel-n'), ammo: $('h-ammo'), ammoN: $('h-ammo-n'), tacche: [...document.querySelectorAll('#armi .tacche i')] };
 const scritti = {};
 const scrivi = (k, v) => { if (scritti[k] !== v) { scritti[k] = v; hud[k].textContent = v; } };

@@ -184,11 +184,14 @@ export const TRAILER = {
         g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -520, -40, 15], [3.1, -88, -38, 12]] },
       },
       camera(t, A, o) {
-        o.pos = A.fermo(0, 0, 3);
+        // (17/12, Davide: «gli aerei sembrano immobili») la camera non sta inchiodata: scivola di lato (−7 m) e sale un poco
+        // mentre l'aereo arriva, così lo sfondo scorre (parallasse) e le righe del vento crescono con la velocità
+        const f = liscio(0, 3.1, t);
+        o.pos = A.fermo(0, mix(0, -7, f), mix(2.2, 4, f));
         const e = A.p('eroe');
         o.mira = [e[0], e[1] + 1.2, e[2]];
-        o.su = A.inclina(o.pos, o.mira, -0.6);
-        o.fov = zoom(A, o.pos, 'eroe', 0.42, 6, 58); o.vento = 0.1; o.mano = 0.7;
+        o.su = A.inclina(o.pos, o.mira, -0.6 - 2.5 * f);
+        o.fov = zoom(A, o.pos, 'eroe', 0.42, 6, 58); o.vento = mix(0.2, 0.7, f); o.mano = 0.7;
         return o;
       },
       eventi: [
@@ -296,7 +299,9 @@ export const TRAILER = {
       camera(t, A, o) {
         const f = liscio(0.2, 1.32, t);
         // (giro 5) 30 m più vicina: il capo che rompe per primo è il soggetto, non un puntino in mezzo agli altri
-        o.pos = A.luogo(t, -50, -27, 7);
+        // (17/12) la camera avanza e si abbassa verso la rottura: un passaggio ravvicinato, non un punto di vista fermo
+        const g = liscio(0, 1.32, t);
+        o.pos = A.luogo(t, mix(-62, -34, g), mix(-31, -21, g), mix(8.5, 4.5, g));
         o.mira = mix3(A.luogo(t, 30, 4, -3), A.p('eroe'), 0.6 * f);
         o.su = A.inclina(o.pos, o.mira, mix(0, 6, f));
         o.fov = 34; o.vento = 0.5; o.mano = 0.35;
@@ -469,15 +474,16 @@ export const TRAILER = {
       camera(t, A, o) {
         // (13/12) la portaerei nuova regge da vicino: 270 m di fianco invece di 470
         // sul telefono dritto più verso prua: di scorcio la nave ci sta tutta
-        o.pos = A.stretto() ? A.fermo(235, 220, 9) : A.fermo(120, 285, 9);
         const f = liscio(0, 1.98, t);
+        // (17/12) la camera si avvicina alla nave e sale mentre la squadriglia scende: dolly lento, non un punto fisso
+        o.pos = A.stretto() ? A.fermo(mix(235, 205, f), mix(220, 196, f), mix(9, 15, f)) : A.fermo(mix(120, 88, f), mix(285, 255, f), mix(9, 16, f));
         // sul telefono dritto il campo orizzontale è stretto: la mira resta più verso la portaerei (all'origine del luogo),
         // la formazione che scende da sopra ci sta lo stesso (il campo verticale lì è largo)
         // (giro 5) prima la portaerei stava tagliata sul bordo sinistro: ora la mira parte da lei e scivola appena verso la
         // formazione che scende
         o.mira = A.stretto() ? mix3(A.fermo(32, 0, 42), A.p('eroe'), 0.05 + 0.06 * f) : mix3(A.fermo(8, 0, 46), A.p('eroe'), 0.06 + 0.09 * f);
         o.su = A.inclina(o.pos, o.mira, 1.5);
-        o.fov = mix(43, 41, f); o.vento = 0; o.mano = 0.3;
+        o.fov = mix(43, 41, f); o.vento = 0.35; o.mano = 0.3;
         return o;
       },
       eventi: [
@@ -581,7 +587,9 @@ export const TRAILER = {
       },
       camera(t, A, o) {
         const st = A.stretto();      // sul telefono dritto più verso prua, come nella 12
-        o.pos = st ? A.fermo(240, 98, 6) : A.fermo(195, 135, 6);
+        // (17/12) sale appena durante l'impatto (la nave deve restare intera nel quadro; un avvicinamento la tagliava a destra)
+        const h = liscio(0, 2.95, t);
+        o.pos = st ? A.fermo(mix(240, 225, h), mix(98, 84, h), 6) : A.fermo(mix(195, 200, h), mix(135, 135, h), mix(6, 7, h));
         const g = liscio(1.7, 2.95, t);
         o.mira = mix3(A.fermo(st ? 42 : 10, 0, PONTE + 6), A.fermo(st ? 25 : -35, 0, PONTE + (st ? 16 : 26)), g);
         o.su = A.inclina(o.pos, o.mira, -2);

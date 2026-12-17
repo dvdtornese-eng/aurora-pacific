@@ -91,7 +91,7 @@
     "ALBERI.md",
     "CREDITS.md",
     "strumenti/prova-{scala,cielo,luce-aria,nastri,fx,rottami,occlusione,motore,meteo,inquadrature,insegui,foto,killcam,replay,cinema,momenti,clip,cinegiornale,primi-minuti,alberi,strumenti}*",
-    "strumenti/{ab-build,ab-grafica,audit-grafica,avviso-disegni,cabine,effekseer,aggiungi-lod,alleggerisci-*,cuoci-*,crea-lamiera,crea-sagome,prepara-*,rifai-modello,specchia-modello,togli-*,trema-riva,isole,nuvole-originali,rilievi-originali,navi-1942-viste,misura-scene,misure-base,foto-*}.mjs"
+    "strumenti/{ab-build,ab-grafica,audit-grafica,avviso-disegni,cabine,effekseer,aggiungi-lod,alleggerisci-*,cuoci-*,crea-lamiera,crea-sagome,prepara-*,rifai-modello,controlla-dettagli-navi,specchia-modello,togli-*,trema-riva,isole,nuvole-originali,rilievi-originali,navi-1942-viste,misura-scene,misure-base,foto-*}.mjs"
    ]
   ],
   [

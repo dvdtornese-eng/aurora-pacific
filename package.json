@@ -6,12 +6,13 @@
   "description": "Aurora Squadron: Pacific 1942 — gioco di volo 3D (three.js) nel browser",
   "scripts": {
     "dev": "vite --config app-sorgenti/aurora-squadron/pacifico/vite.config.js",
+    "prova-dispositivi": "node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi-browser.mjs",
     "avviso-disegni": "node app-sorgenti/aurora-squadron/pacifico/strumenti/avviso-disegni.mjs",
     "prova-regressioni": "node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-regressioni.mjs",
     "controlla-portabilita": "node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-portabilita.mjs",
     "controlla-proprieta": "node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-proprieta.mjs",
     "controlla-conflitti": "node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs",
-    "build": "node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-proprieta.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-regressioni.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-mondo3d.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-lingua.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-buchi.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-aerei.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-modelli.mjs && vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-portabilita.mjs"
+    "build": "node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-proprieta.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-regressioni.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-mondo3d.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-lingua.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-buchi.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-aerei.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-modelli.mjs && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-dettagli-navi.mjs && vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-portabilita.mjs"
   },
   "dependencies": {
     "jolt-physics": "1.1.2",

@@ -55,11 +55,11 @@ async function apri(W, H, tocco, id, query = '', senzaVia = false) {
     window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__ctx = this; window.__dest = this.createMediaStreamDestination(); } };
     // (17/12) stato del grafo audio dal vivo: sorgenti accese, riduzione dei compressori, ogni secondo (window.__grafo)
     if (location.search.includes('senzafirma')) window.__SENZA_FIRMA = true;
-    window.__grafo = []; window.__srcV = []; window.__dcV = [];
+    window.__grafo = []; window.__srcV = []; window.__starts = []; window.__bufId = new WeakMap(); let __nb = 0; window.__dcV = [];
     for (const nome of ['createBufferSource', 'createOscillator']) {
       const o = AC.prototype[nome];
       AC.prototype[nome] = function () { const n = o.call(this); const r = { t0: Infinity, fine: Infinity, nome, pila: (new Error().stack || '').split('\n').slice(2, 4).map(l => l.trim().replace(/.*\//, '')).join(' < ') }; window.__srcV.push(r); const st = n.start, sp = n.stop;
-        n.start = function (t = 0, off, dur) { r.t0 = Math.max(t, 0); r.loop = n.loop; r.n = n; if (dur !== undefined) r.fine = r.t0 + dur; else if (!n.loop && n.buffer) r.fine = r.t0 + n.buffer.duration / Math.max(0.01, n.playbackRate.value); return st.apply(n, arguments); };
+        n.start = function (t = 0, off, dur) { r.t0 = Math.max(t, 0); if (n.buffer && !n.loop) { if (!window.__bufId.has(n.buffer)) window.__bufId.set(n.buffer, ++__nb); window.__starts.push([r.t0, window.__bufId.get(n.buffer), Math.round((off || 0) * 1000)]); } r.loop = n.loop; r.n = n; if (dur !== undefined) r.fine = r.t0 + dur; else if (!n.loop && n.buffer) r.fine = r.t0 + n.buffer.duration / Math.max(0.01, n.playbackRate.value); return st.apply(n, arguments); };
         n.stop = function (t = 0) { r.fine = Math.min(r.fine, t); return sp.apply(n, arguments); }; return n; };
     }
     const cd = AC.prototype.createDynamicsCompressor; AC.prototype.createDynamicsCompressor = function () { const n = cd.call(this); window.__dcV.push(n); return n; };
@@ -86,7 +86,7 @@ async function apri(W, H, tocco, id, query = '', senzaVia = false) {
 }
 
 const LW = 1280, LH = 720;
-const p = await apri(LW, LH, false, cosa === 'menu-giap' ? 'a6m' : 'p51', (cosa === 'ui' || cosa === 'mix' ? '&debug&soloeffetti' : '&debug') + (process.env.SENZAFIRMA ? '&senzafirma' : ''), cosa.startsWith('menu') || cosa === 'ui');
+const p = await apri(process.env.TOCCO ? 844 : LW, process.env.TOCCO ? 390 : LH, !!process.env.TOCCO, cosa === 'menu-giap' ? 'a6m' : 'p51', (cosa === 'ui' || cosa === 'mix' ? '&debug&soloeffetti' : '&debug') + (process.env.SENZAFIRMA ? '&senzafirma' : ''), cosa.startsWith('menu') || cosa === 'ui');
 await p.evaluate(() => {
   window.__chunks = [];
   // due registrazioni: tutto il bus (effetti compresi) e la sola MUSICA (si aggancia all'uscita della musica: suoni.prese().musica)
@@ -146,6 +146,11 @@ if (cosa === 'volo') {
   await gesto('telegrafo', () => p.evaluate(() => window.__volo.suoniUI.telegrafo('...---...')), 2.5);
   await gesto('fly', () => p.click('#vai'), 3);
 } else await attesa(24);
+{ // suoni identici (stesso buffer e stesso pezzo) che partono insieme (entro 25 ms): sommati sono molto più forti, e sul telefono lento capitano a raffiche
+  const st = await p.evaluate(() => window.__starts.slice().sort((a, b) => a[0] - b[0])); let peggio = 0, coppie = 0;
+  for (let i = 0; i < st.length; i++) { let n = 1; for (let j = i + 1; j < st.length && st[j][0] - st[i][0] < 0.025; j++) if (st[j][1] === st[i][1] && st[j][2] === st[i][2]) n++; if (n > 1) coppie++; peggio = Math.max(peggio, n); }
+  console.log('GEMELLI', JSON.stringify({ partenze: st.length, gemelliInsieme: coppie, peggio }));
+}
 console.log('GRAFO', JSON.stringify(await p.evaluate(() => window.__grafo)));
 const blob64 = await p.evaluate(() => new Promise(ok => {
   window.__rec.onstop = () => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(new Blob(window.__chunks, { type: 'audio/webm' })); };

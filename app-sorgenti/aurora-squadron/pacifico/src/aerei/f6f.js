@@ -10,10 +10,10 @@ export default {
   sigla: 'F6F',
   modello: { file: new URL('../modelli/giocatore-f6f.glb', import.meta.url).href, costruttore: 'caccia' },
   carrello: new URL('../modelli/carrello-f6f.glb', import.meta.url).href,
-  // carico sotto le ali: messo a occhio sull'ala di questo modello [DA VERIFICARE con strumenti/foto-carichi.mjs]
-  carico: { z: -0.9, zr: -1.2, ala: [[2.5, -0.62], [3, -0.58], [3.5, -0.54], [4, -0.5], [4.5, -0.46], [5, -0.42], [5.5, -0.38]], stazioni: { bombe: [2.6, 3.3, 4.0], grappolo: [4.0, 3.3], razzi: [5.4, 5.15, 4.9, 4.65, 4.4, 4.15, 3.9, 3.65] } },
+  // carico sotto le ali: la linea del ventre è MISURATA sul modello (foto-carichi.mjs, ventre al 35% di corda), z a metà corda
+  carico: { z: -0.75, zr: -1.05, ala: [[2.5, -0.45], [3, -0.415], [3.5, -0.38], [4, -0.35], [4.5, -0.315], [5, -0.28], [5.5, -0.25], [6, -0.21]], stazioni: { bombe: [2.6, 3.3, 4.0], grappolo: [4.0, 3.3], razzi: [5.4, 5.15, 4.9, 4.65, 4.4, 4.15, 3.9, 3.65] } },
   sagoma: { giro: 0 },
-  // SEGNAPOSTO [DA VERIFICARE]: copia della cabina del Corsair (CREDITS.md), da rifare con strumenti/cabine/cabina.py
+  // SEGNAPOSTO [DA VERIFICARE]: copia della cabina del Corsair (resta da rifare, vedi sotto) (CREDITS.md), da rifare con strumenti/cabine/cabina.py
   cabina: new URL('../grafica/cabine/f6f.webp', import.meta.url).href,
   occhi: [0, 1.12, -0.25],
   attacchi: { dorso: [0.45, 2.5, 2.1], ala: [-3.3, 0.15, -1.05], muso: [0, 1.5, -2.4], coda: [0, 3.2, 6.6] },

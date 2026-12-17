@@ -99,6 +99,15 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('motori: firma sintetica spenta (FIRMA_SINTETICA = false)', /const FIRMA_SINTETICA = false;/.test(g) && /if \(FIRMA_SINTETICA\) \{ const chiave/.test(g) && /if \(FIRMA_SINTETICA\) \{ \/\/ la firma/.test(g));
 }
 
+// 7e. SUONI IDENTICI A PALLA SUL TELEFONO (17/12): con fotogrammi lenti più passi della simulazione cadevano sullo stesso istante e i colpi uguali si
+//     sommavano. Ora l'ancora dei tempi parte dal passo più vecchio del fotogramma e `suona` non lascia partire più di 2 pezzi identici in 25 ms.
+//     Misurato: prova-audio.mjs con FOT_MS=100 (10 fotogrammi/s) identici insieme 4 → 1. Qui il controllo sul codice.
+{
+  const g = leggi('src/audio/gioco.js');
+  ok('suoni: ancora dei tempi dal passo più vecchio del fotogramma', /if \(vecchio < Infinity\) istante\(vecchio\);/.test(g));
+  ok('suoni: tetto ai pezzi identici entro 25 ms', /if \(gemelli >= 2\) return null;/.test(g) && /Math\.abs\(v\.t - t\) < 0\.025/.test(g));
+}
+
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 {
   const a = leggi('src/apertura/apertura.js');
@@ -189,11 +198,71 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
     ok(`${modo}: i gregari volano davanti al giocatore`, gr.every(g => (g.x - s.pos[0]) * s.dir[0] + (g.z - s.pos[2]) * s.dir[2] > 10));
     ok(`${modo}: nessun carico di bombe o razzi`, s.ord === null);
   }
+  // (17/12, Davide: «hai mischiato le animazioni della scuola con quelle del Dogfight») i segni degli ordini ai gregari hanno uno stile
+  // proprio (ordini: 1 → ambra/azzurro, anelli sottili), durano 5 s dopo l'ordine e non esistono nella scuola; il Dogfight non mostra segni della scuola
+  const { segniOrdini } = await import(path.join(PAC, 'src/sim/gregari.js'));
+  const { segniScuola } = await import(path.join(PAC, 'src/sim/scuola.js'));
+  const dg = nuovaPartita(1, 'dogfight');
+  ok('dogfight: nessun segno senza ordine recente', segniOrdini(dg) === null && segniScuola(dg) === null);
+  dg.ordineAl = dg.passo; dg.ordine = 1;
+  const so = segniOrdini(dg);
+  ok('dogfight: dopo un ordine i segni sono di stile «ordini», mai da scuola', !!so && so.ordini === 1 && so.n === 0);
+  dg.passo += 400;
+  ok('dogfight: i segni degli ordini spariscono dopo 5 s', segniOrdini(dg) === null);
+  const sc0 = nuovaPartita(1, 'dogfight', { scuola: 1 }); sc0.ordineAl = sc0.passo;
+  ok('scuola: niente segni degli ordini (ha i suoi)', segniOrdini(sc0) === null);
   ok('missione d\'attacco: carico completo', nuovaPartita(1, 'dogfight', { missione: 'convoy' }).ord !== null);
   ok('scuola: al massimo 14 passi', LEZIONI[0].passi.length <= 14, String(LEZIONI[0].passi.length));
   ok('scuola: nessun carico all\'inizio', nuovaPartita(1, 'dogfight', { scuola: 1 }).ord === null);
   const f = nuovaPartita(1, 'esplora', { aiuto: 'facile' }), d = nuovaPartita(1, 'esplora', { aiuto: 'difficile' }), m = nuovaPartita(1, 'esplora');
   ok('rifornimento: facile senza carburante, medio 10 min, difficile 7 min', f.carb === -1 && m.carb === 1 && d.carb === 1 && m.minutiCarb === 10 && d.minutiCarb === 7);
+}
+
+// 13. F6F HELLCAT RIFINITO (17/12: «fianco a sigaro, coda piccola, niente normal map, copia leggera da 2.700 triangoli»).
+//     Si legge il JSON dei GLB di strumenti/crea-f6f.mjs: normal map nel materiale del giocatore, copia leggera ≤ 1.300 triangoli,
+//     coda alta (deriva ≥ 4 m da terra) e piano di coda ampio (apertura ≥ 4,8 m, come i 4,98 m veri), cofano più largo della fusoliera.
+{
+  const glb = f => { const b = fs.readFileSync(path.join(PAC, 'src/modelli', f)); const n = b.readUInt32LE(12); return JSON.parse(b.subarray(20, 20 + n).toString('utf8')); };
+  const gi = glb('giocatore-f6f.glb'), ae = glb('aereo-f6f.glb');
+  ok('f6f giocatore: il materiale usa una normal map (pannelli e rivetti in rilievo)', !!gi.materials[0].normalTexture && gi.images.length >= 3);
+  const tris = (j, nome) => { const m = j.meshes.find(x => x.name === nome); return m ? j.accessors[m.primitives[0].indices].count / 3 : -1; };
+  ok('f6f battaglia: copia leggera (lod) fra 600 e 1.300 triangoli', tris(ae, 'lod') >= 600 && tris(ae, 'lod') <= 1300, String(tris(ae, 'lod')));
+  ok('f6f giocatore: massimo 16.000 triangoli', tris(gi, 'f6f') > 0 && tris(gi, 'f6f') <= 16000, String(tris(gi, 'f6f')));
+  const cr = leggi('strumenti/crea-f6f.mjs');
+  const num = re => { const m = cr.match(re); return m ? +m[1] : NaN; };
+  ok('f6f: deriva alta (cima ≥ 2,0 m sopra l\'asse: 4 m da terra)', num(/FY1 = ([\d.]+)/) >= 2.0);
+  ok('f6f: piano di coda largo almeno 4,8 m', 2 * num(/const TX = ([\d.]+)/) >= 4.8);
+  const r = num(/\{ z: -3\.40, r: ([\d.]+)/), w = num(/\{ z: -0\.25, yb: [-\d.]+, ysh: [-\d.]+, yc: [-\d.]+, w: ([\d.]+)/);
+  ok('f6f: il cofano è più largo della fusoliera (stacco ≥ 0,15 m di raggio)', r - w >= 0.15, `${r} contro ${w}`);
+}
+
+// 5. NEBBIA BASSA (17/12: «mare di latte» a 1200 m, scena bianca): i due teli a 35/85 m non devono coprire il mare visto da sopra.
+//    Densità massima ≤ 0,6 e sparizione completa entro 900 m di quota della camera.
+{
+  const src = leggi('src/grafica/luce-aria.js');
+  const d = /mix\(0\.3, ([\d.]+), fitta\)/.exec(src), f = /1\.0 - smoothstep\(([\d.]+), ([\d.]+), cameraPosition\.y\)/.exec(src);
+  ok('nebbia bassa: densità massima ≤ 0,6', !!d && +d[1] <= 0.6, d ? `max ${d[1]}` : 'riga non trovata');
+  ok('nebbia bassa: sparisce entro 900 m di quota', !!f && +f[2] <= 900, f ? `${f[1]}-${f[2]} m` : 'riga non trovata');
+}
+
+// 14. HUD SU TELEFONO IN VERTICALE (17/12: «LOAD copre GUNS e le barre»): i contatori in alto a sinistra vanno a capo, quindi LOAD e
+//     carburante/munizioni non possono avere un `top` fisso: stanno sotto il blocco, misurato da main.js (--sx-fondo).
+//     (Controllo vero con le misure: strumenti/prova-dispositivi-browser.mjs, "elementi dell'HUD non si coprono".)
+{
+  const css = leggi('src/stile.css') + '\n' + leggi('src/stile-40.css');
+  const fissi = [...css.matchAll(/#(carico|carburante)(?:\.solo)?\s*\{[^}]*\btop:\s*calc\(max\(10px,env\(safe-area-inset-top\)\) \+ \d+px\)/g)].map(m => m[1]);
+  ok('hud: carico e carburante non hanno un top fisso sotto i contatori', !fissi.length, fissi.join(' '));
+  ok('hud: main.js misura il fondo dei contatori (--sx-fondo)', /--sx-fondo/.test(leggi('src/main.js')) && /var\(--sx-fondo/.test(css));
+}
+
+// 15. PILOTA SENZA «MIMETICA A PUNTINI» (17/12: il giubbotto di Meshy, fatto di isolette di texture, con rilievo e grana a puntini
+// sembrava neve). Il corpo usa un colore sfumato nello spazio (pilota-pulito.js) e il rilievo della grana si spegne dove c'è.
+{
+  const pv = leggi('src/grafica/pilota-vivo.js'), pd = leggi('src/grafica/pilota-dettaglio.js'), pp = leggi('src/grafica/pilota-pulito.js');
+  ok('pilota: il colore del corpo viene da coloriPuliti e arriva agli attributi pulito/pesoPulito', /coloriPuliti\(/.test(pv) && /'pulito'/.test(pv) && /'pesoPulito'/.test(pv));
+  ok('pilota: lo shader spegne rilievo e macchie della grana dove il colore è pulito', /\(1\.0 - vPesoP\)/.test(pd) && (pd.match(/vPesoP/g) || []).length >= 5);
+  ok('pilota: testa e mani restano con la texture originale (esclusi dal colore pulito)', /'Testa'/.test(pv) && /'ManoSx'/.test(pv) && /esclusi/.test(pp));
+  ok('pilota: normal map attenuata (≤ 0,3) sul corpo', /normalScale\.setScalar\((0(\.\d+)?)\)/.test(pv) && +pv.match(/normalScale\.setScalar\(([\d.]+)\)/)[1] <= 0.3);
 }
 
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');

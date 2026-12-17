@@ -73,10 +73,10 @@ function creaNebbia() {
         float n = a.r * 0.5 + a.g * 0.3 + b.b * 0.2;
         // più fitta: più chiazze e più piene (due teli: quello alto un poco più rado)
         float soglia = 0.5 - 0.35 * fitta - 0.07 * vL;
-        float dens = smoothstep(soglia, soglia + 0.4, n) * mix(0.35, 0.8, fitta) * mix(1.0, 0.7, vL);
+        float dens = smoothstep(soglia, soglia + 0.4, n) * mix(0.3, 0.6, fitta) * mix(1.0, 0.7, vL);   // (17/12) al massimo 0,6: chiazze, mai un lenzuolo bianco
         vec3 rel = vW - cameraPosition; float d = length(rel);
         dens *= smoothstep(40.0, 420.0, d) * (1.0 - smoothstep(4800.0, 6800.0, d));
-        dens *= 1.0 - smoothstep(900.0, 1700.0, cameraPosition.y);   // da molto in alto non si vede un velo ma il mare
+        dens *= 1.0 - smoothstep(350.0, 900.0, cameraPosition.y);   // (17/12, era 900–1700: a 1200 m il mare era un mare di latte) da sopra i 900 m si vede il mare, non un velo
         if (dens < 0.01) discard;
         float s = max(dot(rel / d, soleDir), 0.0);
         vec3 c = colore + soleCol * (pow(s, 5.0) * 0.22);
@@ -190,7 +190,7 @@ export function creaLuceAria(scena) {
     umido = Math.max(c.pioggia, umido - Math.min(c.dt, 0.1) / 70);
     const sole = Math.max(0, soleDir.y), apertura = 1 - liscio(0.7, 1.5, L);
     // quanta nebbia bassa: mattino presto, foschia alta della missione, mai sotto la pioggia
-    const mattino = (1 - liscio(7.5, 9.8, c.ora)) * liscio(4.6, 5.5, c.ora);
+    const mattino = 0.7 * (1 - liscio(7.2, 9.0, c.ora)) * liscio(4.6, 5.5, c.ora);
     const alta = liscio(1.3, 2.6, c.foschiaProg || 1);
     stato.nebbia = prova.nebbia ?? Math.max(mattino, alta) * (1 - liscio(1.2, 2.0, L)) * (1 - c.buio * 0.5);
     // arcobaleno: sole basso e aperto, appena dopo la pioggia
