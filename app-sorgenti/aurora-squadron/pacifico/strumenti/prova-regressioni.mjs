@@ -93,5 +93,12 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok("trailer d'avvio: parte intero (avviaTrailer(false) in pronto)", /progresso\(1, 'READY'\);[\s\S]{0,200}avviaTrailer\(false\)/.test(a));
 }
 
+// 9. CAMERA DA DIETRO IN PROPORZIONE ALL'APERTURA (17/12: «i nuovi aerei non sono ben posizionati»): P-38 e TBF riempivano lo schermo 1,5 volte il
+//    P-51D. Misurato nel browser con strumenti/prova-aerei-dietro-browser.mjs (tutti entro ±15 %); qui il controllo sul codice.
+{
+  const sc = leggi('src/scena.js');
+  ok('camera dietro: distanza scalata con aperturaAereo / CHASE_APERTURA', /const sc = Math\.min\([\d.]+, Math\.max\(1, aperturaAereo \/ CHASE_APERTURA\)\)/.test(sc) && /\* sc - lag/.test(sc));
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

@@ -1118,11 +1118,17 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       // la distanza vera: quella voluta più quanto la molla resta indietro (vel / SEGUE, vedi sotto); col telefono dritto
       // non meno di quella che lascia l'aereo largo CHASE_LARGO dello schermo: allora la camera va più indietro (k > 1),
       // e più in alto nella stessa misura
-      const dietro0 = Math.max(6, vicina.dietro + (vel - REGOLE.velCrociera) * 0.035);
+      // (17/12, Davide: «i nuovi aerei non sono ben posizionati… forse le proporzioni») la distanza era uguale per tutti: un P-38 (15,9 m)
+      // o un TBF (16,5 m) riempivano lo schermo 1,4 volte il P-51D. Ora la camera si scosta in proporzione all'apertura alare, così
+      // ogni aereo occupa la stessa larghezza di schermo del P-51D (CHASE_APERTURA); i più piccoli non si avvicinano
+      const sc = Math.min(1.7, Math.max(1, aperturaAereo / CHASE_APERTURA));
+      // (la molla resta indietro di `lag` metri, che non crescono con l'aereo: si scala la distanza totale, non solo quella voluta)
+      const lag = fermo ? 0 : vel / SEGUE;
+      const dietro0 = Math.max(6, (vicina.dietro + (vel - REGOLE.velCrociera) * 0.035 + lag) * sc - lag);
       const mezzoCampo = Math.tan(camera.fov * Math.PI / 360);
       const lontana0 = dietro0 + (fermo ? 0 : vel / SEGUE);
       const k = Math.max(1, aperturaAereo / (CHASE_LARGO * 2 * mezzoCampo * camera.aspect * lontana0));
-      const dietro = dietro0 + lontana0 * (k - 1), su = vicina.su * k;
+      const dietro = dietro0 + lontana0 * (k - 1), su = vicina.su * k * sc;
       // (6/12) un aereo più grande del P-51D occupa più schermo: le zone della HUD intorno all'aereo crescono con lui
       scalaChase = CHASE_RIF / (lontana0 * k * mezzoCampo) * (aperturaAereo / CHASE_APERTURA);
       // (24/11) la camera segue il "sopra" del VOLO (senza l'inclinazione grafica della virata): nei giri della morte e
