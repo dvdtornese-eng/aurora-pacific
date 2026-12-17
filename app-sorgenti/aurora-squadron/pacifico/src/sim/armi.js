@@ -103,7 +103,8 @@ export function creaArmi(s, def, lezione, scelta, aereo) {
   let pieno = null;
   if (lezione) { if (lezione.attacco) pieno = { b: ARMI.carico.bombe, g: ARMI.carico.grappoli, r: ARMI.carico.razzi }; }
   else {
-    const fam = famigliaCarico(def, lezione, s.arena), c = caricoPer(fam, scelta, aereo);
+    // (109) senza missione d'attacco e senza una scelta dell'hangar il carico è pulito: bombe e razzi solo dove servono
+    const fam = famigliaCarico(def, lezione, s.arena), c = caricoPer(fam, !def && !scelta && fam === 'attacco' ? 'guns' : scelta, aereo);
     if (c.b || c.g || c.r) pieno = { b: c.b, g: c.g, r: c.r };
     s.siluroCarico = c.siluro ? 1 : 0;
   }

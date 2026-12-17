@@ -167,6 +167,32 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   }
   ok(`vita in volo: rollio fino a ${rolMax.toFixed(1)}°, beccheggio ${becMax.toFixed(1)}°`, rolMax >= 4 && becMax >= 1.5);
   ok(`vita in volo: mai scossette (rollio ${velMax.toFixed(1)}°/s ≤ 14)`, velMax <= 14);
+
+// 6. NAVI (17/12: «alcune navi si intersecavano e andavano insieme»): una nave ferita restava indietro e attraversava quelle dietro.
+//    Dopo ogni passo gli scafi restano a più di 20 m (sim/navi.js, separaNavi); prova rapida nei casi con feriti e formazione stretta.
+{
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [path.join(PAC, 'strumenti/prova-navi-distanze.mjs')], { env: { ...process.env, RAPIDA: '1' }, encoding: 'utf8' });
+  ok('navi: mai due scafi a meno di 20 m (feriti, formazione stretta)', r.status === 0, (r.stdout || '').trim().split('\n').pop());
+}
+
+// 7. GREGARI E CARICHI (17/12): bot sempre presenti e DAVANTI al giocatore (si vedono); niente bombe e razzi sotto le ali nel volo libero
+//    e nel Dogfight (foto di Davide: «bombe e missili dove non servono»); la scuola dura poco (≤ 14 passi) e le bombe entrano solo al loro passo.
+{
+  const { nuovaPartita } = await import(path.join(PAC, 'src/sim/volo.js'));
+  const { LEZIONI } = await import(path.join(PAC, 'src/sim/scuola.js'));
+  for (const modo of ['esplora', 'dogfight']) {
+    const s = nuovaPartita(1, modo);
+    const gr = s.stormo.filter(a => a.gregario);
+    ok(`${modo}: due gregari`, gr.length === 2);
+    ok(`${modo}: i gregari volano davanti al giocatore`, gr.every(g => (g.x - s.pos[0]) * s.dir[0] + (g.z - s.pos[2]) * s.dir[2] > 10));
+    ok(`${modo}: nessun carico di bombe o razzi`, s.ord === null);
+  }
+  ok('missione d\'attacco: carico completo', nuovaPartita(1, 'dogfight', { missione: 'convoy' }).ord !== null);
+  ok('scuola: al massimo 14 passi', LEZIONI[0].passi.length <= 14, String(LEZIONI[0].passi.length));
+  ok('scuola: nessun carico all\'inizio', nuovaPartita(1, 'dogfight', { scuola: 1 }).ord === null);
+  const f = nuovaPartita(1, 'esplora', { aiuto: 'facile' }), d = nuovaPartita(1, 'esplora', { aiuto: 'difficile' }), m = nuovaPartita(1, 'esplora');
+  ok('rifornimento: facile senza carburante, medio 10 min, difficile 7 min', f.carb === -1 && m.carb === 1 && d.carb === 1 && m.minutiCarb === 10 && d.minutiCarb === 7);
 }
 
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');

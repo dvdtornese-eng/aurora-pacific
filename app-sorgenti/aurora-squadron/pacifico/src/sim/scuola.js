@@ -87,78 +87,47 @@ const ZERO_QUOTA = 1100;
 // { radio, titolo, segni, prog, entra, fatto }; la radio dice le stesse cose, coi nomi dei comandi del dispositivo ({stick}...)
 export const LEZIONI = [
   {
-    id: 1, nome: 'EARN YOUR WINGS', start: { x: 0, z: 800, rotta: 0 }, quota: ZERO_QUOTA, aiuto: 'facile', gregari: 2, attacco: true,
+    id: 1, nome: 'EARN YOUR WINGS', start: { x: 0, z: 800, rotta: 0 }, quota: ZERO_QUOTA, aiuto: 'facile', gregari: 2, attacco: false,
     // gli Zero veri della sessione: arrivano al passo «DOGFIGHT» (nessuno prima: prossimaOndata altissima finché non si entra)
     ondate: [2], ondata: 1e9,
     passi: [
+      // (17/12, Davide: «la scuola deve durare poco, uno o due minuti») undici passi corti; atterraggio e decollo si imparano in volo
       { radio: [IO, 'Welcome aboard. Steer with {stick}: turn left.'], titolo: 'TURN LEFT',
-        segni: (s, S) => [{ t: 'sx', ok: S.dr > 0.002 }], prog: (s, S) => S.a / 1.0,
-        fatto: (s, S) => { if (S.dr > 0) S.a += S.dr; return S.a >= 1.0; } },
+        segni: (s, S) => [{ t: 'sx', ok: S.dr > 0.002 }], prog: (s, S) => S.a / 0.6,
+        fatto: (s, S) => { if (S.dr > 0) S.a += S.dr; return S.a >= 0.6; } },
       { radio: [IO, 'Good. Now turn right.'], titolo: 'TURN RIGHT',
-        segni: (s, S) => [{ t: 'dx', ok: S.dr < -0.002 }], prog: (s, S) => S.a / 1.0,
-        fatto: (s, S) => { if (S.dr < 0) S.a -= S.dr; return S.a >= 1.0; } },
+        segni: (s, S) => [{ t: 'dx', ok: S.dr < -0.002 }], prog: (s, S) => S.a / 0.6,
+        fatto: (s, S) => { if (S.dr < 0) S.a -= S.dr; return S.a >= 0.6; } },
       { radio: [IO, 'Now pull the nose up and climb.'], titolo: 'NOSE UP',
         entra: (s, S) => { S.b = s.pos[1]; },
-        segni: s => [{ t: 'su', ok: s.dir[1] > 0.08 }], prog: (s, S) => (s.pos[1] - S.b) / 120, fatto: (s, S) => s.pos[1] - S.b >= 120 },
-      { radio: [IO, 'Now push the nose down and dive.'], titolo: 'NOSE DOWN',
-        entra: (s, S) => { S.b = s.pos[1]; },
-        segni: s => [{ t: 'giu', ok: s.dir[1] < -0.08 }], prog: (s, S) => (S.b - s.pos[1]) / 100, fatto: (s, S) => S.b - s.pos[1] >= 100 },
+        segni: s => [{ t: 'su', ok: s.dir[1] > 0.08 }], prog: (s, S) => (s.pos[1] - S.b) / 80, fatto: (s, S) => s.pos[1] - S.b >= 80 },
       { radio: [IO, 'Hold {boost} to speed up.'], titolo: 'SPEED UP',
         segni: tasto('boost', s => s.vel >= s.P.velTurbo * 0.88), prog: s => s.vel / (s.P.velTurbo * 0.88), fatto: s => s.vel >= s.P.velTurbo * 0.88 },
-      { radio: [IO, 'Fast enough. Now hold {brake} to slow down.'], titolo: 'SLOW DOWN',
-        segni: tasto('brake', s => s.vel <= s.P.velFreno + 8), prog: s => 1 - (s.vel - s.P.velFreno - 8) / (s.P.velTurbo - s.P.velFreno), fatto: s => s.vel <= s.P.velFreno + 8 },
-      { radio: [IO, 'Press {evade} for an evasive move, three times. Nothing can hit you while it lasts.'], titolo: 'EVASIVE MOVE x3',
+      { radio: [IO, 'Press {evade} for an evasive move, twice. Nothing can hit you while it lasts.'], titolo: 'EVASIVE MOVE x2',
         entra: (s, S) => { S.b = s.manovre; },
-        segni: (s, S) => [{ t: 'tasto', k: 'evade', ok: !!s.manovra }], prog: (s, S) => (s.manovre - S.b) / 3, fatto: (s, S) => s.manovre - S.b >= 3 },
+        segni: (s, S) => [{ t: 'tasto', k: 'evade', ok: !!s.manovra }], prog: (s, S) => (s.manovre - S.b) / 2, fatto: (s, S) => s.manovre - S.b >= 2 },
       { radio: [IO, 'Zero ahead. He will not shoot back. Line him up and {fire}.'], titolo: 'SHOOT THE ZERO',
         entra: (s, S) => { S.b = s.abbattuti; davanti(s, 500, 0, 1); },
         segni: fuoco, prog: (s, S) => (s.centrati > 0 ? 0.5 : 0) + (s.abbattuti - S.b) * 0.5, fatto: (s, S) => s.abbattuti - S.b >= 1 },
-      { radio: [IO, 'These two are turning. Put the cream line on the red dotted one and {fire}.'], titolo: 'LEAD THE SHOT',
-        entra: (s, S) => { S.b = s.abbattuti; davanti(s, 700, -200, 2); davanti(s, 800, 220, 2); },
-        segni: fuoco, prog: (s, S) => (s.abbattuti - S.b) / 2, fatto: (s, S) => s.abbattuti - S.b >= 2 },
-      { radio: [IO, 'Two Zeros inbound, and they shoot back. Down them both; use {evade} when one is on your tail.'], titolo: 'DOGFIGHT',
-        entra: (s, S) => { S.b = s.abbattuti; s.prossimaOndata = s.passo + 4 * HZ; },
-        segni: fuoco, prog: (s, S) => (s.abbattuti - S.b) / 2, fatto: (s, S) => s.abbattuti - S.b >= 2 },
-      { radio: [IO, 'Over the sea now. Push the nose down and get under 200 metres.'], titolo: 'GO LOW',
-        segni: s => [{ t: 'giu', ok: s.dir[1] < -0.05 || sulSuolo(s) < 220 }], prog: s => 1 - (sulSuolo(s) - 200) / 900, fatto: s => sulSuolo(s) < 200 },
-      { radio: [IO, 'Stay low for three seconds. Watch the PULL UP warning.'], titolo: 'STAY LOW',
-        segni: s => [{ t: 'giu', ok: sulSuolo(s) < 220 }], prog: (s, S) => S.a / (3 * HZ),
-        fatto: (s, S) => { S.a = sulSuolo(s) < 220 ? S.a + 1 : 0; return S.a >= 3 * HZ; } },
-      { radio: [IO, 'Now climb away! Pull the nose up.'], titolo: 'CLIMB AWAY',
-        segni: s => [{ t: 'su', ok: s.dir[1] > 0.08 }], prog: s => sulSuolo(s) / 600, fatto: s => sulSuolo(s) > 600 },
-      { radio: [IO, 'Bombers inbound. Find them and break up the formation: two of them.'], titolo: 'STOP THE BOMBERS',
-        entra: (s, S) => { S.b = s.giuBombardieri; incursioneMissione(s, { bombardieri: 3, scorta: 0 }); },
-        segni: (s, S) => [...bombardieri(s), { t: 'tasto', k: 'fire', ok: s.spari > 0 && s.passo - s.prossimoColpo < 15 }], prog: (s, S) => (s.giuBombardieri - S.b) / 2, fatto: (s, S) => s.giuBombardieri - S.b >= 2 },
-      { radio: [IO, 'Red Two and Red Three fly with you. Press {order} until they attack.'], titolo: 'SEND THE WINGMEN',
+      { radio: [IO, 'This one is turning. Put the cream line on the red dotted one and {fire}.'], titolo: 'LEAD THE SHOT',
+        entra: (s, S) => { S.b = s.abbattuti; davanti(s, 700, -200, 2); },
+        segni: fuoco, prog: (s, S) => (s.abbattuti - S.b) / 1, fatto: (s, S) => s.abbattuti - S.b >= 1 },
+      { radio: [IO, 'Red Two and Red Three fly just ahead of you. Press {order} until they attack.'], titolo: 'SEND THE WINGMEN',
         entra: (s, S) => { S.b = s.abbattuti + s.abbattutiGregari; davanti(s, 1800, 0, 2); },
         segni: tasto('order', s => s.ordine === 1), prog: s => (s.ordine === 1 ? 1 : 0), fatto: s => s.ordine === 1 },
       { radio: [IO, 'They are attacking. Let them take the Zero.'], titolo: 'WINGMEN ATTACK',
         segni: zeri, prog: () => 0, fatto: (s, S) => s.abbattutiGregari + s.abbattuti - S.b >= 1 },
       { radio: [IO, 'Call them back: press {order} until they form up on your wing.'], titolo: 'FORM UP',
         segni: tasto('order', s => s.ordine === 2), prog: s => (s.ordine === 2 ? 1 : 0), fatto: s => s.ordine === 2 },
-      // (D1, regole 32) le bombe: tre aerei parcheggiati su Spit Island (messi all'avvio, bersaglioScuola); il tasto 1 (BOMB) sgancia
-      { radio: [IO, 'Parked aircraft on Spit Island. Fly over them and press {bomb} to drop a bomb.'], titolo: 'BOMB THE TARGETS',
-        entra: (s, S) => { if (s.ord && s.ord.b < 3) s.ord.b = 3; S.b = s.distruttiTerra; },
+      // (D1, regole 32) le bombe, solo qui: il carico si monta all'inizio del passo; due aerei parcheggiati su Spit Island, il tasto 1 (BOMB) sgancia
+      { radio: [IO, 'Parked aircraft on Spit Island. Fly over one and press {bomb} to drop a bomb.'], titolo: 'BOMB THE TARGET',
+        entra: (s, S) => { s.ordPieno = { b: 3, g: 0, r: 0 }; s.ord = { b: 3, g: 0, r: 0 }; S.b = s.distruttiTerra; },
         segni: (s, S) => { const t = bersaglioTerra(s); return [...(t ? [{ t: 'bersaglio', x: t.x, y: t.y, z: t.z, ok: punta(s, t.x, t.y, t.z) > 0.9 }] : []), { t: 'tasto', k: 'bomb', ok: s.ordPronto > s.passo }]; },
-        prog: (s, S) => (s.distruttiTerra - S.b) / 2,
-        fatto: (s, S) => s.distruttiTerra - S.b >= 2 || (s.usoArmi > 0 && s.ord.b === 0 && !s.ordigni.length) },
-      { radio: [IO, 'Now land. Fly through the ring: the runway is behind it.'], titolo: 'FLY TO THE RING',
-        segni: s => [{ ...metaPista(s, true), ok: !lontano(s, AVVICINAMENTO, 700) }], prog: s => 0, fatto: s => !lontano(s, AVVICINAMENTO, 450) },
-      { radio: [IO, 'Line up with the runway and slow down: {gear} lowers the wheels.'], titolo: 'WHEELS DOWN',
-        segni: s => [metaPista(s, false), { t: 'tasto', k: 'gear', ok: s.carrello === 1 }], prog: s => 0, fatto: s => s.carrello === 1 },
-      { radio: [IO, 'Wheels down. Ease down and touch the runway nose-up, gently.'], titolo: 'LAND',
-        segni: s => [{ ...metaPista(s, false), ok: s.carrello === 1 && sulSuolo(s) < 60 }], prog: s => 0, fatto: s => s.atterraggi >= 1 },
-      { radio: [IO, 'Hold {brake} until you stop. The ground crew will rearm you.'], titolo: 'BRAKE TO A STOP',
-        segni: tasto('brake', s => s.vel < 3), prog: s => 0, fatto: s => s.eventi.includes('riarmato') },
-      { radio: [IO, 'Armed and fuelled. Hold {boost}, pull back and take off.'], titolo: 'TAKE OFF',
-        segni: tasto('boost', s => s.rulla && s.vel > 20), prog: s => 0, fatto: s => !s.rulla && sulSuolo(s) > 30 },
+        prog: (s, S) => (s.distruttiTerra - S.b) / 1,
+        fatto: (s, S) => s.distruttiTerra - S.b >= 1 || (s.usoArmi > 0 && s.ord.b === 0 && !s.ordigni.length) },
     ],
-    // se i bombardieri sono passati o abbattuti troppo presto, ne arrivano altri (vedi passoScuola)
     // (regole 32) tre aerei parcheggiati su Spit Island, per il passo delle bombe
     prepara: s => { for (let k = 0; k < 3; k++) bersaglioScuola(s, -1940 + k * 40, 380 + (k - 1) * 22); },
-    rilancia: s => { incursioneMissione(s, { bombardieri: 3, scorta: 0 }); },
-    // il passo dei bombardieri: da lì in poi vale il rilancio
-    passoBombardieri: 13,
     fine: [IO, 'Well flown. You have earned your wings, pilot.'],
   },
 ];
@@ -207,12 +176,15 @@ export function passoScuola(s) {
   else { s.finitoAl = s.passo; s.esito = 1; s.eventi.push('scuolaFatta'); }
 }
 
+// dove sta l'aereo e dove guarda: i segni 3D (scuola-segni.js) si appendono a punti del mondo davanti al muso
+export const refSegni = s => ({ x: s.pos[0], y: s.pos[1], z: s.pos[2], fx: s.dir[0], fy: s.dir[1], fz: s.dir[2] });
+
 // i segni da disegnare ora (scuola-segni.js): { titolo, n (il passo), di (quanti), prog (0..1), segni: [{ t, ok, ... }] }
 export function segniScuola(s) {
   const S = s.scuola;
   if (!S || S.p < 0) return null;
   const P = S.lez.passi[S.p], p = P.prog ? P.prog(s, S) : 0;
-  return { titolo: P.titolo, n: S.p + 1, di: S.lez.passi.length, prog: p < 0 ? 0 : p > 1 ? 1 : p, segni: P.segni(s, S) };
+  return { titolo: P.titolo, n: S.p + 1, di: S.lez.passi.length, prog: p < 0 ? 0 : p > 1 ? 1 : p, segni: P.segni(s, S), ref: refSegni(s) };
 }
 
 // per l'impronta: solo nelle partite della scuola

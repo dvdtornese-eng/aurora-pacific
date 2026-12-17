@@ -51,6 +51,7 @@ import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv, SURV, cieloSurv } fro
 import { NOMI_ORDINE } from './sim/gregari.js';
 import { creaAggancio } from './aggancio.js';
 import { LEZIONE, lezioneDopo, segniScuola } from './sim/scuola.js';
+import { segniOrdini } from './sim/gregari.js';
 import { opzioniHangar, diverse } from './hangar.js';
 import { impostaGrado } from './grafica/pilota-vivo.js';
 import { segnaLezione, segnaVista, scuolaVista, alaGuadagnate, azzeraProvaScuola, frase } from './scuola.js';
@@ -885,12 +886,13 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   // (regole 35) le scelte dell'hangar: carico della famiglia del volo (attacco: volo libero e missioni d'attacco), nastro, pilota.
   // Il replay usa le sue (assenti = quelle di partenza)
   const attacco = corrente ? !!MISSIONE[corrente].attacco : mod === 'esplora';
-  const armamento = replay ? { carico: replay.carico, nastro: replay.nastro, pilota: replay.pilota } : opzioniHangar(attacco);
+  const armamento = replay ? { carico: replay.carico, nastro: replay.nastro, pilota: replay.pilota } : opzioniHangar(attacco, !corrente && mod === 'esplora');
+  const aiutoVolo = replay ? replay.aiutoVolo : opz.aiuto;   // (109) il livello d'aiuto decide carburante e munizioni (sim/volo.js, allestisci)
   const giaPronta = prossima && !replay && !corrente && !scuolaCorrente && prossima.seme === seme && prossima.modalita === mod && prossima.aereo === aereo && prossima.passo === 0 &&
-    prossima.carico === armamento.carico && prossima.nastro === armamento.nastro && prossima.pilota === armamento.pilota;
+    prossima.carico === armamento.carico && prossima.nastro === armamento.nastro && prossima.pilota === armamento.pilota && (prossima.aiuto || 'medio') === (aiutoVolo || 'medio');
   const modificatore = replay ? replay.modificatore : (corrente && MISSIONE[corrente].sopravvivenza ? modProssimo : '');
   modProssimo = '';
-  partita = giaPronta ? prossima : nuovaPartita(seme, mod, { missione: corrente, aereo, scuola: scuolaCorrente, modificatore, ...armamento });
+  partita = giaPronta ? prossima : nuovaPartita(seme, mod, { missione: corrente, aereo, scuola: scuolaCorrente, modificatore, aiuto: aiutoVolo, ...armamento });
   if (sfida) partita.sfidaGiorno = sfida;   // fuori dall'impronta: serve solo alla carriera e al debriefing
   prossima = null;
   // (16/12) i compagni di squadriglia: nome e carriera ai gregari del volo (non nei replay né nella scuola); la radio li chiama per nome
@@ -921,6 +923,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
     if (corrente) registro.missione = corrente;
     if (aereo !== 'p51') registro.aereo = aereo;
     if (modificatore) registro.modificatore = modificatore;
+    if (aiutoVolo === 'facile' || aiutoVolo === 'difficile') registro.aiutoVolo = aiutoVolo;   // (109) solo se diverso da MEDIO
     Object.assign(registro, diverse(armamento, attacco));   // (35) solo le scelte dell'hangar diverse da quelle di partenza
   }
   $('riga-terra').hidden = !!partita.arena;   // nel Dogfight non ci sono bersagli a terra
@@ -1167,6 +1170,8 @@ let segnoPrima = null, segnoLampoFino = -1, segnoHtml = '', segnoChiuso = false;
 function aggiornaSegni(p) {
   const el = $('scuola-segno');
   let g = p && p.scuola ? segniScuola(p) : null;
+  // (17/12) fuori dalla scuola i segni 3D ci sono solo per gli ordini ai gregari (niente HTML: titolo e tasti restano nascosti)
+  if (!g && p && !p.scuola && p.gregariVivi) { const o = segniOrdini(p); if (o) { if (!el.hidden) el.hidden = true; segnoPrima = null; segnoChiuso = false; segnoLampoFino = -1; scena.segniScuola(o, false); return; } }
   if (!g) { if (!el.hidden) el.hidden = true; scena.segniScuola(null); segnoPrima = null; segnoChiuso = false; segnoLampoFino = -1; return; }
   if (segnoChiuso) return;
   const finito = p.finitoAl >= 0;

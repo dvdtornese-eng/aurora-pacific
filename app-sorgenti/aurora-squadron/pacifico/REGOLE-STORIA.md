@@ -2,6 +2,7 @@
 
 Prima stava in un commento di 190 KB sulla riga 6 di `src/registro.js`. **Ogni regola nuova si scrive qui, in cima**, e in `registro.js` si cambia solo il numero. Il testo sotto è copiato così com'era (a capo aggiunti, dove il taglio è incerto leggi di seguito).
 
+- 109 (17/12, gregari sempre presenti (2, 1 nel capitolo III) e davanti al giocatore, ordini visibili; navi separate dopo ogni passo (separaNavi, scafi ≥ 34 m); rifornimento per livello d'aiuto (facile senza carburante, difficile 7 min); volo libero senza carico di bombe e razzi se non scelto; scuola in 11 passi), 
 - 108 (16/12, il punto debole dello Zero: sopra 105 m/s la virata cala fino al 45%, chi lo insegue in velocità lo gira attorno), 
 - 107 (16/12, SURVIVAL: modificatori notte, tempesta e solo cannoni con punteggio moltiplicato, uno per la sfida del giorno dalla data), 
 - 106 (16/12, SURVIVAL: ricognitore nemico a metà ondata ogni terza, +400), 

@@ -28,13 +28,15 @@ function vola(id, passi, ordini = [], extra = null) {
 }
 
 console.log('quanti gregari');
-for (const [id, n] of [['scramble', 2], ['bombers', 2], ['fortress', 2], ['twofronts', 2], ['sharpshooter', 1], ['holdtheline', 1], ['hornets', 1], ['lastfortress', 1], ['defender', 1], ['op3m1', 0], ['op3m2', 0]]) {
+for (const [id, n] of [['scramble', 2], ['bombers', 2], ['fortress', 2], ['twofronts', 2], ['sharpshooter', 2], ['holdtheline', 2], ['hornets', 2], ['lastfortress', 2], ['defender', 2], ['op3m1', 1], ['op3m2', 1]]) {
   const s = nuovaPartita(1, 'dogfight', { missione: id });
   ok(gregari(s).length === n && s.nGregari === n, `${id} (capitolo ${MISSIONI.find(m => m.id === id).capitolo}): ${gregari(s).length} gregari (attesi ${n})`);
 }
 {
   const a = nuovaPartita(1, 'dogfight'), b = nuovaPartita(1, 'esplora');
-  ok(!gregari(a).length && !gregari(b).length && !a.nGregari && !b.nGregari, 'Dogfight e volo libero: nessun gregario');
+  ok(gregari(a).length === 2 && gregari(b).length === 2, 'Dogfight e volo libero: due gregari (17/12, sempre presenti)');
+  // (17/12) volano un po' più avanti del giocatore, ai due lati: si vedono sempre
+  for (const q of [a, b]) for (const g of gregari(q)) { const av = (g.x - q.pos[0]) * q.dir[0] + (g.z - q.pos[2]) * q.dir[2]; ok(av > 10, `gregario ${g.posto} davanti al giocatore di ${av.toFixed(0)} m`); }
 }
 
 console.log('formazione e ordini');
@@ -63,7 +65,7 @@ console.log('formazione e ordini');
     passo(s, { sx: 0, sy: 0, b: 0 }); passo(s, { sx: 0, sy: 0, b: TASTO.ORDINE });
     ok(s.ordine === n, `pressione successiva: ${nome} (giro di sei)`);
   }
-  const t = nuovaPartita(1, 'dogfight', { missione: 'op3m1' });
+  const t = nuovaPartita(1, 'dogfight', { missione: 'op3m1' }); t.gregariVivi = 0;
   passo(t, { sx: 0, sy: 0, b: TASTO.ORDINE });
   ok(t.ordine === ORDINE.COVER && !t.eventi.includes('ordine'), 'senza gregari il pulsante non fa niente');
 }

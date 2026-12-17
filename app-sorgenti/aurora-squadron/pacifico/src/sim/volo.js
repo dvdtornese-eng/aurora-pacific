@@ -269,7 +269,11 @@ function allestisci(s, def, lezione, o) {
   // Island (così il giro «riserva, atterra, pieno, riparti» c'è anche sul telefono, dove si vola solo il Dogfight).
   // (regole 39) conta anche il ponte della portaerei: le missioni con la portaerei dentro l'arena hanno il carburante;
   // le altre stanno lontane da ogni pista nostra e restano senza
-  s.carb = !lezione && (!s.arena || pistaInArena(s.terreno.piste, s.arena)) ? 1 : -1; s.carbUsato = 0; s.secco = 0;
+  // (regole 109, 17/12, Davide: «il rifornimento deve cambiare a seconda delle difficoltà») il livello d'aiuto: FACILE niente carburante
+  // né munizioni da contare; MEDIO come prima; DIFFICILE il serbatoio dura 7 minuti invece di 10 (s.minutiCarb)
+  s.aiuto = o && (o.aiuto === 'facile' || o.aiuto === 'difficile') ? o.aiuto : 'medio';
+  s.minutiCarb = s.aiuto === 'difficile' ? 7 : CARBURANTE.minuti;
+  s.carb = !lezione && s.aiuto !== 'facile' && (!s.arena || pistaInArena(s.terreno.piste, s.arena)) ? 1 : -1; s.carbUsato = 0; s.secco = 0;
   // (39) le munizioni dove c'è il carburante; −1 = senza conto. cartUsate diventa 1 quando sono poche (da lì nell'impronta)
   s.cartucce = s.carb >= 0 ? MUNIZIONI.colpi : -1; s.cartUsate = 0;
 }
@@ -303,7 +307,7 @@ function consuma(s, cmd, voluta) {
   if (s.carb > 0 && !(s.rulla && s.vel < 1)) {
     const k = (cmd.b & TASTO.TURBO) ? CARBURANTE.turbo : (cmd.b & TASTO.FRENO) ? CARBURANTE.freno : 1;
     const prima = s.carb;
-    s.carb = Math.max(0, s.carb - k / (CARBURANTE.minuti * 60 * HZ));
+    s.carb = Math.max(0, s.carb - k / ((s.minutiCarb || CARBURANTE.minuti) * 60 * HZ));
     if (prima > CARBURANTE.riserva && s.carb <= CARBURANTE.riserva) { s.carbUsato = 1; s.eventi.push('riserva'); }
     if (s.carb === 0) { s.carbUsato = 1; s.secco = 1; s.eventi.push('secco'); }
   }

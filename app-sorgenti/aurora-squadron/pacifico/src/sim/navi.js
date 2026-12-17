@@ -234,6 +234,10 @@ function comandante(s) {
 }
 
 export function muoviNavi(s) {
+  muoviNaviRotta(s);
+  separaNavi(s);
+}
+function muoviNaviRotta(s) {
   const t = s.passo / 60;
   comandante(s);
   for (const n of s.navi) {
@@ -290,6 +294,55 @@ export function muoviNavi(s) {
     const bx = n.fx, bz = n.fz, c = cos(n.rot), q = sen(n.rot);
     n.x += bz * n.dev; n.z -= bx * n.dev;
     n.fx = bx * c + bz * q; n.fz = bz * c - bx * q;
+  }
+}
+
+// ---- (regole 109, 17/12, Davide: «alcune navi si intersecavano e andavano insieme, una incrociata all'altra») ----
+// La rotta e la formazione bastano a tenere le navi separate, ma una nave ferita rimane indietro fino a 900 m e attraversava
+// quelle dietro di lei, e lo zig-zag o la formazione stretta del comandante possono avvicinare gli scafi. Dopo il movimento di
+// ogni passo gli scafi (capsule: la linea di prua con la mezza larghezza) che si avvicinano a meno di SEPARA m vengono spinti
+// in direzioni opposte, ognuno per metà del difetto (una nave ferma dello sbarco non si sposta: si sposta l'altra). Lo
+// spostamento non si accumula (le posizioni si ricalcolano dalla rotta a ogni passo), quindi chi sorpassa scarta di lato e
+// poi torna. La prua resta quella della rotta.
+export const SEPARA = 34, LARGHEZZA_NAVE = [16, 12, 7, 9];
+const _P = [0, 0];
+function puntoVicino(ax, az, bx, bz, cx, cz, dx, dz, out) {   // punti più vicini dei segmenti AB e CD → out = [px, pz, qx, qz]
+  const ux = bx - ax, uz = bz - az, vx = dx - cx, vz = dz - cz, wx = ax - cx, wz = az - cz;
+  const a = ux * ux + uz * uz, b = ux * vx + uz * vz, c = vx * vx + vz * vz, d = ux * wx + uz * wz, e = vx * wx + vz * wz;
+  const D = a * c - b * b;
+  let sN, sD = D, tN, tD = c;
+  if (D < 1e-9) { sN = 0; sD = 1; tN = e; tD = c; }
+  else { sN = b * e - c * d; tN = a * e - b * d; if (sN < 0) { sN = 0; tN = e; tD = c; } else if (sN > sD) { sN = sD; tN = e + b; tD = c; } }
+  if (tN < 0) { tN = 0; if (-d < 0) sN = 0; else if (-d > a) sN = sD; else { sN = -d; sD = a; } }
+  else if (tN > tD) { tN = tD; if (-d + b < 0) sN = 0; else if (-d + b > a) sN = sD; else { sN = -d + b; sD = a; } }
+  const sc = Math.abs(sN) < 1e-9 ? 0 : sN / sD, tc = Math.abs(tN) < 1e-9 ? 0 : tN / tD;
+  out[0] = ax + ux * sc; out[1] = az + uz * sc; out[2] = cx + vx * tc; out[3] = cz + vz * tc;
+  return out;
+}
+const _Q = [0, 0, 0, 0];
+export function separaNavi(s) {
+  const v = s.navi;
+  for (let giro = 0; giro < 3; giro++) {
+    let mosso = false;
+    for (let i = 0; i < v.length; i++) {
+      const A = v[i]; if (!A.vivo || A.dorm) continue;
+      const hA = TIPI_NAVE[A.tipo].lungo / 2;
+      for (let j = i + 1; j < v.length; j++) {
+        const B = v[j]; if (!B.vivo || B.dorm) continue;
+        const hB = TIPI_NAVE[B.tipo].lungo / 2, lim = hA + hB + SEPARA + 40;
+        if (Math.abs(A.x - B.x) > lim || Math.abs(A.z - B.z) > lim) continue;
+        puntoVicino(A.x - A.fx * hA, A.z - A.fz * hA, A.x + A.fx * hA, A.z + A.fz * hA, B.x - B.fx * hB, B.z - B.fz * hB, B.x + B.fx * hB, B.z + B.fz * hB, _Q);
+        let dx = _Q[0] - _Q[2], dz = _Q[1] - _Q[3];
+        const d = Math.sqrt(dx * dx + dz * dz), voluta = LARGHEZZA_NAVE[A.tipo] + LARGHEZZA_NAVE[B.tipo] + SEPARA;
+        if (d >= voluta) continue;
+        if (d < 1e-3) { dx = -A.fz; dz = A.fx; } else { dx /= d; dz /= d; }   // da B verso A (se coincidono: di lato rispetto alla prua di A)
+        const manca = voluta - d, kA = B.fisso ? 1 : A.fisso ? 0 : 0.5;
+        if (!A.fisso) { A.x += dx * manca * kA; A.z += dz * manca * kA; }
+        if (!B.fisso) { B.x -= dx * manca * (1 - kA); B.z -= dz * manca * (1 - kA); }
+        mosso = true;
+      }
+    }
+    if (!mosso) break;
   }
 }
 
