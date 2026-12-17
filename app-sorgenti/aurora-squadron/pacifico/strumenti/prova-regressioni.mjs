@@ -87,5 +87,11 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('sibilo del motore: volume ≤ 0,015', !!sib && +sib[1] <= 0.015, sib ? sib[1] : '');
 }
 
+// 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
+{
+  const a = leggi('src/apertura/apertura.js');
+  ok("trailer d'avvio: parte intero (avviaTrailer(false) in pronto)", /progresso\(1, 'READY'\);[\s\S]{0,200}avviaTrailer\(false\)/.test(a));
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

@@ -142,7 +142,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     if (fase !== 'carica') return;
     progresso(1, 'READY');
     if (!vuole || !trailer || !musicaPronta || saltaSubito) { uscita(SFUMA_FINE, true); return; }
-    avviaTrailer(true);   // (16/12) all'avvio la versione corta; quella intera si rivede da WATCH INTRO
+    avviaTrailer(false);   // (17/12) all'avvio il trailer INTERO (36 s, come prima): la versione corta di 12 s era entrata per errore col commit «Comparse» e Davide l'ha vista «tagliata»
   }
 
   // ---------------------------------------------------------------- il trailer
