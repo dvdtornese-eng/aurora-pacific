@@ -660,7 +660,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
           c.fumo = 2;
           const vx = VENTO_COLONNA.x * 0.6, vz = VENTO_COLONNA.z * 0.6, h2 = c.alte ? 1.6 : 1;
           lancia(c.x + intorno(1.2 * f), c.y + 2 + caso(0, 2), c.z + intorno(1.2 * f), vx + intorno(0.8), caso(5, 9) * h2, vz + intorno(0.8), {
-            tipo: TIPI.fumo, r0: 1.4 * f, r1: caso(7, 11) * f, crescita: 2.2, vita: caso(4.5, 6.5), tinta: COL.fuliggine, tinta2: COL.fumoVecchio,
+            tipo: TIPI.fumo, r0: 1.4 * f * h2, r1: caso(7, 11) * f * h2, crescita: 2.2, vita: caso(4.5, 6.5) * (c.alte ? 1.3 : 1), tinta: COL.fuliggine, tinta2: COL.fumoVecchio,
             op: 0.85, erosione: 0.6, grav: -0.5, attrito: 0.35 });
         }
         if (distanza(c.x, c.y, c.z) < 900) for (let k = 0; k < 2; k++) lancia(c.x + intorno(1.5 * f), c.y + 1, c.z + intorno(1.5 * f), intorno(2.5), caso(6, 15), intorno(2.5), {
