@@ -310,7 +310,7 @@ export function segniOrdini(s) {
     let ok = true, bersaglio = null;
     if (s.ordine === ORDINE.HOME) {
       const P = s.terreno.piste[0], x = (P.ax + P.bx) / 2, z = (P.az + P.bz) / 2;
-      ok = Math.hypot(a.x - x, a.z - z) < 900;
+      ok = (a.x - x) * (a.x - x) + (a.z - z) * (a.z - z) < 810000;
       if (!anelli++) segni.push({ t: 'ordine', x, y: 120, z, ok });
     } else if (s.ordine === ORDINE.ATTACK || s.ordine === ORDINE.TARGET) {
       ok = !!b;

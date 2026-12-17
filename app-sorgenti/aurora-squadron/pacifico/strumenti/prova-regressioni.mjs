@@ -245,5 +245,15 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('nebbia bassa: sparisce entro 900 m di quota', !!f && +f[2] <= 900, f ? `${f[1]}-${f[2]} m` : 'riga non trovata');
 }
 
+// 14. HUD SU TELEFONO IN VERTICALE (17/12: «LOAD copre GUNS e le barre»): i contatori in alto a sinistra vanno a capo, quindi LOAD e
+//     carburante/munizioni non possono avere un `top` fisso: stanno sotto il blocco, misurato da main.js (--sx-fondo).
+//     (Controllo vero con le misure: strumenti/prova-dispositivi-browser.mjs, "elementi dell'HUD non si coprono".)
+{
+  const css = leggi('src/stile.css') + '\n' + leggi('src/stile-40.css');
+  const fissi = [...css.matchAll(/#(carico|carburante)(?:\.solo)?\s*\{[^}]*\btop:\s*calc\(max\(10px,env\(safe-area-inset-top\)\) \+ \d+px\)/g)].map(m => m[1]);
+  ok('hud: carico e carburante non hanno un top fisso sotto i contatori', !fissi.length, fissi.join(' '));
+  ok('hud: main.js misura il fondo dei contatori (--sx-fondo)', /--sx-fondo/.test(leggi('src/main.js')) && /var\(--sx-fondo/.test(css));
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

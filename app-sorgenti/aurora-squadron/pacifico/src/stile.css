@@ -159,15 +159,15 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
   .tasto.salta{right:162px;bottom:268px}
 }
 /* il carico nell'HUD: tre contatori piccoli (B bombe, C grappolo, R razzi); in grigio a 0 */
-#carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 48px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
+#carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 4px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
 #carico[hidden]{display:none}
 #carico span{font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carico i{font-style:normal;font-variant-numeric:tabular-nums}
 #carico i.zero{color:var(--spento)}
 /* (regole 35) carburante e servizio a terra: sotto il carico (o al suo posto se non c'è) */
-#carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 68px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
+#carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 24px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carburante[hidden]{display:none}
-#carburante.solo{top:calc(max(10px,env(safe-area-inset-top)) + 48px)}
+#carburante.solo{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 4px)}
 #carburante .barra{display:block;width:64px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
 #carburante .barra i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(var(--v,1));background:var(--hud)}
 #carburante.riserva{color:#ffb340}#carburante.riserva .barra i{background:#ffb340}
