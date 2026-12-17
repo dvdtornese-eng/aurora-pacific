@@ -214,5 +214,14 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('f6f: il cofano è più largo della fusoliera (stacco ≥ 0,15 m di raggio)', r - w >= 0.15, `${r} contro ${w}`);
 }
 
+// 5. NEBBIA BASSA (17/12: «mare di latte» a 1200 m, scena bianca): i due teli a 35/85 m non devono coprire il mare visto da sopra.
+//    Densità massima ≤ 0,6 e sparizione completa entro 900 m di quota della camera.
+{
+  const src = leggi('src/grafica/luce-aria.js');
+  const d = /mix\(0\.3, ([\d.]+), fitta\)/.exec(src), f = /1\.0 - smoothstep\(([\d.]+), ([\d.]+), cameraPosition\.y\)/.exec(src);
+  ok('nebbia bassa: densità massima ≤ 0,6', !!d && +d[1] <= 0.6, d ? `max ${d[1]}` : 'riga non trovata');
+  ok('nebbia bassa: sparisce entro 900 m di quota', !!f && +f[2] <= 900, f ? `${f[1]}-${f[2]} m` : 'riga non trovata');
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

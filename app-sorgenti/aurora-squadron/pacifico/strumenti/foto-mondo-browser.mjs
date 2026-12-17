@@ -144,4 +144,25 @@ if (vuole('contrasto')) {   // CONTROLLO (17/12, scena sbiadita): da 1200 m, di 
     ok(`contrasto giù ${gi}°: dev. standard ≥ 0,08`, m.dev >= 0.08, m.dev.toFixed(3));
     ok(`contrasto giù ${gi}°: pixel quasi bianchi ≤ 8%`, m.bianchi <= 0.08, (m.bianchi * 100).toFixed(1) + '%'); }
 }
+if (vuole('quote')) {   // CONTROLLO (17/12, mare di latte): da 300, 800, 1500 e 2500 m, mattina con nebbia al massimo, il mare non deve essere un velo
+  const az = 110 * Math.PI / 180, dx = Math.sin(az), dz = -Math.cos(az);
+  for (const Q of [300, 800, 1500, 2500]) for (const gi of [10, 20]) { const A = [-700, Q, -700], pt = gi * Math.PI / 180;
+    await scatta(`quota${Q}-giu${gi}`, A, [A[0] + dx * 3000, A[1] - Math.tan(pt) * 3000, A[2] + dz * 3000], 60);
+    const m = MISURE[`quota${Q}-giu${gi}`];
+    ok(`${Q} m, giù ${gi}°: luminosità ≤ 0,72`, m.luma <= 0.72, m.luma.toFixed(2));
+    ok(`${Q} m, giù ${gi}°: dev. standard ≥ 0,08`, m.dev >= 0.08, m.dev.toFixed(3));
+    ok(`${Q} m, giù ${gi}°: pixel quasi bianchi ≤ 8%`, m.bianchi <= 0.08, (m.bianchi * 100).toFixed(1) + '%'); }
+}
+if (vuole('nube')) {   // CONTROLLO (17/12): dentro e accanto a un cumulo il mondo non diventa un muro bianco (≤ 8% pixel bianchi, luminosità ≤ 0,85)
+  const L = await p.evaluate(() => window.__scena.nuvole().lista());
+  const c = L.filter(n => n.famiglia === 'piccole').sort((a, b) => a.largo - b.largo)[3] || L[0];
+  console.log('NUVOLA', JSON.stringify(c));
+  const pt = [[`fuori-vicino`, c.x - c.largo * 0.9, c.y + c.alto * 0.4, c.z], [`fuori-lontano`, c.x - c.largo * 3, c.y + c.alto * 0.5, c.z], [`dentro`, c.x, c.y + c.alto * 0.4, c.z], [`sopra`, c.x - c.largo * 0.8, c.y + c.alto * 1.6, c.z]];
+  for (const [n, x, y, z] of pt) {
+    await scatta('nube-' + n, [x, y, z], [c.x + c.largo, c.y + c.alto * 0.3, c.z + 40], 60);
+    const m = MISURE['nube-' + n];
+    ok(`nube ${n}: luminosità ≤ 0,85`, m.luma <= 0.85, m.luma.toFixed(2));
+    ok(`nube ${n}: pixel quasi bianchi ≤ 8%`, m.bianchi <= 0.08, (m.bianchi * 100).toFixed(1) + '%');
+  }
+}
 await b.close(); process.exit(errori ? 1 : 0);

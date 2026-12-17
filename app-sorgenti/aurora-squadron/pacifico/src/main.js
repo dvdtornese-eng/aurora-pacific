@@ -70,7 +70,7 @@ function provaMeteo(dellaMissione) {
   const base = dellaMissione || {};
   // (16/12) ?nebbia=0..1, ?arcobaleno=0..1 e ?raggi=0..1 li forzano (luce-aria.js)
   const fx = {}; for (const [k, n] of [['nebbia', 'nebbia'], ['arco', 'arcobaleno'], ['raggi', 'raggi']]) { const v = parseFloat(parametri.get(n)); if (Number.isFinite(v)) fx[k] = Math.max(0, Math.min(1, v)); }
-  return { livello: livello ?? base.livello, ora: Number.isFinite(o) ? Math.max(4.5, Math.min(23.5, o)) : base.ora, foschia: base.foschia, fx: Object.keys(fx).length ? fx : undefined };
+  return { livello: livello ?? base.livello, ora: Number.isFinite(o) ? Math.max(4.5, Math.min(23.5, o)) : base.ora, foschia: Number.isFinite(parseFloat(parametri.get('foschia'))) ? parseFloat(parametri.get('foschia')) : base.foschia, fx: Object.keys(fx).length ? fx : undefined };
 }
 // (9/12) il cielo del menu e del trailer d'apertura: sereno, il sole del pomeriggio delle riprese (apertura/copione.js),
 // così fra l'ultima immagine del trailer e il menu dal vivo la luce non cambia. ?meteo e ?ora lo cambiano per le prove

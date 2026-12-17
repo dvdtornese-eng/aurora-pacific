@@ -182,7 +182,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 26000);
 
   // luci: sole del mattino e luce diffusa del cielo
-  const BAGLIORE = new THREE.Color('#ff9a45'), puntoCaldo = new THREE.Vector3(), LATTE = new THREE.Color('#d9dde2'), LATTE_DENS = 0.0022, LATTE_MESCOLA = 0.55;   // (17/12) era 0.004 e 0.8: a 1200 m, a livello delle cime, tutto il mondo diventava bianco
+  const BAGLIORE = new THREE.Color('#ff9a45'), puntoCaldo = new THREE.Vector3(), LATTE = new THREE.Color('#b9c1c9'), LATTE_DENS = 0.0022, LATTE_MESCOLA = 0.55;   // (17/12) era 0.004 e 0.8: a 1200 m, a livello delle cime, tutto il mondo diventava bianco
   const luceCielo = new THREE.HemisphereLight('#dcecf7', '#8a8a6a', 1.25);
   scena.add(luceCielo);
   const sole = new THREE.DirectionalLight(COL.sole, 2.6);
