@@ -272,6 +272,8 @@ export function ferisciGregario(s, a, danno) {
 
 export function abbattiGregario(s, a, aTerra) {
   if (!a.vivo) return;
+  // (17/12, prove nel browser: il gioco lento li faceva schiantare) `s.gregariImmortali` li tiene in volo; solo le prove lo accendono
+  if (s.gregariImmortali) { if (aTerra) { a.y = quotaSolida(s.terreno, a.x, a.z) + 150; a.fy = 0.3; } a.salute = a.saluteMax; return; }
   a.vivo = 0;
   s.persiBlu++; s.gregariPersi++;
   s.eventi.push('gregarioAbbattuto');

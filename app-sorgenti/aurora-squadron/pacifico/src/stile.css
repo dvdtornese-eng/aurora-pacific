@@ -164,6 +164,12 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 #carico span{font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carico i{font-style:normal;font-variant-numeric:tabular-nums}
 #carico i.zero{color:var(--spento)}
+/* (17/12, QA) telefono in piedi: il carico e il carburante scendono sotto la scritta GUNS (prima la coprivano) */
+@media (orientation:portrait) and (max-width:500px){
+  #carico{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 34px)}
+  #carburante{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 54px)}
+  #carburante.solo{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 34px)}
+}
 /* (regole 35) carburante e servizio a terra: sotto il carico (o al suo posto se non c'è) */
 #carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 24px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carburante[hidden]{display:none}
@@ -924,7 +930,7 @@ body.epilogo #hud,body.epilogo #pulsanti,body.epilogo #stick{opacity:0;transitio
   .radar .punto{font-size:max(9px,calc(var(--u) * .62))}
   .versione{left:max(calc(var(--u) * 2.4),env(safe-area-inset-left))}
 }
-#ruota{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
+#ruota{position:fixed;left:50%;top:max(150px,calc(env(safe-area-inset-top) + 142px));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
   border-radius:20px;padding:8px 14px;font-size:12px;pointer-events:none;white-space:nowrap}
 
 /* ---- (15/12, N6 del piano; prima 12/12 W2 e 6/12 pom.) l'aereo con cui parte FLY, sopra il via, in ogni modalità: una

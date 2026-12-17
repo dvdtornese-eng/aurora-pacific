@@ -276,5 +276,15 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('nastro alto: raggio finale ≤ 3 m', r1 <= 3, `r1 ${r1}`);
 }
 
+// 8. TELEFONO IN PIEDI (17/12, QA: «gli strumenti sono coperti da BOOST, FIRE e dal radar»): i tre quadranti stanno in fila a sinistra
+//    di BOOST (raggio QV, primo a 14 px dal bordo), la minimappa sopra di loro; l'avviso «ruota il telefono» non sta in basso.
+{
+  const hud = leggi('src/hud.js'), css = leggi('src/stile.css');
+  const q = /const QV = (\d+)/.exec(hud);
+  ok('telefono in piedi: tre quadranti a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px)', !!q && 14 + 6 * +q[1] + 12 <= 190, q ? `QV ${q[1]}` : 'QV non trovato');
+  ok('telefono in piedi: la minimappa sale sopra i quadranti', /verticale\(w, h\)\) return \{ piccolo, r, mx[^}]*my: h - QV \* 2/.test(hud));
+  ok('avviso «ruota il telefono» in alto, non sopra gli strumenti', /#ruota\{position:fixed;left:50%;top:/.test(css));
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);
