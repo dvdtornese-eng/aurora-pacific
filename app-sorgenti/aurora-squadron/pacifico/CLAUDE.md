@@ -5,7 +5,19 @@ Leggi **solo questo** all'inizio; gli altri documenti si aprono se servono (sono
 ## Comandi (dalla radice del repo)
 - `npm ci` una volta; `npm run dev` per provare; `npm run build` = controlli + prova-regressioni + compilazione (esce in `dist/`).
 - Simulazione: `node app-sorgenti/aurora-squadron/pacifico/prova.mjs` (determinismo) e `strumenti/prova-*.mjs` senza `-browser` (secondi).
-- Prove nel browser (`prova-*-browser.mjs`): servono la build e Playwright (`/opt/node-tools/node_modules/playwright/index.js` nel cloud), UNA alla volta, lente (SwiftShader); metti `?intro=0&test=1` nell'URL. Elenco: `strumenti/INDICE.md`.
+- Prove nel browser (`prova-*-browser.mjs`): servono la build e Playwright (trovato da `strumenti/comune.mjs`: `$PLAYWRIGHT`, il pacchetto del repo, o `/opt/node-tools` nel cloud), UNA alla volta, lente (SwiftShader); metti `?intro=0&test=1` nell'URL. Elenco: `strumenti/INDICE.md`.
+
+## Agenti fissi e proprietà dei file (17/12) — LEGGI
+Otto agenti fissi in `.claude/agents/` (Icaro volo, Marte combattimento, Atlante mondo 3D, Vulcano effetti e animazioni, Eco audio, Menu interfaccia e campagna, Officina build, Guardia rilascio). Ognuno lavora SOLO nei suoi file (`PROPRIETA.json`, `ARCHITETTURA.md`); le regole comuni sono in `.claude/REGOLE-AGENTI.md`. `npm run build` ferma la pubblicazione se un file di `src/` non ha proprietario, se la prova-regressioni fallisce o se la build non è identica quando il repo è spostato in un'altra cartella (`controlla-portabilita.mjs`). Percorsi degli strumenti: `strumenti/comune.mjs`, mai percorsi assoluti.
+
+## Decisioni e richieste di Davide (da non perdere, anche per ripartire da zero)
+- Lavoro da studio professionale, niente pezze: ogni difetto corretto lascia un controllo automatico (prova-regressioni). Non fermarsi a metà: implementato → provato → verificato → pubblicato. Davide autorizza a pubblicare su main (repo pubblico, Actions gratis) senza chiedere.
+- Gli aerei e il mare PIACCIONO: non peggiorarli. Da migliorare molto (17/12): terreno e isole (anche sullo sfondo), montagne, navi e texture delle navi, texture e aspetto dei piloti. Navi e portaerei SOLO del 1942 (alcune portaerei erano moderne: ponte angolato). Proporzioni stabili di aerei e vegetazione: niente erba più alta di alberi o aerei, mai erba su portaerei, navi, piste.
+- Effetti (esplosioni, fumo dai rottami, spruzzi): oggi «cubetti di un solo colore»; devono essere particelle vere e a strati. Trailer: animazioni degli aerei da rifare (sembrano immobili); il pilota non muove né alza le mani, solo gira un po' la testa e muove la bocca; niente bombe né missili sotto gli aerei nel trailer e nel menu: i carichi solo nelle missioni che li richiedono.
+- Scie dalle ali: solo con manovre che le giustificano (giocatore e nemici), mai sempre.
+- Gregari: sempre un po' più avanti del giocatore e visibili; devono eseguire gli ordini e mostrarlo (frecce/indicatori). Indicatori e frecce a schermo proiettati in profondità davanti all'aereo, mai in primo piano a coprirlo. Addestramento breve (1-2 minuti).
+- Rifornimento e munizioni cambiano con la difficoltà. Navi che si attraversano: vietato, con controllo automatico. Audio: molto da migliorare (modellare, campionare, mixare). La giocabilità si rifinisce DOPO aver stabilizzato la grafica.
+- Portabilità: spostare la cartella non deve cambiare il gioco (controllo automatico nella build).
 
 ## Mappa
 - `src/sim/` simulazione deterministica, niente three.js (volo, nemici, armi, missioni, mondo, navi). Se cambia una regola: nuovo numero `VERSIONE_REGOLE` in `src/registro.js` e riga in `REGOLE-STORIA.md` (**mai** commenti lunghi su quella riga).

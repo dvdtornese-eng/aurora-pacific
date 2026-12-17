@@ -3,7 +3,7 @@
 //   npx vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js      (prima si compila il gioco)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
+const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [W0, H0] = process.argv.slice(2);

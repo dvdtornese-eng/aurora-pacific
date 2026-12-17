@@ -1,7 +1,7 @@
 // prova dei filmati d'operazione: foto a istanti fissi (tempo fermato con __filmati.fino)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = req('/opt/node-tools/node_modules/playwright/index.js');
+const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 // AEREO=a6m|jfight: la carriera di prova sceglie quell'aereo (il filmato lo vede dalla parte giapponese)
