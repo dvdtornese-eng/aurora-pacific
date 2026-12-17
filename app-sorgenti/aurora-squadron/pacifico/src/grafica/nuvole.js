@@ -349,5 +349,6 @@ export function creaNuvoleVere(forme, { comuni, soleDir, centro, q }) {
     risparmia(n) { risparmio = Math.max(0, Math.min(3, n | 0)); },
     // per le prove: quante nuvole e triangoli per forma
     conta: () => maglie.map(m => m.map(coppia => coppia[0].count)),
+    lista: () => nuvole.filter(attiva).map(c => ({ famiglia: c.famiglia, x: c.x, y: c.y, z: c.z, largo: c.largo, alto: c.alto })),   // per le prove
   };
 }
