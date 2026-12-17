@@ -68,10 +68,11 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
 
   const corpo = document.body, el = $('apertura'), marchio = document.querySelector('.marchio'), fermo = $('ap-fermo');
   const dida = $('ap-dida'), salta = $('ap-salta'), muto = $('ap-muto'), mutoTesto = muto.querySelector('span'), lampo = el.querySelector('.ap-lampo');
+  const AEREO_TRAILER = 'f4u';   // (17/12, Davide: «non voglio più P-51D, voglio quelli blu delle portaerei») il trailer vola col Corsair blu della Navy
   const cab = $('ap-cabina'), cabImg = cab.querySelector('img'), reticolo = cab.querySelector('i');
   const raggi = $('ap-raggi'), fuoco = $('ap-fuoco');
   const strumenti = creaStrumenti(cab);   // (16/12) le lancette vive sopra la foto della cabina (strumenti.js)
-  cabImg.src = CABINA.url.p51;    // la cabina del P-51D (id 'p51' dal 12/12, W1): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
+  cabImg.src = CABINA.url[AEREO_TRAILER];    // la cabina dell'aereo del trailer (17/12: il Corsair; strumenti vivi solo se è il P-51D): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
 
   const fonica = creaFonica({ suoni, prova, arco: ARCO_MUSICA, dinamica: ARCO_MIX });
   if (vuole) fonica.carica();
@@ -90,7 +91,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   let attesa = null;   // il via del trailer che aspetta (vedi avviaTrailer)
   // (17/12) il trailer e il caricamento girano SEMPRE con il P-51D e gli Zero: chi ha in carriera un aereo giapponese vedeva i nemici
   // vestiti da americani (lato.js) contro il proprio gruppo di P-51: «aerei americani che sparano ad altri americani»
-  const partitaTrailer = () => Object.create(partita(), { aereo: { value: 'p51' } });
+  const partitaTrailer = () => Object.create(partita(), { aereo: { value: AEREO_TRAILER } });
   regia.avvia(partitaTrailer());
 
   // la musica del trailer si decodifica subito (si può anche prima del primo tocco): conta nel caricamento
@@ -366,12 +367,13 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     const x = r.left + r.width / 2, y = r.top + r.height / 2 - f * Math.tan(VISTA.cabina.giu);
     const chiave = `${x.toFixed(1)} ${y.toFixed(1)} ${k.toFixed(4)}`;
     cab.hidden = false;
-    strumenti.aggiorna(regia.attori().find(a => a.d.ruolo === 'eroe'), dtUsato, t);
+    if (AEREO_TRAILER === 'p51') strumenti.aggiorna(regia.attori().find(a => a.d.ruolo === 'eroe'), dtUsato, t);
     if (chiave === cabChiave) return;
     cabChiave = chiave;
     cabImg.style.width = `${(CABINA.largo * k).toFixed(1)}px`;
     cabImg.style.height = `${(CABINA.alto * k).toFixed(1)}px`;
     cabImg.style.transform = `translate(${(x - CABINA.cx * k).toFixed(1)}px, ${(y - CABINA.cy * k).toFixed(1)}px)`;
+    strumenti.svg.style.display = AEREO_TRAILER === 'p51' ? '' : 'none';   // le lancette sono tarate sulla foto del P-51D
     strumenti.svg.style.width = cabImg.style.width; strumenti.svg.style.height = cabImg.style.height;
     strumenti.svg.style.transform = cabImg.style.transform;
     const rr = RETICOLO * f;

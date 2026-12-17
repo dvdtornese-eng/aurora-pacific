@@ -93,7 +93,7 @@ const decolloNave = (da, a, f, giap = false) => ({
     // strappo, la corsa fino alla prua (124 m dal centro) e l'ala che lo porta via. Posizioni sul ponte [DA VERIFICARE]
     eroe: { ruolo: 'eroe', chiavi: giap ? CORSA_GIAP : [[0, 5, -10, 2.3], [1.3, 5, -10, 2.3], [1.9, 10.4, -10.3, 2.3], [2.5, 23.6, -11, 2.3], [3.17, 57.4, -12.5, 2.3], [3.8, 92.7, -15, 2.3], [4.36, 124, -18, 2.6], [4.9, 155, -20, 9], [(a - da), 190, -21, 20]],
       pilota: t => ({ guarda: [0.1, 0, -1], gesto: t < 1.2 ? ['segnale', t] : null }) },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -430, -30, 70], [(a - da), -40, -34, 80]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -430, -30, 70], [(a - da), -40, -34, 80]] },
   },
   // (16/12) sul ponte della catapulta: due saltano a salutare il pilota, uno gli fa il segnale con le braccia avanti, due corrono via
   // quando il motore va a pieno (1,3 s). Posizioni a occhio [DA VERIFICARE]; sul ponte giapponese non c'è la catapulta: niente
@@ -144,7 +144,7 @@ const atterraggio = (da, a, f, giap = false) => ({
       ? [[0, -430, 3, 30], [3.0, -280, 3, 17], [6.0, -62, 3, 3.2], [6.5, -34, 3, 2.3], [7.2, 10, 3, 2.3], [7.9, 18, 3, 2.3], [(a - da), 18, 3, 2.3]]
       : [[0, -430, -2, 30], [3.0, -280, -3, 17], [6.0, -62, -7, 3.2], [6.5, -34, -8, 2.3], [7.2, 10, -9, 2.3], [7.9, 18, -9, 2.3], [(a - da), 18, -9, 2.3]],
       pilota: t => ({ guarda: [0, 0, -1], gesto: t > 7.4 ? ['saluto', t - 7.4] : null }) },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -520, 20, 36], [6.0, -170, 8, 14], [(a - da), 90, -2, 30]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -520, 20, 36], [6.0, -170, 8, 14], [(a - da), 90, -2, 30]] },
   },
   camera(t, A, o) {
     o.pos = A.fermo(55, giap ? 50 : -50, 7);
@@ -238,9 +238,9 @@ const flotta = (da, a) => ({
   luogo: sulPonte,
   attori: {
     eroe: { ruolo: 'eroe', chiavi: [[0, -560, -40, 270], [1.0, -350, -18, 180], [2.2, -140, 0, 102]] },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -582, -18, 266], [1.0, -372, 4, 177], [2.2, -163, 22, 100]] },
-    g2: { ruolo: 'gregario', modello: 'p51', id: 2, chiavi: [[0, -588, -65, 264], [1.0, -378, -43, 176], [2.2, -168, -25, 98]] },
-    g3: { ruolo: 'gregario', modello: 'p51', id: 3, chiavi: [[0, -610, -90, 260], [1.0, -400, -68, 172], [2.2, -191, -50, 94]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -582, -18, 266], [1.0, -372, 4, 177], [2.2, -163, 22, 100]] },
+    g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -588, -65, 264], [1.0, -378, -43, 176], [2.2, -168, -25, 98]] },
+    g3: { ruolo: 'gregario', modello: 'f4u', id: 3, chiavi: [[0, -610, -90, 260], [1.0, -400, -68, 172], [2.2, -191, -50, 94]] },
   },
   camera(t, A, o) {
     o.pos = A.stretto() ? A.fermo(235, 220, 9) : A.fermo(120, 285, 9);
@@ -267,8 +267,8 @@ const impatto = (da, a) => ({
   luogo: sulPonte,
   attori: {
     eroe: { ruolo: 'eroe', chiavi: [[0, 95, 0, 44], [0.7, 200, 122, 24], [1.4, 300, 250, 50]] },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -150, 10, 95], [0.7, 10, 8, 44], [1.4, 165, 60, 42]] },
-    g2: { ruolo: 'gregario', modello: 'p51', id: 2, chiavi: [[0, -330, -25, 150], [1.0, -95, -5, 60], [2.0, 130, 60, 48]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -150, 10, 95], [0.7, 10, 8, 44], [1.4, 165, 60, 42]] },
+    g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -330, -25, 150], [1.0, -95, -5, 60], [2.0, 130, 60, 48]] },
   },
   camera(t, A, o) {
     const st = A.stretto();
@@ -302,8 +302,8 @@ const base = (da, a, scen) => {
     luogo: { x: b.cx, z: b.cz, y: 0, rotta: b.rot, vel: 0 },
     attori: {
       eroe: { ruolo: 'eroe', chiavi: [[0, -700, -20, 90], [2.0, -250, -14, 38], [3.2, 0, -10, 30], [5, 420, -10, 60]] },
-      g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -760, 10, 94], [2.0, -310, 10, 40], [3.4, -60, 12, 32], [5, 360, 14, 62]] },
-      g2: { ruolo: 'gregario', modello: 'p51', id: 2, chiavi: [[0, -790, -52, 96], [2.0, -340, -48, 44], [3.6, -90, -46, 34], [5, 330, -48, 64]] },
+      g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -760, 10, 94], [2.0, -310, 10, 40], [3.4, -60, 12, 32], [5, 360, 14, 62]] },
+      g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -790, -52, 96], [2.0, -340, -48, 44], [3.6, -90, -46, 34], [5, 330, -48, 64]] },
     },
     // (16/12) i meccanici della base lavorano accanto ai bersagli (braccia avanti) e al primo allarme (1,5 s) corrono via dalle
     // bombe; ingranditi 2,6 volte perché a 100–170 m dalla camera si vedano [DA VERIFICARE a occhio sul filmato vero]
@@ -329,21 +329,21 @@ const base = (da, a, scen) => {
 };
 
 // ---- il copione di un'operazione ----
-export function copioneOperazione(k, aereo = 'p51') {
+export function copioneOperazione(k, aereo = 'f4u') {
   const giap = aereo === 'a6m' || aereo === 'jfight', mod = aereo === 'a6m' ? 'zero' : aereo;
   const f = giap && FINALE_GIAP[k] ? { ...FILMATI[k], ...FINALE_GIAP[k] } : FILMATI[k], AZ = sole(f.cielo.ora), R = AZ - PI / 2 + 0.12;
   const inq = [];
   let t = 0, navetta = null;
   const metti = (fn, d, ...resto) => { inq.push(fn(t, t + d, ...resto)); t += d; };
   metti((da, a) => mappa(da, a, k, f), 6.5);
-  if (f.tipo === 'finale') { metti((da, a) => rotta(da, a, R, f), 5.0); metti((da, a) => atterraggio(da, a, f, giap), 8.6); if (giap) for (const q of inq) for (const at of Object.values(q.attori || {})) if (at.modello === 'p51') at.modello = mod; return { durata: t, cinema: true, cielo: f.cielo, inquadrature: inq }; }
+  if (f.tipo === 'finale') { metti((da, a) => rotta(da, a, R, f), 5.0); metti((da, a) => atterraggio(da, a, f, giap), 8.6); if (giap) for (const q of inq) for (const at of Object.values(q.attori || {})) if (at.modello === 'f4u') at.modello = mod; return { durata: t, cinema: true, cielo: f.cielo, inquadrature: inq }; }
   navetta = giap ? null : { da: t };   // il decollo dalla catapulta comincia qui (filmati.js: navetta e vapore)
   metti((da, a) => decolloNave(da, a, f, giap), 5.5);
   metti((da, a) => rotta(da, a, R, f), 5.0);
   if (f.tipo === 'caccia' || f.tipo === 'tutto') { metti((da, a) => zeri(da, a, AZ, f.cielo.ora > 20), 3.4); metti(colpito, 3.2); }
   if (f.tipo === 'flotta' || f.tipo === 'tutto') { metti(flotta, 2.2); metti(impatto, 3.0); }
   if (f.tipo === 'base') metti((da, a) => base(da, a, 1), 5.0);
-  if (giap) for (const q of inq) for (const at of Object.values(q.attori || {})) if (at.modello === 'p51') at.modello = mod;   // i gregari volano l'aereo del giocatore
+  if (giap) for (const q of inq) for (const at of Object.values(q.attori || {})) if (at.modello === 'f4u') at.modello = mod;   // i gregari volano l'aereo del giocatore
   return { durata: t, cinema: true, cielo: f.cielo, inquadrature: inq, navetta, fleet: f.tipo === 'flotta' || f.tipo === 'tutto' };
 }
 // per la regia, che chiede alla flotta dov'è (sullaFlotta serve solo ai copioni che la usano: qui basta sulPonte)

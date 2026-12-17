@@ -36,7 +36,11 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
 //    giapponese in carriera i nemici si vestivano da americani. La copia della partita del trailer forza `aereo: 'p51'`.
 {
   const src = leggi('src/apertura/apertura.js');
-  ok('trailer: la partita delle riprese forza il P-51D', /partitaTrailer\s*=\s*\(\)\s*=>\s*Object\.create\(partita\(\),\s*\{\s*aereo:\s*\{\s*value:\s*'p51'/.test(src));
+  ok('trailer: la partita delle riprese forza l\'aereo del trailer (Corsair, mai il P-51D: 17/12)', /AEREO_TRAILER\s*=\s*'f4u'/.test(src) && /partitaTrailer\s*=\s*\(\)\s*=>\s*Object\.create\(partita\(\),\s*\{\s*aereo:\s*\{\s*value:\s*AEREO_TRAILER/.test(src));
+  const mn = leggi('src/main.js');
+  ok('trailer: la scena parte col Corsair e main.js non rimette il P-51D (trailer, filmati)', /creaScena\([^\n]*conTrailer \? 'f4u'/.test(mn) && /trailer \? 'f4u'/.test(mn) && /giapponese\(ae\) \? ae : 'f4u'/.test(mn));
+  const cp = leggi('src/apertura/copione.js') + leggi('src/apertura/filmati-dati.js');
+  ok('trailer e filmati: nessun P-51 nel copione (modello: \'p51\')', !/modello:\s*'p51'/.test(cp));
   ok('trailer: caricamento e trailer usano partitaTrailer', (src.match(/regia\.avvia\(partitaTrailer\(\)\)/g) || []).length >= 2);
 }
 
@@ -134,7 +138,7 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   const { TRAILER } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
   const { nomeModelloAttore } = await import(new URL('../src/apertura/modello-attore.js', import.meta.url).href);
   const { vitaPosa } = await import(new URL('../src/apertura/vita.js', import.meta.url).href);
-  const GIAP = new Set(['zero', 'b5n', 'd3a', 'g3m', 'jfight']), USA_ = new Set(['p51', 'f4u', 'p47', 'f4f', 'p38', 'tbf', 'sbd', 'b17']);
+  const GIAP = new Set(['zero', 'b5n', 'd3a', 'g3m', 'jfight']), USA_ = new Set(['f4u', 'p47', 'f4f', 'p38', 'tbf', 'sbd', 'b17']);
   let nemici = 0, storti = [];
   for (const q of TRAILER.inquadrature) for (const [nome, d] of Object.entries(q.attori || {})) {
     const m = nomeModelloAttore(d);

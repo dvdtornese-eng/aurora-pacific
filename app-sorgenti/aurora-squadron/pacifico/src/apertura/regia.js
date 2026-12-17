@@ -409,7 +409,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     switch (e.fai) {
       case 'spara': {
         // il proprio aereo spara per `durata` secondi: colpi veri disegnati dalle bocche (scena.js), lampi alle canne
-        processi.push({ tipo: 'spara', fino: e.t + e.durata, ogni: e.ogni || 1 / 22, conta: 0, verso: e.verso, mira: e.mira });
+        processi.push({ tipo: 'spara', fino: e.t + e.durata, ogni: e.ogni || 0.07, conta: 0, verso: e.verso, mira: e.mira });
         break;
       }
       case 'raffica': {
@@ -509,7 +509,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
       case 'spara': {
         // le .50 del proprio aereo: dalla cabina addosso a chi ascolta, da fuori dove sta l'aereo
         const h = inq.eroe;
-        fonica.evento('spara', { T, durata: e.durata, forza: e.forza, ...(vista.cabina || !h ? {} : xyz(h.pr)) });
+        fonica.evento('spara', { T, durata: e.durata, ogni: e.ogni || 0.07, forza: e.forza, ...(vista.cabina || !h ? {} : xyz(h.pr)) });
         break;
       }
       case 'raffica': { const c = inq.attori[e.chi]; if (c) fonica.evento('raffica', { T, durata: e.durata, ruolo: c.d.ruolo, ...xyz(c.pr) }); break; }
