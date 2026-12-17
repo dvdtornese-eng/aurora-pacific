@@ -299,7 +299,9 @@ export const TRAILER = {
       camera(t, A, o) {
         const f = liscio(0.2, 1.32, t);
         // (giro 5) 30 m più vicina: il capo che rompe per primo è il soggetto, non un puntino in mezzo agli altri
-        o.pos = A.luogo(t, -50, -27, 7);
+        // (17/12) la camera avanza e si abbassa verso la rottura: un passaggio ravvicinato, non un punto di vista fermo
+        const g = liscio(0, 1.32, t);
+        o.pos = A.luogo(t, mix(-62, -34, g), mix(-31, -21, g), mix(8.5, 4.5, g));
         o.mira = mix3(A.luogo(t, 30, 4, -3), A.p('eroe'), 0.6 * f);
         o.su = A.inclina(o.pos, o.mira, mix(0, 6, f));
         o.fov = 34; o.vento = 0.5; o.mano = 0.35;
