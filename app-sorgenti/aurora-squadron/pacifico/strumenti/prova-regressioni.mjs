@@ -214,5 +214,15 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('f6f: il cofano è più largo della fusoliera (stacco ≥ 0,15 m di raggio)', r - w >= 0.15, `${r} contro ${w}`);
 }
 
+// 14. PILOTA SENZA «MIMETICA A PUNTINI» (17/12: il giubbotto di Meshy, fatto di isolette di texture, con rilievo e grana a puntini
+// sembrava neve). Il corpo usa un colore sfumato nello spazio (pilota-pulito.js) e il rilievo della grana si spegne dove c'è.
+{
+  const pv = leggi('src/grafica/pilota-vivo.js'), pd = leggi('src/grafica/pilota-dettaglio.js'), pp = leggi('src/grafica/pilota-pulito.js');
+  ok('pilota: il colore del corpo viene da coloriPuliti e arriva agli attributi pulito/pesoPulito', /coloriPuliti\(/.test(pv) && /'pulito'/.test(pv) && /'pesoPulito'/.test(pv));
+  ok('pilota: lo shader spegne rilievo e macchie della grana dove il colore è pulito', /\(1\.0 - vPesoP\)/.test(pd) && (pd.match(/vPesoP/g) || []).length >= 5);
+  ok('pilota: testa e mani restano con la texture originale (esclusi dal colore pulito)', /'Testa'/.test(pv) && /'ManoSx'/.test(pv) && /esclusi/.test(pp));
+  ok('pilota: normal map attenuata (≤ 0,3) sul corpo', /normalScale\.setScalar\((0(\.\d+)?)\)/.test(pv) && +pv.match(/normalScale\.setScalar\(([\d.]+)\)/)[1] <= 0.3);
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);
