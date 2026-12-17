@@ -12,6 +12,10 @@
 //   coda       deriva alta, piano orizzontale; poi cofano con labbro e faccia del motore, ogiva, scarichi.
 //   texture    un atlante 2048 dipinto da qui con sharp: blu mare lucido (#1f2f4d), pannelli, rivetti, stella e barre bianche
 //              (fusoliera e ali), numeri, scarichi anneriti, usura leggera. Rugosità/metallo in una seconda immagine.
+//   rifinitura (17/12, seconda passata): fusoliera più stretta del cofano (r 0,81 contro w 0,59), coda grande (deriva 4,05 m da terra,
+//              piano 4,96 m), raccordi (fillet) ala-fusoliera, piano-fusoliera e deriva-fusoliera al posto dei pezzi infilati, normal map
+//              2048 (solcature dei pannelli, rivetti, grana di lamiera: --foto-normale=file.png la salva) solo nel modello del giocatore,
+//              copia leggera da ~1.100 triangoli senza gambe (DETT.bassa), ruota di coda più bassa.
 // Misure vere: apertura 13,05 m, lunghezza 10,2 m. Il sorgente dei numeri è qui: se cambia una misura si rilancia lo strumento.
 
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -32,13 +36,16 @@ const ZTE = x => 1.40 - 1.55 * (x - X0) / (SEMI - X0);       // bordo d'uscita
 const YALA = x => -0.42 + Math.tan(2.5 * Math.PI / 180) * (x - X0);   // quota della corda media (diedro 2,5°)
 const SPESS = x => 0.15 - 0.06 * (x - X0) / (SEMI - X0);     // spessore relativo
 const RIT = 6.05;              // da qui in fuori la punta si arrotonda
-const TX = 2.20, TZLE = x => 3.55 + 0.50 * x / TX, TZTE = x => 5.00 - 0.15 * x / TX, TY = 0.20;   // piano orizzontale
-const FY0 = 0.45, FY1 = 1.85, FZLE = y => 2.95 + 1.05 * (y - FY0) / (FY1 - FY0), FZTE = y => 5.08 - 0.12 * (y - FY0) / (FY1 - FY0);   // deriva
+const TX = 2.48, TZLE = x => 3.42 + 0.55 * x / TX, TZTE = x => 5.02 - 0.12 * x / TX, TY = 0.20;   // piano orizzontale
+const FY0 = 0.45, FY1 = 2.02, FZLE = y => 2.90 + 1.18 * (y - FY0) / (FY1 - FY0), FZTE = y => 5.08 - 0.10 * (y - FY0) / (FY1 - FY0);   // deriva
 const BORDO = [[-1.32, 0.86], [-0.62, 0.89], [0.4, 0.89], [1.64, 0.86]];   // il bordo della cabina (come in tettuccio.bordo)
 const spezz = (t, z) => { if (z <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (z <= t[i][0]) { const [z0, y0] = t[i - 1], [z1, y1] = t[i]; return y0 + (y1 - y0) * (z - z0) / (z1 - z0); } return t[t.length - 1][1]; };
 
 // livelli di dettaglio: ns campioni per tratto d'anello, sub = stazioni in più fra due, ala = punti per lato lungo la corda, sp = stazioni sull'ala
-const DETT = { alta: { ns: 4, sub: 2, ala: 26, sp: 1, lati: 12 }, media: { ns: 3, sub: 1, ala: 16, sp: 1, lati: 8 }, bassa: { ns: 1, sub: 1, ala: 6, sp: 2, lati: 4 } };
+const DETT = { alta: { ns: 4, sub: 2, ala: 26, sp: 1, lati: 12 }, media: { ns: 3, sub: 1, ala: 16, sp: 1, lati: 8 }, bassa: { ns: 1, sub: 1, ala: 6, sp: 2, lati: 4, lod: true,
+    zf: [-4.50, -3.90, -3.40, -2.55, -2.20, -1.32, -1.15, -0.75, -0.25, 0.50, 1.25, 1.64, 2.30, 3.50, 4.60, 5.12],
+    xs: [0.40, 0.80, 1.50, 3.50, 5.50, 6.20, 6.47, SEMI], tx: [0.15, 1.0, 2.0, TX], fy: [0, 0.4, 0.8, 1],
+    labbro: [[-4.50, 0.765], [-4.595, 0.645], [-4.15, 0.575], [-4.10, 0.32]], ogiva: [[-4.10, 0.32], [-4.75, 0.285], [-5.00, 0.14], [-5.12, 0.012]] } };
 
 // ============================================================ geometria: parti, anelli, loft
 const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -111,37 +118,38 @@ function archi(m) { const a = [0]; for (let k = 1; k < m.length; k++) a.push(a[k
 // ---- le stazioni della fusoliera (z, parametri). ysh = spalla (nella cabina: il bordo), yc = cima (nella cabina: la bolla)
 const wcDi = ws => 0.92 * ws;
 const COFANO = [
-  { z: -4.50, r: 0.745 }, { z: -4.30, r: 0.772 }, { z: -3.90, r: 0.782 }, { z: -3.40, r: 0.784, chin: 0.03 },
-  { z: -2.95, r: 0.776, chin: 0.08 }, { z: -2.55, r: 0.762, chin: 0.10 },
+  { z: -4.50, r: 0.765 }, { z: -4.30, r: 0.795 }, { z: -3.90, r: 0.808 }, { z: -3.40, r: 0.810, chin: 0.03 },
+  { z: -2.95, r: 0.800, chin: 0.08 }, { z: -2.55, r: 0.785, chin: 0.10 },
 ];
 const FUS = [
-  { z: -2.20, yb: -0.84, ysh: 0.80, yc: 0.86, w: 0.755, ws: 0.60, wc: 0.46 },
-  { z: -1.80, yb: -0.85, ysh: 0.83, yc: 0.90, w: 0.745, ws: 0.58, wc: 0.45 },
-  { z: -1.32, yb: -0.86, ysh: 0.86, yc: 0.90, w: 0.735, ws: 0.50, wc: 0.44 },
-  { z: -1.15, yb: -0.86, ysh: 0.865, yc: 1.02, w: 0.73, ws: 0.48, wc: 0.43 },
-  { z: -0.95, yb: -0.86, ysh: 0.87, yc: 1.16, w: 0.725, ws: 0.47, wc: 0.43 },
-  { z: -0.75, yb: -0.86, ysh: 0.88, yc: 1.28, w: 0.72, ws: 0.46, wc: 0.43 },
-  { z: -0.55, yb: -0.86, ysh: 0.89, yc: 1.35, w: 0.715, ws: 0.46, wc: 0.43 },
-  { z: -0.25, yb: -0.86, ysh: 0.89, yc: 1.41, w: 0.71, ws: 0.46, wc: 0.43 },
-  { z: 0.10, yb: -0.86, ysh: 0.89, yc: 1.44, w: 0.70, ws: 0.46, wc: 0.43 },
-  { z: 0.50, yb: -0.85, ysh: 0.89, yc: 1.43, w: 0.69, ws: 0.46, wc: 0.43 },
-  { z: 0.90, yb: -0.82, ysh: 0.89, yc: 1.37, w: 0.67, ws: 0.46, wc: 0.42 },
-  { z: 1.25, yb: -0.78, ysh: 0.875, yc: 1.22, w: 0.64, ws: 0.45, wc: 0.40 },
-  { z: 1.50, yb: -0.75, ysh: 0.865, yc: 1.04, w: 0.61, ws: 0.44, wc: 0.38 },
-  { z: 1.64, yb: -0.73, ysh: 0.86, yc: 0.94, w: 0.59, ws: 0.43, wc: 0.36 },
-  { z: 1.90, yb: -0.70, ysh: 0.86, yc: 0.91, w: 0.55, ws: 0.40, wc: 0.30 },
-  { z: 2.30, yb: -0.60, ysh: 0.84, yc: 0.90, w: 0.50, ws: 0.36, wc: 0.27 },
-  { z: 2.90, yb: -0.50, ysh: 0.76, yc: 0.82, w: 0.42, ws: 0.31, wc: 0.23 },
-  { z: 3.50, yb: -0.40, ysh: 0.66, yc: 0.72, w: 0.35, ws: 0.25, wc: 0.19 },
-  { z: 4.10, yb: -0.30, ysh: 0.56, yc: 0.62, w: 0.28, ws: 0.20, wc: 0.15 },
-  { z: 4.60, yb: -0.20, ysh: 0.46, yc: 0.52, w: 0.21, ws: 0.155, wc: 0.115 },
-  { z: 5.00, yb: -0.10, ysh: 0.36, yc: 0.42, w: 0.14, ws: 0.10, wc: 0.075 },
-  { z: 5.12, yb: 0.12, ysh: 0.22, yc: 0.26, w: 0.05, ws: 0.035, wc: 0.025 },
+  { z: -2.20, yb: -0.84, ysh: 0.80, yc: 0.86, w: 0.72, ws: 0.60, wc: 0.46 },
+  { z: -1.80, yb: -0.85, ysh: 0.83, yc: 0.90, w: 0.685, ws: 0.58, wc: 0.45 },
+  { z: -1.32, yb: -0.86, ysh: 0.86, yc: 0.90, w: 0.63, ws: 0.50, wc: 0.44 },
+  { z: -1.15, yb: -0.86, ysh: 0.865, yc: 1.02, w: 0.615, ws: 0.48, wc: 0.43 },
+  { z: -0.95, yb: -0.86, ysh: 0.87, yc: 1.16, w: 0.605, ws: 0.47, wc: 0.43 },
+  { z: -0.75, yb: -0.86, ysh: 0.88, yc: 1.28, w: 0.6, ws: 0.46, wc: 0.43 },
+  { z: -0.55, yb: -0.86, ysh: 0.89, yc: 1.35, w: 0.595, ws: 0.46, wc: 0.43 },
+  { z: -0.25, yb: -0.86, ysh: 0.89, yc: 1.41, w: 0.59, ws: 0.46, wc: 0.43 },
+  { z: 0.10, yb: -0.86, ysh: 0.89, yc: 1.44, w: 0.585, ws: 0.46, wc: 0.43 },
+  { z: 0.50, yb: -0.85, ysh: 0.89, yc: 1.43, w: 0.58, ws: 0.46, wc: 0.43 },
+  { z: 0.90, yb: -0.82, ysh: 0.89, yc: 1.37, w: 0.57, ws: 0.46, wc: 0.42 },
+  { z: 1.25, yb: -0.78, ysh: 0.875, yc: 1.22, w: 0.55, ws: 0.45, wc: 0.40 },
+  { z: 1.50, yb: -0.75, ysh: 0.865, yc: 1.04, w: 0.52, ws: 0.44, wc: 0.38 },
+  { z: 1.64, yb: -0.73, ysh: 0.86, yc: 0.94, w: 0.5, ws: 0.43, wc: 0.36 },
+  { z: 1.90, yb: -0.70, ysh: 0.86, yc: 0.94, w: 0.46, ws: 0.40, wc: 0.30 },
+  { z: 2.30, yb: -0.60, ysh: 0.84, yc: 0.93, w: 0.41, ws: 0.36, wc: 0.27 },
+  { z: 2.90, yb: -0.50, ysh: 0.78, yc: 0.86, w: 0.345, ws: 0.31, wc: 0.23 },
+  { z: 3.50, yb: -0.40, ysh: 0.68, yc: 0.75, w: 0.285, ws: 0.25, wc: 0.19 },
+  { z: 4.10, yb: -0.30, ysh: 0.56, yc: 0.62, w: 0.225, ws: 0.20, wc: 0.15 },
+  { z: 4.60, yb: -0.20, ysh: 0.46, yc: 0.52, w: 0.17, ws: 0.155, wc: 0.115 },
+  { z: 5.00, yb: -0.10, ysh: 0.36, yc: 0.42, w: 0.115, ws: 0.10, wc: 0.075 },
+  { z: 5.12, yb: 0.12, ysh: 0.22, yc: 0.26, w: 0.045, ws: 0.035, wc: 0.025 },
 ];
 for (const s of FUS) if (s.wc === undefined) s.wc = wcDi(s.ws);
 // stazioni intermedie (parametri a metà fra due), solo se `sub` > 1 e non dentro la bolla (lì le stazioni sono già fitte)
-function stazioniFusoliera(sub) {
+function stazioniFusoliera(sub, zf) {
   const tutte = [...COFANO, ...FUS];
+  if (zf) return tutte.filter(s => zf.includes(s.z));
   if (sub <= 1) return tutte;
   const fuori = [];
   for (let i = 0; i < tutte.length; i++) {
@@ -158,11 +166,11 @@ function stazioniFusoliera(sub) {
 }
 
 // ---- l'atlante: dove sta ogni pezzo (pixel). Fusoliera a lunghezza d'arco (200 px/m), ali e coda in pianta (100–120 px/m)
-const AT = 2048, PAD = 4, SCF = 198, SCA = 100, SCT = 120, SCD = 150;
+const AT = 2048, PAD = 4, SCF = 198, SCA = 100, SCT = 105, SCD = 150, TXT = TX + 0.05, DTOP = FY1 + 0.03;
 const TILE = {
   fusR: { x: 0, y: 0, w: 2048, h: 580 }, fusL: { x: 0, y: 580, w: 2048, h: 580 },
   altD: { x: 0, y: 1160, w: 640, h: 352 }, altS: { x: 640, y: 1160, w: 640, h: 352 },
-  derD: { x: 1280, y: 1160, w: 336, h: 216 }, derS: { x: 1616, y: 1160, w: 336, h: 216 },
+  derD: { x: 1280, y: 1160, w: 336, h: 260 }, derS: { x: 1616, y: 1160, w: 336, h: 260 },
   bsD: { x: 0, y: 1512, w: 640, h: 352 }, bsS: { x: 640, y: 1512, w: 640, h: 352 },
   ptD: { x: 1280, y: 1512, w: 272, h: 184 }, ptS: { x: 1552, y: 1512, w: 272, h: 184 },
   pbD: { x: 1280, y: 1696, w: 272, h: 184 }, pbS: { x: 1552, y: 1696, w: 272, h: 184 },
@@ -180,7 +188,7 @@ function costruisci(nome) {
 
   // ---------------- fusoliera (principale): anello per anello, lato destro e sinistro con la loro porzione d'atlante
   const fus = nuova('fusoliera');
-  const stz = stazioniFusoliera(D.sub);
+  const stz = stazioniFusoliera(D.sub, D.zf);
   const mezzi = stz.map(s => mezzoAnello(s, s.z, D.ns));
   const arco = mezzi.map(archi);
   const centro = s => [0, ((s.r !== undefined ? (s.cy || 0) - s.r : s.yb) + (s.r !== undefined ? (s.cy || 0) + s.r : s.yc)) / 2, s.z];
@@ -219,8 +227,8 @@ function costruisci(nome) {
     }
     return p;
   };
-  anelliTondi('labbro', 'fusoliera', [[-4.50, 0.745], [-4.545, 0.725], [-4.58, 0.69], [-4.595, 0.645], [-4.59, 0.60], [-4.56, 0.585], [-4.40, 0.58], [-4.20, 0.575], [-4.15, 0.575], [-4.15, 0.50], [-4.12, 0.40], [-4.10, 0.32]], frontale);
-  anelliTondi('ogiva', 'labbro', [[-4.10, 0.32], [-4.55, 0.31], [-4.75, 0.285], [-4.90, 0.22], [-5.00, 0.14], [-5.08, 0.06], [-5.12, 0.012]], q => uvSw('spinner', (q[2] + 5.12) / 1.0, 0.5));
+  anelliTondi('labbro', 'fusoliera', D.labbro || [[-4.50, 0.765], [-4.545, 0.745], [-4.58, 0.705], [-4.595, 0.645], [-4.59, 0.60], [-4.56, 0.585], [-4.40, 0.58], [-4.20, 0.575], [-4.15, 0.575], [-4.15, 0.50], [-4.12, 0.40], [-4.10, 0.32]], frontale);
+  anelliTondi('ogiva', 'labbro', D.ogiva || [[-4.10, 0.32], [-4.55, 0.31], [-4.75, 0.285], [-4.90, 0.22], [-5.00, 0.14], [-5.08, 0.06], [-5.12, 0.012]], q => uvSw('spinner', (q[2] + 5.12) / 1.0, 0.5));
 
   // ---------------- ali: due lofti per lato (sopra e sotto) con pianta in scala 100 px/m
   const profilo = (xc, t, f) => {   // semi-spessore e curvatura (NACA, chiuso al bordo d'uscita)
@@ -229,14 +237,16 @@ function costruisci(nome) {
     return [yc, yt];
   };
   const NS = D.ala, cosi = Array.from({ length: NS + 1 }, (_, k) => (1 - Math.cos(Math.PI * k / NS)) / 2);
-  const xs = [0.40, 0.80, 1.40, 2.10, 2.80, 3.50, 4.20, 4.90, 5.50, RIT, 6.20, 6.32, 6.41, 6.47, 6.505, SEMI].filter((_, i) => D.sp === 1 || i % 2 === 0 || i > 9);
+  const xs = D.xs || [0.40, 0.62, 0.80, 1.00, 1.22, 1.50, 2.10, 2.80, 3.50, 4.20, 4.90, 5.50, RIT, 6.20, 6.32, 6.41, 6.47, 6.505, SEMI];
   if (xs[xs.length - 1] !== SEMI) xs.push(SEMI);
   const sezioneAla = (x) => {
     const k = x > RIT ? Math.sqrt(Math.max(0, 1 - ((x - RIT) / (SEMI - RIT)) ** 2)) : 1;
-    const le = ZLE(x), c = (ZTE(x) - le), cm = le + 0.4 * c, cc = c * k, z0 = cm - 0.4 * cc;
+    // raccordo alla radice (fillet): da x = 0,62 a 1,3 l'ala si ispessisce e si allarga, così non esce dalla fusoliera come un pezzo infilato
+    const fl = 1 - sm(0.60, 1.30, x), cf = 1 + 0.13 * fl, tf = 1 + 0.38 * fl;
+    const le0 = ZLE(x), c0 = (ZTE(x) - le0), le = le0 - 0.05 * fl * c0, c = c0 * cf, cm = le + 0.4 * c, cc = c * k, z0 = cm - 0.4 * cc;
     const alto = [], basso = [];
     for (const xc of cosi) {
-      const [yc, yt] = profilo(xc, SPESS(x) * k, 1);
+      const [yc, yt] = profilo(xc, SPESS(x) * k * tf, 1);
       alto.push([x, YALA(x) + (yc + yt) * cc, z0 + xc * cc]);
       basso.push([x, YALA(x) + (yc - yt) * cc, z0 + xc * cc]);
     }
@@ -286,15 +296,15 @@ function costruisci(nome) {
   const uvPiano = (q, lato, sup) => {
     const ax = Math.abs(q[0]);
     let T, u;
-    if (sup === 'alt') { T = lato === 'D' ? TILE.ptD : TILE.ptS; u = lato === 'D' ? (ax - 0.1) * SCT : (2.25 - ax) * SCT; }
-    else { T = lato === 'D' ? TILE.pbD : TILE.pbS; u = lato === 'D' ? (2.25 - ax) * SCT : (ax - 0.1) * SCT; }
+    if (sup === 'alt') { T = lato === 'D' ? TILE.ptD : TILE.ptS; u = lato === 'D' ? (ax - 0.1) * SCT : (TXT - ax) * SCT; }
+    else { T = lato === 'D' ? TILE.pbD : TILE.pbS; u = lato === 'D' ? (TXT - ax) * SCT : (ax - 0.1) * SCT; }
     return uvAt(T.x + PAD + 2 + u, T.y + PAD + 2 + (q[2] - 3.5) * SCT);
   };
   const piano = nuova('piano', 'fusoliera');
-  const txs = [0.15, 0.5, 0.9, 1.3, 1.7, 1.95, 2.08, 2.15, 2.19, TX].filter((_, i) => D.sp === 1 || i % 2 === 0 || i > 6);
+  const txs = D.tx || [0.15, 0.5, 0.9, 1.3, 1.7, 2.0, 2.2, 2.34, 2.42, 2.46, TX];
   const sezPiano = x => {
-    const RT = 1.85, k = x > RT ? Math.sqrt(Math.max(0, 1 - ((x - RT) / (TX - RT)) ** 2)) : 1;
-    const le = TZLE(x), c = TZTE(x) - le, cm = le + 0.4 * c, cc = c * k, z0 = cm - 0.4 * cc, t = (0.09 - 0.02 * x / TX) * k;
+    const RT = 2.0, k = x > RT ? Math.sqrt(Math.max(0, 1 - ((x - RT) / (TX - RT)) ** 2)) : 1;
+    const fl = 1 - sm(0.20, 0.75, x), le = TZLE(x) - 0.06 * fl, c = TZTE(x) - le + 0.04 * fl, cm = le + 0.4 * c, cc = c * k, z0 = cm - 0.4 * cc, t = (0.09 - 0.02 * x / TX) * k * (1 + 0.45 * fl);
     const alto = [], basso = [];
     for (const xc of cosi) { const [, yt] = profilo(xc, t, 0); alto.push([x, TY + yt * cc, z0 + xc * cc]); basso.push([x, TY - yt * cc, z0 + xc * cc]); }
     return { alto, basso, c: [x, TY, cm] };
@@ -312,12 +322,12 @@ function costruisci(nome) {
   const uvDeriva = (q, lato) => {
     const T = lato === 'D' ? TILE.derD : TILE.derS;
     const u = lato === 'D' ? (5.12 - q[2]) * SCD : (q[2] - 2.9) * SCD;
-    return uvAt(T.x + PAD + 2 + u, T.y + PAD + 2 + (1.88 - q[1]) * SCD);
+    return uvAt(T.x + PAD + 2 + u, T.y + PAD + 2 + (DTOP - q[1]) * SCD);
   };
-  const fys = [0.45, 0.8, 1.1, 1.35, 1.55, 1.68, 1.76, 1.81, 1.84, FY1].filter((_, i) => D.sp === 1 || i % 2 === 0 || i > 6);
+  const fys = (D.fy || [0, 0.23, 0.42, 0.58, 0.71, 0.79, 0.85, 0.9, 0.95, 0.98, 1]).map(t => FY0 + t * (FY1 - FY0));
   const sezDeriva = y => {
-    const RT = 1.60, k = y > RT ? Math.sqrt(Math.max(0, 1 - ((y - RT) / (FY1 - RT)) ** 2)) : 1;
-    const le = FZLE(y), c = FZTE(y) - le, cm = le + 0.4 * c, cc = c * k, z0 = cm - 0.4 * cc, t = (0.10 - 0.025 * (y - FY0) / (FY1 - FY0)) * k;
+    const RT = FY0 + 0.74 * (FY1 - FY0), k = y > RT ? Math.sqrt(Math.max(0, 1 - ((y - RT) / (FY1 - RT)) ** 2)) : 1;
+    const fl = 1 - sm(0.85, 1.40, y), le = FZLE(y) - 0.10 * fl, c = FZTE(y) - le + 0.03 * fl, cm = le + 0.4 * c, cc = c * k, z0 = cm - 0.4 * cc, t = (0.10 - 0.025 * (y - FY0) / (FY1 - FY0)) * k * (1 + 0.40 * fl);
     const dx = [], sx = [];
     for (const xc of cosi) { const [, yt] = profilo(xc, t, 0); dx.push([yt * cc, y, z0 + xc * cc]); sx.push([-yt * cc, y, z0 + xc * cc]); }
     return { dx, sx, c: [0, y, cm] };
@@ -343,7 +353,7 @@ function costruisci(nome) {
 
   // ---------------- carrello giù (solo nella battaglia): gambe, ruote, portelli
   const carrelloGiu = nome === 'bassa' || nome === 'media';
-  const gambe = carrello(nuova, tubo, carrelloGiu);
+  const gambe = D.lod ? {} : carrello(nuova, tubo, carrelloGiu);   // la copia da lontano non ha gambe (si vedono come puntini)
   if (process.env.CONTA) console.log(nome, parti.map(p => p.nome + ":" + p.i.length / 3).join(" "));
   return { parti, gambe, BOCCHE };
 }
@@ -382,8 +392,8 @@ function carrello(nuova, tubo, giu) {
     out[lato] = { parte: p, perno: [hx, HIP.y, HIP.z] };
   }
   const pc = mk('gambaCoda', 'fusoliera');
-  tubo(pc, [0, CODA.y + 0.05, CODA.z], [0, CODA.y - 0.95, CODA.z + 0.12], 0.045, 0.034, () => uvSw('acciaio'));
-  ruota(pc, [0, CODA.y - 1.08, CODA.z + 0.12], [1, 0, 0], 0.13, 0.08, uvSw('gomma'), uvSw('cerchio'), 10);
+  tubo(pc, [0, CODA.y + 0.05, CODA.z], [0, CODA.y - 1.10, CODA.z + 0.14], 0.045, 0.034, () => uvSw('acciaio'));   // gamba lunga: a terra l'aereo sta quasi in linea di volo, la ruota di coda deve arrivare vicino al suolo
+  ruota(pc, [0, CODA.y - 1.23, CODA.z + 0.14], [1, 0, 0], 0.13, 0.08, uvSw('gomma'), uvSw('cerchio'), 10);
   out.Coda = { parte: pc, perno: [0, CODA.y, CODA.z] };
   return out;
 }
@@ -592,7 +602,7 @@ async function dipingi() {
     if (!dentro) c = mix(c, c, 0);
     // sopra: passerella nera vicino alla fusoliera, bordo d'attacco consumato
     if (sup === 'alt') {
-      if (ax > 0.70 && ax < 1.55 && z > -0.45 && z < 0.80) { c = mix(c, [24, 26, 29], 0.88); ro = 0.85; }
+      if (ax > 0.70 && ax < 1.55 && z > -0.45 && z < 0.80) { c = mix(c, [24, 26, 29], 0.62); ro = 0.8; }
       const le = ZLE(Math.min(SEMI, Math.max(X0, ax)));
       const dl = z - le; if (dl >= 0 && dl < 0.05) c = mix(c, [120, 128, 140], (1 - dl / 0.05) * 0.35 * n2);
     }
@@ -624,8 +634,10 @@ async function dipingi() {
 
   // ---- disegni sopra: pannelli, rivetti, insegne, numeri (SVG alla scala dell'atlante)
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${AT}" height="${AT}" viewBox="0 0 ${AT} ${AT}">`;
-  const linea = (x1, y1, x2, y2, w = 1.1, col = '#05070c', op = 0.55) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`;
-  const riv = (x1, y1, x2, y2, col = '#0a0d14', op = 0.5) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="0.1 4.2" stroke-linecap="round" opacity="${op}"/>`;
+  // la mappa delle altezze per la normal map: solcature (linee dei pannelli) e rivetti (puntini in rilievo)
+  let gv = '', rv = '';
+  const linea = (x1, y1, x2, y2, w = 1.1, col = '#05070c', op = 0.55) => (col !== '#ffffff' ? (w >= 1.0 && op >= 0.35 && Math.hypot(x2 - x1, y2 - y1) > 12 ? (() => { const L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / L * 3.4, ny = (x2 - x1) / L * 3.4; rv += `<line x1="${(x1 + nx).toFixed(1)}" y1="${(y1 + ny).toFixed(1)}" x2="${(x2 + nx).toFixed(1)}" y2="${(y2 + ny).toFixed(1)}" stroke="#fff" stroke-width="2" stroke-dasharray="0.1 5" stroke-linecap="round"/>`; })() : 0, gv += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="${(w + 0.5).toFixed(2)}" opacity="${Math.min(1, op * 2.2).toFixed(2)}"/>`) : '', `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`);
+  const riv = (x1, y1, x2, y2, col = '#0a0d14', op = 0.5) => (rv += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="2.2" stroke-dasharray="0.1 4.2" stroke-linecap="round"/>`, `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="0.1 4.2" stroke-linecap="round" opacity="${op}"/>`);
   // coppia linea + rivetti, e un filo chiaro accanto (bordo del pannello)
   const cucitura = (x1, y1, x2, y2, dx = 1) => linea(x1, y1, x2, y2) + linea(x1 + dx, y1, x2 + dx, y2, 0.8, '#ffffff', 0.10) + riv(x1 + 4 * dx, y1, x2 + 4 * dx, y2);
 
@@ -648,6 +660,7 @@ async function dipingi() {
     svg += linea(U(-4.2), V(-4.2, 0.12), U(-2.6), V(-2.6, 0.12), 1.1, '#05070c', 0.4);
     svg += linea(U(2.0), V(2.0, -0.20), U(4.5), V(4.5, -0.05), 1, '#05070c', 0.35);
     // presa dell'olio sul fianco del cofano e portello di servizio
+    gv += `<rect x="${Math.min(U(-3.9), U(-3.3)).toFixed(1)}" y="${V(-3.6, -0.18).toFixed(1)}" width="${(0.6 * SCF).toFixed(1)}" height="${(0.22 * SCF).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.8" opacity="0.9"/>`;
     svg += `<rect x="${Math.min(U(-3.9), U(-3.3)).toFixed(1)}" y="${V(-3.6, -0.18).toFixed(1)}" width="${(0.6 * SCF).toFixed(1)}" height="${(0.22 * SCF).toFixed(1)}" fill="none" stroke="#05070c" stroke-width="1.1" opacity="0.5"/>`;
     // il pannello del radiatore dell'olio: nero (presa d'aria) sotto il cofano
     svg += `<ellipse cx="${U(-3.35).toFixed(1)}" cy="${V(-3.35, -0.72).toFixed(1)}" rx="${(0.25 * SCF).toFixed(1)}" ry="${(0.07 * SCF).toFixed(1)}" fill="#0a0b0e" opacity="0.8"/>`;
@@ -691,6 +704,7 @@ async function dipingi() {
     seg(3.45, frac(3.45, 0.30), 6.0, frac(6.0, 0.30), 0.9, '#04060a', 0.32);
     // ali sopra: tappi dei serbatoi, vani dei cannoni (3 sportelli con la fascia rossa), luce di via
     if (sup === 'alt') {
+      for (const x of [3.05, 3.50, 3.95]) gv += `<rect x="${X(x) - 0.14 * SCA}" y="${Z(ZLE(x) + 0.06)}" width="${0.28 * SCA}" height="${0.34 * SCA}" fill="none" stroke="#fff" stroke-width="1.8" opacity="0.9"/>`;
       for (const x of [3.05, 3.50, 3.95]) svg += `<rect x="${X(x) - 0.14 * SCA}" y="${Z(ZLE(x) + 0.06)}" width="${0.28 * SCA}" height="${0.34 * SCA}" fill="none" stroke="#04060a" stroke-width="1" opacity="0.45"/>`;
       svg += `<circle cx="${X(1.55)}" cy="${Z(-0.4)}" r="${0.10 * SCA}" fill="#10131a" opacity="0.75"/><circle cx="${X(1.55)}" cy="${Z(-0.4)}" r="${0.065 * SCA}" fill="#7a808a" opacity="0.6"/>`;
       svg += `<circle cx="${X(6.30)}" cy="${Z(ZLE(6.30) + 0.25)}" r="3.2" fill="${lato === 'S' ? '#d63a3a' : '#3fbf6a'}" opacity="0.9"/>`;
@@ -698,7 +712,8 @@ async function dipingi() {
       if (lato === 'S') svg += insegna(X(4.40), Z(-0.62), 1.02 * SCA);
     } else {
       // sotto: il pozzetto del carrello (scuro, color interno) e l'insegna sulla ala destra
-      svg += `<rect x="${Math.min(X(1.15), X(2.45))}" y="${Z(-1.45)}" width="${1.3 * SCA}" height="${1.75 * SCA}" fill="#3a3e44" opacity="0.92"/>`
+      gv += `<rect x="${Math.min(X(1.15), X(2.45))}" y="${Z(-1.45)}" width="${1.3 * SCA}" height="${1.75 * SCA}" fill="none" stroke="#fff" stroke-width="3" opacity="1"/>`;
+      svg += `<rect x="${Math.min(X(1.15), X(2.45))}" y="${Z(-1.45)}" width="${1.3 * SCA}" height="${1.75 * SCA}" fill="#767a50" opacity="0.95"/>`
         + `<rect x="${Math.min(X(1.15), X(2.45)) + 4}" y="${Z(-1.45) + 4}" width="${1.3 * SCA - 8}" height="${1.75 * SCA - 8}" fill="none" stroke="#14161a" stroke-width="1.6" opacity="0.8"/>`;
       for (let k = 0; k < 5; k++) svg += linea(Math.min(X(1.15), X(2.45)) + 4, Z(-1.2) + k * 0.28 * SCA, Math.min(X(1.15), X(2.45)) + 1.3 * SCA - 4, Z(-1.2) + k * 0.28 * SCA, 1, '#101216', 0.6);
       // la presa dell'olio alla radice (bordo d'attacco): due bocche nere
@@ -706,12 +721,13 @@ async function dipingi() {
       if (lato === 'D') svg += insegna(X(4.40), Z(-0.62), 1.02 * SCA);
     }
     // le prese d'aria alla radice dell'ala (sopra, sul bordo d'attacco)
+    gv += `<ellipse cx="${X(0.85)}" cy="${Z(ZLE(0.85) + 0.07)}" rx="${0.13 * SCA}" ry="${0.05 * SCA}" fill="none" stroke="#fff" stroke-width="2" opacity="0.9"/>`;
     svg += `<ellipse cx="${X(0.85)}" cy="${Z(ZLE(0.85) + 0.07)}" rx="${0.13 * SCA}" ry="${0.05 * SCA}" fill="#07080b" opacity="${sup === 'alt' ? 0.7 : 0.8}"/>`;
   }
   // piano e deriva: cerniere degli equilibratori e del timone, nervature
   for (const lato of ['D', 'S']) for (const sup of ['pt', 'pb']) {
     const T = TILE[sup + lato];
-    const X = ax => lato === 'D' ? (sup === 'pt' ? T.x + PAD + 2 + (ax - 0.1) * SCT : T.x + PAD + 2 + (2.25 - ax) * SCT) : (sup === 'pt' ? T.x + PAD + 2 + (2.25 - ax) * SCT : T.x + PAD + 2 + (ax - 0.1) * SCT);
+    const X = ax => lato === 'D' ? (sup === 'pt' ? T.x + PAD + 2 + (ax - 0.1) * SCT : T.x + PAD + 2 + (TXT - ax) * SCT) : (sup === 'pt' ? T.x + PAD + 2 + (TXT - ax) * SCT : T.x + PAD + 2 + (ax - 0.1) * SCT);
     const Z = z => T.y + PAD + 2 + (z - 3.5) * SCT;
     const f = (ax, p) => TZLE(ax) + p * (TZTE(ax) - TZLE(ax));
     svg += linea(X(0.2), Z(f(0.2, 0.62)), X(2.15), Z(f(2.15, 0.62)), 1.2, '#04060a', 0.6);
@@ -721,15 +737,28 @@ async function dipingi() {
   for (const lato of ['D', 'S']) {
     const T = TILE['der' + lato];
     const X = z => lato === 'D' ? T.x + PAD + 2 + (5.12 - z) * SCD : T.x + PAD + 2 + (z - 2.9) * SCD;
-    const Y = y => T.y + PAD + 2 + (1.88 - y) * SCD;
+    const Y = y => T.y + PAD + 2 + (DTOP - y) * SCD;
     // timone: cerniera al 68% della corda; nervature; bordo d'attacco dorsale
     svg += linea(X(FZLE(0.45) + 0.68 * (FZTE(0.45) - FZLE(0.45))), Y(0.45), X(FZLE(1.8) + 0.68 * (FZTE(1.8) - FZLE(1.8))), Y(1.8), 1.3, '#04060a', 0.6);
-    for (let y = 0.55; y < 1.8; y += 0.18) svg += linea(X(FZLE(y) + 0.68 * (FZTE(y) - FZLE(y))), Y(y), X(FZTE(y) - 0.01), Y(y), 0.8, '#000', 0.2);
+    for (let y = 0.55; y < FY1 - 0.2; y += 0.18) svg += linea(X(FZLE(y) + 0.68 * (FZTE(y) - FZLE(y))), Y(y), X(FZTE(y) - 0.01), Y(y), 0.8, '#000', 0.2);
     svg += linea(X(3.9), Y(0.55), X(4.15), Y(1.5), 0.8, '#04060a', 0.3);
     svg += cifre('70143', lato === 'D' ? X(4.65) : X(3.95), Y(1.28), 0.12 * SCD, '#07090e', 0.8);
     svg += `<rect x="${X(lato === 'D' ? 4.75 : 4.05)}" y="${Y(0.95)}" width="${0.55 * SCD}" height="${0.1 * SCD}" fill="#eceff2" opacity="0.82"/>`;
   }
   svg += '</svg>';
+  const rasterBN = async fr => (await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${AT}" height="${AT}" viewBox="0 0 ${AT} ${AT}"><rect width="${AT}" height="${AT}" fill="#000"/>${fr}</svg>`), { density: 72 }).greyscale().blur(0.7).raw().toBuffer());
+  const mG = await rasterBN(gv), mR = await rasterBN(rv);
+  // altezza = rivetti in rilievo − solcature + una grana finissima di lamiera; poi le normali per differenze finite (convenzione glTF, +Y verso l'alto dell'immagine)
+  const H = new Float32Array(AT * AT);
+  for (let y = 0; y < AT; y++) for (let x = 0; x < AT; x++) H[y * AT + x] = 0.85 * mR[y * AT + x] / 255 - 1.5 * mG[y * AT + x] / 255 + 0.10 * (fbm(x * 0.12, y * 0.12, 61) - 0.5);
+  const nm = new Uint8ClampedArray(AT * AT * 3), FORZA = 2.2;
+  for (let y = 0; y < AT; y++) for (let x = 0; x < AT; x++) {
+    const xa = Math.max(0, x - 1), xb = Math.min(AT - 1, x + 1), ya = Math.max(0, y - 1), yb = Math.min(AT - 1, y + 1);
+    const dx = (H[y * AT + xb] - H[y * AT + xa]) * FORZA, dy = (H[yb * AT + x] - H[ya * AT + x]) * FORZA, l = Math.hypot(dx, dy, 1), i = (y * AT + x) * 3;
+    nm[i] = 128 + 127 * (-dx / l); nm[i + 1] = 128 + 127 * (dy / l); nm[i + 2] = 128 + 127 * (1 / l);
+  }
+  const normaleJpg = await sharp(Buffer.from(nm.buffer), { raw: { width: AT, height: AT, channels: 3 } }).jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer();
+  if (OPZ['foto-normale']) await sharp(Buffer.from(nm.buffer), { raw: { width: AT, height: AT, channels: 3 } }).png().toFile(OPZ['foto-normale']);
   const sv = await sharp(Buffer.from(svg), { density: 72 }).png().toBuffer();
   const base = await sharp(Buffer.from(buf.buffer), { raw: { width: AT, height: AT, channels: 4 } }).composite([{ input: sv }]).removeAlpha().toColourspace('srgb').raw().toBuffer();
   // una passata di invecchiamento: grana fine su tutto (sporco, polvere) e un po' di striature in direzione del volo
@@ -747,7 +776,7 @@ async function dipingi() {
   const colJpg = await colore.toBuffer();
   const piccola = await sharp(Buffer.from(fin.buffer), { raw: { width: AT, height: AT, channels: 3 } }).resize(1024, 1024, { kernel: 'lanczos3' }).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
   if (OPZ['foto-atlante']) await sharp(Buffer.from(fin.buffer), { raw: { width: AT, height: AT, channels: 3 } }).png().toFile(OPZ['foto-atlante']);
-  return { colJpg, mrFull, piccola };
+  return { colJpg, mrFull, piccola, normaleJpg };
 }
 
 // ============================================================ uscita
@@ -766,8 +795,8 @@ const gG = unisci(A.parti, { senza: ['gambaDestra', 'gambaSinistra', 'gambaCoda'
 {
   const t = scriviGlb(join(USCITA, 'giocatore-f6f.glb'), {
     mesh: [{ nome: 'f6f', geom: gG, materiale: 0 }],
-    materiali: [{ name: 'f6f', doubleSided: true, pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicRoughnessTexture: { index: 1 }, roughnessFactor: 1, metallicFactor: 1 } }],
-    immagini: [{ nome: 'atlante', mime: 'image/jpeg', buf: tex.colJpg }, { nome: 'rugosita', mime: 'image/jpeg', buf: tex.mrFull }],
+    materiali: [{ name: 'f6f', doubleSided: true, normalTexture: { index: 2, scale: 1 }, pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicRoughnessTexture: { index: 1 }, roughnessFactor: 1, metallicFactor: 1 } }],
+    immagini: [{ nome: 'atlante', mime: 'image/jpeg', buf: tex.colJpg }, { nome: 'rugosita', mime: 'image/jpeg', buf: tex.mrFull }, { nome: 'normale', mime: 'image/jpeg', buf: tex.normaleJpg }],
     nodi: [{ mesh: 0, name: 'F6F' }], scena: [0],
   });
   console.log(`giocatore-f6f.glb  ${tri(gG)} triangoli, ${(t / 1024).toFixed(0)} KB`, JSON.stringify(misure(gG)));
