@@ -98,6 +98,16 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok("spruzzi: collegati in gioco.js (lampo 'impatto' e proiettili sfiorati)", /case 'impatto':/.test(g) && /spruzzi\.spruzzo/.test(g) && /spruzzi\.schiocco/.test(g));
 }
 
+// 7c. ARIA (17/12): turbolenza, stanza di cabina, onda d'urto in audio/aria.js: solo rumore filtrato, nessun oscillatore (niente fischi).
+//     Misurato con `prova-audio.mjs --pagina=aria` (buffet in picchiata e alti g +1,5 dB sul volo livellato, picchi del mix < -7,8 dBFS).
+{
+  const ar = leggi('src/audio/aria.js'), g = leggi('src/audio/gioco.js');
+  ok('aria: nessun oscillatore (rumore filtrato, mai toni)', !/createOscillator\(/.test(ar));
+  ok('aria: buffet, stanza e onda collegati in gioco.js', /ariaFx\?\.buffet/.test(g) && /ariaFx\?\.stanza/.test(g) && /ariaFx\?\.onda/.test(g));
+  const k = /cupo\.g\.gain\.setTargetAtTime\(([\d.]+) \*/.exec(ar), m = /medio\.g\.gain\.setTargetAtTime\(([\d.]+) \*/.exec(ar);
+  ok('aria: volume del buffet ≤ 0,2 (cupo) e ≤ 0,12 (medio)', !!k && !!m && +k[1] <= 0.2 && +m[1] <= 0.12);
+}
+
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 {
   const a = leggi('src/apertura/apertura.js');

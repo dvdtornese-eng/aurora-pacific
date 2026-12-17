@@ -43,6 +43,7 @@ import { cielo as cieloDi } from '../sim/sole.js';
 import { creaPonte } from './ponte.js';
 import { creaCannoni } from './cannoni.js';
 import { creaSpruzzi } from './spruzzi.js';
+import { creaAria } from './aria.js';
 import { creaAvviamento, DURATA_AVVIO } from './avviamento.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
@@ -156,7 +157,7 @@ export function creaAudioGioco(suoni) {
   let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1, dipVoce = null, uscitaRadio = null, dipFino = 0;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, spruzzi = null, avvia = null, avvio = null, avvioFino = 0, accesoPrec = false, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
+  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, spruzzi = null, ariaFx = null, avvia = null, avvio = null, avvioFino = 0, accesoPrec = false, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -266,7 +267,7 @@ export function creaAudioGioco(suoni) {
     impatti = creaImpatti(ctx, mix);   // (16/12) colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori
     anelli.carlinga = anello(buf.vento, ciclo('vento'), fuori, 150); anelli.carlinga.lp.frequency.value = 700; anelli.carlinga.src.playbackRate.value = 0.55;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
-    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso); spruzzi = creaSpruzzi(ctx, peso); avvia = creaAvviamento(ctx, mix);
+    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso); spruzzi = creaSpruzzi(ctx, peso); ariaFx = creaAria(ctx, mix, caldo); avvia = creaAvviamento(ctx, mix);
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) {
       const o = ctx.createOscillator(); o.frequency.value = 6;
       const g = ctx.createGain(); g.gain.value = 0;
@@ -455,6 +456,7 @@ export function creaAudioGioco(suoni) {
     peso.tonfo(q, { f0: 66 + Math.random() * 14, f1: 24, dur: 0.55 + 0.35 * taglia, g: Math.min(0.75, 0.55 * a), pan: pan * 0.3, eco: 0.2 });
     peso.schiocco(q, { f: 1400 + Math.random() * 900, dur: 0.05, g: Math.min(0.3, 0.3 * a), pan });
     peso.detriti(q + 0.06, { dur: 1.0 + 0.5 * taglia, g: Math.min(0.32, 0.26 * a * (tipo === 'mare' ? 0.6 : 1)), pan, rate: 0.85 + Math.random() * 0.3, lp: Math.min(4500, filtroAria(d) * 0.8), eco: 0.3 });
+    if (d < 700 * taglia) ariaFx?.onda(q, { forza: Math.min(1.5, 1.4 * att(d, ref * 0.6) * taglia), pan });   // (17/12) l'onda d'urto: pressione, soffio e rimbalzo sul mare
     if (taglia >= 1.3) peso.tonfo(q + 0.14 + Math.random() * 0.12, { f0: 52, f1: 22, dur: 0.7, g: Math.min(0.6, 0.35 * a), pan: pan * 0.3, eco: 0.25 });   // il secondo scoppio (munizioni, serbatoi)
   }
   // un pezzo intero del trailer (CAMPIONI) o della banca (BANCA[foglio].voci[nome])
@@ -936,6 +938,9 @@ export function creaAudioGioco(suoni) {
     const ond = 0.5 * Math.sin(adesso * 0.55) + 0.3 * Math.sin(adesso * 1.37 + 1.3) + 0.2 * Math.sin(adesso * 2.9 + 4.1);
     const raff = 1 + forzaVento * Math.max(0, ond + 0.25) * 1.6;
     porta(Mo.vento.g.gain, G.vento * (fondo + aria) * raff * (L.cabina ? 0.7 : 1) * (acceso ? 1 : 0), 0.2);
+    // (17/12) la turbolenza e la stanza di cabina (audio/aria.js): rumore, mai toni
+    ariaFx?.buffet({ vel: partita.vel, giu, g: gCarico, salute: partita.salute ?? 100, cabina: L.cabina, acceso: acceso && !aTerra });
+    ariaFx?.stanza(L.cabina && acceso);
     // le gomme sulla pista (anche con le ruote che toccano appena: hR sotto 2 cm)
     if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt, sulPonte(partita)); else terra.zitto();
     porta(Mo.vento.src.playbackRate, (0.8 + 0.45 * aria) * (1 + 0.08 * forzaVento * ond), 0.2);
