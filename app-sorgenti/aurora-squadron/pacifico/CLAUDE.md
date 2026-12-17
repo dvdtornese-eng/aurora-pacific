@@ -17,6 +17,7 @@ Otto agenti fissi in `.claude/agents/` (Icaro volo, Marte combattimento, Atlante
 - Scie dalle ali: solo con manovre che le giustificano (giocatore e nemici), mai sempre.
 - Gregari: sempre un po' più avanti del giocatore e visibili; devono eseguire gli ordini e mostrarlo (frecce/indicatori). Indicatori e frecce a schermo proiettati in profondità davanti all'aereo, mai in primo piano a coprirlo. Addestramento breve (1-2 minuti).
 - Rifornimento e munizioni cambiano con la difficoltà. Navi che si attraversano: vietato, con controllo automatico. Audio: molto da migliorare (modellare, campionare, mixare). La giocabilità si rifinisce DOPO aver stabilizzato la grafica.
+- Mondo 3D (17/12, regole 110): portaerei americana = scafo anni '40 specchiato (niente supercarrier moderni, mai F-35); erba max 1,3 m × 2 m e solo a terra, mai su navi o in mare (`senzaNave`); scena bianca = nebbia «latte», foschia e alone del sole ridotti, mai oltre il bianco. Controlli: `strumenti/prova-mondo3d.mjs` (nella build) e `foto-mondo-browser.mjs SOLO=contrasto`. Qualità media/alta non si vedono nel cloud (SwiftShader): [DA VERIFICARE] sul Mac.
 - Portabilità: spostare la cartella non deve cambiare il gioco (controllo automatico nella build).
 
 ## Mappa

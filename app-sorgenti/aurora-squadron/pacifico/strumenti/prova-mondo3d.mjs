@@ -81,6 +81,11 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
     ok(`${f}: usa ALONE_SOLE e TETTO_ALONE`, /ALONE_SOLE\.largo/.test(t) && /TETTO_ALONE/.test(t));
     ok(`${f}: nessun alone scritto a mano (0,18 / 0,35)`, !/pow\(s, e?[0-9.]+\)\s*\*\s*0\.18/.test(t) && !/\*\s*0\.35\s*[+)]/.test(t.split('\n').filter(r => /pow\(s, (e2|90\.0)\)/.test(r)).join('\n')));
   }
+  const sc = leggi('src/scena.js'), ld = /LATTE_DENS = ([\d.]+)/.exec(sc), lm = /LATTE_MESCOLA = ([\d.]+)/.exec(sc);
+  ok(`nebbia «latte» in nuvola: densità ${ld && ld[1]} ≤ 0,0025 (prima 0,004: bianco totale a 1200 m)`, !!ld && +ld[1] <= 0.0025);
+  ok(`nebbia «latte» in nuvola: mescola ${lm && lm[1]} ≤ 0,6 (prima 0,8)`, !!lm && +lm[1] <= 0.6);
+  const df = /DENS_FOSCHIA = ([\d.]+)/.exec(leggi('src/grafica/meteo.js'));
+  ok(`foschia: densità × ${df && df[1]} ≤ 0,85 (prima 1: scena sbiadita)`, !!df && +df[1] <= 0.85);
   const sch = leggi('src/grafica/schermo.js');
   const soglia = /luminanceThreshold:\s*([\d.]+)/.exec(sch);
   ok(`bagliore: la soglia (${soglia && soglia[1]}) sta almeno al bianco`, !!soglia && +soglia[1] >= 1.0);

@@ -77,7 +77,17 @@ const B = await p.evaluate(() => {
 });
 console.log(JSON.stringify(B));
 const ferma = (pos, mira, fov = 55) => p.evaluate(a => window.__scena.cinepresa(a), { pos, mira, fov });
-const scatta = async (n, pos, mira, fov) => { await ferma(pos, mira, fov); await p.waitForTimeout(2200); await p.screenshot({ path: `${OUT}/${PRE}-${n}.png` }); console.log('foto', n); };
+// luminosità, contrasto e colore del terzo centrale basso dell'immagine (mare/isole), 0..1
+const misura = async buf => p.evaluate(async b64 => {
+  const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob()), c = new OffscreenCanvas(im.width, im.height), x = c.getContext('2d');
+  x.drawImage(im, 0, 0); const w = im.width, h = im.height, d = x.getImageData(w * 0.2, h * 0.55, w * 0.6, h * 0.4).data;
+  let n = 0, s = 0, s2 = 0, sat = 0, bianchi = 0;
+  for (let i = 0; i < d.length; i += 16) { const r = d[i] / 255, g = d[i + 1] / 255, bl = d[i + 2] / 255, y = 0.2126 * r + 0.7152 * g + 0.0722 * bl, mx = Math.max(r, g, bl), mn = Math.min(r, g, bl);
+    n++; s += y; s2 += y * y; sat += mx ? (mx - mn) / mx : 0; if (y > 0.92) bianchi++; }
+  const m = s / n; return { luma: m, dev: Math.sqrt(Math.max(0, s2 / n - m * m)), sat: sat / n, bianchi: bianchi / n };
+}, buf.toString('base64'));
+const MISURE = {};
+const scatta = async (n, pos, mira, fov) => { await ferma(pos, mira, fov); await p.waitForTimeout(2200); const buf = await p.screenshot({ path: `${OUT}/${PRE}-${n}.png` }); MISURE[n] = await misura(buf); console.log('foto', n, JSON.stringify(MISURE[n])); };
 const solo = process.env.SOLO ? process.env.SOLO.split(',') : null, vuole = k => !solo || solo.includes(k);
 // ---- navi: una per tipo, di fianco (a 1,1 volte la lunghezza) e da vicino sul ponte
 const navi = await p.evaluate(() => window.__volo.partita().navi.map((n, i) => [i, n.tipo, n.squadra, n.x, n.z, n.fx, n.fz]));
@@ -115,5 +125,14 @@ if (vuole('sole')) {   // contro il sole basso del mattino (screenshot di Davide
   for (const gi of [2, 8, 16]) { const dx = Math.sin(az), dz = -Math.cos(az), pt = gi * Math.PI / 180;
     await scatta('sole-giu' + gi, A, [A[0] + dx * 3000, A[1] - Math.tan(pt) * 3000, A[2] + dz * 3000], 60); }
   await p.waitForTimeout(500);
+}
+if (vuole('contrasto')) {   // CONTROLLO (17/12, scena sbiadita): da 1200 m, di mattina, il mare non deve essere un velo bianco
+  const A = [-700, 1200, -700], az = 110 * Math.PI / 180;
+  for (const gi of [8, 16]) { const dx = Math.sin(az), dz = -Math.cos(az), pt = gi * Math.PI / 180;
+    await scatta('contrasto-giu' + gi, A, [A[0] + dx * 3000, A[1] - Math.tan(pt) * 3000, A[2] + dz * 3000], 60);
+    const m = MISURE['contrasto-giu' + gi];
+    ok(`contrasto giù ${gi}°: luminosità ≤ 0,72`, m.luma <= 0.72, m.luma.toFixed(2));
+    ok(`contrasto giù ${gi}°: dev. standard ≥ 0,08`, m.dev >= 0.08, m.dev.toFixed(3));
+    ok(`contrasto giù ${gi}°: pixel quasi bianchi ≤ 8%`, m.bianchi <= 0.08, (m.bianchi * 100).toFixed(1) + '%'); }
 }
 await b.close(); process.exit(errori ? 1 : 0);

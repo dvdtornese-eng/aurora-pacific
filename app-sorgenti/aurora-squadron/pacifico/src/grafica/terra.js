@@ -100,12 +100,12 @@ function materialeSuolo(dettaglio) {
       .replace('#include <common>', '#include <common>\nattribute vec4 tipo; attribute vec4 monte; varying vec4 vTipo, vMonte; varying vec3 vPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTipo = tipo; vMonte = monte; vPos = position;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D dettaglio; uniform vec4 media; varying vec4 vTipo, vMonte; varying vec3 vPos;
+      .replace('#include <common>', `#include <common>\nuniform sampler2D dettaglio; uniform vec4 media; varying vec4 vTipo, vMonte; varying vec3 vPos;
         float hashM(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float rumoreM(vec2 p) {
           vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(hashM(i), hashM(i + vec2(1.0, 0.0)), f.x), mix(hashM(i + vec2(0.0, 1.0)), hashM(i + vec2(1.0, 1.0)), f.x), f.y);
-        }')
+        }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // sotto il pelo dell'acqua il suolo non si disegna: il fondo lo mostra il mare. Così la costa è tagliata
         // esattamente a quota zero, senza scalini, anche dove la profondità dello schermo è poco precisa (telefoni)

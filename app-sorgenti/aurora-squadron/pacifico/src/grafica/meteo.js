@@ -303,6 +303,7 @@ export function creaMeteo(pezzi) {
   const tela = creaTela(pezzi.vetro);
   const lampoDom = pezzi.lampo;
   const nebbiaBase = comuni.nebbiaDens.value;
+  const DENS_FOSCHIA = 0.78;   // (17/12) scena sbiadita a 1200–1500 m: 22% di nebbia in meno, la distanza resta ma i colori reggono
 
   // colori di lavoro (niente oggetti nuovi a ogni fotogramma)
   const k = { zenit: new THREE.Color(), cielo: new THREE.Color(), foschia: new THREE.Color(), sole: new THREE.Color(), a: new THREE.Color(), b: new THREE.Color() };
@@ -449,7 +450,7 @@ export function creaMeteo(pezzi) {
     mareMat.uniforms.colProfondo.value.copy(TEMPI[i].mare).lerp(TEMPI[i + 1].mare, f).multiplyScalar(1 - 0.75 * B);
     // anche la laguna si spegne sotto il cielo grigio
     mareMat.uniforms.colSabbia.value.copy(sabbia).lerp(sabbiaGrigia, liscio(0, 3, L) * 0.7).multiplyScalar(lum);
-    const dens = nebbiaBase * misto(L, 'foschia') * (prog.foschia || 1);
+    const dens = nebbiaBase * DENS_FOSCHIA * misto(L, 'foschia') * (prog.foschia || 1);
     comuni.nebbiaDens.value = dens; scena.fog.density = dens;
     for (const m of nuvoleMat) {
       if (m.uniforms.lampi) m.uniforms.lampi.value.set(lampoX, 700, lampoZ, guizzo);   // il bagliore interno delle nuvole vicine al fulmine

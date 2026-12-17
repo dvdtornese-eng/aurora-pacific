@@ -182,7 +182,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 26000);
 
   // luci: sole del mattino e luce diffusa del cielo
-  const BAGLIORE = new THREE.Color('#ff9a45'), puntoCaldo = new THREE.Vector3(), LATTE = new THREE.Color('#d9dde2');
+  const BAGLIORE = new THREE.Color('#ff9a45'), puntoCaldo = new THREE.Vector3(), LATTE = new THREE.Color('#d9dde2'), LATTE_DENS = 0.0022, LATTE_MESCOLA = 0.55;   // (17/12) era 0.004 e 0.8: a 1200 m, a livello delle cime, tutto il mondo diventava bianco
   const luceCielo = new THREE.HemisphereLight('#dcecf7', '#8a8a6a', 1.25);
   scena.add(luceCielo);
   const sole = new THREE.DirectionalLight(COL.sole, 2.6);
@@ -1404,8 +1404,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       // (16/12) dentro la nuvola anche il mondo si fa latte: la nebbia si infittisce e vira al bianco-grigio (il meteo la
       // riscrive a ogni fotogramma, quindi si somma qui e non si accumula). Il mare e le isole sotto spariscono nel bianco
       if (nebbiaNube > 0.02) {
-        scena.fog.density = comuni.nebbiaDens.value = scena.fog.density + nebbiaNube * 0.004;
-        scena.fog.color.lerp(LATTE, nebbiaNube * 0.8); foschia.lerp(LATTE, nebbiaNube * 0.8);
+        scena.fog.density = comuni.nebbiaDens.value = scena.fog.density + nebbiaNube * LATTE_DENS;
+        scena.fog.color.lerp(LATTE, nebbiaNube * LATTE_MESCOLA); foschia.lerp(LATTE, nebbiaNube * LATTE_MESCOLA);
       }
     }
 
