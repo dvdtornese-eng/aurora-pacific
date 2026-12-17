@@ -1104,6 +1104,7 @@ export function creaAudioGioco(suoni) {
     return { pan: lim((ux * L.rx + uy * L.ry + uz * L.rz) * 1.1, -1, 1), dietro: lim(-(ux * L.fx + uy * L.fy + uz * L.fz), 0, 1) };
   }
   // (16/12) la struttura che si lamenta ad alti g (carico = accelerazione propria / 9,8, dalla velocità del giocatore) e la sirena dei tuffatori nemici
+  const SIRENA_MODELLI = new Set(['d3a', 'sbd']);
   function strutturaESirena(partita, acceso, dt) {
     if (!impatti) return;
     const dir = partita.dir || [0, 0, -1], v = partita.vel || 0, vx = dir[0] * v, vy = dir[1] * v, vz = dir[2] * v;
@@ -1116,6 +1117,9 @@ export function creaAudioGioco(suoni) {
     let tf = null, dt2 = 3500;
     for (const a of partita.stormo || []) {
       if (!a.vivo || a.squadra === 1 || !a.picchia || (a.fy ?? 0) > -0.25) continue;
+      // (17/12) la sirena è dei bombardieri in picchiata (D3A, SBD), non dei caccia: a ogni inizio volo gli Zero che scendono dal sole
+      // accendevano un tono fisso a 690 Hz che si sentiva come un fischio di Larsen su tutto il volo
+      if (!SIRENA_MODELLI.has(MODELLI_BATTAGLIA[a.m])) continue;
       const d = Math.hypot(a.x - L.x, a.y - L.y, a.z - L.z); if (d < dt2) { dt2 = d; tf = a; }
     }
     if (!tf) { impatti.sirena({ attiva: false }); return; }

@@ -39,7 +39,7 @@ export function creaFirma(ctx, uscita, tipo, molti = 1) {
     // le pale: un battito cupo
     const pa = ctx.createOscillator(); pa.type = 'triangle'; const gp = ctx.createGain(); gp.gain.value = 0.42 * (S.pg ?? 1) / Math.sqrt(n); pa.connect(gp); gp.connect(out);
     let sib = null;
-    if (S.sibilo) { sib = ctx.createOscillator(); sib.type = 'sine'; const gb = ctx.createGain(); gb.gain.value = 0.035 * S.sibilo / Math.sqrt(n); sib.connect(gb); gb.connect(out); sib.start(); }
+    if (S.sibilo) { sib = ctx.createOscillator(); sib.type = 'sine'; const gb = ctx.createGain(); gb.gain.value = 0.012 * S.sibilo / Math.sqrt(n); sib.connect(gb); gb.connect(out); sib.start(); }
     // sub-ottava (i radiali grandi) e aria (i motori leggeri e alti)
     let su = null, lu = null;
     if (S.sub) { su = ctx.createOscillator(); su.type = 'sine'; const g = ctx.createGain(); g.gain.value = S.sub * 0.4 / Math.sqrt(n); su.connect(g); g.connect(out); su.start(); }

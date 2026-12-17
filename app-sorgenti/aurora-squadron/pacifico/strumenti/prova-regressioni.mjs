@@ -75,5 +75,17 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   }
 }
 
+// 7. FISCHIO TIPO LARSEN (17/12: «in volo ovunque va in Larsen»): la sirena dei tuffatori era un tono fisso a 690 Hz (e 1380, 2070) acceso
+//    dagli Zero in picchiata a ogni inizio volo, e il sibilo del Merlin una sinusoide a volume 0,035. Misurato nel gioco vero: lo spettro
+//    in volo non deve più avere picchi stretti a 690 Hz. Qui il controllo sul codice: sirena solo per D3A/SBD, ululato, volume basso.
+{
+  const g = leggi('src/audio/gioco.js'), im = leggi('src/audio/impatti.js'), mf = leggi('src/audio/motori-firma.js');
+  ok('sirena: solo bombardieri in picchiata (d3a, sbd)', /SIRENA_MODELLI = new Set\(\['d3a', 'sbd'\]\)/.test(g) && /SIRENA_MODELLI\.has\(MODELLI_BATTAGLIA\[a\.m\]\)/.test(g));
+  ok('sirena: il tono ulula (non fisso)', /Math\.sin\(ctx\.currentTime \* 5\.5\)/.test(im));
+  const vol = /attiva \? ([\d.]+) \* volume/.exec(im), sib = /gb\.gain\.value = ([\d.]+) \* S\.sibilo/.exec(mf);
+  ok('sirena: volume ≤ 0,3', !!vol && +vol[1] <= 0.3, vol ? vol[1] : '');
+  ok('sibilo del motore: volume ≤ 0,015', !!sib && +sib[1] <= 0.015, sib ? sib[1] : '');
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

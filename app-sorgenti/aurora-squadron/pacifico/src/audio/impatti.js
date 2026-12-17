@@ -82,10 +82,11 @@ export function creaImpatti(ctx, uscita) {
     },
     // un tuffatore nemico: vel m/s, dop = rapporto di Doppler (0,85..1,2), pan, volume 0..1 (att), aria = filtro; attiva=false la spegne
     sirena({ attiva = false, vel = 80, dop = 1, pan = 0, volume = 0, aria = 8000 } = {}) {
-      const f = (420 + 3.4 * vel) * dop;
+      // (17/12) un ululato (il tono sale e scende), non un tono fisso; più basso di prima
+      const f = (420 + 3.4 * vel) * dop * (1 + 0.07 * Math.sin(ctx.currentTime * 5.5));
       for (const o of si) porta(o.frequency, f, 0.15);
       porta(siF.frequency, f * 1.6, 0.2);
-      porta(siG.gain, attiva ? 0.5 * volume : 0, 0.25);
+      porta(siG.gain, attiva ? 0.3 * volume : 0, 0.25);
       porta(siL.frequency, aria, 0.15);
       if (siP) porta(siP.pan, pan, 0.1);
     },
