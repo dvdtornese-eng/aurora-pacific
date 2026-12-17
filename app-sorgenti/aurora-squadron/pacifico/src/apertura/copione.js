@@ -184,11 +184,14 @@ export const TRAILER = {
         g2: { ruolo: 'gregario', modello: 'f6f', id: 2, chiavi: [[0, -520, -40, 15], [3.1, -88, -38, 12]] },
       },
       camera(t, A, o) {
-        o.pos = A.fermo(0, 0, 3);
+        // (17/12, Davide: «gli aerei sembrano immobili») la camera non sta inchiodata: scivola di lato (−7 m) e sale un poco
+        // mentre l'aereo arriva, così lo sfondo scorre (parallasse) e le righe del vento crescono con la velocità
+        const f = liscio(0, 3.1, t);
+        o.pos = A.fermo(0, mix(0, -7, f), mix(2.2, 4, f));
         const e = A.p('eroe');
         o.mira = [e[0], e[1] + 1.2, e[2]];
-        o.su = A.inclina(o.pos, o.mira, -0.6);
-        o.fov = zoom(A, o.pos, 'eroe', 0.42, 6, 58); o.vento = 0.1; o.mano = 0.7;
+        o.su = A.inclina(o.pos, o.mira, -0.6 - 2.5 * f);
+        o.fov = zoom(A, o.pos, 'eroe', 0.42, 6, 58); o.vento = mix(0.2, 0.7, f); o.mano = 0.7;
         return o;
       },
       eventi: [
@@ -477,7 +480,7 @@ export const TRAILER = {
         // formazione che scende
         o.mira = A.stretto() ? mix3(A.fermo(32, 0, 42), A.p('eroe'), 0.05 + 0.06 * f) : mix3(A.fermo(8, 0, 46), A.p('eroe'), 0.06 + 0.09 * f);
         o.su = A.inclina(o.pos, o.mira, 1.5);
-        o.fov = mix(43, 41, f); o.vento = 0; o.mano = 0.3;
+        o.fov = mix(43, 41, f); o.vento = 0.35; o.mano = 0.3;
         return o;
       },
       eventi: [
