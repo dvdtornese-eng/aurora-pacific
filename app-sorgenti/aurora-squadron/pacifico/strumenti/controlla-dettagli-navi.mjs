@@ -45,6 +45,27 @@ async function leggi(file) {
   return { scene: radice };
 }
 
+// ---- EPOCA DELLE NAVI (17/12, Davide: «niente navi moderne»): i nomi e la vernice ----
+const NAVI_1942 = ['portaerei', 'portaereiGiap', 'trento', 'fletcher', 'fubuki', 'aki', 'corazzata', 'indianapolis'];
+const nomiNavi = Object.entries(FLOTTA).filter(([, c]) => c.tipo === 'nave').map(([n]) => n);
+ok('navi: solo classi del 1942 (nessun Chungmu, nessuna nave moderna)', nomiNavi.length === NAVI_1942.length && nomiNavi.every(n => NAVI_1942.includes(n)), nomiNavi.filter(n => !NAVI_1942.includes(n)).join(','));
+{
+  const sharp = (await import('sharp')).default;
+  const { PITTURE, applicaPittura } = await import(path.join(PAC, 'src/grafica/pittura-navi.js'));
+  const c = FLOTTA.fletcher;
+  ok('Fletcher: pittura Measure 22 a tinta unica', c && c.pittura === 'measure22' && PITTURE.measure22 && PITTURE.measure22.unica);
+  const doc = await io.read(path.join(PAC, 'src/modelli/nave-fletcher.glb'));
+  const tex = doc.getRoot().listTextures()[0];
+  if (tex) {
+    const { data, info } = await sharp(Buffer.from(tex.getImage())).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const px = new Uint8ClampedArray(data); applicaPittura(px, info.width, PITTURE.measure22);
+    let tot = 0, blu = 0, sL = 0, sL2 = 0;
+    for (let i = 0; i < px.length; i += 4) { if (px[i] > 140 && px[i + 1] < 120 && px[i + 2] < 120 && px[i] - px[i + 1] > 60) continue; tot++; { const l = (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255; sL += l; sL2 += l * l; } if (px[i + 2] >= px[i] && px[i + 2] >= px[i + 1] - 4) blu++; }
+    const dev = Math.sqrt(Math.max(0, sL2 / tot - (sL / tot) ** 2));
+    ok(`Fletcher: contrasto della vernice ${dev.toFixed(3)} ≤ 0,085 (a tinta unica, niente macchie a pixel)`, dev <= 0.085);
+    ok(`Fletcher: ${Math.round(blu / tot * 100)}% dei colori dopo la pittura sono blu-grigio (niente mimetica a pixel)`, blu / tot > 0.99);
+  }
+}
 const righe = [];
 for (const [nome, c] of Object.entries(FLOTTA)) {
   if (c.tipo !== 'nave') continue;

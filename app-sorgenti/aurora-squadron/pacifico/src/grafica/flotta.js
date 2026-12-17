@@ -46,7 +46,7 @@ const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.se
 //   (la B5N ha mezzo atlante a 0: senza fondo nessun k la schiarisce). Valori misurati con controlla-modelli.mjs.
 export const FLOTTA = {
   // navi
-  // 2/12: Indianapolis, Aki e Chungmu (e la M71; allora anche Akagi, Yorktown e Iowa) rifatte con strumenti/rifai-modello.mjs: forma
+  // 2/12: Indianapolis, Aki e Fletcher (già Chungmu; e la M71; allora anche Akagi, Yorktown e Iowa) rifatte con strumenti/rifai-modello.mjs: forma
   // senza brandelli, texture cotta con le ombre negli angoli e la fascia scura al pelo dell'acqua, già schiarita (la `k`
   // vecchia è dentro l'immagine: qui resta solo il ritocco per il minimo di controlla-modelli.mjs)
   // 6/12 (App Store: via i modelli con licenza non commerciale) la portaerei americana è quella di Davide fatta con Meshy
@@ -69,10 +69,12 @@ export const FLOTTA = {
   // (2/12) il Trento è un modello «al galleggiamento» (fondo piatto all'altezza dell'acqua): con 6,5 m di pescaggio
   // navigava con tutto lo scafo sott'acqua (Davide: «alcune navigano da sotto»). Ora affonda solo di 60 cm
   trento: { dett: 'incrociatore-giap', f: file('nave-trento'), tipo: 'nave', avanti: '+z', misura: 190, pescaggio: 0.6, luce: { k: 1.9, usura: 1 }, pittura: 'kure' },
-  chungmu: { dett: 'caccia-usa', f: file('nave-chungmu'), tipo: 'nave', avanti: '+z', misura: 115, pescaggio: 4, pieghe: true, luce: { k: 1.15, usura: 1 } },
+  // (17/12) il cacciatorpediniere americano è un Fletcher del 1942 (due fumaioli, cinque pezzi da 127 mm): pittura Measure 22 a tinta unica
+  // al posto della mimetica a pixel del file originale; il nome «Chungmu» (marina sudcoreana) non esiste più nel gioco
+  fletcher: { dett: 'caccia-usa', f: file('nave-fletcher'), tipo: 'nave', avanti: '+z', misura: 115, pescaggio: 4, pieghe: true, luce: { k: 1.15, usura: 1 }, pittura: 'measure22' },
   // (10/12) il cacciatorpediniere giapponese: un Fubuki fatto con Meshy sul Mac di Davide (tre torri binate, due fumaioli,
   // lanciasiluri a centro nave), ridotto come la portaerei. Carena rossa fino a 3,9-4,4 m, poi la fascia scura: a 4,2 m
-  // resta fuori dall'acqua solo la fascia scura. Il Chungmu (moderno) resta ai cacciatorpediniere americani
+  // resta fuori dall'acqua solo la fascia scura. Il Fletcher (Measure 22) fa i cacciatorpediniere americani
   fubuki: { dett: 'caccia-giap', f: file('nave-fubuki'), tipo: 'nave', avanti: '-x', misura: 118, pescaggio: 4.2, pieghe: true, luce: { k: 1.1, usura: 1 } },
   aki: { dett: 'trasporto-giap', f: file('nave-aki'), tipo: 'nave', avanti: '+z', misura: 130, pescaggio: 5, pieghe: true, luce: { k: 1.15, usura: 1 } },
   // 25/11, i modelli trovati da Davide: gli incrociatori americani. 6/12: la nave di testa (era la Iowa di Sketchfab, non

@@ -1036,11 +1036,11 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // (25/11) gli incrociatori americani: una corazzata in testa alla formazione, la Indianapolis in coda.
   // (6/12) portaerei e corazzata americane di Davide (Meshy). (10/12) La portaerei giapponese (portaereiGiap) e i
   // cacciatorpediniere giapponesi (fubuki) sono le navi del 1942 fatte con Meshy sul Mac di Davide; i cacciatorpediniere
-  // americani restano il Chungmu
+  // americani restano i Fletcher
   // (51, 52) le navi si vestono secondo il lato del giocatore (la portaerei amica ha il suo ponte misurato: sim/mondo.js vestiPortaerei). Quelle americane: corazzata, Indianapolis, Chungmu; giapponesi: Trento, Fubuki, Aki
   const nomeNave = n => n.tipo === 0 ? (americano(n.squadra) ? 'portaerei' : 'portaereiGiap')
     : n.tipo === 1 && americano(n.squadra) ? (n.avanti > 0 ? 'corazzata' : 'indianapolis')
-    : n.tipo === 2 && !americano(n.squadra) ? 'fubuki' : ['', 'trento', 'chungmu', 'aki'][n.tipo];
+    : n.tipo === 2 && !americano(n.squadra) ? 'fubuki' : ['', 'trento', 'fletcher', 'aki'][n.tipo];
   const TORRETTA = ['flak', 'pantsir'], MEZZO = ['tiger', null];
 
   // raggruppa una lista per modello: un gruppo di istanze per modello, e per ogni elemento [gruppo, indice]
@@ -1119,7 +1119,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     // (16/12) ognuna è una nave a sé: tiene il suo posto nella formazione con una piccola guida (vedi `muoviScorta`), così quando la
     // portaerei vira la formazione si piega e le navi più lontane restano indietro invece di scivolare di lato come rigide
     for (const [tp, X, Z] of SCORTA) {
-      const nm = tp === 'C' ? (giap ? 'trento' : 'indianapolis') : (giap ? 'fubuki' : 'chungmu');
+      const nm = tp === 'C' ? (giap ? 'trento' : 'indianapolis') : (giap ? 'fubuki' : 'fletcher');
       if (!flotta[nm]) continue;
       const si = istanze(scena, flotta[nm], 1, sottoMare(matDi(flotta[nm])));
       si.castShadow = false; si.setMatrixAt(0, new THREE.Matrix4().multiplyMatrices(base, new THREE.Matrix4().makeTranslation(X, 0, Z))); si.instanceMatrix.needsUpdate = true;
