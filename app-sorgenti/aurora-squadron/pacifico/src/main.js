@@ -1818,7 +1818,8 @@ function consumaEventi() {
     else if (e === 'bossGiu') radio.di('bossGiu', tempo);
     else if (e === 'potenziamento') { const P = { carrier: 'potCarrier', munizioni: 'potMunizioni', gregario: 'potGregario' }[partita.mis && partita.mis.pot]; if (P) radio.di(P, tempo); }
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
-    else if (e.startsWith('lso') || e === 'bolter') radio.di(e, tempo);
+    else if (e.startsWith('lso') || e === 'bolter' || /^(guasto[12]|guastoCarrello|barricata|barricataSfondata)$/.test(e)) radio.di(e, tempo);   // (regole 131) il guasto e la barricata
+    else if (e === 'ventre') { scena.scuoti(k * 0.6, 0.6); comandi.vibra(0.9 * k, 180); }   // (regole 131) atterraggio sul ventre
     else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
     else if (/^cavo[1-4]$/.test(e)) radio.di(e, tempo);
     else if (e === 'catapulta') { radio.di('catapulta', tempo); scena.scuoti(k * 0.3, 0.6); comandi.vibra(0.6 * k, 200); }

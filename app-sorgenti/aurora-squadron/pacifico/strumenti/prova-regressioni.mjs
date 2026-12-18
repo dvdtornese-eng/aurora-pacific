@@ -1506,13 +1506,36 @@ try {
 //     il vento segue il cielo del volo e la scuola resta calma.
 try {
   const mondo = leggi('src/sim/mondo.js'), volo = leggi('src/sim/volo.js'), lso = leggi('src/grafica/lso.js'), vp = leggi('src/grafica/vita-ponte.js'), n3d = leggi('src/nemici3d.js'), scena = leggi('src/scena.js'), pn = leggi('src/grafica/posa-nave.js');
-  ok('mare mosso: beccheggio e alzata dal vento (nv.mare, nv.t), quota del ponte come piano inclinato (quotaPonte) usata dal suolo e dalla pista', /beccheggio: 0, alza: 0/.test(mondo) && /export const quotaPonte = Z =>/.test(mondo) && /nv\.t \+= dt; nv\.mare = Math\.min\(1, vento\.forza \/ 10\)/.test(mondo) && /const q = quotaPonte\(Z\) \+/.test(mondo) && /p\.quota = quotaPonte\(/.test(mondo));
+  ok('mare mosso: beccheggio e alzata dal vento (nv.mare, nv.t), quota del ponte come piano inclinato (quotaPonte) usata dal suolo e dalla pista', /beccheggio: 0, alza: 0/.test(mondo) && /export const quotaPonte = \(Z, X = 0\) =>/.test(mondo) && /nv\.t \+= dt; nv\.mare = Math\.min\(1, vento\.forza \/ 10\)/.test(mondo) && /const q = quotaPonte\(Z, X\) \+/.test(mondo) && /p\.quota = quotaPonte\(/.test(mondo));
   ok('mare mosso: il vento segue il cielo del volo (s.semeMeteo di main.js) e la scuola resta senza vento', /s\.semeMeteo !== undefined && s\.ventoDi !== s\.semeMeteo/.test(volo) && /if \(!s\.scuola\) s\.vento = ventoDi\(s\.semeMeteo\)/.test(volo));
   ok('mare mosso: posa-nave.js ha posaNave (con beccheggio e alzata) e posaRotta (solo rotta)', /export function posaNave\(m\)/.test(pn) && /makeRotationX\(P\.beccheggio\)/.test(pn) && /export function posaRotta\(m\)/.test(pn));
   ok('mare mosso: cavi, luci, catapulta e segnalatore (lso.js) e personale (vita-ponte.js) si posano con posaNave, non con la sola rotta', /posaNave\(g\.matrix\)/.test(lso) && /posaNave\(gn\.matrix\)/.test(lso) && /posaNave\(gc\.matrix\)/.test(lso) && !/makeRotationY\(PORTAEREI\.psi\)/.test(lso) && /posaNave\(base\)/.test(vp) && !/makeRotationY\(PORTAEREI\.psi\)/.test(vp));
   ok('mare mosso: la portaerei e il suo ponte (nemici3d.js) seguono il mare, la scorta solo la rotta (userData.scorta → posaScorta)', /posaNave\(posaBase\); posaRotta\(posaScorta\)/.test(n3d) && /im\.userData\.scorta \? posaScorta : posaBase/.test(n3d) && /si\.userData\.scorta = true/.test(n3d));
   ok('mare mosso: il vapore della catapulta sta sul ponte che beccheggia (quotaPonte in scena.js)', /const y = quotaPonte\(cat\[1\]\) \+ 0\.35/.test(scena));
 } catch (e) { ok('blocco 50: mare mosso' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 51. I GUASTI E LA BARRICATA, IL ROLLIO DEL PONTE (16/12, rientra 18/12, voce PO parte 4, regole 131): un aereo molto danneggiato (salute sotto 45) può tornare col gancio o il carrello che non
+//     scendono; sul ponte i cavi non servono e una rete a PISTA.barricata metri da poppa lo ferma (gli costa salute, oltre PISTA.barricataVel cede). Il ponte ha anche il rollio e una velocità
+//     verticale che il tocco conta. La fisica la prova `prova-portaerei.mjs` (sezioni 8 e 9, nella build); qui i collegamenti: la radio (LSO americano e giapponese) dice il guasto e la barricata
+//     (nell'originale del 16/12 le frasi c'erano ma `main.js` non le mandava alla radio), le frasi hanno la riga nelle sei lingue. La rete disegnata sul ponte NON è tornata (era costruita in codice:
+//     aspetta un modello Meshy).
+try {
+  const volo = leggi('src/sim/volo.js'), mondo = leggi('src/sim/mondo.js'), pista = leggi('src/sim/pista.js'), main = leggi('src/main.js'), radio = leggi('src/radio.js'), giap = leggi('src/radio-giap.js'), pn = leggi('src/grafica/posa-nave.js');
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  ok('guasti: si decidono una volta sola dal danno (salute sotto 45), solo dove si torna alla base con una portaerei (non scuola, non Dogfight vero, non B-25 senza gancio)', /function guastoDaDanno\(s\)/.test(volo) && /s\.guastoDeciso \|\| s\.scuola \|\| s\.carb < 0 \|\| s\.salute >= 45/.test(volo) && /senzaGancio\(s\)/.test(volo.slice(volo.indexOf('function guastoDaDanno'), volo.indexOf('function portaereiAvanti'))));
+  ok('guasti: il carrello bloccato su conta come giù per il volo (giu(s)) e al tocco si va sul ventre; il carrello non esce a comando', /const giu = s => s\.carrello \|\| s\.guasto === 2/.test(volo) && /s\.eventi\.push\('guastoCarrello'\)/.test(volo) && /s\.eventi\.push\('ventre'\)/.test(volo));
+  ok('guasti: la barricata (PISTA.barricata, barricataVel, barricataStop) prende il posto dei cavi e il guasto si azzera con il riarmo e la ricomparsa', /barricata: 122/.test(pista) && /barricataVel: 80/.test(pista) && /barricataStop: 45/.test(pista) && /s\.cavo = 9;/.test(volo) && (volo.match(/s\.guasto = 0; s\.guastoDeciso = 0; s\.barricata = 0;/g) || []).length === 2);
+  ok('ponte: rollio e velocità verticale (vAlza, vBecc, vRoll, velVerticalePonte), la pista porta `vy` e il tocco la conta; la grafica ruota anche di rollio', /rollio: 0, vAlza: 0, vBecc: 0, vRoll: 0/.test(mondo) && /export const velVerticalePonte/.test(mondo) && /p\.vy = velVerticalePonte\(xm, zm\)/.test(mondo) && /\(piste\[i\]\.vy \|\| 0\)/.test(pista) && /makeRotationZ\(P\.rollio\)/.test(pn));
+  ok('radio: il guasto e la barricata arrivano alla radio (main.js), con frasi americane e giapponesi', /guasto\[12\]\|guastoCarrello\|barricata\|barricataSfondata/.test(main) && ['guasto1', 'guasto2', 'guastoCarrello', 'barricata', 'barricataSfondata'].every(k => new RegExp('\\b' + k + ': \\[\\[').test(radio) && new RegExp('\\b' + k + ': \\[\\[').test(giap)));
+  const frasi = [...radio.matchAll(/\b(?:guasto1|guasto2|guastoCarrello|barricata|barricataSfondata): \[\['LSO', '((?:[^'\\]|\\.)*)'\]\]/g)].map(m => m[1].replace(/\\'/g, "'"))
+    .concat([...giap.matchAll(/\b(?:guasto1|guasto2|guastoCarrello|barricata|barricataSfondata): \[\['LANDING OFFICER', '((?:[^'\\]|\\.)*)'\]\]/g)].map(m => m[1].replace(/\\'/g, "'")));
+  const manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const d = (await import(url('src/lingua/' + l + '-radio.js'))).default;
+    for (const f of frasi) if (!d[f]) manca.push(l + ': ' + f.slice(0, 30));
+  }
+  ok('radio: le frasi del guasto e della barricata hanno la riga in tutte e sei le lingue (' + frasi.length + ' frasi)', frasi.length === 10 && manca.length === 0, manca.slice(0, 3).join(' | '));
+} catch (e) { ok('blocco 51: guasti e barricata' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

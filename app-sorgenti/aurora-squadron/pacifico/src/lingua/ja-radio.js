@@ -455,4 +455,13 @@ export default {
   "Kirishima is hit hard. Half her armor is gone!": "Kirishimaに大打撃！装甲が半分も失われたぞ！",
   "Kirishima is breaking up! One more pass and she's finished!": "Kirishimaが崩れていく！もう一撃で撃沈だ！",
   "Leader, turn your phone sideways for a wider view.": "Leader、スマホを横向きにすると広く見えるぞ。",
+  // (regole 131) il guasto al ritorno: gancio o carrello bloccati, la barricata sul ponte
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader、フックが上がったままだ。バリケードを準備中。落ち着け。",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader、脚が出ない。バリケードを準備中。そっと降りろ。",
+  "Gear won't come down. Land on the belly, we have the barricade.": "脚が出ない。胴体で降りろ、バリケードがある。",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "バリケード！うまく止まった、Red Leader。無事着艦だ。",
+  "Too fast for the barricade! Go around!": "バリケードには速すぎる！やり直せ！",
+  "Sakura Leader, your hook is up. We are rigging the barricade. Take it easy.": "Sakura Leader、フックが上がったままだ。バリケードを準備中。落ち着け。",
+  "Sakura Leader, your gear is stuck. We are rigging the barricade. Bring her in easy.": "Sakura Leader、脚が出ない。バリケードを準備中。そっと降りろ。",
+  "Barricade! Good engagement, Sakura Leader. Safe aboard.": "バリケード！うまく止まった、Sakura Leader。無事着艦だ。",
 };

@@ -10,6 +10,7 @@ export function posaNave(m) {
   m.makeRotationY(P.psi).setPosition(P.x, 0, P.z);
   _t.makeTranslation(0, Q + P.alza, 0); m.multiply(_t);
   _r.makeRotationX(P.beccheggio); m.multiply(_r);
+  _r.makeRotationZ(P.rollio); m.multiply(_r);
   _t.makeTranslation(0, -Q, 0); m.multiply(_t);
   return m;
 }

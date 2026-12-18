@@ -6,7 +6,8 @@
 // Esce con codice 1 se un controllo fallisce.
 import { nuovaPartita, passo, improntaStato, TASTO } from '../src/sim/volo.js';
 import { PISTA, gancioGiu } from '../src/sim/pista.js';
-import { quotaSuolo, PORTAEREI, quotaPonte, naveInMondo } from '../src/sim/mondo.js';
+import { quotaSuolo, PORTAEREI, quotaPonte, velVerticalePonte, naveInMondo } from '../src/sim/mondo.js';
+import { LEZIONE } from '../src/sim/scuola.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
 
@@ -28,7 +29,8 @@ function avvicina(s, g0, pend, oltre) {
   // (regole 130) il pilota mira al punto di tocco, e col mare mosso il ponte lì sale e scende: si mira a dove sarà fra poco (la velocità
   // con cui si muove adesso per i secondi che mancano, al massimo 2,5), come fa chi guarda la palla
   const Zt = PORTAEREI.pista.a[1] + (PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]) / g.L * oltre;
-  const qp = quotaPonte(Zt), vPonte = _prec && s.passo > _prec[0] ? (qp - _prec[1]) / ((s.passo - _prec[0]) / 60) : 0;
+  const Xt = PORTAEREI.pista.a[0] + (PORTAEREI.pista.b[0] - PORTAEREI.pista.a[0]) / g.L * oltre;   // (regole 131) il ponte ha anche il rollio
+  const qp = quotaPonte(Zt, Xt), vPonte = _prec && s.passo > _prec[0] ? (qp - _prec[1]) / ((s.passo - _prec[0]) / 60) : 0;
   _prec = [s.passo, qp];
   const hc = s.pos[1] - (qp + vPonte * Math.min(2.5, Math.max(0, (d + oltre) / s.vel)) + RUOTE);
   // sul ponte non si richiama: si tiene la linea fino al tocco (a 60 m/s sono 3,7 m/s di discesa, sotto i 6 dei tocchi duri)
@@ -43,7 +45,7 @@ function parti(dist, lat, oltre, aereo, vel = 62, vento = null, faseMare = 0) {
   if (vento) s.vento = vento;   // (regole 130) un mare mosso scelto: il vento fa il mare
   _prec = null; s.rotta.t = faseMare;         // e il punto dell'onda in cui arriva l'aereo (secondi dall'inizio della rotta; periodo 8,5 s)
   metti(s, g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat, g.ux, g.uz, vel);
-  s.salute = 40;
+  s.salute = 40; s.guastoDeciso = 1;   // (regole 131) i guasti da danno si provano a parte (sezione 9)
   return { s, g };
 }
 
@@ -66,6 +68,8 @@ console.log('1. il ponte è solido e la pista angolata sta sul ponte');
 function appontaggio(nome, oltre, opzioni = {}) {
   console.log(`2. appontaggio (${nome}), punto di tocco a ${oltre} m dal bordo`);
   const { s, g } = parti(1400, opzioni.lat || 0, oltre, opzioni.aereo, opzioni.vel, opzioni.vento, opzioni.faseMare);
+  if (opzioni.guasto) { s.guasto = opzioni.guasto; if (opzioni.guasto === 2) s.carrello = 0; }
+  let saluteBarr = -1;
   const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0, gAvv = null, gTocco = null;
   for (let i = 0; i < 4500; i++) {
     // dopo un tocco il pilota che è tornato in aria (bolter, tocco senza gancio) riattacca: sale, non continua la discesa dell'avvicinamento
@@ -73,12 +77,13 @@ function appontaggio(nome, oltre, opzioni = {}) {
     const c = s.rulla ? { sx: 0, sy: 0, b: opzioni.turbo && s.vel > 5 ? TASTO.TURBO : 0 } : toccato >= 0 && opzioni.turbo ? { sx: 0, sy: 30, b: TASTO.TURBO } : avvicina(s, g, 0.0612, oltre);
     const ev = vai(s, c); for (const e of ev) tutti.push(e);
     if (ev.includes('lsoVista') && gAvv === null) gAvv = gancioGiu(s);   // (regole 118) il gancio scende sulla linea del ponte
+    if (ev.includes('barricata')) saluteBarr = s.salute;
     if (ev.includes('atterra') || ev.includes('atterraggioDuro')) { toccato = i; gTocco = gancioGiu(s); }
     if (ev.includes('cavo')) { cavoPasso = i; { const h = pista(s); xCavo = (s.pos[0] - h.p.ax) * h.ux + (s.pos[2] - h.p.az) * h.uz; } vCavo = s.vel; }
     if (s.rulla && s.vel === 0 && fermo < 0) fermo = i;
     if (ev.includes('schianto') || ev.includes('riarmato') || (opzioni.fermaA && toccato >= 0 && i - toccato > opzioni.fermaA)) break;
   }
-  return { s, g, tutti, toccato, cavoPasso, fermo, xCavo, vCavo, gAvv, gTocco };
+  return { s, g, tutti, toccato, cavoPasso, fermo, xCavo, vCavo, gAvv, gTocco, saluteBarr };
 }
 
 {
@@ -206,17 +211,23 @@ function appontaggio(nome, oltre, opzioni = {}) {
   // (regole 130) il mare mosso: il vento fa un beccheggio (±1,7° a mare 1) e un'alzata del ponte (±1,2 m, periodo 8,5 s); la quota del suolo sul ponte li segue
   console.log('8. mare mosso: il ponte beccheggia e si alza, e l\'appontaggio riesce lo stesso');
   const s = nuovaPartita(1); s.vento = { vx: 9, vz: 0, forza: 9 };
-  let bmax = 0, amax = 0, dMax = 0;
+  let bmax = 0, amax = 0, rmax = 0, dMax = 0;
   for (let i = 0; i < 60 * 30; i++) {
     s.pos[0] = PORTAEREI.x + 1500; s.pos[1] = 400; s.pos[2] = PORTAEREI.z; s.invulnerabileFino = 1e9; vai(s, { sx: 0, sy: 0, b: 0 });
-    bmax = Math.max(bmax, Math.abs(PORTAEREI.beccheggio)); amax = Math.max(amax, Math.abs(PORTAEREI.alza));
+    bmax = Math.max(bmax, Math.abs(PORTAEREI.beccheggio)); amax = Math.max(amax, Math.abs(PORTAEREI.alza)); rmax = Math.max(rmax, Math.abs(PORTAEREI.rollio));
     // il suolo a poppa e a prua dello stesso ponte: la differenza è quella dell'inclinazione (−Z·sen(beccheggio))
     const [px, pz] = naveInMondo(0, 100), [bx, bz] = naveInMondo(0, -100);
     dMax = Math.max(dMax, Math.abs((quotaSuolo(s.terreno, px, pz) - quotaSuolo(s.terreno, bx, bz)) + 200 * Math.sin(PORTAEREI.beccheggio)));
   }
+  // (regole 131) il rollio (±2,3° a mare 1, periodo 11 s) e la velocità verticale del ponte, che serve al tocco (la discesa è rispetto al ponte)
+  ok(rmax > 0.025 && rmax < 0.045, `rollio massimo ${(rmax * 57.3).toFixed(2)}°`);
+  {
+    const X = -10, Z = 30, h0 = quotaPonte(Z, X), v = velVerticalePonte(X, Z); vai(s, { sx: 0, sy: 0, b: 0 });
+    const dv = (quotaPonte(Z, X) - h0) * 60; ok(Math.abs(dv - v) < 0.05, `velocità verticale del ponte ${v.toFixed(3)} m/s (differenza di quote ${dv.toFixed(3)})`);
+  }
   ok(bmax > 0.02 && bmax < 0.04, `beccheggio massimo ${(bmax * 57.3).toFixed(2)}°`);
   ok(amax > 0.8 && amax < 1.3, `alzata massima ${amax.toFixed(2)} m`);
-  const p = s.terreno.piste[4]; ok(Math.abs(p.quota - quotaPonte((PORTAEREI.pista.a[1] + PORTAEREI.pista.b[1]) / 2)) < 1e-9, 'la quota della pista segue il ponte');
+  const p = s.terreno.piste[4]; ok(Math.abs(p.quota - quotaPonte((PORTAEREI.pista.a[1] + PORTAEREI.pista.b[1]) / 2, (PORTAEREI.pista.a[0] + PORTAEREI.pista.b[0]) / 2)) < 1e-9, 'la quota della pista segue il ponte (beccheggio, alzata e rollio)');
   ok(dMax < 0.05, `il suolo del ponte è un piano inclinato: a poppa e a prua la differenza segue il beccheggio (scarto massimo ${dMax.toFixed(3)} m)`);
   const calmo = nuovaPartita(1); calmo.vento = { vx: 0, vz: 0, forza: 0 };
   for (let i = 0; i < 600; i++) { calmo.pos[0] = PORTAEREI.x + 1500; calmo.pos[1] = 400; calmo.pos[2] = PORTAEREI.z; calmo.invulnerabileFino = 1e9; vai(calmo, { sx: 0, sy: 0, b: 0 }); }
@@ -226,6 +237,45 @@ function appontaggio(nome, oltre, opzioni = {}) {
   ok(esiti.every(([, cavo, schianto]) => cavo && !schianto), `con mare forza 9 si prende un cavo senza schianto da ogni fase (${esiti.map(([f, c, x]) => `${f}s:${x ? 'schianto' : c ? 'cavo' : 'niente'}`).join(' ')})`);
   const f = () => { const { s: t, g } = parti(1400, 0, 66, null, 62, { vx: 9, vz: 0, forza: 9 }); for (let i = 0; i < 1800; i++) vai(t, t.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(t, g, 0.0612, 66)); return improntaStato(t); };
   ok(f() === f(), 'lo stesso volo col mare mosso, due volte: stessa impronta');
+}
+{
+  // (regole 131) un aereo molto danneggiato può tornare con un guasto: gancio che non scende (1) o carrello bloccato su (2); sul ponte
+  // si alza la barricata, una rete a PISTA.barricata metri da poppa che ferma l'aereo (gli costa un po' di salute) al posto del cavo
+  console.log('9. guasti: gancio o carrello che non scendono, barricata');
+  for (const guasto of [1, 2]) {
+    const r = appontaggio('guasto ' + guasto, 66, { guasto });
+    const ev = new Set(r.tutti);
+    ok(ev.has('barricata') && !ev.has('schianto') && !ev.has('bolter'), `guasto ${guasto}: la barricata ferma l'aereo (${[...ev].filter(e => /barric|ventre|guasto|cavo|schianto|bolter/.test(e)).join(' ')})`);
+    ok(r.fermo >= 0 && r.s.salute > 0, `guasto ${guasto}: l'aereo si ferma sul ponte e resta vivo`);
+    ok(r.saluteBarr > 0 && r.saluteBarr < 40, `guasto ${guasto}: la rete costa salute (da 40 a ${r.saluteBarr.toFixed(0)})`);
+    ok(guasto === 1 || ev.has('ventre'), guasto === 2 ? 'carrello su: si atterra sul ventre' : 'col gancio su e il carrello giù: nessun ventre');
+  }
+  {
+    // troppo veloce (oltre PISTA.barricataVel sul ponte) la rete cede: si riparte, nessun fermo. Qui il limite scende a 20 m/s, così il
+    // tocco normale (60 m/s circa) è già «troppo veloce»; poi si rimette
+    const vMax = PISTA.barricataVel; PISTA.barricataVel = 20;
+    const { s, g } = parti(1400, 0, 66, null, 62); s.guasto = 1; let sfonda = false, vai1 = 0;
+    for (let i = 0; i < 4500; i++) {
+      const ev = vai(s, s.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(s, g, 0.0612, 66));
+      if (ev.includes('barricataSfondata')) sfonda = true;
+      if (ev.includes('barricata')) vai1 = 1;
+      if (sfonda || ev.includes('schianto')) break;
+    }
+    PISTA.barricataVel = vMax;
+    ok(sfonda && !vai1, 'oltre la velocità massima la rete cede (barricataSfondata)');
+  }
+  {
+    // senza guasto il cavo lavora e la barricata non c'è; la decisione del guasto da danno è deterministica e presa una volta sola
+    const r = appontaggio('senza guasto', 66, {}); ok(r.tutti.includes('cavo') && !r.tutti.includes('barricata') && !r.s.guasto, 'senza guasto il cavo lavora e la barricata non c\'è');
+    const f = () => { const s = nuovaPartita(1); s.salute = 30; for (let i = 0; i < 5; i++) vai(s, { sx: 0, sy: 0, b: 0 }); return [s.guasto | 0, s.guastoDeciso | 0]; };
+    ok(f().join() === f().join() && f()[1] === 1, `il guasto da danno si decide una volta e allo stesso modo (guasto ${f()[0]})`);
+    const sc = nuovaPartita(1, 'esplora', { scuola: Object.keys(LEZIONE)[0] }); sc.salute = 30; for (let i = 0; i < 5; i++) vai(sc, { sx: 0, sy: 0, b: 0 });
+    ok(!sc.guasto && !sc.guastoDeciso, 'nella scuola non si decide nessun guasto');
+    const dg = nuovaPartita(1, 'dogfight'); dg.salute = 30; for (let i = 0; i < 5; i++) vai(dg, { sx: 0, sy: 0, b: 0 });
+    ok(!dg.guasto && !dg.guastoDeciso, 'nel Dogfight (niente atterraggio) non si decide nessun guasto');
+    const b = nuovaPartita(1, 'esplora', { aereo: 'b25' }); b.salute = 30; for (let i = 0; i < 5; i++) vai(b, { sx: 0, sy: 0, b: 0 });
+    ok(!b.guasto, 'il B-25 (senza gancio) non ha il guasto del gancio né la barricata');
+  }
 }
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

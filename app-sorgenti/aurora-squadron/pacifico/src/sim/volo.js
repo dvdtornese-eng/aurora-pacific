@@ -294,6 +294,7 @@ export function baseVicina(s, x, z) {
 }
 // il riarmo completo: salute, ali, carico, pieno di carburante e mitragliatrici cariche (pista nostra, sopravvivenza)
 function riarmoCompleto(s) {
+  s.guasto = 0; s.guastoDeciso = 0; s.barricata = 0;
   s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0; riarmaArmi(s);
   if (s.carb >= 0) { s.carb = 1; s.secco = 0; }
   if (s.cartucce >= 0) s.cartucce = MUNIZIONI.colpi;   // (39) e le mitragliatrici
@@ -334,6 +335,20 @@ function componi(s) {
 
 // (regole 38, 56) la portaerei naviga: a ogni passo avanza lungo la sua rotta (mondo.js, `avanzaNave`). Un aereo che rulla
 // sul ponte (fermo, in corsa, sotto il cavo) si muove con la nave come un corpo solo: posizione e rotta girano con lei
+// (regole 131) un aereo molto danneggiato (salute sotto 45) può tornare con un guasto: 1 il gancio non scende (niente cavi), 2 il carrello
+// non scende (si atterra sul ventre, tocca() lo permette). Solo dove c'è una portaerei, mai nella scuola; si decide una volta sola
+// per vita (il riarmo e la ricomparsa lo azzerano). In tutti e due i casi sul ponte si alza la barricata (passoCavi)
+// (regole 131) per il volo il carrello conta come giù anche quando è bloccato su (guasto 2): si scende piano e con l'effetto suolo come sempre,
+// solo che le gambe non si vedono e al tocco si va sul ventre
+const giu = s => s.carrello || s.guasto === 2;
+function guastoDaDanno(s) {
+  // serve una partita in cui si torna alla base (s.carb >= 0: non la scuola, non il Dogfight vero) con una portaerei
+  if (s.guastoDeciso || s.scuola || s.carb < 0 || s.salute >= 45 || s.salute <= 0 || senzaGancio(s) || !s.terreno.piste.some(p => p.ponte)) return;
+  s.guastoDeciso = 1;
+  const r = rng(((s.semeMeteo | 0) * 7919 + s.passo) | 0)();
+  const g = r < 0.45 && !s.carrello ? 2 : r < 0.8 ? 1 : 0;
+  if (g) { s.guasto = g; s.eventi.push('guasto' + g); }
+}
 function portaereiAvanti(s) {
   // (regole 130) il vento segue il cielo del volo: main.js mette s.semeMeteo dopo aver creato la partita (la scuola resta senza vento)
   if (s.semeMeteo !== undefined && s.ventoDi !== s.semeMeteo) { s.ventoDi = s.semeMeteo; if (!s.scuola) s.vento = ventoDi(s.semeMeteo); }
@@ -357,6 +372,7 @@ export function passo(s, cmd) {
   s.passo++;
   s.posto = s.rulla || s.passo <= s.fermoFino ? 0 : postoDelComando(s, cmd);   // (126) seduti a un posto di mitragliere (0 = al comando)
   portaereiAvanti(s);
+  guastoDaDanno(s);
   s.tastiArmi = ((cmd.b & TASTO.BOMBA) ? 1 : 0) | ((cmd.b & TASTO.GRAPPOLO) ? 2 : 0) | ((cmd.b & TASTO.RAZZI) ? 4 : 0);   // (SURVIVAL) la scelta del potenziamento
   leggiOrdine(s, cmd.b & TASTO.ORDINE);   // (B2) cambia l'ordine ai gregari, se ce ne sono
   // le missioni del capitolo III sono sempre al livello difficile
@@ -393,7 +409,7 @@ export function passo(s, cmd) {
   s.tieni = Math.abs(sx) > 0.9 ? s.tieni + 1 : 0;
   passoCarrello(s, cmd, F);
   passoLso(s);
-  if (s.carrello) s.avvisoSuolo = 0;   // carrello giù: si sta atterrando o decollando, PULL UP non serve
+  if (giu(s)) s.avvisoSuolo = 0;   // carrello giù: si sta atterrando o decollando, PULL UP non serve
 
   // ---- pulsante delle manovre: alla pressione, se è carico, parte la manovra successiva del giro ----
   const tasto = (cmd.b & TASTO.MANOVRA) && !s.posto ? 1 : 0;
@@ -414,7 +430,7 @@ export function passo(s, cmd) {
   let beccheggio = sy * P.rateBeccheggio * agile;
   // (regole 32) con le ruote giù a pochi metri dalla pista la richiamata (flare) viene da sola se lo stick non tira già, e dopo lo
   // stacco la cabrata è dolce e limitata per qualche secondo: il decollo non va mai in verticale
-  if (s.carrello) {
+  if (giu(s)) {
     const hr = s.pos[1] - suolo - quotaRuote(s);
     if (hr < PISTA.quotaFlare && Math.abs(sy) < 0.3 && pistaDiTerra(s, 150, 30) >= 0)
       beccheggio += clamp((-(PISTA.flare[0] + PISTA.flare[1] * Math.max(0, hr)) / s.vel - F[1]) * 3, 0, 0.5) * (1 - hr / PISTA.quotaFlare);
@@ -493,7 +509,7 @@ export function passo(s, cmd) {
   // velocità: turbo e freno; la gravità rallenta in salita e accelera in picchiata (energia)
   let voluta = ((cmd.b & TASTO.TURBO) || s.manovra === 2) ? P.velTurbo : (cmd.b & TASTO.FRENO) ? P.velFreno : P.velCrociera;
   // (regole 32) il carrello giù frena: l'avvicinamento si vola più piano (59 m/s col P-51D, 48 col freno)
-  if (s.carrello && voluta < P.velTurbo) {
+  if (giu(s) && voluta < P.velTurbo) {
     voluta *= (cmd.b & TASTO.FRENO) ? PISTA.velCarrelloFreno : PISTA.velCarrello * P.velCrociera / voluta;
     // sopra la pista, a pochi metri, il gas è tolto: si arriva al tocco sui 50 m/s
     if (s.pos[1] - suolo - quotaRuote(s) < PISTA.quotaFlare && sullaPista(s.terreno.piste, s.pos[0], s.pos[2], 150, 30) >= 0) voluta = Math.min(voluta, P.velFreno * PISTA.velCarrelloFreno);
@@ -510,7 +526,7 @@ export function passo(s, cmd) {
   const ld = Math.sqrt(s.dir[0] * s.dir[0] + s.dir[1] * s.dir[1] + s.dir[2] * s.dir[2]) || 1;
   s.dir[0] /= ld; s.dir[1] /= ld; s.dir[2] /= ld;
   // (regole 32) l'effetto suolo: con le ruote giù sopra la pista (o 150 m prima) la discesa si ammorbidisce vicino a terra
-  if (s.carrello && s.dir[1] < 0 && sy > -0.3) {   // spingendo il muso giù si scende come si vuole (e si può atterrare duro)
+  if (giu(s) && s.dir[1] < 0 && sy > -0.3) {   // spingendo il muso giù si scende come si vuole (e si può atterrare duro)
     const hr = s.pos[1] - suolo - quotaRuote(s);
     if (hr < PISTA.quotaFlare && pistaDiTerra(s, 150, 30) >= 0) {
       const max = (PISTA.discesaFlare[0] + PISTA.discesaFlare[1] * Math.max(0, hr)) / s.vel;
@@ -521,7 +537,7 @@ export function passo(s, cmd) {
     }
   }
   // (regole 32) e senza manetta, a pochi metri dalla pista, l'aereo lento non galleggia per sempre: si posa (almeno 0,4 m/s)
-  if (s.carrello && !(cmd.b & TASTO.TURBO) && sy < 0.3 && s.dir[1] > -PISTA.posa / s.vel) {
+  if (giu(s) && !(cmd.b & TASTO.TURBO) && sy < 0.3 && s.dir[1] > -PISTA.posa / s.vel) {
     const hr = s.pos[1] - suolo - quotaRuote(s);
     if (hr < PISTA.quotaPosa && pistaDiTerra(s, 0, 0) >= 0) {
       const m = PISTA.posa / s.vel, lo = Math.sqrt((1 - m * m) / (s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]));
@@ -540,7 +556,7 @@ export function passo(s, cmd) {
   // urto col suolo o con l'acqua: con il carrello giù, su una pista, ben allineati e piano è un atterraggio (B1), il resto
   // è lo schianto di sempre
   const solido = quotaSolida(s.terreno, s.pos[0], s.pos[2]);
-  if (s.pos[1] <= solido + (s.carrello ? quotaRuote(s) : PISTA.altRuote) && !tocca(s, b, solido)) schianto(s);
+  if (s.pos[1] <= solido + (giu(s) ? quotaRuote(s) : PISTA.altRuote) && !tocca(s, b, solido)) schianto(s);
   passoOrdigni(s);
   passoNemici(s, _T);
   passoBattaglia(s);
@@ -645,6 +661,7 @@ const quotaRuote = s => (AEREI[s.aereo] && AEREI[s.aereo].ruote) || PISTA.altRuo
 function passoCarrello(s, cmd, F) {
   const tasto = (cmd.b & TASTO.CARRELLO) ? 1 : 0, premuto = tasto && !s.carrelloTasto;
   s.carrelloTasto = tasto;
+  if (premuto && s.guasto === 2 && !s.carrello) { s.eventi.push('guastoCarrello'); return; }   // (regole 65) il carrello non scende
   if (premuto) { s.carrello = s.carrello ? 0 : 1; s.carrelloMan = s.passo; s.eventi.push('carrello'); return; }
   const h = s.pos[1] - s.suolo;
   const lf = Math.sqrt(F[0] * F[0] + F[2] * F[2]);
@@ -653,7 +670,7 @@ function passoCarrello(s, cmd, F) {
   if (!s.carrello) {
     const lento = (cmd.b & TASTO.FRENO) || s.vel < s.P.velCrociera * PISTA.lentoPer;
     const scende = s.dir[1] < -0.01 || (h < 40 && s.dir[1] < 0.05);
-    if (linea >= 0 && h < PISTA.quotaEsce && lento && scende) { s.carrello = 1; s.eventi.push('carrello'); }
+    if (linea >= 0 && h < PISTA.quotaEsce && lento && scende && s.guasto !== 2) { s.carrello = 1; s.eventi.push('carrello'); }
   } else if ((h > PISTA.quotaRientra && s.dir[1] > 0.03) || (h > PISTA.quotaEsce && linea < 0)) {
     s.carrello = 0; s.eventi.push('carrello');
   }
@@ -662,7 +679,7 @@ function passoCarrello(s, cmd, F) {
 // le ruote toccano: se è un atterraggio buono o duro l'aereo passa a rullare (torna vero), altrimenti è uno schianto.
 // `b` è il seno dell'inclinazione laterale, `solido` la quota del suolo sotto l'aereo
 function tocca(s, b, solido) {
-  if (!s.carrello) return false;
+  if (!s.carrello && s.guasto !== 2) return false;   // (regole 65) col carrello bloccato su si atterra sul ventre
   const k = valutaTocco(s.terreno.piste, s.pos[0], s.pos[2], _T, s.dir, s.vel, b, _E);
   if (!k) return false;
   const i = _E[0];
@@ -672,6 +689,7 @@ function tocca(s, b, solido) {
   const lf = Math.sqrt(fx * fx + fz * fz); fx /= lf; fz /= lf;
   const vh = s.vel * Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]);   // a terra conta la sola velocità orizzontale
   s.rulla = 1; s.pistaTerra = i; s.carrelloMan = 0; s.riarmo = 0;
+  if (!s.carrello) { s.carrello = 1; s.salute = Math.max(1, s.salute - 20); s.eventi.push('ventre'); }   // (regole 65) sul ventre: la corsa è quella solita, costa 20 di salute
   // (regole 38, 56) a terra conta la velocità rispetto al suolo, o al ponte che si muove: quella dell'aria più il vento, meno la nave
   {
     const hl = Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]) || 1, W = s.vento;
@@ -815,9 +833,20 @@ function passoRulla(s, cmd) {
 // (andando verso b) il cavo lo prende e frena l'aereo con decelerazione costante: si ferma in cavoStop[n] metri. Oltre l'ultimo
 // cavo senza averlo preso è un «bolter»: a tutta manetta si riparte (la pista sul ponte continua verso la prua)
 function passoCavi(s, pista, px, pz) {
-  if (s.cavo || !s.carrello || s.vel < 8 || senzaGancio(s)) return;   // (18/12) senza gancio (B-25) i cavi non prendono: tocca e riparte dalla prua
+  if (s.cavo || s.vel < 8) return;
   const t0 = lungoPista(pista, px, pz)[0] - PISTA.gancio, t1 = lungoPista(pista, s.pos[0], s.pos[2])[0] - PISTA.gancio;
   if (t1 <= t0) return;                                  // non va verso la prua
+  // (regole 131) col gancio o il carrello bloccati i cavi non servono: si alza la barricata, una rete a PISTA.barricata metri da poppa
+  if (s.guasto) {
+    const b0 = lungoPista(pista, px, pz)[0], b1 = lungoPista(pista, s.pos[0], s.pos[2])[0];
+    if (!s.barricata && b0 < PISTA.barricata && b1 >= PISTA.barricata) {
+      s.barricata = 1;
+      if (s.vel <= PISTA.barricataVel) { s.cavo = 9; s.cavoFreno = s.vel * s.vel / (2 * PISTA.barricataStop); s.salute = Math.max(1, s.salute - 8 - Math.max(0, s.vel - 50) * 0.5); s.bolter = 1; s.eventi.push('cavo', 'barricata'); }
+      else s.eventi.push('barricataSfondata');
+    }
+    return;
+  }
+  if (!s.carrello || senzaGancio(s)) return;   // (18/12) senza gancio (B-25) i cavi non prendono: tocca e riparte dalla prua
   const c = pista.cavi;
   for (let i = 0; i < c.length; i++) {
     if (t0 < c[i] && t1 >= c[i]) {
@@ -837,7 +866,7 @@ function passoLso(s) {
   const i = s.terreno.piste.findIndex(p => p.ponte);
   if (i < 0 || s.rulla) return;
   const p = s.terreno.piste[i];
-  const e = s.carrello ? erroreLso(p, s.pos[0], s.pos[1], s.pos[2]) : null;
+  const e = giu(s) ? erroreLso(p, s.pos[0], s.pos[1], s.pos[2]) : null;
   if (!e) { s.lsoTipo = ''; s.bolter = 0; return; }
   const prima = e[0], alto = e[1], lato = e[2];
   if (prima < -40 || prima > PISTA.lsoDist) return;
@@ -1006,7 +1035,7 @@ function ricompari(s) {
   s.carrello = 0; s.carrelloMan = 0; s.rulla = 0; s.pistaTerra = -1; s.riarmo = 0;   // si riparte in aria, a carrello su
   s.hR = 0; s.vR = 0; s.fiR = 0; s.salita = 0;
   s.colpi.length = 0;
-  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0;
+  s.salute = NEMICI.saluteGiocatore; s.ala[0] = s.ala[1] = 0; s.guasto = 0; s.guastoDeciso = 0; s.barricata = 0;
   riarmaArmi(s);   // (regole 31) chi ricompare riparte con il carico pieno
   if (s.carb >= 0) { s.carb = 1; s.secco = 0; }   // (35) e con il pieno
   if (s.cartucce >= 0) s.cartucce = MUNIZIONI.colpi;   // (39) e le mitragliatrici cariche
@@ -1020,6 +1049,7 @@ export function improntaStato(s) {
     s.dir[0], s.dir[1], s.dir[2], s.qv[0], s.qv[1], s.qv[2], s.qv[3], s.rol, s.wR, s.wP, s.wY, s.stallo, s.tieni, s.manovra, s.manovraDa, s.manovraProssima, s.manovraPronta, s.invulnerabileFino, s.armi, s.rolAuto];
   // carrello e pista: entrano solo dopo il primo carrello giù, così i voli che non atterrano restano identici a prima
   if (s.carrello || s.rulla || s.atterraggi || s.atterraggiDuri || s.atterraggiNemici || s.salita) v.push(s.carrello, s.rulla, s.pistaTerra, s.riarmo, s.atterraggi, s.atterraggiDuri, s.atterraggiNemici, s.toccoPasso, s.hR, s.vR, s.fiR, s.salita);
+  if (s.guasto) v.push(s.guasto, s.barricata);
   if (s.cavo || s.cata) v.push(s.cavo, s.cata);   // (36) solo con un cavo o la catapulta in corso
   for (const c of s.colpi) v.push(c.x, c.y, c.z);
   improntaArmi(s, v);   // (31) solo dopo il primo sgancio

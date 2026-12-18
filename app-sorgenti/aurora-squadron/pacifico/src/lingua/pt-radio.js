@@ -456,4 +456,13 @@ export default {
   "Kirishima is hit hard. Half her armor is gone!": "O Kirishima foi muito atingido. Metade da blindagem já era!",
   "Kirishima is breaking up! One more pass and she's finished!": "O Kirishima está se desfazendo! Mais uma passada e ele acaba!",
   "Leader, turn your phone sideways for a wider view.": "Leader, gire o celular para o lado e veja mais.",
+  // (regole 131) il guasto al ritorno: gancio o carrello bloccati, la barricata sul ponte
+  "Red Leader, we show your hook up. Barricade is being rigged. Take it easy.": "Red Leader, seu gancho está recolhido. Estamos montando a barreira. Com calma.",
+  "Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.": "Red Leader, seu trem de pouso travou. Estamos montando a barreira. Pouse com calma.",
+  "Gear won't come down. Land on the belly, we have the barricade.": "O trem de pouso não desce. Pouse de barriga, temos a barreira.",
+  "Barricade! Good engagement, Red Leader. Safe aboard.": "Barreira! Boa captura, Red Leader. Seguro a bordo.",
+  "Too fast for the barricade! Go around!": "Rápido demais para a barreira! Arremeta!",
+  "Sakura Leader, your hook is up. We are rigging the barricade. Take it easy.": "Sakura Leader, seu gancho está recolhido. Estamos montando a barreira. Com calma.",
+  "Sakura Leader, your gear is stuck. We are rigging the barricade. Bring her in easy.": "Sakura Leader, seu trem de pouso travou. Estamos montando a barreira. Pouse com calma.",
+  "Barricade! Good engagement, Sakura Leader. Safe aboard.": "Barreira! Boa captura, Sakura Leader. Seguro a bordo.",
 };

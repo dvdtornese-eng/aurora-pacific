@@ -61,7 +61,7 @@ export const PISTE_MIDWAY = [
 // (x' = X cos + Z sen, z' = −X sen + Z cos): con π/2 la prua guarda a ovest (−x) e si atterra da est, sopra Eastern Island.
 // [DA VERIFICARE] cavi, pista e catapulta a occhio come per la giapponese.
 export const PORTAEREI = {
-  x: -1900, z: -200, psi: Math.PI / 2, quota: 19.5, beccheggio: 0, alza: 0,   // quota: il ponte sta a 25,5 m dalla chiglia (misurato sul modello), meno 6 m di pescaggio
+  x: -1900, z: -200, psi: Math.PI / 2, quota: 19.5, beccheggio: 0, alza: 0, rollio: 0, vAlza: 0, vBecc: 0, vRoll: 0,   // quota: il ponte sta a 25,5 m dalla chiglia (misurato sul modello), meno 6 m di pescaggio
   scafo: { semi: 17, poppa: 124, prua: -116 },          // il ponte pieno: da −116 (a prua scende e si stringe) a 124 m, largo ±17 (si stringe alle estremità)
   isola: { x0: 3, x1: 13, z0: -11, z1: 32, alta: 32 },  // la sovrastruttura a dritta (X 3..13, Z −11..32 alla base), 32 m sopra il ponte
   // il contorno vero del ponte visto dall'alto, misurato sul modello: [Z, X a sinistra, X a dritta]
@@ -101,8 +101,16 @@ export const naveIniziale = () => ({ x: NAVE0.x, z: NAVE0.z, psi: NAVE0.psi, w: 
 // (regole 130) il mare mosso: dal vento (forza/10, 0 nella scuola) viene un beccheggio (±1,7° a mare 1, periodo 8,5 s) e un'alzata del ponte
 // (±1,2 m, stesso periodo, sfasata): il ponte è un piano che si alza e si inclina attorno a Z = 0. Dipendono solo dal tempo della rotta (`nv.t`),
 // perciò la stessa partita dà lo stesso mare. La grafica li legge da PORTAEREI.beccheggio e .alza (grafica/posa-nave.js)
-export const quotaPonte = Z => PORTAEREI.quota + PORTAEREI.alza - Z * sen(PORTAEREI.beccheggio);
-const moto = nv => { const f = 2 * Math.PI * nv.t / 8.5; PORTAEREI.beccheggio = nv.mare * 0.03 * sen(f); PORTAEREI.alza = nv.mare * 1.2 * sen(f + 1.3); };
+export const quotaPonte = (Z, X = 0) => PORTAEREI.quota + PORTAEREI.alza - Z * sen(PORTAEREI.beccheggio) + X * sen(PORTAEREI.rollio);
+// (regole 131) quanto sale il ponte nel punto (X, Z), m/s: serve al tocco (la discesa dell'aereo è rispetto al ponte)
+export const velVerticalePonte = (X, Z) => PORTAEREI.vAlza - Z * cos(PORTAEREI.beccheggio) * PORTAEREI.vBecc + X * cos(PORTAEREI.rollio) * PORTAEREI.vRoll;
+// il rollio (±2,3° a mare 1, periodo 11 s) si somma al beccheggio e all'alzata (8,5 s)
+const moto = nv => {
+  const w = 2 * Math.PI / 8.5, wr = 2 * Math.PI / 11, f = w * nv.t, fr = wr * nv.t + 0.7, P = PORTAEREI;
+  P.beccheggio = nv.mare * 0.03 * sen(f); P.vBecc = nv.mare * 0.03 * w * cos(f);
+  P.alza = nv.mare * 1.2 * sen(f + 1.3); P.vAlza = nv.mare * 1.2 * w * cos(f + 1.3);
+  P.rollio = nv.mare * 0.04 * sen(fr); P.vRoll = nv.mare * 0.04 * wr * cos(fr);
+};
 const giraAttorno = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 // (regole 56) il vento di una partita: `vx, vz` dove soffia (m/s), `forza`. Il seme 1 (il predefinito) è un vento da ovest di 4 m/s;
 // gli altri semi lo cambiano di direzione (da ovest, tra sudovest e nordovest) e di forza (3-9 m/s). Soffia sempre da ovest-ish:
@@ -120,7 +128,8 @@ export function posaPortaerei(nv, m) {
   if (p) {
     const P = PORTAEREI, [ax, az] = naveInMondo(P.pista.a[0], P.pista.a[1]), [bx, bz] = naveInMondo(P.pista.b[0], P.pista.b[1]);
     p.ax = ax; p.az = az; p.bx = bx; p.bz = bz;
-    p.quota = quotaPonte((P.pista.a[1] + P.pista.b[1]) / 2);   // (regole 130) la pista sale e scende col ponte
+    const xm = (P.pista.a[0] + P.pista.b[0]) / 2, zm = (P.pista.a[1] + P.pista.b[1]) / 2;
+    p.quota = quotaPonte(zm, xm); p.vy = velVerticalePonte(xm, zm);   // (regole 130, 131) la pista sale e scende, si inclina e ha la sua velocità verticale
   }
 }
 // un passo di dt secondi della rotta `nv`; `g` = {x, y, z} del giocatore
@@ -404,7 +413,7 @@ export function quotaSuolo(m, x, z) {
       const c = cos(P.psi), sn = sen(P.psi), X = ex * c - ez * sn, Z = ex * sn + ez * c;
       if (dentroScafo(X, Z)) {
         const i = P.isola;
-        const q = quotaPonte(Z) + (X >= i.x0 && X <= i.x1 && Z >= i.z0 && Z <= i.z1 ? i.alta : 0);
+        const q = quotaPonte(Z, X) + (X >= i.x0 && X <= i.x1 && Z >= i.z0 && Z <= i.z1 ? i.alta : 0);
         if (q > h) h = q;
       }
     }
