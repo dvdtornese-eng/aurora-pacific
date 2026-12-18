@@ -10,7 +10,7 @@ const IN_ATTESA = new Set(JSON.parse(fs.readFileSync(path.join(PAC, 'strumenti/p
 let inAttesa = 0;
 let errori = 0;
 const ok = (nome, si, d = '') => {
-  if (IN_ATTESA.has(nome)) { if (si) { console.log(`NO  ${nome}  ora passa: toglilo da prova-regressioni-attesa.json`); errori++; } else { console.log(`att ${nome}  [in attesa: novità tolta col ripristino]`); inAttesa++; } return; }
+  if (IN_ATTESA.has(nome)) { if (si) { console.log(`NO  ${nome}  ora passa: toglilo da prova-regressioni-attesa.json`); errori++; } else { console.log(`att ${nome}  [in attesa: difetto aperto o novità tolta col ripristino]`); inAttesa++; } return; }
   console.log(`${si ? 'ok  ' : 'NO  '} ${nome}${d ? '  ' + d : ''}`); if (!si) errori++;
 };
 
@@ -327,6 +327,52 @@ try {
   ok('nuvole.glb: forme ricche (≥ 150 KB)', glb.length >= 150000, `${Math.round(glb.length / 1024)} KB`);
   ok('nuvole: lo shader ha la terza ottava di rumore', /n3\s*=\s*texture\(rumore/.test(leggi('src/grafica/nuvole.js')));
 }
+
+// 17. GREGARI UNO DENTRO L'ALTRO (18/12, Davide: «ci sono due modelli di aereo uno dentro l'altro quando gioco», dopo i gregari sempre presenti):
+//     pilotaGregario non ha nessuna separazione: i due gregari scelgono lo stesso Zero e passano dal giocatore o fra loro (centri a 1-4 m,
+//     per secondi interi). Con l'apertura di un P-51 di 11,3 m, sotto i 12 m i modelli si toccano. Quattro voli simulati di 90 s col pilota
+//     automatico (Dogfight, due missioni, due bravure): nessuna coppia (giocatore, gregario, gregario) a meno di 12 m fra i centri.
+try {
+  const { nuovaPartita, passo } = await import(path.join(PAC, 'src/sim/volo.js'));
+  const { creaPilota, ABILITA } = await import(path.join(PAC, 'strumenti/pilota-auto.mjs'));
+  const MIN = 12, cattivi = [];
+  for (const [id, ab] of [['scramble', 'discreto'], ['scramble', 'bravo'], ['hornets', 'discreto'], ['hornets', 'bravo']]) {
+    const s = nuovaPartita(1, 'dogfight', { missione: id }); s.invulnerabileFino = 1e9;
+    const pil = creaPilota(ABILITA[ab], 1);
+    let minD = 1e9, sotto = 0;
+    for (let i = 0; i < 60 * 90; i++) {
+      passo(s, pil(s)); s.eventi.length = 0;
+      const L = [s.pos]; for (const a of s.stormo) if (a.gregario && a.vivo) L.push([a.x, a.y, a.z]);
+      let dentro = false;
+      for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const d = Math.hypot(L[a][0] - L[b][0], L[a][1] - L[b][1], L[a][2] - L[b][2]); if (d < minD) minD = d; if (d < MIN) dentro = true; }
+      if (dentro) sotto++;
+    }
+    if (sotto) cattivi.push(`${id}/${ab}: min ${minD.toFixed(1)} m, ${(sotto / 60).toFixed(1)} s sotto ${MIN} m`);
+  }
+  ok(`gregari: mai a meno di ${MIN} m dal giocatore né fra loro (4 voli simulati da 90 s)`, !cattivi.length, cattivi.join(' | '));
+} catch (e) { ok('blocco 17: gregari uno dentro l\'altro' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 18. SCUOLA, PASSO «WINGMEN ATTACK» SALTATO (18/12, collaudo): entra() azzera S.b e il passo non lo reimposta, quindi `abbattutiGregari + abbattuti - S.b >= 1`
+//     è vera appena si entra (i passi 6 e 7 hanno già dato due abbattimenti): la frase «They are attacking» e i segni durano un fotogramma.
+//     Si entra nel passo come fa entra() (S.b = 0, poi l'`entra` del passo, se c'è) con due Zero già abbattuti dal giocatore: non deve essere già finito.
+try {
+  const { LEZIONI, creaScuola } = await import(path.join(PAC, 'src/sim/scuola.js'));
+  const L = LEZIONI.find(l => l.passi.some(p => p.titolo === 'WINGMEN ATTACK'));
+  const i = L.passi.findIndex(p => p.titolo === 'WINGMEN ATTACK'), S = creaScuola(L);
+  const s = { abbattuti: 2, abbattutiGregari: 0, ordine: 1, zeri: [], stormo: [], pos: [0, 1000, 0], dir: [0, 0, 1], passo: 0 };
+  S.p = i; S.b = 0; L.passi[i].entra?.(s, S);
+  ok('scuola: il passo «WINGMEN ATTACK» non è già finito appena si entra (con 2 abbattimenti dei passi prima)', !L.passi[i].fatto(s, S));
+} catch (e) { ok('blocco 18: scuola, passo WINGMEN ATTACK' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 19. CLICK TO FLY SENZA IL BLOCCO DEL PUNTATORE (18/12, CI: «webkit mac 1440x900: il volo gira» a 0,0 passi/s in tutte le esecuzioni): sul computer col
+//     mouse il volo aspetta il clic che blocca il puntatore (velo CLICK TO FLY); se il browser non ha requestPointerLock (WebKit di Playwright su Linux,
+//     iPadOS col trackpad [DA VERIFICARE]) comandi.blocca() esce in silenzio, non arriva nessun pointerlockerror e il volo resta fermo per sempre.
+//     Riprodotto togliendo requestPointerLock a Chromium: 0 passi/s, body.attesa, e anche dopo un clic sul velo. conClic deve tener conto del supporto.
+try {
+  const main = leggi('src/main.js');
+  const m = /const conClic = \(\) => \{([\s\S]*?)\n\};/.exec(main);
+  ok('computer col mouse: senza requestPointerLock il volo non aspetta il clic (conClic)', !!m && /requestPointerLock/.test(m[1]), m ? 'conClic non guarda requestPointerLock' : 'conClic non trovato');
+} catch (e) { ok('blocco 19: CLICK TO FLY senza blocco del puntatore' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
