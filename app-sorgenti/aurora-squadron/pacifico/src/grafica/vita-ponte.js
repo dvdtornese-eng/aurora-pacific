@@ -29,6 +29,9 @@ export const ASC = { x: 7.6, z: -76.7, largo: 13, lungo: 9, giu: 9 };
 // gli aerei parcheggiati a dritta, a poppa dell'isola: [modello, X, Z] nelle coordinate della nave (X a dritta, Z verso poppa), fra i quadrati
 // degli ascensori di poppa (Z 31 e 86)
 export const SUL_PONTE = [['f4u', 12, 52], ['sbd', 12, 72], ['f4u', 12, 106]];
+// (regole 129) il ponte GIAPPONESE (sim/mondo.js GEOM_GIAP: largo ±16, isola a sinistra X −20..−12 Z −6..18, corsia d'appontaggio X 2 ± 10): tre Zero
+// fermi sul bordo sinistro a poppa dell'isola, con la punta dell'ala sul mare come sulle portaerei d'epoca. Il personale e l'ascensore ci sono solo sul ponte americano
+export const SUL_PONTE_GIAP = [['zero', -12.5, 52], ['zero2', -12.5, 76], ['zero', -12.5, 100]];
 const N_SERVIZIO = 4;
 const CICLO = 30;
 // (16/12) da lontano le persone si ingrandiscono come i naufraghi (nemici3d.js): da meno di 120 m sono vere, a 600 m e oltre cinque volte

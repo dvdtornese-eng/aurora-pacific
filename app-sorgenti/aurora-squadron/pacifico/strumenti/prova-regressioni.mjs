@@ -1476,5 +1476,18 @@ try {
   ok('vento: la scritta «WIND {} KM/H» ha la riga con il pezzo variabile nelle sei lingue', manca.length === 0, manca.join(' '));
 } catch (e) { ok('blocco 47: vento e portaerei controvento' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 45. LA PORTAEREI GIAPPONESE PER CHI VOLA COL GIAPPONE (16/12, rientra 18/12, voce PO parte 2, regole 129): chi pilota un aereo giapponese parte e appontaggio dalla portaerei
+//     giapponese (ponte piano ±16 m, isola a sinistra, nessuna catapulta); la scelta si fa a ogni partita dall'aereo. La fisica del ponte la prova `prova-portaerei.mjs` (sezione 7,
+//     nella build), le posizioni sul ponte `prova-mondo3d.mjs`; qui i collegamenti: sim, luci, aerei fermi, scorta e niente personale in codice sul ponte giapponese.
+try {
+  const mondo = leggi('src/sim/mondo.js'), volo = leggi('src/sim/volo.js'), lso = leggi('src/grafica/lso.js'), n3d = leggi('src/nemici3d.js'), vp = leggi('src/grafica/vita-ponte.js');
+  ok('ponte giapponese: vestiPortaerei(giapponese(aereo)) prima di creaMondo, a ogni nuova partita', /export function vestiPortaerei\(giap\)/.test(mondo) && /vestiPortaerei\(giapponese\(opzioni\.aereo\)\);[^\n]*\n\s*const terreno = creaMondo\(seme\)/.test(volo));
+  ok('ponte giapponese: senza catapulta (senzaCata: la pista lo dice, passoRulla non lancia, il segnalatore della catapulta non si disegna)', /senzaCata: 1/.test(mondo) && /!pista\.senzaCata && !s\.cata && turbo/.test(volo) && /PORTAEREI\.senzaCata\) \{ cataOn = false/.test(lso));
+  ok('ponte giapponese: le luci di poppa e dell\'isola seguono PORTAEREI.scafo e PORTAEREI.isola (anche quelle americane, prima a X 26 nel vuoto)', /luce\(-S\.semi \+ 2, S\.poppa/.test(lso) && /luce\(iX, \(I\.z0 \+ I\.z1\) \/ 2, Q \+ alta/.test(lso) && !/luce\(26, 20/.test(lso));
+  ok('ponte giapponese: il modello della base (baseNave), gli aerei fermi e la scorta si scelgono dall\'aereo (portaereiGiap, Zero fermi, Trento e Fubuki)', /const baseNave = \(\) => flotta\[giap \? 'portaereiGiap' : 'portaerei'\]/.test(n3d) && /giap \? SUL_PONTE_GIAP : SUL_PONTE/.test(n3d) && /nm0 === 'indianapolis' \? 'trento' : 'fubuki'/.test(n3d) && /export const SUL_PONTE_GIAP/.test(vp));
+  ok('ponte giapponese: il personale e l\'ascensore (disegnati sul ponte americano) non si mettono sul ponte giapponese', /vitaPonte = giap \? null : creaVitaPonte\(/.test(n3d));
+  ok('ponte giapponese: schiuma e scia della base usano lo scafo del modello giusto', !/flotta\.portaerei\.userData\.scafo/.test(n3d) && /baseNave\(\)\.userData\.scafo/.test(n3d));
+} catch (e) { ok('blocco 45: portaerei giapponese' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

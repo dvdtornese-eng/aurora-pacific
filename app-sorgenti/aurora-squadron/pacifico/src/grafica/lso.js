@@ -90,9 +90,11 @@ export function creaLso(scena, terreno) {
     luce(aX + ux * d - perpX * 10.5, aZ + uz * d - perpZ * 10.5, Y, 0xdfeaff);
   }
   for (const c of pista.cavi) for (const l of [-10.5, 10.5]) luce(aX + ux * c + perpX * l, aZ + uz * c + perpZ * l, Y, 0xffcc33);
-  luce(-14, 123, Y + 0.3, 0xff2a1a); luce(17, 123, Y + 0.3, 0xff2a1a);
+  // (regole 129) fanali di poppa e luci dell'isola secondo la nave (l'isola americana sta a dritta, la giapponese a sinistra)
+  const S = PORTAEREI.scafo, I = PORTAEREI.isola, iX = (I.x0 + I.x1) / 2, alta = I.alta + 16;
+  luce(-S.semi + 2, S.poppa, Y + 0.3, 0xff2a1a); luce(S.semi - 2, S.poppa, Y + 0.3, 0xff2a1a);
   for (const [z, a, b] of PORTAEREI.profilo) { luce(a, z, Y - 0.2, 0x7fa8ff); luce(b, z, Y - 0.2, 0x7fa8ff); }
-  luce(26, 20, Q + 46, 0xff2a1a); luce(26, -8, Q + 30, 0xffffff); luce(26, 46, Q + 30, 0xffffff);
+  luce(iX, (I.z0 + I.z1) / 2, Q + alta, 0xff2a1a); luce(iX, I.z0 + 3, Q + I.alta, 0xffffff); luce(iX, I.z1 - 4, Q + I.alta, 0xffffff);
   const geoLuci = new THREE.BufferGeometry();
   geoLuci.setAttribute('position', new THREE.Float32BufferAttribute(pt, 3));
   geoLuci.setAttribute('color', new THREE.Float32BufferAttribute(co, 3));
@@ -146,6 +148,7 @@ export function creaLso(scena, terreno) {
     },
     // catapulta(s): la navetta in coordinate nave [X, Z, dx, dz] mentre la catapulta spinge, altrimenti null
     catapulta(s) {
+      if (PORTAEREI.senzaCata) { cataOn = false; gc.visible = false; return null; }   // (regole 129) ponte giapponese: corsa libera, niente catapulta
       const pronto = !!(s && !s.cata && s.rulla && s.terreno.piste[s.pistaTerra] && s.terreno.piste[s.pistaTerra].ponte && s.vel < 4 && !nascosto);
       const on = !!(s && s.cata && !nascosto);
       if (!on && !pronto) { cataOn = false; gc.visible = false; return null; }

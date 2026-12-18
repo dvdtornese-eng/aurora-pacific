@@ -70,6 +70,24 @@ export const PORTAEREI = {
   cavi: [42, 54, 66, 78],                               // metri dal bordo di poppa lungo la pista
   vx: 0, vz: 0, w: 0,                                   // (regole 38) velocità della nave (m/s) e quanto gira (rad/s), messe da posaPortaerei
 };
+// (regole 129) la portaerei GIAPPONESE (modello nave-portaerei-1942, una Hiryu: grafica/flotta.js `portaereiGiap`) come base amica di chi
+// pilota un aereo giapponese (lato.js). Misure prese sui triangoli del modello già alla sua misura di gioco (249 m, linea d'acqua a y = 0):
+// ponte di volo piano e DRITTO (niente ponte angolato) a 19,5 m, da Z −124 a 123,7, largo ±16 (si stringe alle estremità), isola a sinistra
+// (X −20..−12, Z −6..18, in cima a 43 m: 24 m sopra il ponte). La pista d'appontaggio è la mezzeria spostata a dritta di 2 m perché le ali
+// restino lontane dall'isola; i cavi sono gli stessi quattro a 42, 54, 66, 78 m da poppa. [DA VERIFICARE] cavi e pista a occhio come per l'americana.
+// Le portaerei giapponesi non avevano catapulte: `senzaCata` = si decolla con la corsa libera sul ponte (volo.js passoRulla).
+const GEOM_USA = { quota: PORTAEREI.quota, scafo: PORTAEREI.scafo, isola: PORTAEREI.isola, profilo: PORTAEREI.profilo, pista: PORTAEREI.pista, cavi: PORTAEREI.cavi, senzaCata: 0 };
+const GEOM_GIAP = {
+  quota: 19.5,
+  scafo: { semi: 16, poppa: 123, prua: -124 },
+  isola: { x0: -20, x1: -12, z0: -6, z1: 18, alta: 24 },
+  profilo: [[-124, -8, 8], [-116, -11, 11], [-104, -14, 14], [-80, -15, 15], [-56, -16, 15], [-24, -16, 16], [16, -16, 16], [40, -15, 15], [80, -15, 15], [96, -13, 13], [112, -11, 11], [123, -8, 8]],
+  pista: { a: [2, 121], b: [2, -121], largo: 20 },
+  cavi: [42, 54, 66, 78],
+  senzaCata: 1,
+};
+// da chiamare PRIMA di creare il mondo (creaMondo legge la pista del ponte): `giap` = il giocatore è dalla parte del Giappone
+export function vestiPortaerei(giap) { Object.assign(PORTAEREI, giap ? GEOM_GIAP : GEOM_USA); }
 // (regole 38, 56) la portaerei NAVIGA a 9 m/s (circa 17 nodi). Di solito fa un giro largo (raggio 1200 m, verso nord, la prua gira a
 // destra) attorno a un punto della laguna; quando il giocatore le si avvicina (meno di 3,5 km e sotto i 900 m sul ponte) o parte dal
 // ponte, si mette CONTROVENTO (con una virata di 1,1°/s al massimo) e ci resta 30 s dopo che lui se ne è andato. Poi torna sulla sua
@@ -139,7 +157,7 @@ export function naveLocale(x, z) {
 }
 function pistaPortaerei() {
   const P = PORTAEREI, [ax, az] = naveInMondo(P.pista.a[0], P.pista.a[1]), [bx, bz] = naveInMondo(P.pista.b[0], P.pista.b[1]);
-  return { ax, az, bx, bz, largo: P.pista.largo, amica: true, ponte: 1, quota: P.quota, cavi: P.cavi, oltreLato: 8 };   // (17/12) il ponte d'epoca è largo ±16 m (con 22 troppo largo, con 4 troppo stretto per il pilota automatico)
+  return { ax, az, bx, bz, largo: P.pista.largo, amica: true, ponte: 1, quota: P.quota, cavi: P.cavi, oltreLato: 8, senzaCata: !!P.senzaCata };   // (17/12) il ponte d'epoca è largo ±16 m (con 22 troppo largo, con 4 troppo stretto per il pilota automatico)
 }
 
 // ---- la base nemica: un'isola vulcanica INVENTATA a est dell'atollo ----

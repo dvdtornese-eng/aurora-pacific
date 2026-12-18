@@ -129,5 +129,22 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
   ok('nave colpita: il fumo esce dal centro dell\'isola (PORTAEREI.isola, X 3..13, Z −11..32), non da fuori bordo', /const I = PORTAEREI\.isola, \[fx, fz\] = naveInMondo\(\(I\.x0 \+ I\.x1\) \/ 2, \(I\.z0 \+ I\.z1\) \/ 2\)/.test(nemiciJs) && !/naveInMondo\(26, 25\)/.test(nemiciJs));
 }
 
+// 5b. IL PONTE GIAPPONESE (regole 128): per chi vola un aereo giapponese la base amica è la portaerei giapponese (ponte piano ±16 m, isola a sinistra).
+//     Gli aerei fermi, le luci e la corsia dei cavi stanno sul suo ponte, non su quello americano (cambiare nave senza cambiare i dati li lascerebbe nel mare)
+{
+  const { vestiPortaerei } = await import(path.join(PAC, 'src/sim/mondo.js'));
+  const { SUL_PONTE_GIAP } = await import(path.join(PAC, 'src/grafica/vita-ponte.js'));
+  vestiPortaerei(true);
+  try {
+    const I = PORTAEREI.isola, nellIsola = (X, Z, m = 0) => X > I.x0 - m && X < I.x1 + m && Z > I.z0 - m && Z < I.z1 + m, lane = PORTAEREI.pista;
+    ok('ponte giapponese: l\'isola sta a sinistra (X < 0) e il ponte è largo ±16 m', I.x1 < 0 && PORTAEREI.scafo.semi === 16);
+    ok('ponte giapponese: gli Zero fermi hanno il centro sul ponte, fuori dall\'isola (6 m) e distano 20 m uno dall\'altro',
+      SUL_PONTE_GIAP.length === 3 && SUL_PONTE_GIAP.every(([, X, Z], i) => dentroScafo(X, Z) && !nellIsola(X, Z, 6) && SUL_PONTE_GIAP.every(([, X2, Z2], j) => i === j || Math.hypot(X - X2, Z - Z2) >= 20)), JSON.stringify(SUL_PONTE_GIAP));
+    ok('ponte giapponese: gli Zero fermi (ala di 11 m) non entrano nella corsia d\'appontaggio per più di 2 m',
+      SUL_PONTE_GIAP.every(([, X]) => Math.abs(X - lane.a[0]) - 5.5 >= lane.largo / 2 - 2));
+    ok('ponte giapponese: la catapulta non c\'è, la corsia d\'appontaggio sta sul ponte da poppa a prua', PORTAEREI.senzaCata === 1 && [lane.a, lane.b].every(([X, Z]) => dentroScafo(X, Z)));
+  } finally { vestiPortaerei(false); }
+}
+
 console.log(errori ? `prova-mondo3d: ${errori} controlli falliti` : 'prova-mondo3d: tutto in regola');
 process.exit(errori ? 1 : 0);

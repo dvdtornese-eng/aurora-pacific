@@ -164,5 +164,34 @@ function appontaggio(nome, oltre, opzioni = {}) {
   }
   ok(errTardi < 0.05, `da 4 km in poi la rotta sbaglia al massimo ${(errTardi * 57.3).toFixed(1)}° dal vento`);
 }
+{
+  // (regole 129) chi gioca per il Giappone parte e appontaggio dalla portaerei GIAPPONESE (modello nave-portaerei-1942): ponte piano largo ±16 m,
+  // isola a sinistra, nessuna catapulta (corsa libera sul ponte). La scelta si fa a ogni nuova partita, dall'aereo del giocatore.
+  console.log('7. il ponte giapponese: geometria, appontaggio dell\'A6M, decollo a corsa libera, poi di nuovo il ponte americano');
+  const R0 = RUOTE; RUOTE = AEREI.a6m.ruote;
+  const s0 = nuovaPartita(1, 'esplora', { aereo: 'a6m' }), g0 = pista(s0), cx = (g0.p.ax + g0.p.bx) / 2, cz = (g0.p.az + g0.p.bz) / 2;
+  ok(PORTAEREI.scafo.semi === 16 && PORTAEREI.isola.x1 < 0 && g0.p.senzaCata === true, 'il ponte è giapponese: scafo ±16 m, isola a sinistra, niente catapulta');
+  ok(Math.abs(quotaSuolo(s0.terreno, cx, cz) - PORTAEREI.quota) < 0.01 && g0.L > 230 && g0.L < 250, `a metà pista il suolo è a ${PORTAEREI.quota} m, la pista è lunga ${g0.L.toFixed(0)} m`);
+  const r = appontaggio('A6M sul ponte giapponese, cavo 3', 66, { aereo: 'a6m', vel: 55 });
+  const { s, tutti } = r, g = pista(s);
+  console.log('   eventi:', [...new Set(tutti)].join(' '));
+  ok(r.toccato >= 0 && tutti.includes('cavo') && !tutti.includes('schianto'), 'l\'A6M tocca il ponte giapponese e prende il cavo, senza schianto');
+  const sul = (s.pos[0] - g.p.ax) * g.ux + (s.pos[2] - g.p.az) * g.uz;
+  ok(s.rulla === 1 && s.vel < 1 && sul > 20 && sul < g.L - 20, `si ferma sul ponte a ${sul.toFixed(0)} m dal bordo (pista ${g.L.toFixed(0)} m)`);
+  ok(tutti.includes('riarmato') && s.atterraggi === 1, 'dopo 5 s fermo: riarmato e conta come atterraggio sulla pista nostra');
+  // il decollo: niente catapulta, il turbo basta per la corsa libera e l'aereo stacca prima della prua
+  const ev2 = []; let staccato = false, cata = false;
+  for (let i = 0; i < 1800 && !s.schianti; i++) {
+    const ev = vai(s, { sx: 0, sy: s.vel >= PISTA.velStacco ? 60 : 0, b: TASTO.TURBO }); for (const e of ev) ev2.push(e);
+    if (ev.includes('catapulta')) cata = true;
+    if (ev.includes('decollo')) staccato = true;
+    if (!s.rulla && s.pos[1] - quotaSuolo(s.terreno, s.pos[0], s.pos[2]) > 30) break;
+  }
+  ok(!cata && !s.cata, 'sul ponte giapponese la catapulta non c\'è');
+  ok(staccato && !s.rulla && !ev2.includes('schianto') && s.pos[1] > 20 && s.vel > 35, `corsa libera e decollo dalla prua: quota ${s.pos[1].toFixed(0)} m, ${s.vel.toFixed(0)} m/s, senza schianto`);
+  RUOTE = R0;
+  const u = nuovaPartita(1);
+  ok(PORTAEREI.scafo.semi === 17 && PORTAEREI.isola.x0 > 0 && pista(u).p.senzaCata === false, 'tornando a un aereo americano il ponte è di nuovo quello americano (catapulta, isola a dritta)');
+}
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');
