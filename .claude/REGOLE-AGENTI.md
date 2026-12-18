@@ -16,3 +16,6 @@ Ogni agente di `.claude/agents/` ha UN'area (file in `app-sorgenti/aurora-squadr
 
 ## Ogni modifica su ogni dispositivo (17/12, regola di Davide)
 Prima di pubblicare, ogni agente prova il proprio cambiamento su Mac/desktop, iPhone (390x844 e 844x390) e tablet (iPad in piedi e di lato), a tocco e a mouse: `npm run build` + `npm run prova-dispositivi` (o la sua prova specifica con `?q=bassa` e il profilo telefono). Dichiara nel commit su quali dispositivi/motori hai provato; ciò che non è visto su WebKit/Safari vero è `[DA VERIFICARE su Safari]`. Audio, comandi a tocco, HUD e prestazioni contano quanto la grafica.
+
+## Mai annullare i run altrui (18/12)
+Non annullare, fermare né rilanciare a mano i run di «Pubblica il gioco» degli altri (né quelli in coda): un run lento o rosso si corregge con un commit nuovo. Il workflow ferma da solo i passi bloccati (`timeout-minutes`). Dettagli in `.claude/agents/semaforo.md`.

@@ -183,7 +183,9 @@ for (const m of motori) {
     ok(`${etichetta}: nessun errore in console né risorse mancanti`, !errs.length && !mancanti.length, [...errs, ...mancanti].slice(0, 4).join(' | '));
     // (18/12) il TRAILER d'apertura (con ?intro=0 non parte, e finiva senza prova): a passi fissi (?intro=prova) dal primo all'ultimo fotogramma,
     // 36 s, fino al menu: console senza errori né risorse mancanti (che aereo vola lo controlla prova-regressioni)
-    if (!process.env.SENZA_TRAILER) {
+    // (18/12) La corsa intera costa MINUTI per dispositivo (nel workflow, 10 combinazioni = oltre 20 minuti e il deploy non partiva mai):
+    // per ogni motore si fa una volta sola, sul desktop; TRAILER_SU_TUTTI=1 la fa su ogni dispositivo.
+    if (!process.env.SENZA_TRAILER && (d.famiglia === 'desktop' || process.env.TRAILER_SU_TUTTI)) {
       const pt = await ctx.newPage(); const e2 = [], m2 = [];
       pt.on('pageerror', e => e2.push('pageerror ' + e.message.slice(0, 140)));
       pt.on('console', x => { if (x.type() === 'error') e2.push(x.text().slice(0, 140)); });

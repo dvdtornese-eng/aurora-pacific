@@ -36,6 +36,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Prova su iPhone, iPad e Mac (WebKit e Chromium)
+        timeout-minutes: 25   # una prova bloccata non deve fermare per ore la coda dei deploy
         # BLOCCANTE (18/12): WebKit = il motore di Safari, l'unica prova con Safari vero. Verde in due run di fila dopo la correzione del volo su Mac.
         run: |
           npx playwright install --with-deps webkit chromium

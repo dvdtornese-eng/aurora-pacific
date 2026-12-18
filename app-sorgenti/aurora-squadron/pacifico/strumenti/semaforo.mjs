@@ -158,6 +158,8 @@ function provaMe() {
     t('workflow: i deploy fanno la coda e non si interrompono (cancel-in-progress false)', /group: pubblica-gioco\s+cancel-in-progress: false/.test(w));
     t('workflow: la prova su WebKit blocca la pubblicazione (niente continue-on-error)', !/continue-on-error/.test(w) && /prova-dispositivi-browser\.mjs/.test(w));
   }
+  { const ag = fs.readFileSync(path.join(REPO, '.claude/agents/semaforo.md'), 'utf8'), rg = fs.readFileSync(path.join(REPO, '.claude/REGOLE-AGENTI.md'), 'utf8');
+    t('regole: nessun thread annulla i run altrui (agente Semaforo e regole comuni)', /Mai annullare i run altrui/.test(ag) && /Mai annullare i run altrui/.test(rg)); }
   const hook = fs.readFileSync(path.join(REPO, '.githooks/pre-push'), 'utf8');
   t('l\'hook lascia passare il push del solo lucchetto prima di chiederlo', /solo-lucchetto[^\n]*continue/.test(hook) && hook.indexOf('solo-lucchetto') < hook.indexOf('tieni'));
   return ko;
