@@ -21,7 +21,7 @@ import { glslAria, UNIFORMI_ATM } from './atmosfera.js';
 
 // gli stili: r0, r1 raggio (metri) alla nascita e a fine vita; vita in secondi; op opacità; da, a colore alla nascita e
 // a fine vita (THREE.Color, li mette effetti.js); sale m/s verso l'alto; passo: metri minimi tra due punti; ruvido 0-1:
-// quanto il rumore la sfilaccia; grana: metri di scia per un ciclo del rumore
+// quanto il rumore la sfilaccia; grana: metri di scia per un ciclo del rumore; velo: acqua, bordo largo e sfrangiato
 export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = {}) {
   const VERT = quanti * punti * 2;
   const g = new THREE.BufferGeometry();
@@ -64,15 +64,18 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
         float n2 = rumore(vec2(vDati.x * 2.9 + 11.0, vDati.y * 2.4));
         float n = 0.62 * n1 + 0.38 * n2;
         // il bordo ondeggia col rumore (non una riga dritta) e il profilo è pieno al centro, morbido ai lati
-        float l = abs(vDati.y) * (1.0 + (rumore(vec2(vDati.x * 1.7 + 5.0, sign(vDati.y) * 7.0)) - 0.45) * 0.7 * vDati.w);
+        // velo (acqua): arriva come ruvido + 2; il bordo si sfrangia più forte e il taglio dell'opacità è più dolce
+        float velo = step(1.5, vDati.w), ruv = vDati.w - 2.0 * velo;
+        float frange = velo * (rumore(vec2(vDati.x * 5.3, vDati.y * 4.0 + 17.0)) - 0.5);
+        float l = abs(vDati.y) * (1.0 + (rumore(vec2(vDati.x * 1.7 + 5.0, sign(vDati.y) * 7.0)) - 0.45) * (0.7 + 0.7 * velo) * ruv + 0.6 * frange);
         float corpo = clamp(1.0 - l * l, 0.0, 1.0); corpo *= corpo;
-        float d = corpo * mix(1.0, 0.35 + 1.3 * n, vDati.w);
+        float d = corpo * mix(1.0, 0.35 + 1.3 * n, ruv) * (1.0 + 0.7 * frange);
         // l'erosione: con l'età la soglia sale e mangia prima le parti sottili
-        float s = vDati.z * 0.55 * vDati.w;
-        float a = vCol.a * smoothstep(s, s + 0.45, d);
+        float s = vDati.z * 0.55 * ruv;
+        float a = vCol.a * smoothstep(s, s + 0.45 + 0.65 * velo, d);
         if (a < 0.004) discard;
         // gli sbuffi più densi un po' più chiari (il sole sopra), i buchi più scuri: volume finto
-        vec3 c = vCol.rgb * (1.0 + (n1 - 0.5) * 0.45 * vDati.w);
+        vec3 c = vCol.rgb * (1.0 + (n1 - 0.5) * 0.45 * ruv);
         gl_FragColor = vec4(mix(c, vFoschiaCol, vFoschia), a);
         #include <colorspace_fragment>
       }`,
@@ -97,15 +100,23 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
   const STACCA = 0.3;            // senza chiamate per tanto, il nastro si stacca da chi lo lasciava
 
   const idx = (i, k) => i * punti + ((N[i].inizio + k) % punti);
-  function nuovo(chi, stile) {
-    // un posto libero; se non c'è, il nastro staccato più vecchio (o, al limite, il più vecchio in assoluto)
-    let scelto = -1, piuVecchio = Infinity;
+  // quanto è lontano dalla camera un nastro (il suo ultimo punto)
+  const lontananza = (i) => { if (!camera) return 0; const j = idx(i, N[i].n - 1); return Math.hypot(P[j * 3] - camera.position.x, P[j * 3 + 1] - camera.position.y, P[j * 3 + 2] - camera.position.z); };
+  function nuovo(chi, stile, x, y, z) {
+    // un posto libero; se non c'è, il nastro staccato più vecchio; poi la scia di nave (stesa sull'acqua) più lontana: le
+    // navi di una flotta riempivano tutti i posti e fumo, detriti e getti ripartivano da zero a ogni fotogramma, senza
+    // vedersi mai. Una scia piatta nuova toglie solo una scia piatta più lontana di lei, se no aspetta (-1)
+    let libero = -1, staccato = -1, piatta = -1, altro = -1, vecchio = Infinity, vecchioA = Infinity;
+    let lungi = stile.piatto && camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) + 50 : -1;
     for (let i = 0; i < quanti; i++) {
       const r = N[i];
-      if (r.libero) { scelto = i; break; }
-      const eta = r.staccato ? r.ultima - 1e6 : r.ultima;
-      if (eta < piuVecchio) { piuVecchio = eta; scelto = i; }
+      if (r.libero) { libero = i; break; }
+      if (r.staccato) { if (r.ultima < vecchio) { vecchio = r.ultima; staccato = i; } }
+      else if (r.stile.piatto) { const l = lontananza(i); if (l > lungi) { lungi = l; piatta = i; } }
+      else if (r.ultima < vecchioA) { vecchioA = r.ultima; altro = i; }
     }
+    const scelto = libero >= 0 ? libero : staccato >= 0 ? staccato : piatta >= 0 ? piatta : stile.piatto ? -1 : altro;
+    if (scelto < 0) return -1;
     const r = N[scelto];
     if (!r.libero && r.chi) mappa.delete(r.chi);
     Object.assign(r, { libero: false, chi, stile, inizio: 0, n: 0, ultima: ora, staccato: false, metri: 0, v: 0, tFermo: ora });
@@ -133,7 +144,8 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       if (dx * dx + dy * dy + dz * dz > 120 * 120) { r.staccato = true; r = null; }
     }
     if (!r) {
-      i = nuovo(chi, stile); r = N[i];
+      i = nuovo(chi, stile, x, y, z); if (i < 0) return;
+      r = N[i];
       aggiungi(i, x, y, z, alfa, largo);   // la coda ferma
       aggiungi(i, x, y, z, alfa, largo);   // la testa che segue
       return;
@@ -180,7 +192,9 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       const v0 = v;
       tmp.prima.copy(tmp.destra);
       for (let k = 0; k < r.n; k++) {
-        const j = idx(i, k), ja = idx(i, Math.max(0, k - 1)), jb = idx(i, Math.min(r.n - 1, k + 1));
+        // i getti d'acqua, larghi, guardano tre punti più in là: in cima all'arco non si ripiegano in schegge
+        const q = st.velo && !st.piatto ? 3 : 1;
+        const j = idx(i, k), ja = idx(i, Math.max(0, k - q)), jb = idx(i, Math.min(r.n - 1, k + q));
         const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2];
         tmp.t.set(P[jb * 3] - P[ja * 3], P[jb * 3 + 1] - P[ja * 3 + 1], P[jb * 3 + 2] - P[ja * 3 + 2]);
         tmp.c.set(cp.x - x, cp.y - y, cp.z - z);
@@ -216,7 +230,7 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
         for (let lato = -1; lato <= 1; lato += 2) {
           Po[v * 3] = x + tmp.s.x * w * lato; Po[v * 3 + 1] = y + tmp.s.y * w * lato; Po[v * 3 + 2] = z + tmp.s.z * w * lato;
           Co[v * 4] = cr; Co[v * 4 + 1] = cg; Co[v * 4 + 2] = cb; Co[v * 4 + 3] = a;
-          Uo[v * 4] = u; Uo[v * 4 + 1] = lato; Uo[v * 4 + 2] = f; Uo[v * 4 + 3] = st.ruvido;
+          Uo[v * 4] = u; Uo[v * 4 + 1] = lato; Uo[v * 4 + 2] = f; Uo[v * 4 + 3] = st.ruvido + (st.velo ? 2 : 0);
           v++;
         }
       }
