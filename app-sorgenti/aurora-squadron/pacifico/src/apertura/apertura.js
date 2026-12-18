@@ -29,7 +29,7 @@ import { creaFonica } from './fonica.js';
 import { TRAILER, MENU, CARICAMENTO, ORA, MUSICA_TRAILER, DURATA, ARCO_MUSICA, ARCO_MIX } from './copione.js';
 import { decodifica } from '../suoni.js';
 import { CABINA } from '../grafica/cabine.js';
-import { creaStrumenti } from './strumenti.js';
+import { creaStrumenti, CABINA_TRAILER } from './strumenti.js';
 import { VISTA } from '../scena.js';
 import { Vector3 } from 'three';
 import { direzioneSole } from '../grafica/meteo.js';
@@ -65,10 +65,11 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
 
   const corpo = document.body, el = $('apertura'), marchio = document.querySelector('.marchio'), fermo = $('ap-fermo');
   const dida = $('ap-dida'), salta = $('ap-salta'), muto = $('ap-muto'), mutoTesto = muto.querySelector('span'), lampo = el.querySelector('.ap-lampo');
+  const AEREO_TRAILER = 'f4u';   // (17/12, Davide: «non voglio più P-51D, voglio quelli blu delle portaerei») il trailer vola col Corsair F4U blu della Navy (il suo modello di Meshy, già nel gioco; mai il P-51D, mai un aereo costruito in codice)
   const cab = $('ap-cabina'), cabImg = cab.querySelector('img'), reticolo = cab.querySelector('i');
   const raggi = $('ap-raggi'), fuoco = $('ap-fuoco');
-  const strumenti = creaStrumenti(cab);   // (16/12) le lancette vive sopra la foto della cabina (strumenti.js)
-  cabImg.src = CABINA.url.p51;    // la cabina del P-51D (id 'p51' dal 12/12, W1): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
+  const strumenti = creaStrumenti(cab, AEREO_TRAILER);   // (16/12) le lancette vive sopra la foto della cabina (strumenti.js)
+  cabImg.src = CABINA_TRAILER[AEREO_TRAILER] || CABINA.url[AEREO_TRAILER];    // la cabina dell'aereo del trailer (Corsair: la sua foto del gioco, f4u.webp, senza le lancette dipinte: apertura/cabina-f4u.webp): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
 
   const fonica = creaFonica({ suoni, prova, arco: ARCO_MUSICA, dinamica: ARCO_MIX });
   if (vuole) fonica.carica();
@@ -84,7 +85,10 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   let musica = null, musicaPronta = !vuole, cattura = false, ingoiaFino = 0, saltaSubito = false;
   let padPrima = false, sfuma = null, logoCentro = '', disegnati = 0, dtUsato = 0, suonoVisto = 0, cabChiave = '';
   let attesa = null;   // il via del trailer che aspetta (vedi avviaTrailer)
-  regia.avvia(partita());
+  // (17/12) il trailer e il caricamento girano SEMPRE col Corsair blu e gli Zero: chi ha in carriera un aereo giapponese vedeva i nemici
+  // vestiti da americani (lato.js) contro il proprio gruppo di americani: «aerei americani che sparano ad altri americani»
+  const partitaTrailer = () => Object.create(partita(), { aereo: { value: AEREO_TRAILER } });
+  regia.avvia(partitaTrailer());
 
   // la musica del trailer si decodifica subito (si può anche prima del primo tocco): conta nel caricamento
   function caricaMusica() {
@@ -152,7 +156,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     aereo(true);
     regia.ferma();
     regia = regie.trailer; t = daProva;
-    regia.avvia(partita());
+    regia.avvia(partitaTrailer());
     // (15/12) le texture e i programmi del trailer alla scheda video adesso, e la sua portaerei se sta arrivando
     // (scena.preparaTrailer): prima salivano col primo fotogramma e coi primi sguardi su isole e navi, a trailer avviato
     let pronta;

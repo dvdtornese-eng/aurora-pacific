@@ -411,6 +411,7 @@ function molla(o, k, meta, w, dt) {
 //   rol      lo stick a destra/sinistra (−1..1), bec il muso che sale (rad/s), g il fattore di carico (1 = dritto)
 //   gas      0..1
 //   gesto    { nome, u } o null (GESTI)
+//   parla    vero mentre parla alla radio: la testa fa piccoli cenni (la bocca vera sta nel volto, novità non ancora rientrata)
 //   gabbia   (facoltativa) gabbiaVetro() del suo tettuccio, o una funzione che la fa la prima volta che serve (al primo
 //            gesto: chi non fa gesti, come il pilota dell'aereo del giocatore in partita, non la costruisce mai):
 //            mani e gomiti restano dentro il vetro
@@ -440,7 +441,7 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
   }));
   // lo stato delle molle: testa (giro e su/giù), busto (giro, piega di lato, avanti), mani
   const S = { testaG: 0, vtestaG: 0, testaS: 0, vtestaS: 0, bustoG: 0, vbustoG: 0, bustoL: 0, vbustoL: 0, bustoA: 0, vbustoA: 0,
-    dxX: 0, vdxX: 0, dxZ: 0, vdxZ: 0, sxZ: 0, vsxZ: 0, g: 1, vg: 0, fiSx: 0, vfiSx: 0, fiDx: 0, vfiDx: 0, diSx: 0, vdiSx: 0, diDx: 0, vdiDx: 0, tdi: 0 };
+    dxX: 0, vdxX: 0, dxZ: 0, vdxZ: 0, sxZ: 0, vsxZ: 0, g: 1, vg: 0, fiSx: 0, vfiSx: 0, fiDx: 0, vfiDx: 0, diSx: 0, vdiSx: 0, diDx: 0, vdiDx: 0, tdi: 0, parla: 0, vparla: 0 };
   let nato = false, scatta = false;
 
   // il braccio l (Sx, Dx) con la mano in T (nel riferimento della testa) girata di qMano. Il busto è già girato (qP).
@@ -574,6 +575,9 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
     // il corpo resta indietro: nella virata che comincia va verso l'esterno, coi g si schiaccia in avanti
     molla(S, 'bustoL', clamp(rol * 0.16, -0.16, 0.16), 4.5, dt);
     molla(S, 'bustoA', clamp((S.g - 1) * 0.022, -0.06, 0.12) + Math.min(0.14, Math.abs(oltre) * 0.2), 5, dt);
+    // (17/12) quando parla alla radio (trailer) la testa fa piccoli cenni al ritmo delle sillabe, circa 1°: le mani non si muovono
+    molla(S, 'parla', st.parla ? 1 : 0, 14, dt);
+    const cenno = S.parla * 0.018 * Math.sin(t * 11 + 2.2 * Math.sin(t * 3.1)) * (0.6 + 0.4 * Math.sin(t * 5.3 + 1));
     const respiro = Math.sin(t * 1.9) * 0.012, vibra = Math.sin(t * 31 + seme) * 0.0016 * (1 + Math.max(0, S.g - 2));
     // ---- busto ----
     per.Colonna.quaternion.setFromEuler(eu.set(-S.bustoA * 0.5, S.bustoG * 0.4, S.bustoL * 0.5));
@@ -583,7 +587,7 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
     per.Collo.position.copy(fermo.Collo); per.Collo.position.y += vibra - clamp((S.g - 1) * 0.004, 0, 0.02);
     per.Collo.quaternion.setFromEuler(eu.set(S.testaS * 0.35 - peso * 0.6 + S.bustoA * 0.6, restaG * 0.38, -S.bustoL * 0.5));
     // girando la testa di lato la si inclina un poco, come fa chiunque guardi sopra la spalla
-    per.Testa.quaternion.setFromEuler(eu.set(S.testaS * 0.65 - peso * 0.4 + S.bustoA * 0.4, restaG * 0.62, -S.bustoL * 0.4 - restaG * 0.1));
+    per.Testa.quaternion.setFromEuler(eu.set(S.testaS * 0.65 - peso * 0.4 + S.bustoA * 0.4 + cenno, restaG * 0.62, -S.bustoL * 0.4 - restaG * 0.1));
     radice.updateMatrixWorld(true);
     per.Petto.getWorldQuaternion(qm);
     // ---- le mani sui comandi ----
@@ -653,7 +657,7 @@ export function siediPilota(clone, dati, squadra) {
     t += dt;
     if (!s || !s.q) { p.muovi(dt, { t }); if (toppa) toppa.segui(); return; }
     qA.set(s.q[1], s.q[2], s.q[3], s.q[0]);
-    p.muovi(dt, { t, rol: s.rol || 0, bec: s.wP || 0, g: s.dir ? g(dt, s.dir[0], s.dir[1], s.dir[2], s.vel || 100) : 1, gas: s.gas, gesto: s.pilota && s.pilota.gesto,
+    p.muovi(dt, { t, rol: s.rol || 0, bec: s.wP || 0, g: s.dir ? g(dt, s.dir[0], s.dir[1], s.dir[2], s.vel || 100) : 1, gas: s.gas, gesto: s.pilota && s.pilota.gesto, parla: s.pilota && s.pilota.parla,
       guarda: ordine(s.pilota, s, s.pos[0], s.pos[1], s.pos[2], qA, s.squadra ?? squadra) });
     if (toppa) toppa.segui();
   };

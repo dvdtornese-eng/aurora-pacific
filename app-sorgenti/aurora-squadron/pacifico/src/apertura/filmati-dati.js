@@ -75,7 +75,7 @@ const decolloNave = (da, a, f) => ({
     // strappo, la corsa fino alla prua (124 m dal centro) e l'ala che lo porta via. Posizioni sul ponte [DA VERIFICARE]
     eroe: { ruolo: 'eroe', chiavi: [[0, 5, X0, 2.3], [1.3, 5, X0, 2.3], [1.9, 10.4, X0, 2.3], [2.5, 23.6, X0, 2.3], [3.17, 57.4, X0, 2.3], [3.8, 92.7, X0, 2.3], [4.36, 124, X0, 2.6], [4.9, 155, X0 - 1, 9], [(a - da), 190, X0 - 2, 20]],
       pilota: t => ({ guarda: [0.1, 0, -1], gesto: t < 1.2 ? ['segnale', t] : null }) },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -430, -30, 70], [(a - da), -40, -34, 80]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -430, -30, 70], [(a - da), -40, -34, 80]] },
   },
   camera(t, A, o) {
     o.pos = A.fermo(40, -52, 5);
@@ -99,7 +99,7 @@ const atterraggio = (da, a, f) => ({
   attori: {
     eroe: { ruolo: 'eroe', chiavi: [[0, -430, X0, 30], [3.0, -280, X0, 17], [6.0, -62, X0, 3.2], [6.5, -34, X0, 2.3], [7.2, 10, X0, 2.3], [7.9, 18, X0, 2.3], [(a - da), 18, X0, 2.3]],
       pilota: t => ({ guarda: [0, 0, -1], gesto: t > 7.4 ? ['saluto', t - 7.4] : null }) },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -520, 20, 36], [6.0, -170, 8, 14], [(a - da), 90, -2, 30]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -520, 20, 36], [6.0, -170, 8, 14], [(a - da), 90, -2, 30]] },
   },
   camera(t, A, o) {
     o.pos = A.fermo(55, -50, 7);
@@ -193,9 +193,9 @@ const flotta = (da, a) => ({
   luogo: sulPonte,
   attori: {
     eroe: { ruolo: 'eroe', chiavi: [[0, -560, -40, 270], [1.0, -350, -18, 180], [2.2, -140, 0, 102]] },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -582, -18, 266], [1.0, -372, 4, 177], [2.2, -163, 22, 100]] },
-    g2: { ruolo: 'gregario', modello: 'p51', id: 2, chiavi: [[0, -588, -65, 264], [1.0, -378, -43, 176], [2.2, -168, -25, 98]] },
-    g3: { ruolo: 'gregario', modello: 'p51', id: 3, chiavi: [[0, -610, -90, 260], [1.0, -400, -68, 172], [2.2, -191, -50, 94]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -582, -18, 266], [1.0, -372, 4, 177], [2.2, -163, 22, 100]] },
+    g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -588, -65, 264], [1.0, -378, -43, 176], [2.2, -168, -25, 98]] },
+    g3: { ruolo: 'gregario', modello: 'f4u', id: 3, chiavi: [[0, -610, -90, 260], [1.0, -400, -68, 172], [2.2, -191, -50, 94]] },
   },
   camera(t, A, o) {
     o.pos = A.stretto() ? A.fermo(235, 220, 9) : A.fermo(120, 285, 9);
@@ -222,8 +222,8 @@ const impatto = (da, a) => ({
   luogo: sulPonte,
   attori: {
     eroe: { ruolo: 'eroe', chiavi: [[0, 95, 0, 44], [0.7, 200, 122, 24], [1.4, 300, 250, 50]] },
-    g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -150, 10, 95], [0.7, 10, 8, 44], [1.4, 165, 60, 42]] },
-    g2: { ruolo: 'gregario', modello: 'p51', id: 2, chiavi: [[0, -330, -25, 150], [1.0, -95, -5, 60], [2.0, 130, 60, 48]] },
+    g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -150, 10, 95], [0.7, 10, 8, 44], [1.4, 165, 60, 42]] },
+    g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -330, -25, 150], [1.0, -95, -5, 60], [2.0, 130, 60, 48]] },
   },
   camera(t, A, o) {
     const st = A.stretto();
@@ -257,8 +257,8 @@ const base = (da, a, scen) => {
     luogo: { x: b.cx, z: b.cz, y: 0, rotta: b.rot, vel: 0 },
     attori: {
       eroe: { ruolo: 'eroe', chiavi: [[0, -700, -20, 90], [2.0, -250, -14, 38], [3.2, 0, -10, 30], [5, 420, -10, 60]] },
-      g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -760, 10, 94], [2.0, -310, 10, 40], [3.4, -60, 12, 32], [5, 360, 14, 62]] },
-      g2: { ruolo: 'gregario', modello: 'p51', id: 2, chiavi: [[0, -790, -52, 96], [2.0, -340, -48, 44], [3.6, -90, -46, 34], [5, 330, -48, 64]] },
+      g1: { ruolo: 'gregario', modello: 'f4u', id: 1, chiavi: [[0, -760, 10, 94], [2.0, -310, 10, 40], [3.4, -60, 12, 32], [5, 360, 14, 62]] },
+      g2: { ruolo: 'gregario', modello: 'f4u', id: 2, chiavi: [[0, -790, -52, 96], [2.0, -340, -48, 44], [3.6, -90, -46, 34], [5, 330, -48, 64]] },
     },
     camera(t, A, o) {
       o.pos = A.fermo(40, 170, 16);
