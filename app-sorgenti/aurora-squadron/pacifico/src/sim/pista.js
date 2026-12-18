@@ -97,6 +97,7 @@ export const ASSETTO = {
 ASSETTO.sbd = { riposo: 0.191, corsa: 0.0, ruota: 0.12 };   // SBD Dauntless (16/12) [DA VERIFICARE]
 ASSETTO.a6m = { riposo: 0.188, corsa: 0.0, ruota: 0.11 };    // A6M Zero (16/12) [DA VERIFICARE]
 ASSETTO.jfight = { riposo: 0.202, corsa: 0.0, ruota: 0.11 };   // J-Fight (18/12, regole 118): prima senza riga, col ruotino 0,5 m sopra la pista [DA VERIFICARE] corsa e ruota
+ASSETTO.f6f = { riposo: 0.176, corsa: 0.0, ruota: 0.11 };   // F6F Hellcat (18/12, Meshy): riposo misurato sul carrello-f6f.glb, corsa e ruota come l'A6M [DA VERIFICARE]
 export const ASSETTO_RISERVA = { riposo: 0.1, corsa: 0.0, ruota: 0.08 };
 
 // (18/12, regole 118) dove stanno le ruote principali sul modello, per l'aereo che a terra ruota attorno al loro asse (grafica/rullaggio.js):
@@ -112,6 +113,7 @@ export const RUOTE_GEO = {
   sbd: { asse: -2.0, largo: 2.0 },
   a6m: { asse: -3.01, largo: 1.11 },
   jfight: { asse: -0.9, largo: 2.0 },
+  f6f: { asse: -3.09, largo: 1.7 },   // F6F (18/12): dal carrello di Meshy
 };
 export const RUOTE_GEO_RISERVA = { asse: -2.4, largo: 1.9 };
 

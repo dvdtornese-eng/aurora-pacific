@@ -13,7 +13,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { PAC } from './comune.mjs';
 
-export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight'];
+export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight', 'f6f'];
 
 // m: composizione di matrici 4×4 a colonne (come glTF)
 const per = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
