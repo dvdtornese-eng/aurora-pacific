@@ -115,6 +115,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
     if (ev.includes('decollo')) staccato = true;
     if (!s.rulla && s.pos[1] - quotaSuolo(s.terreno, s.pos[0], s.pos[2]) > 30) break;
   }
+  { const o = ev2.filter(e => /^cata[123]$|^catapulta$/.test(e)).join(' '); ok(o === 'cata3 cata2 cata1 catapulta', 'conto alla rovescia dell\'ufficiale di lancio prima del via (' + o + ')'); }   // (regole 133)
   ok(cata, 'la catapulta lancia da fermi');
   ok(cata && gancioSu, 'il gancio è su appena parte la catapulta e in salita (regole 118)');
   ok(staccato && !s.rulla, `decollo dal ponte (vel max ${vmax.toFixed(0)} m/s)`);
@@ -205,6 +206,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
     if (!s.rulla && s.pos[1] - quotaSuolo(s.terreno, s.pos[0], s.pos[2]) > 30) break;
   }
   ok(!cata && !s.cata, 'sul ponte giapponese la catapulta non c\'è');
+  ok(!ev2.some(e => /^cata[123]$|^catapulta$/.test(e)), 'ponte giapponese: nessun conto alla rovescia (corsa libera)');   // (regole 133)
   ok(staccato && !s.rulla && !ev2.includes('schianto') && s.pos[1] > 20 && s.vel > 35, `corsa libera e decollo dalla prua: quota ${s.pos[1].toFixed(0)} m, ${s.vel.toFixed(0)} m/s, senza schianto`);
   RUOTE = R0;
   const u = nuovaAperta(1);

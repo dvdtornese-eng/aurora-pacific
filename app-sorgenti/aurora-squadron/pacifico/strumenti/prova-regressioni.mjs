@@ -1548,5 +1548,15 @@ try {
   ok('costa: prova-portaerei parte da mare aperto (nuovaAperta) e ha la sezione 10 della costa nei tre teatri e quattro scenari', /const nuovaAperta = /.test(pp) && /10\. la costa: la nave non va mai sopra terra/.test(pp) && /\[0, 1, 2\]\.flatMap\(t => \[1, 2, 3, 4\]/.test(pp));
 } catch (e) { ok('blocco 52: la nave e la costa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 53. IL CONTO ALLA ROVESCIA DELLA CATAPULTA (16/12, rientra 18/12, voce PO parte 6, regole 133): da fermi col turbo l'ufficiale di lancio dà tre richiami (uno ogni 0,7 s) e il via parte dopo 2,1 s.
+//     La sequenza la prova `prova-portaerei.mjs` (nella build); qui i collegamenti: il conto è nella sim e nello stato, i tre fischi suonano, il telefono vibra, il braccio dell'ufficiale
+//     lo segue e di notte le palette sono luminose. La bacchetta in mano come tubo costruito in codice NON è tornata.
+try {
+  const volo = leggi('src/sim/volo.js'), main = leggi('src/main.js'), audio = leggi('src/audio/gioco.js'), lso = leggi('src/grafica/lso.js');
+  ok('catapulta: il conto (cataConto: 3 richiami al passo 1, 43, 85 e il via al 127) tiene l\'aereo e si azzera lasciando il turbo, sul ponte con catapulta', /cataConto: 0/.test(volo) && /s\.cataConto === 1\) s\.eventi\.push\('cata3'\); else if \(s\.cataConto === 43\) s\.eventi\.push\('cata2'\); else if \(s\.cataConto === 85\) s\.eventi\.push\('cata1'\)/.test(volo) && /s\.cataConto >= 127/.test(volo) && /else if \(!s\.cata\) s\.cataConto = 0/.test(volo) && /!pista\.senzaCata && !s\.cata && turbo && v < 4 && !freno/.test(volo));
+  ok('catapulta: i tre richiami suonano (fischi) e fanno vibrare il telefono', /case 'cata3': case 'cata2': ponte\.fischio/.test(audio) && /case 'cata1': ponte\.fischio/.test(audio) && /e === 'cata3' \|\| e === 'cata2' \|\| e === 'cata1'\) comandi\.vibra/.test(main));
+  ok('catapulta: il braccio del segnalatore segue il conto e di notte palette e bacchetta si illuminano (alone), senza tubi costruiti in codice', /sigC\.posa\(conto \* conto \* 0\.55\)/.test(lso) && /aloniPalette/.test(lso) && /lume\(f\)/.test(lso) && /sigC\.lume\(forza\); sigN\.lume\(forza\)/.test(lso) && !/CylinderGeometry\(0\.025/.test(lso));
+} catch (e) { ok('blocco 53: conto alla rovescia della catapulta' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

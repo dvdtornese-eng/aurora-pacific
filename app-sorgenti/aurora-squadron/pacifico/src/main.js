@@ -1822,6 +1822,7 @@ function consumaEventi() {
     else if (e === 'ventre') { scena.scuoti(k * 0.6, 0.6); comandi.vibra(0.9 * k, 180); }   // (regole 131) atterraggio sul ventre
     else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
     else if (/^cavo[1-4]$/.test(e)) radio.di(e, tempo);
+    else if (e === 'cata3' || e === 'cata2' || e === 'cata1') comandi.vibra(0.25 * k, 60);   // (regole 133) il conto alla rovescia della catapulta
     else if (e === 'catapulta') { radio.di('catapulta', tempo); scena.scuoti(k * 0.3, 0.6); comandi.vibra(0.6 * k, 200); }
     else if (e === 'riserva' || e === 'secco' || e === 'munizioni' || e === 'winchester') radio.di(e, tempo);   // (35) il carburante: torna a Midway
     // (B2) i gregari: la radio risponde agli ordini (subito, vedi priorità 0 in radio.js) e racconta come vanno; i loro

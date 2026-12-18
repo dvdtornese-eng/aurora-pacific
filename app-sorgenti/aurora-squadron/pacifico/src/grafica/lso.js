@@ -74,10 +74,13 @@ export function creaLso(scena, terreno) {
   // (16/12) un uomo vero (grafica/uomo.js) in giacca gialla e elmo giallo, senza le braccia: quelle sono due perni alla spalla che
   // girano con rotation.z (0 = orizzontali), ognuna con la sua paletta in mano
   uomo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], braccia: [false, false] }), materialeUomini()));
+  const mapAloni = disco(), aloniPalette = [];
   const braccia = [-1, 1].map(lato => {
     const perno = new THREE.Group(); perno.position.set(lato * 0.26, 1.385, 0);
     perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09], lato), materialeUomini()));
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.04), paletta); p.position.set(lato * 0.78, 0, -0.06); perno.add(p);
+    // (regole 133) di notte le palette sono luminose (il segnalatore le tiene accese: arancio acceso e un alone), spente di giorno
+    const al = new THREE.Sprite(new THREE.SpriteMaterial({ map: mapAloni, color: 0xff8a30, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); al.position.set(lato * 0.78, 0, -0.1); al.scale.set(1.4, 1.4, 1); al.visible = false; perno.add(al); aloniPalette.push(al);
     uomo.add(perno); return perno;
   });
   // ---- (16/12) le luci del ponte per gli appontaggi di notte: la linea di mezzo verde, i bordi della pista, i cavi in giallo,
@@ -114,7 +117,9 @@ export function creaLso(scena, terreno) {
     corpo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], occhialoni: true, braccia: [true, false] }), materialeUomini()));
     const perno = new THREE.Group(); perno.position.set(0.26, 1.385, 0); corpo.add(perno);
     perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09]), materialeUomini()));
-    return { gruppo: gr, posa(k) {
+    // (regole 133) di notte la bacchetta luminosa in mano: solo l'alone (un Sprite), spento di giorno
+    const alone = new THREE.Sprite(new THREE.SpriteMaterial({ map: mapAloni, color: 0xffd040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); alone.position.set(0, -0.95, 0); alone.scale.set(1.1, 1.1, 1); alone.visible = false; perno.add(alone);
+    return { gruppo: gr, lume(f) { alone.visible = f > 0; alone.material.opacity = f; }, posa(k) {
       perno.rotation.x = Math.PI - k * Math.PI / 2;   // alto → avanti
       corpo.rotation.x = -0.7 * k; corpo.position.y = -0.25 * k;
     } };
@@ -158,7 +163,8 @@ export function creaLso(scena, terreno) {
         cataOn = false; gc.visible = true; guidaC.visible = navettaC.visible = false; sigC.gruppo.visible = true;
         posaNave(gc.matrix); gc.matrixWorldNeedsUpdate = true;
         const dx = Math.sin(ang), dz = Math.cos(ang);
-        sigC.posa(0); sigC.gruppo.position.set(X + dx * 6 - dz * 8, Q, Z + dz * 6 + dx * 8); sigC.gruppo.rotation.y = Math.atan2(-dx, -dz);
+        const conto = (s.cataConto || 0) / 127;   // (regole 133) il conto alla rovescia: con il turbo dato il braccio scende piano e si china
+        sigC.posa(conto * conto * 0.55); sigC.gruppo.position.set(X + dx * 6 - dz * 8, Q, Z + dz * 6 + dx * 8); sigC.gruppo.rotation.y = Math.atan2(-dx, -dz);
         return null;
       }
       guidaC.visible = navettaC.visible = true;
@@ -179,10 +185,14 @@ export function creaLso(scena, terreno) {
       const forza = Math.min(1, Math.max(0, (buio - 0.45) / 0.35));
       luciVicine.visible = luciLontane.visible = forza > 0;
       luciVicine.material.opacity = forza; luciLontane.material.opacity = forza * 0.85;
+      // (regole 133) le palette del segnalatore e la bacchetta del lancio: arancio acceso di notte, spente di giorno
+      paletta.color.setHex(forza > 0 ? 0xffb060 : 0xe8541c); paletta.emissive.setHex(forza > 0 ? 0xff7a20 : 0x000000); paletta.emissiveIntensity = forza;
+      sigC.lume(forza); sigN.lume(forza);
       seguiNave();
       // le luci grandi almeno ~12 px da lontano: dim = max(dim in metri, distanza × 0.015)
       lente.getWorldPosition(v);
       const dist = camera.position.distanceTo(v), min = clamp(dist * 0.014, 0, 14);
+      for (const al of aloniPalette) { al.visible = forza > 0; al.material.opacity = forza; const dd = Math.max(1.4, dist * 0.02); al.scale.set(dd, dd, 1); }
       const e = s && s.carrello ? erroreLso(pista, s.pos[0], s.pos[1], s.pos[2]) : null;
       // (16/12, fluidità) a più di 5 km, se nessuno si avvicina alla nave, il ponte di volo non si disegna (cavi di 5 cm, luci
       // di pochi pixel: non si vedrebbero); il segnalatore, alto due metri, sotto il pixel oltre 1,5 km

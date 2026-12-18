@@ -654,6 +654,9 @@ export function creaAudioGioco(suoni) {
         ponte.strappo(istante(passo) + 0.02);
         return true;
       }
+      // (regole 133) il conto alla rovescia dell'ufficiale di lancio: un fischio corto per richiamo, l'ultimo più lungo
+      case 'cata3': case 'cata2': ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
+      case 'cata1': ponte.fischio(istante(passo), { fischi: 1, durata: 0.3, forza: 0.9 }); return false;
       case 'catapulta': {
         const [b, da, du, c] = pezzoBanca('passaggi', 'radente'); suona(b, da, Math.min(du, 1.6), { colpo: Math.min(c, 0.1), g: 0.4, rate: 0.7, filtro: 1400, gruppo: 'colpi', uscita: mix });
         peso.tonfo(istante(passo) + 0.01, { f0: 60, f1: 26, dur: 0.55, g: 0.5, eco: 0.1 });
