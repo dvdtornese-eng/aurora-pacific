@@ -59,7 +59,7 @@ for (const m of motori) {
     p.on('pageerror', e => errs.push('pageerror ' + e.message.slice(0, 140)));
     p.on('console', x => { if (x.type() === 'error') errs.push(x.text().slice(0, 140)); });
     p.on('response', r => { if (r.status() >= 400 && !/\/api\//.test(r.url())) mancanti.push(r.status() + ' ' + r.url().slice(-60)); });
-    await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight`);
+    await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight&debug`);
     await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 180000 });
     await p.waitForTimeout(1200);
     const misura = () => p.evaluate(() => {
@@ -91,6 +91,28 @@ for (const m of motori) {
     console.log(`     ${etichetta}: ${ritmo.toFixed(0)} passi/s (60 = tempo reale), fps ${JSON.stringify(f1.f).slice(0, 120)}, chiamate ${chiamate ?? '?'}`);
     ok(`${etichetta}: il volo gira (passi/s > ${PRODOTTO})`, ritmo > PRODOTTO, ritmo.toFixed(1));
     if (chiamate != null) ok(`${etichetta}: chiamate di disegno < 900`, chiamate < 900, String(chiamate));
+    // (18/12, Davide: «due modelli di aereo uno dentro l'altro») l'aereo del giocatore è UNA sola fusoliera, e nessun altro corpo d'aereo
+    // visibile (più di 3.000 triangoli) gli sta dentro (entro 12 m dal suo centro) fuori dal suo gruppo
+    // PROVA_DOPPIO=1: mette di proposito una seconda fusoliera uguale nella scena, per vedere che il controllo si accorge
+    if (process.env.PROVA_DOPPIO) await p.evaluate(() => { const S = window.__scena; let c; S.aereo.traverse(m => { if (m.name === 'Corpo') c = m; }); const k = c.clone(); k.position.set(0, 0, 0); S.aereo.parent.add(k); k.position.copy(S.aereo.position); });
+    const doppio = await p.evaluate(() => {
+      const S = window.__scena; if (!S) return 'senza ?debug';
+      const g = S.aereo, V = g.position.constructor, c = new V(), w = new V(); g.updateMatrixWorld(true); S.scena.updateMatrixWorld(true); g.getWorldPosition(c);
+      let corpi = 0; const altri = [];
+      S.scena.traverse(m => {
+        if (!m.isMesh || !m.geometry || !m.geometry.attributes.position) return;
+        for (let o = m; o; o = o.parent) if (!o.visible) return;
+        if (m.layers.mask !== 1 && !(m.layers.mask & 1)) return;   // le sagome d'ombra stanno su uno strato che la camera non disegna
+        const tri = m.geometry.index ? m.geometry.index.count / 3 : m.geometry.attributes.position.count / 3;
+        let dentro = false; for (let o = m; o; o = o.parent) if (o === g) dentro = true;
+        if (dentro) { if (m.name === 'Corpo') corpi++; return; }
+        if (tri < 3000) return;
+        m.geometry.computeBoundingSphere(); w.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld);
+        if (w.distanceTo(c) < 12) altri.push((m.name || m.parent?.name || '-') + ' ' + Math.round(tri));
+      });
+      return corpi === 1 && !altri.length ? '' : `fusoliere del giocatore ${corpi}, altri corpi dentro: ${altri.join(', ') || 'nessuno'}`;
+    });
+    ok(`${etichetta}: l'aereo del giocatore è uno solo, niente modelli uno dentro l'altro`, doppio === '' || doppio === 'senza ?debug' && false, doppio);
     const volo = await misura();
     await p.screenshot({ path: `${OUT}/${m.nome}-${d.nome}-${W}x${H}-volo.png` });
     ok(`${etichetta}: volo senza scorrimento`, volo.scrollX <= 1 && volo.scrollY <= 1, `x ${volo.scrollX} y ${volo.scrollY}`);
