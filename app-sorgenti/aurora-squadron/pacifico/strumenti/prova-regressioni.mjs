@@ -320,5 +320,13 @@ try {
   ok('iPhone di lato: menu compatto, tutti i pulsanti dentro lo schermo', /max-height:420px\)\{[^}]*\.menu\{gap:4px 14px\}[\s\S]*?\.m-btn\.primario\{min-height:40px/.test(css));
 } catch (e) { ok('blocco 9: HUD e menu su iPhone' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 6. NUVOLE POVERE (18/12, Davide: «fatte come le farebbe un bambino»): le forme dei cumuli devono restare ricche (modello Meshy
+//    a 1400 triangoli vicino / 350 lontano, non i 320/80 «poligoni» del 7/12) e lo shader deve avere i riccioli fini (terza ottava).
+{
+  const glb = fs.readFileSync(path.join(PAC, 'src/modelli/nuvole.glb'));
+  ok('nuvole.glb: forme ricche (≥ 150 KB)', glb.length >= 150000, `${Math.round(glb.length / 1024)} KB`);
+  ok('nuvole: lo shader ha la terza ottava di rumore', /n3\s*=\s*texture\(rumore/.test(leggi('src/grafica/nuvole.js')));
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

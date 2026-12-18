@@ -108,7 +108,7 @@ function creaRumore() {
 // 1,1 le faceva sparire troppo presto).
 // BORDO_DA non è zero apposta: con pochi triangoli la normale sfumata sul contorno vero della maglia non è ancora di
 // taglio (fino a 0,3 nella forma lontana), e con zero si vedevano gli spigoli dei triangoli contro il cielo
-const MORBIDEZZA = { BORDO_DA: '0.10', BORDO_A: '0.80', BORDO_PICCOLA: '0.3', FRANGIA: '0.3', BASE: '0.12', BASE_PICCOLA: '0.12', PIENA: '0.92', FOSCHIA: '1.0' };
+const MORBIDEZZA = { BORDO_DA: '0.10', BORDO_A: '0.80', BORDO_PICCOLA: '0.3', FRANGIA: '0.42', BASE: '0.12', BASE_PICCOLA: '0.12', PIENA: '0.92', FOSCHIA: '1.0' };
 
 // i due shader (il vertex è uno solo). dati: (vicino da, quanto è schiacciata rispetto a una palla, tinta, quanto alta
 // rispetto alla forma)
@@ -148,7 +148,8 @@ const FRAGMENT = `
     // dirada solo verso la cima, invece di diventare tutto un velo perché la sua superficie guarda in su
     float nv = dot(N, V) / (length(vec3(N.x, N.y * vTondo, N.z)) * length(vec3(V.x, V.y / vTondo, V.z)));
     // due ottave di rumore (0–1, media circa 0,5)
-    float n = texture(rumore, vP).r * 0.62 + texture(rumore, vP * 2.31 + 0.37).r * 0.38;
+    float n1 = texture(rumore, vP).r, n2 = texture(rumore, vP * 2.31 + 0.37).r, n3 = texture(rumore, vP * 5.7 + 0.71).r;
+    float n = n1 * 0.5 + n2 * 0.3 + n3 * 0.2;   // (18/12) terza ottava: riccioli fini sul bordo e sulla luce, il cavolfiore dei cumuli veri
     // il bordo soffice: piena solo dove la si guarda di fronte, poi si dirada per un bel tratto verso il contorno (il
     // quadrato allunga la coda: prima sfumava solo nell'ultimo pezzo, un bordo netto da adesivo), prima o dopo secondo
     // il rumore
@@ -167,8 +168,8 @@ const FRAGMENT = `
     // la luce, tutta morbida: il sole molto avvolto (il lato in ombra è solo un poco più grigio-azzurro) e la luce del
     // cielo da sopra (la pancia della nuvola resta in ombra), tutte e due più forti verso la cima
     // (16/12) il rumore fa anche da rigonfiamenti nella luce (batuffoli chiari e pieghe in ombra), senza letture in più
-    float luce = clamp((dot(N, soleDir) + 0.8) / 1.8 + (n - 0.5) * 0.75, 0.0, 1.0), su = smoothstep(-0.7, 0.6, N.y);
-    float q = (0.6 * luce + 0.4 * su) * (0.72 + 0.28 * smoothstep(0.0, 0.7, vAlt));
+    float luce = clamp((dot(N, soleDir) + 0.8) / 1.8 + (n - 0.5) * 0.95 + (n3 - 0.5) * 0.35, 0.0, 1.0), su = smoothstep(-0.7, 0.6, N.y);
+    float q = (0.6 * luce + 0.4 * su) * (0.62 + 0.38 * smoothstep(0.0, 0.7, vAlt));   // (18/12) base più in ombra, cima più accesa
     // (16/12) ombre fredde e cime calde, con più stacco: prima il cumulo era di un grigio quasi uguale dappertutto
     vec3 c = mix(ombra * vec3(0.9, 0.95, 1.03), chiaro * vec3(1.02, 1.0, 0.96), smoothstep(0.08, 0.92, q));
     // le pieghe tra i rigonfiamenti appena più scure; il rumore schiarisce e scurisce un filo (non è piatta)
@@ -343,5 +344,6 @@ export function creaNuvoleVere(forme, { comuni, soleDir, centro, q }) {
     risparmia(n) { risparmio = Math.max(0, Math.min(3, n | 0)); },
     // per le prove: quante nuvole e triangoli per forma
     conta: () => maglie.map(m => m.map(coppia => coppia[0].count)),
+    lista: () => nuvole.filter(attiva).map(c => ({ famiglia: c.famiglia, x: c.x, y: c.y, z: c.z, largo: c.largo, alto: c.alto })),   // per le prove
   };
 }
