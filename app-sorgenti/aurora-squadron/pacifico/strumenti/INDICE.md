@@ -91,7 +91,8 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-scuola-segni-browser.mjs` — (18/12) gli stessi segni nel browser vero, su iPhone/iPad/Mac e in ogni visuale: misura (`info().segniScuola`) e foto in $FOTO. `PROVA_SOLO_FOTO=1` per confrontare una build vecchia.
 - `prova-scuola-browser.mjs` — Prova nel browser della scuola di volo (C, W11): `node strumenti/prova-scuola-browser.mjs [nome W H tocco]`
 - `prova-scuola.mjs` — Prova della scuola di volo (fase C, W11, regole 29), senza browser:
-- `prova-sgancio-browser.mjs` — Prova nel browser dello sgancio (16/12): bomba e razzi partono dal pilone, il pilone resta vuoto. Foto in $FOT
+- `prova-sgancio-browser.mjs` — Prova nel browser dello sgancio (18/12, AR-2): bomba, siluro e razzi partono dal pilone; ESTERNA=1 mette la camera fuori. Foto in $FOTO.
+- `prova-sgancio.mjs` — Prova da riga di comando dello sgancio dal pilone (18/12, AR-2): bomba, siluro e razzo partono dal loro pezzo appeso e si ricongiungono alla sim in 2,5 s; vampata del razzo. Nella build.
 - `prova-siluro.mjs` — Prova da riga di comando del siluro Mk 13 del TBF (18/12, regole 135): carico solo TBF, lancio basso e lento corre, alto o veloce si rompe, colpo sulla fiancata, navi che pettinano la scia, impronta. Nella build.
 - `prova-soccorso-browser.mjs` — Prova nel browser del lancio e del soccorso (16/12): il pilota si lancia sul mare, si fotografano il pilota ve
 - `prova-sommergibili-browser.mjs` — Prova nel browser dei sommergibili (16/12, regole 66): in superficie, immersione, periscopio, bombe, affondame

@@ -79,5 +79,26 @@ function inAcqua(distLat, lungo, prima, tieniNave = true) {
   ok(improntaStato(c.s) !== improntaStato(d.s), 'un siluro in acqua entra nell\'impronta (la sua posizione conta)');
 }
 
+// 5. il pezzo che parte (AR-2): ogni ordigno sganciato dice quale pezzo appeso se ne va (`pz`), così la grafica lo fa partire dal suo pilone; non entra nell'impronta
+{
+  const s = nuova('f4u', 'std'); s.invulnerabileFino = 1e9;
+  for (let i = 0; i < 400; i++) {
+    s.eventi.length = 0;
+    passo(s, { sx: 0, sy: 0, b: i === 1 ? TASTO.BOMBA : i === 120 ? TASTO.GRAPPOLO : i === 240 ? TASTO.RAZZI : 0 });
+  }
+  ok(s.ord.b === 3 && s.ord.g === 1 && s.ord.r === 6, 'un colpo di ogni arma: 3 bombe, 1 grappolo e 6 razzi restano appesi');
+  const g = nuova('f4u', 'std'); g.invulnerabileFino = 1e9;
+  for (let i = 0; i < 4; i++) { g.pos[1] = 1500; passo(g, { sx: 0, sy: 0, b: i === 1 ? TASTO.BOMBA : 0 }); }
+  ok(g.ordigni.length === 1 && g.ordigni[0].pz === 3, `la prima bomba su quattro parte dal pezzo 3 (pz ${g.ordigni[0] && g.ordigni[0].pz})`);
+  const r = nuova('f4u', 'std'); r.invulnerabileFino = 1e9;
+  for (let i = 0; i < 4; i++) { r.pos[1] = 1500; passo(r, { sx: 0, sy: 0, b: i === 1 ? TASTO.RAZZI : 0 }); }
+  const prz = r.ordigni.filter(o => o.t === TIPO_ORDIGNO.RAZZO).map(o => o.pz).sort();
+  ok(prz.length === 2 && prz[0] === 6 && prz[1] === 7, `la prima salva su otto razzi parte dai pezzi 6 e 7 (pz ${prz})`);
+  // il siluro ha un solo pezzo
+  const t2 = nuova(); t2.invulnerabileFino = 1e9; t2.pos[1] = 40; t2.vel = 60;
+  for (let i = 0; i < 4; i++) passo(t2, { sx: 0, sy: 0, b: i === 1 ? TASTO.BOMBA : 0 });
+  ok(t2.ordigni.length === 1 && t2.ordigni[0].pz === 0, 'il Mk 13 parte dal suo unico pezzo (pz 0)');
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\nsiluro Mk 13: tutto ok');
 process.exit(errori ? 1 : 0);

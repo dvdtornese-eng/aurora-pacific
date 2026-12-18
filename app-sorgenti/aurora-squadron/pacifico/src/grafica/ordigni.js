@@ -131,7 +131,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   // fotogramma, solo `visible`). Dove stanno lo dice la scheda dell'aereo (src/aerei/<id>.js, `carico`): `ala` è la linea
   // del ventre dell'ala [[x, y]…] (metri, lato destro), `z` dove sta il carico lungo l'aereo, `stazioni` le x di ogni pezzo.
   // Ordine di sparizione: bombe sinistra-destra, dentro prima; razzi a coppie (come la salva), da dentro a fuori.
-  const carico = { bombe: null, grappoli: null, razzi: null, pinne: null, siluro: null, gruppo: null };
+  const carico = { bombe: null, grappoli: null, razzi: null, pinne: null, siluro: null, mat: null, gruppo: null };
   // un po' di luce propria: appesi sotto l'ala stanno sempre in ombra e vedrebbero neri
   const matAppeso = matCorpo.clone(); matAppeso.emissive = new THREE.Color('#2a2f24'); matAppeso.envMapIntensity = 0.6; matAppeso.side = THREE.DoubleSide;   // doppia faccia: ci sono le pinne sottili
   const ventre = (ala, x) => {   // la quota del ventre dell'ala a x metri dal centro (interpolata, ferma agli estremi)
@@ -142,7 +142,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   function montaCarico(scheda) {
     if (!aereoGruppo) return;
     if (carico.gruppo) { aereoGruppo.remove(carico.gruppo); carico.gruppo = null; }
-    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = carico.siluro = null;
+    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = carico.siluro = carico.mat = null;
     if (!scheda) return;
     const G = carico.gruppo = new THREE.Group(); G.userData.carico = true;
     // (16/12, fluidità) ogni specie di carico è una InstancedMesh sola: i pezzi spariscono nell'ordine dello sgancio, quindi
@@ -170,6 +170,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     // lo portano (il TBF) hanno la voce. Stessa forma del siluro in volo e in acqua, nessuna geometria in più
     const mS = scheda.siluro ? [new THREE.Matrix4().compose(new THREE.Vector3(0, scheda.siluro.y, scheda.siluro.z), new THREE.Quaternion(), new THREE.Vector3(MISURE.mk13.largo, MISURE.mk13.largo, MISURE.mk13.lungo))] : [];
     carico.siluro = fai(gSiluro, matAppeso, mS);
+    carico.mat = { b: mB, g: mG, r: mR, s: mS };   // dove sta ogni pezzo appeso (sul gruppo dell'aereo): da lì parte l'ordigno sganciato
     aereoGruppo.add(G);
   }
   // quanti pezzi si vedono: tutti dove c'è un carico (`ord`), nessuno altrove (trailer, menu, Dogfight, missioni di caccia)
@@ -194,10 +195,15 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
 
   // scrive in m la matrice di un corpo con la punta verso (vx, vy, vz), lungo `lungo` e largo `largo` (ingranditi se da
   // lontano sarebbero più sottili di PIXEL_MINIMI), centrato in (x, y, z)
-  function stendi(x, y, z, vx, vy, vz, mis) {
+  function stendi(x, y, z, vx, vy, vz, mis, bec = 0) {
     A.set(vx, vy, vz); if (A.lengthSq() < 1e-6) A.set(0, -1, 0); A.normalize();
     L.crossVectors(A, SU); if (L.lengthSq() < 1e-4) L.set(1, 0, 0); L.normalize();   // lato
     U.crossVectors(L, A);                                                              // «su» del corpo
+    if (bec) {   // (regole 135, sgancio) il muso si alza o si abbassa di `bec` radianti attorno all'asse laterale
+      const c = Math.cos(bec), sn = Math.sin(bec), ax = A.x, ay = A.y, az = A.z;
+      A.set(ax * c + U.x * sn, ay * c + U.y * sn, az * c + U.z * sn);
+      U.set(U.x * c - ax * sn, U.y * c - ay * sn, U.z * c - az * sn);
+    }
     const d = Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z);
     const k = Math.max(1, d * perPixel * PIXEL_MINIMI / mis.largo);
     // la geometria ha la punta in −z: l'asse z della matrice va all'indietro
@@ -205,6 +211,34 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     m.setPosition(x, y, z);
     return d;
   }
+
+  // (regole 135, sgancio) ogni ordigno con `pz` (indice del pezzo appeso) parte dal suo pilone, non dal centro dell'aereo: la
+  // differenza fra il punto del pezzo appeso e quello della simulazione si tiene e si scioglie in due secondi e mezzo. La bomba
+  // (e il siluro) si stacca col muso che beccheggia (piccola oscillazione che si smorza), il razzo si accende con una vampata.
+  const partenze = new WeakMap(), PW = new THREE.Vector3(), XW = new THREE.Vector3();
+  function partenza(o) {
+    let p = partenze.get(o);
+    if (p) return p;
+    p = { ox: 0, oy: 0, oz: 0, t: 0, nuovo: true };
+    partenze.set(o, p);
+    const lista = carico.gruppo && carico.mat && (o.t === TIPO.BOMBA ? carico.mat.b : o.t === TIPO.GRAPPOLO ? carico.mat.g : o.t === TIPO.RAZZO ? carico.mat.r : o.t === TIPO.SILURO ? carico.mat.s : null);
+    if (o.pz === undefined || !lista) return p;
+    let k = o.pz;
+    if (o.t === TIPO.RAZZO) {   // il lato: se l'asse x dell'aereo guarda a sinistra della salva, i due razzi si scambiano
+      aereoGruppo.updateMatrixWorld(true);
+      XW.setFromMatrixColumn(aereoGruppo.matrixWorld, 0);
+      const vx = o.vx, vz = o.vz, l = Math.hypot(vx, vz) || 1;
+      if (XW.x * (-vz / l) + XW.z * (vx / l) < 0) k ^= 1;
+    }
+    const mm = lista[k];
+    if (!mm) return p;
+    aereoGruppo.updateMatrixWorld(true);
+    PW.setFromMatrixPosition(mm).applyMatrix4(aereoGruppo.matrixWorld);
+    p.ox = PW.x - o.x; p.oy = PW.y - o.y; p.oz = PW.z - o.z;
+    return p;
+  }
+  const dolce = t => { const f = Math.max(0, 1 - t / 2.5); return f * f * (3 - 2 * f); };
+  const beccheggio = t => (t < 2.5 ? 0.17 * Math.exp(-t * 2.2) * Math.cos(t * 6.5) : 0);
 
   // chiamata ogni fotogramma con la partita da disegnare (o con una senza ordigni: il trailer, il menu)
   // `pulito`: la vetrina del menu (18/12): l'aereo si mostra SENZA carico appeso, qualunque cosa dica la partita (la copia del menu
@@ -223,26 +257,33 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       const o = L2[i];
       if (o.t === TIPO.BOMBA) {
         if (nb >= MAX.bomba) continue;
-        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.bomba); imBomba.setMatrixAt(nb++, m);
+        const p = partenza(o), f = dolce(p.t); p.t += dt;
+        stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.bomba, beccheggio(p.t)); imBomba.setMatrixAt(nb++, m);
         ultime[nUltime * 3] = o.x; ultime[nUltime * 3 + 1] = o.y; ultime[nUltime * 3 + 2] = o.z; nUltime++;
       } else if (o.t === TIPO.GRAPPOLO) {
         if (ng >= MAX.grappolo) continue;
-        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.grappolo); imGrappolo.setMatrixAt(ng++, m);
+        const p = partenza(o), f = dolce(p.t); p.t += dt;
+        stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.grappolo, beccheggio(p.t)); imGrappolo.setMatrixAt(ng++, m);
       } else if (o.t === TIPO.SILURO) {   // (regole 135) il Mk 13 che cade dal TBF
         if (ns >= MAX.siluro) continue;
-        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.mk13); imSiluro.setMatrixAt(ns++, m);
+        const p = partenza(o), f = dolce(p.t); p.t += dt;
+        stendi(o.x + p.ox * f, o.y + p.oy * f, o.z + p.oz * f, o.vx, o.vy, o.vz, MISURE.mk13, beccheggio(p.t)); imSiluro.setMatrixAt(ns++, m);
       } else if (o.t === TIPO.BOMBETTA) {
         if (nbt >= MAX.bombetta) continue;
         stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.bombetta); imBombetta.setMatrixAt(nbt++, m);
       } else if (o.t === TIPO.RAZZO) {
         if (nr >= MAX.razzo) continue;
-        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.razzo);
+        const p = partenza(o), f = dolce(p.t), qx = o.x + p.ox * f, qy = o.y + p.oy * f, qz = o.z + p.oz * f;
+        p.t += dt;
+        stendi(qx, qy, qz, o.vx, o.vy, o.vz, MISURE.razzo);
         imRazzo.setMatrixAt(nr, m); imPinne.setMatrixAt(nr, m);
-        // il punto luminoso: dietro la coda, sempre più grande di quanto sia largo il corpo
-        const d = Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z);
-        const r = Math.max(0.45, d * perPixel * 3.5), v = Math.hypot(o.vx, o.vy, o.vz) || 1;
+        // il punto luminoso: dietro la coda, sempre più grande di quanto sia largo il corpo; nei primi 0,4 s è la vampata dell'accensione
+        const d = Math.hypot(qx - camera.position.x, qy - camera.position.y, qz - camera.position.z);
+        const v = Math.hypot(o.vx, o.vy, o.vz) || 1, vamp = 1 + 3 * Math.max(0, 1 - p.t / 0.4);
+        const r = Math.max(0.45, d * perPixel * 3.5) * vamp;
         m.makeScale(r, r, r);
-        m.setPosition(o.x - o.vx / v * MISURE.razzo.lungo * 0.55, o.y - o.vy / v * MISURE.razzo.lungo * 0.55, o.z - o.vz / v * MISURE.razzo.lungo * 0.55);
+        m.setPosition(qx - o.vx / v * MISURE.razzo.lungo * 0.55, qy - o.vy / v * MISURE.razzo.lungo * 0.55, qz - o.vz / v * MISURE.razzo.lungo * 0.55);
+        if (p.nuovo && dt > 0) { p.nuovo = false; effetti.rogo(qx - o.vx / v * 2, qy, qz - o.vz / v * 2, 0.3); effetti.colpo(qx, qy, qz, 'aereo'); }
         imLume.setMatrixAt(nr, m);
         nr++;
       }
@@ -274,7 +315,8 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       const o = L2[i];
       if (o.t !== TIPO.RAZZO) continue;
       const v = Math.hypot(o.vx, o.vy, o.vz) || 1, e = MISURE.razzo.lungo;
-      effetti.nastro(o, o.x - o.vx / v * e, o.y - o.vy / v * e, o.z - o.vz / v * e, 'razzo');
+      const p = partenze.get(o), f = p ? dolce(p.t) : 0;
+      effetti.nastro(o, o.x + (p ? p.ox * f : 0) - o.vx / v * e, o.y + (p ? p.oy * f : 0) - o.vy / v * e, o.z + (p ? p.oz * f : 0) - o.vz / v * e, 'razzo');
     }
   }
 

@@ -1710,5 +1710,15 @@ try {
   ok('siluro Mk 13: le sei lingue hanno il carico, i pulsanti e la camera dell\'arma (MK 13 TORPEDO, 1 TORPEDO, TORP, Torpedo (1), BOMBS AWAY)', lingue.every(l => ["'MK 13 TORPEDO'", "'1 TORPEDO'", "'TORP'", "'Torpedo (1)'", "'TBF Avenger only: 1 torpedo and 4 rockets. Drop it low and slow or it breaks'"].every(k => hudL(l).includes(k)) && varL(l).includes('"BOMBS AWAY"')));
 } catch (e) { ok('blocco 60: il siluro Mk 13 del TBF' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 61. LO SGANCIO DAL PILONE (16/12, rientra 18/12, voce AR-2, solo grafica: la sim aggiunge `pz` agli ordigni, fuori dall'impronta): ogni ordigno sganciato dice quale pezzo appeso se ne va (`pz`) e la grafica lo fa partire dal punto
+//     di quel pezzo, non dal centro dell'aereo; la differenza si scioglie in 2,5 s, la bomba e il siluro si staccano col muso che beccheggia e il razzo ha la vampata dell'accensione. I piloni fissi che restano vuoti (box nel codice) NON sono tornati:
+//     il pilone resta quello che si appende al pezzo (`conPilone`). La grafica la prova prova-sgancio.mjs (nella build, con three.js senza schermo); la sim nel punto 5 di prova-siluro.mjs; la foto prova-sgancio-browser.mjs (ESTERNA=1).
+try {
+  const arm = leggi('src/sim/armi.js'), ord = leggi('src/grafica/ordigni.js'), pk = leggi('../../../package.json');
+  ok('sgancio: la sim dà a ogni ordigno sganciato l\'indice del pezzo appeso che se ne va (`pz`: bombe, grappoli, siluro e i due razzi di una salva), senza toccare l\'impronta', /lascia\(s, s\.siluroCarico \? TIPO\.SILURO : TIPO\.BOMBA, O\.b\)/.test(arm) && /lascia\(s, TIPO\.GRAPPOLO, O\.g\)/.test(arm) && /pz: O\.r \+ \(lato > 0 \? 1 : 0\)/.test(arm) && !/pz/.test((arm.match(/export function improntaArmi[\s\S]*?\n\}/) || [''])[0]));
+  ok('sgancio: la grafica fa partire bomba, grappolo, razzo e siluro dal loro pezzo appeso (`partenza`, `dolce` in 2,5 s), con il muso che beccheggia (`bec` in `stendi`) e la vampata dei razzi nei primi 0,4 s', /function partenza\(o\)/.test(ord) && /const dolce = /.test(ord) && /function stendi\(x, y, z, vx, vy, vz, mis, bec = 0\)/.test(ord) && /vamp = 1 \+ 3 \* Math\.max\(0, 1 - p\.t \/ 0\.4\)/.test(ord) && /carico\.mat = \{ b: mB, g: mG, r: mR, s: mS \}/.test(ord));
+  ok('sgancio: nessun pilone fisso a scatola nel codice (la forma del pilone resta quella appesa al pezzo) e prova-sgancio.mjs nella catena di build', !/gPilone|carico\.pilastri/.test(ord) && /prova-sgancio\.mjs/.test(pk) && fs.existsSync(path.join(PAC, 'strumenti/prova-sgancio-browser.mjs')));
+} catch (e) { ok('blocco 61: lo sgancio dal pilone' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
