@@ -786,7 +786,6 @@ function clocheHud() {
 
 function misura() {
   ridisegna = 2; scena.misura(window.innerWidth, window.innerHeight);
-  $('ruota').hidden = !(telefono && window.innerHeight > window.innerWidth && modo === 'volo');
   posaVetrina();
 }
 // la vetrina del menu (2/12, scena.vetrina): fuori dal volo la camera gira attorno al P-51D. Il menu (4/12) lascia un
@@ -1639,6 +1638,10 @@ function ciclo(ora) {
   // (16/12) i consigli del primo volo: solo nel volo vero, uno alla volta; spariscono se sullo schermo c'è altro (kill cam, epilogo, attesa del clic)
   if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva() && !cg.attivo() && !seggio);
   else consigli.nascondi();
+  // (18/12) niente cartello «ruota il telefono» sopra la scena: col telefono in piedi lo dice la radio, una volta per volo e solo nei primi voli
+  if (modo === 'volo' && telefono && window.innerHeight > window.innerWidth && partita && ruotaDetta.p !== partita && partita.passo > 480 && (leggiCarriera().voli | 0) < 4 && !rivedendo && !epilogo && !attesa) {
+    ruotaDetta.p = partita; radio.istruzione('Leader, turn your phone sideways for a wider view.', tempo);
+  }
   if (lezioneFinitaAl >= 0 && tempo >= lezioneFinitaAl && modo === 'volo' && !epilogo) seguiLezione();
   const a = modo === 'volo' ? accumulo / PASSO : 1;
   const fermo = modo === 'pausa' || modo === 'fine';
@@ -1917,6 +1920,7 @@ const hud = { m1: $('h-m1'), m1n: $('h-m1-n'), m2: $('h-m2'), m2n: $('h-m2-n'), 
 const scritti = {};
 const scrivi = (k, v) => { if (scritti[k] !== v) { scritti[k] = v; hud[k].textContent = v; } };
 let pericoloVisto = '', fps = 60, colpitoOra = -10, ultimaVibra = 0;
+const ruotaDetta = { p: null };   // la radio ha già suggerito di girare il telefono in questa partita (18/12: era un cartello fisso sopra la scena)
 const corazzataDetta = { p: null, l: 0 };   // la radio ha già detto «a metà» (1) o «quasi finita» (2) della corazzata di questa partita
 // (18/12, Davide: «basta scritte sovrascritte a schermo: le informazioni rilevanti via radio») sopra la scena non ci sono più cartelli
 // che compaiono e spariscono (messaggi, consigli, avviso di rientro, etichette): quello che serve lo dice la radio (radio.js).

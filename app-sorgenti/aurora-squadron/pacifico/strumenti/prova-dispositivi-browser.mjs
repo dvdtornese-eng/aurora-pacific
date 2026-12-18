@@ -198,7 +198,7 @@ for (const m of motori) {
     if (tocco) ok(`${etichetta}: pulsanti a schermo non si sovrappongono`, !sov.length, sov.join(' '));
     // elementi dell'HUD fra loro e con i pulsanti (le scritte non si devono coprire)
     const hud = await p.evaluate(() => {
-      const ids = ['riga-zeri', 'armi', 'carico', 'carburante', 'radio', 'pausa', 'visuale', 'musica', 'salute', 'ready', 'cartello', 'ruota'];
+      const ids = ['riga-zeri', 'armi', 'carico', 'carburante', 'radio', 'pausa', 'visuale', 'musica', 'salute', 'ready', 'cartello'];
       const v = [];
       for (const e of document.querySelectorAll(ids.map(i => '#' + i).join(',') + ', .tasto')) {
         if (e.hidden || e.closest('[hidden]')) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.3) continue;
@@ -218,7 +218,7 @@ for (const m of motori) {
     await p.evaluate(() => { document.getElementById('visuale').click(); document.getElementById('musica').click(); window.__volo.radio([['MIDWAY', 'Radio check, Leader.', 0]]); });
     await p.waitForTimeout(500);
     const scritte = await p.evaluate(() => {
-      const PERMESSI = '.riga, #armi, #carico, #carburante, #radio, .tasto, #scuola-segno, #debug, #ruota, #clicca';
+      const PERMESSI = '.riga, #armi, #carico, #carburante, #radio, .tasto, #scuola-segno, #debug, #clicca';
       const v = [];
       for (const e of document.querySelectorAll('#hud *, #pulsanti *, body > *')) {
         if (e.closest(PERMESSI) || ['SCRIPT', 'STYLE', 'CANVAS'].includes(e.tagName)) continue;

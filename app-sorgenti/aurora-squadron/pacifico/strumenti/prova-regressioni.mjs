@@ -349,13 +349,13 @@ try {
 } catch (e) { ok('blocco 16: scie alte solo ai bombardieri' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 8. TELEFONO IN PIEDI (17/12, QA: «gli strumenti sono coperti da BOOST, FIRE e dal radar»): i tre quadranti stanno in fila a sinistra
-//    di BOOST (raggio QV, primo a 14 px dal bordo), la minimappa sopra di loro; l'avviso «ruota il telefono» non sta in basso.
+//    di BOOST (raggio QV, primo a 14 px dal bordo), la minimappa sopra di loro; (l'avviso «ruota il telefono» ora lo dice la radio).
 try {
   const hud = leggi('src/hud.js'), css = leggi('src/stile.css');
   const q = /const QV = (\d+)/.exec(hud);
   ok('telefono in piedi: tre quadranti a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px)', !!q && 14 + 6 * +q[1] + 12 <= 190, q ? `QV ${q[1]}` : 'QV non trovato');
   ok('telefono in piedi: la minimappa sale sopra i quadranti', /verticale\(w, h\)\) return \{ piccolo, r, mx[^}]*my: h - QV \* 2/.test(hud));
-  ok('avviso «ruota il telefono» in alto, non sopra gli strumenti', /#ruota\{position:fixed;left:50%;top:/.test(css));
+  ok('«ruota il telefono»: non è più un cartello sopra la scena (18/12), lo dice la radio una volta per volo (blocco 44)', !/id="ruota"/.test(leggi('index.html')) && !/#ruota\b/.test(css) && /radio\.istruzione\('Leader, turn your phone sideways/.test(leggi('src/main.js')));
 } catch (e) { ok('blocco 8: telefono in piedi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 9. HUD E MENU SU iPHONE (18/12): in piedi i contatori vanno a capo a sinistra dei tre tondi e LOAD/FUEL stanno sotto (--sx-fondo);
@@ -1412,7 +1412,7 @@ try {
   const PERMESSI_TASTI = ['stick', 'pomello', 'pulsanti', 't-fuoco', 't-turbo', 't-freno', 't-manovra', 't-carrello', 't-ordini', 't-bomba', 't-grappolo', 't-razzi', 't-vista', 't-dietro'];
   ok('niente scritte a schermo: in volo l\'HUD ha solo contatori, strumenti, barre, pulsanti, radio e cartello della scuola', a > 0 && b > a && idDi(ht.slice(a, b)).every(i => PERMESSI_HUD.includes(i)), idDi(ht.slice(a, b)).filter(i => !PERMESSI_HUD.includes(i)).join(', '));
   ok('niente scritte a schermo: i pulsanti a schermo sono quelli noti (nessun cartello tra i tasti)', b > 0 && c > b && idDi(ht.slice(b, c)).every(i => PERMESSI_TASTI.includes(i)), idDi(ht.slice(b, c)).filter(i => !PERMESSI_TASTI.includes(i)).join(', '));
-  const TOLTI = ['messaggio', 'consiglio', 'rtb', 'marca-obiettivo', 'avviso'];
+  const TOLTI = ['messaggio', 'consiglio', 'rtb', 'marca-obiettivo', 'avviso', 'ruota'];
   ok('niente scritte a schermo: messaggio, consiglio, cartello di rientro, etichetta dell\'obiettivo e avviso non esistono più (pagina, stile, main.js)',
     TOLTI.every(i => !ht.includes(`id="${i}"`) && !new RegExp(`#${i}[\\s{.,:\\[]`).test(css) && !mn.includes(`$('${i}')`) && !mn.includes(`getElementById('${i}')`)));
   ok('niente scritte a schermo: main.js non ha più messaggio(), messaggioVista() né la coda dei messaggi', !/function (messaggio|messaggioVista|scriviMessaggio)\b/.test(mn) && !/\bmessaggio(Vista)?\(/.test(mn) && !/hud\.messaggio/.test(mn));
@@ -1422,7 +1422,7 @@ try {
   // le frasi nuove: ognuna in tutte le lingue (la build di controlla-lingua guarda anche questo, ma qui si dice cosa protegge)
   const { creaConsigli, FRASI_CONSIGLI } = await import(path.join(PAC, 'src/consigli.js'));
   const { DIZIONARI } = await import(path.join(PAC, 'src/lingua/dizionari.js'));
-  const ALTRE = ["Leader, the mouse won't lock. Aim with the pointer, the keyboard works too.", 'Full screen is not available here. Tap Share, then Add to Home Screen.', 'Kirishima is hit hard. Half her armor is gone!', "Kirishima is breaking up! One more pass and she's finished!"];
+  const ALTRE = ["Leader, turn your phone sideways for a wider view.", "Leader, the mouse won't lock. Aim with the pointer, the keyboard works too.", 'Full screen is not available here. Tap Share, then Add to Home Screen.', 'Kirishima is hit hard. Half her armor is gone!', "Kirishima is breaking up! One more pass and she's finished!"];
   for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
     const chiavi = new Set(DIZIONARI[l].flatMap(d => Object.keys(d)));
     const mancano = [...FRASI_CONSIGLI, ...ALTRE].filter(f => !chiavi.has(f));

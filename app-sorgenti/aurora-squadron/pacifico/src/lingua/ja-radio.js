@@ -454,4 +454,5 @@ export default {
   "Full screen is not available here. Tap Share, then Add to Home Screen.": "ここでは全画面にできない。共有をタップして、ホーム画面に追加しろ。",
   "Kirishima is hit hard. Half her armor is gone!": "Kirishimaに大打撃！装甲が半分も失われたぞ！",
   "Kirishima is breaking up! One more pass and she's finished!": "Kirishimaが崩れていく！もう一撃で撃沈だ！",
+  "Leader, turn your phone sideways for a wider view.": "Leader、スマホを横向きにすると広く見えるぞ。",
 };

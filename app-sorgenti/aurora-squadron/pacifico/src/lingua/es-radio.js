@@ -457,4 +457,5 @@ export default {
   "Full screen is not available here. Tap Share, then Add to Home Screen.": "La pantalla completa no está disponible aquí. Toca Compartir y luego Añadir a pantalla de inicio.",
   "Kirishima is hit hard. Half her armor is gone!": "¡El Kirishima está muy tocado! ¡Ya no tiene ni la mitad del blindaje!",
   "Kirishima is breaking up! One more pass and she's finished!": "¡El Kirishima se desmorona! ¡Una pasada más y está acabado!",
+  "Leader, turn your phone sideways for a wider view.": "Leader, gira el teléfono en horizontal para una vista más amplia.",
 };

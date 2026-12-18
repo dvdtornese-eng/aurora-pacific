@@ -943,8 +943,6 @@ body.epilogo #hud,body.epilogo #pulsanti,body.epilogo #stick{opacity:0;transitio
   .radar .punto{font-size:max(9px,calc(var(--u) * .62))}
   .versione{left:max(calc(var(--u) * 2.4),env(safe-area-inset-left))}
 }
-#ruota{position:fixed;left:50%;top:calc(max(env(safe-area-inset-top),0px) + 148px);transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
-  border-radius:20px;padding:8px 14px;font-size:12px;pointer-events:none;white-space:nowrap}
 
 /* ---- (15/12, N6 del piano; prima 12/12 W2 e 6/12 pom.) l'aereo con cui parte FLY, sopra il via, in ogni modalità: una
    riga sottile «◀ P-51D ▶» (prima una fila di sagome, troppo alta sul telefono in verticale). Una piastra scura alta
@@ -1329,7 +1327,7 @@ body.killcam #hud,body.killcam #pulsanti,body.killcam #stick{opacity:.12;transit
 #filmato[hidden]{display:none}
 #filmato .ep-banda{height:9vh;animation:none;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 #filmato.dentro .ep-banda{transform:none}
-body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #stick,body.filmato #ruota,body.filmato #superficie{display:none!important}
+body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #stick,body.filmato #superficie{display:none!important}
 .fl-mappa{position:absolute;left:50%;top:50%;width:min(88vw,calc((72vh - 56px) * 1.6),600px);transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .6s ease,transform .6s ease;
   background:rgba(8,22,34,.86);border:1px solid rgba(239,230,205,.35);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:10px 10px 8px}
 .fl-mappa.dentro{opacity:1;transform:translate(-50%,-50%)}
@@ -1386,7 +1384,7 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 body.foto{cursor:grab}
 body.foto:active{cursor:grabbing}
 body.foto button{cursor:pointer}
-body.foto #schermo,body.foto #hud,body.foto #pulsanti,body.foto #stick,body.foto #ruota,body.foto #clicca,body.foto #radio{display:none!important}
+body.foto #schermo,body.foto #hud,body.foto #pulsanti,body.foto #stick,body.foto #clicca,body.foto #radio{display:none!important}
 #foto-barra{position:fixed;inset:0;z-index:17;pointer-events:none;
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #foto-barra>*{pointer-events:auto}
@@ -1495,7 +1493,7 @@ body.taglio #taglio{opacity:1}
 /* ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): bianco e nero, titoli anni '40 ---- */
 body.cinegiornale #mondo{filter:grayscale(1) contrast(1.4) brightness(.95) sepia(.08)}
 body.cinegiornale #replay-barra,body.cinegiornale #foto-entra{display:none!important}
-body.cinegiornale #ruota,body.cinegiornale #hud,body.cinegiornale #pulsanti,body.cinegiornale #stick,body.cinegiornale #radio,body.cinegiornale #riga-zeri,body.cinegiornale #killcam{visibility:hidden!important}
+body.cinegiornale #hud,body.cinegiornale #pulsanti,body.cinegiornale #stick,body.cinegiornale #radio,body.cinegiornale #riga-zeri,body.cinegiornale #killcam{visibility:hidden!important}
 #cinegiornale{position:fixed;inset:0;z-index:18;pointer-events:auto;font-family:Georgia,"Times New Roman",serif}
 #cinegiornale[hidden]{display:none}
 #cg-grana{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.09;mix-blend-mode:overlay;pointer-events:none}
