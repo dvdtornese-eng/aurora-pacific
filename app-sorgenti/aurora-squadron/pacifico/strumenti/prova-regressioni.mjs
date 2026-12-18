@@ -913,6 +913,30 @@ try {
   const giusti = ['prova-portaerei-browser.mjs', 'prova-atterraggio-browser.mjs', 'prova-danni-browser.mjs'].filter(f => !leggi('strumenti/' + f).includes(`setItem('${chiave}'`));
   ok('strumenti del browser: le prove con il volo scrivono la chiave giusta della scuola (visto: true)', giusti.length === 0, giusti.join(' '));
 } catch (e) { ok('blocco 36: chiave della scuola nelle prove del browser' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+// 37. SOPRAVVIVENZA completa (18/12, reintroduzione SV, regole 121): ondate a tema, boss, potenziamenti, modificatori, sfida del giorno.
+//     La simulazione ha la sua prova (prova-sopravvivenza.mjs, nella build); qui i legami che quella non vede: ogni testo nuovo ha la sua riga
+//     nei sei dizionari (le frasi composte dell'HUD si traducono a pezzi, e un pezzo mancante restava inglese in silenzio), ogni modificatore
+//     della sfida del giorno esiste, e il modificatore TEMPESTA non rientra finché non c'è la simulazione delle celle di temporale (celleTempesta).
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const M = await import(url('src/sim/missioni.js')), C = await import(url('src/carriera.js'));
+  const foglie = [...Object.values(M.TEMI), ...Object.values(M.NOMI_POT), 'REPAIR', 'WINGMAN', 'DAILY', 'DECK LANDINGS', 'LIVES USED', 'BOMBS DROPPED', 'SHARE SCORE', 'Shared.',
+    'Score copied: paste it anywhere.', 'wave {} · {}', 'BATTLESHIP {}% · {} KM', 'SCOUT +{} · {} KM'];
+  const manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const tutte = {};
+    for (const f of fs.readdirSync(path.join(PAC, 'src/lingua')).filter(f => f.startsWith(l + '-'))) Object.assign(tutte, (await import(url('src/lingua/' + f))).default);
+    for (const k of foglie) if (!(k in tutte) || !String(tutte[k]).trim()) manca.push(l + ': ' + k);
+  }
+  ok('sopravvivenza: ondate a tema, potenziamenti, pulsanti, etichette e fine partita hanno la riga in tutte e sei le lingue', manca.length === 0, manca.slice(0, 4).join(' | '));
+  ok('sopravvivenza: ogni tema del ciclo ha il suo nome, e ogni modificatore della sfida del giorno esiste in MODIFICATORI', M.SURV.ciclo.every(t => M.TEMI[t]) && C.MODI_SFIDA.every(k => M.MODIFICATORI[k]) && C.MODI_SFIDA.length === Object.keys(M.MODIFICATORI).length);
+  const vsrc = leggi('src/sim/volo.js');
+  ok('sopravvivenza: il modificatore TEMPESTA c\'è solo se la simulazione ha le celle di temporale (celleTempesta definita)', !!M.MODIFICATORI.tempesta === /function celleTempesta|celleTempesta\s*=|import[^;]*celleTempesta/.test(vsrc));
+  const mn = leggi('src/main.js'), ix36 = leggi('index.html'), cs36 = leggi('src/stile.css');
+  ok('sopravvivenza: l\'etichetta sopra la corazzata e il ricognitore (#marca-obiettivo) esiste in index.html e in stile.css, e main.js non usa variabili che non dichiara (tipoV)', /id="marca-obiettivo"/.test(ix36) && /#marca-obiettivo\{/.test(cs36) && /\$\('marca-obiettivo'\)/.test(mn) && (!/\btipoV\b/.test(mn) || /(let|const|var)\s+[^;]*\btipoV\b/.test(mn)));
+  ok('sopravvivenza: durante la scelta del potenziamento i tre pulsanti delle armi diventano REPAIR / AMMO / WINGMAN (stessi bit dei tasti 1/2/3, s.tastiArmi)', /nomi = \['REPAIR', 'AMMO', 'WINGMAN'\]/.test(mn) && /s\.tastiArmi = /.test(vsrc) && /\.tasto\.arma\.scelta\{/.test(cs36));
+  ok('sopravvivenza: le registrazioni portano il modificatore (registro.modificatore) e il replay lo rimette', /registro\.modificatore = modificatore/.test(mn) && /replay \? replay\.modificatore/.test(mn));
+} catch (e) { ok('blocco 37: sopravvivenza completa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 32. L'AEREO DEL TRAILER NON È «GIALLO GRIGIO» (18/12, Davide: «smettila di mettere l'aereo di introduzione nel video giallo grigio, non mi piace»): il Corsair del
 //     trailer è l'aereo del giocatore e scena.js gli moltiplicava la tinta della livrea scelta nell'hangar (VICTORY GOLD #e8c76a su un aereo blu = giallo-grigio sporco,
