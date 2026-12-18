@@ -349,12 +349,14 @@ function guastoDaDanno(s) {
   const g = r < 0.45 && !s.carrello ? 2 : r < 0.8 ? 1 : 0;
   if (g) { s.guasto = g; s.eventi.push('guasto' + g); }
 }
+let _sNave = null;   // la partita di cui si fa avanzare la nave (la funzione `terra` sotto non alloca a ogni passo)
+const _terraNave = (x, z) => quotaSuolo(_sNave.terreno, x, z) > 0.1;   // terra emersa; le secche no (mondo.js)
 function portaereiAvanti(s) {
   // (regole 130) il vento segue il cielo del volo: main.js mette s.semeMeteo dopo aver creato la partita (la scuola resta senza vento)
   if (s.semeMeteo !== undefined && s.ventoDi !== s.semeMeteo) { s.ventoDi = s.semeMeteo; if (!s.scuola) s.vento = ventoDi(s.semeMeteo); }
   posaPortaerei(s.rotta, s.terreno);                          // la posa di questa partita (altre partite possono aver mosso il globale)
   const prima = { x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi };
-  avanzaNave(s.rotta, s.vento, { x: s.pos[0], y: s.pos[1], z: s.pos[2] }, PASSO);
+  _sNave = s; avanzaNave(s.rotta, s.vento, { x: s.pos[0], y: s.pos[1], z: s.pos[2] }, PASSO, _terraNave);   // (regole 132) la costa: la nave se ne tiene lontana (mondo.js)
   posaPortaerei(s.rotta, s.terreno);
   if (!s.rulla || !s.terreno.piste[s.pistaTerra].ponte) return;
   const dp = PORTAEREI.psi - prima.psi, c0 = cos(prima.psi), n0 = sen(prima.psi);

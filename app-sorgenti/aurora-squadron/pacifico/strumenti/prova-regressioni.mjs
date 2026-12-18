@@ -984,7 +984,7 @@ try {
   ok('b25: triciclo come il P-38 (assetto con `triciclo`, nel controllo del carrello, perno di rullaggio dal modello)', !!ASSETTO.b25 && ASSETTO.b25.triciclo === 1 && AEREI_CARRELLO.includes('b25') && TRICICLO.includes('b25') && !!RUOTE_GEO.b25);
   // senza gancio: i 20,6 m d'ala del B-25 non stanno tra l'isola e il bordo del ponte (19,5 m), e il bombardiere di terra non ha il gancio d'arresto: sul ponte il cavo non lo prende
   // (tocca e riparte dalla prua) e il gancio non si disegna; chi invece ci sta (tutti gli altri) deve poter appontare. Prova vera di sim: stesso avvicinamento del P-51D (prova-portaerei.mjs).
-  const { PORTAEREI } = await import(new URL('../src/sim/mondo.js', import.meta.url).href);
+  const { PORTAEREI, posaPortaerei } = await import(new URL('../src/sim/mondo.js', import.meta.url).href);
   const { senzaGancio, gancioGiu } = await import(new URL('../src/sim/pista.js', import.meta.url).href);
   const { nuovaPartita, passo, TASTO } = await import(new URL('../src/sim/volo.js', import.meta.url).href);
   const { AEREI: DATI } = await import(new URL('../src/sim/aerei-dati.js', import.meta.url).href);
@@ -994,6 +994,7 @@ try {
   ok(`portaerei: chi non ci sta tra l'isola e il bordo del ponte (${vano} m) è senza gancio, e solo lui (larghi: ${larghi.join(',') || '—'})`, larghi.join() === senza.join(), `senza gancio: ${senza.join(',')}`);
   const ponte = aereo => {
     const s = nuovaPartita(1, 'esplora', { aereo }), R = DATI[aereo].ruote, ev = [];
+    s.rotta.x = -1900; s.rotta.z = -3400; posaPortaerei(s.rotta, s.terreno);   // (regole 132) da mare aperto: a Midway la nave vira da sola per non toccare Sand Island
     const g = () => { const p = s.terreno.piste[4], dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.sqrt(dx * dx + dz * dz); return { p, ux: dx / L, uz: dz / L }; };
     const g0 = g(), a = atan2(-g0.ux, -g0.uz), vel = aereo === 'b25' ? 50 : 62;   // il bimotore a 62 m/s arriva a 70 e tocca duro: l'avvicinamento è tarato sul P-51D
     s.pos = [g0.p.ax - g0.ux * 1400, g0.p.quota + R + 0.0612 * 1466 + 4, g0.p.az - g0.uz * 1400]; s.q = [cos(a / 2), 0, sen(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [g0.ux, 0, g0.uz]; s.vel = vel; s.invulnerabileFino = 1e9;
@@ -1536,6 +1537,16 @@ try {
   }
   ok('radio: le frasi del guasto e della barricata hanno la riga in tutte e sei le lingue (' + frasi.length + ' frasi)', frasi.length === 10 && manca.length === 0, manca.slice(0, 3).join(' | '));
 } catch (e) { ok('blocco 51: guasti e barricata' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 52. LA NAVE SI TIENE LONTANA DALLA COSTA (16/12, rientra 18/12, voce PO parte 5, regole 132): la portaerei guardava solo il vento e il giro attorno a casa, e a Midway la partenza ha Sand Island a 800 m.
+//     Ora vira prima di toccare terra (le secche non contano: nella laguna resterebbe intrappolata). La fisica la prova `prova-portaerei.mjs` (sezione 10, nella build: 25 minuti in dodici mondi);
+//     qui i collegamenti: la rotta porta lo stato della virata, la sim passa la terra emersa alla nave senza allocare a ogni passo, e le prove del ponte partono da mare aperto.
+try {
+  const mondo = leggi('src/sim/mondo.js'), volo = leggi('src/sim/volo.js'), pp = leggi('strumenti/prova-portaerei.mjs');
+  ok('costa: avanzaNave riceve terra(x, z) e la rotta porta n, evita, evitaT (liberoAvanti guarda 1,1 km avanti, a destra e a sinistra)', /export function avanzaNave\(nv, vento, g, dt, terra = null\)/.test(mondo) && /n: 0, evita: 0, evitaT: 0/.test(mondo) && /function liberoAvanti\(nv, psi, terra\)/.test(mondo) && /const LIBERO = 1100/.test(mondo));
+  ok('costa: la sim passa la terra emersa (quotaSuolo > 0,1: le secche non contano) con una funzione fissa, senza allocare a ogni passo', /_sNave = s; avanzaNave\(.*, _terraNave\)/.test(volo) && /const _terraNave = \(x, z\) => quotaSuolo\(_sNave\.terreno, x, z\) > 0\.1/.test(volo));
+  ok('costa: prova-portaerei parte da mare aperto (nuovaAperta) e ha la sezione 10 della costa nei tre teatri e quattro scenari', /const nuovaAperta = /.test(pp) && /10\. la costa: la nave non va mai sopra terra/.test(pp) && /\[0, 1, 2\]\.flatMap\(t => \[1, 2, 3, 4\]/.test(pp));
+} catch (e) { ok('blocco 52: la nave e la costa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
