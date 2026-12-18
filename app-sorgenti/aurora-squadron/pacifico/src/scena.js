@@ -14,6 +14,7 @@ import { quotaSuolo, quotaSolida, ATOLLO, AREA, PORTAEREI, naveInMondo } from '.
 import { REGOLE } from './sim/volo.js';
 import { rng } from './sim/numeri.js';
 import { LIVREA } from './onori.js';
+import { livreaVista } from './apertura/livrea-trailer.js';   // (18/12) nel trailer e nei filmati l'aereo ha la vernice d'epoca, mai la tinta della livrea scelta
 import { creaBacheca } from './grafica/bacheca.js';
 import { leggiHangar } from './hangar.js';
 import { caricaMustang, ombraLeggera, ATTACCHI } from './grafica/mustang.js';
@@ -429,14 +430,15 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // Si fanno copie dei materiali, una volta per livrea e per parte; lo standard rimette gli originali. Cambia solo l'aspetto
   let livreaId = (() => { try { return leggiHangar().livrea; } catch { return 'std'; } })(), aereoOra = null;
   function vestiLivrea(m) {
-    const tinta = LIVREA[livreaId] && LIVREA[livreaId].tinta;
+    const id = livreaVista(livreaId, cinemaF);   // (18/12) nelle riprese (trailer, filmati) sempre 'std': i colori d'epoca del Corsair di Meshy
+    const tinta = LIVREA[id] && LIVREA[id].tinta;
     m.traverse(o => {
       if (!o.isMesh) return;
       const base = o.userData.matBase || (o.userData.matBase = o.material);
       const copie = o.userData.matLivree || (o.userData.matLivree = new Map());
       const vesti = mt => {
         if (!tinta || !mt || !mt.map || mt.transparent || !mt.color) return mt;
-        const k = `${livreaId}`;
+        const k = `${id}`;
         let cp = copie.get(mt)?.[k];
         if (!cp) {
           cp = mt.clone(); cp.color.multiply(new THREE.Color(tinta)); cp.userData.livrea = true;
@@ -846,11 +848,18 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // spenti costano quanto prima (uniformi a zero, nessun programma nuovo)
   let cinemaF = 0;
   function cinema(f) {
+    const vestita = livreaVista(livreaId, cinemaF);
     cinemaF = f || 0;
+    if (aereoOra && livreaVista(livreaId, cinemaF) !== vestita) vestiLivrea(aereoOra);   // entra o esce dalle riprese: la vernice cambia con lei
     if (schermo && schermo.cinema) schermo.cinema(cinemaF);
     if (nemici.cinema) nemici.cinema(cinemaF);
     if (effetti) effetti.cinema = cinemaF;
-    if (window.__apertura) window.__apertura.portaerei = () => nemici.eroe.pronta();   // per le foto (apertura.js, ?intro=prova)
+    if (window.__apertura) {   // per le foto e per prova-dispositivi (apertura.js, ?intro=prova)
+      window.__apertura.portaerei = () => nemici.eroe.pronta();
+      // la vernice dell'aereo del giocatore ORA: quale livrea (nelle riprese sempre 'std'), quante parti hanno la tinta, quale aereo è in scena
+      window.__apertura.vernice = () => { let tinte = 0; if (aereoOra) aereoOra.traverse(o => { if (o.isMesh && [].concat(o.material).some(x => x && x.userData && x.userData.livrea)) tinte++; }); return { livrea: livreaVista(livreaId, cinemaF), tinte, aereo: attuale }; };
+      window.__apertura.vestiLivrea = id => impostaLivrea(id);
+    }
     if (cinemaF && fx) fx.semi(1);   // il trailer: gli stessi scoppi di Effekseer a ogni visione
     aereo.cinema(cinemaF);
   }
@@ -1596,6 +1605,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     piantePronte,
     nuvolePronte,
     cambiaAereo, impostaLivrea, mostraBacheca,
+    // quale aereo è in scena adesso ('f4u', 'p51'...) o null se nessun modello è arrivato (resta il Wildcat di ripiego): il trailer parte solo col Corsair
+    aereoAttuale: () => attuale,
     viste: VISTE, vistaInfo: nome => (VISTA[nome] || vv).info, renderer, lampi, sparo, scuoti, scossaScoppio, vibrazione, aiuto,
     // il bersaglio principale ({ dist, L, dentro, tipo, x, y, z } o null) e la vista dell'ultimo fotogramma (vedi disegna)
     bersaglio: () => nemici.bersaglio(), vista: () => vista,

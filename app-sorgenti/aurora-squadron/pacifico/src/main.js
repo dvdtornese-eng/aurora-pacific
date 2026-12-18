@@ -1043,7 +1043,13 @@ const musicaTrailer = new Promise(r => { const f = () => (apertura.musicaArrivat
 const tuttoPerTrailer = Promise.all([aereiPronti(), modelliPronti(NAVI_APERTURA), scena.aereoPronto, scena.piantePronte, scena.nuvolePronte, musicaTrailer]);
 tuttoPerTrailer.then(mostraCaricamento);
 Promise.race([tuttoPerTrailer.then(() => true), new Promise(r => setTimeout(() => r(false), ATTESA_AEREI_MS))])
-  .then(trailer => { prontoAlVia(); apertura.pronto(trailer); });
+  .then(trailer => {
+    // (18/12, Davide: «smettila di mettere l'aereo di introduzione nel video giallo grigio»): il trailer è del Corsair di Meshy. Se il Corsair non è
+    // arrivato (la scena ha ripiegato sul P-51D o sul Wildcat in codice) il trailer non parte: meglio il menu che un aereo sbagliato
+    const corsair = scena.aereoAttuale() === 'f4u';
+    if (trailer && !corsair) console.warn(`trailer saltato: in scena non c'è il Corsair (${scena.aereoAttuale()})`);
+    prontoAlVia(); apertura.pronto(trailer && corsair);
+  });
 
 // il via: FLY (volo veloce nella modalità scelta) o, in pausa, RESTART (lo stesso volo da capo, missione compresa)
 function vai(missione = modo === 'pausa' ? corrente : null) {

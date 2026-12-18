@@ -193,11 +193,24 @@ for (const m of motori) {
       pt.on('pageerror', e => e2.push('pageerror ' + e.message.slice(0, 140)));
       pt.on('console', x => { if (x.type() === 'error') e2.push(x.text().slice(0, 140)); });
       pt.on('response', r => { if (r.status() >= 400 && !/\/api\//.test(r.url())) m2.push(r.status() + ' ' + r.url().slice(-60)); });
+      // (18/12, Davide: «smettila di mettere l'aereo di introduzione nel video giallo grigio»): la livrea VICTORY GOLD è scelta nell'hangar (e
+      // rimessa a mano appena parte il trailer, se la carriera di prova non la apre): nel trailer l'aereo ha comunque i colori d'epoca
+      await pt.addInitScript(() => { try { localStorage.setItem('aurora-pacifico:hangar', JSON.stringify({ livrea: 'oro' })); } catch { /* niente */ } });
       await pt.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=prova&dt=0.0833&q=bassa&dpr=1`, { timeout: 120000 });
       await pt.waitForFunction(() => window.__apertura && window.__apertura.fase() === 'trailer', null, { timeout: 240000 });
-      await pt.waitForFunction(() => { window.__giro = (window.__giro || 0) + 1; window.__inq = window.__inq || []; const i = window.__apertura.inq(); if (!window.__inq.includes(i)) window.__inq.push(i); return window.__apertura.fase() === 'menu'; }, null, { timeout: 900000 });
+      await pt.waitForFunction(() => { window.__giro = (window.__giro || 0) + 1; window.__inq = window.__inq || []; window.__vern = window.__vern || {}; const i = window.__apertura.inq(); if (!window.__inq.includes(i)) window.__inq.push(i);
+        if (window.__apertura.vernice) {
+          if (!window.__oroMesso) { window.__oroMesso = true; window.__apertura.vestiLivrea('oro'); }
+          if (window.__apertura.fase() === 'trailer') window.__vern[JSON.stringify(window.__apertura.vernice())] = 1;
+        }
+        return window.__apertura.fase() === 'menu'; }, null, { timeout: 900000 });
       const visti = await pt.evaluate(() => window.__inq.length);
       ok(`${etichetta}: il trailer gira intero fino al menu (${visti} inquadrature viste), console senza errori`, visti >= 16 && !e2.length && !m2.length, [...e2, ...m2].slice(0, 4).join(' | '));
+      const vern = (await pt.evaluate(() => Object.keys(window.__vern || {}))).map(x => JSON.parse(x));
+      ok(`${etichetta}: nel trailer l'aereo è il Corsair con i colori d'epoca, anche con la livrea oro scelta (nessuna tinta, ${vern.length} stati visti)`,
+        vern.length > 0 && vern.every(v => v.livrea === 'std' && v.tinte === 0 && v.aereo === 'f4u'), JSON.stringify(vern).slice(0, 200));
+      const dopo = await pt.evaluate(() => window.__apertura.vernice && window.__apertura.vernice());
+      ok(`${etichetta}: finito il trailer torna la livrea scelta (oro), non resta persa`, !!dopo && dopo.livrea === 'oro', JSON.stringify(dopo));
       await pt.close();
     }
     await ctx.close();

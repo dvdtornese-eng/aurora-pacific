@@ -12,7 +12,7 @@
 //   · saltare (o finire) succede una volta sola: si ferma la regia, la fonica sfuma e si ferma, la memoria dei suoni e
 //     della musica si rende, il menu entra una volta
 //   · se qualcosa nel trailer va storto (un errore nel fotogramma) si va al menu, non si resta su uno schermo fermo
-//   · le inquadrature dalla cabina hanno la fotografia della cabina del P-51D (grafica/cabine.js) sopra la scena, alla
+//   · le inquadrature dalla cabina hanno la fotografia della cabina del Corsair (apertura/cabina-f4u.webp) sopra la scena, alla
 //     scala vera degli angoli, come la visuale COCKPIT del gioco
 //
 // Le fasi (il gioco intanto resta nel modo 'menu' di main.js):
@@ -43,7 +43,7 @@ const RETICOLO = 0.0794;         // il raggio dell'anello del collimatore in cab
 const $ = id => document.getElementById(id);
 
 // l'apertura si vedrà? ?intro=0 mai, ?intro=1 e ?intro=prova sempre; altrimenti sì, tranne a chi chiede al sistema meno
-// movimento. main.js lo chiede prima di creare la scena: il trailer si gira col P-51D (la formazione è di P-51D)
+// movimento. main.js lo chiede prima di creare la scena: il trailer si gira col Corsair F4U blu (la formazione è di Corsair; mai il P-51D)
 export function introVoluta() {
   const scelta = new URLSearchParams(location.search).get('intro');
   if (scelta === 'prova' || scelta === '1') return true;
@@ -52,7 +52,7 @@ export function introVoluta() {
 }
 
 // scena, suoni: del gioco · partita(): la partita del menu · volumeMusica(): 0..1 · telefono: tocco come comando
-// aereo(trailer): mettere nella scena il P-51D del trailer (true) o l'aereo scelto nell'hangar (false)
+// aereo(trailer): mettere nella scena il Corsair del trailer (true) o l'aereo scelto nell'hangar (false)
 // fine(): il trailer (o il caricamento) ha lasciato il posto al menu
 export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, aereo = () => {}, fine = () => {} }) {
   const par = new URLSearchParams(location.search);
@@ -348,7 +348,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     return set;
   }
 
-  // la cabina del P-51D sopra la scena, nelle inquadrature dalla cabina: (cx, cy) dell'immagine (dove guarda il muso)
+  // la cabina del Corsair sopra la scena, nelle inquadrature dalla cabina: (cx, cy) dell'immagine (dove guarda il muso)
   // sul punto dello schermo dove guarda il muso (VISTA.cabina.giu sopra il centro), alla scala vera degli angoli; e
   // l'anello del collimatore lì sopra
   function cabina() {
@@ -420,7 +420,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     } catch { /* niente foto: si passa e basta */ }
     fermo.hidden = false;
     cab.hidden = true; cabChiave = '';
-    // la scena passa al menu dal vivo col proprio aereo (la scena è partita col P-51D del trailer); la foto sfuma sopra
+    // la scena passa al menu dal vivo col proprio aereo (la scena è partita col Corsair del trailer); la foto sfuma sopra
     regia.ferma();
     aereo(false);
     regia = regie.menu; t = 0;
