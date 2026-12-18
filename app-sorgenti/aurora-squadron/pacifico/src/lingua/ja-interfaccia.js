@@ -254,8 +254,8 @@ export default {
   '), simplified for the game. Trees and bushes:': '）、ゲーム用に簡略化。木と茂み：',
   'by Rob Tuytel and Rico Cilliers on Poly Haven (': '作者 Rob Tuytel、Rico Cilliers（Poly Haven）(',
   '), bush branches generated with': '）、茂みの枝は次で生成：',
-  '); palms: our own. The F6F Hellcat: our own model, built in code (no outside model or license). Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in':
-    '）、ヤシの木は自作。F6Fヘルキャットは自作モデルで、コードで作成（外部のモデルやライセンスなし）。P-51D、P-47、F4U Corsair、P-38、TBF Avenger、SBD Dauntless、A6M、日本の戦闘機のコックピット視点：自作、次のツールでモデリング・レンダリング：',
+  '); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in':
+    '）、ヤシの木は自作。P-51D、P-47、F4U Corsair、P-38、TBF Avenger、SBD Dauntless、A6M、日本の戦闘機のコックピット視点：自作、次のツールでモデリング・レンダリング：',
   '. Real relief of Kauai, Oahu and Ua Pou:': '。カウアイ島、オアフ島、ウア・ポウ島の実際の地形：',
   '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Music: tracks by senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin and YevhenAstafiev on':
     '(Tilezen)。米国3DEP（旧NED）と全球GMTED2010、SRTM地形データ：米国地質調査所（U.S. Geological Survey）提供。全球ETOPO1地形データ：米国海洋大気庁（U.S. National Oceanic and Atmospheric Administration）。音楽：senormusica81、Cyberwave Orchestra、ElectroAnimals、PlaylistSons、MuzaProduction、APALONBeats、AtlasAudio、DennisH18、India_Happy、NastelBom、PaulYudin、rinesh_3031、The_Mountain、ViacheslavStarostin、YevhenAstafievの楽曲（掲載先：',

@@ -177,7 +177,6 @@ export default {
   'JAPANESE FIGHTER': 'CAZA JAPONÉS',
   'J-FIGHT': 'J-CAZA',
   'Your first fighter. Fast, steady, good in a turn: the plane every other one is measured against.': 'Tu primer caza. Rápido, estable, bueno en el viraje: el avión con el que se miden todos los demás.',
-  'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': 'El caballo de batalla de la Armada. Robusto, estable en el viraje y seis .50 que acaban lo que empiezan.',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': 'El pájaro de ala de gaviota. Vira algo más cerrado, pega algo más fuerte y encaja algo mejor.',
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': 'Dos motores y armas en el morro. El más rápido de los cuatro y gran pegada, pero vira más abierto.',
   'The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.': 'El Jug: pesado y robusto. El que más pega, aguanta el daño, vira más abierto.',

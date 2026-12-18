@@ -180,7 +180,6 @@ export default {
   'JAPANESE FIGHTER': "CHASSEUR JAPONAIS",
   'J-FIGHT': "J-CHASSEUR",
   'Your first fighter. Fast, steady, good in a turn: the plane every other one is measured against.': "Ton premier chasseur. Rapide, stable, bon en virage : l’avion auquel tous les autres se mesurent.",
-  'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': 'Le cheval de bataille de la Navy. Robuste, stable en virage et six .50 qui finissent ce qu\'elles commencent.',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': "L’oiseau à l’aile coudée. Vire un peu plus serré, frappe un peu plus fort et encaisse un peu mieux.",
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': "Deux moteurs et des armes dans le nez. Le plus rapide des quatre et un gros punch, mais des virages plus larges.",
   'The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.': "Le Jug : lourd et robuste. Celui qui frappe le plus fort, encaisse les dégâts, vire le plus large.",

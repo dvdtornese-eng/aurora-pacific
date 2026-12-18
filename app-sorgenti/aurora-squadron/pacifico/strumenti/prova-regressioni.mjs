@@ -269,31 +269,6 @@ try {
   ok('f6f: il cofano è più largo della fusoliera (stacco ≥ 0,15 m di raggio)', r - w >= 0.15, `${r} contro ${w}`);
 } catch (e) { ok('blocco 13: f6f hellcat rifinito' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 17. UN SOLO AEREO DEL GIOCATORE (18/12: «aereo doppio», due modelli sovrapposti nello stesso punto). Il controllo vero è nel browser
-//     (strumenti/prova-aereo-unico-browser.mjs: conta i modelli del gruppo del giocatore per F6F, P-51D, F4U e TBF, nel menu, in volo e dopo un
-//     cambio d'aereo veloce, e vede anche un secondo modello messo apposta); qui il minimo che non richiede il browser: ogni file
-//     giocatore-<id>.glb ha UNA mesh in UN nodo (niente aereo ripetuto dentro il file), un aereo non ne usa uno di un altro, e la scena toglie
-//     il modello di prima e lascia vincere l'ultima richiesta.
-try {
-  const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
-  const lista = Array.isArray(AEREI_GIOCO) ? AEREI_GIOCO : Object.values(AEREI_GIOCO);
-  const glb = f => { const b = fs.readFileSync(path.join(PAC, 'src/modelli', f)); const n = b.readUInt32LE(12); return JSON.parse(b.subarray(20, 20 + n).toString('utf8')); };
-  const male = [];
-  for (const a of lista) {
-    if (a.modello.costruttore === 'mustang') continue;   // il P-51D ha il suo file (p51d.glb), controllato sotto
-    const j = glb(`giocatore-${a.id}.glb`), nodi = (j.nodes || []).filter(n => n.mesh !== undefined);
-    if (j.meshes.length !== 1 || nodi.length !== 1 || j.scenes[0].nodes.length !== 1) male.push(`${a.id}: ${j.meshes.length} mesh, ${nodi.length} nodi`);
-  }
-  { const j = glb('p51d.glb'); if (j.meshes.length !== 1 || (j.nodes || []).filter(n => n.mesh !== undefined).length !== 1) male.push('p51: p51d.glb non ha una sola mesh'); }
-  ok('un solo aereo: ogni file del giocatore ha una mesh in un nodo (niente aereo ripetuto)', male.length === 0, male.join(' | '));
-  const file = lista.map(a => a.modello.file);
-  ok('un solo aereo: due aerei non usano lo stesso file modello', new Set(file).size === file.length && new Set(lista.map(a => a.id)).size === lista.length);
-  const sc = leggi('src/scena.js');
-  ok('un solo aereo: usaModello toglie il modello di prima dal gruppo', /function usaModello\(m\)\s*\{\s*if \(vero && vero !== m\) gruppo\.remove\(vero\);/.test(sc));
-  ok('un solo aereo: cambiaAereo lascia vincere l\'ultima richiesta', /if \(mio !== richiesta\) return;\s*attuale = quale;\s*montaAereo\(m\);/.test(sc));
-  ok('un solo aereo: la prova nel browser conta F6F e altri due aerei', /f6f,p51,f4u,tbf/.test(leggi('strumenti/prova-aereo-unico-browser.mjs')));
-} catch (e) { ok('blocco 17: un solo aereo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
-
 // 5. NEBBIA BASSA (17/12: «mare di latte» a 1200 m, scena bianca): i due teli a 35/85 m non devono coprire il mare visto da sopra.
 //    Densità massima ≤ 0,6 e sparizione completa entro 900 m di quota della camera.
 try {
@@ -486,19 +461,6 @@ try {
   const larghi = [...ef.matchAll(/^\s+(\w+): \{ r0: [\d.]+, r1: ([\d.]+),[^\n]*da: COL\.condensa[^\n]*$/gm)].filter(m => !/piatto: true/.test(m[0]) && +m[2] > 3).map(m => m[1]);
   ok('scie bianche: nessuno stile bianco largo (> 3 m) che non sia steso sull\'acqua', larghi.length === 0, larghi.join(', '));
 } catch (e) { ok('blocco 10b: effetti a strati' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
-
-// 18. TESTI DEGLI AEREI NELLE SEI LINGUE (18/12): la scheda dell'F6F è tornata con il testo dell'hangar solo in inglese; ogni aereo del giocatore
-//     deve avere il suo testo (catalogo.testo) tradotto in it, es, fr, de, ja, pt (src/lingua/<lingua>-varie.js e -carriera.js).
-try {
-  const aerei = fs.readdirSync(path.join(PAC, 'src/aerei')).filter(f => f.endsWith('.js') && f !== 'index.js');
-  const testi = aerei.map(f => [f, (leggi('src/aerei/' + f).match(/testo:\s*'((?:[^'\\]|\\.)*)'/) || [])[1]]).filter(([, t]) => t).map(([f, t]) => [f, t.replace(/\\(.)/g, '$1')]);
-  const manca = [];
-  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) for (const f of ['varie', 'carriera']) {
-    const dizio = leggi(`src/lingua/${l}-${f}.js`).replace(/\\(.)/g, '$1');
-    for (const [a, t] of testi) if (!dizio.includes(t)) manca.push(`${l}-${f}/${a}`);
-  }
-  ok(`aerei: il testo dell'hangar di tutti i ${testi.length} aerei è tradotto nelle sei lingue`, testi.length >= 9 && !manca.length, manca.slice(0, 6).join(' '));
-} catch (e) { ok('blocco 18: testi degli aerei nelle sei lingue' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

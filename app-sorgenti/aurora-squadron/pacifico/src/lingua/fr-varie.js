@@ -175,7 +175,6 @@ export default {
 
   // ---- gli aerei (src/aerei/*.js) ----
   'The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.': 'Le Zero : léger comme une plume et incroyablement agile. Vire plus serré que tout le monde, mais une rafale et il n’est plus.',
-  'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': 'Le cheval de bataille de la Navy. Robuste, stable en virage et six .50 qui finissent ce qu\'elles commencent.',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': 'L’oiseau à l’aile pliée. Vire un peu plus serré, frappe un peu plus fort et encaisse un peu mieux.',
   'A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.': 'Un chasseur japonais agile : léger, vif en virage, mais peu blindé. Bats-toi malin.',
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': 'Deux moteurs et les armes dans le nez. Le plus rapide des quatre et un gros punch, mais des virages plus larges.',

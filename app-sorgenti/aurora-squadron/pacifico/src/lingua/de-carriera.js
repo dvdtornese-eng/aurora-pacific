@@ -176,7 +176,6 @@ export default {
   "JAPANESE FIGHTER": "JAPANISCHER JÄGER",
   "J-FIGHT": "J-JÄGER",
   "Your first fighter. Fast, steady, good in a turn: the plane every other one is measured against.": "Dein erster Jäger. Schnell, stabil, gut in der Kurve: der Maßstab für alle anderen.",
-  "The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.": "Das Arbeitstier der Navy. Robust, stabil in der Kurve und sechs .50er, die zu Ende bringen, was sie anfangen.",
   "The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.": "Der Knickflügel-Vogel. Kurvt etwas enger, schlägt etwas härter zu und steckt etwas mehr weg.",
   "Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.": "Zwei Motoren, Waffen in der Nase. Der schnellste der vier mit harter Schlagkraft, aber weite Kurven.",
   "The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.": "Der Jug: schwer und robust. Schlägt am härtesten zu, steckt Schaden weg, kurvt am weitesten.",

@@ -25,7 +25,6 @@ const GEO = {
 };
 GEO.a6m = { asse: -3.1, largo: 1.1 };   // dal carrello del modello (gambe a x ±1,1, ruote a z −3,1) [DA VERIFICARE con prova-atterraggio-browser.mjs misura]
 GEO.sbd = { asse: -2.0, largo: 2.0 };   // stima [DA VERIFICARE]
-GEO.f6f = { asse: -0.85, largo: 1.82 };   // F6F (17/12): ruote a z −0,85 e x ±1,82 dal carrello a codice (strumenti/crea-f6f.mjs: HIP e scostamento)
 GEO.tbf = { asse: -3.2, largo: 2.2 };   // dal modello (ruote a z −3,2, x ±2,2) [DA VERIFICARE con prova-atterraggio-browser.mjs misura]
 const RISERVA = { asse: -2.4, largo: 1.9 };
 const SEGNI = 16;          // segni di gomma sulla pista al massimo (i più vecchi si riusano)

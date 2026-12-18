@@ -96,8 +96,6 @@ export const FLOTTA = {
   tbf: { f: file('aereo-tbf'), tipo: 'aereo', avanti: '-x', misura: 16.5 },
   // 6/12: Corsair e P-38 nuovi, fatti da Davide con Meshy (prima: modelli di Sketchfab, il Corsair non commerciale)
   f4u: { f: file('aereo-f4u'), tipo: 'aereo', avanti: '-x', misura: 12.5, luce: { k: 1.3 } },
-  // 17/12: l'Hellcat costruito in codice (strumenti/crea-f6f.mjs), apertura vera 13,05 m, muso già verso −z
-  f6f: { f: file('aereo-f6f'), tipo: 'aereo', avanti: '-z', misura: 13.05 },
   p51: { f: file('aereo-p51'), tipo: 'aereo', avanti: '-x', misura: 11.3 },
   p38: { f: file('aereo-p38'), tipo: 'aereo', avanti: '-x', misura: 15.9, luce: { k: 1.8 } },
   // 16/12 (regole 51): il Japanese Fighter come gregario del giocatore giapponese, ridotto da giocatore-jfight.glb (alleggerisci-modello.mjs, 6000 triangoli)

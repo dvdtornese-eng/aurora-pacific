@@ -3,9 +3,8 @@
 Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playwright), `foto-*` (foto per Davide), `controlla-*` (nella build), `prepara-*`/`tara-*`/altri (catena modelli, tarature: da usare a mano). Se uno script non ti serve, non aprirlo.
 
 
-## prova (84)
+## prova (83)
 
-- `prova-aereo-unico-browser.mjs` — Prova nel browser «un solo aereo» del giocatore (18/12): conta i modelli nel gruppo dell'aereo (F6F, P-51D, F4U, TBF) nel menu, in volo e dopo un cambio d'aereo veloce; nessun secondo modello, ripiego o altro aereo nello stesso punto
 - `prova-affondamento-browser.mjs` — Prova nel browser dell'affondamento (16/12): si affonda una nave a forza e si fotografano i secondi dopo.
 - `prova-aggancio.mjs` — Prova dell'aggancio del tempo al battito dello schermo (src/aggancio.js), senza browser:
 - `prova-arma-browser.mjs` — Prova nel browser di un finale (D3): il giocatore automatico gioca SINK THE CARRIER dall'inizio alla fine.
@@ -150,9 +149,8 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `controlla-lingua.mjs` — Controllo delle lingue (16/12, nella build dal 18/12): FERMA la build se una lingua ha frasi senza traduzione o chiavi che mancano, se la lingua non è collegata al gioco, se il font giapponese non ha un carattere dei dizionari ja o se le etichette della mappa non vanno a capo.
 - `controlla-modelli.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli veri (src/modelli, elencati in FLOTTA di grafica/flotta.js
 
-## crea (5)
+## crea (4)
 
-- `crea-f6f.mjs` — L'F6F Hellcat costruito in codice (17/12): fusoliera a sezioni, ala con profilo NACA, impennaggi, cofano, texture dipinta con sharp; scrive giocatore-f6f.glb, aereo-f6f.glb e carrello-f6f.glb e stampa le misure per la scheda
 - `crea-font-giapponese.mjs` — Il font giapponese (16/12): Noto Sans JP (licenza OFL), ridotto ai soli caratteri che servono al gioco in giap
 - `crea-icone.mjs` — Le icone dei pulsanti del menu (4/12): disegnate qui come SVG a un solo colore e scritte in src/menu/icone.css
 - `crea-lamiera.mjs` — Le due trame del menu (4/12): lamiera.webp (grana di metallo con graffi, in grigio: sta sopra un colore con

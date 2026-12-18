@@ -254,8 +254,8 @@ export default {
   '), simplified for the game. Trees and bushes:': '), semplificati per il gioco. Alberi e cespugli:',
   'by Rob Tuytel and Rico Cilliers on Poly Haven (': 'di Rob Tuytel e Rico Cilliers su Poly Haven (',
   '), bush branches generated with': '), rami dei cespugli generati con',
-  '); palms: our own. The F6F Hellcat: our own model, built in code (no outside model or license). Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in':
-    '); palme: nostre. L\'F6F Hellcat: modello nostro, costruito in codice (nessun modello o licenza esterni). Cabine di pilotaggio di P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M e del caccia giapponese: nostre, modellate e renderizzate con',
+  '); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in':
+    '); palme: nostre. Cabine di pilotaggio di P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M e del caccia giapponese: nostre, modellate e renderizzate con',
   '. Real relief of Kauai, Oahu and Ua Pou:': '. Rilievo reale di Kauai, Oahu e Ua Pou:',
   '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Music: tracks by senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin and YevhenAstafiev on':
     '(Tilezen); dati del terreno United States 3DEP (già NED) e globali GMTED2010 e SRTM per gentile concessione dello U.S. Geological Survey; dati del terreno globali ETOPO1 della U.S. National Oceanic and Atmospheric Administration. Musica: brani di senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin e YevhenAstafiev su',
