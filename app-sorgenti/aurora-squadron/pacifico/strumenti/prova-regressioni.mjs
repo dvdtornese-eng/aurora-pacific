@@ -787,6 +787,15 @@ try {
   const sc = leggi('src/scena.js');
   ok('vetrina pulita: scena.js passa lo stato della vetrina a ordigni.aggiorna (menu, hangar, briefing, debriefing, pausa)', /ordigni\.aggiorna\(s, dt, vista\.perPixel, vetrinaStato\.attiva\)/.test(sc));
   ok('hangar delle armi: il tasto acceso è quello che l\'aereo mostra (niente «BOTH» acceso con l\'aereo pulito)', /acceso = h\[fam\] === id && \(gAnte \|\| pulitoDiPartenza\)/.test(mn) && /aria-pressed="\$\{acceso\}"/.test(mn));
+  // (18/12, Davide: «gli aerei giocano sempre senza equipaggiamento… in battaglia libera l'utente si carica le cose a scelta nell'hangar») il volo libero (OPEN BATTLE)
+  // parte PULITO: ha la sua scelta (`libero`, di partenza CLEAN); le missioni d'attacco restano su STANDARD STRIKE; un replay del volo libero pulito scrive carico:'guns'
+  const hg = await import(path.join(PAC, 'src/hangar.js'));
+  ok('hangar: il volo libero parte pulito (scelta `libero` = CLEAN), le missioni d\'attacco restano su STANDARD STRIKE, il Dogfight pulito',
+    hg.leggiHangar().libero === 'guns' && hg.opzioniHangar(true, true).carico === 'guns' && hg.opzioniHangar(true, false).carico === 'std' && hg.opzioniHangar(false).carico === 'guns');
+  ok('hangar: il registro di un volo libero pulito scrive carico:guns (la simulazione senza `carico` prende STANDARD STRIKE), uno standard non scrive nulla',
+    hg.diverse({ carico: 'guns', nastro: 'std', pilota: 'tu' }, true).carico === 'guns' && hg.diverse({ carico: 'std', nastro: 'std', pilota: 'tu' }, true).carico === undefined);
+  ok('hangar: main.js dà al volo libero la scelta `libero`, il menu la mostra come gruppo OPEN BATTLE del foglio LOADOUT (famigliaOra)',
+    /opzioniHangar\(attacco, !corrente && !scuolaCorrente && mod === 'esplora'\)/.test(mj) && /modalitaOra === 'esplora' \? 'libero' : 'aria'/.test(mn) && /\['libero', 'OPEN BATTLE'\]/.test(mn) && /TASTI_CARICO\.libero = TASTI_CARICO\.attacco/.test(mn));
   const c40 = leggi('src/stile-40.css');
   ok('hangar: il pulsante del via («FLY · OPEN BATTLE» e le traduzioni) va a capo e non esce dal pulsante (era tagliato a «OPEN BATT…» su iPhone)', /\.g-azioni \.m-btn\.vola\{white-space:normal;/.test(c40));
 } catch (e) { ok('blocco 31: vetrina pulita' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }

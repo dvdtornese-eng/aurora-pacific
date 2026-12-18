@@ -235,7 +235,7 @@ export default {
   "{}% SPEED": "速度 {}%",
   "NEXT FLIGHT": "次の飛行",
   "DOGFIGHT & AIR MISSIONS": "ドッグファイトと空戦任務",
-  "OPEN BATTLE & STRIKE MISSIONS": "オープンバトルと攻撃任務",
+  "STRIKE MISSIONS": "攻撃任務",
   "WEAPONS": "兵装",
   "Rockets go anywhere, even in a dogfight. Bombs only where there is something to bomb: Open Battle and strike missions. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.": "ロケットはドッグファイトでも使える。爆弾は爆撃目標のある場所だけ：オープンバトルと攻撃任務。キー1・2・3（またはボタン）で投下・発射。弾切れや燃料不足は、ミッドウェーの滑走路に着陸して停止：5秒で給油・再装備。",
   "AMMO BELT": "弾帯",

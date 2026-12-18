@@ -235,7 +235,7 @@ export default {
   "{}% SPEED": "{}% VITESSE",
   "NEXT FLIGHT": "PROCHAIN VOL",
   "DOGFIGHT & AIR MISSIONS": "DOGFIGHT ET MISSIONS AÉRIENNES",
-  "OPEN BATTLE & STRIKE MISSIONS": "BATAILLE LIBRE ET MISSIONS D’ATTAQUE",
+  "STRIKE MISSIONS": "MISSIONS D’ATTAQUE",
   "WEAPONS": "ARMES",
   "Rockets go anywhere, even in a dogfight. Bombs only where there is something to bomb: Open Battle and strike missions. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.": "Les roquettes servent partout, même en dogfight. Les bombes seulement là où il y a quelque chose à bombarder : Bataille libre et missions d’attaque. Les touches 1 · 2 · 3 (ou les boutons) larguent et tirent. À court de munitions ou de carburant ? Pose-toi sur une piste de Midway et arrête-toi : 5 s pour ravitailler et réarmer.",
   "AMMO BELT": "BANDE",

@@ -100,6 +100,7 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.screenshot({ path: `${OUT}/${nome}-2-loadout-armi.png` });
   await p.click('.c-voce[data-gruppo="aria"][data-id="r8"]');
   await p.click('.c-voce[data-gruppo="attacco"][data-id="heavy"]');
+  await p.click('.c-voce[data-gruppo="libero"][data-id="heavy"]');   // (18/12) OPEN BATTLE ha la sua scelta, separata dalle missioni d'attacco
   await p.click('#linguette [data-scheda="nastro"]'); await p.waitForTimeout(300);
   await p.click('.c-voce[data-gruppo="nastro"][data-id="tracer"]');
   await p.screenshot({ path: `${OUT}/${nome}-3-loadout-nastro.png` });
@@ -195,6 +196,12 @@ for (const [nome, W, H, tocco] of FORMATI) {
     ok('fermi sulla pista: pieno fatto', true);
     await p.waitForTimeout(600);
     await p.screenshot({ path: `${OUT}/${nome}-11-pieno-fatto.png` });
+    // (18/12, Davide: «gli aerei giocano sempre senza equipaggiamento») senza nessuna scelta il volo libero parte PULITO, e solo l'hangar lo carica
+    await p.context().close();
+    p = await apri(W, H, tocco, 'esplora', null);
+    await inVolo(p, W, H, tocco, () => document.getElementById('vai').click());
+    const pulito = await p.evaluate(() => { const s = window.__volo.partita(); return { ord: s.ord, mod: s.modalita }; });
+    ok('OPEN BATTLE senza scelta: l\'aereo parte pulito (nessun carico)', pulito.ord === null && pulito.mod === 'esplora', JSON.stringify(pulito));
   }
   await p.context().close();
 }

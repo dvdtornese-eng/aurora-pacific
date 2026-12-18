@@ -62,6 +62,10 @@ export const CARICHI = {
     { id: 'guns', nome: 'CLEAN', testo: 'Guns only. Lightest and fastest', b: 0, g: 0, r: 0, vel: 1.03 },
   ],
 };
+// (18/12, Davide: «gli aerei giocano sempre senza equipaggiamento») il VOLO LIBERO (OPEN BATTLE) ha le stesse voci dell'attacco ma la sua scelta
+// nell'hangar (hangar.js, chiave `libero`), che parte da CLEAN; le missioni d'attacco restano sulla chiave `attacco` (partenza STANDARD STRIKE).
+// Per la simulazione la famiglia è sempre `attacco`: questa chiave serve solo all'hangar e al menu.
+CARICHI.libero = CARICHI.attacco;
 // il nastro delle mitragliatrici: danno dei colpi contro gli aerei (aria) e contro navi, mezzi e cannoni (terra), e come si
 // vedono (traccia: 1 come sempre, 2 tutti traccianti più vivi, 0 nessuna scia; colore per l'incendiario)
 export const NASTRI = [

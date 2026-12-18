@@ -1027,7 +1027,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   // armamento, pilota, tipo di munizioni (senza traccianti, con traccianti…)». Tre linguette: le armi (due famiglie: aria per il
   // Dogfight e le missioni d'aria, attacco per OPEN BATTLE e le missioni d'attacco; quella del prossimo volo va per prima),
   // il nastro delle mitragliatrici, il pilota. Una scelta vale subito e resta su questo dispositivo (hangar.js).
-  // opzioni: famiglia ('aria' | 'attacco', il prossimo volo), torna (id della missione: DONE riapre il suo briefing)
+  // opzioni: famiglia ('aria' | 'libero' | 'attacco', il prossimo volo), torna (id della missione: DONE riapre il suo briefing)
   let caricoDa = {};
   riempi.carico = (opz = {}) => {
     caricoDa = { famiglia: opz.famiglia || caricoDa.famiglia, torna: opz.torna };
@@ -1036,7 +1036,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const car = leggi();
     const voce = (gruppo, x, scelto, extra = '') => {
       // (16/12, carriera) ciò che si sblocca con gradi e medaglie: chiuso finché non si è arrivati (carriera.js, sbloccato)
-      const sb = sbloccato(car, gruppo === 'aria' || gruppo === 'attacco' ? 'carico' : gruppo, x.id);
+      const sb = sbloccato(car, gruppo === 'aria' || gruppo === 'attacco' || gruppo === 'libero' ? 'carico' : gruppo, x.id);
       const nota = !sb.aperto ? `<i class="c-blocco">${LUCCHETTO} LOCKED · ${tx(sb.motivo).toUpperCase()}</i>` : sb.prova ? `<i class="c-blocco prova">OPEN FOR TESTING · ${tx(sb.motivo).toUpperCase()}</i>` : '';
       return `<button type="button" class="c-voce${scelto ? ' scelta' : ''}${sb.aperto ? '' : ' chiusa'}" data-gruppo="${gruppo}" data-id="${x.id}" aria-pressed="${scelto}"${scelto ? ' data-base' : ''}${sb.aperto ? '' : ' disabled'}>
         <b>${x.nome}</b><small>${x.testo}</small>${extra}${nota}</button>`;
@@ -1046,8 +1046,8 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <h3>${titolo}${fam === chiave ? ' <small class="c-prossimo">NEXT FLIGHT</small>' : ''}</h3>
         <div class="c-voci">${CARICHI[chiave].map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${tx(`${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED`)}` : ''}</i>`)).join('')}</div>
       </div>`;
-    const gruppi = [['aria', 'DOGFIGHT &amp; AIR MISSIONS'], ['attacco', 'OPEN BATTLE &amp; STRIKE MISSIONS']];
-    if (fam === 'attacco') gruppi.reverse();
+    const gruppi = [['aria', 'DOGFIGHT &amp; AIR MISSIONS'], ['libero', 'OPEN BATTLE'], ['attacco', 'STRIKE MISSIONS']];
+    gruppi.sort((a, b) => (b[0] === fam) - (a[0] === fam));   // quello del prossimo volo va per primo
     $('carico-foglio').innerHTML = `
       <div data-scheda="armi" data-titolo="WEAPONS">
         <p class="nota">Rockets go anywhere, even in a dogfight. Bombs only where there is something to bomb: Open Battle and strike missions. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.</p>
@@ -1072,7 +1072,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       if (b.dataset.gruppo === 'livrea') livrea(b.dataset.id);
       for (const x of f.querySelectorAll(`.c-voce[data-gruppo="${b.dataset.gruppo}"]`)) { const si = x === b; x.classList.toggle('scelta', si); x.setAttribute('aria-pressed', String(si)); }
       riassuntoCarico();
-      if (b.dataset.gruppo === 'aria' || b.dataset.gruppo === 'attacco') { anteFam = b.dataset.gruppo; if (garageAperto()) gAnte = true; anteprimaArmi(); }   // l'aereo mostra subito ciò che si è scelto
+      if (b.dataset.gruppo === 'aria' || b.dataset.gruppo === 'attacco' || b.dataset.gruppo === 'libero') { anteFam = b.dataset.gruppo; if (garageAperto()) gAnte = true; anteprimaArmi(); }   // l'aereo mostra subito ciò che si è scelto
     });
     $('c-fatto').addEventListener('click', () => { const id = caricoDa.torna; chiudi(); if (id) apri('missione', { id }); });
     return null;
@@ -1097,6 +1097,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     attacco: [['guns', 'CLEAN'], ['rockets', 'ROCKETS'], ['bombs', 'BOMBS'], ['std', 'BOTH']],
     aria: [['guns', 'CLEAN'], ['r4', '4 ROCKETS'], ['r8', '8 ROCKETS']],
   };
+  TASTI_CARICO.libero = TASTI_CARICO.attacco;   // OPEN BATTLE: stesse voci, scelta propria
   function disegnaTasti() {
     const el = $('g-carichi');
     if (!el || !garageAperto()) return;
@@ -1118,7 +1119,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   // la riga del carico nell'hangar a tutto schermo (sotto i dati dell'aereo): cosa si porta nel prossimo volo
   function famigliaOra() {
     if (gDa.tipo === 'briefing') return MISSIONE[gDa.id]?.attacco ? 'attacco' : 'aria';
-    return modalitaOra === 'esplora' ? 'attacco' : 'aria';
+    return modalitaOra === 'esplora' ? 'libero' : 'aria';   // (18/12) OPEN BATTLE ha la sua scelta, che parte pulita
   }
   function riassuntoCarico() {
     disegnaTasti();

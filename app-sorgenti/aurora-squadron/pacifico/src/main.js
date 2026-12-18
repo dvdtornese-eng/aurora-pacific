@@ -844,7 +844,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   // (regole 35) le scelte dell'hangar: carico della famiglia del volo (attacco: volo libero e missioni d'attacco), nastro, pilota.
   // Il replay usa le sue (assenti = quelle di partenza)
   const attacco = corrente ? !!MISSIONE[corrente].attacco : mod === 'esplora';
-  const armamento = replay ? { carico: replay.carico, nastro: replay.nastro, pilota: replay.pilota } : opzioniHangar(attacco);
+  const armamento = replay ? { carico: replay.carico, nastro: replay.nastro, pilota: replay.pilota } : opzioniHangar(attacco, !corrente && !scuolaCorrente && mod === 'esplora');
   const giaPronta = prossima && !replay && !corrente && !scuolaCorrente && prossima.seme === seme && prossima.modalita === mod && prossima.aereo === aereo && prossima.passo === 0 &&
     prossima.carico === armamento.carico && prossima.nastro === armamento.nastro && prossima.pilota === armamento.pilota;
   partita = giaPronta ? prossima : nuovaPartita(seme, mod, { missione: corrente, aereo, scuola: scuolaCorrente, ...armamento });
