@@ -114,7 +114,7 @@ for (const [nome, W, H, tocco] of FORMATI) {
   // 2. il Dogfight coi razzi
   await inVolo(p, W, H, tocco, () => document.getElementById('vai').click());
   const d = await p.evaluate(() => { const s = window.__volo.partita(); return { ord: s.ord && [s.ord.b, s.ord.g, s.ord.r], nastro: s.nastro, pilota: s.pilota, carb: s.carb, reg: window.__volo.registro() }; });
-  ok('Dogfight: 8 razzi, nastro e pilota scelti, serbatoio pieno (regole 36)', JSON.stringify(d.ord) === '[0,0,8]' && d.nastro === 'tracer' && d.pilota === 'moreno' && d.carb > 0.99, JSON.stringify(d.ord) + ' ' + d.nastro + ' ' + d.pilota);
+  ok('Dogfight: 8 razzi, nastro e pilota scelti, senza carburante (regole 127)', JSON.stringify(d.ord) === '[0,0,8]' && d.nastro === 'tracer' && d.pilota === 'moreno' && d.carb === -1, JSON.stringify(d.ord) + ' ' + d.nastro + ' ' + d.pilota);
   ok('il registro scrive le scelte', d.reg && d.reg.carico === 'r8' && d.reg.nastro === 'tracer' && d.reg.pilota === 'moreno');
   if (tocco) ok('sul telefono solo il pulsante dei razzi', JSON.stringify(await visibili(p)) === '["t-razzi"]', JSON.stringify(await visibili(p)));
   await aiuto(p, 'facile');
@@ -127,27 +127,23 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.waitForTimeout(400);
   if (tocco) await p.evaluate(() => document.getElementById('t-razzi').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 7 })));
   ok('i razzi partono nel Dogfight', (await p.evaluate(() => window.__volo.partita().ord.r)) === 6);
-  // (36) il carburante nel Dogfight: riserva, poi fermi sulla pista 0 di Midway (dentro l'arena) il pieno e i razzi rifatti
-  await p.evaluate(() => { const s = window.__volo.partita(); s.carb = 0.2; s.cartucce = 0; });
+  // (regole 127, Davide: «nel dogfight non prevedere atterraggio, prevedi ammo infinite») il Dogfight non ha carburante né conto dei colpi:
+  // niente barre FUEL/AMMO, niente cartello di rientro, nemmeno a razzi finiti, e il grilletto non svuota niente
+  await p.evaluate(() => { const s = window.__volo.partita(); s.ord.b = 0; s.ord.g = 0; s.ord.r = 0; });
   await metti(p, -1500, 700, 600, 0.05);
-  await p.waitForTimeout(1200);
-  ok('Dogfight in riserva: barra ambra', await p.evaluate(() => document.getElementById('carburante').classList.contains('riserva')));
-  ok('(39) mitragliatrici scariche: NO AMMO in rosso', await p.evaluate(() => { const n = document.getElementById('h-ammo-n'); return n.textContent === 'NO AMMO' && n.classList.contains('secco') && !n.hidden; }));
-  await p.screenshot({ path: `${OUT}/${nome}-5b-dogfight-riserva.png` });
-  // (39) di spalle alla base: la freccia fuori schermo diventa verde e indica la pista
-  await metti(p, -75, 700, -1900, 0.05);
-  await p.waitForTimeout(1200);
-  await p.screenshot({ path: `${OUT}/${nome}-5d-freccia-verde.png` });
-  await p.evaluate(() => {
-    const s = window.__volo.partita(), q = s.terreno.piste[0], L = Math.hypot(q.bx - q.ax, q.bz - q.az), ux = (q.bx - q.ax) / L, uz = (q.bz - q.az) / L, a = Math.atan2(-ux, -uz);
-    s.pos = [q.ax + ux * 300, 2.2 + 2.44, q.az + uz * 300]; s.q = [Math.cos(a / 2), 0, Math.sin(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [ux, 0, uz]; s.vel = 0;
-    s.carrello = 1; s.rulla = 1; s.pistaTerra = 0; s.hR = -0.06; s.riarmo = 0;
-  });
-  await p.waitForFunction(() => document.getElementById('carburante').classList.contains('servizio'), null, { timeout: 60000 });
-  await p.screenshot({ path: `${OUT}/${nome}-5c-dogfight-pieno.png` });
-  await p.waitForFunction(() => window.__volo.partita().carb === 1, null, { timeout: 120000 });
-  ok('Dogfight: pieno e razzi rifatti sulla pista di Midway', (await p.evaluate(() => window.__volo.partita().ord.r)) === 8);
-  ok('(39) e le mitragliatrici di nuovo cariche', await p.evaluate(() => window.__volo.partita().cartucce === 480 && document.getElementById('h-ammo-n').textContent === 'AMMO'));
+  await p.waitForTimeout(1500);
+  const hud = await p.evaluate(() => { const s = window.__volo.partita(), v = id => { const e = document.getElementById(id); return !e || e.hidden || getComputedStyle(e).display === 'none'; }; return { carb: s.carb, cartucce: s.cartucce, barre: v('carburante'), rtb: v('rtb'), ammoN: document.getElementById('h-ammo-n').textContent }; });
+  ok('Dogfight: niente barre FUEL/AMMO e niente cartello «OUT OF AMMO», anche a razzi finiti', hud.carb === -1 && hud.cartucce === -1 && hud.barre && hud.rtb && hud.ammoN === 'AMMO', JSON.stringify(hud));
+  await p.screenshot({ path: `${OUT}/${nome}-5b-dogfight-senza-carburante.png` });
+  // il grilletto tenuto premuto: i colpi partono e il conto resta spento (infinite)
+  const spari0 = await p.evaluate(() => window.__volo.partita().spari);
+  if (tocco) await p.evaluate(() => document.getElementById('t-fuoco').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 8 })));
+  else await p.keyboard.down('Space');
+  await p.waitForTimeout(2500);
+  const spari1 = await p.evaluate(() => window.__volo.partita().spari);
+  if (tocco) await p.evaluate(() => document.getElementById('t-fuoco').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 8 })));
+  else await p.keyboard.up('Space');
+  ok('Dogfight: le mitragliatrici sparano e non si contano (munizioni infinite)', spari1 > spari0 && (await p.evaluate(() => window.__volo.partita().cartucce)) === -1, `${spari0} → ${spari1}`);
 
   // 3. una missione d'attacco con le bombe pesanti (dal menu, come dal briefing): mirino della bomba sopra un trasporto
   const scelte = await p.evaluate(() => localStorage.getItem('aurora-pacifico:hangar'));

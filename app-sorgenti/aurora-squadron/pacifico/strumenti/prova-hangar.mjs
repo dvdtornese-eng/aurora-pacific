@@ -87,7 +87,8 @@ console.log('4. Il pilota');
 
 console.log('5. Il carburante');
 {
-  ok(nuovaPartita(3, 'dogfight', {}).carb === 1, 'nel Dogfight il carburante c\'è (la pista 0 di Midway sta nell\'arena)');
+  // (regole 127) il Dogfight non prevede l'atterraggio: niente carburante (la pista 0 di Midway sta nell'arena, ma non serve)
+  ok(nuovaPartita(3, 'dogfight', {}).carb < 0, 'nel Dogfight niente carburante: non si atterra per fare il pieno');
   ok(nuovaPartita(2, 'dogfight', { missione: 'scramble' }).carb < 0 && nuovaPartita(2, 'dogfight', { missione: 'convoy' }).carb < 0, 'nelle missioni lontane da ogni pista nostra niente carburante');
   // (regole 39) le missioni con la portaerei dentro l'arena hanno il carburante e le munizioni contate
   const conNave = MISSIONI.filter(m => { const A = arenaMissione(m); return Math.hypot(PORTAEREI.x - A.cx, PORTAEREI.z - A.cz) < A.raggio; });
@@ -149,6 +150,32 @@ console.log('6. Le munizioni delle mitragliatrici (regole 39)');
   let fatto = false;
   for (let i = 0; i < 600 && !fatto; i++) fatto = vai(s, { sx: 0, sy: 0, b: 0 }).includes('riarmato');
   ok(fatto && s.cartucce === MUNIZIONI.colpi && !serveBase(s), `fermi sulla pista: mitragliatrici di nuovo a ${s.cartucce} colpi`);
+}
+
+console.log('7. Dogfight: munizioni infinite, niente atterraggio (regole 127)');
+{
+  // ogni aereo del catalogo: nel Dogfight non c'è carburante né conto dei colpi, e la base non viene mai richiesta
+  const tutti = Object.keys(AEREI);
+  const conConto = tutti.filter(id => { const s = nuovaPartita(1, 'dogfight', { aereo: id }); return s.carb >= 0 || s.cartucce >= 0 || serveBase(s); });
+  ok(tutti.length > 0 && conConto.length === 0, `${tutti.length} aerei nel Dogfight: nessuno con carburante, conto dei colpi o richiamo alla base${conConto.length ? ' (' + conConto.join(', ') + ')' : ''}`);
+  // il grilletto tenuto premuto per molto più dei 480 colpi del volo libero: non finisce mai e la radio non avvisa
+  const s = nuovaPartita(1, 'dogfight', { carico: 'r8' });
+  s.invulnerabileFino = 1e9;
+  let spari = 0, avvisi = [];
+  for (let i = 0; i < 90 * HZ; i++) {
+    const e = vai(s, { sx: 25, sy: s.pos[1] < 1100 ? 20 : 0, b: TASTO.FUOCO });
+    spari += e.filter(x => x === 'sparo').length;
+    avvisi.push(...e.filter(x => ['munizioni', 'winchester', 'riserva', 'secco'].includes(x)));
+    s.salute = 9999;
+  }
+  ok(spari > MUNIZIONI.colpi * 1.5 && avvisi.length === 0 && s.cartucce === -1 && s.carb === -1, `${spari} colpi sparati (il volo libero ne ha ${MUNIZIONI.colpi}): mai «winchester», mai riserva, ${avvisi.length} avvisi`);
+  // anche con tutti i razzi finiti la base non viene richiesta (prima il carico sganciato faceva comparire il cartello «torna a Midway»)
+  s.ord.b = 0; s.ord.g = 0; s.ord.r = 0;
+  ok(!serveBase(s), 'razzi finiti: nessuna richiesta di atterrare per il riarmo');
+  // il volo libero invece conta ancora i colpi (regole 39 non toccate)
+  ok(nuovaPartita(1, 'esplora', {}).cartucce === MUNIZIONI.colpi, `volo libero: i ${MUNIZIONI.colpi} colpi restano contati`);
+  // una missione, la scuola e la sopravvivenza non cambiano (la scuola e le missioni lontane da una pista nostra non hanno mai avuto il conto)
+  ok(nuovaPartita(2, 'dogfight', { missione: 'scramble' }).cartucce < 0 && nuovaPartita(1, 'dogfight', { scuola: 1 }).cartucce < 0, 'missione lontana e scuola: senza conto, come prima');
 }
 
 console.log(errori ? `\n${errori} controlli falliti` : '\nok: hangar');

@@ -234,11 +234,11 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
 
 // (regole 35) l'hangar: il peso del carico (velocità), il nastro delle mitragliatrici, il pilota e il carburante.
 // Con le scelte di partenza (nessuna opzione) ogni numero resta quello di prima, moltiplicato per 1: voli identici al bit.
-// Il CARBURANTE c'è nel volo libero e nel Dogfight (dove si arriva alle piste nostre di Midway, vedi pistaInArena): il serbatoio pieno dura
+// Il CARBURANTE c'è nel volo libero e nelle missioni con una pista nostra nell'arena (vedi pistaInArena), NON nel Dogfight (regole 127): il serbatoio pieno dura
 // CARBURANTE.minuti di crociera, il turbo consuma di più; a secco il motore perde colpi e si vola piano (si plana fino a una
-// pista). Fermi su una pista nostra il riarmo rifà anche il pieno. Nelle arene (Dogfight, missioni, scuola) non serve.
+// pista). Fermi su una pista nostra il riarmo rifà anche il pieno. Nel Dogfight, nelle altre missioni e nella scuola non serve.
 export const CARBURANTE = { minuti: 10, turbo: 1.8, freno: 0.7, riserva: 0.25, seccoVel: 0.62 };
-// (regole 39) le MUNIZIONI delle mitragliatrici: contate solo dove c'è il carburante (si torna a una pista a rifarle). 480 colpi
+// (regole 39) le MUNIZIONI delle mitragliatrici: contate solo dove c'è il carburante (si torna a una pista a rifarle; nel Dogfight sono infinite). 480 colpi
 // sono 40 s di grilletto a 12 colpi al secondo (un Wildcat vero ne aveva una ventina: qui si sta larghi) [DA VERIFICARE]: sotto
 // `poche` la radio avvisa, a zero si torna a terra; il riarmo e il ritorno in volo le rifanno.
 export const MUNIZIONI = { colpi: 480, poche: 0.2 };
@@ -259,12 +259,16 @@ function allestisci(s, def, lezione, o) {
   s.raggioArmi = pl.raggio;
   s.riarmoPassi = Math.round(PISTA.riarmoPassi * pl.riarmo);
   // il carburante: 1 = pieno; −1 = non c'è (arene). carbUsato diventa 1 alla prima riserva (da lì entra nell'impronta: prima non ha cambiato niente)
-  // (regole 37) anche nelle arene dove si arriva a una pista nostra: il Dogfight sopra la laguna ha dentro la pista 0 di Eastern
-  // Island (così il giro «riserva, atterra, pieno, riparti» c'è anche sul telefono, dove si vola solo il Dogfight).
+  // (regole 37, tolta nelle 127 per il Dogfight) anche nelle arene dove si arriva a una pista nostra: la laguna ha dentro la pista 0 di
+  // Eastern Island, ma il Dogfight non fa più il giro «riserva, atterra, pieno, riparti».
   // (regole 39) conta anche il ponte della portaerei: le missioni con la portaerei dentro l'arena hanno il carburante;
   // le altre stanno lontane da ogni pista nostra e restano senza
-  s.carb = !lezione && (!s.arena || pistaInArena(s.terreno.piste, s.arena)) ? 1 : -1; s.carbUsato = 0; s.secco = 0;
-  // (39) le munizioni dove c'è il carburante; −1 = senza conto. cartUsate diventa 1 quando sono poche (da lì nell'impronta)
+  // (regole 127) il Dogfight vero (né missione né scuola) NON prevede l'atterraggio: niente carburante, niente rientro, munizioni
+  // delle mitragliatrici infinite (Davide: «nel dogfight non prevedere atterraggio, prevedi ammo infinite»). Restano il volo libero
+  // e le missioni con una pista nostra dentro l'arena.
+  const dogfightVero = !!s.arena && !def && !lezione;
+  s.carb = !lezione && !dogfightVero && (!s.arena || pistaInArena(s.terreno.piste, s.arena)) ? 1 : -1; s.carbUsato = 0; s.secco = 0;
+  // (39) le munizioni dove c'è il carburante; −1 = senza conto (infinite). cartUsate diventa 1 quando sono poche (da lì nell'impronta)
   s.cartucce = s.carb >= 0 ? MUNIZIONI.colpi : -1; s.cartUsate = 0;
 }
 // una pista nostra (Midway o il ponte della portaerei) con il centro dentro l'arena

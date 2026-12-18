@@ -1076,6 +1076,35 @@ try {
   }
 } catch (e) { ok('blocco 38: bombardieri pilotabili' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// DOGFIGHT SENZA ATTERRAGGIO, CON MUNIZIONI INFINITE (18/12, regole 127; Davide: «nel dogfight non prevedere atterraggio, prevedi ammo infinite»):
+//     dalle regole 36/37/39 il Dogfight aveva il carburante (la pista 0 di Midway sta nell'arena) e 480 colpi: finiti, compariva «OUT OF AMMO · LAND AT BASE»
+//     e la freccia verde verso Midway. Ora il Dogfight vero (né missione né scuola) parte con `carb` e `cartucce` a −1: niente barra, niente cartello, niente
+//     freccia, niente avvisi radio. Il volo libero e le missioni con una pista nostra nell'arena restano come prima (carburante e 480 colpi).
+try {
+  const V = await import(new URL('../src/sim/volo.js', import.meta.url).href);
+  const { AEREI } = await import(new URL('../src/sim/aerei-dati.js', import.meta.url).href);
+  const { MISSIONI } = await import(new URL('../src/sim/missioni.js', import.meta.url).href);
+  const conConto = Object.keys(AEREI).filter(id => { const s = V.nuovaPartita(1, 'dogfight', { aereo: id }); return s.carb >= 0 || s.cartucce >= 0 || V.serveBase(s); });
+  ok('dogfight: nessun aereo ha carburante, conto dei colpi o richiamo alla base', Object.keys(AEREI).length > 0 && conConto.length === 0, conConto.join(', '));
+  const dg = V.nuovaPartita(7, 'dogfight', { carico: 'r8' });
+  dg.invulnerabileFino = 1e9;
+  let spari = 0, avvisi = 0;
+  for (let i = 0; i < 90 * V.HZ; i++) {
+    dg.eventi.length = 0; V.passo(dg, { sx: 25, sy: dg.pos[1] < 1100 ? 20 : 0, b: V.TASTO.FUOCO });
+    spari += dg.eventi.filter(e => e === 'sparo').length; avvisi += dg.eventi.filter(e => ['munizioni', 'winchester', 'riserva', 'secco'].includes(e)).length;
+    dg.salute = 9999;
+  }
+  ok('dogfight: il grilletto tenuto per 90 s non finisce mai i colpi (più dei 480 del volo libero) e la radio non avvisa', spari > V.MUNIZIONI.colpi * 1.5 && avvisi === 0 && dg.cartucce === -1, `${spari} colpi, ${avvisi} avvisi`);
+  dg.ord.b = dg.ord.g = dg.ord.r = 0;
+  ok('dogfight: con tutti i razzi sganciati non si chiede di atterrare (serveBase falsa)', !V.serveBase(dg));
+  const libero = V.nuovaPartita(1, 'esplora', {});
+  ok('volo libero: carburante e 480 colpi contati come prima', libero.carb === 1 && libero.cartucce === V.MUNIZIONI.colpi);
+  const conNave = MISSIONI.find(m => V.nuovaPartita(2, 'dogfight', { missione: m.id }).carb === 1);
+  ok('missione con una pista nostra nell\'arena: carburante e colpi contati come prima', !!conNave && V.nuovaPartita(2, 'dogfight', { missione: conNave.id }).cartucce === V.MUNIZIONI.colpi, conNave && conNave.id);
+  const main = leggi('src/main.js');
+  ok('dogfight: la barra FUEL/AMMO si accende solo con carburante (haCarb = carb ≥ 0), mai a carb −1', /const haCarb = s\.carb >= 0/.test(main) && /hud\.fuel\.hidden = !haCarb/.test(main));
+} catch (e) { ok('blocco dogfight: senza atterraggio, munizioni infinite' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 // 40. FRECCIA DI BORDO CON TIPO E DISTANZA (16/12, rientra 18/12, voce IN): il triangolo rosso fuori schermo dice anche che cosa indica (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE;
 //     nella sopravvivenza anche BATTLESHIP e SCOUT) davanti alla distanza, sulla stessa riga (con due righe la scritta finiva sotto i contatori). Difetti che questo blocco tiene fuori: un tipo senza riga nei sei dizionari (la scritta restava inglese), un tipo
 //     assegnato in main.js senza essere dichiarato (ReferenceError al primo volo), e il triangolo o le scritte che escono dallo schermo (a 14 px dal bordo, sul telefono in piedi, il
@@ -1181,7 +1210,7 @@ try {
   const volo = (aereo, dove, fuoco, cart) => {
     const s = nuovaPartita(3, 'dogfight', { aereo });
     s.zeri.length = 0; s.zeriTotali = 0; s.stormo.length = 0; s.invulnerabileFino = 1e9; s.passo = 600;
-    if (cart !== undefined) s.cartucce = cart;
+    s.cartucce = cart !== undefined ? cart : 480;   // (127) nel Dogfight i colpi sono infiniti (−1): il conto si accende a mano per provare il costo dei mitraglieri (volo libero e missioni lo hanno)
     const d = s.dir, k = dove === 'dietro' ? -250 : 250, y = dove === 'dietro' ? 20 : 10;
     s.zeri.push({ x: s.pos[0] + d[0] * k, y: s.pos[1] + y, z: s.pos[2] + d[2] * k, ox: 0, oy: 0, oz: 0, fx: d[0], fy: d[1], fz: d[2], vel: s.vel * 0.98, bancata: 0, giro: 0, giroDa: -1000, stato: 0, timer: 0,
       salute: NEMICI.saluteZero, saluteMax: NEMICI.saluteZero, scudo: NEMICI.scudoZero, scudoMax: NEMICI.scudoZero, vivo: 1, colpitoAl: -1, abbattutoAl: -1, prossimoColpo: 0, raffica: 0, lato: 1, id: 900, fuori: 0, fuggito: 0, squadra: GIAPPONE, docile: 1, quota: s.pos[1] + y });
@@ -1291,6 +1320,7 @@ try {
   const nuova = (aereo, dietro) => {   // un Zero docile a 250 m dietro (e 20 m sopra) il giocatore, o nessuno
     const s = nuovaPartita(3, 'dogfight', { aereo });
     s.zeri.length = 0; s.zeriTotali = 0; s.stormo.length = 0; s.invulnerabileFino = 1e9; s.passo = 600;
+    s.cartucce = 480;   // (127) nel Dogfight i colpi sono infiniti (−1): il conto si accende a mano per provare il costo dei mitraglieri
     if (dietro) {
       const d = s.dir;
       s.zeri.push({ x: s.pos[0] - d[0] * 250, y: s.pos[1] + 20, z: s.pos[2] - d[2] * 250, ox: 0, oy: 0, oz: 0, fx: d[0], fy: d[1], fz: d[2], vel: s.vel * 0.98, bancata: 0, giro: 0, giroDa: -1000, stato: 0, timer: 0,

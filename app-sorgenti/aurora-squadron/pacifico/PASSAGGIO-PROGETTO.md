@@ -264,6 +264,10 @@ HUD di aiuto anche per razzi o bombe a sgancio… aree di rifornimento a terra: 
   solo dove c'è il carburante, eventi `munizioni` (20%) e `winchester` (zero), rifatte dal riarmo e da `ricompari`; nell'impronta
   solo da quando sono poche. `serveBase` / `baseVicina` (solo grafica): anello verde in `segni.js` e freccia verde in `main.js`/`hud.js`
   (`freccia.amica`) verso la pista nostra più vicina in riserva, senza carico o senza colpi. Barra AMMO accanto a FUEL.
+- **Regole 127 (18/12, Davide: «nel dogfight non prevedere atterraggio, prevedi ammo infinite»)**: il Dogfight vero (né missione né
+  scuola) parte con `carb` e `cartucce` a −1 (`allestisci`, `dogfightVero` in `volo.js`): niente FUEL/AMMO,
+  freccia verde verso Midway o avvisi radio; i razzi scelti restano 4 o 8 per partita. Volo libero e missioni con pista nostra nell'arena come prima.
+  Controlli: `prova-regressioni.mjs` blocco «DOGFIGHT SENZA ATTERRAGGIO», `prova-hangar.mjs` sezione 7.
 - **Prove**: `strumenti/prova-hangar.mjs` (riga di comando), `strumenti/prova-hangar-browser.mjs` (foto in tre formati).
 - Non verificato: telefono vero, taratura dei numeri (peso, nastri, carburante) giudicata da Davide.
 
