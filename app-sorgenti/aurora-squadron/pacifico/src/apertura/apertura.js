@@ -255,6 +255,8 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   const MODIFICATORI = ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'];
   function gesto(e) {
     const ora = performance.now();
+    // (18/12) iOS sveglia l'audio solo dentro touchend o click: lo si chiede sempre, prima di ogni scarto del gesto, finché non suona
+    if (!prova && (e.type === 'touchend' || e.type === 'click') && !fonica.suona()) suoni.avvia();
     if (fase === 'carica') {
       // un tocco mentre si carica sveglia già l'audio (il trailer partirà col suono); SKIP o Esc: niente trailer
       if (e.type === 'pointerdown' || (e.type === 'keydown' && !MODIFICATORI.includes(e.key))) {
