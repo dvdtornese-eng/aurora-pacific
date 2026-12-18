@@ -3,7 +3,7 @@
 // di un siluro nella fiancata. Il vero grafica/effetti.js gira in Node (senza scheda grafica: una tela finta basta per gli atlanti,
 // il resto sono vertici in array) e si legge dai vertici dei nastri dove sta davvero il fumo.
 //
-//   node strumenti/prova-fx-aria.mjs          stampa i controlli (esce 1 se uno fallisce); prova-regressioni.mjs li usa (blocco 40)
+//   node strumenti/prova-fx-aria.mjs          stampa i controlli (esce 1 se uno fallisce); prova-regressioni.mjs li usa (blocco 46)
 import { register } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
