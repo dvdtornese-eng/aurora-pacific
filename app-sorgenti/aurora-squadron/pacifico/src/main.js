@@ -405,15 +405,16 @@ const replayCam = creaReplayCam({ scena, barra: $('replay-barra'), tieni: () => 
   const e = preferiti.aggiungi(r, partita.mis ? partita.mis.def.nome : partita.arena ? 'Dogfight' : 'Open battle');
   return e === 'ok' ? 'SAVED' : e === 'gia' ? 'ALREADY SAVED' : e === 'pieno' ? 'FULL' : 'FAILED';
 } });
-// (16/12) la modalità foto: dalla pausa, camera libera, filtri d'epoca e immagine salvata (foto.js)
+// (16/12, rifatta il 18/12) la modalità foto: dalla pausa, camera libera, filtri d'epoca, scatto e anteprima con SAVE (foto.js).
+// Il mouse resta libero (foto.js ferma le pressioni prima di comandi.js, che altrimenti bloccava il puntatore); tastiera e Esc li ascolta foto.js
 const foto = creaFoto({ scena, camera: replayCam, canvas: $('mondo'), barra: $('foto-barra'), velo: $('foto-velo'), grana: $('foto-grana'), avviso: $('foto-avviso'),
+  anteprima: $('foto-anteprima'), lampo: $('foto-lampo'), uscita: () => esciFoto(),
+  tocco: () => telefono || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),   // iPhone, iPad (anche quando si presenta come Mac)
   alza: () => { scena.risparmia(0); scena.pixel(4); misura(); },   // al massimo che lo schermo sa dare (scena.pixel non va oltre il suo dpr)
   abbassa: () => { scena.risparmia(SCALA.s[gradino].risparmio); scena.pixel(dprAttuale); misura(); } });
 function entraFoto() { if (modo !== 'pausa' || foto.attiva()) return; document.body.classList.add('foto'); foto.entra(); }
 function esciFoto() { if (!foto.attiva()) return; foto.esci(); document.body.classList.remove('foto'); }
 $('foto-entra').addEventListener('click', entraFoto);
-$('foto-barra').querySelector('[data-esci]').addEventListener('click', esciFoto);
-window.addEventListener('keydown', e => { if (foto.attiva() && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); esciFoto(); } }, true);
 let replaySorgente = null;   // il registro che si sta rivedendo
 // (16/12) WATCH dal libretto: un replay preferito
 document.addEventListener('pacifico:replay', e => {

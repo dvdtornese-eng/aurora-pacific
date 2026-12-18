@@ -30,7 +30,7 @@ export function creaReplayCam({ scena, barra, finestra = window, tieni = () => {
   // trascinare sul gioco gira la camera libera; due dita o rotella la avvicinano
   const punti = new Map(); let pizzico = 0;
   finestra.addEventListener('pointerdown', e => {
-    if (!acceso || !st.libera || e.target.closest?.('#replay-barra, #foto-barra')) return;
+    if (!acceso || !st.libera || e.target.closest?.('#replay-barra, #foto-barra, #foto-anteprima')) return;
     punti.set(e.pointerId, [e.clientX, e.clientY]); trascina = e.pointerId;
     if (punti.size === 2) { const [a, b] = [...punti.values()]; pizzico = Math.hypot(a[0] - b[0], a[1] - b[1]); }
   }, true);
@@ -50,7 +50,8 @@ export function creaReplayCam({ scena, barra, finestra = window, tieni = () => {
   }, true);
   const fine = e => { punti.delete(e.pointerId); pizzico = 0; };
   finestra.addEventListener('pointerup', fine, true); finestra.addEventListener('pointercancel', fine, true);
-  finestra.addEventListener('wheel', e => { if (acceso && st.libera) st.dist = Math.min(120, Math.max(8, st.dist * Math.exp(e.deltaY * 0.001))); }, { passive: true });
+  // (18/12) il pizzico del touchpad arriva come rotella con Ctrl e valori piccoli: conta dieci volte di più
+  finestra.addEventListener('wheel', e => { if (acceso && st.libera) st.dist = Math.min(120, Math.max(8, st.dist * Math.exp(e.deltaY * (e.ctrlKey ? 0.012 : 0.001)))); }, { passive: true });
 
   // la regia automatica: quattro inquadrature a rotazione, ognuna 3,5-5 s: giro largo, di fianco da vicino, passaggio (camera
   // ferma davanti all'aereo, lo guarda arrivare) e duello (l'aereo e lo Zero più vicino insieme, se ce n'è uno entro 1,5 km)
@@ -90,6 +91,9 @@ export function creaReplayCam({ scena, barra, finestra = window, tieni = () => {
     // la camera libera senza la barra del replay (modalità foto)
     manuale(si) { acceso = !!si; st.libera = !!si; if (si && document.pointerLockElement) document.exitPointerLock?.(); if (!si) { scena.cinepresa(null); punti.clear(); } },
     mostra(si) { acceso = !!si; barra.hidden = !si; if (si && document.pointerLockElement) document.exitPointerLock?.(); if (!si) { scena.cinepresa(null); punti.clear(); } else disegnaBarra(); },
+    // (18/12) i tasti della modalità foto: gira (radianti) e avvicina (fattore sulla distanza), con gli stessi limiti del mouse
+    orbita(dyaw, dpitch) { st.yaw -= dyaw; st.pitch = Math.min(1.4, Math.max(-0.5, st.pitch + dpitch)); },
+    zoom(k) { st.dist = Math.min(120, Math.max(8, st.dist * k)); },
     velocita: () => (acceso ? st.vel : 1),
     // da chiamare prima di disegnare: p = posizione dell'aereo (già interpolata); non tocca la camera se la kill cam comanda
     camera(p, killcamAttiva, ctx) {

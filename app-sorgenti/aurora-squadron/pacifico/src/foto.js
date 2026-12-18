@@ -1,10 +1,24 @@
-// Aurora Squadron: Pacific 1942 — la modalità foto (16/12). Dalla pausa (PHOTO MODE): il volo resta fermo, la camera libera
-// gira attorno al proprio aereo (replay-cam.js: trascina, rotella o pizzico), cinque filtri d'epoca e SAVE, che salva (o,
-// sul telefono, condivide) un'immagine. Solo grafica: niente entra nella simulazione, nei comandi o nel registro.
+// Aurora Squadron: Pacific 1942 — la modalità foto (16/12, rifatta il 18/12). Dalla pausa (PHOTO MODE): il volo resta fermo, la camera
+// libera gira attorno al proprio aereo (replay-cam.js), cinque filtri d'epoca, un pulsante TAKE PHOTO e un'anteprima con SAVE.
+// Solo grafica: niente entra nella simulazione, nei comandi o nel registro.
+//
+// Come si usa (Davide, 18/12: «con il modo foto posso orientare la telecamera ma non posso usare il mouse per scattare o salvare»):
+//   • mouse: trascina per girare, rotella per avvicinare, clic su TAKE PHOTO (o Spazio/Invio); poi SAVE PHOTO nell'anteprima;
+//   • tocco (iPhone/iPad): un dito gira, due dita avvicinano, TAKE PHOTO, poi SAVE OR SHARE (foglio di condivisione col file: «Salva
+//     immagine» la mette in Foto) e, se il telefono non condivide, tenendo premuta la foto;
+//   • tastiera: frecce girano, + e − avvicinano, Spazio/Invio scatta o salva, Esc torna indietro.
+// La CAUSA del difetto: ogni pressione del mouse sulla superficie di gioco chiedeva il blocco del puntatore (comandi.js), anche qui, così
+// dopo il primo trascinamento il cursore spariva e i pulsanti non si potevano più cliccare. Ora, a modalità accesa, le pressioni non
+// arrivano al gioco (ascolto in cattura sulla finestra) e il puntatore resta libero. Funziona quindi anche dove il blocco non esiste.
+//
+// Perché due passi (scatto, poi SAVE): il foglio di condivisione di Safari vuole un gesto fresco dell'utente (dura circa un secondo) e lo
+// scatto in alta risoluzione dura di più; col secondo tocco il gesto c'è sempre. L'anteprima è anche il ripiego: la foto è un'immagine
+// vera che si può tenere premuta (iPhone) o salvare col tasto destro (Mac).
 //
 // Il filtro dal vivo è un filtro CSS sul canvas del mondo (costa niente); l'immagine salvata rifà lo stesso aspetto a mano,
 // pixel per pixel (con vignetta e grana), così vale anche dove il canvas 2D non sa filtrare (Safari). Il canvas del mondo
-// non conserva i pixel fra un fotogramma e l'altro: la copia si fa subito dopo il disegno (cattura(), dal ciclo).
+// non conserva i pixel fra un fotogramma e l'altro: la copia si fa subito dopo il disegno (cattura(), dal ciclo). Lo scatto non
+// contiene mai l'HUD: è il solo canvas del mondo (i menu e l'HUD sono altri elementi della pagina).
 
 const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 const FILTRI = {
@@ -23,21 +37,56 @@ const FILTRI = {
 };
 export const ORDINE_FILTRI = Object.keys(FILTRI);
 
-export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, alza = () => {}, abbassa = () => {}, finestra = window }) {
+// ---- funzioni pure (le prova prova-regressioni.mjs in Node, senza browser) ----
+/** Il nome del file: pacifico-AAAAMMGG-HHMMSS.jpg */
+export function nomeFoto(d = new Date()) {
+  const p = n => String(n).padStart(2, '0');
+  return `pacifico-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
+}
+/** Come si consegna la foto: 'condividi' (foglio di condivisione col file: iPhone, iPad, telefoni) o 'scarica' (Mac e PC).
+ *  Un Mac o un PC col mouse scaricano sempre, anche se il browser sa condividere. */
+export function modoConsegna({ puoiCondividere, tocco }) { return puoiCondividere && tocco ? 'condividi' : 'scarica'; }
+/** Che cosa fa un tasto nella modalità foto: dalla camera o dall'anteprima. suPulsante: il fuoco è su un pulsante (Spazio e
+ *  Invio li preme il browser da solo). Torna 'scatta' | 'salva' | 'ancora' | 'esci' | 'sx' | 'dx' | 'su' | 'giu' | 'vicino' | 'lontano' | null. */
+export function tastoFoto(code, { anteprima = false, suPulsante = false } = {}) {
+  if (anteprima) {
+    if (code === 'Escape') return 'ancora';
+    if (!suPulsante && (code === 'Enter' || code === 'NumpadEnter' || code === 'Space' || code === 'KeyS')) return 'salva';
+    return null;
+  }
+  if (code === 'Escape') return 'esci';
+  if (!suPulsante && (code === 'Space' || code === 'Enter' || code === 'NumpadEnter')) return 'scatta';
+  switch (code) {
+    case 'ArrowLeft': return 'sx'; case 'ArrowRight': return 'dx'; case 'ArrowUp': return 'su'; case 'ArrowDown': return 'giu';
+    case 'Equal': case 'NumpadAdd': case 'Plus': return 'vicino';
+    case 'Minus': case 'NumpadSubtract': return 'lontano';
+    default: return null;
+  }
+}
+
+export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, anteprima, lampo, alza = () => {}, abbassa = () => {}, uscita = () => {},
+  finestra = typeof window !== 'undefined' ? window : undefined, tocco = () => false }) {
   // alza() porta la scena alla risoluzione e alla qualità massime, abbassa() rimette quelle del volo: solo per lo scatto
-  let acceso = false, filtro = 'nessuno', chiesta = false, nFot = 0, fase = 0, attesa = 0;
+  let acceso = false, filtro = 'nessuno', chiesta = false, nFot = 0, fase = 0, attesa = 0, scatto = null, nota = 0;
   const gctx = grana.getContext('2d'), rumore = gctx.createImageData(grana.width, grana.height);
+  const img = anteprima.querySelector('img'), stato = anteprima.querySelector('[data-stato]');
+  const bSalva = anteprima.querySelector('[data-salva]');
+  const aperta = () => !anteprima.hidden;
 
   function applica() {
     canvas.style.filter = FILTRI[filtro].css;
     velo.hidden = filtro === 'nessuno'; grana.hidden = filtro === 'nessuno';
-    barra.querySelectorAll('[data-filtro]').forEach(b => b.classList.toggle('on', b.dataset.filtro === filtro));
+    barra.querySelectorAll('[data-filtro]').forEach(b => { const on = b.dataset.filtro === filtro; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   barra.querySelectorAll('[data-filtro]').forEach(b => b.addEventListener('click', () => { filtro = b.dataset.filtro; applica(); }));
-  barra.querySelector('[data-salva]').addEventListener('click', () => { chiesta = true; });
-  barra.addEventListener('pointerdown', e => e.stopPropagation());
+  barra.querySelector('[data-scatta]').addEventListener('click', () => scatta());
+  barra.querySelector('[data-esci]').addEventListener('click', () => uscita());
+  bSalva.addEventListener('click', () => salva());
+  anteprima.querySelector('[data-ancora]').addEventListener('click', () => ancora());
 
-  const dillo = t => { avviso.textContent = t; clearTimeout(dillo.t); dillo.t = setTimeout(() => { avviso.textContent = 'DRAG TO ORBIT · PINCH OR WHEEL TO ZOOM'; }, 2500); };
+  const SUGGERIMENTO = () => (tocco() ? 'DRAG TO ORBIT · PINCH TO ZOOM' : 'DRAG TO ORBIT · SCROLL TO ZOOM · SPACE TO SHOOT');
+  // un messaggio (SAVED…, SHARED…) nell'anteprima: resta finché non cambia
+  const dillo = t => { stato.textContent = t; };
 
   // la grana dal vivo: rumore piccolo (320×180) steso sullo schermo, rifatto ogni quattro fotogrammi
   function nuovaGrana() {
@@ -54,7 +103,7 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, al
     ctx.drawImage(canvas, 0, 0, w, h);
     const F = FILTRI[filtro];
     if (F.px) {
-      const img = ctx.getImageData(0, 0, w, h), d = img.data, o = [0, 0, 0];
+      const img2 = ctx.getImageData(0, 0, w, h), d = img2.data, o = [0, 0, 0];
       const cx = w / 2, cy = h / 2, mezza = Math.hypot(cx, cy);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
@@ -63,30 +112,97 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, al
         const gr = (Math.random() - 0.5) * 26;
         d[i] = o[0] * vig + gr; d[i + 1] = o[1] * vig + gr; d[i + 2] = o[2] * vig + gr;   // Uint8ClampedArray: si tiene tra 0 e 255 da sola
       }
-      ctx.putImageData(img, 0, 0);
+      ctx.putImageData(img2, 0, 0);
     }
     return c;
   }
-  const nome = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `pacifico-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`; };
-  function consegna(c) {
-    c.toBlob(async blob => {
-      if (!blob) { dillo('SAVE FAILED'); return; }
-      const file = new File([blob], nome(), { type: 'image/jpeg' });
-      // sul telefono si condivide (Salva immagine, Foto…); altrove si scarica
-      try {
-        if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) { await navigator.share({ files: [file], title: 'Aurora Squadron: Pacific 1942' }); dillo('SHARED'); return; }
-      } catch (e) { if (e && e.name === 'AbortError') return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      dillo(`SAVED ${file.name}`);
-      finestra.__ultimaFoto = { nome: file.name, w: c.width, h: c.height, byte: blob.size };   // per le prove
-    }, 'image/jpeg', 0.92);
+
+  // ---- lo scatto: il lampo copre il canvas mentre si alza la risoluzione, poi compare l'anteprima ----
+  function scatta() {
+    if (!acceso || chiesta || aperta()) return false;
+    chiesta = true;
+    lampo.classList.remove('sfuma'); lampo.classList.add('pieno');
+    return true;
   }
+  function fineLampo() { lampo.classList.add('sfuma'); lampo.classList.remove('pieno'); }
+  function mostraAnteprima(blob, w, h) {
+    if (scatto) URL.revokeObjectURL(scatto.url);
+    scatto = { blob, url: URL.createObjectURL(blob), nome: nomeFoto(), w, h };
+    img.src = scatto.url;
+    const t = tocco();
+    bSalva.textContent = t ? 'SAVE OR SHARE' : 'SAVE PHOTO';
+    dillo(t ? 'TOUCH AND HOLD THE PHOTO TO SAVE IT' : 'ENTER TO SAVE · ESC TO GO BACK');
+    anteprima.hidden = false; barra.hidden = true;
+    finestra.__ultimaFoto = { nome: scatto.nome, w, h, byte: blob.size, filtro };   // per le prove
+    fineLampo();
+  }
+  function ancora() {   // dall'anteprima alla camera
+    if (!aperta()) return;
+    anteprima.hidden = true; barra.hidden = !acceso;
+    if (scatto) { URL.revokeObjectURL(scatto.url); scatto = null; img.removeAttribute('src'); }
+  }
+
+  // ---- il salvataggio: sempre da un clic o un tocco, quindi il gesto dell'utente c'è ----
+  function scarica() {
+    const a = document.createElement('a'); a.href = scatto.url; a.download = scatto.nome; document.body.append(a); a.click(); a.remove();
+    dillo(`SAVED ${scatto.nome}`);
+    finestra.__ultimaFoto = { ...finestra.__ultimaFoto, via: 'scarica' };
+  }
+  async function salva() {
+    if (!scatto || !aperta()) return;
+    const file = new File([scatto.blob], scatto.nome, { type: 'image/jpeg' });
+    let puoi = false;
+    try { puoi = !!navigator.share && !!navigator.canShare?.({ files: [file] }); } catch { puoi = false; }
+    if (modoConsegna({ puoiCondividere: puoi, tocco: tocco() }) === 'condividi') {
+      try {
+        await navigator.share({ files: [file], title: 'Aurora Squadron: Pacific 1942' });
+        dillo('SHARED'); finestra.__ultimaFoto = { ...finestra.__ultimaFoto, via: 'condivisa' }; return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;   // ha chiuso il foglio: la foto resta lì, può riprovare
+        /* altro errore (permesso, file non accettato): si scarica */
+      }
+    }
+    try { scarica(); } catch { dillo('SAVE FAILED'); }
+  }
+
+  // ---- il puntatore e la tastiera: a modalità accesa non arrivano al gioco ----
+  // comandi.js chiede il blocco del puntatore a ogni pressione del mouse sulla superficie: qui si ferma la pressione prima che ci arrivi
+  // (la catena delle altre finestre in cattura, replay-cam.js compreso, ascolta lo stesso evento e non viene toccata)
+  finestra.addEventListener('pointerdown', e => { if (acceso) e.stopPropagation(); }, true);
+  finestra.addEventListener('contextmenu', e => { if (acceso && !aperta()) e.preventDefault(); });   // il tasto destro non apre menu sulla camera
+  // il pizzico sul touchpad di Safari (gesture*) e Ctrl+rotella (pizzico di Chrome) non devono ingrandire la pagina
+  const nonIngrandire = e => { if (acceso) e.preventDefault(); };
+  finestra.addEventListener('gesturestart', nonIngrandire); finestra.addEventListener('gesturechange', nonIngrandire);
+  finestra.addEventListener('wheel', e => { if (acceso && e.ctrlKey) e.preventDefault(); }, { passive: false });
+  finestra.addEventListener('keydown', e => {
+    if (!acceso) return;
+    const az = tastoFoto(e.code, { anteprima: aperta(), suPulsante: !!e.target.closest?.('button, a, select, input') });
+    if (az === null) {
+      // Invio e Spazio su un pulsante li preme il browser; Invio fuori dai pulsanti riprenderebbe il volo (main.js): qui no
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') e.stopImmediatePropagation();
+      return;
+    }
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (az === 'esci') uscita(); else if (az === 'ancora') ancora();
+    else if (az === 'scatta') scatta(); else if (az === 'salva') salva();
+    else if (az === 'sx') camera.orbita(-0.12, 0); else if (az === 'dx') camera.orbita(0.12, 0);
+    else if (az === 'su') camera.orbita(0, 0.1); else if (az === 'giu') camera.orbita(0, -0.1);
+    else if (az === 'vicino') camera.zoom(0.88); else if (az === 'lontano') camera.zoom(1 / 0.88);
+  }, true);
 
   return {
     attiva: () => acceso,
-    entra() { acceso = true; camera.manuale(true); barra.hidden = false; applica(); avviso.textContent = 'DRAG TO ORBIT · PINCH OR WHEEL TO ZOOM'; },
-    esci() { if (!acceso) return; if (fase) abbassa(); fase = 0; acceso = false; chiesta = false; camera.manuale(false); barra.hidden = true; canvas.style.filter = ''; velo.hidden = true; grana.hidden = true; },
+    entra() {
+      acceso = true; camera.manuale(true); barra.hidden = false; anteprima.hidden = true; lampo.classList.remove('pieno', 'sfuma');
+      avviso.textContent = SUGGERIMENTO(); applica();
+    },
+    esci() {
+      if (!acceso) return;
+      if (fase) abbassa();
+      fase = 0; acceso = false; chiesta = false; camera.manuale(false); barra.hidden = true; anteprima.hidden = true;
+      canvas.style.filter = ''; velo.hidden = true; grana.hidden = true; lampo.classList.remove('pieno', 'sfuma');
+      if (scatto) { URL.revokeObjectURL(scatto.url); scatto = null; img.removeAttribute('src'); }
+    },
     // a ogni fotogramma, prima del disegno: la camera attorno all'aereo
     prima(p) { if (acceso) camera.camera(p, false); },
     // a ogni fotogramma, subito dopo il disegno: la grana che cambia e, se chiesto, la cattura
@@ -97,10 +213,19 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, avviso, al
       // lo scatto: prima si alza la risoluzione e si aspettano due fotogrammi, poi si copia il canvas e si rimette com'era
       if (fase === 0) { alza(); fase = 1; attesa = 2; return; }
       if (--attesa > 0) return;
-      const c = elabora();
+      let c = null;
+      try { c = elabora(); } catch { c = null; }
+      const w = c ? c.width : 0, h = c ? c.height : 0;
       abbassa(); fase = 0; chiesta = false;
-      consegna(c);
+      if (!c) { fineLampo(); avviso.textContent = 'SAVE FAILED'; return; }
+      c.toBlob(blob => {
+        if (!blob || !acceso) { fineLampo(); if (!blob) avviso.textContent = 'SAVE FAILED'; return; }
+        mostraAnteprima(blob, w, h);
+      }, 'image/jpeg', 0.92);
     },
     filtro: () => filtro,
+    scatta, anteprimaAperta: aperta,
+    // per le prove: l'ultima foto tenuta nell'anteprima
+    ultima: () => (scatto ? { nome: scatto.nome, w: scatto.w, h: scatto.h, byte: scatto.blob.size } : null),
   };
 }

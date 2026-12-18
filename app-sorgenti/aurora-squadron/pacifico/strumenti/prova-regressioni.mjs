@@ -803,5 +803,15 @@ try {
   ok('trailer: il Corsair spara allo Zero (colpi mirati davanti al bersaglio, colpi a segno sul suo corpo, «cannoni» fuori dalla cabina, Zero nel quadro su 5 schermi, bossoli e traccianti nel disegno)', sp.difetti.length === 0, sp.difetti[0] || '');
 } catch (e) { ok('blocco 30: mani ferme e spari del trailer' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 32. MODALITÀ FOTO (18/12, Davide: «con il modo foto posso orientare la telecamera ma non posso usare il mouse per scattare foto o fare altro o addirittura
+//     salvare la foto»): comandi.js bloccava il puntatore a ogni pressione del mouse sulla superficie, anche in modalità foto, e dopo il primo trascinamento i
+//     pulsanti non si potevano più cliccare. Ora la pressione non arriva al gioco, TAKE PHOTO scatta (mouse, tocco, Spazio), l'anteprima ha SAVE (scarica sul
+//     Mac, foglio di condivisione su iPhone/iPad, ripiego se manca). Il modulo vero con un DOM finto: strumenti/prova-foto.mjs; col mouse e il tocco veri nel
+//     browser: strumenti/prova-foto-browser.mjs (iPhone, iPad, Mac).
+try {
+  const { controlliFoto } = await import(new URL('file://' + path.join(PAC, 'strumenti/prova-foto.mjs')).href);
+  await controlliFoto(ok);
+} catch (e) { ok('blocco 32: modalità foto' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

@@ -37,7 +37,8 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-flotta-browser.mjs` — Prova nel browser della difesa della flotta (regole 41): aerosiluranti e bombardieri sulla portaerei amica, fo
 - `prova-flotta-intercetta.mjs` — Prova della difesa della flotta con un pilota automatico che abbatte un attaccante ogni N passi (di base 240):
 - `prova-flotta.mjs` — Prova da riga di comando della difesa della flotta (regole 42): aerosiluranti B5N, G3M in formazione sulla por
-- `prova-foto-browser.mjs` — Prova nel browser della modalità foto e della kill cam della portaerei (16/12). Foto in $FOTO (di base /tmp/fo
+- `prova-foto-browser.mjs` — Prova nel browser della MODALITÀ FOTO (18/12): mouse e tocco veri su iPhone, iPad e Mac (trascina, rotella/pizzico, TAKE PHOTO, anteprima, SAVE scarica o condivide). `LINGUA=de` per un'altra lingua. Foto in $FOTO.
+- `prova-foto.mjs` — Controllo della modalità foto in Node con un DOM finto (18/12): la pressione del mouse non arriva al gioco, scatto → anteprima → SAVE (scarica/condivide), tasti, lingue. Nella build via prova-regressioni (blocco 32).
 - `prova-fx.mjs` — Aurora Pacific — prova di Effekseer nel gioco (grafica/fx/, 12/12, piano grande W4a).
 - `prova-gancio-browser.mjs` — Prova nel browser (18/12, collaudo): il gancio d'arresto col carrello fuori deve stare attaccato alla coda (≤ 0,3 m dalla carlinga) in tutti gli aerei; oggi TBF e SBD lo hanno staccato (0,9 m). Lenta, a mano.
 - `prova-gregari-browser.mjs` — Prova nel browser dei gregari (B2 del piano master, regole 28): il pulsante degli ordini, la radio e le foto.

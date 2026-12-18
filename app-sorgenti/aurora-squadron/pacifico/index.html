@@ -502,14 +502,25 @@
   <span id="rp-momento" hidden></span><button type="button" data-prossimo hidden>NEXT ▶</button><button type="button" data-finemontaggio hidden>END</button>
   <button type="button" data-cam>FOLLOW CAM</button><button type="button" data-tieni>★ SAVE</button>
 </div>
-<!-- (16/12) la modalità foto (foto.js): velo con vignetta, grana e barra dei filtri -->
+<!-- (16/12, rifatta il 18/12) la modalità foto (foto.js): velo con vignetta, grana, comandi (filtri, TAKE PHOTO, DONE), lampo dello scatto e anteprima con SAVE -->
 <div id="foto-velo" hidden aria-hidden="true"></div>
 <canvas id="foto-grana" width="320" height="180" hidden aria-hidden="true"></canvas>
 <div id="foto-barra" hidden>
-  <p id="foto-avviso" role="status">DRAG TO ORBIT · PINCH OR WHEEL TO ZOOM</p>
+  <button type="button" data-esci class="foto-esci">DONE</button>
+  <p id="foto-avviso" role="status">DRAG TO ORBIT · SCROLL TO ZOOM · SPACE TO SHOOT</p>
+  <div class="foto-giu">
+    <div class="foto-riga foto-filtri">
+      <button type="button" data-filtro="nessuno">NONE</button><button type="button" data-filtro="seppia">SEPIA</button><button type="button" data-filtro="bn">B&amp;W</button><button type="button" data-filtro="colore">COLOR</button><button type="button" data-filtro="sbiadito">FADED</button>
+    </div>
+    <button type="button" data-scatta class="foto-scatta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span>TAKE PHOTO</span></button>
+  </div>
+</div>
+<div id="foto-lampo" aria-hidden="true"></div>
+<div id="foto-anteprima" hidden>
+  <img alt="">
+  <p data-stato role="status"></p>
   <div class="foto-riga">
-    <button type="button" data-filtro="nessuno">NONE</button><button type="button" data-filtro="seppia">SEPIA</button><button type="button" data-filtro="bn">B&amp;W</button><button type="button" data-filtro="colore">COLOR</button><button type="button" data-filtro="sbiadito">FADED</button>
-    <button type="button" data-salva class="primo">SAVE</button><button type="button" data-esci>DONE</button>
+    <button type="button" data-salva class="primo">SAVE PHOTO</button><button type="button" data-ancora>TAKE ANOTHER</button>
   </div>
 </div>
 <div id="taglio" aria-hidden="true"></div>
