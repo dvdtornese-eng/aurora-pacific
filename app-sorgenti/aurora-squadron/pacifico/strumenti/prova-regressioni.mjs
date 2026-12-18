@@ -487,5 +487,18 @@ try {
   ok('scie bianche: nessuno stile bianco largo (> 3 m) che non sia steso sull\'acqua', larghi.length === 0, larghi.join(', '));
 } catch (e) { ok('blocco 10b: effetti a strati' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 18. TESTI DEGLI AEREI NELLE SEI LINGUE (18/12): la scheda dell'F6F è tornata con il testo dell'hangar solo in inglese; ogni aereo del giocatore
+//     deve avere il suo testo (catalogo.testo) tradotto in it, es, fr, de, ja, pt (src/lingua/<lingua>-varie.js e -carriera.js).
+try {
+  const aerei = fs.readdirSync(path.join(PAC, 'src/aerei')).filter(f => f.endsWith('.js') && f !== 'index.js');
+  const testi = aerei.map(f => [f, (leggi('src/aerei/' + f).match(/testo:\s*'((?:[^'\\]|\\.)*)'/) || [])[1]]).filter(([, t]) => t).map(([f, t]) => [f, t.replace(/\\(.)/g, '$1')]);
+  const manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) for (const f of ['varie', 'carriera']) {
+    const dizio = leggi(`src/lingua/${l}-${f}.js`).replace(/\\(.)/g, '$1');
+    for (const [a, t] of testi) if (!dizio.includes(t)) manca.push(`${l}-${f}/${a}`);
+  }
+  ok(`aerei: il testo dell'hangar di tutti i ${testi.length} aerei è tradotto nelle sei lingue`, testi.length >= 9 && !manca.length, manca.slice(0, 6).join(' '));
+} catch (e) { ok('blocco 18: testi degli aerei nelle sei lingue' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
