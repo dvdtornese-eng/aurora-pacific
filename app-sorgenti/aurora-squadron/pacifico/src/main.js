@@ -285,11 +285,11 @@ $('o-qualita').addEventListener('change', e => {
 let partita = nuovaPartita(semeOra, modalita);
 try {
   // (6/12) l'aereo dell'hangar si carica da subito: il via lo aspetta (aereoPronto). (10/12) Se si vedrà il trailer la
-  // scena parte col P-51D (la formazione del trailer è di soli P-51D, le inquadrature sull'elica e sul pilota sono
+  // scena parte col Corsair F4U blu (la formazione del trailer è di soli Corsair, le inquadrature sull'elica e sul pilota sono
   // misurate su di lui); l'aereo scelto si carica intanto e torna nella scena col menu (apertura.js, aereo)
   const scelto = aereoScelto(leggiCarriera()), conTrailer = introVoluta();
-  scena = creaScena($('mondo'), partita, qualita, conTrailer ? 'p51' : scelto);
-  if (conTrailer && scelto !== 'p51') caricaCaccia(scelto).catch(() => {});
+  scena = creaScena($('mondo'), partita, qualita, conTrailer ? 'f4u' : scelto);
+  if (conTrailer && scelto !== 'f4u') caricaCaccia(scelto).catch(() => {});
 } catch (err) {
   document.body.classList.remove('apertura');   // (9/12) niente apertura: il menu si vede subito
   $('intro').textContent = 'This device could not start 3D graphics (WebGL). The classic game still works.';
@@ -427,14 +427,14 @@ scena.impostaMeteo(semeMenu, cieloMenu());
 // sblocca anche l'audio
 apertura = creaApertura({
   scena, suoni, partita: () => partita, volumeMusica, telefono,
-  aereo: trailer => scena.cambiaAereo(trailer ? 'p51' : aereoScelto(leggiCarriera())),
+  aereo: trailer => scena.cambiaAereo(trailer ? 'f4u' : aereoScelto(leggiCarriera())),
   // (10/12) a trailer finito, con il menu già fermo, si scarica la fisica dei rottami (Jolt, ~0,9 MB): mai prima
   fine: () => { aggiornaMusica(); posaVetrina(); menu.entra(); setTimeout(() => scena.caricaRottami(), 1500); proponiScuola(); },
 });
 $('o-intro').addEventListener('click', () => { menu.chiudiTutto(); apertura.rivedi(); aggiornaMusica(); });
 // (16/12) i filmati d'inizio operazione (filmati.js, copioni in apertura/filmati-dati.js): mappa, decollo, formazione, bersaglio.
 // Partono prima della prima missione di ogni operazione (vaiMissione) e finiscono col volo; si saltano con un tocco o Invio
-const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: () => scena.cambiaAereo('p51') });
+const filmati = creaFilmati({ scena, suoni, radice: $('filmato'), aereo: () => scena.cambiaAereo('f4u') });
 {
   const sel = $('o-filmati'); sel.value = pref.filmati || 'prima';
   sel.addEventListener('change', e => scriviPref({ ...leggiPref(), filmati: e.target.value }));
