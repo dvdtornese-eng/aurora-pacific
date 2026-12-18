@@ -60,8 +60,10 @@ const mappa = (da, a, k, f) => ({
 });
 
 // il decollo dalla portaerei americana (16/12): la nave è quella del gioco (PORTAEREI: il luogo si calcola quando l'inquadratura
-// comincia, dove la nave sta), la camera sul bordo sinistro a livello del ponte. Il capo parte da poppa sul ponte angolato,
-// corre sui 190 m del ponte e lascia la prua; il gregario passa sopra, già in volo. Coordinate della nave: avanti = verso prua
+// comincia, dove la nave sta), la camera sul bordo sinistro a livello del ponte. Il capo parte da poppa sul ponte dritto,
+// corre sui 250 m del ponte e lascia la prua; il gregario passa sopra, già in volo. Coordinate della nave: avanti = verso prua
+// (18/12) la corsia del ponte dritto (appontaggio e catapulta): X della mezzeria della pista, in coordinate della nave
+const X0 = PORTAEREI.pista.a[0];
 const decolloNave = (da, a, f) => ({
   da, a, nome: 'decollo', soggetto: 'eroe',
   luogo: () => {
@@ -71,7 +73,7 @@ const decolloNave = (da, a, f) => ({
   attori: {
     // la catapulta del gioco (sim/pista.js: +30 m/s² da fermi fino a 56 m/s, cioè 1,9 s e 52 m): motore a pieno 1,3 s, lo
     // strappo, la corsa fino alla prua (124 m dal centro) e l'ala che lo porta via. Posizioni sul ponte [DA VERIFICARE]
-    eroe: { ruolo: 'eroe', chiavi: [[0, 5, -10, 2.3], [1.3, 5, -10, 2.3], [1.9, 10.4, -10.3, 2.3], [2.5, 23.6, -11, 2.3], [3.17, 57.4, -12.5, 2.3], [3.8, 92.7, -15, 2.3], [4.36, 124, -18, 2.6], [4.9, 155, -20, 9], [(a - da), 190, -21, 20]],
+    eroe: { ruolo: 'eroe', chiavi: [[0, 5, X0, 2.3], [1.3, 5, X0, 2.3], [1.9, 10.4, X0, 2.3], [2.5, 23.6, X0, 2.3], [3.17, 57.4, X0, 2.3], [3.8, 92.7, X0, 2.3], [4.36, 124, X0, 2.6], [4.9, 155, X0 - 1, 9], [(a - da), 190, X0 - 2, 20]],
       pilota: t => ({ guarda: [0.1, 0, -1], gesto: t < 1.2 ? ['segnale', t] : null }) },
     g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -430, -30, 70], [(a - da), -40, -34, 80]] },
   },
@@ -95,7 +97,7 @@ const atterraggio = (da, a, f) => ({
     return { x: PORTAEREI.x, z: PORTAEREI.z, y: PORTAEREI.quota, rotta: Math.atan2(fz, fx), vel: 0 };
   },
   attori: {
-    eroe: { ruolo: 'eroe', chiavi: [[0, -430, -2, 30], [3.0, -280, -3, 17], [6.0, -62, -7, 3.2], [6.5, -34, -8, 2.3], [7.2, 10, -9, 2.3], [7.9, 18, -9, 2.3], [(a - da), 18, -9, 2.3]],
+    eroe: { ruolo: 'eroe', chiavi: [[0, -430, X0, 30], [3.0, -280, X0, 17], [6.0, -62, X0, 3.2], [6.5, -34, X0, 2.3], [7.2, 10, X0, 2.3], [7.9, 18, X0, 2.3], [(a - da), 18, X0, 2.3]],
       pilota: t => ({ guarda: [0, 0, -1], gesto: t > 7.4 ? ['saluto', t - 7.4] : null }) },
     g1: { ruolo: 'gregario', modello: 'p51', id: 1, chiavi: [[0, -520, 20, 36], [6.0, -170, 8, 14], [(a - da), 90, -2, 30]] },
   },
@@ -303,5 +305,5 @@ export function navettaA(tau) {
   if (tau < 0 || tau > CATAPULTA.fine) return null;
   const u = Math.min(Math.max(tau - CATAPULTA.fermo, 0), CATAPULTA.corsa);
   const avanti = CATAPULTA.da + CATAPULTA.accel * u * u;
-  return [avanti, -10 - (avanti - 5) * 8 / 119];
+  return [avanti, PORTAEREI.pista.a[0]];   // (18/12) ponte dritto: la corsia sta a X −2 (prima la diagonale del ponte angolato)
 }

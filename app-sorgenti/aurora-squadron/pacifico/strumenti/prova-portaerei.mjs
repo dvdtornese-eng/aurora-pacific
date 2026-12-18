@@ -45,7 +45,7 @@ console.log('1. il ponte è solido e la pista angolata sta sul ponte');
   ok(Math.abs(quotaSuolo(m, cx, cz) - PORTAEREI.quota) < 0.01, `a metà pista il suolo è a ${PORTAEREI.quota} m`);
   ok(quotaSuolo(m, PORTAEREI.x - 300, PORTAEREI.z) < 0, 'fuori dalla nave è mare');
   ok(s.terreno.piste.length === 5 && g.p.ponte === 1 && g.p.amica, 'cinque piste, la quinta è il ponte e è amica');
-  ok(g.L > 170 && g.L < 200, `la pista è lunga ${g.L.toFixed(0)} m`);
+  ok(g.L > 170 && g.L < 260, `la pista è lunga ${g.L.toFixed(0)} m`);
   // (regole 38) la nave naviga: dopo 60 s è più in là, di circa 9 m/s, e la pista del ponte l'ha seguita
   const x0 = PORTAEREI.x, z0 = PORTAEREI.z, a0 = [g.p.ax, g.p.az];
   for (let i = 0; i < 3600; i++) passo(s, { sx: 0, sy: 0, b: 0 });

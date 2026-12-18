@@ -12,15 +12,21 @@ import { uomoGeometria, materialeUomini } from './uomo.js';
 import { PORTAEREI, naveInMondo } from '../sim/mondo.js';
 
 const GIALLO = 0xf2c316, ROSSO = 0xd02a1f, VERDE = 0x2fa84f, BLU = 0x2b5fd0, VIOLA = 0x8a45c0, MARRONE = 0x8a5a2c, BIANCO = 0xe8e8e8;
+// (18/12) il ponte d'epoca (sim/mondo.js PORTAEREI): dritto, largo ±16 m (si stringe a prua e a poppa), pista di appontaggio e catapulta lungo
+// X = −2 (corsia da −12 a 8), isola a dritta (X 12..20, Z −6..18). Il personale sta ai bordi, fuori dalla corsia e dall'isola;
+// prova-mondo3d.mjs controlla che ogni uomo, l'ascensore e gli aerei parcheggiati stiano sul ponte (con il ponte angolato vecchio
+// l'ascensore e gli uomini a X 24..30 restavano sospesi sul mare)
 // il personale fisso o che cammina: [X, Z, maglia, ampiezza della passeggiata lungo Z (0 = fermo), fase]
-const PERSONE = [
-  [5, -34, GIALLO, 0, 0], [24, -36, MARRONE, 0, 1], [8, -58, ROSSO, 0, 2], [26, -60, ROSSO, 0, 3],
-  [4, -82, BLU, 0, 4], [27, -84, BLU, 0, 5], [1, -105, VERDE, 0, 6], [24, -106, MARRONE, 0, 7],
-  [-6, -96, GIALLO, 0, 8], [-8, -112, VERDE, 14, 9], [-12, 90, VERDE, 0, 10], [10, 100, GIALLO, 0, 11],
-  [14, 20, BIANCO, 26, 12], [30, -20, VIOLA, 22, 13], [20, -70, BLU, 30, 14], [8, 60, ROSSO, 18, 15],
+export const PERSONE = [
+  [13, -34, GIALLO, 0, 0], [-13, -36, MARRONE, 0, 1], [13, -58, ROSSO, 0, 2], [-13, -60, ROSSO, 0, 3],
+  [12, -82, BLU, 0, 4], [-13, -84, BLU, 0, 5], [11, -105, VERDE, 0, 6], [-11, -106, MARRONE, 0, 7],
+  [10, -96, GIALLO, 0, 8], [-9, -108, VERDE, 8, 9], [-12, 90, VERDE, 0, 10], [10, 106, GIALLO, 0, 11],
+  [-13, 30, BIANCO, 24, 12], [11, -44, VIOLA, 18, 13], [-11, -70, BLU, 22, 14], [-12, 64, ROSSO, 18, 15],
 ];
-// l'ascensore di dritta, a poppa dell'isola: centro, dimensioni, e il pozzo
-const ASC = { x: 28, z: 72, largo: 18, lungo: 16, giu: 9 };
+// l'ascensore di dritta, davanti all'isola, al bordo del ponte: centro, dimensioni, e il pozzo
+export const ASC = { x: 10.25, z: -75, largo: 8.5, lungo: 12, giu: 9 };
+// gli aerei parcheggiati a dritta, a poppa dell'isola: [modello, X, Z] nelle coordinate della nave (X a dritta, Z verso poppa)
+export const SUL_PONTE = [['f4u', 13, 54], ['sbd', 13, 78], ['f4u', 12, 100]];
 const N_SERVIZIO = 4;
 const CICLO = 30;
 // (16/12) da lontano le persone si ingrandiscono come i naufraghi (nemici3d.js): da meno di 120 m sono vere, a 600 m e oltre cinque volte

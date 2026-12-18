@@ -129,7 +129,7 @@ export function creaFilmati({ scena, suoni, radice, aereo = () => {}, volume = (
     scena.navettaLso(n ? n[0] : null, n ? n[1] : 0, tau < CATAPULTA.fermo - 0.4 ? 0 : Math.min(1, (tau - CATAPULTA.fermo + 0.4) / 0.4));
     if (!n || tau < CATAPULTA.fermo - 0.1 || tau - vapPrima < 0.05) return;
     vapPrima = tau;
-    const eff = scena.effetti(), y = PORTAEREI.quota + 0.35, pt = (a, lato, g) => { const [x, z] = naveInMondo(-10 - (a - 5) * 8 / 119 + lato, -a); eff.vapore(x, y, z, g); };
+    const eff = scena.effetti(), y = PORTAEREI.quota + 0.35, pt = (a, lato, g) => { const [x, z] = naveInMondo(PORTAEREI.pista.a[0] + lato, -a); eff.vapore(x, y, z, g); };
     if (tau < CATAPULTA.fermo + 0.15) { for (const a of [8, 3, -2]) pt(a, 0.9, 1.5), pt(a, -0.9, 1.5); }   // lo strappo: la nuvola dietro la navetta
     else { pt(n[0] - 3, 0.7, 1), pt(n[0] - 3, -0.7, 1); pt(n[0] - 14, 0.5, 1.2); }
   }

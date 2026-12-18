@@ -278,4 +278,5 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `voci-trailer.py` — Le voci radio del trailer d'apertura (giro 5, 10/12): quattro battute in inglese dei piloti dei P-51.
 
 - `prova-navi-distanze.mjs` — Nessuna coppia di navi si compenetra (regole 109); `RAPIDA=1` nella build. `foto-ordini-browser.mjs` — foto degli ordini ai gregari (segni 3D), serve la build.
+- `prova-mondo3d.mjs` — Mondo 3D d'epoca (17-18/12, nella build): erba in scala e mai su ponte o in acqua (12 mondi), alone del sole sotto il bianco, nebbia in nuvola, pittura delle navi, foschia, e la vita sul ponte (uomini, ascensore, aerei parcheggiati, vapore e navetta dei filmati dentro il ponte vero, fumo dall'isola). `foto-mondo-browser.mjs` — foto di navi, base, terreno, sole (`SOLO=navi,base,terreno,contrasto`; con `LARGO=640 ALTO=360` nel cloud).
 - `controlla-dettagli-navi.mjs` — Dettagli delle navi (17/12, grafica/dettagli-navi.js): tetto triangoli, pezzi del 1942 per marina, posto, determinismo; nella build. `foto-navi-dettagli.mjs` — viste in Node senza browser (arancio = pezzi aggiunti).

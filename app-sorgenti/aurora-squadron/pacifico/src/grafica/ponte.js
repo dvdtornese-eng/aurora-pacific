@@ -23,7 +23,8 @@ const CELLA = 0.5;                 // m: la griglia della forma del ponte (per l
 const LATO = 2048;                 // px: l'immagine lungo la nave (di traverso un quarto); la portaerei del trailer 4096
 
 // i triangoli del ponte: rivolti in su (più di 0.93) e con il centro fra le quote del ponte
-function delPonte(P, t, quote) {
+function delPonte(P, t, quote, limite = Infinity) {
+  if (t >= limite) return false;   // (17/12) i dettagli aggiunti da dettagli-navi.js (in coda alla geometria) non sono ponte
   const a = t * 9;
   const ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2];
   const vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
@@ -35,10 +36,10 @@ function delPonte(P, t, quote) {
 
 // la forma del ponte, dalla geometria del modello: limiti, griglia dentro/fuori, distanza dal bordo, asse della mezzeria
 function misura(g, quote) {
-  const P = g.attributes.position.array, n = P.length / 9;
+  const P = g.attributes.position.array, n = P.length / 9, lim = g.userData.dettagli ? g.userData.dettagli.base : Infinity;
   let zmin = Infinity, zmax = -Infinity, xmin = Infinity, xmax = -Infinity, quanti = 0;
   for (let t = 0; t < n; t++) {
-    if (!delPonte(P, t, quote)) continue;
+    if (!delPonte(P, t, quote, lim)) continue;
     quanti++;
     for (let k = 0; k < 3; k++) {
       const x = P[t * 9 + k * 3], z = P[t * 9 + k * 3 + 2];
@@ -50,7 +51,7 @@ function misura(g, quote) {
   const dentro = new Uint8Array(nz * nx);
   // ogni triangolo sulla griglia: le celle col centro dentro
   for (let t = 0; t < n; t++) {
-    if (!delPonte(P, t, quote)) continue;
+    if (!delPonte(P, t, quote, lim)) continue;
     const a = t * 9, ax = P[a], az = P[a + 2], bx = P[a + 3], bz = P[a + 5], cx = P[a + 6], cz = P[a + 8];
     const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(d) < 1e-9) continue;
     const i0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - zmin) / CELLA)), i1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - zmin) / CELLA));
@@ -94,10 +95,10 @@ function misura(g, quote) {
 
 // la geometria con il ponte nel secondo gruppo e le sue coordinate di texture in pianta
 function dividi(g, info) {
-  const P = g.attributes.position.array, n = P.length / 9;
+  const P = g.attributes.position.array, n = P.length / 9, lim = g.userData.dettagli ? g.userData.dettagli.base : Infinity;
   const ponte = new Uint8Array(n);
   let np = 0;
-  for (let t = 0; t < n; t++) if (delPonte(P, t, info.quote)) { ponte[t] = 1; np++; }
+  for (let t = 0; t < n; t++) if (delPonte(P, t, info.quote, lim)) { ponte[t] = 1; np++; }
   if (!np) return g;
   const ordine = new Uint32Array(n);
   let k = 0;
@@ -155,7 +156,10 @@ export function texturePonte(info) {
     return (D[c] * (1 - b) + D[c + 1] * b) * (1 - a) + (D[c + nx] * (1 - b) + D[c + nx + 1] * b) * a;
   };
   // il legno (sRGB): teak schiarito dal sole e dal sale, come nelle foto del 1942
-  const LEGNO = [146, 122, 92], TAVOLA = 0.3, PEZZO = 7.5;
+  // (17/12) stile 'usa': il ponte di legno delle portaerei americane del 1942 (Enterprise, Hornet, Yorktown), tinto di grigio-blu scuro
+  // (Measure 21: «blu marina»), con il numero di scafo bianco a prua e a poppa; niente segni giapponesi
+  const usa = info.stile === 'usa';
+  const LEGNO = usa ? [74, 82, 90] : [146, 122, 92], TAVOLA = 0.3, PEZZO = 7.5;
   for (let r = 0; r < H; r++) {
     const x = info.xmin + (r + 0.5) / H * Wd;
     const tav = Math.floor((x - info.asse) / TAVOLA), tono = (hash(tav) - 0.5) * 0.16;
@@ -171,7 +175,7 @@ export function texturePonte(info) {
       let R = LEGNO[0] * k, G = LEGNO[1] * k, B = LEGNO[2] * k;
       // la linea bianca del bordo: da 0,35 a 0,9 m dentro il contorno vero
       const d = dist(z, x);
-      if (d > 0.35 && d < 0.9) { const w = 0.92 + (hash(c, r) - 0.5) * 0.06; R = 232 * w; G = 228 * w; B = 214 * w; }
+      if (!usa && d > 0.35 && d < 0.9) { const w = 0.92 + (hash(c, r) - 0.5) * 0.06; R = 232 * w; G = 228 * w; B = 214 * w; }
       const o = (r * W + c) * 4;
       px[o] = R; px[o + 1] = G; px[o + 2] = B; px[o + 3] = 255;
     }
@@ -195,6 +199,25 @@ export function texturePonte(info) {
   // i cavi d'arresto sul terzo di poppa e il loro segno chiaro
   metri(0, info.asse); ctx.fillStyle = 'rgba(28,26,24,0.75)';
   for (let k = 0; k < 8; k++) ctx.fillRect(-10, info.zmin + L * (0.58 + k * 0.042), 20, gh * 0.6);
+  if (usa) {
+    // il bordo del ponte: un filo bianco sottile, come le tinte d'epoca; il numero di scafo (6 = Enterprise) in bianco, 11 m, a prua
+    // (girato: si legge da chi guarda verso poppa) e a poppa (si legge arrivando); sul ponte di poppa la fascia degli arresti più chiara
+    metri(info.zmin + 38, info.asse);
+    ctx.fillStyle = BIANCO;
+    const sei = (cx, cy, k) => {   // un «6» a tratti dritti: 6 m × 11 m, spessore 1,4 m
+      const w = 1.4 * k, A = 3 * k, Bh = 5.5 * k;
+      ctx.fillRect(cx - A, cy - Bh, w, 2 * Bh);                 // asta sinistra
+      ctx.fillRect(cx - A, cy - Bh, 2 * A, w);                  // sopra
+      ctx.fillRect(cx - A, cy - w / 2, 2 * A, w);               // metà
+      ctx.fillRect(cx - A, cy + Bh - w, 2 * A, w);              // sotto
+      ctx.fillRect(cx + A - w, cy - w / 2, w, Bh + w / 2);      // asta destra in basso
+    };
+    ctx.save(); ctx.rotate(Math.PI); sei(0, 0, 1); ctx.restore();   // a prua, girato di 180°
+    metri(info.zmax - 30, info.asse); sei(0, 0, 1);
+    // linee di guida per gli aerei: tre file di strisce bianche corte lungo il ponte a prua (zona di parcheggio)
+    metri(0, info.asse); ctx.fillStyle = 'rgba(232,228,214,0.55)';
+    for (let z = info.zmin + 60; z < info.zmax - 60; z += 14) ctx.fillRect(-0.12, z, 0.24, 5);
+  } else {
   // la mezzeria tratteggiata, sulla parte dritta del ponte, da 18 m dalla prua a 30 m dalla poppa
   metri(0, info.asse); ctx.fillStyle = BIANCO;
   for (let z = info.zmin + 18; z < info.zmax - 30; z += 12) {
@@ -220,6 +243,7 @@ export function texturePonte(info) {
   metri(info.zmin + 32, info.asse);
   ctx.fillStyle = BIANCO; ctx.beginPath(); ctx.arc(0, 0, 5.4, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = ROSSO; ctx.beginPath(); ctx.arc(0, 0, 4.6, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const tex = new THREE.CanvasTexture(tela);
   tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 4;
