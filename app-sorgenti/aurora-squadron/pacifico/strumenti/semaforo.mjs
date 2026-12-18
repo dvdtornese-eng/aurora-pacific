@@ -1,5 +1,6 @@
 // Il semaforo (18/12): regola il flusso di lavoro verso main. Un solo agente alla volta pubblica, e nessuna pubblicazione
 // passa senza le regole di Davide. Vedi .claude/agents/semaforo.md e SEMAFORO.json.
+//   node strumenti/semaforo.mjs chi                        il tuo nome unico: va nel commit come riga «Semaforo: <nome>»
 //   node strumenti/semaforo.mjs stato                       luce (SEMAFORO.json) e lucchetto (chi lo tiene)
 //   node strumenti/semaforo.mjs prendi [--chi N] [--attendi S] [--scopo T]   prende il lucchetto (S secondi di attesa al massimo)
 //   node strumenti/semaforo.mjs tieni [--chi N]             esce 0 solo se il lucchetto è tuo
@@ -9,7 +10,7 @@
 //   node strumenti/semaforo.mjs cancello --da REV --a REV   quello che gira nel workflow prima di pubblicare: luce + verifica
 //   node strumenti/semaforo.mjs --prova                     prova di sé stesso (nella build)
 // Il lucchetto è il file SEMAFORO-LUCCHETTO.json su main: git rifiuta il secondo push, quindi due thread non lo prendono insieme.
-import os from 'node:os'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const PAC = path.resolve(import.meta.dirname, '..');                    // la cartella del gioco (pacifico/)
 const REPO = path.resolve(PAC, '../../..');                              // la radice del repo
 
@@ -21,15 +22,33 @@ const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i >= 0 
 const git = (a, o = {}) => execFileSync('git', a, { cwd: o.cwd || REPO, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_AUTHOR_NAME: 'semaforo', GIT_AUTHOR_EMAIL: 'semaforo@invalid', GIT_COMMITTER_NAME: 'semaforo', GIT_COMMITTER_EMAIL: 'semaforo@invalid' } }).toString();
 const prova = (a, o) => { try { return git(a, o); } catch { return null; } };
 const dormi = ms => new Promise(r => setTimeout(r, ms));
-const chiSono = () => arg('--chi') || process.env.SEMAFORO_CHI || `${prova(['config', 'user.name']) || 'agente'}`.trim() + '@' + (process.env.HOSTNAME || os.hostname());
+// Chi sono: un nome UNICO per clone (ramo + codice casuale scritto una volta in .git/semaforo-id), mai uguale a quello di un altro thread.
+function chiSono() {
+  if (arg('--chi') || process.env.SEMAFORO_CHI) return arg('--chi') || process.env.SEMAFORO_CHI;
+  const f = path.join(REPO, '.git', 'semaforo-id');
+  try { return fs.readFileSync(f, 'utf8').trim(); } catch { /* prima volta */ }
+  const ramo = (prova(['rev-parse', '--abbrev-ref', 'HEAD']) || 'agente').trim().replace(/[^\w.-]/g, '-').slice(0, 40);
+  const id = `${ramo}#${crypto.randomBytes(4).toString('hex')}`;
+  try { fs.writeFileSync(f, id + '\n'); } catch { /* sola lettura: id per questa sola esecuzione */ }
+  return id;
+}
 
 // ---- le regole dei commit (valgono per i commit NUOVI del tratto, mai per la storia vecchia) ----
 const ESENTI = /^(Revert|Ripristino|Merge)\b/i;                                  // tornare indietro o unire non è una modifica nuova
 const DIFETTO = /\b(corregg\w*|ripar\w*|fix\w*|difett\w*|regress\w*|bug|risolt\w*|sistem\w*)\b/i;
 const NEL_GIOCO = f => f.startsWith(RADICE + '/src/') || f === RADICE + '/index.html';
 const CONTROLLO = f => new RegExp(`^${RADICE}/(strumenti/(prova|controlla)-[^/]+\\.mjs|prova\\.mjs)$`).test(f);
-export function giudica(oggetto, corpo, file) {
+const FLOCK_REL = `${RADICE}/SEMAFORO-LUCCHETTO.json`;
+// `lock` = chi teneva il lucchetto nell'albero di quel commit ('' = nessuno); undefined = non controllare (prove vecchie).
+// Chi pubblica deve scrivere nel commit la riga «Semaforo: <suo nome>» (`semaforo.mjs chi`) e quel nome deve essere il proprietario del lucchetto.
+export function giudica(oggetto, corpo, file, lock) {
   const guai = [];
+  if (file.length && file.every(f => f === FLOCK_REL)) return guai;                // prendere o rilasciare il lucchetto
+  if (lock !== undefined) {
+    const tr = (corpo.match(/^Semaforo:\s*(\S+)/im) || [])[1];
+    if (!lock) guai.push('pubblicato senza il lucchetto (semaforo.mjs prendi)');
+    else if (tr !== lock) guai.push(`il lucchetto era di ${lock} ma il commit ${tr ? 'dice «Semaforo: ' + tr + '»' : 'non ha la riga «Semaforo: <nome>»'} (il nome si legge con semaforo.mjs chi)`);
+  }
   if (ESENTI.test(oggetto)) return guai;
   if (file.some(NEL_GIOCO)) {
     const p = (corpo.match(/^Provato(?: su)?:\s*(.+)$/im) || [])[1] || '';
@@ -47,7 +66,8 @@ function verifica(da, a) {
   for (const s of shas) {
     const oggetto = git(['log', '-1', '--format=%s', s]).trim(), corpo = git(['log', '-1', '--format=%b', s]);
     const file = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '--root', s]).split('\n').filter(Boolean);
-    for (const g of giudica(oggetto, corpo, file)) { rossi++; console.log(`ROSSO ${s.slice(0, 8)} «${oggetto.slice(0, 70)}»: ${g}`); }
+    let lock = ''; try { lock = JSON.parse(prova(['show', `${s}:${FLOCK_REL}`]) || '{}').chi || ''; } catch { /* file assente: nessuno */ }
+    for (const g of giudica(oggetto, corpo, file, lock)) { rossi++; console.log(`ROSSO ${s.slice(0, 8)} «${oggetto.slice(0, 70)}»: ${g}`); }
   }
   console.log(`${rossi ? 'NO  ' : 'ok  '} ${shas.length} commit controllati (provato su iPhone/iPad/Mac, controllo per ogni difetto)`);
   return rossi === 0;
@@ -70,7 +90,7 @@ function luce() {
 // ---- il lucchetto ----
 // È il file SEMAFORO-LUCCHETTO.json su main: chi lo prende fa un commit (piccolo, che non fa partire la pubblicazione) e git rifiuta
 // il secondo che prova nello stesso momento (main si è mosso). Non servono tag né rami in più (il proxy del cloud li rifiuta).
-const FLOCK = `${RADICE}/SEMAFORO-LUCCHETTO.json`;
+const FLOCK = FLOCK_REL;
 function lettura() {                                                           // { chi, t, scopo } oppure null se libero
   if (prova(['fetch', '-q', REMOTO, 'main']) === null) throw new Error('semaforo: non riesco a leggere main (rete?)');
   const j = JSON.parse(prova(['show', `FETCH_HEAD:${FLOCK}`]) || '{}');
@@ -126,6 +146,12 @@ function provaMe() {
   t('ripristino della versione → esente', giudica('Ripristino versione di prima', '', [`${R}/src/a.js`]).length === 0);
   t('il push del solo lucchetto non chiede il lucchetto', soloLucchetto([`${R}/SEMAFORO-LUCCHETTO.json`]));
   t('un push che tocca anche altro lo chiede', !soloLucchetto([`${R}/SEMAFORO-LUCCHETTO.json`, `${R}/src/a.js`]) && !soloLucchetto([]));
+  t('commit del proprietario del lucchetto → verde', giudica('Nota', 'Semaforo: A#1', [`${R}/CLAUDE.md`], 'A#1').length === 0);
+  t('commit di chi non è il proprietario → rosso', giudica('Nota', 'Semaforo: B#2', [`${R}/CLAUDE.md`], 'A#1').length === 1);
+  t('commit senza la riga «Semaforo» → rosso', giudica('Nota', '', [`${R}/CLAUDE.md`], 'A#1').length === 1);
+  t('commit senza nessun lucchetto → rosso', giudica('Nota', 'Semaforo: A#1', [`${R}/CLAUDE.md`], '').length === 1);
+  t('prendere/rilasciare il lucchetto non chiede il lucchetto', giudica('Semaforo: lucchetto', '', [FLOCK_REL], '').length === 0);
+  t('due thread nello stesso posto hanno nomi diversi (nome unico, non Claude@vm)', /randomBytes/.test(fs.readFileSync(import.meta.filename, 'utf8')) && !/@vm|HOSTNAME/.test(chiSono.toString()));
   const hook = fs.readFileSync(path.join(REPO, '.githooks/pre-push'), 'utf8');
   t('l\'hook lascia passare il push del solo lucchetto prima di chiederlo', /solo-lucchetto[^\n]*continue/.test(hook) && hook.indexOf('solo-lucchetto') < hook.indexOf('tieni'));
   return ko;
@@ -135,6 +161,7 @@ const cmd = process.argv[2];
 if (import.meta.filename === process.argv[1]) {
   if (cmd === '--prova') process.exit(provaMe() ? 1 : 0);
   else if (cmd === 'stato') { luce(); const l = lettura(); console.log(l ? `lucchetto: ${l.chi} (${l.scopo || '-'}) da ${Math.round((Date.now() - l.t) / 60000)} min${scaduto(l) ? ' [SCADUTO]' : ''}` : 'lucchetto: libero'); }
+  else if (cmd === 'chi') console.log(chiSono());
   else if (cmd === 'prendi') process.exit(await prendi());
   else if (cmd === 'tieni') { const l = lettura(); const mio = l && l.chi === chiSono() && !scaduto(l); console.log(mio ? 'ok  il lucchetto è tuo' : 'NO  non hai il lucchetto: `semaforo.mjs prendi`'); process.exit(mio ? 0 : 1); }
   else if (cmd === 'rilascia') process.exit(rilascia());
