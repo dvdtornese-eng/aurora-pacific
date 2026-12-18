@@ -1607,7 +1607,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     cambiaAereo, impostaLivrea, mostraBacheca,
     // quale aereo è in scena adesso ('f4u', 'p51'...) o null se nessun modello è arrivato (resta il Wildcat di ripiego): il trailer parte solo col Corsair
     aereoAttuale: () => attuale,
-    viste: VISTE, vistaInfo: nome => (VISTA[nome] || vv).info, renderer, lampi, sparo, scuoti, scossaScoppio, vibrazione, aiuto,
+    viste: VISTE, vistaInfo: nome => (VISTA[nome] || vv).info, renderer, grafo: scena, camera, lampi, sparo, scuoti, scossaScoppio, vibrazione, aiuto,
     // il bersaglio principale ({ dist, L, dentro, tipo, x, y, z } o null) e la vista dell'ultimo fotogramma (vedi disegna)
     bersaglio: () => nemici.bersaglio(), vista: () => vista,
     // a che altezza dello schermo (0 in alto, 1 in basso) sta l'origine del proprio aereo visto da dietro in volo dritto:
