@@ -165,12 +165,15 @@ try {
   ok("trailer d'avvio: parte intero (avviaTrailer(false) in pronto)", /progresso\(1, 'READY'\);[\s\S]{0,200}avviaTrailer\((false)?\)/.test(a) && !/avviaTrailer\(true\)/.test(a));
 } catch (e) { ok("blocco 8: trailer d'avvio intero" + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 9. CAMERA DA DIETRO IN PROPORZIONE ALL'APERTURA (17/12: «i nuovi aerei non sono ben posizionati»): P-38 e TBF riempivano lo schermo 1,5 volte il
-//    P-51D. Misurato nel browser con strumenti/prova-aerei-dietro-browser.mjs (tutti entro ±15 %); qui il controllo sul codice.
+// 9. CAMERA DA DIETRO: L'AEREO INTERO NELLO SCHERMO (17/12: «i nuovi aerei non sono ben posizionati»; 18/12: «sull'iPhone in orizzontale lo schermo
+//    si riempie del culo dell'aereo»). B-25, G4M e C-47 coprivano il 58-71% della larghezza e fino all'85% dell'altezza. La regola sta in
+//    src/inquadratura.js e la prova coi vertici veri dei 15 modelli è strumenti/prova-inquadratura.mjs (nella build); qui il filo che le tiene
+//    legate: scena.js usa la regola e la build esegue la prova.
 try {
-  const sc = leggi('src/scena.js');
-  ok('camera dietro: distanza scalata con aperturaAereo / CHASE_APERTURA', /const sc = Math\.min\([\d.]+, Math\.max\(1, aperturaAereo \/ CHASE_APERTURA\)\)/.test(sc) && /\* sc - lag/.test(sc));
-} catch (e) { ok("blocco 9: camera da dietro in proporzione all'apertura" + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+  const sc = leggi('src/scena.js'), pk = fs.readFileSync(path.join(PAC, '../../../package.json'), 'utf8');
+  ok("camera dietro: l'aereo intero nel rettangolo sicuro (kDietro in scena.js)", /import \{[^}]*kDietro[^}]*\} from '\.\/inquadratura\.js'/.test(sc) && /kDietro\(\{[^}]*punti: profiloAereoOra/s.test(sc));
+  ok('camera dietro: la prova strumenti/prova-inquadratura.mjs è nella build (npm run build)', /strumenti\/prova-inquadratura\.mjs/.test(pk) && fs.existsSync(path.join(PAC, 'strumenti/prova-inquadratura.mjs')));
+} catch (e) { ok("blocco 9: camera da dietro, aereo intero nello schermo" + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 10. TRAILER BLOCCATO (17/12: «il video di presentazione è cambiato… l'hai tagliato»): durata, numero e confini delle scene sono quelli dell'originale
 //     (36 s, 16 inquadrature dell'originale + `cannoni`, 18/12: Davide ha chiesto il Corsair che spara allo Zero con spari più spettacolari;
@@ -185,7 +188,7 @@ try {
 } catch (e) { ok('blocco 10: trailer bloccato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 11. PROPORZIONI DEGLI AEREI (17/12): apertura alare di ogni aereo del giocatore = quella vera (±3 %). L'inquadratura da dietro
-//     (larghezza sullo schermo ±15 % dal P-51D) si misura nel browser con prova-aerei-dietro-browser.mjs.
+//     si prova in prova-inquadratura.mjs (nella build) e nel browser con prova-dispositivi-browser.mjs.
 try {
   const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
   const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05, b25: 20.6, g3m: 24.89, c47: 29.11, p47d: 12.42, a6m46: 12, rustwing: 10.7 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js

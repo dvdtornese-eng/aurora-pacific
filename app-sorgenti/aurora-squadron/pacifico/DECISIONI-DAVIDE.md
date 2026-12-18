@@ -14,7 +14,7 @@
 ## Proporzioni degli aerei (17/12, Atlante)
 - Ogni aereo ha le misure vere (apertura, lunghezza, altezza, elica) in `strumenti/controlla-forma.mjs`, che ferma la build se un modello se ne allontana (apertura ±3%, lunghezza ±5%, elica ±8%, battaglia ±8%).
 - Se un modello di Meshy è sbagliato: `forma: {x, z}` nella scheda (`src/forma-aerei.js`) e `strumenti/forma-aereo.mjs` riscrive il .glb; per i nemici `LUNGO_BATTAGLIA`. SBD, Zero e TBF corretti; eliche ridotte al vero.
-- Camera da dietro: `prova-aerei-dietro-browser.mjs W H` (SOLO=sbd,tbf) su desktop, iPhone e iPad, larghezza entro ±15% del P-51D. Foto: `foto-aerei.mjs`, `foto-battaglia.mjs`.
+- Camera da dietro (18/12, sostituisce la regola del 17/12 e `prova-aerei-dietro-browser.mjs`, che non ci sono più): `src/inquadratura.js` tiene l'aereo INTERO nel rettangolo sicuro dello schermo in orizzontale (telefono di lato, iPad, Mac); i caccia non si muovono, B-25/G4M/C-47 arretrano. Controllo nella build: `strumenti/prova-inquadratura.mjs`; sul browser: `PROVA_AEREO=c47 npm run prova-dispositivi`.
 
 ## Niente scritte a schermo in volo (16/12 e 18/12)
 - Davide: «basta tutte ste scritte sovrascritte a schermo, dai solo le informazioni rilevanti per il gioco e falle via radio». Sopra la scena restano solo contatori, strumenti, barre, pulsanti, minimappa, la scheda della scuola e i numeri accanto a frecce e anelli (la freccia di bordo porta anche il tipo: ZERO, BOMBER…). Tutto il resto (consigli, avvisi dei comandi, corazzata, rientro alla base) lo dice la radio: `radio.istruzione(frase, tempo)` per le frasi di istruzione, `radio.di(tipo, tempo)` per gli eventi.

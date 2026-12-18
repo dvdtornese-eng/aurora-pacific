@@ -458,6 +458,7 @@ File nuovi che mancano: `strumenti/foto-ordini-browser.mjs`, `strumenti/prova-na
 ### PA — Proporzioni degli aerei alle misure vere, camera da dietro
 Stato: **TOLTA PER PRUDENZA (n.4)** · 2 commit · 1% presente
 File nuovi che mancano: `src/forma-aerei.js`, `strumenti/controlla-forma.mjs`, `strumenti/forma-aereo.mjs`, `strumenti/foto-battaglia-pagina.js`, `strumenti/foto-battaglia.mjs`, `strumenti/prova-aerei-dietro-browser.mjs`
+**Camera da dietro (18/12): già coperta, NON riportare `29f2c9c`.** Il thread «Inquadrare bene l'aereo su iPhone orizzontale» ha messo `src/inquadratura.js` (aereo intero nel rettangolo sicuro, controllo `strumenti/prova-inquadratura.mjs` nella build): quella regola sposta solo ciò che esce dal rettangolo e lascia i caccia dove sono; `29f2c9c` scostava tutti in proporzione all'apertura e li spostava. Resta da riportare solo la parte «forma» (proporzioni).
 - `29f2c9c` 17/12 12:52 — Camera da dietro in proporzione all'apertura alare: P-38 e TBF non riempiono più lo schermo; pro
 - `95843c7` 17/12 21:46 — Proporzioni aerei: SBD, Zero e TBF alle misure vere (forma), eliche al vero, Zero e TBF nemici a
 

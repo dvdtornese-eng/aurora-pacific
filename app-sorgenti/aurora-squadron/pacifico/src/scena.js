@@ -41,6 +41,7 @@ import { creaForiAereo, creaOlio } from './grafica/danni-aereo.js';
 import { creaRottami } from './grafica/rottami.js';
 import { creaFx } from './grafica/fx/effekseer.js';
 import { insegui, kEsatta } from './insegui.js';
+import { kDietro, profiloAereo, CHASE_ARENA, CHASE_LIBERO, SEGUE, dietroChase, lontanaChase, sguardoDietro } from './inquadratura.js';   // (18/12) la camera da dietro tiene l'aereo intero nel rettangolo sicuro dello schermo
 import { geometriaScia, materialeScia, luceScia, scieDiNotte, lumeScia, stendiScia, scia } from './grafica/traccianti.js';
 import { creaBasi, edificiBasi } from './grafica/basi.js';
 import { creaRisacca } from './grafica/risacca.js';
@@ -474,6 +475,10 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     aereoOra = m; vestiLivrea(m);
     mustang = q.ombre ? m : null;
     aperturaAereo = m.userData.apertura || CHASE_APERTURA;
+    // (18/12) la sagoma grossolana del corpo (nel riferimento dell'aereo: muso −z): la camera da dietro la tiene intera nello
+    // schermo (inquadratura.js). I pezzi tolti dal modello (eliche, carico) non contano: sono dentro o appena fuori dall'ala
+    const corpoSagoma = m.getObjectByName('Corpo');
+    profiloAereoOra = corpoSagoma && corpoSagoma.geometry ? profiloAereo(corpoSagoma.geometry.attributes.position.array) : null;
     aereo.usaModello(m);
     marcaStencil(m);
     // le bocche delle armi (i lampi e la partenza dei colpi): le canne vere del modello, due per ala
@@ -759,9 +764,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // sopra (10° invece di 7°): è il prezzo dell'aereo più grande senza perdere i colpi dietro l'elica.
   // Col telefono dritto il campo orizzontale è stretto: lì la camera si ferma dove l'aereo (CHASE_APERTURA m d'apertura
   // alare) riempirebbe CHASE_LARGO della larghezza dello schermo, e alza l'altezza in proporzione (stesso angolo)
-  const CHASE_ARENA = { dietro: 8, su: 2.8, fov: 56, mira: 30, altezza: 0.39 };
-  const CHASE_LIBERO = { dietro: 10, su: 3.2, mira: 30, altezza: 0.39 };
-  const SEGUE = 10.5;   // quanto in fretta la camera raggiunge il suo punto dietro l'aereo (1/s)
+  // CHASE_ARENA, CHASE_LIBERO e SEGUE (quanto in fretta la camera raggiunge il suo punto dietro l'aereo, 1/s) stanno in
+  // inquadratura.js (18/12): li legge anche il controllo della build, strumenti/prova-inquadratura.mjs
   // (10/12) la molla esatta (insegui.js) con lo stesso ritardo della vecchia lerp a 60 al secondo: a 60 Hz l'inquadratura
   // è identica a prima, con i fotogrammi lunghi non balza più avanti e indietro. Idem per il «sopra» della camera (6/s)
   const SEGUE_ESATTA = kEsatta(SEGUE), SU_ESATTA = kEsatta(6);
@@ -769,6 +773,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // P-38 è largo 15,85 m e col telefono dritto la camera va un po' più indietro per lui
   const CHASE_APERTURA = 11.3, CHASE_LARGO = 0.75;
   let aperturaAereo = CHASE_APERTURA;
+  let profiloAereoOra = null;   // la sagoma a fette del corpo dell'aereo in uso (montaAereo), per l'inquadratura da dietro
   // per la HUD: quanto è grande l'aereo visto da dietro rispetto a quando le sue zone furono misurate (3/12: camera a 23,7 m,
   // campo 56°), cioè (23,7 × tan 28°) / (distanza × tan(campo / 2)). La aggiorna disegna() a ogni fotogramma
   const CHASE_RIF = 23.7 * Math.tan(28 * Math.PI / 180);
@@ -1090,10 +1095,13 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       // la distanza vera: quella voluta più quanto la molla resta indietro (vel / SEGUE, vedi sotto); col telefono dritto
       // non meno di quella che lascia l'aereo largo CHASE_LARGO dello schermo: allora la camera va più indietro (k > 1),
       // e più in alto nella stessa misura
-      const dietro0 = Math.max(6, vicina.dietro + (vel - REGOLE.velCrociera) * 0.035);
+      const dietro0 = dietroChase(vicina, vel, REGOLE.velCrociera);
       const mezzoCampo = Math.tan(camera.fov * Math.PI / 360);
-      const lontana0 = dietro0 + (fermo ? 0 : vel / SEGUE);
-      const k = Math.max(1, aperturaAereo / (CHASE_LARGO * 2 * mezzoCampo * camera.aspect * lontana0));
+      const lontana0 = lontanaChase(vicina, vel, REGOLE.velCrociera, fermo);
+      // (18/12) e in orizzontale (telefono di lato, iPad, schermi larghi) conta anche l'aereo intero: larghezza, altezza e posto
+      // sullo schermo (inquadratura.js). Per i caccia, già dentro, non cambia niente; B-25, G4M e C-47 vanno più indietro
+      const k = Math.max(1, aperturaAereo / (CHASE_LARGO * 2 * mezzoCampo * camera.aspect * lontana0),
+        kDietro({ lontana0, su0: vicina.su, mira: vicina.mira, altezza: vicina.altezza, mezzoCampo, aspetto: camera.aspect, larghezzaPx: vetrinaStato.w, altezzaPx: vetrinaStato.h, punti: profiloAereoOra }));
       const dietro = dietro0 + lontana0 * (k - 1), su = vicina.su * k;
       // (6/12) un aereo più grande del P-51D occupa più schermo: le zone della HUD intorno all'aereo crescono con lui
       scalaChase = CHASE_RIF / (lontana0 * k * mezzoCampo) * (aperturaAereo / CHASE_APERTURA);
@@ -1128,9 +1136,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       const lontana = lontana0 * k;
       // l'angolo sotto la direzione camera → aereo che porta l'origine del modello all'altezza voluta (tan(fov / 2) è la
       // mezza altezza dello schermo a distanza 1)
-      const abbassa = Math.atan((1 - 2 * vicina.altezza) * mezzoCampo);
-      const giu = Math.atan2(su, lontana) + abbassa;
-      const bassa = Math.tan(giu) * (lontana + vicina.mira) - su;
+      const { bassa } = sguardoDietro({ lontana, su, mira: vicina.mira, altezza: vicina.altezza, mezzoCampo });   // (18/12) la stessa funzione che usa il controllo dell'inquadratura
       camera.lookAt(tmp.mira.copy(p).addScaledVector(F, vicina.mira).addScaledVector(Uv, -bassa));
     }
 

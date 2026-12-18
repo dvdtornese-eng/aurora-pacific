@@ -99,7 +99,7 @@
    [
     "src/grafica/**",
     "src/modelli/**",
-    "src/{scala,scena,nemici3d,forma-aerei}.js",
+    "src/{scala,scena,nemici3d,forma-aerei,inquadratura}.js",
     "strumenti/{forma-aereo,controlla-forma}.mjs",
     "REGOLE-GRAFICA.md",
     "ALBERI.md",

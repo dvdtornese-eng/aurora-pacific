@@ -6,7 +6,8 @@
 // con profilo del dispositivo (schermo, tocco, DPR); dice sempre quale ha usato. In ambienti senza rete verso Playwright WebKit non c'è.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { DISPOSITIVI, motoriProva } = await import('./comune.mjs');
+const req = createRequire(import.meta.url); const { DISPOSITIVI, motoriProva, misuraAereoSchermo } = await import('./comune.mjs');
+const INQ = await import(path.join(path.resolve(import.meta.dirname, '..'), 'src/inquadratura.js'));
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const OUT = process.env.FOTO || '/tmp/dispositivi'; fs.mkdirSync(OUT, { recursive: true });
@@ -172,6 +173,16 @@ for (const m of motori) {
       return corpi === 1 && !altri.length ? '' : `fusoliere del giocatore ${corpi}, altri corpi dentro: ${altri.join(', ') || 'nessuno'}`;
     });
     ok(`${etichetta}: l'aereo del giocatore è uno solo, niente modelli uno dentro l'altro`, doppio === '' || doppio === 'senza ?debug' && false, doppio);
+    // (18/12, Davide: «in orizzontale sull'iPhone lo schermo si riempie del culo dell'aereo») da dietro l'aereo sta INTERO nel rettangolo
+    // sicuro (src/inquadratura.js): di lato larghezza, altezza e bordi; col telefono dritto vale la regola dell'apertura (≤ 0,75 + margine).
+    // Margine di 0,06 per l'inclinazione in virata. PROVA_AEREO=c47 (o b25, g3m) lo prova coi bombardieri.
+    const ing = await misuraAereoSchermo(p);
+    if (ing) {
+      const lato = W > H, tetto = lato ? INQ.larghezzaSicura(W, H) : 0.8, MARGINE = 0.06;
+      const dentro = ing.larg <= tetto + MARGINE && (!lato || (ing.alto <= INQ.SICURO.alto + MARGINE && ing.sopra >= INQ.SICURO.sopra - MARGINE && ing.sotto <= INQ.SICURO.sotto + MARGINE));
+      console.log(`     ${etichetta}: aereo da dietro larg ${ing.larg.toFixed(2)} alto ${ing.alto.toFixed(2)} sopra ${ing.sopra.toFixed(2)} sotto ${ing.sotto.toFixed(2)} a ${ing.distanza.toFixed(0)} m`);
+      ok(`${etichetta}: ${AEREO} visto da dietro sta nel rettangolo sicuro dello schermo (larghezza ≤ ${tetto.toFixed(2)}${lato ? `, altezza ≤ ${INQ.SICURO.alto}, fra ${INQ.SICURO.sopra} e ${INQ.SICURO.sotto} dall'alto` : ''})`, dentro, JSON.stringify(Object.fromEntries(Object.entries(ing).map(([k, x]) => [k, +x.toFixed(2)]))));
+    } else ok(`${etichetta}: misura dell'aereo da dietro (serve ?debug)`, false, 'window.__scena o Corpo mancante');
     const volo = await misura();
     await p.screenshot({ path: `${OUT}/${m.nome}-${d.nome}-${W}x${H}-volo.png` });
     ok(`${etichetta}: volo senza scorrimento`, volo.scrollX <= 1 && volo.scrollY <= 1, `x ${volo.scrollX} y ${volo.scrollY}`);

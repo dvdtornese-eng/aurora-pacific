@@ -69,3 +69,25 @@ export async function motoriProva() {
   if (!out.length) throw new Error('nessun browser di prova (Playwright non trovato o senza browser)');
   return out;
 }
+
+// ---- L'aereo del giocatore sullo schermo (18/12, vedi src/inquadratura.js e prova-dispositivi-browser.mjs) ----
+// Quanto schermo occupa il CORPO dell'aereo visto dalla camera di quel momento: { larg, alto, sopra, sotto } in frazioni dello
+// schermo (sopra e sotto contate dall'alto). Serve la pagina aperta con ?debug (window.__scena). Si proiettano i vertici veri
+// (uno ogni tanti, al massimo 4000), come li disegna la camera: nessuna stima.
+export function misuraAereoSchermo(pagina) {
+  return pagina.evaluate(() => {
+    const S = window.__scena; if (!S) return null;
+    const cam = S.camera, V = cam.position.constructor, v = new V(); let corpo = null;
+    cam.updateMatrixWorld(); S.aereo.updateMatrixWorld(true);
+    S.aereo.traverse(o => { if (o.name === 'Corpo' && o.isMesh) corpo = o; });
+    if (!corpo) return null;
+    const pos = corpo.geometry.attributes.position, st = Math.max(1, Math.floor(pos.count / 4000));
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (let i = 0; i < pos.count; i += st) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(corpo.matrixWorld).project(cam);
+      if (v.z > 1) continue;
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+    return { larg: (x1 - x0) / 2, alto: (y1 - y0) / 2, sopra: 0.5 - y1 / 2, sotto: 0.5 - y0 / 2, distanza: cam.position.distanceTo(S.aereo.position) };
+  });
+}
