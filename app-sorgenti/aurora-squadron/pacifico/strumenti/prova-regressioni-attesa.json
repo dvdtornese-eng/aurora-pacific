@@ -25,9 +25,7 @@
   "scie alte: solo se grande > 1 (bombardieri), non per ogni aereo",
   "condensa delle ali dei caccia: da 5 g",
   "blocco 16: scie alte solo ai bombardieri (errore nel controllo)",
-  "gregari: mai a meno di 12 m dal giocatore né fra loro (4 voli simulati da 90 s)",
-  "scuola: il passo «WINGMEN ATTACK» non è già finito appena si entra (con 2 abbattimenti dei passi prima)",
-  "computer col mouse: senza requestPointerLock il volo non aspetta il clic (conClic)"
+  "gregari: mai a meno di 12 m dal giocatore né fra loro (4 voli simulati da 90 s)"
  ],
- "_difetti_trovati_da_guardia": "18/12, collaudo come un giocatore: i controlli 17-19 di prova-regressioni.mjs descrivono difetti VERI ancora aperti (gregari uno dentro l'altro, passo della scuola saltato, CLICK TO FLY senza requestPointerLock). Falliscono finché non sono corretti; appena passano la build si ferma e vanno tolti da questo elenco (stessa regola degli altri)."
+ "_difetti_trovati_da_guardia": "18/12, collaudo come un giocatore: il controllo 17 di prova-regressioni.mjs descrive un difetto VERO ancora aperto (gregari uno dentro l'altro). Fallisce finché non è corretto; appena passa la build si ferma e va tolto da questo elenco (stessa regola degli altri). I controlli 18 (scuola, passo WINGMEN ATTACK saltato) e 19 (CLICK TO FLY senza requestPointerLock) sono corretti e fuori da qui (18/12)."
 }

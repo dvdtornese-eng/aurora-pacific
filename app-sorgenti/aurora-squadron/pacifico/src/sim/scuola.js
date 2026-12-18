@@ -132,8 +132,13 @@ export const LEZIONI = [
       { radio: [IO, 'Red Two and Red Three fly with you. Press {order} until they attack.'], titolo: 'SEND THE WINGMEN',
         entra: (s, S) => { S.b = s.abbattuti + s.abbattutiGregari; davanti(s, 1800, 0, 2); },
         segni: tasto('order', s => s.ordine === 1), prog: s => (s.ordine === 1 ? 1 : 0), fatto: s => s.ordine === 1 },
+      // (18/12) entra() azzera S.b: senza questo `entra` il conto partiva da 0 e, con gli Zero già abbattuti nei passi prima, il passo
+      // era finito appena si entrava (un fotogramma, frase e segni mai visti). Si conta da qui. Se non resta nessuno Zero da attaccare
+      // (preso dal giocatore mentre ordinava) il passo non può restare appeso: passa dopo tre secondi.
       { radio: [IO, 'They are attacking. Let them take the Zero.'], titolo: 'WINGMEN ATTACK',
-        segni: zeri, prog: () => 0, fatto: (s, S) => s.abbattutiGregari + s.abbattuti - S.b >= 1 },
+        entra: (s, S) => { S.b = s.abbattutiGregari + s.abbattuti; },
+        segni: zeri, prog: () => 0,
+        fatto: (s, S) => s.abbattutiGregari + s.abbattuti - S.b >= 1 || (s.passo - S.da > 3 * HZ && !s.zeri.some(z => z.vivo)) },
       { radio: [IO, 'Call them back: press {order} until they form up on your wing.'], titolo: 'FORM UP',
         segni: tasto('order', s => s.ordine === 2), prog: s => (s.ordine === 2 ? 1 : 0), fatto: s => s.ordine === 2 },
       // (D1, regole 32) le bombe: tre aerei parcheggiati su Spit Island (messi all'avvio, bersaglioScuola); il tasto 1 (BOMB) sgancia

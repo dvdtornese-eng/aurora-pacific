@@ -14,13 +14,26 @@ const INCLINA_ROLLIO = 32 * GRADI;   // inclinazione del telefono (come un volan
 const INCLINA_BECCHEGGIO = 22 * GRADI;   // inclinazione avanti/indietro per avere cabrata o picchiata piene
 const VIBRA_LIVELLO = { piena: 1, leggera: 0.5, spenta: 0 };   // opzione VIBRATION: vale per gamepad e telefono
 
+// (18/12) Il browser sa bloccare il puntatore? Il WebKit di Playwright su Linux non ha requestPointerLock, e [DA VERIFICARE] neppure
+// iPadOS col trackpad: lì il volo non deve aspettare un clic che non può mai bloccare niente (main.js, conClic). `el` serve alle prove.
+export const puntatoreBloccabile = (el = globalThis.Element) => !!el && !!el.prototype && 'requestPointerLock' in el.prototype;
+
+// Mouse a puntatore libero (senza blocco): la cloche segue il cursore, spostato dal centro della finestra. Stessa corsa del puntatore
+// bloccato (mira.js, CORSA 0,3) ma un po' più larga, perché il cursore si vede e deve restare dentro la finestra. Torna −1..1 (y giù).
+const CORSA_LIBERA = 0.35;
+export function clocheDaPosizione(x, y, larg, alt) {
+  const r = Math.max(120, Math.min(larg, alt) * CORSA_LIBERA);
+  return { x: clamp((x - larg / 2) / r, -1, 1), y: clamp((y - alt / 2) / r, -1, 1) };
+}
+
 export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrello, ordini, armi = {} }) {
   const stato = {
     dispositivo: 'nessuno',      // 'tocco' | 'mouse' | 'tastiera' | 'gamepad'
     opzioni: { facile: true, inverti: false, aiuto: 'medio', autofuoco: true, vibra: 'piena', inclina: false, mancino: false },
     tocco: { id: null, ox: 0, oy: 0, x: 0, y: 0, t0: 0 },
     inclina: { ok: false, x: 0, y: 1, z: 0, tara: true, neutro: 0 },   // gravità letta dal telefono, nel verso dello schermo
-    mouse: { attivo: false, x: 0, y: 0, fuoco: false },
+    mouse: { attivo: false, x: 0, y: 0, fuoco: false, mosso: false },   // mosso: dopo l'ultimo «via» il cursore si è mosso (puntatore libero)
+    senzaBlocco: false,          // il puntatore non si può bloccare (main.js lo decide): la cloche segue il cursore
     premuti: new Set(),          // tasti della tastiera
     bottoni: { FUOCO: new Set(), TURBO: new Set(), FRENO: new Set() },   // dita sui pulsanti a schermo
     gamepad: null,
@@ -52,6 +65,7 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
   superficie.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') {
       stato.dispositivo = 'mouse'; stato.mouse.attivo = true;
+      stato.mouse.x = e.clientX; stato.mouse.y = e.clientY;
       if (e.button === 0) stato.mouse.fuoco = true;
       if (e.button === 2) chiediManovra();   // tasto destro = acrobazia (il doppio clic no: si spara cliccando)
       blocca();
@@ -82,6 +96,7 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
     if (stato.dispositivo !== 'gamepad' || Math.abs(e.movementX) + Math.abs(e.movementY) > 4) { stato.dispositivo = 'mouse'; stato.mouse.attivo = true; }
     // la cloche si muove solo in volo e col puntatore bloccato: senza, il volo è fermo e aspetta il clic (main.js)
     if (document.pointerLockElement && document.body.classList.contains('in-volo')) stato.mira.muovi(e.movementX || 0, e.movementY || 0);
+    else if (stato.senzaBlocco && document.body.classList.contains('in-volo')) stato.mouse.mosso = true;   // puntatore libero: vale la posizione, vedi leggi()
   });
   // in volo lo scorrimento a due dita e il pizzico del touchpad non devono muovere o ingrandire la pagina
   const ferma = e => { if (document.body.classList.contains('in-volo')) e.preventDefault(); };
@@ -225,7 +240,13 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
     // ritorno da solo sulla rotta, niente aiuti. Dopo lo schianto e a partita nuova torna al centro.
     stato.puntaEVola = !!s && stato.dispositivo === 'mouse';
     if (stato.puntaEVola) {
-      if (s !== stato.partita || s.passo <= s.fermoFino) { stato.partita = s; stato.mira.centra(); }
+      if (s !== stato.partita || s.passo <= s.fermoFino) { stato.partita = s; stato.mira.centra(); stato.mouse.mosso = false; }
+      else if (stato.senzaBlocco && stato.mouse.mosso && !document.pointerLockElement) {
+        // puntatore libero: la cloche è dov'è il cursore, ma solo dopo che si è mosso dall'inizio del volo (un cursore fermo in un
+        // angolo mentre si vola con la tastiera non deve tirare l'aereo da una parte)
+        const c = clocheDaPosizione(stato.mouse.x, stato.mouse.y, window.innerWidth, window.innerHeight);
+        stato.mira.m.x = c.x; stato.mira.m.y = c.y;
+      }
       stato.mira.stick(cloche); sx = cloche.sx; sy = cloche.sy;
     }
     // la tastiera si somma a tutto (frecce o WASD): tenuta premuta, l'aereo gira o sale finché non la si lascia
@@ -299,7 +320,7 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
 
 const adesso = () => performance.now();
 let ultimoRombo = 0;
-const grossolano = matchMedia('(pointer: coarse)');
+const grossolano = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : { matches: false };   // (senza finestra, nelle prove in Node: nessun dito)
 // colpetto sull'iPhone: da Safari 17.4 un interruttore (input switch) toccato dà un battito. Funziona solo da un tocco vero
 let etichettaIos = null, ultimoIos = 0;
 function tocIos() {

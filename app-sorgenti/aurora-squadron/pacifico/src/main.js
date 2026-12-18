@@ -14,7 +14,7 @@ import { nuovaPartita, passo, assi, improntaStato, PASSO, HZ, REGOLE, MANOVRE, T
 import { amica } from './squadre.js';
 import { creaScena, QUALITA } from './scena.js';
 import { creaScala, REGOLE_SCALA } from './scala.js';
-import { creaComandi } from './comandi.js';
+import { creaComandi, puntatoreBloccabile } from './comandi.js';
 import { creaHud } from './hud.js';
 import { creaRadio } from './radio.js';
 import { giapponese, veste } from './lato.js';
@@ -657,14 +657,38 @@ let ultimoComando = { sx: 0, sy: 0, b: 0 };
 // puntatore bloccato (la cloche si muove sommando gli spostamenti, vedi mira.js): senza, il volo si ferma e un velo
 // dice CLICK TO FLY. Il clic sul velo blocca il puntatore e rimette la cloche al centro, senza sparare. Ci si arriva
 // con Esc dalla pausa (Esc non vale come clic per il browser), tornando da un'altra scheda o finestra, o se il blocco
-// non arriva. Se il browser lo rifiuta due volte si vola con tastiera o gamepad, e lo si dice.
-let attesa = false, attesaDa = 0, bloccoNegato = false, rifiuti = 0;
+// non arriva. (18/12) Se il browser non sa bloccare il puntatore (WebKit di Playwright su Linux, [DA VERIFICARE] iPadOS col
+// trackpad), lo rifiuta due volte o non risponde per niente dopo il clic, il clic non serve a niente e non si aspetta: si vola
+// lo stesso, col mouse a puntatore libero (la cloche segue il cursore, comandi.js), con tastiera o gamepad, e lo si dice.
+let attesa = false, attesaDa = 0, bloccoNegato = false, rifiuti = 0, chiestoAl = -1, avvisatoSenzaBlocco = false;
 const clicca = $('clicca');
 const conClic = () => {
   const d = comandi.stato.dispositivo;
-  return !telefono && !rivedendo && !bloccoNegato && d !== 'gamepad' && d !== 'tocco';
+  return !telefono && !rivedendo && !bloccoNegato && puntatoreBloccabile() && d !== 'gamepad' && d !== 'tocco';
 };
+const SILENZIO_BLOCCO = 1.2;   // secondi dopo il clic: né blocco né errore del browser = non arriverà (si prova dal fotogramma)
+// il puntatore libero vale per chi usa il mouse (non telefono, gamepad o replay) quando il blocco non c'è o è stato rifiutato
+function aggiornaSenzaBlocco() {
+  const libero = !telefono && !rivedendo && (bloccoNegato || !puntatoreBloccabile());
+  if (comandi.stato.senzaBlocco !== libero) { comandi.stato.senzaBlocco = libero; document.body.classList.toggle('senza-blocco', libero); }
+  return libero;
+}
+function senzaBloccoPuntatore() {
+  bloccoNegato = true; chiestoAl = -1;
+  aggiornaSenzaBlocco();
+  if (avvisatoSenzaBlocco) return;
+  avvisatoSenzaBlocco = true;
+  messaggio('MOUSE LOCK UNAVAILABLE · AIM WITH THE POINTER · KEYBOARD WORKS TOO', 6);
+}
 function aggiornaAttesa() {
+  const libero = aggiornaSenzaBlocco();
+  if (libero && modo === 'volo' && !avvisatoSenzaBlocco && comandi.stato.dispositivo === 'mouse') senzaBloccoPuntatore();
+  // il clic è partito e il browser non risponde (nessun pointerlockerror): vale come rifiuto definitivo
+  if (chiestoAl >= 0) {
+    if (document.pointerLockElement) chiestoAl = -1;
+    else if (modo !== 'volo' || !conClic()) chiestoAl = -1;
+    else if (tempo - chiestoAl > SILENZIO_BLOCCO) senzaBloccoPuntatore();
+  }
   const ora = modo === 'volo' && !epilogo && conClic() && !document.pointerLockElement;
   if (ora !== attesa) {
     attesa = ora; attesaDa = tempo;
@@ -681,6 +705,7 @@ function aggiornaAttesa() {
 function prendiCloche() {
   comandi.stato.mira.centra(); comandi.stato.mouse.fuoco = false;
   comandi.blocca();
+  if (conClic() && !document.pointerLockElement) chiestoAl = tempo;
 }
 clicca.addEventListener('pointerdown', e => {
   e.preventDefault(); e.stopPropagation();
@@ -692,12 +717,12 @@ clicca.addEventListener('pointerdown', e => {
 });
 clicca.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('pointerlockerror', () => {
+  chiestoAl = -1;   // il browser ha risposto (con un errore): non è silenzio
   if (modo !== 'volo' || !conClic()) return;
   // Chrome rifiuta per un secondo circa subito dopo Esc: quel rifiuto non conta, basta cliccare di nuovo
   if (performance.now() - liberatoAl < 1500) return;
   if (++rifiuti < 2) return;
-  bloccoNegato = true;
-  messaggio('MOUSE CAPTURE BLOCKED · FLY WITH KEYBOARD OR GAMEPAD', 6);
+  senzaBloccoPuntatore();
 });
 // lo stick da mostrare sul collimatore (hud.js): col mouse la cloche, se no l'ultimo comando senza l'inversione
 // (la tacca dice da che parte si spinge, non dove va il muso)

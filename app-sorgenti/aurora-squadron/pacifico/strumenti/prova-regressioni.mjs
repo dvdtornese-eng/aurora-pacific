@@ -363,15 +363,42 @@ try {
   S.p = i; S.b = 0; L.passi[i].entra?.(s, S);
   ok('scuola: il passo «WINGMEN ATTACK» non è già finito appena si entra (con 2 abbattimenti dei passi prima)', !L.passi[i].fatto(s, S));
 } catch (e) { ok('blocco 18: scuola, passo WINGMEN ATTACK' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+//     Stessa famiglia di difetti per TUTTI i passi: entrando in un passo con i contatori già alti dai passi prima (abbattimenti, bombardieri, bersagli
+//     a terra, acrobazie), nessun passo deve essere già finito. Uno che lo è passa in un fotogramma e il giocatore non ne sente la frase né ne vede i segni.
+try {
+  const { LEZIONI, creaScuola } = await import(path.join(PAC, 'src/sim/scuola.js'));
+  const L = LEZIONI[0], subito = [];
+  L.passi.forEach((P, i) => {
+    const S = creaScuola(L);
+    // i gregari partono in formazione (ordine 2); il passo FORM UP viene dopo quello d'attacco (ordine 1)
+    const s = { abbattuti: 6, abbattutiGregari: 2, giuBombardieri: 3, distruttiTerra: 3, manovre: 4, atterraggi: 0, ordine: P.titolo === 'FORM UP' ? 1 : 2, carrello: 0, rulla: true, usoArmi: 0, eventi: [],
+      ord: { b: 0 }, ordigni: [], ordPronto: 0, zeri: [], stormo: [], aTerra: [], pos: [0, 400, 0], dir: [0, 0, 1], suolo: 0, passo: 600, vel: 60, spari: 0, prossimoColpo: 0 };
+    S.p = i; S.da = s.passo; S.b = 0;
+    try { P.entra?.(s, S); } catch { /* i passi che creano bersagli vogliono una partita vera: questi non dipendono dai contatori */ }
+    let fatto = false; try { fatto = !!P.fatto(s, S); } catch { fatto = false; }
+    if (fatto) subito.push(`${i + 1} ${P.titolo}`);
+  });
+  ok('scuola: nessun passo è già finito appena si entra (contatori alti dai passi prima)', !subito.length, subito.join(', '));
+} catch (e) { ok('blocco 18b: scuola, passi già finiti all\'ingresso' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 19. CLICK TO FLY SENZA IL BLOCCO DEL PUNTATORE (18/12, CI: «webkit mac 1440x900: il volo gira» a 0,0 passi/s in tutte le esecuzioni): sul computer col
 //     mouse il volo aspetta il clic che blocca il puntatore (velo CLICK TO FLY); se il browser non ha requestPointerLock (WebKit di Playwright su Linux,
 //     iPadOS col trackpad [DA VERIFICARE]) comandi.blocca() esce in silenzio, non arriva nessun pointerlockerror e il volo resta fermo per sempre.
-//     Riprodotto togliendo requestPointerLock a Chromium: 0 passi/s, body.attesa, e anche dopo un clic sul velo. conClic deve tener conto del supporto.
+//     Riprodotto togliendo requestPointerLock a Chromium: 0 passi/s, body.attesa, e anche dopo un clic sul velo. Ora: conClic guarda il supporto
+//     (puntatoreBloccabile), il clic senza risposta vale come rifiuto, e il mouse vola a puntatore libero (la cloche segue il cursore, comandi.js).
 try {
   const main = leggi('src/main.js');
   const m = /const conClic = \(\) => \{([\s\S]*?)\n\};/.exec(main);
-  ok('computer col mouse: senza requestPointerLock il volo non aspetta il clic (conClic)', !!m && /requestPointerLock/.test(m[1]), m ? 'conClic non guarda requestPointerLock' : 'conClic non trovato');
+  ok('computer col mouse: senza requestPointerLock il volo non aspetta il clic (conClic)', !!m && /puntatoreBloccabile\(\)/.test(m[1]), m ? 'conClic non guarda puntatoreBloccabile()' : 'conClic non trovato');
+  const { puntatoreBloccabile, clocheDaPosizione } = await import(path.join(PAC, 'src/comandi.js'));
+  ok('puntatoreBloccabile: no senza Element, no senza requestPointerLock, sì con', !puntatoreBloccabile(undefined) && !puntatoreBloccabile({ prototype: {} }) && puntatoreBloccabile({ prototype: { requestPointerLock() {} } }));
+  const c0 = clocheDaPosizione(720, 450, 1440, 900), cN = clocheDaPosizione(1440, 0, 1440, 900), cM = clocheDaPosizione(900, 450, 1440, 900);
+  ok('puntatore libero: cursore al centro = cloche ferma, agli angoli = cloche piena, a metà strada = a metà', c0.x === 0 && c0.y === 0 && cN.x === 1 && cN.y === -1 && cM.x > 0.3 && cM.x < 0.9, JSON.stringify([c0, cN, cM]));
+  // il clic senza risposta: main.js lo conta (SILENZIO_BLOCCO) e passa al puntatore libero; e il puntatore libero è davvero letto da leggi()
+  ok('clic senza risposta del browser: dopo SILENZIO_BLOCCO si vola a puntatore libero', /const SILENZIO_BLOCCO = [\d.]+/.test(main) && /tempo - chiestoAl > SILENZIO_BLOCCO\) senzaBloccoPuntatore\(\)/.test(main) && /chiestoAl = tempo/.test(main));
+  const com = leggi('src/comandi.js');
+  ok('comandi.js legge il cursore quando senzaBlocco (clocheDaPosizione dentro leggi)', /stato\.senzaBlocco && stato\.mouse\.mosso && !document\.pointerLockElement/.test(com) && /clocheDaPosizione\(stato\.mouse\.x/.test(com));
+  ok('il cursore si vede a croce a puntatore libero (stile.css .senza-blocco)', /body\.in-volo\.senza-blocco:not\(\.attesa\)[^{]*\{cursor:crosshair\}/.test(leggi('src/stile.css')));
 } catch (e) { ok('blocco 19: CLICK TO FLY senza blocco del puntatore' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 20. HUD IN PIEDI SU iPHONE (18/12, collaudo: «troppo stipato»): i tre quadranti stanno in fila a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px, BOOST comincia

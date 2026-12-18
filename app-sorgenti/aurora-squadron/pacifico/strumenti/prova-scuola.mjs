@@ -54,7 +54,13 @@ function avvicina(s, freno) {
   const voluta = hc < 6 ? -clamp(hc * 0.008, 0.012, 0.05) : clamp((Math.max(0, 0.061 * (d + 150)) - hc) / 120, -0.14, 0.04);
   const sy = clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100);
   const dirLat = -s.dir[0] * uz + s.dir[2] * ux;   // la rotta rispetto all'asse (destra positiva)
-  const sx = clamp(Math.round(lat * 0.1 + dirLat * 120), -35, 35) * -1;
+  let sx = clamp(Math.round(lat * 0.1 + dirLat * 120), -35, 35) * -1;
+  // (18/12) lontano dall'asse (la sessione ora arriva all'anello anche da fianco, perché il passo dei gregari non salta più) si
+  // punta un punto dell'asse davanti, a una distanza che cresce con lo scarto: intercetta e poi segue l'asse come prima
+  if (Math.abs(lat) > 35 && d > 250) {
+    const avanti = Math.min(d, Math.abs(lat) * 5 + 500), tx = p.ax - ux * (d - avanti), tz = p.az - uz * (d - avanti);
+    sx = clamp(verso(s, tx, s.pos[1], tz).sx, -60, 60);
+  }
   return { sx, sy, b: freno ? TASTO.FRENO : 0 };
 }
 
@@ -130,6 +136,19 @@ ok(L.passi.every(p => p.titolo && p.radio && p.segni), 'ogni passo ha titolo, ra
   console.log('   passi con il verde atteso prima della fine:', nonVerdi.length ? 'MANCANO ' + nonVerdi.join(',') : 'tutti');
   const nonRossi = L.passi.map((_, k) => k + 1).filter(n => !rossi.has(n) && ![4, 5].includes(n));
   console.log('   passi mai rossi (ok subito):', nonRossi.join(',') || '—');
+}
+
+// (18/12) nessun passo salta da solo: ognuno dura almeno un quarto di secondo anche con un pilota che fa il suo (il passo «WINGMEN ATTACK»
+// finiva nello stesso fotogramma in cui si entrava, perché il suo conto partiva da 0 con gli Zero già abbattuti)
+{
+  const s = nuovaPartita(1, 'dogfight', { scuola: 1 });
+  let ultimo = -1, da = 0; const durate = [];
+  for (let i = 0; i < 60 * 600 && s.finitoAl < 0; i++) {
+    passo(s, pilota(s, i)); s.eventi.length = 0;
+    if (s.scuola.p !== ultimo) { if (ultimo >= 0) durate[ultimo] = (s.passo - da) / 60; ultimo = s.scuola.p; da = s.passo; }
+  }
+  const brevi = durate.map((d, k) => [k, d]).filter(([, d]) => d < 0.25).map(([k, d]) => `${k + 1} ${L.passi[k].titolo} ${d.toFixed(2)} s`);
+  ok(brevi.length === 0, `nessun passo dura meno di 0,25 s (${brevi.join(', ') || 'più breve: ' + Math.min(...durate.filter(Boolean)).toFixed(2) + ' s'})`);
 }
 
 // ---- 2. determinismo ----
