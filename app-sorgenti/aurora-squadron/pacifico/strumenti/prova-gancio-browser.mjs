@@ -1,6 +1,6 @@
 // Gancio d'arresto attaccato alla coda (18/12, collaudo di Guardia: «il gancio pende staccato sotto la coda» col carrello fuori).
 //   npm run build   (prima)   poi   PLAYWRIGHT=... node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-gancio-browser.mjs [id ...]
-// Per ogni aereo del giocatore: si vola con `?carrello` (carrello e gancio sempre giù), si prende il punto d'attacco del gruppo «Gancio» (la sua
+// Per ogni aereo del giocatore: si vola con `?carrello&gancio` (carrello e gancio sempre giù), si prende il punto d'attacco del gruppo «Gancio» (la sua
 // origine) e se ne misura la distanza dal vertice più vicino dell'aereo (gambe e gancio esclusi). Attaccato = a meno di 0,3 m. Misurato il 18/12 sulla
 // build 1dcaba9: P-51D 0,13 m; TBF 0,93 m e SBD 0,82 m (staccati: `creaGancio` in src/grafica/carrello.js lo mette al fondo della scatola dell'aereo,
 // ma sui velivoli con la coda alta il fondo è la pancia). Lento (un caricamento per aereo): una prova da lanciare a mano, non nella build.
@@ -44,7 +44,7 @@ for (const id of ids) {
   const ctx = await m.browser.newContext({ viewport: { width: d.W, height: d.H }, hasTouch: d.tocco, isMobile: d.tocco, deviceScaleFactor: 1, userAgent: d.ua });
   await ctx.addInitScript(([v, r]) => { localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); }, [carr, REG]);
   const p = await ctx.newPage();
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&debug&carrello&modalita=dogfight`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&debug&carrello&gancio&modalita=dogfight`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 300000 });
   await p.waitForTimeout(800);
   await p.evaluate(() => window.__volo.vaiMissione('convoy'));

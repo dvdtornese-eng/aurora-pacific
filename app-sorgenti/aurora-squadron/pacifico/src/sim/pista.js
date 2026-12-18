@@ -83,17 +83,54 @@ export const PISTA = {
 
 // (regole 32) l'assetto a terra di ogni aereo, in radianti di muso su rispetto al modello: riposo = tutte le ruote a terra
 // (misurato sui modelli del carrello: fondo del ruotino rispetto al fondo delle ruote principali e loro distanza), corsa = sulle
-// due ruote principali con la coda alzata, ruota = l'assetto di decollo; triciclo = il P-38 col ruotino davanti
+// due ruote principali con la coda alzata, ruota = l'assetto di decollo; triciclo = il P-38 col ruotino davanti.
+// (18/12, regole 118) `riposo` ora è esattamente l'assetto in cui le TRE ruote toccano la pista, calcolato dai vertici veri dei carrelli
+// (tan = dislivello / distanza fra il fondo delle principali e quello del ruotino); strumenti/carrello-controllo.mjs (nella build) lo rimisura e
+// ferma la pubblicazione se i numeri e il modello non coincidono: il ruotino non galleggia più (F4U 12 cm, J-Fight 50 cm) e non entra sotto la pista
 export const ASSETTO = {
   p51: { riposo: 0.026, corsa: -0.08, ruota: 0.02 },
-  f4u: { riposo: 0.27, corsa: 0.06, ruota: 0.17 },
-  p38: { riposo: 0.05, corsa: 0.05, ruota: 0.15, triciclo: 1 },
-  p47: { riposo: 0.19, corsa: 0.0, ruota: 0.12 },
-  tbf: { riposo: 0.045, corsa: 0.0, ruota: 0.1 },   // [DA VERIFICARE] riposo misurato sul modello (fondo del ruotino 0,32 m sopra le ruote su 7,1 m); corsa e ruota stimati
+  f4u: { riposo: 0.249, corsa: 0.06, ruota: 0.17 },
+  p38: { riposo: 0.045, corsa: 0.05, ruota: 0.15, triciclo: 1 },
+  p47: { riposo: 0.186, corsa: 0.0, ruota: 0.12 },
+  tbf: { riposo: 0.045, corsa: 0.0, ruota: 0.1 },   // [DA VERIFICARE] corsa e ruota stimati
 };
-ASSETTO.sbd = { riposo: 0.19, corsa: 0.0, ruota: 0.12 };   // SBD Dauntless (16/12) [DA VERIFICARE]
-ASSETTO.a6m = { riposo: 0.18, corsa: 0.0, ruota: 0.11 };   // A6M Zero (16/12): ruotino a −0,76 m, ruote a −2,05 m, 7,1 m fra i due [DA VERIFICARE]
+ASSETTO.sbd = { riposo: 0.191, corsa: 0.0, ruota: 0.12 };   // SBD Dauntless (16/12) [DA VERIFICARE]
+ASSETTO.a6m = { riposo: 0.188, corsa: 0.0, ruota: 0.11 };    // A6M Zero (16/12) [DA VERIFICARE]
+ASSETTO.jfight = { riposo: 0.202, corsa: 0.0, ruota: 0.11 };   // J-Fight (18/12, regole 118): prima senza riga, col ruotino 0,5 m sopra la pista [DA VERIFICARE] corsa e ruota
 export const ASSETTO_RISERVA = { riposo: 0.1, corsa: 0.0, ruota: 0.08 };
+
+// (18/12, regole 118) dove stanno le ruote principali sul modello, per l'aereo che a terra ruota attorno al loro asse (grafica/rullaggio.js):
+// asse = z delle due ruote principali rispetto all'origine (il muso è −z), largo = x di ognuna. Prima erano numeri a occhio: quello del F4U era
+// a −1,8 invece che a −2,51 e l'aereo ruotava attorno a un punto 0,7 m davanti alle sue ruote. Misurati sui vertici da strumenti/carrello-controllo.mjs
+// (`--misura`), che nella build ferma la pubblicazione se non coincidono col modello. Un aereo nuovo senza riga usa la riserva.
+export const RUOTE_GEO = {
+  p51: { asse: -2.81, largo: 1.69 },
+  f4u: { asse: -2.51, largo: 1.82 },
+  p38: { asse: -1.15, largo: 2.34 },
+  p47: { asse: -2.5, largo: 2.35 },
+  tbf: { asse: -3.2, largo: 2.16 },
+  sbd: { asse: -2.0, largo: 2.0 },
+  a6m: { asse: -3.01, largo: 1.11 },
+  jfight: { asse: -0.9, largo: 2.0 },
+};
+export const RUOTE_GEO_RISERVA = { asse: -2.4, largo: 1.9 };
+
+
+// (18/12, regole 118) il gancio d'arresto si vede SOLO per appontare. Davide (18/12): «il carrello posteriore non esisterebbe in quasi tutti i
+// modelli»: dietro l'aereo pendeva sempre, a carrello giù, un'asta nera lunga un metro (il gancio), anche su una pista di terra e anche sul P-51,
+// sul P-47 e sul P-38, che non l'hanno mai avuto, e dalla camera dietro sembrava un carrello posteriore. Ora scende solo sulla linea
+// d'avvicinamento di un ponte di portaerei, o mentre l'aereo rulla su un ponte (finché non parte la catapulta). Pura: la grafica (carrello.js)
+// la legge a ogni fotogramma. `s` è lo stato del volo; senza mondo (menu, hangar) o senza carrello giù: gancio su.
+export function gancioGiu(s) {
+  if (!s || !s.carrello || !s.terreno || !s.terreno.piste) return false;
+  const piste = s.terreno.piste;
+  if (s.rulla) { const p = piste[s.pistaTerra]; return !!(p && p.ponte) && !s.cata; }
+  if (s.dir[1] > 0.1 && !s.bolter) return false;   // appena decollato dal ponte, in salita, il gancio è già su (dopo un mancato aggancio, bolter, resta giù)
+  const lf = Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]);
+  if (lf < 0.3) return false;
+  const i = lineaPista(piste, s.pos[0], s.pos[2], s.dir[0] / lf, s.dir[2] / lf);
+  return i >= 0 && !!piste[i].ponte;
+}
 
 // (regole 32) l'incidenza: col carrello giù e lenti il muso sta più alto della traiettoria, e di più nella richiamata vicino a
 // terra (hr = metri sopra le ruote). È deterministica e senza stato: la grafica la disegna, la simulazione la usa al tocco

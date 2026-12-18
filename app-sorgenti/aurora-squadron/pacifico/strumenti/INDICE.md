@@ -160,8 +160,10 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `crea-lamiera.mjs` — Le due trame del menu (4/12): lamiera.webp (grana di metallo con graffi, in grigio: sta sopra un colore con
 - `crea-sagome.mjs` — Le sagome dall'alto degli aerei pilotabili (12/12, piano del grande aggiornamento, W2): servono alla fila
 
-## carrello (3)
+## carrello (5)
 
+- `carrello-controllo.mjs` — Aurora Pacific — controllo dei carrelli (18/12, regole 118): tre gambe vere (due principali sotto le ali + ruotino in coda, muso sul P-38), simmetria, assetto a tre punti e perno di rullaggio = modelli. Gira nella build (prova-regressioni, blocco 30); `--misura` stampa i numeri da scrivere.
+- `carrello-foto.mjs` — Aurora Pacific — foto e misure del carrello di ogni aereo con le gambe giù, nell'assetto di riposo a terra (18/12): fianco, davanti, sotto, dietro, ruota e ruotino da vicino; dice di quanto ogni ruota sta sopra il piano.
 - `carrello-jfight-a-codice.mjs` — Aurora Pacific — il carrello del JAPANESE FIGHTER costruito a codice (16/12). Il modello di Meshy vola già col
 - `carrello-sbd-a-codice.mjs` — Aurora Pacific — il carrello del SBD DAUNTLESS costruito a codice (16/12). Il modello di Meshy vola già col ca
 - `carrello-tolto.mjs` — Aurora Squadron: Pacific 1942 — tiene da parte i triangoli che prepara-caccia.mjs e prepara-p51.mjs tolgono co

@@ -5,7 +5,7 @@
 // bolter (tocco oltre l'ultimo cavo: si riparte), lo schianto contro la poppa troppo bassi, e lo stesso volo due volte, stessa impronta.
 // Esce con codice 1 se un controllo fallisce.
 import { nuovaPartita, passo, improntaStato, TASTO } from '../src/sim/volo.js';
-import { PISTA } from '../src/sim/pista.js';
+import { PISTA, gancioGiu } from '../src/sim/pista.js';
 import { quotaSuolo, PORTAEREI } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
@@ -57,16 +57,17 @@ console.log('1. il ponte è solido e la pista angolata sta sul ponte');
 function appontaggio(nome, oltre, opzioni = {}) {
   console.log(`2. appontaggio (${nome}), punto di tocco a ${oltre} m dal bordo`);
   const { s, g } = parti(1400, opzioni.lat || 0, oltre);
-  const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0;
+  const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0, gAvv = null, gTocco = null;
   for (let i = 0; i < 4500; i++) {
     const c = s.rulla ? { sx: 0, sy: 0, b: opzioni.turbo && s.vel > 5 ? TASTO.TURBO : 0 } : avvicina(s, g, 0.0612, oltre);
     const ev = vai(s, c); for (const e of ev) tutti.push(e);
-    if (ev.includes('atterra') || ev.includes('atterraggioDuro')) toccato = i;
+    if (ev.includes('lsoVista') && gAvv === null) gAvv = gancioGiu(s);   // (regole 118) il gancio scende sulla linea del ponte
+    if (ev.includes('atterra') || ev.includes('atterraggioDuro')) { toccato = i; gTocco = gancioGiu(s); }
     if (ev.includes('cavo')) { cavoPasso = i; { const h = pista(s); xCavo = (s.pos[0] - h.p.ax) * h.ux + (s.pos[2] - h.p.az) * h.uz; } vCavo = s.vel; }
     if (s.rulla && s.vel === 0 && fermo < 0) fermo = i;
     if (ev.includes('schianto') || ev.includes('riarmato') || (opzioni.fermaA && toccato >= 0 && i - toccato > opzioni.fermaA)) break;
   }
-  return { s, g, tutti, toccato, cavoPasso, fermo, xCavo, vCavo };
+  return { s, g, tutti, toccato, cavoPasso, fermo, xCavo, vCavo, gAvv, gTocco };
 }
 
 {
@@ -77,6 +78,7 @@ function appontaggio(nome, oltre, opzioni = {}) {
   ok(tutti.includes('lsoTaglia'), 'il segnalatore dice «Cut» sul bordo di poppa');
   ok(r.toccato >= 0 && !tutti.includes('schianto'), `tocco sul ponte senza schianto (eventi: ${[...new Set(tutti)].join(' ')})`);
   ok(tutti.includes('cavo'), 'il gancio prende un cavo');
+  ok(r.gAvv === true && r.gTocco === true && gancioGiu(s) === true, 'il gancio d\'arresto è giù sull\'avvicinamento, al tocco e fermo sul ponte (regole 118)');
   const sul = (s.pos[0] - g.p.ax) * g.ux + (s.pos[2] - g.p.az) * g.uz;
   ok(s.rulla === 1 && s.vel < 1, `l'aereo si ferma sul ponte (vel ${s.vel.toFixed(1)})`);
   ok(r.vCavo > 35, `il cavo lo prende a ${r.vCavo.toFixed(0)} m/s`);
@@ -85,15 +87,17 @@ function appontaggio(nome, oltre, opzioni = {}) {
   ok(s.atterraggi === 1 && s.atterraggiNemici === 0, 'conta come atterraggio sulla pista nostra');
   // la catapulta e il decollo dalla prua
   const ev2 = [];
-  let staccato = false, vmax = 0, cata = false;
+  let staccato = false, vmax = 0, cata = false, gancioSu = true;
   for (let i = 0; i < 1200 && !s.schianti; i++) {
     const ev = vai(s, { sx: 0, sy: s.vel >= PISTA.velStacco ? 60 : 0, b: TASTO.TURBO }); for (const e of ev) ev2.push(e);
     vmax = Math.max(vmax, s.vel);
     if (ev.includes('catapulta')) cata = true;
+    if ((s.cata || (!s.rulla && s.dir[1] > 0.15)) && gancioGiu(s)) gancioSu = false;   // dalla catapulta in poi, in salita, il gancio è su
     if (ev.includes('decollo')) staccato = true;
     if (!s.rulla && s.pos[1] - quotaSuolo(s.terreno, s.pos[0], s.pos[2]) > 30) break;
   }
   ok(cata, 'la catapulta lancia da fermi');
+  ok(cata && gancioSu, 'il gancio è su appena parte la catapulta e in salita (regole 118)');
   ok(staccato && !s.rulla, `decollo dal ponte (vel max ${vmax.toFixed(0)} m/s)`);
   ok(s.pos[1] > 20 && s.vel > 40 && !ev2.includes('schianto'), `vola via dalla prua, quota ${s.pos[1].toFixed(0)} m, ${s.vel.toFixed(0)} m/s, senza schianto`);
 }

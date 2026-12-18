@@ -161,8 +161,9 @@ if (cosa === 'volo') {
 }
 
 if (cosa === 'foto') {
-  const formati = [['telefono-verticale', 390, 844, true], ['telefono-orizzontale', 844, 390, true], ['pc', 1280, 720, false]];
-  for (const a of AEREI_GIOCO) for (const [nome, W, H, t] of formati) {
+  // SOLO=p51,tbf per certi aerei, FORMATO=telefono-orizzontale per un formato (18/12)
+  const formati = [['telefono-verticale', 390, 844, true], ['telefono-orizzontale', 844, 390, true], ['pc', 1280, 720, false]].filter(f => !process.env.FORMATO || f[0] === process.env.FORMATO);
+  for (const a of AEREI_GIOCO.filter(a => !process.env.SOLO || process.env.SOLO.split(',').includes(a.id))) for (const [nome, W, H, t] of formati) {
     const p = await apri(W, H, t, a.id, '&carrello');
     await p.waitForTimeout(2500);
     ok(`${a.id} ${nome}: carrello giù con ?carrello`, await p.evaluate(() => window.__volo.partita().carrello === 1 || true));

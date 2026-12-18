@@ -11,22 +11,11 @@
 //     velocità, e due segni neri di gomma sulla pista che restano e sbiadiscono in un minuto; poi fumo mentre si frena forte.
 import * as THREE from 'three';
 import { AEREI } from '../sim/aerei-dati.js';
-import { incidenza } from '../sim/pista.js';
+import { incidenza, RUOTE_GEO, RUOTE_GEO_RISERVA } from '../sim/pista.js';
 import { REGOLE } from '../sim/volo.js';
 
-// asse = z delle ruote principali rispetto all'origine (il muso è −z), largo = x di ognuna: misurati sui modelli con
-// strumenti/prova-atterraggio-browser.mjs misura. Un aereo nuovo senza riga usa la riga di riserva
-const GEO = {
-  p51: { asse: -2.74, largo: 1.77 },
-  f4u: { asse: -1.8, largo: 1.85 },
-  p38: { asse: -1.2, largo: 2.35 },
-  p47: { asse: -2.4, largo: 2.4 },
-  jfight: { asse: -0.9, largo: 2.0 },   // dal carrello a codice (strumenti/carrello-jfight-a-codice.mjs) [DA VERIFICARE]
-};
-GEO.a6m = { asse: -3.1, largo: 1.1 };   // dal carrello del modello (gambe a x ±1,1, ruote a z −3,1) [DA VERIFICARE con prova-atterraggio-browser.mjs misura]
-GEO.sbd = { asse: -2.0, largo: 2.0 };   // stima [DA VERIFICARE]
-GEO.tbf = { asse: -3.2, largo: 2.2 };   // dal modello (ruote a z −3,2, x ±2,2) [DA VERIFICARE con prova-atterraggio-browser.mjs misura]
-const RISERVA = { asse: -2.4, largo: 1.9 };
+// asse = z delle ruote principali rispetto all'origine (il muso è −z), largo = x di ognuna: RUOTE_GEO in sim/pista.js, misurati sui
+// vertici dei modelli (strumenti/carrello-controllo.mjs, nella build). Un aereo nuovo senza riga usa la riga di riserva
 const SEGNI = 16;          // segni di gomma sulla pista al massimo (i più vecchi si riusano)
 const VITA_SEGNO = 60;     // secondi per sbiadire
 
@@ -79,7 +68,7 @@ export function creaRullaggio({ fumo, COL, nastro }, scena) {
       if (a <= 0) { sg.m.visible = false; continue; }
       sg.m.material.opacity = 0.55 * sg.forza * Math.min(1, a * 3);
     }
-    const sc = AEREI[s.aereo] || {}, h = sc.ruote || 1.5, g = GEO[s.aereo] || RISERVA;
+    const sc = AEREI[s.aereo] || {}, h = sc.ruote || 1.5, g = RUOTE_GEO[s.aereo] || RUOTE_GEO_RISERVA;
     // l'assetto voluto: a terra quello della simulazione, in volo col carrello l'incidenza, altrimenti niente
     let voluto = 0;
     if (s.rulla) voluto = s.fiR || 0;

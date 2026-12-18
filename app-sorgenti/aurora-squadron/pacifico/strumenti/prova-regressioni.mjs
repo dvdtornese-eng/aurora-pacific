@@ -698,5 +698,31 @@ try {
   ok('workflow: il passo WebKit ha un limite di tempo (timeout-minutes)', /Prova su iPhone, iPad e Mac[^\n]*\n\s+timeout-minutes: \d+/.test(wf));
 } catch (e) { ok('blocco 27: prova-dispositivi lenta nel CI (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 30. CARRELLI E ATTERRAGGIO (18/12, regole 118; Davide: «quasi tutti i modelli hanno i carrelli fatti male, il carrello posteriore non esisterebbe… di solito sono
+//     solo i due carrelli sotto le ali, e in atterraggio va simulato bene»). I tre carrelli dei modelli (due principali sotto le ali, il ruotino sotto il timone, o il
+//     muso sul P-38) c'erano già e sono giusti; quello che pareva «un carrello posteriore» era il gancio d'arresto: un'asta nera di un metro che scendeva con OGNI carrello,
+//     anche su una pista di terra e sugli aerei dell'Esercito (P-51, P-47, P-38), e da dietro sembrava una gamba lunga sotto la coda. E la simulazione a terra aveva numeri
+//     sbagliati (perno del F4U 0,7 m davanti alle ruote, J-Fight senza assetto, ruotino 5-12 cm dentro o 0,5 m sopra la pista). Ora: (a) un solo punto misurato dai .glb
+//     (strumenti/carrello-controllo.mjs: numero e posto delle gambe, simmetria, ruotino in coda, assetto a tre punti, ruote e perno di rullaggio = modello), (b) il gancio
+//     scende solo per appontare (gancioGiu), (c) rullaggio.js legge il perno da sim/pista.js (RUOTE_GEO) e non da una tabella sua.
+try {
+  const { controlla } = await import(path.join(PAC, 'strumenti/carrello-controllo.mjs'));
+  await controlla(ok);
+  const { gancioGiu } = await import(path.join(PAC, 'src/sim/pista.js'));
+  const ponte = { ax: 0, az: 0, bx: 0, bz: 200, largo: 30, ponte: true }, terra = { ...ponte, ponte: false };
+  const volo = (piste, extra = {}) => ({ carrello: 1, terreno: { piste }, rulla: 0, pistaTerra: -1, cata: 0, bolter: 0, pos: [0, 60, -500], dir: [0, -0.04, 1], ...extra });
+  ok('gancio: giù sulla linea d\'avvicinamento di un ponte di portaerei', gancioGiu(volo([ponte])) === true);
+  ok('gancio: SU su una pista di terra (era giù con ogni carrello)', gancioGiu(volo([terra])) === false);
+  ok('gancio: SU col carrello su, anche davanti al ponte', gancioGiu(volo([ponte], { carrello: 0 })) === false);
+  ok('gancio: SU se si vola via dal ponte (verso l\'altro lato)', gancioGiu(volo([ponte], { dir: [0, 0, -1] })) === false);
+  ok('gancio: SU lontano dal ponte (oltre l\'avvicinamento) e senza mondo (menu, hangar)', gancioGiu(volo([ponte], { pos: [0, 60, -4000] })) === false && gancioGiu({ carrello: 1 }) === false && gancioGiu(null) === false);
+  ok('gancio: giù mentre si rulla sul ponte, su appena parte la catapulta', gancioGiu(volo([ponte], { rulla: 1, pistaTerra: 0 })) === true && gancioGiu(volo([ponte], { rulla: 1, pistaTerra: 0, cata: 1 })) === false);
+  ok('gancio: SU mentre si rulla su una pista di terra', gancioGiu(volo([terra], { rulla: 1, pistaTerra: 0 })) === false);
+  ok('gancio: SU appena decollato dal ponte in salita, resta giù dopo un mancato aggancio (bolter)', gancioGiu(volo([ponte], { dir: [0, 0.3, 1] })) === false && gancioGiu(volo([ponte], { dir: [0, 0.3, 1], bolter: 1 })) === true);
+  const car = leggi('src/grafica/carrello.js'), rul = leggi('src/grafica/rullaggio.js');
+  ok('carrello.js: il gancio si vede solo se gancioGiu lo vuole (non più con ogni carrello giù)', /import \{ gancioGiu \} from '\.\.\/sim\/pista\.js'/.test(car) && /gancioGiu\(s\)/.test(car) && !/gancio\.visible\s*=\s*fuori/.test(car));
+  ok('rullaggio.js: il perno di rullaggio viene da RUOTE_GEO di sim/pista.js (una tabella sola, misurata dai .glb)', /RUOTE_GEO\[/.test(rul) && /from '\.\.\/sim\/pista\.js'/.test(rul) && !/const GEO\s*=/.test(rul));
+} catch (e) { ok('blocco 30: carrelli e atterraggio' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

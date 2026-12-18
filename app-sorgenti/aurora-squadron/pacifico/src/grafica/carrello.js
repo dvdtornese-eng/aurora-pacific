@@ -5,11 +5,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { cachePulita } from './cache-vecchia.js';   // (18/12) i modelli aspettano che la memoria vecchia del browser sia pulita
+import { gancioGiu } from '../sim/pista.js';   // (18/12, regole 118) il gancio d'arresto scende solo per appontare
 
 const DURATA = 1.6;   // secondi per uscire o rientrare
 const SALITA = 0.25;  // metri di cui sale dentro l'ala mentre gira, così la ruota non resta appesa sotto
 // ?carrello nell'indirizzo lo tiene giù: per guardarlo prima che la simulazione lo comandi
 const SEMPRE_GIU = typeof location !== 'undefined' && /[?&]carrello\b/.test(location.search);
+// ?gancio nell'indirizzo tiene giù anche il gancio d'arresto (di base scende solo per appontare, sim/pista.js gancioGiu): per guardarlo e misurarlo
+const SEMPRE_GANCIO = typeof location !== 'undefined' && /[?&]gancio\b/.test(location.search);
 
 // il carrello di un aereo, o null se il file non arriva: si vola lo stesso
 export function caricaCarrello(file) {
@@ -24,15 +27,18 @@ export function caricaCarrello(file) {
 export function collegaCarrello(clone) {
   const gruppo = clone.getObjectByName('Carrello');
   if (!gruppo) return null;
-  // (16/12, regole 36) il gancio d'arresto: esce col carrello (per atterrare sulla portaerei), sotto la coda
+  // (16/12, regole 36) il gancio d'arresto, sotto la coda. (18/12, regole 118) scende SOLO per appontare (sim/pista.js, gancioGiu): prima usciva
+  // con ogni carrello, anche su una pista di terra e sugli aerei dell'Esercito, e da dietro sembrava un carrello posteriore che non c'è
   const gancio = creaGancio(clone, gruppo);
   let fuori = SEMPRE_GIU ? 1 : 0;   // 0 = dentro (non si disegna), 1 = giù
+  let ganc = SEMPRE_GANCIO ? 1 : 0;    // il gancio: 0 = su (non si disegna), 1 = giù
   // (16/12, regole 32) a terra le gambe (anche il ruotino) si accorciano quanto è compresso
   // l'ammortizzatore (s.hR sotto zero, fino a 32 cm): la ruota resta sulla pista e l'aereo le scende sopra
   let compresso = 0;
   const posa = () => {
     gruppo.visible = fuori > 0;
-    gancio.visible = fuori > 0.5;
+    gancio.visible = ganc > 0.05;
+    gancio.rotation.x = 0.1 + 0.4 * ganc;   // scende dalla coda di mezzo radiante, non compare di colpo
     for (const gamba of gruppo.children) {
       const [x, y, z] = gamba.userData.giro, dentro = 1 - fuori;
       gamba.rotation.set(x * dentro, y * dentro, z * dentro);
@@ -42,7 +48,9 @@ export function collegaCarrello(clone) {
   posa();
   return (dt, s) => {
     const voluto = SEMPRE_GIU || (s && s.carrello) ? 1 : 0;
+    const vgancio = SEMPRE_GANCIO || gancioGiu(s) ? 1 : 0;
     const c = s && s.rulla ? Math.min(0.32, Math.max(0, -(s.hR || 0))) : 0;
+    if (ganc !== vgancio) { ganc = vgancio > ganc ? Math.min(1, ganc + dt / 0.6) : Math.max(0, ganc - dt / 0.6); posa(); }
     if (fuori === voluto && c === compresso) return;
     compresso = c;
     fuori = voluto > fuori ? Math.min(voluto, fuori + dt / DURATA) : Math.max(voluto, fuori - dt / DURATA);
