@@ -467,6 +467,8 @@ try {
 //     `cam.prec` ma NON la posizione `cam.pos`: la molla di `insegui` la porta al nuovo punto in una ventina di fotogrammi, sopra il mare, con
 //     l'aereo fuori quadro o enorme. Il commento sopra dice «si riparte da fermi»: qui il controllo che anche `cam.pos` (o `cam.pronta = false`)
 //     venga rimessa nel ramo del salto. Visto nelle foto del collaudo (rinascita in Survival, 16 fotogrammi); controllo sul codice.
+//     CORRETTO (18/12, Atlante): il ramo del salto rimette `cam.pos` e `cam.su` dove starebbero in volo dritto; visto nel browser con un salto
+//     di 3,9 km: camera a 15 m dall'aereo già al 1° fotogramma (prima 311 m). Il controllo è ora attivo (non è più in attesa).
 try {
   const sc = leggi('src/scena.js');
   const m = sc.match(/if \(cam\.fot !== fotogramma - 1 \|\| cam\.prec\.distanceToSquared\(voluta\) > 3600\) \{([^}]*)\}/);

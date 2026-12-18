@@ -1097,8 +1097,11 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       // di vel / SEGUE_ESATTA lungo il muso: prima partiva sul punto e nel primo mezzo secondo l'aereo «scappava» in avanti
       if (!cam.pronta) { cam.pos.copy(voluta).addScaledVector(F, fermo ? 0 : -vel / SEGUE_ESATTA); cam.su.copy(Uv); cam.pronta = true; cam.fot = -2; }
       // si riparte da fermi anche quando il punto voluto salta più di 60 m in un fotogramma (un aereo va al massimo a ~20 m
-      // per fotogramma da 0,1 s): un salto non è una velocità, e la molla esatta lo prenderebbe per una
-      if (cam.fot !== fotogramma - 1 || cam.prec.distanceToSquared(voluta) > 3600) { cam.prec.copy(voluta); cam.suPrec.copy(cam.su); }
+      // per fotogramma da 0,1 s): un salto non è una velocità, e la molla esatta lo prenderebbe per una. (18/12) Si riparte
+      // da fermi davvero: anche la POSIZIONE (e il «sopra») va dove starebbe in volo dritto, come nel ramo `!cam.pronta`;
+      // prima restava dov'era e la molla la trascinava sul mare fino al nuovo punto (rinascita in Survival, dopo la kill
+      // cam): per una ventina di fotogrammi l'aereo era fuori quadro o enorme
+      if (cam.fot !== fotogramma - 1 || cam.prec.distanceToSquared(voluta) > 3600) { cam.pos.copy(voluta).addScaledVector(F, fermo ? 0 : -vel / SEGUE_ESATTA); cam.su.copy(Uv); cam.prec.copy(voluta); cam.suPrec.copy(Uv); }
       cam.fot = fotogramma;
       if (!fermo) insegui(cam.pos, cam.prec, voluta, SEGUE_ESATTA, dt, cam.scia);
       else cam.prec.copy(voluta);

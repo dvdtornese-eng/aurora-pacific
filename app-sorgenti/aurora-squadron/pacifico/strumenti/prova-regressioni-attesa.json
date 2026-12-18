@@ -24,8 +24,7 @@
   "blocco 15: pilota senza «mimetica a puntini» (errore nel controllo)",
   "scie alte: solo se grande > 1 (bombardieri), non per ogni aereo",
   "condensa delle ali dei caccia: da 5 g",
-  "blocco 16: scie alte solo ai bombardieri (errore nel controllo)",
-  "camera dietro: dopo un salto > 60 m anche la posizione della camera salta (non attraversa il mare)"
+  "blocco 16: scie alte solo ai bombardieri (errore nel controllo)"
  ],
  "_difetti_trovati_da_guardia": "18/12, collaudo come un giocatore: i controlli 17 (gregari uno dentro l'altro, corretto con la separazione in sim/gregari.js), 18 (scuola, passo WINGMEN ATTACK saltato) e 19 (CLICK TO FLY senza requestPointerLock) sono corretti e fuori da questo elenco. Qui restano solo le novità tolte col ripristino del 18/12."
 }
