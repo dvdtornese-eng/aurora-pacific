@@ -1,0 +1,32 @@
+# Prova su Safari vero (WebKit) PRIMA di entrare su main (18/12): un controllo nuovo della prova su dispositivi non deve arrivare su main senza
+# essere passato qui. Si lancia spingendo la modifica su un ramo claude/** (mai su main): `git push origin HEAD:claude/webkit-<nome>`.
+# Quando questo run è verde, il commit che porta la modifica su main scrive la riga «WebKit: <sha del commit provato qui>» (il cancello di
+# pubblica.yml la controlla: stesso contenuto dei file di prova, run verde di questo workflow).
+name: Prova WebKit
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi*.mjs'
+      - 'app-sorgenti/aurora-squadron/pacifico/strumenti/comune.mjs'
+      - '.github/workflows/prova-webkit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Prova su iPhone, iPad e Mac (WebKit e Chromium)
+        timeout-minutes: 25
+        run: |
+          npx playwright install --with-deps webkit chromium
+          node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi-browser.mjs

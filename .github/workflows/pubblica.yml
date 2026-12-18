@@ -15,6 +15,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read   # il cancello controlla che «Prova WebKit» sia verde per le modifiche alla prova dispositivi
 
 jobs:
   pubblica:
@@ -26,6 +27,7 @@ jobs:
       - name: Semaforo (luce verde, «Provato su iPhone/iPad/Mac», un controllo per ogni difetto)
         env:
           PRIMA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: node app-sorgenti/aurora-squadron/pacifico/strumenti/semaforo.mjs cancello --da "$PRIMA" --a "$GITHUB_SHA"
       - name: Segni di conflitto e numeri delle regole doppi
         run: node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs

@@ -58,6 +58,31 @@ export function giudica(oggetto, corpo, file, lock) {
   }
   return guai;
 }
+// Un controllo nuovo della prova su dispositivi (e comune.mjs) deve essere passato su WebKit in CI PRIMA di entrare su main (18/12: tre run di fila
+// rossi per un controllo che in WebKit misurava 0 aerei). Il commit scrive «WebKit: <sha>» di un commit già provato nel workflow «Prova WebKit».
+const FILE_WEBKIT = f => new RegExp(`^${RADICE}/strumenti/(prova-dispositivi[^/]*\\.mjs|comune\\.mjs)$`).test(f);
+export function giudicaWebkit(oggetto, corpo, file, ctx) {                       // ctx: { trovato, stessiFile, runVerde } (null = non controllabile qui)
+  if (!file.some(FILE_WEBKIT) || ESENTI.test(oggetto)) return [];
+  const sha = (corpo.match(/^WebKit:\s*([0-9a-f]{7,40})/im) || [])[1];
+  if (!sha) return ['cambia la prova su dispositivi ma non ha la riga «WebKit: <sha>» (prima va provata in CI: git push origin HEAD:claude/webkit-<nome>, aspetta «Prova WebKit» verde)'];
+  if (!ctx) return [];
+  if (!ctx.trovato) return [`«WebKit: ${sha}» non è un commit che conosco: spingilo prima su un ramo claude/**`];
+  if (!ctx.stessiFile) return [`i file della prova su dispositivi sono diversi da quelli provati in «WebKit: ${sha}»: rifai la prova dopo l'ultima modifica`];
+  if (ctx.runVerde === false) return [`il workflow «Prova WebKit» non è verde per ${sha}`];
+  return [];
+}
+function contestoWebkit(commit, sha, file) {
+  if (!sha) return null;
+  const pieno = prova(['rev-parse', '--verify', '--quiet', sha + '^{commit}']);
+  if (!pieno) return { trovato: false };
+  const P = pieno.trim();
+  const stessi = file.filter(FILE_WEBKIT).every(f => prova(['rev-parse', `${P}:${f}`]) === prova(['rev-parse', `${commit}:${f}`]));
+  let runVerde = null;
+  if (process.env.GITHUB_ACTIONS && process.env.GITHUB_REPOSITORY) {              // nel workflow si chiede a GitHub; in locale si controllano solo riga e file
+    try { runVerde = +execFileSync('gh', ['api', `repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/prova-webkit.yml/runs?head_sha=${P}&per_page=20`, '--jq', '[.workflow_runs[]|select(.conclusion=="success")]|length'], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim() > 0; } catch { runVerde = false; }
+  }
+  return { trovato: true, stessiFile: stessi, runVerde };
+}
 function verifica(da, a) {
   const zero = !da || /^0+$/.test(da) || prova(['cat-file', '-e', da + '^{commit}']) === null;
   const tratto = zero ? [`${a}^..${a}`] : [`${da}..${a}`];
@@ -67,7 +92,8 @@ function verifica(da, a) {
     const oggetto = git(['log', '-1', '--format=%s', s]).trim(), corpo = git(['log', '-1', '--format=%b', s]);
     const file = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '--root', s]).split('\n').filter(Boolean);
     let lock = ''; try { lock = JSON.parse(prova(['show', `${s}:${FLOCK_REL}`]) || '{}').chi || ''; } catch { /* file assente: nessuno */ }
-    for (const g of giudica(oggetto, corpo, file, lock)) { rossi++; console.log(`ROSSO ${s.slice(0, 8)} «${oggetto.slice(0, 70)}»: ${g}`); }
+    const wk = (corpo.match(/^WebKit:\s*([0-9a-f]{7,40})/im) || [])[1];
+    for (const g of [...giudica(oggetto, corpo, file, lock), ...giudicaWebkit(oggetto, corpo, file, file.some(FILE_WEBKIT) ? contestoWebkit(s, wk, file) : null)]) { rossi++; console.log(`ROSSO ${s.slice(0, 8)} «${oggetto.slice(0, 70)}»: ${g}`); }
   }
   console.log(`${rossi ? 'NO  ' : 'ok  '} ${shas.length} commit controllati (provato su iPhone/iPad/Mac, controllo per ogni difetto)`);
   return rossi === 0;
@@ -158,8 +184,20 @@ function provaMe() {
     t('workflow: i deploy fanno la coda e non si interrompono (cancel-in-progress false)', /group: pubblica-gioco\s+cancel-in-progress: false/.test(w));
     t('workflow: la prova su WebKit blocca la pubblicazione (niente continue-on-error)', !/continue-on-error/.test(w) && /prova-dispositivi-browser\.mjs/.test(w));
   }
-  { const ag = fs.readFileSync(path.join(REPO, '.claude/agents/semaforo.md'), 'utf8'), rg = fs.readFileSync(path.join(REPO, '.claude/REGOLE-AGENTI.md'), 'utf8');
-    t('regole: nessun thread annulla i run altrui (agente Semaforo e regole comuni)', /Mai annullare i run altrui/.test(ag) && /Mai annullare i run altrui/.test(rg)); }
+  { const ag = fs.readFileSync(path.join(REPO, '.claude/agents/semaforo.md'), 'utf8'), rg = fs.readFileSync(path.join(REPO, '.claude/REGOLE-AGENTI.md'), 'utf8'), dt = fs.readFileSync(path.join(PAC, 'SEMAFORO-REGOLE.md'), 'utf8');
+    t('regole: nessun thread annulla i run altrui (agente Semaforo, regole comuni, dettaglio)', /Mai annullare i run altrui/.test(ag) && /Mai annullare/.test(rg) && /Mai annullare i run altrui/.test(dt)); }
+  { const pd = [`${R}/strumenti/prova-dispositivi-browser.mjs`], K = { trovato: true, stessiFile: true, runVerde: true };
+    t('prova dispositivi cambiata senza «WebKit:» → rossa', giudicaWebkit('Nota', '', pd, null).length === 1);
+    t('prova dispositivi con «WebKit: sha» provato e verde → verde', giudicaWebkit('Nota', 'WebKit: abcdef1', pd, K).length === 0);
+    t('«WebKit: sha» sconosciuto → rosso', giudicaWebkit('Nota', 'WebKit: abcdef1', pd, { trovato: false }).length === 1);
+    t('file cambiati dopo la prova WebKit → rosso', giudicaWebkit('Nota', 'WebKit: abcdef1', pd, { ...K, stessiFile: false }).length === 1);
+    t('run WebKit non verde → rosso', giudicaWebkit('Nota', 'WebKit: abcdef1', pd, { ...K, runVerde: false }).length === 1);
+    t('commit che non tocca la prova dispositivi non chiede WebKit', giudicaWebkit('Nota', '', [`${R}/src/a.js`], null).length === 0);
+    const wf = fs.readFileSync(path.join(REPO, '.github/workflows/prova-webkit.yml'), 'utf8'), pub = fs.readFileSync(path.join(REPO, '.github/workflows/pubblica.yml'), 'utf8');
+    t('workflow Prova WebKit: parte su rami claude/** quando cambia la prova dispositivi', /claude\/\*\*/.test(wf) && /prova-dispositivi\*\.mjs/.test(wf) && /prova-dispositivi-browser\.mjs/.test(wf));
+    t('pubblica.yml: il cancello può leggere i run (GH_TOKEN, actions: read)', /GH_TOKEN: \$\{\{ github\.token \}\}/.test(pub) && /actions: read/.test(pub)); }
+  { const ag = fs.readFileSync(path.join(REPO, '.claude/agents/semaforo.md'), 'utf8'), dt = fs.readFileSync(path.join(PAC, 'SEMAFORO-REGOLE.md'), 'utf8');
+    t('regole: i controlli nuovi su dispositivi passano prima da WebKit in CI (agente, regole comuni, dettaglio)', /WebKit in CI/.test(ag) && /WebKit: <sha>/.test(fs.readFileSync(path.join(REPO, '.claude/REGOLE-AGENTI.md'), 'utf8')) && /prima WebKit in CI/.test(dt)); }
   const hook = fs.readFileSync(path.join(REPO, '.githooks/pre-push'), 'utf8');
   t('l\'hook lascia passare il push del solo lucchetto prima di chiederlo', /solo-lucchetto[^\n]*continue/.test(hook) && hook.indexOf('solo-lucchetto') < hook.indexOf('tieni'));
   return ko;

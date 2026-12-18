@@ -20,5 +20,6 @@ Prima del push, oltre alla regola 5: `semaforo.mjs verifica --da origin/main --a
 - Push rifiutato dal cancello: dici all'agente quale commit e quale regola; si corregge con un commit nuovo, mai riscrivendo la storia di main, mai allentando la regola.
 - Cambi una regola → aggiorni `semaforo.mjs --prova` (nella build). Riferisci: luce, lucchetto, cosa è stato fermato e perché.
 
-## Mai annullare i run altrui
-Nessun thread annulla, ferma o rilancia a mano un run di «Pubblica il gioco» che non ha lanciato lui (`gh api …/cancel`, `rerun`, `workflow_dispatch` sopra un run in corso): un run lento o rosso si corregge con un commit nuovo e lo si dice a Semaforo e Guardia. Unica eccezione: run FERMO oltre il limite del passo (25 minuti, che il workflow applica da solo), dopo averlo scritto al Semaforo con id e passo. (18/12 12:54: un run annullato a mano dopo 23 minuti nel passo WebKit.)
+## Altre regole (dettagli in `app-sorgenti/aurora-squadron/pacifico/SEMAFORO-REGOLE.md`)
+- **Mai annullare i run altrui**: un run lento o rosso si corregge con un commit nuovo.
+- **Controlli nuovi su dispositivi: prima WebKit in CI, poi main**: la modifica a `prova-dispositivi*.mjs`/`comune.mjs` passa da un ramo `claude/webkit-<nome>` e il commit per main porta `WebKit: <sha>`.
