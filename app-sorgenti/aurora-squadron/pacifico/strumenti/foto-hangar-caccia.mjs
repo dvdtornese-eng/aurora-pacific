@@ -40,6 +40,7 @@ for (const [nome, W, H, tocco, dpr] of DISP) {
   await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 180000 });
   await p.waitForTimeout(800);
+  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // il menu risponde solo a apertura finita
   let quanti = 0;
   for (let t = 0; t < 4 && !quanti; t++) {   // il clic può arrivare prima che il menu sia pronto: si riprova
     await p.evaluate(() => (document.getElementById('b-hangar') || document.querySelector('[data-garage="menu"]')).click());

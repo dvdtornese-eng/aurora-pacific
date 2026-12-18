@@ -1030,6 +1030,8 @@ try {
   ok('caccia Meshy: P-47D, A6M-46 e Rustwing Relic sono nel catalogo, pronti e con i numeri di volo', mancanti.length === 0 && GG.length >= 11, mancanti.join(' ') || String(GG.length));
   ok('caccia Meshy: le varianti dichiarano la base (P-47D → p47, A6M-46 → a6m) e volano con gli stessi numeri; Rustwing è un aereo nuovo', SCH.p47d.variante === 'p47' && SCH.a6m46.variante === 'a6m' && !SCH.rustwing.variante
     && ['vel', 'beccheggio', 'virata', 'danno', 'corazza'].every(k => SIM.p47d[k] === SIM.p47[k] && SIM.a6m46[k] === SIM.a6m[k]));
+  const pdb = leggi('strumenti/prova-dispositivi-browser.mjs');
+  ok('prova dispositivi, hangar: prima di aprirlo aspetta la fine dell\'apertura (body.apertura) e riprova il clic: in WebKit, col menu ancora coperto, misurava 0 aerei (run d2486eb)', /classList\.contains\('apertura'\)[\s\S]{1,200}\.g-pallini i[\s\S]{1,200}b-hangar/.test(pdb) && /nomiHangar\.length >= 11/.test(pdb));
 } catch (e) { ok('blocco caccia Meshy: P-47D, A6M-46, Rustwing' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 38. G4M BETTY PILOTABILE (18/12, Davide: «se hai altri modelli falli vedere lì, permetti di volare anche con i bombardieri»; id `g3m`, il modello di Meshy che era già il bombardiere

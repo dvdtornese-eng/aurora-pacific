@@ -90,7 +90,13 @@ for (const m of motori) {
     // traverso). Si apre l'hangar, si sfoglia tutto il catalogo con la freccia e si misura la scritta; src/adatta-nome.js la rimpicciolisce.
     const nomiHangar = await p.evaluate(async () => {
       const dopo = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
-      (document.getElementById('b-hangar') || document.querySelector('[data-garage="menu"]')).click(); await dopo();
+      // il menu risponde ai tocchi solo a apertura finita (body.apertura: caricamento e trailer): in WebKit ci mette di più. Si aspetta (al massimo 60 s)
+      // e si riprova il clic, senza dare per aperto un hangar che non lo è (prima: 0 aerei misurati su tre schermi su cinque)
+      for (let t = 0; t < 600 && document.body.classList.contains('apertura'); t++) await new Promise(r => setTimeout(r, 100));
+      for (let t = 0; t < 8 && !document.querySelectorAll('.g-pallini i').length; t++) {
+        (document.getElementById('b-hangar') || document.querySelector('[data-garage="menu"]')).click(); await new Promise(r => setTimeout(r, 700));
+      }
+      await dopo();
       const el = document.getElementById('g-nome'), n = document.querySelectorAll('.g-pallini i').length, righe = [];
       for (let k = 0; k < n; k++) {
         await dopo();
