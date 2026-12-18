@@ -191,6 +191,7 @@ export default {
   'Your first fighter. Fast, steady, good in a turn: the plane every other one is measured against.': 'Dein erster Jäger. Schnell, stabil, gut in der Kurve: der Maßstab für alle anderen.',
   'The dive-bomber that won Midway: rugged and slow, hits hard on the dive and takes a beating.': 'Der Sturzbomber, der Midway gewann: robust und langsam, trifft hart im Sturz und steckt viel ein.',
   'The Avenger: a big, rugged torpedo bomber. Slow and heavy, takes a beating, hits hard.': 'Der Avenger: ein großer, robuster Torpedobomber. Langsam und schwer, steckt viel ein, schlägt hart zu.',
+  'The Mitchell: a twin-engine medium bomber. Big, steady and tough, with a nose full of guns. Slow to turn.': 'Die Mitchell: ein zweimotoriger mittlerer Bomber. Groß, stabil und zäh, mit einer Nase voller MGs. Träge in der Kurve.',
   "Tactical map: tap to enlarge or shrink (N)": "Taktische Karte: tippen zum Vergrößern oder Verkleinern (N)",
   "Our forward outpost. Hold it and every raid breaks here first.": "Unser vorgeschobener Posten. Halte ihn, und jeder Angriff bricht sich zuerst hier.",
   "Lagoons and airstrips: the staging ground for the eastern push.": "Lagunen und Pisten: das Aufmarschgebiet für den Vorstoß nach Osten.",

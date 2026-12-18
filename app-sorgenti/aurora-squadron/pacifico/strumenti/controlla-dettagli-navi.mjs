@@ -97,7 +97,9 @@ ok('navi: solo classi del 1942 (nessun Chungmu, nessuna nave moderna)', nomiNavi
     `X ${mn(ix).toFixed(1)}…${mx(ix).toFixed(1)}, Z ${mn(iz).toFixed(1)}…${mx(iz).toFixed(1)}`);
   ok(`portaerei: l'isola è alta ${I.alta} m sopra il ponte (±2 m)`, Math.abs(mx(iy) - Q - I.alta) <= 2, `${(mx(iy) - Q).toFixed(1)} m`);
   // la corsia di appontaggio: l'ala di dritta del più grande aereo del giocatore non tocca l'isola, quella di sinistra resta sul ponte
-  const larghi = AEREI_GIOCO.map(sc => [sc.id, sc.preparazione && sc.preparazione.misura]).filter(([, m]) => m).sort((a, b) => b[1] - a[1]);
+  // (18/12) escluso chi non ha il gancio (ASSETTO.senzaGancio: il B-25, 20,6 m d'ala: tra l'isola e il bordo ci sono 19,5 m): sul ponte non prende i cavi (prova-portaerei, 2b)
+  const { ASSETTO: ASS } = await import(path.join(PAC, 'src/sim/pista.js'));
+  const larghi = AEREI_GIOCO.filter(sc => !(ASS[sc.id] && ASS[sc.id].senzaGancio)).map(sc => [sc.id, sc.preparazione && sc.preparazione.misura]).filter(([, m]) => m).sort((a, b) => b[1] - a[1]);
   const [idLargo, spanLargo] = larghi[0], X0 = PORTAEREI.pista.a[0];
   ok(`portaerei: l'ala di dritta del più largo (${idLargo}, ${spanLargo} m) sulla corsia (X ${X0}) resta fuori dall'isola (X ${I.x0})`, X0 + spanLargo / 2 < I.x0 - 0.5, `ala a X ${(X0 + spanLargo / 2).toFixed(2)}`);
   ok(`portaerei: l'ala di sinistra resta sul ponte (X ${X0 - spanLargo / 2} contro −${SC.semi})`, X0 - spanLargo / 2 > -SC.semi, '');

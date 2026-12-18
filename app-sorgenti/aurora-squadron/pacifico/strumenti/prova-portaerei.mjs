@@ -10,7 +10,7 @@ import { quotaSuolo, PORTAEREI } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
 
-const RUOTE = AEREI.p51.ruote;
+let RUOTE = AEREI.p51.ruote;   // cambia solo nella prova del B-25 (sotto)
 let errori = 0;
 const ok = (cond, msg) => { if (!cond) { console.error('  MALE: ' + msg); errori++; } else console.log('  ok: ' + msg); };
 const pista = s => { const p = s.terreno.piste[4], dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.sqrt(dx * dx + dz * dz); return { p, L, ux: dx / L, uz: dz / L }; };
@@ -31,9 +31,9 @@ function avvicina(s, g0, pend, oltre) {
   const rot = (s.dir[0] * g.uz - s.dir[2] * g.ux), voluta2 = clamp(0.004 * lat, -0.12, 0.12);
   return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
 }
-function parti(dist, lat, oltre) {
-  const s = nuovaPartita(1), g = pista(s);
-  metti(s, g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat, g.ux, g.uz, 62);
+function parti(dist, lat, oltre, aereo, vel = 62) {
+  const s = aereo ? nuovaPartita(1, 'esplora', { aereo }) : nuovaPartita(1), g = pista(s);
+  metti(s, g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat, g.ux, g.uz, vel);
   s.salute = 40;
   return { s, g };
 }
@@ -56,7 +56,7 @@ console.log('1. il ponte è solido e la pista angolata sta sul ponte');
 
 function appontaggio(nome, oltre, opzioni = {}) {
   console.log(`2. appontaggio (${nome}), punto di tocco a ${oltre} m dal bordo`);
-  const { s, g } = parti(1400, opzioni.lat || 0, oltre);
+  const { s, g } = parti(1400, opzioni.lat || 0, oltre, opzioni.aereo, opzioni.vel);
   const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0, gAvv = null, gTocco = null;
   for (let i = 0; i < 4500; i++) {
     const c = s.rulla ? { sx: 0, sy: 0, b: opzioni.turbo && s.vel > 5 ? TASTO.TURBO : 0 } : avvicina(s, g, 0.0612, oltre);
@@ -106,6 +106,19 @@ function appontaggio(nome, oltre, opzioni = {}) {
   console.log('   eventi:', [...new Set(r.tutti)].join(' '));
   ok(r.tutti.includes('bolter'), 'tocco oltre l\'ultimo cavo: bolter');
   ok(!r.tutti.includes('cavo'), 'nessun cavo preso');
+}
+{
+  // (18/12) il B-25 non ha il gancio d'arresto (20,6 m d'ala non stanno tra l'isola e il bordo del ponte): sul ponte non prende il cavo (tocca e riparte) e il gancio non si disegna
+  console.log('2b. il B-25 sul ponte: niente gancio, niente cavo');
+  const R0 = RUOTE; RUOTE = AEREI.b25.ruote;
+  const r = appontaggio('B-25, dove il cavo 3 prenderebbe un caccia', 66, { aereo: 'b25', vel: 50, turbo: true, fermaA: 400 });   // 50 m/s: il bimotore con 62 arriva a 70 e tocca duro (l'avvicinamento è tarato sul P-51D)
+  const rp = appontaggio('P-51 (controprova)', 66, { fermaA: 400 });
+  RUOTE = R0;
+  console.log('   eventi B-25:', [...new Set(r.tutti)].join(' '));
+  ok(r.toccato >= 0 && !r.tutti.includes('schianto'), 'il B-25 tocca il ponte senza schianto');
+  ok(!r.tutti.includes('cavo') && r.tutti.includes('decollo') && !r.tutti.includes('schianto'), 'senza gancio il cavo non lo prende: tocca e riparte dalla prua (nessuno schianto)');
+  ok(r.gAvv === false && r.gTocco === false, 'il gancio non scende né sull\'avvicinamento né al tocco');
+  ok(rp.tutti.includes('cavo') && rp.gAvv === true, 'controprova: il P-51D nello stesso avvicinamento prende il cavo e ha il gancio giù');
 }
 {
   console.log('3. troppo basso: contro la poppa');

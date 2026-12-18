@@ -13,7 +13,9 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { PAC } from './comune.mjs';
 
-export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight', 'f6f'];
+export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight', 'f6f', 'b25'];
+// i due a triciclo (ruotino davanti, non dietro): il P-38 e il B-25 (18/12)
+export const TRICICLO = ['p38', 'b25'];
 
 // m: composizione di matrici 4×4 a colonne (come glTF)
 const per = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -59,7 +61,7 @@ export async function controlla(ok) {
   const { ASSETTO, RUOTE_GEO } = await import(path.join(PAC, 'src/sim/pista.js'));
   for (const id of AEREI_CARRELLO) {
     const g = await misuraGambe(id), nomi = Object.keys(g).sort().join(',');
-    const tri = id === 'p38';
+    const tri = TRICICLO.includes(id);
     ok(`carrello ${id}: tre gambe (Destra, Sinistra e ${tri ? 'Muso' : 'Coda'}), niente altro`, nomi === (tri ? 'Destra,Muso,Sinistra' : 'Coda,Destra,Sinistra'), nomi);
     if (!g.Sinistra || !g.Destra || !(g.Coda || g.Muso)) continue;
     const d = derivati(g), L = g.Sinistra, R = g.Destra, T = d.terza;
@@ -78,7 +80,7 @@ export async function controlla(ok) {
     if (A) {
       const h = altezzaTerza(d, A.riposo);
       ok(`carrello ${id}: nell'assetto di riposo le tre ruote toccano la pista (la terza a meno di 3 cm)`, Math.abs(h) <= 0.03, `${(h * 100).toFixed(1)} cm ${h > 0 ? 'sopra' : 'sotto'} (riposo ${A.riposo}, dal modello ${d.riposo.toFixed(3)})`);
-      ok(`carrello ${id}: triciclo solo per il P-38`, !!A.triciclo === tri);
+      ok(`carrello ${id}: triciclo solo per il P-38 e il B-25`, !!A.triciclo === tri);
     }
   }
 }

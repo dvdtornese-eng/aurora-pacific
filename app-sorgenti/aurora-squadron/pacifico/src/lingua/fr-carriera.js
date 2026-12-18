@@ -185,6 +185,7 @@ export default {
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': "Deux moteurs et des armes dans le nez. Le plus rapide des quatre et un gros punch, mais des virages plus larges.",
   'The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.': "Le Jug : lourd et robuste. Celui qui frappe le plus fort, encaisse les dégâts, vire le plus large.",
   'The Avenger: a big, rugged torpedo bomber. Slow and heavy, takes a beating, hits hard.': "L’Avenger : un gros torpilleur robuste. Lent et lourd, encaisse les coups, frappe fort.",
+  'The Mitchell: a twin-engine medium bomber. Big, steady and tough, with a nose full of guns. Slow to turn.': 'Le Mitchell : un bombardier moyen bimoteur. Grand, stable et robuste, avec un nez plein de mitrailleuses. Lent au virage.',
   'The dive-bomber that won Midway: rugged and slow, hits hard on the dive and takes a beating.': "Le bombardier en piqué qui a gagné Midway : robuste et lent, frappe fort en piqué et encaisse bien.",
   'The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.': "Le Zero : léger comme une plume et d’une agilité folle. Vire mieux que tout, mais une rafale et il est fini.",
   'A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.': "Un chasseur japonais agile : léger, rapide en virage, mais peu blindé. Combats malin.",

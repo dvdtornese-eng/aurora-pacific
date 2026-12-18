@@ -98,6 +98,9 @@ ASSETTO.sbd = { riposo: 0.191, corsa: 0.0, ruota: 0.12 };   // SBD Dauntless (16
 ASSETTO.a6m = { riposo: 0.188, corsa: 0.0, ruota: 0.11 };    // A6M Zero (16/12) [DA VERIFICARE]
 ASSETTO.jfight = { riposo: 0.202, corsa: 0.0, ruota: 0.11 };   // J-Fight (18/12, regole 118): prima senza riga, col ruotino 0,5 m sopra la pista [DA VERIFICARE] corsa e ruota
 ASSETTO.f6f = { riposo: 0.176, corsa: 0.0, ruota: 0.11 };   // F6F Hellcat (18/12, Meshy): riposo misurato sul carrello-f6f.glb, corsa e ruota come l'A6M [DA VERIFICARE]
+// B-25 Mitchell (18/12, Meshy): triciclo come il P-38, riposo misurato sul carrello-b25.glb, ruota [DA VERIFICARE]. `senzaGancio`: il bombardiere di terra non ha il gancio
+// d'arresto (e con 20,6 m d'ala non sta tra l'isola e il bordo del ponte, 19,5 m): sul ponte non prende i cavi (tocca e riparte dalla prua) e il gancio non si disegna
+ASSETTO.b25 = { riposo: -0.005, corsa: 0.0, ruota: 0.12, triciclo: 1, senzaGancio: 1 };
 export const ASSETTO_RISERVA = { riposo: 0.1, corsa: 0.0, ruota: 0.08 };
 
 // (18/12, regole 118) dove stanno le ruote principali sul modello, per l'aereo che a terra ruota attorno al loro asse (grafica/rullaggio.js):
@@ -114,6 +117,7 @@ export const RUOTE_GEO = {
   a6m: { asse: -3.01, largo: 1.11 },
   jfight: { asse: -0.9, largo: 2.0 },
   f6f: { asse: -3.09, largo: 1.7 },   // F6F (18/12): dal carrello di Meshy
+  b25: { asse: -1.18, largo: 2.85 },  // B-25 (18/12): dal carrello di Meshy, misurato da carrello-controllo.mjs
 };
 export const RUOTE_GEO_RISERVA = { asse: -2.4, largo: 1.9 };
 
@@ -125,6 +129,7 @@ export const RUOTE_GEO_RISERVA = { asse: -2.4, largo: 1.9 };
 // la legge a ogni fotogramma. `s` è lo stato del volo; senza mondo (menu, hangar) o senza carrello giù: gancio su.
 export function gancioGiu(s) {
   if (!s || !s.carrello || !s.terreno || !s.terreno.piste) return false;
+  if (senzaGancio(s)) return false;   // il B-25 e chi come lui non ha il gancio
   const piste = s.terreno.piste;
   if (s.rulla) { const p = piste[s.pistaTerra]; return !!(p && p.ponte) && !s.cata; }
   if (s.dir[1] > 0.1 && !s.bolter) return false;   // appena decollato dal ponte, in salita, il gancio è già su (dopo un mancato aggancio, bolter, resta giù)
@@ -133,6 +138,9 @@ export function gancioGiu(s) {
   const i = lineaPista(piste, s.pos[0], s.pos[2], s.dir[0] / lf, s.dir[2] / lf);
   return i >= 0 && !!piste[i].ponte;
 }
+
+// l'aereo del giocatore non ha il gancio d'arresto (ASSETTO.senzaGancio: oggi solo il B-25)
+export const senzaGancio = s => !!(s && ASSETTO[s.aereo] && ASSETTO[s.aereo].senzaGancio);
 
 // (regole 32) l'incidenza: col carrello giù e lenti il muso sta più alto della traiettoria, e di più nella richiamata vicino a
 // terra (hr = metri sopra le ruote). È deterministica e senza stato: la grafica la disegna, la simulazione la usa al tocco

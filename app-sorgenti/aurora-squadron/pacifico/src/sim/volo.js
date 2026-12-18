@@ -14,7 +14,7 @@
 
 import { sen, cos, clamp, rng, impronta, GRADI } from './numeri.js';
 import { creaMondo, semeTeatro, quotaSolida, quotaSuolo, AREA, ARENA, PORTAEREI, muoviPortaerei } from './mondo.js';
-import { PISTA, ASSETTO, ASSETTO_RISERVA, incidenza, lineaPista, valutaTocco, dentroZona, sullaPista, lungoPista, erroreLso } from './pista.js';
+import { PISTA, ASSETTO, ASSETTO_RISERVA, senzaGancio, incidenza, lineaPista, valutaTocco, dentroZona, sullaPista, lungoPista, erroreLso } from './pista.js';
 import { leggiOrdine } from './gregari.js';
 import { creaNemici, passoNemici, colpoContro, inMira, improntaNemici, perdiAggancio, NEMICI } from './nemici.js';
 import { RILIEVI } from './rilievi.js';
@@ -784,7 +784,7 @@ function passoRulla(s, cmd) {
 // (andando verso b) il cavo lo prende e frena l'aereo con decelerazione costante: si ferma in cavoStop[n] metri. Oltre l'ultimo
 // cavo senza averlo preso è un «bolter»: a tutta manetta si riparte (la pista sul ponte continua verso la prua)
 function passoCavi(s, pista, px, pz) {
-  if (s.cavo || !s.carrello || s.vel < 8) return;
+  if (s.cavo || !s.carrello || s.vel < 8 || senzaGancio(s)) return;   // (18/12) senza gancio (B-25) i cavi non prendono: tocca e riparte dalla prua
   const t0 = lungoPista(pista, px, pz)[0] - PISTA.gancio, t1 = lungoPista(pista, s.pos[0], s.pos[2])[0] - PISTA.gancio;
   if (t1 <= t0) return;                                  // non va verso la prua
   const c = pista.cavi;

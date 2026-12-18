@@ -188,7 +188,7 @@ try {
 //     (larghezza sullo schermo ±15 % dal P-51D) si misura nel browser con prova-aerei-dietro-browser.mjs.
 try {
   const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
-  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
+  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05, b25: 20.6 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
   const lista = Array.isArray(AEREI_GIOCO) ? AEREI_GIOCO : Object.values(AEREI_GIOCO);
   for (const a of lista) {
     if (a.id === 'p51') continue;   // il riferimento: modello fatto a mano, apertura 11,3 (CHASE_APERTURA)
@@ -928,6 +928,60 @@ try {
   ok('trailer: parte solo col Corsair F4U (AEREO_TRAILER = f4u; main.js salta il trailer se in scena c\'è il P-51D di ripiego o il Wildcat in codice)', /const AEREO_TRAILER = 'f4u'/.test(ap) && /const corsair = scena\.aereoAttuale\(\) === 'f4u';/.test(mn) && /apertura\.pronto\(trailer && corsair\)/.test(mn) && /aereoAttuale: \(\) => attuale/.test(sc));
   ok('trailer: prova-dispositivi controlla nel browser la vernice di ogni fotogramma del trailer con la livrea oro scelta (livrea std, nessuna tinta, aereo f4u) e che la livrea torni dopo', /nel trailer l'aereo è il Corsair con i colori d'epoca, anche con la livrea oro scelta/.test(pd) && /finito il trailer torna la livrea scelta/.test(pd) && /vestiLivrea\('oro'\)/.test(pd));
 } catch (e) { ok('blocco 32: aereo del trailer senza tinta di livrea' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 37. B-25 MITCHELL PILOTABILE (18/12, Davide: «se hai altri modelli falli vedere lì, permetti di volare anche con i bombardieri»): il bombardiere è un aereo del
+//     giocatore come gli altri (modello Meshy, carrello, hangar, carico) ma ha DUE motori e il ruotino davanti. Qui le regole che lo tengono in piedi: due eliche
+//     simmetriche una per gondola, bombe e razzi appesi FUORI dalle gondole e senza toccarsi (con le bombe nell'hangar le vedevo dentro il motore), triciclo
+//     (come il P-38: ruotino davanti, assetto a terra dal modello, controllato da strumenti/carrello-controllo.mjs nel blocco 30), camera da dietro oltre la coda.
+try {
+  const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
+  const { ASSETTO, RUOTE_GEO } = await import(new URL('../src/sim/pista.js', import.meta.url).href);
+  const { AEREI_CARRELLO, TRICICLO } = await import(new URL('file://' + path.join(PAC, 'strumenti/carrello-controllo.mjs')).href);
+  const b = AEREI_GIOCO.find(a => a.id === 'b25');
+  ok('b25: è tra gli aerei del giocatore, col suo modello e il suo carrello', !!b && /giocatore-b25\.glb/.test(b.modello.file) && /carrello-b25\.glb/.test(b.carrello || ''));
+  if (b) {
+    const el = b.eliche || [];
+    ok('b25: due eliche simmetriche, una per gondola (x opposte, stessa z, versi opposti)', el.length === 2 && Math.abs(el[0].x + el[1].x) < 0.05 && el[0].z === el[1].z && el[0].verso === -el[1].verso && Math.abs(el[0].x) >= 2.5);
+    const c = b.carico, gond = el.length ? Math.abs(el[0].x) + 1.03 : 99;   // la gondola arriva a x 3,9 (misurato)
+    const st = c ? c.stazioni : {}, tutte = c ? [...st.bombe, ...st.grappolo, ...st.razzi] : [];
+    ok('b25: il carico appeso sta sotto le ali, tutto FUORI dalle gondole (x ≥ 3,9 m)', !!c && tutte.length > 0 && Math.min(...tutte) >= gond, c ? `min ${Math.min(...tutte)}` : 'senza carico');
+    const dist = l => l.slice(1).map((x, i) => Math.abs(x - l[i]));
+    ok('b25: bombe, grappoli e razzi non si toccano (bombe ≥ 0,6 m una dall\'altra, razzi ≥ 0,2 m)', !!c && Math.min(...dist(st.bombe), ...dist(st.grappolo)) >= 0.6 && Math.min(...dist(st.razzi)) >= 0.2);
+    ok('b25: la linea del ventre dell\'ala copre tutte le stazioni (nessun pezzo oltre la misura)', !!c && Math.max(...tutte) <= c.ala[c.ala.length - 1][0] + 0.01 && Math.min(...tutte) >= c.ala[0][0] - 0.2);
+    ok('b25: la camera da dietro sta oltre la coda (z ≥ 12 m, il modello è lungo 17 m)', b.attacchi.coda[2] >= 12);
+  }
+  ok('b25: triciclo come il P-38 (assetto con `triciclo`, nel controllo del carrello, perno di rullaggio dal modello)', !!ASSETTO.b25 && ASSETTO.b25.triciclo === 1 && AEREI_CARRELLO.includes('b25') && TRICICLO.includes('b25') && !!RUOTE_GEO.b25);
+  // senza gancio: i 20,6 m d'ala del B-25 non stanno tra l'isola e il bordo del ponte (19,5 m), e il bombardiere di terra non ha il gancio d'arresto: sul ponte il cavo non lo prende
+  // (tocca e riparte dalla prua) e il gancio non si disegna; chi invece ci sta (tutti gli altri) deve poter appontare. Prova vera di sim: stesso avvicinamento del P-51D (prova-portaerei.mjs).
+  const { PORTAEREI } = await import(new URL('../src/sim/mondo.js', import.meta.url).href);
+  const { senzaGancio, gancioGiu } = await import(new URL('../src/sim/pista.js', import.meta.url).href);
+  const { nuovaPartita, passo, TASTO } = await import(new URL('../src/sim/volo.js', import.meta.url).href);
+  const { AEREI: DATI } = await import(new URL('../src/sim/aerei-dati.js', import.meta.url).href);
+  const { atan2, cos, sen, clamp } = await import(new URL('../src/sim/numeri.js', import.meta.url).href);
+  const vano = PORTAEREI.isola.x0 + PORTAEREI.scafo.semi;   // dal bordo di sinistra del ponte all'isola
+  const larghi = AEREI_GIOCO.filter(a => a.preparazione && a.preparazione.misura > vano).map(a => a.id), senza = Object.keys(ASSETTO).filter(id => ASSETTO[id].senzaGancio);
+  ok(`portaerei: chi non ci sta tra l'isola e il bordo del ponte (${vano} m) è senza gancio, e solo lui (larghi: ${larghi.join(',') || '—'})`, larghi.join() === senza.join(), `senza gancio: ${senza.join(',')}`);
+  const ponte = aereo => {
+    const s = nuovaPartita(1, 'esplora', { aereo }), R = DATI[aereo].ruote, ev = [];
+    const g = () => { const p = s.terreno.piste[4], dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.sqrt(dx * dx + dz * dz); return { p, ux: dx / L, uz: dz / L }; };
+    const g0 = g(), a = atan2(-g0.ux, -g0.uz), vel = aereo === 'b25' ? 50 : 62;   // il bimotore a 62 m/s arriva a 70 e tocca duro: l'avvicinamento è tarato sul P-51D
+    s.pos = [g0.p.ax - g0.ux * 1400, g0.p.quota + R + 0.0612 * 1466 + 4, g0.p.az - g0.uz * 1400]; s.q = [cos(a / 2), 0, sen(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [g0.ux, 0, g0.uz]; s.vel = vel; s.invulnerabileFino = 1e9;
+    let gancioAlTocco = null;
+    for (let i = 0; i < 4500; i++) {
+      const { p, ux, uz } = g(), d = (p.ax - s.pos[0]) * ux + (p.az - s.pos[2]) * uz, lat = -(s.pos[0] - p.ax) * uz + (s.pos[2] - p.az) * ux, hc = s.pos[1] - (p.quota + R);
+      const voluta = clamp(-0.0612 + (0.0612 * (d + 66) - hc) / 120, -0.14, 0.04), rot = s.dir[0] * uz - s.dir[2] * ux, v2 = clamp(0.004 * lat, -0.12, 0.12);
+      const c = s.rulla ? { sx: 0, sy: 0, b: aereo === 'b25' && s.vel > 5 ? TASTO.TURBO : 0 } : { sx: clamp(Math.round(150 * (rot - v2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
+      s.eventi.length = 0; passo(s, c); for (const e of s.eventi) ev.push(e);
+      if (s.eventi.includes('atterra')) gancioAlTocco = gancioGiu(s);
+      if (s.eventi.includes('schianto') || s.eventi.includes('decollo') || (s.rulla && s.vel === 0)) break;
+    }
+    return { ev, gancioAlTocco };
+  };
+  const bb = ponte('b25'), pp = ponte('p51');
+  ok('b25: sul ponte non ha il gancio (senzaGancio, gancio su al tocco) e non prende il cavo: tocca e riparte dalla prua, senza schianto',
+    senzaGancio({ aereo: 'b25' }) && !senzaGancio({ aereo: 'p51' }) && bb.gancioAlTocco === false && bb.ev.includes('atterra') && !bb.ev.includes('cavo') && bb.ev.includes('decollo') && !bb.ev.includes('schianto'), [...new Set(bb.ev)].join(' '));
+  ok('portaerei: controprova, il P-51D nello stesso avvicinamento ha il gancio giù e prende il cavo', pp.gancioAlTocco === true && pp.ev.includes('cavo'), [...new Set(pp.ev)].join(' '));
+} catch (e) { ok('blocco 37: B-25 pilotabile' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

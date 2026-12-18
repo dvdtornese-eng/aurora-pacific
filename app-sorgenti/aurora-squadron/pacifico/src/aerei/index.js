@@ -16,8 +16,9 @@ import sbd from './sbd.js';
 import a6m from './a6m.js';
 import jfight from './jfight.js';
 import f6f from './f6f.js';
+import b25 from './b25.js';
 
-export const AEREI_GIOCO = [p51, f4u, p38, p47, tbf, sbd, a6m, jfight, f6f];
+export const AEREI_GIOCO = [p51, f4u, p38, p47, tbf, sbd, a6m, jfight, f6f, b25];
 export const SCHEDA = Object.fromEntries(AEREI_GIOCO.map(s => [s.id, s]));
 // l'aereo di riferimento: quello che si ha subito, e quello su cui si ripiega se un altro non si carica
 export const PRIMO = 'p51';

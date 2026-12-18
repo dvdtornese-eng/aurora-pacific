@@ -18,8 +18,8 @@ const sharp = richiedi('sharp');
 
 const [id, entrata, uscita] = process.argv.slice(2);
 // verso il rientro delle gambe principali: 'dentro' (verso la fusoliera) o 'dietro' (verso la coda)
-const PRINCIPALI = { p51: 'dentro', p47: 'dentro', f4u: 'dietro', p38: 'dietro', a6m: 'dentro', tbf: 'dentro', f6f: 'dietro' };
-if (!PRINCIPALI[id] || !entrata || !uscita) { console.error('uso: node prepara-carrello.mjs p51|p47|f4u|p38|a6m|tbf|f6f carrello-pieno.glb uscita.glb'); process.exit(1); }
+const PRINCIPALI = { p51: 'dentro', p47: 'dentro', f4u: 'dietro', p38: 'dietro', a6m: 'dentro', tbf: 'dentro', f6f: 'dietro', b25: 'dietro' };
+if (!PRINCIPALI[id] || !entrata || !uscita) { console.error('uso: node prepara-carrello.mjs p51|p47|f4u|p38|a6m|tbf|f6f|b25 carrello-pieno.glb uscita.glb'); process.exit(1); }
 const TRIANGOLI = 1500;   // per gamba
 const Q = Math.PI / 2;
 
@@ -66,7 +66,7 @@ for (const pezzo of PEZZI) {
       tri.push(nuovi.get(v));
     }
   }
-  if (tri.length < 30 || (pezzo.nome === 'Muso' && id !== 'p38')) continue;   // solo il P-38 ha il ruotino davanti
+  if (tri.length < 30 || (pezzo.nome === 'Muso' && id !== 'p38' && id !== 'b25')) continue;   // solo il P-38 e il B-25 (triciclo) hanno il ruotino davanti
   // il perno: in cima al pezzo, al centro di quello che sta negli ultimi 8 cm
   let cima = -Infinity;
   for (let i = 1; i < pos.length; i += 3) cima = Math.max(cima, pos[i]);

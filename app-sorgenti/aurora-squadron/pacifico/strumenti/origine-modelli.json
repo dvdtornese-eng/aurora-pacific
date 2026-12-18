@@ -91,6 +91,11 @@
    "uso": "carrello dell'A6M, ricavato dal modello Meshy",
    "sha256": "69998af2aac4573650830ee7816191b967632c1b868beb30c0b8e3ebaf1fb61c"
   },
+  "carrello-b25": {
+   "origine": "meshy",
+   "uso": "carrello del B-25 pilotabile, ricavato dal modello Meshy",
+   "sha256": "686004cc4c295578d454b0854b33de9ac110ff83a141941cacb8ff9dd538b28c"
+  },
   "carrello-f4u": {
    "origine": "meshy",
    "uso": "carrello del Corsair, ricavato dal modello Meshy",
@@ -145,6 +150,11 @@
    "origine": "meshy",
    "uso": "A6M Zero pilotabile («Japanese Zero Fighter»)",
    "sha256": "f8513d4919c0a303676a194c80f6a8fe0fc9816f3ff22d8f44fe80cbd2ead289"
+  },
+  "giocatore-b25": {
+   "origine": "meshy",
+   "uso": "B-25 Mitchell pilotabile («Executive Sweet B-25 Mitchell», Meshy di Davide)",
+   "sha256": "9ff276639d78e295cac5e5ecac7ed80e20d0b3e871082c7120cc2b17868913fe"
   },
   "giocatore-f4u": {
    "origine": "meshy",
