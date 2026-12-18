@@ -136,6 +136,8 @@ const menu = creaMenu({
   vetrina: () => posaVetrina(),
   // (16/12) un dito che trascina l'aereo nell'hangar lo fa girare sul piatto
   orbita: d => scena?.vetrinaOrbita(d),
+  // (18/12) l'hangar delle armi: mentre si sceglie, il carico appare appeso all'aereo (chiuso il foglio torna pulito)
+  carico: o => { scena?.vetrinaCarico(o); ridisegna = 2; },
   // (16/12, carriera) la livrea scelta nel carico: l'aereo di vetrina e di volo la prende subito
   livrea: id => scena?.impostaLivrea(id),
   grado: i => impostaGrado(i),

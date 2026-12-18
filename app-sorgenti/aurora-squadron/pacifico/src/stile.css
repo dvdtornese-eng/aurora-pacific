@@ -1020,7 +1020,18 @@ body.in-garage .pannello::before{opacity:0}
 .g-carriera{flex:1;min-width:0;margin:0;text-align:right;font:700 10px/1.2 var(--testo);letter-spacing:.12em;color:rgba(255,236,200,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-carriera b{margin-left:4px;font:700 15px var(--testo);color:#fff3dc;font-variant-numeric:tabular-nums}
 .g-carriera span{color:rgba(255,236,200,.62)}
-.g-posto{min-height:0}
+.g-posto{min-height:0;display:flex;align-items:flex-end;justify-content:center}
+/* (18/12) i tasti del carico sotto l'aereo, sopra il nastro della rotta: l'aereo si vede, il carico gli appare addosso mentre si sceglie */
+.g-carichi{position:relative;z-index:1;display:flex;gap:6px;width:min(94%,470px);margin-bottom:calc(2% + 44px)}
+.g-carichi[hidden]{display:none}
+.g-chip{flex:1 1 0;min-width:0;min-height:38px;padding:7px 4px 6px;border-radius:6px;border:1px solid rgba(239,230,205,.34);background:rgba(8,14,18,.74);color:var(--crema);
+  font:700 11px/1.1 var(--testo);letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.g-chip[aria-pressed=true]{border-color:var(--ambra);background:rgba(255,181,61,.22);box-shadow:inset 0 0 0 1px var(--ambra),0 3px 8px rgba(0,0,0,.45);color:#fff3dc}
+.g-chip:disabled{opacity:.42;cursor:default}
+@media (hover:hover){.g-chip:not(:disabled):hover{border-color:rgba(255,181,61,.7)}}
+.g-chip:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.naviga .g-chip:focus{outline:2px solid var(--scelta);outline-offset:2px;animation:scelta 1.3s ease-in-out infinite}
 .g-pannello{display:grid;gap:9px;align-content:start;justify-self:center;width:min(560px,100%);min-height:0;max-height:min(58vh,560px);overflow-y:auto;
   overscroll-behavior:contain;touch-action:pan-y;padding:12px 14px 14px;border-radius:8px;border:2px solid #0a1013;
   background:var(--ribattini),var(--lamiera),linear-gradient(rgba(20,29,34,.95),rgba(10,16,19,.97));background-blend-mode:normal,normal,normal,normal,overlay,normal;

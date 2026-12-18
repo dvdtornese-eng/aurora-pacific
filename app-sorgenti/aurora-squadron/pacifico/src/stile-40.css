@@ -183,6 +183,8 @@ body.ap-visto .comandi-m .m-btn,body:not(.apertura) .comandi-m .m-btn{animation:
 .g-azioni .m-btn{--f:12px;letter-spacing:.04em;padding:6px 6px 6px 36px}
 .g-azioni .m-btn:not(.vola){padding-left:6px}
 .g-azioni .m-btn:not(.vola)::before{display:none}
+/* (18/12) il via dell'hangar («FLY · OPEN BATTLE», e le sue traduzioni) andava a capo fuori dal pulsante: ora scende su due righe */
+.g-azioni .m-btn.vola{white-space:normal;line-height:1.15;text-align:center;text-wrap:balance}
 .g-nome b{font-size:clamp(17px,4.6vw,24px);letter-spacing:.02em}
 .m-btn:not(.primario){padding-left:44px}
 .corpo-foglio .scelte .m-btn,.h-azione .m-btn{letter-spacing:.06em}

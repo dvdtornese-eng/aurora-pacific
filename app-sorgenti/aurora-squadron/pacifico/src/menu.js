@@ -98,7 +98,7 @@ const PORTATA_KM = Math.round(REGOLE.velColpo * REGOLE.vitaColpo / PASSI_AL_SECO
  * pronto()   → il via è acceso (gli aerei sono arrivati): FLY MISSION si può premere
  * nuovoPilota() / tornaPilota() → (15/12, N1) i pulsanti NEW PILOT e BACK TO MY RECORD del foglio del pilota (main.js)
  */
-export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = () => {}, indietro = () => {}, padUsato = () => {}, musica = () => {}, vola = () => {}, pronto = () => true, aereo = () => {}, vetrina = () => {}, scuola = () => {}, nuovoPilota = () => {}, tornaPilota = () => {}, orbita = () => {}, livrea = () => {}, grado = () => {}, telescrivente = () => {}, bacheca = () => {} } = {}) {
+export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = () => {}, indietro = () => {}, padUsato = () => {}, musica = () => {}, vola = () => {}, pronto = () => true, aereo = () => {}, vetrina = () => {}, scuola = () => {}, nuovoPilota = () => {}, tornaPilota = () => {}, orbita = () => {}, carico = () => {}, livrea = () => {}, grado = () => {}, telescrivente = () => {}, bacheca = () => {} } = {}) {
   // ---- il foglio: briefing, comandi, impostazioni, hangar, pilota, crediti ----
   const foglio = $('foglio'), titolo = $('foglio-titolo'), chiudiBtn = $('foglio-chiudi');
   const piastra = foglio.querySelector('.piastra'), corpo = foglio.querySelector('.corpo-foglio');
@@ -442,6 +442,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     if (aperto()) { foglio.hidden = true; linguette.hidden = true; daDove = null; }
     if (!garageAperto()) gFuoco = document.activeElement;
     gDa = da;
+    gAnte = false;   // si entra con l'aereo pulito: il carico si vede dopo averlo scelto
     gQui = indiceDi(aereoScelto(leggi()));
     garage.hidden = false;
     document.body.classList.add('in-garage');
@@ -468,6 +469,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     impostaBacheca(false);
     garage.hidden = true;
     document.body.classList.remove('in-garage');
+    gAnte = false; anteprimaArmi();   // fuori dall'hangar l'aereo è di nuovo pulito
     aereo(aereoScelto(leggi()));   // un aereo chiuso guardato e basta lascia il posto al tuo
     vetrina();
     mostraHangar(); aggiornaScelta();
@@ -1030,6 +1032,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   riempi.carico = (opz = {}) => {
     caricoDa = { famiglia: opz.famiglia || caricoDa.famiglia, torna: opz.torna };
     const h = leggiHangar(), fam = caricoDa.famiglia;
+    anteFam = fam;
     const car = leggi();
     const voce = (gruppo, x, scelto, extra = '') => {
       // (16/12, carriera) ciò che si sblocca con gradi e medaglie: chiuso finché non si è arrivati (carriera.js, sbloccato)
@@ -1069,16 +1072,56 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       if (b.dataset.gruppo === 'livrea') livrea(b.dataset.id);
       for (const x of f.querySelectorAll(`.c-voce[data-gruppo="${b.dataset.gruppo}"]`)) { const si = x === b; x.classList.toggle('scelta', si); x.setAttribute('aria-pressed', String(si)); }
       riassuntoCarico();
+      if (b.dataset.gruppo === 'aria' || b.dataset.gruppo === 'attacco') { anteFam = b.dataset.gruppo; if (garageAperto()) gAnte = true; anteprimaArmi(); }   // l'aereo mostra subito ciò che si è scelto
     });
     $('c-fatto').addEventListener('click', () => { const id = caricoDa.torna; chiudi(); if (id) apri('missione', { id }); });
     return null;
   };
+  // (18/12, Davide: «gli aerei giocano sempre senza equipaggiamento, l'equipaggiamento (solo razzi, solo bombe o tutte e due) esce con l'aereo nelle
+  // partite in cui è previsto o nella battaglia libera; lì l'utente deve vedere l'aereo in un hangar e caricarsi le cose a scelta, come nel garage di
+  // Need for Speed») L'aereo della vetrina è SEMPRE pulito (scena.js, ordigni.aggiorna). Si appende un carico solo nell'hangar, e solo dopo che chi guarda
+  // l'ha scelto: coi tasti CLEAN · ROCKETS · BOMBS · BOTH sotto l'aereo, o nel foglio LOADOUT (linguetta delle armi, dove l'aereo si vede su tablet e PC).
+  // Uscendo dall'hangar torna pulito. `gAnte`: in questa visita all'hangar si è scelto qualcosa.
+  let anteFam = null, gAnte = false;
+  function anteprimaArmi() {
+    const foglioArmi = !foglio.hidden && foglio.dataset.pagina === 'carico' && (foglio.dataset.scheda || 'armi') === 'armi';
+    if (!foglioArmi && !(gAnte && garageAperto())) { carico(null); return; }
+    const fam = foglioArmi ? (anteFam || caricoDa.famiglia || 'attacco') : famigliaOra(), h = leggiHangar();
+    const c = CARICHI[fam].find(x => x.id === h[fam]) || CARICHI[fam][0];
+    carico({ b: c.b, g: c.g, r: c.r });
+  }
+  new MutationObserver(anteprimaArmi).observe(foglio, { attributes: true, attributeFilter: ['hidden', 'data-pagina', 'data-scheda'] });
+  // i quattro tasti sotto l'aereo (nel posto libero dell'hangar, #g-carichi): pulito, solo razzi, solo bombe, tutte e due. Nel Dogfight e nelle missioni
+  // d'aria ci sono solo i razzi (le bombe non servono, famigliaCarico in sim/armi.js). Il carico fine (pesante, grappoli, nastro, pilota) sta in LOADOUT
+  const TASTI_CARICO = {
+    attacco: [['guns', 'CLEAN'], ['rockets', 'ROCKETS'], ['bombs', 'BOMBS'], ['std', 'BOTH']],
+    aria: [['guns', 'CLEAN'], ['r4', '4 ROCKETS'], ['r8', '8 ROCKETS']],
+  };
+  function disegnaTasti() {
+    const el = $('g-carichi');
+    if (!el || !garageAperto()) return;
+    const fam = famigliaOra(), h = leggiHangar(), car = leggi();
+    // il tasto acceso dice ciò che l'aereo mostra: finché non si è scelto nulla l'aereo è pulito, quindi è acceso CLEAN solo se il carico di partenza è già quello
+    const scelto = CARICHI[fam].find(x => x.id === h[fam]), pulitoDiPartenza = !!scelto && !scelto.b && !scelto.g && !scelto.r;
+    el.innerHTML = TASTI_CARICO[fam].map(([id, nome]) => {
+      const sb = sbloccato(car, 'carico', id), acceso = h[fam] === id && (gAnte || pulitoDiPartenza);
+      return `<button type="button" class="g-chip" data-fam="${fam}" data-id="${id}" aria-pressed="${acceso}"${sb.aperto ? '' : ' disabled'}>${nome}</button>`;
+    }).join('');
+    el.hidden = false;
+    for (const b of el.querySelectorAll('.g-chip')) b.addEventListener('click', () => {
+      scriviHangar({ [b.dataset.fam]: b.dataset.id });
+      gAnte = true;
+      disegnaTasti(); riassuntoCarico(); anteprimaArmi();
+      if (nav.naviga()) nav.scegli(el.querySelector(`.g-chip[data-id="${b.dataset.id}"]`));
+    });
+  }
   // la riga del carico nell'hangar a tutto schermo (sotto i dati dell'aereo): cosa si porta nel prossimo volo
   function famigliaOra() {
     if (gDa.tipo === 'briefing') return MISSIONE[gDa.id]?.attacco ? 'attacco' : 'aria';
     return modalitaOra === 'esplora' ? 'attacco' : 'aria';
   }
   function riassuntoCarico() {
+    disegnaTasti();
     const el = $('g-carico-t');
     if (!el) return;
     const h = leggiHangar(), fam = famigliaOra(), c = CARICHI[fam].find(x => x.id === h[fam]);
