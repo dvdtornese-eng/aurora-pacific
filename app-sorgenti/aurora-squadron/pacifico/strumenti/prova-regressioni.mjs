@@ -913,7 +913,7 @@ try {
   const giusti = ['prova-portaerei-browser.mjs', 'prova-atterraggio-browser.mjs', 'prova-danni-browser.mjs'].filter(f => !leggi('strumenti/' + f).includes(`setItem('${chiave}'`));
   ok('strumenti del browser: le prove con il volo scrivono la chiave giusta della scuola (visto: true)', giusti.length === 0, giusti.join(' '));
 } catch (e) { ok('blocco 36: chiave della scuola nelle prove del browser' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
-// 38. SOPRAVVIVENZA completa (18/12, reintroduzione SV, regole 122): ondate a tema, boss, potenziamenti, modificatori, sfida del giorno.
+// 39. SOPRAVVIVENZA completa (18/12, reintroduzione SV, regole 122): ondate a tema, boss, potenziamenti, modificatori, sfida del giorno.
 //     La simulazione ha la sua prova (prova-sopravvivenza.mjs, nella build); qui i legami che quella non vede: ogni testo nuovo ha la sua riga
 //     nei sei dizionari (le frasi composte dell'HUD si traducono a pezzi, e un pezzo mancante restava inglese in silenzio), ogni modificatore
 //     della sfida del giorno esiste, e il modificatore TEMPESTA non rientra finché non c'è la simulazione delle celle di temporale (celleTempesta).
@@ -938,7 +938,7 @@ try {
   ok('sopravvivenza: sul telefono in piedi la riga dell\'ondata (lunga) sta da sola e più piccola, e su ogni schermo i contatori vanno a capo prima dei tondi; il consiglio scende sotto il blocco dei contatori (prima finivano uno sopra l\'altro e sotto i tondi)',
     /classList\.toggle\('surv', !!\(partita\.mis && partita\.mis\.def\.sopravvivenza\)\)/.test(mn) && /#riga-m1\.surv\{flex:1 0 100%/.test(cs36) && /\n\.angolo\.sx\{flex-wrap:wrap;gap:6px 14px;max-width:calc\(100% - 204px\)\}/.test(cs36) && /#consiglio\{bottom:auto;top:max\(86px,[^;]*var\(--sx-fondo/.test(cs36));
   ok('sopravvivenza: le registrazioni portano il modificatore (registro.modificatore) e il replay lo rimette', /registro\.modificatore = modificatore/.test(mn) && /replay \? replay\.modificatore/.test(mn));
-} catch (e) { ok('blocco 38: sopravvivenza completa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+} catch (e) { ok('blocco 39: sopravvivenza completa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 32. L'AEREO DEL TRAILER NON È «GIALLO GRIGIO» (18/12, Davide: «smettila di mettere l'aereo di introduzione nel video giallo grigio, non mi piace»): il Corsair del
 //     trailer è l'aereo del giocatore e scena.js gli moltiplicava la tinta della livrea scelta nell'hangar (VICTORY GOLD #e8c76a su un aereo blu = giallo-grigio sporco,
