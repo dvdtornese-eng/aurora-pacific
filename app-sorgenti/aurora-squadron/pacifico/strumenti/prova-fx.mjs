@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const opz = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
 const [uscita = '/tmp/prova-fx'] = args.filter(a => !a.startsWith('--'));
 mkdirSync(uscita, { recursive: true });
-const TEMPI = [0.05, 0.15, 0.3, 0.6, 1.2, 2.5];   // secondi dopo lo scoppio (skill effekseer-vfx-web §5)
+const TEMPI = opz.tempi ? String(opz.tempi).split(',').map(Number) : [0.05, 0.15, 0.3, 0.6, 1.2, 2.5];   // secondi dopo lo scoppio (skill effekseer-vfx-web §5); --tempi=0.15,0.6 per meno foto
 
 // ---------------------------------------------------------------- unire le strisce: prima (fiamme.js) sopra, dopo sotto
 if (opz.unisci) {
@@ -84,7 +84,8 @@ function trovaPlaywright() {
 }
 const { chromium } = trovaPlaywright();
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: FOTO ? 2 : 1 });
+const DPR = FOTO ? +(opz.dpr || 2) : 1;   // --w=390 --h=844 --dpr=1: altre misure (telefono in piedi, desktop), foto più rapide
+const page = await browser.newPage({ viewport: { width: +(opz.w || 844), height: +(opz.h || 390) }, deviceScaleFactor: DPR });
 const errori = [], avvisi = [], scaricati = {};
 page.on('pageerror', e => errori.push(e.message));
 page.on('crash', () => console.log('LA PAGINA È CADUTA'));
@@ -97,6 +98,8 @@ await page.addInitScript(() => {
   window.AudioContext = window.webkitAudioContext = undefined;
   // niente blocco del puntatore: il gioco resta su «clicca per volare», la simulazione ferma, la scena si disegna
   delete Element.prototype.requestPointerLock;
+  // la proposta della scuola di volo (NEW PILOT / primo avvio) copre il pulsante: la si dà per già vista
+  try { localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true })); } catch { /* pazienza */ }
   // quanti programmi compila la scheda (dopo l'avvio non ne deve compilare nessuno: sarebbe uno scatto a metà volo)
   window.__compilati = 0;
   // le chiamate di disegno vere, di chiunque (three ed Effekseer), e i fotogrammi: per le chiamate per fotogramma
@@ -130,7 +133,7 @@ await page.addInitScript(() => {
 // il tempo finto: scorre da solo finché non lo si ferma (pauseAt). Non nelle misure: lì servono i tempi veri di
 // Effekseer, e con l'orologio finto performance.now sta fermo dentro un fotogramma (escono 0 µs)
 if (!opz.misure) await page.clock.install();
-await page.goto(`${base}/?debug&modalita=dogfight&q=${Q}&meteo=sereno&ora=11&scenario=1&dpr=${FOTO ? 2 : 1}&intro=0${SPENTO ? '&fx=0' : ''}`);
+await page.goto(`${base}/?debug&modalita=dogfight&q=${Q}&meteo=sereno&ora=11&scenario=1&dpr=${DPR}&intro=0${SPENTO ? '&fx=0' : ''}`);
 await page.waitForFunction(() => window.__volo && window.__scena && !document.getElementById('vai').disabled, null, { timeout: 240000 });
 await page.click('#vai');
 await page.waitForTimeout(1500);
@@ -209,6 +212,32 @@ if (!opz.misure) {
       righe.push(`diag ${nome}: istanze al massimo ${max}`);
     }
   }
+  // 7. (17/12) l'acqua: un aereo che cade in mare (tuffo), un .50 che colpisce il mare da 250 m (mare), un colpo su una nave
+  //    (da 60 m, in cielo: conta il lampo con le strisce, non lo scafo)
+  const mare = () => page.evaluate(() => { const s = window.__scena, p = window.__volo.partita(); s.__m = [p.pos[0], 0, p.pos[2]]; });
+  if (vuoi('tuffo')) { await mare(); await striscia('tuffo', () => page.evaluate(() => { const [x, , z] = window.__scena.__m; window.__scena.cinepresa({ pos: [x + 70, 22, z + 110], mira: [x, 14, z], fov: 42 }); }),
+    () => { const s = window.__scena, [x, , z] = s.__m; s.effetti.tuffo(x, z, 1.3, 0, -1); }); }
+  if (vuoi('mare')) { await mare(); await striscia('mare', () => page.evaluate(() => { const [x, , z] = window.__scena.__m; window.__scena.cinepresa({ pos: [x, 45, z + 250], mira: [x, 6, z], fov: 42 }); }),
+    () => { const s = window.__scena, [x, , z] = s.__m; for (let k = 0; k < 9; k++) s.effetti.colpo(x + (k - 4) * 3, 0, z - k * 2, 'mare'); }); }
+  if (vuoi('nave')) await striscia('nave', () => ferma([e.x + 50, e.y + 154, e.z + 40], [e.x, e.y + 150, e.z]),
+    () => { const s = window.__scena; for (let k = 0; k < 4; k++) s.effetti.colpo(s.__p[0] + k * 4 - 6, s.__p[1] + (k % 2) * 3, s.__p[2], 'nave'); });
+  // 8. (17/12) i traccianti del giocatore visti dalla camera del volo, col lampo alle bocche fisso e il soffio di fumo: colpi finti nella
+  //    simulazione ferma, in fila davanti al muso (fine decide da quanto sono partiti)
+  if (vuoi('sparo')) {
+    await page.evaluate(() => window.__scena.cinepresa(null));
+    await svuota(); await avanti(600);
+    await page.evaluate(() => {
+      const s = window.__volo.partita(), q = window.__scena.aereo.quaternion;
+      const f = [2 * (q.x * q.z + q.w * q.y) * -1, 2 * (q.y * q.z - q.w * q.x) * -1, (1 - 2 * (q.x * q.x + q.y * q.y)) * -1];   // (0,0,-1) ruotato
+      window.__scena.fissaLampo(true);
+      for (let k = 0; k < 14; k++) {
+        const v = 870 + s.vel, volo = 0.012 * (k + 1), lato = k % 2 ? 1 : -1;
+        s.colpi.push({ x: s.pos[0] + f[0] * (4 + v * volo) + lato * 2.6, y: s.pos[1] + f[1] * (4 + v * volo), z: s.pos[2] + f[2] * (4 + v * volo), vx: f[0] * v, vy: f[1] * v, vz: f[2] * v, fine: s.passo + 160 - Math.round(volo * 60), danno: 1 });
+      }
+    });
+    for (const t of [0.05, 0.15, 0.3]) { await avanti(Math.round(t * 1000)); await foto(`sparo@${t}`); }
+    await page.evaluate(() => { window.__scena.fissaLampo(false); window.__volo.partita().colpi.length = 0; });
+  }
   // 5. dietro un edificio: la camera bassa da una parte, lo scoppio piccolo dall'altra → non si deve vedere
   if (vuoi('dietro')) await striscia('dietro', () => ferma([e.x + 55, e.y + 2, e.z], [e.x, e.y + e.h * 0.4, e.z], 40),
     () => { const s = window.__scena, e = s.__e; s.effetti.colpo(s.__p[0] - e.r - 12, e.y + e.h * 0.35, s.__p[2], 'aereo'); });
@@ -238,6 +267,16 @@ if (!opz.misure) {
     for (let k = 0; k < 20; k++) s.effetti.colpo(x + (k % 5) * 8, y + (k % 3) * 6, z - k * 4, k % 2 ? 'aereo' : 'nave');
   });
   await misura('attacco alla flotta (6 scoppi, 14 flak, 20 colpi insieme)', 1500);
+  // (17/12) l'acqua: due aerei in mare, una bomba grossa e una raffica sul mare, insieme (i getti sono nastri: una chiamata in più)
+  await page.evaluate(() => window.__scena.effetti.svuota());
+  await avanti(1500);
+  await page.evaluate(() => {
+    const s = window.__scena, p = window.__volo.partita(), x = p.pos[0], z = p.pos[2];
+    for (let k = 0; k < 2; k++) s.effetti.tuffo(x + k * 60, z, 1.3, 0, -1);
+    s.effetti.colonna(x - 80, z - 20, 1.6);
+    for (let k = 0; k < 12; k++) s.effetti.colpo(x + k * 4 - 20, 0, z - 30 - k * 5, 'mare');
+  });
+  await misura('acqua (2 tuffi, una bomba in mare, 12 colpi in mare insieme)', 1500);
   await foto('peggiore');
 }
 
