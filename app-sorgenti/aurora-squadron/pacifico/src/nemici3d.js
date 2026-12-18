@@ -16,6 +16,8 @@ import { giapponese } from './lato.js';
 import { TIPI_NAVE } from './sim/navi.js';
 import { ogniModello, materialeModello, vesti, copiaVestito, CIELO_INTENSITA, NAVI_APERTURA, AEREI_APERTURA } from './grafica/flotta.js';
 import { MODELLI_BATTAGLIA } from './sim/battaglia.js';
+import { carrelloDi } from './sim/cervello.js';
+import { PISTA } from './sim/pista.js';
 import { quotaSuolo, PORTAEREI, naveInMondo } from './sim/mondo.js';
 import { geometriaScia as geometriaTracciante, materialeScia as materialeTracciante, stendiScia } from './grafica/traccianti.js';
 import { creaSegni } from './grafica/segni.js';
@@ -456,6 +458,12 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // dal più vicino (vedi aggiorna): telefono (media) 90k, alta 150k, bassa 50k. Il fotogramma del telefono resta sotto ~250k
   const MAXF = 110, VICINO = 900, TETTO_AEREI = q.ombre >= 2048 ? 150000 : q.ombre ? 90000 : 50000;
   const lontaniIm = VOLO.map(n => { const im = istanze(scena, forma(n, true), MAXF, matZero); im.count = 0; return im; });
+  // (18/12, Davide: «gli avversari giocano coi carrelli abbassati» → il cervello, sim/cervello.js, li tiene su in volo e li
+  // abbassa solo a decollo e atterraggio) la copia COL carrello, per chi ha le ruote giù (carrelloDi ≥ 0,5): poche per
+  // modello, fatta una volta sola al primo bisogno (giuDi) dal modello intero, con lo stesso taglio delle pale
+  const MAXG = 10, CERVELLO_GIU = 0.5;   // ruote «giù» quando il carrello è almeno a metà (sim/cervello.js: carrelloDi)
+  const giuIm = VOLO.map(n => { const im = istanze(scena, forma(n, false), MAXG, matZero); im.count = 0; if (q.ombre) im.castShadow = true; return im; });
+  const giuPronto = VOLO.map(() => false), giuBase = VOLO.map(() => 0);
   // (13/12, W5a) i più vicini si disegnano col pilota vivo sotto un tettuccio di vetro (grafica/aerei-vivi.js)
   // (15/12) dei vivi solo i programmi, non le texture (vedi aerei-vivi.js, modello)
   const vivi = creaAereiVivi(scena, q, compila && (g => compila(g, false)));
@@ -470,7 +478,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // (2/12) a ogni fotogramma si disegnano solo le copie dentro l'inquadratura e fanno ombra solo quelle dentro il
   // riquadro dell'ombra (grafica/ritaglio.js): aerei, navi e mezzi lontani o alle spalle non costano più niente
   const ritaglio = creaRitaglio(scena, nascosta);
-  for (const im of [...zeriIm, ...lontaniIm, elicheIm]) ritaglio.segui(im);
+  for (const im of [...zeriIm, ...lontaniIm, ...giuIm, elicheIm]) ritaglio.segui(im);
   // (16/12) danni progressivi degli aerei in volo: più vita persa, più fori sulla lamiera (un solo gruppo di istanze, scuri,
   // appoggiati alla superficie del modello vicino), più fumo (vola) e, a tre soglie, un pezzo che si stacca (rottami.js).
   // Solo grafica: legge salute e scudo, non scrive niente nella simulazione.
@@ -819,6 +827,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       // materiale del modello intero. `flotta` tiene il modello intero per gli aerei parcheggiati e i relitti
       // (9/12) e senza le pale ferme dell'elica: al loro posto il disco che gira (perVolo)
       zeriIm[i].geometry = perVolo(g, nome); zeriIm[i].material = matDi(g);
+      giuPronto[i] = false;   // (18/12) la copia col carrello si rifà dal modello nuovo (giuDi)
       if (g.userData.lod) { lontaniIm[i].geometry = perVolo(g.userData.lod, nome); lontaniIm[i].material = matDi(g.userData.lod); }
       misuraDisco(i);
       vivi.modello(nome, zeriIm[i].geometry, zeriIm[i].material);
@@ -897,6 +906,20 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     eff.condensa(...tipAla.set(ala.x, ala.y, ala.z).applyMatrix4(dz.matrix).toArray(), st.kr, forza);
   }
 
+  // (18/12) la copia col carrello del modello v, fatta al primo bisogno dal modello intero (falso finché il modello vero non
+  // è arrivato: lì resta la forma in codice, senza carrello). giuBase[v] = metri dal centro al fondo delle ruote
+  function giuDi(v) {
+    if (giuPronto[v]) return true;
+    const nome = VOLO[v], g = flotta[nome];
+    if (!g || !g.attributes) return false;
+    const geo = perVolo(g, nome, true);
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    giuIm[v].geometry = geo; giuIm[v].material = matDi(g);
+    giuBase[v] = -geo.boundingBox.min.y;
+    giuPronto[v] = true;
+    return true;
+  }
+
   // vista: { camera, pos (della camera), perPixel, p e F dell'aereo, sole } costruita da scena.disegna a ogni
   // fotogramma (serve ai segni sopra i bersagli, ai traccianti e al ritaglio delle copie)
   function aggiorna(s, a, dt, tempo, vista) {
@@ -907,7 +930,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     // (9/12) con la cinepresa del trailer (vista.rif) le distanze si misurano dalla camera, non dal proprio aereo
     oraT = tempo; pos = vista && vista.rif ? vista.rif : s.pos;
     // ---- aerei in volo: gli Zero del giocatore e la battaglia ----
-    const nz = VOLO.map(() => 0), nf = VOLO.map(() => 0);
+    const nz = VOLO.map(() => 0), nf = VOLO.map(() => 0), nG = VOLO.map(() => 0);
     // (2/12) fino a dove un aereo in volo è il modello: finché sullo schermo è largo almeno PX_LEGGERA pixel (grafica/
     // ritaglio.js), al massimo i 900 m di prima. Un caccia sul telefono passa alla copia leggera verso i 150 m, un G3M
     // verso i 300; prima restavano modello fino a 900 m, larghi 5 pixel
@@ -921,16 +944,25 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     const fumaZ = tempo - ultimoFumo > 0.045;
     nFori = 0;
     const vola = (a, v, grande) => {
-      const x = a.ox + (a.x - a.ox) * a2, y = a.oy + (a.y - a.oy) * a2, z = a.oz + (a.z - a.oz) * a2;
+      const x = a.ox + (a.x - a.ox) * a2, z = a.oz + (a.z - a.oz) * a2;
+      let y = a.oy + (a.y - a.oy) * a2;
       const dx = x - pos[0], dy = y - pos[1], dz2 = z - pos[2];
-      const vero = dx * dx + dy * dy + dz2 * dz2 < vicino2[v] && nz[v] < MAXZ && spesa + triZ[v] <= TETTO_AEREI;
+      // (18/12) ruote giù (decollo, atterraggio): da vicino la copia col carrello (giuIm), da lontano la leggera (le ruote
+      // non si vedono). Il modello sta con le ruote a `giuBase` m sotto il centro, la sim a PISTA.altRuote: sulla pista
+      // si alza della differenza, poi sale a zero entro 10 m di quota (a.cv.agl è la quota sul suolo della sim)
+      const giuVoluto = carrelloDi(a) >= CERVELLO_GIU;
+      const vero = dx * dx + dy * dy + dz2 * dz2 < vicino2[v] && (giuVoluto ? nG[v] < MAXG : nz[v] < MAXZ) && spesa + triZ[v] <= TETTO_AEREI;
+      const giu = vero && giuVoluto && giuDi(v);
       if (vero) spesa += triZ[v];
       if (!vero && nf[v] >= MAXF) return;
+      if (giu && a.vivo && a.cv.agl >= 0) y += (giuBase[v] - PISTA.altRuote) * Math.max(0, Math.min(1, 1 - (a.cv.agl - PISTA.altRuote) / 10));
       dz.position.set(x, y, z);
       orienta(dz, a.fx, a.fy, a.fz, a.bancata);   // (2/12) la bancata è quella vera di sim/nemici.js gira: anche rovesciati
       dz.updateMatrix();
       const tinta = a.asso && s.mis && s.mis.def.asso ? tintaAsso(s.mis.def.asso.tinta) : COL_TINTA[a.squadra || 0];     // chi cade resta del suo colore: brucia, non diventa nero
-      if (!vivi.disegna(a, dz.matrix, tinta, dt, s)) {
+      if (giu) {
+        giuIm[v].setMatrixAt(nG[v], dz.matrix); giuIm[v].setColorAt(nG[v]++, tinta);
+      } else if (!vivi.disegna(a, dz.matrix, tinta, dt, s)) {
         const im = vero ? zeriIm[v] : lontaniIm[v], k = vero ? nz[v]++ : nf[v]++;
         im.setMatrixAt(k, dz.matrix);
         im.setColorAt(k, tinta);
@@ -976,10 +1008,12 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       inCoda(b, indiceVolo(b), b.ruolo ? 1.3 : 1);
     }
     const fila = coda.slice(0, nCoda).sort((p, q) => p.d2 - q.d2);
-    vivi.scegli(fila, VOLO, vista ? vista.perPixel : 0.0016, !!(vista && vista.rif), dt);
+    // (18/12) chi ha il carrello giù non prende il pilota vivo (la sua copia è un'altra, giuIm): non gli si dà il posto
+    vivi.scegli(fila.some(e => carrelloDi(e.a) >= CERVELLO_GIU) ? fila.filter(e => carrelloDi(e.a) < CERVELLO_GIU) : fila, VOLO, vista ? vista.perPixel : 0.0016, !!(vista && vista.rif), dt);
     for (const e of fila) vola(e.a, e.v, e.grande);
     zeriIm.forEach((im, v) => { im.count = nz[v]; im.visible = nz[v] > 0; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; });
     lontaniIm.forEach((im, v) => { im.count = nf[v]; im.visible = nf[v] > 0; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; });
+    giuIm.forEach((im, v) => { im.count = nG[v]; im.visible = nG[v] > 0; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; });
     foriIm.count = nFori; foriIm.visible = nFori > 0; foriIm.instanceMatrix.needsUpdate = true;
     elicheIm.count = ne; elicheIm.visible = ne > 0; elicheIm.instanceMatrix.needsUpdate = true; elicheIm.instanceColor.needsUpdate = true;
     matElica.uniforms.uTempo.value = tempo % 1000;
@@ -1371,6 +1405,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   function reimposta(s) {
     for (const im of zeriIm) im.count = 0;
     for (const im of lontaniIm) im.count = 0;
+    for (const im of giuIm) im.count = 0;
     elicheIm.count = 0;
     eff.svuota(); raffiche.length = 0; incendi.length = 0;
     costruisciTerra(s);
