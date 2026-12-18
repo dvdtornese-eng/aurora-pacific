@@ -186,11 +186,14 @@ for (const m of motori) {
     // (18/12) La corsa intera costa MINUTI per dispositivo (nel workflow, 10 combinazioni = oltre 20 minuti e il deploy non partiva mai):
     // per ogni motore si fa una volta sola, sul desktop; TRAILER_SU_TUTTI=1 la fa su ogni dispositivo.
     if (!process.env.SENZA_TRAILER && (d.famiglia === 'desktop' || process.env.TRAILER_SU_TUTTI)) {
+      // (18/12) La pagina del volo resta accesa e con SwiftShader tiene occupata la CPU: la pagina del trailer non finiva di caricare in 30 s
+      // (run 112f648: «page.goto Timeout 30000ms»). Si chiude prima la pagina del volo (qui non serve più) e si dà tempo al caricamento.
+      await p.close().catch(() => {});
       const pt = await ctx.newPage(); const e2 = [], m2 = [];
       pt.on('pageerror', e => e2.push('pageerror ' + e.message.slice(0, 140)));
       pt.on('console', x => { if (x.type() === 'error') e2.push(x.text().slice(0, 140)); });
       pt.on('response', r => { if (r.status() >= 400 && !/\/api\//.test(r.url())) m2.push(r.status() + ' ' + r.url().slice(-60)); });
-      await pt.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=prova&dt=0.0833&q=bassa&dpr=1`);
+      await pt.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=prova&dt=0.0833&q=bassa&dpr=1`, { timeout: 120000 });
       await pt.waitForFunction(() => window.__apertura && window.__apertura.fase() === 'trailer', null, { timeout: 240000 });
       await pt.waitForFunction(() => { window.__giro = (window.__giro || 0) + 1; window.__inq = window.__inq || []; const i = window.__apertura.inq(); if (!window.__inq.includes(i)) window.__inq.push(i); return window.__apertura.fase() === 'menu'; }, null, { timeout: 900000 });
       const visti = await pt.evaluate(() => window.__inq.length);

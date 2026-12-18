@@ -694,6 +694,7 @@ try {
 try {
   const pd = leggi('strumenti/prova-dispositivi-browser.mjs'), wf = fs.readFileSync(path.join(PAC, '../../../.github/workflows/pubblica.yml'), 'utf8');
   ok('prova-dispositivi: il trailer intero gira solo sul desktop (non su ogni dispositivo)', /SENZA_TRAILER && \(d\.famiglia === 'desktop'/.test(pd));
+  ok('prova-dispositivi: prima del trailer si chiude la pagina del volo e il caricamento ha 120 s (run 112f648: goto 30 s)', /await p\.close\(\)\.catch\(\(\) => \{\}\);\s+const pt = await ctx\.newPage\(\)/.test(pd) && /intro=prova[^`]*`, \{ timeout: 120000 \}/.test(pd));
   ok('workflow: il passo WebKit ha un limite di tempo (timeout-minutes)', /Prova su iPhone, iPad e Mac[^\n]*\n\s+timeout-minutes: \d+/.test(wf));
 } catch (e) { ok('blocco 27: prova-dispositivi lenta nel CI (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
