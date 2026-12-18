@@ -25,6 +25,7 @@ import * as preferiti from './preferiti.js';
 import { creaFoto } from './foto.js';
 import { creaClip, clipPossibile } from './clip.js';
 import { creaFilmati } from './filmati.js';
+import { creaCinegiornale, ricorda as ricordaVolo, voli as voliOperazione, rigaVoce } from './cinegiornale.js';
 import { creaConsigli } from './consigli.js';
 import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from './registro.js';
 import { creaSuoni } from './suoni.js';
@@ -41,7 +42,7 @@ import { missioniDi, assegnaSquadra } from './carriera.js';
 import { cognome as cognomeCompagno, nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva } from './carriera.js';
 import { avviaSincro, quandoSincro, statoSincro } from './sincro.js';
-import { MISSIONE, righeMissione, punteggioSurv } from './sim/missioni.js';
+import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv } from './sim/missioni.js';
 import { NOMI_ORDINE } from './sim/gregari.js';
 import { creaAggancio } from './aggancio.js';
 import { LEZIONE, lezioneDopo, segniScuola } from './sim/scuola.js';
@@ -1156,8 +1157,8 @@ $('rivedi').addEventListener('click', () => { salvaInterrotto(); if (!salvato) r
 const clip = creaClip({ canvas: $('mondo') });
 let montaggio = null;   // { seg: [{ da, a, tipo }], i, fase: 'salta' | 'gioca', registra }
 const PESO_MOMENTO = { 3: 4, 2: 3, 1: 2, 4: 1 };
-function segmentiMomenti(mom) {
-  const scelti = [...(mom || [])].sort((x, y) => PESO_MOMENTO[y[1]] - PESO_MOMENTO[x[1]] || x[0] - y[0]).slice(0, 8).sort((x, y) => x[0] - y[0]);
+function segmentiMomenti(mom, max = 8) {
+  const scelti = [...(mom || [])].sort((x, y) => PESO_MOMENTO[y[1]] - PESO_MOMENTO[x[1]] || x[0] - y[0]).slice(0, max).sort((x, y) => x[0] - y[0]);
   const seg = [];
   for (const [p, t] of scelti) {
     const da = Math.max(0, p - 180), a = p + 120, u = seg[seg.length - 1];
@@ -1168,9 +1169,10 @@ function segmentiMomenti(mom) {
 const extraMontaggio = vedi => { for (const s of ['#rp-momento', '[data-prossimo]', '[data-finemontaggio]']) $('replay-barra').querySelector(s).hidden = !vedi; };
 function scriviMomento() {
   const m = montaggio; $('rp-momento').textContent = `${m.registra ? '● REC ' : ''}${m.i + 1}/${m.seg.length} · ${NOME_MOMENTO[m.seg[m.i].tipo]}`;
+  if (m.cg && m.fase === 'gioca') cg.voce(rigaVoce(m.seg[m.i].tipo, m.cg.n++, giapponese(aereoScelto(leggiCarriera()))));   // (cinegiornale) la voce fuori campo
 }
-function avviaMontaggio(reg, registra = false) {
-  const seg = segmentiMomenti(reg && reg.momenti);
+function avviaMontaggio(reg, registra = false, max = 8) {
+  const seg = segmentiMomenti(reg && reg.momenti, max);
   if (!seg.length) return false;
   nuovoVolo(reg);
   montaggio = { seg, i: 0, fase: 'salta', registra: registra && clip.avvia() };
@@ -1185,6 +1187,8 @@ function fermaMontaggio() {
 }
 function finisciMontaggio() {
   if (!montaggio) return;
+  // (cinegiornale) un montaggio dentro il cinegiornale non apre la schermata di fine: passa alla scheda dopo
+  if (montaggio.cg) { const avanti = montaggio.cg.avanti; fermaMontaggio(); rivedendo = null; confronto = null; cg.nascondiVoce(); avanti(); return; }
   const registrata = montaggio.registra ? clip.ferma() : null;
   fermaMontaggio(); rivedendo = null; confronto = null;
   mostraFine(registrata ? 'Best moments finished. Saving the clip…' : 'Best moments finished.', null, null, true);
@@ -1211,12 +1215,12 @@ function montaggioSalta() {
 function controllaMontaggio() {
   const m = montaggio; if (!m || m.fase !== 'gioca' || partita.passo < m.seg[m.i].a) return;
   if (++m.i >= m.seg.length) { finisciMontaggio(); return; }
-  m.fase = 'salta'; document.body.classList.add('taglio'); clip.pausa();
+  m.fase = 'salta'; document.body.classList.add('taglio'); clip.pausa(); if (m.cg) cg.nascondiVoce();
 }
 $('replay-barra').querySelector('[data-prossimo]').addEventListener('click', () => {
   const m = montaggio; if (!m) return;
   if (++m.i >= m.seg.length) { finisciMontaggio(); return; }
-  m.fase = 'salta'; document.body.classList.add('taglio'); clip.pausa();
+  m.fase = 'salta'; document.body.classList.add('taglio'); clip.pausa(); if (m.cg) cg.nascondiVoce();
 });
 $('replay-barra').querySelector('[data-finemontaggio]').addEventListener('click', finisciMontaggio);
 document.addEventListener('click', e => {
@@ -1371,6 +1375,7 @@ function chiudiVolo() {
   registro.impronta = improntaStato(s);
   registro.risultato = { passi: s.passo, abbattuti: s.abbattuti, terra: s.distruttiTerra, contraerea: s.distruttaContraerea, schianti: s.schianti, abbattutoVolte: s.abbattutoVolte };
   salva(registro); salvato = registro;
+  if (s.mis && s.esito > 0 && !s.mis.def.sopravvivenza && MISSIONE[corrente]) ricordaVolo(MISSIONE[corrente].operazione, corrente, s.mis.def.nome, registro);   // (16/12) per il cinegiornale
   // (6/12) nella carriera: punti, stelle, trofei, aerei sbloccati (carriera.js); il rapporto va al debriefing
   const rapporto = menu.registraVolo(s);
   const fine = { passi: s.finitoAl >= 0 ? s.finitoAl : s.passo, abbattuti: s.abbattuti + (s.abbattutiBattaglia | 0), spari: s.spari, centrati: s.centrati, abbattutoVolte: s.abbattutoVolte, schianti: s.schianti };
@@ -1397,15 +1402,48 @@ function chiudiVolo() {
   } else if (daOspite()) testo += ` ${tx('Sign in to tornil.it to keep points and trophies.')}`;   // (6/12) senza account non si salva
   return { testo, rapporto, fine };
 }
+// ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): schede di titolo e, per ogni missione ricordata, il suo montaggio.
+// Dopo l'ultima missione di un'operazione vinta, una volta sola per operazione (o sempre, o mai: opzione dei filmati). Col «movimento ridotto» non parte ----
+const cg = creaCinegiornale({ radice: $('cinegiornale') });
+function vuoleCinegiornale(s) {
+  const m = MISSIONE[corrente], scelta = leggiPref().filmati || 'prima';
+  if (!m || m.sopravvivenza || s.esito <= 0 || scelta === 'no' || cg.attivo() || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  const ms = missioniDi(m.operazione); if (!ms.length || ms[ms.length - 1].id !== corrente || !voliOperazione(m.operazione).length) return false;
+  return scelta === 'sempre' || !(leggiPref().cgVisti || []).includes(m.operazione);
+}
+function avviaCinegiornale(op, fine) {
+  const lista = voliOperazione(op), cap = CAPITOLI.find(c => c.id === op);
+  const p = leggiPref(); scriviPref({ ...p, cgVisti: [...new Set([...(p.cgVisti || []), op])] });
+  menu.chiudiTutto(); suoni.avvia(); $('esito').hidden = true;
+  const giap = giapponese(aereoScelto(leggiCarriera()));   // (regole 86) il cinegiornale della Marina imperiale
+  $('cg-marca').textContent = giap ? 'IMPERIAL NAVY NEWS' : 'AURORA NEWS';   // la marca in alto cambia col lato
+  const zeri = lista.reduce((n, v) => n + ((v.reg.risultato && v.reg.risultato.abbattuti) | 0), 0);
+  cg.avvia(() => { if (montaggio) fermaMontaggio(); rivedendo = null; confronto = null; fine(); });
+  const prossimo = i => {
+    if (i >= lista.length) { cg.titolo(`Operation ${cg.ROMANI[op]} complete`, zeri ? `${zeri} ${giap ? 'Yankees' : 'Zeros'} downed` : 'The sea lanes hold', giap && op === 10 ? 'The Combined Fleet holds the Pacific' : 'The Pacific war goes on', 3800, () => cg.chiudi()); return; }
+    const v = lista[i];
+    cg.titolo(`Mission ${i + 1} of ${lista.length}`, v.nome, '', 1800, () => {
+      if (!avviaMontaggio(v.reg, false, 3)) { prossimo(i + 1); return; }
+      montaggio.cg = { avanti: () => prossimo(i + 1), n: i };
+    });
+  };
+  cg.titolo(giap ? 'Imperial Navy News presents' : 'Aurora News presents', `Operation ${cg.ROMANI[op]}`, cap ? cap.nome : '', 3400, () => prossimo(0));
+}
 // il menu di fine volo, con il debriefing se era una missione
 function mostraFine(testo, rapporto, fine, replay) {
   $('esito').textContent = testo; $('esito').hidden = false;
   mostra('fine');
-  const debriefing = () => { if (!replay && partita.mis) menu.debriefing(partita, rapporto, fine); };
-  // (16/12) vinta l'ultima operazione: il filmato finale di campagna (atterraggio sulla portaerei), poi il debriefing
+  const s0 = partita, c0 = corrente;
+  const debriefing = () => { if (!replay && s0.mis) menu.debriefing(s0, rapporto, fine); };
+  // (16/12) il cinegiornale dell'operazione (dopo l'ultima missione), poi il debriefing
+  const poiCinegiornale = () => {
+    if (!replay && vuoleCinegiornale(s0)) avviaCinegiornale(MISSIONE[corrente].operazione, () => { partita = s0; corrente = c0; scena.reimposta(s0, semeMenu, cieloMenu()); mostra('fine'); $('esito').textContent = testo; $('esito').hidden = false; debriefing(); });
+    else debriefing();
+  };
+  // (16/12) vinta l'ultima operazione: il filmato finale di campagna (atterraggio sulla portaerei), poi il cinegiornale e il debriefing
   if (!replay && corrente === 'op10final' && partita.esito > 0 && vuoleFilmato(corrente, 11)) {
-    avviaFilmato(11, () => { scena.reimposta(partita, semeMenu, cieloMenu()); debriefing(); });
-  } else debriefing();
+    avviaFilmato(11, () => { scena.reimposta(partita, semeMenu, cieloMenu()); poiCinegiornale(); });
+  } else poiCinegiornale();
 }
 
 // ---- l'epilogo: i secondi tra la fine del volo e il debriefing ----
@@ -1532,7 +1570,7 @@ function ciclo(ora) {
   } else aggiornaAttesa();
   consumaEventi();
   // (16/12) i consigli del primo volo: solo nel volo vero, uno alla volta; spariscono se sullo schermo c'è altro (kill cam, epilogo, attesa del clic)
-  if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva());
+  if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva() && !cg.attivo());
   else consigli.nascondi();
   if (lezioneFinitaAl >= 0 && tempo >= lezioneFinitaAl && modo === 'volo' && !epilogo) seguiLezione();
   const a = modo === 'volo' ? accumulo / PASSO : 1;

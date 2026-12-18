@@ -384,4 +384,10 @@ export default {
   // (18/12) il foglio degli obiettivi nella pausa
   "OBJECTIVES": "目標",
   "FOR THE STARS": "星の条件",
+  // (18/12) il cinegiornale di fine operazione
+  "Operation {}": "作戦 {}",
+  "Operation {} complete": "作戦 {} 完了",
+  "{} Zeros downed": "零戦撃墜 {}機",
+  "Mission {} of {}": "任務 {1} / {2}",
+  "IMPERIAL NAVY NEWS": "帝国海軍ニュース",
 };

@@ -90,6 +90,8 @@ for (const f of ['THE PACIFIC FRONT', 'HELD', 'LOST', 'LOST · RETAKE IT', 'CONT
 for (const f of ['ENEMY', 'FRIEND', 'ZONE']) guarda(f, 'hud.js (carta tattica)');
 // il foglio degli obiettivi nella pausa (menu.js, pausaObiettivi)
 for (const f of ['OBJECTIVES', 'FOR THE STARS']) guarda(f, 'menu.js (pausa)');
+// le schede del cinegiornale di fine operazione (main.js, avviaCinegiornale: titoli composti con numeri romani e conteggi)
+for (const f of ['Operation IV', 'Operation IV complete', '12 Zeros downed', '12 Yankees downed', 'Mission 2 of 3', 'The sea lanes hold', 'The Pacific war goes on', 'The Combined Fleet holds the Pacific', 'Aurora News presents', 'Imperial Navy News presents', 'AURORA NEWS', 'IMPERIAL NAVY NEWS']) guarda(f, 'main.js (cinegiornale)');
 const TUTTO = process.argv.includes('--tutto');
 let fallita = false;
 for (const l of LING) {

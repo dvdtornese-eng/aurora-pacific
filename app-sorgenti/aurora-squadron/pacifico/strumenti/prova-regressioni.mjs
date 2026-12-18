@@ -538,7 +538,7 @@ try {
   const cs = leggi('src/consigli.js'), mj = leggi('src/main.js'), css = leggi('src/stile.css'), ht = leggi('index.html');
   ok('consigli: solo interfaccia (nessun import del registro né della simulazione di scrittura)', !/from '\.\/registro\.js'/.test(cs) && !/\bannota\(/.test(cs));
   ok('consigli: l\'elemento #consiglio c\'è nella pagina ed è un avviso a voce bassa (aria-live=polite)', /<p id="consiglio"[^>]*aria-live="polite"/.test(ht));
-  ok('consigli: nel volo vero spariscono con kill cam, epilogo, attesa, replay e montaggio', /if \(modo === 'volo'\) consigli\.aggiorna\(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam\.attiva\(\)\)/.test(mj) && /else consigli\.nascondi\(\)/.test(mj));
+  ok('consigli: nel volo vero spariscono con kill cam, epilogo, attesa, replay, montaggio e cinegiornale', /if \(modo === 'volo'\) consigli\.aggiorna\(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam\.attiva\(\) && !cg\.attivo\(\)\)/.test(mj) && /else consigli\.nascondi\(\)/.test(mj));
   ok('consigli: non bloccano i tocchi e in verticale stanno in alto', /#consiglio\{[^}]*pointer-events:none/.test(css) && /@media \(orientation:portrait\)\{#consiglio\{bottom:auto;top:/.test(css));
   ok('consigli: l\'avviso «ruota il telefono» gli cede il posto (in verticale stavano uno sopra l\'altro)', /classList\.toggle\('consiglio-acceso'/.test(cs) && /body\.consiglio-acceso #ruota\{opacity:0/.test(css));
 } catch (e) { ok('blocco 23: consigli del primo volo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
@@ -863,6 +863,31 @@ try {
   ok('pausa: il foglio degli obiettivi (index.html, menu.pausaObiettivi, main.js mostra) e niente nel Dogfight', /id="pausa-obiettivi"/.test(ix) && /function pausaObiettivi\(s\)/.test(me) && /m\.sopravvivenza \|\| !m\.obiettivi/.test(me) && /menu\.pausaObiettivi\(partita\)/.test(mn));
   ok('pausa: il foglio sta sotto la barra in alto (top ≥ 66 px) e sul telefono in piedi sotto il pulsante musica (top 150 px)', /#pausa-obiettivi\{[^}]*top:max\(66px/.test(cs) && /#pausa-obiettivi\{right:12px;top:150px/.test(cs));
 } catch (e) { ok('blocco 34: carta tattica e obiettivi in pausa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 34. IL CINEGIORNALE DI FINE OPERAZIONE (rientrato il 18/12): dopo l'ultima missione vinta di un'operazione, i voli migliori in bianco e nero con titoli anni '40.
+//     Ogni volo ricordato è un registro intero e vive in localStorage, la stessa quota della carriera: la versione di prima non aveva tetto e dieci operazioni
+//     potevano riempirla (e far fallire il salvataggio della carriera). La voce fuori campo si batte a macchina: va tradotta PRIMA, a frase intera.
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const memCg = new Map(), vecchio = globalThis.localStorage;
+  globalThis.localStorage = { getItem: k => (memCg.has(k) ? memCg.get(k) : null), setItem: (k, v) => { memCg.set(k, String(v)); }, removeItem: k => { memCg.delete(k); } };
+  const CG = await import(url('src/cinegiornale.js'));
+  const volo = (kb) => ({ v: 1, seme: 1, righe: [Array.from({ length: kb * 500 }, (_, i) => i % 7)], momenti: [[10, 1], [20, 3], [30, 2], [40, 4]] });
+  for (let op = 1; op <= 10; op++) for (let k = 0; k < 3; k++) CG.ricorda(op, `op${op}m${k}`, `M${k}`, volo(40));
+  const tutto = JSON.parse(memCg.get('aurora-pacifico:cinegiornale'));
+  ok('cinegiornale: la memoria dei voli ricordati ha un tetto (10 operazioni da 3 voli non riempiono la quota della carriera)', memCg.get('aurora-pacifico:cinegiornale').length <= 620000, `${memCg.get('aurora-pacifico:cinegiornale').length} caratteri`);
+  ok('cinegiornale: l\'operazione appena vinta resta sempre (si butta via la più vecchia)', CG.voli(10).length === 3 && !tutto[1]);
+  ok('cinegiornale: al massimo tre voli per operazione, un volo senza momenti non entra', (() => { CG.ricorda(10, 'x', 'X', { righe: [[1]], momenti: [] }); return CG.voli(10).length === 3; })());
+  ok('cinegiornale: la voce fuori campo ha una riga per ogni tipo di momento, per i due lati', [1, 2, 3, 4].every(t => typeof CG.rigaVoce(t, 0, false) === 'string' && typeof CG.rigaVoce(t, 5, true) === 'string') && CG.rigaVoce(1, 0, false) !== CG.rigaVoce(1, 0, true));
+  globalThis.localStorage = vecchio;
+  const mn = leggi('src/main.js'), cgm = leggi('src/cinegiornale.js'), ix = leggi('index.html'), cs = leggi('src/stile.css');
+  ok('cinegiornale: la voce si traduce a frase intera prima di essere battuta a macchina (cinegiornale.js)', /import \{ t as trad \} from '\.\/lingua\.js'/.test(cgm) && /testo = trad\(testo\);[^\n]*\n[^\n]*clearInterval\(digita\)/.test(cgm));
+  ok('cinegiornale: ogni volo vinto viene ricordato alla chiusura e i consigli tacciono durante il filmato (main.js)', /ricordaVolo\(/.test(mn) && /!killcam\.attiva\(\) && !cg\.attivo\(\)/.test(mn));
+  ok('cinegiornale: col «movimento ridotto» e con l\'opzione dei filmati su NO non parte, e una sola volta per operazione (cgVisti)', /prefers-reduced-motion: reduce/.test(mn.slice(mn.indexOf('function vuoleCinegiornale'), mn.indexOf('function vuoleCinegiornale') + 700)) && /scelta === 'no'/.test(mn) && /cgVisti/.test(mn));
+  ok('cinegiornale: il velo (index.html #cinegiornale) esiste e nasconde l\'HUD e i comandi (stile.css body.cinegiornale)', /id="cinegiornale"[^>]*hidden/.test(ix) && /id="cg-salta"/.test(ix) && /body\.cinegiornale #hud,[^{]*#pulsanti[^{]*\{visibility:hidden!important\}/.test(cs));
+  ok('cinegiornale: la marca in alto cambia col lato (AURORA NEWS / IMPERIAL NAVY NEWS)', /\$\('cg-marca'\)\.textContent = giap \? 'IMPERIAL NAVY NEWS' : 'AURORA NEWS'/.test(mn));
+  ok('cinegiornale: SKIP, un tocco o Invio lo chiudono, e il velo è sotto le finestre del menu (z-index 18)', /chiudi\(true\)/.test(cgm) && /#cinegiornale\{position:fixed;inset:0;z-index:18;/.test(cs));
+} catch (e) { ok('blocco 34: cinegiornale' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

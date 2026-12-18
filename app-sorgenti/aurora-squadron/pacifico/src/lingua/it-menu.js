@@ -384,4 +384,10 @@ export default {
   // (18/12) il foglio degli obiettivi nella pausa
   "OBJECTIVES": "OBIETTIVI",
   "FOR THE STARS": "PER LE STELLE",
+  // (18/12) il cinegiornale di fine operazione
+  "Operation {}": "Operazione {}",
+  "Operation {} complete": "Operazione {} completata",
+  "{} Zeros downed": "{} Zero abbattuti",
+  "Mission {} of {}": "Missione {} di {}",
+  "IMPERIAL NAVY NEWS": "NOTIZIARIO IMPERIALE",
 };

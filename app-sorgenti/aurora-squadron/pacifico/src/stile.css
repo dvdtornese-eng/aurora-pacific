@@ -1487,3 +1487,24 @@ body.consiglio-acceso #ruota{opacity:0;pointer-events:none}
   .scuola .scelte{margin-top:8px;padding:8px 18px 14px}
   .scuola .scelte .m-btn{min-height:38px}
 }
+
+/* ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): bianco e nero, titoli anni '40 ---- */
+body.cinegiornale #mondo{filter:grayscale(1) contrast(1.4) brightness(.95) sepia(.08)}
+body.cinegiornale #replay-barra,body.cinegiornale #foto-entra{display:none!important}
+body.cinegiornale #ruota,body.cinegiornale #hud,body.cinegiornale #pulsanti,body.cinegiornale #stick,body.cinegiornale #radio,body.cinegiornale #riga-zeri,body.cinegiornale #killcam{visibility:hidden!important}
+#cinegiornale{position:fixed;inset:0;z-index:18;pointer-events:auto;font-family:Georgia,"Times New Roman",serif}
+#cinegiornale[hidden]{display:none}
+#cg-grana{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.09;mix-blend-mode:overlay;pointer-events:none}
+#cg-velo{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7) 100%);animation:cg-tremola .22s steps(2) infinite}
+@keyframes cg-tremola{0%{opacity:1}50%{opacity:.86}100%{opacity:.97}}
+#cg-marca{position:absolute;left:14px;top:max(10px,env(safe-area-inset-top));margin:0;font:700 12px Georgia,serif;letter-spacing:.3em;color:rgba(255,255,255,.8);text-shadow:0 1px 3px #000}
+#cg-scheda{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0b0b;color:#eee;text-align:center;padding:0 24px}
+#cg-scheda[hidden]{display:none}
+#cg-scheda i{display:block;width:min(70vw,420px);height:6px;border-top:2px solid #ddd;border-bottom:1px solid #ddd}
+#cg-scheda p{margin:0;font:italic 600 clamp(12px,2.4vw,18px) Georgia,serif;letter-spacing:.32em;text-transform:uppercase;color:#ccc}
+#cg-scheda h2{margin:0;font:900 clamp(26px,7vw,64px) Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f2f2;text-shadow:3px 3px 0 #444}
+#cg-scheda.entra{animation:cg-entra .5s ease-out both}
+@keyframes cg-entra{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+#cg-voce{position:absolute;left:50%;bottom:max(46px,calc(8vh + 10px));transform:translateX(-50%);margin:0;max-width:min(88vw,760px);padding:8px 16px;font:italic 600 clamp(13px,2.6vw,20px) Georgia,serif;color:#fff;text-align:center;background:rgba(0,0,0,.55);border-top:1px solid #aaa;border-bottom:1px solid #aaa;pointer-events:none}
+#cg-voce[hidden]{display:none}
+#cinegiornale .fl-salta{position:absolute;top:auto;right:14px;bottom:max(12px,env(safe-area-inset-bottom))}
