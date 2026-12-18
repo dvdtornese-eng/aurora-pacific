@@ -24,7 +24,7 @@ Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia fer
 | 5 | FR | Fronte del Pacifico: carta nautica animata, carta tattica toccabile, fronte giapponese | FR-1 su main (carta nautica animata, fronte giapponese Hawaii/Australia, cinegiornale, rinforzi e perdite di squadriglia, debriefing). FR-2 pronta: carta tattica (N o tocco breve) e foglio degli obiettivi in pausa; i consigli per fazione erano già rientrati con C2/LA; il vento sulla carta arriva con PO | medio | no |
 | 6 | CG | Cinegiornale di fine operazione, comandante che parla nel debriefing | CG-1/2/3 su main (bc71b82, grafica); comparse (marinai, meccanici) in attesa dei .glb Meshy; filtri foto fatti | medio | no |
 | 7 | SV | SURVIVAL: ondate a tema, boss, potenziamenti, classifica, sfida del giorno, modificatori | pronta (regole 122): ondate a tema, boss (bombardiere capo, poi corazzata con contraerea pesante), potenziamenti a scelta 1/2/3, ricognitore bonus, modificatori NIGHT e GUNS ONLY, sfida del giorno, classifica con nome e aereo, fine con statistiche e condivisione. In attesa: modificatore STORM (celle di temporale: col meteo, PO), musica a strati asso/boss (`suoni.stratoMusica`: con l'audio), prova al vento (abcde98: con PO), tipo sulla freccia (`tipoV`: con IN) | medio | no |
-| 8 | IN | Indicatori: freccia di bordo con tipo e distanza | da fare | basso | no |
+| 8 | IN | Indicatori: freccia di bordo con tipo e distanza | pronta (18/12): tipo (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE, BATTLESHIP, SCOUT) davanti alla distanza su una riga, tradotto in sei lingue; più grande sul telefono; il triangolo non esce più dallo schermo (difetto già presente a 14 px dal bordo, iPhone in piedi); prova-freccia-browser.mjs + blocco 40. Il tipo «BATTLESHIP/SCOUT» serve alla SOPRAVVIVENZA | basso | no |
 | 9 | C3 | Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia | da fare | medio | no |
 | 10 | IA | Nemici più furbi: veterani, novellini, forbici e split-S, contraerea, navi sotto attacco, scorte, tenaglia, bombardieri | da fare | medio-alto | no |
 | 11 | PO | Portaerei: vento e controvento, mare mosso, traffico, catapulta con conto alla rovescia, wave off, ripresa del lancio, ponte giapponese | da fare | medio-alto | no |
@@ -141,7 +141,7 @@ Stato: **DA RIPORTARE** · 11 commit · 8% presente
 - `45759fb` 16/12 17:16 — SURVIVAL: modificatori notte/tempesta/solo cannoni, sfida del giorno col suo modificatore
 
 ### IN — Indicatori: freccia di bordo con tipo e distanza
-Stato: **DA RIPORTARE** · 1 commit · 0% presente
+Stato: **RIPORTATA (18/12)** · 1 commit · la parte dei contatori in verticale di quel commit è già nel margine di 204 px (SV) e nel thread «Sistemare HUD e menu su iPhone»
 - `d7057b3` 16/12 14:57 — Pacifico: freccia di bordo con tipo e distanza (più grande sul telefono, scritte dentro lo scher
 
 ### C3 — Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia

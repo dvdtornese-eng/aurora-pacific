@@ -2007,33 +2007,35 @@ function aggiornaHud() {
   // La freccia del bersaglio fuori schermo (1/12, Davide: una sola specie di freccia, il triangolo rosso, con la
   // distanza): verso lo Zero più vicino se è entro 3 km; altrimenti verso il bersaglio a terra più vicino (la base).
   // Qui si decide solo dove sta (angolo e distanza); la disegna hud.js, come i segnali della radio.
-  let vicino = null, dv = Infinity, frecciaDati = null;
-  const cerca = lista => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; } } };
+  // (16/12, rientra 18/12) la freccia dice anche COSA indica: `tipoV` (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE, BATTLESHIP, SCOUT) è la
+  // chiave inglese della scritta sotto la distanza (hud.js la traduce); il colore resta il rosso dei nemici e il verde dell'amico
+  let vicino = null, dv = Infinity, frecciaDati = null, tipoV = '';
+  const cerca = (lista, tipo = 'ZERO') => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; tipoV = tipo; } } };
   cerca(s.zeri);
   // (6/12) nelle missioni anche i bombardieri e gli Zero che cacciano i B-17 (stanno nello stormo della battaglia)
-  if (s.mis) cerca(s.stormo);
+  if (s.mis) cerca(s.stormo, 'BOMBER');
   // nel Dogfight la freccia indica sempre lo Zero più vicino (a terra non c'è niente da cercare)
-  if (!s.arena && (!vicino || dv > 3000)) { vicino = null; dv = Infinity; cerca(s.aTerra); cerca(s.mezzi); cerca(s.contraerea); }
+  if (!s.arena && (!vicino || dv > 3000)) { vicino = null; dv = Infinity; cerca(s.aTerra, 'GROUND'); cerca(s.mezzi, 'TRUCK'); cerca(s.contraerea, 'FLAK'); }
   if (!vicino) cerca(s.zeri);
   // (regole 39) se serve il pieno o il riarmo la freccia diventa verde e indica la pista nostra più vicina (Midway o il ponte
   // della portaerei), finché non la si vede (lì c'è l'anello verde di segni.js)
   let amicaFreccia = false;
   if (serveBase(s)) {
     const b = baseVicina(s, s.pos[0], s.pos[2]);
-    if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
+    if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; tipoV = 'BASE'; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
   }
   // (SURVIVAL, regole 91) i due obiettivi speciali: la corazzata del boss e il ricognitore. Freccia fuori schermo (se non c'è un nemico
   // vicino) e, a vista, un'etichetta sopra l'obiettivo con nome, salute o punti e distanza
-  let obiettivo = null, testoOb = '';
+  let obiettivo = null, testoOb = '', tipoOb = '';
   if (s.mis && s.mis.def.sopravvivenza) {
     const bn = s.mis.bossNave >= 0 ? s.navi[s.mis.bossNave] : null;
-    if (bn && bn.vivo) { obiettivo = { x: bn.x, y: 25, z: bn.z }; testoOb = `BATTLESHIP ${Math.ceil(100 * Math.max(0, bn.salute + Math.max(0, bn.scudo)) / (bn.saluteMax + bn.scudoMax))}%`; }
-    else if (s.mis.ricoId >= 0) { const r = s.stormo.find(a => a.id === s.mis.ricoId); if (r && r.vivo) { obiettivo = r; testoOb = `SCOUT +${SURV.punti.ricognitore}`; } }
+    if (bn && bn.vivo) { obiettivo = { x: bn.x, y: 25, z: bn.z }; tipoOb = 'BATTLESHIP'; testoOb = `BATTLESHIP ${Math.ceil(100 * Math.max(0, bn.salute + Math.max(0, bn.scudo)) / (bn.saluteMax + bn.scudoMax))}%`; }
+    else if (s.mis.ricoId >= 0) { const r = s.stormo.find(a => a.id === s.mis.ricoId); if (r && r.vivo) { obiettivo = r; tipoOb = 'SCOUT'; testoOb = `SCOUT +${SURV.punti.ricognitore}`; } }
   }
   const marca = $('marca-obiettivo');
   if (obiettivo) {
     const dOb = Math.hypot(obiettivo.x - s.pos[0], obiettivo.y - s.pos[1], obiettivo.z - s.pos[2]);
-    if (!amicaFreccia && (!vicino || dv > 2000)) { vicino = obiettivo; dv = dOb; }
+    if (!amicaFreccia && (!vicino || dv > 2000)) { vicino = obiettivo; tipoV = tipoOb; dv = dOb; }
     const q = scena.proietta(obiettivo.x, obiettivo.y + 30, obiettivo.z);
     if (q.davanti && q.x > 0.04 && q.x < 0.96 && q.y > 0.12 && q.y < 0.9) { marca.hidden = false; marca.textContent = `${testoOb} · ${(dOb / 1000).toFixed(1)} KM`; marca.style.left = `${q.x * 100}%`; marca.style.top = `${q.y * 100}%`; }
     else marca.hidden = true;
@@ -2045,7 +2047,7 @@ function aggiornaHud() {
       // direzione dal centro dello schermo; se il bersaglio è dietro si capovolge
       let vx = (p.x - 0.5) * w, vy = (p.y - 0.5) * h;
       if (!p.davanti) { vx = -vx; vy = -vy; if (Math.abs(vx) + Math.abs(vy) < 1) vy = h; }
-      frecciaDati = { ang: Math.atan2(vy, vx), dist: dv, amica: amicaFreccia };
+      frecciaDati = { ang: Math.atan2(vy, vx), dist: dv, amica: amicaFreccia, tipo: tipoV };
     }
   }
 
@@ -2094,6 +2096,7 @@ window.__volo = { consigli,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
   impostaVisuale: v => impostaVisuale(v),
+  frecciaUltima: () => strumenti.frecciaUltima(),   // dove e con che scritte si è disegnata l'ultima freccia di bordo (le prove)
   cartaTattica: () => strumenti.riquadroMappa(),   // il cerchio della minimappa e se è grande (le prove toccano lì)
   partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
   modalita: () => modalita, scegliModalita, soloDogfight, menu,

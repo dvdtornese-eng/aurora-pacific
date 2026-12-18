@@ -1069,5 +1069,27 @@ try {
   }
 } catch (e) { ok('blocco 38: bombardieri pilotabili' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 40. FRECCIA DI BORDO CON TIPO E DISTANZA (16/12, rientra 18/12, voce IN): il triangolo rosso fuori schermo dice anche che cosa indica (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE;
+//     nella sopravvivenza anche BATTLESHIP e SCOUT) davanti alla distanza, sulla stessa riga (con due righe la scritta finiva sotto i contatori). Difetti che questo blocco tiene fuori: un tipo senza riga nei sei dizionari (la scritta restava inglese), un tipo
+//     assegnato in main.js senza essere dichiarato (ReferenceError al primo volo), e il triangolo o le scritte che escono dallo schermo (a 14 px dal bordo, sul telefono in piedi, il
+//     muso sporgeva). La prova vera sta nel browser: prova-freccia-browser.mjs (iPhone, iPad, Mac; dopo la build).
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const mn = leggi('src/main.js'), hs = leggi('src/hud.js');
+  const tipi = new Set([...mn.matchAll(/(?:tipoV|tipoOb) = '([A-Z]+)'/g), ...mn.matchAll(/cerca\(s\.\w+, '([A-Z]+)'\)/g), ...mn.matchAll(/cerca = \(lista, tipo = '([A-Z]+)'\)/g)].map(m => m[1]));
+  const attesi = ['ZERO', 'BOMBER', 'GROUND', 'TRUCK', 'FLAK', 'BASE', 'BATTLESHIP', 'SCOUT'];
+  ok('freccia di bordo: main.js dà il tipo a ogni bersaglio (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE, BATTLESHIP, SCOUT) e lo passa a hud.js nei dati della freccia', attesi.every(t => tipi.has(t)) && /frecciaDati = \{[^}]*tipo: tipoV/.test(mn), [...tipi].join(' '));
+  ok('freccia di bordo: tipoV è dichiarato prima di usarlo (let … tipoV = \'\') e tipoOb pure', /let [^;]*\btipoV = ''/.test(mn) && /let [^;]*\btipoOb = ''/.test(mn));
+  const manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const tutte = {};
+    for (const f of fs.readdirSync(path.join(PAC, 'src/lingua')).filter(f => f.startsWith(l + '-'))) Object.assign(tutte, (await import(url('src/lingua/' + f))).default);
+    for (const k of attesi) if (!(k in tutte) || !String(tutte[k]).trim()) manca.push(l + ': ' + k);
+  }
+  ok('freccia di bordo: ogni tipo ha la riga nelle sei lingue (hud.js lo traduce con t(), la scritta sta su canvas)', manca.length === 0, manca.slice(0, 4).join(' | '));
+  ok('freccia di bordo: hud.js scrive il tipo tradotto davanti alla distanza, su una riga sola, misura le scritte (measureText) e tiene il triangolo dentro lo schermo vertice per vertice', /nome = tipo \? trad\(tipo\)/.test(hs) && /g\.measureText\(nome\)/.test(hs) && /VERTICI_FRECCIA/.test(hs) && /Math\.min\(w - ex\[1\], Math\.max\(-ex\[0\], P0\.x\)\)/.test(hs) && /freccia\.amica \? VERDE : ROSSO, memFreccia, freccia\.tipo/.test(hs));
+  ok('freccia di bordo: la prova nel browser esiste e legge window.__volo.frecciaUltima()', fs.existsSync(path.join(PAC, 'strumenti/prova-freccia-browser.mjs')) && /frecciaUltima: \(\) => strumenti\.frecciaUltima\(\)/.test(mn) && /frecciaUltima: \(\) => ultimaFreccia/.test(hs));
+} catch (e) { ok('blocco 40: freccia di bordo con tipo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

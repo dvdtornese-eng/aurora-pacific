@@ -710,19 +710,44 @@ export function creaHud(canvas, scena) {
   // Lo usano la freccia del bersaglio più vicino (disegna) e i segnali della radio (segnaliSchermo).
   const memFreccia = { lato: 0 };   // da che parte la freccia del bersaglio scansa il proprio aereo
   const distTesto = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} M` : `${(d / 1000).toFixed(1)} KM`;
-  function triangolo(a, dist, col, memoria) {
-    const P = posFreccia(w, h, a, memoria);
-    g.save(); g.translate(P.x, P.y); g.rotate(a);
-    g.beginPath(); g.moveTo(18, 0); g.lineTo(-6, -12); g.lineTo(-2, 0); g.lineTo(-6, 12); g.closePath();
+  // (16/12, rientra 18/12) sul telefono la freccia è più grande (×1,3) e, se si sa che cos'è, porta il tipo del bersaglio (ZERO, BOMBER,
+  // GROUND, TRUCK, FLAK, BASE, BATTLESHIP, SCOUT: chiave inglese, tradotta qui) davanti alla distanza, sulla stessa riga: il colore resta il rosso dei nemici
+  // (Davide, 27/11) e il verde dell'amico, il tipo lo dice la scritta. Le scritte non escono mai dallo schermo: il centro si tiene a
+  // mezza scritta (misurata, non stimata) dal bordo. Restituisce dove si è disegnata (disegna() lo tiene in `ultimaFreccia`, per le prove).
+  let ultimaFreccia = null;
+  const VERTICI_FRECCIA = [[18, 0], [-6, -12], [-2, 0], [-6, 12]];   // il muso a destra; si ruota e si scala
+  function triangolo(a, dist, col, memoria, tipo = '') {
+    const P0 = posFreccia(w, h, a, memoria), k = telefono || Math.min(w, h) < 500 ? 1.3 : 1;
+    // l'ovale di posFreccia scansa l'aereo e i pulsanti ma, sul telefono in piedi, può finire a 14 px dal bordo: il triangolo (muso a 18 × k px, più il
+    // contorno) non deve uscire dallo schermo, quindi il centro si tiene a quanto serve dai quattro bordi, vertice per vertice
+    const co = Math.cos(a), si = Math.sin(a), V = VERTICI_FRECCIA.map(([vx, vy]) => [(vx * co - vy * si) * k, (vx * si + vy * co) * k]);
+    const ex = [Math.min(...V.map(v => v[0])) - 2, Math.max(...V.map(v => v[0])) + 2], ey = [Math.min(...V.map(v => v[1])) - 2, Math.max(...V.map(v => v[1])) + 2];
+    const P = { ...P0, x: Math.min(w - ex[1], Math.max(-ex[0], P0.x)), y: Math.min(h - ey[1], Math.max(-ey[0], P0.y)) };
+    g.save(); g.translate(P.x, P.y); g.rotate(a); g.scale(k, k);
+    g.beginPath(); VERTICI_FRECCIA.forEach(([vx, vy], i) => (i ? g.lineTo(vx, vy) : g.moveTo(vx, vy))); g.closePath();
     g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = 'rgba(6,10,12,.8)'; g.stroke();
     g.fillStyle = col; g.fill();
     g.restore();
-    g.font = `bold 11px ${FONT}`; g.lineWidth = 3; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.strokeStyle = 'rgba(6,10,12,.8)'; g.fillStyle = col;
-    // la distanza sopra la freccia nella metà bassa, sotto nell'altra
-    const ty = P.y + (P.su ? -28 : 26);
-    const testo = distTesto(dist);
-    g.strokeText(testo, P.x, ty); g.fillText(testo, P.x, ty);
+    const testo = distTesto(dist), nome = tipo ? trad(tipo) : '', c1 = Math.round(11 * k), c2 = Math.round(9 * k), vuoto = Math.round(5 * k);
+    g.lineWidth = 3; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(6,10,12,.8)'; g.fillStyle = col;
+    g.font = `bold ${c2}px ${FONT}`; const wNome = nome ? g.measureText(nome).width : 0;
+    g.font = `bold ${c1}px ${FONT}`; const wTesto = g.measureText(testo).width;
+    // UNA riga sola, «TIPO 4.4 KM» (il tipo più piccolo e un po' più chiaro): con due righe la scritta sporgeva di 13 px verso i contatori
+    // quando la freccia sta nella metà bassa e la scritta sopra (telefono di lato: finiva sotto GUNS)
+    const wTot = wTesto + (nome ? wNome + vuoto : 0);
+    // la distanza sopra la freccia nella metà bassa, sotto nell'altra; il centro si tiene a mezza riga dal bordo dello schermo
+    const mez = wTot / 2 + 6, tx = Math.min(w - mez, Math.max(mez, P.x)), ty = P.y + (P.su ? -28 * k : 26 * k), x0 = tx - wTot / 2;
+    g.textAlign = 'left';
+    if (nome) {
+      g.font = `bold ${c2}px ${FONT}`; g.globalAlpha = 0.85;
+      g.strokeText(nome, x0, ty); g.fillText(nome, x0, ty); g.globalAlpha = 1;
+    }
+    g.font = `bold ${c1}px ${FONT}`;
+    const xd = x0 + (nome ? wNome + vuoto : 0);
+    g.strokeText(testo, xd, ty); g.fillText(testo, xd, ty);
+    const caselle = [{ x0, x1: x0 + wTot, y0: ty - c1 / 2, y1: ty + c1 / 2 }];
+    g.textAlign = 'center';   // com'era: le altre scritte del disegno lo danno per buono
+    return { x: P.x, y: P.y, ang: a, tipo, nome, testo, caselle, tri: { x0: P.x + ex[0], x1: P.x + ex[1], y0: P.y + ey[0], y1: P.y + ey[1] } };
   }
 
   // i segnali della radio sullo schermo. Davanti: un anello rosso (amico blu) che lampeggia, disegnato dai segni, con
@@ -1045,7 +1070,7 @@ export function creaHud(canvas, scena) {
     cabinaSotto(s);   // in cabina l'immagine del collimatore, sotto a tutto
     if (conSegnali) segnaliSchermo(s, freccia);
     else for (const q of segnali) q.anello = false;
-    if (freccia) triangolo(freccia.ang, freccia.dist, freccia.amica ? VERDE : ROSSO, memFreccia);
+    ultimaFreccia = freccia ? triangolo(freccia.ang, freccia.dist, freccia.amica ? VERDE : ROSSO, memFreccia, freccia.tipo) : null;
     const piccolo = Math.min(w, h) < 500;
     // la prua in gradi (0 = nord = −z, in senso orario verso est = +x)
     let prua = Math.atan2(F[0], -F[2]) * 180 / Math.PI; if (prua < 0) prua += 360;
@@ -1073,7 +1098,7 @@ export function creaHud(canvas, scena) {
   window.addEventListener('resize', misura);
   // mancini e grandezza dei pulsanti (main.js): la mappa e la chat si spostano, e si rifà la misura
   function comandi(m, k) { if (m === mancino && k === kT) return; mancino = m; kT = k; compostaAl = -1; misura(); }
-  return { disegna, misura, comandi, commutaMappa, riquadroMappa, segnala, prepara, carta, posFreccia, coperturaCabina, svuotaSegnali: () => { segnali.length = 0; } };
+  return { disegna, misura, comandi, commutaMappa, riquadroMappa, segnala, prepara, carta, posFreccia, frecciaUltima: () => ultimaFreccia, coperturaCabina, svuotaSegnali: () => { segnali.length = 0; } };
 }
 
 // la sagoma di un aereo visto dall'alto, col muso verso `a` (0 = in alto), aggiunta al percorso corrente: così tanti

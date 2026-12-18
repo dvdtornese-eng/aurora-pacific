@@ -184,4 +184,12 @@ export default {
   // (18/12, carta tattica) la legenda della mappa grande
   "FRIEND": "FREUND",
   "ZONE": "ZONE",
+  // (18/12, indicatori) il tipo scritto sotto la distanza della freccia di bordo (hud.js, triangolo)
+  "ZERO": "ZERO",
+  "BOMBER": "BOMBER",
+  "TRUCK": "LKW",
+  "FLAK": "FLAK",
+  "BASE": "BASIS",
+  "BATTLESHIP": "SCHLACHTSCHIFF",
+  "SCOUT": "AUFKLÄRER",
 };
