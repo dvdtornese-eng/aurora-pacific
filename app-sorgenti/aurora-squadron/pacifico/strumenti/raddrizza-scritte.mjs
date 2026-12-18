@@ -54,6 +54,17 @@ const MODELLI = {
   'giocatore-jfight.glb': { asse: (x, y, z) => [x, y, z], metri: true, scritte: [
     { nome: 'coda', z: [3.1, 4.25], y: [0.88, 1.38], inchiostro: (r, g, b) => lum(r, g, b) > 135 },
   ] },
+  // l'F6F Hellcat del giocatore (18/12, Meshy): la matricola «19» bianca sul cofano, sul fianco destro allo specchio («61»).
+  // Si ricopia l'inchiostro chiaro del fianco sinistro (bianco su blu mare, luminosità sopra 150)
+  'giocatore-f6f.glb': { asse: (x, y, z) => [x, y, z], metri: true, scritte: [
+    { nome: 'matricola', z: [-4.55, -3.85], y: [-0.28, 0.32], inchiostro: (r, g, b) => lum(r, g, b) > 150 && sat(r, g, b) < 60 },
+  ] },
+  // l'F6F Hellcat dei gregari e dei nemici (18/12, Meshy): lo stesso «19» del cofano, sul fianco destro allo specchio. Il file è
+  // quello di rifai-modello/alleggerisci-modello, muso verso −x e ali lungo z; la posa è ancora quella a muso alto (nel
+  // gioco la raddrizza ASSETTO), quindi la scatola sta a y 0,48 e non a 0,02. `apertura`: i 13,05 m veri dell'F6F
+  'aereo-f6f.glb': { asse: (x, y, z) => [-z, y, x], apertura: 13.05, scritte: [
+    { nome: 'matricola', z: [-4.62, -3.72], y: [0.04, 0.92], inchiostro: (r, g, b) => lum(r, g, b) > 150 && sat(r, g, b) < 60 },
+  ] },
   // il P-51D del giocatore (prepara-p51.mjs): già girato
   'p51d.glb': { asse: (x, y, z) => [x, y, z], scritte: SCRITTE_P51D },
   // il P-51 dei gregari e degli aerei amici (rifai-modello.mjs): muso verso −x, ali lungo z, il fianco giusto a +z
@@ -82,6 +93,9 @@ const gruppi = new Map();
 let xmin = Infinity, xmax = -Infinity;
 for (const nodo of doc.getRoot().listNodes()) {
   const maglia = nodo.getMesh(); if (!maglia) continue;
+  // (18/12) la copia da lontano (`lod`) ha pochi triangoli enormi: uno che cade nella scatola ridipinge mezza texture (le macchie
+  // bianche sulla texture dell'F6F dei gregari). Si cerca e si ridipinge solo con la copia vicina: la texture è la stessa
+  if (nodo.getName() === 'lod' || maglia.getName() === 'lod') continue;
   const W = nodo.getWorldMatrix();
   for (const prim of maglia.listPrimitives()) {
     const tex = prim.getMaterial() && prim.getMaterial().getBaseColorTexture(); if (!tex) continue;
@@ -99,7 +113,7 @@ for (const nodo of doc.getRoot().listNodes()) {
     gruppi.get(tex).push({ v, ind });
   }
 }
-const scala = cfg.metri ? 1 : APERTURA / (xmax - xmin);   // il jfight è già in metri veri
+const scala = cfg.metri ? 1 : (cfg.apertura || APERTURA) / (xmax - xmin);   // il jfight è già in metri veri
 
 for (const [tex, prims] of gruppi) {
   const { data: prima, info } = await sharp(Buffer.from(tex.getImage())).raw().removeAlpha().toBuffer({ resolveWithObject: true });

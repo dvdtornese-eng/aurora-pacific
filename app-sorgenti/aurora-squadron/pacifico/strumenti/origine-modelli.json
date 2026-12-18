@@ -26,6 +26,11 @@
    "uso": "F4U Corsair in battaglia («Navy Corsair Fighter»)",
    "sha256": "43836c6f0e0021967d5607ea1db50eed7b1509eae642e8d84751972c2b88d4f9"
   },
+  "aereo-f6f": {
+   "origine": "meshy",
+   "uso": "F6F Hellcat in battaglia (Meshy, 18/12)",
+   "sha256": "e2a38b052dba248edf0f713357151bf4d1ab1cab2c084bfbc0ef7bf6024f425d"
+  },
   "aereo-g3m": {
    "origine": "meshy",
    "uso": "bimotore giapponese G3M («Emerald Warbird»)",
@@ -91,6 +96,11 @@
    "uso": "carrello del Corsair, ricavato dal modello Meshy",
    "sha256": "85f3ff549f2fedc1bc1c9f9748afb19470b0920ea0fe03142f1051d0c69ceda5"
   },
+  "carrello-f6f": {
+   "origine": "meshy",
+   "uso": "carrello dell'F6F, ricavato dal modello Meshy",
+   "sha256": "e20cb00d37355a0d654e4b2e7ebfb102e0f0d9b1dbffe41c8e19bd55f8888536"
+  },
   "carrello-jfight": {
    "origine": "nostro",
    "uso": "carrello del J-Fight costruito a codice (strumenti/carrello-jfight-a-codice.mjs): il modello di Meshy vola già col carrello chiuso",
@@ -140,6 +150,11 @@
    "origine": "meshy",
    "uso": "F4U Corsair pilotabile",
    "sha256": "fc30eeb785a60acf58a0e9e1a517ec1e37aa5737d8c12f4f6539b6cd6a7d3bf8"
+  },
+  "giocatore-f6f": {
+   "origine": "meshy",
+   "uso": "F6F Hellcat pilotabile (Meshy, fatto con l'account di Davide il 18/12)",
+   "sha256": "5b08002ce841c9933d74342a55420f36b6671cae975b52d749de3af6dfa68697"
   },
   "giocatore-jfight": {
    "origine": "meshy",
@@ -246,15 +261,15 @@
    "uso": "carro armato Tiger (Sketchfab)",
    "sha256": "5af2ea9a049a028662a3bbdbfba6bac2c4235135ba46bdc97fea258375de4db6"
   },
-  "trailer-portaerei-tel": {
-   "origine": "meshy",
-   "uso": "portaerei del trailer, versione telefono",
-   "sha256": "f54bbde562c7f3963bed00cee14e6a8aa1218ed4fff4b1e0d2c8da3b8e6862a3"
-  },
   "trailer-portaerei": {
    "origine": "meshy",
    "uso": "portaerei del trailer, versione PC (Meshy, portaerei giapponese del 13/12)",
    "sha256": "a2e8d29278cd3d790eaa6376c1b5bfb8d0813b5f78080f89698146c8814c94e7"
+  },
+  "trailer-portaerei-tel": {
+   "origine": "meshy",
+   "uso": "portaerei del trailer, versione telefono",
+   "sha256": "f54bbde562c7f3963bed00cee14e6a8aa1218ed4fff4b1e0d2c8da3b8e6862a3"
   }
  }
 }

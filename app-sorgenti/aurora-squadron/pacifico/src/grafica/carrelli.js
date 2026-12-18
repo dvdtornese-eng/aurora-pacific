@@ -85,7 +85,7 @@ export const ELICHE = {
 // alla rotta (visto di fianco nel trailer). La copia per il volo si raddrizza attorno all'asse delle ali. Gradi misurati
 // di fianco: l'asse dell'elica e il bordo della cabina orizzontali (per i caccia del giocatore lo stesso numero della
 // loro preparazione). Zero grigio, B5N, D3A, Shinden, G3M, B-25 e B-17 sono già dritti
-export const ASSETTO = { zero: 10.6, f4u: 12.4, p47: 11.3, p51: 8.2 };
+export const ASSETTO = { zero: 10.6, f4u: 12.4, p47: 11.3, p51: 8.2, f6f: 9.7 };
 const raddrizza = nome => new THREE.Matrix4().makeRotationX(-(ASSETTO[nome] || 0) * Math.PI / 180);
 // dove sta il disco dell'elica sulla copia per il volo: [x, y, z], dal muso del modello com'è nel file
 export function puntoElica(nome, muso) {

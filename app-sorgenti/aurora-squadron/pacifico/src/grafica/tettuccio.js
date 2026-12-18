@@ -468,38 +468,110 @@ export function giraTesta(testa, dt, rol, beccheggio) {
 //   archi         le z delle sezioni dove va un tubo del telaio
 //   pilotaZ, palpebra, telaio   la testa del pilota (z), l'altezza della palpebra del cruscotto, il colore del telaio
 //   pilotaScala   (16/12) la taglia del pilota in questa cabina, 1 = quella del P-51D (cabine più larghe: pilota più grande)
+//   telaioFile    (18/12, F6F) il file di Meshy ha il suo telaio vero (montanti e finestrini aperti, non un guscio dipinto): resta nel
+//                 modello com'è e il vetro non si ricava dai suoi triangoli (verrebbero a pezzi) ma si stende sopra, sull'involucro del
+//                 telaio del file (`involucroTelaio`): ogni 6 cm la cima del telaio a quella z, e la pelle di vetro che la segue
+// (18/12) il vetro sull'involucro del telaio del file: da `da` ad `a` una fetta ogni ~6 cm; per ogni fetta la quota più alta dei punti del
+// file (telaio compreso) a ogni x, tra i due punti del bordo; si lisciano un po' le fette e si fanno i triangoli fra fette vicine.
+// Dà le posizioni (P, tre numeri per vertice) e i triangoli (I). Il bordo resta a bordo(z) + 5 mm, come il vetro dal guscio
+function involucroTelaio(p, M, bordoM) {
+  const N = Math.max(8, Math.round((M.a - M.da) / 0.06)), U = 28, dz = (M.a - M.da) / N * 0.9;
+  const punti = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (Math.abs(x) < M.xmax && y < M.alto && y > bordoM(z) - 0.02 && z > M.da - 0.05 && z < M.a + 0.05) punti.push(x, y, z);
+  }
+  const larghi = [], cima = [];
+  for (let k = 0; k <= N; k++) {
+    const z0 = M.da + (M.a - M.da) * k / N;
+    const b = bordoM(z0) + 0.005;
+    // mezza larghezza sul bordo: il |x| più grande dei punti vicini al bordo, altrimenti quella di scheda
+    let w = 0;
+    for (let i = 0; i < punti.length; i += 3) if (Math.abs(punti[i + 2] - z0) < dz && punti[i + 1] < b + 0.12) w = Math.max(w, Math.abs(punti[i]));
+    w = w > 0.2 ? Math.min(w, M.xmax) : M.xmax * 0.85;
+    larghi.push(w);
+    // la cima per ogni x
+    const riga = new Array(U + 1).fill(-1e9);
+    for (let j = 0; j <= U; j++) {
+      const x = -w + 2 * w * j / U, d = 2 * w / U * 0.75;
+      for (let i = 0; i < punti.length; i += 3) if (Math.abs(punti[i + 2] - z0) < dz && Math.abs(punti[i] - x) < d) riga[j] = Math.max(riga[j], punti[i + 1]);
+      riga[j] = riga[j] > -1e9 ? riga[j] + 0.012 : null;
+    }
+    // i buchi (nessun punto) si riempiono dai vicini; il bordo sta al bordo
+    for (let j = 0; j <= U; j++) if (riga[j] === null) {
+      let a = j - 1, c = j + 1;
+      while (a >= 0 && riga[a] === null) a--;
+      while (c <= U && riga[c] === null) c++;
+      riga[j] = a < 0 ? (c <= U ? riga[c] : b + 0.3) : c > U ? riga[a] : riga[a] + (riga[c] - riga[a]) * (j - a) / (c - a);
+    }
+    riga[0] = b; riga[U] = b;
+    cima.push(riga);
+  }
+  // la larghezza sul bordo cambia piano da una fetta all'altra (le guide del telaio la seguono): media su 5 fette, tre volte
+  for (let giro = 0; giro < 3; giro++) {
+    const l0 = larghi.slice();
+    for (let k = 0; k <= N; k++) { let sm = 0, c = 0; for (let d = -2; d <= 2; d++) if (k + d >= 0 && k + d <= N) { sm += l0[k + d]; c++; } larghi[k] = sm / c; }
+  }
+  // liscia le cime (media su 3 fette e 3 punti, due volte), senza toccare il bordo
+  for (let giro = 0; giro < 2; giro++) {
+    const n = cima.map(r => r.slice());
+    for (let k = 0; k <= N; k++) for (let j = 1; j < U; j++) {
+      let sm = 0, c = 0;
+      for (let dk = -1; dk <= 1; dk++) for (let dj = -1; dj <= 1; dj++) {
+        const kk = k + dk, jj = j + dj;
+        if (kk < 0 || kk > N || jj < 0 || jj > U) continue;
+        sm += cima[kk][jj]; c++;
+      }
+      n[k][j] = Math.max(sm / c, bordoM(M.da + (M.a - M.da) * k / N) + 0.01);
+    }
+    for (let k = 0; k <= N; k++) for (let j = 1; j < U; j++) cima[k][j] = n[k][j];
+  }
+  const P = [], I = [];
+  for (let k = 0; k <= N; k++) for (let j = 0; j <= U; j++) P.push(-larghi[k] + 2 * larghi[k] * j / U, cima[k][j], M.da + (M.a - M.da) * k / N);
+  for (let k = 0; k < N; k++) for (let j = 0; j < U; j++) {
+    const a = k * (U + 1) + j, b = a + 1, c = a + U + 1, d = c + 1;
+    I.push(a, b, c, b, d, c);
+  }
+  return { P, I };
+}
+
 export function creaTettuccioDalFile(corpo, M, pilota = null) {
   const g = corpo.geometry, bordoM = z => spezzata(M.bordo, z);
   const zona = c => Math.abs(c.x) < M.xmax && c.y < M.alto && c.z > M.da - 0.02 && c.z < M.a + 0.02;
-  for (let i = 1; i < M.bordo.length; i++) {
-    const [z0, y0] = M.bordo[i - 1], [z1, y1] = M.bordo[i];
-    const n = new THREE.Vector3(0, z1 - z0, -(y1 - y0)).normalize();
-    const piano = new THREE.Plane().setFromNormalAndCoplanarPoint(n, new THREE.Vector3(0, y0, z0));
-    tagliaPiano(g, piano, c => zona(c) && c.z > z0 - 0.03 && c.z < z1 + 0.03);
+  if (!M.telaioFile) {
+    for (let i = 1; i < M.bordo.length; i++) {
+      const [z0, y0] = M.bordo[i - 1], [z1, y1] = M.bordo[i];
+      const n = new THREE.Vector3(0, z1 - z0, -(y1 - y0)).normalize();
+      const piano = new THREE.Plane().setFromNormalAndCoplanarPoint(n, new THREE.Vector3(0, y0, z0));
+      tagliaPiano(g, piano, c => zona(c) && c.z > z0 - 0.03 && c.z < z1 + 0.03);
+    }
+    const sopra = c => Math.abs(c.x) < M.xmax && c.y < M.alto && c.y > bordoM(c.z) - 0.08;
+    tagliaPiano(g, new THREE.Plane(new THREE.Vector3(0, 0, 1), -M.da), sopra);
+    tagliaPiano(g, new THREE.Plane(new THREE.Vector3(0, 0, 1), -M.a), sopra);
   }
-  const sopra = c => Math.abs(c.x) < M.xmax && c.y < M.alto && c.y > bordoM(c.z) - 0.08;
-  tagliaPiano(g, new THREE.Plane(new THREE.Vector3(0, 0, 1), -M.da), sopra);
-  tagliaPiano(g, new THREE.Plane(new THREE.Vector3(0, 0, 1), -M.a), sopra);
 
   // i triangoli sopra il bordo, fra parabrezza e fine del vetro, escono dal guscio e fanno il vetro
   const p = g.attributes.position, idx = g.index.array, resto = [], presi = [], v = new THREE.Vector3(), c = new THREE.Vector3();
-  for (let t = 0; t < idx.length; t += 3) {
-    c.set(0, 0, 0);
-    for (let k = 0; k < 3; k++) c.add(v.fromBufferAttribute(p, idx[t + k]));
-    c.multiplyScalar(1 / 3);
-    const vetro = Math.abs(c.x) < M.xmax && c.y < M.alto && c.y > bordoM(c.z) && c.z > M.da && c.z < M.a;
-    (vetro ? presi : resto).push(idx[t], idx[t + 1], idx[t + 2]);
-  }
-  g.setIndex(resto);
+  let I = [], P = [];
+  if (M.telaioFile) ({ P, I } = involucroTelaio(p, M, bordoM));   // il telaio del file resta com'è: il vetro si stende sopra
+  else {
+    for (let t = 0; t < idx.length; t += 3) {
+      c.set(0, 0, 0);
+      for (let k = 0; k < 3; k++) c.add(v.fromBufferAttribute(p, idx[t + k]));
+      c.multiplyScalar(1 / 3);
+      const vetro = Math.abs(c.x) < M.xmax && c.y < M.alto && c.y > bordoM(c.z) && c.z > M.da && c.z < M.a;
+      (vetro ? presi : resto).push(idx[t], idx[t + 1], idx[t + 2]);
+    }
+    g.setIndex(resto);
 
-  // una maglia nuova, solo posizioni, coi vertici uguali saldati (il file li raddoppia dove cambiano le uv)
-  const chiavi = new Map(), I = [];
-  let P = [];
-  for (const i of presi) {
-    const k = Math.round(p.getX(i) * 1e4) + ',' + Math.round(p.getY(i) * 1e4) + ',' + Math.round(p.getZ(i) * 1e4);
-    let j = chiavi.get(k);
-    if (j === undefined) { j = P.length / 3; chiavi.set(k, j); P.push(p.getX(i), p.getY(i), p.getZ(i)); }
-    I.push(j);
+    // una maglia nuova, solo posizioni, coi vertici uguali saldati (il file li raddoppia dove cambiano le uv)
+    const chiavi = new Map();
+    for (const i of presi) {
+      const k = Math.round(p.getX(i) * 1e4) + ',' + Math.round(p.getY(i) * 1e4) + ',' + Math.round(p.getZ(i) * 1e4);
+      let j = chiavi.get(k);
+      if (j === undefined) { j = P.length / 3; chiavi.set(k, j); P.push(p.getX(i), p.getY(i), p.getZ(i)); }
+      I.push(j);
+    }
   }
   const nv = P.length / 3, zm = (M.da + M.a) / 2, dentroV = new THREE.Vector3(0, bordoM(zm) - 0.1, zm);
   const tri = [];

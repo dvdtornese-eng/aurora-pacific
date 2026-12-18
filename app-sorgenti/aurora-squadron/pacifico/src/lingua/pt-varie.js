@@ -175,6 +175,7 @@ export default {
 
   // ---- os aviões (src/aerei/*.js) ----
   'The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.': 'O Zero: leve como pluma e incrivelmente ágil. Faz curvas melhores que todos, mas uma rajada e ele se vai.',
+  'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': 'O burro de carga da Marinha. Robusto, estável na curva e seis .50 que terminam o que começam.',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': 'O pássaro de asa dobrada. Vira um pouco mais fechado, bate um pouco mais forte e aguenta um pouco melhor.',
   'A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.': 'Um caça japonês ágil: leve, rápido na curva, mas de blindagem fina. Lute com cabeça.',
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': 'Dois motores e armas no nariz. O mais rápido dos quatro e com soco pesado, mas curvas mais abertas.',

@@ -18,8 +18,8 @@ const sharp = richiedi('sharp');
 
 const [id, entrata, uscita] = process.argv.slice(2);
 // verso il rientro delle gambe principali: 'dentro' (verso la fusoliera) o 'dietro' (verso la coda)
-const PRINCIPALI = { p51: 'dentro', p47: 'dentro', f4u: 'dietro', p38: 'dietro', a6m: 'dentro', tbf: 'dentro' };
-if (!PRINCIPALI[id] || !entrata || !uscita) { console.error('uso: node prepara-carrello.mjs p51|p47|f4u|p38|tbf carrello-pieno.glb uscita.glb'); process.exit(1); }
+const PRINCIPALI = { p51: 'dentro', p47: 'dentro', f4u: 'dietro', p38: 'dietro', a6m: 'dentro', tbf: 'dentro', f6f: 'dietro' };
+if (!PRINCIPALI[id] || !entrata || !uscita) { console.error('uso: node prepara-carrello.mjs p51|p47|f4u|p38|a6m|tbf|f6f carrello-pieno.glb uscita.glb'); process.exit(1); }
 const TRIANGOLI = 1500;   // per gamba
 const Q = Math.PI / 2;
 

@@ -249,8 +249,8 @@ export default {
   // ---- crediti (un nodo di testo alla volta, tra un link e l'altro) ----
   '3D models from Sketchfab, simplified for the game:': 'Modèles 3D de Sketchfab, simplifiés pour le jeu :',
   'by {} (': 'par {} (',
-  '). Zeros, A6M, P-51D, F4U Corsair, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, the Japanese Fighter, the Japanese twin-engine bomber, the aircraft carriers, the Japanese destroyer, the battleship, hangars, control tower, rocks, clouds and the seated pilot: models created with':
-    '). Zeros, A6M, P-51D, F4U Corsair, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, le chasseur japonais, le bombardier bimoteur japonais, les porte-avions, le destroyer japonais, le cuirassé, les hangars, la tour de contrôle, les rochers, les nuages et le pilote assis : modèles créés avec',
+  '). Zeros, A6M, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, the Japanese Fighter, the Japanese twin-engine bomber, the aircraft carriers, the Japanese destroyer, the American destroyer (Fletcher), the battleship, hangars, control tower, rocks, clouds and the seated pilot: models created with':
+    '). Zeros, A6M, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, le chasseur japonais, le bombardier bimoteur japonais, les porte-avions, le destroyer japonais, le destroyer américain (Fletcher), le cuirassé, les hangars, la tour de contrôle, les rochers, les nuages et le pilote assis : modèles créés avec',
   '), simplified for the game. Trees and bushes:': '), simplifiés pour le jeu. Arbres et buissons :',
   'by Rob Tuytel and Rico Cilliers on Poly Haven (': 'par Rob Tuytel et Rico Cilliers sur Poly Haven (',
   '), bush branches generated with': '), branches de buissons générées avec',

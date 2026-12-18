@@ -51,7 +51,7 @@ Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia fer
 | MD | Mondo 3D d'epoca: portaerei 1942, erba in scala, navi d'epoca, dettagli, Fletcher, scena meno sbiadita | RIENTRATA (a7d54dd); il resto è nel thread «Riportare il mondo 3D d'epoca» |
 | FX | Effetti a strati: scoppi, colpi, flak, getti d'acqua, tracce, fumo, lampi di bocca, cadute | IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano) |
 | TR | Trailer d'apertura e di gameplay (camere, Corsair/F6F, pilota fermo, trailer verticale) | IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano) |
-| F6F | F6F Hellcat costruito in codice | BLOCCATA: Davide vuole solo modelli Meshy (revert 99d26ef) |
+| F6F | F6F Hellcat (rifatto con un modello Meshy, non in codice) | RIFATTA con Meshy il 18/12 (aereo del giocatore, gregari e nemici, carrello); resta il trailer col Hellcat (TR) e la cabina 2D vera |
 | AU | Audio: motori, cannoni, impatti, tempesta sonora, ambienti, rullaggio, mix, musica a strati, suoni dell'interfaccia | DA CONCORDARE col lavoro audio (Eco): non toccare senza accordo |
 | HUD | HUD telefono (in piedi, di lato), HUD anni '40, strumenti a tacche | IN MANO AL THREAD «Sistemare HUD e menu su iPhone» |
 | GR | Gregari sempre presenti e davanti, ordini con segni 3D, scuola in 11 passi, rifornimento per livello | RIENTRATA in parte (079ffd6); segni e scuola: da riportare |
@@ -407,9 +407,9 @@ File nuovi che mancano: `src/apertura/modello-attore.js`, `src/apertura/vita.js`
 - `c0405a6` 17/12 20:27 — Trailer: la rottura diventa un passaggio ravvicinato (camera che avanza e si abbassa)
 - `afb806a` 17/12 20:33 — Trailer: dolly verso la flotta, camera che sale all'impatto (nave sempre intera)
 
-### F6F — F6F Hellcat costruito in codice
-Stato: **BLOCCATA: Davide vuole solo modelli Meshy (revert 99d26ef)** · 4 commit · 2% presente
-File nuovi che mancano: `src/aerei/f6f.js`, `strumenti/crea-f6f.mjs`
+### F6F — F6F Hellcat (rifatto con Meshy il 18/12)
+Stato: **RIFATTA**: Davide l'ha generato su Meshy (task 01a2891c-af56-7688-ac48-da5669fcac7d); `src/aerei/f6f.js`, `giocatore-f6f.glb`, `aereo-f6f.glb`, `carrello-f6f.glb` sono preparati da quel file (prepara-caccia, cuoci-dettagli, togli-isole, raddrizza-scritte, prepara-carrello). `strumenti/crea-f6f.mjs` e i modelli a blocchi NON tornano mai. Manca ancora la cabina 2D vera (`cabine/f6f.webp` è provvisoria, copia di quella del Corsair) e il trailer col Hellcat (voce TR).
+I 4 commit sotto sono la versione in codice, tenuti solo come storia:
 - `a218fda` 17/12 18:40 — F6F Hellcat pilotabile costruito in codice (crea-f6f.mjs): modelli giocatore, battaglia e carrel
 - `4665c9e` 17/12 18:47 — Trailer: l'Hellcat F6F al posto del Corsair (aereo, gregari, cabina, camera del pilota); la buil
 - `ef931ef` 17/12 20:17 — F6F Hellcat rifinito: cofano più largo della fusoliera, coda grande, raccordi ala-fusoliera, nor

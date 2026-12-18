@@ -280,23 +280,29 @@ try {
   ok('rifornimento: facile senza carburante, medio 10 min, difficile 7 min', f.carb === -1 && m.carb === 1 && d.carb === 1 && m.minutiCarb === 10 && d.minutiCarb === 7);
 } catch (e) { ok('blocco 7: gregari e carichi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 13. F6F HELLCAT RIFINITO (17/12: «fianco a sigaro, coda piccola, niente normal map, copia leggera da 2.700 triangoli»).
-//     Si legge il JSON dei GLB di strumenti/crea-f6f.mjs: normal map nel materiale del giocatore, copia leggera ≤ 1.300 triangoli,
-//     coda alta (deriva ≥ 4 m da terra) e piano di coda ampio (apertura ≥ 4,8 m, come i 4,98 m veri), cofano più largo della fusoliera.
+// 13. F6F HELLCAT DI MESHY (18/12: Davide ha ritirato l'Hellcat costruito in codice, «lego orribile», e l'ha rifatto su Meshy). I tre file
+//     sono del modello di Meshy e non di un generatore in codice: niente strumenti/crea-f6f.mjs, scheda e manifesto dicono «Meshy»; il
+//     giocatore ha la normal map e al massimo 20.500 triangoli, la battaglia una copia da vicino e una leggera da lontano, le pale
+//     ferme del file e il carrello sono tolti (preparazione.pale, battaglia.elica.tagli), la matricola «19» del fianco destro è raddrizzata.
 try {
   const glb = f => { const b = fs.readFileSync(path.join(PAC, 'src/modelli', f)); const n = b.readUInt32LE(12); return JSON.parse(b.subarray(20, 20 + n).toString('utf8')); };
-  const gi = glb('giocatore-f6f.glb'), ae = glb('aereo-f6f.glb');
+  const gi = glb('giocatore-f6f.glb'), ae = glb('aereo-f6f.glb'), ca = glb('carrello-f6f.glb');
+  const tris = (j, nome) => { const m = j.meshes.find(x => (x.name || '') === nome); return m ? j.accessors[m.primitives[0].indices].count / 3 : -1; };
   ok('f6f giocatore: il materiale usa una normal map (pannelli e rivetti in rilievo)', !!gi.materials[0].normalTexture && gi.images.length >= 3);
-  const tris = (j, nome) => { const m = j.meshes.find(x => x.name === nome); return m ? j.accessors[m.primitives[0].indices].count / 3 : -1; };
-  ok('f6f battaglia: copia leggera (lod) fra 600 e 1.300 triangoli', tris(ae, 'lod') >= 600 && tris(ae, 'lod') <= 1300, String(tris(ae, 'lod')));
-  ok('f6f giocatore: massimo 16.000 triangoli', tris(gi, 'f6f') > 0 && tris(gi, 'f6f') <= 16000, String(tris(gi, 'f6f')));
-  const cr = leggi('strumenti/crea-f6f.mjs');
-  const num = re => { const m = cr.match(re); return m ? +m[1] : NaN; };
-  ok('f6f: deriva alta (cima ≥ 2,0 m sopra l\'asse: 4 m da terra)', num(/FY1 = ([\d.]+)/) >= 2.0);
-  ok('f6f: piano di coda largo almeno 4,8 m', 2 * num(/const TX = ([\d.]+)/) >= 4.8);
-  const r = num(/\{ z: -3\.40, r: ([\d.]+)/), w = num(/\{ z: -0\.25, yb: [-\d.]+, ysh: [-\d.]+, yc: [-\d.]+, w: ([\d.]+)/);
-  ok('f6f: il cofano è più largo della fusoliera (stacco ≥ 0,15 m di raggio)', r - w >= 0.15, `${r} contro ${w}`);
-} catch (e) { ok('blocco 13: f6f hellcat rifinito' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+  ok('f6f giocatore: una sola mesh, massimo 20.500 triangoli', gi.meshes.length === 1 && tris(gi, '') > 15000 && tris(gi, '') <= 20500, String(tris(gi, '')));
+  ok('f6f battaglia: copia vicina fino a 6.000 triangoli e copia leggera (lod) fra 500 e 1.200', tris(ae, '') > 3000 && tris(ae, '') <= 6000 && tris(ae, 'lod') >= 500 && tris(ae, 'lod') <= 1200, `${tris(ae, '')} e ${tris(ae, 'lod')}`);
+  ok('f6f carrello: due gambe e il ruotino di coda', ['CarrelloSinistra', 'CarrelloDestra', 'CarrelloCoda'].every(n => ca.nodes.some(x => x.name === n)));
+  // (18/12) il ruotino di coda si era portato dietro un pezzo di timone (scatola `battaglia.carrello` troppo larga): nel gioco
+  // era un'asta di 2 m sotto la coda e il timone del giocatore aveva un buco. Il perno giusto sta sotto la pancia, a z 3,3-4,3
+  const coda = ca.nodes.find(x => x.name === 'CarrelloCoda');
+  ok('f6f carrello: il ruotino di coda ha il perno sotto la pancia (y sotto −0,5, z 3,3-4,3), non sul timone', !!coda && !!coda.translation && coda.translation[1] < -0.5 && coda.translation[2] > 3.3 && coda.translation[2] < 4.3, coda && coda.translation ? coda.translation.map(v => v.toFixed(2)).join(',') : 'manca');
+  ok('f6f: nessun generatore in codice (strumenti/crea-f6f.mjs non c\'è)', !fs.existsSync(path.join(PAC, 'strumenti/crea-f6f.mjs')));
+  const sc = leggi('src/aerei/f6f.js'), man = JSON.parse(leggi('strumenti/origine-modelli.json')).modelli;
+  ok('f6f: la scheda dice Meshy, non «in codice»', /Meshy/.test(sc) && !/costruit[oa] in codice con/.test(sc));
+  ok('f6f: i tre file sono dichiarati di Meshy in origine-modelli.json', ['giocatore-f6f', 'aereo-f6f', 'carrello-f6f'].every(n => man[n] && man[n].origine === 'meshy'));
+  ok('f6f: pale ferme del file tolte nel giocatore (preparazione.pale) e in battaglia (elica.tagli)', /pale:\s*\[\[/.test(sc) && /tagli:\s*\[\[/.test(sc));
+  ok('f6f: la matricola «19» del fianco destro è raddrizzata nel giocatore e nei gregari (raddrizza-scritte.mjs conosce giocatore-f6f.glb e aereo-f6f.glb)', /'giocatore-f6f\.glb'/.test(leggi('strumenti/raddrizza-scritte.mjs')) && /'aereo-f6f\.glb'/.test(leggi('strumenti/raddrizza-scritte.mjs')));
+} catch (e) { ok('blocco 13: f6f hellcat di Meshy' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 5. NEBBIA BASSA (17/12: «mare di latte» a 1200 m, scena bianca): i due teli a 35/85 m non devono coprire il mare visto da sopra.
 //    Densità massima ≤ 0,6 e sparizione completa entro 900 m di quota della camera.
@@ -697,6 +703,18 @@ try {
   ok('prova-dispositivi: prima del trailer si chiude la pagina del volo e il caricamento ha 120 s (run 112f648: goto 30 s)', /await p\.close\(\)\.catch\(\(\) => \{\}\);\s+const pt = await ctx\.newPage\(\)/.test(pd) && /intro=prova[^`]*`, \{ timeout: 120000 \}/.test(pd));
   ok('workflow: il passo WebKit ha un limite di tempo (timeout-minutes)', /Prova su iPhone, iPad e Mac[^\n]*\n\s+timeout-minutes: \d+/.test(wf));
 } catch (e) { ok('blocco 27: prova-dispositivi lenta nel CI (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+// 30. TESTI DEGLI AEREI NELLE SEI LINGUE (18/12): la scheda dell'F6F è tornata con il testo dell'hangar solo in inglese; ogni aereo del giocatore
+//     deve avere il suo testo (catalogo.testo) tradotto in it, es, fr, de, ja, pt (src/lingua/<lingua>-varie.js e -carriera.js).
+try {
+  const aerei = fs.readdirSync(path.join(PAC, 'src/aerei')).filter(f => f.endsWith('.js') && f !== 'index.js');
+  const testi = aerei.map(f => [f, (leggi('src/aerei/' + f).match(/testo:\s*'((?:[^'\\]|\\.)*)'/) || [])[1]]).filter(([, t]) => t).map(([f, t]) => [f, t.replace(/\\(.)/g, '$1')]);
+  const manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) for (const f of ['varie', 'carriera']) {
+    const dizio = leggi(`src/lingua/${l}-${f}.js`).replace(/\\(.)/g, '$1');
+    for (const [a, t] of testi) if (!dizio.includes(t)) manca.push(`${l}-${f}/${a}`);
+  }
+  ok(`aerei: il testo dell'hangar di tutti i ${testi.length} aerei è tradotto nelle sei lingue`, testi.length >= 9 && !manca.length, manca.slice(0, 6).join(' '));
+} catch (e) { ok('blocco 30: testi degli aerei nelle sei lingue' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 30. CARRELLI E ATTERRAGGIO (18/12, regole 118; Davide: «quasi tutti i modelli hanno i carrelli fatti male, il carrello posteriore non esisterebbe… di solito sono
 //     solo i due carrelli sotto le ali, e in atterraggio va simulato bene»). I tre carrelli dei modelli (due principali sotto le ali, il ruotino sotto il timone, o il

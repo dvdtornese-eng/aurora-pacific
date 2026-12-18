@@ -176,7 +176,7 @@ if (cosa === 'foto') {
 }
 if (cosa === 'misura') {
   // dove stanno le ruote rispetto all'origine di ogni aereo (nel suo riferimento: y su, muso verso -z), per appoggiarlo a terra
-  for (const a of AEREI_GIOCO) {
+  for (const a of AEREI_GIOCO.filter(x => !process.env.SOLO || process.env.SOLO.split(',').includes(x.id))) {
     const p = await apri(844, 390, true, a.id, '&carrello&debug');
     await p.waitForTimeout(2500);
     const r = await p.evaluate(() => {

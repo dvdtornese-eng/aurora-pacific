@@ -176,6 +176,7 @@ export default {
   'JAPANESE FIGHTER': "CAÇA JAPONÊS",
   'J-FIGHT': "J-CAÇA",
   'Your first fighter. Fast, steady, good in a turn: the plane every other one is measured against.': "Seu primeiro caça. Rápido, estável, bom nas curvas: o avião pelo qual todos os outros são medidos.",
+  'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': 'O burro de carga da Marinha. Robusto, estável na curva e seis .50 que terminam o que começam.',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': "O pássaro de asa dobrada. Curva um pouco mais fechado, bate um pouco mais forte e aguenta um pouco melhor os tiros.",
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': "Dois motores e armas no nariz. O mais rápido dos quatro e um soco pesado, mas curvas mais abertas.",
   'The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.': "O Jug: pesado e robusto. O que bate mais forte, ignora o dano, faz as curvas mais abertas.",
