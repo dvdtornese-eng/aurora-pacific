@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { uomoGeometria, materialeUomini } from './uomo.js';
 import { PORTAEREI, naveInMondo } from '../sim/mondo.js';
+import { posaNave } from './posa-nave.js';
 
 const GIALLO = 0xf2c316, ROSSO = 0xd02a1f, VERDE = 0x2fa84f, BLU = 0x2b5fd0, VIOLA = 0x8a45c0, MARRONE = 0x8a5a2c, BIANCO = 0xe8e8e8;
 // (18/12, regole 119) il ponte è quello del modello di Meshy (sim/mondo.js PORTAEREI): dritto, largo ±17 m (si stringe a prua e a poppa), pista
@@ -82,7 +83,7 @@ export function creaVitaPonte(scena, flotta, istanze, matDi) {
     aggiorna(s, tempo) {
       mat.userData.tempo.value = tempo;
       const q = Q(), dt = Math.min(0.1, Math.max(0, tempo - tPrima)); tPrima = tempo;
-      base.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z);
+      posaNave(base);   // (regole 130) col beccheggio e l'alzata del ponte
       // il personale
       PERSONE.forEach(([X, Z, , amp, fase], i) => {
         let z = Z, ry = fase * 0.9, su = 0;

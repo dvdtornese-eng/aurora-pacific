@@ -1501,5 +1501,18 @@ try {
   ok('freccia: i nove aerei americani che il Giappone incontra hanno il nome del tipo', mancano.length === 0, mancano.join(' '));
 } catch (e) { ok('blocco 46: freccia con il tipo vero' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 47. IL MARE MOSSO SULLA PORTAEREI (16/12, rientra 18/12, voce PO parte 3, regole 130): dal vento il ponte beccheggia e si alza. La fisica la prova `prova-portaerei.mjs` (sezione 8, nella
+//     build); qui i collegamenti: la nave e tutto ciò che sta sul ponte si posano con il mare (posaNave), la scorta no (posaRotta: a centinaia di metri un beccheggio la alzerebbe di 14 m),
+//     il vento segue il cielo del volo e la scuola resta calma.
+try {
+  const mondo = leggi('src/sim/mondo.js'), volo = leggi('src/sim/volo.js'), lso = leggi('src/grafica/lso.js'), vp = leggi('src/grafica/vita-ponte.js'), n3d = leggi('src/nemici3d.js'), scena = leggi('src/scena.js'), pn = leggi('src/grafica/posa-nave.js');
+  ok('mare mosso: beccheggio e alzata dal vento (nv.mare, nv.t), quota del ponte come piano inclinato (quotaPonte) usata dal suolo e dalla pista', /beccheggio: 0, alza: 0/.test(mondo) && /export const quotaPonte = Z =>/.test(mondo) && /nv\.t \+= dt; nv\.mare = Math\.min\(1, vento\.forza \/ 10\)/.test(mondo) && /const q = quotaPonte\(Z\) \+/.test(mondo) && /p\.quota = quotaPonte\(/.test(mondo));
+  ok('mare mosso: il vento segue il cielo del volo (s.semeMeteo di main.js) e la scuola resta senza vento', /s\.semeMeteo !== undefined && s\.ventoDi !== s\.semeMeteo/.test(volo) && /if \(!s\.scuola\) s\.vento = ventoDi\(s\.semeMeteo\)/.test(volo));
+  ok('mare mosso: posa-nave.js ha posaNave (con beccheggio e alzata) e posaRotta (solo rotta)', /export function posaNave\(m\)/.test(pn) && /makeRotationX\(P\.beccheggio\)/.test(pn) && /export function posaRotta\(m\)/.test(pn));
+  ok('mare mosso: cavi, luci, catapulta e segnalatore (lso.js) e personale (vita-ponte.js) si posano con posaNave, non con la sola rotta', /posaNave\(g\.matrix\)/.test(lso) && /posaNave\(gn\.matrix\)/.test(lso) && /posaNave\(gc\.matrix\)/.test(lso) && !/makeRotationY\(PORTAEREI\.psi\)/.test(lso) && /posaNave\(base\)/.test(vp) && !/makeRotationY\(PORTAEREI\.psi\)/.test(vp));
+  ok('mare mosso: la portaerei e il suo ponte (nemici3d.js) seguono il mare, la scorta solo la rotta (userData.scorta → posaScorta)', /posaNave\(posaBase\); posaRotta\(posaScorta\)/.test(n3d) && /im\.userData\.scorta \? posaScorta : posaBase/.test(n3d) && /si\.userData\.scorta = true/.test(n3d));
+  ok('mare mosso: il vapore della catapulta sta sul ponte che beccheggia (quotaPonte in scena.js)', /const y = quotaPonte\(cat\[1\]\) \+ 0\.35/.test(scena));
+} catch (e) { ok('blocco 47: mare mosso' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

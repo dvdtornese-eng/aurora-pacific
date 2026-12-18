@@ -6,7 +6,7 @@
 // Esce con codice 1 se un controllo fallisce.
 import { nuovaPartita, passo, improntaStato, TASTO } from '../src/sim/volo.js';
 import { PISTA, gancioGiu } from '../src/sim/pista.js';
-import { quotaSuolo, PORTAEREI } from '../src/sim/mondo.js';
+import { quotaSuolo, PORTAEREI, quotaPonte, naveInMondo } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
 
@@ -19,20 +19,29 @@ function metti(s, x, y, z, ux, uz, vel) {
   s.pos = [x, y, z]; s.q = [cos(a / 2), 0, sen(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [ux, 0, uz]; s.vel = vel; s.invulnerabileFino = 1e9;
 }
 const vai = (s, cmd) => { s.eventi.length = 0; passo(s, cmd); return s.eventi.slice(); };
+let _prec = null;   // (quota del ponte al punto di tocco al passo prima: per la velocità con cui si muove)
 // avvicinamento: pendenza tan verso un punto di tocco `oltre` metri dopo il bordo di poppa, quota rispetto al PONTE
 function avvicina(s, g0, pend, oltre) {
   const g = pista(s);   // (regole 38) la nave gira: la pista si rilegge a ogni passo
   const d = (g.p.ax - s.pos[0]) * g.ux + (g.p.az - s.pos[2]) * g.uz;
   const lat = -(s.pos[0] - g.p.ax) * g.uz + (s.pos[2] - g.p.az) * g.ux;
-  const hc = s.pos[1] - (g.p.quota + RUOTE);
+  // (regole 130) il pilota mira al punto di tocco, e col mare mosso il ponte lì sale e scende: si mira a dove sarà fra poco (la velocità
+  // con cui si muove adesso per i secondi che mancano, al massimo 2,5), come fa chi guarda la palla
+  const Zt = PORTAEREI.pista.a[1] + (PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]) / g.L * oltre;
+  const qp = quotaPonte(Zt), vPonte = _prec && s.passo > _prec[0] ? (qp - _prec[1]) / ((s.passo - _prec[0]) / 60) : 0;
+  _prec = [s.passo, qp];
+  const hc = s.pos[1] - (qp + vPonte * Math.min(2.5, Math.max(0, (d + oltre) / s.vel)) + RUOTE);
   // sul ponte non si richiama: si tiene la linea fino al tocco (a 60 m/s sono 3,7 m/s di discesa, sotto i 6 dei tocchi duri)
-  const voluta = clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
+  // passato il punto di mira non si insegue più il ponte (col mare che scende il pilota non lo bucherebbe di nuovo): si tiene la discesa dell'avvicinamento
+  const voluta = d + oltre < 0 ? -pend : clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
   // rotta voluta: verso la linea (lat positivo = a sinistra: serve rotta positiva), poi lo stick segue l'errore di rotta
   const rot = (s.dir[0] * g.uz - s.dir[2] * g.ux), voluta2 = clamp(0.012 * lat, -0.12, 0.12);
   return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
 }
-function parti(dist, lat, oltre, aereo, vel = 62) {
+function parti(dist, lat, oltre, aereo, vel = 62, vento = null, faseMare = 0) {
   const s = aereo ? nuovaPartita(1, 'esplora', { aereo }) : nuovaPartita(1), g = pista(s);
+  if (vento) s.vento = vento;   // (regole 130) un mare mosso scelto: il vento fa il mare
+  _prec = null; s.rotta.t = faseMare;         // e il punto dell'onda in cui arriva l'aereo (secondi dall'inizio della rotta; periodo 8,5 s)
   metti(s, g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat, g.ux, g.uz, vel);
   s.salute = 40;
   return { s, g };
@@ -56,7 +65,7 @@ console.log('1. il ponte è solido e la pista angolata sta sul ponte');
 
 function appontaggio(nome, oltre, opzioni = {}) {
   console.log(`2. appontaggio (${nome}), punto di tocco a ${oltre} m dal bordo`);
-  const { s, g } = parti(1400, opzioni.lat || 0, oltre, opzioni.aereo, opzioni.vel);
+  const { s, g } = parti(1400, opzioni.lat || 0, oltre, opzioni.aereo, opzioni.vel, opzioni.vento, opzioni.faseMare);
   const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0, gAvv = null, gTocco = null;
   for (let i = 0; i < 4500; i++) {
     // dopo un tocco il pilota che è tornato in aria (bolter, tocco senza gancio) riattacca: sale, non continua la discesa dell'avvicinamento
@@ -192,6 +201,31 @@ function appontaggio(nome, oltre, opzioni = {}) {
   RUOTE = R0;
   const u = nuovaPartita(1);
   ok(PORTAEREI.scafo.semi === 17 && PORTAEREI.isola.x0 > 0 && pista(u).p.senzaCata === false, 'tornando a un aereo americano il ponte è di nuovo quello americano (catapulta, isola a dritta)');
+}
+{
+  // (regole 130) il mare mosso: il vento fa un beccheggio (±1,7° a mare 1) e un'alzata del ponte (±1,2 m, periodo 8,5 s); la quota del suolo sul ponte li segue
+  console.log('8. mare mosso: il ponte beccheggia e si alza, e l\'appontaggio riesce lo stesso');
+  const s = nuovaPartita(1); s.vento = { vx: 9, vz: 0, forza: 9 };
+  let bmax = 0, amax = 0, dMax = 0;
+  for (let i = 0; i < 60 * 30; i++) {
+    s.pos[0] = PORTAEREI.x + 1500; s.pos[1] = 400; s.pos[2] = PORTAEREI.z; s.invulnerabileFino = 1e9; vai(s, { sx: 0, sy: 0, b: 0 });
+    bmax = Math.max(bmax, Math.abs(PORTAEREI.beccheggio)); amax = Math.max(amax, Math.abs(PORTAEREI.alza));
+    // il suolo a poppa e a prua dello stesso ponte: la differenza è quella dell'inclinazione (−Z·sen(beccheggio))
+    const [px, pz] = naveInMondo(0, 100), [bx, bz] = naveInMondo(0, -100);
+    dMax = Math.max(dMax, Math.abs((quotaSuolo(s.terreno, px, pz) - quotaSuolo(s.terreno, bx, bz)) + 200 * Math.sin(PORTAEREI.beccheggio)));
+  }
+  ok(bmax > 0.02 && bmax < 0.04, `beccheggio massimo ${(bmax * 57.3).toFixed(2)}°`);
+  ok(amax > 0.8 && amax < 1.3, `alzata massima ${amax.toFixed(2)} m`);
+  const p = s.terreno.piste[4]; ok(Math.abs(p.quota - quotaPonte((PORTAEREI.pista.a[1] + PORTAEREI.pista.b[1]) / 2)) < 1e-9, 'la quota della pista segue il ponte');
+  ok(dMax < 0.05, `il suolo del ponte è un piano inclinato: a poppa e a prua la differenza segue il beccheggio (scarto massimo ${dMax.toFixed(3)} m)`);
+  const calmo = nuovaPartita(1); calmo.vento = { vx: 0, vz: 0, forza: 0 };
+  for (let i = 0; i < 600; i++) { calmo.pos[0] = PORTAEREI.x + 1500; calmo.pos[1] = 400; calmo.pos[2] = PORTAEREI.z; calmo.invulnerabileFino = 1e9; vai(calmo, { sx: 0, sy: 0, b: 0 }); }
+  ok(PORTAEREI.beccheggio === 0 && PORTAEREI.alza === 0, 'senza vento il mare è piatto');
+  // sei arrivi in punti diversi dell'onda (la rotta parte da 0, 1,4, 2,8 ... 7 s: il periodo è 8,5 s): tutti prendono un cavo senza schianto
+  const esiti = [0, 1.4, 2.8, 4.2, 5.6, 7].map(fase => { const r = appontaggio(`mare forza 9, onda a ${fase} s`, 66, { vento: { vx: 9, vz: 0, forza: 9 }, faseMare: fase }); return [fase, r.tutti.includes('cavo'), r.tutti.includes('schianto')]; });
+  ok(esiti.every(([, cavo, schianto]) => cavo && !schianto), `con mare forza 9 si prende un cavo senza schianto da ogni fase (${esiti.map(([f, c, x]) => `${f}s:${x ? 'schianto' : c ? 'cavo' : 'niente'}`).join(' ')})`);
+  const f = () => { const { s: t, g } = parti(1400, 0, 66, null, 62, { vx: 9, vz: 0, forza: 9 }); for (let i = 0; i < 1800; i++) vai(t, t.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(t, g, 0.0612, 66)); return improntaStato(t); };
+  ok(f() === f(), 'lo stesso volo col mare mosso, due volte: stessa impronta');
 }
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

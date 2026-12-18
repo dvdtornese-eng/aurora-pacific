@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { uomoGeometria, bracciaUomo, materialeUomini } from './uomo.js';
+import { posaNave } from './posa-nave.js';
 import { PORTAEREI, naveLocale } from '../sim/mondo.js';
 import { PISTA, erroreLso, lungoPista } from '../sim/pista.js';
 
@@ -36,7 +37,7 @@ export function creaLso(scena, terreno) {
   const [aX, aZ] = PORTAEREI.pista.a, [bX, bZ] = PORTAEREI.pista.b;
   const px = bX - aX, pz = bZ - aZ, L = Math.hypot(px, pz), ux = px / L, uz = pz / L;
   g.matrixAutoUpdate = false;
-  const seguiNave = () => { g.matrix.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z); g.matrixWorldNeedsUpdate = true; };
+  const seguiNave = () => { posaNave(g.matrix); g.matrixWorldNeedsUpdate = true; };   // (regole 130) anche il beccheggio e l'alzata del mare mosso
   seguiNave();
 
   // ---- i cavi d'arresto ----
@@ -143,7 +144,7 @@ export function creaLso(scena, terreno) {
       // il segnalatore sta a destra, davanti al muso: k 0 = braccio alto, 1 = via
       sigN.gruppo.visible = true; sigN.posa(k);
       sigN.gruppo.position.set(destra + 8, Q, -avanti - 8); sigN.gruppo.rotation.y = Math.atan2(8 / 119, 1);
-      gn.matrix.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z); gn.matrixWorldNeedsUpdate = true;
+      posaNave(gn.matrix); gn.matrixWorldNeedsUpdate = true;
       navetta.position.set(destra, Q + 0.17, -avanti);
     },
     // catapulta(s): la navetta in coordinate nave [X, Z, dx, dz] mentre la catapulta spinge, altrimenti null
@@ -155,7 +156,7 @@ export function creaLso(scena, terreno) {
       if (pronto) {   // fermo sul ponte: il segnalatore col braccio alto, accanto al muso, pronto a dare il via
         const [X, Z] = naveLocale(s.pos[0], s.pos[2]), P = PORTAEREI.pista, ang = Math.atan2(P.b[0] - P.a[0], P.b[1] - P.a[1]);
         cataOn = false; gc.visible = true; guidaC.visible = navettaC.visible = false; sigC.gruppo.visible = true;
-        gc.matrix.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z); gc.matrixWorldNeedsUpdate = true;
+        posaNave(gc.matrix); gc.matrixWorldNeedsUpdate = true;
         const dx = Math.sin(ang), dz = Math.cos(ang);
         sigC.posa(0); sigC.gruppo.position.set(X + dx * 6 - dz * 8, Q, Z + dz * 6 + dx * 8); sigC.gruppo.rotation.y = Math.atan2(-dx, -dz);
         return null;
@@ -164,7 +165,7 @@ export function creaLso(scena, terreno) {
       const [X, Z] = naveLocale(s.pos[0], s.pos[2]), P = PORTAEREI.pista, ang = Math.atan2(P.b[0] - P.a[0], P.b[1] - P.a[1]);
       if (!cataOn) { cataOn = true; cataX = X; cataZ = Z; }
       gc.visible = true;
-      gc.matrix.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z); gc.matrixWorldNeedsUpdate = true;
+      posaNave(gc.matrix); gc.matrixWorldNeedsUpdate = true;
       const dx = Math.sin(ang), dz = Math.cos(ang);
       guidaC.rotation.y = ang; guidaC.position.set(cataX + dx * 50, Q + 0.03, cataZ + dz * 50);
       navettaC.rotation.y = ang; navettaC.position.set(X, Q + 0.17, Z);

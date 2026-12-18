@@ -129,7 +129,7 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
   ok('nave colpita: il fumo esce dal centro dell\'isola (PORTAEREI.isola, X 3..13, Z −11..32), non da fuori bordo', /const I = PORTAEREI\.isola, \[fx, fz\] = naveInMondo\(\(I\.x0 \+ I\.x1\) \/ 2, \(I\.z0 \+ I\.z1\) \/ 2\)/.test(nemiciJs) && !/naveInMondo\(26, 25\)/.test(nemiciJs));
 }
 
-// 5b. IL PONTE GIAPPONESE (regole 128): per chi vola un aereo giapponese la base amica è la portaerei giapponese (ponte piano ±16 m, isola a sinistra).
+// 5b. IL PONTE GIAPPONESE (regole 129): per chi vola un aereo giapponese la base amica è la portaerei giapponese (ponte piano ±16 m, isola a sinistra).
 //     Gli aerei fermi, le luci e la corsia dei cavi stanno sul suo ponte, non su quello americano (cambiare nave senza cambiare i dati li lascerebbe nel mare)
 {
   const { vestiPortaerei } = await import(path.join(PAC, 'src/sim/mondo.js'));

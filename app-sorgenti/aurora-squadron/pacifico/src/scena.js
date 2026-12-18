@@ -10,7 +10,7 @@
 // contraerea, aerei a terra) li disegna nemici3d.js.
 
 import * as THREE from 'three';
-import { quotaSuolo, quotaSolida, ATOLLO, AREA, PORTAEREI, naveInMondo } from './sim/mondo.js';
+import { quotaSuolo, quotaSolida, ATOLLO, AREA, PORTAEREI, naveInMondo, quotaPonte } from './sim/mondo.js';
 import { REGOLE } from './sim/volo.js';
 import { POSTI } from './sim/mitraglieri.js';   // (126) dove sta la camera del mitragliere
 import { rng } from './sim/numeri.js';
@@ -984,7 +984,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     const cat = lso.catapulta && lso.catapulta(s);
     if (cat && tempo - vapCata > 0.05) {
       vapCata = tempo;
-      const y = PORTAEREI.quota + 0.35, dx = cat[2], dz = cat[3], lenta = s.vel < 8;
+      const y = quotaPonte(cat[1]) + 0.35, dx = cat[2], dz = cat[3], lenta = s.vel < 8;   // (regole 130) il vapore sta sul ponte che beccheggia
       for (const [d, l, g] of lenta ? [[-2, 0.9, 1.5], [-2, -0.9, 1.5], [-7, 0.9, 1.5], [-7, -0.9, 1.5]] : [[-6, 0.7, 1], [-6, -0.7, 1], [-16, 0.5, 1.2]]) {
         const [x, z] = naveInMondo(cat[0] + dx * d + dz * l, cat[1] + dz * d - dx * l);
         effetti.vapore(x, y, z, g);

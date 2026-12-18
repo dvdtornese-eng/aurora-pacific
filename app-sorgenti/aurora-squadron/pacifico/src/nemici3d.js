@@ -27,6 +27,7 @@ import { senzaCarrello, perVolo, puntoElica, ELICHE } from './grafica/carrelli.j
 import { creaAereiVivi } from './grafica/aerei-vivi.js';
 import { creaPortaereiEroe } from './grafica/portaerei-eroe.js';
 import { creaVitaPonte, SUL_PONTE, SUL_PONTE_GIAP } from './grafica/vita-ponte.js';
+import { posaNave, posaRotta } from './grafica/posa-nave.js';
 import { creaMaterialeElicheIstanze, GIRO_FANTASMI } from './grafica/elica.js';
 
 const AMEIRO = '#bdb99c', CAPPOTTATURA = '#1d201f', ROSSO = '#b3252b', VETRO = '#2a3a44';
@@ -557,7 +558,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const geoNave = _naviG || (_naviG = [0, 1, 2, 3].map(geometriaNave));
   // scie delle navi: un quadrato steso sull'acqua dietro ogni poppa, tutte in una chiamata di disegno
   const MAXN = 32;
-  const posaBase = new THREE.Matrix4(), posaMat = new THREE.Matrix4();   // (regole 38) per muovere la portaerei
+  const posaBase = new THREE.Matrix4(), posaScorta = new THREE.Matrix4(), posaMat = new THREE.Matrix4();   // (regole 38, 129) per muovere la portaerei (con il mare) e la sua scorta (solo la rotta)
   const bracciNave = new WeakMap();   // (43) per ogni nave i due fili della prua (chiavi dei nastri)
   const scie = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5),
     new THREE.MeshBasicMaterial({ map: textureScia(), transparent: true, depthWrite: false, opacity: 0.75 }), MAXN);
@@ -746,7 +747,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       const nm = giap ? (nm0 === 'indianapolis' ? 'trento' : 'fubuki') : nm0;
       if (!flotta[nm]) continue;
       const si = istanze(scena, flotta[nm], 1, sottoMare(matDi(flotta[nm])));
-      si.castShadow = false; si.userData.locali = [new THREE.Matrix4().makeTranslation(X, 0, Z)];
+      si.castShadow = false; si.userData.scorta = true; si.userData.locali = [new THREE.Matrix4().makeTranslation(X, 0, Z)];
       si.setMatrixAt(0, new THREE.Matrix4().multiplyMatrices(base, si.userData.locali[0])); si.instanceMatrix.needsUpdate = true;
       tutte.push(si); scortaNavi.push({ nm, X, Z });
     }
@@ -1213,10 +1214,12 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     });
     // (regole 38) la portaerei in moto: la nave e gli aerei sul ponte seguono la sua posa; la scia lunga dietro di lei
     if (terra.ferma.length) {
-      posaBase.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z);
+      // (regole 130) la nave, gli aerei e le luci sul ponte seguono anche il beccheggio e l'alzata del mare mosso; la scorta (a centinaia di metri) solo la rotta
+      posaNave(posaBase); posaRotta(posaScorta);
       for (const im of terra.ferma) {
         const L = im.userData.locali; if (!L) continue;
-        for (let k = 0; k < L.length; k++) im.setMatrixAt(k, posaMat.multiplyMatrices(posaBase, L[k]));
+        const base = im.userData.scorta ? posaScorta : posaBase;
+        for (let k = 0; k < L.length; k++) im.setMatrixAt(k, posaMat.multiplyMatrices(base, L[k]));
         im.instanceMatrix.needsUpdate = true;
       }
       if (vitaPonte) vitaPonte.aggiorna(s, tempo);
