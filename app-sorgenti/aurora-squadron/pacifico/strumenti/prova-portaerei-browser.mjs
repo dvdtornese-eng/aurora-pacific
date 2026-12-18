@@ -158,8 +158,12 @@ const ruote = 1.5;
   });
   ok('almeno 3 aerei parcheggiati sul ponte di prua', sulPonte.length >= 3, JSON.stringify(sulPonte));
   // ---- il ciclo: avvicinamento da 1,4 km, tocco, cavo, riarmo, catapulta, decollo ----
-  await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; window.__ap.fase = 'avvicina'; });
-  let catFoto = 0, s = await stato(p), fase = 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
+  // (regole 132) la nave ora vira da sola per non toccare la costa (a Midway Sand Island sta a 800 m dalla partenza): il ciclo parte da mare aperto, a nord
+  await p.evaluate(() => { const s = window.__volo.partita(); s.rotta.x = -1900; s.rotta.z = -3400; s.invulnerabileFino = 1e9; }); await p.waitForTimeout(600);
+  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 0; s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; s.guastoDeciso = 1; window.__ap.fase = 'avvicina'; });   // (regole 131) i guasti da danno si provano a parte
+  // SOLO_DECOLLO=1: salta l'appontaggio (sei minuti) e parte con l'aereo fermo sul ponte, riarmato: per fotografare il conto alla rovescia, la ripresa e il decollo
+  if (process.env.SOLO_DECOLLO) await p.evaluate(() => { const s = window.__volo.partita(); window.__metti(-60, 0, 1.6, 0); s.rulla = 1; s.pistaTerra = 4; s.carrello = 1; s.vel = 0; s.salute = 100; window.__ap.fase = 'decolla'; });
+  let contoFoto = false, cavoRipresa = false, lancioRipresa = false, catFoto = 0, s = await stato(p), fase = process.env.SOLO_DECOLLO ? 'decolla' : 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
   const radioVista = new Set();
   const lim = Date.now() + 6 * 60000;
   while (Date.now() < lim) {
@@ -170,6 +174,10 @@ const ruote = 1.5;
     if (fase === 'avvicina' && s.rulla) { fase = 'ferma'; tocco = true; await foto('tocco'); await p.waitForTimeout(300); await foto('cavo'); await p.evaluate(() => { window.__ap.fase = 'ferma'; }); }
     if (fase === 'ferma' && s.vel < 0.5 && !ferma) { ferma = true; await foto('fermo'); await p.evaluate(() => window.__volo.impostaVisuale('ala')); await p.waitForTimeout(500); await foto('fermo-ala'); await p.evaluate(() => window.__volo.impostaVisuale('dietro')); }
     if (fase === 'ferma' && s.salute === 100) { fase = 'decolla'; riarmato = true; await foto('riarmato'); await p.evaluate(() => { window.__ap.fase = 'decolla'; }); }
+    // (16/12) le riprese dal ponte: dal cavo (mentre l'aereo frena) e dal lancio (all'ultimo richiamo del conto della catapulta)
+    if (!cavoRipresa && fase === 'ferma' && await p.evaluate(() => window.__scena.inCinepresa())) { cavoRipresa = true; await foto('ripresa-cavo'); }
+    if (fase === 'decolla' && !contoFoto && await p.evaluate(() => window.__volo.partita().cataConto > 75)) { contoFoto = true; await foto('conto-catapulta'); }
+    if (fase === 'decolla' && !lancioRipresa && await p.evaluate(() => window.__scena.inCinepresa())) { lancioRipresa = true; await foto('ripresa-lancio'); await p.waitForTimeout(900); await foto('ripresa-lancio-2'); }
     if (fase === 'decolla' && catFoto < 3 && await p.evaluate(() => window.__volo.partita().cata)) { catFoto++; await foto('catapulta-' + catFoto); }
     if (fase === 'decolla' && !s.rulla) { fase = 'sali'; decollo = true; await foto('decollo'); await p.waitForTimeout(800); await foto('decollo-2'); break; }
     if (s.schianti) { ok('nessuno schianto nel ciclo', false, JSON.stringify(s)); break; }
@@ -180,6 +188,7 @@ const ruote = 1.5;
   ok('riarmato e col pieno: salute 40 → 100', riarmato);
   ok('catapulta e decollo dal ponte', decollo);
   ok('foto della catapulta scattate (navetta e vapore)', catFoto > 0, 'foto ' + catFoto);
+  ok('le riprese dal ponte sono partite: al cavo e al lancio (cine-lancio.js)', cavoRipresa && lancioRipresa, `cavo ${cavoRipresa} lancio ${lancioRipresa}`);
   ok('nessuno schianto in tutto il ciclo', s.schianti === 0, JSON.stringify(s));
   console.log('  radio vista:', JSON.stringify([...radioVista]).slice(0, 700));
 }

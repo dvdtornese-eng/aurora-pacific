@@ -740,7 +740,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
   if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { fissaLampo: on => { lampoFisso = !!on; }, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
     // (10/12) per le foto dei rottami: la cinepresa ferma, i rottami, gli edifici (x, y, z, r, h)
-    cinepresa: c => cinepresa(c), traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
+    cinepresa: c => cinepresa(c), inCinepresa: () => cine.attiva, traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
     // (15/12) per le foto degli alberi (strumenti/foto-alberi.mjs): il gruppo delle piante in uso
     piante: () => piante }; }
 
