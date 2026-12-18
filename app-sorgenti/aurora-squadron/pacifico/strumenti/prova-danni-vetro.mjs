@@ -36,7 +36,12 @@ ok(op() > 0, 'dalla cabina la forza torna e le crepe si vedono');
 
 console.log('olio e riparazione');
 passa(40, 85);
-ok(op() > 0 && T.tratti > tante, 'salute bassa: crepe e olio insieme (più tratti di prima)');
+const conOlio = T.tratti;
+// stesse crepe (con la salute a 95 non spariscono e i colpi non cambiano), ma l'olio col tempo svanisce: la differenza di tratti è l'olio.
+// (Non si confronta con `tante`: le crepe nascono con un numero di raggi a caso, 5-8, e a ogni colpo oltre i 6 la più vecchia cede il posto.)
+passa(95, 85, 1, 12);
+const soloCrepe = T.tratti;
+ok(op() > 0 && soloCrepe >= 6 * (5 * 2 + 1) && conOlio > soloCrepe, `salute bassa: crepe e olio insieme (${conOlio} tratti, di cui ${conOlio - soloCrepe} dell'olio, contro ${soloCrepe} di sole crepe)`);
 passa(100, 85, 1, 1);
 ok(op() === 0, 'riparato (salute 100): via crepe e olio');
 passa(100, 0);
