@@ -25,8 +25,6 @@
   "blocco 7: gregari e carichi (errore nel controllo)",
   "blocco 13: f6f hellcat rifinito (errore nel controllo)",
   "blocco 5: nebbia bassa (errore nel controllo)",
-  "hud: carico e carburante non hanno un top fisso sotto i contatori",
-  "hud: main.js misura il fondo dei contatori (--sx-fondo)",
   "blocco 15: pilota senza «mimetica a puntini» (errore nel controllo)",
   "scie alte: solo se grande > 1 (bombardieri), non per ogni aereo",
   "condensa delle ali dei caccia: da 5 g",

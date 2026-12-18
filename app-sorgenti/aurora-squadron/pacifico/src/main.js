@@ -734,6 +734,11 @@ if (window.ResizeObserver) {
 }
 window.addEventListener('resize', misura);
 misura();
+// (18/12) il blocco dei contatori in alto a sinistra può andare a capo (telefono in piedi): LOAD e FUEL si mettono sotto, non sopra
+if (window.ResizeObserver) {
+  const sx = document.querySelector('.angolo.sx');
+  if (sx) new ResizeObserver(() => { const q = sx.getBoundingClientRect(); if (q.height) document.documentElement.style.setProperty('--sx-fondo', Math.round(q.bottom) + 'px'); }).observe(sx);
+}
 
 function copiaPrima() { prima.pos[0] = partita.pos[0]; prima.pos[1] = partita.pos[1]; prima.pos[2] = partita.pos[2]; prima.q[0] = partita.q[0]; prima.q[1] = partita.q[1]; prima.q[2] = partita.q[2]; prima.q[3] = partita.q[3];
   const v = partita.qv || partita.q; prima.qv[0] = v[0]; prima.qv[1] = v[1]; prima.qv[2] = v[2]; prima.qv[3] = v[3]; prima.vel = partita.vel;

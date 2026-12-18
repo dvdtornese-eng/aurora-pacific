@@ -153,15 +153,15 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
   .tasto.razzi{right:104px;bottom:268px}
 }
 /* il carico nell'HUD: tre contatori piccoli (B bombe, C grappolo, R razzi); in grigio a 0 */
-#carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 48px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
+#carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 38px) + 10px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
 #carico[hidden]{display:none}
 #carico span{font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carico i{font-style:normal;font-variant-numeric:tabular-nums}
 #carico i.zero{color:var(--spento)}
 /* (regole 35) carburante e servizio a terra: sotto il carico (o al suo posto se non c'è) */
-#carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 68px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
+#carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 38px) + 30px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carburante[hidden]{display:none}
-#carburante.solo{top:calc(max(10px,env(safe-area-inset-top)) + 48px)}
+#carburante.solo{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 38px) + 10px)}
 #carburante .barra{display:block;width:64px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
 #carburante .barra i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(var(--v,1));background:var(--hud)}
 #carburante.riserva{color:#ffb340}#carburante.riserva .barra i{background:#ffb340}
@@ -830,6 +830,18 @@ body.epilogo #hud,body.epilogo #pulsanti,body.epilogo #stick{opacity:0;transitio
   .schede{display:block;grid-area:3/2;justify-self:end;align-self:end;max-width:100%}
   .versione{display:none}
 }
+/* (18/12) iPhone di lato (390 px di altezza): tutti i pulsanti del menu dentro lo schermo, senza scorrere */
+@media (min-aspect-ratio:11/10) and (max-height:420px){
+  .menu{gap:4px 14px}
+  .marchio{width:72%}
+  .comandi-m{gap:4px}
+  .azioni{gap:4px}
+  .m-btn{min-height:30px;--f:11.5px;padding-top:3px;padding-bottom:3px}
+  .m-btn.primario{min-height:40px;--f:19px}
+  .m-btn.campagna{min-height:34px;--f:13.5px}
+  .m-btn.esci{min-height:26px;--f:11px}
+  .m-btn.primario[data-sotto]::after{display:none}
+}
 @media (min-aspect-ratio:11/10) and (max-height:359px){
   .marchio{width:86%}
   .caricamento p{display:none}
@@ -1357,3 +1369,10 @@ body.taglio #taglio{opacity:1}
 #rp-momento[hidden]{display:none}
 #replay-barra{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);border-radius:18px}
 #replay-barra button,#rp-momento{white-space:nowrap}
+
+/* (18/12) telefono in piedi: i contatori in alto a sinistra vanno a capo e restano a sinistra dei tre tondi (occhio, musica, pausa);
+   la barra della salute sta su una riga sua. main.js misura il fondo del blocco in --sx-fondo: LOAD e FUEL stanno sotto, mai sopra */
+@media (orientation:portrait) and (max-width:700px){
+  .angolo.sx{flex-wrap:wrap;gap:6px 14px;max-width:calc(100% - 172px)}
+  #salute{flex-basis:100%;width:auto;max-width:118px;margin-top:2px}
+}

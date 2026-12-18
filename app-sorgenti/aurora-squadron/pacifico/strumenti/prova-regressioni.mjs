@@ -293,5 +293,14 @@ try {
   ok('avviso «ruota il telefono» in alto, non sopra gli strumenti', /#ruota\{position:fixed;left:50%;top:/.test(css));
 } catch (e) { ok('blocco 8: telefono in piedi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 9. HUD E MENU SU iPHONE (18/12): in piedi i contatori vanno a capo a sinistra dei tre tondi e LOAD/FUEL stanno sotto (--sx-fondo);
+//    di lato i pulsanti del menu stanno tutti nello schermo. Prova nel browser: prova-dispositivi (iPhone).
+try {
+  const css = leggi('src/stile.css'), main = leggi('src/main.js');
+  ok('telefono in piedi: contatori a capo e lontani dai tre tondi', /orientation:portrait\) and \(max-width:700px\)\{\s*\.angolo\.sx\{flex-wrap:wrap;[^}]*max-width:calc\(100% - 172px\)/.test(css));
+  ok('telefono in piedi: LOAD e FUEL sotto il blocco dei contatori (--sx-fondo)', /#carico\{[^}]*var\(--sx-fondo/.test(css) && /#carburante\{[^}]*var\(--sx-fondo/.test(css) && /setProperty\('--sx-fondo'/.test(main));
+  ok('iPhone di lato: menu compatto, tutti i pulsanti dentro lo schermo', /max-height:420px\)\{[^}]*\.menu\{gap:4px 14px\}[\s\S]*?\.m-btn\.primario\{min-height:40px/.test(css));
+} catch (e) { ok('blocco 9: HUD e menu su iPhone' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
