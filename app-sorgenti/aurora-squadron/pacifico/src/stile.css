@@ -1376,3 +1376,10 @@ body.taglio #taglio{opacity:1}
   .angolo.sx{flex-wrap:wrap;gap:6px 14px;max-width:calc(100% - 172px)}
   #salute{flex-basis:100%;width:auto;max-width:118px;margin-top:2px}
 }
+
+/* (18/12) rientro alla base: finite le munizioni o il carburante, un cartello dice che cosa è successo, dove andare (la freccia verde)
+   e che cosa fare (atterrare sulla pista nostra: riarmo e pieno da soli) */
+#rtb{position:absolute;left:50%;top:29%;transform:translateX(-50%);pointer-events:none;z-index:6;text-align:center;font:700 12px/1.25 var(--testo);letter-spacing:.12em;color:#e8f2ec;background:rgba(10,24,16,.72);border:1px solid #6fe39a;border-radius:4px;padding:6px 14px;max-width:80vw}
+#rtb b{display:block;font-size:15px;color:#ff6b57;letter-spacing:.16em}
+#rtb.riserva b{color:#ffd24a}
+#rtb span{display:block;color:#bff0cf}

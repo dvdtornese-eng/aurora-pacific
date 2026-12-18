@@ -1507,6 +1507,7 @@ function ciclo(ora) {
     else {
       if (modo === 'volo' && rivedendo) replayCam.camera([prima.pos[0] + (partita.pos[0] - prima.pos[0]) * a, prima.pos[1] + (partita.pos[1] - prima.pos[1]) * a, prima.pos[2] + (partita.pos[2] - prima.pos[2]) * a], killcam.attiva(), contestoCinema(dt));
       if (foto.attiva()) { ridisegna = 2; foto.prima(partita.pos); }
+      if (killcam.attiva()) killcam.aggiorna(a);   // (18/12) la camera sul bersaglio interpolato come lo si disegna
       scena.disegna(partita, prima, a, fermo ? 0 : epilogo ? dt * epilogo.k : dt * kcK, tempo);
       foto.dopo();
     }
@@ -1825,6 +1826,22 @@ function aggiornaHud() {
       hud.ammoN.textContent = s.cartucce === 0 ? 'NO AMMO' : 'AMMO';
       hud.ammo.parentElement.className = 'barra ' + hud.ammoN.className;
     }
+  }
+  // (18/12) il cartello del rientro: finite le munizioni (o il carburante in riserva) dice che cosa fare per ripartire:
+  // atterrare sulla pista nostra (la freccia verde la indica), dove riarmo e pieno si fanno da soli. Sparisce una volta a terra.
+  {
+    const rtb = $('rtb'), serve = haCarb && serveBase(s) && !s.rulla;
+    if (serve) {
+      const b = baseVicina(s, s.pos[0], s.pos[2]), km = (b.d / 1000).toFixed(1);
+      const vuoto = s.cartucce === 0, sec = s.carb === 0, chiave = `${vuoto ? 'a' : sec ? 's' : 'r'}${km}`;
+      if (scritti.rtb !== chiave) {
+        scritti.rtb = chiave;
+        rtb.className = vuoto || sec ? '' : 'riserva';
+        rtb.firstChild.textContent = vuoto ? 'OUT OF AMMO' : sec ? 'NO FUEL' : 'LOW FUEL';
+        rtb.lastChild.textContent = `LAND AT BASE TO REARM AND REFUEL · ${km} KM`;
+        rtb.hidden = false;
+      }
+    } else if (scritti.rtb !== '') { scritti.rtb = ''; rtb.hidden = true; }
   }
   if (O) {
     for (const [k, v, el, bt, lettera, chiave] of [['ordB', O.b, hud.cb, hud.tb, 'B', 'finitoBombe'], ['ordG', O.g, hud.cg, hud.tg, 'C', 'finitoGrappoli'], ['ordR', O.r, hud.cr, hud.tr, 'R', 'finitoRazzi']]) {
