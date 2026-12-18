@@ -29,7 +29,6 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { misuraScafo, tappoScafo, lineaScafo } from './scafi.js';
 import { conPonte, texturePonte } from './ponte.js';
 import { ridotta } from './riduci.js';
-import { LUNGO_BATTAGLIA } from '../forma-aerei.js';
 
 const file = nome => new URL(`../modelli/${nome}.glb`, import.meta.url).href;
 const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
@@ -76,9 +75,9 @@ export const FLOTTA = {
   indianapolis: { f: file('nave-indianapolis'), tipo: 'nave', avanti: '+z', misura: 186, pescaggio: 6.5, pieghe: true, luce: { k: 1.15 } },
   // aerei
   // 1/12: Zero, P-51 e bimotore giapponese rifatti da Davide con Meshy e ridotti con alleggerisci-modello.mjs
-  zero: { f: file('aereo-zero'), tipo: 'aereo', avanti: '-x', misura: 12, lungo: LUNGO_BATTAGLIA.zero, luce: { k: 1.7 } },
+  zero: { f: file('aereo-zero'), tipo: 'aereo', avanti: '-x', misura: 12, luce: { k: 1.7 } },
   // 6/12: un secondo Zero di Davide (Meshy), grigio chiaro come gli A6M2 delle portaerei a Midway, carrello già chiuso
-  zero2: { f: file('aereo-zero2'), tipo: 'aereo', avanti: '-x', misura: 12, lungo: LUNGO_BATTAGLIA.zero2 },
+  zero2: { f: file('aereo-zero2'), tipo: 'aereo', avanti: '-x', misura: 12 },
   shinden: { f: file('aereo-shinden'), tipo: 'aereo', avanti: '+z', misura: 11.1 },
   b5n: { f: file('aereo-b5n'), tipo: 'aereo', avanti: '+x', misura: 15.5, luce: { k: 1.6, gamma: 0.6, fondo: '#2f3b2a' } },
   sbd: { f: file('aereo-sbd'), tipo: 'aereo', avanti: '+z', misura: 12.7, luce: { k: 1.4, gamma: 0.5 } },
@@ -86,7 +85,7 @@ export const FLOTTA = {
   // lo chiama ancora 'f4f' (sim/battaglia.js), nemici3d.js lo veste col P-47 (VESTE). Livrea con le strisce del 1944
   p47: { f: file('aereo-p47'), tipo: 'aereo', avanti: '-x', misura: 12.4 },
   // 16/12: il TBF Avenger di Davide (Meshy), l'aereo pilotabile e anche gregario/nemico; apertura vera 16,5 m
-  tbf: { f: file('aereo-tbf'), tipo: 'aereo', avanti: '-x', misura: 16.5, lungo: LUNGO_BATTAGLIA.tbf },
+  tbf: { f: file('aereo-tbf'), tipo: 'aereo', avanti: '-x', misura: 16.5 },
   // 6/12: Corsair e P-38 nuovi, fatti da Davide con Meshy (prima: modelli di Sketchfab, il Corsair non commerciale)
   f4u: { f: file('aereo-f4u'), tipo: 'aereo', avanti: '-x', misura: 12.5, luce: { k: 1.3 } },
   p51: { f: file('aereo-p51'), tipo: 'aereo', avanti: '-x', misura: 11.3 },
@@ -247,9 +246,7 @@ export function prepara(gltf, c) {
   g.computeBoundingBox();
   let b = g.boundingBox, dim = b.getSize(new THREE.Vector3());
   const lato = c.asse ? dim[c.asse] : c.tipo === 'aereo' ? dim.x : c === FLOTTA.flak || c === FLOTTA.m71 ? Math.max(dim.x, dim.z) : dim.z;
-  // (17/12) `lungo`: la fusoliera si accorcia (z, dopo che il muso guarda −z) fino al rapporto vero lunghezza/apertura (forma-aerei.js)
-  const lungo = c.lungo || 1;
-  for (const x of tutte) x.scale(c.misura / lato, c.misura / lato, c.misura / lato * lungo);
+  for (const x of tutte) x.scale(c.misura / lato, c.misura / lato, c.misura / lato);
   g.computeBoundingBox(); b = g.boundingBox;
   const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
   const y = c.tipo === 'aereo' ? -(b.min.y + b.max.y) / 2 : c.tipo === 'nave' ? -c.pescaggio - b.min.y : -b.min.y;
@@ -257,7 +254,7 @@ export function prepara(gltf, c) {
   // gli stessi tre passi in una matrice, dal file (già al suo posto nel modello) al gioco: serve agli strumenti che
   // portano qui un altro modello dello stesso file (strumenti/cuoci-dettagli.mjs, il modello pesante)
   const s = c.misura / lato, posa = new THREE.Matrix4().makeRotationY(verso - ANGOLO[c.avanti])
-    .premultiply(new THREE.Matrix4().makeScale(s, s, s * lungo)).premultiply(new THREE.Matrix4().makeTranslation(-cx, y, -cz));
+    .premultiply(new THREE.Matrix4().makeScale(s, s, s)).premultiply(new THREE.Matrix4().makeTranslation(-cx, y, -cz));
   g = normali(g, c);
   if (c.tipo === 'nave') g = riempiScafo(g, 2);
   g.computeBoundingBox(); g.computeBoundingSphere();
