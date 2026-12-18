@@ -237,7 +237,7 @@ export default {
   "DOGFIGHT & AIR MISSIONS": "DOGFIGHT ET MISSIONS AÉRIENNES",
   "STRIKE MISSIONS": "MISSIONS D’ATTAQUE",
   "WEAPONS": "ARMES",
-  "Rockets go anywhere, even in a dogfight. Bombs only where there is something to bomb: Open Battle and strike missions. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.": "Les roquettes servent partout, même en dogfight. Les bombes seulement là où il y a quelque chose à bombarder : Bataille libre et missions d’attaque. Les touches 1 · 2 · 3 (ou les boutons) larguent et tirent. À court de munitions ou de carburant ? Pose-toi sur une piste de Midway et arrête-toi : 5 s pour ravitailler et réarmer.",
+  "Bombs and rockets are the exception: only Open Battle and strike missions carry them. The Dogfight and the other missions fly with guns only. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.": "Les bombes et les roquettes sont l’exception : seules la Bataille libre et les missions d’attaque en emportent. Le dogfight et les autres missions volent avec les seules mitrailleuses. Les touches 1 · 2 · 3 (ou les boutons) larguent et tirent. À court de munitions ou de carburant ? Pose-toi sur une piste de Midway et arrête-toi : 5 s pour ravitailler et réarmer.",
   "AMMO BELT": "BANDE",
   "What goes into the .50 cal belts. Tracers show where your rounds go, but weigh less and give you away.": "Ce qui entre dans les bandes de .50. Les traçantes montrent où vont tes balles, mais pèsent moins et te trahissent.",
   "AIR ×{} · SHIPS & GROUND ×{}": "AIR ×{1} · NAVIRES ET SOL ×{2}",

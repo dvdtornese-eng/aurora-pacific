@@ -1,6 +1,6 @@
 // Prova dell'hangar (regole 35), senza browser:
 //   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-hangar.mjs
-// Controlla: le scelte di partenza danno voli identici a quelli senza scelte; i carichi di ogni famiglia (razzi nel Dogfight,
+// Controlla: le scelte di partenza danno voli identici a quelli senza scelte; i carichi (nessuno nel Dogfight, regole 134;
 // bombe pesanti nel volo libero, la scuola che non cambia); il peso del carico sulla velocità; il nastro (danno contro aerei e
 // contro navi); il pilota (corazza, raggio delle bombe, riarmo più svelto); il carburante del volo libero (riserva, secco,
 // motore che non tira, pieno sulla pista di Midway, nessun carburante nelle arene); due voli uguali = stessa impronta.
@@ -39,24 +39,26 @@ console.log('2. I carichi');
 {
   const d = nuovaPartita(3, 'dogfight', {});
   ok(d.ord === null, 'Dogfight di partenza: niente armi d\'attacco (come prima)');
+  // (regole 134, Davide: «nel dogfight non ci sono razzi, non ci sono bombe, non c'è niente») nessun carico nel Dogfight, qualunque cosa si chieda
   const r = nuovaPartita(3, 'dogfight', { carico: 'r8' });
-  ok(r.ord && r.ord.b === 0 && r.ord.g === 0 && r.ord.r === 8, 'Dogfight con 8 HVAR: 8 razzi, niente bombe');
-  ok(r.P.velCrociera < d.P.velCrociera, `i razzi pesano: crociera ${r.P.velCrociera.toFixed(1)} m/s invece di ${d.P.velCrociera}`);
+  ok(r.ord === null && r.carico === '' && r.P.velCrociera === d.P.velCrociera, 'Dogfight: nemmeno chiedendo 8 razzi se ne ha (niente armi d\'attacco, nessun peso in più)');
   const b = nuovaPartita(3, 'dogfight', { carico: 'heavy' });
-  ok(b.ord === null, 'Dogfight: un carico da attacco non vale (si torna al pulito)');
+  ok(b.ord === null, 'Dogfight: nemmeno un carico da attacco vale (resta pulito)');
+  ok(nuovaPartita(2, 'dogfight', { missione: 'scramble', carico: 'std' }).ord === null, 'missione senza `attacco` (scramble): nessun carico, nemmeno chiedendolo');
+  ok(nuovaPartita(2, 'dogfight', { missione: 'convoy' }).ord !== null, 'missione d\'attacco (convoy): il carico c\'è, come prima');
   const h = nuovaPartita(1, 'esplora', { carico: 'heavy' });
   ok(h.ord.b === 6 && h.ord.g === 0 && h.ord.r === 4, 'volo libero HEAVY BOMBS: 6 bombe e 4 razzi');
   const c = nuovaPartita(1, 'esplora', { carico: 'guns' });
   ok(c.ord === null && c.P.velCrociera > nuovaPartita(1).P.velCrociera, 'volo libero pulito: niente bombe, un filo più veloce');
   const sc = nuovaPartita(1, 'dogfight', { scuola: 1, carico: 'heavy', nastro: 'api', pilota: 'novak' });
   ok(sc.nastro === 'std' && sc.pilota === 'tu' && sc.carb < 0, 'la scuola ignora le scelte dell\'hangar e non ha carburante');
-  // i razzi nel Dogfight si sparano davvero (tasto 3), due alla volta
+  // i tasti dei razzi, delle bombe e dei grappoli nel Dogfight non fanno niente
   const t = nuovaPartita(3, 'dogfight', { carico: 'r4' });
   let razzi = 0;
-  for (let i = 0; i < 200; i++) { const e = vai(t, { sx: 0, sy: 0, b: i % 40 === 0 ? TASTO.RAZZI : 0 }); if (e.includes('razzi')) razzi++; }
-  ok(razzi === 2 && t.ord.r === 0, `Dogfight: due salve con 4 razzi, poi più niente (${razzi} salve, restano ${t.ord.r})`);
-  // l'impronta si ripete con un carico scelto
-  ok(improntaStato(vola(3, 'dogfight', { carico: 'r8' }, 3000, TASTO.RAZZI)) === improntaStato(vola(3, 'dogfight', { carico: 'r8' }, 3000, TASTO.RAZZI)), 'Dogfight con razzi: due voli uguali, stessa impronta');
+  for (let i = 0; i < 200; i++) { const e = vai(t, { sx: 0, sy: 0, b: i % 40 === 0 ? (TASTO.RAZZI | TASTO.BOMBA | TASTO.GRAPPOLO) : 0 }); if (e.includes('razzi') || e.includes('bomba')) razzi++; }
+  ok(razzi === 0 && t.ord === null && t.ordigni.length === 0, `Dogfight: i tasti di razzi, bombe e grappoli non fanno niente (${razzi} salve, ${t.ordigni.length} ordigni)`);
+  // il Dogfight con e senza la richiesta di un carico è lo stesso volo, bit per bit
+  ok(improntaStato(vola(3, 'dogfight', { carico: 'r8' }, 3000, TASTO.RAZZI)) === improntaStato(vola(3, 'dogfight', {}, 3000, TASTO.RAZZI)), 'Dogfight: chiedere un carico non cambia il volo (stessa impronta)');
   ok(improntaStato(vola(1, 'esplora', { carico: 'cluster', nastro: 'api', pilota: 'moreno' }, 3000, TASTO.GRAPPOLO)) === improntaStato(vola(1, 'esplora', { carico: 'cluster', nastro: 'api', pilota: 'moreno' }, 3000, TASTO.GRAPPOLO)), 'volo libero con tutte le scelte: due voli uguali, stessa impronta');
 }
 
@@ -159,7 +161,7 @@ console.log('7. Dogfight: munizioni infinite, niente atterraggio (regole 127)');
   const conConto = tutti.filter(id => { const s = nuovaPartita(1, 'dogfight', { aereo: id }); return s.carb >= 0 || s.cartucce >= 0 || serveBase(s); });
   ok(tutti.length > 0 && conConto.length === 0, `${tutti.length} aerei nel Dogfight: nessuno con carburante, conto dei colpi o richiamo alla base${conConto.length ? ' (' + conConto.join(', ') + ')' : ''}`);
   // il grilletto tenuto premuto per molto più dei 480 colpi del volo libero: non finisce mai e la radio non avvisa
-  const s = nuovaPartita(1, 'dogfight', { carico: 'r8' });
+  const s = nuovaPartita(1, 'dogfight', {});
   s.invulnerabileFino = 1e9;
   let spari = 0, avvisi = [];
   for (let i = 0; i < 90 * HZ; i++) {
@@ -169,9 +171,8 @@ console.log('7. Dogfight: munizioni infinite, niente atterraggio (regole 127)');
     s.salute = 9999;
   }
   ok(spari > MUNIZIONI.colpi * 1.5 && avvisi.length === 0 && s.cartucce === -1 && s.carb === -1, `${spari} colpi sparati (il volo libero ne ha ${MUNIZIONI.colpi}): mai «winchester», mai riserva, ${avvisi.length} avvisi`);
-  // anche con tutti i razzi finiti la base non viene richiesta (prima il carico sganciato faceva comparire il cartello «torna a Midway»)
-  s.ord.b = 0; s.ord.g = 0; s.ord.r = 0;
-  ok(!serveBase(s), 'razzi finiti: nessuna richiesta di atterrare per il riarmo');
+  // senza carichi (regole 134) la base non viene mai richiesta (prima il carico sganciato faceva comparire il cartello «torna a Midway»)
+  ok(s.ord === null && !serveBase(s), 'Dogfight senza carichi: nessuna richiesta di atterrare per il riarmo');
   // il volo libero invece conta ancora i colpi (regole 39 non toccate)
   ok(nuovaPartita(1, 'esplora', {}).cartucce === MUNIZIONI.colpi, `volo libero: i ${MUNIZIONI.colpi} colpi restano contati`);
   // una missione, la scuola e la sopravvivenza non cambiano (la scuola e le missioni lontane da una pista nostra non hanno mai avuto il conto)

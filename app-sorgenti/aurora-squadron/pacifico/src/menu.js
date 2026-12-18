@@ -553,7 +553,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   for (const b of garage.querySelectorAll('.g-giro')) b.addEventListener('click', () => giraGarage(+b.dataset.verso));
   $('g-chiudi').addEventListener('click', escGarage);
   $('g-via').addEventListener('click', viaGarage);
-  $('g-carico').addEventListener('click', () => apri('carico', { famiglia: famigliaOra(), scheda: 'armi' }));
+  $('g-carico').addEventListener('click', () => apri('carico', { famiglia: famigliaOra(), scheda: 'armi' }));   // (134) famiglia null = nessun carico, niente linguetta delle armi
   $('g-dettagli').addEventListener('click', () => { gPrima = aereoScelto(leggi()); apri('hangar', { scheda: CATALOGO[gQui].id }); });
   // un dito che scorre di lato sull'aereo lo fa girare sul piatto (orbita, main.js); di lato sul bordo dell'hangar cambia aereo
   // (come sfogliare). Le frecce e ← → cambiano aereo sempre
@@ -1142,19 +1142,20 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
 
   // ---- il briefing di una missione: storia, obiettivo, stelle, livello, aereo, e FLY MISSION ----
   // ---- (16/12, regole 35) il carico: l'hangar delle armi. Davide: «un'area hangar dove in base alla missione scegli
-  // armamento, pilota, tipo di munizioni (senza traccianti, con traccianti…)». Tre linguette: le armi (due famiglie: aria per il
-  // Dogfight e le missioni d'aria, attacco per OPEN BATTLE e le missioni d'attacco; quella del prossimo volo va per prima),
-  // il nastro delle mitragliatrici, il pilota. Una scelta vale subito e resta su questo dispositivo (hangar.js).
-  // opzioni: famiglia ('aria' | 'libero' | 'attacco', il prossimo volo), torna (id della missione: DONE riapre il suo briefing)
+  // armamento, pilota, tipo di munizioni (senza traccianti, con traccianti…)». Le linguette: le armi (solo OPEN BATTLE e le missioni
+  // d'attacco; quella del prossimo volo va per prima), il nastro delle mitragliatrici, il pilota, la livrea. Una scelta vale subito e resta su
+  // questo dispositivo (hangar.js). (regole 134, Davide: «nel dogfight non ci sono razzi, non ci sono bombe, non c'è niente») Se il prossimo volo
+  // non ha carichi (Dogfight, missioni senza `attacco`) la linguetta delle armi non c'è.
+  // opzioni: famiglia ('libero' | 'attacco', il prossimo volo; null = nessun carico), torna (id della missione: DONE riapre il suo briefing)
   let caricoDa = {};
   riempi.carico = (opz = {}) => {
-    caricoDa = { famiglia: opz.famiglia || caricoDa.famiglia, torna: opz.torna };
+    caricoDa = { famiglia: opz.famiglia !== undefined ? opz.famiglia : caricoDa.famiglia, torna: opz.torna };
     const h = leggiHangar(), fam = caricoDa.famiglia;
     anteFam = fam;
     const car = leggi();
     const voce = (gruppo, x, scelto, extra = '') => {
       // (16/12, carriera) ciò che si sblocca con gradi e medaglie: chiuso finché non si è arrivati (carriera.js, sbloccato)
-      const sb = sbloccato(car, gruppo === 'aria' || gruppo === 'attacco' || gruppo === 'libero' ? 'carico' : gruppo, x.id);
+      const sb = sbloccato(car, gruppo === 'attacco' || gruppo === 'libero' ? 'carico' : gruppo, x.id);
       const nota = !sb.aperto ? `<i class="c-blocco">${LUCCHETTO} LOCKED · ${tx(sb.motivo).toUpperCase()}</i>` : sb.prova ? `<i class="c-blocco prova">OPEN FOR TESTING · ${tx(sb.motivo).toUpperCase()}</i>` : '';
       return `<button type="button" class="c-voce${scelto ? ' scelta' : ''}${sb.aperto ? '' : ' chiusa'}" data-gruppo="${gruppo}" data-id="${x.id}" aria-pressed="${scelto}"${scelto ? ' data-base' : ''}${sb.aperto ? '' : ' disabled'}>
         <b>${x.nome}</b><small>${x.testo}</small>${extra}${nota}</button>`;
@@ -1164,13 +1165,14 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <h3>${titolo}${fam === chiave ? ' <small class="c-prossimo">NEXT FLIGHT</small>' : ''}</h3>
         <div class="c-voci">${CARICHI[chiave].map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${tx(`${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED`)}` : ''}</i>`)).join('')}</div>
       </div>`;
-    const gruppi = [['aria', 'DOGFIGHT &amp; AIR MISSIONS'], ['libero', 'OPEN BATTLE'], ['attacco', 'STRIKE MISSIONS']];
+    const gruppi = [['libero', 'OPEN BATTLE'], ['attacco', 'STRIKE MISSIONS']];
     gruppi.sort((a, b) => (b[0] === fam) - (a[0] === fam));   // quello del prossimo volo va per primo
-    $('carico-foglio').innerHTML = `
+    // (134) le armi solo se il prossimo volo ne ha: il Dogfight e le missioni senza `attacco` volano con le sole mitragliatrici
+    $('carico-foglio').innerHTML = `${fam ? `
       <div data-scheda="armi" data-titolo="WEAPONS">
-        <p class="nota">Rockets go anywhere, even in a dogfight. Bombs only where there is something to bomb: Open Battle and strike missions. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.</p>
+        <p class="nota">Bombs and rockets are the exception: only Open Battle and strike missions carry them. The Dogfight and the other missions fly with guns only. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.</p>
         ${gruppi.map(g => gruppo(...g)).join('')}
-      </div>
+      </div>` : ''}
       <div data-scheda="nastro" data-titolo="AMMO BELT" data-breve="AMMO">
         <p class="nota">What goes into the .50 cal belts. Tracers show where your rounds go, but weigh less and give you away.</p>
         <div class="c-voci">${NASTRI.map(n => voce('nastro', n, h.nastro === n.id, `<i class="c-pezzi">AIR ×${n.aria} · SHIPS &amp; GROUND ×${n.terra}</i>`)).join('')}</div>
@@ -1190,7 +1192,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       if (b.dataset.gruppo === 'livrea') livrea(b.dataset.id);
       for (const x of f.querySelectorAll(`.c-voce[data-gruppo="${b.dataset.gruppo}"]`)) { const si = x === b; x.classList.toggle('scelta', si); x.setAttribute('aria-pressed', String(si)); }
       riassuntoCarico();
-      if (b.dataset.gruppo === 'aria' || b.dataset.gruppo === 'attacco' || b.dataset.gruppo === 'libero') { anteFam = b.dataset.gruppo; if (garageAperto()) gAnte = true; anteprimaArmi(); }   // l'aereo mostra subito ciò che si è scelto
+      if (b.dataset.gruppo === 'attacco' || b.dataset.gruppo === 'libero') { anteFam = b.dataset.gruppo; if (garageAperto()) gAnte = true; anteprimaArmi(); }   // l'aereo mostra subito ciò che si è scelto
     });
     $('c-fatto').addEventListener('click', () => { const id = caricoDa.torna; chiudi(); if (id) apri('missione', { id }); });
     return null;
@@ -1204,22 +1206,23 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   function anteprimaArmi() {
     const foglioArmi = !foglio.hidden && foglio.dataset.pagina === 'carico' && (foglio.dataset.scheda || 'armi') === 'armi';
     if (!foglioArmi && !(gAnte && garageAperto())) { carico(null); return; }
-    const fam = foglioArmi ? (anteFam || caricoDa.famiglia || 'attacco') : famigliaOra(), h = leggiHangar();
+    const fam = foglioArmi ? (anteFam || caricoDa.famiglia || null) : famigliaOra(), h = leggiHangar();
+    if (!fam) { carico(null); return; }   // (134) nessun carico: l'aereo resta pulito
     const c = CARICHI[fam].find(x => x.id === h[fam]) || CARICHI[fam][0];
     carico({ b: c.b, g: c.g, r: c.r });
   }
   new MutationObserver(anteprimaArmi).observe(foglio, { attributes: true, attributeFilter: ['hidden', 'data-pagina', 'data-scheda'] });
   // i quattro tasti sotto l'aereo (nel posto libero dell'hangar, #g-carichi): pulito, solo razzi, solo bombe, tutte e due. Nel Dogfight e nelle missioni
-  // d'aria ci sono solo i razzi (le bombe non servono, famigliaCarico in sim/armi.js). Il carico fine (pesante, grappoli, nastro, pilota) sta in LOADOUT
+  // d'aria non c'è nessun carico (regole 134, famigliaCarico in sim/armi.js): i tasti non compaiono. Il carico fine (pesante, grappoli, nastro, pilota) sta in LOADOUT
   const TASTI_CARICO = {
     attacco: [['guns', 'CLEAN'], ['rockets', 'ROCKETS'], ['bombs', 'BOMBS'], ['std', 'BOTH']],
-    aria: [['guns', 'CLEAN'], ['r4', '4 ROCKETS'], ['r8', '8 ROCKETS']],
   };
   TASTI_CARICO.libero = TASTI_CARICO.attacco;   // OPEN BATTLE: stesse voci, scelta propria
   function disegnaTasti() {
     const el = $('g-carichi');
     if (!el || !garageAperto()) return;
     const fam = famigliaOra(), h = leggiHangar(), car = leggi();
+    if (!fam) { el.innerHTML = ''; el.hidden = true; return; }   // (134) Dogfight e missioni d'aria: nessun tasto di carico
     // il tasto acceso dice ciò che l'aereo mostra: finché non si è scelto nulla l'aereo è pulito, quindi è acceso CLEAN solo se il carico di partenza è già quello
     const scelto = CARICHI[fam].find(x => x.id === h[fam]), pulitoDiPartenza = !!scelto && !scelto.b && !scelto.g && !scelto.r;
     el.innerHTML = TASTI_CARICO[fam].map(([id, nome]) => {
@@ -1236,15 +1239,15 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   }
   // la riga del carico nell'hangar a tutto schermo (sotto i dati dell'aereo): cosa si porta nel prossimo volo
   function famigliaOra() {
-    if (gDa.tipo === 'briefing') return MISSIONE[gDa.id]?.attacco ? 'attacco' : 'aria';
-    return modalitaOra === 'esplora' ? 'libero' : 'aria';   // (18/12) OPEN BATTLE ha la sua scelta, che parte pulita
+    if (gDa.tipo === 'briefing') return MISSIONE[gDa.id]?.attacco ? 'attacco' : null;
+    return modalitaOra === 'esplora' ? 'libero' : null;   // (18/12) OPEN BATTLE ha la sua scelta, che parte pulita; (134) il Dogfight e le missioni d'aria nessun carico
   }
   function riassuntoCarico() {
     disegnaTasti();
     const el = $('g-carico-t');
     if (!el) return;
-    const h = leggiHangar(), fam = famigliaOra(), c = CARICHI[fam].find(x => x.id === h[fam]);
-    el.textContent = `${c.nome} · ${NASTRI.find(x => x.id === h.nastro).nome} · ${PILOTI.find(x => x.id === h.pilota).nome}`;
+    const h = leggiHangar(), fam = famigliaOra(), c = fam ? CARICHI[fam].find(x => x.id === h[fam]) : null;
+    el.textContent = `${c ? c.nome + ' · ' : ''}${NASTRI.find(x => x.id === h.nastro).nome} · ${PILOTI.find(x => x.id === h.pilota).nome}`;
   }
 
   riempi.missione = ({ id }) => {
@@ -1270,7 +1273,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <ul class="m-lista sfide">${sfideDi(m).map((f, i) => `<li class="${r?.sfide?.[i] ? 'si' : ''}">${SIGILLO}<span><b>${f.nome}</b> ${f.testo}</span></li>`).join('')}</ul>
       <dl class="m-info">
         <div><dt>LEVEL</dt><dd>${livello}</dd></div>
-                <div><dt>LOADOUT</dt><dd><button type="button" class="m-aereo" id="m-carico" aria-label="Change loadout">${(() => { const h = leggiHangar(), fam = m.attacco ? 'attacco' : 'aria'; return CARICHI[fam].find(x => x.id === h[fam]).nome; })()}<span>CHANGE</span></button></dd></div>
+                <div><dt>LOADOUT</dt><dd><button type="button" class="m-aereo" id="m-carico" aria-label="Change loadout">${(() => { const h = leggiHangar(); return m.attacco ? CARICHI.attacco.find(x => x.id === h.attacco).nome : 'CLEAN'; })()}<span>CHANGE</span></button></dd></div>
         <div><dt>AIM HELP</dt><dd>${aiuto} (as in Settings)</dd></div>
         <div><dt>PLANE</dt><dd><button type="button" class="m-aereo" id="m-aereo" aria-label="Change plane: now ${AEREO[aereoScelto(c)].nome}">${AEREO[aereoScelto(c)].nome}<span>CHANGE</span></button></dd></div>
         <div><dt>BEST</dt><dd>${r?.tempo ? tempoMissione(r.tempo) : '—'}${r?.volte ? ` · ${r.volte} ${r.volte === 1 ? 'try' : 'tries'}` : ''}</dd></div>
@@ -1282,7 +1285,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       </div>`;
     $('m-indietro').addEventListener('click', () => apri('campagna', { scheda: `c${m.capitolo}` }));
     $('m-aereo').addEventListener('click', () => apriGarage({ tipo: 'briefing', id: m.id }));
-    $('m-carico').addEventListener('click', () => apri('carico', { famiglia: m.attacco ? 'attacco' : 'aria', torna: m.id, scheda: 'armi' }));
+    $('m-carico').addEventListener('click', () => apri('carico', { famiglia: m.attacco ? 'attacco' : null, torna: m.id, scheda: 'armi' }));
     zonaInVista = m;
     requestAnimationFrame(() => disegnaZona(m));
     $('m-vola').addEventListener('click', () => { if (pronto()) vola(m.id); });

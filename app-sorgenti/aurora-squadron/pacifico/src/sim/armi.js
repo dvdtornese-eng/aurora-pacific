@@ -8,7 +8,7 @@
 //                       una nave, o vicino a un aereo nemico (gli Zero e i bombardieri si possono colpire anche con questi).
 // Il carico è limitato (ARMI.carico) e si rifà con il riarmo su una pista nostra (evento `riarmato`, volo.js).
 // Ci sono dove c'è qualcosa da colpire: nel volo libero, nelle missioni d'attacco e nel passo bombe della scuola; nel Dogfight
-// e nelle altre missioni solo i razzi, se scelti nell'hangar (regole 35, CARICHI qui sotto); se no `s.ord` resta nullo.
+// e nelle altre missioni mai (regole 134, CARICHI qui sotto): `s.ord` resta nullo.
 //
 // Come il resto di sim/: niente three.js, niente Math.random né trigonometria di Math, tutto ciò che decide la partita entra
 // nell'impronta, ma SOLO dopo il primo uso (`s.usoArmi`), così i voli che non le usano restano uguali al bit.
@@ -41,18 +41,14 @@ export { TIPO as TIPO_ORDIGNO };
 // ---- (regole 35, 16/12) l'HANGAR: carico, nastro delle mitragliatrici e pilota, scelti prima del volo ----
 // Davide: «nelle missioni libere tipo dogfight deve poter sparare missili [razzi d'epoca], nelle open battle posso mettere
 // anche le bombe per le navi: un'area hangar dove in base alla missione scegli armamento, pilota, tipo di munizioni».
-// Due famiglie di carichi, decise dal tipo di volo (famigliaCarico):
-//   aria     il Dogfight e le missioni senza bersagli a terra: solo razzi (HVAR da 5"), o niente
-//   attacco  il volo libero (OPEN BATTLE) e le missioni d'attacco: bombe, grappoli e razzi
+// (regole 134, 18/12, Davide: «nel dogfight non ci sono razzi, non ci sono bombe, non c'è niente. Razzi e bombe sono un'eccezionalità: solo in alcune
+// partite della campagna dove è previsto») I carichi esistono in UNA sola famiglia, decisa dal tipo di volo (famigliaCarico):
+//   attacco  il volo libero (OPEN BATTLE) e le missioni d'attacco (`attacco: true`): bombe, grappoli e razzi
+// Il Dogfight e le missioni senza `attacco` volano PULITI, solo mitragliatrici: niente famiglia, niente carico, `s.ord` nullo.
 // La scuola ha il suo carico fisso (quello di sempre). Il primo di ogni elenco è quello di prima (nessuna scelta = voli identici).
 // vel: quanto il carico frena l'aereo rispetto al carico di partenza della sua famiglia (frazione della velocità; il carico
 // pulito, «guns», è più leggero e va un filo più forte). [DA VERIFICARE: taratura su telefono vero]
 export const CARICHI = {
-  aria: [
-    { id: 'guns', nome: 'CLEAN', testo: 'Guns only. Lightest and fastest', b: 0, g: 0, r: 0, vel: 1 },
-    { id: 'r4', nome: '4 HVAR ROCKETS', testo: '4 rockets for head-on passes and ships', b: 0, g: 0, r: 4, vel: 0.98 },
-    { id: 'r8', nome: '8 HVAR ROCKETS', testo: '8 rockets, a little slower', b: 0, g: 0, r: 8, vel: 0.96 },
-  ],
   attacco: [
     { id: 'std', nome: 'STANDARD STRIKE', testo: '4 bombs, 2 cluster bombs, 8 rockets', b: 4, g: 2, r: 8, vel: 1 },
     { id: 'heavy', nome: 'HEAVY BOMBS', testo: '6 x 500 lb bombs and 4 rockets: for ships', b: 6, g: 0, r: 4, vel: 0.97 },
@@ -82,22 +78,23 @@ export const PILOTI = [
   { id: 'novak', nome: 'CAPT. BEN NOVAK', testo: 'The iron man: takes 20% less damage, rearms in 3 s', colpi: 1, corazza: 0.8, raggio: 1, riarmo: 0.6 },
 ];
 export const trova = (elenco, id) => elenco.find(x => x.id === id) || elenco[0];
-// la famiglia del carico per un volo: null dove il carico non si sceglie (la scuola)
+// la famiglia del carico per un volo: 'attacco' solo nel volo libero e nelle missioni d'attacco; null dove non c'è nessun carico
+// (il Dogfight, le missioni senza `attacco`, la scuola: lì si vola solo con le mitragliatrici)
 export function famigliaCarico(def, lezione, arena) {
   if (lezione) return null;
-  return (def ? def.attacco : !arena) ? 'attacco' : 'aria';
+  return (def ? def.attacco : !arena) ? 'attacco' : null;
 }
 
 // chi ha le armi d'attacco: il volo libero e le missioni con `attacco` (col carico scelto, di partenza 4/2/8), le lezioni con
-// `attacco` (sempre 4/2/8); il Dogfight e le altre missioni solo se nell'hangar si sono scelti i razzi
+// `attacco` (sempre 4/2/8); il Dogfight e le altre missioni mai (regole 134)
 export function creaArmi(s, def, lezione, scelta) {
   s.ord = null; s.ordPieno = null; s.ordigni = []; s.usoArmi = 0; s.ordPronto = 0; s.ordTasto = 0;
   s.raggioArmi = 1;
   let pieno = null;
   if (lezione) { if (lezione.attacco) pieno = { b: ARMI.carico.bombe, g: ARMI.carico.grappoli, r: ARMI.carico.razzi }; }
   else {
-    const fam = famigliaCarico(def, lezione, s.arena), c = trova(CARICHI[fam], scelta);
-    if (c.b || c.g || c.r) pieno = { b: c.b, g: c.g, r: c.r };
+    const fam = famigliaCarico(def, lezione, s.arena), c = fam ? trova(CARICHI[fam], scelta) : null;
+    if (c && (c.b || c.g || c.r)) pieno = { b: c.b, g: c.g, r: c.r };
   }
   if (pieno) { s.ordPieno = pieno; s.ord = { ...pieno }; }
 }

@@ -237,7 +237,7 @@ export default {
   "DOGFIGHT & AIR MISSIONS": "DOGFIGHT E MISSIONI AEREE",
   "STRIKE MISSIONS": "MISSIONI D'ATTACCO",
   "WEAPONS": "ARMI",
-  "Rockets go anywhere, even in a dogfight. Bombs only where there is something to bomb: Open Battle and strike missions. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.": "I razzi vanno bene ovunque, anche in un dogfight. Le bombe solo dove c'è qualcosa da bombardare: Battaglia libera e missioni d'attacco. I tasti 1 · 2 · 3 (o i pulsanti) sganciano e sparano. Senza munizioni o a corto di carburante? Atterra su una pista di Midway e fermati: 5 s per rifornire e riarmare.",
+  "Bombs and rockets are the exception: only Open Battle and strike missions carry them. The Dogfight and the other missions fly with guns only. Keys 1 · 2 · 3 (or the buttons) drop and fire. Out of ordnance or low on fuel? Land on a Midway runway and stop: 5 s to refuel and rearm.": "Bombe e razzi sono l'eccezione: li portano solo la Battaglia libera e le missioni d'attacco. Il Dogfight e le altre missioni volano solo con le mitragliatrici. I tasti 1 · 2 · 3 (o i pulsanti) sganciano e sparano. Senza munizioni o a corto di carburante? Atterra su una pista di Midway e fermati: 5 s per rifornire e riarmare.",
   "AMMO BELT": "NASTRO",
   "What goes into the .50 cal belts. Tracers show where your rounds go, but weigh less and give you away.": "Cosa entra nei nastri da .50. I traccianti mostrano dove vanno i colpi, ma pesano meno e ti tradiscono.",
   "AIR ×{} · SHIPS & GROUND ×{}": "ARIA ×{1} · NAVI E TERRA ×{2}",

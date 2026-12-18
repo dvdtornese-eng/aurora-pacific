@@ -794,12 +794,12 @@ try {
   // (18/12, Davide: «gli aerei giocano sempre senza equipaggiamento… in battaglia libera l'utente si carica le cose a scelta nell'hangar») il volo libero (OPEN BATTLE)
   // parte PULITO: ha la sua scelta (`libero`, di partenza CLEAN); le missioni d'attacco restano su STANDARD STRIKE; un replay del volo libero pulito scrive carico:'guns'
   const hg = await import(path.join(PAC, 'src/hangar.js'));
-  ok('hangar: il volo libero parte pulito (scelta `libero` = CLEAN), le missioni d\'attacco restano su STANDARD STRIKE, il Dogfight pulito',
-    hg.leggiHangar().libero === 'guns' && hg.opzioniHangar(true, true).carico === 'guns' && hg.opzioniHangar(true, false).carico === 'std' && hg.opzioniHangar(false).carico === 'guns');
+  ok('hangar: il volo libero parte pulito (scelta `libero` = CLEAN), le missioni d\'attacco restano su STANDARD STRIKE, il Dogfight senza carico (regole 134)',
+    hg.leggiHangar().libero === 'guns' && hg.opzioniHangar(true, true).carico === 'guns' && hg.opzioniHangar(true, false).carico === 'std' && hg.opzioniHangar(false).carico === undefined);
   ok('hangar: il registro di un volo libero pulito scrive carico:guns (la simulazione senza `carico` prende STANDARD STRIKE), uno standard non scrive nulla',
     hg.diverse({ carico: 'guns', nastro: 'std', pilota: 'tu' }, true).carico === 'guns' && hg.diverse({ carico: 'std', nastro: 'std', pilota: 'tu' }, true).carico === undefined);
   ok('hangar: main.js dà al volo libero la scelta `libero`, il menu la mostra come gruppo OPEN BATTLE del foglio LOADOUT (famigliaOra)',
-    /opzioniHangar\(attacco, !corrente && !scuolaCorrente && mod === 'esplora'\)/.test(mj) && /modalitaOra === 'esplora' \? 'libero' : 'aria'/.test(mn) && /\['libero', 'OPEN BATTLE'\]/.test(mn) && /TASTI_CARICO\.libero = TASTI_CARICO\.attacco/.test(mn));
+    /opzioniHangar\(attacco, !corrente && !scuolaCorrente && mod === 'esplora'\)/.test(mj) && /modalitaOra === 'esplora' \? 'libero' : null/.test(mn) && /\['libero', 'OPEN BATTLE'\]/.test(mn) && /TASTI_CARICO\.libero = TASTI_CARICO\.attacco/.test(mn));
   const c40 = leggi('src/stile-40.css');
   ok('hangar: il pulsante del via («FLY · OPEN BATTLE» e le traduzioni) va a capo e non esce dal pulsante (era tagliato a «OPEN BATT…» su iPhone)', /\.g-azioni \.m-btn\.vola\{white-space:normal;/.test(c40));
 } catch (e) { ok('blocco 31: vetrina pulita' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
@@ -1087,7 +1087,7 @@ try {
   const { MISSIONI } = await import(new URL('../src/sim/missioni.js', import.meta.url).href);
   const conConto = Object.keys(AEREI).filter(id => { const s = V.nuovaPartita(1, 'dogfight', { aereo: id }); return s.carb >= 0 || s.cartucce >= 0 || V.serveBase(s); });
   ok('dogfight: nessun aereo ha carburante, conto dei colpi o richiamo alla base', Object.keys(AEREI).length > 0 && conConto.length === 0, conConto.join(', '));
-  const dg = V.nuovaPartita(7, 'dogfight', { carico: 'r8' });
+  const dg = V.nuovaPartita(7, 'dogfight', {});
   dg.invulnerabileFino = 1e9;
   let spari = 0, avvisi = 0;
   for (let i = 0; i < 90 * V.HZ; i++) {
@@ -1096,8 +1096,7 @@ try {
     dg.salute = 9999;
   }
   ok('dogfight: il grilletto tenuto per 90 s non finisce mai i colpi (più dei 480 del volo libero) e la radio non avvisa', spari > V.MUNIZIONI.colpi * 1.5 && avvisi === 0 && dg.cartucce === -1, `${spari} colpi, ${avvisi} avvisi`);
-  dg.ord.b = dg.ord.g = dg.ord.r = 0;
-  ok('dogfight: con tutti i razzi sganciati non si chiede di atterrare (serveBase falsa)', !V.serveBase(dg));
+  ok('dogfight: senza carichi non si chiede mai di atterrare (serveBase falsa)', dg.ord === null && !V.serveBase(dg));
   const libero = V.nuovaPartita(1, 'esplora', {});
   ok('volo libero: carburante e 480 colpi contati come prima', libero.carb === 1 && libero.cartucce === V.MUNIZIONI.colpi);
   const conNave = MISSIONI.find(m => V.nuovaPartita(2, 'dogfight', { missione: m.id }).carb === 1);
@@ -1105,6 +1104,43 @@ try {
   const main = leggi('src/main.js');
   ok('dogfight: la barra FUEL/AMMO si accende solo con carburante (haCarb = carb ≥ 0), mai a carb −1', /const haCarb = s\.carb >= 0/.test(main) && /hud\.fuel\.hidden = !haCarb/.test(main));
 } catch (e) { ok('blocco dogfight: senza atterraggio, munizioni infinite' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// DOGFIGHT SENZA CARICHI (18/12, regole 134; Davide: «nel dogfight non ci sono razzi, non ci sono bombe, non c'è niente. Razzi e bombe sono un'eccezionalità: solo in alcune
+//     partite della campagna dove tu lo prevedi»): fino alle regole 127 il Dogfight aveva la famiglia di carichi «aria» (CLEAN, 4 e 8 razzi) scelta nell'hangar, con i tasti sotto
+//     l'aereo e il pulsante dei razzi sul telefono. Ora i carichi esistono solo per il volo libero e per le missioni d'attacco (`attacco: true`); il Dogfight e le altre missioni
+//     volano con le sole mitragliatrici. La regola scritta sta in DECISIONI-DAVIDE.md.
+try {
+  const V = await import(new URL('../src/sim/volo.js', import.meta.url).href);
+  const A = await import(new URL('../src/sim/armi.js', import.meta.url).href);
+  const { AEREI } = await import(new URL('../src/sim/aerei-dati.js', import.meta.url).href);
+  const { MISSIONI } = await import(new URL('../src/sim/missioni.js', import.meta.url).href);
+  ok('carichi: esiste solo la famiglia «attacco» (nessuna famiglia «aria» con i razzi del Dogfight)', !('aria' in A.CARICHI) && A.CARICHI.attacco.length > 0);
+  ok('carichi: famigliaCarico dà null per Dogfight, missioni senza `attacco` e scuola; «attacco» solo per il volo libero e le missioni d\'attacco',
+    A.famigliaCarico(null, null, { raggio: 1 }) === null && A.famigliaCarico({ attacco: false }, null, { raggio: 1 }) === null && A.famigliaCarico(null, { id: 1 }, { raggio: 1 }) === null &&
+    A.famigliaCarico({ attacco: true }, null, { raggio: 1 }) === 'attacco' && A.famigliaCarico(null, null, null) === 'attacco');
+  const conCarico = [];
+  for (const id of Object.keys(AEREI)) for (const c of ['guns', 'r4', 'r8', 'std', 'heavy', 'cluster', 'rockets', 'bombs']) {
+    const s = V.nuovaPartita(1, 'dogfight', { aereo: id, carico: c });
+    if (s.ord || s.ordPieno || s.carico) conCarico.push(`${id}/${c}`);
+  }
+  ok('dogfight: nessun aereo ha razzi, bombe o carico, qualunque carico si chieda (r4, r8, std, heavy…)', conCarico.length === 0, conCarico.slice(0, 4).join(', '));
+  const dg = V.nuovaPartita(3, 'dogfight', {});
+  let sgancio = 0;
+  for (let i = 0; i < 240; i++) { dg.eventi.length = 0; V.passo(dg, { sx: 0, sy: 0, b: i % 30 === 0 ? (V.TASTO.RAZZI | V.TASTO.BOMBA | V.TASTO.GRAPPOLO) : 0 }); sgancio += dg.eventi.filter(e => e === 'razzi' || e === 'bomba').length; }
+  ok('dogfight: i tasti di razzi, bombe e grappoli non sganciano niente', sgancio === 0 && dg.ordigni.length === 0);
+  const senza = MISSIONI.filter(m => !m.attacco), con = MISSIONI.filter(m => m.attacco);
+  const sbagliate = senza.filter(m => V.nuovaPartita(2, 'dogfight', { missione: m.id, carico: 'std' }).ord).map(m => m.id);
+  ok(`missioni senza \`attacco\` (${senza.length}): nessun carico, nemmeno chiedendolo`, senza.length > 0 && sbagliate.length === 0, sbagliate.slice(0, 4).join(', '));
+  ok(`missioni d'attacco (${con.length}): il carico c'è come prima`, con.length > 0 && con.every(m => V.nuovaPartita(2, 'dogfight', { missione: m.id }).ord));
+  const lib = V.nuovaPartita(1, 'esplora', { carico: 'heavy' });
+  ok('volo libero: il carico scelto nell\'hangar c\'è come prima (HEAVY: 6 bombe e 4 razzi)', !!lib.ord && lib.ord.b === 6 && lib.ord.r === 4);
+  const hg2 = await import(path.join(PAC, 'src/hangar.js'));
+  ok('hangar: nessuna scelta di carico per il Dogfight (opzioniHangar senza attacco né libero non dà `carico`)', hg2.opzioniHangar(false).carico === undefined && !('aria' in hg2.leggiHangar()));
+  const mn2 = leggi('src/menu.js'), hn2 = leggi('src/hangar.js');
+  ok('hangar e menu: nessun gruppo «aria» (famigliaOra dà null per il Dogfight e le missioni d\'aria; TASTI_CARICO e il foglio LOADOUT hanno solo attacco e libero; senza famiglia niente tasti né linguetta delle armi)',
+    !/CARICHI\.aria/.test(mn2 + hn2) && !/\['aria',/.test(mn2) && !/\baria:\s*\[\[/.test(mn2) && /MISSIONE\[gDa\.id\]\?\.attacco \? 'attacco' : null/.test(mn2) && /if \(!fam\) \{ el\.innerHTML = ''; el\.hidden = true; return; \}/.test(mn2) && /\$\{fam \? `\s*<div data-scheda="armi"/.test(mn2));
+  ok('regola scritta: DECISIONI-DAVIDE.md dice che nel Dogfight non ci sono razzi né bombe e che l\'hangar è una scena 3D', /Dogfight pulito/.test(leggi('DECISIONI-DAVIDE.md')) && /hangar 3D/.test(leggi('DECISIONI-DAVIDE.md')));
+} catch (e) { ok('blocco dogfight senza carichi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 40. FRECCIA DI BORDO CON TIPO E DISTANZA (16/12, rientra 18/12, voce IN): il triangolo rosso fuori schermo dice anche che cosa indica (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE;
 //     nella sopravvivenza anche BATTLESHIP e SCOUT) davanti alla distanza, sulla stessa riga (con due righe la scritta finiva sotto i contatori). Difetti che questo blocco tiene fuori: un tipo senza riga nei sei dizionari (la scritta restava inglese), un tipo
@@ -1456,7 +1492,7 @@ try {
   for (const c of r.tutti) ok(c.nome, c.si, c.d);
 } catch (e) { ok('blocco 46: fumo, aria e acqua alzata' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 47. IL VENTO VERO E LA PORTAEREI CONTROVENTO (16/12, rientra 18/12, voce PO, regole 128): ogni partita ha il suo vento (deriva in volo, velocità rispetto all'aria sulle ali, la nave
+// 47. IL VENTO VERO E LA PORTAEREI CONTROVENTO (16/12, rientra 18/12, voce PO, regole 131): ogni partita ha il suo vento (deriva in volo, velocità rispetto all'aria sulle ali, la nave
 //     si mette controvento quando chi gioca è vicino), il fumo ne è portato e la carta tattica grande ne mostra la freccia e i km/h. La fisica la prova `prova-portaerei.mjs` (nella
 //     build); qui si controlla che i pezzi siano collegati e che la scritta sul canvas abbia la riga nelle sei lingue (una frase senza riga uscirebbe in inglese).
 try {

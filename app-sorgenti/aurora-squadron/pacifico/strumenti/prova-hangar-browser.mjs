@@ -1,5 +1,5 @@
-// Prova nel browser dell'hangar (regole 35): il foglio LOADOUT (armi, nastro, pilota) dall'hangar e dal briefing, il Dogfight
-// coi razzi (solo il pulsante R, mirino dei razzi), una missione d'attacco con le bombe pesanti (mirino della bomba, verde sul
+// Prova nel browser dell'hangar (regole 35, 134): il foglio LOADOUT (nastro, pilota; le armi solo per missioni d'attacco e volo libero), il Dogfight
+// SENZA razzi né bombe (nessun pulsante, nessun tasto di carico), una missione d'attacco con le bombe pesanti (mirino della bomba, verde sul
 // bersaglio al livello Facile, niente al Difficile), e sul PC il volo libero: carburante in riserva con l'anello verde su
 // Midway, il pieno sulla pista (SERVICE). Foto nei tre formati.
 //   npx vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js      (prima si compila il gioco)
@@ -90,50 +90,79 @@ const FORMATI = [['verticale-390x844', 390, 844, true], ['orizzontale-844x390', 
 for (const [nome, W, H, tocco] of FORMATI) {
   console.log(`--- ${nome}`);
   let p = await apri(W, H, tocco);
-  // 1. l'hangar a tutto schermo e il foglio LOADOUT
-  await p.evaluate(() => window.__volo.menu.apriGarage ? window.__volo.menu.apriGarage({ tipo: 'menu' }) : document.querySelector('[data-garage="menu"]').click());
+  // 1. l'hangar a tutto schermo del Dogfight e il foglio LOADOUT. (regole 134, Davide: «nel dogfight non ci sono razzi, non ci sono bombe, non c'è niente»)
+  //    niente riga del carico, niente tasti, niente linguetta delle armi: restano nastro, pilota e livrea
+  const garage = (da) => p.evaluate(da => window.__volo.menu.apriGarage(da), da);
+  const stato = () => p.evaluate(() => ({
+    riga: document.getElementById('g-carico-t').textContent, chip: [...document.querySelectorAll('#g-carichi .g-chip')].filter(e => e.offsetParent !== null).map(e => e.textContent),
+    armi: !!document.querySelector('#linguette [data-scheda="armi"]'), voci: [...document.querySelectorAll('#carico-foglio .c-voce')].filter(e => ['aria', 'libero', 'attacco'].includes(e.dataset.gruppo)).length,
+  }));
+  await garage({ tipo: 'menu' });
   await p.waitForTimeout(1500);
-  ok('l\'hangar mostra la riga del carico', /CLEAN/.test(await p.textContent('#g-carico-t')), await p.textContent('#g-carico-t'));
+  let st = await stato();
+  ok('Dogfight, hangar: nessun carico nella riga e nessun tasto di carico (solo nastro e pilota)', !/CLEAN|ROCKETS|BOMBS|BOTH/.test(st.riga) && /STANDARD BELT · YOUR PILOT/.test(st.riga) && st.chip.length === 0, JSON.stringify(st));
   await p.screenshot({ path: `${OUT}/${nome}-1-hangar.png` });
   await p.click('#g-carico');
   await p.waitForTimeout(600);
-  await p.screenshot({ path: `${OUT}/${nome}-2-loadout-armi.png` });
-  await p.click('.c-voce[data-gruppo="aria"][data-id="r8"]');
-  await p.click('.c-voce[data-gruppo="attacco"][data-id="heavy"]');
-  await p.click('.c-voce[data-gruppo="libero"][data-id="heavy"]');   // (18/12) OPEN BATTLE ha la sua scelta, separata dalle missioni d'attacco
-  await p.click('#linguette [data-scheda="nastro"]'); await p.waitForTimeout(300);
+  st = await stato();
+  ok('Dogfight, foglio LOADOUT: niente linguetta delle armi e nessun carico da scegliere', !st.armi && st.voci === 0, JSON.stringify(st));
+  await p.screenshot({ path: `${OUT}/${nome}-2-loadout-senza-armi.png` });
   await p.click('.c-voce[data-gruppo="nastro"][data-id="tracer"]');
   await p.screenshot({ path: `${OUT}/${nome}-3-loadout-nastro.png` });
   await p.click('#linguette [data-scheda="pilota"]'); await p.waitForTimeout(300);
   await p.click('.c-voce[data-gruppo="pilota"][data-id="moreno"]');
   await p.screenshot({ path: `${OUT}/${nome}-4-loadout-pilota.png` });
   await p.click('#c-fatto'); await p.waitForTimeout(500);
-  ok('dopo DONE si torna all\'hangar con il carico nuovo', /8 HVAR ROCKETS · ALL TRACERS · LT. RAY MORENO/.test(await p.textContent('#g-carico-t')), await p.textContent('#g-carico-t'));
+  ok('dopo DONE si torna all\'hangar con nastro e pilota nuovi, ancora senza carico', /^ALL TRACERS · LT. RAY MORENO$/.test((await p.textContent('#g-carico-t')).trim()), await p.textContent('#g-carico-t'));
+  await p.click('#g-chiudi'); await p.waitForTimeout(400);
+  // 1b. dal briefing di una missione d'attacco l'hangar ha i tasti e la linguetta delle armi (carico = l'eccezione); da una missione d'aria no
+  await garage({ tipo: 'briefing', id: MISS });
+  await p.waitForTimeout(1200);
+  st = await stato();
+  ok('missione d\'attacco, hangar: i quattro tasti del carico (CLEAN, ROCKETS, BOMBS, BOTH)', JSON.stringify(st.chip) === '["CLEAN","ROCKETS","BOMBS","BOTH"]', JSON.stringify(st));
+  await p.screenshot({ path: `${OUT}/${nome}-1b-hangar-attacco.png` });
+  await p.click('#g-carico');
+  await p.waitForTimeout(600);
+  st = await stato();
+  ok('missione d\'attacco, foglio LOADOUT: la linguetta delle armi c\'è, con OPEN BATTLE e STRIKE MISSIONS (nessun gruppo del Dogfight)', st.armi && st.voci === 12 && (await p.$$('.c-voce[data-gruppo="aria"]')).length === 0, JSON.stringify(st));
+  await p.screenshot({ path: `${OUT}/${nome}-2b-loadout-armi.png` });
+  await p.click('.c-voce[data-gruppo="attacco"][data-id="heavy"]');
+  await p.click('.c-voce[data-gruppo="libero"][data-id="heavy"]');   // (18/12) OPEN BATTLE ha la sua scelta, separata dalle missioni d'attacco
+  await p.click('#c-fatto'); await p.waitForTimeout(500);
+  ok('dopo DONE: la riga dice HEAVY BOMBS', /HEAVY BOMBS · ALL TRACERS · LT. RAY MORENO/.test(await p.textContent('#g-carico-t')), await p.textContent('#g-carico-t'));
+  await p.click('#g-chiudi'); await p.waitForTimeout(400);
+  await garage({ tipo: 'briefing', id: 'scramble' });
+  await p.waitForTimeout(1200);
+  st = await stato();
+  ok('missione d\'aria (scramble), hangar: nessun carico e nessun tasto', !/HEAVY|CLEAN|ROCKETS|BOMBS/.test(st.riga) && st.chip.length === 0, JSON.stringify(st));
+  await p.click('#g-carico'); await p.waitForTimeout(600);
+  st = await stato();
+  ok('missione d\'aria (scramble), foglio LOADOUT: niente linguetta delle armi', !st.armi && st.voci === 0, JSON.stringify(st));
+  await p.click('#c-fatto'); await p.waitForTimeout(400);
   await p.click('#g-chiudi'); await p.waitForTimeout(400);
 
-  // 2. il Dogfight coi razzi
+  // 2. il Dogfight: nessun razzo, nessuna bomba, nessun pulsante
   await inVolo(p, W, H, tocco, () => document.getElementById('vai').click());
-  const d = await p.evaluate(() => { const s = window.__volo.partita(); return { ord: s.ord && [s.ord.b, s.ord.g, s.ord.r], nastro: s.nastro, pilota: s.pilota, carb: s.carb, reg: window.__volo.registro() }; });
-  ok('Dogfight: 8 razzi, nastro e pilota scelti, senza carburante (regole 127)', JSON.stringify(d.ord) === '[0,0,8]' && d.nastro === 'tracer' && d.pilota === 'moreno' && d.carb === -1, JSON.stringify(d.ord) + ' ' + d.nastro + ' ' + d.pilota);
-  ok('il registro scrive le scelte', d.reg && d.reg.carico === 'r8' && d.reg.nastro === 'tracer' && d.reg.pilota === 'moreno');
-  if (tocco) ok('sul telefono solo il pulsante dei razzi', JSON.stringify(await visibili(p)) === '["t-razzi"]', JSON.stringify(await visibili(p)));
+  const d = await p.evaluate(() => { const s = window.__volo.partita(); return { ord: s.ord, carico: s.carico, nastro: s.nastro, pilota: s.pilota, carb: s.carb, reg: window.__volo.registro() }; });
+  ok('Dogfight: nessun carico, nastro e pilota scelti, senza carburante (regole 127 e 134)', d.ord === null && d.carico === '' && d.nastro === 'tracer' && d.pilota === 'moreno' && d.carb === -1, JSON.stringify(d.ord) + ' ' + d.nastro + ' ' + d.pilota);
+  ok('il registro scrive nastro e pilota, nessun carico', d.reg && d.reg.carico === undefined && d.reg.nastro === 'tracer' && d.reg.pilota === 'moreno');
+  ok('Dogfight: nessun pulsante di bombe, grappoli o razzi e nessun blocco LOAD', JSON.stringify(await visibili(p)) === '[]' && (await p.evaluate(() => document.getElementById('carico').hidden)), JSON.stringify(await visibili(p)));
   await aiuto(p, 'facile');
   await metti(p, -2000, 420, 300, 0.55);
   await p.waitForTimeout(900);
-  await p.screenshot({ path: `${OUT}/${nome}-5-dogfight-mirino-razzi.png` });
-  // spara una salva: il razzo parte e il carico scende a 6
+  await p.screenshot({ path: `${OUT}/${nome}-5-dogfight-pulito.png` });
+  // il tasto 3 e il pulsante dei razzi non fanno niente: nessun ordigno
   if (tocco) await p.evaluate(() => document.getElementById('t-razzi').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 7 })));
-  else await p.keyboard.press('Digit3');
+  else { await p.keyboard.press('Digit3'); await p.keyboard.press('Digit1'); }
   await p.waitForTimeout(400);
   if (tocco) await p.evaluate(() => document.getElementById('t-razzi').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 7 })));
-  ok('i razzi partono nel Dogfight', (await p.evaluate(() => window.__volo.partita().ord.r)) === 6);
+  ok('nel Dogfight i razzi e le bombe non partono', await p.evaluate(() => { const s = window.__volo.partita(); return s.ord === null && s.ordigni.length === 0; }));
   // (regole 127, Davide: «nel dogfight non prevedere atterraggio, prevedi ammo infinite») il Dogfight non ha carburante né conto dei colpi:
-  // niente barre FUEL/AMMO, niente cartello di rientro, nemmeno a razzi finiti, e il grilletto non svuota niente
-  await p.evaluate(() => { const s = window.__volo.partita(); s.ord.b = 0; s.ord.g = 0; s.ord.r = 0; });
+  // niente barre FUEL/AMMO, niente cartello di rientro, e il grilletto non svuota niente
   await metti(p, -1500, 700, 600, 0.05);
   await p.waitForTimeout(1500);
   const hud = await p.evaluate(() => { const s = window.__volo.partita(), v = id => { const e = document.getElementById(id); return !e || e.hidden || getComputedStyle(e).display === 'none'; }; return { carb: s.carb, cartucce: s.cartucce, barre: v('carburante'), rtb: v('rtb'), ammoN: document.getElementById('h-ammo-n').textContent }; });
-  ok('Dogfight: niente barre FUEL/AMMO e niente cartello «OUT OF AMMO», anche a razzi finiti', hud.carb === -1 && hud.cartucce === -1 && hud.barre && hud.rtb && hud.ammoN === 'AMMO', JSON.stringify(hud));
+  ok('Dogfight: niente barre FUEL/AMMO e niente cartello «OUT OF AMMO»', hud.carb === -1 && hud.cartucce === -1 && hud.barre && hud.rtb && hud.ammoN === 'AMMO', JSON.stringify(hud));
   await p.screenshot({ path: `${OUT}/${nome}-5b-dogfight-senza-carburante.png` });
   // il grilletto tenuto premuto: i colpi partono e il conto resta spento (infinite)
   const spari0 = await p.evaluate(() => window.__volo.partita().spari);
