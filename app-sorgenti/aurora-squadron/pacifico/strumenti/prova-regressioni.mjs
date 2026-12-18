@@ -553,5 +553,13 @@ try {
   ok('prova-fogli-schermo-browser: esiste e controlla START senza scorrere', /senza scorrere/.test(leggi('strumenti/prova-fogli-schermo-browser.mjs')) && /#surv-via/.test(leggi('strumenti/prova-fogli-schermo-browser.mjs')));
 } catch (e) { ok('blocco 26: fogli su iPhone di lato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 26. SOGLIA DEI PASSI/S NEL CI (18/12: il run 4f0ae4e è fallito per «2,4 passi/s» sul Mac, poi verde al secondo tentativo): il ritmo dipende dalla macchina.
+//     La prova-dispositivi misura UNA volta di più se è sotto soglia e vale la migliore; la soglia resta (un gioco fermo fa 0 in entrambe) e il passo resta bloccante.
+try {
+  const pd = leggi('strumenti/prova-dispositivi-browser.mjs');
+  ok('soglia passi/s: sotto soglia si misura un\'altra volta (una sola) e vale la migliore', /ritmo <= PRODOTTO[\s\S]{1,400}await misuraRitmo\(\)[\s\S]{1,120}m2\.ritmo > ritmo/.test(pd) && (pd.match(/await misuraRitmo\(\)/g) || []).length === 2);
+  ok('soglia passi/s: la soglia non è stata abbassata (resta 3 e il controllo usa ritmo > PRODOTTO)', /: 3;/.test(pd) && /ritmo > PRODOTTO/.test(pd));
+} catch (e) { ok('blocco 26: soglia dei passi al secondo (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
