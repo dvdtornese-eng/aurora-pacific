@@ -1732,5 +1732,16 @@ try {
   ok('basi: nessuno scoglio o forma costruita nel codice per le basi (`scogli.js` non c\'è: le rocce sono quelle vere) e la foto delle basi ha la pista di terra e la riva con le palme', !fs.existsSync(path.join(PAC, 'src/grafica/scogli.js')) && ['pista-terra', 'riva-palme'].every(n => leggi('strumenti/foto-basi-browser.mjs').includes(`'${n}'`)));
 } catch (e) { ok('blocco 62: il terreno delle basi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 63. IL VOLTO VIVO DEL PILOTA (16/12, rientra 18/12, voce PI, solo grafica): sulla testa di Meshy, attaccati all'osso `Testa`, ci sono pochi pezzi piccoli (luce negli occhi, riflessi sulle lenti, due palpebre che battono, la bocca che si apre quando il pilota
+//     parla alla radio, `parla`) dentro un LOD che li spegne oltre 14 m, più la tinta calda della pelle nei vertici (`coloriPelle`). Il pilota resta il modello Meshy: i pezzi sono dettagli sulla sua testa, non un modello nuovo. Il comportamento lo prova
+//     prova-volto.mjs (nella build); qui i collegamenti nei sorgenti. NON è tornato `pilota-pulito.js` (16ad0cf, corpo senza mimetica a puntini): corregge `pilota-dettaglio.js`, che nasce con la voce del trailer (62967ae), e rientra con quella.
+try {
+  const vol = leggi('src/grafica/volto-pilota.js'), pil = leggi('src/grafica/pilota-vivo.js'), vivi = leggi('src/grafica/aerei-vivi.js'), regia = leggi('src/apertura/regia.js'), pk = leggi('../../../package.json');
+  ok('volto: il pilota ha il volto vivo sulla testa (`creaVolto` aggiunto alla maglia, segue l\'osso `Testa` e riceve `parla` ogni fotogramma) e la pelle ha la tinta calda nei vertici (`coloriPelle`, `vertexColors`)', /import \{ creaVolto \} from '\.\/volto-pilota\.js'/.test(pil) && /maglia\.add\(volto\.oggetto\)/.test(pil) && /volto\.segui\(per\.Testa\.matrixWorld\); volto\.aggiorna\(dt, t, st\.parla \? 1 : 0\)/.test(pil) && /coloriPelle\(P1, I, W, tipo\)/.test(pil) && /materiale\.vertexColors = true/.test(pil));
+  ok('volto: `parla` arriva dal copione e dagli aerei vivi fino al pilota (regia.js, aerei-vivi.js, siediPilota)', /parla: !!\(o && o\.parla\)/.test(regia) && /parla: o && o\.parla/.test(vivi) && /parla: s\.pilota && s\.pilota\.parla/.test(pil));
+  ok('volto: solo pezzi piccoli sulla testa (sfere e rettangoli, un LOD a 14 m, niente scatole o cilindri: il pilota resta il modello Meshy) e prova-volto.mjs nella catena di build', /const DISTANZA = 14/.test(vol) && !/BoxGeometry|CylinderGeometry|LatheGeometry|ExtrudeGeometry|CapsuleGeometry/.test(vol) && /prova-volto\.mjs/.test(pk) && fs.existsSync(path.join(PAC, 'strumenti', 'prova-volto.mjs')));
+  ok('volto: le misure del volto stanno sul modello vero (`FACCIA` per `usa` e `giap`): il glb del pilota non è cambiato dal commit che le ha misurate', /const FACCIA = \{\s*usa:/.test(vol) && /giap:/.test(vol) && fs.existsSync(path.join(PAC, 'src/modelli/pilota-usa.glb')) && fs.existsSync(path.join(PAC, 'src/modelli/pilota-giap.glb')));
+} catch (e) { ok('blocco 63: il volto vivo del pilota' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

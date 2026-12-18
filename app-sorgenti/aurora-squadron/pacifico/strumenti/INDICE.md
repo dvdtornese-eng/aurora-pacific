@@ -93,6 +93,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-scuola.mjs` — Prova della scuola di volo (fase C, W11, regole 29), senza browser:
 - `prova-sgancio-browser.mjs` — Prova nel browser dello sgancio (18/12, AR-2): bomba, siluro e razzi partono dal pilone; ESTERNA=1 mette la camera fuori. Foto in $FOTO.
 - `prova-sgancio.mjs` — Prova da riga di comando dello sgancio dal pilone (18/12, AR-2): bomba, siluro e razzo partono dal loro pezzo appeso e si ricongiungono alla sim in 2,5 s; vampata del razzo. Nella build.
+- `prova-volto.mjs` — Prova da riga di comando del volto vivo del pilota (18/12, PI): palpebre che battono, bocca aperta solo quando parla alla radio, battito per seme, pezzi fissi condivisi; con three.js senza schermo, nella build.
 - `prova-siluro.mjs` — Prova da riga di comando del siluro Mk 13 del TBF (18/12, regole 135): carico solo TBF, lancio basso e lento corre, alto o veloce si rompe, colpo sulla fiancata, navi che pettinano la scia, impronta. Nella build.
 - `prova-soccorso-browser.mjs` — Prova nel browser del lancio e del soccorso (16/12): il pilota si lancia sul mare, si fotografano il pilota ve
 - `prova-sommergibili-browser.mjs` — Prova nel browser dei sommergibili (16/12, regole 66): in superficie, immersione, periscopio, bombe, affondame

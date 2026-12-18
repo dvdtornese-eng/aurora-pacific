@@ -193,7 +193,7 @@ export function creaAereiVivi(scena, q, compila = null) {
     const rol = dt > 0 ? THREE.MathUtils.clamp((a.bancata - v.banco) * 1.25 / dt / 1.6, -1, 1) : 0; v.banco = a.bancata || 0;
     const o = a.pilota || null, cade = !a.vivo;
     v.pilota.muovi(dt, { t: orologio + (a.id || 0) * 3.1, rol, g: v.g(dt, a.fx, a.fy, a.fz, a.vel || 110),
-      fermo: !!(o && o.fermo), gesto: (o && o.gesto) || (cade && !(o && o.fermo) ? { nome: 'forza', u: orologio + 1 } : null), guarda: ordine(o, s, vT.x, vT.y, vT.z, qA, a.squadra || 0) });
+      fermo: !!(o && o.fermo), parla: o && o.parla, gesto: (o && o.gesto) || (cade && !(o && o.fermo) ? { nome: 'forza', u: orologio + 1 } : null), guarda: ordine(o, s, vT.x, vT.y, vT.z, qA, a.squadra || 0) });
     return true;
   }
   // gruppi(nomi): gli aerei vivi pronti di quei tipi (nascosti finché non servono), per scena.preparaTrailer
