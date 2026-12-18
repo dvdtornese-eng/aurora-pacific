@@ -441,10 +441,19 @@ export function creaFonica({ suoni, prova = false, arco = null, dinamica = null 
     const T = o.T ?? Tora;
     switch (tipo) {
       case 'spara': {
-        // le .50 del proprio aereo: una raffica registrata vera, tagliata dove smette di sparare (con la sua coda)
-        const durata = o.durata || 0.8;
-        const nome = durata > 1.2 ? 'raffica' : alterna('raffica', 'raffica2');
-        campione(nome, { ...o, T, durata: durata + 0.18, sfuma: 0.22, prima: 0.02, forza: (o.forza ?? 1) * (ascolto.cabina ? 1.15 : 1) }, 'spara');
+        // (17/12, Davide: «si deve sentire ta ta ta ta ta») le .50 del proprio aereo: un colpo secco per ogni lampo e ogni
+        // traccia (stesso passo di regia.js, `ogni`), i singoli colpi veri tagliati al loro attacco, ogni secondo lo schiocco
+        // acuto sopra e ogni quarto un colpo più pieno: la raffica si conta, non è più un ronzio unico. In cabina più forte
+        const durata = o.durata || 0.8, passo = o.ogni || 0.07, n = Math.max(3, Math.round(durata / passo));
+        const f = (o.forza ?? 1) * (ascolto.cabina ? 1.15 : 1);
+        for (let k = 0; k < n; k++) {
+          const t = T + k * passo + (Math.random() - 0.5) * 0.008;
+          campione('raffica', { ...o, T: t, colpo: COLPI_50[(giro + k) % COLPI_50.length], prima: 0.004, durata: 0.11, sfuma: 0.05,
+            rate: 0.94 + Math.random() * 0.14, forza: f * (k % 4 === 0 ? 1.25 : 1) * (0.88 + Math.random() * 0.24) * (k === n - 1 ? 0.85 : 1) }, 'spara');
+          if (k % 2 === 1) campione('raffica3', { ...o, T: t, colpo: COLPI_CRACK[(k >> 1) % 2], prima: 0.004, durata: 0.07, sfuma: 0.04,
+            rate: 0.95 + Math.random() * 0.1, forza: f * 0.55 }, 'spara');
+        }
+        giro++;
         break;
       }
       case 'raffica': {
