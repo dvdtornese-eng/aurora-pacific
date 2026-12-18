@@ -99,6 +99,7 @@ export default {
 
   // ---- hangar a tutto schermo ----
   'Close': 'Chiudi',
+  'PAINT': 'VERNICE',
   'Previous plane': 'Aereo precedente',
   'Next plane': 'Aereo successivo',
   'LOADOUT': 'CARICO',

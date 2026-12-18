@@ -73,15 +73,7 @@
 .garage{background:radial-gradient(ellipse 70% 58% at 50% 42%,rgba(4,9,12,0) 48%,rgba(4,9,12,.72) 100%),linear-gradient(0deg,rgba(4,9,12,.85),rgba(4,9,12,0) 52%)}
 .g-posto{position:relative;cursor:grab;touch-action:none}
 .g-posto:active{cursor:grabbing}
-/* il nastro della rotta: una fascia di tacche in basso che scorre con l'aereo (--giro, main.js), come la bussola di bordo */
-.g-posto::before{content:"";position:absolute;left:50%;bottom:2%;width:min(74%,520px);height:26px;transform:translateX(-50%);pointer-events:none;
-  background:
-    repeating-linear-gradient(90deg,rgba(233,230,211,.9) 0 2px,transparent 2px 14px) 0 100%/100% 9px no-repeat,
-    repeating-linear-gradient(90deg,rgba(255,201,74,.95) 0 3px,transparent 3px 70px) 0 100%/100% 18px no-repeat;
-  background-position-x:calc(var(--giro,0) * -150px);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
-.g-posto::after{content:"";position:absolute;left:50%;bottom:calc(2% + 28px);margin-left:-6px;border:6px solid transparent;border-bottom-color:var(--ambra);border-top:0;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+/* (18/12) il nastro di tacche sotto l'aereo è tolto: l'hangar è una sala 3D vera, il dito la fa girare e basta */
 .g-stato.scelto{font-family:var(--titolo);letter-spacing:.2em;border-radius:2px;transform:rotate(-1.5deg)}
 .g-stato.prova{font-family:var(--titolo)}
 .g-pallini i{border-radius:1px;transform:rotate(45deg)}
@@ -176,7 +168,6 @@ body.ap-visto .comandi-m .m-btn,body:not(.apertura) .comandi-m .m-btn{animation:
 @keyframes strada-40{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){
   .comandi-m .m-btn,.azioni .m-btn,.foglio:not([hidden]) .piastra,.garage:not([hidden]) .g-pannello,.garage:not([hidden]) .g-testa,.d-testa.d-entra b{animation:none!important}
-  .g-posto::before{transition:none}
 }
 
 .g-azioni{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr)!important}

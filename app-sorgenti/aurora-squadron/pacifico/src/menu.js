@@ -502,7 +502,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     gQui = (gQui + verso + CATALOGO.length) % CATALOGO.length;
     const a = CATALOGO[gQui];
     if (statoAereo(leggi(), a.id).usabile) scegliAereo(a.id);
-    aereo(a.id);
+    aereo(a.id, verso);   // (18/12) nell'hangar 3D l'aereo di prima esce dal lato verso cui si va
     disegnaGarage();
   }
   // tornando dai dettagli: se lì si è scelto un altro aereo l'hangar passa a quello, se no resta dov'era
@@ -512,9 +512,30 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     gPrima = null;
     disegnaGarage();
   }
+  // (18/12, Davide: «l'hangar è una scena 3D in cui personalizzi l'aereo») la vernice: una fila di campioni sotto lo stato. Ne tocchi uno e l'aereo
+  // nella sala prende subito la tinta (scena.impostaLivrea). Le chiuse hanno il lucchetto e dicono cosa serve (grado o medaglia, carriera.js, sbloccato)
+  function disegnaLivree() {
+    const el = $('g-livree');
+    if (!el) return;
+    const h = leggiHangar(), car = leggi();
+    el.innerHTML = `<small>PAINT</small>${LIVREE.map(l => {
+      const sb = sbloccato(car, 'livrea', l.id), acceso = h.livrea === l.id, nome = tx(l.nome);
+      return `<button type="button" class="g-vernice${acceso ? ' scelta' : ''}${sb.aperto ? '' : ' chiusa'}" data-id="${l.id}" aria-pressed="${acceso}" aria-label="${nome}" title="${nome}${sb.aperto ? '' : ` · ${tx(sb.motivo)}`}"${sb.aperto ? '' : ' disabled'}><i style="background:${l.tinta || '#d9d3c1'}"></i></button>`;
+    }).join('')}<b class="g-vernice-nome" id="g-vernice-nome"></b>`;
+    const nomeScelta = () => { const l = LIVREE.find(x => x.id === leggiHangar().livrea) || LIVREE[0]; $('g-vernice-nome').textContent = l.nome; };
+    nomeScelta();
+    for (const b of el.querySelectorAll('.g-vernice')) b.addEventListener('click', () => {
+      scriviHangar({ livrea: b.dataset.id });
+      livrea(b.dataset.id);   // main.js → scena.impostaLivrea: l'aereo nella sala si ridipinge subito
+      for (const x of el.querySelectorAll('.g-vernice')) { const si = x === b; x.classList.toggle('scelta', si); x.setAttribute('aria-pressed', String(si)); }
+      nomeScelta();
+      if (nav.naviga()) nav.scegli(b);
+    });
+  }
   function disegnaGarage() {
     const c = leggi(), a = CATALOGO[gQui], st = statoAereo(c, a.id), mio = aereoScelto(c), g = GRADI[gradoDi(c.vittorie)];
     riassuntoCarico();
+    disegnaLivree();
     $('g-carriera').innerHTML = daOspite() ? 'GUEST PILOT<span> · sign in to keep points</span>' : `CAREER POINTS <b>${mille(c.punti)}</b><span> · ${g.nome}</span>`;
     $('g-prova').innerHTML = rigaProva();
     $('g-prova').querySelector('[data-vista]')?.addEventListener('click', () => {

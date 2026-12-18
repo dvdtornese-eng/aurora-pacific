@@ -100,6 +100,7 @@ export default {
 
   // ---- hangar a tutto schermo ----
   'Close': '閉じる',
+  'PAINT': '塗装',
   'Previous plane': '前の機体',
   'Next plane': '次の機体',
   'LOADOUT': '搭載',

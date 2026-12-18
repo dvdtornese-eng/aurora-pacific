@@ -1026,8 +1026,19 @@ body.in-garage .pannello::before{opacity:0}
 .g-carriera span{color:rgba(255,236,200,.62)}
 .g-posto{min-height:0;display:flex;align-items:flex-end;justify-content:center}
 /* (18/12) i tasti del carico sotto l'aereo, sopra il nastro della rotta: l'aereo si vede, il carico gli appare addosso mentre si sceglie */
-.g-carichi{position:relative;z-index:1;display:flex;gap:6px;width:min(94%,470px);margin-bottom:calc(2% + 44px)}
+/* (18/12) il carico e la vernice stanno nella piastra, sotto lo stato: la sala 3D dell'hangar resta libera */
+.g-carichi{display:flex;gap:6px;width:100%}
 .g-carichi[hidden]{display:none}
+.g-livree{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.g-livree small{flex:none;font:700 9px/1 var(--testo);letter-spacing:.16em;color:var(--ambra)}
+.g-vernice{flex:none;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(239,230,205,.34);background:rgba(8,14,18,.74);cursor:pointer}
+.g-vernice i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.6);box-shadow:inset 0 2px 3px rgba(255,255,255,.38),inset 0 -2px 3px rgba(0,0,0,.38)}
+.g-vernice.scelta{border-color:var(--ambra);box-shadow:0 0 0 1px var(--ambra),0 3px 8px rgba(0,0,0,.45)}
+.g-vernice:disabled{opacity:.38;cursor:default}
+@media (hover:hover){.g-vernice:not(:disabled):hover{border-color:rgba(255,181,61,.7)}}
+.g-vernice:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.naviga .g-vernice:focus{outline:2px solid var(--scelta);outline-offset:2px;animation:scelta 1.3s ease-in-out infinite}
+.g-vernice-nome{flex:1 1 0;min-width:0;font:700 10.5px/1.15 var(--testo);letter-spacing:.08em;color:var(--crema);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-chip{flex:1 1 0;min-width:0;min-height:38px;padding:7px 4px 6px;border-radius:6px;border:1px solid rgba(239,230,205,.34);background:rgba(8,14,18,.74);color:var(--crema);
   font:700 11px/1.1 var(--testo);letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   box-shadow:0 3px 8px rgba(0,0,0,.45)}
@@ -1060,7 +1071,7 @@ body.in-garage .pannello::before{opacity:0}
 .g-stato.officina{color:var(--spento);border-color:rgba(141,162,168,.5);background:rgba(0,0,0,.3)}
 .g-stato .ico-lucchetto{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .g-testo{margin:0;font:500 11.5px/1.5 var(--carta);color:var(--battuto);text-align:center}
-.g-azioni{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr);gap:8px;margin-top:2px}
+.g-azioni{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr);gap:8px;margin-top:2px;position:sticky;bottom:0;z-index:2}
 /* (regole 35) la riga del carico nell'hangar e il foglio LOADOUT */
 .g-carico{margin:0;display:flex;gap:8px;align-items:baseline;justify-content:center;font:500 11px/1.35 var(--carta);color:var(--battuto);text-align:center}
 .g-carico small{font:700 9px/1 var(--testo);letter-spacing:.14em;color:var(--ambra);flex:none}
@@ -1088,6 +1099,16 @@ body.in-garage .pannello::before{opacity:0}
 }
 @media (min-aspect-ratio:11/10) and (max-height:500px){.g-carico{display:none}}
 @media (max-width:360px){.g-testa h2{font-size:20px}}
+/* telefono in piedi: la sala 3D deve restare la parte grande dello schermo. La descrizione e la riga del carico escono (ci sono DETAILS e LOADOUT),
+   la piastra si stringe (18/12, hangar come scena 3D) */
+@media (max-aspect-ratio:11/10) and (max-width:700px){
+  .g-testo,.g-carico{display:none}
+  .g-pannello{gap:7px;padding:10px 12px 12px;max-height:none}
+  .dati.grande#g-dati{gap:3px 10px}
+  .g-giro{width:42px;height:42px}
+  .g-scelta{grid-template-columns:42px minmax(0,1fr) 42px}
+  .g-stato{padding:4px 10px 3px}
+}
 /* orizzontale: l'aereo a sinistra, la piastra in una colonna a destra */
 @media (min-aspect-ratio:11/10){
   .garage{grid-template-columns:minmax(0,1fr) clamp(270px,36vw,420px);grid-template-rows:auto minmax(0,1fr);gap:10px 14px;
@@ -1108,7 +1129,12 @@ body.in-garage .pannello::before{opacity:0}
   .g-giro{width:38px;height:38px}
   .g-nome b{font-size:20px}
   .g-testo{display:none}
-  .dati.grande#g-dati{gap:4px 10px}
+  .g-pallini,.g-livree small{display:none}   /* (18/12) FIGHTER 1 OF 15 e il nome della vernice bastano: la piastra deve entrare nell'altezza del telefono */
+  .g-vernice{width:34px;height:34px}
+  .g-vernice i{width:19px;height:19px}
+  .g-stato{padding:3px 9px 2px}
+  .g-chip{min-height:32px;padding:5px 2px 4px}
+  .dati.grande#g-dati{gap:3px 10px}
   .g-azioni .m-btn{min-height:40px;--f:12px;padding-left:32px}
   .g-azioni .m-btn::before{left:9px}
 }
