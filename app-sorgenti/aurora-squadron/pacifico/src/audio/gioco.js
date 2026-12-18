@@ -40,6 +40,7 @@ import { anelloContinuo } from './anello-continuo.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
+export const LIVELLO_EFFETTI_VOLO = 0.7;   // −3 dB (18/12)
 const SUONO = 343;                  // m/s
 const RITARDO_MAX = 1.3;            // s: oltre (più di 450 m) il suono arriva comunque dopo 1,3 s
 const LATENZA = 0.035;              // s: margine sull'orologio dell'audio per suonare a tempo
@@ -153,7 +154,8 @@ export function creaAudioGioco(suoni) {
   function monta() {
     const p = suoni.prese();
     ctx = p.ctx;
-    mix = ctx.createGain(); mix.gain.value = 1;
+    // (18/12) −3 dB sugli effetti del volo: dal menu al volo il volume saltava di 16 dB (menu −35 LUFS, volo −19: collaudo); vedi anche forzaMusica() in main.js
+    mix = ctx.createGain(); mix.gain.value = LIVELLO_EFFETTI_VOLO;
     // compressore leggero, poi il limitatore; dopo ognuno si toglie il makeup automatico (COMPENSA)
     const comp = dinamica(ctx, COMPRESSORE);
     const c1 = ctx.createGain(); c1.gain.value = COMPENSA.comp;

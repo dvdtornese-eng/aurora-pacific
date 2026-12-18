@@ -232,7 +232,7 @@ const forzaMusica = () => {
   if (apertura && apertura.inCorso()) return 0;   // (9/12) caricamento e trailer: suona solo la musica del trailer
   if (modo === 'volo') return attesa ? 0.35 : 1;
   if (document.hidden) return 0;
-  return modo === 'pausa' ? 0.35 : 0.8;
+  return modo === 'pausa' ? 0.35 : 1.6;   // (18/12) menu e fine volo: 0,8 → 1,6 (+6 dB): dal menu al volo il salto era di 16 dB, ora ~7
 };
 const aggiornaMusica = () => suoni.musica(volumeMusica(), forzaMusica(), qualeMusica());
 $('o-musica').addEventListener('input', e => {

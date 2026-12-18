@@ -133,6 +133,14 @@ try {
   ok('anelli: gioco.js usa anelloContinuo e nessun loopStart/loopEnd', /cicloContinuo\(b, a, z\)/.test(g) && !/src\.loopStart|src\.loopEnd/.test(g));
 }
 
+// 7h. LIVELLO MENU ↔ VOLO (18/12, «suoni a palla» su iPhone): nel gioco vero il volo era 15-16 dB più forte del menu. Ora effetti del volo a 0,7 e musica
+//     del menu a 1,6 (misurato con prova-salto-volume-browser.mjs: salto 7 dB desktop, 1,6 dB telefono emulato; tetto 9 dB). Qui i numeri nel codice.
+try {
+  const g = leggi('src/audio/gioco.js'), mn = leggi('src/main.js');
+  ok('livello: effetti del volo ≤ 0,75 e usati sul bus mix', /export const LIVELLO_EFFETTI_VOLO = 0\.7\b/.test(g) && /mix\.gain\.value = LIVELLO_EFFETTI_VOLO/.test(g));
+  ok('livello: musica di menu/fine volo 1,6 (pausa 0,35, volo 1)', /modo === 'pausa' \? 0\.35 : 1\.6;/.test(mn) && /modo === 'volo'\) return attesa \? 0\.35 : 1;/.test(mn));
+} catch (e) { ok('blocco 7h: livello menu/volo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 try {
   const a = leggi('src/apertura/apertura.js');
