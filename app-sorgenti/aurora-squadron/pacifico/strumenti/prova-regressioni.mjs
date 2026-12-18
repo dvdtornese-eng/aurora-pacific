@@ -631,5 +631,15 @@ try {
   ok('regole 116: la radio e i menu rivestono la missione ad ogni volo e ad ogni pagina (main.js, menu.js)', /applicaLato\(giapponese\(partita\.aereo\)\)/.test(leggi('src/main.js')) && /applicaLato\(giapponese\(aereoScelto\(leggi\(\)\)\)\)/.test(leggi('src/menu.js')));
 } catch (e) { ok('blocco 27: lato giapponese' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 19. SCIE DEI RAZZI (18/12, collaudo: «scie bianche dei razzi troppo vistose»): era un nastro bianco di condensa, largo fino a 4,8 m, opaco 0,8 e
+//     lungo 2,6 s. Ora un filo di fumo grigio-chiaro, stretto, breve e meno opaco (STILI.razzo in grafica/effetti.js).
+try {
+  const ef = leggi('src/grafica/effetti.js');
+  const m = ef.match(/^\s+razzo: \{ r0: ([\d.]+), r1: ([\d.]+), vita: ([\d.]+), op: ([\d.]+), da: COL\.(\w+),/m);
+  ok('razzi: scia stretta (raggio finale ≤ 1,6 m, un nastro di 3,2 m al massimo)', !!m && +m[2] <= 1.6, m ? `r1 ${m[2]}` : 'stile non trovato');
+  ok('razzi: scia breve (≤ 2 s) e non opaca (≤ 0,7)', !!m && +m[3] <= 2 && +m[4] <= 0.7, m ? `vita ${m[3]}, op ${m[4]}` : '');
+  ok('razzi: scia di fumo grigio-chiaro, non il bianco della condensa', !!m && m[5] !== 'condensa', m ? m[5] : '');
+} catch (e) { ok('blocco 19: scie dei razzi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
