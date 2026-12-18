@@ -424,5 +424,38 @@ try {
   ok('scuola di lato: frecce 3D più piccole e nei punti liberi', /const largo = cam\.aspect > 1\.6;/.test(sg) && /mezzaH \* \(largo \? 0\.2/.test(sg));
 } catch (e) { ok('blocco 21: scuola di lato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 10. EFFETTI A STRATI (17/12, Davide: «effetti slopy, voglio Call of Duty»: esplosioni, colpi e spruzzi erano «cubetti di un solo colore»):
+//    scoppio con vampate a strati e raggiera di strisce incandescenti; colpo su aereo/nave con lampo + strisce + schegge + fumo chiaro;
+//    flak con cuore di fuoco, strisce e bave; acqua alzata a nastro (getti, cortina di schiuma) in un insieme di nastri a parte;
+//    tracciante con testa bianca e alone gaussiano; lampi di bocca lunghi con soffio di fumo. Niente condensa nuova (regola dura:
+//    le scie bianche larghe solo con manovre forti, mai per ogni aereo o per i gregari).
+try {
+  const ef = leggi('src/grafica/effetti.js'), na = leggi('src/grafica/nastri.js'), tr = leggi('src/grafica/traccianti.js'), sc = leggi('src/scena.js');
+  // il corpo di una funzione di effetti.js: dalla sua riga fino alla successiva «  function » o «  // (»
+  const corpo = nome => { const i = ef.indexOf(`  function ${nome}(`); if (i < 0) return ''; const r = ef.slice(i + 10).search(/\n  (function |\/\/ \()/); return ef.slice(i, r < 0 ? undefined : i + 10 + r); };
+  const esp = corpo('esplodi'), col = corpo('colpo'), fla = corpo('flak'), tuf = corpo('tuffo'), colo = corpo('colonna'), sci = corpo('scia');
+  ok('effetti: lo scoppio ha le vampate a strati (fuoco più volte) e la raggiera di strisce', (esp.match(/TIPI\.fuoco/g) || []).length >= 2 && /striscie\(x, y, z/.test(esp), `fuoco ${(esp.match(/TIPI\.fuoco/g) || []).length}`);
+  ok('effetti: lo scoppio a terra ha l\'anello di polvere (onda d\'urto)', /suolo && g >= 1\.25 && d < 2500/.test(esp) && /COL\.terra/.test(esp));
+  ok('effetti: il colpo su aereo o nave ha lampo, strisce, fumo chiaro e schegge', /striscie\(x, y, z/.test(col) && /lampo\(/.test(col) && /COL\.fumoChiaro/.test(col) && /schegge\(/.test(col));
+  ok('effetti: il colpo in mare è un getto a nastro (filoAcqua), grosso da lontano', /filoAcqua\(/.test(col) && /d \/ 170/.test(col));
+  ok('effetti: la contraerea ha cuore di fuoco, strisce e bave a nastro', /COL\.rosso/.test(fla) && /striscie\(x, y, z/.test(fla) && /sfilacci\.push/.test(fla));
+  ok('effetti: tuffo e colonna in mare sono getti a nastro con la cortina di schiuma', /filoAcqua\(/.test(tuf) && /cortina\(/.test(tuf) && /filoAcqua\(/.test(colo) && /cortina\(/.test(colo));
+  ok('effetti: i getti d\'acqua stanno in un insieme di nastri a parte, aggiornato, svuotato e a posti sufficienti sul telefono',
+    /const nastriAcqua = creaNastri\(scena, \{ quanti: Math\.round\(72 \* tantiAcqua\), punti: 26/.test(ef) && /nastriAcqua\.aggiorna\(dt/.test(ef) && /nastriAcqua\.svuota\(\)/.test(ef) && /tantiAcqua = Math\.max\(tanti, 0\.75\)/.test(ef));
+  ok('effetti: aereo abbattuto = fiamma corta e scia nera a nastro (caduta)', /vita: caso\(0\.1, 0\.28\)/.test(sci) && /STILI\.caduta/.test(sci) && /caduta: \{ r0: 1\.8, r1: 12/.test(ef));
+  ok('nastri: il velo d\'acqua (bordo sfrangiato) e il posto tolto solo a scie piatte più lontane', /step\(1\.5, vDati\.w\)/.test(na) && /st\.velo \? 2 : 0/.test(na) && /function nuovo\(chi, stile, x, y, z\)/.test(na));
+  ok('traccianti: testa bianca e alone gaussiano (64×256), larghezza ×1,6', /cv\.width = 64; cv\.height = 256/.test(tr) && /Math\.exp\(-x \* x/.test(tr) && /perPixel \* pixel\) \* 1\.6/.test(tr));
+  ok('bocca: lampo di 70 ms, più grande, e soffio di fumo chiaro alla canna', /lampoFino = ultimoTempo \+ 0\.07/.test(sc) && /lampoFisso/.test(sc) && /effetti\.fumo\.lancia\(M\.x, M\.y, M\.z[^\n]*effetti\.COL\.fumoChiaro/.test(sc));
+  // regola dura: nessuna condensa nuova. Le chiamate a condensa() sono quelle del 16/12 (ali dei nemici in virata forte, ali del giocatore)
+  // e nessuno stile bianco e largo che non sia steso sull'acqua
+  const chiamate = [];
+  const cerca = d => { for (const f of fs.readdirSync(path.join(PAC, d), { withFileTypes: true })) { const q = path.join(d, f.name); if (f.isDirectory()) cerca(q); else if (/\.js$/.test(f.name)) chiamate.push([q, (leggi(q).match(/\b(?:eff|effetti)\.condensa\(/g) || []).length]); } };
+  cerca('src');
+  const tot = chiamate.reduce((a, [, n]) => a + n, 0);
+  ok('scie bianche: nessuna chiamata a condensa() in più (3: due ali dei nemici, una del giocatore)', tot <= 3, chiamate.filter(([, n]) => n).map(([f, n]) => `${f} ${n}`).join(', '));
+  const larghi = [...ef.matchAll(/^\s+(\w+): \{ r0: [\d.]+, r1: ([\d.]+),[^\n]*da: COL\.condensa[^\n]*$/gm)].filter(m => !/piatto: true/.test(m[0]) && +m[2] > 3).map(m => m[1]);
+  ok('scie bianche: nessuno stile bianco largo (> 3 m) che non sia steso sull\'acqua', larghi.length === 0, larghi.join(', '));
+} catch (e) { ok('blocco 10b: effetti a strati' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
