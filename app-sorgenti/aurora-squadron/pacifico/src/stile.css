@@ -1412,3 +1412,13 @@ body.taglio #taglio{opacity:1}
 body.consiglio-acceso #ruota{opacity:0;pointer-events:none}
 
 /* (16/12) SKIP del trailer d'apertura: un pulsante vero e subito visibile, anche su telefono */
+/* (18/12, collaudo iPhone di lato) i pulsanti dei fogli SURVIVAL e EARN YOUR WINGS restano sempre in vista in fondo alla piastra
+   (il resto scorre sotto di loro): prima START finiva sotto il bordo e bisognava scorrere per trovarlo. */
+.scuola .scelte{position:sticky;bottom:-18px;z-index:2;margin:14px -18px -18px;padding:12px 18px 18px;
+  background:linear-gradient(rgba(10,16,19,0),rgba(10,16,19,.96) 26%)}
+@media (orientation:landscape) and (max-height:500px){
+  .scuola-testo{font-size:12px;line-height:1.45;margin-bottom:8px}
+  .scuola .p-numeri>div{padding:6px 9px;gap:4px}.scuola .p-numeri dd{font-size:18px}
+  .scuola .scelte{margin-top:8px;padding:8px 18px 14px}
+  .scuola .scelte .m-btn{min-height:38px}
+}

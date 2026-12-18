@@ -543,6 +543,15 @@ try {
   const cg = /function creaGancio\(clone, gambe\) \{([\s\S]*?)\n\}\n/.exec(car);
   ok('creaGancio prende il perno da puntoAttaccoGancio (vertici del modello), non dal fondo della scatola', !!cg && /puntoAttaccoGancio\(/.test(cg[1]) && /if \(perno\) g\.position\.set\(perno\[0\], perno\[1\], perno\[2\]\)/.test(cg[1]) && !/^\s*g\.position\.set\(0, b\.min\.y/m.test(cg[1]), cg ? '' : 'creaGancio non trovata');
 } catch (e) { ok('blocco 25: gancio d\'arresto attaccato alla coda' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+// 26. FOGLI SURVIVAL / EARN YOUR WINGS SU IPHONE DI LATO (18/12, collaudo: «il foglio SURVIVAL è tagliato e START finisce sotto il bordo»):
+//     i pulsanti del foglio restano in vista in fondo alla piastra (position:sticky) e il testo si stringe sotto i 500 px di altezza.
+//     Prova nel browser: strumenti/prova-fogli-schermo-browser.mjs (iPhone, iPad, PC; START visibile senza scorrere).
+try {
+  const css = leggi('src/stile.css');
+  ok('fogli SURVIVAL/scuola: i pulsanti (.scelte) sono sticky in fondo alla piastra', /\.scuola \.scelte\{[^}]*position:sticky;[^}]*bottom:/.test(css));
+  ok('fogli SURVIVAL/scuola: di lato il testo e i numeri si stringono (max-height:500px)', /@media \(orientation:landscape\) and \(max-height:500px\)\{\s*\.scuola-testo\{[^}]*font-size:12px/.test(css));
+  ok('prova-fogli-schermo-browser: esiste e controlla START senza scorrere', /senza scorrere/.test(leggi('strumenti/prova-fogli-schermo-browser.mjs')) && /#surv-via/.test(leggi('strumenti/prova-fogli-schermo-browser.mjs')));
+} catch (e) { ok('blocco 26: fogli su iPhone di lato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
