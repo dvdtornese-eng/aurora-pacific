@@ -39,6 +39,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-flotta.mjs` — Prova da riga di comando della difesa della flotta (regole 42): aerosiluranti B5N, G3M in formazione sulla por
 - `prova-foto-browser.mjs` — Prova nel browser della modalità foto e della kill cam della portaerei (16/12). Foto in $FOTO (di base /tmp/fo
 - `prova-fx.mjs` — Aurora Pacific — prova di Effekseer nel gioco (grafica/fx/, 12/12, piano grande W4a).
+- `prova-gancio-browser.mjs` — Prova nel browser (18/12, collaudo): il gancio d'arresto col carrello fuori deve stare attaccato alla coda (≤ 0,3 m dalla carlinga) in tutti gli aerei; oggi TBF e SBD lo hanno staccato (0,9 m). Lenta, a mano.
 - `prova-gregari-browser.mjs` — Prova nel browser dei gregari (B2 del piano master, regole 28): il pulsante degli ordini, la radio e le foto.
 - `prova-gregari.mjs` — Prova dei gregari (B2, regole 28), senza browser: `node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-
 - `prova-hangar-browser.mjs` — Prova nel browser dell'hangar (regole 35): il foglio LOADOUT (armi, nastro, pilota) dall'hangar e dal briefing

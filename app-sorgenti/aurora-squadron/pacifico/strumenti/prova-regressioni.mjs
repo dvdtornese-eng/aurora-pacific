@@ -462,5 +462,16 @@ try {
   ok('scie bianche: nessuno stile bianco largo (> 3 m) che non sia steso sull\'acqua', larghi.length === 0, larghi.join(', '));
 } catch (e) { ok('blocco 10b: effetti a strati' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 22. CAMERA DOPO UN SALTO (18/12, collaudo di Guardia, Survival: «dopo la rinascita la camera attraversa il mare e per qualche fotogramma
+//     l'aereo non si vede»): quando il punto voluto della camera da dietro salta di più di 60 m (rinascita, cambio di visuale) il codice azzera
+//     `cam.prec` ma NON la posizione `cam.pos`: la molla di `insegui` la porta al nuovo punto in una ventina di fotogrammi, sopra il mare, con
+//     l'aereo fuori quadro o enorme. Il commento sopra dice «si riparte da fermi»: qui il controllo che anche `cam.pos` (o `cam.pronta = false`)
+//     venga rimessa nel ramo del salto. Visto nelle foto del collaudo (rinascita in Survival, 16 fotogrammi); controllo sul codice.
+try {
+  const sc = leggi('src/scena.js');
+  const m = sc.match(/if \(cam\.fot !== fotogramma - 1 \|\| cam\.prec\.distanceToSquared\(voluta\) > 3600\) \{([^}]*)\}/);
+  ok('camera dietro: dopo un salto > 60 m anche la posizione della camera salta (non attraversa il mare)', !!m && /cam\.pos\.copy\(|cam\.pronta = false/.test(m[1]), m ? m[1].trim() : 'riga del salto non trovata');
+} catch (e) { ok('blocco 22: camera dopo un salto' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
