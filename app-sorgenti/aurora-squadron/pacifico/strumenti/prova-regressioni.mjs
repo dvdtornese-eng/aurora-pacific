@@ -39,17 +39,35 @@ try {
   ok('mare: strisce di schiuma solo in vera tempesta', !!m && +m[1] >= 0.6, m ? `da ${m[1]}` : 'riga non trovata');
 } catch (e) { ok('blocco 3: mare' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 4. TRAILER (17/12: «aerei americani che sparano ad altri americani»): il trailer gira sempre col P-51D e gli Zero; con un aereo
-//    giapponese in carriera i nemici si vestivano da americani. La copia della partita del trailer forza `aereo: 'p51'`.
+// 4. TRAILER (17/12: «aerei americani che sparano ad altri americani»; «voglio quelli blu delle portaerei»; 18/12: «modelli a forma di lego
+//    orribile»): il trailer gira sempre col Corsair F4U blu (il modello di Meshy di Davide, già nel gioco: mai il P-51D, mai un aereo
+//    costruito in codice come l'F6F) e gli Zero; con un aereo giapponese in carriera i nemici si vestivano da americani. La copia della
+//    partita del trailer forza `aereo: AEREO_TRAILER` ('f4u').
 try {
   const src = leggi('src/apertura/apertura.js');
-  ok('trailer: la partita delle riprese forza l\'aereo del trailer (Hellcat, mai il P-51D: 17/12)', /AEREO_TRAILER\s*=\s*'f6f'/.test(src) && /partitaTrailer\s*=\s*\(\)\s*=>\s*Object\.create\(partita\(\),\s*\{\s*aereo:\s*\{\s*value:\s*AEREO_TRAILER/.test(src));
+  ok('trailer: la partita delle riprese forza l\'aereo del trailer (Corsair blu, mai il P-51D: 17/12)', /AEREO_TRAILER\s*=\s*'f4u'/.test(src) && /partitaTrailer\s*=\s*\(\)\s*=>\s*Object\.create\(partita\(\),\s*\{\s*aereo:\s*\{\s*value:\s*AEREO_TRAILER/.test(src));
   const mn = leggi('src/main.js');
-  ok('trailer: la scena parte con l\'Hellcat e main.js non rimette il P-51D (trailer, filmati)', /creaScena\([^\n]*conTrailer \? 'f6f'/.test(mn) && /trailer \? 'f6f'/.test(mn) && /giapponese\(ae\) \? ae : 'f6f'/.test(mn));
+  // (18/12) nei filmati d'operazione del 16/12 non c'è ancora il lato giapponese (`giapponese(ae) ? ae : 'f4u'`): l'aereo dei filmati è uno solo, il Corsair
+  ok('trailer: la scena parte col Corsair e main.js non rimette né il P-51D né l\'F6F (trailer, filmati)', /creaScena\([^\n]*conTrailer \? 'f4u'/.test(mn) && /trailer \? 'f4u'/.test(mn) && /creaFilmati\([^\n]*cambiaAereo\('f4u'\)/.test(mn) && !/cambiaAereo\('(p51|f6f)'\)/.test(mn));
   const cp = leggi('src/apertura/copione.js') + leggi('src/apertura/filmati-dati.js');
-  ok('trailer e filmati: nessun P-51 nel copione (modello: \'p51\')', !/modello:\s*'p51'/.test(cp));
+  ok('trailer e filmati: nessun P-51 nel copione (modello: \'p51\')', !/modello:\s*'p51'/.test(cp) && !/modello:\s*'f6f'/.test(cp) && /modello:\s*'f4u'/.test(cp));
   ok('trailer: caricamento e trailer usano partitaTrailer', (src.match(/regia\.avvia\(partitaTrailer\(\)\)/g) || []).length >= 2);
 } catch (e) { ok('blocco 4: trailer' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 4b. (18/12) NESSUN AEREO COSTRUITO IN CODICE NEL TRAILER. Davide ha ritirato l'F6F Hellcat («modelli a forma di lego orribile») e vuole solo
+//     i suoi modelli di Meshy: nel trailer, nei filmati e nelle righe di main.js che li scelgono non c'è più «f6f» né «Hellcat», non c'è un
+//     file f6f accanto al trailer (cabina, strumenti di cabina) e la cabina del trailer è quella del Corsair (f4u).
+try {
+  const { readdirSync, statSync, existsSync } = fs;
+  const tutti = d => readdirSync(path.join(PAC, d)).flatMap(n => (statSync(path.join(PAC, d, n)).isDirectory() ? tutti(`${d}/${n}`) : [`${d}/${n}`]));
+  const apertura = tutti('src/apertura');
+  const nomi = [...apertura, ...tutti('strumenti/cabine')].filter(f => /f6f/i.test(f));
+  const testo = apertura.filter(f => /\.(js|json|css|html|mjs)$/.test(f)).filter(f => /\b(f6f|hellcat)\b/i.test(leggi(f)));
+  const mn = leggi('src/main.js').split('\n').map((r, i) => [i + 1, r]).filter(([, r]) => /\b(f6f|hellcat)\b/i.test(r) && /trailer|filmat|apertura|cambiaAereo|creaScena/i.test(r));
+  ok('trailer: nessun F6F costruito in codice (né file, né riga in src/apertura o nelle righe di main.js per trailer e filmati)', !nomi.length && !testo.length && !mn.length,
+    [...nomi, ...testo, ...mn.map(([n]) => `main.js:${n}`)].join(' '));
+  ok('trailer: la cabina del trailer è quella del Corsair (apertura/cabina-f4u.webp, strumenti vivi)', existsSync(path.join(PAC, 'src/apertura/cabina-f4u.webp')) && /CABINA_TRAILER\s*=\s*\{\s*f4u:/.test(leggi('src/apertura/strumenti.js')) && /\n  f4u: \{\n\s+quadranti:/.test(leggi('src/apertura/strumenti.js')));
+} catch (e) { ok('blocco 4b: nessun aereo costruito in codice nel trailer' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 5. KILL CAM (17/12: «la telecamera trema, si blocca, va in glitch»): al rallentatore la camera deve guardare il bersaglio dove lo si
 //    DISEGNA (interpolato tra due passi), non la posizione dell'ultimo passo. Si prova il modulo vero con una scena finta.
@@ -188,7 +206,7 @@ try {
   const { TRAILER } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
   const { nomeModelloAttore } = await import(new URL('../src/apertura/modello-attore.js', import.meta.url).href);
   const { vitaPosa } = await import(new URL('../src/apertura/vita.js', import.meta.url).href);
-  const GIAP = new Set(['zero', 'b5n', 'd3a', 'g3m', 'jfight']), USA_ = new Set(['f6f']);   // amici del trailer: solo l'Hellcat (17/12: né P-51D né Corsair)
+  const GIAP = new Set(['zero', 'b5n', 'd3a', 'g3m', 'jfight']), USA_ = new Set(['f4u']);   // amici del trailer: solo il Corsair blu (17/12: non il P-51D; 18/12: non l'F6F costruito in codice)
   let nemici = 0, storti = [];
   for (const q of TRAILER.inquadrature) for (const [nome, d] of Object.entries(q.attori || {})) {
     const m = nomeModelloAttore(d);
@@ -210,6 +228,17 @@ try {
   ok(`vita in volo: rollio fino a ${rolMax.toFixed(1)}°, beccheggio ${becMax.toFixed(1)}°`, rolMax >= 4 && becMax >= 1.5);
   ok(`vita in volo: mai scossette (rollio ${velMax.toFixed(1)}°/s ≤ 14)`, velMax <= 14);
 } catch (e) { ok('blocco 12: nemici del trailer e pilota fermo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 12b. (18/12) TRAILER E PORTAEREI (Davide/mondo 3D: con la portaerei d'epoca «il fumaiolo a sinistra può finire davanti alla camera»):
+//      la regia del trailer gira a vuoto su cinque schermi (Mac, iPhone di lato e dritto, iPad di lato e in piedi) contro lo scafo vero
+//      dei .glb (strumenti/prova-inquadrature-nave.mjs): la camera non attraversa la nave né ha parti alte nel terzo centrale entro 30 m,
+//      l'isola e il fumaiolo non restano tagliati dal bordo del quadro per più di mezzo secondo (sul telefono dritto compariva il fumaiolo
+//      a sinistra), la portaerei sta intera nel quadro per tutto il colpo, e niente bombe né razzi sotto gli aerei del trailer (carichi = Marte)
+try {
+  const { controlla } = await import(path.join(PAC, 'strumenti/prova-inquadrature-nave.mjs'));
+  const r = await controlla({ semi: [1] });
+  ok('trailer: camera fuori dalla portaerei, fumaiolo e isola non tagliati dal quadro, nave intera nel colpo, niente carichi sotto gli aerei', r.difetti.length === 0, r.difetti[0] || '');
+} catch (e) { ok('blocco 12b: camere del trailer e portaerei' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 6. NAVI (17/12: «alcune navi si intersecavano e andavano insieme»): una nave ferita restava indietro e attraversava quelle dietro.
 //    Dopo ogni passo gli scafi restano a più di 20 m (sim/navi.js, separaNavi); prova rapida nei casi con feriti e formazione stretta.
