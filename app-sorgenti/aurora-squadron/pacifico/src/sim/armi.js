@@ -235,11 +235,14 @@ function esplodi(s, x, y, z, R, danno) {
     const d = Math.sqrt(dl * dl + dw * dw + dy * dy), q = dl === 0 && dw === 0 && y < 40 ? danno : cala(d, R, danno);   // sullo scafo: danno pieno
     if (q <= 0) continue;
     n.danni += 2; danneggia(n, q); r.nave = true;
+    n.colpiPeso = (n.colpiPeso || 0) + q; n.colpiLungo = (n.colpiLungo || 0) + q * clampLungo(lungo / L);   // dove sono arrivati i colpi sullo scafo (-1 poppa … +1 prua): solo la grafica lo legge
     s.eventi.push('centro');
     if (n.salute <= 0) affonda(s, n);
   }
   return r;
 }
+
+const clampLungo = x => x < -1 ? -1 : x > 1 ? 1 : x;
 
 // per l'impronta: solo dopo il primo uso
 export function improntaArmi(s, v) {

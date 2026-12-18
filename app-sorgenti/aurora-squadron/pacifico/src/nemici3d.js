@@ -399,8 +399,11 @@ function geometriaBruciatura() {
 const smussa = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 // (16/12) quanto si inclina una nave che affonda: [rollio, beccheggio] in radianti. Metà vanno giù di poppa (la prua si
 // alza), le altre di prua; ognuna si corica su un lato. Il rollio accelera: i primi 10 s piano, poi si corica in fretta
-function inclina(k, giu) {
-  const lato = k % 2 ? 1 : -1, alza = k % 3 === 0 ? -1 : 1, grande = k % 5 === 0 ? 0.8 : 1;
+// (p = dove sono arrivati i colpi sullo scafo, -1 poppa … +1 prua; sopra ±0,25 decide lui: colpita a prua affonda di prua, a poppa di poppa)
+const puntoColpi = n => n.colpiPeso > 0 ? n.colpiLungo / n.colpiPeso : 0;
+const latoGiu = k => k % 2 ? -1 : 1;   // il fianco (x locale) che va sotto quando la nave si corica: inclina() ruota di lato·rollio attorno all'asse lungo
+function inclina(k, giu, p = 0) {
+  const lato = k % 2 ? 1 : -1, alza = p > 0.25 ? -1 : p < -0.25 ? 1 : k % 3 === 0 ? -1 : 1, grande = k % 5 === 0 ? 0.8 : 1;
   return [lato * 1.05 * grande * smussa(giu / 38) * (0.4 + 0.6 * smussa(giu / 14)), alza * 0.42 * grande * smussa((giu - 3) / 30)];
 }
 // (16/12) un bersaglio a terra che salta (aereo parcheggiato, mezzo, contraerea): la prima volta scoppio con detriti, poi un
@@ -596,6 +599,22 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // dove cade un colpo sullo scafo: un raggio contro il modello della nave (una volta sola per foro, poi si ricorda). Il foro
   // sta ATTACCATO alla lamiera, con la sua normale; se il raggio non trova niente (nessun modello vero) il foro non si disegna
   const raggio = new THREE.Raycaster(), matRaggio = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), ricordaFori = new Map(), puntaR = new THREE.Vector3(), dirR = new THREE.Vector3();
+  // la quota del ponte scoperto del modello vero (il piano orizzontale più basso lungo la mezzeria: sotto cannoni, torri e sovrastrutture),
+  // cercata con un raggio una volta sola per modello (la portaerei colpita ci mette gli incendi, gli aerei che scivolano in mare)
+  const ponteDelModello = new Map();
+  const trovaPonte = (nm, geo, T) => {
+    if (ponteDelModello.has(nm)) return ponteDelModello.get(nm);
+    const malla = new THREE.Mesh(geo, matRaggio), q = [];
+    for (let i = 0; i < 16; i++) {
+      raggio.set(puntaR.set(((i % 3) - 1) * 1.2, 80, (i / 15 - 0.5) * 0.8 * T.lungo), dirR.set(0, -1, 0));
+      const h = raggio.intersectObject(malla, false)[0];
+      if (h && h.face && h.face.normal.y > 0.85) q.push(h.point.y);
+    }
+    q.sort((a, b) => a - b);
+    const y = q.length ? q[Math.floor(q.length * 0.3)] : null;   // il 30º percentile
+    ponteDelModello.set(nm, y);
+    return y;
+  };
   const postoForo = (nm, geo, k, j, T, W) => {
     const chiave = nm + ':' + k + ':' + j;
     if (ricordaFori.has(chiave)) return ricordaFori.get(chiave);
@@ -617,6 +636,81 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   const mLoc = new THREE.Object3D(), qLoc = new THREE.Quaternion(), zLoc = new THREE.Vector3(0, 0, 1), mFor = new THREE.Matrix4(), PONTE = [22, 10, 7, 8];   // quota del ponte per tipo di nave
   const caso01 = (a, b) => { const q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q); };
   const gente = [];   // { x, z, vx, vz, da (passo), raft, fase }
+  // (16/12, rientra 18/12) la portaerei nemica colpita, come a Midway: l'hangar brucia, scoppiano i depositi (a soglie di danno), il ponte
+  // di volo prende fuoco dove sono arrivati i colpi e gli aerei in fiamme scivolano in mare dal bordo. Solo grafica e solo modelli veri:
+  // le lamiere del ponte piegato (scatole nel codice) NON sono tornate, aspettano un modello Meshy. caduti: aerei che cadono
+  const caduti = [];
+  const clampU = u => u < -0.45 ? -0.45 : u > 0.45 ? 0.45 : u;
+  // (16/12) gli aerei che scivolano in mare sono i modelli veri degli aerei parcheggiati (stessa geometria già caricata in `flotta`,
+  // un gruppo di istanze per modello, 14 al massimo); se il file non è ancora arrivato si vede solo il fuoco
+  const cadIm = new Map(), CAD_MAX = 14;
+  const nomeCaduto = (n, k) => americano(n.squadra) ? ['sbd', 'f4u', 'tbf'][k % 3] : ['zero', 'b5n', 'zero'][k % 3];
+  function cadPool(nome) {
+    let im = cadIm.get(nome);
+    if (!im && flotta[nome]) { im = istanze(scena, flotta[nome], CAD_MAX, matDi(flotta[nome])); im.count = 0; im.castShadow = false; im.userData.caduti = true; cadIm.set(nome, im); }
+    return im;
+  }
+  function portaereiColpita(n, k, T, W, dm, dt, tempo, fumaOra, quotaP) {
+    if (!n.vfxC) n.vfxC = { soglia: 0, prossimo: 0, prossimoH: 0, chiH: [{}, {}], chiP: [{}, {}, {}, {}] };
+    const V = n.vfxC, nave = d.matrix;   // la posa della nave (d è già aggiornato)
+    const mondo = (lx, ly, lz) => v.set(lx, ly, lz).applyMatrix4(nave);
+    // scoppi alle soglie: 35%, 60%, 85% di danno: il deposito dell'hangar, poi quello dei siluri, poi i serbatoi
+    const soglie = [0.35, 0.6, 0.85];
+    while (V.soglia < 3 && dm > soglie[V.soglia]) {
+      const u = (V.soglia - 1) * 0.28 * T.lungo, g = 1.8 + V.soglia * 0.5;
+      mondo((Math.random() - 0.5) * W * 0.5, quotaP + 2, u);
+      eff.esplodi(v.x, v.y, v.z, g, false); eff.colonna(v.x + (Math.random() - 0.5) * 30, v.z + (Math.random() - 0.5) * 30, 0.6);
+      for (let j = 0; j < 5; j++) eff.rogo(v.x + (Math.random() - 0.5) * 12, v.y, v.z + (Math.random() - 0.5) * 12, 2);
+      V.soglia++;
+    }
+    // l'hangar: due nastri di fumo nero larghi sul ponte, a metà nave, con vampate
+    if (dm > 0.2 && fumaOra) for (let j = 0; j < 2; j++) {
+      mondo((j - 0.5) * W * 0.4, quotaP + 1, (j ? 0.1 : -0.15) * T.lungo);
+      eff.fumata(v.x, v.y + 6, v.z, V.chiH[j], 2.2 + 2 * dm, 1);
+      if (Math.random() < 0.4) eff.rogo(v.x, v.y, v.z, 1.6 + dm);
+    }
+    // incendi sul ponte di volo: più danno, più fuochi, e si addensano dove sono arrivati i colpi (prua o poppa)
+    if (dm > 0.1) {
+      const p = puntoColpi(n), quanti = Math.min(9, 2 + Math.floor(dm * 10));
+      for (let j = 0; j < quanti; j++) {
+        const u = clampU(p * 0.32 + (caso01(k + 31, j) - 0.5) * (0.5 + dm * 0.4)), lat = (caso01(k + 37, j) - 0.5) * W * 0.8;
+        mondo(lat, quotaP + 1.2, u * T.lungo);
+        if (Math.random() < 0.6) eff.rogo(v.x, v.y + Math.random() * 2, v.z, 0.9 + dm * 1.4, true);
+        if (j < 4 && fumaOra) eff.fumata(v.x, v.y + 3, v.z, V.chiP[j], 1.2 + 1.6 * dm, 1);
+      }
+    }
+    // il carburante nell'hangar: dal 40% di danno, ogni 3-7 s un lampo di benzina che esplode dentro lo scafo (scoppio basso e vampata dai fianchi)
+    if (dm > 0.4 && tempo >= V.prossimoH) {
+      V.prossimoH = tempo + 3 + Math.random() * 4 * (1.2 - dm);
+      const lat = (Math.random() < 0.5 ? -1 : 1) * W * 0.45, u = -0.12 + (Math.random() - 0.5) * 0.3;
+      mondo(lat, quotaP - 4, u * T.lungo);
+      eff.esplodi(v.x, v.y, v.z, 0.9 + dm, false);
+      for (let j = 0; j < 4; j++) eff.rogo(v.x + (Math.random() - 0.5) * 8, v.y + 2 + j, v.z + (Math.random() - 0.5) * 8, 1.8, true);
+    }
+    // aerei in fiamme che scivolano in mare: dal danno 25%, ogni 3-8 s (più spesso con più danno), dal bordo del fianco che va sotto
+    if (dm > 0.25 && tempo >= V.prossimo && caduti.length < 8) {
+      V.prossimo = tempo + (3 + Math.random() * 5) * (1.3 - dm);
+      const lato = latoGiu(k);
+      mondo(lato * W * 0.48, quotaP + 1.5, (Math.random() - 0.5) * 0.5 * T.lungo);
+      const lx = v.x, ly = v.y, lz = v.z; v.set(lato, 0, 0).transformDirection(nave);
+      caduti.push({ x: lx, y: ly, z: lz, vx: v.x * 5, vy: 0, vz: v.z * 5, rot: Math.atan2(v.x, v.z), chi: {}, t: 0, nome: nomeCaduto(n, caduti.length + k) });
+    }
+  }
+
+  // la portaerei che affonda: man mano che si corica gli aerei del ponte scivolano in mare dal fianco che va giù, uno dopo l'altro,
+  // sempre più in fretta (poi la nave li segue). La posa è quella già composta in d (con rollio e beccheggio)
+  function aereiScivolano(n, k, T, W, giu, quotaP) {
+    if (!n.vfxC) n.vfxC = { soglia: 3, prossimo: 0, prossimoH: 0, chiH: [{}, {}], chiP: [{}, {}, {}, {}] };
+    const V = n.vfxC;
+    if (giu < 1.5 || giu > 34 || giu < V.prossimo || caduti.length >= 14) return;
+    V.prossimo = giu + 0.5 + Math.random() * 1.1;
+    const lato = latoGiu(k), nave = d.matrix;
+    v.set(lato * W * 0.46, quotaP + 1.5, (Math.random() - 0.5) * 0.8 * T.lungo).applyMatrix4(nave);
+    const px = v.x, py = v.y, pz = v.z; v.set(lato, 0, 0).transformDirection(nave);
+    const f = 3 + Math.min(9, giu * 0.5);
+    caduti.push({ x: px, y: Math.max(py, 2), z: pz, vx: v.x * f, vy: 0, vz: v.z * f, rot: Math.atan2(v.x, v.z), chi: {}, t: 0, nome: nomeCaduto(n, caduti.length + k) });
+  }
+
   const COL_ZATTERA = new THREE.Color(0xe8741c), COL_MARINAIO = new THREE.Color(0x1d1a17), COL_GIUBBOTTO = new THREE.Color(0xf2d24a);
   const olio = [];   // { x, z, da (passo), r (raggio finale m) }
   const VITA_OLIO = 150;
@@ -628,7 +722,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     // il deposito munizioni: un primo scoppio a centro nave e, se grande, un secondo più forte a distanza di qualche secondo
     if (!V.scoppio && giu > 0.4) {
       V.scoppio = 1;
-      eff.esplodi(x, 8, z, g, false); eff.colonna(x, z, g * 0.7);
+      const u0 = puntoColpi(n) * lungo * 0.3, ux = x + n.fx * u0, uz = z + n.fz * u0;   // dal lato dove sono arrivati i colpi
+      eff.esplodi(ux, 8, uz, g, false); eff.colonna(ux, uz, g * 0.7);
       for (let j = 0; j < 5; j++) eff.rogo(x + n.fx * (Math.random() - 0.5) * lungo * 0.6, 8, z + n.fz * (Math.random() - 0.5) * lungo * 0.6, 1.8, true);
     }
     if (!V.secondo && giu > (grande ? 3.2 : 2.4)) {
@@ -1169,13 +1264,14 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       d.rotateX(0.004 * onda * Math.sin(tempo * 1.0 + fase * 0.6));    // beccheggio
       // (16/12) sbandamento: si piega sul fianco sempre più in fretta e una delle due estremità si alza (prua o poppa,
       // a seconda della nave) mentre scende
-      if (!n.vivo) { const [rol, bec] = inclina(k, giu); d.rotateZ(rol); d.rotateX(bec); }
+      if (!n.vivo) { const [rol, bec] = inclina(k, giu, puntoColpi(n)); d.rotateZ(rol); d.rotateX(bec); }
       else if (n.danni > 2) {   // (16/12) la nave danneggiata si piega piano da un lato (fino a ~8°) e appoppa un poco
         const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
         d.rotateZ((k % 2 ? 1 : -1) * 0.14 * smussa((dm - 0.2) / 0.8)); d.rotateX(0.03 * smussa((dm - 0.3) / 0.7));
       }
       d.updateMatrix();
       if (im) im.setMatrixAt(i, d.matrix); else eroe.disegna(d.matrix, dt, eff, fumaOra);
+      if (!n.vivo && n.tipo === 0 && im) aereiScivolano(n, k, T, LARGO_NAVE[0] / 2, giu, vera && vera.geometry ? (trovaPonte(nm, vera.geometry, T) ?? PONTE[0]) : PONTE[0]);
       // (16/12) danni progressivi: un foro annerito per ogni colpo (a turno sul fianco e sul ponte) e, dal secondo colpo, incendi
       // fissi sul ponte con un nastro di fumo continuo ciascuno; più si è danneggiata, più fuma e scura
       if (n.vivo && n.danni > 0 && im && dxn * dxn + dzn * dzn < 2500 * 2500) {
@@ -1189,6 +1285,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
           mLoc.scale.set(r * (0.8 + caso01(k, j + 21) * 0.6), r, r); mLoc.updateMatrix();
           foriNave.setMatrixAt(nfori++, mFor.multiplyMatrices(d.matrix, mLoc.matrix));
         }
+        if (n.tipo === 0) portaereiColpita(n, k, T, W, dm, dt, tempo, fumaOra, vera ? (trovaPonte(nm, vera.geometry, T) ?? PONTE[0]) : PONTE[0]);
         const nf = Math.min(3, Math.ceil(n.danni / 3));
         if (!n.fuochiD) n.fuochiD = [{}, {}, {}];
         if (n.danni >= 2 && fumaOra) for (let j = 0; j < nf; j++) {
@@ -1285,6 +1382,19 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     // naufraghi: alla deriva e dondolano; spariscono dopo 220 s
     let ng = 0;
+    const nCad = new Map();
+    for (let q = caduti.length - 1; q >= 0; q--) {
+      const a = caduti[q]; a.t += dt; a.vy -= 9.8 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; a.vx *= 1 + 0.5 * dt; a.vz *= 1 + 0.5 * dt;
+      if (fumaOra) { eff.fumata(a.x, a.y + 1, a.z, a.chi, 1.6, 1); if (Math.random() < 0.5) eff.rogo(a.x, a.y, a.z, 0.8); }
+      if (a.y <= 0.3) { eff.tuffo(a.x, a.z, 1.2, a.vx, a.vz); caduti.splice(q, 1); continue; }
+      const imc = cadPool(a.nome), j = imc ? (nCad.get(imc) || 0) : 0;
+      if (imc && j < CAD_MAX) {
+        // il modello vero, bruciato (scuro come i relitti), che cade girando su se stesso
+        d.position.set(a.x, a.y, a.z); d.rotation.set(a.t * 0.8, a.rot, a.t * 0.5); d.scale.setScalar(1); d.updateMatrix();
+        imc.setMatrixAt(j, d.matrix); imc.setColorAt(j, SCURO); nCad.set(imc, j + 1);
+      }
+      for (let f = 0; f < 3; f++) eff.rogo(a.x + (Math.random() - 0.5) * 8, a.y + 1, a.z + (Math.random() - 0.5) * 8, 1.5);   // l'aereo brucia tutto
+    }
     for (let q = gente.length - 1; q >= 0; q--) {
       const o = gente[q], et = (s.passo - o.da) / 60;
       if (et < 0 || et > 220) { gente.splice(q, 1); continue; }
@@ -1293,6 +1403,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       d.scale.set(dim, o.raft ? 1.1 : 0.6, o.raft ? 2.4 : dim); d.updateMatrix();
       naufraghi.setMatrixAt(ng, d.matrix); naufraghi.setColorAt(ng++, o.raft ? COL_ZATTERA : o.gil ? COL_GIUBBOTTO : COL_MARINAIO);
     }
+    for (const im of cadIm.values()) { const c = nCad.get(im) || 0; im.count = c; im.visible = c > 0; if (c) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } }
     naufraghi.count = ng; naufraghi.instanceMatrix.needsUpdate = true; if (naufraghi.instanceColor) naufraghi.instanceColor.needsUpdate = true;
     foriNave.count = nfori; foriNave.visible = nfori > 0; foriNave.instanceMatrix.needsUpdate = true;
     chiazze.count = nolio; chiazze.visible = nolio > 0; chiazze.instanceMatrix.needsUpdate = true;
