@@ -215,6 +215,9 @@ export default {
   'Deck shot cams': "Riprese dal ponte",
   'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "una breve ripresa da film dal ponte al lancio della catapulta e quando il gancio prende il cavo, poi si torna alla tua vista; un tocco o Invio la salta",
     'slow motion when you shoot down or sink something; tap or Enter skips it': 'rallentatore quando abbatti o affondi qualcosa; tocca o premi Enter per saltarla',
+  // le riprese dal ponte della portaerei
+  'Deck shot cams': "Riprese dal ponte",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "una breve ripresa da film dal ponte al lancio della catapulta e quando il gancio prende il cavo, poi si torna alla tua vista; un tocco o Invio la salta",
   'On': 'Accesa',
   'Operation films': 'Filmati operazione',
   'a short film before the first mission of each operation; tap or Enter skips it': 'un breve filmato prima della prima missione di ogni operazione; tocca o premi Enter per saltarlo',

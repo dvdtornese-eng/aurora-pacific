@@ -20,6 +20,7 @@ import { creaRadio } from './radio.js';
 import { applicaLato } from './missioni-lato.js';
 import { giapponese, veste } from './lato.js';
 import { creaKillCam } from './killcam.js';
+import { creaCineLancio } from './cine-lancio.js';
 import { creaReplayCam } from './replay-cam.js';
 import * as preferiti from './preferiti.js';
 import { creaFoto } from './foto.js';
@@ -401,6 +402,17 @@ const killcam = creaKillCam({ scena, radice: $('killcam'), testo: $('kc-testo') 
   // un tocco o Invio la salta (anche col puntatore bloccato); Esc e la pausa la chiudono già da sé (mostra)
   window.addEventListener('pointerdown', () => { if (killcam.attiva()) { killcam.ferma(); document.body.classList.remove('killcam'); } }, true);
   window.addEventListener('keydown', e => { if (killcam.attiva() && (e.code === 'Enter' || e.code === 'NumpadEnter')) { killcam.ferma(); document.body.classList.remove('killcam'); } }, true);
+}
+// le riprese dal ponte della portaerei (cine-lancio.js): all'ultimo richiamo del conto della catapulta e quando il gancio prende il cavo;
+// si spengono dalle opzioni (o col «movimento ridotto» del sistema); un tocco nuovo o Invio le saltano
+const cineLancio = creaCineLancio({ scena });
+{
+  const sel = $('o-cinelancio'), si = pref.cinelancio !== 'no';
+  sel.value = si ? 'si' : 'no'; cineLancio.abilita(si);
+  sel.addEventListener('change', e => { cineLancio.abilita(e.target.value === 'si'); scriviPref({ ...leggiPref(), cinelancio: e.target.value }); });
+  // un tocco nuovo o Invio saltano la ripresa (il turbo già premuto non conta: è un tocco cominciato prima)
+  window.addEventListener('pointerdown', () => { if (cineLancio.attiva()) cineLancio.ferma(); }, true);
+  window.addEventListener('keydown', e => { if (cineLancio.attiva() && (e.code === 'Enter' || e.code === 'NumpadEnter')) cineLancio.ferma(); }, true);
 }
 const replayCam = creaReplayCam({ scena, barra: $('replay-barra'), tieni: () => {
   const r = replaySorgente; if (!r) return 'NO DATA';
@@ -947,6 +959,7 @@ function mostra(m) {
   const inVolo = m === 'volo';
   replayCam.mostra(inVolo && !!rivedendo);
   if (!inVolo && killcam.attiva()) { killcam.ferma(); document.body.classList.remove('killcam'); }
+  if (!inVolo && cineLancio.attiva()) cineLancio.ferma();
   if (inVolo) { fpsConta = 0; fpsTempo = 0; fpsAttesa = 3; }   // la misura dei fotogrammi riparte dopo il via
   $('schermo').hidden = inVolo;
   // (2/12) fuori dal volo l'HUD non si vede: in pausa e a fine volo la camera è quella della vetrina (scena.vetrina) e
@@ -1608,6 +1621,7 @@ function ciclo(ora) {
       accumulo = 0; copiaPrima(); comandi.stato.manovra = false; comandi.stato.carrello = false; comandi.stato.ordini = false; comandi.stato.armi = 0;
     } else {
       if (montaggio && montaggioSalta()) { copiaPrima(); } else {
+      if (cineLancio.attiva()) cineLancio.passo(partita, tempo);
       kcK = killcam.attiva() ? killcam.avanza(dt, tempo) : 1; if (kcK === 1 && document.body.classList.contains('killcam') && !killcam.attiva()) document.body.classList.remove('killcam');
       accumulo = Math.min(accumulo + dt * kcK * (rivedendo ? replayCam.velocita() : 1), PASSO * (rivedendo ? 24 : 8));
       let fatti = 0;
@@ -1820,9 +1834,9 @@ function consumaEventi() {
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
     else if (e.startsWith('lso') || e === 'bolter' || /^(guasto[12]|guastoCarrello|barricata|barricataSfondata)$/.test(e)) radio.di(e, tempo);   // (regole 131) il guasto e la barricata
     else if (e === 'ventre') { scena.scuoti(k * 0.6, 0.6); comandi.vibra(0.9 * k, 180); }   // (regole 131) atterraggio sul ventre
-    else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); }
+    else if (e === 'cavo') { scena.scuoti(k * 0.5, 0.5); comandi.vibra(0.8 * k, 140); if (!killcam.attiva() && !filmati.attivo() && !rivedendo) cineLancio.avvia(partita, tempo, 'cavo'); }
     else if (/^cavo[1-4]$/.test(e)) radio.di(e, tempo);
-    else if (e === 'cata3' || e === 'cata2' || e === 'cata1') comandi.vibra(0.25 * k, 60);   // (regole 133) il conto alla rovescia della catapulta
+    else if (e === 'cata3' || e === 'cata2' || e === 'cata1') { comandi.vibra(0.25 * k, 60); if (e === 'cata1' && !killcam.attiva() && !filmati.attivo() && !rivedendo) cineLancio.avvia(partita, tempo); }   // (regole 133) il conto alla rovescia della catapulta; l'ultimo richiamo avvia la ripresa
     else if (e === 'catapulta') { radio.di('catapulta', tempo); scena.scuoti(k * 0.3, 0.6); comandi.vibra(0.6 * k, 200); }
     else if (e === 'riserva' || e === 'secco' || e === 'munizioni' || e === 'winchester') radio.di(e, tempo);   // (35) il carburante: torna a Midway
     // (B2) i gregari: la radio risponde agli ordini (subito, vedi priorità 0 in radio.js) e racconta come vanno; i loro

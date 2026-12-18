@@ -21,6 +21,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-carriera.mjs` — Prova della carriera del pilota (16/12): gradi Navy, medaglie, statistiche, sfide, sblocchi e salvataggio comp
 - `prova-cervello.mjs` — Il cervello degli aerei del computer (18/12, regole 121, nella build): decisioni di carrello/flap/manetta, piste con finale e salita libere dal terreno, decollo da ogni pista di ogni scenario, atterraggio di aerei danneggiati, nessun carrello giù in volo in battaglia, determinismo, modelli in volo con le scatole del carrello.
 - `prova-cielo-browser.mjs` — Prova nel browser dei cielo (16/12): ombre dei cumuli, scie di condensa. Foto in $FOTO (di base /tmp/cielo).
+- `prova-cine-lancio.mjs` — Riprese dal ponte della portaerei (cine-lancio.js), senza browser, con una cinepresa finta: parte all'ultimo richiamo della catapulta e al cavo, sta vicino all'aereo e lo guarda, dura 3 s / 2,6 s e spegne la cinepresa; non parte con l'opzione spenta, il «movimento ridotto», un'altra cinepresa o sul ponte giapponese (lancio). Nella build.
 - `prova-cinegiornale-browser.mjs` — Prova nel browser del montaggio «momenti migliori» (16/12). Foto in $FOTO (di base /tmp/momenti).
 - `prova-cinema-browser.mjs` — Prova nel browser del cinema del replay (16/12): le inquadrature cambiano da sole. Foto in $FOTO (di base /tmp
 - `prova-clip-browser.mjs` — Prova nel browser del montaggio «momenti migliori» (16/12). Foto in $FOTO (di base /tmp/momenti).

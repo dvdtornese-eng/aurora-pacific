@@ -1554,9 +1554,27 @@ try {
 try {
   const volo = leggi('src/sim/volo.js'), main = leggi('src/main.js'), audio = leggi('src/audio/gioco.js'), lso = leggi('src/grafica/lso.js');
   ok('catapulta: il conto (cataConto: 3 richiami al passo 1, 43, 85 e il via al 127) tiene l\'aereo e si azzera lasciando il turbo, sul ponte con catapulta', /cataConto: 0/.test(volo) && /s\.cataConto === 1\) s\.eventi\.push\('cata3'\); else if \(s\.cataConto === 43\) s\.eventi\.push\('cata2'\); else if \(s\.cataConto === 85\) s\.eventi\.push\('cata1'\)/.test(volo) && /s\.cataConto >= 127/.test(volo) && /else if \(!s\.cata\) s\.cataConto = 0/.test(volo) && /!pista\.senzaCata && !s\.cata && turbo && v < 4 && !freno/.test(volo));
-  ok('catapulta: i tre richiami suonano (fischi) e fanno vibrare il telefono', /case 'cata3': case 'cata2': ponte\.fischio/.test(audio) && /case 'cata1': ponte\.fischio/.test(audio) && /e === 'cata3' \|\| e === 'cata2' \|\| e === 'cata1'\) comandi\.vibra/.test(main));
+  ok('catapulta: i tre richiami suonano (fischi) e fanno vibrare il telefono', /case 'cata3': case 'cata2': ponte\.fischio/.test(audio) && /case 'cata1': ponte\.fischio/.test(audio) && /e === 'cata3' \|\| e === 'cata2' \|\| e === 'cata1'\) \{ comandi\.vibra/.test(main));
   ok('catapulta: il braccio del segnalatore segue il conto e di notte palette e bacchetta si illuminano (alone), senza tubi costruiti in codice', /sigC\.posa\(conto \* conto \* 0\.55\)/.test(lso) && /aloniPalette/.test(lso) && /lume\(f\)/.test(lso) && /sigC\.lume\(forza\); sigN\.lume\(forza\)/.test(lso) && !/CylinderGeometry\(0\.025/.test(lso));
 } catch (e) { ok('blocco 53: conto alla rovescia della catapulta' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 54. LE RIPRESE DAL PONTE (16/12, rientra 18/12, voce PO parte 7, solo grafica): all'ultimo richiamo del conto della catapulta e quando il gancio prende il cavo la camera si mette sul ponte e guarda
+//     l'aereo (cine-lancio.js), poi torna alla vista normale. La ripresa la prova `prova-cine-lancio.mjs` (nella build, con una cinepresa finta); qui i collegamenti: l'opzione nelle impostazioni
+//     (con la riga nelle sei lingue), le tre partenze e l'arresto in main.js, e che non parta durante un replay, la kill cam o un filmato (la cinepresa è una sola).
+try {
+  const main = leggi('src/main.js'), html = leggi('index.html'), pk = leggi('../../../package.json');
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  ok('riprese dal ponte: l\'opzione «Deck shot cams» (o-cinelancio) c\'è nelle impostazioni e in main.js, con preferenza `cinelancio`', /id="o-cinelancio"/.test(html) && /\$\('o-cinelancio'\)/.test(main) && /pref\.cinelancio !== 'no'/.test(main) && /cinelancio: e\.target\.value/.test(main));
+  ok('riprese dal ponte: parte all\'ultimo richiamo (cata1) e al cavo, non durante replay, kill cam o filmati; si ferma con un tocco, con Invio e fuori dal volo', /e === 'cata1' && !killcam\.attiva\(\) && !filmati\.attivo\(\) && !rivedendo\) cineLancio\.avvia\(partita, tempo\)/.test(main) && /!killcam\.attiva\(\) && !filmati\.attivo\(\) && !rivedendo\) cineLancio\.avvia\(partita, tempo, 'cavo'\)/.test(main) && /if \(cineLancio\.attiva\(\)\) cineLancio\.passo\(partita, tempo\)/.test(main) && /pointerdown', \(\) => \{ if \(cineLancio\.attiva\(\)\) cineLancio\.ferma\(\)/.test(main) && /!inVolo && cineLancio\.attiva\(\)\) cineLancio\.ferma\(\)/.test(main));
+  ok('riprese dal ponte: prova-cine-lancio.mjs è nella catena di build', pk.includes('strumenti/prova-cine-lancio.mjs'));
+  const manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const tutte = {};
+    for (const f of fs.readdirSync(path.join(PAC, 'src/lingua')).filter(f => f.startsWith(l + '-'))) Object.assign(tutte, (await import(url('src/lingua/' + f))).default);
+    for (const k of ['Deck shot cams', 'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it']) if (!tutte[k]) manca.push(l);
+  }
+  ok('riprese dal ponte: l\'opzione e la sua spiegazione hanno la riga nelle sei lingue', manca.length === 0, manca.join(' '));
+} catch (e) { ok('blocco 54: riprese dal ponte' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

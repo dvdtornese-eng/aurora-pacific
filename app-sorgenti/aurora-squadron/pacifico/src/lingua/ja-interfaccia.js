@@ -216,6 +216,9 @@ export default {
   'Deck shot cams': "甲板カメラ",
   'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "カタパルト発進時とフックがワイヤーを捉えた時に、甲板からの短い映画風ショットを流し、その後あなたの視点に戻ります。タップかEnterでスキップ",
   'slow motion when you shoot down or sink something; tap or Enter skips it': '撃墜・撃沈時にスローモーション。タップかEnterでスキップ',
+  // le riprese dal ponte della portaerei
+  'Deck shot cams': "甲板カメラ",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "カタパルト発進時とフックがワイヤーを捉えた時に、甲板からの短い映画風ショットを流し、その後あなたの視点に戻ります。タップかEnterでスキップ",
   'On': 'オン',
   'Operation films': '作戦ムービー',
   'a short film before the first mission of each operation; tap or Enter skips it': '各作戦の最初の任務前に短い映像。タップかEnterでスキップ',

@@ -215,6 +215,9 @@ export default {
   'Deck shot cams': "Câmeras do convés",
   'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "uma curta tomada de cinema do convés no lançamento da catapulta e quando o gancho pega o cabo, depois volta à tua vista; um toque ou Enter pula",
   'slow motion when you shoot down or sink something; tap or Enter skips it': 'câmera lenta quando você abate ou afunda algo; toque ou Enter pula',
+  // le riprese dal ponte della portaerei
+  'Deck shot cams': "Câmeras do convés",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "uma curta tomada de cinema do convés no lançamento da catapulta e quando o gancho pega o cabo, depois volta à tua vista; um toque ou Enter pula",
   'On': 'Ligada',
   'Operation films': 'Filmes da operação',
   'a short film before the first mission of each operation; tap or Enter skips it': 'um filme curto antes da primeira missão de cada operação; toque ou Enter pula',

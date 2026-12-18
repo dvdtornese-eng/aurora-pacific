@@ -216,6 +216,9 @@ export default {
   'Deck shot cams': "Deck-Kameras",
   'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "eine kurze Filmeinstellung vom Deck beim Katapultstart und wenn der Haken das Fangseil fasst, dann zurück zu deiner Ansicht; Tippen oder Eingabe überspringt sie",
   'slow motion when you shoot down or sink something; tap or Enter skips it': 'Zeitlupe, wenn du etwas abschießt oder versenkst; Tippen oder Enter überspringt sie',
+  // le riprese dal ponte della portaerei
+  'Deck shot cams': "Deck-Kameras",
+  'a short film-style shot from the deck at the catapult launch and when the hook catches the wire, then back to your view; tap or Enter skips it': "eine kurze Filmeinstellung vom Deck beim Katapultstart und wenn der Haken das Fangseil fasst, dann zurück zu deiner Ansicht; Tippen oder Eingabe überspringt sie",
   'On': 'An',
   'Operation films': 'Einsatzfilme',
   'a short film before the first mission of each operation; tap or Enter skips it': 'ein kurzer Film vor der ersten Mission jedes Einsatzes; Tippen oder Enter überspringt ihn',
