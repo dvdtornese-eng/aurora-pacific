@@ -18,7 +18,7 @@ import { creaBacheca } from './grafica/bacheca.js';
 import { leggiHangar } from './hangar.js';
 import { caricaMustang, ombraLeggera, ATTACCHI } from './grafica/mustang.js';
 import { caricaCaccia } from './grafica/caccia.js';
-import { SCHEDA, PRIMO } from './aerei/index.js';
+import { SCHEDA, PRIMO, FORMA } from './aerei/index.js';
 import { ambienteRiflessi } from './grafica/ambiente.js';
 import { creaNemici3d } from './nemici3d.js';
 import { riduciPerQualita } from './grafica/riduci.js';
@@ -651,7 +651,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     const forza = Math.min(1, Math.max(0, (c.g - 3) / 3.5));
     if (forza < 0.03) { if (c.viva) { c.kl = {}; c.kr = {}; c.viva = false; } return; }
     c.viva = true;
-    const b = SEMIALA[attuale] || 6;
+    const b = (SEMIALA[attuale] || 6) * (FORMA[attuale] ? FORMA[attuale].x : 1);
     for (const [k, lato] of [[c.kl, -1], [c.kr, 1]]) {
       c.tip.set(lato * b, 0, 0.3).applyQuaternion(gp.quaternion).add(gp.position);
       effetti.condensa(c.tip.x, c.tip.y, c.tip.z, k, forza);
@@ -764,6 +764,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // (6/12) CHASE_APERTURA è il P-51D; gli altri caccia hanno la loro apertura (userData.apertura, grafica/caccia.js): il
   // P-38 è largo 15,85 m e col telefono dritto la camera va un po' più indietro per lui
   const CHASE_APERTURA = 11.3, CHASE_LARGO = 0.75;
+  const CORREZIONE_CHASE = { sbd: 1.08, tbf: 1.12 };
   let aperturaAereo = CHASE_APERTURA;
   // per la HUD: quanto è grande l'aereo visto da dietro rispetto a quando le sue zone furono misurate (3/12: camera a 23,7 m,
   // campo 56°), cioè (23,7 × tan 28°) / (distanza × tan(campo / 2)). La aggiorna disegna() a ogni fotogramma
@@ -1079,11 +1080,18 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       // la distanza vera: quella voluta più quanto la molla resta indietro (vel / SEGUE, vedi sotto); col telefono dritto
       // non meno di quella che lascia l'aereo largo CHASE_LARGO dello schermo: allora la camera va più indietro (k > 1),
       // e più in alto nella stessa misura
-      const dietro0 = Math.max(6, vicina.dietro + (vel - REGOLE.velCrociera) * 0.035);
+      // (17/12, Davide: «i nuovi aerei non sono ben posizionati… forse le proporzioni») la distanza era uguale per tutti: un P-38 (15,9 m)
+      // o un TBF (16,5 m) riempivano lo schermo 1,4 volte il P-51D. Ora la camera si scosta in proporzione all'apertura alare, così
+      // ogni aereo occupa la stessa larghezza di schermo del P-51D (CHASE_APERTURA); i più piccoli non si avvicinano
+      // (17/12) misurato con prova-aerei-dietro-browser.mjs su desktop, iPhone e iPad: SBD e TBF, lunghi e con l'ala avanzata, restavano all'111-116% di larghezza del P-51D: correzione per aereo
+      const sc = Math.min(1.7, Math.max(1, aperturaAereo / CHASE_APERTURA)) * (CORREZIONE_CHASE[attuale] || 1);
+      // (la molla resta indietro di `lag` metri, che non crescono con l'aereo: si scala la distanza totale, non solo quella voluta)
+      const lag = fermo ? 0 : vel / SEGUE;
+      const dietro0 = Math.max(6, (vicina.dietro + (vel - REGOLE.velCrociera) * 0.035 + lag) * sc - lag);
       const mezzoCampo = Math.tan(camera.fov * Math.PI / 360);
       const lontana0 = dietro0 + (fermo ? 0 : vel / SEGUE);
       const k = Math.max(1, aperturaAereo / (CHASE_LARGO * 2 * mezzoCampo * camera.aspect * lontana0));
-      const dietro = dietro0 + lontana0 * (k - 1), su = vicina.su * k;
+      const dietro = dietro0 + lontana0 * (k - 1), su = vicina.su * k * sc;
       // (6/12) un aereo più grande del P-51D occupa più schermo: le zone della HUD intorno all'aereo crescono con lui
       scalaChase = CHASE_RIF / (lontana0 * k * mezzoCampo) * (aperturaAereo / CHASE_APERTURA);
       // (24/11) la camera segue il "sopra" del VOLO (senza l'inclinazione grafica della virata): nei giri della morte e

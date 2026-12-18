@@ -12,7 +12,6 @@
   "motori: firma sintetica spenta (FIRMA_SINTETICA = false)",
   "suoni: ancora dei tempi dal passo più vecchio del fotogramma",
   "suoni: tetto ai pezzi identici entro 25 ms",
-  "camera dietro: distanza scalata con aperturaAereo / CHASE_APERTURA",
   "blocco 12: nemici del trailer e pilota fermo (errore nel controllo)",
   "navi: mai due scafi a meno di 20 m (feriti, formazione stretta)",
   "esplora: due gregari",

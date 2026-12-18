@@ -18,6 +18,8 @@ export default {
   // dove si appendono bombe, grappoli e razzi sotto le ali (grafica/ordigni.js, montaCarico): ventre dell'ala misurato a fette
   // (x 2: −0,79, 3: −0,61, 4: −0,43, 5: −0,22), carico a metà corda [DA VERIFICARE a occhio con le foto da sotto]
   carico: { z: -1.41, zr: -1.54, ala: [[2.25, -0.76], [3, -0.62], [4, -0.42], [5, -0.22], [6, -0.03]], stazioni: { bombe: [2.2, 2.92, 3.64], grappolo: [3.64, 2.92], razzi: [5.65, 5.38, 5.11, 4.84, 4.57, 4.3, 4.03, 3.76] } },
+  // (17/12, Atlante) proporzioni: fusoliera lunga 10,6 m (lo Zero vero 9,06 con l'ogiva) con 12 m di apertura: lunghezza ×0,852 (forma.js)
+  forma: { z: 0.852 },
   sagoma: { giro: 0 },
   // [DA VERIFICARE] cabina: segnaposto, copia di quella del Corsair (un radiale, cabina simile) finché non si costruisce
   // quella dello Zero con Blender (strumenti/cabine/cabina.py)
@@ -27,7 +29,7 @@ export default {
   // le canne dei due cannoni da 20 mm nell'ala destra: il bordo d'attacco a x 2,3-2,6 sta a z −2,9, a metà spessore
   bocche: [[2.3, -0.5, -2.9], [2.62, -0.48, -2.9]],
   // quattro pale (così le ha il file di Meshy), punte a 1,88 m dal mozzo; il piano delle pale sta a z −4,86…−5,07
-  eliche: [{ x: 0, z: -4.96, pale: 4, raggio: 1.88, verso: 1 }],
+  eliche: [{ x: 0, z: -4.96, pale: 3, raggio: 1.45, verso: 1 }],
   // il vetro: parabrezza (da −2,56 a −2,12), cabina aperta senza vetro fino a −1,43 (dov'era il pilota dipinto), tettuccio
   // lungo fino a z 1,02. Il bordo è la linea dove il vetro dipinto finisce sulla lamiera
   tettuccio: { da: -2.56, arco: -2.12, a: 1.02,
