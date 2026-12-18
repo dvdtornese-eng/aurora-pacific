@@ -935,8 +935,8 @@ try {
   const mn = leggi('src/main.js'), ix36 = leggi('index.html'), cs36 = leggi('src/stile.css');
   ok('sopravvivenza: l\'etichetta sopra la corazzata e il ricognitore (#marca-obiettivo) esiste in index.html e in stile.css, e main.js non usa variabili che non dichiara (tipoV)', /id="marca-obiettivo"/.test(ix36) && /#marca-obiettivo\{/.test(cs36) && /\$\('marca-obiettivo'\)/.test(mn) && (!/\btipoV\b/.test(mn) || /(let|const|var)\s+[^;]*\btipoV\b/.test(mn)));
   ok('sopravvivenza: durante la scelta del potenziamento i tre pulsanti delle armi diventano REPAIR / AMMO / WINGMAN (stessi bit dei tasti 1/2/3, s.tastiArmi)', /nomi = \['REPAIR', 'AMMO', 'WINGMAN'\]/.test(mn) && /s\.tastiArmi = /.test(vsrc) && /\.tasto\.arma\.scelta\{/.test(cs36));
-  ok('sopravvivenza: sul telefono in piedi la riga dell\'ondata (lunga) sta da sola e più piccola, e il consiglio scende sotto il blocco dei contatori (prima finivano uno sopra l\'altro e sotto i tondi)',
-    /classList\.toggle\('surv', !!\(partita\.mis && partita\.mis\.def\.sopravvivenza\)\)/.test(mn) && /#riga-m1\.surv\{flex:1 0 100%/.test(cs36) && /#consiglio\{bottom:auto;top:max\(86px,[^;]*var\(--sx-fondo/.test(cs36));
+  ok('sopravvivenza: sul telefono in piedi la riga dell\'ondata (lunga) sta da sola e più piccola, e su ogni schermo i contatori vanno a capo prima dei tondi; il consiglio scende sotto il blocco dei contatori (prima finivano uno sopra l\'altro e sotto i tondi)',
+    /classList\.toggle\('surv', !!\(partita\.mis && partita\.mis\.def\.sopravvivenza\)\)/.test(mn) && /#riga-m1\.surv\{flex:1 0 100%/.test(cs36) && /\n\.angolo\.sx\{flex-wrap:wrap;gap:6px 14px;max-width:calc\(100% - 204px\)\}/.test(cs36) && /#consiglio\{bottom:auto;top:max\(86px,[^;]*var\(--sx-fondo/.test(cs36));
   ok('sopravvivenza: le registrazioni portano il modificatore (registro.modificatore) e il replay lo rimette', /registro\.modificatore = modificatore/.test(mn) && /replay \? replay\.modificatore/.test(mn));
 } catch (e) { ok('blocco 37: sopravvivenza completa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 

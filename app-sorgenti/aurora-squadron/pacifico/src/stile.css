@@ -1453,6 +1453,9 @@ body.taglio #taglio{opacity:1}
 
 /* (18/12, SURVIVAL) la riga dell'ondata è lunga (tema, potenziamento, tempo, cuori): sul telefono in piedi sta da sola sotto i tre tondi, più
    piccola, a capo se serve; il consiglio del primo volo (portrait, sopra) scende sotto tutto il blocco dei contatori (--sx-fondo) */
+/* su ogni schermo i contatori a sinistra vanno a capo prima di arrivare ai tre tondi (la riga dell'ondata della sopravvivenza è lunga: GUNS finiva
+   sotto l'occhio sul telefono di lato e sull'iPad in piedi; il margine di prima, 172, lasciava 24 px dentro i tondi); dove c'è posto non cambia niente */
+.angolo.sx{flex-wrap:wrap;gap:6px 14px;max-width:calc(100% - 204px)}   /* 14 a sinistra + 3 tondi da 48 con 2 vuoti da 16 (182) + 8 di respiro */
 @media (orientation:portrait) and (max-width:700px){
   #riga-m1.surv{flex:1 0 100%;min-width:0}
   #riga-m1.surv b{font-size:15px;line-height:1.2}
