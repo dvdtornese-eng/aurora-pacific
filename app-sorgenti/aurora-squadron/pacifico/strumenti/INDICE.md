@@ -19,6 +19,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-campagna-browser.mjs` — Prova nel browser della campagna a 100 missioni (D3): la mappa a tappe e il briefing di una missione d'attacco
 - `prova-carico-browser.mjs` — Prova nel browser del carico appeso (16/12): bombe, grappoli e razzi sotto le ali dei 4 aerei del giocatore, e
 - `prova-carriera.mjs` — Prova della carriera del pilota (16/12): gradi Navy, medaglie, statistiche, sfide, sblocchi e salvataggio comp
+- `prova-cervello.mjs` — Il cervello degli aerei del computer (18/12, regole 121, nella build): decisioni di carrello/flap/manetta, piste con finale e salita libere dal terreno, decollo da ogni pista di ogni scenario, atterraggio di aerei danneggiati, nessun carrello giù in volo in battaglia, determinismo, modelli in volo con le scatole del carrello.
 - `prova-cielo-browser.mjs` — Prova nel browser dei cielo (16/12): ombre dei cumuli, scie di condensa. Foto in $FOTO (di base /tmp/cielo).
 - `prova-cinegiornale-browser.mjs` — Prova nel browser del montaggio «momenti migliori» (16/12). Foto in $FOTO (di base /tmp/momenti).
 - `prova-cinema-browser.mjs` — Prova nel browser del cinema del replay (16/12): le inquadrature cambiano da sole. Foto in $FOTO (di base /tmp
@@ -110,6 +111,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `foto-carichi-pagina.js` — La parte di strumenti/foto-carichi.mjs che gira nella pagina: misura le ali di ogni aereo del giocatore a fett
 - `foto-carichi.mjs` — Foto ravvicinate del carico appeso sotto le ali di ogni aereo del giocatore e misura delle ali a fette (16/12)
 - `foto-carriera.mjs` — Foto dell'interfaccia di Pacific (16/12): menu, hangar, loadout, mappa della campagna, briefing, debriefing, f
+- `foto-cervello-browser.mjs` — Foto nel gioco vero di un nemico che DECOLLA (cervello degli aerei, regole 121): corsa col carrello giù, stacco, salita, carrello su; controlla che il carrello si alzi prima dei 150 m. `MODELLO=0..12`, serve la build.
 - `foto-cortina-browser.mjs` — Foto nel browser della cortina di fumo dei cacciatorpediniere nemici (16/12, regole 92), 844x390, cielo sereno
 - `foto-freccia-giap.mjs` — (regole 79) foto della freccia del bersaglio dal lato giapponese: il nome vero del tipo nemico (CORSAIR, MUSTA
 - `foto-fronte-giap.mjs` — (regole 76) la carta del fronte dalla parte giapponese: AEREO=a6m FOTO=/tmp/fronte-giap SOLO=orizzontale; ROTT
@@ -124,6 +126,8 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `foto-teatri-browser.mjs` — Foto dei teatri (16/12): giungla vulcanica (teatro 1) e atollo di corallo (teatro 2). Dopo la build di Vite: F
 - `foto-terra-browser.mjs` — Foto delle esplosioni a terra (bomba, edificio, deposito) a tempi fissi (orologio finto) da 150 e 500 m, GPU d
 - `foto-vetrina.mjs` — Prova nel browser del montaggio «momenti migliori» (16/12). Foto in $FOTO (di base /tmp/momenti).
+- `foto-volo-carrello-pagina.js` — La parte di strumenti/foto-volo-carrello.mjs che gira nella pagina (servita da Vite coi moduli veri del gioco).
+- `foto-volo-carrello.mjs` — Foto degli aerei IN VOLO come nemici e gregari (18/12): ogni modello senza carrello (`perVolo`), di fianco, di fronte e da sotto; `PRIMA=1` il modello intero, `GIU=1` la copia col carrello giù (decollo e atterraggio dei nemici).
 
 ## prepara (10)
 

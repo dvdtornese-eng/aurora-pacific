@@ -17,6 +17,7 @@ import { GIAPPONE, USA } from '../squadre.js';
 import { casuale, gira, danneggia, affonda, spara, livello, NEMICI, GIRA_CACCIA, GIRA_BOMBARDIERE, bancataVera } from './nemici.js';
 import { TIPI_NAVE } from './navi.js';
 import { creaGregari, pilotaGregario, abbattiGregario, zeriControGregari, contaGregari, improntaGregari } from './gregari.js';
+import { INTENTO, CERVELLO, osserva, guida, passoTerra, rientra, decolla, spendi, improntaCervello } from './cervello.js';   // (regole 119) il cervello degli aerei: carrello, rientro, atterraggio, decollo
 
 // i modelli 3D (nomi in grafica/flotta.js) e il ruolo: 0 caccia, 1 bombardiere
 // 25/11: i bimotori delle incursioni sono i G3M «Nell» (quelli veri della marina giapponese), con i B5N vanno i D3A
@@ -91,7 +92,7 @@ const OBIETTIVI = [[-300, 100], [200, -200], [600, 300], [-600, 200], [700, -300
 // le mitragliere di Midway: da qui partono i traccianti verso i rossi
 const POSTAZIONI_MIDWAY = [[-700, 250], [400, -420], [820, 350], [-4000, 300], [-4600, -500]];
 
-function nuovoAereo(s, squadra, modello, ruolo, x, y, z, fx, fz) {
+export function nuovoAereo(s, squadra, modello, ruolo, x, y, z, fx, fz) {
   const l = Math.sqrt(fx * fx + fz * fz) || 1;
   return {
     id: s.prossimoStormo++, squadra, m: modello, ruolo, x, y, z, ox: x, oy: y, oz: z, fx: fx / l, fy: 0, fz: fz / l,
@@ -132,6 +133,7 @@ export function creaBattaglia(s) {
 }
 
 const _D = [0, 0, 0];
+const GIRA_BOMBARDIERE_GUIDATO = { ...GIRA_BOMBARDIERE, bancaMax: CERVELLO.bancaBombardiere };   // (119) un bombardiere che rientra e atterra vira un po' più stretto
 // la meta di un bombardiere dell'incursione: un punto di Midway, o la portaerei amica (che si muove) nelle missioni di difesa
 const _META = [0, 0];
 function metaDi(a) {
@@ -144,7 +146,11 @@ export function passoBattaglia(s) {
   // rinforzi: chi è stato abbattuto torna (dalla sua base) dopo un po'
   let k = 0;
   for (const r of s.rinforzi) {
-    if (s.passo >= r.quando) s.stormo.push(nasci(s, r.squadra, r.m, r.ruolo, false));
+    if (s.passo >= r.quando) {
+      const n = nasci(s, r.squadra, r.m, r.ruolo, false);
+      decolla(s, n, s.stormo);   // (119) dal suo campo, se la pista è libera; altrimenti nasce in volo come prima
+      s.stormo.push(n);
+    }
     else s.rinforzi[k++] = r;
   }
   s.rinforzi.length = k;
@@ -157,7 +163,14 @@ export function passoBattaglia(s) {
   k = 0;
   for (const a of s.stormo) {
     a.ox = a.x; a.oy = a.y; a.oz = a.z;
-    if (a.vivo) { if (a.gregario) pilotaGregario(s, a); else pilota(s, a); if (a.via) continue; }
+    if (a.vivo) {
+      if (a.gregario) pilotaGregario(s, a); else pilota(s, a);
+      if (a.via) {
+        // (119) un aereo atterrato (benzina, munizioni o danni) è sostituito dopo un po', come uno abbattuto
+        if (a.cv && a.cv.rientrato && !a.incursione && !a.contro && !a.missione) s.rinforzi.push({ squadra: a.squadra, m: a.m, ruolo: a.ruolo, quando: s.passo + BATTAGLIA.rinforzo[1] });
+        continue;
+      }
+    }
     else if (cadi(s, a)) { if (!a.incursione && !a.contro && !a.missione) s.rinforzi.push({ squadra: a.squadra, m: a.m, ruolo: a.ruolo, quando: s.passo + BATTAGLIA.rinforzo[0] + Math.floor(casuale(s) * (BATTAGLIA.rinforzo[1] - BATTAGLIA.rinforzo[0])) }); continue; }
     s.stormo[k++] = a;
   }
@@ -481,12 +494,23 @@ function mitraglieri(s, a) {
 
 function pilota(s, a) {
   const B = BATTAGLIA, dt = 1 / 60, D = _D;
-  if (a.ruolo === 1 && a.squadra === GIAPPONE) mitraglieri(s, a);
+  // (119) il cervello: sente (quota, velocità, benzina, munizioni, salute), decide l'intento e ne ricava carrello, flap e manetta.
+  // Chi è a terra (corsa di decollo o di atterraggio) è guidato per intero da lui
+  const cv = osserva(s, a);
+  if (cv.terra) { passoTerra(s, a); return; }
+  // i bombardieri e le scorte che tornano dall'incursione e i B-17 atterrano alla loro base, se ne hanno una a portata
+  // (le missioni no: la loro taratura conta sul momento in cui escono di scena)
+  if (a.aCasa && !cv.guida && (a.incursione || a.contro) && !a.missione) rientra(s, a, 9000);
+  if (a.ruolo === 1 && a.squadra === GIAPPONE && !cv.guida) mitraglieri(s, a);
   if ((s.passo + a.id) % 30 === 0 && a.ruolo === 0) a.bersaglio = scegliBersaglio(s, a);
   let b = null;
   if (a.bersaglio >= 0) for (const x of s.stormo) if (x.id === a.bersaglio) { b = x; break; }
   let vVoluta = B.vel[a.ruolo], dist = 0, allineato = 0;
-  if (a.contro) {
+  if (cv.guida) {
+    // (119) rientro, circuito, atterraggio e decollo: la direzione e la velocità le decide il cervello (cervello.js)
+    vVoluta = guida(s, a, D);
+    if (a.via || cv.terra) return;
+  } else if (a.contro) {
     vVoluta = pilotaB17(s, a, D);
     if (a.via) return;
   } else if (a.sorvolo) {
@@ -586,29 +610,39 @@ function pilota(s, a) {
     const giro = lc > 2200 ? 0.3 : 1;
     D[0] = cx / lc * (1 - giro) - cz / lc * giro * a.lato; D[1] = (650 - a.y) / 500; D[2] = cz / lc * (1 - giro) + cx / lc * giro * a.lato;
   }
-  // sicurezza: suolo davanti, tetto, confine dell'area
-  const avanti = Math.max(quotaSolida(s.terreno, a.x + a.fx * a.vel * 2.5, a.z + a.fz * a.vel * 2.5), quotaSolida(s.terreno, a.x, a.z));
+  // (119) DIFESA: un caccia della battaglia colpito da poco schiva, da un verso e poi dall'altro (come lo scarto dei bombardieri)
+  if (cv.int === INTENTO.DIFESA && cv.vita) {
+    const sg = (Math.floor((s.passo - a.colpitoAl) / CERVELLO.scartoPassi) % 2 ? -1 : 1) * a.lato, hx = D[0], hz = D[2];
+    D[0] = hx - hz * sg * 0.9; D[2] = hz + hx * sg * 0.9;
+  }
+  // sicurezza: suolo davanti, tetto, confine dell'area (non in finale né in salita dalla pista: lì il suolo è la pista, vedi cervello.js)
   const lD = Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]) || 1;
-  D[0] /= lD; D[1] /= lD; D[2] /= lD;
-  const franco = a.siluro ? 12 : 110;   // gli aerosiluranti volano a pelo d'acqua
-  if (a.y - avanti < franco) D[1] = Math.max(D[1], (franco - (a.y - avanti)) / 60);
-  if (a.y > 2000) D[1] = Math.min(D[1], -0.2);
-  const ax = a.x - AREA.cx, az = a.z - AREA.cz, da = Math.sqrt(ax * ax + az * az);
-  if (da > AREA.raggio - 300) { const f = clamp((da - AREA.raggio + 300) / 300, 0, 2); D[0] -= ax / da * f; D[2] -= az / da * f; }
+  if (cv.libero) { D[0] /= lD; D[1] /= lD; D[2] /= lD; }
+  else {
+    const avanti = Math.max(quotaSolida(s.terreno, a.x + a.fx * a.vel * 2.5, a.z + a.fz * a.vel * 2.5), quotaSolida(s.terreno, a.x, a.z));
+    D[0] /= lD; D[1] /= lD; D[2] /= lD;
+    const franco = a.siluro ? 12 : 110;   // gli aerosiluranti volano a pelo d'acqua
+    if (a.y - avanti < franco) D[1] = Math.max(D[1], (franco - (a.y - avanti)) / 60);
+    if (a.y > 2000) D[1] = Math.min(D[1], -0.2);
+    const ax = a.x - AREA.cx, az = a.z - AREA.cz, da = Math.sqrt(ax * ax + az * az);
+    if (da > AREA.raggio - 300) { const f = clamp((da - AREA.raggio + 300) / 300, 0, 2); D[0] -= ax / da * f; D[2] -= az / da * f; }
+  }
   // (2/12) le virate da pilota di gira: i caccia inclinano e tirano, i bombardieri al massimo di 30° e piano
-  gira(a, D, B.virata[a.ruolo], dt, a.ruolo ? GIRA_BOMBARDIERE : GIRA_CACCIA);
+  gira(a, D, cv.guida && a.ruolo ? CERVELLO.virataBombardiere : B.virata[a.ruolo], dt, a.ruolo ? (cv.guida ? GIRA_BOMBARDIERE_GUIDATO : GIRA_BOMBARDIERE) : GIRA_CACCIA);
   const costo = a.carico > 1.5 ? (a.carico - 1.5) * 0.9 : 0;
   a.vel += ((vVoluta - a.vel) * 0.8 - 9.8 * a.fy * 0.6 - costo) * dt;
   a.vel = clamp(a.vel, 60, 140);
+  cv.man = clamp(0.62 + (vVoluta - a.vel) * 0.05, 0.2, 1);   // la manetta che serve a tenere la velocità voluta (cervello.js: manettaVoluta)
   a.x += a.fx * a.vel * dt; a.y += a.fy * a.vel * dt; a.z += a.fz * a.vel * dt;
 
   // fuoco: raffica quando il nemico è davanti al muso; colpisce con una certa probabilità
-  if (b && b.vivo && dist < B.portata && allineato > B.mira && s.passo >= a.prossimo) {
+  if (!cv.guida && b && b.vivo && dist < B.portata && allineato > B.mira && s.passo >= a.prossimo) {
     a.prossimo = s.passo + B.cadenza + Math.floor(casuale(s) * 10);
+    spendi(a);
     s.lampi.push({ tipo: 'raffica', x: a.x + a.fx * 6, y: a.y + a.fy * 6, z: a.z + a.fz * 6, fx: a.fx, fy: a.fy, fz: a.fz, sq: a.squadra });
     if (casuale(s) < (a.precisione || B.probabilita)) ferisciAereo(s, b, B.danno, b.x, b.y, b.z);
   }
-  if (a.y <= quotaSolida(s.terreno, a.x, a.z) + 2) abbattiAereo(s, a, true);
+  if (!cv.libero && a.y <= quotaSolida(s.terreno, a.x, a.z) + 2) abbattiAereo(s, a, true);
 }
 
 // sgancio: la bomba scoppia a terra sotto il bombardiere (la grafica disegna lo scoppio e l'incendio). Gli aerei
@@ -841,6 +875,7 @@ export function improntaBattaglia(s, v) {
   v.push(s.prossimoContrattacco, s.contrattacchi, s.cadute.length, s.colpiB17, s.prossimoSorvolo, s.sorvoli);
   for (const c of s.cadute) v.push(c.x, c.z, c.quando);
   for (const a of s.stormo) v.push(a.x, a.y, a.z, a.fx, a.fy, a.fz, a.vel, a.salute, a.scudo, a.bersaglio, a.prossimo, a.obiettivo, a.sganciate || 0, a.aCasa || 0, a.colpitoAl, a.sciolta, a.mitraPausa || 0, a.mitraColpi || 0);
+  for (const a of s.stormo) improntaCervello(a, v);   // (119) intento, carrello, flap, benzina, munizioni, pista
   for (const r of s.rinforzi) v.push(r.quando, r.squadra);
   improntaGregari(s, v);   // (B2) solo se la missione ha gregari
   if (s.nave) { v.push(s.nave.salute, s.siluri.length); for (const q of s.siluri) v.push(q.x, q.z); }   // (42) solo nelle missioni di difesa della flotta
