@@ -822,5 +822,33 @@ try {
   await controlliFoto(ok);
 } catch (e) { ok('blocco 32: modalità foto' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 33. IL FRONTE DEL PACIFICO (rientrato il 18/12): dieci isole in fila, pressione del nemico, isole prese e perse, carta animata nel menu. Un'isola in cima o in fondo
+//     alla carta senza spazio sopra perdeva la bandiera (la carta ritaglia); i pulsanti della via del fronte giapponese uscivano dal foglio sull'iPhone in piedi;
+//     di lato la carta era larga 200 px e i nomi sbordavano.
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const F = await import(url('src/fronte.js'));
+  const { MISSIONI } = await import(url('src/sim/missioni.js'));
+  const tutte = [F.ISOLE, F.isoleDi(true, 'hawaii'), F.isoleDi(true, 'australia')];
+  ok('fronte: tre carte (americana, Hawaii, Australia) con dieci isole ciascuna e un nome per isola', tutte.every(c => c.length === 10 && c.every((i, j) => i.k === j + 1 && i.nome && i.testo)));
+  ok('fronte: ogni isola sta ad almeno 12 % dal bordo alto e a non più di 96 % dal basso (la bandiera sopra l\'isola non si ritaglia)', tutte.every(c => c.every(i => i.y >= 12 && i.y <= 96 && i.x >= 8 && i.x <= 92)), tutte.map(c => c.map(i => i.y).join(',')).join(' | '));
+  const vuoto = () => ({ missioni: {}, fronte: F.fronteVuoto(), aereo: 'p51' });
+  const c = vuoto(); const ms3 = MISSIONI.filter(m => m.capitolo === 3);
+  const f1 = F.dopoMissione(c, 3, false);
+  ok('fronte: una missione fallita fa salire la pressione sull\'isola, una riuscita la fa scendere', f1.pen > 0 && F.dopoMissione(c, 3, true).pen < f1.pen, JSON.stringify(f1));
+  const d = vuoto(); for (const m of ms3) d.missioni[m.id] = { stelle: [1, 0, 0] };
+  ok('fronte: completate tutte le missioni di un\'isola, è presa; con troppa pressione si perde e la carta la segna «persa»', F.isola(d, 3).presa && !F.isola(d, 3).persa && (d.fronte.pen[2] = F.PERSA_DA, F.isola(d, 3).persa) && F.fronte(d).isole[2].stato === 'persa');
+  const sporco = F.pulisciFronte({ pen: [5, -3, 'x', 99999, null] });
+  ok('fronte: dati sporchi nel salvataggio (negativi, testo, enormi, mancanti) tornano numeri tra 0 e il massimo', sporco.pen.length === 10 && sporco.pen.every(n => Number.isInteger(n) && n >= 0 && n <= F.PEN_MAX) && sporco.pen[0] === 5 && sporco.pen[1] === 0 && sporco.pen[3] === F.PEN_MAX);
+  const cg = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap(k => [F.cinegiornale(k, 'presa', false), F.cinegiornale(k, 'presa', true, 'hawaii'), F.cinegiornale(k, 'presa', true, 'australia')]);
+  ok('fronte: il cinegiornale ha titolo e testo per ogni isola e ogni carta', cg.every(x => x && x.titolo && x.testo.length > 20));
+  const mn = leggi('src/menu.js'), ix = leggi('index.html'), cs = leggi('src/stile-40.css');
+  ok('fronte: la pagina è collegata (titolo, apertura dalla campagna, rinfresco, sezione in index.html)', /fronte: 'THE PACIFIC FRONT'/.test(mn) && /id="c-fronte"/.test(mn) && /riempi\.fronte = /.test(mn) && /id="fronte-foglio"/.test(ix) && /\['pilota', 'campagna', 'fronte', 'hangar'\]/.test(mn));
+  ok('fronte: il debriefing dice che cosa cambia sul fronte e un\'isola presa porta un rinforzo (menu.js, carriera.js)', /notiziaFronte/.test(mn) && /dopoMissione\(c, s\.mis\.def\.capitolo/.test(leggi('src/carriera.js')) && /rinforzo\(c\)/.test(leggi('src/carriera.js')));
+  ok('fronte: i pulsanti della via giapponese stanno in due colonne e vanno a capo (.rotta-giap)', /\.rotta-giap\{display:grid;grid-template-columns:1fr 1fr/.test(cs) && /\.rotta-giap \.m-btn\{[^}]*white-space:normal/.test(cs));
+  ok('fronte: la carta è larga almeno 340 px anche di lato e i nomi delle isole vanno a capo (max-width)', /\.fronte-carta\{[^}]*width:min\(100%,max\(calc\(72vh \* \.7143\),340px\)\)/.test(cs) && /\.is-nome\{[^}]*max-width:128px/.test(cs));
+  ok('fronte: la bandiera è piccola e sta sul bordo del tondo (non copre il nome dell\'isola sopra)', /\.is-bandiera\{[^}]*width:21px;height:15px;margin:-33px 0 0 5px/.test(cs));
+} catch (e) { ok('blocco 33: fronte del Pacifico' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

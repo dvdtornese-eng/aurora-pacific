@@ -80,3 +80,17 @@ export function chiudiVolo(c, ids, piani, seme) {
   c.squadra = c.squadra.filter(p => (p.s === 2 ? teniCaduti : teniVivi).has(p.id));
   return eventi;
 }
+
+// (16/12, fronte) un'isola presa porta un rinforzo: un pilota con un po' di esperienza, se c'è posto. Torna il pilota o null
+export function rinforzo(c) {
+  if (c.squadra.filter(p => p.s !== 2).length >= VIVI_MAX) return null;
+  const p = nuovo(c); p.a = 2; p.v = 2;
+  return p;
+}
+// un'isola persa costa un compagno: il più esperto tra quelli in forma resta ferito per un paio di voli. Torna il pilota o null
+export function perditaFronte(c) {
+  const p = c.squadra.filter(x => x.s === 0).sort((x, y) => y.v - x.v || y.a - x.a)[0];
+  if (!p) return null;
+  p.s = 1; p.r = RECUPERO;
+  return p;
+}

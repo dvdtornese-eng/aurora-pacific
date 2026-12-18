@@ -27,7 +27,8 @@
 
 import { MISSIONI, CAPITOLI, stelleMissione, punteggioSurv } from './sim/missioni.js';
 import { AEREI } from './sim/volo.js';
-import { assegna, chiudiVolo as chiudiSquadra, ROSTER_MAX } from './squadriglia.js';
+import { assegna, chiudiVolo as chiudiSquadra, ROSTER_MAX, rinforzo, perditaFronte, nomeCompleto as nomeCompagno } from './squadriglia.js';
+import { pulisciFronte, fronteVuoto, dopoMissione } from './fronte.js';
 import { giapponese } from './lato.js';
 import { AEREI_GIOCO } from './aerei/index.js';
 import { GRADI, gradoDi, MEDAGLIE, MEDAGLIA, controllaMedaglie, motivazioneDi, sfideDi, provaSfide, PUNTI_SFIDA, SBLOCCHI, LIVREE, LIVREA, missioniFatte, DIARIO_MAX, paginaDiario } from './onori.js';
@@ -196,7 +197,8 @@ function vuota() {
     punti: 0, voli: 0, vittorie: 0, migliore: 0, secondi: 0, bombardieri: 0, terra: 0,
     navi: 0, portaerei: 0, appontaggi: 0, atterraggi: 0, abbattuto: 0, schianti: 0,   // (16/12) le statistiche del libretto
     missioni: {}, trofei: {}, medaglie: {}, diario: [], dal: oggi(),
-    lato: 'usa', altro: { missioni: {} },   // (regole 117) due carriere: `missioni` è sempre quella del lato dell'aereo scelto, `altro` tiene quella dell'altro lato
+    lato: 'usa', altro: { missioni: {}, fronte: fronteVuoto() }, rotta: '',   // (regole 117) due carriere: `missioni` e `fronte` sono sempre quelli del lato dell'aereo scelto, `altro` tiene l'altro lato; `rotta` = via del fronte giapponese (Hawaii o Australia)
+    fronte: fronteVuoto(),   // (16/12) la pressione del nemico su ogni isola (fronte.js)
     squadra: [], reclute: 0,   // (16/12) i compagni di squadriglia con nome e carriera (squadriglia.js)
     sopravvivenza: { partite: 0, record: 0, onda: 0, top: [] },   // (16/12) la classifica locale della SOPRAVVIVENZA: le dieci migliori
     agg: 0,   // quando sono cambiati nome, nominativo o aereo (ms): tra due dispositivi vince la scelta più recente
@@ -237,9 +239,9 @@ function pulisciPilota(e) {
 // vecchio (senza `lato`) è americano: le sue missioni restano la carriera americana e quella giapponese parte da zero. ----
 const latoAereo = id => (giapponese(id) ? 'giap' : 'usa');
 function scambia(c) {
-  const m = c.missioni;
-  c.missioni = c.altro.missioni;
-  c.altro = { missioni: m };
+  const m = c.missioni, f = c.fronte;
+  c.missioni = c.altro.missioni; c.fronte = c.altro.fronte;
+  c.altro = { missioni: m, fronte: f };
   c.lato = c.lato === 'giap' ? 'usa' : 'giap';
 }
 const allinea = c => { if (c.lato !== latoAereo(c.aereo)) scambia(c); return c; };
@@ -289,7 +291,10 @@ export function pulisci(d) {
   for (const t of TROFEI) if (typeof tr[t.id] === 'string' && DATA.test(tr[t.id])) c.trofei[t.id] = tr[t.id];
   c.diario = (Array.isArray(d.diario) ? d.diario : []).map(pulisciPagina).filter(Boolean).slice(-DIARIO_MAX);
   c.lato = d.lato === 'giap' ? 'giap' : 'usa';
-  c.altro = { missioni: pulisciMissioni(d.altro && typeof d.altro === 'object' ? d.altro.missioni : null) };
+  c.fronte = pulisciFronte(d.fronte);
+  const al = d.altro && typeof d.altro === 'object' ? d.altro : {};
+  c.altro = { missioni: pulisciMissioni(al.missioni), fronte: pulisciFronte(al.fronte) };
+  c.rotta = d.rotta === 'australia' || d.rotta === 'hawaii' ? d.rotta : '';
   allinea(c);   // l'aereo scelto decide quale carriera sta in primo piano
   c.reclute = intero(d.reclute, 100000);
   const visti = new Set();
@@ -364,6 +369,16 @@ export function cambiaProfilo(nome, nominativo) {
   scrivi(c);
   return c.pilota;
 }
+// (regole 117) la via del fronte giapponese sta nella carriera (e quindi nel salvataggio online); un valore vecchio sul solo dispositivo si ritrova qui
+const ROTTA_VECCHIA = 'aurora-pacifico:rotta-giap';
+export function rottaGiap(c = leggi()) {
+  if (c.rotta) return c.rotta;
+  try { return localStorage.getItem(ROTTA_VECCHIA) === 'australia' ? 'australia' : 'hawaii'; } catch { return 'hawaii'; }
+}
+export function scegliRotta(r) {
+  const c = leggi();
+  c.rotta = r === 'australia' ? 'australia' : 'hawaii'; c.agg = Date.now(); scrivi(c);
+}
 export function scegliAereo(id) {
   const c = leggi();
   if (!statoAereo(c, id).usabile) return false;
@@ -404,7 +419,7 @@ export function contaVolo(s) {
     // (16/12) per le sfide e le medaglie
     abbattuto: s.abbattutoVolte | 0, schianti: s.schianti | 0, tempo: (s.finitoAl >= 0 ? s.finitoAl : s.passo) / HZ, ordigni: s.usoArmi | 0, fineBuona: s.finitoAl >= 0,
   };
-  let missione = null, sfPrese = [0, 0], sfNuove = [0, 0], surv = null;
+  let primaVolta = false, missione = null, sfPrese = [0, 0], sfNuove = [0, 0], surv = null;
   if (s.mis && s.mis.def.sopravvivenza) {
     // (16/12) la sopravvivenza: niente stelle né missione completata; il punteggio entra nella classifica locale
     const S = c.sopravvivenza, punti = punteggioSurv(s), onda = s.mis.completate | 0;
@@ -419,6 +434,7 @@ export function contaVolo(s) {
     const r = c.missioni[d.id] || { stelle: [0, 0, 0], volte: 0, riuscite: 0, tempo: 0, sfide: [0, 0] };
     if (!r.sfide) r.sfide = [0, 0];
     const nuove = st.map((x, i) => (x && !r.stelle[i] ? 1 : 0));
+    primaVolta = s.esito > 0 && !r.stelle[0];
     const record = s.esito > 0 && (!r.tempo || s.finitoAl < r.tempo);
     r.volte++;
     if (s.esito > 0) {
@@ -452,6 +468,14 @@ export function contaVolo(s) {
   c.abbattuto += s.abbattutoVolte | 0; c.schianti += s.schianti | 0;
   // i compagni di squadriglia: chi ha volato conta il volo, chi è caduto muore o torna ferito (solo voli veri con gregari assegnati)
   const squadra = Array.isArray(s.squadra) && s.squadra.length && !s.scuola ? chiudiSquadra(c, s.squadra, s.stormo || [], s.seme | 0) : [];
+  // il fronte: una missione della campagna decisa (riuscita o fallita) cambia la pressione sull'isola; un'isola presa porta un
+  // rinforzo, una persa costa un compagno ferito. Una missione lasciata a metà (esito 0) non conta né come vittoria né come sconfitta
+  let fronteEv = null;
+  if (s.mis && !s.mis.def.sopravvivenza && !s.scuola && s.esito) {
+    fronteEv = dopoMissione(c, s.mis.def.capitolo, s.esito > 0, primaVolta);
+    if (fronteEv && fronteEv.cambia === 'presa') { const p = rinforzo(c); if (p) squadra.push({ id: p.id, tipo: 'rinforzo', nome: nomeCompagno(p) }); }
+    else if (fronteEv && fronteEv.cambia === 'persa') { const p = perditaFronte(c); if (p) squadra.push({ id: p.id, tipo: 'perso', nome: nomeCompagno(p) }); }
+  }
   // il diario: una pagina per volo, ma non per le lezioni della scuola
   if (!s.scuola) {
     const pag = pulisciPagina({ d: oggi(), k: s.mis ? 'm' : s.arena ? 'd' : 'o', m: s.mis ? s.mis.def.id : '', e: s.esito > 0 || (!s.mis && s.finitoAl >= 0) ? 1 : 0,
@@ -463,7 +487,7 @@ export function contaVolo(s) {
   const aerei = CATALOGO.filter(a => a.tipo === 'punti' && puntiPrima < a.punti && c.punti >= a.punti).map(a => a.id);
   const gradoDopo = gradoDi(c.vittorie);
   scrivi(c);
-  return { totale, righe, missione, surv, trofei, medaglie, aerei, squadra, grado: gradoDopo > gradoPrima ? gradoDopo : -1, punti: c.punti };
+  return { totale, righe, missione, surv, trofei, medaglie, aerei, squadra, fronte: fronteEv, grado: gradoDopo > gradoPrima ? gradoDopo : -1, punti: c.punti };
 }
 
 // ---- il salvataggio in un file (BACKUP) ----
@@ -506,14 +530,19 @@ export function unisci(a, b) {
   const vuoto = x => !x.pilota.nome && !x.pilota.nominativo;
   const scelta = r.agg > c.agg || (r.agg === c.agg && vuoto(c) && !vuoto(r)) ? r : c;
   c.pilota = { ...scelta.pilota }; c.aereo = scelta.aereo; c.agg = Math.max(c.agg, r.agg);
+  const rPiuVoli = r.voli > c.voli;   // da guardare PRIMA di prendere i massimi: dopo, i voli di c sono già i più alti e il fronte di r non verrebbe mai scelto
   for (const k of CONTATORI) c[k] = Math.max(c[k], r[k]);
   if (r.dal < c.dal) c.dal = r.dal;
   {   // le due carriere (americana e giapponese): ogni lato unito col suo omonimo, poi quello dell'aereo scelto torna in primo piano
-    const lati = x => (x.lato === 'usa' ? { usa: x.missioni, giap: x.altro.missioni } : { giap: x.missioni, usa: x.altro.missioni });
-    const lc = lati(c), lr = lati(r), fine = { usa: fondiMissioni(lc.usa, lr.usa), giap: fondiMissioni(lc.giap, lr.giap) };
+    const lati = x => (x.lato === 'usa' ? { usa: x, giap: x.altro } : { giap: x, usa: x.altro });
+    const lc = lati(c), lr = lati(r), fine = {};
+    for (const k of ['usa', 'giap']) {
+      fine[k] = { missioni: fondiMissioni(lc[k].missioni, lr[k].missioni), fronte: pulisciFronte(rPiuVoli ? lr[k].fronte : lc[k].fronte) };
+    }
     const ora = latoAereo(c.aereo);
-    c.lato = ora; c.missioni = fine[ora];
-    c.altro = { missioni: fine[ora === 'usa' ? 'giap' : 'usa'] };
+    c.lato = ora; c.missioni = fine[ora].missioni; c.fronte = fine[ora].fronte;
+    c.altro = fine[ora === 'usa' ? 'giap' : 'usa'];
+    c.rotta = scelta.rotta || c.rotta || r.rotta;
   }
   // la sopravvivenza: le due classifiche insieme (stesse voci non si contano due volte), i conti più alti
   const sa = c.sopravvivenza, sb = r.sopravvivenza;

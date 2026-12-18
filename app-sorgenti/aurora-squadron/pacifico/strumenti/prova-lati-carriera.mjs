@@ -43,4 +43,18 @@ const L = lati(U);
 verifica('unione: ogni lato tiene il suo progresso', L.usa[id1]?.volte === 9 && L.giap[id1]?.volte === 3 && L.usa[id0]?.volte === 3, JSON.stringify(L).slice(0, 200));
 verifica('unione ripetibile (unire di nuovo non cambia niente)', JSON.stringify(C.unisci(U, U)) === JSON.stringify(U));
 verifica('dopo l\'unione l\'aereo scelto decide il lato in primo piano', U.lato === (U.aereo === 'a6m' ? 'giap' : 'usa'));
+// il fronte (pressione del nemico su ogni isola) sta dentro la carriera del lato: la pressione americana non è quella giapponese
+const pen = (i, v) => Array.from({ length: 10 }, (_, j) => (j === i ? v : 0));
+salva({ v: 1, pilota: { nome: 'F', nominativo: 'F' }, aereo: 'p51', lato: 'usa', missioni: {}, fronte: { pen: pen(1, 9) }, altro: { missioni: {}, fronte: { pen: pen(2, 5) } }, rotta: 'australia', dal: '2026-12-01', agg: 10, voli: 4 });
+c = C.leggiVera();
+verifica('fronte: ogni lato ha la sua pressione (americano in primo piano col P-51D)', c.fronte.pen[1] === 9 && c.altro.fronte.pen[2] === 5);
+C.scegliAereo('a6m'); c = C.leggiVera();
+verifica('fronte: passando all\'A6M la pressione giapponese passa in primo piano e quella americana resta in `altro`', c.fronte.pen[2] === 5 && c.fronte.pen[1] === 0 && c.altro.fronte.pen[1] === 9);
+verifica('fronte: la via giapponese (Hawaii o Australia) sta nella carriera e si salva', C.rottaGiap(c) === 'australia' && (C.scegliRotta('hawaii'), C.leggiVera().rotta === 'hawaii' && JSON.parse(memoria.get('aurora-pacifico:carriera')).rotta === 'hawaii'));
+salva({ v: 1, pilota: { nome: 'F', nominativo: 'F' }, aereo: 'p51', lato: 'usa', missioni: {}, fronte: { pen: pen(0, 3) }, altro: { missioni: {}, fronte: { pen: pen(0, 1) } }, dal: '2026-12-01', agg: 11, voli: 2 });
+const poco = JSON.parse(JSON.stringify(C.leggiVera()));
+salva({ v: 1, pilota: { nome: 'F', nominativo: 'F' }, aereo: 'p51', lato: 'usa', missioni: {}, fronte: { pen: pen(0, 7) }, altro: { missioni: {}, fronte: { pen: pen(0, 4) } }, dal: '2026-12-01', agg: 11, voli: 8 });
+const molto = JSON.parse(JSON.stringify(C.leggiVera()));
+const UF = C.unisci(poco, molto);
+verifica('fronte: unendo due dispositivi si tiene il fronte di quello con più voli, lato per lato', UF.fronte.pen[0] === 7 && UF.altro.fronte.pen[0] === 4 && JSON.stringify(C.unisci(UF, UF)) === JSON.stringify(UF), JSON.stringify([UF.fronte.pen[0], UF.altro.fronte.pen[0]]));
 console.log(errori ? `${errori} errori` : 'prova-lati-carriera: tutto ok'); process.exit(errori ? 1 : 0);

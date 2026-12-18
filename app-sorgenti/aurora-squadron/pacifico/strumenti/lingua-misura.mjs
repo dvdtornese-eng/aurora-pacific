@@ -75,7 +75,7 @@ export function misuraPagina() {
 
 // Le pagine del menu da aprire (window.__volo.menu.apri), con una scheda o una missione dove serve.
 export const PAGINE = [['menu', null], ['opzioni', { scheda: 'volo' }], ['opzioni', { scheda: 'lingua' }], ['opzioni', { scheda: 'comandi' }], ['opzioni', { scheda: 'video' }], ['opzioni', { scheda: 'audio' }],
-  ['comandi', null], ['hangar', null], ['pilota', null], ['crediti', null], ['scuola', null], ['sopravvivenza', null], ['campagna', null], ['carico', {}],
+  ['comandi', null], ['hangar', null], ['pilota', null], ['crediti', null], ['scuola', null], ['sopravvivenza', null], ['campagna', null], ['fronte', null], ['carico', {}],
   ['missione', { id: 'convoy' }], ['missione', { id: 'scramble' }], ['missione', { id: 'op10final' }], ['missione', { id: 'op3final' }], ['missione', { id: 'op5m3' }], ['missione', { id: 'op2m7' }], ['lascia', null], ['accedi', null]];
 export const nomePagina = ([pag, o]) => `${pag}${o?.scheda ? ':' + o.scheda : ''}${o?.id ? ':' + o.id : ''}`;
 

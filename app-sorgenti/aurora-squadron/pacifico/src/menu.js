@@ -21,7 +21,7 @@ import { amica } from './squadre.js';
 import { creaNavigazione } from './navigazione.js';
 import { SCHEDA } from './aerei/index.js';
 import {
-  GRADI, ASSO, gradoDi, leggi, contaVolo, VOLO_MINIMO, CATALOGO, AEREO, statoAereo, aereoScelto, scegliAereo,
+  GRADI, ASSO, gradoDi, leggi, contaVolo, VOLO_MINIMO, CATALOGO, AEREO, statoAereo, aereoScelto, scegliAereo, rottaGiap, scegliRotta,
   stelleDi, stelleTotali, STELLE_MAX, missioniDi, stelleCapitolo, capitoloAperto, missioneAperta, prossimaMissione,
   missioneDopo, TROFEI, trofeo, cambiaProfilo, esporta, daFile, sostituisci, FILE_MAX, ROMANI, SBLOCCA_TUTTO,
   vistaDaGiocatore, impostaVistaGiocatore, daOspite, inProva, TOP_MAX,
@@ -29,6 +29,7 @@ import {
 } from './carriera.js';
 import { nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { GREGARI_CAPITOLO } from './sim/gregari.js';
+import { fronte as datiFronte, missioneConsigliata, PERSA_DA, isoleDi, cinegiornale } from './fronte.js';
 import { nastrino, medagliaSvg, FORME_INSEGNA } from './medaglie-svg.js';
 import { rigaNuovoPilota, collegaNuovoPilota } from './nuovo-pilota.js';
 import { alaGuadagnate } from './scuola.js';
@@ -106,7 +107,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   const TITOLI = {
     briefing: 'MISSION BRIEFING', comandi: 'CONTROLS', opzioni: 'SETTINGS', hangar: 'HANGAR',
     pilota: 'PILOT RECORD', crediti: 'CREDITS · MODELS, MUSIC, LICENSES', lascia: 'LEAVE THE MISSION?',
-    campagna: 'CAMPAIGN', missione: 'MISSION', carico: 'LOADOUT', debriefing: 'DEBRIEFING', accedi: 'CAMPAIGN · SIGN IN', scuola: 'EARN YOUR WINGS', sopravvivenza: 'SURVIVAL',
+    campagna: 'CAMPAIGN', fronte: 'THE PACIFIC FRONT', missione: 'MISSION', carico: 'LOADOUT', debriefing: 'DEBRIEFING', accedi: 'CAMPAIGN · SIGN IN', scuola: 'EARN YOUR WINGS', sopravvivenza: 'SURVIVAL',
   };
   // le pagine che si riempiono quando si aprono (numeri della carriera che cambiano a ogni volo)
   const riempi = {};
@@ -202,7 +203,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     if (!TITOLI[pagina]) return;
     // (6/12, Davide: «Campagna solo con account») senza account la campagna non si apre: c'è la pagina che lo spiega
     // e porta all'accesso (sotto, riempi.accedi)
-    if ((pagina === 'campagna' || pagina === 'missione') && !campagnaAperta()) pagina = 'accedi';
+    if ((pagina === 'campagna' || pagina === 'missione' || pagina === 'fronte') && !campagnaAperta()) pagina = 'accedi';
     applicaLato(giapponese(aereoScelto(leggi())));   // (regole 66) le missioni dalla parte del Giappone: altri nomi, testi e luoghi
     if (!aperto()) daDove = document.activeElement;
     foglio.dataset.pagina = pagina;
@@ -884,7 +885,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     mostraPilota(); mostraHangar(); aggiornaScelta();
     if (garageAperto() && !aperto()) { gQui = indiceDi(aereoScelto(leggi())); disegnaGarage(); }
     const pagina = foglio.dataset.pagina;
-    if (aperto() && ['pilota', 'campagna', 'hangar'].includes(pagina) && !scrive(document.activeElement)) apri(pagina, { scheda: foglio.dataset.scheda });
+    if (aperto() && ['pilota', 'campagna', 'fronte', 'hangar'].includes(pagina) && !scrive(document.activeElement)) apri(pagina, { scheda: foglio.dataset.scheda });
   }
   // il profilo: si salva appena si esce da una casella (o con Invio)
   function preparaProfilo(c) {
@@ -980,7 +981,8 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     }).join('');
     const strada = curva(tappe);
     const f = $('campagna-foglio');
-    f.innerHTML = `<div class="c-testa"><div class="c-somma"><span>${STELLA}<b>${tot}</b>/${STELLE_MAX} stars</span><span><b>${mille(c.punti)}</b> points</span><span><b>${MISSIONI.filter(m => stelleDi(c, m.id)[0]).length}</b>/${MISSIONI.length} missions</span></div>${rigaProva()}</div>
+    f.innerHTML = `<div class="c-testa"><div class="c-somma"><span>${STELLA}<b>${tot}</b>/${STELLE_MAX} stars</span><span><b>${mille(c.punti)}</b> points</span><span><b>${MISSIONI.filter(m => stelleDi(c, m.id)[0]).length}</b>/${MISSIONI.length} missions</span></div>
+      <button type="button" class="m-btn fronte-btn" data-ico="campagna" id="c-fronte">FRONT MAP · ${datiFronte(c).linea}/10 ISLANDS HELD</button>${rigaProva()}</div>
       <div class="mappa-c">
         <svg class="mc-strada" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
           <path class="ombra" d="${strada}"/><path class="tutta" d="${strada}"/>${qui > 0 ? `<path class="fatta" d="${curva(tappe.slice(0, qui + 1))}"/>` : ''}
@@ -992,6 +994,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     mappa.style.height = `${H}px`; mappa.querySelector('svg').style.height = `${H}px`;
     for (const el of mappa.querySelectorAll('[data-y]')) { el.style.top = `${el.dataset.y}px`; if (el.dataset.x) el.style.left = `${el.dataset.x}%`; }
     for (const b of mappa.querySelectorAll('[data-missione]')) b.addEventListener('click', () => apri('missione', { id: b.dataset.missione }));
+    $('c-fronte').addEventListener('click', () => apri('fronte'));
     collegaProva(f, 'campagna');
     // il foglio si apre in cima: dopo il primo disegno si porta la prossima missione a metà del foglio
     requestAnimationFrame(() => {
@@ -1000,6 +1003,99 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       const r = n.getBoundingClientRect(), rc = corpo.getBoundingClientRect();
       corpo.scrollTop += r.top + r.height / 2 - (rc.top + rc.height / 2);
     });
+    return {};
+  };
+
+  // ---- (16/12) il fronte del Pacifico: dieci isole in fila da Midway al Giappone (fronte.js). Si prende un'isola completando le
+  // sue dieci missioni; il nemico reagisce: missioni fallite fanno salire la pressione, troppa e l'isola si perde. Toccando
+  // un'isola si vedono le sue missioni e si sceglie da dove partire ----
+  let isolaScelta = 0;
+  const STATI_FRONTE = { tenuta: 'HELD', persa: 'LOST · RETAKE IT', fronte: 'THE FRONT', nemica: 'ENEMY' };
+  riempi.fronte = (o = {}) => {
+    const c = leggi(), F = datiFronte(c), giap = giapponese(c.aereo);
+    const front = F.isole.find(x => x.stato === 'persa') || F.isole[F.linea] || F.isole[F.isole.length - 1];
+    if (o.isola) isolaScelta = o.isola;
+    if (!isolaScelta || !F.isole[isolaScelta - 1]) isolaScelta = front.k;
+    const sel = F.isole[isolaScelta - 1];
+    // quali isole hanno cambiato mano dall'ultima volta che si è guardata la carta: lì parte l'animazione della bandiera
+    let visti = []; try { visti = JSON.parse(localStorage.getItem('aurora-pacifico:fronte-visto') || '[]'); } catch { visti = []; }
+    const cambiate = new Set(F.isole.filter((x, j) => visti.length && visti[j] && visti[j] !== x.stato && (visti[j] === 'tenuta') !== (x.stato === 'tenuta')).map(x => x.k));
+    try { localStorage.setItem('aurora-pacifico:fronte-visto', JSON.stringify(F.isole.map(x => x.stato))); } catch { /* memoria piena: niente animazione la prossima volta */ }
+    const Y = x => x.y * 1.4;
+    const curva = (a, b, su = 1) => { const mx = (a.x + b.x) / 2 + (Y(b) - Y(a)) * 0.18 * su, my = (Y(a) + Y(b)) / 2 - (b.x - a.x) * 0.18 * su; return `M${a.x} ${Y(a)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x} ${Y(b)}`; };
+    const I = F.isole, frontIdx = Math.min(F.linea, I.length - 1);
+    // le frecce: avanzata (azzurro) tra le isole nostre, spinta sul fronte (ambra); controffensiva (arancio) se un'isola è persa
+    let frecce = '';
+    for (let j = 0; j < F.linea - 1; j++) frecce += `<path class="f-fr nostra" d="${curva(I[j], I[j + 1])}" marker-end="url(#pt-b)"/>`;
+    if (F.linea > 0 && F.linea < I.length) frecce += `<path class="f-fr spinta" d="${curva(I[F.linea - 1], I[F.linea])}" marker-end="url(#pt-a)"/>`;
+    if (F.linea === 0) frecce += `<circle class="f-pulsa" cx="${I[0].x}" cy="${Y(I[0])}" r="6"/>`;
+    for (const x of I) if (x.stato === 'persa' && x.k > 1) frecce += `<path class="f-fr contro" d="${curva(I[x.k - 1], I[x.k - 2], -1)}" marker-end="url(#pt-r)"/>`;
+    if (F.linea + 1 < I.length && I[F.linea].stato !== 'persa') frecce += `<path class="f-fr nemica" d="${curva(I[F.linea + 1], I[F.linea], -1)}" marker-end="url(#pt-g)"/>`;
+    // le isole: macchie di terra e scogliere intorno, fatte dal numero dell'isola
+    const terra = I.map(x => {
+      const r = 5.2 + (x.k % 3) * 0.8, pts = Array.from({ length: 9 }, (_, q) => { const a = q / 9 * Math.PI * 2, d = r * (0.78 + 0.28 * Math.sin(q * 2.3 + x.k * 1.7)); return `${(x.x + Math.cos(a) * d * 1.15).toFixed(2)} ${(Y(x) + Math.sin(a) * d * 0.85).toFixed(2)}`; });
+      return `<path class="f-terra ${x.stato}" d="M${pts.join(' L')} Z"/><path class="f-scogli" d="M${(x.x - r * 1.6).toFixed(1)} ${(Y(x) + r).toFixed(1)} q${r * 0.8} -1.6 ${r * 1.6} 0 t${r * 1.6} 0"/>`;
+    }).join('');
+    // le flotte: la nostra tra l'ultima isola nostra e il fronte, la nemica dietro il fronte; una piccola portaerei che beccheggia
+    const nave = (x, y, cl, rot = 0) => `<g class="f-flotta ${cl}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><g class="f-ondeggia"><path d="M-4.2 0.6 L4.6 0.6 L3.6 2 L-3.2 2 Z"/><rect x="-3" y="-0.6" width="7" height="1.2"/><rect x="0.8" y="-1.9" width="1.4" height="1.4"/><circle class="f-scia" cx="-5.6" cy="1.3" r="0.6"/></g></g>`;
+    const a0 = I[Math.max(0, F.linea - 1)], a1 = I[frontIdx], n1 = I[Math.min(I.length - 1, frontIdx + 1)];
+    const flotte = (F.linea > 0 ? nave((a0.x + a1.x) / 2 + 3, (Y(a0) + Y(a1)) / 2 + 2, 'amica', -8) : nave(I[0].x + 8, Y(I[0]) + 5, 'amica', 0))
+      + (frontIdx + 1 < I.length ? nave((a1.x + n1.x) / 2 - 3, (Y(a1) + Y(n1)) / 2 - 3, 'nemica', 172) : '');
+    // la rosa dei venti e la griglia
+    const griglia = [20, 40, 60, 80].map(v => `<line x1="${v}" y1="0" x2="${v}" y2="140"/>`).join('') + [28, 56, 84, 112].map(v => `<line x1="0" y1="${v}" x2="100" y2="${v}"/>`).join('');
+    const rosa = `<g class="f-rosa" transform="translate(14 124)"><circle r="8.5"/><circle r="5.5"/><path d="M0 -10 L1.6 -1.6 L10 0 L1.6 1.6 L0 10 L-1.6 1.6 L-10 0 L-1.6 -1.6 Z"/><path class="f-rosa2" d="M0 -7 L1 -1 L7 0 L1 1 L0 7 L-1 1 L-7 0 L-1 -1 Z" transform="rotate(45)"/><text y="-11.5" text-anchor="middle">N</text></g>`;
+    const bandieraDi = x => x.stato === 'tenuta' ? `<svg class="is-bandiera amica" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 0v14" class="asta"/><g class="drappo"><rect x="3" y="1" width="15" height="9" fill="#f2efe2"/><path d="M3 2.4h15M3 5h15M3 7.6h15" class="strisce"/><rect x="3" y="1" width="7" height="5" fill="#2d5f8f"/></g></svg>`
+      : x.stato === 'persa' ? `<svg class="is-bandiera nemica" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 0v14" class="asta"/><g class="drappo"><rect x="3" y="1" width="15" height="9" fill="#f2efe2"/><circle cx="10.5" cy="5.5" r="2.7" fill="#c9372c"/></g></svg>`
+      : x.stato === 'nemica' || x.stato === 'fronte' ? `<svg class="is-bandiera nemica" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 0v14" class="asta"/><g class="drappo"><rect x="3" y="1" width="15" height="9" fill="#f2efe2"/><circle cx="10.5" cy="5.5" r="2.7" fill="#c9372c"/></g></svg>` : '';
+    // (regole 76) dal lato giapponese le bandiere si scambiano: la nostra è il sole rosso, quella nemica le stelle
+    const bandiera = x => bandieraDi(giap ? { stato: x.stato === 'tenuta' ? 'nemica' : 'tenuta' } : x);
+    const punti = I.map(x => `<button type="button" class="isola ${x.stato}${x.k === sel.k ? ' scelta' : ''}${cambiate.has(x.k) ? ' cambia' : ''}" data-isola="${x.k}" data-x="${x.x}" data-y="${x.y}" aria-label="${esc(x.nome)}: ${STATI_FRONTE[x.stato]}, control ${x.controllo}%"${x.stato === 'fronte' ? ' data-base' : ''}>
+        ${bandiera(x)}<span class="is-tondo"><b>${x.k}</b></span><span class="is-nome ${x.x < 50 ? 'dx' : 'sx'}"><b>${esc(x.nome)}</b><i>${x.stato === 'tenuta' ? 'HELD' : x.stato === 'persa' ? 'LOST' : `${x.controllo}%`}</i></span></button>`).join('');
+    const rotta = I.map((x, j) => `${j ? 'L' : 'M'}${x.x} ${Y(x)}`).join(' ');
+    const ms = MISSIONI.filter(m => m.capitolo === sel.k), consigliata = missioneConsigliata(c, sel.k);
+    const elenco = ms.map((m, i) => {
+      const a = missioneAperta(c, m), s = stelleDi(c, m.id), fatta = !!s[0];
+      return `<li><button type="button" data-ico="briefing" class="m-btn f-miss${fatta ? ' fatta' : ''}${consigliata === m ? ' vola' : ''}" data-fmiss="${m.id}"${a.aperto ? '' : ' disabled'}><span>${i + 1}. <bdi>${esc(m.nome)}</bdi></span>${a.aperto ? stelle(s) : LUCCHETTO}</button></li>`;
+    }).join('');
+    const info = sel.stato === 'tenuta' ? 'Held by us. Every mission you fail here, and every one you leave undone elsewhere, gives the enemy time.'
+      : sel.stato === 'persa' ? `Counterattack! The enemy took it back (pressure ${sel.pen}, it falls at ${PERSA_DA}). Win a mission here to retake it.`
+      : sel.stato === 'fronte' ? `The front is here. Complete ${sel.n - sel.fatte} more mission${sel.n - sel.fatte === 1 ? '' : 's'} to take it. A failed mission raises the enemy pressure.`
+      : 'Beyond the front. Take the islands before it first.';
+    const f = $('fronte-foglio');
+    f.innerHTML = `<div class="c-testa"><div class="c-somma"><span><b>${F.linea}</b>/${F.isole.length} islands held</span><span>front at <b>${esc((F.isole[F.linea] || sel).nome)}</b></span></div>${rigaProva()}</div>
+      ${giap ? `<div class="scelte rotta-giap"><button type="button" class="m-btn${rottaGiap() === 'hawaii' ? ' vola' : ''}" data-rotta="hawaii">TOWARD HAWAII</button><button type="button" class="m-btn${rottaGiap() === 'australia' ? ' vola' : ''}" data-rotta="australia">TOWARD AUSTRALIA</button></div>` : ''}
+      <div class="fronte-carta">
+        <svg viewBox="0 0 100 140" aria-hidden="true">
+          <defs>
+            <marker id="pt-b" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#2d5f8f"/></marker>
+            <marker id="pt-a" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#e0a21a"/></marker>
+            <marker id="pt-r" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#d1553a"/></marker>
+            <marker id="pt-g" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#6f7a80"/></marker>
+          </defs>
+          <g class="f-griglia">${griglia}</g>
+          <path class="f-rotta" d="${rotta}"/>
+          ${terra}${frecce}${flotte}${rosa}
+          <rect class="f-cornice" x="1.2" y="1.2" width="97.6" height="137.6" rx="1"/>
+        </svg>${punti}
+      </div>
+      <div class="fronte-scheda ${sel.stato}">
+        <div class="fs-testa"><b>${ROMANI[sel.k - 1]} · <bdi>${esc(sel.nome)}</bdi></b><small>${STATI_FRONTE[sel.stato]}</small></div>
+        <p class="m-testo">${esc(sel.testo)} <span>${esc(info)}</span></p>
+        <dl class="fs-numeri"><div><dt>MISSIONS DONE</dt><dd>${sel.fatte}/${sel.n}</dd></div><div><dt>CONTROL</dt><dd>${sel.controllo}%</dd></div><div><dt>ENEMY PRESSURE</dt><dd>${sel.pen}</dd></div></dl>
+        <span class="avanza fs-barra"><i data-v="${(sel.controllo / 100).toFixed(3)}"></i></span>
+        ${sel.stato === 'tenuta' ? (() => { const cg = cinegiornale(sel.k, 'presa', giap, rottaGiap()); return `<div class="cine"><small>PACIFIC NEWSREEL · ARCHIVE</small><b>${esc(cg.titolo)}</b><p>${esc(cg.testo)}</p></div>`; })() : ''}
+        <ul class="f-elenco">${elenco}</ul>
+      </div>
+      <div class="scelte"><button type="button" class="m-btn" data-ico="campagna" id="f-indietro">CAMPAIGN</button>${consigliata && missioneAperta(c, consigliata).aperto ? `<button type="button" class="m-btn vola" data-ico="elica" id="f-vola" data-base${pronto() ? '' : ' disabled'}>${sel.fatte === sel.n ? 'RETAKE ISLAND' : 'NEXT MISSION'}</button>` : ''}</div>`;
+    const carta = f.querySelector('.fronte-carta');
+    for (const el of carta.querySelectorAll('[data-y]')) { el.style.top = `${el.dataset.y}%`; el.style.left = `${el.dataset.x}%`; }
+    lunghezze(f);
+    for (const b of carta.querySelectorAll('[data-isola]')) b.addEventListener('click', () => apri('fronte', { isola: +b.dataset.isola }));
+    for (const b of f.querySelectorAll('[data-fmiss]')) b.addEventListener('click', () => apri('missione', { id: b.dataset.fmiss }));
+    for (const b of f.querySelectorAll('[data-rotta]')) b.addEventListener('click', () => { scegliRotta(b.dataset.rotta); isolaScelta = 0; apri('fronte'); });
+    $('f-indietro').addEventListener('click', () => apri('campagna'));
+    $('f-vola')?.addEventListener('click', () => { if (pronto()) vola(consigliata.id); });
+    collegaProva(f, 'fronte');
     return {};
   };
 
@@ -1211,7 +1307,13 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <b>${nuovo.nome}</b>
         <p class="radiogramma"><small>WIRELESS · PRIORITY</small><span class="rg-testo">BASE TO ${esc(cs)}: ORDERS CAME THROUGH. YOU ARE PROMOTED TO ${nuovo.nome}, EFFECTIVE IMMEDIATELY. WELL DONE. OUT.</span></p></div>`;
     })() : '';
-    const squadra = (r?.squadra || []).map(e => `<li class="${e.tipo}"><span><b>${esc(e.nome)}</b> ${e.tipo === 'caduto' ? 'was shot down and did not come back.' : e.tipo === 'ferito' ? 'was shot down, but bailed out and is back wounded.' : `is promoted to ${e.grado}.`}</span></li>`).join('');
+    const squadra = (r?.squadra || []).map(e => `<li class="${e.tipo}"><span><b>${esc(e.nome)}</b> ${e.tipo === 'caduto' ? 'was shot down and did not come back.' : e.tipo === 'ferito' ? 'was shot down, but bailed out and is back wounded.' : e.tipo === 'rinforzo' ? 'arrives as a reinforcement.' : e.tipo === 'perso' ? 'was wounded in the fall of the island.' : `is promoted to ${e.grado}.`}</span></li>`).join('');
+    const fr = r?.fronte, nomeIsola = fr ? isoleDi(giapponese(aereoScelto(leggi())), rottaGiap())[fr.k - 1].nome : '';
+    const cg = fr && fr.cambia ? cinegiornale(fr.k, fr.cambia, giapponese(aereoScelto(leggi())), rottaGiap()) : null;
+    const notiziaFronte = !fr ? '' : fr.cambia === 'presa' ? `<b>${esc(nomeIsola)} is ours.</b> The front moves forward.`
+      : fr.cambia === 'persa' ? `<b>Counterattack: ${esc(nomeIsola)} is lost.</b> The front falls back. Win a mission there to retake it.`
+      : fr.cambia === 'ripresa' ? `<b>${esc(nomeIsola)} is retaken.</b> The front holds.`
+      : fr.riuscita ? `${esc(nomeIsola)}: enemy pressure down to ${fr.pen}.` : `${esc(nomeIsola)}: enemy pressure up to ${fr.pen}.`;
     const dopo = ok ? missioneDopo(m.id) : null;
     const c = leggi(), dopoAperta = dopo && missioneAperta(c, dopo).aperto;
     $('debriefing-foglio').innerHTML = `
@@ -1224,6 +1326,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <dl class="d-punti">${righe || '<div><dt>No points this time</dt><dd>+0</dd></div>'}<div class="totale"><dt>TOTAL</dt><dd>+${mille(r?.totale || 0)}</dd></div></dl>
       <p class="nota d-carriera">Career: ${mille(c.punti)} points · ★ ${stelleTotali(c)}/${STELLE_MAX}</p>
       ${sfide ? `<h3 class="d-h">CHALLENGES</h3><ul class="m-lista d-sfide sfide">${sfide}</ul>` : ''}
+      ${notiziaFronte ? `<h3 class="d-h">THE FRONT</h3><p class="d-fronte ${fr.cambia || (fr.riuscita ? 'su' : 'giu')}">${notiziaFronte}</p>${cg ? `<div class="cine"><small>PACIFIC NEWSREEL</small><b>${esc(cg.titolo)}</b><p class="rg-testo">${esc(cg.testo)}</p></div>` : ''}` : ''}
       ${squadra ? `<h3 class="d-h">YOUR SQUADRON</h3><ul class="m-lista d-squadra">${squadra}</ul>` : ''}
       ${medaglieNuove ? `<h3 class="d-h">MEDALS AWARDED</h3><ul class="medaglie">${medaglieNuove}</ul>` : ''}
       ${trofei ? `<h3 class="d-h">NEW TROPHIES</h3><ul class="trofei">${trofei}</ul>` : ''}

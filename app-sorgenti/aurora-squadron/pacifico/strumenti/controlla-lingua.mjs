@@ -76,6 +76,16 @@ const leggiLetterali = (file, solo) => {
 leggiLetterali('fronte.js'); leggiLetterali('cinegiornale.js'); leggiLetterali('main.js', /^'[A-Z][A-Z0-9 !?,.'()·×+-]+'$/);
 // i consigli del primo volo (consigli.js): frasi in maiuscolo, anche con «·» e punti interrogativi
 if (fs.existsSync(path.join(PAC, 'src/consigli.js'))) for (const m of fs.readFileSync(path.join(PAC, 'src/consigli.js'), 'utf8').matchAll(/'((?:[^'\\\n]|\\.){10,})'/g)) { const v = m[1].replace(/\\'/g, "'"); if (/^[A-Z0-9][A-Z0-9 ,.!?:·'()\/-]+$/.test(v) && v.includes(' ')) guarda(v, 'consigli.js'); }
+// 4b. (18/12) la pagina del fronte compone frasi in menu.js (comunicati, scheda dell'isola, resoconto): ognuna, riempita con valori di prova,
+// deve avere la sua traduzione. Se si cambia un testo in menu.js si cambia anche questa lista (strumenti/foto-fronte.mjs con LINGUA=xx la guarda sul vero schermo).
+for (const f of ['THE PACIFIC FRONT', 'HELD', 'LOST', 'LOST · RETAKE IT', 'CONTROL', 'ENEMY PRESSURE', 'RETAKE ISLAND', '/3 islands held', 'front at', 'MIDWAY: HELD, control 100%',
+  'The front is here. Complete 4 more missions to take it. A failed mission raises the enemy pressure.', 'The front is here. Complete 1 more mission to take it. A failed mission raises the enemy pressure.',
+  'Held by us. Every mission you fail here, and every one you leave undone elsewhere, gives the enemy time.', 'Beyond the front. Take the islands before it first.',
+  'Counterattack! The enemy took it back (pressure 44, it falls at 40). Win a mission here to retake it.',
+  'MIDWAY is ours.', 'The front moves forward.', 'Counterattack: MIDWAY is lost.', 'The front falls back. Win a mission there to retake it.', 'MIDWAY is retaken.', 'The front holds.',
+  'MIDWAY: enemy pressure down to 12.', 'MIDWAY: enemy pressure up to 20.', 'MIDWAY: OURS', 'MIDWAY: LOST', 'MIDWAY: RETAKEN',
+  'The enemy counterattacked at dawn and took MIDWAY back. Our units fell back to the sea. The front has moved.', 'Our flag is back on MIDWAY. The counterattack broke on the beaches and the front holds again.',
+  'was shot down and did not come back.', 'was shot down, but bailed out and is back wounded.', 'arrives as a reinforcement.', 'was wounded in the fall of the island.']) guarda(f, 'menu.js (fronte)');
 const TUTTO = process.argv.includes('--tutto');
 let fallita = false;
 for (const l of LING) {

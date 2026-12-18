@@ -54,6 +54,7 @@ const cache = new Map();
 const viste = new Set();      // frasi con lettere senza traduzione: per `mancanti()`
 const prodotte = new Set();   // le frasi che il traduttore stesso ha scritto (anche in maiuscolo): non sono «mancanti»
 const haLettere = /[A-Za-z]{2}/;
+const soloRomani = /^\s*[IVX]{1,4}[\s·.:)-]*$/;   // i numeri romani dei capitoli («II ·») restano com'è: non sono parole da tradurre
 
 function cerca(s) {
   const e = esatte.get(s);
@@ -69,7 +70,7 @@ function cerca(s) {
 
 /** La frase tradotta (o com'è, se non c'è). Tiene gli spazi davanti e dietro. */
 export function tr(s) {
-  if (!tradotta || !s || !haLettere.test(s)) return s;
+  if (!tradotta || !s || !haLettere.test(s) || soloRomani.test(s)) return s;
   const c = cache.get(s);
   if (c !== undefined) return c;
   const t = s.trim();
