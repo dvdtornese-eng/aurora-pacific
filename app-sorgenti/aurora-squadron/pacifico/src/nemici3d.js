@@ -1462,7 +1462,10 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     return { chiave: VOLO[v], geometria: zeriIm[v].geometry, materiale: zeriIm[v].material, tinta: COL_TINTA[a.squadra || 0] };
   }
 
-  return { aggiorna, lampi, reimposta, cinema, sbuffi: () => eff.quanti(), segni: on => segni.mostra(on), bersaglio: () => segni.bersaglio(),
+  // il nome vero del tipo con cui si vede un aereo (per la freccia dell'HUD): dal lato giapponese CORSAIR, MUSTANG, B-17...
+  const NOMI_TIPO = { f4u: 'CORSAIR', p51: 'MUSTANG', p47: 'THUNDERBOLT', p38: 'LIGHTNING', tbf: 'AVENGER', sbd: 'DAUNTLESS', b25: 'B-25', b17: 'B-17', f6f: 'HELLCAT', g3m: 'BETTY', b5n: 'KATE', d3a: 'VAL', zero: 'ZERO', zero2: 'ZERO', shinden: 'SHINDEN' };
+  const tipoNemico = a => NOMI_TIPO[VOLO[indiceVolo(a)]] || '';
+  return { aggiorna, lampi, reimposta, cinema, tipoNemico, sbuffi: () => eff.quanti(), segni: on => segni.mostra(on), bersaglio: () => segni.bersaglio(),
     segnali: elenco => segni.segnali(elenco), copie: () => ritaglio.conta(), ritaglio, relitto, eroe,
     // (15/12) il trailer: attesaEroe() la promessa della sua portaerei (o null), scaldaEroe() il trailer partirà: i file della
     // portaerei si scaricano appena c'è la portaerei del gioco (ne prende la forma del ponte, vedi portaerei-eroe.js)

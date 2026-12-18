@@ -1489,5 +1489,17 @@ try {
   ok('ponte giapponese: schiuma e scia della base usano lo scafo del modello giusto', !/flotta\.portaerei\.userData\.scafo/.test(n3d) && /baseNave\(\)\.userData\.scafo/.test(n3d));
 } catch (e) { ok('blocco 45: portaerei giapponese' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 46. LA FRECCIA DICE IL TIPO VERO ANCHE DAL LATO GIAPPONESE (16/12, rientra 18/12, voce IN completata): chi vola un aereo giapponese vede nemici americani (Corsair, Mustang, B-17...):
+//     la freccia dell'HUD non può dire ZERO (e il contatore YANKEES). Il nome viene dal modello con cui il nemico è disegnato (nemici3d.js `tipoNemico`, via scena.js).
+try {
+  const n3d = leggi('src/nemici3d.js'), scena = leggi('src/scena.js'), main = leggi('src/main.js');
+  ok('freccia: il tipo vero (CORSAIR, MUSTANG, B-17...) viene dal modello con cui il nemico è disegnato (tipoNemico di nemici3d.js, passato da scena.js)', /const tipoNemico = a => NOMI_TIPO\[VOLO\[indiceVolo\(a\)\]\] \|\| ''/.test(n3d) && /tipoNemico: a => nemici\.tipoNemico\(a\)/.test(scena));
+  ok('freccia: solo dal lato giapponese main.js usa il tipo vero (dal lato americano restano ZERO, BOMBER...)', /tipoV = giapponese\(s\.aereo\) && scena\.tipoNemico \? scena\.tipoNemico\(t\) \|\| tipo : tipo/.test(main));
+  // ogni modello che un nemico può avere dal lato giapponese ha il suo nome (f4u, p51, p47, p38, tbf, sbd, b25, b17, f6f)
+  const nomi = n3d.match(/const NOMI_TIPO = \{([^}]*)\}/)?.[1] || '';
+  const mancano = ['f4u', 'p51', 'p47', 'p38', 'tbf', 'sbd', 'b25', 'b17', 'f6f'].filter(m => !new RegExp(`\\b${m}:`).test(nomi));
+  ok('freccia: i nove aerei americani che il Giappone incontra hanno il nome del tipo', mancano.length === 0, mancano.join(' '));
+} catch (e) { ok('blocco 46: freccia con il tipo vero' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

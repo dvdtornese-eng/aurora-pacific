@@ -2046,7 +2046,7 @@ function aggiornaHud() {
   // (16/12, rientra 18/12) la freccia dice anche COSA indica: `tipoV` (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE, BATTLESHIP, SCOUT) è la
   // chiave inglese della scritta sotto la distanza (hud.js la traduce); il colore resta il rosso dei nemici e il verde dell'amico
   let vicino = null, dv = Infinity, frecciaDati = null, tipoV = '';
-  const cerca = (lista, tipo = 'ZERO') => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; tipoV = tipo; } } };
+  const cerca = (lista, tipo = 'ZERO') => { for (const t of lista) { if (!t.vivo || amica(t.squadra || 0)) continue; const d = Math.hypot(t.x - s.pos[0], t.y - s.pos[1], t.z - s.pos[2]); if (d < dv) { dv = d; vicino = t; tipoV = giapponese(s.aereo) && scena.tipoNemico ? scena.tipoNemico(t) || tipo : tipo; } } };
   cerca(s.zeri);
   // (6/12) nelle missioni anche i bombardieri e gli Zero che cacciano i B-17 (stanno nello stormo della battaglia)
   if (s.mis) cerca(s.stormo, 'BOMBER');
