@@ -9,13 +9,13 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
+import { lanciaBrowser } from './comune.mjs';
 import sharp from 'sharp';
 import { AEREI_GIOCO } from '../src/aerei/index.js';
 
 const qui = dirname(fileURLToPath(import.meta.url));
 const gioco = resolve(qui, '..');
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
 
 // gli aerei pilotabili, dal registro (src/aerei/, 12/12 W1): il modello del giocatore e il giro per avere il muso in su
 // nella foto dall'alto (gradi, in senso orario, sagoma.giro nella scheda; GIRO_<ID>=… lo prova senza toccarla: si
@@ -29,7 +29,7 @@ const LATO = 160;   // pixel della foto; la maschera si rimpicciolisce nel CSS
 const server = await createServer({ root: gioco, configFile: false, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
 await server.listen();
 const base = server.resolvedUrls.local[0];
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await lanciaBrowser({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const pagina = await browser.newPage({ viewport: { width: LATO, height: LATO } });
 await pagina.goto(`${base}index.html`, { waitUntil: 'commit' });
 await pagina.setContent('<!doctype html><body></body>');

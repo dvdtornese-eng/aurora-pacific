@@ -9,7 +9,7 @@ export const giapponese = aereo => GIAPPONESI.includes(aereo);
 
 // i gregari volano lo stesso aereo del giocatore: il numero è l'indice in MODELLI_BATTAGLIA (sim/battaglia.js).
 // Lo Zero (a6m) è il modello 0, già nella battaglia; il P-47 è il «f4f» (nemici3d.js lo veste col P-47).
-export const MODELLO_GREGARIO = { p51: 4, f4u: 3, p47: 2, p38: 8, tbf: 9, sbd: 10, a6m: 0, jfight: 11 };
+export const MODELLO_GREGARIO = { p51: 4, f4u: 3, p47: 2, p38: 8, tbf: 9, sbd: 10, a6m: 0, jfight: 11, f6f: 12 };
 
 // la radio dalla parte del Giappone: stesse frasi, altre voci e altro nemico
 const VOCI = [
