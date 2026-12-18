@@ -1479,7 +1479,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     }
     condensaGiocatore(tempo, fermo);
     // (16/12) danni del proprio aereo: fori (solo dove l'aereo si vede), olio sul parabrezza (solo dalla cabina)
-    if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0); }   // l'olio è sul parabrezza: solo dalla cabina
+    if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0, s.colpiPresi || 0); }   // l'olio è sul parabrezza: solo dalla cabina
     // (regole 56) il vento sull'aria: quello della partita se c'è, se no gli alisei da nord-est (la direzione del pennacchio del
     // vulcano). Nel trailer e nei filmati resta fermo: il loro fumo si piega già per conto suo (effetti.rogoCinema)
     if (s.vento) { VENTO_ARIA.x = s.vento.vx; VENTO_ARIA.z = s.vento.vz; }

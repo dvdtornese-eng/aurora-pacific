@@ -413,6 +413,29 @@ function distruggi(eff, o, tempo, g, fumaOra) {
   const et = tempo - o.mortoT;
   if (fumaOra && et < 45) { eff.fumata(o.x, o.y + 2 + et * 0.15, o.z, o.chiFumo, 1.1 + 0.8 * (1 - et / 45), 1); if (Math.random() < 0.25) eff.rogo(o.x, o.y, o.z, 0.8); }
 }
+// (16/12) un bersaglio a terra ferito ma ancora vivo (cannone, mezzo, batteria): sopra il 30% di danno un nastro di fumo
+// che ingrossa e si scurisce, a 35% e 65% un pezzo salta via (scoppietto con detriti), l'annerimento sale a gradini.
+// Ritorna il gradino di annerimento 0..4 (chi lo disegna cambia colore solo quando cambia)
+function ferito(eff, o, tempo, fumaOra, quota = 1.5) {
+  const f = o.saluteMax > 0 ? 1 - Math.max(0, o.salute) / o.saluteMax : 0;
+  if (f <= 0.02) return 0;
+  const V = o.vfxF || (o.vfxF = { chi: {}, st: 0 });
+  if (f > 0.35 && V.st < 1) { V.st = 1; eff.esplodi(o.x, o.y + 1, o.z, 0.3, true); }
+  if (f > 0.65 && V.st < 2) { V.st = 2; eff.esplodi(o.x, o.y + 1, o.z, 0.45, true); eff.rogo(o.x, o.y + 1, o.z, 0.7); }
+  // un bersaglio fermo non trascina il nastro: il punto d'emissione sale (9 m/s) e ogni 5 s ricomincia; due nastri sfalsati
+  // di 2,5 s, così una colonna c'è sempre. Un mezzo in marcia trascina il suo nastro da solo
+  if (f > 0.3 && fumaOra) {
+    const forza = 0.9 + 1.6 * f, scuro = 0.3 + 0.7 * f;
+    for (let k = 0; k < 2; k++) {
+      const ph = ((tempo + k * 2.5) % 5);
+      const nastro = V.chi2 || (V.chi2 = [{}, {}]);
+      if (ph < (V['ph' + k] ?? 9)) nastro[k] = {};
+      V['ph' + k] = ph;
+      eff.fumata(o.x, o.y + quota + (o.vel > 2 ? 0 : ph * 9), o.z, nastro[k], forza, scuro);
+    }
+  }
+  return Math.min(4, Math.ceil(f * 4));
+}
 const AFFONDA = 75;   // secondi per andare sotto (Davide 24/11: «piano piano»)
 const NERO = new THREE.Color(0x0b0a09), nero = new THREE.Color();
 // fin dove si vede il modello vero di una nave, per tipo (portaerei, incrociatore, cacciatorpediniere, trasporto)
@@ -1178,8 +1201,15 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       const vera = !!flotta[TORRETTA[g.tipo]];
       // il modello vero (cannone quadruplo o semovente) si gira tutto verso il bersaglio ma non si inclina
       d.position.set(g.x, vera ? g.y - 1.5 : g.y + 0.2, g.z); d.scale.setScalar(1);
-      if (g.vivo) d.lookAt(v.set(d.position.x + g.mx, d.position.y + (vera ? 0 : g.my), d.position.z + g.mz));
-      else {
+      if (g.vivo) {
+        d.lookAt(v.set(d.position.x + g.mx, d.position.y + (vera ? 0 : g.my), d.position.z + g.mz));
+        const liv = ferito(eff, g, tempo, fumaOra);
+        if (liv !== (g.livAnn || 0)) {
+          g.livAnn = liv; nero.copy(BIANCO).lerp(SCURO, liv / 5);
+          terra.torr[g.tipo].setColorAt(i, nero); terra.post[g.tipo].setColorAt(i, nero);
+          terra.torr[g.tipo].instanceColor.needsUpdate = true; terra.post[g.tipo].instanceColor.needsUpdate = true;
+        }
+      } else {
         d.rotation.set(vera ? 0.15 : 0.5, 0, 0);
         if (!terra.morti.has(g)) { terra.morti.add(g); terra.torr[g.tipo].setColorAt(i, SCURO); terra.post[g.tipo].setColorAt(i, SCURO); terra.torr[g.tipo].instanceColor.needsUpdate = true; terra.post[g.tipo].instanceColor.needsUpdate = true; }
         distruggi(eff, g, tempo, 1.0, fumaOra);
@@ -1199,8 +1229,13 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       if (m.vivo && terra.scuri[m.tipo].has(i)) { terra.scuri[m.tipo].delete(i); terra.mezzi[m.tipo].setColorAt(i, BIANCO); terra.mezzi[m.tipo].instanceColor.needsUpdate = true; }
       d.position.set(m.ox + (m.x - m.ox) * a, m.oy + (m.y - m.oy) * a - 1.2, m.oz + (m.z - m.oz) * a);
       d.scale.setScalar(1);
-      if (m.vivo) d.lookAt(v.set(d.position.x + m.fx, d.position.y, d.position.z + m.fz));
-      else {
+      if (m.vivo) {
+        d.lookAt(v.set(d.position.x + m.fx, d.position.y, d.position.z + m.fz));
+        const liv = ferito(eff, m, tempo, fumaOra, 2);
+        if (liv !== (m.livAnn || 0)) {
+          m.livAnn = liv; terra.mezzi[m.tipo].setColorAt(i, nero.copy(BIANCO).lerp(SCURO, liv / 5)); terra.mezzi[m.tipo].instanceColor.needsUpdate = true;
+        }
+      } else {
         if (!terra.morti.has(m) || !terra.scuri[m.tipo].has(i)) { terra.morti.add(m); terra.scuri[m.tipo].add(i); terra.mezzi[m.tipo].setColorAt(i, SCURO); terra.mezzi[m.tipo].instanceColor.needsUpdate = true; }
         d.lookAt(v.set(d.position.x + m.fx, d.position.y, d.position.z + m.fz)); d.rotateZ(0.25);
         distruggi(eff, m, tempo, 1.2, fumaOra);

@@ -1103,6 +1103,24 @@ export function creaHud(canvas, scena) {
     g.restore();
   }
 
+  // (16/12) gli strumenti con l'aereo colpito: sotto il 60% di salute le lancette tremano, sotto il 35% sbagliano di molto e a
+  // tratti impazziscono (velocità a fondo scala o a zero, bussola che gira, altimetro che si blocca). Solo grafica: il volo non cambia.
+  // Niente casualità: i guasti seguono il tempo, così sono gli stessi a ogni fotogramma di uno stesso istante.
+  let altBlocco = 0, altFermo = 0;
+  function guastoStrumenti(salute, ora, quotaVera) {
+    const g0 = Math.max(0, Math.min(1, (60 - salute) / 60));
+    if (g0 <= 0) { altBlocco = 0; return { vel: 0, prua: 0, quota: quotaVera }; }
+    const tr = (f, ph) => Math.sin(ora * f + ph) * Math.sin(ora * f * 2.3 + ph * 1.7);   // tremito irregolare, −1..1
+    let vel = tr(23, 0) * (6 + 60 * g0), prua = tr(17, 1) * (3 + 26 * g0), quota = tr(11, 2) * (15 + 260 * g0) + Math.sin(ora * 0.4) * 200 * g0 * g0;
+    if (g0 > 0.4) {
+      const a = (ora % 9) / 9, b = ((ora + 4) % 13) / 13, c = ((ora + 7) % 11) / 11;
+      if (a < 0.14) vel = a < 0.07 ? -9999 : 9999;              // la velocità cade a zero o si pianta a fondo scala
+      if (b < 0.1) prua += (b / 0.1) * 540;                      // la bussola gira
+      if (c < 0.17) { if (!altBlocco) { altBlocco = 1; altFermo = quotaVera + quota; } quota = altFermo - quotaVera; } else altBlocco = 0;   // l'altimetro si blocca
+    } else altBlocco = 0;
+    return { vel, prua, quota: quotaVera + quota };
+  }
+
   // s: la partita; F: il muso (per la prua); quota: metri dal suolo; conSegnali: i segnali della radio sullo schermo;
   // cloche: { sx, sy } da −1 a 1 (sy positivo = muso su), quanto è piegata la cloche, o null; freccia: { ang, dist }
   // (angolo in pixel e distanza in metri) del bersaglio fuori schermo, o null quando non c'è (vedi posFreccia)
@@ -1123,14 +1141,16 @@ export function creaHud(canvas, scena) {
     // gli strumenti in basso al centro
     if (verticale(w, h)) {   // (18/12) in piedi: in fila a sinistra di BOOST (a destra per i mancini), mai dietro i pulsanti
       const by = h - QV - 12, x0 = mancino ? w - 14 - QV - 2 * passoQV : 14 + QV;
-      velocita(x0, by, QV, s.vel * 3.6);
-      bussola(x0 + passoQV, by, QV, prua);
-      altimetro(x0 + 2 * passoQV, by, QV, quota);
+      const gs = guastoStrumenti(s.salute, s.passo / 60, quota);
+      velocita(x0, by, QV, Math.min(760, Math.max(0, s.vel * 3.6 + gs.vel)));
+      bussola(x0 + passoQV, by, QV, ((prua + gs.prua) % 360 + 360) % 360);
+      altimetro(x0 + 2 * passoQV, by, QV, Math.max(0, gs.quota));
     } else {
       const q = piccolo ? 34 : 46, gap = q * 2 + (piccolo ? 12 : 18), by = h - q - (piccolo ? 12 : 18);
-      velocita(w / 2 - gap, by, q, s.vel * 3.6);
-      bussola(w / 2, by, q, prua);
-      altimetro(w / 2 + gap, by, q, quota);
+      const gs = guastoStrumenti(s.salute, s.passo / 60, quota);
+      velocita(w / 2 - gap, by, q, Math.min(760, Math.max(0, s.vel * 3.6 + gs.vel)));
+      bussola(w / 2, by, q, ((prua + gs.prua) % 360 + 360) % 360);
+      altimetro(w / 2 + gap, by, q, Math.max(0, gs.quota));
     }
     // il collimatore per ultimo: sopra a tutto
     collimatore(s, cloche);
