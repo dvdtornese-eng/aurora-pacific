@@ -1008,8 +1008,11 @@ export function creaAudioGioco(suoni) {
       if (J.pn) porta(J.pn.pan, (ux * L.rx + uy * L.ry + uz * L.rz) * 0.85, 0.08);
     }
     // le sparatorie lontane: sempre un filo (è una battaglia), più forti quando l'azione sale; il centro vaga piano
-    const x = lim((intensita - 0.3) / 0.7, 0, 1), F = anelli.fuoco;
-    amb.fuoco = muto ? 0 : G.fuoco * (0.3 + 0.7 * x) * (partita.rulla ? 0.45 : 1);   // (16/12) sulla pista di casa la battaglia è più lontana: si sentono gomme e motore
+    // (17/12) NON più «sempre un filo»: era un anello di 3,4 s uguale a sé stesso, acceso anche nella calma, e si sentiva girare in continuo («suono strano senza
+    // senso», Davide da iPhone). Ora tace nella calma (intensità ≤ 0,45), sale solo con l'azione vera, e il tono deriva piano perché il giro non si riconosca
+    const x = lim((intensita - 0.45) / 0.55, 0, 1), F = anelli.fuoco;
+    amb.fuoco = muto ? 0 : G.fuoco * x * x * (partita.rulla ? 0.45 : 1);
+    porta(F.src.playbackRate, 1 + 0.05 * Math.sin(ctx.currentTime * 0.37) + 0.03 * Math.sin(ctx.currentTime * 0.91 + 1.3), 0.6);   // (16/12) sulla pista di casa la battaglia è più lontana: si sentono gomme e motore
     porta(F.g.gain, amb.fuoco, 0.8);
     porta(F.lp.frequency, L.cabina ? 1300 : 2200, 0.3);
     if (F.pn) porta(F.pn.pan, 0.45 * Math.sin(ctx.currentTime * 0.07), 0.5);

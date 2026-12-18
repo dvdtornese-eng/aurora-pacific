@@ -108,6 +108,14 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('suoni: tetto ai pezzi identici entro 25 ms', /if \(gemelli >= 2\) return null;/.test(g) && /Math\.abs\(v\.t - t\) < 0\.025/.test(g));
 }
 
+// 7f. NIENTE ANELLO CORTO ACCESO NELLA CALMA (17/12, «suono strano che gira in continuo», iPhone): le sparatorie lontane (anello di 3,4 s) suonavano sempre,
+//     anche con intensità 0,3, e si riconoscevano ripetersi. Ora tacciono nella calma; gli anelli del banco ambienti non devono avere un minimo > 0.
+{
+  const g = leggi('src/audio/gioco.js');
+  ok('sparatorie lontane: tacciono nella calma (soglia 0,45, volume ∝ x²)', /const x = lim\(\(intensita - 0\.45\) \/ 0\.55, 0, 1\), F = anelli\.fuoco;/.test(g) && /G\.fuoco \* x \* x/.test(g));
+  ok('sparatorie lontane: il tono deriva (nessun giro identico)', /porta\(F\.src\.playbackRate, 1 \+ 0\.05/.test(g));
+}
+
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 {
   const a = leggi('src/apertura/apertura.js');
