@@ -6,6 +6,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs || exit 1
 while read -r _ locale rif remoto; do
   [ "$rif" = "refs/heads/main" ] || continue
+  node "$S" solo-lucchetto --da "$remoto" --a "$locale" && continue   # prendere o rilasciare il lucchetto non chiede il lucchetto
   node "$S" tieni || exit 1
   node "$S" verifica --da "$remoto" --a "$locale" || exit 1
 done

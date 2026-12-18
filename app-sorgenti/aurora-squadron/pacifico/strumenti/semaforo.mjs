@@ -4,6 +4,7 @@
 //   node strumenti/semaforo.mjs prendi [--chi N] [--attendi S] [--scopo T]   prende il lucchetto (S secondi di attesa al massimo)
 //   node strumenti/semaforo.mjs tieni [--chi N]             esce 0 solo se il lucchetto è tuo
 //   node strumenti/semaforo.mjs rilascia [--chi N] [--forza]   lo rilascia (--forza solo se scaduto)
+//   node strumenti/semaforo.mjs solo-lucchetto --da REV --a REV   esce 0 se il tratto tocca solo SEMAFORO-LUCCHETTO.json (l'hook non chiede il lucchetto)
 //   node strumenti/semaforo.mjs verifica --da REV --a REV   controlla i commit del tratto (provato su iPhone/iPad/Mac, controllo del difetto)
 //   node strumenti/semaforo.mjs cancello --da REV --a REV   quello che gira nel workflow prima di pubblicare: luce + verifica
 //   node strumenti/semaforo.mjs --prova                     prova di sé stesso (nella build)
@@ -50,6 +51,13 @@ function verifica(da, a) {
   }
   console.log(`${rossi ? 'NO  ' : 'ok  '} ${shas.length} commit controllati (provato su iPhone/iPad/Mac, controllo per ogni difetto)`);
   return rossi === 0;
+}
+
+// Il push che prende o rilascia il lucchetto tocca SOLO il suo file: quello non deve chiedere il lucchetto (altrimenti non lo prende nessuno).
+export const soloLucchetto = file => file.length > 0 && file.every(f => f === `${RADICE}/SEMAFORO-LUCCHETTO.json`);
+function trattoSoloLucchetto(da, a) {
+  if (!da || /^0+$/.test(da) || prova(['cat-file', '-e', da + '^{commit}']) === null) return false;
+  return soloLucchetto((prova(['diff', '--name-only', da, a]) || '').split('\n').filter(Boolean));
 }
 
 // ---- la luce ----
@@ -116,6 +124,10 @@ function provaMe() {
   t('correzione con controllo → verde', giudica('Corregge le nuvole', P(), [`${R}/src/a.js`, `${R}/strumenti/prova-regressioni.mjs`]).length === 0);
   t('documenti e strumenti senza «Provato» → verdi', giudica('Nota', '', [`${R}/CLAUDE.md`, `${R}/strumenti/x.mjs`]).length === 0);
   t('ripristino della versione → esente', giudica('Ripristino versione di prima', '', [`${R}/src/a.js`]).length === 0);
+  t('il push del solo lucchetto non chiede il lucchetto', soloLucchetto([`${R}/SEMAFORO-LUCCHETTO.json`]));
+  t('un push che tocca anche altro lo chiede', !soloLucchetto([`${R}/SEMAFORO-LUCCHETTO.json`, `${R}/src/a.js`]) && !soloLucchetto([]));
+  const hook = fs.readFileSync(path.join(REPO, '.githooks/pre-push'), 'utf8');
+  t('l\'hook lascia passare il push del solo lucchetto prima di chiederlo', /solo-lucchetto[^\n]*continue/.test(hook) && hook.indexOf('solo-lucchetto') < hook.indexOf('tieni'));
   return ko;
 }
 
@@ -126,6 +138,7 @@ if (import.meta.filename === process.argv[1]) {
   else if (cmd === 'prendi') process.exit(await prendi());
   else if (cmd === 'tieni') { const l = lettura(); const mio = l && l.chi === chiSono() && !scaduto(l); console.log(mio ? 'ok  il lucchetto è tuo' : 'NO  non hai il lucchetto: `semaforo.mjs prendi`'); process.exit(mio ? 0 : 1); }
   else if (cmd === 'rilascia') process.exit(rilascia());
+  else if (cmd === 'solo-lucchetto') process.exit(trattoSoloLucchetto(arg('--da'), arg('--a', 'HEAD')) ? 0 : 1);
   else if (cmd === 'verifica') process.exit(verifica(arg('--da'), arg('--a', 'HEAD')) ? 0 : 1);
   else if (cmd === 'cancello') { const v = luce(), c = verifica(arg('--da'), arg('--a', 'HEAD')); process.exit(v && c ? 0 : 1); }
   else { console.log('uso: stato | prendi | tieni | rilascia | verifica --da R --a R | cancello --da R --a R | --prova'); process.exit(1); }
