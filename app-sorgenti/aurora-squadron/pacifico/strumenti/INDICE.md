@@ -145,10 +145,11 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `isole.mjs` — Aurora Squadron: Pacific 1942 — le «isole» di una maglia: i gruppi di triangoli attaccati fra loro. Un modello
 - `scatti.mjs` — Aurora Pacific — misura degli scatti (7/12). Davide: «la visuale che insegue l'aereo scattava in ogni condizio
 
-## controlla (5)
+## controlla (6)
 
 - `controlla-aerei.mjs` — Aurora Squadron: Pacific 1942 — controlla il registro degli aerei del giocatore (src/aerei/, 12/12 W1) prima d
 - `controlla-buchi.mjs` — Controllo di build: niente buchi negli elenchi.
+- `controlla-claude-md.mjs` — Controllo di build: i CLAUDE.md, gli agenti e REGOLE-AGENTI.md pesano al massimo 4096 byte (18/12); sopra il tetto la build si ferma.
 - `controlla-conflitti.mjs` — Controllo di build e di push: niente segni di conflitto lasciati nei file e niente numeri doppi nel registro d
 - `controlla-lingua.mjs` — Controllo delle lingue (16/12, nella build dal 18/12): FERMA la build se una lingua ha frasi senza traduzione o chiavi che mancano, se la lingua non è collegata al gioco, se il font giapponese non ha un carattere dei dizionari ja o se le etichette della mappa non vanno a capo.
 - `controlla-glb-dist.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli CHE ARRIVANO ONLINE (dist/), dopo vite build: identici al sorgente, senza decoder mancanti, solo lo «spegnitore» come sw.js (18/12).
