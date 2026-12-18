@@ -21,7 +21,7 @@ export const HANGAR = {
   // dove sta l'aereo: un po' verso il fondo, così dietro a lui c'è la parete e davanti il portone (frazione della profondità, + = verso il portone)
   fondo: -0.06,
   // la camera: campo verticale (in piedi, di lato), altezza sul pavimento, quanto in alto guarda, margine dalle pareti (frazione della sala)
-  fov: { largo: 44, stretto: 58 }, altezzaCamera: 1.8, salitaCamera: 0.09, margine: 0.8,
+  fov: { largo: 44, stretto: 58 }, altezzaCamera: 1.8, salitaCamera: 0.09, margine: 0.55,
   // quanto fa un giro la camera quando gira da sola (rad/s) e quanto si ferma dopo un tocco (s)
   giro: 0.16, pausa: 2.6,
   // il cambio d'aereo: durata dell'uscita e dell'entrata (s)

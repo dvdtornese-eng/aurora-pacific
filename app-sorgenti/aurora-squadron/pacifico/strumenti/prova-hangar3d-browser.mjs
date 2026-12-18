@@ -4,6 +4,7 @@
 //   · il posto libero è la parte grande dello schermo e il quadro non è nero né piatto (pixel del #garage-posto, con sharp);
 //   · il pulsante FLY resta in vista, anche se la piastra scorre;
 //   · nel Dogfight NESSUN tasto del carico (razzi e bombe sono un'eccezione: Davide, «nel dogfight non c'è niente»);
+//   · la camera fa un giro completo senza mai un fotogramma piatto (non attraversa muri né scaffali);
 //   · cambiando aereo la scena resta accesa e il nome cambia; la vernice scelta si vede (materiali con la tinta) e si ricorda;
 //   · si chiude l'hangar, si va in volo e il mondo si disegna di nuovo (non nero).
 // Foto in $FOTO (di base /tmp/hangar3d). SOLO=iphone,iphoneLato,ipad,ipadLato,mac per scegliere i formati.
@@ -85,6 +86,16 @@ async function vivo(p, r) {
   for (let i = 0; i < 5; i++) { x = await pixel(p, r); if (x.media > 25 && x.dev > 14) break; await p.waitForTimeout(500); }
   return x;
 }
+// una foto del quadro: se il fotogramma è vuoto (la cattura di Chromium con grafica software ogni tanto lo prende a metà) si rifà
+async function foto(p, file, clip) {
+  for (let i = 0; i < 6; i++) {
+    const png = await p.screenshot(clip ? { clip } : {});
+    const { data } = await sharp(png).greyscale().raw().toBuffer({ resolveWithObject: true });
+    let sm = 0; for (const v of data) sm += v; const m = sm / data.length; let q = 0; for (const v of data) q += (v - m) ** 2;
+    if (Math.sqrt(q / data.length) > 14 || i === 5) { fs.writeFileSync(file, png); return; }
+    await p.waitForTimeout(400);
+  }
+}
 const scelti = (process.env.SOLO || 'iphone,iphoneLato,ipad,ipadLato,mac').split(',');
 for (const nome of scelti) {
   const [W, H, t] = FORMATI[nome];
@@ -111,7 +122,26 @@ for (const nome of scelti) {
   ok('nel Dogfight nessun tasto del carico (razzi e bombe solo dove la partita li prevede)', chip === 0, `${chip} tasti`);
   const vern = await p.evaluate(() => document.querySelectorAll('#g-livree .g-vernice').length);
   ok('la vernice si sceglie lì: campioni di colore nell\'hangar', vern >= 4, `${vern} campioni`);
-  await p.screenshot({ path: `${OUT}/${nome}-1-hangar.png` });
+  await foto(p, `${OUT}/${nome}-1-hangar.png`);
+
+  // il giro completo della camera (passi di 0,03 rad, più di 360°): non deve mai attraversare un muro, uno scaffale o l'ufficio dell'edificio. Era un difetto vero:
+  // con la camera all'80% della sala, una volta per giro (ogni 41 s) lo schermo diventava piatto per 3 fotogrammi. Si leggono i pixel del canvas WebGL dentro la pagina
+  await p.evaluate(() => {
+    window.__piatti = [];
+    const cv = document.getElementById('mondo'), gl = cv.getContext('webgl2') || cv.getContext('webgl'), buf = new Uint8Array(4);
+    const passo = () => {
+      const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, v = [];
+      for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) { gl.readPixels(Math.floor(W * i / 7), Math.floor(H * (0.12 + 0.4 * j / 7)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf); v.push(buf[0] + buf[1] + buf[2]); }
+      const m = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length);
+      if (sd < 6) window.__piatti.push(+window.__volo.scena().vetrinaAngolo().toFixed(2));
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+    window.__volo.scena().vetrinaGiro(false);
+  });
+  for (let k = 0; k < 220; k++) { await p.evaluate(() => window.__volo.scena().vetrinaOrbita(0.03)); await p.waitForTimeout(110); }
+  const piatti = await p.evaluate(() => window.__piatti);
+  ok('giro completo della camera: mai un fotogramma piatto (la camera non attraversa muri né scaffali)', piatti.length === 0, piatti.length ? `angoli ${[...new Set(piatti)].slice(0, 6).join(' ')}` : '');
 
   // la vernice: toccandone una l'aereo nella sala prende la tinta e la scelta si ricorda
   const tinte = () => p.evaluate(() => { const sc = window.__volo.scena().hangarScena(); let n = 0; sc && sc.traverse(o => { if (o.isMesh && [].concat(o.material).some(x => x && x.userData && x.userData.livrea)) n++; }); return n; });
@@ -121,20 +151,20 @@ for (const nome of scelti) {
   const dopo = await tinte();
   const salvata = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora-pacifico:hangar') || '{}').livrea);
   ok('una vernice toccata tinge l\'aereo nella sala e si ricorda', prima === 0 && dopo > 0 && salvata && salvata !== 'std', `tinte ${prima}→${dopo}, salvata ${salvata}`);
-  await p.screenshot({ path: `${OUT}/${nome}-2-vernice.png` });
+  await foto(p, `${OUT}/${nome}-2-vernice.png`);
   await p.evaluate(() => document.querySelector('#g-livree .g-vernice[data-id="std"]').click());
 
   // il cambio d'aereo: la scena resta accesa, il nome cambia, quello nuovo entra
   const nome0 = await p.textContent('#g-nome');
   await p.evaluate(() => document.querySelector('.g-giro[data-verso="1"]').click());
-  await p.waitForTimeout(250); await p.screenshot({ path: `${OUT}/${nome}-3-esce.png` });
-  await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/${nome}-4-entra.png` });
+  await p.waitForTimeout(250); await foto(p, `${OUT}/${nome}-3-esce.png`);
+  await p.waitForTimeout(500); await foto(p, `${OUT}/${nome}-4-entra.png`);
   await p.waitForTimeout(2200);
   const nome1 = await p.textContent('#g-nome');
   ok('cambiando aereo la scena resta accesa e il nome cambia', await p.evaluate(() => window.__volo.scena().hangarDentro()) && nome1 !== nome0, `${nome0} → ${nome1}`);
   const px2 = await vivo(p, posto);
   ok('il nuovo aereo è entrato: il quadro non è nero', px2.media > 25 && px2.dev > 14, `luce ${px2.media.toFixed(0)}, variazione ${px2.dev.toFixed(0)}`);
-  await p.screenshot({ path: `${OUT}/${nome}-5-nuovo.png` });
+  await foto(p, `${OUT}/${nome}-5-nuovo.png`);
 
   // si esce dall'hangar e si vola: la scena del mondo torna e non è nera
   await p.evaluate(() => document.getElementById('g-via').click());   // FLY · DOGFIGHT: chiude l'hangar e parte
@@ -145,7 +175,7 @@ for (const nome of scelti) {
   ok('si va in volo dopo l\'hangar', (await p.evaluate(() => window.__volo.modo())) === 'volo');
   const pv = await vivo(p, { x: 0, y: 0, width: W, height: H });
   ok('in volo il mondo si disegna (non nero, non piatto)', pv.media > 25 && pv.dev > 14, `luce ${pv.media.toFixed(0)}, variazione ${pv.dev.toFixed(0)}`);
-  await p.screenshot({ path: `${OUT}/${nome}-6-volo.png` });
+  await foto(p, `${OUT}/${nome}-6-volo.png`);
   ok('nessun errore in console', err.length === 0, err.slice(0, 2).join(' | '));
   await p.context().close();
 }

@@ -1628,6 +1628,10 @@ try {
   ok('hangar 3D: l\'aereo sta a terra col carrello già giù (sH.subito: niente ruote che escono mentre entra) e nell\'assetto della simulazione (posaParcheggiato usa ASSETTO e RUOTE_GEO)', /subito: true/.test(scena) && /s\.subito/.test(car) && /ASSETTO\[id\]/.test(h3) && /RUOTE_GEO\[id\]/.test(h3));
   ok('hangar 3D: la vernice (PAINT) si sceglie nell\'hangar con campioni di colore (disegnaLivree) e cambia subito l\'aereo (livrea → scena.impostaLivrea)', /function disegnaLivree\(/.test(menu) && /disegnaLivree\(\);/.test(menu) && /id="g-livree"/.test(idx) && /livrea\(b\.dataset\.id\)/.test(menu));
   ok('hangar 3D: il posto libero #garage-posto è vuoto (la sala 3D si vede, niente tasti o righello sopra); i tasti del carico stanno nella piastra', /<div class="g-posto" id="garage-posto"><\/div>/.test(idx) && /id="g-carichi"/.test(idx) && idx.indexOf('id="g-carichi"') > idx.indexOf('class="g-pannello"'));
+  // (18/12) la camera dell'hangar gira in tondo: all'80% della sala attraversava un oggetto dell'edificio e una volta per giro (41 s) lo schermo diventava piatto per 3 fotogrammi.
+  // Il margine (HANGAR.margine) è la parte della mezza sala dove può arrivare la camera, e con lei cresce la sala (scalaPer): sotto 0,6 resta nella zona libera. Il giro vero lo prova prova-hangar3d-browser.mjs
+  const mg = /margine: ([\d.]+)/.exec(h3);
+  ok('hangar 3D: la camera resta nella zona libera della sala (margine ≤ 0,6: oltre attraversa scaffali e ufficio e lo schermo diventa piatto una volta per giro)', !!mg && +mg[1] <= 0.6 && +mg[1] >= 0.3, mg ? `margine ${mg[1]}` : 'non trovato');
   // il comportamento: ogni aereo del gioco sta a terra dentro l'hangar (ruote sul pavimento) e la sala si scala sull'aereo (un C-47 non sta nel capannone di un caccia)
   const THREE = await import('three'), H = await import(path.join(PAC, 'src/grafica/hangar3d.js')), D = await import(path.join(PAC, 'src/sim/aerei-dati.js'));
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), ids = Object.keys(D.AEREI);
