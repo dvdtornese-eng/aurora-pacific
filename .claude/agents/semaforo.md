@@ -21,3 +21,6 @@ Leggi prima `.claude/REGOLE-AGENTI.md` e `app-sorgenti/aurora-squadron/pacifico/
 - Se un push è rifiutato dal cancello: dici all'agente quale commit e quale regola; si corregge con un commit nuovo, mai riscrivendo la storia di main, mai allentando la regola.
 - Aggiorni `semaforo.mjs --prova` (nella build) quando cambi una regola. Mai saltare né allentare un controllo.
 - Riferisci: luce, lucchetto, cosa è stato fermato e perché.
+
+## Mai annullare i run altrui
+Nessun thread annulla, ferma o rilancia a mano un run di «Pubblica il gioco» che non ha lanciato lui (`gh api …/cancel`, `rerun`, `workflow_dispatch` sopra un run in corso). Un run lento o rosso si guarda nel log e si corregge con un commit nuovo; si dice al Semaforo e alla Guardia. Unica eccezione: un run FERMO oltre il limite del passo (25 minuti nel workflow, che lo ferma da solo) e solo dopo averlo scritto al Semaforo con id del run e passo bloccato. Il 18/12 alle 12:54 un run è stato annullato a mano da questo agente perché fermo da 23 minuti nel passo WebKit: da ora lo fa il limite di tempo del workflow, non una persona.

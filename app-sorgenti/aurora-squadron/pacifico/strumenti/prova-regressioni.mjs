@@ -641,5 +641,13 @@ try {
   ok('razzi: scia di fumo grigio-chiaro, non il bianco della condensa', !!m && m[5] !== 'condensa', m ? m[5] : '');
 } catch (e) { ok('blocco 19: scie dei razzi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 27. PROVA-DISPOSITIVI TROPPO LENTA NEL CI (18/12): il trailer intero (fino a 15 min per dispositivo) su 10 combinazioni teneva il passo WebKit oltre 20 minuti,
+//     il run sulla cima si bloccava e non andava online niente. Il trailer intero gira solo sul desktop (una volta per motore) e il passo del workflow ha un limite di tempo.
+try {
+  const pd = leggi('strumenti/prova-dispositivi-browser.mjs'), wf = fs.readFileSync(path.join(PAC, '../../../.github/workflows/pubblica.yml'), 'utf8');
+  ok('prova-dispositivi: il trailer intero gira solo sul desktop (non su ogni dispositivo)', /SENZA_TRAILER && \(d\.famiglia === 'desktop'/.test(pd));
+  ok('workflow: il passo WebKit ha un limite di tempo (timeout-minutes)', /Prova su iPhone, iPad e Mac[^\n]*\n\s+timeout-minutes: \d+/.test(wf));
+} catch (e) { ok('blocco 27: prova-dispositivi lenta nel CI (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
