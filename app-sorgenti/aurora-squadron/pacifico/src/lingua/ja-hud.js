@@ -181,4 +181,7 @@ export default {
   "LOW ON FUEL OR AMMO? HEAD FOR THE CARRIER, PRESS G AND LAND INTO THE WIND": "燃料か弾薬が少ない？ 空母へ向かい、Gを押して向かい風で着艦",
   "LOW ON FUEL OR AMMO? HEAD FOR THE CARRIER, GEAR DOWN AND LAND INTO THE WIND": "燃料か弾薬が少ない？ 空母へ向かい、脚を出して向かい風で着艦",
   "ZERO DOWN! NOW FINISH THE REST": "ゼロ撃墜！ 残りも仕留めろ",
+  // (18/12, carta tattica) la legenda della mappa grande
+  "FRIEND": "味方",
+  "ZONE": "エリア",
 };

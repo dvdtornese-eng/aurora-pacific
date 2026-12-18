@@ -381,4 +381,7 @@ export default {
   "/{} islands held": "/{}島を確保",
   "front at": "前線：",
   "LOST · RETAKE IT": "失陥 · 奪還せよ",
+  // (18/12) il foglio degli obiettivi nella pausa
+  "OBJECTIVES": "目標",
+  "FOR THE STARS": "星の条件",
 };

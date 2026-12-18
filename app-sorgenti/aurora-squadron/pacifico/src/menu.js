@@ -1273,6 +1273,19 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   // punti riga per riga col totale che conta, i trofei nuovi. Un tocco sul foglio mostra tutto subito; col «movimento
   // ridotto» è tutto subito. I numeri del volo sono quelli del passo della fine (main.js, chiudiVolo)
   let debrief = null, contaFine = null;
+  // (18/12) la pausa: il foglio degli ordini col punto della missione (obiettivi fatti o falliti e prove per le stelle), per chi in volo non ricorda
+  // più che cosa doveva fare. Vuoto se non si vola una missione della campagna (Dogfight, OPEN BATTLE, scuola, sopravvivenza). Dal lato giapponese
+  // i testi sono quelli dell'altra parte (dalLato). Lo scrive main.js (mostra) nell'elemento #pausa-obiettivi
+  function pausaObiettivi(s) {
+    const m = s?.mis?.def;
+    if (!m || m.sopravvivenza || !m.obiettivi) return '';
+    const fatti = s.mis.fatti || [];
+    const riga = (t, cls) => `<li class="${cls}">${cls === 'si' ? STELLA : ''}<span>${t}</span></li>`;
+    return `<h3>${esc(m.nome)}</h3><p class="po-sotto">OBJECTIVES</p>
+      <ul class="m-lista obiettivi po-lista">${m.obiettivi.map((o, i) => riga(dalLato(testoObiettivo(o, m)), fatti[i] > 0 ? 'si' : fatti[i] < 0 ? 'no' : '')).join('')}</ul>
+      <p class="po-sotto">FOR THE STARS</p>
+      <ul class="m-lista prove po-lista">${m.stelle.map(x => riga(dalLato(testoStella(x)), '')).join('')}</ul>`;
+  }
   riempi.debriefing = () => {
     const { s, rapporto: r, fine } = debrief || {};
     if (!s?.mis) return {};
@@ -1559,6 +1572,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     apri, chiudi, chiudiTutto, aperto, registraVolo, debriefing, modalita, carte, pad: nav.pad,
     // fuori dal volo: anche l'aereo sopra FLY torna giusto (i punti di un volo appena finito possono averne aperto uno)
     entra: () => { aggiornaScelta(); nav.entra(); },
-    garage: garageAperto, apriGarage, aggiorna, salvataggio,
+    garage: garageAperto, apriGarage, aggiorna, salvataggio, pausaObiettivi,
   };
 }

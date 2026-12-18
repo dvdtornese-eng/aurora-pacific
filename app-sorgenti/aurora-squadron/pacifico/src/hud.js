@@ -275,19 +275,31 @@ export function creaHud(canvas, scena) {
   const QV = 27;
   const verticale = (w, h) => telefono && h > w && Math.min(w, h) < 500;
   const passoQV = 2 * QV + 4;
-  function posMappa(w, h) {
+  // (18/12, rientro della carta tattica) un tocco breve sulla minimappa, o il tasto N, la ingrandisce con la legenda (chi è chi); di nuovo e torna piccola.
+  // In orizzontale la carta grande resta in basso a sinistra; in verticale sale sotto i contatori (in basso starebbe sopra i quadranti e i pulsanti).
+  // `piccola` chiede la misura piccola anche a carta grande: la chat della radio sta sempre appoggiata sopra la carta piccola
+  let grande = false;
+  function posMappa(w, h, piccola) {
     const piccolo = Math.min(w, h) < 500;
-    const r = piccolo ? 64 : Math.round(Math.min(124, Math.max(100, Math.min(w, h) * 0.14)));
+    let r = piccolo ? 64 : Math.round(Math.min(124, Math.max(100, Math.min(w, h) * 0.14)));
+    if (grande && !piccola) {
+      const alto = h > w;
+      r = alto ? Math.min(150, Math.round(w * 0.36)) : Math.round(Math.min(h * 0.27, w * 0.2));
+      return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: alto ? 92 + r : h - r - 30, grande: true };
+    }
     if (verticale(w, h)) return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - QV * 2 - 12 - 8 - r };
     return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - r - 4 - (piccolo ? 12 : 18) };
   }
+  function commutaMappa() { grande = !grande; misura(); return grande; }
+  // il cerchio da toccare per ingrandire o rimpicciolire la mappa (px dello schermo): centro e raggio
+  function riquadroMappa() { const m = posMappa(w, h); return { x: m.mx, y: m.my, r: m.r, grande }; }
   // (12/12, piano W3) la chat della radio (#radio in stile.css, righe da radio.js): a sinistra, appoggiata sopra la
   // minimappa (e sopra la scritta dei 3 km che sporge dalla carta). Larga 34 caratteri sul telefono e 42 sugli schermi grandi (Courier Prime: ogni carattere è 0,6 del
   // corpo), mai più del 62% dello schermo; alta quanto tre frasi di due righe. Le frecce (posFreccia) la scansano anche
   // quando la radio tace, così non saltano quando arriva una frase. misura() scrive fondo, larghezza e corpo sul #hud.
   // Restituisce dx (il bordo destro), cima e fondo (px dall'alto), larga e corpo (px)
   function zonaChat(w, h) {
-    const m = posMappa(w, h), corpo = m.piccolo ? 12.5 : 14, sx = 16;
+    const m = posMappa(w, h, true), corpo = m.piccolo ? 12.5 : 14, sx = 16;   // sempre la carta piccola: a carta grande la chat (in orizzontale) si nasconde, in verticale sta già in alto
     const larga = Math.round(Math.min((m.piccolo ? 34 : 42) * 0.6 * corpo, w * 0.62 - sx));
     let fondo = m.my - m.r - (m.piccolo ? 14 : 24);
     // sul telefono stretto, in verticale, la chat finirebbe dietro i pulsanti a destra (#pulsanti in stile.css: a
@@ -680,6 +692,19 @@ export function creaHud(canvas, scena) {
     g.fillStyle = 'rgba(239,228,196,.85)'; g.fillText('5 KM', cx, cy - r - 4 - r * 0.12);
   }
 
+  // la carta tattica grande: la legenda sotto la carta (rosso nemici, blu amici, tratteggio zona della missione)
+  function legendaMappa(cx, cy, r) {
+    const y = cy + r + 14, f = Math.round(Math.max(10, r * 0.1));
+    g.font = `bold ${f}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 3;
+    const voci = [[ROSSO, trad('ENEMY')], [BLU, trad('FRIEND')], [CREMA, trad('ZONE')]];
+    let x = cx - r * 0.8;
+    for (const [col, t] of voci) {
+      g.beginPath(); g.arc(x, y, f * 0.4, 0, Math.PI * 2); g.fillStyle = col; g.fill();
+      g.strokeStyle = 'rgba(6,10,12,.85)'; g.strokeText(t, x + f * 0.7, y); g.fillStyle = CREMA; g.fillText(t, x + f * 0.7, y);
+      x += f * 0.7 + g.measureText(t).width + f * 1.1;
+    }
+  }
+
   // Una sola specie di freccia fuori schermo (1/12, Davide: via la freccia «da PowerPoint», tutto triangoli rossi, e
   // sempre la distanza): un triangolo sull'ovale di posFreccia, col muso verso il bersaglio, e la distanza accanto.
   // Lo usano la freccia del bersaglio più vicino (disegna) e i segnali della radio (segnaliSchermo).
@@ -1027,6 +1052,7 @@ export function creaHud(canvas, scena) {
     // la mappa in basso a sinistra (posMappa)
     const { r, mx, my } = posMappa(w, h);
     mappa(s, mx, my, r, F);
+    if (grande) legendaMappa(mx, my, r);
     // gli strumenti in basso al centro
     if (verticale(w, h)) {   // (18/12) in piedi: in fila a sinistra di BOOST (a destra per i mancini), mai dietro i pulsanti
       const by = h - QV - 12, x0 = mancino ? w - 14 - QV - 2 * passoQV : 14 + QV;
@@ -1047,7 +1073,7 @@ export function creaHud(canvas, scena) {
   window.addEventListener('resize', misura);
   // mancini e grandezza dei pulsanti (main.js): la mappa e la chat si spostano, e si rifà la misura
   function comandi(m, k) { if (m === mancino && k === kT) return; mancino = m; kT = k; compostaAl = -1; misura(); }
-  return { disegna, misura, comandi, segnala, prepara, carta, posFreccia, coperturaCabina, svuotaSegnali: () => { segnali.length = 0; } };
+  return { disegna, misura, comandi, commutaMappa, riquadroMappa, segnala, prepara, carta, posFreccia, coperturaCabina, svuotaSegnali: () => { segnali.length = 0; } };
 }
 
 // la sagoma di un aereo visto dall'alto, col muso verso `a` (0 = in alto), aggiunta al percorso corrente: così tanti

@@ -381,4 +381,7 @@ export default {
   "/{} islands held": "/{} Inseln gehalten",
   "front at": "Front bei",
   "LOST · RETAKE IT": "VERLOREN · HOL SIE ZURÜCK",
+  // (18/12) il foglio degli obiettivi nella pausa
+  "OBJECTIVES": "ZIELE",
+  "FOR THE STARS": "FÜR DIE STERNE",
 };

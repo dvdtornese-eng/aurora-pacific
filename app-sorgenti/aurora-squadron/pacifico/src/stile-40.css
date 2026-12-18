@@ -422,3 +422,26 @@ body.in-garage .menu{visibility:visible;opacity:0;pointer-events:none;transition
 /* la scelta della via del fronte giapponese (Hawaii o Australia): due pulsanti uguali, il testo va a capo invece di uscire (iPhone in piedi) */
 .rotta-giap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .rotta-giap .m-btn{min-width:0;padding-inline:8px;white-space:normal;line-height:1.15;text-align:center}
+
+/* carta tattica grande (18/12): il consiglio e, in orizzontale, la chat della radio le lasciano il posto */
+body.carta-grande #consiglio{visibility:hidden}   /* non opacity: l'animazione di entrata la tiene a 1 */
+@media (orientation:landscape){body.carta-grande #radio{visibility:hidden}}
+
+/* (18/12) pausa: il foglio degli ordini con gli obiettivi della missione, a destra (sul telefono in piedi sotto la barra in alto, stretto, senza le prove per le stelle) */
+#pausa-obiettivi{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));top:max(66px,calc(env(safe-area-inset-top) + 56px));width:min(300px,32vw);max-height:calc(100% - 80px);overflow:auto;
+  padding:12px 14px 10px;background:var(--foglio,#efe4c4);color:var(--inchiostro);border:2px solid var(--inchiostro);outline:1px dashed rgba(20,34,43,.5);outline-offset:-6px;box-shadow:0 6px 18px rgba(0,0,0,.4);transform:rotate(1.2deg);font-family:var(--carta,'Courier Prime',monospace)}
+#pausa-obiettivi[hidden]{display:none}
+#pausa-obiettivi h3{margin:0 0 4px;font:700 15px/1.1 var(--titolo,'Stardos Stencil',serif);letter-spacing:.06em;text-transform:uppercase}
+#pausa-obiettivi .po-sotto{margin:8px 0 3px;font-size:10px;letter-spacing:.16em;opacity:.7}
+#pausa-obiettivi .po-lista{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.3}
+#pausa-obiettivi .po-lista li{display:flex;gap:6px;padding:2px 0 2px 16px;position:relative}
+#pausa-obiettivi .po-lista li::before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border:1.5px solid var(--inchiostro)}
+#pausa-obiettivi .po-lista li.si::before{background:var(--inchiostro)}
+#pausa-obiettivi .po-lista li.no{text-decoration:line-through;opacity:.6}
+#pausa-obiettivi .po-lista li svg{display:none}
+#pausa-obiettivi .po-lista li span{color:var(--inchiostro);text-shadow:none;font-weight:400}
+@media (max-height:500px) and (orientation:landscape){#pausa-obiettivi{top:62px;max-height:calc(100% - 76px)}}
+@media (max-width:700px) and (orientation:portrait){
+  #pausa-obiettivi{right:12px;top:150px;width:min(58%,230px);max-height:none;overflow:visible}
+  #pausa-obiettivi .po-lista.prove,#pausa-obiettivi .po-sotto:nth-of-type(2){display:none}
+}

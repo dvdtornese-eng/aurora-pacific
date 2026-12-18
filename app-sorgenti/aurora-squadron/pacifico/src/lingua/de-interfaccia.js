@@ -326,4 +326,6 @@ export default {
   "LANGUAGE": "SPRACHE",
   "BRIEFING": "BRIEFING",
   "HANGAR": "HANGAR",
+  // (18/12, carta tattica) il tasto N nell'elenco dei comandi
+  "Tactical map, bigger and smaller (on a phone: tap the map)": "Taktische Karte, größer und kleiner (am Handy: die Karte antippen)",
 };

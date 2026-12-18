@@ -927,6 +927,8 @@ function mostra(m) {
   if (m === 'pausa' && corrente) $('vai').dataset.sotto = MISSIONE[corrente].nome;
   else if (m === 'pausa' && scuolaCorrente) $('vai').dataset.sotto = 'FLIGHT SCHOOL';
   $('vai').classList.toggle('lungo', m === 'fine' && !corrente);   // FLY AGAIN: la scritta grande non ci starebbe
+  // la pausa mostra gli obiettivi della missione in corso (menu.pausaObiettivi)
+  { const po = $('pausa-obiettivi'), h = m === 'pausa' ? menu.pausaObiettivi(partita) : ''; po.innerHTML = h; po.hidden = !h; }
   $('riprendi').classList.add('lungo');               // RESUME: a tutta grandezza toccava l'icona
   // in pausa si può rivedere anche il volo in corso (viene salvato quando si preme il pulsante)
   $('rivedi').hidden = !((salvato || (m === 'pausa' && registro && registro.passi > 0)) && m !== 'volo');
@@ -1280,6 +1282,8 @@ window.addEventListener('keydown', e => {
   // V la prossima visuale, C quella prima (Shift è BOOST: Shift+V cambiava visuale col turbo acceso)
   else if ((e.code === 'KeyV' || e.code === 'KeyC') && !e.repeat) cambiaVisuale(e.code === 'KeyV' ? 1 : -1);
   else if (e.code === 'KeyF' && !e.repeat) schermoIntero();
+  // N: la carta tattica (la minimappa ingrandita, con la legenda)
+  else if (e.code === 'KeyN' && !e.repeat && modo === 'volo' && !e.ctrlKey && !e.metaKey && !e.altKey) commutaCartaTattica();
   // M: musica accesa o spenta, in volo e nei menu. Su un elenco a discesa M sceglierebbe la voce che comincia con M
   // (Medium della qualità, che ricarica il gioco): lì il tasto fa solo la musica
   else if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.target.closest?.('select')) e.preventDefault(); cambiaMusica(); }
@@ -1800,6 +1804,19 @@ function messaggio(t, durata = 2.5) {
 }
 function messaggioVista(t, durata) { vistaFino = tempo + durata; scriviMessaggio(t, durata); }
 
+// (18/12) la carta tattica: la minimappa ingrandita (hud.js). Si accende con N o con un tocco breve e fermo sulla minimappa. Non c'è un pulsante
+// trasparente sopra la carta: lì di solito appoggia il pollice dello stick (comandi.js) e un pulsante gli avrebbe portato via il tocco.
+// Il tocco si riconosce qui, in cattura sulla finestra, senza fermare l'evento: lo stick parte lo stesso e dopo mezzo secondo non c'è più traccia.
+function commutaCartaTattica() { document.body.classList.toggle('carta-grande', strumenti.commutaMappa()); ridisegna = 2; }
+const tocchiMappa = new Map();
+window.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') tocchiMappa.set(e.pointerId, { t: e.timeStamp, x: e.clientX, y: e.clientY }); }, true);
+window.addEventListener('pointercancel', e => tocchiMappa.delete(e.pointerId), true);
+window.addEventListener('pointerup', e => {
+  const d = tocchiMappa.get(e.pointerId); tocchiMappa.delete(e.pointerId);
+  if (!d || modo !== 'volo' || e.timeStamp - d.t > 300 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+  const q = strumenti.riquadroMappa();
+  if (Math.hypot(d.x - q.x, d.y - q.y) <= q.r) commutaCartaTattica();
+}, true);
 function aggiornaHud() {
   if (modo === 'menu') return;
   const s = partita;
@@ -1981,6 +1998,7 @@ window.__volo = { consigli,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
   impostaVisuale: v => impostaVisuale(v),
+  cartaTattica: () => strumenti.riquadroMappa(),   // il cerchio della minimappa e se è grande (le prove toccano lì)
   partita: () => partita, modo: () => modo, registro: () => registro, salvato: () => salvato, inProva,
   modalita: () => modalita, scegliModalita, soloDogfight, menu,
   // (6/12) la campagna: una missione dal via, la carriera salvata

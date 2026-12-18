@@ -86,6 +86,10 @@ for (const f of ['THE PACIFIC FRONT', 'HELD', 'LOST', 'LOST · RETAKE IT', 'CONT
   'MIDWAY: enemy pressure down to 12.', 'MIDWAY: enemy pressure up to 20.', 'MIDWAY: OURS', 'MIDWAY: LOST', 'MIDWAY: RETAKEN',
   'The enemy counterattacked at dawn and took MIDWAY back. Our units fell back to the sea. The front has moved.', 'Our flag is back on MIDWAY. The counterattack broke on the beaches and the front holds again.',
   'was shot down and did not come back.', 'was shot down, but bailed out and is back wounded.', 'arrives as a reinforcement.', 'was wounded in the fall of the island.']) guarda(f, 'menu.js (fronte)');
+// la legenda della carta tattica grande (hud.js, scritta sul canvas con t())
+for (const f of ['ENEMY', 'FRIEND', 'ZONE']) guarda(f, 'hud.js (carta tattica)');
+// il foglio degli obiettivi nella pausa (menu.js, pausaObiettivi)
+for (const f of ['OBJECTIVES', 'FOR THE STARS']) guarda(f, 'menu.js (pausa)');
 const TUTTO = process.argv.includes('--tutto');
 let fallita = false;
 for (const l of LING) {

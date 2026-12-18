@@ -850,5 +850,19 @@ try {
   ok('fronte: la bandiera è piccola e sta sul bordo del tondo (non copre il nome dell\'isola sopra)', /\.is-bandiera\{[^}]*width:21px;height:15px;margin:-33px 0 0 5px/.test(cs));
 } catch (e) { ok('blocco 33: fronte del Pacifico' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 34. CARTA TATTICA E OBIETTIVI IN PAUSA (rientrati il 18/12): la minimappa si ingrandisce con N o con un tocco breve; la versione di prima aveva un pulsante
+//     trasparente sopra la minimappa, e il pollice dello stick (metà sinistra dello schermo, in basso) non partiva più se toccava lì. Ora il tocco si riconosce
+//     senza fermare l'evento. Il consiglio si nascondeva con opacity, ma l'animazione di entrata la teneva a 1: va nascosto con visibility.
+try {
+  const hd = leggi('src/hud.js'), mn = leggi('src/main.js'), ix = leggi('index.html'), cs = leggi('src/stile-40.css'), me = leggi('src/menu.js');
+  ok('carta tattica: la minimappa si ingrandisce (hud.js: commutaMappa, riquadroMappa, legenda)', /function commutaMappa\(\)/.test(hd) && /function riquadroMappa\(\)/.test(hd) && /legendaMappa\(/.test(hd) && /commutaMappa, riquadroMappa/.test(hd));
+  ok('carta tattica: nessun pulsante trasparente sopra la minimappa (rubava il pollice dello stick)', !/id="mappa-tocco"/.test(ix) && !/#mappa-tocco/.test(cs));
+  ok('carta tattica: il tasto N e il tocco breve (300 ms, 12 px) la commutano, senza fermare l\'evento (main.js)', /KeyN' && !e\.repeat && modo === 'volo'/.test(mn) && /e\.timeStamp - d\.t > 300 \|\| Math\.hypot\(e\.clientX - d\.x, e\.clientY - d\.y\) > 12/.test(mn) && !/pointerdown', e => \{[^}]*stopPropagation[^}]*tocchiMappa/.test(mn));
+  ok('carta tattica: il consiglio e la chat si nascondono con visibility (non opacity)', /body\.carta-grande #consiglio\{visibility:hidden\}/.test(cs) && /body\.carta-grande #radio\{visibility:hidden\}/.test(cs));
+  ok('carta tattica: il tasto N è nell\'elenco dei comandi', /<kbd>N<\/kbd><\/dt><dd>Tactical map/.test(ix));
+  ok('pausa: il foglio degli obiettivi (index.html, menu.pausaObiettivi, main.js mostra) e niente nel Dogfight', /id="pausa-obiettivi"/.test(ix) && /function pausaObiettivi\(s\)/.test(me) && /m\.sopravvivenza \|\| !m\.obiettivi/.test(me) && /menu\.pausaObiettivi\(partita\)/.test(mn));
+  ok('pausa: il foglio sta sotto la barra in alto (top ≥ 66 px) e sul telefono in piedi sotto il pulsante musica (top 150 px)', /#pausa-obiettivi\{[^}]*top:max\(66px/.test(cs) && /#pausa-obiettivi\{right:12px;top:150px/.test(cs));
+} catch (e) { ok('blocco 34: carta tattica e obiettivi in pausa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

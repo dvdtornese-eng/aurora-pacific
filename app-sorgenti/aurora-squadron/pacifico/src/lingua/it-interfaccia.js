@@ -326,4 +326,6 @@ export default {
   "a short film-style shot of the launch from the deck, then back to your view": "una breve ripresa in stile cinema del lancio dal ponte, poi torni alla tua visuale",
   "BRIEFING": "BRIEFING",
   "HANGAR": "HANGAR",
+  // (18/12, carta tattica) il tasto N nell'elenco dei comandi
+  "Tactical map, bigger and smaller (on a phone: tap the map)": "Mappa tattica, più grande e più piccola (sul telefono: tocca la mappa)",
 };
