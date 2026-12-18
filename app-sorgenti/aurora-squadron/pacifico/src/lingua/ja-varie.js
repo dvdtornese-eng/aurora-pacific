@@ -175,6 +175,7 @@ export default {
 
   // ---- gli aerei (src/aerei/*.js) ----
   'The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.': '零戦：羽のように軽く、驚異的な運動性。旋回は誰にも負けないが、一連射で墜ちる。',
+  'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': '海軍の主力機。頑丈で旋回が安定し、6門の.50口径が狙った相手を仕留める。',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': '逆ガル翼の鳥。旋回がやや鋭く、攻撃力も打たれ強さもやや上。',
   'A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.': '身軽な日本の戦闘機。軽く旋回も速いが装甲は薄い。賢く戦え。',
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': '双発、機首に機銃。4機で最速、火力も強いが旋回は大きい。',

@@ -254,8 +254,8 @@ export default {
   '), simplified for the game. Trees and bushes:': '), simplificados para el juego. Árboles y arbustos:',
   'by Rob Tuytel and Rico Cilliers on Poly Haven (': 'de Rob Tuytel y Rico Cilliers en Poly Haven (',
   '), bush branches generated with': '), ramas de arbustos generadas con',
-  '); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in':
-    '); palmeras: propias. Cabinas del P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M y del caza japonés: propias, modeladas y renderizadas con',
+  '); palms: our own. The F6F Hellcat: our own model, built in code (no outside model or license). Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in':
+    '); palmeras: propias. El F6F Hellcat: modelo propio, construido en código (sin modelo ni licencia externos). Cabinas del P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M y del caza japonés: propias, modeladas y renderizadas con',
   '. Real relief of Kauai, Oahu and Ua Pou:': '. Relieve real de Kauai, Oahu y Ua Pou:',
   '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Music: tracks by senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin and YevhenAstafiev on':
     '(Tilezen); datos de terreno United States 3DEP (antes NED) y globales GMTED2010 y SRTM cortesía del U.S. Geological Survey; datos de terreno globales ETOPO1 de la U.S. National Oceanic and Atmospheric Administration. Música: pistas de senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin y YevhenAstafiev en',

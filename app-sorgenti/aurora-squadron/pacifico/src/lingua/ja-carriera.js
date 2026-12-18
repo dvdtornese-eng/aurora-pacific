@@ -176,6 +176,7 @@ export default {
   "JAPANESE FIGHTER": "日本戦闘機",
   "J-FIGHT": "J-戦闘機",
   "Your first fighter. Fast, steady, good in a turn: the plane every other one is measured against.": "最初の戦闘機。速く、安定し、旋回も良好。他の全機の基準となる機体。",
+  "The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.": "海軍の主力機。頑丈で旋回が安定し、6門の.50口径が狙った相手を仕留める。",
   "The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.": "逆ガル翼の鳥。旋回がやや鋭く、攻撃がやや強く、被弾にもやや強い。",
   "Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.": "双発で機首に武装。4機中で最速、火力も強いが旋回は大回り。",
   "The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.": "ジャグ。重くて頑丈。最強の火力、被害に動じず、旋回は最も大回り。",
