@@ -1,8 +1,6 @@
 {
- "coda": [
-  {
-   "chi": "claude-project-thread-masytd#fea5c8a9",
-   "t": 1797628128427
-  }
- ]
+ "chi": "claude-project-thread-masytd#fea5c8a9",
+ "t": 1797628192629,
+ "scopo": "Hangar 3D: correzione camera (schermo piatto) + controllo",
+ "coda": []
 }
