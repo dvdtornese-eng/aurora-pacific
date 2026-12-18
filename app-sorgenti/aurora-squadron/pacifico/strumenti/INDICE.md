@@ -81,6 +81,8 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-sbarco-browser.mjs` — Prova nel browser dei sommergibili (16/12, regole 66): in superficie, immersione, periscopio, bombe, affondame
 - `prova-sbarco.mjs` — Prova da riga di comando dello sbarco anfibio (regole 67+): mezzi, batterie, navi che bombardano, esito con e 
 - `prova-scala.mjs` — Prova della scala della risoluzione (src/scala.js), senza browser: `node app-sorgenti/aurora-squadron/pacifico
+- `controlla-segni-scuola.mjs` — (nella build, 18/12) frecce e anelli della scuola stanno DAVANTI all'aereo: più lontani dalla camera dell'aereo (≥ 40 m), dentro lo schermo, sopra l'aereo da dietro, stencil dell'aereo rispettato; mutazioni provate. Senza browser.
+- `prova-scuola-segni-browser.mjs` — (18/12) gli stessi segni nel browser vero, su iPhone/iPad/Mac e in ogni visuale: misura (`info().segniScuola`) e foto in $FOTO. `PROVA_SOLO_FOTO=1` per confrontare una build vecchia.
 - `prova-scuola-browser.mjs` — Prova nel browser della scuola di volo (C, W11): `node strumenti/prova-scuola-browser.mjs [nome W H tocco]`
 - `prova-scuola.mjs` — Prova della scuola di volo (fase C, W11, regole 29), senza browser:
 - `prova-sgancio-browser.mjs` — Prova nel browser dello sgancio (16/12): bomba e razzi partono dal pilone, il pilone resta vuoto. Foto in $FOT

@@ -1349,14 +1349,14 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
 
     // in risparmio l'ombra si ridisegna a fotogrammi alterni (ogni tre al livello più basso)
     if (q.ombre && risparmio) renderer.shadowMap.needsUpdate = contaOmbra++ % (risparmio >= 3 ? 3 : 2) === 0;
-    if (schermo) schermo.disegna(dt); else renderer.render(scena, camera);
-    // (16/12 sera) i segni 3D della scuola di volo, sopra l'immagine finita (scuola-segni.js)
+    // (16/12 sera, 18/12) i segni 3D della scuola di volo stanno nella scena, davanti al muso e oltre l'aereo in profondità
+    // (scuola-segni.js): si mettono PRIMA di disegnare; lo stencil dell'aereo li tiene sotto di lui
     if (datiSegni) {
-      segni3d = segni3d || creaSegni(renderer);
+      segni3d = segni3d || creaSegni(scena, camera);
       const cv = renderer.domElement;
-      segni3d.aggiorna(datiSegni, proietta, cv.clientWidth || innerWidth, cv.clientHeight || innerHeight, tempo, dt, lampoSegni);
-      segni3d.disegna();
-    }
+      segni3d.aggiorna(datiSegni, { aereo: aereo.gruppo, visibile: aereo.gruppo.visible }, cv.clientWidth || innerWidth, cv.clientHeight || innerHeight, tempo, dt, lampoSegni);
+    } else if (segni3d) segni3d.nascondi();
+    if (schermo) schermo.disegna(dt); else renderer.render(scena, camera);
   }
   // i segni della scuola (sim/scuola.js: segniScuola) da disegnare in questo fotogramma, o null; `lampo`: il passo è appena finito
   let datiSegni = null, lampoSegni = false, segni3d = null;
@@ -1384,7 +1384,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     if (inMare) { const d = partita.dir || [0, 0, -1]; effetti.tuffo(pos[0], pos[2], 1.2, d[0], d[2]); return; }
     effetti.esplodi(pos[0], Math.max(pos[1], 1), pos[2], 2, true);
   }
-  function info() { return { chiamate: renderer.info.render.calls, triangoli: renderer.info.render.triangles, sbuffi: nemici.sbuffi(), gocce: meteo.gocce() }; }
+  function info() { return { chiamate: renderer.info.render.calls, triangoli: renderer.info.render.triangles, sbuffi: nemici.sbuffi(), gocce: meteo.gocce(), segniScuola: segni3d ? segni3d.misura() : null }; }
   function pixel(dpr) { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dpr)); }
   // semeMeteo: il cielo di questo volo; prova: { livello, ora } fissati da ?meteo= e ?ora= (vedi main.js)
   function reimposta(nuova, semeMeteo = 1, prova) {

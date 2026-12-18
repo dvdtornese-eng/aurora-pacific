@@ -462,7 +462,9 @@ try {
 try {
   const css = leggi('src/stile.css'), sg = leggi('src/scuola-segni.js');
   ok('scuola di lato: cartello piccolo in alto al centro', /max-height:500px\)\{\s*#scuola-segno\{top:calc\([^}]*\+ 4px\);width:min\(44vw,360px\)/.test(css));
-  ok('scuola di lato: frecce 3D più piccole e nei punti liberi', /const largo = cam\.aspect > 1\.6;/.test(sg) && /mezzaH \* \(largo \? 0\.2/.test(sg));
+  // (18/12 sera) le frecce stanno nella scena, davanti al muso (scuola-segni.js): alte un sesto dello schermo, attorno al mirino e mai sotto il
+  // cartello del titolo né fuori schermo; le misure su tutti gli schermi sono in controlla-segni-scuola.mjs (nella build)
+  ok('scuola di lato: frecce 3D più piccole e nei punti liberi', /const s = Math\.min\(0\.17 \* h, 0\.3 \* w, 210\)/.test(sg) && /alto \+ 0\.65 \* s/.test(sg) && /sottoCartello\(tempo\)/.test(sg));
 } catch (e) { ok('blocco 21: scuola di lato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 10. EFFETTI A STRATI (17/12, Davide: «effetti slopy, voglio Call of Duty»: esplosioni, colpi e spruzzi erano «cubetti di un solo colore»):
