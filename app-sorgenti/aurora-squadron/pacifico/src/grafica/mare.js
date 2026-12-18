@@ -28,6 +28,7 @@
 // (PIATTAFORMA), con qualche testa di corallo vicino alla riva. Lo shader prende il fondale più basso tra le due
 // texture; la barriera dell'atollo e il suo colore non cambiano.
 
+import { ALONE_SOLE, TETTO_ALONE } from './atmosfera.js';
 import * as THREE from 'three';
 import { quotaSuolo } from '../sim/mondo.js';
 import { RILIEVI, quotaRilievi } from '../sim/rilievi.js';
@@ -422,7 +423,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         c = mix(c, zenit, smoothstep(0.15 - sr, 0.9 + sr, h));
         float s = max(dot(d, soleDir), 0.0);
         float e1 = 6.0 / (1.0 + 6.0 * sr * sr), e2 = 90.0 / (1.0 + 90.0 * sr * sr);
-        return c + soleCol * (pow(s, e1) * 0.18 * e1 / 6.0 + pow(s, e2) * 0.35 * e2 / 90.0);
+        return min(c + soleCol * (pow(s, e1) * ${ALONE_SOLE.largo.toFixed(2)} * e1 / 6.0 + pow(s, e2) * ${ALONE_SOLE.stretto.toFixed(2)} * e2 / 90.0), vec3(${TETTO_ALONE}));
       }
       // pendenze del pezzo di oceano (x, z), altezza e media del quadrato della pendenza, a una scala
       vec4 strato(vec2 uv) { vec4 t = texture2D(onde, uv); return vec4((t.rg * 2.0 - 1.0) * pendenza, t.b, t.a * 2.0 * pendenza * pendenza); }

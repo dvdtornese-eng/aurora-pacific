@@ -94,10 +94,15 @@ function materialeSuolo(dettaglio) {
     s.uniforms.dettaglio = { value: dettaglio };
     s.uniforms.media = { value: dettaglio.userData.media };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 tipo; varying vec4 vTipo; varying vec3 vPos;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTipo = tipo; vPos = position;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 tipo; attribute vec4 monte; varying vec4 vTipo, vMonte; varying vec3 vPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTipo = tipo; vMonte = monte; vPos = position;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D dettaglio; uniform vec4 media; varying vec4 vTipo; varying vec3 vPos;')
+      .replace('#include <common>', `#include <common>\nuniform sampler2D dettaglio; uniform vec4 media; varying vec4 vTipo, vMonte; varying vec3 vPos;
+        float hashM(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float rumoreM(vec2 p) {
+          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hashM(i), hashM(i + vec2(1.0, 0.0)), f.x), mix(hashM(i + vec2(0.0, 1.0)), hashM(i + vec2(1.0, 1.0)), f.x), f.y);
+        }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // sotto il pelo dell'acqua il suolo non si disegna: il fondo lo mostra il mare. Così la costa è tagliata
         // esattamente a quota zero, senza scalini, anche dove la profondità dello schermo è poco precisa (telefoni)
@@ -131,7 +136,33 @@ function materialeSuolo(dettaglio) {
         diffuseColor.rgb *= 0.35 + l * 1.3;   // (22/11) dettaglio più marcato, stessa luminosità media
         // l'erba alta più gialla, quella bassa più verde; la macchia più scura nelle ombre tra le foglie
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 1.06, 0.72), vTipo.g / peso * smoothstep(0.4, 0.8, d2.g));
-        diffuseColor.rgb *= 1.0 - vTipo.b / peso * (1.0 - smoothstep(0.15, 0.5, d1.b)) * 0.35;`);
+        diffuseColor.rgb *= 1.0 - vTipo.b / peso * (1.0 - smoothstep(0.15, 0.5, d1.b)) * 0.35;
+        // (17/12, Davide: «il monte è un blob grigio») i fianchi del monte hanno canaloni a raggiera dalla cima, serpeggianti, creste
+        // più chiare e fondi scuri (la stessa idea dei rilievi veri, grafica/rilievi.js: nel colore, non nei triangoli), e a quote
+        // diverse fasce di roccia, cenere e terra. Sotto qualche pixel di larghezza svaniscono (niente sfarfallio da lontano)
+        if (vMonte.z > 0.0) {
+          vec2 rel = xz - vMonte.xy;
+          float r = max(length(rel), 1.0), rr = r / vMonte.z;
+          float roc = clamp(vTipo.a / peso * 1.4, 0.0, 1.0);
+          float zona = smoothstep(0.05, 0.22, rr) * (1.0 - smoothstep(0.8, 1.05, rr)) * (0.35 + 0.65 * roc);
+          float pix = length(fwidth(xz));
+          float ang = atan(rel.y, rel.x) + (rumoreM(xz / 240.0) - 0.5) * 0.28 + (rumoreM(xz / 70.0 + 3.1) - 0.5) * 0.08;
+          float rad = 0.0, cresta = 0.0;
+          for (int i = 0; i < 2; i++) {
+            float N = i == 0 ? 22.0 : 61.0;
+            float largo = 6.2832 * r / N;
+            float vedo = smoothstep(0.45, 0.14, pix / largo) * (i == 0 ? 1.0 : 0.65);
+            float t = abs(fract(ang * N / 6.2832 + float(i) * 0.37) - 0.5) * 2.0;     // 0 nel fondo, 1 sulla cresta
+            rad = max(rad, (1.0 - t) * (1.0 - t) * vedo);
+            cresta = max(cresta, t * t * t * vedo);
+          }
+          // fasce: lava scura in alto, cenere calda al centro, terra rossastra giù
+          float fascia = rumoreM(vec2(vPos.y * 0.09, ang * 3.0)) * 0.5 + rumoreM(xz / 35.0) * 0.5;
+          diffuseColor.rgb *= 1.0 - rad * zona * 0.5;
+          diffuseColor.rgb *= 1.0 + cresta * zona * 0.2;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.0, 0.84), zona * smoothstep(0.45, 0.8, fascia) * 0.55);
+          diffuseColor.rgb *= 1.0 - zona * smoothstep(0.55, 0.8, 1.0 - fascia) * 0.18;
+        }`);
   };
   mat.customProgramCacheKey = () => 'suolo-pacifico';
   return mat;
@@ -344,7 +375,8 @@ function magliaIsola(mondo, isola, passo, mat) {
         scendi(ox + L, oz + L, ox, oz, ox, oz + L);
       }
       for (const t of celle.values()) if (t) metti(...t);   // le mezze celle rimaste sole
-      const n = usati.length, P = new Float32Array(n * 3), Cc = new Float32Array(n * 3), T = new Float32Array(n * 4);
+      const n = usati.length, P = new Float32Array(n * 3), Cc = new Float32Array(n * 3), T = new Float32Array(n * 4), MO = new Float32Array(n * 4);
+      if (isola.monte) for (let i = 0; i < n; i++) { MO[i * 4] = isola.monte.x; MO[i * 4 + 1] = isola.monte.z; MO[i * 4 + 2] = isola.monte.r; MO[i * 4 + 3] = isola.monte.h; }
       usati.forEach((g, i) => {
         for (let k = 0; k < 3; k++) { P[i * 3 + k] = pos[g * 3 + k]; Cc[i * 3 + k] = col[g * 3 + k]; }
         for (let k = 0; k < 4; k++) T[i * 4 + k] = tipo[g * 4 + k];
@@ -353,6 +385,7 @@ function magliaIsola(mondo, isola, passo, mat) {
       g.setAttribute('position', new THREE.BufferAttribute(P, 3));
       g.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
       g.setAttribute('tipo', new THREE.BufferAttribute(T, 4));
+      g.setAttribute('monte', new THREE.BufferAttribute(MO, 4));   // (17/12) centro, raggio e altezza del monte, per i canaloni
       g.setIndex(indici);
       g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, mat);

@@ -27,6 +27,7 @@ import { creaMare, ORDINE_CIELO, STENCIL_MARE } from './grafica/mare.js';
 import { creaIsole, creaPiste, creaEdifici, creaPiante, formePiante } from './grafica/terra.js';
 import { caricaPiante, SPECIE_VERE } from './grafica/piante.js';
 import { creaSottobosco } from './grafica/sottobosco.js';
+import { senzaNave } from './grafica/senza-nave.js';
 import { caricaNuvole, creaNuvoleVere } from './grafica/nuvole.js';
 import { cuociLontane } from './grafica/sagome.js';
 import { VENTO } from './grafica/foglie.js';
@@ -51,7 +52,7 @@ import { creaFari } from './grafica/fari.js';
 import { creaSchermo, splendore, SCHERMO } from './grafica/schermo.js';
 import { creaSegni } from './scuola-segni.js';
 import { creaMaterialeElica, creaGeometriaElica, RAGGIO_DISCO, GIRO_FANTASMI } from './grafica/elica.js';
-import { installaAtmosfera, aggiornaAtmosfera, glslAria, UNIFORMI_ATM } from './grafica/atmosfera.js';
+import { installaAtmosfera, aggiornaAtmosfera, glslAria, UNIFORMI_ATM, ALONE_SOLE, TETTO_ALONE } from './grafica/atmosfera.js';
 
 // tavolozza della bibbia visiva
 const COL = {
@@ -286,7 +287,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     ed.userData.vestiModello(nome, g, materialeModello(g, q.modelli, riflessi), l ? materialeModello(l, q.modelli, riflessi) : null, !!q.ombre);
   };
   // monta il gruppo di un mondo senza metterlo in scena: è la parte lenta (centinaia di millisecondi sul telefono)
-  function montaTerra(p) {
+  function montaTerra(p) { return senzaNave(() => montaTerra0(p)); }   // (17/12) niente alberi ed erba sul ponte della portaerei
+  function montaTerra0(p) {
     const gruppo = new THREE.Group();
     const is = creaIsole(p.terreno, q), pi = creaPiante(p.terreno, q.piante, q, lontane, vere);
     const edifici = creaEdifici(p.terreno, edificiBasi(p.terreno, p));
@@ -340,7 +342,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // nel mondo in uso e in quello già pronto. Il via le aspetta (piantePronte, vedi main.js): di solito succede nel menu
   function rifaiPiante(w) {
     if (!w || !w.piante) return;
-    const nuove = creaPiante(w.terreno, q.piante, q, lontane, vere);
+    const nuove = senzaNave(() => creaPiante(w.terreno, q.piante, q, lontane, vere));
     if (q.ombre) ombrePiante(nuove);
     w.terra.remove(w.piante); butta(w.piante);
     w.terra.add(nuove);
@@ -1609,7 +1611,9 @@ function creaCielo() {
         vec3 c = mix(orizzonte, cielo, smoothstep(0.0, 0.18, h));
         c = mix(c, zenit, smoothstep(0.15, 0.9, h));
         float s = max(dot(d, soleDir), 0.0);
-        c += soleCol * (pow(s, 6.0) * 0.18 + pow(s, 90.0) * 0.35 + pow(s, 1800.0) * 6.0);
+        c += soleCol * (pow(s, 6.0) * ${ALONE_SOLE.largo.toFixed(2)} + pow(s, 90.0) * ${ALONE_SOLE.stretto.toFixed(2)});
+        c = min(c, vec3(${TETTO_ALONE}));   // sotto il bianco: il bagliore parte solo dal disco
+        c += soleCol * pow(s, 1800.0) * 6.0;
         c += soleCol * smoothstep(0.99975, 0.99985, s) * notte * 2.5;   // il disco della luna
         if (notte > 0.01 && d.y > 0.02) {
           // stelle: una per cella di cielo, quelle poche più luminose; sfumano verso l'orizzonte

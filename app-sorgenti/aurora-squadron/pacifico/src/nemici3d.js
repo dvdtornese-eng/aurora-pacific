@@ -24,7 +24,7 @@ import { nascosta } from './grafica/occlusione.js';
 import { senzaCarrello, perVolo, puntoElica, ELICHE } from './grafica/carrelli.js';
 import { creaAereiVivi } from './grafica/aerei-vivi.js';
 import { creaPortaereiEroe } from './grafica/portaerei-eroe.js';
-import { creaVitaPonte } from './grafica/vita-ponte.js';
+import { creaVitaPonte, SUL_PONTE } from './grafica/vita-ponte.js';
 import { creaMaterialeElicheIstanze, GIRO_FANTASMI } from './grafica/elica.js';
 
 const AMEIRO = '#bdb99c', CAPPOTTATURA = '#1d201f', ROSSO = '#b3252b', VETRO = '#2a3a44';
@@ -677,12 +677,12 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // (25/11) gli incrociatori americani: una corazzata in testa alla formazione, la Indianapolis in coda.
   // (6/12) portaerei e corazzata americane di Davide (Meshy). (10/12) La portaerei giapponese (portaereiGiap) e i
   // cacciatorpediniere giapponesi (fubuki) sono le navi del 1942 fatte con Meshy sul Mac di Davide; i cacciatorpediniere
-  // americani restano il Chungmu
+  // americani restano il Fletcher
   // (51) la portaerei amica resta quella col suo ponte (misurato sul modello americano: cavi, pista, catapulta); le altre navi
-  // si vestono secondo il lato del giocatore. Quelle americane: corazzata, Indianapolis, Chungmu; giapponesi: Trento, Fubuki, Aki
+  // si vestono secondo il lato del giocatore. Quelle americane: corazzata, Indianapolis, Fletcher; giapponesi: Trento, Fubuki, Aki
   const nomeNave = n => n.tipo === 0 ? (n.squadra === USA || (giap && n.squadra === GIAPPONE) ? 'portaerei' : 'portaereiGiap')
     : n.tipo === 1 && americano(n.squadra) ? (n.avanti > 0 ? 'corazzata' : 'indianapolis')
-    : n.tipo === 2 && !americano(n.squadra) ? 'fubuki' : ['', 'trento', 'chungmu', 'aki'][n.tipo];
+    : n.tipo === 2 && !americano(n.squadra) ? 'fubuki' : ['', 'trento', 'fletcher', 'aki'][n.tipo];
   const TORRETTA = ['flak', 'pantsir'], MEZZO = ['tiger', null];
 
   // raggruppa una lista per modello: un gruppo di istanze per modello, e per ogni elemento [gruppo, indice]
@@ -698,11 +698,10 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     return { im, dove: dove.map(([c, j]) => [im.get(c), j]) };
   }
 
-  // gli aerei sul ponte di prua (coordinate della nave: X a dritta, Z verso poppa, a destra della pista angolata), da misurare a occhio
-  const SUL_PONTE = [['tbf', 15, -36], ['sbd', 18, -60], ['f4u', 16, -82], ['tbf', 12, -106]];
+  // gli aerei parcheggiati sul ponte: SUL_PONTE (grafica/vita-ponte.js), nelle coordinate della nave
   let vitaPonte = null, scortaNavi = [];
   // [modello, X a dritta, Z verso poppa] nelle coordinate della portaerei; dritta è il lato interno del giro
-  const SCORTA = [['indianapolis', 260, 470], ['chungmu', 380, -320], ['chungmu', 380, 240]];
+  const SCORTA = [['indianapolis', 260, 470], ['fletcher', 380, -320], ['fletcher', 380, 240]];
   function creaPortaereiFerma() {
     vitaPonte = null;
     const nave = flotta.portaerei, tutte = [];
@@ -1182,8 +1181,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     // (42) la portaerei amica colpita fuma dall'isola, sempre più nera (due nastri sotto il 35%): un filo continuo che segue la nave
     if (s.nave && s.nave.salute < 70 && terra.ferma.length) {
-      const [fx, fz] = naveInMondo(26, 25), fumo = s.nave.salute < 35 ? 'fumataScura' : 'fumata';
-      eff.nastro(PORTAEREI, fx, PORTAEREI.quota + 22, fz, fumo, 1, 2.2);
+      const [fx, fz] = naveInMondo(16, 6), fumo = s.nave.salute < 35 ? 'fumataScura' : 'fumata';
+      eff.nastro(PORTAEREI, fx, PORTAEREI.quota + 24, fz, fumo, 1, 2.2);   // dal centro dell'isola (X 12..20, Z −6..18), in cima a 24 m
       if (s.nave.salute < 35) { const [gx, gz] = naveInMondo(-8, -40); eff.nastro(s.nave, gx, PORTAEREI.quota + 4, gz, 'scia', 1, 0.8); }
     }
     // (regole 36) la portaerei: la schiuma al pelo dell'acqua e l'onda di prua, come per le navi in moto
