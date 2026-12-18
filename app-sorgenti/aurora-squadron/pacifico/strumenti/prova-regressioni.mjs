@@ -724,5 +724,53 @@ try {
   ok('rullaggio.js: il perno di rullaggio viene da RUOTE_GEO di sim/pista.js (una tabella sola, misurata dai .glb)', /RUOTE_GEO\[/.test(rul) && /from '\.\.\/sim\/pista\.js'/.test(rul) && !/const GEO\s*=/.test(rul));
 } catch (e) { ok('blocco 30: carrelli e atterraggio' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 31. VETRINA PULITA (18/12, Davide: «nel menu gli aerei che scelgo non devono avere le bombe attaccate, senza equipaggiamento aggiuntivo, tutti i modelli»):
+//     con OPEN BATTLE la partita ha il carico d'attacco (4 bombe, 2 grappoli, 8 razzi) e la vetrina del menu (hangar, briefing, debriefing, pausa; anche la
+//     copia del menu dal vivo, che eredita `ord`) lo disegnava appeso sotto le ali. Ora ordigni.aggiorna(…, pulito) non mostra nessun pezzo appeso quando la
+//     vetrina è accesa, per OGNI aereo del giocatore; in volo il carico c'è ancora. Prova vera sul modulo (three senza WebGL), non solo sul testo.
+try {
+  const THREE = await import('three');
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const { creaOrdigni } = await import(url('src/grafica/ordigni.js'));
+  const { AEREI_GIOCO } = await import(url('src/aerei/index.js'));
+  const conta = g => { let n = 0; g.traverse(m => { if (m.userData.carico && m.isInstancedMesh && m.visible && m.count > 0) n += m.count; }); return n; };
+  const sbagliati = [], senzaCarico = [], anteprima = [];
+  for (const sch of AEREI_GIOCO) {
+    const scena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(), g = new THREE.Group(); scena.add(g);
+    const o = creaOrdigni(scena, { nastro() {}, esplodi() {}, colpo() {} }, cam, g);
+    o.montaCarico(sch.carico);
+    const s = { ord: { b: 4, g: 2, r: 8 }, ordigni: [], siluri: [] };
+    o.aggiorna(s, 0.016, 0.001, false);
+    if (conta(g) !== 14) senzaCarico.push(sch.id);                 // in volo il carico si vede (4+2+8 pezzi)
+    o.aggiorna(s, 0.016, 0.001, true);
+    if (conta(g) !== 0) sbagliati.push(`${sch.id}:${conta(g)}`);    // nella vetrina mai
+    o.aggiorna(s, 0.016, 0.001, false);
+    if (conta(g) !== 14) senzaCarico.push(sch.id + '(dopo)');       // e al ritorno in volo ricompare
+    // l'hangar delle armi (garage): con l'anteprima si vede appeso il carico scelto, e solo quello; tolta l'anteprima l'aereo è di nuovo pulito
+    o.anteprimaCarico({ b: 0, g: 0, r: 16 }); o.aggiorna(s, 0.016, 0.001, true);
+    if (conta(g) !== 16) anteprima.push(`${sch.id}:razzi ${conta(g)}`);
+    o.anteprimaCarico({ b: 4, g: 2, r: 0 }); o.aggiorna(s, 0.016, 0.001, true);
+    if (conta(g) !== 6) anteprima.push(`${sch.id}:bombe ${conta(g)}`);
+    o.anteprimaCarico(null); o.aggiorna(s, 0.016, 0.001, true);
+    if (conta(g) !== 0) anteprima.push(`${sch.id}:dopo ${conta(g)}`);
+  }
+  ok('vetrina pulita: con la vetrina accesa nessun aereo del giocatore mostra bombe, grappoli o razzi appesi (anche con carico pieno)', AEREI_GIOCO.length >= 8 && sbagliati.length === 0, sbagliati.join(' '));
+  ok('vetrina pulita: in volo il carico appeso c\'è ancora, per ogni aereo (e torna dopo la vetrina)', senzaCarico.length === 0, senzaCarico.join(' '));
+  ok('hangar delle armi: scelto il carico (solo razzi, solo bombe, tutte e due) si vede appeso a ogni aereo, e chiuso il foglio l\'aereo torna pulito', anteprima.length === 0, anteprima.join(' '));
+  const { CARICHI } = await import(url('src/sim/armi.js'));
+  const att = Object.fromEntries(CARICHI.attacco.map(c => [c.id, [c.b, c.g, c.r].join('/')]));
+  ok('carichi d\'attacco: solo razzi (0/0/16), solo bombe (4/2/0), tutte e due (4/2/8), pulito (0/0/0); il primo resta STANDARD STRIKE (i voli di prima non cambiano)', att.rockets === '0/0/16' && att.bombs === '4/2/0' && att.std === '4/2/8' && att.guns === '0/0/0' && CARICHI.attacco[0].id === 'std', JSON.stringify(att));
+  const mn = leggi('src/menu.js'), mj = leggi('src/main.js');
+  ok('hangar delle armi: menu.js appende il carico scelto solo col foglio LOADOUT aperto sulla linguetta delle armi e lo toglie alla chiusura', /function anteprimaArmi\(\)[\s\S]{1,400}foglio\.dataset\.pagina === 'carico'[\s\S]{1,200}carico\(null\)/.test(mn) && /MutationObserver\(anteprimaArmi\)\.observe\(foglio/.test(mn) && /carico: o => \{ scena\?\.vetrinaCarico\(o\); ridisegna = 2; \}/.test(mj));
+  const ix = leggi('index.html'), cs = leggi('src/stile.css');
+  ok('hangar delle armi: sotto l\'aereo i tasti CLEAN · ROCKETS · BOMBS · BOTH (Dogfight: CLEAN · 4 · 8 razzi), l\'aereo entra pulito e torna pulito all\'uscita', /id="g-carichi"/.test(ix) && /\.g-chip\{/.test(cs)
+    && /attacco: \[\['guns', 'CLEAN'\], \['rockets', 'ROCKETS'\], \['bombs', 'BOMBS'\], \['std', 'BOTH'\]\]/.test(mn) && /gAnte = false;   \/\/ si entra con l'aereo pulito/.test(mn) && /gAnte = false; anteprimaArmi\(\);   \/\/ fuori dall'hangar/.test(mn));
+  const sc = leggi('src/scena.js');
+  ok('vetrina pulita: scena.js passa lo stato della vetrina a ordigni.aggiorna (menu, hangar, briefing, debriefing, pausa)', /ordigni\.aggiorna\(s, dt, vista\.perPixel, vetrinaStato\.attiva\)/.test(sc));
+  ok('hangar delle armi: il tasto acceso è quello che l\'aereo mostra (niente «BOTH» acceso con l\'aereo pulito)', /acceso = h\[fam\] === id && \(gAnte \|\| pulitoDiPartenza\)/.test(mn) && /aria-pressed="\$\{acceso\}"/.test(mn));
+  const c40 = leggi('src/stile-40.css');
+  ok('hangar: il pulsante del via («FLY · OPEN BATTLE» e le traduzioni) va a capo e non esce dal pulsante (era tagliato a «OPEN BATT…» su iPhone)', /\.g-azioni \.m-btn\.vola\{white-space:normal;/.test(c40));
+} catch (e) { ok('blocco 31: vetrina pulita' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

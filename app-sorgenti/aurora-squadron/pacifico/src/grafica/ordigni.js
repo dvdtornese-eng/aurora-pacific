@@ -199,9 +199,15 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   }
 
   // chiamata ogni fotogramma con la partita da disegnare (o con una senza ordigni: il trailer, il menu)
-  function aggiorna(s, dt, pPx) {
+  // `pulito`: la vetrina del menu (18/12): l'aereo si mostra SENZA carico appeso, qualunque cosa dica la partita (la copia del menu
+  // dal vivo eredita `ord` dalla partita: con OPEN BATTLE le bombe comparivano sull'aereo scelto nell'hangar). Unica eccezione,
+  // `anteprima`: mentre si sceglie il carico nell'hangar delle armi (Davide: «come il garage di Need for Speed») si vede appeso
+  // quello scelto, {b, g, r}; chiusa la scelta l'aereo torna pulito.
+  let anteprima = null;
+  function anteprimaCarico(o) { anteprima = o ? { b: o.b | 0, g: o.g | 0, r: o.r | 0 } : null; }
+  function aggiorna(s, dt, pPx, pulito = false) {
     perPixel = pPx || perPixel;
-    mostraCarico(s);
+    mostraCarico(pulito ? (anteprima && { ord: anteprima }) : s);
     const L2 = s && s.ordigni;
     let nb = 0, ng = 0, nbt = 0, nr = 0, ns = 0;
     nUltime = 0;
@@ -283,5 +289,5 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     imBomba.count = imGrappolo.count = imBombetta.count = imRazzo.count = imPinne.count = imLume.count = imSiluro.count = 0; nUltime = 0;
     for (const im of [imBomba, imGrappolo, imBombetta, imRazzo, imPinne, imLume, imSiluro]) im.visible = false;
   }
-  return { aggiorna, lampi, svuota, montaCarico };
+  return { aggiorna, lampi, svuota, montaCarico, anteprimaCarico };
 }

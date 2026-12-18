@@ -1192,7 +1192,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // lì quelli che ci sono finiscono la loro corsa e basta
     rottamiAccesi = s === partita && !cinemaF && !cine.attiva;
     nemici.aggiorna(s, a, dt, tempo, vista);
-    ordigni.aggiorna(s, dt, vista.perPixel);
+    // (18/12, Davide) nella vetrina (menu, hangar, briefing, debriefing, pausa) l'aereo è sempre pulito: niente bombe, razzi o siluri appesi
+    ordigni.aggiorna(s, dt, vista.perPixel, vetrinaStato.attiva);
     colpiEdifici(s);
     guerra.userData.aggiorna(tempo, dt, camera);
     traffico.userData.aggiorna(tempo);
@@ -1565,6 +1566,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     guardaDietro, guardaIndietro: () => sguardo,
     // la vetrina del menu: vetrina(x, y) la accende, vetrina(null) la spegne (vedi sopra)
     vetrina, vetrinaGiro, vetrinaOrbita, vetrinaAngolo: () => vetrinaStato.angolo - VETRINA.angolo,
+    // (18/12) il carico scelto nell'hangar delle armi, appeso mentre si sceglie ({b, g, r}); null = aereo pulito
+    vetrinaCarico: o => ordigni.anteprimaCarico(o),
     // (9/12) la cinepresa delle riprese (apertura/regia.js): cinepresa({ pos, mira, su, fov, scossa, vento }) la accende o la
     // sposta, cinepresa(null) la spegne; effetti: le particelle (scie di vapore, fumo) per chi gira le scene; sole: la
     // direzione del sole adesso (il meteo la muove con l'ora)

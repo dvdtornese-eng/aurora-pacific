@@ -58,6 +58,7 @@ export const CARICHI = {
     { id: 'heavy', nome: 'HEAVY BOMBS', testo: '6 x 500 lb bombs and 4 rockets: for ships', b: 6, g: 0, r: 4, vel: 0.97 },
     { id: 'cluster', nome: 'CLUSTER RUN', testo: '2 bombs, 4 cluster bombs, 4 rockets: for airfields', b: 2, g: 4, r: 4, vel: 0.99 },
     { id: 'rockets', nome: 'ROCKET ATTACK', testo: '16 rockets, no bombs', b: 0, g: 0, r: 16, vel: 0.98 },
+    { id: 'bombs', nome: 'BOMBS ONLY', testo: '4 bombs and 2 cluster bombs, no rockets', b: 4, g: 2, r: 0, vel: 0.99 },   // (18/12, Davide: «solo razzi, solo bombe o tutte e due»)
     { id: 'guns', nome: 'CLEAN', testo: 'Guns only. Lightest and fastest', b: 0, g: 0, r: 0, vel: 1.03 },
   ],
 };
