@@ -237,7 +237,7 @@ File nuovi che mancano: `src/grafica/pilota-pulito.js`, `src/grafica/volto-pilot
 - `16ad0cf` 17/12 21:41 — Pilota: corpo senza mimetica a puntini (colore sfumato nello spazio, rilievo spento), prova-regr
 
 ### ME — Meteo: temporali, luce-aria (nebbia bassa, arcobaleno, raggi), aria che trema, ombra dei cumuli, mare in tempesta
-Stato: **DA RIPORTARE** · 13 commit · 1% presente
+Stato: **DA RIPORTARE** · 13 commit · 1% presente (18/12 sera: l'aria che trema, `78dd3cd` prima metà e `e1ea06f`, è rientrata con FX-2; restano la nebbia «latte» dentro le nuvole, i rivoli sul tettuccio e il resto)
 File nuovi che mancano: `src/grafica/luce-aria.js`, `src/grafica/ombra-nuvole.js`, `strumenti/prova-cielo-browser.mjs`, `strumenti/prova-luce-aria-browser.mjs`, `strumenti/prova-tempesta-browser.mjs`
 - `aac0eb8` 16/12 14:35 — Pacific: temporali (tende di pioggia, mare mosso con creste, fulmine doppio, celle di turbolenza
 - `974e1ad` 16/12 14:36 — Pacific: temporali, numero delle regole nei commenti (62)
@@ -368,6 +368,7 @@ Stato: **RIENTRATA (a7d54dd); il resto è nel thread «Riportare il mondo 3D d'e
 
 ### FX — Effetti a strati: scoppi, colpi, flak, getti d'acqua, tracce, fumo, lampi di bocca, cadute
 Stato: **IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano)** · 21 commit · 41% presente
+Aggiornamento 18/12 sera (FX-2): rientrano anche il vento sull'aria, le colonne di fumo a nastro (incendi, navi, depositi), l'aria che trema sopra scoppi e fuochi, la condensa alta dei bombardieri (e del giocatore da 1900 m), le scie delle ali da 5 g e la colonna d'acqua del siluro nella fiancata (`306d928`…`d17fc2f` e `ecbc9c9`, `36b6fa7` come da codice del 17/12 17:41, riscritto sul codice di oggi: i commit del 16/12 non esistono più nella storia). Restano fuori: lo sbarco (SB: serve Meshy) e il siluro Mk 13 del giocatore (AR).
 File nuovi che mancano: `strumenti/foto-terra-browser.mjs`
 - `306d928` 16/12 14:48 — Pacifico: spruzzi dei colpi, colonne d'acqua e tuffi a nastro (archi bianchi) invece di pile di 
 - `a4c8bc1` 16/12 16:01 — Pacifico: getti d'acqua più larghi e ad arco (altezza 25-45 m, ricadono più svelti, sbiadiscono 
@@ -511,3 +512,6 @@ Stato: **SI RIPORTANO CON LE FUNZIONI** · 11 commit · 0% presente
 | IN freccia di bordo con tipo | su main (e04bb4d) | e04bb4d | build, `prova-freccia-browser.mjs` (5 formati + tedesco), prova-dispositivi, blocco 40 | Il triangolo ora resta dentro lo schermo anche su iPhone in piedi |
 | C3 libretto e scuola anni '40 | pronta (18/12) | in coda col semaforo | build, prova-dispositivi, foto prima/dopo, blocco 42 | Radio: se manca una frase non si ferma più il gioco |
 | IA nemici più furbi, parti A B C | pronta (18/12), regole 123, 124, 125 | in coda col semaforo | build (sei prove nuove), prova-dispositivi sulle parti A e B, blocco 42 | Mai giocata a mano; Safari vero non provato [DA VERIFICARE su Safari] |
+
+| TR-1 trailer: F4U che spara allo Zero, mani e dita ferme, aereo blu (non giallo-grigio) | pubblicata e online (deploy verde) | fea4417, cf673db, ff4f659, d1a04af | build, blocchi 30 e 32 di prova-regressioni, `prova-inquadrature-trailer.mjs` (mani identiche al mm con `fermo`, colpi per inquadratura, mira allo Zero su 5 schermi), prova-dispositivi (trailer intero su Mac; iPhone in piedi e di lato con livrea oro), foto prima/dopo | `maniFerme` nel copione; inquadratura «cannoni»; lampi di bocca, traccianti e bossoli più grossi solo nel cinema; la livrea scelta nell'hangar non tinge più il Corsair del trailer. Suono degli spari NON ascoltato; lampi e bossoli non visti su iPhone vero; Safari `[DA VERIFICARE su Safari]` |
+| FX-2 vento, colonne di fumo a nastro, aria che trema, condensa alta, colonna d'acqua del siluro | su main (grafica, sim invariata: nessun nuovo VERSIONE_REGOLE) | vedi il commit «Effetti: vento, colonne…» | build, blocco 40 di prova-regressioni (`prova-fx-aria.mjs`: l'effetti.js vero in Node, si leggono i vertici dei nastri; 10 guasti finti su 11 fermati: l'undicesimo, togliere la colonna in più del deposito, non cambia nulla di visibile perché la fa già lo scoppio a terra), 4 scene nuove in `prova-nastri.mjs` (relitto, nave, siluro, alta) con foto prima/dopo, prova-dispositivi | Cambiato rispetto al 17/12: gli alisei (x −3,2, z 2,2 m/s) portano il fumo anche senza vento di partita (`partita.vento` non c'è: lo mette PO, e scena.js lo userà da solo), fermi nel trailer e nei filmati; il siluro nella fiancata alza la colonna d'acqua ma la nave NON sbanda (serve la posa delle navi, PO); tolti dall'attesa 3 controlli che ora passano (scie alte, 5 g, quota del giocatore). L'aria che trema è un effetto di post-produzione: compilato in Chromium (swiftshader), Safari `[DA VERIFICARE su Safari]` |

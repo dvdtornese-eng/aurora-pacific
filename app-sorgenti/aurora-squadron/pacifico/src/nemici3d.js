@@ -627,7 +627,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     if (!V.scoppio && giu > 0.4) {
       V.scoppio = 1;
       eff.esplodi(x, 8, z, g, false); eff.colonna(x, z, g * 0.7);
-      for (let j = 0; j < 5; j++) eff.rogo(x + n.fx * (Math.random() - 0.5) * lungo * 0.6, 8, z + n.fz * (Math.random() - 0.5) * lungo * 0.6, 1.8);
+      for (let j = 0; j < 5; j++) eff.rogo(x + n.fx * (Math.random() - 0.5) * lungo * 0.6, 8, z + n.fz * (Math.random() - 0.5) * lungo * 0.6, 1.8, true);
     }
     if (!V.secondo && giu > (grande ? 3.2 : 2.4)) {
       V.secondo = 1;
@@ -641,7 +641,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         const u = (j - 1) * 0.3 + 0.1 * Math.sin(giu * 0.7 + j), lat = Math.sin(giu * 0.3 + k) * 4;
         const px = x + n.fx * lungo * u - n.fz * lat, pz = z + n.fz * lungo * u + n.fx * lat, py = Math.max(2, (grande ? 14 : 8) - giu * 0.1);
         eff.fumata(px, py + 4 + giu * 0.4, pz, V.chi[j], 1.2 + 1.4 * forza, 1);
-        if (Math.random() < 0.5) eff.rogo(px, py, pz, 0.8 + forza);
+        if (Math.random() < 0.5) eff.rogo(px, py, pz, 0.8 + forza, true);
       }
     }
     // il gorgo: quando la nave sta per sparire l'acqua gira in cerchio e ribolle dove era la poppa
@@ -877,11 +877,28 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
 
   // (16/12, Davide: «virate strette: la scia bianca dalle ali») la condensa alle estremità delle ali. Dalla simulazione si
   // legge solo dove guarda e dove sta l'aereo: da lì, ogni 0,1 s, quanto ha girato la rotta e a che velocità → i «g» di
-  // virata (grafica, non entra nella simulazione). Sopra circa 3 g il filo bianco compare, più fitto più la virata è stretta
+  // virata (grafica, non entra nella simulazione). Sopra circa 5 g il filo bianco compare, più fitto più la virata è stretta
   const virata = new WeakMap(), tipAla = new THREE.Vector3();
   const fumoMio = {};   // chi lascia il fumo del giocatore danneggiato (un nastro dal motore)
   const fumoAla = [{}, {}];   // e uno per ogni ala molto colpita (16/12)
   const geoAla = [];
+  // (16/12) scie di condensa ad alta quota: i bombardieri sopra QUOTA_SCIA metri lasciano un nastro bianco lungo da ogni estremità d'ala
+  const QUOTA_SCIA = 1150, alta = new WeakMap();
+  function condensaAlta(a, v) {
+    const g = dz.position, forza = Math.min(1, Math.max(0, (g.y - QUOTA_SCIA) / 350));
+    let st = alta.get(a);
+    if (forza < 0.03) { if (st && st.viva) { st.kl = {}; st.kr = {}; st.viva = false; } return; }
+    if (!st) { st = { kl: {}, kr: {}, viva: true }; alta.set(a, st); }
+    st.viva = true;
+    let ala = geoAla[v];
+    if (!ala) {
+      const geo = zeriIm[v].geometry; if (!geo.boundingBox) geo.computeBoundingBox();
+      const b = geo.boundingBox;
+      ala = geoAla[v] = { x: Math.max(Math.abs(b.min.x), b.max.x) * 0.97, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 };
+    }
+    eff.condensaAlta(...tipAla.set(-ala.x, ala.y, ala.z).applyMatrix4(dz.matrix).toArray(), st.kl, forza);
+    eff.condensaAlta(...tipAla.set(ala.x, ala.y, ala.z).applyMatrix4(dz.matrix).toArray(), st.kr, forza);
+  }
   function condensaAli(a, v) {
     const g = dz.position;
     let st = virata.get(a);
@@ -895,7 +912,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       } else st.g = 0;
       st.t = oraT; st.fx = a.fx; st.fy = a.fy; st.fz = a.fz; st.x = g.x; st.y = g.y; st.z = g.z;
     }
-    const forza = Math.min(1, Math.max(0, (st.g - 3) / 3.5));
+    const forza = Math.min(1, Math.max(0, (st.g - 5) / 3));   // (17/12) da 5 g: a 3 g il filo compariva in ogni virata
     if (forza < 0.03) { if (st.vivaCondensa) { st.kl = {}; st.kr = {}; st.vivaCondensa = false; } return; }
     st.vivaCondensa = true;
     let ala = geoAla[v];
@@ -986,6 +1003,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         }
       }
       if (a.vivo && (vero || dx * dx + dy * dy + dz2 * dz2 < 1500 * 1500)) condensaAli(a, v);
+      // la condensa alta solo ai pesanti (`grande` è un fattore di scala: 1 per i caccia, sempre «vero» se lo si usa come sì/no)
+      if (grande > 1 && a.vivo && dz.position.y > QUOTA_SCIA && dx * dx + dy * dy + dz2 * dz2 < 6000 * 6000) condensaAlta(a, v);
       if (!fumaZ) return;
       const g = dz.position;
       // chi cade: fiamme e fumo nero dietro; danneggiato: fumo che cresce con la vita persa (da grigio chiaro e sottile a nero e fitto)
@@ -1115,7 +1134,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       }
       if (!daVicino && (n.danni || !n.vivo) && fumaOra && Math.random() < (n.vivo ? Math.min(0.9, 0.15 + n.danni * 0.03) : Math.max(0, 0.7 - giu / 60))) {
         const lungo = (Math.random() - 0.5) * T.lungo * 0.7;
-        eff.rogo(x + n.fx * lungo, Math.max(2, (n.tipo === 0 ? 14 : 8) - giu * 0.4), z + n.fz * lungo, n.vivo ? Math.min(1.6, 0.6 + n.danni * 0.03) : 1.6);
+        eff.rogo(x + n.fx * lungo, Math.max(2, (n.tipo === 0 ? 14 : 8) - giu * 0.4), z + n.fz * lungo, n.vivo ? Math.min(1.6, 0.6 + n.danni * 0.03) : 1.6, true);
       }
       // scende a velocità quasi costante (un filo più lenta all'inizio), fino a 70 m: le navi più alte spariscono tutte
       const t = Math.min(1, giu / AFFONDA);
@@ -1155,7 +1174,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         if (n.danni >= 2 && fumaOra) for (let j = 0; j < nf; j++) {
           v.set((caso01(k + 11, j) - 0.5) * W, PONTE[n.tipo] + 1, (caso01(k + 13, j) - 0.5) * 0.6 * T.lungo).applyMatrix4(d.matrix);
           eff.fumata(v.x, v.y + 3, v.z, n.fuochiD[j], 0.8 + 0.5 * dm * 2, dm > 0.55 ? 1 : 0.3);
-          if (Math.random() < 0.35) eff.rogo(v.x, v.y, v.z, 0.7 + dm);
+          if (Math.random() < 0.35) eff.rogo(v.x, v.y, v.z, 0.7 + dm, true);
         }
       }
       // la schiuma resta sull'acqua (non dondola): centrata sulla linea di galleggiamento del modello
@@ -1386,6 +1405,14 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
         if (!lontano(l, 5000)) eff.colonna(l.x, l.z, l.g || 1);   // (43) un colpo dei cannoni di bordo caduto in mare
       } else if (l.tipo === 'bocca') {
         if (!lontano(l, 3500)) eff.esplodi(l.x, l.y, l.z, 0.35, false);   // (43) la bocca del pezzo grosso di una nave
+      } else if (l.tipo === 'bombaNave' && l.y === 4) {
+        // un siluro nella fiancata della portaerei amica (solo i siluri colpiscono a 4 m): lo scoppio lo fa il lampo 'esplosione' che arriva insieme; qui, dal lato dove è entrato,
+        // una colonna d'acqua stretta e alta (effetti.siluro). Lo sbandamento dello scafo no: viene con la posa delle navi (PO)
+        if (!lontano(l, 6000)) {
+          const P = PORTAEREI, rx = Math.cos(P.psi), rz = -Math.sin(P.psi);   // il lato destro
+          const lato = Math.sign((l.x - P.x) * rx + (l.z - P.z) * rz) || 1;
+          eff.siluro(l.x + rx * lato * 6, l.z + rz * lato * 6);
+        }
       } else if (l.tipo === 'bombaNave') {
         if (!lontano(l, 6000)) { eff.esplodi(l.x, l.y, l.z, 1.6, true); if (!sulPonte) eff.colonna(l.x, l.z, 0.8); }   // presa: sul ponte
       } else if (l.tipo === 'bomba') {

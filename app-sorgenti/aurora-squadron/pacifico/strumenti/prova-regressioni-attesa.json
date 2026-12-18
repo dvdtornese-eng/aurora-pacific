@@ -1,7 +1,6 @@
 {
  "_come_si_legge": "IN ATTESA (18/12): Davide ha riportato il gioco alla versione del 16/12 (fe3c077) e le novità si reintroducono una alla volta. Questi controlli proteggono difetti di novità oggi TOLTE: restano scritti, non fanno fallire la build, e appena la novità rientra DEVONO passare: se uno passa la build si ferma finché non lo si toglie da qui. Non si aggiungono voci senza una decisione di Davide.",
  "nomi": [
-  "scia alta del giocatore: parte sopra la quota di partenza (1500 m)",
   "mare: strisce di schiuma solo in vera tempesta",
   "blocco 6: rientro alla base (errore nel controllo)",
   "blocco 7: fischio tipo larsen (errore nel controllo)",
@@ -14,10 +13,7 @@
   "dogfight: due gregari",
   "blocco 7: gregari e carichi (errore nel controllo)",
   "blocco 5: nebbia bassa (errore nel controllo)",
-  "blocco 15: pilota senza «mimetica a puntini» (errore nel controllo)",
-  "scie alte: solo se grande > 1 (bombardieri), non per ogni aereo",
-  "condensa delle ali dei caccia: da 5 g",
-  "blocco 16: scie alte solo ai bombardieri (errore nel controllo)"
+  "blocco 15: pilota senza «mimetica a puntini» (errore nel controllo)"
  ],
  "_difetti_trovati_da_guardia": "18/12, collaudo come un giocatore: i controlli 17 (gregari uno dentro l'altro, corretto con la separazione in sim/gregari.js), 18 (scuola, passo WINGMEN ATTACK saltato) e 19 (CLICK TO FLY senza requestPointerLock) sono corretti e fuori da questo elenco. Qui restano solo le novità tolte col ripristino del 18/12."
 }

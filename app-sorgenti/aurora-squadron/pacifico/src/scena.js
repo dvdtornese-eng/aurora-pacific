@@ -34,7 +34,7 @@ import { caricaNuvole, creaNuvoleVere } from './grafica/nuvole.js';
 import { cuociLontane } from './grafica/sagome.js';
 import { VENTO } from './grafica/foglie.js';
 import { STRATO_OMBRE } from './grafica/ritaglio.js';
-import { creaEffetti } from './grafica/effetti.js';
+import { creaEffetti, VENTO_ARIA } from './grafica/effetti.js';
 import { creaOrdigni } from './grafica/ordigni.js';
 import { creaRullaggio } from './grafica/rullaggio.js';
 import { creaLso } from './grafica/lso.js';
@@ -207,14 +207,14 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   scena.add(macchia);
   let latoOmbra = 0;
   let mustang = null;   // il P-51D quando è arrivato: chi fa la sua ombra lo decide aggiornaOmbra
-  const piede = new THREE.Vector3();
-  // (16/12) i depositi di carburante saltati: per 40 s un nastro di fumo nero continuo e qualche vampata
+  const piede = new THREE.Vector3(), puntoCaldo = new THREE.Vector3();
+  const ALISEI = { x: -3.2, z: 2.2 };   // gli alisei da nord-est, m/s (x e z del mondo): senza vento di partita portano il fumo
+  // (16/12) i depositi di carburante saltati: per 40 s fiamme e colonna di fumo nero (effetti.rogo)
   const depositiBrucia = [];
   function bruciaDepositi() {
     for (let i = depositiBrucia.length - 1; i >= 0; i--) {
       const e = depositiBrucia[i], et = (performance.now() - e.fuoco0) / 1000;
       if (et > 40) { depositiBrucia.splice(i, 1); continue; }
-      effetti.fumata(e.x, e.y + 8 + et * 0.4, e.z, e.chiFumo, 2.2 * (1 - et / 55), 1);
       if (Math.random() < 0.3) effetti.rogo(e.x + (Math.random() - 0.5) * e.r, e.y, e.z + (Math.random() - 0.5) * e.r, 1.4);
     }
   }
@@ -649,7 +649,21 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // di virata si stimano ogni 0,1 s da quanto gira la rotta e da quanto va veloce; semiala in metri per aereo
   const SEMIALA = { a6m: 6.0, p51: 5.6, p47: 6.2, p38: 7.9, f4u: 6.2, jfight: 5.5, sbd: 5.6, tbf: 8.2, f6f: 6.5, b25: 10.3, g3m: 12.5, c47: 14.6, p47d: 6.2, a6m46: 6.0, rustwing: 5.35 };   // (18/12) semiapertura dei tre nuovi (apertura 12,42 · 12,0 · 10,7 m)
   const cond = { t: 0, fx: 0, fy: 0, fz: -1, x: 0, y: 0, z: 0, g: 0, kl: {}, kr: {}, viva: false, f: new THREE.Vector3(), tip: new THREE.Vector3() };
+  // (16/12) vicino al tetto (da 1900 m: più in basso, vista da dietro, la scia era un cuneo bianco davanti agli occhi) anche l'aereo
+  // del giocatore lascia le scie di condensa lunghe, dalle estremità delle ali
+  const alta = { kl: {}, kr: {}, viva: false };
+  function condensaAltaGiocatore(fermo) {
+    const gp = aereo.gruppo, forza = fermo || vetrinaStato.attiva || cine.attiva ? 0 : Math.min(1, Math.max(0, (gp.position.y - 1900) / 150));
+    if (forza < 0.03) { if (alta.viva) { alta.kl = {}; alta.kr = {}; alta.viva = false; } return; }
+    alta.viva = true;
+    const b = SEMIALA[attuale] || 6;
+    for (const [k, lato] of [[alta.kl, -1], [alta.kr, 1]]) {
+      cond.tip.set(lato * b, 0, 0.3).applyQuaternion(gp.quaternion).add(gp.position);
+      effetti.condensaAlta(cond.tip.x, cond.tip.y, cond.tip.z, k, forza);
+    }
+  }
   function condensaGiocatore(tempo, fermo) {
+    condensaAltaGiocatore(fermo);
     const gp = aereo.gruppo, c = cond;
     if (fermo || vetrinaStato.attiva || cine.attiva) { c.g = 0; c.t = tempo; return; }
     c.f.set(0, 0, -1).applyQuaternion(gp.quaternion);
@@ -662,7 +676,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       } else c.g = 0;
       c.t = tempo; c.fx = c.f.x; c.fy = c.f.y; c.fz = c.f.z; c.x = gp.position.x; c.y = gp.position.y; c.z = gp.position.z;
     }
-    const forza = Math.min(1, Math.max(0, (c.g - 3) / 3.5));
+    const forza = Math.min(1, Math.max(0, (c.g - 5) / 3));   // (17/12) da 5 g: a 3 g il filo bianco compariva in ogni virata
     if (forza < 0.03) { if (c.viva) { c.kl = {}; c.kr = {}; c.viva = false; } return; }
     c.viva = true;
     const b = SEMIALA[attuale] || 6;
@@ -1362,6 +1376,11 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     condensaGiocatore(tempo, fermo);
     // (16/12) danni del proprio aereo: fori (solo dove l'aereo si vede), olio sul parabrezza (solo dalla cabina)
     if (s.ala) { foriMiei.aggiorna(s, attuale, aereo.gruppo.visible); if (olio) olio.aggiorna(fermo || vetrinaStato.attiva || cine.attiva ? 100 : s.salute, tempo, vv.senzaAereo ? 0.95 : 0); }   // l'olio è sul parabrezza: solo dalla cabina
+    // (regole 56) il vento sull'aria: quello della partita se c'è, se no gli alisei da nord-est (la direzione del pennacchio del
+    // vulcano). Nel trailer e nei filmati resta fermo: il loro fumo si piega già per conto suo (effetti.rogoCinema)
+    if (s.vento) { VENTO_ARIA.x = s.vento.vx; VENTO_ARIA.z = s.vento.vz; }
+    else if (cinemaF) { VENTO_ARIA.x = 0; VENTO_ARIA.z = 0; }
+    else { VENTO_ARIA.x = ALISEI.x; VENTO_ARIA.z = ALISEI.z; }
     effetti.aggiorna(dt, vista);
     fx.aggiorna(dt);
     // (10/12) in vetrina niente righe del vento: l'aereo del menu sta fermo nel cielo, le righe che passano sembravano graffi
@@ -1396,6 +1415,20 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       const cv = renderer.domElement;
       segni3d.aggiorna(datiSegni, { aereo: aereo.gruppo, visibile: aereo.gruppo.visible }, cv.clientWidth || innerWidth, cv.clientHeight || innerHeight, tempo, dt, lampoSegni);
     } else if (segni3d) segni3d.nascondi();
+    if (schermo && schermo.calore) {   // l'aria che trema sopra fuochi e scoppi vicini (max 4, i più vicini davanti alla camera)
+      const lista = [];
+      if (!cine.attiva) for (const c of effetti.caldi) {
+        if (lista.length >= 4) break;
+        puntoCaldo.set(c.x, c.y, c.z).sub(camera.position);
+        const dist = puntoCaldo.length();
+        if (dist > 450 || dist < 5) continue;
+        puntoCaldo.set(c.x, c.y, c.z).project(camera);
+        if (puntoCaldo.z > 1 || Math.abs(puntoCaldo.x) > 1.3 || Math.abs(puntoCaldo.y) > 1.3) continue;
+        const r = Math.min(0.5, c.r / (dist * Math.tan(camera.fov * Math.PI / 360) * 2));
+        lista.push({ x: puntoCaldo.x * 0.5 + 0.5, y: puntoCaldo.y * 0.5 + 0.5, r, f: Math.min(1, 1.2 - c.t / c.vita) * Math.min(1, 150 / dist) });
+      }
+      schermo.calore(lista);
+    }
     if (schermo) schermo.disegna(dt); else renderer.render(scena, camera);
   }
   // i segni della scuola (sim/scuola.js: segniScuola) da disegnare in questo fotogramma, o null; `lampo`: il passo è appena finito
@@ -1567,7 +1600,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
         guerra.userData.bruciato(preso);
         if (rottamiAccesi) rottami.crollo(preso);
         nemici.lampi([{ tipo: 'esplosione', x: preso.x, y: preso.y + 2, z: preso.z }]);
-        if (preso.carburante) { preso.chiFumo = {}; preso.fuoco0 = performance.now(); depositiBrucia.push(preso); effetti.deposito(preso.x, preso.y, preso.z, Math.max(1, preso.r / 6), preso.chiFumo); }
+        if (preso.carburante) { preso.fuoco0 = performance.now(); depositiBrucia.push(preso); effetti.deposito(preso.x, preso.y, preso.z, Math.max(1, preso.r / 6)); }
         if (preso.r > 12) nemici.lampi([{ tipo: 'esplosione', x: preso.x + preso.r * 0.4, y: preso.y + 4, z: preso.z - preso.r * 0.3 }]);
         s.eventi.push('distrutto');
       }

@@ -68,7 +68,7 @@ for (const m of motori) {
     p.on('pageerror', e => errs.push('pageerror ' + e.message.slice(0, 140)));
     p.on('console', x => { if (x.type() === 'error') errs.push(x.text().slice(0, 140)); });
     p.on('response', r => { if (r.status() >= 400 && !/\/api\//.test(r.url())) mancanti.push(r.status() + ' ' + r.url().slice(-60)); });
-    await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight&debug`);
+    await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=${process.env.PROVA_Q || 'bassa'}&modalita=dogfight&debug`);
     await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 180000 });
     await p.waitForTimeout(1200);
     const misura = () => p.evaluate(() => {
@@ -151,6 +151,30 @@ for (const m of motori) {
     console.log(`     ${etichetta}: ${ritmo.toFixed(0)} passi/s (60 = tempo reale), fps ${JSON.stringify(f1.f).slice(0, 120)}, chiamate ${chiamate ?? '?'}`);
     ok(`${etichetta}: il volo gira (passi/s > ${PRODOTTO})`, ritmo > PRODOTTO, ritmo.toFixed(1));
     if (chiamate != null) ok(`${etichetta}: chiamate di disegno < 900`, chiamate < 900, String(chiamate));
+    // (18/12, «Fai ripartire tutto ciò che è fermo») fumo e aria nel gioco vero: un incendio 90 m davanti alla camera deve piegarsi col vento
+    // (alisei: x meno, z più) e far tremare l'aria (scena.js passa a schermo.calore un punto caldo dentro lo schermo); l'effetto di post-produzione
+    // è già compilato (nessun errore di console più sotto) e l'immagine con il fuoco viene salvata in FOTO
+    const ariaVia = await p.evaluate(() => {
+      const S = window.__scena; if (!S) return null;
+      const cam = S.camera, sch = S.schermo(), V = cam.position.constructor, d = new V(), pt = new V();
+      if (!sch || !sch.calore) return { senza: true };
+      const visti = [], orig = sch.calore; sch.calore = l => { visti.push(l.length ? { n: l.length, x: l[0].x, y: l[0].y, f: l[0].f } : null); return orig(l); };
+      // il fuoco sta sempre 90 m davanti alla camera, 8 m sotto (l'aereo corre a 130 m/s: fermo nel mondo sparirebbe in un secondo)
+      const giro = setInterval(() => { cam.getWorldDirection(d); pt.copy(cam.position).addScaledVector(d, 90); S.effetti.rogo(pt.x, pt.y - 8, pt.z, 1.6, true); }, 40);
+      window.__ariaTest = { visti, giro, orig, sch };
+      return { via: true };
+    });
+    if (ariaVia && ariaVia.via) await p.waitForTimeout(3500);
+    if (ariaVia && ariaVia.via) { try { await p.screenshot({ path: path.join(OUT, `aria-${d.nome}.jpg`), type: 'jpeg', quality: 85 }); } catch { /* la foto è un di più */ } }
+    const aria = ariaVia && ariaVia.via ? await p.evaluate(() => {
+      const A = window.__ariaTest; clearInterval(A.giro); A.sch.calore = A.orig;
+      const dentro = A.visti.filter(v => v && v.x > 0 && v.x < 1 && v.y > 0 && v.y < 1 && v.f > 0);
+      return { fotogrammi: A.visti.length, conCalore: dentro.length, f: dentro.length ? Math.max(...dentro.map(v => v.f)) : 0 };
+    }) : ariaVia;
+    if (process.env.PROVA_ARIA_LOG) console.log("     aria:", JSON.stringify(aria));
+    if (aria && !aria.senza) {
+      ok(`${etichetta}: l'aria trema sopra un incendio davanti alla camera (punto caldo dentro lo schermo in ${aria.conCalore} fotogrammi su ${aria.fotogrammi})`, aria.conCalore > 0 && aria.f > 0, JSON.stringify(aria));
+    }
     // (18/12, Davide: «due modelli di aereo uno dentro l'altro») l'aereo del giocatore è UNA sola fusoliera, e nessun altro corpo d'aereo
     // visibile (più di 3.000 triangoli) gli sta dentro (entro 12 m dal suo centro) fuori dal suo gruppo
     // PROVA_DOPPIO=1: mette di proposito una seconda fusoliera uguale nella scena, per vedere che il controllo si accorge

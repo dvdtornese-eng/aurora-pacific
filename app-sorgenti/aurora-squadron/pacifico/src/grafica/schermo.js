@@ -172,6 +172,9 @@ export function creaSchermo(renderer, scena, camera, livello, scelta, sole = nul
   // (9/12, giro 2) il trailer d'apertura (cinema): la scia della velocità subito dopo il taglio (rilegge la scena come
   // le gocce), la pellicola dopo la vignetta. Sempre nella catena, spenti con le uniformi (vedi effettiFilm)
   const film = effettiFilm();
+  // (16/12) l'aria che trema sopra i fuochi: rilegge la scena come le gocce e la scia (spenta con `n` = 0)
+  const calore = effettoCalore();
+  effetti.splice(effetti.indexOf(taglio) + 1, 0, calore.effetto);
   effetti.splice(effetti.indexOf(taglio) + 1, 0, film.mossa);
   effetti.splice(effetti.indexOf(vignetta) + 1, 0, film.pellicola);
   if (o.grana) {
@@ -196,10 +199,17 @@ export function creaSchermo(renderer, scena, camera, livello, scelta, sole = nul
   const lente = sole ? creaLente(renderer) : null;
   return {
     // w, h in pixel CSS: il composer legge la densità dal renderer
-    misura(w, h) { composer.setSize(w, h, false); },
+    misura(w, h) { composer.setSize(w, h, false); calore.u.asp.value = w / Math.max(1, h); },
+    // l'aria che trema: lista di { x, y, r, f } in schermo 0..1 (y verso l'alto), al massimo 4
+    calore(lista) {
+      const u = calore.u, k = Math.min(4, lista.length);
+      u.n.value = k;
+      for (let i = 0; i < k; i++) u.fonti.value[i].set(lista[i].x, lista[i].y, lista[i].r, lista[i].f);
+    },
     disegna(dt) {
       if (!acceso) { renderer.render(scena, camera); return; }
       if (film.u.forza.value > 0) film.u.tempo.value = (film.u.tempo.value + (dt || 0.016)) % 100;
+      if (calore.u.n.value > 0) calore.u.tempo.value = (calore.u.tempo.value + (dt || 0.016)) % 100;
       composer.render(dt);
       // i riflessi del sole: misurano la scena ancora a colori estesi (inputBuffer, dove la disegna il primo passaggio)
       if (lente) lente.disegna(camera, composer.inputBuffer.texture, sole.dir, sole.col, dt, sole.copertura);
@@ -264,6 +274,33 @@ function effettiFilm() {
   const mossa = new Effect('mossa', GLSL_MOSSA, { uniforms: new Map([['scia', u.scia]]) });
   const pellicola = new Effect('pellicola', GLSL_PELLICOLA, { uniforms: new Map([['forza', u.forza], ['tempo', u.tempo]]) });
   return { mossa, pellicola, u };
+}
+
+// ---------------------------------------------------------------- aria che trema
+
+// (16/12) l'aria che trema sopra i fuochi: fino a 4 punti caldi (x, y in schermo 0..1, raggio in altezza di schermo, forza),
+// l'immagine sopra ognuno si sposta di poco con un'onda che sale. Rilegge la scena spostata, come le gocce (spostare le
+// coordinate di tutto il passaggio non può stare con la mescola SMAA). n = 0: niente
+const GLSL_CALORE = `
+uniform vec4 fonti[4]; uniform float n; uniform float tempo; uniform float asp;
+void mainImage(const in vec4 c, const in vec2 uv, out vec4 esce) {
+  esce = c;
+  if (n < 0.5) return;
+  vec2 o = vec2(0.0);
+  for (int i = 0; i < 4; i++) {
+    if (float(i) >= n) break;
+    vec4 f = fonti[i];
+    vec2 d = vec2((uv.x - f.x) * asp / (f.z * 0.7), (uv.y - f.y - f.z * 0.9) / (f.z * 1.5));
+    float w = 1.0 - clamp(length(d), 0.0, 1.0);
+    w = w * w * f.w;
+    float fase = uv.y * 70.0 - tempo * 7.0 + f.x * 31.0;
+    o += vec2(sin(fase) + 0.5 * sin(fase * 2.3 + 1.7), 0.35 * cos(fase * 1.3)) * w * 0.0045;
+  }
+  if (dot(o, o) > 1e-8) esce = vec4(min(texture2D(inputBuffer, uv + o).rgb, vec3(1.0)), c.a);
+}`;
+function effettoCalore() {
+  const u = { fonti: new THREE.Uniform(Array.from({ length: 4 }, () => new THREE.Vector4())), n: new THREE.Uniform(0), tempo: new THREE.Uniform(0), asp: new THREE.Uniform(1.78) };
+  return { effetto: new Effect('calore', GLSL_CALORE, { uniforms: new Map(Object.entries(u)) }), u };
 }
 
 // ---------------------------------------------------------------- gocce sul vetro

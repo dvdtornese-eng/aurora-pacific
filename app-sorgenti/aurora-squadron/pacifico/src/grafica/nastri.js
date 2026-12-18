@@ -156,13 +156,13 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
     const jt = idx(i, r.n - 1), jp = idx(i, r.n - 2);
     const mossa = Math.hypot(x - P[jt * 3], y - P[jt * 3 + 1], z - P[jt * 3 + 2]);
     if (dtc > 0) r.v += (mossa / dtc - r.v) * 0.3;
-    r.metri += mossa;
+    r.metri += mossa + (stile.vento && dtc > 0 ? stile.sale * dtc : 0);   // colonna ferma alla base: il rumore scorre lo stesso
     P[jt * 3] = x; P[jt * 3 + 1] = y; P[jt * 3 + 2] = z; T[jt] = ora; A[jt] = alfa; W[jt] = largo; S[jt] = r.metri;
     const dp = Math.hypot(x - P[jp * 3], y - P[jp * 3 + 1], z - P[jp * 3 + 2]);
     // il passo: quello dello stile, più lungo da lontano e quando si va così veloci che i punti non basterebbero
     const lontano = camera ? Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) > 1500 ? 2.5 : 1 : 1;
     const passo = Math.max(stile.passo * lontano, r.v * stile.vita / (punti - 6));
-    if (dp >= passo || ora - r.tFermo > 0.25) { r.tFermo = ora; aggiungi(i, x, y, z, alfa, largo); }
+    if (dp >= passo || ora - r.tFermo > (stile.vento ? 0.7 : 0.25)) { r.tFermo = ora; aggiungi(i, x, y, z, alfa, largo); }
   }
 
   const tmp = { t: new THREE.Vector3(), c: new THREE.Vector3(), s: new THREE.Vector3(), prima: new THREE.Vector3(), destra: new THREE.Vector3() };
@@ -182,7 +182,15 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       if (!r.staccato && ora - r.ultima > STACCA) r.staccato = true;
       const st = r.stile;
       // il fumo sale piano; i punti morti escono dalla coda
-      if (st.sale && dt > 0) for (let k = 0; k < r.n - (r.staccato ? 0 : 1); k++) P[idx(i, k) * 3 + 1] += st.sale * dt;
+      // colonna di fumo (st.vento: {x, z}): i punti salgono meno man mano che il fumo si raffredda, il vento li prende
+      // piano (così la colonna si curva invece di restare una riga) e ondeggiano un poco
+      if (st.vento && dt > 0) for (let k = 0; k < r.n - (r.staccato ? 0 : 1); k++) {
+        const j = idx(i, k), eta = ora - T[j], preso = Math.min(1, eta / 6);
+        P[j * 3] += (st.vento.x * preso + Math.sin(S[j] * 0.11 + eta * 0.7) * 0.6) * dt;
+        P[j * 3 + 1] += st.sale * (1 - 0.6 * Math.min(1, eta / st.vita)) * dt;
+        P[j * 3 + 2] += (st.vento.z * preso + Math.cos(S[j] * 0.08 + eta * 0.6) * 0.6) * dt;
+      }
+      if (!st.vento && st.sale && dt > 0) for (let k = 0; k < r.n - (r.staccato ? 0 : 1); k++) P[idx(i, k) * 3 + 1] += st.sale * dt;
       while (r.n && ora - T[idx(i, 0)] > st.vita) { r.inizio = (r.inizio + 1) % punti; r.n--; }
       if (r.n < 2) {   // finito: il posto torna libero
         r.libero = true; if (r.chi) mappa.delete(r.chi); r.chi = null; r.n = 0;
@@ -193,8 +201,10 @@ export function creaNastri(scena, { quanti = 48, punti = 112, camera = null } = 
       tmp.prima.copy(tmp.destra);
       for (let k = 0; k < r.n; k++) {
         // i getti d'acqua, larghi, guardano tre punti più in là: in cima all'arco non si ripiegano in schegge
+        // le colonne, larghe, con una direzione sola (coda → testa): con quella di ogni tratto i lati si incrociavano e facevano
+        // schegge scure
         const q = st.velo && !st.piatto ? 3 : 1;
-        const j = idx(i, k), ja = idx(i, Math.max(0, k - q)), jb = idx(i, Math.min(r.n - 1, k + q));
+        const j = idx(i, k), ja = idx(i, st.vento ? 0 : Math.max(0, k - q)), jb = idx(i, st.vento ? r.n - 1 : Math.min(r.n - 1, k + q));
         const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2];
         tmp.t.set(P[jb * 3] - P[ja * 3], P[jb * 3 + 1] - P[ja * 3 + 1], P[jb * 3 + 2] - P[ja * 3 + 2]);
         tmp.c.set(cp.x - x, cp.y - y, cp.z - z);

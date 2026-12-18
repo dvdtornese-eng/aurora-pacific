@@ -1,7 +1,8 @@
 // La pagina della prova delle scie (strumenti/prova-nastri.mjs): cielo, mare finto, qualche aereo a scatole che vira,
 // fuma, cade, e razzi. Usa grafica/effetti.js così com'è, prima e dopo i nastri (16/12): stesse traiettorie, stesso tempo.
 import * as THREE from 'three';
-import { creaEffetti } from '../../src/grafica/effetti.js';
+import * as EFFETTI from '../../src/grafica/effetti.js';
+const { creaEffetti } = EFFETTI;
 import { geometriaScia, materialeScia, stendiScia } from '../../src/grafica/traccianti.js';
 
 const canvas = document.getElementById('c');
@@ -159,6 +160,37 @@ const SCENE = {
     camera.position.set(30, 8, 80); camera.lookAt(0, 12, 0);
     let fatto = false;
     return () => { if (!fatto) { fatto = true; eff.tuffo(0, 0, 1.3, 0, -1); } };
+  },
+  // (18/12) un relitto che brucia: fuoco e colonna di fumo a nastro, camera bassa a 80 m
+  relitto(t0) {
+    camera.position.set(30, 14, 70); camera.lookAt(0, 22, 0);
+    let fatto = false;
+    return () => { if (!fatto) { fatto = true; eff.schianto(0, 2, 0, 1.4, 1, 0, false); } eff.rogo(0, 2, 0, 1, false); };
+  },
+  // (18/12) una nave grossa in fiamme vista da 280 m: quattro incendi sul ponte, le colonne si piegano col vento (gli alisei)
+  nave(t0) {
+    if (EFFETTI.VENTO_ARIA) { EFFETTI.VENTO_ARIA.x = -3.2; EFFETTI.VENTO_ARIA.z = 2.2; }
+    camera.position.set(230, 35, -150); camera.lookAt(0, 70, 0);
+    return (t) => { for (const x of [-60, -20, 25, 70]) if (Math.random() < 0.5) eff.rogo(x, 14, 0, 1.4, true); };
+  },
+  // (18/12) un siluro nella fiancata: la colonna d'acqua stretta e alta (prima: la colonna di una bomba)
+  siluro(t0) {
+    camera.position.set(110, 22, 150); camera.lookAt(0, 30, 0);
+    let fatto = false;
+    return () => { if (!fatto) { fatto = true; if (eff.siluro) eff.siluro(0, 0); else eff.colonna(0, 0, 1.6); } };
+  },
+  // (18/12) due bombardieri a 1500 m: le scie bianche lunghe dalle estremità delle ali (solo dopo)
+  alta(t0) {
+    const g1 = aereo('#6f7a5c'), g2 = aereo('#6f7a5c'), c1 = [{}, {}], c2 = [{}, {}];
+    g1.scale.setScalar(2.2); g2.scale.setScalar(2.2);
+    camera.position.set(-120, 1480, 160); camera.lookAt(-300, 1500, -80);
+    return (t) => {
+      const f = new THREE.Vector3(1, 0, 0);
+      [[g1, c1, 0], [g2, c2, 70]].forEach(([g, c, dz]) => {
+        posa(g, new THREE.Vector3(-1500 + t * 75, 1500, -dz), f, new THREE.Vector3(0, 1, 0));
+        PUNTA.forEach((pt, k) => { v.copy(pt).multiplyScalar(2.2).applyMatrix4(g.matrixWorld); if (eff.condensaAlta) eff.condensaAlta(v.x, v.y, v.z, c[k], 1); });
+      });
+    };
   },
   // le gomme sulla pista: due ruote che toccano e strisciano (solo dopo: prima erano sbuffi di rullaggio.js)
   gomme(t0) {
