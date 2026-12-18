@@ -272,6 +272,8 @@ export function ferisciGregario(s, a, danno) {
 
 export function abbattiGregario(s, a, aTerra) {
   if (!a.vivo) return;
+  // (17/12, prove nel browser: il gioco lento li faceva schiantare) `s.gregariImmortali` li tiene in volo; solo le prove lo accendono
+  if (s.gregariImmortali) { if (aTerra) { a.y = quotaSolida(s.terreno, a.x, a.z) + 150; a.fy = 0.3; } a.salute = a.saluteMax; return; }
   a.vivo = 0;
   s.persiBlu++; s.gregariPersi++;
   s.eventi.push('gregarioAbbattuto');
@@ -310,7 +312,7 @@ export function segniOrdini(s) {
     let ok = true, bersaglio = null;
     if (s.ordine === ORDINE.HOME) {
       const P = s.terreno.piste[0], x = (P.ax + P.bx) / 2, z = (P.az + P.bz) / 2;
-      ok = Math.hypot(a.x - x, a.z - z) < 900;
+      ok = (a.x - x) * (a.x - x) + (a.z - z) * (a.z - z) < 810000;
       if (!anelli++) segni.push({ t: 'ordine', x, y: 120, z, ok });
     } else if (s.ordine === ORDINE.ATTACK || s.ordine === ORDINE.TARGET) {
       ok = !!b;

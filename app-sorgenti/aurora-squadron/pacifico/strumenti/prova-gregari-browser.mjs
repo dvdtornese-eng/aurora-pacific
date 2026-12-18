@@ -76,7 +76,7 @@ const sovrappone = p => p.evaluate(() => {
 
 // ---- capitolo I: due gregari, pulsante, tasto T, radio ----
 let p = await apri(W, H, tocco, 'p51', 'scramble');
-await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 1e9; });
+await p.evaluate(() => { const q = window.__volo.partita(); q.invulnerabileFino = 1e9; q.gregariImmortali = 1; });
 await p.waitForTimeout(1500);
 let i = await info(p);
 ok('capitolo I: 2 gregari in volo, il pulsante c\'è e dice COVER', i.n === 2 && i.vivi === 2 && !i.nascosto && i.testo === 'COVER', JSON.stringify(i));   // (su PC la fila dei pulsanti non si vede: restano il tasto T e la radio)
@@ -92,7 +92,7 @@ for (let k = 0; k < 3; k++) { await (tocco ? p.click('#t-ordini') : p.keyboard.p
 ok('dopo BREAK e GO HOME il giro torna a COVER', i.ordine === 0 && i.testo === 'COVER', JSON.stringify(i));
 for (let k = 0; k < 2; k++) { await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(200); } await p.waitForTimeout(300);   // FORM UP per la foto
 // i gregari in vista: la camera dietro il giocatore, FORM UP stretti sulle ali
-await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 1e9; });
+await p.evaluate(() => { const q = window.__volo.partita(); q.invulnerabileFino = 1e9; q.gregariImmortali = 1; });
 // (il gioco in prova gira a pochi fotogrammi al secondo: si aspetta che siano al posto, al massimo 90 s)
 const lontani = () => p.evaluate(() => { const s = window.__volo.partita(); return Math.max(...s.stormo.filter(a => a.gregario && a.vivo).map(a => Math.hypot(a.x - s.pos[0], a.y - s.pos[1], a.z - s.pos[2]))); });
 for (let k = 0; k < 90 && (await lontani()) > 40; k++) await p.waitForTimeout(1000);

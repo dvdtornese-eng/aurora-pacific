@@ -1962,6 +1962,8 @@ function consumaEventi() {
 }
 
 // ---- HUD ----
+// (17/12, telefono in verticale: i contatori vanno a capo e coprivano LOAD e le barre) il carico e il carburante stanno sotto il blocco dei contatori, qualunque altezza abbia: --sx-fondo
+{ const sx = document.querySelector('#hud .angolo.sx'), h = $('hud'); if (sx && h && window.ResizeObserver) new ResizeObserver(() => { h.style.setProperty('--sx-fondo', Math.ceil(sx.getBoundingClientRect().bottom - h.getBoundingClientRect().top) + 'px'); }).observe(sx); }
 const hud = { m1: $('h-m1'), m1n: $('h-m1-n'), m2: $('h-m2'), m2n: $('h-m2-n'), zeri: $('h-zeri'), terra: $('h-terra'), salute: $('h-salute'), saluteBox: $('salute'), colpito: $('colpito'), messaggio: $('messaggio'), tempo: $('h-tempo'), debug: $('debug'), manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'), salta: $('t-salta'), armi: $('armi'), carico: $('carico'), cb: $('h-cb'), cg: $('h-cg'), cr: $('h-cr'), tb: $('t-bomba'), tg: $('t-grappolo'), tr: $('t-razzi'), fuel: $('carburante'), fuelB: $('h-fuel'), fuelN: $('h-fuel-n'), ammo: $('h-ammo'), ammoN: $('h-ammo-n'), tacche: [...document.querySelectorAll('#armi .tacche i')] };
 const scritti = {};
 const scrivi = (k, v) => { if (scritti[k] !== v) { scritti[k] = v; hud[k].textContent = v; } };

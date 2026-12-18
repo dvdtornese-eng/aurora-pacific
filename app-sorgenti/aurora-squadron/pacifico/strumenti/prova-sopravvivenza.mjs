@@ -202,7 +202,7 @@ console.log('l\'appontaggio vero, con la fisica del ponte');
   const avvicina = (s, pend, oltre) => {
     const g = pista(s), d = (g.p.ax - s.pos[0]) * g.ux + (g.p.az - s.pos[2]) * g.uz, lat = -(s.pos[0] - g.p.ax) * g.uz + (s.pos[2] - g.p.az) * g.ux;
     const hc = s.pos[1] - (g.p.quota + RUOTE), voluta = clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
-    const rot = s.dir[0] * g.uz - s.dir[2] * g.ux, voluta2 = clamp(0.012 * lat, -0.12, 0.12);
+    const rot = s.dir[0] * g.uz - s.dir[2] * g.ux, voluta2 = clamp(0.03 * lat, -0.2, 0.2);   // (17/12) la nave vira per stare lontana dalla costa mentre ci si avvicina da 1,4 km: la linea si sposta di decine di m/s, serve un guadagno più forte (con il ponte dritto di 20 m la vecchia taratura 0,012 non faceva in tempo)
     return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
   };
   const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });

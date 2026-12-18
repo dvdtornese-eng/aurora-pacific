@@ -17,6 +17,7 @@
 // 32 bit del telefono farebbero tremare il pilota di qualche millimetro.
 
 import { aggiungiDettaglio } from './pilota-dettaglio.js';
+import { coloriPuliti } from './pilota-pulito.js';
 import * as THREE from 'three';
 import { nuovoLoader } from './gltf.js';
 import { ridotta } from './riduci.js';
@@ -138,8 +139,13 @@ export function caricaPilota(tipo = 'usa') {
     // (16/12) sul telefono le texture del pilota si riducono prima della scheda (grafica/riduci.js)
     if (materiale.map) materiale.map = ridotta(materiale.map, 'colore');
     if (materiale.normalMap) materiale.normalMap = ridotta(materiale.normalMap, 'normali');
+    if (materiale.normalMap) materiale.normalScale.setScalar(0.25);
     if (materiale.map) materiale.map.anisotropy = 4;
-    aggiungiDettaglio(materiale, tipo);   // (17/12) pori, trama e cuoio consumato (pilota-dettaglio.js)
+    // (17/12) colore del corpo sfumato sulla superficie al posto dei puntini delle isolette (pilota-pulito.js); testa, collo, mani no
+    const puliti = tipo === 'usa' && materiale.map ? coloriPuliti(P1, U, I, W, indice, materiale.map.image,
+      new Set(['Testa', 'ManoSx', 'ManoDx', 'DitaASx', 'DitaBSx', 'DitaCSx', 'PolliceSx', 'DitaADx', 'DitaBDx', 'DitaCDx', 'PolliceDx'].map(x => NOMI.indexOf(x)))) : null;
+    if (puliti) { g.setAttribute('pulito', new THREE.BufferAttribute(puliti.colore, 3)); g.setAttribute('pesoPulito', new THREE.BufferAttribute(puliti.peso, 1)); }
+    aggiungiDettaglio(materiale, tipo, !!puliti);   // (17/12) pori, trama e cuoio consumato (pilota-dettaglio.js)
     // (13/12) la tuta giapponese è scura e sotto le centine dello Zero diventava una sagoma nera: il cielo che entra dal
     // vetro, che qui non si calcola, è questo poco di luce propria coi colori della stoffa
     if (tipo === 'giap' && materiale.map) { materiale.color.setScalar(1.6); materiale.emissive.setScalar(0.3); materiale.emissiveMap = materiale.map; }

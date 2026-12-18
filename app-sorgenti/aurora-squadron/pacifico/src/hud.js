@@ -273,6 +273,8 @@ export function creaHud(canvas, scena) {
   // (16/12) la carta tattica: un tocco sulla minimappa (o N) la ingrandisce, con il vento e la legenda; di nuovo e torna piccola.
   // In orizzontale resta in basso a sinistra, in verticale sale sotto i contatori (in basso starebbe sopra i tre quadranti)
   let grande = false;
+  // telefono in piedi: quadranti piccoli (raggio QV) in fila in basso a sinistra, il resto della larghezza è dei pulsanti
+  const QV = 27, verticale = (w, h) => telefono && h > w && Math.min(w, h) < 500;
   function posMappa(w, h, piccola) {
     const piccolo = Math.min(w, h) < 500;
     let r = piccolo ? 64 : Math.round(Math.min(124, Math.max(100, Math.min(w, h) * 0.14)));
@@ -282,6 +284,8 @@ export function creaHud(canvas, scena) {
       const mx = mancino ? w - 16 - r - 4 : 16 + r + 4;
       return { piccolo, r, mx, my: alto ? 92 + r : h - r - 30, grande: true };
     }
+    // (17/12, QA) telefono in piedi: i tre quadranti si mettono in fila a sinistra di BOOST (vedi quadrantiVerticali) e la minimappa sale sopra di loro
+    if (verticale(w, h)) return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - QV * 2 - 24 - r };
     return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - r - 4 - (piccolo ? 12 : 18) };
   }
   function commutaMappa() { grande = !grande; misura(); return grande; }
@@ -315,7 +319,7 @@ export function creaHud(canvas, scena) {
   }
   function posFrecciaBase(w, h, ang, memoria) {
     const piccolo = Math.min(w, h) < 500, q = piccolo ? 38 : 46;
-    const cima = h - (piccolo ? 12 : 18) - q * 2.08;   // il bordo d'ottone in cima ai tre quadranti (vedi disegna)
+    const cima = verticale(w, h) ? h - QV * 2 - 24 - 128 : h - (piccolo ? 12 : 18) - q * 2.08;   // il bordo d'ottone in cima ai tre quadranti (vedi disegna)
     const c = Math.cos(ang), sn = Math.sin(ang), cy = 0.40 * h;
     // sul telefono a destra ci sono i pulsanti (210 px): l'ovale si stringe; sul computer arriva quasi al bordo
     let rx = telefono ? Math.max(80, w / 2 - 212) : w / 2 - 44, ry = sn < 0 ? cy - 76 : cima - 28 - cy;
@@ -1085,11 +1089,14 @@ export function creaHud(canvas, scena) {
     mappa(s, mx, my, r, F);
     if (grande) legendaMappa(s, mx, my, r, F);
     // gli strumenti in basso al centro
-    const q = piccolo ? 38 : 46, gap = q * 2 + (piccolo ? 12 : 18), by = h - q - (piccolo ? 12 : 18);
+    const vert = verticale(w, h);
+    const q = vert ? QV : piccolo ? 38 : 46, gap = vert ? QV * 2 + 6 : q * 2 + (piccolo ? 12 : 18), by = h - q - (vert ? 10 : piccolo ? 12 : 18);
+    // in piedi: tre quadranti a sinistra, il primo a 14 px dal bordo (specchiati per i mancini)
+    const cx0 = vert ? (mancino ? w - 14 - QV - 2 * gap : 14 + QV) : w / 2 - gap;
     const gs = guastoStrumenti(s.salute, s.passo / 60, quota);
-    velocita(w / 2 - gap, by, q, Math.min(760, Math.max(0, s.vel * 3.6 + gs.vel)));
-    bussola(w / 2, by, q, ((prua + gs.prua) % 360 + 360) % 360);
-    altimetro(w / 2 + gap, by, q, Math.max(0, gs.quota));
+    velocita(cx0, by, q, Math.min(760, Math.max(0, s.vel * 3.6 + gs.vel)));
+    bussola(cx0 + gap, by, q, ((prua + gs.prua) % 360 + 360) % 360);
+    altimetro(cx0 + 2 * gap, by, q, Math.max(0, gs.quota));
     // il collimatore per ultimo: sopra a tutto
     collimatore(s, cloche);
   }

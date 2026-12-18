@@ -2,6 +2,7 @@
 
 Prima stava in un commento di 190 KB sulla riga 6 di `src/registro.js`. **Ogni regola nuova si scrive qui, in cima**, e in `registro.js` si cambia solo il numero. Il testo sotto è copiato così com'era (a capo aggiunti, dove il taglio è incerto leggi di seguito).
 
+- 111 (17/12, portaerei americana: il margine fuori dal ponte per l'appontaggio sale da 4 a 8 m (il ponte d'epoca è largo ±16, non ±37: con 22 era troppo largo, con 4 troppo stretto); prova-sopravvivenza: il pilota automatico segue la linea del ponte con più guadagno, la nave vira per stare lontana dalla costa durante l'avvicinamento da 1,4 km)
 - 110 (17/12, portaerei americana d'epoca: scafo anni '40 specchiato, ponte dritto a 19,5 m largo ±16, isola a dritta, catapulta a prua; via il modello moderno col ponte angolato).
 - 109 (17/12, gregari sempre presenti (2, 1 nel capitolo III) e davanti al giocatore, ordini visibili; navi separate dopo ogni passo (separaNavi, scafi ≥ 34 m); rifornimento per livello d'aiuto (facile senza carburante, difficile 7 min); volo libero senza carico di bombe e razzi se non scelto; scuola in 11 passi), 
 - 108 (16/12, il punto debole dello Zero: sopra 105 m/s la virata cala fino al 45%, chi lo insegue in velocità lo gira attorno), 

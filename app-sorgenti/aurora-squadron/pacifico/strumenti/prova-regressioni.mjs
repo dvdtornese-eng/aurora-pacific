@@ -245,5 +245,46 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('nebbia bassa: sparisce entro 900 m di quota', !!f && +f[2] <= 900, f ? `${f[1]}-${f[2]} m` : 'riga non trovata');
 }
 
+// 14. HUD SU TELEFONO IN VERTICALE (17/12: «LOAD copre GUNS e le barre»): i contatori in alto a sinistra vanno a capo, quindi LOAD e
+//     carburante/munizioni non possono avere un `top` fisso: stanno sotto il blocco, misurato da main.js (--sx-fondo).
+//     (Controllo vero con le misure: strumenti/prova-dispositivi-browser.mjs, "elementi dell'HUD non si coprono".)
+{
+  const css = leggi('src/stile.css') + '\n' + leggi('src/stile-40.css');
+  const fissi = [...css.matchAll(/#(carico|carburante)(?:\.solo)?\s*\{[^}]*\btop:\s*calc\(max\(10px,env\(safe-area-inset-top\)\) \+ \d+px\)/g)].map(m => m[1]);
+  ok('hud: carico e carburante non hanno un top fisso sotto i contatori', !fissi.length, fissi.join(' '));
+  ok('hud: main.js misura il fondo dei contatori (--sx-fondo)', /--sx-fondo/.test(leggi('src/main.js')) && /var\(--sx-fondo/.test(css));
+}
+
+// 15. PILOTA SENZA «MIMETICA A PUNTINI» (17/12: il giubbotto di Meshy, fatto di isolette di texture, con rilievo e grana a puntini
+// sembrava neve). Il corpo usa un colore sfumato nello spazio (pilota-pulito.js) e il rilievo della grana si spegne dove c'è.
+{
+  const pv = leggi('src/grafica/pilota-vivo.js'), pd = leggi('src/grafica/pilota-dettaglio.js'), pp = leggi('src/grafica/pilota-pulito.js');
+  ok('pilota: il colore del corpo viene da coloriPuliti e arriva agli attributi pulito/pesoPulito', /coloriPuliti\(/.test(pv) && /'pulito'/.test(pv) && /'pesoPulito'/.test(pv));
+  ok('pilota: lo shader spegne rilievo e macchie della grana dove il colore è pulito', /\(1\.0 - vPesoP\)/.test(pd) && (pd.match(/vPesoP/g) || []).length >= 5);
+  ok('pilota: testa e mani restano con la texture originale (esclusi dal colore pulito)', /'Testa'/.test(pv) && /'ManoSx'/.test(pv) && /esclusi/.test(pp));
+  ok('pilota: normal map attenuata (≤ 0,3) sul corpo', /normalScale\.setScalar\((0(\.\d+)?)\)/.test(pv) && +pv.match(/normalScale\.setScalar\(([\d.]+)\)/)[1] <= 0.3);
+}
+
+// 16. SCIE ALTE SOLO AI BOMBARDIERI (17/12: i gregari e i caccia nemici lasciavano nastri bianchi larghissimi, perché `grande` è un
+// fattore di scala sempre vero). La condensa alta (nastro da 6 m, 20 s) parte solo dai pesanti (fattore > 1); la condensa
+// delle ali dei caccia parte solo oltre 5 g; il nastro alto non supera 3 m di raggio.
+{
+  const n3 = leggi('src/nemici3d.js'), ef = leggi('src/grafica/effetti.js');
+  ok('scie alte: solo se grande > 1 (bombardieri), non per ogni aereo', /grande > 1 && a\.vivo && dz\.position\.y > QUOTA_SCIA/.test(n3));
+  ok('condensa delle ali dei caccia: da 5 g', /\(st\.g - 5\) \/ 3/.test(n3));
+  const r1 = +ef.match(/altaQuota: \{ r0: [\d.]+, r1: ([\d.]+)/)[1];
+  ok('nastro alto: raggio finale ≤ 3 m', r1 <= 3, `r1 ${r1}`);
+}
+
+// 8. TELEFONO IN PIEDI (17/12, QA: «gli strumenti sono coperti da BOOST, FIRE e dal radar»): i tre quadranti stanno in fila a sinistra
+//    di BOOST (raggio QV, primo a 14 px dal bordo), la minimappa sopra di loro; l'avviso «ruota il telefono» non sta in basso.
+{
+  const hud = leggi('src/hud.js'), css = leggi('src/stile.css');
+  const q = /const QV = (\d+)/.exec(hud);
+  ok('telefono in piedi: tre quadranti a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px)', !!q && 14 + 6 * +q[1] + 12 <= 190, q ? `QV ${q[1]}` : 'QV non trovato');
+  ok('telefono in piedi: la minimappa sale sopra i quadranti', /verticale\(w, h\)\) return \{ piccolo, r, mx[^}]*my: h - QV \* 2/.test(hud));
+  ok('avviso «ruota il telefono» in alto, non sopra gli strumenti', /#ruota\{position:fixed;left:50%;top:/.test(css));
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

@@ -3,7 +3,7 @@
 // Un volo è: versione delle regole + seme + un comando per ogni passo. I comandi uguali di fila si scrivono una volta
 // con il numero di ripetizioni, così un minuto di volo pesa pochi kilobyte.
 
-export const VERSIONE_REGOLE = 110;   // storia delle regole: REGOLE-STORIA.md (scrivi lì cosa cambia, qui solo il numero)
+export const VERSIONE_REGOLE = 111;   // storia delle regole: REGOLE-STORIA.md (scrivi lì cosa cambia, qui solo il numero)
 // (6/12) le missioni della campagna e gli aerei: il registro porta anche `missione` (id, o assente) e `aereo` ('p51'
 // se assente). Il volo libero e il Dogfight col P-51D restano identici bit per bit, quindi la versione resta 24
 // (come il 2/12 con il Dogfight): i voli già registrati si rivedono uguali.

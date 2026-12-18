@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { AEREI } from '../sim/aerei-dati.js';
 import { incidenza } from '../sim/pista.js';
+import { FORMA } from '../aerei/index.js';
 import { REGOLE } from '../sim/volo.js';
 
 // asse = z delle ruote principali rispetto all'origine (il muso è −z), largo = x di ognuna: misurati sui modelli con
@@ -26,6 +27,8 @@ const GEO = {
 GEO.a6m = { asse: -3.1, largo: 1.1 };   // dal carrello del modello (gambe a x ±1,1, ruote a z −3,1) [DA VERIFICARE con prova-atterraggio-browser.mjs misura]
 GEO.sbd = { asse: -2.0, largo: 2.0 };   // stima [DA VERIFICARE]
 GEO.tbf = { asse: -3.2, largo: 2.2 };   // dal modello (ruote a z −3,2, x ±2,2) [DA VERIFICARE con prova-atterraggio-browser.mjs misura]
+// (17/12) i numeri sopra sono nel riferimento del file preparato: gli aerei con `forma` (src/forma-aerei.js) sono stati allargati/allungati
+for (const [id, g] of Object.entries(GEO)) if (FORMA[id]) { g.asse *= FORMA[id].z; g.largo *= FORMA[id].x; }
 const RISERVA = { asse: -2.4, largo: 1.9 };
 const SEGNI = 16;          // segni di gomma sulla pista al massimo (i più vecchi si riusano)
 const VITA_SEGNO = 60;     // secondi per sbiadire
