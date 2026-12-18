@@ -564,7 +564,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     return g;
   });
   // lampoCanna: la canna del colpo appena uscito (il suo lampo è sempre acceso finché dura lo sparo)
-  let lampoFino = 0, lampoCanna = 0;
+  let lampoFino = 0, lampoCanna = 0, lampoFisso = false;   // lampoFisso: solo per le prove (foto a lampo sempre acceso)
   marcaStencil(aereo.gruppo);   // il provvisorio; il modello vero si marca quando arriva
   // scossa della camera: «trauma» che sale con i colpi e cala da solo; lo spostamento è trauma² (piccoli colpi
   // appena accennati, quelli grossi si sentono) con un rumore morbido, non a scatti
@@ -711,7 +711,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const passa = { punto: new THREE.Vector3(), pronto: false, fov: 40 };
   const tmp = { F: new THREE.Vector3(), U: new THREE.Vector3(), q: new THREE.Quaternion(), q0: new THREE.Quaternion(), p: new THREE.Vector3(), m: new THREE.Matrix4(), v: new THREE.Vector3(), w: new THREE.Vector3(), mira: new THREE.Vector3(), U2: new THREE.Vector3(), qv: new THREE.Quaternion(), qvP: new THREE.Quaternion() };
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
-  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
+  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { fissaLampo: on => { lampoFisso = !!on; }, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
     // (10/12) per le foto dei rottami: la cinepresa ferma, i rottami, gli edifici (x, y, z, r, h)
     cinepresa: c => cinepresa(c), traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
     // (15/12) per le foto degli alberi (strumenti/foto-alberi.mjs): il gruppo delle piante in uso
@@ -1139,12 +1139,12 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // lampo alle bocche delle armi: sempre su quella del colpo appena uscito, a tratti sulle altre tre (in media un lampo e
     // tre quarti per fotogramma, come i due di prima con l'altra ala accesa metà delle volte). Nella vista dall'ala sinistra
     // i lampi di quell'ala sono vicinissimi alla camera: più piccoli (vv.bocca)
-    const acceso = tempo < lampoFino && !fermo;
+    const acceso = (lampoFisso || tempo < lampoFino) && !fermo;
     for (let i = 0; i < 4; i++) {
       const b = bocche[i];
       b.visible = acceso && (i === lampoCanna || Math.random() < 0.25);
       if (b.visible) {
-        b.rotation.z = Math.random() * Math.PI; b.scale.setScalar((0.7 + Math.random() * 0.6) * (i < 2 ? vv.bocca : 1));
+        b.rotation.z = Math.random() * Math.PI; b.scale.setScalar((0.9 + Math.random() * 0.7) * (i < 2 ? vv.bocca : Math.min(1, vv.bocca * 1.7)) * (1 + 0.5 * Math.min(1, Math.max(0, lampoFisso ? 0.6 : (lampoFino - tempo) / 0.07))));   // (17/12) più grande, e al primo fotogramma ancora di più: il lampo vero si gonfia e si spegne
         const forma = lampoRaggi[Math.floor(Math.random() * 3)];   // una delle tre fiammate, la stessa per i due piani
         b.children[0].geometry = b.children[1].geometry = forma;
       }
@@ -1258,6 +1258,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
         const mbx = mx - F.x * mf, mby = my - F.y * mf, mbz = mz - F.z * mf;
         t = { ox: mbx - lsx, oy: mby - lsy, oz: mbz - lsz, kx: -mbx / mira, ky: -mby / mira, kz: -mbz / mira, bocca };
         tracce.set(c, t);
+        // (17/12) un soffio di fumo chiaro alla bocca, fermo nell'aria (la scia di polvere da sparo): uno ogni tre colpi circa
+        if (Math.random() < 0.34 && !cine.attiva) effetti.fumo.lancia(M.x, M.y, M.z, (Math.random() - 0.5) * 0.8, 0.5 + Math.random() * 0.5, (Math.random() - 0.5) * 0.8, 0.25, 1.3, 0.7 + Math.random() * 0.4, effetti.COL.fumoChiaro, effetti.COL.bianco, 0.32, 0, 1.2);
         lampoCanna = bocca;   // il lampo sicuro sulla canna da cui è appena uscito il colpo (sparo() cambia ala e basta)
       }
       // la testa: sulla retta disegnata
@@ -1539,7 +1541,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // effetti chiesti da main.js (k = forza scelta nelle opzioni, 0 = spenta)
   // (5/12) solo il lampo: sparare non fa più tremare la camera (Davide: solo contraerea e colpi presi)
   function sparo() {
-    lampoFino = ultimoTempo + 0.045; lampoCanna ^= 2;
+    lampoFino = ultimoTempo + 0.07; lampoCanna ^= 2;   // (17/12) 70 ms: a 60 fps sono quattro fotogrammi, non due
   }
   // quanto trema lo schermo visto da dietro agli scoppi: 1 piena, 0 spenta (la scelta nelle opzioni, scossa piena, ridotta o spenta)
   function vibrazione(k) { vibK = Math.max(0, k); }
