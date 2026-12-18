@@ -50,20 +50,47 @@ export function collegaCarrello(clone) {
   };
 }
 
-// un'asta scura con la punta a «V» sotto la coda, in fondo al modello (muso −z, coda +z): la quota e la posizione si leggono dalla scatola
-// dell'aereo senza le gambe; punta all'indietro e un po' in giù, lunga un metro
+const LUNGHEZZA_GANCIO = 1.1;   // metri: dal perno alla punta, dritto verso la coda (poi inclinato verso il basso)
+
+// un'asta scura con una punta sotto la coda (muso −z, coda +z): il perno sta su un vertice vero della pancia vicino alla coda (puntoAttaccoGancio),
+// poi l'asta va all'indietro e un po' in giù, lunga un metro
 function creaGancio(clone, gambe) {
   const padre = gambe.parent;
   padre.remove(gambe);
   const b = new THREE.Box3().setFromObject(clone);
+  // (18/12) il perno si prende da un vertice vero del modello (la pancia sotto la coda, in mezzeria), non dal fondo della scatola: sui
+  // velivoli con la coda alta (TBF, SBD) il fondo della scatola è la pancia sotto l'ala e il gancio pendeva a 0,8-0,9 m dalla coda
+  clone.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(clone.matrixWorld).invert(), mm = new THREE.Matrix4(), v = new THREE.Vector3();
+  const perno = puntoAttaccoGancio(fn => clone.traverse(o => {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+    mm.multiplyMatrices(inv, o.matrixWorld);
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(mm); fn(v.x, v.y, v.z); }
+  }), b.max.z, LUNGHEZZA_GANCIO);
   padre.add(gambe);
   const g = new THREE.Group(); g.name = 'Gancio';
   const mat = new THREE.MeshLambertMaterial({ color: 0x55595c });
-  const asta = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 1.1), mat); asta.position.z = 0.55; g.add(asta);
-  const punta = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.26), mat); punta.position.z = 1.1; g.add(punta);
-  g.position.set(0, b.min.y + 0.35, b.max.z - 1.1);
+  const asta = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, LUNGHEZZA_GANCIO), mat); asta.position.z = LUNGHEZZA_GANCIO / 2; g.add(asta);
+  const punta = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.26), mat); punta.position.z = LUNGHEZZA_GANCIO; g.add(punta);
+  if (perno) g.position.set(perno[0], perno[1], perno[2]);
+  else g.position.set(0, b.min.y + 0.35, b.max.z - LUNGHEZZA_GANCIO);   // modello senza vertici sotto la coda (non dovrebbe succedere)
   g.rotation.x = 0.5;
   g.visible = false;
   clone.add(g);
   return g;
+}
+
+// Il punto del modello dove il gancio d'arresto si attacca: il vertice più basso della pancia, in mezzeria (x vicino a 0), a una
+// lunghezza di gancio dalla coda (z = maxZ − lungo; la coda è verso +z). `visita(fn)` chiama fn(x, y, z) per ogni vertice del modello nel
+// riferimento dell'aereo, senza i pezzi che si muovono (gambe, gancio). Prima una striscia stretta, poi più larga se non c'è niente.
+// Torna [x, y, z] (un vertice vero: il gancio sta attaccato per costruzione) o null. Pura: si prova in Node (prova-regressioni).
+export function puntoAttaccoGancio(visita, maxZ, lungo = LUNGHEZZA_GANCIO) {
+  const zt = maxZ - lungo;
+  for (const [mezzeria, finestra] of [[0.12, 0.35], [0.25, 0.6], [0.5, 1.0]]) {
+    let migliore = null, my = Infinity;
+    visita((x, y, z) => { if (Math.abs(x) <= mezzeria && Math.abs(z - zt) <= finestra && y < my) { my = y; migliore = [x, y, z]; } });
+    if (migliore) return migliore;
+  }
+  return null;
 }

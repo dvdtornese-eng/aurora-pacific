@@ -517,5 +517,32 @@ try {
   ok('fine missione: i numeri salgono da 0 ma finiscono sul valore vero, subito se si salta o se la scheda è sparita', !!cn && /classList\.contains\('subito'\)\) \{ dd\.textContent = fin \+ suf; return; \}/.test(cn[1]) && /isConnected\) return/.test(cn[1]) && /Math\.round\(fin \* \(1 - \(1 - k\) \*\* 3\)\) \+ suf/.test(cn[1]));
 } catch (e) { ok('blocco 24: fine missione' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 25. GANCIO D'ARRESTO STACCATO DALLA CODA (18/12, collaudo di Guardia con prova-gancio-browser: TBF a 0,93 m e SBD a 0,82 m dal modello): `creaGancio`
+//     metteva il perno al fondo della scatola dell'aereo (b.min.y + 0,35), ma sui velivoli con la coda alta (TBF, SBD) il fondo della scatola è la pancia
+//     sotto l'ala, a un metro dalla coda: il gancio pendeva nel vuoto. Ora il perno è un vertice vero del modello (puntoAttaccoGancio: il punto più basso
+//     della mezzeria a un gancio di distanza dalla coda). Qui la funzione pura su una fusoliera sintetica a coda alta e il controllo che creaGancio la usi.
+//     Sul modello vero: prova-gancio-browser.mjs (a mano, un caricamento per aereo).
+try {
+  const { puntoAttaccoGancio } = await import(path.join(PAC, 'src/grafica/carrello.js'));
+  // fusoliera a coda alta: la mezzeria sale di 0,1 m ogni metro verso la coda (z da 0 a 6, y da -0,5 a +0,1), e sotto l'ala (z = 1) una pancia molto più bassa (y = -1,2)
+  const vert = [];
+  for (let z = 0; z <= 6.0001; z += 0.25) vert.push([0, -0.5 + 0.1 * z, z], [0.3, -0.35 + 0.1 * z, z], [-0.3, -0.35 + 0.1 * z, z]);
+  vert.push([0, -1.2, 1], [1.5, -1.2, 1], [-1.5, -1.2, 1], [0, -1.2, 1.5]);
+  const visita = fn => vert.forEach(v => fn(...v));
+  const p = puntoAttaccoGancio(visita, 6, 1.1);
+  const minY = Math.min(...vert.map(v => v[1]));
+  const vicino = p ? Math.min(...vert.map(v => Math.hypot(v[0] - p[0], v[1] - p[1], v[2] - p[2]))) : Infinity;
+  ok('gancio: il perno cade sulla pancia sotto la coda, non sul fondo della scatola dell\'aereo (coda alta)', !!p && p[1] > minY + 0.5 && Math.abs(p[2] - 4.9) <= 0.35, p ? JSON.stringify(p) : 'nessun punto');
+  ok('gancio: il perno è un vertice vero del modello (attaccato per costruzione)', vicino < 1e-9, `distanza ${vicino}`);
+  // fusoliera larga senza vertici in mezzeria stretta: allarga la striscia invece di restare senza perno
+  const largo = fn => { for (let z = 3; z <= 6; z += 0.5) fn(0.4, -0.2, z); };
+  const pl = puntoAttaccoGancio(largo, 6, 1.1);
+  ok('gancio: senza vertici in mezzeria stretta si allarga la striscia (non resta senza perno)', !!pl && pl[0] === 0.4, pl ? JSON.stringify(pl) : 'null');
+  ok('gancio: modello senza vertici vicino alla coda = nessun perno (si usa il ripiego)', puntoAttaccoGancio(fn => fn(0, 0, 0), 6, 1.1) === null);
+  const car = leggi('src/grafica/carrello.js');
+  const cg = /function creaGancio\(clone, gambe\) \{([\s\S]*?)\n\}\n/.exec(car);
+  ok('creaGancio prende il perno da puntoAttaccoGancio (vertici del modello), non dal fondo della scatola', !!cg && /puntoAttaccoGancio\(/.test(cg[1]) && /if \(perno\) g\.position\.set\(perno\[0\], perno\[1\], perno\[2\]\)/.test(cg[1]) && !/^\s*g\.position\.set\(0, b\.min\.y/m.test(cg[1]), cg ? '' : 'creaGancio non trovata');
+} catch (e) { ok('blocco 25: gancio d\'arresto attaccato alla coda' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
