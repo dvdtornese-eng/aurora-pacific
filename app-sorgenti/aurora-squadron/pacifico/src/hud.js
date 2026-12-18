@@ -692,8 +692,20 @@ export function creaHud(canvas, scena) {
     g.fillStyle = 'rgba(239,228,196,.85)'; g.fillText('5 KM', cx, cy - r - 4 - r * 0.12);
   }
 
-  // la carta tattica grande: la legenda sotto la carta (rosso nemici, blu amici, tratteggio zona della missione)
-  function legendaMappa(cx, cy, r) {
+  // la carta tattica grande: la freccia del vento nell'angolo in alto a destra (verso dove soffia, come la carta: ruotata come la mappa)
+  // e la legenda sotto la carta (rosso nemici, blu amici, tratteggio zona della missione)
+  function legendaMappa(s, cx, cy, r, F) {
+    const ang = -Math.atan2(F[0], -F[2]);
+    if (s.vento && (s.vento.vx || s.vento.vz)) {
+      const a = Math.atan2(s.vento.vz, s.vento.vx) + ang, kmh = Math.round(Math.hypot(s.vento.vx, s.vento.vz) * 3.6);
+      const ax = cx + r * 0.42, ay = cy - r * 0.6, L = r * 0.16, testo = trad(`WIND ${kmh} KM/H`);
+      g.save(); g.translate(ax, ay); g.rotate(a);
+      g.beginPath(); g.moveTo(-L, 0); g.lineTo(L, 0); g.moveTo(L * 0.4, -L * 0.45); g.lineTo(L, 0); g.lineTo(L * 0.4, L * 0.45);
+      g.lineWidth = 3; g.strokeStyle = 'rgba(6,10,12,.85)'; g.stroke(); g.lineWidth = 1.6; g.strokeStyle = CREMA; g.stroke(); g.restore();
+      g.font = `bold ${Math.round(r * 0.11)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3;
+      g.strokeStyle = 'rgba(6,10,12,.85)'; g.fillStyle = CREMA;
+      g.strokeText(testo, ax, ay + L + 7); g.fillText(testo, ax, ay + L + 7);
+    }
     const y = cy + r + 14, f = Math.round(Math.max(10, r * 0.1));
     g.font = `bold ${f}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 3;
     const voci = [[ROSSO, trad('ENEMY')], [BLU, trad('FRIEND')], [CREMA, trad('ZONE')]];
@@ -1107,7 +1119,7 @@ export function creaHud(canvas, scena) {
     // la mappa in basso a sinistra (posMappa)
     const { r, mx, my } = posMappa(w, h);
     mappa(s, mx, my, r, F);
-    if (grande) legendaMappa(mx, my, r);
+    if (grande) legendaMappa(s, mx, my, r, F);
     // gli strumenti in basso al centro
     if (verticale(w, h)) {   // (18/12) in piedi: in fila a sinistra di BOOST (a destra per i mancini), mai dietro i pulsanti
       const by = h - QV - 12, x0 = mancino ? w - 14 - QV - 2 * passoQV : 14 + QV;

@@ -28,7 +28,7 @@ function avvicina(s, g0, pend, oltre) {
   // sul ponte non si richiama: si tiene la linea fino al tocco (a 60 m/s sono 3,7 m/s di discesa, sotto i 6 dei tocchi duri)
   const voluta = clamp(-pend + (pend * (d + oltre) - hc) / 120, -0.14, 0.04);
   // rotta voluta: verso la linea (lat positivo = a sinistra: serve rotta positiva), poi lo stick segue l'errore di rotta
-  const rot = (s.dir[0] * g.uz - s.dir[2] * g.ux), voluta2 = clamp(0.004 * lat, -0.12, 0.12);
+  const rot = (s.dir[0] * g.uz - s.dir[2] * g.ux), voluta2 = clamp(0.012 * lat, -0.12, 0.12);
   return { sx: clamp(Math.round(150 * (rot - voluta2)), -60, 60), sy: clamp(Math.round(100 * (voluta - s.dir[1])), -100, 100), b: 0 };
 }
 function parti(dist, lat, oltre, aereo, vel = 62) {
@@ -59,7 +59,9 @@ function appontaggio(nome, oltre, opzioni = {}) {
   const { s, g } = parti(1400, opzioni.lat || 0, oltre, opzioni.aereo, opzioni.vel);
   const tutti = []; let toccato = -1, cavoPasso = -1, fermo = -1, xCavo = 0, vCavo = 0, gAvv = null, gTocco = null;
   for (let i = 0; i < 4500; i++) {
-    const c = s.rulla ? { sx: 0, sy: 0, b: opzioni.turbo && s.vel > 5 ? TASTO.TURBO : 0 } : avvicina(s, g, 0.0612, oltre);
+    // dopo un tocco il pilota che è tornato in aria (bolter, tocco senza gancio) riattacca: sale, non continua la discesa dell'avvicinamento
+    // (col vento sul ponte il B-25 si stacca dopo 80 passi, e senza questo il copione lo portava in mare: schianto del test, non dell'aereo)
+    const c = s.rulla ? { sx: 0, sy: 0, b: opzioni.turbo && s.vel > 5 ? TASTO.TURBO : 0 } : toccato >= 0 && opzioni.turbo ? { sx: 0, sy: 30, b: TASTO.TURBO } : avvicina(s, g, 0.0612, oltre);
     const ev = vai(s, c); for (const e of ev) tutti.push(e);
     if (ev.includes('lsoVista') && gAvv === null) gAvv = gancioGiu(s);   // (regole 118) il gancio scende sulla linea del ponte
     if (ev.includes('atterra') || ev.includes('atterraggioDuro')) { toccato = i; gTocco = gancioGiu(s); }
@@ -132,6 +134,35 @@ function appontaggio(nome, oltre, opzioni = {}) {
   console.log('4. lo stesso volo due volte dà la stessa impronta');
   const f = () => { const { s, g } = parti(1400, 0, 66); for (let i = 0; i < 1800; i++) vai(s, s.rulla ? { sx: 0, sy: 0, b: 0 } : avvicina(s, g, 0.0612, 66)); return improntaStato(s); };
   ok(f() === f(), 'impronta uguale');
+}
+{
+  console.log('5. il vento: la nave si mette controvento, la deriva e la velocità sul ponte');
+  const s = nuovaPartita(1);
+  ok(s.vento && s.vento.forza === 4 && s.vento.vx === 4, `vento di partenza da ovest 4 m/s (${s.vento.vx},${s.vento.vz})`);
+  // il giocatore sta vicino alla nave: dopo un po' la prua guarda il vento (da dove soffia)
+  s.vento = { vx: 4.2, vz: 4.2, forza: 5.94 };   // soffia verso sudest: viene da nordovest
+  s.pos[0] = PORTAEREI.x + 1500; s.pos[2] = PORTAEREI.z; s.pos[1] = 400;
+  for (let i = 0; i < 60 * 150; i++) { s.pos[0] = PORTAEREI.x + 1500; s.pos[1] = 400; s.pos[2] = PORTAEREI.z; vai(s, { sx: 0, sy: 0, b: 0 }); }
+  const prua = [-sen(PORTAEREI.psi), -cos(PORTAEREI.psi)];
+  const contro = -(prua[0] * s.vento.vx + prua[1] * s.vento.vz) / s.vento.forza;
+  ok(contro > 0.97, `la prua è controvento (coseno ${contro.toFixed(3)})`);
+  // la deriva: in volo l'aereo è portato dal vento
+  const t = nuovaPartita(1);
+  t.vento = { vx: 0, vz: 10, forza: 10 }; metti(t, 0, 800, 0, 1, 0, 80);
+  const z0 = t.pos[2]; for (let i = 0; i < 60; i++) vai(t, { sx: 0, sy: 0, b: 0 });
+  ok(t.pos[2] - z0 > 7, `1 s di vento a 10 m/s sposta l'aereo di ${(t.pos[2] - z0).toFixed(1)} m`);
+}
+{
+  console.log('6. la nave è già controvento e ferma sulla rotta quando il giocatore arriva in finale da lontano');
+  const s = nuovaPartita(1); s.vento = { vx: 0, vz: -6, forza: 6 };   // dal sud: serve una virata di 90°+
+  const A = [PORTAEREI.x, PORTAEREI.z]; let dMin = 1e9, errTardi = 0;
+  for (let i = 0; i < 60 * 200; i++) {
+    const t = i / 60, d = Math.max(1200, 9500 - 62 * t);   // arriva da est a 62 m/s da 9,5 km
+    s.pos[0] = PORTAEREI.x + d; s.pos[1] = 300; s.pos[2] = PORTAEREI.z; s.invulnerabileFino = 1e9; vai(s, { sx: 0, sy: 0, b: 0 });
+    const prua = [-sen(PORTAEREI.psi), -cos(PORTAEREI.psi)], c = -(prua[0] * s.vento.vx + prua[1] * s.vento.vz) / s.vento.forza;
+    if (d < 4000) errTardi = Math.max(errTardi, Math.acos(Math.min(1, c)));
+  }
+  ok(errTardi < 0.05, `da 4 km in poi la rotta sbaglia al massimo ${(errTardi * 57.3).toFixed(1)}° dal vento`);
 }
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

@@ -2,6 +2,7 @@
 export default {
   // ---- mapa e instrumentos (hud.js, desenhados no canvas com t()) ----
   'ENEMY BASE': 'BASE INIMIGA',
+  'WIND {} KM/H': "VENTO {} KM/H",
   'JUNGLE I.': 'I. SELVA',
   'HILL I.': 'I. COLINA',
   'JUNGLE VOLCANO': 'VULCÃO SELVA',

@@ -2,6 +2,7 @@
 export default {
   // ---- carta e strumenti (hud.js, disegnati sul canvas con t()) ----
   'ENEMY BASE': 'BASE ENNEMIE',
+  'WIND {} KM/H': "VENT {} KM/H",
   'JUNGLE I.': 'ÎLE JUNGLE',
   'HILL I.': 'ÎLE COLLINE',
   'JUNGLE VOLCANO': 'VOLCAN JUNGLE',

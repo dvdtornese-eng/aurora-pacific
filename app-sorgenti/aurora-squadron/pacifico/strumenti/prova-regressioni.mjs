@@ -1455,5 +1455,26 @@ try {
   for (const c of r.tutti) ok(c.nome, c.si, c.d);
 } catch (e) { ok('blocco 46: fumo, aria e acqua alzata' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 47. IL VENTO VERO E LA PORTAEREI CONTROVENTO (16/12, rientra 18/12, voce PO, regole 128): ogni partita ha il suo vento (deriva in volo, velocità rispetto all'aria sulle ali, la nave
+//     si mette controvento quando chi gioca è vicino), il fumo ne è portato e la carta tattica grande ne mostra la freccia e i km/h. La fisica la prova `prova-portaerei.mjs` (nella
+//     build); qui si controlla che i pezzi siano collegati e che la scritta sul canvas abbia la riga nelle sei lingue (una frase senza riga uscirebbe in inglese).
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const mondo = leggi('src/sim/mondo.js'), volo = leggi('src/sim/volo.js'), eff = leggi('src/grafica/effetti.js'), scena = leggi('src/scena.js'), hud = leggi('src/hud.js'), pk = leggi('../../../package.json');
+  ok('vento: ventoDi(seme) e la rotta della portaerei come stato di partita (avanzaNave, naveIniziale), non più una funzione del tempo', /export function ventoDi\(seme\)/.test(mondo) && /export function avanzaNave\(/.test(mondo) && /export const naveIniziale/.test(mondo) && !/export function muoviPortaerei/.test(mondo));
+  ok('vento: la nave si mette controvento da 10 km e in finale (entro 4 km) tiene la rotta', /dG < 10000/.test(mondo) && /dG < 4000/.test(mondo));
+  ok('vento: l\'aereo è portato dal vento in volo, le ali sentono la velocità rispetto all\'aria e la scuola è senza vento', /\(s\.dir\[0\] \* s\.vel \+ s\.vento\.vx\)/.test(volo) && /vA = Math\.max\(0, v \+ testa\)/.test(volo) && /lezione \? \{ vx: 0, vz: 0, forza: 0 \} : ventoDi\(seme\)/.test(volo));
+  ok('vento: il fumo ne è portato (VENTO_ARIA, impostato da scena.js a ogni fotogramma)', /export const VENTO_ARIA/.test(eff) && /VENTO_ARIA\.x = s\.vento\.vx/.test(scena));
+  ok('vento: la carta tattica grande mostra la freccia e i km/h (hud.js, chiave tradotta)', /legendaMappa\(s, mx, my, r, F\)/.test(hud) && /trad\(`WIND \$\{kmh\} KM\/H`\)/.test(hud));
+  ok('vento: prova-portaerei.mjs è nella catena di build', pk.includes('strumenti/prova-portaerei.mjs'));
+  const manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const tutte = {};
+    for (const f of fs.readdirSync(path.join(PAC, 'src/lingua')).filter(f => f.startsWith(l + '-'))) Object.assign(tutte, (await import(url('src/lingua/' + f))).default);
+    if (!String(tutte['WIND {} KM/H'] || '').includes('{}')) manca.push(l);
+  }
+  ok('vento: la scritta «WIND {} KM/H» ha la riga con il pezzo variabile nelle sei lingue', manca.length === 0, manca.join(' '));
+} catch (e) { ok('blocco 47: vento e portaerei controvento' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

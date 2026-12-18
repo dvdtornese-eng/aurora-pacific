@@ -2,7 +2,7 @@
 // determinismo, carriera (classifica locale).
 //   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-sopravvivenza.mjs
 import { nuovaPartita, passo, improntaStato } from '../src/sim/volo.js';
-import { quotaSuolo } from '../src/sim/mondo.js';
+import { quotaSuolo, posaPortaerei } from '../src/sim/mondo.js';
 import { AEREI } from '../src/sim/aerei-dati.js';
 import { atan2, cos, sen, clamp } from '../src/sim/numeri.js';
 import { passoMissione, MISSIONI, MISSIONE, SOPRAVVIVENZA, SURV, viteRimaste, punteggioSurv, righeMissione, temaDi, MODIFICATORI } from '../src/sim/missioni.js';
@@ -208,6 +208,8 @@ console.log('l\'appontaggio vero, con la fisica del ponte');
   const s = nuovaPartita(5, 'dogfight', { missione: 'survival' });
   while (s.mis.completate < 1 && s.passo < 60 * 400) { s.pos[1] = 1200; s.invulnerabileFino = 1e9; passo(s, { sx: 0, sy: 0, b: F }); pulisci(s); s.eventi.length = 0; s.lampi.length = 0; }
   ok(s.mis.stato === 0 && s.mis.onda === 1, 'ondata 1 vinta, si apre la finestra');
+  // (regole 61) la nave è già controvento (gira quando chi vola è ancora lontano): si parte da lì
+  { s.rotta.psi = atan2(s.vento.vx, s.vento.vz); s.rotta.tieni = 1800; posaPortaerei(s.rotta, s.terreno); }
   const g = pista(s), dist = 1400, oltre = 66, lat = 0;
   { const a = atan2(-g.ux, -g.uz); s.pos = [g.p.ax - g.ux * dist - g.uz * lat, g.p.quota + RUOTE + 0.0612 * (dist + oltre) + 4, g.p.az - g.uz * dist + g.ux * lat]; s.q = [cos(a / 2), 0, sen(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [g.ux, 0, g.uz]; s.vel = 62; }
   s.salute = 40; s.cartucce = 100; s.carb = 0.4;
