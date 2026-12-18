@@ -181,6 +181,20 @@ for (const m of motori) {
     const sw = await p.evaluate(async () => { if (!('serviceWorker' in navigator)) return 'assente'; const r = await navigator.serviceWorker.getRegistration(); return r ? (r.active ? 'attivo' : 'registrato') : 'nessuno'; });
     console.log(`     ${etichetta}: service worker ${sw}`);
     ok(`${etichetta}: nessun errore in console né risorse mancanti`, !errs.length && !mancanti.length, [...errs, ...mancanti].slice(0, 4).join(' | '));
+    // (18/12) il TRAILER d'apertura (con ?intro=0 non parte, e finiva senza prova): a passi fissi (?intro=prova) dal primo all'ultimo fotogramma,
+    // 36 s, fino al menu: console senza errori né risorse mancanti (che aereo vola lo controlla prova-regressioni)
+    if (!process.env.SENZA_TRAILER) {
+      const pt = await ctx.newPage(); const e2 = [], m2 = [];
+      pt.on('pageerror', e => e2.push('pageerror ' + e.message.slice(0, 140)));
+      pt.on('console', x => { if (x.type() === 'error') e2.push(x.text().slice(0, 140)); });
+      pt.on('response', r => { if (r.status() >= 400 && !/\/api\//.test(r.url())) m2.push(r.status() + ' ' + r.url().slice(-60)); });
+      await pt.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=prova&dt=0.0833&q=bassa&dpr=1`);
+      await pt.waitForFunction(() => window.__apertura && window.__apertura.fase() === 'trailer', null, { timeout: 240000 });
+      await pt.waitForFunction(() => { window.__giro = (window.__giro || 0) + 1; window.__inq = window.__inq || []; const i = window.__apertura.inq(); if (!window.__inq.includes(i)) window.__inq.push(i); return window.__apertura.fase() === 'menu'; }, null, { timeout: 900000 });
+      const visti = await pt.evaluate(() => window.__inq.length);
+      ok(`${etichetta}: il trailer gira intero fino al menu (${visti} inquadrature viste), console senza errori`, visti >= 16 && !e2.length && !m2.length, [...e2, ...m2].slice(0, 4).join(' | '));
+      await pt.close();
+    }
     await ctx.close();
   }
   await m.browser.close();
