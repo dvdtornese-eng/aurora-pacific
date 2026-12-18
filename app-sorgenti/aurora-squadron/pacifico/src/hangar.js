@@ -2,9 +2,9 @@
 // delle mitragliatrici e il pilota. Stanno su questo dispositivo (localStorage); i numeri veri sono in sim/armi.js.
 // Il volo le riceve come opzioni di nuovaPartita (main.js) e il registro le scrive solo se non sono quelle di partenza.
 
-import { CARICHI, NASTRI, PILOTI, trova } from './sim/armi.js';
+import { CARICHI, NASTRI, PILOTI, trova, caricoDisponibile } from './sim/armi.js';
 import { LIVREE } from './onori.js';
-import { leggi, sbloccato } from './carriera.js';
+import { leggi, sbloccato, aereoScelto } from './carriera.js';
 
 const CHIAVE = 'aurora-pacifico:hangar';
 const PARTENZA = { attacco: CARICHI.attacco[0].id, libero: 'guns', nastro: NASTRI[0].id, pilota: PILOTI[0].id, livrea: LIVREE[0].id };
@@ -15,7 +15,8 @@ export function leggiHangar() {
   let h = {};
   try { h = JSON.parse(localStorage.getItem(CHIAVE) || '{}') || {}; } catch { /* niente */ }
   const c = leggi();
-  const scelta = (tipo, elenco, id, base) => { const x = trova(elenco, id).id; return aperta(tipo, x, c) ? x : base; };
+  // (regole 135) un carico fatto per un solo aereo (il Mk 13 del TBF) vale solo se si vola con lui: con gli altri torna quello di partenza
+  const scelta = (tipo, elenco, id, base) => { const x = trova(elenco, id); return aperta(tipo, x.id, c) && (tipo !== 'carico' || caricoDisponibile(x, aereoScelto(c))) ? x.id : base; };
   return {
     attacco: scelta('carico', CARICHI.attacco, h.attacco, PARTENZA.attacco),
     libero: scelta('carico', CARICHI.libero, h.libero ?? PARTENZA.libero, PARTENZA.libero),   // (18/12) il volo libero parte pulito

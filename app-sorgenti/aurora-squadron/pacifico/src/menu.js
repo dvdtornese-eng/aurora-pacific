@@ -35,7 +35,7 @@ import { rigaNuovoPilota, collegaNuovoPilota } from './nuovo-pilota.js';
 import { alaGuadagnate } from './scuola.js';
 import * as preferiti from './preferiti.js';
 import { carica as caricaUltimo } from './registro.js';
-import { CARICHI, NASTRI, PILOTI } from './sim/armi.js';
+import { CARICHI, NASTRI, PILOTI, caricoDisponibile } from './sim/armi.js';
 import { leggiHangar, scriviHangar } from './hangar.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
 import { applicaLato } from './missioni-lato.js';
@@ -1181,10 +1181,10 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       return `<button type="button" class="c-voce${scelto ? ' scelta' : ''}${sb.aperto ? '' : ' chiusa'}" data-gruppo="${gruppo}" data-id="${x.id}" aria-pressed="${scelto}"${scelto ? ' data-base' : ''}${sb.aperto ? '' : ' disabled'}>
         <b>${x.nome}</b><small>${x.testo}</small>${extra}${nota}</button>`;
     };
-    const pezzi = c => [c.b && tx(`${c.b} BOMB${c.b > 1 ? 'S' : ''}`), c.g && tx(`${c.g} CLUSTER`), c.r && tx(`${c.r} ROCKETS`)].filter(Boolean).join(' · ') || tx('GUNS ONLY');
+    const pezzi = c => [c.b && (c.siluro ? tx("1 TORPEDO") : tx(`${c.b} BOMB${c.b > 1 ? 'S' : ''}`)), c.g && tx(`${c.g} CLUSTER`), c.r && tx(`${c.r} ROCKETS`)].filter(Boolean).join(' · ') || tx('GUNS ONLY');
     const gruppo = (chiave, titolo) => `<div class="c-gruppo${fam === chiave ? ' prossimo' : ''}">
         <h3>${titolo}${fam === chiave ? ' <small class="c-prossimo">NEXT FLIGHT</small>' : ''}</h3>
-        <div class="c-voci">${CARICHI[chiave].map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${tx(`${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED`)}` : ''}</i>`)).join('')}</div>
+        <div class="c-voci">${CARICHI[chiave].filter(c => caricoDisponibile(c, aereoScelto(leggi()))).map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${tx(`${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED`)}` : ''}</i>`)).join('')}</div>
       </div>`;
     const gruppi = [['libero', 'OPEN BATTLE'], ['attacco', 'STRIKE MISSIONS']];
     gruppi.sort((a, b) => (b[0] === fam) - (a[0] === fam));   // quello del prossimo volo va per primo

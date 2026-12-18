@@ -278,6 +278,7 @@ export default {
   "The Pacific war goes on": "太平洋戦争は続く",
   "Aurora News presents": "オーロラ・ニュースがお届けします",
   "TORPEDO AWAY": "魚雷発射",
+  "BOMBS AWAY": "爆弾投下",
   ": the same world for every pilot today, with the {} modifier (score ×{}). You have not flown it yet today.": "：今日は全パイロット共通のステージ（修飾{1}、スコア×{2}）。今日はまだ飛んでいません。",
   ": the same world for every pilot today, with the {} modifier (score ×{}). Your best today: {} points, wave {} ({} run).": "：今日は全パイロット共通のステージ（修飾{1}、スコア×{2}）。今日のベスト：{3}ポイント、ウェーブ{4}（{5}回）。",
   ": the same world for every pilot today, with the {} modifier (score ×{}). Your best today: {} points, wave {} ({} runs).": "：今日は全パイロット共通のステージ（修飾{1}、スコア×{2}）。今日のベスト：{3}ポイント、ウェーブ{4}（{5}回）。",

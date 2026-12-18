@@ -278,6 +278,7 @@ export default {
   "The Pacific war goes on": "La guerra del Pacífico continúa",
   "Aurora News presents": "Aurora News presenta",
   "TORPEDO AWAY": "TORPEDO LANZADO",
+  "BOMBS AWAY": "BOMBAS FUERA",
   ": the same world for every pilot today, with the {} modifier (score ×{}). You have not flown it yet today.": ": el mismo mundo para todos los pilotos hoy, con el modificador {1} (puntos ×{2}). Hoy aún no la has volado.",
   ": the same world for every pilot today, with the {} modifier (score ×{}). Your best today: {} points, wave {} ({} run).": ": el mismo mundo para todos los pilotos hoy, con el modificador {1} (puntos ×{2}). Tu mejor marca hoy: {3} puntos, oleada {4} ({5} partida).",
   ": the same world for every pilot today, with the {} modifier (score ×{}). Your best today: {} points, wave {} ({} runs).": ": el mismo mundo para todos los pilotos hoy, con el modificador {1} (puntos ×{2}). Tu mejor marca hoy: {3} puntos, oleada {4} ({5} partidas).",

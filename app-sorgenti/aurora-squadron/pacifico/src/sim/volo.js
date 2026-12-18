@@ -22,7 +22,7 @@ import { RILIEVI } from './rilievi.js';
 import { creaBattaglia, passoBattaglia, colpoStormo, improntaBattaglia } from './battaglia.js';
 import { MISSIONE, MODIFICATORI, creaMissione, passoMissione, improntaMissione, arenaMissione } from './missioni.js';
 import { AEREI } from './aerei-dati.js';
-import { creaArmi, riarmaArmi, sganciaArmi, passoOrdigni, improntaArmi, CARICHI, NASTRI, PILOTI, trova, famigliaCarico } from './armi.js';
+import { creaArmi, riarmaArmi, sganciaArmi, passoOrdigni, improntaArmi, CARICHI, NASTRI, PILOTI, trova, famigliaCarico, caricoPer } from './armi.js';
 import { LEZIONE, partenzaScuola, creaScuola, preparaScuola, passoScuola, improntaScuola } from './scuola.js';
 import { mitraglieriGiocatore, postoDelComando, miraPosto } from './mitraglieri.js';
 
@@ -223,7 +223,7 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
   ruota(s.q, 0, 0, -1, s.dir);
   creaNemici(s);
   creaBattaglia(s);
-  creaArmi(s, def, lezione, opzioni.carico);
+  creaArmi(s, def, lezione, opzioni.carico, opzioni.aereo);
   allestisci(s, def, lezione, opzioni);
   // (regole 107) il modificatore della sopravvivenza: notte (niente sole), cannoni (solo mitragliatrici)
   if (def && def.sopravvivenza && MODIFICATORI[opzioni.modificatore]) {
@@ -248,8 +248,8 @@ export const CARBURANTE = { minuti: 10, turbo: 1.8, freno: 0.7, riserva: 0.25, s
 export const MUNIZIONI = { colpi: 480, poche: 0.2 };
 function allestisci(s, def, lezione, o) {
   const fam = famigliaCarico(def, lezione, s.arena);
-  s.carico = fam ? trova(CARICHI[fam], o.carico).id : '';
-  const peso = fam ? trova(CARICHI[fam], o.carico).vel : 1;
+  s.carico = fam ? caricoPer(fam, o.carico, o.aereo).id : '';
+  const peso = fam ? caricoPer(fam, o.carico, o.aereo).vel : 1;
   if (peso !== 1) {
     const P = s.P = { ...s.P };
     P.velCrociera *= peso; P.velTurbo *= peso; P.velFreno *= peso; P.velMax *= peso;

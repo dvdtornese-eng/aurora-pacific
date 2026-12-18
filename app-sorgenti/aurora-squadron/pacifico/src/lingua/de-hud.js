@@ -157,6 +157,12 @@ export default {
   '4 bombs, 2 cluster bombs, 8 rockets': '4 Bomben, 2 Streubomben, 8 Raketen',
   'HEAVY BOMBS': 'SCHWERE BOMBEN',
   '6 x 500 lb bombs and 4 rockets: for ships': '6 x 500-lb-Bomben und 4 Raketen: für Schiffe',
+  // (regole 135) il siluro Mk 13 del TBF
+  'MK 13 TORPEDO': 'TORPEDO MK 13',
+  'TBF Avenger only: 1 torpedo and 4 rockets. Drop it low and slow or it breaks': 'Nur TBF Avenger: 1 Torpedo und 4 Raketen. Tief und langsam abwerfen, sonst bricht er',
+  '1 TORPEDO': '1 TORPEDO',
+  'TORP': 'TORP',
+  'Torpedo (1)': 'Torpedo (1)',
   'CLUSTER RUN': 'STREUANGRIFF',
   '2 bombs, 4 cluster bombs, 4 rockets: for airfields': '2 Bomben, 4 Streubomben, 4 Raketen: für Flugplätze',
   'ROCKET ATTACK': 'RAKETENANGRIFF',

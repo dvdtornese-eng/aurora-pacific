@@ -157,6 +157,12 @@ export default {
   '4 bombs, 2 cluster bombs, 8 rockets': '爆弾4、集束爆弾2、ロケット8',
   'HEAVY BOMBS': '重爆装',
   '6 x 500 lb bombs and 4 rockets: for ships': '500ポンド爆弾6とロケット4：対艦用',
+  // (regole 135) il siluro Mk 13 del TBF
+  'MK 13 TORPEDO': 'Mk 13 魚雷',
+  'TBF Avenger only: 1 torpedo and 4 rockets. Drop it low and slow or it breaks': 'TBFアベンジャー専用：魚雷1本とロケット4発。低く遅く投下しないと壊れる',
+  '1 TORPEDO': '魚雷1',
+  'TORP': '魚雷',
+  'Torpedo (1)': '魚雷 (1)',
   'CLUSTER RUN': '集束攻撃',
   '2 bombs, 4 cluster bombs, 4 rockets: for airfields': '爆弾2、集束爆弾4、ロケット4：対飛行場用',
   'ROCKET ATTACK': 'ロケット攻撃',

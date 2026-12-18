@@ -31,7 +31,8 @@ import { creaConsigli } from './consigli.js';
 import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from './registro.js';
 import { creaSuoni } from './suoni.js';
 import { creaAudioGioco } from './audio/gioco.js';
-import { SCENARI, ARENA, TEATRI, semeTeatro } from './sim/mondo.js';
+import { SCENARI, ARENA, TEATRI, semeTeatro, quotaSuolo } from './sim/mondo.js';
+import { ARMI } from './sim/armi.js';
 import { POSTI, POSTO_BIT } from './sim/mitraglieri.js';   // (126) i posti di mitragliere dei bombardieri
 import { TEATRO_OPERAZIONE } from './sim/missioni-dati.js';
 import { aereiPronti, seguiFlotta, modelliPronti, NAVI_APERTURA } from './grafica/flotta.js';
@@ -1787,6 +1788,14 @@ function proponiKillCam(tipo) {
   if (killcam.proponi(tipo, b, partita, tempo, { replay: !!rivedendo, colpitoDa: colpitoOra, scuola: !!partita.scuola })) document.body.classList.add('killcam');
 }
 
+// (regole 135) la camera dell'arma: lanciato un siluro, o una bomba con una nave nemica davanti, segue l'ordigno fino all'impatto (solo grafica)
+function camArma() {
+  const s = partita, o = s.ordigni[s.ordigni.length - 1];
+  if (!o || modo !== 'volo' || epilogo || montaggio || !(o.t === 0 || o.t === 1 || o.t === 4)) return;
+  const siluro = !!s.siluroCarico, n = naveVicina(s, true);
+  if (!n || (n.x - s.pos[0]) ** 2 + (n.z - s.pos[2]) ** 2 > 3000 * 3000) return;
+  if (killcam.proponi('arma', o, s, tempo, { replay: !!rivedendo, colpitoDa: colpitoOra, scuola: !!s.scuola, finito: () => !s.ordigni.includes(o), testoCam: tx(siluro ? 'TORPEDO AWAY' : 'BOMBS AWAY') })) document.body.classList.add('killcam');
+}
 function consumaEventi() {
   const k = SCOSSA[scossa];
   flakVisto = false;
@@ -1899,7 +1908,7 @@ function consumaEventi() {
     // la radio commenta anche abbattuti, bombe su Midway, colpi presi e lo schianto (vedi radio.js)
     if (e === 'abbattuto') { radio.di('abbattuto', tempo); proponiKillCam('aereo'); }   // uno su tre, lo decide radio.js
     else if (e === 'affondata' || e === 'affondataPortaerei') proponiKillCam(e === 'affondata' ? 'nave' : 'portaerei');
-    else if (e === 'bomba' && propria) radio.di('sgancio', tempo);
+    else if (e === 'bomba' && propria) { radio.di('sgancio', tempo); camArma(); }
     else if (e === 'bomba') { const b = partita.lampi.findLast?.(l => l.tipo === 'bomba'); radio.di('bomba', tempo, b && { x: b.x, y: b.y + 30, z: b.z, testo: tx('UNDER ATTACK') }); }
     else if (e === 'colpito' && partita.salute < 35) radio.di('fumo', tempo);
     else if (e === 'colpito' && partita.salute < 80) radio.di('colpito', tempo);
@@ -2028,8 +2037,14 @@ function aggiornaHud() {
   }
   // (18/12) niente cartello di rientro: finite le munizioni o il carburante lo dice la radio (riserva, secco, munizioni, winchester) e
   // la freccia verde indica la pista nostra con la distanza; le barre FUEL e AMMO restano (ambra in riserva, rosse a secco)
+  // (regole 135) col siluro Mk 13 il pulsante dice TORP e si accende di verde (quota < 90 m dal mare e velocità < 85 m/s) o di rosso
   if (O) {
-    for (const [k, v, el, bt, lettera, chiave] of [['ordB', O.b, hud.cb, hud.tb, 'B', 'finitoBombe'], ['ordG', O.g, hud.cg, hud.tg, 'C', 'finitoGrappoli'], ['ordR', O.r, hud.cr, hud.tr, 'R', 'finitoRazzi']]) {
+    const sil = !!s.siluroCarico, lancio = !sil ? '' : (s.pos[1] - Math.max(quotaSuolo(s.terreno, s.pos[0], s.pos[2]), 0) <= ARMI.siluro.quotaMax && s.vel <= ARMI.siluro.velMax) ? 'ok' : 'no';
+    if (scritti.sil !== sil) { scritti.sil = sil; hud.tb.firstChild.nodeValue = sil ? 'TORP' : 'BOMB'; hud.tb.setAttribute('aria-label', sil ? 'Torpedo (1)' : 'Bomb (1)'); scritti.ordB = undefined; }
+    if (scritti.lancio !== lancio) { scritti.lancio = lancio; if (lancio) hud.tb.dataset.lancio = lancio; else delete hud.tb.dataset.lancio; }
+  }
+  if (O) {
+    for (const [k, v, el, bt, lettera, chiave] of [['ordB', O.b, hud.cb, hud.tb, s.siluroCarico ? 'T' : 'B', 'finitoBombe'], ['ordG', O.g, hud.cg, hud.tg, 'C', 'finitoGrappoli'], ['ordR', O.r, hud.cr, hud.tr, 'R', 'finitoRazzi']]) {
       if (scritti[k] === v) continue;
       const prima = scritti[k];
       scritti[k] = v;
@@ -2042,7 +2057,7 @@ function aggiornaHud() {
   const sceglie = !!(s.mis && s.mis.scelta && !s.mis.potDato) && !!O;
   if (scritti.sceglie !== sceglie) {
     scritti.sceglie = sceglie;
-    const nomi = ['REPAIR', 'AMMO', 'WINGMAN'], ori = ['BOMB', 'CLUSTER', 'ROCKETS'];
+    const nomi = ['REPAIR', 'AMMO', 'WINGMAN'], ori = [s.siluroCarico ? 'TORP' : 'BOMB', 'CLUSTER', 'ROCKETS'];
     [hud.tb, hud.tg, hud.tr].forEach((b, i) => {
       b.firstChild.nodeValue = sceglie ? nomi[i] : ori[i];
       b.classList.toggle('scelta', sceglie);

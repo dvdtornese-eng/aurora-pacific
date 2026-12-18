@@ -7,7 +7,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 
 - `prova-affondamento-browser.mjs` — Prova nel browser dell'affondamento (16/12): si affonda una nave a forza e si fotografano i secondi dopo.
 - `prova-aggancio.mjs` — Prova dell'aggancio del tempo al battito dello schermo (src/aggancio.js), senza browser:
-- `prova-arma-browser.mjs` — Prova nel browser di un finale (D3): il giocatore automatico gioca SINK THE CARRIER dall'inizio alla fine.
+- `prova-arma-browser.mjs` — Prova nel browser della camera dell'arma (18/12, regole 135): si sgancia una bomba su una nave e la camera segue l'ordigno fino all'impatto («BOMBS AWAY»), poi torna all'aereo.
 - `prova-armi.mjs` — Prova da riga di comando delle armi d'attacco (fase D1, W7, regole 31): bombe, grappolo, razzi, scoppi su navi
 - `prova-attacco-browser.mjs` — Prova nel browser di un attacco vero (D1, regole 31): si sgancia una bomba su un trasporto del convoglio, foto
 - `prova-atterraggio-browser.mjs` — Prova nel browser del carrello, dell'atterraggio, del riarmo e del decollo (B1 del piano master, regole 27).
@@ -92,6 +92,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-scuola-browser.mjs` — Prova nel browser della scuola di volo (C, W11): `node strumenti/prova-scuola-browser.mjs [nome W H tocco]`
 - `prova-scuola.mjs` — Prova della scuola di volo (fase C, W11, regole 29), senza browser:
 - `prova-sgancio-browser.mjs` — Prova nel browser dello sgancio (16/12): bomba e razzi partono dal pilone, il pilone resta vuoto. Foto in $FOT
+- `prova-siluro.mjs` — Prova da riga di comando del siluro Mk 13 del TBF (18/12, regole 135): carico solo TBF, lancio basso e lento corre, alto o veloce si rompe, colpo sulla fiancata, navi che pettinano la scia, impronta. Nella build.
 - `prova-soccorso-browser.mjs` — Prova nel browser del lancio e del soccorso (16/12): il pilota si lancia sul mare, si fotografano il pilota ve
 - `prova-sommergibili-browser.mjs` — Prova nel browser dei sommergibili (16/12, regole 66): in superficie, immersione, periscopio, bombe, affondame
 - `prova-sopravvivenza-browser.mjs` — Prova nel browser della SOPRAVVIVENZA (regole 43): menu, HUD, fine, debriefing e libretto, foto nei formati.
@@ -126,7 +127,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `foto-hud.mjs` — Foto dell'HUD in volo di Pacific (16/12): missione, radio, bersagli nei tre formati (stesso sito finto di foto
 - `foto-interfaccia.mjs` — Foto dell'interfaccia di Pacific (16/12): menu, hangar, loadout, mappa della campagna, briefing, debriefing, f
 - `foto-schermate.mjs` — Foto di caricamento, pausa e Survival di Pacific (16/12) nei tre formati (stesso sito finto di foto-interfacci
-- `foto-siluro-browser.mjs` — Foto nel browser della corsa del siluro Mk 13 del TBF (16/12, regole 101), 844x390, cielo sereno.
+- `foto-siluro-browser.mjs` — Foto nel browser della corsa del siluro Mk 13 del TBF (18/12, regole 135), 844x390, cielo sereno: pulsante TORP verde, corsa, colpo sulla fiancata.
 - `foto-squadriglia.mjs` — Foto dell'interfaccia di Pacific (16/12): menu, hangar, loadout, mappa della campagna, briefing, debriefing, f
 - `foto-teatri-browser.mjs` — Foto dei teatri (16/12): giungla vulcanica (teatro 1) e atollo di corallo (teatro 2). Dopo la build di Vite: F
 - `foto-terra-browser.mjs` — Foto delle esplosioni a terra (bomba, edificio, deposito) a tempi fissi (orologio finto) da 150 e 500 m, GPU d

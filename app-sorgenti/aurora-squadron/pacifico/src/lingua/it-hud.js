@@ -157,6 +157,12 @@ export default {
   '4 bombs, 2 cluster bombs, 8 rockets': '4 bombe, 2 bombe a grappolo, 8 razzi',
   'HEAVY BOMBS': 'BOMBE PESANTI',
   '6 x 500 lb bombs and 4 rockets: for ships': '6 bombe da 500 lb e 4 razzi: per le navi',
+  // (regole 135) il siluro Mk 13 del TBF
+  'MK 13 TORPEDO': 'SILURO MK 13',
+  'TBF Avenger only: 1 torpedo and 4 rockets. Drop it low and slow or it breaks': 'Solo TBF Avenger: 1 siluro e 4 razzi. Lancialo basso e lento o si rompe',
+  '1 TORPEDO': '1 SILURO',
+  'TORP': 'SILURO',
+  'Torpedo (1)': 'Siluro (1)',
   'CLUSTER RUN': 'GRAPPOLI',
   '2 bombs, 4 cluster bombs, 4 rockets: for airfields': '2 bombe, 4 bombe a grappolo, 4 razzi: per gli aeroporti',
   'ROCKET ATTACK': 'ATTACCO RAZZI',

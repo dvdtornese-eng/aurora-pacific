@@ -35,7 +35,11 @@ export const ARMI = {
   razzo: { vel: 380, vita: 140, caduta: 3.5, danno: 1100, raggio: 20, aria: 14, dannoAria: 300, lato: 2.6 },
   scafo: 0.11,        // metà larghezza di una nave, in frazioni della lunghezza (come per i colpi)
 };
-const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3 };
+// (regole 135, dalla 100 del 16/12) il siluro Mk 13 del TBF Avenger: si lancia col tasto della bomba, ma solo basso e lento (sopra `quotaMax` metri dal mare
+// o sopra `velMax` m/s si rompe all'ingresso in acqua e non corre). In acqua corre dritto a `vel` m/s per `vita` passi
+// e, se entra nello scafo di una nave nemica, la colpisce sulla fiancata (danno pieno, sotto la linea di galleggiamento). [DA VERIFICARE]
+ARMI.siluro = { quotaMax: 90, velMax: 85, vel: 24, vita: 60 * 75, danno: 6500 };
+const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3, SILURO: 4 };
 export { TIPO as TIPO_ORDIGNO };
 
 // ---- (regole 35, 16/12) l'HANGAR: carico, nastro delle mitragliatrici e pilota, scelti prima del volo ----
@@ -53,6 +57,7 @@ export const CARICHI = {
     { id: 'std', nome: 'STANDARD STRIKE', testo: '4 bombs, 2 cluster bombs, 8 rockets', b: 4, g: 2, r: 8, vel: 1 },
     { id: 'heavy', nome: 'HEAVY BOMBS', testo: '6 x 500 lb bombs and 4 rockets: for ships', b: 6, g: 0, r: 4, vel: 0.97 },
     { id: 'cluster', nome: 'CLUSTER RUN', testo: '2 bombs, 4 cluster bombs, 4 rockets: for airfields', b: 2, g: 4, r: 4, vel: 0.99 },
+    { id: 'mk13', nome: 'MK 13 TORPEDO', testo: 'TBF Avenger only: 1 torpedo and 4 rockets. Drop it low and slow or it breaks', b: 1, g: 0, r: 4, vel: 0.95, siluro: 1, aereo: 'tbf' },
     { id: 'rockets', nome: 'ROCKET ATTACK', testo: '16 rockets, no bombs', b: 0, g: 0, r: 16, vel: 0.98 },
     { id: 'bombs', nome: 'BOMBS ONLY', testo: '4 bombs and 2 cluster bombs, no rockets', b: 4, g: 2, r: 0, vel: 0.99 },   // (18/12, Davide: «solo razzi, solo bombe o tutte e due»)
     { id: 'guns', nome: 'CLEAN', testo: 'Guns only. Lightest and fastest', b: 0, g: 0, r: 0, vel: 1.03 },
@@ -87,14 +92,22 @@ export function famigliaCarico(def, lezione, arena) {
 
 // chi ha le armi d'attacco: il volo libero e le missioni con `attacco` (col carico scelto, di partenza 4/2/8), le lezioni con
 // `attacco` (sempre 4/2/8); il Dogfight e le altre missioni mai (regole 134)
-export function creaArmi(s, def, lezione, scelta) {
-  s.ord = null; s.ordPieno = null; s.ordigni = []; s.usoArmi = 0; s.ordPronto = 0; s.ordTasto = 0;
+// (regole 135) un carico che chiede un aereo (`aereo`) vale solo per lui: per gli altri torna il carico di partenza della famiglia
+export function caricoPer(fam, id, aereo) {
+  const c = trova(CARICHI[fam], id);
+  return c.aereo && c.aereo !== aereo ? CARICHI[fam][0] : c;
+}
+// i carichi che si possono scegliere con quell'aereo (la lista dell'hangar: il Mk 13 solo per il TBF)
+export const caricoDisponibile = (c, aereo) => !c.aereo || c.aereo === aereo;
+export function creaArmi(s, def, lezione, scelta, aereo) {
+  s.ord = null; s.ordPieno = null; s.ordigni = []; s.mk13 = []; s.usoArmi = 0; s.ordPronto = 0; s.ordTasto = 0; s.siluroCarico = 0;
   s.raggioArmi = 1;
   let pieno = null;
   if (lezione) { if (lezione.attacco) pieno = { b: ARMI.carico.bombe, g: ARMI.carico.grappoli, r: ARMI.carico.razzi }; }
   else {
-    const fam = famigliaCarico(def, lezione, s.arena), c = fam ? trova(CARICHI[fam], scelta) : null;
+    const fam = famigliaCarico(def, lezione, s.arena), c = fam ? caricoPer(fam, scelta, aereo) : null;
     if (c && (c.b || c.g || c.r)) pieno = { b: c.b, g: c.g, r: c.r };
+    s.siluroCarico = c && c.siluro ? 1 : 0;
   }
   if (pieno) { s.ordPieno = pieno; s.ord = { ...pieno }; }
 }
@@ -110,7 +123,7 @@ export function sganciaArmi(s, cmd, bBomba, bGrappolo, bRazzi, T) {
   s.ordTasto = premuti;
   if (!s.ord || !nuovi || s.carrello || s.passo < s.fermoFino) return;
   const O = s.ord;
-  if ((nuovi & 1) && O.b > 0 && s.passo >= s.ordPronto) { O.b--; lascia(s, TIPO.BOMBA); s.eventi.push('bomba'); }
+  if ((nuovi & 1) && O.b > 0 && s.passo >= s.ordPronto) { O.b--; lascia(s, s.siluroCarico ? TIPO.SILURO : TIPO.BOMBA); s.eventi.push('bomba'); }
   else if ((nuovi & 2) && O.g > 0 && s.passo >= s.ordPronto) { O.g--; lascia(s, TIPO.GRAPPOLO); s.eventi.push('bomba'); }
   else if ((nuovi & 4) && O.r >= 2 && s.passo >= s.ordPronto) {
     // due razzi, uno per ala, dritti dove punta il muso (T, già calcolato dal chiamante). Il lato: destra dell'aereo ≈ (−T.z, T.x) in piano
@@ -127,12 +140,15 @@ export function sganciaArmi(s, cmd, bBomba, bGrappolo, bRazzi, T) {
 
 // la bomba si stacca: ha la velocità vera dell'aereo (direzione di marcia, non del muso) e cade da lì
 function lascia(s, t) {
-  s.ordigni.push({ t, x: s.pos[0], y: s.pos[1] - 2.5, z: s.pos[2], vx: s.dir[0] * s.vel, vy: s.dir[1] * s.vel, vz: s.dir[2] * s.vel, fine: s.passo + 60 * 40 });
+  // il siluro: `rotto` se lo si lascia troppo in alto o troppo veloce (lo si vede solo all'ingresso in acqua)
+  const mare = Math.max(quotaSuolo(s.terreno, s.pos[0], s.pos[2]), 0), rotto = t === TIPO.SILURO && (s.pos[1] - mare > ARMI.siluro.quotaMax || s.vel > ARMI.siluro.velMax) ? 1 : 0;
+  s.ordigni.push({ t, rotto, x: s.pos[0], y: s.pos[1] - 2.5, z: s.pos[2], vx: s.dir[0] * s.vel, vy: s.dir[1] * s.vel, vz: s.dir[2] * s.vel, fine: s.passo + 60 * 40 });
   s.usoArmi++; s.ordPronto = s.passo + ARMI.pausaBomba;
 }
 
 // un passo di tutti gli ordigni in volo
 export function passoOrdigni(s) {
+  if (s.mk13 && s.mk13.length) passoSiluri(s);
   const L = s.ordigni;
   if (!L.length) return;
   let k = 0;
@@ -144,11 +160,46 @@ export function passoOrdigni(s) {
     const suolo = Math.max(quotaSuolo(s.terreno, o.x, o.z), 0);
     // il grappolo si apre sopra il bersaglio: da qui in poi sono tante bombette
     if (o.t === TIPO.GRAPPOLO && o.vy < 0 && o.y - suolo < ARMI.grappolo.quotaApre) { apriGrappolo(s, o, suolo); continue; }
+    if (o.t === TIPO.SILURO && o.y <= suolo) { entraSiluro(s, o, suolo); continue; }
     if (o.y <= suolo) { o.y = suolo; scoppia(s, o); continue; }
     if (razzo && contattoAria(s, o)) continue;
     L[k++] = o;
   }
   // le bombette nate in questo passo sono in fondo alla lista e le si vede nello stesso giro
+  L.length = k;
+}
+
+// il siluro tocca l'acqua: se è rotto (lanciato alto o veloce) o cade a terra si spegne con uno spruzzo, altrimenti corre
+// dritto lungo la direzione orizzontale del lancio
+function entraSiluro(s, o, suolo) {
+  s.lampi.push({ tipo: 'bombaMare', x: o.x, y: 0, z: o.z, mare: 1 });
+  if (o.rotto || suolo > 0.3) { s.eventi.push(o.rotto ? 'siluroRotto' : 'scoppio'); return; }
+  const l = Math.sqrt(o.vx * o.vx + o.vz * o.vz) || 1;
+  s.mk13.push({ x: o.x, z: o.z, vx: o.vx / l * ARMI.siluro.vel, vz: o.vz / l * ARMI.siluro.vel, fine: s.passo + ARMI.siluro.vita });
+  s.eventi.push('siluroInAcqua');
+}
+
+// i siluri in acqua: avanzano, e uno che entra nello scafo di una nave nemica scoppia sulla fiancata
+function passoSiluri(s) {
+  const L = s.mk13; let k = 0;
+  for (const q of L) {
+    if (s.passo > q.fine) continue;
+    q.x += q.vx * DT; q.z += q.vz * DT;
+    if (quotaSuolo(s.terreno, q.x, q.z) > 0.3) { s.lampi.push({ tipo: 'bombaMare', x: q.x, y: 0, z: q.z, mare: 1 }); continue; }   // ha preso la spiaggia
+    let colpita = false;
+    for (const n of s.navi) {
+      if (!n.vivo || amica(n.squadra)) continue;
+      const Lg = TIPI_NAVE[n.tipo].lungo / 2, W = TIPI_NAVE[n.tipo].lungo * ARMI.scafo;
+      const ox = q.x - n.x, oz = q.z - n.z, lungo = ox * n.fx + oz * n.fz, lato = ox * n.fz - oz * n.fx;
+      if (Math.abs(lungo) > Lg || Math.abs(lato) > W) continue;
+      n.danni += 3; danneggia(n, ARMI.siluro.danno);
+      s.eventi.push('centro', 'scoppio'); s.usoArmi++;
+      s.lampi.push({ tipo: 'bombaNave', x: q.x, y: 4, z: q.z });
+      if (n.salute <= 0) affonda(s, n);
+      colpita = true; break;
+    }
+    if (!colpita) L[k++] = q;
+  }
   L.length = k;
 }
 
@@ -249,4 +300,5 @@ export function improntaArmi(s, v) {
   if (!s.usoArmi) return;
   v.push(s.usoArmi, s.ord.b, s.ord.g, s.ord.r, s.ordPronto, s.ordigni.length);
   for (const o of s.ordigni) v.push(o.t, o.x, o.y, o.z);
+  if (s.mk13 && s.mk13.length) { v.push(s.mk13.length); for (const q of s.mk13) v.push(q.x, q.z); }
 }

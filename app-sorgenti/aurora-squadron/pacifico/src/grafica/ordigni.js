@@ -12,13 +12,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const MAX = { bomba: 24, grappolo: 12, bombetta: 160, razzo: 16, siluro: 12 };
-const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3 };
+const TIPO = { BOMBA: 0, GRAPPOLO: 1, BOMBETTA: 2, RAZZO: 3, SILURO: 4 };
 // misure in metri: lunghezza e larghezza del corpo (la geometria è alta 1 e larga 1, la matrice la scala)
 // (16/12, proporzioni d'epoca) sotto l'ala sono grandi come in volo: bomba da 500 lb (circa 1,5 m, 0,36 m di diametro, un po'
 // ingrandita per vedersi), razzo HVAR da 5 pollici (1,8 m, accorciato a 1,25 per stare nella corda dell'ala; 0,13 m): prima erano il doppio e coprivano l'ala
 const MISURE = {
   bomba: { lungo: 1.7, largo: 0.42 }, grappolo: { lungo: 1.9, largo: 0.5 },
   bombetta: { lungo: 0.7, largo: 0.2 }, razzo: { lungo: 1.25, largo: 0.13 },
+  mk13: { lungo: 4.1, largo: 0.57 },   // (regole 135) il Mk 13 del TBF: 13,5 piedi (4,1 m) per 22,4 pollici (0,57 m); stessa forma del siluro dei B5N, che per ora fa le sue veci
   siluro: { lungo: 5.3, largo: 0.55 },   // (42) il siluro dei B5N (Type 91), in acqua verso la portaerei amica
 };
 // la forma non deve sparire da lontano: sullo schermo mai meno di tanti pixel di larghezza
@@ -130,7 +131,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   // fotogramma, solo `visible`). Dove stanno lo dice la scheda dell'aereo (src/aerei/<id>.js, `carico`): `ala` è la linea
   // del ventre dell'ala [[x, y]…] (metri, lato destro), `z` dove sta il carico lungo l'aereo, `stazioni` le x di ogni pezzo.
   // Ordine di sparizione: bombe sinistra-destra, dentro prima; razzi a coppie (come la salva), da dentro a fuori.
-  const carico = { bombe: null, grappoli: null, razzi: null, pinne: null, gruppo: null };
+  const carico = { bombe: null, grappoli: null, razzi: null, pinne: null, siluro: null, gruppo: null };
   // un po' di luce propria: appesi sotto l'ala stanno sempre in ombra e vedrebbero neri
   const matAppeso = matCorpo.clone(); matAppeso.emissive = new THREE.Color('#2a2f24'); matAppeso.envMapIntensity = 0.6; matAppeso.side = THREE.DoubleSide;   // doppia faccia: ci sono le pinne sottili
   const ventre = (ala, x) => {   // la quota del ventre dell'ala a x metri dal centro (interpolata, ferma agli estremi)
@@ -141,7 +142,7 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
   function montaCarico(scheda) {
     if (!aereoGruppo) return;
     if (carico.gruppo) { aereoGruppo.remove(carico.gruppo); carico.gruppo = null; }
-    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = null;
+    carico.bombe = carico.grappoli = carico.razzi = carico.pinne = carico.siluro = null;
     if (!scheda) return;
     const G = carico.gruppo = new THREE.Group(); G.userData.carico = true;
     // (16/12, fluidità) ogni specie di carico è una InstancedMesh sola: i pezzi spariscono nell'ordine dello sgancio, quindi
@@ -165,13 +166,20 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     };
     carico.bombe = fai(gBombaApp, matAppeso, mB); carico.grappoli = fai(gGrappoloApp, matAppeso, mG);
     carico.razzi = fai(gRazzoApp, matAppeso, mR);
+    // (regole 135) il Mk 13 sta sull'asse, sotto il ventre della fusoliera (`scheda.siluro`: y e z del centro): solo gli aerei che
+    // lo portano (il TBF) hanno la voce. Stessa forma del siluro in volo e in acqua, nessuna geometria in più
+    const mS = scheda.siluro ? [new THREE.Matrix4().compose(new THREE.Vector3(0, scheda.siluro.y, scheda.siluro.z), new THREE.Quaternion(), new THREE.Vector3(MISURE.mk13.largo, MISURE.mk13.largo, MISURE.mk13.lungo))] : [];
+    carico.siluro = fai(gSiluro, matAppeso, mS);
     aereoGruppo.add(G);
   }
   // quanti pezzi si vedono: tutti dove c'è un carico (`ord`), nessuno altrove (trailer, menu, Dogfight, missioni di caccia)
   function mostraCarico(s) {
     if (!carico.gruppo) return;
     const o = s && s.ord;
-    for (const [im, n] of [[carico.bombe, o ? o.b : 0], [carico.grappoli, o ? o.g : 0], [carico.razzi, o ? o.r : 0]]) {
+    // col siluro (`siluroCarico`) sotto le ali non ci sono bombe: l'unico pezzo «b» è il Mk 13 sotto la fusoliera
+    const mk = !!(s && s.siluroCarico && carico.siluro);
+    if (carico.siluro) { carico.siluro.count = mk && o && o.b > 0 ? 1 : 0; carico.siluro.visible = carico.siluro.count > 0; }
+    for (const [im, n] of [[carico.bombe, o && !mk ? o.b : 0], [carico.grappoli, o ? o.g : 0], [carico.razzi, o ? o.r : 0]]) {
       if (!im) continue;
       im.count = Math.max(0, Math.min(im.instanceMatrix.count, n | 0)); im.visible = im.count > 0;
     }
@@ -220,6 +228,9 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
       } else if (o.t === TIPO.GRAPPOLO) {
         if (ng >= MAX.grappolo) continue;
         stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.grappolo); imGrappolo.setMatrixAt(ng++, m);
+      } else if (o.t === TIPO.SILURO) {   // (regole 135) il Mk 13 che cade dal TBF
+        if (ns >= MAX.siluro) continue;
+        stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.mk13); imSiluro.setMatrixAt(ns++, m);
       } else if (o.t === TIPO.BOMBETTA) {
         if (nbt >= MAX.bombetta) continue;
         stendi(o.x, o.y, o.z, o.vx, o.vy, o.vz, MISURE.bombetta); imBombetta.setMatrixAt(nbt++, m);
@@ -241,6 +252,13 @@ export function creaOrdigni(scena, effetti, camera, aereoGruppo = null) {
     if (SI) for (let i = 0; i < SI.length && ns < MAX.siluro; i++) {
       const q = SI[i];
       stendi(q.x, 0.35, q.z, q.vx, 0, q.vz, MISURE.siluro); imSiluro.setMatrixAt(ns++, m);
+      if (dt > 0) effetti.nastro(q, q.x - q.vx * 0.2, 0.2, q.z - q.vz * 0.2, 'siluro');
+    }
+    // (regole 135) i siluri del giocatore già in acqua (partita.mk13): stesso corpo e stessa scia
+    const MK = s && s.mk13;
+    if (MK) for (let i = 0; i < MK.length && ns < MAX.siluro; i++) {
+      const q = MK[i];
+      stendi(q.x, 0.35, q.z, q.vx, 0, q.vz, MISURE.mk13); imSiluro.setMatrixAt(ns++, m);
       if (dt > 0) effetti.nastro(q, q.x - q.vx * 0.2, 0.2, q.z - q.vz * 0.2, 'siluro');
     }
     imSiluro.count = ns; if (ns) imSiluro.instanceMatrix.needsUpdate = true;
