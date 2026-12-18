@@ -25,18 +25,14 @@ import { casuale, gira, danneggia, FASE, STATO, NEMICI, GIRA_CACCIA } from './ne
 export const ORDINE = { COVER: 0, ATTACK: 1, FORM: 2, TARGET: 3, BREAK: 4, HOME: 5 };
 export const NOMI_ORDINE = ['COVER', 'ATTACK', 'FORM UP', 'MY TARGET', 'BREAK', 'GO HOME'];
 // gregari per capitolo della campagna (adattato alle nove missioni di oggi)
-// (17/12, Davide: «devo avere sempre dei gregari bot») due in ogni capitolo, uno nel terzo; due anche nel Dogfight e nel volo libero
-export const GREGARI_CAPITOLO = { 1: 2, 2: 2, 3: 1 };
-export const GREGARI_LIBERO = 2;
+export const GREGARI_CAPITOLO = { 1: 2, 2: 1, 3: 0 };
 
 export const GREGARI = {
   modello: 4,              // 'p51' in MODELLI_BATTAGLIA (battaglia.js); (51) di norma lo stesso aereo del giocatore (lato.js)
   salute: 130,             // più di un Zero della battaglia (80): abbattibili, ma non al primo sguardo
   vel: 92, velMin: 62, velMax: 140, virata: 0.62,           // m/s, rad/s
   // il posto in formazione, rispetto al giocatore (metri: dietro, di lato); k = 0 a destra, k = 1 a sinistra
-  // (17/12) il «dietro» negativo è DAVANTI: i gregari volano leggermente più avanti del giocatore, ai due lati, così si vedono sempre;
-  // AVANTI è dove vanno quando l'ordine è «attacca» e non c'è ancora nessuno Zero in vista (si staccano in avanti, si vedono partire)
-  posto: { COVER: [-60, 45], FORM: [-40, 30], BREAK: [-200, 600], AVANTI: [-1100, 240] },
+  posto: { COVER: [200, 135], FORM: [-6, 20], BREAK: [250, 600] },
   quotaDa: -12,            // un filo sotto il giocatore
   portata: 520, mira: 0.975, cadenza: 6, probabilita: 0.2, danno: 10, raffica: 14, pausa: 55,
   cerca: 3500,             // ATTACK: entro quanto cercano uno Zero (m)
@@ -51,28 +47,24 @@ export const GREGARI = {
 export function creaGregari(s) {
   s.gregariRadioFino = 0;
   s.ordine = ORDINE.COVER; s.ordineTasto = 0; s.nGregari = 0; s.gregariVivi = 0; s.abbattutiGregari = 0; s.gregariPersi = 0;
-  s.ordineAl = -1e9;
-  const n = s.mis ? (GREGARI_CAPITOLO[s.mis.def.capitolo] | 0) : s.scuola ? s.scuola.gregari : GREGARI_LIBERO;   // (C) la lezione dei gregari ne vuole due
+  const n = s.mis ? (GREGARI_CAPITOLO[s.mis.def.capitolo] | 0) : s.scuola ? s.scuola.gregari : 0;   // (C) la lezione dei gregari ne vuole due
   if (!n) return;
-  for (let k = 0; k < n; k++) nuovoGregario(s, k);
-  s.gregariVivi = s.nGregari;
-}
-
-// un gregario nuovo in formazione col giocatore, al posto k (0 a destra, 1 a sinistra, poi più dietro)
-function nuovoGregario(s, k) {
   const dx = s.dir[0], dz = s.dir[2], l = Math.sqrt(dx * dx + dz * dz) || 1, fx = dx / l, fz = dz / l;
-  const [dietro, lato] = GREGARI.posto.FORM, sg = k % 2 ? -1 : 1;
-  // (rx, rz) = a destra del giocatore, orizzontale
-  const x = s.pos[0] - fx * dietro * (1 + k * 0.4) - fz * lato * sg, z = s.pos[2] - fz * dietro * (1 + k * 0.4) + fx * lato * sg;
-  s.stormo.push({
-    id: s.prossimoStormo++, squadra: USA, m: MODELLO_GREGARIO[s.aereo] ?? GREGARI.modello, ruolo: 0, x, y: s.pos[1] + GREGARI.quotaDa, z,
-    ox: x, oy: s.pos[1] + GREGARI.quotaDa, oz: z, fx, fy: 0, fz, vel: s.vel, bancata: 0,
-    salute: GREGARI.salute, saluteMax: GREGARI.salute, scudo: 0, scudoMax: 0, vivo: 1, bersaglio: -1, prossimo: 0,
-    obiettivo: 0, lato: k % 2 ? -1 : 1, colpitoAl: -1, sciolta: 0,
-    gregario: 1, posto: k, missione: 1,     // `missione`: se cade non torna come rinforzo (vedi passoBattaglia)
-    raffica: 0,
-  });
-  s.nGregari++;
+  for (let k = 0; k < n; k++) {
+    const [dietro, lato] = GREGARI.posto.FORM, sg = k ? -1 : 1;
+    // (rx, rz) = a destra del giocatore, orizzontale
+    const x = s.pos[0] - fx * dietro * (1 + k * 0.4) - fz * lato * sg, z = s.pos[2] - fz * dietro * (1 + k * 0.4) + fx * lato * sg;
+    s.stormo.push({
+      id: s.prossimoStormo++, squadra: USA, m: MODELLO_GREGARIO[s.aereo] ?? GREGARI.modello, ruolo: 0, x, y: s.pos[1] + GREGARI.quotaDa, z,
+      ox: x, oy: s.pos[1] + GREGARI.quotaDa, oz: z, fx, fy: 0, fz, vel: s.vel, bancata: 0,
+      salute: GREGARI.salute, saluteMax: GREGARI.salute, scudo: 0, scudoMax: 0, vivo: 1, bersaglio: -1, prossimo: 0,
+      obiettivo: 0, lato: k ? -1 : 1, colpitoAl: -1, sciolta: 0,
+      gregario: 1, posto: k, missione: 1,     // `missione`: se cade non torna come rinforzo (vedi passoBattaglia)
+      raffica: 0,
+    });
+    s.nGregari++;
+  }
+  s.gregariVivi = s.nGregari;
 }
 
 // ---- il pulsante: da volo.js ogni passo (vale il fronte, come il carrello) ----
@@ -81,7 +73,6 @@ export function leggiOrdine(s, premuto) {
   s.ordineTasto = premuto ? 1 : 0;
   if (!premuto || prima || !s.gregariVivi) return;
   s.ordine = (s.ordine + 1) % NOMI_ORDINE.length;
-  s.ordineAl = s.passo;   // solo per i segni 3D (segniOrdini): fuori dall'impronta
   s.eventi.push('ordine');
 }
 
@@ -117,7 +108,7 @@ export function pilotaGregario(s, a) {
   } else {
     // in formazione: al posto suo rispetto al giocatore (dietro e di lato, nella direzione in cui vola), un filo in basso
     const hx = s.dir[0], hz = s.dir[2], hl = Math.sqrt(hx * hx + hz * hz) || 1, fx = hx / hl, fz = hz / hl;
-    const [dietro, lato] = s.ordine === ORDINE.FORM ? G.posto.FORM : s.ordine === ORDINE.BREAK ? G.posto.BREAK : s.ordine === ORDINE.ATTACK || s.ordine === ORDINE.TARGET ? G.posto.AVANTI : G.posto.COVER, sg = a.posto ? -1 : 1;
+    const [dietro, lato] = s.ordine === ORDINE.FORM ? G.posto.FORM : s.ordine === ORDINE.BREAK ? G.posto.BREAK : G.posto.COVER, sg = a.posto ? -1 : 1;
     // il posto (nessun anticipo: tenuto con l anticipo i gregari si fermano davanti al posto)
     let tx = px - fx * dietro - fz * lato * sg, tz = pz - fz * dietro + fx * lato * sg;
     let ty = py + G.quotaDa + (s.ordine === ORDINE.BREAK ? (a.posto ? -120 : 120) : 0);
@@ -278,33 +269,4 @@ export function contaGregari(s) {
 export function improntaGregari(s, v) {
   if (!s.nGregari) return;
   v.push(s.ordine, s.abbattutiGregari, s.gregariPersi, s.gregariVivi);
-}
-
-// ---- (17/12) i segni 3D degli ordini (solo lettura, per scuola-segni.js): quando si dà un ordine ogni gregario ha per 5 secondi un
-// segno sopra l'aereo, e finché dura l'ordine un anello sul punto dove sta andando (lo Zero che attacca, il punto «là davanti»
-// dove va a cercarlo, la pista se torna a casa). Verde = sta già facendo quello che ha detto il giocatore, rosso = non ancora.
-export function segniOrdini(s) {
-  // (17/12) solo per 5 s dopo l'ordine, e con uno stile tutto suo (ambra/azzurro): non deve sembrare la scuola
-  if (!s.gregariVivi || s.passo - s.ordineAl >= 300 || s.scuola) return null;
-  const segni = [], recente = true;
-  const hx = s.dir[0], hz = s.dir[2], hl = Math.sqrt(hx * hx + hz * hz) || 1, fx = hx / hl, fz = hz / hl;
-  let anelli = 0;
-  for (const a of s.stormo) {
-    if (!a.gregario || !a.vivo) continue;
-    let b = null;
-    if (a.bersaglio >= 0) for (const z of s.zeri) if (z.id === a.bersaglio && z.vivo) { b = z; break; }
-    let ok = true, bersaglio = null;
-    if (s.ordine === ORDINE.HOME) {
-      const P = s.terreno.piste[0], x = (P.ax + P.bx) / 2, z = (P.az + P.bz) / 2;
-      ok = (a.x - x) * (a.x - x) + (a.z - z) * (a.z - z) < 810000;
-      if (!anelli++) segni.push({ t: 'ordine', x, y: 120, z, ok });
-    } else if (s.ordine === ORDINE.ATTACK || s.ordine === ORDINE.TARGET) {
-      ok = !!b;
-      if (b) bersaglio = b;
-      else if (!anelli++) segni.push({ t: 'ordine', x: s.pos[0] + fx * 1100, y: s.pos[1], z: s.pos[2] + fz * 1100, ok: false });
-    } else if (s.ordine === ORDINE.COVER || s.ordine === ORDINE.BREAK) { bersaglio = b; }
-    if (bersaglio && anelli < 3) { anelli++; segni.push({ t: 'ordine', x: bersaglio.x, y: bersaglio.y, z: bersaglio.z, ok: true }); }
-    if (recente) segni.push({ t: 'compagno', x: a.x, y: a.y, z: a.z, ok });
-  }
-  return segni.length ? { ordini: 1, titolo: '', n: 0, di: 0, prog: 0, segni, ref: { x: s.pos[0], y: s.pos[1], z: s.pos[2], fx: s.dir[0], fy: s.dir[1], fz: s.dir[2] } } : null;
 }

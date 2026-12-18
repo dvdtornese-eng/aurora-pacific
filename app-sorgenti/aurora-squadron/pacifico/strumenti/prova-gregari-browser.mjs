@@ -5,7 +5,7 @@
 // percorso vero (clic e tastiera); foto in $FOTO (di base /tmp/gregari). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [W0, H0] = process.argv.slice(2);
@@ -54,12 +54,11 @@ async function apri(W, H, tocco, id, missione, query = '') {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight${query}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   await p.evaluate(m => window.__volo.vaiMissione(m), missione);
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
-  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -87,9 +86,7 @@ await p.waitForTimeout(1500);
 await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(700); i = await info(p);
 ok('clic sul pulsante: ordine FORM UP, e la radio risponde (anche senza i 8 s di passo)', i.ordine === 2 && i.testo === 'FORM UP' && i.riga >= 2, JSON.stringify(i));
 await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(500); i = await info(p);
-ok('altro clic: MY TARGET', i.ordine === 3 && i.testo === 'MY TARGET', JSON.stringify(i));   // (16/12) gli ordini sono sei: COVER, ATTACK, FORM UP, MY TARGET, BREAK, GO HOME
-for (let k = 0; k < 3; k++) { await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(400); } i = await info(p);
-ok('dopo BREAK e GO HOME il giro torna a COVER', i.ordine === 0 && i.testo === 'COVER', JSON.stringify(i));
+ok('altro clic: torna COVER', i.ordine === 0 && i.testo === 'COVER');
 for (let k = 0; k < 2; k++) { await (tocco ? p.click('#t-ordini') : p.keyboard.press('KeyT')); await p.waitForTimeout(200); } await p.waitForTimeout(300);   // FORM UP per la foto
 // i gregari in vista: la camera dietro il giocatore, FORM UP stretti sulle ali
 await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 1e9; });
@@ -116,11 +113,11 @@ await p.context().close();
 
 // ---- capitolo II: un gregario; capitolo III: nessuno e il pulsante sparisce ----
 p = await apri(W, H, tocco, 'p51', 'sharpshooter'); await p.waitForTimeout(800); i = await info(p);
-ok('capitolo II: 2 gregari, pulsante visibile (17/12)', i.n === 2 && i.vivi === 2 && !i.nascosto, JSON.stringify(i));
+ok('capitolo II: 1 gregario, pulsante visibile', i.n === 1 && i.vivi === 1 && !i.nascosto, JSON.stringify(i));
 await p.screenshot({ path: `${OUT}/${nome}-capitolo2.png` });
 await p.context().close();
 p = await apri(W, H, tocco, 'p51', 'op3m1'); await p.waitForTimeout(800); i = await info(p);
-ok('capitolo III: 1 gregario, pulsante visibile (17/12)', i.n === 1 && !i.nascosto, JSON.stringify(i));
+ok('capitolo III: nessun gregario, il pulsante non c\'è', i.n === 0 && i.nascosto, JSON.stringify(i));
 await p.context().close();
 // il Dogfight veloce: niente gregari
 {

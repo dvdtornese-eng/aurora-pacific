@@ -5,7 +5,7 @@
 // NEW PILOT: dopo il trailer il foglio si offre da solo. Foto in $FOTO (o /tmp/scuola/<nome>). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [nome = 'pc', W = '1280', H = '720', tocco = ''] = process.argv.slice(2);
@@ -59,7 +59,6 @@ const dump = () => p.evaluate(() => JSON.stringify(Object.keys(localStorage).fil
 await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0`);
 await attendi(() => window.__volo && !document.getElementById('vai').disabled);
 await attendi(() => window.__volo.carriera().voli === 12);
-await attendi(() => !document.body.classList.contains('apertura'));   // (16/12) il caricamento con barra esce piano: il menu si vede solo dopo
 await p.waitForTimeout(2500);
 const disco0 = await dump(); const post0 = posts.length;
 ok('menu: pulsante FLIGHT SCHOOL', await p.evaluate(() => /FLIGHT SCHOOL/i.test(document.getElementById('b-scuola')?.textContent || '')));
@@ -90,7 +89,7 @@ ok('sessione: parte (un solo volo)', await p.evaluate(() => window.__volo.partit
 await attendi(() => !document.getElementById('scuola-segno').hidden, null, 40000);
 ok('il titolo del passo 1 è a schermo', (await p.textContent('#scuola-segno .ss-titolo')) === 'TURN LEFT');
 const passi = await p.evaluate(() => window.__volo.partita().scuola.lez.passi.length);
-const PASSI = (process.env.PASSI || '0,1,2,3,4,5,6,7,8,9,10').split(',').map(Number);
+const PASSI = (process.env.PASSI || '0,1,2,3,4,5,6,7,8,9,10,13,14,16,17,18,19,20,21,22').split(',').map(Number);
 for (const k of PASSI) {
   await p.evaluate(k => {
     const s = window.__volo.partita(), S = s.scuola;
@@ -109,13 +108,13 @@ for (const k of PASSI) {
   ok(`passo ${k + 1}: testo della radio senza segnaposto`, !/[{}]/.test(t));
 }
 // il verde: il passo della velocità, con l'aereo già veloce
-await p.evaluate(() => { const s = window.__volo.partita(), S = s.scuola; S.p = S.lez.passi.findIndex(x => x.titolo === 'SPEED UP'); S.a = 0; S.b = 0; s.vel = s.P.velTurbo * 0.8; });
+await p.evaluate(() => { const s = window.__volo.partita(), S = s.scuola; S.p = 4; S.a = 0; S.b = 0; s.vel = s.P.velTurbo * 0.8; });
 await attendi(() => document.querySelector('#scuola-segno .ss-titolo').textContent === 'SPEED UP', null, 60000);
 await p.evaluate(() => { const s = window.__volo.partita(); s.vel = s.P.velTurbo * 0.87; });   // quasi: il passo non finisce, ma il segno non è ancora verde
 await p.waitForTimeout(600);
 await p.waitForTimeout(300);
 const rossoPrima = (await pixel(await p.screenshot())).r;
-await p.evaluate(() => { const Z = window.__volo.partita().scuola; const L = Z.lez.passi[Z.p]; L.fatto = () => false; L.segni = () => [{ t: 'su', ok: true }, { t: 'tasto', k: 'boost', ok: true }]; });   // il segno dice «fatto»: deve diventare verde (la regola degli ok sta in prova-scuola.mjs)
+await p.evaluate(() => { const L = window.__volo.partita().scuola.lez.passi[4]; L.fatto = () => false; L.segni = () => [{ t: 'su', ok: true }, { t: 'tasto', k: 'boost', ok: true }]; });   // il segno dice «fatto»: deve diventare verde (la regola degli ok sta in prova-scuola.mjs)
 await p.waitForTimeout(2500);
 const bufV = await p.screenshot({ path: `${out}/5-verde.png` }); const pv = await pixel(bufV);
 ok('il segno diventa verde quando si fa la cosa (velocità alta)', pv.v > 120, `verde ${pv.v} px, rosso prima ${rossoPrima} px`);

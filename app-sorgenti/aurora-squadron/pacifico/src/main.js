@@ -42,7 +42,6 @@ import { MISSIONE, righeMissione, punteggioSurv } from './sim/missioni.js';
 import { NOMI_ORDINE } from './sim/gregari.js';
 import { creaAggancio } from './aggancio.js';
 import { LEZIONE, lezioneDopo, segniScuola } from './sim/scuola.js';
-import { segniOrdini } from './sim/gregari.js';
 import { opzioniHangar, diverse } from './hangar.js';
 import { impostaGrado } from './grafica/pilota-vivo.js';
 import { segnaLezione, segnaVista, scuolaVista, alaGuadagnate, azzeraProvaScuola, frase } from './scuola.js';
@@ -1059,8 +1058,6 @@ let segnoPrima = null, segnoLampoFino = -1, segnoHtml = '', segnoChiuso = false;
 function aggiornaSegni(p) {
   const el = $('scuola-segno');
   let g = p && p.scuola ? segniScuola(p) : null;
-  // (18/12) fuori dalla scuola i segni 3D ci sono solo per gli ordini ai gregari (niente HTML: titolo e tasti restano nascosti)
-  if (!g && p && !p.scuola && p.gregariVivi) { const o = segniOrdini(p); if (o) { if (!el.hidden) el.hidden = true; segnoPrima = null; segnoChiuso = false; segnoLampoFino = -1; scena.segniScuola(o, false); return; } }
   if (!g) { if (!el.hidden) el.hidden = true; scena.segniScuola(null); segnoPrima = null; segnoChiuso = false; segnoLampoFino = -1; return; }
   if (segnoChiuso) return;
   const finito = p.finitoAl >= 0;
