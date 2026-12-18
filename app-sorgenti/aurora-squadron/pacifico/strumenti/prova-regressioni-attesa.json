@@ -25,9 +25,6 @@
   "scie alte: solo se grande > 1 (bombardieri), non per ogni aereo",
   "condensa delle ali dei caccia: da 5 g",
   "blocco 16: scie alte solo ai bombardieri (errore nel controllo)",
-  "telefono in piedi: tre quadranti a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px)",
-  "telefono in piedi: la minimappa sale sopra i quadranti",
-  "avviso «ruota il telefono» in alto, non sopra gli strumenti",
   "gregari: mai a meno di 12 m dal giocatore né fra loro (4 voli simulati da 90 s)",
   "scuola: il passo «WINGMEN ATTACK» non è già finito appena si entra (con 2 abbattimenti dei passi prima)",
   "computer col mouse: senza requestPointerLock il volo non aspetta il clic (conClic)"

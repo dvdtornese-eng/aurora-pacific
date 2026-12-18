@@ -106,6 +106,16 @@ for (const k of PASSI) {
   const px = await pixel(buf);
   ok(`passo ${k + 1} «${titolo}»: segni a schermo (rosso ${px.r} px)`, px.r + px.v > 120, `radio: ${t.slice(0, 60)}`);
   ok(`passo ${k + 1}: testo della radio senza segnaposto`, !/[{}]/.test(t));
+  // (18/12, collaudo: «su iPhone di lato i cartelli della scuola coprono l'aereo e la chat»): col telefono girato il cartello è una targhetta in alto
+  // al centro (sotto il 22% dell'altezza: l'aereo sta più in basso) e non tocca la chat della radio né i pulsanti dell'HUD
+  if (+H <= 500 && +W > +H) {
+    const g = await p.evaluate(() => {
+      const r = id => { const e = document.querySelector(id); if (!e || e.hidden) return null; const q = e.getBoundingClientRect(); return q.width ? [q.left, q.top, q.right, q.bottom] : null; };
+      const sg = r('#scuola-segno'), tocca = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      return { sg, alto: innerHeight, copre: ['#radio', '#visuale', '#musica', '#pausa', '#h-tempo', '#armi', '#carico'].filter(id => tocca(sg, r(id))) };
+    });
+    ok(`passo ${k + 1}: il cartello sta in alto (sotto il 22% dell'altezza) e non copre chat né pulsanti`, !!g.sg && g.sg[3] <= g.alto * 0.22 && !g.copre.length, `cartello ${JSON.stringify(g.sg)} copre ${g.copre.join(',') || '-'}`);
+  }
 }
 // il verde: il passo della velocità, con l'aereo già veloce
 await p.evaluate(() => { const s = window.__volo.partita(), S = s.scuola; S.p = 4; S.a = 0; S.b = 0; s.vel = s.P.velTurbo * 0.8; });

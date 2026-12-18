@@ -129,7 +129,7 @@ for (const m of motori) {
     // elementi dell'HUD fra loro e con i pulsanti (le scritte non si devono coprire)
     const hud = await p.evaluate(() => {
       const rt = document.getElementById('rtb'); if (rt) { rt.firstChild.textContent = 'OUT OF AMMO'; rt.lastChild.textContent = 'LAND AT BASE TO REARM AND REFUEL · 12.3 KM'; rt.hidden = false; }   // (18/12) il cartello del rientro, acceso a mano: non deve coprire nulla
-      const ids = ['riga-zeri', 'armi', 'carico', 'carburante', 'radio', 'pausa', 'visuale', 'musica', 'salute', 'rtb', 'ready', 'cartello'];
+      const ids = ['riga-zeri', 'armi', 'carico', 'carburante', 'radio', 'pausa', 'visuale', 'musica', 'salute', 'rtb', 'ready', 'cartello', 'ruota'];
       const v = [];
       for (const e of document.querySelectorAll(ids.map(i => '#' + i).join(',') + ', .tasto')) {
         if (e.hidden || e.closest('[hidden]')) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.3) continue;

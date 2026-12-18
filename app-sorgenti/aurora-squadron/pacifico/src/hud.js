@@ -270,9 +270,15 @@ export function creaHud(canvas, scena) {
 
   // la minimappa in basso a sinistra (vedi disegna): grande uguale sul telefono, un po' più grande sugli schermi grandi.
   // r = raggio, (mx, my) = centro, in px
+  // (18/12) telefono IN PIEDI: i tre quadranti stanno in fila a sinistra di BOOST (raggio QV, il primo a 14 px dal bordo: 3 × 2 × QV + margini ≤ 190 px,
+  // BOOST comincia a ~200 px) e la minimappa sale sopra di loro; prima i quadranti stavano al centro, sotto la minimappa e dietro BOOST e FIRE
+  const QV = 27;
+  const verticale = (w, h) => telefono && h > w && Math.min(w, h) < 500;
+  const passoQV = 2 * QV + 4;
   function posMappa(w, h) {
     const piccolo = Math.min(w, h) < 500;
     const r = piccolo ? 64 : Math.round(Math.min(124, Math.max(100, Math.min(w, h) * 0.14)));
+    if (verticale(w, h)) return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - QV * 2 - 12 - 8 - r };
     return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - r - 4 - (piccolo ? 12 : 18) };
   }
   // (12/12, piano W3) la chat della radio (#radio in stile.css, righe da radio.js): a sinistra, appoggiata sopra la
@@ -1022,10 +1028,17 @@ export function creaHud(canvas, scena) {
     const { r, mx, my } = posMappa(w, h);
     mappa(s, mx, my, r, F);
     // gli strumenti in basso al centro
-    const q = piccolo ? 34 : 46, gap = q * 2 + (piccolo ? 12 : 18), by = h - q - (piccolo ? 12 : 18);
-    velocita(w / 2 - gap, by, q, s.vel * 3.6);
-    bussola(w / 2, by, q, prua);
-    altimetro(w / 2 + gap, by, q, quota);
+    if (verticale(w, h)) {   // (18/12) in piedi: in fila a sinistra di BOOST (a destra per i mancini), mai dietro i pulsanti
+      const by = h - QV - 12, x0 = mancino ? w - 14 - QV - 2 * passoQV : 14 + QV;
+      velocita(x0, by, QV, s.vel * 3.6);
+      bussola(x0 + passoQV, by, QV, prua);
+      altimetro(x0 + 2 * passoQV, by, QV, quota);
+    } else {
+      const q = piccolo ? 34 : 46, gap = q * 2 + (piccolo ? 12 : 18), by = h - q - (piccolo ? 12 : 18);
+      velocita(w / 2 - gap, by, q, s.vel * 3.6);
+      bussola(w / 2, by, q, prua);
+      altimetro(w / 2 + gap, by, q, quota);
+    }
     // il collimatore per ultimo: sopra a tutto
     collimatore(s, cloche);
   }

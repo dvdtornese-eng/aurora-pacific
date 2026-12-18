@@ -935,7 +935,7 @@ body.epilogo #hud,body.epilogo #pulsanti,body.epilogo #stick{opacity:0;transitio
   .radar .punto{font-size:max(9px,calc(var(--u) * .62))}
   .versione{left:max(calc(var(--u) * 2.4),env(safe-area-inset-left))}
 }
-#ruota{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
+#ruota{position:fixed;left:50%;top:calc(max(env(safe-area-inset-top),0px) + 148px);transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
   border-radius:20px;padding:8px 14px;font-size:12px;pointer-events:none;white-space:nowrap}
 
 /* ---- (15/12, N6 del piano; prima 12/12 W2 e 6/12 pom.) l'aereo con cui parte FLY, sopra il via, in ogni modalità: una
@@ -1388,3 +1388,14 @@ body.taglio #taglio{opacity:1}
 #rtb b{display:block;font-size:15px;color:#ff6b57;letter-spacing:.16em}
 #rtb.riserva b{color:#ffd24a}
 #rtb span{display:block;color:#bff0cf}
+
+/* (18/12) telefono di lato (poca altezza): il cartello della scuola è una targhetta piccola in alto al centro, non copre l'aereo né la chat
+   della radio in basso a sinistra; le frecce 3D stanno nei punti liberi (scuola-segni.js, aspetto largo) */
+@media (orientation:landscape) and (max-height:500px){
+  #scuola-segno{top:calc(max(env(safe-area-inset-top),0px) + 4px);width:min(44vw,360px);gap:3px}
+  .ss-n{font-size:9px}
+  .ss-titolo{font-size:clamp(15px,4.4vh,20px)}
+  .ss-tasti{gap:5px}
+  .ss-tasti span{padding:3px 9px 2px;font-size:clamp(10px,3.2vh,13px);border-width:1.5px}
+  .ss-barra{height:5px;width:min(60%,220px)}
+}

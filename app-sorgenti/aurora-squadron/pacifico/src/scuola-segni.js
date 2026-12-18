@@ -52,7 +52,8 @@ export function creaSegni(renderer) {
   function aggiorna(dati, proietta, w, h, tempo, dt, fatto) {
     cam.aspect = w / h; cam.updateProjectionMatrix();
     const mezzaH = D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), mezzaW = mezzaH * cam.aspect;
-    const grande = Math.min(mezzaH * 0.34, mezzaW * 0.34);   // un po' più di un terzo dell'altezza, anche in verticale
+    const largo = cam.aspect > 1.6;   // (18/12) telefono di lato: frecce più piccole e nei punti liberi (non sulla chat in basso a sinistra, né sugli strumenti)
+    const grande = Math.min(mezzaH * (largo ? 0.2 : 0.34), mezzaW * 0.34);   // un po' più di un terzo dell'altezza, anche in verticale
     for (const m of [...frecce, ...anelli, ...anelli2, ...punte]) m.visible = false;
     if (!dati) return;
     let fi = 0, ai = 0;
@@ -65,7 +66,7 @@ export function creaSegni(renderer) {
         // sta verso il bordo dalla parte che dice, e «spinge» piano in quella direzione
         const spinta = ok ? 0 : Math.sin(tempo * 6) * 0.18 * grande;
         const px = dir[0] * (mezzaW * 0.62 - grande * 0.4) + dir[0] * spinta;
-        const py = (dir[1] === 0 ? mezzaH * 0.14 : 0) + dir[1] * (mezzaH * (dir[1] > 0 ? 0.52 : 0.55) - grande * 0.3) + dir[1] * spinta;
+        const py = (dir[1] === 0 ? mezzaH * (largo ? 0.3 : 0.14) : 0) + dir[1] * (mezzaH * (largo ? (dir[1] > 0 ? 0.42 : 0.3) : (dir[1] > 0 ? 0.52 : 0.55)) - grande * 0.3) + dir[1] * spinta;
         m.position.set(px, py, -D); m.rotation.set(0.25 * Math.sin(tempo * 1.7), 0.5 * Math.sin(tempo * 1.3), ROT[g.t]);
         m.scale.setScalar(grande * 0.9 * (ok ? 1.12 : pulsa));
         colora(m, ok, dt, fatto);

@@ -374,5 +374,20 @@ try {
   ok('computer col mouse: senza requestPointerLock il volo non aspetta il clic (conClic)', !!m && /requestPointerLock/.test(m[1]), m ? 'conClic non guarda requestPointerLock' : 'conClic non trovato');
 } catch (e) { ok('blocco 19: CLICK TO FLY senza blocco del puntatore' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 20. HUD IN PIEDI SU iPHONE (18/12, collaudo: «troppo stipato»): i tre quadranti stanno in fila a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px, BOOST comincia
+//     a ~200 px), la minimappa sale sopra di loro (e la chat con lei), l'avviso «ruota il telefono» è in alto e non sopra gli strumenti. Prova nel browser: prova-dispositivi.
+try {
+  const hud = leggi('src/hud.js'), css = leggi('src/stile.css');
+  const q = /const QV = (\d+)/.exec(hud);
+  ok('telefono in piedi: tre quadranti in fila a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px)', !!q && 14 + 6 * +q[1] + 2 * 4 <= 190, q ? `QV ${q[1]}` : 'QV non trovato');
+  ok('telefono in piedi: i quadranti non stanno più al centro sotto la minimappa', /if \(verticale\(w, h\)\) \{[^}]*velocita\(x0, by, QV/.test(hud));
+} catch (e) { ok('blocco 20: HUD in piedi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+// 21. SCUOLA DI LATO SU iPHONE (18/12): targhetta piccola in alto e frecce 3D più piccole nei punti liberi; il controllo vero è in prova-scuola-browser (844x390).
+try {
+  const css = leggi('src/stile.css'), sg = leggi('src/scuola-segni.js');
+  ok('scuola di lato: cartello piccolo in alto al centro', /max-height:500px\)\{\s*#scuola-segno\{top:calc\([^}]*\+ 4px\);width:min\(44vw,360px\)/.test(css));
+  ok('scuola di lato: frecce 3D più piccole e nei punti liberi', /const largo = cam\.aspect > 1\.6;/.test(sg) && /mezzaH \* \(largo \? 0\.2/.test(sg));
+} catch (e) { ok('blocco 21: scuola di lato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
