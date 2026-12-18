@@ -8,7 +8,7 @@
 //   node strumenti/semaforo.mjs cancello --da REV --a REV   quello che gira nel workflow prima di pubblicare: luce + verifica
 //   node strumenti/semaforo.mjs --prova                     prova di sé stesso (nella build)
 // Il lucchetto è il file SEMAFORO-LUCCHETTO.json su main: git rifiuta il secondo push, quindi due thread non lo prendono insieme.
-import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+import os from 'node:os'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const PAC = path.resolve(import.meta.dirname, '..');                    // la cartella del gioco (pacifico/)
 const REPO = path.resolve(PAC, '../../..');                              // la radice del repo
 
@@ -20,7 +20,7 @@ const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i >= 0 
 const git = (a, o = {}) => execFileSync('git', a, { cwd: o.cwd || REPO, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_AUTHOR_NAME: 'semaforo', GIT_AUTHOR_EMAIL: 'semaforo@invalid', GIT_COMMITTER_NAME: 'semaforo', GIT_COMMITTER_EMAIL: 'semaforo@invalid' } }).toString();
 const prova = (a, o) => { try { return git(a, o); } catch { return null; } };
 const dormi = ms => new Promise(r => setTimeout(r, ms));
-const chiSono = () => arg('--chi') || process.env.SEMAFORO_CHI || `${prova(['config', 'user.name']) || 'agente'}`.trim() + '@' + process.env.HOSTNAME;
+const chiSono = () => arg('--chi') || process.env.SEMAFORO_CHI || `${prova(['config', 'user.name']) || 'agente'}`.trim() + '@' + (process.env.HOSTNAME || os.hostname());
 
 // ---- le regole dei commit (valgono per i commit NUOVI del tratto, mai per la storia vecchia) ----
 const ESENTI = /^(Revert|Ripristino|Merge)\b/i;                                  // tornare indietro o unire non è una modifica nuova
