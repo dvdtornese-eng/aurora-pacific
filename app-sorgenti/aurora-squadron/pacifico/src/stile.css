@@ -749,6 +749,11 @@ body.epilogo #hud,body.epilogo #pulsanti,body.epilogo #stick{opacity:0;transitio
 .tm-nome.sx{right:calc(50% + 38px);text-align:right}
 .tm-nome b{font:700 12px/1.15 var(--testo);letter-spacing:.06em;color:var(--crema)}
 .tm-nome i{font:700 9px/1 var(--testo);font-style:normal;letter-spacing:.12em;color:var(--cielo)}
+/* (18/12) il nome della tappa resta dentro la carta in ogni lingua: al più metà carta meno il tondo (un nome lungo a metà strada usciva dal bordo),
+   e una parola lunga (tedesco, finlandese…) va a capo invece di essere tagliata. Prova: prova-lingua-layout (campagna, iPhone in piedi) */
+.mappa-c{container-type:inline-size}
+.tm-nome b{overflow-wrap:anywhere;hyphens:auto}
+@supports (width:1cqw){.tm-nome{max-width:min(230px,calc(50cqw - 44px))}}
 .tappa-m.fatta .tm-nome i{color:#8fd19e}
 .tappa-m.qui .tm-nome i{color:var(--ambra)}
 .tappa-m.chiusa .tm-nome{opacity:.72}

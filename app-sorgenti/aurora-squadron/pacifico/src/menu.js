@@ -38,6 +38,7 @@ import { CARICHI, NASTRI, PILOTI } from './sim/armi.js';
 import { leggiHangar, scriviHangar } from './hangar.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
 import { giapponese, veste } from './lato.js';
+import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
 
 const $ = id => document.getElementById(id);
 
@@ -320,7 +321,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       ['FIRE RATE', fuocoMax, 20, () => `${Math.round(fuocoMin)}–${Math.round(fuocoMax)}/s`],
     ]);
     const soglie = POTENZIAMENTI.slice(1).map(p => p.da);
-    $('hangar-nota').textContent = `.50 cal guns, ${REGOLE.velColpo} m/s. Guns upgrade at ${soglie.join(' and ')} victories in a flight.`;
+    $('hangar-nota').textContent = `.50 cal guns, ${REGOLE.velColpo} m/s. Guns upgrade at ${soglie.join(tx(' and '))} victories in a flight.`;
     // (6/12) il prossimo aereo coi punti veri della carriera (anche nella build di prova: la barra dice quanto manca)
     const dopo = CATALOGO.find(a => a.tipo === 'punti' && c.punti < a.punti);
     const da = Math.max(0, ...CATALOGO.filter(a => a.tipo !== 'premium' && a.punti <= c.punti).map(a => a.punti));
@@ -529,7 +530,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     if (modo() === 'pausa' && a.id === mio) nota = `${nota} You are in the middle of a flight: this plane takes off with your next one.`.trim();
     const stato = $('g-stato');
     stato.className = `g-stato ${classe}`; stato.innerHTML = etichetta;
-    $('g-testo').textContent = `${a.testo}${nota ? ` ${nota}` : ''}`;
+    $('g-testo').textContent = `${tx(a.testo)}${nota ? ` ${tx(nota)}` : ''}`;
     barre($('g-dati'), prestazioni(a.id).filter(r => BARRE_GARAGE.includes(r[0])));
     // il pulsante grande cambia con la strada da cui si è entrati
     const via = $('g-via'), pausa = modo() === 'pausa';
@@ -634,14 +635,14 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const i = gradoDi(c.vittorie), g = GRADI[i], dopo = GRADI[i + 1];
     grado(i);   // (16/12) la toppa sul giubbotto del pilota in cabina
     $('p-ins').innerHTML = insegna(g);
-    $('p-grado').textContent = c.pilota.nominativo ? `${g.nome} · ${c.pilota.nominativo}` : g.nome;
+    $('p-grado').textContent = c.pilota.nominativo ? `${tx(g.nome)} · ${c.pilota.nominativo}` : g.nome;
     $('p-sotto').textContent = c.voli
       ? `${c.vittorie >= ASSO ? 'ACE · ' : ''}${c.voli} flight${c.voli === 1 ? '' : 's'} · ★ ${stelleTotali(c)}/${STELLE_MAX}`
       : 'No flights yet';
     $('p-vittorie').textContent = c.vittorie;
     $('p-punti').textContent = mille(c.punti);
     $('p-barra').style.width = dopo ? `${Math.round((c.vittorie - g.da) / (dopo.da - g.da) * 100)}%` : '100%';
-    $('p-prossimo').textContent = dopo ? `${minuscolo(dopo.nome)} at ${dopo.da} victories` : 'Highest rank reached';
+    $('p-prossimo').textContent = dopo ? `${minuscolo(tx(dopo.nome))} at ${dopo.da} victories` : 'Highest rank reached';
     // (15/12, N1) il pilota di prova: nella scheda si vede subito che nulla di questo è la carriera vera
     if (inProva()) {
       $('p-grado').textContent = 'TEST PILOT';
@@ -689,7 +690,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     $('pilota-foglio').innerHTML = `${rigaNuovoPilota(modo() === 'menu')}
       <div class="p-testa"><span class="grado-ins grande">${insegna(g)}</span>
         <div><b>${g.nome}${c.vittorie >= ASSO ? ' <em>ACE</em>' : ''}</b>
-          <small>${chi ? `${chi} · ` : ''}${dopo ? `${minuscolo(dopo.nome)} at ${dopo.da} victories: ${mancano} to go` : 'Highest rank reached'}</small>
+          <small>${chi ? `${chi} · ` : ''}${dopo ? `${minuscolo(tx(dopo.nome))} at ${dopo.da} victories: ${mancano} to go` : 'Highest rank reached'}</small>
           <span class="avanza"><i data-v="${(quota / 100).toFixed(3)}"></i></span></div></div>
       <div data-scheda="libretto" data-titolo="RECORD">
         <dl class="p-numeri">
@@ -843,7 +844,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   riempi.sopravvivenza = () => {
     const S = leggi().sopravvivenza;
     $('sopravvivenza-foglio').innerHTML = `<div class="scuola surv">
-      <p class="scuola-testo">${SOPRAVVIVENZA.testo} You have ${SURV.vite} lives: being shot down or crashing costs one. The run ends when they are gone or when our carrier is sunk. Waves grow bigger every time; from wave 6 the enemy flies at the Hard level and enemy ships join in. After each wave you have 45 seconds: land on the carrier and rearm for a bonus, or the deck crew rearms you.</p>
+      <p class="scuola-testo">${tx(SOPRAVVIVENZA.testo)} ${tx(`You have ${SURV.vite} lives: being shot down or crashing costs one. The run ends when they are gone or when our carrier is sunk. Waves grow bigger every time; from wave 6 the enemy flies at the Hard level and enemy ships join in.`)} ${tx('After each wave you have 45 seconds: land on the carrier and rearm for a bonus, or the deck crew rearms you.')}</p>
       <dl class="p-numeri">
         <div><dt>RECORD</dt><dd>${mille(S.record)}</dd></div>
         <div><dt>BEST WAVE</dt><dd>${S.onda}</dd></div>
@@ -897,7 +898,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       const file = new File([testo], nomeFile, { type: 'application/json' });
       // sul telefono (iPhone, anche dalla schermata Home) la finestra Condividi salva il file in File o lo manda altrove
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Aurora Squadron pilot record' }); esito.textContent = 'Record ready: keep the file somewhere safe.'; return; }
+        try { await navigator.share({ files: [file], title: tx('Aurora Squadron pilot record') }); esito.textContent = 'Record ready: keep the file somewhere safe.'; return; }
         catch (e) { if (e?.name === 'AbortError') return; }
       }
       const url = URL.createObjectURL(file), a = document.createElement('a');
@@ -1028,14 +1029,14 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const voce = (gruppo, x, scelto, extra = '') => {
       // (16/12, carriera) ciò che si sblocca con gradi e medaglie: chiuso finché non si è arrivati (carriera.js, sbloccato)
       const sb = sbloccato(car, gruppo === 'aria' || gruppo === 'attacco' ? 'carico' : gruppo, x.id);
-      const nota = !sb.aperto ? `<i class="c-blocco">${LUCCHETTO} LOCKED · ${sb.motivo.toUpperCase()}</i>` : sb.prova ? `<i class="c-blocco prova">OPEN FOR TESTING · ${sb.motivo.toUpperCase()}</i>` : '';
+      const nota = !sb.aperto ? `<i class="c-blocco">${LUCCHETTO} LOCKED · ${tx(sb.motivo).toUpperCase()}</i>` : sb.prova ? `<i class="c-blocco prova">OPEN FOR TESTING · ${tx(sb.motivo).toUpperCase()}</i>` : '';
       return `<button type="button" class="c-voce${scelto ? ' scelta' : ''}${sb.aperto ? '' : ' chiusa'}" data-gruppo="${gruppo}" data-id="${x.id}" aria-pressed="${scelto}"${scelto ? ' data-base' : ''}${sb.aperto ? '' : ' disabled'}>
         <b>${x.nome}</b><small>${x.testo}</small>${extra}${nota}</button>`;
     };
-    const pezzi = c => [c.b && `${c.b} BOMB${c.b > 1 ? 'S' : ''}`, c.g && `${c.g} CLUSTER`, c.r && `${c.r} ROCKETS`].filter(Boolean).join(' · ') || 'GUNS ONLY';
+    const pezzi = c => [c.b && tx(`${c.b} BOMB${c.b > 1 ? 'S' : ''}`), c.g && tx(`${c.g} CLUSTER`), c.r && tx(`${c.r} ROCKETS`)].filter(Boolean).join(' · ') || tx('GUNS ONLY');
     const gruppo = (chiave, titolo) => `<div class="c-gruppo${fam === chiave ? ' prossimo' : ''}">
         <h3>${titolo}${fam === chiave ? ' <small class="c-prossimo">NEXT FLIGHT</small>' : ''}</h3>
-        <div class="c-voci">${CARICHI[chiave].map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED` : ''}</i>`)).join('')}</div>
+        <div class="c-voci">${CARICHI[chiave].map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${tx(`${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED`)}` : ''}</i>`)).join('')}</div>
       </div>`;
     const gruppi = [['aria', 'DOGFIGHT &amp; AIR MISSIONS'], ['attacco', 'OPEN BATTLE &amp; STRIKE MISSIONS']];
     if (fam === 'attacco') gruppi.reverse();
@@ -1107,7 +1108,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <div><dt>PLANE</dt><dd><button type="button" class="m-aereo" id="m-aereo" aria-label="Change plane: now ${AEREO[aereoScelto(c)].nome}">${AEREO[aereoScelto(c)].nome}<span>CHANGE</span></button></dd></div>
         <div><dt>BEST</dt><dd>${r?.tempo ? tempoMissione(r.tempo) : '—'}${r?.volte ? ` · ${r.volte} ${r.volte === 1 ? 'try' : 'tries'}` : ''}</dd></div>
       </dl>
-      ${a.prova ? `<p class="nota">Open for testing. In the full game: ${a.motivo.charAt(0).toLowerCase() + a.motivo.slice(1)}.</p>` : !a.aperto ? `<p class="nota">Locked: ${a.motivo}.</p>` : ''}
+      ${a.prova ? `<p class="nota">Open for testing. In the full game: ${tx(a.motivo).charAt(0).toLowerCase() + tx(a.motivo).slice(1)}.</p>` : !a.aperto ? `<p class="nota">Locked: ${a.motivo}.</p>` : ''}
       <div class="scelte">
         <button type="button" class="m-btn" data-ico="campagna" id="m-indietro">CAMPAIGN</button>
         <button type="button" class="m-btn vola" data-ico="elica" id="m-vola"${puoi ? ' data-base' : ' disabled'}>FLY MISSION</button>

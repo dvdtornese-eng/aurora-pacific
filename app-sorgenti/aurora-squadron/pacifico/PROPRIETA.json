@@ -116,7 +116,7 @@
     "src/font/**",
     "public/**",
     "@/app-sorgenti/aurora-squadron/src/font/**",
-    "strumenti/{controlla-lingua,crea-font-giapponese,crea-icone,scatti,raddrizza-scritte}.*",
+    "strumenti/{controlla-lingua,lingua-misura,crea-font-giapponese,crea-icone,scatti,raddrizza-scritte}.*",
     "strumenti/prova-{campagna,carriera,lati-carriera,lingua,hangar,comandi,nuovo-pilota,filmati,finale-campagna,menu,lato,fazioni,radio-voce,gregari-browser,scuola}*"
    ]
   ],

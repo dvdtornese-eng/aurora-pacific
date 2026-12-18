@@ -9,6 +9,7 @@
 // stile dei testi ufficiali e non riportano fatti, nomi o date di persone reali.
 
 import { MISSIONI } from './sim/missioni.js';
+import { t as tx, LINGUA } from './lingua.js';   // (18/12) il diario di guerra si scrive nella lingua scelta
 
 const somma = a => a.reduce((x, y) => x + y, 0);
 const stelleDi = (c, id) => (c.missioni[id] ? c.missioni[id].stelle : [0, 0, 0]);
@@ -203,18 +204,21 @@ export const DIARIO_MAX = 60;
 const CHIUSURE_BUONE = ['Coffee, a cigarette, and the ground crew counting holes in the wings.', 'The crews cheered us in. Tomorrow we go again.', 'Wrote this by the lamp in the ready room. Hands still shaking a little.', 'Chow was cold, but nobody complained.'];
 const CHIUSURE_CATTIVE = ['Nobody said much on the way back.', 'We will do better. We have to.', 'Spent the evening going over every turn in my head.', 'The briefing officer was kind about it. That made it worse.'];
 const MESI = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-export function dataDiario(d) { const [y, m, g] = d.split('-').map(Number); return `${g} ${MESI[m - 1] || ''} ${y}`; }
+export function dataDiario(d) { const [y, m, g] = d.split('-').map(Number); return `${g} ${tx(MESI[m - 1] || '')} ${y}`; }   // (18/12) il mese nella lingua scelta
 export function paginaDiario(e) {
+  // in minuscolo dentro la frase; in tedesco i nomi vanno con la maiuscola («Konvoi-Angriff»), quindi lì si porta solo ogni parola a «Titolo»
+  const minuscolo = x => LINGUA === 'de' ? x.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : x.toLowerCase();
   const m = e.k === 'm' ? MISSIONI.find(x => x.id === e.m) : null;
   const titolo = m ? m.nome : e.k === 'd' ? 'DOGFIGHT' : 'OPEN BATTLE';
   const s = [];
-  s.push(m ? `Orders: ${m.nome.toLowerCase()}, ${m.zona.luogo.toLowerCase()}.` : e.k === 'd' ? 'Free fight over the lagoon.' : 'Patrol over the whole theatre.');
-  s.push(e.a ? `${e.a} enem${e.a === 1 ? 'y' : 'ies'} shot down.` : 'No kills.');
-  if (e.t) s.push(`${e.t} ground target${e.t === 1 ? '' : 's'} hit.`);
-  if (e.v) s.push(`${e.v} ship${e.v === 1 ? '' : 's'} sunk.`);
-  if (e.p) s.push(`Lost ${e.p} ${e.p === 1 ? 'wingman' : 'wingmen'}: God rest ${e.p === 1 ? 'him' : 'them'}.`);
-  else if (e.g) s.push('All my wingmen came home.');
-  if (m) s.push(e.e ? `Mission complete${e.s ? `, ${e.s} of 3 stars` : ''}.` : 'Mission failed.');
-  s.push((e.e || !m ? CHIUSURE_BUONE : CHIUSURE_CATTIVE)[e.i % 4]);
+  // (18/12) ogni frase si traduce da sola (la pagina è un testo unico, il traduttore del DOM non la riconoscerebbe), poi si uniscono
+  s.push(m ? tx(`Orders: ${minuscolo(tx(m.nome))}, ${minuscolo(tx(m.zona.luogo))}.`) : tx(e.k === 'd' ? 'Free fight over the lagoon.' : 'Patrol over the whole theatre.'));
+  s.push(tx(e.a ? `${e.a} ${e.a === 1 ? 'enemy' : 'enemies'} shot down.` : 'No kills.'));
+  if (e.t) s.push(tx(`${e.t} ground ${e.t === 1 ? 'target' : 'targets'} hit.`));
+  if (e.v) s.push(tx(`${e.v} ${e.v === 1 ? 'ship' : 'ships'} sunk.`));
+  if (e.p) s.push(tx(e.p === 1 ? `Lost ${e.p} wingman: God rest him.` : `Lost ${e.p} wingmen: God rest them.`));
+  else if (e.g) s.push(tx('All my wingmen came home.'));
+  if (m) s.push(tx(e.e ? (e.s ? `Mission complete, ${e.s} of 3 stars.` : 'Mission complete.') : 'Mission failed.'));
+  s.push(tx((e.e || !m ? CHIUSURE_BUONE : CHIUSURE_CATTIVE)[e.i % 4]));
   return { titolo, data: dataDiario(e.d), testo: s.join(' '), esito: m ? !!e.e : null };
 }

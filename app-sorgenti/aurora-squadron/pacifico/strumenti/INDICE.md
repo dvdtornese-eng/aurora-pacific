@@ -48,6 +48,8 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-killcam-browser.mjs` — Prova nel browser della kill cam (16/12): abbattimento finto di uno Zero, foto della ripresa, tempo rallentato
 - `prova-lati-carriera.mjs` — Prova delle due carriere (americana e giapponese) sullo stesso profilo (regole 78): salvataggi vecchi, cambio 
 - `prova-lato-browser.mjs` — Prova nel browser dalla parte del giocatore (regole 51): chi pilota A6M o Japanese Fighter ha gregari giappone
+- `prova-lingua-layout.mjs` — Prova dei testi a schermo in TUTTE le lingue (18/12), su iPhone, iPad e Mac: menu, HUD in volo, pausa, epilogo, debriefing; righe fuori schermo, tagliate o sovrapposte; l'inglese è il riferimento. Servono la build in dist/ e Playwright (`LINGUE=it,de FORMATI=iphone VOLO=0 FOTO=/tmp/ll`).
+- `lingua-misura.mjs` — Misura delle righe di testo nel browser (18/12), usata da prova-lingua-layout: FUORI / TAGLIATO / SOVRAPPOSTO, elenco delle pagine del menu, HUD accesa a forza.
 - `prova-lingua-browser.mjs` — Prova della lingua italiana (16/12): apre le schermate del gioco con ?lingua=it nei tre formati, elenca le fra
 - `prova-luce-aria-browser.mjs` — Prova nel browser dei luce nell'aria (16/12): nebbia bassa, arcobaleno, raggi di sole. Foto in $FOTO (di base 
 - `prova-meccanici.mjs` — Prova da riga di comando dei meccanici di terra (16/12): stanno attorno agli aerei, corrono al riparo quando i
@@ -144,7 +146,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `controlla-aerei.mjs` — Aurora Squadron: Pacific 1942 — controlla il registro degli aerei del giocatore (src/aerei/, 12/12 W1) prima d
 - `controlla-buchi.mjs` — Controllo di build: niente buchi negli elenchi.
 - `controlla-conflitti.mjs` — Controllo di build e di push: niente segni di conflitto lasciati nei file e niente numeri doppi nel registro d
-- `controlla-lingua.mjs` — Controllo delle lingue (16/12): elenca le frasi inglesi che NON hanno traduzione nei dizionari src/lingua/{it,
+- `controlla-lingua.mjs` — Controllo delle lingue (16/12, nella build dal 18/12): FERMA la build se una lingua ha frasi senza traduzione o chiavi che mancano, se la lingua non è collegata al gioco, se il font giapponese non ha un carattere dei dizionari ja o se le etichette della mappa non vanno a capo.
 - `controlla-modelli.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli veri (src/modelli, elencati in FLOTTA di grafica/flotta.js
 
 ## crea (4)

@@ -9,6 +9,7 @@
 
 import './stile.css';
 import './stile-40.css';   // (16/12) la veste anni '40, dopo lo stile di base
+import { collegaScelta as collegaLingua, t as tx } from './lingua.js';   // (16/12) la lingua: prima di tutto, così traduce anche l'HTML
 import { nuovaPartita, passo, assi, improntaStato, PASSO, HZ, REGOLE, MANOVRE, TASTO, MODALITA, CARBURANTE, MUNIZIONI, serveBase, baseVicina } from './sim/volo.js';
 import { amica } from './squadre.js';
 import { creaScena, QUALITA } from './scena.js';
@@ -107,7 +108,8 @@ const INTRO = {
   // corto: sul telefono in orizzontale il menu ha poco spazio (il resto lo dicono le opzioni e i comandi qui sotto)
   dogfight: `June 1942, over the Midway lagoon. You start high, at ${metri(ARENA.quota)}: a few Zeros at a time come for you, no bombers, no flak. Shoot down every wave; nobody fires for the first 7 seconds. Fly past the dashed ring on the map and your plane turns back by itself. The red arrow points to the closest Zero, and the red diamond fills in when your aim is right. EVADE (or a double tap on the right) gets you out of their fire for a moment.`,
   // il testo di index.html (OPEN BATTLE, il volo libero di prima) con la quota di partenza vera della simulazione
-  esplora: $('intro').textContent.replace('You start right off their coast,', `You start at ${metri(REGOLE.quotaPartenza)}, right off their coast,`),
+  esplora: $('intro').textContent.replace('You start right off their coast,', `You start at ${metri(REGOLE.quotaPartenza)}, right off their coast,`)
+    .replace(tx('You start right off their coast'), tx(`You start at ${metri(REGOLE.quotaPartenza)}, right off their coast`)),   // (16/12) se l'HTML è già in italiano
 };
 // il menu (4/12): fogli, hangar, libretto del pilota, carte e radar, navigazione con tastiera e gamepad (menu.js).
 // START del gamepad: in volo la pausa, in pausa riprende, nel menu e a fine volo parte; B senza foglio aperto: in pausa
@@ -347,7 +349,7 @@ $('o-generale').addEventListener('input', e => {
 });
 // la camera con cui si vola (4/12): le visuali di scena.js tranne il passaggio, che è una ripresa
 const selVista = $('o-visuale');
-for (const v of scena.viste) if (v !== 'passaggio') selVista.add(new Option(scena.vistaInfo(v).titolo.charAt(0) + scena.vistaInfo(v).titolo.slice(1).toLowerCase(), v));
+for (const v of scena.viste) if (v !== 'passaggio') selVista.add(new Option(tx(scena.vistaInfo(v).titolo).charAt(0) + tx(scena.vistaInfo(v).titolo).slice(1).toLowerCase(), v));
 selVista.addEventListener('change', e => impostaVisuale(e.target.value));
 const strumenti = creaHud($('strumenti'), scena);
 // (16/12) comandi a schermo e vibrazione: mancini, grandezza dei pulsanti, inclinazione del telefono, forza della vibrazione.
@@ -494,7 +496,7 @@ function impostaVisuale(v, avvisa) {
   v = scena.visuale();
   const viste = scena.viste, dopo = viste[(viste.indexOf(v) + 1) % viste.length];
   document.body.classList.toggle('in-cabina', v === 'cabina');
-  $('visuale').setAttribute('aria-label', `Next view: ${scena.vistaInfo(dopo).titolo.toLowerCase()}`);
+  $('visuale').setAttribute('aria-label', `Next view: ${tx(scena.vistaInfo(dopo).titolo).toLowerCase()}`);
   scriviPref({ ...leggiPref(), visuale: v });
   if (v !== 'passaggio') $('o-visuale').value = v;
   if (avvisa) messaggioVista(`VIEW · ${scena.vistaInfo().titolo}`, 1.3);
@@ -577,6 +579,7 @@ function aggiornaIndietro() {
 }
 
 let modo = 'menu';              // 'menu' | 'volo' | 'pausa' | 'fine'
+collegaLingua(() => modo);   // (16/12) la scelta della lingua nelle impostazioni (bloccata in volo e in pausa)
 // in pausa e alla fine si disegnano solo un paio di fotogrammi (all'ingresso, dopo un cambio di misura o il ritorno
 // alla scheda), poi la scena resta ferma: il telefono non scalda per un'immagine immobile
 let ridisegna = 2;
@@ -1334,26 +1337,26 @@ function chiudiVolo() {
   const rapporto = menu.registraVolo(s);
   const fine = { passi: s.finitoAl >= 0 ? s.finitoAl : s.passo, abbattuti: s.abbattuti + (s.abbattutiBattaglia | 0), spari: s.spari, centrati: s.centrati, abbattutoVolte: s.abbattutoVolte, schianti: s.schianti };
   const t = formatoTempo(fine.passi);
-  const perdite = `Shot down ${s.abbattutoVolte} times, crashed ${s.schianti}.`;
+  const perdite = tx(`Shot down ${s.abbattutoVolte} times, crashed ${s.schianti}.`);
   let testo = s.mis && s.mis.def.sopravvivenza
-    ? `Survival over: ${s.mis.completate} wave${s.mis.completate === 1 ? '' : 's'} cleared, ${punteggioSurv(s)} points, in ${t}. ${perdite}${rapporto?.surv?.record ? ' New record!' : ''}`
+    ? `${tx(`Survival over: ${s.mis.completate} wave${s.mis.completate === 1 ? '' : 's'} cleared, ${punteggioSurv(s)} points, in ${t}.`)} ${perdite}${rapporto?.surv?.record ? ` ${tx('New record!')}` : ''}`
     : s.mis
-    ? `${s.esito > 0 ? 'Mission complete' : 'Mission failed'}: ${s.mis.def.nome} in ${t}. ${perdite}`
+    ? `${tx(`${s.esito > 0 ? 'Mission complete' : 'Mission failed'}: ${s.mis.def.nome} in ${t}.`)} ${perdite}`
     : s.arena
-    ? (s.finitoAl >= 0 ? `Arena cleared in ${t}: all ${s.zeriTotali} Zeros down${s.abbattutiGregari ? ` (${s.abbattutiGregari} by your wingmen)` : ''}. ${perdite}` : `${s.abbattuti + (s.abbattutiGregari | 0)} of ${s.zeriTotali} Zeros down in ${t}. ${perdite}`)
+    ? (s.finitoAl >= 0 ? `${tx(`Arena cleared in ${t}: all ${s.zeriTotali} Zeros down${s.abbattutiGregari ? ` (${s.abbattutiGregari} by your wingmen)` : ''}.`)} ${perdite}` : `${tx(`${s.abbattuti + (s.abbattutiGregari | 0)} of ${s.zeriTotali} Zeros down in ${t}.`)} ${perdite}`)
     : s.finitoAl >= 0
-    ? `Mission complete in ${t}: ${s.abbattuti} Zeros down, ${s.distruttiTerra} ground targets destroyed, ${s.distruttaContraerea} flak guns silenced. ${perdite}`
-    : `${s.abbattuti} of ${s.zeriTotali} Zeros and ${s.distruttiTerra} of ${s.terraTotale} ground targets in ${t}. ${perdite}`;
+    ? `${tx(`Mission complete in ${t}: ${s.abbattuti} Zeros down, ${s.distruttiTerra} ground targets destroyed, ${s.distruttaContraerea} flak guns silenced.`)} ${perdite}`
+    : `${tx(`${s.abbattuti} of ${s.zeriTotali} Zeros and ${s.distruttiTerra} of ${s.terraTotale} ground targets in ${t}.`)} ${perdite}`;
   if (giapponese(s.aereo)) testo = veste(testo);   // (51) dalla parte del Giappone i nemici sono americani
   // il volo veloce: i punti presi e le novità della carriera stanno nella stessa riga (le missioni hanno il debriefing)
   if (rapporto && !s.mis) {
     const novita = [
-      rapporto.grado >= 0 && `Promoted to ${GRADI[rapporto.grado].nome}.`,
-      ...rapporto.trofei.map(id => trofeo(id)).filter(Boolean).map(tr => `Trophy: ${tr.nome}.`),
-      ...(rapporto.medaglie || []).map(id => MEDAGLIA[id]).filter(Boolean).map(md => `Medal: ${md.nome}.`),
+      rapporto.grado >= 0 && tx(`Promoted to ${GRADI[rapporto.grado].nome}.`),
+      ...rapporto.trofei.map(id => trofeo(id)).filter(Boolean).map(tr => tx(`Trophy: ${tr.nome}.`)),
+      ...(rapporto.medaglie || []).map(id => MEDAGLIA[id]).filter(Boolean).map(md => tx(`Medal: ${md.nome}.`)),
     ].filter(Boolean);
-    testo += ` +${rapporto.totale.toLocaleString('en-US')} points.${novita.length ? ` ${novita.join(' ')}` : ''}`;
-  } else if (daOspite()) testo += ' Sign in to tornil.it to keep points and trophies.';   // (6/12) senza account non si salva
+    testo += ` ${tx(`+${rapporto.totale.toLocaleString('en-US')} points.`)}${novita.length ? ` ${novita.join(' ')}` : ''}`;
+  } else if (daOspite()) testo += ` ${tx('Sign in to tornil.it to keep points and trophies.')}`;   // (6/12) senza account non si salva
   return { testo, rapporto, fine };
 }
 // il menu di fine volo, con il debriefing se era una missione
@@ -1540,17 +1543,17 @@ function avvistamenti() {
   if (modo !== 'volo' || partita.arena) return;   // nel Dogfight non ci sono flotte né basi da annunciare
   const s = partita, px = s.pos[0], pz = s.pos[2];
   const n = naveVicina(s), d2 = n ? (n.x - px) ** 2 + (n.z - pz) ** 2 : Infinity;
-  const doveNave = n && { x: n.x, y: 20, z: n.z, testo: 'ENEMY FLEET' };
+  const doveNave = n && { x: n.x, y: 20, z: n.z, testo: tx('ENEMY FLEET') };
   if (!flottaVista && d2 < 4500 * 4500) { flottaVista = true; radio.di('flotta', tempo, doveNave); }
   else if (flottaVista && d2 > 8000 * 8000) flottaVista = false;
   if (d2 < 1800 * 1800 && tempo > fuocoVisto) { fuocoVisto = tempo + 60; radio.di('nemicoFlotta', tempo, doveNave); }
   const B = s.terreno.base, db = (B.cx - px) * (B.cx - px) + (B.cz - pz) * (B.cz - pz);
-  const doveBase = { x: B.cx, y: 40, z: B.cz, testo: 'ENEMY AIRFIELD' };
+  const doveBase = { x: B.cx, y: 40, z: B.cz, testo: tx('ENEMY AIRFIELD') };
   if (db < 2000 * 2000 && s.pos[1] > 380 && s.passo > 900) radio.di('flak', tempo, doveBase);
   if (db < 1600 * 1600 && tempo > baseVista) { baseVista = tempo + 60; radio.di('nemicoBase', tempo, doveBase); }
   // i bombardieri arrivati a 3 km da Eastern Island: la radio giapponese intercettata dà il via al bombardamento
   if (s.incursioni && incursioneVista !== s.incursioni) {
-    const c = centroDi(bombardieriIncursione(s), 'BOMBERS');
+    const c = centroDi(bombardieriIncursione(s), tx('BOMBERS'));
     if (c && c.x * c.x + c.z * c.z < 3000 * 3000) { incursioneVista = s.incursioni; radio.di('nemicoIncursione', tempo, c); }
   }
 }
@@ -1698,25 +1701,25 @@ function consumaEventi() {
     else if (e === 'zeroCoppia' || e === 'zeroAiuto') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
     else if (e === 'assoSfida') { const A = partita.mis && partita.mis.def.asso; if (A && A.sfida) radio.parla(A.nome, A.sfida, tempo); }   // l'asso sfida e allontana la scorta
     else if (e === 'assoAbbattuto') { const A = partita.mis && partita.mis.def.asso; if (A && A.perso) radio.parla(A.nome, A.perso, tempo); }   // l'asso abbattuto saluta
-    else if (e === 'ondata') { radio.di(partita.ondata === 1 ? 'ondata' : 'ondataBis', tempo, centroDi(partita.zeri.filter(z => z.vivo), 'ZEROS')); }
-    else if (e === 'incursione') { radio.di('incursione', tempo, centroDi(bombardieriIncursione(partita), 'BOMBERS')); }
+    else if (e === 'ondata') { radio.di(partita.ondata === 1 ? 'ondata' : 'ondataBis', tempo, centroDi(partita.zeri.filter(z => z.vivo), tx('ZEROS'))); }
+    else if (e === 'incursione') { radio.di('incursione', tempo, centroDi(bombardieriIncursione(partita), tx('BOMBERS'))); }
     // (6/12) le missioni: i B-17 da scortare e gli Zero che vanno a caccia di loro
     else if (e === 'scorta') { radio.di('scorta', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.scorta), 'B-17')); }
     // (42) difesa della flotta: i B5N a pelo d'acqua, la portaerei colpita (scossa e boato) e affondata
-    else if (e === 'siluranti') { radio.di('siluranti', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.siluro), 'TORPEDO')); }
+    else if (e === 'siluranti') { radio.di('siluranti', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.siluro), tx('TORPEDO'))); }
     else if (e === 'naveColpita') { if (!reg) suoni.esplosione(0.45); scena.scuoti(k * 0.2, 0.4); radio.di('naveColpita', tempo); }
     else if (e === 'naveAffondata') { radio.di('naveAffondata', tempo); comandi.vibra(0.7 * k, 200); }
-    else if (e === 'cacciatori') { radio.di('cacciatori', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.cacciatore), 'ZEROS')); }
-    else if (e === 'affondata' || e === 'affondataPortaerei') { const n = naveVicina(partita, false); radio.di(e, tempo, n && { x: n.x, y: 10, z: n.z, testo: 'SINKING' }); }
+    else if (e === 'cacciatori') { radio.di('cacciatori', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.cacciatore), tx('ZEROS'))); }
+    else if (e === 'affondata' || e === 'affondataPortaerei') { const n = naveVicina(partita, false); radio.di(e, tempo, n && { x: n.x, y: 10, z: n.z, testo: tx('SINKING') }); }
     else if (e === 'contrattacco') radio.di('contrattacco', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.contro), 'B-17'));
     else if (e === 'sorvolo') radio.di('sorvolo', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.sorvolo), 'B-17'));
-    else if (e === 'affondataB17') { const n = naveVicina(partita, false); radio.di('affondataB17', tempo, n && { x: n.x, y: 10, z: n.z, testo: 'SINKING' }); }
+    else if (e === 'affondataB17') { const n = naveVicina(partita, false); radio.di('affondataB17', tempo, n && { x: n.x, y: 10, z: n.z, testo: tx('SINKING') }); }
     else if (e === 'ricompare') radio.di('ricompare', tempo);
     // la radio commenta anche abbattuti, bombe su Midway, colpi presi e lo schianto (vedi radio.js)
     if (e === 'abbattuto') { radio.di('abbattuto', tempo); proponiKillCam('aereo'); }   // uno su tre, lo decide radio.js
     else if (e === 'affondata' || e === 'affondataPortaerei') proponiKillCam(e === 'affondata' ? 'nave' : 'portaerei');
     else if (e === 'bomba' && propria) radio.di('sgancio', tempo);
-    else if (e === 'bomba') { const b = partita.lampi.findLast?.(l => l.tipo === 'bomba'); radio.di('bomba', tempo, b && { x: b.x, y: b.y + 30, z: b.z, testo: 'UNDER ATTACK' }); }
+    else if (e === 'bomba') { const b = partita.lampi.findLast?.(l => l.tipo === 'bomba'); radio.di('bomba', tempo, b && { x: b.x, y: b.y + 30, z: b.z, testo: tx('UNDER ATTACK') }); }
     else if (e === 'colpito' && partita.salute < 35) radio.di('fumo', tempo);
     else if (e === 'colpito' && partita.salute < 80) radio.di('colpito', tempo);
     else if (e === 'abbattutoIo') radio.di('abbattutoIo', tempo);

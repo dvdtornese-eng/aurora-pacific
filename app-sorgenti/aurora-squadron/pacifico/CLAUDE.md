@@ -26,7 +26,8 @@ Ogni cambiamento (grafica, interfaccia, audio, comandi, prestazioni) deve funzio
 
 ## Mappa
 - `src/sim/` simulazione deterministica, niente three.js (volo, nemici, armi, missioni, mondo, navi). Se cambia una regola: nuovo numero `VERSIONE_REGOLE` in `src/registro.js` e riga in `REGOLE-STORIA.md` (**mai** commenti lunghi su quella riga).
-- `src/main.js` ciclo e HUD · `src/scena.js` camera e aereo · `src/nemici3d.js` disegno nemici/navi · `src/menu.js`, `src/hangar.js` menu · `src/grafica/` mare, cielo, terra, effetti · `src/audio/`, `src/musica/` suoni · `src/lingua/` testi (6 lingue) · `src/aerei/` una scheda per aereo · `src/modelli/` GLB.
+- `src/main.js` ciclo e HUD · `src/scena.js` camera e aereo · `src/nemici3d.js` disegno nemici/navi · `src/menu.js`, `src/hangar.js` menu · `src/grafica/` mare, cielo, terra, effetti · `src/audio/`, `src/musica/` suoni · `src/lingua/` testi (6 lingue + inglese) · `src/aerei/` una scheda per aereo · `src/modelli/` GLB.
+- Lingue (18/12): ogni testo visibile nuovo = inglese nel codice + una riga in OGNI `src/lingua/<lingua>-*.js` (chiave = frase inglese esatta, `{}` = pezzo variabile; testo composto o su canvas: `t('...')` da `lingua.js`). `controlla-lingua.mjs` è nella build e la ferma se manca una traduzione o un glifo del font giapponese. Se cambi menu, HUD o testi: `npm run prova-lingua` (tutte le lingue × iPhone/iPad/Mac, fuori schermo/tagliato/sovrapposto, l'inglese è il riferimento; `LINGUE=it,de FORMATI=iphone` per restringere). Dettagli nella memoria `lingua-italiano`.
 - Testi in italiano semplice; font e librerie in locale; risorse nuove in `CREDITS.md`; non verificato = `[DA VERIFICARE]`.
 
 ## Documenti (grandi: apri solo la sezione che serve)
