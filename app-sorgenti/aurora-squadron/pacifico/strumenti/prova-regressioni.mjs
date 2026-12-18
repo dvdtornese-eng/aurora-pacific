@@ -269,6 +269,31 @@ try {
   ok('f6f: il cofano è più largo della fusoliera (stacco ≥ 0,15 m di raggio)', r - w >= 0.15, `${r} contro ${w}`);
 } catch (e) { ok('blocco 13: f6f hellcat rifinito' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 17. UN SOLO AEREO DEL GIOCATORE (18/12: «aereo doppio», due modelli sovrapposti nello stesso punto). Il controllo vero è nel browser
+//     (strumenti/prova-aereo-unico-browser.mjs: conta i modelli del gruppo del giocatore per F6F, P-51D, F4U e TBF, nel menu, in volo e dopo un
+//     cambio d'aereo veloce, e vede anche un secondo modello messo apposta); qui il minimo che non richiede il browser: ogni file
+//     giocatore-<id>.glb ha UNA mesh in UN nodo (niente aereo ripetuto dentro il file), un aereo non ne usa uno di un altro, e la scena toglie
+//     il modello di prima e lascia vincere l'ultima richiesta.
+try {
+  const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
+  const lista = Array.isArray(AEREI_GIOCO) ? AEREI_GIOCO : Object.values(AEREI_GIOCO);
+  const glb = f => { const b = fs.readFileSync(path.join(PAC, 'src/modelli', f)); const n = b.readUInt32LE(12); return JSON.parse(b.subarray(20, 20 + n).toString('utf8')); };
+  const male = [];
+  for (const a of lista) {
+    if (a.modello.costruttore === 'mustang') continue;   // il P-51D ha il suo file (p51d.glb), controllato sotto
+    const j = glb(`giocatore-${a.id}.glb`), nodi = (j.nodes || []).filter(n => n.mesh !== undefined);
+    if (j.meshes.length !== 1 || nodi.length !== 1 || j.scenes[0].nodes.length !== 1) male.push(`${a.id}: ${j.meshes.length} mesh, ${nodi.length} nodi`);
+  }
+  { const j = glb('p51d.glb'); if (j.meshes.length !== 1 || (j.nodes || []).filter(n => n.mesh !== undefined).length !== 1) male.push('p51: p51d.glb non ha una sola mesh'); }
+  ok('un solo aereo: ogni file del giocatore ha una mesh in un nodo (niente aereo ripetuto)', male.length === 0, male.join(' | '));
+  const file = lista.map(a => a.modello.file);
+  ok('un solo aereo: due aerei non usano lo stesso file modello', new Set(file).size === file.length && new Set(lista.map(a => a.id)).size === lista.length);
+  const sc = leggi('src/scena.js');
+  ok('un solo aereo: usaModello toglie il modello di prima dal gruppo', /function usaModello\(m\)\s*\{\s*if \(vero && vero !== m\) gruppo\.remove\(vero\);/.test(sc));
+  ok('un solo aereo: cambiaAereo lascia vincere l\'ultima richiesta', /if \(mio !== richiesta\) return;\s*attuale = quale;\s*montaAereo\(m\);/.test(sc));
+  ok('un solo aereo: la prova nel browser conta F6F e altri due aerei', /f6f,p51,f4u,tbf/.test(leggi('strumenti/prova-aereo-unico-browser.mjs')));
+} catch (e) { ok('blocco 17: un solo aereo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 // 5. NEBBIA BASSA (17/12: «mare di latte» a 1200 m, scena bianca): i due teli a 35/85 m non devono coprire il mare visto da sopra.
 //    Densità massima ≤ 0,6 e sparizione completa entro 900 m di quota della camera.
 try {
