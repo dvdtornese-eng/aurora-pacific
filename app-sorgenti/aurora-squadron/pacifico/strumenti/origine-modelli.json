@@ -177,9 +177,9 @@
    "sha256": "61490bc26dc25b24a34b6afab35ab51da7d4571171b9ee7d9e4ccf48b816511b"
   },
   "nave-fletcher": {
-   "origine": "sketchfab",
-   "uso": "cacciatorpediniere americano: è il «South Korean Destroyer Chung Mu» di Sketchfab (shangus930) ridipinto, file rinominato il 17/12",
-   "sha256": "b9fa4354d323f4c6097ef23090031a670fcce9d3060b3f2ee62f3f6d2d30d536"
+   "origine": "meshy",
+   "uso": "Cacciatorpediniere Fletcher DD-445 (Meshy, fatto con l'account di Davide il 18/12; prima era il «Chung Mu» di Sketchfab)",
+   "sha256": "ea58dfe600bc98ac6183744d3a5733dc2ecb4ecc607bb2f2d2c8b35d30de571e"
   },
   "nave-fubuki": {
    "origine": "meshy",

@@ -78,5 +78,5 @@ for (const nome of nomi) {
   const parti = viste.map(vs => disegna(g, vs, W, H));
   const tot = new Uint8Array(W * H * 3 * parti.length); parti.forEach((p, i) => tot.set(p, i * W * H * 3));
   await sharp(tot, { raw: { width: W, height: H * parti.length, channels: 3 } }).png({ compressionLevel: 3 }).toFile(`${OUT}/${nome}.png`);
-  console.log('foto', nome, g.userData.dettagli.triangoli, 'triangoli aggiunti');
+  console.log('foto', nome, g.userData.dettagli ? g.userData.dettagli.triangoli : 0, 'triangoli aggiunti');
 }

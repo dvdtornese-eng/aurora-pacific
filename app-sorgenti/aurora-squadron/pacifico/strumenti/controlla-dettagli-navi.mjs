@@ -7,7 +7,7 @@
 //   3. POSTO: tutti i pezzi dentro l'ingombro della nave, sopra l'acqua, e i dettagli aggiunti non diventano «ponte» della portaerei
 //   4. CARATTERE: ci sono mitragliere e alberi con gabbia (se un cambio di forma del modello li facesse sparire, la build si ferma)
 //   5. DETERMINISMO: due preparazioni danno gli stessi numeri
-import path from 'node:path';
+import path from 'node:path'; import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { PAC } from './comune.mjs';
 const THREE = await import('three');
@@ -50,25 +50,16 @@ const NAVI_1942 = ['portaerei', 'portaereiGiap', 'trento', 'fletcher', 'fubuki',
 const nomiNavi = Object.entries(FLOTTA).filter(([, c]) => c.tipo === 'nave').map(([n]) => n);
 ok('navi: solo classi del 1942 (nessun Chungmu, nessuna nave moderna)', nomiNavi.length === NAVI_1942.length && nomiNavi.every(n => NAVI_1942.includes(n)), nomiNavi.filter(n => !NAVI_1942.includes(n)).join(','));
 {
-  const sharp = (await import('sharp')).default;
-  const { PITTURE, applicaPittura } = await import(path.join(PAC, 'src/grafica/pittura-navi.js'));
+  // (18/12) il Fletcher è un modello di Meshy completo: niente pezzi in codice sopra e niente ripittura
   const c = FLOTTA.fletcher;
-  ok('Fletcher: pittura Measure 22 a tinta unica', c && c.pittura === 'measure22' && PITTURE.measure22 && PITTURE.measure22.unica);
-  const doc = await io.read(path.join(PAC, 'src/modelli/nave-fletcher.glb'));
-  const tex = doc.getRoot().listTextures()[0];
-  if (tex) {
-    const { data, info } = await sharp(Buffer.from(tex.getImage())).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const px = new Uint8ClampedArray(data); applicaPittura(px, info.width, PITTURE.measure22);
-    let tot = 0, blu = 0, sL = 0, sL2 = 0;
-    for (let i = 0; i < px.length; i += 4) { if (px[i] > 140 && px[i + 1] < 120 && px[i + 2] < 120 && px[i] - px[i + 1] > 60) continue; tot++; { const l = (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255; sL += l; sL2 += l * l; } if (px[i + 2] >= px[i] && px[i + 2] >= px[i + 1] - 4) blu++; }
-    const dev = Math.sqrt(Math.max(0, sL2 / tot - (sL / tot) ** 2));
-    ok(`Fletcher: contrasto della vernice ${dev.toFixed(3)} ≤ 0,085 (a tinta unica, niente macchie a pixel)`, dev <= 0.085);
-    ok(`Fletcher: ${Math.round(blu / tot * 100)}% dei colori dopo la pittura sono blu-grigio (niente mimetica a pixel)`, blu / tot > 0.99);
-  }
+  const origini = JSON.parse(fs.readFileSync(path.join(PAC, 'strumenti/origine-modelli.json'), 'utf8')).modelli;
+  ok('Fletcher: modello di Meshy completo (nessun pezzo in codice, nessuna ripittura)', !!c && c.completo === true && !c.dett && !c.pittura, c ? JSON.stringify({ dett: c.dett, pittura: c.pittura }) : 'manca');
+  ok('Fletcher: il modello è dichiarato di Meshy in origine-modelli.json', !!origini['nave-fletcher'] && origini['nave-fletcher'].origine === 'meshy', origini['nave-fletcher'] && origini['nave-fletcher'].origine);
 }
 const righe = [];
 for (const [nome, c] of Object.entries(FLOTTA)) {
   if (c.tipo !== 'nave') continue;
+  if (c.completo) { ok(`${nome}: modello completo, senza classe di dettagli`, !c.dett, c.dett); continue; }   // (18/12) fatto da Meshy con i suoi pezzi
   ok(`${nome}: ha una classe di dettagli (c.dett)`, !!c.dett && !!CLASSI[c.dett], c.dett);
   if (!c.dett || !CLASSI[c.dett]) continue;
   const cl = CLASSI[c.dett];
