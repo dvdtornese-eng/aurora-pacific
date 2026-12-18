@@ -39,6 +39,17 @@ export const CARRELLI = {
     { x: [3.3, 4.6], z: [-7.0, -5.6], sotto: -2.15, gambe: -1.9 },     // sotto i motori interni
     { x: [0, 0.5], z: [4.6, 6.0], sotto: -1.95 },
   ],
+  // (18/12, Davide: «gli avversari volano coi carrelli abbassati») P-38 e B-25 arrivavano in volo con le ruote giù: nessuna scatola.
+  // Misure sul modello della battaglia (strumenti/foto-volo-carrello.mjs lo mostra com'è in volo): P-38 ruote principali sotto le
+  // gondole dei motori e ruotino sotto il muso (triciclo), B-25 ruote nelle gondole e ruotino davanti
+  p38: [
+    { x: [1.5, 3.4], z: [-2.3, 1.0], sotto: -1.0, gambe: -0.45 },
+    { x: [0, 0.6], z: [-5.4, -3.6], sotto: -0.95, gambe: -0.45 },
+  ],
+  b25: [
+    { x: [2.2, 3.8], z: [-2.5, 1.5], sotto: -1.0, gambe: -0.5 },
+    { x: [0, 0.8], z: [-7.0, -5.0], sotto: -0.95 },
+  ],
   // i caccia del giocatore che volano anche nella battaglia (Corsair, P-47 che fa il Wildcat, P-51D): le loro scatole
   // stanno nella loro scheda (src/aerei/<id>.js, battaglia.carrello; 12/12 W1)
   ...Object.fromEntries(BATTAGLIA.filter(b => b.carrello.length).map(b => [b.modello, b.carrello])),
@@ -101,11 +112,13 @@ function pala(e, muso, x, y, z) {
 }
 
 // la copia per il volo: senza carrello e senza pale ferme (vedi sopra). userData resta lo stesso
-export function perVolo(g, nome) {
+// (18/12) `conCarrello`: la copia per chi decolla o atterra (cervello dei nemici, sim/cervello.js): stesso taglio delle pale e
+// stessa raddrizzatura, ma ruote, gambe e portelli restano. Si usa solo per il carrello giù (carrelloDi ≥ 0,5)
+export function perVolo(g, nome, conCarrello = false) {
   const e = ELICHE[nome];
   if (!g) return g;
-  const n = !e || !e.tagli.length || g.userData.muso === undefined ? senzaCarrello(g, nome)
-    : senzaCarrello(g, nome, (x, y, z) => pala(e, g.userData.muso, x, y, z));
+  const n = !e || !e.tagli.length || g.userData.muso === undefined ? senzaCarrello(g, nome, null, conCarrello)
+    : senzaCarrello(g, nome, (x, y, z) => pala(e, g.userData.muso, x, y, z), conCarrello);
   if (!ASSETTO[nome]) return n;
   // raddrizzata (ASSETTO): posizioni e normali nuove, il resto condiviso col modello intero
   const d = new THREE.BufferGeometry();
@@ -148,8 +161,8 @@ function briciole(p, tenuti, scatole) {
 // una copia di g (stessi attributi, condivisi) con un indice nuovo senza i triangoli del carrello. Senza scatole per quel
 // modello, o se non c'è niente da togliere, torna g com'è. userData (texture, muso, luce…) resta lo stesso. Il B-17
 // arriva senza indice (un vertice per angolo di triangolo): l'indice nuovo punta agli stessi vertici
-export function senzaCarrello(g, nome, ancheVia = null) {
-  const scatole = CARRELLI[nome] || [];
+export function senzaCarrello(g, nome, ancheVia = null, tieniCarrello = false) {
+  const scatole = tieniCarrello ? [] : CARRELLI[nome] || [];
   if (!g || (!scatole.length && !ancheVia)) return g;
   const p = g.attributes.position, tenuti = [];
   const idx = g.index ? g.index.array : Uint32Array.from({ length: p.count - (p.count % 3) }, (_, i) => i);
