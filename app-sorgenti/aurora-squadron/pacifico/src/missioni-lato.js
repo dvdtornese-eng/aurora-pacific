@@ -5,6 +5,8 @@
 // con i numeri veri di ogni missione. `applicaLato(si)` riscrive i testi in MISSIONI; con `false` rimette gli originali. Solo testi:
 // niente di ciò che si conta nella simulazione e nel registro cambia.
 import { MISSIONI, CAPITOLI } from './sim/missioni.js';
+import { vestiOnori } from './onori.js';
+import { vestiSquadriglia } from './squadriglia.js';
 
 const ORIG = new Map();
 // le dieci operazioni vissute dal Giappone (nome e testo): stessa campagna, vista dall'altra parte
@@ -39,7 +41,14 @@ const ASSI_USA = {
   'ACE SHIRO': { nome: 'ACE DELANEY', sfida: 'Wingmen, hold off. Orange wing flies alone today.', perso: 'Delaney falls. The storm goes on without him.', frase: 'Delaney, orange wing. Count your bullets, Zero; I count my kills.' },
   'ACE RYU': { nome: 'ACE REYES', sfida: 'Black Tails, stand back. This duel belongs to Reyes.', perso: 'Reyes is down. The Black Tails fly on.', frase: 'Reyes of the Black Tails. Your carrier ends here, Sakura Leader.' },
   "ADMIRAL'S WINGMAN": { nome: "COMMODORE'S WINGMAN", sfida: "Fall back, all of you. The Commodore's wingman fights alone.", perso: 'The wingman is gone. Tell the Commodore...', frase: "Commodore's wingman. We turn the Japanese fleet to ash today, or we do not turn back at all." },
+  // (regole 117) gli assi di metà campagna (op4m7, op5m9, op6m7, op7m8) hanno la loro tinta: dal lato giapponese diventano assi americani
+  'ACE TAKEDA': { nome: 'ACE HARLAN', sfida: 'Jade wing takes the Zeros. Hold the circle, Harlan flies this one.', perso: 'Harlan is hit... the jade wing goes down.', frase: 'Harlan, jade wing. They call me the Heron. Let us see you try.' },
+  'ACE SORA': { nome: 'ACE QUINN', sfida: 'Silver wing speaking. Keep clear, boys, I want him alone.', perso: 'Quinn falling. Tell the carrier... silver wing is out.', frase: 'This is Quinn, silver wing. I do not miss twice.' },
+  'ACE MORI': { nome: 'ACE BRAXTON', sfida: 'Bronze wing on him. All fighters, break off and watch.', perso: 'Braxton is down. The bronze wing is finished.', frase: 'Braxton, bronze wing. Forty victories over the Solomons. Come closer.' },
+  'ACE HAYATE': { nome: 'ACE GALE', sfida: 'Gale here. Let the young ones stay out of this fight.', perso: 'Gale... the wind has dropped.', frase: 'Gale, the storm wing. Last flight before the carrier group: make it count.' },
 };
+// il colore con cui il briefing presenta l'asso di metà campagna (lo dice solo il testo: la sim non lo legge)
+const COLORE_ASSO = { 'ACE TAKEDA': 'jade', 'ACE SORA': 'silver', 'ACE MORI': 'bronze', 'ACE HAYATE': 'teal' };
 // (regole 89) cinque missioni «storiche» del lato giapponese: stesse caselle e stessi obiettivi (la sim non cambia), ma con un nome,
 // un luogo e un ordine propri, scritti sulla guerra vista da Rabaul e dalle isole del sud
 const SPECIALI = {
@@ -95,6 +104,7 @@ function testoGiap(m, i, t, originale) {
 }
 
 export function applicaLato(si) {
+  vestiOnori(si); vestiSquadriglia(si);   // (regole 79) gradi, livree, medaglie e compagni della Marina imperiale
   for (const c of CAPITOLI) {
     if (!ORIG.has('cap' + c.id)) ORIG.set('cap' + c.id, { nome: c.nome, testo: c.testo });
     const o = ORIG.get('cap' + c.id), g = OPERAZIONI[c.id];
@@ -108,7 +118,7 @@ export function applicaLato(si) {
     if (!si) { m.nome = o.nome; m.testo = o.testo; m.zona = o.zona; return; }
     m.nome = NOMI[o.nome] || o.nome;
     m.testo = testoGiap(m, i, tipoDi(m), o.testo);
-    if (o.asso && ASSI_USA[o.asso.nome]) m.testo += ` ${m.asso.nome} leads them and will challenge you on the radio.`;
+    if (o.asso && ASSI_USA[o.asso.nome]) m.testo += o.asso.nome in COLORE_ASSO ? ` ${m.asso.nome} flies with them, ${COLORE_ASSO[o.asso.nome]} markings: he will challenge you on the radio.` : ` ${m.asso.nome} leads them and will challenge you on the radio.`;
     let l = o.zona.luogo; for (const [da, a] of LUOGHI) l = l.replace(da, a);
     m.zona = { ...o.zona, luogo: l };
     const sp = SPECIALI[m.id]; if (sp) { m.nome = sp.nome; m.testo = sp.testo(m); m.zona = { ...o.zona, luogo: sp.luogo };

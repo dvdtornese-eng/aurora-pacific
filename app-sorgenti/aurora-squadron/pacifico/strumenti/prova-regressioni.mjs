@@ -641,5 +641,53 @@ try {
   ok('razzi: scia di fumo grigio-chiaro, non il bianco della condensa', !!m && m[5] !== 'condensa', m ? m[5] : '');
 } catch (e) { ok('blocco 19: scie dei razzi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 28. GRADI, LIVREE, MEDAGLIE E COMPAGNI DELLA MARINA IMPERIALE (rientrati il 18/12, regole 116): dalla parte del Giappone il libretto ha i suoi sei gradi, le sue
+//     quattro livree, le sue medaglie e i compagni di squadriglia con nome e grado giapponesi; la carriera salva sempre il nome americano e dal lato americano tutto
+//     torna com'era. Un'insegna di grado che manca nelle forme SVG si disegnava vuota.
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const { GRADI, LIVREE, MEDAGLIE, SBLOCCHI } = await import(url('src/onori.js'));
+  const { FORME_INSEGNA } = await import(url('src/medaglie-svg.js'));
+  const sq = await import(url('src/squadriglia.js'));
+  const { applicaLato } = await import(url('src/missioni-lato.js'));
+  const foto = () => JSON.stringify([GRADI.map(g => [g.nome, g.colore, g.insegna]), LIVREE.map(l => [l.nome, l.testo, l.tinta]), MEDAGLIE.map(m => [m.nome, m.metallo, m.stella, m.croce, m.cuore, m.piccola]), SBLOCCHI]);
+  const p = { id: 3, a: 4, n: 'J. DUNN' }, prima = foto(), nomeUsa = sq.nomeCompleto(p);
+  applicaLato(true);
+  const giap = foto(), nomeGiap = sq.nomeCompleto(p);
+  ok('lato giapponese: sei gradi imperiali (da Petty Officer a Lieutenant Commander), quattro livree, medaglie con nomi propri', GRADI.slice(0, 6).map(g => g.nome).join() === 'PETTY OFFICER 1ST CLASS,WARRANT OFFICER,ENSIGN,LIEUTENANT (J.G.),LIEUTENANT,LIEUTENANT COMMANDER' && LIVREE.map(l => l.nome).join() === 'STANDARD,DEEP GREEN,NIGHT RAIDER,AKAGI RED' && MEDAGLIE.some(m => m.nome === 'ORDER OF THE RISING SUN') && giap !== prima);
+  const testiSblocchi = Object.values(SBLOCCHI).flatMap(g => Object.values(g).map(v => v.testo)).join(' | ');
+  ok('lato giapponese: gli sblocchi dell\'hangar nominano i gradi e le medaglie imperiali, non quelli americani (Lieutenant (j.g.), Air Medal, Purple Heart, Navy Cross...)', /Reach the rank of WARRANT OFFICER/.test(testiSblocchi) && /Earn the medal: ORDER OF THE RISING SUN/.test(testiSblocchi) && !/Air Medal|Bronze Star|Purple Heart|Navy Cross|Distinguished Flying Cross|Reach Lieutenant/.test(testiSblocchi), testiSblocchi.slice(0, 160));
+  const mn0 = leggi('src/menu.js');
+  ok('lato giapponese: il libretto scrive «Imperial Navy» e non «US Navy» sopra i gradi (menu.js)', /giapponese\(aereoScelto\(c\)\) \? 'Imperial Navy' : 'US Navy'/.test(mn0));
+  ok('lato giapponese: ogni insegna di grado ha la sua forma disegnata', GRADI.every(g => !!FORME_INSEGNA[g.insegna]), GRADI.filter(g => !FORME_INSEGNA[g.insegna]).map(g => g.insegna).join(' '));
+  ok('lato giapponese: i compagni di squadriglia hanno nome e grado giapponesi (stesso id, stessa carriera), non quello americano', nomeGiap !== nomeUsa && /^(PO|CPO|ENS|LTJG|LT) [A-Z]\. [A-Z]+$/.test(nomeGiap) && !nomeGiap.includes('DUNN'), nomeGiap);
+  applicaLato(false);
+  ok('lato americano: gradi, livree, medaglie e compagni tornano com\'erano dopo il lato giapponese', foto() === prima && sq.nomeCompleto(p) === nomeUsa);
+  const mn = leggi('src/main.js'), iV = mn.indexOf('applicaLato(giapponese(partita.aereo))'), iR = mn.indexOf('radio.nomi(partita.squadra');
+  ok('lato giapponese: la veste è messa prima che la radio chiami i compagni per nome (main.js)', iV > 0 && iR > iV);
+} catch (e) { ok('blocco 28: gradi e compagni imperiali' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 29. ASSI DI METÀ CAMPAGNA (rientrati il 18/12, regole 117): le missioni op4m7, op5m9, op6m7 e op7m8 hanno il loro asso (tinta, frasi, colore nel briefing); dal lato
+//     giapponese sono assi americani con altro nome e altre frasi, e il lato americano torna com'era.
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const { MISSIONI } = await import(url('src/sim/missioni.js'));
+  const { applicaLato } = await import(url('src/missioni-lato.js'));
+  const DOVE = { op4m7: ['ACE TAKEDA', 'jade', 'ACE HARLAN'], op5m9: ['ACE SORA', 'silver', 'ACE QUINN'], op6m7: ['ACE MORI', 'bronze', 'ACE BRAXTON'], op7m8: ['ACE HAYATE', 'teal', 'ACE GALE'] };
+  const m = id => MISSIONI.find(x => x.id === id);
+  const completi = Object.entries(DOVE).every(([id, [nome, colore]]) => { const x = m(id); return x && x.asso && x.asso.nome === nome && x.asso.tinta && x.asso.sfida && x.asso.perso && x.asso.frase && x.testo.includes(`${nome} flies with them, ${colore} markings`) && x.ondate && x.ondate.length; });
+  ok('regole 117: i quattro assi di metà campagna esistono (nome, tinta, frasi, colore nel briefing, ondate)', !!completi);
+  const conAsso = MISSIONI.filter(x => x.asso).map(x => x.id);
+  ok('regole 117: gli assi sono i sei finali più i quattro di metà campagna, nient\'altro', conAsso.join(' ') === 'op3final op4m7 op5m9 op5final op6m7 op7m8 op7final op8final op9final op10final', conAsso.join(' '));
+  const prima = JSON.stringify(Object.keys(DOVE).map(id => [m(id).asso, m(id).testo]));
+  applicaLato(true);
+  const giap = Object.entries(DOVE).map(([id, [, colore, usa]]) => ({ id, nome: m(id).asso.nome, testo: m(id).testo, colore, usa }));
+  ok('lato giapponese: gli assi di metà campagna diventano assi americani (Harlan, Quinn, Braxton, Gale) col colore nel briefing, senza nomi giapponesi', giap.every(g => g.nome === g.usa && g.testo.includes(`${g.usa} flies with them, ${g.colore} markings`) && !/TAKEDA|SORA|MORI|HAYATE/.test(g.testo)), giap.map(g => g.nome).join(' '));
+  applicaLato(false);
+  ok('lato americano: gli assi di metà campagna tornano com\'erano dopo il lato giapponese', JSON.stringify(Object.keys(DOVE).map(id => [m(id).asso, m(id).testo])) === prima);
+  const senza = ['it', 'es', 'fr', 'de', 'ja', 'pt'].filter(l => ['Harlan, jade wing.', 'Quinn falling.', 'Braxton, bronze wing.', 'Gale, the storm wing.'].some(f => !leggi(`src/lingua/${l}-lato.js`).includes(f)));
+  ok('regole 117: le frasi degli assi americani di metà campagna sono nei dizionari delle sei lingue', senza.length === 0, senza.join(' '));
+} catch (e) { ok('blocco 29: assi di metà campagna' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

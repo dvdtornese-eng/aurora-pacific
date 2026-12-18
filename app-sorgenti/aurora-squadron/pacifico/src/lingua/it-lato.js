@@ -185,4 +185,7 @@ export default {
   "No more than {} bombs on the base": "Al massimo {} bombe sulla base",
   "Keep at least one Betty alive": "Tieni in vita almeno un Betty",
   "All three Bettys survive": "Tutti e tre i Betty si salvano",
+  "Imperial Navy, earned with victories": "Marina imperiale, si ottengono con le vittorie",
+  "Reach the rank of {}": "Raggiungi il grado di {}",
+  "Earn the medal: {}": "Ottieni la medaglia: {}",
 };

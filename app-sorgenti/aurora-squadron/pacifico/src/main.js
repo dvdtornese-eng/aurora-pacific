@@ -846,6 +846,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
     prossima.carico === armamento.carico && prossima.nastro === armamento.nastro && prossima.pilota === armamento.pilota;
   partita = giaPronta ? prossima : nuovaPartita(seme, mod, { missione: corrente, aereo, scuola: scuolaCorrente, ...armamento });
   prossima = null;
+  applicaLato(giapponese(partita.aereo));   // (regole 66, 79) missione, gradi e nomi dei compagni dalla parte giusta: prima che la radio li chiami
   // (16/12) i compagni di squadriglia: nome e carriera ai gregari del volo (non nei replay né nella scuola); la radio li chiama per nome
   partita.squadra = !replay && !scuolaCorrente && partita.nGregari ? assegnaSquadra(partita.nGregari) : [];
   {
@@ -864,7 +865,6 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   registro = replay || scuolaCorrente ? null : nuovoRegistro(semeOra);   // la scuola non si registra né si rivede
   radio.cielo(cieloVolo.ora != null && (cieloVolo.ora < 6.2 || cieloVolo.ora > 18.8), cieloVolo.livello >= 2);   // (16/12) il commento sul cielo
   { const e = $('riga-zeri')?.lastElementChild; if (e) e.textContent = giapponese(partita.aereo) ? 'YANKEES' : 'ZEROS'; }   // (51) l'etichetta del conto nemici
-  applicaLato(giapponese(partita.aereo));   // (regole 66) nome, testo e luogo della missione dalla parte giusta
   radio.lato(giapponese(partita.aereo));   // (51) dalla parte del Giappone la radio ha altre voci e un altro nemico
   radio.nellaScuola(scuolaCorrente); scena.aiuto(LEZIONE[scuolaCorrente]?.aiuto || opz.aiuto);   // (C) solo l'istruttore parla; la lezione 5 vuole le linee del livello Facile
   if (registro) {

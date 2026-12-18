@@ -12,6 +12,7 @@ const { MISSIONI, CAPITOLI, testoObiettivo, testoStella } = await import(url('sr
 const { applicaLato } = await import(url('src/missioni-lato.js'));
 const { FRASI_GIAP } = await import(url('src/radio-giap.js'));
 const { veste } = await import(url('src/lato.js'));
+const { GRADI, LIVREE, MEDAGLIE, motivazioneDi } = await import(url('src/onori.js'));
 applicaLato(true);
 const guarda = s => { if (s && /[A-Za-z]{3}/.test(s)) L.t(s); };
 for (const m of MISSIONI) {
@@ -22,4 +23,9 @@ for (const m of MISSIONI) {
 }
 for (const c of CAPITOLI) { guarda(c.nome); guarda(c.testo); }
 for (const l of Object.values(FRASI_GIAP)) for (const [chi, cosa] of l) { guarda(veste(chi)); guarda(veste(cosa)); }
+// gradi, livree e medaglie della Marina imperiale (regole 116): nomi, testi e motivazioni di una carriera di prova
+const cp = { pilota: { nome: 'Prova', nominativo: '' }, vittorie: 12, navi: 4, voli: 30, appontaggi: 7, portaerei: 2, terra: 6, missioni: {}, medaglie: {} };
+for (const g of GRADI) guarda(g.nome);
+for (const l of LIVREE) { guarda(l.nome); guarda(l.testo); }
+for (const m of MEDAGLIE) { guarda(m.nome); try { guarda(motivazioneDi(m, cp, 'LIEUTENANT').replace(/PROVA|THE PILOT/g, 'X')); } catch { /* una motivazione che vuole altri campi */ } }
 console.log(JSON.stringify(L.mancanti().filter(s => /[a-z]/.test(s))));

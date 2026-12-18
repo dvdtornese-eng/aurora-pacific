@@ -185,4 +185,7 @@ export default {
   "No more than {} bombs on the base": "基地への爆弾は{}発まで",
   "Keep at least one Betty alive": "Bettyを最低1機守る",
   "All three Bettys survive": "Betty全3機が生還",
+  "Imperial Navy, earned with victories": "帝国海軍、勝利で昇進",
+  "Reach the rank of {}": "階級「{}」に到達",
+  "Earn the medal: {}": "勲章を獲得：{}",
 };

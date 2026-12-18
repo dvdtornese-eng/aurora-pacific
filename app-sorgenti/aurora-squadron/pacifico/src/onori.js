@@ -191,6 +191,60 @@ export const GRADI = [
   { da: 60, nome: 'COMMANDER', insegna: 'foglia', colore: ARGENTO },
   { da: 120, nome: 'CAPTAIN', insegna: 'aquila', colore: ARGENTO },
 ];
+// (regole 79) dalla parte del Giappone gradi e livree della Marina imperiale: stessi id, stesse soglie, solo nomi, colori e testi
+// (`vestiOnori(true)`, chiamata con applicaLato). Le medaglie restano com'erano.
+const GRADI_GIAP = ['PETTY OFFICER 1ST CLASS', 'WARRANT OFFICER', 'ENSIGN', 'LIEUTENANT (J.G.)', 'LIEUTENANT', 'LIEUTENANT COMMANDER'];
+const LIVREE_GIAP = {
+  std: { nome: 'STANDARD', testo: 'The grey-green of the Imperial Navy fighters as they left the Nagoya line.' },
+  mare: { nome: 'DEEP GREEN', testo: 'The dark green upper surfaces of the Zeros that flew from the carriers in 1942.', tinta: '#8aa088' },
+  notte: { nome: 'NIGHT RAIDER', testo: 'Flat black for the dark hours.' },
+  oro: { nome: 'AKAGI RED', testo: 'The red of the rising sun, for the one who sank a carrier.', tinta: '#d98a7a' },
+};
+// le medaglie della Marina imperiale (nomi d'epoca; i colori dei nastri e le forme sono approssimati [DA VERIFICARE])
+const MEDAGLIE_GIAP = {
+  onore: { nome: 'ORDER OF THE GOLDEN KITE', metallo: 'oro', stella: 5, nastro: N(['#f4f4f4', 4], ['#7a3a9a', 16], ['#f4f4f4', 4]),
+    motivazione: chi => `${chi} fought through the whole Pacific campaign, from the first patrol to the last operation. Again and again he flew into the heaviest fire and carried the fight to the enemy fleet. For distinguished valor in the service of the Emperor.` },
+  croce: { nome: 'ORDER OF THE RISING SUN', metallo: 'oro', stella: 5, croce: false, nastro: N(['#b3202a', 5], ['#f4f4f4', 14], ['#b3202a', 5]),
+    motivazione: (chi, c) => `${chi} drove his attack home on an American aircraft carrier through a wall of anti-aircraft fire and left her burning and sinking. ${c.portaerei > 1 ? `The count of enemy carriers lost to him stands at ${c.portaerei}. ` : ''}Without her the enemy has no second wave. A deed worthy of the Combined Fleet.` },
+  argento: { nome: 'ORDER OF THE SACRED TREASURE', metallo: 'argento', stella: 5, nastro: N(['#8fb7e6', 8], ['#f4f4f4', 8], ['#8fb7e6', 8]),
+    motivazione: (chi, c) => `${chi} completed ${MISSIONI.filter(m => somma(stelleDi(c, m.id)) === 3).length} missions with every objective met and every extra task done. Calm judgment and a loyal heart in every flight.` },
+  dfc: { nome: 'COMBINED FLEET CITATION', metallo: 'bronzo', croce: false, nastro: N(['#1b2f6b', 9], ['#f4f4f4', 2], ['#b3202a', 2], ['#f4f4f4', 2], ['#1b2f6b', 9]),
+    motivazione: chi => `${chi} took on the enemy formation alone and shot down eight aircraft in a single flight. His fighting spirit broke the attack and saved the fleet below.` },
+  merito: { nome: 'MEDAL WITH BLUE RIBBON', metallo: 'argento', stella: 0, nastro: N(['#1b3f8a', 20], ['#f4f4f4', 2], ['#1b3f8a', 2]),
+    motivazione: (chi, c) => `${chi} has brought down ${c.vittorie} enemy aircraft. A long and faithful record of service: his example lifts every pilot who flies beside him.` },
+  unita: { nome: 'UNIT CITATION OF THE COMBINED FLEET', metallo: 'oro', nastro: N(['#b3202a', 6], ['#e1b83a', 12], ['#b3202a', 6]),
+    motivazione: chi => `${chi} flew with his squadron through the first patrols and the great raid on the atoll. Against superior numbers the squadron held the runways and the fleet anchorage. Cited by the Combined Fleet.` },
+  bronzo: { nome: 'MEDAL WITH GREEN RIBBON', metallo: 'bronzo', stella: 0, nastro: N(['#2f7a4a', 20], ['#f4f4f4', 2], ['#2f7a4a', 2]),
+    motivazione: (chi, c) => `${chi} sank ${c.navi} enemy ships, cutting the sea lanes that fed the American advance. Outstanding service against the enemy fleet.` },
+  cuore: { nome: 'IMPERIAL WOUND MEDAL', metallo: 'viola', cuore: true, nastro: N(['#f4f4f4', 2], ['#b3202a', 20], ['#f4f4f4', 2]),
+    motivazione: chi => `${chi} was shot down by the enemy, was pulled out of the fight with wounds, and went back up. For wounds received in battle against the enemy.` },
+  comm: { nome: 'MEDAL WITH YELLOW RIBBON', metallo: 'bronzo', nastro: N(['#e1b83a', 14], ['#f4f4f4', 1], ['#1b2f6b', 3], ['#f4f4f4', 1], ['#e1b83a', 5]),
+    motivazione: (chi, c) => `${chi} made ${c.appontaggi} landings on the flight deck of an aircraft carrier, line up, cut and down, on a moving ship in open sea. Superior airmanship.` },
+  air2: { nome: 'MEDAL WITH PURPLE RIBBON', metallo: 'bronzo', nastro: N(['#7a3a9a', 20], ['#f4f4f4', 2], ['#7a3a9a', 2]), piccola: '2',
+    motivazione: (chi, c) => `${chi} has now flown ${c.voli} flights. Each one was carried out with the same discipline, and each one made the next flight of the squadron safer.` },
+  air: { nome: 'MEDAL WITH RED RIBBON', metallo: 'bronzo', nastro: N(['#b3202a', 20], ['#f4f4f4', 2], ['#b3202a', 2]),
+    motivazione: (chi, c) => `${chi} completed ${c.voli} flights over the Pacific, in the face of enemy opposition. Faithful service in the air.` },
+  campagna: { nome: 'GREATER EAST ASIA WAR MEDAL', metallo: 'bronzo', nastro: N(['#b3202a', 6], ['#f4f4f4', 12], ['#b3202a', 6]),
+    motivazione: chi => `${chi} took part in the first operations of the Pacific war and returned. Awarded for service in the theater during the campaign.` },
+};
+const CHIAVI_MEDAGLIA = ['nome', 'metallo', 'stella', 'croce', 'cuore', 'nastro', 'piccola', 'motivazione'];
+const ORIG_ONORI = { gradi: GRADI.map(g => ({ nome: g.nome, colore: g.colore, insegna: g.insegna })), livree: LIVREE.map(l => ({ nome: l.nome, testo: l.testo, tinta: l.tinta })),
+  medaglie: MEDAGLIE.map(m => Object.fromEntries(CHIAVI_MEDAGLIA.map(k => [k, m[k]]))),
+  sblocchi: Object.fromEntries(Object.entries(SBLOCCHI).flatMap(([gruppo, voci]) => Object.entries(voci).map(([id, v]) => [gruppo + '.' + id, v.testo]))) };
+// gli sblocchi dell'hangar che nominano un grado (indice in GRADI) o una medaglia (id): dal lato giapponese dicono il nome imperiale, non quello americano
+// (prima dicevano «Reach Lieutenant (j.g.)» anche quando quel grado, dal lato del Giappone, si chiama WARRANT OFFICER)
+const SBLOCCHI_NOMINATI = { 'carico.r4': ['g', 1], 'carico.r8': ['g', 2], 'carico.rockets': ['g', 1], 'livrea.mare': ['g', 2],
+  'nastro.stealth': ['m', 'air'], 'nastro.api': ['m', 'bronzo'], 'pilota.novak': ['m', 'cuore'], 'livrea.notte': ['m', 'dfc'], 'livrea.oro': ['m', 'croce'] };
+const INSEGNE_GIAP = ['sakura', 'barra', 'barre', 'tre', 'stella', 'stella'];
+export function vestiOnori(si) {
+  for (const [chiave, [tipo, x]] of Object.entries(SBLOCCHI_NOMINATI)) {
+    const [gruppo, id] = chiave.split('.');
+    SBLOCCHI[gruppo][id].testo = si ? (tipo === 'g' ? `Reach the rank of ${GRADI_GIAP[x]}` : `Earn the medal: ${MEDAGLIE_GIAP[x].nome}`) : ORIG_ONORI.sblocchi[chiave];
+  }
+  GRADI.forEach((g, i) => { g.nome = si ? GRADI_GIAP[i] : ORIG_ONORI.gradi[i].nome; g.colore = si ? (i === 5 ? ARGENTO : ORO) : ORIG_ONORI.gradi[i].colore; g.insegna = si ? INSEGNE_GIAP[i] : ORIG_ONORI.gradi[i].insegna; });
+  LIVREE.forEach((l, i) => { const x = si ? { ...ORIG_ONORI.livree[i], ...LIVREE_GIAP[l.id] } : ORIG_ONORI.livree[i]; l.nome = x.nome; l.testo = x.testo; l.tinta = x.tinta; });
+  MEDAGLIE.forEach((m, i) => { const x = si && MEDAGLIE_GIAP[m.id] ? { ...ORIG_ONORI.medaglie[i], ...MEDAGLIE_GIAP[m.id] } : ORIG_ONORI.medaglie[i]; for (const k of CHIAVI_MEDAGLIA) { if (x[k] === undefined) delete m[k]; else m[k] = x[k]; } });
+}
 export function gradoDi(vittorie) {
   let i = 0;
   while (i + 1 < GRADI.length && vittorie >= GRADI[i + 1].da) i++;
