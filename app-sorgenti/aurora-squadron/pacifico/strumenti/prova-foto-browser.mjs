@@ -9,7 +9,7 @@
 // Per ogni dispositivo: PHOTO MODE → comandi dentro lo schermo e senza sovrapposizioni, HUD e menu spenti, pulsanti ≥ 44 px (tocco) → trascina per girare
 // (il puntatore NON si blocca, lo stick non compare) → rotella/pizzico per avvicinare → un filtro → TAKE PHOTO → anteprima (foto alla risoluzione dello
 // schermo) → SAVE: sul Mac scarica un jpg vero (se ne legge la misura), su iPhone/iPad apre il foglio di condivisione col file e, se lo si rifiuta, scarica
-// → TAKE ANOTHER → DONE → RESUME. Motori: WebKit se installato, altrimenti Chromium col profilo del dispositivo [DA VERIFICARE su Safari].
+// → TAKE ANOTHER → FOCUS BLUR (profondità di campo: stessa inquadratura con e senza, lo sfondo si ammorbidisce e l'aereo no) → DONE → RESUME. Motori: WebKit se installato, altrimenti Chromium col profilo del dispositivo [DA VERIFICARE su Safari].
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { DISPOSITIVI, motoriProva, cartellaFoto, PAC, RAD } from './comune.mjs';
 const OUT = cartellaFoto('foto-modo');
@@ -115,7 +115,7 @@ async function prova(m, d, variante) {
   const dentro = await pag.evaluate(() => {
     const L = innerWidth, A = innerHeight, v = [];
     for (const e of document.querySelectorAll('#foto-barra button, #foto-avviso')) {
-      const q = e.getBoundingClientRect(); if (!q.width) continue; v.push([e.dataset.scatta !== undefined ? 'scatta' : e.dataset.esci !== undefined ? 'esci' : e.dataset.filtro || e.id, q, e.tagName === 'BUTTON']);
+      const q = e.getBoundingClientRect(); if (!q.width) continue; v.push([e.dataset.scatta !== undefined ? 'scatta' : e.dataset.esci !== undefined ? 'esci' : e.dataset.fuoco !== undefined ? 'blur' : e.dataset.filtro || e.id, q, e.tagName === 'BUTTON']);
     }
     const fuori = v.filter(([, q]) => q.left < -1 || q.top < -1 || q.right > L + 1 || q.bottom > A + 1).map(([n, q]) => n + ' ' + [q.left, q.top, q.right, q.bottom].map(Math.round));
     const sov = []; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { const a = v[i][1], b = v[j][1], w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 2 && h > 2) sov.push(v[i][0] + '×' + v[j][0]); }
@@ -240,6 +240,49 @@ async function prova(m, d, variante) {
       await pag.keyboard.press('Escape'); await pag.waitForTimeout(300);
       ok(`${et}: Esc nell'anteprima torna alla camera`, await pag.evaluate(() => document.getElementById('foto-anteprima').hidden && !document.getElementById('foto-barra').hidden && document.body.classList.contains('foto')));
     }
+  }
+
+  // 7b. FOCUS BLUR (profondità di campo vera): la stessa inquadratura con e senza. Con FOCUS BLUR lo sfondo (mare, isola, cielo) perde dettaglio, l'aereo no.
+  {
+    const misura = nomeFile => pag.evaluate(async ([nome]) => {   // l'energia dei dettagli (differenza tra pixel vicini) in una griglia 12×16 sulla foto dell'anteprima
+      const img = document.querySelector('#foto-anteprima img'), cw = Math.min(img.naturalWidth, 1200), ch = Math.round(cw * img.naturalHeight / img.naturalWidth);
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, cw, ch);
+      const d = x.getImageData(0, 0, cw, ch).data, C = 12, R = 16, e = new Array(C * R).fill(0), n = new Array(C * R).fill(0);
+      const g = (px, py) => { const k = (py * cw + px) * 4; return 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; };
+      for (let py = 0; py < ch - 1; py++) for (let px = 0; px < cw - 1; px++) { const b = Math.min(R - 1, Math.floor(py / ch * R)) * C + Math.min(C - 1, Math.floor(px / cw * C)); const v = g(px, py); e[b] += Math.abs(v - g(px + 1, py)) + Math.abs(v - g(px, py + 1)); n[b] += 2; }
+      return { C, R, e: e.map((v, i) => v / Math.max(1, n[i])), fuoco: (window.__ultimaFoto || {}).fuoco, jpg: c.toDataURL('image/jpeg', 0.9) };
+    }, [nomeFile]);
+    const scattaEMisura = async () => {
+      await premi(pag, tocco, '[data-scatta]');
+      await pag.waitForFunction(() => !document.getElementById('foto-anteprima').hidden, null, { timeout: 240000 });
+      await pag.waitForTimeout(500); return misura();
+    };
+    await premi(pag, tocco, '[data-filtro="nessuno"]'); await pag.waitForTimeout(200);   // senza filtro: la grana non sporca il confronto
+    const chip = await pag.evaluate(() => { const b = document.querySelector('[data-dof]'), q = b ? b.getBoundingClientRect() : { width: 0, height: 0 }; return { premuto: b && b.getAttribute('aria-pressed'), acceso: b && b.classList.contains('on'), w: q.width, h: q.height, testo: b && b.textContent }; });
+    ok(`${et}: il pulsante FOCUS BLUR è acceso (si è acceso sopra)${tocco ? ' ed è alto almeno 44 px' : ''}`, chip.premuto === 'true' && chip.acceso && chip.w > 0 && (!tocco || Math.min(chip.w, chip.h) >= 43.5) && (!EN || chip.testo === 'FOCUS BLUR'), JSON.stringify(chip));
+    const A = await scattaEMisura(); fs.writeFileSync(`${OUT}/${file}-5-blur-si.jpg`, Buffer.from(A.jpg.split(',')[1], 'base64'));
+    await premi(pag, tocco, '[data-ancora]'); await pag.waitForTimeout(300);
+    await premi(pag, tocco, '[data-dof]'); await pag.waitForTimeout(200);
+    ok(`${et}: il clic su FOCUS BLUR lo spegne e lo dice (e il velo dal vivo sparisce)`, await pag.evaluate(() => { const b = document.querySelector('[data-dof]'); return b.getAttribute('aria-pressed') === 'false' && !b.classList.contains('on') && document.getElementById('foto-dof').hidden; }));
+    const B = await scattaEMisura(); fs.writeFileSync(`${OUT}/${file}-6-blur-no.jpg`, Buffer.from(B.jpg.split(',')[1], 'base64'));
+    await premi(pag, tocco, '[data-ancora]'); await pag.waitForTimeout(300);
+    await premi(pag, tocco, '[data-dof]'); await pag.waitForTimeout(200);   // lo si lascia com'era (acceso)
+    const somma = (v, idx) => idx.reduce((t, i) => t + v[i], 0), tutti = [...B.e.keys()];
+    const nelCentro = i => { const x = ((i % B.C) + 0.5) / B.C, y = (Math.floor(i / B.C) + 0.5) / B.R; return x > 0.3 && x < 0.7 && y > 0.25 && y < 0.75; };
+    const fuori = tutti.filter(i => !nelCentro(i)), centro = tutti.filter(nelCentro);
+    const medio = [...fuori.map(i => B.e[i])].sort((a, b) => a - b)[Math.floor(fuori.length / 2)];
+    const sfondo = fuori.filter(i => B.e[i] >= medio), soggetto = [...centro].sort((a, b) => B.e[b] - B.e[a]).slice(0, Math.max(3, Math.round(centro.length * 0.3)));
+    const rSfondo = somma(A.e, sfondo) / Math.max(1e-9, somma(B.e, sfondo)), rSoggetto = (r => r[Math.floor(r.length / 2)])(soggetto.map(i => A.e[i] / Math.max(1e-9, B.e[i])).sort((a, b) => a - b)), dettaglio = somma(B.e, sfondo) / sfondo.length;
+    ok(`${et}: con BLUR la foto dice che la profondità c'è (stato ok, parte a fuoco e parte sfocata); senza BLUR dice «spento»`, A.fuoco && A.fuoco.stato === 'ok' && A.fuoco.nitidi > 0 && A.fuoco.sfocati > 0.05 && B.fuoco && B.fuoco.stato === 'spento', JSON.stringify([A.fuoco, B.fuoco && B.fuoco.stato]));
+    ok(`${et}: lo sfondo ha dettagli da sfocare in questa inquadratura (prova significativa)`, dettaglio > 0.8, `energia media ${dettaglio.toFixed(2)}`);
+    ok(`${et}: con BLUR lo sfondo perde almeno il 35 % dei dettagli (mare, isola, nuvole più morbidi)`, rSfondo < 0.65, `rapporto ${rSfondo.toFixed(2)} (con/senza)`);
+    ok(`${et}: l'aereo resta nitido (nei blocchi con più dettaglio al centro, in mediana, restano almeno all'85 %)`, rSoggetto > 0.85, `rapporto ${rSoggetto.toFixed(2)}`);
+    ok(`${et}: dopo le foto con e senza BLUR la camera si trascina ancora e il gioco disegna (nessuno stato della scheda rimasto cambiato)`, await (async () => {
+      const a = await buffer(pag);
+      if (tocco) { await g.giu([{ x: W * 0.5, y: H * 0.3, id: 1 }]); for (let i = 1; i <= 5; i++) { await g.muovi([{ x: W * 0.5 - i * W * 0.04, y: H * 0.3, id: 1 }]); await pag.waitForTimeout(40); } await g.su([{ x: W * 0.3, y: H * 0.3, id: 1 }]); }
+      else { await pag.mouse.move(W * 0.5, H * 0.3); await pag.mouse.down(); await pag.mouse.move(W * 0.3, H * 0.3, { steps: 6 }); await pag.mouse.up(); }
+      await pag.waitForTimeout(600); const b = await buffer(pag); return diversi(a, b) && b.length > 40000;
+    })());
   }
 
   // 8. DONE → menu di pausa → RESUME

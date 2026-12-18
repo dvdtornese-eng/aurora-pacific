@@ -88,7 +88,7 @@
    [
     "src/grafica/fx/**",
     "src/grafica/{effetti,fiamme,fiamme.webp,nastri,rottami,relitti,paracadute,ordigni,risacca,luce-aria,meteo,nuvole,ombra-nuvole,atmosfera,fari,danni-aereo,elica,pilota-vivo,soccorso-terra}.*",
-    "src/{insegui,killcam,replay-cam,foto,clip,cine-lancio}.js",
+    "src/{insegui,killcam,replay-cam,foto,foto-fuoco,clip,cine-lancio}.js",
     "src/apertura/**",
     "strumenti/prova-{cielo,luce-aria,nastri,fx,rottami,motore,meteo,inquadrature,insegui,foto,killcam,replay,cinema,momenti,clip,cinegiornale,primi-minuti,danni-terra}*",
     "strumenti/{effekseer,cuoci-fiamme,filma-scena,filma-trailer,monta-trailer-v2,registra-scene-trailer,registra-voli-trailer,prova-inquadrature}.*"

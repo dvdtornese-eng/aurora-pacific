@@ -94,6 +94,8 @@ export function creaReplayCam({ scena, barra, finestra = window, tieni = () => {
     // (18/12) i tasti della modalità foto: gira (radianti) e avvicina (fattore sulla distanza), con gli stessi limiti del mouse
     orbita(dyaw, dpitch) { st.yaw -= dyaw; st.pitch = Math.min(1.4, Math.max(-0.5, st.pitch + dpitch)); },
     zoom(k) { st.dist = Math.min(120, Math.max(8, st.dist * k)); },
+    // (18/12) la distanza della camera dal proprio aereo, in metri: è il piano di messa a fuoco della foto (foto-fuoco.js); 0 se la camera libera non è ancora partita
+    fuoco: () => Math.hypot(pos[0] - mira[0], pos[1] - mira[1], pos[2] - mira[2]),
     velocita: () => (acceso ? st.vel : 1),
     // da chiamare prima di disegnare: p = posizione dell'aereo (già interpolata); non tocca la camera se la kill cam comanda
     camera(p, killcamAttiva, ctx) {

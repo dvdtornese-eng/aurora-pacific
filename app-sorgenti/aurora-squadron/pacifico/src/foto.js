@@ -19,7 +19,23 @@
 // pixel per pixel (con vignetta e grana), così vale anche dove il canvas 2D non sa filtrare (Safari). Il canvas del mondo
 // non conserva i pixel fra un fotogramma e l'altro: la copia si fa subito dopo il disegno (cattura(), dal ciclo). Lo scatto non
 // contiene mai l'HUD: è il solo canvas del mondo (i menu e l'HUD sono altri elementi della pagina).
+//
+// Profondità di campo (18/12, foto-fuoco.js): con FOCUS BLUR acceso lo scatto disegna una volta la distanza di ogni punto dalla camera, tiene a fuoco
+// l'aereo e sfoca cielo, mare e isole lontani. Dal vivo si vede solo un velo che ammorbidisce i bordi (la profondità vera costerebbe a ogni
+// fotogramma): la foto salvata ha quella vera; se la scheda non la dà, la foto rifà lo stesso velo dei bordi.
+//
+// Salvataggio sul Safari di iPhone e iPad (18/12, cosa può andare storto e cosa si fa):
+//   • il foglio di condivisione vuole un gesto fresco e un file già pronto: si chiama navigator.share subito, senza attese prima, e un solo
+//     invio alla volta (un secondo tocco mentre il foglio è aperto dà un errore del browser);
+//   • il Safari dei telefoni ha un tetto alla memoria dell'immagine (circa 16 milioni di pixel) e può restituire una foto vuota: il canvas
+//     della foto non supera 12 milioni di pixel e, se la foto non si crea, si riprova più piccola e con la qualità un po' più bassa;
+//   • se il foglio non si apre o il browser non sa condividere file: download, e il suggerimento di tenere premuta la foto (sull'iPhone «Salva
+//     in Foto» arriva anche da lì, e la foto dell'anteprima si può tenere premuta: vedi stile.css, touch-callout);
+//   • l'indirizzo dell'immagine non si butta subito (un download appena partito si interromperebbe): si rilascia dopo mezzo minuto.
 
+import { catturaProfondita, sfoca } from './foto-fuoco.js';
+
+const LIMITE_PIXEL = 12e6;   // sopra, la foto si riduce (Safari dei telefoni: tetto di circa 16 milioni di pixel per canvas)
 const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 const FILTRI = {
   nessuno: { nome: 'NONE', css: 'none', px: null },
@@ -71,9 +87,9 @@ export function tastoFoto(code, { anteprima = false, suPulsante = false } = {}) 
 }
 
 export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null, avviso, anteprima, lampo, alza = () => {}, abbassa = () => {}, uscita = () => {},
-  finestra = typeof window !== 'undefined' ? window : undefined, tocco = () => false }) {
+  finestra = typeof window !== 'undefined' ? window : undefined, tocco = () => false, profondita = catturaProfondita }) {
   // alza() porta la scena alla risoluzione e alla qualità massime, abbassa() rimette quelle del volo: solo per lo scatto
-  let acceso = false, filtro = 'nessuno', fuoco = false, chiesta = false, nFot = 0, fase = 0, attesa = 0, scatto = null, nota = 0;
+  let acceso = false, filtro = 'nessuno', chiesta = false, nFot = 0, fase = 0, attesa = 0, scatto = null, fuoco = false, invio = false;
   const gctx = grana.getContext('2d'), rumore = gctx.createImageData(grana.width, grana.height);
   const img = anteprima.querySelector('img'), stato = anteprima.querySelector('[data-stato]');
   const bSalva = anteprima.querySelector('[data-salva]');
@@ -81,7 +97,7 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null
 
   function applica() {
     canvas.style.filter = FILTRI[filtro].css;
-    if (dof) dof.hidden = !fuoco;   // profondità di campo dal vivo: bordi sfocati, il centro a fuoco
+    if (dof) dof.hidden = !fuoco;   // profondità di campo dal vivo: bordi sfocati, il centro a fuoco (nella foto, la profondità vera: elabora)
     barra.querySelectorAll('[data-dof]').forEach(b => { b.classList.toggle('on', fuoco); b.setAttribute('aria-pressed', fuoco ? 'true' : 'false'); });
     velo.hidden = filtro === 'nessuno'; grana.hidden = filtro === 'nessuno';
     barra.querySelectorAll('[data-filtro]').forEach(b => { const on = b.dataset.filtro === filtro; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -104,38 +120,71 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null
     gctx.putImageData(rumore, 0, 0);
   }
 
-  // l'immagine salvata: copia del canvas del mondo, filtro, vignetta, grana (pixel per pixel)
+  // l'immagine salvata: copia del canvas del mondo, profondità di campo, filtro, vignetta, grana (pixel per pixel)
   function elabora() {
-    const w = canvas.width, h = canvas.height;
+    let w = canvas.width, h = canvas.height;
+    const rid = Math.min(1, Math.sqrt(LIMITE_PIXEL / (w * h)));   // schermi enormi: sotto il tetto di memoria del Safari dei telefoni
+    if (rid < 1) { w = Math.max(1, Math.round(w * rid)); h = Math.max(1, Math.round(h * rid)); }
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(canvas, 0, 0, w, h);
-    const F = FILTRI[filtro];
+    // la distanza di ogni punto dalla camera: si legge ora, la scena è quella del fotogramma appena disegnato (solo con FOCUS BLUR acceso)
+    let esito = { stato: 'spento' }, mappa = null;
+    const fz = fuoco && typeof camera.fuoco === 'function' ? camera.fuoco() : 0;
+    if (fuoco) {
+      try { mappa = profondita({ renderer: scena.renderer, grafo: scena.grafo, camera: scena.camera, w, h }); } catch { mappa = null; }
+      if (!mappa) esito = { stato: 'profondità non disponibile' };
+    }
+    const F = FILTRI[filtro], conProfondita = !!mappa && fz > 0;
     if (F.px || fuoco) {
-      // profondità di campo: copia sfocata (ridotta a un sesto e riallargata) mescolata verso i bordi, il centro resta a fuoco
+      const img2 = ctx.getImageData(0, 0, w, h), d = img2.data, o = [0, 0, 0];
+      // FOCUS BLUR: la profondità vera (l'aereo a fuoco, mare e cielo lontani sfocati) prima del filtro; se la scheda non la dà, il ripiego è la
+      // sfocatura dei bordi (copia ridotta a un sesto e riallargata, mescolata verso i bordi, il centro resta a fuoco)
+      if (conProfondita) { try { esito = sfoca(d, w, h, mappa, { fuoco: fz }); } catch (e) { esito = { stato: 'errore: ' + (e && e.message) }; } }
+      const bordi = fuoco && (!conProfondita || /^(dati mancanti|errore)/.test(esito.stato));
       let sf = null;
-      if (fuoco) {
+      if (bordi) {
         const pc = document.createElement('canvas'); pc.width = Math.max(1, w / 6 | 0); pc.height = Math.max(1, h / 6 | 0);
         const pcx = pc.getContext('2d', { willReadFrequently: true }); pcx.imageSmoothingQuality = 'high'; pcx.drawImage(canvas, 0, 0, pc.width, pc.height);
         const gr2 = document.createElement('canvas'); gr2.width = w; gr2.height = h;
         const gx = gr2.getContext('2d', { willReadFrequently: true }); gx.imageSmoothingQuality = 'high'; gx.drawImage(pc, 0, 0, w, h);
         sf = gx.getImageData(0, 0, w, h).data;
+        esito = { ...esito, bordi: true };
       }
-      const img2 = ctx.getImageData(0, 0, w, h), d = img2.data, o = [0, 0, 0];
-      const cx = w / 2, cy = h / 2, mezza = Math.hypot(cx, cy);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4;
-        let R = d[i], G = d[i + 1], B = d[i + 2];
-        if (sf) { const q = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / mezza - 0.28) / 0.5)), m = q * q * (3 - 2 * q); R += (sf[i] - R) * m; G += (sf[i + 1] - G) * m; B += (sf[i + 2] - B) * m; }
-        if (F.px) F.px(o, R, G, B); else { o[0] = R; o[1] = G; o[2] = B; }
-        const t = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / mezza - 0.5) / 0.6)), vig = F.px ? 1 - (F.vig || 0.55) * t * t * (3 - 2 * t) : 1;
-        const gr = F.px ? (Math.random() - 0.5) * (F.gr || 26) : 0;
-        d[i] = o[0] * vig + gr; d[i + 1] = o[1] * vig + gr; d[i + 2] = o[2] * vig + gr;   // Uint8ClampedArray: si tiene tra 0 e 255 da sola
+      if (F.px || sf) {
+        const cx = w / 2, cy = h / 2, mezza = Math.hypot(cx, cy);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          let R = d[i], G = d[i + 1], B = d[i + 2];
+          if (sf) { const q = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / mezza - 0.28) / 0.5)), m = q * q * (3 - 2 * q); R += (sf[i] - R) * m; G += (sf[i + 1] - G) * m; B += (sf[i + 2] - B) * m; }
+          if (F.px) F.px(o, R, G, B); else { o[0] = R; o[1] = G; o[2] = B; }
+          const t = Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / mezza - 0.5) / 0.6)), vig = F.px ? 1 - (F.vig || 0.55) * t * t * (3 - 2 * t) : 1;
+          const gr = F.px ? (Math.random() - 0.5) * (F.gr || 26) : 0;
+          d[i] = o[0] * vig + gr; d[i + 1] = o[1] * vig + gr; d[i + 2] = o[2] * vig + gr;   // Uint8ClampedArray: si tiene tra 0 e 255 da sola
+        }
       }
       ctx.putImageData(img2, 0, 0);
     }
-    return c;
+    return { c, esito };
   }
+  // dal canvas al file jpeg. toBlob può restituire null (memoria scarsa del Safari dei telefoni) o non rispondere: si aspetta al massimo 10 s
+  function blobDa(c, qualita) {
+    return new Promise(ris => {
+      let finito = false; const fine = b => { if (!finito) { finito = true; ris(b || null); } };
+      const t = setTimeout(() => fine(null), 10000); t.unref?.();
+      try { c.toBlob(b => { clearTimeout(t); fine(b); }, 'image/jpeg', qualita); } catch { clearTimeout(t); fine(null); }
+    });
+  }
+  async function creaBlob(c) {
+    let blob = await blobDa(c, 0.92), w = c.width, h = c.height;
+    if (!blob || !blob.size) {   // si riprova a due terzi di misura e con la qualità un po' più bassa
+      const p = document.createElement('canvas'); p.width = Math.max(1, Math.round(w * 0.66)); p.height = Math.max(1, Math.round(h * 0.66));
+      try { p.getContext('2d').drawImage(c, 0, 0, p.width, p.height); blob = await blobDa(p, 0.88); w = p.width; h = p.height; } catch { blob = null; }
+    }
+    return { blob: blob && blob.size ? blob : null, w, h };
+  }
+  // l'indirizzo dell'immagine si rilascia dopo mezzo minuto: un download appena partito non deve interrompersi
+  const rilascia = url => { const t = setTimeout(() => { try { URL.revokeObjectURL(url); } catch { /* già rilasciato */ } }, 30000); t.unref?.(); };
 
   // ---- lo scatto: il lampo copre il canvas mentre si alza la risoluzione, poi compare l'anteprima ----
   function scatta() {
@@ -145,42 +194,46 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null
     return true;
   }
   function fineLampo() { lampo.classList.add('sfuma'); lampo.classList.remove('pieno'); }
-  function mostraAnteprima(blob, w, h) {
-    if (scatto) URL.revokeObjectURL(scatto.url);
+  function mostraAnteprima(blob, w, h, esito) {
+    if (scatto) rilascia(scatto.url);
     scatto = { blob, url: URL.createObjectURL(blob), nome: nomeFoto(), w, h };
     img.src = scatto.url;
     const t = tocco();
     bSalva.textContent = t ? 'SAVE OR SHARE' : 'SAVE PHOTO';
     dillo(t ? 'TOUCH AND HOLD THE PHOTO TO SAVE IT' : 'ENTER TO SAVE · ESC TO GO BACK');
     anteprima.hidden = false; barra.hidden = true;
-    finestra.__ultimaFoto = { nome: scatto.nome, w, h, byte: blob.size, filtro };   // per le prove
+    finestra.__ultimaFoto = { nome: scatto.nome, w, h, byte: blob.size, filtro, fuoco: esito };   // per le prove
     fineLampo();
   }
   function ancora() {   // dall'anteprima alla camera
     if (!aperta()) return;
     anteprima.hidden = true; barra.hidden = !acceso;
-    if (scatto) { URL.revokeObjectURL(scatto.url); scatto = null; img.removeAttribute('src'); }
+    if (scatto) { rilascia(scatto.url); scatto = null; img.removeAttribute('src'); }
   }
 
   // ---- il salvataggio: sempre da un clic o un tocco, quindi il gesto dell'utente c'è ----
   function scarica() {
-    const a = document.createElement('a'); a.href = scatto.url; a.download = scatto.nome; document.body.append(a); a.click(); a.remove();
-    dillo(`SAVED ${scatto.nome}`);
+    const a = document.createElement('a');
+    // un Safari vecchio che non sa «download» aprirebbe la foto al posto del gioco: lì si lascia solo il suggerimento di tenerla premuta
+    if (!('download' in a)) { dillo('TOUCH AND HOLD THE PHOTO TO SAVE IT'); finestra.__ultimaFoto = { ...finestra.__ultimaFoto, via: 'premi' }; return; }
+    a.href = scatto.url; a.download = scatto.nome; document.body.append(a); a.click(); a.remove();
+    dillo(tocco() ? 'TOUCH AND HOLD THE PHOTO TO SAVE IT' : `SAVED ${scatto.nome}`);   // sul telefono il download va in File, non in Foto: si ricorda l'altra strada
     finestra.__ultimaFoto = { ...finestra.__ultimaFoto, via: 'scarica' };
   }
   async function salva() {
-    if (!scatto || !aperta()) return;
+    if (!scatto || !aperta() || invio) return;
     const file = new File([scatto.blob], scatto.nome, { type: 'image/jpeg' });
     let puoi = false;
     try { puoi = !!navigator.share && !!navigator.canShare?.({ files: [file] }); } catch { puoi = false; }
     if (modoConsegna({ puoiCondividere: puoi, tocco: tocco() }) === 'condividi') {
+      invio = true;   // un secondo tocco mentre il foglio è aperto darebbe un errore del browser
       try {
-        await navigator.share({ files: [file], title: 'Aurora Squadron: Pacific 1942' });
+        await navigator.share({ files: [file] });   // niente attese prima: il gesto dell'utente dura poco
         dillo('SHARED'); finestra.__ultimaFoto = { ...finestra.__ultimaFoto, via: 'condivisa' }; return;
       } catch (e) {
         if (e && e.name === 'AbortError') return;   // ha chiuso il foglio: la foto resta lì, può riprovare
         /* altro errore (permesso, file non accettato): si scarica */
-      }
+      } finally { invio = false; }
     }
     try { scarica(); } catch { dillo('SAVE FAILED'); }
   }
@@ -221,7 +274,7 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null
       if (fase) abbassa();
       fase = 0; acceso = false; chiesta = false; camera.manuale(false); barra.hidden = true; anteprima.hidden = true;
       canvas.style.filter = ''; if (dof) dof.hidden = true; velo.hidden = true; grana.hidden = true; lampo.classList.remove('pieno', 'sfuma');
-      if (scatto) { URL.revokeObjectURL(scatto.url); scatto = null; img.removeAttribute('src'); }
+      if (scatto) { rilascia(scatto.url); scatto = null; img.removeAttribute('src'); }
     },
     // a ogni fotogramma, prima del disegno: la camera attorno all'aereo
     prima(p) { if (acceso) camera.camera(p, false); },
@@ -233,15 +286,14 @@ export function creaFoto({ scena, camera, canvas, barra, velo, grana, dof = null
       // lo scatto: prima si alza la risoluzione e si aspettano due fotogrammi, poi si copia il canvas e si rimette com'era
       if (fase === 0) { alza(); fase = 1; attesa = 2; return; }
       if (--attesa > 0) return;
-      let c = null;
-      try { c = elabora(); } catch { c = null; }
-      const w = c ? c.width : 0, h = c ? c.height : 0;
+      let r = null;
+      try { r = elabora(); } catch { r = null; }
       abbassa(); fase = 0; chiesta = false;
-      if (!c) { fineLampo(); avviso.textContent = 'SAVE FAILED'; return; }
-      c.toBlob(blob => {
+      if (!r) { fineLampo(); avviso.textContent = 'SAVE FAILED'; return; }
+      creaBlob(r.c).then(({ blob, w, h }) => {
         if (!blob || !acceso) { fineLampo(); if (!blob) avviso.textContent = 'SAVE FAILED'; return; }
-        mostraAnteprima(blob, w, h);
-      }, 'image/jpeg', 0.92);
+        mostraAnteprima(blob, w, h, r.esito);
+      });
     },
     filtro: () => filtro, fuoco: () => fuoco,
     scatta, anteprimaAperta: aperta,

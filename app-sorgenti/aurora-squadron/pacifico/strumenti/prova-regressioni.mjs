@@ -821,6 +821,9 @@ try {
 try {
   const { controlliFoto } = await import(new URL('file://' + path.join(PAC, 'strumenti/prova-foto.mjs')).href);
   await controlliFoto(ok);
+  // (18/12) la profondità di campo (BLUR) e il salvataggio sul Safari dei telefoni: strumenti/prova-foto-fuoco.mjs
+  const { controlliFuoco } = await import(new URL('file://' + path.join(PAC, 'strumenti/prova-foto-fuoco.mjs')).href);
+  await controlliFuoco(ok);
 } catch (e) { ok('blocco 32: modalità foto' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 33. IL FRONTE DEL PACIFICO (rientrato il 18/12): dieci isole in fila, pressione del nemico, isole prese e perse, carta animata nel menu. Un'isola in cima o in fondo

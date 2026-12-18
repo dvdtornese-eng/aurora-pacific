@@ -25,33 +25,33 @@ class Elemento {
 const figlio = (padre, sel, attr) => { const e = new Elemento(attr); e.sel = sel; padre.figli.push(e); return e; };
 
 const clic = []; let scaricati = [], condivisi = [];
-const creaMondo = ({ condivisione = 'assente', tocco = false } = {}) => {
-  scaricati = []; condivisi = []; clic.length = 0;
+const creaMondo = ({ condivisione = 'assente', tocco = false, profondita, blobNulli = 0, larghezza = 8, altezza = 4, senzaDownload = false } = {}) => {
+  scaricati = []; condivisi = []; clic.length = 0; let nulli = blobNulli, sblocca = null;
   const barra = new Elemento(), anteprima = new Elemento({ hidden: true }), velo = new Elemento({ hidden: true }), lampo = new Elemento(), avviso = new Elemento();
   for (const f of ['nessuno', 'seppia', 'bn', 'colore', 'kodachrome', 'cinegiornale', 'sbiadito']) figlio(barra, '[data-filtro]', { dataset: { filtro: f } });
   const bFuoco = figlio(barra, '[data-dof]'), dof = new Elemento({ hidden: true });   // FOCUS BLUR
   const bScatta = figlio(barra, '[data-scatta]'), bEsci = figlio(barra, '[data-esci]');
   const img = figlio(anteprima, 'img'), stato = figlio(anteprima, '[data-stato]'), bSalva = figlio(anteprima, '[data-salva]'), bAncora = figlio(anteprima, '[data-ancora]');
   const grana = new Elemento({ width: 4, height: 2, hidden: true }); grana.getContext = () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} });
-  const canvas = new Elemento({ width: 8, height: 4 });   // il canvas del mondo
+  const canvas = new Elemento({ width: larghezza, height: altezza });   // il canvas del mondo
   const finestra = { ascoltatori: {}, addEventListener(t, f, o) { (this.ascoltatori[t] ||= []).push({ f, cattura: o === true || !!(o && o.capture) || (o === true) }); },
     manda(t, ev) { for (const { f } of this.ascoltatori[t] || []) f(ev); } };
   globalThis.document = { createElement: nome => {
     if (nome === 'canvas') { const c = new Elemento({ width: 0, height: 0 }); c.getContext = () => ({ drawImage() {}, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(120) }), putImageData() {} });
-      c.toBlob = (cb, tipo) => cb(new Blob([new Uint8Array(2048)], { type: tipo })); return c; }
-    const a = new Elemento(); a.click = () => scaricati.push({ nome: a.download, href: a.href }); return a;
+      c.toBlob = (cb, tipo) => { if (nulli-- > 0) cb(null); else cb(new Blob([new Uint8Array(2048)], { type: tipo })); }; return c; }
+    const a = new Elemento(senzaDownload ? {} : { download: '' }); a.click = () => scaricati.push({ nome: a.download, href: a.href }); return a;
   }, body: { append() {} } };
   const nav = { userAgent: 'prova', maxTouchPoints: 0 };
   if (condivisione !== 'assente') {
     nav.canShare = d => !!(d && d.files && d.files.length);
-    nav.share = async d => { condivisi.push(d); if (condivisione === 'annulla') { const e = new Error('annullata'); e.name = 'AbortError'; throw e; } if (condivisione === 'rifiuta') { const e = new Error('nega'); e.name = 'NotAllowedError'; throw e; } };
+    nav.share = async d => { condivisi.push(d); if (condivisione === 'annulla') { const e = new Error('annullata'); e.name = 'AbortError'; throw e; } if (condivisione === 'rifiuta') { const e = new Error('nega'); e.name = 'NotAllowedError'; throw e; } if (condivisione === 'sospesa') await new Promise(r => { sblocca = r; }); };
   }
   Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true });
   let usciti = 0, alzati = 0, abbassati = 0; const orbite = [], zoom = [];
-  const camera = { manuale() {}, camera() {}, orbita: (a, b) => orbite.push([a, b]), zoom: k => zoom.push(k) };
-  return { barra, anteprima, velo, lampo, avviso, grana, canvas, finestra, bFuoco, dof, bScatta, bEsci, bSalva, bAncora, img, stato, camera, orbite, zoom,
+  const camera = { manuale() {}, camera() {}, fuoco: () => 28, orbita: (a, b) => orbite.push([a, b]), zoom: k => zoom.push(k) };
+  return { sblocca: () => sblocca && sblocca(), barra, anteprima, velo, lampo, avviso, grana, canvas, finestra, bFuoco, dof, bScatta, bEsci, bSalva, bAncora, img, stato, camera, orbite, zoom,
     cont: { get usciti() { return usciti; }, get alzati() { return alzati; }, get abbassati() { return abbassati; } },
-    opz: { scena: {}, camera, canvas, barra, velo, grana, dof, avviso, anteprima, lampo, alza: () => { alzati++; }, abbassa: () => { abbassati++; }, uscita: () => { usciti++; }, finestra, tocco: () => tocco } };
+    opz: { scena: {}, profondita, camera, canvas, barra, velo, grana, dof, avviso, anteprima, lampo, alza: () => { alzati++; }, abbassa: () => { abbassati++; }, uscita: () => { usciti++; }, finestra, tocco: () => tocco } };
 };
 const evento = (code, target = {}) => { const e = { code, target: { closest: () => null, ...target }, fermato: false, immediato: false, preso: false, preventDefault() { this.preso = true; }, stopImmediatePropagation() { this.immediato = true; }, stopPropagation() { this.fermato = true; } }; return e; };
 const fotogrammi = (f, n) => { for (let i = 0; i < n; i++) f.dopo(); };
@@ -89,8 +89,8 @@ async function controlli(ok) {
   }
 
   // ---- 2. scatto → anteprima → SAVE: scarica (Mac/PC) ----
-  const scatta = async (m, f, filtro = 'nessuno') => {
-    f.entra(); if (filtro !== 'nessuno') m.barra.querySelectorAll('[data-filtro]').find(b => b.dataset.filtro === filtro).click();
+  const scatta = async (m, f, filtro = 'nessuno', conFuoco = false) => {
+    f.entra(); if (conFuoco && !f.fuoco()) m.bFuoco.click(); if (filtro !== 'nessuno') m.barra.querySelectorAll('[data-filtro]').find(b => b.dataset.filtro === filtro).click();
     m.bScatta.click();
     if (!scatta.detto) { scatta.detto = true; ok('foto: TAKE PHOTO accende il lampo (copre il canvas mentre cambia risoluzione)', m.lampo.classList.contains('pieno')); }
     fotogrammi(f, 8); await attendi();
@@ -138,6 +138,64 @@ async function controlli(ok) {
     for (const filtro of F.ORDINE_FILTRI) { const m = creaMondo(); const f = F.creaFoto(m.opz); try { f.entra(); m.bFuoco.click(); const vivo = !m.dof.hidden && f.fuoco(); await scatta(m, f, filtro); fuochi.push(vivo && !!f.ultima() && f.ultima().byte > 0); } catch { fuochi.push(false); } }
     ok('foto: FOCUS BLUR si accende (velo dal vivo) e ogni filtro produce una foto sfocata ai bordi', fuochi.length === 7 && fuochi.every(Boolean), fuochi.join(' '));
     { const m = creaMondo(); const f = F.creaFoto(m.opz); f.entra(); m.bFuoco.click(); m.bFuoco.click(); const spento = m.dof.hidden && !f.fuoco(); m.bFuoco.click(); f.esci(); ok('foto: FOCUS BLUR si spegne col secondo tocco e quando si esce dalla modalità foto', spento && m.dof.hidden && m.bFuoco.attr['aria-pressed'] !== undefined); }
+  }
+  // ---- 4b. la profondità di campo (pulsante BLUR): si chiede allo scatto, mai se è spenta, e se manca la foto esce lo stesso ----
+  const mappaFinta = (lontano = 600) => ({ sw: 8, sh: 4, dist: Float32Array.from({ length: 32 }, (_, i) => (i % 8 < 4 ? 28 : lontano)) });
+  {
+    let chiamate = 0, ricevuto = null;
+    const m = creaMondo({ profondita: o => { chiamate++; ricevuto = o; return mappaFinta(); } }); const f = F.creaFoto(m.opz);
+    f.entra();
+    ok('foto: FOCUS BLUR è spento di partenza (velo dal vivo spento, pulsante non premuto)', f.fuoco() === false && m.bFuoco.attr['aria-pressed'] === 'false' && !m.bFuoco.classList.contains('on') && m.dof.hidden);
+    m.bFuoco.click();
+    ok('foto: FOCUS BLUR si accende: il pulsante lo dice (aria-pressed) e compare il velo dal vivo sui bordi', f.fuoco() === true && m.bFuoco.attr['aria-pressed'] === 'true' && m.bFuoco.classList.contains('on') && !m.dof.hidden);
+    m.bScatta.click(); fotogrammi(f, 8); await attendi();
+    const e = m.finestra.__ultimaFoto && m.finestra.__ultimaFoto.fuoco;
+    ok('foto: con FOCUS BLUR acceso lo scatto chiede la mappa delle distanze una volta, con la misura della foto, e la profondità di campo vera va a segno (senza il ripiego dei bordi)', chiamate === 1 && ricevuto && ricevuto.w === 8 && ricevuto.h === 4 && e && e.stato === 'ok' && e.sfocati > 0.4 && e.nitidi > 0.4 && !e.bordi, JSON.stringify(e));
+    m.bAncora.click(); m.bFuoco.click();
+    ok('foto: il pulsante FOCUS BLUR si spegne e lo dice', f.fuoco() === false && m.bFuoco.attr['aria-pressed'] === 'false' && !m.bFuoco.classList.contains('on') && m.dof.hidden);
+    m.bScatta.click(); fotogrammi(f, 8); await attendi();
+    ok('foto: con FOCUS BLUR spento la mappa non si chiede nemmeno (nessun costo) e la foto esce', chiamate === 1 && m.finestra.__ultimaFoto.fuoco.stato === 'spento' && f.anteprimaAperta());
+  }
+  {
+    const casi = { 'mappa assente (null)': () => null, 'errore della scheda': () => { throw new Error('scheda'); }, 'nessun punto a fuoco': () => mappaFinta(600).dist.fill(600) && ({ sw: 8, sh: 4, dist: new Float32Array(32).fill(600) }) };
+    const esiti = [];
+    for (const [nome, profondita] of Object.entries(casi)) { const m = creaMondo({ profondita }); const f = F.creaFoto(m.opz); await scatta(m, f, 'nessuno', true); esiti.push(`${nome}: ${f.anteprimaAperta() && f.ultima().byte > 0 ? 'foto ok' : 'NIENTE FOTO'} (${m.finestra.__ultimaFoto && m.finestra.__ultimaFoto.fuoco.stato})`); }
+    ok('foto: se la profondità non c\'è, la scheda sbaglia o nulla è a fuoco, la foto esce lo stesso', esiti.every(x => /foto ok/.test(x)), esiti.join(' | '));
+    const m = creaMondo(); const f = F.creaFoto(m.opz); await scatta(m, f, 'nessuno', true);
+    ok('foto: senza scena vera (nessun renderer, o la scheda che sbaglia) la profondità non c\'è e lo scatto ripiega sulla sfocatura dei bordi (come il velo dal vivo)', f.anteprimaAperta() && m.finestra.__ultimaFoto.fuoco.stato === 'profondità non disponibile' && m.finestra.__ultimaFoto.fuoco.bordi === true, JSON.stringify(m.finestra.__ultimaFoto.fuoco));
+    const m2 = creaMondo({ profondita: () => ({ sw: 8, sh: 4, dist: new Float32Array(32).fill(600) }) }); const f2 = F.creaFoto(m2.opz); await scatta(m2, f2, 'nessuno', true);
+    ok('foto: se la profondità c\'è ma nulla è a fuoco (l\'aereo non è in scena) non si sfocano i bordi a caso: la foto resta com\'è', m2.finestra.__ultimaFoto.fuoco.stato === 'nessuna zona a fuoco' && !m2.finestra.__ultimaFoto.fuoco.bordi);
+  }
+  // ---- 4c. il Safari dei telefoni: memoria e foto vuote ----
+  {
+    const m = creaMondo({ blobNulli: 1, larghezza: 30, altezza: 20 }); const f = F.creaFoto(m.opz); await scatta(m, f);
+    ok('foto: se la prima foto non si crea (toBlob dà null) si riprova a due terzi di misura e il file arriva', f.anteprimaAperta() && f.ultima().w === 20 && f.ultima().h === 13 && f.ultima().byte > 0, JSON.stringify(f.ultima()));
+  }
+  {
+    const m = creaMondo({ blobNulli: 9 }); const f = F.creaFoto(m.opz); await scatta(m, f);
+    ok('foto: se la foto non si crea mai lo dice (SAVE FAILED), toglie il lampo e non resta bloccato', !f.anteprimaAperta() && m.avviso.textContent === 'SAVE FAILED' && !m.lampo.classList.contains('pieno'), m.avviso.textContent);
+    m.bScatta.click(); ok('foto: dopo un errore si può scattare di nuovo', m.lampo.classList.contains('pieno'));
+  }
+  {
+    const m = creaMondo({ larghezza: 6000, altezza: 4000 }); const f = F.creaFoto(m.opz); m.opz.scena = {}; f.entra(); m.bScatta.click(); fotogrammi(f, 8); await attendi();
+    const u = f.ultima();
+    ok('foto: uno schermo enorme (24 milioni di pixel) si riduce sotto i 12 milioni (tetto di memoria del Safari dei telefoni), con la stessa proporzione', !!u && u.w * u.h <= 12e6 && Math.abs(u.w / u.h - 1.5) < 0.01, u ? `${u.w}×${u.h}` : 'niente');
+  }
+  {
+    const m = creaMondo({ condivisione: 'sospesa', tocco: true }); const f = F.creaFoto(m.opz); await scatta(m, f);
+    m.bSalva.click(); m.bSalva.click(); m.bSalva.click(); await attendi();
+    ok('foto: tocchi ripetuti su SAVE mentre il foglio di condivisione è aperto aprono un foglio solo (un secondo darebbe un errore del browser)', condivisi.length === 1, `fogli ${condivisi.length}`);
+    m.sblocca(); await attendi(); m.bSalva.click(); await attendi();
+    ok('foto: chiuso il foglio si può condividere di nuovo', condivisi.length === 2 && /SHARED/.test(m.stato.textContent));
+    ok('foto: la condivisione non mette titolo né testo (iOS a volte scarta il file se ci sono)', !('title' in condivisi[0]) && !('text' in condivisi[0]) && !('url' in condivisi[0]));
+  }
+  {
+    const m = creaMondo({ condivisione: 'rifiuta', tocco: true }); const f = F.creaFoto(m.opz); await scatta(m, f); m.bSalva.click(); await attendi();
+    ok('foto: sul telefono, se la condivisione fallisce e si scarica, resta scritto di tenere premuta la foto (il download va in File, non in Foto)', scaricati.length === 1 && /TOUCH AND HOLD/.test(m.stato.textContent), m.stato.textContent);
+    const m2 = creaMondo({ condivisione: 'assente', tocco: false }); const f2 = F.creaFoto(m2.opz); await scatta(m2, f2); m2.bSalva.click(); await attendi();
+    ok('foto: sul Mac il download dice SAVED col nome del file', scaricati.length === 1 && /^SAVED pacifico-/.test(m2.stato.textContent));
+    const m3 = creaMondo({ condivisione: 'assente', tocco: true, senzaDownload: true }); const f3 = F.creaFoto(m3.opz); await scatta(m3, f3); m3.bSalva.click(); await attendi();
+    ok('foto: un Safari che non sa «download» non apre la foto al posto del gioco: resta il suggerimento di tenerla premuta', !scaricati.length && /TOUCH AND HOLD/.test(m3.stato.textContent) && f3.anteprimaAperta(), m3.stato.textContent);
   }
   // ---- 5. la tastiera ----
   {
