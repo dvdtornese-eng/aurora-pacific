@@ -173,13 +173,14 @@ try {
 } catch (e) { ok("blocco 9: camera da dietro in proporzione all'apertura" + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 10. TRAILER BLOCCATO (17/12: «il video di presentazione è cambiato… l'hai tagliato»): durata, numero e confini delle scene sono quelli dell'originale
-//     (36 s, 16 inquadrature). Se si cambia il copione apposta, si aggiorna questa tabella nello stesso commit.
+//     (36 s, 16 inquadrature dell'originale + `cannoni`, 18/12: Davide ha chiesto il Corsair che spara allo Zero con spari più spettacolari;
+//     è un pezzo preso a `colpito`, nessuna scena tolta). Se si cambia il copione apposta, si aggiorna questa tabella nello stesso commit.
 try {
   const { TRAILER, DURATA } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
-  const ATTESE = [['gancio', 0, 3.1], ['squadriglia', 3.1, 6.06], ['elica', 6.06, 7.6], ['pilota', 7.6, 9.65], ['cabina', 9.65, 10.75], ['rottura', 10.75, 12.07], ['dal sole', 12.07, 14], ['virata', 14, 16], ['mirino', 16, 18.06], ['colpito', 18.06, 21], ['in mare', 21, 24.02], ['flotta', 24.02, 26], ['contraerea', 26, 27.7], ['picchiata', 27.7, 29.62], ['impatto', 29.62, 32.57], ['titolo', 32.57, 37]];
+  const ATTESE = [['gancio', 0, 3.1], ['squadriglia', 3.1, 6.06], ['elica', 6.06, 7.6], ['pilota', 7.6, 9.65], ['cabina', 9.65, 10.75], ['rottura', 10.75, 12.07], ['dal sole', 12.07, 14], ['virata', 14, 16], ['mirino', 16, 18.06], ['cannoni', 18.06, 19.56], ['colpito', 19.56, 21], ['in mare', 21, 24.02], ['flotta', 24.02, 26], ['contraerea', 26, 27.7], ['picchiata', 27.7, 29.62], ['impatto', 29.62, 32.57], ['titolo', 32.57, 37]];
   const q = TRAILER.inquadrature;
   ok('trailer: durata 36 s', DURATA === 36 && TRAILER.durata === 36);
-  ok('trailer: 16 inquadrature come l\'originale', q.length === ATTESE.length, q.length);
+  ok('trailer: 17 inquadrature (le 16 dell\'originale e i cannoni)', q.length === ATTESE.length && q.length === 17, q.length);
   ok('trailer: nomi e confini delle scene invariati', ATTESE.every((a, i) => q[i] && q[i].nome === a[0] && q[i].da === a[1] && q[i].a === a[2]));
 } catch (e) { ok('blocco 10: trailer bloccato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
@@ -201,7 +202,7 @@ try {
 // 12. NEMICI DEL TRAILER E PILOTA FERMO (17/12: «p51d che sparano altri p51d invece dei giapponesi»; «il pilota non deve alzare le mani»).
 //     Causa del primo: gli attori `ruolo: 'zero'` senza `modello` prendevano il default 'p51' e nemici3d disegna ciò che dice `m`.
 //     Qui: ogni nemico del trailer si disegna come Zero (modello giapponese), ogni amico come aereo americano; nessun gesto con le
-//     mani nel trailer (solo `forza`: lo Zero colpito che lotta con la cloche); la vita in volo muove davvero gli aerei.
+//     mani nel trailer (nemmeno `forza`, dal 18/12); la vita in volo muove davvero gli aerei.
 try {
   const { TRAILER } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
   const { nomeModelloAttore } = await import(new URL('../src/apertura/modello-attore.js', import.meta.url).href);
@@ -217,7 +218,7 @@ try {
   const reg = leggi('src/apertura/regia.js');
   ok('regia: il modello dell\'attore viene da modelloAttore (niente default p51 per gli Zero)', /m:\s*modelloAttore\(d\)/.test(reg) && !/d\.modello \|\| 'p51'/.test(reg));
   const cop = leggi('src/apertura/copione.js');
-  const gesti = [...cop.matchAll(/gesto:\s*\['(\w+)'/g)].map(m => m[1]).filter(g => g !== 'forza');
+  const gesti = [...cop.matchAll(/gesto:\s*\['(\w+)'/g)].map(m => m[1]);   // (18/12) nessuna eccezione: nemmeno `forza` (lo Zero che lotta con la cloche)
   ok('trailer: il pilota non fa gesti con le mani (solo testa e bocca)', gesti.length === 0, gesti.join(','));
   // la vita in volo: in 2,5 s (un'inquadratura) rollio e beccheggio cambiano abbastanza da vedersi, ma piano (niente scossette)
   let rolMax = 0, becMax = 0, velMax = 0, prev = null;
@@ -789,6 +790,18 @@ try {
   const c40 = leggi('src/stile-40.css');
   ok('hangar: il pulsante del via («FLY · OPEN BATTLE» e le traduzioni) va a capo e non esce dal pulsante (era tagliato a «OPEN BATT…» su iPhone)', /\.g-azioni \.m-btn\.vola\{white-space:normal;/.test(c40));
 } catch (e) { ok('blocco 31: vetrina pulita' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 30. TRAILER: MANI FERME E SPARI (18/12, Davide: «il video di presentazione deve essere fatto con F4U che spara contro aereo giapponese, il pilota non muove le mani
+//     o le dita e soprattutto gli spari devono essere più fighi»): nel trailer nessun pilota muove mani né dita (né gesti, né stick, né manetta, né dita sotto i g: prova
+//     vera su creaPilota con uno scheletro finto, controprova senza `fermo`); la regia mira i colpi allo Zero davanti al bersaglio, i colpi a segno hanno il loro
+//     effetto sul corpo dello Zero, l'inquadratura «cannoni» sta fuori dalla cabina e lo Zero resta nel quadro su cinque schermi; lampi di bocca, traccianti e bossoli
+//     del cinema sono nel disegno (strumenti/prova-inquadrature-trailer.mjs).
+try {
+  const { controllaMani, controllaSpari } = await import(path.join(PAC, 'strumenti/prova-inquadrature-trailer.mjs'));
+  const m = await controllaMani(), sp = await controllaSpari();
+  ok('trailer: mani e dita dei piloti ferme (nessun gesto, stick, manetta o dita che si stringono), con la controprova che senza `fermo` si muovono', m.difetti.length === 0, m.difetti[0] || '');
+  ok('trailer: il Corsair spara allo Zero (colpi mirati davanti al bersaglio, colpi a segno sul suo corpo, «cannoni» fuori dalla cabina, Zero nel quadro su 5 schermi, bossoli e traccianti nel disegno)', sp.difetti.length === 0, sp.difetti[0] || '');
+} catch (e) { ok('blocco 30: mani ferme e spari del trailer' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
