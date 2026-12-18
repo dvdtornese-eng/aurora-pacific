@@ -337,15 +337,20 @@ try {
 }
 
 // 17. GREGARI UNO DENTRO L'ALTRO (18/12, Davide: «ci sono due modelli di aereo uno dentro l'altro quando gioco», dopo i gregari sempre presenti):
-//     pilotaGregario non ha nessuna separazione: i due gregari scelgono lo stesso Zero e passano dal giocatore o fra loro (centri a 1-4 m,
-//     per secondi interi). Con l'apertura di un P-51 di 11,3 m, sotto i 12 m i modelli si toccano. Quattro voli simulati di 90 s col pilota
-//     automatico (Dogfight, due missioni, due bravure): nessuna coppia (giocatore, gregario, gregario) a meno di 12 m fra i centri.
+//     pilotaGregario non aveva nessuna separazione: i due gregari sceglievano lo stesso Zero e passavano dal giocatore o fra loro (centri a 1-4 m,
+//     per secondi interi; su 495 voli di 2 minuti 231 avevano almeno un momento sotto i 12 m, in tutto 470 s). Con l'apertura di un P-51 di
+//     11,3 m, sotto i 12 m i modelli si toccano. Ora `separaGregario` (sim/gregari.js, regole 114) sterza via dal punto di massimo avvicinamento.
+//     Dieci voli simulati di 90 s col pilota automatico, in attesa e all'attacco (ordini COVER, ATTACK, TARGET, BREAK; sei missioni, due bravure):
+//     nessuna coppia (giocatore, gregario, gregario) a meno di 12 m fra i centri.
 try {
   const { nuovaPartita, passo } = await import(path.join(PAC, 'src/sim/volo.js'));
   const { creaPilota, ABILITA } = await import(path.join(PAC, 'strumenti/pilota-auto.mjs'));
   const MIN = 12, cattivi = [];
-  for (const [id, ab] of [['scramble', 'discreto'], ['scramble', 'bravo'], ['hornets', 'discreto'], ['hornets', 'bravo']]) {
-    const s = nuovaPartita(1, 'dogfight', { missione: id }); s.invulnerabileFino = 1e9;
+  // [missione, bravura, ordine]: 0 COVER, 1 ATTACK, 3 MY TARGET, 4 BREAK (sim/gregari.js ORDINE)
+  const VOLI = [['scramble', 'discreto', 0], ['scramble', 'bravo', 0], ['hornets', 'discreto', 0], ['hornets', 'bravo', 0], ['scramble', 'discreto', 1],
+    ['scramble', 'bravo', 3], ['hornets', 'discreto', 1], ['hornets', 'bravo', 4], ['fortress', 'discreto', 1], ['twofronts', 'discreto', 0]];
+  for (const [id, ab, ord] of VOLI) {
+    const s = nuovaPartita(1, 'dogfight', { missione: id }); s.invulnerabileFino = 1e9; s.ordine = ord;
     const pil = creaPilota(ABILITA[ab], 1);
     let minD = 1e9, sotto = 0;
     for (let i = 0; i < 60 * 90; i++) {
@@ -355,9 +360,9 @@ try {
       for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const d = Math.hypot(L[a][0] - L[b][0], L[a][1] - L[b][1], L[a][2] - L[b][2]); if (d < minD) minD = d; if (d < MIN) dentro = true; }
       if (dentro) sotto++;
     }
-    if (sotto) cattivi.push(`${id}/${ab}: min ${minD.toFixed(1)} m, ${(sotto / 60).toFixed(1)} s sotto ${MIN} m`);
+    if (sotto) cattivi.push(`${id}/${ab}/ordine ${ord}: min ${minD.toFixed(1)} m, ${(sotto / 60).toFixed(1)} s sotto ${MIN} m`);
   }
-  ok(`gregari: mai a meno di ${MIN} m dal giocatore né fra loro (4 voli simulati da 90 s)`, !cattivi.length, cattivi.join(' | '));
+  ok(`gregari: mai a meno di ${MIN} m dal giocatore né fra loro (${VOLI.length} voli simulati da 90 s, anche all'attacco)`, !cattivi.length, cattivi.join(' | '));
 } catch (e) { ok('blocco 17: gregari uno dentro l\'altro' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 18. SCUOLA, PASSO «WINGMEN ATTACK» SALTATO (18/12, collaudo): entra() azzera S.b e il passo non lo reimposta, quindi `abbattutiGregari + abbattuti - S.b >= 1`

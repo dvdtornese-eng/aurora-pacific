@@ -41,6 +41,14 @@ export const GREGARI = {
   pausaRadio: 720,         // passi tra una chiamata alla radio e l'altra (coda libera, nemico avvistato)
   zeroPortata: 520, zeroMira: 0.96, zeroCadenza: 7, zeroProbabilita: 0.2, zeroDanno: 10,   // gli Zero contro i gregari
   inVolo: 150,             // passo della prima frase della radio (Red Two e Red Three in ala)
+  // (18/12) separazione: un P-51 ha l'apertura di 11,3 m, quindi a meno di ~12 m fra i centri i modelli si toccano («due aerei uno
+  // dentro l'altro», Davide). Fuori dalla formazione stretta (FORM UP sta a 21 m) nessuno entra nei 18 m dal giocatore o dall'altro gregario.
+  distSicura: 22,          // sotto questa distanza (prevista al punto di massimo avvicinamento) si sterza via
+  evitaTempo: 3,           // secondi guardati avanti: a 90 m/s e 0,62 rad/s di virata servono quasi 2 s per spostarsi di 15 m
+  evitaForza: 12,           // peso della sterzata via contro la direzione voluta (che ha lunghezza 1): a 12 m comanda lei
+  evitaMargine: 0.6, evitaChiusuraMax: 160,   // più ci si avvicina in fretta, più largo il margine (+0,6 m per ogni m/s: a 150 m/s +90 m)
+  evitaVirata: 0.45,       // virata in più (fino a +45%, come lo Zero che schiva) quando la sterzata via è al massimo
+  evitaVel: 16,            // m/s in più o in meno chiesti alla velocità quando la sterzata è al massimo: sotto di lui non si scende in un attimo, si scivola avanti o indietro
 };
 
 // ---- nascita: dalla partita nuova, dopo la battaglia (battaglia.js: creaBattaglia) ----
@@ -129,6 +137,8 @@ export function pilotaGregario(s, a) {
   const avantiSuolo = Math.max(quotaSolida(s.terreno, a.x + a.fx * a.vel * 2.5, a.z + a.fz * a.vel * 2.5), quotaSolida(s.terreno, a.x, a.z));
   const lD = Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]) || 1;
   D[0] /= lD; D[1] /= lD; D[2] /= lD;
+  const sep = separaGregario(s, a, D);   // (18/12) mai dentro il giocatore né dentro l'altro gregario, anche all'attacco
+  vVoluta += sep.dv;
   if (a.y - avantiSuolo < 110) D[1] = Math.max(D[1], (110 - (a.y - avantiSuolo)) / 60);
   const A = s.arena;
   if (a.y > (A ? A.tetto - 150 : 2000)) D[1] = Math.min(D[1], -0.2);
@@ -138,7 +148,7 @@ export function pilotaGregario(s, a) {
     const rx = a.x - A.cx, rz = a.z - A.cz, dr = Math.sqrt(rx * rx + rz * rz);
     if (dr > A.raggio) { const f = clamp((dr - A.raggio) / 300, 0, 2); D[0] -= rx / dr * f; D[2] -= rz / dr * f; }
   }
-  gira(a, D, G.virata, dt, GIRA_CACCIA);
+  gira(a, D, G.virata * (1 + G.evitaVirata * sep.u), dt, GIRA_CACCIA);
   const costo = a.carico > 1.5 ? (a.carico - 1.5) * 0.9 : 0;
   a.vel += ((vVoluta - a.vel) * 0.8 - 9.8 * a.fy * 0.6 - costo) * dt;
   a.vel = clamp(a.vel, G.velMin, G.velMax);
@@ -158,6 +168,51 @@ export function pilotaGregario(s, a) {
   }
   // l'urto col suolo o col mare
   if (a.y <= quotaSolida(s.terreno, a.x, a.z) + 2) abbattiGregario(s, a, true);
+}
+
+// (18/12) la separazione: dove sarò, rispetto a un altro aereo, quando saremo più vicini nei prossimi `evitaTempo` secondi
+// (tutti e due a velocità e rotta costanti)? Se è sotto `distSicura` si somma alla direzione voluta (di lunghezza 1) una sterzata
+// via da quel punto, tanto più forte quanto più vicino: da lontano la sterzata è lieve (basta un filo), da vicino comanda lei.
+// Vale per il giocatore e per l'altro gregario, in formazione e all'attacco (due gregari sullo stesso Zero non si attraversano più).
+// Niente casualità: se i centri coincidono si va da un lato scelto da `lato` (±1, diverso per i due gregari).
+const _S = { u: 0, dv: 0 };
+function evitaUno(a, ox, oy, oz, ovx, ovy, ovz, D) {
+  const G = GREGARI;
+  const rx = a.x - ox, ry = a.y - oy, rz = a.z - oz;                                           // io rispetto all'altro
+  const wx = a.fx * a.vel - ovx, wy = a.fy * a.vel - ovy, wz = a.fz * a.vel - ovz;             // la mia velocità rispetto alla sua
+  const w2 = wx * wx + wy * wy + wz * wz;
+  const t = w2 > 1 ? clamp(-(rx * wx + ry * wy + rz * wz) / w2, 0, G.evitaTempo) : 0;          // istante del massimo avvicinamento
+  let cx = rx + wx * t, cy = ry + wy * t, cz = rz + wz * t;
+  let d = Math.sqrt(cx * cx + cy * cy + cz * cz);
+  // il margine cresce con la velocità con cui ci si avvicina: da fermi l'altro non può spostarsi di molto, a 150 m/s sì
+  const chiusura = -(rx * wx + ry * wy + rz * wz) / (Math.sqrt(rx * rx + ry * ry + rz * rz) || 1);
+  const sicura = G.distSicura + clamp(chiusura, 0, G.evitaChiusuraMax) * G.evitaMargine;
+  if (d >= sicura) return;
+  // la direzione di fuga: lontano dal punto di massimo avvicinamento. Se quel punto è quasi sul mio (sotto 8 m) la sua direzione è
+  // un caso (cambia a ogni passo e il gregario si dimena): si sceglie allora il lato, uguale passo dopo passo, perpendicolare alla
+  // velocità relativa (a destra del proprio muso se è il posto 0, a sinistra se è il posto 1: i due gregari si aprono in due versi)
+  let ex = cx, ey = cy, ez = cz;
+  const m = d < 8 ? d / 8 : 1;
+  if (m < 1) {
+    let lx = -a.fz * a.lato, ly = 0.25, lz = a.fx * a.lato;
+    if (w2 > 1) { const pw = (lx * wx + ly * wy + lz * wz) / w2; lx -= wx * pw; ly -= wy * pw; lz -= wz * pw; }
+    const ll = Math.sqrt(lx * lx + ly * ly + lz * lz) || 1, c0 = d || 1;
+    ex = cx / c0 * m + lx / ll * (1 - m); ey = cy / c0 * m + ly / ll * (1 - m); ez = cz / c0 * m + lz / ll * (1 - m);
+  } else { ex /= d; ey /= d; ez /= d; }
+  const f = (sicura - d) / sicura, k = G.evitaForza * f;
+  D[0] += ex * k; D[1] += ey * k; D[2] += ez * k;
+  // anche la velocità: se l'altro mi sta davanti rallento, se mi sta dietro accelero; quasi in colonna (sotto o sopra) chi è il posto 0
+  // e il giocatore si fanno avanti, il posto 1 resta indietro (i gregari stanno comunque un po' più avanti del giocatore)
+  const lungo = rx * a.fx + ry * a.fy + rz * a.fz;
+  _S.dv += G.evitaVel * f * (lungo > 3 ? 1 : lungo < -3 ? -1 : a.posto ? -1 : 1);
+  if (f > _S.u) _S.u = f;
+}
+// aggiorna D (direzione voluta) e restituisce l'urgenza (0 nulla, 1 al massimo, per stringere la virata) e la correzione di velocità
+function separaGregario(s, a, D) {
+  _S.u = 0; _S.dv = 0;
+  evitaUno(a, s.pos[0], s.pos[1], s.pos[2], s.dir[0] * s.vel, s.dir[1] * s.vel, s.dir[2] * s.vel, D);
+  for (const n of s.stormo) if (n !== a && n.gregario && n.vivo) evitaUno(a, n.x, n.y, n.z, n.fx * n.vel, n.fy * n.vel, n.fz * n.vel, D);
+  return _S;
 }
 
 // lo Zero da attaccare, secondo l'ordine: COVER lo Zero più vicino al giocatore (entro `copre`), ATTACK il più vicino
