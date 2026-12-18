@@ -1445,5 +1445,15 @@ try {
   ok('consigli: al primo abbattimento la radio dice di finire gli altri, e ogni frase detta è una di quelle tradotte', /finish the rest/.test(dette[dette.length - 1]) && dette.every(f => FRASI_CONSIGLI.includes(f)), JSON.stringify(dette.slice(-2)));
 } catch (e) { ok('blocco 44: niente scritte a schermo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 40. FUMO, ARIA E ACQUA ALZATA (18/12, Davide: «Fai ripartire tutto ciò che è fermo»; rientrano dal 16-17/12): il vento sull'aria (alisei senza vento di partita,
+//     fermo nel trailer), le colonne di fumo a nastro che si piegano col vento (al più 10 incendi, le navi con fiamme più alte, i depositi), l'aria che trema sopra
+//     scoppi e fuochi (schermo.calore), le scie di condensa alte dei bombardieri (e del giocatore da 1900 m) e le scie delle ali da 5 g, la colonna d'acqua del
+//     siluro nella fiancata. Il vero effetti.js gira in Node e si leggono i vertici dei nastri: strumenti/prova-fx-aria.mjs. Sbarco e Mk 13 restano fuori (Meshy).
+try {
+  const { controllaAria } = await import(new URL('file://' + path.join(PAC, 'strumenti/prova-fx-aria.mjs')).href);
+  const r = await controllaAria();
+  for (const c of r.tutti) ok(c.nome, c.si, c.d);
+} catch (e) { ok('blocco 40: fumo, aria e acqua alzata' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
