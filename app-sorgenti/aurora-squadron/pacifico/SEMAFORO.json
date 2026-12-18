@@ -1,0 +1,6 @@
+{
+ "_come_si_legge": "La luce del semaforo. «verde»: si può pubblicare; «rosso»: il workflow non pubblica (congelamento, es. durante un ritorno a una versione precedente). Si cambia con un commit; il motivo è obbligatorio.",
+ "stato": "verde",
+ "motivo": "",
+ "scadenza_minuti": 45
+}

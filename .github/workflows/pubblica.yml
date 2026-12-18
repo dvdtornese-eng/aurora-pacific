@@ -6,11 +6,12 @@ name: Pubblica il gioco
 on:
   push:
     branches: [main]
+    paths-ignore: ['app-sorgenti/aurora-squadron/pacifico/SEMAFORO-LUCCHETTO.json']   # prendere o rilasciare il lucchetto non pubblica
   workflow_dispatch:
 
 concurrency:
   group: pubblica-gioco
-  cancel-in-progress: true
+  cancel-in-progress: false   # (18/12 semaforo) un deploy FTP non si interrompe a metà: i push fanno la coda
 
 permissions:
   contents: read
@@ -20,18 +21,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # il semaforo legge i commit del push
+      - name: Semaforo (luce verde, «Provato su iPhone/iPad/Mac», un controllo per ogni difetto)
+        env:
+          PRIMA: ${{ github.event.before }}
+        run: node app-sorgenti/aurora-squadron/pacifico/strumenti/semaforo.mjs cancello --da "$PRIMA" --a "$GITHUB_SHA"
+      - name: Segni di conflitto e numeri delle regole doppi
+        run: node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Controlla che i Secrets FTP ci siano
+      - name: Prova su iPhone, iPad e Mac (WebKit e Chromium)
+        # WebKit = il motore di Safari. Nel cloud di Claude non si può installare, qui sì. Per ora non blocca [DA VERIFICARE che WebKit giri qui: poi togliere continue-on-error]
+        continue-on-error: true
+        run: |
+          npx playwright install --with-deps webkit chromium
+          node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi-browser.mjs
+      - name: Controlla che i Secrets FTP ci siano e che questo sia ancora l'ultimo main
         id: controllo
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
         run: |
-          if [ -z "$FTP_SERVER" ]; then
+          CIMA=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ -n "$CIMA" ] && [ "$CIMA" != "$GITHUB_SHA" ]; then
+            echo "pronto=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::Semaforo: su main c'è già un commit più nuovo ($CIMA): pubblicherà quello."
+          elif [ -z "$FTP_SERVER" ]; then
             echo "pronto=no" >> "$GITHUB_OUTPUT"
             echo "::warning::Secrets FTP non configurati: compilo ma non pubblico."
           else

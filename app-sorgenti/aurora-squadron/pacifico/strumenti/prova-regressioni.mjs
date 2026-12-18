@@ -1,0 +1,297 @@
+// Prove di regressione del 17/12 (Node, senza browser, pochi secondi): ognuna blocca un difetto già successo online.
+//   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-regressioni.mjs
+// Parte da `npm run build` (e dal workflow): se una fallisce la pubblicazione si ferma. Ogni controllo dice quale difetto protegge.
+import fs from 'node:fs'; import path from 'node:path';
+const PAC = path.resolve(import.meta.dirname, '..');
+const leggi = f => fs.readFileSync(path.join(PAC, f), 'utf8');   // un file che non esiste in questa versione fa fallire il controllo (e va in attesa), non la prova intera
+// Controlli IN ATTESA delle novità tolte col ripristino del 18/12: elenco in prova-regressioni-attesa.json. Falliscono = ok (la novità non c'è);
+// passano = la build si ferma finché non li si toglie dall'elenco (così non restano spenti per dimenticanza).
+const IN_ATTESA = new Set(JSON.parse(fs.readFileSync(path.join(PAC, 'strumenti/prova-regressioni-attesa.json'), 'utf8')).nomi);
+let inAttesa = 0;
+let errori = 0;
+const ok = (nome, si, d = '') => {
+  if (IN_ATTESA.has(nome)) { if (si) { console.log(`NO  ${nome}  ora passa: toglilo da prova-regressioni-attesa.json`); errori++; } else { console.log(`att ${nome}  [in attesa: novità tolta col ripristino]`); inAttesa++; } return; }
+  console.log(`${si ? 'ok  ' : 'NO  '} ${nome}${d ? '  ' + d : ''}`); if (!si) errori++;
+};
+
+// 1. NUVOLE (17/12: «nuvole che riempiono il quadro»): un commit estraneo («Comparse») aveva allargato i cumuli grandi del 25-40%.
+//    Tetto sulla larghezza e sull'altezza di ogni famiglia: più grandi di così coprono mezzo schermo dall'alto.
+try {
+  const src = leggi('src/grafica/nuvole.js');
+  const fam = {};
+  for (const m of src.matchAll(/^\s{2}(grandi|piccole|mezzo):\s*\{[^}]*largo:\s*\[(\d+),\s*(\d+)\],\s*alto:\s*\[([\d.]+),\s*([\d.]+)\]/gm)) fam[m[1]] = { l: [+m[2], +m[3]], a: [+m[4], +m[5]] };
+  const TETTO = { grandi: 620, piccole: 200, mezzo: 300 };
+  for (const [k, t] of Object.entries(TETTO)) ok(`nuvole ${k}: larghezza massima ≤ ${t} m`, !!fam[k] && Math.max(...fam[k].l) <= t, fam[k] ? JSON.stringify(fam[k].l) : 'famiglia non trovata');
+  ok('nuvole grandi: altezza relativa ≤ 0,9', !!fam.grandi && Math.max(...fam.grandi.a) <= 0.9);
+} catch (e) { ok('blocco 1: nuvole' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 2. SCIA DI CONDENSA ALTA del giocatore (17/12: «cunei bianchi» dalle punte delle ali, visti da dietro a 1500 m, la quota di partenza):
+//    non deve nascere sotto i 1900 m, la quota di partenza del Dogfight è 1500.
+try {
+  const m = /\(gp\.position\.y - (\d+)\) \/ 150/.exec(leggi('src/scena.js'));
+  ok('scia alta del giocatore: parte sopra la quota di partenza (1500 m)', !!m && +m[1] >= 1700, m ? `soglia ${m[1]} m` : 'riga non trovata');
+} catch (e) { ok('blocco 2: scia di condensa alta' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 3. MARE (17/12: «mare con delle linee bianche»): le strisce di schiuma stirate si accendono solo in vera tempesta (≥ 0,65),
+//    non col vento normale (la simulazione porta `tempesta` a 0,2-0,4 già a 6 m/s).
+try {
+  const m = /smoothstep\(([\d.]+),\s*([\d.]+),\s*tempesta\)\s*\*\s*smoothstep\(20\.0,\s*40\.0,\s*prof\);[^\n]*\n\s*creste = max\(creste, stri/.exec(leggi('src/grafica/mare.js'));
+  ok('mare: strisce di schiuma solo in vera tempesta', !!m && +m[1] >= 0.6, m ? `da ${m[1]}` : 'riga non trovata');
+} catch (e) { ok('blocco 3: mare' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 4. TRAILER (17/12: «aerei americani che sparano ad altri americani»): il trailer gira sempre col P-51D e gli Zero; con un aereo
+//    giapponese in carriera i nemici si vestivano da americani. La copia della partita del trailer forza `aereo: 'p51'`.
+try {
+  const src = leggi('src/apertura/apertura.js');
+  ok('trailer: la partita delle riprese forza l\'aereo del trailer (Hellcat, mai il P-51D: 17/12)', /AEREO_TRAILER\s*=\s*'f6f'/.test(src) && /partitaTrailer\s*=\s*\(\)\s*=>\s*Object\.create\(partita\(\),\s*\{\s*aereo:\s*\{\s*value:\s*AEREO_TRAILER/.test(src));
+  const mn = leggi('src/main.js');
+  ok('trailer: la scena parte con l\'Hellcat e main.js non rimette il P-51D (trailer, filmati)', /creaScena\([^\n]*conTrailer \? 'f6f'/.test(mn) && /trailer \? 'f6f'/.test(mn) && /giapponese\(ae\) \? ae : 'f6f'/.test(mn));
+  const cp = leggi('src/apertura/copione.js') + leggi('src/apertura/filmati-dati.js');
+  ok('trailer e filmati: nessun P-51 nel copione (modello: \'p51\')', !/modello:\s*'p51'/.test(cp));
+  ok('trailer: caricamento e trailer usano partitaTrailer', (src.match(/regia\.avvia\(partitaTrailer\(\)\)/g) || []).length >= 2);
+} catch (e) { ok('blocco 4: trailer' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 5. KILL CAM (17/12: «la telecamera trema, si blocca, va in glitch»): al rallentatore la camera deve guardare il bersaglio dove lo si
+//    DISEGNA (interpolato tra due passi), non la posizione dell'ultimo passo. Si prova il modulo vero con una scena finta.
+try {
+  global.matchMedia = () => ({ matches: false });
+  const { creaKillCam } = await import(path.join(PAC, 'src/killcam.js'));
+  let cam = null;
+  const scena = { cinepresa: c => { cam = c ? { pos: [...c.pos], mira: [...c.mira] } : null; } };
+  const el = () => ({ hidden: true, classList: { add() {}, remove() {} }, offsetWidth: 0, textContent: '' });
+  const kc = creaKillCam({ scena, radice: el(), testo: el() });
+  const z = { x: 0, y: 500, z: 0, ox: 0, oy: 500, oz: 0, vivo: true };
+  const partita = { passo: 1000, finitoAl: -1, pos: [0, 500, 80] };
+  ok('kill cam: parte', kc.proponi('aereo', z, partita, 100));
+  let peggiore = 0;
+  for (let f = 0; f < 40 && kc.attiva(); f++) {
+    // un passo ogni 4 fotogrammi (rallentatore): il bersaglio va avanti di 3 m a passo
+    const alfa = (f % 4) / 4;
+    if (f % 4 === 0) { z.ox = z.x; z.oy = z.y; z.oz = z.z; z.x += 3; }
+    kc.avanza(1 / 60, 100 + f / 60);
+    kc.aggiorna(alfa);
+    const disegnato = z.ox + (z.x - z.ox) * alfa;
+    peggiore = Math.max(peggiore, Math.abs(cam.mira[0] - disegnato));
+  }
+  ok('kill cam: la mira segue il bersaglio disegnato (errore < 0,05 m)', peggiore < 0.05, `errore massimo ${peggiore.toFixed(3)} m`);
+} catch (e) { ok('blocco 5: kill cam' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 6. RIENTRO ALLA BASE (17/12: «finisce le munizioni e non si capisce come ripartire»): c'è il cartello con le istruzioni, e in tutte le lingue.
+try {
+  ok('cartello rientro: elemento nella pagina', /id="rtb"/.test(leggi('index.html')));
+  ok('cartello rientro: acceso da main.js', /\$\('rtb'\)/.test(leggi('src/main.js')) && /OUT OF AMMO/.test(leggi('src/main.js')));
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const t = leggi(`src/lingua/${l}-hud.js`);
+    ok(`cartello rientro: tradotto in ${l}`, /'OUT OF AMMO'/.test(t) && /LAND AT BASE TO REARM AND REFUEL/.test(t));
+  }
+} catch (e) { ok('blocco 6: rientro alla base' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 7. FISCHIO TIPO LARSEN (17/12: «in volo ovunque va in Larsen»): la sirena dei tuffatori era un tono fisso a 690 Hz (e 1380, 2070) acceso
+//    dagli Zero in picchiata a ogni inizio volo, e il sibilo del Merlin una sinusoide a volume 0,035. Misurato nel gioco vero: lo spettro
+//    in volo non deve più avere picchi stretti a 690 Hz. Qui il controllo sul codice: sirena solo per D3A/SBD, ululato, volume basso.
+try {
+  const g = leggi('src/audio/gioco.js'), im = leggi('src/audio/impatti.js'), mf = leggi('src/audio/motori-firma.js');
+  ok('sirena: solo bombardieri in picchiata (d3a, sbd)', /SIRENA_MODELLI = new Set\(\['d3a', 'sbd'\]\)/.test(g) && /SIRENA_MODELLI\.has\(MODELLI_BATTAGLIA\[a\.m\]\)/.test(g));
+  ok('sirena: il tono ulula (non fisso)', /Math\.sin\(ctx\.currentTime \* 5\.5\)/.test(im));
+  const vol = /attiva \? ([\d.]+) \* volume/.exec(im), sib = /gb\.gain\.value = ([\d.]+) \* S\.sibilo/.exec(mf);
+  ok('sirena: volume ≤ 0,3', !!vol && +vol[1] <= 0.3, vol ? vol[1] : '');
+  ok('sibilo del motore: volume ≤ 0,015', !!sib && +sib[1] <= 0.015, sib ? sib[1] : '');
+} catch (e) { ok('blocco 7: fischio tipo larsen' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 7d. FIRMA SINTETICA DEI MOTORI SPENTA (17/12, «l'audio è un caos»): le seghe/quadre di motori-firma.js sopra i campioni davano toni fissi
+//     (221, 441, 1319, 3085 Hz, +18 dB). Misurato nel gioco vero; qui il controllo che resti spenta e che nessun oscillatore continuo
+//     nuovo entri nel mix senza averlo misurato (stesso test: prova-audio-musica-browser.mjs mix, picchi stazionari ≤ 10 dB).
+try {
+  const g = leggi('src/audio/gioco.js');
+  ok('motori: firma sintetica spenta (FIRMA_SINTETICA = false)', /const FIRMA_SINTETICA = false;/.test(g) && /if \(FIRMA_SINTETICA\) \{ const chiave/.test(g) && /if \(FIRMA_SINTETICA\) \{ \/\/ la firma/.test(g));
+} catch (e) { ok('blocco 7: fischio tipo larsen' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 7e. SUONI IDENTICI A PALLA SUL TELEFONO (17/12): con fotogrammi lenti più passi della simulazione cadevano sullo stesso istante e i colpi uguali si
+//     sommavano. Ora l'ancora dei tempi parte dal passo più vecchio del fotogramma e `suona` non lascia partire più di 2 pezzi identici in 25 ms.
+//     Misurato: prova-audio.mjs con FOT_MS=100 (10 fotogrammi/s) identici insieme 4 → 1. Qui il controllo sul codice.
+try {
+  const g = leggi('src/audio/gioco.js');
+  ok('suoni: ancora dei tempi dal passo più vecchio del fotogramma', /if \(vecchio < Infinity\) istante\(vecchio\);/.test(g));
+  ok('suoni: tetto ai pezzi identici entro 25 ms', /if \(gemelli >= 2\) return null;/.test(g) && /Math\.abs\(v\.t - t\) < 0\.025/.test(g));
+} catch (e) { ok('blocco 7: fischio tipo larsen' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
+try {
+  const a = leggi('src/apertura/apertura.js');
+  ok("trailer d'avvio: parte intero (avviaTrailer(false) in pronto)", /progresso\(1, 'READY'\);[\s\S]{0,200}avviaTrailer\(false\)/.test(a));
+} catch (e) { ok("blocco 8: trailer d'avvio intero" + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 9. CAMERA DA DIETRO IN PROPORZIONE ALL'APERTURA (17/12: «i nuovi aerei non sono ben posizionati»): P-38 e TBF riempivano lo schermo 1,5 volte il
+//    P-51D. Misurato nel browser con strumenti/prova-aerei-dietro-browser.mjs (tutti entro ±15 %); qui il controllo sul codice.
+try {
+  const sc = leggi('src/scena.js');
+  ok('camera dietro: distanza scalata con aperturaAereo / CHASE_APERTURA', /const sc = Math\.min\([\d.]+, Math\.max\(1, aperturaAereo \/ CHASE_APERTURA\)\)/.test(sc) && /\* sc - lag/.test(sc));
+} catch (e) { ok("blocco 9: camera da dietro in proporzione all'apertura" + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 10. TRAILER BLOCCATO (17/12: «il video di presentazione è cambiato… l'hai tagliato»): durata, numero e confini delle scene sono quelli dell'originale
+//     (36 s, 16 inquadrature). Se si cambia il copione apposta, si aggiorna questa tabella nello stesso commit.
+try {
+  const { TRAILER, DURATA } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
+  const ATTESE = [['gancio', 0, 3.1], ['squadriglia', 3.1, 6.06], ['elica', 6.06, 7.6], ['pilota', 7.6, 9.65], ['cabina', 9.65, 10.75], ['rottura', 10.75, 12.07], ['dal sole', 12.07, 14], ['virata', 14, 16], ['mirino', 16, 18.06], ['colpito', 18.06, 21], ['in mare', 21, 24.02], ['flotta', 24.02, 26], ['contraerea', 26, 27.7], ['picchiata', 27.7, 29.62], ['impatto', 29.62, 32.57], ['titolo', 32.57, 37]];
+  const q = TRAILER.inquadrature;
+  ok('trailer: durata 36 s', DURATA === 36 && TRAILER.durata === 36);
+  ok('trailer: 16 inquadrature come l\'originale', q.length === ATTESE.length, q.length);
+  ok('trailer: nomi e confini delle scene invariati', ATTESE.every((a, i) => q[i] && q[i].nome === a[0] && q[i].da === a[1] && q[i].a === a[2]));
+} catch (e) { ok('blocco 10: trailer bloccato' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 11. PROPORZIONI DEGLI AEREI (17/12): apertura alare di ogni aereo del giocatore = quella vera (±3 %). L'inquadratura da dietro
+//     (larghezza sullo schermo ±15 % dal P-51D) si misura nel browser con prova-aerei-dietro-browser.mjs.
+try {
+  const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
+  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
+  const lista = Array.isArray(AEREI_GIOCO) ? AEREI_GIOCO : Object.values(AEREI_GIOCO);
+  for (const a of lista) {
+    if (a.id === 'p51') continue;   // il riferimento: modello fatto a mano, apertura 11,3 (CHASE_APERTURA)
+    const vera = VERE[a.id];
+    if (vera === undefined) { ok(`aereo ${a.id}: apertura nota`, false, 'aereo nuovo: aggiungerlo a VERE'); continue; }
+    const m = a.preparazione && a.preparazione.misura;
+    ok(`aereo ${a.id}: apertura ${m} m ≈ ${vera} m`, !!m && Math.abs(m - vera) / vera <= 0.03);
+  }
+} catch (e) { ok('blocco 11: proporzioni degli aerei' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 12. NEMICI DEL TRAILER E PILOTA FERMO (17/12: «p51d che sparano altri p51d invece dei giapponesi»; «il pilota non deve alzare le mani»).
+//     Causa del primo: gli attori `ruolo: 'zero'` senza `modello` prendevano il default 'p51' e nemici3d disegna ciò che dice `m`.
+//     Qui: ogni nemico del trailer si disegna come Zero (modello giapponese), ogni amico come aereo americano; nessun gesto con le
+//     mani nel trailer (solo `forza`: lo Zero colpito che lotta con la cloche); la vita in volo muove davvero gli aerei.
+try {
+  const { TRAILER } = await import(new URL('../src/apertura/copione.js', import.meta.url).href);
+  const { nomeModelloAttore } = await import(new URL('../src/apertura/modello-attore.js', import.meta.url).href);
+  const { vitaPosa } = await import(new URL('../src/apertura/vita.js', import.meta.url).href);
+  const GIAP = new Set(['zero', 'b5n', 'd3a', 'g3m', 'jfight']), USA_ = new Set(['f6f']);   // amici del trailer: solo l'Hellcat (17/12: né P-51D né Corsair)
+  let nemici = 0, storti = [];
+  for (const q of TRAILER.inquadrature) for (const [nome, d] of Object.entries(q.attori || {})) {
+    const m = nomeModelloAttore(d);
+    if (d.ruolo === 'zero') { nemici++; if (!GIAP.has(m)) storti.push(`${q.nome}/${nome}=${m}`); }
+    else if (!USA_.has(m)) storti.push(`${q.nome}/${nome}=${m}`);
+  }
+  ok(`trailer: tutti i ${nemici} nemici sono giapponesi, gli amici americani`, nemici > 0 && !storti.length, storti.join(' '));
+  const reg = leggi('src/apertura/regia.js');
+  ok('regia: il modello dell\'attore viene da modelloAttore (niente default p51 per gli Zero)', /m:\s*modelloAttore\(d\)/.test(reg) && !/d\.modello \|\| 'p51'/.test(reg));
+  const cop = leggi('src/apertura/copione.js');
+  const gesti = [...cop.matchAll(/gesto:\s*\['(\w+)'/g)].map(m => m[1]).filter(g => g !== 'forza');
+  ok('trailer: il pilota non fa gesti con le mani (solo testa e bocca)', gesti.length === 0, gesti.join(','));
+  // la vita in volo: in 2,5 s (un'inquadratura) rollio e beccheggio cambiano abbastanza da vedersi, ma piano (niente scossette)
+  let rolMax = 0, becMax = 0, velMax = 0, prev = null;
+  for (let s = 0; s < 6; s++) for (let t = 0; t <= 2.5; t += 0.05) {
+    const v = vitaPosa(10 + s * 7 + t, 1.3 + s * 2.1, 1, {}); rolMax = Math.max(rolMax, Math.abs(v.rol)); becMax = Math.max(becMax, Math.abs(v.bec));
+    if (prev && t > 0) velMax = Math.max(velMax, Math.abs(v.rol - prev) / 0.05); prev = v.rol;
+  }
+  ok(`vita in volo: rollio fino a ${rolMax.toFixed(1)}°, beccheggio ${becMax.toFixed(1)}°`, rolMax >= 4 && becMax >= 1.5);
+  ok(`vita in volo: mai scossette (rollio ${velMax.toFixed(1)}°/s ≤ 14)`, velMax <= 14);
+} catch (e) { ok('blocco 12: nemici del trailer e pilota fermo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 6. NAVI (17/12: «alcune navi si intersecavano e andavano insieme»): una nave ferita restava indietro e attraversava quelle dietro.
+//    Dopo ogni passo gli scafi restano a più di 20 m (sim/navi.js, separaNavi); prova rapida nei casi con feriti e formazione stretta.
+try {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [path.join(PAC, 'strumenti/prova-navi-distanze.mjs')], { env: { ...process.env, RAPIDA: '1' }, encoding: 'utf8' });
+  ok('navi: mai due scafi a meno di 20 m (feriti, formazione stretta)', r.status === 0, (r.stdout || '').trim().split('\n').pop());
+} catch (e) { ok('blocco 6: navi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 7. GREGARI E CARICHI (17/12): bot sempre presenti e DAVANTI al giocatore (si vedono); niente bombe e razzi sotto le ali nel volo libero
+//    e nel Dogfight (foto di Davide: «bombe e missili dove non servono»); la scuola dura poco (≤ 14 passi) e le bombe entrano solo al loro passo.
+try {
+  const { nuovaPartita } = await import(path.join(PAC, 'src/sim/volo.js'));
+  const { LEZIONI } = await import(path.join(PAC, 'src/sim/scuola.js'));
+  for (const modo of ['esplora', 'dogfight']) {
+    const s = nuovaPartita(1, modo);
+    const gr = s.stormo.filter(a => a.gregario);
+    ok(`${modo}: due gregari`, gr.length === 2);
+    ok(`${modo}: i gregari volano davanti al giocatore`, gr.every(g => (g.x - s.pos[0]) * s.dir[0] + (g.z - s.pos[2]) * s.dir[2] > 10));
+    ok(`${modo}: nessun carico di bombe o razzi`, s.ord === null);
+  }
+  // (17/12, Davide: «hai mischiato le animazioni della scuola con quelle del Dogfight») i segni degli ordini ai gregari hanno uno stile
+  // proprio (ordini: 1 → ambra/azzurro, anelli sottili), durano 5 s dopo l'ordine e non esistono nella scuola; il Dogfight non mostra segni della scuola
+  const { segniOrdini } = await import(path.join(PAC, 'src/sim/gregari.js'));
+  const { segniScuola } = await import(path.join(PAC, 'src/sim/scuola.js'));
+  const dg = nuovaPartita(1, 'dogfight');
+  ok('dogfight: nessun segno senza ordine recente', segniOrdini(dg) === null && segniScuola(dg) === null);
+  dg.ordineAl = dg.passo; dg.ordine = 1;
+  const so = segniOrdini(dg);
+  ok('dogfight: dopo un ordine i segni sono di stile «ordini», mai da scuola', !!so && so.ordini === 1 && so.n === 0);
+  dg.passo += 400;
+  ok('dogfight: i segni degli ordini spariscono dopo 5 s', segniOrdini(dg) === null);
+  const sc0 = nuovaPartita(1, 'dogfight', { scuola: 1 }); sc0.ordineAl = sc0.passo;
+  ok('scuola: niente segni degli ordini (ha i suoi)', segniOrdini(sc0) === null);
+  ok('missione d\'attacco: carico completo', nuovaPartita(1, 'dogfight', { missione: 'convoy' }).ord !== null);
+  ok('scuola: al massimo 14 passi', LEZIONI[0].passi.length <= 14, String(LEZIONI[0].passi.length));
+  ok('scuola: nessun carico all\'inizio', nuovaPartita(1, 'dogfight', { scuola: 1 }).ord === null);
+  const f = nuovaPartita(1, 'esplora', { aiuto: 'facile' }), d = nuovaPartita(1, 'esplora', { aiuto: 'difficile' }), m = nuovaPartita(1, 'esplora');
+  ok('rifornimento: facile senza carburante, medio 10 min, difficile 7 min', f.carb === -1 && m.carb === 1 && d.carb === 1 && m.minutiCarb === 10 && d.minutiCarb === 7);
+} catch (e) { ok('blocco 7: gregari e carichi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 13. F6F HELLCAT RIFINITO (17/12: «fianco a sigaro, coda piccola, niente normal map, copia leggera da 2.700 triangoli»).
+//     Si legge il JSON dei GLB di strumenti/crea-f6f.mjs: normal map nel materiale del giocatore, copia leggera ≤ 1.300 triangoli,
+//     coda alta (deriva ≥ 4 m da terra) e piano di coda ampio (apertura ≥ 4,8 m, come i 4,98 m veri), cofano più largo della fusoliera.
+try {
+  const glb = f => { const b = fs.readFileSync(path.join(PAC, 'src/modelli', f)); const n = b.readUInt32LE(12); return JSON.parse(b.subarray(20, 20 + n).toString('utf8')); };
+  const gi = glb('giocatore-f6f.glb'), ae = glb('aereo-f6f.glb');
+  ok('f6f giocatore: il materiale usa una normal map (pannelli e rivetti in rilievo)', !!gi.materials[0].normalTexture && gi.images.length >= 3);
+  const tris = (j, nome) => { const m = j.meshes.find(x => x.name === nome); return m ? j.accessors[m.primitives[0].indices].count / 3 : -1; };
+  ok('f6f battaglia: copia leggera (lod) fra 600 e 1.300 triangoli', tris(ae, 'lod') >= 600 && tris(ae, 'lod') <= 1300, String(tris(ae, 'lod')));
+  ok('f6f giocatore: massimo 16.000 triangoli', tris(gi, 'f6f') > 0 && tris(gi, 'f6f') <= 16000, String(tris(gi, 'f6f')));
+  const cr = leggi('strumenti/crea-f6f.mjs');
+  const num = re => { const m = cr.match(re); return m ? +m[1] : NaN; };
+  ok('f6f: deriva alta (cima ≥ 2,0 m sopra l\'asse: 4 m da terra)', num(/FY1 = ([\d.]+)/) >= 2.0);
+  ok('f6f: piano di coda largo almeno 4,8 m', 2 * num(/const TX = ([\d.]+)/) >= 4.8);
+  const r = num(/\{ z: -3\.40, r: ([\d.]+)/), w = num(/\{ z: -0\.25, yb: [-\d.]+, ysh: [-\d.]+, yc: [-\d.]+, w: ([\d.]+)/);
+  ok('f6f: il cofano è più largo della fusoliera (stacco ≥ 0,15 m di raggio)', r - w >= 0.15, `${r} contro ${w}`);
+} catch (e) { ok('blocco 13: f6f hellcat rifinito' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 5. NEBBIA BASSA (17/12: «mare di latte» a 1200 m, scena bianca): i due teli a 35/85 m non devono coprire il mare visto da sopra.
+//    Densità massima ≤ 0,6 e sparizione completa entro 900 m di quota della camera.
+try {
+  const src = leggi('src/grafica/luce-aria.js');
+  const d = /mix\(0\.3, ([\d.]+), fitta\)/.exec(src), f = /1\.0 - smoothstep\(([\d.]+), ([\d.]+), cameraPosition\.y\)/.exec(src);
+  ok('nebbia bassa: densità massima ≤ 0,6', !!d && +d[1] <= 0.6, d ? `max ${d[1]}` : 'riga non trovata');
+  ok('nebbia bassa: sparisce entro 900 m di quota', !!f && +f[2] <= 900, f ? `${f[1]}-${f[2]} m` : 'riga non trovata');
+} catch (e) { ok('blocco 5: nebbia bassa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 14. HUD SU TELEFONO IN VERTICALE (17/12: «LOAD copre GUNS e le barre»): i contatori in alto a sinistra vanno a capo, quindi LOAD e
+//     carburante/munizioni non possono avere un `top` fisso: stanno sotto il blocco, misurato da main.js (--sx-fondo).
+//     (Controllo vero con le misure: strumenti/prova-dispositivi-browser.mjs, "elementi dell'HUD non si coprono".)
+try {
+  const css = leggi('src/stile.css') + '\n' + leggi('src/stile-40.css');
+  const fissi = [...css.matchAll(/#(carico|carburante)(?:\.solo)?\s*\{[^}]*\btop:\s*calc\(max\(10px,env\(safe-area-inset-top\)\) \+ \d+px\)/g)].map(m => m[1]);
+  ok('hud: carico e carburante non hanno un top fisso sotto i contatori', !fissi.length, fissi.join(' '));
+  ok('hud: main.js misura il fondo dei contatori (--sx-fondo)', /--sx-fondo/.test(leggi('src/main.js')) && /var\(--sx-fondo/.test(css));
+} catch (e) { ok('blocco 14: hud su telefono in verticale' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 15. PILOTA SENZA «MIMETICA A PUNTINI» (17/12: il giubbotto di Meshy, fatto di isolette di texture, con rilievo e grana a puntini
+// sembrava neve). Il corpo usa un colore sfumato nello spazio (pilota-pulito.js) e il rilievo della grana si spegne dove c'è.
+try {
+  const pv = leggi('src/grafica/pilota-vivo.js'), pd = leggi('src/grafica/pilota-dettaglio.js'), pp = leggi('src/grafica/pilota-pulito.js');
+  ok('pilota: il colore del corpo viene da coloriPuliti e arriva agli attributi pulito/pesoPulito', /coloriPuliti\(/.test(pv) && /'pulito'/.test(pv) && /'pesoPulito'/.test(pv));
+  ok('pilota: lo shader spegne rilievo e macchie della grana dove il colore è pulito', /\(1\.0 - vPesoP\)/.test(pd) && (pd.match(/vPesoP/g) || []).length >= 5);
+  ok('pilota: testa e mani restano con la texture originale (esclusi dal colore pulito)', /'Testa'/.test(pv) && /'ManoSx'/.test(pv) && /esclusi/.test(pp));
+  ok('pilota: normal map attenuata (≤ 0,3) sul corpo', /normalScale\.setScalar\((0(\.\d+)?)\)/.test(pv) && +pv.match(/normalScale\.setScalar\(([\d.]+)\)/)[1] <= 0.3);
+} catch (e) { ok('blocco 15: pilota senza «mimetica a puntini»' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 16. SCIE ALTE SOLO AI BOMBARDIERI (17/12: i gregari e i caccia nemici lasciavano nastri bianchi larghissimi, perché `grande` è un
+// fattore di scala sempre vero). La condensa alta (nastro da 6 m, 20 s) parte solo dai pesanti (fattore > 1); la condensa
+// delle ali dei caccia parte solo oltre 5 g; il nastro alto non supera 3 m di raggio.
+try {
+  const n3 = leggi('src/nemici3d.js'), ef = leggi('src/grafica/effetti.js');
+  ok('scie alte: solo se grande > 1 (bombardieri), non per ogni aereo', /grande > 1 && a\.vivo && dz\.position\.y > QUOTA_SCIA/.test(n3));
+  ok('condensa delle ali dei caccia: da 5 g', /\(st\.g - 5\) \/ 3/.test(n3));
+  const r1 = +ef.match(/altaQuota: \{ r0: [\d.]+, r1: ([\d.]+)/)[1];
+  ok('nastro alto: raggio finale ≤ 3 m', r1 <= 3, `r1 ${r1}`);
+} catch (e) { ok('blocco 16: scie alte solo ai bombardieri' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 8. TELEFONO IN PIEDI (17/12, QA: «gli strumenti sono coperti da BOOST, FIRE e dal radar»): i tre quadranti stanno in fila a sinistra
+//    di BOOST (raggio QV, primo a 14 px dal bordo), la minimappa sopra di loro; l'avviso «ruota il telefono» non sta in basso.
+try {
+  const hud = leggi('src/hud.js'), css = leggi('src/stile.css');
+  const q = /const QV = (\d+)/.exec(hud);
+  ok('telefono in piedi: tre quadranti a sinistra di BOOST (3 × 2 × QV + margini ≤ 190 px)', !!q && 14 + 6 * +q[1] + 12 <= 190, q ? `QV ${q[1]}` : 'QV non trovato');
+  ok('telefono in piedi: la minimappa sale sopra i quadranti', /verticale\(w, h\)\) return \{ piccolo, r, mx[^}]*my: h - QV \* 2/.test(hud));
+  ok('avviso «ruota il telefono» in alto, non sopra gli strumenti', /#ruota\{position:fixed;left:50%;top:/.test(css));
+} catch (e) { ok('blocco 8: telefono in piedi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
+process.exit(errori ? 1 : 0);

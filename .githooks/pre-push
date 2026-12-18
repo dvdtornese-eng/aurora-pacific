@@ -1,0 +1,11 @@
+#!/bin/sh
+# Semaforo (18/12): sul push verso main servono il lucchetto e le regole dei commit (Provato su iPhone/iPad/Mac, controllo per ogni difetto).
+# Si attiva con: git config core.hooksPath .githooks   (una volta per clone). Il cancello nel workflow vale comunque.
+S=app-sorgenti/aurora-squadron/pacifico/strumenti/semaforo.mjs
+cd "$(git rev-parse --show-toplevel)" || exit 1
+node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs || exit 1
+while read -r _ locale rif remoto; do
+  [ "$rif" = "refs/heads/main" ] || continue
+  node "$S" tieni || exit 1
+  node "$S" verifica --da "$remoto" --a "$locale" || exit 1
+done

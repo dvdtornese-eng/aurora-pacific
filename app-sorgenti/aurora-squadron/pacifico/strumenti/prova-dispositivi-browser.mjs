@@ -1,0 +1,133 @@
+// Prova su più dispositivi (17/12, regola di Davide: ogni modifica va provata su Mac, iPhone e tablet).
+//   npm run build   (prima)   poi   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi-browser.mjs [iphone|ipad|desktop ...]
+// Per ogni dispositivo (iPhone in piedi e di lato, iPad in piedi e di lato, desktop): menu e volo senza errori in console né risorse
+// mancanti, niente scorrimento orizzontale, tutto dentro lo schermo, pulsanti e HUD che non si sovrappongono, fps e chiamate di
+// disegno nei limiti, service worker registrato. Motori: WebKit se installato (`npx playwright install webkit`), altrimenti Chromium
+// con profilo del dispositivo (schermo, tocco, DPR); dice sempre quale ha usato. In ambienti senza rete verso Playwright WebKit non c'è.
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { createRequire } from 'node:module';
+const req = createRequire(import.meta.url); const { DISPOSITIVI, motoriProva } = await import('./comune.mjs');
+const PAC = path.resolve(import.meta.dirname, '..');
+const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
+const OUT = process.env.FOTO || '/tmp/dispositivi'; fs.mkdirSync(OUT, { recursive: true });
+
+// la carriera di prova (stessa logica del gioco, con un localStorage finto), una per aereo
+const mem = new Map();
+globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: k => { mem.delete(k); } };
+const C = await import(path.join(PAC, 'src/carriera.js'));
+const { VERSIONE_REGOLE } = await import(path.join(PAC, 'src/registro.js'));
+const { AEREI_GIOCO } = await import(path.join(PAC, 'src/aerei/index.js'));
+C.cambiaProfilo('Prova', 'TORNY');
+const carrieraDi = id => { const c = C.leggi(); c.aereo = id; c.punti = 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
+const REG = JSON.stringify({ v: VERSIONE_REGOLE, seme: 1, modalita: 'dogfight', righe: [[0, 0, 0, 10]], aereo: 'p51' });
+
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
+let carrieraServita = carrieraDi('p51');
+const srv = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x'); let p = u.pathname;
+  const json = o => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); };
+  if (p === '/api/sessione.php') return json({ autenticato: true, csrf: 'tok', utente: 'davide' });
+  if (p === '/api/gestione.php') {
+    const az = u.searchParams.get('azione');
+    if (az === 'giochi.salvataggio') return json({ dati: JSON.parse(carrieraServita), giro: 3, aggiornato: '2026-12-16' });
+    if (az === 'giochi.salva') { q.resume(); return json({ salvato: true, giro: 4 }); }
+    r.statusCode = 404; return r.end();
+  }
+  if (!p.startsWith('/apps/aurora-squadron/pacifico/')) { r.statusCode = 404; return r.end(); }
+  p = p.slice('/apps/aurora-squadron/pacifico/'.length) || 'index.html'; const f = path.join(RAD, p);
+  if (!f.startsWith(RAD) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); }
+  r.setHeader('content-type', mime[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r);
+}).listen(0);
+const port = srv.address().port;
+
+
+let errori = 0;
+const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
+
+const scelti = process.argv.slice(2);
+const motori = await motoriProva();
+console.log('motori:', motori.map(m => m.nome).join(', '));
+const PRODOTTO = process.env.PROVA_DISP_FPS_MIN ? +process.env.PROVA_DISP_FPS_MIN : 3;   // swiftshader è ~1/3 del reale: soglia bassa, vale il confronto nel tempo
+for (const m of motori) {
+  for (const d of DISPOSITIVI) {
+    if (scelti.length && !scelti.includes(d.famiglia)) continue;
+    const { W, H } = d, tocco = d.tocco, etichetta = `${m.nome} ${d.nome} ${W}x${H}`;
+    const ctx = await m.browser.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: d.dpr, userAgent: d.ua });
+    const carr = carrieraDi('p51');
+    await ctx.addInitScript(([v, r]) => { localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); }, [carr, REG]);
+    const p = await ctx.newPage(); const errs = [], mancanti = [];
+    p.on('pageerror', e => errs.push('pageerror ' + e.message.slice(0, 140)));
+    p.on('console', x => { if (x.type() === 'error') errs.push(x.text().slice(0, 140)); });
+    p.on('response', r => { if (r.status() >= 400 && !/\/api\//.test(r.url())) mancanti.push(r.status() + ' ' + r.url().slice(-60)); });
+    await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight`);
+    await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 180000 });
+    await p.waitForTimeout(1200);
+    const misura = () => p.evaluate(() => {
+      const L = innerWidth, A = innerHeight, de = document.documentElement;
+      const fuori = [];
+      for (const e of document.querySelectorAll('button, .tasto, [id^=hud], #riga-zeri, #armi, #radio, #carburante, #pausa, #salute')) {
+        if (e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') continue;
+        const q = e.getBoundingClientRect(); if (!q.width || !q.height) continue;
+        const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+        if (e.closest('[hidden]') || e.closest('[aria-hidden=true]')) continue;
+        if (q.left < -1 || q.top < -1 || q.right > L + 1 || q.bottom > A + 1) fuori.push((e.id || e.className || e.tagName) + ' ' + [q.left, q.top, q.right, q.bottom].map(Math.round));
+      }
+      return { scrollX: de.scrollWidth - L, scrollY: de.scrollHeight - A, fuori: fuori.slice(0, 6) };
+    });
+    const menu = await misura();
+    await p.screenshot({ path: `${OUT}/${m.nome}-${d.nome}-${W}x${H}-menu.png` });
+    ok(`${etichetta}: menu senza scorrimento orizzontale`, menu.scrollX <= 1, 'eccesso ' + menu.scrollX);
+    ok(`${etichetta}: menu, nulla fuori dallo schermo`, !menu.fuori.length, menu.fuori.join(' | '));
+    await p.evaluate(mm => window.__volo.vaiMissione(mm), 'convoy');
+    await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 180000 });
+    await p.waitForTimeout(2500);
+    if (tocco) { await p.touchscreen.tap(W * 0.3, H * 0.5); await p.waitForTimeout(200); }
+    // fps: passi del gioco e fotogrammi in 4 s
+    const f0 = await p.evaluate(() => ({ t: performance.now(), n: window.__volo.partita().passo }));
+    await p.waitForTimeout(4000);
+    const f1 = await p.evaluate(() => ({ t: performance.now(), n: window.__volo.partita().passo, f: window.__volo.fps(), info: window.__volo.info() }));
+    const ritmo = (f1.n - f0.n) / ((f1.t - f0.t) / 1000);
+    const chiamate = f1.info && (f1.info.chiamate ?? f1.info.calls ?? f1.info.render?.calls);
+    console.log(`     ${etichetta}: ${ritmo.toFixed(0)} passi/s (60 = tempo reale), fps ${JSON.stringify(f1.f).slice(0, 120)}, chiamate ${chiamate ?? '?'}`);
+    ok(`${etichetta}: il volo gira (passi/s > ${PRODOTTO})`, ritmo > PRODOTTO, ritmo.toFixed(1));
+    if (chiamate != null) ok(`${etichetta}: chiamate di disegno < 900`, chiamate < 900, String(chiamate));
+    const volo = await misura();
+    await p.screenshot({ path: `${OUT}/${m.nome}-${d.nome}-${W}x${H}-volo.png` });
+    ok(`${etichetta}: volo senza scorrimento`, volo.scrollX <= 1 && volo.scrollY <= 1, `x ${volo.scrollX} y ${volo.scrollY}`);
+    ok(`${etichetta}: volo, HUD e pulsanti dentro lo schermo`, !volo.fuori.length, volo.fuori.join(' | '));
+    // pulsanti che si sovrappongono (tutti accesi: caso peggiore)
+    const sov = await p.evaluate(() => {
+      document.querySelectorAll('.tasto').forEach(e => { e.hidden = false; });
+      const t = [...document.querySelectorAll('.tasto')].map(e => [e.id, e.getBoundingClientRect()]).filter(([, q]) => q.width);
+      const r = [];
+      for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) { const a = t[i][1], b = t[j][1]; if (!(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)) r.push(t[i][0] + '×' + t[j][0]); }
+      return r;
+    });
+    if (tocco) ok(`${etichetta}: pulsanti a schermo non si sovrappongono`, !sov.length, sov.join(' '));
+    // elementi dell'HUD fra loro e con i pulsanti (le scritte non si devono coprire)
+    const hud = await p.evaluate(() => {
+      const ids = ['riga-zeri', 'armi', 'carico', 'carburante', 'radio', 'pausa', 'visuale', 'musica', 'salute', 'rtb', 'ready', 'cartello'];
+      const v = [];
+      for (const e of document.querySelectorAll(ids.map(i => '#' + i).join(',') + ', .tasto')) {
+        if (e.hidden || e.closest('[hidden]')) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.3) continue;
+        const q = e.getBoundingClientRect(); if (q.width > 4 && q.height > 4) v.push([e.id || e.className, q]);
+      }
+      const r = [];
+      for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+        const a = v[i][1], b = v[j][1], w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > 3 && h > 3) r.push(v[i][0] + '×' + v[j][0]);
+      }
+      return r;
+    });
+    ok(`${etichetta}: elementi dell'HUD non si coprono`, !hud.length, hud.join(' '));
+    // service worker
+    const sw = await p.evaluate(async () => { if (!('serviceWorker' in navigator)) return 'assente'; const r = await navigator.serviceWorker.getRegistration(); return r ? (r.active ? 'attivo' : 'registrato') : 'nessuno'; });
+    console.log(`     ${etichetta}: service worker ${sw}`);
+    ok(`${etichetta}: nessun errore in console né risorse mancanti`, !errs.length && !mancanti.length, [...errs, ...mancanti].slice(0, 4).join(' | '));
+    await ctx.close();
+  }
+  await m.browser.close();
+}
+srv.close();
+console.log(errori ? `${errori} problemi` : 'tutto a posto');
+process.exit(errori ? 1 : 0);
