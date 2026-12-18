@@ -1802,7 +1802,7 @@ function consumaEventi() {
     else if (e === 'scoppio') { if (!reg) suoni.esplosione(0.5); if (colpoNostro) radio.di('colpoNostro', tempo); }
     else if (e === 'abbattutoIo') { if (!reg) suoni.schianto(); scena.scuoti(k); comandi.vibra(1, 500); }
     else if (e === 'asso') { const A = partita.mis && partita.mis.def.asso; if (A) radio.parla(A.nome, A.frase, tempo); else if (partita.mis && partita.mis.def.sopravvivenza) radio.di('asso', tempo); }   // (D3) l'asso della missione parla alla radio
-    else if (e === 'zeroCoppia' || e === 'zeroAiuto' || e === 'scortaRompe') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
+    else if (e === 'zeroCoppia' || e === 'zeroAiuto' || e === 'scortaRompe' || e === 'ondataNovellini' || e === 'ondataVeterani' || e === 'gregarioAttaccato' || e === 'zeroRientro' || e === 'zeroSole') radio.di(e, tempo);   // (16/12) la coppia di Zero parla
     else if (e === 'assoSfida') { const A = partita.mis && partita.mis.def.asso; if (A && A.sfida) radio.parla(A.nome, A.sfida, tempo); }   // l'asso sfida e allontana la scorta
     else if (e === 'assoAbbattuto') { const A = partita.mis && partita.mis.def.asso; if (A && A.perso) radio.parla(A.nome, A.perso, tempo); }   // l'asso abbattuto saluta
     else if (e === 'ondata') { radio.di(partita.ondata === 1 ? 'ondata' : 'ondataBis', tempo, centroDi(partita.zeri.filter(z => z.vivo), tx('ZEROS'))); }

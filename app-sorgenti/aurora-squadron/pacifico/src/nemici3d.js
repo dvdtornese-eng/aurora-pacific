@@ -380,6 +380,8 @@ const LARGO_NAVE = [30, 20, 11, 17];
 const COL_TINTA = SQUADRE.map(q => new THREE.Color(q.tinta));
 // la livrea dell'asso (16/12): un colore per ogni asso (missioni-dati.js), moltiplicato sul modello dello Zero
 const LIVREE = new Map();
+// (16/12) l'abilità si vede: il novellino è giallo-sabbia (moltiplicatori oltre 1: il verde del modello da solo darebbe solo oliva), il veterano più scuro e rosso
+const TINTA_ABIL = [new THREE.Color(3, 2.3, 0.6), null, new THREE.Color('#d5604a')];
 const tintaAsso = hex => { let c = LIVREE.get(hex); if (!c) LIVREE.set(hex, c = new THREE.Color(hex)); return c; };
 // (16/12) una bruciatura a bordo irregolare: un disco il cui raggio ondeggia (da 0,6 a 1,0), in 14 punti, più un anello esterno
 // più chiaro-trasparente (il colore dei vertici fa da alfa: l'orlo sfuma)
@@ -959,7 +961,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       dz.position.set(x, y, z);
       orienta(dz, a.fx, a.fy, a.fz, a.bancata);   // (2/12) la bancata è quella vera di sim/nemici.js gira: anche rovesciati
       dz.updateMatrix();
-      const tinta = a.asso && s.mis && s.mis.def.asso ? tintaAsso(s.mis.def.asso.tinta) : COL_TINTA[a.squadra || 0];     // chi cade resta del suo colore: brucia, non diventa nero
+      const tinta = a.asso && s.mis && s.mis.def.asso ? tintaAsso(s.mis.def.asso.tinta) : (a.abilita !== undefined && TINTA_ABIL[a.abilita]) || COL_TINTA[a.squadra || 0];     // chi cade resta del suo colore: brucia, non diventa nero
       if (giu) {
         giuIm[v].setMatrixAt(nG[v], dz.matrix); giuIm[v].setColorAt(nG[v]++, tinta);
       } else if (!vivi.disegna(a, dz.matrix, tinta, dt, s)) {
