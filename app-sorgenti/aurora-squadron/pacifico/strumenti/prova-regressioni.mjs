@@ -47,8 +47,8 @@ try {
   const src = leggi('src/apertura/apertura.js');
   ok('trailer: la partita delle riprese forza l\'aereo del trailer (Corsair blu, mai il P-51D: 17/12)', /AEREO_TRAILER\s*=\s*'f4u'/.test(src) && /partitaTrailer\s*=\s*\(\)\s*=>\s*Object\.create\(partita\(\),\s*\{\s*aereo:\s*\{\s*value:\s*AEREO_TRAILER/.test(src));
   const mn = leggi('src/main.js');
-  // (18/12) nei filmati d'operazione del 16/12 non c'è ancora il lato giapponese (`giapponese(ae) ? ae : 'f4u'`): l'aereo dei filmati è uno solo, il Corsair
-  ok('trailer: la scena parte col Corsair e main.js non rimette né il P-51D né l\'F6F (trailer, filmati)', /creaScena\([^\n]*conTrailer \? 'f4u'/.test(mn) && /trailer \? 'f4u'/.test(mn) && /creaFilmati\([^\n]*cambiaAereo\('f4u'\)/.test(mn) && !/cambiaAereo\('(p51|f6f)'\)/.test(mn));
+  // (18/12) i filmati d'operazione hanno il lato giapponese (voce FG): chi gioca uno Zero o un Raiden lo vede col suo aereo (`giapponese(ae) ? ae : 'f4u'`), per tutti gli altri l'aereo dei filmati è uno solo, il Corsair
+  ok('trailer: la scena parte col Corsair e main.js non rimette né il P-51D né l\'F6F (trailer, filmati)', /creaScena\([^\n]*conTrailer \? 'f4u'/.test(mn) && /trailer \? 'f4u'/.test(mn) && /creaFilmati\([^\n]*cambiaAereo\(giapponese\(ae\) \? ae : 'f4u'\)/.test(mn) && !/cambiaAereo\('(p51|f6f)'\)/.test(mn));
   const cp = leggi('src/apertura/copione.js') + leggi('src/apertura/filmati-dati.js');
   ok('trailer e filmati: nessun P-51 nel copione (modello: \'p51\')', !/modello:\s*'p51'/.test(cp) && !/modello:\s*'f6f'/.test(cp) && /modello:\s*'f4u'/.test(cp));
   ok('trailer: caricamento e trailer usano partitaTrailer', (src.match(/regia\.avvia\(partitaTrailer\(\)\)/g) || []).length >= 2);
@@ -1651,6 +1651,17 @@ try {
   ok('wave off del segnalatore (LSO): fuori asse da vicino (a meno di 200 m, oltre 30 m dalla linea) lo dice anche col muso storto, prima del controllo dell\'allineamento; senza bump di VERSIONE_REGOLE (solo evento e parole, non entra nell\'impronta)', /Math\.abs\(lato\) > 30 && s\.passo - s\.lsoPasso >= PISTA\.lsoPausa\) \{ s\.lsoTipo = 'lsoRiprova'/.test(volo) && volo.indexOf("Math.abs(lato) > 30 && s.passo - s.lsoPasso") < volo.indexOf('if (lf < 0.3) return;') && !/lsoTipo|lsoPasso/.test(volo.slice(volo.indexOf('export function improntaStato'), volo.indexOf('export function improntaStato') + 1800)));
   ok('traffico e wave off: le sezioni 11 e 12 di prova-portaerei.mjs (nella build) li provano, wave off del segnalatore compreso', /11\. il traffico attorno alla portaerei/.test(pp) && /12\. il wave off del segnalatore/.test(pp) && /la portaerei giapponese ha un'altra pista/.test(pp));
 } catch (e) { ok('blocco 56: traffico e wave off' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 57. I FILMATI D'OPERAZIONE DALLA PARTE GIAPPONESE (16/12, rientrano 18/12, voce FG, solo presentazione: la sim non cambia): chi gioca un Zero o un Raiden vede il filmato dal suo lato: la carta ruotata di 180° che parte dall'AKAGI,
+//     il decollo senza catapulta e l'atterraggio sul ponte giapponese (pista a X 2, non a X -6), i gregari dello stesso aereo, il finale «THE FLEET HOLDS». Chi gioca americano vede esattamente il filmato di prima.
+//     Il percorso lo prova prova-filmati-giap.mjs (nella build: durate e inquadrature americane identiche, ponte giapponese, niente catapulta, finale, mappa); qui i collegamenti nei sorgenti.
+try {
+  const dati = leggi('src/apertura/filmati-dati.js'), fil = leggi('src/filmati.js'), main = leggi('src/main.js'), css = leggi('src/stile.css'), pf = leggi('strumenti/prova-filmati-giap.mjs'), pk = leggi('../../../package.json');
+  ok('filmati giapponesi: il copione dipende dall\'aereo scelto (`copioneOperazione(k, aereo)`), la pista si legge al momento (X della portaerei vestita), niente catapulta né navetta sul ponte giapponese', /export function copioneOperazione\(k, aereo = 'f4u'\)/.test(dati) && /const corsia = \(\) => PORTAEREI\.pista\.a\[0\]/.test(dati) && /navetta = giap \? null : \{ da: t \}/.test(fil + dati) && /giap \? 'zero'|mod = aereo === 'a6m' \? 'zero' : aereo/.test(dati));
+  ok('filmati giapponesi: il finale ha le sue parole (FINALE_GIAP: «THE FLEET HOLDS», radio Sakura/LSO/AKAGI) e la carta ruotata parte dall\'AKAGI con la freccia (`svgMappa(f, giap)`, `#fm-freccia`, `.fm-freccia`)', /export const FINALE_GIAP = \{/.test(dati) && /THE FLEET HOLDS/.test(dati) && /export function svgMappa\(f, giap = false\)/.test(fil) && /fm-freccia/.test(fil) && /\.fm-freccia\{/.test(css));
+  ok('filmati giapponesi: main.js passa l\'aereo del giocatore (carriera) al filmato e alla scena, e la partita del filmato nasce col ponte giapponese; l\'americano resta F4U', /scena\.cambiaAereo\(giapponese\(ae\) \? ae : 'f4u'\)/.test(main) && /filmati\.gira\(k, nuovaPartita\(semeTeatro\(2, TEATRO_OPERAZIONE\[k\] \| 0\), 'esplora', giapponese\(ae\) \? \{ aereo: ae \} : undefined\)/.test(main) && /gira\(op, base, fine, ae = 'f4u'\)/.test(fil));
+  ok('filmati giapponesi: nessun modello costruito in codice (la nave dipinta nella carta è un disegno SVG, gli aerei sono quelli veri), `veste` per i nomi (MIDWAY → AIRBASE) e prova-filmati-giap.mjs nella catena di build', !/BoxGeometry|new THREE\.Mesh|CylinderGeometry/.test(fil) && /\bveste\b/.test(fil) && /prova-filmati-giap\.mjs/.test(pk) && /tutto ok/.test(pf));
+} catch (e) { ok('blocco 57: filmati dalla parte giapponese' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

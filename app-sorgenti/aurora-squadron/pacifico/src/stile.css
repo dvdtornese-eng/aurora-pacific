@@ -1375,6 +1375,7 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 .fm-aereo path{fill:#f2d68a;stroke:#12344d;stroke-width:.5}
 .fm-onda{fill:none;stroke:#ff6a58;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:fm-onda 1.6s ease-out infinite}
 .fm-punto{fill:#ff6a58}
+.fm-freccia{fill:#f2d68a}
 .fm-nord path{fill:rgba(239,230,205,.8)}.fm-nord text{font:600 7px var(--testo);fill:rgba(239,230,205,.8)}
 @keyframes fm-onda{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
 .fl-radio{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(9vh + 14px);max-width:min(70vw,520px);margin:0;padding:8px 12px;border-left:2px solid #f2d68a;background:rgba(0,0,0,.45);

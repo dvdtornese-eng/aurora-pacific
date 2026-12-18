@@ -2,14 +2,22 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url); const { chromium } = req('/opt/node-tools/node_modules/playwright/index.js');
-const RAD = '/home/claude/tornil/dist/_privato/apps/aurora-squadron/pacifico';
+const PAC = path.resolve(import.meta.dirname, '..');
+const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
+// AEREO=a6m|jfight: la carriera di prova sceglie quell'aereo (il filmato lo vede dalla parte giapponese)
+const mem = new Map();
+globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: k => { mem.delete(k); } };
+const C = await import(path.join(PAC, 'src/carriera.js'));
+C.cambiaProfilo('Prova', 'TORNY');
+const c0 = C.leggi(); c0.aereo = process.env.AEREO || 'p51'; c0.punti = 9000; c0.agg = Date.now(); C.sostituisci(c0, true);
+const CARRIERA = mem.get('aurora-pacifico:carriera');
 const OUT = process.env.FOTO || '/tmp/filmati'; fs.mkdirSync(OUT, { recursive: true });
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wasm': 'application/wasm' };
 const srv = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'); let p = u.pathname;
   const json = o => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); };
   if (p === '/api/sessione.php') return json({ autenticato: true, csrf: 'tok', utente: 'davide' });
-  if (p === '/api/gestione.php') { r.statusCode = 404; return r.end(); }
+  if (p === '/api/gestione.php') { if (u.searchParams.get('azione') === 'giochi.salvataggio') return json({ dati: JSON.parse(CARRIERA), giro: 3, aggiornato: '2026-12-16' }); r.statusCode = 404; return r.end(); }
   if (!p.startsWith('/apps/aurora-squadron/pacifico/')) { r.statusCode = 404; return r.end(); }
   p = p.slice('/apps/aurora-squadron/pacifico/'.length) || 'index.html'; const f = path.join(RAD, p);
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); }
