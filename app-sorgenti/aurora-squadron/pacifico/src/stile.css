@@ -1374,7 +1374,9 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
    li prendono, così trascinare per girare funziona ovunque. Pulsanti da almeno 44 px (tocco), nulla fuori schermo (provato su iPhone, iPad, Mac). */
 #foto-velo{position:fixed;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
 #foto-grana{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;image-rendering:pixelated;opacity:.06;mix-blend-mode:overlay}
-#foto-velo[hidden],#foto-grana[hidden],#foto-barra[hidden],#foto-anteprima[hidden]{display:none}
+/* la profondità di campo dal vivo (FOCUS BLUR): i bordi sfocati, il centro a fuoco. L'immagine salvata rifà lo stesso effetto a mano (foto.js, elabora) */
+#foto-dof{position:fixed;inset:0;z-index:11;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-mask-image:radial-gradient(ellipse at center,transparent 28%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 28%,#000 78%)}
+#foto-dof[hidden],#foto-velo[hidden],#foto-grana[hidden],#foto-barra[hidden],#foto-anteprima[hidden]{display:none}
 body.foto{cursor:grab}
 body.foto:active{cursor:grabbing}
 body.foto button{cursor:pointer}

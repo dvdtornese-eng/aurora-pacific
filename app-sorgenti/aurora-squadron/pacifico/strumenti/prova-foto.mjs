@@ -17,7 +17,7 @@ class Elemento {
   addEventListener(t, f) { (this.ascoltatori[t] ||= []).push(f); }
   setAttribute(k, v) { this.attr[k] = v; } removeAttribute(k) { delete this.attr[k]; }
   querySelector(sel) { return this.figli.find(f => f.sel === sel) || null; }
-  querySelectorAll(sel) { return this.figli.filter(f => f.sel === sel || (sel === '[data-filtro]' && f.sel === '[data-filtro]')); }
+  querySelectorAll(sel) { return this.figli.filter(f => f.sel === sel); }
   click() { for (const f of this.ascoltatori.click || []) f({ target: this }); }
   closest() { return null; }
   remove() {}
@@ -28,7 +28,8 @@ const clic = []; let scaricati = [], condivisi = [];
 const creaMondo = ({ condivisione = 'assente', tocco = false } = {}) => {
   scaricati = []; condivisi = []; clic.length = 0;
   const barra = new Elemento(), anteprima = new Elemento({ hidden: true }), velo = new Elemento({ hidden: true }), lampo = new Elemento(), avviso = new Elemento();
-  for (const f of ['nessuno', 'seppia', 'bn', 'colore', 'sbiadito']) figlio(barra, '[data-filtro]', { dataset: { filtro: f } });
+  for (const f of ['nessuno', 'seppia', 'bn', 'colore', 'kodachrome', 'cinegiornale', 'sbiadito']) figlio(barra, '[data-filtro]', { dataset: { filtro: f } });
+  const bFuoco = figlio(barra, '[data-dof]'), dof = new Elemento({ hidden: true });   // FOCUS BLUR
   const bScatta = figlio(barra, '[data-scatta]'), bEsci = figlio(barra, '[data-esci]');
   const img = figlio(anteprima, 'img'), stato = figlio(anteprima, '[data-stato]'), bSalva = figlio(anteprima, '[data-salva]'), bAncora = figlio(anteprima, '[data-ancora]');
   const grana = new Elemento({ width: 4, height: 2, hidden: true }); grana.getContext = () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} });
@@ -48,9 +49,9 @@ const creaMondo = ({ condivisione = 'assente', tocco = false } = {}) => {
   Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true });
   let usciti = 0, alzati = 0, abbassati = 0; const orbite = [], zoom = [];
   const camera = { manuale() {}, camera() {}, orbita: (a, b) => orbite.push([a, b]), zoom: k => zoom.push(k) };
-  return { barra, anteprima, velo, lampo, avviso, grana, canvas, finestra, bScatta, bEsci, bSalva, bAncora, img, stato, camera, orbite, zoom,
+  return { barra, anteprima, velo, lampo, avviso, grana, canvas, finestra, bFuoco, dof, bScatta, bEsci, bSalva, bAncora, img, stato, camera, orbite, zoom,
     cont: { get usciti() { return usciti; }, get alzati() { return alzati; }, get abbassati() { return abbassati; } },
-    opz: { scena: {}, camera, canvas, barra, velo, grana, avviso, anteprima, lampo, alza: () => { alzati++; }, abbassa: () => { abbassati++; }, uscita: () => { usciti++; }, finestra, tocco: () => tocco } };
+    opz: { scena: {}, camera, canvas, barra, velo, grana, dof, avviso, anteprima, lampo, alza: () => { alzati++; }, abbassa: () => { abbassati++; }, uscita: () => { usciti++; }, finestra, tocco: () => tocco } };
 };
 const evento = (code, target = {}) => { const e = { code, target: { closest: () => null, ...target }, fermato: false, immediato: false, preso: false, preventDefault() { this.preso = true; }, stopImmediatePropagation() { this.immediato = true; }, stopPropagation() { this.fermato = true; } }; return e; };
 const fotogrammi = (f, n) => { for (let i = 0; i < n; i++) f.dopo(); };
@@ -131,7 +132,12 @@ async function controlli(ok) {
   // ---- 4. il filtro entra nello scatto senza errori (ogni filtro) ----
   {
     const tutti = []; for (const filtro of F.ORDINE_FILTRI) { const m = creaMondo(); const f = F.creaFoto(m.opz); try { await scatta(m, f, filtro); tutti.push(!!f.ultima() && f.ultima().byte > 0); } catch { tutti.push(false); } }
-    ok('foto: ogni filtro (niente, seppia, b/n, colore, sbiadito) produce una foto', tutti.length === 5 && tutti.every(Boolean), tutti.join(' '));
+    ok('foto: ogni filtro (niente, seppia, b/n, colore, Kodachrome, cinegiornale, sbiadito) produce una foto', tutti.length === 7 && tutti.every(Boolean), tutti.join(' '));
+    // FOCUS BLUR: la profondità di campo dal vivo (#foto-dof) e nello scatto (copia sfocata mescolata verso i bordi), con ogni filtro e anche senza
+    const fuochi = [];
+    for (const filtro of F.ORDINE_FILTRI) { const m = creaMondo(); const f = F.creaFoto(m.opz); try { f.entra(); m.bFuoco.click(); const vivo = !m.dof.hidden && f.fuoco(); await scatta(m, f, filtro); fuochi.push(vivo && !!f.ultima() && f.ultima().byte > 0); } catch { fuochi.push(false); } }
+    ok('foto: FOCUS BLUR si accende (velo dal vivo) e ogni filtro produce una foto sfocata ai bordi', fuochi.length === 7 && fuochi.every(Boolean), fuochi.join(' '));
+    { const m = creaMondo(); const f = F.creaFoto(m.opz); f.entra(); m.bFuoco.click(); m.bFuoco.click(); const spento = m.dof.hidden && !f.fuoco(); m.bFuoco.click(); f.esci(); ok('foto: FOCUS BLUR si spegne col secondo tocco e quando si esce dalla modalità foto', spento && m.dof.hidden && m.bFuoco.attr['aria-pressed'] !== undefined); }
   }
   // ---- 5. la tastiera ----
   {
@@ -151,8 +157,8 @@ async function controlli(ok) {
   }
   // ---- 6. il pannello: pulsanti, testi in tutte le lingue, stile e pagina ----
   const html = leggi('index.html'), css = leggi('src/stile.css'), main = leggi('src/main.js');
-  ok('foto: la pagina ha TAKE PHOTO, SAVE PHOTO, TAKE ANOTHER, DONE, i cinque filtri, l\'anteprima e il lampo',
-    ['data-scatta', 'data-salva', 'data-ancora', 'data-esci', 'id="foto-anteprima"', 'id="foto-lampo"'].every(s => html.includes(s)) && ['nessuno', 'seppia', 'bn', 'colore', 'sbiadito'].every(f => html.includes(`data-filtro="${f}"`)));
+  ok('foto: la pagina ha TAKE PHOTO, SAVE PHOTO, TAKE ANOTHER, DONE, i sette filtri, FOCUS BLUR, l\'anteprima e il lampo',
+    ['data-scatta', 'data-salva', 'data-ancora', 'data-esci', 'id="foto-anteprima"', 'id="foto-lampo"', 'data-dof', 'id="foto-dof"'].every(s => html.includes(s)) && ['nessuno', 'seppia', 'bn', 'colore', 'kodachrome', 'cinegiornale', 'sbiadito'].every(f => html.includes(`data-filtro="${f}"`)));
   ok('foto: i comandi sono un velo che non prende i clic (si trascina ovunque) e i pulsanti sono alti almeno 44 px per il tocco',
     /#foto-barra\{[^}]*pointer-events:none/.test(css) && /#foto-barra>\*\{pointer-events:auto\}/.test(css) && /#foto-barra button,#foto-anteprima button\{[^}]*min-height:44px/.test(css));
   ok('foto: in modalità foto la pagina nasconde HUD, pulsanti di volo e menu (la foto e lo schermo sono puliti)', /body\.foto #schermo,body\.foto #hud,body\.foto #pulsanti,body\.foto #stick/.test(css));
@@ -160,7 +166,7 @@ async function controlli(ok) {
     /creaFoto\(\{[^]*?uscita: \(\) => esciFoto\(\)[^]*?tocco: \(\) =>[^]*?navigator\.maxTouchPoints > 1/.test(main) && !/\[data-esci\]'\)\.addEventListener/.test(main));
   // le frasi che foto.js scrive da sé (non sono nell'HTML, quindi controlla-lingua non le vede) hanno la traduzione in ogni lingua
   const sorgente = leggi('src/foto.js');
-  const frasi = [...sorgente.matchAll(/(?:dillo\(|\? |: |textContent = )'([A-Z][A-Z ·/{}.,'’-]{3,})'/g)].map(m => m[1]).filter(s => /[A-Z]{3}/.test(s) && !/^(NONE|SEPIA|COLOR|B&W|FADED)$/.test(s));
+  const frasi = [...sorgente.matchAll(/(?:dillo\(|\? |: |textContent = )'([A-Z][A-Z ·/{}.,'’-]{3,})'/g)].map(m => m[1]).filter(s => /[A-Z]{3}/.test(s) && !/^(NONE|SEPIA|COLOR|B&W|FADED|KODACHROME|NEWSREEL)$/.test(s));
   const necessarie = [...new Set([...frasi, 'SAVE OR SHARE', 'SAVE PHOTO', 'TOUCH AND HOLD THE PHOTO TO SAVE IT', 'ENTER TO SAVE · ESC TO GO BACK', 'DRAG TO ORBIT · PINCH TO ZOOM', 'DRAG TO ORBIT · SCROLL TO ZOOM · SPACE TO SHOOT', 'SAVE FAILED', 'SHARED', 'SAVED {}', 'TAKE PHOTO', 'TAKE ANOTHER'])];
   const mancano = [];
   for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {

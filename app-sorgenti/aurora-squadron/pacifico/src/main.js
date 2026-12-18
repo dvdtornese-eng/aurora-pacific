@@ -408,7 +408,7 @@ const replayCam = creaReplayCam({ scena, barra: $('replay-barra'), tieni: () => 
 } });
 // (16/12, rifatta il 18/12) la modalità foto: dalla pausa, camera libera, filtri d'epoca, scatto e anteprima con SAVE (foto.js).
 // Il mouse resta libero (foto.js ferma le pressioni prima di comandi.js, che altrimenti bloccava il puntatore); tastiera e Esc li ascolta foto.js
-const foto = creaFoto({ scena, camera: replayCam, canvas: $('mondo'), barra: $('foto-barra'), velo: $('foto-velo'), grana: $('foto-grana'), avviso: $('foto-avviso'),
+const foto = creaFoto({ scena, camera: replayCam, canvas: $('mondo'), barra: $('foto-barra'), velo: $('foto-velo'), grana: $('foto-grana'), dof: $('foto-dof'), avviso: $('foto-avviso'),
   anteprima: $('foto-anteprima'), lampo: $('foto-lampo'), uscita: () => esciFoto(),
   tocco: () => telefono || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),   // iPhone, iPad (anche quando si presenta come Mac)
   alza: () => { scena.risparmia(0); scena.pixel(4); misura(); },   // al massimo che lo schermo sa dare (scena.pixel non va oltre il suo dpr)

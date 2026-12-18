@@ -168,6 +168,21 @@ async function prova(m, d, variante) {
   const filtro = await pag.evaluate(() => ({ on: document.querySelector('[data-filtro="seppia"]').classList.contains('on'), css: document.getElementById('mondo').style.filter }));
   ok(`${et}: il clic sul filtro SEPIA lo accende (anche dopo aver trascinato)`, filtro.on && /sepia/.test(filtro.css), JSON.stringify(filtro));
 
+  // 4b. (18/12, tornati) i filtri KODACHROME e NEWSREEL e FOCUS BLUR: dal vivo cambiano l'aspetto e il velo della profondità di campo; si scatta con SEPIA + FOCUS BLUR,
+  // così lo scatto passa dalla sfocatura fatta a mano (foto.js, elabora) nel browser vero
+  for (const f of ['kodachrome', 'cinegiornale']) {
+    try { await premi(pag, tocco, `[data-filtro="${f}"]`); } catch (e) { ok(`${et}: il filtro ${f} si preme`, false, e.message); }
+    await pag.waitForTimeout(250);
+    const r = await pag.evaluate(f => ({ on: document.querySelector(`[data-filtro="${f}"]`).classList.contains('on'), css: document.getElementById('mondo').style.filter }), f);
+    ok(`${et}: il filtro ${f.toUpperCase()} si accende e cambia l'aspetto`, r.on && !!r.css && r.css !== 'none', r.css);
+  }
+  try { await premi(pag, tocco, '[data-dof]'); } catch (e) { ok(`${et}: FOCUS BLUR si preme`, false, e.message); }
+  await pag.waitForTimeout(250);
+  const dofOn = await pag.evaluate(() => ({ velo: !document.getElementById('foto-dof').hidden, premuto: document.querySelector('[data-dof]').getAttribute('aria-pressed') }));
+  ok(`${et}: FOCUS BLUR accende il velo della profondità di campo`, dofOn.velo && dofOn.premuto === 'true', JSON.stringify(dofOn));
+  try { await premi(pag, tocco, '[data-filtro="seppia"]'); } catch (e) { ok(`${et}: si torna a SEPIA`, false, e.message); }
+  await pag.waitForTimeout(250);
+
   // 5. TAKE PHOTO
   let scattata = true; try { await premi(pag, tocco, '[data-scatta]'); } catch (e) { scattata = false; ok(`${et}: TAKE PHOTO si preme`, false, e.message); }
   if (!scattata) { await ctx.close(); return; }

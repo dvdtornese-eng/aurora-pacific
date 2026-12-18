@@ -393,4 +393,6 @@ export default {
   // (18/12) il comandante del debriefing
   "The Japanese commander": "Le commandant japonais",
   "The squadron commander": "Le commandant de l'escadrille",
+  // (18/12) il filtro Kodachrome della modalità foto (nome di pellicola: resta uguale)
+  "KODACHROME": "KODACHROME",
 };
