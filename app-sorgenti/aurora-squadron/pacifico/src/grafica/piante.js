@@ -10,6 +10,7 @@
 // maschera, vento e luce passante (foglie.js); li fa strumenti/prepara-alberi.mjs misto. La roccia resta quella di Meshy.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { cachePulita } from './cache-vecchia.js';   // (18/12) i modelli aspettano che la memoria vecchia del browser sia pulita
 import { materialeFoglie, materialeOmbra } from './foglie.js';
 
 const URL_PIANTE = new URL('../modelli/piante.glb', import.meta.url).href;
@@ -23,6 +24,7 @@ let promessa = null;
 // alfa: la specie è a ciuffi (materiale a maschera); ombraMat: allora il materiale per l'ombra delle copie
 export function caricaPiante() {
   if (!promessa) promessa = (async () => {
+    await cachePulita;
     for (let t = 0; ; t++) {
       try {
         const r = await fetch(URL_PIANTE, { credentials: 'same-origin' });

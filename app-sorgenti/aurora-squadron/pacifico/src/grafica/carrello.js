@@ -4,6 +4,7 @@
 // quanto gira (radianti) per stare tutto dentro.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { cachePulita } from './cache-vecchia.js';   // (18/12) i modelli aspettano che la memoria vecchia del browser sia pulita
 
 const DURATA = 1.6;   // secondi per uscire o rientrare
 const SALITA = 0.25;  // metri di cui sale dentro l'ala mentre gira, così la ruota non resta appesa sotto
@@ -12,7 +13,7 @@ const SEMPRE_GIU = typeof location !== 'undefined' && /[?&]carrello\b/.test(loca
 
 // il carrello di un aereo, o null se il file non arriva: si vola lo stesso
 export function caricaCarrello(file) {
-  return new GLTFLoader().loadAsync(file).then(g => {
+  return cachePulita.then(() => new GLTFLoader().loadAsync(file)).then(g => {
     g.scene.name = 'Carrello';
     for (const gamba of g.scene.children) gamba.userData.giu = gamba.position.y;
     return g.scene;

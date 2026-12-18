@@ -91,6 +91,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-tempesta-browser.mjs` — Prova nel browser dei temporali (16/12, regole 62): tende di pioggia, mare mosso, celle con turbolenza. Foto i
 - `prova-traiettorie.mjs` — Aurora Pacific — foto delle linee di traiettoria dell'HUD (nemico puntato, colpi, frecce di virata), 15/12.
 - `prova-turbolenza.mjs` — Prova della turbolenza (16/12, regole 62): un pilota automatico vola ironwall (temporale) con e senza le celle
+- `prova-sw-vecchio-browser.mjs` — Prova nel browser: chi ha il vecchio service worker del 16/12 con modelli compressi in memoria deve rivedere i modelli di Meshy (18/12).
 
 ## foto (25)
 
@@ -148,6 +149,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `controlla-buchi.mjs` — Controllo di build: niente buchi negli elenchi.
 - `controlla-conflitti.mjs` — Controllo di build e di push: niente segni di conflitto lasciati nei file e niente numeri doppi nel registro d
 - `controlla-lingua.mjs` — Controllo delle lingue (16/12, nella build dal 18/12): FERMA la build se una lingua ha frasi senza traduzione o chiavi che mancano, se la lingua non è collegata al gioco, se il font giapponese non ha un carattere dei dizionari ja o se le etichette della mappa non vanno a capo.
+- `controlla-glb-dist.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli CHE ARRIVANO ONLINE (dist/), dopo vite build: identici al sorgente, senza decoder mancanti, solo lo «spegnitore» come sw.js (18/12).
 - `controlla-modelli.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli veri (src/modelli, elencati in FLOTTA di grafica/flotta.js
 
 ## crea (4)

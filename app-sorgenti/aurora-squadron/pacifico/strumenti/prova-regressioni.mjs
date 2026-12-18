@@ -473,5 +473,23 @@ try {
   ok('camera dietro: dopo un salto > 60 m anche la posizione della camera salta (non attraversa il mare)', !!m && /cam\.pos\.copy\(|cam\.pronta = false/.test(m[1]), m ? m[1].trim() : 'riga del salto non trovata');
 } catch (e) { ok('blocco 22: camera dopo un salto' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 20. MODELLI DI DAVIDE SPARITI ONLINE (18/12: «vedo i modelli a blocchi tuoi e non più quelli di prima», nel menu e in volo): il service worker
+//     del 16/12 sera teneva in memoria modelli compressi con meshopt SOTTO LO STESSO NOME dei modelli di oggi; dopo il ritorno alla versione
+//     di prima il browser li serviva alla pagina, che non sa leggerli, e ogni modello ripiegava su quello fatto in codice. Rimedio: public/sw.js
+//     «spegnitore», pulizia della memoria vecchia nella pagina (grafica/cache-vecchia.js) PRIMA di ogni caricamento di modelli, e in build
+//     `controlla-glb-dist.mjs` (nome uguale = contenuto uguale, niente decoder mancanti, niente service worker che tiene file).
+try {
+  const sw = leggi('public/sw.js'), cv = leggi('src/grafica/cache-vecchia.js'), pj = fs.readFileSync(path.join(PAC, '../../../package.json'), 'utf8');
+  ok('modelli vecchi in memoria: public/sw.js è lo «spegnitore» (svuota la memoria, si cancella, non intercetta richieste)', /caches\.delete/.test(sw) && /unregister\(\)/.test(sw) && !/addEventListener\(\s*['"]fetch['"]/.test(sw));
+  ok('modelli vecchi in memoria: la pagina cancella service worker e memoria `pacifico-assets` all\'avvio', /export const cachePulita = pulisciCacheVecchia\(\)/.test(cv) && /caches\.delete\(MEMORIA_VECCHIA\)/.test(cv) && /pacifico-assets/.test(cv) && /unregister\(\)/.test(cv));
+  // ogni file che scarica un modello .glb (GLTFLoader) aspetta la pulizia: altrimenti la richiesta passa dal vecchio service worker
+  const senza = [];
+  const cerca = d => { for (const e of fs.readdirSync(path.join(PAC, d), { withFileTypes: true })) { const q = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'vendor') cerca(q); } else if (/\.js$/.test(e.name) && q !== 'src/grafica/cache-vecchia.js') { const t = leggi(q); if (/new GLTFLoader\(\)/.test(t) && !/cachePulita/.test(t)) senza.push(q); } } };
+  cerca('src');
+  ok('modelli vecchi in memoria: ogni file che carica modelli .glb aspetta la pulizia della memoria vecchia', senza.length === 0, senza.join(', '));
+  ok('modelli vecchi in memoria: la flotta pulisce di nuovo se un modello non si legge perché è compresso', /MODELLO_DI_UN_ALTRA_VERSIONE\.test\(/.test(leggi('src/grafica/flotta.js')) && /await cachePulita/.test(leggi('src/grafica/flotta.js')));
+  ok('modelli vecchi in memoria: `npm run build` esegue controlla-glb-dist.mjs dopo vite build', /vite build[^&]*&& node [^&]*controlla-glb-dist\.mjs/.test(pj));
+} catch (e) { ok('blocco 20: modelli vecchi in memoria del browser' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

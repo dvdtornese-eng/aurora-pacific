@@ -25,6 +25,7 @@
 // difficile col tempo che cambia): le nuvole «in mezzo» non sfumano più, nascono piccole e crescono.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { cachePulita } from './cache-vecchia.js';   // (18/12) i modelli aspettano che la memoria vecchia del browser sia pulita
 import { glslAria } from './atmosfera.js';
 import { rng } from '../sim/numeri.js';
 
@@ -36,6 +37,7 @@ let promessa = null;
 // risponde con [{ vicina, lontana, sfere: Float32Array (x, y, z, r…), alto }, …] oppure null
 export function caricaNuvole() {
   if (!promessa) promessa = (async () => {
+    await cachePulita;
     for (let t = 0; ; t++) {
       try {
         const r = await fetch(URL_NUVOLE, { credentials: 'same-origin' });

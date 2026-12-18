@@ -25,6 +25,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { cachePulita, pulisciCacheVecchia, MODELLO_DI_UN_ALTRA_VERSIONE } from './cache-vecchia.js';   // (18/12) memoria vecchia del browser: vedi cache-vecchia.js
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { misuraScafo, tappoScafo, lineaScafo } from './scafi.js';
 import { conPonte, texturePonte } from './ponte.js';
@@ -377,6 +378,8 @@ async function caricaUno(loader, nome) {
     } catch (e) {
       stato.byte[nome] = 0;
       if (tentativo === 0) stato.falliti++;
+      // (18/12) un file che non si legge perché è un modello vecchio (compresso) rimasto nella memoria del browser: si pulisce e si riprova
+      if (MODELLO_DI_UN_ALTRA_VERSIONE.test(String(e && e.message))) await pulisciCacheVecchia();
       console.warn(`modello ${nome} non arrivato (tentativo ${tentativo + 1}), riprovo:`, e && e.message ? e.message : e);
       avvisa();
       // un file rotto (o la pagina d'accesso al posto del file, se la sessione è scaduta) non si aggiusta riprovando:
@@ -435,6 +438,7 @@ export function caricaFlotta() {
     promessaAerei = new Promise(r => { fineAerei = r; });
     const daFare = CODA.slice();
     const lavora = async () => {
+      await cachePulita;   // (18/12) prima la memoria vecchia del browser (service worker del 16/12), poi i modelli
       while (daFare.length) {
         const nome = daFare.shift();
         const g = await caricaUno(loader, nome);

@@ -22,6 +22,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { cachePulita } from './cache-vecchia.js';   // (18/12) i modelli aspettano che la memoria vecchia del browser sia pulita
 import { creaTettuccio, giraTesta } from './tettuccio.js';
 import { caricaPilota, siediPilota } from './pilota-vivo.js';
 import { USA } from '../squadre.js';
@@ -235,7 +236,7 @@ function pezzi(clone) {
 
 export function caricaMustang() {
   if (!caricamento) {
-    caricamento = Promise.all([new GLTFLoader().loadAsync(FILE), caricaPilota(), caricaCarrello(P51.carrello)]).then(([g, pilota, gambe]) => {
+    caricamento = Promise.all([cachePulita.then(() => new GLTFLoader().loadAsync(FILE)), caricaPilota(), caricaCarrello(P51.carrello)]).then(([g, pilota, gambe]) => {
       datiPilota = pilota;
       const m = prepara(g, pilota);
       if (gambe) m.add(gambe);
