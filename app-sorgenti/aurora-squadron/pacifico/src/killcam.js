@@ -39,7 +39,7 @@ export function creaKillCam({ scena, radice, testo }) {
     if (dx * dx + dy * dy + dz * dz > T.maxD * T.maxD) return false;
     // da che parte si gira: dal lato del giocatore, così nell'inquadratura c'è anche il suo traccianti
     const l = Math.hypot(dx, dz) || 1;
-    c = { T, b: bersaglio, t: 0, a0: Math.atan2(-dx / l, dz / l), verso: (partita.passo & 1) ? 1 : -1, ox: bersaglio.x, oy: bersaglio.y, oz: bersaglio.z, k: T.lento };
+    c = { T, b: bersaglio, t: 0, a0: Math.atan2(-dx / l, dz / l), verso: (partita.passo & 1) ? 1 : -1, alfa: 1, ox: bersaglio.x, oy: bersaglio.y, oz: bersaglio.z, k: T.lento };
     testo.textContent = T.testo;
     radice.hidden = false; void radice.offsetWidth; radice.classList.add('dentro');
     metti();
@@ -49,7 +49,12 @@ export function creaKillCam({ scena, radice, testo }) {
   function metti() {
     const { T, b } = c;
     // il bersaglio che cade e sparisce (y < -10) si lascia dov'era
-    if (b.vivo !== undefined && b.y > -10) { c.ox = b.x; c.oy = b.y; c.oz = b.z; }
+    // (18/12) al rallentatore la simulazione fa un passo ogni 3-4 fotogrammi e il bersaglio si disegna INTERPOLATO tra il passo di prima e
+    // quello di adesso (alfa): la camera guardava la posizione del passo e a scatti il bersaglio tremava nel quadro. Ora usa la stessa interpolazione
+    const al = c.alfa, interp = al < 1 && b.ox !== undefined;
+    if (b.vivo !== undefined && b.y > -10) {
+      c.ox = interp ? b.ox + (b.x - b.ox) * al : b.x; c.oy = interp ? b.oy + (b.y - b.oy) * al : b.y; c.oz = interp ? b.oz + (b.z - b.oz) * al : b.z;
+    }
     const f = Math.min(1, c.t / T.durata), ang = c.a0 + c.verso * T.giro * (f * f * (3 - 2 * f) - 0.5);
     const d = T.d * (1.1 - 0.25 * f);
     pos[0] = c.ox + Math.sin(ang) * d; pos[2] = c.oz - Math.cos(ang) * d;
@@ -71,6 +76,8 @@ export function creaKillCam({ scena, radice, testo }) {
 
   return {
     proponi, avanza,
+    // dopo i passi della simulazione, con la frazione di passo che si disegna: rimette la camera sul bersaglio come si vede
+    aggiorna: alfa => { if (c) { c.alfa = alfa; metti(); } },
     ferma: () => { const era = !!c; ferma(); if (era) ultima = 0; },   // saltata o interrotta: la pausa riparte da zero
     attiva: () => !!c,
     abilita: si => { acceso = !!si; if (!acceso) ferma(); },

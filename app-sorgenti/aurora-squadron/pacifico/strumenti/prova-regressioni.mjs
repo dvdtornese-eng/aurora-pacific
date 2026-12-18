@@ -118,7 +118,7 @@ try {
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 try {
   const a = leggi('src/apertura/apertura.js');
-  ok("trailer d'avvio: parte intero (avviaTrailer(false) in pronto)", /progresso\(1, 'READY'\);[\s\S]{0,200}avviaTrailer\(false\)/.test(a));
+  ok("trailer d'avvio: parte intero (avviaTrailer(false) in pronto)", /progresso\(1, 'READY'\);[\s\S]{0,200}avviaTrailer\((false)?\)/.test(a) && !/avviaTrailer\(true\)/.test(a));
 } catch (e) { ok("blocco 8: trailer d'avvio intero" + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 9. CAMERA DA DIETRO IN PROPORZIONE ALL'APERTURA (17/12: «i nuovi aerei non sono ben posizionati»): P-38 e TBF riempivano lo schermo 1,5 volte il
