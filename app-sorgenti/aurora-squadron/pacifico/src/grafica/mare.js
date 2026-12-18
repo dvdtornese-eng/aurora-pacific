@@ -28,8 +28,6 @@
 // (PIATTAFORMA), con qualche testa di corallo vicino alla riva. Lo shader prende il fondale più basso tra le due
 // texture; la barriera dell'atollo e il suo colore non cambiano.
 
-import { ALONE_SOLE, TETTO_ALONE } from './atmosfera.js';
-import { ONDA } from './onda.js';
 import * as THREE from 'three';
 import { quotaSuolo } from '../sim/mondo.js';
 import { RILIEVI, quotaRilievi } from '../sim/rilievi.js';
@@ -40,25 +38,6 @@ export const ORDINE_MARE = 0.5, ORDINE_CIELO = 0.6, STENCIL_MARE = 2;
 // shader) e il mare, disegnato dopo, salta quei pixel. Così la riva la decide solo l'isola, a quota zero, e non più
 // la gara di profondità col mare, che dipende dalla scheda video (vedi in fondo a creaMare).
 export const STENCIL_TERRA = 4;
-// (16/12) la maglia del mare per le onde vere: anelli attorno al centro (la nave segue la camera a passi di 40 m), uno ogni 28 m fino a
-// 700 m e poi sempre più larghi fino a 30 km; 96 spicchi. Circa 10.000 triangoli, fitti solo dove le onde si vedono da vicino.
-function anelliMare() {
-  const SP = 96, raggi = [0];
-  let r = 28;
-  while (r < 700) { raggi.push(r); r += 28; }
-  while (r < 30000) { raggi.push(r); r *= 1.15; }
-  raggi.push(30000);
-  const pos = new Float32Array((1 + (raggi.length - 1) * SP) * 3), idx = [];
-  let n = 1;
-  for (let j = 1; j < raggi.length; j++) for (let i = 0; i < SP; i++) { const a = i / SP * Math.PI * 2; pos[n * 3] = Math.cos(a) * raggi[j]; pos[n * 3 + 2] = Math.sin(a) * raggi[j]; n++; }
-  const v = (j, i) => 1 + (j - 1) * SP + (i % SP);
-  for (let i = 0; i < SP; i++) idx.push(0, v(1, i + 1), v(1, i));
-  for (let j = 1; j < raggi.length - 1; j++) for (let i = 0; i < SP; i++) idx.push(v(j, i), v(j, i + 1), v(j + 1, i), v(j, i + 1), v(j + 1, i + 1), v(j + 1, i));
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
-  return g;
-}
-
 export function segnaTerra(mat) {
   mat.stencilWrite = true; mat.stencilRef = STENCIL_TERRA; mat.stencilWriteMask = STENCIL_TERRA; mat.stencilFuncMask = 0xff;
   mat.stencilFunc = THREE.AlwaysStencilFunc;
@@ -417,33 +396,17 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
       celle: { value: cuociCelle() },
       // (16/12, fase E) l'ombra delle nuvole sul mare: vuota finché non arrivano le nuvole vere (userData.ombre)
       ombre: { value: nessunaOmbra }, riquadroO: { value: new THREE.Vector3(0, 0, 1) },
-      scorri: { value: scorri }, scorri2: { value: scorri2 }, ora: { value: 0 }, tempesta: { value: 0 },
+      scorri: { value: scorri }, scorri2: { value: scorri2 }, ora: { value: 0 },
       colProfondo: { value: new THREE.Color(colori.oceano) }, colSabbia: { value: new THREE.Color(colori.sabbia) },
       zenit: { value: new THREE.Color(colori.zenit) }, cielo: { value: new THREE.Color(colori.cielo) }, orizzonte: { value: new THREE.Color(colori.foschia) },
       soleDir: { value: soleDir }, soleCol: { value: new THREE.Color(colori.sole) },
     },
     vertexShader: `
-      // (16/12) onde vere: i vertici si alzano e si abbassano con le stesse due onde lunghe del disegno (fase uguale, direzione e passo
-      // uguali); l'ampiezza cresce con la tempesta (livello del mare della simulazione compreso), sparisce con la distanza (la maglia è
-      // fitta solo vicino alla camera) e nei bassi fondali (laguna, riva), dove l'acqua resta piatta
-      uniform sampler2D fondale; uniform vec4 riquadro; uniform float ora, tempesta;
       varying vec3 vMondo;
-      void main() {
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        float d = length(w.xz - cameraPosition.xz);
-        vec2 uvF = (w.xz - riquadro.xy) / riquadro.z;
-        float prof = 1000.0;
-        if (uvF.x >= 0.0 && uvF.y >= 0.0 && uvF.x <= 1.0 && uvF.y <= 1.0) { float r = texture2D(fondale, uvF).r; prof = r * r * riquadro.w; }
-        float a1 = (0.25 + 1.7 * tempesta) * (1.0 - smoothstep(400.0, 1000.0, d));
-        float a2 = (0.1 + 0.7 * tempesta) * (1.0 - smoothstep(100.0, 350.0, d));
-        float f1 = dot(w.xz, vec2(-0.6, 0.8)) * 0.0475 - ora * 0.68, f2 = dot(w.xz, vec2(-0.83, 0.56)) * 0.071 - ora * 0.83;
-        w.y += (a1 * sin(f1) + a2 * sin(f2)) * smoothstep(2.0, 22.0, prof);
-        vMondo = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }`,
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vMondo = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `
       precision highp float;
-      uniform sampler2D fondale, onde, celle, lontano, ombre; uniform vec3 riquadroO; uniform vec4 riquadro, scorri, scorri2; uniform vec3 atollo, riquadroL; uniform float pendenza, ora, tempesta;
+      uniform sampler2D fondale, onde, celle, lontano, ombre; uniform vec3 riquadroO; uniform vec4 riquadro, scorri, scorri2; uniform vec3 atollo, riquadroL; uniform float pendenza, ora;
       uniform vec3 colProfondo, colSabbia, zenit, cielo, orizzonte, soleDir, soleCol;
       varying vec3 vMondo;
       ${glslNebbia}
@@ -459,7 +422,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         c = mix(c, zenit, smoothstep(0.15 - sr, 0.9 + sr, h));
         float s = max(dot(d, soleDir), 0.0);
         float e1 = 6.0 / (1.0 + 6.0 * sr * sr), e2 = 90.0 / (1.0 + 90.0 * sr * sr);
-        return min(c + soleCol * (pow(s, e1) * ${ALONE_SOLE.largo.toFixed(2)} * e1 / 6.0 + pow(s, e2) * ${ALONE_SOLE.stretto.toFixed(2)} * e2 / 90.0), vec3(${TETTO_ALONE}));
+        return c + soleCol * (pow(s, e1) * 0.18 * e1 / 6.0 + pow(s, e2) * 0.35 * e2 / 90.0);
       }
       // pendenze del pezzo di oceano (x, z), altezza e media del quadrato della pendenza, a una scala
       vec4 strato(vec2 uv) { vec4 t = texture2D(onde, uv); return vec4((t.rg * 2.0 - 1.0) * pendenza, t.b, t.a * 2.0 * pendenza * pendenza); }
@@ -548,7 +511,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
                  + 0.0036 * dentroPixel(b, smoothstep(1.0, 3.0, impronta * 4.197))
                  + 0.0025 * (dentroPixel(c3, smoothstep(1.0, 3.0, impronta * 11.13)) + (1.0 - wC * wC) * dot(c3.xy, c3.xy))
                  + fD * fD * dentroPixel(d4, smoothstep(1.0, 3.0, impronta * 0.483));
-        float forza = mix(1.15, 0.6, calma * (1.0 - 0.6 * tempesta)) * (1.0 + 0.5 * tempesta);   // (16/12) col temporale il mare è più mosso, quasi dappertutto
+        float forza = mix(1.15, 0.6, calma);
         g *= forza; s2 *= forza * forza;
         // mare lungo che viene dagli alisei (da nord-est verso sud-ovest), due onde larghe, a serie. (4/12) Le creste non
         // sono più righe dritte all'infinito: la fase si piega di qualche lunghezza d'onda sulle chiazze grandi.
@@ -558,7 +521,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         float fase1 = dot(p, vec2(-0.6, 0.8)) * 0.0475 - ora * 0.68 + macro.y * 9.0, fase2 = dot(p, vec2(-0.83, 0.56)) * 0.071 - ora * 0.83 + macro.x * 4.0;
         float lunga = mix(0.2, 1.3, serie) * (1.0 - smoothstep(800.0, 3000.0, dist));
         float w1 = 1.0 - smoothstep(20.0, 60.0, impronta), w2 = 1.0 - smoothstep(13.0, 40.0, impronta);
-        g += (vec2(-0.6, 0.8) * cos(fase1) * 0.035 * w1 + vec2(-0.83, 0.56) * cos(fase2) * 0.022 * w2) * lunga * (1.0 + 0.9 * tempesta);
+        g += (vec2(-0.6, 0.8) * cos(fase1) * 0.035 * w1 + vec2(-0.83, 0.56) * cos(fase2) * 0.022 * w2) * lunga;
         s2 += 0.5 * lunga * lunga * (0.035 * 0.035 * (1.0 - w1 * w1) + 0.022 * 0.022 * (1.0 - w2 * w2));
         // in laguna e sul basso l'acqua è più calma
         float basso = mix(0.3, 1.0, smoothstep(1.5, 20.0, prof));
@@ -651,15 +614,10 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         if (fT.b > 0.004) {
           float drs = length(p - atollo.xy) - atollo.z;
           float rompe = 0.5 + 0.5 * sin(drs * 0.11 + ora * 0.7);
-          // le celle storte dal rumore fine (già letto): dritte facevano una rete a nido d'ape
-          float pizzo = texture2D(celle, p / 31.0 + scorri.xy * 5.0 + (fine - 0.5) * 0.35).r;
+          float pizzo = texture2D(celle, p / 31.0 + scorri.xy * 5.0).r;
           // (16/12) la risacca si rompe a tratti lungo la barriera: piena tutto intorno sembrava una strada bianca
           float tratti = 0.12 + 0.88 * smoothstep(0.36, 0.66, fine.x * 0.45 + macro.x * 0.55);
-          // (16/12) un fronte che rompe (pieno solo sulla cresta dell'onda) e dietro il merletto sui bordi delle celle: prima
-          // il bianco era quasi pieno dappertutto, una fascia a pallini
-          float fronte = rompe * rompe * rompe;
-          float merletto = smoothstep(0.35, 1.0, 1.0 - pizzo) * smoothstep(0.25, 0.75, fine.y);
-          float bianca = fT.b * tratti * mix(merletto * (0.5 + 0.5 * fronte) + fronte * 0.75 + 0.12, 0.8, lontano) * 1.15;
+          float bianca = fT.b * tratti * mix(smoothstep(0.1, 0.55, 1.0 - pizzo) * (0.45 + 0.55 * rompe) * 1.5, 0.8, lontano);
           col = mix(col, vec3(0.93, 0.96, 0.97) * (0.75 + 0.25 * luceSole), clamp(bianca, 0.0, 0.92));
         }
 
@@ -668,13 +626,8 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         // bagnata al turchese e al blu con la profondità. Righe bianche sovrapposte al bordo della terra non
         // combaciano mai del tutto con la riva e si vedevano come un alone che tremola.
         float mossa = texture2D(celle, p / 41.0 + scorri.xy * 3.0).r;
-        float creste = smoothstep(0.80 - 0.16 * tempesta, 0.97 - 0.1 * tempesta, altezza) * smoothstep(0.55 - 0.25 * tempesta, 0.9, 1.0 - mossa) * smoothstep(20.0, 40.0, prof) * (0.7 + 0.6 * tempesta);
-        // (16/12) col vento forte la schiuma si stira in strisce lunghe nella direzione del mare (nastri bianchi, non puntini)
-        vec2 dv = vec2(-0.6, 0.8), tv = vec2(0.8, 0.6);
-        float stri = texture2D(celle, vec2(dot(p, dv) / 1400.0 - ora * 0.012, dot(p, tv) / 60.0)).r;
-        stri = smoothstep(0.55, 0.8, stri) * smoothstep(0.3, 0.7, macro.x) * 0.75 * (0.6 + 0.4 * smoothstep(0.4, 0.8, altezza + 0.15 * cos(fase1))) * smoothstep(0.65, 0.9, tempesta) * smoothstep(20.0, 40.0, prof);   // (17/12) solo in vera tempesta: col vento normale erano righe bianche su tutto il mare
-        creste = max(creste, stri * 1.1);
-        col = mix(col, vec3(0.92, 0.95, 0.95) * (0.75 + 0.25 * luceSole), min(creste * 0.9, 0.95) / (1.0 + dist / (2500.0 + 2500.0 * tempesta)));
+        float creste = smoothstep(0.80, 0.97, altezza) * smoothstep(0.55, 0.9, 1.0 - mossa) * smoothstep(20.0, 40.0, prof) * 0.7;
+        col = mix(col, vec3(0.92, 0.95, 0.95) * (0.75 + 0.25 * luceSole), creste * 0.9 / (1.0 + dist / 2500.0));
 
         gl_FragColor = vec4(atmFoschia(col, vMondo - cameraPosition, 1.0), 1.0);
         #include <tonemapping_fragment>
@@ -709,7 +662,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
   mat.stencilWrite = true; mat.stencilRef = STENCIL_MARE; mat.stencilWriteMask = STENCIL_MARE; mat.stencilFuncMask = STENCIL_TERRA;
   mat.stencilFunc = THREE.EqualStencilFunc;
   mat.stencilFail = THREE.KeepStencilOp; mat.stencilZFail = THREE.KeepStencilOp; mat.stencilZPass = THREE.ReplaceStencilOp;
-  const m = new THREE.Mesh(anelliMare(), mat);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(52000, 52000, 1, 1).rotateX(-Math.PI / 2), mat);
   m.renderOrder = ORDINE_MARE;   // dopo le cose solide (0), prima del cielo
   m.frustumCulled = false;
   m.receiveShadow = false;
@@ -731,12 +684,11 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
   // lo scorrere delle onde: calcolato qui in doppia precisione e ridotto alla parte frazionaria, così non salta mai
   const inizio = performance.now();
   const fr = x => x - Math.floor(x);
-  m.onBeforeRender = (rend, sc, cam) => {
+  m.onBeforeRender = () => {
     const t = (performance.now() - inizio) / 1000;
     scorri.set(fr(t * -0.0036), fr(t * 0.0048), fr(t * 0.0071), fr(t * -0.0052));
     scorri2.set(fr(t * -0.013), fr(t * 0.0091), fr(t * 0.031), fr(t * 0.017));
     mat.uniforms.ora.value = t % 6283.185307179586;   // multiplo di 2π: le onde lunghe non saltano
-    ONDA.ora = mat.uniforms.ora.value; ONDA.tempesta = mat.uniforms.tempesta.value; ONDA.cx = cam.position.x; ONDA.cz = cam.position.z;   // per le navi (onda.js)
   };
   return m;
 }

@@ -5,7 +5,7 @@
 // NEW PILOT: dopo il trailer il foglio si offre da solo. Foto in $FOTO (o /tmp/scuola/<nome>). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [nome = 'pc', W = '1280', H = '720', tocco = ''] = process.argv.slice(2);
@@ -59,7 +59,6 @@ const dump = () => p.evaluate(() => JSON.stringify(Object.keys(localStorage).fil
 await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0`);
 await attendi(() => window.__volo && !document.getElementById('vai').disabled);
 await attendi(() => window.__volo.carriera().voli === 12);
-await attendi(() => !document.body.classList.contains('apertura'));   // (16/12) il caricamento con barra esce piano: il menu si vede solo dopo
 await p.waitForTimeout(2500);
 const disco0 = await dump(); const post0 = posts.length;
 ok('menu: pulsante FLIGHT SCHOOL', await p.evaluate(() => /FLIGHT SCHOOL/i.test(document.getElementById('b-scuola')?.textContent || '')));

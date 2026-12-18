@@ -15,13 +15,11 @@
 // La riva si taglia dove la quota letta dalla texture passa lo zero: una linea morbida, non a scalini di triangolo.
 // Arriva qualche istante dopo l'avvio; fino ad allora non si vede (la simulazione conosce già i rilievi).
 
-import { applicaOmbra } from './ombra-nuvole.js';
 import * as THREE from 'three';
 import { RILIEVI } from '../sim/rilievi.js';
 import { MAPPE } from './rilievi-mappe.js';
 import { dettaglioSuolo, C } from './terra.js';
 import { segnaTerra } from './mare.js';
-import { dopoEssenziali } from './flotta.js';
 
 const FILE = new URL('../modelli/rilievi.bin', import.meta.url).href;
 
@@ -180,7 +178,6 @@ function materiale(m, tex, nome, cimaQuota, dettaglio, cimaXZ, raggio) {
   const asp = ASPETTO[nome] || {};
   const secco = asp.cenere ? C.cenere : C.erbaSecca.clone().lerp(C.erbaVerde, 0.3);
   mat.onBeforeCompile = s => {
-    applicaOmbra(s, 'vMondo');   // (16/12) l'ombra dei cumuli (ombra-nuvole.js)
     Object.assign(s.uniforms, {
       tQuota: { value: tex.tQuota }, tNorm: { value: tex.tNorm }, dettaglio: { value: dettaglio },
       media: { value: dettaglio.userData.media },
@@ -310,7 +307,6 @@ function materiale(m, tex, nome, cimaQuota, dettaglio, cimaXZ, raggio) {
 
 // il file delle mappe: compresso (gzip) se lo strumento l'ha scritto così, e se il server non l'ha già aperto lui
 async function leggiFile() {
-  await dopoEssenziali();   // (16/12) dopo gli aerei per partire (grafica/flotta.js)
   const r = await fetch(FILE);
   if (!r.ok) throw new Error(r.status);
   const buf = await r.arrayBuffer(), b = new Uint8Array(buf, 0, 2);

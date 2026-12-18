@@ -70,7 +70,7 @@ for (const [modo, opz] of [['esplora', {}], ['dogfight', {}], ['esplora', { miss
     passo(s, { sx: 0, sy: 0, b: 8 | 16 });
     if (k % 60) continue;
     for (const n of s.navi) {
-      if (!n.vivo || n.kMuove) continue;   // (98) chi si stringe attorno alla portaerei va dove guarda, ma con la prua che segue piano
+      if (!n.vivo) continue;
       const vx = n.x - n.ox, vz = n.z - n.oz, v = Math.hypot(vx, vz);
       if (v * 60 < 1) { ferme++; continue; }
       peggio = Math.max(peggio, Math.abs(Math.atan2(n.fx * vz - n.fz * vx, n.fx * vx + n.fz * vz)) * 180 / Math.PI);
@@ -220,7 +220,7 @@ for (const b of [8, 8 | 64]) {
     const a1 = duello(seme, 8 | 16, 3600), a2 = duello(seme, 8 | 16, 3600);
     const s = a1.s;
     if (a1.impronta !== a2.impronta) { console.error(`dogfight ${seme}: le due partite NON coincidono`); errori++; }
-    if (s.stormo.some(a => !a.sorvolo && !a.gregario) || s.incursioni || s.contrattacchi) { console.error(`dogfight ${seme}: ci sono la battaglia di sfondo o i bombardieri`); errori++; }
+    if (s.stormo.some(a => !a.sorvolo) || s.incursioni || s.contrattacchi) { console.error(`dogfight ${seme}: ci sono la battaglia di sfondo o i bombardieri`); errori++; }
     if (a1.flak) { console.error(`dogfight ${seme}: la contraerea spara (${a1.flak})`); errori++; }
     if (s.terraTotale !== 0 || s.zeriTotali > 12) { console.error(`dogfight ${seme}: bersagli sbagliati (terra ${s.terraTotale}, Zero ${s.zeriTotali})`); errori++; }
     // 2) lo stick fermo porta l'aereo fuori dall'arena: il rientro lo riporta dentro prima del muro

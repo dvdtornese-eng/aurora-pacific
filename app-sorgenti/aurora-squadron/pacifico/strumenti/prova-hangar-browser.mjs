@@ -7,7 +7,7 @@
 // Modello: prova-attacco-browser.mjs (sito finto con l'accesso fatto). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const MISS = process.env.MISSIONE || 'convoy';
@@ -46,15 +46,6 @@ const port = srv.address().port;
 let errori = 0;
 const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' + d : ''}`); if (!si) errori++; };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-// clic su una voce del carico e attesa che risulti scelta: sulla macchina carica (due prove insieme) il primo clic può cadere
-// mentre il foglio si ridisegna e va perso, e il carico scelto resta quello di base (causa dell'intermittenza, 16/12)
-async function scegli(p, sel) {
-  for (let i = 0; i < 4; i++) {
-    await p.click(sel);
-    try { await p.waitForFunction(q => document.querySelector(q)?.classList.contains('scelta'), sel, { timeout: 1500 }); return; } catch { await p.waitForTimeout(300); }
-  }
-  console.error('clic perso su', sel);
-}
 const attendi = ms => new Promise(r => setTimeout(r, ms));
 
 async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
@@ -68,9 +59,9 @@ async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
     localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // niente invito alla scuola
   }, [vera, REG, hangar && JSON.stringify(hangar)]);
   const p = await ctx.newPage();
-  p.on('pageerror', e => { console.error('[pageerror]', e.message, (e.stack || '').split('\n').slice(0, 4).join(' | ')); errori++; });
+  p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=${modalita}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=${modalita}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   if (await p.evaluate(() => window.__volo.menu.aperto())) { await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(500); }   // l'invito alla scuola
@@ -83,7 +74,6 @@ async function inVolo(p, W, H, tocco, avvia, arg) {
     console.error('modo', await p.evaluate(() => [window.__volo.modo(), window.__volo.menu.aperto(), document.getElementById('foglio').dataset.pagina, window.__volo.modalita()]));
     await p.screenshot({ path: `${OUT}/errore.png` }); throw e;
   });
-  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   await p.waitForTimeout(2000);
 }
@@ -108,13 +98,13 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.click('#g-carico');
   await p.waitForTimeout(600);
   await p.screenshot({ path: `${OUT}/${nome}-2-loadout-armi.png` });
-  await scegli(p, '.c-voce[data-gruppo="aria"][data-id="r8"]');
-  await scegli(p, '.c-voce[data-gruppo="attacco"][data-id="heavy"]');
+  await p.click('.c-voce[data-gruppo="aria"][data-id="r8"]');
+  await p.click('.c-voce[data-gruppo="attacco"][data-id="heavy"]');
   await p.click('#linguette [data-scheda="nastro"]'); await p.waitForTimeout(300);
-  await scegli(p, '.c-voce[data-gruppo="nastro"][data-id="tracer"]');
+  await p.click('.c-voce[data-gruppo="nastro"][data-id="tracer"]');
   await p.screenshot({ path: `${OUT}/${nome}-3-loadout-nastro.png` });
   await p.click('#linguette [data-scheda="pilota"]'); await p.waitForTimeout(300);
-  await scegli(p, '.c-voce[data-gruppo="pilota"][data-id="moreno"]');
+  await p.click('.c-voce[data-gruppo="pilota"][data-id="moreno"]');
   await p.screenshot({ path: `${OUT}/${nome}-4-loadout-pilota.png` });
   await p.click('#c-fatto'); await p.waitForTimeout(500);
   ok('dopo DONE si torna all\'hangar con il carico nuovo', /8 HVAR ROCKETS · ALL TRACERS · LT. RAY MORENO/.test(await p.textContent('#g-carico-t')), await p.textContent('#g-carico-t'));

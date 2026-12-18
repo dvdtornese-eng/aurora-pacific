@@ -23,10 +23,6 @@
 // entra in combattimento vuole la musica piena subito, non quattro secondi di quasi silenzio (misurato: il primo tratto
 // di 3 s a non più di 4 dB sotto la media del brano)
 import { creaFinale } from './finale.js';
-import { creaStrati } from './musica-strati.js';
-import { creaGiappone } from './musica-giappone.js';
-// (16/12) più reattiva: gli strati dell'asso e del boss (musica-strati.js), il brano del menu dalla parte del Giappone
-// (musica-giappone.js, scelta 'menuGiap') e il silenzio drammatico della kill cam (silenzioDrammatico()). Tutto in codice.
 
 const brano = (f, fila, g = 0, entra = 0) => ({ url: new URL(`./musica/${f}.mp3`, import.meta.url).href, fila, g, entra });
 const BRANI = [
@@ -70,11 +66,7 @@ export function creaColonna(ctx, destinazione, riserva) {
   const guadagno = ctx.createGain(); guadagno.gain.value = 1;
   const scuro = ctx.createBiquadFilter(); scuro.type = 'lowpass'; scuro.frequency.value = 20000; scuro.Q.value = 0.5;
   const sotto = ctx.createGain(); sotto.gain.value = 1;
-  // drama: il silenzio drammatico della kill cam, dopo l'abbassamento dei colpi e prima del volume
-  const drama = ctx.createGain(); drama.gain.value = 1;
-  guadagno.connect(scuro); scuro.connect(sotto); sotto.connect(drama); drama.connect(uscita);
-  const strati = creaStrati(ctx, sotto), giap = creaGiappone(ctx, drama);
-  let stratoVoluto = null; const LIVELLO_STRATO = 0.7;
+  guadagno.connect(scuro); scuro.connect(sotto); sotto.connect(uscita);
   const audio = new Audio();
   audio.preload = 'auto';
   let sorgente = null, acceso = false, guasta = false, volume = 0.5, forza = 1, ultimo = -1, ultimoMenu = -1;
@@ -95,7 +87,6 @@ export function creaColonna(ctx, destinazione, riserva) {
   };
   // il prossimo brano del volo, dalla fila che va con l'intensità di adesso (mai quello appena suonato)
   function prossimo() {
-    giap.ferma();
     const fila = intensita >= BATTAGLIA ? 'battaglia' : 'attesa';
     const scelti = BRANI.map((b, i) => i).filter(i => BRANI[i].fila === fila && i !== ultimo);
     ultimo = scelti[Math.floor(Math.random() * scelti.length)]; inCorso = 'volo';
@@ -106,16 +97,13 @@ export function creaColonna(ctx, destinazione, riserva) {
     metti(da ? `${BRANI[ultimo].url}#t=${da}` : BRANI[ultimo].url);
   }
   function prossimoMenu() {
-    giap.ferma();
     ultimoMenu = aCaso(BRANI_MENU, ultimoMenu); inCorso = 'menu';
     guadagno.gain.value = 1; scuro.frequency.value = 20000; mutaIntensita = 1;
     metti(BRANI_MENU[ultimoMenu]);
   }
-  // il menu dalla parte del Giappone: il brano in codice al posto dei file (l'elemento <audio> sta fermo)
-  function prossimoGiap() { inCorso = 'menuGiap'; audio.pause(); mutaIntensita = 1; scuro.frequency.value = 20000; if (acceso) giap.suona(); }
-  // il brano di ciò che si è scelto (menu, menu giapponese o volo); a brano finito, il prossimo della stessa lista
-  const carica = () => { if (scelta === 'menu') prossimoMenu(); else if (scelta === 'menuGiap') prossimoGiap(); else prossimo(); applicaStrato(); };
-  const avanti = () => (inCorso === 'menu' ? prossimoMenu() : inCorso === 'menuGiap' ? undefined : prossimo());
+  // il brano di ciò che si è scelto (menu o volo); a brano finito, il prossimo della stessa lista
+  const carica = () => (scelta === 'menu' ? prossimoMenu() : prossimo());
+  const avanti = () => (inCorso === 'menu' ? prossimoMenu() : prossimo());
   // abbassa fino a zero in `secondi`, fa `poi` e torna al volume giusto; un cambio più nuovo annulla quelli vecchi
   function sfumaE(secondi, poi) {
     const mio = ++giro;
@@ -137,10 +125,8 @@ export function creaColonna(ctx, destinazione, riserva) {
     avanti();
   });
 
-  // lo strato suona solo in volo, con la musica accesa
-  function applicaStrato() { strati.strato(acceso && inCorso === 'volo' && !guasta ? stratoVoluto : null, stratoVoluto === 'boss' ? 1.2 : 1.1); }
   return {
-    // 'menu', 'menuGiap' o 'volo'. A musica ferma il cambio si fa alla prossima partenza; a musica accesa sfuma e cambia
+    // 'menu' o 'volo'. A musica ferma il cambio si fa alla prossima partenza; a musica accesa sfuma e cambia
     scegli(quale) {
       if (quale === scelta) return;
       scelta = quale;
@@ -152,15 +138,14 @@ export function creaColonna(ctx, destinazione, riserva) {
       if (guasta) { riserva.volume(volume, f); riserva.suona(f); return; }
       if (!acceso) {
         acceso = true;
-        if (inCorso !== scelta) { ++giro; silenzio = false; carica(); } else if (inCorso === 'menuGiap') giap.suona(); else audio.play().catch(() => {});
-        applicaStrato();
+        if (inCorso !== scelta) { ++giro; silenzio = false; carica(); } else audio.play().catch(() => {});
       }
       uscita.gain.setTargetAtTime(livello(), ctx.currentTime, 0.4);
     },
     ferma() {
       riserva.ferma();
       if (!acceso) return;
-      acceso = false; giap.ferma(); strati.strato(null);
+      acceso = false;
       uscita.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
       setTimeout(() => { if (!acceso) audio.pause(); }, 400);
     },
@@ -185,21 +170,6 @@ export function creaColonna(ctx, destinazione, riserva) {
       const suonato = t - partitoAl;
       if (fila === 'attesa' && alta > DURA_BATTAGLIA && suonato > MINIMO_BRANO) sfumaE(1.6, prossimo);
       else if (fila === 'battaglia' && bassa > DURA_CALMA && suonato > MINIMO_BRANO * 2) sfumaE(3, prossimo);
-    },
-    // (16/12) 'asso', 'boss' o null: lo strato che entra sopra il brano del volo (musica-strati.js)
-    strato(quale) { stratoVoluto = quale || null; applicaStrato(); },
-    // (16/12) la kill cam: la musica cala quasi a zero (resta un fruscio) con un tonfo sordo, e torna piano a fine ripresa
-    silenzioDrammatico(si) {
-      const t = ctx.currentTime;
-      drama.gain.cancelScheduledValues(t);
-      if (si) {
-        drama.gain.setTargetAtTime(0.04, t, 0.07);
-        if (acceso && volume > 0) {   // il tonfo: un colpo grave che muore in un secondo
-          const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.5);
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
-          o.connect(g); g.connect(uscita); o.start(t); o.stop(t + 1.2);
-        }
-      } else drama.gain.setTargetAtTime(1, t + 0.15, 0.7);
     },
     // (16/12) il finale del volo: il brano si abbassa e sopra suona la fanfara (vittoria) o il lamento (sconfitta)
     finale(vittoria) {

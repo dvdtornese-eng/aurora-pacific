@@ -28,13 +28,9 @@ export function scriviHangar(cambi) {
   return h;
 }
 // le opzioni del volo: la famiglia la decide il volo (attacco = volo libero e missioni d'attacco)
-// (109, 17/12, Davide: bombe e razzi «solo in determinate situazioni») nel volo libero, dove nessuna missione chiede di bombardare,
-// chi non ha mai scelto un carico in hangar parte pulito (solo mitragliatrici); le missioni d'attacco partono col carico completo
-export function opzioniHangar(attacco, libero = false) {
+export function opzioniHangar(attacco) {
   const h = leggiHangar();
-  let c = attacco ? h.attacco : h.aria;
-  if (attacco && libero) { let sc = {}; try { sc = JSON.parse(localStorage.getItem(CHIAVE) || '{}') || {}; } catch { /* niente */ } if (!sc.attacco) c = 'guns'; }
-  return { carico: c, nastro: h.nastro, pilota: h.pilota };
+  return { carico: attacco ? h.attacco : h.aria, nastro: h.nastro, pilota: h.pilota };
 }
 // per il registro: solo ciò che non è di partenza
 export function diverse(o, attacco) {

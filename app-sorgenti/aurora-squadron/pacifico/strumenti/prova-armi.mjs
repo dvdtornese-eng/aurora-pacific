@@ -29,13 +29,13 @@ console.log('senza bersagli');
   ok(improntaStato(a) === improntaStato(b) && a.ordigni.length === 0, 'Dogfight: premere i tasti non cambia il volo');
   const m = nuovaPartita(1, 'dogfight', { missione: 'scramble' });
   ok(m.ord === null, 'missione di caccia: nessun carico');
-  ok(nuovaPartita(1).ord === null && nuovaPartita(1, 'esplora', { carico: 'std' }).ord !== null && nuovaPartita(1, 'dogfight', { missione: 'convoy' }).ord !== null, 'volo libero: pulito (17/12), col carico scelto e nella missione d\'attacco: pieno');
+  ok(nuovaPartita(1).ord !== null && nuovaPartita(1, 'dogfight', { missione: 'convoy' }).ord !== null, 'volo libero e missione d\'attacco: carico pieno');
 }
 
 // 2) una bomba nel mare, poi su una nave
 console.log('bomba');
 {
-  const s = nuovaPartita(1, 'esplora', { carico: 'std' });
+  const s = nuovaPartita(1);
   s.pos[1] = 600; s.pos[0] = -9000; s.pos[2] = 0; s.invulnerabileFino = 1e9;
   const e = premi(s, B);
   ok(e.includes('bomba') && s.ord.b === 3 && s.ordigni.length === 1, 'sgancio: evento, carico 4→3, una bomba in volo');
@@ -133,7 +133,7 @@ console.log('razzi');
 // 5) riarmo e ricomparsa rifanno il carico
 console.log('carico');
 {
-  const s = nuovaPartita(1, 'esplora', { carico: 'std' });
+  const s = nuovaPartita(1);
   s.ord.b = 0; s.ord.g = 0; s.ord.r = 0;
   s.eventi.push('x');
   // si riarma come in volo.js: fermi su una pista nostra
@@ -215,7 +215,7 @@ console.log('missioni d\'attacco');
 console.log('campagna');
 {
   const bombe = (s, b) => { s.ordigni.push({ t: 0, x: b.x, y: Math.max(1, b.y || 1), z: b.z, vx: 0, vy: -50, vz: 0, fine: 1e9 }); s.usoArmi++; avanti(s, 3); };
-  for (const m of MISSIONI.filter(m => m.attacco && !m.sbarco)) {
+  for (const m of MISSIONI.filter(m => m.attacco)) {
     const s = nuovaPartita(1, 'dogfight', { missione: m.id });
     const ost = s.navi.filter(n => n.squadra === 0);
     const bers = [...s.aTerra.filter(a => a.squadra === 0), ...s.mezzi.filter(x => x.squadra === 0)];
@@ -250,7 +250,7 @@ console.log('campagna');
 console.log('determinismo');
 {
   const vola = armi => {
-    const s = nuovaPartita(1, 'esplora', { carico: 'std' });
+    const s = nuovaPartita(1);
     for (let i = 0; i < 3000; i++) {
       let b = 8 | 16;
       if (armi && i % 400 === 100) b |= B; if (armi && i % 400 === 200) b |= G; if (armi && i % 400 === 300) b |= R;

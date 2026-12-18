@@ -16,20 +16,19 @@
 import { REGOLE, POTENZIAMENTI, AEREI, regoleDi } from './sim/volo.js';
 import { NEMICI } from './sim/nemici.js';
 import { ARENA, AREA } from './sim/mondo.js';
-import { MISSIONI, MISSIONE, CAPITOLI, testoObiettivo, testoStella, arenaMissione, SOPRAVVIVENZA, SURV, punteggioSurv, MODIFICATORI } from './sim/missioni.js';
-import { amica, GIAPPONE } from './squadre.js';
+import { MISSIONI, MISSIONE, CAPITOLI, testoObiettivo, testoStella, arenaMissione, SOPRAVVIVENZA, SURV, punteggioSurv } from './sim/missioni.js';
+import { amica } from './squadre.js';
 import { creaNavigazione } from './navigazione.js';
 import { SCHEDA } from './aerei/index.js';
 import {
-  GRADI, ASSO, gradoDi, leggi, contaVolo, VOLO_MINIMO, CATALOGO, AEREO, statoAereo, aereoScelto, scegliAereo, rottaGiap, scegliRotta,
+  GRADI, ASSO, gradoDi, leggi, contaVolo, VOLO_MINIMO, CATALOGO, AEREO, statoAereo, aereoScelto, scegliAereo,
   stelleDi, stelleTotali, STELLE_MAX, missioniDi, stelleCapitolo, capitoloAperto, missioneAperta, prossimaMissione,
   missioneDopo, TROFEI, trofeo, cambiaProfilo, esporta, daFile, sostituisci, FILE_MAX, ROMANI, SBLOCCA_TUTTO,
-  vistaDaGiocatore, impostaVistaGiocatore, daOspite, inProva, TOP_MAX, giornoSfida, modDelGiorno,
+  vistaDaGiocatore, impostaVistaGiocatore, daOspite, inProva, TOP_MAX,
   MEDAGLIE, MEDAGLIA, paginaDiario, motivazione, sfideDi, sbloccato, LIVREE, missioniFatte, anteprimaSquadra,
 } from './carriera.js';
 import { nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { GREGARI_CAPITOLO } from './sim/gregari.js';
-import { fronte as datiFronte, missioneConsigliata, PERSA_DA, isoleDi, cinegiornale } from './fronte.js';
 import { nastrino, medagliaSvg, FORME_INSEGNA } from './medaglie-svg.js';
 import { rigaNuovoPilota, collegaNuovoPilota } from './nuovo-pilota.js';
 import { alaGuadagnate } from './scuola.js';
@@ -38,10 +37,7 @@ import { carica as caricaUltimo } from './registro.js';
 import { CARICHI, NASTRI, PILOTI } from './sim/armi.js';
 import { leggiHangar, scriviHangar } from './hangar.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
-import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
-import { giapponese, veste, vesteNemiciIn } from './lato.js';
-import { comandanteSvg, parlaComandante, fraseComandante } from './comandante.js';
-import { applicaLato } from './missioni-lato.js';
+import { giapponese, veste } from './lato.js';
 
 const $ = id => document.getElementById(id);
 
@@ -108,7 +104,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   const TITOLI = {
     briefing: 'MISSION BRIEFING', comandi: 'CONTROLS', opzioni: 'SETTINGS', hangar: 'HANGAR',
     pilota: 'PILOT RECORD', crediti: 'CREDITS · MODELS, MUSIC, LICENSES', lascia: 'LEAVE THE MISSION?',
-    campagna: 'CAMPAIGN', fronte: 'THE PACIFIC FRONT', missione: 'MISSION', carico: 'LOADOUT', debriefing: 'DEBRIEFING', accedi: 'CAMPAIGN · SIGN IN', scuola: 'EARN YOUR WINGS', sopravvivenza: 'SURVIVAL',
+    campagna: 'CAMPAIGN', missione: 'MISSION', carico: 'LOADOUT', debriefing: 'DEBRIEFING', accedi: 'CAMPAIGN · SIGN IN', scuola: 'EARN YOUR WINGS', sopravvivenza: 'SURVIVAL',
   };
   // le pagine che si riempiono quando si aprono (numeri della carriera che cambiano a ogni volo)
   const riempi = {};
@@ -204,19 +200,13 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     if (!TITOLI[pagina]) return;
     // (6/12, Davide: «Campagna solo con account») senza account la campagna non si apre: c'è la pagina che lo spiega
     // e porta all'accesso (sotto, riempi.accedi)
-    if ((pagina === 'campagna' || pagina === 'missione' || pagina === 'fronte') && !campagnaAperta()) pagina = 'accedi';
-    applicaLato(giapponese(aereoScelto(leggi())));   // (regole 66) le missioni dalla parte del Giappone: altri nomi, testi e luoghi
+    if ((pagina === 'campagna' || pagina === 'missione') && !campagnaAperta()) pagina = 'accedi';
     if (!aperto()) daDove = document.activeElement;
     foglio.dataset.pagina = pagina;
     titolo.textContent = TITOLI[pagina];
     const da = riempi[pagina]?.(opzioni);
-    // (52) dalla parte del Giappone i nemici dei testi della campagna sono americani (lato.js)
-    if (['campagna', 'missione', 'debriefing', 'briefing'].includes(pagina) && giapponese(aereoScelto(leggi()))) vesteNemiciIn(foglio);
     if (da?.titolo) titolo.textContent = da.titolo;
-    // (16/12) da una pagina all'altra con il foglio già aperto (campagna → briefing → debriefing...): la pagina scivola dentro
-    const eraAperto = !foglio.hidden;
     foglio.hidden = false;
-    if (eraAperto) { corpo.classList.remove('cambia'); void corpo.offsetWidth; corpo.classList.add('cambia'); }
     delete foglio.dataset.scheda;
     preparaLinguette(pagina, opzioni.scheda || da?.scheda || (pagina === 'comandi' ? schedaComandi() : null));
     corpo.scrollTop = 0;
@@ -330,7 +320,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       ['FIRE RATE', fuocoMax, 20, () => `${Math.round(fuocoMin)}–${Math.round(fuocoMax)}/s`],
     ]);
     const soglie = POTENZIAMENTI.slice(1).map(p => p.da);
-    $('hangar-nota').textContent = `.50 cal guns, ${REGOLE.velColpo} m/s. Guns upgrade at ${soglie.join(tx(' and '))} victories in a flight.`;
+    $('hangar-nota').textContent = `.50 cal guns, ${REGOLE.velColpo} m/s. Guns upgrade at ${soglie.join(' and ')} victories in a flight.`;
     // (6/12) il prossimo aereo coi punti veri della carriera (anche nella build di prova: la barra dice quanto manca)
     const dopo = CATALOGO.find(a => a.tipo === 'punti' && c.punti < a.punti);
     const da = Math.max(0, ...CATALOGO.filter(a => a.tipo !== 'premium' && a.punti <= c.punti).map(a => a.punti));
@@ -539,7 +529,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     if (modo() === 'pausa' && a.id === mio) nota = `${nota} You are in the middle of a flight: this plane takes off with your next one.`.trim();
     const stato = $('g-stato');
     stato.className = `g-stato ${classe}`; stato.innerHTML = etichetta;
-    $('g-testo').textContent = `${tx(a.testo)}${nota ? ` ${tx(nota)}` : ''}`;
+    $('g-testo').textContent = `${a.testo}${nota ? ` ${nota}` : ''}`;
     barre($('g-dati'), prestazioni(a.id).filter(r => BARRE_GARAGE.includes(r[0])));
     // il pulsante grande cambia con la strada da cui si è entrati
     const via = $('g-via'), pausa = modo() === 'pausa';
@@ -644,14 +634,14 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const i = gradoDi(c.vittorie), g = GRADI[i], dopo = GRADI[i + 1];
     grado(i);   // (16/12) la toppa sul giubbotto del pilota in cabina
     $('p-ins').innerHTML = insegna(g);
-    $('p-grado').textContent = c.pilota.nominativo ? `${tx(g.nome)} · ${c.pilota.nominativo}` : g.nome;
+    $('p-grado').textContent = c.pilota.nominativo ? `${g.nome} · ${c.pilota.nominativo}` : g.nome;
     $('p-sotto').textContent = c.voli
       ? `${c.vittorie >= ASSO ? 'ACE · ' : ''}${c.voli} flight${c.voli === 1 ? '' : 's'} · ★ ${stelleTotali(c)}/${STELLE_MAX}`
       : 'No flights yet';
     $('p-vittorie').textContent = c.vittorie;
     $('p-punti').textContent = mille(c.punti);
     $('p-barra').style.width = dopo ? `${Math.round((c.vittorie - g.da) / (dopo.da - g.da) * 100)}%` : '100%';
-    $('p-prossimo').textContent = dopo ? `${minuscolo(tx(dopo.nome))} at ${dopo.da} victories` : 'Highest rank reached';
+    $('p-prossimo').textContent = dopo ? `${minuscolo(dopo.nome)} at ${dopo.da} victories` : 'Highest rank reached';
     // (15/12, N1) il pilota di prova: nella scheda si vede subito che nulla di questo è la carriera vera
     if (inProva()) {
       $('p-grado').textContent = 'TEST PILOT';
@@ -699,7 +689,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     $('pilota-foglio').innerHTML = `${rigaNuovoPilota(modo() === 'menu')}
       <div class="p-testa"><span class="grado-ins grande">${insegna(g)}</span>
         <div><b>${g.nome}${c.vittorie >= ASSO ? ' <em>ACE</em>' : ''}</b>
-          <small>${chi ? `${chi} · ` : ''}${dopo ? `${minuscolo(tx(dopo.nome))} at ${dopo.da} victories: ${mancano} to go` : 'Highest rank reached'}</small>
+          <small>${chi ? `${chi} · ` : ''}${dopo ? `${minuscolo(dopo.nome)} at ${dopo.da} victories: ${mancano} to go` : 'Highest rank reached'}</small>
           <span class="avanza"><i data-v="${(quota / 100).toFixed(3)}"></i></span></div></div>
       <div data-scheda="libretto" data-titolo="RECORD">
         <dl class="p-numeri">
@@ -834,7 +824,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   riempi.scuola = ({ offerta } = {}) => {
     const ali = alaGuadagnate();
     const testo = ali ? 'You have earned your wings. Fly the school again whenever you like.'
-      : offerta ? 'New here? A short flight teaches steering, guns and landing, with arrows on screen and a voice on the radio. Nothing is saved to your record.'
+      : offerta ? 'New here? One short flight teaches you everything: steering, speed, evasive moves, guns, your wingmen and landing. Big arrows and rings on the screen show you what to do and turn green when you do it, and a voice on the radio explains. Nothing is saved to your pilot record.'
         : 'One short flight teaches you everything. Big arrows and rings on the screen turn green when you do it right, and a voice on the radio explains. Nothing is saved to your pilot record.';
     $('scuola-foglio').innerHTML = `<div class="scuola">
       ${ali ? '<span class="scuola-ali" aria-hidden="true"></span>' : ''}
@@ -847,44 +837,25 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     $('scuola-dopo').addEventListener('click', chiudi);
   };
   // (16/12) la SOPRAVVIVENZA: ondate senza fine; qui il record e la classifica locale (le dieci migliori, nel libretto anche)
-  const nomeAereo = id => (AEREO[id] && AEREO[id].breve) || (id ? id.toUpperCase() : '—');
   const classificaSurv = (S, evidenzia = -1) => S.top.length
-    ? `<ol class="surv-top">${S.top.map((x, i) => `<li class="${i === evidenzia ? 'nuova' : ''}"><b>${i + 1}</b><span>${mille(x.p)}</span><cite>${esc(x.n || 'PILOT')} · ${esc(nomeAereo(x.a))}</cite><small>wave ${x.o}${x.g ? ' · DAILY' : ''}${x.m ? ` · ${esc(MODIFICATORI[x.m].nome)}` : ''} · ${esc(x.d)}</small></li>`).join('')}</ol>`
+    ? `<ol class="surv-top">${S.top.map((x, i) => `<li class="${i === evidenzia ? 'nuova' : ''}"><b>${i + 1}</b><span>${mille(x.p)}</span><small>${x.o} wave${x.o === 1 ? '' : 's'} · ${esc(x.d)}</small></li>`).join('')}</ol>`
     : '<p class="nota">No scores yet. Fly your first survival.</p>';
-  // (16/12) il testo da condividere: punteggio, ondata, aereo e, se era la sfida del giorno, la data
-  const testoSurv = sv => `Aurora Squadron: Pacific 1942 · SURVIVAL${sv.sfida ? ` · DAILY ${sv.sfida}` : ''}${sv.mod ? ` · ${MODIFICATORI[sv.mod].nome}` : ''}: ${mille(sv.punti)} points, ${sv.onda} wave${sv.onda === 1 ? '' : 's'} cleared, ${nomeAereo(sv.aereo)} (${sv.nome})`;
-  async function condividiSurv(sv, esito) {
-    const testo = testoSurv(sv);
-    try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Aurora Squadron: Pacific 1942', text: testo }); esito.textContent = 'Shared.'; return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(testo); esito.textContent = 'Score copied: paste it anywhere.'; }
-    catch { esito.textContent = testo; }
-  }
   riempi.sopravvivenza = () => {
     const S = leggi().sopravvivenza;
     $('sopravvivenza-foglio').innerHTML = `<div class="scuola surv">
-      <p class="scuola-testo">${tx(SOPRAVVIVENZA.testo)} ${tx(`You have ${SURV.vite} lives: being shot down or crashing costs one. The run ends when they are gone or when our carrier is sunk. Waves grow bigger every time; from wave 6 the enemy flies at the Hard level and enemy ships join in.`)} ${tx('After each wave you have 45 seconds: land on the carrier and rearm for a bonus, or the deck crew rearms you.')}</p>
+      <p class="scuola-testo">${SOPRAVVIVENZA.testo} You have ${SURV.vite} lives: being shot down or crashing costs one. The run ends when they are gone or when our carrier is sunk. Waves grow bigger every time; from wave 6 the enemy flies at the Hard level and enemy ships join in. After each wave you have 45 seconds: land on the carrier and rearm for a bonus, or the deck crew rearms you.</p>
       <dl class="p-numeri">
         <div><dt>RECORD</dt><dd>${mille(S.record)}</dd></div>
         <div><dt>BEST WAVE</dt><dd>${S.onda}</dd></div>
         <div><dt>RUNS</dt><dd>${S.partite}</dd></div>
       </dl>
-      <p class="scuola-testo"><b>DAILY CHALLENGE ${giornoSfida()}</b>: the same world for every pilot today, with the ${MODIFICATORI[modDelGiorno(giornoSfida())].nome} modifier (score ×${MODIFICATORI[modDelGiorno(giornoSfida())].molt}). ${S.giorno.d === giornoSfida() ? `Your best today: ${mille(S.giorno.p)} points, wave ${S.giorno.o} (${S.giorno.partite} run${S.giorno.partite === 1 ? '' : 's'}).` : 'You have not flown it yet today.'}</p>
-      <label class="surv-teatro opzioni"><span>MODIFIER</span> <select id="surv-mod"><option value="">None</option>${Object.entries(MODIFICATORI).map(([k, m]) => `<option value="${k}">${m.nome} · score ×${m.molt}</option>`).join('')}</select></label>
-      <label class="surv-teatro opzioni"><span>${tx('Theatre')}</span> <select id="surv-teatro">${[['-1', 'All, in turn'], ['0', 'Midway'], ['1', 'Jungle volcano'], ['2', 'Coral atoll']].map(([v, n]) => `<option value="${v}">${tx(n)}</option>`).join('')}</select></label>
       <h3>TOP ${TOP_MAX}</h3>
       ${classificaSurv(S)}
       <div class="scelte"><button type="button" class="m-btn" data-ico="riprendi" id="surv-dopo">CLOSE</button>
-        <button type="button" class="m-btn" data-ico="elica" id="surv-giorno" data-base${pronto() ? '' : ' disabled'}>DAILY CHALLENGE</button>
         <button type="button" class="m-btn primario" data-ico="elica" id="surv-via" data-base${pronto() ? '' : ' disabled'}>START</button></div>
     </div>`;
-    // (regole 91) il teatro si sceglie anche da qui: è la stessa opzione di OPTIONS → Video (main.js)
-    const tSel = $('surv-teatro'), tOpz = $('o-teatro');
-    if (tSel && tOpz) { tSel.value = tOpz.value; tSel.addEventListener('change', () => { tOpz.value = tSel.value; tOpz.dispatchEvent(new Event('change')); }); }
     $('surv-dopo').addEventListener('click', chiudi);
-    $('surv-via').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id, false, $('surv-mod').value); });
-    $('surv-giorno').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id, true); });
+    $('surv-via').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id); });
   };
   riempi.accedi = () => { $('accedi-foglio').innerHTML = invito('campagna'); collegaInvito($('accedi-foglio')); };
   // lo stato dell'account (sincro.js, a ogni cambio): il pulsante CAMPAIGN col segno SIGN IN se la campagna è chiusa,
@@ -905,7 +876,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     mostraPilota(); mostraHangar(); aggiornaScelta();
     if (garageAperto() && !aperto()) { gQui = indiceDi(aereoScelto(leggi())); disegnaGarage(); }
     const pagina = foglio.dataset.pagina;
-    if (aperto() && ['pilota', 'campagna', 'fronte', 'hangar'].includes(pagina) && !scrive(document.activeElement)) apri(pagina, { scheda: foglio.dataset.scheda });
+    if (aperto() && ['pilota', 'campagna', 'hangar'].includes(pagina) && !scrive(document.activeElement)) apri(pagina, { scheda: foglio.dataset.scheda });
   }
   // il profilo: si salva appena si esce da una casella (o con Invio)
   function preparaProfilo(c) {
@@ -926,7 +897,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       const file = new File([testo], nomeFile, { type: 'application/json' });
       // sul telefono (iPhone, anche dalla schermata Home) la finestra Condividi salva il file in File o lo manda altrove
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: tx('Aurora Squadron pilot record') }); esito.textContent = 'Record ready: keep the file somewhere safe.'; return; }
+        try { await navigator.share({ files: [file], title: 'Aurora Squadron pilot record' }); esito.textContent = 'Record ready: keep the file somewhere safe.'; return; }
         catch (e) { if (e?.name === 'AbortError') return; }
       }
       const url = URL.createObjectURL(file), a = document.createElement('a');
@@ -1001,8 +972,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     }).join('');
     const strada = curva(tappe);
     const f = $('campagna-foglio');
-    f.innerHTML = `<div class="c-testa"><div class="c-somma"><span>${STELLA}<b>${tot}</b>/${STELLE_MAX} stars</span><span><b>${mille(c.punti)}</b> points</span><span><b>${MISSIONI.filter(m => stelleDi(c, m.id)[0]).length}</b>/${MISSIONI.length} missions</span></div>
-      <button type="button" class="m-btn fronte-btn" data-ico="campagna" id="c-fronte">FRONT MAP · ${datiFronte(c).linea}/10 ISLANDS HELD</button>${rigaProva()}</div>
+    f.innerHTML = `<div class="c-testa"><div class="c-somma"><span>${STELLA}<b>${tot}</b>/${STELLE_MAX} stars</span><span><b>${mille(c.punti)}</b> points</span><span><b>${MISSIONI.filter(m => stelleDi(c, m.id)[0]).length}</b>/${MISSIONI.length} missions</span></div>${rigaProva()}</div>
       <div class="mappa-c">
         <svg class="mc-strada" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
           <path class="ombra" d="${strada}"/><path class="tutta" d="${strada}"/>${qui > 0 ? `<path class="fatta" d="${curva(tappe.slice(0, qui + 1))}"/>` : ''}
@@ -1014,7 +984,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     mappa.style.height = `${H}px`; mappa.querySelector('svg').style.height = `${H}px`;
     for (const el of mappa.querySelectorAll('[data-y]')) { el.style.top = `${el.dataset.y}px`; if (el.dataset.x) el.style.left = `${el.dataset.x}%`; }
     for (const b of mappa.querySelectorAll('[data-missione]')) b.addEventListener('click', () => apri('missione', { id: b.dataset.missione }));
-    $('c-fronte').addEventListener('click', () => apri('fronte'));
     collegaProva(f, 'campagna');
     // il foglio si apre in cima: dopo il primo disegno si porta la prossima missione a metà del foglio
     requestAnimationFrame(() => {
@@ -1023,99 +992,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       const r = n.getBoundingClientRect(), rc = corpo.getBoundingClientRect();
       corpo.scrollTop += r.top + r.height / 2 - (rc.top + rc.height / 2);
     });
-    return {};
-  };
-
-  // ---- (16/12) il fronte del Pacifico: dieci isole in fila da Midway al Giappone (fronte.js). Si prende un'isola completando le
-  // sue dieci missioni; il nemico reagisce: missioni fallite fanno salire la pressione, troppa e l'isola si perde. Toccando
-  // un'isola si vedono le sue missioni e si sceglie da dove partire ----
-  let isolaScelta = 0;
-  const STATI_FRONTE = { tenuta: 'HELD', persa: 'LOST · RETAKE IT', fronte: 'THE FRONT', nemica: 'ENEMY' };
-  riempi.fronte = (o = {}) => {
-    const c = leggi(), F = datiFronte(c), giap = giapponese(c.aereo);
-    const front = F.isole.find(x => x.stato === 'persa') || F.isole[F.linea] || F.isole[F.isole.length - 1];
-    if (o.isola) isolaScelta = o.isola;
-    if (!isolaScelta || !F.isole[isolaScelta - 1]) isolaScelta = front.k;
-    const sel = F.isole[isolaScelta - 1];
-    // quali isole hanno cambiato mano dall'ultima volta che si è guardata la carta: lì parte l'animazione della bandiera
-    let visti = []; try { visti = JSON.parse(localStorage.getItem('aurora-pacifico:fronte-visto') || '[]'); } catch { visti = []; }
-    const cambiate = new Set(F.isole.filter((x, j) => visti.length && visti[j] && visti[j] !== x.stato && (visti[j] === 'tenuta') !== (x.stato === 'tenuta')).map(x => x.k));
-    try { localStorage.setItem('aurora-pacifico:fronte-visto', JSON.stringify(F.isole.map(x => x.stato))); } catch { /* memoria piena: niente animazione la prossima volta */ }
-    const Y = x => x.y * 1.4;
-    const curva = (a, b, su = 1) => { const mx = (a.x + b.x) / 2 + (Y(b) - Y(a)) * 0.18 * su, my = (Y(a) + Y(b)) / 2 - (b.x - a.x) * 0.18 * su; return `M${a.x} ${Y(a)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x} ${Y(b)}`; };
-    const I = F.isole, frontIdx = Math.min(F.linea, I.length - 1);
-    // le frecce: avanzata (azzurro) tra le isole nostre, spinta sul fronte (ambra); controffensiva (arancio) se un'isola è persa
-    let frecce = '';
-    for (let j = 0; j < F.linea - 1; j++) frecce += `<path class="f-fr nostra" d="${curva(I[j], I[j + 1])}" marker-end="url(#pt-b)"/>`;
-    if (F.linea > 0 && F.linea < I.length) frecce += `<path class="f-fr spinta" d="${curva(I[F.linea - 1], I[F.linea])}" marker-end="url(#pt-a)"/>`;
-    if (F.linea === 0) frecce += `<circle class="f-pulsa" cx="${I[0].x}" cy="${Y(I[0])}" r="6"/>`;
-    for (const x of I) if (x.stato === 'persa' && x.k > 1) frecce += `<path class="f-fr contro" d="${curva(I[x.k - 1], I[x.k - 2], -1)}" marker-end="url(#pt-r)"/>`;
-    if (F.linea + 1 < I.length && I[F.linea].stato !== 'persa') frecce += `<path class="f-fr nemica" d="${curva(I[F.linea + 1], I[F.linea], -1)}" marker-end="url(#pt-g)"/>`;
-    // le isole: macchie di terra e scogliere intorno, fatte dal numero dell'isola
-    const terra = I.map(x => {
-      const r = 5.2 + (x.k % 3) * 0.8, pts = Array.from({ length: 9 }, (_, q) => { const a = q / 9 * Math.PI * 2, d = r * (0.78 + 0.28 * Math.sin(q * 2.3 + x.k * 1.7)); return `${(x.x + Math.cos(a) * d * 1.15).toFixed(2)} ${(Y(x) + Math.sin(a) * d * 0.85).toFixed(2)}`; });
-      return `<path class="f-terra ${x.stato}" d="M${pts.join(' L')} Z"/><path class="f-scogli" d="M${(x.x - r * 1.6).toFixed(1)} ${(Y(x) + r).toFixed(1)} q${r * 0.8} -1.6 ${r * 1.6} 0 t${r * 1.6} 0"/>`;
-    }).join('');
-    // le flotte: la nostra tra l'ultima isola nostra e il fronte, la nemica dietro il fronte; una piccola portaerei che beccheggia
-    const nave = (x, y, cl, rot = 0) => `<g class="f-flotta ${cl}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><g class="f-ondeggia"><path d="M-4.2 0.6 L4.6 0.6 L3.6 2 L-3.2 2 Z"/><rect x="-3" y="-0.6" width="7" height="1.2"/><rect x="0.8" y="-1.9" width="1.4" height="1.4"/><circle class="f-scia" cx="-5.6" cy="1.3" r="0.6"/></g></g>`;
-    const a0 = I[Math.max(0, F.linea - 1)], a1 = I[frontIdx], n1 = I[Math.min(I.length - 1, frontIdx + 1)];
-    const flotte = (F.linea > 0 ? nave((a0.x + a1.x) / 2 + 3, (Y(a0) + Y(a1)) / 2 + 2, 'amica', -8) : nave(I[0].x + 8, Y(I[0]) + 5, 'amica', 0))
-      + (frontIdx + 1 < I.length ? nave((a1.x + n1.x) / 2 - 3, (Y(a1) + Y(n1)) / 2 - 3, 'nemica', 172) : '');
-    // la rosa dei venti e la griglia
-    const griglia = [20, 40, 60, 80].map(v => `<line x1="${v}" y1="0" x2="${v}" y2="140"/>`).join('') + [28, 56, 84, 112].map(v => `<line x1="0" y1="${v}" x2="100" y2="${v}"/>`).join('');
-    const rosa = `<g class="f-rosa" transform="translate(14 124)"><circle r="8.5"/><circle r="5.5"/><path d="M0 -10 L1.6 -1.6 L10 0 L1.6 1.6 L0 10 L-1.6 1.6 L-10 0 L-1.6 -1.6 Z"/><path class="f-rosa2" d="M0 -7 L1 -1 L7 0 L1 1 L0 7 L-1 1 L-7 0 L-1 -1 Z" transform="rotate(45)"/><text y="-11.5" text-anchor="middle">N</text></g>`;
-    const bandieraDi = x => x.stato === 'tenuta' ? `<svg class="is-bandiera amica" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 0v14" class="asta"/><g class="drappo"><rect x="3" y="1" width="15" height="9" fill="#f2efe2"/><path d="M3 2.4h15M3 5h15M3 7.6h15" class="strisce"/><rect x="3" y="1" width="7" height="5" fill="#2d5f8f"/></g></svg>`
-      : x.stato === 'persa' ? `<svg class="is-bandiera nemica" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 0v14" class="asta"/><g class="drappo"><rect x="3" y="1" width="15" height="9" fill="#f2efe2"/><circle cx="10.5" cy="5.5" r="2.7" fill="#c9372c"/></g></svg>`
-      : x.stato === 'nemica' || x.stato === 'fronte' ? `<svg class="is-bandiera nemica" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 0v14" class="asta"/><g class="drappo"><rect x="3" y="1" width="15" height="9" fill="#f2efe2"/><circle cx="10.5" cy="5.5" r="2.7" fill="#c9372c"/></g></svg>` : '';
-    // (regole 76) dal lato giapponese le bandiere si scambiano: la nostra è il sole rosso, quella nemica le stelle
-    const bandiera = x => bandieraDi(giap ? { stato: x.stato === 'tenuta' ? 'nemica' : 'tenuta' } : x);
-    const punti = I.map(x => `<button type="button" class="isola ${x.stato}${x.k === sel.k ? ' scelta' : ''}${cambiate.has(x.k) ? ' cambia' : ''}" data-isola="${x.k}" data-x="${x.x}" data-y="${x.y}" aria-label="${esc(x.nome)}: ${STATI_FRONTE[x.stato]}, control ${x.controllo}%"${x.stato === 'fronte' ? ' data-base' : ''}>
-        ${bandiera(x)}<span class="is-tondo"><b>${x.k}</b></span><span class="is-nome ${x.x < 50 ? 'dx' : 'sx'}"><b>${esc(x.nome)}</b><i>${x.stato === 'tenuta' ? 'HELD' : x.stato === 'persa' ? 'LOST' : `${x.controllo}%`}</i></span></button>`).join('');
-    const rotta = I.map((x, j) => `${j ? 'L' : 'M'}${x.x} ${Y(x)}`).join(' ');
-    const ms = MISSIONI.filter(m => m.capitolo === sel.k), consigliata = missioneConsigliata(c, sel.k);
-    const elenco = ms.map((m, i) => {
-      const a = missioneAperta(c, m), s = stelleDi(c, m.id), fatta = !!s[0];
-      return `<li><button type="button" data-ico="briefing" class="m-btn f-miss${fatta ? ' fatta' : ''}${consigliata === m ? ' vola' : ''}" data-fmiss="${m.id}"${a.aperto ? '' : ' disabled'}><span>${i + 1}. ${esc(m.nome)}</span>${a.aperto ? stelle(s) : LUCCHETTO}</button></li>`;
-    }).join('');
-    const info = sel.stato === 'tenuta' ? 'Held by us. Every mission you fail here, and every one you leave undone elsewhere, gives the enemy time.'
-      : sel.stato === 'persa' ? `Counterattack! The enemy took it back (pressure ${sel.pen}, it falls at ${PERSA_DA}). Win a mission here to retake it.`
-      : sel.stato === 'fronte' ? `The front is here. Complete ${sel.n - sel.fatte} more mission${sel.n - sel.fatte === 1 ? '' : 's'} to take it. A failed mission raises the enemy pressure.`
-      : 'Beyond the front. Take the islands before it first.';
-    const f = $('fronte-foglio');
-    f.innerHTML = `<div class="c-testa"><div class="c-somma"><span><b>${F.linea}</b>/${F.isole.length} islands held</span><span>front at <b>${esc((F.isole[F.linea] || sel).nome)}</b></span></div>${rigaProva()}</div>
-      ${giap ? `<div class="scelte rotta-giap"><button type="button" class="m-btn${rottaGiap() === 'hawaii' ? ' vola' : ''}" data-rotta="hawaii">TOWARD HAWAII</button><button type="button" class="m-btn${rottaGiap() === 'australia' ? ' vola' : ''}" data-rotta="australia">TOWARD AUSTRALIA</button></div>` : ''}
-      <div class="fronte-carta">
-        <svg viewBox="0 0 100 140" aria-hidden="true">
-          <defs>
-            <marker id="pt-b" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#2d5f8f"/></marker>
-            <marker id="pt-a" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#e0a21a"/></marker>
-            <marker id="pt-r" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#d1553a"/></marker>
-            <marker id="pt-g" viewBox="0 0 6 6" refX="3.6" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#6f7a80"/></marker>
-          </defs>
-          <g class="f-griglia">${griglia}</g>
-          <path class="f-rotta" d="${rotta}"/>
-          ${terra}${frecce}${flotte}${rosa}
-          <rect class="f-cornice" x="1.2" y="1.2" width="97.6" height="137.6" rx="1"/>
-        </svg>${punti}
-      </div>
-      <div class="fronte-scheda ${sel.stato}">
-        <div class="fs-testa"><b>${ROMANI[sel.k - 1]} · ${esc(sel.nome)}</b><small>${STATI_FRONTE[sel.stato]}</small></div>
-        <p class="m-testo">${esc(sel.testo)} ${esc(info)}</p>
-        <dl class="fs-numeri"><div><dt>MISSIONS DONE</dt><dd>${sel.fatte}/${sel.n}</dd></div><div><dt>CONTROL</dt><dd>${sel.controllo}%</dd></div><div><dt>ENEMY PRESSURE</dt><dd>${sel.pen}</dd></div></dl>
-        <span class="avanza fs-barra"><i data-v="${(sel.controllo / 100).toFixed(3)}"></i></span>
-        ${sel.stato === 'tenuta' ? (() => { const cg = cinegiornale(sel.k, 'presa', giap, rottaGiap()); return `<div class="cine"><small>PACIFIC NEWSREEL · ARCHIVE</small><b>${esc(cg.titolo)}</b><p>${esc(cg.testo)}</p></div>`; })() : ''}
-        <ul class="f-elenco">${elenco}</ul>
-      </div>
-      <div class="scelte"><button type="button" class="m-btn" data-ico="campagna" id="f-indietro">CAMPAIGN</button>${consigliata && missioneAperta(c, consigliata).aperto ? `<button type="button" class="m-btn vola" data-ico="elica" id="f-vola" data-base${pronto() ? '' : ' disabled'}>${sel.fatte === sel.n ? 'RETAKE ISLAND' : 'NEXT MISSION'}</button>` : ''}</div>`;
-    const carta = f.querySelector('.fronte-carta');
-    for (const el of carta.querySelectorAll('[data-y]')) { el.style.top = `${el.dataset.y}%`; el.style.left = `${el.dataset.x}%`; }
-    lunghezze(f);
-    for (const b of carta.querySelectorAll('[data-isola]')) b.addEventListener('click', () => apri('fronte', { isola: +b.dataset.isola }));
-    for (const b of f.querySelectorAll('[data-fmiss]')) b.addEventListener('click', () => apri('missione', { id: b.dataset.fmiss }));
-    for (const b of f.querySelectorAll('[data-rotta]')) b.addEventListener('click', () => { scegliRotta(b.dataset.rotta); isolaScelta = 0; apri('fronte'); });
-    $('f-indietro').addEventListener('click', () => apri('campagna'));
-    $('f-vola')?.addEventListener('click', () => { if (pronto()) vola(consigliata.id); });
-    collegaProva(f, 'fronte');
     return {};
   };
 
@@ -1152,14 +1028,14 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const voce = (gruppo, x, scelto, extra = '') => {
       // (16/12, carriera) ciò che si sblocca con gradi e medaglie: chiuso finché non si è arrivati (carriera.js, sbloccato)
       const sb = sbloccato(car, gruppo === 'aria' || gruppo === 'attacco' ? 'carico' : gruppo, x.id);
-      const nota = !sb.aperto ? `<i class="c-blocco">${LUCCHETTO} LOCKED · ${tx(sb.motivo).toUpperCase()}</i>` : sb.prova ? `<i class="c-blocco prova">OPEN FOR TESTING · ${tx(sb.motivo).toUpperCase()}</i>` : '';
+      const nota = !sb.aperto ? `<i class="c-blocco">${LUCCHETTO} LOCKED · ${sb.motivo.toUpperCase()}</i>` : sb.prova ? `<i class="c-blocco prova">OPEN FOR TESTING · ${sb.motivo.toUpperCase()}</i>` : '';
       return `<button type="button" class="c-voce${scelto ? ' scelta' : ''}${sb.aperto ? '' : ' chiusa'}" data-gruppo="${gruppo}" data-id="${x.id}" aria-pressed="${scelto}"${scelto ? ' data-base' : ''}${sb.aperto ? '' : ' disabled'}>
         <b>${x.nome}</b><small>${x.testo}</small>${extra}${nota}</button>`;
     };
-    const pezzi = c => [c.b && (c.siluro ? tx("1 TORPEDO") : tx(`${c.b} BOMB${c.b > 1 ? 'S' : ''}`)), c.g && tx(`${c.g} CLUSTER`), c.r && tx(`${c.r} ROCKETS`)].filter(Boolean).join(' · ') || tx('GUNS ONLY');
+    const pezzi = c => [c.b && `${c.b} BOMB${c.b > 1 ? 'S' : ''}`, c.g && `${c.g} CLUSTER`, c.r && `${c.r} ROCKETS`].filter(Boolean).join(' · ') || 'GUNS ONLY';
     const gruppo = (chiave, titolo) => `<div class="c-gruppo${fam === chiave ? ' prossimo' : ''}">
         <h3>${titolo}${fam === chiave ? ' <small class="c-prossimo">NEXT FLIGHT</small>' : ''}</h3>
-        <div class="c-voci">${CARICHI[chiave].map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${tx(`${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED`)}` : ''}</i>`)).join('')}</div>
+        <div class="c-voci">${CARICHI[chiave].map(c => voce(chiave, c, h[chiave] === c.id, `<i class="c-pezzi">${pezzi(c)}${c.vel !== 1 ? ` · ${c.vel > 1 ? '+' : ''}${Math.round((c.vel - 1) * 100)}% SPEED` : ''}</i>`)).join('')}</div>
       </div>`;
     const gruppi = [['aria', 'DOGFIGHT &amp; AIR MISSIONS'], ['attacco', 'OPEN BATTLE &amp; STRIKE MISSIONS']];
     if (fam === 'attacco') gruppi.reverse();
@@ -1212,7 +1088,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const prove = [['Complete the mission', s[0]], ...m.stelle.map((st, i) => [dalLato(testoStella(st)), s[i + 1]])];
     const puoi = a.aperto && pronto();
     $('missione-foglio').innerHTML = `
-      <span class="timbro" aria-hidden="true">${giapponese(aereoScelto(c)) ? 'IMPERIAL NAVY ORDERS' : 'ORDERS'}</span>
+      <span class="timbro" aria-hidden="true">ORDERS</span>
       <p class="m-cap">CHAPTER ${ROMANI[k.id - 1]} · ${k.nome} · MISSION ${n}</p>
       <p class="m-testo">${dalLato(m.testo)}</p>
       <div class="m-zona"><canvas id="m-zona-tela" aria-hidden="true"></canvas><span class="m-luogo"><small>AREA OF OPERATIONS</small>${m.zona.luogo}</span><b class="m-nord" aria-hidden="true">N</b></div>
@@ -1221,7 +1097,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <h3>STARS ${stelle(s)}</h3>
       <ul class="m-lista prove">${prove.map(([t, x]) => `<li class="${x ? 'si' : ''}">${STELLA}<span>${t}</span></li>`).join('')}</ul>
       ${GREGARI_CAPITOLO[m.capitolo] ? `<h3>YOUR WINGMEN</h3>
-      <ul class="squadra">${anteprimaSquadra(GREGARI_CAPITOLO[m.capitolo]).map((p, k) => `<li class="${p.s === 1 ? 'ferito' : ''}"><b>${esc(nomeCompagno(p))}</b><small>${giapponese(aereoScelto(c)) ? 'SAKURA' : 'RED'} ${k ? 'THREE' : 'TWO'} · ${p.a} ${p.a === 1 ? 'kill' : 'kills'} · ${p.v} ${p.v === 1 ? 'flight' : 'flights'}${p.provisorio ? ' · new arrival' : ''}</small></li>`).join('')}</ul>` : ''}
+      <ul class="squadra">${anteprimaSquadra(GREGARI_CAPITOLO[m.capitolo]).map((p, k) => `<li class="${p.s === 1 ? 'ferito' : ''}"><b>${esc(nomeCompagno(p))}</b><small>RED ${k ? 'THREE' : 'TWO'} · ${p.a} ${p.a === 1 ? 'kill' : 'kills'} · ${p.v} ${p.v === 1 ? 'flight' : 'flights'}${p.provisorio ? ' · new arrival' : ''}</small></li>`).join('')}</ul>` : ''}
       <h3>CHALLENGES <small>+100 points each, once</small></h3>
       <ul class="m-lista sfide">${sfideDi(m).map((f, i) => `<li class="${r?.sfide?.[i] ? 'si' : ''}">${SIGILLO}<span><b>${f.nome}</b> ${f.testo}</span></li>`).join('')}</ul>
       <dl class="m-info">
@@ -1231,7 +1107,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <div><dt>PLANE</dt><dd><button type="button" class="m-aereo" id="m-aereo" aria-label="Change plane: now ${AEREO[aereoScelto(c)].nome}">${AEREO[aereoScelto(c)].nome}<span>CHANGE</span></button></dd></div>
         <div><dt>BEST</dt><dd>${r?.tempo ? tempoMissione(r.tempo) : '—'}${r?.volte ? ` · ${r.volte} ${r.volte === 1 ? 'try' : 'tries'}` : ''}</dd></div>
       </dl>
-      ${a.prova ? `<p class="nota">Open for testing. In the full game: ${tx(a.motivo).charAt(0).toLowerCase() + tx(a.motivo).slice(1)}.</p>` : !a.aperto ? `<p class="nota">Locked: ${a.motivo}.</p>` : ''}
+      ${a.prova ? `<p class="nota">Open for testing. In the full game: ${a.motivo.charAt(0).toLowerCase() + a.motivo.slice(1)}.</p>` : !a.aperto ? `<p class="nota">Locked: ${a.motivo}.</p>` : ''}
       <div class="scelte">
         <button type="button" class="m-btn" data-ico="campagna" id="m-indietro">CAMPAIGN</button>
         <button type="button" class="m-btn vola" data-ico="elica" id="m-vola"${puoi ? ' data-base' : ' disabled'}>FLY MISSION</button>
@@ -1251,18 +1127,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   // punti riga per riga col totale che conta, i trofei nuovi. Un tocco sul foglio mostra tutto subito; col «movimento
   // ridotto» è tutto subito. I numeri del volo sono quelli del passo della fine (main.js, chiudiVolo)
   let debrief = null, contaFine = null;
-  // (16/12) la pausa: il foglio degli ordini col punto della missione (obiettivi fatti o falliti e prove per le stelle).
-  // Vuoto se non si vola una missione (Dogfight, OPEN BATTLE, scuola, sopravvivenza)
-  function pausaObiettivi(s) {
-    const m = s?.mis?.def;
-    if (!m || m.sopravvivenza || !m.obiettivi) return '';
-    const fatti = s.mis.fatti || [];
-    const riga = (t, cls) => `<li class="${cls}">${cls === 'si' ? STELLA : ''}<span>${t}</span></li>`;
-    return `<h3>${esc(m.nome)}</h3><p class="po-sotto">OBJECTIVES</p>
-      <ul class="m-lista obiettivi po-lista">${m.obiettivi.map((o, i) => riga(dalLato(testoObiettivo(o, m)), fatti[i] > 0 ? 'si' : fatti[i] < 0 ? 'no' : '')).join('')}</ul>
-      <p class="po-sotto">FOR THE STARS</p>
-      <ul class="m-lista prove po-lista">${m.stelle.map(x => riga(dalLato(testoStella(x)), '')).join('')}</ul>`;
-  }
   riempi.debriefing = () => {
     const { s, rapporto: r, fine } = debrief || {};
     if (!s?.mis) return {};
@@ -1297,18 +1161,11 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <b>${nuovo.nome}</b>
         <p class="radiogramma"><small>WIRELESS · PRIORITY</small><span class="rg-testo">BASE TO ${esc(cs)}: ORDERS CAME THROUGH. YOU ARE PROMOTED TO ${nuovo.nome}, EFFECTIVE IMMEDIATELY. WELL DONE. OUT.</span></p></div>`;
     })() : '';
-    const squadra = (r?.squadra || []).map(e => `<li class="${e.tipo}"><span><b>${esc(e.nome)}</b> ${e.tipo === 'caduto' ? 'was shot down and did not come back.' : e.tipo === 'ferito' ? 'was shot down, but bailed out and is back wounded.' : e.tipo === 'rinforzo' ? 'arrives as a reinforcement.' : e.tipo === 'perso' ? 'was wounded in the fall of the island.' : `is promoted to ${e.grado}.`}</span></li>`).join('');
-    const fr = r?.fronte, nomeIsola = fr ? isoleDi(giapponese(aereoScelto(leggi())), rottaGiap())[fr.k - 1].nome : '';
-    const cg = fr && fr.cambia ? cinegiornale(fr.k, fr.cambia, giapponese(aereoScelto(leggi())), rottaGiap()) : null;
-    const notiziaFronte = !fr ? '' : fr.cambia === 'presa' ? `<b>${esc(nomeIsola)} is ours.</b> The front moves forward.`
-      : fr.cambia === 'persa' ? `<b>Counterattack: ${esc(nomeIsola)} is lost.</b> The front falls back. Win a mission there to retake it.`
-      : fr.cambia === 'ripresa' ? `<b>${esc(nomeIsola)} is retaken.</b> The front holds.`
-      : fr.riuscita ? `${esc(nomeIsola)}: enemy pressure down to ${fr.pen}.` : `${esc(nomeIsola)}: enemy pressure up to ${fr.pen}.`;
+    const squadra = (r?.squadra || []).map(e => `<li class="${e.tipo}"><span><b>${esc(e.nome)}</b> ${e.tipo === 'caduto' ? 'was shot down and did not come back.' : e.tipo === 'ferito' ? 'was shot down, but bailed out and is back wounded.' : `is promoted to ${e.grado}.`}</span></li>`).join('');
     const dopo = ok ? missioneDopo(m.id) : null;
     const c = leggi(), dopoAperta = dopo && missioneAperta(c, dopo).aperto;
     $('debriefing-foglio').innerHTML = `
       <div class="d-testa ${ok ? 'ok' : 'ko'}"><b>${ok ? 'MISSION COMPLETE' : 'MISSION FAILED'}</b><small>${m.nome} · ${tempoMissione(s.finitoAl >= 0 ? s.finitoAl : s.passo)}${r?.missione?.record && ok ? ' · NEW BEST' : ''}</small></div>
-      <div class="d-comandante">${comandanteSvg(giapponese(aereoScelto(c)))}<p class="cmd-testo" aria-live="polite"></p></div>
       ${promo}
       <div class="d-stelle">${stelle(st, nuove)}</div>
       <dl class="d-numeri">${numeri}</dl>
@@ -1317,7 +1174,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       <dl class="d-punti">${righe || '<div><dt>No points this time</dt><dd>+0</dd></div>'}<div class="totale"><dt>TOTAL</dt><dd>+${mille(r?.totale || 0)}</dd></div></dl>
       <p class="nota d-carriera">Career: ${mille(c.punti)} points · ★ ${stelleTotali(c)}/${STELLE_MAX}</p>
       ${sfide ? `<h3 class="d-h">CHALLENGES</h3><ul class="m-lista d-sfide sfide">${sfide}</ul>` : ''}
-      ${notiziaFronte ? `<h3 class="d-h">THE FRONT</h3><p class="d-fronte ${fr.cambia || (fr.riuscita ? 'su' : 'giu')}">${notiziaFronte}</p>${cg ? `<div class="cine"><small>PACIFIC NEWSREEL</small><b>${esc(cg.titolo)}</b><p class="rg-testo">${esc(cg.testo)}</p></div>` : ''}` : ''}
       ${squadra ? `<h3 class="d-h">YOUR SQUADRON</h3><ul class="m-lista d-squadra">${squadra}</ul>` : ''}
       ${medaglieNuove ? `<h3 class="d-h">MEDALS AWARDED</h3><ul class="medaglie">${medaglieNuove}</ul>` : ''}
       ${trofei ? `<h3 class="d-h">NEW TROPHIES</h3><ul class="trofei">${trofei}</ul>` : ''}
@@ -1335,11 +1191,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     $('d-dopo')?.addEventListener('click', () => { if (pronto()) vola(dopo.id); });
     componi($('debriefing-foglio'), r?.totale || 0, nuove.some(Boolean));
     scriviRadiogramma($('debriefing-foglio'));
-    // (16/12) il comandante: la frase a macchina con la bocca a tempo
-    fermaCmd?.(); const sq = r?.squadra || [], frase = fraseComandante({ ok, abbattuti: f.abbattuti, nominativo: c.pilota.nominativo, giap: giapponese(aereoScelto(c)), abbattutoVolte: f.abbattutoVolte,
-      caduti: sq.filter(e => e.tipo === 'caduto').map(e => e.nome), feriti: sq.filter(e => e.tipo === 'ferito').map(e => e.nome), stelle: st.filter(Boolean).length,
-      precisione: f.spari ? Math.round(f.centrati / f.spari * 100) : null, record: !!r?.missione?.record });
-    fermaCmd = parlaComandante($('debriefing-foglio').querySelector('.cmd-ritratto'), $('debriefing-foglio').querySelector('.cmd-testo'), frase);
     return { titolo: ok ? 'DEBRIEFING' : 'DEBRIEFING · MISSION FAILED' };
   };
   // (16/12) il debriefing della sopravvivenza: punteggio, ondate, il posto in classifica
@@ -1351,17 +1202,13 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       ['ENEMIES DOWN', String(f.abbattuti)],
       ['ACCURACY', f.spari ? `${Math.round(f.centrati / f.spari * 100)}%` : '—'],
       ['FLIGHT TIME', tempoMissione(f.passi)],
-      ['SHIPS SUNK', String(s.navi.filter(n => !n.vivo && !n.dorm && n.squadra === GIAPPONE).length)],
-      ['DECK LANDINGS', String(s.mis.appontaggi | 0)],
-      ['LIVES USED', `${Math.min(SURV.vite, (s.abbattutoVolte | 0) + (s.schianti | 0))} / ${SURV.vite}`],
-      ['BOMBS DROPPED', String(s.bombe | 0)],
     ].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');
     const righe = (r?.righe || []).map(([t, p]) => `<div><dt>${t}</dt><dd>+${mille(p)}</dd></div>`).join('');
     const trofei = (r?.trofei || []).map(id => trofeo(id)).filter(Boolean)
       .map(t => `<li class="preso"><span class="coppa" aria-hidden="true"></span><b>${t.nome}</b><small>${t.testo}</small></li>`).join('');
     const grado = r && r.grado >= 0 ? `<li><span>Promoted to <b>${GRADI[r.grado].nome}</b>.</span></li>` : '';
     $('debriefing-foglio').innerHTML = `
-      <div class="d-testa ok"><b>SURVIVAL OVER</b><small>${mille(punti)} POINTS${sv?.record ? ' · NEW RECORD' : sv?.posto ? ` · No. ${sv.posto} IN THE TOP ${TOP_MAX}` : ''}</small>${sv?.mod ? `<small>MODIFIER ${esc(MODIFICATORI[sv.mod].nome)} · score ×${MODIFICATORI[sv.mod].molt}</small>` : ''}${sv?.sfida ? `<small>DAILY CHALLENGE ${esc(sv.sfida)} · best today ${mille(sv.giorno)}${sv.giornoMeglio ? ' · NEW BEST' : ''}</small>` : ''}</div>
+      <div class="d-testa ok"><b>SURVIVAL OVER</b><small>${mille(punti)} POINTS${sv?.record ? ' · NEW RECORD' : sv?.posto ? ` · No. ${sv.posto} IN THE TOP ${TOP_MAX}` : ''}</small></div>
       <dl class="d-numeri">${numeri}</dl>
       <h3 class="d-h">TOP ${TOP_MAX}</h3>
       ${classificaSurv(S, sv?.posto ? sv.posto - 1 : -1)}
@@ -1374,17 +1221,14 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <button type="button" class="m-btn" data-ico="rivedi" id="d-replay">WATCH REPLAY</button>
         <button type="button" class="m-btn" data-ico="rivedi" id="d-momenti">BEST MOMENTS</button>
         <button type="button" class="m-btn" data-ico="briefing" id="d-clip">SAVE CLIP</button>
-        ${sv ? '<button type="button" class="m-btn primario" data-ico="briefing" id="d-condividi">SHARE SCORE</button>' : ''}
-      </div>
-      <p class="nota" id="d-condividi-esito" role="status"></p>`;
-    $('d-ancora').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id, !!sv?.sfida, sv?.sfida ? '' : (sv?.mod || '')); });
-    if (sv) $('d-condividi').addEventListener('click', () => condividiSurv(sv, $('d-condividi-esito')));
+      </div>`;
+    $('d-ancora').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id); });
     componi($('debriefing-foglio'), r?.totale || 0, false);
     return { titolo: 'DEBRIEFING · SURVIVAL' };
   }
   // (16/12) il radiogramma di promozione si scrive lettera per lettera, con la telescrivente (suoni.js). Col «movimento ridotto»
   // il testo c'è subito e il suono no
-  let rgTimer = 0, fermaCmd = null;
+  let rgTimer = 0;
   function scriviRadiogramma(radice) {
     clearInterval(rgTimer);
     const el = radice.querySelector('.rg-testo');
@@ -1403,21 +1247,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   }
   // il debriefing a tempo: a ogni parte il suo ritardo (--d, dal codice: la CSP non accetta style="…"), il totale che
   // conta da 0 quando arriva la sua riga
-  // (16/12) i numeri del volo salgono da 0 (abbattimenti, precisione...) mentre la loro scheda compare
-  function contaNumero(dd, ritardo, sez) {
-    const m = dd && /^(\d+)(%?)$/.exec(dd.textContent);
-    if (!m) return;
-    const fin = +m[1], suf = m[2], inizio = performance.now() + ritardo * 1000;
-    dd.textContent = '0' + suf;
-    const passo = ora => {
-      if (!dd.isConnected) return;
-      if (sez.classList.contains('subito')) { dd.textContent = fin + suf; return; }
-      const k = Math.max(0, Math.min(1, (ora - inizio) / 700));
-      dd.textContent = Math.round(fin * (1 - (1 - k) ** 3)) + suf;
-      if (k < 1) requestAnimationFrame(passo);
-    };
-    requestAnimationFrame(passo);
-  }
   function componi(sez, totale, stelleNuove) {
     sez.classList.remove('subito');
     contaFine?.();
@@ -1427,7 +1256,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const entra = (el, passo, d0 = t) => { if (!el) return; el.classList.add('d-entra'); el.style.setProperty('--d', `${d0.toFixed(2)}s`); t = d0 + passo; };
     entra(sez.querySelector('.d-testa'), 0.25);
     entra(sez.querySelector('.d-stelle'), stelleNuove ? 0.85 : 0.3);
-    for (const el of sez.querySelectorAll('.d-numeri>div')) { const t0 = t; entra(el, 0.09); contaNumero(el.querySelector('dd'), t0 + 0.1, sez); }
+    for (const el of sez.querySelectorAll('.d-numeri>div')) entra(el, 0.09);
     t += 0.12;
     entra(sez.querySelector('.d-prove'), 0.3);
     entra(sez.querySelector('.d-h'), 0.1);
@@ -1436,7 +1265,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     for (const riga of sez.querySelectorAll('.d-punti>div')) { quando = t; for (const x of riga.children) entra(x, 0.13, quando); }
     entra(sez.querySelector('.d-carriera'), 0.2, t + 0.55);
     for (const el of sez.querySelectorAll('h3.d-h ~ h3.d-h, .trofei li, .d-novita li, .d-sfide li, .medaglie li, .d-promo')) entra(el, 0.16);
-    entra(sez.querySelector('.scelte.tre'), 0.2, t + 0.3);
     // il totale: da 0 al numero vero in 0,8 s, a partire da quando compare la sua riga
     let fatto = false, avvio = 0;
     const scrivi = v => { dd.textContent = `+${mille(v)}`; };
@@ -1562,6 +1390,6 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     apri, chiudi, chiudiTutto, aperto, registraVolo, debriefing, modalita, carte, pad: nav.pad,
     // fuori dal volo: anche l'aereo sopra FLY torna giusto (i punti di un volo appena finito possono averne aperto uno)
     entra: () => { aggiornaScelta(); nav.entra(); },
-    garage: garageAperto, apriGarage, aggiorna, salvataggio, pausaObiettivi,
+    garage: garageAperto, apriGarage, aggiorna, salvataggio,
   };
 }

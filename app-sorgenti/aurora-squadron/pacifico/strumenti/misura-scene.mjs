@@ -9,7 +9,6 @@
 //
 //   dogfight  il primo fotogramma del Dogfight dopo FLY (la simulazione resta ferma: col mouse il volo aspetta il clic)
 //   eastern   passaggio basso, 120 m, sopra Eastern Island verso ovest: la vista con più oggetti del gioco
-//   alto250 / alto500   a 250 e 500 m sopra Midway, in picchiata dolce verso Eastern Island (16/12)
 //   flotta    attacco in picchiata alle due portaerei giapponesi da 1,5 km, 500 m di quota (volo libero)
 //   trailer   tutto il trailer in prova (?intro=prova, tempo finto a passi di 1/12 s): il picco di ogni inquadratura
 //             (la «picchiata» è la scena del piano; il picco vero può stare altrove)
@@ -51,7 +50,7 @@ const FORMATI = {
   traverso: { w: 844, h: 390, q: 'media' },
   pc: { w: 1280, h: 720, q: 'alta' },
 };
-const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer', 'alto250', 'alto500', 'posa', 'temporale'];
+const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer'];
 const formati = (opz.formati ? String(opz.formati).split(',') : Object.keys(FORMATI)).filter(f => FORMATI[f]);
 const scene = (opz.scene ? String(opz.scene).split(',') : SCENE).filter(s => SCENE.includes(s));
 const [TRAILER_DA, TRAILER_A] = String(opz.trailer || '0-36.2').split('-').map(Number);
@@ -69,21 +68,10 @@ const NOMI_TRAILER = (() => {
   } catch { return []; }
 })();
 
-// (16/12) sceglie il primo Playwright che ha davvero un Chromium installato (quello del repository, senza `npx playwright install
-// chromium`, non basta: prima questo dava un errore oscuro dentro l'avvio del browser)
-import { existsSync } from 'node:fs';
 function trovaPlaywright() {
   const req = createRequire(import.meta.url);
-  const trovati = [];
-  for (const p of [process.env.PLAYWRIGHT, 'playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js'].filter(Boolean)) {
-    try {
-      const pw = req(p);
-      let percorso = ''; try { percorso = pw.chromium.executablePath(); } catch { /* niente */ }
-      if (opz.gpu || (percorso && existsSync(percorso))) return pw;
-      trovati.push(`${p} (manca il Chromium: npx playwright install chromium)`);
-    } catch { /* prossimo */ }
-  }
-  throw new Error(`Playwright con Chromium non trovato${trovati.length ? ': ' + trovati.join('; ') : ''}. Installalo (npm ci && npx playwright install chromium) o punta PLAYWRIGHT=/percorso/node_modules/playwright/index.js`);
+  for (const p of [process.env.PLAYWRIGHT, 'playwright', 'playwright-core', '/opt/node-tools/node_modules/playwright/index.js'].filter(Boolean)) { try { return req(p); } catch { /* prossimo */ } }
+  throw new Error('playwright non trovato: NODE_PATH=$(npm root -g) o PLAYWRIGHT=/percorso/node_modules/playwright');
 }
 const { chromium } = trovaPlaywright();
 const browser = opz.gpu
@@ -162,7 +150,6 @@ function preparaPagina() {
 }
 
 // ---------------------------------------------------------------- una pagina del gioco
-let meteoOra = String(opz.meteo || 'sereno');   // --meteo=temporale: il cielo fisso di tutte le scene (la scena `temporale` lo mette da sola)
 async function apri(formato, extra) {
   const F = FORMATI[formato];
   const ctx = await browser.newContext({ viewport: { width: F.w, height: F.h }, deviceScaleFactor: 1 });
@@ -172,7 +159,7 @@ async function apri(formato, extra) {
   await page.addInitScript(preparaPagina);
   // la proposta della scuola di volo (fase C) coprirebbe il tasto FLY: per le misure è già «vista»
   await page.addInitScript(() => { try { localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true })); } catch { /* niente */ } });
-  const url = `${base}${base.includes('?') ? '&' : '?'}${FISSI.replace('meteo=sereno', `meteo=${meteoOra}`)}&q=${F.q}&${extra}`;
+  const url = `${base}${base.includes('?') ? '&' : '?'}${FISSI}&q=${F.q}&${extra}`;
   await page.goto(url);
   return { ctx, page, url };
 }
@@ -222,15 +209,8 @@ async function metti(page, p) {
   }, p);
 }
 const POSE = {
-  // --posa=x,z,y,verso_x,verso_z,giu: una posa a piacere (16/12), per cercare dove la scena pesa di più
-  // (16/12) al largo nel temporale (meteo temporale), 300 m, verso ovest: nuvole nere, tende di pioggia e navi lontane; la posa è quella di --posa se c'è
-  temporale: (() => { const [x, z, y, vx, vz, giu] = String(opz.posa || '-1500,-6000,300,-1000,0,-8').split(',').map(Number); return { x, z, y, verso: [vx, vz], giu }; })(),
-  posa: (() => { const [x, z, y, vx, vz, giu] = String(opz.posa || '700,250,300,-1100,-100,-10').split(',').map(Number); return { x, z, y, verso: [vx, vz], giu }; })(),
   eastern: { x: 1500, z: 300, y: 120, verso: [-1100, -100], giu: -3 },
   flotta: { flotta: true, da: 1500, y: 500, verso: [0, 0], giu: -18 },
-  // (16/12) a 250 e 500 m sopra Midway e le sue basi, guardando in giù verso Eastern Island (il caso che portava il telefono a 190-205 chiamate)
-  alto250: { x: 700, z: 250, y: 250, verso: [-1100, -100], giu: -10 },
-  alto500: { x: 700, z: 250, y: 500, verso: [-1100, -100], giu: -18 },
 };
 
 async function volo(formato, modalita, nomi) {
@@ -255,41 +235,11 @@ async function volo(formato, modalita, nomi) {
       if (POSE[nome]) for (let k = 0; k < 4; k++) { await metti(page, POSE[nome]); await page.evaluate(n => window.__fotogrammi(n), ATTESA / 4); }
       else await page.evaluate(n => window.__fotogrammi(n), ATTESA);
       out[nome] = { ...(await campiona(page)), memoria: await memoria(page) };
-      if (opz.profilo) passo(`${formato} ${nome} profilo (triangoli, chiamate per gruppo):\n` + (await profilo(page)));
       if (opz.foto) await page.screenshot({ path: join(opz.foto, `${formato}-${nome}.png`) });
       passo(`${formato} ${nome}: ${out[nome].triangoli.picco} triangoli, ${out[nome].chiamate.picco} chiamate, ${out[nome].memoria.totaleMB} MB`);
     }
   } finally { await ctx.close(); }
   return out;
-}
-
-// --profilo: per ogni gruppo della scena (e per i figli del gruppo «terra»), i triangoli e le chiamate che disegna da solo
-// (si nascondono tutti gli altri e si disegna un fotogramma). Serve a trovare cosa pesa in una posa.
-async function profilo(page) {
-  return page.evaluate(() => {
-    const { scena, camera, renderer } = window.__scena;
-    const tutti = [];
-    const etic = o => { let t = o.name || o.type; const m = o.isMesh && o.geometry ? o : null; if (m) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const c = g.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); t += ` ${m.material?.color ? '#' + m.material.color.getHexString() : ''} t${Math.round((g.index ? g.index.count : (g.attributes.position?.count || 0)) / 3)}${m.isInstancedMesh ? ' x' + m.count : ''} r${Math.round(g.boundingSphere.radius)} @${Math.round(c.x)},${Math.round(c.y)},${Math.round(c.z)}`; } t += ' {' + Object.keys(o.userData || {}).slice(0, 4).join(',') + '}' + (o.material && o.material.name ? ' mat:' + o.material.name : ''); return t; };
-    const raccogli = (g, pre) => { for (const o of g.children) { tutti.push([pre + etic(o), o]); } };
-    raccogli(scena, '');
-    const righe = [];
-    const misura = (nome, oggetti) => {
-      const prima = new Map();
-      scena.traverse(o => prima.set(o, o.visible));
-      scena.traverse(o => { if (o !== scena) o.visible = false; });
-      for (const o of oggetti) { let a = o; while (a && a !== scena) { a.visible = true; a = a.parent; } o.traverse(x => { x.visible = prima.get(x); }); }
-      renderer.info.reset(); renderer.render(scena, camera);
-      const r = renderer.info.render;
-      righe.push([r.triangles, r.calls, nome]);
-      for (const [o, v] of prima) o.visible = v;
-    };
-    for (const [nome, o] of tutti) {
-      if (!o.children.length || o.children.length > 40) { misura(nome, [o]); continue; }
-      misura(nome + ' (tutto)', [o]);
-      for (const f of o.children) misura(`  ${nome}/${etic(f)}`, [f]);
-    }
-    return righe.filter(r => r[0] > 1500 || r[1] > 3).sort((a, b) => b[0] - a[0]).slice(0, 40).map(r => `${String(r[0]).padStart(7)} tri ${String(r[1]).padStart(3)} ch  ${r[2]}`).join('\n');
-  });
 }
 
 async function trailer(formato) {
@@ -335,9 +285,8 @@ for (const f of formati) {
   const r = risultati.formati[f] = { schermo: `${FORMATI[f].w}x${FORMATI[f].h}`, q: FORMATI[f].q, scene: {} };
   passo(`${f} (${r.schermo}, ${r.q})`);
   if (scene.includes('dogfight')) Object.assign(r.scene, await volo(f, 'dogfight', ['dogfight']));
-  const libere = scene.filter(s => ['eastern', 'flotta', 'alto250', 'alto500', 'posa'].includes(s));
+  const libere = scene.filter(s => s === 'eastern' || s === 'flotta');
   if (libere.length) Object.assign(r.scene, await volo(f, 'esplora', libere));
-  if (scene.includes('temporale')) { const prima = meteoOra; meteoOra = 'temporale'; Object.assign(r.scene, await volo(f, 'esplora', ['temporale'])); meteoOra = prima; }
   if (scene.includes('trailer')) r.scene.trailer = await trailer(f);
 }
 await browser.close();

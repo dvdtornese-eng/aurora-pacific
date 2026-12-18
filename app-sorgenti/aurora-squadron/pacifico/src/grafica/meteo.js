@@ -23,8 +23,6 @@ import { rng } from '../sim/numeri.js';
 import { programma, cielo, buio, liscio, direzioneSoleVett } from '../sim/sole.js';
 import { CIELO_MODELLI } from './flotta.js';
 import { creaVetro, RMAX } from './vetro.js';
-import { creaLuceAria } from './luce-aria.js';
-import { OMBRA } from './ombra-nuvole.js';
 
 export const LIVELLI = ['sereno', 'nuvoloso', 'pioggia', 'temporale'];
 
@@ -121,96 +119,20 @@ function creaPioggia(quante) {
 }
 const modulo = (x, l) => ((x % l) + l) % l;
 
-// ---------------------------------------------------------------- le tende di pioggia sotto le nuvole scure
-
-// (16/12, tempeste) Davide vuole il temporale «da film»: sotto le nuvole nere pendono grandi tende di pioggia, lontane,
-// che si vedono cadere e passano col vento. Un solo disegno: fino a 8 teli verticali (ognuno un nastro largo da 1,3 a 2 km
-// e alto ALTEZZA m) sempre rivolti alla camera, con righe di pioggia che scorrono verso il basso nello shader, un velo
-// morbido tra le righe e i bordi che sfumano. Niente puntini. I teli sono fermi nel mondo (portati piano dal vento);
-// quando uno resta a più di 6 km dalla camera salta dall'altra parte e riappare già sfumato (distanza), senza che si veda.
-// Se la missione ha le celle di temporale della simulazione (regole 62) i primi tre teli stanno sopra quelle.
-const TENDE = 8, ALTEZZA = 1100, GIRO = 12000;
-function creaTende() {
-  const pos = new Float32Array(TENDE * 4 * 3), idx = [];
-  for (let i = 0; i < TENDE; i++) {
-    pos.set([-1, 0, i, 1, 0, i, -1, 1, i, 1, 1, i], i * 12);
-    idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  const base = Array.from({ length: TENDE }, () => new THREE.Vector4());
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { base: { value: base }, tempo: { value: 0 }, colore: { value: new THREE.Color('#7d8991') }, lampo: { value: 0 } },
-    vertexShader: `
-      uniform vec4 base[${TENDE}]; varying vec3 vQ; varying float vD;
-      void main() {
-        vec4 b = base[int(position.z)];
-        vec2 verso = b.xy - cameraPosition.xz; float d = max(length(verso), 1.0);
-        vec2 lato = vec2(-verso.y, verso.x) / d;
-        vec3 w = vec3(b.x + lato.x * position.x * b.z, position.y * ${ALTEZZA.toFixed(1)}, b.y + lato.y * position.x * b.z);
-        vQ = vec3(position.x, position.y, position.z + b.w * 0.0 + fract(b.x * 0.0013 + b.y * 0.0007));   // z: un numero a testa per le righe
-        vD = d * (b.w > 0.0 ? 1.0 : 1e5);   // b.w 0 = telo spento: lontanissimo, sfuma via
-        gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
-      }`,
-    fragmentShader: `
-      uniform float tempo, lampo; uniform vec3 colore; varying vec3 vQ; varying float vD;
-      float caso(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
-      void main() {
-        float u = vQ.x, v = vQ.y, seme = vQ.z;
-        float dist = smoothstep(500.0, 1500.0, vD) * (1.0 - smoothstep(4300.0, 5800.0, vD));
-        if (dist < 0.01) discard;
-        // il telo si inclina un poco col vento e si restringe in alto, dove si perde nella nuvola
-        float x = u * 0.5 + 0.5 + v * 0.07;
-        float cx = x * 240.0, colonna = floor(cx), h = caso(colonna + seme * 31.0);
-        // righe di pioggia che cadono (v cresce verso l'alto: la fase sale col tempo, quindi il disegno scende)
-        float filo = smoothstep(0.0, 0.3, fract(cx)) * smoothstep(1.0, 0.7, fract(cx));   // un filo sottile per colonna
-        float riga = filo * smoothstep(0.35, 0.95, fract(v * (0.8 + h * 1.4) + tempo * (0.25 + h * 0.35) + h * 9.0)) * (0.3 + 0.7 * h);
-        // il velo: una massa morbida, più densa in basso e a chiazze, che scorre piano
-        float chiazza = 0.5 + 0.5 * sin(x * 9.0 + seme * 5.0 + tempo * 0.15) * sin(v * 3.5 - tempo * 0.35 + seme);
-        float corpo = (0.42 + 0.45 * chiazza) * (1.0 - 0.45 * v);
-        float bordo = smoothstep(1.0, 0.45, abs(u)) * smoothstep(0.0, 0.07, v) * (1.0 - smoothstep(0.78, 1.0, v));
-        float a = (corpo * 0.8 + riga * 0.7) * bordo * dist;
-        vec3 c = colore * (0.75 + 0.35 * riga) + vec3(0.75, 0.82, 1.0) * lampo;
-        gl_FragColor = vec4(c, clamp(a * 0.95, 0.0, 0.85));
-      }`,
-    transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
-  });
-  const m = new THREE.Mesh(g, mat);
-  m.frustumCulled = false; m.renderOrder = 2; m.visible = false;
-  m.userData.base = base;
-  return m;
-}
-
 // ---------------------------------------------------------------- la saetta
 
-// (16/12) la saetta: un nucleo sottile a zigzag dalla base delle nuvole al mare, un alone largo e tenue attorno, tre rami che si staccano
-// a metà altezza. Tutto in un solo disegno (strisce con il colore su ogni vertice, somma di luce); la larghezza cresce con la distanza,
-// così da vicino è un filo e da lontano resta una riga visibile.
+// una striscia a zigzag dalla base delle nuvole al mare, larga qualche metro e rivolta alla camera, accesa per un attimo
 function creaSaetta() {
-  const PUNTI = 18, STRISCE = 5;   // 0 alone, 1 nucleo, 2-4 rami
+  const PUNTI = 18;
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STRISCE * PUNTI * 2 * 3), 3));
-  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(STRISCE * PUNTI * 2 * 3), 3));
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PUNTI * 2 * 3), 3));
   const idx = [];
-  for (let k = 0; k < STRISCE; k++) for (let i = 0; i < PUNTI - 1; i++) { const a = (k * PUNTI + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (let i = 0; i < PUNTI - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   g.setIndex(idx);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true, transparent: true, blending: THREE.AdditiveBlending,
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#eef3ff', transparent: true, blending: THREE.AdditiveBlending,
     depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }));
   m.frustumCulled = false; m.visible = false; m.renderOrder = 1;
   const p = [], lato = new THREE.Vector3(), verso = new THREE.Vector3();
-  const ALONE = [0.2, 0.28, 0.5], NUCLEO = [1, 1, 1], RAMO = [0.62, 0.7, 0.95];
-  // una striscia: punti (x,y,z) in p, larghezza metà `l` in m (con affusolamento verso la fine), colore c
-  function striscia(k, pts, l, c, fine) {
-    const a = g.attributes.position.array, col = g.attributes.color.array;
-    for (let i = 0; i < PUNTI; i++) {
-      const w = l * (fine ? 1 - 0.95 * i / (PUNTI - 1) : (i === PUNTI - 1 ? 0.4 : 1));
-      const o = (k * PUNTI + i) * 6, q = i * 3;
-      a[o] = pts[q] - lato.x * w; a[o + 1] = pts[q + 1]; a[o + 2] = pts[q + 2] - lato.z * w;
-      a[o + 3] = pts[q] + lato.x * w; a[o + 4] = pts[q + 1]; a[o + 5] = pts[q + 2] + lato.z * w;
-      for (let t = 0; t < 2; t++) { col[o + t * 3] = c[0]; col[o + t * 3 + 1] = c[1]; col[o + t * 3 + 2] = c[2]; }
-    }
-  }
   m.userData.disegna = (x, z, camera) => {
     p.length = 0;
     let px = x, pz = z;
@@ -219,24 +141,14 @@ function creaSaetta() {
       p.push(px, y, pz);
       px += (Math.random() - 0.5) * 90; pz += (Math.random() - 0.5) * 90;
     }
-    verso.set(camera.position.x - x, 0, camera.position.z - z);
-    const d = Math.max(150, verso.length()); verso.normalize();
-    lato.set(-verso.z, 0, verso.x);
-    const nucleo = 0.5 + d * 0.0011;   // metà larghezza: ~1 m a 400 m, ~5 m a 4 km
-    striscia(0, p, nucleo * 7, ALONE, false);
-    striscia(1, p, nucleo, NUCLEO, false);
-    for (let r = 0; r < 3; r++) {
-      const da = 3 + Math.floor(Math.random() * 7), ramo = [];
-      let bx = p[da * 3], bz = p[da * 3 + 2];
-      const ang = Math.random() * 6.283, dx = Math.cos(ang) * 55, dz = Math.sin(ang) * 55;
-      for (let i = 0; i < PUNTI; i++) {
-        const y = p[da * 3 + 1] * (1 - i / (PUNTI - 1) * 0.75);
-        ramo.push(bx, y, bz);
-        bx += dx * 0.5 + (Math.random() - 0.5) * 60; bz += dz * 0.5 + (Math.random() - 0.5) * 60;
-      }
-      striscia(2 + r, ramo, nucleo * 0.45, RAMO, true);
+    verso.set(camera.position.x - x, 0, camera.position.z - z).normalize();
+    lato.set(-verso.z, 0, verso.x).multiplyScalar(7);   // 14 m: a 3–4 km resta una riga ben visibile
+    const a = g.attributes.position.array;
+    for (let i = 0; i < PUNTI; i++) {
+      const w = i === PUNTI - 1 ? 0.4 : 1;
+      a.set([p[i * 3] - lato.x * w, p[i * 3 + 1], p[i * 3 + 2] - lato.z * w, p[i * 3] + lato.x * w, p[i * 3 + 1], p[i * 3 + 2] + lato.z * w], i * 6);
     }
-    g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+    g.attributes.position.needsUpdate = true;
   };
   return m;
 }
@@ -291,11 +203,7 @@ export function creaMeteo(pezzi) {
   const gocceTot = q.ombre >= 2048 ? 3200 : q.ombre ? 2000 : 1000;
   const pioggia = creaPioggia(gocceTot);
   const saetta = creaSaetta();
-  const tende = creaTende();
-  const luce = creaLuceAria(scena);   // (16/12) nebbia bassa, arcobaleno, raggi di sole (grafica/luce-aria.js)
-  scena.add(pioggia, saetta, tende);
-  const ancore = (() => { const c = rng(91); return Array.from({ length: TENDE }, () => [c() * GIRO, c() * GIRO, 650 + c() * 450]); })();
-  let celle = null, tendeMax = TENDE;   // celle di temporale della simulazione (null = nessuna); tendeMax: meno teli sul telefono in affanno
+  scena.add(pioggia, saetta);
   let caduta = 0;   // metri di pioggia caduti (modulo LATO)
   // le gocce sul vetro: la simulazione (grafica/vetro.js) e, senza post-produzione, il canvas 2D. Con la
   // post-produzione (collegaVetro) la simulazione scrive la mappa che legge l'effetto delle gocce
@@ -303,7 +211,6 @@ export function creaMeteo(pezzi) {
   const tela = creaTela(pezzi.vetro);
   const lampoDom = pezzi.lampo;
   const nebbiaBase = comuni.nebbiaDens.value;
-  const DENS_FOSCHIA = 0.78;   // (17/12) scena sbiadita a 1200–1500 m: 22% di nebbia in meno, la distanza resta ma i colori reggono
 
   // colori di lavoro (niente oggetti nuovi a ogni fotogramma)
   const k = { zenit: new THREE.Color(), cielo: new THREE.Color(), foschia: new THREE.Color(), sole: new THREE.Color(), a: new THREE.Color(), b: new THREE.Color() };
@@ -312,14 +219,13 @@ export function creaMeteo(pezzi) {
   const bianco = new THREE.Color('#e9eeff'), cieloLuce = new THREE.Color('#dcecf7'), cieloGrigio = new THREE.Color('#aeb6bc');
 
   let prog = programma(1), forzaProva = {};
-  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1, lampoX = 0, lampoZ = 0;   // dove è caduto l'ultimo fulmine (le nuvole vicine si accendono dentro)
-  let mareSim = 0;   // 0..1, dalla simulazione (impostaMare)
-  const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0, furia: 0 };   // furia 0..1: quanto è tempesta (mare, vento, audio)
+  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1;
+  const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0 };
 
   function reimposta(seme, forza = forzaProva) {
     forzaProva = forza;
     prog = programma(seme, forza);
-    lampo = 0; prossimoLampo = 6 + Math.random() * 6; tuoni = []; tempoUltimo = -1; rifai = -1; celle = null; luce.reimposta();
+    lampo = 0; prossimoLampo = 6 + Math.random() * 6; tuoni = []; tempoUltimo = -1;
     vetro.svuota();
   }
 
@@ -335,25 +241,6 @@ export function creaMeteo(pezzi) {
     return out.lerp(tinta(i + 1, chi, giornoCol, k.b), f);
   }
   const misto = (livello, chi) => { const i = Math.min(2, Math.floor(livello)), f = livello - i; return TEMPI[i][chi] + (TEMPI[i + 1][chi] - TEMPI[i][chi]) * f; };
-
-  // i teli di pioggia: quanti (di più col temporale), dove (fermi nel mondo, portati dal vento; i primi tre sopra le celle
-  // della simulazione se ci sono), di che colore (il grigio del cielo del momento), lampo (la luce del fulmine dentro)
-  function aggiornaTende(t, camera, guizzo) {
-    const quanti = Math.min(tendeMax, Math.round(stato.pioggia * (2 + 6 * stato.temporale)) + (celle && stato.pioggia > 0.05 ? 3 : 0));
-    tende.visible = quanti > 0;
-    if (!tende.visible) return;
-    const b = tende.userData.base, cp = camera.position;
-    for (let i = 0; i < TENDE; i++) {
-      if (celle && i < celle.length) { b[i].set(celle[i].x, celle[i].z, celle[i].r * 1.5, i < quanti ? 1 : 0); continue; }
-      const a = ancore[i];
-      const x = a[0] + t * 5, z = a[1] + t * 1.5;   // il vento le porta piano (da ovest)
-      b[i].set(x + GIRO * Math.round((cp.x - x) / GIRO), z + GIRO * Math.round((cp.z - z) / GIRO), a[2] * 1.5, i < quanti ? 1 : 0);
-    }
-    const u = tende.material.uniforms;
-    u.tempo.value = t % 1000; u.lampo.value = guizzo * 0.7;
-    u.colore.value.copy(scena.fog.color).multiplyScalar(0.5 * (1 - 0.65 * stato.buio));
-    tende.geometry.setDrawRange(0, TENDE * 6);
-  }
 
   // gocce: { uniformi, opzioni, acceso() } da grafica/schermo.js (null senza post-produzione)
   function collegaVetro(gocce) {
@@ -396,36 +283,21 @@ export function creaMeteo(pezzi) {
     if (t !== tempoUltimo) {
       if (t < tempoUltimo) { prossimoLampo = t + 6; tuoni = []; }
       tempoUltimo = t;
-      // (16/12) il fulmine si ripete: con un caso su tre un secondo guizzo sulla stessa saetta dopo mezzo secondo
-      if (stato.temporale > 0.3 && (t >= prossimoLampo || (rifai > 0 && t >= rifai))) {
-        const secondo = rifai > 0 && t >= rifai;
-        if (!secondo) prossimoLampo = t + 4 + Math.random() * (14 - stato.temporale * 8);
-        rifai = !secondo && Math.random() < 0.34 ? t + 0.3 + Math.random() * 0.35 : -1;
+      if (stato.temporale > 0.3 && t >= prossimoLampo) {
+        prossimoLampo = t + 5 + Math.random() * (16 - stato.temporale * 8);
         lampo = 1;
-        // la saetta: lontana, da 1,5 a 5 km, di solito davanti (entro 60° da dove si guarda), così si vede; se la
-        // missione ha le celle di temporale cade dentro una di loro (anche vicina: la turbolenza è lì)
-        let sx, sz, d;
-        if (celle && Math.random() < 0.7) {
-          const c = celle[Math.floor(Math.random() * celle.length)];
-          sx = c.x + (Math.random() - 0.5) * c.r * 1.2; sz = c.z + (Math.random() - 0.5) * c.r * 1.2;
-          d = Math.max(400, Math.hypot(sx - camera.position.x, sz - camera.position.z));
-        } else {
-          const e = camera.matrixWorld.elements;
-          const ang = Math.atan2(-e[10], -e[8]) + (Math.random() - 0.5) * (Math.random() < 0.75 ? 2.1 : 6.283);
-          d = 1500 + Math.random() * 3500; sx = camera.position.x + Math.cos(ang) * d; sz = camera.position.z + Math.sin(ang) * d;
-        }
-        saetta.userData.disegna(sx, sz, camera); lampoX = sx; lampoZ = sz;
-        if (!secondo) tuoni.push({ quando: t + d / 340, forza: Math.min(1, 1.6 - d / 4000) });
-        // (16/12) per l'audio: ogni fulmine è un evento della finestra, `aurora:fulmine` (detail: distanza in m, ritardo del
-        // tuono in s, forza 0..1, secondo = 1 se è il guizzo di ripetizione, intensita = pioggia 0..1)
-        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('aurora:fulmine', { detail: { distanza: d, ritardo: d / 340, forza: Math.max(0, Math.min(1, 1.6 - d / 4000)), secondo: secondo ? 1 : 0, intensita: stato.pioggia } }));
+        // la saetta: lontana, da 1,5 a 5 km, di solito davanti (entro 60° da dove si guarda), così si vede
+        const e = camera.matrixWorld.elements;
+        const ang = Math.atan2(-e[10], -e[8]) + (Math.random() - 0.5) * (Math.random() < 0.75 ? 2.1 : 6.283), d = 1500 + Math.random() * 3500;
+        saetta.userData.disegna(camera.position.x + Math.cos(ang) * d, camera.position.z + Math.sin(ang) * d, camera);
+        tuoni.push({ quando: t + d / 340, forza: Math.min(1, 1.6 - d / 4000) });
       }
     }
     lampo = Math.max(0, lampo - Math.min(dt, 0.05) * 2.2);   // anche a pochi fotogrammi al secondo il lampo si vede
     const guizzo = lampo > 0 ? lampo * (lampo > 0.55 ? 1 : 0.45 + 0.55 * Math.abs(Math.sin(lampo * 40))) : 0;
     saetta.visible = guizzo > 0.25;
     saetta.material.opacity = Math.min(1, guizzo * 1.3);
-    if (lampoDom) { const o = guizzo > 0.02 ? (guizzo * 0.14).toFixed(2) : '0'; if (lampoDom.style.opacity !== o) lampoDom.style.opacity = o; }
+    if (lampoDom) { const o = guizzo > 0.02 ? (guizzo * 0.35).toFixed(2) : '0'; if (lampoDom.style.opacity !== o) lampoDom.style.opacity = o; }
 
     // luce del cielo: più grigia e un po' più debole col brutto, il lampo la accende
     luceCielo.intensity = 1.25 * misto(L, 'cielo2') * (1 - 0.7 * B) + guizzo * 2.5;
@@ -435,9 +307,9 @@ export function creaMeteo(pezzi) {
     CIELO_MODELLI.value = misto(L, 'cielo2') * (0.4 + 0.6 * passa) * (1 - 0.7 * B);
 
     // colori di cielo, foschia, mare, nuvole
-    mescola(L, 'zenit', k.zenit, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.3); cieloMat.uniforms.zenit.value.copy(k.a); mareMat.uniforms.zenit.value.copy(k.a);
-    mescola(L, 'cielo', k.cielo, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.3); cieloMat.uniforms.cielo.value.copy(k.a); mareMat.uniforms.cielo.value.copy(k.a);
-    mescola(L, 'orizzonte', k.foschia, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.2);
+    mescola(L, 'zenit', k.zenit, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.6); cieloMat.uniforms.zenit.value.copy(k.a); mareMat.uniforms.zenit.value.copy(k.a);
+    mescola(L, 'cielo', k.cielo, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.6); cieloMat.uniforms.cielo.value.copy(k.a); mareMat.uniforms.cielo.value.copy(k.a);
+    mescola(L, 'orizzonte', k.foschia, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.4);
     cieloMat.uniforms.orizzonte.value.copy(k.a); mareMat.uniforms.orizzonte.value.copy(k.a);
     foschia.copy(k.a); scena.fog.color.copy(k.a);
     if (scena.background && scena.background.isColor) scena.background.copy(k.a);
@@ -450,28 +322,16 @@ export function creaMeteo(pezzi) {
     mareMat.uniforms.colProfondo.value.copy(TEMPI[i].mare).lerp(TEMPI[i + 1].mare, f).multiplyScalar(1 - 0.75 * B);
     // anche la laguna si spegne sotto il cielo grigio
     mareMat.uniforms.colSabbia.value.copy(sabbia).lerp(sabbiaGrigia, liscio(0, 3, L) * 0.7).multiplyScalar(lum);
-    const dens = nebbiaBase * DENS_FOSCHIA * misto(L, 'foschia') * (prog.foschia || 1);
+    const dens = nebbiaBase * misto(L, 'foschia') * (prog.foschia || 1);
     comuni.nebbiaDens.value = dens; scena.fog.density = dens;
     for (const m of nuvoleMat) {
-      if (m.uniforms.lampi) m.uniforms.lampi.value.set(lampoX, 700, lampoZ, guizzo);   // il bagliore interno delle nuvole vicine al fulmine
       // col sole basso le cime delle nuvole prendono un filo del suo colore
       m.uniforms.chiaro.value.copy(TEMPI[i].chiaro).lerp(TEMPI[i + 1].chiaro, f).lerp(k.sole, 0.18 * passa);
       m.uniforms.ombra.value.copy(TEMPI[i].ombra).lerp(TEMPI[i + 1].ombra, f);
       m.uniforms.chiaro.value.multiplyScalar(0.12 + 0.88 * lum); m.uniforms.ombra.value.multiplyScalar(0.12 + 0.88 * lum);
-      if (guizzo) { m.uniforms.chiaro.value.lerp(bianco, guizzo * 0.12); m.uniforms.ombra.value.lerp(bianco, guizzo * 0.05); }
+      if (guizzo) { m.uniforms.chiaro.value.lerp(bianco, guizzo * 0.5); m.uniforms.ombra.value.lerp(bianco, guizzo * 0.3); }
     }
     if (pezzi.macchia) pezzi.macchia.userData.forza = (0.35 + 0.65 * passa) * lum;
-
-    // (16/12) il temporale vero: mare più mosso e con le creste bianche, meno vista, le tende di pioggia sotto le nuvole
-    const furia = Math.min(1, stato.temporale * 0.85 + stato.pioggia * 0.3);
-    stato.furia = furia;
-    // (regole 65) un solo livello di mare per grafica e simulazione: il mare della simulazione (vento e cielo, s.rotta.mare, quello che
-    // fa beccheggiare la portaerei) conta metà in tinta; col temporale vince la furia
-    if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = Math.max(furia, mareSim * 0.85);
-    scena.fog.density = comuni.nebbiaDens.value *= 1 + 0.45 * stato.temporale;
-    aggiornaTende(t, camera, guizzo);
-    OMBRA.soleOmbra.value.copy(soleDir); OMBRA.forzaOmbra.value = liscio(0.15, 0.7, k.sole.g) * (1 - B);   // ombra dei cumuli sul suolo (come sul mare)
-    luce.aggiorna({ camera, t, dt, ora: c.ora, L, pioggia: stato.pioggia, buio: B, soleDir, soleCol: k.sole, passa, foschiaCol: foschia, foschiaProg: prog.foschia || 1, prova: prog.fx });
 
     // la pioggia
     pioggia.visible = stato.pioggia > 0.01;
@@ -497,8 +357,6 @@ export function creaMeteo(pezzi) {
     if (schermo) {
       const u = schermo.uniformi;
       u.forza.value = gpu && vetro.quante() ? 1 : 0;
-      // (16/12) i rivoli sul tettuccio (solo in cabina: lì non c'è la lente), più forti con la pioggia vera
-      u.rivoli.value.set(gpu && !vista.lente ? liscio(0.25, 0.9, stato.pioggia) : 0, Math.min(1, (vel || 0) / 120), t % 600);
       // lente: spostamento (volte il raggio), bordo, luce, raggio oltre il quale non sposta di più (texel). Sulla lente
       // (fuori) le gocce sono sfocate: rifrangono meno, bordo e luce più tenui, contorno sfumato (morbido)
       const k = vetro.k * RMAX;
@@ -519,6 +377,6 @@ export function creaMeteo(pezzi) {
   const fulmineOra = () => { prossimoLampo = tempoUltimo; };
   // telefono in affanno (vedi scena.risparmia): meno gocce intorno alla camera. Le prime della lista sono quelle che
   // si vedono già con la pioggia leggera, quindi tagliare la coda toglie solo un po' di fitto
-  function risparmia(n) { luce.risparmia(n); tendeMax = [8, 5, 5, 3][n]; pioggia.geometry.setDrawRange(0, Math.round(gocceTot * [1, 0.6, 0.6, 0.35][n]) * 2); }
-  return { luce: luce.stato, reimposta, aggiorna, tuono, impostaMare: m => { mareSim = m || 0; }, impostaCelle: c => { celle = c && c.length ? c : null; }, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
+  function risparmia(n) { pioggia.geometry.setDrawRange(0, Math.round(gocceTot * [1, 0.6, 0.6, 0.35][n]) * 2); }
+  return { reimposta, aggiorna, tuono, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
 }

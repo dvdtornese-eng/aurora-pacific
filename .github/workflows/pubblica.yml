@@ -20,22 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0   # serve la storia di registro.js per il controllo dei numeri delle regole
-      - name: Segni di conflitto e numeri delle regole doppi
-        run: node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Prova su iPhone, iPad e Mac (WebKit e Chromium)
-        # (17/12) WebKit = il motore di Safari. Nel cloud di Claude non si può installare, qui sì. Per ora non blocca la pubblicazione [DA VERIFICARE che WebKit giri qui: poi togliere continue-on-error]
-        continue-on-error: true
-        run: |
-          npx playwright install --with-deps webkit chromium
-          node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi-browser.mjs
       - name: Controlla che i Secrets FTP ci siano
         id: controllo
         env:

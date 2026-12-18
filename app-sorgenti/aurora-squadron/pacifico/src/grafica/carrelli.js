@@ -21,7 +21,6 @@
 
 import * as THREE from 'three';
 import { AEREI_GIOCO } from '../aerei/index.js';
-import { LUNGO_BATTAGLIA } from '../forma-aerei.js';
 
 // lo stesso caccia del giocatore nella battaglia (grafica/flotta.js), descritto nella sua scheda
 const BATTAGLIA = AEREI_GIOCO.map(s => s.battaglia).filter(b => b && b.modello);
@@ -71,21 +70,13 @@ function via(scatole, x, y, z, ny) {
 //   restano) · raggio: del disco · pale: quante
 // Il D3A di Meshy non ha pale scolpite (solo il disco); Shinden, B-25, G3M e B-17 non hanno disco (SENZA_DISCO).
 export const ELICHE = {
-  zero:  { asse: [-0.016, 0.916], z: 0.42, raggio: 1.45, pale: 3, tagli: [[0.12, 0.68, 0.42]] },
-  zero2: { asse: [-0.004, -0.13], z: 0.72, raggio: 1.45, pale: 3, tagli: [[0.5, 0.84, 0.38], [0.84, 0.885, 0.72]] },
+  zero:  { asse: [-0.016, 0.916], z: 0.42, raggio: 1.8, pale: 3, tagli: [[0.12, 0.68, 0.42]] },
+  zero2: { asse: [-0.004, -0.13], z: 0.72, raggio: 1.5, pale: 3, tagli: [[0.5, 0.84, 0.38], [0.84, 0.885, 0.72]] },
   b5n:   { asse: [0.019, 0.14], z: 0.3, raggio: 1.6, pale: 3, tagli: [[0.13, 0.49, 0.25]] },
   d3a:   { asse: [-0.05, -0.18], z: 0.5, raggio: 1.6, pale: 3, tagli: [] },
   // i caccia del giocatore (P-51D, P-47, Corsair): nella loro scheda (src/aerei/<id>.js, battaglia.elica; 12/12 W1)
   ...Object.fromEntries(BATTAGLIA.filter(b => b.elica).map(b => [b.modello, b.elica])),
 };
-
-// (17/12, Atlante) i modelli zero, zero2 e tbf della battaglia hanno la fusoliera accorciata al rapporto vero (flotta.js `lungo`, forma-aerei.js):
-// le scatole e i dischi qui sopra sono scritti PRIMA, nel riferimento vecchio. Si portano al nuovo (z × k; il piano `pelle` ha z0 × k e pendenza ÷ k;
-// le distanze dal muso `z`, `tagli` × k). Copie nuove: le schede restano com'erano.
-for (const [nome, k] of Object.entries(LUNGO_BATTAGLIA)) {
-  if (CARRELLI[nome]) CARRELLI[nome] = CARRELLI[nome].map(s => ({ ...s, z: s.z.map(z => z * k), ...(s.pelle ? { pelle: [s.pelle[0], s.pelle[1], s.pelle[2], s.pelle[3] * k, s.pelle[4] / k] } : {}) }));
-  if (ELICHE[nome]) ELICHE[nome] = { ...ELICHE[nome], z: ELICHE[nome].z * k, tagli: ELICHE[nome].tagli.map(([da, a, r]) => [da * k, a * k, r]) };
-}
 
 // ---------------------------------------------------------------- l'assetto in volo (13/12, W5)
 //

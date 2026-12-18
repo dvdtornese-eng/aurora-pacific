@@ -6,7 +6,7 @@
 // percorso vero (clic e tastiera); foto in $FOTO (di base /tmp/gregari). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [W0, H0] = process.argv.slice(2);
@@ -55,12 +55,11 @@ async function apri(W, H, tocco, id, missione, query = '') {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}${process.env.NOTTE || process.env.MODELLO ? "&debug=1" : ""}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   await p.evaluate(m => window.__volo.vaiMissione(m), missione);
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
-  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // (16/12) il caricamento con barra esce piano: prima non si clicca
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -69,7 +68,7 @@ const W = +(W0 || 844), H = +(H0 || 390), nome = `${W}x${H}`, tocco = W < 1000;
 const SOLO = (process.env.SOLO || 'a6m,jfight,p51,f4u').split(',');
 const { MODELLO_GREGARIO, giapponese } = await import(path.join(PAC, 'src/lato.js'));
 for (const id of SOLO) {
-  const p = await apri(W, H, tocco, id, process.env.MISSIONE || 'scramble');
+  const p = await apri(W, H, tocco, id, 'scramble');
   await p.evaluate(() => { window.__volo.partita().invulnerabileFino = 1e9; });
   await p.waitForTimeout(1500);
   const i = await p.evaluate(() => { const s = window.__volo.partita(); return { aereo: s.aereo, m: s.stormo.filter(a => a.gregario).map(a => a.m), n: s.nGregari, zeri: s.zeri.length }; });
@@ -89,27 +88,8 @@ for (const id of SOLO) {
   console.log('  radio:', JSON.stringify(radio));
   ok(`${id}: la radio ${giapponese(id) ? 'parla da giapponese (SAKURA, niente RED)' : 'resta americana (RED)'}`,
     radio.length > 0 && radio.every(r => giapponese(id) ? !/RED |Red Leader|Zero/.test(r) : !/SAKURA/.test(r)), radio.join(' | '));
-  if (process.env.PONTE) {   // la base amica: la portaerei vista da lontano, da vicino, in finale e di fianco (foto)
-    const metti = (d, lat, q, rotta = 0) => p.evaluate(([d, lat, q, rotta]) => {
-      const s = window.__volo.partita(), c = s.terreno.piste[4], dx = c.bx - c.ax, dz = c.bz - c.az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-      const v = [ux * Math.cos(rotta) - uz * Math.sin(rotta), ux * Math.sin(rotta) + uz * Math.cos(rotta)], a = Math.atan2(-v[0], -v[1]);
-      s.pos = [c.ax - ux * d - uz * lat, c.quota + q, c.az - uz * d + ux * lat]; s.q = [Math.cos(a / 2), 0, Math.sin(a / 2), 0]; s.qv = s.q.slice(); s.rol = 0; s.dir = [v[0], 0, v[1]]; s.vel = 60; s.invulnerabileFino = 1e9;
-    }, [d, lat, q, rotta]);
-    if (process.env.NOTTE) await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 }));   // NOTTE=1 (serve ?debug): le luci del ponte
-    for (const [n, d, lat, q, rot] of [['ponte-lontano', 700, 120, 70, 0], ['ponte-vicino', 220, 40, 30, 0], ['ponte-finale', 110, 0, 12, 0], ['ponte-fianco', -70, 90, 30, -Math.PI / 2], ['ponte-fianco2', -70, -90, 30, Math.PI / 2]]) {
-      await metti(d, lat, q, rot); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${nome}-${id}-${n}.png` });
-    }
-  }
   // un nemico davanti al muso, per vedere com'è vestito
-  for (let k = 0; k < 60 && !(await p.evaluate(() => window.__volo.partita().zeri.length)); k++) await p.waitForTimeout(1000);
-  await p.evaluate(() => { window.__tieni = setInterval(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9;
-    s.zeri.slice(0, 3).forEach((z, k) => { z.vivo = 1; z.x = s.pos[0] + s.dir[0] * (55 + k * 35) + (k - 1) * 22; z.y = s.pos[1] + 4 + k * 5; z.z = s.pos[2] + s.dir[2] * (55 + k * 35) - (k - 1) * 22 * s.dir[0]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel; if (window.__M != null) { z.m = window.__M; z.id = +(window.__ID || 0); if (window.__ASSO) z.asso = 1; if (k !== 0) z.vivo = 0; else {   // MODELLO: l'aereo nemico fermo, ripreso da fuori con la cinepresa libera (__scena.cinepresa) a 40 m
-      if (!window.__B) window.__B = [s.pos[0] + s.dir[0] * 300, s.pos[1] + 20, s.pos[2] + s.dir[2] * 300];
-      z.x = window.__B[0]; z.y = window.__B[1]; z.z = window.__B[2]; z.ox = z.x; z.oy = z.y; z.oz = z.z; z.bancata = 0; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; z.vel = s.vel;
-      s.pos[0] = z.x - s.dir[0] * 600; s.pos[1] = z.y; s.pos[2] = z.z - s.dir[2] * 600;
-      const d = +(window.__DIST || 42), lx = -s.dir[2], lz = s.dir[0];
-      window.__scena.cinepresa({ pos: [z.x + s.dir[0] * d * 0.6 + lx * d, z.y + d * 0.28, z.z + s.dir[2] * d * 0.6 + lz * d], mira: [z.x, z.y, z.z], fov: 38 }); } }}); }, 10); });
-  if (process.env.MODELLO) await p.evaluate(([m, i, a]) => { window.__M = +m; window.__ID = +i; window.__ASSO = !!a; }, [process.env.MODELLO, process.env.ID || 0, process.env.ASSO || '']);   // MODELLO=5: i nemici sono G3M (visti dal Giappone: B-17)
+  await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.zeri.slice(0, 3).forEach((z, k) => { z.x = s.pos[0] + s.dir[0] * (160 + k * 40); z.y = s.pos[1] + 10 + k * 15; z.z = s.pos[2] + s.dir[2] * (160 + k * 40); z.ox = z.x; z.oy = z.y; z.oz = z.z; z.fx = s.dir[0]; z.fy = 0; z.fz = s.dir[2]; }); });
   await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/${nome}-${id}-5-nemico.png` });
   await p.context().close();
 }

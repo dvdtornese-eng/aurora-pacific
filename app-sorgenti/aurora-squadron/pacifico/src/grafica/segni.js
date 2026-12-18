@@ -418,9 +418,7 @@ export function creaSegni(scena) {
           proiettaTraccia(k + 1, vista.camera, vista.perPixel);
           puntini(26, 18, PUNTI_CADUTA, 22, su ? VERDE : CREMA, 0.15, 0.6, 3, 3.6);
         }
-        // (regole 101) col siluro il segno è dove tocca l'acqua: verde se si lancia bene (quota e velocità), rosso se si romperebbe
-        const sil = s.siluroCarico, bene = sil && py - Math.max(quotaSuolo(s.terreno, px, pz), 0) <= ARMI.siluro.quotaMax && s.vel <= ARMI.siluro.velMax;
-        metti(x, y + 1, z, sil ? (bene ? VERDE : ROSSO) : su ? VERDE : CREMA, 0.95, IMPATTO, 0, su ? 40 : 34, 0);
+        metti(x, y + 1, z, su ? VERDE : CREMA, 0.95, IMPATTO, 0, su ? 40 : 34, 0);
       }
     }
     // i razzi: dal muso, a 380 m/s più l'aereo, con la caduta loro; fino al suolo o al nemico principale in aria

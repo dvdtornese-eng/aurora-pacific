@@ -51,8 +51,6 @@ import { REGOLE } from '../sim/volo.js';
 import { MODELLI_BATTAGLIA } from '../sim/battaglia.js';
 import { USA, GIAPPONE } from '../squadre.js';
 import { quotaSolida } from '../sim/mondo.js';
-import { vitaPosa } from './vita.js';
-import { modelloAttore } from './modello-attore.js';
 
 const G = 9.81, H_DERIVATA = 1 / 120, H_VIRATA = 0.18;
 const VEL_COLPO = 870;
@@ -69,7 +67,10 @@ const NESSUNO = [];
 // (10/12, giro 4) Davide: «movimenti meno robotizzati e più fluidi». Prima la turbolenza era una scossetta a 6,9 rad/s
 // con armoniche fino a 35 (tremolio di 1-5 volte al secondo) e le correzioni avevano armoniche fino a 5 rad/s: ora tutto
 // è lento e ampio (periodi da 4 a 27 s, due seni soli: onde2), il rollio della vita non supera 2-3°/s
-const GRADI = Math.PI / 180, VP = {};
+const VITA = { rollio: 3, turbo: 0.35, beccheggio: 1.2, imbardata: 0.8, su: 1, lato: 0.8 };
+const GRADI = Math.PI / 180;
+// un'onda lenta fra −1 e 1: due seni con frequenze che non si ripetono (f in radianti al secondo), niente armoniche alte
+const onde2 = (t, f, s) => (Math.sin(t * f + s) + 0.5 * Math.sin(t * f * 1.73 + s * 2.1)) / 1.5;
 // (10/12, giro 4) La virata come un aereo vero: prima ci si inclina, poi si gira. Il rollio va verso l'inclinazione della
 // virata che sta per venire (ANTICIPO_BANCO s più avanti), come una molla smorzata al punto giusto (BANCO_W rad/s: niente
 // rimbalzi, la molla ritarda di 2 / BANCO_W, quanto l'anticipo) e mai più svelto di ROLLIO_MAX (90°/s, un P-51D vero;
@@ -168,7 +169,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
       p: [0, 0, 0], F: [0, 0, -1], V: 0, banco: 0, presente: true,
       // la posa disegnata, con la vita (vedi vivi): posizione, muso, inclinazione
       pr: [0, 0, 0], Fr: [0, 0, -1], bancoR: 0, seme: seme(nome) + (d.id || 0) * 1.37,
-      ogg: { x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0, fx: 0, fy: 0, fz: -1, bancata: 0, vivo: 1, salute: 100, squadra: d.ruolo === 'zero' ? GIAPPONE : USA, id: d.id ?? 0, m: modelloAttore(d), ruolo: 0, vel: 0 },
+      ogg: { x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0, fx: 0, fy: 0, fz: -1, bancata: 0, vivo: 1, salute: 100, squadra: d.ruolo === 'zero' ? GIAPPONE : USA, id: d.id ?? 0, m: MODELLO[d.modello || 'p51'] ?? MODELLO.p51, ruolo: 0, vel: 0 },
     };
     return a;
   }
@@ -188,7 +189,6 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     out[0] = x; out[1] = y; out[2] = z;
     return out;
   }
-  let comparseOn = false;
   const p0 = [0, 0, 0], p1 = [0, 0, 0];
   // muso e velocità dalla derivata del percorso; la virata (bancata) dal giro della rotta: φ = atan(V ω / g), come un
   // aereo vero in virata corretta, più il rollio scritto nel copione (tonneau, rovesciamenti)
@@ -239,7 +239,10 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     const k = (at.d.vita ?? inq.d.vita ?? 1);
     if (!k) { at.pr[0] = at.p[0]; at.pr[1] = at.p[1]; at.pr[2] = at.p[2]; at.Fr[0] = at.F[0]; at.Fr[1] = at.F[1]; at.Fr[2] = at.F[2]; at.bancoR = at.banco; return; }
     const s = at.seme;
-    const v = vitaPosa(tt, s, 1, VP), rol = v.rol * GRADI * k, bec = v.bec * GRADI * k, imb = v.imb * GRADI * k, su = v.su * k, lato = v.lato * k;
+    const rol = (VITA.rollio * onde2(tt, 0.42, s) + VITA.turbo * onde2(tt, 1.6, s + 1.3)) * GRADI * k;
+    const bec = VITA.beccheggio * onde2(tt, 0.36, s + 2.6) * GRADI * k;
+    const imb = VITA.imbardata * onde2(tt, 0.31, s + 3.9) * GRADI * k;
+    const su = VITA.su * onde2(tt, 0.27, s + 5.2) * k, lato = VITA.lato * onde2(tt, 0.23, s + 6.5) * k;
     vF.set(at.F[0], at.F[1], at.F[2]);
     vR.crossVectors(vF, SU); if (vR.lengthSq() < 1e-6) vR.set(1, 0, 0); vR.normalize();
     vU.crossVectors(vR, vF);
@@ -409,7 +412,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     switch (e.fai) {
       case 'spara': {
         // il proprio aereo spara per `durata` secondi: colpi veri disegnati dalle bocche (scena.js), lampi alle canne
-        processi.push({ tipo: 'spara', fino: e.t + e.durata, ogni: e.ogni || 0.07, conta: 0, verso: e.verso, mira: e.mira });
+        processi.push({ tipo: 'spara', fino: e.t + e.durata, ogni: e.ogni || 1 / 22, conta: 0, verso: e.verso, mira: e.mira });
         break;
       }
       case 'raffica': {
@@ -509,7 +512,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
       case 'spara': {
         // le .50 del proprio aereo: dalla cabina addosso a chi ascolta, da fuori dove sta l'aereo
         const h = inq.eroe;
-        fonica.evento('spara', { T, durata: e.durata, ogni: e.ogni || 0.07, forza: e.forza, ...(vista.cabina || !h ? {} : xyz(h.pr)) });
+        fonica.evento('spara', { T, durata: e.durata, forza: e.forza, ...(vista.cabina || !h ? {} : xyz(h.pr)) });
         break;
       }
       case 'raffica': { const c = inq.attori[e.chi]; if (c) fonica.evento('raffica', { T, durata: e.durata, ruolo: c.d.ruolo, ...xyz(c.pr) }); break; }
@@ -791,23 +794,8 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     set.pilota = null;
     for (const at of inq.lista) {
       const o = at.d.pilota ? at.d.pilota(tau, A) : null;
-      at.ogg.pilota = !o ? null : { ...(Array.isArray(o.guarda) ? { verso: o.guarda } : o.guarda ? { guarda: inq.attori[o.guarda].ogg } : {}), gesto: o.gesto ? { nome: o.gesto[0], u: o.gesto[1] } : null, parla: !!o.parla };
+      at.ogg.pilota = !o ? null : { ...(Array.isArray(o.guarda) ? { verso: o.guarda } : o.guarda ? { guarda: inq.attori[o.guarda].ogg } : {}), gesto: o.gesto ? { nome: o.gesto[0], u: o.gesto[1] } : null };
       if (at === inq.eroe) set.pilota = at.ogg.pilota;
-    }
-    // (16/12) le comparse del filmato (grafica/comparse.js): inq.d.comparse(tau, A) torna [{ a, s, h, verso: [avanti, destra], moto, fase, colore, scala, suolo }]
-    // nel riferimento dell'inquadratura; qui diventano posizioni e direzioni nel mondo
-    if (scena.comparse) {
-      if (inq.d.comparse) {
-        const o = inq.rif(tau, oTmp), lista = [];
-        for (const c of inq.d.comparse(tau, A)) {
-          if (!c) continue;
-          aMondo(o, c.a, c.s, c.h || 0, pS);
-          if (c.suolo) pS[1] = quotaSolida(set.terreno, pS[0], pS[2]) + (c.h || 0);
-          const vx = o.dx * c.verso[0] + o.sx * c.verso[1], vz = o.dz * c.verso[0] + o.sz * c.verso[1];
-          lista.push({ x: pS[0], y: pS[1], z: pS[2], ry: Math.atan2(-vx, -vz), moto: c.moto, fase: c.fase, colore: c.colore, scala: c.scala, bandiera: c.bandiera });
-        }
-        scena.comparse(lista); comparseOn = true;
-      } else if (comparseOn) { scena.comparse(null); comparseOn = false; }
     }
     // negli elenchi della battaglia solo chi è presente (chi esce di scena sparisce, chi rientra torna: vedi presenza)
     set.zeri.length = 0; set.stormo.length = 0;

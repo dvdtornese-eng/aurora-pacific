@@ -77,27 +77,11 @@ export function creaOlio(tela) {
   const W = 320, H = 180;
   tela.width = W; tela.height = H;
   const g = tela.getContext('2d');
-  let macchie = [], crepe = [], sporco = false, ultima = 0, colpiVisti = 0;
+  let macchie = [], sporco = false, ultima = 0;
   const quante = salute => (salute >= 72 ? 0 : Math.min(10, 1 + Math.floor((72 - salute) / 7)));
   function disegna(tempo) {
     g.clearRect(0, 0, W, H);
     let cresce = false;
-    // le crepe del vetro: una stella di raggi sottili con una scheggiatura bianca al centro (una per colpo preso)
-    for (const c of crepe) {
-      const e = lim((tempo - c.nato) / 0.25, 0, 1);
-      if (e < 1) cresce = true;
-      g.lineCap = 'round';
-      for (const r of c.raggi) {
-        const l = r.l * e;
-        g.strokeStyle = 'rgba(235,245,250,0.55)'; g.lineWidth = 1.1;
-        g.beginPath(); g.moveTo(c.x, c.y); g.lineTo(c.x + Math.cos(r.a) * l * 0.5 + r.k, c.y + Math.sin(r.a) * l * 0.5); g.lineTo(c.x + Math.cos(r.a + r.s) * l, c.y + Math.sin(r.a + r.s) * l); g.stroke();
-        g.strokeStyle = 'rgba(20,30,34,0.35)'; g.lineWidth = 0.6;
-        g.beginPath(); g.moveTo(c.x + 0.8, c.y + 0.8); g.lineTo(c.x + Math.cos(r.a + r.s) * l + 0.8, c.y + Math.sin(r.a + r.s) * l + 0.8); g.stroke();
-      }
-      // un cerchio spezzato intorno al punto d'urto
-      g.strokeStyle = 'rgba(235,245,250,0.4)'; g.lineWidth = 0.9; g.beginPath(); g.arc(c.x, c.y, c.r0 * e, 0.3, 4.4); g.stroke();
-      g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(c.x, c.y, 1.6, 0, 6.2832); g.fill();
-    }
     for (const m of macchie) {
       const e = lim((tempo - m.nato) / m.durata, 0, 1), k = 1 - (1 - e) * (1 - e);   // si allarga piano, poi si ferma
       if (e < 1) cresce = true;
@@ -119,21 +103,9 @@ export function creaOlio(tela) {
     sporco = cresce;
   }
   // salute 0-100; visibileInCabina: con quanta forza si vede (1 in cabina, meno con la lente della camera)
-  // colpi: quanti colpi ha preso l'aereo (s.colpiPresi); a ogni colpo nuovo una crepa e, se la salute è bassa, una spruzzata d'olio
-  function aggiorna(salute, tempo, forza, colpi = 0) {
+  function aggiorna(salute, tempo, forza) {
     const n = quante(salute);
-    if (colpi < colpiVisti || salute >= 96) { if (crepe.length) { crepe = []; sporco = true; } }
-    while (colpiVisti < colpi) {
-      colpiVisti++;
-      if (crepe.length >= 6) crepe.shift();
-      const x = W * (0.3 + Math.random() * 0.42), y = H * (0.12 + Math.random() * 0.45), nr = 5 + Math.floor(Math.random() * 4);
-      const raggi = []; for (let k = 0; k < nr; k++) raggi.push({ a: k / nr * 6.2832 + Math.random() * 0.5, l: H * (0.1 + Math.random() * 0.22), s: (Math.random() - 0.5) * 0.5, k: (Math.random() - 0.5) * 6 });
-      crepe.push({ x, y, nato: tempo, raggi, r0: H * (0.03 + Math.random() * 0.03) });
-      sporco = true;
-      if (salute < 85 && macchie.length < 12) macchie.push({ x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 20, r: H * (0.04 + Math.random() * 0.05), nato: tempo, durata: 0.5 + Math.random() * 1.2, dx: (Math.random() - 0.5) * 40, dy: 8 + Math.random() * 22, curva: Math.random() - 0.5 });
-    }
-    if (colpi < colpiVisti) colpiVisti = colpi;
-    if (n === 0 && macchie.length) { macchie = []; sporco = true; }
+    if (n === 0 && macchie.length) { macchie = []; g.clearRect(0, 0, W, H); sporco = false; }
     while (macchie.length < n) {
       // dentro la parte di vetro che si vede (la cornice del tettuccio copre i lati e il fondo); la colata va verso l'alto e al lato più vicino
       const x = W * (0.3 + Math.random() * 0.42), y = H * (0.12 + Math.random() * 0.45);
@@ -143,7 +115,7 @@ export function creaOlio(tela) {
       sporco = true;
     }
     if (sporco && tempo - ultima > 0.05) { disegna(tempo); ultima = tempo; }
-    const o = macchie.length || crepe.length ? forza : 0;
+    const o = macchie.length ? forza : 0;
     if (+tela.style.opacity !== o) tela.style.opacity = o;
   }
   return { aggiorna };

@@ -3,7 +3,7 @@
 // Modello: prova-hangar-browser.mjs (sito finto con l'accesso fatto). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const MISS = process.env.MISSIONE || 'convoy';
@@ -69,12 +69,6 @@ for (const [nome, W, H, tocco] of FORMATI) {
   const p = await apri(W, H, tocco);
   await p.waitForTimeout(1500);
   await foto(p, nome, '1-menu');
-  // la schermata titolo: l'aereo che passa sopra il menu (classe messa a mano, come fa apertura.js all'uscita)
-  await p.waitForFunction(() => !document.body.classList.contains('ap-carica') && !document.body.classList.contains('apertura'), null, { timeout: 90000 }).catch(() => {});
-  await p.evaluate(() => document.body.classList.add('titolo-passa')); await p.waitForTimeout(150);
-  await p.evaluate(() => document.getAnimations().filter(a => /passa|lampo/.test(a.animationName || '')).forEach(a => { a.pause(); a.currentTime = 1900; }));   // fermo a 1,9 s: la foto non dipende dalla velocità della macchina
-  await foto(p, nome, '1b-titolo');
-  await p.evaluate(() => document.body.classList.remove('titolo-passa'));
   await p.evaluate(() => window.__volo.menu.apriGarage({ tipo: 'menu' })); await p.waitForTimeout(2500);
   await foto(p, nome, '2-hangar');
   await p.click('#g-carico'); await p.waitForTimeout(700);
@@ -100,14 +94,10 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.waitForTimeout(3200);
   await foto(p, nome, '6-epilogo');
   await p.waitForFunction(() => !window.__volo.epilogo() && document.getElementById('foglio').dataset.pagina === 'debriefing' && !document.getElementById('foglio').hidden, null, { timeout: 60000 }).catch(() => { errori++; });
-  await p.waitForTimeout(+process.env.ATTESA_DEBRIEF || 5000);
+  await p.waitForTimeout(5000);
   await foto(p, nome, '7-debriefing');
   await p.evaluate(() => window.__volo.menu.apri('opzioni')); await p.waitForTimeout(700);
   await foto(p, nome, '9-opzioni');
-  for (const [sch, et] of [['video', '9b-grafica'], ['comandi', '9c-comandi'], ['lingua', '9d-lingua'], ['audio', '9e-audio']]) {
-    await p.evaluate(sch => document.querySelector(`#linguette [data-scheda="${sch}"]`)?.click(), sch); await p.waitForTimeout(500);
-    await foto(p, nome, et);
-  }
   await p.context().close();
 }
 await b.close(); srv.close();

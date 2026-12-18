@@ -9,7 +9,6 @@ import { creaAudioGioco, COMPRESSORE, LIMITATORE, dinamica } from '../../src/aud
 import { nuovaPartita, passo, TASTO } from '../../src/sim/volo.js';
 import { AEREI } from '../../src/sim/aerei-dati.js';
 import { PISTA } from '../../src/sim/pista.js';
-import { PORTAEREI } from '../../src/sim/mondo.js';
 import { atan2, cos, sen, clamp } from '../../src/sim/numeri.js';
 
 const SR = 48000, Q = 128, HZ = 60, DURATA = 52;
@@ -47,7 +46,7 @@ function creaVolo() {
     const t = s.passo / HZ;
     for (const e of s.eventi) if (/atterr|ritocco|decollo|carrello|riarm|cavo|catapulta|bolter|lso/.test(e)) w.eventi.push([+t.toFixed(2), e, +s.vel.toFixed(1), +(s.toccoDiscesa || 0).toFixed(2)]);
     if (w.fase === 'avvicina' && s.rulla) w.fase = 'corsa';
-    if (w.fase === 'corsa' && s.vel < 0.5) { w.fase = 'fermo'; w.fermoDa = t; w.eventi.push([+t.toFixed(2), 'fermo', 0, 0, +s.pos[1].toFixed(1), +(s.pos[0] - PORTAEREI.x).toFixed(0), +(s.pos[2] - PORTAEREI.z).toFixed(0), PORTAEREI.quota]); }
+    if (w.fase === 'corsa' && s.vel < 0.5) { w.fase = 'fermo'; w.fermoDa = t; w.eventi.push([+t.toFixed(2), 'fermo', 0, 0]); }
     if (w.fase === 'fermo' && t - w.fermoDa > 6.5) w.fase = 'decolla';
   };
   // la partita come la vede l'audio: solo l'aereo del giocatore (niente nemici, niente lampi, eventi della pista)
@@ -55,7 +54,7 @@ function creaVolo() {
   w.vistaAudio = () => ({
     passo: s.passo, pos: s.pos, dir: s.dir, vel: s.vel, aereo: s.aereo, rulla: s.rulla, hR: s.hR, toccoDiscesa: s.toccoDiscesa, suolo: s.suolo,
     zeri: [], stormo: [], navi: [], mezzi: [], colpiNemici: [], lampi: [], terreno: s.terreno,
-    eventi: s.eventi.filter(e => /atterr|ritocco|decollo|cavo|cata|bolter|lso/.test(e)),
+    eventi: s.eventi.filter(e => /atterr|ritocco|decollo|cavo|catapulta|bolter|lso/.test(e)),
   });
   // la camera di dietro: 12 m dietro e 3 sopra, guarda avanti
   const el = new Float32Array(16);

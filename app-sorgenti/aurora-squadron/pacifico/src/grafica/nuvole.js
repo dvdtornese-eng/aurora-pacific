@@ -24,7 +24,7 @@
 // Le tre famiglie restano quelle di prima (grandi lontani, piccole in mezzo alla battaglia, «in mezzo» solo nel
 // difficile col tempo che cambia): le nuvole «in mezzo» non sfumano più, nascono piccole e crescono.
 import * as THREE from 'three';
-import { nuovoLoader } from './gltf.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { glslAria } from './atmosfera.js';
 import { rng } from '../sim/numeri.js';
 
@@ -40,7 +40,7 @@ export function caricaNuvole() {
       try {
         const r = await fetch(URL_NUVOLE, { credentials: 'same-origin' });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const gltf = await nuovoLoader().parseAsync(await r.arrayBuffer(), '');
+        const gltf = await new GLTFLoader().parseAsync(await r.arrayBuffer(), '');
         const maglie = {};
         gltf.scene.traverse(o => { if (o.isMesh) maglie[o.name] = o; });
         const forme = [];
@@ -138,7 +138,7 @@ const VERTEX = `
     gl_Position = projectionMatrix * mv;
   }`;
 const FRAGMENT = `
-  uniform vec3 chiaro, ombra, soleDir; uniform vec4 lampi;   // lampi: dove è caduto il fulmine (x, y, z) e quanto è acceso (0..1)
+  uniform vec3 chiaro, ombra, soleDir;
   uniform highp sampler3D rumore;
   varying vec3 vN, vW, vP, vFoschia, vFoschiaCol; varying float vOcc, vAlt, vVicino, vTinta, vTondo, vPiccola;
   void main() {
@@ -177,12 +177,6 @@ const FRAGMENT = `
     float rada = 1.0 - smoothstep(0.0, 0.75, nv), verso = pow(max(dot(-V, soleDir), 0.0), 6.0);
     c = mix(c, chiaro, rada * 0.35) + chiaro * rada * rada * verso * 0.85;
     c *= vTinta;
-    // (16/12) il fulmine dentro le nuvole: la luce la attraversa e le accende dall'interno, di più nel corpo pieno e vicino
-    // al punto dove è caduto (a 2-3 km si spegne), blu-bianca
-    if (lampi.w > 0.01) {
-      float dl = distance(vW, lampi.xyz), dentroN = smoothstep(0.1, 0.8, nv);
-      c = mix(c, vec3(0.78, 0.86, 1.0), clamp(lampi.w * exp(-dl / 2600.0) * (0.5 + 0.5 * dentroN) * 1.9, 0.0, 0.97));
-    }
     // sotto il bianco, come il cielo: nell'immagine a colori estesi solo il disco del sole supera 1, ed è così che i
     // riflessi della lente (grafica/lente.js) sanno se il sole è coperto. Un bordo in controluce sopra 1 li lascerebbe
     // accesi dietro la nuvola (e farebbe alone col bagliore)
@@ -198,7 +192,7 @@ export function creaNuvoleVere(forme, { comuni, soleDir, centro, q }) {
   const nebbia = `uniform vec3 nebbiaCol; uniform float nebbiaDens;\n${glslAria('nebbiaCol', 'nebbiaDens')}`;
   const vs = VERTEX.replace('__NEBBIA__', nebbia);
   // chiaro e ombra sono gli stessi oggetti in tutti i materiali: il meteo ne aggiorna uno e cambiano tutti
-  const colori = { chiaro: { value: new THREE.Color('#ffffff') }, ombra: { value: new THREE.Color('#9eabb7') }, lampi: { value: new THREE.Vector4(0, 700, 0, 0) } };
+  const colori = { chiaro: { value: new THREE.Color('#ffffff') }, ombra: { value: new THREE.Color('#9eabb7') } };
   const rumore = { value: creaRumore() };
   const materiale = (defines, extra) => new THREE.ShaderMaterial({
     uniforms: { ...comuni, soleDir: { value: soleDir }, ...colori, rumore }, vertexShader: vs, fragmentShader: FRAGMENT,
@@ -349,6 +343,5 @@ export function creaNuvoleVere(forme, { comuni, soleDir, centro, q }) {
     risparmia(n) { risparmio = Math.max(0, Math.min(3, n | 0)); },
     // per le prove: quante nuvole e triangoli per forma
     conta: () => maglie.map(m => m.map(coppia => coppia[0].count)),
-    lista: () => nuvole.filter(attiva).map(c => ({ famiglia: c.famiglia, x: c.x, y: c.y, z: c.z, largo: c.largo, alto: c.alto })),   // per le prove
   };
 }

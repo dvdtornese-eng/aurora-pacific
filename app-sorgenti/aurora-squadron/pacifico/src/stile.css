@@ -31,7 +31,7 @@ body.in-volo.attesa #clicca, body.in-volo.attesa .tondo{cursor:pointer}
 
 /* HUD */
 /* il bianco di quando si attraversa una nuvola */
-#nube{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#cfd5db 0%,#b4bdc6 70%,#9aa5b0 100%);opacity:0}
+#nube{position:fixed;inset:0;pointer-events:none;background:#eef1f3;opacity:0}
 /* gocce sul vetro senza post-produzione (qualità bassa: le disegna grafica/meteo.js, in cabina e fuori) e il bagliore
    dei fulmini */
 #gocce{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
@@ -130,9 +130,6 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 .tasto.carrello.giu{background:rgba(150,225,130,.5)}
 /* gregari (B2): il pulsante dice l'ordine in corso (COVER, ATTACK, FORM UP) e a ogni tocco passa al prossimo; solo se ci sono gregari in volo.
    Sopra EVADE, a sinistra di LOOK BACK; colore per ordine (azzurro copri, rosso attacca, verde in formazione) */
-/* (16/12, collaudo) BAIL OUT sta sopra la colonna delle armi (telefono in piedi) o a sinistra della loro fila (in orizzontale): prima copriva la radio e i pulsanti di grappolo e razzi */
-.tasto.salta{right:0;bottom:418px;width:70px;height:46px;font-size:10px;line-height:1.1;letter-spacing:.05em;white-space:normal;color:#fff;background:rgba(190,40,30,.72);border-color:rgba(255,120,100,.95);animation:salta-lampeggia 0.7s ease-in-out infinite alternate}
-@keyframes salta-lampeggia{from{box-shadow:0 0 0 rgba(255,80,60,0)}to{box-shadow:0 0 14px rgba(255,80,60,.9)}}
 .tasto.ordini{right:84px;bottom:196px;width:62px;height:46px;font-size:9px;line-height:1.1;letter-spacing:.04em;white-space:normal;border-color:rgba(120,200,255,.75)}
 .tasto.ordini[data-ordine="1"]{border-color:rgba(255,110,90,.85)}
 .tasto.ordini[data-ordine="2"]{border-color:rgba(150,225,130,.8)}
@@ -146,8 +143,6 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 .tasto.arma{width:46px;height:46px;font-size:7.5px;line-height:1.15;letter-spacing:.02em;border-color:rgba(255,181,61,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .tasto.arma b{font-size:15px;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
 .tasto.arma[hidden]{display:none}
-.tasto.arma[data-lancio=ok]{border-color:#5ee87a;color:#5ee87a}
-.tasto.arma[data-lancio=no]{border-color:#ff3b30;color:#ff3b30}
 .tasto.arma:disabled{opacity:.35;border-color:rgba(242,230,200,.3)}
 .tasto.bomba{right:0;bottom:262px}
 .tasto.grappolo{right:0;bottom:314px}
@@ -156,24 +151,17 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
   .tasto.bomba{right:0;bottom:268px}
   .tasto.grappolo{right:52px;bottom:268px}
   .tasto.razzi{right:104px;bottom:268px}
-  .tasto.salta{right:162px;bottom:268px}
 }
 /* il carico nell'HUD: tre contatori piccoli (B bombe, C grappolo, R razzi); in grigio a 0 */
-#carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 4px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
+#carico{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 48px);display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:700;color:var(--hud)}
 #carico[hidden]{display:none}
 #carico span{font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carico i{font-style:normal;font-variant-numeric:tabular-nums}
 #carico i.zero{color:var(--spento)}
-/* (17/12, QA) telefono in piedi: il carico e il carburante scendono sotto la scritta GUNS (prima la coprivano) */
-@media (orientation:portrait) and (max-width:500px){
-  #carico{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 34px)}
-  #carburante{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 54px)}
-  #carburante.solo{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 34px)}
-}
 /* (regole 35) carburante e servizio a terra: sotto il carico (o al suo posto se non c'è) */
-#carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 24px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
+#carburante{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 68px);display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--spento)}
 #carburante[hidden]{display:none}
-#carburante.solo{top:calc(var(--sx-fondo,max(10px,env(safe-area-inset-top)) + 44px) + 4px)}
+#carburante.solo{top:calc(max(10px,env(safe-area-inset-top)) + 48px)}
 #carburante .barra{display:block;width:64px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
 #carburante .barra i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(var(--v,1));background:var(--hud)}
 #carburante.riserva{color:#ffb340}#carburante.riserva .barra i{background:#ffb340}
@@ -930,7 +918,7 @@ body.epilogo #hud,body.epilogo #pulsanti,body.epilogo #stick{opacity:0;transitio
   .radar .punto{font-size:max(9px,calc(var(--u) * .62))}
   .versione{left:max(calc(var(--u) * 2.4),env(safe-area-inset-left))}
 }
-#ruota{position:fixed;left:50%;top:max(150px,calc(env(safe-area-inset-top) + 142px));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
+#ruota{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
   border-radius:20px;padding:8px 14px;font-size:12px;pointer-events:none;white-space:nowrap}
 
 /* ---- (15/12, N6 del piano; prima 12/12 W2 e 6/12 pom.) l'aereo con cui parte FLY, sopra il via, in ogni modalità: una
@@ -1324,7 +1312,6 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 .fm-nome.rosso{fill:#ff8a7a}
 .fm-rotta-ombra{fill:none;stroke:rgba(239,230,205,.18);stroke-width:1.4;stroke-dasharray:2 3}
 .fm-rotta{fill:none;stroke:#f2d68a;stroke-width:1.8;stroke-linecap:round}
-.fm-freccia{fill:#f2d68a}
 .fm-aereo path{fill:#f2d68a;stroke:#12344d;stroke-width:.5}
 .fm-onda{fill:none;stroke:#ff6a58;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:fm-onda 1.6s ease-out infinite}
 .fm-punto{fill:#ff6a58}
@@ -1339,7 +1326,7 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 @media (prefers-reduced-motion:reduce){.fl-mappa,#filmato .ep-banda{transition-duration:.01s}.fm-onda{animation:none}}
 /* (16/12) la classifica locale della SOPRAVVIVENZA (menu.js: foglio SURVIVAL, libretto, debriefing) */
 .surv-top{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:4px}
-.surv-top li{display:grid;grid-template-columns:2em auto 1fr auto;align-items:baseline;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(255,255,255,.04)}
+.surv-top li{display:grid;grid-template-columns:2em 1fr auto;align-items:baseline;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(255,255,255,.04)}
 .surv-top li b{opacity:.65;font-variant-numeric:tabular-nums}
 .surv-top li span{font-weight:700;font-variant-numeric:tabular-nums}
 .surv-top li small{opacity:.7}
@@ -1355,8 +1342,7 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 /* ---- (16/12) la modalità foto (foto.js) ---- */
 #foto-velo{position:fixed;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
 #foto-grana{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;image-rendering:pixelated;opacity:.06;mix-blend-mode:overlay}
-#foto-dof{position:fixed;inset:0;z-index:11;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-mask-image:radial-gradient(ellipse at center,transparent 28%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 28%,#000 78%)}
-#foto-dof[hidden],#foto-velo[hidden],#foto-grana[hidden],#foto-barra[hidden]{display:none}
+#foto-velo[hidden],#foto-grana[hidden],#foto-barra[hidden]{display:none}
 #foto-barra{width:max-content;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:17;display:grid;gap:6px;justify-items:center;max-width:calc(100vw - 16px)}
 #foto-avviso{margin:0;font:600 10px var(--testo);letter-spacing:.2em;color:rgba(239,230,205,.85);text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:center}
 #foto-barra .foto-riga{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 8px;border-radius:18px;background:rgba(8,12,14,.62);border:1px solid rgba(239,230,205,.25)}
@@ -1371,53 +1357,3 @@ body.taglio #taglio{opacity:1}
 #rp-momento[hidden]{display:none}
 #replay-barra{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);border-radius:18px}
 #replay-barra button,#rp-momento{white-space:nowrap}
-
-.surv-top li cite{font-style:normal;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:600px){.surv-top li{grid-template-columns:2em auto 1fr;}.surv-top li small{grid-column:2 / -1}}
-/* ---- (16/12) il cinegiornale di fine operazione (cinegiornale.js): bianco e nero, titoli anni '40 ---- */
-body.cinegiornale #mondo{filter:grayscale(1) contrast(1.4) brightness(.95) sepia(.08)}
-body.cinegiornale #replay-barra,body.cinegiornale #foto-entra{display:none!important}
-body.cinegiornale #hud,body.cinegiornale #pulsanti,body.cinegiornale #stick,body.cinegiornale #radio,body.cinegiornale #riga-zeri,body.cinegiornale #killcam{visibility:hidden!important}
-#cinegiornale{position:fixed;inset:0;z-index:18;pointer-events:auto;font-family:Georgia,"Times New Roman",serif}
-#cinegiornale[hidden]{display:none}
-#cg-grana{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.09;mix-blend-mode:overlay;pointer-events:none}
-#cg-velo{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7) 100%);animation:cg-tremola .22s steps(2) infinite}
-@keyframes cg-tremola{0%{opacity:1}50%{opacity:.86}100%{opacity:.97}}
-#cg-marca{position:absolute;left:14px;top:max(10px,env(safe-area-inset-top));margin:0;font:700 12px Georgia,serif;letter-spacing:.3em;color:rgba(255,255,255,.8);text-shadow:0 1px 3px #000}
-#cg-scheda{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0b0b;color:#eee;text-align:center;padding:0 24px}
-#cg-scheda[hidden]{display:none}
-#cg-scheda i{display:block;width:min(70vw,420px);height:6px;border-top:2px solid #ddd;border-bottom:1px solid #ddd}
-#cg-scheda p{margin:0;font:italic 600 clamp(12px,2.4vw,18px) Georgia,serif;letter-spacing:.32em;text-transform:uppercase;color:#ccc}
-#cg-scheda h2{margin:0;font:900 clamp(26px,7vw,64px) Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f2f2;text-shadow:3px 3px 0 #444}
-#cg-scheda.entra{animation:cg-entra .5s ease-out both}
-@keyframes cg-entra{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
-#cg-voce{position:absolute;left:50%;bottom:max(46px,calc(8vh + 10px));transform:translateX(-50%);margin:0;max-width:min(88vw,760px);padding:8px 16px;font:italic 600 clamp(13px,2.6vw,20px) Georgia,serif;color:#fff;text-align:center;background:rgba(0,0,0,.55);border-top:1px solid #aaa;border-bottom:1px solid #aaa;pointer-events:none}
-#cg-voce[hidden]{display:none}
-#cinegiornale .fl-salta{position:absolute;top:auto;right:14px;bottom:max(12px,env(safe-area-inset-bottom))}
-
-/* ---- (16/12) i consigli del primo volo (consigli.js): una riga sotto gli strumenti in alto, non blocca i tocchi ---- */
-#consiglio{position:fixed;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px));transform:translateX(-50%);z-index:9;margin:0;max-width:min(86vw,520px);padding:8px 16px;border-radius:999px;background:rgba(8,12,14,.72);border:1px solid rgba(255,190,60,.7);color:#fff;font:700 13px var(--testo);letter-spacing:.12em;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
-#consiglio[hidden]{display:none}
-#consiglio.entra{animation:consiglio-entra .35s ease-out both}
-@keyframes consiglio-entra{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
-@media (orientation:portrait){#consiglio{bottom:auto;top:max(86px,calc(env(safe-area-inset-top) + 78px));max-width:min(84vw,360px)}}
-
-/* (16/12) SKIP del trailer d'apertura: un pulsante vero e subito visibile, anche su telefono */
-.ap-salta{animation:none!important;padding:9px 16px!important;border:1px solid rgba(244,239,226,.55)!important;border-radius:999px;background:rgba(0,0,0,.5)!important;color:#fff!important;letter-spacing:.24em}
-
-/* (SURVIVAL, regole 89) i pulsanti delle armi durante la scelta del potenziamento: in evidenza */
-.tasto.arma.scelta{border-color:#ffd24a;color:#ffd24a;animation:lampeggia 1s steps(2) infinite}
-@keyframes lampeggia{50%{opacity:.55}}
-
-.surv-teatro{display:flex;gap:10px;align-items:center;margin:8px 0;font:600 12px var(--testo);letter-spacing:.08em}
-
-/* (SURVIVAL, regole 91) l'etichetta sopra la corazzata del boss o il ricognitore */
-#marca-obiettivo{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font:700 12px/1 var(--testo);letter-spacing:.12em;color:#ffd24a;background:rgba(10,18,22,.6);border:1px solid #ffd24a;border-radius:3px;padding:4px 8px;white-space:nowrap;z-index:5}
-#marca-obiettivo::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-4px;border:4px solid transparent;border-top-color:#ffd24a;border-bottom:0}
-
-/* (17/12) rientro alla base: quando sono finite le munizioni o il carburante e il giocatore non sa come ripartire, un cartello fisso
-   in alto dice che cosa è successo, dove andare (la freccia verde) e che cosa fare (atterrare sulla pista: riarmo e pieno automatici) */
-#rtb{position:absolute;left:50%;top:29%;transform:translateX(-50%);pointer-events:none;z-index:6;text-align:center;font:700 12px/1.25 var(--testo);letter-spacing:.12em;color:#e8f2ec;background:rgba(10,24,16,.72);border:1px solid #6fe39a;border-radius:4px;padding:6px 14px;max-width:80vw}
-#rtb b{display:block;font-size:15px;color:#ff6b57;letter-spacing:.16em}
-#rtb.riserva b{color:#ffd24a}
-#rtb span{display:block;color:#bff0cf}

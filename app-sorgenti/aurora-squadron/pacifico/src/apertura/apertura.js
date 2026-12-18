@@ -26,7 +26,7 @@
 
 import { creaRegia } from './regia.js';
 import { creaFonica } from './fonica.js';
-import { TRAILER, MENU, CARICAMENTO, ORA, MUSICA_TRAILER, DURATA, INIZIO_CORTO, ARCO_MUSICA, ARCO_MIX } from './copione.js';
+import { TRAILER, MENU, CARICAMENTO, ORA, MUSICA_TRAILER, DURATA, ARCO_MUSICA, ARCO_MIX } from './copione.js';
 import { decodifica } from '../suoni.js';
 import { CABINA } from '../grafica/cabine.js';
 import { creaStrumenti } from './strumenti.js';
@@ -44,10 +44,7 @@ const $ = id => document.getElementById(id);
 
 // l'apertura si vedrà? ?intro=0 mai, ?intro=1 e ?intro=prova sempre; altrimenti sì, tranne a chi chiede al sistema meno
 // movimento. main.js lo chiede prima di creare la scena: il trailer si gira col P-51D (la formazione è di P-51D)
-// (16/12) ?test=1 per le prove nel browser: niente trailer, niente offerta della scuola di volo, niente filmati d'operazione (main.js)
-export const provaSnella = () => new URLSearchParams(location.search).get('test') === '1';
 export function introVoluta() {
-  if (provaSnella()) return false;
   const scelta = new URLSearchParams(location.search).get('intro');
   if (scelta === 'prova' || scelta === '1') return true;
   if (scelta === '0') return false;
@@ -68,11 +65,10 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
 
   const corpo = document.body, el = $('apertura'), marchio = document.querySelector('.marchio'), fermo = $('ap-fermo');
   const dida = $('ap-dida'), salta = $('ap-salta'), muto = $('ap-muto'), mutoTesto = muto.querySelector('span'), lampo = el.querySelector('.ap-lampo');
-  const AEREO_TRAILER = 'f6f';   // (17/12, Davide: «non voglio più P-51D, voglio quelli blu delle portaerei») il trailer vola col Corsair blu della Navy
   const cab = $('ap-cabina'), cabImg = cab.querySelector('img'), reticolo = cab.querySelector('i');
   const raggi = $('ap-raggi'), fuoco = $('ap-fuoco');
   const strumenti = creaStrumenti(cab);   // (16/12) le lancette vive sopra la foto della cabina (strumenti.js)
-  cabImg.src = CABINA.url[AEREO_TRAILER];    // la cabina dell'aereo del trailer (17/12: l'Hellcat; strumenti vivi solo se è il P-51D): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
+  cabImg.src = CABINA.url.p51;    // la cabina del P-51D (id 'p51' dal 12/12, W1): si carica col resto (150 kB), si vede solo nelle inquadrature dalla cabina
 
   const fonica = creaFonica({ suoni, prova, arco: ARCO_MUSICA, dinamica: ARCO_MIX });
   if (vuole) fonica.carica();
@@ -85,14 +81,10 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     menu: creaRegia({ scena, suoni, fonica, copione: MENU }),
   };
   let fase = 'carica', regia = regie.carica, t = 0, inizioFase = performance.now();
-  let suSalto = null;   // (16/12) main.js: chi salta durante il caricamento va al menu appena c'è il necessario, senza il trailer
   let musica = null, musicaPronta = !vuole, cattura = false, ingoiaFino = 0, saltaSubito = false;
   let padPrima = false, sfuma = null, logoCentro = '', disegnati = 0, dtUsato = 0, suonoVisto = 0, cabChiave = '';
   let attesa = null;   // il via del trailer che aspetta (vedi avviaTrailer)
-  // (17/12) il trailer e il caricamento girano SEMPRE con il P-51D e gli Zero: chi ha in carriera un aereo giapponese vedeva i nemici
-  // vestiti da americani (lato.js) contro il proprio gruppo di P-51: «aerei americani che sparano ad altri americani»
-  const partitaTrailer = () => Object.create(partita(), { aereo: { value: AEREO_TRAILER } });
-  regia.avvia(partitaTrailer());
+  regia.avvia(partita());
 
   // la musica del trailer si decodifica subito (si può anche prima del primo tocco): conta nel caricamento
   function caricaMusica() {
@@ -143,12 +135,12 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     if (fase !== 'carica') return;
     progresso(1, 'READY');
     if (!vuole || !trailer || !musicaPronta || saltaSubito) { uscita(SFUMA_FINE, true); return; }
-    avviaTrailer(false);   // (17/12) all'avvio il trailer INTERO (36 s, come prima): la versione corta di 12 s era entrata per errore col commit «Comparse» e Davide l'ha vista «tagliata»
+    avviaTrailer();
   }
 
   // ---------------------------------------------------------------- il trailer
 
-  function avviaTrailer(corto = false) {
+  function avviaTrailer() {
     fase = 'trailer'; inizioFase = performance.now();
     corpo.classList.remove('ap-carica', 'ap-entra', 'ap-titolo');
     corpo.classList.add('apertura', 'ap-trailer');
@@ -159,8 +151,8 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     salta.hidden = prova;
     aereo(true);
     regia.ferma();
-    regia = regie.trailer; t = daProva || (corto && !prova ? INIZIO_CORTO : 0);   // la musica e gli effetti si agganciano da soli a un istante a metà (fonica: come allo sblocco tardivo)
-    regia.avvia(partitaTrailer());
+    regia = regie.trailer; t = daProva;
+    regia.avvia(partita());
     // (15/12) le texture e i programmi del trailer alla scheda video adesso, e la sua portaerei se sta arrivando
     // (scena.preparaTrailer): prima salivano col primo fotogramma e coi primi sguardi su isole e navi, a trailer avviato
     let pronta;
@@ -240,11 +232,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   // chiamate dopo la prima al più accorciano la sfumata già partita
   function uscita(secondi, dalCaricamento = false) {
     if (fase !== 'carica' && fase !== 'trailer' && fase !== 'uscita') return;
-    if (fase !== 'uscita') {
-      voloLogo(dalCaricamento ? 900 : 500); corpo.classList.add('ap-entra');
-      // (16/12) schermata titolo: un aereo attraversa il cielo del menu mentre il logo prende il suo posto (stile-40.css)
-      corpo.classList.add('titolo-passa'); setTimeout(() => corpo.classList.remove('titolo-passa'), 5200);
-    }
+    if (fase !== 'uscita') { voloLogo(dalCaricamento ? 900 : 500); corpo.classList.add('ap-entra'); }
     fase = 'uscita';
     salta.hidden = true; muto.hidden = true;
     chiudi(secondi);
@@ -257,7 +245,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   }
   // il gesto di saltare (Esc, SKIP, un tocco con l'audio acceso, il gamepad)
   function saltaOra() {
-    if (fase === 'carica') { saltaSubito = true; salta.hidden = true; if (suSalto) suSalto(); return; }
+    if (fase === 'carica') { saltaSubito = true; salta.hidden = true; return; }
     if (fase === 'trailer' && performance.now() - inizioFase < 350) return;   // il tocco che l'ha appena fatto partire
     if (fase === 'trailer' || fase === 'uscita') uscita(SFUMA_SALTA);
   }
@@ -367,13 +355,12 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     const x = r.left + r.width / 2, y = r.top + r.height / 2 - f * Math.tan(VISTA.cabina.giu);
     const chiave = `${x.toFixed(1)} ${y.toFixed(1)} ${k.toFixed(4)}`;
     cab.hidden = false;
-    if (AEREO_TRAILER === 'p51') strumenti.aggiorna(regia.attori().find(a => a.d.ruolo === 'eroe'), dtUsato, t);
+    strumenti.aggiorna(regia.attori().find(a => a.d.ruolo === 'eroe'), dtUsato, t);
     if (chiave === cabChiave) return;
     cabChiave = chiave;
     cabImg.style.width = `${(CABINA.largo * k).toFixed(1)}px`;
     cabImg.style.height = `${(CABINA.alto * k).toFixed(1)}px`;
     cabImg.style.transform = `translate(${(x - CABINA.cx * k).toFixed(1)}px, ${(y - CABINA.cy * k).toFixed(1)}px)`;
-    strumenti.svg.style.display = AEREO_TRAILER === 'p51' ? '' : 'none';   // le lancette sono tarate sulla foto del P-51D
     strumenti.svg.style.width = cabImg.style.width; strumenti.svg.style.height = cabImg.style.height;
     strumenti.svg.style.transform = cabImg.style.transform;
     const rr = RETICOLO * f;
@@ -494,7 +481,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
       fonica.menu(false);
       el.hidden = false;
       corpo.classList.add('apertura');
-      avviaTrailer(false);
+      avviaTrailer();
     });
   }
 
@@ -506,7 +493,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     // (10/12, giro 5) il controllo delle inquadrature (apertura/controllo.js): soggetto grande e in quadro, camera lontana
     controlla: async (o = {}) => (await import('./controllo.js')).controlla({ scena, partita: partita(), copione: TRAILER, ...o }) };
   return {
-    fotogramma, dopo, progresso, pronto, menu, compagni, rivedi, musicaArrivata, quandoSalta: f => { suSalto = f; },
+    fotogramma, dopo, progresso, pronto, menu, compagni, rivedi, musicaArrivata,
     dt: () => dtUsato,   // il passo del tempo dell'ultimo fotogramma (il finto delle prove, o il vero): fumo e scintille lo seguono
     // in apertura (caricamento, trailer, uscita): il menu non si comanda e la sua musica tace
     inCorso: () => fase === 'carica' || fase === 'trailer' || fase === 'uscita' || rivedendo,

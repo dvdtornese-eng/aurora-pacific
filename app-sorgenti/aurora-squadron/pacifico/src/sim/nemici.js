@@ -22,11 +22,7 @@
 import { clamp, sen, cos, atan2, PI, DUE_PI } from './numeri.js';
 import { quotaSolida, quotaSuolo, AREA } from './mondo.js';
 import { GIAPPONE, USA, amica } from '../squadre.js';
-import { accendiFuoco } from './emergenza.js';
-import { zeroSparaGregario } from './gregari.js';
 import { creaNavi, muoviNavi, TIPI_NAVE } from './navi.js';
-import { creaSbarco, muoviSbarco, improntaSbarco } from './sbarco.js';
-import { creaSommergibili, muoviSommergibili, improntaSommergibili } from './sommergibili.js';
 import { programma, cielo, buio, direzioneSoleVett } from './sole.js';
 
 export const STATO = { PATTUGLIA: 0, INSEGUE: 1, SCHIVA: 2, FUGGE: 3, CADE: 4 };
@@ -47,14 +43,12 @@ export const LIVELLI = [
     // di salute si ritirano, con che probabilità a ogni decisione; immelmann: probabilità del mezzo looping nella schivata; concentra: quanto le batterie
     // puntano allo stesso punto vicino all'aereo (fuoco concentrato, il punto cambia ogni 1,5 s).
     // Al livello difficile la mira corregge anche il tempo di volo (Zero e contraerea)
-    anticipo: 0.5, concentra: 0, coppia: 90, fuga: 0.3, fugaProb: 0.25, immelmann: 0,
-    abilita: [0.5, 0.1],   // (16/12) probabilità che un Zero sia novellino / veterano (il resto: pilota normale)
+    anticipo: 0.5, concentra: 0, coppia: 90, fuga: 0.2, fugaProb: 0.25, immelmann: 0,
   },
   { // difficile: attacchi più lunghi e frequenti, più precisi; si può essere abbattuti ma c'è sempre respiro
     attacco: [600, 900], calma: [1800, 3600], orbitaMax: 1200, minTra: 600, attaccanti: 3,
     dispersione: 0.05, mira: 0.975, raffica: 30, danno: 2, saluteMin: 0, grazia: 90, ricarica: 0,
-    anticipo: 1, concentra: 0.7, coppia: 220, fuga: 0.4, fugaProb: 0.5, immelmann: 0.2,
-    abilita: [0.15, 0.35],
+    anticipo: 1, concentra: 0.7, coppia: 220, fuga: 0.3, fugaProb: 0.5, immelmann: 0.2,
   },
 ];
 // (16/12) gli assi nemici (finali delle operazioni, vedi missioni-dati.js `asso`): scudo e salute doppi (lanciaOndata) e
@@ -67,18 +61,6 @@ const ASSO = { vel: 1.1, virata: 1.2, portata: 1.3, dispersione: 0.7, mira: 0.01
 // vicina. Di notte, o con il sole troppo basso, niente sole: l'attacco in coppia è quello di lato.
 // Se uno dei due è colpito chiama aiuto alla radio e l'altro attacca subito.
 const COPPIA = { sole: 1200, esca: 800, attesa: 600, avanti: 5 };
-// (16/12) l'abilità del pilota (z.abilita: 0 novellino, 1 normale, 2 veterano; chi non l'ha conta come normale). Moltiplicatori:
-// reazione = tempo prima della prima raffica; disp = dispersione; schiva = probabilità di schivare; anticipo = correzione
-// di mira; vel e virata; fuga = soglia di salute sotto cui torna alla base; imm = probabilità del mezzo looping.
-// Il novellino ogni tanto sbaglia (manda la mira di lato 2,5 s) e non cambia mai bersaglio; il veterano arriva dall'alto,
-// usa di più la verticale, cambia bersaglio (un gregario più vicino o ferito) e in svantaggio scappa in picchiata.
-const ABIL = [
-  { reazione: 1.8, disp: 2.4, schiva: 0.3, anticipo: 0.5, vel: 0.94, virata: 0.85, fuga: 1.3, imm: 0, portata: 0.9, cono: -0.004, raffica: 1.3, pausa: 1.3, cad: 1.2 },
-  { reazione: 1, disp: 1, schiva: 1, anticipo: 1, vel: 1, virata: 1, fuga: 1, imm: 1, portata: 1, cono: 0, raffica: 1, pausa: 1, cad: 1 },
-  { reazione: 0.6, disp: 0.5, schiva: 1.5, anticipo: 1, vel: 1.03, virata: 1.1, fuga: 0.9, imm: 2, portata: 1.2, cono: 0.012, raffica: 1, pausa: 0.3, mira: 0.985, cad: 0.4 },
-];
-const abil = z => ABIL[z.abilita === undefined ? 1 : z.abilita];
-const _VP = [0, 0, 0], _VV = [0, 0, 0];
 export const livello = s => LIVELLI[s.difficile ? 1 : 0];
 
 export const NEMICI = {
@@ -88,7 +70,7 @@ export const NEMICI = {
   attaccanti: 2,               // quanti Zero possono attaccare il giocatore insieme; gli altri gli girano attorno
   tregua: 900,                 // passi iniziali (15 s) in cui nessuno spara: il tempo di prendere la mano
   reazione: [80, 150],         // passi tra l'inizio di un attacco e la prima raffica (tempo di reazione del pilota)
-  velZero: 92, velDura: 105, velFuga: 118, velSchiva: 84, virataZero: 0.72,  // m/s, rad/s
+  velZero: 92, velFuga: 118, velSchiva: 84, virataZero: 0.72,  // m/s, rad/s
   saluteZero: 170, raggioZero: 8,   // 24/11: più duri (prima 100)   // il danno dei colpi del giocatore sta in POTENZIAMENTI (volo.js)
   // scudo (23/11, Davide: «prima distruggi lo scudo e poi la vita»): i colpi del giocatore lo consumano prima della
   // salute. Sopra ogni nemico la barra arancio è lo scudo, quella rossa la vita (disegnate in main.js).
@@ -209,8 +191,6 @@ export function creaNemici(s) {
   // nel dogfight i bersagli a terra restano dove sono (lontano dall'arena) ma non contano
   s.terraTotale = s.arena && !(s.mis && s.mis.def.attacco) ? 0 : s.aTerra.filter(a => !amica(a.squadra)).length + s.mezzi.filter(m => !amica(m.squadra)).length;
   creaNavi(s);
-  creaSommergibili(s);
-  creaSbarco(s);
   // fasi: si comincia con un attacco (che però conta solo dal primo contatto e dopo la tregua iniziale)
   s.fase = FASE.ATTACCO; s.faseFino = -1; s.fineAttacco = -100000; s.ingaggio = 0; s.miraZero = 0;
   s.zeri = [];
@@ -221,9 +201,9 @@ export function creaNemici(s) {
   s.colpiNemici = [];          // traccianti di Zero e contraerea
   s.granate = [];              // granate della contraerea pesante, scoppiano a tempo
   s.lampi = [];                // per la grafica: scoppi, esplosioni (non entrano nell'impronta, la grafica li consuma)
-  s.abbattuti = 0; s.distruttiTerra = 0; s.distruttiAerei = 0; s.distruttaContraerea = 0;
+  s.abbattuti = 0; s.distruttiTerra = 0; s.distruttaContraerea = 0;
   s.zeriTotali = s.ondate.reduce((a, b) => a + b, 0);
-  s.ala = [0, 0]; s.colpiPresi = 0; s.motore = 0; s.fuoco = 0; s.spegni = 0; s.salto = null;   // (16/12) danni delle ali del giocatore (ferisci)
+  s.ala = [0, 0]; s.colpiPresi = 0;   // (16/12) danni delle ali del giocatore (ferisci)
   s.salute = NEMICI.saluteGiocatore; s.colpitoAl = -1000; s.invulnerabileFino = 0; s.abbattutoVolte = 0;
 }
 
@@ -254,25 +234,12 @@ function lanciaOndata(s) {
       ox: 0, oy: 0, oz: 0, fx: dx, fy: 0, fz: dz, vel: NEMICI.velZero, bancata: 0, giro: 0, giroDa: -1000,
       stato: STATO.PATTUGLIA, timer: 0, salute: NEMICI.saluteZero, saluteMax: NEMICI.saluteZero, scudo: NEMICI.scudoZero, scudoMax: NEMICI.scudoZero, vivo: 1, colpitoAl: -1, abbattutoAl: -1,
       prossimoColpo: 0, raffica: 0, lato: 1, id: s.ondata * 10 + k, fuori: 0, fuggito: 0, squadra: GIAPPONE,
-      abilita: 1, vitt: -1,
     });
   }
-  // (16/12) l'abilità dei piloti dell'ondata: più veterani nel livello difficile e nelle operazioni avanzate
-  if (!s.scuola) {   // la scuola di volo resta com'era (niente abilità a caso)
-    const op = (s.mis && s.mis.def.operazione) | 0, A = livello(s).abilita;
-    const pn = Math.max(0, A[0] - 0.03 * op), pv = A[1] + 0.03 * op;
-    let nov = 0, vet = 0;
-    for (const z of s.zeri.slice(s.zeri.length - n)) {
-      const r = casuale(s);
-      z.abilita = r < pn ? 0 : r < pn + pv ? 2 : 1;
-      if (z.abilita === 0) nov++; else if (z.abilita === 2) vet++;
-    }
-    if (vet > nov) s.eventi.push('ondataVeterani'); else if (nov > vet) s.eventi.push('ondataNovellini');
-  }
   // (D3, regole 32) l'asso di una missione: nell'ultima ondata il primo Zero ha il doppio di scudo e di salute, ed è annunciato alla radio
-  if (s.mis && (s.mis.def.asso || s.mis.assoOnda) && s.ondata === s.ondate.length - 1 && n > 0) {
+  if (s.mis && s.mis.def.asso && s.ondata === s.ondate.length - 1 && n > 0) {
     const a = s.zeri[s.zeri.length - n];
-    a.salute *= 2; a.saluteMax *= 2; a.scudo *= 2; a.scudoMax *= 2; a.asso = 1; a.abilita = 1;
+    a.salute *= 2; a.saluteMax *= 2; a.scudo *= 2; a.scudoMax *= 2; a.asso = 1;
     s.eventi.push('asso');
     // (16/12) il duello: l'asso sfida il giocatore alla radio e la sua scorta (gli altri Zero dell'ondata) si allontana, a
     // girare largo senza sparare, finché l'asso non cade o passano 90 s
@@ -328,7 +295,6 @@ function aggiornaSole(s) {
   s.buio = buio(ora);
   // attacco dal sole solo di giorno e con il sole abbastanza alto da vedercisi dentro (almeno 12° sull'orizzonte)
   s.soleUtile = s.buio < 0.3 && s.sole[1] > 0.2 ? 1 : 0;
-  if (s.mis && (s.mis.tema === 'notte' || s.mis.mod === 'notte')) { s.buio = 1; s.soleUtile = 0; }   // (SURVIVAL, ondata di notte) niente sole alle spalle degli Zero
 }
 
 export function passoNemici(s, T) {
@@ -336,17 +302,14 @@ export function passoNemici(s, T) {
   aggiornaFase(s);
   aggiornaDuello(s);
   muoviNavi(s);
-  muoviSommergibili(s);
-  muoviSbarco(s);
   // ondate: la prossima parte quando non resta nessuno Zero che combatte (quelli in fuga o che cadono non contano)
   let inAria = 0;
-  for (const z of s.zeri) if ((z.stato !== STATO.FUGGE || z.picchiata) && z.stato !== STATO.CADE) inAria++;
+  for (const z of s.zeri) if (z.stato !== STATO.FUGGE && z.stato !== STATO.CADE) inAria++;
   if (inAria === 0 && s.ondata < s.ondate.length) {
     if (s.prossimaOndata <= 0) s.prossimaOndata = s.passo + (s.arena ? NEMICI.dogfight.pausaOndata : NEMICI.pausaOndata);
     if (s.passo >= s.prossimaOndata) { lanciaOndata(s); s.prossimaOndata = 0; }
   }
-  // (16/12) col paracadute aperto, solo nelle difficoltà alte, il pilota è un bersaglio (piccolo): i nemici lo cercano
-  const giocatoreVivo = s.passo >= s.fermoFino || pilotaEsposto(s);
+  const giocatoreVivo = s.passo >= s.fermoFino;
   const vg = [s.dir[0] * s.vel, s.dir[1] * s.vel, s.dir[2] * s.vel];   // velocità vera del giocatore
   s.attaccano = 0;
   for (const z of s.zeri) if (z.stato === STATO.INSEGUE || z.stato === STATO.SCHIVA) s.attaccano++;
@@ -436,10 +399,7 @@ function aggiornaFase(s) {
 //   SPIRALE  spirale in salita: cambia velocità con quota, il giocatore che lo segue rallenta
 //   IMMELMANN mezzo looping verso l'alto e mezzo tonneau: esce nella direzione opposta, più in alto e più lento
 //            (solo al livello che la usa, con aria sopra e sotto)
-//   FORBICI  (16/12) scissors: inverte la virata ogni 1,25 s con la velocità calata, perché chi lo segue gli scorra davanti
-//   SOLE     (16/12) rottura verso il sole: sale e punta il sole (s.sole), così il giocatore in coda lo perde nell'abbaglio;
-//            solo di giorno (s.soleUtile) e se lo Zero sta già verso il sole rispetto al giocatore
-const MOSSA = { VIRATA: 0, SPLIT: 1, SPIRALE: 2, IMMELMANN: 3, FORBICI: 4, SOLE: 5 };
+const MOSSA = { VIRATA: 0, SPLIT: 1, SPIRALE: 2, IMMELMANN: 3 };
 function iniziaSchivata(s, z, ux, uz) {
   z.stato = STATO.SCHIVA;
   z.timer = s.passo + 150 + Math.floor(casuale(s) * 120);
@@ -448,16 +408,9 @@ function iniziaSchivata(s, z, ux, uz) {
   z.lato = casuale(s) < 0.25 ? -lato : lato;
   z.giroDa = s.passo;
   const alto = z.y - quotaSolida(s.terreno, z.x, z.z), r = casuale(s);
-  const ab = z.asso ? 2 : z.abilita === undefined ? 1 : z.abilita;
-  // verso il sole: il sole dev'essere dalla parte dello Zero rispetto al giocatore (ux, uz va dallo Zero al giocatore)
-  const soleOk = !s.scuola && s.soleUtile && s.sole && -(ux * s.sole[0] + uz * s.sole[2]) > -0.3 && alto > 250;
-  if (s.scuola) z.mossa = alto > 600 && r < 0.25 ? MOSSA.SPLIT : r < 0.45 ? MOSSA.SPIRALE : MOSSA.VIRATA;   // la scuola di volo resta com'era
-  else if (ab === 2) z.mossa = soleOk && r < 0.3 ? MOSSA.SOLE : alto > 900 && r < 0.55 ? MOSSA.SPLIT : r < 0.75 ? MOSSA.FORBICI : MOSSA.VIRATA;   // il veterano le conosce tutte
-  else if (ab === 0) z.mossa = r < 0.35 ? MOSSA.SPIRALE : MOSSA.VIRATA;   // il novellino: virata e basta
-  else z.mossa = alto > 600 && r < 0.25 ? MOSSA.SPLIT : r < 0.45 ? MOSSA.SPIRALE : soleOk && r < 0.55 ? MOSSA.SOLE : r < 0.7 ? MOSSA.FORBICI : MOSSA.VIRATA;
-  if (z.mossa === MOSSA.SOLE && s.passo >= (s.soleMossaFino | 0)) { s.soleMossaFino = s.passo + 1500; s.eventi.push('zeroSole'); }
+  z.mossa = alto > 600 && r < 0.25 ? MOSSA.SPLIT : r < 0.45 ? MOSSA.SPIRALE : MOSSA.VIRATA;
   // Immelmann: nel livello che la usa, con 350 m d'aria sotto e almeno 700 m al soffitto, una volta su cinque
-  const I = z.asso ? Math.max(ASSO.immelmann, livello(s).immelmann) : livello(s).immelmann * abil(z).imm, tetto = s.arena ? s.arena.tetto : 2400;
+  const I = z.asso ? Math.max(ASSO.immelmann, livello(s).immelmann) : livello(s).immelmann, tetto = s.arena ? s.arena.tetto : 2400;
   if (I && alto > 350 && z.y < tetto - 700 && casuale(s) < I) {
     z.mossa = MOSSA.IMMELMANN; z.imm = 0;
     const l = Math.sqrt(z.fx * z.fx + z.fz * z.fz) || 1; z.hx = z.fx / l; z.hz = z.fz / l;   // la rotta di partenza
@@ -467,57 +420,22 @@ function iniziaSchivata(s, z, ux, uz) {
 // vicino al suolo le ali tornano su in fretta e si tira di più (si rischia la pelle, non la grazia)
 const GIRA_EMERGENZA = { rollio: 2.2, bancaMax: PI, timone: 0.4 };
 
-// (16/12) il bersaglio di uno Zero all'inseguimento: il novellino non cambia mai (guarda solo il giocatore); il normale passa a
-// un gregario che gli è molto più vicino del giocatore (meno di 0,55 volte la distanza); il veterano anche a uno più lontano
-// (0,85) e, se il gregario è già ferito, quasi sempre. Dura 8 s, o finché il giocatore non gli si mette in coda a meno di 500 m.
-function scegliVittima(s, z, vit, distG, T) {
-  if (z.abilita === 0 || !s.gregariVivi) { z.vitt = -1; return; }
-  if (vit) {
-    const gx = s.pos[0] - z.x, gy = s.pos[1] - z.y, gz = s.pos[2] - z.z, gd = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
-    if (s.passo > z.vittFino || (gd < 500 && -(T[0] * gx + T[1] * gy + T[2] * gz) / gd > 0.9)) z.vitt = -1;
-    return;
-  }
-  const dxg = s.pos[0] - z.x, dyg = s.pos[1] - z.y, dzg = s.pos[2] - z.z, dg = Math.sqrt(dxg * dxg + dyg * dyg + dzg * dzg) || 1;
-  let meglio = null, dm = 1e18;
-  for (const a of s.stormo) {
-    if (!a.gregario || !a.vivo) continue;
-    const ex = a.x - z.x, ey = a.y - z.y, ez = a.z - z.z, d2 = ex * ex + ey * ey + ez * ez, d = Math.sqrt(d2);
-    const soglia = z.abilita === 2 ? (a.salute < a.saluteMax * 0.6 ? 1.1 : 0.85) : 0.55;
-    if (d < dg * soglia && d2 < dm) { dm = d2; meglio = a; }
-  }
-  if (meglio) {
-    z.vitt = meglio.id; z.vittFino = s.passo + 480;
-    if (s.passo >= (s.vittimaFino | 0)) { s.vittimaFino = s.passo + 900; s.eventi.push('gregarioAttaccato'); }
-  }
-}
-
 function pilotaZero(s, z, T, vg, giocatoreVivo) {
   if (z.docile) { pilotaDocile(s, z); return; }   // il bersaglio della scuola di volo (zeroScuola)
-  const N = NEMICI, dt = 1 / 60, AB = abil(z);
-  // (16/12) il bersaglio: di solito il giocatore (P, vg), ma un Zero che ha scelto un gregario (z.vitt) punta a lui
-  let P = s.pos, vit = null;
-  if (z.vitt >= 0) {
-    if (z.stato === STATO.INSEGUE) for (const a of s.stormo) if (a.id === z.vitt) { vit = a; break; }
-    if (vit && vit.vivo) { P = _VP; P[0] = vit.x; P[1] = vit.y; P[2] = vit.z; vg = _VV; vg[0] = vit.fx * vit.vel; vg[1] = vit.fy * vit.vel; vg[2] = vit.fz * vit.vel; }
-    else { z.vitt = -1; vit = null; }
-  }
-  const dx = P[0] - z.x, dy = P[1] - z.y, dz = P[2] - z.z;
+  const N = NEMICI, dt = 1 / 60;
+  const dx = s.pos[0] - z.x, dy = s.pos[1] - z.y, dz = s.pos[2] - z.z;
   const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
   const ux = dx / dist, uy = dy / dist, uz = dz / dist;          // dallo Zero verso il giocatore
   const allineato = z.fx * ux + z.fy * uy + z.fz * uz;           // 1: il giocatore è davanti al muso
   // il giocatore ha lo Zero davanti al muso? (cioè ce l'ha in coda)
   // (24/11, Davide: «più difficili da abbattere, più piroette») lo sentono prima, e anche quando li si colpisce
-  const minacciato = giocatoreVivo && !vit && dist < 1000 && -(T[0] * ux + T[1] * uy + T[2] * uz) > 0.93;
+  const minacciato = giocatoreVivo && dist < 1000 && -(T[0] * ux + T[1] * uy + T[2] * uz) > 0.93;
   const colpito = s.passo - z.colpitoAl < 40;
 
   // decisioni, ogni 6 passi (sfasate tra gli Zero)
   if ((s.passo + z.id) % 6 === 0) {
-    // (16/12) due veterani all'inseguimento si coordinano (z.coordinata): il cacciatore si tuffa prima (esca a 1,4 volte la distanza)
-    // e la tenaglia si allarga di più (1,6 volte)
-    z.coordinata = 0;
-    if (z.stato === STATO.INSEGUE && z.abilita === 2 && !z.asso && !s.scuola) for (const o of s.zeri) if (o !== z && o.vivo && o.stato === STATO.INSEGUE && o.abilita === 2 && !o.asso) { z.coordinata = 1; break; }
     // la coppia: il compagno è l'altro Zero all'inseguimento entro 2,5 km; l'id più basso fa l'esca
-    if (z.stato !== STATO.INSEGUE) { z.ruolo = 0; z.tuffo = 0; z.vitt = -1; }
+    if (z.stato !== STATO.INSEGUE) { z.ruolo = 0; z.tuffo = 0; }
     else if (livello(s).coppia && !s.scuola && !z.asso && s.soleUtile) {
       let c = null, dc = 2500 * 2500;
       for (const o of s.zeri) if (o !== z && o.vivo && o.stato === STATO.INSEGUE && !o.asso) { const d2 = (o.x - z.x) ** 2 + (o.y - z.y) ** 2 + (o.z - z.z) ** 2; if (d2 < dc) { dc = d2; c = o; } }
@@ -526,40 +444,30 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
       if (nuovo) { z.ruoloDa = s.passo; z.tuffo = 0; if (s.passo >= (s.coppiaFino | 0)) { s.coppiaFino = s.passo + 900; s.eventi.push('zeroCoppia'); } }
       if (z.ruolo === 2 && !z.tuffo && c) {
         // il cacciatore si tuffa: l'esca è vicina al giocatore, o è stata colpita, o ha aspettato abbastanza
-        const ex = P[0] - c.x, ey = P[1] - c.y, ez = P[2] - c.z;
-        const px = P[0] - z.x, py = P[1] - z.y, pz = P[2] - z.z;
+        const ex = s.pos[0] - c.x, ey = s.pos[1] - c.y, ez = s.pos[2] - c.z;
+        const px = s.pos[0] - z.x, py = s.pos[1] - z.y, pz = s.pos[2] - z.z;
         // ... o il cacciatore ha già la quota (200 m sopra) ed è a meno di 1,8 km
         const incima = py < -200 && px * px + py * py + pz * pz < 1800 * 1800;
-        if (ex * ex + ey * ey + ez * ez < (COPPIA.esca * (z.coordinata ? 1.4 : 1)) ** 2 || incima || s.passo - z.ruoloDa > COPPIA.attesa) z.tuffo = 1;
+        if (ex * ex + ey * ey + ez * ez < COPPIA.esca * COPPIA.esca || incima || s.passo - z.ruoloDa > COPPIA.attesa) z.tuffo = 1;
       }
       if (colpito && c && s.passo >= (s.aiutoFino | 0)) {   // sotto attacco: chiama aiuto, il compagno attacca subito
         s.aiutoFino = s.passo + 600; s.eventi.push('zeroAiuto');
         c.tuffo = 1; c.prossimoColpo = Math.min(c.prossimoColpo, s.passo + 10);
       }
     }
-    if (z.stato === STATO.INSEGUE && !z.ruolo && !z.asso && !s.scuola) scegliVittima(s, z, vit, dist, T);
-    if (z.stato === STATO.INSEGUE && z.abilita === 0 && !vit && casuale(s) < 0.012) { z.errore = s.passo + 150; z.erLato = casuale(s) < 0.5 ? -1 : 1; }   // il novellino sbaglia mira
     if (inDuello(s, z)) { if (z.stato === STATO.INSEGUE) z.stato = STATO.PATTUGLIA; }   // la scorta lascia il duello all'asso
     else if (z.stato === STATO.PATTUGLIA && s.fase === FASE.ATTACCO && giocatoreVivo && dist < 4500 && (z.asso || s.attaccano < livello(s).attaccanti)) {
       z.stato = STATO.INSEGUE; s.attaccano++;
       // il pilota ci mette un attimo a prendere la mira: niente colpi per un po'
-      const [r0, r1] = NEMICI.reazione, rz = z.asso ? ASSO.reazione : AB.reazione;   // l'asso ci mette meno a prendere la mira
+      const [r0, r1] = NEMICI.reazione, rz = z.asso ? ASSO.reazione : 1;   // l'asso ci mette meno a prendere la mira
       z.prossimoColpo = Math.max(z.prossimoColpo, s.passo + Math.floor((r0 + casuale(s) * (r1 - r0)) * rz));
     }
     else if (z.stato === STATO.INSEGUE) {
       if (!giocatoreVivo) z.stato = STATO.PATTUGLIA;
-      else if (s.scuola && !z.asso && z.salute <= N.saluteZero * livello(s).fuga && !z.fuggito && casuale(s) < livello(s).fugaProb) { z.stato = STATO.FUGGE; z.fuggito = 1; z.timer = s.passo + 300 + Math.floor(casuale(s) * 120); }
-      else if (!s.scuola && !z.asso && !z.rientro && z.salute <= N.saluteZero * livello(s).fuga * AB.fuga && casuale(s) < livello(s).fugaProb) {
-        // (16/12) danneggiato: non torna più all'attacco, rientra alla base (z.rientro), in picchiata finché il giocatore è alle costole
-        z.stato = STATO.FUGGE; z.fuggito = 1; z.rientro = 1; z.vitt = -1; z.timer = s.passo + 1e9; s.eventi.push('zeroRientro');
-      }
-      else if (z.abilita === 2 && !z.asso && minacciato && s.passo >= (z.picchiataFino | 0) && (z.salute + z.scudo <= (z.saluteMax + z.scudoMax) * 0.6 || (s.gregariVivi && s.attaccano <= 1)) && casuale(s) < 0.5) {
-        // il veterano in svantaggio (ferito, o solo contro il giocatore e i suoi gregari) rompe lo scontro in picchiata
-        z.stato = STATO.FUGGE; z.picchiata = 1; z.timer = s.passo + 360; z.picchiataFino = s.passo + 1500;
-      }
-      else if ((minacciato || colpito) && casuale(s) < (colpito ? 0.6 : 0.45) * AB.schiva + (z.asso ? 0.25 : 0)) iniziaSchivata(s, z, ux, uz);
+      else if (!z.asso && z.salute <= N.saluteZero * livello(s).fuga && !z.fuggito && casuale(s) < livello(s).fugaProb) { z.stato = STATO.FUGGE; z.fuggito = 1; z.timer = s.passo + 300 + Math.floor(casuale(s) * 120); }
+      else if ((minacciato || colpito) && casuale(s) < (colpito ? 0.6 : 0.45) + (z.asso ? 0.25 : 0)) iniziaSchivata(s, z, ux, uz);
     } else if (z.stato === STATO.SCHIVA && s.passo >= z.timer) z.stato = giocatoreVivo ? STATO.INSEGUE : STATO.PATTUGLIA;
-    else if (z.stato === STATO.FUGGE && s.passo >= z.timer) { z.stato = STATO.PATTUGLIA; z.picchiata = 0; }   // torna in fila per attaccare
+    else if (z.stato === STATO.FUGGE && s.passo >= z.timer) z.stato = STATO.PATTUGLIA;   // torna in fila per attaccare
   }
 
   // direzione voluta
@@ -574,7 +482,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     const rx = -dx, rz = -dz, lr = Math.sqrt(rx * rx + rz * rz) || 1;
     const G = NEMICI.dogfight, raggio = scorta ? 2200 + (z.id % 5) * 100 : orbita ? 300 + (z.id % 5) * 50 : s.arena ? G.giro + (z.id % 5) * G.passoGiro : 900 + (z.id % 5) * 100, verso = z.id & 1 ? 1 : -1;
     const fuori = clamp((lr - raggio) / 300, -1, 1);
-    D[0] = (-rz / lr) * verso - (rx / lr) * fuori; D[1] = (P[1] + 180 - z.y) / 400; D[2] = (rx / lr) * verso - (rz / lr) * fuori;
+    D[0] = (-rz / lr) * verso - (rx / lr) * fuori; D[1] = (s.pos[1] + 180 - z.y) / 400; D[2] = (rx / lr) * verso - (rz / lr) * fuori;
   } else if (z.stato === STATO.PATTUGLIA) {
     // CALMA (o giocatore giù): cerchio largo sopra la loro base, a 750 m, in formazione (nel dogfight sopra l'arena)
     const centro = s.arena || s.terreno.base, alto = s.arena ? NEMICI.dogfight.quotaCalma : 750;
@@ -588,23 +496,23 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     if (z.ruolo === 1 && dist > 650) {
       // esca: dritto addosso al giocatore, un filo più in basso, col suo anticipo
       const t = dist / 120;
-      px = P[0] + vg[0] * t; py = P[1] + vg[1] * t - 30; pz = P[2] + vg[2] * t;
+      px = s.pos[0] + vg[0] * t; py = s.pos[1] + vg[1] * t - 30; pz = s.pos[2] + vg[2] * t;
     } else if (z.ruolo === 2 && !z.tuffo) {
       // cacciatore, in attesa: sale al punto sopra il giocatore dalla parte del sole
       // (davanti al giocatore di qualche secondo di volo, altrimenti non lo raggiunge mai)
-      px = P[0] + s.sole[0] * COPPIA.sole + vg[0] * COPPIA.avanti; pz = P[2] + s.sole[2] * COPPIA.sole + vg[2] * COPPIA.avanti;
-      py = Math.min(P[1] + s.sole[1] * COPPIA.sole, s.arena ? s.arena.tetto - 250 : 2200);
+      px = s.pos[0] + s.sole[0] * COPPIA.sole + vg[0] * COPPIA.avanti; pz = s.pos[2] + s.sole[2] * COPPIA.sole + vg[2] * COPPIA.avanti;
+      py = Math.min(s.pos[1] + s.sole[1] * COPPIA.sole, s.arena ? s.arena.tetto - 250 : 2200);
     } else if (z.ruolo === 2 && dist > 650) {
       // cacciatore in picchiata: intercetta il giocatore (nessun giro dietro)
       const t = dist / 130;
-      px = P[0] + vg[0] * t; py = P[1] + vg[1] * t; pz = P[2] + vg[2] * t;
+      px = s.pos[0] + vg[0] * t; py = s.pos[1] + vg[1] * t; pz = s.pos[2] + vg[2] * t;
     } else if (dist > 650) {
       const dietro = clamp(dist * 0.25, 60, 220);
-      px = P[0] - T[0] * dietro; py = P[1] - T[1] * dietro + (z.abilita === 2 && dist > 900 ? 250 : 0); pz = P[2] - T[2] * dietro;   // il veterano arriva dall'alto
+      px = s.pos[0] - T[0] * dietro; py = s.pos[1] - T[1] * dietro; pz = s.pos[2] - T[2] * dietro;
       // in coppia: con un altro Zero all'attacco il secondo (id dispari) arriva di lato e più in alto, l'altro in coda:
       // il giocatore non può fuggire a tutti e due. Più si è vicini meno ci si allarga (da 650 m si mira dritto).
       if (s.attaccano >= 2 && Lv.coppia && !s.scuola) {   // la scuola di volo resta prevedibile: niente accerchiamenti
-        const lat = (z.id & 1 ? 1 : -1) * Lv.coppia * (z.coordinata ? 1.6 : 1) * clamp((dist - 650) / 350, 0, 1);
+        const lat = (z.id & 1 ? 1 : -1) * Lv.coppia * clamp((dist - 650) / 350, 0, 1);
         const rl = Math.sqrt(T[0] * T[0] + T[2] * T[2]) || 1;
         px += -T[2] / rl * lat; pz += T[0] / rl * lat; py += (z.id & 1) * Lv.coppia * 0.3;
       }
@@ -617,15 +525,13 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
         const ex = dx + vg[0] * tVolo, ey = dy + vg[1] * tVolo, ez = dz + vg[2] * tVolo;
         tVolo = Math.sqrt(ex * ex + ey * ey + ez * ez) / N.velColpoZero;
       }
-      const a = z.asso ? 1 : Lv.anticipo * AB.anticipo;   // l'asso anticipa sempre al massimo
-      px = P[0] + vg[0] * tVolo * a; py = P[1] + vg[1] * tVolo * a + 4.9 * tVolo * tVolo * a; pz = P[2] + vg[2] * tVolo * a;
+      const a = z.asso ? 1 : Lv.anticipo;   // l'asso anticipa sempre al massimo
+      px = s.pos[0] + vg[0] * tVolo * a; py = s.pos[1] + vg[1] * tVolo * a + 4.9 * tVolo * tVolo * a; pz = s.pos[2] + vg[2] * tVolo * a;
     }
-    if (z.errore > s.passo) { px += -uz * z.erLato * 250; pz += ux * z.erLato * 250; }   // il novellino sbaglia la mira
     D[0] = px - z.x; D[1] = py - z.y; D[2] = pz - z.z;
-    z.allMira = (z.fx * D[0] + z.fy * D[1] + z.fz * D[2]) / (Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]) || 1);   // quanto il muso è sul punto di mira (con l'anticipo)
     // troppo vicino e di fronte: passa oltre invece di speronare
     if (dist < 70 && allineato > 0.5) { D[1] += 60; }
-    vVoluta = dist > 900 || (z.ruolo === 2 && !z.tuffo) ? N.velFuga : N.velZero * (z.asso ? ASSO.vel : AB.vel);
+    vVoluta = dist > 900 || (z.ruolo === 2 && !z.tuffo) ? N.velFuga : N.velZero * (z.asso ? ASSO.vel : 1);
     // primo contatto: da qui conta la durata dell'attacco
     if (dist < 900 && s.fase === FASE.ATTACCO && s.faseFino < 0 && s.passo >= treguaDi(s)) {
       const L = livello(s);
@@ -636,7 +542,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     // dura un secondo buono, non un lampo
     const alto = z.y - quotaSolida(s.terreno, z.x, z.z);
     if (z.mossa === MOSSA.IMMELMANN && z.imm === 0 && (z.vel < 62 || z.y > (s.arena ? s.arena.tetto - 250 : 2200))) z.mossa = MOSSA.VIRATA;   // senza fiato o al soffitto: niente looping
-    if (z.mossa === MOSSA.SPLIT && (z.fy < -0.55 || alto < 600)) z.mossa = MOSSA.VIRATA;     // giù abbastanza: si riprende
+    if (z.mossa === MOSSA.SPLIT && (z.fy < -0.55 || alto < 350)) z.mossa = MOSSA.VIRATA;     // giù abbastanza: si riprende
     if (z.mossa === MOSSA.SPIRALE && (z.vel < 70 || z.y > (s.arena ? s.arena.tetto - 250 : 2200))) z.mossa = MOSSA.VIRATA;
     if (z.mossa === MOSSA.IMMELMANN) {
       // fase 0: tira su fino alla verticale; fase 1: dalla cima si rovescia e riparte nella direzione opposta
@@ -652,32 +558,17 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
     } else if (z.mossa === MOSSA.SPIRALE) {
       // spirale in salita: virata larga e cabrata, scambia velocità con quota
       D[0] = z.fx * 0.45 + Rx / lR * z.lato * 0.7; D[1] = 0.6; D[2] = z.fz * 0.45 + Rz / lR * z.lato * 0.7;
-    } else if (z.mossa === MOSSA.FORBICI) {
-      // scissors: un secondo e un quarto da un lato, poi dall'altro, quasi in piano
-      const fase = Math.floor((s.passo - z.giroDa) / 75) % 2 ? -1 : 1;
-      D[0] = z.fx * 0.1 + Rx / lR * z.lato * fase; D[1] = 0.05; D[2] = z.fz * 0.1 + Rz / lR * z.lato * fase;
-    } else if (z.mossa === MOSSA.SOLE) {
-      // rottura verso il sole: sale (almeno 0,2 di pendenza) puntando la direzione del sole
-      const hl = Math.sqrt(s.sole[0] * s.sole[0] + s.sole[2] * s.sole[2]) || 1;
-      D[0] = s.sole[0] / hl; D[1] = Math.max(0.2, s.sole[1]); D[2] = s.sole[2] / hl;
     } else {
       // virata stretta (break) verso un lato, quasi in piano; dopo 2,5 s può invertirla (forbici), di rado
       if (s.passo - z.giroDa >= 150 && (s.passo + z.id) % 30 === 0 && casuale(s) < 0.35) { z.lato = -z.lato; z.giroDa = s.passo; }
       D[0] = z.fx * 0.15 + Rx / lR * z.lato; D[1] = 0.08; D[2] = z.fz * 0.15 + Rz / lR * z.lato;
     }
-    vVoluta = z.mossa === MOSSA.FORBICI ? N.velSchiva * 0.85 : N.velSchiva;
-  } else if (z.rientro) {
-    // (16/12) rientro alla base (o al centro dell'arena): dritto, in picchiata se il giocatore è vicino, poi in cerchio a 750 m
-    const B = s.arena || s.terreno.base, bx = B.cx - z.x, bz = B.cz - z.z, lb = Math.sqrt(bx * bx + bz * bz) || 1;
-    const tg = lb > 700 ? 0 : 1, fondo = quotaSolida(s.terreno, z.x, z.z) + 150;
-    D[0] = bx / lb * (1 - tg) + (-bz / lb) * tg; D[2] = bz / lb * (1 - tg) + (bx / lb) * tg;
-    D[1] = giocatoreVivo && dist < 1500 && z.y > fondo + 200 ? -0.5 : (750 - z.y) / 600;
-    vVoluta = N.velFuga;
+    vVoluta = N.velSchiva;
   } else {
-    // fuga: lontano dal giocatore e in picchiata fino a 150 m (il veterano più ripido e più veloce)
+    // fuga: lontano dal giocatore e in picchiata fino a 150 m
     const fondo = quotaSolida(s.terreno, z.x, z.z) + 150;
-    D[0] = -ux; D[1] = z.picchiata ? (z.y > fondo + 800 ? -0.7 : 0.15) : z.y > fondo ? -0.5 : 0.1; D[2] = -uz;   // la picchiata del veterano si raddrizza a 950 m dal suolo (a 150 m/s ci vogliono ~400 m per tirare su)
-    vVoluta = z.picchiata ? 135 : N.velFuga;
+    D[0] = -ux; D[1] = z.y > fondo ? -0.5 : 0.1; D[2] = -uz;
+    vVoluta = N.velFuga;
   }
 
   // sicurezza: suolo davanti (2,5 s) e confine dell'area hanno la precedenza
@@ -685,9 +576,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
   const libero = z.y - avanti;
   const lD = Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]) || 1;
   D[0] /= lD; D[1] /= lD; D[2] /= lD;
-  // (16/12) il margine cresce con la picchiata (3,5 s di discesa): le manovre difensive non finiscono più in mare
-  const margine = 120 + Math.max(0, -z.fy) * z.vel * 3.5;
-  if (libero < margine) { D[1] = Math.max(D[1], (margine - libero) / 60); }
+  if (libero < 120) { D[1] = Math.max(D[1], (120 - libero) / 60); }
   if (z.y > (s.arena ? s.arena.tetto - 150 : 2400)) D[1] = Math.min(D[1], -0.2);
   const ax = z.x - AREA.cx, az = z.z - AREA.cz, da = Math.sqrt(ax * ax + az * az);
   if (da > AREA.raggio - 200) { const f = clamp((da - AREA.raggio + 200) / 300, 0, 2); D[0] -= ax / da * f; D[2] -= az / da * f; }
@@ -699,10 +588,7 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
 
   // (2/12) via il tonneau di 40 passi a ogni schivata (la piroetta di cui parlava Davide): ora la virata e le ali le
   // fa gira, con i tempi di un aereo vero. Nelle schivate si tira un quarto in più, non la metà
-  // (regole N) il punto debole dello Zero: oltre `velDura` m/s i comandi si induriscono e la virata cala fino al 45% in meno
-  // (a `velDura` + 35 m/s). Chi lo insegue in picchiata o in velocità lo gira attorno; i veterani lo sanno e non tirano a quella velocità
-  const dura = s.scuola ? 1 : 1 - 0.45 * clamp((z.vel - NEMICI.velDura) / 35, 0, 1);
-  gira(z, D, N.virataZero * dura * (z.stato === STATO.SCHIVA ? 1.25 : 1) * (z.asso ? ASSO.virata : AB.virata), dt, libero < 90 ? GIRA_EMERGENZA : GIRA_CACCIA);
+  gira(z, D, N.virataZero * (z.stato === STATO.SCHIVA ? 1.25 : 1) * (z.asso ? ASSO.virata : 1), dt, libero < 90 ? GIRA_EMERGENZA : GIRA_CACCIA);
 
   // velocità come per il giocatore: si rallenta in salita e si accelera in picchiata; e le virate strette costano
   // (oltre 1,5 g, 0,9 m/s² per ogni g in più)
@@ -720,15 +606,12 @@ function pilotaZero(s, z, T, vg, giocatoreVivo) {
 
   // fuoco: a raffiche, solo con il giocatore davanti al muso e abbastanza vicino
   const L = livello(s);
-  if (z.stato === STATO.INSEGUE && !(z.ruolo === 2 && !z.tuffo) && s.fase === FASE.ATTACCO && giocatoreVivo && s.passo >= treguaDi(s) && dist < N.portataZero * (z.asso ? ASSO.portata : AB.portata) && (z.abilita === 2 && !z.asso ? z.allMira > AB.mira : allineato > L.mira - (z.asso ? ASSO.mira : AB.cono)) && s.passo >= z.prossimoColpo) {
-    z.prossimoColpo = s.passo + Math.max(2, Math.round(N.cadenzaZero * AB.cad));
+  if (z.stato === STATO.INSEGUE && !(z.ruolo === 2 && !z.tuffo) && s.fase === FASE.ATTACCO && giocatoreVivo && s.passo >= treguaDi(s) && dist < N.portataZero * (z.asso ? ASSO.portata : 1) && allineato > L.mira - (z.asso ? ASSO.mira : 0) && s.passo >= z.prossimoColpo) {
+    z.prossimoColpo = s.passo + N.cadenzaZero;
     z.raffica++;
-    if (z.raffica >= L.raffica / N.cadenzaZero * AB.raffica) { z.raffica = 0; z.prossimoColpo = s.passo + Math.floor(N.pausaRaffica * AB.pausa); }
-    if (vit) zeroSparaGregario(s, z, vit, AB.disp);   // contro un gregario: colpi finti a probabilità (i veri sono solo per il giocatore)
-    else {
-      spara(s, z.x + z.fx * 5, z.y + z.fy * 5, z.z + z.fz * 5, z.fx, z.fy, z.fz, N.velColpoZero, L.dispersione * (z.asso ? ASSO.dispersione : AB.disp), N.vitaColpoZero, L.danno, 0);
-      s.eventi.push('sparoNemico');
-    }
+    if (z.raffica >= L.raffica / N.cadenzaZero) { z.raffica = 0; z.prossimoColpo = s.passo + N.pausaRaffica; }
+    spara(s, z.x + z.fx * 5, z.y + z.fy * 5, z.z + z.fz * 5, z.fx, z.fy, z.fz, N.velColpoZero, L.dispersione * (z.asso ? ASSO.dispersione : 1), N.vitaColpoZero, L.danno, 0);
+    s.eventi.push('sparoNemico');
   }
 
   // urto col suolo
@@ -865,15 +748,6 @@ export function feriscoZero(s, z, danno, x, y, zz) {
 // La leggera mira a un punto spostato di 18-45 m dall'aereo (cambia a ogni raffica), la pesante fa scoppiare le
 // granate a 20-80 m: lo scoppio scuote l'aereo e lo schermo, ma non toglie salute.
 function contraerea(s, vg, giocatoreVivo) {
-  // (16/12) s.dritto: da quanti passi (fino a 600) il giocatore vola dritto (la rotta cambia meno di 4° in mezzo secondo): le
-  // batterie lo vedono e sparano più spesso e meglio; ogni virata azzera in fretta (−90 ogni mezzo secondo)
-  if (s.passo % 30 === 0) {
-    const r = s.drittoRif;
-    s.dritto = r && s.dir[0] * r[0] + s.dir[1] * r[1] + s.dir[2] * r[2] > 0.9976 ? Math.min((s.dritto | 0) + 30, 600) : Math.max(0, (s.dritto | 0) - 90);
-    s.drittoRif = [s.dir[0], s.dir[1], s.dir[2]];
-    // (regole 92) chi picchia (muso giù di più di 17°, ancora sopra i 60 m) ha una rotta prevedibile: le navi lo prendono di mira tutte insieme
-    s.picchia = s.dir[1] < -0.3 && s.pos[1] > 60 ? 1 : 0;
-  }
   // dogfight: niente contraerea (né a terra né sulle navi), solo il duello. Fanno eccezione le missioni d'attacco (D1, regole 31):
   // lì c'è, e dall'operazione 3 fa anche danno (s.flakDanno, vedi sparaDisturbo e lo scoppio delle granate)
   if (s.arena && !(s.mis && s.mis.def.attacco)) return;
@@ -898,10 +772,8 @@ function contraerea(s, vg, giocatoreVivo) {
   const inferno = flotta < N.inferno * N.inferno;
   for (const n of s.navi) {
     if (amica(n.squadra) || !n.vivo) continue;
-    const nascosta = cortinaSu(s, n);   // dentro la cortina di un cacciatorpediniere (anche la sua) si mira male
     for (const g of n.armi) {
       g.x = n.x + n.fx * g.lungo; g.z = n.z + n.fz * g.lungo;
-      g.picchia = s.picchia ? 1 : 0; g.nascosta = nascosta;
       if (g.tipo && s.pos[1] < N.quotaPesante) { sparaSulMare(s, g, vg, giocatoreVivo); continue; }   // (43) chi vola basso prende i cannoni di bordo a colonne d'acqua
       sparaDisturbo(s, g, g.tipo ? N.pesante : inferno ? N.leggeraInferno : N.leggera, g.tipo, vg, giocatoreVivo);
     }
@@ -918,7 +790,7 @@ function contraerea(s, vg, giocatoreVivo) {
     if (d2 < 160 * 160 && s.passo >= s.fermoFino) s.eventi.push('flakVicino');
     // (D4, regole 31) nelle missioni d'attacco dall'operazione 3 lo scoppio fa male, ma solo a chi sta sopra i 380 m
     // (la pesante non spara a chi vola basso) e a meno di `raggio` metri dallo scoppio
-    if (s.flakDanno && giocatoreVivo && s.pos[1] >= N.quotaPesante && d2 < N.pesante.raggio * N.pesante.raggio) ferisci(s, N.pesante.danno * flakFattore(s));
+    if (s.flakDanno && giocatoreVivo && s.pos[1] >= N.quotaPesante && d2 < N.pesante.raggio * N.pesante.raggio) ferisci(s, N.pesante.danno);
   }
   s.granate.length = k;
 }
@@ -954,11 +826,11 @@ function sbarramento(s, vg, giocatoreVivo) {
   let gy = S.quotaMin + casuale(s) * (S.quotaMax - S.quotaMin);
   // il giocatore vola dentro la zona, ad alta quota: uno scoppio su tre gli arriva intorno (sulla sua rotta)
   const dentro = (px - cx) * (px - cx) + (pz - cz) * (pz - cz) < r * r * 2.2;
-  if (giocatoreVivo && dentro && s.pos[1] > S.quotaMin - 60 && casuale(s) < (s.dritto > 120 ? 0.6 : 0.35)) {
+  if (giocatoreVivo && dentro && s.pos[1] > S.quotaMin - 60 && casuale(s) < 0.35) {
     const lv = Math.sqrt(vg[0] * vg[0] + vg[1] * vg[1] + vg[2] * vg[2]) || 1;
     let x = casuale(s) - 0.5, y = casuale(s) - 0.5, z = casuale(s) - 0.5;
     const l = Math.sqrt(x * x + y * y + z * z) || 1, d = S.min + casuale(s) * (S.max - S.min), avanti = casuale(s) * 300;
-    gx = px + x / l * d + vg[0] / lv * avanti; gy = s.pos[1] + y / l * d + (s.dritto > 120 ? vg[1] / lv * avanti : 0); gz = pz + z / l * d + vg[2] / lv * avanti;   // volando dritto lo scoppio è alla quota prevista
+    gx = px + x / l * d + vg[0] / lv * avanti; gy = s.pos[1] + y / l * d; gz = pz + z / l * d + vg[2] / lv * avanti;
   }
   if (gy < S.quotaMin) gy = S.quotaMin;
   s.granate.push({ x: gx, y: gy, z: gz, quando: s.passo + 1 });
@@ -966,20 +838,8 @@ function sbarramento(s, vg, giocatoreVivo) {
 
 // il danno di un tracciante della contraerea leggera quando fa danno (D4): quanto un colpo di Zero e mezzo
 const N_DANNO_LEGGERA = 1.5;
-// (SURVIVAL, regole 83) la contraerea fa più danno a ogni ondata (missioni.js, lanciaOnda): 1 in tutte le altre partite
-const flakFattore = s => (s.mis && s.mis.flakFattore) || 1;
 
 // una postazione (o una nave) che spara vicino al giocatore; g: x, y, z, prossimo, raffica, mx..mz (canna), sx..sz (scarto)
-// (regole 92) una nave sta dentro la cortina se un cacciatorpediniere che la sta stendendo è a meno di 450 m
-function cortinaSu(s, n) {
-  for (const m of s.navi) {
-    if (!m.fumo || !m.vivo || amica(m.squadra) !== amica(n.squadra)) continue;
-    const dx = m.x - n.x, dz = m.z - n.z;
-    if (dx * dx + dz * dz < 450 * 450) return 1;
-  }
-  return 0;
-}
-
 function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   if (!giocatoreVivo || s.passo < NEMICI.tregua) return;
   const dx = s.pos[0] - g.x, dy = s.pos[1] - g.y, dz = s.pos[2] - g.z;
@@ -988,13 +848,7 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   // punto previsto (anticipo al primo ordine) più lo scarto della raffica in corso
   // (16/12) il livello difficile corregge il tempo di volo sul punto previsto e la caduta del tracciante; il facile
   // anticipa solo a metà (Lv.anticipo), come gli Zero
-  const Lv = livello(s), dr = s.dritto | 0, pic = g.picchia | 0;
-  let a = dr > 180 ? Math.max(Lv.anticipo, 0.85) : Lv.anticipo;   // chi vola dritto è previsto meglio
-  if (pic) a = Math.max(a, 0.95);                                  // (91) e chi picchia ancora di più
-  let kd = 1 - (Lv.anticipo >= 1 ? 0.5 : 0.25) * Math.min(1, dr / 360);                             // e preso a cadenza più alta
-  if (pic) kd *= 0.7;
-  if (g.nascosta) kd *= 1.5;                                       // (91) nella cortina si spara più piano
-  const sc = (pic ? 0.6 : 1) * (g.nascosta ? 2 : 1);               // e lo scarto della salva: più stretto sul picchiatore, più largo nel fumo
+  const Lv = livello(s), a = Lv.anticipo;
   let tVolo = dist / R.vel;
   if (a >= 1) {
     const ex = dx + vg[0] * tVolo, ey = dy + vg[1] * tVolo, ez = dz + vg[2] * tVolo;
@@ -1005,26 +859,21 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
   g.mx = px / lp; g.my = py / lp; g.mz = pz / lp;
   if (s.passo < g.prossimo) return;
   if (tipo === 0) {
-    if (g.raffica === 0) { scarto(s, g, (s.flakDanno ? 3 : 18) * sc, (s.flakDanno ? 16 : 45) * sc); concentra(s, g); }   // nuova raffica: nuovo punto accanto all'aereo (D4: più vicino)
-    g.prossimo = s.passo + Math.max(2, Math.round(R.cadenza * kd));
+    if (g.raffica === 0) { scarto(s, g, s.flakDanno ? 3 : 18, s.flakDanno ? 16 : 45); concentra(s, g); }   // nuova raffica: nuovo punto accanto all'aereo (D4: più vicino)
+    g.prossimo = s.passo + R.cadenza;
     if (++g.raffica >= R.raffica / R.cadenza) { g.raffica = 0; g.prossimo = s.passo + R.pausa + Math.floor(casuale(s) * 40); }
-    spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA * flakFattore(s) : 0, 1);
+    spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA : 0, 1);
     s.eventi.push('contraerea');
   } else {
     // (24/11) scoppi solo in alto: chi vola basso non lo prende di mira la pesante (resta la leggera, a traccianti)
     if (s.pos[1] < NEMICI.quotaPesante) return;
-    g.prossimo = s.passo + Math.round(R.cadenza * kd) + Math.floor(casuale(s) * 30);
+    g.prossimo = s.passo + R.cadenza + Math.floor(casuale(s) * 30);
     // granata a tempo: scoppia a 20-80 m dal punto dove sarà l'aereo
     // (23/11) una salva di R.salva granate: la prima a 20-80 m, le altre più larghe, scaglionate di qualche passo
     for (let k = 0; k < R.salva; k++) {
-      scarto(s, g, (k ? 60 : 20) * sc, (k ? 220 : 80) * sc);
+      scarto(s, g, k ? 60 : 20, k ? 220 : 80);
       if (!k) concentra(s, g);
       s.granate.push({ x: g.x + dx + vg[0] * tVolo * a + g.sx, y: Math.max(NEMICI.quotaPesante, g.y + dy + vg[1] * tVolo * a + g.sy), z: g.z + dz + vg[2] * tVolo * a + g.sz, quando: s.passo + Math.max(20, Math.floor(tVolo * 60)) + k * 7 });
-    }
-    // (16/12) se il giocatore vola dritto da più di 3 s, una granata in più un secondo più avanti sulla sua rotta, alla quota che avrà
-    if (dr > 180) {
-      const t2 = tVolo + 1;
-      s.granate.push({ x: g.x + dx + vg[0] * t2, y: Math.max(NEMICI.quotaPesante, g.y + dy + vg[1] * t2), z: g.z + dz + vg[2] * t2, quando: s.passo + Math.max(20, Math.floor(t2 * 60)) + 4 });
     }
     g.sx = g.sy = g.sz = 0;
     s.eventi.push('cannone');
@@ -1062,7 +911,7 @@ function scarto(s, g, min, max) {
 
 // traccianti nemici: avanzano, colpiscono il giocatore o finiscono a terra
 function muoviColpiNemici(s, giocatoreVivo) {
-  const dt = 1 / 60, r2 = s.salto ? 6.25 : NEMICI.raggioGiocatore * NEMICI.raggioGiocatore;   // il pilota è piccolo: 2,5 m
+  const dt = 1 / 60, r2 = NEMICI.raggioGiocatore * NEMICI.raggioGiocatore;
   let k = 0;
   for (const c of s.colpiNemici) {
     if (s.passo > c.fine) continue;
@@ -1091,16 +940,7 @@ function muoviColpiNemici(s, giocatoreVivo) {
 
 // il giocatore viene colpito
 // lato: +1 colpo dalla parte dell'ala destra, −1 sinistra, 0 al centro o senza direzione (scoppio): l'ala toccata si danneggia
-// il pilota che scende col paracadute aperto (solo nelle difficoltà alte) si può colpire: un colpo e non si salva
-export const pilotaEsposto = s => !!(s.salto && s.difficile && s.salto.aperto && !s.salto.fine);
 export function ferisci(s, danno, lato = 0) {
-  if (pilotaEsposto(s)) {
-    s.salute = 0; s.salto.fine = s.passo; s.salto.morto = 1;
-    s.fermoFino = s.passo + 120;
-    s.lampi.push({ tipo: 'esplosione', x: s.salto.x, y: s.salto.y, z: s.salto.z });
-    s.eventi.push('pilotaColpito');
-    return;
-  }
   if (s.passo < s.invulnerabileFino || s.passo < s.fermoFino) return;
   const L = livello(s);
   // facile: la salute non scende mai sotto saluteMin (non si viene abbattuti); dopo ogni colpo, qualche secondo di grazia
@@ -1111,24 +951,16 @@ export function ferisci(s, danno, lato = 0) {
   s.colpiPresi++;
   const ia = lato > 0 ? 1 : lato < 0 ? 0 : s.colpiPresi & 1;
   s.ala[ia] = Math.min(1, s.ala[ia] + (prima - s.salute) / 50);
-  // (16/12) il primo colpo sotto il 72% guasta il motore: 1 = perdita di glicole (fumo bianco, tira meno), 2 = olio (fumo nero, perde colpi)
-  if (!s.motore && s.salute < 72 && s.salute > 0) s.motore = (s.colpiPresi & 1) ? 1 : 2;
   s.invulnerabileFino = s.passo + L.grazia;
   s.colpitoAl = s.passo;
   s.eventi.push('colpito');
-  // (16/12) sotto il 30% un colpo può dare fuoco al motore (non nel facile, dove non si scende sotto saluteMin): si spegne picchiando
-  if (s.salute < 30 && !s.fuoco && L.saluteMin === 0 && s.salute > 0) accendiFuoco(s);
-  if (s.salute <= 0) abbattiGiocatore(s);
-}
-
-// il giocatore è abbattuto: scoppia in aria e ricompare dopo 2 secondi (anche per il fuoco al motore, emergenza.js)
-export function abbattiGiocatore(s) {
-  s.salute = 0;
-  s.fuoco = 0;
-  s.abbattutoVolte++;
-  s.fermoFino = s.passo + 120;
-  s.lampi.push({ tipo: 'esplosione', x: s.pos[0], y: s.pos[1], z: s.pos[2] });
-  s.eventi.push('abbattutoIo');
+  if (s.salute <= 0) {
+    s.salute = 0;
+    s.abbattutoVolte++;
+    s.fermoFino = s.passo + 120;
+    s.lampi.push({ tipo: 'esplosione', x: s.pos[0], y: s.pos[1], z: s.pos[2] });
+    s.eventi.push('abbattutoIo');
+  }
 }
 
 // un colpo del giocatore su un bersaglio: prima consuma lo scudo, quello che avanza va sulla salute
@@ -1166,7 +998,7 @@ export function colpoContro(s, c, ex, ey, ez) {
     danneggia(a, c.danno * (s.dannoTerra || 1)); a.colpitoAl = s.passo;
     s.eventi.push('centro');
     s.lampi.push({ tipo: 'scintille', x: c.x + ex, y: c.y + ey, z: c.z + ez });
-    if (a.salute <= 0) { a.vivo = 0; a.distruttoAl = s.passo; s.distruttiTerra++; s.distruttiAerei = (s.distruttiAerei | 0) + 1; s.eventi.push('distrutto'); s.lampi.push({ tipo: 'esplosione', x: a.x, y: a.y, z: a.z }); }
+    if (a.salute <= 0) { a.vivo = 0; a.distruttoAl = s.passo; s.distruttiTerra++; s.eventi.push('distrutto'); s.lampi.push({ tipo: 'esplosione', x: a.x, y: a.y, z: a.z }); }
     return true;
   }
   for (const m of s.mezzi) {
@@ -1186,7 +1018,6 @@ export function colpoContro(s, c, ex, ey, ez) {
     const lungo = ox * n.fx + oz * n.fz, lato = ox * n.fz - oz * n.fx;
     if (lungo < -L || lungo > L || lato < -L * 0.11 || lato > L * 0.11 || py < 0) continue;
     n.danni++;
-    n.colpiPeso = (n.colpiPeso || 0) + c.danno; n.colpiLungo = (n.colpiLungo || 0) + c.danno * lungo / L;   // dove arrivano i colpi (-1 poppa … +1 prua): solo la grafica lo legge
     danneggia(n, c.danno * (s.dannoTerra || 1));
     s.eventi.push('centro');
     s.lampi.push({ tipo: 'scintille', x: px, y: py, z: pz, nave: 1 });
@@ -1250,9 +1081,7 @@ export function perdiAggancio(s) {
 // numeri dei nemici per l'impronta
 export function improntaNemici(s, v) {
   v.push(s.fase, s.faseFino, s.fineAttacco, s.difficile);
-  improntaSommergibili(s, v);
-  improntaSbarco(s, v);
-  for (const n of s.navi) { v.push(n.x, n.z, n.prossimo, n.raffica, n.danni, n.salute, n.scudo, n.vivo, n.dev, n.rot, n.k || 1); for (const g of n.armi) v.push(g.prossimo, g.raffica); }
+  for (const n of s.navi) { v.push(n.x, n.z, n.prossimo, n.raffica, n.danni, n.salute, n.scudo, n.vivo, n.dev, n.rot); for (const g of n.armi) v.push(g.prossimo, g.raffica); }
   v.push(s.caso, s.salute, s.abbattuti, s.distruttiTerra, s.distruttaContraerea, s.ondata, s.prossimaOndata, s.abbattutoVolte, s.zeri.length, s.colpiNemici.length, s.granate.length);
   for (const z of s.zeri) v.push(z.x, z.y, z.z, z.fx, z.fy, z.fz, z.vel, z.stato, z.salute, z.scudo);
   for (const a of s.aTerra) v.push(a.salute, a.scudo);

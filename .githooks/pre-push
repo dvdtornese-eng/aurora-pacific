@@ -1,5 +1,0 @@
-#!/bin/sh
-# Prima di ogni push: niente segni di conflitto e niente numeri doppi nel registro delle regole.
-# Si attiva con: git config core.hooksPath .githooks   (una volta per clone)
-# Per saltarlo una volta sola (sconsigliato): git push --no-verify
-cd "$(git rev-parse --show-toplevel)" && node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-conflitti.mjs

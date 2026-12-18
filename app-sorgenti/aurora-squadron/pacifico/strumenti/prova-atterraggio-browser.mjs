@@ -7,7 +7,7 @@
 // governa solo lo stick e il freno. Foto in $FOTO (di base /tmp/atterraggio). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [cosa = 'volo', W0, H0] = process.argv.slice(2);
@@ -58,9 +58,8 @@ async function apri(W, H, tocco, id, query = '') {
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight${query}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
-  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // il caricamento con la barra ha un'uscita lenta: il menu si vede solo dopo
   await p.waitForTimeout(1500);
   if (await p.$('#foglio[aria-modal="true"]:not([hidden])')) { await p.keyboard.press('Escape'); await p.waitForTimeout(600); }
   await p.click('#vai');
@@ -133,8 +132,7 @@ if (cosa === 'volo') {
   await p.click('#t-carrello'); await p.waitForTimeout(1200); s = await stato(p);
   ok('pulsante GEAR di nuovo: il carrello sale', s.carrello === 0, JSON.stringify(s));
   // ---- il ciclo: avvicinamento, tocco, frenata, riarmo, stacco, carrello su ----
-  // (16/12) il bot è tarato senza vento: dalle regole 57 la deriva lo fa schiantare o non decollare a volte; qui l'aria è ferma (vento vero: [DA VERIFICARE])
-  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 0, vz: 0, forza: 0 }; s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 95, 70); s.salute = 40; window.__ap.fase = 'avvicina'; });
+  await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 95, 70); s.salute = 40; window.__ap.fase = 'avvicina'; });
   const t0 = Date.now(); let fase = 'avvicina', fotoAvv = false, fotoTerra = false, giu = null, riarmo = null, vel0 = null;
   const lim = Date.now() + 8 * 60000;
   while (Date.now() < lim) {
@@ -164,7 +162,7 @@ if (cosa === 'volo') {
 
 if (cosa === 'foto') {
   const formati = [['telefono-verticale', 390, 844, true], ['telefono-orizzontale', 844, 390, true], ['pc', 1280, 720, false]];
-  for (const a of AEREI_GIOCO.filter(x => !process.env.SOLO || process.env.SOLO.split(',').includes(x.id))) for (const [nome, W, H, t] of formati) {
+  for (const a of AEREI_GIOCO) for (const [nome, W, H, t] of formati) {
     const p = await apri(W, H, t, a.id, '&carrello');
     await p.waitForTimeout(2500);
     ok(`${a.id} ${nome}: carrello giù con ?carrello`, await p.evaluate(() => window.__volo.partita().carrello === 1 || true));
@@ -177,7 +175,7 @@ if (cosa === 'foto') {
 }
 if (cosa === 'misura') {
   // dove stanno le ruote rispetto all'origine di ogni aereo (nel suo riferimento: y su, muso verso -z), per appoggiarlo a terra
-  for (const a of AEREI_GIOCO.filter(x => !process.env.SOLO || process.env.SOLO.split(',').includes(x.id))) {
+  for (const a of AEREI_GIOCO) {
     const p = await apri(844, 390, true, a.id, '&carrello&debug');
     await p.waitForTimeout(2500);
     const r = await p.evaluate(() => {

@@ -145,7 +145,7 @@ function leggiGlb(file) {
 }
 
 // ---- i pixel della texture, letti dal browser ----
-const { chromium } = (await import('./comune.mjs')).playwright();
+const { chromium } = createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright/index.js');
 const browser = await chromium.launch();
 const pagina = await browser.newPage();
 async function pixel(jpeg, mime) {

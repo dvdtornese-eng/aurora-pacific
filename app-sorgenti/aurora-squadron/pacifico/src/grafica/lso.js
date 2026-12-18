@@ -8,7 +8,6 @@
 //   · il segnalatore: un uomo con la giacca gialla sulla piattaforma di sinistra, con due palette: braccia dritte se si è sulla linea,
 //     un po' giù se si è alti, un po' su se si è bassi, sopra la testa e agitate nel «wave off».
 // Niente luci vere, niente ombre, un solo gruppo: una ventina di mesh in tutto.
-import { posaNave } from './posa-nave.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { uomoGeometria, bracciaUomo, materialeUomini } from './uomo.js';
@@ -27,8 +26,6 @@ function disco() {
   return t;
 }
 
-// (16/12) l'unico materiale dei due segnalatori: di notte prende una luce propria (emissive, vedi aggiorna), così le figure si leggono
-const matLum = materialeUomini();
 export function creaLso(scena, terreno) {
   const pista = terreno.piste.find(p => p.ponte);
   if (!pista) return { aggiorna() {} };
@@ -39,7 +36,7 @@ export function creaLso(scena, terreno) {
   const [aX, aZ] = PORTAEREI.pista.a, [bX, bZ] = PORTAEREI.pista.b;
   const px = bX - aX, pz = bZ - aZ, L = Math.hypot(px, pz), ux = px / L, uz = pz / L;
   g.matrixAutoUpdate = false;
-  const seguiNave = () => { posaNave(g.matrix); g.matrixWorldNeedsUpdate = true; };
+  const seguiNave = () => { g.matrix.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z); g.matrixWorldNeedsUpdate = true; };
   seguiNave();
 
   // ---- i cavi d'arresto ----
@@ -53,7 +50,7 @@ export function creaLso(scena, terreno) {
   // ---- la palla e il segnalatore, sul bordo sinistro in fondo, a poppa del punto di tocco ----
   // coordinate della nave (X a dritta, Z verso poppa): a sinistra della pista e un po' a poppa del cavo 3
   const lungoZ = aZ - pista.cavi[2] * Math.abs(uz);   // Z del cavo 3
-  const lente = new THREE.Group(); lente.position.set(-Math.min(24.5, PORTAEREI.scafo.semi - 2), Q, lungoZ);   // (17/12) sul bordo sinistro: col ponte stretto di 32 m sta a −14
+  const lente = new THREE.Group(); lente.position.set(-24.5, Q, lungoZ);
   // guarda indietro, lungo l'asse della pista verso poppa (−u)
   lente.rotation.y = Math.atan2(-ux, -uz);
   g.add(lente);
@@ -66,12 +63,7 @@ export function creaLso(scena, terreno) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: colore, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     s.position.set(x, y, z); s.userData.dim = dim; lente.add(s); return s;
   };
-  // (16/12, fluidità) la linea giusta: sette luci verdi fisse = un solo Points (una chiamata invece di sette). Il lato in metri come
-  // quello degli sprite: three non conta il campo visivo nella grandezza dei punti, la correzione sta in aggiorna()
-  const DIM_VERDI = 0.5;
-  const geoVerdi = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1.5, -1, -0.5, 0, 0.5, 1, 1.5].flatMap(x => [x, 3.5, 0.4]), 3));
-  const verdi = new THREE.Points(geoVerdi, new THREE.PointsMaterial({ color: 0x38ff6a, size: DIM_VERDI, sizeAttenuation: true, map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-  verdi.frustumCulled = false; lente.add(verdi);
+  const verdi = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5].map(x => sprite(0x38ff6a, x, 3.5, 0.4, 0.5));   // la linea giusta
   const palla = sprite(0xffb020, 0, 3.5, 0.45, 0.95);                                              // la palla
   const rosse = [1.6, 1.2, 0.8, 0.4].flatMap(y => [-1.65, 1.65].map(x => sprite(0xff2a1a, x, 3.5 + y * 1.1 + (y > 0 ? 0.5 : 0), 0.4, 0.55)));
   for (const r of rosse) r.visible = false;
@@ -80,16 +72,11 @@ export function creaLso(scena, terreno) {
   const uomo = new THREE.Group(); uomo.position.set(-4.2, 0.2, 0); lente.add(uomo);
   // (16/12) un uomo vero (grafica/uomo.js) in giacca gialla e elmo giallo, senza le braccia: quelle sono due perni alla spalla che
   // girano con rotation.z (0 = orizzontali), ognuna con la sua paletta in mano
-  uomo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], braccia: [false, false] }), matLum));
-  // il faro della piattaforma: un grande alone caldo dietro la figura (di notte)
-  const alonePiatt = new THREE.Sprite(new THREE.SpriteMaterial({ map: disco(), color: 0xffd9a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); alonePiatt.position.set(-4.2, 1.5, -0.6); alonePiatt.scale.set(5.5, 5.5, 1); alonePiatt.visible = false; lente.add(alonePiatt);
-  const aloniPalette = [];
+  uomo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], braccia: [false, false] }), materialeUomini()));
   const braccia = [-1, 1].map(lato => {
     const perno = new THREE.Group(); perno.position.set(lato * 0.26, 1.385, 0);
-    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09], lato), matLum));
+    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09], lato), materialeUomini()));
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.04), paletta); p.position.set(lato * 0.78, 0, -0.06); perno.add(p);
-    // (16/12) di notte le palette sono luminose (il segnalatore le tiene accese: arancio acceso e un alone), spente di giorno
-    const al = new THREE.Sprite(new THREE.SpriteMaterial({ map: disco(), color: 0xff8a30, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); al.position.set(lato * 0.78, 0, -0.1); al.scale.set(1.4, 1.4, 1); al.visible = false; perno.add(al); aloniPalette.push(al);
     uomo.add(perno); return perno;
   });
   // ---- (16/12) le luci del ponte per gli appontaggi di notte: la linea di mezzo verde, i bordi della pista, i cavi in giallo,
@@ -103,12 +90,9 @@ export function creaLso(scena, terreno) {
     luce(aX + ux * d - perpX * 10.5, aZ + uz * d - perpZ * 10.5, Y, 0xdfeaff);
   }
   for (const c of pista.cavi) for (const l of [-10.5, 10.5]) luce(aX + ux * c + perpX * l, aZ + uz * c + perpZ * l, Y, 0xffcc33);
-  // (52) fanali di poppa e luci dell'isola secondo la nave (l'isola americana sta a dritta, la giapponese a sinistra)
-  const S = PORTAEREI.scafo, I = PORTAEREI.isola, iX = (I.x0 + I.x1) / 2, alta = I.alta + 16;
-  const [fS, fD] = S.semi < 20 ? [-S.semi + 2, S.semi - 2] : [-14, 17];
-  luce(fS, S.poppa, Y + 0.3, 0xff2a1a); luce(fD, S.poppa, Y + 0.3, 0xff2a1a);
+  luce(-14, 123, Y + 0.3, 0xff2a1a); luce(17, 123, Y + 0.3, 0xff2a1a);
   for (const [z, a, b] of PORTAEREI.profilo) { luce(a, z, Y - 0.2, 0x7fa8ff); luce(b, z, Y - 0.2, 0x7fa8ff); }
-  luce(iX, (I.z0 + I.z1) / 2, Q + alta, 0xff2a1a); luce(iX, I.z0 + 3, Q + I.alta, 0xffffff); luce(iX, I.z1 - 4, Q + I.alta, 0xffffff);
+  luce(26, 20, Q + 46, 0xff2a1a); luce(26, -8, Q + 30, 0xffffff); luce(26, 46, Q + 30, 0xffffff);
   const geoLuci = new THREE.BufferGeometry();
   geoLuci.setAttribute('position', new THREE.Float32BufferAttribute(pt, 3));
   geoLuci.setAttribute('color', new THREE.Float32BufferAttribute(co, 3));
@@ -116,41 +100,6 @@ export function creaLso(scena, terreno) {
   const matLuci = (size, att) => new THREE.PointsMaterial({ size, sizeAttenuation: att, map: mapLuci, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   const luciVicine = new THREE.Points(geoLuci, matLuci(1.1, true)), luciLontane = new THREE.Points(geoLuci, matLuci(6, false));
   for (const l of [luciVicine, luciLontane]) { l.visible = false; l.frustumCulled = false; l.renderOrder = 2; g.add(l); }
-  // (regole 65) la barricata: una rete tesa di traverso al ponte tra due montanti, a PISTA.barricata metri da poppa. Si alza solo
-  // quando l'aereo ha un guasto (gancio o carrello), si abbassa quando non serve
-  const barricata = new THREE.Group(); barricata.visible = false; g.add(barricata);
-  {
-    const d = PISTA.barricata, cx = aX + ux * d, cz = aZ + uz * d, m = pista.largo / 2 + 1.5, alt = 4.6, pts = [];
-    const P = (k, y) => [cx + perpX * k, Q + y, cz + perpZ * k];
-    pts.push(...P(-m, 0), ...P(-m, alt), ...P(m, 0), ...P(m, alt), ...P(-m, alt), ...P(m, alt));
-    for (let k = -m; k <= m + 0.01; k += 1.2) pts.push(...P(k, 0.3), ...P(k, alt));
-    for (let y = 0.8; y < alt; y += 0.9) pts.push(...P(-m, y), ...P(m, y));
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    barricata.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xf2e6c8 })));
-    // la rete vera e propria (un velo chiaro) e i due montanti: si vede anche da lontano
-    const rete = new THREE.Mesh(new THREE.PlaneGeometry(2 * m, alt), new THREE.MeshBasicMaterial({ color: 0xf2e6c8, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
-    rete.position.set(0, 0, 0); rete.geometry.translate(0, alt / 2, 0); rete.rotation.y = Math.atan2(ux, uz) + Math.PI / 2; rete.position.set(cx, Q, cz);
-    barricata.add(rete);
-    for (const k of [-m, m]) { const mo = new THREE.Mesh(new THREE.BoxGeometry(0.5, alt + 0.6, 0.5), new THREE.MeshBasicMaterial({ color: 0xd9a21b })); mo.position.set(cx + perpX * k, Q + alt / 2, cz + perpZ * k); barricata.add(mo); }
-  }
-  // (regole 56) la manica a vento sull'isola: un palo e quattro tronchi di cono arancio e bianchi. Punta dove va il vento (nelle
-  // coordinate della nave) e si abbassa col vento debole: orizzontale da 12 m/s, floscia a vento zero
-  const manica = new THREE.Group(); manica.position.set(31, Q + 36, 4); g.add(manica);
-  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 5), new THREE.MeshLambertMaterial({ color: 0x555555 }));
-  palo.position.y = -2; manica.add(palo);
-  const sacca = new THREE.Group(); manica.add(sacca);
-  for (let k = 0; k < 4; k++) {
-    const r0 = 0.55 - k * 0.1, r1 = r0 - 0.1;
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1.1, 8, 1, true), new THREE.MeshLambertMaterial({ color: k % 2 ? 0xf4f4f0 : 0xe8541c, side: THREE.DoubleSide }));
-    tr.rotation.z = Math.PI / 2; tr.position.x = 0.6 + k * 1.1; sacca.add(tr);
-  }
-  const posaManica = vento => {
-    const c = Math.cos(PORTAEREI.psi), s = Math.sin(PORTAEREI.psi), vx = vento ? vento.vx : 0, vz = vento ? vento.vz : 0;
-    const lx = vx * c - vz * s, lz = vx * s + vz * c, f = vento ? vento.forza : 0;
-    if (f > 0.2) manica.rotation.y = Math.atan2(-lz, lx);
-    sacca.rotation.z = -(1 - Math.min(1, f / 12)) * Math.PI / 2;
-  };
-  posaManica(null);
   scena.add(g);
 
   // (16/12) la navetta e la guida della catapulta, solo nei filmati d'operazione (filmati.js): fuori dal gruppo `g`, che nei
@@ -159,14 +108,10 @@ export function creaLso(scena, terreno) {
   // e braccio puntato verso prua (via!). Guarda verso -Z del suo gruppo; chi lo usa lo gira lungo la corsa
   function creaSegnalatoreLancio() {
     const gr = new THREE.Group(), corpo = new THREE.Group(); gr.add(corpo); gr.visible = false;
-    corpo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], occhialoni: true, braccia: [true, false] }), matLum));
+    corpo.add(new THREE.Mesh(uomoGeometria({ maglia: [0.95, 0.78, 0.09], pantaloni: [0.17, 0.18, 0.2], elmo: [0.95, 0.78, 0.09], occhialoni: true, braccia: [true, false] }), materialeUomini()));
     const perno = new THREE.Group(); perno.position.set(0.26, 1.385, 0); corpo.add(perno);
-    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09]), matLum));
-    // (16/12) di notte: la bacchetta luminosa in mano (un tubo giallo acceso e il suo alone), spenta di giorno
-    const bacchetta = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 6), new THREE.MeshBasicMaterial({ color: 0xffe060 })); bacchetta.position.set(0, -0.78, 0); perno.add(bacchetta);
-    const alone = new THREE.Sprite(new THREE.SpriteMaterial({ map: disco(), color: 0xffd040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); alone.position.set(0, -0.95, 0); alone.scale.set(1.1, 1.1, 1); perno.add(alone);
-    bacchetta.visible = alone.visible = false;
-    return { gruppo: gr, lume(f) { bacchetta.visible = alone.visible = f > 0; alone.material.opacity = f; }, posa(k) {
+    perno.add(new THREE.Mesh(bracciaUomo([0.95, 0.78, 0.09]), materialeUomini()));
+    return { gruppo: gr, posa(k) {
       perno.rotation.x = Math.PI - k * Math.PI / 2;   // alto → avanti
       corpo.rotation.x = -0.7 * k; corpo.position.y = -0.25 * k;
     } };
@@ -201,7 +146,6 @@ export function creaLso(scena, terreno) {
     },
     // catapulta(s): la navetta in coordinate nave [X, Z, dx, dz] mentre la catapulta spinge, altrimenti null
     catapulta(s) {
-      if (PORTAEREI.senzaCata) { cataOn = false; gc.visible = false; return null; }   // ponte giapponese: corsa libera, niente catapulta
       const pronto = !!(s && !s.cata && s.rulla && s.terreno.piste[s.pistaTerra] && s.terreno.piste[s.pistaTerra].ponte && s.vel < 4 && !nascosto);
       const on = !!(s && s.cata && !nascosto);
       if (!on && !pronto) { cataOn = false; gc.visible = false; return null; }
@@ -210,8 +154,7 @@ export function creaLso(scena, terreno) {
         cataOn = false; gc.visible = true; guidaC.visible = navettaC.visible = false; sigC.gruppo.visible = true;
         gc.matrix.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z); gc.matrixWorldNeedsUpdate = true;
         const dx = Math.sin(ang), dz = Math.cos(ang);
-        const conto = (s.cataConto || 0) / 127;   // il conto alla rovescia: con il turbo dato il braccio scende piano e si china
-        sigC.posa(conto * conto * 0.55); sigC.gruppo.position.set(X + dx * 6 - dz * 8, Q, Z + dz * 6 + dx * 8); sigC.gruppo.rotation.y = Math.atan2(-dx, -dz);
+        sigC.posa(0); sigC.gruppo.position.set(X + dx * 6 - dz * 8, Q, Z + dz * 6 + dx * 8); sigC.gruppo.rotation.y = Math.atan2(-dx, -dz);
         return null;
       }
       guidaC.visible = navettaC.visible = true;
@@ -232,14 +175,7 @@ export function creaLso(scena, terreno) {
       const forza = Math.min(1, Math.max(0, (buio - 0.45) / 0.35));
       luciVicine.visible = luciLontane.visible = forza > 0;
       luciVicine.material.opacity = forza; luciLontane.material.opacity = forza * 0.85;
-      matLum.emissive.setRGB(0.55 * forza, 0.42 * forza, 0.22 * forza);   // la luce sulle figure dei segnalatori
-      alonePiatt.visible = forza > 0; alonePiatt.material.opacity = 0.55 * forza;
-      paletta.color.setHex(forza > 0 ? 0xffb060 : 0xe8541c); paletta.emissive.setHex(forza > 0 ? 0xff7a20 : 0x000000); paletta.emissiveIntensity = forza;
-      for (const al of aloniPalette) { al.visible = forza > 0; al.material.opacity = forza; const dd = Math.max(1.4, camera.position.distanceTo(v) * 0.02); al.scale.set(dd, dd, 1); }
-      sigC.lume(forza); sigN.lume(forza);
       seguiNave();
-      posaManica(s && s.vento);
-      barricata.visible = !!(s && s.guasto);
       // le luci grandi almeno ~12 px da lontano: dim = max(dim in metri, distanza × 0.015)
       lente.getWorldPosition(v);
       const dist = camera.position.distanceTo(v), min = clamp(dist * 0.014, 0, 14);
@@ -256,8 +192,7 @@ export function creaLso(scena, terreno) {
       palla.position.y = 3.5 + (e ? sale : 0);
       palla.material.color.setHex(e && alto < -4 ? 0xff3a1a : 0xffb020);
       palla.material.opacity = e ? 1 : 0.35;
-      { const d = Math.max(palla.userData.dim, min * 1.25); palla.scale.set(d, d, 1); }
-      verdi.material.size = Math.max(DIM_VERDI, min) / Math.tan(camera.fov * Math.PI / 360);   // come uno sprite: lato in metri
+      for (const l of [...verdi, palla]) { const d = Math.max(l.userData.dim, min * (l === palla ? 1.25 : 1)); l.scale.set(d, d, 1); }
       lampo = riprova ? Math.floor(tempo * 4) % 2 : 0;
       for (const r of rosse) { r.visible = riprova && lampo === 1; const d = Math.max(r.userData.dim, min); r.scale.set(d, d, 1); }
       // il segnalatore: braccia dritte sulla linea, giù se alto, su se basso, in alto e agitate nel wave off

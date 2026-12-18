@@ -3,7 +3,7 @@
 // Modello: prova-hangar-browser.mjs (sito finto con l'accesso fatto). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const MISS = process.env.MISSIONE || 'convoy';
@@ -68,19 +68,12 @@ for (const [nome, W, H, tocco] of FORMATI) {
   console.log('---', nome);
   // il caricamento: la pagina si apre col trailer e si fotografa mentre carica
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
-  if (process.env.SENZA_CARICA) { await ctx.close(); } else {
   const c = await ctx.newPage();
   await c.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?q=bassa`);
   await c.waitForTimeout(1800); await foto(c, nome, '1-caricamento');
   await c.waitForTimeout(2500); await foto(c, nome, '2-trailer');
-  await ctx.close(); }
+  await ctx.close();
   const p = await apri(W, H, tocco);
-  await p.evaluate(() => window.__volo.menu.apri('pilota')); await p.waitForTimeout(900);
-  await foto(p, nome, '5-libretto');
-  await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(300);
-  await p.evaluate(() => window.__volo.menu.apri('scuola')); await p.waitForTimeout(900);
-  await foto(p, nome, '6-scuola');
-  await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(300);
   await p.evaluate(() => window.__volo.menu.apri('sopravvivenza')); await p.waitForTimeout(900);
   await foto(p, nome, '3-survival');
   await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(300);

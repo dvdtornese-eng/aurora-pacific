@@ -14,7 +14,7 @@ const INCLINA_ROLLIO = 32 * GRADI;   // inclinazione del telefono (come un volan
 const INCLINA_BECCHEGGIO = 22 * GRADI;   // inclinazione avanti/indietro per avere cabrata o picchiata piene
 const VIBRA_LIVELLO = { piena: 1, leggera: 0.5, spenta: 0 };   // opzione VIBRATION: vale per gamepad e telefono
 
-export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrello, ordini, salta, armi = {} }) {
+export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrello, ordini, armi = {} }) {
   const stato = {
     dispositivo: 'nessuno',      // 'tocco' | 'mouse' | 'tastiera' | 'gamepad'
     opzioni: { facile: true, inverti: false, aiuto: 'medio', autofuoco: true, vibra: 'piena', inclina: false, mancino: false },
@@ -26,18 +26,16 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
     gamepad: null,
     vibra: null,
     manovra: false,              // acrobazia chiesta (pulsante, doppio tocco, doppio clic, E, X del gamepad): vale una lettura
-    salta: false,                // lancio col paracadute chiesto (tasto J, pulsante BAIL OUT): vale una lettura (regole 40)
     carrello: false,             // carrello chiesto (pulsante GEAR, tasto G, Y del gamepad): vale una lettura, come l'acrobazia
     ordini: false,               // ordine ai gregari chiesto (pulsante, tasto T, B del gamepad): vale una lettura (regole 28)
     armi: 0,                     // armi d'attacco chieste (bit TASTO.BOMBA, GRAPPOLO, RAZZI): valgono una lettura, come il carrello (regole 31)
     tocco2: { t: -1, x: 0, y: 0 },   // ultimo tocco sulla parte destra, per riconoscere il doppio tocco
-    padX: false, padY: false, padL3: false, padB: false, padCroce: [false, false, false],
+    padX: false, padY: false, padB: false, padCroce: [false, false, false],
     mira: creaMira(),            // il mouse come una cloche (vedi mira.js)
     puntaEVola: false,           // vero quando, in questa lettura, comanda il mouse
   };
   const chiediManovra = () => { stato.manovra = true; };
   const chiediCarrello = () => { stato.carrello = true; };
-  const chiediSalto = () => { stato.salta = true; };
   const chiediOrdini = () => { stato.ordini = true; };
   const chiediArma = bit => { stato.armi |= bit; };
   const cloche = { sx: 0, sy: 0 };   // lo stick del mouse letto a ogni passo (sempre lo stesso oggetto)
@@ -123,9 +121,6 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
   // pulsante del carrello a schermo (compare solo vicino al suolo, vedi main.js)
   if (carrello) carrello.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); chiediCarrello(); if (e.pointerType !== 'mouse') { stato.dispositivo = 'tocco'; tic(); } });
 
-  // pulsante del lancio (compare solo col motore in fiamme o con la salute quasi finita, vedi main.js)
-  if (salta) salta.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); chiediSalto(); if (e.pointerType !== 'mouse') { stato.dispositivo = 'tocco'; tic(); } });
-
   // pulsante degli ordini ai gregari (compare solo se ci sono gregari, vedi main.js)
   if (ordini) ordini.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); chiediOrdini(); if (e.pointerType !== 'mouse') { stato.dispositivo = 'tocco'; tic(); } });
 
@@ -152,7 +147,6 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     if (e.code === 'KeyE' || e.code === 'KeyR') chiediManovra();
     if (e.code === 'KeyG') chiediCarrello();
-    if (e.code === 'KeyJ') chiediSalto();   // Jump (paracadute)
     if (e.code === 'KeyT') chiediOrdini();   // Tell the wingmen
     if (e.code === 'Digit1' || e.code === 'Numpad1') chiediArma(TASTO.BOMBA);
     if (e.code === 'Digit2' || e.code === 'Numpad2') chiediArma(TASTO.GRAPPOLO);
@@ -183,7 +177,7 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
         turbo = tasto(7); freno = tasto(6);
       }
       // Mappa completa (16/12; prima Y valeva carrello e cambio vista insieme, B ordini e sguardo dietro insieme):
-      //   A / RB fuoco · RT turbo · LT freno · X acrobazia · Y carrello · LB ordine ai gregari · L3 lancio col paracadute
+      //   A / RB fuoco · RT turbo · LT freno · X acrobazia · Y carrello · LB ordine ai gregari
       //   B (tenuto) guardare dietro, in main.js · croce giù o R3 cambio vista, in main.js · croce su/sinistra/destra armi
       const x = tasto(2);
       if (x && !stato.padX) chiediManovra();
@@ -191,9 +185,6 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
       const y = tasto(3);
       if (y && !stato.padY) chiediCarrello();
       stato.padY = y;
-      const l3 = tasto(10);   // (16/12) L3: lancio col paracadute (solo con fuoco o salute quasi finita)
-      if (l3 && !stato.padL3) chiediSalto();
-      stato.padL3 = l3;
       const lb = tasto(4);
       if (lb && !stato.padB) chiediOrdini();
       stato.padB = lb;
@@ -258,7 +249,6 @@ export function creaComandi({ superficie, stick, pomello, tasti, manovra, carrel
     if (stato.puntaEVola) b |= TASTO.PUNTA;
     if (stato.manovra) { b |= TASTO.MANOVRA; stato.manovra = false; }
     if (stato.carrello) { b |= TASTO.CARRELLO; stato.carrello = false; }
-    if (stato.salta) { b |= TASTO.SALTA; stato.salta = false; }
     if (stato.ordini) { b |= TASTO.ORDINE; stato.ordini = false; }
     if (stato.armi) { b |= stato.armi; stato.armi = 0; }
     return { sx: Math.round(sx * 100), sy: Math.round(sy * 100), b };

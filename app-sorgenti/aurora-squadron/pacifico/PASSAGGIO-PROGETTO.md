@@ -386,14 +386,3 @@ Per il carrello il Mac ha fatto **solo la grafica** (ramo `claude/pacifico-carre
 > `PASSAGGIO-PROGETTO.md`, poi `PIANO-MASTER.md` (sezioni 1, 2, 5) e `STATO-PROGETTO.md`. Rispondi sempre in italiano. Davide ha detto «ferma tutto» il 16/12 alle 00:01 UTC:
 > **non pubblicare codice su `main` finché lui non riattiva il mandato**; il primo compito è chiudere B1 sul ramo, con le prove di §11, e portare a Davide il risultato.
 > Prima di scrivere codice nuovo: domande a scelta multipla se qualcosa non è chiaro, poi il prompt da ingegnere da fargli approvare.
-
-## Gregari, scuola, rifornimento, navi, carichi (17/12, regole 109)
-Richieste di Davide e come sono risolte (se si riparte da zero, queste sono le decisioni):
-- **Gregari bot sempre presenti**: 2 in ogni capitolo (1 nel III), 2 nel Dogfight e nel volo libero (`GREGARI_CAPITOLO`, `GREGARI_LIBERO`, `sim/gregari.js`). Volano leggermente DAVANTI al giocatore (COVER −60 m / 45 m di lato, FORM −40 / 30), così si vedono dalla camera dietro.
-- **Ordini visibili**: ATTACK/MY TARGET senza Zero in vista mandano i gregari 1,1 km avanti (`posto.AVANTI`); `segniOrdini(s)` dà i segni 3D (anello sul bersaglio o sul punto «là davanti», rosso → verde quando lo stanno facendo; freccina sopra ogni gregario per 5 s dopo l'ordine), disegnati da `scuola-segni.js` anche fuori dalla scuola.
-- **Segni 3D in profondità**: le frecce della scuola non sono più incollate allo schermo: sono punti nel mondo 320 m davanti al muso (`ref` in `segniScuola`), piccole come oggetti lontani, non coprono l'aereo; gli anelli scalano con la distanza.
-- **Scuola breve**: 11 passi, ~96 s col pilota automatico (`prova-scuola.mjs`); atterraggio/decollo/bombardieri tolti (si imparano in volo); le bombe si montano solo al passo BOMB.
-- **Rifornimento per difficoltà** (`opzioni.aiuto`, `volo.js` allestisci): FACILE niente carburante né munizioni da contare, MEDIO come prima (10 min), DIFFICILE 7 min. Il replay salva `aiutoVolo`.
-- **Bombe e razzi solo dove servono**: il volo libero e il Dogfight partono puliti (solo mitragliatrici) se l'hangar non ha una scelta salvata; le missioni d'attacco partono col carico completo; la scuola ha le bombe solo al passo BOMB.
-- **Navi che non si compenetrano**: `separaNavi` in `sim/navi.js` (scafi a capsula, ≥ 34 m, spinta non cumulativa) dopo il moto di ogni passo; la causa erano le navi ferite che restano indietro fino a 900 m e attraversano quelle dietro. Controllo: `strumenti/prova-navi-distanze.mjs` (completo: 12 teatri × 4 casi; `RAPIDA=1` nella build via `prova-regressioni.mjs` n. 6-7).
-- Limiti: nessuna prova su telefono vero; foto della scuola 3D non fatte nel browser (verificato solo a codice e col pilota automatico); le navi fisse dello sbarco non si spostano (si sposta l'altra).

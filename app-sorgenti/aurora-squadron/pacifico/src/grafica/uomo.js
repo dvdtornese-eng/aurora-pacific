@@ -11,8 +11,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-// (16/12) `leggero`: meno lati nei tubi e nelle sfere (circa la metà dei triangoli), per chi sta in tanti nella scena
-let RID = 1;
 const Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), q = new THREE.Quaternion();
 const PELLE = [0.78, 0.58, 0.44], STIVALI = [0.12, 0.1, 0.09], OCCHIALI = [0.1, 0.1, 0.11], LENTI = [0.45, 0.55, 0.5], CAPELLI = [0.16, 0.11, 0.08], LABBRA = [0.55, 0.3, 0.27], BIANCO = [0.9, 0.9, 0.88];
 
@@ -32,12 +30,12 @@ const osso = (gs, o) => { for (const g of [].concat(gs)) g.setAttribute('osso', 
 // un tubo da a a b, largo r0 in a e r1 in b
 function tubo(a, b, r0, r1, c, tinta, seg = 7) {
   v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-  const g = new THREE.CylinderGeometry(r1, r0, v.length(), Math.max(4, Math.round(seg * RID)), 1);
+  const g = new THREE.CylinderGeometry(r1, r0, v.length(), seg, 1);
   g.applyQuaternion(q.setFromUnitVectors(Y, v.normalize()));
   g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
   return colora(g, c, tinta);
 }
-const ovale = (p, rx, ry, rz, c, tinta, seg = 8, anelli = 6) => colora(new THREE.SphereGeometry(1, Math.max(4, Math.round(seg * RID)), Math.max(3, Math.round(anelli * (RID < 1 ? 0.67 : 1)))).scale(rx, ry, rz).translate(p[0], p[1], p[2]), c, tinta);
+const ovale = (p, rx, ry, rz, c, tinta, seg = 8, anelli = 6) => colora(new THREE.SphereGeometry(1, seg, anelli).scale(rx, ry, rz).translate(p[0], p[1], p[2]), c, tinta);
 
 // un braccio piegato appeso alla spalla (0,0,0): dall'alto in basso lungo −y, il gomito un po' indietro, la mano un po' avanti.
 // lato −1 o 1 dice solo da che parte la mano guarda
@@ -48,8 +46,7 @@ function braccio(manica, tinta, guanto, o = 0) {
 
 // L'uomo intero. opzioni: maglia [r,g,b] (con tinta: 1 il colore lo mette l'istanza), pantaloni, elmo [r,g,b] o null (capelli),
 // occhialoni (sull'elmo), braccia [sinistro, destro]: quali mettere (le altre le attacca chi le vuole muovere: `bracciaUomo`)
-export function uomoGeometria({ maglia = [0.9, 0.9, 0.9], tinta = 0, pantaloni = [0.3, 0.3, 0.24], elmo = null, occhialoni = false, braccia = [true, true], guanti = null, leggero = false, senzaVolto = false } = {}) {
-  RID = leggero ? 0.6 : 1;
+export function uomoGeometria({ maglia = [0.9, 0.9, 0.9], tinta = 0, pantaloni = [0.3, 0.3, 0.24], elmo = null, occhialoni = false, braccia = [true, true], guanti = null } = {}) {
   const el = elmo || maglia, tel = elmo ? 0 : tinta, mano = guanti || PELLE, p = [];
   for (const l of [-1, 1]) {
     p.push(...osso([tubo([l * 0.1, 0.96, 0], [l * 0.105, 0.52, -0.012], 0.097, 0.07, pantaloni, 0, 7),          // coscia
@@ -63,12 +60,11 @@ export function uomoGeometria({ maglia = [0.9, 0.9, 0.9], tinta = 0, pantaloni =
     }
   }
   p.push(ovale([0, 0.96, 0], 0.165, 0.085, 0.092, pantaloni, 0, 8, 5),                                     // bacino
-    colora(new THREE.CylinderGeometry(0.2, 0.158, 0.56, Math.max(6, Math.round(10 * RID)), 1).scale(1, 1, 0.62).translate(0, 1.18, 0), maglia, tinta),   // busto
+    colora(new THREE.CylinderGeometry(0.2, 0.158, 0.56, 10, 1).scale(1, 1, 0.62).translate(0, 1.18, 0), maglia, tinta),   // busto
     tubo([0, 1.43, 0], [0, 1.495, -0.005], 0.082, 0.066, maglia, tinta, 8),                              // colletto
     tubo([0, 1.42, 0], [0, 1.52, -0.01], 0.056, 0.05, PELLE, 0, 7),                                      // collo
-    ovale([0, 1.62, -0.005], 0.085, 0.108, 0.098, PELLE, 0, 9, 7));                                       // testa
-  // (16/12) senzaVolto: per chi si vede solo da lontano (meccanici delle basi) niente naso, occhi, bocca, mento, sopracciglia e orecchie
-  if (!senzaVolto) p.push(ovale([0, 1.595, -0.098], 0.016, 0.022, 0.028, PELLE, 0, 5, 4),                                       // naso
+    ovale([0, 1.62, -0.005], 0.085, 0.108, 0.098, PELLE, 0, 9, 7),                                       // testa
+    ovale([0, 1.595, -0.098], 0.016, 0.022, 0.028, PELLE, 0, 5, 4),                                       // naso
     ovale([-0.034, 1.628, -0.088], 0.017, 0.01, 0.01, BIANCO, 0, 5, 3), ovale([0.034, 1.628, -0.088], 0.017, 0.01, 0.01, BIANCO, 0, 5, 3),
     ovale([-0.034, 1.628, -0.095], 0.008, 0.008, 0.005, OCCHIALI, 0, 4, 3), ovale([0.034, 1.628, -0.095], 0.008, 0.008, 0.005, OCCHIALI, 0, 4, 3),   // occhi
     ovale([0, 1.562, -0.083], 0.024, 0.005, 0.01, LABBRA, 0, 6, 3),                                       // bocca
@@ -81,7 +77,6 @@ export function uomoGeometria({ maglia = [0.9, 0.9, 0.9], tinta = 0, pantaloni =
   if (occhialoni) p.push(colora(new THREE.BoxGeometry(0.15, 0.036, 0.026).translate(0, 1.68, -0.1), OCCHIALI, 0),
     ovale([-0.036, 1.68, -0.116], 0.026, 0.02, 0.008, LENTI, 0, 5, 3), ovale([0.036, 1.68, -0.116], 0.026, 0.02, 0.01, LENTI, 0, 5, 3));
   for (const g of p) if (!g.attributes.osso) osso(g, 0);
-  RID = 1;
   return mergeGeometries(p);
 }
 
@@ -94,7 +89,7 @@ export function bracciaUomo(manica, lato = 0, guanto = null) {
 }
 
 // il materiale: colori nei vertici, e dove `tinta` è 1 (maglia ed elmo) anche il colore dell'istanza. Il movimento sta nello shader:
-// attributo di istanza `moto` (x: 0 fermo, 1 cammina, 2 saluta con il braccio destro alzato, 3 lavora con le braccia avanti, 4 corre; y: fase) e `uTempo` in
+// attributo di istanza `moto` (x: 0 fermo, 1 cammina, 2 gesto con il braccio destro alzato che saluta; y: fase) e `uTempo` in
 // userData.tempo.value (secondi). Anche gambe e braccia girano attorno all'anca e alla spalla, senza ossa e senza costo per la CPU
 export function materialeUomini() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true }), tempo = { value: 0 };
@@ -117,9 +112,7 @@ export function materialeUomini() {
         bool gamba = osso < 2.5;
         _pv = gamba ? vec3(_sx * 0.1, 0.96, 0.0) : vec3(_sx * 0.26, 1.385, 0.0);
         if (moto.x < 1.5) _a = gamba ? -_sx * 0.42 * sin(ph) : _sx * 0.38 * sin(ph);
-        else if (moto.x < 2.5) { if (!gamba) _a = _sx > 0.0 ? 2.7 + 0.3 * sin(uTempo * 8.0 + moto.y) : 0.15; }
-        else if (moto.x < 3.5) { if (!gamba) _a = 1.0 + 0.15 * sin(uTempo * 3.0 + moto.y); }          // lavora: le braccia avanti
-        else { float pr = uTempo * 10.0 + moto.y; _a = gamba ? -_sx * 0.85 * sin(pr) : _sx * 0.7 * sin(pr); }   // corre
+        else if (!gamba) _a = _sx > 0.0 ? 2.7 + 0.3 * sin(uTempo * 8.0 + moto.y) : 0.15;
       }
       float _c = cos(_a), _s = sin(_a);
       objectNormal = vec3(objectNormal.x, _c * objectNormal.y - _s * objectNormal.z, _s * objectNormal.y + _c * objectNormal.z);`)

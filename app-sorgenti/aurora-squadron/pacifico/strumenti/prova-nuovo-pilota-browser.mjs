@@ -7,7 +7,7 @@
 // Playwright: PLAYWRIGHT=/percorso/playwright/index.js (di base quello del cloud). Vedi anche prova-nuovo-pilota.mjs (senza browser).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [nome = 'pc', W = '1280', H = '720', tocco = ''] = process.argv.slice(2);
@@ -137,7 +137,6 @@ await nuovoPilota(2);
 
 // ---- un volo nel pilota di prova (solo con VOLO=1): conta nella prova, non nella carriera vera ----
 if (process.env.VOLO) {
-  await chiudiOfferta();   // il foglio «scuola di volo» riappare per ogni pilota nuovo e coprirebbe il pulsante
   await p.click('#vai');
   await attendi(() => window.__volo.modo() === 'volo', null, 90000);
   ok('volo in prova: parte', true);

@@ -15,13 +15,8 @@ import tbf from './tbf.js';
 import sbd from './sbd.js';
 import a6m from './a6m.js';
 import jfight from './jfight.js';
-import f6f from './f6f.js';
-import { conForma } from '../forma-aerei.js';
 
-// (17/12) `forma` di una scheda: i suoi numeri sono nel riferimento della preparazione, qui diventano quelli finali (forma.js)
-export const AEREI_GIOCO = [p51, f4u, p38, p47, tbf, sbd, a6m, jfight, f6f].map(conForma);
+export const AEREI_GIOCO = [p51, f4u, p38, p47, tbf, sbd, a6m, jfight];
 export const SCHEDA = Object.fromEntries(AEREI_GIOCO.map(s => [s.id, s]));
 // l'aereo di riferimento: quello che si ha subito, e quello su cui si ripiega se un altro non si carica
 export const PRIMO = 'p51';
-// di quanto è stato allargato (x) e allungato (z) ogni aereo rispetto al file preparato; 1 se la scheda non dice niente
-export const FORMA = Object.fromEntries(AEREI_GIOCO.map(s => [s.id, { x: (s.forma && s.forma.x) || 1, z: (s.forma && s.forma.z) || 1 }]));

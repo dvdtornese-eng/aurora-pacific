@@ -29,7 +29,6 @@ import { amica } from './squadre.js';
 import { piantaBasi } from './grafica/basi.js';
 import { CABINA } from './grafica/cabine.js';
 import { PRIMO } from './aerei/index.js';
-import { t as trad, ROSA } from './lingua.js';
 
 const OTTONE = '#b8925a', OTTONE_SCURO = '#6e5430', CREMA = '#efe4c4', QUADRANTE = '#15130f', LANCETTA = '#ff9a2e';
 const FONT = 'Georgia, "Times New Roman", serif';
@@ -184,9 +183,9 @@ function cuoci(partita) {
     for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); }
     const raggio = Math.max(x1 - x0, z1 - z0) * 0.4;
     // la base nemica si chiama così e basta: il nome dello scenario («EAST») si confondeva con EASTERN I.
-    if (i.nemica) etichette.push({ x: m.base.cx, z: m.base.cz, raggio, testo: trad('ENEMY BASE'), nemica: true });
+    if (i.nemica) etichette.push({ x: m.base.cx, z: m.base.cz, raggio, testo: 'ENEMY BASE', nemica: true });
     else if (i.nome === 'Eastern Island' || i.nome === 'Sand Island') {
-      etichette.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, raggio, testo: trad(i.etichetta || (i.nome === 'Eastern Island' ? 'EASTERN I.' : 'SAND I.')), nemica: false });
+      etichette.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, raggio, testo: i.etichetta || (i.nome === 'Eastern Island' ? 'EASTERN I.' : 'SAND I.'), nemica: false });
     }
   }
 
@@ -270,34 +269,18 @@ export function creaHud(canvas, scena) {
 
   // la minimappa in basso a sinistra (vedi disegna): grande uguale sul telefono, un po' più grande sugli schermi grandi.
   // r = raggio, (mx, my) = centro, in px
-  // (16/12) la carta tattica: un tocco sulla minimappa (o N) la ingrandisce, con il vento e la legenda; di nuovo e torna piccola.
-  // In orizzontale resta in basso a sinistra, in verticale sale sotto i contatori (in basso starebbe sopra i tre quadranti)
-  let grande = false;
-  // telefono in piedi: quadranti piccoli (raggio QV) in fila in basso a sinistra, il resto della larghezza è dei pulsanti
-  const QV = 27, verticale = (w, h) => telefono && h > w && Math.min(w, h) < 500;
-  function posMappa(w, h, piccola) {
+  function posMappa(w, h) {
     const piccolo = Math.min(w, h) < 500;
-    let r = piccolo ? 64 : Math.round(Math.min(124, Math.max(100, Math.min(w, h) * 0.14)));
-    if (grande && !piccola) {
-      const alto = h > w;
-      r = alto ? Math.min(150, Math.round(w * 0.36)) : Math.round(Math.min(h * 0.27, w * 0.2));
-      const mx = mancino ? w - 16 - r - 4 : 16 + r + 4;
-      return { piccolo, r, mx, my: alto ? 92 + r : h - r - 30, grande: true };
-    }
-    // (17/12, QA) telefono in piedi: i tre quadranti si mettono in fila a sinistra di BOOST (vedi quadrantiVerticali) e la minimappa sale sopra di loro
-    if (verticale(w, h)) return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - QV * 2 - 24 - r };
+    const r = piccolo ? 64 : Math.round(Math.min(124, Math.max(100, Math.min(w, h) * 0.14)));
     return { piccolo, r, mx: mancino ? w - 16 - r - 4 : 16 + r + 4, my: h - r - 4 - (piccolo ? 12 : 18) };
   }
-  function commutaMappa() { grande = !grande; misura(); return grande; }
-  // il rettangolo da toccare per ingrandire o rimpicciolire la mappa (px dello schermo)
-  function riquadroMappa() { const m = posMappa(w, h); return { x: m.mx - m.r, y: m.my - m.r, d: 2 * m.r, grande }; }
   // (12/12, piano W3) la chat della radio (#radio in stile.css, righe da radio.js): a sinistra, appoggiata sopra la
   // minimappa (e sopra la scritta dei 3 km che sporge dalla carta). Larga 34 caratteri sul telefono e 42 sugli schermi grandi (Courier Prime: ogni carattere è 0,6 del
   // corpo), mai più del 62% dello schermo; alta quanto tre frasi di due righe. Le frecce (posFreccia) la scansano anche
   // quando la radio tace, così non saltano quando arriva una frase. misura() scrive fondo, larghezza e corpo sul #hud.
   // Restituisce dx (il bordo destro), cima e fondo (px dall'alto), larga e corpo (px)
   function zonaChat(w, h) {
-    const m = posMappa(w, h, h > w), corpo = m.piccolo ? 12.5 : 14, sx = 16;  // in verticale la carta grande sta in alto: la chat resta sopra quella piccola
+    const m = posMappa(w, h), corpo = m.piccolo ? 12.5 : 14, sx = 16;
     const larga = Math.round(Math.min((m.piccolo ? 34 : 42) * 0.6 * corpo, w * 0.62 - sx));
     let fondo = m.my - m.r - (m.piccolo ? 14 : 24);
     // sul telefono stretto, in verticale, la chat finirebbe dietro i pulsanti a destra (#pulsanti in stile.css: a
@@ -318,8 +301,8 @@ export function creaHud(canvas, scena) {
     return { ...r, x: w - r.x };
   }
   function posFrecciaBase(w, h, ang, memoria) {
-    const piccolo = Math.min(w, h) < 500, q = piccolo ? 38 : 46;
-    const cima = verticale(w, h) ? h - QV * 2 - 24 - 128 : h - (piccolo ? 12 : 18) - q * 2.08;   // il bordo d'ottone in cima ai tre quadranti (vedi disegna)
+    const piccolo = Math.min(w, h) < 500, q = piccolo ? 34 : 46;
+    const cima = h - (piccolo ? 12 : 18) - q * 2.08;   // il bordo d'ottone in cima ai tre quadranti (vedi disegna)
     const c = Math.cos(ang), sn = Math.sin(ang), cy = 0.40 * h;
     // sul telefono a destra ci sono i pulsanti (210 px): l'ovale si stringe; sul computer arriva quasi al bordo
     let rx = telefono ? Math.max(80, w / 2 - 212) : w / 2 - 44, ry = sn < 0 ? cy - 76 : cima - 28 - cy;
@@ -395,13 +378,13 @@ export function creaHud(canvas, scena) {
     grad.addColorStop(0, '#e2c58f'); grad.addColorStop(1, OTTONE_SCURO);
     g.beginPath(); g.arc(cx, cy, r * 1.08, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
     g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = QUADRANTE; g.fill();
-    g.fillStyle = 'rgba(239,228,196,.55)'; g.font = `${Math.round(r * 0.2)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(239,228,196,.55)'; g.font = `${Math.round(r * 0.17)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(titolo, cx, cy - r * 0.42);
   }
   // tacche su un arco da a0 a a1 (radianti, 0 = in alto, senso orario), n intervalli, numeri ogni `ogni`
   function tacche(cx, cy, r, a0, a1, n, ogni, etichetta) {
     g.strokeStyle = CREMA; g.fillStyle = CREMA;
-    g.font = `bold ${Math.round(r * 0.23)}px ${FONT}`;
+    g.font = `bold ${Math.round(r * 0.2)}px ${FONT}`;
     for (let i = 0; i <= n; i++) {
       const a = a0 + (a1 - a0) * i / n, grande = i % ogni === 0;
       const s = Math.sin(a), c = -Math.cos(a);
@@ -454,7 +437,7 @@ export function creaHud(canvas, scena) {
       if (grande) {
         g.save(); g.translate(s * r * 0.62, c * r * 0.62); g.rotate(a);
         g.font = `bold ${Math.round(r * 0.24)}px ${FONT}`; g.fillStyle = i === 0 ? LANCETTA : CREMA;
-        g.fillText(ROSA[i / 9], 0, 0); g.restore();
+        g.fillText('NESW'[i / 9], 0, 0); g.restore();
       }
     }
     g.restore();
@@ -690,56 +673,24 @@ export function creaHud(canvas, scena) {
     g.fillStyle = 'rgba(239,228,196,.85)'; g.fillText('5 KM', cx, cy - r - 4 - r * 0.12);
   }
 
-  // la carta tattica: la freccia del vento sul bordo e la legenda sotto (rosso nemici, blu amici, tratteggio zona)
-  function legendaMappa(s, cx, cy, r, F) {
-    const ang = -Math.atan2(F[0], -F[2]);
-    if (s.vento && (s.vento.vx || s.vento.vz)) {
-      const a = Math.atan2(s.vento.vz, s.vento.vx) + ang, kmh = Math.round(Math.hypot(s.vento.vx, s.vento.vz) * 3.6);
-      const ax = cx + r * 0.62, ay = cy - r * 0.62, L = r * 0.16;
-      g.save(); g.translate(ax, ay); g.rotate(a);
-      g.beginPath(); g.moveTo(-L, 0); g.lineTo(L, 0); g.moveTo(L * 0.4, -L * 0.45); g.lineTo(L, 0); g.lineTo(L * 0.4, L * 0.45);
-      g.lineWidth = 3; g.strokeStyle = 'rgba(6,10,12,.85)'; g.stroke(); g.lineWidth = 1.6; g.strokeStyle = CREMA; g.stroke(); g.restore();
-      g.font = `bold ${Math.round(r * 0.11)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3;
-      g.strokeStyle = 'rgba(6,10,12,.85)'; g.fillStyle = CREMA;
-      g.strokeText(`WIND ${kmh}`, ax, ay + L + 7); g.fillText(`WIND ${kmh}`, ax, ay + L + 7);
-    }
-    const y = cy + r + 14, f = Math.round(Math.max(10, r * 0.1));
-    g.font = `bold ${f}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 3;
-    const voci = [[ROSSO, 'ENEMY'], [BLU, 'FRIEND'], [CREMA, 'ZONE']];
-    let x = cx - r * 0.8;
-    for (const [col, t] of voci) {
-      g.beginPath(); g.arc(x, y, f * 0.4, 0, Math.PI * 2); g.fillStyle = col; g.fill();
-      g.strokeStyle = 'rgba(6,10,12,.85)'; g.strokeText(t, x + f * 0.7, y); g.fillStyle = CREMA; g.fillText(t, x + f * 0.7, y);
-      x += f * 0.7 + g.measureText(t).width + f * 1.1;
-    }
-  }
-
   // Una sola specie di freccia fuori schermo (1/12, Davide: via la freccia «da PowerPoint», tutto triangoli rossi, e
   // sempre la distanza): un triangolo sull'ovale di posFreccia, col muso verso il bersaglio, e la distanza accanto.
   // Lo usano la freccia del bersaglio più vicino (disegna) e i segnali della radio (segnaliSchermo).
   const memFreccia = { lato: 0 };   // da che parte la freccia del bersaglio scansa il proprio aereo
   const distTesto = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} M` : `${(d / 1000).toFixed(1)} KM`;
-  // (16/12) sul telefono la freccia è più grande e porta il tipo del bersaglio (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE) sopra
-  // la distanza: il colore resta il rosso dei nemici (Davide, 27/11) e dell'amico verde, il tipo lo dice la scritta
-  function triangolo(a, dist, col, memoria, tipo = '') {
-    const P = posFreccia(w, h, a, memoria), k = telefono || Math.min(w, h) < 500 ? 1.3 : 1;
-    g.save(); g.translate(P.x, P.y); g.rotate(a); g.scale(k, k);
+  function triangolo(a, dist, col, memoria) {
+    const P = posFreccia(w, h, a, memoria);
+    g.save(); g.translate(P.x, P.y); g.rotate(a);
     g.beginPath(); g.moveTo(18, 0); g.lineTo(-6, -12); g.lineTo(-2, 0); g.lineTo(-6, 12); g.closePath();
     g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = 'rgba(6,10,12,.8)'; g.stroke();
     g.fillStyle = col; g.fill();
     g.restore();
-    g.font = `bold ${Math.round(11 * k)}px ${FONT}`; g.lineWidth = 3; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `bold 11px ${FONT}`; g.lineWidth = 3; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.strokeStyle = 'rgba(6,10,12,.8)'; g.fillStyle = col;
-    // la distanza sopra la freccia nella metà bassa, sotto nell'altra; il tipo ancora più in là
-    const ty = P.y + (P.su ? -28 * k : 26 * k), testo = distTesto(dist);
-    // sul bordo dello schermo le scritte non si tagliano: il centro si tiene dentro, a mezza scritta dal bordo
-    const mez = Math.max(g.measureText(testo).width, tipo ? tipo.length * 6 * k : 0) / 2 + 6, tx = Math.min(w - mez, Math.max(mez, P.x));
-    g.strokeText(testo, tx, ty); g.fillText(testo, tx, ty);
-    if (tipo) {
-      const t2 = ty + (P.su ? -13 * k : 13 * k);
-      g.font = `bold ${Math.round(9 * k)}px ${FONT}`; g.globalAlpha = 0.85;
-      g.strokeText(tipo, tx, t2); g.fillText(tipo, tx, t2); g.globalAlpha = 1;
-    }
+    // la distanza sopra la freccia nella metà bassa, sotto nell'altra
+    const ty = P.y + (P.su ? -28 : 26);
+    const testo = distTesto(dist);
+    g.strokeText(testo, P.x, ty); g.fillText(testo, P.x, ty);
   }
 
   // i segnali della radio sullo schermo. Davanti: un anello rosso (amico blu) che lampeggia, disegnato dai segni, con
@@ -772,7 +723,7 @@ export function creaHud(canvas, scena) {
         const ty = y + 14 + 12, ca = altezzaAereo(), sa = scalaAereo();
         if (dietro && Math.abs(x - w / 2) < 0.23 * sa * h + 40 && ty + 8 > (ca - 0.02 * sa) * h && ty < (ca + 0.16 * sa) * h) continue;
         g.font = `bold 13px ${FONT}`;
-        const testo = `${trad(q.testo)} ${distTesto(dist)}`;
+        const testo = `${q.testo} ${distTesto(dist)}`;
         // né sopra il collimatore
         if (mirX !== null && Math.abs(x - mirX) < g.measureText(testo).width / 2 + mirR - 16 && Math.abs(ty - mirY) < mirR - 18) continue;
         g.strokeText(testo, x, ty); g.fillText(testo, x, ty);
@@ -1053,24 +1004,6 @@ export function creaHud(canvas, scena) {
     g.restore();
   }
 
-  // (16/12) gli strumenti con l'aereo colpito: sotto il 60% di salute le lancette tremano, sotto il 35% sbagliano di molto e a
-  // tratti impazziscono (velocità a fondo scala o a zero, bussola che gira, altimetro che si blocca). Solo grafica: il volo non cambia.
-  // Niente casualità: i guasti seguono il tempo, così sono gli stessi a ogni fotogramma di uno stesso istante.
-  let altBlocco = 0, altFermo = 0;
-  function guastoStrumenti(salute, ora, quotaVera) {
-    const g0 = Math.max(0, Math.min(1, (60 - salute) / 60));
-    if (g0 <= 0) { altBlocco = 0; return { vel: 0, prua: 0, quota: quotaVera }; }
-    const tr = (f, ph) => Math.sin(ora * f + ph) * Math.sin(ora * f * 2.3 + ph * 1.7);   // tremito irregolare, −1..1
-    let vel = tr(23, 0) * (6 + 60 * g0), prua = tr(17, 1) * (3 + 26 * g0), quota = tr(11, 2) * (15 + 260 * g0) + Math.sin(ora * 0.4) * 200 * g0 * g0;
-    if (g0 > 0.4) {
-      const a = (ora % 9) / 9, b = ((ora + 4) % 13) / 13, c = ((ora + 7) % 11) / 11;
-      if (a < 0.14) vel = a < 0.07 ? -9999 : 9999;              // la velocità cade a zero o si pianta a fondo scala
-      if (b < 0.1) prua += (b / 0.1) * 540;                      // la bussola gira
-      if (c < 0.17) { if (!altBlocco) { altBlocco = 1; altFermo = quotaVera + quota; } quota = altFermo - quotaVera; } else altBlocco = 0;   // l'altimetro si blocca
-    } else altBlocco = 0;
-    return { vel, prua, quota: quotaVera + quota };
-  }
-
   // s: la partita; F: il muso (per la prua); quota: metri dal suolo; conSegnali: i segnali della radio sullo schermo;
   // cloche: { sx, sy } da −1 a 1 (sy positivo = muso su), quanto è piegata la cloche, o null; freccia: { ang, dist }
   // (angolo in pixel e distanza in metri) del bersaglio fuori schermo, o null quando non c'è (vedi posFreccia)
@@ -1080,23 +1013,18 @@ export function creaHud(canvas, scena) {
     cabinaSotto(s);   // in cabina l'immagine del collimatore, sotto a tutto
     if (conSegnali) segnaliSchermo(s, freccia);
     else for (const q of segnali) q.anello = false;
-    if (freccia) triangolo(freccia.ang, freccia.dist, freccia.amica ? VERDE : ROSSO, memFreccia, freccia.tipo);
+    if (freccia) triangolo(freccia.ang, freccia.dist, freccia.amica ? VERDE : ROSSO, memFreccia);
     const piccolo = Math.min(w, h) < 500;
     // la prua in gradi (0 = nord = −z, in senso orario verso est = +x)
     let prua = Math.atan2(F[0], -F[2]) * 180 / Math.PI; if (prua < 0) prua += 360;
     // la mappa in basso a sinistra (posMappa)
     const { r, mx, my } = posMappa(w, h);
     mappa(s, mx, my, r, F);
-    if (grande) legendaMappa(s, mx, my, r, F);
     // gli strumenti in basso al centro
-    const vert = verticale(w, h);
-    const q = vert ? QV : piccolo ? 38 : 46, gap = vert ? QV * 2 + 6 : q * 2 + (piccolo ? 12 : 18), by = h - q - (vert ? 10 : piccolo ? 12 : 18);
-    // in piedi: tre quadranti a sinistra, il primo a 14 px dal bordo (specchiati per i mancini)
-    const cx0 = vert ? (mancino ? w - 14 - QV - 2 * gap : 14 + QV) : w / 2 - gap;
-    const gs = guastoStrumenti(s.salute, s.passo / 60, quota);
-    velocita(cx0, by, q, Math.min(760, Math.max(0, s.vel * 3.6 + gs.vel)));
-    bussola(cx0 + gap, by, q, ((prua + gs.prua) % 360 + 360) % 360);
-    altimetro(cx0 + 2 * gap, by, q, Math.max(0, gs.quota));
+    const q = piccolo ? 34 : 46, gap = q * 2 + (piccolo ? 12 : 18), by = h - q - (piccolo ? 12 : 18);
+    velocita(w / 2 - gap, by, q, s.vel * 3.6);
+    bussola(w / 2, by, q, prua);
+    altimetro(w / 2 + gap, by, q, quota);
     // il collimatore per ultimo: sopra a tutto
     collimatore(s, cloche);
   }
@@ -1105,7 +1033,7 @@ export function creaHud(canvas, scena) {
   window.addEventListener('resize', misura);
   // mancini e grandezza dei pulsanti (main.js): la mappa e la chat si spostano, e si rifà la misura
   function comandi(m, k) { if (m === mancino && k === kT) return; mancino = m; kT = k; compostaAl = -1; misura(); }
-  return { disegna, misura, comandi, commutaMappa, riquadroMappa, segnala, prepara, carta, posFreccia, coperturaCabina, svuotaSegnali: () => { segnali.length = 0; } };
+  return { disegna, misura, comandi, segnala, prepara, carta, posFreccia, coperturaCabina, svuotaSegnali: () => { segnali.length = 0; } };
 }
 
 // la sagoma di un aereo visto dall'alto, col muso verso `a` (0 = in alto), aggiunta al percorso corrente: così tanti

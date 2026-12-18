@@ -16,14 +16,11 @@
 // Lo scheletro sta nel riferimento dell'aereo, non nel mondo (bindMode 'detached'): a chilometri dall'origine i numeri a
 // 32 bit del telefono farebbero tremare il pilota di qualche millimetro.
 
-import { aggiungiDettaglio } from './pilota-dettaglio.js';
-import { coloriPuliti } from './pilota-pulito.js';
 import * as THREE from 'three';
-import { nuovoLoader } from './gltf.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ridotta } from './riduci.js';
 import { GRADI as GRADI_CARRIERA } from '../onori.js';
 import { FORME_INSEGNA } from '../medaglie-svg.js';
-import { creaVolto } from './volto-pilota.js';
 
 // ---- (16/12, carriera) il grado sul giubbotto: una toppa di cuoio cucita sul petto, con l'insegna del grado della carriera
 // (barretta, foglia, aquila). Una sola texture per tutti i posti del pilota del giocatore: impostaGrado() la ridisegna.
@@ -80,26 +77,10 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils;
 
 // ---------------------------------------------------------------- il file, una volta per tipo
 
-// (16/12) colori nei vertici: la pelle di Meshy (americano) è grigio-verde, la testa prende una tinta calda; sotto la mascella
-// e sul collo un'ombra che scende (la luce del vetro non arriva sotto il mento). Solo i punti pesati sulle ossa Testa e Collo
-function coloriPelle(P, I, W, tipo) {
-  const n = P.length / 3, C = new Float32Array(n * 3).fill(1), iT = NOMI.indexOf('Testa'), iC = NOMI.indexOf('Collo');
-  const caldo = tipo === 'usa' ? [1.1, 0.97, 0.84] : [1.02, 0.99, 0.97];
-  for (let i = 0; i < n; i++) {
-    let wT = 0, wC = 0;
-    for (let k = 0; k < 4; k++) { const o = I[i * 4 + k], w = W[i * 4 + k]; if (o === iT) wT += w; else if (o === iC) wC += w; }
-    const y = P[i * 3 + 1];
-    // sotto il mento (y ≈ −0.257 in questo riferimento) l'ombra cresce fino a −0.33
-    const ombra = 1 - 0.38 * smoothstep(-y, 0.245, 0.34) * (wT + wC);
-    for (let c = 0; c < 3; c++) C[i * 3 + c] = (1 + (caldo[c] - 1) * wT) * ombra;
-  }
-  return C;
-}
-
 const caricati = {};
 // { geometria, materiale, posti: { osso: Vector3 } } o null se il file non arriva (la volta dopo riprova)
 export function caricaPilota(tipo = 'usa') {
-  return caricati[tipo] || (caricati[tipo] = nuovoLoader().loadAsync(FILE[tipo]).then(gltf => {
+  return caricati[tipo] || (caricati[tipo] = new GLTFLoader().loadAsync(FILE[tipo]).then(gltf => {
     let m = null;
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(o => { if (o.isSkinnedMesh && !m) m = o; });
@@ -130,22 +111,14 @@ export function caricaPilota(tipo = 'usa') {
     g.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4));
     g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
     g.setIndex(new THREE.BufferAttribute(indice, 1));
-    g.setAttribute('color', new THREE.BufferAttribute(coloriPelle(P1, I, W, tipo), 3));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -0.35, -0.1), 1.1);   // con le braccia in fuori
     const forme = misuraArti(P1, I, W, posti);
     const materiale = m.material;
     materiale.metalness = 0; materiale.roughness = 0.82; materiale.name = 'PilotaMeshy';
-    materiale.vertexColors = true;   // (16/12) tinta calda della pelle e ombra sotto la mascella (coloriPelle)
     // (16/12) sul telefono le texture del pilota si riducono prima della scheda (grafica/riduci.js)
     if (materiale.map) materiale.map = ridotta(materiale.map, 'colore');
     if (materiale.normalMap) materiale.normalMap = ridotta(materiale.normalMap, 'normali');
-    if (materiale.normalMap) materiale.normalScale.setScalar(0.25);
     if (materiale.map) materiale.map.anisotropy = 4;
-    // (17/12) colore del corpo sfumato sulla superficie al posto dei puntini delle isolette (pilota-pulito.js); testa, collo, mani no
-    const puliti = tipo === 'usa' && materiale.map ? coloriPuliti(P1, U, I, W, indice, materiale.map.image,
-      new Set(['Testa', 'ManoSx', 'ManoDx', 'DitaASx', 'DitaBSx', 'DitaCSx', 'PolliceSx', 'DitaADx', 'DitaBDx', 'DitaCDx', 'PolliceDx'].map(x => NOMI.indexOf(x)))) : null;
-    if (puliti) { g.setAttribute('pulito', new THREE.BufferAttribute(puliti.colore, 3)); g.setAttribute('pesoPulito', new THREE.BufferAttribute(puliti.peso, 1)); }
-    aggiungiDettaglio(materiale, tipo, !!puliti);   // (17/12) pori, trama e cuoio consumato (pilota-dettaglio.js)
     // (13/12) la tuta giapponese è scura e sotto le centine dello Zero diventava una sagoma nera: il cielo che entra dal
     // vetro, che qui non si calcola, è questo poco di luce propria coi colori della stoffa
     if (tipo === 'giap' && materiale.map) { materiale.color.setScalar(1.6); materiale.emissive.setScalar(0.3); materiale.emissiveMap = materiale.map; }
@@ -458,9 +431,6 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
   radice.updateMatrixWorld(true);
   maglia.bind(new THREE.Skeleton(ossa, inverse), new THREE.Matrix4());
   maglia.boundingSphere = dati.geometria.boundingSphere;
-  // (16/12) il volto vivo: riflessi negli occhi, battito delle ciglia, bocca che parla alla radio (volto-pilota.js)
-  const volto = creaVolto(dati.tipo, seme);
-  maglia.add(volto.oggetto);
 
   // misure delle braccia nella posa seduta
   const arti = Object.fromEntries(['Sx', 'Dx'].map(l => {
@@ -642,7 +612,6 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
     }
     braccio('Dx', meta.Dx, giro.Dx, qm, pref.Dx, kp.Dx, kg.Dx, dt); braccio('Sx', meta.Sx, giro.Sx, qm, pref.Sx, kp.Sx, kg.Sx, dt);
     radice.updateMatrixWorld(true);
-    volto.segui(per.Testa.matrixWorld); volto.aggiorna(dt, t, st.parla ? 1 : 0);
   }
   muovi(0, {});
   nato = false;
@@ -683,7 +652,7 @@ export function siediPilota(clone, dati, squadra) {
     t += dt;
     if (!s || !s.q) { p.muovi(dt, { t }); if (toppa) toppa.segui(); return; }
     qA.set(s.q[1], s.q[2], s.q[3], s.q[0]);
-    p.muovi(dt, { t, rol: s.rol || 0, bec: s.wP || 0, g: s.dir ? g(dt, s.dir[0], s.dir[1], s.dir[2], s.vel || 100) : 1, gas: s.gas, gesto: s.pilota && s.pilota.gesto, parla: s.pilota && s.pilota.parla,
+    p.muovi(dt, { t, rol: s.rol || 0, bec: s.wP || 0, g: s.dir ? g(dt, s.dir[0], s.dir[1], s.dir[2], s.vel || 100) : 1, gas: s.gas, gesto: s.pilota && s.pilota.gesto,
       guarda: ordine(s.pilota, s, s.pos[0], s.pos[1], s.pos[2], qA, s.squadra ?? squadra) });
     if (toppa) toppa.segui();
   };

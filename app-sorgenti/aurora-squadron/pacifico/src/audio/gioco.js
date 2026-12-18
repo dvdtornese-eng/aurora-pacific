@@ -35,21 +35,10 @@ import { CAMPIONI } from '../apertura/campioni-dati.js';
 import { decodifica } from '../suoni.js';
 import { creaPeso } from './peso.js';
 import { creaTerra } from './terra.js';
-import { creaTeatri } from './teatri.js';
-import { creaImpatti } from './impatti.js';
-import { creaFirma, MOTORE_AEREO, MOTORE_MODELLO } from './motori-firma.js';
-import { MODELLI_BATTAGLIA } from '../sim/battaglia.js';
-import { cielo as cieloDi } from '../sim/sole.js';
 import { creaPonte } from './ponte.js';
-import { creaCannoni } from './cannoni.js';
-import { creaAvviamento, DURATA_AVVIO } from './avviamento.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
-// (17/12) la firma sintetizzata dei motori (motori-firma.js: dente di sega e onda quadra a frequenza dello scoppio, sopra i campioni) NON suona più:
-// misurato nel gioco vero (prova-audio-musica-browser.mjs mix) dava toni fissi a 221, 441, 1319 e 3085 Hz, 18 dB sopra il fondo, stonati rispetto
-// al campione (il rombo che «ronza»); senza, i picchi stazionari scendono a 8 dB. I motori restano i campioni, per tipo d'aereo.
-const FIRMA_SINTETICA = false;
 const SUONO = 343;                  // m/s
 const RITARDO_MAX = 1.3;            // s: oltre (più di 450 m) il suono arriva comunque dopo 1,3 s
 const LATENZA = 0.035;              // s: margine sull'orologio dell'audio per suonare a tempo
@@ -95,46 +84,14 @@ const FREQ_ALTRI = 24000;
 
 // il motore di ogni aereo del giocatore (src/aerei: P-51D Merlin; P-38 due V-1710, un V12 come il Merlin; F4U e P-47
 // il radiale R-2800)
-const MOTORE = { a6m: 'radiale', p51: 'merlin', p38: 'merlin', f4u: 'radiale', p47: 'radiale', jfight: 'radiale', sbd: 'radiale', tbf: 'radiale', f6f: 'radiale' };
-// (16/12) il timbro di ogni motore, sui due anelli registrati (Merlin, radiale): tono (1 = come registrato), sub (i bassi sotto), chiaro (gli acuti),
-// galoppo (il borbottio al minimo), gemello (il secondo motore battente del bimotore), turbina (il sibilo del turbocompressore)
-const PROFILO = {
-  p51: { tono: 1, sub: 1, chiaro: 1, galoppo: 1 },                                  // V12 Merlin
-  p38: { tono: 0.95, sub: 0.8, chiaro: 1.05, galoppo: 0.8, gemello: 1 },            // due V-1710 che battono tra loro
-  f4u: { tono: 0.9, sub: 1.3, chiaro: 0.85, galoppo: 1.5 },                         // R-2800 «grosso»
-  p47: { tono: 0.86, sub: 1.4, chiaro: 0.8, galoppo: 1.4, turbina: 1 },             // R-2800 e turbocompressore
-  a6m: { tono: 1.22, sub: 0.55, chiaro: 1.2, galoppo: 1.1 },                        // Sakae: radiale piccolo, più acuto e leggero
-  tbf: { tono: 0.88, sub: 1.25, chiaro: 0.88, galoppo: 1.35 },                      // R-2600 Cyclone, pesante: siluratore
-  sbd: { tono: 0.98, sub: 0.95, chiaro: 0.95, galoppo: 1.15 },                      // R-1820 Cyclone, medio
-  jfight: { tono: 1.12, sub: 0.7, chiaro: 1.12, galoppo: 1.05 },
-  f6f: { tono: 0.9, sub: 1.25, chiaro: 0.88, galoppo: 1.4 },                        // R-2800 come il Corsair                    // caccia giapponese leggero
-};
-// (16/12) le armi del giocatore per aereo: mm (calibro: 12,7 = .50, 7,7), cannone = ogni n-esimo colpo è un 20 mm, pesante = più bocche da fuoco (più colpo sotto)
-const ARMA = {
-  a6m: { mm: 7.7, cannone: 3 },       // due 7,7 mm sul cofano e due cannoni da 20 mm nelle ali
-  jfight: { mm: 7.7 },
-  f4u: { mm: 12.7, pesante: 1.15 },   // sei .50
-  p47: { mm: 12.7, pesante: 1.3 },    // otto .50
-  p51: { mm: 12.7 }, p38: { mm: 12.7, cannone: 4 },   // quattro .50 e un 20 mm sul muso
-  sbd: { mm: 12.7 }, tbf: { mm: 12.7 },
-  f6f: { mm: 12.7, pesante: 1.15 },   // sei .50
-};
-// (16/12) gli altri aerei: motori per modello (g3m bimotore, b5n/d3a un radiale d'attacco), con distanza di ascolto e volume
-const MOTORE_NEMICO = {
-  caccia: { lontano: 1400, ref: 70, g: 'zero' }, bombardiere: { lontano: 2600, ref: 220, g: 'bombardiere' },
-  bimotore: { lontano: 2200, ref: 150, g: 'bimotore' }, attacco: { lontano: 1700, ref: 90, g: 'attacco' },
-};
-// (16/12) a.m è l'indice in MODELLI_BATTAGLIA (sim/battaglia.js), non il nome: prima il confronto con 'g3m' non scattava mai
-const modelloDi = a => (typeof a.m === 'number' ? MODELLI_BATTAGLIA[a.m] : a.m);
-const tipoMotore = (a, tipo) => { const m = modelloDi(a); return m === 'g3m' ? 'bimotore' : (m === 'b5n' || m === 'd3a') ? 'attacco' : tipo; };
-const PROFILO_BASE = { tono: 1, sub: 1, chiaro: 1, galoppo: 1 };
+const MOTORE = { a6m: 'radiale', p51: 'merlin', p38: 'merlin', f4u: 'radiale', p47: 'radiale', jfight: 'radiale', sbd: 'radiale', tbf: 'radiale' };
 // i tre suoni dei gruppi di voci: quante insieme al massimo (oltre, la più vecchia sfuma)
 const VOCI = { armi: 12, nemici: 14, scoppi: 12, colpi: 6, passaggi: 2, radio: 2, ambiente: 4 };
 // i volumi di base (provati con strumenti/prova-audio.mjs: musica sotto gli effetti di 3-6 dB, picchi sotto −1 dBFS)
 const G = {
   sparo: 0.5, ruggito: 0.26, coda: 0.42,
   motore: 0.56, abitacolo: 0.3, vento: 0.34, picchiata: 0.32,
-  zero: 0.55, bombardiere: 0.7, bimotore: 0.62, attacco: 0.52, passaggio: 0.85,
+  zero: 0.55, bombardiere: 0.7, passaggio: 0.85,
   flak: 1.9, esplosione: 1.0, boato: 0.75, tuffo: 0.8, nave: 1.2,
   nemico: 0.5, contraerea: 0.62, raffica: 0.45, cannone: 0.16,
   centro: 0.3, colpito: 0.85, metallo: 0.4, radio: 0.16, sirena: 0.7, allarme: 0.2, mayday: 0.5,
@@ -157,10 +114,10 @@ export function creaAudioGioco(suoni) {
   let stato = 'no';                 // 'no' · 'carica' · 'si' (tutto decodificato) · 'errore'
   const buf = {};                   // i fogli (armi, colpi, motori, passaggi, radio) e i suoni del trailer per nome
   let ctx = null, montato = false;
-  let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1, dipVoce = null, uscitaRadio = null, dipFino = 0;
+  let mix = null, gruppi = {}, voci = {}, peso = null, pri = null, livelloRadio = 1;
   let anelli = {}, nemiciAnelli = [];
   // (16/12, regole 32) le gomme sulla pista (audio/terra.js) e i giri del motore, che seguono la manetta con la loro inerzia
-  let terra = null, ponte = null, teatri = null, impatti = null, firmaIo = null, vPrec = null, gCarico = 1, ambienteAl = 0, cannoni = null, avvia = null, avvio = null, avvioFino = 0, accesoPrec = false, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0, ventoSalto = 0;
+  let terra = null, ponte = null, giriMotore = 0.62, ultimaVoluta = 0.62, scoppiettio = 0, tosseFino = 0;
   const amb = { jeep: 0, cabina: 0, fuoco: 0, elica: 0 };   // i volumi dei rumori di fondo (per le prove)
   // chi ascolta: la camera (posizione, destra, avanti) e se si è in cabina
   const L = { x: 0, y: 0, z: 0, rx: 1, ry: 0, rz: 0, fx: 0, fy: 0, fz: -1, vx: 0, vy: 0, vz: 0, cabina: false };
@@ -205,11 +162,7 @@ export function creaAudioGioco(suoni) {
     const caldo = ctx.createGain(); caldo.gain.value = 1;
     peso = creaPeso(ctx, mix);
     peso.calore(ctx, mix, caldo);
-    // (16/12, passaggio di mix) la radio resta intelligibile: mentre parla, tutto il resto (anche i PROPRI motori e armi, che non passano da
-    // `pri`) perde 15 dB nella banda della voce (peaking a 1,5 kHz) davanti al compressore; la radio entra dopo (uscitaRadio), senza dip
-    dipVoce = ctx.createBiquadFilter(); dipVoce.type = 'peaking'; dipVoce.frequency.value = 1500; dipVoce.Q.value = 0.5; dipVoce.gain.value = 0;
-    uscitaRadio = ctx.createGain(); uscitaRadio.gain.value = 1; uscitaRadio.connect(comp);
-    caldo.connect(dipVoce); dipVoce.connect(comp); comp.connect(c1); c1.connect(limitatore); limitatore.connect(c2); c2.connect(p.effetti);
+    caldo.connect(comp); comp.connect(c1); c1.connect(limitatore); limitatore.connect(c2); c2.connect(p.effetti);
     // il tettuccio: dalla cabina il mondo (non le proprie armi né il motore) arriva più scuro e più piano
     const fuori = ctx.createBiquadFilter(); fuori.type = 'lowpass'; fuori.frequency.value = 20000; fuori.Q.value = 0.5;
     const fuoriG = ctx.createGain(); fuoriG.gain.value = 1;
@@ -236,9 +189,6 @@ export function creaAudioGioco(suoni) {
     const Am = BANCA.ambienti.voci;
     anelli.cabina = anello(buf.ambienti, Am.cabina.ciclo, mix);
     anelli.jeep = anello(buf.ambienti, Am.jeep.ciclo, fuori);
-    // (16/12) i mezzi di soccorso del pilota lanciato (grafica/catalina.js, soccorso-terra.js): due motori radiali del Catalina e la jeep
-    anelli.catalinaA = anello(buf.motori, M.radiale.ciclo, fuori, 0, true); anelli.catalinaB = anello(buf.motori, M.radiale.ciclo, fuori, 0, true);
-    anelli.jeepS = anello(buf.ambienti, Am.jeep.ciclo, fuori, 0, true);
     anelli.fuoco = anello(buf.ambienti, Am.fuocoLontano.ciclo, fuori, 120);
     anelli.elica = anello(buf.ambienti, Am.elicaLontana.ciclo, fuori);
     // gli aerei vicini: due caccia giapponesi (radiale più acuto), un caccia americano (Merlin), un bombardiere
@@ -247,30 +197,15 @@ export function creaAudioGioco(suoni) {
       { tipo: 'caccia', squadra: 'G', a: anello(buf.motori, M.radiale.ciclo, fuori, 0, true), tono: 1.24, chi: null },
       { tipo: 'caccia', squadra: 'U', a: anello(buf.motori, M.merlinBasso.ciclo, fuori, 0, true), tono: 1.0, chi: null },
       { tipo: 'bombardiere', squadra: '*', a: anello(buf.motori, M.quadrimotore.ciclo, fuori, 0, true), tono: 1.0, chi: null },
-      // (16/12) il bimotore G3M (radiale più grave) e l'aerosilurante/bombardiere in picchiata B5N/D3A (un radiale, più basso dei caccia)
-      { tipo: 'bimotore', squadra: '*', a: anello(buf.motori, M.radiale.ciclo, fuori, 0, true), tono: 0.8, chi: null },
-      { tipo: 'attacco', squadra: '*', a: anello(buf.motori, M.radiale.ciclo, fuori, 0, true), tono: 0.93, chi: null },
     ];
     // (16/12) le acustiche dei luoghi: il rombo grave della portaerei (macchine e ponte, posto sulla nave) e la risacca sulla barriera
     // (rumore con la sua onda di 6 s, posto sul punto della cresta più vicino). Anelli 3D che aggiorna luoghi()
     anelli.nave = anello(buf.motori, M.quadrimotore.ciclo, fuori, 0, true); anelli.nave.lp.frequency.value = 170;
     // (16/12, regole 40) il fischio del vento dai fori della lamiera: il vento registrato, passa-alto e stretto, che cresce coi fori e con la velocità
     anelli.fori = anello(buf.vento, ciclo('vento'), mix, 2300); anelli.fori.lp.frequency.value = 5200;
-    // (16/12) i timbri dei motori: il secondo motore del bimotore (stesso anello, un filo più alto: il battimento) e il sibilo del turbo
-    anelli.gemello = anello(buf.motori, M.merlinBasso.ciclo, mix);
-    { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 1500; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 2;
-      const g = ctx.createGain(); g.gain.value = 0; o.connect(f); f.connect(g); g.connect(mix); o.start(); anelli.turbina = { g, o, src: { playbackRate: { setTargetAtTime() {} } }, lp: { frequency: { setTargetAtTime() {} } } }; }
-    // (16/12) tempesta: le gocce sul tettuccio (colpetti a caso su un anello di 4 s, per la cabina), il sibilo della pioggia fuori (rumore alto,
-    // per l'esterno) e il fruscio del vento che a raffiche cresce. Li governa meteo()
-    anelli.gocce = anello(gocce(), [0, 4], mix); anelli.gocce.lp.frequency.value = 6500;
-    anelli.sibilo = anello(buf.vento, ciclo('vento'), fuori, 2600); anelli.sibilo.lp.frequency.value = 9000;
     anelli.mare = anello(onda(), [0, 6], fuori, 0, true); anelli.mare.lp.frequency.value = 1800;
-    // (16/12) gli ambienti dei teatri (gabbiani, giungla, vento in quota: audio/teatri.js) e la pioggia sulla lamiera (un rullare grave)
-    teatri = creaTeatri(ctx, fuori);
-    impatti = creaImpatti(ctx, mix);   // (16/12) colpi sulla lamiera con direzione, grandine di schegge, scricchiolii ad alti g, sirena dei tuffatori
-    anelli.carlinga = anello(buf.vento, ciclo('vento'), fuori, 150); anelli.carlinga.lp.frequency.value = 700; anelli.carlinga.src.playbackRate.value = 0.55;
     // (16/12) i suoni della pista e il «galoppo» del motore al minimo (un'onda lenta sul volume di ogni anello)
-    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso); cannoni = creaCannoni(ctx, peso); avvia = creaAvviamento(ctx, mix);
+    terra = creaTerra(ctx, mix, peso); ponte = creaPonte(ctx, mix, peso);
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) {
       const o = ctx.createOscillator(); o.frequency.value = 6;
       const g = ctx.createGain(); g.gain.value = 0;
@@ -280,16 +215,6 @@ export function creaAudioGioco(suoni) {
     montato = true;
   }
 
-  // quattro secondi di colpetti secchi a caso (circa 70 al secondo, di forza diversa): le gocce sul vetro
-  function gocce() {
-    const SR = ctx.sampleRate, n = SR * 4, b = ctx.createBuffer(1, n, SR), d = b.getChannelData(0);
-    for (let k = 0; k < 280; k++) {
-      const i0 = Math.floor(Math.random() * (n - 400)), f = 0.25 + 0.75 * Math.random() * Math.random(), len = 60 + Math.floor(Math.random() * 200);
-      for (let j = 0; j < len; j++) d[i0 + j] += (Math.random() * 2 - 1) * f * Math.exp(-j / (len * 0.28));
-    }
-    // i bordi si raccordano da soli: il loop non ha scatti perché i colpetti stanno lontani dagli estremi
-    return b;
-  }
   // sei secondi di rumore con un'onda sopra (sale e ricade una volta sola: in loop non si sente il giro), per la risacca
   function onda() {
     const n = ctx.sampleRate * 6, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
@@ -352,27 +277,15 @@ export function creaAudioGioco(suoni) {
       for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 3.2); }
       w.curve = c; banda.connect(w); nodo = w;
     }
-    src.connect(alto); alto.connect(banda); nodo.connect(g); g.connect(uscitaRadio || mix);
+    src.connect(alto); alto.connect(banda); nodo.connect(g); g.connect(mix);
     src.start(t0, Math.random() * 0.8); src.stop(t1 + 0.05);
     // i due clic dello squelch: un colpo secco, una raffica di 12 ms di rumore filtrato
     for (const [t, f, k] of [[t0, 2200, 1.6], [t1, 1500, 2.2]]) {
       const c = ctx.createBufferSource(); c.buffer = rumoreRadio;
       const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 0.9;
       const cg = ctx.createGain(); cg.gain.setValueAtTime(vol * k, t); cg.gain.setTargetAtTime(0, t + 0.004, 0.006);
-      c.connect(fl); fl.connect(cg); cg.connect(uscitaRadio || mix); c.start(t, Math.random() * 0.8); c.stop(t + 0.06);
+      c.connect(fl); fl.connect(cg); cg.connect(mix); c.start(t, Math.random() * 0.8); c.stop(t + 0.06);
     }
-  }
-  // il posto per la radio: il mondo di fuori scende di `quanto`, la banda della voce perde 9 dB su tutto il resto, la musica scende della metà.
-  // Scende in 30 ms, risale in ~0,4 s dopo `secondi`; un'altra chiamata allunga soltanto
-  function parlaRadio(secondi, quanto) {
-    const t = ctx.currentTime;
-    schiva(quanto, secondi);
-    suoni.abbassaMusica?.(0.5, secondi, t);
-    if (!dipVoce) return;
-    dipFino = Math.max(dipFino, t + secondi);
-    dipVoce.gain.cancelScheduledValues(t);
-    dipVoce.gain.setTargetAtTime(-15, t, 0.03);
-    dipVoce.gain.setTargetAtTime(0, dipFino, 0.35);
   }
   // ---- suonare un pezzo ----
   // b: il buffer; da/durata: il pezzo nel buffer; quando: istante sull'orologio dell'audio dell'evento; colpo: dove sta
@@ -386,11 +299,6 @@ export function creaAudioGioco(suoni) {
     if (off >= fine - 0.02) return null;
     const lista = voci[gruppo];
     for (let i = lista.length - 1; i >= 0; i--) if (lista[i].fine < adesso) lista.splice(i, 1);
-    // (17/12) lo stesso pezzo (stesso buffer, stesso punto) che parte più di due volte entro 25 ms si somma e suona «a palla»: la terza non suona, la seconda più piano
-    let gemelli = 0;
-    for (const v of lista) if (v.b === b && v.da === off && Math.abs(v.t - t) < 0.025) gemelli++;
-    if (gemelli >= 2) return null;
-    if (gemelli === 1) g *= 0.7;
     if (lista.length >= VOCI[gruppo]) {
       // troppe voci: tace la più debole (anche se deve ancora partire: un colpo lontano in arrivo), in 30 ms; se la più
       // debole è questa nuova, non suona. Così cento colpi lontani non coprono mai lo scoppio vicino
@@ -427,7 +335,7 @@ export function creaAudioGioco(suoni) {
     const dur = (fine - off) / rate;
     if (in3d) p3Fine.push(t + dur);
     src.start(t, off, fine - off);
-    const v = { src, g: gn, fine: t + dur, forza: g, b, da: off, t };
+    const v = { src, g: gn, fine: t + dur, forza: g };
     lista.push(v);
     return v;
   }
@@ -502,29 +410,19 @@ export function creaAudioGioco(suoni) {
   function istante(passo) {
     const adesso = ctx.currentTime;
     let t = ancoraT + (passo - ancoraP) / HZ;
-    if (ancoraT < 0 || t < adesso + 0.004 || t > adesso + 0.2) { ancoraT = adesso + LATENZA; ancoraP = passo; t = ancoraT; }
+    if (ancoraT < 0 || t < adesso + 0.004 || t > adesso + 0.14) { ancoraT = adesso + LATENZA; ancoraP = passo; t = ancoraT; }
     return t;
   }
 
   // ---- le .50 del giocatore ----
-  let contaNemici = 0;   // i colpi dello Zero nemico, per il 20 mm ogni quarto
-  const tempo = { pioggia: 0, temp: 0 };   // la tempesta (da meteo())
-  let armaRate = 1;   // il tono del ruggito della raffica col calibro dell'aereo
-  function sparo(passo, aereo) {
+  function sparo(passo) {
     const t = istante(passo);
-    const A = ARMA[aereo] || ARMA.p51, leggera = A.mm < 10;
     const [b, da, du] = pezzoBanca('armi', 'mg');
     lato = -lato;
     if (traccia) traccia.push(t);
-    armaRate = leggera ? 1.22 : 1;
-    // 7,7 mm: colpo più acuto e leggero; .50: pieno, e più bocche da fuoco (f4u, p47) un po' più forti
-    suona(b, da, du, { quando: t, g: G.sparo * (leggera ? 0.7 : 1) * (A.pesante || 1) * (0.86 + Math.random() * 0.14), rate: (leggera ? 1.22 : 0.95) + Math.random() * 0.1, pan: 0.13 * lato, gruppo: 'armi', uscita: mix, eco: 0.08 });
+    suona(b, da, du, { quando: t, g: G.sparo * (0.86 + Math.random() * 0.14), rate: 0.95 + Math.random() * 0.1, pan: 0.13 * lato, gruppo: 'armi', uscita: mix, eco: 0.08 });
     // il pugno di ogni colpo: un tonfo breve sotto lo schiocco (il tono cambia un filo a ogni colpo: non è una macchina)
-    peso.tonfo(t, { f0: (leggera ? 215 : 165) + Math.random() * 40, f1: 62, dur: leggera ? 0.055 : 0.075, g: (leggera ? 0.17 : 0.3) * (A.pesante || 1), pan: 0.1 * lato, armonica: 0 });
-    // il cannone da 20 mm: ogni n-esimo colpo un botto più lento e profondo (il campione dell'antiaerea, più grave), col suo pugno
-    if (A.cannone && (colpiRaffica % A.cannone) === 0) {
-      cannoni.c20(t, { uscita: mix, g: 0.95, pan: -0.25 * lato, eco: 0.14 });   // il 20 mm sintetizzato (audio/cannoni.js)
-    }
+    peso.tonfo(t, { f0: 165 + Math.random() * 40, f1: 62, dur: 0.075, g: 0.3, pan: 0.1 * lato, armonica: 0 });
     if (t - ultimoSparo > 0.2) colpiRaffica = 0;
     colpiRaffica++; ultimoSparo = t; ultimaAzione = t;
   }
@@ -533,7 +431,6 @@ export function creaAudioGioco(suoni) {
     const adesso = ctx.currentTime;
     const spara = ultimoSparo > 0 && adesso < ultimoSparo + 0.1;
     porta(anelli.ruggito.g.gain, spara && colpiRaffica >= 2 ? G.ruggito : 0, spara ? 0.04 : 0.06);
-    porta(anelli.ruggito.src.playbackRate, armaRate, 0.1);
     if (!spara && colpiRaffica >= 3 && adesso > ultimoSparo + 0.02) {
       const c = BANCA.armi.voci.coda;
       // la coda comincia col suo ultimo colpo: si salta lo schiocco e si entra nel rimbombo
@@ -551,8 +448,6 @@ export function creaAudioGioco(suoni) {
     for (let i = c.length - 1; i >= 0; i--) if (c[i].tipo === tipo && n++ === salta) return c[i];
     return null;
   }
-  // (16/12) le ruote sono sul ponte della portaerei: vicino alla nave e alla quota del ponte
-  const sulPonte = p => !!p.pos && Math.abs(p.pos[1] - PORTAEREI.quota) < 12 && Math.hypot(p.pos[0] - PORTAEREI.x, p.pos[2] - PORTAEREI.z) < 160;
   const inMare = (partita, x, z) => !partita.terreno || quotaSuolo(partita.terreno, x, z) < 0.3;   // senza terreno (prove): mare
 
   function lampo(partita, l) {
@@ -595,13 +490,6 @@ export function creaAudioGioco(suoni) {
       }
       case 'raffica': {
         // un altro aereo che spara: tre colpi in fila (i giapponesi, armi più piccole, più acuti)
-        // un pezzo da nave americano (sq 1, vicino al mare: y < 40): un 5 pollici, botto di bocca e scoppio a tempo in quota lungo la canna
-        if (l.bocca === 0 && (l.sq === 1 || l.sq === 'U') && l.fx !== undefined) {
-          if (!raro('cinque', 0.5)) break;
-          sintMondo(cannoni.boom5, x, y, z, { ref: 420, g: 3 });
-          sintMondo(cannoni.scoppio5, x + l.fx * 700, y + l.fy * 700 + 150, z + l.fz * 700, { ref: 380, g: 2.4, quando: ctx.currentTime + LATENZA + 1.1 });
-          break;
-        }
         if (!raro('raffica', 0.05)) break;
         const rate = l.sq === 0 || l.sq === 'G' ? 1.2 : 1.0;
         const t0 = ctx.currentTime + LATENZA;
@@ -647,25 +535,13 @@ export function creaAudioGioco(suoni) {
     });
   }
 
-  // un suono sintetizzato (audio/cannoni.js) dove succede (x, y, z): volume con la distanza, ritardo del suono, lato e aria
-  function sintMondo(fn, x, y, z, { ref = 90, g = 1, quando = null, eco } = {}) {
-    const dx = x - L.x, dy = y - L.y, dz = z - L.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
-    const a = g * att(d, ref);
-    if (a < 0.004) return;
-    const pan = ((dx * L.rx + dy * L.ry + dz * L.rz) / d) * 0.85;
-    const q = (quando ?? ctx.currentTime + LATENZA) + Math.min(d / SUONO, RITARDO_MAX);
-    fn(q, { uscita: gruppi.fuori, g: a, pan, lp: filtroAria(d), ...(eco === undefined ? {} : { eco }) });
-  }
   // un evento della simulazione (gli stessi di partita.eventi): true se l'ha suonato, false se tocca al sintetizzatore
   function evento(e, partita, passo, n) {
     switch (e) {
-      case 'sparo': sparo(passo, partita.aereo); return true;
+      case 'sparo': sparo(passo); return true;
       case 'sparoNemico': {
         const c = doveColpo(partita, 0, n.sparoNemico++);
         if (!c) return true;
-        // lo Zero spara 7,7 mm acuti e, ogni quarto colpo, un 20 mm più lento e profondo
-        const cannone = (++contaNemici % 4) === 0;
-        if (cannone) { if (raro('c20n', 0.12)) sintMondo(cannoni.c20, c.x, c.y, c.z, { ref: 140, g: G.nemico * 18 }); return true; }
         const [b, da, du] = pezzoBanca('armi', 'mg');
         const v = nelMondo(b, da, du, c.x, c.y, c.z, { ref: 40, g: G.nemico, rate: 1.16 + Math.random() * 0.12, gruppo: 'nemici', eco: 0.12 });
         const dn = Math.hypot(c.x - L.x, c.y - L.y, c.z - L.z) || 1;
@@ -677,8 +553,7 @@ export function creaAudioGioco(suoni) {
         const c = doveColpo(partita, 1, n.contraerea++);
         if (!c) return true;
         const [b, da, du] = pezzoBanca('armi', 'aa');
-        nelMondo(b, da, du, c.x, c.y, c.z, { ref: 90, g: G.contraerea * 0.5, rate: 0.92 + Math.random() * 0.16, gruppo: 'nemici' });
-        if (raro('c25', 0.05)) sintMondo(cannoni.c25, c.x, c.y, c.z, { ref: 300, g: 20 });   // la 25 mm giapponese: il «pom» a raffica
+        nelMondo(b, da, du, c.x, c.y, c.z, { ref: 90, g: G.contraerea, rate: 0.92 + Math.random() * 0.16, gruppo: 'nemici' });
         return true;
       }
       case 'cannone': {
@@ -693,7 +568,6 @@ export function creaAudioGioco(suoni) {
         if (!raro('schegge', 0.4)) return true;
         const [b, da, du] = metallo(0.3);
         suona(b, da, du, { quando: ctx.currentTime + 0.08, g: G.metallo * 0.7, rate: 1.25, pan: (Math.random() - 0.5) * 0.6, gruppo: 'colpi' });
-        impatti?.grandine(ctx.currentTime + 0.1, { pan: (Math.random() - 0.5) * 1.2, forza: L.cabina ? 1 : 0.8 });   // le schegge grandinano sulla lamiera
         ultimaAzione = ctx.currentTime;
         return true;
       }
@@ -709,11 +583,9 @@ export function creaAudioGioco(suoni) {
         // colpiti: i proiettili sulla propria lamiera, forte e vicino, e un colpo sordo sotto
         if (!raro('colpito', 0.07)) return true;
         const [b, da, du] = metallo(0.3);
-        const dr = direzioneOstile(partita);
-        suona(b, da, du, { g: G.colpito, rate: 0.95 + Math.random() * 0.1, pan: dr.pan * 0.8, gruppo: 'colpi', uscita: mix });
+        suona(b, da, du, { g: G.colpito, rate: 0.95 + Math.random() * 0.1, pan: (Math.random() - 0.5) * 0.5, gruppo: 'colpi', uscita: mix });
         const [b2, da2, du2, c2] = boatoACaso();
         suona(b2, da2, Math.min(du2, 0.6), { colpo: c2, g: 0.35, rate: 1.4, filtro: 420, gruppo: 'colpi', uscita: mix });
-        if (impatti) { impatti.lamiera(ctx.currentTime + 0.004, { pan: dr.pan, dietro: dr.dietro, forza: L.cabina ? 1 : 0.85 }); }
         ultimaAzione = ctx.currentTime; abbassa(0.35, 0.6); schiva(0.35, 0.45);
         // (16/12, regole 40) dalla cabina il tettuccio si incrina: uno schiocco secco di vetro e il suo tintinnio, ogni tanto
         if (L.cabina && Math.random() < 0.6) {
@@ -766,15 +638,11 @@ export function creaAudioGioco(suoni) {
         ponte.strappo(istante(passo) + 0.02);
         return true;
       }
-      // il conto alla rovescia dell'ufficiale di lancio: un fischio corto per richiamo, l'ultimo più lungo
-      case 'cata3': ponte.pressione(istante(passo), 3); ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
-      case 'cata2': ponte.fischio(istante(passo), { fischi: 1, durata: 0.14, forza: 0.7 }); return false;
-      case 'cata1': ponte.fischio(istante(passo), { fischi: 1, durata: 0.3, forza: 0.9 }); return false;
       case 'catapulta': {
         const [b, da, du, c] = pezzoBanca('passaggi', 'radente'); suona(b, da, Math.min(du, 1.6), { colpo: Math.min(c, 0.1), g: 0.4, rate: 0.7, filtro: 1400, gruppo: 'colpi', uscita: mix });
         peso.tonfo(istante(passo) + 0.01, { f0: 60, f1: 26, dur: 0.55, g: 0.5, eco: 0.1 });
         ponte.fischio(Math.max(ctx.currentTime, istante(passo) - 0.5), { fischi: 1, durata: 0.35 });   // l'ufficiale di ponte dà il via
-        ponte.vapore(istante(passo) + 0.02); ponte.corsa(istante(passo) + 0.02);
+        ponte.vapore(istante(passo) + 0.02);
         return true;
       }
       // il richiamo: mancato il cavo, o «wave off» dal segnalatore: due fischi corti
@@ -844,16 +712,8 @@ export function creaAudioGioco(suoni) {
     porta(gruppi.tettoFiltro.frequency, L.cabina ? 3200 : 20000, 0.1);
     porta(gruppi.tettoG.gain, (L.cabina ? 0.75 : 1) * (adesso < radioFino ? 0.55 : 1), 0.1);   // la radio parla: il mondo di fuori scende, la voce non è coperta
 
-    // (16/12) caduta libera del pilota lanciato: un fruscio di vento che continua finché non si apre il paracadute
-    const sz = partita.salto;
-    if (sz && !sz.aperto && !sz.fine && adesso > ventoSalto) {
-      ventoSalto = adesso + 0.35;
-      peso.schiocco(adesso + LATENZA, { f: 500 + Math.random() * 400, q: 0.5, dur: 0.7, g: 0.14, pan: (Math.random() - 0.5) * 0.3 });
-    }
-
     // il proprio motore
     const tipo = MOTORE[partita.aereo] || 'merlin';
-    const P = PROFILO[partita.aereo] || PROFILO_BASE;
     const s = lim(spinta, 0, 1.2);
     const giu = partita.dir ? lim(-partita.dir[1], 0, 1) : 0;
     // (16/12, regole 32) i giri vengono dalla MANETTA, non più dalla velocità: a terra il minimo (e col turbo tutto gas per il
@@ -864,17 +724,6 @@ export function creaAudioGioco(suoni) {
     const salita = partita.dir ? lim(partita.dir[1], 0, 1) : 0;
     const voluta = aTerra ? (turbo ? 1 : 0.05) : (turbo ? 1 : frena ? 0.3 : 0.62) + 0.12 * salita;
     giriMotore += (voluta - giriMotore) * Math.min(1, dt * (voluta > giriMotore ? 1.5 : 0.8));
-    // (16/12) l'avviamento a cartuccia: quando il motore si accende a terra (pista o ponte) parte la sequenza (audio/avviamento.js):
-    // scoppio, elica a strappi, primi scoppi irregolari; poi il minimo balbetta ancora un poco
-    if (acceso && !accesoPrec && aTerra && avvia && !muto) {
-      const g = MOTORE_AEREO[partita.aereo] === 'merlin' || MOTORE_AEREO[partita.aereo] === 'allison' ? 85 : 60;
-      avvio = avvia.parti(ctx.currentTime + LATENZA, { grave: g }); avvioFino = adesso + DURATA_AVVIO;
-    }
-    accesoPrec = acceso;
-    const inAvvio = acceso && avvio && adesso < avvioFino;
-    const gAvvio = inAvvio ? avvio.giri(ctx.currentTime + LATENZA) : 1;
-    // al minimo a terra il motore «cammina»: i giri ondeggiano piano e irregolari
-    const balbetta = aTerra && !turbo ? 0.03 * Math.sin(adesso * 2.3) + 0.025 * Math.sin(adesso * 7.1 + 1) + (inAvvio ? 0.05 * Math.sin(adesso * 23) : 0) : 0;
     if (acceso && ultimaVoluta >= 0.9 && voluta < 0.5 && giriMotore > 0.6) scoppiettio = adesso + 1.4;
     ultimaVoluta = voluta;
     if (acceso && adesso < scoppiettio && Math.random() < dt * 7) {
@@ -882,20 +731,16 @@ export function creaAudioGioco(suoni) {
       peso.tonfo(tt, { f0: 150 + Math.random() * 60, f1: 60, dur: 0.05, g: 0.16 + Math.random() * 0.1, pan: pn, armonica: 0.2 });
       peso.schiocco(tt, { f: 900 + Math.random() * 900, q: 1.2, dur: 0.025, g: 0.07, pan: pn });
     }
-    const giri = lim((giriMotore + giu * 0.25 * s) * gAvvio + balbetta, 0, 1.25);
+    const giri = lim(giriMotore + giu * 0.25 * s, 0, 1.25);
     // (16/12) motore malconcio: sotto il 40% di salute gira «ruvido» (il volume traballa un po'), e a ogni tosse il volume crolla un
     // attimo e i giri calano (vedi tosse())
     const ruvido = acceso && partita.salute < 40 ? 1 - (40 - partita.salute) / 40 * 0.3 * Math.random() : 1;
     const buco = adesso < tosseFino ? 0.3 : 1;
-    const forte = acceso ? (inAvvio ? 0.12 + 0.88 * gAvvio : 1) * G.motore * (0.72 + 0.45 * giri) * (L.cabina ? 1.1 : 1) * ruvido * buco : 0;
-    const chiaro = (L.cabina ? 2400 + 2200 * giri : 4200 + 7500 * giri) * P.chiaro;
-    // (16/12) la firma del motore: scoppio dei cilindri, grumo dei radiali, pale, sibilo del V12 (audio/motori-firma.js), sopra i campioni
-    if (FIRMA_SINTETICA) { const chiave = MOTORE_AEREO[partita.aereo] || 'merlin';
-      if (!firmaIo || firmaIo.tipo !== chiave) { firmaIo?.fine(); firmaIo = creaFirma(ctx, mix, chiave); }
-      firmaIo.imposta(giri, acceso ? forte * 0.2 : 0); }
+    const forte = acceso ? G.motore * (0.72 + 0.45 * giri) * (L.cabina ? 1.1 : 1) * ruvido * buco : 0;
+    const chiaro = L.cabina ? 2400 + 2200 * giri : 4200 + 7500 * giri;
     const Mo = anelli;
     // il galoppo del minimo: un'onda lenta sul volume, forte da fermi, sparita già a mezzo gas
-    const galoppo = acceso ? forte * 0.32 * P.galoppo * Math.pow(lim(1 - giri * 2, 0, 1), 1.5) : 0;
+    const galoppo = acceso ? forte * 0.32 * Math.pow(lim(1 - giri * 2, 0, 1), 1.5) : 0;
     for (const k of ['merlinBasso', 'radiale', 'subM', 'subR']) porta(Mo[k].galoppo.o.frequency, 5.5 + 10 * giri, 0.2);
     porta(Mo.merlinBasso.galoppo.g.gain, tipo === 'merlin' ? galoppo : 0, 0.15); porta(Mo.subM.galoppo.g.gain, tipo === 'merlin' ? galoppo * 0.5 : 0, 0.15);
     porta(Mo.radiale.galoppo.g.gain, tipo !== 'merlin' ? galoppo : 0, 0.15); porta(Mo.subR.galoppo.g.gain, tipo !== 'merlin' ? galoppo * 0.5 : 0, 0.15);
@@ -903,27 +748,21 @@ export function creaAudioGioco(suoni) {
       // la fondamentale da 66 Hz (il minimo, cupo) a 184 Hz (tutto gas): l'anello basso registrato a ~118, l'alto a ~168
       const f = 66 + 118 * giri;
       const m = lim((f - 118) / 50, 0, 1);
-      porta(Mo.merlinBasso.src.playbackRate, lim(f / 118 * P.tono, 0.5, 1.7), 0.12);
-      porta(Mo.merlinAlto.src.playbackRate, lim(f / 168 * P.tono, 0.4, 1.3), 0.12);
+      porta(Mo.merlinBasso.src.playbackRate, lim(f / 118, 0.5, 1.6), 0.12);
+      porta(Mo.merlinAlto.src.playbackRate, lim(f / 168, 0.4, 1.2), 0.12);
       porta(Mo.merlinBasso.g.gain, forte * Math.cos(m * Math.PI / 2), 0.1);
       porta(Mo.merlinAlto.g.gain, forte * Math.sin(m * Math.PI / 2) * 1.05, 0.1);
       porta(Mo.radiale.g.gain, 0, 0.1);
-      porta(Mo.subM.src.playbackRate, lim(f / 236 * P.tono, 0.25, 0.85), 0.12); porta(Mo.subM.g.gain, forte * 0.55 * P.sub, 0.1);
+      porta(Mo.subM.src.playbackRate, lim(f / 236, 0.25, 0.8), 0.12); porta(Mo.subM.g.gain, forte * 0.55, 0.1);
       porta(Mo.subR.g.gain, 0, 0.1);
     } else {
-      porta(Mo.radiale.src.playbackRate, (0.6 + 0.68 * giri) * P.tono, 0.12);
+      porta(Mo.radiale.src.playbackRate, 0.6 + 0.68 * giri, 0.12);
       porta(Mo.radiale.g.gain, forte * 1.05, 0.1);
       porta(Mo.merlinBasso.g.gain, 0, 0.1); porta(Mo.merlinAlto.g.gain, 0, 0.1);
-      porta(Mo.subR.src.playbackRate, (0.6 + 0.68 * giri) * 0.5 * P.tono, 0.12); porta(Mo.subR.g.gain, forte * 0.6 * P.sub, 0.1);
+      porta(Mo.subR.src.playbackRate, (0.6 + 0.68 * giri) * 0.5, 0.12); porta(Mo.subR.g.gain, forte * 0.6, 0.1);
       porta(Mo.subM.g.gain, 0, 0.1);
     }
-    for (const k of ['merlinBasso', 'merlinAlto', 'radiale', 'gemello']) porta(Mo[k].lp.frequency, chiaro, 0.15);
-    // il bimotore: un secondo Merlin-ino un filo più alto (3,5%), il battimento si sente più forte dal di fuori
-    porta(Mo.gemello.src.playbackRate, lim((66 + 118 * giri) / 118 * P.tono * 1.035, 0.5, 1.8), 0.12);
-    porta(Mo.gemello.g.gain, P.gemello && tipo === 'merlin' ? forte * Math.cos(lim((66 + 118 * giri - 118) / 50, 0, 1) * Math.PI / 2) * 0.8 * (L.cabina ? 0.8 : 1) : 0, 0.1);
-    // il turbocompressore del P-47: un sibilo che sale coi giri, più udibile da fuori
-    porta(Mo.turbina.g.gain, P.turbina && acceso ? 0.02 * (0.3 + giri) * (L.cabina ? 0.6 : 1) : 0, 0.15);
-    Mo.turbina.o.frequency.setTargetAtTime(900 + 1500 * giri, ctx.currentTime, 0.2);
+    for (const k of ['merlinBasso', 'merlinAlto', 'radiale']) porta(Mo[k].lp.frequency, chiaro, 0.15);
     porta(Mo.abitacolo.g.gain, acceso && L.cabina ? G.abitacolo * 0.75 * (0.7 + 0.5 * s) : 0, 0.15);
     porta(Mo.abitacolo.src.playbackRate, 0.9 + 0.25 * giri, 0.15);
     // il rombo di cabina registrato (Pixabay) sotto l'abitacolo, col tono che segue i giri
@@ -933,14 +772,10 @@ export function creaAudioGioco(suoni) {
     // il vento: cresce col quadrato della velocità, in picchiata di più
     const aria = acceso ? lim(s * s * 0.8 + giu * s * 0.6, 0, 1.3) : 0;
     const fondo = aTerra ? 0.03 + 0.09 * lim(partita.vel / 40, 0, 1) : 0.12;   // a terra, piano, l'aria quasi non si sente
-    // (16/12) le raffiche: con pioggia e temporale il vento sale e scende a ondate irregolari (somma di tre sinusoidi lente) e cambia tono
-    const forzaVento = tempo.temp * 0.8 + tempo.pioggia * 0.3;
-    const ond = 0.5 * Math.sin(adesso * 0.55) + 0.3 * Math.sin(adesso * 1.37 + 1.3) + 0.2 * Math.sin(adesso * 2.9 + 4.1);
-    const raff = 1 + forzaVento * Math.max(0, ond + 0.25) * 1.6;
-    porta(Mo.vento.g.gain, G.vento * (fondo + aria) * raff * (L.cabina ? 0.7 : 1) * (acceso ? 1 : 0), 0.2);
+    porta(Mo.vento.g.gain, G.vento * (fondo + aria) * (L.cabina ? 0.7 : 1) * (acceso ? 1 : 0), 0.2);
     // le gomme sulla pista (anche con le ruote che toccano appena: hR sotto 2 cm)
-    if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt, sulPonte(partita)); else terra.zitto();
-    porta(Mo.vento.src.playbackRate, (0.8 + 0.45 * aria) * (1 + 0.08 * forzaVento * ond), 0.2);
+    if (acceso) terra.aggiorna(aTerra && (partita.hR ?? 0) <= 0.02, partita.vel, frena, dt); else terra.zitto();
+    porta(Mo.vento.src.playbackRate, 0.8 + 0.45 * aria, 0.2);
     // (16/12) il vento cambia con la vista: col tettuccio chiuso (cabina) cupo e senza fischio, fuori aperto e sibilante
     porta(Mo.vento.lp.frequency, L.cabina ? 900 + 2200 * aria : 1500 + 7000 * aria, 0.2);
     // (16/12, regole 40) i fori nella lamiera: più la salute cala, più fori (la grafica li toglie solo a salute ≥ 96); il vento ci fischia dentro
@@ -962,8 +797,6 @@ export function creaAudioGioco(suoni) {
     // gli altri aerei: i motori dei più vicini (Doppler, distanza, lato) e i passaggi ravvicinati
     altriAerei(partita, acceso);
     luoghi(partita, acceso);
-    soccorso();
-    strutturaESirena(partita, acceso, dt);
 
     // la musica che segue l'azione: calma 0,3; nemici in vista 0,6; combattimento 1
     let minimo = Infinity;
@@ -974,13 +807,6 @@ export function creaAudioGioco(suoni) {
     if (minimo < 900 || adesso - ultimaAzione < 5 || adesso - ultimoVicino < 4) voglia = 1;
     if (!acceso) voglia = Math.min(voglia, 0.5);
     intensita += (voglia - intensita) * Math.min(1, dt / (voglia > intensita ? 1.2 : 5));
-    // gli strati: l'asso o il boss vivo (e a meno di 4 km) fanno entrare il loro strato sopra il brano; quando cadono, esce
-    let strato = null;
-    for (const z of partita.zeri || []) if (z.vivo && z.asso) strato = 'asso';
-    for (const z of partita.zeri || []) if (z.vivo && z.boss) strato = 'boss';
-    for (const a of partita.stormo || []) if (a.vivo && a.boss) strato = 'boss';
-    for (const n of partita.navi || []) if (n.vivo && n.boss) strato = 'boss';   // (regole 90) la corazzata del boss
-    suoni.stratoMusica?.(partita.finitoAl >= 0 ? null : strato);
     suoni.intensita?.(intensita);
     ambienti(partita, acceso);
   }
@@ -1008,8 +834,7 @@ export function creaAudioGioco(suoni) {
       if (J.pn) porta(J.pn.pan, (ux * L.rx + uy * L.ry + uz * L.rz) * 0.85, 0.08);
     }
     // le sparatorie lontane: sempre un filo (è una battaglia), più forti quando l'azione sale; il centro vaga piano
-    // (17/12) NON più «sempre un filo»: era un anello di 3,4 s uguale a sé stesso, acceso anche nella calma, e si sentiva girare in continuo («suono strano senza
-    // senso», Davide da iPhone). Ora tace nella calma (intensità ≤ 0,45), sale solo con l'azione vera, e il tono deriva piano perché il giro non si riconosca
+    // (17/12) le sparatorie lontane (anello di 3,4 s) tacciono nella calma e il tono deriva: prima giravano sempre uguali
     const x = lim((intensita - 0.45) / 0.55, 0, 1), F = anelli.fuoco;
     amb.fuoco = muto ? 0 : G.fuoco * x * x * (partita.rulla ? 0.45 : 1);
     porta(F.src.playbackRate, 1 + 0.05 * Math.sin(ctx.currentTime * 0.37) + 0.03 * Math.sin(ctx.currentTime * 0.91 + 1.3), 0.6);   // (16/12) sulla pista di casa la battaglia è più lontana: si sentono gomme e motore
@@ -1037,28 +862,6 @@ export function creaAudioGioco(suoni) {
 
   // (16/12) l'acustica dei luoghi: la portaerei romba vicino alla nave (di più sopra il ponte), la risacca si sente vicino alla barriera
   // e a bassa quota, e dentro la cabina arrivano più cupe
-  // (16/12) il Catalina (fonte.tipo 'catalina': x, y, z, v la velocità, giri 0..1) e la jeep ('jeep') che vengono a prendere il pilota: sono
-  // solo grafica, il main passa la loro posizione con fonteSoccorso(); due motori radiali un po' scordati fra loro, più acuti da vicino
-  let fonte = null;
-  function soccorso() {
-    const C = [anelli.catalinaA, anelli.catalinaB], J = anelli.jeepS;
-    const f = !muto && fonte && fonte.attivo ? fonte : null;
-    const dx = f ? f.x - L.x : 0, dy = f ? f.y - L.y : 0, dz = f ? f.z - L.z : 0, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
-    const t = ctx.currentTime, cat = f && f.tipo === 'catalina', jp = f && f.tipo === 'jeep';
-    const vs = f ? (f.vx * dx + f.vy * dy + f.vz * dz) / d : 0, vl = (L.vx * dx + L.vy * dy + L.vz * dz) / d;
-    const doppler = lim((SUONO + vl) / (SUONO + vs), 0.85, 1.2);
-    for (let i = 0; i < 2; i++) {
-      const A = C[i];
-      porta(A.g.gain, cat ? 0.3 * att(d, 420) * lim((2400 - d) / 600, 0, 1) * (0.55 + 0.45 * f.giri) : 0, 0.2);
-      porta(A.src.playbackRate, (0.62 + 0.5 * (f ? f.giri : 0) + i * 0.025) * doppler, 0.15);
-      porta(A.lp.frequency, L.cabina ? 900 : filtroAria(d), 0.15);
-      if (cat) orienta(A, dx / d, dy / d, dz / d, d, L, t);
-    }
-    porta(J.g.gain, jp ? 0.5 * att(d, 160) * lim((800 - d) / 200, 0, 1) * lim(0.5 + f.v / 14, 0.5, 1.1) : 0, 0.2);
-    porta(J.src.playbackRate, 0.8 * doppler, 0.15);
-    porta(J.lp.frequency, filtroAria(d), 0.15);
-    if (jp) orienta(J, dx / d, dy / d, dz / d, d, L, t);
-  }
   function luoghi(partita, acceso) {
     const N = anelli.nave, M = anelli.mare;
     const dx = PORTAEREI.x - L.x, dy = PORTAEREI.quota - L.y, dz = PORTAEREI.z - L.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
@@ -1068,7 +871,6 @@ export function creaAudioGioco(suoni) {
     porta(N.lp.frequency, (L.cabina ? 110 : 170) + 160 * sulPonte, 0.2);
     porta(N.src.playbackRate, 0.62, 0.3);
     orienta(N, dx / d, dy / d, dz / d, d, L, ctx.currentTime);
-    ambientiTeatro(partita, acceso);
     const A = partita.terreno?.atollo;
     if (!A) { porta(M.g.gain, 0, 0.3); return; }
     const ex = L.x - A.cx, ez = L.z - A.cz, er = Math.hypot(ex, ez) || 1;
@@ -1079,66 +881,6 @@ export function creaAudioGioco(suoni) {
     porta(M.g.gain, gm, 0.3);
     porta(M.lp.frequency, L.cabina ? 900 : 1900 * (0.6 + 0.4 * basso), 0.3);
     orienta(M, mx / dm, my / dm, mz / dm, dm, L, ctx.currentTime);
-  }
-  // (16/12) gli ambienti dei teatri: quanto è vicina la terra (isole, in 2D: il riquadro dell'isola) o la cresta della barriera, e a che quota;
-  // gabbiani fino a 500 m, uccelli fino a 350 m, insetti fino a 180 m, vento da 500 m a 2500 m. Ogni 0,2 s basta
-  function ambientiTeatro(partita, acceso) {
-    if (!teatri) return;
-    const t = ctx.currentTime; if (t - ambienteAl < 0.2) return; ambienteAl = t;
-    if (muto || !(acceso || partita.rulla)) { teatri.zitto(); return; }
-    const T = partita.terreno, y = L.y;
-    let dTerra = Infinity, dGiungla = Infinity;
-    for (const i of T?.isole || []) {
-      const b = i.box; if (!b) continue;
-      const d = Math.hypot(Math.max(b.x0 - L.x, 0, L.x - b.x1), Math.max(b.z0 - L.z, 0, L.z - b.z1));
-      if (d < dTerra) dTerra = d;
-      if ((i.giungla || (T.teatro === 1 && i.nemica)) && d < dGiungla) dGiungla = d;
-    }
-    const A = T?.atollo, dCresta = A && !A.assente ? Math.abs(Math.hypot(L.x - A.cx, L.z - A.cz) - A.r) : Infinity;
-    const prox = (d, r) => { const x = lim(1 - d / r, 0, 1); return x * x * (3 - 2 * x); };
-    const sotto = (alt, k) => lim(1 - (y - k) / alt, 0, 1);
-    let notte = false;
-    if (partita.progCielo) { const ora = cieloDi(partita.progCielo, partita.passo / 60).ora; notte = ora < 5.5 || ora > 19.5; }
-    const giungla = prox(dGiungla, 800);
-    teatri.aggiorna({
-      gabbiani: Math.max(prox(dTerra, 1300), prox(dCresta, 1000)) * sotto(460, 40),
-      uccelli: Math.max(giungla, 0.35 * prox(dTerra, 900)) * sotto(310, 40),
-      insetti: Math.max(giungla, 0.2 * prox(dTerra, 500)) * sotto(160, 20),
-      giungla: giungla > 0.05, notte, vento: lim((y - 500) / 2000, 0, 1), cabina: L.cabina, tempesta: tempo.pioggia,
-    });
-  }
-  // (16/12) da che parte vengono i colpi: il nemico armato più vicino (entro 2,5 km); pan sul lato, dietro 0..1
-  function direzioneOstile(partita) {
-    let best = null, db = 2500;
-    const prova = a => { if (!a.vivo) return; const d = Math.hypot(a.x - L.x, a.y - L.y, a.z - L.z); if (d < db) { db = d; best = a; } };
-    for (const z of partita.zeri || []) prova(z);
-    for (const a of partita.stormo || []) if (a.squadra !== 1) prova(a);
-    if (!best) return { pan: (Math.random() - 0.5) * 0.8, dietro: 0.3 };
-    const ux = (best.x - L.x) / db, uy = (best.y - L.y) / db, uz = (best.z - L.z) / db;
-    return { pan: lim((ux * L.rx + uy * L.ry + uz * L.rz) * 1.1, -1, 1), dietro: lim(-(ux * L.fx + uy * L.fy + uz * L.fz), 0, 1) };
-  }
-  // (16/12) la struttura che si lamenta ad alti g (carico = accelerazione propria / 9,8, dalla velocità del giocatore) e la sirena dei tuffatori nemici
-  const SIRENA_MODELLI = new Set(['d3a', 'sbd']);
-  function strutturaESirena(partita, acceso, dt) {
-    if (!impatti) return;
-    const dir = partita.dir || [0, 0, -1], v = partita.vel || 0, vx = dir[0] * v, vy = dir[1] * v, vz = dir[2] * v;
-    if (vPrec && dt > 0 && dt < 0.2 && acceso && !partita.rulla) {
-      const g = Math.hypot((vx - vPrec[0]) / dt, (vy - vPrec[1]) / dt + 9.8, (vz - vPrec[2]) / dt) / 9.8;
-      gCarico += (lim(g, 0, 12) - gCarico) * Math.min(1, dt / 0.15);
-    } else gCarico += (1 - gCarico) * Math.min(1, dt / 0.3);
-    vPrec = [vx, vy, vz];
-    impatti.scricchiolio(gCarico, L.cabina, dt);
-    let tf = null, dt2 = 3500;
-    for (const a of partita.stormo || []) {
-      if (!a.vivo || a.squadra === 1 || !a.picchia || (a.fy ?? 0) > -0.25) continue;
-      // (17/12) la sirena è dei bombardieri in picchiata (D3A, SBD), non dei caccia: a ogni inizio volo gli Zero che scendono dal sole
-      // accendevano un tono fisso a 690 Hz che si sentiva come un fischio di Larsen su tutto il volo
-      if (!SIRENA_MODELLI.has(MODELLI_BATTAGLIA[a.m])) continue;
-      const d = Math.hypot(a.x - L.x, a.y - L.y, a.z - L.z); if (d < dt2) { dt2 = d; tf = a; }
-    }
-    if (!tf) { impatti.sirena({ attiva: false }); return; }
-    const ux = (tf.x - L.x) / dt2, uy = (tf.y - L.y) / dt2, uz = (tf.z - L.z) / dt2, vs = (tf.fx * ux + tf.fy * uy + tf.fz * uz) * tf.vel, vl = L.vx * ux + L.vy * uy + L.vz * uz;
-    impatti.sirena({ attiva: true, vel: tf.vel, dop: lim((SUONO + vl) / (SUONO + vs), 0.85, 1.25), pan: lim((ux * L.rx + uy * L.ry + uz * L.rz) * 0.9, -1, 1), volume: att(dt2, 900) * lim((3500 - dt2) / 800, 0, 1), aria: filtroAria(dt2) });
   }
   const _u = [0, 0, 0];
   function altriAerei(partita, acceso) {
@@ -1152,7 +894,7 @@ export function creaAudioGioco(suoni) {
       const dx = a.x - L.x, dy = a.y - L.y, dz = a.z - L.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       // i motori dei più vicini
       nemiciAnelli.forEach((slot, i) => {
-        if (slot.tipo !== tipoMotore(a, tipo) || (slot.squadra !== '*' && slot.squadra !== sq)) return;
+        if (slot.tipo !== tipo || (slot.squadra !== '*' && slot.squadra !== sq)) return;
         // il secondo slot giapponese prende il secondo più vicino
         if (d < migliori[i].d && !migliori.some((m, j) => j < i && m.a === a)) migliori[i] = { a, d };
       });
@@ -1184,27 +926,20 @@ export function creaAudioGioco(suoni) {
     nemiciAnelli.forEach((slot, i) => {
       const { a, d } = migliori[i];
       const A = slot.a;
-      const MN = MOTORE_NEMICO[slot.tipo];
-      const lontano = MN.lontano;
-      if (!a || d > lontano) { porta(A.g.gain, 0, 0.3); slot.chi = null; for (const k in slot.firme || {}) slot.firme[k].imposta(0.8, 0); return; }
+      const lontano = slot.tipo === 'bombardiere' ? 2600 : 1400;
+      if (!a || d > lontano) { porta(A.g.gain, 0, 0.3); slot.chi = null; return; }
       const ux = (a.x - L.x) / (d || 1), uy = (a.y - L.y) / (d || 1), uz = (a.z - L.z) / (d || 1);
       _u[0] = ux; _u[1] = uy; _u[2] = uz;
       const v = a.vel || 0;
       const vs = (a.fx || 0) * v * ux + (a.fy || 0) * v * uy + (a.fz || 0) * v * uz;
       const vl = L.vx * ux + L.vy * uy + L.vz * uz;
       const doppler = lim((SUONO + vl) / (SUONO + vs), 0.7, 1.45);
-      const ref = MN.ref;
-      const g = G[MN.g] * att(d, ref) * (acceso ? 1 : 0.6);
+      const ref = slot.tipo === 'bombardiere' ? 220 : 70;
+      const g = (slot.tipo === 'bombardiere' ? G.bombardiere : G.zero) * att(d, ref) * (acceso ? 1 : 0.6);
       const cambio = slot.chi !== (a.id ?? a);
       slot.chi = a.id ?? a;
       porta(A.g.gain, g, cambio ? 0.25 : 0.06);
       porta(A.src.playbackRate, slot.tono * doppler, cambio ? 0.2 : 0.05);
-      if (FIRMA_SINTETICA) { // la firma del motore di chi sta passando (modello → motore e quanti): una voce per tipo, solo quella giusta suona
-        const [tm, nm] = MOTORE_MODELLO[modelloDi(a)] || (slot.tipo === 'bombardiere' ? ['r1820', 4] : slot.tipo === 'bimotore' ? ['kinsei', 2] : slot.squadra === 'U' ? ['merlin', 1] : ['sakae', 1]);
-        const kf = `${tm}${nm}`; slot.firme = slot.firme || {};
-        if (!slot.firme[kf]) slot.firme[kf] = creaFirma(ctx, A.lp, tm, nm);
-        for (const k in slot.firme) slot.firme[k].imposta(k === kf ? 0.8 + Math.min(0.3, (v - 60) / 200) : 0.8, k === kf ? 0.2 : 0, doppler);
-      }
       porta(A.lp.frequency, filtroAria(d), 0.1);
       orienta(A, ux, uy, uz, d, L, ctx.currentTime);
     });
@@ -1220,22 +955,13 @@ export function creaAudioGioco(suoni) {
     // il decollo già programmato non continua in pausa o nel menu
     for (const v of voci.ambiente) { try { v.g.gain.cancelScheduledValues(ctx.currentTime); v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); v.src.stop(ctx.currentTime + 0.3); } catch { /* già finita */ } }
     voci.ambiente.length = 0;
-    for (const s of nemiciAnelli) { porta(s.a.g.gain, 0, 0.08); for (const k in s.firme || {}) s.firme[k].imposta(0.8, 0); }
-    firmaIo?.imposta(0.5, 0);
+    for (const s of nemiciAnelli) porta(s.a.g.gain, 0, 0.08);
     if (picchiata) { try { picchiata.src.stop(ctx.currentTime + 0.3); } catch { /* finita */ } picchiata = null; }
-    impatti?.zitto(); vPrec = null;
     colpiRaffica = 0; ultimoSparo = -1;
   }
 
   // (16/12) una tosse del motore colpito (da main.js, quando lo decide grafica/danni-aereo.js): il volume cade per 0,4 s, i giri
   // calano di colpo e dagli scarichi escono gli scoppiettii
-  // (16/12) il lancio ('salto': il colpo dell'uscita e il vento) e l'apertura della calotta ('apre': lo strappo e il tonfo d'aria)
-  function paracaduteSuono(fase) {
-    if (!ctx || !montato) return;
-    const t = ctx.currentTime + LATENZA;
-    if (fase === 'salto') { peso.tonfo(t, { f0: 120, f1: 40, dur: 0.3, g: 0.3 }); peso.schiocco(t, { f: 450, q: 0.5, dur: 1.4, g: 0.22 }); }
-    else { peso.schiocco(t, { f: 320, q: 0.6, dur: 0.5, g: 0.34 }); peso.tonfo(t + 0.03, { f0: 90, f1: 38, dur: 0.4, g: 0.4, armonica: 0.15 }); }
-  }
   function tosse() {
     if (!ctx || !montato) return;
     const t = ctx.currentTime;
@@ -1248,52 +974,15 @@ export function creaAudioGioco(suoni) {
   return {
     carica,
     pronto,
-    // (16/12) la tempesta: cielo = { pioggia 0..1, temporale 0..1 } (scena.meteo()). Gocce sul tettuccio in cabina, sibilo della pioggia
-    // da fuori; le raffiche di vento le fa aggiorna(). Da chiamare a ogni fotogramma in volo
-    meteo(cielo) {
-      if (!pronto() || !montato) return;
-      tempo.pioggia = lim(cielo?.pioggia ?? 0, 0, 1.4); tempo.temp = lim(cielo?.temporale ?? 0, 0, 1);
-      const p = tempo.pioggia > 0.02 ? tempo.pioggia : 0;
-      porta(anelli.gocce.g.gain, muto ? 0 : (L.cabina ? 0.12 : 0.07) * p, 0.4);
-      porta(anelli.gocce.src.playbackRate, 0.85 + 0.3 * p, 0.4);
-      porta(anelli.sibilo.g.gain, muto ? 0 : 0.2 * p * p, 0.4);
-      porta(anelli.carlinga.g.gain, muto ? 0 : (L.cabina ? 0.2 : 0.04) * p, 0.4);   // la pioggia sulla lamiera: un rullare grave, forte solo da dentro
-    },
-    // il tuono (forza 0..1, già in ritardo dal lampo: lo manda scena.tuono()): da vicino un colpo secco, poi un rombo che rotola; da lontano solo
-    // il rombo. Dalla cabina arriva più cupo (il tettuccio)
-    tuono(forza) {
-      if (!pronto() || !montato) return false;
-      const t = ctx.currentTime + LATENZA, f = lim(forza, 0.05, 1), o = gruppi.fuori;
-      if (f > 0.55) cannoni.scoppio5(t, { uscita: o, g: 0.8 * f, lp: 4000, eco: 0.5 });   // la saetta vicina
-      peso.tonfo(t + 0.03, { f0: 62, f1: 24, dur: 1.4 + 1.6 * f, g: 0.5 * f, eco: 0.3 });
-      // il rombo che rotola: rumore scuro con tre ondate di volume a caso
-      const s0 = ctx.createBufferSource(); s0.buffer = buf.vento; s0.loop = true; s0.playbackRate.value = 0.4;
-      const lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.setValueAtTime(260 + 500 * f, t); lpf.frequency.exponentialRampToValueAtTime(70, t + 4.5);
-      const g = ctx.createGain(); const dur = 3 + 3 * f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9 * f, t + 0.15);
-      for (let k = 1; k <= 3; k++) { const tk = t + 0.4 + k * (dur / 4) * (0.7 + Math.random() * 0.6); g.gain.linearRampToValueAtTime(0.9 * f * (0.8 - k * 0.15) * (0.6 + 0.4 * Math.random()), tk); }
-      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-      s0.connect(lpf); lpf.connect(g); g.connect(o); peso.mandaAllEco(g, 0.35);
-      s0.start(t, Math.random() * 3); s0.stop(t + dur + 0.2);
-      abbassa(0.3 * f, 1.5, t);
-      return true;
-    },
     // (16/12) il volume della radio (statica e clic), 0..1: Impostazioni → Audio
     volumeRadio(v) { livelloRadio = Math.max(0, Math.min(1, v)); },
-    tosse, paracaduteSuono,
-    // (16/12) dove sta il mezzo di soccorso { attivo, tipo, x, y, z, vx, vy, vz, v, giri } o null (scena.soccorso())
-    fonteSoccorso(f) { fonte = f; },
+    tosse,
     // tutti gli eventi di un fotogramma (partita.eventi) con il passo in cui è nato ognuno (passi[i]); torna quelli che
     // non ha suonato (li fa il sintetizzatore di suoni.js), tutti se i suoni registrati non ci sono ancora
     eventi(partita, passi) {
       if (!pronto()) return partita.eventi;
       if (!montato) monta();
       const n = { sparoNemico: 0, contraerea: 0 };
-      // (17/12) fotogramma lento (telefono: 10-20 al secondo): in un fotogramma ci sono più passi della simulazione. Gli eventi si scorrono dal
-      // più nuovo (per i colpi nemici), ma l'ancora dei tempi parte dal passo PIÙ VECCHIO: così i passi cadono in fila (ognuno al suo istante)
-      // e non tutti sullo stesso istante, dove i colpi uguali si sommano e suonano «a palla»
-      let vecchio = Infinity;
-      for (let i = 0; i < partita.eventi.length; i++) vecchio = Math.min(vecchio, passi[i] ?? partita.passo);
-      if (vecchio < Infinity) istante(vecchio);
       // i colpi nemici si cercano dal fondo: l'ultimo evento è il colpo più nuovo, quindi si va al contrario
       const resto = [];
       for (let i = partita.eventi.length - 1; i >= 0; i--) {
@@ -1315,14 +1004,10 @@ export function creaAudioGioco(suoni) {
       if (!pronto()) return suoni.radio?.();
       if (!montato) monta();
       const [b, da, du] = pezzoBanca('radio', 'statica');
-      parlaRadio(durata + 0.4, urgente ? 0.6 : 0.5);
-      suona(b, da, du, { g: G.radio * livelloRadio, rate: 0.96 + Math.random() * 0.08, gruppo: 'radio', uscita: uscitaRadio || mix });
+      schiva(urgente ? 0.4 : 0.25, durata + 0.4);
+      suona(b, da, du, { g: G.radio * livelloRadio, rate: 0.96 + Math.random() * 0.08, gruppo: 'radio', uscita: mix });
       filtroRadio(nemico, urgente, durata);
     },
-    // (16/12) la voce della radio parla (voce-radio.js: speechSynthesis non passa dal WebAudio, quindi non si sente qui): per `secondi` il mondo,
-    // i propri motori e armi e la musica fanno posto alla voce
-    nodoRadio: () => uscitaRadio,   // per le prove (il livello della radio da sola)
-    radioParla(secondi) { if (pronto() && montato) parlaRadio(secondi + 0.3, 0.45); },
     // un colpo delle .50, per sentire il volume quando si muove il cursore (Impostazioni → Audio)
     prova() {
       if (!pronto()) return suoni.sparo();

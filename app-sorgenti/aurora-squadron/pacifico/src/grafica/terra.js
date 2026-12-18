@@ -12,9 +12,7 @@
 //   e chioma a ciuffi, colori variati.
 // [DA VERIFICARE] La disposizione degli edifici è inventata per la prova: quella vera del 1942 va presa dalle carte.
 
-import { applicaOmbra } from './ombra-nuvole.js';
 import * as THREE from 'three';
-import { puntiCosta } from './risacca.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { quotaSuolo } from '../sim/mondo.js';
 import { QUADRO, FOGLI, formaConSpecie, materialeSagome, materialeCartoncini, materialeCartelli, sfumaMaglia } from './sagome.js';
@@ -93,30 +91,13 @@ function materialeSuolo(dettaglio) {
   // segnaTerra: dove il suolo si vede il mare non si disegna (la riva la decide la quota zero qui sotto, vedi mare.js)
   const mat = segnaTerra(new THREE.MeshLambertMaterial({ vertexColors: true }));
   mat.onBeforeCompile = s => {
-    applicaOmbra(s, 'vPos');   // (16/12) l'ombra dei cumuli (ombra-nuvole.js)
     s.uniforms.dettaglio = { value: dettaglio };
     s.uniforms.media = { value: dettaglio.userData.media };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 tipo; attribute vec4 monte; varying vec4 vTipo, vMonte; varying vec3 vPos;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTipo = tipo; vMonte = monte; vPos = position;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 tipo; varying vec4 vTipo; varying vec3 vPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTipo = tipo; vPos = position;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D dettaglio; uniform vec4 media; varying vec4 vTipo, vMonte; varying vec3 vPos;
-        float hashM(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        vec2 hashC(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
-        // chiome del bosco: celle sfalsate (distanza dal centro più vicino), 0 al centro della chioma, 1 tra una chioma e l'altra
-        vec3 chiome(vec2 p) {
-          vec2 i = floor(p), f = fract(p); float d1 = 9.0; float id = 0.0;
-          for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
-            vec2 g = vec2(float(a), float(b)), o = hashC(i + g);
-            float d = length(g + o - f);
-            if (d < d1) { d1 = d; id = hashM(i + g); }
-          }
-          return vec3(d1, id, 0.0);
-        }
-        float rumoreM(vec2 p) {
-          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hashM(i), hashM(i + vec2(1.0, 0.0)), f.x), mix(hashM(i + vec2(0.0, 1.0)), hashM(i + vec2(1.0, 1.0)), f.x), f.y);
-        }`)
+      .replace('#include <common>', '#include <common>\nuniform sampler2D dettaglio; uniform vec4 media; varying vec4 vTipo; varying vec3 vPos;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         // sotto il pelo dell'acqua il suolo non si disegna: il fondo lo mostra il mare. Così la costa è tagliata
         // esattamente a quota zero, senza scalini, anche dove la profondità dello schermo è poco precisa (telefoni)
@@ -150,66 +131,7 @@ function materialeSuolo(dettaglio) {
         diffuseColor.rgb *= 0.35 + l * 1.3;   // (22/11) dettaglio più marcato, stessa luminosità media
         // l'erba alta più gialla, quella bassa più verde; la macchia più scura nelle ombre tra le foglie
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 1.06, 0.72), vTipo.g / peso * smoothstep(0.4, 0.8, d2.g));
-        diffuseColor.rgb *= 1.0 - vTipo.b / peso * (1.0 - smoothstep(0.15, 0.5, d1.b)) * 0.35;
-        // (17/12, Davide: «voglio la grafica di quel livello») il bosco fitto (giungla, macchia densa) ha le chiome: grumi di verde
-        // più chiaro al centro e ombre scure tra l'una e l'altra, di due grandezze, con tinte diverse da chioma a chioma. Dal vivo
-        // sono pochi alberi veri; il resto lo dà il colore (zero triangoli). Sotto un pixel per chioma svanisce nella media
-        {
-          float fittoB = smoothstep(0.5, 0.85, vTipo.b / peso);
-          float sulMonte = vMonte.z > 0.0 ? (1.0 - smoothstep(90.0, 150.0, vPos.y)) * smoothstep(2.5, 7.0, vPos.y) : 0.0;   // le isole col monte: tutto il fianco è bosco, sopra la roccia
-          float bosco = max(fittoB, sulMonte) * (1.0 - clamp(vTipo.a / peso * 2.0, 0.0, 1.0));
-          if (bosco > 0.01 && dCam < 4200.0) {
-            float pixC = length(fwidth(xz));
-            vec3 cA = chiome(xz / 11.0), cB = chiome(xz / 4.3 + 7.7);
-            float vedoA = smoothstep(0.55, 0.15, pixC / 11.0), vedoB = smoothstep(0.55, 0.15, pixC / 4.3);
-            float chA = 1.0 - smoothstep(0.18, 0.62, cA.x), chB = 1.0 - smoothstep(0.15, 0.55, cB.x);
-            float luce = 1.0 + (chA - 0.5) * 0.95 * vedoA + (chB - 0.5) * 0.45 * vedoB;
-            vec3 tinta = mix(vec3(0.9, 1.0, 0.82), vec3(1.12, 1.05, 0.8), cA.y);
-            diffuseColor.rgb *= mix(vec3(1.0), luce * mix(vec3(1.0), tinta, vedoA), bosco);
-          }
-        }
-        // (17/12) pendenza: dove il suolo è ripido (la normale dalle derivate, niente texture in più) affiora la roccia a strati,
-        // più chiara sugli spigoli; da vicino (entro 160 m) un granello fine di sassi e terra rompe la grana liscia dei prati
-        {
-          vec3 nn = normalize(cross(dFdx(vPos), dFdy(vPos)));
-          float pend = 1.0 - abs(nn.y);
-          float vivo = smoothstep(3.0, 9.0, vPos.y) * (1.0 - clamp(vTipo.r / peso * 0.9, 0.0, 1.0));
-          float roc2 = smoothstep(0.26, 0.46, pend + (rumoreM(xz / 17.0) - 0.5) * 0.14) * vivo;
-          float strato = rumoreM(vec2(vPos.y * 0.55, (xz.x + xz.y) * 0.04)) * 0.6 + rumoreM(xz / 3.0) * 0.4;
-          vec3 rocciaC = mix(vec3(0.30, 0.26, 0.21), vec3(0.52, 0.46, 0.38), strato) * (0.75 + d2.r * 0.6);
-          diffuseColor.rgb = mix(diffuseColor.rgb, rocciaC, roc2 * 0.85);
-          float vicino = 1.0 - smoothstep(40.0, 160.0, dCam);
-          if (vicino > 0.0) {
-            vec4 g1 = texture2D(dettaglio, xz / 1.9 + 0.43), g2 = texture2D(dettaglio, xz / 0.7 + 0.11);
-            diffuseColor.rgb *= 1.0 + ((g1.g - 0.5) * 0.4 + (g2.r - 0.5) * 0.25) * vicino;
-          }
-        }
-        // (17/12, Davide: «il monte è un blob grigio») i fianchi del monte hanno canaloni a raggiera dalla cima, serpeggianti, creste
-        // più chiare e fondi scuri (la stessa idea dei rilievi veri, grafica/rilievi.js: nel colore, non nei triangoli), e a quote
-        // diverse fasce di roccia, cenere e terra. Sotto qualche pixel di larghezza svaniscono (niente sfarfallio da lontano)
-        if (vMonte.z > 0.0) {
-          vec2 rel = xz - vMonte.xy;
-          float r = max(length(rel), 1.0), rr = r / vMonte.z;
-          float roc = clamp(vTipo.a / peso * 1.4, 0.0, 1.0);
-          float zona = smoothstep(0.05, 0.22, rr) * (1.0 - smoothstep(0.8, 1.05, rr)) * (0.35 + 0.65 * roc);
-          float pix = length(fwidth(xz));
-          float ang = atan(rel.y, rel.x) + (rumoreM(xz / 240.0) - 0.5) * 0.28 + (rumoreM(xz / 70.0 + 3.1) - 0.5) * 0.08;
-          float rad = 0.0, cresta = 0.0;
-          for (int i = 0; i < 2; i++) {
-            float N = i == 0 ? 22.0 : 61.0;
-            float largo = 6.2832 * r / N;
-            float vedo = smoothstep(0.45, 0.14, pix / largo) * (i == 0 ? 1.0 : 0.65);
-            float t = abs(fract(ang * N / 6.2832 + float(i) * 0.37) - 0.5) * 2.0;     // 0 nel fondo, 1 sulla cresta
-            rad = max(rad, (1.0 - t) * (1.0 - t) * vedo);
-            cresta = max(cresta, t * t * t * vedo);
-          }
-          // fasce: lava scura in alto, cenere calda al centro, terra rossastra giù
-          float fascia = rumoreM(vec2(vPos.y * 0.09, ang * 3.0)) * 0.5 + rumoreM(xz / 35.0) * 0.5;
-          diffuseColor.rgb *= 1.0 - rad * zona * 0.5;
-          diffuseColor.rgb *= 1.0 + cresta * zona * 0.2;
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.0, 0.84), zona * smoothstep(0.45, 0.8, fascia) * 0.55);
-          diffuseColor.rgb *= 1.0 - zona * smoothstep(0.55, 0.8, 1.0 - fascia) * 0.18;
-        }`);
+        diffuseColor.rgb *= 1.0 - vTipo.b / peso * (1.0 - smoothstep(0.15, 0.5, d1.b)) * 0.35;`);
   };
   mat.customProgramCacheKey = () => 'suolo-pacifico';
   return mat;
@@ -422,8 +344,7 @@ function magliaIsola(mondo, isola, passo, mat) {
         scendi(ox + L, oz + L, ox, oz, ox, oz + L);
       }
       for (const t of celle.values()) if (t) metti(...t);   // le mezze celle rimaste sole
-      const n = usati.length, P = new Float32Array(n * 3), Cc = new Float32Array(n * 3), T = new Float32Array(n * 4), MO = new Float32Array(n * 4);
-      if (isola.monte) for (let i = 0; i < n; i++) { MO[i * 4] = isola.monte.x; MO[i * 4 + 1] = isola.monte.z; MO[i * 4 + 2] = isola.monte.r; MO[i * 4 + 3] = isola.monte.h; }
+      const n = usati.length, P = new Float32Array(n * 3), Cc = new Float32Array(n * 3), T = new Float32Array(n * 4);
       usati.forEach((g, i) => {
         for (let k = 0; k < 3; k++) { P[i * 3 + k] = pos[g * 3 + k]; Cc[i * 3 + k] = col[g * 3 + k]; }
         for (let k = 0; k < 4; k++) T[i * 4 + k] = tipo[g * 4 + k];
@@ -432,7 +353,6 @@ function magliaIsola(mondo, isola, passo, mat) {
       g.setAttribute('position', new THREE.BufferAttribute(P, 3));
       g.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
       g.setAttribute('tipo', new THREE.BufferAttribute(T, 4));
-      g.setAttribute('monte', new THREE.BufferAttribute(MO, 4));   // (17/12) centro, raggio e altezza del monte, per i canaloni
       g.setIndex(indici);
       g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, mat);
@@ -513,74 +433,31 @@ function texturePista() {
   return t;
 }
 
-// (16/12) piste di terra battuta con i segni delle ruote: le piste dopo le tre di Eastern Island (la base nemica, la striscia
-// di Spit Island della scuola) non sono asfalto. 128 × 512, si ripete ogni 4 larghezze come l'asfalto
-function texturePistaTerra() {
-  const W = 128, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), img = g.createImageData(W, H), caso = casuale(3207);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const u = x / (W - 1), grana = (Math.sin(x * 1.7 + y * 0.31) + Math.sin(x * 0.43 - y * 1.1) + (caso() - 0.5) * 2.2) * 5;
-    const bordo = Math.min(u, 1 - u) < 0.08 ? -14 : 0;      // i bordi sono più scuri: la terra si mescola all'erba
-    const v = 150 + grana + bordo;
-    const j = (y * W + x) * 4; img.data[j] = v + 14; img.data[j + 1] = v - 4; img.data[j + 2] = v - 38; img.data[j + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  // le due carreggiate delle ruote: strisce scure e lisce, con un filo più chiaro in mezzo (sabbia smossa), poco regolari
-  for (const u0 of [0.3, 0.7]) for (let y = 0; y < H; y += 4) {
-    const u = u0 + Math.sin(y * 0.021 + u0 * 9) * 0.012, w = 0.06 + Math.sin(y * 0.05 + u0) * 0.012;
-    g.fillStyle = 'rgba(70,52,34,0.34)'; g.fillRect((u - w) * W, y, 2 * w * W, 4.5);
-    g.fillStyle = 'rgba(40,30,20,0.28)'; g.fillRect((u - 0.012) * W, y, 0.024 * W, 4.5);
-  }
-  // segni di frenata e di sterzo: archi sottili che attraversano la pista, e qualche pozzanghera asciutta
-  g.lineWidth = 1.6;
-  for (let i = 0; i < 26; i++) {
-    const y = caso() * H, x = W * (0.2 + caso() * 0.6), r = 14 + caso() * 60;
-    g.strokeStyle = `rgba(60,45,30,${0.1 + caso() * 0.18})`; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + r * (caso() < 0.5 ? 1 : -1), y + r * 0.6, x + (caso() - 0.5) * 12, y + r * 1.6); g.stroke();
-  }
-  for (let i = 0; i < 8; i++) {
-    const x = W * (0.25 + caso() * 0.5), y = caso() * H, r = 4 + caso() * 9, gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(60,46,30,0.38)'); gr.addColorStop(1, 'rgba(60,46,30,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-  const t = new THREE.CanvasTexture(cv);
-  t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
-}
-
 export function creaPiste(mondo) {
   const gruppo = new THREE.Group();
   const matSoglia = matSogliaFn();
   const tex = texturePista();
-  let terraBattuta = null;
-  // (16/12, fluidità) tutte le piste d'asfalto sono una mesh sola, quelle di terra battuta una, le strisce delle soglie una: tre
-  // chiamate di disegno invece di dieci. La ripetizione della texture (prima per pista, in texture.repeat) ora sta nelle UV
-  const asfalto = [], terra = [], soglie = [];
-  const metti = (geo, rotY, x, y, z, ripeti) => {
-    if (ripeti) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * ripeti); }
-    geo.rotateY(rotY); geo.translate(x, y, z); return geo;
-  };
-  for (const [indice, p] of mondo.piste.entries()) {
+  for (const p of mondo.piste) {
     if (p.ponte) continue;   // (regole 36) il ponte della portaerei ha il suo, nel modello della nave
     const lung = Math.hypot(p.bx - p.ax, p.bz - p.az) + 30;
-    const dura = indice >= 3;                 // terra battuta
-    if (dura && !terraBattuta) terraBattuta = texturePistaTerra();
-    const rot = Math.atan2(p.bx - p.ax, p.bz - p.az), cx = (p.ax + p.bx) / 2, cz = (p.az + p.bz) / 2;
-    (dura ? terra : asfalto).push(metti(new THREE.PlaneGeometry(p.largo, lung).rotateX(-Math.PI / 2), rot, cx, 2.22, cz, lung / (p.largo * 4)));
-    if (dura) continue;                       // la terra battuta non ha le strisce della soglia
+    const t = tex.clone(); t.repeat.set(1, lung / (p.largo * 4)); t.needsUpdate = true;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.largo, lung).rotateX(-Math.PI / 2),
+      new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    m.position.set((p.ax + p.bx) / 2, 2.22, (p.az + p.bz) / 2);
+    m.rotation.y = Math.atan2(p.bx - p.ax, p.bz - p.az);
+    m.receiveShadow = true;
+    gruppo.add(m);
     // (26/11) testate della pista: le strisce bianche della soglia, un po' consumate, a 10 m da ogni capo. Prima la
     // pista finiva di colpo e dall'alto non si capiva da che parte atterrare
     for (const v of [-1, 1]) {
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(p.largo * 0.86, 22).rotateX(-Math.PI / 2), matSoglia);
+      s.rotation.y = m.rotation.y;
       const k = (lung / 2 - 24) * v, ux = (p.bx - p.ax) / (lung - 30), uz = (p.bz - p.az) / (lung - 30);
-      soglie.push(metti(new THREE.PlaneGeometry(p.largo * 0.86, 22).rotateX(-Math.PI / 2), rot, cx + ux * k, 2.23, cz + uz * k, 0));
+      s.position.set(m.position.x + ux * k, 2.23, m.position.z + uz * k);
+      s.receiveShadow = true;
+      gruppo.add(s);
     }
   }
-  const unisci = (lista, mat) => {
-    if (!lista.length) return;
-    const m = new THREE.Mesh(mergeGeometries(lista), mat);
-    m.receiveShadow = true; gruppo.add(m);
-    lista.forEach(g => g.dispose());
-  };
-  const matPista = t => { t.repeat.set(1, 1); return new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); };
-  unisci(asfalto, matPista(tex)); unisci(terra, terraBattuta && matPista(terraBattuta)); unisci(soglie, matSoglia);
   return gruppo;
 }
 // la soglia: strisce longitudinali su fondo trasparente (si vede la pista sotto), con la grana del corallo che le sporca
@@ -893,7 +770,7 @@ export function creaEdifici(mondo, aggiungi = null) {
   // in una maglia sola per tutto il mondo: three.js scarta da solo le zone fuori inquadratura e fuori dal riquadro
   // delle ombre (prima i 15 mila triangoli di tutte le basi si disegnavano sempre, due volte con l'ombra, anche con le
   // basi alle spalle o a chilometri). Una chiamata di disegno per zona e per materiale
-  const CELLA = 2000;
+  const CELLA = 800;
   const gruppo = new THREE.Group();
   const dove = [];   // per ogni lista, per ogni pezzo: [la maglia della sua zona, il suo primo vertice lì dentro]
   for (const [lista, map] of [[pareti, texturePareti()], [tetti, textureLamiera()], [metalli, textureMetallo()]]) {
@@ -987,7 +864,7 @@ export function creaEdifici(mondo, aggiungi = null) {
   // arriva il modello `nome` (geometria preparata da grafica/flotta.js e i suoi materiali): una copia per ogni posto, in
   // gruppi di copie per zona di ZONA_M metri. Ogni zona è un THREE.LOD: da vicino il modello, oltre LONTANO_M la sua
   // copia leggera (`lod`, un decimo dei triangoli); three.js scarta da solo le zone fuori inquadratura
-  const ZONA_M = 900, LONTANO_M = 450, vestiti = new Set();
+  const ZONA_M = 300, LONTANO_M = 450, vestiti = new Set();
   function vestiModello(nome, g, mat, matLontano, ombre) {
     if (vestiti.has(nome)) return;
     const miei = posti.filter(r => r.nome === nome);
@@ -1216,12 +1093,12 @@ export function creaPiante(mondo, quante, q = {}, lontane = null, vere = null) {
   const specie = vere ? [
     { n: 'cesp', ...vera(vere.cesp), max: quante },
     { n: 'albero', ...vera(vere.albero), max: Math.floor(quante / 2), ombra: true },
-    { n: 'palma', ...vera(vere.palma), max: Math.floor(quante / 4), ombra: true, senzaCartoncini: true },
+    { n: 'palma', ...vera(vere.palma), max: Math.floor(quante / 5), ombra: true, senzaCartoncini: true },
     { n: 'roccia', ...vera(vere.roccia), max: Math.floor(quante / 10), ombra: true },
   ] : [
     { n: 'cesp', vicina: f.cesp, media: null, mat, max: quante, lontana: f.cespLontano },
     { n: 'albero', vicina: f.albero, media: null, mat, max: Math.floor(quante / 2), lontana: f.alberoLontano, ombra: true },
-    { n: 'palma', vicina: f.palma, media: null, mat: matPalma, max: Math.floor(quante / 4), lontana: f.palmaLontano, ombra: true, senzaCartoncini: true },
+    { n: 'palma', vicina: f.palma, media: null, mat: matPalma, max: Math.floor(quante / 5), lontana: f.palmaLontano, ombra: true, senzaCartoncini: true },
   ];
   for (const s of specie) { s.M = new Float32Array(s.max * 16); s.C = new Float32Array(s.max * 3); s.k = 0; }
   const [sC, sA, sP, sR] = specie;
@@ -1240,18 +1117,6 @@ export function creaPiante(mondo, quante, q = {}, lontane = null, vere = null) {
   const totale = pesi.reduce((a, b) => a + b, 0);
   const scegli = () => { let r = caso() * totale; for (let i = 0; i < pesi.length; i++) { r -= pesi[i]; if (r <= 0) return mondo.isole[i]; } return mondo.isole[0]; };
   const finito = () => specie.every(s => s.k >= s.max);
-  // (16/12) palme di riva: a gruppi lungo la costa, tra 4 e 24 m dentro la sabbia, fino a metà del tetto delle palme (il resto
-  // le sparge il sorteggio qui sotto). Viste da bassa quota la riva con le palme in fila è quello che dà l'isola tropicale
-  for (const k0 of puntiCosta(mondo)) {
-    if (sP.k >= sP.max * 0.55) break;
-    if (caso() > 0.22 * (macro(k0.x * 1.3, k0.z * 1.3, 9) > 0.45 ? 1 : 0.2)) continue;
-    const d = 4 + caso() * 20, x = k0.x - k0.nx * d, z = k0.z - k0.nz * d, y = quotaSuolo(mondo, x, z);
-    if (y < 1.3 || y > 5 || vicinoPista(mondo, x, z, 30)) continue;
-    qq.setFromAxisAngle(asse, caso() * 6.28);
-    const g = 0.8 + caso() * 0.5;
-    if (vere) tintaVera([0.82, 0.2], 0.12); else c.setHSL(0.18 + caso() * 0.06, 0.25, 0.8 + caso() * 0.18);
-    metti(sP, x, y - 0.2, z, g, g * (0.85 + caso() * 0.35), g);
-  }
   let tentativi = 0;
   while (!finito() && tentativi++ < quante * 10) {
     const isola = scegli(), b = isola.box;

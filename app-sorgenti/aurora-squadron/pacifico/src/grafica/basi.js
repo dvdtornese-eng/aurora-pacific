@@ -38,7 +38,7 @@ export function piantaBasi(mondo, partita) {
   const caso = casuale(19420604 + mondo.seme * 7919);   // ogni scenario una pianta un po' diversa
   const casoNuovo = casuale(1612 + mondo.seme);   // un caso a parte per i dettagli di 16/12: la pianta di prima non si sposta
   const P = { hangar: [], baracche: [], torri: [], serbatoi: [], tralicci: [], antenne: [], tende: [], sacchetti: [], cannoni: [],
-    persone: [], fusti: [], casse: [], bunker: [], strade: [], piazzole: [], maniche: [], pali: [], recinti: [], ripari: [], fari: [], reti: [], bunkerC: [], trincee: [] };
+    persone: [], fusti: [], casse: [], bunker: [], strade: [], piazzole: [], maniche: [], pali: [], recinti: [], ripari: [], fari: [] };
   const occupati = [];   // [x, z, raggio]
   const terra = (x, z) => quotaSuolo(mondo, x, z);
   // un punto va bene se è sulla terra, in piano, lontano dalle piste e da quello che c'è già
@@ -193,33 +193,6 @@ export function piantaBasi(mondo, partita) {
       for (let k = 0; k < 2 + Math.floor(caso() * 4); k++) { const x = c.x + (caso() - 0.5) * 30, z = c.z + (caso() - 0.5) * 22; if (terraFerma(x, z)) P.persone.push({ x, z, a: caso() * 6.28, sq }); }
     }
 
-    // ---- (16/12) le difese: reti mimetiche, bunker di cemento e tronchi di cocco, trincee. Sono edifici veri (edificiBasi):
-    // si colpiscono e crollano come gli hangar. Un caso a parte (casoNuovo), così la pianta di prima non si sposta ----
-    for (const [x, z] of posti) {
-      for (let t = 0; t < 12; t++) {            // una rete mimetica tesa su quattro pali, accanto alla postazione (sulle tende e le casse)
-        const a = casoNuovo() * 6.28, r = 13 + casoNuovo() * 8, nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r;
-        if (!libero(nx, nz, 6, { pista: 6 })) continue;
-        prendi(nx, nz, 6); P.reti.push({ x: nx, z: nz, rot: casoNuovo() * 3.1, w: 9, d: 7, sq }); break;
-      }
-    }
-    for (let n = 0, t = 0; n < 3 && t < 300; t++) {   // bunker in cemento col tetto di tronchi e terra
-      const b0 = b.isola.box, x = b0.x0 + casoNuovo() * (b0.x1 - b0.x0), z = b0.z0 + casoNuovo() * (b0.z1 - b0.z0);
-      if (!libero(x, z, 8, { pista: 25 })) continue;
-      prendi(x, z, 8); n++; P.bunkerC.push({ x, z, rot: casoNuovo() * 3.1, sq });
-    }
-    for (const [x, z] of posti.slice(0, 3)) {    // una trincea a zig-zag a ogni postazione, 24-30 m dal centro
-      for (let t = 0; t < 10; t++) {
-        const a0 = casoNuovo() * 6.28, r = 24 + casoNuovo() * 6, pts = [];
-        let px = x + Math.cos(a0) * r, pz = z + Math.sin(a0) * r, dir = a0 + 1.57, buono = true;
-        for (let k = 0; k < 5 && buono; k++) {
-          if (!libero(px, pz, 2.5, { pista: 8 })) buono = false;
-          pts.push([px, pz]); dir += (k % 2 ? -1 : 1) * 0.6; px += Math.cos(dir) * 6.5; pz += Math.sin(dir) * 6.5;
-        }
-        if (!buono) continue;
-        prendi(pts[2][0], pts[2][1], 14); P.trincee.push({ pts, sq }); break;
-      }
-    }
-
     // ---- strade: l'anello dei mezzi, più un raccordo da ogni gruppo di edifici al punto più vicino dell'anello ----
     if (b.strada) {
       const anello = [...b.strada, b.strada[0]];
@@ -288,28 +261,6 @@ export function edificiBasi(mondo, partita) {
     }
     for (const s of P.serbatoi) { edificio(s.x, s.z, s.r, s.h, 120); serbatoio(s.x, s.z, s.r, s.h, s.hex); }
     for (const t of P.tralicci) { edificio(t.x, t.z, 3, t.h, 160); traliccio(t.x, t.z, t.h); }
-    // (16/12) le difese. In locale: x lungo l'asse della scatola, z di traverso; la rotazione è quella di three.js (rotateY)
-    const fuori = (x, z, rot, u, v) => [x + u * Math.cos(rot) + v * Math.sin(rot), z - u * Math.sin(rot) + v * Math.cos(rot)];
-    for (const r of P.reti) {
-      edificio(r.x, r.z, 5, 3, 70);
-      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, z] = fuori(r.x, r.z, r.rot, u * r.w * 0.45, v * r.d * 0.45); scatola(x, z, 0.25, 0.25, 2.5, 0, '#5a4630', '#5a4630'); }
-      scatola(r.x, r.z, r.w, r.d, 0.16, r.rot, r.sq === GIAPPONE ? '#566040' : '#4f5a3a', r.sq === GIAPPONE ? '#626d47' : '#5a6640', 2.5);   // la rete
-    }
-    for (const b of P.bunkerC) {
-      edificio(b.x, b.z, 6, 3.4, 320);
-      scatola(b.x, b.z, 8, 5, 2.4, b.rot, '#9d9b8e', '#8f8d80');                        // il cemento
-      scatola(b.x, b.z, 8.8, 5.8, 0.45, b.rot, '#6b5238', '#5a4632', 2.4);              // i tronchi di cocco
-      scatola(b.x, b.z, 9.4, 6.4, 0.4, b.rot, '#7d7a52', '#858257', 2.85);              // la terra sopra
-      const [ex, ez] = fuori(b.x, b.z, b.rot, 0, 2.55); scatola(ex, ez, 2.2, 0.3, 1.7, b.rot, '#26262a', '#26262a');   // la porta
-    }
-    for (const tr of P.trincee) {
-      const m = tr.pts[2]; edificio(m[0], m[1], 15, 1.1, 160);
-      for (let i = 0; i < tr.pts.length - 1; i++) {
-        const [ax, az] = tr.pts[i], [bx, bz] = tr.pts[i + 1], L = Math.hypot(bx - ax, bz - az) + 1, mx = (ax + bx) / 2, mz = (az + bz) / 2, rot = -Math.atan2(bz - az, bx - ax);
-        scatola(mx, mz, L, 1.7, 0.06, rot, '#3a342a', '#3a342a');                                   // il fondo scuro
-        for (const lato of [-1.35, 1.35]) { const [x, z] = fuori(mx, mz, rot, 0, lato); scatola(x, z, L, 0.9, 0.95, rot, '#a89a74', '#b3a57c'); }   // i parapetti di sacchi
-      }
-    }
     fine();
   };
 }
@@ -420,48 +371,6 @@ export function creaBasi(mondo, partita, q, riflessi = null) {
     m4.compose(pos.set(e.x, quotaSuolo(mondo, e.x, e.z) + 0.02, e.z), qq.setFromAxisAngle(su, e.rot), sc.set(e.w, 1, e.d));
     col.set(e.sq === GIAPPONE ? '#8d897a' : '#bdb9aa').offsetHSL(0, 0, (caso() - 0.5) * 0.04);
   }, 'piazzole');
-  // ---- (16/12) il terreno attorno alle basi: sentieri battuti, vecchi crateri coperti d'erba, file di sacchi lungo le piste.
-  // Pezzi minuti e fermi (vedi MINUTI): finiscono nella mesh unita dei minuti, nessuna chiamata di disegno in più. Un caso a parte ----
-  {
-    const casoD = casuale(2612 + mondo.seme), terraD = (x, z) => { const y = quotaSuolo(mondo, x, z); return y > 1.6 && y < 14 && !vicinoPista(mondo, x, z, 3); };
-    const chiazza = colora(new THREE.CircleGeometry(1, 5).rotateX(-Math.PI / 2), '#ffffff');
-    const sentieri = [], crateri = [], sacchi = [];
-    for (const sq of [...new Set(P.baracche.map(b => b.sq))]) {
-      const dest = [...P.hangar, ...P.torri, ...P.serbatoi].filter(d => d.sq === sq || d.sq === undefined && sq === GIAPPONE);
-      for (const b of P.baracche.filter(b => b.sq === sq && b.w > 20).slice(0, 5)) {
-        let m = null, dm = 1e9; for (const d of dest) { const k = Math.hypot(d.x - b.x, d.z - b.z); if (k < dm && k > 20) { dm = k; m = d; } }
-        if (!m || dm > 260) continue;
-        const n = Math.floor(dm / 4.5), vx = (m.x - b.x) / dm, vz = (m.z - b.z) / dm;
-        for (let i = 2; i < n - 2; i++) {
-          const t = i * 4.5, x = b.x + vx * t + Math.sin(t * 0.07 + b.x) * 3 - vz * (casoD() - 0.5) * 1.4, z = b.z + vz * t + Math.sin(t * 0.07 + b.x) * 3 * 0 + vx * (casoD() - 0.5) * 1.4;
-          if (terraD(x, z)) sentieri.push({ x, z, r: 1.4 + casoD() * 0.9, a: casoD() * 6.28, sq });
-        }
-      }
-    }
-    for (const p of mondo.piste.slice(0, 4)) {
-      const ex = p.bx - p.ax, ez = p.bz - p.az, L = Math.hypot(ex, ez), ux = ex / L, uz = ez / L, rot = Math.atan2(-uz, ux);
-      for (let t = 40; t < L - 20; t += 70 + casoD() * 40) for (const lato of [-1, 1]) {
-        if (casoD() < 0.35) continue;
-        const o = lato * (p.largo / 2 + 5 + casoD() * 3), x = p.ax + ux * t - uz * o, z = p.az + uz * t + ux * o;
-        if (terraD(x, z)) sacchi.push({ x, z, a: rot, sq: p.ax > 2000 ? GIAPPONE : 0 });
-      }
-      for (let k = 0; k < 4; k++) {   // i crateri vecchi, a distanza dalla pista
-        const t = casoD() * L, lato = casoD() < 0.5 ? -1 : 1, o = lato * (p.largo / 2 + 25 + casoD() * 90), x = p.ax + ux * t - uz * o, z = p.az + uz * t + ux * o;
-        if (terraD(x, z)) crateri.push({ x, z, r: 4 + casoD() * 5 });
-      }
-    }
-    const vecchio = unisci([   // un cratere coperto d'erba: terra scura al centro, anello verde, bordo chiaro; basso e piatto
-      colora(new THREE.CircleGeometry(0.55, 8).rotateX(-Math.PI / 2).translate(0, 0.06, 0), '#3d3426'),
-      colora(new THREE.RingGeometry(0.55, 0.85, 8).rotateX(-Math.PI / 2).translate(0, 0.05, 0), '#5f7335'),
-      colora(new THREE.RingGeometry(0.85, 1.1, 8).rotateX(-Math.PI / 2).translate(0, 0.04, 0), '#8c8260'),
-    ]);
-    const filaSacchi = unisci([scatolaC(3.4, 0.5, 0.9, 0, 0.25, 0, '#ffffff'), scatolaC(2.6, 0.45, 0.8, 0, 0.72, 0, '#ffffff', 0.94)]);
-    gruppo.userData.dettagli = { sentieri, crateri, sacchi };   // per le foto
-    const tanti = (l) => l.filter(() => casoD() < quanti);
-    istanze(chiazza, tanti(sentieri), e => { a_terra(e.x, e.z, e.a, e.r, 0.09); col.set(e.sq === GIAPPONE ? '#8a7b57' : '#b0a07a').offsetHSL(0, 0, (casoD() - 0.5) * 0.05); }, 'sentieri');
-    istanze(vecchio, tanti(crateri), e => { a_terra(e.x, e.z, casoD() * 6.28, e.r, 0.12); col.set('#ffffff'); }, 'cratericoperti');
-    istanze(filaSacchi, sacchi, e => { a_terra(e.x, e.z, e.a, 1, 0); col.set(e.sq === GIAPPONE ? '#8f845f' : '#a89a74').offsetHSL(0, 0, (casoD() - 0.5) * 0.06); }, 'sacchipista');
-  }
   // riparo a U per un aereo parcheggiato: terra e sacchi, 1,8 m, aperto verso la pista (come le rimesse scavate del 1942)
   const riparo = unisci([
     scatolaC(18, 1.8, 1.8, 0, 0.9, -8, '#ffffff', 1), scatolaC(1.8, 1.8, 10, -9, 0.9, -3.5, '#ffffff', 0.92), scatolaC(1.8, 1.8, 10, 9, 0.9, -3.5, '#ffffff', 0.92),
@@ -604,37 +513,8 @@ export function creaBasi(mondo, partita, q, riflessi = null) {
     strade.renderOrder = -1;   // prima delle altre cose trasparenti (fumo, nuvole)
     gruppo.add(strade);
   }
-  fondiMinuti(gruppo, mat);
   for (const o of gruppo.children) if (o.isInstancedMesh) { o.receiveShadow = true; o.computeBoundingSphere(); }
   return gruppo;
-}
-
-// (16/12, fluidità) i pezzi minuti e fermi (sacchetti, casse, pali…) erano un InstancedMesh per tipo, cioè una chiamata di disegno per
-// tipo (e un'altra per l'ombra). Qui diventano una mesh sola: posizione e colore di ogni copia cotti nei vertici. Stessi triangoli.
-// Restano a copie le tende (tante) e i cannoni (la contraerea li legge per indice).
-const MINUTI = new Set(['sacchetti', 'casse', 'pioli', 'pali', 'fusti', 'antenne', 'bunker', 'piazzole', 'ripari', 'maniche', 'fari', 'sentieri', 'cratericoperti', 'sacchipista']);
-function fondiMinuti(gruppo, mat) {
-  const m4 = new THREE.Matrix4(), c = new THREE.Color(), celle = new Map(), vecchi = [], CELLA_M = 1500;   // una mesh per cella: le celle fuori vista non si disegnano
-  for (const im of gruppo.children) {
-    if (!im.isInstancedMesh || !MINUTI.has(im.name)) continue;
-    const base = im.geometry.index ? im.geometry.toNonIndexed() : im.geometry;
-    for (let i = 0; i < im.count; i++) {
-      const g = new THREE.BufferGeometry();
-      for (const k of ['position', 'normal', 'color']) g.setAttribute(k, base.attributes[k].clone());
-      im.getMatrixAt(i, m4); g.applyMatrix4(m4);
-      if (im.instanceColor) { im.getColorAt(i, c); const col = g.attributes.color; for (let j = 0; j < col.count; j++) col.setXYZ(j, col.getX(j) * c.r, col.getY(j) * c.g, col.getZ(j) * c.b); }
-      const k = Math.floor(m4.elements[12] / CELLA_M) + ',' + Math.floor(m4.elements[14] / CELLA_M);
-      if (!celle.has(k)) celle.set(k, []);
-      celle.get(k).push(g);
-    }
-    vecchi.push(im);
-  }
-  for (const im of vecchi) { gruppo.remove(im); im.dispose(); }
-  for (const pezzi of celle.values()) {
-    const m = new THREE.Mesh(mergeGeometries(pezzi), mat);
-    m.name = 'minuti'; m.receiveShadow = true;
-    gruppo.add(m);
-  }
 }
 
 // numeri ripetibili da due interi (per le piccole variazioni di colore delle strade)

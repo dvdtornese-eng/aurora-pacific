@@ -411,7 +411,7 @@ async function rendi(modo, { seme = 7, durata = DURATA, senza = [] } = {}) {
     }
     // il fotogramma 0 subito, poi uno a ogni sospensione
     fotogramma();
-    const lunghezza = () => window.__fotMs ? (window.__fotMs + Math.floor(durataFot() * 3) * 5) / 1000 : (5 + Math.floor(durataFot() * 3)) * Q / SR;   // FOT_MS=100: un telefono lento (10 fotogrammi al secondo)
+    const lunghezza = () => (5 + Math.floor(durataFot() * 3)) * Q / SR;
     let errore = null;
     const prossima = t => {
       if (t >= durata - 0.02) return;

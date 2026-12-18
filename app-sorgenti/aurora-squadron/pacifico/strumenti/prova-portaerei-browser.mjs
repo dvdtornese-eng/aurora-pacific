@@ -7,7 +7,7 @@
 // governa solo lo stick e il freno. Foto in $FOTO (di base /tmp/atterraggio). Playwright: $PLAYWRIGHT.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url); const { chromium } = (await import('./comune.mjs')).playwright();
+const req = createRequire(import.meta.url); const { chromium } = req(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
 const PAC = path.resolve(import.meta.dirname, '..');
 const RAD = path.resolve(PAC, '../../../dist/_privato/apps/aurora-squadron/pacifico');
 const [W0, H0] = process.argv.slice(2);
@@ -53,20 +53,17 @@ async function apri(W, H, tocco, id, query = '') {
   carrieraServita = carrieraDi(id); const vera = carrieraServita;
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
   await ctx.addInitScript(([v, r]) => {
-    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true })); localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
+    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
   }, [vera, REG]);
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
-  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&test=1&q=bassa&modalita=dogfight${query}`);
+  await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=dogfight${query}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
-  await p.waitForFunction(() => !document.body.classList.contains('apertura'), null, { timeout: 120000 });   // il caricamento con la barra ha un'uscita lenta: il menu si vede solo dopo
   await p.waitForTimeout(1500);
   if (await p.$('#foglio[aria-modal="true"]:not([hidden])')) { await p.keyboard.press('Escape'); await p.waitForTimeout(600); }
-  await p.waitForSelector('#vai', { state: 'visible', timeout: 120000 });   // (16/12) il menu aspetta il caricamento della flotta
   await p.click('#vai');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
-  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 4, vz: 0, forza: 4 }; s.cielo = Object.assign({}, s.cielo, { livello: 0 }); });   // (16/12) anche il livello del cielo è a caso (temporale = mare 0,9 e ponte che balla): fisso a sereno. (regole 65) il vento viene dal seme del cielo, a caso a ogni volo: la prova lo fissa (da ovest, 4 m/s)
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
   return p;
 }
@@ -78,7 +75,7 @@ const ruoteSuolo = p => p.evaluate(() => {
     for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) mn = Math.min(mn, m.localToWorld(g.position.clone().set(x, y, z)).y); });
   const e = g.rotation; return { sopra: +(mn - s.suolo).toFixed(2), beccheggio: +g.quaternion.x.toFixed(3) };
 });
-const stato = p => p.evaluate(() => { const s = window.__volo.partita(); return { carrello: s.carrello, man: s.carrelloMan, rulla: s.rulla, pista: s.pistaTerra, att: s.atterraggi, duri: s.atterraggiDuri, schianti: s.schianti, salute: s.salute, vel: +s.vel.toFixed(1), h: +(s.pos[1] - s.suolo).toFixed(1), passo: s.passo, mare: +(s.rotta.mare || 0).toFixed(2), vento: +s.vento.forza.toFixed(1), cielo: s.cielo ? s.cielo.livello : -1, psi: +s.rotta.psi.toFixed(2) }; });
+const stato = p => p.evaluate(() => { const s = window.__volo.partita(); return { carrello: s.carrello, man: s.carrelloMan, rulla: s.rulla, pista: s.pistaTerra, att: s.atterraggi, duri: s.atterraggiDuri, schianti: s.schianti, salute: s.salute, vel: +s.vel.toFixed(1), h: +(s.pos[1] - s.suolo).toFixed(1), passo: s.passo }; });
 
 // nella pagina: pilota automatico sul ponte (la stessa linea di strumenti/prova-portaerei.mjs: niente richiamata, si tiene la discesa)
 const PAGINA = ([RUOTE]) => {
@@ -139,82 +136,10 @@ const ruote = 1.5;
     }, d);
     await p.waitForTimeout(700); await foto('personale-' + d + 'm');
   }
-  // (regole 58) la manica a vento sull'isola (X 31, Z 4, 36 m sul ponte): da 35 m di lato, col vento di partenza da ovest 4 m/s
-  await p.evaluate(() => {
-    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
-    const [cx, cz] = al(-45, 18), [tx, tz] = al(31, 4);
-    S.cinepresa({ pos: [cx, N.q + 52, cz], mira: [tx, N.q + 36, tz], fov: 28 });
-  });
-  await p.waitForTimeout(700); await foto('manica-a-vento');
-  await p.evaluate(() => window.__scena.cinepresa(null));
-  // (regole 65) il traffico attorno alla nave: la cinepresa libera da poppa e in alto guarda la nave (circuito a 1600 m, avvicinamento
-  // e partenza). SOLO=traffico fa solo questo, una foto ogni 8 s per 90 s (il ciclo è di 100 s); nel test normale una sola foto
-  {
-    const guarda = () => p.evaluate(() => {
-      const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
-      const [cx, cz] = al(-300, 520), [tx, tz] = al(0, 40);
-      S.cinepresa({ pos: [cx, N.q + 140, cz], mira: [tx, N.q + 40, tz], fov: 62 });
-    });
-    await p.evaluate(() => window.__metti(700, 150, 120, 70));
-    if (process.env.SOLO === 'traffico') {
-      for (let k = 0; k < 12; k++) { await guarda(); await p.waitForTimeout(k % 2 ? 7000 : 3000);
-        // a ogni foto dispari la cinepresa va vicino a un aereo del traffico (di preferenza chi atterra o parte)
-        if (k % 2 === 0) await p.evaluate(() => { const T = window.__traffico || [], a = T.find(x => x[0] === 7010) || T.find(x => x[0] === 7011) || T[0]; if (!a) return; { const P = window.__volo.partita(); P.invulnerabileFino = 1e9; P.pos = [a[1] + 55, a[2] + 14, a[3] + 40]; P.vel = 0.1; } window.__scena.cinepresa({ pos: [a[1] + 55, a[2] + 14, a[3] + 40], mira: [a[1], a[2], a[3]], fov: 40 }); }), await p.waitForTimeout(600); await foto('traffico-' + String(k + 1).padStart(2, '0')); }
-      await b.close(); process.exit(0);
-    }
-    await guarda(); await p.waitForTimeout(1500); await foto('traffico'); await p.evaluate(() => window.__scena.cinepresa(null));
-  }
-  // (regole 65) la barricata alzata per un guasto (gancio che non scende): rete di traverso al ponte, vista da poppa
-  await p.evaluate(() => { window.__volo.partita().guasto = 1; });
-  await p.evaluate(() => {
-    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
-    const [cx, cz] = al(-70, 30), [tx, tz] = al(-13, 4);   // da babordo e in alto: la rete di traverso al ponte, a 122 m da poppa
-    S.cinepresa({ pos: [cx, N.q + 25, cz], mira: [tx, N.q + 2, tz], fov: 50 });
-  });
-  await p.waitForTimeout(1200);
-  await foto('barricata');
-  await p.evaluate(() => { window.__volo.partita().guasto = 0; window.__scena.cinepresa(null); });
-  // (regole 63) il mare mosso: vento forte, la nave beccheggia; foto del ponte di lato da 120 m, e di notte l'LSO con la palla
-  await p.evaluate(() => { const s = window.__volo.partita(); s.vento = { vx: 9, vz: 0, forza: 9 }; });
-  await p.waitForTimeout(2500);
-  await p.evaluate(() => {
-    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
-    const [cx, cz] = al(150, 20), [tx, tz] = al(0, 0);
-    S.cinepresa({ pos: [cx, N.q + 12, cz], mira: [tx, N.q + 4, tz], fov: 45 });
-  });
-  await p.waitForTimeout(1500); await foto('mare-mosso-a');
-  await p.waitForTimeout(3000); await foto('mare-mosso-b');
-  // (regole 65) la prua nel mare grosso: spruzzi e fili d'acqua dagli spigoli, da 120 m davanti e di lato, a 6 m sull'acqua
-  for (let k = 0; k < 3; k++) {
-    await p.evaluate(() => {
-      const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), n = Math.sin(N.psi), al = (X, Z) => [N.x + X * c + Z * n, N.z - X * n + Z * c];
-      const [cx, cz] = al(60, -200), [tx, tz] = al(0, -140);
-      S.cinepresa({ pos: [cx, 7, cz], mira: [tx, 8, tz], fov: 55 });
-    });
-    await p.waitForTimeout(k ? 2500 : 4000); await foto('prua-mare-' + (k + 1));
-  }
-  await p.evaluate(() => window.__scena.cinepresa(null));
-  // (16/12) la scia di poppa, le onde lungo la fiancata e la scorta in formazione: tre viste dall'alto e da lontano, con la cinepresa libera
-  for (const [n, X, Z, q, tX, tZ, fov] of [['scia-poppa', 90, 420, 130, 0, 330, 60], ['fiancata', 150, -20, 45, 20, -20, 55], ['scorta-formazione', 2200, 1800, 900, 0, 0, 70], ['scorta-vicina', 1500, -900, 120, 950, -250, 55]]) {
-    await p.evaluate(a => {
-      const [X, Z, q, tX, tZ, fov] = a, S = window.__scena, N = S.nave(), c = Math.cos(N.psi), s = Math.sin(N.psi), al = (x, z) => [N.x + x * c + z * s, N.z - x * s + z * c];
-      const [cx, cz] = al(X, Z), [mx, mz] = al(tX, tZ);
-      S.cinepresa({ pos: [cx, q, cz], mira: [mx, 5, mz], fov });
-    }, [X, Z, q, tX, tZ, fov]);
-    await p.waitForTimeout(2500); await foto(n);
-  }
   await p.evaluate(() => window.__scena.cinepresa(null));
   // (16/12) di notte: le luci del ponte (ora 22 forzata col meteo di debug), da 1,5 km, da 250 m e sul ponte
   await p.evaluate(() => window.__meteo.reimposta(1, { ora: 22 })); await p.waitForTimeout(800);
   for (const [n, d, l, q] of [['notte-lontana', 1500, 0, 160], ['notte-finale', 250, 0, 22], ['notte-ponte', 40, 0, 14]]) { await p.evaluate(a => window.__metti(...a), [d, l, q, 62]); await p.waitForTimeout(1200); await foto(n); }
-  // (16/12) il segnalatore con le palette luminose, di notte: la cinepresa dietro e a sinistra della piattaforma, il giocatore in finale che arriva basso (wave off)
-  await p.evaluate(() => window.__metti(180, 0, 12, 62)); await p.waitForTimeout(800);
-  await p.evaluate(() => {
-    const S = window.__scena, N = S.nave(), c = Math.cos(N.psi), s = Math.sin(N.psi), al = (x, z) => [N.x + x * c + z * s, N.z - x * s + z * c];
-    const [cx, cz] = al(-27, 82), [mx, mz] = al(-28.7, 65);
-    S.cinepresa({ pos: [cx, N.q + 2.6, cz], mira: [mx, N.q + 1.6, mz], fov: 32 });
-  });
-  await p.waitForTimeout(1200); await foto('notte-palette'); await p.evaluate(() => window.__scena.cinepresa(null));
   await p.evaluate(() => window.__meteo.reimposta(1, {}));
   if (process.env.VISTE) {   // di fianco, a una cinquantina di metri sul mare dai due lati: il ponte con gli aerei parcheggiati e l'isola
     for (const [lat, n] of [[-90, 'fianco-a'], [90, 'fianco-b']]) {
@@ -233,10 +158,8 @@ const ruote = 1.5;
   });
   ok('almeno 3 aerei parcheggiati sul ponte di prua', sulPonte.length >= 3, JSON.stringify(sulPonte));
   // ---- il ciclo: avvicinamento da 1,4 km, tocco, cavo, riarmo, catapulta, decollo ----
-  await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; s.guastoDeciso = 1; window.__ap.fase = 'avvicina'; });
-  // (16/12) il ciclo vero parte con il vento di partenza (4 m/s): le foto del mare mosso l'avevano lasciato a 9 (mare 0,9, ponte che balla), e la prova falliva a caso
-  await p.evaluate(() => { window.__volo.partita().vento = { vx: 4, vz: 0, forza: 4 }; });
-  let contoFoto = false, catFoto = 0, s = await stato(p), fase = 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
+  await p.evaluate(() => { const s = window.__volo.partita(); s.carrelloMan = 0; s.carrelloTasto = 0; window.__metti(1400, 0, 0.0612 * 1466 + 4, 62); s.salute = 40; window.__ap.fase = 'avvicina'; });
+  let catFoto = 0, s = await stato(p), fase = 'avvicina', scatti = 0, tocco = false, ferma = false, riarmato = false, decollo = false;
   const radioVista = new Set();
   const lim = Date.now() + 6 * 60000;
   while (Date.now() < lim) {
@@ -247,7 +170,6 @@ const ruote = 1.5;
     if (fase === 'avvicina' && s.rulla) { fase = 'ferma'; tocco = true; await foto('tocco'); await p.waitForTimeout(300); await foto('cavo'); await p.evaluate(() => { window.__ap.fase = 'ferma'; }); }
     if (fase === 'ferma' && s.vel < 0.5 && !ferma) { ferma = true; await foto('fermo'); await p.evaluate(() => window.__volo.impostaVisuale('ala')); await p.waitForTimeout(500); await foto('fermo-ala'); await p.evaluate(() => window.__volo.impostaVisuale('dietro')); }
     if (fase === 'ferma' && s.salute === 100) { fase = 'decolla'; riarmato = true; await foto('riarmato'); await p.evaluate(() => { window.__ap.fase = 'decolla'; }); }
-    if (fase === 'decolla' && !contoFoto && await p.evaluate(() => window.__volo.partita().cataConto > 88)) { contoFoto = true; await foto('conto-catapulta'); }
     if (fase === 'decolla' && catFoto < 3 && await p.evaluate(() => window.__volo.partita().cata)) { catFoto++; await foto('catapulta-' + catFoto); }
     if (fase === 'decolla' && !s.rulla) { fase = 'sali'; decollo = true; await foto('decollo'); await p.waitForTimeout(800); await foto('decollo-2'); break; }
     if (s.schianti) { ok('nessuno schianto nel ciclo', false, JSON.stringify(s)); break; }

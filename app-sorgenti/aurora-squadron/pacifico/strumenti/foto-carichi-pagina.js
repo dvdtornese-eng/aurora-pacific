@@ -63,16 +63,6 @@ export async function gambe() {
   }
   return out;
 }
-// (regole 100) il ventre della fusoliera sull'asse (|x| < 0,35): per ogni z (passo 0,25) la quota più bassa. Serve al siluro
-export function ventreCentrale(m) {
-  const v = vertici(m), r = {};
-  for (let i = 0; i < v.length; i += 3) {
-    if (Math.abs(v[i]) > 0.35) continue;
-    const k = (Math.round(v[i + 2] * 4) / 4).toFixed(2);
-    if (r[k] === undefined || v[i + 1] < r[k]) r[k] = +v[i + 1].toFixed(3);
-  }
-  return r;
-}
 // le viste, in frazioni della dimensione massima dell'aereo (l'aereo sta intero nel quadro, qualunque sia)
 const VISTE = {
   sotto: [0.05, -1.05, -0.2], fronte: [0, -0.28, -1.25], tre4: [0.85, -0.45, -0.95], dietro3: [0.85, -0.3, 0.95],
@@ -93,10 +83,10 @@ export async function lavora(base, lato, ids, opzioni = {}) {
     const effetti = new Proxy({}, { get: () => () => {} });
     const ord = creaOrdigni(scena, effetti, cam, m);
     const xs = []; for (let x = 1; x <= 8; x += 0.5) xs.push(x);
-    out[s.id] = { carico: s.carico, misure: misura(m, xs), ventreCentrale: ventreCentrale(m), profilo: opzioni.z && opzioni.z[s.id] != null ? profilo(m, opzioni.z[s.id]) : null, foto: {} };
+    out[s.id] = { carico: s.carico, misure: misura(m, xs), profilo: opzioni.z && opzioni.z[s.id] != null ? profilo(m, opzioni.z[s.id]) : null, foto: {} };
     if (opzioni.misuraSolo) continue;
     ord.montaCarico(s.carico);
-    ord.aggiorna({ ord: opzioni.ord || { b: 4, g: 2, r: 8 }, ordigni: [], siluroCarico: opzioni.siluro ? 1 : 0 }, 0, 0.001);
+    ord.aggiorna({ ord: opzioni.ord || { b: 4, g: 2, r: 8 }, ordigni: [] }, 0, 0.001);
     m.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()), D = Math.max(...bb.getSize(new THREE.Vector3()).toArray()) * 0.95;
     for (const [nome, p] of Object.entries(VISTE)) {

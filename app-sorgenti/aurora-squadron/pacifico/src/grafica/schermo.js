@@ -172,8 +172,6 @@ export function creaSchermo(renderer, scena, camera, livello, scelta, sole = nul
   // (9/12, giro 2) il trailer d'apertura (cinema): la scia della velocità subito dopo il taglio (rilegge la scena come
   // le gocce), la pellicola dopo la vignetta. Sempre nella catena, spenti con le uniformi (vedi effettiFilm)
   const film = effettiFilm();
-  const calore = effettoCalore();
-  effetti.splice(effetti.indexOf(taglio) + 1, 0, calore.effetto);
   effetti.splice(effetti.indexOf(taglio) + 1, 0, film.mossa);
   effetti.splice(effetti.indexOf(vignetta) + 1, 0, film.pellicola);
   if (o.grana) {
@@ -198,16 +196,9 @@ export function creaSchermo(renderer, scena, camera, livello, scelta, sole = nul
   const lente = sole ? creaLente(renderer) : null;
   return {
     // w, h in pixel CSS: il composer legge la densità dal renderer
-    misura(w, h) { composer.setSize(w, h, false); calore.u.asp.value = w / Math.max(1, h); },
-    // l'aria che trema: lista di { x, y, r, f } in schermo 0..1 (y verso l'alto), al massimo 4
-    calore(lista) {
-      const u = calore.u, k = Math.min(4, lista.length);
-      u.n.value = k;
-      for (let i = 0; i < k; i++) u.fonti.value[i].set(lista[i].x, lista[i].y, lista[i].r, lista[i].f);
-    },
+    misura(w, h) { composer.setSize(w, h, false); },
     disegna(dt) {
       if (!acceso) { renderer.render(scena, camera); return; }
-      if (calore.u.n.value > 0) calore.u.tempo.value = (calore.u.tempo.value + (dt || 0.016)) % 100;
       if (film.u.forza.value > 0) film.u.tempo.value = (film.u.tempo.value + (dt || 0.016)) % 100;
       composer.render(dt);
       // i riflessi del sole: misurano la scena ancora a colori estesi (inputBuffer, dove la disegna il primo passaggio)
@@ -268,30 +259,6 @@ void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) {
     o.rgb = clamp(col, 0.0, 1.0);
   }
 }`;
-// (16/12) l'aria che trema sopra i fuochi: fino a 4 punti caldi (x, y in schermo 0..1, raggio in altezza di schermo, forza),
-// l'immagine sopra ognuno si sposta di poco con un'onda che sale. Rilegge la scena spostata, come le gocce (spostare le
-// coordinate di tutto il passaggio non può stare con la mescola SMAA). n = 0: niente
-const GLSL_CALORE = `
-uniform vec4 fonti[4]; uniform float n; uniform float tempo; uniform float asp;
-void mainImage(const in vec4 c, const in vec2 uv, out vec4 esce) {
-  esce = c;
-  if (n < 0.5) return;
-  vec2 o = vec2(0.0);
-  for (int i = 0; i < 4; i++) {
-    if (float(i) >= n) break;
-    vec4 f = fonti[i];
-    vec2 d = vec2((uv.x - f.x) * asp / (f.z * 0.7), (uv.y - f.y - f.z * 0.9) / (f.z * 1.5));
-    float w = 1.0 - clamp(length(d), 0.0, 1.0);
-    w = w * w * f.w;
-    float fase = uv.y * 70.0 - tempo * 7.0 + f.x * 31.0;
-    o += vec2(sin(fase) + 0.5 * sin(fase * 2.3 + 1.7), 0.35 * cos(fase * 1.3)) * w * 0.0045;
-  }
-  if (dot(o, o) > 1e-8) esce = vec4(min(texture2D(inputBuffer, uv + o).rgb, vec3(1.0)), c.a);
-}`;
-function effettoCalore() {
-  const u = { fonti: new THREE.Uniform(Array.from({ length: 4 }, () => new THREE.Vector4())), n: new THREE.Uniform(0), tempo: new THREE.Uniform(0), asp: new THREE.Uniform(1.78) };
-  return { effetto: new Effect('calore', GLSL_CALORE, { uniforms: new Map(Object.entries(u)) }), u };
-}
 function effettiFilm() {
   const u = { forza: new THREE.Uniform(0), tempo: new THREE.Uniform(0), scia: new THREE.Uniform(0) };
   const mossa = new Effect('mossa', GLSL_MOSSA, { uniforms: new Map([['scia', u.scia]]) });
@@ -313,27 +280,8 @@ function effettiFilm() {
 const GLSL_GOCCE = `
 uniform sampler2D mappa; uniform float forza; uniform float scala; uniform float morbido; uniform vec2 dimensione;
 uniform vec4 lente;
-uniform vec3 rivoli;   // (16/12) sul tettuccio in cabina sotto la pioggia: x quanto, y quanto corre l'aria (0..1), z il tempo
 void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) {
   o = c;
-  // i rivoli: fili d'acqua che salgono e si spostano di lato sul tettuccio (l'aria li spinge), ognuno con la sua partenza,
-  // la sua curva e la sua testa che avanza; dietro la testa resta un filo che si asciuga. Rifrangono un poco l'immagine
-  if (rivoli.x > 0.0) {
-    float asp = dimensione.x / dimensione.y, taglio = 0.0; vec2 sp = vec2(0.0);
-    for (int i = 0; i < 5; i++) {
-      float f = float(i), h = fract(sin(f * 12.9898 + 4.1) * 43758.5453), h2 = fract(sin(f * 78.233 + 1.7) * 12345.6789);
-      float giro = fract(rivoli.z * (0.05 + 0.1 * rivoli.y) * (0.6 + h2) + h);            // 0..1: dov'è la testa lungo il filo
-      float y = uv.y - 0.08, testa = giro * 1.15, lungo = 0.3 + 0.3 * h2;
-      float x = (0.08 + 0.84 * h) + (h2 - 0.5) * 0.35 * y + 0.018 * sin(y * 11.0 + f * 2.3 + rivoli.z * 0.3);
-      float d = abs(uv.x - x) * asp;
-      float m = (1.0 - smoothstep(0.0012, 0.0045, d)) * smoothstep(testa - lungo, testa - lungo * 0.2, y) * (1.0 - smoothstep(testa - 0.01, testa, y)) * step(0.0, y);
-      taglio = max(taglio, m); sp += vec2((h - 0.5) * 2.0, 0.0) * m;
-    }
-    if (taglio > 0.0) {
-      vec3 dentro = min(texture2D(inputBuffer, uv + sp * 0.006 + vec2(0.0, -0.003 * taglio)).rgb, vec3(1.0));
-      o.rgb = mix(o.rgb, dentro, taglio * rivoli.x * 0.7) + 0.045 * taglio * rivoli.x;   // trasparenti: solo un riflesso chiaro, niente scuro
-    }
-  }
   if (forza > 0.0) {
     vec4 t = texture2D(mappa, uv);
     if (t.a > 0.5) {
@@ -359,7 +307,7 @@ void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) {
 function effettoGocce() {
   const uniformi = {
     mappa: new THREE.Uniform(null), forza: new THREE.Uniform(0), scala: new THREE.Uniform(14), morbido: new THREE.Uniform(0.8),
-    dimensione: new THREE.Uniform(new THREE.Vector2(256, 144)), rivoli: new THREE.Uniform(new THREE.Vector3()), lente: new THREE.Uniform(new THREE.Vector4(3, 0.45, 0.7, 8)),
+    dimensione: new THREE.Uniform(new THREE.Vector2(256, 144)), lente: new THREE.Uniform(new THREE.Vector4(3, 0.45, 0.7, 8)),
   };
   const effetto = new Effect('gocce', GLSL_GOCCE, { uniforms: new Map(Object.entries(uniformi)) });
   return { effetto, uniformi };

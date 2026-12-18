@@ -7,31 +7,20 @@
 //     e risale con un altro. 30 secondi per ciclo, ogni ciclo un aereo diverso.
 // Tutto sta nelle coordinate della nave (X a dritta, Z verso poppa) e segue la nave a ogni fotogramma; le istanze sono create
 // da nemici3d.js (`istanze`, `matDi`) così hanno gli stessi materiali, le stesse luci e il taglio per distanza delle altre.
-import { posaNave } from './posa-nave.js';
 import * as THREE from 'three';
 import { uomoGeometria, materialeUomini } from './uomo.js';
 import { PORTAEREI, naveInMondo } from '../sim/mondo.js';
 
 const GIALLO = 0xf2c316, ROSSO = 0xd02a1f, VERDE = 0x2fa84f, BLU = 0x2b5fd0, VIOLA = 0x8a45c0, MARRONE = 0x8a5a2c, BIANCO = 0xe8e8e8;
 // il personale fisso o che cammina: [X, Z, maglia, ampiezza della passeggiata lungo Z (0 = fermo), fase]
-const PERSONE_USA = [
+const PERSONE = [
   [5, -34, GIALLO, 0, 0], [24, -36, MARRONE, 0, 1], [8, -58, ROSSO, 0, 2], [26, -60, ROSSO, 0, 3],
   [4, -82, BLU, 0, 4], [27, -84, BLU, 0, 5], [1, -105, VERDE, 0, 6], [24, -106, MARRONE, 0, 7],
   [-6, -96, GIALLO, 0, 8], [-8, -112, VERDE, 14, 9], [-12, 90, VERDE, 0, 10], [10, 100, GIALLO, 0, 11],
   [14, 20, BIANCO, 26, 12], [30, -20, VIOLA, 22, 13], [20, -70, BLU, 30, 14], [8, 60, ROSSO, 18, 15],
 ];
 // l'ascensore di dritta, a poppa dell'isola: centro, dimensioni, e il pozzo
-const ASC_USA = { x: 28, z: 72, largo: 18, lungo: 16, giu: 9 };
-// (regole 60) il ponte giapponese: piano, largo ±16 m, isola a sinistra (X −20..−12, Z −6..18). Uniformi cachi e bianche con
-// la fascia in testa (hachimaki); chi dirige gli aerei (bianco) alza una bandierina; l'ascensore sta a dritta, avanti.
-const KAKI = 0x8f8a55, OLIVA = 0x5c6a3c, NAVY = 0x23304c, CREMA = 0xe9e4cf, RUGGINE = 0xa4452c;
-const PERSONE_GIAP = [
-  [-8, 48, KAKI, 0, 0], [-8, 74, OLIVA, 0, 1], [-8, 98, KAKI, 0, 2], [6, 40, NAVY, 0, 3],
-  [8, 108, CREMA, 0, 4], [-6, 112, OLIVA, 0, 5], [-3, -30, CREMA, 0, 6], [10, -42, RUGGINE, 0, 7],
-  [-8, -88, NAVY, 0, 8], [10, -100, KAKI, 0, 9], [-10, -112, OLIVA, 14, 10], [12, 30, KAKI, 22, 11],
-  [3, 70, NAVY, 30, 12], [-5, -60, CREMA, 26, 13], [11, -8, RUGGINE, 18, 14], [8, 88, CREMA, 0, 15],
-];
-const ASC_GIAP = { x: 9, z: -75, largo: 10, lungo: 12, giu: 9 };
+const ASC = { x: 28, z: 72, largo: 18, lungo: 16, giu: 9 };
 const N_SERVIZIO = 4;
 const CICLO = 30;
 // (16/12) da lontano le persone si ingrandiscono come i naufraghi (nemici3d.js): da meno di 120 m sono vere, a 600 m e oltre cinque volte
@@ -39,24 +28,22 @@ const ingrandisci = (x, z, s) => Math.min(5, Math.max(1, Math.hypot(x - s.pos[0]
 const liscio = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // (16/12) l'uomo di coperta vero (grafica/uomo.js): 1,76 m, elmo di stoffa e occhialoni, maglia del colore dell'istanza
-const omino = giap => uomoGeometria({ tinta: 1, occhialoni: true, pantaloni: giap ? [0.34, 0.33, 0.24] : [0.3, 0.3, 0.24] });
+const omino = () => uomoGeometria({ tinta: 1, occhialoni: true, pantaloni: [0.3, 0.3, 0.24] });
 
-export function creaVitaPonte(scena, flotta, istanze, matDi, giap = false) {
+export function creaVitaPonte(scena, flotta, istanze, matDi) {
   const tutte = [];
-  const ASC = giap ? ASC_GIAP : ASC_USA, PERSONE = giap ? PERSONE_GIAP : PERSONE_USA;
-  const DIRETTORE = giap ? CREMA : GIALLO, SERVIZIO = giap ? [KAKI, RUGGINE, RUGGINE, CREMA] : [VIOLA, ROSSO, ROSSO, MARRONE];
   const Q = () => PORTAEREI.quota;
   const base = new THREE.Matrix4(), m = new THREE.Matrix4(), ob = new THREE.Object3D();
   // ---- il personale ----
   const mat = materialeUomini();
   const n = PERSONE.length + N_SERVIZIO;
-  const gente = istanze(scena, omino(giap), n, mat); gente.castShadow = false;
+  const gente = istanze(scena, omino(), n, mat); gente.castShadow = false;
   const colore = new THREE.Color();
   // (16/12) chi cammina muove gambe e braccia, i direttori (maglia gialla) fermi alzano un braccio e salutano: lo fa lo shader (uomo.js)
   const moto = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); gente.geometry.setAttribute('moto', moto);
-  PERSONE.forEach(([, , c, amp, fase], i) => moto.setXY(i, amp ? 1 : c === DIRETTORE ? 2 : 0, fase * 1.7));
+  PERSONE.forEach(([, , c, amp, fase], i) => moto.setXY(i, amp ? 1 : c === GIALLO ? 2 : 0, fase * 1.7));
   PERSONE.forEach(([, , c], i) => gente.setColorAt(i, colore.setHex(c)));
-  SERVIZIO.forEach((c, k) => gente.setColorAt(PERSONE.length + k, colore.setHex(c)));
+  [VIOLA, ROSSO, ROSSO, MARRONE].forEach((c, k) => gente.setColorAt(PERSONE.length + k, colore.setHex(c)));
   gente.instanceColor.needsUpdate = true;
   tutte.push(gente);
   // ---- l'ascensore: il pozzo scuro, il bordo giallo, la piattaforma e gli aerei che porta (uno per modello) ----
@@ -68,7 +55,7 @@ export function creaVitaPonte(scena, flotta, istanze, matDi, giap = false) {
   bordo.castShadow = false; tutte.push(bordo);
   const piatta = istanze(scena, new THREE.BoxGeometry(ASC.largo - 0.8, 0.5, ASC.lungo - 0.8), 1, new THREE.MeshLambertMaterial({ color: 0x5b6166 }));
   piatta.castShadow = false; tutte.push(piatta);
-  const tipi = (giap ? ['zero', 'b5n', 'd3a'] : ['f4u', 'tbf', 'sbd']).filter(nm => flotta[nm]);
+  const tipi = ['f4u', 'tbf', 'sbd'].filter(nm => flotta[nm]);
   const aerei = tipi.map(nm => { const a = istanze(scena, flotta[nm], 1, matDi(flotta[nm])); a.castShadow = false; tutte.push(a); return a; });
   // il bordo giallo (le quattro strisce attorno al pozzo) non cambia: si posa a ogni fotogramma insieme alla nave
   const lati = [[0, -ASC.lungo / 2, ASC.largo, 0.35], [0, ASC.lungo / 2, ASC.largo, 0.35], [-ASC.largo / 2, 0, 0.35, ASC.lungo], [ASC.largo / 2, 0, 0.35, ASC.lungo]];
@@ -83,10 +70,8 @@ export function creaVitaPonte(scena, flotta, istanze, matDi, giap = false) {
     tutte,
     aggiorna(s, tempo) {
       mat.userData.tempo.value = tempo;
-      // (16/12) l'equipaggio di coperta (1167 triangoli a testa) oltre 2 km è un puntino: non si disegna (telefono, budget dei triangoli)
-      if (s && s.pos) { const [nx, nz] = naveInMondo(0, 0); gente.visible = (s.pos[0] - nx) ** 2 + (s.pos[2] - nz) ** 2 < 2000 * 2000; }
       const q = Q(), dt = Math.min(0.1, Math.max(0, tempo - tPrima)); tPrima = tempo;
-      posaNave(base);
+      base.makeRotationY(PORTAEREI.psi).setPosition(PORTAEREI.x, 0, PORTAEREI.z);
       // il personale
       PERSONE.forEach(([X, Z, , amp, fase], i) => {
         let z = Z, ry = fase * 0.9, su = 0;

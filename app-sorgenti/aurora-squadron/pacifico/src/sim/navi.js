@@ -99,7 +99,7 @@ export function creaNavi(s) {
     for (const [tipo, avanti, destra] of f.navi) {
       s.navi.push({ dorm: f.solo ? 1 : 0, flottiglia: i, tipo, avanti, destra, squadra: f.squadra, x: 0, z: 0, ox: 0, oz: 0, fx: 0, fz: -1,
         prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0, danni: 0,
-        ritardo: 0, dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0, stretta: 0, fumo: 0, pettina: 0,
+        ritardo: 0, dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0,
         vivo: f.solo ? 0 : 1, affondataAl: f.solo ? -1e9 : -1, salute: TIPI_NAVE[tipo].salute, saluteMax: TIPI_NAVE[tipo].salute, scudo: TIPI_NAVE[tipo].scudo, scudoMax: TIPI_NAVE[tipo].scudo });
     }
   });
@@ -114,25 +114,13 @@ export function creaNavi(s) {
   for (const n of s.navi) { n.ox = n.x; n.oz = n.z; }
 }
 
-// (16/12, sbarco) una nave americana che non sta in nessuna flottiglia: la posizione la decide chi la crea (sim/sbarco.js)
-export function aggiungiNaveFissa(s, tipo) {
-  const n = { dorm: 0, fisso: 1, flottiglia: -1, tipo, avanti: 0, destra: 0, squadra: USA, x: 0, z: 0, ox: 0, oz: 0, fx: 0, fz: -1,
-    prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0, danni: 0,
-    ritardo: 0, dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0, stretta: 0, fumo: 0, pettina: 0,
-    vivo: 1, affondataAl: -1, salute: TIPI_NAVE[tipo].salute, saluteMax: TIPI_NAVE[tipo].salute, scudo: TIPI_NAVE[tipo].scudo, scudoMax: TIPI_NAVE[tipo].scudo };
-  const L = TIPI_NAVE[tipo].lungo;
-  n.armi = ARMI_NAVE[tipo].map(([a, k]) => ({ tipo: a, lungo: k * L, x: 0, y: a ? 12 : 8, z: 0, prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0 }));
-  s.navi.push(n);
-  return n;
-}
-
 // (16/12, SURVIVAL) sveglia fino a k navi nemiche addormentate: entrano nella laguna al loro posto sulla rotta, a scafo pieno.
 // Ritorna quante ne ha svegliate
-export function svegliaNavi(s, k, tipo = -1) {
+export function svegliaNavi(s, k) {
   let fatte = 0;
   for (const n of s.navi) {
     if (fatte >= k) break;
-    if (!n.dorm || (tipo >= 0 && n.tipo !== tipo)) continue;
+    if (!n.dorm) continue;
     const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
     n.ritardo = 0; n.dorm = 0; n.vivo = 1; n.affondataAl = -1; n.salute = n.saluteMax; n.scudo = n.scudoMax;
     postoNave(f, n.avanti, n.destra, angoloRotta(f, s.passo / 60), n);
@@ -170,126 +158,56 @@ const EVASIVA = [
   // portaerei, incrociatore, cacciatorpediniere, trasporto: angolo massimo (rad), rotazione (rad/s), mezzo periodo (s)
   { amp: 0.2, vira: 0.03, semi: 12 }, { amp: 0.3, vira: 0.05, semi: 9 }, { amp: 0.42, vira: 0.1, semi: 6 }, { amp: 0.26, vira: 0.04, semi: 10 },
 ];
-// (regole 92) virata stretta: se l'impatto previsto è entro `stretta` secondi la nave gira più larga e più in fretta, e
-// scarta dal lato opposto a dove cadrà l'ordigno; i cacciatorpediniere stendono la cortina di fumo finché dura l'allarme
-const STRETTA = { secondi: 6, amp: 1.5, vira: 1.7 };
 const RAGGIO_ALLARME = 1100, QUOTA_ALLARME = 1600, DURATA_ALLARME = 360, DEV_MAX = 70;
 const DT_N = 1 / 60;
 
 // c'è qualcosa che sta per cadere entro RAGGIO_ALLARME da (x, z)? (ordigni del giocatore in discesa, bombe dei B-17)
-// Ritorna null, oppure { t, ix, iz }: tra quanti secondi (t) e dove (ix, iz) cade la minaccia più vicina nel tempo
 function minaccia(s, x, z, giapponese) {
   const R2 = RAGGIO_ALLARME * RAGGIO_ALLARME;
-  let m = null;
   if (s.ordigni) for (const o of s.ordigni) {
     if (o.vy >= 0 || o.y > QUOTA_ALLARME) continue;
     const dx = o.x - x, dz = o.z - z;
-    if (dx * dx + dz * dz < R2) {
-      // caduta libera: y + vy·t − 4,9·t² = 0
-      const t = (o.vy + Math.sqrt(o.vy * o.vy + 19.6 * Math.max(0, o.y))) / 9.8;
-      if (!m || t < m.t) m = { t, ix: o.x + (o.vx || 0) * t, iz: o.z + (o.vz || 0) * t };
-    }
+    if (dx * dx + dz * dz < R2) return true;
   }
   if (giapponese && s.cadute) for (const c of s.cadute) {
     const dx = c.x - x, dz = c.z - z;
-    if (dx * dx + dz * dz < R2 && c.quando - s.passo < 360) {
-      const t = Math.max(0, (c.quando - s.passo) / 60);
-      if (!m || t < m.t) m = { t, ix: c.x, iz: c.z };
-    }
+    if (dx * dx + dz * dz < R2 && c.quando - s.passo < 360) return true;
   }
-  // (regole 100) i siluri del giocatore in acqua: se passano a meno di 260 m dalla nave (o la prendono) entro 45 s è una minaccia
-  // che ha la precedenza, e la nave «pettina» la scia (si mette parallela alla sua rotta) invece di scartare
-  if (s.mk13 && s.mk13.length) for (const q of s.mk13) {
-    const rx = x - q.x, rz = z - q.z, v2 = q.vx * q.vx + q.vz * q.vz;
-    if (rx * rx + rz * rz > 1500 * 1500 || v2 < 1) continue;
-    const pr = rx * q.vx + rz * q.vz, tc = pr / v2;
-    if (tc < 0 || tc > 45 || rx * rx + rz * rz - pr * pr / v2 > 260 * 260) continue;
-    if (!m || !m.siluro || tc < m.t) { const l = Math.sqrt(v2); m = { t: tc, ix: q.x + q.vx * tc, iz: q.z + q.vz * tc, siluro: 1, tx: q.vx / l, tz: q.vz / l }; }
-  }
-  return m;
+  return false;
 }
 
 // posizione di ogni nave al passo attuale: il centro della formazione sulla sua rotta, la nave al suo posto
-// (regole 98) il comandante di flotta: quando il giocatore attacca (è entro RAGGIO_COMANDO dal gruppo, o una nave del gruppo è già
-// in allarme) i cacciatorpediniere e gli incrociatori si stringono attorno alla portaerei fino al 60% della distanza di formazione
-// (in circa 30 s); finito il pericolo (e dopo 20 s di calma) tornano al posto. Le portaerei non si muovono dal loro posto.
-const COMANDO = { raggio: 3200, min: 0.6, passo: 0.0002 };
-function comandante(s) {
-  const att = {};
-  const R2 = COMANDO.raggio * COMANDO.raggio;
-  for (const n of s.navi) {
-    if (!n.vivo || n.fisso || n.dorm || amica(n.squadra)) continue;
-    const dx = n.x - s.pos[0], dz = n.z - s.pos[2];
-    if (s.passo >= s.fermoFino && dx * dx + dz * dz < R2 || s.passo < n.zigFino) att[n.flottiglia] = s.passo;
-  }
-  for (const n of s.navi) {
-    if (n.fisso || n.tipo === 0 || amica(n.squadra) || s.scuola) continue;
-    if (att[n.flottiglia] !== undefined) n.allarmeCmd = s.passo;
-    const stringi = s.passo - (n.allarmeCmd === undefined ? -1e9 : n.allarmeCmd) < 1200;
-    const meta = stringi ? COMANDO.min : 1;
-    const k0 = n.k === undefined ? 1 : n.k;
-    n.k = k0 + Math.max(-COMANDO.passo, Math.min(COMANDO.passo, meta - k0));
-    n.kMuove = n.k !== k0 ? 1 : 0;
-  }
-}
-
 export function muoviNavi(s) {
-  muoviNaviRotta(s);
-  separaNavi(s);
-}
-function muoviNaviRotta(s) {
   const t = s.passo / 60;
-  comandante(s);
   for (const n of s.navi) {
-    if (n.fisso) continue;   // (regole 72) le navi dello sbarco le muove sim/sbarco.js
     const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
     n.ox = n.x; n.oz = n.z;
     if (!n.vivo) continue;   // affondata: resta dove è andata giù
-    const pfx = n.fx, pfz = n.fz;
-    postoNave(f, n.avanti * (n.k === undefined ? 1 : n.k), n.destra * (n.k === undefined ? 1 : n.k), angoloRotta(f, t), n);
-    if (n.kMuove) {
-      // (98) mentre si stringe o si allarga la nave va davvero dove guarda: la prua segue il moto (virando piano, 10% a passo)
-      const vx = n.x - n.ox, vz = n.z - n.oz, lv = Math.sqrt(vx * vx + vz * vz) || 1;
-      const ax = n.kPrima ? pfx : n.fx, az = n.kPrima ? pfz : n.fz;   // dalla tangente al primo passo
-      const bx = ax * 0.9 + vx / lv * 0.1, bz = az * 0.9 + vz / lv * 0.1, lb = Math.sqrt(bx * bx + bz * bz) || 1;
-      n.fx = bx / lb; n.fz = bz / lb;
-    }
-    n.kPrima = n.kMuove;
-    // (regole 72) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
+    postoNave(f, n.avanti, n.destra, angoloRotta(f, t), n);
+    // (regole +1) una nave danneggiata rallenta: perde fino al 70% della velocità man mano che salute e scudo calano e resta
     // indietro rispetto alla formazione (al massimo 900 m). Integra a ogni passo; senza danni non cambia nulla
     const dm = 1 - Math.max(0, (n.salute + n.scudo) / ((n.saluteMax + n.scudoMax) || 1));
     if (dm > 0.15) n.ritardo = Math.min(900, (n.ritardo || 0) + f.vel * 0.7 * Math.min(1, (dm - 0.15) / 0.6) * DT_N);
     if (n.ritardo) { n.x -= n.fx * n.ritardo; n.z -= n.fz * n.ritardo; }
     // manovra evasiva: allarme se qualcosa sta per cadere vicino (e la nave è dell'altra parte rispetto a chi lo sgancia)
     const E = EVASIVA[n.tipo];
-    const mn = !s.scuola && !amica(n.squadra) ? minaccia(s, n.x, n.z, n.squadra === GIAPPONE) : null;
-    if (mn) {
+    if (!s.scuola && !amica(n.squadra) && minaccia(s, n.x, n.z, n.squadra === GIAPPONE)) {
       if (s.passo >= n.zigFino) { n.zigVerso = (n.avanti + n.destra) < 0 ? -1 : 1; n.zigProssimo = s.passo + Math.floor(E.semi * 30); }
       n.zigFino = s.passo + DURATA_ALLARME;
-      if (mn.t < STRETTA.secondi) {
-        // l'impatto è a destra (lato positivo = (fz, −fx)) o a sinistra: la nave scarta dall'altra parte, e subito
-        const lato = (mn.ix - n.x) * n.fz - (mn.iz - n.z) * n.fx;
-        if (!n.stretta) { n.zigVerso = lato > 0 ? -1 : 1; n.zigProssimo = s.passo + Math.floor(E.semi * 60); }
-        n.stretta = 1;
-      }
-      if (n.tipo === 2) n.fumo = 1;   // il cacciatorpediniere stende la cortina
-      if (mn.siluro) { n.pettina = 1; n.tdx = mn.tx; n.tdz = mn.tz; } else n.pettina = 0;
-    } else { n.pettina = 0; if (s.passo >= n.zigFino) { n.stretta = 0; n.fumo = 0; } }
+    }
     let bersaglio;
     if (s.passo < n.zigFino) {
       if (s.passo >= n.zigProssimo) { n.zigVerso = -n.zigVerso; n.zigProssimo = s.passo + Math.floor(E.semi * 60); }
-      bersaglio = n.zigVerso * E.amp * (n.stretta ? STRETTA.amp : 1);
-      // (99) pettina la scia: la prua va parallela al siluro (seno dell'angolo, fino a ~70°); se il siluro viene dritto contro la prua sceglie un lato
-      if (n.pettina) { const sn = n.tdx * n.fz - n.tdz * n.fx; bersaglio = clamp(sn * 1.4, -1.2, 1.2); if (Math.abs(bersaglio) < 0.05) bersaglio = n.zigVerso * 0.3; }
+      bersaglio = n.zigVerso * E.amp;
     } else if (n.dev !== 0 || n.rot !== 0) {
       // fine dell'allarme: torna al posto (regolatore con un po' di smorzamento: non oscilla)
       const vDev = f.vel * sen(n.rot);
       bersaglio = -clamp(0.05 * n.dev + 0.35 * vDev, -E.amp, E.amp);
       if (Math.abs(n.dev) < 0.3 && Math.abs(n.rot) < 0.01) { n.dev = 0; n.rot = 0; bersaglio = 0; }
     } else continue;
-    const passo = E.vira * (n.stretta || n.pettina ? STRETTA.vira : 1) * DT_N;
+    const passo = E.vira * DT_N;
     n.rot += clamp(bersaglio - n.rot, -passo, passo);
-    n.dev = clamp(n.dev + f.vel * sen(n.rot) * DT_N, -DEV_MAX * (n.pettina ? 2.5 : 1), DEV_MAX * (n.pettina ? 2.5 : 1));
+    n.dev = clamp(n.dev + f.vel * sen(n.rot) * DT_N, -DEV_MAX, DEV_MAX);
     // di lato rispetto alla rotta (n.fz, −n.fx) e la prua girata di `rot`
     const bx = n.fx, bz = n.fz, c = cos(n.rot), q = sen(n.rot);
     n.x += bz * n.dev; n.z -= bx * n.dev;
@@ -297,66 +215,5 @@ function muoviNaviRotta(s) {
   }
 }
 
-// ---- (regole 109, 17/12, Davide: «alcune navi si intersecavano e andavano insieme, una incrociata all'altra») ----
-// La rotta e la formazione bastano a tenere le navi separate, ma una nave ferita rimane indietro fino a 900 m e attraversava
-// quelle dietro di lei, e lo zig-zag o la formazione stretta del comandante possono avvicinare gli scafi. Dopo il movimento di
-// ogni passo gli scafi (capsule: la linea di prua con la mezza larghezza) che si avvicinano a meno di SEPARA m vengono spinti
-// in direzioni opposte, ognuno per metà del difetto (una nave ferma dello sbarco non si sposta: si sposta l'altra). Lo
-// spostamento non si accumula (le posizioni si ricalcolano dalla rotta a ogni passo), quindi chi sorpassa scarta di lato e
-// poi torna. La prua resta quella della rotta.
-export const SEPARA = 34, LARGHEZZA_NAVE = [16, 12, 7, 9];
-const _P = [0, 0];
-function puntoVicino(ax, az, bx, bz, cx, cz, dx, dz, out) {   // punti più vicini dei segmenti AB e CD → out = [px, pz, qx, qz]
-  const ux = bx - ax, uz = bz - az, vx = dx - cx, vz = dz - cz, wx = ax - cx, wz = az - cz;
-  const a = ux * ux + uz * uz, b = ux * vx + uz * vz, c = vx * vx + vz * vz, d = ux * wx + uz * wz, e = vx * wx + vz * wz;
-  const D = a * c - b * b;
-  let sN, sD = D, tN, tD = c;
-  if (D < 1e-9) { sN = 0; sD = 1; tN = e; tD = c; }
-  else { sN = b * e - c * d; tN = a * e - b * d; if (sN < 0) { sN = 0; tN = e; tD = c; } else if (sN > sD) { sN = sD; tN = e + b; tD = c; } }
-  if (tN < 0) { tN = 0; if (-d < 0) sN = 0; else if (-d > a) sN = sD; else { sN = -d; sD = a; } }
-  else if (tN > tD) { tN = tD; if (-d + b < 0) sN = 0; else if (-d + b > a) sN = sD; else { sN = -d + b; sD = a; } }
-  const sc = Math.abs(sN) < 1e-9 ? 0 : sN / sD, tc = Math.abs(tN) < 1e-9 ? 0 : tN / tD;
-  out[0] = ax + ux * sc; out[1] = az + uz * sc; out[2] = cx + vx * tc; out[3] = cz + vz * tc;
-  return out;
-}
-const _Q = [0, 0, 0, 0];
-export function separaNavi(s) {
-  const v = s.navi;
-  for (let giro = 0; giro < 3; giro++) {
-    let mosso = false;
-    for (let i = 0; i < v.length; i++) {
-      const A = v[i]; if (!A.vivo || A.dorm) continue;
-      const hA = TIPI_NAVE[A.tipo].lungo / 2;
-      for (let j = i + 1; j < v.length; j++) {
-        const B = v[j]; if (!B.vivo || B.dorm) continue;
-        const hB = TIPI_NAVE[B.tipo].lungo / 2, lim = hA + hB + SEPARA + 40;
-        if (Math.abs(A.x - B.x) > lim || Math.abs(A.z - B.z) > lim) continue;
-        puntoVicino(A.x - A.fx * hA, A.z - A.fz * hA, A.x + A.fx * hA, A.z + A.fz * hA, B.x - B.fx * hB, B.z - B.fz * hB, B.x + B.fx * hB, B.z + B.fz * hB, _Q);
-        let dx = _Q[0] - _Q[2], dz = _Q[1] - _Q[3];
-        const d = Math.sqrt(dx * dx + dz * dz), voluta = LARGHEZZA_NAVE[A.tipo] + LARGHEZZA_NAVE[B.tipo] + SEPARA;
-        if (d >= voluta) continue;
-        if (d < 1e-3) { dx = -A.fz; dz = A.fx; } else { dx /= d; dz /= d; }   // da B verso A (se coincidono: di lato rispetto alla prua di A)
-        const manca = voluta - d, kA = B.fisso ? 1 : A.fisso ? 0 : 0.5;
-        if (!A.fisso) { A.x += dx * manca * kA; A.z += dz * manca * kA; }
-        if (!B.fisso) { B.x -= dx * manca * (1 - kA); B.z -= dz * manca * (1 - kA); }
-        mosso = true;
-      }
-    }
-    if (!mosso) break;
-  }
-}
-
 export const quotaNave = 0;
 export { USA };
-
-// (SURVIVAL, regole 90) la «corazzata» del boss: un incrociatore nemico della squadra della laguna (dormiente, se no uno già in acqua) con salute e scudo
-// moltiplicati; ha le sue armi pesanti e conta come boss (musica, punti). Ritorna l'indice in s.navi, o -1
-export function nominaCorazzata(s, mult) {
-  svegliaNavi(s, 1, NAVE.INCROCIATORE);
-  let i = s.navi.findIndex(n => n.boss && n.vivo);
-  if (i < 0) i = s.navi.findIndex(n => n.tipo === NAVE.INCROCIATORE && n.vivo && !n.dorm && !n.boss && FLOTTIGLIE[n.flottiglia] && FLOTTIGLIE[n.flottiglia].solo === 'surv');
-  if (i < 0) return -1;
-  const n = s.navi[i];
-  n.boss = 1; n.salute *= mult; n.saluteMax *= mult; n.scudo *= mult; n.scudoMax *= mult;
-  return i;
-}

@@ -21,16 +21,8 @@ export const ROSTER_MAX = 24, VIVI_MAX = 8, CADUTI_MAX = 12;
 const RECUPERO = 2;   // voli che manca un ferito
 
 const attivo = p => p.s === 0 || (p.s === 1 && p.r <= 0);
-// (regole 79) dalla parte del Giappone gli stessi compagni (stesso id, stessi abbattimenti) si vedono con nome e grado della
-// Marina imperiale: solo la veste, la carriera salva sempre il nome americano. `vestiSquadriglia(true)` la accende.
-const GRADI_GIAP = ['PO', 'CPO', 'ENS', 'LTJG', 'LT'];
-const COGNOMI_GIAP = ['SAKAI', 'NISHIZAWA', 'YAMAMOTO', 'ENDO', 'KOBAYASHI', 'HAYASHI', 'FUJITA', 'MORI', 'OTA', 'KATO', 'IWAMOTO', 'ABE', 'NAKAJIMA', 'SATO', 'TAKEDA', 'MIYAZAKI', 'HARA', 'OKABE', 'SUGIURA', 'KIMURA'];
-const INIZIALI_GIAP = 'HKMSTYNIAR';
-let giapVeste = false;
-export const vestiSquadriglia = si => { giapVeste = !!si; };
-const nomeDi = p => (giapVeste ? `${INIZIALI_GIAP[(p.id * 3) % INIZIALI_GIAP.length]}. ${COGNOMI_GIAP[(p.id * 7 + 2) % COGNOMI_GIAP.length]}` : p.n);
-export const nomeCompleto = p => `${giapVeste ? GRADI_GIAP[gradoCompagno(p.a)] : GRADI_COMPAGNI[gradoCompagno(p.a)].sigla} ${nomeDi(p)}`;
-export const cognome = p => nomeDi(p).split(' ').pop();
+export const nomeCompleto = p => `${GRADI_COMPAGNI[gradoCompagno(p.a)].sigla} ${p.n}`;
+export const cognome = p => p.n.split(' ').pop();
 
 function nuovo(c) {
   const k = c.reclute++;
@@ -79,18 +71,4 @@ export function chiudiVolo(c, ids, piani, seme) {
   const teniCaduti = new Set(caduti.sort((x, y) => y.id - x.id).slice(0, CADUTI_MAX).map(p => p.id));
   c.squadra = c.squadra.filter(p => (p.s === 2 ? teniCaduti : teniVivi).has(p.id));
   return eventi;
-}
-
-// (16/12, fronte) un'isola presa porta un rinforzo: un pilota con un po' di esperienza, se c'è posto. Torna il pilota o null
-export function rinforzo(c) {
-  if (c.squadra.filter(p => p.s !== 2).length >= VIVI_MAX) return null;
-  const p = nuovo(c); p.a = 2; p.v = 2;
-  return p;
-}
-// un'isola persa costa un compagno: il più esperto tra quelli in forma resta ferito per un paio di voli. Torna il pilota o null
-export function perditaFronte(c) {
-  const p = c.squadra.filter(x => x.s === 0).sort((x, y) => y.v - x.v || y.a - x.a)[0];
-  if (!p) return null;
-  p.s = 1; p.r = RECUPERO;
-  return p;
 }

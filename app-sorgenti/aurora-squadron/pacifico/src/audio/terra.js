@@ -49,12 +49,6 @@ export function creaTerra(ctx, uscita, peso) {
   fr.connect(gFreni); fr2.connect(gFreni); gFreni.connect(uscita);
   fr.start(0); fr2.start(0); trem.start(0);
 
-  // il raschio dei freni: rumore passa-banda con un tremolio lento (i ceppi che mordono)
-  const srcR = ctx.createBufferSource(); srcR.buffer = bianco; srcR.loop = true;
-  const bpR = ctx.createBiquadFilter(); bpR.type = 'bandpass'; bpR.frequency.value = 700; bpR.Q.value = 2.2;
-  const gRaschio = ctx.createGain(); gRaschio.gain.value = 0;
-  srcR.connect(bpR); bpR.connect(gRaschio); gRaschio.connect(uscita); srcR.start(0, Math.random() * 1.5);
-  let frenoPrima = false;
   const porta = (p, v, tau) => p.setTargetAtTime(v, ctx.currentTime, tau);
   let metri = 0, ultimoGiunto = 0, fermo = true, prossimoScricchiolio = 0;
 
@@ -107,22 +101,19 @@ export function creaTerra(ctx, uscita, peso) {
   }
 
   // ogni fotogramma: aTerra (le ruote toccano), vel m/s, freno (tasto premuto), dt s
-  function aggiorna(aTerra, vel, freno, dt, ponte = false) {
+  function aggiorna(aTerra, vel, freno, dt) {
     const v = aTerra ? vel : 0, k = lim(v / 50, 0, 1.3);
-    // (16/12) sul ponte d'acciaio il rombo è più asciutto (non c'è l'asfalto) e le gomme graffiano l'antiscivolo
-    porta(gRombo.gain, G.rombo * Math.pow(k, 0.7) * (ponte ? 0.75 : 1), aTerra ? 0.04 : 0.02);
+    porta(gRombo.gain, G.rombo * Math.pow(k, 0.7), aTerra ? 0.04 : 0.02);
     porta(lp.frequency, 90 + 4 * v, 0.1);
     porta(gFruscio.gain, G.fruscio * k, aTerra ? 0.05 : 0.02);
     porta(bp.frequency, 380 + 14 * v, 0.1);
     porta(giro.frequency, Math.max(0.5, v / RUOTA), 0.1);
     porta(giroG.gain, G.fruscio * k * 0.35, 0.1);
-    // i giunti: un colpetto ogni GIUNTO metri, a tutte e due le ruote (la seconda un attimo dopo); sul ponte le piastre d'acciaio
-    // battono ogni 2,4 m e risuonano (un «tin» metallico sopra il tonfo)
+    // i giunti: un colpetto ogni GIUNTO metri, a tutte e due le ruote (la seconda un attimo dopo)
     if (aTerra && v > 3) {
       metri += v * dt;
-      if (metri - ultimoGiunto >= (ponte ? 2.4 : GIUNTO)) {
+      if (metri - ultimoGiunto >= GIUNTO) {
         ultimoGiunto = metri;
-        if (ponte) pezzo(ctx.currentTime + 0.02, { f: 1500 + Math.random() * 700, q: 14, dur: 0.07, g: 0.05 * Math.pow(k, 0.7), attacco: 0.001, pan: (Math.random() - 0.5) * 0.3 });
         const t = ctx.currentTime + 0.02, g = G.giunto * Math.pow(k, 0.8) * (0.7 + Math.random() * 0.5);
         peso.tonfo(t, { f0: 120, f1: 55, dur: 0.06, g, armonica: 0 });
         peso.tonfo(t + 0.012 + Math.random() * 0.01, { f0: 110, f1: 50, dur: 0.05, g: g * 0.7, armonica: 0 });
@@ -131,12 +122,6 @@ export function creaTerra(ctx, uscita, peso) {
     // i freni fischiano piano solo verso la fine della frenata
     const fischio = aTerra && freno && v > 1.5 && v < 18 ? (1 - v / 18) * lim(v / 4, 0, 1) : 0;
     porta(gFreni.gain, G.freni * fischio, 0.08); porta(tremG.gain, G.freni * fischio * 0.6, 0.08);
-    // (16/12) i freni a regime: la frenata si sente su tutta la corsa, un raschio sordo (ceppi) più forte a bassa velocità, e
-    // quando si molla il pedale lo sfiato idraulico
-    const raschio = aTerra && freno && v > 1.5 ? lim(v / 25, 0.2, 1) * lim(v / 4, 0, 1) : 0;
-    porta(gRaschio.gain, G.freni * 3.2 * raschio, 0.06); porta(bpR.frequency, 520 + 12 * v, 0.1);
-    if (frenoPrima && !freno && aTerra && vel > 1) pezzo(ctx.currentTime + 0.02, { f: 3600, q: 1.5, dur: 0.35, g: 0.05, glide: 0.5, attacco: 0.02 });
-    frenoPrima = freno;
     // fermi: le gambe si siedono, uno scricchiolio (una volta, poi ogni tanto)
     if (aTerra && vel < 0.6) {
       if (!fermo || ctx.currentTime > prossimoScricchiolio) {
@@ -148,7 +133,7 @@ export function creaTerra(ctx, uscita, peso) {
 
   function zitto() {
     porta(gRombo.gain, 0, 0.05); porta(gFruscio.gain, 0, 0.05); porta(giroG.gain, 0, 0.05);
-    porta(gFreni.gain, 0, 0.05); porta(tremG.gain, 0, 0.05); porta(gRaschio.gain, 0, 0.05);
+    porta(gFreni.gain, 0, 0.05); porta(tremG.gain, 0, 0.05);
   }
   return { stridio, aggiorna, zitto, G };
 }

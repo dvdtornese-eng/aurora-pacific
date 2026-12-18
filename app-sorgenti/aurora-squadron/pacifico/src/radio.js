@@ -43,18 +43,6 @@ const FRASI = {
     ['RED THREE', 'Look at her go! That ship is finished.'],
     ['MIDWAY', 'Observers report a ship sinking. Fine work.'],
     ['RED TWO', 'She\'s rolling over! Look at that smoke!']],
-  sbarcato: [
-    ['MIDWAY', 'Boat on the sand! Marines ashore.'],
-    ['RED TWO', 'Another one is on the beach. Keep them coming.'],
-    ['RED THREE', 'They\'re getting off! Keep those guns quiet!']],
-  sbarcoPerso: [
-    ['MIDWAY', 'Landing craft hit! She\'s going down.'],
-    ['RED TWO', 'We lost a boat. Silence that battery!'],
-    ['RED THREE', 'Another boat gone. Cover them, Leader!']],
-  sommergibile: [
-    ['RED TWO', 'Oil and bubbles! The sub is going down.'],
-    ['MIDWAY', 'Confirmed: submarine sunk. Good hunting.'],
-    ['RED THREE', 'Got her! Nothing left but a slick.']],
   bomba: [
     ['MIDWAY', 'Hits on Eastern Island! Get those bombers!'],
     ['MIDWAY', 'Bombs on the runway! Hangar two is burning!'],
@@ -97,11 +85,6 @@ const FRASI = {
     ['LADY LEX', 'Torpedo planes low on the water! Red Leader, get them!'],
     ['RED TWO', 'Torpedo bombers on the deck, heading for the carrier!'],
   ],
-  // (103) i siluranti arrivano da due lati insieme
-  tenaglia: [
-    ['LADY LEX', 'Torpedo planes on both bows! They are pinching us!'],
-    ['RED TWO', 'Torpedo bombers from two sides, low on the water! Split up, Red Leader!'],
-  ],
   naveColpita: [
     ['LADY LEX', 'We\'re hit! Damage control to the hangar deck!'],
     ['LADY LEX', 'Hit amidships! She\'ll take a few more, not many.'],
@@ -119,17 +102,6 @@ const FRASI = {
   ],
   atterraggioDuro: [['MIDWAY', 'Hard landing, Leader! Easy on the brakes.']],
   riarmato: [['GROUND CREW', 'Fueled and armed. Good hunting, Leader!']],
-  // (SURVIVAL, regole 61) il boss e i potenziamenti che arrivano col riarmo
-  bossArriva: [['LADY LEX', 'Flagship bomber inbound with heavy escort. Bring it down!']],
-  corazzataArriva: [['LADY LEX', 'Battleship Kirishima in the lagoon! Heavy flak, stay low and hit her with bombs!']],
-  ricoArriva: [['LADY LEX', 'Enemy scout plane crossing the lagoon! Shoot it down before it reports us: bonus points!']],
-  ricoGiu: [['LADY LEX', 'Scout down. They will not find us today!']],
-  ricoVia: [['LADY LEX', 'The scout got away. They know where we are.']],
-  bossGiu: [['LADY LEX', 'Flagship down! Outstanding, Red Leader!']],
-  potCarrier: [['LADY LEX', 'Damage control has patched our hull.']],
-  potMunizioni: [['GROUND CREW', 'Special ammo loaded: extra rockets and bombs.']],
-  potGregario: [['MIDWAY', 'Another fighter is joining your wing.']],
-  asso: [['ENEMY ACE', 'You fly well, American. Not well enough!', 1]],
   decollo: [['MIDWAY', 'Airborne! Gear up when you\'re clear.']],
   // (16/12, regole 36) la portaerei: il segnalatore (LSO) guida l'appontaggio, i cavi, il bolter, la catapulta. Sono risposte a quello
   // che si fa (priorità 0, vedi PRIORITA): subito, fuori dal passo e dal limite al minuto. Il pilota è Red Leader, la nave «Lady Lex»
@@ -142,11 +114,6 @@ const FRASI = {
   lsoBene: [['LSO', 'Looking good. Hold her there.']],
   lsoTaglia: [['LSO', 'Cut! Cut! Let her settle.']],
   lsoRiprova: [['LSO', 'Wave off! Wave off! Go around!']],
-  guasto1: [['LSO', 'Red Leader, we show your hook up. Barricade is being rigged. Take it easy.']],
-  guasto2: [['LSO', 'Red Leader, your gear is stuck. Barricade is being rigged. Bring her in easy.']],
-  guastoCarrello: [['LSO', 'Gear won\'t come down. Land on the belly, we have the barricade.']],
-  barricata: [['LSO', 'Barricade! Good engagement, Red Leader. Safe aboard.']],
-  barricataSfondata: [['LSO', 'Too fast for the barricade! Go around!']],
   cavo1: [['LSO', 'One wire. Good trap, Red Leader.']],
   cavo2: [['LSO', 'Two wire. Good trap, Red Leader.']],
   cavo3: [['LSO', 'Three wire! Perfect, Red Leader.']],
@@ -163,25 +130,11 @@ const FRASI = {
   gregariInVolo: [['RED TWO', 'Red Two on your wing, Leader.'], ['RED THREE', 'Red Three in position. Ready when you are.']],
   gregarioSplash: [['RED TWO', 'Splash one Zero! He\'s going down!'], ['RED THREE', 'Got him! Scratch one Zero for the flight.']],
   zeroCoppia: [['ZERO LEAD', 'Bait going in. Come down out of the sun!', 1], ['ZERO TWO', 'I am the bait. Hit him from above!', 1]],
-  ondataNovellini: [['MIDWAY', 'Green flight inbound, sounds like rookies. They will make mistakes.'], ['RED TWO', 'Those Zeros are fresh out of school, Leader. Press them!']],
-  ondataVeterani: [['MIDWAY', 'Veteran flight inbound! Watch the vertical, they come from above.'], ['RED TWO', 'Old hands, Leader. They will dive away if you get on their tail.']],
-  gregarioAttaccato: [['RED TWO', 'Leader, a Zero is on my wing! Little help here!'], ['RED THREE', 'I have a bandit on me, Leader! Can\'t shake him!']],
-  zeroSole: [['RED TWO', 'Bandit is breaking into the sun, Leader! I lost him in the glare!'], ['RED THREE', 'He went up the sun! Watch your six, I cannot see him!']],
-  scortaRompe: [['ZERO LEAD', 'Escorts, break off and take him! Do not let him touch the bombers!', 1], ['ZERO TWO', 'I am on him! Fighters, cover the bombers!', 1]],
-  zeroRientro: [['MIDWAY', 'Zero smoking, heading home. Run him down if you can!']],
   zeroAiuto: [['ZERO LEAD', 'I am hit! Help me, he is on me!', 1], ['ZERO TWO', 'Under attack! Somebody cover me!', 1]],
   gregarioCoda: [['RED TWO', 'Leader, bandit on your six! I\'m on him, keep it steady!'], ['RED THREE', 'Zero on your tail, Leader! Breaking in, hold on!']],
   gregarioAvvista: [['RED TWO', 'Bandit in sight, Leader! Going in.'], ['RED THREE', 'Contact! Zero, closing. I\'ll take him.']],
   gregarioAbbattuto: [['RED TWO', 'I\'m hit! Going down, Leader!'], ['RED THREE', 'Mayday, Mayday! I\'m hit bad!']],
   abbattutoIo: [['RED TWO', 'Red Leader is hit! Bail out, bail out!']],
-  // (16/12) fuoco al motore e lancio col paracadute
-  fuoco: [['RED TWO', 'Fire in your engine, Leader! Nose down, dive it out!'], ['RED THREE', 'You\'re burning, Leader! Dive! Dive!']],
-  fuocoSpento: [['RED TWO', 'Fire\'s out! Nice flying, Leader.']],
-  salto: [['RED TWO', 'Chute! I see a chute! Red Leader is out!']],
-  ammaraggio: [['MIDWAY', 'Red Leader is on the water. Catalina, go get him.']],
-  salvoMare: [['MIDWAY', 'A Catalina is inbound. We\'ll pick him up, hold tight, Red Leader.']],
-  pilotaColpito: [['MIDWAY', 'Red Leader was hit in the chute. We lost him.']],
-  salvoTerra: [['MIDWAY', 'Red Leader is down safe. Ground crew is bringing him back.']],
   // (16/12, N9) prima erano scritte a schermo: ora le dice la radio. Le urgenti sono di priorità 0 (saltano il passo)
   schianto: [['MIDWAY', 'Red Leader is down! Crash crew, go go go!']],
   suolo: [['MIDWAY', 'Pull up, Red Leader! Pull up!'], ['RED TWO', 'Leader, the water! Pull up!']],
@@ -249,9 +202,9 @@ const FRASI = {
     ['MIDWAY', 'All stations, keep radio chatter short.']],
 };
 // la priorità di ogni tipo (quelli non elencati sono 1: obiettivi e pericoli)
-const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, guasto1: 0, guasto2: 0, guastoCarrello: 0, barricata: 0, barricataSfondata: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, fuoco: 0, fuocoSpento: 0, salto: 0, salvoMare: 0, ammaraggio: 0, salvoTerra: 0, pilotaColpito: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, ondataNovellini: 1, ondataVeterani: 1, gregarioAttaccato: 1, zeroRientro: 1, scortaRompe: 1, zeroSole: 1, zeroAiuto: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, bossArriva: 0, ricoArriva: 0, ricoGiu: 0, ricoVia: 0, corazzataArriva: 0, bossGiu: 0, potCarrier: 2, potMunizioni: 2, potGregario: 2, asso: 0, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
+const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, zeroAiuto: 2, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
 // dopo una frase di questo tipo, per quanti secondi non se ne ripete un'altra uguale
-const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, guastoCarrello: 15, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, zeroCoppia: 40, ondataNovellini: 30, ondataVeterani: 30, gregarioAttaccato: 25, zeroRientro: 25, scortaRompe: 30, zeroSole: 30, zeroAiuto: 25, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
+const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, zeroCoppia: 40, zeroAiuto: 25, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
 const PASSO = 8;          // secondi tra due righe, al minimo
 const AL_MINUTO = 4;      // righe al massimo in 60 secondi
 const VITA = 12;          // secondi che una riga resta sullo schermo (poi sparisce in 0,6 s, vedi stile.css).
@@ -263,13 +216,10 @@ const BATTUTA_URGENTE = 0.012;   // le frasi urgenti (priorità 0) si battono al
 const ABBATTUTI_OGNI = 3; // degli abbattimenti la radio ne commenta uno su tre
 
 import { veste } from './lato.js';
-import { FRASI_GIAP } from './radio-giap.js';
-import { t as tradotto } from './lingua.js';
 
 export function creaRadio(el, suoni, segnala = () => {}) {
   const ultimo = {}, giro = {}, dette = [], righe = [];
   let notte = false, pioggia = false, aperta = false, giap = false;   // (51) giap: il giocatore è dalla parte del Giappone
-  let dillo = null;   // (regole 66) la radio parlata: voce-radio.js, opzionale
   let coda = null, ultimaRiga = -1e9, ultimoPericolo = -1e9, prossimaChiacchiera = 75, abbattuti = 0;
   const ridotto = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -282,17 +232,15 @@ export function creaRadio(el, suoni, segnala = () => {}) {
 
   // tipo: una chiave di FRASI; dove (facoltativo): { x, y, z, testo, amico } il luogo di cui parla la frase
   function di(tipo, tempo, dove = null) {
-    const l = (giap && FRASI_GIAP[tipo]) || FRASI[tipo];   // (regole 64) dalla parte del Giappone le frasi sono della Marina imperiale
+    const l = FRASI[tipo];
     if (!l || (scuola && !NELLA_SCUOLA.has(tipo))) return;
     if (tipo === 'abbattuto' && ++abbattuti % ABBATTUTI_OGNI !== 1) return;   // il primo, il quarto, il settimo...
     if (tempo - (ultimo[tipo] ?? -1e9) < (PAUSA[tipo] ?? 0)) return;
     ultimo[tipo] = tempo;
     giro[tipo] = ((giro[tipo] ?? Math.floor(Math.random() * l.length)) + 1) % l.length;   // a turno, partendo a caso
-    if (!Array.isArray(l[giro[tipo]])) { console.error('radio: frase mancante', tipo, giro[tipo], l.length); giro[tipo] = 0; }
-    let [chi, cosa, nemico] = l[giro[tipo]] || [];
+    let [chi, cosa, nemico] = l[giro[tipo]];
     const pri = PRIORITA[tipo] ?? 1;
     if (giap) { chi = veste(chi); cosa = veste(cosa); }
-    cosa = tradotto(cosa);   // (16/12) prima del cognome dei gregari: «Red Two» è nella frase italiana come in quella inglese
     // (16/12) i gregari con un nome: RED TWO / RED THREE diventano «ENS DUNN» e nel testo il cognome
     const posto = chi === 'RED TWO' ? 0 : chi === 'RED THREE' ? 1 : -1;
     if (posto >= 0 && nomi[posto]) { chi = nomi[posto].etichetta; cosa = cosa.replace(/Red (Two|Three)/g, m => (m === 'Red Two') === (posto === 0) ? nomi[posto].cognome.charAt(0) + nomi[posto].cognome.slice(1).toLowerCase() : m); }
@@ -304,7 +252,6 @@ export function creaRadio(el, suoni, segnala = () => {}) {
 
   // una riga nuova in fondo alla chat
   function mostra({ chi, cosa, nemico, pri }, tempo) {
-    chi = tradotto(chi); cosa = tradotto(cosa);   // tradotte prima di batterle a macchina: a pezzi l'osservatore non le riconoscerebbe
     const p = document.createElement('p');
     const b = document.createElement('b'), t = document.createElement('span'), sr = document.createElement('span');
     b.textContent = chi;
@@ -320,7 +267,6 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     while (righe.length > RIGHE) righe.shift().p.remove();
     ultimaRiga = tempo; dette.push(tempo);
     suoni.radio?.({ nemico: !!nemico, urgente: pri === 0, durata: Math.min(6, cosa.length * (pri === 0 ? BATTUTA_URGENTE : BATTUTA)) });
-    if (dillo) dillo(cosa, { giap, nemico: !!nemico, urgente: pri === 0 });
   }
 
   // a ogni fotogramma
@@ -355,11 +301,10 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     coda = null; ultimaRiga = -1e9; ultimoPericolo = -1e9; dette.length = 0; abbattuti = 0; aperta = false;
     for (const r of righe) r.p.remove();
     righe.length = 0; el.hidden = true;
-    if (dillo) dillo(null);
   }
   // per le prove e le foto (window.__volo.radio): riempie la chat subito, senza la coda né i limiti di passo e di minuto
   function prova(elenco, tempo) {
     for (const [chi, cosa, nemico] of elenco) mostra({ chi, cosa, nemico, pri: 1 }, tempo);
   }
-  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, voce: f => { dillo = f; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
+  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
 }

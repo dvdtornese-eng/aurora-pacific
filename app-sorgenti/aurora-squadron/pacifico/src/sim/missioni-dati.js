@@ -17,7 +17,7 @@ const A_MANO = [
     id: 'bombers', capitolo: 1, nome: 'BOMBERS INBOUND', livello: 0,
     zona: { cx: -200, cz: -1700, luogo: 'NORTH OF EASTERN ISLAND' },
     testo: 'A formation of Nell bombers is heading for Eastern Island. Break it up before they reach the runways.',
-    ondate: [2], primaOndata: 50, eventi: [{ a: 15, tipo: 'incursione', lontano: 2400, bombardieri: 6, scorta: 4 }],
+    ondate: [2], primaOndata: 50, eventi: [{ a: 15, tipo: 'incursione', bombardieri: 6, scorta: 4 }],
     obiettivi: [{ tipo: 'bombardieri', n: 3 }],
     stelle: [{ tipo: 'bombe', max: 8 }, { tipo: 'bombardieri', n: 6 }],
   },
@@ -26,9 +26,9 @@ const A_MANO = [
     zona: { cx: -2800, cz: -3400, luogo: 'NORTH LAGOON' },
     testo: 'Three B-17s are circling over the lagoon, waiting for the strike order. Keep the Zeros off them.',
     ondate: [2], primaOndata: 30,
-    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 20, tipo: 'caccia', n: 3 }, { a: 70, tipo: 'caccia', n: 2 }, { a: 115, tipo: 'caccia', n: 3 }],
+    eventi: [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 15, tipo: 'caccia', n: 3 }, { a: 60, tipo: 'caccia', n: 3 }, { a: 105, tipo: 'caccia', n: 3 }],
     obiettivi: [{ tipo: 'scorta', vivi: 1 }],
-    stelle: [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 7 }],
+    stelle: [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 8 }],
   },
   {
     id: 'twofronts', capitolo: 2, nome: 'TWO FRONTS', livello: 0,
@@ -68,7 +68,7 @@ const A_MANO = [
     zona: { cx: -800, cz: 3700, luogo: 'OPEN OCEAN, SOUTH OF THE REEF' },
     testo: 'The last B-17s on the island must get away. Three hunter groups are coming for them.',
     ondate: [3, 3], primaOndata: 10,
-    eventi: [{ a: 3, tipo: 'scorta', durata: 180 }, { a: 25, tipo: 'caccia', n: 3 }, { a: 85, tipo: 'caccia', n: 3 }, { a: 145, tipo: 'caccia', n: 4 }],
+    eventi: [{ a: 3, tipo: 'scorta', durata: 180 }, { a: 15, tipo: 'caccia', n: 4 }, { a: 75, tipo: 'caccia', n: 4 }, { a: 135, tipo: 'caccia', n: 4 }],
     obiettivi: [{ tipo: 'scorta', vivi: 1 }],
     stelle: [{ tipo: 'b17', n: 2 }, { tipo: 'integro' }],
   },
@@ -126,19 +126,18 @@ function generaMissione(g) {
   const m = { id: g.id, capitolo: g.capitolo, nome: g.nome, livello: g.livello ? 1 : 0, operazione: g.operazione, zona: g.zona, testo: g.testo, difficolta: g.d,
     ondate: [], primaOndata: 2.5, eventi: [], obiettivi: [], stelle: [] };
   if (g.tipo === 'caccia') {
-    m.ondate = g.d >= 9 ? T.ondate.slice(0, 2).map(n => Math.max(3, n - 1)) : T.ondate; m.obiettivi = [{ tipo: 'zeri' }];
+    m.ondate = T.ondate; m.obiettivi = [{ tipo: 'zeri' }];
     m.stelle = [{ tipo: 'tempo', s: T.tempo }, { tipo: 'integro' }];
   } else if (g.tipo === 'incursione') {
     m.ondate = g.zeri ? [T.ondate[0]] : []; m.primaOndata = g.zeri ? 50 : 0;
-    m.eventi = [{ a: 15, tipo: 'incursione', lontano: 2600, bombardieri: T.inc[0], scorta: T.inc[1] }];
+    m.eventi = [{ a: 15, tipo: 'incursione', bombardieri: T.inc[0], scorta: T.inc[1] }];
     m.obiettivi = [{ tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'bombardieri', n: T.inc[0] }];
   } else if (g.tipo === 'scorta') {
     m.ondate = [2]; m.primaOndata = 30;
-    const nc = Math.max(2, Math.ceil(T.caccia * (g.d >= 8 ? 0.45 : 0.67)));   // (regole 81) 3 ondate di T.caccia Zero sui B-17 non le fermava nessuno (il pilota automatico: 0 su 11 missioni di scorta)
-    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150, ...(g.nScorta ? { n: g.nScorta } : {}) }, { a: 25, tipo: 'caccia', n: nc }, { a: 75, tipo: 'caccia', n: nc }, { a: 120, tipo: 'caccia', n: nc }];
-    m.obiettivi = [{ tipo: 'scorta', vivi: g.vivi || 1 }];
-    m.stelle = [{ tipo: 'b17', n: g.nScorta || 3 }, { tipo: 'abbattuti', n: 2 + 3 * nc - 1 }];
+    m.eventi = [{ a: 3, tipo: 'scorta', durata: 150 }, { a: 15, tipo: 'caccia', n: T.caccia }, { a: 60, tipo: 'caccia', n: T.caccia }, { a: 105, tipo: 'caccia', n: T.caccia }];
+    m.obiettivi = [{ tipo: 'scorta', vivi: 1 }];
+    m.stelle = [{ tipo: 'b17', n: 3 }, { tipo: 'abbattuti', n: 6 + g.d }];
   } else if (g.tipo === 'flotta') {
     // (42) difesa della flotta: la portaerei amica nella laguna, aerosiluranti B5N a pelo d'acqua a ondate; con `bomb`
     // anche una formazione di G3M che la bombarda dall'alto (con mitraglieri di coda) e la scorta di Zero. Stelle: la nave
@@ -146,39 +145,33 @@ function generaMissione(g) {
     const n = Math.max(3, Math.min(6, 2 + Math.floor(g.d / 2)));
     m.ondate = g.zeri ? T.ondate.slice(0, 1) : []; m.primaOndata = 60;
     m.eventi = [{ a: 0, tipo: 'flotta' }];
-    if (g.bomb) m.eventi.push({ a: 12, tipo: 'incursione', lontano: 2400, bombardieri: Math.min(T.inc[0], 10), scorta: Math.min(T.inc[1], 6), nave: true }, { a: 75, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
+    if (g.bomb) m.eventi.push({ a: 12, tipo: 'incursione', bombardieri: Math.min(T.inc[0], 10), scorta: Math.min(T.inc[1], 6), nave: true }, { a: 75, tipo: 'siluranti', n });
     else {
-      m.eventi.push({ a: 12, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
-      m.eventi.push({ a: 100 + 10 * n, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
-      if (g.d >= 8) m.eventi.push({ a: 190 + 10 * n, tipo: 'siluranti', lontano: 3000 + 700 * n, n });
+      m.eventi.push({ a: 12, tipo: 'siluranti', n });
+      m.eventi.push({ a: 75, tipo: 'siluranti', n });
+      if (g.d >= 8) m.eventi.push({ a: 140, tipo: 'siluranti', n });
     }
     m.obiettivi = [{ tipo: 'flotta' }, ...(g.zeri ? [{ tipo: 'zeri' }] : [])];
     m.stelle = [{ tipo: 'nave', min: 70 }, { tipo: 'tempo', s: T.tempo }];
   } else if (g.tipo === 'misto') {
     // Zero nel cielo e, poco dopo, i bombardieri: bisogna scegliere
-    m.ondate = T.ondate.slice(0, 2); m.eventi = [{ a: 45, tipo: 'incursione', lontano: 3600, bombardieri: T.inc[0], scorta: T.inc[1] }];
+    m.ondate = T.ondate.slice(0, 2); m.eventi = [{ a: 45, tipo: 'incursione', bombardieri: T.inc[0], scorta: T.inc[1] }];
     m.obiettivi = [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: Math.ceil(T.inc[0] / 2) }];
     m.stelle = [{ tipo: 'bombe', max: Math.ceil(T.inc[0] * 1.3) }, { tipo: 'integro' }];
-  } else if (g.tipo === 'sbarco') {
-    // (regole 72) lo sbarco anfibio: N mezzi verso la spiaggia della base nemica (sim/sbarco.js), Zero a ondate che li mitragliano
-    m.attacco = true; m.scenario = 1; m.sbarco = g.sbarco; m.ondate = T.ondate.slice(0, 2); m.primaOndata = 55;
-    m.obiettivi = [{ tipo: 'sbarco', n: g.sbarco - 1 }];
-    m.stelle = [{ tipo: 'tempo', s: 300 }, { tipo: 'integro' }];
   } else {   // 'attacco': i bersagli e le stelle li dà la specifica
-    m.attacco = true; m.scenario = g.scenario; m.ondate = g.zeri ? [Math.max(3, T.ondate[0] - (g.d >= 9 ? 3 : 0))] : []; m.primaOndata = 70;
+    m.attacco = true; m.scenario = g.scenario; m.ondate = g.zeri ? T.ondate.slice(0, 1) : []; m.primaOndata = 70;
     m.obiettivi = g.obiettivi; m.stelle = g.stelle;
   }
-  if (g.sommergibili) m.sommergibili = g.sommergibili;   // (regole 66)
   return m;
 }
 
 // ---- le missioni nuove (D2) ----
 const NUOVE = [
-  { id: 'northpatrol', capitolo: 1, operazione: 1, d: 1, tipo: 'caccia', sommergibili: 2, nome: 'NORTH PATROL', zona: { cx: -3000, cz: -5500, luogo: 'NORTH OF THE REEF' },
+  { id: 'northpatrol', capitolo: 1, operazione: 1, d: 1, tipo: 'caccia', nome: 'NORTH PATROL', zona: { cx: -3000, cz: -5500, luogo: 'NORTH OF THE REEF' },
     testo: 'A routine patrol far out on the northern edge of the atoll. Two pairs of Zeros are sniffing around: send them home.' },
   { id: 'strays', capitolo: 1, operazione: 1, d: 1, tipo: 'incursione', nome: 'STRAY BOMBERS', zona: { cx: -6500, cz: -1500, luogo: 'WEST OF SAND ISLAND' },
     testo: 'A handful of Nell bombers lost their way and are drifting over the western reef. They still carry their bombs.' },
-  { id: 'dusk', capitolo: 1, operazione: 1, d: 2, tipo: 'caccia', sommergibili: 2, nome: 'DUSK PATROL', zona: { cx: -5500, cz: 1500, luogo: 'WEST REEF, AT DUSK' },
+  { id: 'dusk', capitolo: 1, operazione: 1, d: 2, tipo: 'caccia', nome: 'DUSK PATROL', zona: { cx: -5500, cz: 1500, luogo: 'WEST REEF, AT DUSK' },
     testo: 'Last patrol of the day. The light is going and so are the Zeros: five of them, in two groups.' },
   { id: 'relief', capitolo: 2, operazione: 2, d: 3, tipo: 'scorta', nome: 'RELIEF FLIGHT', zona: { cx: -2500, cz: 2000, luogo: 'SOUTH OF SPIT ISLAND' },
     testo: 'Three B-17s are ferrying supplies to the atoll. Hunters are already on their track: keep the bombers alive.' },
@@ -299,30 +292,21 @@ const FINALI = {
   8: finale(8, { nome: 'STORM OF STEEL', d: 11, tipo: 'misto',
     asso: { nome: 'ACE SHIRO', tinta: '#ff9a3a', sfida: 'Wingmen, hold off. White wing flies alone today.', perso: 'Shiro falls. The storm goes on without him.', frase: 'Shiro, orange wing. Count your bullets, American; I count my kills.' },
     testo: 'Everything at once: four waves of Zeros and the biggest bomber stream they can launch. Hold the line.',
-    ondate: [5, 6, 5, 4], eventi: [{ a: 50, tipo: 'incursione', lontano: 1200, bombardieri: 14, scorta: 10 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 8 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
+    ondate: [5, 6, 5, 4], eventi: [{ a: 50, tipo: 'incursione', bombardieri: 14, scorta: 10 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 8 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
   9: finale(9, { nome: 'ACE RYU AND THE BLACK TAILS', d: 11, asso: { nome: 'ACE RYU', tinta: '#2a2a33', sfida: 'Black Tails, stand back. This duel belongs to Ryu.', perso: 'Ryu is down. The Black Tails fly on.', frase: 'Ryu of the Black Tails. Your Midway ends here, Red Leader.' },
     testo: 'The black-tailed squadron comes in with a raid right behind it. Ryu leads them: break the squadron, then the bombers.',
     ondate: [5, 5, 5], eventi: [{ a: 90, tipo: 'incursione', bombardieri: 12, scorta: 8 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 6 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
   10: finale(10, { nome: 'MIDWAY, ONCE MORE', d: 12, asso: { nome: 'ADMIRAL\'S WINGMAN', tinta: '#b469e0', sfida: 'Fall back, all of you. The Admiral\'s wingman fights alone.', perso: 'The wingman is gone. Tell the admiral...', frase: 'Admiral\'s wingman. We turn Midway to ash today, or we do not turn back at all.' },
     testo: 'The last operation: the admiral\'s wingman leads the final assault. Four waves of Zeros and two bomber streams. Nothing is left after this.',
-    ondate: [4, 3, 3], eventi: [{ a: 40, tipo: 'incursione', lontano: 0, bombardieri: 8, scorta: 5 }, { a: 110, tipo: 'incursione', lontano: 0, bombardieri: 6, scorta: 4 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 5 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
+    ondate: [6, 6, 5, 5], eventi: [{ a: 40, tipo: 'incursione', bombardieri: 14, scorta: 10 }, { a: 180, tipo: 'incursione', bombardieri: 12, scorta: 8 }], obiettivi: [{ tipo: 'zeri' }, { tipo: 'bombardieri', n: 10 }], stelle: [{ tipo: 'bombe', max: 14 }, { tipo: 'integro' }] }),
 };
 
 // ---- (42) le missioni di difesa della flotta: otto slot generati qui sopra diventano difesa della portaerei amica ----
 // Si generano prima come gli altri (così nomi e zone di tutte le altre missioni non si spostano) e poi si rifanno con lo
 // stesso id, la stessa difficoltà e lo stesso livello. F = solo aerosiluranti, D = bombardieri in formazione e aerosiluranti.
-const CONVERSIONI = { 3: { 3: 'F' }, 4: { 5: 'S', 7: 'D' }, 5: { 6: 'F' }, 6: { 0: 'F' }, 7: { 0: 'D' }, 8: { 8: 'F' }, 9: { 5: 'D' }, 10: { 3: 'D' } };
+const CONVERSIONI = { 3: { 3: 'F' }, 4: { 7: 'D' }, 5: { 6: 'F' }, 6: { 0: 'F' }, 7: { 0: 'D' }, 8: { 8: 'F' }, 9: { 5: 'D' }, 10: { 3: 'D' } };
 const NOMI_FLOTTA = { F: ['TORPEDO ALLEY', 'LOW AND FAST', 'WAVE SKIMMERS', 'FLAT TOP DEFENSE'], D: ['SHIELD THE FLATTOP', 'FLEET DEFENSE', 'STEEL UMBRELLA', 'CARRIER SHIELD'] };
 const _nf = { F: 0, D: 0 };
-// (regole 72) lo sbarco anfibio: stesso modo, uno slot si rifà come sbarco con lo stesso id, la stessa difficoltà e livello
-const NOMI_SBARCO = ['BEACHHEAD', 'LANDING CRAFT'];
-let _ns = 0;
-function convertiInSbarco(m) {
-  const d = m.difficolta;
-  return generaMissione({ id: m.id, nome: NOMI_SBARCO[_ns++ % NOMI_SBARCO.length], d, livello: m.livello, tipo: 'sbarco', sbarco: d >= 7 ? 8 : 7,
-    zona: { cx: 4670, cz: -1480, luogo: 'EAST ISLAND, THE BEACH' },
-    testo: 'The Marines go ashore at dawn. Their landing craft are running for the beach under the coast guns, and Zeros will try to strafe them: silence the batteries, shoot down the Zeros, and get at least six craft onto the sand. The cruiser and destroyers are shelling the shore and laying smoke.' });
-}
 function convertiInFlotta(m, c) {
   const d = m.difficolta, T = DIFFICOLTA[d];
   const testo = c === 'F'
@@ -336,7 +320,7 @@ function convertiInFlotta(m, c) {
 // mentre gli Zero attaccano; va intercettata prima che sganci. Nelle caccia dalla difficoltà 3 in su ----
 function aggiungiAlti(m) {
   const n = Math.min(9, 3 + Math.floor(m.difficolta / 2));
-  m.eventi = [...m.eventi, { a: 45, tipo: 'incursione', lontano: 3600, bombardieri: n, scorta: 0, quota: 1500, serrata: 0.55 }];
+  m.eventi = [...m.eventi, { a: 45, tipo: 'incursione', bombardieri: n, scorta: 0, quota: 1500, serrata: 0.55 }];
   m.obiettivi = [...m.obiettivi, { tipo: 'bombardieri', n: Math.ceil(n * 0.7) }];
   m.stelle = [{ tipo: 'bombe', max: 4 }, m.stelle[1]];
   m.testo += ` A tight formation of ${n} bombers is climbing to 1500 m behind them: stop it before it reaches the runways.`;
@@ -346,24 +330,7 @@ function aggiungiAlti(m) {
 // ---- il montaggio ----
 const TUTTE = [...A_MANO, ...NUOVE];
 const GEN = [];
-// (16/12) gli assi di metà campagna (operazioni IV-VII): in una missione di caccia o mista per operazione, l'ultima ondata ha un asso
-// con nome e livrea propria (come i finali: scudo e salute doppi, sfida alla radio, la scorta si allontana). Nomi e colori inventati.
-const ASSI_MEZZO = {
-  4: { nome: 'ACE TAKEDA', tinta: '#3fb58a', sfida: 'Jade wing takes the Americans. Hold the circle, Takeda flies this one.', perso: 'Takeda is hit... the jade wing goes down.', frase: 'Takeda, jade wing. They call me the Heron. Let us see you try.' },
-  5: { nome: 'ACE SORA', tinta: '#e6e6f0', sfida: 'Silver wing speaking. Keep clear, brothers, I want him alone.', perso: 'Sora falling. Tell the carrier... silver wing is out.', frase: 'This is Sora, silver wing. I do not miss twice.' },
-  6: { nome: 'ACE MORI', tinta: '#9c5a2e', sfida: 'Bronze wing on him. All Zeros, break off and watch.', perso: 'Mori is down. The bronze wing is finished.', frase: 'Mori, bronze wing. Forty victories over the China coast. Come closer.' },
-  7: { nome: 'ACE HAYATE', tinta: '#2ec4c4', sfida: 'Hayate here. Let the young ones stay out of this fight.', perso: 'Hayate... the wind has dropped.', frase: 'Hayate, the storm wing. Last flight before the carrier group: make it count.' },
-};
-const jAsso = k => { let r = -1; PIANI[k].split('').forEach((l, j) => { if ((l === 'c' || l === 'm') && !(CONVERSIONI[k] && CONVERSIONI[k][j])) r = j; }); return r; };
-for (let k = 3; k <= 10; k++) PIANI[k].split('').forEach((l, j) => {
-  const m = generaSlot(k, j, l), c = CONVERSIONI[k] && CONVERSIONI[k][j];
-  const r = c ? (c === 'S' ? convertiInSbarco(m) : convertiInFlotta(m, c)) : (l === 'c' && m.difficolta >= 3 ? aggiungiAlti(m) : m);
-  if (ASSI_MEZZO[k] && j === jAsso(k) && r.ondate && r.ondate.length) {
-    r.asso = ASSI_MEZZO[k];
-    r.testo += ` ${r.asso.nome} flies with them, ${r.asso.nome === 'ACE SORA' ? 'silver' : r.asso.nome === 'ACE TAKEDA' ? 'jade' : r.asso.nome === 'ACE MORI' ? 'bronze' : 'teal'} markings: he will challenge you on the radio.`;
-  }
-  GEN.push(r);
-});
+for (let k = 3; k <= 10; k++) PIANI[k].split('').forEach((l, j) => { const m = generaSlot(k, j, l), c = CONVERSIONI[k] && CONVERSIONI[k][j]; GEN.push(c ? convertiInFlotta(m, c) : (l === 'c' && m.difficolta >= 3 ? aggiungiAlti(m) : m)); });
 // le zone dei finali non d'attacco: quelle che restano nella lista
 for (const k of [3, 5, 8, 9, 10]) { const [cx, cz] = ZONE_GENERATE[_zona++]; FINALI[k].zona = { cx, cz, luogo: nomeLuogo(cx, cz) }; }
 for (const k of [4, 6, 7]) { const z = zonaAttacco(k === 4 ? 'N' : 'T'); const F = FINALI[k]; F.zona = z.zona; }
@@ -400,13 +367,11 @@ const CIELO_A_MANO = {
 };
 const CIELO_SLOT = [null, { ora: 7.3, livello: 0, foschia: 2.6 }, { ora: 5.9, livello: 1 }, null, { ora: 11, livello: 2 },
   { ora: 18.1, livello: 0 }, { ora: 22, livello: 0 }, { ora: 14.5, livello: 3 }, { ora: 22.5, livello: 3 }, null];
-// (16/12, tempeste) nelle operazioni pari anche il posto 3 è un temporale del mattino, con le celle di turbolenza (regole 62)
-const CIELO_TEMPESTA = { ora: 9.5, livello: 3 };
 const CIELO_FINALE = k => (k % 2 ? { ora: 18.2, livello: 1 } : { ora: 23, livello: 0 });
 export const MISSIONI_DATI = ORDINE.map((id, i) => {
   const m = PER_ID[id];
   m.capitolo = m.operazione = Math.floor(i / 10) + 1;   // il capitolo della mappa è l'operazione
-  if (i >= 20 && !m.cielo) { const k = Math.floor(i / 10) + 1, c = i % 10 === 9 ? CIELO_FINALE(k) : i % 10 === 3 && k % 2 === 0 ? CIELO_TEMPESTA : CIELO_SLOT[i % 10]; if (c) m.cielo = c; }
+  if (i >= 20 && !m.cielo) { const c = i % 10 === 9 ? CIELO_FINALE(Math.floor(i / 10) + 1) : CIELO_SLOT[i % 10]; if (c) m.cielo = c; }
   else if (CIELO_A_MANO[id]) m.cielo = CIELO_A_MANO[id];
   if (i === 9) m.finale = true;   // 'twofronts' chiude l'operazione I
   if (i === 19) m.finale = true;  // 'ironwall' la II
