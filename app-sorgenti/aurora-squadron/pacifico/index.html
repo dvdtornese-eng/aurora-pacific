@@ -272,10 +272,8 @@
       <button type="button" id="g-bacheca" class="g-medaglie" aria-pressed="false">MEDALS</button>
       <button type="button" id="g-chiudi" class="chiudi" aria-label="Close"></button>
     </header>
-    <div class="g-posto" id="garage-posto">
-      <!-- (18/12, Davide: «come il garage di Need for Speed») i tasti del carico sotto l'aereo: pulito, solo razzi, solo bombe, tutte e due (menu.js, disegnaTasti) -->
-      <div class="g-carichi" id="g-carichi" role="group" aria-label="Load the plane" hidden></div>
-    </div>
+    <!-- (18/12, Davide: «l'hangar è una scena 3D») il posto libero è la sala 3D vera (scena.js, hangar3d.js): qui sopra non c'è niente, si vede l'hangar con l'aereo -->
+    <div class="g-posto" id="garage-posto"></div>
     <div class="g-pannello">
       <div id="g-prova"></div>
       <div class="g-scelta">
@@ -285,6 +283,9 @@
       </div>
       <div class="g-pallini" id="g-pallini" aria-hidden="true"></div>
       <p class="g-stato" id="g-stato"></p>
+      <!-- la vernice (livrea) e, dove la partita lo prevede, il carico: si cambiano qui e l'aereo li mostra subito nella sala (menu.js, disegnaLivree, disegnaTasti) -->
+      <div class="g-livree" id="g-livree" role="group" aria-label="Paint"></div>
+      <div class="g-carichi" id="g-carichi" role="group" aria-label="Load the plane" hidden></div>
       <p class="g-testo" id="g-testo"></p>
       <dl class="dati grande" id="g-dati"></dl>
       <!-- (16/12, regole 35) il carico del prossimo volo: armi, nastro, pilota. LOADOUT apre il foglio per cambiarlo (menu.js) -->

@@ -135,7 +135,7 @@ const menu = creaMenu({
   pronto: () => pronto,
   // (6/12) scelto un aereo nell'hangar: la vetrina del menu lo mostra subito, e al via è già carico. In pausa il volo
   // c'è ancora: l'aereo in vista resta quello del volo (la scelta vale per il prossimo)
-  aereo: id => { if (scena) scena.cambiaAereo(modo === 'pausa' && partita?.aereo ? partita.aereo : id); },
+  aereo: (id, verso) => { if (scena) scena.cambiaAereo(modo === 'pausa' && partita?.aereo ? partita.aereo : id, verso); },
   // (6/12) l'hangar a tutto schermo si apre o si chiude: l'aereo va nel suo posto libero (posaVetrina)
   vetrina: () => posaVetrina(),
   // (16/12) un dito che trascina l'aereo nell'hangar lo fa girare sul piatto
@@ -805,8 +805,9 @@ function misura() {
 // piccolo (non dovrebbe succedere) l'aereo resta nel mezzo dello schermo
 const posto = $('posto'), postoGarage = $('garage-posto'), anelloHangar = $('garage');
 function posaVetrina() {
-  if (modo === 'volo') { scena.vetrina(null); scena.vetrinaGiro(false); return; }
+  if (modo === 'volo') { scena.hangar(false); scena.vetrina(null); scena.vetrinaGiro(false); return; }
   ridisegna = 2;
+  scena.hangar(menu.garage());   // (18/12) l'hangar aperto è una scena 3D a parte (grafica/hangar3d.js), non l'aereo sul mare
   scena.vetrinaGiro(menu.garage() && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   // (6/12) con l'hangar aperto (menu.js) l'aereo va nel posto libero dell'hangar, grande, come in un garage
   const W = window.innerWidth, H = window.innerHeight, v = (menu.garage() ? postoGarage : posto).getBoundingClientRect();
@@ -2149,6 +2150,7 @@ avviaSincro();
 window.__volo = { consigli,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
+  scena: () => scena,   // (18/12) per le prove dell'hangar 3D (hangarDentro, hangarScena)
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)
   impostaVisuale: v => impostaVisuale(v),
   frecciaUltima: () => strumenti.frecciaUltima(),   // dove e con che scritte si è disegnata l'ultima freccia di bordo (le prove)

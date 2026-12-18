@@ -1612,5 +1612,29 @@ try {
   ok('riprese dal ponte: l\'opzione e la sua spiegazione hanno la riga nelle sei lingue', manca.length === 0, manca.join(' '));
 } catch (e) { ok('blocco 54: riprese dal ponte' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 55. L'HANGAR È UNA SCENA 3D VERA (18/12, Davide: «l'hangar non è un menu di Windows, l'hangar è un hangar 3D: switchi partita, entri in una scena 3D in cui c'è
+//     l'hangar con l'aereo che cambia quando lo cambi e fai personalizzare l'aereo; ti ho già detto che nel dogfight non ci sono razzi, non ci sono bombe»). Era la vetrina:
+//     l'aereo in volo sul mare con un foglio 2D sopra. Ora: scena a parte (grafica/hangar3d.js) con l'edificio Meshy, l'aereo a terra col carrello giù, la vernice scelta
+//     lì, nessun tasto del carico quando la partita non lo prevede (famigliaOra() nullo). La regola è scritta in DECISIONI-DAVIDE.md; la prova nel browser è prova-hangar3d-browser.mjs.
+try {
+  const dec = leggi('DECISIONI-DAVIDE.md'), h3 = leggi('src/grafica/hangar3d.js'), scena = leggi('src/scena.js'), main = leggi('src/main.js'), menu = leggi('src/menu.js'), idx = leggi('index.html');
+  const org = leggi('strumenti/origine-modelli.json'), sch = leggi('src/grafica/schermo.js'), car = leggi('src/grafica/carrello.js');
+  const regola = dec.split('## Hangar = scena 3D vera')[1]?.split('\n## ')[0] || '';
+  ok('hangar 3D: la regola di Davide è scritta in DECISIONI-DAVIDE.md (scena 3D vera, aereo che cambia, vernice lì, carichi mai nel Dogfight)', /scena 3D/.test(regola) && /edificio-hangar/.test(regola) && /Dogfight/.test(regola) && /livrea|PAINT/.test(regola));
+  ok('hangar 3D: l\'edificio è il Meshy edificio-hangar (dichiarato in origine-modelli.json), preso con ogniModello: niente edificio fatto in codice', /"edificio-hangar"/.test(org) && /ogniModello\(/.test(h3) && /nome !== 'hangar'/.test(h3) && !/BoxGeometry|ExtrudeGeometry|LatheGeometry/.test(h3));
+  ok('hangar 3D: scena a parte con pavimento, pedana, ombra e luci proprie; il mondo non si disegna mentre l\'hangar è aperto', /new THREE\.Scene\(\)/.test(h3) && /const pavimento = new THREE\.Mesh/.test(h3) && /SpotLight/.test(h3) && /if \(hangar\.on\) \{ disegnaHangar\(s, dt, tempo\); return; \}/.test(scena) && /cambiaScena\(nuova\)/.test(sch));
+  ok('hangar 3D: l\'hangar si accende e si spegne con il garage del menu (main.js posaVetrina → scena.hangar), e si spegne in volo', /scena\.hangar\(menu\.garage\(\)\)/.test(main) && /scena\.hangar\(false\)/.test(main));
+  ok('hangar 3D: cambiando aereo il vecchio esce da un lato e il nuovo entra dall\'altro (hangarEsce / hangarEntra / hangarMonta, il verso viene dalle frecce)', /function hangarEsce\(/.test(scena) && /function hangarEntra\(/.test(scena) && /function hangarMonta\(/.test(scena) && /aereo\(a\.id, verso\)/.test(menu) && /scena\.cambiaAereo\([^)]*verso\)/.test(main));
+  ok('hangar 3D: l\'aereo sta a terra col carrello già giù (sH.subito: niente ruote che escono mentre entra) e nell\'assetto della simulazione (posaParcheggiato usa ASSETTO e RUOTE_GEO)', /subito: true/.test(scena) && /s\.subito/.test(car) && /ASSETTO\[id\]/.test(h3) && /RUOTE_GEO\[id\]/.test(h3));
+  ok('hangar 3D: la vernice (PAINT) si sceglie nell\'hangar con campioni di colore (disegnaLivree) e cambia subito l\'aereo (livrea → scena.impostaLivrea)', /function disegnaLivree\(/.test(menu) && /disegnaLivree\(\);/.test(menu) && /id="g-livree"/.test(idx) && /livrea\(b\.dataset\.id\)/.test(menu));
+  ok('hangar 3D: il posto libero #garage-posto è vuoto (la sala 3D si vede, niente tasti o righello sopra); i tasti del carico stanno nella piastra', /<div class="g-posto" id="garage-posto"><\/div>/.test(idx) && /id="g-carichi"/.test(idx) && idx.indexOf('id="g-carichi"') > idx.indexOf('class="g-pannello"'));
+  // il comportamento: ogni aereo del gioco sta a terra dentro l'hangar (ruote sul pavimento) e la sala si scala sull'aereo (un C-47 non sta nel capannone di un caccia)
+  const THREE = await import('three'), H = await import(path.join(PAC, 'src/grafica/hangar3d.js')), D = await import(path.join(PAC, 'src/sim/aerei-dati.js'));
+  const p = new THREE.Vector3(), q = new THREE.Quaternion(), ids = Object.keys(D.AEREI);
+  const brutti = ids.filter(id => { try { H.posaParcheggiato(id, Math.PI, 0, 0, p, q); return !(isFinite(p.y) && p.y > -2 && p.y < 6 && Math.abs(q.length() - 1) < 1e-6); } catch { return true; } });
+  ok('hangar 3D: ogni aereo del gioco (' + ids.length + ') ha una posa a terra valida (centro tra −2 e 6 m dal pavimento, quaternione unitario)', brutti.length === 0 && ids.length >= 14, brutti.join(' '));
+  ok('hangar 3D: la sala cresce con l\'aereo (scalaPer: un bombardiere da 29 m sta in un capannone più grande di quello di un caccia da 11 m) e mai sotto il minimo', H.scalaPer(29) >= 2 && H.scalaPer(29) > H.scalaPer(11) && H.scalaPer(5) >= H.HANGAR.scalaMin);
+} catch (e) { ok('blocco 55: hangar 3D' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

@@ -5,7 +5,7 @@ Una pagina: com'è fatto il gioco, chi possiede cosa, come si controlla. Il dett
 ## Strati (dall'interno all'esterno)
 1. **Simulazione** `src/sim/`: deterministica, senza three.js, senza `Math.random`/`Date.now`. Volo, nemici, armi, navi, missioni, mondo. Se una regola cambia, cambia `VERSIONE_REGOLE` (`src/registro.js`).
 2. **Dati di gioco** `src/aerei/` (una scheda per aereo), `src/sim/*-dati.js`.
-3. **Disegno** `src/grafica/`, `scena.js`, `nemici3d.js`, `modelli/`: trasforma lo stato della simulazione in immagini (three.js). Non decide mai regole di gioco.
+3. **Disegno** `src/grafica/`, `scena.js`, `nemici3d.js`, `modelli/`: trasforma lo stato della simulazione in immagini (three.js). Non decide mai regole di gioco. L'hangar del menu è una scena 3D a parte (`grafica/hangar3d.js`, usata da `scena.js`).
 4. **Effetti e animazioni** `src/grafica/fx/`, `nastri`, `effetti`, kill cam, trailer (`src/apertura/`).
 5. **Audio** `src/audio/`, `src/musica/`, `suoni.js`, radio: legge eventi della simulazione, non li cambia.
 6. **Interfaccia e campagna** `menu.js`, `hangar.js`, `hud.js`, `carriera.js`, `lingua/`, `sincro.js` (parla col server solo via `/api/…`).

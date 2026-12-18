@@ -3,7 +3,7 @@
 Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playwright), `foto-*` (foto per Davide), `controlla-*` (nella build), `prepara-*`/`tara-*`/altri (catena modelli, tarature: da usare a mano). Se uno script non ti serve, non aprirlo.
 
 
-## prova (83)
+## prova (84)
 
 - `prova-affondamento-browser.mjs` — Prova nel browser dell'affondamento (16/12): si affonda una nave a forza e si fotografano i secondi dopo.
 - `prova-aggancio.mjs` — Prova dell'aggancio del tempo al battito dello schermo (src/aggancio.js), senza browser:
@@ -47,6 +47,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-gregari-browser.mjs` — Prova nel browser dei gregari (B2 del piano master, regole 28): il pulsante degli ordini, la radio e le foto.
 - `prova-gregari.mjs` — Prova dei gregari (B2, regole 28), senza browser: `node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-
 - `prova-hangar-browser.mjs` — Prova nel browser dell'hangar (regole 35): il foglio LOADOUT (armi, nastro, pilota) dall'hangar e dal briefing
+- `prova-hangar3d-browser.mjs` — Prova nel browser dell'HANGAR 3D (18/12): scena 3D accesa con l'edificio Meshy e l'aereo, quadro non nero, FLY in vista, nel Dogfight nessun tasto del carico, vernice, cambio d'aereo, volo dopo.
 - `prova-hangar.mjs` — Prova dell'hangar (regole 35), senza browser:
 - `prova-inquadrature.mjs` — Aurora Pacific — il controllo delle inquadrature del trailer d'apertura (10/12, giro 5). Davide (analisi del t
 - `prova-inquadrature-trailer.mjs` — Vulcano — trailer: mani e dita dei piloti ferme (creaPilota con scheletro finto, controprova senza `fermo`) e spari (colpi per inquadratura, mira allo Zero, colpi a segno sul suo corpo, «cannoni» fuori dalla cabina, Zero nel quadro su 5 schermi, bossoli e traccianti nel disegno) (18/12, blocco 30 di prova-regressioni). `node strumenti/prova-inquadrature-trailer.mjs --verbose`. Foto del trailer: `foto-trailer-browser.mjs` (`LAMPO=1` forza il lampo di bocca, che dura 70 ms e al passo di 1/12 s non si vedrebbe)

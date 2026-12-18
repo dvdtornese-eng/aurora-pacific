@@ -2,6 +2,12 @@
 
 `CLAUDE.md` tiene solo le regole in breve (e deve restare sotto 4 KB: lo controlla la build). Qui stanno i dettagli che non ci entrano. Le richieste di Davide per area (17/12) sono nei «Compiti» di ogni agente in `.claude/agents/`; come si prova su ogni dispositivo è in `.claude/REGOLE-AGENTI.md`.
 
+## Hangar = scena 3D vera (18/12, regola di Davide, da non dimenticare)
+- Davide: «l'hangar non è un menu di Windows, è un hangar 3D: switchi partita, entri in una scena 3D in cui c'è l'hangar con l'aereo che cambia quando lo cambi, e lì personalizzi l'aereo». Quindi: edificio (il Meshy `edificio-hangar.glb`), pavimento, luci e l'aereo scelto al centro, sempre dentro la scena 3D (`src/grafica/hangar3d.js`, usata da `scena.js` quando l'hangar è aperto). MAI un foglio o un menu 2D con l'aereo su cielo e mare.
+- Cambiando aereo (frecce, tasti, tocco di lato) l'aereo di prima esce e quello nuovo entra nella stessa scena. La livrea (PAINT) si sceglie lì e si vede subito sull'aereo.
+- Carichi: gli aerei partono SEMPRE senza equipaggiamento. Razzi e bombe sono un'eccezione: solo in alcune missioni della campagna (quelle d'attacco, decise dalla campagna) e in OPEN BATTLE. Nel Dogfight e nelle missioni d'aria nessun carico, nessun tasto del carico nell'hangar (`famigliaOra()` nullo).
+- Controllo nella build: `strumenti/prova-regressioni.mjs` (blocco «hangar 3D») e `strumenti/prova-hangar3d-browser.mjs`: l'hangar usa il Meshy dell'edificio, la scena è separata dal mondo, i tasti del carico non compaiono nel Dogfight.
+
 ## Mondo 3D (17/12, regole 110)
 - Portaerei americana = scafo anni '40 specchiato (niente supercarrier moderni, mai F-35).
 - Erba max 1,3 m × 2 m e solo a terra, mai su navi o in mare (`senzaNave`).
