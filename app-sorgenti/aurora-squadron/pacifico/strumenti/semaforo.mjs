@@ -117,11 +117,12 @@ function luce() {
 // È il file SEMAFORO-LUCCHETTO.json su main: chi lo prende fa un commit (piccolo, che non fa partire la pubblicazione) e git rifiuta
 // il secondo che prova nello stesso momento (main si è mosso). Non servono tag né rami in più (il proxy del cloud li rifiuta).
 const FLOCK = FLOCK_REL;
-function lettura() {                                                           // { chi, t, scopo } oppure null se libero
+function leggiTutto() {                                                        // { chi?, t?, scopo?, coda: [{chi, t}] }
   if (prova(['fetch', '-q', REMOTO, 'main']) === null) throw new Error('semaforo: non riesco a leggere main (rete?)');
-  const j = JSON.parse(prova(['show', `FETCH_HEAD:${FLOCK}`]) || '{}');
-  return j.chi ? j : null;
+  let j = {}; try { j = JSON.parse(prova(['show', `FETCH_HEAD:${FLOCK}`]) || '{}'); } catch { /* file rovinato: come libero */ }
+  return { ...j, coda: Array.isArray(j.coda) ? j.coda : [] };
 }
+const lettura = () => { const j = leggiTutto(); return j.chi ? j : null; };    // { chi, t, scopo, coda } oppure null se libero
 const scaduto = l => Date.now() - l.t > conf().scadenza_minuti * 60000;
 function scrivi(contenuto, messaggio) {                                        // un commit solo sul file del lucchetto, sopra main, spinto su main
   const idx = path.join(REPO, '.git', 'semaforo-indice');
@@ -136,26 +137,41 @@ function scrivi(contenuto, messaggio) {                                        /
     catch (e) { const t = String(e.stderr || ''); if (/rejected|non-fast-forward|fetch first|stale/i.test(t)) return false; throw new Error('semaforo: il push su main è stato rifiutato: ' + t.trim().split('\n').slice(-2).join(' ')); }
   } finally { fs.rmSync(idx, { force: true }); }
 }
+// La coda (18/12): chi aspetta si mette in `coda` e il lucchetto libero lo prende SOLO il primo (prima passava a chi sondava per primo: uno
+// è rimasto fuori per 25 minuti). Le voci scadono dopo `scadenza_minuti`. Funzione pura: { mossa: 'gia'|'prendi'|'accoda'|'attendi', coda }.
+export function prossimaMossa(stato, chi, ora, scadMin) {
+  const coda = (stato.coda || []).filter(e => ora - e.t < scadMin * 60000);
+  const libero = !stato.chi || ora - stato.t > scadMin * 60000;
+  const inCoda = coda.some(e => e.chi === chi);
+  if (stato.chi === chi) return { mossa: 'gia', coda };
+  if (libero && (coda.length === 0 || coda[0].chi === chi)) return { mossa: 'prendi', coda: coda.filter(e => e.chi !== chi) };
+  return { mossa: inCoda ? 'attendi' : 'accoda', coda };
+}
 async function prendi() {
-  const chi = chiSono(), fine = Date.now() + (+arg('--attendi', 0)) * 1000;
+  const chi = chiSono(), fine = Date.now() + (+arg('--attendi', 0)) * 1000, scad = conf().scadenza_minuti;
   for (let giro = 0; ; giro++) {
-    const l = lettura();
-    if (l && l.chi === chi) { console.log(`ok  il lucchetto era già tuo (${chi})`); return 0; }
-    if (!l || scaduto(l)) {
-      if (l) console.log(`lucchetto di ${l.chi} scaduto (oltre ${conf().scadenza_minuti} min): lo prendo io`);
-      if (scrivi(JSON.stringify({ chi, t: Date.now(), scopo: arg('--scopo', '') }, null, 1) + '\n', `Semaforo: lucchetto a ${chi}`)) { console.log(`ok  lucchetto preso da ${chi}: prepara, prova e pubblica su main; poi \`rilascia\``); return 0; }
+    const st = leggiTutto(), m = prossimaMossa(st, chi, Date.now(), scad);
+    if (m.mossa === 'gia') { console.log(`ok  il lucchetto era già tuo (${chi})`); return 0; }
+    if (m.mossa === 'prendi') {
+      if (st.chi) console.log(`lucchetto di ${st.chi} scaduto (oltre ${scad} min): lo prendo io`);
+      if (scrivi(JSON.stringify({ chi, t: Date.now(), scopo: arg('--scopo', ''), coda: m.coda }, null, 1) + '\n', `Semaforo: lucchetto a ${chi}`)) { console.log(`ok  lucchetto preso da ${chi}: prepara, prova e pubblica su main; poi \`rilascia\``); return 0; }
       if (giro > 20) { console.log('NO  troppi tentativi: main si muove di continuo, riprova'); return 2; }
       continue;                                                                // main si è mosso: si rilegge
     }
-    if (Date.now() >= fine) { console.log(`NO  occupato: ${l.chi} (${l.scopo || 'senza scopo'}), da ${Math.round((Date.now() - l.t) / 60000)} min. Aspetta o riprova con --attendi 300`); return 2; }
-    await dormi(15000);
+    if (m.mossa === 'accoda') {                                                // mi metto in fila (un commit sul solo file del lucchetto)
+      const nuovo = { ...(st.chi ? { chi: st.chi, t: st.t, scopo: st.scopo } : {}), coda: [...m.coda, { chi, t: Date.now() }] };
+      if (scrivi(JSON.stringify(nuovo, null, 1) + '\n', `Semaforo: ${chi} in coda`)) console.log(`in coda: ${chi} (posto ${nuovo.coda.length})`);
+      continue;
+    }
+    if (Date.now() >= fine) { const o = st.chi ? `occupato: ${st.chi} (${st.scopo || 'senza scopo'}), da ${Math.round((Date.now() - st.t) / 60000)} min` : `libero ma prima di te c'è ${m.coda[0].chi}`; console.log(`NO  ${o}; sei ${m.coda.findIndex(e => e.chi === chi) + 1}° in coda. Riprova con --attendi 540: il tuo posto resta`); return 2; }
+    await dormi(+process.env.SEMAFORO_ATTESA_MS || 10000);
   }
 }
 function rilascia() {
   const l = lettura();
   if (!l) { console.log('ok  il lucchetto era libero'); return 0; }
   if (l.chi !== chiSono() && !(process.argv.includes('--forza') && scaduto(l))) { console.log(`NO  il lucchetto è di ${l.chi}, non tuo (--forza solo se scaduto)`); return 1; }
-  for (let i = 0; i < 20; i++) { if (scrivi('{}\n', `Semaforo: lucchetto rilasciato da ${chiSono()}`)) { console.log('ok  lucchetto rilasciato'); return 0; } lettura(); }
+  for (let i = 0; i < 20; i++) { if (scrivi(JSON.stringify({ coda: leggiTutto().coda }, null, 1) + '\n', `Semaforo: lucchetto rilasciato da ${chiSono()}`)) { console.log('ok  lucchetto rilasciato'); return 0; } lettura(); }
   console.log('NO  non sono riuscito a rilasciarlo: riprova'); return 1;
 }
 
@@ -198,6 +214,13 @@ function provaMe() {
     t('pubblica.yml: il cancello può leggere i run (GH_TOKEN, actions: read)', /GH_TOKEN: \$\{\{ github\.token \}\}/.test(pub) && /actions: read/.test(pub)); }
   { const ag = fs.readFileSync(path.join(REPO, '.claude/agents/semaforo.md'), 'utf8'), dt = fs.readFileSync(path.join(PAC, 'SEMAFORO-REGOLE.md'), 'utf8');
     t('regole: i controlli nuovi su dispositivi passano prima da WebKit in CI (agente, regole comuni, dettaglio)', /WebKit in CI/.test(ag) && /WebKit: <sha>/.test(fs.readFileSync(path.join(REPO, '.claude/REGOLE-AGENTI.md'), 'utf8')) && /prima WebKit in CI/.test(dt)); }
+  { const tt = (n, st, chi) => prossimaMossa(st, chi, 1e9, 45).mossa, ora = 1e9, K = { chi: 'A', t: ora - 60000, scopo: 'x' };
+    t('coda: occupato e non in coda → mi accodo', prossimaMossa({ ...K, coda: [] }, 'B', ora, 45).mossa === 'accoda');
+    t('coda: già in coda e occupato → attendo', prossimaMossa({ ...K, coda: [{ chi: 'B', t: ora }] }, 'B', ora, 45).mossa === 'attendi');
+    t('coda: libero con altri in fila → solo il primo prende', prossimaMossa({ coda: [{ chi: 'B', t: ora - 1000 }, { chi: 'C', t: ora }] }, 'C', ora, 45).mossa === 'attendi' && prossimaMossa({ coda: [{ chi: 'B', t: ora - 1000 }, { chi: 'C', t: ora }] }, 'B', ora, 45).mossa === 'prendi');
+    t('coda: libero e coda vuota → prendo', prossimaMossa({ coda: [] }, 'B', ora, 45).mossa === 'prendi');
+    t('coda: il primo in fila scaduto non blocca gli altri', prossimaMossa({ coda: [{ chi: 'B', t: ora - 46 * 60000 }, { chi: 'C', t: ora }] }, 'C', ora, 45).mossa === 'prendi');
+    t('coda: lucchetto scaduto → il primo in fila lo prende', prossimaMossa({ chi: 'A', t: ora - 46 * 60000, coda: [{ chi: 'B', t: ora }] }, 'B', ora, 45).mossa === 'prendi'); }
   const hook = fs.readFileSync(path.join(REPO, '.githooks/pre-push'), 'utf8');
   t('l\'hook lascia passare il push del solo lucchetto prima di chiederlo', /solo-lucchetto[^\n]*continue/.test(hook) && hook.indexOf('solo-lucchetto') < hook.indexOf('tieni'));
   return ko;
