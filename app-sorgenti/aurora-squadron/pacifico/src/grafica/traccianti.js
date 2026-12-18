@@ -30,24 +30,35 @@ export function geometriaScia() {
 // (5/12, Davide: «gli spari sono diventati un po' troppo arancioni… rendilo più giallino come prima») la coda era calda
 // (fino a 200,180,160): moltiplicata per un giallo pieno diventava ambra, arancione senza post-produzione. Ora la coda
 // sfuma solo in trasparenza e il colore resta quello del colpo dalla punta alla fine.
+// (16/12) contro il cielo chiaro il filo arancio sui bordi è un po' più saturo e scuro (alone caldo attorno al nucleo bianco): si legge anche di giorno.
 // (15/12, giro 3: «traccianti più luminosi, nucleo bianco e bordo arancio») In larghezza tre fasce: il nucleo bianco al
 // centro (40-60%), poi giallo chiaro, e un filo arancio chiaro sui bordi; le tinte dei colpi sono più bianche (vedi ARMI
 // in scena.js). Il nucleo bianco può brillare di più senza che il bagliore lo faccia arancio (vedi LUME_SCIA): l'arancio
 // resta un alone sottile ai lati, il colpo si legge giallo-bianco come prima
 export function textureScia() {
-  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 128;
+  // (17/12, «effetti slopy, voglio Call of Duty») il tracciante vero: testa incandescente (bianco puro) che sfuma in giallo e
+  // poi in arancio lungo la coda, e attorno un alone morbido di calore (curva gaussiana, non tre fasce nette) che lo fa
+  // leggere come luce e non come una riga disegnata. Una sola texture, una sola chiamata: l'alone è nell'alfa.
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256;
   const g = cv.getContext('2d');
-  const colore = g.createLinearGradient(0, 0, 32, 0);
-  for (const [t, c] of [[0, '255,176,92'], [0.24, '255,192,110'], [0.34, '255,232,160'], [0.42, '255,252,236'], [0.58, '255,252,236'], [0.66, '255,232,160'], [0.76, '255,192,110'], [1, '255,176,92']]) colore.addColorStop(t, `rgb(${c})`);
-  g.fillStyle = colore; g.fillRect(0, 0, 32, 128);
+  // colore in larghezza: nucleo bianco, giallo caldo, bordo arancio
+  const colore = g.createLinearGradient(0, 0, 64, 0);
+  for (const [t, c] of [[0, '255,120,30'], [0.18, '255,150,52'], [0.32, '255,206,110'], [0.42, '255,246,214'], [0.5, '255,255,250'], [0.58, '255,246,214'], [0.68, '255,206,110'], [0.82, '255,150,52'], [1, '255,120,30']]) colore.addColorStop(t, `rgb(${c})`);
+  g.fillStyle = colore; g.fillRect(0, 0, 64, 256);
+  // in lunghezza: la testa quasi bianca, la coda vira all'arancio (si sovrappone al colore senza toccare l'alfa)
+  g.globalCompositeOperation = 'source-atop';
+  const tinta = g.createLinearGradient(0, 0, 0, 256);
+  tinta.addColorStop(0, 'rgba(255,255,255,0.75)'); tinta.addColorStop(0.18, 'rgba(255,255,255,0.15)'); tinta.addColorStop(0.5, 'rgba(255,170,70,0.3)'); tinta.addColorStop(1, 'rgba(255,120,40,0.6)');
+  g.fillStyle = tinta; g.fillRect(0, 0, 64, 256);
+  // alfa: in lunghezza punta piena e coda che sfuma a curva; in larghezza un alone gaussiano
   g.globalCompositeOperation = 'destination-in';
-  const lungo = g.createLinearGradient(0, 0, 0, 128);
-  lungo.addColorStop(0, 'rgba(0,0,0,1)'); lungo.addColorStop(0.05, 'rgba(0,0,0,1)'); lungo.addColorStop(0.25, 'rgba(0,0,0,0.95)'); lungo.addColorStop(0.6, 'rgba(0,0,0,0.7)'); lungo.addColorStop(0.88, 'rgba(0,0,0,0.3)'); lungo.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = lungo; g.fillRect(0, 0, 32, 128);
-  const largo = g.createLinearGradient(0, 0, 32, 0);
-  largo.addColorStop(0, 'rgba(0,0,0,0)'); largo.addColorStop(0.2, 'rgba(0,0,0,0.65)'); largo.addColorStop(0.36, 'rgba(0,0,0,1)'); largo.addColorStop(0.64, 'rgba(0,0,0,1)'); largo.addColorStop(0.8, 'rgba(0,0,0,0.65)'); largo.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = largo; g.fillRect(0, 0, 32, 128);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const lungo = g.createLinearGradient(0, 0, 0, 256);
+  for (const [t, a] of [[0, 1], [0.05, 1], [0.14, 0.92], [0.3, 0.72], [0.5, 0.48], [0.72, 0.24], [0.9, 0.07], [1, 0]]) lungo.addColorStop(t, `rgba(0,0,0,${a})`);
+  g.fillStyle = lungo; g.fillRect(0, 0, 64, 256);
+  const largo = g.createLinearGradient(0, 0, 64, 0);
+  for (let i = 0; i <= 16; i++) { const t = i / 16, x = (t - 0.5) / 0.27, a = Math.exp(-x * x * 1.3); largo.addColorStop(t, `rgba(0,0,0,${i === 0 || i === 16 ? 0 : a.toFixed(3)})`); }
+  g.fillStyle = largo; g.fillRect(0, 0, 64, 256);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 
@@ -96,7 +107,7 @@ export function stendiScia(m, x, y, z, vx, vy, vz, cam, perPixel, pixel, minimo,
   verso.set(x - cam.x, y - cam.y, z - cam.z);
   L.crossVectors(A, verso); if (L.lengthSq() < 1e-6) L.set(1, 0, 0); L.normalize();
   faccia.crossVectors(L, A);   // la faccia della scia, verso la camera
-  const largo = Math.max(minimo, verso.length() * perPixel * pixel);
+  const largo = Math.max(minimo, verso.length() * perPixel * pixel) * 1.6;   // (17/12) la texture ha l'alone morbido: il nucleo resta quello di prima
   // la geometria ha la testa in −z: l'asse z della matrice va all'indietro lungo la traiettoria
   m.makeBasis(sx.copy(L).multiplyScalar(largo), faccia, sz.copy(A).multiplyScalar(-lungo));
   m.setPosition(x - A.x * lungo / 2, y - A.y * lungo / 2, z - A.z * lungo / 2);
