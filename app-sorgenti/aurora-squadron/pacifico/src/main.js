@@ -42,7 +42,7 @@ import { missioniDi, assegnaSquadra } from './carriera.js';
 import { cognome as cognomeCompagno, nomeCompleto as nomeCompagno } from './squadriglia.js';
 import { leggi as leggiCarriera, aereoScelto, trofeo, MEDAGLIA, GRADI, daOspite, avviaProva, finisciProva, inProva, giornoSfida, semeDelGiorno, modDelGiorno, MODI_SFIDA } from './carriera.js';
 import { avviaSincro, quandoSincro, statoSincro } from './sincro.js';
-import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv, SURV, cieloSurv } from './sim/missioni.js';
+import { MISSIONE, CAPITOLI, righeMissione, punteggioSurv, cieloSurv } from './sim/missioni.js';
 import { NOMI_ORDINE } from './sim/gregari.js';
 import { creaAggancio } from './aggancio.js';
 import { LEZIONE, lezioneDopo, segniScuola } from './sim/scuola.js';
@@ -221,8 +221,7 @@ function accendiMusica(accesa) {
   musicaMuta = !accesa;
   if (accesa && volMusica === 0) { volMusica = 50; $('o-musica').value = volMusica; }
   scriviPref({ ...leggiPref(), musica: volMusica, musicaMuta });
-  mostraMusica(); aggiornaMusica();
-  if (modo === 'volo') messaggioVista(accesa ? 'MUSIC ON' : 'MUSIC OFF', 1.1);
+  mostraMusica(); aggiornaMusica();   // lo stato lo mostra l'icona della nota (barrata se spenta): nessuna scritta sopra la scena
 }
 const cambiaMusica = () => accendiMusica(musicaSpenta());
 for (const b of NOTE) b.addEventListener('click', cambiaMusica);
@@ -498,7 +497,7 @@ setTimeout(() => { if (partita.passo === 0) strumenti.prepara(partita); aggiorna
 
 // ---- visuale: da dietro, dalla cabina, attaccata all'aereo o di passaggio (scena.js, VISTE). Solo grafica, non entra
 // nella simulazione né nel replay ----
-function impostaVisuale(v, avvisa) {
+function impostaVisuale(v) {
   scena.cambiaVisuale(v);
   v = scena.visuale();
   const viste = scena.viste, dopo = viste[(viste.indexOf(v) + 1) % viste.length];
@@ -506,13 +505,12 @@ function impostaVisuale(v, avvisa) {
   $('visuale').setAttribute('aria-label', `Next view: ${tx(scena.vistaInfo(dopo).titolo).toLowerCase()}`);
   scriviPref({ ...leggiPref(), visuale: v });
   if (v !== 'passaggio') $('o-visuale').value = v;
-  if (avvisa) messaggioVista(`VIEW · ${scena.vistaInfo().titolo}`, 1.3);
   misura();
 }
 // verso: 1 la prossima, −1 quella prima
 function cambiaVisuale(verso = 1) {
   const viste = scena.viste, i = viste.indexOf(scena.visuale());
-  impostaVisuale(viste[(i + verso + viste.length) % viste.length], true);
+  impostaVisuale(viste[(i + verso + viste.length) % viste.length]);
 }
 $('visuale').addEventListener('click', () => cambiaVisuale(1));
 // il pulsante VIEW vicino al pollice destro (telefono): non sta tra i tasti di comandi.js. Un tocco breve passa alla
@@ -525,7 +523,7 @@ tv.addEventListener('pointerdown', e => {
   try { tv.setPointerCapture(e.pointerId); } catch { /* il dito è già andato via */ }
   if (presa) clearTimeout(presa.timer);
   presa = { id: e.pointerId, t: e.timeStamp, x: e.clientX, y: e.clientY, fatto: false,
-    timer: setTimeout(() => { if (presa && modo === 'volo') { presa.fatto = true; impostaVisuale('dietro', true); } }, 600) };
+    timer: setTimeout(() => { if (presa && modo === 'volo') { presa.fatto = true; impostaVisuale('dietro'); } }, 600) };
 });
 tv.addEventListener('pointerup', e => {
   if (!presa || e.pointerId !== presa.id) return;
@@ -533,7 +531,7 @@ tv.addEventListener('pointerup', e => {
   const tenuto = e.timeStamp - presa.t;
   const breve = !presa.fatto && tenuto < 350 && Math.hypot(e.clientX - presa.x, e.clientY - presa.y) < 14;
   // telefono lento: il timer può arrivare dopo il dito. Conta quanto è stato tenuto davvero
-  if (!presa.fatto && tenuto >= 600 && modo === 'volo') impostaVisuale('dietro', true);
+  if (!presa.fatto && tenuto >= 600 && modo === 'volo') impostaVisuale('dietro');
   presa = null;
   // con un altro pulsante tenuto (BOOST, FIRE) il tocco è quasi certamente sbagliato: non cambia niente
   if (breve && modo === 'volo' && !document.querySelector('.tasto.premuto')) cambiaVisuale(1);
@@ -577,11 +575,10 @@ function lasciaIndietro() {
   indietro.tasto = indietro.mouse = indietro.pad = false; indietro.dita.clear(); tDietro.classList.remove('premuto');
 }
 window.addEventListener('blur', lasciaIndietro);
-// a ogni fotogramma in volo: la scena cambia solo quando cambia lo stato. Al primo istante il nome sullo schermo
+// a ogni fotogramma in volo: la scena cambia solo quando cambia lo stato
 function aggiornaIndietro() {
   const guarda = modo === 'volo' && (indietro.tasto || indietro.mouse || indietro.pad || indietro.dita.size > 0);
   scena.guardaDietro(guarda);
-  if (guarda && !indietro.prima) messaggioVista('LOOK BACK', 0.9);
   indietro.prima = guarda;
 }
 
@@ -685,7 +682,7 @@ function senzaBloccoPuntatore() {
   aggiornaSenzaBlocco();
   if (avvisatoSenzaBlocco) return;
   avvisatoSenzaBlocco = true;
-  messaggio('MOUSE LOCK UNAVAILABLE · AIM WITH THE POINTER · KEYBOARD WORKS TOO', 6);
+  radio.istruzione('Leader, the mouse won\'t lock. Aim with the pointer, the keyboard works too.', tempo);   // (18/12) via radio, non più un cartello
 }
 function aggiornaAttesa() {
   const libero = aggiornaSenzaBlocco();
@@ -993,7 +990,7 @@ function entra() {
 }
 function schermoIntero() {
   if (pieno()) { esci(); return; }
-  if (!entra()) messaggio('SHARE → ADD TO HOME SCREEN', 4.5);
+  if (!entra() && modo === 'volo') radio.istruzione('Full screen is not available here. Tap Share, then Add to Home Screen.', tempo);
 }
 // anche nelle impostazioni (linguetta VIDEO), dove lo schermo intero c'è: la casella segue lo stato vero (il browser
 // può rifiutare, e Esc o F lo cambiano da fuori)
@@ -1267,7 +1264,7 @@ document.addEventListener('pacifico:clip', e => {
   montaClip(x.reg);
 });
 // (16/12) i consigli del primo volo (consigli.js): solo interfaccia, non scrive nulla nella simulazione né nel registro
-const consigli = creaConsigli({ el: $('consiglio'), giap: () => giapponese(aereoScelto(leggiCarriera())), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
+const consigli = creaConsigli({ di: frase => radio.istruzione(frase, tempo), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
   visti: () => leggiPref().consigliVisti || [], ricorda: id => { const p = leggiPref(); scriviPref({ ...p, consigliVisti: [...new Set([...(p.consigliVisti || []), id])] }); } });
 // (16/12) «WATCH REPLAY» nel debriefing: rigioca il volo dai comandi registrati (il determinismo lo rifà identico), con le kill cam
 document.addEventListener('click', e => {
@@ -1756,8 +1753,9 @@ function consumaEventi() {
     else if (e === 'riarmato') radio.di('riarmato', tempo);
     // (SURVIVAL, regole 61) il boss arriva e cade; il potenziamento del riarmo
     else if (e === 'boss') radio.di('bossArriva', tempo);
-    else if (e === 'corazzata') radio.di('corazzataArriva', tempo);
-    else if (e === 'ricoArriva' || e === 'ricoGiu' || e === 'ricoVia') radio.di(e, tempo);
+    else if (e === 'corazzata') { const bn = partita.mis && partita.mis.bossNave >= 0 ? partita.navi[partita.mis.bossNave] : null; radio.di('corazzataArriva', tempo, bn && { x: bn.x, y: 25, z: bn.z, testo: 'BATTLESHIP' }); }
+    else if (e === 'ricoArriva') { const r = partita.mis && partita.mis.ricoId >= 0 ? partita.stormo.find(a => a.id === partita.mis.ricoId) : null; radio.di(e, tempo, r && { x: r.x, y: r.y, z: r.z, testo: 'SCOUT' }); }
+    else if (e === 'ricoGiu' || e === 'ricoVia') radio.di(e, tempo);
     else if (e === 'bossGiu') radio.di('bossGiu', tempo);
     else if (e === 'potenziamento') { const P = { carrier: 'potCarrier', munizioni: 'potMunizioni', gregario: 'potGregario' }[partita.mis && partita.mis.pot]; if (P) radio.di(P, tempo); }
     // (regole 36) la portaerei: i richiami del segnalatore, il cavo che prende il gancio (frenata: scossa), il bolter e la catapulta
@@ -1859,19 +1857,15 @@ function consumaEventi() {
 }
 
 // ---- HUD ----
-const hud = { m1: $('h-m1'), m1n: $('h-m1-n'), m2: $('h-m2'), m2n: $('h-m2-n'), zeri: $('h-zeri'), terra: $('h-terra'), salute: $('h-salute'), saluteBox: $('salute'), colpito: $('colpito'), messaggio: $('messaggio'), tempo: $('h-tempo'), debug: $('debug'), manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'), armi: $('armi'), carico: $('carico'), cb: $('h-cb'), cg: $('h-cg'), cr: $('h-cr'), tb: $('t-bomba'), tg: $('t-grappolo'), tr: $('t-razzi'), fuel: $('carburante'), fuelB: $('h-fuel'), fuelN: $('h-fuel-n'), ammo: $('h-ammo'), ammoN: $('h-ammo-n'), tacche: [...document.querySelectorAll('#armi .tacche i')] };
+const hud = { m1: $('h-m1'), m1n: $('h-m1-n'), m2: $('h-m2'), m2n: $('h-m2-n'), zeri: $('h-zeri'), terra: $('h-terra'), salute: $('h-salute'), saluteBox: $('salute'), colpito: $('colpito'), tempo: $('h-tempo'), debug: $('debug'), manovra: $('t-manovra'), carrello: $('t-carrello'), ordini: $('t-ordini'), armi: $('armi'), carico: $('carico'), cb: $('h-cb'), cg: $('h-cg'), cr: $('h-cr'), tb: $('t-bomba'), tg: $('t-grappolo'), tr: $('t-razzi'), fuel: $('carburante'), fuelB: $('h-fuel'), fuelN: $('h-fuel-n'), ammo: $('h-ammo'), ammoN: $('h-ammo-n'), tacche: [...document.querySelectorAll('#armi .tacche i')] };
 const scritti = {};
 const scrivi = (k, v) => { if (scritti[k] !== v) { scritti[k] = v; hud[k].textContent = v; } };
-let pericoloVisto = '', fps = 60, colpitoOra = -10, messaggioFino = 0, ultimaVibra = 0;
-// il nome della visuale appena scelta si legge per tutto il suo tempo: i messaggi della partita che arrivano intanto
-// (ZEROS INBOUND...) aspettano che finisca (resta l'ultimo arrivato)
-let vistaFino = 0, inCoda = null;
-function scriviMessaggio(t, durata) { hud.messaggio.textContent = t; hud.messaggio.hidden = false; messaggioFino = tempo + durata; }
-function messaggio(t, durata = 2.5) {
-  if (tempo < vistaFino) { inCoda = { t, durata, da: tempo }; return; }
-  scriviMessaggio(t, durata);
-}
-function messaggioVista(t, durata) { vistaFino = tempo + durata; scriviMessaggio(t, durata); }
+let pericoloVisto = '', fps = 60, colpitoOra = -10, ultimaVibra = 0;
+const corazzataDetta = { p: null, l: 0 };   // la radio ha già detto «a metà» (1) o «quasi finita» (2) della corazzata di questa partita
+// (18/12, Davide: «basta scritte sovrascritte a schermo: le informazioni rilevanti via radio») sopra la scena non ci sono più cartelli
+// che compaiono e spariscono (messaggi, consigli, avviso di rientro, etichette): quello che serve lo dice la radio (radio.js).
+// A schermo restano i contatori, gli strumenti, le barre, i pulsanti, la minimappa e i numeri (distanze) accanto a frecce e anelli.
+// Lo controlla prova-regressioni («niente scritte a schermo»): un cartello nuovo va prima nell'elenco di quel controllo.
 
 // (18/12) la carta tattica: la minimappa ingrandita (hud.js). Si accende con N o con un tocco breve e fermo sulla minimappa. Non c'è un pulsante
 // trasparente sopra la carta: lì di solito appoggia il pollice dello stick (comandi.js) e un pulsante gli avrebbe portato via il tocco.
@@ -1953,22 +1947,8 @@ function aggiornaHud() {
       hud.ammo.parentElement.className = 'barra ' + hud.ammoN.className;
     }
   }
-  // (18/12) il cartello del rientro: finite le munizioni (o il carburante in riserva) dice che cosa fare per ripartire:
-  // atterrare sulla pista nostra (la freccia verde la indica), dove riarmo e pieno si fanno da soli. Sparisce una volta a terra.
-  {
-    const rtb = $('rtb'), serve = haCarb && serveBase(s) && !s.rulla;
-    if (serve) {
-      const b = baseVicina(s, s.pos[0], s.pos[2]), km = (b.d / 1000).toFixed(1);
-      const vuoto = s.cartucce === 0, sec = s.carb === 0, chiave = `${vuoto ? 'a' : sec ? 's' : 'r'}${km}`;
-      if (scritti.rtb !== chiave) {
-        scritti.rtb = chiave;
-        rtb.className = vuoto || sec ? '' : 'riserva';
-        rtb.firstChild.textContent = vuoto ? 'OUT OF AMMO' : sec ? 'NO FUEL' : 'LOW FUEL';
-        rtb.lastChild.textContent = `LAND AT BASE TO REARM AND REFUEL · ${km} KM`;
-        rtb.hidden = false;
-      }
-    } else if (scritti.rtb !== '') { scritti.rtb = ''; rtb.hidden = true; }
-  }
+  // (18/12) niente cartello di rientro: finite le munizioni o il carburante lo dice la radio (riserva, secco, munizioni, winchester) e
+  // la freccia verde indica la pista nostra con la distanza; le barre FUEL e AMMO restano (ambra in riserva, rosse a secco)
   if (O) {
     for (const [k, v, el, bt, lettera, chiave] of [['ordB', O.b, hud.cb, hud.tb, 'B', 'finitoBombe'], ['ordG', O.g, hud.cg, hud.tg, 'C', 'finitoGrappoli'], ['ordR', O.r, hud.cr, hud.tr, 'R', 'finitoRazzi']]) {
       if (scritti[k] === v) continue;
@@ -1990,11 +1970,6 @@ function aggiornaHud() {
       if (sceglie) { b.hidden = false; b.disabled = false; b.lastElementChild.textContent = i + 1; }
       else { const Pn = s.ordPieno; b.hidden = !Pn || ![Pn.b, Pn.g, Pn.r][i]; scritti[['ordB', 'ordG', 'ordR'][i]] = -1; }
     });
-  }
-  if (!hud.messaggio.hidden && tempo > messaggioFino) hud.messaggio.hidden = true;
-  if (inCoda && tempo >= vistaFino) {
-    const m = inCoda; inCoda = null;
-    if (tempo - m.da < 3) scriviMessaggio(m.t, m.durata);   // dopo una pausa lunga non serve più
   }
   scrivi('tempo', formatoTempo(s.passo));
   if (scritti.armi !== s.armi) {
@@ -2026,21 +2001,24 @@ function aggiornaHud() {
     if (b.d > 1500) { vicino = { x: b.x, y: b.y, z: b.z }; tipoV = 'BASE'; dv = Math.hypot(b.x - s.pos[0], b.y - s.pos[1], b.z - s.pos[2]); amicaFreccia = true; }
   }
   // (SURVIVAL, regole 91) i due obiettivi speciali: la corazzata del boss e il ricognitore. Freccia fuori schermo (se non c'è un nemico
-  // vicino) e, a vista, un'etichetta sopra l'obiettivo con nome, salute o punti e distanza
-  let obiettivo = null, testoOb = '', tipoOb = '';
+  // vicino). (18/12) Niente etichetta sopra l'obiettivo: nome e punti li dice la radio all'arrivo, la salute della corazzata la radio la
+  // racconta a metà e quando è quasi finita (corazzataMeta, corazzataQuasi). La freccia fuori schermo porta il tipo (tipoOb)
+  let obiettivo = null, tipoOb = '';
   if (s.mis && s.mis.def.sopravvivenza) {
     const bn = s.mis.bossNave >= 0 ? s.navi[s.mis.bossNave] : null;
-    if (bn && bn.vivo) { obiettivo = { x: bn.x, y: 25, z: bn.z }; tipoOb = 'BATTLESHIP'; testoOb = `BATTLESHIP ${Math.ceil(100 * Math.max(0, bn.salute + Math.max(0, bn.scudo)) / (bn.saluteMax + bn.scudoMax))}%`; }
-    else if (s.mis.ricoId >= 0) { const r = s.stormo.find(a => a.id === s.mis.ricoId); if (r && r.vivo) { obiettivo = r; tipoOb = 'SCOUT'; testoOb = `SCOUT +${SURV.punti.ricognitore}`; } }
+    if (bn && bn.vivo) {
+      obiettivo = { x: bn.x, y: 25, z: bn.z }; tipoOb = 'BATTLESHIP';
+      const resto = Math.max(0, bn.salute + Math.max(0, bn.scudo)) / (bn.saluteMax + bn.scudoMax);
+      if (corazzataDetta.p !== partita) { corazzataDetta.p = partita; corazzataDetta.l = 0; }
+      if (resto <= 0.2 && corazzataDetta.l < 2) { corazzataDetta.l = 2; radio.di('corazzataQuasi', tempo); }
+      else if (resto <= 0.5 && corazzataDetta.l < 1) { corazzataDetta.l = 1; radio.di('corazzataMeta', tempo); }
+    }
+    else if (s.mis.ricoId >= 0) { const r = s.stormo.find(a => a.id === s.mis.ricoId); if (r && r.vivo) { obiettivo = r; tipoOb = 'SCOUT'; } }
   }
-  const marca = $('marca-obiettivo');
   if (obiettivo) {
     const dOb = Math.hypot(obiettivo.x - s.pos[0], obiettivo.y - s.pos[1], obiettivo.z - s.pos[2]);
     if (!amicaFreccia && (!vicino || dv > 2000)) { vicino = obiettivo; tipoV = tipoOb; dv = dOb; }
-    const q = scena.proietta(obiettivo.x, obiettivo.y + 30, obiettivo.z);
-    if (q.davanti && q.x > 0.04 && q.x < 0.96 && q.y > 0.12 && q.y < 0.9) { marca.hidden = false; marca.textContent = `${testoOb} · ${(dOb / 1000).toFixed(1)} KM`; marca.style.left = `${q.x * 100}%`; marca.style.top = `${q.y * 100}%`; }
-    else marca.hidden = true;
-  } else if (!marca.hidden) marca.hidden = true;
+  }
   if (vicino) {
     const p = scena.proietta(vicino.x, vicino.y, vicino.z);
     const dentro = p.davanti && p.x > 0.04 && p.x < 0.96 && p.y > 0.06 && p.y < 0.94;

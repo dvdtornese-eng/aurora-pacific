@@ -736,7 +736,17 @@ export function creaHud(canvas, scena) {
     // quando la freccia sta nella metà bassa e la scritta sopra (telefono di lato: finiva sotto GUNS)
     const wTot = wTesto + (nome ? wNome + vuoto : 0);
     // la distanza sopra la freccia nella metà bassa, sotto nell'altra; il centro si tiene a mezza riga dal bordo dello schermo
-    const mez = wTot / 2 + 6, tx = Math.min(w - mez, Math.max(mez, P.x)), ty = P.y + (P.su ? -28 * k : 26 * k), x0 = tx - wTot / 2;
+    const mez = wTot / 2 + 6, ty = P.y + (P.su ? -28 * k : 26 * k);
+    let tx = Math.min(w - mez, Math.max(mez, P.x));
+    // (18/12) la scritta non finisce sulla chat della radio: ora che la radio dice anche i consigli e gli avvisi la chat c'è più spesso, e il centro della
+    // freccia sta a 26 px dal bordo della chat mentre la scritta è larga quasi il doppio. Se la scritta tocca la chat (come zonaChat, specchiata per i
+    // mancini) si sposta di lato fino a stare a 8 px dal suo bordo, poi di nuovo dentro lo schermo
+    const zc = zonaChat(w, h), c0 = mancino ? w - zc.dx : 16, c1x = mancino ? w - 16 : zc.dx;
+    if (ty + c1 / 2 > zc.cima - 4 && ty - c1 / 2 < zc.fondo + 4 && tx + wTot / 2 > c0 - 8 && tx - wTot / 2 < c1x + 8) {
+      tx = mancino ? c0 - 8 - wTot / 2 : c1x + 8 + wTot / 2;
+      tx = Math.min(w - mez, Math.max(mez, tx));
+    }
+    const x0 = tx - wTot / 2;
     g.textAlign = 'left';
     if (nome) {
       g.font = `bold ${c2}px ${FONT}`; g.globalAlpha = 0.85;
@@ -751,7 +761,7 @@ export function creaHud(canvas, scena) {
   }
 
   // i segnali della radio sullo schermo. Davanti: un anello rosso (amico blu) che lampeggia, disegnato dai segni, con
-  // il nome e la distanza sotto; solo oltre 2 km (più vicino il bersaglio ha già il suo segno) e mai sopra il
+  // la sola distanza sotto (il nome lo dice la radio); solo oltre 2 km (più vicino il bersaglio ha già il suo segno) e mai sopra il
   // collimatore.
   // Fuori schermo: lo stesso triangolo di quello del bersaglio, con la sola distanza (il nome lo dice la
   // radio); se punta quasi dove punta già quella del bersaglio (meno di 25°) non si disegna.
@@ -775,12 +785,12 @@ export function creaHud(canvas, scena) {
         // il collimatore è largo circa 72 × 54 px (in cabina di più, mirR): l'anello (28 px) non ci va sopra
         if (mirX !== null && Math.hypot(x - mirX, y - mirY) < mirR) continue;
         q.anello = true;
-        // il nome sotto l'anello, ma non sopra il proprio aereo visto da dietro (dall'elica, 0,02 h sopra l'origine del
-        // modello, alla coda, 0,16 h sotto)
+        // la distanza sotto l'anello (il nome lo dice la radio, 18/12: niente scritte a schermo oltre ai numeri), ma non sopra il
+        // proprio aereo visto da dietro (dall'elica, 0,02 h sopra l'origine del modello, alla coda, 0,16 h sotto)
         const ty = y + 14 + 12, ca = altezzaAereo(), sa = scalaAereo();
         if (dietro && Math.abs(x - w / 2) < 0.23 * sa * h + 40 && ty + 8 > (ca - 0.02 * sa) * h && ty < (ca + 0.16 * sa) * h) continue;
         g.font = `bold 13px ${FONT}`;
-        const testo = `${trad(q.testo)} ${distTesto(dist)}`;
+        const testo = distTesto(dist);
         // né sopra il collimatore
         if (mirX !== null && Math.abs(x - mirX) < g.measureText(testo).width / 2 + mirR - 16 && Math.abs(ty - mirY) < mirR - 18) continue;
         g.strokeText(testo, x, ty); g.fillText(testo, x, ty);

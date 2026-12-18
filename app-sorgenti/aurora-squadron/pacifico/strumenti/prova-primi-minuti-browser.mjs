@@ -122,7 +122,8 @@ await premi('NOT NOW', 'dopo-notnow');
 await premi('FLY', 'dopo-fly');
 const PRIMA = process.env.PRIMA === '1';
 await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 60000 });
-const consiglio = () => p.evaluate(() => { const e = document.getElementById('consiglio'); return e && !e.hidden ? e.textContent : ''; });
+// (18/12, Davide: «basta scritte a schermo, via radio») i consigli del primo volo li dice la radio di Midway: si legge la chat
+const consiglio = () => p.evaluate(() => [...document.querySelectorAll('#radio p')].map(r => r.textContent).join(' | '));
 await p.waitForTimeout(2500); await foto('volo-2s');
 const t1 = await consiglio(); console.log('consiglio a 2 s:', JSON.stringify(t1));
 // un dito che striscia: touchstart a metà schermo, poi si sposta di 70 px a destra e giù
@@ -139,11 +140,12 @@ await p.waitForTimeout(1200); const t3 = await consiglio(); console.log('nemico 
 await p.evaluate(() => { const s = window.__volo.partita(); const z = s.zeri.find(q => q.vivo); z.vivo = 0; z.stato = 4; s.abbattuti++; });
 await p.waitForTimeout(800); const t4 = await consiglio(); console.log('dopo l\'abbattimento:', JSON.stringify(t4)); await foto('abbattuto');
 if (!PRIMA) {
-  ok('a 2 s dal via: consiglio di sterzo', /STEER/.test(t1));
-  ok('dopo lo strisciare: passa a «rosso»', /RED MARKER/.test(t2) || /ZERO IN THE RING/.test(t2), t2);
-  ok('nemico davanti: tieni il mirino e fuoco', /RING/.test(t3), t3);
-  ok('abbattuto: messaggio e poi sparisce', /ZERO DOWN/.test(t4));
-  await p.waitForTimeout(5000); ok('il consiglio si spegne da solo', !(await consiglio()));
+  ok('a 2 s dal via: la radio dice come sterzare', /to steer/.test(t1));
+  ok('dopo lo strisciare: la radio indica il nemico («rosso»)', /red marker/.test(t2) || /in the ring/.test(t2), t2);
+  ok('nemico davanti: la radio dice di tenere il mirino e fuoco', /in the ring/.test(t3), t3);
+  ok('abbattuto: la radio dice di finire gli altri', /finish the rest/.test(t4), t4);
+  await p.waitForTimeout(14000); ok('la chat si svuota da sola e il consiglio non si ripete', !/steer|red marker|in the ring|finish the rest/.test(await consiglio()));
+  ok('nessun cartello #consiglio sulla scena', await p.evaluate(() => !document.getElementById('consiglio')));
   ok('non torna nei voli dopo il primo abbattimento', await p.evaluate(() => (JSON.parse(localStorage.getItem('aurora-pacifico:pref') || '{}').consigliVisti || []).includes('primo')));
 }
 console.log('tocchi dal trailer al volo:', tocchi, errori ? `${errori} NO` : 'tutto ok');

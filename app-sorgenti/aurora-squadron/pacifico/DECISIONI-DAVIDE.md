@@ -15,3 +15,7 @@
 - Ogni aereo ha le misure vere (apertura, lunghezza, altezza, elica) in `strumenti/controlla-forma.mjs`, che ferma la build se un modello se ne allontana (apertura ±3%, lunghezza ±5%, elica ±8%, battaglia ±8%).
 - Se un modello di Meshy è sbagliato: `forma: {x, z}` nella scheda (`src/forma-aerei.js`) e `strumenti/forma-aereo.mjs` riscrive il .glb; per i nemici `LUNGO_BATTAGLIA`. SBD, Zero e TBF corretti; eliche ridotte al vero.
 - Camera da dietro: `prova-aerei-dietro-browser.mjs W H` (SOLO=sbd,tbf) su desktop, iPhone e iPad, larghezza entro ±15% del P-51D. Foto: `foto-aerei.mjs`, `foto-battaglia.mjs`.
+
+## Niente scritte a schermo in volo (16/12 e 18/12)
+- Davide: «basta tutte ste scritte sovrascritte a schermo, dai solo le informazioni rilevanti per il gioco e falle via radio». Sopra la scena restano solo contatori, strumenti, barre, pulsanti, minimappa, la scheda della scuola e i numeri accanto a frecce e anelli (la freccia di bordo porta anche il tipo: ZERO, BOMBER…). Tutto il resto (consigli, avvisi dei comandi, corazzata, rientro alla base) lo dice la radio: `radio.istruzione(frase, tempo)` per le frasi di istruzione, `radio.di(tipo, tempo)` per gli eventi.
+- Cartelli tolti: `#messaggio`, `#consiglio`, `#rtb`, `#marca-obiettivo`, il nome sugli anelli dei segnali. Un cartello nuovo sopra la scena fa fermare la build: `prova-regressioni.mjs` blocco 44 (elenco `PERMESSI_HUD`/`PERMESSI_TASTI`: si aggiunge un id solo se è uno strumento vero, scrivendo perché) e, nel browser, `prova-dispositivi-browser.mjs`.

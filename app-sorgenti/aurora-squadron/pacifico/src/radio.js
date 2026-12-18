@@ -110,6 +110,8 @@ const FRASI = {
   // (SURVIVAL, regole 61) il boss e i potenziamenti che arrivano col riarmo
   bossArriva: [['LADY LEX', 'Flagship bomber inbound with heavy escort. Bring it down!']],
   corazzataArriva: [['LADY LEX', 'Battleship Kirishima in the lagoon! Heavy flak, stay low and hit her with bombs!']],
+  corazzataMeta: [['LADY LEX', 'Kirishima is hit hard. Half her armor is gone!']],
+  corazzataQuasi: [['LADY LEX', 'Kirishima is breaking up! One more pass and she\'s finished!']],
   ricoArriva: [['LADY LEX', 'Enemy scout plane crossing the lagoon! Shoot it down before it reports us: bonus points!']],
   ricoGiu: [['LADY LEX', 'Scout down. They will not find us today!']],
   ricoVia: [['LADY LEX', 'The scout got away. They know where we are.']],
@@ -224,7 +226,7 @@ const FRASI = {
     ['MIDWAY', 'All stations, keep radio chatter short.']],
 };
 // la priorità di ogni tipo (quelli non elencati sono 1: obiettivi e pericoli)
-const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, zeroAiuto: 2, scortaRompe: 1, ondataNovellini: 1, ondataVeterani: 1, gregarioAttaccato: 1, zeroRientro: 1, zeroSole: 1, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, ricoArriva: 0, ricoGiu: 0, ricoVia: 0, bossArriva: 0, corazzataArriva: 0, bossGiu: 0, potCarrier: 2, potMunizioni: 2, potGregario: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
+const PRIORITA = { lsoVista: 0, lsoAlto: 0, lsoBasso: 0, lsoPotenza: 0, lsoSinistra: 0, lsoDestra: 0, lsoBene: 0, lsoTaglia: 0, lsoRiprova: 0, cavo1: 0, cavo2: 0, cavo3: 0, cavo4: 0, bolter: 0, catapulta: 0, schianto: 0, suolo: 0, confine: 0, confineArena: 0, rientro: 0, abbattutoIo: 0, corazzataMeta: 0, corazzataQuasi: 0, armi1: 2, armi2: 2, manovra1: 3, manovra2: 3, manovra3: 3, ordineCover: 0, ordineAttack: 0, sgancio: 0, razzi: 0, grappoloAperto: 2, colpoNostro: 2, distruttoNostro: 2, ordineForm: 0, ordineTarget: 0, ordineBreak: 0, ordineHome: 0, gregariInVolo: 2, gregarioSplash: 2, zeroCoppia: 2, zeroAiuto: 2, scortaRompe: 1, ondataNovellini: 1, ondataVeterani: 1, gregarioAttaccato: 1, zeroRientro: 1, zeroSole: 1, gregarioCoda: 1, gregarioAvvista: 2, gregarioAbbattuto: 1, abbattuto: 2, affondata: 2, affondataPortaerei: 2, affondataB17: 2, sorvolo: 2, ricompare: 2, carrello: 2, atterra: 2, atterraggioDuro: 2, riarmato: 2, ricoArriva: 0, ricoGiu: 0, ricoVia: 0, bossArriva: 0, corazzataArriva: 0, bossGiu: 0, potCarrier: 2, potMunizioni: 2, potGregario: 2, decollo: 2, naveAffondata: 0, siluranti: 1, naveColpita: 1, riserva: 0, secco: 0, munizioni: 1, winchester: 0, chiacchiere: 3, chiacchiereNotte: 3, colpito: 1, notte: 2, pioggia: 2 };
 // dopo una frase di questo tipo, per quanti secondi non se ne ripete un'altra uguale
 const PAUSA = { lsoVista: 20, lsoAlto: 3, lsoBasso: 3, lsoPotenza: 3, lsoSinistra: 3, lsoDestra: 3, lsoBene: 6, lsoTaglia: 3, lsoRiprova: 2, bolter: 3, catapulta: 4, suolo: 6, confine: 12, confineArena: 20, rientro: 20, ondataBis: 20, manovra1: 40, manovra2: 40, manovra3: 40, gregarioSplash: 20, zeroCoppia: 40, zeroAiuto: 25, scortaRompe: 30, ondataNovellini: 30, ondataVeterani: 30, gregarioAttaccato: 25, zeroRientro: 25, zeroSole: 30, gregarioCoda: 12, gregarioAvvista: 30, ordineCover: 1.5, ordineAttack: 1.5, ordineForm: 1.5, ordineTarget: 1.5, ordineBreak: 1.5, ordineHome: 1.5, abbattuto: 25, bomba: 45, sgancio: 6, razzi: 6, grappoloAperto: 10, colpoNostro: 14, distruttoNostro: 14, affondata: 10, ondata: 20, fumo: 60, flak: 90, colpito: 25, notte: 120, pioggia: 120, carrello: 20, atterra: 8, decollo: 20 };
 const PASSO = 8;          // secondi tra due righe, al minimo
@@ -274,6 +276,16 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     if (dove) segnala(dove.x, dove.y, dove.z, !nemico && dove.amico, dove.testo, 12);
     // in coda ne aspetta una sola: entra se la coda è vuota, se è più importante o, a pari importanza, perché è più nuova
     if (!coda || pri <= coda.pri) coda = { chi, cosa, nemico: !!nemico, pri, quando: tempo };
+  }
+
+  // (18/12, Davide: «basta scritte a schermo, le informazioni rilevanti via radio») le istruzioni e gli avvisi dei comandi che prima erano
+  // un cartello sulla scena (consigli del primo volo, «il mouse non si blocca»...): una frase di Midway, subito (priorità 0: fuori dal passo e dal
+  // limite al minuto) e senza toccare la coda delle notizie. La stessa frase non si ripete prima di 10 s.
+  function istruzione(cosa, tempo, chi = 'MIDWAY') {
+    if (tempo - (ultimo[cosa] ?? -1e9) < 10) return;
+    ultimo[cosa] = tempo;
+    if (giap) { chi = veste(chi); cosa = veste(cosa); }
+    mostra({ chi, cosa, nemico: false, pri: 0 }, tempo);
   }
 
   // una riga nuova in fondo alla chat
@@ -333,5 +345,5 @@ export function creaRadio(el, suoni, segnala = () => {}) {
   function prova(elenco, tempo) {
     for (const [chi, cosa, nemico] of elenco) mostra({ chi, cosa, nemico, pri: 1 }, tempo);
   }
-  return { di, parla, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
+  return { di, parla, istruzione, aggiorna, svuota, prova, righe: () => righe.length, nomi: l => { nomi = Array.isArray(l) ? l : []; }, nellaScuola: si => { scuola = !!si; }, lato: si => { giap = !!si; }, cielo: (n, p) => { notte = !!n; pioggia = !!p; } };
 }

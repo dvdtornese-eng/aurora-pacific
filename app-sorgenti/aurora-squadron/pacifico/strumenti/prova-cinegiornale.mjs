@@ -83,7 +83,7 @@ const prova = (nome, ok, dettaglio = '') => { console.log(`${ok ? 'ok  ' : 'NO  
 const stato = p => p.evaluate(() => {
   const g = id => document.getElementById(id), s = g('cg-scheda'), v = g('cg-voce');
   return { vis: !g('cinegiornale').hidden, body: document.body.classList.contains('cinegiornale'), scheda: !s.hidden, r1: g('cg-riga1').textContent, r2: g('cg-riga2').textContent, r3: g('cg-riga3').textContent,
-    voce: v.hidden ? '' : v.textContent, grigio: /grayscale/.test(getComputedStyle(g('mondo')).filter), modo: window.__volo.modo(), consiglio: !g('consiglio').hidden };
+    voce: v.hidden ? '' : v.textContent, grigio: /grayscale/.test(getComputedStyle(g('mondo')).filter), modo: window.__volo.modo(), consiglio: /to steer|red marker|in the ring|finish the rest|Bomb run|Rockets fly straight|Head for the carrier/.test(g('radio').textContent) };   // (18/12) i consigli li dice la radio
 });
 // l'operazione I è vinta con l'ultima missione: si arriva fino al cinegiornale col volo vero, poi si conta quel che si vede
 async function giro(nome, W, H, tocco, salta) {

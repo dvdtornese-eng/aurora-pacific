@@ -1,14 +1,19 @@
-// Aurora Squadron: Pacific 1942 — i consigli a schermo del primo volo (16/12). Chi non ha mai volato non sa che il pollice
-// guida da qualunque punto dello schermo, né quando sparare: tre consigli corti, uno alla volta, che spariscono da soli quando
+// Aurora Squadron: Pacific 1942 — i consigli del primo volo (16/12). Chi non ha mai volato non sa che il pollice
+// guida da qualunque punto dello schermo, né quando sparare: tre consigli corti, uno alla volta, che si smettono quando
 // il giocatore ha fatto la cosa (sterzare, puntare un nemico, sparare) e non tornano più dopo il primo abbattimento.
+// (18/12, Davide: «basta scritte sovrascritte a schermo: le informazioni rilevanti via radio») Non sono più un cartello sulla
+// scena: li dice la radio di bordo (Midway), una frase alla volta, con la stessa chat dei nemici e dei gregari (radio.js, `istruzione`).
 // Solo interfaccia: legge la partita e il comando, non scrive nulla nella simulazione né nel registro. Si ricorda in `pref`.
 
 const VOLI_MAX = 1;   // si mostrano solo finché il pilota ha al più un volo alle spalle
+// Frasi da radio, in inglese come tutte le altre (ognuna ha la sua riga in ogni dizionario di src/lingua: la build lo controlla)
 const TESTI = {
-  sterzo: { tocco: 'DRAG YOUR THUMB ON THE LEFT HALF OF THE SCREEN TO STEER', mouse: 'MOVE THE MOUSE TO STEER', tastiera: 'ARROW KEYS OR WASD TO STEER', gamepad: 'LEFT STICK TO STEER' },
-  punta: { tocco: 'TURN TOWARD THE RED MARKER', mouse: 'TURN TOWARD THE RED MARKER', tastiera: 'TURN TOWARD THE RED MARKER', gamepad: 'TURN TOWARD THE RED MARKER' },
-  fuoco: { tocco: 'KEEP THE ZERO IN THE RING · HOLD FIRE', mouse: 'KEEP THE ZERO IN THE RING · HOLD CLICK', tastiera: 'KEEP THE ZERO IN THE RING · HOLD SPACE', gamepad: 'KEEP THE ZERO IN THE RING · HOLD FIRE' },
+  sterzo: { tocco: 'Leader, drag your thumb on the left half of the screen to steer.', mouse: 'Leader, move the mouse to steer.', tastiera: 'Leader, arrow keys or WASD to steer.', gamepad: 'Leader, left stick to steer.' },
+  punta: { tocco: 'Bandits ahead! Turn toward the red marker.', mouse: 'Bandits ahead! Turn toward the red marker.', tastiera: 'Bandits ahead! Turn toward the red marker.', gamepad: 'Bandits ahead! Turn toward the red marker.' },
+  fuoco: { tocco: 'Keep him in the ring, Leader. Hold FIRE!', mouse: 'Keep him in the ring, Leader. Hold the click!', tastiera: 'Keep him in the ring, Leader. Hold SPACE!', gamepad: 'Keep him in the ring, Leader. Hold fire!' },
+  fine: 'That\'s one down! Now finish the rest, Leader.',
 };
+const COOLDOWN = 20;   // secondi: la stessa frase non si ripete prima (il bersaglio entra ed esce dall'anello, la frase resta una)
 
 import { serveBase } from './sim/volo.js';
 import { amica } from './squadre.js';
@@ -17,25 +22,31 @@ import { amica } from './squadre.js';
 // che la situazione c'è davvero (un bersaglio a terra sotto un carico di bombe, i razzi davanti a un bersaglio, poca benzina
 // con una portaerei amica). Il testo cambia col dispositivo (pulsante a schermo, tasto, gamepad).
 const OCCASIONI = {
-  bombe: { tocco: 'BOMB RUN: FLY LOW AND LEVEL, TAP BOMB AS THE TARGET PASSES BELOW YOU', tastiera: 'BOMB RUN: FLY LOW AND LEVEL, PRESS 1 AS THE TARGET PASSES BELOW YOU', gamepad: 'BOMB RUN: FLY LOW AND LEVEL, DROP AS THE TARGET PASSES BELOW YOU' },
-  razzi: { tocco: 'ROCKETS FLY STRAIGHT: LINE UP THE TARGET, THEN TAP ROCKETS', tastiera: 'ROCKETS FLY STRAIGHT: LINE UP THE TARGET, THEN PRESS 3', gamepad: 'ROCKETS FLY STRAIGHT: LINE UP THE TARGET, THEN FIRE THEM' },
-  appontaggio: { tocco: 'LOW ON FUEL OR AMMO? HEAD FOR THE CARRIER, TAP GEAR AND LAND INTO THE WIND', tastiera: 'LOW ON FUEL OR AMMO? HEAD FOR THE CARRIER, PRESS G AND LAND INTO THE WIND', gamepad: 'LOW ON FUEL OR AMMO? HEAD FOR THE CARRIER, GEAR DOWN AND LAND INTO THE WIND' },
+  bombe: { tocco: 'Bomb run, Leader: stay low and level, tap BOMB as the target passes under you.', tastiera: 'Bomb run, Leader: stay low and level, press 1 as the target passes under you.', gamepad: 'Bomb run, Leader: stay low and level, drop as the target passes under you.' },
+  razzi: { tocco: 'Rockets fly straight, Leader. Line up the target, then tap ROCKETS.', tastiera: 'Rockets fly straight, Leader. Line up the target, then press 3.', gamepad: 'Rockets fly straight, Leader. Line up the target, then fire them.' },
+  appontaggio: { tocco: 'Low on fuel or ammo? Head for the carrier, tap GEAR and land into the wind.', tastiera: 'Low on fuel or ammo? Head for the carrier, press G and land into the wind.', gamepad: 'Low on fuel or ammo? Head for the carrier, gear down and land into the wind.' },
 };
+// tutte le frasi che questo file può dire (le prove controllano che ognuna abbia la riga in ogni dizionario di src/lingua)
+export const FRASI_CONSIGLI = [...new Set([...Object.values(TESTI.sterzo), ...Object.values(TESTI.punta), ...Object.values(TESTI.fuoco), TESTI.fine, ...Object.values(OCCASIONI).flatMap(o => Object.values(o))])];
 const COME = d => (d === 'mouse' || d === 'tastiera' ? 'tastiera' : d === 'gamepad' ? 'gamepad' : 'tocco');
 const bersagliTerra = s => { const r = []; for (const a of s.aTerra || []) if (a.vivo && !amica(a.squadra)) r.push(a); for (const m of s.mezzi || []) if (m.vivo && !amica(m.squadra)) r.push(m); return r; };
 
-// (regole 76) dal lato giapponese il nemico è un caccia americano: lo stesso che disegna nemici3d.js (indice dell'id sui quattro tipi)
-const NOMI_USA = ['CORSAIR', 'MUSTANG', 'THUNDERBOLT', 'LIGHTNING'];
-export function creaConsigli({ el, dispositivo, voli, visti, ricorda, giap = () => false }) {
+// di(frase, secondi): la radio dice la frase (radio.js, istruzione). `testo` è il consiglio in corso (serve alla macchina a stati qui sotto), non un cartello.
+export function creaConsigli({ di, dispositivo, voli, visti, ricorda }) {
   let fase = 'sterzo', t = 0, mosso = 0, chiudiA = 0, attivo = true, testo = '', occ = false;
+  const dette = new Map();   // frase → quando è stata detta (tempo di questo oggetto)
   const visti_ = visti;
-  const mostra = (s, secondi = 0) => { if (s === testo) return; testo = s; el.textContent = s; el.hidden = !s; el.ownerDocument.body.classList.toggle('consiglio-acceso', !!s);   // il consiglio ha la precedenza sull'avviso «ruota il telefono» (stile.css)
-    if (s) { el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); } chiudiA = secondi ? t + secondi : 0; };
+  const mostra = (s, secondi = 0) => {
+    if (s === testo) return;
+    testo = s;
+    if (s && t - (dette.get(s) ?? -1e9) >= COOLDOWN) { dette.set(s, t); di(s); }
+    chiudiA = secondi ? t + secondi : 0;
+  };
   const finito = () => visti().includes('primo');
   function primo(s, c, dt) {
       if (!s.zeri.length) { mostra(''); return; }
       const d = dispositivo();
-      if (s.abbattuti > 0 && fase !== 'fine') { fase = 'fine'; mostra(`${giap() ? 'YANKEE' : 'ZERO'} DOWN! NOW FINISH THE REST`, 4); return; }
+      if (s.abbattuti > 0 && fase !== 'fine') { fase = 'fine'; mostra(TESTI.fine, 4); return; }
       if (fase === 'fine') return;
       if (fase === 'sterzo') {
         if (t > 1) mostra(TESTI.sterzo[d] || TESTI.sterzo.tocco);
@@ -53,8 +64,7 @@ export function creaConsigli({ el, dispositivo, voli, visti, ricorda, giap = () 
         if (cosA > 0.93 && dm < 1200) { fase = 'fuoco'; mostra(''); }
       } else if (fase === 'fuoco') {
         if (cosA < 0.8 || dm > 1800) { fase = 'punta'; mostra(''); return; }   // l'ha perso di vista: torna a indicare dov'è
-        const t = TESTI.fuoco[d] || TESTI.fuoco.tocco;
-        mostra(giap() ? t.replace('ZERO', NOMI_USA[(n.id | 0) % 4]) : t);
+        mostra(TESTI.fuoco[d] || TESTI.fuoco.tocco);
       }
   }
   // una occasione per volta, controllata ogni quarto di secondo circa; appena detta si ricorda (una volta sola)

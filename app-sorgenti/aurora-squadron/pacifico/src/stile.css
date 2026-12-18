@@ -73,14 +73,13 @@ body.in-volo.attesa #clicca, body.in-volo.attesa .tondo{cursor:pointer}
 #colpito.ora{opacity:1;transition:none}
 /* scossa ridotta o spenta: niente lampo rosso a tutto schermo, resta un bordo leggero */
 body.scossa-spenta #colpito{box-shadow:inset 0 0 40px 8px rgba(255,60,30,.35)}
-#messaggio{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:700 16px/1 var(--testo);letter-spacing:.16em;color:var(--hud);background:rgba(10,18,22,.55);padding:7px 14px;border-radius:6px;white-space:nowrap}
 /* (12/12, piano W3) la radio di bordo (radio.js) come piccola chat a sinistra, sopra la minimappa: al massimo tre righe,
    la più nuova in basso, le vecchie più tenui; bianca, senza sfondo, senza bordo, senza icone (Davide: «chat piccola
    laterale che scorre, pochissime, bianche senza sfondo, carattere della seconda guerra mondiale»). Nome di chi parla
    in Stardos Stencil, testo in Courier Prime (scelta C dell'anteprima del piano). Posto e misure li scrive hud.js
    (zonaChat) come variabili sul #hud, così la chat e le frecce fuori schermo (posFreccia) usano gli stessi numeri;
    i valori qui sono solo quelli di partenza. Sotto c'è la zona dello stick del telefono: la chat non prende i tocchi.
-   Prima della chat il messaggio centrale si spostava quando parlava la radio a destra: quelle regole non servono più */
+   (Prima della chat c'era anche un messaggio centrale: dal 18/12 sopra la scena non ci sono più cartelli, parla la radio.) */
 @font-face{font-family:"Stardos Stencil";font-style:normal;font-weight:700;font-display:swap;src:url(./font/stardos-stencil-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Courier Prime";font-style:normal;font-weight:400;font-display:swap;src:url(./font/courier-prime-latin-400-normal.woff2) format("woff2")}
 #radio{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:var(--chat-fondo,160px);width:var(--chat-larga,255px);
@@ -1380,7 +1379,7 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 body.foto{cursor:grab}
 body.foto:active{cursor:grabbing}
 body.foto button{cursor:pointer}
-body.foto #schermo,body.foto #hud,body.foto #pulsanti,body.foto #stick,body.foto #ruota,body.foto #clicca,body.foto #consiglio,body.foto #radio{display:none!important}
+body.foto #schermo,body.foto #hud,body.foto #pulsanti,body.foto #stick,body.foto #ruota,body.foto #clicca,body.foto #radio{display:none!important}
 #foto-barra{position:fixed;inset:0;z-index:17;pointer-events:none;
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #foto-barra>*{pointer-events:auto}
@@ -1452,7 +1451,7 @@ body.taglio #taglio{opacity:1}
 }
 
 /* (18/12, SURVIVAL) la riga dell'ondata è lunga (tema, potenziamento, tempo, cuori): sul telefono in piedi sta da sola sotto i tre tondi, più
-   piccola, a capo se serve; il consiglio del primo volo (portrait, sopra) scende sotto tutto il blocco dei contatori (--sx-fondo) */
+   piccola, a capo se serve */
 /* su ogni schermo i contatori a sinistra vanno a capo prima di arrivare ai tre tondi (la riga dell'ondata della sopravvivenza è lunga: GUNS finiva
    sotto l'occhio sul telefono di lato e sull'iPad in piedi; il margine di prima, 172, lasciava 24 px dentro i tondi); dove c'è posto non cambia niente */
 .angolo.sx{flex-wrap:wrap;gap:6px 14px;max-width:calc(100% - 204px)}   /* 14 a sinistra + 3 tondi da 48 con 2 vuoti da 16 (182) + 8 di respiro */
@@ -1461,12 +1460,6 @@ body.taglio #taglio{opacity:1}
   #riga-m1.surv b{font-size:15px;line-height:1.2}
 }
 
-/* (18/12) rientro alla base: finite le munizioni o il carburante, un cartello dice che cosa è successo, dove andare (la freccia verde)
-   e che cosa fare (atterrare sulla pista nostra: riarmo e pieno da soli) */
-#rtb{position:absolute;left:50%;top:29%;transform:translateX(-50%);pointer-events:none;z-index:6;text-align:center;font:700 12px/1.25 var(--testo);letter-spacing:.12em;color:#e8f2ec;background:rgba(10,24,16,.72);border:1px solid #6fe39a;border-radius:4px;padding:6px 14px;max-width:80vw}
-#rtb b{display:block;font-size:15px;color:#ff6b57;letter-spacing:.16em}
-#rtb.riserva b{color:#ffd24a}
-#rtb span{display:block;color:#bff0cf}
 
 /* (18/12) telefono di lato (poca altezza): il cartello della scuola è una targhetta piccola in alto al centro, non copre l'aereo né la chat
    della radio in basso a sinistra; le frecce 3D stanno nei punti liberi (scuola-segni.js, aspetto largo) */
@@ -1479,14 +1472,6 @@ body.taglio #taglio{opacity:1}
   .ss-barra{height:5px;width:min(60%,220px)}
 }
 
-/* ---- (16/12) i consigli del primo volo (consigli.js): una riga sotto gli strumenti in alto, non blocca i tocchi ---- */
-#consiglio{position:fixed;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px));transform:translateX(-50%);z-index:9;margin:0;max-width:min(86vw,520px);padding:8px 16px;border-radius:999px;background:rgba(8,12,14,.72);border:1px solid rgba(255,190,60,.7);color:#fff;font:700 13px var(--testo);letter-spacing:.12em;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
-#consiglio[hidden]{display:none}
-#consiglio.entra{animation:consiglio-entra .35s ease-out both}
-@keyframes consiglio-entra{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
-@media (orientation:portrait){#consiglio{bottom:auto;top:max(86px,calc(env(safe-area-inset-top) + 78px),calc(var(--sx-fondo,0px) + 54px));max-width:min(92vw,380px);padding:7px 14px;font-size:11px;letter-spacing:.07em}}
-/* in verticale l'avviso «ruota il telefono» sta subito sotto: finché c'è un consiglio (più urgente) gli cede il posto, in ogni lingua */
-body.consiglio-acceso #ruota{opacity:0;pointer-events:none}
 
 /* (16/12) SKIP del trailer d'apertura: un pulsante vero e subito visibile, anche su telefono */
 /* (18/12, collaudo iPhone di lato) i pulsanti dei fogli SURVIVAL e EARN YOUR WINGS restano sempre in vista in fondo alla piastra
@@ -1530,5 +1515,3 @@ body.cinegiornale #ruota,body.cinegiornale #hud,body.cinegiornale #pulsanti,body
 .surv-teatro{display:flex;gap:10px;align-items:center;margin:8px 0;font:600 12px var(--testo);letter-spacing:.08em}
 
 /* (SURVIVAL, regole 91) l'etichetta sopra la corazzata del boss o il ricognitore */
-#marca-obiettivo{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font:700 12px/1 var(--testo);letter-spacing:.12em;color:#ffd24a;background:rgba(10,18,22,.6);border:1px solid #ffd24a;border-radius:3px;padding:4px 8px;white-space:nowrap;z-index:5}
-#marca-obiettivo::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-4px;border:4px solid transparent;border-top-color:#ffd24a;border-bottom:0}

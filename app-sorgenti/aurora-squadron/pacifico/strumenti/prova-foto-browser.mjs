@@ -121,7 +121,7 @@ async function prova(m, d, variante) {
     const sov = []; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { const a = v[i][1], b = v[j][1], w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 2 && h > 2) sov.push(v[i][0] + '×' + v[j][0]); }
     const piccoli = v.filter(([, q, b]) => b && Math.min(q.width, q.height) < 43.5).map(([n, q]) => n + ' ' + Math.round(q.width) + 'x' + Math.round(q.height));
     const acceso = id => { const e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0; };
-    const hudAcceso = ['hud', 'pulsanti', 'stick', 'radio', 'schermo', 'clicca', 'consiglio', 'ruota'].filter(acceso);
+    const hudAcceso = ['hud', 'pulsanti', 'stick', 'radio', 'schermo', 'clicca', 'ruota'].filter(acceso);
     return { n: v.length, fuori, sov, piccoli, hudAcceso, cursore: getComputedStyle(document.body).cursor, scrollX: document.documentElement.scrollWidth - L, scrollY: document.documentElement.scrollHeight - A };
   });
   ok(`${et}: in modalità foto i comandi (DONE, cinque filtri, TAKE PHOTO, suggerimento) ci sono`, dentro.n >= 8, 'visibili ' + dentro.n);

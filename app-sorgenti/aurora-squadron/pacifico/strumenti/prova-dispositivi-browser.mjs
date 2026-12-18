@@ -125,8 +125,8 @@ for (const m of motori) {
           await p.mouse.click(W / 2, H / 2);
           via = await p.waitForFunction(() => !document.body.classList.contains('attesa'), null, { timeout: 12000 }).then(() => true, () => false);
         }
-        const dopo = await p.evaluate(() => ({ lock: !!document.pointerLockElement, libero: document.body.classList.contains('senza-blocco'), msg: document.getElementById('messaggio').hidden ? '' : document.getElementById('messaggio').textContent }));
-        console.log(`     ${etichetta}: CLICK TO FLY (requestPointerLock ${prima.api ? 'c\'è' : 'manca'}, fuoco ${prima.fuoco}) → ${via ? 'si vola' : 'ANCORA IN ATTESA'}, puntatore ${dopo.lock ? 'bloccato' : dopo.libero ? 'libero' : '?'}${dopo.msg ? ', messaggio «' + dopo.msg + '»' : ''}`);
+        const dopo = await p.evaluate(() => ({ lock: !!document.pointerLockElement, libero: document.body.classList.contains('senza-blocco'), msg: [...document.querySelectorAll('#radio p')].map(r => r.textContent).slice(-1)[0] || '' }));   // (18/12) niente cartelli: l'avviso sul puntatore lo dice la radio
+        console.log(`     ${etichetta}: CLICK TO FLY (requestPointerLock ${prima.api ? 'c\'è' : 'manca'}, fuoco ${prima.fuoco}) → ${via ? 'si vola' : 'ANCORA IN ATTESA'}, puntatore ${dopo.lock ? 'bloccato' : dopo.libero ? 'libero' : '?'}${dopo.msg ? ', radio «' + dopo.msg + '»' : ''}`);
         ok(`${etichetta}: dopo il clic su CLICK TO FLY il volo parte (col blocco o a puntatore libero)`, via);
       } else console.log(`     ${etichetta}: nessun CLICK TO FLY da fare (blocco già concesso: ${await p.evaluate(() => !!document.pointerLockElement)})`);
     }
@@ -187,8 +187,7 @@ for (const m of motori) {
     if (tocco) ok(`${etichetta}: pulsanti a schermo non si sovrappongono`, !sov.length, sov.join(' '));
     // elementi dell'HUD fra loro e con i pulsanti (le scritte non si devono coprire)
     const hud = await p.evaluate(() => {
-      const rt = document.getElementById('rtb'); if (rt) { rt.firstChild.textContent = 'OUT OF AMMO'; rt.lastChild.textContent = 'LAND AT BASE TO REARM AND REFUEL · 12.3 KM'; rt.hidden = false; }   // (18/12) il cartello del rientro, acceso a mano: non deve coprire nulla
-      const ids = ['riga-zeri', 'armi', 'carico', 'carburante', 'radio', 'pausa', 'visuale', 'musica', 'salute', 'rtb', 'ready', 'cartello', 'ruota'];
+      const ids = ['riga-zeri', 'armi', 'carico', 'carburante', 'radio', 'pausa', 'visuale', 'musica', 'salute', 'ready', 'cartello', 'ruota'];
       const v = [];
       for (const e of document.querySelectorAll(ids.map(i => '#' + i).join(',') + ', .tasto')) {
         if (e.hidden || e.closest('[hidden]')) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.3) continue;
@@ -202,6 +201,24 @@ for (const m of motori) {
       return r;
     });
     ok(`${etichetta}: elementi dell'HUD non si coprono`, !hud.length, hud.join(' '));
+    // (18/12, Davide: «basta scritte sovrascritte a schermo: le informazioni rilevanti via radio») si fanno le cose che prima scrivevano un cartello
+    // (cambiare visuale, spegnere la musica, una frase in radio): sopra la scena non deve comparire nessun testo oltre a contatori, strumenti, barre,
+    // pulsanti, chat della radio e cartello della scuola (l'elenco statico è in prova-regressioni, blocco 44)
+    await p.evaluate(() => { document.getElementById('visuale').click(); document.getElementById('musica').click(); window.__volo.radio([['MIDWAY', 'Radio check, Leader.', 0]]); });
+    await p.waitForTimeout(500);
+    const scritte = await p.evaluate(() => {
+      const PERMESSI = '.riga, #armi, #carico, #carburante, #radio, .tasto, #scuola-segno, #debug, #ruota, #clicca';
+      const v = [];
+      for (const e of document.querySelectorAll('#hud *, #pulsanti *, body > *')) {
+        if (e.closest(PERMESSI) || ['SCRIPT', 'STYLE', 'CANVAS'].includes(e.tagName)) continue;
+        const t = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('').trim(); if (!t) continue;
+        const cs = getComputedStyle(e); if (e.closest('[hidden]') || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) continue;
+        const q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2 || q.right < 0 || q.bottom < 0 || q.left > innerWidth || q.top > innerHeight) continue;
+        v.push((e.id || e.className || e.tagName) + ': «' + t.slice(0, 40) + '»');
+      }
+      return v;
+    });
+    ok(`${etichetta}: in volo nessuna scritta sopra la scena oltre a contatori, strumenti, pulsanti e radio (visuale, musica e radio provate)`, !scritte.length, scritte.slice(0, 4).join(' | '));
     // service worker
     const sw = await p.evaluate(async () => { if (!('serviceWorker' in navigator)) return 'assente'; const r = await navigator.serviceWorker.getRegistration(); return r ? (r.active ? 'attivo' : 'registrato') : 'nessuno'; });
     console.log(`     ${etichetta}: service worker ${sw}`);

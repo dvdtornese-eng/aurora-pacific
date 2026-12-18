@@ -47,16 +47,16 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 
 
 // (18/12) l'HUD della sopravvivenza ha righe lunghe (tema dell'ondata, potenziamento, cuori): sul telefono in piedi non devono finire sotto i tre
-// tondi in alto a destra né sotto il consiglio del primo volo, e nessuna riga esce dallo schermo
+// tondi in alto a destra, e nessuna riga esce dallo schermo (dal 18/12 non c'è più il consiglio a schermo: lo dice la radio)
 const misuraHud = p => p.evaluate(() => {
   const vis = e => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };
   const dentro = (a, b) => a && b && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const righe = [...document.querySelectorAll('.angolo.sx .riga')].filter(vis), tondi = [...document.querySelectorAll('.angolo.dx .tondo')].filter(vis);
-  const cons = vis(document.getElementById('consiglio')), male = [];
+  const male = [];
   righe.forEach(e => { const r = e.getBoundingClientRect(), n = e.id || e.textContent.slice(0, 12);
     if (r.right > innerWidth + 1 || r.left < -1) male.push(n + ' fuori dallo schermo');
     const t = tondi.find(t => dentro(r, t.getBoundingClientRect())); if (t) male.push(`${n} [${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}] sotto il tondo ${t.id}`);
-    if (cons && dentro(r, cons)) male.push(n + ' sotto il consiglio'); });
+  });
   return male;
 });
 async function giro(nome, W, H, tocco, giorno = false) {
@@ -111,7 +111,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
   console.log('  HUD pausa', hud2);
   ok('nella pausa l\'HUD dice di appontare', /LAND ON DECK/.test(hud2));
   await p.screenshot({ path: `${OUT}/${nome}-2b-pausa.png` });
-  { const m = await misuraHud(p); ok('HUD in pausa (appontare): le righe non finiscono sotto i tondi o il consiglio', m.length === 0, m.join('; ')); }
+  { const m = await misuraHud(p); ok('HUD in pausa (appontare): le righe non finiscono sotto i tondi', m.length === 0, m.join('; ')); }
   // le navi nemiche: si porta la partita all'ondata 6 e si guardano da vicino
   await p.evaluate(() => { const s = window.__volo.partita(); s.mis.onda = 5; s.mis.pausaFino = s.passo; });
   await p.waitForFunction(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).length >= 1, null, { timeout: 30000 });
@@ -132,7 +132,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
   console.log('  scelta', JSON.stringify(bt));
   ok('i pulsanti diventano REPAIR / AMMO / WINGMAN', bt.map(x => x[0]).join() === 'REPAIR,AMMO,WINGMAN' && bt.every(x => !x[1]));
   await p.screenshot({ path: `${OUT}/scelta-${W}.png` });
-  { const m = await misuraHud(p); ok('HUD nella scelta del potenziamento: le righe non finiscono sotto i tondi o il consiglio', m.length === 0, m.join('; ')); }
+  { const m = await misuraHud(p); ok('HUD nella scelta del potenziamento: le righe non finiscono sotto i tondi', m.length === 0, m.join('; ')); }
   await p.evaluate(() => document.getElementById('t-razzi').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
   await p.waitForFunction(() => window.__volo.partita().mis.potDato === 1, null, { timeout: 10000 }).catch(() => {});
   ok('il terzo pulsante sceglie il gregario', await p.evaluate(() => window.__volo.partita().mis.pot === 'gregario'));
@@ -146,21 +146,28 @@ async function giro(nome, W, H, tocco, giorno = false) {
   console.log('  corazzata', JSON.stringify(nave));
   ok('la corazzata del boss c\'è', !!nave);
   await p.waitForTimeout(1500);
-  const etic = await p.evaluate(() => { const e = document.getElementById('marca-obiettivo'); return e.hidden ? '' : e.textContent; });
-  console.log('  etichetta', etic);
-  ok('l\'etichetta BATTLESHIP è sopra la corazzata', etic.startsWith('BATTLESHIP'));
+  // (18/12, Davide: «basta scritte a schermo, le informazioni rilevanti via radio») niente etichetta sopra la corazzata: la salute la dice la radio,
+  // a metà e quando è quasi finita
+  ok('niente etichetta a schermo sopra la corazzata', await p.evaluate(() => !document.getElementById('marca-obiettivo')));
+  const radioTesto = () => p.evaluate(() => [...document.querySelectorAll('#radio p')].map(r => r.textContent).join(' | '));
+  await p.evaluate(() => { const s = window.__volo.partita(), b = s.navi[s.mis.bossNave]; b.scudo = 0; b.salute = (b.saluteMax + b.scudoMax) * 0.45; });
+  await p.waitForTimeout(1500);
+  ok('la corazzata a metà: la radio lo dice', /Half her armor is gone/.test(await radioTesto()), await radioTesto());
+  await p.evaluate(() => { const s = window.__volo.partita(), b = s.navi[s.mis.bossNave]; b.salute = (b.saluteMax + b.scudoMax) * 0.15; });
+  await p.waitForTimeout(1500);
+  ok('la corazzata quasi finita: la radio lo dice', /breaking up/.test(await radioTesto()), await radioTesto());
   await p.screenshot({ path: `${OUT}/corazzata-${W}.png` });
-  // il ricognitore: arriva a metà ondata, l'etichetta SCOUT
+  // il ricognitore: arriva a metà ondata (18/12: senza etichetta a schermo, lo annuncia la radio)
   await p.evaluate(() => { const s = window.__volo.partita(); s.mis.bossNave = -1; s.mis.ricoDato = 0; s.mis.stato = 1; s.mis.onda = 3; s.mis.tema = 'zeri'; s.mis.lancio = s.passo - 20 * 60; });
   await p.waitForFunction(() => window.__volo.partita().mis.ricoId >= 0, null, { timeout: 15000 }).catch(() => {});
   // (il ricognitore corre a 80 m/s: a ogni giro lo si rimette 250 m davanti al muso, così sta nell'inquadratura anche con i fotogrammi lenti)
   for (let k = 0; k < 30; k++) {
     await p.evaluate(() => { const s = window.__volo.partita(), r = s.stormo.find(a => a.ricogn); if (!r) return; r.salute = r.saluteMax = 1e6; const l = Math.hypot(s.dir[0], s.dir[1], s.dir[2]) || 1; r.x = s.pos[0] + s.dir[0] / l * 250; r.y = s.pos[1] + s.dir[1] / l * 250 - 8; r.z = s.pos[2] + s.dir[2] / l * 250; r.ox = r.x; r.oy = r.y; r.oz = r.z; });
     await p.waitForTimeout(150);
-    if (await p.evaluate(() => { const e = document.getElementById('marca-obiettivo'); return !e.hidden && e.textContent.startsWith('SCOUT'); })) break;
+    if (await p.evaluate(() => { const s = window.__volo.partita(); return s.mis.ricoId >= 0 && s.stormo.some(a => a.ricogn && a.vivo); })) break;
   }
-  const etic2 = await p.evaluate(() => { const e = document.getElementById('marca-obiettivo'); return e.hidden ? '' : e.textContent; });
-  console.log('  etichetta', etic2, await p.evaluate(() => { const s = window.__volo.partita(), r = s.stormo.find(a => a.ricogn); return JSON.stringify([s.mis.ricoId, s.mis.ricoDato, s.mis.onda, s.mis.stato, !!r, r && [Math.round(r.x - s.pos[0]), Math.round(r.y - s.pos[1]), Math.round(r.z - s.pos[2])], r && r.vivo]); }));
+  const etic2 = (await p.evaluate(() => { const s = window.__volo.partita(); return s.mis.ricoId >= 0 && s.stormo.some(a => a.ricogn && a.vivo); })) ? 'SCOUT' : '';   // (18/12) senza etichetta: basta che il ricognitore sia in volo
+  console.log('  ricognitore', etic2, await p.evaluate(() => { const s = window.__volo.partita(), r = s.stormo.find(a => a.ricogn); return JSON.stringify([s.mis.ricoId, s.mis.ricoDato, s.mis.onda, s.mis.stato, !!r, r && [Math.round(r.x - s.pos[0]), Math.round(r.y - s.pos[1]), Math.round(r.z - s.pos[2])], r && r.vivo]); }));
   if (etic2.startsWith('SCOUT')) scoutVisto = true;   // (con i fotogrammi lenti dello swiftshader l'inquadratura a volte sfugge: basta in un formato)
   await p.screenshot({ path: `${OUT}/ricognitore-${W}.png` });
   // (regole 61) i temi: la notte (ondata 6), la tempesta (7) e il boss (5) col loro cielo e la loro riga nell'HUD
@@ -173,7 +180,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
     console.log('  tema', tema, 'HUD', hudT, 'meteo', JSON.stringify(met).slice(0, 120));
     ok(`l'ondata ${tema} lo scrive nell'HUD`, hudT.includes(nome));
     await p.screenshot({ path: `${OUT}/tema-${tema}-${W}.png` });
-    { const m = await misuraHud(p); ok(`HUD ondata ${tema}: le righe non finiscono sotto i tondi o il consiglio`, m.length === 0, m.join('; ')); }
+    { const m = await misuraHud(p); ok(`HUD ondata ${tema}: le righe non finiscono sotto i tondi`, m.length === 0, m.join('; ')); }
   }
   // si finiscono le vite: abbattuto tre volte
   await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 0; s.abbattutoVolte = 3; s.abbattuti = 4; });
@@ -202,6 +209,6 @@ if (vuole('iphone')) await giro('iphone-390x844', 390, 844, true);
 if (vuole('ipad')) await giro('ipad-820x1180', 820, 1180, true, true);
 if (vuole('ipad-di-lato')) await giro('ipad-1180x820', 1180, 820, true);
 await b.close(); srv.close();
-console.log(scoutVisto ? 'ok   l\'etichetta SCOUT è comparsa sopra il ricognitore' : 'AVVISO l\'etichetta SCOUT non è comparsa (inquadratura a mano con fotogrammi lenti: instabile, non è un errore del gioco)');
+console.log(scoutVisto ? 'ok   il ricognitore è in volo (senza etichetta a schermo: lo dice la radio)' : 'AVVISO il ricognitore non è arrivato in questa prova (instabile con fotogrammi lenti: non è un errore del gioco)');
 console.log(errori ? `${errori} errori` : 'tutto bene');
 process.exit(errori ? 1 : 0);

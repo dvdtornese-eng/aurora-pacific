@@ -94,14 +94,14 @@ try {
   ok('kill cam: la mira segue il bersaglio disegnato (errore < 0,05 m)', peggiore < 0.05, `errore massimo ${peggiore.toFixed(3)} m`);
 } catch (e) { ok('blocco 5: kill cam' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 6. RIENTRO ALLA BASE (17/12: «finisce le munizioni e non si capisce come ripartire»): c'è il cartello con le istruzioni, e in tutte le lingue.
+// 6. RIENTRO ALLA BASE (17/12: «finisce le munizioni e non si capisce come ripartire»; 18/12, Davide: «basta scritte sovrascritte a schermo, le
+//    informazioni rilevanti via radio»): prima c'era un cartello sulla scena (#rtb), ora lo dice la radio (riserva, secco, munizioni, winchester: le
+//    due che mandano a casa sono urgenti, priorità 0, e dicono dove andare) e la freccia verde indica la pista; le barre FUEL e AMMO restano.
 try {
-  ok('cartello rientro: elemento nella pagina', /id="rtb"/.test(leggi('index.html')));
-  ok('cartello rientro: acceso da main.js', /\$\('rtb'\)/.test(leggi('src/main.js')) && /OUT OF AMMO/.test(leggi('src/main.js')));
-  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
-    const t = leggi(`src/lingua/${l}-hud.js`);
-    ok(`cartello rientro: tradotto in ${l}`, /'OUT OF AMMO'/.test(t) && /LAND AT BASE TO REARM AND REFUEL/.test(t));
-  }
+  const rd = leggi('src/radio.js'), mn = leggi('src/main.js');
+  ok('rientro alla base: nessun cartello a schermo (#rtb) né in index.html né in main.js', !/id="rtb"/.test(leggi('index.html')) && !/\$\('rtb'\)/.test(mn));
+  ok('rientro alla base: la radio lo dice (riserva, secco, munizioni, winchester) e main.js le chiama dagli eventi della simulazione', /e === 'riserva' \|\| e === 'secco' \|\| e === 'munizioni' \|\| e === 'winchester'\) radio\.di\(e, tempo\)/.test(mn));
+  ok('rientro alla base: «riserva», «secco» e «winchester» sono urgenti (priorità 0) e mandano alla pista (Midway, portaerei, freccia verde)', /\briserva: 0\b/.test(rd) && /\bsecco: 0\b/.test(rd) && /\bwinchester: 0\b/.test(rd) && /Land at Midway or on the carrier to refuel/.test(rd) && /follow the green arrow/.test(rd));
 } catch (e) { ok('blocco 6: rientro alla base' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 7. FISCHIO TIPO LARSEN (17/12: «in volo ovunque va in Larsen»): la sirena dei tuffatori era un tono fisso a 690 Hz (e 1380, 2070) acceso
@@ -539,10 +539,9 @@ try {
 try {
   const cs = leggi('src/consigli.js'), mj = leggi('src/main.js'), css = leggi('src/stile.css'), ht = leggi('index.html');
   ok('consigli: solo interfaccia (nessun import del registro né della simulazione di scrittura)', !/from '\.\/registro\.js'/.test(cs) && !/\bannota\(/.test(cs));
-  ok('consigli: l\'elemento #consiglio c\'è nella pagina ed è un avviso a voce bassa (aria-live=polite)', /<p id="consiglio"[^>]*aria-live="polite"/.test(ht));
+  ok('consigli: nessun cartello #consiglio nella pagina né nello stile (18/12: li dice la radio, vedi blocco 44)', !/id="consiglio"/.test(ht) && !/#consiglio\b/.test(css));
   ok('consigli: nel volo vero spariscono con kill cam, epilogo, attesa, replay, montaggio e cinegiornale', /if \(modo === 'volo'\) consigli\.aggiorna\(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam\.attiva\(\) && !cg\.attivo\(\)\)/.test(mj) && /else consigli\.nascondi\(\)/.test(mj));
-  ok('consigli: non bloccano i tocchi e in verticale stanno in alto', /#consiglio\{[^}]*pointer-events:none/.test(css) && /@media \(orientation:portrait\)\{#consiglio\{bottom:auto;top:/.test(css));
-  ok('consigli: l\'avviso «ruota il telefono» gli cede il posto (in verticale stavano uno sopra l\'altro)', /classList\.toggle\('consiglio-acceso'/.test(cs) && /body\.consiglio-acceso #ruota\{opacity:0/.test(css));
+  ok('consigli: li dice la radio di Midway (main.js li passa a radio.istruzione), non toccano più la pagina', /creaConsigli\(\{ di: frase => radio\.istruzione\(frase, tempo\)/.test(mj) && !/\b(document|textContent|innerHTML|classList|getElementById)\b/.test(cs.replace(/\/\/[^\n]*/g, '')));
 } catch (e) { ok('blocco 23: consigli del primo volo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 24. FINE MISSIONE (rientrata il 18/12): stelle una a una, numeri che salgono, medaglie, pulsanti sempre in vista. Il debriefing è lungo, su
@@ -860,7 +859,7 @@ try {
   ok('carta tattica: la minimappa si ingrandisce (hud.js: commutaMappa, riquadroMappa, legenda)', /function commutaMappa\(\)/.test(hd) && /function riquadroMappa\(\)/.test(hd) && /legendaMappa\(/.test(hd) && /commutaMappa, riquadroMappa/.test(hd));
   ok('carta tattica: nessun pulsante trasparente sopra la minimappa (rubava il pollice dello stick)', !/id="mappa-tocco"/.test(ix) && !/#mappa-tocco/.test(cs));
   ok('carta tattica: il tasto N e il tocco breve (300 ms, 12 px) la commutano, senza fermare l\'evento (main.js)', /KeyN' && !e\.repeat && modo === 'volo'/.test(mn) && /e\.timeStamp - d\.t > 300 \|\| Math\.hypot\(e\.clientX - d\.x, e\.clientY - d\.y\) > 12/.test(mn) && !/pointerdown', e => \{[^}]*stopPropagation[^}]*tocchiMappa/.test(mn));
-  ok('carta tattica: il consiglio e la chat si nascondono con visibility (non opacity)', /body\.carta-grande #consiglio\{visibility:hidden\}/.test(cs) && /body\.carta-grande #radio\{visibility:hidden\}/.test(cs));
+  ok('carta tattica: la chat della radio si nasconde con visibility (non opacity)', /body\.carta-grande #radio\{visibility:hidden\}/.test(cs));
   ok('carta tattica: il tasto N è nell\'elenco dei comandi', /<kbd>N<\/kbd><\/dt><dd>Tactical map/.test(ix));
   ok('pausa: il foglio degli obiettivi (index.html, menu.pausaObiettivi, main.js mostra) e niente nel Dogfight', /id="pausa-obiettivi"/.test(ix) && /function pausaObiettivi\(s\)/.test(me) && /m\.sopravvivenza \|\| !m\.obiettivi/.test(me) && /menu\.pausaObiettivi\(partita\)/.test(mn));
   ok('pausa: il foglio sta sotto la barra in alto (top ≥ 66 px) e sul telefono in piedi sotto il pulsante musica (top 150 px)', /#pausa-obiettivi\{[^}]*top:max\(66px/.test(cs) && /#pausa-obiettivi\{right:12px;top:150px/.test(cs));
@@ -933,10 +932,10 @@ try {
   const vsrc = leggi('src/sim/volo.js');
   ok('sopravvivenza: il modificatore TEMPESTA c\'è solo se la simulazione ha le celle di temporale (celleTempesta definita)', !!M.MODIFICATORI.tempesta === /function celleTempesta|celleTempesta\s*=|import[^;]*celleTempesta/.test(vsrc));
   const mn = leggi('src/main.js'), ix36 = leggi('index.html'), cs36 = leggi('src/stile.css');
-  ok('sopravvivenza: l\'etichetta sopra la corazzata e il ricognitore (#marca-obiettivo) esiste in index.html e in stile.css, e main.js non usa variabili che non dichiara (tipoV)', /id="marca-obiettivo"/.test(ix36) && /#marca-obiettivo\{/.test(cs36) && /\$\('marca-obiettivo'\)/.test(mn) && (!/\btipoV\b/.test(mn) || /(let|const|var)\s+[^;]*\btipoV\b/.test(mn)));
+  ok('sopravvivenza: niente etichetta sopra la corazzata e il ricognitore (18/12: via radio): la radio dice quando la corazzata è a metà e quasi finita, main.js non usa variabili che non dichiara (tipoV)', !/id="marca-obiettivo"/.test(ix36) && !/#marca-obiettivo/.test(cs36) && !/marca-obiettivo/.test(mn) && /radio\.di\('corazzataQuasi', tempo\)/.test(mn) && /radio\.di\('corazzataMeta', tempo\)/.test(mn) && (!/\btipoV\b/.test(mn) || /(let|const|var)\s+[^;]*\btipoV\b/.test(mn)));
   ok('sopravvivenza: durante la scelta del potenziamento i tre pulsanti delle armi diventano REPAIR / AMMO / WINGMAN (stessi bit dei tasti 1/2/3, s.tastiArmi)', /nomi = \['REPAIR', 'AMMO', 'WINGMAN'\]/.test(mn) && /s\.tastiArmi = /.test(vsrc) && /\.tasto\.arma\.scelta\{/.test(cs36));
-  ok('sopravvivenza: sul telefono in piedi la riga dell\'ondata (lunga) sta da sola e più piccola, e su ogni schermo i contatori vanno a capo prima dei tondi; il consiglio scende sotto il blocco dei contatori (prima finivano uno sopra l\'altro e sotto i tondi)',
-    /classList\.toggle\('surv', !!\(partita\.mis && partita\.mis\.def\.sopravvivenza\)\)/.test(mn) && /#riga-m1\.surv\{flex:1 0 100%/.test(cs36) && /\n\.angolo\.sx\{flex-wrap:wrap;gap:6px 14px;max-width:calc\(100% - 204px\)\}/.test(cs36) && /#consiglio\{bottom:auto;top:max\(86px,[^;]*var\(--sx-fondo/.test(cs36));
+  ok('sopravvivenza: sul telefono in piedi la riga dell\'ondata (lunga) sta da sola e più piccola, e su ogni schermo i contatori vanno a capo prima dei tondi; i contatori non finiscono sotto i tondi (prima finivano uno sopra l\'altro)',
+    /classList\.toggle\('surv', !!\(partita\.mis && partita\.mis\.def\.sopravvivenza\)\)/.test(mn) && /#riga-m1\.surv\{flex:1 0 100%/.test(cs36) && /\n\.angolo\.sx\{flex-wrap:wrap;gap:6px 14px;max-width:calc\(100% - 204px\)\}/.test(cs36));
   ok('sopravvivenza: le registrazioni portano il modificatore (registro.modificatore) e il replay lo rimette', /registro\.modificatore = modificatore/.test(mn) && /replay \? replay\.modificatore/.test(mn));
 } catch (e) { ok('blocco 39: sopravvivenza completa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
@@ -1144,6 +1143,55 @@ try {
   }
   ok('tenaglia: le frasi radio (anche la variante Sakura Leader) hanno la riga nelle sei lingue', manca.length === 0, manca.slice(0, 3).join(' | '));
 } catch (e) { ok('blocco 43: IA parte C (tenaglia, picchiata, navi furbe)' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 44. NIENTE SCRITTE A SCHERMO SOPRA LA SCENA (18/12, Davide: «ti avevo già detto basta tutte ste scritte sovrascritte a schermo anche male: dai solo le
+//     informazioni rilevanti per il gioco e falle via radio»). Sopra la scena c'erano cartelli che comparivano e sparivano (VIEW · COCKPIT, LOOK BACK,
+//     MUSIC ON, i consigli del primo volo, il cartello di rientro, l'etichetta sulla corazzata, il nome sugli anelli della radio). Ora restano i
+//     contatori, gli strumenti, le barre, i pulsanti, la minimappa e i numeri (distanze) accanto a frecce e anelli (la freccia di bordo porta anche il tipo, voce IN: ZERO, BOMBER…); il resto lo dice la radio di bordo
+//     (radio.js, `istruzione` per consigli e avvisi dei comandi). Il controllo qui sotto ferma la build se in index.html, sopra la scena, compare un
+//     elemento che non è nell'elenco: un cartello nuovo va fatto dire dalla radio; se è uno strumento vero, lo si aggiunge all'elenco dicendo perché.
+try {
+  const ht = leggi('index.html'), mn = leggi('src/main.js'), css = leggi('src/stile.css') + leggi('src/stile-40.css'), cs = leggi('src/consigli.js'), hd = leggi('src/hud.js'), rd = leggi('src/radio.js');
+  const idDi = x => [...x.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  const a = ht.indexOf('<div id="hud"'), b = ht.indexOf('<div id="stick"'), c = ht.indexOf('<!-- menu, pausa e fine volo');
+  // contatori, strumenti, barre, pulsanti, minimappa, chat della radio e il cartello della scuola di volo (la lezione stessa, non un avviso)
+  const PERMESSI_HUD = ['hud', 'strumenti', 'riga-zeri', 'h-zeri', 'riga-m1', 'h-m1', 'h-m1-n', 'riga-m2', 'h-m2', 'h-m2-n', 'riga-terra', 'h-terra', 'h-tempo', 'armi', 'salute', 'h-salute',
+    'carico', 'h-cb', 'h-cg', 'h-cr', 'carburante', 'h-fuel-n', 'h-fuel', 'h-ammo-n', 'h-ammo-b', 'h-ammo', 'visuale', 'musica', 'pausa', 'colpito', 'scuola-segno', 'radio', 'debug'];
+  const PERMESSI_TASTI = ['stick', 'pomello', 'pulsanti', 't-fuoco', 't-turbo', 't-freno', 't-manovra', 't-carrello', 't-ordini', 't-bomba', 't-grappolo', 't-razzi', 't-vista', 't-dietro'];
+  ok('niente scritte a schermo: in volo l\'HUD ha solo contatori, strumenti, barre, pulsanti, radio e cartello della scuola', a > 0 && b > a && idDi(ht.slice(a, b)).every(i => PERMESSI_HUD.includes(i)), idDi(ht.slice(a, b)).filter(i => !PERMESSI_HUD.includes(i)).join(', '));
+  ok('niente scritte a schermo: i pulsanti a schermo sono quelli noti (nessun cartello tra i tasti)', b > 0 && c > b && idDi(ht.slice(b, c)).every(i => PERMESSI_TASTI.includes(i)), idDi(ht.slice(b, c)).filter(i => !PERMESSI_TASTI.includes(i)).join(', '));
+  const TOLTI = ['messaggio', 'consiglio', 'rtb', 'marca-obiettivo', 'avviso'];
+  ok('niente scritte a schermo: messaggio, consiglio, cartello di rientro, etichetta dell\'obiettivo e avviso non esistono più (pagina, stile, main.js)',
+    TOLTI.every(i => !ht.includes(`id="${i}"`) && !new RegExp(`#${i}[\\s{.,:\\[]`).test(css) && !mn.includes(`$('${i}')`) && !mn.includes(`getElementById('${i}')`)));
+  ok('niente scritte a schermo: main.js non ha più messaggio(), messaggioVista() né la coda dei messaggi', !/function (messaggio|messaggioVista|scriviMessaggio)\b/.test(mn) && !/\bmessaggio(Vista)?\(/.test(mn) && !/hud\.messaggio/.test(mn));
+  ok('niente scritte a schermo: i nomi sugli anelli dei segnali radio non si disegnano più (resta la distanza)', /const testo = distTesto\(dist\);/.test(hd) && !/trad\(q\.testo\)/.test(hd));
+  ok('niente scritte a schermo: la scritta della freccia di bordo (tipo e distanza) non finisce sulla chat della radio (telefono di lato: la copriva, ora che la radio dice anche i consigli)', /function triangolo[\s\S]*?const zc = zonaChat\(w, h\)[\s\S]*?tx = mancino \? c0 - 8 - wTot \/ 2 : c1x \+ 8 \+ wTot \/ 2/.test(hd));
+  ok('niente scritte a schermo: la radio ha istruzione() e la usano i consigli, «il mouse non si blocca» e lo schermo intero', /function istruzione\(/.test(rd) && /istruzione,/.test(rd) && /creaConsigli\(\{ di: frase => radio\.istruzione\(frase, tempo\)/.test(mn) && /radio\.istruzione\('Leader, the mouse won\\'t lock/.test(mn) && /radio\.istruzione\('Full screen is not available here/.test(mn));
+  // le frasi nuove: ognuna in tutte le lingue (la build di controlla-lingua guarda anche questo, ma qui si dice cosa protegge)
+  const { creaConsigli, FRASI_CONSIGLI } = await import(path.join(PAC, 'src/consigli.js'));
+  const { DIZIONARI } = await import(path.join(PAC, 'src/lingua/dizionari.js'));
+  const ALTRE = ["Leader, the mouse won't lock. Aim with the pointer, the keyboard works too.", 'Full screen is not available here. Tap Share, then Add to Home Screen.', 'Kirishima is hit hard. Half her armor is gone!', "Kirishima is breaking up! One more pass and she's finished!"];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const chiavi = new Set(DIZIONARI[l].flatMap(d => Object.keys(d)));
+    const mancano = [...FRASI_CONSIGLI, ...ALTRE].filter(f => !chiavi.has(f));
+    ok(`niente scritte a schermo: le ${FRASI_CONSIGLI.length + ALTRE.length} frasi dette in radio hanno la riga in ${l}`, mancano.length === 0, mancano.slice(0, 2).join(' | '));
+  }
+  // i consigli «a macchina»: la radio dice una frase alla volta, e la stessa non si ripete a ogni fotogramma
+  const dette = [], visti = [];
+  const cons = creaConsigli({ di: f => dette.push(f), dispositivo: () => 'tocco', voli: () => 0, visti: () => visti, ricorda: id => visti.push(id) });
+  const st = { zeri: [{ vivo: true, x: 0, y: 0, z: 3000, id: 0 }], abbattuti: 0, pos: [0, 0, 0], dir: [1, 0, 0], scuola: false, ord: null, carb: -1, carrello: 0, rulla: 0, terreno: { piste: [] }, aTerra: [], mezzi: [] };
+  const passo = (sec, sx = 0) => { for (let i = 0; i < Math.round(sec * 30); i++) cons.aggiorna(st, { sx, sy: 0, b: 0 }, 1 / 30, true); };
+  passo(6);
+  ok('consigli: fermi per 6 s la radio dice UNA frase sullo sterzo (non una a fotogramma)', dette.length === 1 && /steer/.test(dette[0]) && /^Leader, /.test(dette[0]), JSON.stringify(dette));
+  passo(1.5, 100);
+  ok('consigli: dopo aver sterzato la radio indica il nemico («Turn toward the red marker»), una volta', dette.length === 2 && /red marker/.test(dette[1]), JSON.stringify(dette));
+  st.dir = [0, 0, 1]; st.zeri[0].z = 1000; passo(2);
+  ok('consigli: col nemico nell\'anello la radio dice di tenere premuto il fuoco', dette.length === 3 && /Hold FIRE/.test(dette[2]), JSON.stringify(dette));
+  for (let k = 0; k < 6; k++) { st.dir = [1, 0, 0]; passo(0.5); st.dir = [0, 0, 1]; passo(0.5); }   // il bersaglio entra ed esce dall'anello per 6 s
+  ok('consigli: se il nemico entra ed esce dall\'anello la frase non si ripete prima di 20 s', dette.length <= 4, JSON.stringify(dette));
+  st.abbattuti = 1; passo(1);
+  ok('consigli: al primo abbattimento la radio dice di finire gli altri, e ogni frase detta è una di quelle tradotte', /finish the rest/.test(dette[dette.length - 1]) && dette.every(f => FRASI_CONSIGLI.includes(f)), JSON.stringify(dette.slice(-2)));
+} catch (e) { ok('blocco 44: niente scritte a schermo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

@@ -84,8 +84,7 @@ export function accendiHud() {
   const q = id => document.getElementById(id);
   for (const id of ['carico', 'carburante']) { const e = q(id); if (e) e.hidden = false; }
   document.querySelectorAll('.tasto').forEach(e => { e.hidden = false; });
-  const rt = q('rtb'); if (rt) { rt.className = ''; rt.firstChild.textContent = 'OUT OF AMMO'; rt.lastChild.textContent = 'LAND AT BASE TO REARM AND REFUEL · 12.3 KM'; rt.hidden = false; }
-  const ms = q('messaggio'); if (ms) { ms.textContent = 'LOOK BACK'; ms.hidden = false; }
+  // (18/12) niente più cartelli sulla scena (rientro, messaggi): le frasi più lunghe stanno nella chat della radio, che la prova riempie a parte
 }
 
 // Una frase vista senza traduzione: è davvero inglese rimasto, o un nome proprio, una sigla, un numero romano? (euristica per la prova)

@@ -58,7 +58,7 @@ async function caso(nome, setup, prova) {
   const S = {
     p, ctx,
     passiAlSecondo: async (ms = 3000) => { const a = await p.evaluate(() => ({ t: performance.now(), n: window.__volo.partita().passo })); await p.waitForTimeout(ms); const b = await p.evaluate(() => ({ t: performance.now(), n: window.__volo.partita().passo })); return (b.n - a.n) / ((b.t - a.t) / 1000); },
-    stato: () => p.evaluate(() => ({ attesa: document.body.classList.contains('attesa'), senza: document.body.classList.contains('senza-blocco'), veloVisibile: !document.getElementById('clicca').hidden, bloccato: !!document.pointerLockElement, msg: document.getElementById('messaggio').hidden ? '' : document.getElementById('messaggio').textContent, mira: window.__volo.comandi.stato.mira.m.x, disp: window.__volo.comandi.stato.dispositivo })),
+    stato: () => p.evaluate(() => ({ attesa: document.body.classList.contains('attesa'), senza: document.body.classList.contains('senza-blocco'), veloVisibile: !document.getElementById('clicca').hidden, bloccato: !!document.pointerLockElement, msg: [...document.querySelectorAll('#radio p')].map(r => r.textContent).join(' | '), mira: window.__volo.comandi.stato.mira.m.x, disp: window.__volo.comandi.stato.dispositivo })),
   };
   try { await prova(S); } finally { await ctx.close(); }
   ok(`caso ${nome}: nessun errore di pagina`, !errs.length, errs.join(' | '));
@@ -73,7 +73,7 @@ await caso('A (senza requestPointerLock)', CASI.A, async S => {
   await S.p.mouse.move(720, 450); await S.p.mouse.move(300, 450, { steps: 5 }); await S.p.waitForTimeout(600);
   const s1 = await S.stato();
   ok('A: a puntatore libero il cursore a sinistra del centro gira a sinistra (cloche x < 0)', s1.disp === 'mouse' && s1.mira < -0.3, `disp ${s1.disp} x ${s1.mira.toFixed(2)}`);
-  ok('A: si dice che il mouse non si blocca', /MOUSE LOCK UNAVAILABLE/.test(s1.msg) && s1.senza, JSON.stringify({ msg: s1.msg, senza: s1.senza }));
+  ok('A: la radio dice che il mouse non si blocca (niente cartello a schermo)', /mouse won't lock/.test(s1.msg) && s1.senza, JSON.stringify({ msg: s1.msg, senza: s1.senza }));
   ok('A: il volo continua a girare', (await S.passiAlSecondo(1500)) > PASSI_MIN);
 });
 
@@ -88,7 +88,7 @@ await caso('B (blocco che non risponde)', CASI.B, async S => {
   const s1 = await S.stato();
   ok('B: dopo il clic senza risposta non si aspetta più, si vola a puntatore libero', !s1.attesa && s1.senza && !s1.veloVisibile, JSON.stringify(s1));
   ok('B: il volo gira', (await S.passiAlSecondo()) > PASSI_MIN);
-  ok('B: si dice che il mouse non si blocca', /MOUSE LOCK UNAVAILABLE/.test(s1.msg), s1.msg);
+  ok('B: la radio dice che il mouse non si blocca', /mouse won't lock/.test(s1.msg), s1.msg);
 });
 
 await caso('C (blocco rifiutato con errore)', CASI.C, async S => {
@@ -113,7 +113,7 @@ await caso('D (blocco vero)', CASI.D, async S => {
   ok('D: il volo gira', (await S.passiAlSecondo()) > PASSI_MIN);
   await S.p.mouse.move(720, 450); await S.p.mouse.move(300, 450, { steps: 5 }); await S.p.waitForTimeout(600);
   const s1 = await S.stato();
-  ok('D: nessun messaggio sul blocco non disponibile', !/MOUSE LOCK UNAVAILABLE/.test(s1.msg), s1.msg);
+  ok('D: nessuna frase sul blocco non disponibile', !/mouse won't lock/.test(s1.msg), s1.msg);
 });
 
 await caso('E (tastiera e cursore fermo)', CASI.A, async S => {
