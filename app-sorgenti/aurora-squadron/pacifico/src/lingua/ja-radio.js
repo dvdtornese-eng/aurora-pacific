@@ -450,6 +450,7 @@ export default {
   "Low on fuel or ammo? Head for the carrier, press G and land into the wind.": "燃料か弾薬が少ない？空母へ向かい、Gを押して向かい風で着艦しろ。",
   "Low on fuel or ammo? Head for the carrier, gear down and land into the wind.": "燃料か弾薬が少ない？空母へ向かい、脚を出して向かい風で着艦しろ。",
   "Leader, the mouse won't lock. Aim with the pointer, the keyboard works too.": "Leader、マウスがロックできない。ポインターで狙え、キーボードも使える。",
+  "Guns up, Leader!": "Leader、銃の準備よし！",
   "Full screen is not available here. Tap Share, then Add to Home Screen.": "ここでは全画面にできない。共有をタップして、ホーム画面に追加しろ。",
   "Kirishima is hit hard. Half her armor is gone!": "Kirishimaに大打撃！装甲が半分も失われたぞ！",
   "Kirishima is breaking up! One more pass and she's finished!": "Kirishimaが崩れていく！もう一撃で撃沈だ！",

@@ -554,7 +554,7 @@ export function creaAudioGioco(suoni) {
   // un evento della simulazione (gli stessi di partita.eventi): true se l'ha suonato, false se tocca al sintetizzatore
   function evento(e, partita, passo, n) {
     switch (e) {
-      case 'sparo': sparo(passo); return true;
+      case 'sparo': case 'sparoMitr': sparo(passo); return true;   // (126) anche i mitraglieri dei bombardieri
       case 'sparoNemico': {
         const c = doveColpo(partita, 0, n.sparoNemico++);
         if (!c) return true;

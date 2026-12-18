@@ -16,7 +16,8 @@ import { quotaSolida, AREA, PORTAEREI, naveLocale } from './mondo.js';
 import { GIAPPONE, USA } from '../squadre.js';
 import { casuale, gira, danneggia, affonda, spara, livello, NEMICI, GIRA_CACCIA, GIRA_BOMBARDIERE, bancataVera } from './nemici.js';
 import { TIPI_NAVE } from './navi.js';
-import { creaGregari, pilotaGregario, abbattiGregario, zeriControGregari, contaGregari, improntaGregari } from './gregari.js';
+import { creaGregari, pilotaGregario, abbattiGregario, zeriControGregari, contaGregari, improntaGregari, ferisciZero } from './gregari.js';
+import { POSTI, postoNelMondo, bersaglioDelPosto, postoCheCopre, improntaMitraglieri } from './mitraglieri.js';   // (126) i mitraglieri dei bombardieri
 import { INTENTO, CERVELLO, osserva, guida, passoTerra, rientra, decolla, spendi, improntaCervello } from './cervello.js';   // (regole 119) il cervello degli aerei: carrello, rientro, atterraggio, decollo
 
 // i modelli 3D (nomi in grafica/flotta.js) e il ruolo: 0 caccia, 1 bombardiere
@@ -51,7 +52,10 @@ export const BATTAGLIA = {
   bombardieri: 12, scorta: 8, quotaIncursione: 800, bombe: 4,
   rottura: 150,              // passi in cui la formazione resta rotta dopo un ingaggio
   scarto: 20,                // passi tra un verso e l'altro dello scarto di un bombardiere colpito
-  mitraglieriG3M: 18, probabilitaG3M: 0.1,   // ogni quanti passi sparano i cannoni del G3M (uno per cannone), probabilità di colpo
+  // (126) mitraglieri dei bombardieri contro gli altri aerei (vedi mitraglieriIA): ogni posto spara ogni `cadenzaMitraglieri` passi a chi entra nel
+  // suo settore (sim/mitraglieri.js), a probabilità per colpo: `probabilitaG3M` per tutti, `probabilitaB17` per le Fortezze (che hanno più posti
+  // e quindi più colpi: prima era una raffica ogni 24 passi con 0,12), `missioni.mitraglieri` per le Fortezze da scortare
+  cadenzaMitraglieri: 20, probabilitaG3M: 0.1, probabilitaB17: 0.05,
   // contrattacco (25/11, con i B-17 trovati da Davide): come il 4 giugno 1942, le Fortezze Volanti decollano da Midway
   // e bombardano dall'alto la flotta nemica. Tre pattuglie di tre a V, una nave per pattuglia; ogni B-17 sgancia una
   // fila di bombe che arrivano in mare qualche secondo dopo (dall'alto si sbaglia spesso: colonne d'acqua). Una bomba
@@ -62,14 +66,14 @@ export const BATTAGLIA = {
   traContrattacchi: [9000, 12000],    // poi ogni 2 min 30 s – 3 min 20 s
   b17: 9, quotaB17: 1300, bombeB17: 8, dannoBomba: 1800, cadutaBomba: 420, sparsoBomba: 70, saluteB17: 220,
   corazzaB17: 0.35,          // le Fortezze Volanti incassavano: i colpi degli Zero e delle navi fanno un terzo del danno
-  mitraglieriB17: 24,        // ogni quanti passi i mitraglieri di un B-17 sparano a uno Zero vicino (entro 450 m)
   // (2/12) i mitraglieri dei bombardieri giapponesi contro il giocatore (vedi mitraglieri): portata (m), un colpo ogni
   // `cadenza` passi, `raffica` colpi poi `pausa` passi (più fino a 40 a caso); traccianti veri a `vel` m/s che vivono
   // `vita` passi, dispersione = quella del livello × `dispersione` (mirare da un'arma girevole su un aereo che balla è
-  // più difficile); `cono`: il coseno oltre il quale il giocatore è davanti al muso, dove le armi di difesa non arrivano
-  // (G3M: torretta sul dorso, cannone in coda e finestrini laterali; B5N e D3A: una mitragliatrice dietro al pilota)
+  // più difficile). (126) Spara solo il posto (torretta, coda, finestrino…) che ha il giocatore nel suo settore e da dove sta
+  // davvero (sim/mitraglieri.js, POSTI): davanti al muso un bombardiere non ha armi. `difesa` (16/12, rientrata il 18/12): la formazione
+  // che si stringe, il fuoco incrociato (`portataAiuto`, `vicino`) e gli angoli di tiro da dietro (`coda*`) e dall'alto (`alto*`)
   difesa: { raggio: 2200, stretta: 0.03, fianco: 0.22, dietro: 0.08, virata: 180, velUscita: 62, giocatore: 0.8, vicino: 250, intercettori: 2, portataAiuto: 650, codaCos: -0.6, codaQuota: 0.3, codaDisp: 0.55, codaDanno: 2.2, altoSen: 0.2, altoSalta: 0.55 },
-  mitraglieri: { portata: 520, cadenza: 5, raffica: 8, pausa: 75, vel: 760, vita: 80, dispersione: 1.5, conoG3M: 0.6, cono: 0.15 },
+  mitraglieri: { portata: 520, cadenza: 5, raffica: 8, pausa: 75, vel: 760, vita: 80, dispersione: 1.5 },
   // (16/12, regole 42, Davide: nemici nuovi, «aerosiluranti che attaccano la portaerei amica a bassa quota») la portaerei
   // americana può essere attaccata nelle missioni di difesa della flotta (`s.nave`, creata dall'evento 'flotta'): B5N che
   // arrivano a pelo d'acqua (`quota`, m) e a `sgancio` metri lanciano un siluro (`velSiluro` m/s, vive `vitaSiluro` passi)
@@ -85,8 +89,8 @@ export const BATTAGLIA = {
   sorvolo: { primo: 1500, tra: [7800, 9600], quota: 1600, raggio: 5000, scarto: 700, vel: 75 },
   // (6/12) le scorte delle missioni (missioni.js): senza il giocatore i cacciatori devono riuscire ad abbattere i B-17.
   // precisione: probabilità di colpo di un cacciatore (gli altri caccia: probabilita); corazza: il danno che prende un
-  // B-17 da scortare; mitraglieri: probabilità di colpo dei suoi mitraglieri
-  missioni: { precisione: 0.24, corazza: 0.6, mitraglieri: 0.03 },
+  // B-17 da scortare; mitraglieri: probabilità di colpo, per colpo, dei suoi mitraglieri (0,03 con una raffica ogni 24 passi; ora ~2,5 posti ogni 20)
+  missioni: { precisione: 0.24, corazza: 0.6, mitraglieri: 0.012 },
 };
 // da dove partono i B-17: la pista di Eastern Island [DA VERIFICARE] punto inventato come gli altri
 const PISTA_B17 = [300, 0];
@@ -169,6 +173,7 @@ export function passoBattaglia(s) {
     a.ox = a.x; a.oy = a.y; a.oz = a.z;
     if (a.vivo) {
       if (a.gregario) pilotaGregario(s, a); else pilota(s, a);
+      if (a.vivo && !a.via) mitraglieriIA(s, a);   // (126) i mitraglieri dei bombardieri
       if (a.via) {
         // (119) un aereo atterrato (benzina, munizioni o danni) è sostituito dopo un po', come uno abbattuto
         if (a.cv && a.cv.rientrato && !a.incursione && !a.contro && !a.missione) s.rinforzi.push({ squadra: a.squadra, m: a.m, ruolo: a.ruolo, quando: s.passo + BATTAGLIA.rinforzo[1] });
@@ -393,7 +398,6 @@ function pilotaB17(s, a, D) {
   }
   const dx = tx - a.x, dz = tz - a.z, dO = Math.sqrt(dx * dx + dz * dz) || 1;
   D[0] = dx / dO; D[2] = dz / dO; D[1] = (a.quota - a.y) / 300;
-  mitraglieriB17(s, a, 0.12);
   if (a.aCasa) { if (dO < 600) a.via = 1; return 75; }
   if ((dO < 100 || a.sganciate) && s.passo >= a.prossimo) {
     // la bomba arriva in mare cadutaBomba passi dopo, sotto il punto di sgancio (più o meno: dall'alto si sbaglia)
@@ -403,17 +407,6 @@ function pilotaB17(s, a, D) {
     if (a.sganciate >= a.bombe) a.aCasa = 1;
   }
   return 75;
-}
-
-// i mitraglieri di bordo di un B-17: una raffica contro lo Zero più vicino entro 450 m, che va a segno con
-// probabilità `probabilita` (0,12 nel contrattacco; nelle scorte delle missioni meno: il lavoro lo deve fare il giocatore)
-function mitraglieriB17(s, a, probabilita) {
-  if ((s.passo + a.id) % BATTAGLIA.mitraglieriB17 !== 0) return;
-  const z = piuVicino(s, a, GIAPPONE, 450);
-  if (!z) return;
-  const ex = z.x - a.x, ey = z.y - a.y, ez = z.z - a.z, l = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
-  s.lampi.push({ tipo: 'raffica', x: a.x + ex / l * 8, y: a.y + ey / l * 8, z: a.z + ez / l * 8, fx: ex / l, fy: ey / l, fz: ez / l, sq: USA });
-  if (casuale(s) < probabilita) ferisciAereo(s, z, BATTAGLIA.danno, z.x, z.y, z.z);
 }
 
 // le bombe dei B-17 che arrivano in mare: sullo scafo di una nave nemica danno ed esplosione, altrimenti una colonna
@@ -509,25 +502,35 @@ function minacciaFormazione(s) {
   return r;
 }
 
-// i due cannoni in coda al G3M: ogni tanto (ogni mitraglieriG3M passi) una raffica per cannone contro il caccia
-// americano più vicino entro 450 m (colpi finti, a probabilità). Contro il giocatore sparano i colpi veri di mitraglieri.
-function cannoniG3M(s, a) {
-  const B = BATTAGLIA;
-  if ((s.passo + a.id) % B.mitraglieriG3M !== 0) return;
-  let z = null;
-  const m = minacciaFormazione(s);
-  if (m.id >= 0) {
-    // il fuoco incrociato: tutti sull'attaccante della formazione, se è a tiro (entro portataAiuto)
-    for (const b of s.stormo) if (b.id === m.id) { z = b; break; }
-    if (z) { const ex = z.x - a.x, ey = z.y - a.y, ez = z.z - a.z, pa = B.difesa.portataAiuto; if (!z.vivo || ex * ex + ey * ey + ez * ez > pa * pa) z = null; }
-  }
-  if (!z) z = piuVicino(s, a, USA, 450);
-  if (!z) return;
-  const ex = z.x - a.x, ey = z.y - a.y, ez = z.z - a.z, l = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
-  for (let k = 0; k < 2; k++) {
-    // i due traccianti partono da punti vicini (una canna per lato)
-    s.lampi.push({ tipo: 'raffica', x: a.x + ex / l * 8, y: a.y + ey / l * 8 + (k ? 1.5 : -1.5), z: a.z + ez / l * 8, fx: ex / l, fy: ey / l, fz: ez / l, sq: GIAPPONE });
-    if (casuale(s) < B.probabilitaG3M) ferisciAereo(s, z, B.danno, z.x, z.y, z.z);
+// (126, 18/12) I mitraglieri dei bombardieri della battaglia, nemici e amici, gregari compresi (Davide: «sparano in direzione avversaria
+// se sono vicini»). Ogni posto del modello (torretta, coda, finestrini: sim/mitraglieri.js, POSTI) guarda l'aereo avversario più vicino
+// che entra nel suo settore, entro la portata, e ogni `cadenzaMitraglieri` passi (sfasati per posto e per aereo) gli lancia una raffica
+// dal suo punto vero (un lampo `raffica` con la bocca accesa) che lo colpisce a probabilità, come i duelli dei caccia della battaglia.
+// Prima c'erano i due cannoni in coda del solo G3M e una raffica ogni 24 passi dei B-17, tutti a 360°: ora dal muso un bombardiere non
+// ha armi e dalla coda ne ha tre. I gregari bombardieri (TBF, SBD, G4M del giocatore) sparano anche agli Zero di nemici.js.
+// Contro il giocatore sparano i colpi veri di `mitraglieri`.
+const _pm = { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 1 };
+export function mitraglieriIA(s, a) {
+  const posti = POSTI[MODELLI_BATTAGLIA[a.m]];
+  if (!posti || a.sorvolo || (a.cv && a.cv.terra)) return;   // i B-17 di passaggio non combattono; a terra nemmeno
+  const B = BATTAGLIA, nemica = a.squadra === GIAPPONE ? USA : GIAPPONE;
+  const prob = a.scorta ? B.missioni.mitraglieri : a.contro ? B.probabilitaB17 : B.probabilitaG3M;
+  for (let i = 0; i < posti.length; i++) {
+    if ((s.passo + a.id + i * 5) % B.cadenzaMitraglieri) continue;
+    const P = posti[i], m = postoNelMondo(a, P, _pm);
+    const zero = a.gregario ? bersaglioDelPosto(s.zeri, -1, m, P) : null;
+    let z = zero;
+    if (!z && a.squadra === GIAPPONE && a.incursione) {
+      // fuoco incrociato (16/12): i posti dell'incursione sparano all'attaccante della formazione, anche un po' più lontano di
+      // `portata`, se è nel loro settore; altrimenti a chi è più vicino
+      const f = minacciaFormazione(s);
+      if (f.id >= 0) for (const b of s.stormo) if (b.id === f.id) { z = bersaglioDelPosto([b], nemica, m, P, B.difesa.portataAiuto); break; }
+    }
+    if (!z) z = bersaglioDelPosto(s.stormo, nemica, m, P);
+    if (!z) continue;
+    const ex = z.x - m.x, ey = z.y - m.y, ez = z.z - m.z, l = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
+    s.lampi.push({ tipo: 'raffica', x: m.x + ex / l * 1.5, y: m.y + ey / l * 1.5, z: m.z + ez / l * 1.5, fx: ex / l, fy: ey / l, fz: ez / l, sq: a.squadra, bocca: 1 });
+    if (casuale(s) < prob) { if (zero) ferisciZero(s, zero, a); else ferisciAereo(s, z, B.danno, z.x, z.y, z.z); }
   }
 }
 
@@ -536,25 +539,30 @@ function cannoniG3M(s, a) {
 // davanti al muso sparano raffiche corte di traccianti veri, con l'anticipo e la caduta come gli Zero: fanno il danno
 // del livello, e nel facile la salute non scende sotto il 40% (vedi ferisci in nemici.js). Non nella tregua iniziale,
 // non mentre il giocatore è giù. Un G3M in un cuneo di dodici è un vespaio: ci si avvicina dal muso o non troppo.
-function mitraglieri(s, a) {
+export function mitraglieri(s, a) {
   const M = BATTAGLIA.mitraglieri;
   if (s.passo < (a.mitraPausa || 0) || s.passo < NEMICI.tregua || s.passo < s.fermoFino || (s.passo + a.id) % M.cadenza) return;
+  const posti = POSTI[MODELLI_BATTAGLIA[a.m]];
+  if (!posti) return;
   const dx = s.pos[0] - a.x, dy = s.pos[1] - a.y, dz = s.pos[2] - a.z, d2 = dx * dx + dy * dy + dz * dz;
   if (d2 > M.portata * M.portata) { a.mitraColpi = 0; return; }
-  const d = Math.sqrt(d2) || 1;
+  const dc = Math.sqrt(d2) || 1;
   // fuoco incrociato: se l'attaccante più vicino alla formazione è un altro aereo, il giocatore (se non è già addosso) non è il bersaglio
-  if (minacciaFormazione(s).id >= 0 && d > BATTAGLIA.difesa.vicino) return;
-  const cm = (a.fx * dx + a.fy * dy + a.fz * dz) / d;      // coseno tra il muso e il giocatore: 1 davanti, -1 dietro
-  if (cm > (a.m === 5 ? M.conoG3M : M.cono)) return;
+  if (minacciaFormazione(s).id >= 0 && dc > BATTAGLIA.difesa.vicino) return;
+  // (126) spara il posto che ha il giocatore nel suo settore, da dove sta il posto: davanti al muso non c'è nessuno che possa
+  const c = postoCheCopre(a, posti, s.pos[0], s.pos[1], s.pos[2]);
+  if (!c) return;
   // gli angoli di tiro (taratura 16/12): da dietro e allo stesso livello (la coda e le torrette) sparano meglio e fanno
   // più male; dall'alto (più di ~20° sopra) l'angolo si chiude e metà delle raffiche non parte
-  const dif = BATTAGLIA.difesa, coda = cm < dif.codaCos && Math.abs(dy / d) < dif.codaQuota;
-  if (dy / d > dif.altoSen && casuale(s) < dif.altoSalta) return;
+  const cm = (a.fx * dx + a.fy * dy + a.fz * dz) / dc;      // coseno tra il muso e il giocatore: 1 davanti, -1 dietro
+  const dif = BATTAGLIA.difesa, coda = cm < dif.codaCos && Math.abs(dy / dc) < dif.codaQuota;
+  if (dy / dc > dif.altoSen && casuale(s) < dif.altoSalta) return;
+  const ex = s.pos[0] - c.m.x, ey = s.pos[1] - c.m.y, ez = s.pos[2] - c.m.z, d = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
   // dove sarà il giocatore quando arriva il colpo, un po' più in alto per la caduta (metà di g·t²)
   const t = d / M.vel, v = s.vel;
-  const px = dx + s.dir[0] * v * t, py = dy + s.dir[1] * v * t + 4.9 * t * t, pz = dz + s.dir[2] * v * t;
+  const px = ex + s.dir[0] * v * t, py = ey + s.dir[1] * v * t + 4.9 * t * t, pz = ez + s.dir[2] * v * t;
   const l = Math.sqrt(px * px + py * py + pz * pz) || 1;
-  spara(s, a.x + dx / d * 9, a.y + dy / d * 9, a.z + dz / d * 9, px / l, py / l, pz / l, M.vel, livello(s).dispersione * M.dispersione * (coda ? dif.codaDisp : 1), M.vita, livello(s).danno * (coda ? dif.codaDanno : 1), 0);
+  spara(s, c.m.x + ex / d * 1.5, c.m.y + ey / d * 1.5, c.m.z + ez / d * 1.5, px / l, py / l, pz / l, M.vel, livello(s).dispersione * M.dispersione * (coda ? dif.codaDisp : 1), M.vita, livello(s).danno * (coda ? dif.codaDanno : 1), 0);
   s.eventi.push('sparoNemico');
   a.mitraColpi = (a.mitraColpi || 0) + 1;
   if (a.mitraColpi >= M.raffica) { a.mitraColpi = 0; a.mitraPausa = s.passo + M.pausa + Math.floor(casuale(s) * 40); }
@@ -589,7 +597,7 @@ function pilota(s, a) {
     vVoluta = a.ricogn ? 80 : BATTAGLIA.sorvolo.vel;
   } else if (a.scorta) {
     // B-17 da scortare (missioni): in cerchio sopra la laguna finché dura la scorta (tangente al cerchio più una
-    // correzione verso il suo raggio), poi dritto fuori dall'arena, dove esce dalla partita. I mitraglieri sparano agli Zero
+    // correzione verso il suo raggio), poi dritto fuori dall'arena, dove esce dalla partita. I mitraglieri (mitraglieriIA) sparano agli Zero
     const A = s.arena, rx = a.x - A.cx, rz = a.z - A.cz, r = Math.sqrt(rx * rx + rz * rz) || 1;
     if (s.passo >= a.fine) {
       if (r > A.raggio + 1800) { a.via = 1; return; }
@@ -600,7 +608,6 @@ function pilota(s, a) {
     }
     D[1] = (a.quota - a.y) / 300;
     vVoluta = a.velScorta;
-    mitraglieriB17(s, a, BATTAGLIA.missioni.mitraglieri);
   } else if (a.siluro) {
     vVoluta = pilotaSiluro(s, a, D);
     if (a.via) return;
@@ -611,8 +618,7 @@ function pilota(s, a) {
     // bombardiere dell'incursione: verso l'obiettivo tenendo il suo posto nella formazione (spostato di lato come nel
     // cuneo, ristretto un po'); sopra sgancia una bomba ogni mezzo secondo, finite le bombe torna alla sua base.
     // Un caccia americano che lo ingaggia rompe la formazione (ognuno va all'obiettivo per conto suo); colpito, scarta
-    // di lato a zig-zag. I cannoni in coda sparano ai caccia americani vicini.
-    cannoniG3M(s, a);
+    // di lato a zig-zag. I mitraglieri (mitraglieriIA) sparano ai caccia americani vicini.
     const base = s.terreno.base, tornava = a.aCasa;
     // (missioni) la rotta e il punto d'uscita sono quelli dell'incursione della missione, non della base nemica
     const o = metaDi(a), vx = a.mvx ?? base.versoMidwayX, vz = a.mvz ?? base.versoMidwayZ;
@@ -1025,5 +1031,6 @@ export function improntaBattaglia(s, v) {
   for (const a of s.stormo) improntaCervello(a, v);   // (119) intento, carrello, flap, benzina, munizioni, pista
   for (const r of s.rinforzi) v.push(r.quando, r.squadra);
   improntaGregari(s, v);   // (B2) solo se la missione ha gregari
+  improntaMitraglieri(s, v);   // (126) solo dopo il primo colpo dei mitraglieri del giocatore
   if (s.nave) { v.push(s.nave.salute, s.siluri.length); for (const q of s.siluri) v.push(q.x, q.z); }   // (42) solo nelle missioni di difesa della flotta
 }

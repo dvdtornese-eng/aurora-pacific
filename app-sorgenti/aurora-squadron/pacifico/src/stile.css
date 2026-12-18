@@ -171,6 +171,13 @@ body.mancino #radio{left:auto;right:max(16px,env(safe-area-inset-right))}
 #carburante #h-ammo-n{margin-left:6px;color:var(--spento)}#carburante #h-ammo-b i{background:var(--hud)}#h-ammo-n.riserva{color:#ffb340!important}#h-ammo-n.secco{color:#ff5a4f!important}
 #h-ammo-b.riserva i{background:#ffb340!important}#h-ammo-b.secco i{background:#ff5a4f!important}
 #carburante.servizio{color:#7ee08a}#carburante.servizio .barra i{background:#7ee08a}
+/* (regole 126) il posto di mitragliere: il pulsante col numero del posto (2/4) sopra il mirino (in alto c'è la salute, e i contatori); un tocco passa al posto dopo, il nome della canna lo dice la radio. Seduti, EVADE e LOOK BACK non servono */
+#posto-mitr{position:absolute;left:50%;top:calc(50% - 104px);transform:translateX(-50%);z-index:6;pointer-events:auto;display:flex;gap:8px;align-items:baseline;min-height:34px;padding:8px 14px;border-radius:6px;border:1px solid rgba(255,181,61,.75);background:rgba(10,18,22,.6);color:var(--hud);font:700 12px/1 var(--testo);letter-spacing:.14em;white-space:nowrap;touch-action:none}
+#posto-mitr[hidden]{display:none}
+#posto-mitr b{font-weight:700;color:var(--ambra);font-variant-numeric:tabular-nums}
+#posto-mitr .pm-k{display:none;font:700 10px/1 var(--testo);padding:2px 5px;border:1px solid rgba(242,230,200,.5);border-radius:3px;color:var(--hud)}
+@media (hover:hover) and (pointer:fine){#posto-mitr .pm-k{display:inline-block}}   /* col mouse il tasto H */
+body.al-posto .tasto.manovra,body.al-posto .tasto.dietro{display:none}
 /* cambio di visuale: piccolo, in basso a sinistra di BOOST, fuori dal gruppo FIRE/BOOST che resta premuto in
    combattimento (si preme ogni tanto). Lontano almeno 30 px da BOOST dove c'è posto; sugli schermi stretti (667 px)
    si avvicina fin dove non tocca l'altimetro: lì resta a circa 13 px da BOOST e 11 px dall'altimetro */

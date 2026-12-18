@@ -23,6 +23,7 @@ import { MISSIONE, MODIFICATORI, creaMissione, passoMissione, improntaMissione, 
 import { AEREI } from './aerei-dati.js';
 import { creaArmi, riarmaArmi, sganciaArmi, passoOrdigni, improntaArmi, CARICHI, NASTRI, PILOTI, trova, famigliaCarico } from './armi.js';
 import { LEZIONE, partenzaScuola, creaScuola, preparaScuola, passoScuola, improntaScuola } from './scuola.js';
+import { mitraglieriGiocatore, postoDelComando, miraPosto } from './mitraglieri.js';
 
 export const PASSO = 1 / 60;
 export const HZ = 60;
@@ -30,6 +31,7 @@ export const HZ = 60;
 // MANOVRA: il pulsante delle acrobazie (vale il fronte: conta solo il passo in cui si preme);
 // DIFFICILE: nemici del livello difficile (vedi nemici.js)
 export const TASTO = { FUOCO: 1, TURBO: 2, FRENO: 4, FACILE: 8, AUTOFUOCO: 16, MANOVRA: 32, DIFFICILE: 64, PUNTA: 128, CARRELLO: 1024, ORDINE: 2048, BOMBA: 4096, GRAPPOLO: 8192, RAZZI: 16384 };
+// (126) dal bit 15 in su, tre bit dicono a che posto di mitragliere si è seduti (0 al comando): POSTO_BIT in sim/mitraglieri.js
 // BOMBA, GRAPPOLO, RAZZI: le armi d'attacco (armi.js, regole 31); valgono il fronte, come il carrello, e solo dove ci sono bersagli
 // ORDINE: il pulsante degli ordini ai gregari (T); vale il fronte come il carrello (regole 28, vedi gregari.js)
 // PUNTA: il comando viene da mouse o tastiera (resta nella registrazione; l'aiuto alla mira non c'è più per nessuno)
@@ -340,6 +342,7 @@ function portaereiAvanti(s) {
 export function passo(s, cmd) {
   const P = s.P, dt = PASSO;
   s.passo++;
+  s.posto = s.rulla || s.passo <= s.fermoFino ? 0 : postoDelComando(s, cmd);   // (126) seduti a un posto di mitragliere (0 = al comando)
   portaereiAvanti(s);
   s.tastiArmi = ((cmd.b & TASTO.BOMBA) ? 1 : 0) | ((cmd.b & TASTO.GRAPPOLO) ? 2 : 0) | ((cmd.b & TASTO.RAZZI) ? 4 : 0);   // (SURVIVAL) la scelta del potenziamento
   leggiOrdine(s, cmd.b & TASTO.ORDINE);   // (B2) cambia l'ordine ai gregari, se ce ne sono
@@ -357,7 +360,9 @@ export function passo(s, cmd) {
   }
   if (s.rulla) { passoRulla(s, cmd); return; }   // ruote a terra su una pista (B1): un'altra fisica, vedi sotto
   const D = P.diretto;   // (24/11, terzo giro) una sola guida per tutti i livelli: diretta, senza stallo né inerzia vera
-  const sx = clamp(cmd.sx, -100, 100) / 100, sy = clamp(cmd.sy, -100, 100) / 100;
+  // (126) al posto di mitragliere lo stick muove la mira (miraPosto) e l'aereo vola dritto: se il suolo si avvicina tira su piano
+  miraPosto(s, cmd, s.posto);
+  const sx = s.posto ? 0 : clamp(cmd.sx, -100, 100) / 100, sy = s.posto ? (s.avvisoSuolo ? 0.5 : 0) : clamp(cmd.sy, -100, 100) / 100;
   // assi del VOLO (s.qv): senza l'inclinazione che si vede in virata, che è solo grafica (vedi sotto)
   const { F, U, R } = assiVolo(s);
 
@@ -378,7 +383,7 @@ export function passo(s, cmd) {
   if (s.carrello) s.avvisoSuolo = 0;   // carrello giù: si sta atterrando o decollando, PULL UP non serve
 
   // ---- pulsante delle manovre: alla pressione, se è carico, parte la manovra successiva del giro ----
-  const tasto = (cmd.b & TASTO.MANOVRA) ? 1 : 0;
+  const tasto = (cmd.b & TASTO.MANOVRA) && !s.posto ? 1 : 0;
   if (tasto && !s.manovraTasto && !s.manovra && s.passo >= s.manovraPronta) iniziaManovra(s, sx);
   s.manovraTasto = tasto;
   if (s.manovra && s.passo - s.manovraDa >= MANOVRE.durata[s.manovra]) { s.manovra = 0; s.wR = 0; }
@@ -571,6 +576,9 @@ function spara(s, cmd, mirato, mDist) {
   const livello = livelloArmi(s);
   if (livello > s.armi) { s.armi = livello; s.eventi.push('armi'); }
   const arma = POTENZIAMENTI[s.armi];
+  // (126) i bombardieri hanno i mitraglieri (sim/mitraglieri.js): il tasto di fuoco li attiva e loro sparano da soli a chi è nel
+  // settore; sul B-25 e sul G4M non si spara in avanti, sul TBF e sull'SBD sì (restano le armi del muso)
+  if (mitraglieriGiocatore(s, !!(cmd.b & (TASTO.FUOCO | TASTO.AUTOFUOCO)), { vc: P.velColpo, vita: P.vitaColpo, caduta: REGOLE.caduta, danno: arma.danno * s.forza / AEREI[s.aereo].danno, muni: MUNIZIONI, fuoco: !!(cmd.b & TASTO.FUOCO), auto: !!(cmd.b & TASTO.AUTOFUOCO) })) return;
   if (fuoco && s.passo >= s.prossimoColpo && s.cartucce !== 0) {
     s.prossimoColpo = s.passo + arma.cadenza;
     if (s.cartucce > 0) {   // (39) il conto dei colpi: avviso quando sono poche, «winchester» a zero

@@ -268,7 +268,7 @@ function scegliZero(s, a) {
 }
 
 // un colpo di un gregario a uno Zero: prima lo scudo, poi la salute. Se cade, non fa punti (vedi in cima)
-function ferisciZero(s, z, a) {
+export function ferisciZero(s, z, a) {
   danneggia(z, GREGARI.danno); z.colpitoAl = s.passo;
   s.lampi.push({ tipo: 'scintille', x: z.x, y: z.y, z: z.z });
   if (z.salute <= 0) {

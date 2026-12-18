@@ -451,6 +451,7 @@ export default {
   "Low on fuel or ammo? Head for the carrier, press G and land into the wind.": "Pouco combustível ou munição? Rumo ao porta-aviões, aperte G e pouse contra o vento.",
   "Low on fuel or ammo? Head for the carrier, gear down and land into the wind.": "Pouco combustível ou munição? Rumo ao porta-aviões, trem baixado e pouse contra o vento.",
   "Leader, the mouse won't lock. Aim with the pointer, the keyboard works too.": "Leader, o mouse não trava. Mire com o ponteiro, o teclado também funciona.",
+  "Guns up, Leader!": "Armas prontas, Leader!",
   "Full screen is not available here. Tap Share, then Add to Home Screen.": "Tela cheia indisponível aqui. Toque em Compartilhar e depois em Adicionar à Tela de Início.",
   "Kirishima is hit hard. Half her armor is gone!": "O Kirishima foi muito atingido. Metade da blindagem já era!",
   "Kirishima is breaking up! One more pass and she's finished!": "O Kirishima está se desfazendo! Mais uma passada e ele acaba!",

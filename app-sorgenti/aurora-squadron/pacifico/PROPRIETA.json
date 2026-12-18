@@ -65,7 +65,7 @@
   [
    "combattimento",
    [
-    "src/sim/{nemici,armi,gregari,battaglia,cervello,navi,sbarco,sommergibili,missioni,missioni-dati}.js",
+    "src/sim/{nemici,armi,gregari,battaglia,cervello,navi,sbarco,sommergibili,missioni,missioni-dati,mitraglieri}.js",
     "src/{squadre,squadriglia,comandante,lato,missioni-lato,finale,mira}.js",
     "strumenti/prova-{armi,arma,attacco,cervello,flotta,gregari,navi,sbarco,sommergibili,picchiata,meccanici,finale,mezzi,obiettivi,spari,soccorso,sopravvivenza,danni,comandi-armi,carico}*",
     "strumenti/{pilota-auto,duello,tara-campagna,tara-sbarco,tara-sopravvivenza,foto-cervello-browser}.mjs"

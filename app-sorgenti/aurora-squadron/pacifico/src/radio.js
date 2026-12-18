@@ -282,8 +282,9 @@ export function creaRadio(el, suoni, segnala = () => {}) {
   // un cartello sulla scena (consigli del primo volo, «il mouse non si blocca»...): una frase di Midway, subito (priorità 0: fuori dal passo e dal
   // limite al minuto) e senza toccare la coda delle notizie. La stessa frase non si ripete prima di 10 s.
   function istruzione(cosa, tempo, chi = 'MIDWAY') {
-    if (tempo - (ultimo[cosa] ?? -1e9) < 10) return;
-    ultimo[cosa] = tempo;
+    const chiave = chi + '|' + cosa;   // la stessa frase da due voci diverse (i posti di mitragliere) non è una ripetizione
+    if (tempo - (ultimo[chiave] ?? -1e9) < 10) return;
+    ultimo[chiave] = tempo;
     if (giap) { chi = veste(chi); cosa = veste(cosa); }
     mostra({ chi, cosa, nemico: false, pri: 0 }, tempo);
   }

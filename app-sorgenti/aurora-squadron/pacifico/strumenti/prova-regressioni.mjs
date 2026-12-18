@@ -543,7 +543,7 @@ try {
   const cs = leggi('src/consigli.js'), mj = leggi('src/main.js'), css = leggi('src/stile.css'), ht = leggi('index.html');
   ok('consigli: solo interfaccia (nessun import del registro né della simulazione di scrittura)', !/from '\.\/registro\.js'/.test(cs) && !/\bannota\(/.test(cs));
   ok('consigli: nessun cartello #consiglio nella pagina né nello stile (18/12: li dice la radio, vedi blocco 44)', !/id="consiglio"/.test(ht) && !/#consiglio\b/.test(css));
-  ok('consigli: nel volo vero spariscono con kill cam, epilogo, attesa, replay, montaggio e cinegiornale', /if \(modo === 'volo'\) consigli\.aggiorna\(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam\.attiva\(\) && !cg\.attivo\(\)\)/.test(mj) && /else consigli\.nascondi\(\)/.test(mj));
+  ok('consigli: nel volo vero spariscono con kill cam, epilogo, attesa, replay, montaggio e cinegiornale', /if \(modo === 'volo'\) consigli\.aggiorna\(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam\.attiva\(\) && !cg\.attivo\(\)( && !seggio)?\)/.test(mj) && /else consigli\.nascondi\(\)/.test(mj));   // (126) e da seduti a un posto di mitragliere
   ok('consigli: li dice la radio di Midway (main.js li passa a radio.istruzione), non toccano più la pagina', /creaConsigli\(\{ di: frase => radio\.istruzione\(frase, tempo\)/.test(mj) && !/\b(document|textContent|innerHTML|classList|getElementById)\b/.test(cs.replace(/\/\/[^\n]*/g, '')));
 } catch (e) { ok('blocco 23: consigli del primo volo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
@@ -1149,6 +1149,221 @@ try {
   }
   ok('tenaglia: le frasi radio (anche la variante Sakura Leader) hanno la riga nelle sei lingue', manca.length === 0, manca.slice(0, 3).join(' | '));
 } catch (e) { ok('blocco 43: IA parte C (tenaglia, picchiata, navi furbe)' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+// 45. MITRAGLIERI DEI BOMBARDIERI (18/12, Davide: «per gli aerei grandi che hanno le mitragliatrici sono quelle a sparare in automatico contro gli aerei quando si avvicinano, mentre
+//     il giocatore non spara la mitragliatrice ma attiva solo i mitraglieri che sparano in direzione avversaria se sono vicini»; il coordinatore: vale anche per i bombardieri del computer, nemici e
+//     alleati). Prima il tasto di fuoco del B-25 e del G4M sparava le armi del muso, i bombardieri nemici sparavano a 360° dal centro e i gregari bombardieri non sparavano. Qui: ogni posto
+//     (torretta, coda, finestrini) sta sul modello, spara solo dentro il suo settore, e il tasto li attiva senza sparare in avanti (sim/mitraglieri.js, regole 126).
+try {
+  const { POSTI, SOLO } = await import(new URL('../src/sim/mitraglieri.js', import.meta.url).href);
+  const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
+  const { nuovaPartita, passo, TASTO, improntaStato } = await import(new URL('../src/sim/volo.js', import.meta.url).href);
+  const { NEMICI } = await import(new URL('../src/sim/nemici.js', import.meta.url).href);
+  const { nuovoAereo, mitraglieriIA, mitraglieri, MODELLI_BATTAGLIA } = await import(new URL('../src/sim/battaglia.js', import.meta.url).href);
+  const { GIAPPONE, USA } = await import(new URL('../src/squadre.js', import.meta.url).href);
+  // i dati: chi ha i posti, e ogni posto sta dentro il suo modello con un settore e una portata sensati
+  ok('mitraglieri: B-25, G4M, TBF e SBD hanno i posti; il C-47 (trasporto), il P-51D e gli altri caccia no', ['b25', 'g3m', 'tbf', 'sbd'].every(id => POSTI[id] && POSTI[id].length > 0) && !POSTI.c47 && !POSTI.p51 && !POSTI.f4u && !POSTI.a6m);
+  ok('mitraglieri: sul B-25 e sul G4M il fuoco non va in avanti (SOLO), sul TBF e sull\'SBD sì', SOLO.has('b25') && SOLO.has('g3m') && !SOLO.has('tbf') && !SOLO.has('sbd'));
+  const scheda = Object.fromEntries(AEREI_GIOCO.map(a => [a.id, a]));
+  const fuori = [];
+  for (const [id, posti] of Object.entries(POSTI)) {
+    const semi = (scheda[id] ? scheda[id].preparazione.misura : 25) / 2;
+    for (const P of posti) {
+      const l = Math.hypot(...P.asse);
+      if (Math.abs(l - 1) > 1e-6 || P.cos < 0 || P.cos > 0.95 || P.portata < 200 || P.portata > 700 || P.cadenza < 3 || Math.abs(P.pos[0]) > semi || Math.abs(P.pos[1]) > 4 || Math.abs(P.pos[2]) > 13) fuori.push(`${id}/${P.nome}`);
+    }
+  }
+  ok('mitraglieri: ogni posto ha l\'asse unitario, un settore, una portata e sta dentro l\'aereo (semiapertura, quota, lunghezza)', fuori.length === 0, fuori.join(', '));
+  // la coda è dietro e il muso non è coperto da nessun posto del B-25 e del G4M (davanti un bombardiere è indifeso)
+  const davanti = id => POSTI[id].some(P => P.asse[2] < -0.3 && P.cos < 0.9);
+  ok('mitraglieri: nessun posto del B-25 e del G4M guarda in avanti (le armi del muso non ci sono più), e ognuno ha la coda con un cono stretto dietro', !davanti('b25') && !davanti('g3m') && ['b25', 'g3m'].every(id => POSTI[id].some(P => P.asse[2] > 0.95 && P.pos[2] > 7)));
+
+  // il giocatore: un Zero a 250 m (dietro, davanti) e il tasto di fuoco premuto o no
+  const volo = (aereo, dove, fuoco, cart) => {
+    const s = nuovaPartita(3, 'dogfight', { aereo });
+    s.zeri.length = 0; s.zeriTotali = 0; s.stormo.length = 0; s.invulnerabileFino = 1e9; s.passo = 600;
+    if (cart !== undefined) s.cartucce = cart;
+    const d = s.dir, k = dove === 'dietro' ? -250 : 250, y = dove === 'dietro' ? 20 : 10;
+    s.zeri.push({ x: s.pos[0] + d[0] * k, y: s.pos[1] + y, z: s.pos[2] + d[2] * k, ox: 0, oy: 0, oz: 0, fx: d[0], fy: d[1], fz: d[2], vel: s.vel * 0.98, bancata: 0, giro: 0, giroDa: -1000, stato: 0, timer: 0,
+      salute: NEMICI.saluteZero, saluteMax: NEMICI.saluteZero, scudo: NEMICI.scudoZero, scudoMax: NEMICI.scudoZero, vivo: 1, colpitoAl: -1, abbattutoAl: -1, prossimoColpo: 0, raffica: 0, lato: 1, id: 900, fuori: 0, fuggito: 0, squadra: GIAPPONE, docile: 1, quota: s.pos[1] + y });
+    s.zeriTotali = 1;
+    let mitr = 0, avanti = 0, colpiMitr = 0, kill = -1;
+    for (let i = 0; i < 360; i++) {
+      s.eventi.length = 0; passo(s, { sx: 0, sy: 0, b: fuoco ? TASTO.FUOCO : 0 });
+      for (const e of s.eventi) { if (e === 'sparoMitr') mitr++; if (e === 'sparo') avanti++; }
+      colpiMitr += s.colpi.filter(c => c.mitr).length ? 1 : 0;
+      if (kill < 0 && s.abbattuti > 0) kill = i;
+    }
+    return { s, mitr, avanti, colpiMitr, kill, impronta: improntaStato(s) };
+  };
+  const b25 = volo('b25', 'dietro', true);
+  ok('mitraglieri: B-25 col fuoco premuto e uno Zero alle spalle: i mitraglieri sparano (evento sparoMitr, colpi `mitr`), le armi del muso NO, lo Zero cade e costano cartucce', b25.mitr > 5 && b25.avanti === 0 && b25.colpiMitr > 0 && b25.kill >= 0 && b25.s.cartucce < 480 && b25.s.mitrUso > 5, `mitr ${b25.mitr} avanti ${b25.avanti} abbattuto a ${b25.kill} cartucce ${b25.s.cartucce}`);
+  const spento = volo('b25', 'dietro', false);
+  ok('mitraglieri: senza il tasto di fuoco i mitraglieri tacciono (il giocatore li attiva, Davide)', spento.mitr === 0 && spento.avanti === 0 && spento.s.cartucce === 480 && spento.kill < 0);
+  const fronte = volo('b25', 'davanti', true);
+  ok('mitraglieri: uno Zero davanti al muso del B-25 NON viene colpito da nessuno (il settore: dal muso un bombardiere è indifeso) e il fuoco non parte in avanti', fronte.mitr === 0 && fronte.avanti === 0 && fronte.kill < 0, `mitr ${fronte.mitr} avanti ${fronte.avanti}`);
+  const vuoto = volo('b25', 'dietro', true, 0);
+  ok('mitraglieri: a cartucce finite (winchester) tacciono anche loro', vuoto.mitr === 0 && vuoto.kill < 0);
+  const g = volo('g3m', 'dietro', true), tb = volo('tbf', 'dietro', true), sb = volo('sbd', 'dietro', true), p = volo('p51', 'dietro', true), c = volo('c47', 'dietro', true);
+  ok('mitraglieri: anche il G4M spara dai suoi posti senza armi in avanti, il TBF e l\'SBD sparano in avanti E col mitragliere', g.mitr > 5 && g.avanti === 0 && tb.mitr > 0 && tb.avanti > 0 && sb.mitr > 0 && sb.avanti > 0, `g3m ${g.mitr}/${g.avanti} tbf ${tb.mitr}/${tb.avanti} sbd ${sb.mitr}/${sb.avanti}`);
+  ok('mitraglieri: controprova, il P-51D e il C-47 non hanno mitraglieri (sparano come prima in avanti, nessun colpo `mitr`)', p.mitr === 0 && p.avanti > 0 && c.mitr === 0 && c.avanti > 0 && !p.s.mitrUso && !c.s.mitrUso);
+  const b25bis = volo('b25', 'dietro', true);
+  ok('mitraglieri: due voli uguali danno la stessa impronta (deterministici) e il fuoco dei mitraglieri entra nell\'impronta', b25.impronta === b25bis.impronta && b25.impronta !== spento.impronta);
+
+  // il computer: un bombardiere nemico (G4M, il modello `g3m` della battaglia) con un caccia americano alle spalle, davanti, sopra, sotto
+  const IA = (modello, squadra, rel, opz = {}) => {
+    const s = nuovaPartita(1, 'dogfight'); s.stormo.length = 0; s.zeri.length = 0; s.passo = 1000;
+    const a = nuovoAereo(s, squadra, MODELLI_BATTAGLIA.indexOf(modello), 1, 0, 800, 0, 0, -1);
+    Object.assign(a, opz.a || {}); s.stormo.push(a);
+    const nem = squadra === GIAPPONE ? USA : GIAPPONE;
+    let b;
+    if (opz.zero) {
+      b = { x: rel[0], y: 800 + rel[1], z: rel[2], fx: 0, fy: 0, fz: -1, vel: 70, vivo: 1, salute: 100, saluteMax: 100, scudo: 0, scudoMax: 0, squadra: GIAPPONE, id: 901 };
+      s.zeri.push(b);
+    } else { b = nuovoAereo(s, nem, 4, 0, rel[0], 800 + rel[1], rel[2], 0, -1); s.stormo.push(b); }
+    const raffiche = [];
+    for (let i = 0; i < 600; i++) { s.passo++; s.lampi.length = 0; mitraglieriIA(s, a); for (const l of s.lampi) if (l.tipo === 'raffica') raffiche.push(l); }
+    return { a, b, raffiche, s };
+  };
+  const dietro = IA('g3m', GIAPPONE, [0, 0, 220]), davantiG = IA('g3m', GIAPPONE, [0, 0, -220]), sopraG = IA('g3m', GIAPPONE, [0, 160, 40]), sottoG = IA('g3m', GIAPPONE, [0, -160, 40]);
+  ok('mitraglieri del computer: il G4M nemico spara al caccia americano alle spalle dalla coda e dal dorso (i lampi partono dai posti, dietro il centro, verso il caccia), a probabilità lo colpisce',
+    dietro.raffiche.length >= 10 && dietro.raffiche.every(l => l.sq === GIAPPONE && l.bocca === 1 && l.z > 0 && l.fz > 0.9) && dietro.b.salute < dietro.b.saluteMax, `${dietro.raffiche.length} raffiche, salute ${dietro.b.salute}`);
+  ok('mitraglieri del computer: davanti al muso e sotto il ventre il G4M non ha armi (nessuna raffica), sopra la torretta dorsale sì', davantiG.raffiche.length === 0 && sottoG.raffiche.length === 0 && sopraG.raffiche.length >= 5 && sopraG.raffiche.every(l => l.y > 800 + 1));
+  const b17 = IA('b17', USA, [0, 0, 220], { a: { contro: 1 } });
+  const fortezzaSotto = IA('b17', USA, [0, -150, 40], { a: { contro: 1 } });
+  ok('mitraglieri del computer: un B-17 amico spara allo Zero dietro di sé (coda) e sotto (sfera ventrale) e i lampi sono americani', b17.raffiche.length >= 5 && b17.raffiche.every(l => l.sq === USA) && fortezzaSotto.raffiche.length >= 5);
+  const di = IA('b17', USA, [0, 0, 220], { a: { sorvolo: 1, contro: 1 } });
+  ok('mitraglieri del computer: i B-17 di passaggio nel Dogfight non combattono e un bombardiere a terra non spara', di.raffiche.length === 0 && IA('g3m', GIAPPONE, [0, 0, 220], { a: { cv: { terra: 1 } } }).raffiche.length === 0);
+  const greg = IA('tbf', USA, [0, 0, 220], { zero: true, a: { gregario: 1 } });
+  ok('mitraglieri del computer: un gregario TBF spara agli Zero (anche quelli di nemici.js) che gli stanno alle spalle e li colpisce', greg.raffiche.length >= 5 && greg.b.salute < greg.b.saluteMax && greg.raffiche.every(l => l.sq === USA && l.z > 0), `${greg.raffiche.length} raffiche, salute ${greg.b.salute}`);
+  const caccia = IA('p51', USA, [0, 0, 220], { zero: true, a: { gregario: 1 } });
+  ok('mitraglieri del computer: controprova, un gregario P-51 (caccia) non ha posti e non spara da qui', caccia.raffiche.length === 0);
+
+  // i colpi veri dei bombardieri nemici contro il giocatore partono dal posto che lo copre (non dal centro) e non ci sono davanti al muso
+  const contro = rel => {
+    const s = nuovaPartita(1, 'dogfight'); s.stormo.length = 0; s.zeri.length = 0; s.passo = 1000; s.fermoFino = 0;
+    const a = nuovoAereo(s, GIAPPONE, MODELLI_BATTAGLIA.indexOf('g3m'), 1, 0, 800, 0, 0, -1); s.stormo.push(a);
+    s.pos = [rel[0], 800 + rel[1], rel[2]]; s.dir = [0, 0, -1]; s.vel = 70;
+    let primo = null;
+    for (let i = 0; i < 400; i++) { s.passo++; mitraglieri(s, a); if (!primo && s.colpiNemici.length) primo = { ...s.colpiNemici[0] }; }
+    return { primo, n: s.colpiNemici.length };
+  };
+  const cD = contro([0, 0, 250]), cF = contro([0, 0, -250]);
+  ok('mitraglieri del computer: contro il giocatore alle spalle i colpi veri partono dalla coda del G4M (z oltre 5 m dal centro, `tipo` 0) e dal muso nessuno spara', !!cD.primo && cD.primo.z > 5 && cD.primo.tipo === 0 && cF.n === 0, cD.primo ? `parte da z ${cD.primo.z.toFixed(1)}` : 'nessun colpo');
+
+  // (18/12, unito alla difesa dei bombardieri 16/12) fuoco incrociato: i posti di un'incursione sparano all'attaccante della formazione anche un po' oltre la
+  // loro portata (480 m, `difesa.portataAiuto` 650 m), un bombardiere che non è in formazione no; e i colpi veri da dietro e a pari quota fanno più male
+  const incrocio = incursione => {
+    const s = nuovaPartita(1, 'dogfight'); s.stormo.length = 0; s.zeri.length = 0; s.passo = 1000; s.fermoFino = 1e9;
+    const a = nuovoAereo(s, GIAPPONE, MODELLI_BATTAGLIA.indexOf('g3m'), 1, 0, 800, 0, 0, -1); if (incursione) a.incursione = 1; s.stormo.push(a);
+    s.stormo.push(nuovoAereo(s, USA, 4, 0, 0, 800, 580, 0, -1));
+    let raffiche = 0;
+    for (let i = 0; i < 300; i++) { s.passo++; s.lampi.length = 0; mitraglieriIA(s, a); raffiche += s.lampi.filter(l => l.tipo === 'raffica').length; }
+    return raffiche;
+  };
+  ok('mitraglieri del computer: fuoco incrociato, a 580 m (oltre i 480 m del posto) spara solo il bombardiere dell\'incursione, quello fuori formazione no', incrocio(true) >= 5 && incrocio(false) === 0, `${incrocio(true)} / ${incrocio(false)} raffiche`);
+  const dannoDa = rel => {
+    const s = nuovaPartita(1, 'dogfight'); s.stormo.length = 0; s.zeri.length = 0; s.passo = 1000; s.fermoFino = 0;
+    const a = nuovoAereo(s, GIAPPONE, MODELLI_BATTAGLIA.indexOf('g3m'), 1, 0, 800, 0, 0, -1); s.stormo.push(a);
+    s.pos = [rel[0], 800 + rel[1], rel[2]]; s.dir = [0, 0, -1]; s.vel = 70;
+    for (let i = 0; i < 400 && !s.colpiNemici.length; i++) { s.passo++; mitraglieri(s, a); }
+    return s.colpiNemici.length ? s.colpiNemici[0].danno : 0;
+  };
+  const dBasso = dannoDa([0, 0, 250]), dAlto = dannoDa([0, 120, 250]);
+  ok('mitraglieri del computer: da dietro e a pari quota i colpi veri fanno più danno (angoli di tiro della difesa), dall\'alto meno', dBasso > 0 && dAlto > 0 && dBasso > dAlto * 1.5, `pari quota ${dBasso}, dall'alto ${dAlto}`);
+
+  // la grafica e il suono ci sono: il colpo di un mitragliere si disegna dal suo posto (non dalle bocche delle ali), il suono e la vibrazione leggono l'evento
+  const scena = leggi('src/scena.js'), main = leggi('src/main.js'), audio = leggi('src/audio/gioco.js');
+  ok('mitraglieri: la scena disegna i colpi `mitr` dal posto, in linea retta, con un lampo alla canna (non dalle bocche del muso); main.js e l\'audio gestiscono sparoMitr',
+    /const mit = c\.mitr > 0/.test(scena) && /effetti\.bocca\(hx, hy, hz\)/.test(scena) && /e === 'sparoMitr'/.test(main) && /case 'sparoMitr'/.test(audio) && !/scena\.sparo\(k\)[\s\S]{0,40}sparoMitr/.test(main));
+} catch (e) { ok('blocco 45: mitraglieri dei bombardieri' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 46. IL POSTO DI MITRAGLIERE (18/12, Davide: «nei bombardieri per sparare prevedi la possibilità di cambiare visuale ed essere uno dei mitraglieri, di volta in volta le diverse mitragliatrici,
+//     e sparare ai nemici da lì»). Dalla visuale MITRAGLIERE (il pulsante VIEW, V/C, H, L3) si siede a un posto: lo stick mira la canna dentro il suo settore, il fuoco spara solo da lì,
+//     l'aereo vola dritto da solo e gli altri posti tacciono. Il posto è nel comando (3 bit di `b` dal bit 15), quindi nella registrazione (sim/mitraglieri.js, regole 126).
+try {
+  const { POSTI, postoDelComando, POSTO_BIT } = await import(new URL('../src/sim/mitraglieri.js', import.meta.url).href);
+  const { nuovaPartita, passo, TASTO, improntaStato } = await import(new URL('../src/sim/volo.js', import.meta.url).href);
+  const { NEMICI } = await import(new URL('../src/sim/nemici.js', import.meta.url).href);
+  const { GIAPPONE } = await import(new URL('../src/squadre.js', import.meta.url).href);
+  const { nuovoRegistro, annota, lettore } = await import(new URL('../src/registro.js', import.meta.url).href);
+  const B = k => k << POSTO_BIT;
+  const rQ = (q, v) => { const [w, x, y, z] = q, [vx, vy, vz] = v, tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx); return [vx + w * tx + (y * tz - z * ty), vy + w * ty + (z * tx - x * tz), vz + w * tz + (x * ty - y * tx)]; };
+  const nuova = (aereo, dietro) => {   // un Zero docile a 250 m dietro (e 20 m sopra) il giocatore, o nessuno
+    const s = nuovaPartita(3, 'dogfight', { aereo });
+    s.zeri.length = 0; s.zeriTotali = 0; s.stormo.length = 0; s.invulnerabileFino = 1e9; s.passo = 600;
+    if (dietro) {
+      const d = s.dir;
+      s.zeri.push({ x: s.pos[0] - d[0] * 250, y: s.pos[1] + 20, z: s.pos[2] - d[2] * 250, ox: 0, oy: 0, oz: 0, fx: d[0], fy: d[1], fz: d[2], vel: s.vel * 0.98, bancata: 0, giro: 0, giroDa: -1000, stato: 0, timer: 0,
+        salute: NEMICI.saluteZero, saluteMax: NEMICI.saluteZero, scudo: NEMICI.scudoZero, scudoMax: NEMICI.scudoZero, vivo: 1, colpitoAl: -1, abbattutoAl: -1, prossimoColpo: 0, raffica: 0, lato: 1, id: 900, fuori: 0, fuggito: 0, squadra: GIAPPONE, docile: 1, quota: s.pos[1] + 20 });
+      s.zeriTotali = 1;
+    }
+    return s;
+  };
+  // il numero del posto nel comando: solo dove l'aereo ha i posti e il numero c'è
+  ok('posto di mitragliere: il numero sta nei bit 15-17 di `b` e vale solo sugli aerei con i posti (P-51D, C-47: 0; B-25 con 4 posti: 5 non c\'è)',
+    postoDelComando({ aereo: 'b25' }, { b: B(2) | TASTO.FUOCO }) === 2 && postoDelComando({ aereo: 'p51' }, { b: B(1) }) === 0 && postoDelComando({ aereo: 'c47' }, { b: B(1) }) === 0 && postoDelComando({ aereo: 'b25' }, { b: B(5) }) === 0 && postoDelComando({ aereo: 'sbd' }, { b: B(1) }) === 1 && postoDelComando({ aereo: 'sbd' }, { b: B(2) }) === 0);
+  // la registrazione porta il posto e lo rilegge uguale
+  const reg = nuovoRegistro(3); annota(reg, { sx: 5, sy: -5, b: B(3) | TASTO.FUOCO }); annota(reg, { sx: 0, sy: 0, b: 0 });
+  const lg = lettore(reg), c1 = lg(), c2 = lg();
+  ok('posto di mitragliere: la registrazione dei comandi conserva il posto (b con i bit alti, riletto uguale)', c1.b === (B(3) | TASTO.FUOCO) && c2.b === 0 && postoDelComando({ aereo: 'b25' }, c1) === 3);
+  // il tiro dal posto di coda: i colpi sono tutti del posto 2, niente colpi in avanti, il nemico alle spalle cade
+  const coda = nuova('b25', true);
+  let mitr = 0, avanti = 0, kill = -1, altri = 0;
+  for (let i = 0; i < 480; i++) {
+    coda.eventi.length = 0; passo(coda, { sx: 0, sy: 0, b: TASTO.FUOCO | B(2) });
+    for (const e of coda.eventi) { if (e === 'sparoMitr') mitr++; if (e === 'sparo') avanti++; }
+    altri += coda.colpi.filter(c => c.mitr && c.mitr !== 2).length;
+    if (kill < 0 && coda.abbattuti > 0) kill = i;
+  }
+  ok('posto di mitragliere: seduto in coda (B-25, posto 2) col fuoco, spara solo la coda (colpi `mitr` 2, nessun altro posto, nessun colpo in avanti) e lo Zero alle spalle cade',
+    mitr > 20 && avanti === 0 && altri === 0 && kill >= 0 && coda.cartucce < 480, `sparoMitr ${mitr} avanti ${avanti} altri ${altri} kill ${kill}`);
+  ok('posto di mitragliere: lo stato dice dove si è seduti (s.posto 2, mira unitaria nel settore della coda)', coda.posto === 2 && Math.abs(Math.hypot(...coda.mitrAim) - 1) < 1e-9 && coda.mitrAim[2] > 0.9);
+  // senza il fuoco e senza fuoco automatico: silenzio, anche con lo Zero nel mirino
+  const quieto = nuova('b25', true);
+  for (let i = 0; i < 180; i++) passo(quieto, { sx: 0, sy: 0, b: B(2) });
+  ok('posto di mitragliere: seduti ma senza fuoco non si spara (nemmeno con lo Zero nel mirino) e il mirino sa che c\'è un nemico (mitrBers > 0)', !quieto.mitrUso && quieto.cartucce === 480 && quieto.mitrBers > 100);
+  // il fuoco automatico dell'opzione spara da solo solo con un nemico vicino alla mira
+  const a1 = nuova('b25', true), a2 = nuova('b25', false);
+  let n1 = 0, n2 = 0;
+  for (let i = 0; i < 120; i++) { a1.eventi.length = 0; a2.eventi.length = 0; passo(a1, { sx: 0, sy: 0, b: TASTO.AUTOFUOCO | B(2) }); passo(a2, { sx: 0, sy: 0, b: TASTO.AUTOFUOCO | B(2) }); n1 += a1.eventi.filter(e => e === 'sparoMitr').length; n2 += a2.eventi.filter(e => e === 'sparoMitr').length; }
+  ok('posto di mitragliere: col fuoco automatico spara da solo se c\'è un nemico vicino alla mira, a cielo vuoto no', n1 > 10 && n2 === 0, `con nemico ${n1}, senza ${n2}`);
+  // lo stick muove la mira, non l'aereo; dentro il settore; lo stesso stick da pilota gira l'aereo
+  const m = nuova('b25', false), pil = nuova('b25', false), d0 = [...m.dir];
+  for (let i = 0; i < 300; i++) { passo(m, { sx: 100, sy: 70, b: B(2) }); passo(pil, { sx: 100, sy: 70, b: 0 }); }
+  const P2 = POSTI.b25[1], A = m.mitrAim, dentro = A[0] * P2.asse[0] + A[1] * P2.asse[1] + A[2] * P2.asse[2];
+  const dd = v => v[0] * d0[0] + v[1] * d0[1] + v[2] * d0[2];
+  ok('posto di mitragliere: lo stick muove la mira (a destra guardando indietro è −x), che resta unitaria e dentro il cono del posto; l\'aereo non vira (da pilota lo stesso stick sì)',
+    A[0] < -0.2 && Math.abs(Math.hypot(...A) - 1) < 1e-9 && dentro >= P2.cos - 1e-9 && dd(m.dir) > 0.99999 && dd(pil.dir) < 0.9, `mira ${A.map(v => v.toFixed(2))} dentro ${dentro.toFixed(3)} dritto ${dd(m.dir).toFixed(5)} pilota ${dd(pil.dir).toFixed(3)}`);
+  // verso l'alto non si arriva mai allo zenit (il «sopra» della camera resterebbe indefinito) e niente NaN
+  const su = nuova('b25', false);
+  for (let i = 0; i < 600; i++) passo(su, { sx: 0, sy: 100, b: B(1) });
+  ok('posto di mitragliere: la torretta dorsale alzata al massimo non raggiunge lo zenit (|y| ≤ 0,995) e i numeri restano finiti', Math.abs(su.mitrAim[1]) <= 0.995 + 1e-12 && su.mitrAim.every(Number.isFinite));
+  // senza bersaglio il colpo parte lungo la mira (relativa all'aereo): è quello che si vede dalla camera
+  const lib = nuova('b25', false);
+  passo(lib, { sx: 0, sy: 0, b: B(3) }); passo(lib, { sx: 0, sy: 0, b: TASTO.FUOCO | B(3) });
+  const cc = lib.colpi.find(c => c.mitr === 3), vc = lib.P.velColpo;
+  const rel = cc ? [(cc.vx - lib.dir[0] * lib.vel) / vc, (cc.vy - lib.dir[1] * lib.vel) / vc, (cc.vz - lib.dir[2] * lib.vel) / vc] : [0, 0, 0], aw = rQ(lib.q, lib.mitrAim);
+  ok('posto di mitragliere: senza bersaglio il colpo parte dalla canna del posto lungo la mira (a meno della dispersione)', !!cc && rel[0] * aw[0] + rel[1] * aw[1] + rel[2] * aw[2] > 0.99, `coseno ${(rel[0] * aw[0] + rel[1] * aw[1] + rel[2] * aw[2]).toFixed(4)}`);
+  // il resto del volo: stesso volo uguale impronta, il posto cambia l'impronta (ma solo da quando si usa)
+  const i1 = nuova('b25', true), i2 = nuova('b25', true), i3 = nuova('b25', true);
+  for (let i = 0; i < 200; i++) { passo(i1, { sx: 10, sy: 0, b: TASTO.FUOCO | B(2) }); passo(i2, { sx: 10, sy: 0, b: TASTO.FUOCO | B(2) }); passo(i3, { sx: 10, sy: 0, b: TASTO.FUOCO }); }
+  ok('posto di mitragliere: due voli uguali danno la stessa impronta; seduti o al comando è un\'altra', improntaStato(i1) === improntaStato(i2) && improntaStato(i1) !== improntaStato(i3));
+  // controprova: il P-51D con i bit del posto vola e spara come sempre, senza stato di posto
+  const p1 = nuova('p51', true), p2 = nuova('p51', true);
+  for (let i = 0; i < 120; i++) { passo(p1, { sx: 20, sy: 0, b: TASTO.FUOCO | B(2) }); passo(p2, { sx: 20, sy: 0, b: TASTO.FUOCO }); }
+  ok('posto di mitragliere: controprova, il P-51D ignora il posto (stessa impronta con o senza i bit, spara in avanti)', improntaStato(p1) === improntaStato(p2) && !p1.postoUsato && p1.spari > 5);
+  // la grafica e i comandi: la camera sta al posto, il mirino ad anello, il pulsante VIEW passa ai posti, il posto entra nel comando, i testi sono tradotti
+  const sc = leggi('src/scena.js'), mn = leggi('src/main.js'), hd = leggi('src/hud.js'), ix = leggi('index.html'), cs = leggi('src/stile.css');
+  ok('posto di mitragliere: scena.js ha la visuale `mitragliere` (camera alla canna, lungo la mira) fuori da VISTE; hud.js il mirino ad anello; index.html e stile.css il nome del posto', /mitragliere: \{ titolo: 'GUNNER'/.test(sc) && /vv === VISTA\.mitragliere && !fermo && s\.posto > 0/.test(sc) && !/VISTE = \[[^\]]*mitragliere/.test(sc) && /function mirinoPosto/.test(hd) && /id="posto-mitr"/.test(ix) && /#posto-mitr\{/.test(cs));
+  ok('posto di mitragliere: main.js mette i posti nel giro delle visuali (VIEW, V, C), H e L3 li passano, il numero entra nel comando e non si guarda dietro da seduti', /giroViste/.test(mn) && /cmd\.b \|= seggio << POSTO_BIT/.test(mn) && /e\.code === 'KeyH'/.test(mn) && /buttons\[10\]/.test(mn) && /!seggio && \(indietro\.tasto/.test(mn));
+  // (18/12, regola di Davide «niente scritte a schermo, le informazioni via radio») il pulsante del posto porta solo il numero; il nome lo dice la radio, in sei lingue
+  const ix2 = leggi('index.html'), mn2 = leggi('src/main.js'), rd2 = leggi('src/radio.js');
+  ok('posto di mitragliere: il pulsante porta solo il numero (nessun nome sopra la scena) e il nome del posto lo dice la radio con la voce del posto',
+    /<button[^>]*id="posto-mitr"[^>]*><b id="pm-n"><\/b><kbd class="pm-k">H<\/kbd><\/button>/.test(ix2) && !/pm-nome|pm-t\b/.test(ix2 + mn2) && /radio\.istruzione\('Guns up, Leader!', tempo, P\.nome\)/.test(mn2) && /const chiave = chi \+ '\|' \+ cosa/.test(rd2));
+  const urlL = f => new URL('file://' + path.join(PAC, f)).href, mancaR = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) { const d = (await import(urlL('src/lingua/' + l + '-radio.js'))).default; if (!String(d['Guns up, Leader!'] || '').trim()) mancaR.push(l); }
+  ok('posto di mitragliere: la frase radio «Guns up, Leader!» ha la riga nelle sei lingue', mancaR.length === 0, mancaR.join(' '));
+} catch (e) { ok('blocco 46: posto di mitragliere' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 44. NIENTE SCRITTE A SCHERMO SOPRA LA SCENA (18/12, Davide: «ti avevo già detto basta tutte ste scritte sovrascritte a schermo anche male: dai solo le
 //     informazioni rilevanti per il gioco e falle via radio»). Sopra la scena c'erano cartelli che comparivano e sparivano (VIEW · COCKPIT, LOOK BACK,
@@ -1162,7 +1377,8 @@ try {
   const a = ht.indexOf('<div id="hud"'), b = ht.indexOf('<div id="stick"'), c = ht.indexOf('<!-- menu, pausa e fine volo');
   // contatori, strumenti, barre, pulsanti, minimappa, chat della radio e il cartello della scuola di volo (la lezione stessa, non un avviso)
   const PERMESSI_HUD = ['hud', 'strumenti', 'riga-zeri', 'h-zeri', 'riga-m1', 'h-m1', 'h-m1-n', 'riga-m2', 'h-m2', 'h-m2-n', 'riga-terra', 'h-terra', 'h-tempo', 'armi', 'salute', 'h-salute',
-    'carico', 'h-cb', 'h-cg', 'h-cr', 'carburante', 'h-fuel-n', 'h-fuel', 'h-ammo-n', 'h-ammo-b', 'h-ammo', 'visuale', 'musica', 'pausa', 'colpito', 'scuola-segno', 'radio', 'debug'];
+    'carico', 'h-cb', 'h-cg', 'h-cr', 'carburante', 'h-fuel-n', 'h-fuel', 'h-ammo-n', 'h-ammo-b', 'h-ammo', 'visuale', 'musica', 'pausa', 'colpito', 'scuola-segno', 'radio', 'debug',
+    'posto-mitr', 'pm-n'];   // posto-mitr (e pm-n, il suo numero): un PULSANTE col solo numero del posto di mitragliere (2/4), come VIEW; il nome della canna lo dice la radio (voce del posto, «Guns up, Leader!»)
   const PERMESSI_TASTI = ['stick', 'pomello', 'pulsanti', 't-fuoco', 't-turbo', 't-freno', 't-manovra', 't-carrello', 't-ordini', 't-bomba', 't-grappolo', 't-razzi', 't-vista', 't-dietro'];
   ok('niente scritte a schermo: in volo l\'HUD ha solo contatori, strumenti, barre, pulsanti, radio e cartello della scuola', a > 0 && b > a && idDi(ht.slice(a, b)).every(i => PERMESSI_HUD.includes(i)), idDi(ht.slice(a, b)).filter(i => !PERMESSI_HUD.includes(i)).join(', '));
   ok('niente scritte a schermo: i pulsanti a schermo sono quelli noti (nessun cartello tra i tasti)', b > 0 && c > b && idDi(ht.slice(b, c)).every(i => PERMESSI_TASTI.includes(i)), idDi(ht.slice(b, c)).filter(i => !PERMESSI_TASTI.includes(i)).join(', '));

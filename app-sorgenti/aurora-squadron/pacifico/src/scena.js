@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { quotaSuolo, quotaSolida, ATOLLO, AREA, PORTAEREI, naveInMondo } from './sim/mondo.js';
 import { REGOLE } from './sim/volo.js';
+import { POSTI } from './sim/mitraglieri.js';   // (126) dove sta la camera del mitragliere
 import { rng } from './sim/numeri.js';
 import { LIVREA } from './onori.js';
 import { livreaVista } from './apertura/livrea-trailer.js';   // (18/12) nel trailer e nei filmati l'aereo ha la vernice d'epoca, mai la tinta della livrea scelta
@@ -124,6 +125,10 @@ export const VISTA = {
   // e sopra il muso e guarda oltre la coda (INDIETRO): l'aereo intero in basso, dietro il cielo di chi lo insegue.
   // Niente mirino: si guarda, non si mira
   indietro:  { titolo: 'LOOK BACK', vicino: 0.5, fov: 62, scossa: 0.3, giro: 0.006, pioggia: 0.3, mirino: false },
+  // (18/12, Davide: «nei bombardieri per sparare prevedi la possibilità di cambiare visuale ed essere uno dei mitraglieri») seduti
+  // a un posto (main.js, il pulsante VIEW; sim/mitraglieri.js): la camera sta alla canna del posto e guarda dove punta la mira
+  // (partita.mitrAim, nel riferimento dell'aereo), col «sopra» dell'aereo. Non è tra le VISTE che si passano: ci si entra dal posto
+  mitragliere: { titolo: 'GUNNER', vicino: 0.15, fov: 58, scossa: 0.14, giro: 0, pioggia: 0.3 },
 };
 // dove sta la camera che guarda dietro, nel riferimento dell'aereo (m): avanti dal muso, su lungo il «sopra» del volo;
 // guarda un punto `lontano` metri dietro l'aereo e `alto` metri sopra: in volo dritto l'aereo sta a circa due terzi
@@ -715,6 +720,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const cam = { pos: new THREE.Vector3(), su: new THREE.Vector3(0, 1, 0), pronta: false, prec: new THREE.Vector3(), suPrec: new THREE.Vector3(0, 1, 0), fot: -2, scia: new THREE.Vector3() };
   let fotogramma = 0;
   // il passaggio: il punto del mondo dove aspetta la camera, e il campo visivo che si stringe quando l'aereo è lontano
+  const mitr = { posto: 0, fot: -9, d: new THREE.Vector3(0, 0, 1) };   // (126) la mira lisciata del posto di mitragliere
   const passa = { punto: new THREE.Vector3(), pronto: false, fov: 40 };
   const tmp = { F: new THREE.Vector3(), U: new THREE.Vector3(), q: new THREE.Quaternion(), q0: new THREE.Quaternion(), p: new THREE.Vector3(), m: new THREE.Matrix4(), v: new THREE.Vector3(), w: new THREE.Vector3(), mira: new THREE.Vector3(), U2: new THREE.Vector3(), qv: new THREE.Quaternion(), qvP: new THREE.Quaternion() };
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
@@ -1068,6 +1074,17 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       camera.up.copy(Uv);
       camera.lookAt(tmp.mira.copy(p).addScaledVector(F, -INDIETRO.lontano).addScaledVector(Uv, INDIETRO.alto));
       cam.pos.copy(camera.position); cam.su.copy(Uv);
+    } else if (vv === VISTA.mitragliere && !fermo && s.posto > 0 && s.mitrAim && POSTI[s.aereo]) {
+      // (126) alla canna del posto: il punto girato con l'aereo, lo sguardo lungo la mira (che il simulatore muove a 60 Hz: qui si
+      // liscia, così a 120 Hz non va a scatti), il «sopra» dell'aereo con la sua inclinazione
+      const P = POSTI[s.aereo][s.posto - 1], A = s.mitrAim;
+      if (mitr.posto !== s.posto || mitr.fot !== fotogramma - 1) mitr.d.set(A[0], A[1], A[2]);
+      else mitr.d.lerp(tmp.v.set(A[0], A[1], A[2]), 1 - Math.exp(-Math.min(dt, 0.1) * 45));
+      mitr.d.normalize(); mitr.posto = s.posto; mitr.fot = fotogramma;
+      camera.position.set(P.pos[0], P.pos[1], P.pos[2]).applyQuaternion(aereo.gruppo.quaternion).add(p);
+      camera.up.set(0, 1, 0).applyQuaternion(aereo.gruppo.quaternion);
+      camera.lookAt(tmp.mira.copy(mitr.d).applyQuaternion(aereo.gruppo.quaternion).add(camera.position));
+      cam.pos.copy(camera.position); cam.su.copy(camera.up); cam.pronta = true;
     } else if (vv.attacco && !fermo) {
       // attaccata all'aereo (cabina, dorso, ala, muso, coda): il punto girato con l'aereo, e lo sguardo dell'aereo un po'
       // in basso
@@ -1253,7 +1270,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     const arma = cinemaF ? { ...arma0, pixel: arma0.pixel * 1.5, lungo: arma0.lungo * 1.35, scie: Math.max(3, arma0.scie) } : arma0;
     const cp = camera.position;
     for (let i = 0; i < 4; i++) boccaMondo[i].copy(bocche[i].position).applyQuaternion(aereo.gruppo.quaternion).add(p);
-    let n = 0, mira = 0;
+    let n = 0, mira = 0, lampiMitr = 0;
     for (const c of s.colpi) {
       if (nastro === 'stealth') break;
       if (n + arma.scie > MAXT) break;
@@ -1263,6 +1280,13 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       // dove sta il colpo della simulazione in questo istante
       const hx = c.x - c.vx * indietro, hy = c.y - c.vy * indietro, hz = c.z - c.vz * indietro;
       let t = tracce.get(c);
+      // (126) il colpo di un mitragliere (`c.mitr`: il posto, sim/mitraglieri.js): parte dalla torretta, dalla coda o dal finestrino e va dritto
+      // sulla sua retta, senza le bocche delle ali né il punto del collimatore. Un lampo alla canna ogni due colpi
+      const mit = c.mitr > 0;
+      if (!t && mit) {
+        t = { ox: 0, oy: 0, oz: 0, kx: 0, ky: 0, kz: 0, bocca: -1 }; tracce.set(c, t);
+        if (!cine.attiva && vv !== VISTA.mitragliere && (++lampiMitr & 1)) effetti.bocca(hx, hy, hz);
+      }
       if (!t) {
         // la prima volta che si vede (di solito al passo dello sparo): quanto è fuori dalla linea del muso il colpo della
         // simulazione (Ls, l'ala da cui è partito) e quanto la bocca disegnata (Mb). La retta disegnata parte da Mb e
@@ -1296,12 +1320,13 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       const x = hx + t.ox + t.kx * corsa, y = hy + t.oy + t.ky * corsa, z = hz + t.oz + t.kz * corsa;
       // la coda: arma.lungo metri dietro la testa sulla stessa retta, ma se cadrebbe dietro la bocca dell'arma (colpo
       // appena sparato) è la bocca
-      const B = boccaMondo[t.bocca];
-      if ((x - B.x) * F.x + (y - B.y) * F.y + (z - B.z) * F.z < 0.5) continue;   // la testa non è ancora uscita dalla bocca
+      const B = mit ? null : boccaMondo[t.bocca];
+      if (!mit && (x - B.x) * F.x + (y - B.y) * F.y + (z - B.z) * F.z < 0.5) continue;   // la testa non è ancora uscita dalla bocca
       let ax = c.vx / vel + t.kx, ay = c.vy / vel + t.ky, az = c.vz / vel + t.kz;
       const al = Math.hypot(ax, ay, az); ax /= al; ay /= al; az /= al;
-      let qx = x - ax * arma.lungo, qy = y - ay * arma.lungo, qz = z - az * arma.lungo;
-      if ((qx - B.x) * F.x + (qy - B.y) * F.y + (qz - B.z) * F.z < 0) { qx = B.x; qy = B.y; qz = B.z; }
+      const lunga = mit ? Math.min(arma.lungo, corsa) : arma.lungo;   // (126) un colpo appena nato non ha una scia dietro la torretta
+      let qx = x - ax * lunga, qy = y - ay * lunga, qz = z - az * lunga;
+      if (!mit && (qx - B.x) * F.x + (qy - B.y) * F.y + (qz - B.z) * F.z < 0) { qx = B.x; qy = B.y; qz = B.z; }
       const dx = x - qx, dy = y - qy, dz = z - qz, lungo = Math.hypot(dx, dy, dz);
       if (lungo < 0.5) continue;
       const largo = stendiScia(tmp.m, x, y, z, dx, dy, dz, cp, vista.perPixel, arma.pixel, arma.minimo, lungo);

@@ -31,6 +31,7 @@ import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from
 import { creaSuoni } from './suoni.js';
 import { creaAudioGioco } from './audio/gioco.js';
 import { SCENARI, ARENA, TEATRI, semeTeatro } from './sim/mondo.js';
+import { POSTI, POSTO_BIT } from './sim/mitraglieri.js';   // (126) i posti di mitragliere dei bombardieri
 import { TEATRO_OPERAZIONE } from './sim/missioni-dati.js';
 import { aereiPronti, seguiFlotta, modelliPronti, NAVI_APERTURA } from './grafica/flotta.js';
 import { creaApertura, introVoluta } from './apertura/apertura.js';
@@ -498,21 +499,63 @@ setTimeout(() => { if (partita.passo === 0) strumenti.prepara(partita); aggiorna
 // ---- visuale: da dietro, dalla cabina, attaccata all'aereo o di passaggio (scena.js, VISTE). Solo grafica, non entra
 // nella simulazione né nel replay ----
 function impostaVisuale(v) {
+  lasciaPosto();   // (126) scegliere una visuale vera fa alzare dal posto di mitragliere
   scena.cambiaVisuale(v);
   v = scena.visuale();
-  const viste = scena.viste, dopo = viste[(viste.indexOf(v) + 1) % viste.length];
   document.body.classList.toggle('in-cabina', v === 'cabina');
-  $('visuale').setAttribute('aria-label', `Next view: ${tx(scena.vistaInfo(dopo).titolo).toLowerCase()}`);
+  ariaVisuale(v);
   scriviPref({ ...leggiPref(), visuale: v });
   if (v !== 'passaggio') $('o-visuale').value = v;
   misura();
 }
+// (126) Davide: «nei bombardieri per sparare prevedi la possibilità di cambiare visuale ed essere uno dei mitraglieri, di volta in
+// volta le diverse mitragliatrici». Sull'aereo con i posti (sim/mitraglieri.js, POSTI) la serie delle visuali ha in più, dopo CHASE e
+// COCKPIT, un posto per ogni mitragliere: il pulsante VIEW, V e C ci passano come per le altre. Seduti, lo stick mira, il fuoco spara da
+// quella canna e l'aereo vola dritto (il posto sta nel comando, 3 bit di `b`: vedi sim/volo.js). H passa al posto dopo, e dall'ultimo
+// si torna da dietro. Tutto il resto (mirino, chip in alto) si accende da `seggio`
+let seggio = 0;   // 0 al comando, k al k-esimo posto di POSTI[aereo]
+const postiDelVolo = () => POSTI[partita.aereo] || [];
+const giroViste = () => {
+  const viste = [...scena.viste], n = postiDelVolo().length;
+  if (n) viste.splice(2, 0, ...Array.from({ length: n }, (_, i) => i + 1));
+  return viste;
+};
+const titoloGiro = e => (typeof e === 'number' ? 'GUNNER' : scena.vistaInfo(e).titolo);
+function ariaVisuale(v) {
+  const giro = giroViste(), dopo = giro[(giro.indexOf(seggio || v) + 1) % giro.length];
+  $('visuale').setAttribute('aria-label', `Next view: ${tx(titoloGiro(dopo)).toLowerCase()}`);
+}
+const chipPosto = $('posto-mitr'), chipNumero = $('pm-n');
+function mettiAlPosto(k) {
+  const P = postiDelVolo()[k - 1];
+  if (!P) return;
+  seggio = k;
+  comandi.stato.mira.centra();   // la cloche del mouse riparte dal centro: la mira non parte da sola
+  scena.cambiaVisuale('mitragliere');
+  document.body.classList.remove('in-cabina'); document.body.classList.add('al-posto');
+  chipNumero.textContent = `${k}/${postiDelVolo().length}`; chipPosto.hidden = false;
+  radio.istruzione('Guns up, Leader!', tempo, P.nome);   // (18/12, niente scritte sopra la scena) il nome del posto lo dice l'equipaggio alla radio
+  ariaVisuale(scena.visuale());
+  misura();
+}
+function lasciaPosto() {
+  if (!seggio) return;
+  seggio = 0; chipPosto.hidden = true; document.body.classList.remove('al-posto');
+  comandi.stato.mira.centra();
+}
+// H: il posto dopo; dall'ultimo si torna alla visuale scelta
+function prossimoPosto() {
+  if (!postiDelVolo().length || modo !== 'volo') return;
+  if (seggio >= postiDelVolo().length) impostaVisuale(leggiPref().visuale || 'dietro'); else mettiAlPosto(seggio + 1);
+}
 // verso: 1 la prossima, −1 quella prima
 function cambiaVisuale(verso = 1) {
-  const viste = scena.viste, i = viste.indexOf(scena.visuale());
-  impostaVisuale(viste[(i + verso + viste.length) % viste.length]);
+  const giro = giroViste(), i = giro.indexOf(seggio || scena.visuale());
+  const v = giro[(i + verso + giro.length) % giro.length];
+  if (typeof v === 'number') mettiAlPosto(v); else impostaVisuale(v);
 }
 $('visuale').addEventListener('click', () => cambiaVisuale(1));
+chipPosto.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); prossimoPosto(); });   // (126) un tocco sul nome: il posto dopo
 // il pulsante VIEW vicino al pollice destro (telefono): non sta tra i tasti di comandi.js. Un tocco breve passa alla
 // prossima visuale; tenerlo premuto (0,6 s) torna da dietro. Un dito che voleva BOOST (che si tiene) e finisce su VIEW
 // fa una pressione lunga: al massimo torna da dietro, dove di solito già si è, e non gira mai tra le visuali
@@ -537,16 +580,19 @@ tv.addEventListener('pointerup', e => {
   if (breve && modo === 'volo' && !document.querySelector('.tasto.premuto')) cambiaVisuale(1);
 });
 tv.addEventListener('pointercancel', () => { if (presa) clearTimeout(presa.timer); presa = null; });
-let tastoYprima = false;
+let tastoYprima = false, tastoLprima = false;
 function leggiTastoVisuale() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  let premuto = false, dietroPad = false;
+  let premuto = false, dietroPad = false, postoPad = false;
   for (const p of pads) {
     if (p && p.connected && (p.buttons[13]?.pressed || p.buttons[11]?.pressed)) premuto = true;   // croce giù o R3: prossima vista (Y è il carrello)
     if (p && p.connected && p.buttons[1]?.pressed) dietroPad = true;   // B del gamepad: guardare dietro, finché è premuto
+    if (p && p.connected && p.buttons[10]?.pressed) postoPad = true;   // L3: il posto di mitragliere dopo (126)
   }
   if (premuto && !tastoYprima && modo === 'volo') cambiaVisuale();
   tastoYprima = premuto;
+  if (postoPad && !tastoLprima) prossimoPosto();
+  tastoLprima = postoPad;
   if (!dietroPad) indietro.lasciaB = false;
   indietro.pad = dietroPad && !indietro.lasciaB;
 }
@@ -577,7 +623,7 @@ function lasciaIndietro() {
 window.addEventListener('blur', lasciaIndietro);
 // a ogni fotogramma in volo: la scena cambia solo quando cambia lo stato
 function aggiornaIndietro() {
-  const guarda = modo === 'volo' && (indietro.tasto || indietro.mouse || indietro.pad || indietro.dita.size > 0);
+  const guarda = modo === 'volo' && !seggio && (indietro.tasto || indietro.mouse || indietro.pad || indietro.dita.size > 0);
   scena.guardaDietro(guarda);
   indietro.prima = guarda;
 }
@@ -1301,6 +1347,8 @@ window.addEventListener('keydown', e => {
   else if (e.code === 'Enter' && attesa) prendiCloche();
   // V la prossima visuale, C quella prima (Shift è BOOST: Shift+V cambiava visuale col turbo acceso)
   else if ((e.code === 'KeyV' || e.code === 'KeyC') && !e.repeat) cambiaVisuale(e.code === 'KeyV' ? 1 : -1);
+  // H: il posto di mitragliere dopo (solo sugli aerei con i mitraglieri)
+  else if (e.code === 'KeyH' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) prossimoPosto();
   else if (e.code === 'KeyF' && !e.repeat) schermoIntero();
   // N: la carta tattica (la minimappa ingrandita, con la legenda)
   else if (e.code === 'KeyN' && !e.repeat && modo === 'volo' && !e.ctrlKey && !e.metaKey && !e.altKey) commutaCartaTattica();
@@ -1545,12 +1593,15 @@ function ciclo(ora) {
   // il gamepad nei menu; in volo solo START (pausa). (9/12) Durante l'apertura il gamepad lo legge apertura.js (A salta)
   if (!apertura.inCorso()) menu.pad(dt);
 
+  // (126) alzati dal posto di mitragliere se non si può più stare seduti: aereo giù, ruote a terra, un aereo senza mitraglieri, il menu
+  if (seggio && (modo === 'menu' || modo === 'fine' || (modo === 'volo' && (partita.passo <= partita.fermoFino || partita.rulla || !postiDelVolo().length)))) impostaVisuale(leggiPref().visuale || 'dietro');
   if (modo === 'volo') {
     leggiTastoVisuale();
     aggiornaIndietro();
     // il comando si legge una volta per fotogramma e vale per i passi di questo fotogramma (anche in attesa del clic:
     // così ci si accorge del gamepad)
     const cmd = rivedendo ? null : comandi.leggi(partita, dt);
+    if (cmd && seggio) cmd.b |= seggio << POSTO_BIT;   // (126) il posto di mitragliere sta nel comando, quindi nella registrazione
     aggiornaAttesa();
     if (epilogo) passiEpilogo(dt);   // (6/12) dopo la fine: rallentatore senza comandi, poi il debriefing
     else if (attesa) {
@@ -1586,7 +1637,7 @@ function ciclo(ora) {
   } else aggiornaAttesa();
   consumaEventi();
   // (16/12) i consigli del primo volo: solo nel volo vero, uno alla volta; spariscono se sullo schermo c'è altro (kill cam, epilogo, attesa del clic)
-  if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva() && !cg.attivo());
+  if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva() && !cg.attivo() && !seggio);
   else consigli.nascondi();
   if (lezioneFinitaAl >= 0 && tempo >= lezioneFinitaAl && modo === 'volo' && !epilogo) seguiLezione();
   const a = modo === 'volo' ? accumulo / PASSO : 1;
@@ -1734,6 +1785,11 @@ function consumaEventi() {
       scena.sparo(k);
       // un colpetto di vibrazione ogni tanto mentre si spara (non a ogni colpo: sarebbe un ronzio continuo)
       if (k && tempo - ultimaVibra > 0.14) { comandi.vibra(0.25 * k, 14); ultimaVibra = tempo; }
+    }
+    // (126) un mitragliere del bombardiere ha sparato (sim/mitraglieri.js): lo stesso suono delle mitragliatrici, nessun lampo alle ali (non ci sono bocche lì: i lampi li accende la scena sul posto)
+    else if (e === 'sparoMitr') {
+      if (!reg) suoni.sparo();
+      if (k && tempo - ultimaVibra > 0.14) { comandi.vibra(0.18 * k, 12); ultimaVibra = tempo; }
     }
     else if (e === 'armi') {
       // potenziamento: messaggio, tacche che lampeggiano, il suono e la vibrazione di un centro

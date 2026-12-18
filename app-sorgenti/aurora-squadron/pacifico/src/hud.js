@@ -955,11 +955,31 @@ export function creaHud(canvas, scena) {
     }
     g.restore();
   }
+  // (126) il mirino del mitragliere: la camera guarda dove punta la canna, quindi il centro dello schermo è dove vanno i colpi.
+  // Un anello grande, uno piccolo e quattro tacche, come i mirini ad anello delle torrette; rosso che pulsa se un nemico è entro ~10°
+  function mirinoPosto(s) {
+    const cx = Math.round(w / 2 * dpr) / dpr, cy = Math.round(h / 2 * dpr) / dpr;
+    mirX = cx; mirY = cy; mirR = 56;
+    const rosso = s.mitrBers > 0, col = rosso ? ROSSO : CREMA;
+    g.save(); g.translate(cx, cy); g.lineCap = 'round';
+    g.globalAlpha = rosso ? 0.72 + 0.28 * Math.sin(performance.now() / 1000 * 14) : 1;
+    for (const [r, lw] of [[46, 1.4], [15, 1.2]]) {
+      g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2);
+      g.strokeStyle = SCURO; g.lineWidth = lw + 1.8; g.stroke(); g.strokeStyle = col; g.lineWidth = lw; g.stroke();
+    }
+    g.beginPath();
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x * 46, y * 46); g.lineTo(x * 62, y * 62); }
+    g.strokeStyle = SCURO; g.lineWidth = 3.8; g.stroke(); g.strokeStyle = col; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.arc(0, 0, 2.9, 0, Math.PI * 2); g.fillStyle = SCURO; g.fill();
+    g.beginPath(); g.arc(0, 0, 1.7, 0, Math.PI * 2); g.fillStyle = col; g.fill();
+    g.restore();
+  }
   function collimatore(s, cloche) {
     mirX = mirY = null; mirR = 56;
     if (s.passo < s.fermoFino) return;   // aereo giù: niente mirino
     const info = scena.vistaInfo ? scena.vistaInfo() : null;
     if (info && info.mirino === false) return;
+    if (info && info.nome === 'mitragliere' && s.posto > 0) { mirinoPosto(s); return; }   // (126) seduti a un posto
     const v = scena.vista ? scena.vista() : null;
     if (!v) return;
     const ora = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, ora - oraMira)); oraMira = ora;
