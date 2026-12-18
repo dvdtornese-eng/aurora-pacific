@@ -31,7 +31,7 @@ Ogni cambiamento (grafica, interfaccia, audio, comandi, prestazioni) deve funzio
 - Testi in italiano semplice; font e librerie in locale; risorse nuove in `CREDITS.md`; non verificato = `[DA VERIFICARE]`.
 
 ## Documenti (grandi: apri solo la sezione che serve)
-- `STATO-PROGETTO.md` (stack, cartelle, prove; datato 6/12, fidati del codice) · `PIANO-MASTER.md` (fasi e registro) · `PASSAGGIO-PROGETTO.md` (regole di Davide, trappole) · `REGOLE-GRAFICA.md` (leggi prima di toccare la grafica) · `AGGIUNGERE-UN-AEREO.md` · `ALBERI.md` · `REGOLE-STORIA.md` (storia dei numeri delle regole) · `CREDITS.md` (licenze).
+- `STATO-PROGETTO.md` (stack, cartelle, prove; datato 6/12, fidati del codice) · `PIANO-MASTER.md` (fasi e registro) · `PASSAGGIO-PROGETTO.md` (regole di Davide, trappole) · `REGOLE-GRAFICA.md` (leggi prima di toccare la grafica) · `AGGIUNGERE-UN-AEREO.md` · `ALBERI.md` · `REGOLE-STORIA.md` (storia dei numeri delle regole) · `REINTRODUZIONE.md` (le novità tolte col ripristino del 18/12, in che ordine rientrano e a che punto sono: aggiornalo a ogni voce) · `CREDITS.md` (licenze).
 
 ## Git
 Prima del push `git fetch` e rebase, mai forzare `main`; se il numero `VERSIONE_REGOLE` è già preso prendi il successivo.

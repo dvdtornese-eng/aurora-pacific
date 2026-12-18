@@ -94,7 +94,7 @@ for (const [nome, W, H, tocco] of FORMATI) {
   await p.waitForTimeout(3200);
   await foto(p, nome, '6-epilogo');
   await p.waitForFunction(() => !window.__volo.epilogo() && document.getElementById('foglio').dataset.pagina === 'debriefing' && !document.getElementById('foglio').hidden, null, { timeout: 60000 }).catch(() => { errori++; });
-  await p.waitForTimeout(5000);
+  await p.waitForTimeout(+process.env.ATTESA_DEBRIEF || 5000);
   await foto(p, nome, '7-debriefing');
   await p.evaluate(() => window.__volo.menu.apri('opzioni')); await p.waitForTimeout(700);
   await foto(p, nome, '9-opzioni');

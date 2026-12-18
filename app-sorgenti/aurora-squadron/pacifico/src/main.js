@@ -24,6 +24,7 @@ import * as preferiti from './preferiti.js';
 import { creaFoto } from './foto.js';
 import { creaClip, clipPossibile } from './clip.js';
 import { creaFilmati } from './filmati.js';
+import { creaConsigli } from './consigli.js';
 import { nuovoRegistro, annota, lettore, salva, carica, registroInMemoria } from './registro.js';
 import { creaSuoni } from './suoni.js';
 import { creaAudioGioco } from './audio/gioco.js';
@@ -1235,6 +1236,9 @@ document.addEventListener('pacifico:clip', e => {
   const x = preferiti.elenco().find(q => q.id === e.detail.id); if (!x || preferiti.vecchio(x)) return;
   montaClip(x.reg);
 });
+// (16/12) i consigli del primo volo (consigli.js): solo interfaccia, non scrive nulla nella simulazione né nel registro
+const consigli = creaConsigli({ el: $('consiglio'), giap: () => giapponese(aereoScelto(leggiCarriera())), dispositivo: () => comandi.stato.dispositivo, voli: () => leggiCarriera().voli | 0,
+  visti: () => leggiPref().consigliVisti || [], ricorda: id => { const p = leggiPref(); scriviPref({ ...p, consigliVisti: [...new Set([...(p.consigliVisti || []), id])] }); } });
 // (16/12) «WATCH REPLAY» nel debriefing: rigioca il volo dai comandi registrati (il determinismo lo rifà identico), con le kill cam
 document.addEventListener('click', e => {
   if (!e.target.closest?.('#d-replay') || !salvato) return;
@@ -1518,6 +1522,9 @@ function ciclo(ora) {
     }
   } else aggiornaAttesa();
   consumaEventi();
+  // (16/12) i consigli del primo volo: solo nel volo vero, uno alla volta; spariscono se sullo schermo c'è altro (kill cam, epilogo, attesa del clic)
+  if (modo === 'volo') consigli.aggiorna(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam.attiva());
+  else consigli.nascondi();
   if (lezioneFinitaAl >= 0 && tempo >= lezioneFinitaAl && modo === 'volo' && !epilogo) seguiLezione();
   const a = modo === 'volo' ? accumulo / PASSO : 1;
   const fermo = modo === 'pausa' || modo === 'fine';
@@ -1964,7 +1971,7 @@ quandoSincro((st, cambiata) => {
 avviaSincro();
 
 // per le prove automatiche (Playwright): niente di questo cambia il gioco
-window.__volo = {
+window.__volo = { consigli,
   replayCam,
   visuale: () => scena.visuale(), cambiaVisuale,
   // una visuale per nome, senza la scritta (le prove la usano anche per rimettere la camera dopo aver spostato l'aereo)

@@ -207,7 +207,10 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     titolo.textContent = TITOLI[pagina];
     const da = riempi[pagina]?.(opzioni);
     if (da?.titolo) titolo.textContent = da.titolo;
+    // (16/12) da una pagina all'altra con il foglio già aperto (campagna → briefing → debriefing...): la pagina scivola dentro
+    const eraAperto = !foglio.hidden;
     foglio.hidden = false;
+    if (eraAperto) { corpo.classList.remove('cambia'); void corpo.offsetWidth; corpo.classList.add('cambia'); }
     delete foglio.dataset.scheda;
     preparaLinguette(pagina, opzioni.scheda || da?.scheda || (pagina === 'comandi' ? schedaComandi() : null));
     corpo.scrollTop = 0;
@@ -825,7 +828,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   riempi.scuola = ({ offerta } = {}) => {
     const ali = alaGuadagnate();
     const testo = ali ? 'You have earned your wings. Fly the school again whenever you like.'
-      : offerta ? 'New here? One short flight teaches you everything: steering, speed, evasive moves, guns, your wingmen and landing. Big arrows and rings on the screen show you what to do and turn green when you do it, and a voice on the radio explains. Nothing is saved to your pilot record.'
+      : offerta ? 'New here? A short flight teaches steering, guns and landing, with arrows on screen and a voice on the radio. Nothing is saved to your record.'
         : 'One short flight teaches you everything. Big arrows and rings on the screen turn green when you do it right, and a voice on the radio explains. Nothing is saved to your pilot record.';
     $('scuola-foglio').innerHTML = `<div class="scuola">
       ${ali ? '<span class="scuola-ali" aria-hidden="true"></span>' : ''}
@@ -1248,6 +1251,21 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   }
   // il debriefing a tempo: a ogni parte il suo ritardo (--d, dal codice: la CSP non accetta style="…"), il totale che
   // conta da 0 quando arriva la sua riga
+  // (16/12) i numeri del volo salgono da 0 (abbattimenti, precisione...) mentre la loro scheda compare
+  function contaNumero(dd, ritardo, sez) {
+    const m = dd && /^(\d+)(%?)$/.exec(dd.textContent);
+    if (!m) return;
+    const fin = +m[1], suf = m[2], inizio = performance.now() + ritardo * 1000;
+    dd.textContent = '0' + suf;
+    const passo = ora => {
+      if (!dd.isConnected) return;
+      if (sez.classList.contains('subito')) { dd.textContent = fin + suf; return; }
+      const k = Math.max(0, Math.min(1, (ora - inizio) / 700));
+      dd.textContent = Math.round(fin * (1 - (1 - k) ** 3)) + suf;
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
   function componi(sez, totale, stelleNuove) {
     sez.classList.remove('subito');
     contaFine?.();
@@ -1257,7 +1275,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const entra = (el, passo, d0 = t) => { if (!el) return; el.classList.add('d-entra'); el.style.setProperty('--d', `${d0.toFixed(2)}s`); t = d0 + passo; };
     entra(sez.querySelector('.d-testa'), 0.25);
     entra(sez.querySelector('.d-stelle'), stelleNuove ? 0.85 : 0.3);
-    for (const el of sez.querySelectorAll('.d-numeri>div')) entra(el, 0.09);
+    for (const el of sez.querySelectorAll('.d-numeri>div')) { const t0 = t; entra(el, 0.09); contaNumero(el.querySelector('dd'), t0 + 0.1, sez); }
     t += 0.12;
     entra(sez.querySelector('.d-prove'), 0.3);
     entra(sez.querySelector('.d-h'), 0.1);
@@ -1266,6 +1284,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     for (const riga of sez.querySelectorAll('.d-punti>div')) { quando = t; for (const x of riga.children) entra(x, 0.13, quando); }
     entra(sez.querySelector('.d-carriera'), 0.2, t + 0.55);
     for (const el of sez.querySelectorAll('h3.d-h ~ h3.d-h, .trofei li, .d-novita li, .d-sfide li, .medaglie li, .d-promo')) entra(el, 0.16);
+    entra(sez.querySelector('.scelte.tre'), 0.2, t + 0.3);
     // il totale: da 0 al numero vero in 0,8 s, a partire da quando compare la sua riga
     let fatto = false, avvio = 0;
     const scrivi = v => { dd.textContent = `+${mille(v)}`; };

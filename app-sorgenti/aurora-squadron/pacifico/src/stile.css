@@ -1401,3 +1401,14 @@ body.taglio #taglio{opacity:1}
   .ss-tasti span{padding:3px 9px 2px;font-size:clamp(10px,3.2vh,13px);border-width:1.5px}
   .ss-barra{height:5px;width:min(60%,220px)}
 }
+
+/* ---- (16/12) i consigli del primo volo (consigli.js): una riga sotto gli strumenti in alto, non blocca i tocchi ---- */
+#consiglio{position:fixed;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px));transform:translateX(-50%);z-index:9;margin:0;max-width:min(86vw,520px);padding:8px 16px;border-radius:999px;background:rgba(8,12,14,.72);border:1px solid rgba(255,190,60,.7);color:#fff;font:700 13px var(--testo);letter-spacing:.12em;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
+#consiglio[hidden]{display:none}
+#consiglio.entra{animation:consiglio-entra .35s ease-out both}
+@keyframes consiglio-entra{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (orientation:portrait){#consiglio{bottom:auto;top:max(86px,calc(env(safe-area-inset-top) + 78px));max-width:min(92vw,380px);padding:7px 14px;font-size:11px;letter-spacing:.07em}}
+/* in verticale l'avviso «ruota il telefono» sta subito sotto: finché c'è un consiglio (più urgente) gli cede il posto, in ogni lingua */
+body.consiglio-acceso #ruota{opacity:0;pointer-events:none}
+
+/* (16/12) SKIP del trailer d'apertura: un pulsante vero e subito visibile, anche su telefono */

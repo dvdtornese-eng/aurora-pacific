@@ -1,0 +1,483 @@
+# Reintroduzione delle novità tolte col ripristino fe3c077 (18/12)
+
+Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia ferma di tornil e6d272b). Questo file elenca **tutte** le novità tolte (279 commit tra la fine del 16/12 14:20 e 725abe7, l'ultimo prima del ritorno) e dice per ognuna a che punto è. Si aggiorna a ogni voce pubblicata. Come si è ricavato: `git log 87863e7..725abe7`, poi per ogni commit si è misurato quante righe aggiunte sono ancora su main.
+
+## Regole per riportare una voce (Davide, 18/12: «con razionale e con qualità»)
+
+1. **Una voce alla volta**, nell'ordine sotto (dal più sicuro). Prima si rilegge il codice originale e si capisce perché c'era (il razionale va in un commento breve, in italiano), poi si adatta alla base attuale: niente copia cieca di commit, niente pezze.
+2. **Mai modelli 3D costruiti in codice** (aerei, navi, uomini, mezzi): solo `.glb` di Meshy di Davide. Se una voce ne ha bisogno, si riporta la logica e si segna qui quale modello serve.
+3. Rientrano i controlli «in attesa» di `strumenti/prova-regressioni-attesa.json` che la voce fa tornare veri (si tolgono dall'elenco). Una voce con simulazione cambiata prende un nuovo `VERSIONE_REGOLE` (oggi 115) e una riga in `REGOLE-STORIA.md`; il numero che aveva allora si scrive nella riga.
+4. Prove: `npm run build`, la prova della voce, `npm run prova-dispositivi` (iPhone 390x844 e 844x390, iPad 820x1180 e 1180x820, Mac), `npm run prova-lingua` se tocca testi o menu; foto prima/dopo per le voci visive. WebKit nel cloud non c'è: ciò che non è visto su Safari vero è `[DA VERIFICARE su Safari]`.
+5. Pubblicazione col semaforo (`semaforo.mjs prendi`, commit con `Semaforo: …` e `Provato: iPhone, iPad, Mac`), poi si guarda che il deploy sia verde. **Se una voce peggiora qualcosa, non si pubblica e si scrive qui perché.**
+6. Non si tocca il lavoro degli altri thread: modelli Meshy, trailer e effetti (Vulcano), audio (Eco), HUD iPhone, mondo 3D, collaudo (Guardia).
+
+## Ordine di riporto (sicurezza decrescente)
+
+| N | Sigla | Voce | Stato | Rischio | Modello in codice? |
+|---|-------|------|-------|---------|--------------------|
+| 1 | C1 | Fine missione da blockbuster (stelle, numeri che salgono, medaglie) e pagine che scivolano | pronta (build e prove verdi) | basso | no |
+| 2 | C2 | Primi minuti del giocatore nuovo e consigli del primo volo | pronta (build e prove verdi) | basso | no |
+| 3 | LA | Lato giapponese: missioni, obiettivi, radio, filmato finale | da fare | medio-basso | no |
+| 4 | CA | Carriera: assi con nome e livrea, medaglie, due carriere per lato, taratura campagna | da fare | medio-basso | no |
+| 5 | FR | Fronte del Pacifico: carta nautica animata, carta tattica toccabile, fronte giapponese | da fare | medio | no |
+| 6 | CG | Cinegiornale di fine operazione, comandante che parla nel debriefing | da fare | medio | no |
+| 7 | SV | SURVIVAL: ondate a tema, boss, potenziamenti, classifica, sfida del giorno, modificatori | da fare | medio | no |
+| 8 | IN | Indicatori: freccia di bordo con tipo e distanza | da fare | basso | no |
+| 9 | C3 | Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia | da fare | medio | no |
+| 10 | IA | Nemici più furbi: veterani, novellini, forbici e split-S, contraerea, navi sotto attacco, scorte, tenaglia, bombardieri | da fare | medio-alto | no |
+| 11 | PO | Portaerei: vento e controvento, mare mosso, traffico, catapulta con conto alla rovescia, wave off, ripresa del lancio, ponte giapponese | da fare | medio-alto | no |
+| 12 | PN | Portaerei nemica colpita: incendi, esplosioni, aerei che scivolano, affondamento | da fare | medio | sì (aerei che scivolano: solo i modelli veri) |
+| 13 | DN | Danni: cannoni e mezzi colpiti, crepe sul vetro e olio, strumenti che impazziscono | da fare | medio | no |
+| 14 | AR | Armi: siluro Mk 13, camera dell'arma, HUD del siluro, sgancio | da fare | medio | da confermare (siluro Mk 13: forma in codice) |
+| 15 | MB | Basi e isole: scogli, difese distruggibili, dettagli del terreno, vita nelle basi, meccanici, comparse | da fare | medio | da confermare (meccanici, bandiere, sacchi) |
+| 16 | PI | Piloti: volti vivi, bocca alla radio | da fare | medio | no (texture e animazione del volto, non un modello) |
+| 17 | ME | Meteo: temporali, luce-aria (nebbia bassa, arcobaleno, raggi), aria che trema, ombra dei cumuli, mare in tempesta | da fare | alto | no |
+| 18 | MA | Mare: onde vere nello shader, navi che seguono le onde | da fare | alto | no |
+| 19 | SM | Sommergibili nemici | da fare | medio | SÌ: serve un .glb Meshy (sommergibile) |
+| 20 | SB | Sbarco anfibio BEACHHEAD: mezzi, batterie, bombardamento, camera dei mezzi, taratura | da fare | medio | SÌ: serve .glb Meshy (mezzo da sbarco, carro, soldato) |
+| 21 | EM | Emergenza: fuoco al motore, paracadute, soccorso in mare e a terra (Catalina), motore guasto | da fare | medio | SÌ: serve .glb Meshy (Catalina, marinaio, jeep, paracadute) |
+| 22 | VE | Vista e prestazioni: caricamento veloce (meshopt, service worker), piante dopo gli aerei, mesh lontane non disegnate | da fare | alto | no |
+| 23 | V | Vetrina: README con copertina, meta tag di condivisione | da fare | basso | no |
+
+### Voci che non riporto io (sono in mano ad altri o già rientrate)
+
+| Sigla | Voce | Stato |
+|-------|------|-------|
+| L | Lingue (it es fr de ja pt), dizionari, font giapponese, controlli | RIENTRATA (e5216f5) |
+| S | Struttura: agenti fissi, proprietà, controlli di build, portabilità, indice strumenti | RIENTRATA (thread Semaforo) |
+| MD | Mondo 3D d'epoca: portaerei 1942, erba in scala, navi d'epoca, dettagli, Fletcher, scena meno sbiadita | RIENTRATA (a7d54dd); il resto è nel thread «Riportare il mondo 3D d'epoca» |
+| FX | Effetti a strati: scoppi, colpi, flak, getti d'acqua, tracce, fumo, lampi di bocca, cadute | IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano) |
+| TR | Trailer d'apertura e di gameplay (camere, Corsair/F6F, pilota fermo, trailer verticale) | IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano) |
+| F6F | F6F Hellcat costruito in codice | BLOCCATA: Davide vuole solo modelli Meshy (revert 99d26ef) |
+| AU | Audio: motori, cannoni, impatti, tempesta sonora, ambienti, rullaggio, mix, musica a strati, suoni dell'interfaccia | DA CONCORDARE col lavoro audio (Eco): non toccare senza accordo |
+| HUD | HUD telefono (in piedi, di lato), HUD anni '40, strumenti a tacche | IN MANO AL THREAD «Sistemare HUD e menu su iPhone» |
+| GR | Gregari sempre presenti e davanti, ordini con segni 3D, scuola in 11 passi, rifornimento per livello | RIENTRATA in parte (079ffd6); segni e scuola: da riportare |
+| PA | Proporzioni degli aerei alle misure vere, camera da dietro | TOLTA PER PRUDENZA (n.4) |
+| RG | Regressioni online (nuvole, cunei bianchi, mare, trailer, kill cam, cartello di rientro) | RIENTRATA in parte (nuvole 08:42, kill cam 4fe3c0f) |
+
+`PR` (prove e strumenti: pilota automatico, prove nel browser, foto) e `RN` (numeri delle regole) non sono voci a sé: rientrano insieme alla funzione che provano.
+
+## Dettaglio per voce (commit originali, dal più vecchio)
+
+Percentuale = quante righe aggiunte da quei commit sono ancora in `main` oggi (le altre sono assenti o riscritte).
+
+### C1 — Fine missione da blockbuster (stelle, numeri che salgono, medaglie) e pagine che scivolano
+Stato: **DA RIPORTARE** · 1 commit · 0% presente
+- `b7a4c90` 16/12 15:44 — Pacifico: fine missione da blockbuster (stelle una a una, numeri che salgono, medaglie, pulsanti
+
+### C2 — Primi minuti del giocatore nuovo e consigli del primo volo
+Stato: **DA RIPORTARE** · 1 commit · 0% presente
+File nuovi che mancano: `src/consigli.js`, `strumenti/prova-primi-minuti-browser.mjs`
+- `09c8b6a` 16/12 14:49 — Pacific: primi minuti del giocatore nuovo, consigli contestuali nel primo volo e offerta più cor
+
+### LA — Lato giapponese: missioni, obiettivi, radio, filmato finale
+Stato: **DA RIPORTARE** · 7 commit · 16% presente
+File nuovi che mancano: `src/missioni-lato.js`, `src/radio-giap.js`, `strumenti/foto-cortina-browser.mjs`, `strumenti/prova-obiettivi-lato.mjs`
+- `6f29c48` 16/12 14:42 — Pacifico: radio della Marina imperiale e filmato finale giapponese
+- `b9bd595` 16/12 14:57 — Pacifico: missioni dalla parte del Giappone (nomi, testi, luoghi per tipo), mappa del filmato ru
+- `9a314ca` 16/12 14:58 — Pacifico: regole 70
+- `04986a4` 16/12 16:20 — Regole 97: obiettivi propri delle missioni giapponesi (aerei a terra, scorta Betty, sbarco)
+- `94cdf5f` 16/12 16:22 — Regole 98
+- `468c523` 16/12 16:23 — Regole 98: comandante di flotta nemico, foto della cortina
+- `6ecdef9` 16/12 16:27 — Filmato d'operazione giapponese: la carta parte dall'Akagi e la rotta finisce in una punta di fr
+
+### CA — Carriera: assi con nome e livrea, medaglie, due carriere per lato, taratura campagna
+Stato: **DA RIPORTARE** · 6 commit · 2% presente
+File nuovi che mancano: `strumenti/foto-asso-browser.mjs`, `strumenti/foto-freccia-giap.mjs`, `strumenti/prova-lati-carriera.mjs`, `strumenti/tara-campagna.mjs`
+- `16f9bcb` 16/12 15:30 — Taratura campagna: scorta piu' morbida, pilota automatico sui bersagli a terra, tara-campagna.mj
+- `691564b` 16/12 15:29 — Pacifico: regole 78, due carriere per lato, via del fronte nel salvataggio, frecce con il tipo v
+- `67f9d49` 16/12 15:44 — Assi di meta campagna con nome e livrea, foto dei colori di abilita
+- `e568072` 16/12 15:44 — Pacifico: regole 80, campagna giapponese: gradi e livree imperiali, compagni con nomi giapponesi
+- `eb07ff6` 16/12 16:09 — Campagna: siluranti e incursioni piu' lontani, ondate piu' distanziate, finali e alte difficolta
+- `0d2cffc` 16/12 16:40 — Bot: attacca navi e bersagli a terra anche da bravo, razzi piu' larghi, riarmo mitragliatrici; c
+
+### FR — Fronte del Pacifico: carta nautica animata, carta tattica toccabile, fronte giapponese
+Stato: **DA RIPORTARE** · 4 commit · 0% presente
+File nuovi che mancano: `strumenti/foto-fronte-giap.mjs`, `strumenti/foto-fronte2.mjs`
+- `ed7890a` 16/12 14:28 — Pacific: carta nautica animata del fronte (frecce, flotte, bandiere che cambiano, cinegiornale)
+- `f908f86` 16/12 15:08 — Pacifico: carta tattica toccabile (N) con vento e legenda, chat e consiglio le fanno posto
+- `2538721` 16/12 15:23 — Pacifico: fronte giapponese (Hawaii o Australia), suggerimenti per fazione, foto B-17 con la cin
+- `b46ede4` 16/12 15:34 — Pacifico: pausa con il foglio degli obiettivi della missione
+
+### CG — Cinegiornale di fine operazione, comandante che parla nel debriefing
+Stato: **DA RIPORTARE** · 4 commit · 0% presente
+File nuovi che mancano: `src/cinegiornale.js`, `src/comandante.js`, `src/grafica/comparse.js`, `strumenti/prova-cinegiornale-browser.mjs`
+- `5a984ea` 16/12 14:32 — Pacific: cinegiornale di fine operazione (bianco e nero, titoli, voce a schermo, momenti miglior
+- `57e4d36` 16/12 15:37 — Comparse nei filmati: saluti e corse sul ponte, meccanici che scappano alla base
+- `a134bc1` 16/12 15:40 — Comparse sul ponte giapponese e comandante che parla nel debriefing
+- `dcf67b5` 16/12 15:57 — Marinai in acqua come uomini, barca di soccorso, frasi del comandante più ricche
+
+### SV — SURVIVAL: ondate a tema, boss, potenziamenti, classifica, sfida del giorno, modificatori
+Stato: **DA RIPORTARE** · 11 commit · 8% presente
+- `f9b9e25` 16/12 14:32 — Pacific SURVIVAL: classifica con nome e aereo, sfida del giorno (seme dalla data UTC), fine con 
+- `abcde98` 16/12 14:33 — Pacific: prova di Survival aggiornata al vento delle regole 56 (appontaggio vero senza vento)
+- `5092b66` 16/12 14:56 — Pacific SURVIVAL: ondate a tema (bombardieri, siluranti, assi, notte, tempesta), boss ogni 5, po
+- `d3cb1ff` 16/12 15:39 — Pacific SURVIVAL: taratura con 40 partite per livello (navi dall'ondata 2 una ogni due), pilota 
+- `08d91df` 16/12 16:01 — SURVIVAL: scelta del potenziamento (1/2/3) tra le ondate, crescita graduale della contraerea nav
+- `52e9f5a` 16/12 16:02 — Regole 89: SURVIVAL scelta potenziamento
+- `68fdc8d` 16/12 16:06 — SURVIVAL: pulsanti REPAIR/AMMO/WINGMAN durante la scelta, riga tradotta, prova browser
+- `2035b1e` 16/12 16:14 — Regole 90: SURVIVAL boss pari = corazzata con contraerea pesante, musica boss, riga PICK corta, 
+- `292f6fb` 16/12 16:22 — SURVIVAL: selettore del teatro, corazzata con nome per lato, foto
+- `18a87f1` 16/12 17:04 — SURVIVAL: etichetta e freccia sulla corazzata, ricognitore bonus a metà ondata
+- `45759fb` 16/12 17:16 — SURVIVAL: modificatori notte/tempesta/solo cannoni, sfida del giorno col suo modificatore
+
+### IN — Indicatori: freccia di bordo con tipo e distanza
+Stato: **DA RIPORTARE** · 1 commit · 0% presente
+- `d7057b3` 16/12 14:57 — Pacifico: freccia di bordo con tipo e distanza (più grande sul telefono, scritte dentro lo scher
+
+### C3 — Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia
+Stato: **DA RIPORTARE** · 1 commit · 5% presente
+- `2a2b55d` 16/12 14:36 — Pacifico: libretto e scuola di volo in stile anni '40; radio: protezione se manca una frase
+
+### IA — Nemici più furbi: veterani, novellini, forbici e split-S, contraerea, navi sotto attacco, scorte, tenaglia, bombardieri
+Stato: **DA RIPORTARE** · 12 commit · 3% presente
+File nuovi che mancano: `strumenti/foto-abilita-browser.mjs`, `strumenti/foto-bombardieri-browser.mjs`, `strumenti/prova-picchiata.mjs`
+- `d7d7c37` 16/12 14:29 — Bombardieri nemici: formazione che si stringe, fuoco incrociato, uscita dei colpiti
+- `76540e2` 16/12 14:49 — Bombardieri: angoli di tiro dei mitraglieri (coda forte, dall'alto debole) e foto nel browser
+- `261f6e5` 16/12 15:11 — Nemici: abilita dei piloti (novellini, veterani), gregari come bersagli, rientro alla base dei d
+- `4f1ac5b` 16/12 15:12 — Pacifico: operazioni giapponesi e SBD in picchiata con i siluranti sulla flotta
+- `a9f234f` 16/12 15:35 — Veterani piu pericolosi: raffiche corte e fitte, mira con anticipo, attacchi coordinati
+- `5fad4a5` 16/12 15:39 — Scorta: B-17 soli non vincono piu' (prova senza giocatore), FORTRESS ESCORT 3-2-3 (regole 81)
+- `d45ca64` 16/12 15:53 — Nemici: forbici, split-S e rottura verso il sole in difesa; novellino giallo; foto col sereno
+- `e591c18` 16/12 15:58 — Contraerea piu furba (volo dritto, quota prevista) e meno schianti degli Zero in manovra
+- `eb6257e` 16/12 16:04 — Scorte dei bombardieri che rompono per intercettare il giocatore
+- `5d05bd1` 16/12 16:10 — Regole 92: navi nemiche più furbe sotto attacco aereo (virata stretta, cortina di fumo, flak sul
+- `4006900` 16/12 16:39 — Aerosiluranti nemici a tenaglia sulla portaerei
+- `891ce9a` 16/12 19:51 — Zero: virata ridotta ad alta velocita (punto debole storico)
+
+### PO — Portaerei: vento e controvento, mare mosso, traffico, catapulta con conto alla rovescia, wave off, ripresa del lancio, ponte giapponese
+Stato: **DA RIPORTARE** · 21 commit · 2% presente
+File nuovi che mancano: `src/cine-lancio.js`, `src/grafica/posa-nave.js`, `src/grafica/traffico-ponte.js`
+- `93b5995` 16/12 14:20 — Pacifico: chi gioca per il Giappone decolla e appontaggio dalla portaerei giapponese (regole 52)
+- `58bdbb2` 16/12 14:22 — Pacifico: scorta giapponese e import unito (regole 52)
+- `9b175d1` 16/12 14:27 — Pacifico: prova portaerei, soglia del cavo per l'A6M
+- `2fb121f` 16/12 14:35 — Pacific: la portaerei si mette controvento da 10 km e tiene la rotta in finale (regole 61), foto
+- `5e1309d` 16/12 14:37 — Pacifico: ponte giapponese con personale, corsa libera senza catapulta, filmati dalla parte giap
+- `593e266` 16/12 14:41 — Pacific: mare mosso sulla portaerei (regole 63): vento dal seme del cielo, beccheggio e alzata d
+- `9abbef1` 16/12 14:46 — Pacific: guasti e barricata, rollio e velocità verticale del ponte, mare dal cielo (regole 65)
+- `23fbbb9` 16/12 14:56 — Pacific: barricata con rete e montanti, test del ponte con il nuovo caricamento
+- `456137a` 16/12 15:44 — Pacific: traffico attorno alla portaerei (circuito, avvicinamento, partenza), mare unico tra sim
+- `3c41541` 16/12 15:46 — Bandierine e banzai sul ponte giapponese
+- `788ec26` 16/12 15:57 — Pacific: traffico in un giro unico attorno alla portaerei (anche giapponese), spruzzi e fili d'a
+- `322ea8a` 16/12 16:06 — Portaerei: traffico in attesa invece di sparire, scia di poppa e onde sulla fiancata, scorta in 
+- `22bde41` 16/12 16:08 — Portaerei: wave off dell'aereo in finale quando arriva chi gioca, wave off LSO anche col muso st
+- `cfddf76` 16/12 16:17 — Portaerei: conto alla rovescia della catapulta (regole 92), palette e bacchetta luminose di nott
+- `7b69b63` 16/12 16:22 — Portaerei: ripresa breve del lancio dalla catapulta (opzione), LSO illuminato di notte
+- `d52af99` 16/12 16:32 — Portaerei: ripresa all'appontaggio, tocco per saltare, traduzioni; la nave si tiene lontana dall
+- `d1f050f` 16/12 16:33 — Merge origin/main (regole 101: nave lontana dalla costa)
+- `76c0b2a` 16/12 16:39 — Portaerei: prova della costa con commento sulle secche, soglia terra emersa
+- `044aaba` 16/12 16:56 — Ripresa del lancio con l'ufficiale in primo piano; il sottobosco non nasce più sul ponte della p
+- `7496356` 16/12 17:23 — Prova browser portaerei: cielo sereno e vento 4 m/s nel ciclo di appontaggio (era instabile col 
+- `315d725` 17/12 21:48 — Appontaggio: margine fuori dal ponte 8 m, prova-sopravvivenza di nuovo verde (pilota automatico 
+
+### PN — Portaerei nemica colpita: incendi, esplosioni, aerei che scivolano, affondamento
+Stato: **DA RIPORTARE** · 5 commit · 0% presente
+File nuovi che mancano: `strumenti/prova-portaerei-affonda-browser.mjs`
+- `ce07e91` 16/12 14:27 — Pacifico: portaerei nemica colpita (incendi sull'hangar, esplosioni a soglie, ponte piegato, aer
+- `e1c59e3` 16/12 14:29 — Pacifico: portaerei colpita, lamiere e aerei più grandi e chiari con fiamme; tolto un segno di c
+- `36fde26` 16/12 16:58 — Portaerei nemica: incendi sul ponte, benzina che scoppia nell'hangar, aerei che scivolano dal fi
+- `559995e` 16/12 16:59 — Portaerei colpita: fiamme alte sul ponte e nell'hangar
+- `0eac629` 16/12 17:19 — Portaerei che affonda: gli aerei che scivolano in mare sono i modelli veri (zero/b5n, sbd/f4u/tb
+
+### DN — Danni: cannoni e mezzi colpiti, crepe sul vetro e olio, strumenti che impazziscono
+Stato: **DA RIPORTARE** · 3 commit · 1% presente
+File nuovi che mancano: `strumenti/prova-danni-terra-browser.mjs`, `strumenti/prova-strumenti-browser.mjs`
+- `33e463f` 16/12 16:03 — Pacific: danni visibili su cannoni, mezzi e batterie colpiti (fumo a nastro, pezzi, annerimento)
+- `1e68c91` 16/12 16:26 — Pacific: fumo dei bersagli a terra feriti (colonna anche sul cannone fermo), prova nel browser i
+- `1e759a2` 16/12 16:32 — Pacific: crepe sul vetro e olio a ogni colpo in cabina, strumenti che tremano e impazziscono con
+
+### AR — Armi: siluro Mk 13, camera dell'arma, HUD del siluro, sgancio
+Stato: **DA RIPORTARE** · 6 commit · 1% presente
+File nuovi che mancano: `strumenti/foto-siluro-browser.mjs`, `strumenti/prova-arma-browser.mjs`
+- `ec6747e` 16/12 16:29 — Regole 100: siluro Mk 13 del TBF, le navi pettinano la scia
+- `5229020` 16/12 16:31 — Pacific: il Mk 13 del TBF sotto la fusoliera, alle misure vere (4,1 x 0,57 m, scatola di coda); 
+- `71cdea6` 16/12 16:33 — Pacific: prova dello sgancio anche col Mk 13 del TBF
+- `de043d1` 16/12 16:34 — HUD del siluro: pulsante TORP, indicatore di lancio, foto
+- `bf7c105` 16/12 16:42 — Camera dell'arma: lanciato un siluro o una bomba con una nave davanti, la camera segue l'ordigno
+- `7257ad3` 16/12 16:43 — Pacific: la prova dello sgancio misura la partenza laterale dell'ordigno
+
+### MB — Basi e isole: scogli, difese distruggibili, dettagli del terreno, vita nelle basi, meccanici, comparse
+Stato: **DA RIPORTARE** · 11 commit · 1% presente
+File nuovi che mancano: `src/grafica/meccanici-basi.js`, `src/grafica/scogli.js`, `src/grafica/vita-basi.js`, `strumenti/prova-meccanici.mjs`
+- `d5c42c4` 16/12 14:31 — Pacific: scogli e massi sulla riva, palme di riva in file, piste di terra battuta con segni dell
+- `e804627` 16/12 14:38 — Pacifico: meccanici attorno agli aerei parcheggiati (bombe, benzina, fuga all'allarme)
+- `b643e73` 16/12 15:02 — Pacific: difese delle basi distruggibili (reti mimetiche, bunker in cemento e tronchi di cocco, 
+- `bd72b82` 16/12 15:09 — Prova a nodo dei meccanici di terra (lavoro, fuga, ritorno)
+- `ad078e4` 16/12 15:38 — Pacific: Eastern Island sotto i 150 disegni (piste unite, luci del ponte in un Points, zone degl
+- `19d3cf1` 16/12 15:50 — Pacific: pezzi minuti delle basi fusi per cella (Eastern Island 152 → 145 disegni in media)
+- `b8efacf` 16/12 16:24 — Vita nelle basi (bandiere, fumo, riflettori in 1 chiamata) e carcassa di nave rifinita
+- `d930aba` 16/12 17:05 — Dettagli del terreno nelle basi (sentieri, crateri coperti, sacchi lungo le piste) e fumo piu de
+- `09f8e4a` 16/12 17:12 — Dettagli del terreno piu leggeri (triangoli netti +0,4k), foto con ?test=1
+- `1997c7d` 16/12 20:04 — Pacific: equipaggio di coperta e aerei sul ponte lontani non disegnati (telefono: -50k triangoli
+- `a6b4d46` 16/12 20:27 — Pacific: meccanici senza volto, meno scogli e meccanici in media (alto 250 m traverso 250k trian
+
+### PI — Piloti: volti vivi, bocca alla radio
+Stato: **DA RIPORTARE** · 3 commit · 3% presente
+File nuovi che mancano: `src/grafica/pilota-pulito.js`, `src/grafica/volto-pilota.js`
+- `8a026ec` 16/12 15:29 — Volti dei piloti: luce negli occhi, battito, bocca alla radio, pelle calda, riflessi sugli occhi
+- `1826c4f` 16/12 15:29 — Bocca del pilota con bordo morbido
+- `16ad0cf` 17/12 21:41 — Pilota: corpo senza mimetica a puntini (colore sfumato nello spazio, rilievo spento), prova-regr
+
+### ME — Meteo: temporali, luce-aria (nebbia bassa, arcobaleno, raggi), aria che trema, ombra dei cumuli, mare in tempesta
+Stato: **DA RIPORTARE** · 13 commit · 1% presente
+File nuovi che mancano: `src/grafica/luce-aria.js`, `src/grafica/ombra-nuvole.js`, `strumenti/prova-cielo-browser.mjs`, `strumenti/prova-luce-aria-browser.mjs`, `strumenti/prova-tempesta-browser.mjs`
+- `aac0eb8` 16/12 14:35 — Pacific: temporali (tende di pioggia, mare mosso con creste, fulmine doppio, celle di turbolenza
+- `974e1ad` 16/12 14:36 — Pacific: temporali, numero delle regole nei commenti (62)
+- `78dd3cd` 16/12 14:20 — Pacifico: aria che trema sopra fuochi e scoppi, dentro le nuvole la nebbia si fa latte
+- `e1ea06f` 16/12 15:40 — Pacifico: l'aria che trema rilegge la scena invece di spostare le coordinate (il gioco non parti
+- `f28ddb1` 16/12 15:17 — Pacific: nebbia bassa del mattino, arcobaleno dopo la pioggia, raggi di sole tra le nuvole (luce
+- `6dbed6c` 16/12 15:26 — Pacific: ombra dei cumuli sul suolo delle isole, scie di condensa in quota, cumuli grandi più gr
+- `e961237` 16/12 16:08 — Pacific: arcobaleno più largo con arco secondario, raggi visibili di lato, scie in quota da 1450
+- `c3b2e57` 16/12 16:08 — Pacific: rivoli sul tettuccio più radi e chiari, lampo nelle nuvole più forte e più largo
+- `d1026a4` 16/12 16:13 — Pacific: il lampo non sbianca più tutto lo schermo, così le nuvole vicine si accendono dentro
+- `93f3a33` 16/12 16:16 — Pacific: mare in tempesta con strisce di schiuma nel verso del mare, livello del mare della simu
+- `cdcc59a` 16/12 16:35 — Pacific: strisce di schiuma del mare in tempesta più larghe e meno rare
+- `9a56fc6` 16/12 16:37 — Pacific: strisce di schiuma del temporale continue (filtro sulle creste allentato)
+- `f9df1fa` 16/12 16:53 — Pacific: misura e avviso anche per le pose alte e il temporale al largo
+
+### MA — Mare: onde vere nello shader, navi che seguono le onde
+Stato: **DA RIPORTARE** · 2 commit · 0% presente
+File nuovi che mancano: `src/grafica/onda.js`
+- `1055c82` 16/12 16:40 — Pacific: onde vere sul mare (vertici mossi nello shader, maglia ad anelli fitta vicino alla came
+- `c5bcfd4` 16/12 16:42 — Pacific: le navi salgono e scendono con le onde vere (onda.js, stessa formula dello shader) e il
+
+### SM — Sommergibili nemici
+Stato: **DA RIPORTARE** · 2 commit · 0% presente
+File nuovi che mancano: `src/sim/sommergibili.js`, `strumenti/prova-sommergibili-browser.mjs`
+- `10bfe4c` 16/12 14:49 — Pacific: sommergibili nemici nelle pattuglie (si immergono quando ti vedono, periscopio con scia
+- `1cb467c` 16/12 14:51 — Pacific: sommergibili, numero delle regole nei commenti (66)
+
+### SB — Sbarco anfibio BEACHHEAD: mezzi, batterie, bombardamento, camera dei mezzi, taratura
+Stato: **DA RIPORTARE** · 10 commit · 0% presente
+File nuovi che mancano: `src/grafica/relitti.js`, `src/sim/sbarco.js`, `strumenti/prova-mezzi-browser.mjs`, `strumenti/prova-sbarco-browser.mjs`, `strumenti/prova-sbarco.mjs`, `strumenti/tara-sbarco.mjs`
+- `b986c38` 16/12 15:04 — Pacific: sbarco anfibio (BEACHHEAD): mezzi con scia, batterie costiere, navi che bombardano, cor
+- `a23dd43` 16/12 15:06 — Pacific: sbarco anfibio, regole 72 (BEACHHEAD: mezzi, batterie, bombardamento, cortina di fumo)
+- `bb14d1d` 16/12 15:07 — Pacific: relitti sulla spiaggia e in acqua bassa (mezzi da sbarco, aerei abbattuti, carcasse di 
+- `d4c23dc` 16/12 15:12 — Pacific: sbarco, batterie sulla costa, taratura col pilota automatico, soldati e carri sulla spi
+- `cfbabe3` 16/12 15:12 — Pacific: regole 74 (sbarco tarato)
+- `7bccec4` 16/12 15:14 — Pacifico: regole 74
+- `108533a` 16/12 15:15 — Pacific: pilota automatico con terreno e attacco alle batterie, taratura misurata dello sbarco
+- `52cd16f` 16/12 15:17 — Pacific: regole 76 (sbarco misurato col pilota automatico)
+- `8d57d9d` 16/12 17:24 — Camera dei mezzi da sbarco (visuale in più nella missione di sbarco), trailer verticale rifatto 
+- `ed4eaa9` 16/12 17:32 — Autopilota livellato con la vista dei mezzi; trailer verticale senza fotogramma ripetuto
+
+### EM — Emergenza: fuoco al motore, paracadute, soccorso in mare e a terra (Catalina), motore guasto
+Stato: **DA RIPORTARE** · 7 commit · 1% presente
+File nuovi che mancano: `src/grafica/catalina.js`, `src/grafica/paracadute.js`, `src/grafica/soccorso-terra.js`, `src/sim/emergenza.js`, `strumenti/prova-motore-browser.mjs`, `strumenti/prova-soccorso-browser.mjs`
+- `fc84aa6` 16/12 14:49 — Pacific: fuoco al motore (si spegne picchiando) e lancio col paracadute con recupero in mare o a
+- `e25bb2e` 16/12 15:28 — Pacific: lancio col pulsante L3 del gamepad, vento in caduta e suono di apertura del paracadute;
+- `7218270` 16/12 15:43 — Pacific: prova dei danni adattata a scuola2, camera del paracadute che inquadra la calotta
+- `b26e968` 16/12 16:25 — Marinai finalmente visibili, pilota vero sotto il paracadute, Catalina di soccorso
+- `678001e` 16/12 16:26 — Catalina: se il pilota è colpito nel paracadute rinuncia al soccorso
+- `fa8017d` 16/12 16:30 — Soccorso del pilota: braccia alle funi, motore del Catalina e jeep con soldati a terra
+- `449db8b` 16/12 16:42 — Pacific: motore guasto (glicole bianco, olio nero con tosse vera), comandi più pigri, ammaraggio
+
+### VE — Vista e prestazioni: caricamento veloce (meshopt, service worker), piante dopo gli aerei, mesh lontane non disegnate
+Stato: **DA RIPORTARE** · 7 commit · 1% presente
+File nuovi che mancano: `src/grafica/distanza.js`, `src/grafica/gltf.js`, `strumenti/avviso-disegni.mjs`, `strumenti/plugin-meshopt.mjs`, `strumenti/plugin-sw.mjs`
+- `7d9ebb3` 16/12 14:36 — Pacific: caricamento più veloce (menu senza aspettare tutta la flotta, modelli meshopt, service 
+- `bc4f694` 16/12 14:41 — Pacific: piante e rilievi dopo gli aerei per partire, il menu non aspetta le piante
+- `175c0bc` 16/12 15:55 — Pacific: avviso non bloccante se Eastern Island supera 150 chiamate di disegno (script + workflo
+- `097de76` 16/12 16:19 — Pacific: avviso-disegni robusto (Playwright con Chromium cercato bene, messaggi chiari, passi ch
+- `2d1e4be` 16/12 16:38 — Pacific: mesh fisse lontane (edifici, pezzi minuti) non disegnate oltre 3,5 km in media e 3 km i
+- `dca1eb1` 16/12 17:19 — Pacific: traffico, soldati e meccanici non disegnati oltre 1 km; misura-scene --profilo; avviso 
+- `aa9b00f` 16/12 20:09 — Pacific: npm run dev parte (fpsUltimo dichiarato prima di collegaImpostazioni)
+
+### V — Vetrina: README con copertina, meta tag di condivisione
+Stato: **DA RIPORTARE** · 1 commit · 0% presente
+File nuovi che mancano: `strumenti/foto-vetrina.mjs`
+- `7be494c` 16/12 15:00 — Vetrina: README con copertina e foto, meta tag di condivisione, testo dello sterzo a tocco corre
+
+### L — Lingue (it es fr de ja pt), dizionari, font giapponese, controlli
+Stato: **RIENTRATA (e5216f5)** · 26 commit · 98% presente
+- `d6fdc32` 16/12 14:27 — Pacifico: traduzione del pulsante mappa del fronte
+- `68d4bfe` 16/12 14:27 — Pacifico: controllo lingua nella build (avviso, non blocca), cambio lingua bloccato in volo
+- `05c97b0` 16/12 14:28 — Pacifico: traduzioni nuove (volume radio, assi, radio zero), controllo lingua esteso
+- `719c1db` 16/12 14:48 — Pacifico: radio giapponese (radio-giap.js) in italiano, controllo lingua guarda anche radio-giap
+- `0265ba8` 16/12 14:49 — Pacifico: lingue es/fr/de, struttura dei dizionari per lingua (dizionari.js), controllo per ling
+- `bc4fe89` 16/12 14:54 — Pacifico: dizionari spagnolo, francese e tedesco; collegaLingua dopo la dichiarazione di modo (n
+- `3624109` 16/12 14:55 — Pacifico: frasi nuove (radio sommergibile, fuoco motore, paracadute, voce radio) in 4 lingue
+- `a074eb2` 16/12 14:57 — Pacifico: sfida del giorno in 4 lingue
+- `723dbce` 16/12 14:59 — Pacifico: struttura per giapponese e portoghese (dizionari vuoti, scelta lingua)
+- `8bb973e` 16/12 15:05 — Pacifico: dizionari giapponese e portoghese brasiliano
+- `d5044a5` 16/12 15:05 — Pacifico: frasi nuove (barriera, ammiraglio, trailer) in 6 lingue
+- `46dc197` 16/12 15:08 — Pacifico: font giapponese ridotto caricato solo in giapponese, prova che lo verifica
+- `517753a` 16/12 15:10 — Pacifico: frasi nuove (fronte, cinegiornale, sbarco, messaggi) in 6 lingue; il controllo guarda 
+- `20ee7a1` 16/12 15:11 — Pacifico: crediti del font giapponese
+- `dbb202d` 16/12 15:17 — Pacifico: missioni dalla parte del Giappone e radio dei piloti in 6 lingue; il controllo guarda 
+- `674bd77` 16/12 15:26 — Pacifico: consigli del primo volo, diario, gregari e sfida del giorno in 6 lingue; il controllo 
+- `49b51bf` 16/12 15:33 — Pacifico: testi del fronte e mappa tattica in 6 lingue; font giapponese aggiornato
+- `fb10baf` 16/12 15:52 — Pacifico: regole 85, medaglie e insegne imperiali, callsign americani, traduzioni del lato giapp
+- `635e532` 16/12 15:59 — Pacifico: regole 86, assi americani con nome e frasi, finale e cinegiornale giapponesi
+- `d63d495` 16/12 16:00 — Pacifico: assi giapponesi (Takeda, Sora, Mori, Hayate), radio del sole e obiettivi in 6 lingue
+- `d3a6202` 16/12 16:09 — Pacifico: il comandante del debriefing parla nella lingua scelta (frasi tradotte prima della mac
+- `8ea1e07` 16/12 16:12 — Pacifico: regole 89, cinque missioni storiche del lato giapponese, prova con asso americano
+- `a04b2cd` 16/12 16:31 — Pacifico: radio del soccorso Catalina in 6 lingue
+- `561de4d` 16/12 16:32 — Pacifico: ripresa del lancio in es fr de ja pt
+- `8fae5eb` 16/12 17:14 — Pacifico: radio dei siluranti e del Catalina, siluro, preimpostazioni in 6 lingue
+- `9018974` 16/12 18:16 — Pacifico: modificatori SURVIVAL, sfida del giorno e camera dei mezzi in 6 lingue; il controllo l
+
+### S — Struttura: agenti fissi, proprietà, controlli di build, portabilità, indice strumenti
+Stato: **RIENTRATA (thread Semaforo)** · 13 commit · 94% presente
+- `e40df85` 16/12 14:29 — Toglie i segni di conflitto da STATO-PROGETTO.md; le pubblicazioni vecchie vengono annullate
+- `4282924` 16/12 14:36 — Controllo di build e workflow: niente segni di conflitto e niente numeri doppi in VERSIONE_REGOL
+- `67db943` 16/12 14:37 — registro.js: la storia di VERSIONE_REGOLE una volta sola (numero 62 invariato)
+- `9198c79` 16/12 14:40 — controlla-conflitti: un commit che ritocca solo il commento di VERSIONE_REGOLE senza cambiarne i
+- `4f4e1a5` 16/12 14:45 — controlla-conflitti: i doppioni già in storia (62, 63) non fanno fallire la build; si controlla 
+- `0217042` 16/12 14:46 — Tolto il link node_modules finito nel repo per errore
+- `5f1f1de` 16/12 14:47 — Toglie il link node_modules finito per errore nel commit precedente
+- `5cb67f0` 16/12 15:02 — controlla-conflitti: i numeri doppi nella storia di VERSIONE_REGOLE sono un avviso, non fermano 
+- `88df77f` 16/12 22:02 — README: il gioco online si pubblica da questo repository
+- `e4f1d78` 17/12 12:53 — Controlli nella build: trailer bloccato (durata e scene) e apertura alare di ogni aereo
+- `e9df813` 17/12 12:21 — Pulizia documenti: CLAUDE.md del gioco, indice strumenti, storia regole fuori da registro.js (so
+- `c75c93d` 17/12 17:40 — Struttura: agenti fissi per area, proprietà dei file, ARCHITETTURA, controllo di portabilità nel
+- `238103b` 17/12 18:29 — Portabilità: il controllo del browser aspetta che la rete si fermi e confronta le risorse in mod
+
+### MD — Mondo 3D d'epoca: portaerei 1942, erba in scala, navi d'epoca, dettagli, Fletcher, scena meno sbiadita
+Stato: **RIENTRATA (a7d54dd); il resto è nel thread «Riportare il mondo 3D d'epoca»** · 12 commit · 83% presente
+- `45bf1df` 17/12 17:46 — Portaerei americana d'epoca: scafo anni '40 specchiato, ponte dritto tinto di blu con numero 6, 
+- `ffc3d9c` 17/12 19:03 — Erba in scala (max 1,3 m), mai sulla portaerei; alone del sole limitato; vulcano con valloni; pr
+- `33f32e3` 17/12 19:11 — Scena sbiadita: nebbia in nuvola e foschia ridotte, controllo di contrasto; vulcano con valloni;
+- `31b5f39` 17/12 19:16 — Navi d'epoca: via le strisce rosse e bianche del Trento (tavolato, grigio Kure), linea d'acqua r
+- `5c171ec` 17/12 19:24 — Foto del mondo con finestra piccola (qualità media nel cloud); note in CLAUDE.md
+- `6959d34` 17/12 19:56 — Bosco: chiome nello shader del suolo (fianchi dei monti e giungla fitta), zero triangoli; foto d
+- `02e9fb3` 17/12 19:56 — Bosco: chiome nello shader del suolo (fianchi dei monti e giungla fitta), zero triangoli; foto d
+- `9b939de` 17/12 20:01 — Bruciato a terra: chiazze nere dopo scoppi e schianti sulla terra (max 60, una chiamata), foto e
+- `f4054d6` 17/12 20:11 — Terreno da vicino: roccia a strati sui pendii e granello fine entro 160 m; controllo
+- `3eaade5` 17/12 21:25 — Navi: dettagli (mitragliere, gabbie, pennoni, radar, gallerie, scialuppe, idrovolanti) con copia
+- `2a36fd8` 17/12 21:34 — Cielo: la nebbia bassa del mattino non copre più il mare da sopra i 900 m (mare di latte), dentr
+- `694e857` 17/12 21:51 — Navi: il cacciatorpediniere americano diventa un Fletcher del 1942 (via il nome Chungmu e la mim
+
+### FX — Effetti a strati: scoppi, colpi, flak, getti d'acqua, tracce, fumo, lampi di bocca, cadute
+Stato: **IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano)** · 21 commit · 41% presente
+File nuovi che mancano: `strumenti/foto-terra-browser.mjs`
+- `306d928` 16/12 14:48 — Pacifico: spruzzi dei colpi, colonne d'acqua e tuffi a nastro (archi bianchi) invece di pile di 
+- `a4c8bc1` 16/12 16:01 — Pacifico: getti d'acqua più larghi e ad arco (altezza 25-45 m, ricadono più svelti, sbiadiscono 
+- `aaea21d` 16/12 15:02 — Pacifico: dove i getti ricadono nasce una cortina di schiuma piatta che si allarga sull'acqua
+- `53f2114` 16/12 16:08 — Pacifico: dove l'acqua ricade, due anelli di schiuma continui che si allargano (al posto dei nas
+- `ad065e5` 16/12 16:13 — Pacifico: schiuma sulla barriera a merletto (fronte che rompe, meno fascia bianca piena)
+- `da1a43b` 16/12 15:37 — Pacifico: aereo abbattuto più realistico (fiamma corta, scia nera a nastro, lingue di fuoco sul 
+- `a79a975` 16/12 15:38 — Pacifico: la nuvola della contraerea si sfilaccia in nastri scuri
+- `e2d0f42` 16/12 16:47 — Pacifico: bave della flak più lunghe e arricciate, disco frontale del lampo di bocca più piccolo
+- `8572474` 16/12 15:49 — Pacifico: getto del colpo in mare che si apre a raggiera, alone caldo più saturo sui traccianti
+- `a6c1b9a` 16/12 16:58 — Pacifico: il getto del colpo in mare si apre di più e ricade a velo
+- `e46ff8f` 16/12 17:23 — Pacifico: esplosioni a terra con lampo, anello di polvere, detriti che ricadono; incendi con col
+- `b37458d` 16/12 16:30 — Pacific: la saetta da vicino è un filo sottile con alone e tre rami, non più un nastro piatto
+- `dc6e186` 16/12 17:46 — Navi e siluri: fumo delle colonne senza schegge scure, fiamme più alte sulle navi, schiuma meno 
+- `d17fc2f` 16/12 21:00 — Pacifico: acqua a velo — getti che si aprono ricadendo, tre cortine sfilacciate sovrapposte, nie
+- `a4ed703` 17/12 12:25 — Effetti: traccianti con testa bianca e alone caldo, colpi sugli aerei con lampo e strisce incand
+- `ecbc9c9` 17/12 17:41 — Effetti: scie delle ali solo oltre 5 g, colonne di fumo con sbuffi a fotogrammi illuminati e bra
+- `2ec8e3f` 17/12 17:45 — Effetti: scoppi con vampate a strati e strisce incandescenti, fumo dello scoppio meno nero, colo
+- `f39dfdb` 17/12 17:54 — Effetti: fumo delle navi in fiamme più grosso e duraturo
+- `84bbf88` 17/12 18:13 — Effetti: lampi di bocca più lunghi e grandi con soffio di fumo; gancio per fissare il lampo nell
+- `a3b0d35` 17/12 19:57 — Effetti: corona di nebbia d'acqua alla base della colonna dei tuffi
+- `36b6fa7` 17/12 21:51 — Scie: la condensa alta solo ai bombardieri (grande era sempre vero: gregari e caccia lasciavano 
+
+### TR — Trailer d'apertura e di gameplay (camere, Corsair/F6F, pilota fermo, trailer verticale)
+Stato: **IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano)** · 11 commit · 4% presente
+File nuovi che mancano: `src/apertura/modello-attore.js`, `src/apertura/vita.js`, `src/grafica/pilota-dettaglio.js`, `strumenti/filma-scena.mjs`, `strumenti/filma-trailer.mjs`, `strumenti/foto-trailer-browser.mjs`, `strumenti/monta-trailer-v2.py`, `strumenti/prova-consigli.mjs`, `strumenti/registra-appontaggio-trailer.mjs`, `strumenti/registra-scene-trailer.mjs`, `strumenti/registra-voli-trailer.mjs`
+- `ac4d7e2` 16/12 14:54 — Pacific: trailer d'apertura corto all'avvio, SKIP ben visibile, consigli per bombe, razzi e appo
+- `fb17c68` 16/12 15:14 — Trailer di gameplay (mp4 e GIF) generato dal gioco, voli registrati dal pilota automatico e ripr
+- `43c9dd3` 16/12 16:26 — Trailer di gameplay v2: missioni con tempesta, incursione, sbarco, portaerei e appontaggio, tagl
+- `f924e05` 16/12 16:50 — Trailer di gameplay: appontaggio rifatto dopo la correzione della nave (avvicinamento in mare ap
+- `476766a` 16/12 17:06 — Trailer verticale 9:16 girato in verticale vero, modo scorta per lo sbarco da vicino
+- `e48ae72` 17/12 12:38 — Trailer d'avvio intero (36 s) come prima; prova nella build
+- `62967ae` 17/12 17:50 — Trailer: i nemici erano P-51 (modello di default), ora Zero + controllo nella build; pilota ferm
+- `2739358` 17/12 18:00 — Trailer: Corsair blu al posto del P-51D (aereo, gregari, cabina, camera del pilota), controllo n
+- `35fcaa9` 17/12 20:23 — Trailer: la camera del gancio scivola e sale (parallasse, vento che cresce), vento sulla flotta
+- `c0405a6` 17/12 20:27 — Trailer: la rottura diventa un passaggio ravvicinato (camera che avanza e si abbassa)
+- `afb806a` 17/12 20:33 — Trailer: dolly verso la flotta, camera che sale all'impatto (nave sempre intera)
+
+### F6F — F6F Hellcat costruito in codice
+Stato: **BLOCCATA: Davide vuole solo modelli Meshy (revert 99d26ef)** · 4 commit · 2% presente
+File nuovi che mancano: `src/aerei/f6f.js`, `strumenti/crea-f6f.mjs`
+- `a218fda` 17/12 18:40 — F6F Hellcat pilotabile costruito in codice (crea-f6f.mjs): modelli giocatore, battaglia e carrel
+- `4665c9e` 17/12 18:47 — Trailer: l'Hellcat F6F al posto del Corsair (aereo, gregari, cabina, camera del pilota); la buil
+- `ef931ef` 17/12 20:17 — F6F Hellcat rifinito: cofano più largo della fusoliera, coda grande, raccordi ala-fusoliera, nor
+- `bc50242` 17/12 20:17 — Prova-regressioni: controlli del F6F rifinito (normal map, copia leggera, coda, cofano), in un c
+
+### AU — Audio: motori, cannoni, impatti, tempesta sonora, ambienti, rullaggio, mix, musica a strati, suoni dell'interfaccia
+Stato: **DA CONCORDARE col lavoro audio (Eco): non toccare senza accordo** · 21 commit · 1% presente
+File nuovi che mancano: `src/audio/aria.js`, `src/audio/avviamento.js`, `src/audio/cannoni.js`, `src/audio/impatti.js`, `src/audio/motori-firma.js`, `src/audio/spruzzi.js`, `src/audio/teatri.js`, `src/interfaccia-suoni.js`, `src/musica-giappone.js`, `src/musica-strati.js`, `src/voce-radio.js`, `strumenti/analisi-mix.py`, `strumenti/analizza-toni.py`, `strumenti/prova-audio-musica-browser.mjs`, `strumenti/prova-audio-tempesta-browser.mjs`, `strumenti/prova-audio/ambienti.html`, `strumenti/prova-audio/ambienti.js`, `strumenti/prova-audio/aria.html`, `strumenti/prova-audio/aria.js`, `strumenti/prova-audio/impatti.html`, `strumenti/prova-audio/impatti.js`, `strumenti/prova-audio/spruzzi.html`, `strumenti/prova-audio/spruzzi.js`, `strumenti/prova-audio/tempesta.html`, `strumenti/prova-audio/tempesta.js`, `strumenti/prova-radio-voce-browser.mjs`, `strumenti/prova-turbolenza.mjs`
+- `749c423` 16/12 14:34 — Pacific: cannoni sintetizzati (20 mm, 25 mm giapponese, 5 pollici americano con scoppio in quota
+- `a70f8f7` 16/12 14:37 — Pacific: tempesta sonora (gocce sul tettuccio, sibilo, raffiche, tuono col rombo), 25 mm e 20 mm
+- `c1c7134` 16/12 14:39 — Pacific: evento aurora:fulmine per l'audio, prova della turbolenza col pilota automatico
+- `23ef2b7` 16/12 14:52 — Pacifico: radio parlata opzionale (Radio voice), ja-JP per il lato giapponese
+- `b51d069` 16/12 15:12 — Audio: gocce in cabina piu basse; prova della tempesta nel gioco vero con registrazione dell'aud
+- `26e9fa6` 16/12 15:28 — Musica: strati per asso e boss, menu giapponese in codice, silenzio drammatico nella kill cam; p
+- `2202fdd` 16/12 15:40 — Musica: motivo e livello del boss; suoni dell'interfaccia anni '40 (macchina da scrivere, telegr
+- `8303fad` 16/12 15:46 — Audio: ambienti dei teatri (gabbiani, giungla, vento in quota, pioggia sulla lamiera) con dissol
+- `d92a27e` 16/12 15:51 — Audio: impatti piu ricchi (lamiera con direzione, grandine di schegge di flak, scricchiolii ad a
+- `cc39d09` 16/12 16:03 — Mix: la radio resta intelligibile (dip di 15 dB nella banda della voce su tutto il resto, mondo 
+- `5fab38d` 16/12 16:14 — Audio: firma distinta per ogni motore (V12, radiali, cilindri, pale), nemici riconosciuti per mo
+- `7b87401` 16/12 16:20 — Audio: Zero acuto, Corsair cupo, Jfight Homare; avviamento a cartuccia e minimo irregolare a ter
+- `967e740` 16/12 16:25 — Audio: rullaggio sul ponte d'acciaio, freni a regime, gancio sul cavo, catapulta con pressione e
+- `0dbed0b` 17/12 12:27 — Audio: via il fischio tipo Larsen (sirena fissa a 690 Hz accesa dagli Zero; ora solo D3A/SBD, ul
+- `ec0946e` 17/12 17:41 — Audio: colpi in mare e a terra (spruzzi, polvere) e schiocco dei proiettili nemici che sfiorano,
+- `66bf304` 17/12 17:43 — Audio: turbolenza del vento (buffet), stanza di cabina, onda d'urto degli scoppi; prova-audio --
+- `d6f43b3` 17/12 17:49 — Revert "Audio: turbolenza del vento (buffet), stanza di cabina, onda d'urto degli scoppi; prova-
+- `e460cba` 17/12 17:49 — Revert "Audio: colpi in mare e a terra (spruzzi, polvere) e schiocco dei proiettili nemici che s
+- `da4b152` 17/12 17:52 — Prova audio: misura quanto lavorano compressore e limitatore e quante sorgenti suonano insieme
+- `271da39` 17/12 18:04 — Audio: spenta la firma sintetica dei motori (toni fissi a 221/441/1319/3085 Hz, +18 dB, misurati
+- `95d9602` 17/12 21:23 — Audio: eventi dei fotogrammi lenti in fila (ancora dal passo più vecchio) e tetto ai suoni ident
+
+### HUD — HUD telefono (in piedi, di lato), HUD anni '40, strumenti a tacche
+Stato: **IN MANO AL THREAD «Sistemare HUD e menu su iPhone»** · 5 commit · 38% presente
+File nuovi che mancano: `src/impostazioni40.js`, `strumenti/foto-hud.mjs`
+- `9c2ecac` 16/12 14:43 — Pacifico: HUD di volo anni '40: radio a striscia telegrafica, quadranti più leggibili sul telefo
+- `7a7471e` 16/12 16:19 — Pacifico: carburante e munizioni come strumenti a tacche, avvisi LOW FUEL/LOW AMMO e salute che 
+- `4a08dd0` 16/12 16:42 — Pacifico: impostazioni con scheda lingua, carte qualità con stima e anteprime dal vivo; schermat
+- `7f29085` 17/12 21:37 — Collaudo: HUD telefono in verticale (LOAD non copre GUNS), prova su iPhone/iPad/Mac, regola ogni
+- `725abe7` 17/12 22:02 — iPhone in piedi: quadranti in fila a sinistra di BOOST, minimappa sopra, carico sotto GUNS, avvi
+
+### GR — Gregari sempre presenti e davanti, ordini con segni 3D, scuola in 11 passi, rifornimento per livello
+Stato: **RIENTRATA in parte (079ffd6); segni e scuola: da riportare** · 3 commit · 11% presente
+File nuovi che mancano: `strumenti/foto-ordini-browser.mjs`, `strumenti/prova-navi-distanze.mjs`
+- `e5ce1c4` 17/12 17:53 — Gregari sempre presenti e davanti, ordini con segni 3D, scuola in 11 passi, navi separate, rifor
+- `8a115c4` 17/12 18:08 — Gregari più vicini e visibili, segni degli ordini piccoli, note di passaggio e indice strumenti 
+- `314ccda` 17/12 21:14 — Segni degli ordini ai gregari con stile proprio (ambra/azzurro, anelli sottili, 5 s) e mai nella
+
+### PA — Proporzioni degli aerei alle misure vere, camera da dietro
+Stato: **TOLTA PER PRUDENZA (n.4)** · 2 commit · 1% presente
+File nuovi che mancano: `src/forma-aerei.js`, `strumenti/controlla-forma.mjs`, `strumenti/forma-aereo.mjs`, `strumenti/foto-battaglia-pagina.js`, `strumenti/foto-battaglia.mjs`, `strumenti/prova-aerei-dietro-browser.mjs`
+- `29f2c9c` 17/12 12:52 — Camera da dietro in proporzione all'apertura alare: P-38 e TBF non riempiono più lo schermo; pro
+- `95843c7` 17/12 21:46 — Proporzioni aerei: SBD, Zero e TBF alle misure vere (forma), eliche al vero, Zero e TBF nemici a
+
+### RG — Regressioni online (nuvole, cunei bianchi, mare, trailer, kill cam, cartello di rientro)
+Stato: **RIENTRATA in parte (nuvole 08:42, kill cam 4fe3c0f)** · 1 commit · 77% presente
+- `a84999f` 17/12 09:59 — Regressioni online: nuvole alla misura giusta, niente cunei bianchi (scie alte da 1900 m), mare 
+
+### PR — Prove e strumenti: pilota automatico, prove browser, foto, taratura
+Stato: **SI RIPORTANO CON LE FUNZIONI CHE PROVANO** · 10 commit · 0% presente
+File nuovi che mancano: `strumenti/duello.mjs`, `strumenti/prova-vivo-browser.mjs`
+- `500f03a` 16/12 14:29 — Prova nuovo pilota: chiude il foglio della scuola di volo prima di avviare il volo di prova
+- `98fa214` 16/12 15:48 — Pacific: pilota automatico «bravo» che evita la contraerea delle navi (taratura bravo 10,5, disc
+- `5ab858a` 16/12 15:49 — Prove browser: ?test=1 salta trailer, offerta della scuola di volo e filmati d'operazione; atter
+- `d67c6c5` 16/12 15:50 — Pilota automatico da caccia: opzione caccia (stick pronto, spara in sagoma, freno), duello.mjs, 
+- `9feb32c` 16/12 16:06 — Pacifico: la prova dell'hangar rifà il clic perso sotto carico
+- `1e5934c` 16/12 16:22 — pilota-auto: attacca anche gli aerei parcheggiati per l'obiettivo 'aerei'
+- `abe0d9e` 16/12 16:23 — Collaudo: BAIL OUT non copre più radio e pulsanti delle armi; prove browser: vento fermo in atte
+- `39d54fe` 16/12 16:30 — Modalità foto: lo scatto si salva in PNG (senza perdita)
+- `a498ebf` 16/12 22:05 — Prove browser: attesa del caricamento in 23 script, hangar senza funzione doppia, flotta con tem
+- `1ed259f` 17/12 13:14 — Prova «il mondo gira» sulla build di produzione (tempo, aereo, errori; dopo colpi, flak, esplosi
+
+### RN — Numeri delle regole e commenti
+Stato: **SI RIPORTANO CON LE FUNZIONI** · 11 commit · 0% presente
+- `df1a5f9` 16/12 14:30 — Risolti i segni di conflitto in registro.js (regole 57) e regole 58
+- `9d883f8` 16/12 14:39 — Pacifico: regole 63
+- `f6bf839` 16/12 14:44 — Pacific: sim/mondo.js usa sen/cos/atan2 di numeri.js e sqrt al posto di Math.sin/cos/atan2/hypot
+- `2534b03` 16/12 14:46 — Pacifico: regole 65
+- `d5ab834` 16/12 15:24 — Pacifico: regole 77
+- `d72c5e4` 16/12 15:44 — Pacifico: regole 84
+- `d19c4ad` 16/12 15:52 — Pacifico: regole 85
+- `4b7ecdb` 16/12 15:59 — Pacifico: regole 88
+- `d8d926f` 16/12 16:12 — Pacifico: regole 94
+- `3270413` 16/12 17:04 — Regole 106
+- `db0aae5` 16/12 17:16 — Regole 107
+
+## Registro (si aggiorna a ogni voce)
+
+| Voce | Stato | Commit su main | Prove | Note |
+|------|-------|----------------|-------|------|
+| C1 fine missione | pubblicata (vedi commit) | — | build, foto prima/dopo su iPhone in piedi e di lato e Mac (`foto-interfaccia.mjs`), prova-dispositivi, blocco 24 di prova-regressioni | I pulsanti RETRY / NEXT MISSION restano sempre in vista; su iPhone di lato occupano circa 60 px di 390: da guardare con Davide. Stelle, numeri e medaglie sono animazioni CSS che con il movimento ridotto si spengono. |
+| C2 consigli del primo volo | pubblicata (vedi commit) | — | build, `prova-primi-minuti-browser.mjs` (sei passi), blocco 23 di prova-regressioni, prova-dispositivi | Rientra la versione finale di consigli.js (anche le tre «occasioni»: bombe, razzi, appontaggio). Il gancio `giap` (frasi dal lato giapponese) usa `giapponese()` che c'è già. Quando rientrerà il cinegiornale va aggiunto `!cg.attivo()` all'elenco dei casi in cui il consiglio sparisce. |

@@ -493,5 +493,29 @@ try {
   ok('modelli vecchi in memoria: `npm run build` esegue controlla-glb-dist.mjs dopo vite build', /vite build[^&]*&& node [^&]*controlla-glb-dist\.mjs/.test(pj));
 } catch (e) { ok('blocco 20: modelli vecchi in memoria del browser' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 23. CONSIGLI DEL PRIMO VOLO (rientrati il 18/12, consigli.js): chi non ha mai volato non sa che il pollice guida da qualunque punto
+//     dello schermo. Regole di progetto da non perdere: i consigli sono solo interfaccia (non toccano la simulazione né il registro dei comandi,
+//     quindi non cambiano `VERSIONE_REGOLE`), non bloccano i tocchi, in verticale stanno in alto (in basso coprirebbero i pulsanti), e nel volo
+//     vero spariscono quando sullo schermo c'è altro (kill cam, epilogo, attesa del clic, replay).
+try {
+  const cs = leggi('src/consigli.js'), mj = leggi('src/main.js'), css = leggi('src/stile.css'), ht = leggi('index.html');
+  ok('consigli: solo interfaccia (nessun import del registro né della simulazione di scrittura)', !/from '\.\/registro\.js'/.test(cs) && !/\bannota\(/.test(cs));
+  ok('consigli: l\'elemento #consiglio c\'è nella pagina ed è un avviso a voce bassa (aria-live=polite)', /<p id="consiglio"[^>]*aria-live="polite"/.test(ht));
+  ok('consigli: nel volo vero spariscono con kill cam, epilogo, attesa, replay e montaggio', /if \(modo === 'volo'\) consigli\.aggiorna\(partita, ultimoComando, dt, !rivedendo && !epilogo && !attesa && !montaggio && !killcam\.attiva\(\)\)/.test(mj) && /else consigli\.nascondi\(\)/.test(mj));
+  ok('consigli: non bloccano i tocchi e in verticale stanno in alto', /#consiglio\{[^}]*pointer-events:none/.test(css) && /@media \(orientation:portrait\)\{#consiglio\{bottom:auto;top:/.test(css));
+  ok('consigli: l\'avviso «ruota il telefono» gli cede il posto (in verticale stavano uno sopra l\'altro)', /classList\.toggle\('consiglio-acceso'/.test(cs) && /body\.consiglio-acceso #ruota\{opacity:0/.test(css));
+} catch (e) { ok('blocco 23: consigli del primo volo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 24. FINE MISSIONE (rientrata il 18/12): stelle una a una, numeri che salgono, medaglie, pulsanti sempre in vista. Il debriefing è lungo, su
+//     telefono i pulsanti RETRY / NEXT MISSION stavano in fondo, fuori vista: restano attaccati al bordo basso. Chi ha il movimento ridotto non vede
+//     animazioni, e chi salta la sequenza («subito») ha subito i numeri veri e non quelli a metà del conteggio.
+try {
+  const st = leggi('src/stile-40.css'), mn = leggi('src/menu.js');
+  ok('fine missione: RETRY / NEXT MISSION restano in vista in fondo al debriefing (sticky)', /\.foglio\[data-pagina=debriefing\] \.scelte\.tre\{position:sticky;bottom:/.test(st));
+  ok('fine missione: con il movimento ridotto niente animazioni di stelle, medaglie e pagine', /@media \(prefers-reduced-motion:reduce\)\{\.cambia,\.d-stelle \.stelle \.piena svg,\.medaglie li\.d-entra,\.scelte\.tre \.m-btn\.vola\{animation:none!important\}\}/.test(st) && /\.subito \.stelle \.piena svg,\.subito \.scelte\.tre \.m-btn\.vola\{animation:none\}/.test(st));
+  const cn = /function contaNumero\(dd, ritardo, sez\) \{([\s\S]*?)\n  \}\n/.exec(mn);
+  ok('fine missione: i numeri salgono da 0 ma finiscono sul valore vero, subito se si salta o se la scheda è sparita', !!cn && /classList\.contains\('subito'\)\) \{ dd\.textContent = fin \+ suf; return; \}/.test(cn[1]) && /isConnected\) return/.test(cn[1]) && /Math\.round\(fin \* \(1 - \(1 - k\) \*\* 3\)\) \+ suf/.test(cn[1]));
+} catch (e) { ok('blocco 24: fine missione' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
