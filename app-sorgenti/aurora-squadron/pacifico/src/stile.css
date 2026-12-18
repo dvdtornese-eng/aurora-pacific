@@ -22,6 +22,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--notte);color:var
    volo aspetta il clic (CLICK TO FLY), così si vedono anche i pulsanti in alto */
 body.in-volo, body.in-volo *{cursor:none}
 body.in-volo.attesa, body.in-volo.attesa *{cursor:auto}
+/* (18/12) puntatore non bloccabile: il mouse vola a puntatore libero (comandi.js) e il cursore si vede, a croce */
+body.in-volo.senza-blocco:not(.attesa), body.in-volo.senza-blocco:not(.attesa) *{cursor:crosshair}
 body.in-volo.attesa #clicca, body.in-volo.attesa .tondo{cursor:pointer}
 /* il velo CLICK TO FLY (computer): tutto lo schermo, sotto l'HUD (i pulsanti in alto a destra restano premibili) */
 #clicca{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,11,14,.38)}
