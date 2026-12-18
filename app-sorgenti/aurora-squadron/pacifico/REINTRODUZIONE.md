@@ -48,7 +48,7 @@ Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia fer
 |-------|------|-------|
 | L | Lingue (it es fr de ja pt), dizionari, font giapponese, controlli | RIENTRATA (e5216f5) |
 | S | Struttura: agenti fissi, proprietà, controlli di build, portabilità, indice strumenti | RIENTRATA (thread Semaforo) |
-| MD | Mondo 3D d'epoca: portaerei 1942, erba in scala, navi d'epoca, dettagli, Fletcher, scena meno sbiadita | RIENTRATA (a7d54dd); il resto è nel thread «Riportare il mondo 3D d'epoca» |
+| MD | Mondo 3D d'epoca: portaerei 1942, erba in scala, navi d'epoca, dettagli, Fletcher, scena meno sbiadita | RIENTRATA (a7d54dd); la portaerei USA ora è il modello Meshy di Davide (regole 120, 18/12); il resto è nel thread «Riportare il mondo 3D d'epoca» |
 | FX | Effetti a strati: scoppi, colpi, flak, getti d'acqua, tracce, fumo, lampi di bocca, cadute | IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano) |
 | TR | Trailer d'apertura e di gameplay (camere, Corsair/F6F, pilota fermo, trailer verticale) | IN MANO AL THREAD «Riportare effetti e trailer AAA» (Vulcano) |
 | F6F | F6F Hellcat (rifatto con un modello Meshy, non in codice) | RIFATTA con Meshy il 18/12 (aereo del giocatore, gregari e nemici, carrello); resta il trailer col Hellcat (TR) e la cabina 2D vera |

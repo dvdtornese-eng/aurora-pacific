@@ -56,6 +56,96 @@ ok('navi: solo classi del 1942 (nessun Chungmu, nessuna nave moderna)', nomiNavi
   ok('Fletcher: modello di Meshy completo (nessun pezzo in codice, nessuna ripittura)', !!c && c.completo === true && !c.dett && !c.pittura, c ? JSON.stringify({ dett: c.dett, pittura: c.pittura }) : 'manca');
   ok('Fletcher: il modello è dichiarato di Meshy in origine-modelli.json', !!origini['nave-fletcher'] && origini['nave-fletcher'].origine === 'meshy', origini['nave-fletcher'] && origini['nave-fletcher'].origine);
 }
+{
+  // (18/12) la portaerei americana è il modello di Meshy di Davide (task della portaerei del 1942), preparato con rifai-modello.mjs: niente pezzi in codice,
+  // niente ponte ridisegnato (era lo scafo giapponese specchiato con ponte e isola nostri), isola a dritta (`specchia`)
+  const c = FLOTTA.portaerei;
+  const origini = JSON.parse(fs.readFileSync(path.join(PAC, 'strumenti/origine-modelli.json'), 'utf8')).modelli;
+  ok('Portaerei americana: modello di Meshy completo (nessun pezzo in codice, nessuna ripittura, nessun ponte ridisegnato)', !!c && c.completo === true && !c.dett && !c.pittura && !c.ponte, c ? JSON.stringify({ dett: c.dett, pittura: c.pittura, ponte: c.ponte }) : 'manca');
+  ok('Portaerei americana: ha il suo file (non lo scafo giapponese) ed è dichiarata di Meshy in origine-modelli.json', !!c && /nave-portaerei-usa/.test(c.f) && !!origini['nave-portaerei-usa'] && origini['nave-portaerei-usa'].origine === 'meshy', c && c.f);
+  ok('Portaerei americana: isola a dritta (specchia) e ponte a 19,5 m sull\'acqua (scafo 25,25 m, pescaggio 5,75)', !!c && c.specchia === true && c.pescaggio === 5.75);
+}
+{
+  // (18/12, regole 119) le misure della portaerei in sim/mondo.js (PORTAEREI: ponte, contorno, isola, corsia di appontaggio) sono quelle del modello di
+  // Meshy, come lo prepara il gioco (prua −z, isola a dritta, acqua a y = 0). Se Davide rifà la portaerei, la build si ferma finché non si rimisura.
+  const { PORTAEREI } = await import(path.join(PAC, 'src/sim/mondo.js'));
+  const { AEREI_GIOCO } = await import(path.join(PAC, 'src/aerei/index.js'));
+  const g = prepara(await leggi('nave-portaerei-usa'), FLOTTA.portaerei), P = g.attributes.position.array, n = P.length / 9;
+  const Q = PORTAEREI.quota, I = PORTAEREI.isola, SC = PORTAEREI.scafo;
+  const area = new Map(), ponte = [], isola = [];
+  for (let t = 0; t < n; t++) {
+    const a = t * 9, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (!l) continue;
+    const cy = (P[a + 1] + P[a + 4] + P[a + 7]) / 3;
+    // il ponte: triangoli piani rivolti in su con tutti e tre i vertici al livello del ponte (i grandi triangoli della forma semplificata si valutano ai vertici)
+    if (ny / l > 0.93) { const k = Math.round(cy * 4) / 4; area.set(k, (area.get(k) || 0) + l / 2); if ([1, 4, 7].every(i => Math.abs(P[a + i] - Q) < 0.7)) for (const o of [0, 3, 6]) ponte.push([P[a + o], P[a + o + 2]]); }
+    if (cy > Q + 4) for (const o of [0, 3, 6]) isola.push([P[a + o], P[a + o + 2], P[a + o + 1]]);
+  }
+  const quotaPonte = [...area.entries()].filter(([k]) => k > 5).sort((p, q) => q[1] - p[1])[0][0];   // la quota con più superficie in piano
+  ok(`portaerei: il ponte del modello sta a ${Q} m sull'acqua (PORTAEREI.quota)`, Math.abs(quotaPonte - Q) <= 0.6, `ponte a ${quotaPonte} m`);
+  const zs = ponte.map(p => p[1]);
+  ok('portaerei: il ponte ha abbastanza triangoli per essere misurato', ponte.length > 90, String(ponte.length / 3));
+  ok(`portaerei: il ponte va da ${SC.prua} a ${SC.poppa} m (PORTAEREI.scafo, ±3 m)`, Math.abs(Math.min(...zs) - SC.prua) <= 3 && Math.abs(Math.max(...zs) - SC.poppa) <= 3, `Z ${Math.min(...zs).toFixed(1)}…${Math.max(...zs).toFixed(1)}`);
+  // il contorno: la larghezza del ponte a ogni Z di PORTAEREI.profilo (fetta del ponte a quel Z), a sinistra e a dritta, a ±1,2 m
+  const tri = []; for (let i = 0; i < ponte.length; i += 3) tri.push([ponte[i], ponte[i + 1], ponte[i + 2]]);
+  const fetta = Z => { let lo = 99, hi = -99; for (const T of tri) for (let k = 0; k < 3; k++) { const [x0, z0] = T[k], [x1, z1] = T[(k + 1) % 3]; if ((z0 - Z) * (z1 - Z) > 0 || z0 === z1) continue; const x = x0 + (x1 - x0) * (Z - z0) / (z1 - z0); lo = Math.min(lo, x); hi = Math.max(hi, x); } return [lo, hi]; };
+  const storti = PORTAEREI.profilo.filter(([Z]) => Z > SC.prua + 2 && Z < SC.poppa - 2).map(([Z, a, b]) => { const [lo, hi] = fetta(Z); return [Z, a, b, lo, hi]; }).filter(([, a, b, lo, hi]) => Math.abs(lo - a) > 1.2 || Math.abs(hi - b) > 1.2);
+  ok('portaerei: il contorno del ponte è PORTAEREI.profilo (a ±1,2 m)', storti.length === 0, storti.map(r => `Z ${r[0]}: ${r[3].toFixed(1)}/${r[4].toFixed(1)} invece di ${r[1]}/${r[2]}`).join('; '));
+  const ix = isola.map(p => p[0]), iz = isola.map(p => p[1]), iy = isola.map(p => p[2]);
+  const mn = a => a.reduce((m, v) => Math.min(m, v), Infinity), mx = a => a.reduce((m, v) => Math.max(m, v), -Infinity);
+  ok(`portaerei: l'isola è a dritta, X ${I.x0}..${I.x1}, Z ${I.z0}..${I.z1} alla base (PORTAEREI.isola, ±2 m)`, isola.length > 100 && Math.abs(mn(ix) - I.x0) <= 2 && Math.abs(mx(ix) - I.x1) <= 2 && Math.abs(mn(iz) - I.z0) <= 2 && Math.abs(mx(iz) - I.z1) <= 2,
+    `X ${mn(ix).toFixed(1)}…${mx(ix).toFixed(1)}, Z ${mn(iz).toFixed(1)}…${mx(iz).toFixed(1)}`);
+  ok(`portaerei: l'isola è alta ${I.alta} m sopra il ponte (±2 m)`, Math.abs(mx(iy) - Q - I.alta) <= 2, `${(mx(iy) - Q).toFixed(1)} m`);
+  // la corsia di appontaggio: l'ala di dritta del più grande aereo del giocatore non tocca l'isola, quella di sinistra resta sul ponte
+  const larghi = AEREI_GIOCO.map(sc => [sc.id, sc.preparazione && sc.preparazione.misura]).filter(([, m]) => m).sort((a, b) => b[1] - a[1]);
+  const [idLargo, spanLargo] = larghi[0], X0 = PORTAEREI.pista.a[0];
+  ok(`portaerei: l'ala di dritta del più largo (${idLargo}, ${spanLargo} m) sulla corsia (X ${X0}) resta fuori dall'isola (X ${I.x0})`, X0 + spanLargo / 2 < I.x0 - 0.5, `ala a X ${(X0 + spanLargo / 2).toFixed(2)}`);
+  ok(`portaerei: l'ala di sinistra resta sul ponte (X ${X0 - spanLargo / 2} contro −${SC.semi})`, X0 - spanLargo / 2 > -SC.semi, '');
+  ok('portaerei: la corsia è la stessa dall\'inizio alla fine (pista.a[0] = pista.b[0])', PORTAEREI.pista.a[0] === PORTAEREI.pista.b[0]);
+
+  // (18/12) l'ascensore animato di vita-ponte.js (ASC: pozzo nero col bordo giallo, aereo sulla piattaforma) sta DENTRO il primo dei quadrati bianchi che il
+  // modello di Meshy ha dipinto sul ponte; la prima versione lo metteva 7 m più a prua (si vedeva il pozzo accanto al quadrato). Misurato sulla texture del
+  // ponte (celle di 0,5 m, stessa preparazione del gioco: rotazione, specchio, scala, spostamento) e confrontato con ASC.
+  {
+    const { ASC } = await import(path.join(PAC, 'src/grafica/vita-ponte.js'));
+    const sharp = (await import('sharp')).default;
+    const doc = await io.read(path.join(PAC, 'src/modelli/nave-portaerei-usa.glb'));
+    const img = await sharp(Buffer.from(doc.getRoot().listMaterials()[0].getBaseColorTexture().getImage())).raw().ensureAlpha().toBuffer({ resolveWithObject: true });
+    const TW = img.info.width, TH = img.info.height, tx = img.data;
+    const sc = await leggi('nave-portaerei-usa'), posa = prepara(sc, FLOTTA.portaerei).userData.posa;
+    let main = null; sc.scene.traverse(o => { if (o.isMesh && o.name !== 'lod' && !main) main = o; });
+    const gp = main.geometry, pos = gp.attributes.position, uvA = gp.attributes.uv, idx = gp.index ? gp.index.array : null;
+    const vw = k => { const i = idx ? idx[k] : k, v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(main.matrixWorld).applyMatrix4(posa); if (FLOTTA.portaerei.specchia) v.x = 2 * posa.elements[12] - v.x; return [v.x, v.y, v.z, uvA.getX(i) * TW, uvA.getY(i) * TH]; };
+    const cella = new Map();   // (X, Z) a celle di 0,5 m → [somma luminanza, n]
+    for (let t = 0; t < (idx ? idx.length : pos.count) / 3; t++) {
+      const A = [vw(t * 3), vw(t * 3 + 1), vw(t * 3 + 2)];
+      if (!A.every(p => Math.abs(p[1] - Q) < 0.7)) continue;   // solo il piano del ponte
+      const d = (A[1][3] - A[0][3]) * (A[2][4] - A[0][4]) - (A[2][3] - A[0][3]) * (A[1][4] - A[0][4]); if (Math.abs(d) < 1e-6) continue;
+      const mn = i => Math.min(...A.map(p => p[i])), mx = i => Math.max(...A.map(p => p[i]));
+      for (let y = Math.max(0, Math.floor(mn(4))); y <= Math.min(TH - 1, Math.ceil(mx(4))); y++) for (let x = Math.max(0, Math.floor(mn(3))); x <= Math.min(TW - 1, Math.ceil(mx(3))); x++) {
+        const l1 = ((x + 0.5 - A[0][3]) * (A[2][4] - A[0][4]) - (A[2][3] - A[0][3]) * (y + 0.5 - A[0][4])) / d, l2 = ((A[1][3] - A[0][3]) * (y + 0.5 - A[0][4]) - (x + 0.5 - A[0][3]) * (A[1][4] - A[0][4])) / d, l0 = 1 - l1 - l2;
+        if (l0 < 0 || l1 < 0 || l2 < 0) continue;
+        const o = (y * TW + x) * 4, X = l0 * A[0][0] + l1 * A[1][0] + l2 * A[2][0], Z = l0 * A[0][2] + l1 * A[1][2] + l2 * A[2][2], k = Math.round(X / 0.5) * 4096 + Math.round(Z / 0.5);
+        const e = cella.get(k) || [0, 0]; e[0] += (tx[o] + tx[o + 1] + tx[o + 2]) / 3; e[1]++; cella.set(k, e);
+      }
+    }
+    const chiara = (xi, zi) => { const e = cella.get(xi * 4096 + zi); return !!e && e[0] / e[1] > 170; };
+    // linee chiare orizzontali (in X 0..16) e verticali: le righe del bordo dei quadrati
+    const orizz = []; for (let zi = -240; zi <= 240; zi++) { let n = 0; for (let xi = 0; xi <= 32; xi++) if (chiara(xi, zi)) n++; if (n >= 22) orizz.push(zi / 2); }
+    const linee = []; for (const z of orizz) { const u = linee[linee.length - 1]; if (u && z - u[u.length - 1] <= 0.5) u.push(z); else linee.push([z]); }
+    const mezzi = linee.map(u => u.reduce((a, b) => a + b, 0) / u.length);
+    const quadrati = [];   // coppie di linee a 9,5–12,5 m una dall'altra
+    for (let i = 0; i + 1 < mezzi.length; i++) if (mezzi[i + 1] - mezzi[i] >= 9.5 && mezzi[i + 1] - mezzi[i] <= 12.5) { quadrati.push([mezzi[i], mezzi[i + 1]]); i++; }
+    ok('portaerei: il modello ha almeno due quadrati bianchi degli ascensori dipinti sul ponte (a X 0..16, 10–12 m lunghi)', quadrati.length >= 2, JSON.stringify(quadrati));
+    if (quadrati.length) {
+      const [zt, zb] = quadrati[0];   // il primo, a prua: quello dell'ascensore di vita-ponte.js
+      const col = []; for (let xi = -4; xi <= 40; xi++) { let n = 0; for (let zi = Math.round(zt * 2) + 4; zi <= Math.round(zb * 2) - 4; zi++) if (chiara(xi, zi)) n++; if (n >= 12) col.push(xi / 2); }
+      const sx = col.length ? (Math.min(...col) + Math.max(...col)) / 2 : NaN, mz = (zt + zb) / 2, lx = col.length ? Math.max(...col) - Math.min(...col) : 0;
+      ok(`portaerei: l'ascensore di vita-ponte.js (X ${ASC.x}, Z ${ASC.z}) è al centro del primo quadrato dipinto (X ${sx.toFixed(2)}, Z ${mz.toFixed(2)}, ±1 m)`, Math.abs(ASC.x - sx) <= 1 && Math.abs(ASC.z - mz) <= 1, `quadrato X ${sx.toFixed(2)} Z ${mz.toFixed(2)}`);
+      ok(`portaerei: il pozzo (${ASC.largo} × ${ASC.lungo} m) sta dentro le linee bianche del quadrato (${lx.toFixed(1)} × ${(zb - zt).toFixed(1)} m fra i centri delle linee)`, ASC.largo <= lx + 0.5 && ASC.lungo <= zb - zt + 0.5, '');
+    }
+  }
+}
 const righe = [];
 for (const [nome, c] of Object.entries(FLOTTA)) {
   if (c.tipo !== 'nave') continue;

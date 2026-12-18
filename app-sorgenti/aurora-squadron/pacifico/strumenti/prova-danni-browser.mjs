@@ -50,7 +50,7 @@ async function apri(W, H, tocco, id, query = '') {
   carrieraServita = carrieraDi(id); const vera = carrieraServita;
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
   await ctx.addInitScript(([v, r]) => {
-    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
+    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
   }, [vera, REG]);
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });

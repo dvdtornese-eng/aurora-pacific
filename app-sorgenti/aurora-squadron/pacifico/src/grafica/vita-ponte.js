@@ -12,21 +12,23 @@ import { uomoGeometria, materialeUomini } from './uomo.js';
 import { PORTAEREI, naveInMondo } from '../sim/mondo.js';
 
 const GIALLO = 0xf2c316, ROSSO = 0xd02a1f, VERDE = 0x2fa84f, BLU = 0x2b5fd0, VIOLA = 0x8a45c0, MARRONE = 0x8a5a2c, BIANCO = 0xe8e8e8;
-// (18/12) il ponte d'epoca (sim/mondo.js PORTAEREI): dritto, largo ±16 m (si stringe a prua e a poppa), pista di appontaggio e catapulta lungo
-// X = −2 (corsia da −12 a 8), isola a dritta (X 12..20, Z −6..18). Il personale sta ai bordi, fuori dalla corsia e dall'isola;
-// prova-mondo3d.mjs controlla che ogni uomo, l'ascensore e gli aerei parcheggiati stiano sul ponte (con il ponte angolato vecchio
-// l'ascensore e gli uomini a X 24..30 restavano sospesi sul mare)
+// (18/12, regole 119) il ponte è quello del modello di Meshy (sim/mondo.js PORTAEREI): dritto, largo ±17 m (si stringe a prua e a poppa), pista
+// di appontaggio e catapulta lungo X = −6 (corsia da −16 a 4), isola a dritta (X 3..13, Z −11..32), quattro quadrati bianchi degli ascensori dipinti sul ponte
+// (15 × 11 m, X 0..15, centri a Z −77, −27, 31, 86; il terzo è mezzo sotto l'isola). Il personale sta ai bordi, fuori dalla corsia e dall'isola; prova-mondo3d.mjs controlla che ogni uomo,
+// l'ascensore e gli aerei parcheggiati stiano sul ponte (con il ponte angolato vecchio gli uomini a X 24..30 restavano sospesi sul mare)
 // il personale fisso o che cammina: [X, Z, maglia, ampiezza della passeggiata lungo Z (0 = fermo), fase]
 export const PERSONE = [
-  [13, -34, GIALLO, 0, 0], [-13, -36, MARRONE, 0, 1], [13, -58, ROSSO, 0, 2], [-13, -60, ROSSO, 0, 3],
-  [12, -82, BLU, 0, 4], [-13, -84, BLU, 0, 5], [11, -105, VERDE, 0, 6], [-11, -106, MARRONE, 0, 7],
-  [10, -96, GIALLO, 0, 8], [-9, -108, VERDE, 8, 9], [-12, 90, VERDE, 0, 10], [10, 106, GIALLO, 0, 11],
-  [-13, 30, BIANCO, 24, 12], [11, -44, VIOLA, 18, 13], [-11, -70, BLU, 22, 14], [-12, 64, ROSSO, 18, 15],
+  [15, -34, GIALLO, 0, 0], [-15, -36, MARRONE, 0, 1], [15, -58, ROSSO, 0, 2], [-15, -60, ROSSO, 0, 3],
+  [15, -78, BLU, 0, 4], [-15, -84, BLU, 0, 5], [12, -105, VERDE, 0, 6], [-13, -106, MARRONE, 0, 7],
+  [10, -98, GIALLO, 0, 8], [-12, -108, VERDE, 8, 9], [-15, 90, VERDE, 0, 10], [10, 106, GIALLO, 0, 11],
+  [-15, 30, BIANCO, 24, 12], [15, -44, VIOLA, 18, 13], [-15, -70, BLU, 22, 14], [-15, 64, ROSSO, 18, 15],
 ];
-// l'ascensore di dritta, davanti all'isola, al bordo del ponte: centro, dimensioni, e il pozzo
-export const ASC = { x: 10.25, z: -75, largo: 8.5, lungo: 12, giu: 9 };
-// gli aerei parcheggiati a dritta, a poppa dell'isola: [modello, X, Z] nelle coordinate della nave (X a dritta, Z verso poppa)
-export const SUL_PONTE = [['f4u', 13, 54], ['sbd', 13, 78], ['f4u', 12, 100]];
+// l'ascensore di dritta, davanti all'isola: il primo dei quattro quadrati dipinti sul ponte (misurato sulla texture, 18/12: centro X 7,5 Z −76,6,
+// linee bianche 14 × 9,8 m); il pozzo sta dentro le linee. controlla-dettagli-navi.mjs lo confronta col modello
+export const ASC = { x: 7.6, z: -76.7, largo: 13, lungo: 9, giu: 9 };
+// gli aerei parcheggiati a dritta, a poppa dell'isola: [modello, X, Z] nelle coordinate della nave (X a dritta, Z verso poppa), fra i quadrati
+// degli ascensori di poppa (Z 31 e 86)
+export const SUL_PONTE = [['f4u', 12, 52], ['sbd', 12, 72], ['f4u', 12, 106]];
 const N_SERVIZIO = 4;
 const CICLO = 30;
 // (16/12) da lontano le persone si ingrandiscono come i naufraghi (nemici3d.js): da meno di 120 m sono vere, a 600 m e oltre cinque volte

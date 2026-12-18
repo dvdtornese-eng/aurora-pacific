@@ -1181,8 +1181,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     }
     // (42) la portaerei amica colpita fuma dall'isola, sempre più nera (due nastri sotto il 35%): un filo continuo che segue la nave
     if (s.nave && s.nave.salute < 70 && terra.ferma.length) {
-      const [fx, fz] = naveInMondo(16, 6), fumo = s.nave.salute < 35 ? 'fumataScura' : 'fumata';
-      eff.nastro(PORTAEREI, fx, PORTAEREI.quota + 24, fz, fumo, 1, 2.2);   // dal centro dell'isola (X 12..20, Z −6..18), in cima a 24 m
+      const I = PORTAEREI.isola, [fx, fz] = naveInMondo((I.x0 + I.x1) / 2, (I.z0 + I.z1) / 2), fumo = s.nave.salute < 35 ? 'fumataScura' : 'fumata';
+      eff.nastro(PORTAEREI, fx, PORTAEREI.quota + I.alta, fz, fumo, 1, 2.2);   // dal centro dell'isola, in cima (PORTAEREI.isola, dal modello di Meshy)
       if (s.nave.salute < 35) { const [gx, gz] = naveInMondo(-8, -40); eff.nastro(s.nave, gx, PORTAEREI.quota + 4, gz, 'scia', 1, 0.8); }
     }
     // (regole 36) la portaerei: la schiuma al pelo dell'acqua e l'onda di prua, come per le navi in moto

@@ -208,8 +208,13 @@
   },
   "nave-portaerei-1942": {
    "origine": "misto",
-   "uso": "portaerei del 1942: scafo, gallerie e fumaiolo di Meshy; ponte, isola, alberi e cannoni rifatti da noi (strumenti/prepara-portaerei.py); la americana è lo stesso scafo specchiato",
+   "uso": "portaerei del 1942: scafo, gallerie e fumaiolo di Meshy; ponte, isola, alberi e cannoni rifatti da noi (strumenti/prepara-portaerei.py); è solo quella giapponese (la americana ha il suo modello di Meshy, nave-portaerei-usa)",
    "sha256": "411e9328360b54a743b28197b90d360cd85d36ebbaca7121c90fe753547d3008"
+  },
+  "nave-portaerei-usa": {
+   "origine": "meshy",
+   "uso": "portaerei americana del 1942 (classe Yorktown/Essex, ponte dritto, isola a dritta con `specchia`): generata da Davide su Meshy il 18/12 (task 01a2891c-b27c-7507-b726-ed062258a2c4), preparata con rifai-modello.mjs",
+   "sha256": "10025e11fcf186940d8fed3f3e2a4e8975a23bc8de35f93b5a33d8365a2ed648"
   },
   "nave-trento": {
    "origine": "sketchfab",

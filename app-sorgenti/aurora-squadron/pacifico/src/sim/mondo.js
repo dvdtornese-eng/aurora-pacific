@@ -53,20 +53,20 @@ export const PISTE_MIDWAY = [
   { ax: 690, az: -470, bx: 730, bz: 460, largo: 40, amica: true },
 ];
 
-// ---- (regole 37, rifatta 17/12 regole 110) la portaerei americana, ferma nella laguna a ovest di Eastern Island: una base in più ----
-// (17/12, Davide: «portaerei moderne su cui ci atterra un F-35») il modello moderno col ponte angolato è tolto: ora è lo scafo anni '40
-// della portaerei giapponese SPECCHIATO (grafica/flotta.js, `portaerei`, 249 m, prua verso −z, linea d'acqua a y = 0), col ponte di
-// legno dritto a 19,5 m, la catapulta a prua e l'isola a DRITTA (come Enterprise, Hornet, Yorktown). Misure in coordinate della nave
-// (X a dritta, Z verso poppa, origine al centro): quelle della giapponese con la X cambiata di segno. `psi` gira la nave attorno a y
+// ---- (regole 37, rifatta 17/12 regole 110, di nuovo 18/12 regole 119) la portaerei americana, ferma nella laguna a ovest di Eastern Island: una base in più ----
+// (18/12, Davide: «li genero io su Meshy») è il suo modello di Meshy di una portaerei del 1942 (grafica/flotta.js, `portaerei`, 249 m, prua verso −z,
+// linea d'acqua a y = 0, specchiato: l'isola a DRITTA come Enterprise, Hornet e Yorktown): ponte dritto blu scuro a 19,5 m, quattro ascensori
+// dipinti, catapulta a prua. Le misure sono prese dal modello (strumenti/misura-portaerei.mjs), in coordinate della nave (X a dritta, Z verso poppa,
+// origine al centro): ponte largo ±17,2 m, da −116 a +124; isola X 3..13, Z −11..32 (la base), alta 32 m sopra il ponte. `psi` gira la nave attorno a y
 // (x' = X cos + Z sen, z' = −X sen + Z cos): con π/2 la prua guarda a ovest (−x) e si atterra da est, sopra Eastern Island.
 // [DA VERIFICARE] cavi, pista e catapulta a occhio come per la giapponese.
 export const PORTAEREI = {
-  x: -1900, z: -200, psi: Math.PI / 2, quota: 19.5,   // quota: il ponte sta a 30,5 m dal fondo dello scafo, meno 11,2 m di pescaggio (misurato sul modello)
-  scafo: { semi: 16, poppa: 123, prua: -124 },          // il ponte pieno: da −124 a 123 m, largo ±16 (si stringe alle estremità)
-  isola: { x0: 12, x1: 20, z0: -6, z1: 18, alta: 24 },  // la sovrastruttura a dritta (X 12..20, Z −6..18), 24 m sopra il ponte
-  // il contorno vero dello scafo visto dall'alto: [Z, X a sinistra, X a dritta]
-  profilo: [[-124, -8, 8], [-116, -11, 11], [-104, -14, 14], [-80, -15, 15], [-56, -15, 16], [-24, -16, 16], [16, -16, 16], [40, -15, 15], [80, -15, 15], [96, -13, 13], [112, -11, 11], [123, -8, 8]],
-  pista: { a: [-2, 121], b: [-2, -121], largo: 20 },    // la mezzeria spostata a sinistra di 2 m: le ali restano lontane dall'isola
+  x: -1900, z: -200, psi: Math.PI / 2, quota: 19.5,   // quota: il ponte sta a 25,5 m dalla chiglia (misurato sul modello), meno 6 m di pescaggio
+  scafo: { semi: 17, poppa: 124, prua: -116 },          // il ponte pieno: da −116 (a prua scende e si stringe) a 124 m, largo ±17 (si stringe alle estremità)
+  isola: { x0: 3, x1: 13, z0: -11, z1: 32, alta: 32 },  // la sovrastruttura a dritta (X 3..13, Z −11..32 alla base), 32 m sopra il ponte
+  // il contorno vero del ponte visto dall'alto, misurato sul modello: [Z, X a sinistra, X a dritta]
+  profilo: [[-116, -12, 12], [-112, -13.4, 13.4], [-104, -15, 15], [-96, -15.8, 15.8], [-88, -16.5, 16.5], [-80, -17, 17], [80, -16.7, 16.7], [88, -16.3, 16.3], [96, -16, 16], [104, -15.6, 15.6], [112, -15, 15], [120, -13.9, 13.9], [124, -12, 12]],
+  pista: { a: [-6, 121], b: [-6, -113], largo: 20 },    // la mezzeria spostata a sinistra di 6 m: l'ala di dritta (anche del TBF, 16,5 m) resta a 0,75 m dall'isola
   cavi: [42, 54, 66, 78],                               // metri dal bordo di poppa lungo la pista
   vx: 0, vz: 0, w: 0,                                   // (regole 38) velocità della nave (m/s) e quanto gira (rad/s), messe da posaPortaerei
 };

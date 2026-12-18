@@ -49,15 +49,11 @@ export const FLOTTA = {
   // 2/12: Indianapolis, Aki e Fletcher (già Chungmu; e la M71; allora anche Akagi, Yorktown e Iowa) rifatte con strumenti/rifai-modello.mjs: forma
   // senza brandelli, texture cotta con le ombre negli angoli e la fascia scura al pelo dell'acqua, già schiarita (la `k`
   // vecchia è dentro l'immagine: qui resta solo il ritocco per il minimo di controlla-modelli.mjs)
-  // 6/12 (App Store: via i modelli con licenza non commerciale) la portaerei americana è quella di Davide fatta con Meshy
-  // («08 On Deck», ponte angolato moderno: un compromesso finché non ne fa una della guerra); l'Akagi di Sketchfab è
-  // tolta: quella giapponese è la stessa col ponte di legno (sotto) finché Davide non ne fa una.
-  // Pescaggio: la fascia rossa della carena di Meshy, misurata di fianco (8 m su 250)
-  portaerei: { dett: 'portaerei-usa', f: file('nave-portaerei-1942'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 11.2, pieghe: true, luce: { k: 2.25, usura: 1 }, specchia: true,
-    // (17/12, Davide: «alcune portaerei non sono della seconda guerra mondiale, sono moderne, ci atterra un F-35»): il modello di
-    // Meshy «08 On Deck» (supercarrier con ponte angolato) è tolto. La portaerei americana è lo stesso scafo anni '40 di quella
-    // giapponese, SPECCHIATO (isola a dritta come Enterprise, Hornet e Yorktown) col ponte di legno tinto di grigio-blu e il numero 6
-    ponte: { quote: [18.3, 20.3], stile: 'usa' } },
+  // (18/12, Davide: «li genero io su Meshy») la portaerei americana è il suo modello di Meshy, di una portaerei del 1942 (classe
+  // Yorktown/Essex: ponte dritto, isola a dritta, cannoni sui sporti): niente pezzi in codice (`completo`), niente ponte ridisegnato.
+  // Il file esce dal modello di Meshy con strumenti/rifai-modello.mjs (task 01a2891c-b27c-7507-b726-ed062258a2c4). Il modello ha
+  // l'isola a sinistra: `specchia` la mette a dritta. Pescaggio: 25,25 m dalla chiglia al ponte (misurato sul modello cotto), 5,75 m sott'acqua: ponte a 19,5 m (PORTAEREI.quota)
+  portaerei: { completo: true, f: file('nave-portaerei-usa'), tipo: 'nave', avanti: '-x', misura: 249.03, pescaggio: 5.75, pieghe: true, luce: { k: 2.2, gamma: 0.7, usura: 1 }, specchia: true },
   // (13/12, W5b) la portaerei giapponese rifatta: modello nuovo di Meshy rifinito in Blender sul Mac di Davide
   // (strumenti/prepara-portaerei.py: scafo, gallerie e fumaiolo di Meshy; ponte, isola, alberi e armi rifatti), tipo
   // Hiryu: isola a sinistra, fumaiolo a dritta piegato in giù. Davide (12/12): quella di prima «come modello 3D è

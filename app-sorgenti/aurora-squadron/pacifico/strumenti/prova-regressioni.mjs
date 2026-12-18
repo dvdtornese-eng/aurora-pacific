@@ -902,5 +902,17 @@ try {
   ok('cinegiornale: SKIP, un tocco o Invio lo chiudono, e il velo è sotto le finestre del menu (z-index 18)', /chiudi\(true\)/.test(cgm) && /#cinegiornale\{position:fixed;inset:0;z-index:18;/.test(cs));
 } catch (e) { ok('blocco 35: cinegiornale' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 36. LE PROVE DEL BROWSER NON APRONO LA SCUOLA (18/12): sei strumenti (prova-portaerei-browser, prova-atterraggio-browser, prova-danni-browser, foto-mondo/teatri/basi)
+//     scrivevano nel localStorage la chiave vecchia `aurora-pacifico:scuola` per saltare il foglio EARN YOUR WINGS; il gioco legge `aurora-pacifico:scuola2` (src/scuola.js),
+//     così a volte il foglio si apriva sopra FLY e la prova cadeva su «#foglio intercepts pointer events» (a 1180×820 e 1280×720, non sul telefono: dipende dal tempo).
+try {
+  const chiave = /const CHIAVE = '([^']+)'/.exec(leggi('src/scuola.js'))[1];
+  const vecchi = fs.readdirSync(path.join(PAC, 'strumenti')).filter(f => /\.mjs$/.test(f) && f !== 'prova-regressioni.mjs')
+    .filter(f => leggi('strumenti/' + f).includes(`setItem('${chiave.replace(/\d+$/, '')}'`));
+  ok(`strumenti del browser: nessuno scrive la chiave vecchia della scuola (il gioco legge ${chiave})`, vecchi.length === 0, vecchi.join(' '));
+  const giusti = ['prova-portaerei-browser.mjs', 'prova-atterraggio-browser.mjs', 'prova-danni-browser.mjs'].filter(f => !leggi('strumenti/' + f).includes(`setItem('${chiave}'`));
+  ok('strumenti del browser: le prove con il volo scrivono la chiave giusta della scuola (visto: true)', giusti.length === 0, giusti.join(' '));
+} catch (e) { ok('blocco 36: chiave della scuola nelle prove del browser' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

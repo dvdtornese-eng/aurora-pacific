@@ -105,7 +105,7 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
 
 // 5. LA VITA SUL PONTE D'EPOCA (18/12): col ponte americano rifatto (dritto, ±16 m, isola a dritta) uomini, ascensore, aerei parcheggiati,
 //    fumo e corsia dei filmati stavano ancora dove c'era il vecchio ponte angolato largo ±37 m: sospesi sul mare (visto nelle foto).
-//    Qui sul ponte vero (dentroScafo) e fuori dall'isola; la corsia dell'appontaggio e della catapulta è a X = −2 (pista.a[0])
+//    Qui sul ponte vero (dentroScafo) e fuori dall'isola; la corsia dell'appontaggio e della catapulta è a X = −6 (pista.a[0], regole 119)
 {
   const { PERSONE, ASC, SUL_PONTE } = await import(path.join(PAC, 'src/grafica/vita-ponte.js'));
   const { navettaA, CATAPULTA } = await import(path.join(PAC, 'src/apertura/filmati-dati.js'));
@@ -126,7 +126,7 @@ ok('erba: ogni mondo ha qualche ciuffo', mondiSenzaErba.length === 0, mondiSenza
   ok('filmato: la navetta corre sulla corsia della catapulta (X della pista)', lato.length >= 4 && lato.every(([av, X]) => Math.abs(X - PORTAEREI.pista.a[0]) < 1e-9 && dentroScafo(X, -av)), JSON.stringify(lato));
   const fsLeggi = (await import('node:fs')).readFileSync, filmatiJs = fsLeggi(path.join(PAC, 'src/filmati.js'), 'utf8'), nemiciJs = fsLeggi(path.join(PAC, 'src/nemici3d.js'), 'utf8');
   ok('filmato: il vapore della catapulta segue la corsia della pista, non una diagonale', /naveInMondo\(PORTAEREI\.pista\.a\[0\] \+ lato, -a\)/.test(filmatiJs));
-  ok('nave colpita: il fumo esce dall\'isola (X 12..20, Z −6..18), non da fuori bordo', /naveInMondo\(16, 6\)/.test(nemiciJs) && !/naveInMondo\(26, 25\)/.test(nemiciJs));
+  ok('nave colpita: il fumo esce dal centro dell\'isola (PORTAEREI.isola, X 3..13, Z −11..32), non da fuori bordo', /const I = PORTAEREI\.isola, \[fx, fz\] = naveInMondo\(\(I\.x0 \+ I\.x1\) \/ 2, \(I\.z0 \+ I\.z1\) \/ 2\)/.test(nemiciJs) && !/naveInMondo\(26, 25\)/.test(nemiciJs));
 }
 
 console.log(errori ? `prova-mondo3d: ${errori} controlli falliti` : 'prova-mondo3d: tutto in regola');
