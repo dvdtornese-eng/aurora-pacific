@@ -914,5 +914,20 @@ try {
   ok('strumenti del browser: le prove con il volo scrivono la chiave giusta della scuola (visto: true)', giusti.length === 0, giusti.join(' '));
 } catch (e) { ok('blocco 36: chiave della scuola nelle prove del browser' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 32. L'AEREO DEL TRAILER NON È «GIALLO GRIGIO» (18/12, Davide: «smettila di mettere l'aereo di introduzione nel video giallo grigio, non mi piace»): il Corsair del
+//     trailer è l'aereo del giocatore e scena.js gli moltiplicava la tinta della livrea scelta nell'hangar (VICTORY GOLD #e8c76a su un aereo blu = giallo-grigio sporco,
+//     NIGHT RAIDER = grigio). Nel trailer e nei filmati (scena.cinema) la vernice è sempre quella d'epoca ('std'); fuori dalle riprese torna la livrea scelta. Il trailer
+//     parte solo se in scena c'è il Corsair (se arriva il P-51D di ripiego o il Wildcat in codice si va dritti al menu). Prova vera nel browser: prova-dispositivi
+//     (livrea oro scelta, il trailer intero, ogni fotogramma: livrea 'std', nessuna parte tinta, aereo f4u; poi la livrea oro torna).
+try {
+  const { livreaVista } = await import(path.join(PAC, 'src/apertura/livrea-trailer.js'));
+  const { LIVREE } = await import(path.join(PAC, 'src/onori.js'));
+  ok('trailer: nelle riprese ogni livrea scelta (oro, notte, mare...) si vede come lo standard; fuori dalle riprese resta quella scelta', LIVREE.every(l => livreaVista(l.id, 1) === 'std' && livreaVista(l.id, 0) === l.id), LIVREE.map(l => l.id + '→' + livreaVista(l.id, 1)).join(' '));
+  const sc = leggi('src/scena.js'), mn = leggi('src/main.js'), ap = leggi('src/apertura/apertura.js'), pd = leggi('strumenti/prova-dispositivi-browser.mjs');
+  ok('trailer: scena.js veste la livrea attraverso livreaVista (la tinta della livrea non arriva nelle riprese) e la rivede quando si entra o si esce dalle riprese', /from '\.\/apertura\/livrea-trailer\.js'/.test(sc) && /const id = livreaVista\(livreaId, cinemaF\);\s*\/\/[^\n]*\n\s*const tinta = LIVREA\[id\]/.test(sc) && /function cinema\(f\) \{\s*const vestita = livreaVista\(livreaId, cinemaF\);[\s\S]{0,200}vestiLivrea\(aereoOra\)/.test(sc));
+  ok('trailer: parte solo col Corsair F4U (AEREO_TRAILER = f4u; main.js salta il trailer se in scena c\'è il P-51D di ripiego o il Wildcat in codice)', /const AEREO_TRAILER = 'f4u'/.test(ap) && /const corsair = scena\.aereoAttuale\(\) === 'f4u';/.test(mn) && /apertura\.pronto\(trailer && corsair\)/.test(mn) && /aereoAttuale: \(\) => attuale/.test(sc));
+  ok('trailer: prova-dispositivi controlla nel browser la vernice di ogni fotogramma del trailer con la livrea oro scelta (livrea std, nessuna tinta, aereo f4u) e che la livrea torni dopo', /nel trailer l'aereo è il Corsair con i colori d'epoca, anche con la livrea oro scelta/.test(pd) && /finito il trailer torna la livrea scelta/.test(pd) && /vestiLivrea\('oro'\)/.test(pd));
+} catch (e) { ok('blocco 32: aereo del trailer senza tinta di livrea' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
