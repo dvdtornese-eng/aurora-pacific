@@ -502,12 +502,35 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     // incandescenti che sfrecciano e cadono (lunghe, non pallini), lamierini scuri, e solo un soffio sottile di fumo
     // chiaro che si sfilaccia. Tutto cresce con la distanza (sz) perché a 300 m un colpo sia ancora un lampo e non un puntino.
     const dd = distanza(x, y, z), sz = Math.min(3.2, Math.max(1, dd / 130)), nave = dove === 'nave';
+    if (api.cinema && !nave) return colpoCinema(x, y, z, dd, sz);
     if (!conFx('colpo', x, y, z, dd, nave ? 1.4 : 1)) lampo(x, y, z, 3.4 * sz * (nave ? 1.3 : 1), 0.08, 1.5);
     else lampo(x, y, z, 1.4 * sz, 0.05, 1.4);
     if (dd <= 1500) striscie(x, y, z, vicino ? 12 : 7, sz);
     lancia(x, y, z, intorno(0.8), caso(0.3, 1.4), intorno(0.8), { tipo: TIPI.fumo, r0: 0.5 * sz, r1: (nave ? 3.6 : 2.6) * sz, vita: caso(0.9, 1.5),
       tinta: COL.fumoGrigio, tinta2: COL.fumoChiaro, op: 0.5, erosione: 0.85, grav: -0.7, attrito: 1.2 });
     if (vicino) schegge(x, y, z, nave ? 4 : 3);
+  }
+  // (18/12, Davide: «gli spari devono essere più fighi») nel trailer un colpo a segno su un aereo è un piccolo evento: il lampo del
+  // contatto, un nucleo di fuoco che dura un attimo, una raggiera fitta di strisce incandescenti, scintille che restano in aria
+  // più a lungo, lamierini scuri e un soffio di fumo nero. Tutto dalle stesse particelle di prima: nessuna chiamata di disegno in più
+  function colpoCinema(x, y, z, dd, sz) {
+    lampo(x, y, z, 3.8 * sz, 0.07, 1.9);
+    lancia(x, y, z, 0, 0.6, 0, { tipo: TIPI.fuoco, r0: 0.5 * sz, r1: 1.8 * sz, crescita: 2, vita: caso(0.22, 0.4), calore: 1.3, freddo: 0.5,
+      tinta: COL.fuliggine, op: 0.9, erosione: 0.7, grav: -1 });
+    if (dd <= 1500) {
+      striscie(x, y, z, 20, sz * 1.25);
+      scintille(x, y, z, 6, 10, 26, 0.5, 1.1, 9);
+      schegge(x, y, z, 5);
+    }
+    // (il fumo: sottile e grigio, un colpo ogni due; una nube nera per colpo copriva l'aereo)
+    if (Math.random() < 0.5) lancia(x, y, z, intorno(1), caso(0.6, 1.8), intorno(1), { tipo: TIPI.fumo, r0: 0.35 * sz, r1: 1.5 * sz, vita: caso(0.7, 1.2),
+      tinta: COL.fumoGrigio, tinta2: COL.fumoChiaro, op: 0.4, erosione: 0.85, grav: -0.8, attrito: 1.2 });
+  }
+  // (18/12) un bossolo d'ottone: un puntino giallo che esce dall'arma con la velocità dell'aereo, l'aria lo frena subito (resta
+  // indietro come una scia di scintille d'oro) e cade
+  function bossolo(x, y, z, vx, vy, vz) {
+    lancia(x, y, z, vx, vy, vz, { tipo: TIPI.punto, r0: 0.24, r1: 0.18, crescita: 1, vita: caso(0.9, 1.5), calore: 0.8, freddo: 3, erosione: 0,
+      grav: 9, attrito: 2.4, allunga: 0.03, giro: 0 });
   }
   // (17/12) le strisce incandescenti di un colpo o di uno scoppio: punti caldi molto allungati lungo la corsa, bianchi alla
   // nascita e arancio quando cadono; escono a sfera, un po' più verso l'alto che verso il basso
@@ -888,7 +911,7 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
   // `bocca`), così si vede da dove parte ogni fila di traccianti
   const bocca = (x, y, z) => lampo(x, y, z, 2.2, 0.06, 1.3);
   // fx: Effekseer (scena.js lo mette qui dopo averlo creato; null finché non c'è)
-  const api = { cinema: 0, bagliore: 0, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
+  const api = { cinema: 0, bagliore: 0, fx: null, fumo, fuoco, fiamme, COL, esplodi, vapore, colpo, bossolo, scia, fumata, condensa, nastro, nastri, rogo, flak, schiuma, prua, colonna, tuffo, deposito, schianto, fuocoAcqua, bocca, aggiorna, svuota, lume: luce,
     quanti: () => fumo.quanti() + fuoco.quanti() + fiamme.quanti() };
   return api;
 }

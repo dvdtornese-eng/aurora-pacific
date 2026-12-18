@@ -1143,11 +1143,15 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // tre quarti per fotogramma, come i due di prima con l'altra ala accesa metà delle volte). Nella vista dall'ala sinistra
     // i lampi di quell'ala sono vicinissimi alla camera: più piccoli (vv.bocca)
     const acceso = (lampoFisso || tempo < lampoFino) && !fermo;
+    // (18/12) nel trailer la fiammata cresce con la distanza della camera (da 8 m una canna è un lampo di un paio di metri, da 30 m
+    // grande abbastanza da vedersi); il disco tondo che si vede da dietro resta più piccolo (da vicino era una palla gialla davanti all'ala)
+    const kCinema = i => Math.min(2.2, Math.max(0.5, camera.position.distanceTo(boccaMondo[i]) / 14)) * 1.3;
+    for (const b of bocche) b.children[2].scale.setScalar(cinemaF ? 0.5 : 1);
     for (let i = 0; i < 4; i++) {
       const b = bocche[i];
-      b.visible = acceso && (i === lampoCanna || Math.random() < 0.25);
+      b.visible = acceso && (i === lampoCanna || Math.random() < (cinemaF ? 0.9 : 0.25));   // (18/12) nel trailer quasi tutte le canne ad ogni fotogramma
       if (b.visible) {
-        b.rotation.z = Math.random() * Math.PI; b.scale.setScalar((0.9 + Math.random() * 0.7) * (i < 2 ? vv.bocca : Math.min(1, vv.bocca * 1.7)) * (1 + 0.5 * Math.min(1, Math.max(0, lampoFisso ? 0.6 : (lampoFino - tempo) / 0.07))));   // (17/12) più grande, e al primo fotogramma ancora di più: il lampo vero si gonfia e si spegne
+        b.rotation.z = Math.random() * Math.PI; b.scale.setScalar((cinemaF ? kCinema(i) : 1) * (0.9 + Math.random() * 0.7) * (i < 2 ? vv.bocca : Math.min(1, vv.bocca * 1.7)) * (1 + 0.5 * Math.min(1, Math.max(0, lampoFisso ? 0.6 : (lampoFino - tempo) / 0.07))));   // (17/12) più grande, e al primo fotogramma ancora di più: il lampo vero si gonfia e si spegne
         const forma = lampoRaggi[Math.floor(Math.random() * 3)];   // una delle tre fiammate, la stessa per i due piani
         b.children[0].geometry = b.children[1].geometry = forma;
       }
@@ -1228,8 +1232,10 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // le fa più larghe e lunghe, l'incendiario le tinge d'arancio
     const nastro = s.nastro || 'std';
     const base = ARMI[Math.min(ARMI.length - 1, s.armi || 0)];
-    const arma = nastro === 'tracer' ? { ...base, pixel: base.pixel * 1.35, lungo: base.lungo * 1.4, scie: base.scie + 1 }
+    const arma0 = nastro === 'tracer' ? { ...base, pixel: base.pixel * 1.35, lungo: base.lungo * 1.4, scie: base.scie + 1 }
       : nastro === 'api' ? { ...base, colori: ['#ffc27a', '#ffb066'] } : base;
+    // (18/12, Davide: «gli spari devono essere più fighi») nel trailer ogni colpo lascia tre scie, più larghe e più lunghe
+    const arma = cinemaF ? { ...arma0, pixel: arma0.pixel * 1.5, lungo: arma0.lungo * 1.35, scie: Math.max(3, arma0.scie) } : arma0;
     const cp = camera.position;
     for (let i = 0; i < 4; i++) boccaMondo[i].copy(bocche[i].position).applyQuaternion(aereo.gruppo.quaternion).add(p);
     let n = 0, mira = 0;
@@ -1264,6 +1270,11 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
         tracce.set(c, t);
         // (17/12) un soffio di fumo chiaro alla bocca, fermo nell'aria (la scia di polvere da sparo): uno ogni tre colpi circa
         if (Math.random() < 0.34 && !cine.attiva) effetti.fumo.lancia(M.x, M.y, M.z, (Math.random() - 0.5) * 0.8, 0.5 + Math.random() * 0.5, (Math.random() - 0.5) * 0.8, 0.25, 1.3, 0.7 + Math.random() * 0.4, effetti.COL.fumoChiaro, effetti.COL.bianco, 0.32, 0, 1.2);
+        // (18/12) nel trailer anche i bossoli: ottone che esce sotto l'ala, resta indietro nell'aria e cade
+        if (cinemaF && !cine.attiva) {
+          const v = (s.vel || 100) * 0.5, lat = lato ? 1 : -1;
+          effetti.bossolo(M.x, M.y - 0.3, M.z, F.x * v + R.x * lat * (1 + Math.random() * 3), F.y * v - 1 - Math.random() * 2.5, F.z * v + R.z * lat * (1 + Math.random() * 3));
+        }
         lampoCanna = bocca;   // il lampo sicuro sulla canna da cui è appena uscito il colpo (sparo() cambia ala e basta)
       }
       // la testa: sulla retta disegnata

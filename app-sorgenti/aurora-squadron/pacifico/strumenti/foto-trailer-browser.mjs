@@ -2,6 +2,7 @@
 //   npm run build   (prima: serve dist/)   poi
 //   node strumenti/foto-trailer-browser.mjs "2,4,8,9,10,13" [W H]     (tempi in secondi del trailer, 0-36; di base 844×390)
 //   QUAL=media|alta   la qualità del gioco (di base media)      FOTO=cartella   dove scrivere (di base /tmp/foto-trailer)
+//   LAMPO=1   i lampi alle bocche delle armi sempre accesi (a 1/12 s per fotogramma, il passo della prova, i 70 ms del lampo non si vedono mai)
 // Il trailer gira in prova (?intro=prova): tempo finto a passi di 1/12 s, fermo a ogni istante chiesto (window.__apertura.fino).
 // Scrive tNN_NN_WxH.png e stampa per ogni foto il numero dell'inquadratura in corso (0-15). Errori della pagina in console = esce con 1.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -23,11 +24,12 @@ const p = await b.newPage({ viewport: { width: +W, height: +H }, deviceScaleFact
 let errori = 0;
 p.on('pageerror', e => { errori++; console.error('[pageerror]', e.message); });
 p.on('console', m => { if (m.type() === 'error') { errori++; console.error('[console]', m.text().slice(0, 200)); } });
-await p.goto(`http://localhost:${porta}/?intro=prova&dt=0.0833&q=${process.env.QUAL || 'media'}&dpr=1`);
+await p.goto(`http://localhost:${porta}/?intro=prova&dt=0.0833&q=${process.env.QUAL || 'media'}&dpr=1${process.env.LAMPO ? '&debug' : ''}`);
 await p.waitForFunction(() => window.__apertura && window.__apertura.fase() === 'trailer', null, { timeout: 300000 });
 for (const T of LISTA.split(',').map(Number)) {
   await p.evaluate(T => { window.__apertura.fino = T; }, T);
   await p.waitForFunction(T => window.__apertura.t >= T - 0.001, T, { timeout: 300000 });
+  if (process.env.LAMPO) await p.evaluate(() => window.__scena && window.__scena.fissaLampo(true));
   await p.waitForTimeout(400);
   const inq = await p.evaluate(() => window.__apertura.inq());   // il numero dell'inquadratura (0-15)
   const f = `${OUT}/t${String(T).replace('.', '_')}_${W}x${H}.png`;

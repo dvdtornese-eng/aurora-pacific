@@ -136,7 +136,7 @@ const manovra = (a, s, h, t0, k, giu, r = 0.5) => (t, o) => {
 // Montato sul nuovo taglio di Epic 3 (src/musica/apertura-epic-3.mp3, 38,3 s): i colpi dell'orchestra a 6,06 · 12,07 ·
 // 18,06 (pieno) · 24,02 · 29,62 (si apre in un tappeto morbido: restano le esplosioni) · 32,57 (il titolo).
 // Le inquadrature: 1 l'oceano · 2 la squadriglia · 3 l'elica · 4 il pilota · 5 la cabina · 6 la rottura · 7 dal sole ·
-// 8 la virata · 9 il mirino · 10 lo Zero colpito · 11 in mare · 12 la flotta · 13 la contraerea · 14 la picchiata ·
+// 8 la virata · 9 il mirino · 10 i cannoni (18/12) · 10b lo Zero colpito · 11 in mare · 12 la flotta · 13 la contraerea · 14 la picchiata ·
 // 15 l'impatto · 16 il titolo.
 const R_FORM = AZ - PI / 2 + 0.12, V_FORM = 125;
 // la formazione (rotta verso sud-sudovest, il sole a destra, 170 m sulla laguna) all'istante T del trailer: il luogo di
@@ -156,6 +156,7 @@ const angoloDuello = T => DUELLO.vel * (T - 14) / DUELLO.raggio;
 export const TRAILER = {
   durata: DURATA,
   cinema: true,
+  maniFerme: true,   // (18/12, Davide) nessun pilota muove le mani o le dita: vedi regia.js e pilota-vivo.js (`fermo`)
   // la colonna dei suoni a tempo (regia.js): non appartengono a un'inquadratura e si danno alla fonica un poco prima,
   // così anche quelli a cavallo di uno stacco partono interi. T: l'istante del trailer del loro «colpo»
   suoni: [
@@ -367,8 +368,10 @@ export const TRAILER = {
     },
 
     // 9 · 16,0–18,06 s — il mirino: dalla cabina, ancora in virata (l'orizzonte storto di 70°): il capo ha rovesciato la
-    // situazione e ha lo Zero davanti, sopra il muso nel cerchio del collimatore. Spara: i colpi a segno, lo Zero comincia
-    // a fumare (grigio: ferito, non ancora in fiamme)
+    // situazione e ha lo Zero davanti, sopra il muso nel cerchio del collimatore. Spara: i colpi vanno davvero allo Zero e ci
+    // arrivano (scintille, fumo grigio che cresce coi colpi: ferito, non ancora in fiamme)
+    // (18/12, Davide: «gli spari devono essere più fighi») la raffica parte prima (0,55 s) e dura di più, più fitta (una scia ogni
+    // 0,05 s): una cascata di traccianti nel mirino, e a ogni colpo a segno il lampo caldo e la raggiera di scintille
     {
       da: 16.0, a: 18.06, nome: 'mirino', mira: 'z1', soggetto: 'z1',
       luogo: { ...DUELLO, angolo: angoloDuello(16) },
@@ -384,32 +387,63 @@ export const TRAILER = {
         return o;
       },
       eventi: [
-        { t: 0.95, fai: 'spara', durata: 0.85, forza: 1 },
-        { t: 1.12, fai: 'colpito', su: 'z1', salute: 80 },
-        { t: 1.3, fai: 'colpito', su: 'z1', salute: 66 },
-        { t: 1.5, fai: 'colpito', su: 'z1', salute: 52 },
-        { t: 1.68, fai: 'colpito', su: 'z1', salute: 48 },
+        { t: 0.55, fai: 'spara', durata: 1.4, ogni: 0.05, forza: 1.2, verso: 'z1' },
+        { t: 0.85, fai: 'colpito', su: 'z1', salute: 86 },
+        { t: 1.15, fai: 'colpito', su: 'z1', salute: 72 },
+        { t: 1.45, fai: 'colpito', su: 'z1', salute: 60 },
+        { t: 1.75, fai: 'colpito', su: 'z1', salute: 52 },
       ],
     },
 
-    // 10 · 18,06–21,0 s — lo Zero colpito, sul colpo più pieno dell'orchestra: la camera gli vola a fianco (dal lato del
-    // sole). Esce dalla virata, il motore tossisce e perde giri, rallenta, ondeggia sulle ali e abbassa il muso; il capo
-    // dietro di lui spara ancora: altri colpi a segno (il fuoco prende sullo stacco; niente esplosione, niente vite)
+    // 10 · 18,06–19,56 s — i cannoni (18/12, Davide: «il video deve essere fatto con F4U che spara contro un aereo giapponese… gli spari
+    // devono essere più fighi»). Sul colpo pieno dell'orchestra la camera esce dalla cabina e vola dietro la semiala destra del Corsair:
+    // l'ala in primo piano, le canne che sparano (lampi grandi, bossoli d'ottone che restano indietro), le scie dei traccianti che vanno
+    // allo Zero davanti, i colpi a segno (lampo, scintille, lamiera), il fumo che si fa nero. In fondo il serbatoio prende fuoco.
+    // La stessa strada dell'inquadratura dopo: lo Zero esce dalla virata e si raddrizza
     {
-      da: 18.06, a: 21.0, nome: 'colpito', mira: 'z1', soggetto: 'z1',
+      da: 18.06, a: 19.56, nome: 'cannoni', mira: 'z1', soggetto: 'z1',
       luogo: { x: -3219, z: -1564, y: 383, rotta: 2.353, vel: 128 },
       attori: {
-        z1: { ruolo: 'zero', id: 0, chiavi: [[0, 0, 0, 0], [0.7, -2, 0.5, -1.5], [1.4, -8, -1.5, -5], [2.2, -20, 1.5, -11], [2.94, -36, -0.5, -19]],
-          rollio: [[0, 45], [0.4, 6], [0.85, -13], [1.35, 12], [1.85, -15], [2.35, 10], [2.94, -14]],
-          // (13/12, W5c) il pilota: si volta dietro la spalla destra a cercare chi gli spara (verso la camera, la faccia si
-          // vede), al colpo si gira di scatto davanti e lotta con la cloche a due mani, poi si volta ancora
-          pilota: t => (t < 1.42 ? { guarda: [0.85, 0.12, 0.55] } : t < 2.0 ? { guarda: [0.1, -0.25, -1], gesto: ['forza', t - 1.42] } : { guarda: [0.9, 0.1, 0.45], gesto: ['forza', t - 1.42] }) },
-        eroe: { ruolo: 'eroe', chiavi: [[0, -112, -8, -3], [1.3, -82, -5, -4], [2.94, -55, -11, -15]], rollio: [[0, 30], [0.6, 0]] },
+        z1: { ruolo: 'zero', id: 0, chiavi: [[0, 0, 0, 0], [0.7, -2, 0.5, -1.5], [1.5, -8.6, -1.6, -5.4]],
+          rollio: [[0, 45], [0.4, 6], [0.85, -13], [1.35, 12], [1.5, 10]], pilota: () => ({ guarda: 'eroe' }) },
+        eroe: { ruolo: 'eroe', chiavi: [[0, -46, -3.5, -1.5], [1.5, -38, -3, -3]], rollio: [[0, 30], [0.6, 0]] },
       },
       camera(t, A, o) {
-        // (13/12, W5c) dal fianco destro, il lato del sole: parte larga (lo Zero intero e la sua scia) e in un secondo
-        // stringe sulla cabina, dove il pilota si volta; poi riallarga mentre perde quota
-        const f = liscio(0.15, 1.15, t) * (1 - 0.55 * liscio(2.0, 2.94, t));
+        // dietro la punta dell'ala destra (a 8 m dall'asse, 1,5 sopra, 6 m dietro il baricentro) e poi più dentro: guarda avanti lungo il
+        // muso e a poco a poco si gira sullo Zero. Sul telefono dritto (campo orizzontale stretto) lo Zero sta più al centro
+        const f = liscio(0, 1.5, t);
+        o.pos = A.punto('eroe', mix(6.9, 5.5, f), mix(1.6, 1.1, f), mix(7.6, 4.4, f));
+        o.mira = mix3(A.punto('eroe', A.stretto() ? 0.6 : -1.2, 0.3, -48), A.p('z1'), 0.3 + 0.7 * f);
+        o.su = A.inclina(o.pos, o.mira, 0);
+        o.fov = A.stretto() ? 46 : 40; o.vento = 0.8; o.mano = 0.7; o.vicino = 0.25;
+        return o;
+      },
+      eventi: [
+        { t: 0.02, fai: 'spara', durata: 1.4, ogni: 0.05, forza: 1.4, verso: 'z1' },
+        { t: 0.3, fai: 'colpito', su: 'z1', salute: 66 },
+        { t: 0.7, fai: 'colpito', su: 'z1', salute: 52 },
+        { t: 1.05, fai: 'colpito', su: 'z1', salute: 40 },
+        { t: 1.4, fai: 'abbatti', su: 'z1' },
+      ],
+    },
+
+    // 10b · 19,56–21,0 s — lo Zero colpito: la camera gli vola a fianco (dal lato del sole). Il motore tossisce, il pilota si volta
+    // dietro la spalla a cercare chi gli spara; il capo dietro di lui spara ancora e i colpi gli arrivano addosso a pochi metri dalla camera.
+    // Il fuoco continua da prima dello stacco (abbatti muto)
+    {
+      da: 19.56, a: 21.0, nome: 'colpito', mira: 'z1', soggetto: 'z1',
+      luogo: { x: -3219, z: -1564, y: 383, rotta: 2.353, vel: 128 },
+      attori: {
+        z1: { ruolo: 'zero', id: 0, chiavi: [[0, -9.5, -1.1, -5.8], [0.7, -20, 1.5, -11], [1.44, -36, -0.5, -19]],
+          rollio: [[0, 7], [0.35, -15], [0.85, 10], [1.44, -14]],
+          // (13/12, W5c) il pilota si volta dietro la spalla destra a cercare chi gli spara (verso la camera, la faccia si vede), al
+          // colpo si gira di scatto davanti, poi si volta ancora (18/12: mani e dita ferme, niente cloche a due mani)
+          pilota: t => (t < 0.5 ? { guarda: [0.1, -0.25, -1] } : { guarda: [0.9, 0.1, 0.45] }) },
+        eroe: { ruolo: 'eroe', chiavi: [[0, -50, -5, -4], [1.44, -40, -9, -12]], rollio: [[0, 0]] },
+      },
+      camera(t, A, o) {
+        // (13/12, W5c) dal fianco destro, il lato del sole: stringe sulla cabina, dove il pilota si volta; poi riallarga mentre perde quota
+        const f = (0.85 + 0.15 * liscio(0, 0.5, t)) * (1 - 0.55 * liscio(0.5, 1.44, t));
         o.pos = dietro(A, 'z1', t, 0.1, mix(5, 4.2, f), mix(21, 12, f), mix(3.6, 3.1, f));   // mai a meno di 10 m: si stringe con l'obiettivo
         const c = A.punto('z1', 0, 0.75, -1.1);
         o.mira = mix3(A.p('z1'), c, 0.25 + 0.75 * f);
@@ -418,13 +452,11 @@ export const TRAILER = {
         return o;
       },
       eventi: [
-        { t: 0, fai: 'colpito', su: 'z1', salute: 45 },
-        { t: 0.45, fai: 'suono', nome: 'tossisce', su: 'z1', forza: 1.1, durata: 1.6, sfuma: 0.4 },
-        { t: 1.2, fai: 'spara', durata: 0.5, forza: 1 },
-        { t: 1.34, fai: 'colpito', su: 'z1', salute: 35 },
-        { t: 1.5, fai: 'colpito', su: 'z1', salute: 22 },
-        // il fuoco qui no: da vicino la scia di fiamme copre mezzo quadro. Prende fuoco sullo stacco: l'inquadratura dopo
-        // lo vede da lontano già in fiamme
+        { t: 0, fai: 'abbatti', su: 'z1', muto: true },
+        { t: 0, fai: 'suono', nome: 'tossisce', su: 'z1', forza: 1.1, durata: 1.2, sfuma: 0.3 },
+        { t: 0.15, fai: 'spara', durata: 0.9, ogni: 0.05, forza: 1.2, verso: 'z1' },
+        { t: 0.35, fai: 'colpito', su: 'z1', salute: 20 },
+        { t: 0.7, fai: 'colpito', su: 'z1', salute: 12 },
       ],
     },
 

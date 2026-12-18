@@ -411,6 +411,8 @@ function molla(o, k, meta, w, dt) {
 //   rol      lo stick a destra/sinistra (−1..1), bec il muso che sale (rad/s), g il fattore di carico (1 = dritto)
 //   gas      0..1
 //   gesto    { nome, u } o null (GESTI)
+//   fermo    vero: mani e dita FERME (18/12, Davide, trailer: «il pilota non muove le mani o le dita»). Niente stick che segue i
+//            comandi, niente manetta, niente gesti, dita sempre nella stessa posa e senza il tremito. Testa e busto restano vivi
 //   parla    vero mentre parla alla radio: la testa fa piccoli cenni (la bocca vera sta nel volto, novità non ancora rientrata)
 //   gabbia   (facoltativa) gabbiaVetro() del suo tettuccio, o una funzione che la fa la prima volta che serve (al primo
 //            gesto: chi non fa gesti, come il pilota dell'aereo del giocatore in partita, non la costruisce mai):
@@ -483,9 +485,10 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
     // le dita: strette sul comando, un poco di più sotto i g; nei gesti la mano si apre (kg). Le tre ossa girano attorno all'asse
     // del lato della mano, in catena; il pollice segue un po' meno
     molla(S, 'di' + l, clamp((S.g - 1) * 0.05, 0, 0.3) - 0.85 * clamp(kg, 0, 1), 14, dt);
+    if (maniFerme) { S['di' + l] = 0; S['vdi' + l] = 0; }   // (18/12) dita ferme: sempre la posa di riposo, nessuna molla che oscilla
     const ax = dati.asse && dati.asse[l];
     if (ax) {
-      const c = S['di' + l] + 0.04 * Math.sin(S.tdi * 1.3 + (l === 'Dx' ? 0 : 2));
+      const c = S['di' + l] + (maniFerme ? 0 : 0.04 * Math.sin(S.tdi * 1.3 + (l === 'Dx' ? 0 : 2)));
       for (const [nm, f] of [['DitaA', 1], ['DitaB', 1.1], ['DitaC', 0.8], ['Pollice', 0.7]]) per[nm + l].quaternion.setFromAxisAngle(ax, c * f);
     }
   }
@@ -545,8 +548,10 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
   const pref = { Sx: null, Dx: null }, kp = { Sx: 0, Dx: 0 }, kg = { Sx: 0, Dx: 0 };
   // il gesto di ogni braccio: quale, a che punto (u) e da quanto è stato interrotto (via, s)
   const gesti = { Sx: { ge: null, u: 0, via: 0 }, Dx: { ge: null, u: 0, via: 0 } };
+  let maniFerme = false;   // vedi `fermo` in muovi: letto da braccio() per le dita
   function muovi(dt, st = {}) {
     dt = clamp(dt || 0, 0, 0.1);
+    maniFerme = !!st.fermo;
     const t = (st.t || 0) + seme * 17.3, rol = clamp(st.rol || 0, -1, 1), bec = clamp(st.bec || 0, -1.5, 1.5), gas = clamp(st.gas ?? 0.6, 0, 1);
     // ---- dove guarda ----
     let G = 0, A = 0, svelto = 9;
@@ -592,13 +597,16 @@ export function creaPilota(dati, seme = 0, gabbia = null) {
     per.Petto.getWorldQuaternion(qm);
     // ---- le mani sui comandi ----
     molla(S, 'dxX', rol * 0.06, 12, dt); molla(S, 'dxZ', clamp(bec * 0.05 + (S.g - 1) * 0.008, -0.06, 0.06), 12, dt); molla(S, 'sxZ', -(gas - 0.6) * 0.1, 5, dt);
+    // (18/12, Davide) mani ferme: la destra non segue lo stick, la sinistra non segue la manetta, nessun gesto: le mani restano
+    // dove le ha messe la posa seduta, qualunque cosa faccia l'aereo
+    if (maniFerme) { S.dxX = S.dxZ = S.sxZ = 0; S.vdxX = S.vdxZ = S.vsxZ = 0; gesti.Sx.ge = gesti.Dx.ge = null; }
     meta.Dx.copy(arti.Dx.mano); meta.Dx.x += S.dxX; meta.Dx.z += S.dxZ; meta.Dx.y -= Math.abs(S.dxX) * 0.2;
     meta.Sx.copy(arti.Sx.mano); meta.Sx.z += S.sxZ;
     giro.Dx.setFromEuler(eu.set(S.dxZ * 4, 0, -S.dxX * 5)); giro.Sx.identity();
     // i gesti, braccio per braccio. Un gesto interrotto (la regia ne chiede un altro, o nessuno, prima che finisca) non
     // sparisce di colpo: il suo braccio torna sui comandi in USCITA secondi dalla posa in cui era (15/12: nel primo
     // piano del pilota, a 8,75 s, «indica» lasciava il posto a «segnale» e la mano sinistra saltava di 44 cm in 1/30 s)
-    const ge = st.gesto && GESTI[st.gesto.nome], u = st.gesto ? st.gesto.u : 0, vale = ge && u >= 0 && u < ge.durata;
+    const ge = !maniFerme && st.gesto && GESTI[st.gesto.nome], u = st.gesto ? st.gesto.u : 0, vale = ge && u >= 0 && u < ge.durata;
     pref.Sx = pref.Dx = null; kp.Sx = kp.Dx = kg.Sx = kg.Dx = 0;
     for (const l of LATI) {
       const g = gesti[l];
@@ -657,7 +665,7 @@ export function siediPilota(clone, dati, squadra) {
     t += dt;
     if (!s || !s.q) { p.muovi(dt, { t }); if (toppa) toppa.segui(); return; }
     qA.set(s.q[1], s.q[2], s.q[3], s.q[0]);
-    p.muovi(dt, { t, rol: s.rol || 0, bec: s.wP || 0, g: s.dir ? g(dt, s.dir[0], s.dir[1], s.dir[2], s.vel || 100) : 1, gas: s.gas, gesto: s.pilota && s.pilota.gesto, parla: s.pilota && s.pilota.parla,
+    p.muovi(dt, { t, rol: s.rol || 0, bec: s.wP || 0, g: s.dir ? g(dt, s.dir[0], s.dir[1], s.dir[2], s.vel || 100) : 1, gas: s.gas, gesto: s.pilota && s.pilota.gesto, parla: s.pilota && s.pilota.parla, fermo: !!(s.pilota && s.pilota.fermo),
       guarda: ordine(s.pilota, s, s.pos[0], s.pos[1], s.pos[2], qA, s.squadra ?? squadra) });
     if (toppa) toppa.segui();
   };

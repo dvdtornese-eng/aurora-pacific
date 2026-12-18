@@ -45,6 +45,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `prova-hangar-browser.mjs` — Prova nel browser dell'hangar (regole 35): il foglio LOADOUT (armi, nastro, pilota) dall'hangar e dal briefing
 - `prova-hangar.mjs` — Prova dell'hangar (regole 35), senza browser:
 - `prova-inquadrature.mjs` — Aurora Pacific — il controllo delle inquadrature del trailer d'apertura (10/12, giro 5). Davide (analisi del t
+- `prova-inquadrature-trailer.mjs` — Vulcano — trailer: mani e dita dei piloti ferme (creaPilota con scheletro finto, controprova senza `fermo`) e spari (colpi per inquadratura, mira allo Zero, colpi a segno sul suo corpo, «cannoni» fuori dalla cabina, Zero nel quadro su 5 schermi, bossoli e traccianti nel disegno) (18/12, blocco 30 di prova-regressioni). `node strumenti/prova-inquadrature-trailer.mjs --verbose`. Foto del trailer: `foto-trailer-browser.mjs` (`LAMPO=1` forza il lampo di bocca, che dura 70 ms e al passo di 1/12 s non si vedrebbe)
 - `prova-insegui.mjs` — Aurora Pacific — prova della camera che insegue (10/12, src/insegui.js). Senza browser: un punto che va dritto
 - `prova-killcam-browser.mjs` — Prova nel browser della kill cam (16/12): abbattimento finto di uno Zero, foto della ripresa, tempo rallentato
 - `prova-lati-carriera.mjs` — Prova delle due carriere (americana e giapponese) sullo stesso profilo (regole 78): salvataggi vecchi, cambio 

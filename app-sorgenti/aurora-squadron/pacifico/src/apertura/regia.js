@@ -164,7 +164,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
       p: [0, 0, 0], F: [0, 0, -1], V: 0, banco: 0, presente: true,
       // la posa disegnata, con la vita (vedi vivi): posizione, muso, inclinazione
       pr: [0, 0, 0], Fr: [0, 0, -1], bancoR: 0, seme: seme(nome) + (d.id || 0) * 1.37,
-      ogg: { x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0, fx: 0, fy: 0, fz: -1, bancata: 0, vivo: 1, salute: 100, squadra: d.ruolo === 'zero' ? GIAPPONE : USA, id: d.id ?? 0, m: modelloAttore(d), ruolo: 0, vel: 0 },
+      ogg: { x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0, fx: 0, fy: 0, fz: -1, bancata: 0, vivo: 1, salute: 100, saluteMax: 100, squadra: d.ruolo === 'zero' ? GIAPPONE : USA, id: d.id ?? 0, m: modelloAttore(d), ruolo: 0, vel: 0 },
     };
     return a;
   }
@@ -544,16 +544,27 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
       if (tau > pr.fino) { processi.splice(i, 1); continue; }
       if (pr.tipo === 'spara') {
         const at = inq.eroe; if (!at) continue;
+        // (18/12) `verso: 'nome'`: si spara a quell'attore (con l'anticipo, come un pilota vero) invece che dritti davanti al muso;
+        // i colpi che arrivano a segno fanno il loro effetto sul bersaglio (colpoABersaglio)
+        const bers = pr.verso && inq.attori[pr.verso] && inq.attori[pr.verso].presente ? inq.attori[pr.verso] : null;
         pr.conta += dt / pr.ogni;
         while (pr.conta >= 1) {
           pr.conta -= 1;
-          const e = 0.004, fx = at.Fr[0] + (Math.random() - 0.5) * e, fy = at.Fr[1] + (Math.random() - 0.5) * e, fz = at.Fr[2] + (Math.random() - 0.5) * e;
+          scuoti(vista.cabina ? 0.12 : 0.07);   // (18/12) il rinculo: un tremito che continua per tutta la raffica (si smorza da solo)
+          const e = bers ? 0.0035 : 0.004;
+          let fx = at.Fr[0], fy = at.Fr[1], fz = at.Fr[2], tf = 0;
           const lato = colpiVivi.length % 2 ? 1 : -1;
-          // dalle ali (la scena li sposta alle bocche vere): mezzo metro a destra o a sinistra della linea del muso
+          // dalle ali (la scena li sposta alle bocche vere): tre metri a destra o a sinistra della linea del muso
           vF.set(at.Fr[0], at.Fr[1], at.Fr[2]); vR.crossVectors(vF, SU).normalize();
-          const c = { x: at.pr[0] + vR.x * 3 * lato, y: at.pr[1], z: at.pr[2] + vR.z * 3 * lato, vx: fx * VEL_COLPO + at.Fr[0] * at.V, vy: fy * VEL_COLPO + at.Fr[1] * at.V, vz: fz * VEL_COLPO + at.Fr[2] * at.V,
+          const ox = at.pr[0] + vR.x * 3 * lato, oy = at.pr[1], oz = at.pr[2] + vR.z * 3 * lato;
+          // mirato: i cannoni sono tarati a convergere sul bersaglio (come le ali di un Corsair vero), le due bocche mirano allo stesso punto
+          if (bers) { tf = miraA(at, bers, vM, ox, oy, oz); fx = vM.x; fy = vM.y; fz = vM.z; }
+          fx += (Math.random() - 0.5) * e; fy += (Math.random() - 0.5) * e; fz += (Math.random() - 0.5) * e;
+          const c = { x: ox, y: oy, z: oz, vx: fx * VEL_COLPO + at.Fr[0] * at.V, vy: fy * VEL_COLPO + at.Fr[1] * at.V, vz: fz * VEL_COLPO + at.Fr[2] * at.V,
             nato: t, fine: 0, danno: 0 };
-          c.tocca = contro(c.x, c.y, c.z, c.vx, c.vy, c.vz);
+          // a segno tre colpi su quattro; gli altri passano a pochi metri dal bersaglio (le scie ci vanno accanto)
+          if (bers) { c.bersaglio = bers; c.tPresa = tf; c.colpisce = Math.random() < 0.75; }
+          c.tocca = bers ? null : contro(c.x, c.y, c.z, c.vx, c.vy, c.vz);
           colpiVivi.push(c);
           scena.sparo();
         }
@@ -692,6 +703,26 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
   }
 
   // ---- i colpi del proprio aereo: si muovono qui (scena.js li disegna dalle bocche, come in volo) ----
+  // (18/12) la direzione (versore, in `out`) con cui un colpo di `da` raggiunge `a` che si muove: la velocità del colpo nel mondo è
+  // quella di uscita più quella dell'aereo di chi spara; torna dopo quanti secondi arriva
+  const vM = new THREE.Vector3(), vB = new THREE.Vector3();
+  function miraA(da, a, out, ox = da.pr[0], oy = da.pr[1], oz = da.pr[2]) {
+    const dx = a.pr[0] - ox, dy = a.pr[1] - oy, dz = a.pr[2] - oz, d = Math.hypot(dx, dy, dz) || 1;
+    let tf = d / VEL_COLPO;
+    for (let k = 0; k < 3; k++) {
+      out.set(dx / tf + a.Fr[0] * a.V - da.Fr[0] * da.V, dy / tf + a.Fr[1] * a.V - da.Fr[1] * da.V, dz / tf + a.Fr[2] * a.V - da.Fr[2] * da.V);
+      const l = out.length() || 1; out.divideScalar(l); tf = d / Math.max(300, l);
+    }
+    return tf;
+  }
+  // un colpo arrivato: un effetto ogni tre (gli altri sono già nella raffica) su un punto del corpo: lungo l'ala o la fusoliera
+  let nArrivati = 0;
+  function colpoABersaglio(b) {
+    if (++nArrivati % 3) return;
+    vF.set(b.Fr[0], b.Fr[1], b.Fr[2]); vR.crossVectors(vF, SU).normalize();
+    const l = (Math.random() - 0.5) * 2 * (Math.random() < 0.5 ? 4 : 0.8), a = (Math.random() - 0.5) * 5, h = (Math.random() - 0.35) * 1.2;
+    scena.lampi([{ tipo: 'colpoAereo', x: b.pr[0] + vR.x * l + vF.x * a, y: b.pr[1] + h + vF.y * a, z: b.pr[2] + vR.z * l + vF.z * a }]);
+  }
   let urti = 0;
   function colpi() {
     set.colpi.length = 0; urti = 0;
@@ -699,6 +730,7 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     for (let i = colpiVivi.length - 1; i >= 0; i--) {
       const c = colpiVivi[i], eta = t - c.nato;
       if (eta > vita || eta < 0) { colpiVivi.splice(i, 1); continue; }
+      if (c.bersaglio && c.colpisce && eta >= c.tPresa) { colpoABersaglio(c.bersaglio); colpiVivi.splice(i, 1); continue; }
       // arrivato al suolo o al mare: la polvere o lo spruzzo, e il colpo finisce lì
       if (c.tocca && eta >= c.tocca.t) {
         if (urti++ < 5) scena.lampi([{ tipo: 'impatto', x: c.tocca.x, y: c.tocca.y, z: c.tocca.z, mare: c.tocca.mare }]);
@@ -786,7 +818,10 @@ export function creaRegia({ scena, suoni, fonica = null, copione, segnale = () =
     set.pilota = null;
     for (const at of inq.lista) {
       const o = at.d.pilota ? at.d.pilota(tau, A) : null;
-      at.ogg.pilota = !o ? null : { ...(Array.isArray(o.guarda) ? { verso: o.guarda } : o.guarda ? { guarda: inq.attori[o.guarda].ogg } : {}), gesto: o.gesto ? { nome: o.gesto[0], u: o.gesto[1] } : null, parla: !!o.parla };
+      // (18/12, Davide: «il pilota non muove le mani o le dita») nel trailer (copione.maniFerme) ogni pilota ha mani e dita ferme,
+      // anche chi non riceve ordini: `fermo` lo legge pilota-vivo.js (nessuno stick, nessuna manetta, nessun gesto)
+      const fermo = !!copione.maniFerme;
+      at.ogg.pilota = !o && !fermo ? null : { ...(!o ? {} : Array.isArray(o.guarda) ? { verso: o.guarda } : o.guarda ? { guarda: inq.attori[o.guarda].ogg } : {}), gesto: o && o.gesto && !fermo ? { nome: o.gesto[0], u: o.gesto[1] } : null, parla: !!(o && o.parla), fermo };
       if (at === inq.eroe) set.pilota = at.ogg.pilota;
     }
     // negli elenchi della battaglia solo chi è presente (chi esce di scena sparisce, chi rientra torna: vedi presenza)
