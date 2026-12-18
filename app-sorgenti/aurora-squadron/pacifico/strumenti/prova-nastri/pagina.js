@@ -208,7 +208,7 @@ const SCENE = {
 
 let passo = null;
 window.prova = {
-  pronta: true, _eff: eff, _T: THREE, _cam: camera,
+  pronta: true, _eff: eff, _T: THREE, _cam: camera, _scena: scena,
   scena(nome) { passo = SCENE[nome](0); tempo = 0; },
   // avanza di n passi da 1/60 s senza disegnare
   avanza(n) {
