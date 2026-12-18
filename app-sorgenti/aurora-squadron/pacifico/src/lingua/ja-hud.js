@@ -95,7 +95,7 @@ export default {
   // ---- messaggi a schermo (main.js) ----
   'MUSIC ON': '音楽 オン',
   'MUSIC OFF': '音楽 オフ',
-  'MOUSE CAPTURE BLOCKED · FLY WITH KEYBOARD OR GAMEPAD': 'マウス操作不可 · キーボードかゲームパッドで飛行',
+  'MOUSE LOCK UNAVAILABLE · AIM WITH THE POINTER · KEYBOARD WORKS TOO': 'マウス操作不可 · ポインターで操縦 · キーボードも使えます',
   'SHARE → ADD TO HOME SCREEN': '共有 → ホーム画面に追加',
 
   // ---- righe della missione (sim/missioni.js, righeMissione) ----
