@@ -20,7 +20,7 @@ export default {
   sagoma: { giro: 0 },
   cabina: new URL('../grafica/cabine/g3m.webp', import.meta.url).href,
   occhi: [0, 1.55, -5.35],   // il pilota sotto la serra di vetro, davanti alla torretta dorsale
-  attacchi: { dorso: [0.45, 2.7, 2.5], ala: [-6.4, 0.5, -2.0], muso: [0, 1.5, -8.9], coda: [0, 4.2, 13.0] },   // [DA VERIFICARE] le camere (si provano con ?debug)
+  attacchi: { dorso: [0.45, 2.7, 2.5], ala: [-6.4, 1.3, -2.0], muso: [0, 2.2, -6.2], coda: [0, 4.2, 13.0] },   // (18/12) ala 0,8 m sopra il dorso dell'ala (prima sul dorso: la camera tagliava l'ala), muso sopra la serra perché si veda il lungo muso; controllo: strumenti/controlla-visuali.mjs [DA VERIFICARE a occhio]
   // la mitragliatrice da 7,7 mm del muso (il cannone da 20 mm sta in coda): le canne sono nella punta del vetro, vicino all'asse
   bocche: [[0.10, 0.5, -10.3], [-0.10, 0.5, -10.3]],
   // due eliche a tre pale, una per gondola, in versi opposti (Mitsubishi Kasei, radiale a 14 cilindri; il piano sta davanti al labbro della cappottatura)

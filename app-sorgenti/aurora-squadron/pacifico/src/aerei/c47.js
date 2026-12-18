@@ -21,7 +21,7 @@ export default {
   sagoma: { giro: 0 },
   cabina: new URL('../grafica/cabine/c47.webp', import.meta.url).href,
   occhi: [0, 2.3, -7.7],   // il pilota sotto il vetro, dietro il parabrezza del muso (y sul riferimento del gioco: l'asse delle eliche sta 1,66 m sopra il fondo del file)
-  attacchi: { dorso: [0.45, 3.6, 0.0], ala: [-6.5, 1.0, -0.5], muso: [0, 1.5, -9.4], coda: [0, 5.2, 12.4] },   // [DA VERIFICARE] le camere (si provano con ?debug)
+  attacchi: { dorso: [0.45, 3.6, 0.0], ala: [-6.5, 1.0, -0.5], muso: [0, 3.2, -6.8], coda: [0, 5.2, 12.4] },   // (18/12) muso sopra il parabrezza, dietro la punta (prima dentro la punta: non si vedeva niente dell'aereo); controllo: strumenti/controlla-visuali.mjs [DA VERIFICARE a occhio]
   // la mitragliatrice simbolica: due canne appena sopra il muso
   bocche: [[0.12, 0.95, -9.9], [-0.12, 0.95, -9.9]],
   // due eliche a tre pale (Hamilton Standard), una per gondola, in versi opposti; il piano sta davanti al labbro della cappottatura

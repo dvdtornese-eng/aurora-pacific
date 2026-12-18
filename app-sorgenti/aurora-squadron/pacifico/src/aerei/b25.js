@@ -16,10 +16,10 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs): due principali sotto le gondole, ruotino davanti
   carrello: new URL('../modelli/carrello-b25.glb', import.meta.url).href,
   sagoma: { giro: 0 },
-  // la cabina COCKPIT è nostra, fotografata in Blender (strumenti/cabine/cabina.py b25: volante a corna, pannello dei due R-2600); lo schema degli strumenti è plausibile [DA VERIFICARE con una fonte]
+  // cabina propria del B-25 (strumenti/cabine/cabina.py, b25(): volante a corna, posto di sinistra, vetri del muso, vano dei piedi in vista, 18/12); manca il secondo pilota [DA VERIFICARE con i disegni veri]
   cabina: new URL('../grafica/cabine/b25.webp', import.meta.url).href,
   occhi: [0, 0.98, -4.95],   // il pilota nel tettuccio di vetro, davanti alle gondole
-  attacchi: { dorso: [0.45, 2.9, 1.5], ala: [-5.5, 0.6, -0.8], muso: [0, 1.6, -6.0], coda: [0, 4.4, 13.5] },   // [DA VERIFICARE] le camere (si provano con ?debug)
+  attacchi: { dorso: [0.45, 2.9, 1.5], ala: [-5.5, 1.3, -0.8], muso: [0, 1.35, -5.4], coda: [0, 4.4, 13.5] },   // (18/12) ala 0,65 m sopra il dorso dell'ala (prima 0,6: DENTRO l'ala), muso più indietro perché si veda la punta; controllo: strumenti/controlla-visuali.mjs [DA VERIFICARE a occhio]
   // otto .50 nel muso (B-25H/J): le canne sono nella punta, vicino all'asse
   bocche: [[0.2, 0.0, -8.3], [0.32, -0.06, -8.28]],
   // due eliche a tre pale (Hamilton Standard), una per gondola, che girano in versi opposti. Il piano sta appena davanti al labbro della cappottatura

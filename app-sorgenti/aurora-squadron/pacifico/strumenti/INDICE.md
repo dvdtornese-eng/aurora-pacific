@@ -164,6 +164,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `controlla-glb-dist.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli CHE ARRIVANO ONLINE (dist/), dopo vite build: identici al sorgente, senza decoder mancanti, solo lo «spegnitore» come sw.js (18/12).
 - `controlla-origine-modelli.mjs` — Aurora Squadron: Pacific 1942 — fissa DA DOVE viene ogni .glb (Meshy di Davide, terzi, misto, nostro) con impronta sha256 in `origine-modelli.json`: un modello cambiato o costruito a codice al posto di uno di Meshy ferma la build (18/12).
 - `controlla-modelli.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli veri (src/modelli, elencati in FLOTTA di grafica/flotta.js
+- `controlla-visuali.mjs` — Aurora Squadron: Pacific 1942 — controlla le visuali degli aerei del giocatore (18/12, nella build): cabina propria per aereo (non una copia) e vano dei piedi in vista, camere dorso/ala/muso/coda fuori dal corpo (raggi sul .glb)
 
 ## crea (4)
 

@@ -59,7 +59,7 @@
     "src/grafica/{carrello,carrelli,rullaggio,ponte,lso,portaerei-eroe}.js",
     "AGGIUNGERE-UN-AEREO.md",
     "strumenti/prova-{atterraggio,portaerei,aggancio,traiettorie,scuola,aerei-dietro}*",
-    "strumenti/{aereo-nuovo,controlla-aerei,registra-appontaggio-trailer,prepara-carrello,prepara-portaerei,carrello-*}.mjs"
+    "strumenti/{aereo-nuovo,controlla-aerei,controlla-visuali,registra-appontaggio-trailer,prepara-carrello,prepara-portaerei,carrello-*}.mjs"
    ]
   ],
   [
