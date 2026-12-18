@@ -59,7 +59,7 @@ async function apri(W, H, tocco, modalita = 'dogfight', hangar = null) {
     localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // niente invito alla scuola
   }, [vera, REG, hangar && JSON.stringify(hangar)]);
   const p = await ctx.newPage();
-  p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
+  p.on('pageerror', e => { console.error('[pageerror]', e.message, (e.stack || '').split('\n').slice(0, 4).join(' | ')); errori++; });
   p.on('console', m => { if (m.type() === 'error') console.error('[console.error]', m.text().slice(0, 160)); });
   await p.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?intro=0&q=bassa&modalita=${modalita}`);
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });

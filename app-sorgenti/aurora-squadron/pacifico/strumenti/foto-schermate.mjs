@@ -68,12 +68,19 @@ for (const [nome, W, H, tocco] of FORMATI) {
   console.log('---', nome);
   // il caricamento: la pagina si apre col trailer e si fotografa mentre carica
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
+  if (process.env.SENZA_CARICA) { await ctx.close(); } else {
   const c = await ctx.newPage();
   await c.goto(`http://127.0.0.1:${port}/apps/aurora-squadron/pacifico/?q=bassa`);
   await c.waitForTimeout(1800); await foto(c, nome, '1-caricamento');
   await c.waitForTimeout(2500); await foto(c, nome, '2-trailer');
-  await ctx.close();
+  await ctx.close(); }
   const p = await apri(W, H, tocco);
+  await p.evaluate(() => window.__volo.menu.apri('pilota')); await p.waitForTimeout(900);
+  await foto(p, nome, '5-libretto');
+  await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(300);
+  await p.evaluate(() => window.__volo.menu.apri('scuola')); await p.waitForTimeout(900);
+  await foto(p, nome, '6-scuola');
+  await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(300);
   await p.evaluate(() => window.__volo.menu.apri('sopravvivenza')); await p.waitForTimeout(900);
   await foto(p, nome, '3-survival');
   await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(300);

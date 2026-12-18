@@ -251,7 +251,8 @@ export function creaRadio(el, suoni, segnala = () => {}) {
     if (tempo - (ultimo[tipo] ?? -1e9) < (PAUSA[tipo] ?? 0)) return;
     ultimo[tipo] = tempo;
     giro[tipo] = ((giro[tipo] ?? Math.floor(Math.random() * l.length)) + 1) % l.length;   // a turno, partendo a caso
-    let [chi, cosa, nemico] = l[giro[tipo]];
+    if (!Array.isArray(l[giro[tipo]])) { console.error('radio: frase mancante', tipo, giro[tipo], l.length); giro[tipo] = 0; }
+    let [chi, cosa, nemico] = l[giro[tipo]] || [];
     const pri = PRIORITA[tipo] ?? 1;
     if (giap) { chi = veste(chi); cosa = veste(cosa); }
     cosa = tradotto(cosa);   // (16/12) prima del cognome dei gregari: «Red Two» è nella frase italiana come in quella inglese

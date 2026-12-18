@@ -1104,5 +1104,24 @@ try {
   ok('cabine 2D: nessuna scheda aerea dice «SEGNAPOSTO» per la cabina (ognuna ha la sua)', segnaposto.length === 0, segnaposto.join(' '));
 } catch (e) { ok('blocco 41: cabine 2D' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 42. LIBRETTO E SCUOLA IN STILE ANNI '40 + RADIO CHE NON SI FERMA (16/12, rientra 18/12, voce C3): il libretto del pilota (tessera di carta, numeri a stencil, gradi come un ruolino
+//     coi timbri) e la scheda della scuola (testo a macchina da scrivere, ali d'ambra) vestono il carattere della carta di stile-40.css. Le regole devono colpire classi che il menu
+//     disegna davvero (una regola su una classe che non esiste è codice morto: era il caso dei biglietti delle lezioni, tolti), e le variabili che usano devono esistere. La radio,
+//     se un elenco di frasi ha un buco, non deve fermare il gioco con un TypeError (il giro a turno pesca a caso): ogni voce di FRASI è una terna [chi, cosa, nemico?] e il pescaggio ha la sua guardia.
+try {
+  const css = leggi('src/stile-40.css'), menu = leggi('src/menu.js'), rad = leggi('src/radio.js');
+  const classi = ['p-testa', 'p-numeri', 'gradi', 'grado-ins', 'corpo-foglio', 'scuola-testo', 'scuola-ali'];
+  const senza = classi.filter(c => !new RegExp('(^|[\\s,>}])\\.' + c + '[\\s{.,>:[]', 'm').test(css) || !(menu.includes(c) || leggi('index.html').includes(c)));
+  ok('anni \'40: il libretto e la scuola hanno le loro regole in stile-40.css e le classi esistono nel menu (nessuna regola morta)', senza.length === 0, senza.join(' '));
+  const usate = [...new Set([...css.slice(css.indexOf('(16/12) il libretto del pilota')).matchAll(/var\(--([a-z-]+)/g)].map(m => m[1]))];
+  const dichiarate = usate.filter(v => !new RegExp('--' + v + '\\s*:').test(css) && !new RegExp('--' + v + '\\s*:').test(leggi('src/stile.css')));
+  ok('anni \'40: le variabili usate dal libretto e dalla scuola (--titolo, --carta, --foglio, --scrosta, --ambra...) sono dichiarate', dichiarate.length === 0, dichiarate.join(' '));
+  const i = rad.indexOf('const FRASI = '), j = rad.indexOf('const PRIORITA'), blk = rad.slice(i + 14, j), F = new Function('return ' + blk.slice(0, blk.lastIndexOf('};') + 1))();
+  const male = [];
+  for (const [k, l] of Object.entries(F)) { if (!Array.isArray(l) || !l.length) { male.push(k); continue; } l.forEach((x, n) => { if (!Array.isArray(x) || typeof x[0] !== 'string' || typeof x[1] !== 'string') male.push(`${k}[${n}]`); }); }
+  ok('radio: ogni voce di FRASI è un elenco non vuoto di terne [chi, cosa, nemico?] (nessun buco che fermi il gioco)', male.length === 0, male.slice(0, 4).join(' '));
+  ok('radio: se una frase manca il pescaggio lo dice in console e riparte dalla prima (niente TypeError nel volo)', /!Array\.isArray\(l\[giro\[tipo\]\]\)/.test(rad) && /let \[chi, cosa, nemico\] = l\[giro\[tipo\]\] \|\| \[\]/.test(rad));
+} catch (e) { ok('blocco 42: libretto e scuola anni \'40, radio' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

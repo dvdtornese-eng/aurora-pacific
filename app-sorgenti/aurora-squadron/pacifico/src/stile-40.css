@@ -449,3 +449,25 @@ body.carta-grande #consiglio{visibility:hidden}   /* non opacity: l'animazione d
 .d-comandante{display:flex;align-items:center;gap:12px;margin:10px 0;padding:8px 10px;border-left:3px solid #8fd19e;background:rgba(0,0,0,.3)}
 .cmd-ritratto{flex:0 0 76px;width:76px;height:auto;border-radius:6px;background:#1a2430}
 .cmd-testo{margin:0;min-height:3.2em;font:500 12px/1.55 var(--carta);letter-spacing:.03em;color:#e4eddc;text-align:left}
+
+/* ---- (16/12) il libretto del pilota: tessera di carta in cima, numeri a stencil, i gradi come un ruolino coi timbri ---- */
+.p-testa{padding:10px 12px;background:var(--foglio);border:2px solid #0a1013;border-radius:3px;box-shadow:0 0 0 1px rgba(233,230,211,.5),0 6px 14px rgba(0,0,0,.45)}
+.p-testa b{font-family:var(--titolo);color:var(--inchiostro);letter-spacing:.14em;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.p-testa small{color:#34444d}
+.p-testa .avanza{background:rgba(20,34,43,.28);border-radius:0}
+.p-testa .avanza i{background:linear-gradient(90deg,#1d4f6e,#3f89b0)}
+.grado-ins.grande{background:#14222b;border:2px solid #0a1013;border-radius:3px}
+.p-numeri>div{border-radius:2px;background:rgba(0,0,0,.34);border:1px solid rgba(233,230,211,.14)}
+.p-numeri dt{font-family:var(--titolo);letter-spacing:.14em}
+.p-numeri dd{font-family:var(--titolo)}
+.gradi li{border-radius:2px;background:rgba(0,0,0,.3);border:1px solid rgba(233,230,211,.1)}
+.gradi b{font-family:var(--titolo);letter-spacing:.12em}
+.gradi li>i{font-family:var(--titolo);padding:.25em .5em .15em;border:2px double currentColor;border-radius:2px;transform:rotate(-3deg);-webkit-mask:var(--scrosta);mask:var(--scrosta)}
+.gradi .attuale{border-color:var(--ambra);background:rgba(255,181,61,.09)}
+.gradi .attuale>i{color:var(--ambra)}
+.gradi .fatto>i{color:#8fd19e}
+.corpo-foglio em{font-family:var(--titolo);border-radius:2px}
+
+/* ---- la scuola di volo: il testo a macchina da scrivere e le ali d'ambra (la scheda ha una lezione sola: niente elenco di biglietti) ---- */
+.scuola-testo{font-family:var(--carta);color:#e7e2cc}
+.scuola-ali{width:54px;height:54px;background:var(--ambra);filter:drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(255,190,70,.3))}

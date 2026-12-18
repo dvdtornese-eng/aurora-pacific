@@ -25,7 +25,7 @@ Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia fer
 | 6 | CG | Cinegiornale di fine operazione, comandante che parla nel debriefing | CG-1/2/3 su main (bc71b82, grafica); comparse (marinai, meccanici) in attesa dei .glb Meshy; filtri foto fatti | medio | no |
 | 7 | SV | SURVIVAL: ondate a tema, boss, potenziamenti, classifica, sfida del giorno, modificatori | pronta (regole 122): ondate a tema, boss (bombardiere capo, poi corazzata con contraerea pesante), potenziamenti a scelta 1/2/3, ricognitore bonus, modificatori NIGHT e GUNS ONLY, sfida del giorno, classifica con nome e aereo, fine con statistiche e condivisione. In attesa: modificatore STORM (celle di temporale: col meteo, PO), musica a strati asso/boss (`suoni.stratoMusica`: con l'audio), prova al vento (abcde98: con PO), tipo sulla freccia (`tipoV`: con IN) | medio | no |
 | 8 | IN | Indicatori: freccia di bordo con tipo e distanza | pronta (18/12): tipo (ZERO, BOMBER, GROUND, TRUCK, FLAK, BASE, BATTLESHIP, SCOUT) davanti alla distanza su una riga, tradotto in sei lingue; più grande sul telefono; il triangolo non esce più dallo schermo (difetto già presente a 14 px dal bordo, iPhone in piedi); prova-freccia-browser.mjs + blocco 40. Il tipo «BATTLESHIP/SCOUT» serve alla SOPRAVVIVENZA | basso | no |
-| 9 | C3 | Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia | da fare | medio | no |
+| 9 | C3 | Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia | pronta (18/12): libretto del pilota (tessera di carta, numeri a stencil, gradi coi timbri) e scheda della scuola vestiti come la carta di stile-40; radio che non si ferma se manca una frase; blocco 41. Non portati: i biglietti delle lezioni (la scheda ha una lezione sola) e i suoni dell'interfaccia (audio: Eco) | medio | no |
 | 10 | IA | Nemici più furbi: veterani, novellini, forbici e split-S, contraerea, navi sotto attacco, scorte, tenaglia, bombardieri | da fare | medio-alto | no |
 | 11 | PO | Portaerei: vento e controvento, mare mosso, traffico, catapulta con conto alla rovescia, wave off, ripresa del lancio, ponte giapponese | da fare | medio-alto | no |
 | 11b | FG | Filmati dalla parte giapponese: carta ruotata che parte dall'Akagi, decollo e atterraggio sul ponte giapponese, finale (restavano fuori da LA perché poggiano sul ponte giapponese di PO e sul copione per aereo) | da fare dopo PO | medio | no |
@@ -145,7 +145,7 @@ Stato: **RIPORTATA (18/12)** · 1 commit · la parte dei contatori in verticale 
 - `d7057b3` 16/12 14:57 — Pacifico: freccia di bordo con tipo e distanza (più grande sul telefono, scritte dentro lo scher
 
 ### C3 — Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia
-Stato: **DA RIPORTARE** · 1 commit · 5% presente
+Stato: **RIPORTATA (18/12)**, salvo i suoni dell'interfaccia (audio) · 1 commit
 - `2a2b55d` 16/12 14:36 — Pacifico: libretto e scuola di volo in stile anni '40; radio: protezione se manca una frase
 
 ### IA — Nemici più furbi: veterani, novellini, forbici e split-S, contraerea, navi sotto attacco, scorte, tenaglia, bombardieri
