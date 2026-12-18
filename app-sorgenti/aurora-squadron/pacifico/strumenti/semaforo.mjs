@@ -1,6 +1,5 @@
 // Il semaforo (18/12): regola il flusso di lavoro verso main. Un solo agente alla volta pubblica, e nessuna pubblicazione
 // passa senza le regole di Davide. Vedi .claude/agents/semaforo.md e SEMAFORO.json.
-//   node strumenti/semaforo.mjs ultimo --da SHA --a CIMA     esce 0 se tra i due cambia solo il lucchetto (il deploy procede)
 //   node strumenti/semaforo.mjs chi                        il tuo nome unico: va nel commit come riga «Semaforo: <nome>»
 //   node strumenti/semaforo.mjs stato                       luce (SEMAFORO.json) e lucchetto (chi lo tiene)
 //   node strumenti/semaforo.mjs prendi [--chi N] [--attendi S] [--scopo T]   prende il lucchetto (S secondi di attesa al massimo)
@@ -81,14 +80,6 @@ function trattoSoloLucchetto(da, a) {
   return soloLucchetto((prova(['diff', '--name-only', da, a]) || '').split('\n').filter(Boolean));
 }
 
-// «Questo commit è ancora l'ultimo?» (workflow, prima del caricamento FTP): sì se main non si è mosso, o si è mosso SOLO per il lucchetto
-// (quei commit non fanno partire nessuna pubblicazione: se contassero come «più nuovi» non andrebbe online niente).
-function ultimo(da, a, cwd) {
-  if (!da || !a || da === a) return true;
-  const mod = (prova(['diff', '--name-only', da, a], { cwd }) ?? null);
-  return mod !== null && (mod.split('\n').filter(Boolean).length === 0 || soloLucchetto(mod.split('\n').filter(Boolean)));
-}
-
 // ---- la luce ----
 function luce() {
   const c = conf();
@@ -161,20 +152,11 @@ function provaMe() {
   t('commit senza nessun lucchetto → rosso', giudica('Nota', 'Semaforo: A#1', [`${R}/CLAUDE.md`], '').length === 1);
   t('prendere/rilasciare il lucchetto non chiede il lucchetto', giudica('Semaforo: lucchetto', '', [FLOCK_REL], '').length === 0);
   t('due thread nello stesso posto hanno nomi diversi (nome unico, non Claude@vm)', /randomBytes/.test(fs.readFileSync(import.meta.filename, 'utf8')) && !/@vm|HOSTNAME/.test(chiSono.toString()));
-  { // il passo «ultimo main» del workflow: uno spostamento di main dovuto solo al lucchetto NON deve fermare il caricamento (bug 18/12 08:45)
+  { // (18/12) un deploy non deve MAI saltare perché main è avanti: con run da 10 minuti non andava online niente. Ordine garantito dalla coda.
     const w = fs.readFileSync(path.join(REPO, '.github/workflows/pubblica.yml'), 'utf8');
-    t('workflow: «ultimo main» usa semaforo.mjs ultimo (il lucchetto non ferma il deploy)', /semaforo\.mjs ultimo --da "\$GITHUB_SHA"/.test(w) && !/\[ "\$CIMA" != "\$GITHUB_SHA" \]/.test(w));
+    t('workflow: nessun salto «c\'è un commit più nuovo» (il deploy parte sempre)', !/FETCH_HEAD|più nuovo|semaforo\.mjs ultimo/.test(w.replace(/#.*$/gm, '')));
+    t('workflow: i deploy fanno la coda e non si interrompono (cancel-in-progress false)', /group: pubblica-gioco\s+cancel-in-progress: false/.test(w));
     t('workflow: la prova su WebKit blocca la pubblicazione (niente continue-on-error)', !/continue-on-error/.test(w) && /prova-dispositivi-browser\.mjs/.test(w));
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sem-')), gg = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
-    try {
-      gg('init', '-q', '-b', 'main'); fs.mkdirSync(path.join(dir, R), { recursive: true });
-      fs.writeFileSync(path.join(dir, 'a.txt'), '1'); gg('add', '-A'); gg('commit', '-qm', 'uno'); const c1 = gg('rev-parse', 'HEAD');
-      fs.writeFileSync(path.join(dir, FLOCK_REL), '{}'); gg('add', '-A'); gg('commit', '-qm', 'lucchetto'); const c2 = gg('rev-parse', 'HEAD');
-      fs.writeFileSync(path.join(dir, 'a.txt'), '2'); gg('add', '-A'); gg('commit', '-qm', 'due'); const c3 = gg('rev-parse', 'HEAD');
-      const u = (a, b) => ultimo(a, b, dir);
-      t('main mosso solo dal lucchetto → il deploy procede', u(c1, c2));
-      t('main mosso da altro → il deploy cede il posto', !u(c1, c3));
-    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   }
   const hook = fs.readFileSync(path.join(REPO, '.githooks/pre-push'), 'utf8');
   t('l\'hook lascia passare il push del solo lucchetto prima di chiederlo', /solo-lucchetto[^\n]*continue/.test(hook) && hook.indexOf('solo-lucchetto') < hook.indexOf('tieni'));
@@ -185,7 +167,6 @@ const cmd = process.argv[2];
 if (import.meta.filename === process.argv[1]) {
   if (cmd === '--prova') process.exit(provaMe() ? 1 : 0);
   else if (cmd === 'stato') { luce(); const l = lettura(); console.log(l ? `lucchetto: ${l.chi} (${l.scopo || '-'}) da ${Math.round((Date.now() - l.t) / 60000)} min${scaduto(l) ? ' [SCADUTO]' : ''}` : 'lucchetto: libero'); }
-  else if (cmd === 'ultimo') { const u = ultimo(arg('--da'), arg('--a')); console.log(u ? 'ok  questo commit è ancora l\'ultimo (o main si è mosso solo per il lucchetto)' : 'NO  su main c\'è un commit più nuovo con altre modifiche'); process.exit(u ? 0 : 1); }
   else if (cmd === 'chi') console.log(chiSono());
   else if (cmd === 'prendi') process.exit(await prendi());
   else if (cmd === 'tieni') { const l = lettura(); const mio = l && l.chi === chiSono() && !scaduto(l); console.log(mio ? 'ok  il lucchetto è tuo' : 'NO  non hai il lucchetto: `semaforo.mjs prendi`'); process.exit(mio ? 0 : 1); }

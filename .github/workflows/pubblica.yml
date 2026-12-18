@@ -40,18 +40,14 @@ jobs:
         run: |
           npx playwright install --with-deps webkit chromium
           node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi-browser.mjs
-      - name: Controlla che i Secrets FTP ci siano e che questo sia ancora l'ultimo main
+      - name: Controlla che i Secrets FTP ci siano
         id: controllo
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        # Nessun «salta se c'è un commit più nuovo» (18/12): con run da ~10 minuti e un push ogni pochi minuti saltava sempre e non andava
+        # online niente. I deploy fanno la coda in ordine (concurrency con cancel-in-progress false): l'ultimo a finire è sempre il più nuovo.
         run: |
-          git fetch -q origin main
-          CIMA=$(git rev-parse FETCH_HEAD)
-          # su main può esserci solo un commit del lucchetto (non fa partire nessun deploy): in quel caso si carica lo stesso
-          if [ "$GITHUB_REF" = "refs/heads/main" ] && ! node app-sorgenti/aurora-squadron/pacifico/strumenti/semaforo.mjs ultimo --da "$GITHUB_SHA" --a "$CIMA"; then
-            echo "pronto=no" >> "$GITHUB_OUTPUT"
-            echo "::notice::Semaforo: su main c'è già un commit più nuovo ($CIMA): pubblicherà quello."
-          elif [ -z "$FTP_SERVER" ]; then
+          if [ -z "$FTP_SERVER" ]; then
             echo "pronto=no" >> "$GITHUB_OUTPUT"
             echo "::warning::Secrets FTP non configurati: compilo ma non pubblico."
           else
