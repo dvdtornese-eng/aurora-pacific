@@ -36,6 +36,7 @@ import { decodifica } from '../suoni.js';
 import { creaPeso } from './peso.js';
 import { creaTerra } from './terra.js';
 import { creaPonte } from './ponte.js';
+import { anelloContinuo } from './anello-continuo.js';
 import { TASTO } from '../sim/volo.js';
 import { quotaSuolo, PORTAEREI } from '../sim/mondo.js';
 
@@ -225,8 +226,21 @@ export function creaAudioGioco(suoni) {
   // un anello che gira sempre, a volume zero finché non serve: sorgente → filtro → volume → pan → uscita
   // alto: se > 0 un passa-alto (Hz) davanti a tutto
   // spazio: true = un PannerNode 3D (HRTF in cuffia: davanti, dietro, sopra, sotto; equalpower sul telefono, che costa meno)
+  const cicli = new Map();
+  function cicloContinuo(b, a, z) {
+    const chiave = `${a}-${z}`; let mappa = cicli.get(b); if (!mappa) cicli.set(b, mappa = new Map());
+    let r = mappa.get(chiave);
+    if (!r) {
+      const sr = b.sampleRate, canali = [];
+      for (let c = 0; c < b.numberOfChannels; c++) canali.push(anelloContinuo(b.getChannelData(c), sr, a, z));
+      r = ctx.createBuffer(canali.length, canali[0].length, sr); canali.forEach((d, c) => r.copyToChannel(d, c));
+      mappa.set(chiave, r);
+    }
+    return r;
+  }
   function anello(b, [a, z], uscita, alto = 0, spazio = false) {
-    const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = a; src.loopEnd = z;
+    // (18/12) anello senza giunzione (anello-continuo.js): il pezzo [a, z] si prepara una volta con la dissolvenza incrociata e gira intero
+    const src = ctx.createBufferSource(); src.buffer = cicloContinuo(b, a, z); src.loop = true;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; lp.Q.value = 0.5;
     const g = ctx.createGain(); g.gain.value = 0;
     if (alto) { const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = alto; hp.Q.value = 0.6; src.connect(hp); hp.connect(lp); } else src.connect(lp);
@@ -237,7 +251,7 @@ export function creaAudioGioco(suoni) {
       pn = ctx.createPanner(); pn.panningModel = TELEFONO ? 'equalpower' : 'HRTF'; pn.distanceModel = 'inverse'; pn.rolloffFactor = 0;
       g.connect(pn); pn.connect(uscita);
     } else if (ctx.createStereoPanner) { pn = ctx.createStereoPanner(); g.connect(pn); pn.connect(uscita); } else g.connect(uscita);
-    src.start(0, a + Math.random() * (z - a));
+    src.start(0, Math.random() * src.buffer.duration);
     return { src, lp, g, pn, spazio: spazio && !!ctx.createPanner };
   }
   const porta = (param, v, tau = 0.08) => param.setTargetAtTime(v, ctx.currentTime, tau);

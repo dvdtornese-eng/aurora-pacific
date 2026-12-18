@@ -115,6 +115,24 @@ try {
   ok('suoni: tetto ai pezzi identici entro 25 ms', /if \(gemelli >= 2\) return null;/.test(g) && /Math\.abs\(v\.t - t\) < 0\.025/.test(g));
 } catch (e) { ok('blocco 7: fischio tipo larsen' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 7g. ANELLI SENZA GIUNZIONE (18/12, «suono strano che gira in continuo» da iPhone): gli anelli (motore, vento, fuoco lontano, cabina) si ripetono ogni 3-4 s; con
+//     loopStart/loopEnd la giunzione dipende dal ritardo con cui il decoder taglia l'mp3 (diverso su Safari) e può dare un «tic» periodico. Ora il pezzo ha la
+//     dissolvenza incrociata (audio/anello-continuo.js). Misura sintetica: con la giunzione sbagliata di ±0-0,5 s il salto sul giro è ≈ un passo tipico, non 7.
+{
+  const { anelloContinuo } = await import(new URL('../src/audio/anello-continuo.js', import.meta.url).href);
+  const sr = 32000, x = new Float32Array(sr * 8); let q = 1;
+  for (let i = 0; i < x.length; i++) { q = (q * 16807) % 2147483647; x[i] = (q / 2147483647 - 0.5) * 0.3 + 0.5 * Math.sin(2 * Math.PI * 85.3 * i / sr) + 0.3 * Math.sin(2 * Math.PI * 170.1 * i / sr); }
+  let duro = 0, dis = 0, tip = 0, n = 0;
+  for (let k = 0; k < 40; k++) {
+    const a = 0.2 + k * 0.0137, z = a + 3.5; duro += Math.abs(x[Math.round(z * sr)] - x[Math.round(a * sr)]);
+    const y = anelloContinuo(x, sr, a, z); dis += Math.abs(y[0] - y[y.length - 1]);
+    let t = 0; for (let i = 1; i < y.length; i++) t += Math.abs(y[i] - y[i - 1]); tip += t / y.length; n++;
+  }
+  ok('anelli: giunzione con dissolvenza ≤ 1,5 passi tipici (dura: > 3)', dis / n <= 1.5 * tip / n && duro / n > 3 * tip / n, `dura ${(duro / n).toFixed(2)} · dissolvenza ${(dis / n).toFixed(2)} · passo ${(tip / n).toFixed(2)}`);
+  const g = leggi('src/audio/gioco.js');
+  ok('anelli: gioco.js usa anelloContinuo e nessun loopStart/loopEnd', /cicloContinuo\(b, a, z\)/.test(g) && !/src\.loopStart|src\.loopEnd/.test(g));
+}
+
 // 8. TRAILER D'AVVIO INTERO (17/12: «l'hai tagliato»): all'avvio parte la versione intera (36 s); quella corta resta solo a WATCH INTRO se mai.
 try {
   const a = leggi('src/apertura/apertura.js');
