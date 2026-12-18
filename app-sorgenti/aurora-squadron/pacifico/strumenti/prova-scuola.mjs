@@ -1,6 +1,6 @@
 // Prova della scuola di volo (fase C, W11, regole 29), senza browser:
 //   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-scuola.mjs
-// Un pilota automatico a copione fa la sessione unica (22 passi) da capo a fondo (solo comandi interi, nessun caso) la fa da capo a fondo iniettando i comandi,
+// Un pilota automatico a copione fa la sessione unica (11 passi) da capo a fondo (solo comandi interi, nessun caso) la fa da capo a fondo iniettando i comandi,
 // e si controlla: la lezione finisce (finitoAl, esito 1, evento scuolaFatta), ogni passo ha detto la sua frase (scuolaPasso), i
 // passi vengono in ordine, la carriera non c'entra, e due volte lo stesso volo danno la stessa impronta. Controlla anche che i
 // voli senza scuola non cambino (prova.mjs) e che il comando sbagliato non faccia finire la lezione. Esce con codice 1 se fallisce.
@@ -68,27 +68,18 @@ const pilota = (s, i) => {
   if (p === 0) return { sx: -100, sy: 0, b: 0 };
   if (p === 1) return { sx: 100, sy: 0, b: 0 };
   if (p === 2) return { sx: 0, sy: tieni(s, 0.45), b: 0 };
-  if (p === 3) return { sx: 0, sy: tieni(s, -0.45), b: 0 };
-  if (p === 4) return { sx: 15, sy: tieni(s, 0), b: TASTO.TURBO };
-  if (p === 5) return { sx: 15, sy: tieni(s, 0), b: TASTO.FRENO };
-  if (p === 6) return { sx: 10, sy: tieni(s, 0), b: i % 200 === 0 ? TASTO.MANOVRA : 0 };
-  if (p >= 7 && p <= 9) return caccia(s);
-  if (p === 10) return { sx: 0, sy: tieni(s, -0.35), b: 0 };
-  if (p === 11) return { sx: 0, sy: tieni(s, clamp((150 - h) / 300, -0.3, 0.3)), b: 0 };
-  if (p === 12) return { sx: 0, sy: tieni(s, 0.5), b: 0 };
-  if (p === 13) return caccia(s);
-  if (p === 14) return { sx: 20, sy: tieni(s, 0), b: i % 120 === 100 ? TASTO.ORDINE : 0 };
-  if (p === 15) return { sx: 20, sy: tieni(s, 0), b: 0 };
-  if (p === 16) return { sx: 20, sy: tieni(s, 0), b: i % 120 === 100 ? TASTO.ORDINE : 0 };
-  if (p === 17) {   // le bombe: in picchiata sulla nave scelta dal passo, sgancia quando è sotto di sé
+  if (p === 3) return { sx: 15, sy: tieni(s, 0), b: TASTO.TURBO };
+  if (p === 4) return { sx: 10, sy: tieni(s, 0), b: i % 200 === 0 ? TASTO.MANOVRA : 0 };
+  if (p === 5 || p === 6) return caccia(s);
+  if (p === 7) return { sx: 20, sy: tieni(s, 0), b: i % 120 === 100 ? TASTO.ORDINE : 0 };
+  if (p === 8) return { sx: 20, sy: tieni(s, 0), b: 0 };
+  if (p === 9) return { sx: 20, sy: tieni(s, 0), b: i % 120 === 100 ? TASTO.ORDINE : 0 };
+  {   // le bombe: in picchiata sul bersaglio scelto dal passo, sgancia quando è sotto di sé
     const n = s.aTerra.filter(a => a.scuola && a.vivo).sort((a, b) => Math.hypot(a.x - s.pos[0], a.z - s.pos[2]) - Math.hypot(b.x - s.pos[0], b.z - s.pos[2]))[0];
     if (!n) return { sx: 0, sy: 0, b: 0 };
     const v = verso(s, n.x, n.y + 120, n.z), dh = Math.hypot(n.x - s.pos[0], n.z - s.pos[2]);
     return { sx: v.sx, sy: v.sy, b: dh < 160 && i % 30 === 0 ? TASTO.BOMBA : 0 };
   }
-  if (p === 18) { const v = verso(s, AVV.x, 280, AVV.z); return { sx: v.sx, sy: v.sy, b: v.d > 800 ? TASTO.TURBO : 0 }; }
-  if (s.rulla) return p >= 22 ? { sx: 0, sy: 100, b: TASTO.TURBO } : { sx: 0, sy: 0, b: TASTO.FRENO };
-  return avvicina(s, p < 22);
 };
 
 // una sessione da capo a fondo; ritorna lo stato e gli eventi visti
@@ -126,7 +117,7 @@ ok(L.passi.every(p => p.titolo && p.radio && p.segni), 'ogni passo ha titolo, ra
   ok(senza.length === 0, `ogni passo mostra almeno un segno (senza: ${senza.join(',') || '—'})`);
   // alcuni passi finiscono nello stesso istante in cui il segno diventerebbe verde (velocità, atterraggio...): per quelli il
   // gioco mostra il segno verde un attimo dopo, nel lampo di «passo fatto» (main.js). Qui i passi dove il verde si vede prima.
-  const nonVerdi = [1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 19, 21, 22, 23].filter(n => !verdi.has(n));
+  const nonVerdi = [1, 2, 3, 5, 6, 7, 8, 11].filter(n => !verdi.has(n));
   console.log('   passi con il verde atteso prima della fine:', nonVerdi.length ? 'MANCANO ' + nonVerdi.join(',') : 'tutti');
   const nonRossi = L.passi.map((_, k) => k + 1).filter(n => !rossi.has(n) && ![4, 5].includes(n));
   console.log('   passi mai rossi (ok subito):', nonRossi.join(',') || '—');

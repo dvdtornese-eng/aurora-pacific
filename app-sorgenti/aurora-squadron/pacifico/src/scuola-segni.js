@@ -11,6 +11,9 @@
 import * as THREE from 'three';
 
 const ROSSO = new THREE.Color(0xff3b30), VERDE = new THREE.Color(0x30d158), BIANCO = new THREE.Color(0xffffff);
+// (17/12) gli ordini ai gregari NON si vestono come la scuola: ambra → azzurro, anelli sottili, nessuna freccia grande
+const AMBRA = new THREE.Color(0xffb020), AZZURRO = new THREE.Color(0x39c5ff);
+let palette = [ROSSO, VERDE];
 const D = 6;   // distanza dei segni dalla camera dei segni (unità arbitrarie: conta solo il rapporto con l'altezza)
 
 // una freccia piatta che punta in su (+Y), con un po' di spessore e il bordo smussato
@@ -31,17 +34,17 @@ export function creaSegni(renderer) {
   sc.add(new THREE.AmbientLight(0xffffff, 1.4));
   const luce = new THREE.DirectionalLight(0xffffff, 2.2); luce.position.set(-2, 3, 4); sc.add(luce);
   const freccia = geometriaFreccia();
-  const anello = new THREE.TorusGeometry(1, 0.11, 14, 48);
+  const anello = new THREE.TorusGeometry(1, 0.11, 14, 48), anelloFino = new THREE.TorusGeometry(1, 0.045, 10, 48);
 
   // le «caselle»: tre frecce e due anelli (+ la freccia che dice da che parte), riusati a ogni fotogramma
   const mk = (geo, n) => Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, materiale()); m.visible = false; m.userData.col = 0; sc.add(m); return m; });
-  const frecce = mk(freccia, 3), anelli = mk(anello, 2), anelli2 = mk(anello, 2), punte = mk(freccia, 2);
+  const frecce = mk(freccia, 3), anelli = mk(anello, 6), anelli2 = mk(anello, 6), punte = mk(freccia, 6), segna = mk(freccia, 4);
   let t0 = 0;
 
   // colora una casella: ok = 1 verde, 0 rosso, con un passaggio morbido
   function colora(m, ok, dt, lampo) {
     m.userData.col += ((ok ? 1 : 0) - m.userData.col) * (1 - Math.exp(-dt * 14));
-    const c = m.material.color.copy(ROSSO).lerp(VERDE, m.userData.col);
+    const c = m.material.color.copy(palette[0]).lerp(palette[1], m.userData.col);
     m.material.emissive.copy(c);
     m.material.emissiveIntensity = 0.5 + 0.5 * m.userData.col + (lampo ? 0.6 : 0);
     if (lampo) c.lerp(BIANCO, 0.25);
@@ -49,27 +52,42 @@ export function creaSegni(renderer) {
   const ROT = { sx: Math.PI / 2, dx: -Math.PI / 2, su: 0, giu: Math.PI };
 
   // dati: { segni: [...] } come da segniScuola(s); proietta(x,y,z) → { x, y (0..1), davanti }; fatto: lampo «passo finito»
+  // (17/12, Davide: «le frecce non devono comparire in primo piano e nascondere l'aereo, devono essere proiettate in profondità
+  // di fronte all'aereo») i segni stanno nel mondo: ogni freccia è un punto davanti all'aereo (dati.ref: posizione e muso), proiettato
+  // con la camera vera, e piccola come un oggetto lontano 300 m; gli anelli sui bersagli crescono e calano con la distanza.
+  const FOV = Math.tan(THREE.MathUtils.degToRad(65 / 2));
   function aggiorna(dati, proietta, w, h, tempo, dt, fatto) {
     cam.aspect = w / h; cam.updateProjectionMatrix();
     const mezzaH = D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), mezzaW = mezzaH * cam.aspect;
     const grande = Math.min(mezzaH * 0.34, mezzaW * 0.34);   // un po' più di un terzo dell'altezza, anche in verticale
-    for (const m of [...frecce, ...anelli, ...anelli2, ...punte]) m.visible = false;
+    for (const m of [...frecce, ...anelli, ...anelli2, ...punte, ...segna]) m.visible = false;
     if (!dati) return;
-    let fi = 0, ai = 0;
+    palette = dati.ordini ? [AMBRA, AZZURRO] : [ROSSO, VERDE];
+    let fi = 0, ai = 0, si = 0;
+    const R = dati.ref, scala = (raggio, d) => Math.min(mezzaH * 0.3, Math.max(mezzaH * 0.035, raggio / (Math.max(d, 30) * FOV) * mezzaH));
+    const dist = (x, y, z) => R ? Math.hypot(x - R.x, y - R.y, z - R.z) : 400;
+    // un punto del mondo → posizione sulla scena dei segni (null se è dietro la camera e non serve il bordo)
+    const sulloSchermo = (x, y, z) => { const p = proietta(x, y, z); if (!p.davanti) return null; return { x: (p.x - 0.5) * 2 * mezzaW, y: -(p.y - 0.5) * 2 * mezzaH }; };
     const pulsa = 1 + 0.07 * Math.sin(tempo * 7);
     for (const g of dati.segni) {
       const ok = fatto || g.ok;
       if (g.t in ROT && fi < frecce.length) {
-        const m = frecce[fi++]; m.visible = true;
+        const m = frecce[fi++];
         const dir = g.t === 'sx' ? [-1, 0] : g.t === 'dx' ? [1, 0] : g.t === 'su' ? [0, 1] : [0, -1];
-        // sta verso il bordo dalla parte che dice, e «spinge» piano in quella direzione
-        const spinta = ok ? 0 : Math.sin(tempo * 6) * 0.18 * grande;
-        const px = dir[0] * (mezzaW * 0.62 - grande * 0.4) + dir[0] * spinta;
-        const py = (dir[1] === 0 ? mezzaH * 0.14 : 0) + dir[1] * (mezzaH * (dir[1] > 0 ? 0.52 : 0.55) - grande * 0.3) + dir[1] * spinta;
-        m.position.set(px, py, -D); m.rotation.set(0.25 * Math.sin(tempo * 1.7), 0.5 * Math.sin(tempo * 1.3), ROT[g.t]);
-        m.scale.setScalar(grande * 0.9 * (ok ? 1.12 : pulsa));
+        // il punto nel mondo: 320 m avanti al muso, a lato o in alto/in basso, e «spinge» piano nella sua direzione
+        const spinta = ok ? 0 : (0.5 + 0.5 * Math.sin(tempo * 6)) * 14;
+        let pos = null;
+        if (R) {
+          const l = Math.hypot(R.fx, R.fz) || 1, rx = -R.fz / l, rz = R.fx / l;
+          const sx = dir[0] * (150 + spinta), sy = dir[1] * (95 + spinta);
+          pos = sulloSchermo(R.x + R.fx * 320 + rx * sx, R.y + R.fy * 320 + sy, R.z + R.fz * 320 + rz * sx);
+        }
+        if (!pos) pos = { x: dir[0] * mezzaW * 0.45, y: dir[1] * mezzaH * 0.4 };
+        m.visible = true;
+        m.position.set(pos.x, pos.y, -D); m.rotation.set(0.25 * Math.sin(tempo * 1.7), 0.5 * Math.sin(tempo * 1.3), ROT[g.t]);
+        m.scale.setScalar(scala(26, 320) * (ok ? 1.12 : pulsa));
         colora(m, ok, dt, fatto);
-      } else if ((g.t === 'bersaglio' || g.t === 'meta') && ai < anelli.length) {
+      } else if ((g.t === 'bersaglio' || g.t === 'meta' || g.t === 'ordine') && ai < anelli.length) {
         const p = proietta(g.x, g.y, g.z);
         let sx = p.x, sy = p.y, fuori = !p.davanti;
         if (fuori) { sx = 1 - sx; sy = 1 - sy; }
@@ -77,8 +95,9 @@ export function creaSegni(renderer) {
         fuori = fuori || cx !== sx || cy !== sy;
         const x = (cx - 0.5) * 2 * mezzaW, y = -(cy - 0.5) * 2 * mezzaH;
         const r = anelli[ai], r2 = anelli2[ai]; ai++;
-        for (const q of [r, r2]) { q.visible = true; q.position.set(x, y, -D); q.rotation.set(0, 0, 0); }
-        const raggio = grande * (g.t === 'meta' ? 0.62 : 0.5) * (ok ? 1.1 : 1 + 0.12 * Math.sin(tempo * 6));
+        const fino = dati.ordini; r.geometry = fino ? anelloFino : anello; r2.visible = !fino;
+        for (const q of fino ? [r] : [r, r2]) { q.visible = true; q.position.set(x, y, -D); q.rotation.set(0, 0, 0); }
+        const raggio = scala(g.t === 'meta' ? 130 : g.t === 'ordine' ? 70 : 45, dist(g.x, g.y, g.z)) * (ok ? 1.1 : 1 + 0.12 * Math.sin(tempo * 6));
         r.scale.setScalar(raggio); r2.scale.setScalar(raggio * 0.58);
         r2.rotation.z = tempo * 1.2;
         colora(r, ok, dt, fatto); colora(r2, ok, dt, fatto);
@@ -91,6 +110,14 @@ export function creaSegni(renderer) {
           pm.scale.setScalar(raggio * 0.6);
           colora(pm, false, dt, false);
         }
+      } else if (g.t === 'compagno' && si < segna.length) {
+        // un segno piccolo sopra il gregario che ha ricevuto l'ordine: punta in giù verso di lui
+        const q = sulloSchermo(g.x, g.y + 22, g.z);
+        if (!q) continue;
+        const m = segna[si++]; m.visible = true;
+        m.position.set(q.x, q.y + Math.sin(tempo * 5) * 0.03 * mezzaH, -D); m.rotation.set(0, tempo * 1.5, Math.PI);
+        m.scale.setScalar(scala(3.2, dist(g.x, g.y, g.z)));
+        colora(m, ok, dt, fatto);
       }
     }
   }
