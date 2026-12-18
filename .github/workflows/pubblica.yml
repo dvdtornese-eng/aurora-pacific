@@ -46,8 +46,10 @@ jobs:
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
         run: |
-          CIMA=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ -n "$CIMA" ] && [ "$CIMA" != "$GITHUB_SHA" ]; then
+          git fetch -q origin main
+          CIMA=$(git rev-parse FETCH_HEAD)
+          # su main può esserci solo un commit del lucchetto (non fa partire nessun deploy): in quel caso si carica lo stesso
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && ! node app-sorgenti/aurora-squadron/pacifico/strumenti/semaforo.mjs ultimo --da "$GITHUB_SHA" --a "$CIMA"; then
             echo "pronto=no" >> "$GITHUB_OUTPUT"
             echo "::notice::Semaforo: su main c'è già un commit più nuovo ($CIMA): pubblicherà quello."
           elif [ -z "$FTP_SERVER" ]; then
