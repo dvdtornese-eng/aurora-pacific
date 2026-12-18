@@ -891,6 +891,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   // le righe della missione nell'HUD (bombardieri da prendere, B-17 da scortare); scritte in aggiornaHud
   const righe = partita.mis ? righeMissione(partita) : [];
   $('riga-m1').hidden = righe.length < 1; $('riga-m2').hidden = righe.length < 2;
+  $('riga-m1').classList.toggle('surv', !!(partita.mis && partita.mis.def.sopravvivenza));   // la riga dell'ondata è lunga: stile.css la mette da sola e più piccola sul telefono in piedi
   rivedendo = replay ? lettore(replay) : null; replaySorgente = replay || null;
   accumulo = 0;
   scena.caricaRottami();   // di solito già fatto nel menu; se no parte ora e i rottami arrivano tra poco

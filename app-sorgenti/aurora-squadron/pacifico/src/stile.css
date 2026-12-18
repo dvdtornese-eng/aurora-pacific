@@ -1451,6 +1451,13 @@ body.taglio #taglio{opacity:1}
   #salute{flex-basis:100%;width:auto;max-width:118px;margin-top:2px}
 }
 
+/* (18/12, SURVIVAL) la riga dell'ondata è lunga (tema, potenziamento, tempo, cuori): sul telefono in piedi sta da sola sotto i tre tondi, più
+   piccola, a capo se serve; il consiglio del primo volo (portrait, sopra) scende sotto tutto il blocco dei contatori (--sx-fondo) */
+@media (orientation:portrait) and (max-width:700px){
+  #riga-m1.surv{flex:1 0 100%;min-width:0}
+  #riga-m1.surv b{font-size:15px;line-height:1.2}
+}
+
 /* (18/12) rientro alla base: finite le munizioni o il carburante, un cartello dice che cosa è successo, dove andare (la freccia verde)
    e che cosa fare (atterrare sulla pista nostra: riarmo e pieno da soli) */
 #rtb{position:absolute;left:50%;top:29%;transform:translateX(-50%);pointer-events:none;z-index:6;text-align:center;font:700 12px/1.25 var(--testo);letter-spacing:.12em;color:#e8f2ec;background:rgba(10,24,16,.72);border:1px solid #6fe39a;border-radius:4px;padding:6px 14px;max-width:80vw}
@@ -1474,7 +1481,7 @@ body.taglio #taglio{opacity:1}
 #consiglio[hidden]{display:none}
 #consiglio.entra{animation:consiglio-entra .35s ease-out both}
 @keyframes consiglio-entra{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
-@media (orientation:portrait){#consiglio{bottom:auto;top:max(86px,calc(env(safe-area-inset-top) + 78px));max-width:min(92vw,380px);padding:7px 14px;font-size:11px;letter-spacing:.07em}}
+@media (orientation:portrait){#consiglio{bottom:auto;top:max(86px,calc(env(safe-area-inset-top) + 78px),calc(var(--sx-fondo,0px) + 54px));max-width:min(92vw,380px);padding:7px 14px;font-size:11px;letter-spacing:.07em}}
 /* in verticale l'avviso «ruota il telefono» sta subito sotto: finché c'è un consiglio (più urgente) gli cede il posto, in ogni lingua */
 body.consiglio-acceso #ruota{opacity:0;pointer-events:none}
 

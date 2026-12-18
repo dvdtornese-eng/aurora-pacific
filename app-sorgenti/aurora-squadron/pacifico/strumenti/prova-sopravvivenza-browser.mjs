@@ -46,6 +46,19 @@ const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' +
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 
 
+// (18/12) l'HUD della sopravvivenza ha righe lunghe (tema dell'ondata, potenziamento, cuori): sul telefono in piedi non devono finire sotto i tre
+// tondi in alto a destra né sotto il consiglio del primo volo, e nessuna riga esce dallo schermo
+const misuraHud = p => p.evaluate(() => {
+  const vis = e => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };
+  const dentro = (a, b) => a && b && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const righe = [...document.querySelectorAll('.angolo.sx .riga')].filter(vis), tondi = [...document.querySelectorAll('.angolo.dx .tondo')].filter(vis);
+  const cons = vis(document.getElementById('consiglio')), male = [];
+  righe.forEach(e => { const r = e.getBoundingClientRect(), n = e.id || e.textContent.slice(0, 12);
+    if (r.right > innerWidth + 1 || r.left < -1) male.push(n + ' fuori dallo schermo');
+    const t = tondi.find(t => dentro(r, t.getBoundingClientRect())); if (t) male.push(`${n} [${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}] sotto il tondo ${t.id}`);
+    if (cons && dentro(r, cons)) male.push(n + ' sotto il consiglio'); });
+  return male;
+});
 async function giro(nome, W, H, tocco, giorno = false) {
   console.log(`--- ${nome}`);
   carrieraServita = carrieraDi('p51');
@@ -98,6 +111,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
   console.log('  HUD pausa', hud2);
   ok('nella pausa l\'HUD dice di appontare', /LAND ON DECK/.test(hud2));
   await p.screenshot({ path: `${OUT}/${nome}-2b-pausa.png` });
+  { const m = await misuraHud(p); ok('HUD in pausa (appontare): le righe non finiscono sotto i tondi o il consiglio', m.length === 0, m.join('; ')); }
   // le navi nemiche: si porta la partita all'ondata 6 e si guardano da vicino
   await p.evaluate(() => { const s = window.__volo.partita(); s.mis.onda = 5; s.mis.pausaFino = s.passo; });
   await p.waitForFunction(() => window.__volo.partita().navi.filter(n => n.flottiglia === 4 && n.vivo).length >= 1, null, { timeout: 30000 });
@@ -118,6 +132,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
   console.log('  scelta', JSON.stringify(bt));
   ok('i pulsanti diventano REPAIR / AMMO / WINGMAN', bt.map(x => x[0]).join() === 'REPAIR,AMMO,WINGMAN' && bt.every(x => !x[1]));
   await p.screenshot({ path: `${OUT}/scelta-${W}.png` });
+  { const m = await misuraHud(p); ok('HUD nella scelta del potenziamento: le righe non finiscono sotto i tondi o il consiglio', m.length === 0, m.join('; ')); }
   await p.evaluate(() => document.getElementById('t-razzi').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
   await p.waitForFunction(() => window.__volo.partita().mis.potDato === 1, null, { timeout: 10000 }).catch(() => {});
   ok('il terzo pulsante sceglie il gregario', await p.evaluate(() => window.__volo.partita().mis.pot === 'gregario'));
@@ -158,6 +173,7 @@ async function giro(nome, W, H, tocco, giorno = false) {
     console.log('  tema', tema, 'HUD', hudT, 'meteo', JSON.stringify(met).slice(0, 120));
     ok(`l'ondata ${tema} lo scrive nell'HUD`, hudT.includes(nome));
     await p.screenshot({ path: `${OUT}/tema-${tema}-${W}.png` });
+    { const m = await misuraHud(p); ok(`HUD ondata ${tema}: le righe non finiscono sotto i tondi o il consiglio`, m.length === 0, m.join('; ')); }
   }
   // si finiscono le vite: abbattuto tre volte
   await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 0; s.abbattutoVolte = 3; s.abbattuti = 4; });
@@ -179,8 +195,12 @@ async function giro(nome, W, H, tocco, giorno = false) {
   ok('la carriera ha il record e la classifica', c && c.partite === 1 && c.top.length === 1 && !!c.top[0].n && !!c.top[0].a && (!giorno || (c.top[0].g && c.giorno.p === c.top[0].p)));
   await ctx.close();
 }
-await giro('pc-1280x720', 1280, 720, false, true);
-await giro('telefono-844x390', 844, 390, true);
+const SOLO = (process.env.SOLO || '').split(',').filter(Boolean), vuole = n => !SOLO.length || SOLO.includes(n);
+if (vuole('pc')) await giro('pc-1280x720', 1280, 720, false, true);
+if (vuole('telefono')) await giro('telefono-844x390', 844, 390, true);
+if (vuole('iphone')) await giro('iphone-390x844', 390, 844, true);
+if (vuole('ipad')) await giro('ipad-820x1180', 820, 1180, true, true);
+if (vuole('ipad-di-lato')) await giro('ipad-1180x820', 1180, 820, true);
 await b.close(); srv.close();
 console.log(scoutVisto ? 'ok   l\'etichetta SCOUT è comparsa sopra il ricognitore' : 'AVVISO l\'etichetta SCOUT non è comparsa (inquadratura a mano con fotogrammi lenti: instabile, non è un errore del gioco)');
 console.log(errori ? `${errori} errori` : 'tutto bene');
