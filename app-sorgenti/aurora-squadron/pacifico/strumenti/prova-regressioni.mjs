@@ -1091,5 +1091,18 @@ try {
   ok('freccia di bordo: la prova nel browser esiste e legge window.__volo.frecciaUltima()', fs.existsSync(path.join(PAC, 'strumenti/prova-freccia-browser.mjs')) && /frecciaUltima: \(\) => strumenti\.frecciaUltima\(\)/.test(mn) && /frecciaUltima: \(\) => ultimaFreccia/.test(hs));
 } catch (e) { ok('blocco 40: freccia di bordo con tipo' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 41. CABINE 2D: OGNI AEREO LA SUA (18/12, Davide: «per tutti i modelli aerei devi prevedere una immagine del cockpit realistica»): quella dell'F6F era una COPIA di f4u.webp
+//     (segnaposto, stessi byte). Ora ogni aereo ha la sua fotografia di Blender (strumenti/cabine/cabina.py, funzione per aereo) e non ne esistono due uguali.
+try {
+  const { createHash } = await import('node:crypto');
+  const dir = path.join(PAC, 'src/grafica/cabine'), sha = {};
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.webp'))) (sha[createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex')] ||= []).push(f);
+  const doppie = Object.values(sha).filter(v => v.length > 1).map(v => v.join('=')), py = leggi('strumenti/cabine/cabina.py');
+  ok('cabine 2D: nessuna immagine di cabina è la copia di un\'altra (f6f.webp era f4u.webp)', doppie.length === 0, doppie.join(' '));
+  ok('cabine 2D: cabina.py sa fotografare ogni cabina del gioco (una funzione per aereo, nella tabella AEREI), F6F compreso', ['p51d', 'p47', 'f4u', 'p38', 'tbf', 'sbd', 'a6m', 'jfight', 'c47', 'g3m', 'rustwing', 'f6f', 'b25'].every(n => new RegExp(`def ${n}\\(\\)`).test(py) && fs.existsSync(path.join(dir, n + '.webp'))) && /'f6f': f6f/.test(py));
+  const segnaposto = fs.readdirSync(path.join(PAC, 'src/aerei')).filter(f => f.endsWith('.js') && /SEGNAPOSTO/.test(leggi('src/aerei/' + f)));
+  ok('cabine 2D: nessuna scheda aerea dice «SEGNAPOSTO» per la cabina (ognuna ha la sua)', segnaposto.length === 0, segnaposto.join(' '));
+} catch (e) { ok('blocco 41: cabine 2D' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

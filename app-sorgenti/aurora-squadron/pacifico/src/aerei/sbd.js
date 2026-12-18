@@ -16,8 +16,7 @@ export default {
   // (x 2: −0,79 … x 5: −0,51), mezza corda a z −1,9; stazioni a occhio [DA VERIFICARE] con le foto da sotto
   carico: { z: -1.63, zr: -1.66, ala: [[2.5, -0.74], [3, -0.64], [4, -0.52], [4.5, -0.45], [5, -0.38], [5.5, -0.33]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
   sagoma: { giro: 0 },
-  // [DA VERIFICARE] cabina SEGNAPOSTO: è quella del P-47 (p47.webp, copiata): quadranti e scritte del P-47, non del Dauntless.
-  // Senza Blender non si è potuta rifare (strumenti/cabine/cabina.py)
+  // la cabina COCKPIT è nostra, fotografata in Blender (strumenti/cabine/cabina.py sbd); lo schema degli strumenti è plausibile [DA VERIFICARE con una fonte]
   cabina: new URL('../grafica/cabine/sbd.webp', import.meta.url).href,
   occhi: [0, 1.1, -2.65],
   attacchi: { dorso: [0.45, 2.0, 1.9], ala: [-3.3, 0.1, -1.2], muso: [0, 1.45, -4.3], coda: [0, 3.3, 7.8] },

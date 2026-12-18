@@ -3,3 +3,6 @@ dist/
 .DS_Store
 *.log
 .env*
+
+# Python (cabine: cabina.py importa quadranti.py)
+__pycache__/

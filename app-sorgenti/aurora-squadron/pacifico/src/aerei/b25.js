@@ -16,7 +16,7 @@ export default {
   // il carrello che esce e rientra (grafica/carrello.js, fatto con strumenti/prepara-carrello.mjs): due principali sotto le gondole, ruotino davanti
   carrello: new URL('../modelli/carrello-b25.glb', import.meta.url).href,
   sagoma: { giro: 0 },
-  // [DA VERIFICARE] la cabina COCKPIT è un SEGNAPOSTO: copia di tbf.webp (radiale, due posti). La cabina vera del B-25 (volante a corna, due posti) si fa con Blender (strumenti/cabine/cabina.py)
+  // la cabina COCKPIT è nostra, fotografata in Blender (strumenti/cabine/cabina.py b25: volante a corna, pannello dei due R-2600); lo schema degli strumenti è plausibile [DA VERIFICARE con una fonte]
   cabina: new URL('../grafica/cabine/b25.webp', import.meta.url).href,
   occhi: [0, 0.98, -4.95],   // il pilota nel tettuccio di vetro, davanti alle gondole
   attacchi: { dorso: [0.45, 2.9, 1.5], ala: [-5.5, 0.6, -0.8], muso: [0, 1.6, -6.0], coda: [0, 4.4, 13.5] },   // [DA VERIFICARE] le camere (si provano con ?debug)

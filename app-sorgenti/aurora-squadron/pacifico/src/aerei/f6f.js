@@ -14,7 +14,7 @@ export default {
   // carico sotto le ali: la linea del ventre è MISURATA sul modello (foto-carichi.mjs --misure, fette a x = 2,5…6 m), z poco dietro il primo longherone
   carico: { z: -2.05, zr: -2.2, ala: [[2.5, -0.71], [3, -0.67], [3.5, -0.65], [4, -0.62], [4.5, -0.58], [5, -0.53], [5.5, -0.49], [6, -0.44]], stazioni: { bombe: [2.6, 3.3, 4.0], grappolo: [4.0, 3.3], razzi: [5.4, 5.15, 4.9, 4.65, 4.4, 4.15, 3.9, 3.65] } },
   sagoma: { giro: 0 },
-  // SEGNAPOSTO [DA VERIFICARE]: copia della cabina del Corsair (CREDITS.md), da rifare con strumenti/cabine/cabina.py
+  // la cabina è fatta da noi in Blender (strumenti/cabine/cabina.py f6f, 18/12), come le altre; lo schema degli strumenti è plausibile [DA VERIFICARE con una fonte]
   cabina: new URL('../grafica/cabine/f6f.webp', import.meta.url).href,
   occhi: [0, 1.12, -1.15],
   attacchi: { dorso: [0.45, 2.5, 2.1], ala: [-3.3, 0.15, -2.0], muso: [0, 1.55, -2.7], coda: [0, 3.2, 6.6] },

@@ -6,7 +6,7 @@
 # nostro, nessuna foto o modello di altri. La camera guarda lungo il muso; il gioco mette il punto dove guarda il muso
 # (cx, cy dell'immagine) sul punto lontano del muso e scala l'immagine con la focale (hud.js, cabinaSotto).
 # Serve Blender come modulo di Python (provato con bpy 5.3):  python3 -m venv venv && venv/bin/pip install bpy pillow
-#   venv/bin/python strumenti/cabine/cabina.py p51d p51d.png [--scala 1] [--campioni 128]     (p51d, p47, f4u, p38, tbf, sbd, a6m, jfight, c47, g3m, rustwing)
+#   venv/bin/python strumenti/cabine/cabina.py p51d p51d.png [--scala 1] [--campioni 128]     (p51d, p47, f4u, p38, tbf, sbd, a6m, jfight, c47, g3m, rustwing, f6f, b25)
 # Con --scala 1 e 128 campioni una fotografia (2477×2084) prende circa 8 minuti su 4 processori; --scala 0.4 e 32
 # campioni bastano per le prove. Ogni processo in parallelo vuole la sua cartella di lavoro: CABINA_LAVORO=/tmp/... .
 # Poi: strumenti/cabine/vedi.py p51d.png 900 (i ritagli dello schermo del gioco, per controllare) e
@@ -1564,6 +1564,77 @@ def rustwing():
     return C
 
 
+def b25():
+    """B-25 Mitchell (18/12): la cabina del bimotore medio, il pilota nel seggiolino di sinistra, parabrezza a pannelli piani con il montante
+    centrale, soffitto con il pannello degli interruttori, cruscotto nero opaco con gli strumenti doppi dei due Wright R-2600, la colonnina
+    con manette, eliche e miscele in mezzo, volante a corna, interno giallo-verde (cromato di zinco), muso pieno con le mitragliere
+    e le gondole ai lati. [DA VERIFICARE con una fonte: la disposizione degli strumenti è plausibile, non copiata da un aereo vero.]"""
+    eo = 0.34                                        # quanto il pilota sta a sinistra dell'asse
+    q = 0.028                                        # raggio degli strumenti dei motori
+    S1, S2 = 0.078, -0.032                           # le due file dei sei strumenti di volo
+    E1, E2, E3 = 0.092, 0.016, -0.060                # le tre file dei motori
+    cs = (-0.158, -0.088, 0.088, 0.158)              # le colonne dei motori: sinistro (due) e destro (due)
+    C = base(
+        largo=0.70, bordo=lambda y: -0.30 + 0.06 * passo((y - 0.1) / 0.9),
+        cappa_y0=0.74, cappa_y1=1.20, cappa_z=-0.180, cappa_sale=-0.03, cappa_esp=7.0, rotolo=0.014,
+        pannello_y=0.88, pannello_z=-0.36,
+        contorno=tondo_rett(-0.66, -0.20, 0.66, 0.16, 0.018),
+        strumenti=[
+            (-0.52, S1, 0.038, 'velocita'), (-0.40, S1, 0.038, 'orizzonte'), (-0.28, S1, 0.038, 'altimetro'),
+            (-0.52, S2, 0.038, 'virata'), (-0.40, S2, 0.038, 'giro'), (-0.28, S2, 0.038, 'salita'),
+            (-0.615, 0.082, 0.020, 'orologio'), (-0.615, 0.010, 0.022, 'aspirazione'),
+            (0.28, S1, 0.038, 'velocita'), (0.40, S1, 0.038, 'orizzonte'), (0.52, S1, 0.038, 'altimetro'),
+            (0.28, S2, 0.038, 'virata'), (0.40, S2, 0.038, 'bussola'), (0.52, S2, 0.038, 'salita'),
+            (0.615, 0.082, 0.020, 'orologio'), (0.615, 0.010, 0.022, 'aspirazione'),
+            # i due motori: a sinistra giri e pressione, olio, teste e benzina; a destra la stessa serie (le lancette un po' diverse)
+            (cs[0], E1, q, 'giri'), (cs[1], E1, q, 'pressione'), (cs[0], E2, q, 'olio_p'), (cs[1], E2, q, 'olio_t'), (cs[0], E3, q, 'teste'), (cs[1], E3, q, 'benzina'),
+            (cs[2], E1, q, 'giriB'), (cs[3], E1, q, 'pressioneB'), (cs[2], E2, q, 'olio_pB'), (cs[3], E2, q, 'olio_tB'), (cs[2], E3, q, 'testeB'), (cs[3], E3, q, 'benzinaB'),
+            (0.0, 0.070, 0.026, 'carburatore2'), (0.0, -0.005, 0.026, 'olio_t2'),
+            (-0.50, -0.125, 0.026, 'idraulica'), (-0.41, -0.125, 0.022, 'ossigeno_p'), (-0.33, -0.125, 0.022, 'amperometro'),
+            (0.33, -0.125, 0.022, 'pressione_b'), (0.42, -0.125, 0.026, 'idraulica'), (0.51, -0.125, 0.022, 'ossigeno_p'),
+        ],
+        righe=[dict(punti=tondo_rett(-0.585, -0.092, -0.215, 0.125, 0.014), mat='bianco', largo=0.0018),
+               dict(punti=tondo_rett(0.215, -0.092, 0.585, 0.125, 0.014), mat='bianco', largo=0.0018),
+               dict(punti=tondo_rett(-0.205, -0.098, 0.205, 0.125, 0.014), mat='giallo', largo=0.0018)],
+        interruttori=[(-0.17, -0.150, True, None, 'L MAG'), (-0.12, -0.150, True, None, 'R MAG'), (0.12, -0.150, True, None, 'L MAG'), (0.17, -0.150, True, None, 'R MAG'),
+                      (-0.06, -0.150, False, 'rosso', None), (0.06, -0.150, False, 'rosso', None), (0.0, -0.150, True, None, 'BAT')],
+        spie=[(-0.035, -0.060, 'rosso', 0.005), (0.035, -0.060, 'verde', 0.005), (-0.035, -0.035, 'giallo', 0.005), (0.035, -0.035, 'verde', 0.005)],
+        manopole=[(-0.62, -0.150, 0.011, 0.012), (0.62, -0.150, 0.011, 0.012)],
+        targhette=[(-0.123, 0.141, 'LEFT  ENGINE', 0.0065), (0.123, 0.141, 'RIGHT  ENGINE', 0.0065), (0.0, 0.141, 'B-25J  MITCHELL', 0.0062),
+                   (cs[0], E1 - 0.04, 'TACH', 0.0045), (cs[1], E1 - 0.04, 'MAN PRESS', 0.0045), (cs[2], E1 - 0.04, 'TACH', 0.0045), (cs[3], E1 - 0.04, 'MAN PRESS', 0.0045),
+                   (-0.40, 0.131, 'PILOT', 0.005), (0.40, 0.131, 'CO-PILOT', 0.005)],
+        viti=[(-0.64, -0.18), (0.64, -0.18), (-0.64, 0.14), (0.64, 0.14), (-0.20, 0.145), (0.20, 0.145), (-0.20, -0.18), (0.20, -0.18)],
+        muso_y=3.3, muso_largo=(0.62, 0.34), muso_z=(-0.125, -0.34), muso_cade=0.25, muso_curva=1.2, muso_piatto=3.2, muso_giunti=(0.35, 0.62),
+        montante_basso=(0.67, 1.22, -0.11), montante_alto=(0.62, 1.04, 0.50), montante=(0.05, 0.06), traversa_alta=True,
+        arco=dict(y=-0.25, avanti=0.30, z=0.55, esp=0.40, stringe=1.0, spesso=0.05, largo=0.06),
+        telai=[
+            dict(punti=[(0.0, 1.23, -0.11), (0.0, 1.06, 0.50)], a=0.055, b=0.06, rif=(0, 1, 0.3)),                    # il montante centrale
+            dict(punti=[(0.34, 1.22, -0.11), (0.32, 1.05, 0.50)], a=0.04, b=0.05, rif=(0, 1, 0.3)),                   # e uno a destra
+            dict(punti=[(-0.67, 1.22, 0.19), (0.67, 1.22, 0.19)], a=0.035, b=0.04, rif=(0, 0, 1)),                    # la traversa dei pannelli alti
+        ] + [dict(punti=[(sx * 0.696, 0.62, -0.26), (sx * 0.69, 0.60, 0.42)], a=0.045, b=0.05, rif=(1, 0, 0)) for sx in (-1, 1)]
+          + [dict(punti=[(sx * 0.69, 0.30, 0.40), (sx * 0.685, 0.62, 0.42), (sx * 0.65, 1.04, 0.48)], a=0.045, b=0.045, rif=(0, 0, 1)) for sx in (-1, 1)]
+          + [dict(punti=[(sx * 0.69, 0.05, -0.06), (sx * 0.695, 0.62, -0.06)], a=0.03, b=0.03, rif=(0, 0, 1)) for sx in (-1, 1)],
+    )
+    colori(interno=(0.205, 0.215, 0.075), palpebra=(0.016, 0.017, 0.012), telaio=(0.060, 0.066, 0.030), muso=(0.075, 0.085, 0.040), muso_ruvido=0.66)
+    M['cruscotto'] = materiale('cruscotto', (0.016, 0.017, 0.015), 0.70, rilievo=0.35, grana=900, varia=0.35, macchie=14, sporco=0.5)
+    M['azzurro'] = materiale('azzurro', (0.03, 0.08, 0.30), 0.45)
+    fianchi(C); cappa(C); parabrezza(C); cruscotto(C); consolle_bimotore(C)
+    muso_fusoliera(C, 1.0, 2.9, (0.58, 0.34), (-0.20, -0.36), (0.50, 0.30))
+    tetto(C, 0.30, 1.06, 0.55, 0.40)
+    pannello_alto(C, (0.0, 0.62, 0.500), (0.17, 0.20), [
+        (0.15, [(-0.11, True, 'L'), (-0.055, True, 'IGN'), (0.0, False, 'BAT'), (0.055, True, 'IGN'), (0.11, True, 'R')]),
+        (0.045, [(-0.11, True, 'PUMP'), (-0.055, False, 'HEAT'), (0.0, True, 'LAND'), (0.055, False, 'NAV'), (0.11, True, 'PUMP')]),
+        (-0.06, [(-0.11, False, 'INST'), (-0.055, True, 'CABIN'), (0.0, True, 'PITOT'), (0.055, False, 'ANTI'), (0.11, True, 'DOME')]),
+    ], targa=[(0.0, 0.195, 'OVERHEAD', 0.006), (0.0, -0.145, 'R-2600  START  -  LIGHTS', 0.0055)])
+    volante(C, (-eo, 0.48, -0.46))
+    piedistallo(C, 0.0, 0.60, -0.52)
+    gondola_g(C, 3.2, -1.05, 0.60, -0.8, 2.9, ogiva=0.30)
+    ala_piana(C, 0.70, 7.0, -1.75, 0.45, 3.4)
+    riempimento((0.0, 0.30, -0.10), energia=4.0)
+    sposta_occhio(eo)
+    return C
+
+
 def principale():
     import argparse
     ap = argparse.ArgumentParser()
@@ -1581,10 +1652,45 @@ def principale():
     fotografa(a.uscita)
 
 
+def f6f():
+    """F6F Hellcat (18/12): il cruscotto largo e squadrato con il gruppo motore a destra, il parabrezza piano antiproiettile con la
+    traversa alta, il muso più corto e tondo del Corsair (il pilota sta più in alto e la cappottatura scende ripida), blu mare opaco.
+    Lo schema degli strumenti è plausibile, non copiato da un cruscotto vero [DA VERIFICARE con una fonte]."""
+    c = (-0.285, -0.195, -0.098, 0.0, 0.098, 0.195, 0.285)
+    a1, a2, a3 = 0.070, -0.030, -0.118
+    C = base(
+        largo=0.38, bordo=lambda y: -0.28 + 0.10 * passo((y - 0.1) / 0.9), cappa_esp=2.8,
+        contorno=[(-0.33, -0.158), (0.33, -0.158), (0.33, 0.045), (0.26, 0.135), (-0.26, 0.135), (-0.33, 0.045)],
+        strumenti=[
+            (c[0], a1, 0.026, 'orologio'), (c[1], a1, 0.040, 'velocita'), (c[2], a1, 0.040, 'orizzonte'), (c[3], a1, 0.040, 'giro'), (c[4], a1, 0.040, 'altimetro'), (c[5], a1, 0.036, 'virata'),
+            (c[1], a2, 0.034, 'accelerometro'), (c[2], a2, 0.036, 'salita'), (c[3], a2, 0.038, 'bussola'), (c[4], a2, 0.036, 'pressione'), (c[5], a2, 0.038, 'giri'), (c[6], a2, 0.028, 'teste'),
+            (c[0], a3, 0.026, 'idraulica'), (c[1], a3, 0.027, 'ossigeno'), (c[3], a3, 0.030, 'tripla'), (c[5], a3, 0.030, 'olio_t'), (c[6], a3, 0.026, 'benzina'),
+        ],
+        righe=[dict(punti=[(-0.255, -0.088), (0.255, -0.088)], mat='bianco', chiuso=False, largo=0.002),
+               dict(punti=[(0.045, 0.108), (0.045, -0.088)], mat='bianco', chiuso=False, largo=0.002)],
+        interruttori=[(-0.105, a3 + 0.005, True, None, 'MASTER'), (-0.060, a3 + 0.005, True, None, 'GUNS'), (-0.015, a3 + 0.005, False, 'rosso', None), (0.032, a3 + 0.005, True, None, 'SIGHT')],
+        spie=[(c[0] - 0.012, a2 - 0.002, 'rosso', 0.006), (c[0] + 0.012, a2 - 0.002, 'verde', 0.006), (c[6], a1 - 0.010, 'giallo', 0.006)],
+        manopole=[(0.0, -0.145, 0.011, 0.012)],
+        targhette=[(c[4], a2 - 0.047, 'MANIFOLD PRESS', 0.0055), (c[5], a2 - 0.047, 'TACHOMETER', 0.0055), (c[0], a1 + 0.012, 'WHEELS', 0.005), (c[6], a1 + 0.014, 'HOOK', 0.005),
+                   (-0.145, 0.124, 'F6F-5   HELLCAT', 0.007)],
+        viti=[(-0.315, -0.145), (0.315, -0.145), (-0.315, 0.03), (0.315, 0.03), (-0.22, 0.124), (0.22, 0.124)],
+        muso_y=3.7, muso_largo=(0.52, 0.60), muso_z=(-0.17, -0.40), muso_cade=0.66, muso_curva=1.08, muso_piatto=2.2, muso_giunti=(0.22, 0.48, 0.76),
+        montante_basso=(0.20, 1.02, -0.19), montante_alto=(0.15, 0.74, 0.40), montante=(0.030, 0.044), traversa_alta=True,
+        arco=dict(y=0.62, avanti=0.09, z=0.43, esp=0.86, stringe=0.94, spesso=0.021, largo=0.034),
+        targa_piantone='FUEL  TANK  SELECTOR', vetro_mezza=0.086, vetro_su=0.086,
+    )
+    colori(interno=(0.11, 0.16, 0.05), muso=(0.014, 0.028, 0.068), muso_ruvido=0.5)
+    fianchi(C); cappa(C); muso(C); parabrezza(C); cruscotto(C); collimatore_tondo(C, 'tondo', corpo=0.038); consolle(C); piantone(C)
+    barra(C, cima=(0, 0.46, -0.43), base=(0, 0.56, -0.9))
+    return C
+
+
 LUCE = {}
 
 AEREI.update({'tbf': tbf, 'sbd': sbd, 'a6m': a6m, 'jfight': jfight, 'c47': c47, 'g3m': g3m})
 AEREI.update({'rustwing': rustwing})
+AEREI.update({'f6f': f6f})
+AEREI.update({'b25': b25})
 
 if __name__ == '__main__':
     principale()

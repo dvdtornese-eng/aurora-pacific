@@ -19,8 +19,7 @@ export default {
   // (x 2: −0,73 … x 5: −0,42), stazioni fra i carenaggi dei cannoni e la punta [DA VERIFICARE] a occhio con le foto da sotto
   carico: { z: -0.77, zr: -1.16, ala: [[2.5, -0.68], [3, -0.61], [4, -0.51], [5, -0.42], [5.5, -0.35]], stazioni: { bombe: [2.7, 3.42, 4.14], grappolo: [4.14, 3.42], razzi: [5.3, 5.03, 4.76, 4.49, 4.22, 3.95, 3.68, 3.41] } },
   sagoma: { giro: 0 },
-  // [DA VERIFICARE] cabina SEGNAPOSTO: è quella del Corsair (f4u.webp, copiata): quadranti e scritte americane. Senza Blender non
-  // si è potuta rifare una cabina giapponese (strumenti/cabine/cabina.py)
+  // la cabina COCKPIT è nostra, fotografata in Blender (strumenti/cabine/cabina.py jfight); scritte e strumenti sono plausibili [DA VERIFICARE con una fonte]
   cabina: new URL('../grafica/cabine/jfight.webp', import.meta.url).href,
   occhi: [0, 1.02, -0.3],
   attacchi: { dorso: [0.45, 2.1, 1.5], ala: [-3.0, 0.3, -0.5], muso: [0, 1.2, -2.6], coda: [0, 2.6, 6.8] },
