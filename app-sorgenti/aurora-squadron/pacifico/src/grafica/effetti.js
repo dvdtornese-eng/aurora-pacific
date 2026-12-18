@@ -248,8 +248,9 @@ export function creaEffetti(scena, q, soleDir = new THREE.Vector3(0, 1, 0), lume
     caduta: { r0: 1.8, r1: 12, vita: 5.5, op: 0.95, da: COL.nero, a: COL.fumoMedio, sale: 0.5, passo: 3, ruvido: 0.75, grana: 11 },
     // i detriti che volano via da uno scoppio: fili di fumo scuro
     detrito: { r0: 0.45, r1: 2.6, vita: 1.6, op: 0.7, da: COL.fuliggine, a: COL.fumoMedio, sale: 0.4, passo: 1, ruvido: 0.6, grana: 4 },
-    // il razzo: un filo chiaro dritto che resta nell'aria
-    razzo: { r0: 0.3, r1: 2.4, vita: 2.6, op: 0.8, da: COL.condensa, a: COL.fumoChiaro, sale: 0.25, passo: 1.5, ruvido: 0.45, grana: 6 },
+    // il razzo: un filo di fumo grigio-chiaro, stretto e breve (18/12, collaudo: «scie bianche dei razzi troppo vistose»: era un nastro
+    // bianco di 4,8 m che restava 2,6 s con opacità 0,8; ora 2,6 m, 1,7 s, opacità 0,62 e grigio, non bianco di condensa)
+    razzo: { r0: 0.2, r1: 1.3, vita: 1.7, op: 0.62, da: COL.fumoChiaro, a: COL.fumoGrigio, sale: 0.2, passo: 1.5, ruvido: 0.45, grana: 6 },
     // (42) la scia di un siluro in acqua: un filo bianco basso, che si allarga piano e dura qualche secondo
     siluro: { r0: 0.45, r1: 2.2, vita: 5.5, op: 0.8, da: COL.condensa, a: COL.fumoChiaro, sale: 0, passo: 3, ruvido: 0.35, grana: 8 },
     // (43) le navi: la scia di poppa, un nastro piatto e largo steso sull'acqua che si allarga e svanisce in mezzo minuto;
