@@ -22,6 +22,8 @@ import { caricaMustang, ombraLeggera, ATTACCHI } from './grafica/mustang.js';
 import { caricaCaccia } from './grafica/caccia.js';
 import { SCHEDA, PRIMO } from './aerei/index.js';
 import { ambienteRiflessi } from './grafica/ambiente.js';
+import { creaHangar3d, posaParcheggiato, posaCamera, HANGAR } from './grafica/hangar3d.js';   // (18/12) l'hangar come scena 3D vera
+import { AEREI } from './sim/aerei-dati.js';
 import { creaNemici3d } from './nemici3d.js';
 import { riduciPerQualita } from './grafica/riduci.js';
 import { caricaFlotta, CIELO_MODELLI, ogniModello, materialeModello, FLOTTA } from './grafica/flotta.js';
@@ -462,7 +464,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   let bacheca = null;
   function mostraBacheca(dati) {
     if (bacheca) { scena.remove(bacheca); bacheca.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); bacheca = null; }
-    if (dati) { bacheca = creaBacheca(dati, riflessi); scena.add(bacheca); }
+    if (dati) { bacheca = creaBacheca(dati, riflessi); (hangar.on ? hangar.h.scena : scena).add(bacheca); }
   }
   function impostaLivrea(id) {
     livreaId = LIVREA[id] ? id : 'std';
@@ -480,6 +482,9 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     aereoOra = m; vestiLivrea(m);
     mustang = q.ombre ? m : null;
     aperturaAereo = m.userData.apertura || CHASE_APERTURA;
+    // (18/12) quanto è lungo (l'hangar mette la pedana e l'ombra, e tiene l'aereo intero nell'inquadratura)
+    { const sc = new THREE.Box3().setFromObject(m).getSize(hangar.v); hangar.lung = Math.max(4, sc.z); }
+    if (hangar.on) for (const mt of vernici) if (mt.envMap === riflessi) mt.envMap = hangar.h.ambiente;   // dentro l'hangar si riflette l'hangar
     // (18/12) la sagoma grossolana del corpo (nel riferimento dell'aereo: muso −z): la camera da dietro la tiene intera nello
     // schermo (inquadratura.js). I pezzi tolti dal modello (eliche, carico) non contano: sono dentro o appena fuori dall'ala
     const corpoSagoma = m.getObjectByName('Corpo');
@@ -493,18 +498,25 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   }
   // cambiaAereo(id): mette nella scena l'aereo id. Vince sempre l'ultima richiesta: se nel frattempo se n'è chiesto un
   // altro (due tocchi veloci nell'hangar), il modello che arriva tardi non si monta
+  // (18/12) l'hangar come scena 3D vera (grafica/hangar3d.js, vedi disegnaHangar): `on` finché è aperto; `fase` il cambio d'aereo
+  // (0 fermo, 1 l'aereo di prima esce di lato, 2 aspetta il nuovo, 3 il nuovo entra), `off` quanto è spostato di lato (m), `dopo` il montaggio del nuovo
+  const hangar = { on: false, h: null, fuori: 20, fase: 0, t: 0, verso: 1, off: 0, off0: 0, dopo: null, lung: 10, pos: new THREE.Vector3(), qq: new THREE.Quaternion(), v: new THREE.Vector3(), r: new THREE.Vector3(), dx: 0, dz: 1,
+    sH: { carrello: true, subito: true, rulla: true, hR: 0, vel: 0, rol: 0, wR: 0, wP: 0, wY: 0, q: null, terreno: null, gas: 0, passo: 0, pos: [0, 0, 0] } };
   let richiesta = 0, voluto = null, attuale = null, inAttesa = false, inCorso = Promise.resolve();
-  function cambiaAereo(id) {
+  function cambiaAereo(id, verso = 1) {
     id = SCHEDA[id] ? id : PRIMO;
     if (id === voluto && (attuale === id || inAttesa)) return inCorso;
+    if (hangar.on && attuale) hangarEsce(verso);   // l'aereo di prima esce di lato, quello nuovo entra (disegnaHangar)
     voluto = id; inAttesa = true;
     const mio = ++richiesta;
     // chi monta il modello lo dice la scheda (src/aerei/<id>.js, modello.costruttore): 'mustang' o 'caccia'
     const prova = quale => (SCHEDA[quale].modello.costruttore === 'mustang' ? caricaMustang() : caricaCaccia(quale)).then(m => {
       if (mio !== richiesta) return;
-      attuale = quale;
-      montaAereo(m);
-      ordigni.montaCarico(SCHEDA[quale].carico);   // (16/12) bombe e razzi appesi sotto le ali, poi spariscono allo sgancio
+      hangarMonta(() => {
+        attuale = quale;
+        montaAereo(m);
+        ordigni.montaCarico(SCHEDA[quale].carico);   // (16/12) bombe e razzi appesi sotto le ali, poi spariscono allo sgancio
+      });
     });
     inCorso = prova(id)
       .catch(e => {
@@ -911,6 +923,97 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   // vetrinaGiro(true) accende il piatto girevole (hangar), (false) torna alla panoramica; vetrinaOrbita(d) gira a mano di d radianti
   function vetrinaGiro(on) { if (giro.on !== !!on) { giro.on = !!on; giro.ferma = 0; if (!on) giro.extra = 0; } }
   function vetrinaOrbita(d) { giro.extra += d; giro.ferma = GIRO.pausa; }
+
+  // ---- (18/12) l'hangar come scena 3D vera (grafica/hangar3d.js) ----
+  // Davide: «l'hangar è un hangar 3D, switchi partita, entri in una scena 3D in cui c'è l'hangar con l'aereo che cambia quando lo cambi».
+  // hangarAcceso(true): l'aereo del giocatore va nella scena dell'hangar (il gruppo cambia padre, tutto ciò che ha addosso lo segue),
+  // a terra, col carrello giù e le pale ferme; il mondo non si disegna più. hangarAcceso(false): torna com'era. Dentro, la camera
+  // gira attorno all'aereo (gli stessi giro e vetrinaOrbita della vetrina: il dito, il giro da solo), sempre dentro la sala.
+  const HANGAR_ANGOLO = 0.7, HANGAR_DIREZIONE = Math.PI + 0.35;   // da dove si guarda l'aereo a prima vista (3/4 davanti) e dove punta il muso (verso il portone)
+  function hangarAcceso(si) {
+    si = !!si;
+    if (si === hangar.on) return;
+    if (si) {
+      hangar.h = hangar.h || creaHangar3d({ renderer, q, riflessi });
+      hangar.on = true;
+      hangar.h.scena.add(aereo.gruppo);
+      aereo.parcheggia(true);
+      for (const m of vernici) if (m.envMap === riflessi) m.envMap = hangar.h.ambiente;
+      schermo?.cambiaScena(hangar.h.scena);
+      if (bacheca) hangar.h.scena.add(bacheca);
+      giro.extra = 0; giro.ferma = 0;
+      hangarEntra(1);   // l'aereo entra nell'hangar rotolando da un lato
+      cam.pronta = false;
+    } else {
+      hangar.on = false; hangar.fase = 0; hangar.off = 0; hangar.dopo = null;
+      scena.add(aereo.gruppo);
+      aereo.parcheggia(false);
+      for (const m of vernici) if (m.envMap === hangar.h.ambiente) { m.envMap = riflessi; m.envMapIntensity = CIELO_MODELLI.value; }
+      schermo?.cambiaScena(null);
+      if (bacheca) scena.add(bacheca);
+      camera.far = 26000; camera.near = vetrinaStato.attiva ? VISTA.dietro.vicino : vv.vicino;
+      camera.fov = fovVista(); camera.updateProjectionMatrix();
+      cam.pronta = false; passa.pronto = false;
+    }
+  }
+  // il cambio d'aereo: l'aereo di prima esce di lato (fase 1), quello nuovo arriva (montaggio in hangarMonta) ed entra dall'altro lato (fase 3)
+  function hangarEsce(verso) {
+    if (hangar.fase === 1) return;
+    hangar.fase = 1; hangar.t = 0; hangar.verso = verso < 0 ? -1 : 1; hangar.off0 = hangar.off;
+  }
+  function hangarEntra(verso = hangar.verso) {
+    hangar.fase = 3; hangar.t = 0; hangar.verso = verso < 0 ? -1 : 1; hangar.off0 = hangar.verso * hangar.fuori;
+    hangar.off = hangar.off0;
+  }
+  // monta il modello arrivato: subito, o appena l'aereo di prima è uscito
+  function hangarMonta(monta) {
+    if (hangar.on && hangar.fase === 1) { hangar.dopo = monta; return; }
+    monta();
+    if (hangar.on) hangarEntra();
+  }
+  // un fotogramma dell'hangar: s = lo stato del volo (non conta: l'aereo è fermo), dt in secondi
+  function disegnaHangar(s, dt, tempo) {
+    const H = hangar.h, id = attuale || PRIMO;
+    // l'aereo parcheggiato: ruote sul pavimento, tre punti, il muso verso il portone
+    posaParcheggiato(id, HANGAR_DIREZIONE, 0, 0, hangar.pos, hangar.qq);
+    const F = hangar.v.set(-Math.sin(HANGAR_DIREZIONE), 0, -Math.cos(HANGAR_DIREZIONE));
+    if (giro.on) { if (giro.ferma > 0) giro.ferma -= dt; else giro.extra += HANGAR.giro * dt; }
+    const ang = HANGAR_ANGOLO + giro.extra, c = Math.cos(ang), sn = Math.sin(ang);
+    const dx = F.x * c - F.z * sn, dz = F.z * c + F.x * sn;
+    vetrinaStato.angolo = VETRINA.angolo + giro.extra;   // main.js lo legge (vetrinaAngolo)
+    const yc = hangar.pos.y + 0.3, ap = aperturaAereo;
+    // la camera: la distanza voluta decide la grandezza della sala (hangar3d: scalaPer), poi la camera sta dentro
+    const voluta = posaCamera(camera, H, { dx, dz, apertura: ap, lunghezza: hangar.lung, lw: vetrinaStato.lw, lh: vetrinaStato.lh, aspetto: camera.aspect, y: yc });
+    H.imposta(ap, voluta);
+    camera.updateProjectionMatrix();
+    // di lato (a destra della camera: (dz, 0, −dx)) esce l'aereo di prima e entra il nuovo: più lontano di mezza larghezza dello schermo
+    hangar.fuori = 1.2 * (H.stato.dist * Math.tan(camera.fov * Math.PI / 360) * camera.aspect + Math.max(ap, hangar.lung) * 0.5);
+    if (hangar.fase === 1) {
+      hangar.t += dt;
+      const u = Math.min(1, hangar.t / HANGAR.esce);
+      hangar.off = hangar.off0 + (-hangar.verso * hangar.fuori - hangar.off0) * u * u * u;
+      if (u >= 1) { if (hangar.dopo) { const f = hangar.dopo; hangar.dopo = null; f(); hangarEntra(); } else hangar.fase = 2; }
+    } else if (hangar.fase === 2) {
+      if (!inAttesa) hangarEntra();   // nessun modello in arrivo (non si è caricato): l'aereo che c'è torna
+    } else if (hangar.fase === 3) {
+      hangar.t += dt;
+      const u = Math.min(1, hangar.t / HANGAR.entra);
+      hangar.off = hangar.off0 * Math.pow(1 - u, 3);
+      if (u >= 1) { hangar.off = 0; hangar.fase = 0; }
+    }
+    const r = hangar.r.set(dz, 0, -dx);
+    aereo.gruppo.visible = !bacheca && hangar.fase !== 2;
+    aereo.gruppo.position.copy(hangar.pos).addScaledVector(r, hangar.off);
+    aereo.gruppo.quaternion.copy(hangar.qq);
+    const sH = hangar.sH; sH.aereo = id;
+    aereo.anima(dt, 0, sH, 0);
+    for (const m of vernici) m.envMapIntensity = 0.6;
+    ordigni.aggiorna(s, dt, 0, true);
+    H.posaSegni(aereo.gruppo.position.x, aereo.gruppo.position.z, ap, hangar.lung, HANGAR_DIREZIONE);
+    H.aggiorna(dt, camera, aereo.gruppo.position, vetrinaStato.ferma);
+    if (bacheca) { bacheca.position.set(0, yc + 0.6, 0); bacheca.rotation.y = Math.atan2(camera.position.x, camera.position.z); }
+    if (schermo) schermo.disegna(dt); else renderer.render(H.scena, camera);
+  }
   function misura(w, h) {
     vetrinaStato.w = w; vetrinaStato.h = h;
     renderer.setSize(w, h, false);
@@ -966,6 +1069,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     ultimoTempo = tempo;
     fx.fotogramma(renderer.info.render.calls);   // il tetto delle chiamate di Effekseer (grafica/fx/catalogo.js)
     renderer.info.reset();
+    if (hangar.on) { disegnaHangar(s, dt, tempo); return; }   // (18/12) l'hangar è una scena a parte: il mondo non si disegna
     comuni.tempo.value = tempo % 1000;
     const p = tmp.p.set(
       prima.pos[0] + (s.pos[0] - prima.pos[0]) * a,
@@ -1650,6 +1754,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     guardaDietro, guardaIndietro: () => sguardo,
     // la vetrina del menu: vetrina(x, y) la accende, vetrina(null) la spegne (vedi sopra)
     vetrina, vetrinaGiro, vetrinaOrbita, vetrinaAngolo: () => vetrinaStato.angolo - VETRINA.angolo,
+    // (18/12) l'hangar come scena 3D vera: hangar(true) ci mette dentro l'aereo scelto, hangar(false) torna al mondo; dentro() dice se è aperto
+    hangar: hangarAcceso, hangarDentro: () => hangar.on, hangarScena: () => hangar.h && hangar.h.scena,
     // (18/12) il carico scelto nell'hangar delle armi, appeso mentre si sceglie ({b, g, r}); null = aereo pulito
     vetrinaCarico: o => ordigni.anteprimaCarico(o),
     // (9/12) la cinepresa delle riprese (apertura/regia.js): cinepresa({ pos, mira, su, fov, scossa, vento }) la accende o la
@@ -1963,11 +2069,18 @@ function creaAereo() {
   for (const c of finti) c.visible = false;
   ogiva.visible = false; pale.visible = false; elica.visible = false;
   let angolo = 0, fase = 0, versoDisco = 1, mostra = { elica: true, disco: 1 }, vero = null, provvisorio = false, cinemaDisco = 0;
+  // (18/12) parcheggiato nell'hangar: motore spento, le pale vere si vedono e stanno ferme, niente disco né velo dell'elica
+  let parcheggiato = false;
   // le eliche e le pale del modello vero, sempre come elenco: il P-51D ne ha una, il P-38 due (grafica/caccia.js)
   let eliche = [], paleVere = [];
   // s: lo stato del volo (sim/volo.js). Sul P-51D alettoni, flap, equilibratori e timone seguono i comandi
   // (grafica/superfici.js, muovi); sul Wildcat di ripiego solo gli alettoni, con l'inclinazione
   function anima(dt, giri, s, pxm) {
+    if (parcheggiato) {
+      disco.material.uniforms.uForza.value = 0;
+      if (vero) { const u = vero.userData; if (u.muovi) u.muovi(dt, s, pxm); }
+      return;
+    }
     angolo += dt * (40 + giri * 50);
     // (6/12) il disco (grafica/elica.js): gli spicchi scuri girano piano (più giri, un po' più veloci e più tenui)
     const u0 = disco.material.uniforms;
@@ -1995,8 +2108,14 @@ function creaAereo() {
     mostra = m;
     // (6/12) le pale non si vedono mai: in volo l'elica gira sempre (almeno 40 radianti al secondo) e resta solo il
     // disco (grafica/elica.js). m.elica dice ancora se il disco c'è da questa visuale (vedi VISTA, disco)
-    if (vero) { for (const p of paleVere) p.visible = false; return; }
+    if (vero) { for (const p of paleVere) p.visible = parcheggiato; return; }
     if (provvisorio) pale.visible = false;
+  }
+  // parcheggia(true): l'aereo fermo nell'hangar (le pale vere, a un angolo fisso); parcheggia(false): di nuovo in volo
+  function parcheggia(si) {
+    parcheggiato = !!si;
+    if (vero && parcheggiato) { const u = vero.userData; for (const e of [].concat(u.eliche || u.elica || [])) if (e) e.rotation.z = 0.55; }
+    vista(mostra);
   }
   // arriva il P-51D: si attacca al gruppo, e occhi, camere e disco dell'elica vanno dove stanno sul modello vero
   // (6/12) si può cambiare aereo dall'hangar: il modello di prima esce dal gruppo. Geometrie e materiali restano in
@@ -2038,7 +2157,7 @@ function creaAereo() {
     ogiva.visible = true; elica.visible = true;
     vista(mostra);
   }
-  return { gruppo, anima, vista, usaModello, mostraProvvisorio, occhi, attacchi, cinema: f => { cinemaDisco = f; } };
+  return { gruppo, anima, vista, parcheggia, usaModello, mostraProvvisorio, occhi, attacchi, cinema: f => { cinemaDisco = f; } };
 }
 
 // ---------------------------------------------------------------- traccianti e lampi delle armi

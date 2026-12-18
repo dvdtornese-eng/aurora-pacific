@@ -195,7 +195,7 @@ export function creaSchermo(renderer, scena, camera, livello, scelta, sole = nul
     t.dispose();
   }
 
-  let acceso = true;
+  let acceso = true, scenaOra = scena;   // (18/12) scenaOra: l'hangar 3D è una scena a parte (scena.js, hangar)
   const lente = sole ? creaLente(renderer) : null;
   return {
     // w, h in pixel CSS: il composer legge la densità dal renderer
@@ -207,13 +207,15 @@ export function creaSchermo(renderer, scena, camera, livello, scelta, sole = nul
       for (let i = 0; i < k; i++) u.fonti.value[i].set(lista[i].x, lista[i].y, lista[i].r, lista[i].f);
     },
     disegna(dt) {
-      if (!acceso) { renderer.render(scena, camera); return; }
+      if (!acceso) { renderer.render(scenaOra, camera); return; }
       if (film.u.forza.value > 0) film.u.tempo.value = (film.u.tempo.value + (dt || 0.016)) % 100;
       if (calore.u.n.value > 0) calore.u.tempo.value = (calore.u.tempo.value + (dt || 0.016)) % 100;
       composer.render(dt);
       // i riflessi del sole: misurano la scena ancora a colori estesi (inputBuffer, dove la disegna il primo passaggio)
-      if (lente) lente.disegna(camera, composer.inputBuffer.texture, sole.dir, sole.col, dt, sole.copertura);
+      if (lente && scenaOra === scena) lente.disegna(camera, composer.inputBuffer.texture, sole.dir, sole.col, dt, sole.copertura);   // nell'hangar niente riflessi del sole
     },
+    // (18/12) quale scena si disegna: il mondo o l'hangar 3D (stesse passate, stesso colore, stessi bordi)
+    cambiaScena(nuova) { scenaOra = nuova || scena; composer.setMainScene(scenaOra); if (lente) lente.azzera(); },
     // risparmio 3: si torna al disegno diretto (la curva di tono la fa allora il renderer, come prima)
     accendi(si) { acceso = !!si; if (lente) lente.azzera(); },
     acceso: () => acceso,

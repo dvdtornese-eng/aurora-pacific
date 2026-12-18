@@ -51,6 +51,7 @@ export function collegaCarrello(clone) {
     const vgancio = SEMPRE_GANCIO || gancioGiu(s) ? 1 : 0;
     const c = s && s.rulla ? Math.min(0.32, Math.max(0, -(s.hR || 0))) : 0;
     if (ganc !== vgancio) { ganc = vgancio > ganc ? Math.min(1, ganc + dt / 0.6) : Math.max(0, ganc - dt / 0.6); posa(); }
+    if (s && s.subito) { fuori = voluto; posa(); }   // (18/12) nell'hangar 3D l'aereo entra già col carrello giù: niente ruote che escono mentre scorre dentro
     if (fuori === voluto && c === compresso) return;
     compresso = c;
     fuori = voluto > fuori ? Math.min(voluto, fuori + dt / DURATA) : Math.max(voluto, fuori - dt / DURATA);
