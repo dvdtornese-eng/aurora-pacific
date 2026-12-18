@@ -55,6 +55,12 @@ for (const m of motori) {
     const ctx = await m.browser.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: d.dpr, userAgent: d.ua });
     const carr = carrieraDi('p51');
     await ctx.addInitScript(([v, r]) => { localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); }, [carr, REG]);
+    // PROVA_BLOCCO=assente|muto|rifiuta: finge un browser senza requestPointerLock, che non risponde, o che dà solo errori (vedi prova-aggancio-puntatore-browser.mjs)
+    if (process.env.PROVA_BLOCCO) await ctx.addInitScript(c => {
+      if (c === 'assente') delete Element.prototype.requestPointerLock;
+      else if (c === 'muto') Element.prototype.requestPointerLock = function () { /* silenzio */ };
+      else if (c === 'rifiuta') Element.prototype.requestPointerLock = function () { setTimeout(() => document.dispatchEvent(new Event('pointerlockerror')), 30); };
+    }, process.env.PROVA_BLOCCO);
     const p = await ctx.newPage(); const errs = [], mancanti = [];
     p.on('pageerror', e => errs.push('pageerror ' + e.message.slice(0, 140)));
     p.on('console', x => { if (x.type() === 'error') errs.push(x.text().slice(0, 140)); });
@@ -82,6 +88,23 @@ for (const m of motori) {
     await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 180000 });
     await p.waitForTimeout(2500);
     if (tocco) { await p.touchscreen.tap(W * 0.3, H * 0.5); await p.waitForTimeout(200); }
+    // (18/12) col mouse il volo aspetta il clic su CLICK TO FLY (vale anche per il giocatore): lo si fa come lo farebbe lui. Prima la prova non
+    // cliccava mai sul desktop e in WebKit il volo restava a 0 passi/s. Se il browser non blocca il puntatore (nessuna API, nessuna risposta)
+    // il gioco vola a puntatore libero entro un paio di secondi: la prova dice quale strada ha preso.
+    if (!tocco) {
+      const prima = await p.evaluate(() => ({ attesa: document.body.classList.contains('attesa'), api: 'requestPointerLock' in Element.prototype, fuoco: document.hasFocus(), disp: window.__volo.comandi.stato.dispositivo }));
+      if (prima.attesa) {
+        // come un giocatore: se il primo clic non basta (il browser rifiuta il blocco una volta) si clicca di nuovo, al massimo tre volte
+        let via = false;
+        for (let k = 0; k < 3 && !via; k++) {
+          await p.mouse.click(W / 2, H / 2);
+          via = await p.waitForFunction(() => !document.body.classList.contains('attesa'), null, { timeout: 12000 }).then(() => true, () => false);
+        }
+        const dopo = await p.evaluate(() => ({ lock: !!document.pointerLockElement, libero: document.body.classList.contains('senza-blocco'), msg: document.getElementById('messaggio').hidden ? '' : document.getElementById('messaggio').textContent }));
+        console.log(`     ${etichetta}: CLICK TO FLY (requestPointerLock ${prima.api ? 'c\'è' : 'manca'}, fuoco ${prima.fuoco}) → ${via ? 'si vola' : 'ANCORA IN ATTESA'}, puntatore ${dopo.lock ? 'bloccato' : dopo.libero ? 'libero' : '?'}${dopo.msg ? ', messaggio «' + dopo.msg + '»' : ''}`);
+        ok(`${etichetta}: dopo il clic su CLICK TO FLY il volo parte (col blocco o a puntatore libero)`, via);
+      } else console.log(`     ${etichetta}: nessun CLICK TO FLY da fare (blocco già concesso: ${await p.evaluate(() => !!document.pointerLockElement)})`);
+    }
     // fps: passi del gioco e fotogrammi in 4 s
     const f0 = await p.evaluate(() => ({ t: performance.now(), n: window.__volo.partita().passo }));
     await p.waitForTimeout(4000);
