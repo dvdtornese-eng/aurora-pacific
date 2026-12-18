@@ -1,5 +1,11 @@
 {
  "chi": "claude-project-thread-l62pzu#0524afd3",
  "t": 1797622245167,
- "scopo": "cabine e visuali nuovi aerei: vano piedi, camere, controlla-visuali"
+ "scopo": "cabine e visuali nuovi aerei: vano piedi, camere, controlla-visuali",
+ "coda": [
+  {
+   "chi": "claude-project-thread-0hv2hr#3677cb65",
+   "t": 1797622970723
+  }
+ ]
 }
