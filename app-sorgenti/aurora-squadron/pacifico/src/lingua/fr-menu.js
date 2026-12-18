@@ -390,4 +390,7 @@ export default {
   "{} Zeros downed": "{} Zéros abattus",
   "Mission {} of {}": "Mission {} sur {}",
   "IMPERIAL NAVY NEWS": "ACTUALITÉS IMPÉRIALES",
+  // (18/12) il comandante del debriefing
+  "The Japanese commander": "Le commandant japonais",
+  "The squadron commander": "Le commandant de l'escadrille",
 };

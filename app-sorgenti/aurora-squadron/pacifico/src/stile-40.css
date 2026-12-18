@@ -445,3 +445,7 @@ body.carta-grande #consiglio{visibility:hidden}   /* non opacity: l'animazione d
   #pausa-obiettivi{right:12px;top:150px;width:min(58%,230px);max-height:none;overflow:visible}
   #pausa-obiettivi .po-lista.prove,#pausa-obiettivi .po-sotto:nth-of-type(2){display:none}
 }
+/* (16/12) il comandante del debriefing: il ritratto e la frase che si scrive mentre parla */
+.d-comandante{display:flex;align-items:center;gap:12px;margin:10px 0;padding:8px 10px;border-left:3px solid #8fd19e;background:rgba(0,0,0,.3)}
+.cmd-ritratto{flex:0 0 76px;width:76px;height:auto;border-radius:6px;background:#1a2430}
+.cmd-testo{margin:0;min-height:3.2em;font:500 12px/1.55 var(--carta);letter-spacing:.03em;color:#e4eddc;text-align:left}

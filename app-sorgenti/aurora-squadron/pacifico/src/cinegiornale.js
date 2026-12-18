@@ -73,7 +73,9 @@ export function creaCinegiornale({ radice, finestra = window }) {
   }
   salta.addEventListener('click', e => { e.stopPropagation(); chiudi(true); });
   finestra.addEventListener('keydown', e => { if (attivo && e.key === 'Enter' && performance.now() - inizio > 600) { e.preventDefault(); chiudi(true); } }, true);
-  radice.addEventListener('pointerdown', () => { if (attivo && performance.now() - inizio > 600) chiudi(true); });
+  // un tocco sul velo lo chiude, ma al CLICK e non al pointerdown: se si chiudesse prima, il click dello stesso tocco cadrebbe sul foglio del debriefing
+  // che compare sotto il dito (sul telefono di lato SKIP sta dove il foglio ha i suoi pulsanti)
+  radice.addEventListener('click', () => { if (attivo && performance.now() - inizio > 600) chiudi(true); });
 
   return {
     attivo: () => attivo,

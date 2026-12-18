@@ -864,7 +864,7 @@ try {
   ok('pausa: il foglio sta sotto la barra in alto (top ≥ 66 px) e sul telefono in piedi sotto il pulsante musica (top 150 px)', /#pausa-obiettivi\{[^}]*top:max\(66px/.test(cs) && /#pausa-obiettivi\{right:12px;top:150px/.test(cs));
 } catch (e) { ok('blocco 34: carta tattica e obiettivi in pausa' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 34. IL CINEGIORNALE DI FINE OPERAZIONE (rientrato il 18/12): dopo l'ultima missione vinta di un'operazione, i voli migliori in bianco e nero con titoli anni '40.
+// 35. IL CINEGIORNALE DI FINE OPERAZIONE (rientrato il 18/12): dopo l'ultima missione vinta di un'operazione, i voli migliori in bianco e nero con titoli anni '40.
 //     Ogni volo ricordato è un registro intero e vive in localStorage, la stessa quota della carriera: la versione di prima non aveva tetto e dieci operazioni
 //     potevano riempirla (e far fallire il salvataggio della carriera). La voce fuori campo si batte a macchina: va tradotta PRIMA, a frase intera.
 try {
@@ -879,6 +879,16 @@ try {
   ok('cinegiornale: l\'operazione appena vinta resta sempre (si butta via la più vecchia)', CG.voli(10).length === 3 && !tutto[1]);
   ok('cinegiornale: al massimo tre voli per operazione, un volo senza momenti non entra', (() => { CG.ricorda(10, 'x', 'X', { righe: [[1]], momenti: [] }); return CG.voli(10).length === 3; })());
   ok('cinegiornale: la voce fuori campo ha una riga per ogni tipo di momento, per i due lati', [1, 2, 3, 4].every(t => typeof CG.rigaVoce(t, 0, false) === 'string' && typeof CG.rigaVoce(t, 5, true) === 'string') && CG.rigaVoce(1, 0, false) !== CG.rigaVoce(1, 0, true));
+  // il comandante del debriefing (comandante.js): la frase dipende da chi ha volato e dal volo, e a parità di volo è sempre la stessa
+  const CMD = await import(url('src/comandante.js'));
+  const d = { ok: true, abbattuti: 3, nominativo: 'Torny', giap: false, abbattutoVolte: 0, caduti: [], feriti: [], stelle: 2, precisione: 60, record: false };
+  ok('comandante: stessa partita, stesse parole; il nome del pilota è nella frase', CMD.fraseComandante(d) === CMD.fraseComandante({ ...d }) && /TORNY/.test(CMD.fraseComandante(d)));
+  ok('comandante: vittoria e sconfitta, americano e giapponese, parlano in modo diverso', new Set([d, { ...d, ok: false }, { ...d, giap: true }, { ...d, ok: false, giap: true }].map(CMD.fraseComandante)).size === 4);
+  ok('comandante: ricorda i compagni caduti e quelli lanciati col paracadute, e i 9 abbattimenti sono una cosa grande', /Whitlock/.test(CMD.fraseComandante({ ...d, caduti: ['Whitlock'] })) && /Moore/.test(CMD.fraseComandante({ ...d, feriti: ['Moore'] })) && CMD.fraseComandante({ ...d, abbattuti: 12 }) !== CMD.fraseComandante({ ...d, abbattuti: 1 }));
+  const cmdm = leggi('src/comandante.js'), menu = leggi('src/menu.js'), cs40 = leggi('src/stile-40.css');
+  ok('comandante: la frase si traduce intera prima di essere battuta a macchina (T = t di lingua.js)', /import \{ t \} from '\.\/lingua\.js'/.test(cmdm) && /const T = t;/.test(cmdm));
+  ok('comandante: i timer si fermano da soli quando il foglio si chiude (niente resta acceso), e col movimento ridotto la frase compare intera', (cmdm.match(/!svg\.isConnected/g) || []).length === 2 && /prefers-reduced-motion: reduce[^\n]*el\.textContent = testo/.test(cmdm));
+  ok('comandante: il debriefing ha il ritratto e la frase (menu.js), la frase vecchia si ferma prima della nuova', /<div class="d-comandante">\$\{comandanteSvg\(/.test(menu) && /fermaCmd\?\.\(\);/.test(menu) && /fermaCmd = parlaComandante\(/.test(menu) && /\.d-comandante\{display:flex/.test(cs40));
   globalThis.localStorage = vecchio;
   const mn = leggi('src/main.js'), cgm = leggi('src/cinegiornale.js'), ix = leggi('index.html'), cs = leggi('src/stile.css');
   ok('cinegiornale: la voce si traduce a frase intera prima di essere battuta a macchina (cinegiornale.js)', /import \{ t as trad \} from '\.\/lingua\.js'/.test(cgm) && /testo = trad\(testo\);[^\n]*\n[^\n]*clearInterval\(digita\)/.test(cgm));
@@ -886,8 +896,9 @@ try {
   ok('cinegiornale: col «movimento ridotto» e con l\'opzione dei filmati su NO non parte, e una sola volta per operazione (cgVisti)', /prefers-reduced-motion: reduce/.test(mn.slice(mn.indexOf('function vuoleCinegiornale'), mn.indexOf('function vuoleCinegiornale') + 700)) && /scelta === 'no'/.test(mn) && /cgVisti/.test(mn));
   ok('cinegiornale: il velo (index.html #cinegiornale) esiste e nasconde l\'HUD e i comandi (stile.css body.cinegiornale)', /id="cinegiornale"[^>]*hidden/.test(ix) && /id="cg-salta"/.test(ix) && /body\.cinegiornale #hud,[^{]*#pulsanti[^{]*\{visibility:hidden!important\}/.test(cs));
   ok('cinegiornale: la marca in alto cambia col lato (AURORA NEWS / IMPERIAL NAVY NEWS)', /\$\('cg-marca'\)\.textContent = giap \? 'IMPERIAL NAVY NEWS' : 'AURORA NEWS'/.test(mn));
+  ok('cinegiornale: il tocco sul velo lo chiude al click, non al pointerdown (sul telefono di lato il click dello stesso tocco cadeva sul debriefing e lo chiudeva)', /radice\.addEventListener\('click'/.test(cgm) && !/radice\.addEventListener\('pointerdown'/.test(cgm));
   ok('cinegiornale: SKIP, un tocco o Invio lo chiudono, e il velo è sotto le finestre del menu (z-index 18)', /chiudi\(true\)/.test(cgm) && /#cinegiornale\{position:fixed;inset:0;z-index:18;/.test(cs));
-} catch (e) { ok('blocco 34: cinegiornale' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+} catch (e) { ok('blocco 35: cinegiornale' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

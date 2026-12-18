@@ -124,6 +124,13 @@ async function giro(nome, W, H, tocco, salta) {
   const fine = await p.evaluate(() => ({ vis: !document.getElementById('cinegiornale').hidden, body: document.body.classList.contains('cinegiornale'), modo: window.__volo.modo(), deb: !!document.querySelector('#schermo .debriefing, #debriefing, .m-debriefing, .d-fronte') }));
   prova(`${nome}: finito: velo chiuso, classe tolta, si è nel menu di fine volo`, !fine.vis && !fine.body && fine.modo === 'fine', JSON.stringify(fine));
   await p.screenshot({ path: `${OUT}/${nome}-3-dopo.png` });
+  // il comandante del debriefing parla (la frase si batte a macchina, già tradotta) e sta dentro lo schermo
+  await p.waitForFunction(() => (document.querySelector('.cmd-testo')?.textContent || '').length > 30, null, { timeout: 25000 }).catch(() => {});
+  const cmd = await p.evaluate(() => { const t = document.querySelector('.cmd-testo'), r = document.querySelector('.cmd-ritratto'), q = r?.getBoundingClientRect(); return { testo: t?.textContent || '', ritratto: !!r, dentro: !!q && q.left >= 0 && q.right <= innerWidth, largo: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+  prova(`${nome}: il comandante ha il ritratto e la sua frase`, cmd.ritratto && cmd.testo.length > 30, cmd.testo.slice(0, 70));
+  prova(`${nome}: il ritratto del comandante sta dentro lo schermo, la pagina non scorre di lato`, cmd.dentro && cmd.largo);
+  if (LING) prova(`${nome}: la frase del comandante è già tradotta`, !/^(Well|Nice|Good work|Tough|A hard|Excellent|Rest|Eat|The Emperor)/.test(cmd.testo), cmd.testo.slice(0, 50));
+  await p.waitForTimeout(2500); await p.screenshot({ path: `${OUT}/${nome}-4-comandante.png` });
   await p.context().close();
 }
 for (const [nome, W, H, tocco] of FORMATI) await giro(nome, W, H, tocco, tocco);   // sul telefono si prova SKIP (il giro intero è lo stesso codice), sul Mac l'intero

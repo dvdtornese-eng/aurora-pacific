@@ -40,6 +40,7 @@ import { leggiHangar, scriviHangar } from './hangar.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
 import { applicaLato } from './missioni-lato.js';
 import { giapponese, veste } from './lato.js';
+import { comandanteSvg, parlaComandante, fraseComandante } from './comandante.js';
 import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
 
 const $ = id => document.getElementById(id);
@@ -1272,7 +1273,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
   // l'epilogo (main.js) e si compone a tempo: l'esito, le stelle una alla volta, i numeri del volo, gli obiettivi, i
   // punti riga per riga col totale che conta, i trofei nuovi. Un tocco sul foglio mostra tutto subito; col «movimento
   // ridotto» è tutto subito. I numeri del volo sono quelli del passo della fine (main.js, chiudiVolo)
-  let debrief = null, contaFine = null;
+  let debrief = null, contaFine = null, fermaCmd = null;   // fermaCmd: ferma la frase del comandante del debriefing
   // (18/12) la pausa: il foglio degli ordini col punto della missione (obiettivi fatti o falliti e prove per le stelle), per chi in volo non ricorda
   // più che cosa doveva fare. Vuoto se non si vola una missione della campagna (Dogfight, OPEN BATTLE, scuola, sopravvivenza). Dal lato giapponese
   // i testi sono quelli dell'altra parte (dalLato). Lo scrive main.js (mostra) nell'elemento #pausa-obiettivi
@@ -1331,6 +1332,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     const c = leggi(), dopoAperta = dopo && missioneAperta(c, dopo).aperto;
     $('debriefing-foglio').innerHTML = `
       <div class="d-testa ${ok ? 'ok' : 'ko'}"><b>${ok ? 'MISSION COMPLETE' : 'MISSION FAILED'}</b><small>${m.nome} · ${tempoMissione(s.finitoAl >= 0 ? s.finitoAl : s.passo)}${r?.missione?.record && ok ? ' · NEW BEST' : ''}</small></div>
+      <div class="d-comandante">${comandanteSvg(giapponese(aereoScelto(c)))}<p class="cmd-testo" aria-live="polite"></p></div>
       ${promo}
       <div class="d-stelle">${stelle(st, nuove)}</div>
       <dl class="d-numeri">${numeri}</dl>
@@ -1357,6 +1359,11 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     $('d-dopo')?.addEventListener('click', () => { if (pronto()) vola(dopo.id); });
     componi($('debriefing-foglio'), r?.totale || 0, nuove.some(Boolean));
     scriviRadiogramma($('debriefing-foglio'));
+    // (16/12) il comandante: la frase a macchina con la bocca a tempo (comandante.js). Le frasi si traducono intere prima di essere battute
+    fermaCmd?.(); const sq = r?.squadra || [], frase = fraseComandante({ ok, abbattuti: f.abbattuti, nominativo: c.pilota.nominativo, giap: giapponese(aereoScelto(c)), abbattutoVolte: f.abbattutoVolte,
+      caduti: sq.filter(e => e.tipo === 'caduto').map(e => e.nome), feriti: sq.filter(e => e.tipo === 'ferito').map(e => e.nome), stelle: st.filter(Boolean).length,
+      precisione: f.spari ? Math.round(f.centrati / f.spari * 100) : null, record: !!r?.missione?.record });
+    fermaCmd = parlaComandante($('debriefing-foglio').querySelector('.cmd-ritratto'), $('debriefing-foglio').querySelector('.cmd-testo'), frase);
     return { titolo: ok ? 'DEBRIEFING' : 'DEBRIEFING · MISSION FAILED' };
   };
   // (16/12) il debriefing della sopravvivenza: punteggio, ondate, il posto in classifica

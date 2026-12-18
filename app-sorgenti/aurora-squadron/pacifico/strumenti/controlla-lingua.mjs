@@ -92,6 +92,51 @@ for (const f of ['ENEMY', 'FRIEND', 'ZONE']) guarda(f, 'hud.js (carta tattica)')
 for (const f of ['OBJECTIVES', 'FOR THE STARS']) guarda(f, 'menu.js (pausa)');
 // le schede del cinegiornale di fine operazione (main.js, avviaCinegiornale: titoli composti con numeri romani e conteggi)
 for (const f of ['Operation IV', 'Operation IV complete', '12 Zeros downed', '12 Yankees downed', 'Mission 2 of 3', 'The sea lanes hold', 'The Pacific war goes on', 'The Combined Fleet holds the Pacific', 'Aurora News presents', 'Imperial Navy News presents', 'AURORA NEWS', 'IMPERIAL NAVY NEWS']) guarda(f, 'main.js (cinegiornale)');
+// le frasi del comandante del debriefing (comandante.js): ogni modello, riempito con valori di prova, si traduce a frase intera prima di essere battuto a macchina
+for (const f of [
+  'Well flown, 4.',
+  '4, the mission is accomplished.',
+  'Excellent, 4. The fleet is pleased.',
+  '4, you did your duty.',
+  'Well done, 4.',
+  'Nice flying, 4.',
+  '4, mission accomplished.',
+  'Good work out there, 4.',
+  '4, the mission failed.',
+  '4, we did not reach the objective.',
+  'A hard day, 4.',
+  '4, that one got away from us.',
+  '4, we did not make it today.',
+  'Tough one, 4.',
+  'One enemy down.',
+  '4 enemy aircraft down.',
+  '4 kills, and you came back.',
+  '4 kills confirmed. Good shooting.',
+  "4 enemy down. That is a squadron's work.",
+  '4 confirmed kills. The whole base is talking about it.',
+  '4 enemy down! The sky was yours today.',
+  '4 kills. I have not seen the like since the war began.',
+  '4% on target, that is a marksman.',
+  'A new best, too.',
+  'We lost 4 of ours, 4 and others. We will remember them.',
+  'We lost 4 of ours, 4. We will remember them.',
+  'We lost 4. We will remember him.',
+  'They shot you down 4 times today.',
+  'You went into the water once, but you are here.',
+  'Rest, and be ready.',
+  'The Emperor will hear of this.',
+  'Eat, sleep, and fly again.',
+  'Get some rest, we fly again at dawn.',
+  'Go get a hot meal. Out.',
+  'The coffee is on me tonight.',
+  'Study what went wrong and fly again.',
+  'The fleet needs you. Go again.',
+  'Clear your head and we go again. Out.',
+  'Check your aircraft, then try it once more.',
+  'A bailed out and is safe, that is what matters.',
+  'A and B bailed out and are safe, that is what matters.',
+  'The Japanese commander',
+  'The squadron commander']) guarda(f, 'comandante.js');
 const TUTTO = process.argv.includes('--tutto');
 let fallita = false;
 for (const l of LING) {
