@@ -4,12 +4,12 @@
 // dalla parte del Giappone. La SIMULAZIONE non cambia: «amici» e «nemici» sono sempre le stesse squadre (blu e rossa), perciò
 // niente cambia nei conti; cambia ciò che si vede e si sente (modelli degli aerei, delle navi, voci della radio).
 // Solo dati e due funzioni: niente three.js, si legge anche da Node.
-export const GIAPPONESI = ['a6m', 'jfight'];
+export const GIAPPONESI = ['a6m', 'jfight', 'g3m'];
 export const giapponese = aereo => GIAPPONESI.includes(aereo);
 
 // i gregari volano lo stesso aereo del giocatore: il numero è l'indice in MODELLI_BATTAGLIA (sim/battaglia.js).
 // Lo Zero (a6m) è il modello 0, già nella battaglia; il P-47 è il «f4f» (nemici3d.js lo veste col P-47).
-export const MODELLO_GREGARIO = { p51: 4, f4u: 3, p47: 2, p38: 8, tbf: 9, sbd: 10, a6m: 0, jfight: 11, f6f: 12 };
+export const MODELLO_GREGARIO = { p51: 4, f4u: 3, p47: 2, p38: 8, tbf: 9, sbd: 10, a6m: 0, jfight: 11, f6f: 12, g3m: 5, c47: 13 };
 
 // la radio dalla parte del Giappone: stesse frasi, altre voci e altro nemico
 const VOCI = [

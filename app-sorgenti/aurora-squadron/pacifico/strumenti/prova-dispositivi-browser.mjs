@@ -18,11 +18,13 @@ const C = await import(path.join(PAC, 'src/carriera.js'));
 const { VERSIONE_REGOLE } = await import(path.join(PAC, 'src/registro.js'));
 const { AEREI_GIOCO } = await import(path.join(PAC, 'src/aerei/index.js'));
 C.cambiaProfilo('Prova', 'TORNY');
-const carrieraDi = id => { const c = C.leggi(); c.aereo = id; c.punti = 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
-const REG = JSON.stringify({ v: VERSIONE_REGOLE, seme: 1, modalita: 'dogfight', righe: [[0, 0, 0, 10]], aereo: 'p51' });
+// PROVA_AEREO=g3m prova il volo con quell'aereo (i bombardieri costano di più: la carriera di prova ha punti per tutti)
+const AEREO = process.env.PROVA_AEREO || 'p51';
+const carrieraDi = id => { const c = C.leggi(); c.aereo = id; c.punti = process.env.PROVA_AEREO ? 99000 : 9000; c.agg = Date.now(); C.sostituisci(c, true); return mem.get('aurora-pacifico:carriera'); };
+const REG = JSON.stringify({ v: VERSIONE_REGOLE, seme: 1, modalita: 'dogfight', righe: [[0, 0, 0, 10]], aereo: AEREO });
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
-let carrieraServita = carrieraDi('p51');
+let carrieraServita = carrieraDi(AEREO);
 const srv = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'); let p = u.pathname;
   const json = o => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); };
@@ -53,7 +55,7 @@ for (const m of motori) {
     if (scelti.length && !scelti.includes(d.famiglia)) continue;
     const { W, H } = d, tocco = d.tocco, etichetta = `${m.nome} ${d.nome} ${W}x${H}`;
     const ctx = await m.browser.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: d.dpr, userAgent: d.ua });
-    const carr = carrieraDi('p51');
+    const carr = carrieraDi(AEREO);
     await ctx.addInitScript(([v, r]) => { localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); }, [carr, REG]);
     // PROVA_BLOCCO=assente|muto|rifiuta: finge un browser senza requestPointerLock, che non risponde, o che dà solo errori (vedi prova-aggancio-puntatore-browser.mjs)
     if (process.env.PROVA_BLOCCO) await ctx.addInitScript(c => {

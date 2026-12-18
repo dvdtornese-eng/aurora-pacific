@@ -188,7 +188,7 @@ try {
 //     (larghezza sullo schermo ±15 % dal P-51D) si misura nel browser con prova-aerei-dietro-browser.mjs.
 try {
   const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
-  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05, b25: 20.6 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
+  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05, b25: 20.6, g3m: 24.89, c47: 29.11 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
   const lista = Array.isArray(AEREI_GIOCO) ? AEREI_GIOCO : Object.values(AEREI_GIOCO);
   for (const a of lista) {
     if (a.id === 'p51') continue;   // il riferimento: modello fatto a mano, apertura 11,3 (CHASE_APERTURA)
@@ -982,6 +982,43 @@ try {
     senzaGancio({ aereo: 'b25' }) && !senzaGancio({ aereo: 'p51' }) && bb.gancioAlTocco === false && bb.ev.includes('atterra') && !bb.ev.includes('cavo') && bb.ev.includes('decollo') && !bb.ev.includes('schianto'), [...new Set(bb.ev)].join(' '));
   ok('portaerei: controprova, il P-51D nello stesso avvicinamento ha il gancio giù e prende il cavo', pp.gancioAlTocco === true && pp.ev.includes('cavo'), [...new Set(pp.ev)].join(' '));
 } catch (e) { ok('blocco 37: B-25 pilotabile' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 38. G4M BETTY PILOTABILE (18/12, Davide: «se hai altri modelli falli vedere lì, permetti di volare anche con i bombardieri»; id `g3m`, il modello di Meshy che era già il bombardiere
+//     bimotore giapponese della battaglia): aereo del giocatore con DUE eliche, carico fuori dalle gondole, ruotino di coda, dalla parte del Giappone con i gregari G4M, senza gancio
+//     d'arresto (25 m d'ala), con tutte le righe dei dati (nulla «di riserva») e nessun carico nel menu (la vetrina pulita è nel blocco 31). Il controllo fa lo stesso per ogni
+//     bombardiere pilotabile della lista: aggiungere il C-47 o altri è una riga in BOMBARDIERI.
+try {
+  const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
+  const { ASSETTO, RUOTE_GEO } = await import(new URL('../src/sim/pista.js', import.meta.url).href);
+  const { AEREI: DATI } = await import(new URL('../src/sim/aerei-dati.js', import.meta.url).href);
+  const { GIAPPONESI, MODELLO_GREGARIO } = await import(new URL('../src/lato.js', import.meta.url).href);
+  const { MODELLI_BATTAGLIA } = await import(new URL('../src/sim/battaglia.js', import.meta.url).href);
+  const { FLOTTA } = await import(new URL('../src/grafica/flotta.js', import.meta.url).href);
+  const { CARRELLI } = await import(new URL('../src/grafica/carrelli.js', import.meta.url).href);
+  const { AEREI_CARRELLO } = await import(new URL('file://' + path.join(PAC, 'strumenti/carrello-controllo.mjs')).href);
+  const BOMBARDIERI = { g3m: { lato: 'giapponese', apertura: 24.89, lungo: 19.97, nome: 'G4M' }, c47: { lato: 'americano', apertura: 29.11, lungo: 19.43, nome: 'C-47' } };   // apertura e lunghezza vere (m) [DA VERIFICARE con fonti]
+  const MSH = JSON.parse(leggi('strumenti/origine-modelli.json')).modelli;
+  for (const [id, V] of Object.entries(BOMBARDIERI)) {
+    const b = AEREI_GIOCO.find(a => a.id === id);
+    ok(`${id}: è tra gli aerei del giocatore col suo modello e il suo carrello, tutti e tre di Meshy`, !!b && new RegExp(`giocatore-${id}\\.glb`).test(b.modello.file) && new RegExp(`carrello-${id}\\.glb`).test(b.carrello || '') &&
+      ['giocatore-' + id, 'carrello-' + id].every(n => MSH[n] && MSH[n].origine === 'meshy'));
+    if (!b) continue;
+    const el = b.eliche || [], gond = el.length ? Math.abs(el[0].x) + 1.05 : 99;
+    ok(`${id}: due eliche simmetriche, una per gondola (x opposte, stessa z, versi opposti)`, el.length === 2 && Math.abs(el[0].x + el[1].x) < 0.05 && el[0].z === el[1].z && el[0].verso === -el[1].verso && Math.abs(el[0].x) >= 2.5);
+    const c = b.carico, st = c ? c.stazioni : {}, tutte = c ? [...st.bombe, ...st.grappolo, ...st.razzi] : [];
+    ok(`${id}: bombe e razzi appesi sotto le ali, tutti FUORI dalle gondole (x ≥ ${gond.toFixed(1)} m) e dentro la linea del ventre`, !!c && tutte.length > 0 && Math.min(...tutte) >= gond && Math.max(...tutte) <= c.ala[c.ala.length - 1][0] + 0.01, c ? `min ${Math.min(...tutte)}` : 'senza carico');
+    ok(`${id}: apertura ${b.preparazione.misura} m e riga dei dati di volo con ruote, assetto a terra e perno di rullaggio dal modello`, Math.abs(b.preparazione.misura - V.apertura) / V.apertura <= 0.03 && !!DATI[id] && DATI[id].ruote > 1.5 && !!ASSETTO[id] && !!RUOTE_GEO[id] && AEREI_CARRELLO.includes(id));
+    ok(`${id}: senza gancio d'arresto (non sta sul ponte) e col carrello di coda, non a triciclo`, ASSETTO[id].senzaGancio === 1 && !ASSETTO[id].triciclo);
+    ok(`${id}: la camera da dietro sta oltre la coda del modello (z ≥ ${(V.lungo / 2 + 2).toFixed(1)} m)`, b.attacchi.coda[2] >= V.lungo / 2 + 2);
+    // (18/12, C-47) lo stesso aereo come gregario: il modello della battaglia c'è (di Meshy, con la sua apertura vera) e in volo non ha le ruote giù
+    const fl = FLOTTA[b.battaglia.modello], bm = MSH['aereo-' + b.battaglia.modello];
+    ok(`${id}: nella battaglia il modello «${b.battaglia.modello}» c'è in FLOTTA con la sua apertura vera, il file è di Meshy e il carrello di terra non vola (scatole in carrelli.js)`,
+      !!fl && fl.tipo === 'aereo' && Math.abs(fl.misura - V.apertura) / V.apertura <= 0.03 && !!bm && bm.origine === 'meshy' && (CARRELLI[b.battaglia.modello] || []).length >= 2);
+    if (b.preparazione.lunghezza) ok(`${id}: la fusoliera del file è stretta alla lunghezza vera (${V.lungo} m), non solo l'apertura`, Math.abs(b.preparazione.lunghezza - V.lungo) / V.lungo <= 0.01);
+    ok(`${id}: dalla parte ${V.lato}: ${V.lato === 'giapponese' ? 'in GIAPPONESI e ' : ''}i gregari volano lo stesso aereo (MODELLO_GREGARIO → «${id}» in MODELLI_BATTAGLIA)`, (GIAPPONESI.includes(id) === (V.lato === 'giapponese')) && MODELLI_BATTAGLIA[MODELLO_GREGARIO[id]] === id);
+    ok(`${id}: nome «${V.nome}» nel catalogo e nella sigla, testo dell'hangar in inglese con riga in sei lingue`, b.catalogo.breve === V.nome && b.sigla === V.nome && ['it', 'es', 'fr', 'de', 'ja', 'pt'].every(l => leggi(`src/lingua/${l}-carriera.js`).includes(b.catalogo.testo.replace(/'/g, "\\'")) || leggi(`src/lingua/${l}-carriera.js`).includes(b.catalogo.testo)));
+  }
+} catch (e) { ok('blocco 38: bombardieri pilotabili' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

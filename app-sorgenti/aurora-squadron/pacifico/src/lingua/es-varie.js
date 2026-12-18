@@ -192,6 +192,8 @@ export default {
   'The dive-bomber that won Midway: rugged and slow, hits hard on the dive and takes a beating.': 'El bombardero en picado que ganó Midway: robusto y lento, pega fuerte en picado y aguanta lo que le echen.',
   'The Avenger: a big, rugged torpedo bomber. Slow and heavy, takes a beating, hits hard.': 'El Avenger: un gran torpedero, robusto. Lento y pesado, aguanta lo que le echen y pega duro.',
   'The Mitchell: a twin-engine medium bomber. Big, steady and tough, with a nose full of guns. Slow to turn.': 'El Mitchell: un bombardero medio bimotor. Grande, estable y resistente, con el morro lleno de ametralladoras. Lento al virar.',
+  'The Skytrain: the big twin-engine transport. Slow and tough, with only a token machine gun. Fly it carefully.': 'El Skytrain: el gran avión de transporte bimotor. Lento y resistente, con una sola ametralladora simbólica. Hay que pilotarlo con cuidado.',
+  'The Betty: the long-range twin-engine bomber of the Japanese Navy. Big and slow to turn, thin armor, a heavy load of bombs.': 'La Betty: el bombardero bimotor de largo alcance de la Armada japonesa. Grande y lento al virar, blindaje fino y una pesada carga de bombas.',
   "Tactical map: tap to enlarge or shrink (N)": "Mapa táctico: toca para ampliar o reducir (N)",
   "Our forward outpost. Hold it and every raid breaks here first.": "Nuestro puesto avanzado. Mantenlo y toda incursión se romperá aquí primero.",
   "Lagoons and airstrips: the staging ground for the eastern push.": "Lagunas y pistas: la base de partida para el empuje hacia el este.",

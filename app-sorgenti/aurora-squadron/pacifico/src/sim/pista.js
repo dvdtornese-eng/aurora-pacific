@@ -101,6 +101,10 @@ ASSETTO.f6f = { riposo: 0.176, corsa: 0.0, ruota: 0.11 };   // F6F Hellcat (18/1
 // B-25 Mitchell (18/12, Meshy): triciclo come il P-38, riposo misurato sul carrello-b25.glb, ruota [DA VERIFICARE]. `senzaGancio`: il bombardiere di terra non ha il gancio
 // d'arresto (e con 20,6 m d'ala non sta tra l'isola e il bordo del ponte, 19,5 m): sul ponte non prende i cavi (tocca e riparte dalla prua) e il gancio non si disegna
 ASSETTO.b25 = { riposo: -0.005, corsa: 0.0, ruota: 0.12, triciclo: 1, senzaGancio: 1 };
+// G4M Betty (18/12, Meshy): ruotino di coda, riposo misurato sul carrello-g3m.glb (4,3°), ruota [DA VERIFICARE]. `senzaGancio`: bombardiere di terra, con 25 m d'ala non sta sul ponte e non ha il gancio d'arresto (come il B-25)
+ASSETTO.g3m = { riposo: 0.076, corsa: 0.0, ruota: 0.12, senzaGancio: 1 };
+// C-47 Skytrain (18/12, Meshy): ruotino di coda, riposo misurato sul carrello-c47.glb (3,5°), ruota [DA VERIFICARE]. `senzaGancio`: trasporto di terra con 29 m d'ala, non sta sul ponte
+ASSETTO.c47 = { riposo: 0.062, corsa: 0.0, ruota: 0.12, senzaGancio: 1 };
 export const ASSETTO_RISERVA = { riposo: 0.1, corsa: 0.0, ruota: 0.08 };
 
 // (18/12, regole 118) dove stanno le ruote principali sul modello, per l'aereo che a terra ruota attorno al loro asse (grafica/rullaggio.js):
@@ -117,7 +121,9 @@ export const RUOTE_GEO = {
   a6m: { asse: -3.01, largo: 1.11 },
   jfight: { asse: -0.9, largo: 2.0 },
   f6f: { asse: -3.09, largo: 1.7 },   // F6F (18/12): dal carrello di Meshy
-  b25: { asse: -1.18, largo: 2.85 },  // B-25 (18/12): dal carrello di Meshy, misurato da carrello-controllo.mjs
+  b25: { asse: -1.18, largo: 2.85 },
+  g3m: { asse: -3.43, largo: 3.3 },
+  c47: { asse: -4.69, largo: 2.75 },   // C-47 (18/12): dal carrello di Meshy, misurato da carrello-controllo.mjs   // G4M (18/12): dal carrello di Meshy, misurato da carrello-controllo.mjs  // B-25 (18/12): dal carrello di Meshy, misurato da carrello-controllo.mjs
 };
 export const RUOTE_GEO_RISERVA = { asse: -2.4, largo: 1.9 };
 

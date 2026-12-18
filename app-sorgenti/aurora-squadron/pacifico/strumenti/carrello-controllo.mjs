@@ -13,7 +13,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { PAC } from './comune.mjs';
 
-export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight', 'f6f', 'b25'];
+export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight', 'f6f', 'b25', 'g3m', 'c47'];
 // i due a triciclo (ruotino davanti, non dietro): il P-38 e il B-25 (18/12)
 export const TRICICLO = ['p38', 'b25'];
 
@@ -67,7 +67,7 @@ export async function controlla(ok) {
     const d = derivati(g), L = g.Sinistra, R = g.Destra, T = d.terza;
     ok(`carrello ${id}: le due principali sono simmetriche (x opposta, stessa quota e stessa z)`, Math.abs(L.x + R.x) <= 0.12 && Math.abs(L.y - R.y) <= 0.05 && Math.abs(L.z - R.z) <= 0.15,
       `x ${L.x.toFixed(2)}/${R.x.toFixed(2)} y ${L.y.toFixed(2)}/${R.y.toFixed(2)} z ${L.z.toFixed(2)}/${R.z.toFixed(2)}`);
-    ok(`carrello ${id}: le principali stanno sotto le ali, larghe (≥ 1,0 m per lato) e davanti al baricentro (z < 0)`, d.largo >= 1 && d.asse < -0.5 && d.asse > -4, `largo ${d.largo.toFixed(2)} z ${d.asse.toFixed(2)}`);
+    ok(`carrello ${id}: le principali stanno sotto le ali, larghe (≥ 1,0 m per lato) e davanti al baricentro (z da −6 a −0,5 m: il C-47 ha le ruote sotto gondole che stanno a −4,7)`, d.largo >= 1 && d.asse < -0.5 && d.asse > -6, `largo ${d.largo.toFixed(2)} z ${d.asse.toFixed(2)}`);
     ok(`carrello ${id}: ${tri ? 'il ruotino anteriore' : 'il ruotino di coda'} sta sulla mezzeria, ${tri ? 'davanti alle principali' : 'in fondo, ad almeno 4,5 m dalle principali (non a metà fusoliera)'}`,
       Math.abs(T.x) <= 0.12 && (tri ? d.dz <= -2.5 : d.dz >= 4.5 && T.z >= 2), `x ${T.x.toFixed(2)} z ${T.z.toFixed(2)} (${d.dz.toFixed(2)} m dalle principali)`);
     ok(`carrello ${id}: la terza ruota è più alta del fondo delle principali del dislivello giusto per un assetto da 0 a 17° (non una gamba lunga)`, d.riposo >= -0.01 && d.riposo <= 0.3, `assetto ${(d.riposo * 180 / Math.PI).toFixed(1)}°`);

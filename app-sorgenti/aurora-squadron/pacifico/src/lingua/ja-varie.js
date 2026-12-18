@@ -192,6 +192,8 @@ export default {
   'The dive-bomber that won Midway: rugged and slow, hits hard on the dive and takes a beating.': 'ミッドウェーを制した急降下爆撃機。頑丈で低速、急降下の一撃は強烈で打たれ強い。',
   'The Avenger: a big, rugged torpedo bomber. Slow and heavy, takes a beating, hits hard.': 'アヴェンジャー：大型で頑丈な雷撃機。低速で重いが打たれ強く、一撃も重い。',
   'The Mitchell: a twin-engine medium bomber. Big, steady and tough, with a nose full of guns. Slow to turn.': 'ミッチェル。双発の中型爆撃機。大きく安定していて頑丈、機首には機関銃がずらり。旋回は遅い。',
+  'The Skytrain: the big twin-engine transport. Slow and tough, with only a token machine gun. Fly it carefully.': 'スカイトレイン。大型の双発輸送機。遅いが頑丈で、武装は形ばかりの機関銃だけ。気をつけて操縦しよう。',
+  'The Betty: the long-range twin-engine bomber of the Japanese Navy. Big and slow to turn, thin armor, a heavy load of bombs.': 'ベティ。日本海軍の長距離双発爆撃機。大きく旋回は遅く、装甲は薄いが、爆弾を大量に積める。',
   "Tactical map: tap to enlarge or shrink (N)": "戦術マップ：タップで拡大・縮小 (N)",
   "Our forward outpost. Hold it and every raid breaks here first.": "我が前哨基地だ。ここを守れば、あらゆる襲撃はまずここで砕ける。",
   "Lagoons and airstrips: the staging ground for the eastern push.": "環礁と滑走路。東への進撃の足場だ。",

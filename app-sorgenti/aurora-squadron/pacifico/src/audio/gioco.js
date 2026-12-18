@@ -86,7 +86,7 @@ const FREQ_ALTRI = 24000;
 
 // il motore di ogni aereo del giocatore (src/aerei: P-51D Merlin; P-38 due V-1710, un V12 come il Merlin; F4U e P-47
 // il radiale R-2800)
-const MOTORE = { a6m: 'radiale', p51: 'merlin', p38: 'merlin', f4u: 'radiale', p47: 'radiale', jfight: 'radiale', sbd: 'radiale', tbf: 'radiale', f6f: 'radiale', b25: 'radiale' };
+const MOTORE = { a6m: 'radiale', p51: 'merlin', p38: 'merlin', f4u: 'radiale', p47: 'radiale', jfight: 'radiale', sbd: 'radiale', tbf: 'radiale', f6f: 'radiale', b25: 'radiale', g3m: 'radiale', c47: 'radiale' };
 // i tre suoni dei gruppi di voci: quante insieme al massimo (oltre, la più vecchia sfuma)
 const VOCI = { armi: 12, nemici: 14, scoppi: 12, colpi: 6, passaggi: 2, radio: 2, ambiente: 4 };
 // i volumi di base (provati con strumenti/prova-audio.mjs: musica sotto gli effetti di 3-6 dB, picchi sotto −1 dBFS)

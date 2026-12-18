@@ -18,9 +18,12 @@ const sharp = richiedi('sharp');
 
 const [id, entrata, uscita] = process.argv.slice(2);
 // verso il rientro delle gambe principali: 'dentro' (verso la fusoliera) o 'dietro' (verso la coda)
-const PRINCIPALI = { p51: 'dentro', p47: 'dentro', f4u: 'dietro', p38: 'dietro', a6m: 'dentro', tbf: 'dentro', f6f: 'dietro', b25: 'dietro' };
-if (!PRINCIPALI[id] || !entrata || !uscita) { console.error('uso: node prepara-carrello.mjs p51|p47|f4u|p38|a6m|tbf|f6f|b25 carrello-pieno.glb uscita.glb'); process.exit(1); }
+const PRINCIPALI = { p51: 'dentro', p47: 'dentro', f4u: 'dietro', p38: 'dietro', a6m: 'dentro', tbf: 'dentro', f6f: 'dietro', b25: 'dietro', g3m: 'dietro', c47: 'dietro' };   // i bimotori: le gambe rientrano indietro, nelle gondole
+if (!PRINCIPALI[id] || !entrata || !uscita) { console.error('uso: node prepara-carrello.mjs p51|p47|f4u|p38|a6m|tbf|f6f|b25|g3m|c47 carrello-pieno.glb uscita.glb'); process.exit(1); }
 const TRIANGOLI = 1500;   // per gamba
+// ALLINEA=Destra:0.15 sposta di quei metri in z (muso −z) la gamba indicata: serve quando le ruote del modello non sono allineate
+// (il G4M di Meshy aveva la destra 15 cm più avanti della sinistra: controllo carrello-controllo.mjs, z ≤ 15 cm di differenza)
+const ALLINEA = Object.fromEntries((process.env.ALLINEA || '').split(',').filter(Boolean).map(v => { const [n, m] = v.split(':'); return [n, +m]; }));
 const Q = Math.PI / 2;
 
 // metri, riferimento del gioco (muso −z, origine sull'asse dell'elica a metà lunghezza). giro = [x, y, z] in radianti a
@@ -73,6 +76,7 @@ for (const pezzo of PEZZI) {
   let sx = 0, sz = 0, n = 0;
   for (let i = 0; i < pos.length; i += 3) if (pos[i + 1] > cima - 0.08) { sx += pos[i]; sz += pos[i + 2]; n++; }
   const perno = [sx / n, cima, sz / n];
+  const posto = [perno[0], perno[1], perno[2] + (ALLINEA[pezzo.nome] || 0)];   // dove sta il nodo (la maglia resta com'è attorno al perno)
   for (let i = 0; i < pos.length; i++) pos[i] -= perno[i % 3];
   const maglia = doc.createMesh(pezzo.nome).addPrimitive(doc.createPrimitive().setMaterial(materiale)
     .setIndices(accessore('SCALAR', new Uint32Array(tri)))
@@ -80,7 +84,7 @@ for (const pezzo of PEZZI) {
     .setAttribute('NORMAL', accessore('VEC3', new Float32Array(nor)))
     .setAttribute('COLOR_0', accessore('VEC3', new Float32Array(col))));
   // due nodi: quello col perno gira nel gioco, quello sotto porta la maglia (quantize gli cambia posizione e scala)
-  scena.addChild(doc.createNode('Carrello' + pezzo.nome).setTranslation(perno).setExtras({ giro: pezzo.giro })
+  scena.addChild(doc.createNode('Carrello' + pezzo.nome).setTranslation(posto).setExtras({ giro: pezzo.giro })
     .addChild(doc.createNode().setMesh(maglia)));
   console.log(pezzo.nome, 'triangoli', tri.length / 3, 'perno', perno.map(v => v.toFixed(2)).join(' '));
 }

@@ -12,6 +12,13 @@ L = N * S
 NERO, CREMA, BIANCO = (10, 10, 11), (226, 220, 196), (240, 238, 228)
 VERDE, ROSSO, GIALLO, AZZURRO = (70, 150, 70), (196, 44, 36), (222, 186, 44), (70, 120, 170)
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
+# Per le scritte giapponesi dei bombardieri (G4M): il primo carattere che si trova tra questi (Noto Sans CJK JP, OFL, o IPAGothic).
+# Nell'immagine finita restano solo i pixel; se nessuno c'è, le scritte giapponesi si saltano (vedi giapponese()).
+FONT_JP_PROVE = ('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+                 '/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc', '/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc',
+                 os.environ.get('FONT_GIAPPONESE', ''),
+                 '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf', '/usr/share/fonts/truetype/fonts-japanese-gothic.ttf')
+FONT_JP = next((f for f in FONT_JP_PROVE if f and os.path.exists(f)), None)
 
 
 def carattere(px):
@@ -91,6 +98,18 @@ def scala(titolo, sotto, lo, hi, a0, a1, grande, piccolo, numeri, valore, archi=
     lancetta(d, ang(valore), 0.36)
     perno(d)
     return fine(im)
+
+
+def giapponese(im, titolo, sotto=None, y_titolo=0.30, y_sotto=0.69):
+    """Scrive sopra un quadrante già disegnato (senza titolo) la scritta giapponese al posto di quella inglese: titolo in alto, e
+    sotto l'unità. Se non c'è un carattere giapponese sul computer la lascia com'è."""
+    if not FONT_JP:
+        return im
+    d = ImageDraw.Draw(im)
+    d.text((N / 2, N * y_titolo), titolo, font=ImageFont.truetype(FONT_JP, int(0.062 * N)), fill=CREMA, anchor='mm')
+    if sotto:
+        d.text((N / 2, N * y_sotto), sotto, font=ImageFont.truetype(FONT_JP, int(0.046 * N)), fill=CREMA, anchor='mm')
+    return im
 
 
 def altimetro(quota=4200):
@@ -291,6 +310,32 @@ def tutti():
     q['giri2'] = doppia('R.P.M.', 'x100', 0, 45, -150, 150, 5, 1, 5, 26, 28, archi=((16, 27, VERDE),), rossa=30)
     q['liquido2'] = doppia('COOLANT', '°C', 0, 150, -130, 130, 10, 5, 50, 98, 106, archi=((85, 110, VERDE),), rossa=125)
     q['olio2'] = doppia('OIL PRESS', 'LBS', 0, 200, -130, 130, 50, 10, 50, 68, 76, archi=((60, 80, VERDE),), rossa=100)
+    # i bombardieri bimotori (C-47, G4M): una serie di strumenti per ogni motore (la «B» è il secondo motore, con le lancette
+    # un po' diverse), la pressione dell'olio e della benzina da soli, e due lancette sullo stesso quadrante
+    q['giriB'] = scala('R.P.M.', 'x100', 0, 45, -150, 150, 5, 1, 5, 28, archi=((16, 27, VERDE),), rossa=30)
+    q['pressioneB'] = scala('MANIFOLD', 'IN. HG', 10, 75, -140, 140, 5, 1, 10, 48, archi=((26, 46, VERDE),), rossa=61)
+    q['olio_p'] = scala('OIL PRESS', 'LBS SQ IN', 0, 200, -130, 130, 50, 10, 50, 72, archi=((60, 90, VERDE),), rossa=100)
+    q['olio_pB'] = scala('OIL PRESS', 'LBS SQ IN', 0, 200, -130, 130, 50, 10, 50, 76, archi=((60, 90, VERDE),), rossa=100)
+    q['olio_tB'] = scala('OIL TEMP', '°C', 0, 150, -130, 130, 10, 5, 50, 76, archi=((60, 85, VERDE),), rossa=95)
+    q['testeB'] = scala('CYL HEAD', '°C', 0, 350, -130, 130, 50, 10, 100, 214, archi=((150, 232, VERDE),), rossa=260)
+    q['benzinaB'] = carburante('FUEL', 0.66)
+    q['pressione_b'] = scala('FUEL PRESS', 'LBS SQ IN', 0, 25, -130, 130, 5, 1, 5, 16, archi=((14, 18, VERDE),), rossa=22)
+    q['teste2'] = doppia('CYL HEAD', '°C', 0, 350, -130, 130, 50, 10, 100, 205, 214, archi=((150, 232, VERDE),), rossa=260)
+    q['olio_t2'] = doppia('OIL TEMP', '°C', 0, 150, -130, 130, 10, 5, 50, 72, 76, archi=((60, 85, VERDE),), rossa=95)
+    q['carburatore2'] = doppia('CARB AIR', '°C', -50, 50, -130, 130, 10, 5, 50, 20, 24, archi=((15, 40, VERDE),), rossa=40)
+    # il G4M: gli strumenti principali con il nome giapponese al posto dell'inglese [DA VERIFICARE: i nomi sono quelli d'uso
+    # comune nella marina giapponese, non copiati da uno strumento vero]
+    q['velocita_j'] = giapponese(scala('', 'KNOTS', 0, 700, 0, 335, 100, 10, 100, 310, rossa=505, px=0.058), '速度計')
+    q['altimetro_j'] = giapponese(altimetro(4900), '高度計', y_titolo=0.33)
+    q['salita_j'] = giapponese(scala('', '', -6, 6, -260, 80, 1, 0.5, 2, 0.6, fmt='{:.0f}', px=0.07), '昇降計', y_titolo=0.36)
+    q['giri_j'] = giapponese(scala('', 'x100', 0, 45, -150, 150, 5, 1, 5, 27, archi=((16, 27, VERDE),), rossa=30), '回転計')
+    q['pressione_j'] = giapponese(scala('', 'cmHg', 10, 75, -140, 140, 5, 1, 10, 46, archi=((26, 46, VERDE),), rossa=61), '吸気圧力計', y_titolo=0.30)
+    q['giriB_j'] = giapponese(scala('', 'x100', 0, 45, -150, 150, 5, 1, 5, 28, archi=((16, 27, VERDE),), rossa=30), '回転計')
+    q['pressioneB_j'] = giapponese(scala('', 'cmHg', 10, 75, -140, 140, 5, 1, 10, 48, archi=((26, 46, VERDE),), rossa=61), '吸気圧力計', y_titolo=0.30)
+    q['olio_p_j'] = giapponese(scala('', 'kg/cm²', 0, 200, -130, 130, 50, 10, 50, 72, archi=((60, 90, VERDE),), rossa=100), '油圧計')
+    q['olio_pB_j'] = giapponese(scala('', 'kg/cm²', 0, 200, -130, 130, 50, 10, 50, 76, archi=((60, 90, VERDE),), rossa=100), '油圧計')
+    q['olio_t_j'] = giapponese(scala('', '°C', 0, 150, -130, 130, 10, 5, 50, 72, archi=((60, 85, VERDE),), rossa=95), '油温計')
+    q['olio_tB_j'] = giapponese(scala('', '°C', 0, 150, -130, 130, 10, 5, 50, 76, archi=((60, 85, VERDE),), rossa=95), '油温計')
     return q
 
 

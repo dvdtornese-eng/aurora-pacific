@@ -6,13 +6,16 @@
 # nostro, nessuna foto o modello di altri. La camera guarda lungo il muso; il gioco mette il punto dove guarda il muso
 # (cx, cy dell'immagine) sul punto lontano del muso e scala l'immagine con la focale (hud.js, cabinaSotto).
 # Serve Blender come modulo di Python (provato con bpy 5.3):  python3 -m venv venv && venv/bin/pip install bpy pillow
-#   venv/bin/python strumenti/cabine/cabina.py p51d p51d.png [--scala 1] [--campioni 128]     (p51d, p47, f4u, p38, tbf, sbd, a6m, jfight)
+#   venv/bin/python strumenti/cabine/cabina.py p51d p51d.png [--scala 1] [--campioni 128]     (p51d, p47, f4u, p38, tbf, sbd, a6m, jfight, c47, g3m)
 # Con --scala 1 e 128 campioni una fotografia (2477×2084) prende circa 8 minuti su 4 processori; --scala 0.4 e 32
 # campioni bastano per le prove. Ogni processo in parallelo vuole la sua cartella di lavoro: CABINA_LAVORO=/tmp/... .
 # Poi: strumenti/cabine/vedi.py p51d.png 900 (i ritagli dello schermo del gioco, per controllare) e
 # strumenti/cabine/converti.py p51d.png src/grafica/cabine/p51d.webp. Le misure stampate (IMMAGINE ... cx cy raggio)
 # vanno in src/grafica/cabine.js se cambiano FOCALE o gli angoli.
 # Misure in metri dagli occhi del pilota: x a destra, y avanti (verso il muso), z in alto.
+# I bimotori da trasporto e bombardamento (c47, g3m = il G4M «Betty») si guardano dal seggiolino di SINISTRA: l'aereo si costruisce con
+# l'asse in x = 0 e sposta_occhio() sposta tutto a destra, così il montante centrale del parabrezza, la colonnina delle manette e i
+# quadranti dei motori stanno a destra del mirino e il mirino resta libero. La geometria della fotografia (cx, cy, raggio) non cambia.
 import math, os, sys
 import bpy, bmesh
 from mathutils import Vector
@@ -396,7 +399,8 @@ def quadrante(nome):
 
 
 def targhetta_img(testo, fondo=(14, 14, 15), inchiostro=(226, 220, 196), px=44, margine=10, bordo=None, largo=None):
-    f = ImageFont.truetype(quadranti.FONT, px)
+    giap = quadranti.FONT_JP and any(ord(ch) > 0x2E7F for ch in testo)      # scritte giapponesi (G4M): il loro carattere
+    f = ImageFont.truetype(quadranti.FONT_JP if giap else quadranti.FONT, px)
     righe = testo.split('\n')
     w = max(int(f.getlength(r)) for r in righe) + margine * 2
     if largo:
@@ -912,6 +916,192 @@ def gondole(C):
 
 
 # =====================================================================================================================
+# i bombardieri bimotori (G4M, C-47): il pilota siede a sinistra, la cabina è larga, il tetto è pieno
+# =====================================================================================================================
+def sposta_occhio(dx):
+    """La cabina si costruisce con l'asse dell'aereo in x = 0 e il pilota nel seggiolino di sinistra: alla fine tutti i
+    pezzi si spostano di dx verso destra e la camera (che resta in x = 0) si trova così a sinistra dell'asse. Il montante
+    centrale del parabrezza e i quadranti dei motori finiscono a destra del mirino, e il mirino resta libero."""
+    for ob in bpy.context.scene.objects:
+        if ob.parent is None and ob.type not in ('CAMERA', 'LIGHT'):
+            ob.location.x += dx
+
+
+def serra_tetto(C, ys, xs_long, z0, z_lato, y0, y1, esp=2.4, a=0.04, b=0.04):
+    """Il tetto a vetri della serra del G4M: solo i telai. Le centine (archi da un lato all'altro) alle quote ys, e i correnti
+    lungo la cabina agli x di xs_long (in frazione della mezza larghezza); tra i telai si vede il cielo."""
+    xm = C['largo']
+    zr = lambda x: z_lato + (z0 - z_lato) * (1 - abs(x / xm) ** esp)
+    for y in ys:
+        spazza('centina_vetri', [(xm * (-1 + 2 * i / 32), y, zr(xm * (-1 + 2 * i / 32))) for i in range(33)], a, b, M['telaio'], rif=(0, 1, 0), smusso=0.004)
+    for f in xs_long:
+        x = xm * f
+        spazza('corrente_vetri', [(x, y0, zr(x)), (x, y1, zr(x))], a, b, M['telaio'], rif=(0, 0, 1), smusso=0.004)
+
+
+def muso_fusoliera(C, y0, y1, w, z, h, curva=1.2):
+    """Il muso lungo e liscio di un bimotore, un corpo chiuso (non una lastra come muso()): dal parabrezza in avanti la groppa
+    scende piano fino alla punta tonda. w: mezza larghezza (inizio, fine); z: quota della groppa (inizio, fine); h: mezza altezza."""
+    def fn(u, v):
+        top = z[0] + (z[1] - z[0]) * v ** curva
+        ww = w[0] + (w[1] - w[0]) * v
+        hh = h[0] + (h[1] - h[0]) * v
+        rr = math.sqrt(max(0.0, 1 - ((v - 0.82) / 0.18) ** 2)) if v > 0.82 else 1.0
+        a = 2 * PI * u
+        return (ww * rr * math.cos(a), y0 + (y1 - y0) * v, top - hh + hh * rr * math.sin(a))
+    superficie('muso_fusoliera', fn, 40, 32, M['muso'])
+    for v in C.get('muso_giunti', ()):
+        pp = [fn(0.25 + 0.5 * i / 30, v) for i in range(31)]
+        tubo('giunto', [(p[0], p[1], p[2] + 0.0005) for p in pp], 0.0025, M['buio'], n=6)
+
+
+def riempimento(pos, energia=10.0, lato=0.7):
+    """Una luce morbida e debole che guarda in alto, dentro la cabina: fa leggere il soffitto pieno (la luce del giorno che
+    entra dai vetri e rimbalza). pos: dove, già nelle misure della fotografia (x = 0 sono gli occhi del pilota)."""
+    l = bpy.data.lights.new('riempimento', 'AREA')
+    l.energy = energia
+    l.size = lato
+    ob = bpy.data.objects.new('riempimento', l)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = pos
+    ob.rotation_euler = (PI, 0, 0)
+
+
+def tetto(C, y0, y1, z0, z_lato, spesso=0.02, esp=2.4, mat='interno'):
+    """Il soffitto pieno della cabina (nei caccia c'è il vetro): dal bordo del parabrezza indietro, alto al centro (z0) e
+    più basso sui lati (z_lato), con le centine che lo attraversano."""
+    xs = C['largo']
+    def fn(u, v):
+        x = -xs + 2 * xs * u
+        return (x, y0 + (y1 - y0) * v, z_lato + (z0 - z_lato) * (1 - abs(x / xs) ** esp))
+    superficie('tetto', fn, 32, 8, M[mat], spesso=-spesso)
+    for k in range(C.get('centine', 3)):
+        y = y0 + (y1 - y0) * (k + 0.5) / C.get('centine', 3)
+        spazza('centina', [fn(i / 32, (y - y0) / (y1 - y0)) for i in range(33)], 0.035, 0.03, M['telaio'], rif=(0, 1, 0), smusso=0.004)
+
+
+def volante(C, mozzo, r=0.165, apertura=22):
+    """Il volante dei bimotori: la colonna che sale dal pavimento, il mozzo e un cerchio aperto in alto con le due
+    impugnature di gomma (apertura: i gradi lasciati liberi in alto)."""
+    x, y, z = mozzo
+    spazza('colonna', [(x, y + 0.34, -0.95), (x, y + 0.16, z - 0.26), (x, y + 0.04, z)], 0.05, 0.05, M['telaio'], rif=(1, 0, 0), smusso=0.01)
+    cilindro('mozzo', (x, y - 0.012, z), 0.05, 0.07, M['nero'], 'Y', 28, smusso=0.005)
+    cilindro('mozzo_borchia', (x, y - 0.05, z), 0.032, 0.008, M['alluminio'], 'Y', 28)
+    cz = z + 0.02
+    a0, a1 = 90 + apertura, 450 - apertura          # da in alto a sinistra, per il basso, a in alto a destra
+    pp = [(x + r * math.cos(math.radians(a)), y - 0.03, cz + r * math.sin(math.radians(a))) for a in [a0 + (a1 - a0) * i / 40 for i in range(41)]]
+    tubo('cerchio', pp, 0.0145, M['nero'], n=12)
+    for sl in (slice(0, 7), slice(34, 41)):
+        tubo('impugnatura', pp[sl], 0.0185, M['gomma'], n=12)
+    for pt in (pp[0], pp[-1]):
+        sfera('cima_impugnatura', pt, 0.0185, M['gomma'])      # chiude l'estremità del tubo
+    for a in (205, 335):
+        b = (x + r * math.cos(math.radians(a)), y - 0.03, cz + r * math.sin(math.radians(a)))
+        tubo('razza', [(x, y - 0.03, z), b], 0.011, M['nero'], n=8)
+    cilindro('pulsante_volante', (pp[4][0], pp[4][1] - 0.02, pp[4][2]), 0.008, 0.012, M['rosso'], 'Y', 12)
+
+
+def piedistallo(C, x, y, ztop, largo=0.19):
+    """La colonnina in mezzo tra i due piloti: la cassa con le manette (due nere), le eliche (azzurre) e le miscele (rosse),
+    i volantini del trim sui lati."""
+    scatola('piedistallo', (x, y + 0.08, (ztop - 0.95) / 2 - 0.02), (largo, 0.34, ztop + 0.95), M['interno_scuro'], 0.006)
+    scatola('piedistallo_cima', (x, y + 0.04, ztop - 0.012), (largo + 0.02, 0.30, 0.024), M['nero'], 0.006)
+    scatola('fessura', (x, y + 0.04, ztop + 0.0005), (0.012, 0.22, 0.002), M['buio'], 0)
+    # sei leve a coppie: manette (nere), eliche (azzurre), miscele (rosse), una per motore
+    for i, col in enumerate(('nero', 'nero', 'azzurro', 'azzurro', 'rosso', 'rosso')):
+        lx = x - 0.07 + 0.028 * i
+        base_ = Vector((lx, y + 0.12, ztop))
+        ang = 0.45 - 0.07 * (i // 2)
+        cima = base_ + Vector((0, -math.sin(ang), math.cos(ang))) * (0.16 + 0.015 * (i // 2))
+        spazza('leva', [tuple(base_), tuple(cima)], 0.007, 0.011, M['metallo'], rif=(1, 0, 0), smusso=0.001)
+        sfera('pomo', tuple(cima), 0.017 if col == 'nero' else 0.014, M[col])
+    for sg in (-1, 1):
+        cilindro('trim_ruota', (x + sg * (largo / 2 + 0.014), y + 0.12, ztop - 0.10), 0.07, 0.018, M['nero'], 'X', 32, smusso=0.003)
+        cilindro('trim_mozzo', (x + sg * (largo / 2 + 0.026), y + 0.12, ztop - 0.10), 0.014, 0.01, M['alluminio'], 'X', 16)
+    scatola('piedistallo_targa', (x, y - 0.08, ztop - 0.028), (0.14, 0.004, 0.018), M['bianco'], 0)
+
+
+def consolle_bimotore(C):
+    """I ripiani ai lati: a sinistra il volantino del trim e la cassetta dei fusibili, a destra la radio e un pannello di
+    interruttori; sulle pareti scatole e cavi."""
+    xs, b, yp = C['largo'], C['bordo'], C['pannello_y']
+    zs = b(0.3) - 0.17
+    scatola('ripiano_sx', (-xs + 0.065, 0.30, zs), (0.13, 0.66, 0.02), M['interno'], 0.004)
+    scatola('ripiano_dx', (xs - 0.065, 0.30, zs), (0.13, 0.66, 0.02), M['interno'], 0.004)
+    cilindro('trim', (-xs + 0.07, 0.22, zs + 0.055), 0.065, 0.016, M['nero'], 'X', 30, smusso=0.003)
+    cilindro('trim_borchia', (-xs + 0.082, 0.22, zs + 0.055), 0.016, 0.008, M['alluminio'], 'X', 16)
+    scatola('fusibili', (-xs + 0.06, 0.46, zs + 0.04), (0.10, 0.16, 0.06), M['nero'], 0.005)
+    for i in range(6):
+        cilindro('fusibile', (-xs + 0.06, 0.41 + 0.02 * i, zs + 0.073), 0.006, 0.01, M['metallo'] if i % 2 else M['rosso'], 'Z', 10)
+    r = vuoto('radio', (xs - 0.07, 0.40, zs + 0.012))
+    scatola('radio_cassa', (0, 0, 0.03), (0.105, 0.20, 0.06), M['nero'], 0.006, padre=r)
+    for i in range(5):
+        scatola('radio_tasto', (-0.03 + i * 0.015, 0.05, 0.064), (0.009, 0.014, 0.008), M['bianco' if i != 2 else 'rosso'], 0.002, padre=r)
+    manopola(vuoto('radio_sopra', (xs - 0.07, 0.38, zs + 0.072)), -0.02, 0.0, 0.012, 0.012)
+    scatola('interruttori_cassa', (xs - 0.07, 0.16, zs + 0.03), (0.11, 0.2, 0.04), M['nero'], 0.004)
+    e2 = vuoto('interruttori_sopra', (xs - 0.07, 0.16, zs + 0.05))
+    for i in range(4):
+        for j in range(2):
+            interruttore(e2, -0.027 + j * 0.05, -0.07 + i * 0.045, su=(i + j) % 3 != 0)
+    for s_ in (-1, 1):
+        scatola('scatola_parete', (s_ * (xs - 0.02), 0.50 if s_ < 0 else 0.33, b(0.4) - 0.07), (0.035, 0.11, 0.07), M['interno'], 0.006)
+        tubo('cavo_parete', [(s_ * (xs - 0.012), yv, b(yv) - 0.045 - 0.006 * math.sin(yv * 9)) for yv in (-0.3, -0.1, 0.1, 0.3, 0.5, yp)], 0.006, M['gomma'])
+        tubo('cavo_parete2', [(s_ * (xs - 0.012), yv, b(yv) - 0.16 - 0.005 * math.cos(yv * 7)) for yv in (-0.3, 0.0, 0.3, yp)], 0.004, M['alluminio'])
+
+
+def pannello_alto(C, centro, mezzo, rows, targa=None):
+    """Il pannello sopra la testa (C-47): una lastra sotto il soffitto, vista dal basso, con file di interruttori. centro:
+    (x, y, z); mezzo: (mezza larghezza, mezza lunghezza); rows: lista di file (v, [interruttori (u, su, etichetta)])."""
+    e = vuoto('pannello_alto', centro, (PI, 0, 0))
+    lastra('pannello_alto', tondo_rett(-mezzo[0], -mezzo[1], mezzo[0], mezzo[1], 0.012), 0.012, M['cruscotto'], e)
+    for v, sw in rows:
+        for u, su, et, *guardia in sw:
+            interruttore(e, u, v, su, guardia[0] if guardia else None, et)
+    if targa:
+        for tg in targa:
+            targhetta(e, *tg)
+    return e
+
+
+def gondola_g(C, x, z, r, y0, y1, ogiva=0.30, mat='muso'):
+    """I due motori sulle ali, ai lati (il pilota li vede dal vetro laterale): la gondola tonda con il labbro di alluminio,
+    il motore scuro nella bocca e l'ogiva dell'elica. Le misure sono più vicine all'asse del vero: servono a mostrare
+    il motore nell'angolo dell'immagine."""
+    for s_ in (-1, 1):
+        cx = s_ * x
+        def corpo(u, v, cx=cx):
+            yy = y0 + (y1 - y0) * v
+            rr = r * (0.78 + 0.22 * passo(v / 0.30)) * (1 - 0.07 * max(0.0, (v - 0.85) / 0.15))
+            a = 2 * PI * u
+            return (cx + rr * math.cos(a), yy, z + rr * 1.04 * math.sin(a))
+        superficie('gondola', corpo, 40, 24, M[mat])
+        anello('labbro', (cx, y1 + 0.02, z), r * 0.80, r * 0.97, 0.07, M['alluminio'], 48, asse='Y')
+        cilindro('motore_bocca', (cx, y1 - 0.06, z), r * 0.80, 0.12, M['buio'], 'Y', 36)
+        for k in range(14):
+            a = 2 * PI * k / 14
+            cilindro('cilindro_motore', (cx + r * 0.62 * math.cos(a), y1 - 0.01, z + r * 0.62 * math.sin(a)), r * 0.095, 0.06, M['acciaio'], 'Y', 10)
+        def og(u, v, cx=cx):
+            yy = y1 + 0.02 + ogiva * v
+            rr = r * 0.30 * math.sqrt(max(0.0, 1 - v * v * 0.98))
+            a = 2 * PI * u
+            return (cx + rr * math.cos(a), yy, z + rr * math.sin(a))
+        superficie('ogiva', og, 30, 12, M['acciaio'])
+        for k in range(3):
+            a = PI / 2 + k * 2 * PI / 3
+            spazza('pala', [(cx + r * 0.22 * math.cos(a), y1 + 0.06, z + r * 0.22 * math.sin(a)), (cx + r * 1.6 * math.cos(a), y1 + 0.08, z + r * 1.6 * math.sin(a))],
+                   0.09, 0.012, M['nero'], rif=(0, 1, 0), smusso=0.002)
+
+
+def ala_piana(C, x0, x1, z, y_bordo, corda, sale=0.03, mat='muso', rastremata=0.25):
+    """Il dorso dell'ala che esce dalla fusoliera, visto dall'alto: il bordo d'attacco arretra verso la punta."""
+    for s_ in (-1, 1):
+        def fn(u, v, s_=s_):
+            x = x0 + (x1 - x0) * u
+            return (s_ * x, y_bordo - rastremata * (x - x0) - corda * v, z + sale * (x - x0) / max(0.1, x1 - x0) + 0.05 * math.sin(PI * min(1.0, v * 1.4)))
+        superficie('ala', fn, 12, 10, M[mat], spesso=0.04)
+
+
+# =====================================================================================================================
 # gli aerei
 # =====================================================================================================================
 def passo(t):
@@ -1195,6 +1385,151 @@ def jfight():
     return C
 
 
+def c47():
+    """C-47 Skytrain (18/12): cabina larga con il pilota nel seggiolino di sinistra, parabrezza piatto con il montante
+    centrale a destra del mirino, soffitto con il pannello degli interruttori, cruscotto verde oliva con gli strumenti
+    doppi dei due motori (R-1830), colonnina con manette, eliche e miscele in mezzo, volante, muso liscio e i motori ai lati."""
+    eo = 0.40                                        # quanto il pilota sta a sinistra dell'asse
+    q = 0.028                                        # raggio degli strumenti dei motori
+    S1, S2 = 0.078, -0.032                           # le due file dei sei strumenti di volo
+    E1, E2, E3 = 0.092, 0.016, -0.060                # le tre file dei motori
+    cs = (-0.158, -0.088, 0.088, 0.158)              # le colonne dei motori: sinistro (due) e destro (due)
+    C = base(
+        largo=0.70, bordo=lambda y: -0.30 + 0.06 * passo((y - 0.1) / 0.9),
+        cappa_y0=0.74, cappa_y1=1.20, cappa_z=-0.180, cappa_sale=-0.03, cappa_esp=7.0, rotolo=0.014,
+        pannello_y=0.88, pannello_z=-0.36,
+        contorno=tondo_rett(-0.66, -0.20, 0.66, 0.16, 0.018),
+        strumenti=[
+            (-0.52, S1, 0.038, 'velocita'), (-0.40, S1, 0.038, 'orizzonte'), (-0.28, S1, 0.038, 'altimetro'),
+            (-0.52, S2, 0.038, 'virata'), (-0.40, S2, 0.038, 'giro'), (-0.28, S2, 0.038, 'salita'),
+            (-0.615, 0.082, 0.020, 'orologio'), (-0.615, 0.010, 0.022, 'aspirazione'),
+            (0.28, S1, 0.038, 'velocita'), (0.40, S1, 0.038, 'orizzonte'), (0.52, S1, 0.038, 'altimetro'),
+            (0.28, S2, 0.038, 'virata'), (0.40, S2, 0.038, 'bussola'), (0.52, S2, 0.038, 'salita'),
+            (0.615, 0.082, 0.020, 'orologio'), (0.615, 0.010, 0.022, 'aspirazione'),
+            # i due motori: a sinistra giri e pressione, olio, teste e benzina; a destra la stessa serie (le lancette un po' diverse)
+            (cs[0], E1, q, 'giri'), (cs[1], E1, q, 'pressione'), (cs[0], E2, q, 'olio_p'), (cs[1], E2, q, 'olio_t'), (cs[0], E3, q, 'teste'), (cs[1], E3, q, 'benzina'),
+            (cs[2], E1, q, 'giriB'), (cs[3], E1, q, 'pressioneB'), (cs[2], E2, q, 'olio_pB'), (cs[3], E2, q, 'olio_tB'), (cs[2], E3, q, 'testeB'), (cs[3], E3, q, 'benzinaB'),
+            (0.0, 0.070, 0.026, 'carburatore2'), (0.0, -0.005, 0.026, 'olio_t2'),
+            (-0.50, -0.125, 0.026, 'idraulica'), (-0.41, -0.125, 0.022, 'ossigeno_p'), (-0.33, -0.125, 0.022, 'amperometro'),
+            (0.33, -0.125, 0.022, 'pressione_b'), (0.42, -0.125, 0.026, 'idraulica'), (0.51, -0.125, 0.022, 'ossigeno_p'),
+        ],
+        righe=[dict(punti=tondo_rett(-0.585, -0.092, -0.215, 0.125, 0.014), mat='bianco', largo=0.0018),
+               dict(punti=tondo_rett(0.215, -0.092, 0.585, 0.125, 0.014), mat='bianco', largo=0.0018),
+               dict(punti=tondo_rett(-0.205, -0.098, 0.205, 0.125, 0.014), mat='giallo', largo=0.0018)],
+        interruttori=[(-0.17, -0.150, True, None, 'L MAG'), (-0.12, -0.150, True, None, 'R MAG'), (0.12, -0.150, True, None, 'L MAG'), (0.17, -0.150, True, None, 'R MAG'),
+                      (-0.06, -0.150, False, 'rosso', None), (0.06, -0.150, False, 'rosso', None), (0.0, -0.150, True, None, 'BAT')],
+        spie=[(-0.035, -0.060, 'rosso', 0.005), (0.035, -0.060, 'verde', 0.005), (-0.035, -0.035, 'giallo', 0.005), (0.035, -0.035, 'verde', 0.005)],
+        manopole=[(-0.62, -0.150, 0.011, 0.012), (0.62, -0.150, 0.011, 0.012)],
+        targhette=[(-0.123, 0.141, 'LEFT  ENGINE', 0.0065), (0.123, 0.141, 'RIGHT  ENGINE', 0.0065), (0.0, 0.141, 'C-47', 0.0075),
+                   (cs[0], E1 - 0.04, 'TACH', 0.0045), (cs[1], E1 - 0.04, 'MAN PRESS', 0.0045), (cs[2], E1 - 0.04, 'TACH', 0.0045), (cs[3], E1 - 0.04, 'MAN PRESS', 0.0045),
+                   (-0.40, 0.131, 'PILOT', 0.005), (0.40, 0.131, 'COPILOT', 0.005)],
+        viti=[(-0.64, -0.18), (0.64, -0.18), (-0.64, 0.14), (0.64, 0.14), (-0.20, 0.145), (0.20, 0.145), (-0.20, -0.18), (0.20, -0.18)],
+        muso_y=3.3, muso_largo=(0.62, 0.34), muso_z=(-0.125, -0.34), muso_cade=0.25, muso_curva=1.2, muso_piatto=3.2, muso_giunti=(0.35, 0.62),
+        montante_basso=(0.67, 1.22, -0.11), montante_alto=(0.62, 1.04, 0.50), montante=(0.05, 0.06), traversa_alta=True,
+        arco=dict(y=-0.25, avanti=0.30, z=0.55, esp=0.40, stringe=1.0, spesso=0.05, largo=0.06),
+        telai=[
+            dict(punti=[(0.0, 1.23, -0.11), (0.0, 1.06, 0.50)], a=0.055, b=0.06, rif=(0, 1, 0.3)),                    # il montante centrale
+            dict(punti=[(0.34, 1.22, -0.11), (0.32, 1.05, 0.50)], a=0.04, b=0.05, rif=(0, 1, 0.3)),                   # e uno a destra
+            dict(punti=[(-0.67, 1.22, 0.19), (0.67, 1.22, 0.19)], a=0.035, b=0.04, rif=(0, 0, 1)),                    # la traversa dei pannelli alti
+        ] + [dict(punti=[(sx * 0.696, 0.62, -0.26), (sx * 0.69, 0.60, 0.42)], a=0.045, b=0.05, rif=(1, 0, 0)) for sx in (-1, 1)]
+          + [dict(punti=[(sx * 0.69, 0.30, 0.40), (sx * 0.685, 0.62, 0.42), (sx * 0.65, 1.04, 0.48)], a=0.045, b=0.045, rif=(0, 0, 1)) for sx in (-1, 1)]
+          + [dict(punti=[(sx * 0.69, 0.05, -0.06), (sx * 0.695, 0.62, -0.06)], a=0.03, b=0.03, rif=(0, 0, 1)) for sx in (-1, 1)],
+    )
+    colori(interno=(0.115, 0.135, 0.065), palpebra=(0.016, 0.017, 0.012), telaio=(0.045, 0.055, 0.028), muso=(0.062, 0.066, 0.030), muso_ruvido=0.7)
+    M['cruscotto'] = materiale('cruscotto', (0.045, 0.052, 0.026), 0.62, rilievo=0.35, grana=900, varia=0.35, macchie=14, sporco=0.5)
+    M['azzurro'] = materiale('azzurro', (0.03, 0.08, 0.30), 0.45)
+    fianchi(C); cappa(C); parabrezza(C); cruscotto(C); consolle_bimotore(C)
+    muso_fusoliera(C, 1.0, 3.3, (0.62, 0.30), (-0.20, -0.34), (0.55, 0.32))
+    tetto(C, 0.30, 1.06, 0.55, 0.40)
+    pannello_alto(C, (0.0, 0.62, 0.500), (0.17, 0.20), [
+        (0.15, [(-0.11, True, 'L'), (-0.055, True, 'IGN'), (0.0, False, 'BAT'), (0.055, True, 'IGN'), (0.11, True, 'R')]),
+        (0.045, [(-0.11, True, 'PUMP'), (-0.055, False, 'HEAT'), (0.0, True, 'LAND'), (0.055, False, 'NAV'), (0.11, True, 'PUMP')]),
+        (-0.06, [(-0.11, False, 'INST'), (-0.055, True, 'CABIN'), (0.0, True, 'PITOT'), (0.055, False, 'ANTI'), (0.11, True, 'DOME')]),
+    ], targa=[(0.0, 0.195, 'OVERHEAD', 0.006), (0.0, -0.145, 'ENGINE  START  -  LIGHTS', 0.0055)])
+    volante(C, (-eo, 0.48, -0.46))
+    piedistallo(C, 0.0, 0.60, -0.52)
+    gondola_g(C, 3.2, -1.05, 0.60, -0.8, 2.9, ogiva=0.30)
+    ala_piana(C, 0.70, 7.0, -1.75, 0.45, 3.4)
+    riempimento((0.0, 0.30, -0.10), energia=4.0)
+    sposta_occhio(eo)
+    return C
+
+
+def muso_vetri():
+    """I telai del muso di vetro del G4M (cinque correnti e tre cerchi che si stringono verso la punta, lontana e bassa):
+    la groppa del muso scende piano davanti al parabrezza e si vede appena sopra il cruscotto."""
+    def pt(t, x0):
+        return (x0 * (1 - t) ** 0.9, 1.17 + 2.43 * t, -0.17 - 0.17 * t ** 0.8)
+    r = [dict(punti=[pt(t / 12, x0) for t in range(13)], a=0.018, b=0.018, rif=(0, 0, 1)) for x0 in (-0.52, -0.26, 0.0, 0.26, 0.52)]
+    for t in (0.22, 0.46, 0.72):
+        r.append(dict(punti=[pt(t, -0.52 + 1.04 * i / 10) for i in range(11)], a=0.018, b=0.018, rif=(0, 1, 0)))
+    return r
+
+
+def g3m():
+    """Mitsubishi G4M «Betty» (18/12; nel gioco l'id è g3m): la serra di vetro in alto davanti, il pilota a sinistra, il
+    parabrezza a pannelli piani con molti telai e il montante centrale a destra del mirino, il volante, due serie di strumenti
+    dei motori con le targhette giapponesi e inglesi, la colonnina con le manette in mezzo, il cruscotto verde-grigio opaco,
+    l'interno verde chiaro «amber-gray». Il muso è un lungo vetro (solo i telai) che scende; le gondole stanno ai lati. [DA VERIFICARE:
+    la disposizione degli strumenti e le scritte giapponesi sono plausibili, non copiate da un aereo vero.]"""
+    eo = 0.30
+    q = 0.026
+    S1, S2 = 0.045, -0.050
+    E1, E2, E3 = 0.060, -0.005, -0.070
+    cs = (-0.100, -0.035, 0.090, 0.155)
+    C = base(
+        largo=0.56, bordo=lambda y: -0.28 + 0.05 * passo((y - 0.1) / 0.9),
+        cappa_y0=0.66, cappa_y1=1.10, cappa_z=-0.150, cappa_sale=-0.03, cappa_esp=6.0, rotolo=0.012,
+        pannello_y=0.78, pannello_z=-0.32,
+        contorno=tondo_rett(-0.52, -0.175, 0.52, 0.125, 0.016),
+        strumenti=[
+            (-0.405, S1, 0.036, 'velocita_j'), (-0.30, S1, 0.036, 'orizzonte'), (-0.195, S1, 0.036, 'altimetro_j'),
+            (-0.405, S2, 0.036, 'virata'), (-0.30, S2, 0.036, 'giro'), (-0.195, S2, 0.036, 'salita_j'),
+            (-0.485, 0.085, 0.020, 'orologio'), (-0.485, 0.015, 0.024, 'bussola'),
+            (-0.485, -0.060, 0.022, 'aspirazione'),
+            # i due motori: a sinistra una serie (giri, pressione, olio, olio caldo, teste, benzina), a destra la stessa
+            (cs[0], E1, q, 'giri_j'), (cs[1], E1, q, 'pressione_j'), (cs[0], E2, q, 'olio_p_j'), (cs[1], E2, q, 'olio_t_j'), (cs[0], E3, q, 'teste'), (cs[1], E3, q, 'benzina'),
+            (cs[2], E1, q, 'giriB_j'), (cs[3], E1, q, 'pressioneB_j'), (cs[2], E2, q, 'olio_pB_j'), (cs[3], E2, q, 'olio_tB_j'), (cs[2], E3, q, 'testeB'), (cs[3], E3, q, 'benzinaB'),
+            (0.027, 0.040, 0.022, 'carburatore2'),
+            (0.25, S1, 0.034, 'velocita'), (0.35, S1, 0.034, 'altimetro'), (0.45, S1, 0.034, 'salita'),
+            (0.25, S2, 0.034, 'virata'), (0.35, S2, 0.034, 'orizzonte'), (0.45, S2, 0.034, 'giro'),
+            (-0.43, -0.125, 0.022, 'idraulica'), (-0.35, -0.125, 0.020, 'ossigeno_p'), (0.38, -0.125, 0.022, 'amperometro'), (0.46, -0.125, 0.020, 'pressione_b'),
+        ],
+        righe=[dict(punti=tondo_rett(-0.455, -0.090, -0.150, 0.100, 0.012), mat='bianco', largo=0.0016)],
+        interruttori=[(-0.10, -0.140, True, None, '左'), (-0.05, -0.140, True, None, '右'), (0.05, -0.140, True, None, 'L'), (0.10, -0.140, True, None, 'R'),
+                      (0.0, -0.140, False, 'rosso', None), (-0.20, -0.145, True, None, None), (-0.25, -0.145, False, None, None)],
+        spie=[(-0.03, -0.095, 'rosso', 0.005), (0.03, -0.095, 'verde', 0.005), (0.0, 0.098, 'giallo', 0.005)],
+        manopole=[(-0.49, -0.140, 0.011, 0.012), (0.49, -0.140, 0.011, 0.012)],
+        targhette=[(-0.068, 0.104, '左発動機  L ENG', 0.0062), (0.123, 0.104, '右発動機  R ENG', 0.0062), (0.027, 0.104, 'G4M', 0.007),
+                   (-0.30, 0.104, '一式陸攻', 0.0075), (0.35, 0.104, 'NO.2  INSTRUMENTS', 0.0048), (-0.30, -0.100, 'GYRO', 0.0045),
+                   (-0.485, 0.052, 'TIME', 0.004), (0.027, 0.010, 'CARB', 0.004)],
+        viti=[(-0.50, -0.155), (0.50, -0.155), (-0.50, 0.105), (0.50, 0.105), (-0.17, 0.107), (0.17, 0.107), (-0.17, -0.155), (0.17, -0.155)],
+        muso_y=2.0, muso_largo=(0.40, 0.18), muso_z=(-0.30, -0.45), muso_cade=0.3, muso_curva=1.2, muso_piatto=3.0, muso_giunti=(0.5,),
+        montante_basso=(0.56, 1.16, -0.16), montante_alto=(0.50, 1.00, 0.38), montante=(0.04, 0.05), traversa_alta=True,
+        arco=dict(y=-0.25, avanti=0.25, z=0.41, esp=0.5, stringe=1.0, spesso=0.045, largo=0.05),
+        telai=[
+            dict(punti=[(0.0, 1.17, -0.16), (0.0, 1.01, 0.38)], a=0.045, b=0.05, rif=(0, 1, 0.3)),                    # il montante centrale
+            dict(punti=[(0.28, 1.16, -0.16), (0.26, 1.00, 0.38)], a=0.035, b=0.045, rif=(0, 1, 0.3)),                 # un montante a destra
+            dict(punti=[(-0.56, 1.16, 0.17), (0.0, 1.17, 0.17), (0.56, 1.16, 0.17)], a=0.03, b=0.04, rif=(0, 0, 1)),  # la traversa dei pannelli alti
+        ] + [dict(punti=[(sx * 0.558, 0.64, -0.24), (sx * 0.55, 0.62, 0.30)], a=0.032, b=0.04, rif=(1, 0, 0)) for sx in (-1, 1)]
+          + [dict(punti=[(sx * 0.55, 0.40, -0.24), (sx * 0.54, 0.38, 0.30)], a=0.03, b=0.035, rif=(1, 0, 0)) for sx in (-1, 1)]
+          + [dict(punti=[(sx * 0.55, 0.30, 0.29), (sx * 0.55, 0.62, 0.30), (sx * 0.50, 1.00, 0.36)], a=0.04, b=0.04, rif=(0, 0, 1)) for sx in (-1, 1)]
+          + muso_vetri(),
+    )
+    colori(interno=(0.215, 0.215, 0.125), palpebra=(0.014, 0.015, 0.014), telaio=(0.105, 0.11, 0.07), muso=(0.045, 0.075, 0.036), muso_ruvido=0.62)
+    M['cruscotto'] = materiale('cruscotto', (0.034, 0.044, 0.037), 0.72, rilievo=0.35, grana=900, varia=0.3, macchie=14, sporco=0.5)
+    M['azzurro'] = materiale('azzurro', (0.03, 0.08, 0.30), 0.45)
+    fianchi(C); cappa(C); parabrezza(C); cruscotto(C); consolle_bimotore(C)
+    serra_tetto(C, (0.50, 0.78), (-0.5, 0.0, 0.5), 0.40, 0.28, 0.30, 1.0, a=0.03, b=0.032)
+    volante(C, (-eo, 0.46, -0.43), r=0.15)
+    piedistallo(C, 0.0, 0.56, -0.46, largo=0.17)
+    gondola_g(C, 3.6, -0.95, 0.52, -0.5, 3.2, ogiva=0.28)
+    ala_piana(C, 0.60, 7.0, -1.35, 0.45, 3.2)
+    riempimento((0.0, 0.30, -0.10), energia=4.0)
+    sposta_occhio(eo)
+    return C
+
+
 def principale():
     import argparse
     ap = argparse.ArgumentParser()
@@ -1214,7 +1549,7 @@ def principale():
 
 LUCE = {}
 
-AEREI.update({'tbf': tbf, 'sbd': sbd, 'a6m': a6m, 'jfight': jfight})
+AEREI.update({'tbf': tbf, 'sbd': sbd, 'a6m': a6m, 'jfight': jfight, 'c47': c47, 'g3m': g3m})
 
 if __name__ == '__main__':
     principale()

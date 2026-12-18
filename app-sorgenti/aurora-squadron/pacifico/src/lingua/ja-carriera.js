@@ -182,6 +182,8 @@ export default {
   "The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.": "ジャグ。重くて頑丈。最強の火力、被害に動じず、旋回は最も大回り。",
   "The Avenger: a big, rugged torpedo bomber. Slow and heavy, takes a beating, hits hard.": "アヴェンジャー。大型で頑丈な雷撃機。遅くて重く、打たれ強く、攻撃は強烈。",
   "The Mitchell: a twin-engine medium bomber. Big, steady and tough, with a nose full of guns. Slow to turn.": "ミッチェル。双発の中型爆撃機。大きく安定していて頑丈、機首には機関銃がずらり。旋回は遅い。",
+  "The Skytrain: the big twin-engine transport. Slow and tough, with only a token machine gun. Fly it carefully.": "スカイトレイン。大型の双発輸送機。遅いが頑丈で、武装は形ばかりの機関銃だけ。気をつけて操縦しよう。",
+  "The Betty: the long-range twin-engine bomber of the Japanese Navy. Big and slow to turn, thin armor, a heavy load of bombs.": "ベティ。日本海軍の長距離双発爆撃機。大きく旋回は遅く、装甲は薄いが、爆弾を大量に積める。",
   "The dive-bomber that won Midway: rugged and slow, hits hard on the dive and takes a beating.": "ミッドウェーを制した急降下爆撃機。頑丈で遅く、急降下で強烈に命中し、打たれ強い。",
   "The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.": "ゼロ戦。羽のように軽く、驚異的に俊敏。どの機より旋回で勝るが、一連射で墜ちる。",
   "A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.": "俊敏な日本の戦闘機。軽く旋回が速いが装甲は薄い。賢く戦え。",

@@ -109,6 +109,8 @@ export const FLOTTA = {
   // dall'1/12 il file del G3M è l'«Emerald Warbird» di Meshy, che sembra un G4M «Betty» [DA VERIFICARE]: stessa apertura
   // (25 m); il nome g3m resta perché lo usa la battaglia
   g3m: { f: file('aereo-g3m'), tipo: 'aereo', avanti: '-x', misura: 25, luce: { k: 1.7 } },
+  // 18/12: il C-47 Skytrain di Davide (Meshy), pilotabile e gregario; ridotto dal file stretto alla lunghezza vera (prepara-caccia.mjs, SOLO_POSA=1), muso verso −z
+  c47: { f: file('aereo-c47'), tipo: 'aereo', avanti: '-z', misura: 29.11, luce: { k: 1.5, gamma: 0.7 } },
   d3a: { f: file('aereo-d3a'), tipo: 'aereo', avanti: '-x', misura: 14.4, pieghe: true, luce: { k: 1.35 } },
   // a terra
   tiger: { f: file('terra-tiger'), tipo: 'terra', avanti: '+z', misura: 9.5, pieghe: true, luce: { k: 3.7 } },

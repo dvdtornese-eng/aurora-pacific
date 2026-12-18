@@ -248,8 +248,8 @@ export default {
   // ---- créditos (um nó de texto por vez, entre um link e outro) ----
   '3D models from Sketchfab, simplified for the game:': 'Modelos 3D do Sketchfab, simplificados para o jogo:',
   'by {} (': 'de {} (',
-  '). Zeros, A6M, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, the Japanese Fighter, the Japanese twin-engine bomber, the aircraft carriers, the Japanese destroyer, the American destroyer (Fletcher), the battleship, hangars, control tower, rocks, clouds and the seated pilot: models created with':
-    '). Zeros, A6M, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, o caça japonês, o bombardeiro bimotor japonês, os porta-aviões, o contratorpedeiro japonês, o contratorpedeiro americano (Fletcher), o encouraçado, hangares, torre de controle, rochas, nuvens e o piloto sentado: modelos criados com',
+  '). Zeros, A6M, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, C-47 Skytrain, the Japanese Fighter, the G4M Betty (the Japanese twin-engine bomber), the aircraft carriers, the Japanese destroyer, the American destroyer (Fletcher), the battleship, hangars, control tower, rocks, clouds and the seated pilot: models created with':
+    '). Zeros, A6M, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, C-47 Skytrain, o caça japonês, o G4M Betty (o bombardeiro bimotor japonês), os porta-aviões, o contratorpedeiro japonês, o contratorpedeiro americano (Fletcher), o encouraçado, hangares, torre de controle, rochas, nuvens e o piloto sentado: modelos criados com',
   '), simplified for the game. Trees and bushes:': '), simplificados para o jogo. Árvores e arbustos:',
   'by Rob Tuytel and Rico Cilliers on Poly Haven (': 'de Rob Tuytel e Rico Cilliers no Poly Haven (',
   '), bush branches generated with': '), galhos de arbustos gerados com',

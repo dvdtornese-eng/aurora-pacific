@@ -182,6 +182,8 @@ export default {
   "The Jug: heavy and rugged. The hardest hitter, shrugs off damage, turns the widest.": "Der Jug: schwer und robust. Schlägt am härtesten zu, steckt Schaden weg, kurvt am weitesten.",
   "The Avenger: a big, rugged torpedo bomber. Slow and heavy, takes a beating, hits hard.": "Der Avenger: ein großer, robuster Torpedobomber. Langsam und schwer, steckt viel weg, schlägt hart zu.",
   "The Mitchell: a twin-engine medium bomber. Big, steady and tough, with a nose full of guns. Slow to turn.": "Die Mitchell: ein zweimotoriger mittlerer Bomber. Groß, stabil und zäh, mit einer Nase voller MGs. Träge in der Kurve.",
+  "The Skytrain: the big twin-engine transport. Slow and tough, with only a token machine gun. Fly it carefully.": "Die Skytrain: das große zweimotorige Transportflugzeug. Langsam und zäh, mit nur einem symbolischen MG. Vorsichtig fliegen.",
+  "The Betty: the long-range twin-engine bomber of the Japanese Navy. Big and slow to turn, thin armor, a heavy load of bombs.": "Die Betty: der zweimotorige Langstreckenbomber der japanischen Marine. Groß und träge in der Kurve, dünne Panzerung, eine schwere Bombenlast.",
   "The dive-bomber that won Midway: rugged and slow, hits hard on the dive and takes a beating.": "Der Sturzbomber, der Midway gewann: robust und langsam, trifft hart im Sturz und steckt viel weg.",
   "The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.": "Die Zero: federleicht und unglaublich wendig. Kurvt jeden aus, aber eine Salve und sie ist weg.",
   "A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.": "Ein wendiger japanischer Jäger: leicht, kurvt schnell, aber dünn gepanzert. Kämpfe klug.",

@@ -49,6 +49,7 @@ const sharp = richiedi('sharp');
 
 // Le misure (metri). Nel riferimento della POSA (punto 1: muso −z, centro del riquadro in 0, prima di girare):
 //   misura      apertura alare vera
+//   lunghezza   (facoltativo) lunghezza vera: il modello si stringe lungo il muso fino a questa misura
 //   beccheggio  di quanto il file sta col muso in su (gradi): i modelli di Meshy con il ruotino di coda stanno posati a
 //               terra, a muso alto. Si misura sul piano delle punte delle pale (perpendicolare all'asse dell'elica):
 //               il modello si gira di tanto col muso in giù, così l'asse dell'elica è dritto lungo z, come nel P-51D
@@ -56,10 +57,11 @@ const sharp = richiedi('sharp');
 //   carrello    scatole come in carrelli.js (oltre a quelle di carrelli.js per lo stesso nome)
 // Nel riferimento del GIOCO (dopo il punto 3: asse dell'elica lungo z a y = 0, centro del riquadro in z = 0):
 //   sotto       scatole { x: [|x| da, a], z: [da, a], y } dove toglie i triangoli col centro più in basso di y: i resti
-//               del carrello che le scatole della posa non prendono (gambe inclinate, portelli, il serbatoio sotto la pancia)
+//               del carrello che le scatole della posa non prendono (gambe inclinate, portelli, il serbatoio sotto la pancia); con
+//               `punta: true` conta il vertice più basso del triangolo (le punte sottili sotto una gondola, G4M)
 //   pale        le pale ferme del file da togliere (nel gioco girano quelle di caccia.js): [z0, z1, r0, r1, xmin] toglie
 //               i triangoli col centro fra z0 e z1, lontani da r0 a r1 dall'asse di un'elica e (se c'è xmin) con |x| più
-//               grande di xmin. Ogive e mozzi restano (sono tondi: fermi o che girano si vedono uguali)
+//               grande di xmin e (se c'è ymax) più in basso di ymax (le punte delle pale che passano sotto la pancia: C-47). Ogive e mozzi restano (sono tondi: fermi o che girano si vedono uguali)
 // Le misure del 6/12 (strumenti di prova: punte delle pale, fette a raggi attorno all'asse, viste con la griglia):
 //   f4u  pale tre, punte a 1,94-2,0 m; piano delle punte inclinato di 12,4° (anche la corda di ala e piani di coda
 //        sta a ~13°); mozzo d'argento r 0,22 e ogiva r 0,13 davanti; faccia della cappottatura a z −4,22 (gioco)
@@ -97,6 +99,18 @@ box = getBounds(r.listScenes()[0]);
 transformMesh(maglie[0], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...box.min.map((m, k) => -(m + box.max[k]) / 2), 1]);
 azzera();
 box = getBounds(r.listScenes()[0]);
+// (18/12, C-47) `lunghezza`: il file di Meshy ha una fusoliera più lunga di quella vera rispetto all'apertura (C-47: 0,80 contro 0,667): si
+// stringe lungo l'asse del muso fino alla lunghezza vera. Le eliche e il carrello si misurano dopo, sul modello già stretto
+if (C.lunghezza) {
+  const f = C.lunghezza / (box.max[2] - box.min[2]);
+  transformMesh(maglie[0], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, f, 0, 0, 0, 0, 1]);
+  azzera();
+  box = getBounds(r.listScenes()[0]);
+  transformMesh(maglie[0], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...box.min.map((m, k) => -(m + box.max[k]) / 2), 1]);
+  azzera();
+  box = getBounds(r.listScenes()[0]);
+  console.log(`lunghezza portata a ${C.lunghezza} m (fattore ${f.toFixed(3)})`);
+}
 console.log(`${nome} posato (m): x ${box.min[0].toFixed(2)}…${box.max[0].toFixed(2)}, y ${box.min[1].toFixed(2)}…${box.max[1].toFixed(2)}, z ${box.min[2].toFixed(2)}…${box.max[2].toFixed(2)}`);
 if (process.env.SOLO_POSA) { await io.write(uscita, doc); console.log('scritto (solo posa)', uscita); process.exit(0); }
 
@@ -124,7 +138,7 @@ function togli(via, raccolta) {
     const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
     const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    if (via(x, y, z, ny / (Math.hypot(nx, ny, nz) || 1))) { tolti++; raccolta?.aggiungi(vecchi[t], vecchi[t + 1], vecchi[t + 2]); continue; }
+    if (via(x, y, z, ny / (Math.hypot(nx, ny, nz) || 1), Math.min(pos[a + 1], pos[b + 1], pos[c + 1]))) { tolti++; raccolta?.aggiungi(vecchi[t], vecchi[t + 1], vecchi[t + 2]); continue; }
     tenuti.push(vecchi[t], vecchi[t + 1], vecchi[t + 2]);
   }
   prim.getIndices().setArray(new Uint32Array(tenuti));
@@ -149,14 +163,15 @@ transformMesh(maglie[0], sposta);
 tolto?.muovi(sposta);
 azzera();
 for (const d of dischi) { d[1] += dy; d[2] += dz; }
-const viaSotto = (x, y, z) => (C.sotto || []).some(b => { const ax = Math.abs(x); return ax >= b.x[0] && ax <= b.x[1] && z >= b.z[0] && z <= b.z[1] && y < b.y; });
+// punta: true (18/12, G4M) guarda il vertice più basso del triangolo e non il centro: toglie le punte sottili che la semplificazione lascia sotto una gondola
+const viaSotto = (x, y, z, ny, giu) => (C.sotto || []).some(b => { const ax = Math.abs(x); return ax >= b.x[0] && ax <= b.x[1] && z >= b.z[0] && z <= b.z[1] && (b.punta ? giu : y) < b.y; });
 console.log('triangoli tolti (resti sotto):', togli(viaSotto, tolto));
 if (tolto) { await tolto.scrivi(doc, io, process.env.CARRELLO); process.exit(0); }
 console.log('dischi delle eliche nel gioco (m):', dischi.map(d => d.map(v => v.toFixed(3)).join(', ')).join(' | '));
 if (process.env.MISURA) { await doc.transform(prune()); await io.write(uscita, doc); console.log('scritto (per misurare, pale ancora su)', uscita); process.exit(0); }
 
 // ---- 3b. via le pale ferme ----
-const viaPale = (x, y, z) => C.pale.some(([z0, z1, r0, r1, xmin = 0]) => z > z0 && z < z1 && Math.abs(x) > xmin &&
+const viaPale = (x, y, z) => C.pale.some(([z0, z1, r0, r1, xmin = 0, ymax = Infinity]) => z > z0 && z < z1 && Math.abs(x) > xmin && y < ymax &&
   dischi.some(d => { const rr = Math.hypot(x - d[0], y - d[1]); return rr > r0 && rr < r1; }));
 console.log('triangoli tolti (pale):', togli(viaPale));
 await doc.transform(prune());
@@ -167,8 +182,21 @@ if (process.env.PESANTE) { await io.write(process.env.PESANTE, doc); console.log
 
 // ---- 4. semplifica e texture ----
 await doc.transform(weld());
+// (18/12) un file senza normali (il G4M, ridotto a mano) si leggerebbe a faccette: si calcolano lisce
+if (!prim.getAttribute('NORMAL')) {
+  const P = prim.getAttribute('POSITION'), I = prim.getIndices().getArray(), N = new Float32Array(P.getCount() * 3), a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0];
+  for (let t = 0; t < I.length; t += 3) {
+    P.getElement(I[t], a); P.getElement(I[t + 1], b); P.getElement(I[t + 2], c);
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];   // pesata dall'area
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) N[I[t + k] * 3 + j] += n[j];
+  }
+  for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+  prim.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(N).setBuffer(r.listBuffers()[0]));
+}
 const conta = () => prim.getIndices().getCount() / 3;
-await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: VOLUTI / conta(), error: 0.02, lockBorder: false }));
+// (18/12) un file già leggero (il G4M, 7.000 triangoli) non si semplifica: il rapporto deve essere sotto 1
+if (conta() > VOLUTI) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: VOLUTI / conta(), error: 0.02, lockBorder: false }));
 console.log('triangoli dopo la semplificazione', conta());
 await doc.transform(prune(), dedup(),
   textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [2048, 2048], quality: 82, slots: /^baseColorTexture$/ }),
