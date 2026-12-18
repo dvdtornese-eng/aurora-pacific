@@ -66,7 +66,7 @@ async function apri(W, H, tocco, id, query = '') {
   return p;
 }
 const PRE = process.argv[2] || 'x';
-const TEA = process.env.TEATRO ? `&teatro=${process.env.TEATRO}&scenario=1&ora=10&meteo=0` : '';
+const TEA = `&teatro=${process.env.TEATRO || 0}&scenario=1&ora=10&meteo=0`;   // sempre lo stesso mondo, se no le coordinate cambiano
 const p = await apri(1280, 720, false, 'p51', `&debug${TEA}`);
 await p.evaluate(() => { const s = window.__volo.partita(); s.invulnerabileFino = 1e9; s.vel = 0; });
 // i centri dei gruppi di hangar delle due basi (nemica: x > 3000)
@@ -75,6 +75,9 @@ const B = await p.evaluate(() => {
   return { est: med(e => e.x < 1000 && e.x !== 130), nem: med(e => e.x > 2000), tutti: l.map(e => [Math.round(e.x), Math.round(e.z)]) };
 });
 console.log(JSON.stringify(B));
+// le palme di riva sono nate (MB-1): il gruppo delle piante dice quante, deve essere più di zero e dentro il loro tetto
+const PR = await p.evaluate(() => window.__scena.piante().userData.palmeRiva);
+ok('le palme di riva nascono lungo la costa', PR > 0, `${PR} palme`);
 const ferma = (pos, mira, fov = 55) => p.evaluate(a => window.__scena.cinepresa(a), { pos, mira, fov });
 const COST = process.env.COSTA ? JSON.parse(process.env.COSTA) : await p.evaluate(() => {   // due punti di costa: uno di Eastern Island (x < 1000), uno della base nemica, con il verso del mare
   const r = window.__scena.scena.getObjectByName('risacca'), pos = r.geometry.attributes.position, tra = r.geometry.attributes.traverso, out = {};
@@ -87,6 +90,7 @@ const COST = process.env.COSTA ? JSON.parse(process.env.COSTA) : await p.evaluat
 console.log("COSTA=" + JSON.stringify(COST));
 const costaDi = (c, d, h) => { const l = Math.hypot(c[2], c[3]) || 1; return [[c[0] + c[2] / l * d, h, c[1] + c[3] / l * d], [c[0] - c[2] / l * 25, 0.5, c[1] - c[3] / l * 25]]; };
 const H = process.env.TEATRO ? await p.evaluate(() => window.__scena.edifici().filter(e => e.h === 14 && e.x < 1500).slice(0, 3).map(e => [e.x, e.z])) : null;
+const PT = await p.evaluate(() => { const q = window.__volo.partita().terreno.piste[3], L = Math.hypot(q.bx - q.ax, q.bz - q.az); return { ax: q.ax, az: q.az, ux: (q.bx - q.ax) / L, uz: (q.bz - q.az) / L, cx: (q.ax + q.bx) / 2, cz: (q.az + q.bz) / 2 }; });
 const SCATTI = H ? [
   ['hangar-vicino', [H[0][0] - 70, 17, H[0][1] + 60], [H[0][0], 6, H[0][1]]],
   ['hangar-alto', [H[0][0] - 240, 90, H[0][1] + 220], [H[0][0], 4, H[0][1]]],
@@ -96,6 +100,11 @@ const SCATTI = H ? [
   ['hangar-alto', [-300, 90, 230], [-67, 4, -13]],
   ['nemica-vicino', [4728, 18, -364], [4808, 6, -444]],
   ['nemica-alto', [4500, 110, -150], [4700, 4, -480]],
+  ['pista-terra', [PT.ax - PT.ux * 60, 9, PT.az - PT.uz * 60], [PT.cx, 3, PT.cz]],
+  ['pista-terra-alta', [PT.ax - PT.ux * 90 + PT.uz * 30, 70, PT.az - PT.uz * 90 - PT.ux * 30], [PT.cx, 2, PT.cz]],
+  ['riva-palme', ...costaDi(COST.est, 70, 7)],
+  ['riva-nem-bassa', ...costaDi(COST.nem, 35, 5)],
+  ['riva-palme-a-terra', ...(() => { const c = COST.est, l = Math.hypot(c[2], c[3]) || 1, ux = c[2] / l, uz = c[3] / l; return [[c[0] - ux * 14 - uz * 45, 3.5, c[1] - uz * 14 + ux * 45], [c[0] - ux * 14 + uz * 60, 4, c[1] - uz * 14 - ux * 60]]; })()],   // sulla sabbia, a 14 m dall'acqua, lungo la riva
   ['riva-est', ...costaDi(COST.est, 55, 14)],
   ['riva-est-bassa', ...costaDi(COST.est, 28, 4)],
   ['riva-nem', ...costaDi(COST.nem, 60, 16)],

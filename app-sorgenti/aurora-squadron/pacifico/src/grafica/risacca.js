@@ -86,10 +86,30 @@ function costa(mondo, box, fuori) {
   }
 }
 
+// i tratti di costa di un mondo, cercati una volta sola (li usano anche gli scogli e le palme sulla riva)
+const _tratti = new WeakMap();
+export function trattiCosta(mondo) {
+  let t = _tratti.get(mondo);
+  if (!t) { t = []; for (const isola of mondo.isole) if (isola.box) costa(mondo, isola.box, t); _tratti.set(mondo, t); }
+  return t;
+}
+// punti di costa con il verso del mare: [{ x, z, nx, nz }], uno ogni ~12 m (nx, nz = unitario verso il largo)
+const _punti = new WeakMap();
+export function puntiCosta(mondo) {
+  let r = _punti.get(mondo);
+  if (r) return r;
+  r = trattiCosta(mondo).map(([[ax, az], [bx, bz]]) => {
+    const x = (ax + bx) / 2, z = (az + bz) / 2, e = 3;
+    const gx = quotaSuolo(mondo, x + e, z) - quotaSuolo(mondo, x - e, z), gz = quotaSuolo(mondo, x, z + e) - quotaSuolo(mondo, x, z - e), l = Math.hypot(gx, gz) || 1;
+    return { x, z, nx: -gx / l, nz: -gz / l };
+  });
+  _punti.set(mondo, r);
+  return r;
+}
+
 // mondo: il mondo della partita. Torna un Mesh con userData.aggiorna(tempo)
 export function creaRisacca(mondo) {
-  const tratti = [];
-  for (const isola of mondo.isole) if (isola.box) costa(mondo, isola.box, tratti);
+  const tratti = trattiCosta(mondo);
   const gradiente = (x, z) => {
     const e = 3, gx = quotaSuolo(mondo, x + e, z) - quotaSuolo(mondo, x - e, z), gz = quotaSuolo(mondo, x, z + e) - quotaSuolo(mondo, x, z - e);
     const l = Math.hypot(gx, gz) || 1;

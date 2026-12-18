@@ -1720,5 +1720,17 @@ try {
   ok('sgancio: nessun pilone fisso a scatola nel codice (la forma del pilone resta quella appesa al pezzo) e prova-sgancio.mjs nella catena di build', !/gPilone|carico\.pilastri/.test(ord) && /prova-sgancio\.mjs/.test(pk) && fs.existsSync(path.join(PAC, 'strumenti/prova-sgancio-browser.mjs')));
 } catch (e) { ok('blocco 61: lo sgancio dal pilone' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 62. IL TERRENO DELLE BASI (16/12, rientra 18/12, voce MB-1, solo grafica): la pista della base nemica (indice 3 di `mondo.piste`) è di terra battuta, con i segni delle ruote e senza le strisce della soglia; lungo la costa nascono palme di riva
+//     (le specie vere di Davide, nessuna forma nuova) fino a metà del tetto delle palme, e il tetto sale da un quinto a un quarto. Le coste si cercano una volta sola (`trattiCosta`, `puntiCosta` in risacca.js). Gli scogli a icosaedro del
+//     commit d5c42c4 (`scogli.js`), le difese, i meccanici e le bandiere di MB NON tornano: erano costruiti nel codice e l'isola ha già le rocce vere (`vere.roccia`); aspettano i modelli di Meshy. Foto: foto-basi-browser.mjs (pista-terra, riva-palme).
+try {
+  const ter = leggi('src/grafica/terra.js'), ris = leggi('src/grafica/risacca.js'), mondo = leggi('src/sim/mondo.js');
+  ok('basi: la pista dopo le tre di Eastern Island è di terra battuta (`texturePistaTerra`, `dura = indice >= 3`) e non ha le strisce della soglia', /function texturePistaTerra\(\)/.test(ter) && /const dura = indice >= 3/.test(ter) && /if \(dura\) continue;[^\n]*soglia/.test(ter));
+  ok('basi: la sim tiene le piste nell\'ordine che la grafica si aspetta (tre di Eastern Island, poi la base nemica, poi la portaerei)', /const piste = \[\.\.\.PISTE_MIDWAY, base\.pista, pistaPortaerei\(\)\]/.test(mondo));
+  ok('basi: le coste si cercano una volta sola per mondo (`trattiCosta`, `puntiCosta` esportate da risacca.js e `creaRisacca` le usa)', /export function trattiCosta\(mondo\)/.test(ris) && /export function puntiCosta\(mondo\)/.test(ris) && /const tratti = trattiCosta\(mondo\);/.test(ris) && /import \{ puntiCosta \} from '\.\/risacca\.js'/.test(ter));
+  ok('basi: le palme di riva usano le specie vere (`sP`, `metti`) lungo `puntiCosta`, entro 4-24 m dalla riva, e il tetto delle palme è `quante / 4`', /for \(const k0 of puntiCosta\(mondo\)\)/.test(ter) && /metti\(sP, x, y - 0\.2, z, g,[^\n]*palmeRiva\+\+/.test(ter) && /gr\.userData\.palmeRiva = palmeRiva/.test(ter) && (ter.match(/n: 'palma'[^\n]*max: Math\.floor\(quante \/ 4\)/g) || []).length === 2);
+  ok('basi: nessuno scoglio o forma costruita nel codice per le basi (`scogli.js` non c\'è: le rocce sono quelle vere) e la foto delle basi ha la pista di terra e la riva con le palme', !fs.existsSync(path.join(PAC, 'src/grafica/scogli.js')) && ['pista-terra', 'riva-palme'].every(n => leggi('strumenti/foto-basi-browser.mjs').includes(`'${n}'`)));
+} catch (e) { ok('blocco 62: il terreno delle basi' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

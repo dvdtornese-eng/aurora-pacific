@@ -13,6 +13,7 @@
 // [DA VERIFICARE] La disposizione degli edifici è inventata per la prova: quella vera del 1942 va presa dalle carte.
 
 import * as THREE from 'three';
+import { puntiCosta } from './risacca.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { quotaSuolo } from '../sim/mondo.js';
 import { QUADRO, FOGLI, formaConSpecie, materialeSagome, materialeCartoncini, materialeCartelli, sfumaMaglia } from './sagome.js';
@@ -466,20 +467,57 @@ function texturePista() {
   return t;
 }
 
+// (16/12, rientra 18/12) pista di terra battuta con i segni delle ruote: dopo le tre di Eastern Island (asfalto) viene la pista della
+// base nemica (indice 3 di `mondo.piste`), che non è asfalto; la quinta è la portaerei, col suo ponte. 128 × 512, si ripete ogni 4 larghezze
+function texturePistaTerra() {
+  const W = 128, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), img = g.createImageData(W, H), caso = casuale(3207);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = x / (W - 1), grana = (Math.sin(x * 1.7 + y * 0.31) + Math.sin(x * 0.43 - y * 1.1) + (caso() - 0.5) * 2.2) * 5;
+    const bordo = Math.min(u, 1 - u) < 0.08 ? -14 : 0;      // i bordi sono più scuri: la terra si mescola all'erba
+    const v = 150 + grana + bordo;
+    const j = (y * W + x) * 4; img.data[j] = v + 14; img.data[j + 1] = v - 4; img.data[j + 2] = v - 38; img.data[j + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  // le due carreggiate delle ruote: strisce scure e lisce, con un filo più chiaro in mezzo (sabbia smossa), poco regolari
+  for (const u0 of [0.3, 0.7]) for (let y = 0; y < H; y += 4) {
+    const u = u0 + Math.sin(y * 0.021 + u0 * 9) * 0.012, w = 0.06 + Math.sin(y * 0.05 + u0) * 0.012;
+    g.fillStyle = 'rgba(70,52,34,0.34)'; g.fillRect((u - w) * W, y, 2 * w * W, 4.5);
+    g.fillStyle = 'rgba(40,30,20,0.28)'; g.fillRect((u - 0.012) * W, y, 0.024 * W, 4.5);
+  }
+  // segni di frenata e di sterzo: archi sottili che attraversano la pista, e qualche pozzanghera asciutta
+  g.lineWidth = 1.6;
+  for (let i = 0; i < 26; i++) {
+    const y = caso() * H, x = W * (0.2 + caso() * 0.6), r = 14 + caso() * 60;
+    g.strokeStyle = `rgba(60,45,30,${0.1 + caso() * 0.18})`; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + r * (caso() < 0.5 ? 1 : -1), y + r * 0.6, x + (caso() - 0.5) * 12, y + r * 1.6); g.stroke();
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = W * (0.25 + caso() * 0.5), y = caso() * H, r = 4 + caso() * 9, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(60,46,30,0.38)'); gr.addColorStop(1, 'rgba(60,46,30,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
 export function creaPiste(mondo) {
   const gruppo = new THREE.Group();
   const matSoglia = matSogliaFn();
   const tex = texturePista();
-  for (const p of mondo.piste) {
+  let terraBattuta = null;
+  for (const [indice, p] of mondo.piste.entries()) {
     if (p.ponte) continue;   // (regole 36) il ponte della portaerei ha il suo, nel modello della nave
     const lung = Math.hypot(p.bx - p.ax, p.bz - p.az) + 30;
-    const t = tex.clone(); t.repeat.set(1, lung / (p.largo * 4)); t.needsUpdate = true;
+    const dura = indice >= 3;                 // terra battuta
+    if (dura && !terraBattuta) terraBattuta = texturePistaTerra();
+    const t = (dura ? terraBattuta : tex).clone(); t.repeat.set(1, lung / (p.largo * 4)); t.needsUpdate = true;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.largo, lung).rotateX(-Math.PI / 2),
       new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     m.position.set((p.ax + p.bx) / 2, 2.22, (p.az + p.bz) / 2);
     m.rotation.y = Math.atan2(p.bx - p.ax, p.bz - p.az);
     m.receiveShadow = true;
     gruppo.add(m);
+    if (dura) continue;                       // la terra battuta non ha le strisce della soglia
     // (26/11) testate della pista: le strisce bianche della soglia, un po' consumate, a 10 m da ogni capo. Prima la
     // pista finiva di colpo e dall'alto non si capiva da che parte atterrare
     for (const v of [-1, 1]) {
@@ -1126,12 +1164,12 @@ export function creaPiante(mondo, quante, q = {}, lontane = null, vere = null) {
   const specie = vere ? [
     { n: 'cesp', ...vera(vere.cesp), max: quante },
     { n: 'albero', ...vera(vere.albero), max: Math.floor(quante / 2), ombra: true },
-    { n: 'palma', ...vera(vere.palma), max: Math.floor(quante / 5), ombra: true, senzaCartoncini: true },
+    { n: 'palma', ...vera(vere.palma), max: Math.floor(quante / 4), ombra: true, senzaCartoncini: true },
     { n: 'roccia', ...vera(vere.roccia), max: Math.floor(quante / 10), ombra: true },
   ] : [
     { n: 'cesp', vicina: f.cesp, media: null, mat, max: quante, lontana: f.cespLontano },
     { n: 'albero', vicina: f.albero, media: null, mat, max: Math.floor(quante / 2), lontana: f.alberoLontano, ombra: true },
-    { n: 'palma', vicina: f.palma, media: null, mat: matPalma, max: Math.floor(quante / 5), lontana: f.palmaLontano, ombra: true, senzaCartoncini: true },
+    { n: 'palma', vicina: f.palma, media: null, mat: matPalma, max: Math.floor(quante / 4), lontana: f.palmaLontano, ombra: true, senzaCartoncini: true },
   ];
   for (const s of specie) { s.M = new Float32Array(s.max * 16); s.C = new Float32Array(s.max * 3); s.k = 0; }
   const [sC, sA, sP, sR] = specie;
@@ -1150,6 +1188,19 @@ export function creaPiante(mondo, quante, q = {}, lontane = null, vere = null) {
   const totale = pesi.reduce((a, b) => a + b, 0);
   const scegli = () => { let r = caso() * totale; for (let i = 0; i < pesi.length; i++) { r -= pesi[i]; if (r <= 0) return mondo.isole[i]; } return mondo.isole[0]; };
   const finito = () => specie.every(s => s.k >= s.max);
+  // (16/12) palme di riva: a gruppi lungo la costa, tra 4 e 24 m dentro la sabbia, fino a metà del tetto delle palme (il resto
+  // le sparge il sorteggio qui sotto). Viste da bassa quota la riva con le palme in fila è quello che dà l'isola tropicale
+  let palmeRiva = 0;   // quante ne sono nate (lo legge la prova: gr.userData.palmeRiva)
+  for (const k0 of puntiCosta(mondo)) {
+    if (sP.k >= sP.max * 0.55) break;
+    if (caso() > 0.22 * (macro(k0.x * 1.3, k0.z * 1.3, 9) > 0.45 ? 1 : 0.2)) continue;
+    const d = 4 + caso() * 20, x = k0.x - k0.nx * d, z = k0.z - k0.nz * d, y = quotaSuolo(mondo, x, z);
+    if (y < 1.3 || y > 5 || vicinoPista(mondo, x, z, 30)) continue;
+    qq.setFromAxisAngle(asse, caso() * 6.28);
+    const g = 0.8 + caso() * 0.5;
+    if (vere) tintaVera([0.82, 0.2], 0.12); else c.setHSL(0.18 + caso() * 0.06, 0.25, 0.8 + caso() * 0.18);
+    metti(sP, x, y - 0.2, z, g, g * (0.85 + caso() * 0.35), g); palmeRiva++;
+  }
   let tentativi = 0;
   while (!finito() && tentativi++ < quante * 10) {
     const isola = scegli(), b = isola.box;
@@ -1214,6 +1265,7 @@ export function creaPiante(mondo, quante, q = {}, lontane = null, vere = null) {
 
   // ---- i livelli: ognuno una maglia di copie con la sua lista, rifatta dal suo giro (0 vicino, 1 lontano)
   const gr = new THREE.Group();
+  gr.userData.palmeRiva = palmeRiva;
   gr.userData.ombre = [];   // le maglie che fanno ombra in qualità alta (scena.js): alberi, palme, rocce; i cespugli no
   const giri = [specie.map(() => []), specie.map(() => [])], livelli = [];
   // condivisa: geometria e materiale (o la sua texture) servono ad altri mondi, chi butta questo non li deve buttare;
