@@ -562,5 +562,45 @@ try {
   ok('soglia passi/s: la soglia non è stata abbassata (resta 3 e il controllo usa ritmo > PRODOTTO)', /: 3;/.test(pd) && /ritmo > PRODOTTO/.test(pd));
 } catch (e) { ok('blocco 26: soglia dei passi al secondo (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 27. DALLA PARTE DEL GIAPPONE (rientrata il 18/12, regole 116): chi pilota un aereo giapponese sente la Marina imperiale (non le frasi americane con i nomi
+//     cambiati) e legge missioni sue. Difetti trovati al rientro: «Flying Bettyes over the lagoon» (il plurale di Fortress diventava «Bettyes» e nessun
+//     dizionario lo traduceva) e SINK THE CARRIER che chiedeva «3 navi» quando l'obiettivo è una portaerei sola. La simulazione resta la stessa dal lato americano.
+try {
+  globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const { FRASI_GIAP } = await import(url('src/radio-giap.js'));
+  const { MISSIONI, CAPITOLI, testoObiettivo } = await import(url('src/sim/missioni.js'));
+  const { applicaLato } = await import(url('src/missioni-lato.js'));
+  const rad = leggi('src/radio.js');
+  const chiaviRadio = new Set([...rad.matchAll(/^ {2}(\w+): \[/gm)].map(m => m[1]));
+  const orfane = Object.keys(FRASI_GIAP).filter(k => !chiaviRadio.has(k));
+  ok('lato giapponese: ogni frase della radio imperiale ha la sua chiave nella radio (nessuna frase morta)', orfane.length === 0, orfane.join(' '));
+  const parole = Object.values(FRASI_GIAP).flat().filter(([chi, cosa]) => /Bettyes|Fortress|\bZeros?\b|Midway|\bRed (Two|Three|Leader|flight)\b|Lady Lex|\bLSO\b/i.test(chi + ' ' + cosa)).map(l => l[1]);
+  ok('lato giapponese: la radio imperiale non dice Fortress, Zero, Midway, Red Two né «Bettyes»', parole.length === 0, parole.slice(0, 2).join(' | '));
+  const prima = JSON.stringify([MISSIONI, CAPITOLI]);
+  applicaLato(true);
+  const brutti = MISSIONI.filter(m => !m.nome || !m.testo || /undefined|NaN|\[object/.test(m.nome + m.testo + m.zona.luogo));
+  ok('lato giapponese: nome, testo e luogo di tutte le 100 missioni sono scritti (niente undefined)', MISSIONI.length === 100 && brutti.length === 0, brutti.map(m => m.id).join(' '));
+  const portaerei = MISSIONI.filter(m => m.obiettivi.some(o => o.tipo === 'portaerei'));
+  ok('lato giapponese: dove l\'obiettivo è una portaerei il testo parla di una portaerei, non di «3 navi»', portaerei.length > 0 && portaerei.every(m => /carrier/i.test(m.testo) && !/sink \d+ ships/i.test(m.testo)), portaerei.map(m => m.id).join(' '));
+  const aerei = MISSIONI.find(m => m.id === 'op6m2'), scorta = MISSIONI.find(m => m.id === 'op5m5');
+  ok('lato giapponese: obiettivi propri (Henderson: 4 aerei a terra + 4 cannoni; scorta ai Betty: 6 aerei, ne bastano 4)', !!aerei && !!scorta && aerei.obiettivi.map(o => o.tipo).join() === 'aerei,cannoni' && testoObiettivo(aerei.obiettivi[0], aerei) === 'Destroy 4 parked aircraft' && scorta.obiettivi[0].vivi === 4 && scorta.eventi.find(e => e.tipo === 'scorta').n === 6);
+  applicaLato(false);
+  ok('lato americano: dopo applicaLato(false) missioni e capitoli sono identici agli originali (stessi numeri, stessi obiettivi)', JSON.stringify([MISSIONI, CAPITOLI]) === prima);
+  const sm = leggi('src/sim/missioni.js');
+  // dal lato giapponese ogni frase vista (missioni, obiettivi, stelle, radio imperiale) ha la sua traduzione in tutte le lingue; «All three Bettys survive» vuole la sua riga
+  // esatta: senza, il modello «{} Bettys survive» la traduceva a pezzi («Sobreviven All three Betty»)
+  const { execFileSync } = await import('node:child_process');
+  const mancanti = {};
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) { const r = JSON.parse(execFileSync(process.execPath, [path.join(PAC, 'strumenti/lingua-lato-misura.mjs'), l], { encoding: 'utf8' })); if (r.length) mancanti[l] = r.slice(0, 2); }
+  ok('lato giapponese: missioni, obiettivi, stelle e radio imperiale sono tradotti in it, es, fr, de, ja, pt', Object.keys(mancanti).length === 0, JSON.stringify(mancanti).slice(0, 200));
+  const senzaRiga = ['it', 'es', 'fr', 'de', 'ja', 'pt'].filter(l => !leggi(`src/lingua/${l}-lato.js`).includes('"All three Bettys survive"'));
+  ok('lato giapponese: «All three Bettys survive» ha la riga esatta in ogni lingua', senzaRiga.length === 0, senzaRiga.join(' '));
+  const { veste } = await import(url('src/lato.js'));
+  ok('lato giapponese: i B-17 da scortare si chiamano Betty (briefing, stelle, indicatore sullo schermo)', veste('Keep 4 B-17s alive') === 'Keep 4 Bettys alive' && veste('B-17 5.1 KM') === 'Betty 5.1 KM');
+  ok('regole 116: l\'obiettivo «aerei» è deciso, scritto e mostrato (decidi, testoObiettivo, righeMissione)', /o\.tipo === 'aerei'\) return \(s\.distruttiAerei \| 0\) >= o\.n/.test(sm) && /o\.tipo === 'aerei'\) return `Destroy/.test(sm) && /o\.tipo === 'aerei'\) r\.push\(\['AIRCRAFT'/.test(sm));
+  ok('regole 116: la radio e i menu rivestono la missione ad ogni volo e ad ogni pagina (main.js, menu.js)', /applicaLato\(giapponese\(partita\.aereo\)\)/.test(leggi('src/main.js')) && /applicaLato\(giapponese\(aereoScelto\(leggi\(\)\)\)\)/.test(leggi('src/menu.js')));
+} catch (e) { ok('blocco 27: lato giapponese' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

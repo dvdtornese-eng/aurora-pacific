@@ -193,7 +193,7 @@ function lancia(s, e) {
   else if (e.tipo === 'caccia') cacciaMissione(s, e);
   else if (e.tipo === 'flotta') creaFlotta(s);               // (42) la portaerei amica da difendere
   else if (e.tipo === 'siluranti') siluranteMissione(s, e);  // (42) aerosiluranti B5N sulla portaerei
-  else if (e.tipo === 'scorta') { scortaMissione(s, e); s.mis.scortaFine = s.passo + e.durata * HZ; s.mis.b17 = 3; }
+  else if (e.tipo === 'scorta') { scortaMissione(s, e); s.mis.scortaFine = s.passo + e.durata * HZ; s.mis.b17 = e.n || 3; }   // (regole 116) `e.n`: quanti aerei da scortare, di base 3
 }
 
 // 1 fatto, −1 fallito, 0 non ancora deciso
@@ -218,6 +218,7 @@ function decidi(s, o, b17) {
   if (o.tipo === 'navi') return s.naviAffondate >= o.n ? 1 : 0;
   if (o.tipo === 'portaerei') return (s.portaereiGiu | 0) >= o.n ? 1 : 0;   // (regole 32) portaerei affondate dal giocatore
   if (o.tipo === 'terra') return s.distruttiTerra >= o.n ? 1 : 0;
+  if (o.tipo === 'aerei') return (s.distruttiAerei | 0) >= o.n ? 1 : 0;   // (regole 116) solo gli aerei parcheggiati, non i mezzi
   if (o.tipo === 'cannoni') return s.distruttaContraerea >= o.n ? 1 : 0;
   return 1;
 }
@@ -285,6 +286,7 @@ export function testoObiettivo(o, def) {
   if (o.tipo === 'navi') return `Sink at least ${o.n} enemy ships`;
   if (o.tipo === 'portaerei') return o.n > 1 ? `Sink ${o.n} aircraft carriers` : 'Sink the aircraft carrier';
   if (o.tipo === 'terra') return `Destroy ${o.n} targets on the ground`;
+  if (o.tipo === 'aerei') return `Destroy ${o.n} parked aircraft`;
   if (o.tipo === 'cannoni') return `Silence ${o.n} gun positions`;
   if (o.tipo === 'scorta') return o.vivi > 1 ? `Keep ${o.vivi} B-17s alive` : 'Keep at least one B-17 alive';
   return '';
@@ -322,10 +324,11 @@ export function righeMissione(s) {
     else if (o.tipo === 'portaerei') r.push(['CARRIER', `${Math.min(s.portaereiGiu | 0, o.n)}/${o.n}`]);
     else if (o.tipo === 'navi') r.push(['SHIPS', `${Math.min(s.naviAffondate, o.n)}/${o.n}`]);
     else if (o.tipo === 'terra') r.push(['TARGETS', `${Math.min(s.distruttiTerra, o.n)}/${o.n}`]);
+    else if (o.tipo === 'aerei') r.push(['AIRCRAFT', `${Math.min(s.distruttiAerei | 0, o.n)}/${o.n}`]);
     else if (o.tipo === 'cannoni') r.push(['GUNS', `${Math.min(s.distruttaContraerea, o.n)}/${o.n}`]);
     else if (o.tipo === 'scorta') {
       const resta = M.scortaFine < 0 ? d.eventi.find(e => e.tipo === 'scorta').durata : Math.max(0, Math.ceil((M.scortaFine - s.passo) / HZ));
-      r.push(['B-17', `${M.scortaFine < 0 ? 3 : b17InVolo(s)} · ${Math.floor(resta / 60)}:${String(resta % 60).padStart(2, '0')}`]);
+      r.push(['B-17', `${M.scortaFine < 0 ? d.eventi.find(e => e.tipo === 'scorta').n || 3 : b17InVolo(s)} · ${Math.floor(resta / 60)}:${String(resta % 60).padStart(2, '0')}`]);
     }
   }
   return r;

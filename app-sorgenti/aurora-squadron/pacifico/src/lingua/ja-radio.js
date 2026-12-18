@@ -51,6 +51,7 @@ export default {
   "Bombers off to the enemy carriers. Cover them!": "爆撃機は敵空母へ向かう。援護しろ！",
   "Climbing out. Target, the carriers.": "上昇中。目標、空母。",
   "Flying Fortresses over the lagoon. Hold fire, check.": "ラグーン上空に空の要塞。射撃を控え、確認せよ。",
+  "Our Bettys over the lagoon. Hold fire, check.": "ラグーン上空に味方のBetty。射撃を控え、確認せよ。",
   "Teki bombers passing high. Sakura, climb!": "敵爆撃機が高空を通過。Sakura、上昇！",
   "Direct hits! Their ship is sinking!": "直撃！敵艦が沈む！",
   "Bombers report a ship sinking. Banzai!": "爆撃機より、敵艦が沈みつつある。万歳！",

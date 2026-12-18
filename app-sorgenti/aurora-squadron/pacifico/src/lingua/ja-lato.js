@@ -181,4 +181,8 @@ export default {
   "Keep {} Bettys alive": "Bettyを{}機守る",
   "{} Bettys survive": "Bettyが{}機生還",
   "AIRCRAFT": "機体",
+  "Shoot down all {} Grummans": "グラマン{}機を全機撃墜",
+  "No more than {} bombs on the base": "基地への爆弾は{}発まで",
+  "Keep at least one Betty alive": "Bettyを最低1機守る",
+  "All three Bettys survive": "Betty全3機が生還",
 };

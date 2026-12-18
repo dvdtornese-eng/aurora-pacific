@@ -54,6 +54,7 @@ export default {
   "Bombers off to the enemy carriers. Cover them!": "Bombardiers vers les porte-avions ennemis. Couvrez-les !",
   "Climbing out. Target, the carriers.": "On monte. Objectif : les porte-avions.",
   "Flying Fortresses over the lagoon. Hold fire, check.": "Forteresses Volantes sur le lagon. Ne tirez pas, vérifiez.",
+  "Our Bettys over the lagoon. Hold fire, check.": "Nos Betty sur le lagon. Ne tirez pas, vérifiez.",
   "Teki bombers passing high. Sakura, climb!": "Bombardiers teki en transit, en altitude. Sakura, montez !",
   "Direct hits! Their ship is sinking!": "Coups au but ! Leur navire coule !",
   "Bombers report a ship sinking. Banzai!": "Les bombardiers signalent un navire qui coule. Banzai !",

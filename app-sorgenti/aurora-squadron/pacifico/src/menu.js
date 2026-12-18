@@ -37,6 +37,7 @@ import { carica as caricaUltimo } from './registro.js';
 import { CARICHI, NASTRI, PILOTI } from './sim/armi.js';
 import { leggiHangar, scriviHangar } from './hangar.js';
 import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './sincro.js';
+import { applicaLato } from './missioni-lato.js';
 import { giapponese, veste } from './lato.js';
 import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
 
@@ -202,6 +203,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     // (6/12, Davide: «Campagna solo con account») senza account la campagna non si apre: c'è la pagina che lo spiega
     // e porta all'accesso (sotto, riempi.accedi)
     if ((pagina === 'campagna' || pagina === 'missione') && !campagnaAperta()) pagina = 'accedi';
+    applicaLato(giapponese(aereoScelto(leggi())));   // (regole 66) le missioni dalla parte del Giappone: altri nomi, testi e luoghi
     if (!aperto()) daDove = document.activeElement;
     foglio.dataset.pagina = pagina;
     titolo.textContent = TITOLI[pagina];

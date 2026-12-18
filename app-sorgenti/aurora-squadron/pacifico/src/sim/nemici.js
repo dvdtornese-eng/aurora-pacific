@@ -201,7 +201,7 @@ export function creaNemici(s) {
   s.colpiNemici = [];          // traccianti di Zero e contraerea
   s.granate = [];              // granate della contraerea pesante, scoppiano a tempo
   s.lampi = [];                // per la grafica: scoppi, esplosioni (non entrano nell'impronta, la grafica li consuma)
-  s.abbattuti = 0; s.distruttiTerra = 0; s.distruttaContraerea = 0;
+  s.abbattuti = 0; s.distruttiTerra = 0; s.distruttiAerei = 0; s.distruttaContraerea = 0;
   s.zeriTotali = s.ondate.reduce((a, b) => a + b, 0);
   s.ala = [0, 0]; s.colpiPresi = 0;   // (16/12) danni delle ali del giocatore (ferisci)
   s.salute = NEMICI.saluteGiocatore; s.colpitoAl = -1000; s.invulnerabileFino = 0; s.abbattutoVolte = 0;
@@ -998,7 +998,7 @@ export function colpoContro(s, c, ex, ey, ez) {
     danneggia(a, c.danno * (s.dannoTerra || 1)); a.colpitoAl = s.passo;
     s.eventi.push('centro');
     s.lampi.push({ tipo: 'scintille', x: c.x + ex, y: c.y + ey, z: c.z + ez });
-    if (a.salute <= 0) { a.vivo = 0; a.distruttoAl = s.passo; s.distruttiTerra++; s.eventi.push('distrutto'); s.lampi.push({ tipo: 'esplosione', x: a.x, y: a.y, z: a.z }); }
+    if (a.salute <= 0) { a.vivo = 0; a.distruttoAl = s.passo; s.distruttiTerra++; s.distruttiAerei = (s.distruttiAerei | 0) + 1; s.eventi.push('distrutto'); s.lampi.push({ tipo: 'esplosione', x: a.x, y: a.y, z: a.z }); }
     return true;
   }
   for (const m of s.mezzi) {

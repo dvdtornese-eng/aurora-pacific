@@ -17,6 +17,7 @@ import { creaScala, REGOLE_SCALA } from './scala.js';
 import { creaComandi, puntatoreBloccabile } from './comandi.js';
 import { creaHud } from './hud.js';
 import { creaRadio } from './radio.js';
+import { applicaLato } from './missioni-lato.js';
 import { giapponese, veste } from './lato.js';
 import { creaKillCam } from './killcam.js';
 import { creaReplayCam } from './replay-cam.js';
@@ -863,6 +864,7 @@ function nuovoVolo(replay, missione = null, lezione = 0) {
   registro = replay || scuolaCorrente ? null : nuovoRegistro(semeOra);   // la scuola non si registra né si rivede
   radio.cielo(cieloVolo.ora != null && (cieloVolo.ora < 6.2 || cieloVolo.ora > 18.8), cieloVolo.livello >= 2);   // (16/12) il commento sul cielo
   { const e = $('riga-zeri')?.lastElementChild; if (e) e.textContent = giapponese(partita.aereo) ? 'YANKEES' : 'ZEROS'; }   // (51) l'etichetta del conto nemici
+  applicaLato(giapponese(partita.aereo));   // (regole 66) nome, testo e luogo della missione dalla parte giusta
   radio.lato(giapponese(partita.aereo));   // (51) dalla parte del Giappone la radio ha altre voci e un altro nemico
   radio.nellaScuola(scuolaCorrente); scena.aiuto(LEZIONE[scuolaCorrente]?.aiuto || opz.aiuto);   // (C) solo l'istruttore parla; la lezione 5 vuole le linee del livello Facile
   if (registro) {

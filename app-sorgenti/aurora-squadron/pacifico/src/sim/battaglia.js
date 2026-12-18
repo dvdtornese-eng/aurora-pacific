@@ -271,8 +271,9 @@ export function cacciaMissione(s, o) {
 // in proporzione, così la V resta com'è. o: { durata }
 export function scortaMissione(s, o) {
   const A = s.arena, [ux, uz] = versoCaso(s), R = 1300, V = 75;
-  for (let k = 0; k < 3; k++) {
-    const r = R + (k === 1 ? 55 : k === 2 ? -55 : 0), dietro = k ? 45 : 0;
+  // (regole 95) `o.n`: quanti aerei da scortare (di base 3, una V); oltre i tre, una seconda V più indietro
+  for (let k = 0; k < (o.n || 3); k++) {
+    const r = R + (k % 3 === 1 ? 55 : k % 3 === 2 ? -55 : 0), dietro = (k % 3 ? 45 : 0) + 100 * Math.floor(k / 3);
     // tangente al cerchio nel verso del giro (−uz, ux): i gregari stanno 45 m indietro lungo la tangente
     const x = A.cx + ux * r + uz * dietro, z = A.cz + uz * r - ux * dietro;
     const a = nuovoAereo(s, USA, 7, 1, x, 1400 - (k ? 15 : 0), z, -uz, ux);

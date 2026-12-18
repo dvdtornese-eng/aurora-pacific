@@ -181,4 +181,8 @@ export default {
   "Keep {} Bettys alive": "Garde {} Betty en vie",
   "{} Bettys survive": "{} Betty survivent",
   "AIRCRAFT": "AVIONS",
+  "Shoot down all {} Grummans": "Abats les {} Grumman",
+  "No more than {} bombs on the base": "Pas plus de {} bombes sur la base",
+  "Keep at least one Betty alive": "Garde au moins un Betty en vie",
+  "All three Bettys survive": "Les trois Betty survivent",
 };

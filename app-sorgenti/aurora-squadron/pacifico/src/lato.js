@@ -15,7 +15,7 @@ export const MODELLO_GREGARIO = { p51: 4, f4u: 3, p47: 2, p38: 8, tbf: 9, sbd: 1
 const VOCI = [
   [/RED THREE/g, 'SAKURA THREE'], [/RED TWO/g, 'SAKURA TWO'], [/Red Leader/g, 'Sakura Leader'], [/Red Three/g, 'Sakura Three'],
   [/Red Two/g, 'Sakura Two'], [/Red flight/g, 'Sakura flight'], [/MIDWAY/g, 'AIRBASE'], [/Midway/g, 'the base'],
-  [/FORTRESS LEAD/g, 'BETTY LEAD'], [/Fortress(es)?/g, 'Betty$1'], [/LADY LEX/g, 'AKAGI'], [/IJN DESTROYER/g, 'US DESTROYER'],
+  [/B-17s/g, 'Bettys'], [/B-17/g, 'Betty'], [/FORTRESS LEAD/g, 'BETTY LEAD'], [/Fortress(es)?/g, 'Betty$1'], [/LADY LEX/g, 'AKAGI'], [/IJN DESTROYER/g, 'US DESTROYER'],
   [/ZEROS/g, 'YANKEES'], [/Zeros/g, 'Grummans'], [/Zero/g, 'Grumman'], [/Navy/g, 'Fleet'],
 ];
 export function veste(testo) { for (const [da, a] of VOCI) testo = testo.replace(da, a); return testo; }

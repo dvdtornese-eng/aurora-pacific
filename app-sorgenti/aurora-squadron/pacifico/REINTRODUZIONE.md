@@ -6,7 +6,7 @@ Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia fer
 
 1. **Una voce alla volta**, nell'ordine sotto (dal più sicuro). Prima si rilegge il codice originale e si capisce perché c'era (il razionale va in un commento breve, in italiano), poi si adatta alla base attuale: niente copia cieca di commit, niente pezze.
 2. **Mai modelli 3D costruiti in codice** (aerei, navi, uomini, mezzi): solo `.glb` di Meshy di Davide. Se una voce ne ha bisogno, si riporta la logica e si segna qui quale modello serve.
-3. Rientrano i controlli «in attesa» di `strumenti/prova-regressioni-attesa.json` che la voce fa tornare veri (si tolgono dall'elenco). Una voce con simulazione cambiata prende un nuovo `VERSIONE_REGOLE` (oggi 115) e una riga in `REGOLE-STORIA.md`; il numero che aveva allora si scrive nella riga.
+3. Rientrano i controlli «in attesa» di `strumenti/prova-regressioni-attesa.json` che la voce fa tornare veri (si tolgono dall'elenco). Una voce con simulazione cambiata prende un nuovo `VERSIONE_REGOLE` (oggi 116) e una riga in `REGOLE-STORIA.md`; il numero che aveva allora si scrive nella riga.
 4. Prove: `npm run build`, la prova della voce, `npm run prova-dispositivi` (iPhone 390x844 e 844x390, iPad 820x1180 e 1180x820, Mac), `npm run prova-lingua` se tocca testi o menu; foto prima/dopo per le voci visive. WebKit nel cloud non c'è: ciò che non è visto su Safari vero è `[DA VERIFICARE su Safari]`.
 5. Pubblicazione col semaforo (`semaforo.mjs prendi`, commit con `Semaforo: …` e `Provato: iPhone, iPad, Mac`), poi si guarda che il deploy sia verde. **Se una voce peggiora qualcosa, non si pubblica e si scrive qui perché.**
 6. Non si tocca il lavoro degli altri thread: modelli Meshy, trailer e effetti (Vulcano), audio (Eco), HUD iPhone, mondo 3D, collaudo (Guardia).
@@ -17,7 +17,7 @@ Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia fer
 |---|-------|------|-------|---------|--------------------|
 | 1 | C1 | Fine missione da blockbuster (stelle, numeri che salgono, medaglie) e pagine che scivolano | pronta (build e prove verdi) | basso | no |
 | 2 | C2 | Primi minuti del giocatore nuovo e consigli del primo volo | pronta (build e prove verdi) | basso | no |
-| 3 | LA | Lato giapponese: missioni, obiettivi, radio, filmato finale | da fare | medio-basso | no |
+| 3 | LA | Lato giapponese: missioni con nome e testo propri, obiettivi propri (Henderson, scorta ai Betty), radio della Marina imperiale | pronta (build e prove verdi) | medio-basso | no |
 | 4 | CA | Carriera: assi con nome e livrea, medaglie, due carriere per lato, taratura campagna | da fare | medio-basso | no |
 | 5 | FR | Fronte del Pacifico: carta nautica animata, carta tattica toccabile, fronte giapponese | da fare | medio | no |
 | 6 | CG | Cinegiornale di fine operazione, comandante che parla nel debriefing | da fare | medio | no |
@@ -26,6 +26,7 @@ Il 18/12 alle 06:36 il gioco è tornato alla versione del 16/12 14:20 (copia fer
 | 9 | C3 | Interfaccia anni '40 (libretto, scuola, stile-40), suoni dell'interfaccia | da fare | medio | no |
 | 10 | IA | Nemici più furbi: veterani, novellini, forbici e split-S, contraerea, navi sotto attacco, scorte, tenaglia, bombardieri | da fare | medio-alto | no |
 | 11 | PO | Portaerei: vento e controvento, mare mosso, traffico, catapulta con conto alla rovescia, wave off, ripresa del lancio, ponte giapponese | da fare | medio-alto | no |
+| 11b | FG | Filmati dalla parte giapponese: carta ruotata che parte dall'Akagi, decollo e atterraggio sul ponte giapponese, finale (restavano fuori da LA perché poggiano sul ponte giapponese di PO e sul copione per aereo) | da fare dopo PO | medio | no |
 | 12 | PN | Portaerei nemica colpita: incendi, esplosioni, aerei che scivolano, affondamento | da fare | medio | sì (aerei che scivolano: solo i modelli veri) |
 | 13 | DN | Danni: cannoni e mezzi colpiti, crepe sul vetro e olio, strumenti che impazziscono | da fare | medio | no |
 | 14 | AR | Armi: siluro Mk 13, camera dell'arma, HUD del siluro, sgancio | da fare | medio | da confermare (siluro Mk 13: forma in codice) |
@@ -71,7 +72,7 @@ File nuovi che mancano: `src/consigli.js`, `strumenti/prova-primi-minuti-browser
 - `09c8b6a` 16/12 14:49 — Pacific: primi minuti del giocatore nuovo, consigli contestuali nel primo volo e offerta più cor
 
 ### LA — Lato giapponese: missioni, obiettivi, radio, filmato finale
-Stato: **DA RIPORTARE** · 7 commit · 16% presente
+Stato: **RIPORTATA (resto in FG, CA, IA, SB)** · 7 commit · 16% presente
 File nuovi che mancano: `src/missioni-lato.js`, `src/radio-giap.js`, `strumenti/foto-cortina-browser.mjs`, `strumenti/prova-obiettivi-lato.mjs`
 - `6f29c48` 16/12 14:42 — Pacifico: radio della Marina imperiale e filmato finale giapponese
 - `b9bd595` 16/12 14:57 — Pacifico: missioni dalla parte del Giappone (nomi, testi, luoghi per tipo), mappa del filmato ru
@@ -479,5 +480,6 @@ Stato: **SI RIPORTANO CON LE FUNZIONI** · 11 commit · 0% presente
 
 | Voce | Stato | Commit su main | Prove | Note |
 |------|-------|----------------|-------|------|
-| C1 fine missione | pubblicata (vedi commit) | — | build, foto prima/dopo su iPhone in piedi e di lato e Mac (`foto-interfaccia.mjs`), prova-dispositivi, blocco 24 di prova-regressioni | I pulsanti RETRY / NEXT MISSION restano sempre in vista; su iPhone di lato occupano circa 60 px di 390: da guardare con Davide. Stelle, numeri e medaglie sono animazioni CSS che con il movimento ridotto si spengono. |
-| C2 consigli del primo volo | pubblicata (vedi commit) | — | build, `prova-primi-minuti-browser.mjs` (sei passi), blocco 23 di prova-regressioni, prova-dispositivi | Rientra la versione finale di consigli.js (anche le tre «occasioni»: bombe, razzi, appontaggio). Il gancio `giap` (frasi dal lato giapponese) usa `giapponese()` che c'è già. Quando rientrerà il cinegiornale va aggiunto `!cg.attivo()` all'elenco dei casi in cui il consiglio sparisce. |
+| C1 fine missione | pubblicata e online | 2a0557e | build, foto prima/dopo su iPhone in piedi e di lato e Mac (`foto-interfaccia.mjs`), prova-dispositivi, blocco 24 di prova-regressioni | I pulsanti RETRY / NEXT MISSION restano sempre in vista; su iPhone di lato occupano circa 60 px di 390: da guardare con Davide. Stelle, numeri e medaglie sono animazioni CSS che con il movimento ridotto si spengono. |
+| C2 consigli del primo volo | pubblicata e online | 2a0557e | build, `prova-primi-minuti-browser.mjs` (sei passi), blocco 23 di prova-regressioni, prova-dispositivi | Rientra la versione finale di consigli.js (anche le tre «occasioni»: bombe, razzi, appontaggio). Il gancio `giap` (frasi dal lato giapponese) usa `giapponese()` che c'è già. Quando rientrerà il cinegiornale va aggiunto `!cg.attivo()` all'elenco dei casi in cui il consiglio sparisce. |
+| LA lato giapponese | pronta, da pubblicare | — | build, `prova-obiettivi-lato.mjs` (nella build), blocco 25 di prova-regressioni (11 controlli: radio, 100 missioni, traduzioni in 6 lingue, lato americano identico), `prova.mjs` (deterministica), foto iPhone/iPad/Mac (`foto-lato-giap.mjs`), prova-dispositivi | `VERSIONE_REGOLE` 116 (REGOLE-STORIA). Rientrano: `missioni-lato.js` (nomi, testi e luoghi per tipo di missione, assi americani con nome, 4 missioni «storiche»), `radio-giap.js`, obiettivo `aerei` (Henderson Field) e scorta a 6 Betty (ne bastano 4), B-17 → «Betty» nell'indicatore, G3M nemici come B-17/B-25. Difetti trovati e corretti al rientro (erano anche nella versione di prima): «Flying Bettyes» (plurale sbagliato, mai tradotto), SINK THE CARRIER che chiedeva «3 navi», «All three Bettys survive» tradotto a pezzi, tre frasi senza traduzione. NON rientrano qui: gradi/livree/compagni imperiali e i 4 assi di metà campagna (CA), la missione LANDING AT TASSAFARONGA (SB, serve lo sbarco), filmato giapponese (FG), comandante di flotta nemico 468c523 (IA). |
