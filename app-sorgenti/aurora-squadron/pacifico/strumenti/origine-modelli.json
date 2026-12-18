@@ -1,6 +1,11 @@
 {
  "_come_si_legge": "Da dove viene ogni modello .glb che entra nel gioco (18/12, «rimettere i modelli Meshy di Davide»). `origine`: meshy = fatto da Davide con Meshy; sketchfab = modello di terzi con licenza CC (CREDITS.md); misto = pezzi di origini diverse (dice quali); nostro = costruito da noi a codice, ammesso solo se elencato in NOSTRI_PERMESSI di strumenti/controlla-origine-modelli.mjs. `sha256` fissa il file: se cambia, la build si ferma finché chi lo ha cambiato non conferma l'origine con `node strumenti/controlla-origine-modelli.mjs --aggiorna <nome>`. Aerei pilotabili: devono essere di Meshy.",
  "modelli": {
+  "aereo-a6m46": {
+   "origine": "meshy",
+   "uso": "A6M Zero TSU-46 gregario in battaglia («Zero Top Down View»)",
+   "sha256": "fa77640e21fa7610a9424a969136972871d37cbbaaf37ffb213a136fa6e7d0a2"
+  },
   "aereo-b17": {
    "origine": "sketchfab",
    "uso": "B-17 parcheggiato (Sketchfab «B17 Bomber Midland Dime»)",
@@ -56,10 +61,20 @@
    "uso": "P-47 in battaglia, il Wildcat della battaglia («Republic P-47 Thunderbolt»)",
    "sha256": "6ae06f091ab6fbb117375671242656b12c930893bd01066bc3cb702902497992"
   },
+  "aereo-p47d": {
+   "origine": "meshy",
+   "uso": "P-47D razorback gregario in battaglia («Olive Thunderbolt»)",
+   "sha256": "b9486511b0a52186a0afa13f63bd6b1f07a405a3d4d75787dffef070573d0177"
+  },
   "aereo-p51": {
    "origine": "meshy",
    "uso": "P-51D in battaglia («Lil Abner Mustang»)",
    "sha256": "cc0decfd9a1badf63466e202c4aaac136af4fdb7690c98cd770d1563f8c5acdb"
+  },
+  "aereo-rustwing": {
+   "origine": "meshy",
+   "uso": "Rustwing Relic gregario in battaglia («Rustwing Relic»)",
+   "sha256": "4a4a87b09a4bb89bb94c09c1a3dfa426346cdfbb352479e4f58dc24933f8e980"
   },
   "aereo-sbd": {
    "origine": "sketchfab",
@@ -106,6 +121,11 @@
    "uso": "carrello del C-47 pilotabile (ruote e gambe del modello di Meshy, tolte dal modello che vola)",
    "sha256": "b99e5438c00c53063638d78ce3dac811fc5998e3a7f851ae36d050e869f18e9a"
   },
+  "carrello-a6m46": {
+   "origine": "meshy",
+   "uso": "carrello dell'A6M-46, ricavato dal modello Meshy",
+   "sha256": "e419cb49af898de45a71a32ff03ac56f771d99f9b50adc24910168800ee5af8f"
+  },
   "carrello-f4u": {
    "origine": "meshy",
    "uso": "carrello del Corsair, ricavato dal modello Meshy",
@@ -136,10 +156,20 @@
    "uso": "carrello del P-47, ricavato dal modello Meshy",
    "sha256": "095d14c46471d03ee395206dce86aa78a2d98bd4fa3912b8ba667a0c3fa61f12"
   },
+  "carrello-p47d": {
+   "origine": "meshy",
+   "uso": "carrello del P-47D, ricavato dal modello Meshy",
+   "sha256": "00fc2e16dc54be45e06547771da26153fa3f3f6316dc45455359231e43b4382e"
+  },
   "carrello-p51": {
    "origine": "meshy",
    "uso": "carrello del P-51D, ricavato dal modello Meshy",
    "sha256": "8dc6387a2f9112ef3e0316c3f6c124cd04a9fa703e5f7078c4213756254b773f"
+  },
+  "carrello-rustwing": {
+   "origine": "meshy",
+   "uso": "carrello del Rustwing Relic, ricavato dal modello Meshy",
+   "sha256": "cd9c83c1afe847796a941aed8d94533b80ff2097e7851cb96bceb8608576e3d4"
   },
   "carrello-sbd": {
    "origine": "nostro",
@@ -176,6 +206,11 @@
    "uso": "C-47 Skytrain pilotabile (Meshy di Davide, «plane» 2026, senza carrello e pale)",
    "sha256": "041d2057fc45c110729824393d4557e74adbf8482f98bd4a3edc8493a057ec61"
   },
+  "giocatore-a6m46": {
+   "origine": "meshy",
+   "uso": "A6M Zero TSU-46 pilotabile («Zero Top Down View»), variante dell'A6M",
+   "sha256": "0c78dd131e7b6926e1bc7f84062fe452a6853076364d4c1eb768fa3ec5780eae"
+  },
   "giocatore-f4u": {
    "origine": "meshy",
    "uso": "F4U Corsair pilotabile",
@@ -205,6 +240,16 @@
    "origine": "meshy",
    "uso": "P-47 pilotabile",
    "sha256": "4bbbb4c7e9a8cf54543713a28c196e61590425bee0fa255034e9e2f431655530"
+  },
+  "giocatore-p47d": {
+   "origine": "meshy",
+   "uso": "P-47D razorback pilotabile («Olive Thunderbolt»), variante del P-47",
+   "sha256": "6bb86987f59481732b327e98c8443486a31fa677bb99fce2fb3f3d0a1b8ebcc7"
+  },
+  "giocatore-rustwing": {
+   "origine": "meshy",
+   "uso": "Rustwing Relic pilotabile («Rustwing Relic»)",
+   "sha256": "c89094a20f81d8a8fbbc414b71e895ab8c6401fe2f16c263ed871a559fbde27e"
   },
   "giocatore-sbd": {
    "origine": "meshy",

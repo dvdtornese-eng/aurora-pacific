@@ -184,6 +184,9 @@ export default {
   // ---- gli aerei (src/aerei/*.js) ----
   'The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.': '零戦：羽のように軽く、驚異的な運動性。旋回は誰にも負けないが、一連射で墜ちる。',
   'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': '海軍の主力機。頑丈で旋回が安定し、6門の.50口径が狙った相手を仕留める。',
+  'The Jug in olive drab and D-Day stripes: the same heavy punch and thick hide as the P-47, in a razorback.': 'オリーブ色にDデイの帯をまとったジャグ。P-47と同じ重い火力と頑丈さを持つ、レザーバック型。',
+  'The Zero in green with the TSU-46 tail code: the same feather-light agility as the A6M, a different airframe.': '緑色で尾翼コードTSU-46のゼロ戦。A6Mと同じ羽のような軽さと機敏さを持つ、別の機体。',
+  'A rusty old radial fighter of unknown make: sturdy, nimble and lightly armed.': 'メーカー不明の、さびた古い星形エンジンの戦闘機。頑丈で機敏だが、武装は軽い。',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': '逆ガル翼の鳥。旋回がやや鋭く、攻撃力も打たれ強さもやや上。',
   'A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.': '身軽な日本の戦闘機。軽く旋回も速いが装甲は薄い。賢く戦え。',
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': '双発、機首に機銃。4機で最速、火力も強いが旋回は大きい。',

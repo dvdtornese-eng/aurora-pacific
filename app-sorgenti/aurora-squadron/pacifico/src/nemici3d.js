@@ -446,7 +446,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // (51) in coda il B-25: i G3M visti da chi gioca per il Giappone (i nemici bimotori) sono americani
   const VOLO = ['zero', 'shinden', 'zero2', ...MODELLI_BATTAGLIA.filter(n => n !== 'zero' && n !== 'f6f').map(n => VESTE[n] || n), 'b25', 'f6f'];   // 'f6f' (17/12) in coda: gli indici dei modelli già presenti non cambiano
   const IDX = Object.fromEntries(VOLO.map((n, i) => [n, i]));
-  const AMERICANI = new Set(['p47', 'f4u', 'p51', 'p38', 'tbf', 'sbd', 'b25', 'f6f', 'c47']), BIMOTORI = new Set(['b25', 'g3m', 'c47']), BOMBARDIERI = new Set(['b25', 'g3m', 'b5n', 'd3a', 'c47']);
+  const AMERICANI = new Set(['p47', 'f4u', 'p51', 'p38', 'tbf', 'sbd', 'b25', 'f6f', 'c47', 'p47d', 'rustwing']), BIMOTORI = new Set(['b25', 'g3m', 'c47']), BOMBARDIERI = new Set(['b25', 'g3m', 'b5n', 'd3a', 'c47']);
   // la forma fatta in codice per ogni modello, da vicino (finché il modello vero non arriva) e da lontano
   const forma = (n, lontano) => n === 'b17' ? geoBombUsa : AMERICANI.has(n) ? geoUsa : (lontano ? BOMBARDIERI : BIMOTORI).has(n) ? geoBomb : geoZero;
   const zeriIm = VOLO.map(n => { const im = istanze(scena, forma(n, false), MAXZ, matZero); im.count = 0; if (q.ombre) im.castShadow = true; return im; });

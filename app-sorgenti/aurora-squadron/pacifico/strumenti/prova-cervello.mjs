@@ -187,7 +187,9 @@ for (const [seme, modalita, opz, minuti, nome] of [[1, 'esplora', {}, 5, 'volo l
   // strumenti/foto-volo-carrello.mjs il 18/12): zero2, shinden (niente di sotto), d3a (carrello fisso vero), sbd e jfight (ruote a parte nel menu)
   // Chi non ha scatole è legato al suo file (le prime 12 cifre dello sha256): se Davide ne mette un altro, la prova si ferma e il modello
   // nuovo va riguardato a vista (foto-volo-carrello.mjs) prima di fidarsene.
-  const SENZA = { zero2: '22df32f55c17', shinden: '953045c64e7e', b5n: '4f91d0387815', d3a: '01b1b7995f2f', sbd: '8eb684fa71e1', jfight: 'dc4ff1677f5b' };
+  // (18/12, caccia Meshy) p47d, a6m46 e rustwing: i tre modelli leggeri della battaglia (aereo-<id>.glb) sono di Meshy con il carrello già chiuso
+  // (foto di fianco, di fronte e da sotto con PRIMA=1 foto-volo-carrello.mjs: solo i vani chiusi, nessuna ruota né gamba fuori)
+  const SENZA = { zero2: '22df32f55c17', shinden: '953045c64e7e', b5n: '4f91d0387815', d3a: '01b1b7995f2f', sbd: '8eb684fa71e1', jfight: 'dc4ff1677f5b', p47d: 'b9486511b0a5', a6m46: 'fa77640e21fa', rustwing: '4a4a87b09a4b' };
   const modelli = [...new Set([...MODELLI_BATTAGLIA, 'p47', 'b25', 'zero2', 'shinden'])].filter(n => n !== 'f4f');   // f4f: la battaglia lo chiama così, in volo veste il p47
   for (const n of modelli) {
     const scatole = CARRELLI[n] && CARRELLI[n].length > 0;

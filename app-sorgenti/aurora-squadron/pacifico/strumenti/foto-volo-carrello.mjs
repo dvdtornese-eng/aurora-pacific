@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createServer } from 'vite';
 import { PAC, lanciaBrowser, cartellaFoto } from './comune.mjs';
 
-const TUTTI = ['zero', 'zero2', 'shinden', 'b5n', 'p47', 'f4u', 'p51', 'g3m', 'd3a', 'b17', 'p38', 'tbf', 'sbd', 'jfight', 'b25'];
+const TUTTI = ['zero', 'zero2', 'shinden', 'b5n', 'p47', 'f4u', 'p51', 'g3m', 'd3a', 'b17', 'p38', 'tbf', 'sbd', 'jfight', 'b25', 'p47d', 'a6m46', 'rustwing'];
 const nomi = process.argv[2] ? process.argv[2].split(',') : TUTTI;
 const lato = Number(process.env.LATO) || 360, prima = !!process.env.PRIMA, lontano = !!process.env.LOD, giu = !!process.env.GIU;
 const cartella = cartellaFoto('volo-carrello');

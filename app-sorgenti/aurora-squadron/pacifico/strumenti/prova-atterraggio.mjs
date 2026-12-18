@@ -108,10 +108,10 @@ function caso(nome, preparaEVola, controllo) {
 // un tocco di prova: parte `x` m dopo la soglia (60 m prima, in realtà), a `h` m dalle ruote, con la rotta ruotata di
 // `gradi`, e la traiettoria tenuta a una discesa fissa di `scarto` m/s fino al tocco (il passo ne conserva il 77%, quindi
 // si compensa); ritorna gli eventi fino al tocco o allo schianto
-function tocco(s, g, { x = 0, h = 8, vel = 62, scarto = 0, gradi = 0, lato = 0, carrello = true, passi = 400, spingi = true }) {
+function tocco(s, g, { x = 0, h = 8, vel = 62, scarto = 0, gradi = 0, lato = 0, carrello = true, passi = 400, spingi = true, ruote = RUOTE }) {
   const a = gradi * 0.017453292519943295;
   const dux = g.ux * cos(a) - g.uz * sen(a), duz = g.uz * cos(a) + g.ux * sen(a);
-  metti(s, g.p.ax + g.ux * x - dux * 60 - g.uz * lato, 2.2 + RUOTE + h, g.p.az + g.uz * x - duz * 60 + g.ux * lato, dux, duz, vel);
+  metti(s, g.p.ax + g.ux * x - dux * 60 - g.uz * lato, 2.2 + ruote + h, g.p.az + g.uz * x - duz * 60 + g.ux * lato, dux, duz, vel);
   if (carrello) s.carrello = 1; else { s.carrello = 0; s.carrelloMan = 1; }
   const tutti = [];
   const q0 = s.q.slice();
@@ -161,8 +161,22 @@ function fisica() {
     ok(Math.abs(s.fiR - A.riposo) < 0.005, `  fermo con la coda giù (assetto ${s.fiR.toFixed(3)}, a riposo ${A.riposo})`);
   }
 
+  // (18/12, P-47D RAZORBACK) il tocco e la corsa di OGNI aereo con le sue ruote (aerei-dati.js `ruote`) e il suo assetto (pista.js ASSETTO):
+  // dopo la frenata l'aereo sta fermo a terra con la coda giù (assetto di riposo) e le gambe appena compresse, mai affondato o in aria
+  console.log('Tocco, corsa e fermo di ogni aereo con carrello (coda giù a riposo, ruote sulla pista)');
+  for (const id of ['p51', 'f4u', 'p38', 'p47', 'p47d']) {
+    const s = nuovaPartita(1, 'esplora', { aereo: id }), g = pista0(s), R = AEREI[id].ruote, A = ASSETTO[id];
+    tocco(s, g, { x: 250, h: 5, vel: 52, scarto: 2, ruote: R });
+    let t = 0;
+    while (s.vel > 0.5 && t < 3600) { vai(s, { sx: 0, sy: 0, b: 0 }); t++; }
+    for (let i = 0; i < 360; i++) vai(s, { sx: 0, sy: 0, b: 0 });   // 6 s di sosta: l'assetto si assesta
+    ok(s.rulla === 1 && s.schianti === 0 && s.vel <= 0.5, `${id}: tocco, corsa e fermo in ${(t / 60).toFixed(1)} s, a terra e senza schianti`);
+    ok(Math.abs(s.fiR - A.riposo) < 0.005, `  fermo con la coda giù: assetto ${s.fiR.toFixed(3)} (a riposo ${A.riposo})`);
+    ok(s.hR <= 0.02 && s.hR > -0.1, `  le ruote stanno sulla pista: quota sulle ruote a riposo ${s.hR.toFixed(3)} m (gambe appena compresse)`);
+  }
+
   console.log('Decollo: da fermi col turbo, stick tirato da 38 m/s');
-  for (const id of ['p51', 'f4u', 'p38', 'p47']) {
+  for (const id of ['p51', 'f4u', 'p38', 'p47', 'p47d']) {
     const s = nuovaPartita(1, 'esplora', { aereo: id }), g = pista0(s);
     const R = AEREI[id].ruote;
     metti(s, g.p.ax + g.ux * 40, 2.2 + R, g.p.az + g.uz * 40, g.ux, g.uz, 0);

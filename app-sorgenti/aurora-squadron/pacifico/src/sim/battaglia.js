@@ -22,8 +22,9 @@ import { INTENTO, CERVELLO, osserva, guida, passoTerra, rientra, decolla, spendi
 // i modelli 3D (nomi in grafica/flotta.js) e il ruolo: 0 caccia, 1 bombardiere
 // 25/11: i bimotori delle incursioni sono i G3M «Nell» (quelli veri della marina giapponese), con i B5N vanno i D3A
 // «Val»; i B-17 americani partono da Midway contro la flotta nemica (vedi contrattacco)
+// (18/12) in coda p47d, a6m46 e rustwing (i tre Meshy nuovi: i gregari li vedono col loro modello leggero)
 // (51) in coda p38, tbf, sbd e jfight: i gregari volano lo stesso aereo del giocatore (lato.js)
-export const MODELLI_BATTAGLIA = ['zero', 'b5n', 'f4f', 'f4u', 'p51', 'g3m', 'd3a', 'b17', 'p38', 'tbf', 'sbd', 'jfight', 'f6f', 'c47'];   // 'f6f' (17/12) e 'c47' (18/12) in coda: gli indici degli altri restano
+export const MODELLI_BATTAGLIA = ['zero', 'b5n', 'f4f', 'f4u', 'p51', 'g3m', 'd3a', 'b17', 'p38', 'tbf', 'sbd', 'jfight', 'f6f', 'c47', 'p47d', 'a6m46', 'rustwing'];   // 'f6f' (17/12) e 'c47' (18/12), poi 'p47d', 'a6m46', 'rustwing' (18/12) in coda: gli indici degli altri restano
 const ROSSI = [[0, 0], [1, 1], [0, 0], [6, 1], [0, 0], [0, 0], [1, 1], [0, 0], [6, 1], [0, 0], [0, 0], [1, 1]];   // [modello, ruolo]
 const BLU = [[2, 0], [3, 0], [2, 0], [4, 0], [3, 0], [2, 0], [4, 0], [3, 0]];
 

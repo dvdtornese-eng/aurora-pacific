@@ -249,13 +249,13 @@ export default {
   // ---- crediti (un nodo di testo alla volta, tra un link e l'altro) ----
   '3D models from Sketchfab, simplified for the game:': 'Sketchfabの3Dモデル（ゲーム用に簡略化）：',
   'by {} (': '作者 {} (',
-  '). Zeros, A6M, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, TBF Avenger, SBD Dauntless, B-25, C-47 Skytrain, the Japanese Fighter, the G4M Betty (the Japanese twin-engine bomber), the aircraft carriers, the Japanese destroyer, the American destroyer (Fletcher), the battleship, hangars, control tower, rocks, clouds and the seated pilot: models created with':
-    '）。零戦、A6M、P-51D、F4U Corsair、F6F Hellcat、P-38、P-47、TBF Avenger、SBD Dauntless、B-25、C-47スカイトレイン、日本の戦闘機、G4M Betty（日本の双発爆撃機）、空母、日本の駆逐艦、米国の駆逐艦（フレッチャー）、戦艦、格納庫、管制塔、岩、雲、座ったパイロット：次のツールで作成したモデル',
+  '). Zeros, A6M, A6M-46, P-51D, F4U Corsair, F6F Hellcat, P-38, P-47, P-47D, TBF Avenger, SBD Dauntless, B-25, C-47 Skytrain, the Rustwing Relic, the Japanese Fighter, the G4M Betty (the Japanese twin-engine bomber), the aircraft carriers, the Japanese destroyer, the American destroyer (Fletcher), the battleship, hangars, control tower, rocks, clouds and the seated pilot: models created with':
+    '）。零戦、A6M、A6M-46、P-51D、F4U Corsair、F6F Hellcat、P-38、P-47、P-47D、TBF Avenger、SBD Dauntless、B-25、C-47スカイトレイン、Rustwing Relic、日本の戦闘機、G4M Betty（日本の双発爆撃機）、空母、日本の駆逐艦、米国の駆逐艦（フレッチャー）、戦艦、格納庫、管制塔、岩、雲、座ったパイロット：次のツールで作成したモデル',
   '), simplified for the game. Trees and bushes:': '）、ゲーム用に簡略化。木と茂み：',
   'by Rob Tuytel and Rico Cilliers on Poly Haven (': '作者 Rob Tuytel、Rico Cilliers（Poly Haven）(',
   '), bush branches generated with': '）、茂みの枝は次で生成：',
-  '); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M and the Japanese Fighter: our own, modelled and rendered in':
-    '）、ヤシの木は自作。P-51D、P-47、F4U Corsair、P-38、TBF Avenger、SBD Dauntless、A6M、日本の戦闘機のコックピット視点：自作、次のツールでモデリング・レンダリング：',
+  '); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M, the Rustwing Relic and the Japanese Fighter: our own, modelled and rendered in':
+    '）、ヤシの木は自作。P-51D、P-47、F4U Corsair、P-38、TBF Avenger、SBD Dauntless、A6M、Rustwing Relic、日本の戦闘機のコックピット視点：自作、次のツールでモデリング・レンダリング：',
   '. Real relief of Kauai, Oahu and Ua Pou:': '。カウアイ島、オアフ島、ウア・ポウ島の実際の地形：',
   '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Music: tracks by senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin and YevhenAstafiev on':
     '(Tilezen)。米国3DEP（旧NED）と全球GMTED2010、SRTM地形データ：米国地質調査所（U.S. Geological Survey）提供。全球ETOPO1地形データ：米国海洋大気庁（U.S. National Oceanic and Atmospheric Administration）。音楽：senormusica81、Cyberwave Orchestra、ElectroAnimals、PlaylistSons、MuzaProduction、APALONBeats、AtlasAudio、DennisH18、India_Happy、NastelBom、PaulYudin、rinesh_3031、The_Mountain、ViacheslavStarostin、YevhenAstafievの楽曲（掲載先：',

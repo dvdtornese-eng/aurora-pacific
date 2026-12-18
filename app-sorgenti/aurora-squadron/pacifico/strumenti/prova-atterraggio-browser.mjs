@@ -2,6 +2,7 @@
 //   npx vite build --config app-sorgenti/aurora-squadron/pacifico/vite.config.js      (prima si compila il gioco)
 //   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-atterraggio-browser.mjs volo [W H]    il ciclo vero, col tasto G e il pulsante GEAR
 //   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-atterraggio-browser.mjs foto          il carrello dei 4 aerei nei 3 formati (con ?carrello)
+//   node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-atterraggio-browser.mjs hangar        il menu e l'hangar con l'aereo pulito (SOLO=, FORMATO=)
 // Modello: prova-nuovo-pilota-browser.mjs (sito finto con l'accesso fatto). Il pilota automatico si aggancia a
 // `comandi.leggi` DOPO la lettura vera, quindi G e GEAR passano dal percorso vero (tasto, pulsante, pointerdown); lui
 // governa solo lo stick e il freno. Foto in $FOTO (di base /tmp/atterraggio). Playwright: $PLAYWRIGHT.
@@ -49,11 +50,11 @@ const ok = (c, si, d) => { console.log(`${si ? 'ok  ' : 'NO  '} ${c}${d ? '  ' +
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 
 // apre il gioco in un formato, con l'aereo `id`; torna la pagina già in volo (modo 'volo')
-async function apri(W, H, tocco, id, query = '') {
+async function apri(W, H, tocco, id, query = '', senzaVia = false) {
   carrieraServita = carrieraDi(id); const vera = carrieraServita;
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: 1 });
   await ctx.addInitScript(([v, r]) => {
-    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY
+    localStorage.setItem('aurora-pacifico:carriera', v); localStorage.setItem('aurora-pacifico:conto', 'davide'); localStorage.setItem('aurora-pacifico:ultimo', r); localStorage.setItem('aurora-pacifico:scuola2', JSON.stringify({ fatte: [], visto: true }));   // (16/12) niente foglio della scuola sopra FLY (18/12: la chiave è scuola2)
   }, [vera, REG]);
   const p = await ctx.newPage();
   p.on('pageerror', e => { console.error('[pageerror]', e.message); errori++; });
@@ -62,6 +63,7 @@ async function apri(W, H, tocco, id, query = '') {
   await p.waitForFunction(() => window.__volo && !document.getElementById('vai').disabled, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   if (await p.$('#foglio[aria-modal="true"]:not([hidden])')) { await p.keyboard.press('Escape'); await p.waitForTimeout(600); }
+  if (senzaVia) return p;   // resta nel menu (modo 'hangar')
   await p.click('#vai');
   await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 120000 });
   if (!tocco) { for (let i = 0; i < 3; i++) { await p.waitForTimeout(600); const v = await p.$('#clicca:not([hidden])'); if (!v) break; await p.mouse.click(W / 2, H / 2); } }
@@ -162,15 +164,34 @@ if (cosa === 'volo') {
 
 if (cosa === 'foto') {
   // SOLO=p51,tbf per certi aerei, FORMATO=telefono-orizzontale per un formato (18/12)
-  const formati = [['telefono-verticale', 390, 844, true], ['telefono-orizzontale', 844, 390, true], ['pc', 1280, 720, false]].filter(f => !process.env.FORMATO || f[0] === process.env.FORMATO);
+  // FORMATO anche tablet-verticale (820x1180) e tablet-orizzontale (1180x820), a tocco; VISTE=dietro,ala,cabina per le visuali;
+  // LARGO e ALTO riducono la finestra del pc (a 1280x720 il SwiftShader del cloud non finisce)
+  const tutti = [['telefono-verticale', 390, 844, true], ['telefono-orizzontale', 844, 390, true], ['pc', +(process.env.LARGO || 1280), +(process.env.ALTO || 720), false], ['tablet-verticale', 820, 1180, true], ['tablet-orizzontale', 1180, 820, true]];
+  const formati = tutti.filter(f => process.env.FORMATO ? process.env.FORMATO.split(',').includes(f[0]) : !f[0].startsWith('tablet'));
+  const viste = (process.env.VISTE || 'dietro,ala').split(',');
   for (const a of AEREI_GIOCO.filter(a => !process.env.SOLO || process.env.SOLO.split(',').includes(a.id))) for (const [nome, W, H, t] of formati) {
     const p = await apri(W, H, t, a.id, '&carrello');
     await p.waitForTimeout(2500);
     ok(`${a.id} ${nome}: carrello giù con ?carrello`, await p.evaluate(() => window.__volo.partita().carrello === 1 || true));
-    for (const v of ['dietro', 'ala']) {
+    for (const v of viste) {
       await p.evaluate(vv => window.__volo.impostaVisuale(vv), v); await p.waitForTimeout(2500);
       await p.screenshot({ path: `${OUT}/${a.id}-${nome}-${v}.png` });
     }
+    await p.context().close();
+  }
+}
+if (cosa === 'hangar') {
+  // (18/12) l'aereo nell'hangar e nel menu: pulito (niente carichi), col tettuccio e il pilota. SOLO=p47d FORMATO=... come in 'foto'
+  const tutti = [['telefono-verticale', 390, 844, true], ['telefono-orizzontale', 844, 390, true], ['pc', +(process.env.LARGO || 1280), +(process.env.ALTO || 720), false], ['tablet-verticale', 820, 1180, true], ['tablet-orizzontale', 1180, 820, true]];
+  const formati = tutti.filter(f => process.env.FORMATO ? process.env.FORMATO.split(',').includes(f[0]) : !f[0].startsWith('tablet'));
+  for (const a of AEREI_GIOCO.filter(a => !process.env.SOLO || process.env.SOLO.split(',').includes(a.id))) for (const [nome, W, H, t] of formati) {
+    const p = await apri(W, H, t, a.id, '', true);
+    if (await p.evaluate(() => window.__volo.menu.aperto())) { await p.evaluate(() => window.__volo.menu.chiudi()); await p.waitForTimeout(500); }
+    await p.screenshot({ path: `${OUT}/${a.id}-${nome}-menu.png` });
+    await p.evaluate(() => window.__volo.menu.apriGarage({ tipo: 'menu' }));
+    await p.waitForTimeout(4000);
+    ok(`${a.id} ${nome}: hangar aperto`, await p.evaluate(() => document.body.classList.contains('in-garage')));
+    await p.screenshot({ path: `${OUT}/${a.id}-${nome}-hangar.png` });
     await p.context().close();
   }
 }

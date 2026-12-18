@@ -41,6 +41,7 @@ import { campagnaAperta, statoSincro, avviaSincro, indirizzoAccesso } from './si
 import { applicaLato } from './missioni-lato.js';
 import { giapponese, veste } from './lato.js';
 import { comandanteSvg, parlaComandante, fraseComandante } from './comandante.js';
+import { tieniAdattato } from './adatta-nome.js';   // (18/12) il nome lungo dell'aereo nell'hangar non si taglia più
 import { t as tx } from './lingua.js';   // (16/12) i testi composti a pezzi o che non passano dal DOM
 
 const $ = id => document.getElementById(id);
@@ -525,6 +526,7 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     });
     $('g-quale').textContent = `FIGHTER ${gQui + 1} OF ${CATALOGO.length}`;
     $('g-nome').textContent = a.nome;
+    tieniAdattato($('g-nome'));
     $('g-pallini').innerHTML = CATALOGO.map((x, i) => `<i class="${i === gQui ? 'qui' : ''}${x.id === mio ? ' mio' : ''}${statoAereo(c, x.id).usabile ? '' : ' chiuso'}"></i>`).join('');
     let etichetta, classe, nota = '';
     if (st.stato === 'unavailable') { etichetta = 'IN THE WORKSHOP'; classe = 'officina'; nota = 'Its glass canopy and pilot are still being built.'; }

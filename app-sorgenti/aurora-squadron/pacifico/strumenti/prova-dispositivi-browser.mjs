@@ -86,6 +86,23 @@ for (const m of motori) {
     await p.screenshot({ path: `${OUT}/${m.nome}-${d.nome}-${W}x${H}-menu.png` });
     ok(`${etichetta}: menu senza scorrimento orizzontale`, menu.scrollX <= 1, 'eccesso ' + menu.scrollX);
     ok(`${etichetta}: menu, nulla fuori dallo schermo`, !menu.fuori.length, menu.fuori.join(' | '));
+    // (18/12) hangar: il nome di OGNI aereo sta intero (prima «RUSTWING R…», «P-47 THUNDERBOLT» tagliati con i puntini su telefono e iPad per
+    // traverso). Si apre l'hangar, si sfoglia tutto il catalogo con la freccia e si misura la scritta; src/adatta-nome.js la rimpicciolisce.
+    const nomiHangar = await p.evaluate(async () => {
+      const dopo = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      (document.getElementById('b-hangar') || document.querySelector('[data-garage="menu"]')).click(); await dopo();
+      const el = document.getElementById('g-nome'), n = document.querySelectorAll('.g-pallini i').length, righe = [];
+      for (let k = 0; k < n; k++) {
+        await dopo();
+        righe.push({ nome: el.textContent, eccesso: el.scrollWidth - el.clientWidth, corpo: parseFloat(getComputedStyle(el).fontSize), larg: el.clientWidth });
+        document.querySelector('.g-giro[data-verso="1"]').click();
+      }
+      document.getElementById('g-chiudi').click(); await dopo();
+      return righe;
+    });
+    await p.screenshot({ path: `${OUT}/${m.nome}-${d.nome}-${W}x${H}-hangar-fine.png` });
+    const tagliati = nomiHangar.filter(r => r.eccesso > 1 || r.larg === 0);
+    ok(`${etichetta}: hangar, il nome di tutti gli aerei (${nomiHangar.length}) sta intero, senza puntini`, nomiHangar.length >= 11 && !tagliati.length, tagliati.map(r => `${r.nome} +${r.eccesso}px (corpo ${r.corpo})`).join(' | ') || nomiHangar.map(r => r.corpo).join(','));
     await p.evaluate(mm => window.__volo.vaiMissione(mm), 'convoy');
     await p.waitForFunction(() => window.__volo.modo() === 'volo', null, { timeout: 180000 });
     await p.waitForTimeout(2500);

@@ -101,6 +101,10 @@ export const FLOTTA = {
   p38: { f: file('aereo-p38'), tipo: 'aereo', avanti: '-x', misura: 15.9, luce: { k: 1.8 } },
   // 16/12 (regole 51): il Japanese Fighter come gregario del giocatore giapponese, ridotto da giocatore-jfight.glb (alleggerisci-modello.mjs, 6000 triangoli)
   jfight: { f: file('aereo-jfight'), tipo: 'aereo', avanti: '-z', misura: 11, luce: { k: 2.5 } },
+  // 18/12: i tre Meshy nuovi di Davide come gregari del giocatore (modelli leggeri ridotti da giocatore-<id>.glb, 6000 triangoli, già nel riferimento del gioco)
+  p47d: { f: file('aereo-p47d'), tipo: 'aereo', avanti: '-z', misura: 12.42 },
+  a6m46: { f: file('aereo-a6m46'), tipo: 'aereo', avanti: '-z', misura: 12, luce: { k: 1.25 } },
+  rustwing: { f: file('aereo-rustwing'), tipo: 'aereo', avanti: '-z', misura: 10.7, luce: { k: 1.2 } },
   t28: { f: file('aereo-t28'), tipo: 'aereo', avanti: '+z', misura: 12.2 },
   // 6/12: il B-25 Mitchell di Davide (Meshy) al posto del B-26 di Sketchfab (non commerciale): solo parcheggiato a Midway
   b25: { f: file('aereo-b25'), tipo: 'aereo', avanti: '-x', misura: 20.6, luce: { k: 1.4, gamma: 0.75 } },

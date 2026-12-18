@@ -65,6 +65,11 @@ const MODELLI = {
   'aereo-f6f.glb': { asse: (x, y, z) => [-z, y, x], apertura: 13.05, scritte: [
     { nome: 'matricola', z: [-4.62, -3.72], y: [0.04, 0.92], inchiostro: (r, g, b) => lum(r, g, b) > 150 && sat(r, g, b) < 60 },
   ] },
+  // l'A6M ZERO TSU-46 (18/12): il codice di coda «ツ-46», giallo su verde scuro, sul fianco destro era allo specchio («64-ツ»). Misurato sul file preparato:
+  // le lettere stanno a z 4,10-5,10 e y 0,33-0,71 (stessa posizione sui due fianchi); il giallo è l'inchiostro (la fascia gialla di fusoliera sta più avanti)
+  'giocatore-a6m46.glb': { asse: (x, y, z) => [x, y, z], metri: true, scritte: [
+    { nome: 'coda «ツ-46»', z: [4.1, 5.15], y: [0.28, 0.76], inchiostro: (r, g, b) => r > 150 && g > 130 && b < 130 },
+  ] },
   // il P-51D del giocatore (prepara-p51.mjs): già girato
   'p51d.glb': { asse: (x, y, z) => [x, y, z], scritte: SCRITTE_P51D },
   // il P-51 dei gregari e degli aerei amici (rifai-modello.mjs): muso verso −x, ali lungo z, il fianco giusto a +z

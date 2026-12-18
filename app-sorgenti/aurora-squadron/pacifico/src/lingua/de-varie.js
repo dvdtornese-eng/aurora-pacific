@@ -184,6 +184,9 @@ export default {
   // ---- gli aerei (src/aerei/*.js) ----
   'The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.': 'Der Zero: federleicht und unfassbar wendig. Kurvt jeden aus, aber ein Feuerstoß und er ist weg.',
   'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': 'Das Arbeitstier der Navy. Robust, stabil in der Kurve und sechs .50er, die zu Ende bringen, was sie anfangen.',
+  'The Jug in olive drab and D-Day stripes: the same heavy punch and thick hide as the P-47, in a razorback.': 'Der Jug in Olivgrün mit D-Day-Streifen: dieselbe Schlagkraft und dieselbe dicke Haut wie die P-47, als Razorback.',
+  'The Zero in green with the TSU-46 tail code: the same feather-light agility as the A6M, a different airframe.': 'Die Zero in Grün mit dem Heckcode TSU-46: dieselbe federleichte Wendigkeit wie die A6M, eine andere Zelle.',
+  'A rusty old radial fighter of unknown make: sturdy, nimble and lightly armed.': 'Ein rostiger alter Sternmotor-Jäger unbekannter Herkunft: robust, wendig und leicht bewaffnet.',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': 'Der Knickflügelvogel. Kurvt etwas enger, schlägt etwas härter zu und steckt etwas mehr weg.',
   'A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.': 'Ein wendiger japanischer Jäger: leicht, schnell in der Kurve, aber dünn gepanzert. Kämpf klug.',
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': 'Zwei Motoren und Waffen im Bug. Der Schnellste der vier mit hartem Schlag, aber weitere Kurven.',

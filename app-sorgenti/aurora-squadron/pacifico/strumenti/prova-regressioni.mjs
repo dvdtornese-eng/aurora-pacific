@@ -188,7 +188,7 @@ try {
 //     (larghezza sullo schermo ±15 % dal P-51D) si misura nel browser con prova-aerei-dietro-browser.mjs.
 try {
   const { AEREI_GIOCO } = await import(new URL('../src/aerei/index.js', import.meta.url).href);
-  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05, b25: 20.6, g3m: 24.89, c47: 29.11 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
+  const VERE = { p51: 11.28, f4u: 12.5, p38: 15.85, p47: 12.42, tbf: 16.5, sbd: 11.2, a6m: 12, jfight: 11, f6f: 13.05, b25: 20.6, g3m: 24.89, c47: 29.11, p47d: 12.42, a6m46: 12, rustwing: 10.7 };   // sbd: il modello ha l'ala corta, scelta documentata in sbd.js
   const lista = Array.isArray(AEREI_GIOCO) ? AEREI_GIOCO : Object.values(AEREI_GIOCO);
   for (const a of lista) {
     if (a.id === 'p51') continue;   // il riferimento: modello fatto a mano, apertura 11,3 (CHASE_APERTURA)
@@ -1008,6 +1008,29 @@ try {
     senzaGancio({ aereo: 'b25' }) && !senzaGancio({ aereo: 'p51' }) && bb.gancioAlTocco === false && bb.ev.includes('atterra') && !bb.ev.includes('cavo') && bb.ev.includes('decollo') && !bb.ev.includes('schianto'), [...new Set(bb.ev)].join(' '));
   ok('portaerei: controprova, il P-51D nello stesso avvicinamento ha il gancio giù e prende il cavo', pp.gancioAlTocco === true && pp.ev.includes('cavo'), [...new Set(pp.ev)].join(' '));
 } catch (e) { ok('blocco 37: B-25 pilotabile' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+// ---- (18/12) caccia Meshy: P-47D RAZORBACK, A6M ZERO TSU-46, RUSTWING RELIC, e il nome lungo nell'hangar -------------------------------------
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const { adattaNome, tieniAdattato, CORPO_MINIMO } = await import(url('src/adatta-nome.js'));
+  // un elemento finto: la scritta misura `larghezzaA30` a corpo 30px e cresce col corpo; il contenitore è largo `clientWidth`
+  const finto = (larghezzaA30, clientWidth) => { const el = { style: { fontSize: '' }, clientWidth, get scrollWidth() { return Math.max(clientWidth, Math.ceil(larghezzaA30 * (parseFloat(el.style.fontSize || '30') / 30))); } }; return el; };
+  const vecchioGCS = globalThis.getComputedStyle; globalThis.getComputedStyle = el => ({ fontSize: (el.style.fontSize || '30px') });
+  const lungo = finto(380, 250), corto = finto(180, 250), enorme = finto(2000, 100);
+  const entraLungo = adattaNome(lungo), entraCorto = adattaNome(corto), entraEnorme = adattaNome(enorme);
+  globalThis.getComputedStyle = vecchioGCS;
+  ok('hangar, nome lungo: la scritta si rimpicciolisce finché ci sta intera (380 px in 250 px), quella corta resta del corpo del CSS', entraLungo && lungo.scrollWidth <= 250 && parseFloat(lungo.style.fontSize) < 30 && parseFloat(lungo.style.fontSize) >= CORPO_MINIMO && entraCorto && corto.style.fontSize === '', lungo.style.fontSize + ' / ' + corto.style.fontSize);
+  ok('hangar, nome lungo: sotto il corpo minimo non scende (si legge sul telefono) e lo dice, invece di sparire', entraEnorme === false && parseFloat(enorme.style.fontSize) === CORPO_MINIMO, enorme.style.fontSize);
+  const mnA = leggi('src/menu.js');
+  ok('hangar, nome lungo: menu.js tiene adattato #g-nome (si rifà al cambio di testo, anche della traduzione, e di larghezza)', /import \{ tieniAdattato \} from '\.\/adatta-nome\.js'/.test(mnA) && /\$\('g-nome'\)\.textContent = a\.nome;\s*tieniAdattato\(\$\('g-nome'\)\);/.test(mnA) && /new MutationObserver\(rifai\)\.observe\(el, \{ childList: true, characterData: true, subtree: true \}\)/.test(leggi('src/adatta-nome.js')) && /ResizeObserver/.test(leggi('src/adatta-nome.js')));
+  // i tre caccia nuovi: ognuno è nel catalogo, pilotabile, e le due varianti dichiarano la base (le tabelle del gioco le conoscono tutte)
+  const { AEREI_GIOCO: GG, SCHEDA: SCH } = await import(url('src/aerei/index.js'));
+  const { AEREI: SIM } = await import(url('src/sim/aerei-dati.js'));
+  const nuovi = ['p47d', 'a6m46', 'rustwing'];
+  const mancanti = nuovi.filter(id => !GG.some(a => a.id === id) || !SCH[id]?.catalogo?.pronto || !SIM[id]);
+  ok('caccia Meshy: P-47D, A6M-46 e Rustwing Relic sono nel catalogo, pronti e con i numeri di volo', mancanti.length === 0 && GG.length >= 11, mancanti.join(' ') || String(GG.length));
+  ok('caccia Meshy: le varianti dichiarano la base (P-47D → p47, A6M-46 → a6m) e volano con gli stessi numeri; Rustwing è un aereo nuovo', SCH.p47d.variante === 'p47' && SCH.a6m46.variante === 'a6m' && !SCH.rustwing.variante
+    && ['vel', 'beccheggio', 'virata', 'danno', 'corazza'].every(k => SIM.p47d[k] === SIM.p47[k] && SIM.a6m46[k] === SIM.a6m[k]));
+} catch (e) { ok('blocco caccia Meshy: P-47D, A6M-46, Rustwing' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 38. G4M BETTY PILOTABILE (18/12, Davide: «se hai altri modelli falli vedere lì, permetti di volare anche con i bombardieri»; id `g3m`, il modello di Meshy che era già il bombardiere
 //     bimotore giapponese della battaglia): aereo del giocatore con DUE eliche, carico fuori dalle gondole, ruotino di coda, dalla parte del Giappone con i gregari G4M, senza gancio

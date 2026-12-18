@@ -301,6 +301,24 @@ for (const s of AEREI_GIOCO) {
 }
 for (const id of Object.keys(AEREI)) if (!ids.includes(id)) sbaglia(id, 'riga in src/sim/aerei-dati.js senza la sua scheda in src/aerei/');
 
+// (18/12) le VARIANTI: un aereo che è lo stesso aereo di un altro con un altro modello (campo `variante: '<id del base>'` nella scheda: il P-47D
+// razorback di «Olive Thunderbolt» è il P-47, lo Zero «TSU-46» è l'A6M). Non è un aereo nuovo: stessi numeri di volo, stessi punti per aprirlo, stesso
+// motore, stessa fazione; cambiano modello, carrello e livrea (e `ruote`, che è del carrello). Così non nascono due P-47 o due Zero con prestazioni
+// diverse per caso, e la parentela resta scritta e controllata. Un aereo davvero nuovo non ha `variante`.
+for (const s of AEREI_GIOCO) {
+  if (!s || s.variante === undefined) continue;
+  const id = s.id, base = AEREI_GIOCO.find(b => b && b.id === s.variante);
+  if (!testo(s.variante)) { sbaglia(id, 'variante deve essere l\'id (testo) dell\'aereo di cui è una variante'); continue; }
+  if (!base) { sbaglia(id, `variante «${s.variante}»: non c'è una scheda con quell'id`); continue; }
+  if (base.variante !== undefined) sbaglia(id, `variante «${s.variante}»: anche quello è una variante (la catena si ferma al primo aereo vero)`);
+  if (base.id === id) sbaglia(id, 'una variante di sé stessa');
+  if (s.catalogo && base.catalogo && (s.catalogo.tipo !== base.catalogo.tipo || s.catalogo.punti !== base.catalogo.punti)) sbaglia(id, `variante di ${base.id}: si apre come lui (tipo e punti di catalogo uguali: ${base.catalogo.tipo}, ${base.catalogo.punti})`);
+  if (s.suonoMotore !== base.suonoMotore) sbaglia(id, `variante di ${base.id}: stesso motore (suonoMotore «${base.suonoMotore}»)`);
+  const rs = AEREI[id], rb = AEREI[base.id];
+  if (rs && rb) for (const k of CAMPI_SIM.filter(k => k !== 'ruote')) if (rs[k] !== rb[k]) sbaglia(id, `variante di ${base.id}: sim/aerei-dati.js ${k} deve essere uguale a quello di ${base.id} (${rb[k]}), è ${rs[k]}; solo \`ruote\` (misurato sul suo carrello) può cambiare`);
+  if ((s.pilota || 'usa') !== (base.pilota || 'usa')) sbaglia(id, `variante di ${base.id}: stesso pilota (fazione), ${base.pilota || 'usa'}`);
+}
+
 if (avvisi.length) for (const a of avvisi) console.warn(`controlla-aerei: avviso — ${a}`);
 if (errori.length) {
   console.error(`controlla-aerei: ${errori.length} errori nel registro degli aerei (come si fa: AGGIUNGERE-UN-AEREO.md)`);

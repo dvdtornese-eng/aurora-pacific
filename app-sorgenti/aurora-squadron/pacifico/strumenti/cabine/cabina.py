@@ -6,7 +6,7 @@
 # nostro, nessuna foto o modello di altri. La camera guarda lungo il muso; il gioco mette il punto dove guarda il muso
 # (cx, cy dell'immagine) sul punto lontano del muso e scala l'immagine con la focale (hud.js, cabinaSotto).
 # Serve Blender come modulo di Python (provato con bpy 5.3):  python3 -m venv venv && venv/bin/pip install bpy pillow
-#   venv/bin/python strumenti/cabine/cabina.py p51d p51d.png [--scala 1] [--campioni 128]     (p51d, p47, f4u, p38, tbf, sbd, a6m, jfight, c47, g3m)
+#   venv/bin/python strumenti/cabine/cabina.py p51d p51d.png [--scala 1] [--campioni 128]     (p51d, p47, f4u, p38, tbf, sbd, a6m, jfight, c47, g3m, rustwing)
 # Con --scala 1 e 128 campioni una fotografia (2477×2084) prende circa 8 minuti su 4 processori; --scala 0.4 e 32
 # campioni bastano per le prove. Ogni processo in parallelo vuole la sua cartella di lavoro: CABINA_LAVORO=/tmp/... .
 # Poi: strumenti/cabine/vedi.py p51d.png 900 (i ritagli dello schermo del gioco, per controllare) e
@@ -1530,6 +1530,40 @@ def g3m():
     return C
 
 
+def rustwing():
+    """Rustwing Relic (18/12): caccia d'anteguerra a motore radiale, ala bassa, tettuccio a serra largo e basso (mezza larghezza 0,5 m, il vetro
+    sta solo 19 cm sopra gli occhi), parabrezza molto inclinato, cappottatura tonda e grossa che arriva quasi all'altezza degli occhi, tutto
+    arrugginito. Le misure della cabina sono prese dal modello (src/aerei/rustwing.js, tettuccio e occhi [0, 0,98, -0,6]): bordo del vetro
+    0,55 m sotto gli occhi che sale a 0,24 davanti, base del parabrezza a 0,75 m davanti, palpebra 0,26 sotto gli occhi. [DA VERIFICARE]
+    la forma vera: il tipo reale dell'aereo non si conosce."""
+    c = (-0.22, -0.11, 0.0, 0.11, 0.22)
+    r1, r2, r3 = 0.078, -0.020, -0.110
+    C = base(
+        largo=0.50, bordo=lambda y: -0.55 + 0.32 * passo((y - 0.10) / 0.65), cappa_y0=0.50, cappa_y1=1.0, cappa_z=-0.27, cappa_sale=0.0, cappa_esp=2.4,
+        pannello_y=0.55, pannello_z=-0.47, mirino_y=0.52, mirino_cima=-0.10,
+        contorno=[(-0.285, -0.155), (0.285, -0.155), (0.285, 0.095), (0.235, 0.135), (-0.235, 0.135), (-0.285, 0.095)],
+        strumenti=[
+            (c[0], r1, 0.030, 'aspirazione'), (c[1], r1, 0.038, 'velocita'), (c[2], r1, 0.040, 'orizzonte'), (c[3], r1, 0.038, 'altimetro'), (c[4], r1, 0.036, 'giri'),
+            (c[0], r2, 0.027, 'orologio'), (c[1], r2, 0.032, 'accelerometro'), (c[2], r2, 0.038, 'giro'), (c[3], r2, 0.036, 'salita'), (c[4], r2, 0.032, 'pressione'),
+            (c[0], r3, 0.026, 'idraulica'), (c[1], r3, 0.028, 'olio_t'), (c[2], r3, 0.030, 'bussola'), (c[3], r3, 0.028, 'teste'), (c[4], r3, 0.026, 'benzina'),
+        ],
+        interruttori=[(-0.045, r3 - 0.035, True, None, 'IGN'), (0.0, r3 - 0.035, True, None, 'BAT'), (0.045, r3 - 0.035, False, 'rosso', None)],
+        spie=[(-0.03, 0.118, 'rosso', 0.005), (0.0, 0.118, 'giallo', 0.005), (0.03, 0.118, 'verde', 0.005)],
+        manopole=[(-0.12, -0.140, 0.011, 0.012), (0.12, -0.140, 0.011, 0.012)],
+        targhette=[(c[4], r1 - 0.047, 'MANIFOLD PRESS', 0.0055), (c[4], r2 - 0.044, 'TACHOMETER', 0.0055), (c[3], r3 - 0.04, 'CYL HEAD TEMP', 0.005),
+                   (c[0] + 0.01, r1 - 0.02, 'RELIC', 0.014)],
+        viti=[(-0.27, -0.14), (0.27, -0.14), (-0.27, 0.07), (0.27, 0.07), (-0.14, 0.122), (0.14, 0.122)],
+        muso_y=3.5, muso_largo=(0.55, 1.05), muso_z=(-0.24, -0.13), muso_cade=0.5, muso_curva=0.8, muso_piatto=2.2, muso_giunti=(0.25, 0.5, 0.8),
+        montante_basso=(0.24, 0.75, -0.24), montante_alto=(0.17, 0.27, 0.185), montante=(0.026, 0.04),
+        arco=dict(y=0.27, avanti=0.08, z=0.19, esp=0.8, stringe=0.92, spesso=0.02, largo=0.036),
+        targa_piantone='FUEL  SELECTOR  VALVE', vetro_mezza=0.080,
+    )
+    colori(interno=(0.17, 0.155, 0.10), telaio=(0.28, 0.20, 0.10), muso=(0.14, 0.125, 0.10), muso_ruvido=0.5, muso_metallo=0.3)
+    fianchi(C); cappa(C); muso(C); parabrezza(C); cruscotto(C); collimatore_tondo(C, 'tondo', corpo=0.036); consolle(C); piantone(C)
+    barra(C, cima=(0, 0.40, -0.52), base=(0, 0.50, -0.95))
+    return C
+
+
 def principale():
     import argparse
     ap = argparse.ArgumentParser()
@@ -1550,6 +1584,7 @@ def principale():
 LUCE = {}
 
 AEREI.update({'tbf': tbf, 'sbd': sbd, 'a6m': a6m, 'jfight': jfight, 'c47': c47, 'g3m': g3m})
+AEREI.update({'rustwing': rustwing})
 
 if __name__ == '__main__':
     principale()

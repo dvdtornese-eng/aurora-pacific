@@ -13,7 +13,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { PAC } from './comune.mjs';
 
-export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight', 'f6f', 'b25', 'g3m', 'c47'];
+export const AEREI_CARRELLO = ['p51', 'f4u', 'p38', 'p47', 'tbf', 'sbd', 'a6m', 'jfight', 'f6f', 'b25', 'g3m', 'c47', 'p47d', 'a6m46', 'rustwing'];
 // i due a triciclo (ruotino davanti, non dietro): il P-38 e il B-25 (18/12)
 export const TRICICLO = ['p38', 'b25'];
 

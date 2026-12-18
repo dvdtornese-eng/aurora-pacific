@@ -184,6 +184,9 @@ export default {
   // ---- los aviones (src/aerei/*.js) ----
   'The Zero: feather-light and impossibly nimble. Out-turns anything, but one burst and it is gone.': 'El Zero: ligero como una pluma e increíblemente ágil. Gira más cerrado que nadie, pero una ráfaga y se acabó.',
   'The Navy workhorse. Rugged, steady in the turn and six .50s that finish what they start.': 'El caballo de batalla de la Armada. Robusto, estable en el viraje y seis .50 que acaban lo que empiezan.',
+  'The Jug in olive drab and D-Day stripes: the same heavy punch and thick hide as the P-47, in a razorback.': 'El Jug en verde oliva y con las franjas del Día D: la misma pegada y el mismo aguante que el P-47, en versión razorback.',
+  'The Zero in green with the TSU-46 tail code: the same feather-light agility as the A6M, a different airframe.': 'El Zero verde con el código de cola TSU-46: la misma agilidad de pluma que el A6M, con otra célula.',
+  'A rusty old radial fighter of unknown make: sturdy, nimble and lightly armed.': 'Un viejo caza radial oxidado de fabricante desconocido: robusto, ágil y con armamento ligero.',
   'The bent-wing bird. Turns a little tighter, hits a little harder and takes hits a little better.': 'El pájaro de ala de gaviota. Gira algo más cerrado, pega algo más fuerte y aguanta algo mejor.',
   'A nimble Japanese fighter: light, quick to turn, but thin armor. Fight smart.': 'Un ágil caza japonés: ligero, rápido en el giro, pero con poco blindaje. Lucha con cabeza.',
   'Twin engines and guns in the nose. The fastest of the four and a heavy punch, but wider turns.': 'Dos motores y armas en el morro. El más rápido de los cuatro y de pegada pesada, pero gira más abierto.',

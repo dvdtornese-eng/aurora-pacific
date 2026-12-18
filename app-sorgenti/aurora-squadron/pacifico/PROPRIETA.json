@@ -112,7 +112,7 @@
    "campagna",
    [
     "src/*.css",
-    "src/{menu,hangar,hud,carriera,onori,medaglie-svg,preferiti,nuovo-pilota,consigli,impostazioni40,fronte,filmati,cinegiornale,lingua,sincro,scuola-segni}.js",
+    "src/{menu,adatta-nome,hangar,hud,carriera,onori,medaglie-svg,preferiti,nuovo-pilota,consigli,impostazioni40,fronte,filmati,cinegiornale,lingua,sincro,scuola-segni}.js",
     "src/menu/**",
     "src/lingua/**",
     "src/font/**",

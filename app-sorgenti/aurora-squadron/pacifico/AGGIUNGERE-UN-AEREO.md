@@ -46,6 +46,9 @@ in testa a `strumenti/prepara-caccia.mjs`). Esempio con un aereo finto `f6f`.
    `tettuccio` (bordo della cabina, archi del telaio, posto del pilota: il significato è in testa a
    `creaTettuccioDalFile`, in `grafica/tettuccio.js`). **Regola di Davide del 4/12**: visto da fuori l'aereo del
    giocatore ha il tettuccio di vetro trasparente col pilota dentro; finché non ce l'ha, `pronto: false`.
+   Se il vetro esce con buchi, schegge nere e il bordo a denti, il guscio di Meshy ha pochi triangoli lunghi e pieghe dei telai in rilievo
+   (misura: `|cos| < 0,2` col fuori): `strumenti/a6m46-liscia-vetro.mjs` rilassa la pelle del tettuccio e la rimette sul modello pieno (A6M-46: 32
+   triangoli di taglio → 0); poi `assiale: true` e `liscia` basso (2) nella scheda.
 9. **La cabina**: l'immagine della visuale COCKPIT si costruisce e si fotografa con Blender
    (`strumenti/cabine/cabina.py`, una funzione per aereo come `p47` lì dentro, poi `converti.py` →
    `src/grafica/cabine/f6f.webp`), e va in `cabina` nella scheda.
