@@ -157,6 +157,33 @@ const ruote = 1.5;
     return out;
   });
   ok('almeno 3 aerei parcheggiati sul ponte di prua', sulPonte.length >= 3, JSON.stringify(sulPonte));
+  // (18/12, «PO») il traffico attorno alla nave: tre caccia veri (grafica/traffico-ponte.js) in un giro unico; `?debug` li elenca in
+  // window.__traffico come [id, x, y, z]. Chi gioca sta lontano (3 km al lato: vicino alla nave i tre aspetterebbero), la cinepresa libera
+  // aspetta un aereo sul ponte e uno in finale e li guarda da 55 m: sul ponte e in finale le ruote sono giù (copia col carrello, giuIm).
+  // SOLO=traffico fa solo questo (fino a 5 minuti: il giro dura 3 minuti)
+  {
+    await p.evaluate(() => window.__metti(0, 3000, 600, 70));
+    const cerca = tipo => p.evaluate(tipo => {
+      const T = window.__traffico || [], N = window.__scena.nave(), d = a => Math.hypot(a[1] - N.x, a[3] - N.z), h = a => a[2] - N.q;
+      const a = tipo === 'ponte' ? T.find(x => h(x) < 4 && d(x) < 150) : T.find(x => h(x) > 14 && h(x) < 70 && d(x) > 350 && d(x) < 1200);
+      if (!a) return null;
+      const P = window.__volo.partita(); P.invulnerabileFino = 1e9;
+      window.__scena.cinepresa({ pos: [a[1] + 55, a[2] + 16, a[3] + 40], mira: [a[1], a[2], a[3]], fov: 40 });
+      return a;
+    }, tipo);
+    const visti = new Set(); let aTerra = false, inFinale = false;
+    for (let k = 0; k < 600 && !(aTerra && inFinale); k++) {
+      const T = await p.evaluate(() => window.__traffico || []); T.forEach(a => visti.add(a[0]));
+      if (!aTerra && await cerca('ponte')) { await p.waitForTimeout(500); await foto('traffico-ponte'); aTerra = true; }
+      else if (!inFinale && await cerca('finale')) { await p.waitForTimeout(500); await foto('traffico-finale'); inFinale = true; }
+      await p.waitForTimeout(500);
+    }
+    await p.evaluate(() => window.__scena.cinepresa(null));
+    ok('il traffico c\'è: tre aerei sul giro (' + [...visti].join(' ') + ')', visti.size === 3);
+    ok('uno in finale e uno sul ponte, ripresi da vicino', aTerra && inFinale, JSON.stringify({ aTerra, inFinale }));
+    if (process.env.SOLO === 'traffico') { await b.close(); process.exit(errori ? 1 : 0); }
+    await p.evaluate(() => window.__metti(220, 40, 40, 70)); await p.waitForTimeout(800);
+  }
   // ---- il ciclo: avvicinamento da 1,4 km, tocco, cavo, riarmo, catapulta, decollo ----
   // (regole 132) la nave ora vira da sola per non toccare la costa (a Midway Sand Island sta a 800 m dalla partenza): il ciclo parte da mare aperto, a nord
   await p.evaluate(() => { const s = window.__volo.partita(); s.rotta.x = -1900; s.rotta.z = -3400; s.invulnerabileFino = 1e9; }); await p.waitForTimeout(600);

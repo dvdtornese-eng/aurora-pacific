@@ -302,5 +302,149 @@ function appontaggio(nome, oltre, opzioni = {}) {
   }
   ok(peggio < 0.1, `${mondi} mondi, 25 min ciascuno: il punto più alto sotto lo scafo è ${peggio.toFixed(1)} m (${dove}); sotto 0 = mai su terra emersa. Le secche NON si contano: con fondale sotto 3 m la nave resta intrappolata (la laguna è tutta bassa, 1,8-9 m contro 8 m di pescaggio) e con la cresta a pelo d'acqua (-1,5) cambia la rotta di partenza di Midway`);
 }
+{
+  console.log('11. il traffico attorno alla portaerei (solo grafica, «PO»): un giro unico, sul ponte con le ruote giù, senza comparse né sovrapposizioni');
+  const { creaTraffico } = await import('../src/grafica/traffico-ponte.js');
+  const { naveLocale } = await import('../src/sim/mondo.js');
+  const ferma = () => Object.assign(PORTAEREI, { alza: 0, beccheggio: 0, rollio: 0 });   // mare calmo, salvo dove la prova dice altro
+  // (la portaerei giapponese ha un'altra pista: il traffico la legge alla nascita, quindi la partita giapponese va fatta prima)
+  for (const giap of [false, true]) {
+    const nome = giap ? 'portaerei giapponese' : 'portaerei americana';
+    const s = giap ? nuovaAperta(1, 'esplora', { aereo: 'a6m' }) : nuovaAperta(1); ferma();
+    const tr = creaTraffico({ giap }); s.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z]; s.rulla = 0;
+    let prima = null, salti = 0, maxD = 0, nVisti = 0, minDist = 1e9, fuori = 0, sbaglia = 0, aglMale = 0, hMax = 0, dMax = 0, muso = 0, ruoteSu = 0, ruoteGiuAlto = 0;
+    const cambi = new Map(), carr = new Map();
+    const dt = 0.25;
+    for (let tmp = 0; tmp < tr.giro * 3; tmp += dt) {
+      const r = tr.aggiorna(s, tmp, 3), ora = new Map(r.map(a => [a.id, [a.x, a.y, a.z, a.y - PORTAEREI.quota, a.fx, a.fz]]));
+      nVisti = Math.max(nVisti, r.length);
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+        const a = r[i], b = r[j];
+        if (a.y - PORTAEREI.quota < 15 && b.y - PORTAEREI.quota < 15) minDist = Math.min(minDist, Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z));
+      }
+      for (const a of r) {
+        const h = a.y - PORTAEREI.quota, [X, Z] = naveLocale(a.x, a.z);
+        hMax = Math.max(hMax, h); dMax = Math.max(dMax, Math.hypot(a.x - PORTAEREI.x, a.z - PORTAEREI.z));
+        if (a.suPonte && !(Math.abs(X) < 19 && Z > -122 && Z < 128) && h > PISTA.altRuote - 1) fuori++;   // a terra, sempre sopra il ponte
+        if (a.suPonte && a.cv.car !== 1) ruoteSu++;                                              // sul ponte le ruote sono giù
+        if (h > 250 && a.cv.car === 1) ruoteGiuAlto++;                                           // in alto (prima della finale), su
+        if (!(a.cv.agl >= PISTA.altRuote)) aglMale++;
+        if (carr.has(a.id) && carr.get(a.id) !== a.cv.car) cambi.set(a.id, (cambi.get(a.id) || 0) + 1);
+        carr.set(a.id, a.cv.car);
+        if (a.visibile === false) sbaglia++;
+      }
+      if (prima) for (const [id, q] of ora) {
+        const o = prima.get(id); if (!o) continue;
+        const d = Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2]);
+        if (o[3] > 5 && q[3] > 5) { maxD = Math.max(maxD, d / dt); if (d / dt > 110) salti++; }
+        if (o[3] < 4 && q[3] < 4 && d / dt > 80) salti++;                                      // sul ponte non si va a più di 80 m/s (la catapulta e il cavo ne fanno meno)
+        muso = Math.max(muso, Math.acos(Math.max(-1, Math.min(1, o[4] * q[4] + o[5] * q[5]))));   // quanto gira il muso in un fotogramma
+      }
+      prima = ora;
+    }
+    ok(salti === 0, `${nome}: nessun salto (in volo massimo ${maxD.toFixed(0)} m/s, sul ponte sempre sotto 80)`);
+    ok(nVisti === 3, `${nome}: tre aerei sul giro`);
+    ok(hMax > 300 && hMax < 420 && dMax > 1800 && dMax < 5500, `${nome}: quota massima ${hMax.toFixed(0)} m, distanza massima dalla nave ${dMax.toFixed(0)} m`);
+    ok(fuori === 0, `${nome}: a quota del ponte sta sempre sopra il ponte (mai sul mare o sull'isola: ${fuori} fotogrammi fuori)`);
+    ok(ruoteSu === 0 && ruoteGiuAlto === 0 && aglMale === 0, `${nome}: ruote giù sul ponte (${ruoteSu} su), su in alto (${ruoteGiuAlto} giù), quota dal suolo sempre ≥ altRuote (${aglMale} male)`);
+    ok([...cambi.values()].every(n => n <= 3 * 2 + 1), `${nome}: il carrello cambia al più due volte per giro (massimo ${Math.max(0, ...cambi.values())} in 3 giri)`);
+    ok(minDist > 40, `${nome}: due aerei non si avvicinano mai a meno di ${minDist.toFixed(0)} m vicino al ponte (minimo 40)`);
+    ok(muso < 0.6, `${nome}: il muso gira al più ${(muso * 57.3).toFixed(0)}° a fotogramma (nella virata sul posto prima della catapulta)`);
+  }
+  // il resto sulla portaerei americana, mare calmo
+  const s0 = nuovaAperta(1); ferma();
+  const tr = creaTraffico(), s = nuovaAperta(1); s.rulla = 0;
+  const L = Math.hypot(PORTAEREI.pista.b[0] - PORTAEREI.pista.a[0], PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]);
+  const sulCavo = (d) => naveInMondo(PORTAEREI.pista.a[0] + (PORTAEREI.pista.b[0] - PORTAEREI.pista.a[0]) * d / L, PORTAEREI.pista.a[1] + (PORTAEREI.pista.b[1] - PORTAEREI.pista.a[1]) * d / L);
+  const [px, pz] = sulCavo(66);
+  s.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
+  let tocco = null; const volava = new Map();   // il tocco: il primo fotogramma a terra di chi un attimo prima era in volo
+  for (let tmp = 0; tmp < tr.giro * 2; tmp += 0.05) for (const a of tr.aggiorna(s, tmp, 3)) { if (!tocco && a.suPonte && volava.get(a.id)) tocco = [a.x, a.z, tmp]; volava.set(a.id, !a.suPonte); }
+  ok(tocco && Math.hypot(tocco[0] - px, tocco[1] - pz) < 25, `chi arriva tocca vicino al cavo 3 (a ${tocco ? Math.hypot(tocco[0] - px, tocco[1] - pz).toFixed(0) : '?'} m)`);
+  // dopo il cavo rulla in avanti fino all'ascensore dipinto e scende: nessuno attraversa il ponte in un punto qualsiasi
+  {
+    const t2 = creaTraffico(); let scesi = 0, ascensore = 0, prec = null;
+    for (let tmp = 0; tmp < t2.giro * 2; tmp += 0.25) for (const a of t2.aggiorna(s, tmp, 3)) {
+      const h = a.y - PORTAEREI.quota, [X, Z] = naveLocale(a.x, a.z);
+      if (h < PISTA.altRuote - 1) { scesi++; if (Math.hypot(X - 7.5, Z + 27) < 2) ascensore++; }
+    }
+    ok(scesi > 10 && ascensore === scesi, `chi scende sotto coperta lo fa solo all'ascensore dipinto (${ascensore} di ${scesi} fotogrammi sotto il ponte)`);
+  }
+  // mare mosso: sul ponte l'aereo segue le onde (beccheggio, rollio, alzata) come il ponte (quotaPonte), in volo no
+  {
+    Object.assign(PORTAEREI, { alza: 0.8, beccheggio: 0.03, rollio: 0.02 });
+    const t3 = creaTraffico(); let sulPonte = 0, peggio = 0;
+    for (let tmp = 0; tmp < t3.giro; tmp += 0.25) for (const a of t3.aggiorna(s, tmp, 3)) {
+      const [X, Z] = naveLocale(a.x, a.z), h = a.y - PORTAEREI.quota;
+      if (a.suPonte && Math.hypot(X - 7.5, Z + 27) > 0.5) { sulPonte++;   // (all'ascensore l'aereo scende e risale: lì la quota è un'altra)
+        peggio = Math.max(peggio, Math.abs(a.y - (quotaPonte(Z, X) + PISTA.altRuote))); }
+    }
+    ferma();
+    ok(sulPonte > 30 && peggio < 0.1, `mare mosso: sul ponte (${sulPonte} fotogrammi) segue il ponte entro ${peggio.toFixed(3)} m (quotaPonte)`);
+  }
+  // chi gioca arriva in finale: chi era già sceso finisce, gli altri aspettano in volo (nessuna sparizione), nessuno sul ponte
+  const [bx, bz] = sulCavo(-0.1 * L * 20 * (L / L));
+  const tr2 = creaTraffico(), s2 = nuovaAperta(1); s2.rulla = 0; s2.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
+  let tmp = 0, prima = null, spariti = 0, salti = 0, aspetta = 0, vicini = 0, conta = 0;
+  for (; tmp < tr2.giro; tmp += 0.25) tr2.aggiorna(s2, tmp, 3);       // un giro con il giocatore lontano
+  s2.pos = [bx, PORTAEREI.quota + 60, bz];
+  const t0 = tmp;
+  for (; tmp < t0 + 400; tmp += 0.25) {
+    const r = tr2.aggiorna(s2, tmp, 3), ora = new Map(r.map(a => [a.id, [a.x, a.y, a.z, a.y - PORTAEREI.quota]]));
+    if (tmp > t0 + 100) {   // dopo che chi era già in discesa ha finito
+      conta++;
+      for (const a of r) if (a.y - PORTAEREI.quota < 100 && Math.hypot(a.x - PORTAEREI.x, a.z - PORTAEREI.z) < 700) vicini++;
+      for (const a of r) if (a.y - PORTAEREI.quota > 250) aspetta++;
+    }
+    if (prima) for (const [id, q] of ora) { const o = prima.get(id); if (!o) continue; if (Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2]) / 0.25 > 110 && o[3] > 5 && q[3] > 5) salti++; }
+    if (prima) for (const [id, o] of prima) if (o[3] > 20 && !ora.has(id)) spariti++;
+    prima = ora;
+  }
+  ok(vicini === 0, 'con il giocatore in finale nessun aereo sul ponte né nell\'ultimo tratto');
+  ok(spariti === 0 && aspetta > 0, 'chi non può scendere aspetta in volo e non sparisce mai in aria (' + spariti + ' spariti, ' + aspetta + ' rilievi in attesa)');
+  ok(salti === 0, 'nell\'attesa nessun salto');
+  // wave off: l'aereo in finale con il giocatore a 600 m dietro, sulla linea, non scende sul ponte: sorvola a quota e si rimette nel giro
+  {
+    const tr3 = creaTraffico(), s3 = nuovaAperta(1); s3.rulla = 0; s3.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
+    const [tx, tz] = sulCavo(66);
+    let u = 0, messo = null, quotaSopra = 1e9, prima = null, salti = 0, fine = 0, ruoteGiu = true;
+    for (; u < 400; u += 0.25) {
+      const r = tr3.aggiorna(s3, u, 3);
+      if (!messo) {
+        const a = r.find(x => { const dd = Math.hypot(x.x - tx, x.z - tz), q = x.y - PORTAEREI.quota; return dd > 700 && dd < 1100 && q > 40 && q < 90 && ((tx - x.x) * x.fx + (tz - x.z) * x.fz) / dd > 0.9; });
+        if (a) { const dd = Math.hypot(a.x - tx, a.z - tz), ex = (tx - a.x) / dd, ez = (tz - a.z) / dd; s3.pos = [a.x - ex * 600, a.y, a.z - ez * 600]; messo = a.id; }
+      } else {
+        const a = r.find(x => x.id === messo);
+        if (a) {
+          if (fine < 160 && Math.hypot(a.x - tx, a.z - tz) < 150) { quotaSopra = Math.min(quotaSopra, a.y - PORTAEREI.quota); if (a.cv.car !== 1) ruoteGiu = false; }
+          if (prima && Math.hypot(a.x - prima[0], a.y - prima[1], a.z - prima[2]) / 0.25 > 110) salti++;
+          prima = [a.x, a.y, a.z]; fine++;
+        } else prima = null;
+        if (fine > 60 && (!a)) break;
+      }
+    }
+    ok(messo !== null, 'un aereo in finale trovato per la prova del wave off');
+    ok(quotaSopra > 35 && salti === 0, 'wave off: sorvola il ponte a ' + quotaSopra.toFixed(0) + ' m, senza salti (' + salti + ')');
+    ok(ruoteGiu, 'wave off: passa sopra il ponte con le ruote ancora giù');
+  }
+  // il giocatore se ne va: chi aspettava riprende a scendere e tocca
+  s2.pos = [PORTAEREI.x + 9000, 3000, PORTAEREI.z];
+  let tocchi = 0, q0 = null;
+  for (const fine = tmp + 400; tmp < fine; tmp += 0.25) for (const a of tr2.aggiorna(s2, tmp, 3)) { const q = a.y - PORTAEREI.quota; if (Math.abs(q - PISTA.altRuote) < 0.05 && a.cv.car === 1 && Math.hypot(a.x - px, a.z - pz) < 12 && (!q0 || tmp - q0 > 20)) { tocchi++; q0 = tmp; } }
+  ok(tocchi >= 2, 'liberata la zona, gli aerei in attesa scendono e toccano (' + tocchi + ' atterraggi in 400 s)');
+}
+{
+  console.log('12. il wave off del segnalatore (LSO) anche col muso storto: fuori asse da vicino lo dice sempre');
+  const prova = (lat, storto, vel) => {
+    const { s, g } = parti(150, lat, 66, null, vel);
+    s.carrello = 1;
+    if (storto) metti(s, s.pos[0], s.pos[1], s.pos[2], g.uz, -g.ux, vel);   // muso di traverso: «dal muso quasi lungo la pista» lo escluderebbe
+    const ev = new Set(); for (let i = 0; i < 20; i++) for (const e of vai(s, { sx: 0, sy: 0, b: 0 })) ev.add(e);
+    return ev;
+  };
+  ok(prova(45, true, 20).has('lsoRiprova'), 'a 150 m dal bordo, 45 m fuori linea e col muso di traverso: «Wave off!»');
+  ok(prova(45, false, 62).has('lsoRiprova'), 'a 150 m, 45 m fuori linea col muso in linea: «Wave off!» (come prima)');
+  ok(!prova(0, true, 20).has('lsoRiprova'), 'sulla linea, anche col muso di traverso (a bassa velocità): nessun wave off');
+}
 if (errori) { console.error(`${errori} controlli falliti`); process.exit(1); }
 console.log('tutto ok');

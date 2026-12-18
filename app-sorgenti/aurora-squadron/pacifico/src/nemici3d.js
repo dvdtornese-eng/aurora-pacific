@@ -27,6 +27,7 @@ import { senzaCarrello, perVolo, puntoElica, ELICHE } from './grafica/carrelli.j
 import { creaAereiVivi } from './grafica/aerei-vivi.js';
 import { creaPortaereiEroe } from './grafica/portaerei-eroe.js';
 import { creaVitaPonte, SUL_PONTE, SUL_PONTE_GIAP } from './grafica/vita-ponte.js';
+import { creaTraffico as creaTrafficoPonte } from './grafica/traffico-ponte.js';
 import { posaNave, posaRotta } from './grafica/posa-nave.js';
 import { creaMaterialeElicheIstanze, GIRO_FANTASMI } from './grafica/elica.js';
 
@@ -711,6 +712,8 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
 
   // gli aerei parcheggiati sul ponte: SUL_PONTE (grafica/vita-ponte.js), nelle coordinate della nave
   let vitaPonte = null, scortaNavi = [];
+  let trafficoPonte = null;   // (18/12, «PO») il giro degli aerei attorno alla portaerei amica (grafica/traffico-ponte.js), uno per lato
+  const debugTraffico = typeof location !== 'undefined' && location.search.includes('debug');
   const baseNave = () => flotta[giap ? 'portaereiGiap' : 'portaerei'];   // il modello della portaerei amica: dipende dall'aereo del giocatore
   // [modello, X a dritta, Z verso poppa] nelle coordinate della portaerei; dritta è il lato interno del giro
   const SCORTA = [['indianapolis', 260, 470], ['fletcher', 380, -320], ['fletcher', 380, 240]];
@@ -1030,6 +1033,18 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
     };
     giap = giapponese(s.aereo);
     for (const z of s.zeri) inCoda(z, indiceVolo(z), 1);
+    // (18/12, regole 65 di allora; «PO») il traffico attorno alla portaerei amica: tre caccia veri, F4U (Zero sul ponte giapponese) in
+    // circuito d'attesa, avvicinamento col wave off e partenza dalla catapulta. Solo grafica: niente di tutto ciò entra nella sim.
+    // Non c'è nelle scuole né dove la portaerei non c'è; `vista.senzaTraffico` lo spegne per foto e filmati che lo vogliono libero
+    if (!s.scuola && !s.lezione && s.terreno.piste.some(q => q.ponte) && !(vista && vista.senzaTraffico)) {
+      if (!trafficoPonte || trafficoPonte.giap !== giap) trafficoPonte = creaTrafficoPonte({ giap });
+      const vT = IDX[giap ? 'zero' : 'f4u'];
+      if (vT !== undefined) {
+        const tt = trafficoPonte.aggiorna(s, tempo, vT);
+        for (const t of tt) inCoda(t, t.v, 1);
+        if (debugTraffico) window.__traffico = tt.map(t => [t.id, Math.round(t.x), Math.round(t.y), Math.round(t.z)]);   // (?debug) le posizioni, per le foto di strumenti/prova-portaerei-browser.mjs
+      }
+    }
     if (s.stormo) for (const b of s.stormo) {
       inCoda(b, indiceVolo(b), b.ruolo ? 1.3 : 1);
     }

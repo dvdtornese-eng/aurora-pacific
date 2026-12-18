@@ -880,6 +880,9 @@ function passoLso(s) {
   if (prima < -40 || prima > PISTA.lsoDist) return;
   // dal muso quasi lungo la pista soltanto (la stessa tolleranza della linea d'avvicinamento)
   const lf = Math.sqrt(s.dir[0] * s.dir[0] + s.dir[2] * s.dir[2]);
+  // (18/12, «PO», commit originale 22bde41) fuori asse da vicino anche col muso storto: il wave off alla radio non dipende dal muso
+  // (le palette del segnalatore, lso.js, sono già sopra la testa). Solo evento e parole: non entra nell'impronta e non cambia il volo
+  if (prima > -10 && prima < 200 && Math.abs(lato) > 30 && s.passo - s.lsoPasso >= PISTA.lsoPausa) { s.lsoTipo = 'lsoRiprova'; s.lsoPasso = s.passo; s.eventi.push('lsoRiprova'); return; }
   if (lf < 0.3) return;
   const ux = p.bx - p.ax, uz = p.bz - p.az, L = Math.sqrt(ux * ux + uz * uz);
   if ((s.dir[0] * ux + s.dir[2] * uz) / (lf * L) < PISTA.allineaLinea) return;
