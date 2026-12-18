@@ -164,6 +164,7 @@ function provaMe() {
   { // il passo «ultimo main» del workflow: uno spostamento di main dovuto solo al lucchetto NON deve fermare il caricamento (bug 18/12 08:45)
     const w = fs.readFileSync(path.join(REPO, '.github/workflows/pubblica.yml'), 'utf8');
     t('workflow: «ultimo main» usa semaforo.mjs ultimo (il lucchetto non ferma il deploy)', /semaforo\.mjs ultimo --da "\$GITHUB_SHA"/.test(w) && !/\[ "\$CIMA" != "\$GITHUB_SHA" \]/.test(w));
+    t('workflow: la prova su WebKit blocca la pubblicazione (niente continue-on-error)', !/continue-on-error/.test(w) && /prova-dispositivi-browser\.mjs/.test(w));
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sem-')), gg = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
     try {
       gg('init', '-q', '-b', 'main'); fs.mkdirSync(path.join(dir, R), { recursive: true });

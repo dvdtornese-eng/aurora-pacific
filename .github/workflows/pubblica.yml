@@ -36,8 +36,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Prova su iPhone, iPad e Mac (WebKit e Chromium)
-        # WebKit = il motore di Safari. Nel cloud di Claude non si può installare, qui sì. Per ora non blocca [DA VERIFICARE che WebKit giri qui: poi togliere continue-on-error]
-        continue-on-error: true
+        # BLOCCANTE (18/12): WebKit = il motore di Safari, l'unica prova con Safari vero. Verde in due run di fila dopo la correzione del volo su Mac.
         run: |
           npx playwright install --with-deps webkit chromium
           node app-sorgenti/aurora-squadron/pacifico/strumenti/prova-dispositivi-browser.mjs
