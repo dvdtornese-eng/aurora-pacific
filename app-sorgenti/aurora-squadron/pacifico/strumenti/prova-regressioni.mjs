@@ -1476,7 +1476,7 @@ try {
   ok('vento: la scritta «WIND {} KM/H» ha la riga con il pezzo variabile nelle sei lingue', manca.length === 0, manca.join(' '));
 } catch (e) { ok('blocco 47: vento e portaerei controvento' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 45. LA PORTAEREI GIAPPONESE PER CHI VOLA COL GIAPPONE (16/12, rientra 18/12, voce PO parte 2, regole 129): chi pilota un aereo giapponese parte e appontaggio dalla portaerei
+// 48. LA PORTAEREI GIAPPONESE PER CHI VOLA COL GIAPPONE (16/12, rientra 18/12, voce PO parte 2, regole 129): chi pilota un aereo giapponese parte e appontaggio dalla portaerei
 //     giapponese (ponte piano ±16 m, isola a sinistra, nessuna catapulta); la scelta si fa a ogni partita dall'aereo. La fisica del ponte la prova `prova-portaerei.mjs` (sezione 7,
 //     nella build), le posizioni sul ponte `prova-mondo3d.mjs`; qui i collegamenti: sim, luci, aerei fermi, scorta e niente personale in codice sul ponte giapponese.
 try {
@@ -1487,9 +1487,9 @@ try {
   ok('ponte giapponese: il modello della base (baseNave), gli aerei fermi e la scorta si scelgono dall\'aereo (portaereiGiap, Zero fermi, Trento e Fubuki)', /const baseNave = \(\) => flotta\[giap \? 'portaereiGiap' : 'portaerei'\]/.test(n3d) && /giap \? SUL_PONTE_GIAP : SUL_PONTE/.test(n3d) && /nm0 === 'indianapolis' \? 'trento' : 'fubuki'/.test(n3d) && /export const SUL_PONTE_GIAP/.test(vp));
   ok('ponte giapponese: il personale e l\'ascensore (disegnati sul ponte americano) non si mettono sul ponte giapponese', /vitaPonte = giap \? null : creaVitaPonte\(/.test(n3d));
   ok('ponte giapponese: schiuma e scia della base usano lo scafo del modello giusto', !/flotta\.portaerei\.userData\.scafo/.test(n3d) && /baseNave\(\)\.userData\.scafo/.test(n3d));
-} catch (e) { ok('blocco 45: portaerei giapponese' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+} catch (e) { ok('blocco 48: portaerei giapponese' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 46. LA FRECCIA DICE IL TIPO VERO ANCHE DAL LATO GIAPPONESE (16/12, rientra 18/12, voce IN completata): chi vola un aereo giapponese vede nemici americani (Corsair, Mustang, B-17...):
+// 49. LA FRECCIA DICE IL TIPO VERO ANCHE DAL LATO GIAPPONESE (16/12, rientra 18/12, voce IN completata): chi vola un aereo giapponese vede nemici americani (Corsair, Mustang, B-17...):
 //     la freccia dell'HUD non può dire ZERO (e il contatore YANKEES). Il nome viene dal modello con cui il nemico è disegnato (nemici3d.js `tipoNemico`, via scena.js).
 try {
   const n3d = leggi('src/nemici3d.js'), scena = leggi('src/scena.js'), main = leggi('src/main.js');
@@ -1499,9 +1499,9 @@ try {
   const nomi = n3d.match(/const NOMI_TIPO = \{([^}]*)\}/)?.[1] || '';
   const mancano = ['f4u', 'p51', 'p47', 'p38', 'tbf', 'sbd', 'b25', 'b17', 'f6f'].filter(m => !new RegExp(`\\b${m}:`).test(nomi));
   ok('freccia: i nove aerei americani che il Giappone incontra hanno il nome del tipo', mancano.length === 0, mancano.join(' '));
-} catch (e) { ok('blocco 46: freccia con il tipo vero' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+} catch (e) { ok('blocco 49: freccia con il tipo vero' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
-// 47. IL MARE MOSSO SULLA PORTAEREI (16/12, rientra 18/12, voce PO parte 3, regole 130): dal vento il ponte beccheggia e si alza. La fisica la prova `prova-portaerei.mjs` (sezione 8, nella
+// 50. IL MARE MOSSO SULLA PORTAEREI (16/12, rientra 18/12, voce PO parte 3, regole 130): dal vento il ponte beccheggia e si alza. La fisica la prova `prova-portaerei.mjs` (sezione 8, nella
 //     build); qui i collegamenti: la nave e tutto ciò che sta sul ponte si posano con il mare (posaNave), la scorta no (posaRotta: a centinaia di metri un beccheggio la alzerebbe di 14 m),
 //     il vento segue il cielo del volo e la scuola resta calma.
 try {
@@ -1512,7 +1512,7 @@ try {
   ok('mare mosso: cavi, luci, catapulta e segnalatore (lso.js) e personale (vita-ponte.js) si posano con posaNave, non con la sola rotta', /posaNave\(g\.matrix\)/.test(lso) && /posaNave\(gn\.matrix\)/.test(lso) && /posaNave\(gc\.matrix\)/.test(lso) && !/makeRotationY\(PORTAEREI\.psi\)/.test(lso) && /posaNave\(base\)/.test(vp) && !/makeRotationY\(PORTAEREI\.psi\)/.test(vp));
   ok('mare mosso: la portaerei e il suo ponte (nemici3d.js) seguono il mare, la scorta solo la rotta (userData.scorta → posaScorta)', /posaNave\(posaBase\); posaRotta\(posaScorta\)/.test(n3d) && /im\.userData\.scorta \? posaScorta : posaBase/.test(n3d) && /si\.userData\.scorta = true/.test(n3d));
   ok('mare mosso: il vapore della catapulta sta sul ponte che beccheggia (quotaPonte in scena.js)', /const y = quotaPonte\(cat\[1\]\) \+ 0\.35/.test(scena));
-} catch (e) { ok('blocco 47: mare mosso' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+} catch (e) { ok('blocco 50: mare mosso' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);
