@@ -79,8 +79,8 @@ MISSIONE[SOPRAVVIVENZA.id] = SOPRAVVIVENZA;
 // (poi) pausa = la finestra per appontare sulla portaerei (bonus); scaduta, il riarmo è automatico e dopo `ripresa` parte l'ondata;
 // se si è riarmati a terra l'ondata parte dopo `ripresa` dal riarmo. Navi nemiche: da ondata `naviDa`, ogni terza, `naviOgni` alla volta
 // (regole 107) i modificatori di una partita (la sfida del giorno ne ha uno dalla data, o si sceglie nel foglio): moltiplicano il punteggio
-// Il modificatore «tempesta» (celle di temporale che scuotono l'aereo) arriva con il meteo (le celle sono della sua simulazione): qui solo notte e cannoni.
-export const MODIFICATORI = { notte: { molt: 1.25, nome: 'NIGHT' }, cannoni: { molt: 1.5, nome: 'GUNS ONLY' } };
+// Il modificatore «tempesta» mette in partita le celle di temporale (`celleTempesta`, voce ME) che scuotono l'aereo.
+export const MODIFICATORI = { notte: { molt: 1.25, nome: 'NIGHT' }, tempesta: { molt: 1.25, nome: 'STORM' }, cannoni: { molt: 1.5, nome: 'GUNS ONLY' } };
 export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, tempoMax: 100 * HZ, punti: { aereo: 100, battaglia: 120, onda: 300, bomba: 15, nave: 300, incrociatore: 500, appontaggio: 500, boss: 1000, ricognitore: 400 }, nave: 25, dannoNave: 0.5, naviDa: 2, naviOgni: 1, naviCada: 2,
   // la crescita delle ondate (tarata con strumenti/tara-sopravvivenza.mjs): Zero = base + pendenza·n (al più max); siluranti sulle ondate
   // dispari da `siluriDa`: base + (n − siluriDa)/2 (al più max); bombardieri sulle ondate pari da `incDa`: base + n/2 (al più max)
@@ -95,8 +95,8 @@ export const SURV = { vite: 3, primo: 4 * HZ, pausa: 45 * HZ, ripresa: 3 * HZ, t
   potenziamenti: ['carrier', 'munizioni', 'gregario'], sceltaTempo: 10 * HZ, cartucceExtra: 250, riparaNave: 40, razziExtra: 8, bombeExtra: 2 };
 // il tema di un'ondata: ogni quinta il boss, le altre a turno (1 = Zero)
 export const TEMI = { zeri: 'FIGHTER SWEEP', bombardieri: 'BOMBER RAID', siluranti: 'TORPEDO RUN', assi: 'ACE HUNT', notte: 'NIGHT RAID', tempesta: 'STORM FRONT', boss: 'BOSS' };
-// il cielo della partita: il modificatore notte vince sul tema dell'ondata
-export const cieloSurv = M => M.mod === 'notte' ? 'notte' : M.tema;
+// il cielo della partita: il modificatore notte/tempesta vince sul tema dell'ondata
+export const cieloSurv = M => (M.mod === 'notte' || M.mod === 'tempesta') ? M.mod : M.tema;
 export const temaDi = n => (n % SURV.bossOgni === 0 ? 'boss' : SURV.ciclo[(n - Math.floor(n / SURV.bossOgni) - 1) % SURV.ciclo.length]);
 export const NOMI_POT = { carrier: 'CARRIER REPAIR', munizioni: 'SPECIAL AMMO', gregario: 'EXTRA WINGMAN' };
 // l'arena di una missione: quella del Dogfight spostata sulla zona. Un oggetto per missione, fatto una volta sola

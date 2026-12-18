@@ -1,7 +1,6 @@
 {
  "_come_si_legge": "IN ATTESA (18/12): Davide ha riportato il gioco alla versione del 16/12 (fe3c077) e le novità si reintroducono una alla volta. Questi controlli proteggono difetti di novità oggi TOLTE: restano scritti, non fanno fallire la build, e appena la novità rientra DEVONO passare: se uno passa la build si ferma finché non lo si toglie da qui. Non si aggiungono voci senza una decisione di Davide.",
  "nomi": [
-  "mare: strisce di schiuma solo in vera tempesta",
   "blocco 6: rientro alla base (errore nel controllo)",
   "blocco 7: fischio tipo larsen (errore nel controllo)",
   "motori: firma sintetica spenta (FIRMA_SINTETICA = false)",

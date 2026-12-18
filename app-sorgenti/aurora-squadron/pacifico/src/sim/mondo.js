@@ -121,6 +121,31 @@ export function ventoDi(seme) {
   const a = (h(1) - 0.5) * (140 * Math.PI / 180), forza = 3 + 6 * h(2);
   return { vx: forza * cos(a), vz: forza * sen(a), forza };
 }
+// (regole 136) le celle di temporale di una missione col cielo da tempesta (`cielo.livello` 3): tre nuclei dentro l'arena,
+// scelti dal seme (posto e raggio 650-1050 m). Dentro e intorno a una cella l'aria è mossa: raffica() dà la spinta.
+export function celleTempesta(seme, arena) {
+  const h = k => { const x = Math.sin(((seme | 0) + 31 * k) * 78.233) * 43758.5453; return x - Math.floor(x); };
+  return [0, 1, 2].map(i => {
+    const a = (i / 3 + h(i) * 0.3) * 2 * Math.PI, d = arena.raggio * (0.15 + 0.55 * h(i + 7));
+    return { x: arena.cx + Math.cos(a) * d, z: arena.cz + Math.sin(a) * d, r: 650 + 400 * h(i + 13) };
+  });
+}
+// la spinta dell'aria al passo `n` nel punto (x, z): k 0..1 (quanto si è dentro una cella), poi velocità m/s di raffica
+// (su-giù forte, di lato più piano). Solo seni del passo: deterministica, niente numeri a caso.
+const _raf = { k: 0, vx: 0, vy: 0, vz: 0 };
+export function raffica(celle, x, z, n) {
+  let k = 0;
+  for (const c of celle) {
+    const d = Math.hypot(x - c.x, z - c.z) / c.r, f = d >= 1.6 ? 0 : d <= 0.5 ? 1 : (1.6 - d) / 1.1;
+    if (f > k) k = f;
+  }
+  k = k * k * (3 - 2 * k);
+  const t = n / 60;
+  _raf.k = k;
+  _raf.vy = k * (5.5 * Math.sin(t * 0.55) + 3 * Math.sin(t * 1.9 + 1.3) + 1.5 * Math.sin(t * 5.3));
+  _raf.vx = k * 2.4 * Math.sin(t * 1.3 + 1); _raf.vz = k * 2.4 * Math.sin(t * 1.1 + 2);
+  return _raf;
+}
 export function posaPortaerei(nv, m) {
   PORTAEREI.x = nv.x; PORTAEREI.z = nv.z; PORTAEREI.psi = nv.psi; PORTAEREI.w = nv.w; moto(nv);
   PORTAEREI.vx = -VEL_NAVE * sen(nv.psi); PORTAEREI.vz = -VEL_NAVE * cos(nv.psi);

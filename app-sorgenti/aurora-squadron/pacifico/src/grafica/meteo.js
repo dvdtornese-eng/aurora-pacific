@@ -119,6 +119,67 @@ function creaPioggia(quante) {
 }
 const modulo = (x, l) => ((x % l) + l) % l;
 
+// ---------------------------------------------------------------- le tende di pioggia sotto le nuvole scure
+
+// (16/12, tempeste) Davide vuole il temporale «da film»: sotto le nuvole nere pendono grandi tende di pioggia, lontane,
+// che si vedono cadere e passano col vento. Un solo disegno: fino a 8 teli verticali (ognuno un nastro largo da 1,3 a 2 km
+// e alto ALTEZZA m) sempre rivolti alla camera, con righe di pioggia che scorrono verso il basso nello shader, un velo
+// morbido tra le righe e i bordi che sfumano. Niente puntini. I teli sono fermi nel mondo (portati piano dal vento);
+// quando uno resta a più di 6 km dalla camera salta dall'altra parte e riappare già sfumato (distanza), senza che si veda.
+// Se la missione ha le celle di temporale della simulazione (regole 136) i primi tre teli stanno sopra quelle.
+const TENDE = 8, ALTEZZA = 1100, GIRO = 12000;
+function creaTende() {
+  const pos = new Float32Array(TENDE * 4 * 3), idx = [];
+  for (let i = 0; i < TENDE; i++) {
+    pos.set([-1, 0, i, 1, 0, i, -1, 1, i, 1, 1, i], i * 12);
+    idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  const base = Array.from({ length: TENDE }, () => new THREE.Vector4());
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { base: { value: base }, tempo: { value: 0 }, colore: { value: new THREE.Color('#7d8991') }, lampo: { value: 0 } },
+    vertexShader: `
+      uniform vec4 base[${TENDE}]; varying vec3 vQ; varying float vD;
+      void main() {
+        vec4 b = base[int(position.z)];
+        vec2 verso = b.xy - cameraPosition.xz; float d = max(length(verso), 1.0);
+        vec2 lato = vec2(-verso.y, verso.x) / d;
+        vec3 w = vec3(b.x + lato.x * position.x * b.z, position.y * ${ALTEZZA.toFixed(1)}, b.y + lato.y * position.x * b.z);
+        vQ = vec3(position.x, position.y, position.z + b.w * 0.0 + fract(b.x * 0.0013 + b.y * 0.0007));   // z: un numero a testa per le righe
+        vD = d * (b.w > 0.0 ? 1.0 : 1e5);   // b.w 0 = telo spento: lontanissimo, sfuma via
+        gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float tempo, lampo; uniform vec3 colore; varying vec3 vQ; varying float vD;
+      float caso(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
+      void main() {
+        float u = vQ.x, v = vQ.y, seme = vQ.z;
+        float dist = smoothstep(500.0, 1500.0, vD) * (1.0 - smoothstep(4300.0, 5800.0, vD));
+        if (dist < 0.01) discard;
+        // il telo si inclina un poco col vento e si restringe in alto, dove si perde nella nuvola
+        float x = u * 0.5 + 0.5 + v * 0.07;
+        float cx = x * 240.0, colonna = floor(cx), h = caso(colonna + seme * 31.0);
+        // righe di pioggia che cadono (v cresce verso l'alto: la fase sale col tempo, quindi il disegno scende)
+        float filo = smoothstep(0.0, 0.3, fract(cx)) * smoothstep(1.0, 0.7, fract(cx));   // un filo sottile per colonna
+        float riga = filo * smoothstep(0.35, 0.95, fract(v * (0.8 + h * 1.4) + tempo * (0.25 + h * 0.35) + h * 9.0)) * (0.3 + 0.7 * h);
+        // il velo: una massa morbida, più densa in basso e a chiazze, che scorre piano
+        float chiazza = 0.5 + 0.5 * sin(x * 9.0 + seme * 5.0 + tempo * 0.15) * sin(v * 3.5 - tempo * 0.35 + seme);
+        float corpo = (0.42 + 0.45 * chiazza) * (1.0 - 0.45 * v);
+        float bordo = smoothstep(1.0, 0.45, abs(u)) * smoothstep(0.0, 0.07, v) * (1.0 - smoothstep(0.78, 1.0, v));
+        float a = (corpo * 0.8 + riga * 0.7) * bordo * dist;
+        vec3 c = colore * (0.75 + 0.35 * riga) + vec3(0.75, 0.82, 1.0) * lampo;
+        gl_FragColor = vec4(c, clamp(a * 0.95, 0.0, 0.85));
+      }`,
+    transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(g, mat);
+  m.frustumCulled = false; m.renderOrder = 2; m.visible = false;
+  m.userData.base = base;
+  return m;
+}
+
 // ---------------------------------------------------------------- la saetta
 
 // una striscia a zigzag dalla base delle nuvole al mare, larga qualche metro e rivolta alla camera, accesa per un attimo
@@ -203,7 +264,10 @@ export function creaMeteo(pezzi) {
   const gocceTot = q.ombre >= 2048 ? 3200 : q.ombre ? 2000 : 1000;
   const pioggia = creaPioggia(gocceTot);
   const saetta = creaSaetta();
-  scena.add(pioggia, saetta);
+  const tende = creaTende();
+  scena.add(pioggia, saetta, tende);
+  const ancore = (() => { const c = rng(91); return Array.from({ length: TENDE }, () => [c() * GIRO, c() * GIRO, 650 + c() * 450]); })();
+  let celle = null, tendeMax = TENDE;   // celle di temporale della simulazione (null = nessuna); tendeMax: meno teli sul telefono in affanno
   let caduta = 0;   // metri di pioggia caduti (modulo LATO)
   // le gocce sul vetro: la simulazione (grafica/vetro.js) e, senza post-produzione, il canvas 2D. Con la
   // post-produzione (collegaVetro) la simulazione scrive la mappa che legge l'effetto delle gocce
@@ -220,13 +284,14 @@ export function creaMeteo(pezzi) {
   const bianco = new THREE.Color('#e9eeff'), cieloLuce = new THREE.Color('#dcecf7'), cieloGrigio = new THREE.Color('#aeb6bc');
 
   let prog = programma(1), forzaProva = {};
-  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1;
+  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1;
+  let mareSim = 0;   // 0..1, dal mare della simulazione (impostaMare)
   const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0 };
 
   function reimposta(seme, forza = forzaProva) {
     forzaProva = forza;
     prog = programma(seme, forza);
-    lampo = 0; prossimoLampo = 6 + Math.random() * 6; tuoni = []; tempoUltimo = -1;
+    lampo = 0; prossimoLampo = 6 + Math.random() * 6; tuoni = []; tempoUltimo = -1; rifai = -1; celle = null;
     vetro.svuota();
   }
 
@@ -242,6 +307,25 @@ export function creaMeteo(pezzi) {
     return out.lerp(tinta(i + 1, chi, giornoCol, k.b), f);
   }
   const misto = (livello, chi) => { const i = Math.min(2, Math.floor(livello)), f = livello - i; return TEMPI[i][chi] + (TEMPI[i + 1][chi] - TEMPI[i][chi]) * f; };
+
+  // i teli di pioggia: quanti (di più col temporale), dove (fermi nel mondo, portati dal vento; i primi tre sopra le celle
+  // della simulazione se ci sono), di che colore (il grigio del cielo del momento), lampo (la luce del fulmine dentro)
+  function aggiornaTende(t, camera, guizzo) {
+    const quanti = Math.min(tendeMax, Math.round(stato.pioggia * (2 + 6 * stato.temporale)) + (celle && stato.pioggia > 0.05 ? 3 : 0));
+    tende.visible = quanti > 0;
+    if (!tende.visible) return;
+    const b = tende.userData.base, cp = camera.position;
+    for (let i = 0; i < TENDE; i++) {
+      if (celle && i < celle.length) { b[i].set(celle[i].x, celle[i].z, celle[i].r * 1.5, i < quanti ? 1 : 0); continue; }
+      const a = ancore[i];
+      const x = a[0] + t * 5, z = a[1] + t * 1.5;   // il vento le porta piano (da ovest)
+      b[i].set(x + GIRO * Math.round((cp.x - x) / GIRO), z + GIRO * Math.round((cp.z - z) / GIRO), a[2] * 1.5, i < quanti ? 1 : 0);
+    }
+    const u = tende.material.uniforms;
+    u.tempo.value = t % 1000; u.lampo.value = guizzo * 0.7;
+    u.colore.value.copy(scena.fog.color).multiplyScalar(0.5 * (1 - 0.65 * stato.buio));
+    tende.geometry.setDrawRange(0, TENDE * 6);
+  }
 
   // gocce: { uniformi, opzioni, acceso() } da grafica/schermo.js (null senza post-produzione)
   function collegaVetro(gocce) {
@@ -284,21 +368,33 @@ export function creaMeteo(pezzi) {
     if (t !== tempoUltimo) {
       if (t < tempoUltimo) { prossimoLampo = t + 6; tuoni = []; }
       tempoUltimo = t;
-      if (stato.temporale > 0.3 && t >= prossimoLampo) {
-        prossimoLampo = t + 5 + Math.random() * (16 - stato.temporale * 8);
+      // (16/12) il fulmine si ripete: con un caso su tre un secondo guizzo sulla stessa saetta dopo mezzo secondo
+      if (stato.temporale > 0.3 && (t >= prossimoLampo || (rifai > 0 && t >= rifai))) {
+        const secondo = rifai > 0 && t >= rifai;
+        if (!secondo) prossimoLampo = t + 4 + Math.random() * (14 - stato.temporale * 8);
+        rifai = !secondo && Math.random() < 0.34 ? t + 0.3 + Math.random() * 0.35 : -1;
         lampo = 1;
-        // la saetta: lontana, da 1,5 a 5 km, di solito davanti (entro 60° da dove si guarda), così si vede
-        const e = camera.matrixWorld.elements;
-        const ang = Math.atan2(-e[10], -e[8]) + (Math.random() - 0.5) * (Math.random() < 0.75 ? 2.1 : 6.283), d = 1500 + Math.random() * 3500;
-        saetta.userData.disegna(camera.position.x + Math.cos(ang) * d, camera.position.z + Math.sin(ang) * d, camera);
-        tuoni.push({ quando: t + d / 340, forza: Math.min(1, 1.6 - d / 4000) });
+        // la saetta: lontana, da 1,5 a 5 km, di solito davanti (entro 60° da dove si guarda), così si vede; se la
+        // missione ha le celle di temporale cade dentro una di loro (anche vicina: la turbolenza è lì)
+        let sx, sz, d;
+        if (celle && Math.random() < 0.7) {
+          const c = celle[Math.floor(Math.random() * celle.length)];
+          sx = c.x + (Math.random() - 0.5) * c.r * 1.2; sz = c.z + (Math.random() - 0.5) * c.r * 1.2;
+          d = Math.max(400, Math.hypot(sx - camera.position.x, sz - camera.position.z));
+        } else {
+          const e = camera.matrixWorld.elements;
+          const ang = Math.atan2(-e[10], -e[8]) + (Math.random() - 0.5) * (Math.random() < 0.75 ? 2.1 : 6.283);
+          d = 1500 + Math.random() * 3500; sx = camera.position.x + Math.cos(ang) * d; sz = camera.position.z + Math.sin(ang) * d;
+        }
+        saetta.userData.disegna(sx, sz, camera);
+        if (!secondo) tuoni.push({ quando: t + d / 340, forza: Math.min(1, 1.6 - d / 4000) });
       }
     }
     lampo = Math.max(0, lampo - Math.min(dt, 0.05) * 2.2);   // anche a pochi fotogrammi al secondo il lampo si vede
     const guizzo = lampo > 0 ? lampo * (lampo > 0.55 ? 1 : 0.45 + 0.55 * Math.abs(Math.sin(lampo * 40))) : 0;
     saetta.visible = guizzo > 0.25;
     saetta.material.opacity = Math.min(1, guizzo * 1.3);
-    if (lampoDom) { const o = guizzo > 0.02 ? (guizzo * 0.35).toFixed(2) : '0'; if (lampoDom.style.opacity !== o) lampoDom.style.opacity = o; }
+    if (lampoDom) { const o = guizzo > 0.02 ? (guizzo * 0.14).toFixed(2) : '0'; if (lampoDom.style.opacity !== o) lampoDom.style.opacity = o; }
 
     // luce del cielo: più grigia e un po' più debole col brutto, il lampo la accende
     luceCielo.intensity = 1.25 * misto(L, 'cielo2') * (1 - 0.7 * B) + guizzo * 2.5;
@@ -308,9 +404,9 @@ export function creaMeteo(pezzi) {
     CIELO_MODELLI.value = misto(L, 'cielo2') * (0.4 + 0.6 * passa) * (1 - 0.7 * B);
 
     // colori di cielo, foschia, mare, nuvole
-    mescola(L, 'zenit', k.zenit, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.6); cieloMat.uniforms.zenit.value.copy(k.a); mareMat.uniforms.zenit.value.copy(k.a);
-    mescola(L, 'cielo', k.cielo, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.6); cieloMat.uniforms.cielo.value.copy(k.a); mareMat.uniforms.cielo.value.copy(k.a);
-    mescola(L, 'orizzonte', k.foschia, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.4);
+    mescola(L, 'zenit', k.zenit, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.3); cieloMat.uniforms.zenit.value.copy(k.a); mareMat.uniforms.zenit.value.copy(k.a);
+    mescola(L, 'cielo', k.cielo, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.3); cieloMat.uniforms.cielo.value.copy(k.a); mareMat.uniforms.cielo.value.copy(k.a);
+    mescola(L, 'orizzonte', k.foschia, k.a); if (guizzo) k.a.lerp(bianco, guizzo * 0.2);
     cieloMat.uniforms.orizzonte.value.copy(k.a); mareMat.uniforms.orizzonte.value.copy(k.a);
     foschia.copy(k.a); scena.fog.color.copy(k.a);
     if (scena.background && scena.background.isColor) scena.background.copy(k.a);
@@ -330,9 +426,17 @@ export function creaMeteo(pezzi) {
       m.uniforms.chiaro.value.copy(TEMPI[i].chiaro).lerp(TEMPI[i + 1].chiaro, f).lerp(k.sole, 0.18 * passa);
       m.uniforms.ombra.value.copy(TEMPI[i].ombra).lerp(TEMPI[i + 1].ombra, f);
       m.uniforms.chiaro.value.multiplyScalar(0.12 + 0.88 * lum); m.uniforms.ombra.value.multiplyScalar(0.12 + 0.88 * lum);
-      if (guizzo) { m.uniforms.chiaro.value.lerp(bianco, guizzo * 0.5); m.uniforms.ombra.value.lerp(bianco, guizzo * 0.3); }
+      if (guizzo) { m.uniforms.chiaro.value.lerp(bianco, guizzo * 0.12); m.uniforms.ombra.value.lerp(bianco, guizzo * 0.05); }
     }
     if (pezzi.macchia) pezzi.macchia.userData.forza = (0.35 + 0.65 * passa) * lum;
+
+    // (16/12) il temporale vero: mare più mosso e con le creste bianche, meno vista, le tende di pioggia sotto le nuvole
+    const furia = Math.min(1, stato.temporale * 0.85 + stato.pioggia * 0.3);
+    // (sim e grafica) un solo livello di mare per grafica e simulazione: il mare della simulazione (vento e cielo, s.rotta.mare, quello che
+    // fa beccheggiare la portaerei) pesa fino a 0,85 in tinta; col temporale vince la furia
+    if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = Math.max(furia, mareSim * 0.85);
+    scena.fog.density = comuni.nebbiaDens.value *= 1 + 0.45 * stato.temporale;
+    aggiornaTende(t, camera, guizzo);
 
     // la pioggia
     pioggia.visible = stato.pioggia > 0.01;
@@ -378,6 +482,6 @@ export function creaMeteo(pezzi) {
   const fulmineOra = () => { prossimoLampo = tempoUltimo; };
   // telefono in affanno (vedi scena.risparmia): meno gocce intorno alla camera. Le prime della lista sono quelle che
   // si vedono già con la pioggia leggera, quindi tagliare la coda toglie solo un po' di fitto
-  function risparmia(n) { pioggia.geometry.setDrawRange(0, Math.round(gocceTot * [1, 0.6, 0.6, 0.35][n]) * 2); }
-  return { reimposta, aggiorna, tuono, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
+  function risparmia(n) { tendeMax = [8, 5, 5, 3][n]; pioggia.geometry.setDrawRange(0, Math.round(gocceTot * [1, 0.6, 0.6, 0.35][n]) * 2); }
+  return { reimposta, aggiorna, tuono, impostaMare: m => { mareSim = m || 0; }, impostaCelle: c => { celle = c && c.length ? c : null; }, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
 }

@@ -1287,6 +1287,13 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       camera.rotateZ(Math.sin(f * 1.7) * 0.025 * t2 * t2);
       camera.rotateX(Math.sin(f * 2.3 + 0.4) * vv.giro * t2 * t2);
     }
+    // (regole 136) turbolenza: nelle celle di temporale la camera sobbalza e rolla piano, più forte con l'aereo vicino al centro
+    if (s.turb > 0.02 && !fermo && vv.scossa && !cine.attiva && !menoMoto.matches) {
+      const f = tempo * 7.3, amp = Math.min(0.25, vv.scossa * 0.4) * s.turb;
+      camera.position.y += (Math.sin(f) + 0.6 * Math.sin(f * 2.3 + 1)) * amp;
+      camera.position.x += Math.sin(f * 1.7 + 2) * amp * 0.5;
+      camera.rotateZ(Math.sin(f * 0.9 + 0.5) * 0.02 * s.turb);
+    }
     if (vv === VISTA.dietro && !fermo && !vetrinaStato.attiva && !cine.attiva) vibraAereo(p, dt, tempo);
     else { scoppio = 0; scoppioMira = 0; }
     // lampo alle bocche delle armi: sempre su quella del colpo appena uscito, a tratti sulle altre tre (in media un lampo e
@@ -1314,6 +1321,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     // zero quando la camera sta ferma (aereo giù, passaggio)
     const ripresa = vetrinaStato.attiva || cine.attiva;
     const v = fermo || vv === VISTA.passaggio || ripresa ? 0 : s.vel, dir = s.dir || [F.x, F.y, F.z];
+    meteo.impostaMare(s.rotta ? s.rotta.mare : 0);
     meteo.aggiorna(s.passo / 60, dt, camera, fermo || ripresa ? VISTA.dietro : vv, v, dir[0] * v, dir[1] * v, dir[2] * v);
     // (16/12) il bagliore degli scoppi vicini: luce arancio breve su cielo e sole (di notte si nota di più)
     if (effetti.bagliore > 0.01) {
@@ -1571,6 +1579,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     if (nuova.terreno.seme !== semeTerra) { costruisciTerra(nuova); nitide(terra); nitide(mare); }
     else { edifici.userData.ripristina(); guerra.userData.svuota(); }
     meteo.reimposta(semeMeteo, prova);
+    meteo.impostaCelle(nuova.tempesta);   // (regole 136) le celle di temporale della missione, se ne ha
     fari.reimposta(nuova);
     nemici.reimposta(nuova);
     ordigni.svuota();

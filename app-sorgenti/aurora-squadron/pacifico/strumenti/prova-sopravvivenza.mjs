@@ -94,11 +94,11 @@ console.log('i temi, il boss e i potenziamenti');
   bo.mis.stato = 1; bo.zeri.length = 0; bo.mis.lancio = bo.passo - SURV.tempoMax;   // l'ondata scade
   passo(bo, { sx: 0, sy: 0, b: F });
   ok(bo.mis.bossPresi === 1 && punteggioSurv(bo) >= p0 + SURV.punti.boss, 'il boss abbattuto vale 1000 punti');
-  // i modificatori: notte (sempre buio), cannoni (niente bombe né razzi); il punteggio è moltiplicato
-  const mn = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'notte' }), mc = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'cannoni' }), m0 = nuovaPartita(5, 'dogfight', { missione: 'survival' });
-  for (const x of [mn, mc]) for (let i = 0; i < 120; i++) { x.pos[1] = 1200; x.invulnerabileFino = 1e9; passo(x, { sx: 0, sy: 0, b: F }); }
+  // i modificatori: notte (sempre buio), tempesta (celle), cannoni (niente bombe né razzi); il punteggio è moltiplicato
+  const mn = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'notte' }), mt = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'tempesta' }), mc = nuovaPartita(5, 'dogfight', { missione: 'survival', modificatore: 'cannoni' }), m0 = nuovaPartita(5, 'dogfight', { missione: 'survival' });
+  for (const x of [mn, mt, mc]) for (let i = 0; i < 120; i++) { x.pos[1] = 1200; x.invulnerabileFino = 1e9; passo(x, { sx: 0, sy: 0, b: F }); }
   ok(mn.mis.mod === 'notte' && mn.buio === 1 && mn.soleUtile === 0, 'modificatore notte: buio e niente sole fin dall\'inizio');
-  ok(!MODIFICATORI.tempesta, 'il modificatore tempesta aspetta le celle di temporale del meteo');
+  ok(mt.mis.mod === 'tempesta' && !!mt.tempesta && mt.tempesta.length === 3 && !m0.tempesta, 'modificatore tempesta: tre celle di temporale (senza modificatore nessuna)');
   ok(mc.mis.mod === 'cannoni' && mc.ord.b === 0 && mc.ord.r === 0 && m0.ord && m0.ord.b > 0, 'modificatore cannoni: niente bombe né razzi');
   mc.abbattuti = 10; m0.abbattuti = 10;
   ok(punteggioSurv(mc) === Math.round(punteggioSurv(m0) * MODIFICATORI.cannoni.molt) && punteggioSurv(mc) > punteggioSurv(m0), 'il punteggio col modificatore è moltiplicato');

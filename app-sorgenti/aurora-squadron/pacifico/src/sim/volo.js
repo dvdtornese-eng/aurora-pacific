@@ -13,7 +13,7 @@
 // Assi: x a destra, y in alto, z verso chi guarda. L'aereo, senza rotazione, punta verso −z (come in three.js).
 
 import { sen, cos, clamp, rng, impronta, GRADI } from './numeri.js';
-import { creaMondo, semeTeatro, quotaSolida, quotaSuolo, AREA, ARENA, PORTAEREI, posaPortaerei, avanzaNave, naveIniziale, ventoDi, vestiPortaerei } from './mondo.js';
+import { creaMondo, semeTeatro, quotaSolida, quotaSuolo, AREA, ARENA, PORTAEREI, posaPortaerei, avanzaNave, naveIniziale, ventoDi, vestiPortaerei, celleTempesta, raffica } from './mondo.js';
 import { giapponese } from '../lato.js';
 import { PISTA, ASSETTO, ASSETTO_RISERVA, senzaGancio, incidenza, lineaPista, valutaTocco, dentroZona, sullaPista, lungoPista, erroreLso } from './pista.js';
 import { leggiOrdine } from './gregari.js';
@@ -217,6 +217,8 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
     cavo: 0, cavoFreno: 0, cata: 0, cataConto: 0, bolter: 0, lsoPasso: -1e9, lsoTipo: '',
     // (regole 56) il vento della partita (dove soffia, m/s) e la rotta della portaerei (si mette controvento quando serve)
     vento: lezione ? { vx: 0, vz: 0, forza: 0 } : ventoDi(seme), rotta: naveIniziale(),   // la scuola di volo è senza vento
+    // (regole 136) le celle di temporale delle missioni col cielo da tempesta, e quanto si è dentro una cella (turb 0..1, solo grafica)
+    tempesta: def && def.cielo && def.cielo.livello >= 3 && arena ? celleTempesta(seme, arena) : null, turb: 0,
   };
   s.pos[1] = lezione ? lezione.quota : arena ? arena.quota : REGOLE.quotaPartenza;
   s.qv = s.q.slice(); s.rol = 0;
@@ -225,9 +227,10 @@ export function nuovaPartita(seme = 1, modalita = 'esplora', opzioni = {}) {
   creaBattaglia(s);
   creaArmi(s, def, lezione, opzioni.carico, opzioni.aereo);
   allestisci(s, def, lezione, opzioni);
-  // (regole 107) il modificatore della sopravvivenza: notte (niente sole), cannoni (solo mitragliatrici)
+  // (regole 107) il modificatore della sopravvivenza: notte (niente sole), tempesta (celle di temporale), cannoni (solo mitragliatrici)
   if (def && def.sopravvivenza && MODIFICATORI[opzioni.modificatore]) {
     const m = s.mis.mod = opzioni.modificatore;
+    if (m === 'tempesta' && arena) s.tempesta = celleTempesta(seme, arena);   // (regole 136)
     if (m === 'cannoni') { s.ord = { b: 0, g: 0, r: 0 }; s.ordPieno = { b: 0, g: 0, r: 0 }; }
   }
   // (regole 34, ritarate nelle 41) nelle missioni «affonda la portaerei» le portaerei nemiche reggono 3 bombe, o 2 bombe e un razzo ben piazzati (7000 in tutto), non di più
@@ -548,6 +551,13 @@ export function passo(s, cmd) {
   }
   // (regole 56) l'aereo vola dentro l'aria, e l'aria si muove: il vento lo porta (deriva)
   s.pos[0] += (s.dir[0] * s.vel + s.vento.vx) * dt; s.pos[1] += s.dir[1] * s.vel * dt; s.pos[2] += (s.dir[2] * s.vel + s.vento.vz) * dt;
+
+  // (regole 136) turbolenza: dentro e vicino a una cella di temporale l'aria sale e scende e spinge di lato
+  if (s.tempesta) {
+    const r = raffica(s.tempesta, s.pos[0], s.pos[2], s.passo);
+    s.turb = r.k;
+    if (r.k > 0) { s.pos[0] += r.vx * dt; s.pos[1] += r.vy * dt; s.pos[2] += r.vz * dt; }
+  }
 
   limiti(s, P);
 

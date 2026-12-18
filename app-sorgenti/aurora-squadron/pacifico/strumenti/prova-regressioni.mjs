@@ -921,7 +921,7 @@ try {
 // 39. SOPRAVVIVENZA completa (18/12, reintroduzione SV, regole 122): ondate a tema, boss, potenziamenti, modificatori, sfida del giorno.
 //     La simulazione ha la sua prova (prova-sopravvivenza.mjs, nella build); qui i legami che quella non vede: ogni testo nuovo ha la sua riga
 //     nei sei dizionari (le frasi composte dell'HUD si traducono a pezzi, e un pezzo mancante restava inglese in silenzio), ogni modificatore
-//     della sfida del giorno esiste, e il modificatore TEMPESTA non rientra finché non c'è la simulazione delle celle di temporale (celleTempesta).
+//     della sfida del giorno esiste, e il modificatore TEMPESTA c'è solo se c'è la simulazione delle celle di temporale (celleTempesta): è rientrato con la voce ME (regole 136).
 try {
   const url = f => new URL('file://' + path.join(PAC, f)).href;
   const M = await import(url('src/sim/missioni.js')), C = await import(url('src/carriera.js'));
@@ -1742,6 +1742,19 @@ try {
   ok('volto: solo pezzi piccoli sulla testa (sfere e rettangoli, un LOD a 14 m, niente scatole o cilindri: il pilota resta il modello Meshy) e prova-volto.mjs nella catena di build', /const DISTANZA = 14/.test(vol) && !/BoxGeometry|CylinderGeometry|LatheGeometry|ExtrudeGeometry|CapsuleGeometry/.test(vol) && /prova-volto\.mjs/.test(pk) && fs.existsSync(path.join(PAC, 'strumenti', 'prova-volto.mjs')));
   ok('volto: le misure del volto stanno sul modello vero (`FACCIA` per `usa` e `giap`): il glb del pilota non è cambiato dal commit che le ha misurate', /const FACCIA = \{\s*usa:/.test(vol) && /giap:/.test(vol) && fs.existsSync(path.join(PAC, 'src/modelli/pilota-usa.glb')) && fs.existsSync(path.join(PAC, 'src/modelli/pilota-giap.glb')));
 } catch (e) { ok('blocco 63: il volto vivo del pilota' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
+// 64. I TEMPORALI (16/12, rientrano 18/12, voce ME-1, regole 136): le missioni col cielo da tempesta hanno tre celle di temporale e la turbolenza (`celleTempesta`, `raffica` in sim/mondo.js, `s.tempesta` e `s.turb` in sim/volo.js, la spinta in `passo` dopo la deriva del vento e prima di `limiti`);
+//     la grafica ha le tende di pioggia sotto le nuvole scure (un solo disegno, fino a 8 teli di shader, sopra le celle se ci sono), il fulmine che si ripete e cade dentro le celle, la camera che sobbalza, il mare più mosso con le strisce di schiuma nel verso del mare
+//     (`tempesta` nello shader del mare, `meteo.impostaCelle`, `meteo.impostaMare`: un solo livello di mare per grafica e simulazione). Nessuna forma costruita nel codice: le tende sono un telo con lo shader della pioggia. La sim la prova prova-tempesta.mjs (nella build); le foto prova-tempesta-browser.mjs.
+try {
+  const mon = leggi('src/sim/mondo.js'), vol = leggi('src/sim/volo.js'), mis = leggi('src/sim/missioni-dati.js'), met = leggi('src/grafica/meteo.js'), mar = leggi('src/grafica/mare.js'), sce = leggi('src/scena.js'), pk = leggi('../../../package.json'), reg = leggi('src/registro.js'), sto = leggi('REGOLE-STORIA.md');
+  ok('temporali: la sim ha le celle (`celleTempesta`, tre per missione da tempesta) e la raffica deterministica (`raffica`, solo seni del passo, niente numeri a caso)', /export function celleTempesta\(seme, arena\)/.test(mon) && /export function raffica\(celle, x, z, n\)/.test(mon) && !/Math\.random/.test(mon.slice(mon.indexOf('export function celleTempesta'), mon.indexOf('export function posaPortaerei'))));
+  ok('temporali: `s.tempesta` e `s.turb` nascono in `nuovaPartita` solo col cielo da tempesta (`livello >= 3`) e la raffica sposta l\'aereo in `passo` dopo la deriva del vento e prima di `limiti`', /tempesta: def && def\.cielo && def\.cielo\.livello >= 3 && arena \? celleTempesta\(seme, arena\) : null, turb: 0/.test(vol) && /s\.turb = r\.k;/.test(vol) && vol.indexOf('s.vento.vx) * dt') < vol.indexOf('raffica(s.tempesta') && vol.indexOf('raffica(s.tempesta') < vol.indexOf('limiti(s, P);'));
+  ok('temporali: dalla terza operazione anche il posto 3 delle operazioni pari è un temporale del mattino (`CIELO_TEMPESTA`)', /const CIELO_TEMPESTA = \{ ora: 9\.5, livello: 3 \}/.test(mis) && /i % 10 === 3 && k % 2 === 0 \? CIELO_TEMPESTA/.test(mis));
+  ok('temporali: le tende di pioggia (un solo disegno, `TENDE` teli con lo shader della pioggia), il fulmine doppio e dentro le celle (`rifai`), `impostaCelle` e `impostaMare` nel meteo; il mare ha la furia (`tempesta`) e le strisce di schiuma', /const TENDE = 8/.test(met) && /function creaTende\(\)/.test(met) && /rifai = !secondo/.test(met) && /impostaCelle: c =>/.test(met) && /impostaMare: m =>/.test(met) && /Math\.max\(furia, mareSim \* 0\.85\)/.test(met) && /tempesta: \{ value: 0 \}/.test(mar) && /float stri = texture2D\(celle/.test(mar));
+  ok('temporali: la scena dà al meteo le celle della missione e il mare della sim, e nelle celle la camera sobbalza (`s.turb`)', /meteo\.impostaCelle\(nuova\.tempesta\)/.test(sce) && /meteo\.impostaMare\(s\.rotta \? s\.rotta\.mare : 0\)/.test(sce) && /if \(s\.turb > 0\.02 && !fermo/.test(sce));
+  ok('temporali: prova-tempesta.mjs nella catena di build, VERSIONE_REGOLE 136 e la riga 136 in cima a REGOLE-STORIA', /prova-tempesta\.mjs/.test(pk) && /VERSIONE_REGOLE = 136;/.test(reg) && /^- 136 \(18\/12, voce ME/m.test(sto.slice(sto.indexOf('\n- ') + 1)));
+} catch (e) { ok('blocco 64: i temporali' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

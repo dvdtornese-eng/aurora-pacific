@@ -198,7 +198,7 @@ export function semeDelGiorno(data, n) {
   return (h % n) + 1;
 }
 // (regole 107) il modificatore della sfida del giorno: lo stesso per tutti, dalla data
-export const MODI_SFIDA = ['notte', 'cannoni'];   // (la tempesta con le sue celle arriva col meteo)
+export const MODI_SFIDA = ['notte', 'tempesta', 'cannoni'];   // (devono restare uguali a MODIFICATORI di sim/missioni.js)
 export function modDelGiorno(data) { return MODI_SFIDA[semeDelGiorno(data, MODI_SFIDA.length) - 1]; }
 export function oggi() { const d = new Date(); return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`; }
 

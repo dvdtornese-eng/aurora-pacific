@@ -397,7 +397,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
       celle: { value: cuociCelle() },
       // (16/12, fase E) l'ombra delle nuvole sul mare: vuota finché non arrivano le nuvole vere (userData.ombre)
       ombre: { value: nessunaOmbra }, riquadroO: { value: new THREE.Vector3(0, 0, 1) },
-      scorri: { value: scorri }, scorri2: { value: scorri2 }, ora: { value: 0 },
+      scorri: { value: scorri }, scorri2: { value: scorri2 }, ora: { value: 0 }, tempesta: { value: 0 },
       colProfondo: { value: new THREE.Color(colori.oceano) }, colSabbia: { value: new THREE.Color(colori.sabbia) },
       zenit: { value: new THREE.Color(colori.zenit) }, cielo: { value: new THREE.Color(colori.cielo) }, orizzonte: { value: new THREE.Color(colori.foschia) },
       soleDir: { value: soleDir }, soleCol: { value: new THREE.Color(colori.sole) },
@@ -407,7 +407,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vMondo = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `
       precision highp float;
-      uniform sampler2D fondale, onde, celle, lontano, ombre; uniform vec3 riquadroO; uniform vec4 riquadro, scorri, scorri2; uniform vec3 atollo, riquadroL; uniform float pendenza, ora;
+      uniform sampler2D fondale, onde, celle, lontano, ombre; uniform vec3 riquadroO; uniform vec4 riquadro, scorri, scorri2; uniform vec3 atollo, riquadroL; uniform float pendenza, ora, tempesta;
       uniform vec3 colProfondo, colSabbia, zenit, cielo, orizzonte, soleDir, soleCol;
       varying vec3 vMondo;
       ${glslNebbia}
@@ -512,7 +512,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
                  + 0.0036 * dentroPixel(b, smoothstep(1.0, 3.0, impronta * 4.197))
                  + 0.0025 * (dentroPixel(c3, smoothstep(1.0, 3.0, impronta * 11.13)) + (1.0 - wC * wC) * dot(c3.xy, c3.xy))
                  + fD * fD * dentroPixel(d4, smoothstep(1.0, 3.0, impronta * 0.483));
-        float forza = mix(1.15, 0.6, calma);
+        float forza = mix(1.15, 0.6, calma * (1.0 - 0.6 * tempesta)) * (1.0 + 0.5 * tempesta);   // (16/12) col temporale il mare è più mosso, quasi dappertutto
         g *= forza; s2 *= forza * forza;
         // mare lungo che viene dagli alisei (da nord-est verso sud-ovest), due onde larghe, a serie. (4/12) Le creste non
         // sono più righe dritte all'infinito: la fase si piega di qualche lunghezza d'onda sulle chiazze grandi.
@@ -522,7 +522,7 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         float fase1 = dot(p, vec2(-0.6, 0.8)) * 0.0475 - ora * 0.68 + macro.y * 9.0, fase2 = dot(p, vec2(-0.83, 0.56)) * 0.071 - ora * 0.83 + macro.x * 4.0;
         float lunga = mix(0.2, 1.3, serie) * (1.0 - smoothstep(800.0, 3000.0, dist));
         float w1 = 1.0 - smoothstep(20.0, 60.0, impronta), w2 = 1.0 - smoothstep(13.0, 40.0, impronta);
-        g += (vec2(-0.6, 0.8) * cos(fase1) * 0.035 * w1 + vec2(-0.83, 0.56) * cos(fase2) * 0.022 * w2) * lunga;
+        g += (vec2(-0.6, 0.8) * cos(fase1) * 0.035 * w1 + vec2(-0.83, 0.56) * cos(fase2) * 0.022 * w2) * lunga * (1.0 + 0.9 * tempesta);
         s2 += 0.5 * lunga * lunga * (0.035 * 0.035 * (1.0 - w1 * w1) + 0.022 * 0.022 * (1.0 - w2 * w2));
         // in laguna e sul basso l'acqua è più calma
         float basso = mix(0.3, 1.0, smoothstep(1.5, 20.0, prof));
@@ -627,8 +627,13 @@ export function creaMare(mondo, q, comuni, colori, soleDir, glslNebbia) {
         // bagnata al turchese e al blu con la profondità. Righe bianche sovrapposte al bordo della terra non
         // combaciano mai del tutto con la riva e si vedevano come un alone che tremola.
         float mossa = texture2D(celle, p / 41.0 + scorri.xy * 3.0).r;
-        float creste = smoothstep(0.80, 0.97, altezza) * smoothstep(0.55, 0.9, 1.0 - mossa) * smoothstep(20.0, 40.0, prof) * 0.7;
-        col = mix(col, vec3(0.92, 0.95, 0.95) * (0.75 + 0.25 * luceSole), creste * 0.9 / (1.0 + dist / 2500.0));
+        float creste = smoothstep(0.80 - 0.16 * tempesta, 0.97 - 0.1 * tempesta, altezza) * smoothstep(0.55 - 0.25 * tempesta, 0.9, 1.0 - mossa) * smoothstep(20.0, 40.0, prof) * (0.7 + 0.6 * tempesta);
+        // (16/12) col vento forte la schiuma si stira in strisce lunghe nella direzione del mare (nastri bianchi, non puntini)
+        vec2 dv = vec2(-0.6, 0.8), tv = vec2(0.8, 0.6);
+        float stri = texture2D(celle, vec2(dot(p, dv) / 1400.0 - ora * 0.012, dot(p, tv) / 60.0)).r;
+        stri = smoothstep(0.55, 0.8, stri) * smoothstep(0.3, 0.7, macro.x) * 0.75 * (0.6 + 0.4 * smoothstep(0.4, 0.8, altezza + 0.15 * cos(fase1))) * smoothstep(0.65, 0.9, tempesta) * smoothstep(20.0, 40.0, prof);   // (17/12) solo in vera tempesta: col vento normale erano righe bianche su tutto il mare
+        creste = max(creste, stri * 1.1);
+        col = mix(col, vec3(0.92, 0.95, 0.95) * (0.75 + 0.25 * luceSole), min(creste * 0.9, 0.95) / (1.0 + dist / (2500.0 + 2500.0 * tempesta)));
 
         gl_FragColor = vec4(atmFoschia(col, vMondo - cameraPosition, 1.0), 1.0);
         #include <tonemapping_fragment>
