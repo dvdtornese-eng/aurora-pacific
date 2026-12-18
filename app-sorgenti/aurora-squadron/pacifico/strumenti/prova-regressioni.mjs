@@ -1123,5 +1123,25 @@ try {
   ok('radio: se una frase manca il pescaggio lo dice in console e riparte dalla prima (niente TypeError nel volo)', /!Array\.isArray\(l\[giro\[tipo\]\]\)/.test(rad) && /let \[chi, cosa, nemico\] = l\[giro\[tipo\]\] \|\| \[\]/.test(rad));
 } catch (e) { ok('blocco 42: libretto e scuola anni \'40, radio' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
+// 43. IA, PARTE C (16/12, rientra 18/12, regole 125): gli aerosiluranti nemici arrivano a TENAGLIA (due gruppi dalle due prue della portaerei), dalla parte del Giappone con i
+//     siluranti americani arrivano gli SBD in PICCHIATA, le navi nemiche sotto attacco aereo virano stretto e il cacciatorpediniere stende la CORTINA, la contraerea di bordo
+//     prende di mira chi picchia. Le prove (prova-navi-furbe, prova-scorta-sola, prova-picchiata, prova-flotta) stanno nella catena di build; qui si controlla che i pezzi
+//     siano collegati e le frasi radio tradotte (la scritta sta su canvas e nel registro radio: una frase senza riga uscirebbe in inglese in una lingua).
+try {
+  const url = f => new URL('file://' + path.join(PAC, f)).href;
+  const bat = leggi('src/sim/battaglia.js'), mis = leggi('src/sim/missioni.js'), nav = leggi('src/sim/navi.js'), nem = leggi('src/sim/nemici.js'), main = leggi('src/main.js'), rad = leggi('src/radio.js'), pk = leggi('../../../package.json');
+  ok('tenaglia: siluranteMissione divide i B5N in due gruppi (55° a sinistra e a destra della rotta della nave), l\'evento arriva alla radio e la frase c\'è', /const tenaglia = o\.n >= 2 && !s\.scuola/.test(bat) && /s\.eventi\.push\(tenaglia \? 'tenaglia' : 'siluranti'\)/.test(bat) && /e === 'tenaglia'/.test(main) && /tenaglia: \[/.test(rad));
+  ok('picchiata: dalla parte del Giappone con i siluranti americani arrivano gli SBD (picchiataMissione) e puntano giù fino a bassa quota', /export function picchiataMissione/.test(bat) && /giapponese\(s\.aereo\) && s\.nave\) picchiataMissione/.test(mis) && /a\.picchia && !a\.aCasa\) \? 12/.test(bat));
+  ok('navi furbe: virata stretta (STRETTA in navi.js), cortina del cacciatorpediniere (n.fumo), flak concentrata sul picchiatore (s.picchia) e nella cortina (cortinaSu)', /const STRETTA = /.test(nav) && /if \(n\.tipo === 2\) n\.fumo = 1/.test(nav) && /s\.picchia = s\.dir\[1\] < -0\.3/.test(nem) && /export function cortinaSu/.test(nem));
+  ok('IA parte C: le prove (navi furbe, scorta sola, picchiata) sono nella catena di build', ['prova-navi-furbe', 'prova-scorta-sola', 'prova-picchiata'].every(n => pk.includes(n + '.mjs') && fs.existsSync(path.join(PAC, 'strumenti/' + n + '.mjs'))));
+  const chiavi = ['Torpedo planes on both bows! They are pinching us!', 'Torpedo bombers from two sides, low on the water! Split up, Red Leader!', 'Torpedo bombers from two sides, low on the water! Split up, Sakura Leader!'], manca = [];
+  for (const l of ['it', 'es', 'fr', 'de', 'ja', 'pt']) {
+    const tutte = {};
+    for (const f of fs.readdirSync(path.join(PAC, 'src/lingua')).filter(f => f.startsWith(l + '-'))) Object.assign(tutte, (await import(url('src/lingua/' + f))).default);
+    for (const k of chiavi) if (!(k in tutte) || !String(tutte[k]).trim()) manca.push(l + ': ' + k);
+  }
+  ok('tenaglia: le frasi radio (anche la variante Sakura Leader) hanno la riga nelle sei lingue', manca.length === 0, manca.slice(0, 3).join(' | '));
+} catch (e) { ok('blocco 43: IA parte C (tenaglia, picchiata, navi furbe)' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
+
 console.log(errori ? `\n${errori} controlli falliti` : `\ntutto ok${inAttesa ? ` (${inAttesa} in attesa delle novità tolte)` : ''}`);
 process.exit(errori ? 1 : 0);

@@ -99,7 +99,7 @@ export function creaNavi(s) {
     for (const [tipo, avanti, destra] of f.navi) {
       s.navi.push({ dorm: f.solo ? 1 : 0, flottiglia: i, tipo, avanti, destra, squadra: f.squadra, x: 0, z: 0, ox: 0, oz: 0, fx: 0, fz: -1,
         prossimo: 0, raffica: 0, mx: 0, my: 1, mz: 0, sx: 0, sy: 0, sz: 0, danni: 0,
-        ritardo: 0, dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0,
+        ritardo: 0, dev: 0, rot: 0, zigFino: -1, zigVerso: 1, zigProssimo: 0, stretta: 0, fumo: 0,
         vivo: f.solo ? 0 : 1, affondataAl: f.solo ? -1e9 : -1, salute: TIPI_NAVE[tipo].salute, saluteMax: TIPI_NAVE[tipo].salute, scudo: TIPI_NAVE[tipo].scudo, scudoMax: TIPI_NAVE[tipo].scudo });
     }
   });
@@ -158,22 +158,34 @@ const EVASIVA = [
   // portaerei, incrociatore, cacciatorpediniere, trasporto: angolo massimo (rad), rotazione (rad/s), mezzo periodo (s)
   { amp: 0.2, vira: 0.03, semi: 12 }, { amp: 0.3, vira: 0.05, semi: 9 }, { amp: 0.42, vira: 0.1, semi: 6 }, { amp: 0.26, vira: 0.04, semi: 10 },
 ];
+// (regole 92) virata stretta: se l'impatto previsto è entro `stretta` secondi la nave gira più larga e più in fretta, e
+// scarta dal lato opposto a dove cadrà l'ordigno; i cacciatorpediniere stendono la cortina di fumo finché dura l'allarme
+const STRETTA = { secondi: 6, amp: 1.5, vira: 1.7 };
 const RAGGIO_ALLARME = 1100, QUOTA_ALLARME = 1600, DURATA_ALLARME = 360, DEV_MAX = 70;
 const DT_N = 1 / 60;
 
 // c'è qualcosa che sta per cadere entro RAGGIO_ALLARME da (x, z)? (ordigni del giocatore in discesa, bombe dei B-17)
+// Ritorna null, oppure { t, ix, iz }: tra quanti secondi (t) e dove (ix, iz) cade la minaccia più vicina nel tempo
 function minaccia(s, x, z, giapponese) {
   const R2 = RAGGIO_ALLARME * RAGGIO_ALLARME;
+  let m = null;
   if (s.ordigni) for (const o of s.ordigni) {
     if (o.vy >= 0 || o.y > QUOTA_ALLARME) continue;
     const dx = o.x - x, dz = o.z - z;
-    if (dx * dx + dz * dz < R2) return true;
+    if (dx * dx + dz * dz < R2) {
+      // caduta libera: y + vy·t − 4,9·t² = 0
+      const t = (o.vy + Math.sqrt(o.vy * o.vy + 19.6 * Math.max(0, o.y))) / 9.8;
+      if (!m || t < m.t) m = { t, ix: o.x + (o.vx || 0) * t, iz: o.z + (o.vz || 0) * t };
+    }
   }
   if (giapponese && s.cadute) for (const c of s.cadute) {
     const dx = c.x - x, dz = c.z - z;
-    if (dx * dx + dz * dz < R2 && c.quando - s.passo < 360) return true;
+    if (dx * dx + dz * dz < R2 && c.quando - s.passo < 360) {
+      const t = Math.max(0, (c.quando - s.passo) / 60);
+      if (!m || t < m.t) m = { t, ix: c.x, iz: c.z };
+    }
   }
-  return false;
+  return m;
 }
 
 // posizione di ogni nave al passo attuale: il centro della formazione sulla sua rotta, la nave al suo posto
@@ -191,21 +203,29 @@ export function muoviNavi(s) {
     if (n.ritardo) { n.x -= n.fx * n.ritardo; n.z -= n.fz * n.ritardo; }
     // manovra evasiva: allarme se qualcosa sta per cadere vicino (e la nave è dell'altra parte rispetto a chi lo sgancia)
     const E = EVASIVA[n.tipo];
-    if (!s.scuola && !amica(n.squadra) && minaccia(s, n.x, n.z, n.squadra === GIAPPONE)) {
+    const mn = !s.scuola && !amica(n.squadra) ? minaccia(s, n.x, n.z, n.squadra === GIAPPONE) : null;
+    if (mn) {
       if (s.passo >= n.zigFino) { n.zigVerso = (n.avanti + n.destra) < 0 ? -1 : 1; n.zigProssimo = s.passo + Math.floor(E.semi * 30); }
       n.zigFino = s.passo + DURATA_ALLARME;
-    }
+      if (mn.t < STRETTA.secondi) {
+        // l'impatto è a destra (lato positivo = (fz, −fx)) o a sinistra: la nave scarta dall'altra parte, e subito
+        const lato = (mn.ix - n.x) * n.fz - (mn.iz - n.z) * n.fx;
+        if (!n.stretta) { n.zigVerso = lato > 0 ? -1 : 1; n.zigProssimo = s.passo + Math.floor(E.semi * 60); }
+        n.stretta = 1;
+      }
+      if (n.tipo === 2) n.fumo = 1;   // il cacciatorpediniere stende la cortina
+    } else if (s.passo >= n.zigFino) { n.stretta = 0; n.fumo = 0; }
     let bersaglio;
     if (s.passo < n.zigFino) {
       if (s.passo >= n.zigProssimo) { n.zigVerso = -n.zigVerso; n.zigProssimo = s.passo + Math.floor(E.semi * 60); }
-      bersaglio = n.zigVerso * E.amp;
+      bersaglio = n.zigVerso * E.amp * (n.stretta ? STRETTA.amp : 1);
     } else if (n.dev !== 0 || n.rot !== 0) {
       // fine dell'allarme: torna al posto (regolatore con un po' di smorzamento: non oscilla)
       const vDev = f.vel * sen(n.rot);
       bersaglio = -clamp(0.05 * n.dev + 0.35 * vDev, -E.amp, E.amp);
       if (Math.abs(n.dev) < 0.3 && Math.abs(n.rot) < 0.01) { n.dev = 0; n.rot = 0; bersaglio = 0; }
     } else continue;
-    const passo = E.vira * DT_N;
+    const passo = E.vira * (n.stretta ? STRETTA.vira : 1) * DT_N;
     n.rot += clamp(bersaglio - n.rot, -passo, passo);
     n.dev = clamp(n.dev + f.vel * sen(n.rot) * DT_N, -DEV_MAX, DEV_MAX);
     // di lato rispetto alla rotta (n.fz, −n.fx) e la prua girata di `rot`

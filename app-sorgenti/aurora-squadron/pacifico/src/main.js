@@ -1810,6 +1810,7 @@ function consumaEventi() {
     // (6/12) le missioni: i B-17 da scortare e gli Zero che vanno a caccia di loro
     else if (e === 'scorta') { radio.di('scorta', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.scorta), 'B-17')); }
     // (42) difesa della flotta: i B5N a pelo d'acqua, la portaerei colpita (scossa e boato) e affondata
+    else if (e === 'tenaglia') { radio.di('tenaglia', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.siluro), tx('TORPEDO'))); }
     else if (e === 'siluranti') { radio.di('siluranti', tempo, centroDi(partita.stormo.filter(a => a.vivo && a.siluro), tx('TORPEDO'))); }
     else if (e === 'naveColpita') { if (!reg) suoni.esplosione(0.45); scena.scuoti(k * 0.2, 0.4); radio.di('naveColpita', tempo); }
     else if (e === 'naveAffondata') { radio.di('naveAffondata', tempo); comandi.vibra(0.7 * k, 200); }
