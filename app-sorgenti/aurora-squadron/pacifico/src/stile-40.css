@@ -554,11 +554,7 @@ body.carta-grande #consiglio{opacity:0;pointer-events:none}
 .o-carta em{display:block;width:auto;height:auto;background:none;border:0;padding:0;margin:0;box-shadow:none}
 @media (max-width:520px){#linguette .linguetta{padding-inline:10px;font-size:12px}}
 
-/* ---- (16/12) schermata titolo: l'aereo che passa e il lampo sul logo, una volta quando il menu si apre dopo il caricamento ---- */
-body.titolo-passa::after{content:"";position:fixed;z-index:30;pointer-events:none;top:11%;left:0;width:min(34vw,220px);aspect-ratio:5/3;
-  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'><g fill='%2314222b'><path d='M8 60 L70 54 L176 52 Q194 56 176 62 L70 66 Z'/><path d='M88 56 L99 5 L119 5 L121 56 Z'/><path d='M88 64 L99 115 L119 115 L121 64 Z'/><path d='M164 57 L186 36 L192 36 L180 58 Z'/><path d='M164 61 L186 84 L192 84 L180 62 Z'/></g><circle cx='9' cy='60' r='6' fill='%23d5503a'/><ellipse cx='9' cy='60' rx='2.5' ry='24' fill='%2314222b' opacity='.45'/></svg>") center/contain no-repeat;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35));
-  transform:translateX(-30vw) rotate(-4deg);animation:aereo-passa-40 3.6s cubic-bezier(.35,.1,.45,1) .5s both}
-@keyframes aereo-passa-40{0%{transform:translate(-30vw,6vh) rotate(-8deg) scale(.8);opacity:0}12%{opacity:1}50%{transform:translate(55vw,-2vh) rotate(2deg) scale(1.15)}100%{transform:translate(135vw,-8vh) rotate(8deg) scale(.8);opacity:1}}
+/* ---- schermata titolo: solo il lampo sul logo (18/12: tolto l'aereo 2D che attraversava il menu, vedi prova-regressioni) ---- */
 body.titolo-passa .marchio svg{animation:logo-lampo-40 1.2s ease-out 1.3s both}
 @keyframes logo-lampo-40{0%{filter:none}30%{filter:brightness(1.9) drop-shadow(0 0 14px rgba(255,200,90,.9))}100%{filter:none}}
-@media (prefers-reduced-motion:reduce){body.titolo-passa::after{display:none}body.titolo-passa .marchio svg{animation:none}}
+@media (prefers-reduced-motion:reduce){body.titolo-passa .marchio svg{animation:none}}

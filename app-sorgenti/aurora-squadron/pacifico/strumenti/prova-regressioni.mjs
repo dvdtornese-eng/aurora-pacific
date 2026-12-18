@@ -286,5 +286,16 @@ const ok = (nome, si, d = '') => { console.log(`${si ? 'ok  ' : 'NO  '} ${nome}$
   ok('avviso «ruota il telefono» in alto, non sopra gli strumenti', /#ruota\{position:fixed;left:50%;top:/.test(css));
 }
 
+// 17. MENU SENZA «AEREO 2D» E AUDIO DELL'INTRO SU iPHONE (18/12): un'immagine SVG 2D (body.titolo-passa::after) attraversava il menu
+// dopo il trailer; e su iPhone la Web Audio restava muta (interruttore del silenzioso, touchend scartato).
+{
+  const css = leggi('src/stile.css') + '\n' + leggi('src/stile-40.css');
+  ok('menu: nessun pseudo-elemento ::after con aereo 2D su body (data:image/svg)', !/body\.titolo-passa::after|body[^{]*::(?:after|before)\s*\{[^}]*data:image\/svg\+xml[^}]*(?:aereo|<path d='M8 60)/.test(css));
+  ok('menu: nessuna animazione aereo-passa', !/aereo-passa/.test(css));
+  const su = leggi('src/suoni.js'), ap = leggi('src/apertura/apertura.js');
+  ok('audio iPhone: sessione audio «playback» a ogni avvio', /audioSession\.type = 'playback'/.test(su) && /sessioneAudio\(\);\s*\n\s*if \(ctx\)/.test(su));
+  ok('audio iPhone: touchend e click svegliano l\'audio prima di ogni scarto del gesto', /e\.type === 'touchend' \|\| e\.type === 'click'\) && !fonica\.suona\(\)\) suoni\.avvia\(\);\s*\n\s*if \(fase === 'carica'\)/.test(ap));
+}
+
 console.log(errori ? `\n${errori} controlli falliti` : '\ntutto ok');
 process.exit(errori ? 1 : 0);

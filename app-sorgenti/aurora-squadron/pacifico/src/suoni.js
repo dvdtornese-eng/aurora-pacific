@@ -26,8 +26,14 @@ export function creaSuoni() {
   // po'; a turno un po' a sinistra e un po' a destra (le ali)
   let colpiArma = [], lato = 1;
 
+  // (18/12) iPhone: con l'interruttore del silenzioso la Web Audio resta muta (e il trailer «non ha audio»): la sessione audio
+  // va dichiarata «playback» (Safari 16.4+), come per un video. Si rifà a ogni avvio: iOS la rimette a «auto» dopo una telefonata.
+  function sessioneAudio() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch { /* vecchio Safari */ }
+  }
   function avvia() {
-    if (ctx) { ctx.resume?.(); return; }
+    sessioneAudio();
+    if (ctx) { if (ctx.state !== 'running') ctx.resume?.().catch?.(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();

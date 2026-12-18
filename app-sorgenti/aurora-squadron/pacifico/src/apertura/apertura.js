@@ -242,7 +242,7 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
     if (fase !== 'carica' && fase !== 'trailer' && fase !== 'uscita') return;
     if (fase !== 'uscita') {
       voloLogo(dalCaricamento ? 900 : 500); corpo.classList.add('ap-entra');
-      // (16/12) schermata titolo: un aereo attraversa il cielo del menu mentre il logo prende il suo posto (stile-40.css)
+      // (16/12) schermata titolo: il lampo sul logo mentre prende il suo posto (stile-40.css)
       corpo.classList.add('titolo-passa'); setTimeout(() => corpo.classList.remove('titolo-passa'), 5200);
     }
     fase = 'uscita';
@@ -267,6 +267,9 @@ export function creaApertura({ scena, suoni, partita, volumeMusica, telefono, ae
   const MODIFICATORI = ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'];
   function gesto(e) {
     const ora = performance.now();
+    // (18/12) iOS sveglia l'audio solo dentro touchend o click: prima di qualunque scarto del gesto (caricamento, tocco già
+    // ingoiato) lo si chiede sempre, finché non suona
+    if (!prova && (e.type === 'touchend' || e.type === 'click') && !fonica.suona()) suoni.avvia();
     if (fase === 'carica') {
       // un tocco mentre si carica sveglia già l'audio (il trailer partirà col suono); SKIP o Esc: niente trailer
       if (e.type === 'pointerdown' || (e.type === 'keydown' && !MODIFICATORI.includes(e.key))) {
