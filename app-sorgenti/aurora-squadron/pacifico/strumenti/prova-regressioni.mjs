@@ -491,6 +491,7 @@ try {
   ok('modelli vecchi in memoria: ogni file che carica modelli .glb aspetta la pulizia della memoria vecchia', senza.length === 0, senza.join(', '));
   ok('modelli vecchi in memoria: la flotta pulisce di nuovo se un modello non si legge perché è compresso', /MODELLO_DI_UN_ALTRA_VERSIONE\.test\(/.test(leggi('src/grafica/flotta.js')) && /await cachePulita/.test(leggi('src/grafica/flotta.js')));
   ok('modelli vecchi in memoria: `npm run build` esegue controlla-glb-dist.mjs dopo vite build', /vite build[^&]*&& node [^&]*controlla-glb-dist\.mjs/.test(pj));
+  ok('modelli di Meshy: `npm run build` esegue controlla-origine-modelli.mjs (un modello a codice al posto di uno di Meshy ferma la build)', /controlla-origine-modelli\.mjs/.test(pj) && fs.existsSync(path.join(PAC, 'strumenti/origine-modelli.json')));
 } catch (e) { ok('blocco 20: modelli vecchi in memoria del browser' + ' (errore nel controllo)', false, String(e.message).split('\n')[0]); }
 
 // 23. CONSIGLI DEL PRIMO VOLO (rientrati il 18/12, consigli.js): chi non ha mai volato non sa che il pollice guida da qualunque punto

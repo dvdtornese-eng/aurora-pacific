@@ -1,0 +1,260 @@
+{
+ "_come_si_legge": "Da dove viene ogni modello .glb che entra nel gioco (18/12, «rimettere i modelli Meshy di Davide»). `origine`: meshy = fatto da Davide con Meshy; sketchfab = modello di terzi con licenza CC (CREDITS.md); misto = pezzi di origini diverse (dice quali); nostro = costruito da noi a codice, ammesso solo se elencato in NOSTRI_PERMESSI di strumenti/controlla-origine-modelli.mjs. `sha256` fissa il file: se cambia, la build si ferma finché chi lo ha cambiato non conferma l'origine con `node strumenti/controlla-origine-modelli.mjs --aggiorna <nome>`. Aerei pilotabili: devono essere di Meshy.",
+ "modelli": {
+  "aereo-b17": {
+   "origine": "sketchfab",
+   "uso": "B-17 parcheggiato (Sketchfab «B17 Bomber Midland Dime»)",
+   "sha256": "b22496c6b4851ef272f655e099e9c6a3044484f514c2dd9ec0e5300ff286c471"
+  },
+  "aereo-b25": {
+   "origine": "meshy",
+   "uso": "B-25 parcheggiato a Midway («Executive Sweet B-25 Mitchell»)",
+   "sha256": "c6dde4c0e3037750e4bb4291c19ce67e6b4796aa2ec6656a0671e24be3224b4e"
+  },
+  "aereo-b5n": {
+   "origine": "sketchfab",
+   "uso": "B5N Kate nemico (Sketchfab, abhinab.das000)",
+   "sha256": "4f91d038781596672085bf36fbe30a782be4a388ebc3892dcb6def16dc8de4a8"
+  },
+  "aereo-d3a": {
+   "origine": "sketchfab",
+   "uso": "D3A Val nemico (Sketchfab, helijah)",
+   "sha256": "01b1b7995f2f46b90a728f128d00ae1814f977cd2ff81fc8d3c11f78005601e6"
+  },
+  "aereo-f4u": {
+   "origine": "meshy",
+   "uso": "F4U Corsair in battaglia («Navy Corsair Fighter»)",
+   "sha256": "43836c6f0e0021967d5607ea1db50eed7b1509eae642e8d84751972c2b88d4f9"
+  },
+  "aereo-g3m": {
+   "origine": "meshy",
+   "uso": "bimotore giapponese G3M («Emerald Warbird»)",
+   "sha256": "264cf6e04c6b1ca0621fee6c7e57b72fb00e9302e547c05c95e3e5498a13715a"
+  },
+  "aereo-jfight": {
+   "origine": "meshy",
+   "uso": "J-Fight giapponese in battaglia («Japanese Fighter Over Landscape»)",
+   "sha256": "dc4ff1677f5b8a7c45f2e7794d460b49421daf2dea93b7a34260b34ce30a1470"
+  },
+  "aereo-p38": {
+   "origine": "meshy",
+   "uso": "P-38 in battaglia («Twin Boom Lightning»)",
+   "sha256": "1164890877bb577e14ec67ada45a1a6f35112b44578f666af0170aa96025b117"
+  },
+  "aereo-p47": {
+   "origine": "meshy",
+   "uso": "P-47 in battaglia, il Wildcat della battaglia («Republic P-47 Thunderbolt»)",
+   "sha256": "6ae06f091ab6fbb117375671242656b12c930893bd01066bc3cb702902497992"
+  },
+  "aereo-p51": {
+   "origine": "meshy",
+   "uso": "P-51D in battaglia («Lil Abner Mustang»)",
+   "sha256": "cc0decfd9a1badf63466e202c4aaac136af4fdb7690c98cd770d1563f8c5acdb"
+  },
+  "aereo-sbd": {
+   "origine": "sketchfab",
+   "uso": "SBD in battaglia (Sketchfab «Douglas SBD-3», PaintedTarget)",
+   "sha256": "8eb684fa71e1b6642172deb3c5a55b82c504d00501f8fcdec5f416a00ba76706"
+  },
+  "aereo-shinden": {
+   "origine": "sketchfab",
+   "uso": "Shinden nemico (Sketchfab, jkillgore)",
+   "sha256": "953045c64e7e4771b99bd2f6486044304ed1694db715c5a29749e4cb911ed802"
+  },
+  "aereo-t28": {
+   "origine": "sketchfab",
+   "uso": "T-28 Trojan (Sketchfab, Celezt)",
+   "sha256": "d5e1f7928424535e3e68a1a793324c9b5ce7d7cbfa8c57c55b55e2c52f3db216"
+  },
+  "aereo-tbf": {
+   "origine": "meshy",
+   "uso": "TBF Avenger in battaglia («Grumman TBF Avenger Technical»)",
+   "sha256": "f96c0b3b86b3e172e3ccb41561c4a56d2ba32fa9cd6a6f47ae6fc8bbbe4a2c9b"
+  },
+  "aereo-zero": {
+   "origine": "meshy",
+   "uso": "Zero verde nemico («Green Zero Fighter»)",
+   "sha256": "5308ebeb0410d14d538007bec453c5b23e14fbb708f0537d5824f404cc6503bd"
+  },
+  "aereo-zero2": {
+   "origine": "meshy",
+   "uso": "Zero grigio nemico («Zero Over Clouds»)",
+   "sha256": "22df32f55c170dc5bb1c61b419dd0c67d5aa72cedae86c1a3f546e1a0232e1e3"
+  },
+  "carrello-a6m": {
+   "origine": "meshy",
+   "uso": "carrello dell'A6M, ricavato dal modello Meshy",
+   "sha256": "69998af2aac4573650830ee7816191b967632c1b868beb30c0b8e3ebaf1fb61c"
+  },
+  "carrello-f4u": {
+   "origine": "meshy",
+   "uso": "carrello del Corsair, ricavato dal modello Meshy",
+   "sha256": "85f3ff549f2fedc1bc1c9f9748afb19470b0920ea0fe03142f1051d0c69ceda5"
+  },
+  "carrello-jfight": {
+   "origine": "nostro",
+   "uso": "carrello del J-Fight costruito a codice (strumenti/carrello-jfight-a-codice.mjs): il modello di Meshy vola già col carrello chiuso",
+   "sha256": "9aaf1c7f6b43221f98440c46826df7b791052daa5b1a69226149ea18bdd9feaa"
+  },
+  "carrello-p38": {
+   "origine": "meshy",
+   "uso": "carrello del P-38, ricavato dal modello Meshy",
+   "sha256": "5a2d867817662cd99520e6ad77e5df2ab1a8dd8a5a48328648a711c24acc1f29"
+  },
+  "carrello-p47": {
+   "origine": "meshy",
+   "uso": "carrello del P-47, ricavato dal modello Meshy",
+   "sha256": "095d14c46471d03ee395206dce86aa78a2d98bd4fa3912b8ba667a0c3fa61f12"
+  },
+  "carrello-p51": {
+   "origine": "meshy",
+   "uso": "carrello del P-51D, ricavato dal modello Meshy",
+   "sha256": "8dc6387a2f9112ef3e0316c3f6c124cd04a9fa703e5f7078c4213756254b773f"
+  },
+  "carrello-sbd": {
+   "origine": "nostro",
+   "uso": "carrello dell'SBD costruito a codice (strumenti/carrello-sbd-a-codice.mjs)",
+   "sha256": "c45dde732895b84f48a571038d6df87ea9ced63032769006997ed3474d4b2816"
+  },
+  "carrello-tbf": {
+   "origine": "meshy",
+   "uso": "carrello del TBF, ricavato dal modello Meshy",
+   "sha256": "bda81e2a10e983ca0eecb0139259475a054a45c7b57ca62c15adddaf9ea25082"
+  },
+  "edificio-hangar": {
+   "origine": "meshy",
+   "uso": "hangar delle basi («Industrial Hangar at Dawn»)",
+   "sha256": "bf1c41ea884fc3ff6c458507b07c0122128696810cab43cc89fd45d6dd3f4830"
+  },
+  "edificio-torre": {
+   "origine": "meshy",
+   "uso": "torre di controllo («Aerodrome Controller 20 meters tall»)",
+   "sha256": "83583530c506446002b112fa68ed6688f1d8c6f68fa0dd6d0e9ee1a9966f4a27"
+  },
+  "giocatore-a6m": {
+   "origine": "meshy",
+   "uso": "A6M Zero pilotabile («Japanese Zero Fighter»)",
+   "sha256": "f8513d4919c0a303676a194c80f6a8fe0fc9816f3ff22d8f44fe80cbd2ead289"
+  },
+  "giocatore-f4u": {
+   "origine": "meshy",
+   "uso": "F4U Corsair pilotabile",
+   "sha256": "fc30eeb785a60acf58a0e9e1a517ec1e37aa5737d8c12f4f6539b6cd6a7d3bf8"
+  },
+  "giocatore-jfight": {
+   "origine": "meshy",
+   "uso": "J-Fight pilotabile («Japanese Fighter Over Landscape»)",
+   "sha256": "2aa78631cf16225a45a16b95822b51300b265f7d903ca4bbdccac7e909b35061"
+  },
+  "giocatore-p38": {
+   "origine": "meshy",
+   "uso": "P-38 pilotabile",
+   "sha256": "4bc6bc650e3cb287b421f30d910f61a9e5a8e7d47afb9fbd69dd0eeacab9f7bf"
+  },
+  "giocatore-p47": {
+   "origine": "meshy",
+   "uso": "P-47 pilotabile",
+   "sha256": "4bbbb4c7e9a8cf54543713a28c196e61590425bee0fa255034e9e2f431655530"
+  },
+  "giocatore-sbd": {
+   "origine": "meshy",
+   "uso": "SBD Dauntless pilotabile («Dauntless Scout»)",
+   "sha256": "7bb9acc11d7c497254528276a5da68d9f0162eaa6299516490a463c15a7407da"
+  },
+  "giocatore-tbf": {
+   "origine": "meshy",
+   "uso": "TBF Avenger pilotabile",
+   "sha256": "daaad19723741bc0bb230339646f7bcc057729b4d8c280090f66a8ba05e5100a"
+  },
+  "nave-aki": {
+   "origine": "sketchfab",
+   "uso": "nave da trasporto (Sketchfab «Japan Hybrid Warship Aki»)",
+   "sha256": "2f1cb9504696cbddfa97e16fe72627458dba37237deb63476c4962f1dca50911"
+  },
+  "nave-corazzata": {
+   "origine": "meshy",
+   "uso": "corazzata americana («Dreadnought Dawn»)",
+   "sha256": "61490bc26dc25b24a34b6afab35ab51da7d4571171b9ee7d9e4ccf48b816511b"
+  },
+  "nave-fletcher": {
+   "origine": "sketchfab",
+   "uso": "cacciatorpediniere americano: è il «South Korean Destroyer Chung Mu» di Sketchfab (shangus930) ridipinto, file rinominato il 17/12",
+   "sha256": "b9fa4354d323f4c6097ef23090031a670fcce9d3060b3f2ee62f3f6d2d30d536"
+  },
+  "nave-fubuki": {
+   "origine": "meshy",
+   "uso": "cacciatorpediniere giapponese Fubuki",
+   "sha256": "2d80d7b221bcaaa8d121e36a5a76f4c1be2627a495fc66e144487b354cb5e078"
+  },
+  "nave-indianapolis": {
+   "origine": "sketchfab",
+   "uso": "incrociatore USS Indianapolis (Sketchfab)",
+   "sha256": "8d96dea35381f4ac81312fb63f2af146fb929311d67f3eb5a1e9493e60fb9689"
+  },
+  "nave-portaerei-1942": {
+   "origine": "misto",
+   "uso": "portaerei del 1942: scafo, gallerie e fumaiolo di Meshy; ponte, isola, alberi e cannoni rifatti da noi (strumenti/prepara-portaerei.py); la americana è lo stesso scafo specchiato",
+   "sha256": "411e9328360b54a743b28197b90d360cd85d36ebbaca7121c90fe753547d3008"
+  },
+  "nave-trento": {
+   "origine": "sketchfab",
+   "uso": "incrociatore Trento (Sketchfab)",
+   "sha256": "5a98915e4cee49fc42b5c205448b218bcfc3a5abdab81ef2a5c30f1e6555b1d3"
+  },
+  "nuvole": {
+   "origine": "meshy",
+   "uso": "nuvole: forme dei due modelli Meshy «Dreamlit Clouds» e «Violet Thunderclouds»",
+   "sha256": "cf5ea3d56bcbaab8d3d485cb43be6ca8609d1e6007b060efe1a79c86dd726acf"
+  },
+  "p51d": {
+   "origine": "meshy",
+   "uso": "P-51D pilotabile («Lil Abner Mustang»)",
+   "sha256": "b9a6f6a709fdfa6e3c41671347b477d3dbfd6bff2653d57312d572a8bacc3aae"
+  },
+  "piante": {
+   "origine": "misto",
+   "uso": "roccia di Meshy; alberi di Poly Haven (Island Tree 01); palma e cespugli fatti da noi (strumenti/prepara-alberi.mjs)",
+   "sha256": "0bae339aa0c6284e0a69a59a1b88e7753cd7aa12e3fe07d6adf90cef87879fc5"
+  },
+  "pilota-giap": {
+   "origine": "meshy",
+   "uso": "pilota giapponese animato (Meshy, rigging in Blender)",
+   "sha256": "97a9a785dd3d1afc1c9ef9232a333cad5d31eecea47429f3887408642f98c46a"
+  },
+  "pilota-usa": {
+   "origine": "meshy",
+   "uso": "pilota americano animato (Meshy, rigging in Blender)",
+   "sha256": "a1f84bd9ffdd0562be16b88207deeea5fd21ff380435463871bd73fbe7e9dfea"
+  },
+  "terra-flak": {
+   "origine": "sketchfab",
+   "uso": "contraerea leggera Flakvierling (Sketchfab)",
+   "sha256": "54af9ac5ab759789eb6d9c7db10c4492e42ecdb9571d06336ac692e57733c9cc"
+  },
+  "terra-m71": {
+   "origine": "sketchfab",
+   "uso": "mitragliera M71 (Sketchfab)",
+   "sha256": "a3e5173982d60f5682aeb1f754c4b502e9ee34c0446e0048aad43c131aa37a41"
+  },
+  "terra-pantsir": {
+   "origine": "sketchfab",
+   "uso": "contraerea pesante Pantsir (Sketchfab)",
+   "sha256": "4f2b9fc68ddbf3259e8289737f4642f9e64ed625cb2cb84ba7f14f1df6238576"
+  },
+  "terra-tiger": {
+   "origine": "sketchfab",
+   "uso": "carro armato Tiger (Sketchfab)",
+   "sha256": "5af2ea9a049a028662a3bbdbfba6bac2c4235135ba46bdc97fea258375de4db6"
+  },
+  "trailer-portaerei-tel": {
+   "origine": "meshy",
+   "uso": "portaerei del trailer, versione telefono",
+   "sha256": "f54bbde562c7f3963bed00cee14e6a8aa1218ed4fff4b1e0d2c8da3b8e6862a3"
+  },
+  "trailer-portaerei": {
+   "origine": "meshy",
+   "uso": "portaerei del trailer, versione PC (Meshy, portaerei giapponese del 13/12)",
+   "sha256": "a2e8d29278cd3d790eaa6376c1b5bfb8d0813b5f78080f89698146c8814c94e7"
+  }
+ }
+}

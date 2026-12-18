@@ -150,6 +150,7 @@ Famiglie: `prova-*` (Node = veloci, `-browser` = servono `npm run build` e Playw
 - `controlla-conflitti.mjs` — Controllo di build e di push: niente segni di conflitto lasciati nei file e niente numeri doppi nel registro d
 - `controlla-lingua.mjs` — Controllo delle lingue (16/12, nella build dal 18/12): FERMA la build se una lingua ha frasi senza traduzione o chiavi che mancano, se la lingua non è collegata al gioco, se il font giapponese non ha un carattere dei dizionari ja o se le etichette della mappa non vanno a capo.
 - `controlla-glb-dist.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli CHE ARRIVANO ONLINE (dist/), dopo vite build: identici al sorgente, senza decoder mancanti, solo lo «spegnitore» come sw.js (18/12).
+- `controlla-origine-modelli.mjs` — Aurora Squadron: Pacific 1942 — fissa DA DOVE viene ogni .glb (Meshy di Davide, terzi, misto, nostro) con impronta sha256 in `origine-modelli.json`: un modello cambiato o costruito a codice al posto di uno di Meshy ferma la build (18/12).
 - `controlla-modelli.mjs` — Aurora Squadron: Pacific 1942 — controlla i modelli veri (src/modelli, elencati in FLOTTA di grafica/flotta.js
 
 ## crea (4)
