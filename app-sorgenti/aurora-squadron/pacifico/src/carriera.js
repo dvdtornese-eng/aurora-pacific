@@ -189,6 +189,17 @@ const intero = (x, max = 1e9) => { const n = Math.floor(Number(x)); return Numbe
 export const pulisciTesto = (t, max) => String(t ?? '').replace(/[\u0000-\u001f\u007f-\u009f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const due = n => String(n).padStart(2, '0');
+// la sfida del giorno: la data in UTC, uguale per tutti nel mondo
+export function giornoSfida() { return new Date().toISOString().slice(0, 10); }
+// il seme del mondo della sfida del giorno: un intero da 1 a n, sempre lo stesso per la stessa data (nessun caso)
+export function semeDelGiorno(data, n) {
+  let h = 2166136261;
+  for (let i = 0; i < data.length; i++) h = Math.imul(h ^ data.charCodeAt(i), 16777619) >>> 0;
+  return (h % n) + 1;
+}
+// (regole 107) il modificatore della sfida del giorno: lo stesso per tutti, dalla data
+export const MODI_SFIDA = ['notte', 'cannoni'];   // (la tempesta con le sue celle arriva col meteo)
+export function modDelGiorno(data) { return MODI_SFIDA[semeDelGiorno(data, MODI_SFIDA.length) - 1]; }
 export function oggi() { const d = new Date(); return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`; }
 
 function vuota() {
@@ -200,21 +211,31 @@ function vuota() {
     lato: 'usa', altro: { missioni: {}, fronte: fronteVuoto() }, rotta: '',   // (regole 117) due carriere: `missioni` e `fronte` sono sempre quelli del lato dell'aereo scelto, `altro` tiene l'altro lato; `rotta` = via del fronte giapponese (Hawaii o Australia)
     fronte: fronteVuoto(),   // (16/12) la pressione del nemico su ogni isola (fronte.js)
     squadra: [], reclute: 0,   // (16/12) i compagni di squadriglia con nome e carriera (squadriglia.js)
-    sopravvivenza: { partite: 0, record: 0, onda: 0, top: [] },   // (16/12) la classifica locale della SOPRAVVIVENZA: le dieci migliori
+    sopravvivenza: { partite: 0, record: 0, onda: 0, top: [], giorno: { d: '', p: 0, o: 0, partite: 0 } },   // (16/12) la classifica locale della SOPRAVVIVENZA: le dieci migliori
     agg: 0,   // quando sono cambiati nome, nominativo o aereo (ms): tra due dispositivi vince la scelta più recente
   };
 }
-// la classifica della sopravvivenza: al più TOP_MAX voci { p punti, o ondate vinte, d data }, dalla migliore
+// la classifica della sopravvivenza: al più TOP_MAX voci { p punti, o ondate vinte, d data, n nome del pilota, a aereo,
+// g la data della sfida del giorno se era quella ('' se no) }, dalla migliore. `giorno`: il meglio della sfida del giorno di `d`
+// (altro giorno = si riparte da zero)
 export const TOP_MAX = 10;
 function pulisciSurv(d) {
-  const r = { partite: 0, record: 0, onda: 0, top: [] };
+  const r = { partite: 0, record: 0, onda: 0, top: [], giorno: { d: '', p: 0, o: 0, partite: 0 } };
   if (!d || typeof d !== 'object') return r;
   r.partite = intero(d.partite); r.record = intero(d.record); r.onda = intero(d.onda, 999);
   for (const x of Array.isArray(d.top) ? d.top.slice(0, 50) : []) {
-    if (x && typeof x === 'object' && intero(x.p) > 0) r.top.push({ p: intero(x.p), o: intero(x.o, 999), d: typeof x.d === 'string' && DATA.test(x.d) ? x.d : oggi() });
+    if (x && typeof x === 'object' && intero(x.p) > 0) {
+      r.top.push({
+        p: intero(x.p), o: intero(x.o, 999), d: typeof x.d === 'string' && DATA.test(x.d) ? x.d : oggi(),
+        n: pulisciTesto(x.n, NOME_MAX), a: typeof x.a === 'string' && /^[a-z0-9_]{1,16}$/.test(x.a) ? x.a : '',
+        g: typeof x.g === 'string' && DATA.test(x.g) ? x.g : '', m: MODI_SFIDA.includes(x.m) ? x.m : '',
+      });
+    }
   }
   r.top.sort((a, b) => b.p - a.p); r.top.length = Math.min(r.top.length, TOP_MAX);
   r.record = Math.max(r.record, r.top[0] ? r.top[0].p : 0);
+  const g = d.giorno;
+  if (g && typeof g === 'object' && typeof g.d === 'string' && DATA.test(g.d)) r.giorno = { d: g.d, p: intero(g.p), o: intero(g.o, 999), partite: intero(g.partite) };
   return r;
 }
 const CONTATORI = ['punti', 'voli', 'vittorie', 'migliore', 'secondi', 'bombardieri', 'terra', 'navi', 'portaerei', 'appontaggi', 'atterraggi', 'abbattuto', 'schianti'];
@@ -423,12 +444,21 @@ export function contaVolo(s) {
   if (s.mis && s.mis.def.sopravvivenza) {
     // (16/12) la sopravvivenza: niente stelle né missione completata; il punteggio entra nella classifica locale
     const S = c.sopravvivenza, punti = punteggioSurv(s), onda = s.mis.completate | 0;
+    const g = typeof s.sfidaGiorno === 'string' && DATA.test(s.sfidaGiorno) ? s.sfidaGiorno : '';
+    const nome = c.pilota.nome || c.pilota.nominativo || 'PILOT';
     S.partite++;
     const record = punti > S.record;
-    if (punti > 0) { S.top.push({ p: punti, o: onda, d: oggi() }); S.top.sort((a, b) => b.p - a.p); S.top.length = Math.min(S.top.length, TOP_MAX); }
-    const posto = S.top.findIndex(x => x.p === punti && x.d === oggi()) + 1;
+    const voce = { p: punti, o: onda, d: oggi(), n: nome, a: typeof s.aereo === 'string' ? s.aereo : '', g, m: MODI_SFIDA.includes(s.mis.mod) ? s.mis.mod : '' };
+    if (punti > 0) { S.top.push(voce); S.top.sort((a, b) => b.p - a.p); S.top.length = Math.min(S.top.length, TOP_MAX); }
+    const posto = S.top.indexOf(voce) + 1;
+    let giornoMeglio = false;
+    if (g) {
+      if (S.giorno.d !== g) S.giorno = { d: g, p: 0, o: 0, partite: 0 };
+      S.giorno.partite++;
+      if (punti > S.giorno.p) { S.giorno.p = punti; S.giorno.o = onda; giornoMeglio = true; }
+    }
     S.record = Math.max(S.record, punti); S.onda = Math.max(S.onda, onda);
-    surv = { punti, onda, record, posto: posto || 0, migliore: S.record };
+    surv = { punti, onda, record, posto: posto || 0, migliore: S.record, nome, aereo: voce.a, mod: voce.m, sfida: g, giornoMeglio, giorno: g ? S.giorno.p : 0 };
   } else if (s.mis) {
     const d = s.mis.def, st = stelleMissione(s);
     const r = c.missioni[d.id] || { stelle: [0, 0, 0], volte: 0, riuscite: 0, tempo: 0, sfide: [0, 0] };
@@ -546,8 +576,9 @@ export function unisci(a, b) {
   }
   // la sopravvivenza: le due classifiche insieme (stesse voci non si contano due volte), i conti più alti
   const sa = c.sopravvivenza, sb = r.sopravvivenza;
-  for (const x of sb.top) if (!sa.top.some(y => y.p === x.p && y.o === x.o && y.d === x.d)) sa.top.push(x);
+  for (const x of sb.top) if (!sa.top.some(y => y.p === x.p && y.o === x.o && y.d === x.d && y.n === x.n && y.a === x.a)) sa.top.push(x);
   sa.partite = Math.max(sa.partite, sb.partite); sa.record = Math.max(sa.record, sb.record); sa.onda = Math.max(sa.onda, sb.onda);
+  if (sb.giorno.d > sa.giorno.d || (sb.giorno.d === sa.giorno.d && sb.giorno.p > sa.giorno.p)) sa.giorno = sb.giorno;
   c.sopravvivenza = pulisciSurv(sa);
   for (const [id, d] of Object.entries(r.trofei)) if (!c.trofei[id] || d < c.trofei[id]) c.trofei[id] = d;
   {   // il diario: le pagine di tutte e due, una volta sola ciascuna, in ordine di data e di volo

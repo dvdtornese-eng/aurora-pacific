@@ -237,7 +237,7 @@ function lanciaOndata(s) {
     });
   }
   // (D3, regole 32) l'asso di una missione: nell'ultima ondata il primo Zero ha il doppio di scudo e di salute, ed è annunciato alla radio
-  if (s.mis && s.mis.def.asso && s.ondata === s.ondate.length - 1 && n > 0) {
+  if (s.mis && (s.mis.def.asso || s.mis.assoOnda) && s.ondata === s.ondate.length - 1 && n > 0) {
     const a = s.zeri[s.zeri.length - n];
     a.salute *= 2; a.saluteMax *= 2; a.scudo *= 2; a.scudoMax *= 2; a.asso = 1;
     s.eventi.push('asso');
@@ -295,6 +295,7 @@ function aggiornaSole(s) {
   s.buio = buio(ora);
   // attacco dal sole solo di giorno e con il sole abbastanza alto da vedercisi dentro (almeno 12° sull'orizzonte)
   s.soleUtile = s.buio < 0.3 && s.sole[1] > 0.2 ? 1 : 0;
+  if (s.mis && (s.mis.tema === 'notte' || s.mis.mod === 'notte')) { s.buio = 1; s.soleUtile = 0; }   // (SURVIVAL, ondata di notte) niente sole alle spalle degli Zero
 }
 
 export function passoNemici(s, T) {
@@ -790,7 +791,7 @@ function contraerea(s, vg, giocatoreVivo) {
     if (d2 < 160 * 160 && s.passo >= s.fermoFino) s.eventi.push('flakVicino');
     // (D4, regole 31) nelle missioni d'attacco dall'operazione 3 lo scoppio fa male, ma solo a chi sta sopra i 380 m
     // (la pesante non spara a chi vola basso) e a meno di `raggio` metri dallo scoppio
-    if (s.flakDanno && giocatoreVivo && s.pos[1] >= N.quotaPesante && d2 < N.pesante.raggio * N.pesante.raggio) ferisci(s, N.pesante.danno);
+    if (s.flakDanno && giocatoreVivo && s.pos[1] >= N.quotaPesante && d2 < N.pesante.raggio * N.pesante.raggio) ferisci(s, N.pesante.danno * flakFattore(s));
   }
   s.granate.length = k;
 }
@@ -838,6 +839,8 @@ function sbarramento(s, vg, giocatoreVivo) {
 
 // il danno di un tracciante della contraerea leggera quando fa danno (D4): quanto un colpo di Zero e mezzo
 const N_DANNO_LEGGERA = 1.5;
+// (SURVIVAL, regole 83) la contraerea fa più danno a ogni ondata (missioni.js, lanciaOnda): 1 in tutte le altre partite
+const flakFattore = s => (s.mis && s.mis.flakFattore) || 1;
 
 // una postazione (o una nave) che spara vicino al giocatore; g: x, y, z, prossimo, raffica, mx..mz (canna), sx..sz (scarto)
 function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
@@ -862,7 +865,7 @@ function sparaDisturbo(s, g, R, tipo, vg, giocatoreVivo) {
     if (g.raffica === 0) { scarto(s, g, s.flakDanno ? 3 : 18, s.flakDanno ? 16 : 45); concentra(s, g); }   // nuova raffica: nuovo punto accanto all'aereo (D4: più vicino)
     g.prossimo = s.passo + R.cadenza;
     if (++g.raffica >= R.raffica / R.cadenza) { g.raffica = 0; g.prossimo = s.passo + R.pausa + Math.floor(casuale(s) * 40); }
-    spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA : 0, 1);
+    spara(s, g.x + g.mx * 3, g.y + 1.5 + g.my * 3, g.z + g.mz * 3, g.mx, g.my, g.mz, R.vel, R.dispersione, R.vita, s.flakDanno ? N_DANNO_LEGGERA * flakFattore(s) : 0, 1);
     s.eventi.push('contraerea');
   } else {
     // (24/11) scoppi solo in alto: chi vola basso non lo prende di mira la pesante (resta la leggera, a traccianti)

@@ -116,11 +116,11 @@ export function creaNavi(s) {
 
 // (16/12, SURVIVAL) sveglia fino a k navi nemiche addormentate: entrano nella laguna al loro posto sulla rotta, a scafo pieno.
 // Ritorna quante ne ha svegliate
-export function svegliaNavi(s, k) {
+export function svegliaNavi(s, k, tipo = -1) {
   let fatte = 0;
   for (const n of s.navi) {
     if (fatte >= k) break;
-    if (!n.dorm) continue;
+    if (!n.dorm || (tipo >= 0 && n.tipo !== tipo)) continue;
     const f = flottiglia(s.terreno, n.flottiglia, !!s.arena);
     n.ritardo = 0; n.dorm = 0; n.vivo = 1; n.affondataAl = -1; n.salute = n.saluteMax; n.scudo = n.scudoMax;
     postoNave(f, n.avanti, n.destra, angoloRotta(f, s.passo / 60), n);
@@ -217,3 +217,15 @@ export function muoviNavi(s) {
 
 export const quotaNave = 0;
 export { USA };
+
+// (SURVIVAL, regole 90) la «corazzata» del boss: un incrociatore nemico della squadra della laguna (dormiente, se no uno già in acqua) con salute e scudo
+// moltiplicati; ha le sue armi pesanti e conta come boss (musica, punti). Ritorna l'indice in s.navi, o -1
+export function nominaCorazzata(s, mult) {
+  svegliaNavi(s, 1, NAVE.INCROCIATORE);
+  let i = s.navi.findIndex(n => n.boss && n.vivo);
+  if (i < 0) i = s.navi.findIndex(n => n.tipo === NAVE.INCROCIATORE && n.vivo && !n.dorm && !n.boss && FLOTTIGLIE[n.flottiglia] && FLOTTIGLIE[n.flottiglia].solo === 'surv');
+  if (i < 0) return -1;
+  const n = s.navi[i];
+  n.boss = 1; n.salute *= mult; n.saluteMax *= mult; n.scudo *= mult; n.scudoMax *= mult;
+  return i;
+}

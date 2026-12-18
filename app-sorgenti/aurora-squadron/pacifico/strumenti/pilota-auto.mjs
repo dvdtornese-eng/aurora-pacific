@@ -1,15 +1,16 @@
 // Un pilota automatico da caccia per le prove (non fa parte del gioco): sceglie un bersaglio, lo insegue con anticipo e spara
 // quando è nel mirino. Serve a tarare la SOPRAVVIVENZA (tara-sopravvivenza.mjs): `abilita` dice quanto è bravo.
 //   abilita: { ogni: passi tra una decisione e l'altra, guadagno: quanto forte tira lo stick, errore: rumore sulla mira (rad),
-//             schiva: 1 = usa il pulsante delle manovre quando viene colpito, turbo: 1 = usa il turbo in inseguimento }
+//             schiva: 1 = usa il pulsante delle manovre quando viene colpito, turbo: 1 = usa il turbo in inseguimento,
+//             navi: 1 = va a caccia delle navi (rischioso: i loro cannoni sparano), 0 = le lascia stare }
 // Deterministico: il rumore viene da un contatore, non da Math.random.
 import { assi, TASTO } from '../src/sim/volo.js';
 import { GIAPPONE } from '../src/squadre.js';
 
 export const ABILITA = {
-  principiante: { ogni: 20, guadagno: 0.9, errore: 0.10, cono: 0.09, schiva: 0, turbo: 0, turboD: 250, turboY: 0.7 },
-  discreto:     { ogni: 4, guadagno: 2.5, errore: 0.03, cono: 0.06, schiva: 1, turbo: 1, turboD: 250, turboY: 0.7 },
-  bravo:        { ogni: 2, guadagno: 3, errore: 0.012, cono: 0.045, schiva: 1, turbo: 1, turboD: 150, turboY: 1 },
+  principiante: { ogni: 20, guadagno: 0.9, errore: 0.10, cono: 0.09, schiva: 0, turbo: 0, turboD: 250, turboY: 0.7, navi: 0 },
+  discreto:     { ogni: 4, guadagno: 2.5, errore: 0.03, cono: 0.06, schiva: 1, turbo: 1, turboD: 250, turboY: 0.7, navi: 0 },
+  bravo:        { ogni: 2, guadagno: 3, errore: 0.012, cono: 0.045, schiva: 1, turbo: 1, turboD: 150, turboY: 1, navi: 1 },
 };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -26,7 +27,7 @@ export function creaPilota(ab, segno = 1) {
       classi[a.siluro ? 0 : a.ruolo === 1 ? 1 : 3].push(a);
     }
     for (const z of s.zeri) if (z.vivo && z.stato !== 3 && z.stato !== 4) classi[2].push(z);
-    for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE) classi[4].push(n);
+    if (ab.navi) for (const n of s.navi) if (n.vivo && n.squadra === GIAPPONE) classi[4].push(n);
     for (const c of classi) if (c.length) { let m = c[0], dm = d2(m); for (const o of c) { const d = d2(o); if (d < dm) { dm = d; m = o; } } return m; }
     return null;
   }
@@ -57,6 +58,9 @@ export function creaPilota(ab, segno = 1) {
       // quota: mai sotto i 350 m (45 contro i siluranti) né sopra i 1700
       const piano = t && t.siluro ? 45 : 350;   // i siluranti volano a pelo d'acqua: ci si scende
       if (s.pos[1] < piano && F[1] < 0.3) sy = clamp(sy + 60, -100, 100);
+      // il mare: chi lo vede arrivare (quota fra due secondi sotto i 35 m) tira a fondo; sotto gli 80 m non si picchia
+      if (s.pos[1] + F[1] * s.vel * 2 < 35 || s.pos[1] < 22) sy = 100;
+      else if (s.pos[1] < 80 && sy < 0) sy = 0;
       if (s.pos[1] > 1700 && F[1] > -0.1) sy = clamp(sy - 60, -100, 100);
       let b = TASTO.FACILE | (fuoco ? TASTO.FUOCO : 0) | (turbo ? TASTO.TURBO : 0);
       if (ab.schiva && s.salute < st.salutePrima - 4 && s.passo >= st.manovraDopo) { b |= TASTO.MANOVRA; st.manovraDopo = s.passo + 200; }

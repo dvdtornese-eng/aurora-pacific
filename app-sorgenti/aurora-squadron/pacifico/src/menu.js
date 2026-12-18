@@ -16,15 +16,15 @@
 import { REGOLE, POTENZIAMENTI, AEREI, regoleDi } from './sim/volo.js';
 import { NEMICI } from './sim/nemici.js';
 import { ARENA, AREA } from './sim/mondo.js';
-import { MISSIONI, MISSIONE, CAPITOLI, testoObiettivo, testoStella, arenaMissione, SOPRAVVIVENZA, SURV, punteggioSurv } from './sim/missioni.js';
-import { amica } from './squadre.js';
+import { MISSIONI, MISSIONE, CAPITOLI, testoObiettivo, testoStella, arenaMissione, SOPRAVVIVENZA, SURV, punteggioSurv, MODIFICATORI } from './sim/missioni.js';
+import { amica, GIAPPONE } from './squadre.js';
 import { creaNavigazione } from './navigazione.js';
 import { SCHEDA } from './aerei/index.js';
 import {
   GRADI, ASSO, gradoDi, leggi, contaVolo, VOLO_MINIMO, CATALOGO, AEREO, statoAereo, aereoScelto, scegliAereo, rottaGiap, scegliRotta,
   stelleDi, stelleTotali, STELLE_MAX, missioniDi, stelleCapitolo, capitoloAperto, missioneAperta, prossimaMissione,
   missioneDopo, TROFEI, trofeo, cambiaProfilo, esporta, daFile, sostituisci, FILE_MAX, ROMANI, SBLOCCA_TUTTO,
-  vistaDaGiocatore, impostaVistaGiocatore, daOspite, inProva, TOP_MAX,
+  vistaDaGiocatore, impostaVistaGiocatore, daOspite, inProva, TOP_MAX, giornoSfida, modDelGiorno,
   MEDAGLIE, MEDAGLIA, paginaDiario, motivazione, sfideDi, sbloccato, LIVREE, missioniFatte, anteprimaSquadra,
 } from './carriera.js';
 import { nomeCompleto as nomeCompagno } from './squadriglia.js';
@@ -847,9 +847,20 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
     $('scuola-dopo').addEventListener('click', chiudi);
   };
   // (16/12) la SOPRAVVIVENZA: ondate senza fine; qui il record e la classifica locale (le dieci migliori, nel libretto anche)
+  const nomeAereo = id => (AEREO[id] && AEREO[id].breve) || (id ? id.toUpperCase() : '—');
   const classificaSurv = (S, evidenzia = -1) => S.top.length
-    ? `<ol class="surv-top">${S.top.map((x, i) => `<li class="${i === evidenzia ? 'nuova' : ''}"><b>${i + 1}</b><span>${mille(x.p)}</span><small>${x.o} wave${x.o === 1 ? '' : 's'} · ${esc(x.d)}</small></li>`).join('')}</ol>`
+    ? `<ol class="surv-top">${S.top.map((x, i) => `<li class="${i === evidenzia ? 'nuova' : ''}"><b>${i + 1}</b><span>${mille(x.p)}</span><cite>${esc(x.n || 'PILOT')} · ${esc(nomeAereo(x.a))}</cite><small>wave ${x.o}${x.g ? ' · DAILY' : ''}${x.m ? ` · ${esc(MODIFICATORI[x.m].nome)}` : ''} · ${esc(x.d)}</small></li>`).join('')}</ol>`
     : '<p class="nota">No scores yet. Fly your first survival.</p>';
+  // (16/12) il testo da condividere: punteggio, ondata, aereo e, se era la sfida del giorno, la data
+  const testoSurv = sv => `Aurora Squadron: Pacific 1942 · SURVIVAL${sv.sfida ? ` · DAILY ${sv.sfida}` : ''}${sv.mod ? ` · ${MODIFICATORI[sv.mod].nome}` : ''}: ${mille(sv.punti)} points, ${sv.onda} wave${sv.onda === 1 ? '' : 's'} cleared, ${nomeAereo(sv.aereo)} (${sv.nome})`;
+  async function condividiSurv(sv, esito) {
+    const testo = testoSurv(sv);
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Aurora Squadron: Pacific 1942', text: testo }); esito.textContent = 'Shared.'; return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(testo); esito.textContent = 'Score copied: paste it anywhere.'; }
+    catch { esito.textContent = testo; }
+  }
   riempi.sopravvivenza = () => {
     const S = leggi().sopravvivenza;
     $('sopravvivenza-foglio').innerHTML = `<div class="scuola surv">
@@ -859,13 +870,21 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <div><dt>BEST WAVE</dt><dd>${S.onda}</dd></div>
         <div><dt>RUNS</dt><dd>${S.partite}</dd></div>
       </dl>
+      <p class="scuola-testo"><b>DAILY CHALLENGE ${giornoSfida()}</b>: the same world for every pilot today, with the ${MODIFICATORI[modDelGiorno(giornoSfida())].nome} modifier (score ×${MODIFICATORI[modDelGiorno(giornoSfida())].molt}). ${S.giorno.d === giornoSfida() ? `Your best today: ${mille(S.giorno.p)} points, wave ${S.giorno.o} (${S.giorno.partite} run${S.giorno.partite === 1 ? '' : 's'}).` : 'You have not flown it yet today.'}</p>
+      <label class="surv-teatro opzioni"><span>MODIFIER</span> <select id="surv-mod"><option value="">None</option>${Object.entries(MODIFICATORI).map(([k, m]) => `<option value="${k}">${m.nome} · score ×${m.molt}</option>`).join('')}</select></label>
+      <label class="surv-teatro opzioni"><span>${tx('Theatre')}</span> <select id="surv-teatro">${[['-1', 'All, in turn'], ['0', 'Midway'], ['1', 'Jungle volcano'], ['2', 'Coral atoll']].map(([v, n]) => `<option value="${v}">${tx(n)}</option>`).join('')}</select></label>
       <h3>TOP ${TOP_MAX}</h3>
       ${classificaSurv(S)}
       <div class="scelte"><button type="button" class="m-btn" data-ico="riprendi" id="surv-dopo">CLOSE</button>
+        <button type="button" class="m-btn" data-ico="elica" id="surv-giorno" data-base${pronto() ? '' : ' disabled'}>DAILY CHALLENGE</button>
         <button type="button" class="m-btn primario" data-ico="elica" id="surv-via" data-base${pronto() ? '' : ' disabled'}>START</button></div>
     </div>`;
+    // (regole 91) il teatro si sceglie anche da qui: è la stessa opzione di OPTIONS → Video (main.js)
+    const tSel = $('surv-teatro'), tOpz = $('o-teatro');
+    if (tSel && tOpz) { tSel.value = tOpz.value; tSel.addEventListener('change', () => { tOpz.value = tSel.value; tOpz.dispatchEvent(new Event('change')); }); }
     $('surv-dopo').addEventListener('click', chiudi);
-    $('surv-via').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id); });
+    $('surv-via').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id, false, $('surv-mod').value); });
+    $('surv-giorno').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id, true); });
   };
   riempi.accedi = () => { $('accedi-foglio').innerHTML = invito('campagna'); collegaInvito($('accedi-foglio')); };
   // lo stato dell'account (sincro.js, a ogni cambio): il pulsante CAMPAIGN col segno SIGN IN se la campagna è chiusa,
@@ -1375,13 +1394,17 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
       ['ENEMIES DOWN', String(f.abbattuti)],
       ['ACCURACY', f.spari ? `${Math.round(f.centrati / f.spari * 100)}%` : '—'],
       ['FLIGHT TIME', tempoMissione(f.passi)],
+      ['SHIPS SUNK', String(s.navi.filter(n => !n.vivo && !n.dorm && n.squadra === GIAPPONE).length)],
+      ['DECK LANDINGS', String(s.mis.appontaggi | 0)],
+      ['LIVES USED', `${Math.min(SURV.vite, (s.abbattutoVolte | 0) + (s.schianti | 0))} / ${SURV.vite}`],
+      ['BOMBS DROPPED', String(s.bombe | 0)],
     ].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');
     const righe = (r?.righe || []).map(([t, p]) => `<div><dt>${t}</dt><dd>+${mille(p)}</dd></div>`).join('');
     const trofei = (r?.trofei || []).map(id => trofeo(id)).filter(Boolean)
       .map(t => `<li class="preso"><span class="coppa" aria-hidden="true"></span><b>${t.nome}</b><small>${t.testo}</small></li>`).join('');
     const grado = r && r.grado >= 0 ? `<li><span>Promoted to <b>${GRADI[r.grado].nome}</b>.</span></li>` : '';
     $('debriefing-foglio').innerHTML = `
-      <div class="d-testa ok"><b>SURVIVAL OVER</b><small>${mille(punti)} POINTS${sv?.record ? ' · NEW RECORD' : sv?.posto ? ` · No. ${sv.posto} IN THE TOP ${TOP_MAX}` : ''}</small></div>
+      <div class="d-testa ok"><b>SURVIVAL OVER</b><small>${mille(punti)} POINTS${sv?.record ? ' · NEW RECORD' : sv?.posto ? ` · No. ${sv.posto} IN THE TOP ${TOP_MAX}` : ''}</small>${sv?.mod ? `<small>MODIFIER ${esc(MODIFICATORI[sv.mod].nome)} · score ×${MODIFICATORI[sv.mod].molt}</small>` : ''}${sv?.sfida ? `<small>DAILY CHALLENGE ${esc(sv.sfida)} · best today ${mille(sv.giorno)}${sv.giornoMeglio ? ' · NEW BEST' : ''}</small>` : ''}</div>
       <dl class="d-numeri">${numeri}</dl>
       <h3 class="d-h">TOP ${TOP_MAX}</h3>
       ${classificaSurv(S, sv?.posto ? sv.posto - 1 : -1)}
@@ -1394,8 +1417,11 @@ export function creaMenu({ modo = () => 'menu', soloDogfight = false, start = ()
         <button type="button" class="m-btn" data-ico="rivedi" id="d-replay">WATCH REPLAY</button>
         <button type="button" class="m-btn" data-ico="rivedi" id="d-momenti">BEST MOMENTS</button>
         <button type="button" class="m-btn" data-ico="briefing" id="d-clip">SAVE CLIP</button>
-      </div>`;
-    $('d-ancora').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id); });
+        ${sv ? '<button type="button" class="m-btn primario" data-ico="briefing" id="d-condividi">SHARE SCORE</button>' : ''}
+      </div>
+      <p class="nota" id="d-condividi-esito" role="status"></p>`;
+    $('d-ancora').addEventListener('click', () => { if (pronto()) vola(SOPRAVVIVENZA.id, !!sv?.sfida, sv?.sfida ? '' : (sv?.mod || '')); });
+    if (sv) $('d-condividi').addEventListener('click', () => condividiSurv(sv, $('d-condividi-esito')));
     componi($('debriefing-foglio'), r?.totale || 0, false);
     return { titolo: 'DEBRIEFING · SURVIVAL' };
   }

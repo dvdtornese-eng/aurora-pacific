@@ -1356,7 +1356,7 @@ body.filmato #schermo,body.filmato #hud,body.filmato #pulsanti,body.filmato #sti
 @media (prefers-reduced-motion:reduce){.fl-mappa,#filmato .ep-banda{transition-duration:.01s}.fm-onda{animation:none}}
 /* (16/12) la classifica locale della SOPRAVVIVENZA (menu.js: foglio SURVIVAL, libretto, debriefing) */
 .surv-top{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:4px}
-.surv-top li{display:grid;grid-template-columns:2em 1fr auto;align-items:baseline;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(255,255,255,.04)}
+.surv-top li{display:grid;grid-template-columns:2em auto 1fr auto;align-items:baseline;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(255,255,255,.04)}
 .surv-top li b{opacity:.65;font-variant-numeric:tabular-nums}
 .surv-top li span{font-weight:700;font-variant-numeric:tabular-nums}
 .surv-top li small{opacity:.7}
@@ -1510,3 +1510,15 @@ body.cinegiornale #ruota,body.cinegiornale #hud,body.cinegiornale #pulsanti,body
 #cg-voce{position:absolute;left:50%;bottom:max(46px,calc(8vh + 10px));transform:translateX(-50%);margin:0;max-width:min(88vw,760px);padding:8px 16px;font:italic 600 clamp(13px,2.6vw,20px) Georgia,serif;color:#fff;text-align:center;background:rgba(0,0,0,.55);border-top:1px solid #aaa;border-bottom:1px solid #aaa;pointer-events:none}
 #cg-voce[hidden]{display:none}
 #cinegiornale .fl-salta{position:absolute;top:auto;right:14px;bottom:max(12px,env(safe-area-inset-bottom))}
+.surv-top li cite{font-style:normal;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.surv-top li{grid-template-columns:2em auto 1fr;}.surv-top li small{grid-column:2 / -1}}
+
+/* (SURVIVAL, regole 89) i pulsanti delle armi durante la scelta del potenziamento: in evidenza */
+.tasto.arma.scelta{border-color:#ffd24a;color:#ffd24a;animation:lampeggia 1s steps(2) infinite}
+@keyframes lampeggia{50%{opacity:.55}}
+
+.surv-teatro{display:flex;gap:10px;align-items:center;margin:8px 0;font:600 12px var(--testo);letter-spacing:.08em}
+
+/* (SURVIVAL, regole 91) l'etichetta sopra la corazzata del boss o il ricognitore */
+#marca-obiettivo{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font:700 12px/1 var(--testo);letter-spacing:.12em;color:#ffd24a;background:rgba(10,18,22,.6);border:1px solid #ffd24a;border-radius:3px;padding:4px 8px;white-space:nowrap;z-index:5}
+#marca-obiettivo::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-4px;border:4px solid transparent;border-top-color:#ffd24a;border-bottom:0}
