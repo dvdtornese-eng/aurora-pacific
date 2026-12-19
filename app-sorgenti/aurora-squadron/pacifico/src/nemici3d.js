@@ -8,6 +8,7 @@
 // usa la copia leggera di ogni modello (`lod`, vedi strumenti/aggiungi-lod.mjs): dall'1/12 le sagome in codice non si
 // vedono più quando i file sono arrivati. Muso verso −z, come il Wildcat.
 
+import { ondaScafo, ONDA } from './grafica/onda.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STATO } from './sim/nemici.js';
@@ -171,7 +172,7 @@ function geometriaJeep() {
 // Il mare si disegna per primo e non usa la profondità (vedi grafica/mare.js): tutto quello che sta sotto quota zero gli
 // finisce sopra. Per questo le navi affondate si vedevano ancora intere, come se l'acqua fosse trasparente (Davide 26/11).
 // Le navi si tagliano a quota zero, come i rilievi: si vede solo la parte fuori dall'acqua, e affondando spariscono davvero.
-const PELO_ACQUA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const PELO_ACQUA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);   // (16/12) il taglio scende con le onde: 0,5 m a mare calmo, fino a 2,4 m col temporale (l'acqua vera copre il resto dello scafo)
 // (27/11) la copia tagliata si fa una volta per materiale e si riusa: prima ogni volo nuovo ne faceva 5–11 e non le
 // buttava mai. Non si buttano nemmeno ora, di proposito: sono al massimo otto (una per modello di nave e una per le
 // scatole) e buttarle a ogni volo libererebbe anche il loro programma, da ricompilare al fotogramma dopo (uno scatto)
@@ -1068,6 +1069,7 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
   // vista: { camera, pos (della camera), perPixel, p e F dell'aereo, sole } costruita da scena.disegna a ogni
   // fotogramma (serve ai segni sopra i bersagli, ai traccianti e al ritaglio delle copie)
   function aggiorna(s, a, dt, tempo, vista) {
+    PELO_ACQUA.constant = 0.5 + 1.9 * ONDA.tempesta;
     // prima di scrivere: le copie tornano intere come le ha lasciate il fotogramma prima (vedi grafica/ritaglio.js)
     ritaglio.rimetti();
     if (rifareTerra) { rifareTerra = false; costruisciTerra(ultima); }
@@ -1292,11 +1294,14 @@ export function creaNemici3d(scena, partita, eff, q, lume = 1, riflessi = null, 
       // (2/12) la nave galleggia: sale e scende di qualche decina di centimetri, rolla e beccheggia piano, ognuna col suo
       // ritmo; le piccole si muovono di più. Solo grafica (la simulazione non lo sa); affondando il moto si spegne
       const onda = (n.vivo ? 1 : Math.max(0, 1 - giu / 10)) * Math.min(1, 115 / T.lungo), fase = k * 2.399;
-      d.position.set(x, yg + 0.3 * onda * Math.sin(tempo * 0.88 + fase), z); d.scale.setScalar(1);
+      // (16/12) sale e scende con l'onda vera del mare; (18/12) lungo tutto lo scafo (la retta dei minimi quadrati su 5 punti dello scafo) e con il beccheggio
+      // della pendenza, che affondando si spegne in 10 s con l'acqua
+      const kOnda = n.vivo ? 1 : Math.max(0, 1 - giu / 10), ow = ondaScafo(x, z, n.fx, n.fz, T.lungo);
+      d.position.set(x, yg + 0.3 * onda * Math.sin(tempo * 0.88 + fase) + ow.h * kOnda, z); d.scale.setScalar(1);
       // il punto guardato sta alla STESSA quota della nave: se no, mentre scende, lo scafo si alzerebbe di prua
       d.lookAt(v.set(x - n.fx, d.position.y, z - n.fz));   // lookAt punta +z: guardando dietro, la prua (−z) va avanti
       d.rotateZ(0.011 * onda * Math.sin(tempo * 0.74 + fase * 1.7));   // rollio (circa 8 s), poco più di mezzo grado
-      d.rotateX(0.004 * onda * Math.sin(tempo * 1.0 + fase * 0.6));    // beccheggio
+      d.rotateX(0.004 * onda * Math.sin(tempo * 1.0 + fase * 0.6) + ow.bec * kOnda);    // beccheggio, più quello dell'onda
       // (16/12) sbandamento: si piega sul fianco sempre più in fretta e una delle due estremità si alza (prua o poppa,
       // a seconda della nave) mentre scende
       if (!n.vivo) { const [rol, bec] = inclina(k, giu, puntoColpi(n)); d.rotateZ(rol); d.rotateX(bec); }

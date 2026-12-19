@@ -10,6 +10,8 @@
 //   dogfight  il primo fotogramma del Dogfight dopo FLY (la simulazione resta ferma: col mouse il volo aspetta il clic)
 //   eastern   passaggio basso, 120 m, sopra Eastern Island verso ovest: la vista con più oggetti del gioco
 //   flotta    attacco in picchiata alle due portaerei giapponesi da 1,5 km, 500 m di quota (volo libero)
+//   nave      a 520 m dalle due portaerei giapponesi, 140 m di quota: lo scafo che sale e scende con le onde (con --meteo=temporale la tempesta)
+//   posa      una posa a piacere: --posa=x,z,y,verso_x,verso_z,giu (con --meteo=sereno|nuvoloso|pioggia|temporale e --foto per vederla)
 //   temporale al largo nel temporale (meteo temporale), 300 m, verso ovest: nuvole nere, tende di pioggia e navi lontane (16/12)
 //   trailer   tutto il trailer in prova (?intro=prova, tempo finto a passi di 1/12 s): il picco di ogni inquadratura
 //             (la «picchiata» è la scena del piano; il picco vero può stare altrove)
@@ -51,7 +53,7 @@ const FORMATI = {
   traverso: { w: 844, h: 390, q: 'media' },
   pc: { w: 1280, h: 720, q: 'alta' },
 };
-const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer', 'temporale'];
+const SCENE = ['dogfight', 'eastern', 'flotta', 'trailer', 'temporale', 'posa', 'nave'];
 const formati = (opz.formati ? String(opz.formati).split(',') : Object.keys(FORMATI)).filter(f => FORMATI[f]);
 const scene = (opz.scene ? String(opz.scene).split(',') : SCENE).filter(s => SCENE.includes(s));
 const [TRAILER_DA, TRAILER_A] = String(opz.trailer || '0-36.2').split('-').map(Number);
@@ -211,10 +213,13 @@ async function metti(page, p) {
   }, p);
 }
 const POSE = {
+  // --posa=x,z,y,verso_x,verso_z,giu: una posa a piacere (16/12), per guardare o contare dove si vuole
+  posa: (() => { const [x, z, y, vx, vz, giu] = String(opz.posa || '700,250,300,-1100,-100,-10').split(',').map(Number); return { x, z, y, verso: [vx, vz], giu }; })(),
   // (16/12) al largo nel temporale (meteo temporale), 300 m, verso ovest: nuvole nere, tende di pioggia e navi lontane; la posa è quella di --posa se c'è
   temporale: (() => { const [x, z, y, vx, vz, giu] = String(opz.posa || '-1500,-6000,300,-1000,0,-8').split(',').map(Number); return { x, z, y, verso: [vx, vz], giu }; })(),
   eastern: { x: 1500, z: 300, y: 120, verso: [-1100, -100], giu: -3 },
   flotta: { flotta: true, da: 1500, y: 500, verso: [0, 0], giu: -18 },
+  nave: { flotta: true, da: 520, y: 140, verso: [0, 0], giu: -4 },
 };
 
 async function volo(formato, modalita, nomi) {
@@ -289,7 +294,7 @@ for (const f of formati) {
   const r = risultati.formati[f] = { schermo: `${FORMATI[f].w}x${FORMATI[f].h}`, q: FORMATI[f].q, scene: {} };
   passo(`${f} (${r.schermo}, ${r.q})`);
   if (scene.includes('dogfight')) Object.assign(r.scene, await volo(f, 'dogfight', ['dogfight']));
-  const libere = scene.filter(s => s === 'eastern' || s === 'flotta');
+  const libere = scene.filter(s => ['eastern', 'flotta', 'posa', 'nave'].includes(s));
   if (libere.length) Object.assign(r.scene, await volo(f, 'esplora', libere));
   if (scene.includes('temporale')) { const prima = meteoOra; meteoOra = 'temporale'; Object.assign(r.scene, await volo(f, 'esplora', ['temporale'])); meteoOra = prima; }
   if (scene.includes('trailer')) r.scene.trailer = await trailer(f);

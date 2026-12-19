@@ -1315,8 +1315,8 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       }
     }
 
-    // il mare segue la camera (a scatti di 1 km, così le onde non scivolano), il sole e la sua ombra l'aereo
-    mare.position.set(Math.round(camera.position.x / 1000) * 1000, 0, Math.round(camera.position.z / 1000) * 1000);
+    // il mare segue la camera (a scatti di 40 m, quanto la maglia fitta delle onde vere), il sole e la sua ombra l'aereo
+    mare.position.set(Math.round(camera.position.x / 40) * 40, 0, Math.round(camera.position.z / 40) * 40);
     // il cielo all'istante della partita (i passi, non il tempo vero: il replay rivede lo stesso cielo)
     // la velocità della camera (per la pioggia e le gocce sul vetro): quella dell'aereo, lungo la direzione del volo;
     // zero quando la camera sta ferma (aereo giù, passaggio)
