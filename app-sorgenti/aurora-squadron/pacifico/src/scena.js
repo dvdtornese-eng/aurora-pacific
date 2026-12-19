@@ -53,6 +53,7 @@ import { creaSegniGuerra } from './grafica/segni-guerra.js';
 import { creaRilievi, cima } from './grafica/rilievi.js';
 import { RILIEVI } from './sim/rilievi.js';
 import { creaMeteo } from './grafica/meteo.js';
+import { OMBRA } from './grafica/ombra-nuvole.js';
 import { creaFari } from './grafica/fari.js';
 import { creaSchermo, splendore, SCHERMO } from './grafica/schermo.js';
 import { creaSegni } from './scuola-segni.js';
@@ -181,7 +182,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 26000);
 
   // luci: sole del mattino e luce diffusa del cielo
-  const BAGLIORE = new THREE.Color('#ff9a45');
+  const BAGLIORE = new THREE.Color('#ff9a45'), LATTE = new THREE.Color('#b9c1c9'), LATTE_DENS = 0.0022, LATTE_MESCOLA = 0.55;   // (17/12) la nebbia dentro le nuvole: il 16/12 erano 0.004 e 0.8 e a 1200 m, a livello delle cime, tutto il mondo diventava bianco
   const luceCielo = new THREE.HemisphereLight('#dcecf7', '#8a8a6a', 1.25);
   scena.add(luceCielo);
   const sole = new THREE.DirectionalLight(COL.sole, 2.6);
@@ -407,7 +408,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
     nuvoleVere = creaNuvoleVere(forme, { comuni, soleDir: SOLE, centro: AREA, q });
     nuvoleVere.risparmia(risparmio);
     scena.add(nuvoleVere.gruppo);
-    mare.userData.ombre(nuvoleVere.ombreSulMare());
+    { const om = nuvoleVere.ombreSulMare(); mare.userData.ombre(om); OMBRA.ombraNuv.value = om.texture; OMBRA.riqOmbra.value.set(om.x, om.z, om.lato); }   // (16/12) la stessa mappa per il suolo (ombra-nuvole.js)
     for (const n of nuvole) {
       scena.remove(n);
       n.geometry.dispose(); n.material.uniforms.mappa.value.dispose(); n.material.dispose();
@@ -750,7 +751,7 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
   const passa = { punto: new THREE.Vector3(), pronto: false, fov: 40 };
   const tmp = { F: new THREE.Vector3(), U: new THREE.Vector3(), q: new THREE.Quaternion(), q0: new THREE.Quaternion(), p: new THREE.Vector3(), m: new THREE.Matrix4(), v: new THREE.Vector3(), w: new THREE.Vector3(), mira: new THREE.Vector3(), U2: new THREE.Vector3(), qv: new THREE.Quaternion(), qvP: new THREE.Quaternion() };
   // per le prove con ?debug: gli attacchi della camera e il meteo (si mandano avanti le gocce sul vetro)
-  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { fissaLampo: on => { lampoFisso = !!on; }, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
+  if (location.search.includes('debug')) { window.__attacchi = aereo.attacchi; window.__meteo = meteo; window.__scena = { ombra: OMBRA, fissaLampo: on => { lampoFisso = !!on; }, nave: () => ({ x: PORTAEREI.x, z: PORTAEREI.z, psi: PORTAEREI.psi, q: PORTAEREI.quota }), lampi: l => lampi(l), fori: foriMiei.mesh, sottobosco: () => sottobosco, scena, camera, renderer, rilievi, nemici, aereo: aereo.gruppo, colpi, scoppio: (f, t) => scossaScoppio(f, t, 0, 0), effetti, schermo: () => schermo, nuvole: () => nuvoleVere, cambiaAereo: id => cambiaAereo(id),
     // (10/12) per le foto dei rottami: la cinepresa ferma, i rottami, gli edifici (x, y, z, r, h)
     cinepresa: c => cinepresa(c), inCinepresa: () => cine.attiva, traffico: () => traffico, rottami, edifici: () => edifici && edifici.userData.edifici, fx,
     // (15/12) per le foto degli alberi (strumenti/foto-alberi.mjs): il gruppo delle piante in uso
@@ -1516,6 +1517,12 @@ export function creaScena(canvas, partita, livello, aereoIniziale = 'p51') {
       nebbiaNube += (Math.min(0.85, dentro * 1.6) - nebbiaNube) * (1 - Math.exp(-dt * 6));
       const o = nebbiaNube < 0.01 ? '0' : nebbiaNube.toFixed(2);
       if (o !== ultimaNube) { nube.style.opacity = o; ultimaNube = o; }
+      // (16/12) dentro la nuvola anche il mondo si fa latte: la nebbia si infittisce e vira al bianco-grigio (il meteo la
+      // riscrive a ogni fotogramma, quindi si somma qui e non si accumula). Il mare e le isole sotto spariscono nel bianco
+      if (nebbiaNube > 0.02) {
+        scena.fog.density = comuni.nebbiaDens.value = scena.fog.density + nebbiaNube * LATTE_DENS;
+        scena.fog.color.lerp(LATTE, nebbiaNube * LATTE_MESCOLA); foschia.lerp(LATTE, nebbiaNube * LATTE_MESCOLA);
+      }
     }
 
     // in risparmio l'ombra si ridisegna a fotogrammi alterni (ogni tre al livello più basso)

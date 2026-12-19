@@ -23,6 +23,8 @@ import { rng } from '../sim/numeri.js';
 import { programma, cielo, buio, liscio, direzioneSoleVett } from '../sim/sole.js';
 import { CIELO_MODELLI } from './flotta.js';
 import { creaVetro, RMAX } from './vetro.js';
+import { creaLuceAria } from './luce-aria.js';
+import { OMBRA } from './ombra-nuvole.js';
 
 export const LIVELLI = ['sereno', 'nuvoloso', 'pioggia', 'temporale'];
 
@@ -265,6 +267,7 @@ export function creaMeteo(pezzi) {
   const pioggia = creaPioggia(gocceTot);
   const saetta = creaSaetta();
   const tende = creaTende();
+  const luce = creaLuceAria(scena);   // (16/12) nebbia bassa, arcobaleno, raggi di sole (grafica/luce-aria.js)
   scena.add(pioggia, saetta, tende);
   const ancore = (() => { const c = rng(91); return Array.from({ length: TENDE }, () => [c() * GIRO, c() * GIRO, 650 + c() * 450]); })();
   let celle = null, tendeMax = TENDE;   // celle di temporale della simulazione (null = nessuna); tendeMax: meno teli sul telefono in affanno
@@ -284,14 +287,14 @@ export function creaMeteo(pezzi) {
   const bianco = new THREE.Color('#e9eeff'), cieloLuce = new THREE.Color('#dcecf7'), cieloGrigio = new THREE.Color('#aeb6bc');
 
   let prog = programma(1), forzaProva = {};
-  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1;
+  let lampo = 0, prossimoLampo = 8, tuoni = [], tempoUltimo = -1, rifai = -1, lampoX = 0, lampoZ = 0;   // dove è caduto l'ultimo fulmine (le nuvole vicine si accendono dentro)
   let mareSim = 0;   // 0..1, dal mare della simulazione (impostaMare)
   const stato = { ora: 8, livello: 0, pioggia: 0, temporale: 0, buio: 0 };
 
   function reimposta(seme, forza = forzaProva) {
     forzaProva = forza;
     prog = programma(seme, forza);
-    lampo = 0; prossimoLampo = 6 + Math.random() * 6; tuoni = []; tempoUltimo = -1; rifai = -1; celle = null;
+    lampo = 0; prossimoLampo = 6 + Math.random() * 6; tuoni = []; tempoUltimo = -1; rifai = -1; celle = null; luce.reimposta();
     vetro.svuota();
   }
 
@@ -386,7 +389,7 @@ export function creaMeteo(pezzi) {
           const ang = Math.atan2(-e[10], -e[8]) + (Math.random() - 0.5) * (Math.random() < 0.75 ? 2.1 : 6.283);
           d = 1500 + Math.random() * 3500; sx = camera.position.x + Math.cos(ang) * d; sz = camera.position.z + Math.sin(ang) * d;
         }
-        saetta.userData.disegna(sx, sz, camera);
+        saetta.userData.disegna(sx, sz, camera); lampoX = sx; lampoZ = sz;
         if (!secondo) tuoni.push({ quando: t + d / 340, forza: Math.min(1, 1.6 - d / 4000) });
       }
     }
@@ -422,6 +425,7 @@ export function creaMeteo(pezzi) {
     const dens = nebbiaBase * DENS_FOSCHIA * misto(L, 'foschia') * (prog.foschia || 1);
     comuni.nebbiaDens.value = dens; scena.fog.density = dens;
     for (const m of nuvoleMat) {
+      if (m.uniforms.lampi) m.uniforms.lampi.value.set(lampoX, 700, lampoZ, guizzo);   // il bagliore interno delle nuvole vicine al fulmine
       // col sole basso le cime delle nuvole prendono un filo del suo colore
       m.uniforms.chiaro.value.copy(TEMPI[i].chiaro).lerp(TEMPI[i + 1].chiaro, f).lerp(k.sole, 0.18 * passa);
       m.uniforms.ombra.value.copy(TEMPI[i].ombra).lerp(TEMPI[i + 1].ombra, f);
@@ -437,6 +441,8 @@ export function creaMeteo(pezzi) {
     if (mareMat.uniforms.tempesta) mareMat.uniforms.tempesta.value = Math.max(furia, mareSim * 0.85);
     scena.fog.density = comuni.nebbiaDens.value *= 1 + 0.45 * stato.temporale;
     aggiornaTende(t, camera, guizzo);
+    OMBRA.soleOmbra.value.copy(soleDir); OMBRA.forzaOmbra.value = liscio(0.15, 0.7, k.sole.g) * (1 - B);   // ombra dei cumuli sul suolo (come sul mare)
+    luce.aggiorna({ camera, t, dt, ora: c.ora, L, pioggia: stato.pioggia, buio: B, soleDir, soleCol: k.sole, passa, foschiaCol: foschia, foschiaProg: prog.foschia || 1, prova: prog.fx });
 
     // la pioggia
     pioggia.visible = stato.pioggia > 0.01;
@@ -462,6 +468,8 @@ export function creaMeteo(pezzi) {
     if (schermo) {
       const u = schermo.uniformi;
       u.forza.value = gpu && vetro.quante() ? 1 : 0;
+      // (16/12) i rivoli sul tettuccio (solo in cabina: lì non c'è la lente), più forti con la pioggia vera
+      u.rivoli.value.set(gpu && !vista.lente ? liscio(0.25, 0.9, stato.pioggia) : 0, Math.min(1, (vel || 0) / 120), t % 600);
       // lente: spostamento (volte il raggio), bordo, luce, raggio oltre il quale non sposta di più (texel). Sulla lente
       // (fuori) le gocce sono sfocate: rifrangono meno, bordo e luce più tenui, contorno sfumato (morbido)
       const k = vetro.k * RMAX;
@@ -482,6 +490,6 @@ export function creaMeteo(pezzi) {
   const fulmineOra = () => { prossimoLampo = tempoUltimo; };
   // telefono in affanno (vedi scena.risparmia): meno gocce intorno alla camera. Le prime della lista sono quelle che
   // si vedono già con la pioggia leggera, quindi tagliare la coda toglie solo un po' di fitto
-  function risparmia(n) { tendeMax = [8, 5, 5, 3][n]; pioggia.geometry.setDrawRange(0, Math.round(gocceTot * [1, 0.6, 0.6, 0.35][n]) * 2); }
-  return { reimposta, aggiorna, tuono, impostaMare: m => { mareSim = m || 0; }, impostaCelle: c => { celle = c && c.length ? c : null; }, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
+  function risparmia(n) { luce.risparmia(n); tendeMax = [8, 5, 5, 3][n]; pioggia.geometry.setDrawRange(0, Math.round(gocceTot * [1, 0.6, 0.6, 0.35][n]) * 2); }
+  return { luce: luce.stato, reimposta, aggiorna, tuono, impostaMare: m => { mareSim = m || 0; }, impostaCelle: c => { celle = c && c.length ? c : null; }, stato: () => stato, fulmineOra, risparmia, collegaVetro, misura, gocce: () => vetro.quante() };
 }

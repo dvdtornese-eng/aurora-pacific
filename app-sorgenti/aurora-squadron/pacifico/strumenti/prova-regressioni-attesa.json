@@ -11,7 +11,6 @@
   "esplora: nessun carico di bombe o razzi",
   "dogfight: due gregari",
   "blocco 7: gregari e carichi (errore nel controllo)",
-  "blocco 5: nebbia bassa (errore nel controllo)",
   "blocco 15: pilota senza «mimetica a puntini» (errore nel controllo)"
  ],
  "_difetti_trovati_da_guardia": "18/12, collaudo come un giocatore: i controlli 17 (gregari uno dentro l'altro, corretto con la separazione in sim/gregari.js), 18 (scuola, passo WINGMEN ATTACK saltato) e 19 (CLICK TO FLY senza requestPointerLock) sono corretti e fuori da questo elenco. Qui restano solo le novità tolte col ripristino del 18/12."

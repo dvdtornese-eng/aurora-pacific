@@ -15,6 +15,7 @@
 // La riva si taglia dove la quota letta dalla texture passa lo zero: una linea morbida, non a scalini di triangolo.
 // Arriva qualche istante dopo l'avvio; fino ad allora non si vede (la simulazione conosce già i rilievi).
 
+import { applicaOmbra } from './ombra-nuvole.js';
 import * as THREE from 'three';
 import { RILIEVI } from '../sim/rilievi.js';
 import { MAPPE } from './rilievi-mappe.js';
@@ -178,6 +179,7 @@ function materiale(m, tex, nome, cimaQuota, dettaglio, cimaXZ, raggio) {
   const asp = ASPETTO[nome] || {};
   const secco = asp.cenere ? C.cenere : C.erbaSecca.clone().lerp(C.erbaVerde, 0.3);
   mat.onBeforeCompile = s => {
+    applicaOmbra(s, 'vMondo');   // (16/12) l'ombra dei cumuli (ombra-nuvole.js)
     Object.assign(s.uniforms, {
       tQuota: { value: tex.tQuota }, tNorm: { value: tex.tNorm }, dettaglio: { value: dettaglio },
       media: { value: dettaglio.userData.media },
