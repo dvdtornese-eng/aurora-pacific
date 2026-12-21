@@ -13,7 +13,7 @@ const COMPONENTI: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole",
 ## modelli già esistenti del gioco, solo per dare la scala (misure e pescaggio da grafica/flotta.js): `prua` dice dove guarda il file
 const MODELLI: Dictionary[String, Dictionary] = {
 	"f4u": {"via": "res://modelli/f4u.glb", "prua": Vector3.FORWARD},
-	"zero": {"via": "res://modelli/zero.glb", "prua": Vector3.LEFT, "misura": 9.06},
+	"zero": {"via": "res://modelli/zero.glb", "prua": Vector3.LEFT, "misura": 12.0},
 	"fletcher": {"via": "res://modelli/fletcher.glb", "prua": Vector3.LEFT, "misura": 114.7, "pescaggio": 4.0},
 	"portaerei": {"via": "res://modelli/portaerei.glb", "prua": Vector3.LEFT, "misura": 249.0, "pescaggio": 11.2},
 }

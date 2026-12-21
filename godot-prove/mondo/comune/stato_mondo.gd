@@ -47,6 +47,27 @@ var tempo: float = 0.0
 var scorre: bool = true
 
 
+func _ready() -> void:
+	# finché i componenti non mettono le loro mappe: fondale a -60 m ovunque, nessuna scia, nessuna ombra di nuvola
+	mappa(&"fondale_mappa", _tinta(Color(0.0, 1.0, 0.0, 0.0)))
+	mappa(&"scie_mappa", _tinta(Color(0.0, 0.0, 0.0, 0.0)))
+	mappa(&"nuvole_ombra", _tinta(Color(1.0, 1.0, 1.0, 1.0)))
+	aggiorna()
+
+
+## mette una texture in una variabile globale degli shader e la tiene viva (il server ne conserva solo il numero)
+var _mappe: Dictionary[StringName, Texture] = {}
+func mappa(nome: StringName, t: Texture) -> void:
+	_mappe[nome] = t
+	RenderingServer.global_shader_parameter_set(nome, t)
+
+
+func _tinta(c: Color) -> ImageTexture:
+	var i := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	i.fill(c)
+	return ImageTexture.create_from_image(i)
+
+
 func _process(delta: float) -> void:
 	if scorre:
 		tempo += minf(delta, 0.05)
