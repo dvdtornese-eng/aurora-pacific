@@ -1,0 +1,99 @@
+extends Node
+## Lo stato del mondo, una sola fonte: ora, tempo, vento, sole. Tutti i componenti (mare, cielo, nuvole, isole, effetti)
+## lo leggono da qui o dalle variabili globali degli shader, che scrive solo questo script. Niente stato nascosto: stessa
+## ora, stesso livello e stesso tempo danno lo stesso mondo (serve al replay e alle prove con foto).
+
+signal cambiato
+
+## livello del tempo: 0 sereno, 1 nuvoloso, 2 pioggia, 3 temporale (con le sfumature), come nel gioco attuale
+const LIVELLI: Array[StringName] = [&"sereno", &"nuvoloso", &"pioggia", &"temporale"]
+## la luna sta sempre nello stesso punto del cielo: la direzione del «sole» ci va quando fa buio
+const LUNA := Vector3(0.62, 0.62, 0.48)
+## direzione del sole ogni mezz'ora dalle 6 alle 18 (dal gioco attuale, sim/sole.js): +x est, -z nord
+const TAVOLA_SOLE: Array[Vector3] = [
+	Vector3(0.9335, 0.1478, -0.3267),
+	Vector3(0.9323, 0.2085, -0.2956),
+	Vector3(0.9121, 0.3184, -0.2581),
+	Vector3(0.8514, 0.4808, -0.2098),
+	Vector3(0.7568, 0.6349, -0.1556),
+	Vector3(0.6338, 0.7670, -0.1003),
+	Vector3(0.4975, 0.8661, -0.0497),
+	Vector3(0.3662, 0.9305, -0.0089),
+	Vector3(0.2533, 0.9672, 0.0210),
+	Vector3(0.1638, 0.9856, 0.0415),
+	Vector3(0.0959, 0.9938, 0.0559),
+	Vector3(0.0438, 0.9967, 0.0679),
+	Vector3(0.0000, 0.9967, 0.0810),
+	Vector3(-0.0438, 0.9967, 0.0679),
+	Vector3(-0.0959, 0.9938, 0.0559),
+	Vector3(-0.1638, 0.9856, 0.0415),
+	Vector3(-0.2533, 0.9672, 0.0210),
+	Vector3(-0.3662, 0.9305, -0.0089),
+	Vector3(-0.4975, 0.8661, -0.0497),
+	Vector3(-0.6338, 0.7670, -0.1003),
+	Vector3(-0.7568, 0.6349, -0.1556),
+	Vector3(-0.8514, 0.4808, -0.2098),
+	Vector3(-0.9121, 0.3184, -0.2581),
+	Vector3(-0.9189, 0.2658, -0.2914),
+	Vector3(-0.9337, 0.1480, -0.3262),
+]
+
+var ora: float = 11.0
+var livello: float = 0.0
+var foschia: float = 0.0
+var vento: Vector2 = Vector2(-5.4, 7.2)
+## secondi di mondo: lo fa avanzare la scena (o lo fissa la prova con le foto)
+var tempo: float = 0.0
+var scorre: bool = true
+
+
+func _process(delta: float) -> void:
+	if scorre:
+		tempo += minf(delta, 0.05)
+	RenderingServer.global_shader_parameter_set(&"tempo_mondo", tempo)
+
+
+## 0 di giorno, 1 di notte
+func buio() -> float:
+	return smoothstep(18.0, 19.5, ora) if ora >= 12.0 else 1.0 - smoothstep(4.75, 6.0, ora)
+
+
+## 0 mare calmo, 1 temporale
+func tempesta() -> float:
+	return smoothstep(1.0, 3.0, livello)
+
+
+## quanta parte del cielo è coperta dalle nuvole (0..1)
+func copertura() -> float:
+	return clampf(0.30 + 0.25 * minf(livello, 1.0) + 0.20 * maxf(livello - 1.0, 0.0), 0.0, 1.0)
+
+
+## direzione VERSO il sole (di notte verso la luna), vettore unitario
+func direzione_sole() -> Vector3:
+	var f: float = (clampf(ora, 6.0, 18.0) - 6.0) * 2.0
+	var i: int = mini(TAVOLA_SOLE.size() - 2, int(f))
+	var d: Vector3 = TAVOLA_SOLE[i].lerp(TAVOLA_SOLE[i + 1], f - float(i)).normalized()
+	var b: float = buio()
+	if b > 0.0:
+		d = d.lerp(LUNA.normalized(), smoothstep(0.0, 1.0, b)).normalized()
+	return d
+
+
+func imposta(nuova_ora: float, nuovo_livello: float, nuova_foschia: float = 0.0) -> void:
+	ora = nuova_ora
+	livello = nuovo_livello
+	foschia = nuova_foschia
+	aggiorna()
+
+
+## scrive le variabili globali degli shader e avvisa chi deve rifare i conti. `sole_colore` lo scrive il cielo (Cielo),
+## perché dipende dall'atmosfera attraversata.
+func aggiorna() -> void:
+	RenderingServer.global_shader_parameter_set(&"sole_dir", direzione_sole())
+	RenderingServer.global_shader_parameter_set(&"ora_giorno", ora)
+	RenderingServer.global_shader_parameter_set(&"buio", buio())
+	RenderingServer.global_shader_parameter_set(&"tempesta", tempesta())
+	RenderingServer.global_shader_parameter_set(&"copertura", copertura())
+	RenderingServer.global_shader_parameter_set(&"vento", vento)
+	RenderingServer.global_shader_parameter_set(&"nebbia_densita", 1.0 + 0.45 * livello + 3.0 * foschia)
+	cambiato.emit()
