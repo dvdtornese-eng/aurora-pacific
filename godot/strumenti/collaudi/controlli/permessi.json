@@ -1,5 +1,22 @@
 {
   "_come_si_usa": "Eccezioni alla regola «mai modelli 3D costruiti in codice». Ammessi solo mare, terreno, cielo, effetti, nastri, interfaccia e strumenti di prova. Ogni voce: percorso (res://file, oppure res://cartella/ per tutta la cartella), perche (obbligatorio), progetto (facoltativo: cartella del progetto dalla radice del repository). In «plugin» vanno gli addon usati dai progetti: nome della cartella in addons/ e perche.",
-  "codice3d": [],
+  "codice3d": [
+    {
+      "percorso": "res://oceano/maglia.gd",
+      "perche": "griglia piana del mare: le onde le muove lo shader"
+    },
+    {
+      "percorso": "res://cielo/fulmini.gd",
+      "perche": "nastro luminoso della saetta"
+    },
+    {
+      "percorso": "res://cielo/pioggia.gd",
+      "perche": "teli della pioggia lontana"
+    },
+    {
+      "percorso": "res://nuvole/sagome/sagome.gd",
+      "perche": "foglietti piatti su cui si disegnano gli sbuffi delle nuvole"
+    }
+  ],
   "plugin": []
 }
