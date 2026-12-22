@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // La versione per browser, provata davvero: esporta da una COPIA del progetto (una missione sola, per fare presto), la serve su
 // 127.0.0.1 con la stessa CSP di tornil.it e la apre col Chromium di Playwright: tocca, gira, ricarica, ascolta e fotografa.
-//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,ipad,controller,computer] [--con-thread]
+//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,ipad,controller,computer] [--con-thread]
 // --solo-pacchetto esporta e basta; poi i giri si possono lanciare uno per processo con --usa-pacchetto.
 // Uscita: 0 tutto bene · 1 almeno un difetto · 2 non si è potuto provare. Foto in /tmp/foto-web/, numeri in esito-<giri>.json.
 // Chromium non è Safari: su iPhone vero resta tutto da provare.
@@ -22,7 +22,7 @@ const LAVORO = process.env.WEB_LAVORO || '/tmp/web-prova';
 const FOTO = process.env.WEB_FOTO || '/tmp/foto-web';
 const GODOT = process.env.GODOT_BIN || '/opt/godot/godot';
 const CON_THREAD = process.argv.includes('--con-thread');
-const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,ipad,controller,computer').slice(7).split(',');
+const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,ipad,controller,computer').slice(7).split(',');
 const VIA = '/apps/aurora-pacific-3d/gioco/';       // il percorso vero sul sito
 // quella di tornil.it per le app, più ciò che serve a WebAssembly: niente eval, niente script nella pagina
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
@@ -357,7 +357,10 @@ async function apri(url, formato, nome, viewport = FORMATI[formato].viewport) {
   const registro = fs.createWriteStream(path.join(LAVORO, `console-${nome}.log`));
   p.on('console', m => {
     registro.write(`[${m.type()}] ${m.text()}\n`);
-    if (m.type() === 'error') g.errori.push(m.text());
+    // Godot scrive nella console degli errori anche i suoi avvisi («WARNING: …», e la riga «at: …» che lo segue): restano annotati a parte
+    const avviso = /^WARNING:/.test(m.text()) || (g.era_avviso && /^\s+at: /.test(m.text()));
+    g.era_avviso = avviso;
+    if (m.type() === 'error') (avviso ? g.avvisi : g.errori).push(m.text());
     if (m.type() === 'warning') g.avvisi.push(m.text());
   });
   p.on('pageerror', e => { registro.write('[pageerror] ' + e.stack + '\n'); g.errori.push(String(e)); });
@@ -523,6 +526,13 @@ async function prova_telefono(url) {
   s = await stato(g);
   prova('quello che si scrive arriva al gioco', s.conto?.utente === 'pilota.finto' && s.conto?.lettere_password === 11, JSON.stringify(s.conto));
   prova('la password ha il campo da password', tipo_password === 'password', String(tipo_password));
+  // la tastiera di iPhone copre la pagina senza rimpicciolirla: si vede solo da visualViewport
+  await js(g, () => Object.defineProperty(window, 'visualViewport', { configurable: true, value: { offsetTop: 0, height: innerHeight - 336, scale: 1 } }));
+  await fotogrammi(g, 4);
+  s = await stato(g);
+  prova('con la tastiera aperta il campo resta in vista', s.posti.password[1] < 844 - 336 && s.posti.password[1] > m.alto, `password a ${Math.round(s.posti.password[1])}`);
+  await foto(g, '02-tastiera');
+  await js(g, () => { delete window.visualViewport; });
   await tocca(g, 'entra');
   s = await aspetta(g, 'risposta all’accesso', x => x.conto?.errore);
   prova('la chiamata all’account parte e la risposta si legge', richieste.some(r => r.via === '/api/accesso.php' && r.corpo.includes('pilota.finto')), `«${s.conto.errore}»`);
@@ -542,8 +552,6 @@ async function prova_telefono(url) {
   await ordine(g, { fa: 'tre_d', si: false });
   await ordine(g, { fa: 'impostazione', voce: 'gioco/difficolta', valore: 'difficile' });
   await ordine(g, { fa: 'pilota', nome: 'Prova Web', nominativo: 'FINTO' });
-  // dal ricaricamento in poi si gioca col profilo che su iPhone dovrebbe venire da solo
-  await ordine(g, { fa: 'impostazione', voce: 'grafica/profilo', valore: 'mobile' });
   await aspetta(g, 'scritto', x => x.difficolta === 'difficile' && x.pilota === 'Prova Web');
   // Godot scrive in IndexedDB dopo, a pezzi fra un fotogramma e l'altro: si aspetta che ci siano tutti e due i file
   const scritto = Date.now();
@@ -563,7 +571,15 @@ async function prova_telefono(url) {
   esito.numeri.al_menu_seconda_volta_ms = g.al_menu;
   prova('impostazioni e carriera restano dopo il ricaricamento', s.difficolta === 'difficile' && s.pilota === 'Prova Web', `${s.difficolta}, «${s.pilota}»`);
 
+  return g;
+}
+
+/// iPhone: dal menu al volo con due dita, pausa, telefono girato, e poi il menu in giapponese
+async function prova_volo(url) {
+  const g = await apri(url, 'iphone', 'volo');
+  await ordine(g, { fa: 'tre_d', si: false });
   await volo(g);
+  let s;
 
   // giapponese
   await ordine(g, { fa: 'tre_d', si: false });
@@ -755,13 +771,12 @@ async function prova_controller(url) {
 }
 
 function chiudi_con_errori(g) {
-  // Non contano: il 401, che è la risposta voluta del sito finto, e «manca il modello di …», che è un avviso
-  // del gioco su un aereo non ancora consegnato (uguale sul computer): resta annotato in esito.json.
-  const aerei_mancanti = [...new Set(g.errori.join('\n').match(/manca il modello di «[^»]+»/g) || [])];
+  // Non conta il 401, che è la risposta voluta del sito finto. Gli avvisi («manca il modello di …») restano annotati in esito.json.
+  const aerei_mancanti = [...new Set(g.avvisi.join('\n').match(/manca il modello di «[^»]+»/g) || [])];
   if (aerei_mancanti.length) esito.numeri['modelli_mancanti_' + g.nome] = aerei_mancanti;
-  const veri = [...new Set(g.errori)].filter(e => !/status of 401|manca il modello di|^\s*at: push_warning/.test(e));
+  const veri = [...new Set(g.errori)].filter(e => !/status of 401/.test(e));
   prova(`${g.nome}: nessun errore in console`, veri.length === 0, veri.slice(0, 6).map(e => e.slice(0, 160)).join(' | '));
-  esito.numeri['avvisi_console_' + g.nome] = [...new Set(g.avvisi)].slice(0, 12);
+  esito.numeri['avvisi_console_' + g.nome] = [...new Set(g.avvisi)].filter(a => !/^\s+at: /.test(a)).slice(0, 12);
 }
 
 // ------------------------------------------------------------------ tutto
@@ -788,7 +803,7 @@ async function tutto() {
   });
 
   const url = CON_THREAD ? isolato.url : semplice.url;
-  for (const [nome, giro] of [['iphone', prova_telefono], ['ipad', prova_ipad], ['controller', prova_controller]]) {
+  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller]]) {
     if (!GIRI.includes(nome)) continue;
     dico(nome);
     const g = await giro(url);
