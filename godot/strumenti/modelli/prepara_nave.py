@@ -63,6 +63,11 @@ def raddrizza(m, r):
         v[:, 2] -= v[:, 2].min() + r['misure']['pescaggio']
     if 'carena' in o:                                            # lo scafo sotto il ponte più stretto (o più largo) del resto
         v[:, 0] *= np.interp(v[:, 2], o['carena']['z'], [o['carena']['stringi'], 1.0])
+    if 'bordo' in o:                                             # ciò che sporge oltre «x» (piazzole dei cannoni) più corto; «salta»: y da non toccare a dritta
+        b = o['bordo']
+        oltre = np.maximum(abs(v[:, 0]) - b['x'], 0)
+        oltre[(v[:, 0] > 0) & (v[:, 1] > b['salta'][0]) & (v[:, 1] < b['salta'][1])] = 0
+        v[:, 0] -= np.sign(v[:, 0]) * oltre * (1 - b['stringi'])
     v[:, 0] += o.get('x', 0.0)                                   # il ponte dell'originale non sta per forza nel mezzo
     base = np.zeros((3, 3))
     for riga, nome in enumerate((o['destra'], o['avanti'], o['alto'])):
@@ -105,21 +110,65 @@ def ritaglia(m, scatola):
     return m
 
 
+def svuota(m, scatola):
+    """via ciò che sta nella scatola, tagliato di netto sulle sue pareti e chiuso dove il taglio lascia un orlo intero"""
+    pareti = [(i, q) for i, n in enumerate('xyz') for q in scatola.get(n, ())]
+    basso = np.array([scatola.get(n, (-1e9, 1e9))[0] for n in 'xyz'])
+    alto = np.array([scatola.get(n, (-1e9, 1e9))[1] for n in 'xyz'])
+    p = m.v[m.t]
+    tocca = ((p.max(1) > basso - .01) & (p.min(1) < alto + .01)).all(1)
+    o = m.prendi(tocca).crea('svuota')
+    B.applica(o, 'WELD', merge_threshold=1e-6)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for i, q in pareti:
+        no, co = [0, 0, 0], [0, 0, 0]
+        no[i], co[i] = 1, q
+        bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=1e-5, plane_co=co, plane_no=no)
+
+    def dentro(x):
+        return all(basso[i] - 1e-3 < x[i] < alto[i] + 1e-3 for i in range(3))
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if dentro(f.calc_center_median())], context='FACES')
+    uv = bm.loops.layers.uv.active
+    for n, giro in enumerate([*[[p] for p in pareti], pareti, pareti]):    # una parete per volta, poi gli orli che girano uno spigolo
+        def orli():
+            return [e for e in bm.edges if e.is_boundary and all(dentro(v.co) and any(abs(v.co[i] - q) < 1e-3 for i, q in giro) for v in e.verts)]
+        orlo = orli()
+        if n > len(pareti):                                      # quelli rimasti aperti hanno un vertice doppio: si salda e si riprova
+            bmesh.ops.remove_doubles(bm, verts=list({v for e in orlo for v in e.verts}), dist=.006)
+            orlo = orli()
+        nuove = set(bmesh.ops.holes_fill(bm, edges=orlo, sides=0)['faces'])
+        for f in nuove:
+            k = next((k for k in f.loops if k.link_loop_radial_next.face not in nuove), None)
+            if k and k.vert == k.link_loop_radial_next.vert:     # stesso verso della faccia accanto: il tappo guarda in dentro
+                f.normal_flip()
+            for k in f.loops:                                    # la tinta è quella dell'orlo
+                accanto = [j for j in k.vert.link_loops if j.face not in nuove]
+                k[uv].uv = accanto[0][uv].uv if accanto else (0, 0)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.to_mesh(o.data)
+    bm.free()
+    q = B.leggi(o)
+    bpy.data.objects.remove(o)
+    return m.prendi(~tocca).piu(q)
+
+
 def monta(m, pezzi, z):
     """la stessa isola in un'altra disposizione: ogni voce prende i pezzi dentro le sue scatole («da») e li mette altrove, anche allungati
-    («scala», dal perno), girati prua-poppa («specchia») o ripetuti in fila («volte», ogni «passo» metri). Coordinate di prima di «sposta»"""
+    («scala», dal perno), girati prua-poppa («specchia») o ripetuti in fila («volte», ogni «passo» metri). Coordinate di prima di «sposta»;
+    «perno» e «a» senza terzo numero stanno alla quota del ponte"""
     tutto = None
     for q in pezzi:
         x = None
         for d in q['da']:                                        # una scatola per volta
             k = ritaglia(m, d)                                  # chiuso dove è tagliato: fra due pezzi vicini si vede lamiera, non il cielo
             x = k if x is None else x.piu(k)
-        perno = np.array([*q['perno'], z])
+        perno = np.array([*q['perno'], z][:3])
         s = np.array(q.get('scala', [1, 1, 1]), float)
         if q.get('specchia'):
             s[1] = -s[1]
             x.t, x.uv = x.t[:, ::-1].copy(), x.uv[:, ::-1].copy()
-        v = (x.v - perno) * s + [*q['a'], z]
+        v = (x.v - perno) * s + [*q['a'], z][:3]
         for i in range(q.get('volte', 1)):
             k = B.Maglia(v + [0, i * q.get('passo', 0), 0], x.t, x.uv)
             tutto = k if tutto is None else tutto.piu(k)
@@ -265,6 +314,8 @@ def forma(r, a, lav):
         dove = np.clip([r['ponte']['tratto'][0], *ys[k], r['ponte']['tratto'][1]], ys[0], ys[-1])
         ys, w = dove, np.interp(dove, ys, w)
     B.di(f'ponte a {z:.2f} m, largo {2 * w.max():.1f} m, lungo {ys[-1] - ys[0]:.1f} m')
+    for q in r.get('svuota', []):                                # tagli netti sull'originale ancora chiuso
+        m = svuota(m, q)
     n, _ = m.normali()
     c = m.centri()
     # l'isola: tutto ciò che sta sopra il ponte dentro il suo riquadro; si porta dove stava davvero

@@ -1,0 +1,809 @@
+{
+ "id": "independence",
+ "categoria": "nave",
+ "nome": "Portaerei leggera Independence (CVL-22)",
+ "versione": 1,
+ "dal": "1943-01-14",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Portaerei leggera americana dal 1943, su uno scafo da incrociatore: è la nave da difendere a Tarawa (op7-m1). Va bene per tutte le nove della classe.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "-y",
+  "alto": "z",
+  "stringi": 0.85,
+  "quote": {
+   "chiglia": -0.2165,
+   "galleggiamento": -0.156,
+   "ponte": -0.0247,
+   "sopra": 0.912
+  },
+  "carena": {
+   "z": [
+    1.0,
+    9.5
+   ],
+   "stringi": 0.93
+  }
+ },
+ "misure": {
+  "lunghezza": 189.7,
+  "pescaggio": 7.4,
+  "quota_ponte": 13.55
+ },
+ "isola": {
+  "x": [
+   0.3,
+   8.4
+  ],
+  "y": [
+   -28.8,
+   9.8
+  ],
+  "sposta": [
+   0,
+   0
+  ],
+  "monta": [
+   {
+    "che": "plancia",
+    "da": [
+     {
+      "y": [
+       -6.4,
+       2.9
+      ],
+      "z": [
+       0,
+       22.15
+      ]
+     },
+     {
+      "y": [
+       -4.2,
+       1.2
+      ],
+      "z": [
+       22.15,
+       25
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -1.8
+    ],
+    "scala": [
+     0.62,
+     1.0,
+     0.95
+    ],
+    "a": [
+     13.15,
+     27.6,
+     12.0
+    ]
+   },
+   {
+    "che": "palo dell'albero",
+    "da": [
+     {
+      "x": [
+       3.8,
+       5.9
+      ],
+      "y": [
+       -9.5,
+       -7.9
+      ],
+      "z": [
+       28.2,
+       30.6
+      ]
+     }
+    ],
+    "perno": [
+     4.85,
+     -8.7,
+     28.2
+    ],
+    "scala": [
+     0.8,
+     0.8,
+     4.2
+    ],
+    "a": [
+     13.15,
+     23.6,
+     20.0
+    ]
+   },
+   {
+    "che": "coffa e antenne",
+    "da": [
+     {
+      "y": [
+       -10.6,
+       -6.9
+      ],
+      "z": [
+       30.6,
+       37
+      ]
+     }
+    ],
+    "perno": [
+     4.85,
+     -8.7,
+     30.6
+    ],
+    "scala": [
+     0.8,
+     0.8,
+     1.1
+    ],
+    "a": [
+     13.15,
+     23.6,
+     30.05
+    ]
+   },
+   {
+    "che": "primo fumaiolo: mezzo di poppa",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "a": [
+     13.0,
+     13.6,
+     11.3
+    ]
+   },
+   {
+    "che": "primo fumaiolo: mezzo di prua, la poppa girata",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "specchia": true,
+    "a": [
+     13.0,
+     13.6,
+     11.3
+    ]
+   },
+   {
+    "che": "secondo fumaiolo: mezzo di poppa",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "a": [
+     13.0,
+     7.4,
+     11.3
+    ]
+   },
+   {
+    "che": "secondo fumaiolo: mezzo di prua, la poppa girata",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "specchia": true,
+    "a": [
+     13.0,
+     7.4,
+     11.3
+    ]
+   },
+   {
+    "che": "terzo fumaiolo: mezzo di poppa",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "a": [
+     13.0,
+     -0.8,
+     11.3
+    ]
+   },
+   {
+    "che": "terzo fumaiolo: mezzo di prua, la poppa girata",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "specchia": true,
+    "a": [
+     13.0,
+     -0.8,
+     11.3
+    ]
+   },
+   {
+    "che": "quarto fumaiolo: mezzo di poppa",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "a": [
+     13.0,
+     -6.2,
+     11.3
+    ]
+   },
+   {
+    "che": "quarto fumaiolo: mezzo di prua, la poppa girata",
+    "da": [
+     {
+      "x": [
+       2.6,
+       7.2
+      ],
+      "y": [
+       -17.45,
+       -12.8
+      ],
+      "z": [
+       18.2,
+       26.4
+      ]
+     }
+    ],
+    "perno": [
+     4.75,
+     -12.8,
+     18.2
+    ],
+    "scala": [
+     0.6,
+     0.35,
+     1.0
+    ],
+    "specchia": true,
+    "a": [
+     13.0,
+     -6.2,
+     11.3
+    ]
+   }
+  ],
+  "briciole": 1.0
+ },
+ "ascensori": [
+  {
+   "x": 0,
+   "y": 46,
+   "largo": 12.8,
+   "lungo": 13.4
+  },
+  {
+   "x": 0,
+   "y": -34,
+   "largo": 12.8,
+   "lungo": 13.4
+  }
+ ],
+ "spessori": {
+  "pozzo": 5.3,
+  "piatto": 0.35,
+  "gioco": 0.0
+ },
+ "ponte": {
+  "tratto": [
+   -92,
+   77
+  ],
+  "quota_circa": 13.55,
+  "corsia_x": 0,
+  "cavi_mezza": 8.5,
+  "cavi": [
+   -38,
+   -44,
+   -50,
+   -56,
+   -62,
+   -68,
+   -74,
+   -80
+  ],
+  "righe": [
+   {
+    "x": 0,
+    "mezza": 0.13,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 62,
+    "a": -84
+   },
+   {
+    "x": -8.4,
+    "mezza": 0.1,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 62,
+    "a": -84
+   },
+   {
+    "x": 8.4,
+    "mezza": 0.1,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 62,
+    "a": -84
+   }
+  ],
+  "segno": {
+   "tratti": [
+    [
+     [
+      0.02,
+      0.8
+     ],
+     [
+      0.1,
+      0.97
+     ],
+     [
+      0.3,
+      0.97
+     ],
+     [
+      0.4,
+      0.8
+     ],
+     [
+      0.4,
+      0.62
+     ],
+     [
+      0.02,
+      0.03
+     ],
+     [
+      0.42,
+      0.03
+     ]
+    ],
+    [
+     [
+      0.5800000000000001,
+      0.8
+     ],
+     [
+      0.66,
+      0.97
+     ],
+     [
+      0.8600000000000001,
+      0.97
+     ],
+     [
+      0.9600000000000001,
+      0.8
+     ],
+     [
+      0.9600000000000001,
+      0.62
+     ],
+     [
+      0.5800000000000001,
+      0.03
+     ],
+     [
+      0.98,
+      0.03
+     ]
+    ]
+   ],
+   "x": 0,
+   "y": 69.5,
+   "alto": 8.5,
+   "largo": 10,
+   "spessore": 0.95,
+   "colore": "#A9AEAC"
+  }
+ },
+ "livrea": {
+  "nome": "Measure 14, novembre 1943",
+  "sotto_acqua": "#4A2A25",
+  "fasce": [
+   {
+    "da": -0.7,
+    "colore": "#1D1F21"
+   },
+   {
+    "da": 0.6,
+    "colore": "#56636F"
+   }
+  ],
+  "ponte": "#475460",
+  "legno": "#6F675A",
+  "righe": "#A9AEAC",
+  "dettaglio": 0.5
+ },
+ "punti": {
+  "occhi": [
+   [
+    13.1,
+    30.5,
+    7.5
+   ]
+  ],
+  "fumaiolo": [
+   [
+    13,
+    10.5,
+    6
+   ]
+  ],
+  "albero": [
+   [
+    13.15,
+    23.6,
+    22
+   ]
+  ],
+  "decollo": [
+   [
+    0,
+    10,
+    0
+   ]
+  ],
+  "contatto": [
+   [
+    0,
+    -60,
+    0
+   ]
+  ],
+  "bocche": [
+   [
+    -14.5,
+    59,
+    -1.2
+   ],
+   [
+    -14.5,
+    27.5,
+    -1.2
+   ],
+   [
+    -14.5,
+    10.5,
+    -1.2
+   ],
+   [
+    -14.5,
+    -3.5,
+    -1.2
+   ],
+   [
+    -14.5,
+    -32.5,
+    -1.2
+   ],
+   [
+    -14.5,
+    -54,
+    -1.2
+   ],
+   [
+    -14.5,
+    -73,
+    -1.2
+   ],
+   [
+    14.5,
+    59,
+    -1.2
+   ],
+   [
+    14.5,
+    -32.5,
+    -1.2
+   ],
+   [
+    14.5,
+    -54,
+    -1.2
+   ],
+   [
+    14.5,
+    -73,
+    -1.2
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 62000,
+  "isola": 26000,
+  "lontano": 5800
+ },
+ "lontano_da": 1200,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei americana del 1942 fatta con Meshy sull'account di Davide il 18/12/2026; originale «portaerei-usa-1942.glb» nel ramo claude/meshy-grezzi-1812, 1,16 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure della Independence, plancia piccola fuori bordo, quattro fumaioli ricavati da quello dell'originale, ponte più corto dello scafo rifatto piatto, due ascensori mobili, riduzione. Il piano del ponte, le pareti dei due pozzi e i tre piani sotto plancia e fumaioli sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinta Measure 14 data dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Yorktown. La vera aveva lo scafo di un incrociatore classe Cleveland, più chiuso sui fianchi.",
+  "I quattro fumaioli veri uscivano dal fianco con un gomito; qui salgono diritti dalle piazzole.",
+  "Cannoni generici al posto degli impianti da 40 e 20 mm; manca la gru davanti alla plancia.",
+  "Posizione di plancia, fumaioli, ascensori, cavi e numeri [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://www.navypedia.org/ships/usa/us_cv_independence.htm (189,7 m, larga 21,8 al galleggiamento e 33,3 in tutto, pescaggio 7,39, ponte 169,2 x 22,3 m, due ascensori 12,8 x 13,4) e https://www.oocities.org/ww2cvl/cvlspec.html (ponte a 44,5 piedi sull'acqua, otto cavi, quattro fumaioli a gomito a dritta)",
+  "livrea": "https://www.oocities.org/ww2cvl/cvlcamo.html (Measure 14 nel 1943); tinte esatte [DA VERIFICARE]"
+ },
+ "schiaccia": [
+  {
+   "x": [
+    11.25,
+    14.82
+   ],
+   "y": [
+    22.4,
+    32.6
+   ],
+   "z": [
+    12.5,
+    20
+   ]
+  },
+  {
+   "x": [
+    11.25,
+    14.62
+   ],
+   "y": [
+    5.9,
+    15.2
+   ],
+   "z": [
+    12.5,
+    20
+   ]
+  },
+  {
+   "x": [
+    11.25,
+    14.2
+   ],
+   "y": [
+    -8.0,
+    0.4
+   ],
+   "z": [
+    12.5,
+    20
+   ]
+  }
+ ],
+ "svuota": [
+  {
+   "x": [
+    14.97,
+    25
+   ],
+   "y": [
+    22,
+    33
+   ],
+   "z": [
+    10.9,
+    20
+   ]
+  },
+  {
+   "x": [
+    14.77,
+    25
+   ],
+   "y": [
+    5,
+    16
+   ],
+   "z": [
+    10.9,
+    20
+   ]
+  },
+  {
+   "x": [
+    14.35,
+    25
+   ],
+   "y": [
+    -9,
+    1
+   ],
+   "z": [
+    10.9,
+    20
+   ]
+  },
+  {
+   "y": [
+    77,
+    120
+   ],
+   "z": [
+    10.0,
+    40
+   ]
+  }
+ ]
+}

@@ -32,7 +32,7 @@ static func _maglie(n: Node) -> Array[MeshInstance3D]:
 static func _scatola(n: Node3D) -> AABB:
 	var tutta: AABB = AABB()
 	for m: MeshInstance3D in _maglie(n):
-		var b: AABB = n.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		var b: AABB = n.transform * n.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
 		tutta = b if tutta.size == Vector3.ZERO else tutta.merge(b)
 	return tutta
 
@@ -152,7 +152,7 @@ func prova_ponte_e_ascensori() -> void:
 func prova_texture_e_facce_visibili() -> void:
 	for s: SchedaMezzo in _navi():
 		var n: Node3D = _monta(s)
-		var base: String = s.scena.get_basename()
+		var base: String = "%s/%s" % [s.scena.get_base_dir(), s.id]              # l'idrovolante ammarato usa le immagini dell'aereo
 		var nomi: Dictionary[String, bool] = {}
 		for m: MeshInstance3D in _maglie(n):
 			for i: int in m.mesh.get_surface_count():
@@ -161,6 +161,8 @@ func prova_texture_e_facce_visibili() -> void:
 				for q: String in ["albedo_texture", "normal_texture"]:
 					verifica(mat.get(q) == null, "%s: il .glb si porta dentro un'immagine" % s.id)
 		for nome: String in nomi:
+			if nome == "vetro":                                              # il vetro non ha immagini (vestito.gd)
+				continue
 			var b: String = base + ("" if nome == "vernice" else "_" + nome)
 			for mappa: String in (["colore"] if nome == "lontano" else ["colore", "orm", "normali"]):
 				var t: Texture2D = load("%s_%s.webp" % [b, mappa]) as Texture2D
