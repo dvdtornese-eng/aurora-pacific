@@ -1,0 +1,139 @@
+class_name Pioggia
+extends Node3D
+## Pioggia vicino alla camera (una chiamata, `quante` quadratini in 2D sopra la scena) e tende di pioggia lontane (una chiamata, fino a 8
+## teli). Tutto dipende da `Mondo.tempo`; il solo stato è la caduta in più presa volando veloce (zero a camera ferma).
+
+const LATO := 60.0
+const CADUTA := 34.0            # m/s: più della pioggia vera, si legge meglio
+const SCIA := 0.024             # secondi di «otturatore»
+const TENDE := 8
+const GIRO := 8000.0            # le tende si ripetono ogni 8 km
+
+var camera: Camera3D
+var quante: int = 6000:
+	set(v):
+		quante = v
+		if is_node_ready():
+			_gocce.mesh = _maglia_gocce(v)
+var tende_max: int = TENDE
+
+var _gocce := MeshInstance2D.new()
+var _strato := CanvasLayer.new()
+var _tende: MeshInstance3D
+var _mat: ShaderMaterial
+var _mat_tende: ShaderMaterial
+var _prima: Vector3 = Vector3.INF
+var _vel: Vector3 = Vector3.ZERO
+var _extra: float = 0.0
+
+
+func _ready() -> void:
+	_mat = ShaderMaterial.new()
+	_mat.shader = load("res://cielo/pioggia_vicina.gdshader")
+	_mat.set_shader_parameter(&"lato", LATO)
+	_strato.layer = -1          # sopra la scena 3D, sotto gli strumenti di bordo
+	_strato.visible = false
+	add_child(_strato)
+	_gocce.material = _mat
+	_gocce.mesh = _maglia_gocce(quante)
+	_strato.add_child(_gocce)
+	_mat_tende = ShaderMaterial.new()
+	_mat_tende.shader = load("res://cielo/tende.gdshader")
+	_mat_tende.render_priority = 2
+	_tende = _istanza(_maglia_tende(), _mat_tende)
+
+
+func _istanza(maglia: Mesh, mat: Material) -> MeshInstance3D:   # per le tende
+	var m := MeshInstance3D.new()
+	m.mesh = maglia
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.custom_aabb = AABB(Vector3.ONE * -50000.0, Vector3.ONE * 100000.0)    # segue la camera: mai scartata
+	m.visible = false
+	add_child(m)
+	return m
+
+
+## quadratini in 2D: in `vertex` il seme (x, y), in `uv` l'angolo (di lato -1/1, testa 0 o coda 1)
+func _maglia_gocce(n: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var v: PackedVector2Array = []
+	var uv: PackedVector2Array = []
+	var indici: PackedInt32Array = []
+	v.resize(n * 4)
+	uv.resize(n * 4)
+	indici.resize(n * 6)
+	var angoli: Array[Vector2] = [Vector2(-1, 0), Vector2(1, 0), Vector2(-1, 1), Vector2(1, 1)]
+	var ordine: Array[int] = [0, 1, 2, 1, 3, 2]
+	for i: int in n:
+		var seme := Vector2(rng.randf(), rng.randf())
+		for k: int in 4:
+			v[i * 4 + k] = seme
+			uv[i * 4 + k] = angoli[k]
+		for k: int in 6:
+			indici[i * 6 + k] = i * 4 + ordine[k]
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = indici
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	return m
+
+
+func _maglia_tende() -> ArrayMesh:
+	var v: PackedVector3Array = []
+	var indici: PackedInt32Array = []
+	for i: int in TENDE:
+		v.append_array([Vector3(-1, 0, i), Vector3(1, 0, i), Vector3(-1, 1, i), Vector3(1, 1, i)])
+		for k: int in [0, 1, 2, 1, 3, 2]:
+			indici.append(i * 4 + k)
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_INDEX] = indici
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+
+func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta: Color) -> void:
+	var forza: float = smoothstep(1.35, 2.0, livello)
+	_strato.visible = forza > 0.01 and camera != null
+	_tende.visible = forza > 0.01
+	if not _strato.visible:
+		_prima = Vector3.INF
+		return
+	var c: Vector3 = Mondo.in_simulazione(camera.global_position)      # posizione vera: allo scatto dell'origine le gocce restano ferme
+	# velocità della camera (un salto netto è un cambio di inquadratura, non volo)
+	if _prima != Vector3.INF and delta > 0.0 and c.distance_to(_prima) < 400.0 * delta:
+		_vel = _vel.lerp((c - _prima) / delta, minf(1.0, delta * 8.0))
+	else:
+		_vel = Vector3.ZERO
+	_prima = c
+	var piana: float = Vector2(_vel.x, _vel.z).length()
+	_extra = fposmod(_extra + 0.6 * piana * delta, LATO)
+	var caduta := Vector3(vento.x, -(CADUTA + 0.6 * piana), vento.y)
+	var ancora: Vector3 = (c - Vector3(vento.x * tempo, -(CADUTA * tempo + _extra), vento.y * tempo)) / LATO
+	_mat.set_shader_parameter(&"vista", camera.get_camera_projection() * Projection(Transform3D(camera.global_basis.inverse(), Vector3.ZERO)))
+	_mat.set_shader_parameter(&"schermo", get_viewport().get_visible_rect().size)
+	_mat.set_shader_parameter(&"tinta", tinta)
+	_mat.set_shader_parameter(&"ancora", Vector3(fposmod(ancora.x, 1.0), fposmod(ancora.y, 1.0), fposmod(ancora.z, 1.0)))
+	_mat.set_shader_parameter(&"davanti", -camera.global_basis.z * LATO * 0.34)
+	_mat.set_shader_parameter(&"scia", (_vel - caduta) * SCIA)
+	_mat.set_shader_parameter(&"quanta", forza * (0.55 + 0.45 * smoothstep(2.0, 3.0, livello)))
+	_posa_tende(c, tempo, forza, livello, vento)
+
+
+func _posa_tende(c: Vector3, tempo: float, forza: float, livello: float, vento: Vector2) -> void:
+	var quanti: int = mini(tende_max, int(round(forza * (3.0 + 5.0 * smoothstep(2.0, 3.0, livello)))))
+	var base: PackedVector4Array = []
+	for i: int in TENDE:
+		# posti sparsi ma ripetibili, portati dal vento
+		var p := Vector2(Fulmini.caso(i, 101), Fulmini.caso(i, 102)) * GIRO + vento * tempo
+		var x: float = c.x + fposmod(p.x - c.x + GIRO * 0.5, GIRO) - GIRO * 0.5
+		var z: float = c.z + fposmod(p.y - c.z + GIRO * 0.5, GIRO) - GIRO * 0.5
+		base.append(Vector4(x - Mondo.origine.x, z - Mondo.origine.z, 450.0 + 700.0 * Fulmini.caso(i, 103), forza if i < quanti else 0.0))
+	_mat_tende.set_shader_parameter(&"base", base)
