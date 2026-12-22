@@ -35,9 +35,9 @@ func prova_ogni_battuta_radio_ha_testo_e_voce() -> void:
 		for innesco: Dictionary in Campagna.missione(id)["inneschi"]:
 			for azione: Dictionary in innesco["allora"]:
 				if azione["tipo"] == "radio":
-					var chiave: StringName = StringName(azione["battuta"])
-					verifica(Campagna.testo(chiave, &"it") != "" and Campagna.testo(chiave) != "", "%s senza testo" % chiave)
-					verifica(Campagna.voce_di(chiave) != &"", "%s senza voce" % chiave)
+					for chiave: StringName in Campagna.battute(azione):
+						verifica(Campagna.testo(chiave, &"it") != "" and Campagna.testo(chiave) != "", "%s senza testo" % chiave)
+						verifica(Campagna.voce_di(chiave) != &"", "%s senza voce" % chiave)
 
 
 func prova_partenze() -> void:
@@ -59,33 +59,44 @@ func prova_partenze() -> void:
 		verifica(absf(p.x) < 30000.0 and absf(p.z) < 30000.0 and p.y > 0.0, "%s parte fuori dalla mappa" % g["id"])
 
 
-## l'ultima inquadratura si ferma dove comincia il gioco: stessi conti della camera da dietro, per telefono di lato e in piedi
+## op3-m2: la flotta è davanti al muso, a dodici chilometri, e la rotta di casa ha il sole a sinistra e un po' avanti
+func prova_partenze_degli_avenger() -> void:
+	var m: Dictionary = Campagna.missione(&"op3-m2")
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	var hiryu: Vector3 = Campagna.partenza(m, &"hiryu")
+	vicino(hiryu.y, 0.0, 1e-5, "una nave sta sull'acqua")
+	verifica((hiryu - io).slide(Vector3.UP).normalized().dot(avanti) > 0.95, "la portaerei è davanti al muso")
+	vicino((hiryu - io).slide(Vector3.UP).length(), 12500.0, 700.0, "distanza della portaerei")
+	verifica((hiryu - io).dot(avanti.cross(Vector3.UP)) > (Campagna.partenza(m, &"akagi") - io).dot(avanti.cross(Vector3.UP)), "la Hiryu è a destra della Akagi")
+	var casa: Vector3 = (Campagna.punto((m["punti"] as Dictionary)["sand"]) - hiryu).normalized()
+	var sole: Vector3 = Campagna.verso(77.5)
+	verifica(sole.dot(casa.cross(Vector3.UP)) < -0.7 and sole.dot(casa) > 0.2, "tornando a casa il sole sta sull'ala sinistra, un po' avanti")
+	for n: Dictionary in m["navi"]:
+		uguale(Campagna.gruppo(m, StringName(n["id"])), n, "le navi si cercano per nome")
+
+
+## l'apertura finisce nella vera camera di gioco («arrivo»), senza numeri da indovinare
 func prova_apertura_finisce_dove_comincia_il_gioco() -> void:
 	for id: StringName in Campagna.giocabili():
 		var m: Dictionary = Campagna.missione(id)
 		var f: Filmato = Campagna.apertura(id)
 		verifica(f.durata() <= 15.001, "%s: l'apertura dura più di 15 secondi" % id)
 		vicino(f.durata(), m["apertura_s"], 0.001, "%s: durata scritta nella missione" % id)
+		verifica(f.comandi_fermi, "%s: durante l'apertura i comandi sono fermi" % id)
 		var fine: Dictionary = f.inquadrature[-1]
 		uguale(fine["chi"], "giocatore", "%s: l'ultima inquadratura è del giocatore" % id)
-		for schermo: Vector2 in [Vector2(844, 390), Vector2(1440, 900), Vector2(390, 844)]:
-			var q: Dictionary = fine.duplicate()
-			if schermo.aspect() < 1.0:
-				q.merge(fine["in_piedi"] as Dictionary, true)
-			var fov: float = Regia.FOV[Regia.Vista.INSEGUI]
-			var k: float = Inquadratura.allontana(Vector3(11.58, 3.6, 8.76), Inquadratura.CROCIERA, fov, schermo)
-			var lontana: float = Inquadratura.distanza((m["giocatore"] as Dictionary)["velocita"]) * k
-			var su: float = Inquadratura.SOPRA * k
-			var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(fov) * 0.5))
-			vicino((q["fov"] as Array)[1], fov, 0.01, "%s, %s: campo finale" % [id, schermo])
-			vicino((Campagna.punto(q["a"]) - Vector3(0.0, su, lontana)).length(), 0.0, 0.1, "%s, %s: posizione finale della camera" % [id, schermo])
-			var mira: Vector3 = Vector3(0.0, su - tan(giu) * (lontana + Inquadratura.MIRA), -Inquadratura.MIRA)
-			vicino((Campagna.punto(q["guarda"]) - mira).length(), 0.0, 0.1, "%s, %s: punto guardato alla fine" % [id, schermo])
+		uguale(fine.get("arrivo", ""), "gioco", "%s: l'ultima inquadratura finisce nella camera di gioco" % id)
 
 
-## i soggetti delle inquadrature sono quelli che la missione mette in volo, nell'ordine in cui nascono (Partita.cerca)
+## i soggetti delle inquadrature sono quelli che la missione mette in scena, nell'ordine in cui nascono (Partita.cerca)
 func prova_soggetti_dell_apertura() -> void:
-	var m: Dictionary = Campagna.missione(&"op3-m1")
+	_soggetti(&"op3-m1", [&"f4f", &"f4f", &"b5n", &"a6m", &"f4f"], 27)
+	_soggetti(&"op3-m2", [&"tbf", &"tbf", &"hiryu", &"a6m", &"tbf"], 23)
+
+
+func _soggetti(id: StringName, attesi: Array[StringName], in_volo: int) -> void:
+	var m: Dictionary = Campagna.missione(id)
 	var p: PartitaFinta = PartitaFinta.new()
 	var numero: int = 0
 	for g: Dictionary in [m["giocatore"]] + (m["gruppi"] as Array):
@@ -97,9 +108,15 @@ func prova_soggetti_dell_apertura() -> void:
 			p.aerei.append(a)
 			numero += 1
 	p.giocatore = p.aerei[0]
+	uguale(numero, in_volo, "%s: aerei in volo" % id)
+	for n: Dictionary in m.get("navi", []):
+		var nave: Nave = Nave.new()
+		nave.id = numero
+		nave.tipo = StringName(n["tipo"])
+		p.navi.append(nave)
+		numero += 1
 	var tipi: Array[StringName] = []
-	for q: Dictionary in Campagna.apertura(&"op3-m1").inquadrature:
+	for q: Dictionary in Campagna.apertura(id).inquadrature:
 		var chi: Mezzo = p.cerca(q["chi"])
 		tipi.append(chi.tipo if chi != null else &"nessuno")
-	uguale(tipi, [&"f4f", &"f4f", &"b5n", &"a6m", &"f4f"] as Array[StringName], "chi si vede in ogni inquadratura")
-	uguale(numero, 27, "aerei in volo")
+	uguale(tipi, attesi, "%s: chi si vede in ogni inquadratura" % id)

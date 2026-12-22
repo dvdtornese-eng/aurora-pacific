@@ -117,7 +117,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
 | m1 · Sopra l'atollo | 4/6/1942 | Difesa di una base + intercettazione | F4F Wildcat | Un passaggio veloce sui bombardieri al largo, poi scegliere: salvare un gregario o risalire. |
-| m2 · Sei Avenger da Midway | 4/6/1942 | Siluri + attacco a navi | TBF Avenger | Riportare a casa un aereo senza bussola seguendo la voce del gregario e il fumo di Midway. |
+| m2 · Sei Avenger da Midway | 4/6/1942 | Siluri + attacco a navi | TBF Avenger | Riportare a casa un aereo senza bussola, con il sole sull'ala sinistra, la voce del gregario e il fumo di Midway. |
 | m3 · Dieci e ventidue | 4/6/1942 | Attacco a navi + da portaerei | SBD Dauntless | La picchiata più lunga del gioco: freni aperti, mira al ponte, sgancio basso sulla Kaga. |
 | m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: i danni del primo attacco decidono quanto è lenta nel secondo. |
 | s1 · Navi a occidente | 3/6/1942 | Ricognizione | PBY Catalina | Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere. |
