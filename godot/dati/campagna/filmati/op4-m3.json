@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mattina chiara, nuvole basse e sparse, mare quasi fermo. Il filmato dice tre cose: c'è una portaerei sotto di noi, gli Zero sono già qui, il capo non ce la fa. Numeri di ripresa da rifinire guardandola.",
+ "id": "op4-m3",
+ "comandi_fermi": true,
+ "vero": "I bombardieri in picchiata della Hornet sopra la Shokaku, con gli Zero addosso; una portaerei più piccola che già fuma; il capo della formazione colpito prima della picchiata.",
+ "inventato": "Questo equipaggio e il suo posto nella formazione; il numero degli aerei visti da vicino, meno di quelli veri.",
+ "inquadrature": [
+  { "dura": 2.6, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [9, 3.4, 17], "a": [7.6, 3, 14.5], "guarda": [0, -1.6, -20], "fov": [48, 44], "vicino": 0.2, "mano": 0.25,
+   "in_piedi": { "da": [5, 5, 25], "a": [4.2, 4.6, 22], "guarda": [0, -1.4, -16], "fov": [56, 52] },
+   "nota": "Dietro al capo, sopra la sua spalla: l'aereo blu con la bomba sotto la pancia e, in fondo, il mare con le scie delle navi. Suono: il motore pieno, il vento." },
+  { "dura": 2.2, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [250, 330, 330], "a": [215, 285, 285], "guarda": [0, 0, -10], "fov": [40, 36], "mano": 0.15,
+   "in_piedi": { "da": [180, 420, 380], "a": [155, 365, 330], "guarda": [0, 0, -10], "fov": [52, 48] },
+   "nota": "La Shokaku dall'alto, sola, che corre: il ponte chiaro e lungo, la scia bianca. È il bersaglio. Suono: niente motore, solo mare lontano." },
+  { "dura": 1.9, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-8, 3.2, 17], "a": [-6.4, 2.6, 13.5], "guarda": [1, -1, -20], "fov": [46, 42], "vicino": 0.3, "mano": 0.4,
+   "in_piedi": { "da": [-4.6, 4.4, 24], "a": [-3.8, 3.8, 20], "guarda": [0.4, -0.8, -14], "fov": [56, 50] },
+   "nota": "Uno Zero verde grigio che si butta giù verso di noi, con gli altri accanto. Suono: un motore più acuto che arriva di colpo." },
+  { "dura": 4.0, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-11, 2.2, -13], "a": [-9, 1.8, -10.5], "guarda": [0, 0, 5], "fov": [50, 46], "vicino": 0.2, "mano": 0.55,
+   "in_piedi": { "da": [-7, 3.6, -21], "a": [-6, 3, -18], "guarda": [0, 0, 6], "fov": [58, 54] },
+   "nota": "Il capo da davanti: i colpi arrivano e dall'ala esce una riga che si allunga dietro di lui. L'aereo resta dritto ancora un momento. Suono: colpi secchi sulla lamiera, poi la sua voce alla radio." },
+  { "dura": 4.3, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3.2, 14], "guarda": [0, 1, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4, 4.4, 22], "guarda": [0, 1, -30], "fov": [56, 60] },
+   "nota": "Dietro al nostro aereo: il capo scivola via, gli altri restano. La camera si ferma dove comincia il gioco, il muso già verso la nave. Suono: il motore torna vicino." }
+ ]
+}

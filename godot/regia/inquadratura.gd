@@ -111,6 +111,24 @@ static func allontana(misure: Vector3, vel: float, fov_gradi: float, schermo: Ve
 	return alto
 
 
+const LENTO: float = 35.0                ## m/s: sotto, la camera non si avvicina più
+const PASSI_LENTO: int = 8
+
+## più l'aereo è lento più la camera gli sta sotto: quanto allontanarla lo si calcola a ogni velocità da LENTO alla crociera, una
+## volta sola, e in volo si legge con quanto_a(). Coi soli conti della crociera, al decollo il TBF copriva mezzi pulsanti
+static func per_velocita(misure: Vector3, fov_gradi: float, schermo: Vector2, centro: Vector3 = Vector3.ZERO) -> PackedFloat32Array:
+	var t: PackedFloat32Array = PackedFloat32Array()
+	for i: int in PASSI_LENTO + 1:
+		t.append(allontana(misure, lerpf(LENTO, CROCIERA, float(i) / PASSI_LENTO), fov_gradi, schermo, centro))
+	return t
+
+
+static func quanto_a(t: PackedFloat32Array, vel: float) -> float:
+	var x: float = clampf((vel - LENTO) / (CROCIERA - LENTO), 0.0, 1.0) * PASSI_LENTO
+	var i: int = mini(int(x), PASSI_LENTO - 1)
+	return lerpf(t[i], t[i + 1], x - i)
+
+
 ## la molla esatta: x insegue un bersaglio che in dt va in linea retta da `prima` a `ora`. Stesso risultato a 30 o a 120 fps
 static func insegui(x: Vector3, prima: Vector3, ora: Vector3, k: float, dt: float) -> Vector3:
 	if dt <= 0.0:

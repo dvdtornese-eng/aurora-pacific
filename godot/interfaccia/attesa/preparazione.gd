@@ -26,6 +26,7 @@ const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"a
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
 static var tenute: Array[Resource] = []
 static var _sorvegliata: bool = false
+static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
 
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
@@ -138,6 +139,19 @@ static func mezzi_da_preparare(p: Partita) -> Array[Mezzo]:
 	return uno
 
 
+## le squadre che hanno un aereo con il posto del pilota
+static func squadre_con_pilota(missione: Dictionary, p: Partita) -> Array[int]:
+	var squadre: Array[int] = []
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
+	for m: Mezzo in mezzi_da_preparare(p):
+		var s: SchedaMezzo = _scheda_di(m) if m is Aereo else null
+		if s != null and s.punti.has(&"occhi") and not squadre.has(m.squadra):
+			squadre.append(m.squadra)
+	SchedaMezzo.ripieghi = prima
+	return squadre
+
+
 ## bombe e siluri con un modello che qualcuno porta: chi li tiene nella stiva li mostra solo allo sgancio, e lì non deve fermarsi niente
 static func ordigni_da_preparare(p: Partita) -> Array[StringName]:
 	var tipi: Array[StringName] = []
@@ -181,14 +195,27 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	_missione = Campagna.missione(id_missione) if volo else {}
 	_partita = partita_di(_missione)
 	passi.clear()
-	for via: String in (risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)):
+	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi a ogni apertura, aspettano la prima missione
+	var volti: Array[StringName] = []
+	if volo and (menu or not _volti_pronti):
+		volti = personaggi()
+	var da_caricare: PackedStringArray = risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)
+	for chi: StringName in personaggi():
+		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
+		if volti.is_empty() and da_caricare.has(via):
+			da_caricare.remove_at(da_caricare.find(via))
+		elif not volti.is_empty() and not da_caricare.has(via):
+			da_caricare.append(via)
+	for via: String in da_caricare:
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
 	if menu:
 		_passi_hangar()
 	if volo:
 		_passi_volo(menu or not _armi_pronte)
-	for chi: StringName in (personaggi() if menu else [] as Array[StringName]):
-		_passo("volto:" + chi, &"hangar", func() -> void: _sul_palco(chi))
+	for chi: StringName in volti:
+		_passo("volto:" + chi, &"hangar" if menu else &"volo", func() -> void:
+			_sul_palco(chi)
+			_volti_pronti = true)
 
 
 ## esegue i passi, uno alla volta: il passo conta come fatto solo dopo che il suo fotogramma è stato disegnato.
@@ -333,6 +360,8 @@ func _passi_volo(armi: bool) -> void:
 			_passo("volo:" + nome, &"volo", _monta.bind(nome))
 	for m: Mezzo in mezzi_da_preparare(_partita):
 		_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
+	for squadra: int in squadre_con_pilota(_missione, _partita):
+		_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
 	for tipo: StringName in ordigni_da_preparare(_partita):
 		_passo("ordigno:" + tipo, &"volo", func() -> void:
 			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
@@ -346,8 +375,9 @@ func _passi_volo(armi: bool) -> void:
 		_passo("colpetti", &"armi", func() -> void:
 			for tipo: StringName in RicetteScoppi.COLPETTI:
 				_effetti.lancia(tipo, _davanti(0.0, 60.0), Vector3.UP, 1.0))
-		_passo("scie", &"armi", _scie)
 		_passo("fumo", &"armi", _fumo_e_traccianti)
+		for cosa: StringName in Effetti.DA_MOSTRARE:
+			_passo("effetto:" + cosa, &"armi", func() -> void: _effetti.mostra(cosa, _davanti(0.0, 60.0)))
 	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
 	_passo("volo:pioggia", &"volo", func() -> void:
 		Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
@@ -386,16 +416,16 @@ func _mezzo(m: Mezzo) -> void:
 	_mezzi[m.id] = v
 
 
+## il pilota da vicino ha le ossa e un materiale suo: gli aerei qui sopra sono troppo lontani per mostrarlo. Uno accanto e uno oltre lo stacco
+func _pilota(squadra: int) -> void:
+	for lontano: float in [4.0, PilotaInCabina.VICINO_FINO_A + 10.0]:
+		var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
+		_vista(&"volo").add_child(p)
+		p.siedi(_davanti(0.0, lontano))
+
+
 func _scoppio(tipo: StringName) -> void:
 	_effetti.lancia(tipo, _davanti(0.0, 90.0), Vector3.UP, 0.5)
-
-
-func _scie() -> void:
-	var i: int = 0
-	for stile: Dictionary in Nastri.STILI:
-		for k: int in 4:
-			_effetti.nastri.punto(900 + i, stile["nome"], _davanti(k * 6.0 - 9.0, 70.0, i))
-		i += 1
 
 
 func _fumo_e_traccianti() -> void:

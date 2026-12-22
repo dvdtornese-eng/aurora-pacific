@@ -88,10 +88,12 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 			elif vicino == null or io.pos.distance_squared_to(m.pos) < io.pos.distance_squared_to(vicino.pos):
 				vicino = m
 		if not aerei.is_empty():
-			return [_nome_degli_aerei(aerei), str(aerei.size()), aerei[0].squadra == io.squadra]
+			var nostri: bool = aerei[0].squadra == io.squadra
+			var chi: String = _nome_degli_aerei(aerei)
+			return ["FRIEND" if nostri and chi != "BOMBERS" else chi, str(aerei.size()), nostri]
 		if vicino != null:
 			# le navi che hanno un nome si chiamano per nome
-			var nome: String = String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else "TARGET"
+			var nome: String = String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else ("BASE" if vicino.squadra == io.squadra else "TARGET")
 			return [nome, Segni.distanza(io.pos.distance_to(vicino.pos)), vicino.squadra == io.squadra]
 		for voce: Dictionary in elenco:
 			for posto: Vector3 in _posti(p, dati, voce):

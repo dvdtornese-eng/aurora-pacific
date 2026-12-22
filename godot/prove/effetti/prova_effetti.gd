@@ -144,6 +144,31 @@ func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 	fx.queue_free()
 
 
+## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito
+func prova_il_fumo_esce_dal_motore_colpito() -> void:
+	var fx: Effetti = _effetti()
+	var a: Aereo = _aereo(7, &"g4m")
+	var v: VistaMezzo = _viste[7]
+	for lato: float in [-1.0, 1.0]:
+		for tipo: Evento.Tipo in [Evento.Tipo.FUMO, Evento.Tipo.INCENDIO]:
+			var e: Evento = _evento(tipo, 7, 1.0, &"nero" if tipo == Evento.Tipo.FUMO else &"motore")
+			e.pos = a.pos + a.assetto * (Vector3(lato * 3.3, -0.4, -2.5) - SulModello.scarto(v))
+			fx.aerei.svuota()
+			fx.evento(e)
+			verifica(fx.aerei._stati[7].da.x * lato > 2.0, "g4m, motore %s: esce da lì (%s)" % ["sinistro" if lato < 0.0 else "destro", fx.aerei._stati[7].da])
+		var olio: Evento = _evento(Evento.Tipo.FUMO, 7, 0.5, &"olio")
+		olio.pos = a.pos + a.assetto * (Vector3(lato * 3.3, -0.4, -2.5) - SulModello.scarto(v))
+		fx.danni.svuota()
+		fx.evento(olio)
+		var macchie: Array = fx.danni._feriti[7].colpi
+		verifica(macchie.size() == 1 and (macchie[0]["p"] as Vector3).x * lato > 2.0, "g4m: l'olio sporca la gondola di quel motore (%s)" % [macchie])
+	fx.aerei.svuota()
+	_aereo(8, &"a6m")
+	fx.evento(_evento(Evento.Tipo.FUMO, 8, 1.0, &"nero"))
+	vicino(fx.aerei._stati[8].da.x, 0.0, 1e-4, "un motore solo: sempre dal muso")
+	fx.queue_free()
+
+
 ## la riga di luce deve arrivare dove arriva il colpo della simulazione
 func prova_traccianti_volano_come_i_colpi_veri() -> void:
 	for quota: float in [100.0, 4000.0]:
