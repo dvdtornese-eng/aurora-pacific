@@ -27,7 +27,7 @@ var sagome: Sagome = null
 var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
-var volo_fisico: bool = false                 ## modello di volo del giocatore: arcade (di partenza) o fisico
+var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
 
 var _dati: Dictionary = {}
 var _punti: Dictionary = {}
@@ -55,6 +55,11 @@ func _notification(cosa: int) -> void:
 			a.danni = null
 
 
+func istantanea() -> Partita:
+	eventi.clear()
+	return Copia.di(self) as Partita
+
+
 # ---- preparare ----
 
 func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
@@ -68,6 +73,10 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	difficolta = _dati.get("difficolta", "medio")
 	if not DANNO_GIOCATORE.has(difficolta):
 		difficolta = "medio"
+	var volo: Dictionary = _dati.get("volo", {})        # {profilo: arcade | realistica | personalizzata, aiuti: {…}}
+	match volo.get("profilo", "arcade"):
+		"realistica": volo_fisico = AiutiVolo.realistica()
+		"personalizzata": volo_fisico = AiutiVolo.personalizzata(volo.get("aiuti", {}))
 	storia.dati = _dati
 	_punti = _dati.get("punti", {})
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
@@ -128,11 +137,11 @@ func _metti_giocatore(d: Dictionary) -> void:
 	var dn: Danni = giocatore.danni as Danni
 	dn.sconto = DANNO_GIOCATORE[difficolta]
 	dn.pilota_tenace = true
-	dn.cede_sotto = 0.999 if volo_fisico else 0.0
+	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
 	colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
-	if volo_fisico:
-		giocatore.modello = VoloFisico.new()
-	else:
+	if volo_fisico != null:
+		giocatore.modello = VoloFisico.new(null, volo_fisico)
+	elif volo_fisico == null:
 		var m: VoloArcade = VoloArcade.new()
 		m.muri = false
 		m.centro_x = _centro.x

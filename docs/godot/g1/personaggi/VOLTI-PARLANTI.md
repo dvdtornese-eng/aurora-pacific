@@ -19,11 +19,16 @@ di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in
 3. **Bocca**: Rhubarb ascolta la voce e scrive quando le labbra si chiudono, si arrotondano, si aprono. `cuoci_battute.gd` ne fa un'animazione.
 4. **In gioco**: `parla(&"op3-m1_briefing")`, e alla fine il segnale `finito`. La bocca insegue l'orologio della voce, quindi resta a tempo anche se il telefono
    perde un colpo. Quando tace, il personaggio batte le palpebre e muove appena la testa.
+5. **Occhi**: quelli di Meshy sono dipinti sul volto. `volto.gdshader` ci mette sopra un occhio vero: bianco, iride e pupilla che si girano, riflesso della luce,
+   ombra della palpebra. Il contorno delle palpebre è preso dal volto originale (`strumenti/personaggi/occhi.py`). Gli occhi restano su chi gioca anche se la testa si muove,
+   ogni tanto vanno altrove, e chi guarda in basso abbassa la palpebra. `personaggio.guarda = nodo` li punta su qualcos'altro.
+6. **Bocca**: denti con le misure vere e lingua, dipinti dallo script; `bocca.gdshader` ci fa arrivare solo la luce che viene da davanti.
 
 | Pezzo | Dove |
 |---|---|
 | `Personaggio`: `parla`, `zitto`, segnali `frase(chiave)` e `finito` | `godot/personaggi/personaggio.gd`, `pilota-usa/`, `pilota-giap/` |
 | `Battuta`: voce, movimenti, inizio delle frasi | `godot/personaggi/battuta.gd`, `voci/<lingua>/<chiave>.res` |
+| Occhi e bocca: `volto.gdshader`, `bocca.gdshader`, texture `_occhi` e `_iride` | `godot/personaggi/`, `pilota-usa/`, `pilota-giap/` |
 | `PalcoBriefing`: luci, fondale, inquadratura, `presenta`, `salta` | `godot/personaggi/palco/` |
 | Catena di lavorazione | `godot/strumenti/personaggi/LEGGIMI.md` |
 | Prove | `godot/prove/personaggi/` |
@@ -128,7 +133,7 @@ fotogramma di solo calcolo sul computer di prova. Oltre 160 m non si disegna e n
 
 ## 8. Che cosa è provato e che cosa no
 
-Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 17 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
+Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 19 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
 si chiudono; nessuna forma supera i limiti; bocca e voce distano meno di 5 millesimi di secondo nel 95% dei fotogrammi, anche dopo un blocco di un terzo di secondo; volto intero e testo
 libero su iPhone e iPad nei due versi e su Mac. Le foto sono fatte col renderer Mobile e una scheda grafica simulata.
 
@@ -138,15 +143,18 @@ Non provato o provvisorio:
 - **Voci**: nessuna persona le ha ancora ascoltate. Tono e recitazione li giudica solo un orecchio. Le voci non inglesi non sono passate da nessun riconoscimento.
 - **Traduzioni** in spagnolo, francese, tedesco, giapponese e portoghese: non riviste da chi parla la lingua.
 - **Pilota nella cabina vera**: visto solo nell'F6F Hellcat, in foto col processore grafico simulato. «occhi» spostato in avanti di 22 cm (z 0,70): prima la testa entrava di 9 cm nel
-  poggiatesta. `prova_testa_sotto_il_vetro` lo controlla su ogni aereo di `mezzi/aerei/`, in sette posizioni della testa. Wildcat e Zero non sono ancora nel progetto.
+  poggiatesta. `prova_testa_sotto_il_vetro` lo controlla su ogni aereo di `mezzi/aerei/`, in sette posizioni della testa. Lo Zero A6M2 ha il tettuccio opaco e nessun abitacolo; il Wildcat non c'è ancora.
 - **Mani**: chiuse a pugno, senza una cloche in mezzo; le dita non si muovono.
-- **Denti e interno della bocca** non vengono da Meshy: sono superfici semplici aggiunte in Blender dallo script, in ombra dietro le labbra. Sono provvisori; vedi il punto 2 sotto.
-- **Occhi**: sono dipinti sul volto, quindi lo sguardo non si sposta.
+- **Denti e lingua** non vengono da Meshy: sono due archi lisci e le pareti della bocca aggiunti in Blender dallo script, con i denti dipinti. La lingua non si muove da sola: scende con la
+  mandibola. Reggono il primo piano del briefing; per un'inquadratura più stretta serve un modello (punto 2 sotto).
+- **Occhi**: le forme delle palpebre sono solo due, aperta e chiusa; le ciglia sono dipinte.
+
+**Difetti trovati il 22/12 guardando da vicino.** Nel pilota americano la catena dipingeva le pupille sulla palpebra, un centimetro sopra l'iride: si vede nei filmati di briefing fatti prima di
+allora. E la luce alle spalle attraversava la testa e accendeva l'interno della bocca. Li controllano `prova_occhi` e `prova_luce_da_dietro`, provate mettendo apposta i due guasti.
 
 ## 9. Prossimi passi
 
 1. **G2**: vedere il briefing sull'iPhone. Accettato se resta a 60 fotogrammi al secondo, se la bocca appare a tempo anche con le cuffie Bluetooth e se Davide approva volto e voce.
-2. **Bocca vera**: sostituire denti e lingua con un modello. Candidati gratuiti: un modello della community di Meshy; Google GNM Head (Apache 2.0, con denti, lingua e occhi), da scaricare sul Mac.
-   Con gli occhi separati si muove anche lo sguardo.
+2. **Bocca vera**: sostituire denti e lingua con un modello. Candidati gratuiti: un modello della community di Meshy; Google GNM Head (Apache 2.0, con denti e lingua), da scaricare sul Mac.
 3. **Comandante**: manca il modello. Prima la community di Meshy, poi i crediti rimasti: volto a labbra chiuse, senza occhiali né pipa, almeno 1 milione di triangoli.
 4. **Recitazione**: l'iPhone registra i movimenti del viso con gli stessi nomi delle nostre forme. Per i filmati più importanti Davide potrebbe recitare la parte.

@@ -27,7 +27,7 @@ func _ready() -> void:
 	AmbienteMissione.applica(missione)
 	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
 		_monta(nome)
-	Mondo.origine_spostata.connect(func(_salto: Vector3) -> void: palcoscenico.position = -Mondo.origine)
+	Mondo.origine_spostata.connect(_origine_spostata)
 	palcoscenico.position = -Mondo.origine
 	Sessione.partita_iniziata.connect(_partita_iniziata)
 	Sessione.passo_fatto.connect(_passo_fatto)
@@ -35,6 +35,19 @@ func _ready() -> void:
 	Sessione.partita_chiusa.connect(_svuota)
 	if Sessione.partita != null:
 		_partita_iniziata(Sessione.partita)
+
+
+## una scena tolta non deve più ascoltare la partita nuova, anche se Godot la cancella solo a fine fotogramma
+func _exit_tree() -> void:
+	Mondo.origine_spostata.disconnect(_origine_spostata)
+	Sessione.partita_iniziata.disconnect(_partita_iniziata)
+	Sessione.passo_fatto.disconnect(_passo_fatto)
+	Sessione.evento.disconnect(_evento)
+	Sessione.partita_chiusa.disconnect(_svuota)
+
+
+func _origine_spostata(_salto: Vector3) -> void:
+	palcoscenico.position = -Mondo.origine
 
 
 static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
