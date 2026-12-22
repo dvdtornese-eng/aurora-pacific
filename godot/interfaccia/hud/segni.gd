@@ -13,6 +13,7 @@ const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anti
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
 const QUANTE_FRECCE: int = 3
+const SOPRA_CHI_NON_SI_SA: float = 11.0  ## punti fra un aereo da riconoscere e il suo segno
 const PORTATA_SEGNI: float = 3000.0    ## oltre, solo bersaglio e obiettivo
 const INTERI: int = 4                  ## riquadri interi insieme
 const ASSALITORI: int = 2
@@ -80,10 +81,12 @@ static func suolo_sotto(p: Partita, pos: Vector3, della_missione: float) -> floa
 	return p.mondo.quota_suolo(pos.x, pos.z)
 
 
-## bombe, siluri e batterie non si segnano mai; le installazioni solo se la missione dice di difenderle o di colpirle
+## bombe, siluri, batterie e aerei su una portaerei non si segnano mai; le installazioni solo se la missione dice di difenderle o di colpirle
 func segnabile(m: Mezzo) -> bool:
 	if m is Ordigno or m is Batteria or m.visto_come == &"niente":
 		return false
+	if m is Aereo and (m as Aereo).a_terra and (m as Aereo).modello is Rullaggio and ((m as Aereo).modello as Rullaggio).ponte.nave != null:
+		return false                                     # chi sta su un ponte di volo: basta il segno della nave, se no la copre a chi appontando la guarda
 	return not m is Installazione or difesi.has(m.id) or obiettivi.has(m.id)
 
 
@@ -240,8 +243,9 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.lato = 10.0
 				s.colore = AMBRA if mio_obiettivo else colore_nemico
 				s.alfa = 1.0 if mio_obiettivo else sfuma(d)
-			elif m.visto_come == &"ignoto":
-				s = _segno(Specie.PUNTO, m.id, s2)
+			elif m.visto_come == &"ignoto":                  # sopra e non addosso: è proprio lui che si deve guardare per capire chi è
+				var mezzo: float = _schermo(camera, p + camera.global_basis.x * 7.0).distance_to(s2) if m is Aereo else 0.0
+				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (clampf(mezzo, 0.0, 24.0) + SOPRA_CHI_NON_SI_SA))
 				s.lato = 10.0
 				s.colore = AMBRA
 			else:

@@ -1991,6 +1991,48 @@
      "ente": "U.S. Naval War College / HyperWar",
      "url": "http://ibiblio.org/hyperwar/USN/CoralSeaAAR/CoralSeaAAR20.pdf",
      "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "Doolittle's co-pilot (intervista a Richard Cole)",
+     "ente": "U.S. Army",
+     "url": "https://www.army.mil/article/124003",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "The Doolittle Raid (Air Force Magazine, aprile 2009)",
+     "ente": "Air & Space Forces Association",
+     "url": "https://www.airandspaceforces.com/article/0409doolittle/",
+     "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "Estratto di un libro sul raid (catdir 91003353): la bandiera e il ponte che sale",
+     "ente": "Library of Congress",
+     "url": "http://catdir.loc.gov/catdir/samples/random044/91003353.html",
+     "aperta": true
+    },
+    {
+     "id": "F34",
+     "titolo": "Crew 1, Pilot report James H. Doolittle (9 luglio 1942)",
+     "ente": "doolittle-raid.net",
+     "url": "https://www.doolittle-raid.net/all-kinds-of/crew-1-pilot-report-james-h-doolittle",
+     "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "The Doolittle Raid, 75 Years Later (Kane, ASPJ 2017)",
+     "ente": "Air University",
+     "url": "https://www.airuniversity.af.edu/Portals/10/ASPJ/journals/Volume-31_Issue-1/V-Kane.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F36",
+     "titolo": "Doolittle Raid, scheda del museo (il mirino da venti centesimi)",
+     "ente": "National Museum of the U.S. Air Force",
+     "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196211/doolittle-raid",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -2021,51 +2063,56 @@
      "titolo_it": "Partenza prima del previsto",
      "titolo_en": "DOOLITTLE RAID",
      "data": "1942-04-18",
-     "ora": "08:20 ora di bordo",
-     "luogo": "Ponte della Hornet, poi area industriale di Tokyo",
+     "ora": "09:20 ora di bordo",
+     "luogo": "Ponte della Hornet, costa a est di Tokyo, baia di Tokyo",
      "tipo": "bombardamento",
      "tipo2": "portaerei",
      "aereo": "b25",
      "reparto": "Formazione speciale Doolittle, equipaggi dell'USAAF imbarcati sulla USS Hornet",
-     "carico": "bombe",
-     "gesto_unico": "Decollare con un bimotore pesante scegliendo l'attimo in cui la prua della nave sale.",
+     "carico": "4 bombe da 500 libbre",
+     "gesto_unico": "Decollare con un bimotore pesante nell'attimo in cui la prua della nave ricomincia a salire.",
      "storicita": "ispirata",
-     "briefing_it": "Ci hanno visti. Si parte adesso, molto più lontano del previsto. Hai poco ponte e poco carburante da sprecare. Vola basso, sali solo per sganciare sull'impianto assegnato. Colpisci l'industria e nient'altro. Dopo il bersaglio punta a ovest, verso la Cina.",
-     "obiettivo": "Colpire l'impianto industriale assegnato.",
+     "briefing_it": "Ci hanno visti. Quindi si parte adesso, dieci ore prima e troppo lontano. Guarda la prua. Quando scende, aspetti. Quando ricomincia a salire, tutto motore. Poi resta basso, fino alla fabbrica sulla baia. Sali solo per sganciare, e sgancia solo lì. Qui non si torna. Dopo la fabbrica si va a ovest, finché c'è benzina.",
+     "obiettivo": "Colpisci la fabbrica sulla riva della baia",
      "stelle": [
-      "Decolla con la prua della nave in salita e senza toccare l'acqua",
-      "Metti a segno almeno 3 bombe su 4 sull'impianto"
+      "Decolla con la prua che sale, senza sfiorare l'acqua",
+      "Colpisci almeno tre edifici su quattro"
      ],
      "svolgimento": [
-      "0:00 ponte che beccheggia: scegli il momento e decolla",
-      "1:30 volo raso sul mare, checkpoint alla costa",
-      "3:30 avvicinamento basso, qualche caccia e contraerea",
-      "5:00 salita a 450 m e sgancio",
-      "6:30 disimpegno verso il mare tra contraerea e palloni"
+      "0:00 il sedicesimo è appena partito: tocca al diciassettesimo, sul ponte che sale e scende",
+      "0:14 il secondo pilota legge la prua a voce: scende, aspetta; sale, adesso. Chi parte al momento sbagliato sfiora l'acqua",
+      "1:05 taglio in nero: la costa a est di Tokyo verso mezzogiorno, a trenta metri. Dalla spiaggia salutano",
+      "1:25 un bimotore giapponese passa davanti e saluta con le ali: non sparargli",
+      "1:45 taglio in nero: la baia, la fabbrica dritta davanti sotto il suo fumo (punto di ripresa). Resta basso",
+      "2:45 su a quattrocento metri, contraerea imprecisa, tre caccia; quattro edifici in fila, una bomba per uno",
+      "3:20 giù e a ovest, verso il Fuji. Due manici di scopa in coda, e la benzina per la Cina: quasi"
      ],
-     "punto_di_ripresa": "1:30",
+     "punto_di_ripresa": "1:50",
      "obiettivi_dinamici": [
       {
-       "se": "sali troppo presto",
-       "allora": "arrivano più caccia e la contraerea si aggiusta"
+       "se": "parti con la prua che scende",
+       "allora": "l'aereo si abbassa fin quasi sull'acqua, e la seconda stella è persa"
+      },
+      {
+       "se": "sali troppo presto, o spari al bimotore che saluta",
+       "allora": "la contraerea è già sveglia e i caccia sono sei invece di tre"
       },
       {
        "se": "le prime bombe mancano",
-       "allora": "il navigatore chiama un secondo passaggio con le bombe rimaste"
+       "allora": "il puntatore chiama un secondo passaggio con quelle rimaste"
       }
      ],
-     "durata_min": 8,
-     "meteo": "mattina, cielo coperto e mare grosso alla partenza, sereno su Tokyo",
+     "durata_min": 4,
+     "meteo": "mattina, mare grosso, foschia e rovesci alla partenza; mezzogiorno sereno su Tokyo",
      "nemici": [
-      "jfight (pochi)",
-      "contraerea leggera",
-      "MANCA:palloni di sbarramento"
+      "3 caccia a carrello fisso (A5M, MANCA: al suo posto l'A6M), 6 se c'è l'allarme",
+      "1 bimotore G4M che non si accorge di niente",
+      "contraerea pesante e leggera"
      ],
      "alleati": [
-      "altri B-25 visibili solo al decollo",
-      "portaerei Hornet",
-      "portaerei Enterprise",
-      "incrociatori",
+      "il sedicesimo B-25, visibile solo al decollo",
+      "portaerei Hornet ed Enterprise (MANCANO: al loro posto la Yorktown)",
+      "incrociatore Northampton (MANCA: al suo posto il Minneapolis)",
       "cacciatorpediniere"
      ],
      "documentato": [
@@ -2093,19 +2140,6 @@
        ]
       },
       {
-       "fatto": "Carico: quattro bombe da 500 libbre (circa 227 kg), di norma tre dirompenti e una incendiaria a grappolo.",
-       "fonti": [
-        "F2",
-        "F6"
-       ]
-      },
-      {
-       "fatto": "Carburante circa 1.141 galloni. In addestramento il peso arrivava a 29.000 libbre normali e 31.000 in sovraccarico (circa 13-14 t).",
-       "fonti": [
-        "F2"
-       ]
-      },
-      {
        "fatto": "Obiettivi militari e industriali: acciaierie, raffinerie, depositi, cantieri, fabbriche, a Tokyo, Yokohama, Yokosuka, Nagoya, Osaka e Kobe.",
        "fonti": [
         "F2",
@@ -2117,13 +2151,44 @@
        "fonti": [
         "F2"
        ]
+      },
+      {
+       "fatto": "Carico: quattro bombe da 500 libbre (circa 227 kg), di norma tre dirompenti e un grappolo incendiario.",
+       "fonti": [
+        "F2",
+        "F6"
+       ]
+      },
+      {
+       "fatto": "Il via lo dava un ufficiale con una bandiera, guardando la prua: l'aereo doveva arrivare in fondo al ponte mentre la nave saliva.",
+       "fonti": [
+        "F31",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Sulla costa la gente salutava: a Tokyo era appena finita un'esercitazione antiaerea e i B-25 furono scambiati per aerei giapponesi.",
+       "fonti": [
+        "F31"
+       ]
+      },
+      {
+       "fatto": "Il mirino era un pezzo di lamiera fatto con venti centesimi di materiale; in coda c'erano due finte mitragliatrici di legno, e nessun aereo fu attaccato da dietro.",
+       "fonti": [
+        "F34",
+        "F35",
+        "F36"
+       ]
       }
      ],
      "inventato": [
-      "Il giocatore guida un diciassettesimo B-25 immaginario, con equipaggio inventato.",
-      "Il B-25 del gioco ha il muso con le .50, che i B-25B del raid non avevano: va detto nella scheda dell'aereo.",
-      "Il volo di oltre quattro ore verso il Giappone è tagliato con una dissolvenza.",
-      "Bersaglio composto: un impianto industriale senza persone visibili. Il volo verso la Cina non si gioca."
+      "Il giocatore guida un diciassettesimo B-25 immaginario, con equipaggio e parole inventati: ne partirono sedici, e dopo il sedicesimo il ponte era vuoto",
+      "Il modello del B-25 ha il muso con le .50, che i B-25B del raid non avevano: si vedono ma non sparano, le armi sono quelle vere dell'aprile 1942",
+      "Le quattro ore di volo verso il Giappone e il tratto fra la costa e la baia sono tagliati con il nero",
+      "Il vento: quella mattina ce n'erano più di trenta nodi e i decolli riuscivano anche nei momenti sbagliati. Qui è appena una brezza, così il momento scelto conta",
+      "Il bimotore che saluta con le ali e il tipo dei caccia",
+      "La fabbrica: quattro edifici in fila sulla riva di Kawasaki, senza persone visibili. I palloni di sbarramento, visti da un equipaggio a Yokohama, non ci sono",
+      "Il volo verso la Cina non si gioca"
      ],
      "debriefing_it": "Tutti i sedici aerei andarono persi: quindici caddero in Cina o al largo, uno atterrò in Unione Sovietica. Tre uomini morirono nel lancio o in mare, otto furono catturati: tre fucilati, uno morto in prigionia. Ci furono anche vittime civili giapponesi e durissime rappresaglie sui cinesi.",
      "riusa": [
@@ -2132,9 +2197,9 @@
       "contraerea"
      ],
      "nuovo": [
-      "decollo pesante di un bimotore da ponte corto",
-      "palloni di sbarramento",
-      "paesaggio industriale costiero"
+      "scegliere il momento del decollo dal beccheggio della nave",
+      "taglio in nero dentro la missione",
+      "bombe in volo orizzontale con il puntatore che chiama lo sgancio"
      ],
      "teatro_kit": "giappone",
      "si_apre_dopo": "op1-m4"
@@ -2549,9 +2614,8 @@
      ],
      "alleati": [
       "portaerei Yorktown",
-      "incrociatore Portland (MANCA: al suo posto il Fletcher)",
-      "6 SBD, 3 TBD (MANCA: al loro posto il TBF) e 3 F4F (MANCA: al loro posto l'F6F) che passano",
-      "incrociatore Portland (MANCA: al suo posto il Minneapolis)"
+      "incrociatore Portland (MANCA: al suo posto il Minneapolis)",
+      "6 SBD, 3 TBD (MANCA: al loro posto il TBF) e 3 F4F (MANCA: al loro posto l'F6F) che passano"
      ],
      "documentato": [
       {
@@ -2654,7 +2718,7 @@
      "durata_min": 3,
      "meteo": "mattina, rovesci e nuvole basse, vento da 12 a 22 nodi",
      "nemici": [
-      "MANCA:H6K (idrovolante quadrimotore): si vola con i numeri del G4M"
+      "MANCA:H6K (idrovolante quadrimotore): al suo posto vola il G4M"
      ],
      "alleati": [
       "F4F (MANCA: al suo posto l'F6F)",
@@ -2866,9 +2930,8 @@
       "7 SBD della pattuglia bassa",
       "4 F4F (MANCA: al loro posto l'F6F)",
       "portaerei Lexington (MANCA: al suo posto la Yorktown) e Yorktown",
-      "due incrociatori pesanti (MANCA: al loro posto il Fletcher)",
-      "due cacciatorpediniere",
-      "incrociatore Minneapolis e un gemello"
+      "incrociatore Minneapolis e un gemello",
+      "due cacciatorpediniere"
      ],
      "alleati": [
       "3 Zero (a6m)",
@@ -4690,17 +4753,45 @@
      "ente": "CombinedFleet",
      "url": "https://www.combinedfleet.com/Shinanogawa_t.htm",
      "aperta": true
+    },
+    {
+     "id": "F37",
+     "titolo": "Combat Narrative: The Battle of Santa Cruz Islands, 26 October 1942",
+     "ente": "HyperWar (Office of Naval Intelligence)",
+     "url": "http://www.ibiblio.org/hyperwar/USN/USN-CN-SantaCruz/USN-CN-SantaCruz-6.html",
+     "aperta": true
+    },
+    {
+     "id": "F38",
+     "titolo": "USS Enterprise CV-6, Battle of Santa Cruz",
+     "ente": "CV-6 Association",
+     "url": "https://www.cv6.us/history/1942/santacruz",
+     "aperta": true
+    },
+    {
+     "id": "F39",
+     "titolo": "USS Enterprise CV-6, Action Report: 26 October 1942",
+     "ente": "CV-6 Association",
+     "url": "http://www.cv6.org/ship/logs/action19421026.htm",
+     "aperta": true
+    },
+    {
+     "id": "F40",
+     "titolo": "Eyewitness to USS Hornet's Last Battle",
+     "ente": "The National WWII Museum",
+     "url": "https://www.nationalww2museum.org/war/articles/eyewitness-uss-hornets-last-battle",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Fuso orario degli orari NHHC del 24 agosto e del 14 novembre.",
     "26 agosto: numero e ora dei bombardieri (un libro letto solo in estratto di ricerca dice 17 G4M e 9 Zero poco dopo mezzogiorno, non usato come fonte).",
-    "Quale squadriglia SBD (VS-8 o VB-8) volò con il comandante Vose il 26 ottobre.",
     "Chi fosse esattamente sopra il convoglio alle 12:50 del 14 novembre (Hiyo da Buin, eventualmente anche Junyo).",
     "Numero dei piloti caduti e bombardieri persi il 7 agosto: Pacific Wrecks segna quattro G4M abbattuti e uno atterrato a Buka, serve seconda fonte.",
     "Materiale sbarcato dai quattro trasporti arenati e circa duemila uomini: la cifra degli uomini viene da NHHC, i rifornimenti vanno controllati.",
     "'Il campo restò in funzione' dopo il 26 agosto: coerente con le fonti lette, non detto per quella data.",
-    "Reparti SBD presenti all'attacco del 15 ottobre (l'orario, 10:30, viene da F33; F13 dice che alle 10 gli aerei erano pronti)."
+    "Reparti SBD presenti all'attacco del 15 ottobre (l'orario, 10:30, viene da F33; F13 dice che alle 10 gli aerei erano pronti).",
+    "op4-m3: di quale nave fossero i sei SBD su cui sparò la South Dakota; quanti aerei accolse la Enterprise a mezzogiorno (F38 parla di 95 a bordo, altre pagine di 57 recuperati); se il numero degli SBD in picchiata sulla Shokaku fosse proprio 11 (F2 e F37)."
    ],
    "discordanze": [
     "Convoglio del 14 novembre: AAF dice sette trasporti affondati o incendiati; NHHC sei affondati e uno tornato indietro; CombinedFleet sei affondati o abbandonati e uno rientrato; la tabella CINCPAC ne conta 8, una nota della stessa fonte almeno 6 più 4 distrutti il giorno dopo. Nel gioco: 11 partiti, 6 persi, 1 rientrato, 4 arenati.",
@@ -4716,7 +4807,9 @@
     "14 novembre, primo avvistamento degli incrociatori: F3 dice 8:15, F14 e F23 dicono 8:50. Nel gioco vale F14.",
     "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32.",
     "14 novembre, l'ultimo trasporto affondato: la pagina CombinedFleet del Nako Maru lo mette nel gruppo veloce e lo dà affondato dopo le 16:10; le pagine di Shinanogawa e Hirokawa nello stesso passo scrivono Naka Maru. Nel gioco vale Nako.",
-    "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC."
+    "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC.",
+    "26 ottobre, orari: F37 usa un'ora in più (partenza 08:30, attacco verso le 10:30), F2 dice 07:32 e 09:27. Nel gioco vale F2.",
+    "26 ottobre, bombe sulla Shokaku: almeno quattro per F2 e F37, almeno tre per F38. Nel racconto finale si dice «almeno tre»."
    ],
    "missioni": [
     {
@@ -4962,101 +5055,126 @@
      "titolo_it": "Santa Cruz: colpire il ponte",
      "titolo_en": "SANTA CRUZ STRIKE",
      "data": "1942-10-26",
-     "ora": "07:30 decollo, attacco verso le 09:27",
+     "ora": "attacco alle 09:27, ritorno sulla Enterprise verso le 12:20",
      "luogo": "Mare a nord delle isole Santa Cruz",
      "tipo": "portaerei",
      "tipo2": "attacco_navi",
      "aereo": "sbd",
      "reparto": "Gruppo SBD della Hornet, con un pilota immaginario",
      "carico": "bombe",
-     "gesto_unico": "Tornare e scoprire che il proprio ponte è fuori uso: si apponta altrove, nella pioggia.",
+     "gesto_unico": "Tornare e scoprire che la propria nave è ferma e brucia: si apponta su quella accanto, con il mitragliere che legge le palette ad alta voce.",
      "storicita": "documentata",
-     "briefing_it": "Si parte dalla Hornet. Le portaerei giapponesi sono state trovate. Resta stretto in formazione: gli Zero vi aspetteranno prima del bersaglio. Picchia sul ponte di volo, sgancia una volta sola e allontanati basso. Al ritorno ascolta la radio: non è detto che il nostro ponte sia libero.",
-     "obiettivo": "Metti almeno una bomba sul ponte della portaerei giapponese e appontati",
+     "briefing_it": "Hanno trovato le portaerei giapponesi, duecento miglia a nord-ovest. Picchiate uno dietro l'altro. Una bomba a testa: portatela fino in fondo. Tenete benzina per il ritorno, e riportate a casa il mitragliere. Un'ultima cosa: se noi abbiamo trovato loro, loro hanno trovato noi.",
+     "obiettivo": "Colpisci la portaerei, poi riporta a casa il mitragliere",
      "stelle": [
-      "2 bombe a segno della formazione",
-      "appontaggio al primo tentativo"
+      "La tua bomba sul suo ponte",
+      "Il cavo al primo tocco"
      ],
      "svolgimento": [
-      "0:00 catapulta o corsa sul ponte",
-      "1:00 transito in formazione, Zero",
-      "2:30 picchiata sulla portaerei",
-      "3:30 punto di controllo: la radio dice che la Hornet è colpita",
-      "4:30 rientro tra fumo e attacchi",
-      "6:00 appontaggio sulla Enterprise"
+      "0:00 già sopra la Shokaku, con gli Zero addosso: il capo è colpito e lascia i suoi al Due",
+      "0:15 picchiata: gli Zero scendono insieme ai bombardieri",
+      "0:45 la bomba, poi via bassi sul mare con uno Zero in coda",
+      "1:13 taglio in nero: tre ore dopo, la strada di casa",
+      "1:16 punto di ripresa: fumo davanti, è la Hornet",
+      "1:35 la Hornet è ferma; un incrociatore lampeggia di andare sulla Enterprise",
+      "2:15 una nave amica spara per sbaglio, poi smette",
+      "2:40 ruote giù, il mitragliere legge le palette",
+      "4:05 il cavo, su un ponte già pieno di aerei"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:18",
      "obiettivi_dinamici": [
       {
-       "se": "la Hornet non può riceverti",
-       "allora": "nuovo ponte: la Enterprise"
+       "se": "la Hornet è ferma e non può ricevere nessuno",
+       "allora": "nuovo ponte: la Enterprise, più avanti sulla stessa rotta"
       },
       {
-       "se": "un temporale copre la Enterprise",
-       "allora": "segui il radiofaro a voce tra la pioggia"
+       "se": "chi pilota tocca il ponte senza prendere il cavo",
+       "allora": "si ridà motore e si rifà il giro: c'è benzina per un secondo tentativo, forse"
+      },
+      {
+       "se": "chi pilota resta a girare sulla Hornet",
+       "allora": "il mitragliere indica l'altra nave, e la lancetta della benzina scende"
       }
      ],
-     "durata_min": 9,
-     "meteo": "mattino, piovaschi, strati di nubi",
+     "durata_min": 4.5,
+     "meteo": "mattina chiara, nuvole basse e sparse, vento leggero da sud-est; più nuvole al ritorno",
      "nemici": [
-      "portaerei giapponese 1942",
-      "Zero",
-      "cacciatorpediniere"
+      "la portaerei Shokaku con la scorta",
+      "4 Zero sopra il bersaglio",
+      "1 Zero in coda durante la fuga"
      ],
      "alleati": [
-      "SBD",
-      "F4F (MANCA:F4F)",
-      "portaerei USA"
+      "il capo, il Due e altri tre SBD",
+      "la Hornet ferma, con un incrociatore e un cacciatorpediniere",
+      "la Enterprise con la sua scorta e cinque SBD parcheggiati a prua"
      ],
      "documentato": [
       {
-       "fatto": "Il primo attacco della Hornet partì dalle 07:32 con 15 SBD, 6 TBF e 8 Wildcat.",
+       "fatto": "Dalla Hornet partirono 15 SBD di due squadriglie insieme (VB-8 e VS-8), 6 TBF e 8 Wildcat.",
        "fonti": [
-        "F2"
+        "F2",
+        "F37"
        ]
       },
       {
-       "fatto": "Undici SBD della Hornet colpirono la Shokaku alle 09:27 almeno quattro volte; dovette ritirarsi.",
+       "fatto": "Una portaerei più piccola fumava già: andarono sulla Shokaku. Il capo della formazione fu abbattuto prima di arrivare; lui e il mitragliere furono salvati da un idrovolante tre giorni dopo.",
        "fonti": [
-        "F2"
+        "F37"
        ]
       },
       {
-       "fatto": "La Hornet fu colpita dalle 09:12 da bombe, siluri e due aerei; alle 10:17 toccò alla Enterprise.",
+       "fatto": "Gli Zero seguirono i bombardieri giù nella picchiata. Undici SBD attaccarono alle 09:27 e misero a segno almeno quattro bombe.",
        "fonti": [
-        "F2"
+        "F2",
+        "F37"
        ]
       },
       {
-       "fatto": "La Hornet fu abbandonata, resistette anche ai siluri e ai colpi americani e affondò alle 01:35 dopo i siluri giapponesi.",
+       "fatto": "Al ritorno la Hornet era ferma in mezzo al mare, sbandata, con la schiuma sul ponte. L'incrociatore Northampton mandava gli aerei verso la Enterprise.",
        "fonti": [
-        "F2"
+        "F37",
+        "F40"
        ]
       },
       {
-       "fatto": "Perdite di aerei: 81 americani; per i giapponesi NHHC dà 97 in una pagina e 99 in un'altra.",
+       "fatto": "La corazzata South Dakota sparò per errore su sei SBD amici.",
        "fonti": [
-        "F22",
+        "F38"
+       ]
+      },
+      {
+       "fatto": "La Enterprise, con un ascensore bloccato in alto e uno in basso, raccolse aerei delle due navi finché il ponte non ne tenne più; l'ufficiale di segnalazione continuò anche dopo l'ordine di smettere, e gli ultimi presero il primo o il secondo cavo. Chi restò fuori finì in mare.",
+       "fonti": [
+        "F38",
+        "F39"
+       ]
+      },
+      {
+       "fatto": "La Hornet fu abbandonata e affondò alle 01:35 dopo i siluri giapponesi.",
+       "fonti": [
         "F2"
        ]
       }
      ],
      "inventato": [
-      "Il pilota è immaginario.",
-      "Il rientro con appontaggio sulla Enterprise è una scelta nostra.",
-      "Numero di Zero ridotto."
+      "Il pilota, il mitragliere e tutto quello che si dicono; i nomi veri non si usano.",
+      "Tempi e distanze del ritorno: tre ore di volo stanno in un taglio in nero, e le due portaerei americane sono a otto chilometri invece di circa diciotto.",
+      "Che il mitragliere legga ad alta voce le palette: è il modo di far sentire i segnali a chi gioca, senza scritte in volo.",
+      "Che siano proprio i nostri a finire sotto il tiro della South Dakota: non si sa di quale nave fossero i sei SBD veri.",
+      "Meno Zero e meno bombardieri di quelli veri, e il capo che perde olio e torna indietro invece di cadere.",
+      "La posizione delle navi di scorta."
      ],
-     "debriefing_it": "La Shokaku ebbe il ponte distrutto e anche la Zuiho fu danneggiata, ma gli Stati Uniti persero la Hornet. Gli americani persero 81 aerei, i giapponesi quasi cento e moltissimi aviatori esperti: un successo giapponese pagato caro. La Enterprise fu danneggiata ma restò in linea.",
+     "debriefing_it": "La Shokaku prese almeno tre bombe e restò fuori dalla guerra nove mesi. La Hornet fu abbandonata e affondò nella notte. Sulla Enterprise, con due ascensori bloccati, l'ufficiale di segnalazione continuò a far scendere aerei anche dopo l'ordine di smettere, finché ci fu posto. Gli altri finirono in mare.",
      "riusa": [
-      "catapulta",
-      "appontaggio",
-      "attacco a navi",
-      "temporali",
-      "Val e Kate contro la portaerei amica"
+      "picchiata con una bomba",
+      "taglio in nero dentro la missione",
+      "ponte chiuso agli appontaggi",
+      "contraerea amica che sbaglia"
      ],
      "nuovo": [
-      "portaerei in fiamme sullo sfondo",
-      "ponte pieno che rifiuta l'appontaggio"
+      "appontare: il finale con le palette lette dal mitragliere",
+      "aerei parcheggiati sul ponte, che sono un ostacolo vero (campo «fermi»)",
+      "portaerei ferma che fuma"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op4-m2"
@@ -6906,11 +7024,39 @@
      "ente": "USNI, Naval History",
      "url": "https://www.usni.org/magazines/naval-history-magazine/2013/july/north-guadalcanal",
      "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "Magic and Lightning (marzo 2006)",
+     "ente": "Air & Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/article/0306yamamoto",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Death by P-38",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/death-by-p-38",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "Killing Yamamoto: Operation Vengeance from Roger Ames' Cockpit",
+     "ente": "Warfare History Network",
+     "url": "https://warfarehistorynetwork.com/article/killing-yamamoto-operation-vengeance-from-roger-ames-cockpit",
+     "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "The Oregonian who changed history",
+     "ente": "Portland Tribune",
+     "url": "https://portlandtribune.com/2023/04/17/the-oregonian-who-changed-history-the-downing-of-admiral-isoroku-yamamoto",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Ora dei voli del 14 febbraio 1943, meteo di quasi tutte le missioni.",
-    "Ora di decollo dei P-38 il 18 aprile da Guadalcanal (circa 07:25 secondo la memoria comune, non letta).",
+    "Ora di decollo dei P-38 il 18 aprile da Guadalcanal: le fonti lette dicono 07:10 o 07:25.",
     "Ora dell'attacco del 7 aprile e reparto degli Zero di scorta.",
     "Ora esatta del raid del 2 novembre (nella missione le 13:30), tempo atmosferico, e quali navi da guerra erano in moto nel porto.",
     "Vila (Kolombangara): nessuna fonte aperta utile, quindi scelta Munda.",
@@ -7150,47 +7296,52 @@
      "titolo_en": "OVER BOUGAINVILLE",
      "data": "1943-04-18",
      "ora": "circa 09:34 locali",
-     "luogo": "costa sud-ovest di Bougainville",
+     "luogo": "Costa sud-ovest di Bougainville",
      "tipo": "intercettazione",
      "tipo2": "combattimento",
      "aereo": "p38",
      "reparto": "339th Fighter Squadron, USAAF (gruppo di copertura)",
      "carico": "nessuno",
-     "gesto_unico": "Volare sotto i trenta metri in silenzio radio, seguendo solo bussola e orologio.",
+     "gesto_unico": "Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata.",
      "storicita": "documentata",
-     "briefing_it": "Voleremo bassi sul mare, in silenzio radio, seguendo bussola e orologio. Intercetteremo due bombardieri con un alto ufficiale nemico e sei caccia di scorta. Tu sei nella copertura: sali, tieni il cielo pulito e proteggi i quattro che attaccano. Non lasciare il tuo posto. Di questa missione non parlerai.",
-     "obiettivo": "Proteggi i quattro P-38 d'attacco finché non si sganciano.",
+     "briefing_it": "Stamattina un ammiraglio atterra a Ballale. Sappiamo il minuto. Facciamo il giro largo, a pelo d'acqua, radio muta. Quando batto le ali, viri con me. Quattro dei nostri vanno sul suo bombardiere. Io e te gli leviamo di dosso gli Zero. E nessuno mi chieda come lo sappiamo.",
+     "obiettivo": "Riporta a casa almeno tre dei quattro aerei d'attacco",
      "stelle": [
-      "Nessun P-38 del gruppo d'attacco abbattuto",
-      "Resta sotto i 30 metri fino all'avvistamento"
+      "Tornano tutti e quattro",
+      "Nessuno vi ha visti arrivare"
      ],
      "svolgimento": [
-      "0:00 volo radente sul mare, silenzio radio",
-      "1:30 avvistamento puntuale, serbatoi sganciati, la copertura sale",
-      "2:30 la scorta Zero si butta sul gruppo d'attacco",
-      "4:00 checkpoint: i bombardieri sono stati colpiti, la radio lo dice in modo asciutto",
-      "4:30 caccia in salita dai campi vicini",
-      "6:00 rientro, coprire gli ultimi"
+      "0:00 a pelo d'acqua dietro al capo, in silenzio radio: si contano gli squali",
+      "0:23 il capo batte le ali e vira; si vira con lui",
+      "0:51 ancora le ali: si gira verso la costa",
+      "1:40 avvistati alle ore undici, in alto; via i serbatoi, la sezione d'attacco va, a due aerei il serbatoio non si stacca",
+      "1:50 gli Zero di scorta scendono sui due d'attacco: si sale incontro a loro",
+      "2:45 il primo bombardiere cade nella giungla",
+      "3:15 il secondo cade in mare",
+      "3:20 punto di ripresa: polvere su Kahili, tutti a casa; tre Zero inseguono i due rimasti indietro",
+      "4:50 al largo, a decidere che cosa raccontare"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:25",
      "obiettivi_dinamici": [
       {
-       "se": "uno Zero si mette in coda a un P-38 d'attacco",
-       "allora": "priorità assoluta, la radio dà direzione e quota"
+       "se": "gli Zero di scorta scendono sui due P-38 d'attacco",
+       "allora": "salire incontro agli Zero e tenerglieli lontani finché i bombardieri non sono caduti"
       },
       {
-       "se": "un P-38 resta indietro",
-       "allora": "scortarlo fino al mare aperto"
+       "se": "due P-38 restano indietro, uno con il serbatoio attaccato",
+       "allora": "scortarli fino al mare aperto mentre salgono tre Zero da Kahili"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 5.4,
      "meteo": "mattino limpido, mare calmo [non verificato]",
      "nemici": [
-      "a6m",
-      "g3m (G4M, attaccati dal gruppo d'attacco)"
+      "6 A6M di scorta",
+      "2 G4M (li attacca la sezione d'attacco)",
+      "3 A6M da Kahili"
      ],
      "alleati": [
-      "p38"
+      "il capo e il gregario del giocatore",
+      "4 P-38 d'attacco, due dei quali con il serbatoio che non si stacca"
      ],
      "documentato": [
       {
@@ -7220,21 +7371,58 @@
         "F12",
         "F13"
        ]
+      },
+      {
+       "fatto": "Volarono a pelo d'acqua per più di due ore, in silenzio radio, con bussola e orologio; il capo batteva le ali per annunciare le virate.",
+       "fonti": [
+        "F13",
+        "F27"
+       ]
+      },
+      {
+       "fatto": "In cabina faceva molto caldo; per restare svegli qualcuno contava gli squali: uno arrivò a 48. Un P-38 sfiorò l'acqua con le eliche.",
+       "fonti": [
+        "F28",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "Il primo a vedere i giapponesi li annunciò alle ore undici, in alto; ci si aspettava un bombardiere solo, erano due.",
+       "fonti": [
+        "F26"
+       ]
+      },
+      {
+       "fatto": "A uno dei quattro d'attacco non si staccò il serbatoio e il suo gregario restò con lui: all'inizio attaccarono in due.",
+       "fonti": [
+        "F13",
+        "F26"
+       ]
+      },
+      {
+       "fatto": "La morte dell'ammiraglio fu annunciata dal Giappone il 21 maggio.",
+       "fonti": [
+        "F12",
+        "F13"
+       ]
       }
      ],
      "inventato": [
-      "Il giocatore è un pilota immaginario della copertura: non spara al bombardiere dell'ammiraglio.",
-      "Il combattimento della copertura con la scorta e con caccia in salita da Kahili è composto da noi.",
-      "Nessun volto e nessuna scena della caduta."
+      "Il giocatore è un pilota immaginario della copertura: non spara ai bombardieri.",
+      "Il combattimento della copertura con la scorta e con gli Zero in salita da Kahili: nella realtà la copertura salì in alto e quasi non combatté.",
+      "Le rotte sono quelle vere solo nel disegno: l'ultimo tratto dura un minuto e mezzo invece di mezz'ora, e il capo gira a destra per la costa.",
+      "I nomi in codice, le parole dei piloti e la battuta finale.",
+      "Il secondo bombardiere cade in mare davanti a Bougainville, più vicino di dov'è davvero."
      ],
-     "debriefing_it": "I due bombardieri furono abbattuti e l'ammiraglio Yamamoto morì. Un pilota di P-38 non rientrò. Chi avesse abbattuto l'aereo dell'ammiraglio fu discusso per decenni: ufficialmente il merito resta diviso a metà fra Rex Barber e Thomas Lanphier. Per la marina giapponese fu un colpo duro.",
+     "debriefing_it": "I due bombardieri furono abbattuti e l'ammiraglio Yamamoto morì. Un pilota di P-38, Raymond Hine, non rientrò. Chi avesse abbattuto l'aereo dell'ammiraglio fu discusso per decenni: ufficialmente il merito è diviso fra Rex Barber e Thomas Lanphier. Per la marina giapponese fu un colpo duro.",
      "riusa": [
-      "ricognitore e bombardieri da intercettare",
-      "gregari"
+      "bombardieri con la scorta",
+      "gregari",
+      "aerei che vanno accompagnati"
      ],
      "nuovo": [
-      "volo radente con silenzio radio",
-      "volo con bussola e tempo"
+      "volo a pelo d'acqua in silenzio radio",
+      "virate annunciate dal capo con le ali"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op6-m1"
@@ -10174,6 +10362,20 @@
      "ente": "US Navy su ibiblio",
      "url": "http://www.ibiblio.org/pha/comms/1944-11.html",
      "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Suicide Attacks (COMINCH P-009), aprile 1945",
+     "ente": "US Navy, NHHC Online Library",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/a/suicide-attacks-apr-1945.html",
+     "aperta": true
+    },
+    {
+     "id": "F20",
+     "titolo": "Aircraft Control Manual (RADEIGHT-A), cap. 26",
+     "ente": "US Navy, copia HyperWar",
+     "url": "https://www.ibiblio.org/hyperwar/USN/ref/RADEIGHTA/RADEIGHTA-26.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10187,7 +10389,8 @@
     "Clark, 5 novembre: con quale ora sono scritte le 7:30 dell'intercettazione (qui si è presa l'ora di Tokyo, +9), e dove stavano di preciso hangar e aerei dispersi",
     "Che la Zuiho sia il bersaglio adatto alla prima ondata: scelta di gioco",
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
-    "Unità kamikaze e nomi dei piloti: non usati"
+    "Unità kamikaze e nomi dei piloti: non usati",
+    "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10675,49 +10878,50 @@
      "titolo_en": "GUARDING THE GULF",
      "data": "1944-11-01",
      "ora": "13:30 locali",
-     "luogo": "Golfo di Leyte meridionale",
+     "luogo": "Baia di San Pedro, golfo di Leyte",
      "tipo": "pattugliamento",
      "tipo2": "difesa_flotta",
-     "aereo": "f6f",
-     "reparto": "INVENTATO: pattuglia da caccia imbarcata",
+     "aereo": "p38",
+     "reparto": "INVENTATO: pattuglia di P-38 di base a Tacloban",
      "carico": "nessuno",
-     "gesto_unico": "Incrociare fra sole e convoglio: ogni attaccante va fermato lontano, mai sopra le navi.",
+     "gesto_unico": "Contare gli amici che rientrano: il nemico si accoda a loro, e chi è di troppo va guardato da vicino.",
      "storicita": "ispirata",
-     "briefing_it": "Sotto di voi ci sono trasporti e cacciatorpediniere. Oggi il nemico attacca le navi fino all'impatto. Il vostro compito è fermarlo lontano. Guardate in alto e nelle nuvole, restate tra il sole e il convoglio. Ogni aereo fermato in tempo significa marinai che tornano a casa.",
-     "obiettivo": "Ferma gli attaccanti lontano dal convoglio: al massimo un trasporto colpito",
+     "briefing_it": "Sotto di voi ci sono due navi da trasporto e un cacciatorpediniere. Oggi il nemico si butta sulle navi, e per arrivarci si nasconde dietro ai nostri che rientrano. Vi diremo quanti sono partiti. Voi contate quanti tornano. Chi è di troppo, andate a guardarlo da vicino.",
+     "obiettivo": "Trova chi si nasconde fra gli aerei che rientrano: al massimo una nave colpita",
      "stelle": [
-      "Nessun trasporto colpito",
-      "Tutti gli attaccanti fermati oltre una distanza di sicurezza dalle navi"
+      "Nessuna nave colpita",
+      "Rosso Quattro arriva a casa"
      ],
      "svolgimento": [
-      "0:00 pattuglia calma in cerchio sul golfo",
-      "1:30 primo contatto alto, lontano",
-      "3:00 attaccanti a gruppi di due da direzioni diverse (checkpoint)",
-      "5:00 un attaccante basso dietro un'isola",
-      "6:30 cielo libero, la radio chiede di restare di guardia"
+      "0:00 di guardia sopra le navi: chi rientra passa di qui per farsi contare",
+      "0:15 i Blu sono partiti in quattro e tornano in cinque",
+      "1:30 due voli insieme, da sud e da ovest: uno dei due ha un aereo di troppo",
+      "2:20 checkpoint: i Rossi tornano in quattro, il conto torna, e due nemici arrivano allo scoperto da est",
+      "3:00 Rosso Quattro chiama da lontano, con un motore solo: allora chi vola al suo posto?",
+      "4:00 Rosso Quattro rientra per ultimo, con due Zero alle spalle"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
       {
-       "se": "un attaccante entra nel raggio della contraerea",
-       "allora": "la radio chiede di allontanarsi e lascia il compito alle navi"
+       "se": "chi è di troppo arriva vicino alle navi senza che nessuno lo guardi",
+       "allora": "si stacca dagli amici e si butta sulla nave più vicina"
       },
       {
-       "se": "una nave è danneggiata",
-       "allora": "il tono della radio resta sobrio e l'obiettivo passa a coprire i soccorsi"
+       "se": "Rosso Quattro chiama da lontano",
+       "allora": "va accompagnato fino alle navi"
       }
      ],
-     "durata_min": 7,
-     "meteo": "primo pomeriggio, nuvole basse sulle isole [da verificare], golfo calmo",
+     "durata_min": 5,
+     "meteo": "primo pomeriggio, nuvole sparse [da verificare], golfo calmo",
      "nemici": [
-      "d3a",
       "a6m",
-      "MANCA:P1Y Frances"
+      "g4m"
      ],
      "alleati": [
       "trasporto",
       "cacciatorpediniere",
-      "f6f gregario"
+      "p38 gregario",
+      "p38 e b25 che rientrano"
      ],
      "documentato": [
       {
@@ -10732,22 +10936,49 @@
        "fonti": [
         "F10"
        ]
+      },
+      {
+       "fatto": "Fra i modi con cui gli attaccanti suicidi arrivano sulle navi, la Marina americana elenca quello di accodarsi agli aerei amici che rientrano, per confondersi con i loro segnali radio.",
+       "fonti": [
+        "F19"
+       ]
+      },
+      {
+       "fatto": "Arrivano anche da sopra la terra più vicina, in piccoli gruppi, da direzioni e quote diverse, e mandano aerei a fare da esca.",
+       "fonti": [
+        "F19"
+       ]
+      },
+      {
+       "fatto": "Dal 27 ottobre la difesa aerea di Leyte passa ai P-38 dell'Esercito, di base a Tacloban.",
+       "fonti": [
+        "F11"
+       ]
+      },
+      {
+       "fatto": "In seguito i gruppi che rientrano devono girare attorno a cacciatorpediniere avanzati, i «Tomcat», dove una pattuglia controlla che nessun nemico li segua.",
+       "fonti": [
+        "F20"
+       ]
       }
      ],
      "inventato": [
-      "La pattuglia del giocatore e i trasporti che protegge, lontani dall'Abner Read",
-      "La presenza di F6F sul golfo in quell'ora"
+      "La pattuglia del giocatore, le tre navi che protegge e tutte le parole alla radio, lontano dall'Abner Read",
+      "I voli che rientrano: quali, quanti e da dove",
+      "Che già il 1° novembre chi rientra passi sopra una nave per farsi contare",
+      "Rosso Quattro e il suo motore"
      ],
-     "debriefing_it": "Quel pomeriggio, nel golfo, l'Abner Read fu colpito e affondò; 22 marinai persero la vita e altri cacciatorpediniere subirono danni. Le navi continuarono per settimane a presidiare Leyte sotto attacco. Fu uno dei primi segni di quanto questa nuova forma di attacco sarebbe durata.",
+     "debriefing_it": "Quel pomeriggio, nel golfo, l'Abner Read fu colpito e affondò; 22 marinai persero la vita e altri cacciatorpediniere subirono danni. Più tardi la flotta mise dei cacciatorpediniere apposta, chiamati Tomcat: chi rientrava ci girava attorno, e una pattuglia controllava che dietro non ci fosse nessuno.",
      "riusa": [
       "pattuglia",
       "difesa flotta",
-      "incursioni nemiche"
+      "nemici con il segno degli amici"
      ],
      "nuovo": [
+      "contare le formazioni che rientrano",
       "attaccante in avvicinamento senza inquadrature dell'impatto"
      ],
-     "teatro_kit": "salomone",
+     "teatro_kit": "leyte",
      "si_apre_dopo": "op9-m3"
     },
     {
