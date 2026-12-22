@@ -527,7 +527,7 @@ void fragment() {
 	vec3 luce_schiuma = sole_bianco * (0.34 + 0.45 * max(dot(n, sole_dir), 0.0)) * (0.35 + 0.65 * giorno) + luce_diffusa * 0.95;
 	col = mix(col, BIANCO_SCHIUMA * luce_schiuma * (0.80 + 0.36 * grana) * (1.0 + 0.45 * tempesta), bianca);
 
-	ALBEDO = col;
+	ALBEDO = al_motore(col);
 	// in fondo il mare sfuma del tutto nel colore del cielo: l'orizzonte non ha righe
 	FOG = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
 }

@@ -338,3 +338,33 @@ func prova_il_rovescio_cambia_solo_cio_che_si_vede_da_qui() -> void:
 	verifica(Cielo._distanza(cielo.toni_in_uso(), toni) < 0.02 and not pioggia._strato.visible, "e colori e pioggia pure")
 	Mondo.cambiato.disconnect(conta)
 	_ripristina()
+
+
+## Nel browser (renderer Compatibility) ALBEDO, EMISSION e il cielo si scrivono in sRGB: senza al_motore() il giorno usciva blu
+## cobalto col mare nero (visto il 22/12). E chi è trasparente lì si fonde con blend_mix, se no gli orli escono chiari
+func prova_i_colori_sono_gli_stessi_nel_browser() -> void:
+	var visti: int = 0
+	for cartella: String in ["cielo", "nuvole/sagome", "oceano", "isole"]:
+		for file: String in DirAccess.get_files_at("res://" + cartella):
+			if not file.ends_with(".gdshader"):
+				continue
+			var testo: String = FileAccess.get_file_as_string("res://%s/%s" % [cartella, file])
+			if testo.contains("shader_type canvas_item"):
+				continue
+			visti += 1
+			var luce: bool = not testo.contains("#ifdef NEL_BROWSER")
+			var nel_browser: bool = false
+			for riga: String in testo.split("\n"):
+				if riga.begins_with("#"):
+					nel_browser = riga.contains("NEL_BROWSER")
+				var r: String = riga.strip_edges()
+				var scrive: bool = r.begins_with("ALBEDO") or r.begins_with("EMISSION") or (r.begins_with("COLOR") and testo.contains("shader_type sky"))
+				if scrive and (luce or nel_browser):
+					verifica(r.contains("= al_motore("), "%s/%s passa il colore da al_motore(): %s" % [cartella, file, r])
+				if r.contains("source_color"):
+					var nome: String = r.get_slice(" : ", 0).get_slice(" ", 2)
+					verifica(testo.contains("da_foto(%s)" % nome) or testo.contains("da_foto(texture(%s," % nome)
+							or testo.contains(" = texture(%s, " % nome) and testo.contains(".rgb = da_foto("), "%s/%s legge %s con da_foto()" % [cartella, file, nome])
+			if testo.contains("blend_premul_alpha"):
+				verifica(testo.contains("#if CURRENT_RENDERER == RENDERER_COMPATIBILITY\nrender_mode unshaded, blend_mix"), file + " nel browser si fonde con blend_mix")
+	verifica(visti >= 9, "shader del mondo controllati: %d" % visti)

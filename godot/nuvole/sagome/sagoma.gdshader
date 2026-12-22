@@ -3,7 +3,11 @@
 // accende il lato giusto. Il cartello è un poligono di otto punti attorno al disegno (atlante_contorni.json, cuoci.py):
 // niente angoli vuoti da ridisegnare. Letture di texture per punto: 2-3 lontano, al più 7 da vicino.
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;      // vedi comune/colore.gdshaderinc
+#else
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://nuvole/luce.gdshaderinc"
@@ -363,6 +367,10 @@ void fragment() {
 	// i due fogli insieme coprono esattamente quanto il cartello solo: davanti la metà, dietro il resto
 	float davanti = alfa * 0.5 * misure.w;
 	alfa = misure.z > 0.5 ? davanti : (alfa - davanti) / max(1.0 - davanti, 0.004);
+#ifdef NEL_BROWSER
+	ALBEDO = al_motore(col);
+#else
 	ALBEDO = col * alfa;
+#endif
 	ALPHA = alfa;
 }
