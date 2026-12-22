@@ -33,10 +33,7 @@ func apri(id: String) -> void:
 	_terra = null
 	if mappa.is_empty():
 		return
-	var r: Array = mappa["rettangolo"]
-	var lati: Array = mappa["lati"]
-	_terra = GrigliaQuote.new(r[0], r[1], mappa["passo"], int(lati[0]), int(lati[1]), mappa["quota_min"], mappa["quota_max"],
-			FileAccess.get_file_as_bytes(MAPPE % [id, "bin"]))
+	_terra = GrigliaQuote.di_mappa(mappa)
 
 
 ## quota del terreno o del mare in un punto, m

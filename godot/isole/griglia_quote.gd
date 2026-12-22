@@ -13,6 +13,12 @@ var quota_max: float
 var byte: PackedByteArray
 
 
+## l'ultima mappa intera aperta: la tiene in vita chi la usa, qui resta solo il segno
+static var _aperta: WeakRef = null
+static var _aperta_da: String = ""
+static var _turno := Mutex.new()
+
+
 func _init(x: float, z: float, ogni: float, colonne: int, righe: int, minima: float, massima: float, dati: PackedByteArray) -> void:
 	x0 = x
 	z0 = z
@@ -27,6 +33,29 @@ func _init(x: float, z: float, ogni: float, colonne: int, righe: int, minima: fl
 ## i file del dettaglio sono compressi con gzip (il nome resta .bin: l'esportazione include solo quelli)
 static func apri_gz(via: String) -> PackedByteArray:
 	return FileAccess.get_file_as_bytes(via).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+
+
+## La mappa intera di un teatro, da `dati/mappe/<id>.json`. Il disegno e la simulazione leggono le stesse quote: chi arriva
+## secondo prende quelle già aperte (8 MB in meno, che su un iPhone nel browser contano). Il .bin può essere compresso con gzip
+static func di_mappa(mappa: Dictionary) -> GrigliaQuote:
+	var via: String = "res://dati/mappe/" + String(mappa["file"])
+	_turno.lock()
+	var g: GrigliaQuote = _aperta.get_ref() as GrigliaQuote if _aperta != null and _aperta_da == via else null
+	if g == null:
+		var r: Array = mappa["rettangolo"]
+		var lati: Array = mappa["lati"]
+		g = GrigliaQuote.new(r[0], r[1], mappa["passo"], int(lati[0]), int(lati[1]), mappa["quota_min"], mappa["quota_max"], leggi(via))
+		_aperta = weakref(g)
+		_aperta_da = via
+	_turno.unlock()
+	return g
+
+
+## un file di quote, compresso o no: due byte per campione
+static func leggi(via: String) -> PackedByteArray:
+	var dati: PackedByteArray = FileAccess.get_file_as_bytes(via)
+	var gz: bool = dati.size() > 2 and dati[0] == 0x1f and dati[1] == 0x8b
+	return dati.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP) if gz else dati
 
 
 func contiene(x: float, z: float) -> bool:
