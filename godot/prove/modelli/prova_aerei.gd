@@ -379,7 +379,9 @@ func prova_carrello() -> void:
 func prova_ruote_a_terra() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
-		if v.find_children("Carrello_*", "MeshInstance3D", true, false).is_empty() or v.scheda.grezza.has("carrello"):
+		# il C-47 spiega il suo carrello nella scheda perché da chiuso sporge a metà (`ruote_fuori`): a terra ci va lo stesso, e senza i
+		# suoi numeri a Wau affondava nella pista fino ai motori (op5-m2). Restano fuori i galleggianti del PBY
+		if v.find_children("Carrello_*", "MeshInstance3D", true, false).is_empty() or (v.scheda.grezza.has("carrello") and not v.scheda.grezza.has("ruote_fuori")):
 			v.queue_free()
 			continue
 		(v.mezzo as Aereo).comandi.carrello = true

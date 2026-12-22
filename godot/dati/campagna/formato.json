@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 15,
+ "versione": 22,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
@@ -65,6 +65,7 @@
   "guida": { "dal": "op3-m2", "campi": { "chi": "gruppo", "punti": "rotta", "davanti_m": "numero" }, "finisce": "mai: fa strada lungo i punti, sempre davanti a chi lo segue; se quello resta indietro rallenta e gira, senza mai lasciarlo" },
   "naviga": { "dal": "op3-m2", "campi": { "schiva_m": "numero", "rotta?": "numero" }, "finisce": "mai. Solo per le navi: tiene rotta e nodi (con «rotta» ne prende una nuova, e ci arriva con il suo timone: dal formato 6); se un silurante, un picchiatore o un siluro nemico arriva sotto quella distanza vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta. 0 = non schiva" },
   "mitraglia": { "dal": "op1-m1", "campi": { "bersagli": "bersagli", "rotta": "numero", "giro": ["destra", "sinistra"], "quota_m": "numero", "ogni_s": "numero" }, "finisce": "mai. In fila indiana, uno per volta: una raffica sul primo bersaglio ancora in piedi, volando su quella rotta a quella quota sul terreno, poi il giro del campo sempre dalla stessa parte e si ricomincia; «ogni_s» è quanto ci mette un aereo a fare il giro. Non attacca gli aerei: chi viene inseguito stringe la virata, sempre dalla parte del giro" },
+  "atterra": { "dal": "op5-m2", "campi": { "pista": "ponte_o_pista", "punti": "rotta", "posto": "posto" }, "finisce": "quando è fermo al suo posto. Per un aereo solo: segue i punti alla sua velocità, dall'ultimo scende dritto sull'asse della pista (o del ponte), mette fuori il carrello a due chilometri, posa le ruote e rulla fino al «posto»: metri oltre il centro della pista nel verso in cui atterra, metri a destra. Nel finale non schiva nessuno: è il momento in cui va coperto. Quando tocca c'è l'evento TOCCO con «chi» il gruppo" },
   "pattuglia": { "dal": "op3-m2", "campi": { "centro": "luogo", "raggio_m": "numero", "ingaggia_m": "numero" }, "finisce": "mai: gira in tondo e attacca chi entra in quella distanza" }
  }
 }

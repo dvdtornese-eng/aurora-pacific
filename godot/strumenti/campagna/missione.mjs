@@ -9,8 +9,8 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11, 'op4-g1': 12 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
-const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11, 'op4-g1': 12, 'op5-m2': 22 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const DUE_MOTORI = ['c47', 'g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
 const NAVE_NASCOSTA = 15;   // da questo formato una nave nemica può restare senza segno, anche sulla carta, finché qualcuno non la trova
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
 const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
@@ -22,8 +22,8 @@ const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
 const FUMI = ['nero', 'grande', 'medio', 'piccolo', 'bianco'];
 const PARTI = ['usa', 'giappone'];
 /** le piste disegnate sulla mappa della missione: il motore le conosce per nome */
-const pisteVere = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).piste ?? [] : []; };
-const pisteDi = mappa => pisteVere(mappa).map(p => p.nome);
+export const pisteVere = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).piste ?? [] : []; };
+export const pisteDi = mappa => pisteVere(mappa).map(p => p.nome);
 const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile', 'idrovolante'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
@@ -88,6 +88,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
     luogo: v => v === 'partenza' || [punti, gruppi, bersagli, navi].some(x => esiste(x, v)),   // «partenza»: dove il giocatore ha cominciato
     portaerei: v => navi.get(v)?.classe === 'portaerei',
+    posto: v => Array.isArray(v) && v.length === 2 && v.every(numero),   // sulla pista: metri oltre il centro, metri a destra
     ponte_o_pista: v => TIPI.portaerei(v) || pisteDi(m.ambiente?.mappa).includes(v),   // sul sentiero di discesa sono la stessa cosa
     soggetto: v => [gruppi, bersagli, navi].some(x => esiste(x, v)),
     strumenti: v => Array.isArray(v) && v.length > 0 && v.every(x => FORMATO.strumenti.includes(x)), numeri: v => Array.isArray(v) && v.every(numero),
@@ -124,6 +125,16 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (v.tipo === 'bombarda' && v.quota_m !== undefined) { if (m.formato < VERSIONE['op1-g2']) no(dove, `la quota della corsa c'è dal formato ${VERSIONE['op1-g2']}`); if (!(v.quota_m >= 200 && v.quota_m <= m.area.tetto_m)) no(dove, `bombarda: quota ${v.quota_m} impossibile`); }
     if (v.tipo === 'bombarda' && v.corte_m !== undefined) { if (m.formato < VERSIONE['op4-g1']) no(dove, `le bombe corte ci sono dal formato ${VERSIONE['op4-g1']}`); if (!(v.corte_m >= 200 && v.corte_m <= 2000)) no(dove, 'corte_m va da 200 a 2000 metri: meno, e la rosa prende lo stesso la nave'); }
     if (v.tipo === 'rotta' && v.discesa !== undefined) { if (m.formato < VERSIONE['op1-g2']) no(dove, `la discesa ripida c'è dal formato ${VERSIONE['op1-g2']}`); if (!(v.discesa >= 0.05 && v.discesa <= 0.5)) no(dove, `rotta: discesa ${v.discesa} impossibile`); }
+    if (v.tipo === 'atterra') {
+      const g = m.gruppi.find(x => x.compito === v || m.inneschi.some(i => i.allora.some(z => z.compito === v && z.gruppo === x.id))), p = pisteVere(m.ambiente?.mappa).find(x => x.nome === v.pista);
+      if (g && g.quanti !== 1) no(dove, `atterra: si scende uno per volta, «${g.id}» sono ${g.quanti}`);
+      if (p && v.punti.every?.(terna) && TIPI.posto(v.posto)) {
+        const u = v.punti.at(-1), l = Math.hypot(...p.direzione), asse = [(u[0] - p.centro[0]), (u[2] - p.centro[1])], lungo = (asse[0] * p.direzione[0] + asse[1] * p.direzione[1]) / l, largo = (asse[0] * p.direzione[1] - asse[1] * p.direzione[0]) / l;
+        if (Math.abs(lungo) < p.lunghezza / 2 + 1200) no(dove, 'atterra: l\'ultimo punto è troppo vicino alla pista, non fa in tempo a scendere');
+        if (Math.abs(largo) > Math.abs(lungo) * 0.35) no(dove, 'atterra: l\'ultimo punto non è sul prolungamento della pista');
+        if (Math.abs(v.posto[0]) > p.lunghezza / 2 - 20 || Math.abs(v.posto[1]) > p.larghezza / 2) no(dove, 'atterra: il posto è fuori dalla pista');
+      }
+    }
     if (v.tipo === 'naviga' && v.rotta !== undefined) { if (m.formato < 6) no(dove, 'una rotta nuova per una nave c\'è dal formato 6'); if (!(v.rotta >= 0 && v.rotta < 360)) no(dove, 'rotta impossibile'); }
     if (Array.isArray(v.bersagli) && v.aerei_per_bersaglio) {
       const g = [...gruppi.values()].find(x => x.compito === v);
@@ -246,6 +257,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
   };
   segni(m.segna, 'segna');
   for (const o of m.obiettivi) {
+    if (o.conta !== undefined && !(Array.isArray(o.conta) && o.conta.length && o.conta.every(g => m.gruppi.some(x => x.id === g)))) no(`obiettivo ${o.id}, conta`, 'vuole i nomi di uno o più gruppi della missione');
+    if (o.conta && m.formato < 22) no('formato', '«conta» è nato con il formato 22');
     segni(o.segna, `obiettivo ${o.id}, segna`); segni(o.poi, `obiettivo ${o.id}, poi`);
     const mostra = (o.segna ?? daFermare(o.riesce)).length > 0;
     if (!mostra && !o.senza_segno) no(`obiettivo ${o.id}`, 'niente da segnare a schermo: chi gioca non sa dove andare. Serve «segna», oppure «senza_segno» con il motivo');

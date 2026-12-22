@@ -45,6 +45,7 @@
    { "nome": "Posamine Okinoshima", "ids": ["okinoshima"], "genere": "nave", "originale": "manca; il Fubuki può farne le veci", "nota": "bersaglio della prima picchiata di op2-m2, legato fra due cacciatorpediniere: 125 metri, i piloti lo presero per un incrociatore leggero" },
    { "nome": "Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner)", "ids": ["hadley"], "genere": "nave", "originale": "manca; il Fletcher può farne le veci", "nota": "in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher" },
    { "nome": "Cacciatorpediniere Evans (classe Fletcher)", "ids": ["evans"], "genere": "nave", "originale": "non serve: è proprio un Fletcher", "nota": "basta il numero 552 sulla prua" },
+   {"nome": "C-47 Skytrain", "ids": ["c47"], "genere": "aereo", "originale": "fatto: `godot/mezzi/aerei/c47` (22/12, thread «Preparare gli aerei di Midway»), da unire insieme a op5-m2", "nota": "in op5-m2 il filmato d'apertura gli sta accanto e il giocatore lo segue fino a terra: il B-25 può farne le veci solo finché non arriva"},
    { "nome": "B-17 Flying Fortress", "ids": ["b17"], "genere": "aereo", "originale": "manca; il B-25 può farne le veci solo da lontano", "nota": "in op5-m3 sono tre puntini a 2.100 metri sopra il convoglio, visti dal pelo dell'acqua: non serve da vicino. Servirà per le missioni di scorta: 31,6 metri d'apertura, quattro motori, deriva grande" }
  ]
 }

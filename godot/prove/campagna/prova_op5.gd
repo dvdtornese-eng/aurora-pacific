@@ -25,6 +25,24 @@ func prova_op5_m1_gli_zero_arrivano_alle_spalle() -> void:
 			verifica(a.vel.x > 100.0, "op5-m1: volano dalla stessa parte del giocatore")
 
 
+## op5-m2: tre trasporti scendono uno per volta sulla pista in salita; chi li segue giù glieli toglie di dosso, chi sta a guardare ne perde due
+func prova_op5_m2_il_ponte_di_wau() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-m2", 0.5, 3)
+	for id: StringName in [&"libero_uno", &"terra_uno", &"bombardieri", &"ferito", &"dalla_montagna", &"finita"]:
+		verifica(b.storia.scattati.has(id), "op5-m2: chi la vince passa da «%s»" % id)
+	var pista: Ponte = Portaerei.di(b, &"wau")
+	var fermi: Array[Aereo] = []
+	for g: StringName in [&"uno", &"due"]:
+		var a: Aereo = b.primo_di(g)
+		if a != null and a.vivo:
+			fermi.append(a)
+			var dove: Vector3 = pista.dentro(a.pos)
+			verifica(a.a_terra and pista.sopra(dove.x, dove.z), "op5-m2: «%s» è fermo sulla pista" % g)
+	if fermi.size() == 2:
+		verifica((fermi[0].pos - fermi[1].pos).length() > 25.0, "op5-m2: e non uno dentro l'altro")
+	uguale(_gioca(&"op5-m2", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-m2: i compagni non la vincono da soli")
+
+
 ## op5-m3: si spazza il ponte, la bomba salta sull'acqua, e il cacciatorpediniere colpito dal capo finisce addosso a uno dei suoi
 func prova_op5_m3_il_mare_di_bismarck() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op5-m3", 0.5, 3)

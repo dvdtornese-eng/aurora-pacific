@@ -520,6 +520,15 @@ func prova_riquadro_in_alto() -> void:
 	p.aerei[-1].vivo = false
 	uguale(_quadro(b), ["BOMBERS", "4", false], "uno di meno")
 	b.smonta()
+	# i C-47 da scortare sono trasporti, non bombardieri (op5-m2)
+	var c47: Aereo = Aereo.new()
+	c47.tipo = &"c47"
+	c47.ruolo = &"bombardiere"
+	uguale(Obiettivi._nome_degli_aerei([c47]), "TRANSPORTS", "un C-47 non è un bombardiere")
+	var prima: String = Traduzioni.lingua
+	Traduzioni.imposta("it")
+	uguale(Traduzioni.t("TRANSPORTS"), "TRASPORTI", "e in italiano si legge")
+	Traduzioni.imposta(prima)
 	b = _banco("")
 	uguale(_quadro(b), ["ZEROS", "4", false], "volo libero")
 	b.smonta()
@@ -537,6 +546,8 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 			b.passo(ComandiVolo.new())
 		o.aggiorna(b)       # senza eventi, come quando si riprende da metà
 		var q: Array = o.quadro(b, dati, false)
+		if id == &"op5-m2":
+			uguale(q, ["TRANSPORTS", "3", true], "si contano i trasporti, anche se i segni stanno sui caccia")
 		nota("%s: %s" % [id, " ".join(q.map(func(v: Variant) -> String: return str(v)))])
 		verifica(q.is_empty() or q[0] != "ZEROS" or id in [&"op8-m1", &"op9-m1"], "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo; e sopra la Essex le file da rompere sono le loro
 		for d: Dictionary in dati["obiettivi"]:

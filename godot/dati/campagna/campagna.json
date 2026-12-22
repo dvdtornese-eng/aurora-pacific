@@ -6112,6 +6112,34 @@
      "ente": "HyperWar",
      "url": "https://www.ibiblio.org/hyperwar/USN/USN-Chron/USN-Chron-1943.html",
      "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "C-47 \"Early Delivery\" 41-38658",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/aircraft/c-47/41-38658.html",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "Battle of Wau",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Wau",
+     "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "Japanese missions against Wau Airfield",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/airfield/png/wau/missions-wau.html",
+     "aperta": true
+    },
+    {
+     "id": "F34",
+     "titolo": "Wau-Salamaua 1942",
+     "ente": "DVA Anzac Portal",
+     "url": "https://anzacportal.dva.gov.au/resources/wau-salamaua-1942",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -6119,7 +6147,6 @@
     "Il 90th Bomb Squadron al Mare di Bismarck: confermato da Pacific Wrecks, non da una seconda fonte ufficiale aperta. In quella data il reparto madre era il 3rd Attack (Bombardment Light) Group: controllare il nome esatto di gruppo e squadrone.",
     "Il termine mast-height: nessuna pagina aperta lo definisce. Di norma indica lo sgancio diretto contro la nave all'altezza degli alberi, senza rimbalzo, ma va confermato su una fonte.",
     "Numero del 30 Squadron RAAF e dei Beaufighter (13): 30 Squadron da DVA e RAAF, 13 da AWM e A&SF.",
-    "Ruolo del 39th FS il 6 febbraio: nessuna fonte lo cita, la presenza dei P-38 in m2 è inventata.",
     "Quale reparto fece l'osservazione su Wewak del 13 agosto e se fu fotografica.",
     "Che il 90th abbia attaccato il 17 agosto proprio quei tre campi: la fonte gli attribuisce dichiarazioni a Wewak.",
     "Kenney, 348th FG: data del primo combattimento dei P-47 in Nuova Guinea (arrivo 23 giugno 1943 da una sola fonte). Il P-47 razorback (p47d) può entrare in missioni extra da agosto 1943.",
@@ -6277,55 +6304,56 @@
      "titolo_it": "Il ponte di Wau",
      "titolo_en": "BRIDGE TO WAU",
      "data": "1943-02-06",
-     "ora": "mattina, ora esatta non nota",
+     "ora": "10:30 locali circa",
      "luogo": "Valle di Wau",
      "tipo": "scorta",
      "tipo2": "difesa_base",
      "aereo": "p38",
-     "reparto": "INVENTATO: sezione di copertura alta in P-38 aggregata alla scorta dei trasporti",
+     "reparto": "39th Fighter Squadron, 35th Fighter Group",
      "carico": "nessuno",
-     "gesto_unico": "Coprire trasporti lenti che si infilano in una valle e si posano in salita.",
+     "gesto_unico": "Scendere nella valle cieca con ogni trasporto, togliergli i caccia di dosso e tirare su prima della montagna in fondo.",
      "storicita": "ispirata",
-     "briefing_it": "A Wau si vive di quello che scende dal cielo. Tre C-47 stanno per infilarsi nella valle e posarsi su una pista corta, in salita. Caccia e bombardieri giapponesi arrivano da Lae. Tu copri dall'alto: resta vicino ai trasporti, non inseguire lontano. Ogni C-47 a terra vale uomini e munizioni.",
-     "obiettivo": "Far atterrare almeno due C-47 su tre.",
+     "briefing_it": "A Wau non arriva nessuna strada. Tutto quello che hanno scende dal cielo. Tre trasporti scendono uno per volta, su una pista corta e in salita. Non possono sparare e non possono virare. Gli Zero lo sanno. Scendi con ognuno, togligli i caccia di dosso, poi tira su. La valle finisce contro una montagna.",
+     "obiettivo": "Porta a terra almeno due trasporti su tre",
      "stelle": [
-      "Salvare tutti e tre i C-47",
-      "Abbattere i bombardieri prima che colpiscano la pista"
+      "Tutti e tre i trasporti a terra",
+      "I bombardieri non arrivano sulla pista"
      ],
      "svolgimento": [
-      "0:00 scendere sopra le creste insieme ai C-47",
-      "1:00 primi Ki-43 sui trasporti",
-      "2:30 i bombardieri puntano la pista",
-      "4:00 punto di ripresa, il primo C-47 in finale",
-      "5:30 ultimi attacchi durante gli atterraggi",
-      "6:30 la radio conferma i trasporti a terra"
+      "0:00 tre C-47 sopra la valle: il primo scende già verso la pista",
+      "0:30 due Ki-43 dietro al primo: giù con lui, poi su prima della montagna",
+      "1:00 primo punto di ripresa: sei bombardieri da nord, di fronte a chi risale",
+      "2:10 altri due Ki-43 dietro al secondo trasporto",
+      "2:30 il terzo resta con un motore solo e scende subito",
+      "3:00 due Ki-43 dietro al terzo, e un altro che scavalca la montagna e gli viene incontro"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:50",
      "obiettivi_dinamici": [
       {
-       "se": "i bombardieri arrivano sulla pista",
-       "allora": "la radio chiede di rompere la formazione prima dello sgancio"
+       "se": "i bombardieri arrivano dalla valle",
+       "allora": "si risale e si rompe la formazione prima della pista"
       },
       {
-       "se": "un C-47 è colpito",
-       "allora": "accelera la discesa e va coperto fino al tocco"
+       "se": "il terzo C-47 perde un motore",
+       "allora": "scende subito, più lento, e va coperto fino a terra"
       },
       {
-       "se": "le nuvole chiudono il passo",
-       "allora": "la visibilità cala e i trasporti cambiano rotta di avvicinamento"
+       "se": "il giocatore è basso oltre la pista e punta la montagna",
+       "allora": "il capo gli grida di tirare su"
       }
      ],
-     "durata_min": 7,
-     "meteo": "mattino, nuvole basse sui passi",
+     "durata_min": 4.5,
+     "meteo": "mattino, tempo buono, cumuli sparsi",
      "nemici": [
-      "MANCA:Ki-43",
-      "MANCA:Ki-48"
+      "2, poi 2, poi 3 Ki-43 «Oscar» sui trasporti",
+      "3 Ki-43 in alto",
+      "6 bombardieri Ki-21 «Sally»"
      ],
      "alleati": [
-      "c47",
-      "MANCA:P-39",
-      "MANCA:P-40",
-      "contraerea australiana"
+      "3 trasporti C-47",
+      "il capo e il Tre, su P-38, in alto",
+      "due postazioni della 156ª batteria contraerea leggera australiana",
+      "un Wirraway e la baracca della radio, a terra"
      ],
      "documentato": [
       {
@@ -6349,28 +6377,58 @@
        ]
       },
       {
-       "fatto": "Il 6 febbraio 1943 nove bombardieri Ki-48 del 45 Sentai, scortati da 29 Ki-43 dell'11 Sentai, attaccarono Wau mentre arrivavano tre C-47, scortati da otto P-39 e otto P-40E. Un C-47 fu abbattuto; gli altri due sfuggirono e tornarono a Port Moresby.",
+       "fatto": "Il 6 febbraio 1943 nove Ki-48 del 45 Sentai, scortati da 29 Ki-43 dell'11 Sentai, attaccarono Wau mentre arrivavano dei C-47. Un C-47, l'«Early Delivery», fu perso con tutto l'equipaggio.",
        "fonti": [
-        "F12"
+        "F12",
+        "F31",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Alle 10:30 tre C-47 erano nel circuito, in attesa di atterrare; il tempo era dato per buono. Secondo un pilota dello stesso reparto alcuni atterrarono mentre il campo era bombardato e ripartirono subito, bassi, con 87 australiani a bordo.",
+       "fonti": [
+        "F31"
+       ]
+      },
+      {
+       "fatto": "Quattro Dakota erano a terra e altri cinque giravano in attesa. Otto P-39 del 40th Fighter Squadron, otto P-40 del 7th, P-38 del 39th e del 9th e P-40 del 41st si batterono sopra la valle; il 39th affrontò una dozzina di caccia e ne abbatté uno.",
+       "fonti": [
+        "F32"
+       ]
+      },
+      {
+       "fatto": "Una fila di bombe lungo la pista distrusse un Wirraway; una bomba prese in pieno la baracca delle comunicazioni e uccise tre uomini.",
+       "fonti": [
+        "F33",
+        "F34"
+       ]
+      },
+      {
+       "fatto": "La 156ª batteria contraerea leggera australiana dichiarò un bombardiere e due caccia. I giapponesi persero in tutto quattro Ki-43 e tre bombardieri; gli americani ne avevano dichiarati una ventina abbondante.",
+       "fonti": [
+        "F32",
+        "F33",
+        "F34"
        ]
       }
      ],
      "inventato": [
-      "La missione di gennaio è spostata al 6 febbraio perché quel giorno c'è lo scontro aereo documentato.",
-      "Il 6 febbraio i due C-47 superstiti non atterrarono a Wau ma tornarono a Port Moresby: gli atterraggi sotto attacco sono nostri.",
-      "La presenza di P-38 il 6 febbraio è nostra: le fonti citano P-39 e P-40.",
-      "Il giocatore scorta in caccia: scelta fatta per tenere le regole delle missioni d'aria (solo armi di bordo); volare il C-47 senza armi non rientra nei dodici tipi e lascerebbe poco da fare sul telefono."
+      "Il giocatore è un pilota immaginario del 39th; quel giorno i P-38 combatterono sopra Wau, ma non risulta che seguissero i trasporti fin dentro la valle.",
+      "Tre trasporti che scendono uno per volta in quattro minuti, con i caccia dietro a ognuno, e quello con un motore solo.",
+      "Sei bombardieri invece di nove, e il modello è il Ki-21 invece del Ki-48: gli stessi piloti americani li chiamarono «Sally».",
+      "I bombardieri arrivano a circa 700 metri sulla pista, da nord: quota e rotta vere non note.",
+      "I Ki-43 sono la seconda versione, con l'elica a tre pale; quel giorno volava la prima.",
+      "Il posto esatto del Wirraway, della baracca della radio e dei cannoni."
      ],
-     "debriefing_it": "Il 6 febbraio i giapponesi colpirono la pista, distrussero un Wirraway australiano, uccisero tre uomini a terra e abbatterono un C-47. Gli altri due C-47 tornarono a Port Moresby senza atterrare. Gli attaccanti persero quattro caccia e tre bombardieri, meno di quanto dichiarato dagli Alleati. Wau restò australiana.",
+     "debriefing_it": "Nove bombardieri e ventinove caccia arrivarono mentre i C-47 atterravano. Le bombe distrussero un Wirraway e uccisero tre uomini nella baracca della radio. Un C-47, l'«Early Delivery», non tornò: il relitto fu trovato nel 1988. Gli altri ripartirono subito, bassi, con 87 australiani a bordo. I giapponesi persero sette aerei, molti meno di quanti ne dichiararono i piloti.",
      "riusa": [
-      "scorta a bombardieri (adattata ai trasporti)",
-      "incursioni di bombardieri in formazione",
-      "temporali"
+      "scorta ravvicinata",
+      "bombardieri in formazione",
+      "trasporto con un motore fermo"
      ],
      "nuovo": [
-      "valle di Wau con pista in salita",
-      "atterraggio del C-47 gestito dal computer",
-      "modelli Ki-43 e Ki-48"
+      "valle di Wau con la pista davvero in salita",
+      "atterraggio del C-47 gestito dal computer (compito «atterra», formato 22)"
      ],
      "teatro_kit": "guinea",
      "si_apre_dopo": "op5-m1"

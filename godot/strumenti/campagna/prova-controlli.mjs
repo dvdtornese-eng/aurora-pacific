@@ -201,6 +201,16 @@ const GUASTI = { 'op1-m1': {
   'nessuno parla mentre si mitraglia': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'a_meta'); },
   'bombe che nella scheda non ci sono': m => { m.giocatore.carico = 'bomba_250'; },
   'camera dentro lo Zero': (m, t, f) => { f.inquadrature[2].da = [2, 1, 3]; },
+}, 'op5-m2': {
+  'un atterraggio in una missione del formato 13': m => { m.formato = 13; },
+  'due trasporti che scendono insieme': m => { gruppo(m, 'uno').quanti = 2; },
+  'una pista che su quella mappa non c\'è': m => { gruppo(m, 'uno').compito.pista = 'lae'; },
+  'un finale che comincia di lato alla pista': m => { innesco(m, 'parte_due').allora[0].compito.punti = [[-1500, 500, -1800]]; },
+  'un finale che comincia sopra la pista': m => { gruppo(m, 'uno').compito.punti = [[800, 400, -450]]; },
+  'un posto fuori dalla pista': m => { gruppo(m, 'uno').compito.posto = [700, 0]; },
+  'trasporti che nessuno può perdere': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'due_persi'); },
+  'il riquadro che conta un gruppo che non c\'è': m => { m.obiettivi[0].conta = ['uno', 'quattro']; },
+  'caccia che non tornano indietro': m => { innesco(m, 'libero_uno').se.di[0].secondi = 900; },
 }, 'op5-m3': {
   'bombe che rimbalzano in una missione del formato 12': m => { m.formato = 12; for (const n of m.navi) delete n.esplode; },
   'una nave che esplode in una missione del formato 12': m => { m.formato = 12; for (const g of [m.giocatore, ...m.gruppi]) if (g.carico === 'bombe_500_rit_x4') g.carico = 'bombe_500_x4'; },

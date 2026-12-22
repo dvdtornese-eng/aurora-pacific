@@ -31,13 +31,13 @@
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
 | P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | fatto: `godot/mezzi/aerei/p40` (22/12) | prima missione della campagna; serve anche come nemico a op1-g1 |
 | B-26 Marauder |  | `op3-g2`, `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
+| Ki-21 Sally |  | `op1-g1`, `op5-m2` |  | fatto: `godot/mezzi/aerei/ki21` (22/12) | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
 | Petroliera |  | `op1-s1`, `op8-m3` |  | manca | in op1-s1 passa e basta; in op8-m3 ci si vola sopra e la sua prua indica dove andare: scafo basso, plancia al centro, macchine a poppa |
 | Cacciatorpediniere classe Akizuki |  | `op10-g2`, `op9-g1` |  | manca; il Fubuki può farne le veci | in op9-g1, vicino alla Zuikaku: più grande del Fubuki, un solo fumaiolo grosso e quattro torri doppie contraeree |
 | Portaerei classe Essex |  | `op7-m1`, `op9-m1` |  | manca | dal 1943 è la portaerei di quasi tutta la campagna; oggi al suo posto c'è la Yorktown, più corta di venti metri [DA VERIFICARE] |
 | Nakajima B6N2 «Jill» |  | `op8-g1`, `op8-m2` |  | manca | aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti |
 | Corazzata North Carolina |  | `op4-m1`, `op4-m3` |  | da controllare: la corazzata Meshy americana che abbiamo può andare bene | vale anche per la South Dakota di op4-m3, vista da due chilometri; in op4-m1 sta a due chilometri dalla Enterprise e la radio ne parla: oggi al suo posto c'è la Haruna, che è giapponese |
 | Periscopio con la scia |  | `op1-s2` |  | si taglia da `sommergibile-i15-b1.glb` (Meshy) | un palo alto un metro e venti metri di scia: conta più la scia, che è un effetto |
-| Ki-21 Sally |  | `op1-g1` |  | fatto: `godot/mezzi/aerei/ki21` (22/12) | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
 | Incrociatore pesante classe Tone |  | `op3-s1` |  | manca; la Haruna può farne le veci solo da lontano | due in op3-s1, contate da tre chilometri: 201 metri, quattro torri tutte a prua e la poppa libera per gli idrovolanti, si riconosce subito |
 | Incrociatore pesante classe Mogami |  | `op3-s2` |  | manca; la Haruna può farne le veci solo da lontano | è il bersaglio di op3-s2, guardato da vicino in picchiata e poi fotografato a bassa quota: 201 metri, cinque torri doppie, un solo grande fumaiolo inclinato |
 | Portaerei leggera classe Chitose |  | `op9-g1` |  | manca; la Soryu può farne le veci | due intorno alla Zuikaku in op9-g1, a più di due chilometri: ponte tutto piatto, senza isola, 192 metri [DA VERIFICARE le misure] |
@@ -51,6 +51,7 @@
 | Posamine Okinoshima |  | `op2-m2` |  | manca; il Fubuki può farne le veci | bersaglio della prima picchiata di op2-m2, legato fra due cacciatorpediniere: 125 metri, i piloti lo presero per un incrociatore leggero |
 | Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
 | Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
+| C-47 Skytrain |  | `op5-m2` |  | fatto: `godot/mezzi/aerei/c47` (22/12, thread «Preparare gli aerei di Midway»), da unire insieme a op5-m2 | in op5-m2 il filmato d'apertura gli sta accanto e il giocatore lo segue fino a terra: il B-25 può farne le veci solo finché non arriva |
 | B-17 Flying Fortress |  | `op5-m3` |  | manca; il B-25 può farne le veci solo da lontano | in op5-m3 sono tre puntini a 2.100 metri sopra il convoglio, visti dal pelo dell'acqua: non serve da vicino. Servirà per le missioni di scorta: 31,6 metri d'apertura, quattro motori, deriva grande |
 
 ## Che cosa ferma ogni missione
@@ -94,6 +95,7 @@
 | `op4-s1` | nessuno | guadalcanal |
 | `op4-s2` | nessuno | mare |
 | `op5-m1` | nessuno | buna |
+| `op5-m2` | nessuno | wau |
 | `op5-m3` | nessuno | huon |
 | `op6-g2` | nessuno | rabaul |
 | `op6-m2` | nessuno | buin |
