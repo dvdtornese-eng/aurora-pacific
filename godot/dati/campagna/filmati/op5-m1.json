@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mezzogiorno ai tropici: sole quasi a picco, da sud, ombre corte sotto le ali; la costa di Buna davanti, le montagne in fondo. Numeri di ripresa da rifinire guardandola.",
+ "id": "op5-m1",
+ "comandi_fermi": true,
+ "vero": "I P-38 del 39th sopra Buna a mezzogiorno del 27 dicembre 1942, più in alto dei bombardieri e degli Zero; i P-40 più in basso.",
+ "inventato": "Chi vola accanto a chi, e le parole.",
+ "inquadrature": [
+  { "dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [20, 8, 40], "a": [15, 6.2, 32], "guarda": [0, -2, -60], "fov": [48, 52], "mano": 0.2,
+   "in_piedi": { "da": [13, 11, 52], "a": [10, 8.5, 43], "guarda": [0, -4, -60], "fov": [60, 64] },
+   "nota": "Dietro e sopra la Sezione Rossa: quattro code doppie, il mare chiaro sulla barriera e la costa verde davanti. Suono: otto motori regolari, il vento." },
+  { "dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-10.5, 2.0, -9], "a": [-9, 1.7, -7], "guarda": [0, 0.4, -1], "fov": [48, 44], "mano": 0.2,
+   "in_piedi": { "da": [-8.5, 3.2, -15], "a": [-7.4, 2.8, -12.5], "guarda": [0, 0.3, 0], "fov": [62, 58] },
+   "nota": "Il capo, da davanti: il muso con le armi tutte insieme, le due eliche che girano una contro l'altra. Guarda in basso. Suono: due motori vicini, puliti." },
+  { "dura": 3.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [12, 5.5, 26], "a": [9, 4.2, 20], "guarda": [0, -1, -30], "fov": [48, 44], "vicino": 0.3, "mano": 0.25,
+   "in_piedi": { "da": [8, 7, 34], "a": [6, 5.4, 27], "guarda": [0, -2, -30], "fov": [60, 56] },
+   "nota": "Dietro ai bombardieri, tremila metri: sei aerei in due V, la bomba sotto la pancia, la costa che si avvicina. Suono: motori più rauchi, lontani." },
+  { "dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6.6, 1.6, -7.4], "a": [5.8, 1.5, -6.4], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [5, 2.2, -10.5], "a": [4.4, 2, -9], "fov": [60, 56] },
+   "nota": "Il giocatore di profilo, fra i due motori: gira la testa verso il basso. Suono: il respiro nella maschera, poi le manette." },
+  { "dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-6.5, 3.2, 16], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-4.6, 4.2, 20], "guarda": [0, -2, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: sotto il muso, piccoli e scuri contro il mare, i bombardieri. La camera si ferma dove comincia il gioco. Suono: il vento che cresce." }
+ ]
+}

@@ -136,6 +136,42 @@ func prova_tutte_le_viste() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
+func _aereo(tipo: StringName) -> VistaAereo:
+	var a: Aereo = Aereo.new()
+	a.tipo = tipo
+	a.metti(Vector3(0.0, 400.0, 0.0), Vector3.FORWARD, 110.0)
+	var v: VistaAereo = VistaAereo.new()
+	radice.add_child(v)
+	v.prepara(a, load("res://profili/web.tres") as ProfiloGrafico)
+	return v
+
+
+## 22/12, Davide cambiando visuale: su otto aerei la cabina è dipinta e da dentro si vedeva attraverso il modello; sugli altri la testa
+## del pilota stava davanti alla camera
+func prova_visuale_dalla_cabina() -> void:
+	var r: Regia = (load("res://regia/regia.tscn") as PackedScene).instantiate() as Regia
+	radice.add_child(r)
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei/"):
+		var v: VistaAereo = _aereo(StringName(id))
+		r.metti_vista(Regia.Vista.INSEGUI)
+		r.inquadra(v)
+		var trovata: bool = false
+		for i: int in Regia.GIRO.size():
+			r.cambia_vista()
+			r.camera_di_gioco(1.0 / 60.0)
+			if r.vista == Regia.Vista.CABINA:
+				trovata = true
+				verifica(v.pilota() != null and v.pilota().in_soggettiva, "%s: dalla cabina la testa del pilota deve sparire" % id)
+			elif v.pilota() != null:
+				verifica(not v.pilota().in_soggettiva, "%s: da fuori la testa del pilota deve esserci" % id)
+		uguale(trovata, v.scheda.punti.has(&"occhi"), "%s: la visuale dalla cabina c'è solo con un abitacolo vero" % id)
+		if not trovata:
+			r.metti_vista(Regia.Vista.CABINA)
+			verifica(r.vista != Regia.Vista.CABINA, "%s: la cabina non si può chiedere" % id)
+		v.free()
+	r.free()
+
+
 func prova_filmato() -> void:
 	var finestra: Window = radice.get_tree().root      # senza schermo nasce di 64 pixel: per la camera sarebbe un telefono minuscolo
 	var prima: Vector2i = finestra.size

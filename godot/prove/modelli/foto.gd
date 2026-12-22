@@ -4,6 +4,7 @@ extends Node3D
 ##   SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh --res 1440x900 --profilo=high --tipo=f6f --pose=a,b --foto=CARTELLA
 ## Con --gioco si fotografa la partita vera (ScenaVolo, Battaglia, camera della Regia) ai secondi scelti, giocata da PilotaFinto:
 ##   … --gioco --missione=op3-m1 --secondi=20,60,120 --bravura=0.6 [--seme=1] [--tocco=2] [--lingua=it] [--vista=N] [--nome=…]
+##   --mappa: con la mappa e gli strumenti ingranditi, come dopo un tocco sulla mappa
 ##   --corre=20: quanti secondi si vedono scorrere prima di ogni foto (se no 2). Il fumo di navi e fabbriche ci mette un po' a salire
 ##   --scala=0.67 cambia la risoluzione del 3D a volo cominciato, come fa Risoluzione quando la scheda grafica non ce la fa
 ##   --guarda=hangar,comando[,flak…] [--da=200 --su=60 --giro=225]  invece della camera di gioco: i bersagli a terra e le navi di quella
@@ -72,6 +73,8 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 	Sessione.inizia(battaglia, dati, int(_opzioni.get("seme", "1")), chi)
 	if _opzioni.has("vista"):
 		scena.regia.metti_vista(int(_opzioni["vista"]) as Regia.Vista)
+	if _opzioni.has("mappa"):
+		(scena.pezzi[&"interfaccia"] as InterfacciaVolo).hud.ingrandisci()
 	if _opzioni.has("scala"):
 		await get_tree().process_frame
 		Risoluzione.metti(get_viewport(), profilo, float(_opzioni["scala"]))
