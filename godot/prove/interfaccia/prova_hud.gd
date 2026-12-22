@@ -127,6 +127,53 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 	Traduzioni.imposta("it")
 
 
+## i pezzi dell'aereo del giocatore (ali, fusoliera, coda, deriva) dove li mette la camera da dietro, in punti dello schermo
+static func _aereo_sullo_schermo(b: Banco, tipo: StringName, vel: float) -> Array[Rect2]:
+	var scheda: SchedaMezzo = SchedaMezzo.di(tipo)
+	var schermo: Vector2 = b.hud.size
+	var fov: float = Regia.FOV[Regia.Vista.INSEGUI]
+	var mezzo_campo: float = tan(deg_to_rad(fov) * 0.5)
+	var quanto: float = Inquadratura.quanto_a(Inquadratura.per_velocita(scheda.misure, fov, schermo / b.hud.k, scheda.centro), vel)
+	var punti: PackedVector3Array = Inquadratura.sagoma(scheda.misure, scheda.centro)
+	var pezzi: Array[Rect2] = []
+	for i: int in range(0, punti.size(), 8):
+		var r: Rect2 = Inquadratura.proietta(punti.slice(i, i + 8), Inquadratura.distanza(vel) * quanto, Inquadratura.SOPRA * quanto,
+				mezzo_campo, schermo.x / schermo.y)
+		pezzi.append(Rect2(r.position * schermo / b.hud.k, r.size * schermo / b.hud.k))
+	return pezzi
+
+
+static func _pulsanti_sull_aereo(b: Banco, tipo: StringName) -> PackedStringArray:
+	var male: PackedStringArray = PackedStringArray()
+	for vel: float in [0.0, 45.0, 60.0, 82.0]:
+		for pezzo: Rect2 in _aereo_sullo_schermo(b, tipo, vel):
+			for nome: StringName in b.hud.pulsanti:
+				var p: Pezzo = b.hud.pulsanti[nome]
+				var r: Rect2 = _rettangolo(b, p)
+				if p.visible and r.get_center().distance_to(r.get_center().clamp(pezzo.position, pezzo.end)) < r.size.x / 2.0:
+					male.append("%s sopra %s a %d m/s" % [nome, tipo, vel])
+	return male
+
+
+## al decollo su iPhone di lato il tasto dei flap stava sulla punta dell'ala: nessun tasto sopra l'aereo, con nessun aereo e formato
+func prova_nessun_pulsante_sull_aereo() -> void:
+	for lato: String in ["destra", "sinistra"]:
+		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+		for formato: String in Banco.FORMATI:
+			var b: Banco = Banco.new(radice, formato, Piena.new())
+			_accendi(b)
+			if Banco.FORMATI[formato][2] == 1:
+				verifica(b.hud.pulsanti[&"flap"].visible and b.hud.pulsanti[&"carrello"].visible, "%s: flap e carrello accesi" % formato)
+			for tipo: StringName in [&"f4u", &"f6f", &"sbd", &"tbf", &"a6m"]:      # quelli che la campagna fa pilotare
+				uguale(_pulsanti_sull_aereo(b, tipo), PackedStringArray(), "%s %s" % [formato, lato])
+			if formato == "iphone-di-lato" and lato == "destra":
+				# guasto voluto: dove stava prima
+				b.hud._posto(b.hud.pulsanti[&"flap"], Rect2(505, 235, 54, 54))
+				verifica(not _pulsanti_sull_aereo(b, &"f6f").is_empty(), "il tasto sull'ala si vede")
+			b.smonta()
+	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+
+
 ## guasti voluti: il controllo della disposizione deve accorgersene
 func prova_il_controllo_vede_i_guasti() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato", Piena.new())
