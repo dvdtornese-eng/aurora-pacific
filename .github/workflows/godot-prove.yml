@@ -28,7 +28,7 @@ jobs:
     if: inputs.solo != 'browser'
     name: Struttura, compilazione, prove
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45   # il 22/12 le missioni sono 35 e in 20 minuti non finiva più
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -68,7 +68,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controprove
 
-  opengl:   # molti telefoni Android e i simulatori usano OpenGL: lì si scoprono errori che Vulkan non dà, ma dopo ore. Qui in pochi minuti
+  # Lo stesso disegno del browser (OpenGL), ma con le tappe, le foto e gli errori del banco. Dal 22/12 col profilo «web»: col profilo «mobile» la
+  # preparazione superava i 10 minuti sul processore. Quando tornano le app per telefono, rimettere anche un giro senza --profilo.
+  opengl:
     if: inputs.solo != 'browser'
     name: Telefono con OpenGL
     runs-on: ubuntu-26.04
@@ -93,7 +95,7 @@ jobs:
           key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-
       - name: Menu, volo e battaglia senza errori
-        run: "node godot/strumenti/collaudi/collauda.mjs foto --progetto gioco --formati iphone-lato '--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'"
+        run: "node godot/strumenti/collaudi/collauda.mjs foto --progetto gioco --formati iphone-lato --profilo web '--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'"
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
