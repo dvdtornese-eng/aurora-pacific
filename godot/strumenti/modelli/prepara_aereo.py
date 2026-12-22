@@ -22,6 +22,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   livree       nome → livrea in più sulle stesse UV: escono <id>_<nome>_colore.webp e <id>_lontano_<nome>_colore.webp
   risorse      righe di RISORSE.json: origine, autore, licenza
   triangoli    quanti per pezzo, e quanti per il modello lontano
+  nascosti     false = tiene anche la pelle che non si vede da nessuna parte (vedi nascosti.py)
   ruvido       quanto è opaca la vernice (0..1): sotto questo valore la mappa si alza, tranne vetri e metallo nudo
   normali_esatte  true = mappa delle normali senza perdita (6 MB in più): per l'aereo del giocatore, che si guarda da vicino
   misure_vere  apertura e lunghezza storiche in metri: oltre l'1,5% di scarto lo script si ferma. «sporge»: metri di canne o antenne
@@ -39,8 +40,9 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import forma, livrea as pittura  # noqa: E402
+import cruscotto, forma, livrea as pittura  # noqa: E402
 from consegna import consegna  # noqa: E402
+from nascosti import togli_nascosti  # noqa: E402
 
 T0 = time.time()
 SORMONTO = 0.004       # la sede di una superficie mobile entra di tanto sotto la sua pelle, m: con una fessura, da dietro si vede una riga nera tratteggiata
@@ -142,13 +144,26 @@ def albero(o):
 
 # ------------------------------------------------------------------------------------------------ cerniere
 def spessore(bvh, p, asse):
-    """dove sono le due facce della superficie nel punto p: (alto, basso) lungo l'asse dello spessore (Blender)"""
-    lontano = 4.0
-    a = bvh.ray_cast(p + asse * lontano, -asse)[0]
-    b = bvh.ray_cast(p - asse * lontano, asse)[0]
-    if a is None or b is None:
+    """dove sono le due facce della superficie nel punto p: (alto, basso) lungo l'asse dello spessore (Blender).
+    Se sulla stessa linea c'è anche altro (il cono di coda sotto l'equilibratore, il piano di coda accanto al timone) vale la pelle più vicina
+    alla quota scritta nella ricetta; senza una quota ci si ferma: la media delle due cose metterebbe la cerniera nel vuoto"""
+    alto, facce = 4.0, []
+    base = p - asse * p.dot(asse)
+    while len(facce) < 40:
+        c = bvh.ray_cast(base + asse * alto, -asse)[0]
+        if c is None:
+            break
+        alto = c.dot(asse) - 1e-4; facce.append(c.dot(asse))
+    if len(facce) < 2:
         raise SystemExit(f'la cerniera passa fuori dal modello in {G(p)}')
-    return a.dot(asse), b.dot(asse)
+    strati = [[facce[0], facce[0]]]
+    for i, q in enumerate(facce[1:], 1):
+        if i % 2 == 0 and strati[-1][1] - q > 0.05:                                    # dopo un numero pari di facce si è all'aperto
+            strati.append([q, q])
+        strati[-1][1] = q
+    if len(strati) > 1 and asse.z > 0.5 and abs(p.z) < 1e-6:
+        raise SystemExit(f'cerniera in {G(p)}: sulla stessa linea ci sono più superfici {[[round(v, 3) for v in s] for s in strati]}: scrivere nella ricetta la quota di quella giusta')
+    return tuple(min(strati, key=lambda s: abs((s[0] + s[1]) / 2 - p.dot(asse))))
 
 
 def cerniera(bvh, tratto, asse, lato):
@@ -277,7 +292,9 @@ def fai_superfici(corpo, ricetta):
             if s.get('specchio'):
                 centro = sum(perni, Vector()) / len(perni); dir_asse = Vector((1, 0, 0))
             else:
-                centro = (perni[0] + perni[-1]) / 2; dir_asse = (perni[-1] - perni[0]).normalized()
+                # con più tratti i capi della cerniera sono i due punti più lontani, in qualunque ordine li scriva la ricetta
+                capi = max(((p, q) for p in perni for q in perni), key=lambda c: (c[1] - c[0]).length)
+                centro = (capi[0] + capi[1]) / 2; dir_asse = (capi[1] - capi[0]).normalized()
             if asse == 'x':
                 x = dir_asse if dir_asse.x > 0 else -dir_asse
                 z = (Vector((0, 0, 1)) - x * x.z).normalized(); y = z.cross(x)
@@ -535,7 +552,7 @@ def monta(corpo, cabina):
     """la cabina presa da un altro aereo entra nel vuoto del tettuccio, col suo materiale: la livrea non la tocca"""
     if chiudi_buchi(cabina, 0.3):                                             # dove due pezzi si toccano su uno spigolo ne resta un triangolo lungo e stretto
         raise SystemExit('la cabina non è un solido chiuso')
-    suo = cabina.data.materials[0]; MATERIALI.append(suo); corpo.data.materials.append(suo)
+    suo = cabina.data.materials[0]; suo['chiaro'] = .56; MATERIALI.append(suo); corpo.data.materials.append(suo)
     i = len(corpo.data.materials) - 1
     cabina.data.materials.clear()
     for m in corpo.data.materials:
@@ -681,7 +698,8 @@ def per_trasferire(quale):
         for l in list(emette.inputs[0].links):
             nt.links.remove(l)
         if quale == 'tagli':                                                  # bianco dove si è tagliato: serve a schiarire l'occlusione
-            emette.inputs[0].default_value = (1, 1, 1, 1) if m.name == 'taglio' else (0, 0, 0, 1)
+            q = 1 if m.name == 'taglio' else m.get('chiaro', 0)               # negli abitacoli meno, ma mai neri: il sole vero rimbalza sulle pareti
+            emette.inputs[0].default_value = (q, q, q, 1)
         elif quale == 'colore' and 'Interno' in nt.nodes:
             nt.links.new(nt.nodes['Interno'].outputs[0], emette.inputs[0])
         elif 'colore' in m:
@@ -768,16 +786,122 @@ def scegli(oggetti, attivo=None):
     bpy.context.view_layer.objects.active = attivo or oggetti[0]
 
 
+def sovrapposte(uv):
+    """coppie di triangoli stesi uno sull'altro. Ogni triangolo sta a una quota sua: da sopra e da sotto un raggio nei suoi punti interni deve trovare lui"""
+    n = len(uv)
+    q = np.concatenate([uv, np.repeat(np.arange(n) * 1e-3, 3).reshape(n, 3, 1)], 2).reshape(-1, 3)
+    t = BVHTree.FromPolygons(q.tolist(), np.arange(n * 3).reshape(n, 3).tolist(), all_triangles=True)
+    coppie = set()
+    for pesi in ((1 / 3, 1 / 3, 1 / 3), (.6, .2, .2), (.2, .6, .2), (.2, .2, .6), (.86, .07, .07), (.07, .86, .07), (.07, .07, .86)):
+        for i, c in enumerate((uv * np.array(pesi)[None, :, None]).sum(1).tolist()):
+            for da, verso in ((n * 1e-3 + 1, -1), (-1, 1)):
+                j = t.ray_cast(Vector((*c, da)), Vector((0, 0, verso)))[2]
+                if j is not None and j != i:
+                    coppie.add((min(i, j), max(i, j)))
+    return coppie
+
+
+def separa(o):
+    """smart_project mette in un'isola sola le facce che guardano dalla stessa parte: se una sta sotto l'altra (la cappottatura e la fusoliera che ci
+    entra) finiscono sugli stessi punti della texture, e la pelle prende i colori di quella nascosta. Ogni foglio diventa un'isola sua"""
+    if any(len(f.vertices) != 3 for f in o.data.polygons):
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    me = o.data
+    strato = me.uv_layers.active.data
+    uv = np.empty(len(me.loops) * 2, np.float32); strato.foreach_get('uv', uv); uv = uv.reshape(-1, 3, 2).astype(float)
+    lati = {}
+    for f in me.polygons:
+        for a, b in f.edge_keys:
+            lati.setdefault((a, b), []).append(f.index)
+    vicini = [[] for _ in me.polygons]
+    for v in lati.values():
+        for i in v:
+            vicini[i] += [j for j in v if j != i]
+    attaccati = [[j for j in v if np.abs(uv[i][:, None] - uv[j][None]).sum(2).min() < 1e-5] for i, v in enumerate(vicini)]
+
+    def fogli(semi, contro):
+        """facce attaccate fra loro nella texture; chi ne ha una sotto già nel foglio resta fuori e ne comincia un altro"""
+        foglio, k = np.full(len(uv), -1), 0
+        for seme in semi:
+            if foglio[seme] >= 0:
+                continue
+            pila, foglio[seme] = [seme], k
+            while pila:
+                for j in attaccati[pila.pop()]:
+                    if foglio[j] < 0 and not any(foglio[c] == k for c in contro.get(j, ())):
+                        foglio[j] = k; pila.append(j)
+            k += 1
+        return foglio
+
+    grandi = np.argsort(-np.abs(np.linalg.det(np.stack([uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]], 1))))
+    contro, prima, posto = {}, 0, uv
+    for giro in range(100):                                                      # quasi sempre bastano tre giri, l'ultimo solo per controllo
+        coppie = sovrapposte(posto)
+        prima = prima or len(coppie)
+        if not coppie:
+            break
+        for i, j in coppie:
+            contro.setdefault(i, set()).add(j); contro.setdefault(j, set()).add(i)
+        foglio = fogli(grandi, contro)                                           # ogni foglio in un riquadro suo: poi li impacca «stendi»
+        largo = math.ceil(math.sqrt(foglio.max() + 1))
+        posto = uv + 1.1 * np.stack([foglio % largo, foglio // largo], 1)[:, None]
+    else:
+        raise SystemExit(f'{o.name}: {len(coppie)} triangoli restano stesi uno sull\'altro')
+    uv = posto
+    strato.foreach_set('uv', uv.astype(np.float32).ravel()); me.update()
+    if prima:
+        dico(f'{o.name}: {prima} triangoli erano stesi su un altro, separati in {giro} giri')
+
+
 def stendi(oggetti, margine):
     scegli(oggetti)
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(55), island_margin=0.0, area_weight=0.6, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for o in oggetti:
+        separa(o)
+    scegli(oggetti)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(margin_method='FRACTION', margin=margine, rotate=True, shape_method='CONCAVE')
     bpy.ops.object.mode_set(mode='OBJECT')
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+
+
+def porta_luce(alto, basso):
+    """la luce della pelle vera sui vertici del modello ridotto. La riduzione lascia triangoli lunghi, e le normali medie dei loro vertici fanno
+    pieghe che la mappa deve raddrizzare: a 4096 ci riesce, a 1024 (telefono e browser) la fusoliera sembra di stoffa. Così la mappa porta solo
+    pannelli e chiodi. Ogni angolo guarda la pelle un poco dentro la sua faccia, dal lato giusto degli spigoli vivi"""
+    a, b = alto.data, basso.data
+    a.calc_loop_triangles()
+    lista = lambda dove, che, n, tipo=np.float32: (lambda v: (dove.foreach_get(che, v), v.reshape(-1, n))[1])(np.empty(len(dove) * n, tipo))
+    punti, luci = lista(a.vertices, 'co', 3), lista(a.corner_normals, 'vector', 3)
+    tv, tl = lista(a.loop_triangles, 'vertices', 3, np.int32), lista(a.loop_triangles, 'loops', 3, np.int32)
+    bvh = BVHTree.FromPolygons(punti.tolist(), tv.tolist())
+    prima = lista(b.corner_normals, 'vector', 3).copy(); nuove = prima.copy()
+    for p in b.polygons:
+        c, n = p.center, p.normal
+        for l in p.loop_indices:
+            q, _, t, _ = bvh.find_nearest(b.vertices[b.loops[l].vertex_index].co.lerp(c, 0.06))
+            if q is None:
+                continue
+            v = punti[tv[t]]; peso = np.abs(np.linalg.norm(np.cross(v[[1, 2, 0]] - np.array(q), v[[2, 0, 1]] - np.array(q)), axis=1)) + 1e-12
+            m = peso @ luci[tl[t]]; m /= np.linalg.norm(m) + 1e-12
+            if m @ np.array(n) > 0.6:                                              # l'altra faccia di una lamiera sottile guarda dall'altra parte
+                nuove[l] = m
+    attorno = {}
+    for l in b.loops:
+        attorno.setdefault(l.vertex_index, []).append(l.index)
+    lisce = nuove.copy()
+    for giro in attorno.values():                                                  # gli angoli dello stesso vertice vanno d'accordo, salvo sugli spigoli
+        n = nuove[giro]; insieme = (n @ n.T > 0.8).astype(np.float32) @ n
+        lisce[giro] = insieme / (np.linalg.norm(insieme, axis=1, keepdims=True) + 1e-12)
+    b.normals_split_custom_set(lisce.tolist())
+    scarto = np.degrees(np.arccos(np.clip((prima * lisce).sum(1), -1, 1)))
+    dico(f'{basso.name}: luce della pelle vera, in media corretta di {scarto.mean():.1f} gradi, uno su dieci di {np.percentile(scarto, 90):.0f}')
 
 
 def importa_compressa(via):
@@ -1014,6 +1138,10 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=str(fuori / f'{nome}-tagli.blend')); return
 
     # il pezzo nasce col suo perno: la mesh si sposta nel riferimento del perno, il nodo la rimette al suo posto
+    # la pelle che non si vede da nessuna parte se ne va: triangoli e texture servono a quella che si guarda
+    occhi = [B(p) for p in r['scheda'].get('punti', {}).get('occhi', [])] if r['scheda'].get('tettuccio') != 'opaco' else []
+    if r.get('nascosti', True):
+        dico('pelle nascosta tolta:', {o.name: '%d di %d' % togli_nascosti(o, occhi if o is corpo else ()) for o in [corpo, intero] + [o for o, _ in parti.values()]})
     parti = {'Corpo': (corpo, Matrix.Identity(4)), **parti}
     for n, (o, m) in parti.items():
         o.data.transform(m.inverted()); o.matrix_world = m
@@ -1022,17 +1150,19 @@ def main():
     for n, b in bassi.items():
         b.matrix_world = parti[n][1]
     stendi(list(bassi.values()), 0.0012)
-    lato = 1024 if a.veloce else r.get('texture', 4096)
-    dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
-    trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02), ruvido=r.get('ruvido', 0), esatte=r.get('normali_esatte', False))
-
-    # modello lontano: tutto in una mesh sola, senza elica e senza carrello, con i portelli chiusi
+    # modello lontano: tutto in una mesh sola, senza elica e senza carrello, con i portelli chiusi. Prima delle texture, che sono lunghe: se non riesce ci si ferma qui
     fermo = [intero]
     for n in parti:
         if n.startswith('Portello'):
             p = copia(parti[n][0], 'l'); p.data.transform(parti[n][1]); fondi(intero, p); butta(p)
     togli_briciole(intero)
-    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004)
+    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004); porta_luce(fermo[0], lontano)
+    lato = 1024 if a.veloce else r.get('texture', 4096)
+    dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
+    for n, b in bassi.items():
+        porta_luce(parti[n][0], b)
+    trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02), ruvido=r.get('ruvido', 0), esatte=r.get('normali_esatte', False))
+
     trasferisci([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, nome + '_lontano', 0.06, solo_colore=True)
     for n in r.get('livree', {}) if not SOLO_FORMA else ():
         metti_livrea(*livree[n])
@@ -1085,6 +1215,7 @@ def main():
         misura = scheda['misure'][i] - (veri.get('sporge', 0) if i == 2 else 0)
         if asse in veri and abs(misura / veri[asse] - 1) > 0.015:
             raise SystemExit(f"{asse}: {misura:.2f} m invece di {veri[asse]}")
+    cruscotto.applica(fuori, r)
     dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
 
 

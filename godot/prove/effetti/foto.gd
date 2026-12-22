@@ -18,7 +18,8 @@ const DT: float = 1.0 / 60.0
 const SCATTO_MEDIA: float = 1.2           ## differenza media ammessa fra le due origini (0..255)
 ## quanta parte dello schermo, in millesimi, deve avere quel colore. Un terzo di quel che si vede quando va bene (Mobile e Chrome, 22/12):
 ## con le esplosioni nere, la scia sparita o il fumo viola che il browser ha avuto si scende sotto
-const VEDE: Dictionary[String, float] = {"fuoco vivo": 0.8, "arancio": 0.8, "fumo scuro": 2.0}
+const VEDE: Dictionary[String, float] = {"fuoco vivo": 0.8, "arancio": 0.8, "fumo scuro": 2.0, "luce calda": 0.05}
+const NIENTE: float = 0.01               ## «niente luce calda»: a fuoco finito nel cielo non deve restare neanche una riga di luce
 
 var _opzioni: Dictionary[String, String] = {}
 var _effetti: Effetti
@@ -189,9 +190,14 @@ func _giudica(q: Dictionary, foto: Array[Image]) -> void:
 	var vede: Dictionary = q.get("vede", {})
 	for i: String in vede:
 		var cosa: String = vede[i]
+		var via: bool = cosa.begins_with("niente ")
+		cosa = cosa.trim_prefix("niente ")
 		var quanto: float = _colore(foto[int(i)], cosa)
-		var basta: bool = quanto >= VEDE[cosa]
+		var basta: bool = quanto <= NIENTE if via else quanto >= VEDE[cosa]
 		_falliti += 0 if basta else 1
+		if via:
+			print("%s  %s, dopo %.2f s: %s su %.3f millesimi dello schermo (al massimo %.2f)" % ["ok  " if basta else "NO  ", q["nome"], q["tempi"][int(i)], cosa, quanto, NIENTE])
+			continue
 		print("%s  %s, dopo %.2f s: %s su %.1f millesimi dello schermo (almeno %.1f)" % ["ok  " if basta else "NO  ", q["nome"], q["tempi"][int(i)], cosa, quanto, VEDE[cosa]])
 
 
@@ -199,7 +205,8 @@ func _giudica(q: Dictionary, foto: Array[Image]) -> void:
 func _colore(im: Image, cosa: String) -> float:
 	var d: PackedByteArray = im.get_data()
 	var quanti: int = 0
-	for i: int in range(0, d.size(), 12):       # un punto su quattro
+	var passo: int = 3 if cosa == "luce calda" else 12       # un punto su quattro; un tracciante è sottile, e si contano tutti
+	for i: int in range(0, d.size(), passo):
 		var r: int = d[i]
 		var g: int = d[i + 1]
 		var b: int = d[i + 2]
@@ -207,7 +214,8 @@ func _colore(im: Image, cosa: String) -> float:
 			"fuoco vivo": quanti += int(r > 225 and g > 190 and b < r - 25)
 			"arancio": quanti += int(r > 190 and g > 60 and g < 170 and b < 90)
 			"fumo scuro": quanti += int(maxi(maxi(r, g), b) < 95 and absi(b - r) < 35)
-	return quanti * 12000.0 / d.size()
+			"luce calda": quanti += int(r > 150 and r > b + 20)          # contro il cielo: più rosso che azzurro
+	return quanti * 1000.0 * passo / d.size()
 
 
 func _guarda(q: Dictionary) -> void:

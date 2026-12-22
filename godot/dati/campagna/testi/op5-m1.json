@@ -1,0 +1,351 @@
+{
+ "_come_si_legge": "Testi e voci di op5-m1. Chiave delle battute op5-m1.radio.<nome>; «voce» dice chi parla: voci anonime, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende). La stessa regola torna tre volte con parole diverse: non girare, corri dritto, poi risali.",
+ "missione": "op5-m1",
+ "voci": {
+  "capo": {
+   "chi": "Il capitano che guida la Sezione Rossa",
+   "tono": "uomo di ventisei anni, calmo e quasi allegro; quando il pericolo è vero parla più piano, non più forte",
+   "canale": "radio d'aereo, due motori regolari sotto la voce"
+  },
+  "tre": {
+   "nome": {
+    "en": "THREE",
+    "it": "TRE",
+    "es": "TRES",
+    "fr": "TROIS",
+    "de": "DREI",
+    "ja": "3番機",
+    "pt": "TRÊS"
+   },
+   "chi": "Il Tre: ha volato tutta l'estate sul caccia di prima, che a quella quota non arrivava",
+   "tono": "uomo di ventotto anni, asciutto; si gode ogni momento in cui il nemico sta più in basso",
+   "canale": "radio d'aereo, disturbi"
+  },
+  "quattro": {
+   "nome": {
+    "en": "FOUR",
+    "it": "QUATTRO",
+    "es": "CUATRO",
+    "fr": "QUATRE",
+    "de": "VIER",
+    "ja": "4番機",
+    "pt": "QUATRO"
+   },
+   "chi": "Il Quattro, al primo combattimento",
+   "tono": "ragazzo di ventun anni, entusiasta, poi spaventato, poi vergognoso",
+   "canale": "radio d'aereo, disturbi, fiato corto nella virata"
+  },
+  "p40": {
+   "nome": {
+    "en": "P-40 LEAD",
+    "it": "CAPO DEI P-40",
+    "es": "LÍDER P-40",
+    "fr": "LEADER P-40",
+    "de": "P-40-FÜHRER",
+    "ja": "P-40隊長",
+    "pt": "LÍDER P-40"
+   },
+   "chi": "Chi guida i P-40, tremila piedi più in basso",
+   "tono": "uomo di trent'anni, pratico, un po' invidioso",
+   "canale": "radio d'aereo, un motore solo, più ruvido"
+  },
+  "cannoni": {
+   "nome": {
+    "en": "GUNS",
+    "it": "BATTERIA",
+    "es": "BATERÍA",
+    "fr": "BATTERIE",
+    "de": "BATTERIE",
+    "ja": "砲兵隊",
+    "pt": "BATERIA"
+   },
+   "chi": "Un telefonista della batteria vicino alla pista di Buna",
+   "tono": "uomo di venticinque anni che grida in un telefono da campo con la testa bassa",
+   "canale": "telefono da campo collegato alla radio: voce stretta, cannoni vicini"
+  },
+  "bianca": {
+   "nome": {
+    "en": "WHITE LEAD",
+    "it": "BIANCO",
+    "es": "BLANCO",
+    "fr": "BLANC",
+    "de": "WEISS",
+    "ja": "ホワイト隊長",
+    "pt": "BRANCO"
+   },
+   "chi": "Chi guida la Sezione Bianca, arrivata da un'altra parte del cielo",
+   "tono": "uomo di venticinque anni, tranquillo, come chi arriva in tempo e lo sa",
+   "canale": "radio d'aereo pulita"
+  }
+ },
+ "testi": {
+  "op5-m1.titolo": {
+   "en": "LIGHTNING OVER BUNA",
+   "it": "Fulmini sopra Buna"
+  },
+  "op5-m1.luogo": {
+   "en": "Buna, New Guinea, December 27, 1942. Noon",
+   "it": "Buna, Nuova Guinea, 27 dicembre 1942. Mezzogiorno"
+  },
+  "op5-m1.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Dive bombers are coming for our guns by the Buna strip. Zeros on top of them.",
+     "it": "Arrivano bombardieri in picchiata sui nostri cannoni, vicino alla pista di Buna. Sopra di loro, gli Zero."
+    },
+    {
+     "en": "Today we fly the new plane: two engines, and all the guns in the nose.",
+     "it": "Oggi si vola con l'aereo nuovo: due motori e tutte le armi nel muso."
+    },
+    {
+     "en": "It's faster than a Zero and it can't turn with one.",
+     "it": "È più veloce di uno Zero e non sa girare come lui."
+    },
+    {
+     "en": "So we don't turn. Dive, shoot, run straight, climb again.",
+     "it": "Quindi non giriamo. Giù, spari, via dritto, e di nuovo su."
+    }
+   ]
+  },
+  "op5-m1.debriefing.vittoria": {
+   "voce": "tre",
+   "frasi": [
+    {
+     "en": "All last summer they were up there and we were down here, looking up.",
+     "it": "Tutta l'estate loro stavano lassù e noi quaggiù, a guardare in alto."
+    },
+    {
+     "en": "Today I saw one from above. First time.",
+     "it": "Oggi ne ho visto uno da sopra. È la prima volta."
+    },
+    {
+     "en": "The new boy wants to paint something on his tail. Let him.",
+     "it": "Il ragazzo nuovo vuole dipingere qualcosa sulla coda. Lasciatelo fare."
+    }
+   ]
+  },
+  "op5-m1.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "You turned with them. Everybody does it once.",
+     "it": "Hai girato con loro. Lo fanno tutti, una volta."
+    },
+    {
+     "en": "Nose down, both throttles, wings level. Count to ten and look back.",
+     "it": "Muso giù, due manette, ali dritte. Conta fino a dieci e guarda indietro."
+    },
+    {
+     "en": "And the bombers first. The Zeros will come by themselves.",
+     "it": "E prima i bombardieri. Gli Zero vengono da soli."
+    }
+   ]
+  },
+  "op5-m1.obiettivo.bombardieri": {
+   "en": "Shoot down at least two dive bombers",
+   "it": "Abbatti almeno due bombardieri in picchiata"
+  },
+  "op5-m1.obiettivo.quattro": {
+   "en": "Drop on the Zero behind Four",
+   "it": "Piomba sullo Zero dietro al Quattro"
+  },
+  "op5-m1.obiettivo.corri": {
+   "en": "Run straight until White flight is over you",
+   "it": "Corri dritto finché la Sezione Bianca è sopra di te"
+  },
+  "op5-m1.stella.1": {
+   "en": "Two dive bombers down",
+   "it": "Due bombardieri abbattuti"
+  },
+  "op5-m1.stella.2": {
+   "en": "Not one bomb on the guns",
+   "it": "Nessuna bomba sui cannoni"
+  },
+  "op5-m1.stella.3": {
+   "en": "Don't lose a single wingman",
+   "it": "Non perdere nessun gregario"
+  },
+  "op5-m1.radio.vista": {
+   "voce": "capo",
+   "en": "Red flight, twelve o'clock low. Six bombers, and Zeros sitting on top.",
+   "it": "Rossi, davanti a noi, in basso. Sei bombardieri, e gli Zero seduti sopra."
+  },
+  "op5-m1.radio.p40": {
+   "voce": "p40",
+   "en": "Lightnings, this is the P-40s, down low. Those Zeros are too high for us.",
+   "it": "Fulmini, qui i P-40, più in basso. Quegli Zero sono troppo alti per noi."
+  },
+  "op5-m1.radio.aspetta": {
+   "voce": "capo",
+   "en": "Give us a minute. We'll bring them down to you.",
+   "it": "Dateci un minuto. Ve li portiamo giù noi."
+  },
+  "op5-m1.radio.regola": {
+   "voce": "capo",
+   "en": "Two, take the bombers. Through them once, fast, and out the other side.",
+   "it": "Due, a te i bombardieri. Attraversali una volta, veloce, ed esci dall'altra parte."
+  },
+  "op5-m1.radio.salgono": {
+   "voce": "tre",
+   "en": "The Zeros have seen us. Look at them climb. Too late, boys.",
+   "it": "Gli Zero ci hanno visti. Guarda come salgono. Troppo tardi, ragazzi."
+  },
+  "op5-m1.radio.primo": {
+   "voce": "quattro",
+   "en": "Two got one! He just came apart!",
+   "it": "Il Due ne ha preso uno! È andato in pezzi!"
+  },
+  "op5-m1.radio.dietro": {
+   "voce": "capo",
+   "en": "Two, Zeros behind you. Don't turn. Nose down, throttles forward, straight.",
+   "it": "Due, Zero dietro di te. Non virare. Muso giù, manette avanti, dritto."
+  },
+  "op5-m1.radio.stringe": {
+   "voce": "capo",
+   "en": "He turns better than you, Two. Wings level and run.",
+   "it": "Lui gira meglio di te, Due. Ali dritte e corri."
+  },
+  "op5-m1.radio.stringe_2": {
+   "voce": "capo",
+   "en": "Stop turning! Straight down and away!",
+   "it": "Smetti di girare! Giù dritto e via!"
+  },
+  "op5-m1.radio.scappato": {
+   "voce": "tre",
+   "en": "Look back, Two. They can't stay with you.",
+   "it": "Guarda indietro, Due. Non ti stanno dietro."
+  },
+  "op5-m1.radio.su": {
+   "voce": "capo",
+   "en": "Now pull up. Trade that speed for height, all of it.",
+   "it": "Adesso tira su. Cambia quella velocità in quota, tutta."
+  },
+  "op5-m1.radio.in_alto": {
+   "voce": "tre",
+   "en": "There. Now they're under us. I've waited since summer for this view.",
+   "it": "Ecco. Adesso sono sotto di noi. Aspettavo questa vista dall'estate."
+  },
+  "op5-m1.radio.gira": {
+   "voce": "quattro",
+   "en": "One's on my tail! I'm turning, he turns tighter!",
+   "it": "Ne ho uno in coda! Io giro, ma lui gira più stretto!"
+  },
+  "op5-m1.radio.cadi": {
+   "voce": "capo",
+   "en": "Four, stop turning. Two, you're above him. Drop on that Zero.",
+   "it": "Quattro, smetti di girare. Due, sei sopra di lui. Piomba su quello Zero."
+  },
+  "op5-m1.radio.liberato": {
+   "voce": "quattro",
+   "en": "He's gone. Thanks, Two. No more turning. I swear.",
+   "it": "Se n'è andato. Grazie, Due. Non giro più. Lo giuro."
+  },
+  "op5-m1.radio.preso": {
+   "voce": "tre",
+   "en": "Four's hit! He's out, I see the parachute.",
+   "it": "Hanno preso il Quattro! È fuori, vedo il paracadute."
+  },
+  "op5-m1.radio.tornano": {
+   "voce": "capo",
+   "en": "Here come the bombers again, from the sea. Two, once more, from above.",
+   "it": "Ecco di nuovo i bombardieri, dal mare. Due, ancora una volta, dall'alto."
+  },
+  "op5-m1.radio.ancora": {
+   "voce": "tre",
+   "en": "Don't look at the Zeros, Two. Only the ones with bombs.",
+   "it": "Non guardare gli Zero, Due. Solo quelli con le bombe."
+  },
+  "op5-m1.radio.costa": {
+   "voce": "tre",
+   "en": "They're heading for the coast. The guns are right there.",
+   "it": "Vanno verso la costa. I cannoni sono proprio lì."
+  },
+  "op5-m1.radio.tuffo": {
+   "voce": "cannoni",
+   "en": "Lightnings! They're diving on us! They're right on top of us!",
+   "it": "Fulmini! Si buttano su di noi! Li abbiamo proprio sopra!"
+  },
+  "op5-m1.radio.seguili": {
+   "voce": "capo",
+   "en": "Follow them down, Two. When they pull out, they're almost standing still.",
+   "it": "Seguili giù, Due. Quando si raddrizzano sono quasi fermi."
+  },
+  "op5-m1.radio.teste": {
+   "voce": "cannoni",
+   "en": "Heads down! Heads down, all of you!",
+   "it": "Teste basse! Giù la testa, tutti!"
+  },
+  "op5-m1.radio.colpiti": {
+   "voce": "cannoni",
+   "en": "We're hit! The dump's burning! The guns are all right!",
+   "it": "Ci hanno presi! Brucia il deposito! I cannoni ci sono ancora!"
+  },
+  "op5-m1.radio.mancati": {
+   "voce": "cannoni",
+   "en": "They missed! Everybody's still here! Go get them!",
+   "it": "Mancati! Ci siamo ancora tutti! Andate a prenderli!"
+  },
+  "op5-m1.radio.due": {
+   "voce": "tre",
+   "en": "That's two for you. Not bad for the new plane.",
+   "it": "E sono due. Mica male, l'aereo nuovo."
+  },
+  "op5-m1.radio.terzo": {
+   "voce": "quattro",
+   "en": "That's three! Leave one for me!",
+   "it": "E tre! Lasciamene uno!"
+  },
+  "op5-m1.radio.addosso": {
+   "voce": "tre",
+   "en": "Four more, high, behind you, Two! They want you!",
+   "it": "Altri quattro, in alto, dietro di te, Due! Vengono per te!"
+  },
+  "op5-m1.radio.corri": {
+   "voce": "capo",
+   "en": "Don't climb, don't turn. Straight south, everything she's got.",
+   "it": "Non salire e non girare. Dritto verso sud, con tutto quello che hai."
+  },
+  "op5-m1.radio.gira_no": {
+   "voce": "capo",
+   "en": "Straight, Two! Let the engines do it!",
+   "it": "Dritto, Due! Lascia fare ai motori!"
+  },
+  "op5-m1.radio.bianca": {
+   "voce": "bianca",
+   "en": "Red Two, this is White. We see you. Come right underneath us.",
+   "it": "Rosso Due, qui Bianco. Ti vediamo. Passaci proprio sotto."
+  },
+  "op5-m1.radio.salvo": {
+   "voce": "bianca",
+   "en": "We've got them, Red Two. You can look back now.",
+   "it": "Li abbiamo noi, Rosso Due. Adesso puoi guardare indietro."
+  },
+  "op5-m1.radio.vinta": {
+   "voce": "capo",
+   "en": "Red flight, going home. Nice and straight.",
+   "it": "Rossi, si torna a casa. Belli dritti."
+  },
+  "op5-m1.radio.torna": {
+   "voce": "capo",
+   "en": "Two, the fight's back here. Come around.",
+   "it": "Due, si combatte da questa parte. Torna indietro."
+  },
+  "op5-m1.fine.vittoria": {
+   "en": "The bombers are gone, and the Zeros never caught you",
+   "it": "I bombardieri non ci sono più, e gli Zero non ti hanno preso"
+  },
+  "op5-m1.fine.sconfitta": {
+   "en": "The bombers went home",
+   "it": "I bombardieri sono tornati a casa"
+  },
+  "op5-m1.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op5-m1.storia": {
+   "en": "It was the P-38's first big fight in the Southwest Pacific. The squadron claimed thirteen planes; Japanese losses were two fighters shot down and up to three more written off. The dive bombers missed the guns, but killed three men on the ground. Most of the \"Zeros\" were army Ki-43s. For Richard Bong they were the first two of forty victories.",
+   "it": "Fu il primo grande combattimento dei P-38 nel Pacifico sud-occidentale. Il reparto dichiarò tredici abbattimenti; i giapponesi persero due caccia, forse altri tre finirono rottamati. I bombardieri mancarono i cannoni ma uccisero tre uomini a terra. Gran parte degli «Zero» erano in realtà Ki-43 dell'esercito. Per Richard Bong furono le prime due di quaranta vittorie."
+  }
+ }
+}
