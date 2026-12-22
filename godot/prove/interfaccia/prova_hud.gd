@@ -115,7 +115,8 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 				b.hud.radio.zitta()
 				_accendi(b)
 				await fotogrammi(1)   # disegna davvero: un errore in un _draw si vede solo così
-				var attesi: int = 19 if Banco.FORMATI[formato][2] == 1 else 10
+				# senza tocco restano i fissi e la spia del carico
+				var attesi: int = 19 if Banco.FORMATI[formato][2] == 1 else 11
 				uguale(b.hud.elementi().size(), attesi, "%s %s: elementi accesi" % [formato, lingua])
 				for d: String in _difetti(b, formato):
 					verifica(false, "%s %s %s: %s" % [formato, lingua, lato, d])
@@ -223,7 +224,7 @@ func prova_campi_che_il_nucleo_puo_non_avere() -> void:
 	await fotogrammi(2)
 	vicino(b.hud.contatori.salute, 0.6, 0.001, "salute")
 	vicino(b.hud.contatori.munizioni, 0.2, 0.001, "munizioni")
-	verifica(b.hud.pulsanti[&"sgancio"].visible and b.hud.pulsanti[&"sgancio"].conta == 2, "sgancio col numero di bombe")
+	verifica(b.hud.pulsanti[&"sgancio"].visible and b.hud.pulsanti[&"sgancio"].restano == 2, "nel volo libero il tasto mostra quante ne dice il nucleo")
 	b.smonta()
 
 

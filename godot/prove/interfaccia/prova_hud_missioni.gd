@@ -1,0 +1,375 @@
+extends Prova
+## Gli strumenti e i comandi delle missioni di Midway: strumenti che si rompono, carico, picchiata, obiettivi, leva e carta.
+
+const Banco := preload("res://prove/interfaccia/banco_volo.gd")
+const Segni := preload("res://interfaccia/hud/segni.gd")
+const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
+
+
+## l'aereo di un nucleo che dice il carico rimasto
+class Carico extends Aereo:
+	var carico_rimasto: int = 3
+
+
+## un nucleo che dice anche di che gruppo è un aereo
+class DiGruppo extends Aereo:
+	var gruppo: StringName = &""
+
+
+class Missione extends "res://prove/interfaccia/finta_volo.gd":
+	var aereo: StringName = &"sbd"
+
+	func prepara(dati: Dictionary, s: int) -> void:
+		con_nave = false
+		super.prepara(dati, s)
+		var c: Carico = Carico.new()
+		c.id = giocatore.id
+		c.tipo = aereo
+		c.giocatore = true
+		c.metti(giocatore.pos, Vector3(0, 0, -1), 120.0)
+		aerei[0] = c
+		giocatore = c
+
+	func nave(tipo: StringName, p: Vector3, id: int = 100) -> Nave:
+		var n: Nave = Nave.new()
+		n.id = id
+		n.squadra = Mezzo.GIAPPONE
+		n.tipo = tipo
+		n.pos = p
+		navi.append(n)
+		return n
+
+
+## un banco con la partita di una missione (vuota = volo libero)
+func _banco(missione: String, p: Missione = null, formato: String = "iphone-di-lato") -> Banco:
+	var partita: Missione = p if p != null else Missione.new()
+	var b: Banco = Banco.new(radice, formato)
+	b.partita = partita   # preparata una volta sola, con la sua missione
+	Sessione.inizia(partita, { "id": missione }, 1, b.comandi)
+	b.inquadra()
+	b.passi()
+	return b
+
+
+func _evento(b: Banco, tipo: Evento.Tipo, nome: StringName, forza: float = 1.0, chi: int = -1, da: int = -1) -> void:
+	var e: Evento = Evento.new(tipo)
+	e.nome = nome
+	e.forza = forza
+	e.chi = chi
+	e.da = da
+	b.ui.evento(e)
+
+
+func _quanti(b: Banco, specie: int, id: int = -2) -> int:
+	var n: int = 0
+	for i: int in b.hud.segni.quanti:
+		var s: RefCounted = b.hud.segni.segni[i]
+		n += 1 if s.specie == specie and (id == -2 or s.id == id) else 0
+	return n
+
+
+func prova_strumenti_che_si_rompono() -> void:
+	var b: Banco = _banco("op3-m2")
+	b.passi(5)
+	verifica(_quanti(b, Segni.Specie.FRECCIA) > 0, "di partenza c'è la freccia per lo Zero alle spalle")
+	# guasto voluto: con la sola carta spenta le frecce restano
+	_evento(b, Evento.Tipo.STRUMENTO, &"mappa", 0.0)
+	b.passi(5)
+	verifica(b.hud.carta.guasto >= 0.0 and b.hud.carta.ago < 0.0, "carta spenta, bussola ancora buona")
+	verifica(_quanti(b, Segni.Specie.FRECCIA) > 0, "con una sola delle due le frecce restano")
+	_evento(b, Evento.Tipo.STRUMENTO, &"bussola", 0.0)
+	b.passi(5)
+	var nord: float = b.hud.carta.nord
+	var contatti: PackedVector3Array = b.hud.carta.contatti.duplicate()
+	var io: Aereo = b.partita.giocatore
+	io.metti(io.pos, Vector3(1, 0, 0), 60.0)
+	b.inquadra()
+	b.passi(9)
+	uguale(b.hud.carta.nord, nord, "l'ago è fermo anche se l'aereo vira")
+	uguale(b.hud.carta.contatti, contatti, "la carta spenta non si aggiorna")
+	uguale(_quanti(b, Segni.Specie.FRECCIA), 0, "senza bussola e carta niente frecce")
+	io.metti(io.pos, Vector3(0, 0, -1), 120.0)
+	b.inquadra()
+	b.passi(5)
+	verifica(_quanti(b, Segni.Specie.RIQUADRO) > 0, "i segni sui nemici in vista restano")
+	# velocità e quota: lancette ferme
+	var kmh: int = b.hud.kmh.valore
+	_evento(b, Evento.Tipo.STRUMENTO, &"velocita", 0.0)
+	_evento(b, Evento.Tipo.STRUMENTO, &"quota", 0.0)
+	io.tas = 60.0
+	io.pos.y += 500.0
+	b.passi(3)
+	uguale(b.hud.kmh.valore, kmh, "anemometro fermo")
+	uguale(b.hud.quota.valore, 1200, "altimetro fermo")
+	verifica(b.hud.motore.guasto < 0.0, "il motore non è fra gli strumenti che si rompono")
+	# radio: la striscia tace e al suo posto c'è l'altoparlante rotto
+	_evento(b, Evento.Tipo.RADIO, &"Zeros diving out of the sun! Break left!")
+	verifica(b.hud.radio.visible, "a radio sana la striscia c'è")
+	_evento(b, Evento.Tipo.STRUMENTO, &"radio", 0.0)
+	_evento(b, Evento.Tipo.RADIO, &"Zeros diving out of the sun! Break left!")
+	b.passi()
+	verifica(not b.hud.radio.visible and b.hud.radio_rotta.visible, "radio rotta: niente scritte, altoparlante incrinato")
+	await fotogrammi(2)
+	# lo sfarfallio è breve: poi i pezzi stanno fermi
+	b.passi(60)
+	var t: float = b.hud.carta.guasto
+	verifica(t >= b.hud.carta.SFARFALLIO and not b.hud.carta.lampo(), "lo sfarfallio finisce")
+	b.passi(30)
+	uguale(b.hud.carta.guasto, t, "e non si ridisegna più")
+	# riaccensione
+	for nome: StringName in HudVolo.STRUMENTI:
+		_evento(b, Evento.Tipo.STRUMENTO, nome, 1.0)
+	io.tas = 60.0
+	b.passi(5)
+	uguale(b.hud.kmh.valore, 216, "riacceso, l'anemometro segue")
+	verifica(b.hud.quota.valore > 1600 and b.hud.carta.guasto < 0.0 and b.hud.carta.ago < 0.0 and not b.hud.radio_rotta.visible, "tutto torna sano")
+	# al riavvio della missione
+	for nome: StringName in HudVolo.STRUMENTI:
+		_evento(b, Evento.Tipo.STRUMENTO, nome, 0.0)
+	Sessione.inizia(Missione.new(), { "id": "op3-m2" }, 2, b.comandi)
+	b.passi()
+	for pezzo: Control in [b.hud.carta, b.hud.kmh, b.hud.quota, b.hud.radio_rotta]:
+		verifica(pezzo.guasto < 0.0, "missione ricominciata: %s sano" % pezzo.name)
+	verifica(b.hud.carta.ago < 0.0 and not b.hud.radio_rotta.visible, "e la bussola pure")
+	b.smonta()
+
+
+func prova_carico_senza_parole() -> void:
+	uguale(HudVolo.sagome_del_carico("siluro_mk13"), PackedByteArray([Pulsante.SILURO]), "un siluro")
+	uguale(HudVolo.sagome_del_carico("bombe_500_100_100"), PackedByteArray([Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]), "una grande e due piccole")
+	uguale(HudVolo.sagome_del_carico("bomba_1000"), PackedByteArray([Pulsante.GRANDE]), "una bomba")
+	uguale(HudVolo.sagome_del_carico(""), PackedByteArray(), "senza carico")
+	# le tre missioni leggono il carico dai loro dati
+	for caso: Array in [["op3-m2", 1, [Pulsante.SILURO]], ["op3-m3", 3, [Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]]]:
+		var p: Missione = Missione.new()
+		var b: Banco = _banco(caso[0], p)
+		(p.giocatore as Carico).carico_rimasto = caso[1]
+		b.passi()
+		var tasto: Pulsante = b.hud.pulsanti[&"sgancio"]
+		verifica(tasto.visible and tasto.testo == "", "%s: il tasto c'è, senza scritte" % caso[0])
+		uguale(tasto.sagome, PackedByteArray(caso[2]), "%s: le sagome del carico" % caso[0])
+		# un tocco, una bomba
+		b.dito(0, b.centro(tasto), true)
+		verifica(b.passi().sgancio, "%s: il tocco sgancia" % caso[0])
+		verifica(not b.passi().sgancio, "%s: una volta sola, anche tenendo" % caso[0])
+		b.dito(0, b.centro(tasto), false)
+		for r: int in [caso[1] - 1, 0]:
+			(p.giocatore as Carico).carico_rimasto = r
+			b.passi()
+			uguale(tasto.restano, r, "%s: quante ne restano" % caso[0])
+		verifica(tasto.visible and tasto.spento, "%s: vuoto, il tasto resta lì spento" % caso[0])
+		await fotogrammi(2)
+		b.dito(0, b.centro(tasto), true)
+		verifica(not b.passi().sgancio and not b.hud.stick.visible, "%s: spento non sgancia e non fa nascere la leva" % caso[0])
+		b.dito(0, b.centro(tasto), false)
+		b.smonta()
+	# guasto voluto: in op3-m1 il carico non c'è, anche se il nucleo dicesse un numero
+	var m1: Banco = _banco("op3-m1")
+	verifica(not m1.hud.pulsanti[&"sgancio"].visible, "op3-m1: nessun tasto di sgancio")
+	m1.smonta()
+	var duello: Banco = Banco.new(radice)
+	duello.passi()
+	verifica(not duello.hud.pulsanti[&"sgancio"].visible, "duello senza carico: nessun tasto")
+	duello.smonta()
+
+
+func prova_freni_solo_sull_sbd() -> void:
+	var b: Banco = _banco("op3-m3")
+	var tasto: Pulsante = b.hud.pulsanti[&"freno"]
+	verifica(tasto.icona == &"freni" and tasto.testo == "" and not tasto.acceso, "SBD: freni chiusi, senza scritte")
+	b.dito(0, b.centro(tasto), true)
+	b.dito(0, b.centro(tasto), false)
+	b.passi()
+	verifica(tasto.acceso, "dopo un tocco si vedono aperti")
+	await fotogrammi(2)
+	b.smonta()
+	var p: Missione = Missione.new()
+	p.aereo = &"tbf"
+	b = _banco("op3-m2", p)
+	tasto = b.hud.pulsanti[&"freno"]
+	verifica(tasto.icona == &"" and tasto.testo == "BRAKE" and not tasto.acceso, "sugli altri il freno di sempre")
+	b.smonta()
+	# senza tocco resta come spia
+	b = _banco("op3-m3", null, "mac")
+	verifica(b.hud.pulsanti[&"freno"].visible and b.hud.pulsanti[&"sgancio"].visible and not b.hud.pulsanti[&"fuoco"].visible,
+			"sul Mac freni e carico si vedono, il resto dei tasti no")
+	b.tasto(KEY_Q, true)
+	b.tasto(KEY_Q, false)
+	b.passi()
+	verifica(b.hud.pulsanti[&"freno"].acceso, "tasto Q: aperti")
+	b.smonta()
+
+
+## l'assetto in picchiata: `giu` gradi sotto l'orizzonte, `rovescio` = a testa in giù
+func _picchia(b: Banco, giu: float, rovescio: bool, quota: float) -> void:
+	var io: Aereo = b.partita.giocatore
+	var a: float = deg_to_rad(giu)
+	io.metti(Vector3(io.pos.x, quota, io.pos.z), Vector3(0, -sin(a), -cos(a)), 120.0)
+	if rovescio:
+		io.assetto = io.assetto * Quaternion(Vector3.FORWARD, PI)
+	b.inquadra()
+
+
+func prova_quota_in_picchiata() -> void:
+	for formato: String in Banco.FORMATI:
+		var b: Banco = _banco("op3-m3", null, formato)
+		verifica(not b.hud.quota.grande, "%s: in volo dritto il numero è quello di sempre" % formato)
+		var piccolo: float = b.hud.quota.riquadro_numero().size.y
+		for rovescio: bool in [false, true]:
+			_picchia(b, 70.0, rovescio, 4200.0)
+			b.passi(2)
+			var q: Control = b.hud.quota
+			var n: Rect2 = q.riquadro_numero()
+			verifica(q.grande and n.size.y > piccolo * 1.3, "%s: in picchiata il numero cresce" % formato)
+			verifica(q.rotation == 0.0 and Rect2(Vector2.ZERO, q.dim()).encloses(n), "%s: dritto e dentro lo strumento: %s in %s" % [formato, n, q.dim()])
+			verifica(b.hud.area.encloses(Rect2(q.position / b.hud.k + n.position, n.size)), "%s: dentro l'area sicura" % formato)
+			verifica(not q.pericolo and b.hud.spia.allarme == "", "%s: in alto nessun pericolo" % formato)
+		_picchia(b, 70.0, true, 400.0)
+		b.passi(2)
+		verifica(b.hud.quota.pericolo and b.hud.spia.allarme == "PULL UP" and b.hud.spia.visible, "%s: bassi e veloci, il segno si accende" % formato)
+		await fotogrammi(2)
+		# guasto voluto: con l'altimetro spinto fuori dallo schermo il controllo di sopra se ne accorge
+		var fuori: Control = b.hud.quota
+		fuori.position.x = b.hud.size.x
+		var fuori_n: Rect2 = b.hud.quota.riquadro_numero()
+		verifica(not b.hud.area.encloses(Rect2(fuori.position / b.hud.k + fuori_n.position, fuori_n.size)), "%s: un numero fuori schermo si nota" % formato)
+		b.smonta()
+	verifica(HudVolo.pericolo(500.0, -110.0, false), "110 m/s giù a 500 m è pericolo")
+	verifica(not HudVolo.pericolo(600.0, -110.0, false), "a 600 m ancora no: lì si sgancia")
+	verifica(not HudVolo.pericolo(30.0, 1.0, false), "in salita no")
+	verifica(not HudVolo.pericolo(30.0, -8.0, true), "col carrello giù si atterra")
+
+
+func prova_obiettivi() -> void:
+	var p: Missione = Missione.new()
+	var b: Banco = _banco("op3-m3", p)
+	var kaga: Nave = p.nave(&"kaga", p.giocatore.pos + Vector3(100, -1200, -4000))
+	p.nave(&"akagi", p.giocatore.pos + Vector3(-900, -1200, -5000), 101)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 0, "senza eventi nessun segno")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"bomba", 0.0)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 1, "un segno solo")
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO, kaga.id), 1, "sulla Kaga, non sulla Akagi")
+	uguale(b.hud.contatori.obiettivi, PackedInt32Array([0]), "un obiettivo aperto nel conteggio")
+	await fotogrammi(2)
+	# fuori vista: freccia ambra; con bussola e carta rotte nemmeno quella
+	var prima: Vector3 = kaga.pos
+	kaga.pos = p.giocatore.pos + Vector3(0, -1200, 4000)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI, kaga.id), 1, "bersaglio alle spalle: freccia")
+	await fotogrammi(2)
+	for nome: StringName in [&"bussola", &"mappa"]:
+		_evento(b, Evento.Tipo.STRUMENTO, nome, 0.0)
+	b.passi(2)
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI), 0, "strumenti rotti: nessuna freccia verso l'obiettivo")
+	for nome: StringName in [&"bussola", &"mappa"]:
+		_evento(b, Evento.Tipo.STRUMENTO, nome, 1.0)
+	kaga.pos = prima
+	# colpita: non si segna più, anche se l'obiettivo è ancora aperto
+	_evento(b, Evento.Tipo.NAVE_COLPITA, &"", 0.6, kaga.id, p.giocatore.id)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 0, "presa: via il segno")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"bomba", 1.0)
+	_evento(b, Evento.Tipo.OBIETTIVO, &"op3-m3.obiettivo.davanti", 0.0)
+	b.passi()
+	uguale(b.hud.contatori.obiettivi, PackedInt32Array([1, 0]), "riuscito il primo, aperto il secondo")
+	# guasto voluto: tre gruppi di Zero e il nucleo non dice quale: non si tira a indovinare
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 0, "gruppo non riconoscibile: nessun segno")
+	var z: DiGruppo = DiGruppo.new()
+	z.id = 60
+	z.tipo = &"a6m"
+	z.squadra = Mezzo.GIAPPONE
+	z.gruppo = &"zero_fronte"
+	z.metti(p.giocatore.pos + Vector3(0, 0, -700), Vector3(0, 0, 1), 100.0)
+	p.aerei.append(z)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO, z.id), 1, "con il gruppo detto dal nucleo si segna quello")
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 1, "e non gli altri Zero")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"davanti", -1.0)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 0, "fallito: via il segno")
+	uguale(b.hud.contatori.obiettivi, PackedInt32Array([1, -1]), "conteggio")
+	await fotogrammi(2)
+	b.smonta()
+	# il siluro si segna sulla Hiryu finché c'è il siluro; l'evento può indicare il mezzo da sé
+	p = Missione.new()
+	p.aereo = &"tbf"
+	b = _banco("op3-m2", p)
+	(p.giocatore as Carico).carico_rimasto = 1
+	var hiryu: Nave = p.nave(&"hiryu", p.giocatore.pos + Vector3(0, -1200, -4000))
+	var altra: Nave = p.nave(&"nagara", p.giocatore.pos + Vector3(300, -1200, -2000), 101)
+	_evento(b, Evento.Tipo.OBIETTIVO, &"siluro", 0.0)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO, hiryu.id), 1, "siluro: la Hiryu")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"incrociatore", 0.0)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO, altra.id), 1, "«la nave più vicina»")
+	(p.giocatore as Carico).carico_rimasto = 0
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 0, "sganciato: le navi non si segnano più")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"copri_sei", 0.0, 4)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO, 4), 1, "`chi` nell'evento vale più della tabella")
+	b.smonta()
+
+
+## col telefono in mano la leva nasce ovunque nella metà del pollice che vola: la carta non deve mai finirci sotto
+func _leva_sulla_carta(b: Banco, mancino: bool, da_y: float) -> int:
+	var schermo: Vector2 = Vector2(b.finestra.size)
+	var carta: Rect2 = Rect2(b.hud.carta.position / b.hud.k, b.hud.carta.size / b.hud.k)
+	var coperti: int = 0
+	var x: float = schermo.x * 0.4 if mancino else 0.0
+	var fino: float = schermo.x if mancino else schermo.x * 0.6
+	while x <= fino:
+		var y: float = schermo.y * da_y
+		while y <= schermo.y:
+			if Vector2(x, y).distance_to(Vector2(x, y).clamp(carta.position, carta.end)) < 64.0:
+				coperti += 1
+			y += 6.0
+		x += 6.0
+	return coperti
+
+
+func prova_la_leva_non_copre_la_carta() -> void:
+	for lato: String in ["destra", "sinistra"]:
+		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+		var b: Banco = _banco("op3-m2")
+		uguale(_leva_sulla_carta(b, lato == "sinistra", 0.0), 0, "di lato, %s: la leva non copre mai la carta" % lato)
+		b.smonta()
+		b = _banco("op3-m2", null, "iphone-in-piedi")
+		uguale(_leva_sulla_carta(b, lato == "sinistra", 0.45), 0, "in piedi, %s: dove sta il pollice la carta è libera" % lato)
+		b.smonta()
+	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+	# guasto voluto: la carta di prima, in basso dalla parte della leva
+	var g: Banco = _banco("op3-m2")
+	g.hud.carta.position = Vector2(47, 249) * g.hud.k
+	verifica(_leva_sulla_carta(g, false, 0.0) > 0, "il controllo non vede la carta sotto la leva")
+	g.smonta()
+
+
+class FollaDiMissione extends Missione:
+	func prepara(dati: Dictionary, s: int) -> void:
+		for i: int in 36:
+			zeri.append(Vector3((i % 9) * 170.0 - 700.0, (i % 5) * 45.0 - 90.0, (i % 7) * 380.0 - 700.0))
+		zeri = zeri.slice(4)
+		super.prepara(dati, s)
+
+
+func prova_costo_in_missione() -> void:
+	var p: FollaDiMissione = FollaDiMissione.new()
+	var b: Banco = _banco("op3-m3", p)
+	p.nave(&"kaga", p.giocatore.pos + Vector3(0, -1200, -4000))
+	for id: StringName in [&"bomba", &"stringiti", &"davanti"]:
+		_evento(b, Evento.Tipo.OBIETTIVO, id, 0.0)
+	_picchia(b, 70.0, false, 2500.0)
+	var somma: int = 0
+	for i: int in 300:
+		Sessione.un_passo()
+		b.inquadra()
+		var t: int = Time.get_ticks_usec()
+		b.ui.fotogramma(1.0 / 60.0)
+		somma += Time.get_ticks_usec() - t
+	nota("fotogramma dell'HUD in missione con %d mezzi, picchiata e obiettivi: media %.2f ms" % [p.aerei.size() + p.navi.size(), somma / 300000.0])
+	verifica(somma / 300 < 8000, "un fotogramma dell'HUD costa troppo")
+	b.smonta()
