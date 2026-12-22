@@ -454,6 +454,29 @@ func prova_scorta_si_segna_chi_attacca() -> void:
 	uguale(Array(o.segnati(b, d, false)), nostri, "chi non è un caccia resta in formazione")
 
 
+## un nemico che se ne va e passa accanto ai compagni non si tiene il segno: in op3-g1 lo aveva per mezzo minuto, chi gioca gli andava dietro
+## e la guida cadeva (22/12, seconda serie di partite)
+func prova_chi_se_ne_va_non_ruba_il_segno_alla_scorta() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g1"
+	var d: Dictionary = Campagna.missione(&"op3-g1")
+	b.prepara(d, 1)
+	b.passo(ComandiVolo.new())
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["scorta"] = 0
+	b.storia.scattati[&"fumo"] = 0.0                        # i primi non sono più fra i segnati della missione
+	var kate: Aereo = b.mezzi_di(&"kate")[0] as Aereo
+	for a: Aereo in b.aerei:
+		if a.squadra != b.giocatore.squadra:
+			a.pos = kate.pos + Vector3(0, 0, 300)
+	var g: GruppoMissione = b.gruppi[&"primi"]
+	var guida: int = (b.mezzi_di(&"guida")[0] as Mezzo).id
+	verifica(not o.segnati(b, d, false).has(guida), "li attaccano: il segno è su chi attacca")
+	g.via = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [guida], "se ne vanno, anche se passano lì accanto: il segno torna sulla guida")
+
+
 ## chi ha finito i colpi e torna a casa non tira più via chi gioca: niente cerchio dell'anticipo oltre 450 m (op3-m2, 22/12)
 func prova_chi_se_ne_va_si_lascia_andare() -> void:
 	var b: Battaglia = Battaglia.new()
