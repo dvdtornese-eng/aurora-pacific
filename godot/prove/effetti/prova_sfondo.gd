@@ -118,6 +118,7 @@ func prova_in_volo_si_muove_e_si_abbatte() -> void:
 	palco.add_child(e)
 	var camera := Camera3D.new()
 	palco.add_child(camera)
+	camera.position = io.pos         # senza vista dell'aereo, chi gioca è dov'è la camera
 	e.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
 	e.imposta_camera(camera)
 	var sfondo: BattagliaSfondo = e.sfondo
@@ -129,6 +130,11 @@ func prova_in_volo_si_muove_e_si_abbatte() -> void:
 		Mondo.tempo += 1.0 / 60.0
 		e.fotogramma(1.0 / 60.0)
 	verifica(sfondo._mira.size() >= 8, "aerei in volo dopo dieci secondi: %d" % sfondo._mira.size())
+	var vicini: int = 0
+	for a_: Array in sfondo._mira:
+		vicini += 1 if (a_[1] as Vector3).distance_to(io.pos) < 450.0 else 0
+	verifica(vicini >= 1, "dopo dieci secondi non c'è nessun aereo a portata d'occhio")
+	verifica(sfondo.nuvole_fatte >= 40, "contraerea in cielo: %d scoppi in dieci secondi" % sfondo.nuvole_fatte)
 	# chi gioca spara dritto addosso a un giapponese: cade, e non sta più fra quelli in volo
 	var bersaglio: Array = []
 	for a: Array in sfondo._mira:
@@ -158,3 +164,46 @@ func prova_in_volo_si_muove_e_si_abbatte() -> void:
 	verifica(sfondo.quanti()["aerei"] >= TELEFONO_AEREI and sfondo._mira.size() >= 8, "dopo aver svuotato gli effetti la battaglia è sparita")
 	sfondo.togli()
 	uguale(sfondo.quanti()["aerei"], 0, "tolta")
+
+
+## Davide, 22/12: «manca la dinamicità». Nei primi venti secondi, volando dritto, attorno deve succedere di tutto
+func prova_nei_primi_venti_secondi_attorno_a_chi_gioca() -> void:
+	var piatto := func(_x: float, _z: float) -> float: return 0.0
+	for telefono: bool in [true, false]:
+		for seme: int in [1, 77, 4096]:
+			var bolla := BollaSfondo.new(seme, telefono)
+			var qui := Vector3(0.0, 600.0, 0.0)
+			var vel := Vector3(0.0, 0.0, -110.0)
+			var conti: Dictionary = {"nuvola": 0, "vicina": 0, "terra": 0, "raffica": 0}
+			var accanto: Dictionary = {}
+			var abbattuti: Dictionary = {}
+			var mai_addosso: bool = true
+			for i: int in 1200:
+				var t: float = 100.0 + i / 60.0
+				qui += vel / 60.0
+				for e: Dictionary in bolla.passo(t, qui, vel, piatto):
+					var p: Vector3 = e["pos"]
+					if e["tipo"] == "nuvola":
+						conti["vicina" if e["vicina"] else "nuvola"] += 1 if p.distance_to(qui) < 900.0 else 0
+						mai_addosso = mai_addosso and p.distance_to(qui) > 100.0
+					elif p.distance_to(qui) < 1500.0:
+						conti[e["tipo"]] += 1
+				for v: BollaSfondo.Volo in bolla.voli:
+					if t < v.cade_a and v.posto(t).distance_to(qui) < 250.0:
+						accanto[v.chiave] = true
+					if t >= v.cade_a and v.posto(v.cade_a).distance_to(qui) < 350.0:
+						abbattuti[v.chiave] = true
+			var chi: String = "seme %d telefono %s: %s, aerei accanto %d, abbattuti %d" % [seme, telefono, conti, accanto.size(), abbattuti.size()]
+			verifica(conti["nuvola"] >= 70, "poca contraerea, " + chi)
+			verifica(conti["vicina"] >= 5, "nessuno scoppio vicino, " + chi)
+			verifica(conti["terra"] >= 20, "pochi scoppi sotto, " + chi)
+			verifica(conti["raffica"] >= 20, "poche raffiche, " + chi)
+			verifica(accanto.size() >= 8, "pochi aerei che passano accanto, " + chi)
+			verifica(abbattuti.size() >= 3, "pochi caccia che vanno giù vicino, " + chi)
+			verifica(mai_addosso, "uno scoppio addosso a chi gioca, " + chi)
+	# in decollo e in appontaggio vicino non passa e non scoppia niente
+	var basso := BollaSfondo.new(3, true)
+	for i: int in 600:
+		for e: Dictionary in basso.passo(i / 60.0, Vector3(0.0, 40.0, -i), Vector3(0.0, 0.0, -60.0), piatto):
+			verifica(not (e["tipo"] == "nuvola" and e["vicina"]), "scoppio vicino in decollo")
+	verifica(basso.voli.is_empty(), "aerei addosso in decollo")
