@@ -19,7 +19,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 a6m | -500, 3600 | 850 | 5 | 95 | il giocatore |
+| giocatore | 1 a6m | -500, 3600 | 580 | 5 | 95 | il giocatore |
 | vecchio | 1 a6m | +45, +60, +6 da giocatore |  |  |  | scorta giocatore |
 | tre | 1 a6m | -50, -60, 0 da giocatore |  |  |  | scorta giocatore |
 | alti | 2 a6m | 1800, -600 | 1900 | 20 | 95 | attacca lampi |

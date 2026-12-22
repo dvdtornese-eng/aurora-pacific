@@ -1,13 +1,13 @@
 {
  "passi": [
-  { "finche": "muro", "fai": "vai", "dove": "citta", "quota": 700, "piano": true },
+  { "finche": "muro", "fai": "vai", "dove": "citta", "quota": 560, "piano": true },
   { "finche": "lascialo_a", "fai": "fianco", "chi": ["onda_a"] },
-  { "finche": "onda_b", "fai": "vai", "dove": "citta", "quota": 600 },
+  { "finche": "onda_b", "fai": "vai", "dove": "citta", "quota": 560 },
   { "finche": "lascialo_b", "fai": "fianco", "chi": ["onda_b"] },
-  { "finche": "onda_c", "fai": "vai", "dove": "citta", "quota": 600 },
+  { "finche": "onda_c", "fai": "vai", "dove": "citta", "quota": 560 },
   { "finche": "lascialo_c", "fai": "fianco", "chi": ["onda_c"] },
   { "finche": "torna_indietro", "fai": "vai", "dove": "baia", "quota": 500 },
   { "fai": "fianco", "chi": ["onda_c", "onda_b"] },
-  { "fai": "vai", "dove": "citta", "quota": 600 }
+  { "fai": "vai", "dove": "citta", "quota": 560 }
  ]
 }

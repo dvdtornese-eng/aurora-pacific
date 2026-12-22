@@ -18,7 +18,7 @@
 
  "giocatore": {
   "tipo": "a6m", "parte": "giappone", "ruolo": "caccia",
-  "pos": [-500, 850, 3600], "rotta": 5, "velocita": 95, "manetta": 0.8
+  "pos": [-500, 580, 3600], "rotta": 5, "velocita": 95, "manetta": 0.8
  },
 
  "gruppi": [
