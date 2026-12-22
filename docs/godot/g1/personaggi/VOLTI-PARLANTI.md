@@ -126,10 +126,24 @@ i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); 
 `op3-m1.storia`, detti la sera del 4 giugno. `palco.presenta(&"op3-m1_debriefing_vittoria")`.
 
 **Pilota in cabina.** `PilotaInCabina` (`personaggi/pilota_in_cabina.gd`), americano per Wildcat e Buffalo, giapponese per lo Zero: i piloti seduti del gioco
-web, fatti da Meshy, con le mani chiuse sui comandi. La destra segue lo stick, la sinistra la manetta; la testa guarda dentro la virata, un bersaglio o
-intorno; il busto resta indietro in virata e si schiaccia coi g; chi perde i sensi si accascia. 4.200 triangoli, 1 MB di texture, 20 piloti = 0,2 ms a
-fotogramma di solo calcolo sul computer di prova. Oltre 160 m non si disegna e non si calcola. `mani_ferme` le blocca (Davide le vuole così nel trailer),
+web, fatti da Meshy, con le mani chiuse sui comandi. La destra segue lo stick, la sinistra la manetta. La testa punta davvero dove guarda, anche in alto e in
+basso di lato: segue il nemico che la sua IA insegue, ogni tanto si volta verso chi lo insegue, e se è solo guarda dentro la virata e intorno. In cabrata la spinta
+lo schiaccia di 4 cm contro lo schienale, spingendo va in avanti a tirare le cinghie, oltre i 5 g gli scende il mento; chi perde i sensi si accascia.
+`mani_ferme` blocca le mani (Davide le vuole così nel trailer), `bersaglio` comanda lo sguardo (regia, filmati, aereo del giocatore),
 `in_soggettiva` nasconde la testa quando la camera è in cabina.
+
+| Versione | Triangoli | Quando | Come si muove |
+|---|---|---|---|
+| Vicina | 4.200, 1 MB di texture | fino a 40 m sul telefono, 70 m con la grafica alta | ossa: 20 piloti = 0,2 ms a fotogramma di solo calcolo sul computer di prova |
+| Lontana (`*_lontano.glb`) | 290, un materiale, immagine da 256 | da lì a dove l'aereo passa al suo modello lontano, che non ha il vetro | testa e busto li gira `pilota_lontano.gdshader` con quattro numeri per aereo |
+
+`siedi(occhi, fino_a)`: `fino_a` è `Vestito.stacco_di(scheda, profilo)`; senza, 160 m. Oltre non si disegna e non si calcola.
+
+**Paracadute.** `Paracadutista` (`personaggi/paracadutista.gd`): dall'evento `PARACADUTE` cade un secondo e mezzo annaspando, la calotta si apre in 1,7 s (strappo di
+6 g), poi scende a 6,5 m/s portato dal vento e oscilla come un pendolo, fino a 13 gradi. Americano e giapponese, dai piloti interi di Meshy: 4.500 triangoli e 11 ossa da
+vicino, 292 e niente ossa da lontano. `PersonaggiInScena` (`personaggi/personaggi.tscn`) è il pezzo di `ScenaVolo` che li fa nascere, sei al massimo, col tempo della
+partita, entro 4 km da chi guarda; quando sono troppi sparisce il più lontano. **Manca il modello della calotta** (`personaggi/paracadute/calotta.glb`, misure in `strumenti/personaggi/LEGGIMI.md`): finché non c'è non si lancia nessuno, perché
+un uomo appeso al niente sarebbe peggio. Le prove usano una calotta vuota.
 
 ## 8. Che cosa è provato e che cosa no
 
@@ -144,6 +158,7 @@ Non provato o provvisorio:
 - **Traduzioni** in spagnolo, francese, tedesco, giapponese e portoghese: non riviste da chi parla la lingua.
 - **Pilota nella cabina vera**: visto solo nell'F6F Hellcat, in foto col processore grafico simulato. «occhi» spostato in avanti di 22 cm (z 0,70): prima la testa entrava di 9 cm nel
   poggiatesta. `prova_testa_sotto_il_vetro` lo controlla su ogni aereo di `mezzi/aerei/`, in sette posizioni della testa. Lo Zero A6M2 ha il tettuccio opaco e nessun abitacolo; il Wildcat non c'è ancora.
+- **Paracadute**: mai visto con una calotta vera, né nella partita. Chi tocca l'acqua sparisce con uno spruzzo: il naufrago non c'è.
 - **Mani**: chiuse a pugno, senza una cloche in mezzo; le dita non si muovono.
 - **Denti e lingua** non vengono da Meshy: sono due archi lisci e le pareti della bocca aggiunti in Blender dallo script, con i denti dipinti. La lingua non si muove da sola: scende con la
   mandibola. Reggono il primo piano del briefing; per un'inquadratura più stretta serve un modello (punto 2 sotto).

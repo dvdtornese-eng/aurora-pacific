@@ -12,7 +12,16 @@ extends RefCounted
 
 enum Obiettivo { PATTUGLIA, ATTACCA, ENERGIA, DISIMPEGNO, DIFESA, AIUTO, RIENTRO, RICONGIUNGI, MISSIONE }
 const N_OBIETTIVI: int = 9
+## come attaccare, se la missione lo dice: LIBERO = decide lui; PASSATA = scende, spara, risale; DUELLO = combatte girando;
+## CODA = resta dietro a uno solo finché non cade, e si accorge tardi di chi arriva
+enum Stile { LIBERO, PASSATA, DUELLO, CODA }
+const STILI: Dictionary[String, int] = {"passata": Stile.PASSATA, "duello": Stile.DUELLO, "coda": Stile.CODA}
+const FISSATO: float = 0.55      ## CODA: quota dell'allarme che gli resta per chi ha alle spalle
 const PORTATA_PASSAGGIO: float = 420.0
+const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in conto prima (1 faceva sparare sempre troppo avanti)
+const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
+const PORTATA_FIANCO: float = 520.0
+const MIRA_SU_CHI_VA_DRITTO: float = 0.5   ## chi vola diritto è un bersaglio facile per tutti: quota dell'errore che resta
 const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo [DA VERIFICARE]: la balistica vera è di un altro pezzo
 
 var profilo: ProfiliIA
@@ -25,6 +34,7 @@ var compagno: int = -1
 var bersaglio_assegnato: int = -1
 var vietato: int = -1             ## id di un aereo che questo pilota non può scegliere come bersaglio
 var libero: bool = true
+var stile: int = Stile.LIBERO
 var chiede_sgancio: bool = false
 
 # missione (aerei da attacco, siluranti, bombardieri) e casa
@@ -65,6 +75,8 @@ var _pausa_fino: float = 0.0
 var paura: float = 0.0
 var _mira_prima: Vector3 = Vector3.ZERO
 var _tasso: Vector3 = Vector3.ZERO
+var _muso: Vector3 = Vector3.FORWARD
+var _corretto: Vector3 = Vector3.ZERO
 
 var _prossima: float = 0.0
 var _visto: PackedFloat64Array = PackedFloat64Array()   ## per id: quando lo ha notato (-1 mai)
@@ -146,7 +158,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		minaccia_corrente = minac.id if minac != null else -1
 		rifugio = sit.amico_vicino
 		var altro: Aereo = minac if minac != null else bers
-		contro_virata = profilo.dottrina == ProfiliIA.Dottrina.ENERGIA and profilo.esperienza > 0 and altro != null and ProfiliIA.dottrina_di(altro.tipo) == ProfiliIA.Dottrina.VIRATA
+		contro_virata = stile <= Stile.PASSATA and profilo.dottrina == ProfiliIA.Dottrina.ENERGIA and profilo.esperienza > 0 and altro != null and ProfiliIA.dottrina_di(altro.tipo) == ProfiliIA.Dottrina.VIRATA
 		if minac != null:
 			paura = minf(1.0, paura + 0.04)
 		chiede_sgancio = formato and (minac != null or sit.salute < 0.6 or sit.munizioni < 0.05)
@@ -157,11 +169,14 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		manovra = Manovre.Tipo.NESSUNA
 		return false
 	var it: Intento = a.intento
+	_muso = a.avanti()
 	it.fuoco = false
 	it.ali_livellate = false
 	it.bancata = NAN
 	it.virata_max = 1.0
 	it.vel = VoloLontano.vel_crociera(a.tipo)
+	it.quota_minima = 90.0
+	it.freni_picchiata = false
 	it.bersaglio = -1
 	if bers != null and not bers.vivo:
 		bers = null
@@ -172,6 +187,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		minaccia_corrente = -1
 	Manovre.passo(self, a, sit.mondo, dt)
 	_fuoco(a, dt)
+	_salva_la_velocita(a)
 	_salva_dal_suolo(a, sit.mondo)
 	return true
 
@@ -191,6 +207,8 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 		u[Obiettivo.DIFESA] = 0.55 + 1.0 * (1.0 - s.minaccia_dist / Situazione.MINACCIA_DIST)
 		if u[Obiettivo.MISSIONE] > 0.0 and s.minaccia_dist > 350.0:
 			u[Obiettivo.DIFESA] *= 0.7
+		if stile == Stile.CODA and paura < 0.5:
+			u[Obiettivo.DIFESA] *= FISSATO      # finché non lo colpiscono pensa solo alla sua preda
 	var soglia: float = 0.5 + 0.3 * pr.prudenza
 	if s.salute < soglia:
 		u[Obiettivo.DISIMPEGNO] = 0.9 + (soglia - s.salute)
@@ -205,7 +223,7 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 		if ordine == &"attacca" or s.bersaglio.id == bersaglio_assegnato:
 			att += 0.35
 		u[Obiettivo.ATTACCA] = att
-		var deficit: float = -s.d_energia
+		var deficit: float = -s.d_energia if stile <= Stile.PASSATA else 0.0     # chi duella o sta in coda non va a riprendere quota
 		if pr.dottrina == ProfiliIA.Dottrina.ENERGIA and pr.esperienza > 0 and s.distanza > 800.0 and deficit > 120.0:
 			u[Obiettivo.ENERGIA] = 0.5 + 0.25 * pr.prudenza + clampf(deficit / 700.0, 0.0, 0.35)
 		elif deficit > 500.0 and s.distanza > 700.0:
@@ -251,7 +269,13 @@ func insegui(voluta: Vector3, dt: float) -> Vector3:
 		if tasso.length_squared() < 1.5:
 			_tasso += (tasso - _tasso) * 0.15
 	_mira_prima = voluta
-	return (voluta + _tasso * (profilo.compenso / VoloLontano.MIRA_K)).normalized()
+	# e quello che ancora manca lo si corregge guardando dove punta il muso davvero: chi è bravo lo azzera
+	var manca: Vector3 = voluta - _muso
+	if manca.length_squared() < 0.04:
+		_corretto = (_corretto + manca * (CORREGGI * dt)).limit_length(0.12)
+	else:
+		_corretto *= 0.97
+	return (voluta + (_tasso * (ANTICIPA / VoloLontano.MIRA_K) + _corretto) * profilo.compenso).normalized()
 
 
 func _fuoco(a: Aereo, dt: float) -> void:
@@ -259,6 +283,8 @@ func _fuoco(a: Aereo, dt: float) -> void:
 	if tempo >= _err_cambio:
 		_err_cambio = tempo + caso.tra(0.5, 1.1)
 		var amp: float = profilo.errore_mira * (1.0 + 0.18 * maxf(0.0, absf(a.carico) - 1.5)) * (1.0 + 1.2 * paura)
+		if bers != null:
+			amp *= lerpf(MIRA_SU_CHI_VA_DRITTO, 1.0, clampf(absf(bers.carico - 1.0) * 0.8, 0.0, 1.0))
 		_err_x1 = caso.tra(-amp, amp)
 		_err_y1 = caso.tra(-amp, amp)
 	var k: float = minf(1.0, 3.0 * dt)
@@ -276,7 +302,9 @@ func _fuoco(a: Aereo, dt: float) -> void:
 	a.intento.bersaglio = o.id
 	var d2: float = (o.pos - a.pos).length_squared()
 	# nel passaggio la finestra dura poco: le .50 si aprono da lontano (senza, l'asso, che spara solo da vicino, ci perdeva)
-	var portata: float = maxf(profilo.portata, PORTATA_PASSAGGIO) if manovra == Manovre.Tipo.PASSAGGI else profilo.portata
+	var portata: float = maxf(profilo.portata, PORTATA_PASSAGGIO) if manovra >= Manovre.Tipo.PASSAGGI else profilo.portata
+	if manovra == Manovre.Tipo.FIANCO:
+		portata = PORTATA_FIANCO         # un bombardiere è grosso e il passaggio dura tre secondi
 	if d2 > portata * portata:
 		return
 	var cono: float = 0.012 + 12.0 / maxf(sqrt(d2), 60.0) + (0.03 if profilo.esperienza == 0 else 0.0)
@@ -292,12 +320,38 @@ func _fuoco(a: Aereo, dt: float) -> void:
 	a.intento.fuoco = true
 
 
+## inseguendo qualcuno più in alto non ci si appende all'elica: lento, si sale solo quanto regge il motore
+func _salva_la_velocita(a: Aereo) -> void:
+	var d: Vector3 = a.intento.dir
+	if d.y <= 0.0:
+		return
+	var x: float = a.tas / float(VoloLontano.scheda(a.tipo)[5])
+	var regge: float = VoloLontano.SALITA_IA * VoloLontano.salita(a.tipo, a.pos.y) / maxf(a.tas, 30.0)
+	var massimo: float = lerpf(-0.05, regge, clampf((x - 1.15) / 0.35, 0.0, 1.0)) + maxf(0.0, x - 1.5) * 0.9
+	var piano: float = sqrt(d.x * d.x + d.z * d.z)
+	if d.y <= massimo or piano < 0.05:
+		return
+	var lungo: float = sqrt(1.0 - massimo * massimo)
+	a.intento.dir = Vector3(d.x / piano * lungo, massimo, d.z / piano * lungo)
+
+
 ## ultima parola: se il terreno si avvicina si richiama, qualunque cosa si stesse facendo
 func _salva_dal_suolo(a: Aereo, mondo: MondoSim) -> void:
 	var v: Vector3 = a.vel
 	var suolo: float = maxf(mondo.quota_suolo(a.pos.x, a.pos.z), mondo.quota_suolo(a.pos.x + v.x * 2.5, a.pos.z + v.z * 2.5))
 	var libero_m: float = a.pos.y - suolo
 	var margine: float = 110.0 + maxf(0.0, -v.y) * 4.0
+	if manovra >= Manovre.Tipo.ANTICIPO and manovra <= Manovre.Tipo.RIENTRO or manovra >= Manovre.Tipo.PASSAGGI:
+		# combattendo vicino all'acqua non si molla il nemico: si toglie solo la parte dell'ordine che porta troppo in basso
+		var fondo: float = 70.0 + 30.0 * profilo.prudenza
+		var piu_giu: float = -clampf((libero_m - fondo) / maxf(v.length() * 3.5, 200.0), -0.12, 1.0)
+		var d: Vector3 = a.intento.dir
+		if d.y < piu_giu:
+			var piano_l: float = sqrt(d.x * d.x + d.z * d.z)
+			var lungo: float = sqrt(1.0 - piu_giu * piu_giu)
+			if piano_l > 0.05:
+				a.intento.dir = Vector3(d.x / piano_l * lungo, piu_giu, d.z / piano_l * lungo)
+		margine = 60.0 + maxf(0.0, -v.y) * 3.0
 	if manovra == Manovre.Tipo.SILURO:
 		margine = 15.0 + maxf(0.0, -v.y) * 4.0
 	elif manovra == Manovre.Tipo.PICCHIATA_BOMBA:

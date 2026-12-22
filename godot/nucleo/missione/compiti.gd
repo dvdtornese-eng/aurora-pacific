@@ -45,9 +45,11 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		return
 	sq.aggiorna(dt, b.aerei)
 	sq.eventi.clear()
+	var stile: int = PilotaIA.STILI.get(g.compito.get("stile", ""), PilotaIA.Stile.LIBERO)
 	for i: int in sq.membri.size():
 		var a: Aereo = sq.membri[i]
 		var p: PilotaIA = a.pilota as PilotaIA
+		p.stile = stile
 		if sq.ordine == Squadriglia.Ordine.FORM_UP and sq.libero[i] == 0:
 			p.tempo += dt                 # bombardieri e scorta stretta: niente da decidere
 		elif sq.comandato[i] == 0:
@@ -372,7 +374,7 @@ static func _prede(b: Battaglia, g: GruppoMissione, prede: Array[Aereo]) -> void
 				continue
 			var c: float = (o.pos - a.pos).length() + 900.0 * float(presi.get(o.id, 0))
 			if sq.bersaglio[i] == o.id:
-				c -= 700.0
+				c -= 20000.0 if p.stile == PilotaIA.Stile.CODA else 700.0      # in coda si resta finché non cade
 			if Squadriglia.in_coda(o, a, 700.0):
 				c -= 600.0
 			if c < costo:

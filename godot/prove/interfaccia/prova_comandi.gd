@@ -221,10 +221,11 @@ func prova_disposizione_scambiata() -> void:
 	var largo: float = 844.0
 	var fuoco: float = b.centro(b.hud.pulsanti[&"fuoco"]).x
 	var carta: float = b.centro(b.hud.carta).x
-	verifica(fuoco > largo / 2.0 and carta < largo / 2.0, "di serie: fuoco a destra, carta a sinistra")
+	# sul telefono la carta sta in alto, dalla parte dove il pollice che vola non arriva
+	verifica(fuoco > largo / 2.0 and carta > largo / 2.0, "di serie: fuoco a destra, carta in alto a destra")
 	Impostazioni.scrivi("comandi/disposizione_tocco", "sinistra")
 	vicino(b.centro(b.hud.pulsanti[&"fuoco"]).x, largo - fuoco, 1.0, "scambiata: il fuoco va a sinistra, allo specchio")
-	verifica(b.centro(b.hud.carta).x > largo / 2.0, "scambiata: la carta va a destra")
+	verifica(b.centro(b.hud.carta).x < largo / 2.0, "scambiata: la carta va a sinistra")
 	b.dito(0, Vector2(150, 150), true)
 	verifica(not b.hud.stick.visible, "scambiata: a sinistra non nasce più lo stick")
 	b.dito(0, Vector2(150, 150), false)

@@ -9,6 +9,8 @@ const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato"]   ## condi
 const FITTA: float = 0.35                         ## nuvola abbastanza fitta da nascondere
 const IN_CODA: float = 0.866                      ## coseno di 30 gradi
 const IN_VISTA: float = 0.64                      ## coseno di 50 gradi: chi guarda fuori dal parabrezza
+const FERMO: float = 1.5                          ## m/s: sotto, un aereo a terra è fermo
+const POSTO: float = 500.0                        ## m dal punto della pista o dal centro del ponte
 
 var dati: Dictionary = {}
 var fase: StringName = &""
@@ -22,17 +24,21 @@ var successi: Array[Dictionary] = []              ## gli eventi che una condizio
 var _fine: float = INF
 var _t: float = 0.0
 var _misurate: Array = []                         ## le condizioni a tempo della missione, prese dai dati
-var _cercate: bool = false
 var _durate: Dictionary[String, float] = {}       ## condizione → secondi
+
+
+## da chiamare durante il caricamento: le nuvole in cui ci si nasconde costano un quinto di secondo, in volo si sentirebbe
+func prepara(d: Dictionary, mondo: MondoSim) -> void:
+	dati = d
+	_raccogli(dati)
+	if _misurate.any(func(c: Dictionary) -> bool: return c["tipo"] == "nascosto"):
+		mondo.nuvola(Vector3.ZERO, 0.0)
 
 
 func passo(b: Battaglia) -> void:
 	if b.passo_n % OGNI != 0 or b.finita:
 		return
 	_t = b.secondi()
-	if not _cercate:
-		_cercate = true
-		_raccogli(dati)
 	for c: Dictionary in _misurate:
 		_misura(c, b)
 	for i: Dictionary in dati["inneschi"]:
@@ -208,6 +214,14 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 			return _estremi(b, StringName(c["chi"]), func(m: Mezzo) -> float: return m.vel.length(), c, "al_massimo", "almeno")
 		"punta":
 			return _punta(b, c)
+		"carrello":
+			var tutti: Array[Aereo] = b.in_scena(StringName(c["chi"]))
+			return not tutti.is_empty() and tutti.all(func(a: Aereo) -> bool: return (a.carrello >= 1.0) == bool(c["giu"]))
+		"a_terra":
+			var dove: Vector3 = b.luogo(StringName(c["dove"]))
+			var tutti: Array[Aereo] = b.in_scena(StringName(c["chi"]))
+			return not tutti.is_empty() and tutti.all(func(a: Aereo) -> bool:
+				return a.a_terra and a.vel.length() < FERMO and Compiti.piano(a.pos, dove) < POSTO)
 		"inseguito", "nascosto", "osservato":
 			return _durate.get(JSON.stringify(c), 0.0) >= float(c["secondi"])
 		"evento":

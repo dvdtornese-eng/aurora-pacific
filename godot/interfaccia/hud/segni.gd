@@ -1,6 +1,7 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## I segni sulla scena: collimatore, punto d'anticipo, riquadri dei nemici con distanza e quota, amici, frecce ai bordi per
-## chi è fuori vista. Si ricalcolano a ogni fotogramma dalla partita: di un mezzo che sparisce non resta niente.
+## chi è fuori vista, e il segno ambra su chi è l'obiettivo. Si ricalcolano a ogni fotogramma dalla partita: di un mezzo
+## che sparisce non resta niente.
 
 const VEL_COLPO: float = 870.0         ## m/s, .50 Browning come nel gioco di oggi [DA VERIFICARE con dati/armi]
 const CADUTA: float = 9.8
@@ -9,7 +10,7 @@ const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il p
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
 const QUANTE_FRECCE: int = 3
 
-enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO }
+enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO, OBIETTIVO, OBIETTIVO_FUORI }
 
 
 class Segno extends RefCounted:
@@ -34,6 +35,8 @@ var occupati: Array[Rect2] = []        ## gli elementi dell'HUD, in punti: nient
 var bersaglio: int = -1                ## id del nemico principale
 var cloche: Vector2 = Vector2.ZERO
 var max_scritte: int = 4
+var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
+var senza_frecce: bool = false         ## bussola e carta guaste: niente frecce verso ciò che non si vede
 var _dist_mira: float = 300.0
 var _colore_mira: Color = CREMA
 var _scritte: Dictionary[int, Array] = {}   ## id -> [distanza, quota, testo distanza, testo quota]
@@ -58,6 +61,8 @@ func _segno(specie: int, id: int, p: Vector2) -> Segno:
 func azzera() -> void:
 	quanti = 0
 	bersaglio = -1
+	obiettivi.clear()
+	senza_frecce = false
 	_scritte.clear()
 	queue_redraw()
 
@@ -128,7 +133,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.dist = d
 				s.quota = m.pos.y
 				s.scarto = m.pos.y - io.pos.y
-			elif nemico:
+			elif nemico and not senza_frecce and not obiettivi.has(m.id):
 				var l: Vector3 = occhio * p
 				var verso: Vector2 = Vector2(l.x, -l.y)
 				if verso.length() < 0.001:
@@ -180,12 +185,34 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		s.scritta = _libero(testa, dentro)
 		if s.scritta:
 			_messe.append(testa)
+	_obiettivi(partita, io, camera, scena, dentro, occhio)
 	# collimatore e anticipo
 	if io.vivo and not io.a_terra:
 		_mira(partita, io, principale, camera, scena, qui, muso, delta)
 	_dimentica()
 	_vuoto = quanti == 0
 	queue_redraw()
+
+
+## il segno ambra sugli obiettivi: sopra il mezzo se è in vista, altrimenti una freccia al bordo (se ancora si può)
+func _obiettivi(partita: Partita, io: Aereo, camera: Camera3D, scena: ScenaVolo, dentro: Rect2, occhio: Transform3D) -> void:
+	for id: int in obiettivi:
+		var m: Mezzo = partita.mezzo(id)
+		if m == null or not m.vivo:
+			continue
+		var p: Vector3 = _in_scena(m, scena)
+		var davanti: bool = not camera.is_position_behind(p)
+		var s2: Vector2 = _schermo(camera, p) if davanti else Vector2.ZERO
+		if davanti and dentro.has_point(s2):
+			var s: Segno = _segno(Specie.OBIETTIVO, id, s2)
+			var raggio: float = 90.0 if m is Nave else 7.0
+			s.lato = clampf(_schermo(camera, p + camera.global_basis.x * raggio).distance_to(s2) * 2.0 + 8.0, 18.0, 72.0)
+		elif not senza_frecce:
+			var l: Vector3 = occhio * p
+			var verso: Vector2 = Vector2(l.x, -l.y)
+			var a: float = verso.angle() if verso.length() > 0.001 else PI / 2.0
+			var s: Segno = _segno(Specie.OBIETTIVO_FUORI, id, _sul_bordo(a, dentro))
+			s.angolo = a
 
 
 ## dove comincia la scritta sotto un segno
@@ -329,6 +356,17 @@ func _draw() -> void:
 					poli(PackedVector2Array([p + Vector2(0, -6), p + Vector2(6, 0), p + Vector2(0, 6), p + Vector2(-6, 0)]), s.colore, Color(0, 0, 0, 0.8), 1.2)
 				if s.scritta:
 					_etichetta(s, p + Vector2(0, s.giu))
+			Specie.OBIETTIVO:
+				# due frecce ambra che indicano in giù, sopra il mezzo
+				var q: Vector2 = p + Vector2(0, -s.lato / 2.0 - 9.0)
+				for y: float in [-9.0, 0.0]:
+					var v: PackedVector2Array = PackedVector2Array([q + Vector2(-9, y - 6), q + Vector2(0, y + 1), q + Vector2(9, y - 6)])
+					spezzata(v, Color(0.02, 0.04, 0.05, 0.8), 5.4)
+					spezzata(v, AMBRA, 3.0)
+			Specie.OBIETTIVO_FUORI:
+				var verso: Transform2D = Transform2D(s.angolo, p)
+				_cerchio(p, 16.0, AMBRA, 2.0)
+				poli(verso * PackedVector2Array([Vector2(9, 0), Vector2(-5, -7), Vector2(-1, 0), Vector2(-5, 7)]), AMBRA, Color(0.02, 0.04, 0.05, 0.85), 1.2)
 			Specie.AMICO:
 				var q: Vector2 = p + Vector2(0, -s.lato / 2.0 - 7.0)
 				poli(PackedVector2Array([q + Vector2(-6, -5), q + Vector2(0, -1), q + Vector2(6, -5), q + Vector2(0, 4)]), s.colore, Color(0, 0, 0, 0.8), 1.2)

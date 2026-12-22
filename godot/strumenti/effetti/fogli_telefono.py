@@ -20,7 +20,8 @@ def importa(via: pathlib.Path, strati: bool, compressa: bool) -> None:
     if strati:
         righe += ["slices/horizontal=2", "slices/vertical=1"]
     else:
-        righe += ["detect_3d/compress_to=0"]
+        # il ritocco dei bordi di Godot colora i punti vuoti: qui il colore si somma e si vedrebbero quadratini attorno al lampo
+        righe += ["detect_3d/compress_to=0", "process/fix_alpha_border=false"]
     dove = via.with_name(via.name + ".import")
     if not dove.exists():
         dove.write_text(f"[remap]\n\n{tipo}\n\n[params]\n\n" + "\n".join(righe) + "\n")

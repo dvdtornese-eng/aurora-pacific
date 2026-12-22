@@ -61,9 +61,9 @@ func _init() -> void:
 		(coppia[0] as Button).name = coppia[1]
 		add_child(coppia[0])
 	tasto_indietro.pressed.connect(func() -> void: indietro.emit())
-	precedente.text = "‹"
+	precedente.text = "<"   # non «‹»: nel carattere giapponese manca
 	precedente.pressed.connect(func() -> void: cambia.emit(-1))
-	successivo.text = "›"
+	successivo.text = ">"
 	successivo.pressed.connect(func() -> void: cambia.emit(1))
 	tasto_dati.text = "i"
 	tasto_dati.toggle_mode = true
@@ -156,7 +156,7 @@ func _disponi() -> void:
 	tasto_indietro.size = Vector2(lato if in_piedi else 124.0 * p, lato)
 	tasto_indietro.position = area.position
 	tasto_indietro.clip_text = true
-	KitMenu.adatta(tasto_indietro, "×" if in_piedi else "‹ " + Traduzioni.t("BACK"), TemaUI.testo() if in_piedi else TemaUI.titoli(), 24.0 if in_piedi else 17.0, tasto_indietro.size.x - 22.0 * p, p)
+	KitMenu.adatta(tasto_indietro, "×" if in_piedi else "< " + Traduzioni.t("BACK"), TemaUI.testo() if in_piedi else TemaUI.titoli(), 24.0 if in_piedi else 17.0, tasto_indietro.size.x - 22.0 * p, p)
 	tasto_dati.size = Vector2(lato, lato)
 	tasto_dati.position = Vector2(area.end.x - lato, area.position.y)
 	KitMenu.carattere(tasto_dati, TemaUI.titoli(), 24.0 * p)

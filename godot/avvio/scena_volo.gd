@@ -9,7 +9,7 @@ extends Node3D
 ##   fotogramma(delta: float)             dopo mezzi e regia
 
 const PEZZI_MONDO: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
-const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia"]
+const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia", &"personaggi"]
 
 var profilo: ProfiloGrafico
 var missione: Dictionary = {}        ## i dati della missione, da mettere prima di aggiungere la scena all'albero

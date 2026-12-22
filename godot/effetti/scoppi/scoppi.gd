@@ -176,7 +176,7 @@ func colpetto(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3
 	_colpetti.visible_instance_count = mini(_colpetto_n, COLPETTI)
 
 
-## un disegno vuoto per il fumo e il fuoco di un aereo (li scrive aerei.gd con `sbuffo`)
+## un disegno vuoto per il fumo e il fuoco di un aereo o di una nave (li scrivono aerei.gd e navi.gd con `sbuffo`)
 func disegno_aereo() -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	_prepara_multimesh(mm, SBUFFI_AEREO)
@@ -409,9 +409,16 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 # sul telefono si caricano le copie piccole: i fogli interi da soli peserebbero 60 MB
 func _foglio(nome: String) -> Texture:
 	if not _texture.has(nome):
-		var piccolo: String = VIA_FOGLI + nome + "_telefono.webp"
-		_texture[nome] = load(piccolo if _telefono and ResourceLoader.exists(piccolo) else VIA_FOGLI + nome + ".webp")
+		_texture[nome] = load(via_foglio(nome, _telefono, ResourceLoader.exists))
 	return _texture[nome]
+
+
+## il file di un foglio nella misura voluta. Le app da telefono portano solo le copie piccole, e lì dalle impostazioni si può scegliere
+## il profilo alto: se la misura voluta non c'è si prende l'altra. `esiste` risponde se un file c'è
+static func via_foglio(nome: String, piccolo: bool, esiste: Callable) -> String:
+	var misure: PackedStringArray = [VIA_FOGLI + nome + ".webp", VIA_FOGLI + nome + "_telefono.webp"]
+	var voluta: int = int(piccolo)
+	return misure[voluta] if esiste.call(misure[voluta]) else misure[1 - voluta]
 
 
 func _crea_posto() -> Posto:

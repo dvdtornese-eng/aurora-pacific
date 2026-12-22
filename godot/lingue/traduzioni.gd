@@ -8,7 +8,7 @@ extends RefCounted
 ## La lingua si sceglie con Impostazioni «gioco/lingua». Quando cambia, ogni Control riceve NOTIFICATION_TRANSLATION_CHANGED.
 
 const LINGUE: Array[String] = ["en", "it", "es", "fr", "de", "ja", "pt"]
-const GRUPPI: Array[String] = ["testi", "hud", "menu", "conto"]
+const GRUPPI: Array[String] = ["testi", "hud", "menu", "conto", "voci"]
 const CARTELLA: String = "res://lingue/"
 const DA_ESCAPARE: String = ".*+?^${}()|[]\\"
 ## le lettere della rosa dei venti

@@ -314,16 +314,20 @@ func prova_armi_e_mitraglieri() -> void:
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	verifica(bal.quanti == 0, "il B-25 spara dal muso: %d" % bal.quanti)
 	z.pos = Vector3(0.0, 2005.0, 300.0)
-	for k: int in 60:
+	for k: int in 150:                  # un secondo circa per inquadrarlo, poi una raffica
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	verifica(bal.quanti > 3, "il mitragliere di coda tace")
-	# e a 300 m, stessa rotta, qualche colpo arriva
+	# e a 300 m, stessa rotta: in venti secondi qualche colpo arriva, ma i più vanno fuori
 	var mondo: MondoSim = MondoSim.new()
-	for k: int in 90:
+	var munizioni: int = _danni(b17).armamento.torrette[1].colpi
+	for k: int in 1200:
 		b17.pos += b17.vel * DT
 		z.pos += z.vel * DT
 		bal.passo(DT, lista, mondo, eventi, caso)
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
+	munizioni -= _danni(b17).armamento.torrette[1].colpi
+	nota("mitragliere di coda su chi sta fermo a 300 m: %d a segno su %d in 20 s" % [bal.urti, munizioni])
+	verifica(bal.urti < munizioni * 0.4, "un uomo che brandeggia una mitragliatrice non è un cecchino: %d a segno su %d" % [bal.urti, munizioni])
 	verifica(bal.urti > 0, "nessun colpo di coda a segno")
 	verifica(armi.in_mira(z, lista) > 0.0 and armi.bersaglio_in_mira == b17.id, "mira assistita: non vede chi ha davanti")
 
@@ -339,10 +343,11 @@ func _colpi_per_abbattere(tipo: StringName, chiave: StringName, prove: int, seme
 		var a: Aereo = _aereo(n, tipo, Aereo.USA, Vector3(0.0, 3000.0, 0.0))
 		var d: Danni = _danni(a)
 		var sag: Sagome.Sagoma = d.sagoma
+		var lungo: Vector2 = sag.limiti_z()
 		var colpi: int = 0
 		while not d.fuori_combattimento() and colpi < 600:
 			var verso: Vector3 = Vector3(caso.tra(-0.6, 0.6), caso.tra(-0.45, 0.45), -1.0).normalized()
-			var p: Vector3 = Vector3(caso.tra(-0.5, 0.5) * sag.apertura, caso.tra(-1.2, 1.8), caso.tra(-0.5, 0.5) * sag.lunghezza)
+			var p: Vector3 = Vector3(caso.tra(-0.5, 0.5) * sag.apertura, caso.tra(-1.2, 1.8), caso.tra(lungo.x, lungo.y))
 			var t: float = sag.primo(p - verso * 30.0, p + verso * 30.0)
 			if t < 0.0:
 				continue
