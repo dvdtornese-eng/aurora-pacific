@@ -47,7 +47,7 @@
    { "nome": "Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner)", "ids": ["hadley"], "genere": "nave", "originale": "manca; il Fletcher può farne le veci", "nota": "in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher" },
    { "nome": "Cacciatorpediniere Evans (classe Fletcher)", "ids": ["evans"], "genere": "nave", "originale": "non serve: è proprio un Fletcher", "nota": "basta il numero 552 sulla prua" },
    { "nome": "B-17 Flying Fortress", "ids": ["b17"], "genere": "aereo", "originale": "manca; il B-25 può farne le veci solo da lontano", "nota": "in op5-m3 sono tre puntini a 2.100 metri sopra il convoglio, visti dal pelo dell'acqua: non serve da vicino. Servirà per le missioni di scorta: 31,6 metri d'apertura, quattro motori, deriva grande" },
-   { "nome": "Portaerei classe Hiyo", "ids": ["hiyo", "junyo"], "genere": "nave", "originale": "manca; la Hiryu può farne le veci", "nota": "due in op8-m3, contate da quattro chilometri: 219 metri, nate come transatlantici, isola grande a dritta con il fumaiolo piegato in fuori [DA VERIFICARE le misure]" },
+   { "nome": "Portaerei classe Hiyo", "ids": ["hiyo", "junyo"], "genere": "nave", "originale": "manca; la Hiryu può farne le veci", "nota": "due in op8-m3, contate da quattro chilometri: 219 metri, nate come transatlantici, isola grande a dritta con il fumaiolo piegato in fuori [DA VERIFICARE le misure]; in op8-m4 è il bersaglio, controluce al tramonto: lì si mette la Soryu, che ha l'isola dalla parte giusta" },
    { "nome": "Corazzata Nagato", "ids": ["nagato"], "genere": "nave", "originale": "manca; la Haruna può farne le veci", "nota": "in op8-m3 si vede da quattro chilometri, vicino alla Junyo" }
  ]
 }

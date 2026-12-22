@@ -278,6 +278,14 @@ const GUASTI = { 'op1-m1': {
   'cannoni che non sanno a chi tirare': m => { delete innesco(m, 'via').allora.find(a => a.tipo === 'cannoneggia').contro; },
   'cannoni che sparano a sé stessi': m => { const a = innesco(m, 'via').allora.find(x => x.tipo === 'cannoneggia'); a.contro = a.nave; },
   'cannoni a raffica': m => { innesco(m, 'via').allora.find(a => a.tipo === 'cannoneggia').ogni_s = 1; },
+}, 'op8-m4': {
+  'le luci di una nave che non c\'è': m => { innesco(m, 'lume').allora[0].elenco = ['hornet']; },
+  'luci né accese né spente': m => { innesco(m, 'luci').allora.find(a => a.tipo === 'illumina').stato = 'forse'; },
+  'le luci con il formato di ieri': m => { m.formato = 13; },
+  'un nome di nave scritto in minuscolo': m => { m.navi.find(n => n.id === 'lexington').insegna = 'Lexington'; },
+  'nessun ponte libero': m => { innesco(m, 'cavo').se.da = 'belleau'; },
+  'il ritorno non comincia mai': m => { innesco(m, 'ritorno').se = { tipo: 'tempo', secondi: 900 }; },
+  'il gregario in acqua che nessuno può trovare': m => { innesco(m, 'segnato').se.di[1] = { tipo: 'tempo', secondi: 900 }; },
 }, 'op4-m4': {
   'la voce di una pista che non c\'è': m => { innesco(m, 'sentiero_alto').se.nave = 'carney'; },
   'la torre aspetta una voce che non esiste': m => { innesco(m, 'pista_ancora_libera').se.di[1].innesco = 'sentiero_buonissimo'; },

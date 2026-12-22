@@ -411,6 +411,22 @@ func prova_quando_si_segna() -> void:
 	uguale(quanti.call({ "cosa": "linea", "nascosto": true })[1], 0, "riconosciuto: il segno passa sull'aereo")
 
 
+## la nave si chiama col nome che le dà la missione, non col tipo della gemella che le presta il modello (op8-m4: LEXINGTON, non ESSEX)
+func prova_la_nave_ha_il_suo_nome() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op8-m4"
+	var d: Dictionary = Campagna.missione(&"op8-m4")
+	b.prepara(d, 1)
+	b.passo(ComandiVolo.new())
+	for id: StringName in [&"via", &"ritorno", &"occupato"]:
+		b.storia.scattati[id] = 0
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["casa"] = 0
+	uguale(o.quadro(b, d, true)[0], "LEXINGTON", "la Lexington si legge col suo nome")
+	b.per_nave[&"lexington"].insegna = ""
+	uguale(o.quadro(b, d, true)[0], "ESSEX", "senza un nome suo resta quello del tipo")
+
+
 ## chi si scorta è segnato finché nessuno gli sta addosso, poi il segno passa a chi lo attacca (op1-g1: i bombardieri e i P-40)
 func prova_scorta_si_segna_chi_attacca() -> void:
 	var b: Battaglia = Battaglia.new()

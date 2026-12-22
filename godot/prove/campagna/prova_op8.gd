@@ -102,3 +102,28 @@ func _con_passi(id: StringName, passi: Array, fino: StringName, al_massimo: floa
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b
+
+
+## op8-m4: il siluro al tramonto, poi il ritorno al buio: il ponte occupato, il gregario in acqua, l'altra portaerei
+func prova_op8_m4_accendete_le_luci() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-m4", 0.5, 1)
+	for id: StringName in [&"ritorno", &"luci", &"occupato", &"segnato", &"cavo"]:
+		verifica(b.storia.scattati.has(id), "op8-m4: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"non_un_ponte"), "op8-m4: chi va dritto ai due ponti non si sente dire di risalire")
+
+
+## il gesto: chi scende basso su un cacciatorpediniere si sente dire che non è un ponte, chi scende sulla portaerei no.
+## E il primo ponte è chiuso davvero: chi lo tocca non trova cavi
+func prova_op8_m4_quello_non_e_un_ponte() -> void:
+	for caso: Array in [["primo_lume", true], ["belleau", false]]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op8-m4").duplicate(true), 1)
+		var chi: PilotaMissione = PilotaMissione.per(&"op8-m4", 1) as PilotaMissione
+		chi._copione = [{"finche": "ritorno", "fai": "vai", "dove": "via", "quota": 60}, {"finche": "luci", "fai": "vai", "dove": "flotta", "quota": 300}, {"fai": "vai", "dove": caso[0], "quota": 120}]
+		while b.secondi() < 190.0 and not b.finita and not b.storia.scattati.has(&"occupato"):
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+		uguale(b.storia.scattati.has(&"non_un_ponte"), caso[1], "op8-m4: basso su «%s»" % caso[0])
+		verifica(b.per_nave[&"belleau"].illuminata, "op8-m4: la flotta è accesa")
+		verifica(not b.per_nave[&"hiyo"].illuminata, "op8-m4: e quella giapponese no")

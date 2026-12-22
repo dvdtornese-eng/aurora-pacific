@@ -10068,7 +10068,7 @@
      "titolo_it": "Accendete le luci",
      "titolo_en": "TURN ON THE LIGHTS",
      "data": "1944-06-20",
-     "ora": "16:24 - 21:30 locali circa",
+     "ora": "18:57 - 21:00 locali circa",
      "luogo": "Mare delle Filippine: flotta di Ozawa e Task Force 58",
      "tipo": "portaerei",
      "tipo2": "siluri",
@@ -10077,51 +10077,53 @@
      "carico": "siluro",
      "gesto_unico": "Appontare di notte su una flotta illuminata, senza scambiare un cacciatorpediniere per un ponte.",
      "storicita": "ispirata",
-     "briefing_it": "Li abbiamo trovati, ma sono lontanissimi. Partiamo subito, con poca luce e poco margine. Il vostro Avenger porta un siluro. Cercate le portaerei, attaccate basso e non tornate sopra il bersaglio. Il rientro sarà al buio. Chi resta senza benzina ammari vicino agli altri. Noi vi cercheremo.",
-     "obiettivo": "Riportare l'aereo e l'equipaggio su un ponte di volo, dopo aver lanciato il siluro",
+     "briefing_it": "Li abbiamo trovati. Sono lontanissimi, e il sole sta scendendo. Un siluro a testa. Andate bassi, sganciate, e tornate indietro. Tornerete al buio. Cercate due file di luci: quello è un ponte. Se un ponte è chiuso, prendetene un altro. Stanotte vanno bene tutti.",
+     "obiettivo": "Lancia il siluro, poi apponta al buio su una portaerei",
      "stelle": [
-      "Siluro a segno",
-      "Appontaggio al primo tentativo"
+      "Il tuo siluro va a segno",
+      "Abbatti almeno uno Zero"
      ],
      "svolgimento": [
-      "0:00 catapulta nel pomeriggio, formazione verso ovest",
-      "1:00 flotta nemica al tramonto, caccia e contraerea",
-      "2:00 attacco con siluro a una portaerei",
-      "3:30 checkpoint: distacco, buio che cala, radio con voci confuse",
-      "5:30 cielo coperto e nero, poi la flotta si accende",
-      "7:30 appontaggio notturno: ponte occupato, riattaccata, secondo tentativo"
+      "0:00 la flotta giapponese controluce, al tramonto; il capo sceglie la portaerei più vicina",
+      "0:16 Zero dall'alto e contraerea; giù sull'acqua",
+      "0:45 siluro del giocatore, due Zero in coda a pelo d'acqua",
+      "1:45 taglio: due ore dopo, buio senza luna, voci confuse alla radio",
+      "2:05 la flotta si accende, una nave dopo l'altra",
+      "2:40 il ponte della Belleau Wood è occupato: riattaccare e andare avanti",
+      "2:50 il gregario finisce in acqua: passarci sopra basso",
+      "3:45 appontaggio sull'altra portaerei, tra due file di luci"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:50",
      "obiettivi_dinamici": [
       {
        "se": "il ponte assegnato è bloccato da un relitto",
-       "allora": "l'ufficiale di appontaggio dà il segnale di riattaccare e la radio indica un'altra portaerei"
+       "allora": "la nave grida di riattaccare e la radio indica un'altra portaerei"
       },
       {
-       "se": "il giocatore segue le luci di un cacciatorpediniere",
-       "allora": "la radio avverte: quello non è un ponte, risalire"
+       "se": "il gregario finisce in acqua",
+       "allora": "passarci sopra basso, perché un cacciatorpediniere veda dov'è"
       },
       {
-       "se": "il gregario annuncia che ammara",
-       "allora": "segnare il punto con un giro e una chiamata prima di appontare"
+       "se": "il tempo passa e nessuno apponta",
+       "allora": "allarme sommergibile: ultimo avviso, poi le luci si spengono"
       }
      ],
-     "durata_min": 10,
-     "meteo": "tramonto con cumuli, poi notte coperta e senza luna, mare lungo",
+     "durata_min": 5,
+     "meteo": "tramonto con pochi cumuli, poi notte senza luna",
      "nemici": [
       "a6m",
-      "portaerei giapponese 1942",
-      "incrociatori",
+      "portaerei Hiyo (provvisorio: Soryu)",
+      "incrociatore Mogami",
+      "cacciatorpediniere Fubuki",
       "contraerea"
      ],
      "alleati": [
       "tbf",
       "f6f",
-      "sbd",
-      "MANCA:SB2C Helldiver",
-      "MANCA:portaerei leggera Belleau Wood",
-      "portaerei USA 1942",
-      "cacciatorpediniere Fletcher"
+      "portaerei leggera Independence (Belleau Wood)",
+      "portaerei Essex (Lexington)",
+      "cacciatorpediniere Fletcher",
+      "incrociatore New Orleans"
      ],
      "documentato": [
       {
@@ -10164,21 +10166,23 @@
      ],
      "inventato": [
       "Il pilota, il suo equipaggio e il gregario in difficoltà",
-      "La scia del suo siluro non è indicata come quella che affondò la Hiyo: il merito resta al VT-24",
+      "Il siluro del giocatore non è indicato come quello che affondò la Hiyo: il merito resta al VT-24",
       "Distanze e tempi molto accorciati",
-      "La riserva di carburante è messa in scena solo dalla radio e da un motore che tossisce nel finale: niente indicatore e niente sconfitta per carburante (rispetta le regole)"
+      "Che la portaerei di riserva sia la Lexington, e che il ponte della Belleau Wood sia occupato proprio adesso",
+      "L'allarme sommergibile che fa spegnere le luci: quella notte restarono accese finché serviva. Sta al posto della benzina, che non fa perdere"
      ],
      "debriefing_it": "Gli americani affondarono la Hiyo e due petroliere e danneggiarono altre navi. Il rientro costò circa cento aerei, in gran parte per carburante finito e incidenti in appontaggio. Nei giorni dopo navi e sommergibili raccolsero molti uomini. Gli aviatori perduti furono alla fine alcune decine: 38 o 49 secondo le fonti.",
      "riusa": [
-      "appontaggio e catapulta",
+      "appontaggio",
       "siluro contro nave",
       "tramonto e notte",
-      "contraerea"
+      "contraerea",
+      "salto dentro la missione"
      ],
      "nuovo": [
-      "appontaggio notturno con navi illuminate, proiettori e ufficiale di appontaggio con palette luminose",
-      "ponte occupato e riattaccata",
-      "zattere e luci in mare"
+      "navi che si accendono, con le file di luci sul ponte e un proiettore verso il cielo",
+      "riconoscere un ponte di notte",
+      "ponte occupato e riattaccata"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op8-m3"

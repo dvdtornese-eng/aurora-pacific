@@ -177,7 +177,7 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 			return ["FRIEND" if nostri and chi != "BOMBERS" else chi, str(aerei.size()), nostri]
 		if vicino != null:
 			# le navi che hanno un nome si chiamano per nome
-			var nome: String = String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else ("BASE" if vicino.squadra == io.squadra else "TARGET")
+			var nome: String = (vicino as Nave).insegna if vicino is Nave and (vicino as Nave).insegna != "" else String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else ("BASE" if vicino.squadra == io.squadra else "TARGET")
 			return [nome, Segni.distanza(io.pos.distance_to(vicino.pos)), vicino.squadra == io.squadra]
 		for voce: Dictionary in elenco:
 			for posto: Vector3 in _posti(p, dati, voce):
