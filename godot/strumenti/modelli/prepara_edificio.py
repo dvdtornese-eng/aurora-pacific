@@ -159,6 +159,8 @@ def raddrizza(m, r):
         for t in s.get('salvo', []):                             # quello che dentro la scatola resta (i pali di una tettoia)
             tenuto, via = spacca(via, t)
             m = R.unisci([m, tenuto])
+        if o.get('tappa') == 'ogni':                             # un taglio per volta: ogni orlo è piano e si chiude dritto
+            m = tappa(m, True)
     if o.get('tappa') is True or o.get('tappa') == 1:            # i buchi lasciati da «togli» si chiudono: l'originale era chiuso
         m = tappa(m)
     for s in o.get('copia', []):                                 # nell'ordine: ognuna vede le precedenti
@@ -186,7 +188,8 @@ def raddrizza(m, r):
     return m if 'voxel' in r else senza_fondo(m, r)
 
 
-def tappa(m):
+def tappa(m, unita=False):
+    """chiude i buchi con la tinta dell'orlo; «unita»: una tinta sola per tutto il tappo (un tetto piano)"""
     o = m.crea('tappa')
     B.applica(o, 'WELD', merge_threshold=1e-6)
     bm = bmesh.new()
@@ -198,6 +201,10 @@ def tappa(m):
         for q in x.loops:
             vicini = [k for k in q.vert.link_loops if k.face not in f]
             q[uv].uv = vicini[0][uv].uv if vicini else (0, 0)
+        if unita:
+            tinta = x.loops[0][uv].uv.copy()
+            for q in x.loops:
+                q[uv].uv = tinta
     bmesh.ops.triangulate(bm, faces=f)
     bm.to_mesh(o.data)
     bm.free()
@@ -301,7 +308,7 @@ def lontana(m, q):
 
 def composto(r, a, m, em):
     """più originali in un modello solo («unisci»): sacchi di sabbia e casse, una casa e il suo traliccio. Ogni pezzo ha la sua
-    riduzione e i suoi posti, e resta un oggetto a parte finché serve. Torna Vicino, Lontano e la base della rovina, da srotolare"""
+    riduzione e i suoi posti, e resta un oggetto a parte finché serve («gruppi»: da lontano, un guscio solo ogni tanti posti). Torna Vicino, Lontano e la base della rovina, da srotolare"""
     file = dict(x.split('=', 1) for x in a.altri)
     T = r['triangoli']
     lm = posa(lontana(m, {'lontano': T['lontano'], **r}), r.get('posto', []))
@@ -320,9 +327,14 @@ def composto(r, a, m, em):
         v, l = leggera(base, q['vicino']), lontana(h, q)
         for k, posto in enumerate(q['posti']):
             vicino.append(posa(v, posto))
-            lontano.append(posa(l, posto))
+            if 'gruppi' not in q:
+                lontano.append(posa(l, posto))
             alti.append((posa(h, posto), e))
             cadono.append((posto, q['posti_rovina'][k]) if 'posti_rovina' in q else None)
+        da = 0
+        for quanti in q.get('gruppi', []):                       # duecento fusti da lontano sono pochi blocchi: un guscio ogni «quanti» posti
+            lontano.append(leggera(involucro(R.unisci(vicino[len(vicino) - len(q['posti']) + da:][:quanti])), q['lontano']))
+            da += quanti
         B.di(q['nome'], len(q['posti']), 'x', len(v.t), 'triangoli,', np.ptp(p.v, axis=0).round(2))
     tutto = np.concatenate([x.v for x in vicino])
     via = np.array([*(-(tutto.min(0) + tutto.max(0))[:2] / 2), 0])  # il centro della pianta è quello di tutto l'insieme

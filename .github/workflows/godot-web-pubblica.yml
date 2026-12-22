@@ -55,6 +55,14 @@ jobs:
         run: node godot/strumenti/pacchetti/prova-missioni.mjs godot-prove/pacchi/web
       - name: Prepara la pagina (pezzi compressi, impronte, niente script nell'HTML)
         run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in uscita-web --versione "${GITHUB_SHA::8}"
+      # si gioca una volta la pagina che sta per andare online, fino al volo, e le si aggiungono i programmi della scheda grafica che il gioco ha chiesto:
+      # chi la apre per la prima volta li prepara mentre scarica. Se questo giro non riesce la pagina va online com'era
+      - name: Programmi della scheda grafica, per chi apre la prima volta
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --cartella uscita-web --motore webkit --formati iphone --tappe menu --secondi 2 --registra true
+          node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --cartella uscita-web --motore chromium --formati iphone --tappe menu --secondi 2 --registra true
       - name: Carica su Aruba via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

@@ -12,6 +12,7 @@ import os
 
 import bpy
 import numpy as np
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 import base as B
@@ -19,9 +20,9 @@ from consegna import IMPORT
 from prepara_edificio import MEZZI, pelle, raddrizza, senza_fondo
 
 
-def forma(m, e, passo, quanti, nome):
+def forma(m, e, passo, quanti, nome, gonfia=0):
     """la pelle a voxel ridotta a «quanti» triangoli, senza il fondo appoggiato a terra: quello non si vede"""
-    o = pelle(m, {'fondo': -9}, passo, quanti, nome, e.get('briciole', 0))
+    o = pelle(m, {'fondo': -9}, passo, quanti, nome, e.get('briciole', 0), gonfia)
     q = senza_fondo(B.leggi(o), {'fondo': min(passo * 2, 1)})
     bpy.data.objects.remove(o)
     lo, hi = q.v.min(0), q.v.max(0)                              # tolte le briciole il centro può essere cambiato
@@ -57,6 +58,16 @@ def impacchetta(vicino, lontano, lato, quota):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+def tetto(maglie, lato):
+    """quali punti del foglio sono di facce che guardano in su, dalla metà dell'edificio in poi (uno scalino non è un tetto)"""
+    foglio = Image.new('L', (lato, lato))
+    d = ImageDraw.Draw(foglio)
+    for m in maglie:
+        for uv in m.uv[(m.normali()[0][:, 2] > .3) & (m.centri()[:, 2] > m.v[:, 2].max() * .45)]:
+            d.polygon([(float(u) * lato, (1 - float(v)) * lato) for u, v in uv], fill=255, outline=255)
+    return ndimage.binary_dilation(np.asarray(foglio) > 0, iterations=2)
+
+
 def edificio(r, e, a):
     """la maglia vicina, quella lontana e il loro riquadro di texture"""
     lato = r['riquadro']
@@ -66,8 +77,8 @@ def edificio(r, e, a):
     m = raddrizza(grezzo, {'fondo': -9, **e})                    # chiuso anche sotto: la pelle a voxel vuole un volume
     B.di('misure', np.ptp(m.v, axis=0).round(2))
     da = e['lontana']
-    vicina, centro = forma(m, e, e['passo'], e['triangoli'], 'v')
-    lontana, _ = forma(m, e, da['passo'], da['triangoli'], 'l')
+    vicina, centro = forma(m, e, e['passo'], e['triangoli'], 'v', e.get('gonfia', 0))
+    lontana, _ = forma(m, e, da['passo'], da['triangoli'], 'l', da.get('gonfia', 0))
     # riducendo gli spigoli rientrano: si ridà la misura della vicina, così al cambio non si vede il salto
     lontana.v *= np.ptp(vicina.v, axis=0) / np.ptp(lontana.v, axis=0)
     m.v -= centro
@@ -90,6 +101,13 @@ def edificio(r, e, a):
         alto_c, basso_c = c.max(-1), c.min(-1)
         k = np.clip((alto_c - .12) / .08, 0, 1) * np.clip(((alto_c - basso_c) / (alto_c + .02) - .35) / .1, 0, 1)
         c += ((c @ np.array([.2126, .7152, .0722], np.float32))[..., None] * .8 - c) * ndimage.maximum_filter(k, 3)[..., None]
+    if 'tinte' in e:                                             # lo stesso edificio di un altro materiale: pietra al posto dei mattoni, paglia
+        lum, sopra = c @ np.array([.2126, .7152, .0722], np.float32), tetto([B.leggi(ov), B.leggi(ol)], lato)       # al posto della lamiera
+        for dove, qui in (('muri', ~sopra), ('tetto', sopra)):
+            if dove in e['tinte']:
+                q = e['tinte'][dove]
+                k = np.clip(lum / np.percentile(lum[pieno & qui], 60), .12, 1.6)[..., None]
+                c += (B.srgb(q['colore']) * k - c) * (qui * q.get('forza', .85))[..., None]
     B.di(e['id'], B.triangoli(ov), 'triangoli, da lontano', B.triangoli(ol), np.ptp(vicina.v, axis=0).round(2))
     return {e['id']: B.leggi(ov), da['nome']: B.leggi(ol)}, c
 
