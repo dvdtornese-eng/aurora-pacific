@@ -1,0 +1,56 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_wau.py: non modificare a mano.",
+ "aree": {
+  "wau": {
+   "x0": -5120.0,
+   "z0": -5120.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "bulolo": {
+   "x0": -12800.0,
+   "z0": -19200.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 10.0
+  },
+  "passo": {
+   "x0": 5120.0,
+   "z0": -5120.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 10.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   768,
+   768
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 104.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.29,
+  0.205,
+  0.13
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}

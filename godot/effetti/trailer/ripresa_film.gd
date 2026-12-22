@@ -271,6 +271,10 @@ func _contraerea(s: Dictionary) -> void:
 		t += 1.0 / float(s.get("colpi", 8.0))
 	t = float(s["da"])
 	var grandi: Array = s.get("grandi", [13.0, 24.0])
+	for p: Array in s.get("posti", []):          # scoppi messi a mano: [secondo, x, y, z]
+		eventi.append({"t": float(p[0]), "evento": "SCOPPIO_FLAK", "pos": [float(p[1]), float(p[2]), float(p[3])], "forza": _caso.randf_range(float(grandi[0]), float(grandi[1]))})
+	if s.has("posti"):
+		return
 	while t < float(s["a"]) and float(s.get("scoppi", 3.0)) > 0.0:
 		var dove: Vector3 = Vector3.ZERO
 		for prova: int in 12:
