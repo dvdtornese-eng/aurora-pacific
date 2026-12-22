@@ -156,3 +156,55 @@ func prova_filmato() -> void:
 	uguale(Engine.time_scale, 1.0, "saltando si torna al tempo vero")
 	verifica(not Filmato.errori({ "id": "x", "inquadrature": [{ "dura": 0.4, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1], "boh": 1 }] }).is_empty(), "un filmato sbagliato si riconosce")
 	Mondo.metti_origine(Vector3.ZERO)
+
+
+## l'apertura di una missione finisce nella camera di gioco senza scatti, anche sull'iPad in piedi
+func prova_arrivo_nella_camera_di_gioco() -> void:
+	var finestra: Window = Engine.get_main_loop().root
+	var prima: Vector2i = finestra.size
+	for schermo: Vector2i in [Vector2i(844, 390), Vector2i(390, 844), Vector2i(820, 1180)]:
+		finestra.size = schermo
+		var s: ScenaVolo = _scena()
+		s.regia.proietta(Filmato.da_dizionario({ "id": "prova", "inquadrature": [
+			{ "dura": 1.5, "camera": "legata", "chi": "giocatore", "da": [5.5, 2.4, 9.5], "guarda": [0, 0, -30], "fov": [40, 40], "arrivo": "gioco" }] }))
+		var passi: Array[float] = []
+		var dove: Vector3 = Vector3.INF
+		var finito: int = -1
+		for i: int in 120:
+			_avanza(s, 1)
+			var ora: Vector3 = _visto(s)
+			if dove.is_finite():
+				passi.append(ora.distance_to(dove))
+			dove = ora
+			if s.regia.filmato == null and finito < 0:
+				finito = i
+		verifica(finito > 60 and finito < 110, "%s: il filmato è finito da solo (%d)" % [schermo, finito])
+		var scatto: float = 0.0
+		for i: int in range(finito - 2, mini(finito + 6, passi.size())):
+			scatto = maxf(scatto, passi[i])
+		verifica(scatto < 0.05, "%s: alla fine la camera non scatta (%.3f m in un fotogramma)" % [schermo, scatto])
+		Sessione.chiudi()
+	finestra.size = prima
+	verifica(not Filmato.errori({ "id": "x", "inquadrature": [{ "dura": 2, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1], "arrivo": "gioco" },
+		{ "dura": 2, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1] }] }).is_empty(), "«arrivo» solo nell'ultima inquadratura")
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+func prova_ripresa_dell_abbattimento() -> void:
+	var s: ScenaVolo = _scena()
+	_avanza(s, 10)
+	var e: Evento = Evento.new(Evento.Tipo.ABBATTUTO)
+	e.chi = 2
+	e.da = 3
+	s.regia.evento(e)
+	verifica(s.regia.filmato == null, "se abbatte un altro non si stacca")
+	e.da = 1
+	s.regia.evento(e)
+	verifica(s.regia.filmato != null, "se abbatte il giocatore c'è la ripresa")
+	verifica(not Sessione.comandi_fermi, "e intanto l'aereo si comanda ancora")
+	_avanza(s, 60 * 3)
+	verifica(s.regia.filmato == null and Engine.time_scale == 1.0, "dura poco")
+	s.regia.evento(e)
+	verifica(s.regia.filmato == null, "non due riprese di fila")
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)

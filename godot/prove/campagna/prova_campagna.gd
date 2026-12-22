@@ -1,0 +1,105 @@
+extends Prova
+## I dati della campagna letti da Godot: missioni giocabili, testi, sequenze d'apertura, punti di partenza.
+## Il formato e la storia li controlla strumenti/campagna/controlla-campagna.mjs; qui si prova che il gioco li legge davvero.
+
+
+func prova_ogni_missione_si_legge() -> void:
+	var ids: Array[StringName] = Campagna.giocabili()
+	verifica(ids.has(&"op3-m1"), "manca op3-m1 fra le missioni giocabili")
+	for id: StringName in ids:
+		var m: Dictionary = Campagna.missione(id)
+		uguale(m.get("id"), String(id), "id di " + id)
+		for campo: String in ["ambiente", "area", "giocatore", "gruppi", "inneschi", "obiettivi", "esito", "stelle"]:
+			verifica(m.has(campo), "%s: manca %s" % [id, campo])
+		verifica(Campagna.apertura(id) != null, "%s: manca la sequenza d'apertura" % id)
+	verifica(Campagna.missione(&"op9-m9").is_empty(), "una missione che non c'è deve essere vuota")
+
+
+func prova_i_dati_letti_sono_una_copia() -> void:
+	var a: Dictionary = Campagna.missione(&"op3-m1")
+	(a["giocatore"] as Dictionary)["tipo"] = "cambiato"
+	uguale((Campagna.missione(&"op3-m1")["giocatore"] as Dictionary)["tipo"], "f4f", "chi cambia la sua copia non tocca i dati")
+
+
+func prova_testi_in_due_lingue() -> void:
+	uguale(Campagna.testo(&"op3-m1.titolo", &"it"), "Sopra l'atollo", "titolo italiano")
+	uguale(Campagna.testo(&"op3-m1.titolo", &"en"), "OVER THE ATOLL", "titolo inglese")
+	uguale(Campagna.testo(&"op3-m1.titolo", &"ja"), "OVER THE ATOLL", "una lingua che manca ripiega sull'inglese")
+	uguale(Campagna.frasi(&"op3-m1.briefing", &"it").size(), 6, "frasi del briefing")
+	uguale(Campagna.voce_di(&"op3-m1.radio.aiuto"), &"tre", "chi chiede aiuto")
+	uguale(Campagna.battuta(&"op3-m1.radio.aiuto"), &"op3-m1_radio_aiuto", "nome della battuta recitata")
+
+
+func prova_ogni_battuta_radio_ha_testo_e_voce() -> void:
+	for id: StringName in Campagna.giocabili():
+		for innesco: Dictionary in Campagna.missione(id)["inneschi"]:
+			for azione: Dictionary in innesco["allora"]:
+				if azione["tipo"] == "radio":
+					var chiave: StringName = StringName(azione["battuta"])
+					verifica(Campagna.testo(chiave, &"it") != "" and Campagna.testo(chiave) != "", "%s senza testo" % chiave)
+					verifica(Campagna.voce_di(chiave) != &"", "%s senza voce" % chiave)
+
+
+func prova_partenze() -> void:
+	var m: Dictionary = Campagna.missione(&"op3-m1")
+	vicino(Campagna.verso(90.0).x, 1.0, 1e-5, "90 gradi è est")
+	vicino(Campagna.verso(0.0).z, -1.0, 1e-5, "0 gradi è nord")
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var kate: Vector3 = Campagna.partenza(m, &"kate")
+	var capo: Vector3 = Campagna.partenza(m, &"rosso1")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	vicino((capo - io).dot(avanti), 35.0, 0.01, "il capo sezione parte 35 m davanti")
+	vicino((capo - io).dot(avanti.cross(Vector3.UP)), -30.0, 0.01, "e 30 m a sinistra")
+	verifica((kate - io).normalized().dot(avanti) > 0.9, "i bombardieri sono davanti al muso")
+	verifica(io.y - kate.y > 300.0, "il giocatore comincia più in alto dei bombardieri")
+	var zero: Vector3 = Campagna.partenza(m, &"zero_a")
+	verifica(zero.y < kate.y and (zero - kate).dot(Campagna.verso(Campagna.rotta(m, &"kate"))) < 0.0, "gli Zero partono sotto e dietro i bombardieri")
+	for g: Dictionary in m["gruppi"]:
+		var p: Vector3 = Campagna.partenza(m, StringName(g["id"]))
+		verifica(absf(p.x) < 30000.0 and absf(p.z) < 30000.0 and p.y > 0.0, "%s parte fuori dalla mappa" % g["id"])
+
+
+## l'ultima inquadratura si ferma dove comincia il gioco: stessi conti della camera da dietro, per telefono di lato e in piedi
+func prova_apertura_finisce_dove_comincia_il_gioco() -> void:
+	for id: StringName in Campagna.giocabili():
+		var m: Dictionary = Campagna.missione(id)
+		var f: Filmato = Campagna.apertura(id)
+		verifica(f.durata() <= 15.001, "%s: l'apertura dura più di 15 secondi" % id)
+		vicino(f.durata(), m["apertura_s"], 0.001, "%s: durata scritta nella missione" % id)
+		var fine: Dictionary = f.inquadrature[-1]
+		uguale(fine["chi"], "giocatore", "%s: l'ultima inquadratura è del giocatore" % id)
+		for schermo: Vector2 in [Vector2(844, 390), Vector2(1440, 900), Vector2(390, 844)]:
+			var q: Dictionary = fine.duplicate()
+			if schermo.aspect() < 1.0:
+				q.merge(fine["in_piedi"] as Dictionary, true)
+			var fov: float = Regia.FOV[Regia.Vista.INSEGUI]
+			var k: float = Inquadratura.allontana(Vector3(11.58, 3.6, 8.76), Inquadratura.CROCIERA, fov, schermo)
+			var lontana: float = Inquadratura.distanza((m["giocatore"] as Dictionary)["velocita"]) * k
+			var su: float = Inquadratura.SOPRA * k
+			var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(fov) * 0.5))
+			vicino((q["fov"] as Array)[1], fov, 0.01, "%s, %s: campo finale" % [id, schermo])
+			vicino((Campagna.punto(q["a"]) - Vector3(0.0, su, lontana)).length(), 0.0, 0.1, "%s, %s: posizione finale della camera" % [id, schermo])
+			var mira: Vector3 = Vector3(0.0, su - tan(giu) * (lontana + Inquadratura.MIRA), -Inquadratura.MIRA)
+			vicino((Campagna.punto(q["guarda"]) - mira).length(), 0.0, 0.1, "%s, %s: punto guardato alla fine" % [id, schermo])
+
+
+## i soggetti delle inquadrature sono quelli che la missione mette in volo, nell'ordine in cui nascono (Partita.cerca)
+func prova_soggetti_dell_apertura() -> void:
+	var m: Dictionary = Campagna.missione(&"op3-m1")
+	var p: PartitaFinta = PartitaFinta.new()
+	var numero: int = 0
+	for g: Dictionary in [m["giocatore"]] + (m["gruppi"] as Array):
+		for i: int in int(g.get("quanti", 1)):
+			var a: Aereo = Aereo.new()
+			a.id = numero
+			a.tipo = StringName(g["tipo"])
+			a.squadra = Mezzo.USA if g["parte"] == "usa" else Mezzo.GIAPPONE
+			p.aerei.append(a)
+			numero += 1
+	p.giocatore = p.aerei[0]
+	var tipi: Array[StringName] = []
+	for q: Dictionary in Campagna.apertura(&"op3-m1").inquadrature:
+		var chi: Mezzo = p.cerca(q["chi"])
+		tipi.append(chi.tipo if chi != null else &"nessuno")
+	uguale(tipi, [&"f4f", &"f4f", &"b5n", &"a6m", &"f4f"] as Array[StringName], "chi si vede in ogni inquadratura")
+	uguale(numero, 27, "aerei in volo")

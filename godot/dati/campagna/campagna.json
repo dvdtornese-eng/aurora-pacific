@@ -2338,31 +2338,31 @@
      "gesto_unico": "Un passaggio veloce sui bombardieri al largo, poi scegliere: salvare un gregario o risalire.",
      "storicita": "documentata",
      "briefing_it": "Il radar ha preso molti aerei a nord-ovest. Decollate subito e salite. Cercate i bombardieri prima che arrivino sull'atollo: sono loro il bersaglio. La scorta è numerosa e più agile di voi. Non fatevi trascinare nel duello stretto: un passaggio veloce, poi via. Restate con il vostro capo sezione.",
-     "obiettivo": "Abbatti i bombardieri prima e durante l'attacco alla base",
+     "obiettivo": "Ferma i bombardieri: almeno tre bersagli su sei devono restare in piedi",
      "stelle": [
       "Abbatti almeno 4 bombardieri",
-      "Chiudi la missione con almeno metà della corazzatura"
+      "Chiudi la missione con almeno metà della corazza"
      ],
      "svolgimento": [
-      "0:00 già in quota, la radio dà rotta e distanza",
-      "1:00 avvistata la formazione, primo passaggio dall'alto",
-      "2:30 gli Zero di scorta intervengono",
-      "4:00 checkpoint: i bombardieri arrivano sull'atollo, contraerea accesa",
-      "5:30 ultima ondata sopra Eastern Island",
-      "7:00 cessato allarme e rientro in vista delle piste"
+      "0:00 già in quota: avviso del radar, avvistamento, comandi al giocatore dopo quindici secondi",
+      "0:45 primo passaggio dall'alto sui bombardieri",
+      "1:10 gli Zero salgono da sotto; poco dopo un gregario chiede aiuto",
+      "2:45 punto di ripresa: i bombardieri arrivano su Sand Island, contraerea accesa",
+      "3:35 seconda ondata: i picchiatori vanno su Eastern Island",
+      "4:55 cessato allarme"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
       {
        "se": "un gregario ha uno Zero in coda",
        "allora": "la radio lo chiama: puoi liberarlo"
       },
       {
-       "se": "passano più di metà dei bombardieri",
-       "allora": "hangar e serbatoi bruciano e il fumo copre parte della visuale"
+       "se": "un bersaglio a terra viene colpito",
+       "allora": "brucia, il fumo sale sull'atollo e la radio dice quanto si può ancora perdere"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 5.5,
      "meteo": "Alba avanzata, visibilità ottima su Midway",
      "nemici": [
       "Kate (b5n) in formazione",
@@ -2442,7 +2442,7 @@
      "obiettivo": "Sgancia il siluro contro la nave e porta fuori l'aereo",
      "stelle": [
       "Sgancia il siluro a distanza corta e quota giusta (soglie da tarare)",
-      "Rientra con almeno un terzo della corazzatura"
+      "Rientra con almeno un terzo della corazza"
      ],
      "svolgimento": [
       "0:00 formazione di Avenger, flotta all'orizzonte",
