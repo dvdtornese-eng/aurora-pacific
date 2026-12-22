@@ -5,7 +5,7 @@ extends RefCounted
 ## Regole: passo fisso, stesso seme e stessi comandi = stessa partita su ogni dispositivo (replay e classifiche).
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
-const VERSIONE_REGOLE: int = 24
+const VERSIONE_REGOLE: int = 25
 ## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
 const FORMATI: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 22]
 const DT: float = 1.0 / 60.0
@@ -56,6 +56,11 @@ func velocita_di_sgancio() -> Vector3:
 ## vero mentre il secondo pilota tiene l'aereo basso apposta (atterraggio, siluro): l'HUD e la radio non gridano di tirare su
 func basso_apposta() -> bool:
 	return false
+
+
+## con l'aiuto sul suolo in funzione: 1 se l'urto è vicino, 0 se no. -1 se l'aiuto non c'è e chi avvisa giudica da sé
+func suolo_stretto() -> int:
+	return -1
 
 
 ## dove l'aria porterebbe una bomba col paracadutino lasciata in `da` a velocità `v`: la legge il mirino di caduta

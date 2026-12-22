@@ -201,3 +201,15 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 3. Asimmetria e peso in `Menomazioni`.
 4. Rientro dei compagni sulla portaerei.
 5. Far provare a Davide il profilo realistico: è già nel menu, ma nessuna persona l'ha ancora giudicato.
+
+## Volare raso terra e raso mare (regole 25)
+
+Davide, 22/12: «mi blocchi con pull up e a un certo punto inizio a rimbalzare». Cause: `Secondo.tieni_su` tirava a tutta barra appena restavano meno di 14 m a
+richiamata finita; nella fase di prova chi toccava era rimesso 25 m più su.
+
+- Cuscino morbido in `tieni_su`: più si è vicini, meno in fretta si scende (1,4 m/s per ogni metro); pavimento a 4 m, 9 in piena virata; colline scavalcate; non spinge mai in giù. A barra ferma rimette in piano il muso che ha alzato lui.
+- `Battaglia.sfiora`: chi tocca (senza danni) resta a 3 m; la botta si sente solo se era forte; il salto verso l'alto resta solo contro un fianco di collina e nelle navi.
+- «PULL UP» solo con l'urto vicino: `Partita.suolo_stretto()`, o `HudVolo.pericolo` (meno di 1,6 s scendendo piano, 5 in picchiata).
+
+Misurato prima e dopo, barra in giù: minimo 8-14 m con rimbalzi fino a 22 (64 sulle colline) → 3-4 m in piano; avviso dal 28-43% del tempo a 0 una volta giù.
+Prova: `prove/nucleo/prova_raso.gd`.
