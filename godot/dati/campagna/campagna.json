@@ -9673,6 +9673,27 @@
      "ente": "Pacific Maritime Heritage Trail",
      "url": "https://pacificmaritimeheritagetrail.com/history-of-the-battle",
      "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "The Turkey Shoot (David H. Lippman)",
+     "ente": "Warfare History Network (secondaria)",
+     "url": "https://warfarehistorynetwork.com/article/the-turkey-shoot/",
+     "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Battle of the Philippine Sea: Operation A-Go",
+     "ente": "HistoryNet (secondaria)",
+     "url": "https://historynet.com/battle-of-the-philippine-sea-operation-a-go/",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "USS Enterprise, notizie di luglio 1944: il racconto di Nelson all'Associated Press",
+     "ente": "copia del sito CV-6 (trascrizione di giornali dell'epoca)",
+     "url": "http://cns74238.hostwindsdns.com/news/44-07.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -9684,7 +9705,8 @@
     "Se i P-47 ebbero bombe e prime missioni già il 22 giugno su Saipan (la sequenza della s1 è composta)",
     "Uso di razzi da parte del 318th a Saipan e Tinian: non usati nel gioco",
     "Composizione esatta delle navi giapponesi presenti al tramonto del 20 attorno alla Hiyo",
-    "Scopo B-29 delle Marianne: fatto noto, non verificato con pagina aperta per questa bozza (USMC accenna solo alle basi B-29 costruite a Tinian)"
+    "Scopo B-29 delle Marianne: fatto noto, non verificato con pagina aperta per questa bozza (USMC accenna solo alle basi B-29 costruite a Tinian)",
+    "20 giugno: di chi fu lo sbaglio di 60 miglia nel primo rapporto (il gioco lo dà al marconista, inventato); fuso orario delle ore americane di quel giorno"
    ],
    "discordanze": [
     "Perdite aeree giapponesi del 19 giugno: NHHC H-032-1 dà circa 220-224 aerei imbarcati, circa 261 con quelli di base e la contraerea, circa 314 con quelli distrutti a terra (i piloti dichiararono 299 in volo). Air & Space Forces: dei 374 lanciati da Ozawa tornarono 130, più 50 da Guam e Rota e 22 con le portaerei affondate, oltre 300.",
@@ -9695,7 +9717,9 @@
     "Uomini: NHHC Turkey Shoot 143 recuperati su 185 finiti in mare; USNI 38 aviatori perduti; HistoryNet 16 piloti e 33 aviatori (49); Air & Space Forces quasi tutti salvati.",
     "Cattura di Aslito: US Army 18 giugno alle 10:16; Pacific Wrecks notte 16-17 giugno.",
     "Siluri sulla Shokaku: tre secondo NHHC, alcune ricostruzioni quattro.",
-    "Caccia giapponesi il 20: NHHC 65 persi su 75; Air & Space Forces 80 aerei abbattuti."
+    "Caccia giapponesi il 20: NHHC 65 persi su 75; Air & Space Forces 80 aerei abbattuti.",
+    "Chi vide per primo le portaerei il 20 giugno: Nelson alle 15:39-15:42 (F1, F16) oppure Laster, della coppia vicina (F21)",
+    "Primo rapporto del 20 giugno: 275 miglia da Mitscher (F22), circa 230 (F1); poi la flotta risultò circa 60 miglia più lontana (F1, F22)"
    ],
    "missioni": [
     {
@@ -9887,50 +9911,55 @@
      "titolo_it": "Dove sono le portaerei",
      "titolo_en": "FIND OZAWA",
      "data": "1944-06-20",
-     "ora": "15:39 locali",
+     "ora": "15:35 locali",
      "luogo": "Mare delle Filippine, a ovest della Task Force 58",
      "tipo": "ricognizione",
-     "tipo2": null,
-     "aereo": "tbf",
-     "reparto": "Squadra di ricerca della Enterprise (pilota immaginario aggregato)",
+     "tipo2": "scorta",
+     "aereo": "f6f",
+     "reparto": "INVENTATO: il caccia di scorta di una squadra di ricerca della Enterprise, due Avenger e un Hellcat",
      "carico": "nessuno",
-     "gesto_unico": "Leggere gli indizi sul mare, come la scia di una petroliera, per scegliere dove cercare.",
+     "gesto_unico": "Seguire un ricognitore nemico da lontano perché ti porti a casa sua, o abbatterlo prima che parli.",
      "storicita": "ispirata",
-     "briefing_it": "La flotta nemica si è ritirata a ovest e non sappiamo dove sia. Vi assegno un settore. Volate basso finché serve, poi salite a guardare oltre le nubi. Se la trovate, contate le navi, trasmettete posizione e rotta, e venite via. Niente duelli: oggi vale di più il rapporto.",
-     "obiettivo": "Trovare la flotta e trasmettere la posizione",
+     "briefing_it": "La flotta nemica si è ritirata a ovest, e nessuno sa dove sia. Due Avenger vanno a cercarla. La scorta sei tu, da solo. Se la trovate, per il rapporto servono un paio di minuti tranquilli. Quei minuti li devi trovare tu.",
+     "obiettivo": "Trova le portaerei e copri l'Avenger finché il rapporto non arriva",
      "stelle": [
-      "Contare tre portaerei",
-      "Fuggire senza colpi a segno subiti"
+      "Conta tre portaerei",
+      "Fai arrivare la posizione giusta"
      ],
      "svolgimento": [
-      "0:00 rotta nel settore, solo mare",
-      "1:30 scia di petroliere, primo indizio",
-      "3:00 checkpoint e scelta tra due banchi di nubi",
-      "4:00 avvistamento delle portaerei",
-      "5:00 restare in vista per il rapporto mentre salgono i caccia",
-      "6:30 fuga nelle nubi"
+      "0:00 due ore di mare vuoto, poi un'increspatura sull'orizzonte",
+      "0:20 una petroliera, e un Kate che le gira sopra: parte per tornare a casa",
+      "0:35 seguirlo da lontano o abbatterlo; se si accorge chiama, e gli Zero partono prima",
+      "1:10 checkpoint: una scia in tondo, è una portaerei che vira",
+      "1:35 il rapporto parte a pezzi, e si ferma ogni volta che uno Zero va in coda all'Avenger",
+      "2:30 dalla nave non hanno capito: si sale e si ripete, con altri due Zero addosso",
+      "3:20 la posizione era sbagliata di sessanta miglia: restare a correggerla o andare via",
+      "4:00 fuga nelle nuvole con gli ultimi alle spalle"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "1:10",
      "obiettivi_dinamici": [
       {
-       "se": "un ricognitore nemico vi vede",
-       "allora": "abbatterlo prima che chiami, altrimenti i caccia arrivano prima"
+       "se": "il ricognitore si accorge di essere seguito",
+       "allora": "ci sono quindici secondi per abbatterlo, poi chiama e i primi Zero arrivano prima; se cade, resta la prua della petroliera, che va dove va la flotta"
       },
       {
-       "se": "la trasmissione è disturbata",
-       "allora": "salire di quota e ripetere"
+       "se": "uno Zero va in coda all'Avenger",
+       "allora": "il rapporto si ferma finché non lo si toglie di lì"
+      },
+      {
+       "se": "il marconista si accorge di aver sbagliato la posizione",
+       "allora": "restargli accanto per la correzione, o portare tutti a casa: si vince in tutti e due i modi"
       }
      ],
-     "durata_min": 7,
-     "meteo": "pomeriggio, cumuli, mare calmo",
+     "durata_min": 4.5,
+     "meteo": "pomeriggio, cumuli sparsi, mare calmo",
      "nemici": [
       "a6m",
-      "ricognitore (MANCA:idrovolante giapponese)",
+      "b5n",
       "contraerea"
      ],
      "alleati": [
-      "tbf",
-      "f6f di scorta"
+      "tbf"
      ],
      "documentato": [
       {
@@ -9944,19 +9973,54 @@
        "fonti": [
         "F1"
        ]
+      },
+      {
+       "fatto": "La posizione trasmessa alle 15:42 fu 135° 25' est e 15° 00' nord",
+       "fonti": [
+        "F16"
+       ]
+      },
+      {
+       "fatto": "Il pilota che le trovò raccontò di aver visto un'increspatura sull'orizzonte e di averla fissata per qualche momento, per essere sicuro; poi salì fra le nuvole, contò le navi e mandò il rapporto",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Una portaerei stava virando e lasciava una scia in tondo; i giapponesi ascoltarono il rapporto e lo portarono a Ozawa",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "Il primo rapporto era confuso e fu ripetuto male: la flotta era circa 60 miglia più a ovest. Alcuni equipaggi lo seppero prima del decollo, altri per radio quando erano già in volo",
+       "fonti": [
+        "F1",
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Ozawa quel pomeriggio doveva rifornire le navi; saputo di essere stato visto rinunciò e passò da 20 a 24 nodi",
+       "fonti": [
+        "F1"
+       ]
       }
      ],
      "inventato": [
-      "Il terzo aereo del giocatore, la ricerca a settore, l'incontro con l'idrovolante e le nubi"
+      "Chi vola, le parole alla radio, la petroliera e il Kate che fanno da guida: quel giorno le petroliere erano una trentina di miglia a est delle portaerei",
+      "Gli Zero contro la squadra di ricerca: le fonti lette non ne parlano",
+      "Che lo sbaglio di sessanta miglia sia del marconista e che la correzione parta subito",
+      "Le distanze fra i gruppi di navi, molto accorciate"
      ],
-     "debriefing_it": "La squadra della Enterprise trovò le portaerei nel pomeriggio del 20 giugno. Era tardi e la distanza grande, ma Mitscher decise di lanciare lo stesso. Partì così l'attacco del tramonto, contro una flotta protetta da caccia e contraerea, con il lungo rientro nel buio.",
+     "debriefing_it": "Alle 15:39 del 20 giugno due Avenger e un Hellcat della Enterprise trovarono le portaerei giapponesi. Il primo rapporto era confuso, e la flotta era circa sessanta miglia più lontana di quanto diceva. Mitscher lanciò lo stesso. L'attacco arrivò al tramonto, e per i piloti la parte più dura fu il ritorno al buio.",
      "riusa": [
       "ricognitore nemico da intercettare",
-      "gregari con ordini"
+      "scorta agli aerosiluranti",
+      "conteggio delle navi"
      ],
      "nuovo": [
-      "conteggio navi e rapporto radio",
-      "idrovolante giapponese"
+      "un nemico che fa da guida",
+      "un rapporto radio che va avanti solo se si tiene libera la coda di chi trasmette"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op8-m2"
