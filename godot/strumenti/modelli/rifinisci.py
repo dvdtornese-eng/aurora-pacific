@@ -935,12 +935,14 @@ def tutto_triangoli(o, corto=1e-4):
             break
         if not male and giro > 1:                                 # il giro non si chiude: si allarga di una fila e si riprova
             male = {f for e in aperti for v in e.verts for f in v.link_faces}
+        elif giro > 3:
+            male |= {f for q in male for v in q.verts for f in v.link_faces}
         bmesh.ops.delete(bm, geom=list(male), context='FACES')
         bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context='EDGES')
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_edges], context='VERTS')
         componi.cuci(bm)
     else:
-        raise SystemExit(f'{o.name}: restano {len(aperti)} spigoli aperti')
+        raise SystemExit(f'{o.name}: restano {len(aperti)} spigoli aperti e {len(male)} facce che si pestano')
     dopo = bm.calc_volume()
     if abs(dopo - prima) > .01 * prima:
         raise SystemExit(f'{o.name}: ricucendo il volume passa da {prima:.3f} a {dopo:.3f}')

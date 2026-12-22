@@ -167,6 +167,22 @@ func prova_niente_pezzi_in_aria() -> void:
 
 ## le isole di una mesh che stanno tutte a più di `lontano` dai punti dell'isola più grande
 func _pezzi_in_aria(mesh: Mesh, lontano: float) -> Array[Array]:
+	var isole: Array[Array] = _isole(mesh)
+	var fuori: Array[Array] = []
+	for i: int in range(1, isole.size()):
+		var vicino: float = INF
+		for p: Vector3 in isole[i]:
+			for q: Vector3 in isole[0]:
+				vicino = minf(vicino, p.distance_squared_to(q))
+			if vicino < lontano * lontano:
+				break
+		if vicino > lontano * lontano:
+			fuori.append(isole[i])
+	return fuori
+
+
+## i punti di una mesh divisi in pezzi che non si toccano, il più grande per primo
+func _isole(mesh: Mesh) -> Array[Array]:
 	var chi: Dictionary[Vector3i, int] = {}
 	var dove: PackedVector3Array = []
 	var padre: PackedInt32Array = []
@@ -192,23 +208,47 @@ func _pezzi_in_aria(mesh: Mesh, lontano: float) -> Array[Array]:
 		if not isole.has(r):
 			isole[r] = []
 		isole[r].append(dove[i])
-	var grande: int = -1
-	for r: int in isole:
-		if grande < 0 or isole[r].size() > isole[grande].size():
-			grande = r
-	var fuori: Array[Array] = []
-	for r: int in isole:
-		if r == grande:
-			continue
-		var vicino: float = INF
-		for p: Vector3 in isole[r]:
-			for q: Vector3 in isole[grande]:
-				vicino = minf(vicino, p.distance_squared_to(q))
-			if vicino < lontano * lontano:
-				break
-		if vicino > lontano * lontano:
-			fuori.append(isole[r])
-	return fuori
+	var elenco: Array[Array] = []
+	elenco.assign(isole.values())
+	elenco.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	return elenco
+
+
+## 22/12: sull'F4F l'equilibratore si portava via un pezzo del cono di coda e il timone una lama del piano; e la cerniera, misurata a metà
+## fra piano e cono, passava 15 centimetri sotto la pelle. Sull'F6F il timone girava su un asse storto di 10 gradi.
+func prova_cerniere_dentro_la_pelle() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			var tipo: String = String(n.name).get_slice("_", 0)
+			if tipo not in ["Alettone", "Flap", "Equilibratore", "Timone"]:
+				continue
+			var s: MeshInstance3D = n as MeshInstance3D
+			var lungo: int = Vector3.AXIS_Y if tipo == "Timone" else Vector3.AXIS_X
+			var spesso: int = Vector3.AXIS_X if tipo == "Timone" else Vector3.AXIS_Y
+			var isole: Array[Array] = _isole(s.mesh)
+			var intero: Vector2 = _da_a(isole.reduce(func(a: Array, b: Array) -> Array: return a + b, []), lungo)
+			for i: int in range(1, isole.size()):
+				var q: Vector2 = _da_a(isole[i], lungo)
+				verifica(q.y - q.x > (intero.y - intero.x) * 0.15, "%s: con %s si muove un pezzetto che non è suo, a %s" % [id, s.name, isole[i][0]])
+			if tipo == "Timone":
+				var asse: Vector3 = _posa(m, s).basis.y.normalized()
+				verifica(absf(asse.x) < 0.02, "%s: l'asse di %s pende di lato di %.0f gradi" % [id, s.name, rad_to_deg(asin(absf(asse.x)))])
+			if tipo == "Flap":
+				continue                                          # l'ala a gabbiano dell'F4U: una cerniera dritta sola non può stare tutta nella pelle
+			var vicini: Array = []
+			for isola: Array in isole:
+				vicini += isola.filter(func(p: Vector3) -> bool: return absf(p.z) < 0.05)
+			var largo: Vector2 = _da_a(vicini, spesso)
+			verifica(absf(largo.x + largo.y) * 0.5 < 0.06, "%s: la cerniera di %s passa a %.0f cm dal mezzo della pelle" % [id, s.name, absf(largo.x + largo.y) * 50.0])
+		m.free()
+
+
+func _da_a(punti: Array, asse: int) -> Vector2:
+	var r: Vector2 = Vector2(INF, -INF)
+	for p: Vector3 in punti:
+		r = Vector2(minf(r.x, p[asse]), maxf(r.y, p[asse]))
+	return r
 
 
 func _capo(padre: PackedInt32Array, i: int) -> int:

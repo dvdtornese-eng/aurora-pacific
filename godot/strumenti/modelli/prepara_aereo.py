@@ -795,6 +795,39 @@ def stendi(oggetti, margine):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 
 
+def porta_luce(alto, basso):
+    """la luce della pelle vera sui vertici del modello ridotto. La riduzione lascia triangoli lunghi, e le normali medie dei loro vertici fanno
+    pieghe che la mappa deve raddrizzare: a 4096 ci riesce, a 1024 (telefono e browser) la fusoliera sembra di stoffa. Così la mappa porta solo
+    pannelli e chiodi. Ogni angolo guarda la pelle un poco dentro la sua faccia, dal lato giusto degli spigoli vivi"""
+    a, b = alto.data, basso.data
+    a.calc_loop_triangles()
+    lista = lambda dove, che, n, tipo=np.float32: (lambda v: (dove.foreach_get(che, v), v.reshape(-1, n))[1])(np.empty(len(dove) * n, tipo))
+    punti, luci = lista(a.vertices, 'co', 3), lista(a.corner_normals, 'vector', 3)
+    tv, tl = lista(a.loop_triangles, 'vertices', 3, np.int32), lista(a.loop_triangles, 'loops', 3, np.int32)
+    bvh = BVHTree.FromPolygons(punti.tolist(), tv.tolist())
+    prima = lista(b.corner_normals, 'vector', 3).copy(); nuove = prima.copy()
+    for p in b.polygons:
+        c, n = p.center, p.normal
+        for l in p.loop_indices:
+            q, _, t, _ = bvh.find_nearest(b.vertices[b.loops[l].vertex_index].co.lerp(c, 0.06))
+            if q is None:
+                continue
+            v = punti[tv[t]]; peso = np.abs(np.linalg.norm(np.cross(v[[1, 2, 0]] - np.array(q), v[[2, 0, 1]] - np.array(q)), axis=1)) + 1e-12
+            m = peso @ luci[tl[t]]; m /= np.linalg.norm(m) + 1e-12
+            if m @ np.array(n) > 0.6:                                              # l'altra faccia di una lamiera sottile guarda dall'altra parte
+                nuove[l] = m
+    attorno = {}
+    for l in b.loops:
+        attorno.setdefault(l.vertex_index, []).append(l.index)
+    lisce = nuove.copy()
+    for giro in attorno.values():                                                  # gli angoli dello stesso vertice vanno d'accordo, salvo sugli spigoli
+        n = nuove[giro]; insieme = (n @ n.T > 0.8).astype(np.float32) @ n
+        lisce[giro] = insieme / (np.linalg.norm(insieme, axis=1, keepdims=True) + 1e-12)
+    b.normals_split_custom_set(lisce.tolist())
+    scarto = np.degrees(np.arccos(np.clip((prima * lisce).sum(1), -1, 1)))
+    dico(f'{basso.name}: luce della pelle vera, in media corretta di {scarto.mean():.1f} gradi, uno su dieci di {np.percentile(scarto, 90):.0f}')
+
+
 def importa_compressa(via):
     """Godot la importa per la scheda grafica, non come immagine da menu: i valori che mancano li mette lui. La ruvidità
     vuole la compressione migliore: con l'altra i riflessi si vedono a quadretti"""
@@ -1039,6 +1072,8 @@ def main():
     stendi(list(bassi.values()), 0.0012)
     lato = 1024 if a.veloce else r.get('texture', 4096)
     dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
+    for n, b in bassi.items():
+        porta_luce(parti[n][0], b)
     trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02), ruvido=r.get('ruvido', 0), esatte=r.get('normali_esatte', False))
 
     # modello lontano: tutto in una mesh sola, senza elica e senza carrello, con i portelli chiusi
@@ -1047,7 +1082,7 @@ def main():
         if n.startswith('Portello'):
             p = copia(parti[n][0], 'l'); p.data.transform(parti[n][1]); fondi(intero, p); butta(p)
     togli_briciole(intero)
-    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004)
+    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004); porta_luce(fermo[0], lontano)
     trasferisci([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, nome + '_lontano', 0.06, solo_colore=True)
     for n in r.get('livree', {}) if not SOLO_FORMA else ():
         metti_livrea(*livree[n])
