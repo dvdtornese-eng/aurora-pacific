@@ -59,7 +59,7 @@ if (!trovata) { console.error('index.html di Godot è cambiato: non trovo GODOT_
 const g = JSON.parse(trovata[1]);
 const config = {
   versione: op.versione || new Date().toISOString().slice(0, 16),
-  godot: { ...g, executable: 'index', mainPack: 'index.pck', serviceWorker: '', fileSizes: { 'index.wasm': file['index.wasm'].byte, 'index.pck': file['index.pck'].byte } },
+  godot: { ...g, executable: 'index', mainPack: 'index.pck', serviceWorker: '', experimentalVK: true, fileSizes: { 'index.wasm': file['index.wasm'].byte, 'index.pck': file['index.pck'].byte } },
   file, pacchetti,
 };
 for (const f of fs.readdirSync(DA)) if (/\.worklet\.js$/.test(f)) fs.copyFileSync(path.join(DA, f), path.join(IN, f));
