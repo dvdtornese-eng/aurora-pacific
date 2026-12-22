@@ -95,7 +95,8 @@
  "inneschi": [
   { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
    { "tipo": "fase", "id": "avvicinamento" },
-   { "tipo": "proteggi", "gruppo": "rosso1", "secondi": 105, "salute_minima": 0.4 },
+   { "tipo": "proteggi", "gruppo": "rosso1", "secondi": 480, "salute_minima": 0.35 },
+   { "tipo": "proteggi", "gruppo": "rosso4", "secondi": 275, "salute_minima": 0.3 },
    { "tipo": "proteggi", "gruppo": "rosso3", "secondi": 165, "salute_minima": 0.4 } ] },
   { "id": "radar", "se": { "tipo": "tempo", "secondi": 0.5 }, "allora": [
    { "tipo": "radio", "battuta": "op3-m1.radio.radar" } ] },
@@ -159,7 +160,7 @@
     { "tipo": "vivi", "gruppo": "kate", "almeno": 5 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m1.radio.incalza" } ] },
   { "id": "ultimi_kate", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "meta", "secondi": 45 },
+    { "tipo": "dopo", "innesco": "meta", "secondi": 34 },
     { "tipo": "attivi", "gruppo": "kate", "almeno": 1 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m1.radio.ultimi", "da": "rosso1" } ] },
   { "id": "meta", "se": { "tipo": "vivi", "gruppo": "kate", "al_massimo": 4 }, "allora": [
