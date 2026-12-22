@@ -1,0 +1,15 @@
+{
+  "tappe": [
+    {
+      "nome": "oahu",
+      "azioni": [
+        { "chiama": ".", "metodo": "set", "argomenti": ["seme", 7] },
+        { "chiama": ".", "metodo": "scegli", "argomenti": ["op1-m1"] },
+        { "chiama": ".", "metodo": "vai", "argomenti": ["volo"] },
+        { "chiama": "ScenaVolo/Regia", "metodo": "salta" }
+      ],
+      "attesa": 120,
+      "pesi": "res://prove/prestazioni/triangoli.gd"
+    }
+  ]
+}
