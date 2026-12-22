@@ -12,12 +12,15 @@ const FRENO_GIU: float = deg_to_rad(42.0)
 const FRENO_SU: float = deg_to_rad(37.5)
 const FRENO_LENTO: float = 2.5            ## 1/s: i martinetti ci mettono un paio di secondi
 const GIRI_MAX: float = 150.0            ## rad/s dell'elica a tutta manetta (circa 1.430 giri al minuto)
-## fra questi due regimi (rad/s) le pale lasciano il posto al disco
-const PALE_FINO_A: float = 22.0
-const DISCO_DA: float = 55.0
+## Sotto il primo regime (rad/s) si vedono le pale, sopra il secondo il disco; in mezzo resta quello che c'era. Il motore al minimo
+## fa 30-37 rad/s, dove l'occhio vede già il disco: a metà strada non ci si ferma mai, se no le pale restano bucherellate.
+const PALE_FINO_A: float = 20.0
+const DISCO_DA: float = 27.0
+const SCAMBIO: float = 0.35              ## s: quanto dura il passaggio dalle pale al disco
 
 var _eliche: Array[Node3D] = []
 var _dischi: Array[MeshInstance3D] = []
+var _mosso: float = -1.0                  ## 0 = pale, 1 = disco; −1 = ancora da decidere
 var _fase: float = 0.0
 var _parti: Dictionary[StringName, Node3D] = {}
 var _riposo: Dictionary[StringName, Basis] = {}
@@ -129,7 +132,7 @@ func _anima(delta: float) -> void:
 
 
 func _gira_eliche(giri: float, delta: float) -> void:
-	var mosso: float = smoothstep(PALE_FINO_A, DISCO_DA, giri)
+	var mosso: float = _quanto_mossa(giri, delta)
 	for e: Node3D in _eliche:
 		e.rotate_object_local(Vector3.BACK, -giri * delta * verso_di(e))
 		if e is GeometryInstance3D and not _dischi.is_empty():
@@ -142,6 +145,14 @@ func _gira_eliche(giri: float, delta: float) -> void:
 		if d.visible:
 			d.set_instance_shader_parameter(&"forza", mosso)
 			d.set_instance_shader_parameter(&"fase", _fase * verso_di(_eliche[i]))
+
+
+## quanto le pale hanno lasciato il posto al disco: 0 o 1, e in mezzo solo per il tempo dello scambio
+func _quanto_mossa(giri: float, delta: float) -> float:
+	var verso_il_disco: bool = giri > DISCO_DA or (giri > PALE_FINO_A and _mosso > 0.5)
+	var arrivo: float = 1.0 if verso_il_disco else 0.0
+	_mosso = arrivo if _mosso < 0.0 else move_toward(_mosso, arrivo, delta / SCAMBIO)
+	return _mosso
 
 
 ## 1 = oraria vista dalla cabina. Sul P-38 l'elica di sinistra gira al contrario, così le due coppie si annullano

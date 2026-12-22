@@ -66,3 +66,26 @@ func prova_verso_delle_eliche() -> void:
 		uguale(v.verso_di(elica), prova[2], "%s, elica di sinistra" % prova[0])
 		elica.free()
 		v.free()
+
+
+## Le pale si sciolgono nel disco e basta: a qualunque regime, tenuto fermo, si vedono o le pale o il disco (22/12, F6F e F4U delle
+## scene d'apertura con le pale bucherellate, perché al minimo restavano sciolte a metà).
+func prova_elica_mai_a_meta() -> void:
+	for regime: int in 31:
+		var giri: float = regime * 5.0
+		for prima: float in [0.0, VistaAereo.GIRI_MAX]:
+			var v: VistaAereo = VistaAereo.new()
+			v._quanto_mossa(prima, 0.016)
+			var m: float = 0.5
+			for _i: int in 60:
+				m = v._quanto_mossa(giri, 0.016)
+			verifica(m == 0.0 or m == 1.0, "a %.0f rad/s, venendo da %.0f, le pale restano sciolte a metà (%.2f)" % [giri, prima, m])
+			v.free()
+	var fermo: VistaAereo = VistaAereo.new()
+	uguale(fermo._quanto_mossa(0.0, 0.016), 0.0, "a motore spento si vedono le pale")
+	fermo.free()
+	# 0,20 è il meno che dà volo_lontano, 0,25 quello di volo_fisico e del rullaggio
+	for minimo: float in [0.20, 0.25]:
+		var v: VistaAereo = VistaAereo.new()
+		uguale(v._quanto_mossa(minimo * VistaAereo.GIRI_MAX, 0.016), 1.0, "al minimo (%.2f) si vede già il disco, dal primo fotogramma" % minimo)
+		v.free()
