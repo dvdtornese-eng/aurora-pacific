@@ -317,13 +317,16 @@ def _colma(k, pelle, passo=.05, davanti=.35):
     (x0, x1), (_, z1), (y1, y0) = _scatola(k)
     y0, y1 = -y0, -y1                                             # la scatola è negli assi del gioco
     # a file da dietro in avanti: davanti al pezzo il fondo resta all'altezza dell'ultima fila
-    nx, ny = int((x1 - x0) / passo) + 1, int((y1 - y0 + davanti) / passo) + 1
+    nx, ny = math.ceil((x1 - x0) / passo) + 1, int((y1 - y0 + davanti) / passo) + 1
     fondo, bm, nodi = {}, bmesh.new(), {}
     for i in range(nx):
         for j in range(ny):
-            q = Vector((x0 + (i + .5) * passo, y0 + (j + .5) * passo, z1 + .5))
+            q = Vector((x0 + min(max(i * passo, .004), x1 - x0 - .004), y0 + max(j * passo, .004), z1 + .5))
             sotto = suo.ray_cast(q, giu)[0]
-            z = sotto.z - .015 if sotto else fondo.get((i, j - 1))
+            if sotto:                                             # dentro il pezzo, ma mai più giù della sua metà: al bordo d'uscita è una lama
+                z = max(sotto.z - .015, (sotto.z + suo.ray_cast(q - Vector((0, 0, 2)), -giu)[0].z) / 2)
+            else:
+                z = fondo.get((i, j - 1))
             if z is None:
                 continue
             fondo[i, j] = z
@@ -331,7 +334,7 @@ def _colma(k, pelle, passo=.05, davanti=.35):
             if not sotto and fuori:
                 z = max(z, min(fuori) + .01)
             sopra = [c.z for t in alberi if (c := t.ray_cast(q, giu)[0])]
-            if sopra and max(sopra) > z + .01:
+            if sopra and max(sopra) > z + .004:
                 nodi[i, j] = [bm.verts.new((q.x, q.y, h)) for h in (z, max(sopra) - 1e-3)]
     lati = {}
     for i, j in nodi:

@@ -11,9 +11,12 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
             si chiude piano. Con "tocca": true vanno via anche le facce che nella scatola hanno un vertice solo (spine). «dentro»: dal bordo del cilindro («orlo», m) solo le facce che guardano l'asse, cioè la fodera di una cappottatura
   specchio  "sx" | "dx": la metà buona dell'aereo si copia dall'altra parte (un'ala staccata, scritte alla rovescia): si taglia a x = 0
   svuota    [{"cilindro": [x, y, raggio], "z": [a, b]} | {"scatola": …}]: dopo aver chiuso, la presa d'aria si riapre pulita e i mozziconi spariscono
+            {"davanti": [x, y], "raggio": [r0, r1], "z": [a, b]}: tutto ciò che sta davanti al labbro della cappottatura (pale vecchie), labbro intatto
+            «tranne»: [x, y, raggio] che resta (via le pale vecchie, non la cappottatura); «entro»: [[x0, x1], …] dove il taglio vale
   tappa     [{"dischi": [[x, z, raggio], …], "spesso": m}]: vani aperti sotto l'ala (carrello), richiusi con pelle nuova tirata fra i bordi.
             Con "raccorda": true tiene buoni tutti i punti del bordo: per spianare uno scalino fra due pelli a quote diverse. Con "punti":
             [[x, z, y], …] la pelle passa di lì invece che per il bordo (vano del ruotino: i portelli aperti nascondono il fianco)
+            Con "prima": true si fa prima di «tesa», che poi liscia anche i bordi della toppa (nervature in rilievo da togliere)
   bordo     [{"x": [a, b], "centro": [[y, z], [y, z]], "angoli": [-60, 100]}]: bordo d'attacco bucato dal carrello, rifatto fra due sezioni buone
   spiana    [{"centro": [z, y], "raggio": m, "x|y|z": [a, b] facoltativi}]: insegne in rilievo sui fianchi, la pelle torna tesa.
             Con "sotto": true centro = [x, z] e vale per la pelle che guarda in giù (vani del carrello richiusi); "sopra": true per quella in su
@@ -22,7 +25,8 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
             «giri» 0 = la maglia dell'originale è già fitta, non si tocca. Allora di solito va anche "texture_sue": true accanto a «rifinisci»:
             si tengono le texture del file (8192) invece di ricopiarle; pezze e vetri prendono un punto di tinta e li ridipinge la livrea
   tesa      {"onda": 0.5}: via le ammaccature più corte di «onda» metri (vengono dai triangoli grandi e storti degli originali poveri).
-            I punti si muovono al massimo di «fino» (0.02 m); spigoli, bordi d'attacco e dettagli stretti restano fermi
+            I punti si muovono al massimo di «fino» (0.02 m); spigoli, bordi d'attacco e dettagli stretti restano fermi,
+            e anche tutto ciò che sta nelle scatole «fermi»: [[[x0, x1], [y0, y1], [z0, z1]], …]
   cabina    {"z": [a, b], "davanzale": [[z, y], …], "fondo": [[z, y], …], "vasca": mezza larghezza, "spesso": 0.015,
              "vetri": [{"lato": "lati|dx|sx|sopra|davanti", "punti": […], "y"|"z": [a, b] fin dove arriva il taglio}],
              "interno": tinta della vasca}
@@ -43,6 +47,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 from scipy import sparse
 from scipy.sparse.linalg import splu, spsolve
 from scipy.spatial import cKDTree
@@ -106,6 +111,41 @@ def scatola(lati):
     return o
 
 
+def davanti(o, d):
+    """solido che sta tutto davanti alla bocca del motore e la segue da vicino: toglie le pale vecchie appoggiate alla cappottatura senza toccarne
+    il labbro. Dove passa una pala (davanti al labbro libero di più di 2,5 cm) la forma è quella dei due lati liberi accanto"""
+    (x, y), (r0, r1), (z0, z1) = d['davanti'], d['raggio'], d['z']
+    na, nr = 144, 48
+    pelle = BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])
+    ang, rag = np.arange(na) * 2 * np.pi / na, np.linspace(r0, r1, nr)
+    colpo = lambda a, r: pelle.ray_cast(Vector((x + r * np.cos(a), -z0, y + r * np.sin(a))), Vector((0, -1, 0)), z1 - z0)[0]
+    z = np.array([[(lambda h: z1 if h is None else -h.y)(colpo(a, r)) for a in ang] for r in rag])
+    for i in range(nr):
+        libero = np.median(z[i][z[i] > np.median(z[i]) - .05])
+        pala = z[i] < libero - .025
+        pala |= np.roll(pala, 1) | np.roll(pala, -1) | np.roll(pala, 2) | np.roll(pala, -2)
+        if pala.all():
+            raise SystemExit(f'svuota davanti: a {rag[i]:.2f} m dal centro la bocca non ha un pezzo libero dalle pale')
+        z[i] = np.where(pala, np.interp(ang, ang[~pala], z[i][~pala], period=2 * np.pi), z[i] - .004)
+    z = np.minimum(z, z1)
+    bm = bmesh.new()
+    fila = lambda i, zz: [bm.verts.new((x + rag[i] * np.cos(a), -c, y + rag[i] * np.sin(a))) for a, c in zip(ang, np.broadcast_to(zz, na))]
+    sotto = [fila(i, z[i]) for i in range(nr)]
+    sopra = [fila(i, z0) for i in (0, nr - 1)]
+    for a, b in [(sotto[i], sotto[i + 1]) for i in range(nr - 1)] + [(sotto[-1], sopra[1]), (sopra[1], sopra[0]), (sopra[0], sotto[0])]:
+        for k in range(na):
+            q = (k + 1) % na
+            bm.faces.new((a[k], a[q], b[q], b[k]))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('davanti')
+    bm.to_mesh(me)
+    bm.free()
+    t = bpy.data.objects.new('davanti', me)
+    bpy.context.scene.collection.objects.link(t)
+    return t
+
+
 def togli_rotti(o, r):
     """via le facce indicate, poi il solido si richiude con facce piane"""
     bm = bmesh.new()
@@ -143,7 +183,11 @@ def togli_rotti(o, r):
     if aperti:
         raise SystemExit('il solido non si chiude')
     for d in r.get('svuota', []):
-        t = scatola(d['scatola']) if 'scatola' in d else cilindro(d['cilindro'], d['z'])
+        t = scatola(d['scatola']) if 'scatola' in d else davanti(o, d) if 'davanti' in d else cilindro(d['cilindro'], d['z'])
+        for che, x in (('DIFFERENCE', 'tranne' in d and cilindro(d['tranne'], [-99, 99])), ('INTERSECT', 'entro' in d and scatola(d['entro']))):
+            if x:
+                opera(t, x, che)
+                bpy.data.objects.remove(x)
         opera(o, t, 'DIFFERENCE')
         bpy.data.objects.remove(t)
 
@@ -312,6 +356,8 @@ def tesa(o, m):
         np.maximum.at(g, e[:, 0], fermo[e[:, 1]] * .8)
         np.maximum.at(g, e[:, 1], fermo[e[:, 0]] * .8)
         fermo = g
+    for b in m.get('fermi', []):
+        fermo[np.all([(v[:, i] >= min(l)) & (v[:, i] <= max(l)) for i, l in enumerate(b)], 0)] = 1
     L = sparse.diags(4 / np.maximum(passo, .008) ** 2) @ (sparse.identity(n) - sparse.diags(1 / grado) @ A)
     mu = (2 * np.pi / m['onda']) ** 4 * area * (1 + 1e5 * fermo ** 2)
     f = splu((L.T @ sparse.diags(area) @ L + sparse.diags(mu)).tocsc())
@@ -993,7 +1039,8 @@ def main():
     a.add_argument('--lato', type=int, default=4096)
     a.add_argument('--fino', default='', choices=['', 'forma'])
     a = a.parse_args()
-    r = json.load(open(a.ricetta, encoding='utf-8'))['rifinisci']
+    tutta = json.load(open(a.ricetta, encoding='utf-8'))
+    r = tutta['rifinisci']
     B.vuota()
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
     veri = None
@@ -1009,6 +1056,9 @@ def main():
         togli_rotti(o, r)
     if r['morbido']['giri']:
         ammorbidisci(o, r['morbido'])
+    for d in r.get('tappa', []):
+        if d.get('prima'):
+            tappa(o, d)
     if r.get('tesa'):
         tesa(o, r['tesa'])
     if r.get('spiana'):
@@ -1016,7 +1066,8 @@ def main():
     for d in r.get('bordo', []):
         bordo(o, d)
     for d in r.get('tappa', []):
-        tappa(o, d)
+        if not d.get('prima'):
+            tappa(o, d)
     for d in r.get('riempi', []):
         riempi(o, d)
     if r.get('stazioni'):
@@ -1055,7 +1106,7 @@ def main():
     if a.fino == 'forma':
         bpy.ops.wm.save_as_mainfile(filepath=a.uscita[:-4] + '.blend')
         return
-    if r.get('texture_sue'):
+    if tutta.get('texture_sue'):
         B.esporta([o, *pezzi], a.uscita)
         return
     una_texture(o, a.lato, a.uscita[:-4], 'Rifinito')

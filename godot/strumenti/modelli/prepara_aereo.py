@@ -783,11 +783,86 @@ def scegli(oggetti, attivo=None):
     bpy.context.view_layer.objects.active = attivo or oggetti[0]
 
 
+def sovrapposte(uv):
+    """coppie di triangoli stesi uno sull'altro. Ogni triangolo sta a una quota sua: da sopra e da sotto un raggio nei suoi punti interni deve trovare lui"""
+    n = len(uv)
+    q = np.concatenate([uv, np.repeat(np.arange(n) * 1e-3, 3).reshape(n, 3, 1)], 2).reshape(-1, 3)
+    t = BVHTree.FromPolygons(q.tolist(), np.arange(n * 3).reshape(n, 3).tolist(), all_triangles=True)
+    coppie = set()
+    for pesi in ((1 / 3, 1 / 3, 1 / 3), (.6, .2, .2), (.2, .6, .2), (.2, .2, .6), (.86, .07, .07), (.07, .86, .07), (.07, .07, .86)):
+        for i, c in enumerate((uv * np.array(pesi)[None, :, None]).sum(1).tolist()):
+            for da, verso in ((n * 1e-3 + 1, -1), (-1, 1)):
+                j = t.ray_cast(Vector((*c, da)), Vector((0, 0, verso)))[2]
+                if j is not None and j != i:
+                    coppie.add((min(i, j), max(i, j)))
+    return coppie
+
+
+def separa(o):
+    """smart_project mette in un'isola sola le facce che guardano dalla stessa parte: se una sta sotto l'altra (la cappottatura e la fusoliera che ci
+    entra) finiscono sugli stessi punti della texture, e la pelle prende i colori di quella nascosta. Ogni foglio diventa un'isola sua"""
+    if any(len(f.vertices) != 3 for f in o.data.polygons):
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    me = o.data
+    strato = me.uv_layers.active.data
+    uv = np.empty(len(me.loops) * 2, np.float32); strato.foreach_get('uv', uv); uv = uv.reshape(-1, 3, 2).astype(float)
+    lati = {}
+    for f in me.polygons:
+        for a, b in f.edge_keys:
+            lati.setdefault((a, b), []).append(f.index)
+    vicini = [[] for _ in me.polygons]
+    for v in lati.values():
+        for i in v:
+            vicini[i] += [j for j in v if j != i]
+    attaccati = [[j for j in v if np.abs(uv[i][:, None] - uv[j][None]).sum(2).min() < 1e-5] for i, v in enumerate(vicini)]
+
+    def fogli(semi, contro):
+        """facce attaccate fra loro nella texture; chi ne ha una sotto già nel foglio resta fuori e ne comincia un altro"""
+        foglio, k = np.full(len(uv), -1), 0
+        for seme in semi:
+            if foglio[seme] >= 0:
+                continue
+            pila, foglio[seme] = [seme], k
+            while pila:
+                for j in attaccati[pila.pop()]:
+                    if foglio[j] < 0 and not any(foglio[c] == k for c in contro.get(j, ())):
+                        foglio[j] = k; pila.append(j)
+            k += 1
+        return foglio
+
+    grandi = np.argsort(-np.abs(np.linalg.det(np.stack([uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]], 1))))
+    isola = fogli(grandi, {})
+    contro, prima, posto = {}, 0, uv.copy()
+    for giro in range(40):                                                       # quasi sempre bastano tre giri, l'ultimo solo per controllo
+        coppie = sovrapposte(posto)
+        prima = prima or len(coppie)
+        if not coppie:
+            break
+        for i, j in coppie:
+            contro.setdefault(i, set()).add(j); contro.setdefault(j, set()).add(i)
+        foglio, posto, tenuti, fuori = fogli(grandi, contro), uv.copy(), {}, {}
+        for i in grandi:                                                         # il foglio più grande di ogni isola resta dov'è, gli altri vanno ognuno in un riquadro suo
+            if tenuti.setdefault(isola[i], foglio[i]) != foglio[i]:
+                posto[i, :, 0] += 1.1 * (1 + fuori.setdefault(foglio[i], len(fuori)))
+    else:
+        raise SystemExit(f'{o.name}: {len(coppie)} triangoli restano stesi uno sull\'altro')
+    uv = posto
+    strato.foreach_set('uv', uv.astype(np.float32).ravel()); me.update()
+    if prima:
+        dico(f'{o.name}: {prima} triangoli erano stesi su un altro, separati in {giro} giri')
+
+
 def stendi(oggetti, margine):
     scegli(oggetti)
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(55), island_margin=0.0, area_weight=0.6, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for o in oggetti:
+        separa(o)
+    scegli(oggetti)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(margin_method='FRACTION', margin=margine, rotate=True, shape_method='CONCAVE')
