@@ -327,7 +327,13 @@ func _mezzi(p: Partita, elenco: Array) -> Array[Mezzo]:
 				trovati.append(m)
 		else:
 			trovati.append_array(_cerca(p, voce["cosa"]))
-	return trovati.filter(func(m: Mezzo) -> bool: return m.vivo and m != p.giocatore and m.visto_come == &"")
+	return trovati.filter(func(m: Mezzo) -> bool: return m.vivo and m != p.giocatore and m.visto_come == &"" and not _lasciato(p, m))
+
+
+## Un nemico che ha sganciato e torna a casa non è più da segnare: in op3-g2 un bimotore restava l'obiettivo e chi lo seguiva, a 800 m e alla
+## stessa velocità, usciva dalla zona e perdeva la missione (22/12). Chi l'ha ancora a tiro può finirlo
+static func _lasciato(p: Partita, m: Mezzo) -> bool:
+	return m is Aereo and Segni.se_ne_va(p, m as Aereo) and p.giocatore.pos.distance_squared_to(m.pos) > Segni.VIA_DA * Segni.VIA_DA
 
 
 ## il posto di una voce: un punto della missione, o il primo di chi è `nascosto`, finché non lo si riconosce

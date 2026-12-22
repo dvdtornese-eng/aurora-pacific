@@ -174,6 +174,7 @@ const GUASTI = { 'op1-m1': {
   'il serbatoio bucato con il formato vecchio': m => { m.formato = 7; },
   'camera sotto la prua del trasporto': (m, t, f) => { f.inquadrature[0].da = [2, -8, -40]; },
 }, 'op6-g2': {
+  'chi abbatte l\'ultima ondata troppo presto non finisce più': m => { const r = m.obiettivi.find(o => o.id === 'porto').riesce; r.di[0] = r.di[0].di[0]; },
   'chi viene colpito sgancia dritto lo stesso': m => { for (const x of 'abc') innesco(m, 'storti_' + x).se.di[3].al_massimo = 0.1; },
   'due bombe larghe bastano a perdere': m => { m.navi[0].resiste = 1; },
   'navi che non affondano mai': m => { for (const n of m.navi) n.resiste = 90; },
