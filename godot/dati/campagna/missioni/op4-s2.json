@@ -41,9 +41,9 @@
   {"id": "corta_maya", "parte": "giappone", "nave": "maya", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.4}
  ],
  "obiettivi": [
-  {"id": "contatto", "genere": "principale", "testo": "op4-s2.obiettivo.contatto", "riesce": {"tipo": "dopo", "innesco": "affonda", "secondi": 2}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "perse", "secondi": 0}, {"tipo": "dopo", "innesco": "troppo_tardi", "secondi": 0}, {"tipo": "dopo", "innesco": "vanno_via", "secondi": 0}]}},
-  {"id": "coda", "genere": "dinamico", "testo": "op4-s2.obiettivo.coda", "quando": {"tipo": "dopo", "innesco": "dubbio", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "correzione", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "cercano", "secondi": 0}},
-  {"id": "faro", "genere": "dinamico", "testo": "op4-s2.obiettivo.faro", "quando": {"tipo": "dopo", "innesco": "faro", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "visti", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "vanno_via", "secondi": 0}}
+  {"id": "contatto", "genere": "principale", "testo": "op4-s2.obiettivo.contatto", "segna": ["maya"], "riesce": {"tipo": "dopo", "innesco": "affonda", "secondi": 2}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "perse", "secondi": 0}, {"tipo": "dopo", "innesco": "troppo_tardi", "secondi": 0}, {"tipo": "dopo", "innesco": "vanno_via", "secondi": 0}]}},
+  {"id": "coda", "genere": "dinamico", "testo": "op4-s2.obiettivo.coda", "segna": ["suzuya"], "quando": {"tipo": "dopo", "innesco": "dubbio", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "correzione", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "cercano", "secondi": 0}},
+  {"id": "faro", "genere": "dinamico", "testo": "op4-s2.obiettivo.faro", "segna": ["maya"], "quando": {"tipo": "dopo", "innesco": "faro", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "visti", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "vanno_via", "secondi": 0}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "contatto", "stato": "riuscito"}, "attesa_s": 20},

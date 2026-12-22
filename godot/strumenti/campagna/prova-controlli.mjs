@@ -20,6 +20,7 @@ const GUASTI = { 'op1-m1': {
   'chi fa strada ascolta gli ordini': m => { delete gruppo(m, 'capo').obbedisce; },
   'un nemico che non obbedisce': m => { m.gruppi.find(g => g.parte === 'giappone').obbedisce = false; },
   'un punto con il nome della partenza': m => { m.punti.partenza = [0, 0]; },
+  'un segno su chi non c\'è': m => { m.obiettivi[0].segna = ['giro', 'nessuno']; },
 }, 'op1-m2': {
   'cosa del formato 3 in una missione del formato 2': m => { m.contraerea[0].spara_a_tutti = true; },
   'velocità chiesta in una missione del formato 2': m => { innesco(m, 'dove_sei').se.di[1] = { tipo: 'velocita', chi: 'giocatore', almeno: 90 }; },
@@ -33,6 +34,8 @@ const GUASTI = { 'op1-m1': {
   'il Due non arriva mai alla spiaggia': m => { innesco(m, 'sui_sassi').se.di[1].sotto_m = 5; },
   'il Due perso non si butta mai': m => { innesco(m, 'due_salta').se.di[2].di = [{ tipo: 'distanza', a: 'giocatore', b: 'due', sopra_m: 40000 }]; },
   'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[1].da = [20, 12, -10]; },
+  'un obiettivo che non dice dove andare': m => { delete m.obiettivi[0].segna; },
+  'un segno che aspetta un innesco che non c\'è': m => { m.obiettivi[0].segna = [{ cosa: 'trasporto', dopo: 'mai' }]; },
 }, 'op1-m3': {
   'bombe che il motore non conosce': m => { m.giocatore.carico = 'bombe_60'; },
   'chi va dritto senza fare niente trova l\'isola': m => { m.giocatore.pos = [5822, 4270, -1452]; },

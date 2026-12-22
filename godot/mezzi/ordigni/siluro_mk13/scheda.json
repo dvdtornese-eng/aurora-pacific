@@ -1,0 +1,45 @@
+{
+ "id": "siluro_mk13",
+ "categoria": "ordigno",
+ "nome": "Siluro d'aereo Mark 13",
+ "versione": 1,
+ "misure": [
+  0.58,
+  0.6,
+  4.09
+ ],
+ "scatola": [
+  [
+   -0.291,
+   -0.304,
+   -2.05
+  ],
+  [
+   0.293,
+   0.301,
+   2.044
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/siluro_mk13/siluro_mk13.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 1450,
+  "lontano": 156
+ },
+ "texture_px": 512,
+ "uso": "Il siluro americano: TBD, TBF e B-26 a Midway. Appeso, in caduta e in corsa.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 150,
+ "punti": {},
+ "da_rifare": [
+  "Le due eliche hanno pale più larghe di quelle vere."
+ ],
+ "fonti": {
+  "misure": "4,09 m x 56,9 cm (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "acciaio, testa più scura, eliche di bronzo [DA VERIFICARE]"
+ }
+}
