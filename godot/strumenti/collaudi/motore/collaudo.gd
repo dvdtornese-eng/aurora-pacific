@@ -7,6 +7,7 @@ extends Node
 ## --collaudo-scala=N finge uno schermo fitto (Retina): serve a provare la scala dove lo schermo non ce l'ha
 
 const PIANO: String = "res://addons/collaudo/piano.json"
+const RISOLUZIONE: String = "res://comune/risoluzione.gd"
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
 const FOTOGRAMMI_SOFTWARE: int = 6
 const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
@@ -101,6 +102,7 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_script_finiti)
 	print("COLLAUDO AVVIO %s, %s, %s, finestra %s" % [OS.get_name(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), get_window().size])
 	_lento = _lento or OS.has_feature("simulator")
+	_risoluzione_viva(false)
 	if _software and _telefono and not _lento:
 		get_viewport().scaling_3d_scale = 0.5   # emulatori Android: circa 0,2 secondi a fotogramma, si può guardare tutto
 	if _lento:
@@ -390,7 +392,7 @@ func _misura() -> Dictionary:
 		lunghi += 1 if g > maxf(50.0, medio * 2.5) else 0
 	var debug: bool = OS.is_debug_build()
 	return {
-		"fotogrammi": giri.size(), "lunghi": lunghi,
+		"fotogrammi": giri.size(), "lunghi": lunghi, "scala_3d": snappedf(get_viewport().scaling_3d_scale, 0.001),
 		"ms": {"mediano": medio, "p95": _quantile(giri, 0.95), "p99": _quantile(giri, 0.99), "peggiore": _quantile(giri, 1.0)},
 		"cpu_ms": {"mediano": _quantile(cpu, 0.5), "p95": _quantile(cpu, 0.95)},
 		"gpu_ms": {"mediano": _quantile(gpu, 0.5), "p95": _quantile(gpu, 0.95)} if gpu_nota else null,
@@ -407,6 +409,13 @@ func _misura() -> Dictionary:
 		"memoria_texture_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"shader_compilati": (_pipeline() - compilati) if RenderingServer.get_current_rendering_method() != "gl_compatibility" else null,
 	}
+
+
+## In High la risoluzione del 3D segue da sola il tempo della scheda. Nelle tappe sta ferma, altrimenti foto e misure cambierebbero da un giro
+## all'altro (e senza una scheda vera scenderebbe sempre al minimo); nella prova lunga è viva, come per chi gioca.
+func _risoluzione_viva(viva: bool) -> void:
+	if ResourceLoader.exists(RISOLUZIONE):
+		(load(RISOLUZIONE) as GDScript).set(&"viva", viva)
 
 
 ## pochi secondi (o fotogrammi, senza una scheda vera): serve a confrontare la stessa scena con una parte in meno
@@ -430,6 +439,7 @@ func _misura_breve() -> Dictionary:
 ## fotogrammi non contano),  partite  e  stato()  (che cosa succede in questo secondo: finisce in traccia.json). Senza, una battaglia finisce in pochi minuti e il resto misurerebbe il menu.
 func _prova_lunga() -> void:
 	DisplayServer.screen_set_keep_on(true)
+	_risoluzione_viva(true)
 	var vista: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vista, true)
 	var aiuto: Object = null
@@ -446,6 +456,7 @@ func _prova_lunga() -> void:
 	for minuto: int in _lunga + 1:
 		var giri: PackedFloat64Array = []
 		var gpu: PackedFloat64Array = []
+		var scale_viste: PackedFloat64Array = []
 		var inizio: int = Time.get_ticks_usec()
 		var prima: int = inizio
 		while Time.get_ticks_usec() - inizio < int(_minuto * 1e6):
@@ -454,12 +465,13 @@ func _prova_lunga() -> void:
 			if aiuto == null or aiuto.get(&"in_gioco"):
 				giri.append((ora - prima) / 1000.0)
 				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
+				scale_viste.append(get_viewport().scaling_3d_scale)
 			prima = ora
 			if ora - inizio >= (secondo + 1) * 1_000_000:
 				secondo = int((ora - inizio) / 1e6)
 				if giri.size() > da:
 					var riga: Dictionary = {"minuto": minuto, "secondo": secondo, "ms": _quantile(giri.slice(da), 0.5), "peggiore": _quantile(giri.slice(da), 1.0), "gpu_ms": _quantile(gpu.slice(da), 0.5),
-						"chiamate": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)}
+						"chiamate": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "scala_3d": snappedf(get_viewport().scaling_3d_scale, 0.001)}
 					if aiuto != null and aiuto.has_method(&"stato"):
 						riga.merge(aiuto.call(&"stato") as Dictionary)
 					traccia.append(JSON.stringify(riga))
@@ -471,7 +483,7 @@ func _prova_lunga() -> void:
 		serie.append({
 			"minuto": minuto, "fps_mediani": snappedf(1000.0 / maxf(_quantile(giri, 0.5), 0.001), 0.1) if misurato else null,
 			"ms_p95": _quantile(giri, 0.95) if misurato else null, "ms_p99": _quantile(giri, 0.99) if misurato else null,
-			"gpu_ms": _quantile(gpu, 0.5) if _quantile(gpu, 0.5) > 0.0 else null, "fotogrammi": giri.size(), "partite": aiuto.get(&"partite") if aiuto != null else null,
+			"gpu_ms": _quantile(gpu, 0.5) if _quantile(gpu, 0.5) > 0.0 else null, "scala_3d": _quantile(scale_viste, 0.5), "scala_minima": _quantile(scale_viste, 0.0), "fotogrammi": giri.size(), "partite": aiuto.get(&"partite") if aiuto != null else null,
 			"memoria_mb": memoria, "memoria_video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
 			"batteria": null, "stato_termico": null,   # Godot 4.8 non li dà: il calore si vede dal calo dei fotogrammi
 		})
@@ -479,7 +491,7 @@ func _prova_lunga() -> void:
 		_scrivi_testo("traccia.json", "[\n%s\n]" % ",\n".join(traccia))
 		secondo = 0
 		da = 0
-		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["partite"]])
+		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, 3D a %s, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["scala_3d"], serie[-1]["partite"]])
 
 
 func _pipeline() -> int:
