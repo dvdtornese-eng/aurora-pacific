@@ -1,0 +1,9 @@
+{
+  "risorse": [
+    {
+      "file": "icona.png",
+      "origine": "godot/icona.png rimpicciolita a 512 px per la pagina web e la schermata Home",
+      "licenza": "propria"
+    }
+  ]
+}
