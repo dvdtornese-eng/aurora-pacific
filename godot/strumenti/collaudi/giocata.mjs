@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { godot, progetto, importa, inParallelo, lancia, errori } from './comune.mjs';
 
-const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:6', fino: '180' };
+const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:4,vuoto:90', fino: '180' };
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].slice(2)] = process.argv[i + 1];
 
 try {

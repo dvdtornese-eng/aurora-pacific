@@ -143,7 +143,14 @@ function spia() {
   };
   // quanto lavora il processore a ogni fotogramma (script, fisica, preparare i disegni): qui è vero, la scheda grafica finta sta in un altro processo
   const chiede = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; if (s.guarda) chi = new Map(); f(x); if (chi?.size) { s.guarda = false; s.chi = elenca(document.querySelector('canvas').getContext('webgl2')); chi = null; } if (s.chiamate > prima) { if (s.scatta) { s.scatta = false; s.scatto = scatta(document.querySelector('canvas')); } if (s.cercaVola) { s.cercaVola = false; s.vola = pulsante(document.querySelector('canvas')); } s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
+  // dove se ne va un'attesa: il tempo dentro ogni famiglia di chiamate, solo quando `cronometro` è acceso (misurare costa)
+  const cronometra = (gruppo, nomi) => { for (const n of nomi) { const vero = P[n]; P[n] = function (...a) { if (!s.cronometro) return vero.apply(this, a); const da = performance.now(), x = vero.apply(this, a); s.cronometro[gruppo] = (s.cronometro[gruppo] || 0) + performance.now() - da; return x; }; } };
+  cronometra('shader', ['compileShader', 'linkProgram', 'getShaderParameter', 'getProgramParameter', 'getShaderInfoLog', 'getProgramInfoLog', 'getUniformLocation', 'getUniformBlockIndex']);
+  cronometra('immagini', ['texImage2D', 'texImage3D', 'texSubImage2D', 'texSubImage3D', 'texStorage2D', 'texStorage3D', 'compressedTexImage2D', 'compressedTexImage3D', 'compressedTexSubImage2D', 'compressedTexSubImage3D', 'generateMipmap']);
+  cronometra('modelli', ['bufferData', 'bufferSubData']);
+  cronometra('disegni', ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear', 'blitFramebuffer']);
+  cronometra('riletture', ['readPixels', 'getBufferSubData', 'finish', 'clientWaitSync', 'getError']);
+  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; if (s.guarda) chi = new Map(); f(x); if (s.cronometro) s.cronometro.gioco = (s.cronometro.gioco || 0) + performance.now() - da; if (chi?.size) { s.guarda = false; s.chi = elenca(document.querySelector('canvas').getContext('webgl2')); chi = null; } if (s.chiamate > prima) { if (s.scatta) { s.scatta = false; s.scatto = scatta(document.querySelector('canvas')); } if (s.cercaVola) { s.cercaVola = false; s.vola = pulsante(document.querySelector('canvas')); } s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
   let c = 0, t = 0, ultimo = 0;
   const giro = () => {
     if (s.chiamate > c) { const ora = performance.now(); if (ultimo) s.passi.push(ora - ultimo); if (s.passi.length > 60000) s.passi.shift(); ultimo = ora; s.quadri++; s.giri.push([s.chiamate - c, s.triangoli - t]); if (s.giri.length > 40) s.giri.shift(); }
@@ -176,6 +183,14 @@ const leggiRitmo = () => {
 const leggiSpia = () => {
   const s = window.__spia, mezzo = (i) => s.giri.map((g) => g[i]).sort((a, b) => a - b)[s.giri.length >> 1] || 0;
   return { conti: s.conti.sort((a, b) => a - b)[s.conti.length >> 1] || 0, immagini: s.immagini, programmi: s.programmi, quadri: s.quadri, righe: s.righe, guasti: s.guasti, chiamate: mezzo(0), triangoli: mezzo(1), memoria: s.memoria ? s.memoria.buffer.byteLength : 0 };
+};
+
+// di un'attesa: quanto dura, quanto lavora il gioco e in che cosa. Ciò che manca sono fotogrammi vuoti e lo scarico
+const leggiCronometro = () => {
+  const s = window.__spia, c = s.cronometro || {}, sec = (x = 0) => (x < 1000 ? `${Math.round(x)} ms` : `${Math.round(x / 100) / 10} s`);
+  const testo = c.inizio ? `${sec(performance.now() - c.inizio)}, il gioco lavora ${sec(c.gioco)}: shader ${sec(c.shader)} (${s.programmi - c.programmi} programmi), disegni ${sec(c.disegni)}, immagini ${sec(c.immagini)}, modelli ${sec(c.modelli)}, riletture ${sec(c.riletture)}` : '';
+  s.cronometro = { inizio: performance.now(), programmi: s.programmi };
+  return testo;
 };
 
 // quanto è durato ogni passo dell'attesa: il gioco lo scrive in attesa.cfg per la barra della volta dopo, e nel browser i suoi file stanno in IndexedDB
@@ -214,6 +229,12 @@ async function apri(motore, nome, server) {
   const pagina = await (await browser.newContext({ viewport: { width, height }, hasTouch: tocco, isMobile: tocco, userAgent: CHI[nome.split('-')[0]] })).newPage();
   const p = { chiusa: false, lati: async () => [width, height] };
   pagina.on('crash', () => { p.chiusa = true; });
+  // quello che la scheda grafica di un iPhone non sa fare (letto il 22/12 dal simulatore su un Mac fisico): senza questo, qui passa e lì si vede nero
+  if (tocco) await pagina.addInitScript(() => {
+    const W = WebGL2RenderingContext.prototype, { getExtension, getSupportedExtensions } = W, manca = (n) => ['OES_texture_float_linear', 'EXT_float_blend'].includes(n) || /s3tc/.test(n);
+    W.getExtension = function (n) { return manca(n) ? null : getExtension.call(this, n); };
+    W.getSupportedExtensions = function () { return (getSupportedExtensions.call(this) || []).filter((n) => !manca(n)); };
+  });
   return Object.assign(p, {
     vai: (u) => pagina.goto(u), valuta: (f) => pagina.evaluate(f), foto: async () => {
       if (!op.lettura) return pagina.screenshot({ timeout: 120000 });
@@ -326,8 +347,12 @@ async function tappa(motore, server, quale, nome, dove) {
     await pausa(3000);
     const dove = await pagina.valuta(() => window.__spia.vola);
     if (!dove) throw new Error(`nella scena «${da}» non trovo il pulsante «Vola»`);
+    await pagina.valuta(leggiCronometro);
     await pagina.tocca(...dove);
-    return scena(verso).catch(() => { throw new Error(`ho toccato «Vola» e la scena «${verso}» non si è aperta`); });
+    const quando = await scena(verso).catch(() => { throw new Error(`ho toccato «Vola» e la scena «${verso}» non si è aperta`); });
+    console.log(`       ${nome}, da «Vola» a ${verso}: ${await pagina.valuta(leggiCronometro)}`);
+    await pagina.valuta(() => { window.__spia.cronometro = null; });
+    return quando;
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome === 'mac');
   try {
