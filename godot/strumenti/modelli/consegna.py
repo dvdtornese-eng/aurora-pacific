@@ -2,7 +2,7 @@
 
   python consegna.py cartella-del-mezzo ricetta.json     (non serve Blender)
 
-Vale per navi e aerei. In RISORSE.json l'autore e la licenza vengono dalla ricetta («risorse»), mai inventati qui.
+Vale per navi, aerei ed edifici. In RISORSE.json l'autore e la licenza vengono dalla ricetta («risorse»), mai inventati qui.
 Gli .import nascono con i soli valori che contano; al primo --import Godot aggiunge il resto e l'uid, e quel file va in git.
 """
 import json
@@ -40,12 +40,26 @@ detect_3d/compress_to=0
 '''
 
 
+# un edificio ha anche la rovina: la mostra mezzi/viste/vista_terra.gd quando la simulazione lo dà per distrutto
+ROVINA = ('''[ext_resource type="PackedScene" path="{r}/{i}_rovina.glb" id="3"]
+''', '''
+[node name="Rovina" parent="." instance=ExtResource("3")]
+''')
+
+
+def scena(res, i, con_rovina):
+    t = TSCN
+    if con_rovina:
+        t = t.replace('load_steps=3', 'load_steps=4').replace('id="2"]\n', 'id="2"]\n' + ROVINA[0]) + ROVINA[1]
+    return t.format(r=res, i=i)
+
+
 def consegna(cartella, ricetta):
     i = ricetta['id']
     dove = os.path.abspath(cartella)
     res = 'res://mezzi/' + dove.split('/mezzi/')[-1] if '/mezzi/' in dove else f'res://mezzi/aerei/{i}'
     with open(f'{dove}/{i}.tscn', 'w', encoding='utf-8') as f:
-        f.write(TSCN.format(r=res, i=i))
+        f.write(scena(res, i, os.path.exists(f'{dove}/{i}_rovina.glb')))
     for n in sorted(os.listdir(dove)):
         if n.endswith('.webp') and not os.path.exists(f'{dove}/{n}.import'):
             with open(f'{dove}/{n}.import', 'w', encoding='utf-8') as f:

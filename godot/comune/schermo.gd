@@ -6,6 +6,11 @@ extends RefCounted
 const FINTI: String = "aurora/collaudo/tacca"
 
 
+## telefono o tablet, anche dentro il browser (lì «mobile» è falso)
+static func e_telefono() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
+
+
 ## margini dell'area sicura in pixel della finestra: x sinistra, y alto, z destra, w basso
 static func margini(finestra: Window) -> Vector4:
 	if ProjectSettings.has_setting(FINTI):

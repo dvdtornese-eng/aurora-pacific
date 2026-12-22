@@ -28,6 +28,9 @@ Se la voce è registrata da una persona: si mette il file `.ogg` al suo posto e 
 `<python con bpy 5.3> -I cabina.py <pilota-usa.glb del gioco web> godot/personaggi/pilota-cabina/usa.glb usa` (e lo stesso con `giap`). Parte dai
 piloti seduti in `app-sorgenti/aurora-squadron/pacifico/src/modelli/`, già fatti da Meshy: ossa dritte, mani chiuse, gambe tagliate pulite.
 
+Poi quelli da lontano, che partono dal file appena scritto (serve anche scipy, un minuto ciascuno):
+`<python con bpy 5.3> -I cabina_lontano.py godot/personaggi/pilota-cabina/usa.glb godot/personaggi/pilota-cabina/usa_lontano.glb` (e lo stesso con `giap`).
+
 ## Rifare un volto
 
 `PYTHON=<python con bpy 5.3, numpy, scipy, pillow> rifai-volto.sh usa <originale di Meshy>` fa, nell'ordine: `estrai.py` (busto, in metri), `volto.py`

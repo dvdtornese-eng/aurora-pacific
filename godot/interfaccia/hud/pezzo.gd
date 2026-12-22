@@ -8,10 +8,12 @@ const CARTA := TemaUI.CARTA
 const SPENTO := TemaUI.SPENTO
 const NOTTE := TemaUI.NOTTE
 const OTTONE := TemaUI.OTTONE
+const SFARFALLIO: float = 0.6   ## secondi: quanto trema uno strumento nel momento in cui si rompe
 
 var k: float = 1.0
 var tondo: bool = false     ## l'ingombro è il cerchio inscritto, non il rettangolo
 var tocco: bool = false     ## è un bersaglio da toccare (almeno 44 x 44 punti)
+var guasto: float = -1.0    ## secondi da quando si è rotto; < 0 = sano
 
 
 func _init() -> void:
@@ -21,6 +23,41 @@ func _init() -> void:
 func _notification(cosa: int) -> void:
 	if cosa == NOTIFICATION_TRANSLATION_CHANGED:
 		queue_redraw()
+
+
+## si rompe (e resta rotto) o torna sano
+func rompi(si: bool) -> void:
+	if si != (guasto >= 0.0):
+		guasto = 0.0 if si else -1.0
+		queue_redraw()
+
+
+## lo fa avanzare l'HUD: finché dura lo sfarfallio si ridisegna, poi resta fermo
+func invecchia(delta: float) -> void:
+	if guasto >= 0.0 and guasto < SFARFALLIO:
+		guasto += delta
+		queue_redraw()
+
+
+## durante lo sfarfallio lo schermo va e viene
+func lampo() -> bool:
+	return guasto >= 0.0 and guasto < SFARFALLIO and int(guasto * 14.0) % 2 == 0
+
+
+## il vetro incrinato: un punto d'urto, le crepe che partono e due che le legano
+func incrinature(c: Vector2, r: float) -> void:
+	var urto: Vector2 = c + Vector2(-0.28, -0.22) * r
+	var capi: Array[Vector2] = [Vector2(0.95, -0.3), Vector2(0.55, 0.82), Vector2(-0.35, 0.93), Vector2(-0.98, 0.15), Vector2(-0.6, -0.8), Vector2(0.2, -0.97)]
+	var gomiti: PackedVector2Array = PackedVector2Array()
+	for i: int in capi.size():
+		var fine: Vector2 = c + capi[i] * r
+		var mezzo: Vector2 = urto.lerp(fine, 0.45) + (fine - urto).orthogonal() * (0.13 if i % 2 == 0 else -0.1)
+		gomiti.append(mezzo)
+		spezzata(PackedVector2Array([urto, mezzo, fine]), Color(0, 0, 0, 0.75), 2.6)
+		spezzata(PackedVector2Array([urto, mezzo, fine]), Color(1, 1, 1, 0.8), 1.1)
+	for coppia: Vector2i in [Vector2i(0, 1), Vector2i(3, 4)]:
+		linea(gomiti[coppia.x], gomiti[coppia.y], Color(1, 1, 1, 0.5), 0.8)
+	disco(urto, r * 0.06, Color(1, 1, 1, 0.85))
 
 
 ## la misura del pezzo in punti

@@ -92,8 +92,9 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 		print("FOTO %s · chiamate/triangoli%s · aerei %d · colpi %d · %.2f ms a passo" % [via, conti, battaglia.aerei.size(), battaglia.colpi.quanti, costo * 0.001])
 
 
+## è una sorgente da giocatore, così gli strumenti mostrano leva e pulsanti come a chi gioca davvero
 class MandaPilota:
-	extends SorgenteComandi
+	extends ComandiGiocatore
 	var battaglia: Battaglia
 	var pilota: PilotaFinto = PilotaFinto.new()
 
@@ -105,6 +106,8 @@ class MandaPilota:
 		c.freno = d.freno
 		c.fuoco = d.fuoco
 		c.fuoco_cannone = d.fuoco
+		c.sgancio = d.sgancio
+		c.freni_picchiata = d.freni_picchiata
 
 
 func _posa(p: Dictionary, profilo: ProfiloGrafico) -> void:

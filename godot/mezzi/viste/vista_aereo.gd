@@ -8,7 +8,6 @@ const EQUILIBRATORE: float = deg_to_rad(22.0)
 const TIMONE: float = deg_to_rad(20.0)
 const FLAP: float = deg_to_rad(40.0)
 const GIRI_MAX: float = 150.0            ## rad/s dell'elica a tutta manetta (circa 1.430 giri al minuto)
-const SECONDI_CARRELLO: float = 6.0
 ## fra questi due regimi (rad/s) le pale lasciano il posto al disco
 const PALE_FINO_A: float = 22.0
 const DISCO_DA: float = 55.0
@@ -55,7 +54,7 @@ func _montato() -> void:
 	if scheda != null and scheda.punti.has(&"occhi"):
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
 		add_child(_pilota)
-		_pilota.siedi(punto(&"occhi"))
+		_pilota.siedi(punto(&"occhi"), Vestito.stacco_di(scheda, profilo))
 
 
 ## chi siede ai comandi: la regia gli dice dove guardare, null se il modello non ha un posto per lui
@@ -93,7 +92,7 @@ func _anima(delta: float) -> void:
 	_gira(&"Flap_dx", Vector3.RIGHT, _angoli.w * FLAP)
 	var giu: float = 1.0 if a.comandi.carrello else 0.0
 	if _carrello != giu:
-		_carrello = move_toward(_carrello, giu, delta / SECONDI_CARRELLO)
+		_carrello = move_toward(_carrello, giu, delta / Aereo.SECONDI_CARRELLO)
 		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)

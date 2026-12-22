@@ -171,3 +171,31 @@ func prova_istantanea_identica() -> void:
 	_vola(c, 25.0)
 	uguale(_impronta(c), fine, "stessi comandi, stesso seguito")
 	uguale(c.storia.scattati, b.storia.scattati, "anche la storia")
+
+
+## il carrello si muove in sei secondi: fino ad allora non è né fuori né dentro (op1-s1: le ruote giù fermano la contraerea amica)
+func prova_condizioni_carrello_e_a_terra() -> void:
+	var b: Battaglia = _apri(_missione([], {"punti": {"pista": [0, 0, 0]}}))
+	var giu: Dictionary = {"tipo": "carrello", "chi": "giocatore", "giu": true}
+	var su: Dictionary = {"tipo": "carrello", "chi": "giocatore", "giu": false}
+	verifica(b.storia.vera(su, b) and not b.storia.vera(giu, b), "si parte con le ruote dentro")
+	var c: ComandiVolo = ComandiVolo.new()
+	c.carrello = true
+	for i: int in 300:
+		b.passo(c)
+	verifica(not b.storia.vera(giu, b), "a cinque secondi si sta ancora muovendo")
+	for i: int in 90:
+		b.passo(c)
+	verifica(b.storia.vera(giu, b) and not b.storia.vera(su, b), "poi è fuori e bloccato (%.3f, vivo %s)" % [b.giocatore.carrello, b.giocatore.vivo])
+	c.carrello = false
+	b.passo(c)
+	verifica(not b.storia.vera(giu, b), "appena rientra non è più bloccato")
+	var fermo: Dictionary = {"tipo": "a_terra", "chi": "giocatore", "dove": "pista"}
+	var io: Aereo = b.giocatore
+	verifica(not b.storia.vera(fermo, b), "in volo non è a terra")
+	io.a_terra = true
+	io.vel = Vector3.ZERO
+	io.pos = Vector3(120.0, 0.0, -80.0)
+	verifica(b.storia.vera(fermo, b), "fermo sulla pista")
+	io.pos.x = 900.0
+	verifica(not b.storia.vera(fermo, b), "fermo altrove non conta")
