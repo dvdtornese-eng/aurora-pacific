@@ -16,22 +16,33 @@ altri mezzi: `docs/godot/modelli/misure-vere.json`. Licenze: `docs/godot/modelli
 |---|---|
 | Saldo | 219 il 19/12 alle 01:05 UTC con un modello ancora in corso [DA VERIFICARE prima di generare: si legge il saldo vero] |
 | Da lasciare | 30 |
-| Spesa prevista qui sotto | 170 |
+| Spesa prevista qui sotto | 160 |
 
 Prezzi letti il 22/12 ([listino Meshy](https://docs.meshy.ai/en/api/pricing), [guida](https://help.meshy.ai/en/articles/16815622-how-many-credits-does-each-meshy-api-task-cost)):
 Meshy 7.5 da una o più foto con texture 2K o 4K = 30, con geometria Ultra = 35; Smart Topology o Meshy 6 Lite con texture = 15.
-Ultra per ciò che si vede da vicino o si pilota; la versione da 15 basta per bombe e siluri.
+Ultra per le navi, che si guardano da vicino; la versione da 15 basta per bombe e siluri.
 
-## Ordine di generazione
+## Aerei: niente crediti per ora
+
+Il 22/12 alle 06:45 UTC Davide si è offerto di scaricarli: F4F, D3A, TBD e G3M da Sketchfab (CC BY 4.0), P-40, Ki-43, Ki-21, SB2C e PBY da cercare
+fra i gratuiti di Meshy. Si genera un aereo solo se non arriva da lì; le misure e le foto di F4F e P-40 sono comunque qui sotto.
+
+| id | Mezzo | Misure vere (m) | Costo se si genera |
+|---|---|---|---|
+| `f4f` | Grumman F4F-3/-4 Wildcat | apertura 11,58; lungo 8,76-8,80; alto 3,58 | 35 |
+| `p40` | Curtiss P-40E Warhawk | apertura 11,38; lungo 9,68; alto 3,76 [DA VERIFICARE, altra fonte 3,25] | 35 |
+
+## Navi e ordigni: ordine di generazione
 
 | # | id | Mezzo | Misure vere (m) | Costo | Perché |
 |---|---|---|---|---|---|
-| 1 | `f4f` | Grumman F4F-3/-4 Wildcat | apertura 11,58; lungo 8,76-8,80; alto 3,58 | 35 | si pilota in 8 missioni, manca in 4 già scritte |
-| 2 | `p40` | Curtiss P-40E Warhawk | apertura 11,38; lungo 9,68; alto 3,76 [DA VERIFICARE, altra fonte 3,25] | 35 | prima missione della campagna |
-| 3 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | 35 | `op1-m4`, `op1-s2` |
-| 4 | `nagara` | Incrociatore leggero classe Nagara, tre fumaioli, uno per tutti | lungo 162,1; largo 14,2; pesca 4,8 | 35 | `op1-m2`, `op3-m2` |
-| 5 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | 15 | da lei si ricavano anche 100, 250 e 1000 libbre: stessa forma |
-| 6 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | 15 | lo portano TBF e TBD |
+| 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | 35 | `op1-m4`, `op1-s2` |
+| 2 | `nagara` | Incrociatore leggero classe Nagara, tre fumaioli, uno per tutti | lungo 162,1; largo 14,2; pesca 4,8 | 35 | `op1-m2`, `op3-m2` |
+| 3 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | 15 | da lei si ricavano anche 100, 250 e 1000 libbre: stessa forma |
+| 4 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | 15 | lo portano TBF e TBD |
+| 5 | `bomba_250` | Bomba giapponese Tipo 99 n. 25 | lunga 1,727; diametro 0,292; alette 0,413 | 15 | la stessa forma fa la n. 6 da 60 kg: lunga 1,073; diametro 0,225 |
+| 6 | `bomba_800` | Bomba perforante giapponese Tipo 99 n. 80 Mk 5 | lunga 2,426; diametro 0,410; corpo 1,324 | 15 | si deve distinguere dalla 250 |
+| 7 | `trasporto` | Nave da carico tipo Kinryu Maru (era davvero a Wake) | lunga 145-147; larga 19,0; pesca [DA VERIFICARE] | 30 | `op1-m2` |
 
 Se la community ha già uno di questi con la licenza giusta, il suo costo passa al primo della lista qui sotto.
 
@@ -40,9 +51,6 @@ Se la community ha già uno di questi con la licenza giusta, il suo costo passa 
 | id | Mezzo | Misure vere (m) | Intanto |
 |---|---|---|---|
 | `d3a` | Aichi D3A1 «Val» | apertura 14,37; lungo 10,2; alto 3,85 | c'è un candidato CC BY 4.0 [su Sketchfab](https://sketchfab.com/3d-models/aichi-d3a-val-6f47d38de28b4a879481850b68bca501): va scaricato con un accesso |
-| `bomba_250` | Bomba giapponese Tipo 99 n. 25 | lunga 1,727; diametro 0,292; alette 0,413 | la stessa forma fa la n. 6 da 60 kg: lunga 1,073; diametro 0,225 |
-| `bomba_800` | Bomba giapponese Tipo 99 n. 80 Mk 5 | lunga 2,426; diametro 0,410; corpo 1,324 | si deve distinguere dalla 250 |
-| `trasporto` | Nave da carico tipo Kinryu Maru (era davvero a Wake) | lunga 145-147; larga 19,0; pesca [DA VERIFICARE] | nessuna |
 | `petroliera` | Classe Cimarron (la Neosho era a Pearl Harbor) | lunga 168,55; larga 22,86; pesca 9,86 | passa e basta |
 | `lexington` | USS Lexington (CV-2) | lunga 270,7; larga 32,8; ponte 264 × 32,3; pesca 9,9 | la Yorktown, ma il fumaiolo enorme si riconosce |
 | `a5m` | Mitsubishi A5M4 «Claude» | apertura 11,0; lungo 7,56; alto 3,27 | lo Zero, ma la radio dice «carrello fisso» |
@@ -71,6 +79,7 @@ altri mezzi o didascalie. Meglio una foto sola buona che tre diverse; più foto 
 | `bomba_500` | da cercare fra le foto US Navy del 1942 col carico degli SBD; la foto IWM (FRE 10195) e quelle Smithsonian della AN-M57 **non** si possono usare: non sono libere | [DA VERIFICARE] |
 | `siluro_mk13` | [NH 84499, metà di sotto](https://commons.wikimedia.org/wiki/File:US_Navy_Mk_13_and_Mk_14_torpedoes_in_the_1940s.jpg); [Mark 13 al museo dell'Aeronautica USA](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195866/mk-xiii-aerial-torpedo) | dominio pubblico |
 | `d3a` | [D3A2 in volo](https://commons.wikimedia.org/wiki/File:Aichi_D3A2_bombers_in_flight.jpeg); [decollo dall'Akagi](https://commons.wikimedia.org/wiki/File:Akagi_Aichi_D3A_Indian_Ocean_raid.jpg) | dominio pubblico |
+| `trasporto` | [China Maru, Australian War Memorial 303099](https://www.awm.gov.au/collection/C303099) [DA VERIFICARE il collegamento]; 80-G-K-1467 (Kinugawa Maru) solo se la nave è intera e a galla | dominio pubblico |
 | `lexington` | [80-G-416362, dall'alto, 14/10/1941](https://en.wikipedia.org/wiki/File:USS_Lexington_(CV-2)_leaving_San_Diego_on_14_October_1941_(80-G-416362).jpg) | dominio pubblico (US Navy) |
 
 ## Dove finiscono
