@@ -124,7 +124,7 @@ func _disegna_segni() -> void:
 	for l: Array in LUOGHI:
 		var qui: Vector2 = dove(l[1])
 		var largo: float = font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
-		var stacco: float = (20.0 if cerchiato.is_finite() and dove(cerchiato).distance_to(qui) < 14.0 * punto else 6.0) * punto
+		var stacco: float = (26.0 if cerchiato.is_finite() and dove(cerchiato).distance_to(qui) < 14.0 * punto else 6.0) * punto
 		for lato: float in [1.0, -1.0]:   # a destra del punto, o a sinistra se lì è occupato
 			var x: float = qui.x + stacco if lato > 0.0 else qui.x - stacco - largo
 			var r: Rect2 = Rect2(x, qui.y - corpo * 0.65, largo, corpo * 1.3)
