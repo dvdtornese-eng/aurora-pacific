@@ -31,6 +31,24 @@
    "licenza": "propria"
   },
   {
+   "file": "dati/torokina/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_torokina.py e cuoci/alta.py (anche dati/mappe/torokina.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; paludi, sentieri e palmeto di capo Torokina disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/buin/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_buin.py e cuoci/alta.py (anche dati/mappe/buin.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; strade, villaggi, piantagioni e verso della pista di Kahili disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/rabaul/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_rabaul.py e cuoci/alta.py (anche dati/mappe/rabaul.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; coste rifinite, piste, città, piantagioni e strade del 1943 disegnate a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
    "file": "dati/truk/**",
    "origine": "Calcolate da noi con cuoci/cuoci_truk.py e cuoci/alta.py (anche dati/mappe/truk.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; anello della barriera, piste del 1944, abitati e strade disegnati a mano [DA VERIFICARE]",
    "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",

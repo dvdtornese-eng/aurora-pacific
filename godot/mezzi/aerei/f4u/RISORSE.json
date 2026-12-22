@@ -6,14 +6,14 @@
    "autore": "rtbill2770 (Community di Meshy); elica e motore: Davide Tornese, con Meshy",
    "licenza": "cc0",
    "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta f4u.json: pelle lisciata, ali e coda nella pianta vera, vani del carrello chiusi, elica e superfici mobili sui perni, versione da lontano.",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore trovato per titolo"
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
   },
   {
    "file": "*.webp",
    "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e numeri della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
    "autore": "rtbill2770 (Community di Meshy)",
    "licenza": "cc0",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore trovato per titolo"
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
   }
  ]
 }

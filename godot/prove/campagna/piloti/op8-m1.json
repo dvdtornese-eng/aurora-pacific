@@ -1,0 +1,8 @@
+{
+ "passi": [
+  {"dopo": "dal_sole", "fai": "caccia", "chi": ["seconda", "prima"], "bassa": 720},
+  {"dopo": "si_buttano", "finche": "risalgono", "fai": "vai", "dove": "cielo", "quota": 2300},
+  {"fai": "caccia", "chi": ["prima"], "bassa": 720},
+  {"fai": "vai", "dove": "cielo", "quota": 2300}
+ ]
+}

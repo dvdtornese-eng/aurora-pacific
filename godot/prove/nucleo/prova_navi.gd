@@ -21,6 +21,33 @@ func prova_rotta_e_nodi() -> void:
 	verifica(b.navi.size() == 1 and b.cerca("nave_1") == n, "i filmati la trovano come nave_1")
 
 
+## azione «nodi»: il trasporto si ferma dopo i colpi e resta lì (op4-m4, op4-g2)
+func prova_si_ferma_a_comando() -> void:
+	var ferma: Array = [{"tipo": "colpisci", "bersaglio": "x", "colpi": 1}, {"tipo": "nodi", "nave": "x", "nodi": 0}]
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "hayate", "cacciatorpediniere", [0, 0, 6000], 90, 14, {"resiste": 9}), _nave("y", "hayate", "cacciatorpediniere", [0, 0, 9000], 90, 14)],
+		"inneschi": [{"id": "ferma", "se": {"tipo": "tempo", "secondi": 5}, "allora": ferma}]}))
+	_vola(b, 60.0)
+	var n: Nave = b.per_nave[&"x"]
+	var qui: float = n.pos.x
+	_vola(b, 20.0)
+	vicino(n.pos.x, qui, 0.5, "un minuto dopo è ferma")
+	verifica(n.vivo and not n.affonda and n.integrita < 1.0, "ferita, ma a galla")
+	verifica(b.per_nave[&"y"].pos.x > 500.0, "l'altra continua")
+
+
+## azione «carica»: a terra si cambia arma, prima il siluro e poi le bombe (op4-m4)
+func prova_si_ricarica() -> void:
+	var b: Battaglia = _apri(_missione([_gruppo("s", "tbf", "usa", 2, [3000, 900, 3000], 0, {"tipo": "rotta", "punti": [[3000, 900, -9000]], "poi": "avanti"}, {"carico": "siluro_mk13", "ruolo": "silurante"})],
+		{"inneschi": [{"id": "armi", "se": {"tipo": "tempo", "secondi": 5}, "allora": [{"tipo": "carica", "gruppo": "giocatore", "carico": "bombe_500_100_100"}, {"tipo": "carica", "gruppo": "s", "carico": "bombe_250_250"}]}]}))
+	b._molla(b.primo_di(&"s"), &"s", null, Vector3.ZERO)
+	uguale(b.primo_di(&"s").carico_rimasto, 0, "il siluro è andato")
+	_vola(b, 6.0)
+	uguale([b.giocatore.carico_rimasto, b.giocatore.appeso], [3, &"bomba_500"], "il giocatore ha le sue tre bombe")
+	uguale([b.primo_di(&"s").carico_rimasto, b.primo_di(&"s").appeso], [2, &"bomba_250"], "e i compagni le loro")
+	b._molla(b.giocatore, &"giocatore", null, Vector3.ZERO)
+	uguale([b.giocatore.carico_rimasto, b.giocatore.appeso], [2, &"bomba_100"], "si sganciano in ordine")
+
+
 func prova_schiva() -> void:
 	var c: Dictionary = {"compito": {"tipo": "naviga", "schiva_m": 3500}}
 	var silurante: Dictionary = _gruppo("s", "tbf", "usa", 1, [3000, 40, 6000], 270, {"tipo": "rotta", "punti": [[-9000, 40, 6000]], "poi": "avanti"}, {"carico": "siluro_mk13", "ruolo": "silurante"})
