@@ -11,6 +11,7 @@
 //   fragment():  BROWSER_RIEMPI(quanto rilievo)         dopo ALBEDO, AO, ROUGHNESS, METALLIC e NORMAL_MAP, al posto di FOG
 //                v_riempie.rgb += luce propria;         (lineare) al posto di EMISSION
 //   light():     BROWSER_SOLE
+// Vale all'aperto. In una sala chiusa (hangar) Vestito monta lo stesso shader senza questo ramo: vedi Vestito._al_chiuso.
 // Controllo: prove/modelli/prova_vernice.gd. Taratura (confronto con Mobile): strumenti/modelli/tara_browser.sh
 #ifndef BROWSER_INCLUSO
 #define BROWSER_INCLUSO
@@ -21,9 +22,6 @@ const vec3 BROWSER_CIELO = vec3(3.0, 2.7, 2.1);
 const float BROWSER_BASSO = 0.42;                        // col sole basso i tre punti cadono dove il cielo è più chiaro della media
 const vec3 BROWSER_MARE = vec3(0.70, 0.85, 0.75);       // la luce che torna su dal mare: più di cielo.gdshader, che Godot sfuma col cielo
 const float BROWSER_AO_SOLE = 0.15;    // quanto l'occlusione cotta scurisce anche il sole (come AO_LIGHT_AFFECT)
-
-// al chiuso (hangar) il cielo non c'è e il sole non è quello del mondo: chi monta la sala dice qui la sua luce d'ambiente (lineare)
-instance uniform vec3 sala : instance_index(3) = vec3(0.0);     // 0-2 sono di danni ed elica: lo stesso nome ha lo stesso posto dappertutto
 
 varying vec3 v_cielo_su;               // il cielo sopra e il mare sotto, per i riflessi
 varying vec3 v_cielo_giu;
@@ -68,8 +66,7 @@ vec3 browser_intorno() {
 #define BROWSER_RIEMPI(rilievo_qui) \
 	vec3 bn = vec3((NORMAL_MAP.xy * 2.0 - 1.0) * (rilievo_qui), 0.0); \
 	bn.z = sqrt(max(1.0 - dot(bn.xy, bn.xy), 0.0)); \
-	v_riempie = browser_riempi(da_foto(ALBEDO), AO, ROUGHNESS, METALLIC, normalize(TANGENT * bn.x + BINORMAL * bn.y + NORMAL * bn.z), VIEW, VIEW_MATRIX, v_cielo_su, v_cielo_giu, v_cielo_qui); \
-	EMISSION += al_motore(da_foto(ALBEDO) * sala * AO);
+	v_riempie = browser_riempi(da_foto(ALBEDO), AO, ROUGHNESS, METALLIC, normalize(TANGENT * bn.x + BINORMAL * bn.y + NORMAL * bn.z), VIEW, VIEW_MATRIX, v_cielo_su, v_cielo_giu, v_cielo_qui);
 
 #define BROWSER_SOLE SPECULAR_LIGHT += browser_luce(ALBEDO, NORMAL, LIGHT, VIEW, ROUGHNESS, METALLIC, SPECULAR_AMOUNT, ATTENUATION * LIGHT_COLOR, VIEW_MATRIX, v_riempie, v_aria);
 

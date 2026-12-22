@@ -35,6 +35,15 @@ func prova_chi_prende_il_sole_lo_fa_anche_nel_browser() -> void:
 	verifica(visti >= 5, "vernice, elica, ferita, monco e rottami si vedono (%d)" % visti)
 
 
+## Nell'hangar il cielo del mondo non c'è: l'aereo in mostra prende le luci e i riflessi della sala, cioè la strada degli altri renderer
+func prova_nell_hangar_la_vernice_prende_la_luce_della_sala() -> void:
+	for s: Shader in [Vestito.VERNICE, Vestito.ELICA] as Array[Shader]:
+		var c: Shader = Vestito._al_chiuso(s)
+		verifica(c != s and c == Vestito._al_chiuso(s), "%s: uno shader suo, fatto una volta sola" % s.resource_path)
+		verifica(not c.code.contains("#ifdef NEL_BROWSER") and not c.code.contains("RENDERER_COMPATIBILITY"), "%s: nella sala niente ramo del browser" % s.resource_path)
+		verifica(c.code.count("#if 0") == 1 + s.code.count("#ifdef NEL_BROWSER"), "%s: ogni ramo è spento" % s.resource_path)
+
+
 ## La luce d'ambiente rifatta nel browser è la gemella di quella di cielo.gd: qui si leggono le formule dello shader e si confrontano
 ## con i numeri veri del cielo, a ogni ora e con ogni tempo
 func prova_la_luce_d_ambiente_e_quella_del_cielo() -> void:
