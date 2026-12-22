@@ -18,6 +18,8 @@ var _rapporto: Dictionary = {}
 var _software: bool = false
 var _telefono: bool = false
 var _orecchio: AudioEffectCapture
+var _inizio_script: int = 0
+var _tempi_script: PackedFloat64Array = []
 
 
 ## raccoglie gli errori e gli avvisi di Godot e degli script (arrivano da più fili di esecuzione)
@@ -71,6 +73,7 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(0, _orecchio)
 	_software = _software or OS.has_feature("simulator") or bool(_piano.get("emulatore", false))
 	_telefono = OS.has_feature("mobile")
+	RenderingServer.frame_pre_draw.connect(_script_finiti)
 	print("COLLAUDO AVVIO %s, %s, %s, finestra %s" % [OS.get_name(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), get_window().size])
 	if _software and _telefono:
 		# simulatori ed emulatori disegnano piano: qui si guarda che tutto funzioni, non la nitidezza
@@ -239,6 +242,14 @@ func _azione(a: Dictionary) -> void:
 		await get_tree().process_frame
 
 
+## Il tempo degli script va dall'inizio del fotogramma a quando il motore comincia a disegnare.
+## (Performance.TIME_PROCESS non serve: è il fotogramma peggiore dell'ultimo secondo, disegno e attesa dello schermo compresi.)
+func _script_finiti() -> void:
+	if _inizio_script > 0:
+		_tempi_script.append((Time.get_ticks_usec() - _inizio_script) / 1000.0)
+	_inizio_script = 0
+
+
 func _misura() -> Dictionary:
 	var vista: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vista, true)
@@ -248,11 +259,11 @@ func _misura() -> Dictionary:
 	var giri: PackedFloat64Array = []
 	var cpu: PackedFloat64Array = []
 	var gpu: PackedFloat64Array = []
-	var copione: PackedFloat64Array = []
 	var fisica: PackedFloat64Array = []
 	var chiamate: int = 0
 	var triangoli: int = 0
 	var oggetti: int = 0
+	_tempi_script.clear()
 	var inizio: int = Time.get_ticks_usec()
 	var prima: int = inizio
 	while (giri.size() < FOTOGRAMMI_SOFTWARE) if _software else (Time.get_ticks_usec() - inizio < int(_secondi * 1e6)):
@@ -260,13 +271,14 @@ func _misura() -> Dictionary:
 		var ora: int = Time.get_ticks_usec()
 		giri.append((ora - prima) / 1000.0)
 		prima = ora
+		_inizio_script = ora
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vista) + RenderingServer.get_frame_setup_time_cpu())
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
-		copione.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 		fisica.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 		chiamate = maxi(chiamate, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		triangoli = maxi(triangoli, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 		oggetti = maxi(oggetti, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
+	_inizio_script = 0
 	var gpu_nota: bool = _quantile(gpu, 0.5) > 0.0
 	var medio: float = _quantile(giri, 0.5)
 	var lunghi: int = 0
@@ -278,7 +290,7 @@ func _misura() -> Dictionary:
 		"ms": {"mediano": medio, "p95": _quantile(giri, 0.95), "p99": _quantile(giri, 0.99), "peggiore": _quantile(giri, 1.0)},
 		"cpu_ms": {"mediano": _quantile(cpu, 0.5), "p95": _quantile(cpu, 0.95)},
 		"gpu_ms": {"mediano": _quantile(gpu, 0.5), "p95": _quantile(gpu, 0.95)} if gpu_nota else null,
-		"script_ms": _quantile(copione, 0.5), "fisica_ms": _quantile(fisica, 0.5),
+		"script_ms": _quantile(_tempi_script, 0.5) if not _tempi_script.is_empty() else null, "fisica_ms": _quantile(fisica, 0.5),
 		"chiamate": chiamate, "triangoli": triangoli, "oggetti": oggetti,
 		"nodi": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"nodi_orfani": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) if debug else null,
