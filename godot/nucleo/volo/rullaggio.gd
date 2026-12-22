@@ -1,0 +1,303 @@
+class_name Rullaggio
+extends ModelloVolo
+## Un aereo con le ruote su un ponte di volo o su una pista: sta fermo trasportato dalla nave, corre, frena, prende il cavo, si stacca.
+## È passoRulla di src/sim/volo.js con i numeri di src/sim/pista.js, dove quelli valgono per tutti gli aerei; velocità di stacco e spinta
+## vengono invece dalla scheda del tipo (peso, stallo, motore). Lo stato è a 64 bit e in coordinate del ponte: così chi è fermo non
+## scivola mai, qualunque cosa faccia la nave.
+## Quando le ruote si staccano, `volo` torna a guidare; se l'aereo è ancora troppo lento resta qui, appeso in aria, e scende: o prende
+## velocità prima del mare o ci finisce dentro.
+
+const ATTRITO: float = 1.6             ## m/s²: le gomme (da qui a TIENI_GIU: PISTA di pista.js, stessi nomi)
+const RESISTENZA: float = 0.035        ## m/s² per ogni m/s
+const FRENO_AUTO: float = 1.6          ## senza motore né freno il pilota rallenta da solo
+const FRENO: float = 9.0
+const MOLLA: float = 150.0
+const SMORZA: float = 3.4
+const SMORZA_VEL: float = 0.4
+const CORSA_GAMBA: float = 0.32
+const PORTA_MAX: float = 1.6
+const TIENI_GIU: float = 0.6
+const ASSETTO_RAPIDO: float = 2.6
+const STICK_ASSETTO: float = 0.12
+const QUOTA_VOLO: float = 2.4          ## m sopra le ruote a riposo: oltre si vola
+const VEL_MAX: float = 70.0
+const VEL_FUORI: float = 20.0          ## m/s: oltre, chi esce di pista o prende un ostacolo è perduto (velSchianto)
+const OLTRE_PISTA: Vector2 = Vector2(14.0, 25.0)   ## m d'erba oltre il lato e oltre i capi in cui si può ancora rullare
+const GANCIO: float = 5.0              ## m dietro le ruote principali
+const BOLTER_DOPO: float = 6.0         ## m oltre l'ultimo cavo: mancato
+const FERMA_IN: float = 60.0           ## m: il gioco web dice 55, 60, 66 e 72 secondo il cavo; qui uno per tutti
+const PRESA_MIN: float = 8.0           ## m/s
+const GANCIO_ALTO: float = 0.5         ## m: chi rimbalza più in alto passa sopra i cavi [scelta di gioco]
+
+## m/s² di spinta per ogni kW per chilo: il gioco web dà 6,5 a tutti gli aerei, tarato sul P-51D (1215 kW, 4427 kg). Chi è più pesante o
+## ha meno motore accelera meno, in proporzione
+const SPINTA: float = 6.5 / (1215.0 / 4427.0)
+## a quante volte lo stallo le ali reggono il peso nell'assetto di decollo. Il gioco web ha 42 m/s per tutti: qui vengono 40-42
+const STACCO: float = 1.15
+const PORTANZA_MAX: float = STACCO * STACCO   ## oltre c'è lo stallo
+const RESISTENZA_IN_ARIA: float = 1.2  ## m/s² in più per un aereo lento, a muso alto e carrello fuori [DA VERIFICARE]
+
+## per aereo: quanto stanno sotto le ruote (m, aerei-dati.js) e l'assetto in rad da fermo, in corsa a coda alta e al decollo (ASSETTO di
+## pista.js). L'F4F non è nel gioco web: ha i numeri dell'F6F, che ne fa le veci anche in scena [DA VERIFICARE]
+const TERRA: Dictionary[StringName, Array] = {
+	&"sbd": [2.28, 0.191, 0.0, 0.12], &"tbf": [2.26, 0.045, 0.0, 0.1], &"f6f": [2.53, 0.176, 0.0, 0.11], &"f4f": [2.53, 0.176, 0.0, 0.11],
+	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [2.06, 0.188, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [2.43, 0.186, 0.0, 0.12],
+}
+const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
+const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21"]   ## aerei di terra
+
+var ponte: Ponte = null
+var volo: ModelloVolo = null           ## chi lo fa volare quando si stacca
+var x: float = 0.0
+var z: float = 0.0
+var muso: float = 0.0                  ## rad rispetto alla prua (alla rotta, quando è in aria), + = a destra
+var v: float = 0.0                     ## m/s rispetto al ponte
+var sopra: float = 0.0                 ## m delle ruote sul ponte, + = staccate, - = gambe compresse
+var sale: float = 0.0                  ## m/s
+var assetto: float = 0.0               ## rad, muso su
+var cavo: int = 0                      ## quello che lo tiene, dal primo da poppa; 0 = nessuno
+var atterra: bool = false              ## è sceso dal cielo: il gancio cerca un cavo. Chi parte ha i cavi abbassati
+var successo: StringName = &""         ## che cosa è successo in questo passo: cavo, mancato, vola, urto, fuori. Lo legge Portaerei
+
+var in_aria: bool = false              ## oltre il bordo, ma ancora troppo lento per volare
+var px: float = 0.0
+var py: float = 0.0
+var pz: float = 0.0
+var ax: float = 0.0                    ## velocità rispetto all'aria, sul piano
+var az: float = 0.0
+
+var _vento: Vector3 = Vector3.ZERO
+var _frena: float = 0.0                ## m/s² del cavo
+var _ruote: float = 0.0
+var _riposo: float = 0.0
+var _corsa: float = 0.0
+var _stacca: float = 0.0
+var _porta_a: float = 42.0             ## m/s a cui le ali reggono il peso
+var _vola_da: float = 38.0             ## m/s: da qui guida di nuovo il modello di volo
+var _motore: float = 6.5               ## m/s² a tutta manetta
+
+
+static func ruote(tipo: StringName) -> float:
+	return TERRA.get(tipo, TERRA_ALTRI)[0]
+
+
+## a quanto va rispetto a ciò che ha sotto le ruote: su un ponte è fermo anche se la nave corre
+static func velocita_a_terra(a: Aereo) -> float:
+	var r: Rullaggio = a.modello as Rullaggio
+	return r.v if r != null else a.vel.length()
+
+
+## mette un aereo su un ponte: `volo_dopo` lo riprenderà quando si stacca
+static func su(a: Aereo, p: Ponte, volo_dopo: ModelloVolo, px0: float, pz0: float, muso0: float = 0.0) -> Rullaggio:
+	var r: Rullaggio = Rullaggio.new()
+	r.ponte = p
+	r.volo = volo_dopo
+	r.x = px0
+	r.z = pz0
+	r.muso = muso0
+	var t: Array = TERRA.get(a.tipo, TERRA_ALTRI)
+	r._ruote = t[0]
+	r._riposo = t[1]
+	r._corsa = t[2]
+	r._stacca = t[3]
+	var s: SchedeVolo.Scheda = SchedeVolo.scheda(a.tipo)
+	r._porta_a = STACCO * s.stallo_v * sqrt(s.massa / s.massa_stallo)    # la massa è quella a pieno carico
+	r._vola_da = 1.02 * r._porta_a / STACCO                       # appena sopra lo stallo
+	if volo_dopo is VoloLontano:
+		r._vola_da = maxf(r._vola_da, VoloLontano.scheda(a.tipo)[5])   # più piano quel modello non sa andare
+	r._motore = SPINTA * s.potenza_emergenza / 1000.0 / s.massa
+	r.assetto = r._riposo
+	r.sopra = -Numeri.G / MOLLA            # sotto il peso le gambe sono già scese
+	a.modello = r
+	r._scrivi(a, r.v)
+	return r
+
+
+func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
+	successo = &""
+	_vento = mondo.vento
+	var c: ComandiVolo = a.comandi
+	# nell'arcade la manetta è il turbo, come nel gioco web; col volo fisico c'è la leva
+	var gas: float = (1.0 if c.emergenza else (c.manetta if volo is VoloFisico and not c.freno else 0.0)) * a.menomazioni.spinta
+	var destra: float = clampf(c.rollio + c.imbardata, -1.0, 1.0)
+	if in_aria:
+		_appeso(a, gas, destra, c.beccheggio, dt)
+	else:
+		_corre(a, gas, destra, c.beccheggio, c.freno and gas <= 0.0, dt)
+
+
+func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt: float) -> void:
+	var posate: bool = sopra <= 0.02
+	if v > 0.3:                             # da fermo non gira su sé stesso
+		muso += destra * 0.8 * clampf(v / 10.0, 0.3, 1.0) / (1.0 + v / 40.0) * (1.0 if posate else 0.4) * dt
+	var rotta: float = ponte.rotta + muso
+	var fx: float = Numeri.sen(rotta)
+	var fz: float = -Numeri.coseno(rotta)
+	# le ali sentono la corsa, la nave e il vento insieme
+	var porta_via: Vector3 = ponte.velocita(x, z)
+	var aria: float = maxf(0.0, v + (porta_via.x - _vento.x) * fx + (porta_via.z - _vento.z) * fz)
+
+	var porta: float = _portanza(aria, gas, su_giu, dt)
+	var su_acc: float = Numeri.G * (porta - 1.0)
+	if sopra < 0.0:
+		su_acc -= MOLLA * sopra + (SMORZA + SMORZA_VEL * absf(sale)) * sale
+	sale += su_acc * dt
+	sopra += sale * dt
+	if sopra < -CORSA_GAMBA:
+		sopra = -CORSA_GAMBA
+		sale = maxf(sale, 0.0)
+
+	# gomme e freni contano quanto peso portano le ruote
+	var peso: float = maxf(0.0, 1.0 - porta) if posate else 0.0
+	var acc: float = -RESISTENZA * v - (ATTRITO * peso if v > 0.0 else 0.0) + _motore * gas
+	if frena:
+		acc -= FRENO * peso
+	elif gas <= 0.0 and v > 2.0 and v < 0.86 * _porta_a:
+		acc -= FRENO_AUTO * peso
+	if cavo > 0:
+		acc = -_frena                       # il cavo decide tutto, anche col motore al massimo
+	v = clampf(v + acc * dt, 0.0, VEL_MAX)
+	if cavo > 0 and v < 1.0:
+		v = 0.0
+		cavo = 0
+	var x0: float = x
+	var z0: float = z
+	x += Numeri.sen(muso) * v * dt
+	z -= Numeri.coseno(muso) * v * dt
+	if atterra:
+		_cerca_cavo(a, z0 + GANCIO, z + GANCIO)
+	if ponte.isola.has_point(Vector2(x, z)):
+		urta(x0, z0)
+	elif ponte.nave == null and not ponte.sopra(x, z, OLTRE_PISTA.y, OLTRE_PISTA.x):
+		urta(x0, z0)
+	elif sopra > QUOTA_VOLO or (ponte.nave != null and not ponte.sopra(x, z)):
+		_lascia_il_ponte(fx, fz)
+	_scrivi(a, aria)
+	a.giri = 0.25 + 0.75 * gas
+
+
+## contro l'isola, un altro aereo o fuori pista: piano ci si ferma lì, di corsa è finita
+func urta(x0: float, z0: float) -> void:
+	if v >= VEL_FUORI:
+		successo = &"urto"
+	x = x0
+	z = z0
+	v = 0.0
+
+
+## quanta parte del peso reggono le ali, e intanto l'assetto segue ciò che il pilota vuole
+func _portanza(aria: float, gas: float, su_giu: float, dt: float) -> float:
+	var q: float = aria / _porta_a
+	var k: float = clampf((q - 0.52) / 0.29, 0.0, 1.0)        # la coda si alza fra 22 e 34 m/s su 42
+	var coda: float = k * k * (3.0 - 2.0 * k) * clampf(v / 10.0, 0.0, 1.0)   # da fermo, anche col vento forte, sta sul ruotino
+	var vuole: float = lerpf(_riposo, _corsa, coda)
+	var niente: float = minf(_corsa, _riposo) - 0.1           # l'assetto in cui le ali non portano
+	if in_aria or (gas > 0.0 and (q >= 1.19 or (su_giu > 0.2 and q >= 0.9))):
+		vuole = _stacca + (0.03 * maxf(0.0, su_giu) if not in_aria else STICK_ASSETTO * su_giu)
+	elif gas > 0.0 or q < 0.81:
+		vuole += su_giu * STICK_ASSETTO * coda
+	if gas <= 0.0 and not in_aria and q * q > TIENI_GIU:
+		vuole = minf(vuole, niente + TIENI_GIU / (q * q) * (_stacca - niente))   # dopo il tocco si resta giù
+	var minimo: float = minf(_corsa, _stacca) - 0.03
+	var massimo: float = maxf(_riposo, _stacca + 0.03)
+	if not in_aria:
+		vuole = clampf(vuole, minimo, massimo)
+	assetto += (vuole - assetto) * minf(1.0, ASSETTO_RAPIDO * (3.0 if vuole < assetto and gas <= 0.0 else 1.0) * dt)
+	return minf(PORTA_MAX, q * q * clampf((assetto - niente) / (_stacca - niente), 0.0, PORTANZA_MAX))
+
+
+## il gancio passa da z0 a z1 (verso prua): il primo cavo che scavalca lo ferma in FERMA_IN metri
+func _cerca_cavo(a: Aereo, z0: float, z1: float) -> void:
+	if ponte.cavi.is_empty():
+		atterra = false
+		return
+	var prende: bool = ponte.aperto() and v >= PRESA_MIN and sopra <= GANCIO_ALTO and a.carrello >= 1.0 and not a.tipo in SENZA_GANCIO
+	for i: int in ponte.cavi.size():
+		if prende and z0 > ponte.cavi[i] and z1 <= ponte.cavi[i]:
+			cavo = i + 1
+			_frena = v * v / (2.0 * FERMA_IN)
+			atterra = false
+			successo = &"cavo"
+			return
+	if z1 < ponte.cavi[ponte.cavi.size() - 1] - BOLTER_DOPO:
+		atterra = false
+		successo = &"mancato"
+
+
+# ---- oltre il bordo ----
+
+## da qui la nave non lo porta più: si tiene la velocità che aveva nell'aria
+func _lascia_il_ponte(fx: float, fz: float) -> void:
+	var p: Vector3 = ponte.punto(x, z, sopra + _ruote)
+	var via: Vector3 = ponte.velocita(x, z)
+	px = p.x
+	py = p.y
+	pz = p.z
+	ax = fx * v + via.x - _vento.x
+	az = fz * v + via.z - _vento.z
+	sale += via.y
+	muso += ponte.rotta
+	cavo = 0
+	atterra = false
+	in_aria = true
+
+
+func _appeso(a: Aereo, gas: float, destra: float, su_giu: float, dt: float) -> void:
+	muso += destra * 0.3 * dt
+	var fx: float = Numeri.sen(muso)
+	var fz: float = -Numeri.coseno(muso)
+	var aria: float = maxf(0.0, ax * fx + az * fz)
+	var porta: float = _portanza(aria, gas, su_giu, dt)
+	sale += (Numeri.G * (porta - 1.0) - 0.05 * sale) * dt
+	var acc: float = _motore * gas - RESISTENZA * aria - RESISTENZA_IN_ARIA * porta
+	ax += fx * acc * dt
+	az += fz * acc * dt
+	px += (ax + _vento.x) * dt
+	pz += (az + _vento.z) * dt
+	py += sale * dt
+	if aria >= _vola_da:
+		successo = &"vola"
+	_scrivi(a, aria)
+	a.giri = 0.25 + 0.75 * gas
+
+
+## le ruote sono staccate e l'aria regge: torna a guidare il modello di volo, con la traiettoria e il muso di adesso
+func riprende_il_volo(a: Aereo) -> void:
+	a.modello = volo
+	a.a_terra = false
+	a.assetto_volo = Quaternion(0.0, 0.0, 0.0, 0.0)
+	var arcade: VoloArcade = volo as VoloArcade
+	if arcade == null:
+		return
+	arcade.inizia(a)
+	# inizia() fa andare l'aereo dove guarda il muso: qui il muso è alto e l'aereo va ancora quasi dritto
+	var va: float = sqrt(ax * ax + sale * sale + az * az)
+	arcade.vel = va
+	arcade.dx = ax / va
+	arcade.dy = sale / va
+	arcade.dz = az / va
+
+
+func _scrivi(a: Aereo, aria: float) -> void:
+	a.a_terra = not in_aria
+	if in_aria:
+		a.vel = Vector3(ax + _vento.x, sale, az + _vento.z)
+		a.pos = Vector3(px, py, pz)
+		a.assetto = (Ponte.verso(muso) * _alza()).normalized()
+	else:
+		var rotta: float = ponte.rotta + muso
+		a.vel = ponte.velocita(x, z) + Vector3(Numeri.sen(rotta) * v, sale, -Numeri.coseno(rotta) * v)
+		a.pos = ponte.punto(x, z, sopra + _ruote)
+		a.assetto = (ponte.assetto() * Ponte.verso(muso) * _alza()).normalized()
+	a.assetto_volo = a.assetto
+	a.tas = aria
+	a.omega = Vector3.ZERO
+	a.carico = 1.0
+	a.alfa = 0.0
+	a.beta = 0.0
+	a.stallo = 0.0
+	a.bancata = Numeri.arcotan2(-(a.assetto * Vector3.RIGHT).y, (a.assetto * Vector3.UP).y)
+
+
+func _alza() -> Quaternion:
+	return Quaternion(Numeri.sen(assetto * 0.5), 0.0, 0.0, Numeri.coseno(assetto * 0.5))

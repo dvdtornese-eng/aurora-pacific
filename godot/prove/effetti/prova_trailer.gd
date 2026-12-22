@@ -139,3 +139,14 @@ func prova_c_e_sempre_qualcuno_nel_quadro() -> void:
 				verifica(c.origin.y > 2.0, "«%s»: la camera è a %.1f m dal mare" % [r.nome, c.origin.y])
 				t += PASSO
 			verifica(visto / tutto > 0.7, "«%s»%s: aerei nel quadro solo per il %.0f%% del tempo" % [r.nome, " in piedi" if in_piedi else "", visto / tutto * 100.0])
+
+
+## la formazione d'apertura si vede tutta, dal primo all'ultimo fotogramma: in piedi il capo restava con l'ala tagliata e il quarto fuori
+func prova_la_formazione_si_vede_tutta() -> void:
+	for in_piedi: bool in [false, true]:
+		var r: RipresaFilm = RipresaFilm.new(_film, 1, in_piedi)
+		verifica(r.attori.size() >= 4, "la formazione ha %d aerei" % r.attori.size())
+		for a: RipresaFilm.Attore in r.attori.values():
+			for i: int in 23:
+				var q: Vector3 = r.nel_quadro(a.pos(r.durata * i / 22.0), r.durata * i / 22.0, IN_PIEDI if in_piedi else LARGO)
+				verifica(q.z > 0.5 and absf(q.x) < 0.9 and absf(q.y) < 0.9, "%s: l'aereo %d esce dal quadro, %.2f %.2f" % ["in piedi" if in_piedi else "largo", a.id, q.x, q.y])

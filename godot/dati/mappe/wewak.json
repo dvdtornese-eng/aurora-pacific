@@ -1,0 +1,263 @@
+{
+ "id": "wewak",
+ "nome": "Costa di Wewak: Boram, Wewak, Dagua e But, agosto 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -40960.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 1500.0,
+ "file": "wewak.bin",
+ "origine": {
+  "lat": -3.52,
+  "lon": 143.45
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "boram",
+   "tipo": "corallo",
+   "centro": [
+    24333.0,
+    7058.0
+   ],
+   "direzione": [
+    0.97072,
+    0.24023
+   ],
+   "lunghezza": 1402.0,
+   "larghezza": 80.0,
+   "quota": 5.0
+  },
+  {
+   "nome": "wewak",
+   "tipo": "corallo",
+   "centro": [
+    21000.0,
+    5980.0
+   ],
+   "direzione": [
+    0.90631,
+    0.42262
+   ],
+   "lunghezza": 1219.0,
+   "larghezza": 90.0,
+   "quota": 5.0
+  },
+  {
+   "nome": "dagua",
+   "tipo": "erba",
+   "centro": [
+    -15895.0,
+    -13085.0
+   ],
+   "direzione": [
+    0.98481,
+    0.17365
+   ],
+   "lunghezza": 2042.0,
+   "larghezza": 80.0,
+   "quota": 6.0,
+   "usura": 0.8
+  },
+  {
+   "nome": "but",
+   "tipo": "erba",
+   "centro": [
+    -23000.0,
+    -13780.0
+   ],
+   "direzione": [
+    0.99452,
+    0.10453
+   ],
+   "lunghezza": 1200.0,
+   "larghezza": 80.0,
+   "quota": 6.0,
+   "usura": 0.8
+  }
+ ],
+ "punti": {
+  "boram": [
+   24333.0,
+   5.0,
+   7058.0
+  ],
+  "wewak": [
+   21000.0,
+   5.0,
+   5980.0
+  ],
+  "dagua": [
+   -15895.0,
+   6.0,
+   -13085.0
+  ],
+  "but": [
+   -23000.0,
+   6.0,
+   -13780.0
+  ],
+  "punta_wewak": [
+   19800.0,
+   45.9,
+   3300.0
+  ],
+  "punta_missione": [
+   23430.0,
+   3.3,
+   5500.0
+  ],
+  "moem": [
+   27200.0,
+   11.9,
+   4700.0
+  ],
+  "kairiru": [
+   13000.0,
+   484.6,
+   -19800.0
+  ],
+  "muschu": [
+   14500.0,
+   80.3,
+   -12500.0
+  ],
+  "monti": [
+   -5000.0,
+   306.9,
+   0.0
+  ],
+  "dietro_boram": [
+   22000.0,
+   377.4,
+   17000.0
+  ],
+  "rada_wewak": [
+   22500.0,
+   0.0,
+   3500.0
+  ],
+  "mare_boram": [
+   31000.0,
+   0.0,
+   2000.0
+  ],
+  "mare_dagua": [
+   -16000.0,
+   0.0,
+   -20000.0
+  ],
+  "mare_nord": [
+   0.0,
+   0.0,
+   -25000.0
+  ],
+  "uscita_est": [
+   30000.0,
+   0.0,
+   -8000.0
+  ]
+ },
+ "strade": {
+  "costa": [
+   [
+    -26000,
+    -14700
+   ],
+   [
+    -23700,
+    -13500
+   ],
+   [
+    -22000,
+    -13500
+   ],
+   [
+    -17500,
+    -12900
+   ],
+   [
+    -14500,
+    -12500
+   ],
+   [
+    -12300,
+    -11500
+   ],
+   [
+    -4300,
+    -11400
+   ],
+   [
+    -700,
+    -10100
+   ],
+   [
+    2000,
+    -8400
+   ],
+   [
+    5500,
+    -8500
+   ],
+   [
+    7300,
+    -7600
+   ],
+   [
+    9300,
+    -5200
+   ],
+   [
+    11700,
+    -3800
+   ],
+   [
+    13200,
+    -1000
+   ],
+   [
+    15000,
+    700
+   ],
+   [
+    17400,
+    4200
+   ],
+   [
+    19500,
+    5700
+   ],
+   [
+    21000,
+    6300
+   ],
+   [
+    23000,
+    6850
+   ],
+   [
+    25500,
+    7600
+   ],
+   [
+    28000,
+    8200
+   ]
+  ]
+ },
+ "da_verificare": [
+  "lunghezza di Dagua il 17 agosto 1943 (qui quella di settembre)",
+  "posto esatto di But e di Wewak e verso di tutte le piste (qui parallele alla costa)",
+  "strade, villaggi, piantagioni e prati disegnati a mano"
+ ]
+}

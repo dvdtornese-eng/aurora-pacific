@@ -211,6 +211,19 @@ func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	uguale(e.nastri.vive(), 1, "quando prende fuoco la scia di prima si chiude dopo un attimo")
 
 
+## il primo disegno del fumo è una palla tonda, e un fumo chiaro a luce radente diventa cartone arancio: chi scoppia in aria comincia a
+## fumo già sfrangiato e finisce in fuliggine
+func prova_gli_scoppi_in_aria_finiscono_in_fuliggine() -> void:
+	for nome: StringName in [&"aereo", &"flak"]:
+		for strato: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			if not strato["disegno"] is String:
+				continue
+			var tinta: Color = strato["tinta"]
+			verifica(tinta.v < 0.30, "%s: fumo troppo chiaro, %.2f" % [nome, tinta.v])
+			if strato["disegno"] == "b":
+				verifica(float(strato.get("primo", 0.0)) >= 0.25, "%s: il fumo comincia da una palla tonda" % nome)
+
+
 func prova_schiuma_e_terra_bruciata_restano_e_finiscono() -> void:
 	var fx: Effetti = _effetti()
 	fx.lancia(&"bomba_mare", Vector3(POSTO.x, 0.0, POSTO.z))

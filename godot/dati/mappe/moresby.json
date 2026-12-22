@@ -1,0 +1,394 @@
+{
+ "id": "moresby",
+ "nome": "Port Moresby e le sue piste, aprile 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -40960.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 3600.0,
+ "file": "moresby.bin",
+ "origine": {
+  "lat": -9.44,
+  "lon": 147.2
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "jackson",
+   "tipo": "asfalto",
+   "centro": [
+    2251.0,
+    164.0
+   ],
+   "direzione": [
+    0.52399,
+    0.85173
+   ],
+   "lunghezza": 1143.0,
+   "larghezza": 46.0,
+   "quota": 37.0
+  },
+  {
+   "nome": "jackson_caccia",
+   "tipo": "asfalto",
+   "centro": [
+    2140.3,
+    232.1
+   ],
+   "direzione": [
+    0.52399,
+    0.85173
+   ],
+   "lunghezza": 914.0,
+   "larghezza": 30.0,
+   "quota": 37.0
+  },
+  {
+   "nome": "jackson_emergenza",
+   "tipo": "corallo",
+   "centro": [
+    2029.6,
+    300.2
+   ],
+   "direzione": [
+    0.52399,
+    0.85173
+   ],
+   "lunghezza": 2286.0,
+   "larghezza": 30.0,
+   "quota": 37.0
+  },
+  {
+   "nome": "wards",
+   "tipo": "asfalto",
+   "centro": [
+    -1504.7,
+    -1255.0
+   ],
+   "direzione": [
+    0.5,
+    0.86603
+   ],
+   "lunghezza": 1829.0,
+   "larghezza": 30.0,
+   "quota": 42.0
+  },
+  {
+   "nome": "wards_2",
+   "tipo": "asfalto",
+   "centro": [
+    -1695.3,
+    -1145.0
+   ],
+   "direzione": [
+    0.5,
+    0.86603
+   ],
+   "lunghezza": 1829.0,
+   "larghezza": 30.0,
+   "quota": 42.0
+  },
+  {
+   "nome": "kila",
+   "tipo": "asfalto",
+   "centro": [
+    -720.0,
+    5620.0
+   ],
+   "direzione": [
+    0.95106,
+    0.30902
+   ],
+   "lunghezza": 1524.0,
+   "larghezza": 30.0,
+   "quota": 18.0
+  },
+  {
+   "nome": "schwimmer",
+   "tipo": "asfalto",
+   "centro": [
+    3563.0,
+    -7325.0
+   ],
+   "direzione": [
+    0.96593,
+    0.25882
+   ],
+   "lunghezza": 1615.0,
+   "larghezza": 30.0,
+   "quota": 24.0
+  },
+  {
+   "nome": "berry",
+   "tipo": "corallo",
+   "centro": [
+    4967.0,
+    -5660.0
+   ],
+   "direzione": [
+    0.5,
+    0.86603
+   ],
+   "lunghezza": 1372.0,
+   "larghezza": 46.0,
+   "quota": 34.0
+  },
+  {
+   "nome": "durand",
+   "tipo": "corallo",
+   "centro": [
+    -1800.0,
+    -9300.0
+   ],
+   "direzione": [
+    0.64279,
+    0.76604
+   ],
+   "lunghezza": 1600.0,
+   "larghezza": 30.0,
+   "quota": 17.0
+  }
+ ],
+ "punti": {
+  "jackson": [
+   2251.0,
+   37.0,
+   164.0
+  ],
+  "wards": [
+   -1600.0,
+   42.0,
+   -1200.0
+  ],
+  "kila": [
+   -720.0,
+   18.0,
+   5620.0
+  ],
+  "schwimmer": [
+   3563.0,
+   24.0,
+   -7325.0
+  ],
+  "berry": [
+   4967.0,
+   34.0,
+   -5660.0
+  ],
+  "durand": [
+   -1800.0,
+   17.0,
+   -9300.0
+  ],
+  "citta": [
+   -5400.0,
+   24.4,
+   4150.0
+  ],
+  "rada": [
+   -7700.0,
+   0.0,
+   3300.0
+  ],
+  "fairfax": [
+   -7600.0,
+   0.0,
+   200.0
+  ],
+  "paga": [
+   -6100.0,
+   17.0,
+   4600.0
+  ],
+  "daugo": [
+   -15300.0,
+   8.0,
+   8500.0
+  ],
+  "bootless": [
+   6300.0,
+   0.0,
+   6300.0
+  ],
+  "rouna": [
+   14000.0,
+   130.1,
+   -2500.0
+  ],
+  "sogeri": [
+   22000.0,
+   548.4,
+   -3000.0
+  ],
+  "laloki": [
+   0.0,
+   19.8,
+   -11500.0
+  ],
+  "passo_basilisk": [
+   -6600.0,
+   0.0,
+   10800.0
+  ],
+  "largo": [
+   -8000.0,
+   0.0,
+   20000.0
+  ],
+  "arrivo_nemici": [
+   12000.0,
+   92.7,
+   -24000.0
+  ],
+  "monti_nord": [
+   20000.0,
+   222.0,
+   -30000.0
+  ]
+ },
+ "strade": {
+  "rouna": [
+   [
+    -5300,
+    4200
+   ],
+   [
+    -4200,
+    3500
+   ],
+   [
+    -3100,
+    2400
+   ],
+   [
+    -2400,
+    900
+   ],
+   [
+    -2300,
+    -500
+   ],
+   [
+    -900,
+    -2100
+   ],
+   [
+    900,
+    -2200
+   ],
+   [
+    2600,
+    -3500
+   ],
+   [
+    4300,
+    -4700
+   ],
+   [
+    6200,
+    -5100
+   ],
+   [
+    9000,
+    -3800
+   ],
+   [
+    13000,
+    -2300
+   ],
+   [
+    16500,
+    -2600
+   ],
+   [
+    22000,
+    -3000
+   ]
+  ],
+  "kila": [
+   [
+    -5300,
+    4200
+   ],
+   [
+    -3900,
+    4550
+   ],
+   [
+    -2700,
+    5000
+   ],
+   [
+    -1700,
+    5250
+   ],
+   [
+    -300,
+    5500
+   ],
+   [
+    1500,
+    6200
+   ]
+  ],
+  "jackson": [
+   [
+    900,
+    -2200
+   ],
+   [
+    1500,
+    -1200
+   ],
+   [
+    2700,
+    -400
+   ],
+   [
+    3700,
+    900
+   ]
+  ],
+  "laloki": [
+   [
+    2600,
+    -3500
+   ],
+   [
+    2700,
+    -5600
+   ],
+   [
+    2500,
+    -7000
+   ],
+   [
+    900,
+    -8300
+   ],
+   [
+    -900,
+    -8900
+   ],
+   [
+    -1500,
+    -10200
+   ]
+  ]
+ },
+ "da_verificare": [
+  "verso di Kila, Schwimmer, Berry e Durand e posto esatto di Wards e Durand (qui sulle parti piane più vicine)",
+  "distanza fra le piste parallele di Jackson e Wards",
+  "barriera corallina e passaggio Basilisk disegnati a mano",
+  "strade, villaggi e vegetazione disegnati a mano"
+ ]
+}
