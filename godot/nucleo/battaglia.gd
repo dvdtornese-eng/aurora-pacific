@@ -351,6 +351,7 @@ func carica(a: Aereo, carico: StringName) -> void:
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
 	a.carico_rimasto = _carichi[a.id].size()
 	a.appeso = StringName(_carichi[a.id][0])
+	a.portati.assign(_carichi[a.id])
 	a.ritardate = Ordigno.RITARDATI.has(carico)
 
 

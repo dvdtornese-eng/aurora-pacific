@@ -14,6 +14,7 @@ const CARICHI: Dictionary[StringName, Array] = {
 	&"bomba_800": [&"bomba_800"], &"bomba_250": [&"bomba_250"], &"bomba_1000": [&"bomba_1000"],
 	&"bombe_250_250": [&"bomba_250", &"bomba_250"], &"bombe_500_x4": [&"bomba_500", &"bomba_500", &"bomba_500", &"bomba_500"],
 	&"bombe_500_100_100": [&"bomba_500", &"bomba_100", &"bomba_100"], &"bombe_100_100": [&"bomba_100", &"bomba_100"],
+	&"bomba_500": [&"bomba_500"], &"bombe_500_500": [&"bomba_500", &"bomba_500"], &"bombe_60_60": [&"bomba_60", &"bomba_60"],
 	&"bombe_500_rit_x4": [&"bomba_500", &"bomba_500", &"bomba_500", &"bomba_500"],
 	&"bombe_60_x4": [&"bomba_60", &"bomba_60", &"bomba_60", &"bomba_60"],
 	&"siluro_mk13": [&"siluro_mk13"], &"siluro_91": [&"siluro_91"],

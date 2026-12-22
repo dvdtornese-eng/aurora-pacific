@@ -19,8 +19,11 @@ var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 ape
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
-var _appeso: Node3D                       ## la bomba o il siluro sotto la pancia, finché c'è
+var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
+var _quanti_appesi: int = 0
 var _quale_appeso: StringName = &""
+var _carico: Array[StringName] = []       ## quello di quando si sono appesi: ricaricando può cambiare
+var _andati: int = 0                      ## in questo passo
 var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
@@ -60,21 +63,37 @@ func passo_fatto() -> void:
 	super()
 	_volo_a = _volo_b
 	_volo_b = (mezzo as Aereo).assetto_volo
-	if (mezzo as Aereo).appeso != _quale_appeso:
+	if (mezzo as Aereo).carico_rimasto != _quanti_appesi or (mezzo as Aereo).appeso != _quale_appeso:
 		_appendi()
 
 
-## sotto la pancia c'è il prossimo a staccarsi; da qui in giù lo segue VistaOrdigno
+## dov'era appeso il prossimo pezzo che se ne va, rispetto all'aereo: chi ne segue la caduta parte da lì. INF se non si vedeva
+func lascia() -> Vector3:
+	_andati += 1
+	return _appesi[_andati - 1].position if _andati <= _appesi.size() else Vector3.INF
+
+
+## quello che si stacca lo segue VistaOrdigno
 func _appendi() -> void:
-	if _appeso != null:
-		_appeso.queue_free()
-		_appeso = null
-	_quale_appeso = (mezzo as Aereo).appeso
-	if _quale_appeso == &"" or scheda == null or not scheda.punti.has(&"carichi"):
+	var a: Aereo = mezzo as Aereo
+	var via: int = _quanti_appesi - a.carico_rimasto
+	_quanti_appesi = a.carico_rimasto
+	_quale_appeso = a.appeso
+	_andati = 0
+	# ognuno ha il suo posto: se ne vanno i primi, gli altri non si toccano
+	if via > 0 and _appesi.size() == a.carico_rimasto + via and _carico == a.portati:
+		for i: int in via:
+			(_appesi.pop_front() as Node3D).queue_free()
 		return
-	_appeso = VistaOrdigno.sotto(scheda, _quale_appeso, profilo)
-	if _appeso != null:
-		add_child(_appeso)
+	for n: Node3D in _appesi:
+		n.queue_free()
+	_appesi.clear()
+	_carico.assign(a.portati)
+	if scheda == null or a.carico_rimasto > a.portati.size():
+		return
+	_appesi = VistaOrdigno.sotto(scheda, a.portati, a.carico_rimasto, profilo)
+	for n: Node3D in _appesi:
+		add_child(n)
 
 
 func disegna(f: float, delta: float) -> void:
