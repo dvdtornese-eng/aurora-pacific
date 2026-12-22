@@ -1,0 +1,149 @@
+{
+ "id": "a5m",
+ "categoria": "aereo",
+ "nome": "Mitsubishi A5M4 «Claude» (controfigura: Nakajima Ki-27)",
+ "versione": 1,
+ "misure": [
+  11.0,
+  3.16,
+  7.56
+ ],
+ "scatola": [
+  [
+   -5.5,
+   -1.861,
+   -1.931
+  ],
+  [
+   5.5,
+   1.3,
+   5.628
+  ]
+ ],
+ "scena": "res://mezzi/aerei/a5m/a5m.tscn",
+ "dal": "1941-12-07",
+ "al": "1942-12-31",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "uso": "Caccia della marina giapponese a carrello fisso: isole Marshall (op1-m3), Giappone (op2-m1), portaerei Shoho nel Mar dei Coralli (op2-m3, op2-g1).",
+ "lontano_da": 300,
+ "elica_raggio": 1.46,
+ "elica_pale": 2,
+ "carrello": "fisso, con le ruote carenate",
+ "controfigura": "Nakajima Ki-27",
+ "punti": {
+  "occhi": [
+   [
+    0,
+    0.6,
+    0.74
+   ]
+  ],
+  "bocche": [
+   [
+    0.14,
+    0.575,
+    -1.42
+   ],
+   [
+    -0.14,
+    0.575,
+    -1.42
+   ]
+  ],
+  "scarichi": [
+   [
+    0.36,
+    -0.6,
+    -0.6
+   ],
+   [
+    -0.36,
+    -0.6,
+    -0.6
+   ]
+  ],
+  "luci": [
+   [
+    5.4,
+    0.13,
+    -0.3
+   ],
+   [
+    -5.4,
+    0.13,
+    -0.3
+   ],
+   [
+    0,
+    0.05,
+    5.62
+   ]
+  ],
+  "serbatoi": [
+   [
+    1.1,
+    -0.5,
+    0.2
+   ],
+   [
+    -1.1,
+    -0.5,
+    0.2
+   ]
+  ],
+  "dorso": [
+   [
+    0.2,
+    0.45,
+    2.0
+   ]
+  ],
+  "ala": [
+   [
+    2.8,
+    -0.2,
+    0.2
+   ]
+  ],
+  "muso": [
+   [
+    0.3,
+    0.4,
+    -0.9
+   ]
+  ],
+  "coda": [
+   [
+    0.05,
+    0.7,
+    4.5
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    -0.01,
+    -1.67
+   ]
+  ]
+ },
+ "da_rifare": [
+  "È una controfigura: un Ki-27 dell'esercito al posto dell'A5M4, che non si trova con una licenza usabile. L'A5M4 aveva le ali ellittiche e l'elica a tre pale; qui le ali finiscono dritte e le pale sono due.",
+  "Sulla deriva non c'è la sigla: S-1xx per il gruppo Chitose alle Marshall, un'altra sulla Shoho. Alle Marshall la coda era ancora rossa."
+ ],
+ "fonti": {
+  "misure": "Apertura 11,00 m, lunghezza 7,565 m (A5M4); il Ki-27 è 11,31 x 7,53 m",
+  "livrea": "Cofano nero, coda rossa tolta nella primavera del 1942, sigla S-123 del gruppo Chitose nel febbraio 1942: j-aircraft.com/faq/A5M.htm. Tinta del grigio [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "triangoli": {
+  "vicino": 37329,
+  "lontano": 1707
+ },
+ "texture_px": 4096,
+ "elica_verso": 1
+}

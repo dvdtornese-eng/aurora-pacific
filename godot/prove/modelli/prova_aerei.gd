@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "b6n", "d4y", "a5m", "b26"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
 
@@ -304,6 +304,27 @@ func prova_carrello() -> void:
 			continue
 		verifica(giu < pancia - 0.3, "%s: col carrello giù le ruote non superano la pancia" % id)
 		nota("%s: pancia a %.2f m, ruote a %.2f m" % [id, pancia, giu])
+		v.queue_free()
+
+
+## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
+func prova_carrello_chiuso_dentro_la_pianta() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		v.disegna(1.0, 0.03)
+		if not v.scheda.grezza.has("carrello"):
+			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
+			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
+				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
+				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
+				for i: int in range(0, facce.size(), 3):
+					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
+					if pianta.intersect_segment(Vector3(m.x, -10.0, m.z), Vector3(m.x, 10.0, m.z)).is_empty():
+						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
+			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
+			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
 		v.queue_free()
 
 
