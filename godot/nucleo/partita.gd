@@ -5,7 +5,7 @@ extends RefCounted
 ## Regole: passo fisso, stesso seme e stessi comandi = stessa partita su ogni dispositivo (replay e classifiche).
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
-const VERSIONE_REGOLE: int = 25
+const VERSIONE_REGOLE: int = 26
 ## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
 const FORMATI: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 22]
 const DT: float = 1.0 / 60.0
@@ -21,6 +21,7 @@ var giocatore: Aereo = null
 var aerei: Array[Aereo] = []
 var navi: Array[Nave] = []
 var altri: Array[Mezzo] = []       ## siluri, veicoli, installazioni
+var rinnovi: int = 0               ## sale quando un mezzo entra o esce: chi li disegna si riallinea
 var colpi: Balistica = null        ## i proiettili in aria (pos, vel, arma, traccia): chi disegna i traccianti legge da qui
 var ripresa_chiesta: bool = false  ## la missione dice che questo è un buon punto da cui ricominciare: Sessione ne fa il ritratto
 var eventi: Array[Evento] = []     ## solo quelli dell'ultimo passo: Sessione li distribuisce subito dopo

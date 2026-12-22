@@ -28,7 +28,11 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		_opzioni[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	_dati = Campagna.missione(StringName(_opzioni.get("missione", "op3-m1"))).duplicate(true)
+	if _opzioni.has("modo"):                     # --modo=libera [--aereo=f6f]: un volo libero invece di una missione
+		_dati = Modi.missione(StringName(_opzioni["modo"]), {"aereo": _opzioni.get("aereo", "f6f"), "seme": int(_opzioni.get("seme", "7")), "difficolta": "medio"})
+		_dati["difficolta"] = "medio"
+	else:
+		_dati = Campagna.missione(StringName(_opzioni.get("missione", "op3-m1"))).duplicate(true)
 	for g: Dictionary in _dati["gruppi"]:       # un aereo che non ha ancora la sua scheda di volo: vola quello che ne fa le veci
 		if not FileAccess.file_exists("res://dati/aerei/%s.json" % g["tipo"]):
 			g["tipo"] = (_dati.get("ripiego_modelli", {}) as Dictionary).get(g["tipo"], "a6m")
@@ -164,6 +168,8 @@ func _inquadra(volo: ScenaVolo) -> void:
 		verso = volo.viste[_segui].mezzo.vel
 	verso.y = 0.0
 	verso = verso.normalized() if verso.length_squared() > 1.0 else Vector3.FORWARD
+	if volo.viste.has(_segui) and volo.viste[_segui] is VistaVeicolo:
+		dove = volo.viste[_segui].mezzo.pos
 	var lontano: float = float(_opzioni.get("lontano", "60"))
 	var occhio: Vector3 = dove + (verso.cross(Vector3.UP) * 0.8 - verso * 0.55 + Vector3.UP * 0.22) * lontano
 	if volo.viste.has(_segui) and volo.viste[_segui] is VistaNave:       # una nave si guarda di tre quarti, dov'è adesso

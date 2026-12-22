@@ -50,6 +50,11 @@ static func modelli(missione: Dictionary, profilo: ProfiloGrafico = null) -> Pac
 	for x: Dictionary in missione.get("contraerea", []):       # quella a bordo è già nel modello della nave
 		if not x.has("nave"):
 			a_terra.append(StringName(x["arma"]))
+	for v: Dictionary in missione.get("agenti", []):           # carri e jeep sono modelli dello sfondo, già nel pacchetto del volo
+		if TipiAgenti.in_aria(v):
+			_mezzo(t, SchedaMezzo.di(TipiAgenti.di(v)), "", profilo)
+		elif v["cosa"] == "contraerea":
+			a_terra.append(TipiAgenti.di(v))
 	for tipo: StringName in a_terra:
 		var cat: StringName = VistaTerra.cartella(tipo)
 		if cat != &"":
