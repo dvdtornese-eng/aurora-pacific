@@ -270,7 +270,7 @@ func prova_urti() -> void:
 	var eventi: Eventi = Eventi.new()
 	var caso: Caso = Caso.new(5)
 	var a: Aereo = _aereo(1, &"f6f", Aereo.USA, Vector3(0.0, 1000.0, 0.0))
-	var b: Aereo = _aereo(2, &"a6m", Aereo.GIAPPONE, Vector3(8.0, 1000.0, -3.0))
+	var b: Aereo = _aereo(2, &"a6m", Aereo.GIAPPONE, Vector3(8.0, 1000.0, -1.0))          # ali sovrapposte di mezzo metro abbondante: a -3 bastava rimisurare l'ala dell'F6F per mancarsi
 	var c: Aereo = _aereo(3, &"a6m", Aereo.GIAPPONE, Vector3(40.0, 1000.0, 0.0))
 	b.vel = Vector3(-30.0, 0.0, 60.0)
 	var lista: Array[Aereo] = [a, b, c]

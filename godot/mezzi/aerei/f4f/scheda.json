@@ -146,18 +146,17 @@
   ]
  },
  "da_rifare": [
-  "Il carrello si vede solo dentro la fusoliera: per un decollo o un appontaggio va animato (nel file originale c'è).",
+  "Carreggiata del carrello 1,24 m come nel modello dell'autore: l'aereo vero l'aveva di 1,96 m [DA VERIFICARE].",
   "Colore bianco dei codici di fusoliera e misura delle stelle [DA VERIFICARE] con una foto di Midway; numero 22 del VMF-221 [DA VERIFICARE].",
   "A Wake e a Rabaul volava l'F4F-3, con l'ala fissa e quattro mitragliatrici: qui la forma è quella dell'F4F-4."
  ],
- "carrello": "modellato chiuso: vola sempre con le ruote dentro",
  "materiali": [
   "vernice",
   "vetro",
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 53395,
+  "vicino": 57685,
   "lontano": 2597
  },
  "texture_px": 4096,

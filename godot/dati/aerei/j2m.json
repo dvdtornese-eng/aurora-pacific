@@ -3,198 +3,206 @@
  "nome": "Mitsubishi J2M3 Raiden «Jack»",
  "nazione": "Giappone",
  "volo": {
-  "nota": "misure e prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) e valori senza fonte stime di gioco [DA VERIFICARE]",
-  "carrello_s": 10,
+  "nota": "prestazioni da «storico» (tabelle giapponesi, motore a potenza normale); velocità al livello del mare, salita iniziale, stallo e maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con a6m e ki43 [DA VERIFICARE]",
+  "carrello_s": 11,
   "motori": 1,
   "massa_combattimento_kg": 3211,
   "superficie_alare_m2": 20.05,
   "apertura_m": 10.8,
-  "potenza_emergenza_kw": 1300,
+  "potenza_emergenza_kw": 1331,
   "potenza_militare_kw": 1174,
-  "vmax_livello_mare_ms": 140,
+  "vmax_livello_mare_ms": 138.0,
   "vmax_quota_ms": 163.1,
   "quota_vmax_m": 5300,
-  "salita_iniziale_ms": 20.0,
-  "stallo_pulito_ms": 41.3,
-  "cd0": 0.023,
-  "mach_critico": 0.72,
-  "v_duro_ms": 160,
+  "salita_iniziale_ms": 19.5,
+  "stallo_pulito_ms": 41.4,
+  "cd0": 0.022,
+  "mach_critico": 0.7,
+  "v_duro_ms": 135,
   "giratore_rollio": 0.12,
-  "wn_beccheggio": 3.3,
+  "wn_beccheggio": 3.2,
   "wn_imbardata": 2.2,
   "coppia": 0.1,
   "cd_freno": 0.02,
-  "rollio_kmh_gradi": [[200, 58], [300, 78], [450, 74], [600, 42]]
+  "rollio_kmh_gradi": [[200, 55], [300, 82], [400, 84], [500, 60], [600, 34]]
  },
  "armamento": {
   "gruppi": [
-   {"arma": "tipo99_2", "comando": "fuoco", "colpi": 380, "bocche": [[-1.8, -0.9, -1.45], [1.8, -0.9, -1.45]]},
-   {"arma": "tipo99_1", "comando": "cannone", "colpi": 420, "bocche": [[-3.8, -0.8, -1.1], [3.8, -0.8, -1.1]]}
+   {"arma": "tipo99_2", "comando": "fuoco", "colpi": 380, "bocche": [[1.95, -0.32, -0.66], [-1.95, -0.32, -0.66]]},
+   {"arma": "tipo99_1", "comando": "cannone", "colpi": 420, "bocche": [[2.28, -0.27, -0.94], [-2.28, -0.27, -0.94]]}
   ]
  },
  "sagoma": {
   "geometria": {
-   "nota": "stimata dalle misure d'insieme e dai punti del modello (mezzi/aerei/j2m/scheda.json), senza disegni quotati; origine nel baricentro [DA VERIFICARE]",
-   "misure": {"apertura": 10.8, "lunghezza": 9.69, "altezza": 3.81},
-   "motori": [{"x": 0, "y": -0.4, "z": [-2.6, -1.5], "r": 0.66}],
-   "abitacolo": {"y": 0.55, "z": [0.9, 1.7]},
-   "fusoliera": [{"y": [-0.35, -0.2], "z": [-1.0, 2.6], "r": 0.66}, {"y": [-0.15, 0.2], "z": [2.6, 6.05], "r": 0.36}],
-   "ala": {"y": -0.85, "da_x": 0.65, "bordo_radice_z": -0.95, "corda_radice": 2.6, "bordo_punta_z": -0.25, "corda_punta": 1.15, "diedro": 3.0},
-   "serbatoi": [{"x": 0, "y": -0.4, "z": 0.2, "meta": [0.4, 0.3, 0.4]}, {"x": 1.3, "z": 0.25, "meta": [0.45, 0.12, 0.45]}],
-   "quota_coda": {"y": 0.2, "z": 5.0, "semi": 1.9, "corda": 1.1},
-   "deriva": {"y": 0.75, "z": 5.0, "corda": 1.3, "mezza_altezza": 0.6},
-   "munizioni": [{"x": 2.7, "z": 0.2, "meta": [0.5, 0.1, 0.3]}]
+   "nota": "misurata sul modello del gioco (mezzi/aerei/j2m, 22/12), origine nel baricentro al 28% della corda media",
+   "misure": {"apertura": 10.8, "lunghezza": 9.7, "altezza": 3.81},
+   "motori": [{"x": 0, "y": 0.04, "z": [-2.12, -0.8], "r": 0.56}],
+   "abitacolo": {"y": 0.62, "z": [1.2, 2.0]},
+   "fusoliera": [{"y": [0, 0.08], "z": [-0.7, 2.9], "r": 0.8}, {"y": [0.05, 0.1], "z": [2.9, 6.4], "r": 0.42}],
+   "ala": {"y": -0.47, "da_x": 0.75, "bordo_radice_z": -0.7, "corda_radice": 2.5, "bordo_punta_z": -0.25, "corda_punta": 1.1, "diedro": 7.4},
+   "serbatoi": [{"x": 0, "y": 0.2, "z": 0.55, "meta": [0.45, 0.4, 0.4]}, {"x": 1.2, "z": 0.35, "meta": [0.35, 0.13, 0.55]}],
+   "quota_coda": {"y": 0.24, "z": 4.8, "semi": 2.2, "corda": 1.0},
+   "deriva": {"y": 1.05, "z": 5.1, "corda": 1.3, "mezza_altezza": 0.8},
+   "munizioni": [{"x": 2.8, "z": 0.45, "meta": [0.35, 0.1, 0.4]}]
   },
+  "misure": {"apertura": 10.8, "lunghezza": 9.7, "altezza": 3.81},
   "struttura": {
-   "robustezza": 0.9,
+   "robustezza": 0.8,
    "autosigillanti": false,
    "corazza_pilota": 8.0,
-   "parabrezza": 20.0,
+   "parabrezza": 0.0,
    "corazza_motore": 0.0,
    "liquido": false,
    "g_rottura": 10.5,
    "piloti": 1,
-   "estintore": true
+   "estintore": false
   },
   "parti": [
-   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, -0.4, -2.6], "p1": [0.0, -0.4, -1.5], "r": 0.66},
-   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.55, 0.9], "p1": [0.0, 0.55, 1.7], "r": 0.42},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, -0.35, -1.0], "p1": [0.0, -0.2, 2.6], "r": 0.66},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, -0.15, 2.6], "p1": [0.0, 0.2, 6.05], "r": 0.36},
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.04, -2.12], "p1": [0.0, 0.04, -0.8], "r": 0.56},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.62, 1.2], "p1": [0.0, 0.62, 2.0], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -0.7], "p1": [0.0, 0.08, 2.9], "r": 0.8},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.05, 2.9], "p1": [0.0, 0.1, 6.4], "r": 0.42},
    {
     "parte": "ala_radice",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.79, -0.79, 0.344],
-    "meta": [1.14, 0.17, 1.126],
-    "x": [0.999, -0.052, 0.0],
-    "y": [0.052, 0.999, 0.0]
+    "c": [-1.866, -0.325, 0.49],
+    "meta": [1.116, 0.17, 1.082],
+    "x": [0.992, -0.129, 0.0],
+    "y": [0.129, 0.992, 0.0]
    },
    {
     "parte": "ala_esterna",
     "lato": -1,
     "forma": "scatola",
-    "c": [-4.165, -0.666, 0.164],
-    "meta": [1.235, 0.11, 0.596],
-    "x": [0.999, -0.052, 0.0],
-    "y": [0.052, 0.999, 0.0]
+    "c": [-4.191, -0.023, 0.204],
+    "meta": [1.209, 0.11, 0.571],
+    "x": [0.992, -0.129, 0.0],
+    "y": [0.129, 0.992, 0.0]
    },
    {
     "parte": "alettone",
     "lato": -1,
     "forma": "scatola",
-    "c": [-4.165, -0.666, 0.927],
-    "meta": [0.963, 0.07, 0.168],
-    "x": [0.999, -0.052, 0.0],
-    "y": [0.052, 0.999, 0.0]
+    "c": [-4.191, -0.023, 0.936],
+    "meta": [0.943, 0.07, 0.161],
+    "x": [0.992, -0.129, 0.0],
+    "y": [0.129, 0.992, 0.0]
    },
    {
     "parte": "ala_radice",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.79, -0.79, 0.344],
-    "meta": [1.14, 0.17, 1.126],
-    "x": [0.999, 0.052, 0.0],
-    "y": [-0.052, 0.999, 0.0]
+    "c": [1.866, -0.325, 0.49],
+    "meta": [1.116, 0.17, 1.082],
+    "x": [0.992, 0.129, 0.0],
+    "y": [-0.129, 0.992, 0.0]
    },
    {
     "parte": "ala_esterna",
     "lato": 1,
     "forma": "scatola",
-    "c": [4.165, -0.666, 0.164],
-    "meta": [1.235, 0.11, 0.596],
-    "x": [0.999, 0.052, 0.0],
-    "y": [-0.052, 0.999, 0.0]
+    "c": [4.191, -0.023, 0.204],
+    "meta": [1.209, 0.11, 0.571],
+    "x": [0.992, 0.129, 0.0],
+    "y": [-0.129, 0.992, 0.0]
    },
    {
     "parte": "alettone",
     "lato": 1,
     "forma": "scatola",
-    "c": [4.165, -0.666, 0.927],
-    "meta": [0.963, 0.07, 0.168],
-    "x": [0.999, 0.052, 0.0],
-    "y": [-0.052, 0.999, 0.0]
+    "c": [4.191, -0.023, 0.936],
+    "meta": [0.943, 0.07, 0.161],
+    "x": [0.992, 0.129, 0.0],
+    "y": [-0.129, 0.992, 0.0]
    },
-   {"parte": "serbatoio", "lato": 0, "forma": "scatola", "c": [0.0, -0.4, 0.2], "meta": [0.4, 0.3, 0.4]},
+   {"parte": "serbatoio", "lato": 0, "forma": "scatola", "c": [0.0, 0.2, 0.55], "meta": [0.45, 0.4, 0.4]},
    {
     "parte": "serbatoio",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.3, -0.816, 0.25],
-    "meta": [0.45, 0.12, 0.45],
-    "x": [0.999, -0.052, 0.0],
-    "y": [0.052, 0.999, 0.0]
+    "c": [-1.2, -0.412, 0.35],
+    "meta": [0.35, 0.13, 0.55],
+    "x": [0.992, -0.129, 0.0],
+    "y": [0.129, 0.992, 0.0]
    },
    {
     "parte": "serbatoio",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.3, -0.816, 0.25],
-    "meta": [0.45, 0.12, 0.45],
-    "x": [0.999, 0.052, 0.0],
-    "y": [-0.052, 0.999, 0.0]
+    "c": [1.2, -0.412, 0.35],
+    "meta": [0.35, 0.13, 0.55],
+    "x": [0.992, 0.129, 0.0],
+    "y": [-0.129, 0.992, 0.0]
    },
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.05, 0.2, 5.33], "meta": [0.95, 0.08, 0.33]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.05, 0.2, 5.88], "meta": [0.95, 0.06, 0.22]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.05, 0.2, 5.33], "meta": [0.95, 0.08, 0.33]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.05, 0.2, 5.88], "meta": [0.95, 0.06, 0.22]},
-   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 0.75, 5.39], "meta": [0.07, 0.6, 0.39]},
-   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 0.75, 6.04], "meta": [0.06, 0.6, 0.26]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.2, 0.24, 5.1], "meta": [1.1, 0.08, 0.3]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.2, 0.24, 5.6], "meta": [1.1, 0.06, 0.2]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.2, 0.24, 5.1], "meta": [1.1, 0.08, 0.3]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.2, 0.24, 5.6], "meta": [1.1, 0.06, 0.2]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.05, 5.49], "meta": [0.07, 0.8, 0.39]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.05, 6.14], "meta": [0.06, 0.8, 0.26]},
    {
     "parte": "munizioni",
     "lato": -1,
     "forma": "scatola",
-    "c": [-2.7, -0.743, 0.2],
-    "meta": [0.5, 0.1, 0.3],
-    "x": [0.999, -0.052, 0.0],
-    "y": [0.052, 0.999, 0.0]
+    "c": [-2.8, -0.204, 0.45],
+    "meta": [0.35, 0.1, 0.4],
+    "x": [0.992, -0.129, 0.0],
+    "y": [0.129, 0.992, 0.0]
    },
    {
     "parte": "munizioni",
     "lato": 1,
     "forma": "scatola",
-    "c": [2.7, -0.743, 0.2],
-    "meta": [0.5, 0.1, 0.3],
-    "x": [0.999, 0.052, 0.0],
-    "y": [-0.052, 0.999, 0.0]
+    "c": [2.8, -0.204, 0.45],
+    "meta": [0.35, 0.1, 0.4],
+    "x": [0.992, 0.129, 0.0],
+    "y": [-0.129, 0.992, 0.0]
    }
-  ],
-  "misure": {"apertura": 10.8, "lunghezza": 9.69, "altezza": 3.81}
+  ]
  },
  "storico": {
-  "variante": "J2M3 modello 21, motore Kasei 23a",
-  "massa_combattimento_kg": {"v": 3211, "fonte": "WIKI_J2M", "note": "7079 libbre; altre fonti 3435 kg"},
-  "massa_vuoto_kg": {"v": 2839, "fonte": "WIKI_J2M"},
+  "variante": "J2M3 modello 21, motore Kasei 23a. Prima linea dal 1944: difesa delle basi e delle città, di giorno contro i B-29",
+  "massa_combattimento_kg": {
+   "v": 3211,
+   "fonte": "WIKI_J2M",
+   "note": "7079 libbre; il foglio americano dà 7320 libbre (TAIC105A), un'altra scheda 3435 kg al decollo (VALKA_J2M)"
+  },
+  "massa_vuoto_kg": {"v": 2839, "fonte": "WIKI_J2M", "note": "un'altra scheda dà 2574 kg (VALKA_J2M)"},
   "superficie_alare_m2": {"v": 20.05, "fonte": "WIKI_J2M"},
   "apertura_m": {"v": 10.8, "fonte": "WIKI_J2M"},
-  "lunghezza_m": {"v": 9.945, "fonte": "WIKI_J2M", "note": "il modello del gioco misura 9,69"},
-  "potenza_decollo_kw": {"v": 1300, "fonte": "WIKI_J2M", "note": "1800 hp"},
-  "potenza_militare_kw": {"v": 1174, "fonte": "WIKI_J2M", "quota_m": 1800, "note": "1575 hp"},
-  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
-  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
-  "vmax_quota_ms": {"v": 163.1, "fonte": "WIKI_J2M", "quota_m": 5300, "note": "587 km/h; una prova americana con benzina migliore dà 671 km/h"},
-  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "in «volo» 20: 6000 m in 6 minuti e 14 secondi fanno 16 m/s di media (WIKI_J2M)"},
+  "lunghezza_m": {"v": 9.7, "fonte": "WIKI_J2M", "note": "la pagina scrive 9,945 m; il modello del gioco misura 9,69 m, come le tabelle del J2M3 [DA VERIFICARE]"},
+  "potenza_decollo_kw": {"v": 1300, "fonte": "WIKI_J2M"},
+  "potenza_militare_kw": {"v": 1174, "fonte": "WIKI_J2M", "quota_m": 1800, "note": "1051 kW a 4800 m"},
+  "potenza_emergenza_kw": {"v": 1331, "fonte": "TAIC105A", "quota_m": 5060, "note": "1785 hp a 16600 piedi, con acqua e metanolo; letto da una trascrizione"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "in «volo» stimata col rapporto di a6m e ki43 [DA VERIFICARE]"},
+  "vmax_quota_ms": {
+   "v": 163.1,
+   "fonte": "WIKI_J2M",
+   "quota_m": 5300,
+   "note": "587 km/h; 596 km/h a 5450 m (VALKA_J2M). Il foglio americano calcola 417 miglia all'ora (186,4 m/s) a 16600 piedi con la potenza d'emergenza (TAIC105A)"
+  },
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "6000 m in 6 minuti e 14 secondi (WIKI_J2M), in media 16 m/s; in «volo» l'inizio è stimato [DA VERIFICARE]"},
   "stallo_pulito_ms": {"v": null, "fonte": null, "note": "in «volo» ricavato con CL massimo 1,5 [DA VERIFICARE]"},
-  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
   "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
   "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
   "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
   "tangenza_m": {"v": 11700, "fonte": "WIKI_J2M"},
   "armi": [
    {
-    "arma": "Type 99-2 20 mm",
+    "arma": "cannone 20 mm Type 99-2",
     "quante": {"v": 2, "fonte": "WIKI_J2M"},
     "colpi_totali": {"v": 380, "fonte": "WIKI_J2M"},
-    "note": "nelle ali, le due più vicine alla fusoliera"
+    "note": "190 colpi per arma, le due interne"
    },
    {
-    "arma": "Type 99-1 20 mm",
+    "arma": "cannone 20 mm Type 99-1",
     "quante": {"v": 2, "fonte": "WIKI_J2M"},
     "colpi_totali": {"v": 420, "fonte": "WIKI_J2M"},
-    "note": "nelle ali, le due esterne"
+    "note": "210 colpi per arma, le due esterne; VALKA_J2M scambia le quantità"
    }
   ],
   "serbatoi_autosigillanti": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
-  "corazza": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+  "corazza": {"v": null, "fonte": null, "note": "in «sagoma» una piastra da 8 mm dietro al pilota [DA VERIFICARE]"}
  }
 }

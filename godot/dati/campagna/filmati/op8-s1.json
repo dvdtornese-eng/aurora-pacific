@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mezzogiorno, sole alto; la prua guarda a est, contro vento.",
+ "id": "op8-s1",
+ "comandi_fermi": true,
+ "vero": "Il 23 giugno 1944 la Manila Bay, attaccata mentre faceva nafta, lanciò con la catapulta quattro P-47 dell'Esercito.",
+ "inventato": "Il giocatore, l'ufficiale della catapulta e il compagno; la battaglia dopo il lancio.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-9, -0.6, -15], "a": [-6.5, -0.3, -11.5], "guarda": [0, 0.6, 3], "fov": [52, 46], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [-7, -0.4, -19], "a": [-5.4, -0.1, -15], "guarda": [0, 1.2, 3], "fov": [62, 58]}, "nota": "Dal ponte, davanti al P-47 agganciato alla catapulta; dietro, gli altri in fila. Suono: motore al minimo, vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [5, 3.2, 15], "a": [3.8, 2.4, 11], "guarda": [-9, -6, -24], "fov": [46, 40], "vicino": 0.3, "mano": 0.4, "in_piedi": {"da": [4, 4.6, 19], "a": [3, 3.6, 14], "guarda": [-6, -8, -24], "fov": [60, 54]}, "nota": "Dietro ai due Zero che puntano la portaerei. Suono: motori in picchiata."},
+  {"dura": 3.6, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [34, 26, 62], "a": [31, 25, 54], "guarda": [-34, 8, -46], "fov": [56, 52], "vicino": 0.3, "mano": 0.5, "in_piedi": {"da": [24, 30, 74], "a": [20, 27, 60], "guarda": [-26, 8, -46], "fov": [70, 66]}, "nota": "Dalla poppa, sopra i P-47 parcheggiati: le bombe alzano l'acqua a sinistra. Suono: contraerea, quattro colpi in mare."},
+  {"dura": 3.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.6, 3.0, 13], "guarda": [0, 0.4, -30], "fov": [50, 58], "vicino": 0.4, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [3.4, 4.0, 18], "guarda": [0, 0.2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: i pochi metri di ponte e poi il mare. La camera si ferma dove comincia il gioco."}
+ ]
+}

@@ -9,9 +9,12 @@ const CALOTTA: String = "res://personaggi/paracadute/calotta.tscn"   ## larga 7,
 const IN_STIVA: Array[StringName] = [&"parafrag"]                    ## appese dentro la fusoliera di qualunque aereo: prima non si vedono
 const PARTE: float = 0.32
 const GONFIA: Vector2 = Vector2(0.2, 0.75)                           ## s: quando la calotta esce e quando è piena
-const SI_RIMETTE_IN: float = 2.5           ## s: chi si stacca da un'ala nasce dov'era appeso, e piano raggiunge la sua strada. In meno si vedeva scivolare di lato
 
 var _calotta: Node3D = null
+
+
+const SI_RIMETTE_IN: float = 2.5           ## s: chi si stacca da un'ala nasce dov'era appeso, e piano raggiunge la sua strada. In meno si vedeva scivolare di lato
+
 var _scarto: Vector3 = Vector3.ZERO        ## da dove passa davvero a dov'era appeso, in assi suoi
 var _manca: float = 0.0                    ## 1 = appena staccato, 0 = sulla sua strada
 

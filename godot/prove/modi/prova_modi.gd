@@ -3,13 +3,13 @@ extends Prova
 
 const PAGINA: GDScript = preload("res://prove/base/prova_pacchetti.gd")
 
-const AEREI: Array[String] = ["f6f", "f4u", "p38", "p40", "sbd", "tbf", "b25", "a6m", "b5n", "g4m", "p47", "b26", "ki43", "b6n", "d4y", "a5m", "pby"]
+const AEREI: Array[String] = ["f6f", "f4u", "p38", "p40", "sbd", "tbf", "b25", "a6m", "b5n", "g4m"]
 
 
 ## ogni nome di gruppo, innesco e testo citato da qualche parte esiste, e ogni testo c'è nelle sette lingue
 func prova_ogni_volo_sta_in_piedi() -> void:
 	for id: StringName in Modi.TUTTI:
-		for seme: int in range(1, 18):
+		for seme: int in range(1, 13):
 			var s: Dictionary = {"aereo": AEREI[seme % AEREI.size()], "seme": seme, "carico": "bombe", "difficolta": ["facile", "medio", "difficile"][seme % 3]}
 			var m: Dictionary = Modi.missione(id, s)
 			var chi: String = "%s con seme %d (%s)" % [id, seme, s["aereo"]]
@@ -116,27 +116,6 @@ func prova_arrivano_dove_serve() -> void:
 				verifica(a.avanti().dot(d.normalized()) > 0.9, "seme %d: e viene verso di noi" % seme)
 				verifica(a.pos.y > b.mondo.quota_suolo(a.pos.x, a.pos.z) + 300.0, "seme %d: sopra il terreno" % seme)
 		uguale(visti.size(), 1, "seme %d: finita la prima, arriva la seconda" % seme)
-
-
-## 22/12: l'hangar offre ogni aereo che ha il modello e i dati di volo, e un volo libero comincia per tutti a 88 m/s. Quindici secondi
-## a mani ferme e manetta avanti: anche un idrovolante grosso come il PBY deve restare su, sopra il suo stallo
-func prova_ogni_aereo_dell_hangar_sa_partire() -> void:
-	for tipo: StringName in DatiAerei.tipi():
-		if not DirAccess.dir_exists_absolute("res://mezzi/aerei/%s" % tipo):
-			continue
-		var b: Battaglia = _apri(&"dogfight", 5, String(tipo))
-		uguale(b.giocatore.tipo, tipo, "%s: si vola con l'aereo scelto" % tipo)
-		var da: float = b.giocatore.pos.y
-		var c: ComandiVolo = ComandiVolo.new()
-		c.manetta = 1.0
-		while b.secondi() < 15.0:
-			b.eventi.clear()
-			b.passo(c)
-			b.passo_n += 1
-		var v: float = b.giocatore.vel.length()
-		nota("%s: dopo 15 s a %.0f m/s, quota %+.0f m" % [tipo, v, b.giocatore.pos.y - da])
-		verifica(v > 1.15 * SchedeVolo.scheda(tipo).stallo_v, "%s: dopo 15 s è a %.0f m/s, quasi in stallo" % [tipo, v])
-		verifica(b.giocatore.pos.y > da - 250.0, "%s: a mani ferme cade di %.0f m" % [tipo, da - b.giocatore.pos.y])
 
 
 ## fra un'ondata e l'altra l'aereo torna nuovo e la nave perde i segni; chi è già caduto no

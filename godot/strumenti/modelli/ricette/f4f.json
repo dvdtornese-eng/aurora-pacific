@@ -2783,11 +2783,10 @@
    ]
   },
   "da_rifare": [
-   "Il carrello si vede solo dentro la fusoliera: per un decollo o un appontaggio va animato (nel file originale c'è).",
+   "Carreggiata del carrello 1,24 m come nel modello dell'autore: l'aereo vero l'aveva di 1,96 m [DA VERIFICARE].",
    "Colore bianco dei codici di fusoliera e misura delle stelle [DA VERIFICARE] con una foto di Midway; numero 22 del VMF-221 [DA VERIFICARE].",
    "A Wake e a Rabaul volava l'F4F-3, con l'ala fissa e quattro mitragliatrici: qui la forma è quella dell'F4F-4."
-  ],
-  "carrello": "modellato chiuso: vola sempre con le ruote dentro"
+  ]
  },
  "cruscotto": {
   "disegno": "usa",
@@ -2807,5 +2806,6 @@
   ],
   "alto": 0.81,
   "largo": 0.68
- }
+ },
+ "carrello_vivo": {"posa": [[[-0.740851, 0.00027, -0.000269], [-2.1e-05, -0.001348, 0.74134], [0.000182, 0.757006, -0.001782]], [0.00123, -1.00652, 1.85302]], "fermo": "Cubierta_ruedas_Chasis_MAT_0", "posa_al": 130, "chiuso": 72, "giu": 54, "nodi": {"Carrello_sx": ["polySurface257", "polySurface277", "polySurface299", "polySurface301", "polySurface303"], "Carrello_dx": ["polySurface255", "polySurface272", "polySurface298", "polySurface300", "polySurface302"], "Carrello_telaio": ["Base_tren", "pCylinder14", "pCylinder15", "pCylinder16", "pCylinder17", "polySurface328", "polySurface329", "polySurface33"], "Carrello_asta_sx": ["polySurface260", "polySurface265"], "Carrello_asta_dx": ["polySurface263", "polySurface318"], "Carrello_puntone_sx": ["polySurface323", "polySurface324"], "Carrello_puntone_dx": ["polySurface320", "polySurface327"], "Portello_sx": ["polySurface344"], "Portello_dx": ["polySurface343"]}, "portelli": ["Portello_sx", "Portello_dx"], "pancia": 0.85, "vano": [0.9164000153541565, 0.5037000179290771], "triangoli": {"polySurface25": 0.5, "polySurface27": 0.25, "polySurface298": 0.14, "polySurface299": 0.14, "polySurface30": 0.14, "Base_tren": 0.25, "pCylinder": 0.6, "polySurface33": 0.3, "polySurface328": 0.5, "polySurface329": 0.5, "polySurface26": 0.25, "polySurface318": 0.25, "polySurface32": 0.3}, "texture": {"Ruedas_MAT": [1832, 1104, 384], "Tren_aterrizaje_MAT": [1248, 764, 256], "Pernos_MAT": [932, 3768, 232]}, "tinta": {"Ruedas_MAT": 0.66, "Tren_aterrizaje_MAT": 0.75}, "nota": "moto e pezzi dell'autore; nel vero la carreggiata era più larga (1,96 m contro 1,24) [DA VERIFICARE]"}
 }
