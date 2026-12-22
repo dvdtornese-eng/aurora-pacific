@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { QUI, USCITE, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, leggiJson, lancia, inParallelo } from './comune.mjs';
+import { QUI, USCITE, LAVORO, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, leggiJson, lancia, inParallelo } from './comune.mjs';
 
 const [comando = 'tutto', ...resto] = process.argv.slice(2);
 const op = {};
@@ -73,11 +73,14 @@ async function foto(p) {
     const grafica = op.grafica ? String(op.grafica).split(' ') : ['--rendering-method', x.renderer];
     // passo fisso: stessa foto a ogni giro. Con --misura il tempo scorre davvero, senza aspettare lo schermo.
     const tempo = op.misura ? ['--disable-vsync'] : ['--fixed-fps', '60'];
-    const suono = process.platform === 'linux' ? ['--audio-driver', 'Dummy'] : [];
+    // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
+    const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
       '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : [])]);
     const t0 = Date.now();
-    const r = await lancia(comandi, { env, limite: 420000 });
+    // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader
+    const dati = path.join(LAVORO, `dati-${p.nome}-${f}`);
+    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 });
     const diario = r.testo;
     fs.mkdirSync(path.join(uscita, f), { recursive: true });
     fs.writeFileSync(path.join(uscita, f, 'diario.txt'), diario);

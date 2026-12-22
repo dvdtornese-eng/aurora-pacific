@@ -10,7 +10,7 @@ const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-motore-'));
 const nomi = ['controprova-sano', 'controprova-guasto'];
 process.on('exit', () => {
   fs.rmSync(base, { recursive: true, force: true });
-  for (const n of nomi) for (const v of [path.join(USCITE, n), path.join(LAVORO, n), path.join(LAVORO, `${n}.elenco.json`)]) fs.rmSync(v, { recursive: true, force: true });
+  for (const n of nomi) for (const v of [path.join(USCITE, n), path.join(LAVORO, n), path.join(LAVORO, `${n}.elenco.json`), path.join(LAVORO, `dati-${n}-iphone-lato`)]) fs.rmSync(v, { recursive: true, force: true });
 });
 let falliti = 0;
 const controllo = (ok, nome, extra = '') => { if (!ok) falliti++; console.log(`${ok ? 'bene ' : 'MALE '} ${nome}${ok || !extra ? '' : ` → ${extra}`}`); };

@@ -35,6 +35,9 @@ jobs:
       - name: Controlli su script, scene, risorse, modelli e licenze
         if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco
+      - name: Scheda grafica finta (Vulkan sul processore)
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers xvfb imagemagick
       - name: Controprove (ogni controllo sa diventare rosso)
         if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controprove
