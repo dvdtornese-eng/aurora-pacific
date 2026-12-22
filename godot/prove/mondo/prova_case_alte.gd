@@ -160,6 +160,35 @@ func prova_mai_troppe_e_mai_un_buco() -> void:
 			isole.queue_free()
 
 
+## nel browser il sole non fa ombre: quelle a terra degli alberi isolati e delle case ci sono, una per ciascuno e al posto giusto
+func prova_ombre_a_terra() -> void:
+	var isole: Isole = _monta("oahu", "web")
+	var case: CaseAlte = _case(isole)
+	case.aggiorna(POSTI["oahu"][0])
+	var ordini: int = 0
+	for q: Vector2i in case._vivi:
+		var v: CaseAlte.Quartiere = case._vivi[q]
+		verifica(v.ombre != null, "quartiere %s: le case fanno ombra" % q)
+		var mm: MultiMesh = (v.ombre.get_child(0) as MultiMeshInstance3D).multimesh
+		var quante: int = 0
+		for f: Node in v.lontano.get_children():
+			quante += (f as MultiMeshInstance3D).multimesh.instance_count
+		uguale(mm.instance_count, quante, "quartiere %s: un'ombra per casa" % q)
+		ordini += 1
+	verifica(ordini > 0 and ordini < 16, "ordini di disegno in più per le ombre delle case: %d" % ordini)
+	# in città i tetti a file si toccano: niente ombre fra l'uno e l'altro, solo palazzi e case sparse
+	isole.queue_free()
+	isole = _monta("tokyo", "web")
+	case = _case(isole)
+	case.aggiorna(POSTI["tokyo"][0])
+	var tutte: int = 0
+	for q: Vector2i in case._vivi:
+		if case._vivi[q].ombre != null:
+			tutte += (case._vivi[q].ombre.get_child(0) as MultiMeshInstance3D).multimesh.instance_count
+	verifica(tutte > 500 and tutte < 9000, "Tokyo: ombre a terra %d" % tutte)
+	isole.queue_free()
+
+
 func _conta(case: CaseAlte, occhio: Vector3) -> Vector2i:
 	var conto := Vector2i.ZERO
 	for f: Node in case.find_children("*", "MultiMeshInstance3D", true, false):
@@ -167,7 +196,7 @@ func _conta(case: CaseAlte, occhio: Vector3) -> Vector2i:
 		var nodo := m.get_parent() as Node3D
 		if f.is_queued_for_deletion() or nodo.is_queued_for_deletion() or not nodo.visible:
 			continue
-		var centro: Vector3 = nodo.position + m.custom_aabb.get_center()
+		var centro: Vector3 = nodo.position + (m.get_aabb() if m.custom_aabb.size == Vector3.ZERO else m.custom_aabb).get_center()
 		var d: float = centro.distance_to(occhio)
 		if d < m.visibility_range_begin or (m.visibility_range_end > 0.0 and d > m.visibility_range_end):
 			continue

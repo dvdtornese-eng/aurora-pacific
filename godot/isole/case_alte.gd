@@ -39,6 +39,7 @@ class Quartiere:
 	extends RefCounted
 	var lontano: Node3D
 	var palazzi: Node3D                   ## le copie leggere dei palazzi restano a quartieri anche da vicino: quattro forme per cella sarebbero troppi ordini
+	var ombre: Node3D                     ## le ombre a terra, sempre a quartieri
 	var celle: Dictionary[Vector2i, Node3D] = {}
 	var intere: Dictionary[Vector2i, Node3D] = {}
 	var aperto: bool = false              ## lo si vuole casa per casa (finché le celle non ci sono tutte si vede quello da lontano)
@@ -60,6 +61,7 @@ var _taglio: bool = false
 var _maglie: Dictionary[StringName, Mesh] = {}
 var _materiali: Dictionary[StringName, ShaderMaterial] = {}      ## maglia -> il materiale del suo file
 var _palazzi_lontani: ShaderMaterial
+var _ombre_a_terra: ShaderMaterial        ## nel browser (null = le fa il sole)
 var _piccole: Piccole = Piccole.VICINO
 var _rimpicciolita := Vector3.ONE         ## quanto si stringe la grande per fare la piccola
 
@@ -93,6 +95,11 @@ func aggiungi_modelli(modelli: PackedScene) -> void:
 		_maglie[StringName(f.name)] = (f as MeshInstance3D).mesh
 		_materiali[StringName(f.name)] = materiale
 	radice.free()
+
+
+## le ombre a terra, dove il sole non ne fa: `terreno` è un materiale del terreno
+func fai_ombre(terreno: ShaderMaterial) -> void:
+	_ombre_a_terra = OmbreTerra.materiale(terreno, false)
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
@@ -145,7 +152,7 @@ func _scegli(occhio: Vector3) -> void:
 	for q: Vector2i in _vivi.keys():
 		if _distanza(occhio, alto, q, LATO) > _fin_dove + SPORGE * 2.0:
 			_chiudi(_vivi[q])
-			for n: Node3D in [_vivi[q].lontano, _vivi[q].palazzi]:
+			for n: Node3D in [_vivi[q].lontano, _vivi[q].palazzi, _vivi[q].ombre]:
 				if n != null:
 					n.queue_free()
 			_vivi.erase(q)
@@ -331,12 +338,32 @@ func _fai_quartiere(q: Vector2i, v: Quartiere) -> void:
 			if not tutte.has(nome):
 				tutte[nome] = PackedFloat32Array()
 			tutte[nome].append_array(case[nome])
+	var ombre: PackedFloat32Array = _ombre_di(tutte)
 	var palazzi: Dictionary[StringName, PackedFloat32Array] = _solo_palazzi(tutte)
 	v.lontano = _nodo(mezzo, LATO, tutte, 0.0, 0.0, false)
 	if not palazzi.is_empty():
 		v.palazzi = _nodo(mezzo, LATO, palazzi, 0.0, 0.0, false)
 		for m: MultiMeshInstance3D in v.palazzi.get_children():
 			m.material_override = _palazzi_lontani
+	if not ombre.is_empty():
+		v.ombre = Node3D.new()
+		v.ombre.position = Vector3(mezzo.x, 0.0, mezzo.y)
+		v.ombre.add_child(OmbreTerra.nodo(ombre, _ombre_a_terra))
+		add_child(v.ombre)
+
+
+## le ombre di un quartiere: ogni casa la sua, tranne in città, dove i tetti a file si toccano
+func _ombre_di(case: Dictionary[StringName, PackedFloat32Array]) -> PackedFloat32Array:
+	var ombre: PackedFloat32Array = []
+	if _ombre_a_terra == null:
+		return ombre
+	for nome: StringName in case:
+		var misura: Vector3 = _maglie[nome].get_aabb().size * Vector3(0.5, 1.0, 0.5)
+		var righe: PackedFloat32Array = case[nome]
+		for i: int in range(0, righe.size(), 16):
+			if righe[i + 15] < 1.5:
+				OmbreTerra.riga(ombre, righe, i, misura)
+	return ombre
 
 
 ## toglie i palazzi dall'elenco e li ritorna

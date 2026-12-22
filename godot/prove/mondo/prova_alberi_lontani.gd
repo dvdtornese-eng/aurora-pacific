@@ -29,6 +29,8 @@ func _piante(isole: Isole) -> VegetazioneAlta:
 ## i posti (x, z) di un MultiMesh, in coordinate vere
 func _posti(m: MultiMeshInstance3D) -> PackedVector3Array:
 	var uscita: PackedVector3Array = []
+	if not m.multimesh.use_colors:          # le ombre a terra: vedi l'ultima prova
+		return uscita
 	var nodo := m.get_parent() as Node3D
 	var numeri: PackedFloat32Array = m.multimesh.buffer
 	for i: int in range(0, numeri.size(), 16):
@@ -134,7 +136,10 @@ func prova_mai_troppi() -> void:
 				var ordini: int = 0
 				for q: Vector2i in veg._quartieri:
 					for m: MultiMeshInstance3D in veg._quartieri[q].get_children():
-						alberi += m.multimesh.instance_count
+						var fin_dove: float = m.visibility_range_end
+						if fin_dove > 0.0 and occhio.distance_to(veg._quartieri[q].position + m.get_aabb().get_center()) > fin_dove:
+							continue
+						alberi += m.multimesh.instance_count if m.multimesh.use_colors else 0
 						ordini += 1
 				verifica(alberi < TETTO_ALBERI, "%s, %s da %s: %d alberi lontani (tetto %d)" % [id, profilo, posto, alberi, TETTO_ALBERI])
 				verifica(ordini < TETTO_ORDINI, "%s, %s da %s: %d ordini di disegno (tetto %d)" % [id, profilo, posto, ordini, TETTO_ORDINI])
@@ -164,4 +169,31 @@ func prova_filari_di_oahu() -> void:
 					male += 1
 	verifica(filari > 30000, "punti di filare: %d" % filari)
 	uguale(male, 0, "filari attorno alle piste")
+	isole.queue_free()
+
+
+## nel browser ogni albero isolato ha la sua ombra a terra, al suo posto; nel bosco, che è già scuro, nessuna
+func prova_ombre_degli_isolati() -> void:
+	var isole: Isole = _monta("oahu", "web")
+	var veg: VegetazioneAlta = _piante(isole)
+	var posto: Vector3 = POSTI["oahu"][0]
+	veg.aggiorna(Vector3(posto.x, isole.quota(posto.x, posto.z) + posto.y, posto.z))
+	var ombre: int = 0
+	var alberi: int = 0
+	var sole: int = 0
+	for q: Vector2i in veg._quartieri:
+		var dove: Dictionary[Vector3, bool] = {}
+		for m: MultiMeshInstance3D in veg._quartieri[q].get_children():
+			for p: Vector3 in _posti(m):
+				dove[p] = true
+		alberi += dove.size()
+		for m: MultiMeshInstance3D in veg._quartieri[q].get_children():
+			if m.multimesh.use_colors:
+				continue
+			var numeri: PackedFloat32Array = m.multimesh.buffer
+			for i: int in range(0, numeri.size(), 12):
+				ombre += 1
+				sole += 0 if dove.has(Vector3(numeri[i + 3], numeri[i + 7], numeri[i + 11]) + veg._quartieri[q].position) else 1
+	verifica(ombre > 300 and ombre < alberi, "ombre a terra %d su %d alberi" % [ombre, alberi])
+	uguale(sole, 0, "ombre senza il loro albero")
 	isole.queue_free()

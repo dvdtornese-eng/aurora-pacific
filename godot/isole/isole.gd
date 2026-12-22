@@ -132,6 +132,8 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 	_vegetazione.prepara(quota)
 	if info.has("foresta"):
 		_vegetazione.tono_foresta = Color(info["foresta"][0], info["foresta"][1], info["foresta"][2])
+	if OmbreTerra.servono():
+		_vegetazione.fai_ombre(largo)
 	for nome: String in info["aree"]:
 		var a: Dictionary = info["aree"][nome]
 		if not a.get("piante", true):           # le aree larghe portano solo i colori
@@ -147,6 +149,8 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 					CaseAlte.Piccole[String(info["case"].get("piccole", "VICINO"))])
 			if ResourceLoader.exists(info["case"].get("centro", "")):
 				_case.aggiungi_modelli(load(info["case"]["centro"]) as PackedScene)
+			if OmbreTerra.servono():
+				_case.fai_ombre(largo)
 			_suolo.add_child(_case)
 		else:
 			push_warning("Isole: mancano le case di " + String(mappa["id"]))

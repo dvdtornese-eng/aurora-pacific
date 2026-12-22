@@ -18,6 +18,7 @@ const SCELTE: Dictionary[StringName, Array] = {
 ## fotografie, due triangoli l'una, in un ordine di disegno per specie: gole, paesi e savane non restano nudi a 600 m
 const LONTANI: Dictionary[StringName, float] = {&"ultra": 4000.0, &"high": 3000.0, &"medium": 2200.0, &"low": 0.0, &"mobile": 1900.0, &"web": 1700.0}
 const QUARTIERE := 512.0
+const CHIOMA := Vector3(4.8, 10.5, 4.8)     ## l'albero di piante.glb per la sua ombra: raggio e altezza in metri
 const SOVRAPPOSTI := 24.0                ## metri in cui un albero c'è sia vero sia in fotografia: meglio due che nessuno
 const RIGHE_PER_FOTOGRAMMA := 16         ## di un quartiere, a costruirlo in volo
 ## alberi isolati: quanti per punto da 8 m, larghezza e altezza (minima, massima) rispetto al modello. Li decide il posto e non la cella,
@@ -59,6 +60,7 @@ var _primo_giro: bool = true
 var _saltato: bool = false
 var _maglie: Dictionary[StringName, Mesh] = {}
 var _materiali: Dictionary[StringName, ShaderMaterial] = {}
+var _ombre: ShaderMaterial                ## nel browser, le ombre a terra degli alberi isolati (null = le fa il sole)
 
 
 func prepara(quota: Callable) -> void:
@@ -98,6 +100,11 @@ func prepara(quota: Callable) -> void:
 		_materiali[v[0]] = s
 	for nome: StringName in [&"palma", &"albero"]:
 		_materiali[nome + "-quartiere"] = _materiali[nome + ("-lontana" if nome == &"palma" else "-lontano")].duplicate()
+
+
+## le ombre a terra, dove il sole non ne fa: `terreno` è un materiale del terreno
+func fai_ombre(terreno: ShaderMaterial) -> void:
+	_ombre = OmbreTerra.materiale(terreno, true)
 
 
 func aggiungi_area(r: Rect2, passo: float, codici: PackedByteArray) -> void:
@@ -209,14 +216,14 @@ func _scegli_quartieri(qui: Vector2, alto: float) -> void:
 ## qualche riga di punti del quartiere in costruzione; all'ultima lo mette in scena
 func _avanti_un_quartiere(righe: int) -> void:
 	if _in_corso.is_empty():
-		_in_corso = [_quartieri_da_fare.pop_back(), 0, PackedFloat32Array(), PackedFloat32Array()]
+		_in_corso = [_quartieri_da_fare.pop_back(), 0, PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 	var q: Vector2i = _in_corso[0]
 	var mezzo: Vector2 = Vector2(q.x + 0.5, q.y + 0.5) * QUARTIERE
 	var area: Dictionary = _area_di(mezzo)
 	var passo: float = area["passo"]
 	var quanti: int = ceili(QUARTIERE / passo)
 	var fine: int = mini(int(_in_corso[1]) + righe, quanti)
-	_alberi_lontani(area, mezzo, int(_in_corso[1]), fine, _in_corso[2], _in_corso[3])
+	_alberi_lontani(area, mezzo, int(_in_corso[1]), fine, _in_corso[2], _in_corso[3], _in_corso[4])
 	_in_corso[1] = fine
 	if fine < quanti:
 		return
@@ -237,13 +244,16 @@ func _avanti_un_quartiere(righe: int) -> void:
 		m.material_override = _materiali[g[0]]
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		nodo.add_child(m)
+	if not (_in_corso[4] as PackedFloat32Array).is_empty():
+		nodo.add_child(OmbreTerra.nodo(_in_corso[4], _ombre))
 	add_child(nodo)
 	_quartieri[q] = nodo
 	_in_corso = []
 
 
 ## le righe di punti da `da` ad `a` di un quartiere: nel bosco un albero ogni quattro punti, più grande; gli isolati tutti, al loro posto
-func _alberi_lontani(area: Dictionary, mezzo: Vector2, da: int, a: int, alberi: PackedFloat32Array, palme: PackedFloat32Array) -> void:
+func _alberi_lontani(area: Dictionary, mezzo: Vector2, da: int, a: int, alberi: PackedFloat32Array, palme: PackedFloat32Array,
+		ombre: PackedFloat32Array) -> void:
 	var passo: float = area["passo"]
 	var r: Rect2 = area["r"]
 	var n: int = area["n"]
@@ -265,6 +275,8 @@ func _alberi_lontani(area: Dictionary, mezzo: Vector2, da: int, a: int, alberi: 
 				var uno: Array = _isolato(area, i, j, che, dado)
 				if not uno.is_empty():
 					_numeri(alberi, mezzo, uno, foresta)
+					if _ombre != null:
+						OmbreTerra.riga(ombre, alberi, alberi.size() - 16, CHIOMA)
 				continue
 			if not pari or i & 1 == 1:
 				continue
