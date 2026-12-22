@@ -87,7 +87,7 @@ async function foto(p) {
     const t0 = Date.now();
     // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader
     const dati = path.join(LAVORO, `dati-${p.nome}-${f}`);
-    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 + lunga * 70000 });
+    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 + lunga * 70000 + (op.piano ? 300000 : 0) });
     const diario = r.testo;
     fs.mkdirSync(path.join(uscita, f), { recursive: true });
     fs.writeFileSync(path.join(uscita, f, 'diario.txt'), diario);
