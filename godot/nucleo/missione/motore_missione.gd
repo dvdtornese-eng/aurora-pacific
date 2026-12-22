@@ -347,6 +347,9 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"gesto":
 			b.gruppi[StringName(a["gruppo"])].gesto = StringName(a["gesto"])
 			b.gruppi[StringName(a["gruppo"])].gesto_da = _t
+		"riconosci":
+			for m: Mezzo in b.mezzi_di(StringName(a["gruppo"])):
+				m.visto_come = &""
 		"strumenti":
 			for x: String in a.get("spegni", []):
 				_strumento(x, 0.0, b)

@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Metà mattina, sole alto alle spalle, costa di Guadalcanal a sinistra. Numeri di ripresa da rifinire guardandola.",
+ "id": "op4-s1",
+ "comandi_fermi": true,
+ "vero": "Dodici Dauntless rimessi insieme in una mattina, con la benzina dei relitti, contro cinque trasporti che scaricano di giorno davanti a una spiaggia di palme.",
+ "inventato": "Il pilota, le parole, e i mucchi di casse come bersaglio a sé.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.2, 1.9, 5.4], "a": [-4.4, 1.7, 4.6], "guarda": [0, 0.5, -1.2], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [-4.6, 2.3, 7.2], "a": [-3.9, 2.1, 6.2], "guarda": [0, 0.5, -0.8], "fov": [56, 52]}, "nota": "La fiancata del Dauntless, da vicino. Vernice graffiata dalle schegge. Suono: il motore che perde un colpo e si riprende."},
+  {"dura": 3.2, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [32, 7, 26], "a": [26, 5.5, 20], "guarda": [-6, -1, -22], "fov": [46, 42], "mano": 0.2, "in_piedi": {"da": [20, 9, 34], "a": [16, 7.4, 28], "guarda": [-4, -1.5, -18], "fov": [58, 54]}, "nota": "La prima sezione in V e dietro le montagne di Guadalcanal, verdi fino alle nuvole. Suono: tre motori, nessuno uguale all'altro."},
+  {"dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [150, 16, -170], "a": [128, 14, -140], "guarda": [0, 9, 0], "fov": [42, 40], "mano": 0.3, "in_piedi": {"da": [130, 24, -220], "a": [112, 20, -190], "guarda": [0, 14, 0], "fov": [56, 53]}, "nota": "Il primo trasporto all'ancora, da pelo d'acqua: i bighi che girano, la spiaggia di palme subito dietro. Tranquilli come in porto. Suono: argani, qualcuno che dà ordini, risacca."},
+  {"dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.6, 1.2, -6.6], "a": [4.0, 1.1, -5.6], "guarda": [0, 0.6, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [3.6, 1.7, -9.4], "a": [3.1, 1.5, -8.0], "guarda": [0, 0.6, 0], "fov": [58, 54]}, "nota": "Il giocatore picchia col dito sull'indicatore della benzina. Suono: due colpi secchi sul vetro."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 12.5], "guarda": [0, -1.4, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.2, 3.8, 17], "guarda": [0, -1.8, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: la costa che corre avanti, e in fondo cinque macchie scure ferme sull'acqua. La camera si ferma dove comincia il gioco. Suono: il vento."}
+ ]
+}

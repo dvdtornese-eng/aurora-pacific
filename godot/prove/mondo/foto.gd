@@ -62,6 +62,7 @@ func _ready() -> void:
 	await _giro()
 	if _opzioni.has("scatto"):
 		print("SCATTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
+	print("FOTO FINITE")
 	get_tree().quit(1 if _falliti > 0 else 0)
 
 
@@ -88,7 +89,12 @@ func _giro() -> void:
 					print("NO    controprova: un secondo e mezzo dopo l'immagine è la stessa")
 		elif _opzioni.has("foto"):
 			var via: String = _opzioni["foto"].path_join("%s-%s.png" % [q["nome"], _profilo.nome])
-			(await _immagine()).save_png(via)
+			var img: Image = await _immagine()
+			if OS.has_feature("web"):
+				# nel browser non c'è una cartella: la foto si scarica, e la raccoglie strumenti/mondo/browser.mjs
+				JavaScriptBridge.download_buffer(img.save_png_to_buffer(), via.get_file(), "image/png")
+			else:
+				img.save_png(via)
 			print("FOTO ", via)
 		if _opzioni.has("misura"):
 			await _misura(q["nome"])

@@ -96,7 +96,7 @@ func imposta_esito(p: Partita) -> void:
 		dati["stelle"] = [true, false, false]
 	dati.merge(_resoconto, true)
 	rapporto = Archivio.fine_missione(dati)
-	_prossima = SceltaVolo.dopo(StringName(id)) if vinta else &""
+	_prossima = StatoCampagna.dopo(StringName(id)) if vinta else &""
 	if _abbandono:
 		palco.metti(PILOTI.get("usa"))
 	else:

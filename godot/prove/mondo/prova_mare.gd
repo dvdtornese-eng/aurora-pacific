@@ -393,3 +393,14 @@ func prova_il_mare_non_buca_la_terra_da_lontano() -> void:
 	uguale(pari, 0, "arretrando il mare la terra a un metro sta sempre davanti")
 	verifica(Oceano.arretramento(100.0, 0.15, Oceano.PASSI_24_BIT) < 0.02, "sulla riva da vicino il mare non si sposta: niente buchi")
 	uguale(Oceano.arretramento(8000.0, 0.15, 0.0), 0.0, "con la profondità a 32 bit non si tocca niente")
+
+
+## il difetto: a volo radente la schiuma erano trattini tutti in fila e righe parallele, disegnati da un rumore a celle. Adesso
+## il posto lo decidono le creste della cottura (s1.w), e il bianco pieno da vicino è bucato dalla trama
+func prova_la_schiuma_da_vicino_sta_sulle_creste() -> void:
+	var s: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var funzione: String = s.get_slice("float schiumette(", 1).get_slice("\n}\n", 0)
+	verifica(funzione.length() > 60 and not funzione.contains("rumore2"), "le creste piccole non nascono da un rumore a celle")
+	verifica(s.contains("schiumette(filo, s1.w)"), "stanno dove le onde medie si ripiegano")
+	var vicino: String = s.get_slice("vec4 t = textureGrad(schiuma_trama, p1 / LATO_SCHIUMETTE", 1).get_slice("\n\t}\n", 0)
+	verifica(vicino.contains("bianca *= mix(1.0,") and vicino.contains("presso_q);"), "la trama buca anche il bianco delle onde lunghe")

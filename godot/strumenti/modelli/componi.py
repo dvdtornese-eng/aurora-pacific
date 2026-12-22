@@ -1,0 +1,259 @@
+"""Un originale fatto di tanti pezzi staccati e aperti (Sketchfab) → un solido chiuso solo, come lo vuole il resto della catena.
+
+È la voce "componi" di ricetta["rifinisci"], la prima che si esegue. Non inventa la forma: raddrizza, chiude ogni pezzo, lo sposta dove
+serve in volo (un'ala ripiegata, un tettuccio aperto) e unisce. I vetri veri restano a parte, sono lastre e non solidi.
+
+  fotogramma  se il file è animato: quello con il carrello dentro e l'aereo dritto
+  fermi       {"da": [nomi], "fotogramma", "rispetto": nome}: pezzi che si prendono da un altro fotogramma (timoni dritti), riportati al loro posto sulla fusoliera
+  posa        {"muso", "apertura": m, "beccheggio", "guida": [nomi]}: come in risana.posa; «guida» = gli oggetti che danno l'apertura,
+              "scala": [x, y, z] facoltativa per rimettere le proporzioni
+  regole      elenco di regole, vale la prima che prende il pezzo (metri, sistema del gioco dopo «posa»: x a destra, y in alto, muso a -z):
+      "da"        inizio del nome dell'oggetto, o elenco
+      "scatola"   [[x0, x1], [y0, y1], [z0, z1]]: il pezzo ci sta dentro tutto. Con "specchio": true vale anche a sinistra
+      "tocca"     true = basta che il centro del pezzo stia nella scatola
+      "aperti"    il pezzo ha almeno tanti spigoli aperti: così si riconoscono i vetri, che sono lastre
+      "fai"       "corpo" (di serie) | "vetro" | "via"
+      "cresci"    [x, y, z] metri in più per parte: il pezzo entra di poco nei vicini e la fessura sparisce (poi la rifà il taglio, al posto giusto)
+      "gira"      {"perno": [x, y, z], "asse": [x, y, z], "gradi"}; "sposta": [x, y, z]
+      "spesso"    metri: una lamiera senza spessore diventa un solido
+      "facce"     tetto di triangoli (il motore vero ne ha centomila, e si vede appena)
+      "giri"      suddivisioni morbide, "spigolo": gradi oltre i quali lo spigolo resta vivo
+"""
+import math
+
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector
+
+import base as B
+import prepara_aereo as P
+import risana
+
+GIOCO = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))      # gioco → Blender
+
+
+def componi(d, morbido):
+    """torna (corpo, vetro o None)"""
+    import rifinisci                                              # che a sua volta importa questo
+    maglie = _apri(d)
+    _posa(maglie, d['posa'])
+    materiali = _materiali(maglie)
+    corpo, vetro, tolti = [], [], 0
+    for o in maglie:
+        for k in _isole(o):
+            lati = _scatola(k)
+            g = next((g for g in d.get('regole', []) if _prende(g, o.name, lati, k)), {})
+            if g.get('fai') == 'via':
+                bpy.data.objects.remove(k)
+                tolti += 1
+                continue
+            _muovi(k, g, lati)
+            if g.get('fai') == 'vetro':
+                vetro.append(k)
+                continue
+            if 'spesso' in g:
+                B.applica(k, 'SOLIDIFY', thickness=g['spesso'], offset=0)
+            if P.chiudi_buchi(k, 9):
+                raise SystemExit(f'{o.name}: il pezzo {lati.round(2).tolist()} non si chiude')
+            if not len(k.data.polygons):
+                bpy.data.objects.remove(k)
+                continue
+            _dritto(k)
+            if g.get('giri'):
+                rifinisci.ammorbidisci(k, {**morbido, **g})
+            if 'facce' in g:
+                B.riduci(k, g['facce'], 1e-6)
+                if P.chiudi_buchi(k, 9):
+                    raise SystemExit(f'{o.name}: ridotto a {g["facce"]} triangoli non si chiude più')
+            corpo.append((o.name, k))
+        bpy.data.objects.remove(o)
+    B.di(f'pezzi: {len(corpo)} da unire, {len(vetro)} di vetro, {tolti} tolti')
+    tutto = _unisci(corpo)
+    if vetro:
+        B.solo(vetro[0])
+        for k in vetro[1:]:
+            k.select_set(True)
+        bpy.ops.object.join()
+        vetro[0].name = vetro[0].data.name = 'Vetro'
+        vetro[0].data.materials.clear()
+        B.riduci(vetro[0], d.get('facce_vetro', 900), 1e-5)
+    # un materiale che non serve a nessuna faccia farebbe solo perdere tempo alla copia delle texture
+    usati = np.empty(len(tutto.data.polygons), np.int32)
+    tutto.data.polygons.foreach_get('material_index', usati)
+    B.di('materiali in uso:', [materiali[i].name for i in np.unique(usati)])
+    return tutto, (vetro[0] if vetro else None)
+
+
+def _apri(d):
+    maglie = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.data.uv_layers]
+    dove = _dove(maglie, d.get('fotogramma'))
+    if 'fermi' in d:
+        f = d['fermi']
+        altri, perno = _dove(maglie, f['fotogramma']), next(o for o in maglie if o.name.startswith(f['rispetto']))
+        for o in maglie:
+            if o.name.startswith(tuple(f['da'])):
+                dove[o] = dove[perno] @ altri[perno].inverted() @ altri[o]
+    for o in maglie:
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        o.animation_data_clear()
+        o.parent = None
+        o.data.transform(dove[o])
+        if dove[o].determinant() < 0:
+            o.data.flip_normals()
+        o.matrix_world = Matrix.Identity(4)
+        o.data.uv_layers.active.name = 'UVMap'
+        for u in [u.name for u in o.data.uv_layers if u.name != 'UVMap']:
+            o.data.uv_layers.remove(o.data.uv_layers[u])
+    for o in list(bpy.context.scene.objects):
+        if o not in dove:
+            bpy.data.objects.remove(o)
+    return maglie
+
+
+def _dove(maglie, fotogramma):
+    if fotogramma is not None:
+        bpy.context.scene.frame_set(fotogramma)
+    bpy.context.view_layer.update()
+    return {o: o.matrix_world.copy() for o in maglie}
+
+
+def _posa(maglie, r):
+    verso = {'-x': (-1, 0, 0), '+x': (1, 0, 0), '-y': (0, -1, 0), '+y': (0, 1, 0)}[r['muso']]
+    g = Matrix.Rotation(math.pi, 4, 'Z') if r['muso'] == '-y' else Vector(verso).rotation_difference(Vector((0, 1, 0))).to_matrix().to_4x4()
+    g = Matrix.Rotation(-math.radians(r.get('beccheggio', 0)), 4, 'X') @ g
+    for o in maglie:
+        o.data.transform(g)
+    guida = [o for o in maglie if o.name.startswith(tuple(r['guida']))] if 'guida' in r else maglie
+    x = np.concatenate([[v.co.x for v in o.data.vertices] for o in guida])
+    s = r['apertura'] / np.ptp(x)
+    for o in maglie:
+        o.data.transform(Matrix.Translation((-(x.min() + x.max()) / 2 * s, 0, 0)) @ GIOCO @ Matrix.Diagonal((*(s * k for k in r.get('scala', (1, 1, 1))), 1)) @ GIOCO.inverted())
+    B.di(f'posa: scala {s:.4f}, {len(maglie)} oggetti')
+
+
+def _materiali(maglie):
+    """un elenco solo per tutti: dopo le unioni ogni faccia sa ancora di chi è"""
+    tutti = list(dict.fromkeys(m for o in maglie for m in o.data.materials if m))
+    for o in maglie:
+        suoi = [tutti.index(m) if m else 0 for m in o.data.materials] or [0]
+        q = np.empty(len(o.data.polygons), np.int32)
+        o.data.polygons.foreach_get('material_index', q)
+        o.data.materials.clear()
+        for m in tutti:
+            o.data.materials.append(m)
+        o.data.polygons.foreach_set('material_index', np.array(suoi, np.int32)[np.minimum(q, len(suoi) - 1)])
+    return tutti
+
+
+def _isole(o):
+    """i pezzi staccati, ognuno un oggetto suo. Il .glb spezza i vertici sugli spigoli vivi: prima si riuniscono"""
+    if o.data.has_custom_normals:
+        o.data.attributes.remove(o.data.attributes['custom_normal'])
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if v.is_boundary], dist=2e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    gruppi = list(risana.isole(bm))
+    for i, g in enumerate(gruppi):
+        for v in g:
+            v.tag = False
+            v.index = i
+    pezzi = []
+    for i in range(len(gruppi)):
+        q = bm.copy() if len(gruppi) == 1 else _solo_isola(bm, gruppi[i])
+        me = o.data.copy()
+        q.to_mesh(me)
+        q.free()
+        k = bpy.data.objects.new(o.name + '.pezzo', me)
+        bpy.context.scene.collection.objects.link(k)
+        if len(me.polygons):
+            pezzi.append(k)
+        else:
+            bpy.data.objects.remove(k)
+    bm.free()
+    return pezzi
+
+
+def _solo_isola(bm, g):
+    uv = bm.loops.layers.uv.active
+    q = bmesh.new()
+    quv = q.loops.layers.uv.new(uv.name)
+    nuovo = {v: q.verts.new(v.co) for v in g}
+    for f in {f for v in g for f in v.link_faces}:
+        try:
+            h = q.faces.new([nuovo[v] for v in f.verts])
+        except ValueError:
+            continue                                              # faccia doppia
+        h.material_index, h.smooth = f.material_index, True
+        for a, b in zip(h.loops, f.loops):
+            a[quv].uv = b[uv].uv
+    return q
+
+
+def _scatola(k):
+    p = np.array([(v.co.x, v.co.z, -v.co.y) for v in k.data.vertices])
+    return np.stack([p.min(0), p.max(0)], 1)
+
+
+def _prende(g, nome, lati, k):
+    if 'da' in g and not nome.startswith(tuple([g['da']] if isinstance(g['da'], str) else g['da'])):
+        return False
+    if 'aperti' in g:
+        usi = np.zeros(len(k.data.edges), int)
+        np.add.at(usi, [l.edge_index for l in k.data.loops], 1)
+        if (usi == 1).sum() < g['aperti']:
+            return False
+    if 'scatola' not in g:
+        return True
+    s = np.array(g['scatola'], float)
+    if g.get('tocca'):
+        lati = np.repeat(lati.mean(1)[:, None], 2, 1)
+    dentro = lambda q: bool(np.all(q[:, 0] >= s[:, 0]) and np.all(q[:, 1] <= s[:, 1]))
+    return dentro(lati) or bool(g.get('specchio')) and dentro(np.array([-lati[0][::-1], lati[1], lati[2]]))
+
+
+def _muovi(k, g, lati):
+    if 'cresci' in g:
+        c = lati.mean(1)
+        s = 1 + 2 * np.array(g['cresci'], float) / np.maximum(lati[:, 1] - lati[:, 0], 1e-6)
+        k.data.transform(GIOCO @ Matrix.Translation(c) @ Matrix.Diagonal((*s, 1)) @ Matrix.Translation(-Vector(c)) @ GIOCO.inverted())
+    if 'gira' in g:
+        v = 1 if lati[0].mean() > 0 or not g.get('specchio') else -1
+        perno, asse = Vector(g['gira']['perno']), Vector(g['gira']['asse'])
+        perno.x *= v
+        asse.y *= v
+        asse.z *= v
+        k.data.transform(GIOCO @ Matrix.Translation(perno) @ Matrix.Rotation(math.radians(g['gira']['gradi']), 4, asse) @ Matrix.Translation(-perno) @ GIOCO.inverted())
+    if 'sposta' in g:
+        k.data.transform(Matrix.Translation(GIOCO.to_3x3() @ Vector(g['sposta'])))
+
+
+def _dritto(k):
+    """tutte le facce guardano fuori"""
+    bm = bmesh.new()
+    bm.from_mesh(k.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(k.data)
+    bm.free()
+
+
+def _unisci(pezzi):
+    pezzi = sorted(pezzi, key=lambda q: -np.prod([max(x, .01) for x in q[1].dimensions]))
+    tutto = pezzi[0][1]
+    for nome, k in pezzi[1:]:
+        m = tutto.modifiers.new('u', 'BOOLEAN')
+        m.solver, m.operation, m.object = 'MANIFOLD', 'UNION', k
+        dg = bpy.context.evaluated_depsgraph_get()
+        nuova = bpy.data.meshes.new_from_object(tutto.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+        tutto.modifiers.clear()
+        if len(nuova.polygons) < len(tutto.data.polygons) * .3:
+            raise SystemExit(f'non si unisce: {nome} {_scatola(k).round(2).tolist()}')
+        tutto.data = nuova
+        bpy.data.objects.remove(k)
+    tutto.name = 'Composto'
+    B.di('unito:', len(tutto.data.polygons), 'facce')
+    return tutto
