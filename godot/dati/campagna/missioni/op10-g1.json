@@ -36,9 +36,9 @@
   {"id": "batteria_sud", "parte": "giappone", "pos": [23930, 11972], "arma": "flak_76", "portata_m": 3000, "efficacia": 0.02}
  ],
  "obiettivi": [
-  {"id": "campo", "genere": "principale", "testo": "op10-g1.obiettivo.campo", "riesce": {"tipo": "dopo", "innesco": "cessato", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "niente", "secondi": 0}},
-  {"id": "nuvola", "genere": "dinamico", "testo": "op10-g1.obiettivo.nuvola", "quando": {"tipo": "dopo", "innesco": "dietro", "secondi": 0.5}, "riesce": {"tipo": "dopo", "innesco": "fuori_ora", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "testardo", "secondi": 0}},
-  {"id": "vecchio", "genere": "dinamico", "testo": "op10-g1.obiettivo.vecchio", "quando": {"tipo": "dopo", "innesco": "aiuto", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "aiutato", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "si_arrangia", "secondi": 0}, {"tipo": "dopo", "innesco": "vecchio_giu", "secondi": 0}]}}
+  {"id": "campo", "genere": "principale", "testo": "op10-g1.obiettivo.campo", "segna": ["corsari_a", "corsari_b", "bassi_a", "bassi_b"], "poi": [{"cosa": "hangar_2", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "cessato", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "niente", "secondi": 0}},
+  {"id": "nuvola", "genere": "dinamico", "testo": "op10-g1.obiettivo.nuvola", "segna": ["nuvola"], "quando": {"tipo": "dopo", "innesco": "dietro", "secondi": 0.5}, "riesce": {"tipo": "dopo", "innesco": "fuori_ora", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "testardo", "secondi": 0}},
+  {"id": "vecchio", "genere": "dinamico", "testo": "op10-g1.obiettivo.vecchio", "segna": ["cacciatori"], "quando": {"tipo": "dopo", "innesco": "aiuto", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "aiutato", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "si_arrangia", "secondi": 0}, {"tipo": "dopo", "innesco": "vecchio_giu", "secondi": 0}]}}
  ],
  "esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "campo", "stato": "riuscito"}, "attesa_s": 19}, "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "campo", "stato": "fallito"}]}, "attesa_s": 9}},
  "stelle": [

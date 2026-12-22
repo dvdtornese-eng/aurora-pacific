@@ -1,0 +1,160 @@
+{
+ "id": "ki43",
+ "categoria": "aereo",
+ "nome": "Nakajima Ki-43-II «Oscar»",
+ "versione": 1,
+ "misure": [
+  10.84,
+  2.28,
+  8.94
+ ],
+ "scatola": [
+  [
+   -5.42,
+   -0.837,
+   -2.523
+  ],
+  [
+   5.42,
+   1.446,
+   6.42
+  ]
+ ],
+ "scena": "res://mezzi/aerei/ki43/ki43.tscn",
+ "dal": "1942-11-01",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "uso": "Caccia dell'Esercito giapponese: Nuova Guinea (operazione 5) e Leyte (operazione 9).",
+ "lontano_da": 300,
+ "elica_raggio": 1.41,
+ "elica_pale": 3,
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    0.63,
+    0.45
+   ]
+  ],
+  "bocche": [
+   [
+    0.13,
+    0.56,
+    -1.95
+   ],
+   [
+    -0.13,
+    0.56,
+    -1.95
+   ]
+  ],
+  "scarichi": [
+   [
+    0.62,
+    -0.02,
+    -0.85
+   ],
+   [
+    -0.62,
+    -0.02,
+    -0.85
+   ]
+  ],
+  "luci": [
+   [
+    5.29,
+    0.11,
+    -0.4
+   ],
+   [
+    -5.29,
+    0.11,
+    -0.4
+   ],
+   [
+    0,
+    0.34,
+    6.41
+   ]
+  ],
+  "serbatoi": [
+   [
+    0.9,
+    -0.4,
+    0.2
+   ],
+   [
+    -0.9,
+    -0.4,
+    0.2
+   ]
+  ],
+  "carichi": [
+   [
+    1.5,
+    -0.5,
+    0.1
+   ],
+   [
+    -1.5,
+    -0.5,
+    0.1
+   ]
+  ],
+  "dorso": [
+   [
+    0.2,
+    0.55,
+    2.0
+   ]
+  ],
+  "ala": [
+   [
+    2.8,
+    -0.05,
+    0.2
+   ]
+  ],
+  "muso": [
+   [
+    0.3,
+    0.4,
+    -1.0
+   ]
+  ],
+  "coda": [
+   [
+    0.05,
+    0.8,
+    5.2
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    -0.05,
+    -2.03
+   ]
+  ]
+ },
+ "da_rifare": [
+  "È un Ki-43-II: a febbraio 1943 l'11° Sentai volava ancora la prima versione, con l'elica a due pale; la II arriva in Nuova Guinea a metà 1943.",
+  "I vani delle ruote sono dipinti, come nell'originale.",
+  "Manca il pilota."
+ ],
+ "fonti": {
+  "misure": "Apertura 10,84 m, lunghezza 8,92 m (Ki-43-II)",
+  "livrea": "Verde scuro n. 21 steso ai reparti e metallo sotto: N. Millman, armahobbynews.pl 9/5/2025 e aviationofjapan.com 24/10/2012. Fulmine diagonale dell'11° Sentai: pacificwrecks.com/unit/jaaf/11.html (1ª squadriglia bianca) e j-aircraft.com (3ª bianca): il colore per squadriglia è [DA VERIFICARE]. La forma esatta del fulmine è disegnata a memoria delle descrizioni [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "triangoli": {
+  "vicino": 39056,
+  "lontano": 1713
+ },
+ "texture_px": 4096,
+ "elica_verso": 1
+}

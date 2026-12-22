@@ -1,0 +1,92 @@
+{
+ "id": "bomba_800",
+ "categoria": "ordigno",
+ "nome": "Bomba perforante Tipo 99 n. 80 Mk 5 da 800 chili",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bomba perforante della Marina giapponese, ricavata da un proiettile da 40 cm: quella che affondò la Arizona. La portano i B5N in quota.",
+ "origine": {
+  "avanti": "-z",
+  "destra": "-x",
+  "alto": "-y"
+ },
+ "misure": {
+  "larghezza": 0.41,
+  "altezza": 0.477,
+  "lunghezza": 2.426
+ },
+ "quota": -0.2076,
+ "triangoli": {
+  "vicino": 1400,
+  "lontano": 156
+ },
+ "texture": {
+  "vicino": 512,
+  "lontano": 64
+ },
+ "fondo": -9,
+ "lontano_da": 120,
+ "lontano_voxel": 0.017,
+ "briciole": 0.15,
+ "lontano_intero": true,
+ "sporge": 0.02,
+ "raggio": 0.06,
+ "ombra_m": 0.4,
+ "lontano_cuoci": [
+  0.1,
+  0.3
+ ],
+ "livrea": {
+  "chiaro": 0.9,
+  "dettaglio": 0.35,
+  "zone": [
+   {
+    "colore": "#74786F",
+    "ruvido": 0.6,
+    "metallo": 0.1
+   },
+   {
+    "colore": "#3F6B45",
+    "y": [
+     1.02,
+     9
+    ],
+    "ruvido": 0.6,
+    "metallo": 0.1
+   },
+   {
+    "colore": "#D8D6CC",
+    "y": [
+     0.965,
+     1.02
+    ],
+    "ruvido": 0.6,
+    "metallo": 0.1
+   }
+  ],
+  "colature": "#3B3C38",
+  "sabbia": "#74786F"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Bomba giapponese Tipo 99 n. 25 fatta con Meshy sull'account di Davide il 22/12/2026 da una fotografia del manuale «Japanese Explosive Ordnance» della tipografia del governo USA (dominio pubblico, https://commons.wikimedia.org/wiki/File:Type_99_No._25_Ordinary_Bomb_Model_1.jpg); originale senza texture di 582.200 triangoli, 14 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo dell'originale di Meshy, tinte date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [],
+ "fonti": {
+  "misure": "2,426 m x 41 cm (docs/godot/MODELLI-DA-GENERARE.md); la forma è quella della n. 25, che ha lo stesso rapporto fra lunghezza e diametro",
+  "colore": "grigia, punta verde e fascia bianca (j-aircraft.com) [DA VERIFICARE]"
+ }
+}

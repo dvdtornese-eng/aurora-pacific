@@ -59,7 +59,7 @@
  ],
 
  "obiettivi": [
-  { "id": "roi", "genere": "principale", "testo": "op1-m3.obiettivo.roi",
+  { "id": "roi", "genere": "principale", "testo": "op1-m3.obiettivo.roi", "segna": ["*terra"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "fuori", "secondi": 0 },
     { "tipo": "distanza", "a": "giocatore", "b": "pista", "sopra_m": 7000 },
@@ -67,11 +67,11 @@
      { "tipo": "dopo", "innesco": "due_giu", "secondi": 5 },
      { "tipo": "dopo", "innesco": "mollano", "secondi": 5 } ] } ] },
    "fallisce": { "tipo": "dopo", "innesco": "basta_cosi", "secondi": 5 } },
-  { "id": "trova", "genere": "dinamico", "testo": "op1-m3.obiettivo.trova",
+  { "id": "trova", "genere": "dinamico", "testo": "op1-m3.obiettivo.trova", "segna": ["pista"],
    "quando": { "tipo": "dopo", "innesco": "riga", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "trovata_io", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "trovata_tre", "secondi": 0 } },
-  { "id": "segna", "genere": "dinamico", "testo": "op1-m3.obiettivo.segna",
+  { "id": "segna", "genere": "dinamico", "testo": "op1-m3.obiettivo.segna", "segna": ["munizioni"],
    "quando": { "tipo": "dopo", "innesco": "passa_basso", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "segnato", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "basta_cosi", "secondi": 0 } },

@@ -39,9 +39,9 @@ fra i gratuiti di Meshy. Si genera un aereo solo se non arriva da lì; le misure
 | 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | **fatto, 35** | `op1-m4`, `op1-s2`. Preparato in Blender e nel gioco (`mezzi/navi/minneapolis`) |
 | 2 | `nagara` | Incrociatore leggero classe Nagara, tre fumaioli, uno per tutti | lungo 162,1; largo 14,2; pesca 4,8 | **fatto, 50** | `op1-m2`, `op3-m2`. Dalla foto dell'Abukuma del 1941; la prova dall'Isuzu del 1944 aveva un elicottero inventato. Nel gioco (`mezzi/navi/nagara`) |
 | 3 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | **fatta, 0** | [«Depth Charge» di theanh75](https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376), CC0. La stessa forma fa `bomba_1000` (AN-M65) e `bomba_100` (AN-M30) |
-| 4 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | **generato, 20**; da scaricare | lo portano TBF e TBD |
-| 5 | `bomba_250` | Bomba giapponese Tipo 99 n. 25 | lunga 1,727; diametro 0,292; alette 0,413 | **generata, 20**; da scaricare | la stessa forma fa la n. 6 da 60 kg: lunga 1,073; diametro 0,225 |
-| 6 | `bomba_800` | Bomba perforante giapponese Tipo 99 n. 80 Mk 5 | lunga 2,426; diametro 0,410; corpo 1,324 | 0: la forma della n. 25 | lunghezza e diametro stanno nello stesso rapporto (5,9): si distingue per misura e colori |
+| 4 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | **fatto, 20** | lo portano TBF e TBD. Nel gioco (`mezzi/ordigni/siluro_mk13`) |
+| 5 | `bomba_250` | Bomba giapponese Tipo 99 n. 25 | lunga 1,727; diametro 0,292; alette 0,413 | **fatta, 20** | nel gioco (`mezzi/ordigni/bomba_250`); la stessa forma fa la n. 6 da 60 kg: lunga 1,073; diametro 0,225 |
+| 6 | `bomba_800` | Bomba perforante giapponese Tipo 99 n. 80 Mk 5 | lunga 2,426; diametro 0,410; corpo 1,324 | **fatta, 0**: la forma della n. 25 | lunghezza e diametro stanno nello stesso rapporto (5,9): si distingue per misura e colori |
 | 7 | `trasporto` | Nave da carico tipo Kinryu Maru (era davvero a Wake) | lunga 146; larga 19,0; pesca 8,2 [DA VERIFICARE] | **fatta, 0** | `op1-m2`. [«Second World War cargo ship» di dom111](https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9), CC0, generica. Nel gioco (`mezzi/navi/trasporto`) |
 
 Se la community ha già uno di questi con la licenza giusta, il suo costo passa al primo della lista qui sotto.

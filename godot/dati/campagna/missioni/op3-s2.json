@@ -36,10 +36,10 @@
   {"id": "fuoco_asashio", "parte": "giappone", "nave": "asashio", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.45}
  ],
  "obiettivi": [
-  {"id": "ferma", "genere": "principale", "testo": "op3-s2.obiettivo.ferma", "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "scatto", "secondi": 9}, {"tipo": "dopo", "innesco": "niente_foto", "secondi": 4}]}]}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 4}},
-  {"id": "quale", "genere": "dinamico", "testo": "op3-s2.obiettivo.quale", "quando": {"tipo": "dopo", "innesco": "quale", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "quella", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "la_indica", "secondi": 0}},
-  {"id": "apri", "genere": "dinamico", "testo": "op3-s2.obiettivo.apri", "quando": {"tipo": "dopo", "innesco": "apri_tu", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "porta_aperta", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 0}},
-  {"id": "foto", "genere": "dinamico", "testo": "op3-s2.obiettivo.foto", "quando": {"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "infierisce", "secondi": 0}, {"tipo": "dopo", "innesco": "niente_foto", "secondi": 0}]}}
+  {"id": "ferma", "genere": "principale", "testo": "op3-s2.obiettivo.ferma", "segna": [{"cosa": "mikuma", "dopo": "quella"}, {"cosa": "mikuma", "dopo": "la_indica"}], "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "scatto", "secondi": 9}, {"tipo": "dopo", "innesco": "niente_foto", "secondi": 4}]}]}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 4}},
+  {"id": "quale", "genere": "dinamico", "testo": "op3-s2.obiettivo.quale", "segna": ["mikuma", "mogami"], "quando": {"tipo": "dopo", "innesco": "quale", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "quella", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "la_indica", "secondi": 0}},
+  {"id": "apri", "genere": "dinamico", "testo": "op3-s2.obiettivo.apri", "segna": ["arashio"], "quando": {"tipo": "dopo", "innesco": "apri_tu", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "porta_aperta", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 0}},
+  {"id": "foto", "genere": "dinamico", "testo": "op3-s2.obiettivo.foto", "segna": ["mikuma"], "quando": {"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "infierisce", "secondi": 0}, {"tipo": "dopo", "innesco": "niente_foto", "secondi": 0}]}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "ferma", "stato": "riuscito"}, "attesa_s": 12},

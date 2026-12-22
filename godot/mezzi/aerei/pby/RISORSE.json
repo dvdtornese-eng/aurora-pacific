@@ -1,0 +1,19 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/3d59b109c8b741ebad48cb9bc346679a «PBY-6A Catalina»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta pby.json: tolti radar, antenne, insegne e numeri danesi e le gambe del carrello, ruote su nei vani, galleggianti che si aprono, parti mobili sui perni, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Finestrini, vetri e motori dall'originale; vernici, giunti, stelle disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ]
+}
