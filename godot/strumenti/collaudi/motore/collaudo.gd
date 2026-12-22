@@ -169,8 +169,14 @@ func _tappa(t: Dictionary, formato: String) -> void:
 		if a.get("dal_secondo_giro", false) and _giri < 2:
 			continue
 		await _azione(a)
-	for i: int in int(t.get("attesa", 30)):
+	# l'attesa è scritta in fotogrammi da 1/60: su uno schermo a 120 passerebbe la metà del tempo e la foto uscirebbe col sipario ancora a mezz'aria
+	var attesa: int = int(t.get("attesa", 30))
+	var passati: int = 0
+	var passato: float = 0.0
+	while passati < attesa or passato < attesa / 60.0 - 0.001:
 		await get_tree().process_frame
+		passati += 1
+		passato += get_process_delta_time() / maxf(Engine.time_scale, 0.001)
 	orologio.append(Time.get_ticks_msec())
 	if _lento:
 		get_viewport().scaling_3d_scale = 0.15   # qui e non all'avvio: il gioco sceglie la sua quando apre una scena

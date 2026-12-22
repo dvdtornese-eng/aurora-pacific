@@ -55,13 +55,15 @@ if [ $PREPARA = no ]; then
 fi
 
 unset GITHUB_ENV
-GODOT="$("$QUI/installa-godot.sh" "$HOME/Library/Caches/aurora-godot-4.8" ios.zip | tail -1)"; export GODOT
-OPZIONI=(--progetto "$PROGETTO" --per ios --rilascio true --impacchetta false --renderer-vero true --shader true)
+# HOME spostata solo per Godot: i suoi modelli di esportazione (oltre 1 GB) restano nella cache, non nel Godot di chi usa questo Mac
+CASA="$HOME/Library/Caches/aurora-godot-4.8"
+GODOT="$(HOME="$CASA" "$QUI/installa-godot.sh" "$CASA" ios.zip | tail -1)"; export GODOT
+OPZIONI=(--progetto "$PROGETTO" --per ios --rilascio true --impacchetta false --renderer-vero true)   # senza --shader: in 4.8.0 per Metal non serve ancora, vedi esporta.mjs
 PACCO="$RADICE/godot-prove/pacchi/$PROGETTO-ios"
 [ $PROVA = no ] && { OPZIONI+=(--puro true); PACCO="$PACCO-app"; }
 # se il progetto non è cambiato dall'ultima volta si riparte da ciò che è già compilato
 VERSIONE="$(git -C "$RADICE" rev-parse HEAD) $(git -C "$RADICE" status --porcelain -- godot | shasum | cut -c1-12)"
-if [ "$(cat "$PACCO/versione.txt" 2>/dev/null)" != "$VERSIONE" ]; then node "$QUI/esporta.mjs" "${OPZIONI[@]}"; echo "$VERSIONE" > "$PACCO/versione.txt"; fi
+if [ "$(cat "$PACCO/versione.txt" 2>/dev/null)" != "$VERSIONE" ]; then HOME="$CASA" node "$QUI/esporta.mjs" "${OPZIONI[@]}"; echo "$VERSIONE" > "$PACCO/versione.txt"; fi
 DIARIO="$PACCO/xcodebuild.log"
 compila() {   # con --prepara: tutto tranne la firma
   xcodebuild -project "$PACCO/$NOME.xcodeproj" -scheme "$NOME" -configuration Debug PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE" -derivedDataPath "$PACCO/dd" "$@" build > "$DIARIO" 2>&1 \

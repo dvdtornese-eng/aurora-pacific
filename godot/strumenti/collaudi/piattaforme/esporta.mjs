@@ -4,7 +4,8 @@
 // Scrive godot-prove/pacchi/<progetto>-<piattaforma>.tar.gz (un tar: gli artefatti di GitHub perdono i permessi di esecuzione).
 // --rilascio true usa i motori definitivi (veloci, per misurare); --impacchetta false lascia solo la cartella.
 // --shader true prepara gli shader dentro l'app (prima apertura più veloce). Serve una finestra: con --headless Godot lo salta
-// senza dirlo. Per Metal (Mac, iPhone) serve un Mac con Xcode.
+// senza dirlo. Per Metal (Mac, iPhone) in Godot 4.8.0 NON conviene: provato su un Mac vero il 22/12, prima apertura da 32 a 26 s e 28 errori
+// all'avvio. Sono difetti di Godot: #126543 (corretto per la 4.9) e #123266. Da riprovare quando si cambia versione.
 // Con --puro true esporta invece l'app per i giocatori: niente motore di collaudo, renderer del progetto, Android per telefoni veri.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,8 +41,9 @@ function esporta(p, per, g) {
   const { comandi, env } = shader ? schermo([g, '--audio-driver', 'Dummy']) : { comandi: [g, '--headless'], env: process.env };
   const r = spawnSync(comandi[0], [...comandi.slice(1), '--path', dove, op.rilascio === 'true' ? '--export-release' : '--export-debug', x.modello, path.join(uscita, x.file)], { encoding: 'utf8', env, timeout: 900000, maxBuffer: 1 << 28 });
   const testo = `${r.stdout}\n${r.stderr}`;
-  // con la finestra aperta l'editor legge anche i passi delle particelle che non esistono: è un suo rumore, non un difetto dell'app
-  const guai = errori(testo).filter((e) => !(shader && /Index p_pass = \d+ is out of bounds/.test(e)));
+  // con la finestra aperta l'editor legge anche i passi delle particelle che non esistono, e prova ad aprire i .csv delle lingue
+  // come traduzioni (quelle vere, .translation, nel pacchetto ci sono): è un suo rumore, non un difetto dell'app
+  const guai = errori(testo).filter((e) => !(shader && /Index p_pass = \d+ is out of bounds|expected type: Translation|Failed loading resource: res:\/\/\S+\.csv|"res\.is_null\(\)" is true\. Returning: p_path/.test(e)));
   if (shader && !testo.includes('baking_shaders')) guai.push('gli shader non sono stati preparati: manca «baking_shaders» nel diario');
   const fatti = fs.readdirSync(uscita);
   if (r.status !== 0 || guai.length || !fatti.some((f) => f.startsWith('AuroraPacific3D'))) {

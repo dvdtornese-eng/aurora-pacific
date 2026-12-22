@@ -72,9 +72,10 @@ async function foto(p) {
     fs.rmSync(path.join(uscita, f), { recursive: true, force: true });
     const grafica = op.grafica ? String(op.grafica).split(' ') : ['--rendering-method', x.renderer];
     // passo fisso: stessa foto a ogni giro. Con --misura il tempo scorre davvero, senza aspettare lo schermo.
+    // --passo 120: finge uno schermo da 120 fotogrammi al secondo.
     // --lunga MINUTI: come gioca una persona, con lo schermo che detta il ritmo.
     const lunga = Number(op.lunga || 0);
-    const tempo = lunga ? [] : op.misura ? ['--disable-vsync'] : ['--fixed-fps', '60'];
+    const tempo = lunga ? [] : op.misura ? ['--disable-vsync'] : ['--fixed-fps', String(op.passo || 60)];
     // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
     const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
