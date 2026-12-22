@@ -217,12 +217,28 @@ func prova_manetta_e_pulsanti_di_volo() -> void:
 	b.smonta()
 
 
+## dove il pollice che vola si appoggia non ci può stare la carta: sull'iPad finiva sotto la leva (22/12)
+func prova_la_carta_non_sta_sotto_il_pollice() -> void:
+	for formato: String in Banco.FORMATI:
+		if Banco.FORMATI[formato][2] == 0:
+			continue
+		var b: Banco = Banco.new(radice, formato)
+		var schermo: Vector2 = Vector2(Banco.FORMATI[formato][0])
+		for lato: String in ["destra", "sinistra"]:
+			Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+			var c: Vector2 = b.centro(b.hud.carta)
+			var pollice: Rect2 = Rect2(0.0 if lato == "destra" else schermo.x / 2.0, schermo.y / 2.0, schermo.x / 2.0, schermo.y / 2.0)
+			verifica(not pollice.has_point(c), "%s, fuoco a %s: la carta sta a %s, sotto il pollice" % [formato, lato, c])
+		Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+		b.smonta()
+
+
 func prova_disposizione_scambiata() -> void:
 	var b: Banco = Banco.new(radice)
 	var largo: float = 844.0
 	var fuoco: float = b.centro(b.hud.pulsanti[&"fuoco"]).x
 	var carta: float = b.centro(b.hud.carta).x
-	# sul telefono la carta sta in alto, dalla parte dove il pollice che vola non arriva
+	# col tocco la carta sta in alto, dalla parte dove il pollice che vola non arriva
 	verifica(fuoco > largo / 2.0 and carta > largo / 2.0, "di serie: fuoco a destra, carta in alto a destra")
 	Impostazioni.scrivi("comandi/disposizione_tocco", "sinistra")
 	vicino(b.centro(b.hud.pulsanti[&"fuoco"]).x, largo - fuoco, 1.0, "scambiata: il fuoco va a sinistra, allo specchio")

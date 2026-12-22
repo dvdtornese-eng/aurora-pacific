@@ -207,8 +207,9 @@ func disponi() -> void:
 
 	# il gruppo del pollice, dall'angolo in basso a destra: [dal bordo destro, dal basso]
 	var base: float = dq + 10.0 if stretto else (0.0 if telefono else 24.0)
-	# su un telefono la carta sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva virtuale sparirebbe
-	var carta_alta: bool = telefono and schermo_a_tocco()
+	# col tocco la carta sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva virtuale sparirebbe
+	# (22/12: anche sui tablet, dove in basso a sinistra il pollice ci finiva proprio sopra)
+	var carta_alta: bool = schermo_a_tocco()
 	var posti: Dictionary[StringName, Vector2] = {
 		&"fuoco": Vector2(0, 0), &"turbo": Vector2(104, 4), &"freno": Vector2(108, 80), &"schivata": Vector2(14, 104),
 		&"ordine": Vector2(180, 8), &"carrello": Vector2(180, 80), &"flap": Vector2(180, 136) if stretto else Vector2(238, 80),
