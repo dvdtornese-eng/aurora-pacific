@@ -1,0 +1,57 @@
+{
+ "id": "pby",
+ "categoria": "nave",
+ "nome": "Consolidated PBY-5A Catalina, ferma sull'acqua",
+ "versione": 1,
+ "misure": [
+  31.7,
+  6.29,
+  19.21
+ ],
+ "scatola": [
+  [
+   -15.85,
+   -1.351,
+   -6.38
+  ],
+  [
+   15.85,
+   4.936,
+   12.83
+  ]
+ ],
+ "scena": "res://mezzi/aerei/pby/acqua.tscn",
+ "dal": "1942-05-15",
+ "al": "1945-09-02",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 36438,
+  "lontano": 2799
+ },
+ "texture_px": 4096,
+ "uso": "L'idrovolante di soccorso ammarato (op10-s1, uomini in mare). È lo stesso modello che vola, mezzi/aerei/pby: qui i galleggianti sono giù e lo zero è il pelo dell'acqua. Le immagini sono quelle dell'aereo, niente file in più da scaricare: per questo «id» resta pby, mentre nelle missioni il tipo è pby_ammarato.",
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "lontano_da": 700,
+ "pescaggio": 1.35,
+ "torri": [],
+ "punti": {
+  "occhi": [
+   [
+    0,
+    2.7,
+    -3.6
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Eliche ferme: sull'acqua i motori sono spenti.",
+  "Pescaggio preso dai galleggianti, che sfiorano l'acqua [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "Apertura 104 piedi (31,70 m); lunghezza dell'originale 19,2 m [DA VERIFICARE col PBY-5A]",
+  "livrea": "Blu-grigio sopra e grigio chiaro sotto, stelle senza rosso dalla metà di maggio 1942, niente strisce sul timone: Eduard 11198 «PBY-5A», NHHC, VP-44 a Midway. Nessun numero di reparto: non trovato con certezza"
+ }
+}

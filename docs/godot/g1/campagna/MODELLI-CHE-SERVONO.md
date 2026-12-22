@@ -45,6 +45,10 @@
 | Posamine Okinoshima |  | `op2-m2` |  | manca; il Fubuki può farne le veci | bersaglio della prima picchiata di op2-m2, legato fra due cacciatorpediniere: 125 metri, i piloti lo presero per un incrociatore leggero |
 | Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
 | Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
+| Portaerei di scorta classe Casablanca |  |  |  | c'è: `mezzi/navi/casablanca` (22/12, dallo stesso originale della Yorktown) | sono le navi che scappano a Samar: piccole, ponte piatto e una plancia sola |
+| Corazzata Yamato |  |  |  | c'è: `mezzi/navi/yamato` (22/12, dallo stesso originale della Haruna) | bersaglio visto da vicino in op9-m2 e op10-m3; per la Musashi si usa lo stesso modello |
+| Mezzo da sbarco |  |  |  | c'è: `mezzi/navi/mezzo_da_sbarco` (22/12, il Higgins di Meshy) | a Iwo Jima le prime ondate erano sui cingolati LVT: approssimazione dichiarata |
+| Idrovolante di soccorso sull'acqua |  |  |  | c'è: `mezzi/navi/pby_ammarato` (22/12, lo stesso aereo di `mezzi/aerei/pby` con i galleggianti giù) | fa anche il Mariner di op10-s1 finché manca il suo |
 
 ## Che cosa ferma ogni missione
 
