@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Luce calda e laterale di un'ora e mezza dopo l'alba, mare calmo: per un quarto di minuto deve sembrare una gita. Numeri di ripresa da rifinire guardandola.",
+ "id": "op1-s1",
+ "comandi_fermi": true,
+ "vero": "I Dauntless della Enterprise volano a coppie verso Ford Island; una petroliera americana fa rotta 70 gradi verso Honolulu; le radio della città trasmettono musica.",
+ "inventato": "Il mitragliere che batte il tempo con le dita, la coppia del giocatore, e che la petroliera sia così vicina a Oahu a quell'ora.",
+ "inquadrature": [
+  { "dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [2.4, 1.9, 6.6], "a": [1.9, 1.7, 5.6], "guarda": [0, 0.8, 0.8], "fov": [42, 38], "vicino": 0.1, "mano": 0.25,
+   "in_piedi": { "da": [1.6, 2.3, 8.0], "a": [1.2, 2.0, 6.8], "guarda": [0, 0.8, 0.8], "fov": [56, 52] },
+   "nota": "Dalla coda: il mitragliere seduto all'indietro, guarda verso di noi, il tettuccio aperto, due dita battono il tempo sul bordo. Suono: una chitarra hawaiana lontana, sottile, con il fruscio della radio AM; sotto, il motore." },
+  { "dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-15, -2.6, -13], "a": [-12, -2.0, -10], "guarda": [0, 0.2, 0], "fov": [40, 37], "mano": 0.2,
+   "in_piedi": { "da": [-13, -3.4, -20], "a": [-10.5, -2.8, -16], "guarda": [0, 0.4, 0], "fov": [54, 50] },
+   "nota": "Il capocoppia da sotto e davanti, con il sole sulla pancia chiara dell'ala: i buchi dei freni di picchiata, la stella con il cerchietto rosso al centro, com'era allora. Suono: la musica un poco più chiara." },
+  { "dura": 3.2, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-150, 26, -125], "a": [-128, 21, -104], "guarda": [0, 9, 0], "fov": [40, 43], "mano": 0.3,
+   "in_piedi": { "da": [-215, 36, -180], "a": [-190, 30, -158], "guarda": [0, 14, 0], "fov": [52, 55] },
+   "nota": "La petroliera bassa e lenta, il nome a prua che non si legge ancora; due puntini in cielo, piccoli: siamo noi. Suono: acqua, un secchio che sbatte, da un oblò la stessa canzone." },
+  { "dura": 2.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.8, 1.4, -6.4], "a": [5.0, 1.3, -5.5], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25,
+   "in_piedi": { "da": [4.4, 1.9, -9.4], "a": [3.8, 1.7, -8.0], "fov": [58, 54] },
+   "nota": "Il giocatore, occhiali alzati sulla fronte, il sole sul viso. Gira la testa verso la nave. Suono: il motore vicino copre la musica." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 12.5], "guarda": [0, -1.6, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4.2, 3.8, 17], "guarda": [0, -2, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: il compagno davanti, la nave a sinistra, e in fondo una riga azzurra che è l'isola. Il fumo, da qui, sembra foschia. Suono: la musica torna, dritta di prua." }
+ ]
+}

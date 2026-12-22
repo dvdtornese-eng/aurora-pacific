@@ -50,6 +50,6 @@ var vel: Vector3 = Vector3.ZERO    ## velocità del mezzo in quel momento: fumo 
 var forza: float = 1.0
 
 
-func _init(t: Tipo, p: Vector3 = Vector3.ZERO) -> void:
+func _init(t: Tipo = Tipo.SPARO, p: Vector3 = Vector3.ZERO) -> void:
 	tipo = t
 	pos = p

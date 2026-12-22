@@ -2,7 +2,7 @@ class_name Principale
 extends Node
 ## Il primo nodo del gioco e il percorso del giocatore: menu → briefing → volo → debriefing → menu. Una sola scena viva alla volta.
 ## Le schermate (area interfaccia) non si conoscono fra loro: chiedono con il segnale  chiede(azione: StringName, dati: Dictionary)
-##   gioca {missione, difficolta}   vola   riprova   menu   vai {scena}   esci
+##   gioca {missione, difficolta}   vola   riprova   riprendi (dall'ultimo punto di ripresa, se Sessione.ripresa c'è)   menu   vai {scena}   esci
 ## e ricevono, se ce l'hanno,  imposta_missione(dati: Dictionary)  e, dopo il volo,  imposta_esito(p: Partita).
 ## Da riga di comando, dopo `--`:  --scena=volo  --missione=op3-m1  --seme=7  --profilo=mobile   (servono a prove, foto e misure)
 
@@ -29,6 +29,7 @@ var seme: int = 0
 var nuova_partita: Callable = func() -> Partita: return _crea(PARTITA_VERA) as Partita
 var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) as SorgenteComandi
 
+var _da_ripresa: bool = false
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -75,11 +76,11 @@ func vai(nome: StringName) -> void:
 		await sipario.chiudi()
 	if _chiesta != nome or not is_inside_tree():
 		return
+	Sessione.chiudi()
 	if attuale != null:
 		remove_child(attuale)
 		attuale.queue_free()
 		attuale = null
-	Sessione.chiudi()
 	attuale = (load(SCENE[nome]) as PackedScene).instantiate()
 	scena = nome
 	if nome == &"volo":
@@ -110,6 +111,9 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 			vai(&"briefing" if esiste(&"briefing") else &"volo")
 		&"vola", &"riprova":
 			vai(&"volo")
+		&"riprendi":
+			_da_ripresa = Sessione.ripresa != null
+			vai(&"volo")
 		&"vai":
 			vai(StringName(dati["scena"]))
 		&"menu":
@@ -121,10 +125,18 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 
 
 func _comincia_il_volo() -> void:
+	var comandi: SorgenteComandi = nuovi_comandi.call() as SorgenteComandi
+	if _da_ripresa:                         # niente apertura: si è già in volo
+		_da_ripresa = false
+		if Sessione.riprendi(comandi):
+			return
 	var p: Partita = nuova_partita.call() as Partita
 	if p == null:
 		return
-	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, nuovi_comandi.call() as SorgenteComandi)
+	missione["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
+	if not missione.has("difficolta"):
+		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
 	var via: String = FILMATI % missione.get("id", "")
 	if FileAccess.file_exists(via):
 		var f: Filmato = Filmato.da_file(via)
