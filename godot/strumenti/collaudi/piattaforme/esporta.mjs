@@ -38,7 +38,7 @@ if (PURO) { PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
 // La vernice degli aerei resta com'è, è ciò che si guarda sempre da vicino.
 const LATI_WEB = [
   [/_lontano_/, 512], [/^mezzi\/(edifici|terra|ordigni)\//, 512], [/^mezzi\/.*_(normali|orm)/, 1024],
-  [/^mezzi\/navi\//, 1024], [/^personaggi\/.*_leggero_/, 512], [/^personaggi\//, 1024], [/^icona\.png/, 256],
+  [/^mezzi\/navi\//, 1024], [/^personaggi\//, 1024], [/^icona\.png/, 256],
 ];
 const rimpicciolisci = (f, testo) => {
   const lato = LATI_WEB.find(([re]) => re.test(f))?.[1];
@@ -62,6 +62,9 @@ function nonServe(dove, id) {
   via.push(...cartelle('mezzi/aerei').filter((m) => !usati.includes(`"${m}"`)).map((m) => `effetti/rottami/maglie/${m}*`));
   via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `isole/dati/${m}/*`));
   via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `dati/mappe/${m}.*`));
+  // chi parla in volto nel briefing: le battute di tutti stanno in un file solo, «id» comincia con la missione
+  const parla = JSON.stringify(Object.entries(JSON.parse(fs.readFileSync(path.join(dove, 'personaggi/voci/battute.json'), 'utf8')).battute).filter(([, b]) => JSON.stringify(b).includes(id)));
+  via.push(...['pilota-usa', 'pilota-giap'].filter((c) => !parla.includes(`"${c}"`)).map((c) => `personaggi/${c}/*`));
   for (const f of fs.readdirSync(path.join(dove, 'dati/campagna/missioni')).filter((f) => f.endsWith('.json') && f !== `${id}.json`)) {
     const altra = f.replace('.json', '');
     via.push(`dati/campagna/*/${f}`, `personaggi/voci/*/${altra}_*`);
