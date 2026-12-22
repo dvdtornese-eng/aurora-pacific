@@ -7,20 +7,20 @@ const ONDATE: int = 20
 const NAVE: String = "portaerei"
 const CICLO: Array[String] = ["caccia", "siluranti", "bombardieri", "assi"]
 const OGNI_CAPO: int = 5
-const RESPIRO: float = 9.0           ## s fra un'ondata e la prossima
-const TROPPO: float = 130.0          ## s: chi non ha finito si trova addosso anche la prossima
+const RESPIRO: float = 7.0           ## s fra un'ondata e la prossima
+const TROPPO: float = 85.0           ## s: chi non ha finito si trova addosso anche la prossima
 const SCHIVA: float = 2500.0         ## m: chi porta siluri o bombe sotto questa distanza la fa virare
 const REGGE: int = 9                 ## bombe che affondano la portaerei; un siluro vale tre
 ## di quanto cresce ogni ondata: [base, a ondata, massimo]
-const QUANTI: Dictionary[String, Array] = {"caccia": [2, 0.5, 7], "siluranti": [2, 0.35, 6], "bombardieri": [3, 0.3, 7], "assi": [1, 0.2, 4], "scorta": [1, 0.3, 4]}
+const QUANTI: Dictionary[String, Array] = {"caccia": [2, 0.6, 7], "siluranti": [2, 0.5, 7], "bombardieri": [3, 0.45, 8], "assi": [1, 0.3, 4], "scorta": [1, 0.4, 4]}
 const STELLE: Array[int] = [5, 10, ONDATE]     ## quante ondate per ogni stella
 ## da che ondata i nemici sono più esperti
-const ESPERTI: Dictionary[int, String] = {1: "novellino", 4: "normale", 9: "veterano", 15: "asso"}
-## aerei di chi attacca, per parte: caccia, silurante, bombardiere e il suo carico
+const ESPERTI: Dictionary[int, String] = {1: "novellino", 3: "normale", 6: "veterano", 11: "asso"}
 ## la sfida del giorno: la stessa battaglia per tutti, scritta dalla data (UTC), con una difficoltà in più che moltiplica i punti
 const SFIDE: Dictionary[String, float] = {"notte": 1.25, "tempesta": 1.25, "assi": 1.5}
 const CIELI: Dictionary[String, Dictionary] = {"notte": {"ora": 22.5, "livello": 0.2, "foschia": 0.1}, "tempesta": {"livello": 0.85, "foschia": 0.6, "rovesci": 4}}
-const PIU_ESPERTI: int = 8           ## con «assi» ogni ondata ha i piloti di quella che verrebbe tante ondate dopo
+const PIU_ESPERTI: int = 5           ## con «assi» ogni ondata ha i piloti di quella che verrebbe tante ondate dopo
+## aerei di chi attacca, per parte: caccia, silurante, bombardiere e il suo carico
 const AEREI: Dictionary[String, Dictionary] = {
 	"giappone": {"caccia": "a6m", "siluranti": "b5n", "bombardieri": "g4m", "siluro": "siluro_91", "bombe": "bombe_250_250"},
 	"usa": {"caccia": "f6f", "siluranti": "tbf", "bombardieri": "b25", "siluro": "siluro_mk13", "bombe": "bombe_500_x4"},

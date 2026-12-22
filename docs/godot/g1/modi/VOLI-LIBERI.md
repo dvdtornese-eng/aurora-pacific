@@ -7,7 +7,7 @@ Ciò che il gioco web aveva fuori dalla campagna e che nel gioco nuovo mancava. 
 |---|---|---|
 | Dogfight | tre ondate di caccia, un asso nell'ultima; niente carichi né atterraggio | `modi/dogfight.gd` |
 | Battaglia libera | due flotte, siluranti e bombardieri dalle due parti; vince chi salva la sua portaerei | `modi/libera.gd` |
-| Sopravvivenza | ondate senza fine attorno alla portaerei, sempre più esperte | `modi/sopravvivenza.gd` |
+| Sopravvivenza | venti ondate attorno alla portaerei, sempre più grosse ed esperte; chi gioca così così arriva alla settima, in dieci minuti | `modi/sopravvivenza.gd` |
 | Sfida del giorno | la sopravvivenza di oggi, uguale per tutti: stesso posto, stessi nemici, una difficoltà in più (notte, tempesta o assi) | `ModoSopravvivenza.scelte_del_giorno` |
 
 - Un volo libero è una **missione scritta al momento** (`Modi.missione(id, scelte)`) nello stesso formato di quelle della campagna: HUD, radio, obiettivi e scarico a pezzi la leggono senza sapere che non è scritta a mano. «Riprova» ne scrive un'altra con le stesse scelte; nella sfida del giorno il mondo resta lo stesso (la data, in tempo universale, decide tutto).
