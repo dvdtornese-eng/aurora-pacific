@@ -1,0 +1,19 @@
+[
+  {"nome": "mare-basso", "da": [0, 14, 0], "guarda": [-60, 6, -200], "fov": 62, "ora": 9.5, "livello": 0, "nota": "mare calmo a volo radente"},
+  {"nome": "mare-quota", "da": [-500, 900, 900], "guarda": [2200, 0, -2600], "fov": 60, "ora": 10.5, "livello": 0, "nota": "isola e laguna da 900 m"},
+  {"nome": "laguna", "da": [250, 260, -1500], "guarda": [1500, 0, -2900], "fov": 55, "ora": 11.5, "livello": 0, "nota": "barriera corallina, turchese, spiaggia"},
+  {"nome": "spiaggia", "da": [1080, 9, -2050], "guarda": [1750, 60, -2700], "fov": 60, "ora": 8.5, "livello": 0, "nota": "riva da vicino: risacca, palme, giungla"},
+  {"nome": "vulcano", "da": [300, 1050, -5200], "guarda": [2500, 520, -3000], "fov": 50, "ora": 7.0, "livello": 0.6, "foschia": 0.3, "nota": "montagna all'alba con le nuvole basse"},
+  {"nome": "atollo", "da": [-2000, 1400, -2300], "guarda": [-3800, 0, -4900], "fov": 55, "ora": 12.0, "livello": 0},
+  {"nome": "nuvole-dentro", "da": [-2500, 1650, 1500], "guarda": [2500, 1750, -2500], "fov": 60, "ora": 15.5, "livello": 0.7, "oggetti": [{"modello": "f4u", "pos": [-2478, 1648, 1484], "rot": [0, -51, 12]}], "nota": "tra i cumuli, nuvole vicinissime"},
+  {"nome": "cumulonembo", "da": [-6000, 700, 5000], "guarda": [2000, 3200, -4000], "fov": 65, "ora": 16.8, "livello": 1.6},
+  {"nome": "alba", "da": [-1500, 60, -2500], "guarda": [2500, 120, -3300], "fov": 50, "ora": 6.0, "livello": 0.4, "foschia": 0.2},
+  {"nome": "tramonto", "da": [1500, 40, 900], "guarda": [-2000, 60, -250], "fov": 55, "ora": 17.9, "livello": 0.6, "oggetti": [{"modello": "fletcher", "pos": [1230, 0, 770], "rot": [0, -60, 0], "galleggia": true, "lungo": 114.7, "largo": 12, "nodi": 28}]},
+  {"nome": "notte", "da": [-400, 300, 200], "guarda": [2300, 150, -2900], "fov": 60, "ora": 21.0, "livello": 0.5},
+  {"nome": "temporale", "da": [0, 35, 0], "guarda": [900, 45, -900], "fov": 62, "ora": 14.0, "livello": 3.0, "oggetti": [{"modello": "fletcher", "pos": [150, 0, -190], "rot": [0, 40, 0], "galleggia": true, "lungo": 114.7, "largo": 12, "nodi": 18}]},
+  {"nome": "flotta", "da": [-120, 75, 260], "guarda": [60, 8, -60], "fov": 55, "ora": 16.2, "livello": 0.3, "oggetti": [{"modello": "portaerei", "pos": [60, 0, -60], "rot": [0, 20, 0], "galleggia": true, "lungo": 250, "largo": 29, "nodi": 30}, {"modello": "fletcher", "pos": [-260, 0, -260], "rot": [0, 20, 0], "galleggia": true, "lungo": 114.7, "largo": 12, "nodi": 30}], "nota": "scie delle navi"},
+  {"nome": "combattimento", "da": [-260, 420, -1300], "guarda": [-60, 400, -1520], "fov": 60, "ora": 10.0, "livello": 0.4, "dopo": 0.6, "oggetti": [{"modello": "f4u", "pos": [-236, 413, -1326], "rot": [4, -42, -18]}], "effetti": [{"tipo": "esplosione_aria", "pos": [-70, 425, -1530]}, {"tipo": "flak", "pos": [60, 470, -1700]}, {"tipo": "flak", "pos": [-190, 455, -1660]}, {"tipo": "tracciante", "pos": [-232, 412, -1330], "verso": [0.68, 0.05, -0.73]}]},
+  {"nome": "esplosione-terra", "da": [1050, 60, -1900], "guarda": [1700, 30, -2650], "fov": 50, "ora": 15.0, "livello": 0.3, "dopo": 1.5, "effetti": [{"tipo": "esplosione_terra", "pos": [1500, 18, -2450], "scala": 1.5}]},
+  {"nome": "colpi-mare", "da": [0, 18, 0], "guarda": [40, 8, -160], "fov": 60, "ora": 10.0, "livello": 0.2, "dopo": 0.7, "effetti": [{"tipo": "colonna_acqua", "pos": [20, 0, -140]}, {"tipo": "spruzzo", "pos": [-18, 0, -80]}, {"tipo": "spruzzo", "pos": [-12, 0, -92]}, {"tipo": "spruzzo", "pos": [-6, 0, -104]}]},
+  {"nome": "nave-fuoco", "da": [-150, 55, 120], "guarda": [30, 15, -110], "fov": 55, "ora": 16.5, "livello": 0.4, "dopo": 4.0, "oggetti": [{"modello": "fletcher", "pos": [30, 0, -110], "rot": [0, 60, 0], "galleggia": true, "lungo": 114.7, "largo": 12, "nodi": 6}], "effetti": [{"tipo": "incendio", "pos": [30, 12, -110], "scala": 2.0}, {"tipo": "esplosione_nave", "pos": [45, 10, -100], "scala": 1.5}]}
+]

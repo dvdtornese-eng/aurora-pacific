@@ -14,6 +14,7 @@ var livella: float = 0.0             ## ali piatte a stick laterale fermo
 var limite_g: float = 0.0            ## non fa superare il carico massimo
 var compensa_picchiata: float = 0.0  ## toglie durezza e abbassamento del muso in picchiata
 var assist_virata: float = 0.0       ## stick laterale = inclina e tira (un pollice solo)
+var cuscino: float = 0.0             ## a stick fermo e a pelo di terra o d'acqua l'aereo smette di scendere da solo
 var smorzamento: float = 0.15        ## smorzamento minimo sempre presente
 
 ## moltiplicatori dichiarati del profilo (1 = l'aereo vero)
@@ -26,6 +27,7 @@ var g_max: float = 7.5               ## carico massimo con limite_g
 
 const BANCATA_ASSISTITA: float = 1.466  ## rad (84°) a stick laterale pieno
 const G_NEGATIVI: float = 2.5
+const ALTEZZA_CUSCINO: float = 40.0     ## m sul suolo dove il cuscino comincia; è pieno a metà
 
 
 ## vicino all'agilità di oggi: tutto a 1, ala e motore generosi (dichiarati qui, non nascosti nella fisica)
@@ -38,6 +40,7 @@ static func arcade() -> AiutiVolo:
 	p.limite_g = 1.0
 	p.compensa_picchiata = 1.0
 	p.assist_virata = 1.0
+	p.cuscino = 1.0
 	p.smorzamento = 1.0
 	p.molt_portanza = 3.0
 	p.molt_potenza = 1.3
@@ -55,7 +58,7 @@ static func realistica() -> AiutiVolo:
 ## valori scelti dal giocatore: le chiavi sono i nomi delle voci, quelle mancanti restano come in REALISTICA
 static func personalizzata(valori: Dictionary) -> AiutiVolo:
 	var p: AiutiVolo = AiutiVolo.new()
-	for chiave: String in ["assistenza", "anti_stallo", "coordinazione", "livella", "limite_g", "compensa_picchiata", "assist_virata", "smorzamento"]:
+	for chiave: String in ["assistenza", "anti_stallo", "coordinazione", "livella", "limite_g", "compensa_picchiata", "assist_virata", "cuscino", "smorzamento"]:
 		if valori.has(chiave):
 			var v: float = valori[chiave]
 			p.set(chiave, clampf(v, 0.0, 1.0))
@@ -100,6 +103,9 @@ func applica(m: VoloFisico, a: Aereo) -> void:
 	m.n_su = n_su
 	m.n_giu = n_giu
 	var n: float = n0 + sy * (n_su - n0) if sy >= 0.0 else n0 - sy * (n_giu - n0)
+	if cuscino > 0.0 and a.vel.y < 0.0 and m.altezza < ALTEZZA_CUSCINO and ly > 0.0:
+		var vicino: float = clampf((ALTEZZA_CUSCINO - m.altezza) / (ALTEZZA_CUSCINO * 0.5), 0.0, 1.0)
+		n += minf(-a.vel.y * 0.35, 1.5) * vicino * clampf(1.0 - absf(sy) * 4.0, 0.0, 1.0) * cuscino * vivo
 
 	# ---- virata assistita: lo stick laterale sceglie la bancata, e si tira quanto serve ----
 	var bancata_voluta: float = 0.0

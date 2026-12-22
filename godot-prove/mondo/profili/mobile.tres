@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ProfiloGrafico" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://comune/profilo_grafico.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"mobile"
+scala_3d = 0.75
+fps_obiettivo = 60
+antialias = 2
+renderer = &"mobile"
+mare_passo = 2.0
+mare_anelli = 6
+mare_cascate = 2
+mare_scie_px = 512
+mare_caustiche = true
+nuvole_volumetriche = false
+nuvole_scala = 0.25
+nuvole_passi = 24
+nuvole_passi_luce = 3
+nuvole_sagome_max = 350
+pioggia_gocce = 3000
+terreno_passo = 6.0
+piante_raggio = 900.0
+piante_densita = 0.75
+erba_raggio = 0.0
+ombre_distanza = 600.0
+ombre_cascate = 2
+ssao = false
+bagliore = true
+particelle_max = 1500
+particelle_densita = 0.75
+luci_lampo_max = 2
+distorsione_calore = false

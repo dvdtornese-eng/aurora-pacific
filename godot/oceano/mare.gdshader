@@ -21,7 +21,7 @@ uniform bool tre_cascate = true;
 uniform bool caustiche_accese = true;
 uniform bool schiuma_accesa = true;
 uniform bool leggero = false;         // telefono: meno letture di texture per pixel
-// metri dal mare aperto (R × 510) e verso il largo (G, B): la calcola barriera.gd dal fondale
+// metri dal ciglio della barriera (R × 510) e verso il largo (G, B): la calcola barriera.gd dal fondale
 uniform sampler2D barriera_mappa : hint_default_white, repeat_disable, filter_linear;
 
 // quanta luce toglie ogni metro d'acqua per canale (acqua oceanica limpida, come in grafica/mare.js)
@@ -30,14 +30,35 @@ const vec3 SABBIA = vec3(0.50, 0.45, 0.30);
 const vec3 SABBIA_FONDO = vec3(0.62, 0.60, 0.46);       // il fondo chiaro della laguna
 const vec3 CORALLO = vec3(0.165, 0.150, 0.085);
 // i colori dell'acqua per profondità, come appaiono a mezzogiorno (lineari)
-const vec3 ACQUA_RIVA = vec3(0.250, 0.520, 0.400);
-const vec3 TURCHESE = vec3(0.028, 0.386, 0.352);        // #2FA7A0
-const vec3 ACQUA_FONDA = vec3(0.010, 0.150, 0.215);
+const vec3 ACQUA_RIVA = vec3(0.300, 0.660, 0.560);      // acquamarina chiara sulla sabbia bianca, fino a 3-4 m
+const vec3 TURCHESE = vec3(0.028, 0.386, 0.352);        // #2FA7A0, da 6 a 10 m
+const vec3 ACQUA_FONDA = vec3(0.010, 0.170, 0.270);     // canali e buche
 const vec3 BLU_PASSO = vec3(0.0033, 0.027, 0.069);      // #0B2E4A
 const vec3 BLU_LARGO = vec3(0.0042, 0.030, 0.068);
 const vec3 BLU_TEMPESTA = vec3(0.010, 0.036, 0.042);
 const vec3 VERDE_CRESTA = vec3(0.0, 0.130, 0.105);
 const vec3 BIANCO_SCHIUMA = vec3(0.80, 0.84, 0.86);
+// sul basso fondale l'ombra di una nuvola toglie al più questa parte del sole (e quindi meno di tanto del colore)
+const float OMBRA_SUL_BASSO = 0.38;
+
+// l'orizzonte vero: la gonna, oltre MARE_PIEGA, si alza piano fino a finire alla depressione sqrt(2 · quota / raggio)
+// della Terra tonda (2,1 gradi da 4.300 m). Gemella di MagliaMare.depressione_disegnata()
+const float RAGGIO_TERRA = 6360000.0;
+const float MARE_PIEGA = 16000.0;
+const float MARE_FINE = 52000.0;
+
+// x = depressione vera da cui si comincia ad alzare, y = di quanto si stringono le depressioni più piccole
+vec2 mare_piegato(float quota) {
+	float inizio = atan(quota, MARE_PIEGA);
+	float fine = atan(quota, MARE_FINE);
+	float meta = mix(fine, sqrt(2.0 * quota / RAGGIO_TERRA), smoothstep(100.0, 400.0, quota));
+	return vec2(inizio, (inizio - meta) / max(inizio - fine, 1e-6));
+}
+
+// quanto l'aria deve coprire almeno il mare a questa distanza: sull'orizzonte è il cielo
+float mare_coperto(float dist) {
+	return smoothstep(9000.0, 50000.0, dist);
+}
 
 varying vec2 v_piano;      // punto prima dello spostamento, nella scena (vicino allo zero: le derivate restano precise)
 varying vec3 v_mondo;
@@ -66,7 +87,18 @@ void vertex() {
 	v_mondo = VERTEX;
 	v_luce = (cielo_colore(vec3(0.0, 1.0, 0.0)) + cielo_colore(normalize(vec3(0.3, 0.25, 0.3)))) * 0.5;
 	if (leggero) {
-		v_aria = aria_verso(v_mondo, CAMERA_POSITION_WORLD);
+		v_aria = aria_coperta(v_mondo, CAMERA_POSITION_WORLD, mare_coperto(length(v_mondo - CAMERA_POSITION_WORLD)));
+	}
+	if (!morfa) {
+		// la gonna lontana sale lungo lo sguardo (stessa distanza in linea d'aria: davanti e dietro non cambia niente)
+		vec3 da = VERTEX - CAMERA_POSITION_WORLD;
+		float piano = length(da.xz);
+		float quota = CAMERA_POSITION_WORLD.y;
+		if (piano > MARE_PIEGA && quota > 100.0) {
+			vec2 piega = mare_piegato(quota);
+			float giu = piega.x - (piega.x - atan(quota, piano)) * piega.y;
+			VERTEX = CAMERA_POSITION_WORLD + vec3(da.x / piano * cos(giu), -sin(giu), da.z / piano * cos(giu)) * length(da);
+		}
 	}
 }
 
@@ -103,19 +135,33 @@ float merletto(vec2 uv, float quanta, float impronta_uv) {
 float velo_schiuma(vec2 uv, vec2 dx, vec2 dy, float q, float lontano) {
 	vec4 t = textureGrad(schiuma_trama, uv, dx, dy);
 	float filo = clamp((t.r * 0.72 + t.g * 0.28 - 0.5) * 1.45 + 0.5, 0.0, 1.0);
-	float velata = smoothstep(0.90 - q, 1.14 - q, filo) * smoothstep(0.0, 0.15, q) * mix(0.45, 0.95, q);
+	float morbido = leggero ? 0.08 : 0.0;     // l'immagine a scala ridotta vuole bordi più larghi
+	float velata = smoothstep(0.90 - q - morbido, 1.14 - q + morbido, filo) * smoothstep(0.0, 0.15, q) * mix(0.45, 0.95, q);
 	float piena = smoothstep(0.74, 1.08, q) * (0.28 + 0.72 * filo);
 	return mix(max(velata, piena), q * (0.20 + 0.55 * q), lontano);
 }
 
 void fragment() {
 	vec3 camera = CAMERA_POSITION_WORLD;
-	vec3 V = camera - v_mondo;
+	vec3 punto = v_mondo;
+	vec2 piano = v_piano;
+	if (!morfa && camera.y > 100.0) {
+		// sulla gonna alzata il punto del mare piatto si ricava dallo sguardo (la piega al contrario)
+		vec3 sguardo = normalize((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - camera);
+		float giu = asin(clamp(-sguardo.y, -1.0, 1.0));
+		vec2 piega = mare_piegato(camera.y);
+		if (giu < piega.x) {
+			giu = piega.x - (piega.x - giu) / piega.y;
+			piano = camera.xz + normalize(sguardo.xz) * (camera.y / tan(max(giu, 1e-4)));
+			punto = vec3(piano.x, 0.0, piano.y);
+		}
+	}
+	vec3 V = camera - punto;
 	float dist = length(V);
 	V /= dist;
-	vec2 p = v_piano + origine.xz;
-	vec2 dpx = dFdx(v_piano);
-	vec2 dpy = dFdy(v_piano);
+	vec2 p = piano + origine.xz;
+	vec2 dpx = dFdx(piano);
+	vec2 dpy = dFdy(piano);
 	// metri coperti da un pixel: la media geometrica dei due lati (radente è molto allungato)
 	float impronta = sqrt(length(dpx) * length(dpy)) + 0.001;
 	vec2 vv = normalize(vento + vec2(1e-4));
@@ -170,9 +216,11 @@ void fragment() {
 		nv = 0.04;
 	}
 	float sv = sqrt(var);
-	float nuvola = sole_tra_nuvole(v_mondo);
+	float nuvola = sole_tra_nuvole(punto);
 	float giorno = 1.0 - smoothstep(0.55, 0.95, copertura);
 	vec3 sole = sole_colore * nuvola;
+	// sul basso fondale (laguna, sabbia bagnata) e sulla schiuma l'ombra di una nuvola è più mite: non annera
+	vec3 sole_mite = sole_colore * mix(1.0 - OMBRA_SUL_BASSO, 1.0, nuvola);
 	vec3 luce_diffusa = v_luce;
 
 	// ---- riflesso del cielo: Fresnel medio sulle onde nascoste nel pixel ----
@@ -225,7 +273,11 @@ void fragment() {
 		float scuro = macchie * mix(0.55, 0.85, fondo.z);
 		suolo = mix(suolo, CORALLO * (0.8 + 0.4 * vicino.r), scuro);
 		float sott_acqua = max(sole_dir.y, 0.35);
-		vec3 luce = sole * sott_acqua * 0.60 + luce_diffusa * 0.60;
+		// il colore che esce dalla laguna è quello dell'acqua, non quello del sole basso: la luce diretta qui perde quasi
+		// tutto il giallo e al mattino si rialza un poco (come fa l'occhio), o il turchese diventa verde bosco
+		vec3 sole_basso = mix(sole_mite, vec3(dot(sole_mite, vec3(0.30, 0.55, 0.15))), 0.75 * (1.0 - buio))
+				* (1.0 + 0.75 * (1.0 - smoothstep(0.20, 0.75, sole_dir.y)) * (1.0 - buio));      // di notte la luna resta azzurra
+		vec3 luce = sole_basso * sott_acqua * 0.60 + luce_diffusa * 0.60;
 		float reti = 0.0;
 		if (caustiche_accese && dist < 900.0 && pf < 12.0) {
 			vec2 uc = q / 17.0 + g * 0.35 + (vec2(vicino.a, vicino.b) - 0.5) * 0.6;
@@ -240,15 +292,17 @@ void fragment() {
 		suolo *= luce * (1.0 + reti * 1.3 - 0.08 * step(0.001, reti));
 		vec3 passa = exp(-ASSORBE * (cammino * 0.7 + pf * 0.5 / sott_acqua));
 		vec3 nel_velo = 1.0 - exp(-ASSORBE * (cammino + pf) * 0.9);
-		dentro = suolo * passa + diffusa * nel_velo;
-		// il colore guida per profondità: chiaro a riva, turchese sotto i 15 m, poi blu, senza gradini
-		vec3 tinta = mix(ACQUA_RIVA, TURCHESE, smoothstep(1.5, 7.0, pf));
-		tinta = mix(tinta, ACQUA_FONDA, smoothstep(7.0, 17.0, pf));
-		tinta = mix(tinta, BLU_PASSO, smoothstep(14.0, 32.0, pf));
+		// anche il colore dell'acqua stessa, sul basso, sente meno l'ombra delle nuvole
+		vec3 acqua = diffusa + blu * (sole_mite - sole) * 0.45;
+		dentro = suolo * passa + acqua * nel_velo;
+		// il colore guida per profondità: acquamarina chiara fino a 3-4 m, turchese da 6 a 10, poi canali blu, senza gradini
+		vec3 tinta = mix(ACQUA_RIVA, TURCHESE, smoothstep(3.0, 7.0, pf));
+		tinta = mix(tinta, ACQUA_FONDA, smoothstep(9.5, 14.0, pf));
+		tinta = mix(tinta, BLU_PASSO, smoothstep(14.0, 28.0, pf));
 		// il fondo traspare: le macchie scuriscono poco, e sempre meno andando giù
-		tinta *= 1.0 - 0.42 * scuro * exp(-pf / 13.0);
-		tinta *= (sole * (0.30 + 0.25 * max(sole_dir.y, 0.0)) + luce_diffusa * 0.55) * (1.0 + reti * 0.6);
-		dentro = mix(dentro, tinta, 0.78 * smoothstep(0.4, 4.0, pf));
+		tinta *= 1.0 - 0.34 * scuro * exp(-pf / 13.0);
+		tinta *= (sole_basso * (0.30 + 0.25 * max(sole_dir.y, 0.0)) + luce_diffusa * 0.55) * (1.0 + reti * 0.6);
+		dentro = mix(dentro, tinta, 0.82 * smoothstep(0.3, 2.8, pf));
 		dentro = mix(dentro, diffusa, smoothstep(26.0, 45.0, prof));
 	}
 
@@ -305,21 +359,37 @@ void fragment() {
 		bianca = 0.0;
 	}
 	float lontano = smoothstep(5.0, 24.0, impronta);
-	// barriera: file di onde che arrivano dal largo e si rompono, bordo netto davanti e coda che sfuma
-	if (prof < 7.0 && fondo.x < 0.7 && schiuma_accesa) {
+	// barriera: le onde del largo si rompono sul ciglio e la schiuma corre sulla piattaforma, sfumando verso la laguna;
+	// più dentro una seconda fila, rada. Tutte e due spezzate e storte, mai righe parallele
+	vec3 rompe = vec3(1.0);      // grumi di decine di metri che spezzano frangenti e risacca (solo sulla barriera)
+	if (prof < 9.0 && fondo.x < 1.2 && schiuma_accesa) {
 		vec4 b = textureLod(barriera_mappa, (p - fondale_rettangolo.xy) / fondale_rettangolo.zw, 0.0);
-		float largo_m = b.r * 510.0 + (medio.b - 0.5) * 34.0 + (medio.a - 0.5) * 14.0;
-		if (largo_m < 330.0) {
+		float largo_m = b.r * 510.0;
+		if (largo_m < 300.0) {
+			float sfoca = smoothstep(9.0, 36.0, impronta);
+			rompe = vec3(grumo(p / 53.0, sfoca), grumo(p / 67.0 + 19.0, sfoca), grumo(p / 27.0 + 7.0, sfoca));
 			vec2 fuori = b.gb * 2.0 - 1.0;                       // verso il mare aperto
-			float esposta = 0.62 + 0.38 * smoothstep(-0.7, 0.7, dot(fuori, -vv));
-			float zona = (1.0 - smoothstep(170.0, 320.0, largo_m)) * smoothstep(7.0, 3.5, prof);
-			float fase = fract(largo_m / 56.0 - tempo_mondo / 7.5);
-			float fronte = fase * fase * (1.0 - smoothstep(0.95, 1.0, fase));
-			fronte = mix(fronte * 1.15, 0.36, lontano);
-			float tratti = 0.40 + 0.60 * smoothstep(0.28, 0.66, medio.a * 0.6 + macro.r * 0.4);
-			float q_r = clamp(zona * esposta * tratti * (0.24 + fronte) * (1.0 + 0.4 * tempesta), 0.0, 1.0);
-			vec2 ub = (p + fuori * fase * 7.0) / vec2(29.0);
-			bianca = max(bianca, velo_schiuma(ub, dpx / 29.0, dpy / 29.0, q_r, lontano));
+			float esposta = 0.60 + 0.40 * smoothstep(-0.7, 0.7, dot(fuori, -vv));
+			float zona = esposta * smoothstep(9.0, 4.0, prof) * smoothstep(1.2, -0.4, fondo.x) * (1.0 + 0.4 * tempesta);
+			// metri dal ciglio, storti dai grumi: le file serpeggiano
+			float d = largo_m + (rompe.z - 0.5) * 30.0 + (medio.a - 0.5) * 22.0;
+			// ogni tratto ha il suo tempo; due onde a mezzo periodo, così non c'è mai uno scatto
+			float giro = tempo_mondo / 11.0 + medio.b * 2.3 + macro.r * 3.0;
+			vec2 onde = fract(vec2(giro, giro + 0.5));
+			vec2 nata = smoothstep(vec2(0.0), vec2(0.16), onde) * (1.0 - smoothstep(vec2(0.55), vec2(1.0), onde));
+			vec2 corsa = exp(-vec2(max(d - 12.0, 0.0)) / (22.0 + 80.0 * onde)) * nata;
+			float tratti = smoothstep(0.24, 0.56, medio.a * 0.55 + rompe.g * 0.45);
+			float ciglio = smoothstep(-16.0, 6.0, d);
+			float prima_fila = ciglio * max(corsa.x, corsa.y) * (0.22 + 0.78 * tratti) * (0.62 + 0.55 * rompe.r);
+			// la seconda: a pezzi corti, più stretta
+			float d2 = d + (rompe.g - 0.5) * 70.0 - 16.0 * onde.x;
+			float seconda = smoothstep(96.0, 110.0, d2) * exp(-max(d2 - 110.0, 0.0) / 20.0)
+					* smoothstep(0.56, 0.80, rompe.z * 0.5 + medio.g * 0.5) * 0.62;
+			float q_r = clamp(zona * max(prima_fila * 1.45, seconda), 0.0, 0.96);
+			if (q_r > 0.001) {
+				vec2 ub = (p + fuori * onde.x * 6.0) / 29.0;
+				bianca = max(bianca, velo_schiuma(ub, dpx / 29.0, dpy / 29.0, q_r, lontano));
+			}
 		}
 	}
 	// risacca lungo la riva: l'onda arriva, si rompe, scorre e si ritira
@@ -329,15 +399,17 @@ void fragment() {
 		float fronte = pow(1.0 - fase, 3.0) * smoothstep(0.0, 0.05, fase);
 		float presso = 1.0 - smoothstep(14.0, 66.0, d);
 		float orlo = 1.0 - smoothstep(1.5, 9.0 + 4.0 * sin(tempo_mondo * 0.8 + medio.b * 20.0) + impronta * 1.4, d);
-		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0);
+		// sulla barriera, attorno alle teste di corallo, la risacca è a pezzi: non anelli uno dentro l'altro
+		float pezzi = smoothstep(0.15, 0.80, rompe.g + 0.20);
+		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
 			vec2 uc = p / 21.0 + vec2(0.0, fase * 0.12);
 			bianca = max(bianca, velo_schiuma(uc, dpx / 21.0, dpy / 21.0, q_c, lontano));
 		}
 		// l'orlo dell'acqua resta una riga continua, sfrangiata
-		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * float(schiuma_accesa));
+		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));
 		// l'ultimo palmo d'acqua lascia vedere la sabbia bagnata
-		col = mix(col, SABBIA * 0.55 * (sole * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
+		col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
 	}
 	// scie delle navi
 	if (scia.schiuma > bianca) {
@@ -347,13 +419,12 @@ void fragment() {
 
 	bianca = clamp(bianca, 0.0, 0.97);
 	// la schiuma prende la luce con meno colore di quella diretta: al tramonto è crema, non sabbia
-	vec3 sole_bianco = mix(sole, vec3(dot(sole, vec3(0.3, 0.55, 0.15))), 0.45);
+	// (e resta bianca anche sotto una nuvola, o scie e frangenti in ombra diventano veli grigi)
+	vec3 sole_bianco = mix(sole_mite, vec3(dot(sole_mite, vec3(0.3, 0.55, 0.15))), 0.45);
 	vec3 luce_schiuma = sole_bianco * (0.34 + 0.45 * max(dot(n, sole_dir), 0.0)) * (0.35 + 0.65 * giorno) + luce_diffusa * 0.95;
 	col = mix(col, BIANCO_SCHIUMA * luce_schiuma * (0.80 + 0.36 * grana) * (1.0 + 0.45 * tempesta), bianca);
 
 	ALBEDO = col;
-	vec4 aria = leggero ? v_aria : aria_verso(v_mondo, camera);
 	// in fondo il mare sfuma del tutto nel colore del cielo: l'orizzonte non ha righe
-	aria.a = max(aria.a, smoothstep(9000.0, 46000.0, dist));
-	FOG = aria;
+	FOG = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
 }

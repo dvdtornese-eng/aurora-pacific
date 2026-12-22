@@ -1,11 +1,15 @@
 class_name MappaBarriera
 extends RefCounted
-## Dove si rompono le onde sulla barriera: per ogni punto della mappa, quanto dista dal mare aperto (acqua più fonda di
-## FONDO_APERTO collegata al bordo della mappa: le lagune restano fuori) e da che parte sta il largo. Si calcola una volta
-## quando cambia il fondale; lo shader la legge con una lettura sola.
-##   R = metri dal mare aperto / PORTATA_LETTA (1 = lontano)   G, B = direzione verso il largo (0,5 = nessuna)
+## Dove si rompono le onde sulla barriera: per ogni punto della mappa, quanto dista dal ciglio e da che parte sta il
+## largo. Il mare aperto è l'acqua più fonda di FONDO_APERTO collegata al bordo della mappa (le lagune restano fuori), più
+## la scarpata che sale fino a FONDO_CIGLIO: così lo zero cade dove le onde si rompono, quanto è larga la scarpata non
+## conta. Si calcola una volta quando cambia il fondale; lo shader la legge con una lettura sola.
+##   R = metri dal ciglio verso terra / PORTATA_LETTA (1 = lontano)   G, B = direzione verso il largo (0,5 = nessuna)
 
 const FONDO_APERTO := -15.0
+const FONDO_CIGLIO := -4.0
+## la scarpata si segue al più per questi metri dal mare fondo: non si entra in laguna dai passi
+const SCARPATA := 220.0
 ## oltre non servono frangenti: non si calcola
 const PORTATA := 360.0
 const PORTATA_LETTA := 510.0
@@ -21,9 +25,9 @@ static func calcola(quote_img: Image, quote: Vector2, largo_m: float) -> Image:
 	piccola.resize(n, n, Image.INTERPOLATE_BILINEAR)
 	var h: PackedFloat32Array = piccola.get_data().to_float32_array()
 	var soglia: float = (FONDO_APERTO - quote.x) / (quote.y - quote.x)
-	var aperto: PackedInt32Array = _mare_aperto(h, n, soglia)
-
 	var passo: float = largo_m / n
+	var ciglio: float = (FONDO_CIGLIO - quote.x) / (quote.y - quote.x)
+	var aperto: PackedInt32Array = _scarpata(h, n, _mare_aperto(h, n, soglia), ciglio, int(SCARPATA / passo))
 	var dist := PackedFloat32Array()
 	dist.resize(n * n)
 	dist.fill(PORTATA_LETTA)
@@ -97,3 +101,26 @@ static func _mare_aperto(h: PackedFloat32Array, n: int, soglia: float) -> Packed
 			visto[t + n] = 1
 			coda.append(t + n)
 	return coda
+
+
+## al mare aperto si aggiunge ciò che gli sta accanto ed è ancora più fondo del ciglio, per al più `passi` punti
+static func _scarpata(h: PackedFloat32Array, n: int, aperto: PackedInt32Array, ciglio: float, passi: int) -> PackedInt32Array:
+	var visto := PackedByteArray()
+	visto.resize(n * n)
+	for t: int in aperto:
+		visto[t] = 1
+	var tutti: PackedInt32Array = aperto
+	var fronte: PackedInt32Array = aperto
+	for giro: int in passi:
+		var dopo := PackedInt32Array()
+		for t: int in fronte:
+			var x: int = t % n
+			for u: int in [t - 1 if x > 0 else -1, t + 1 if x < n - 1 else -1, t - n, t + n]:
+				if u >= 0 and u < n * n and visto[u] == 0 and h[u] < ciglio:
+					visto[u] = 1
+					dopo.append(u)
+		if dopo.is_empty():
+			break
+		tutti.append_array(dopo)
+		fronte = dopo
+	return tutti

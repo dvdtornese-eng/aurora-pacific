@@ -29,7 +29,7 @@
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
 
-Finché manca il modello giusto: `a5m` usa `jfight`.
+Finché manca il modello giusto: `a5m` usa `a6m`.
 
 ## Come va, secondo per secondo
 

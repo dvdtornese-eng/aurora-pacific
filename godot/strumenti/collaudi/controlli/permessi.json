@@ -20,6 +20,22 @@
     {
       "percorso": "res://isole/terreno.gd",
       "perche": "piastrella piana del terreno: la quota vera di Midway la mette lo shader leggendo la mappa"
+    },
+    {
+      "percorso": "res://effetti/nastri/nastri.gd",
+      "perche": "tratto piatto delle scie di fumo e condensa: lo piega lo shader"
+    },
+    {
+      "percorso": "res://effetti/scoppi/scoppi.gd",
+      "perche": "quadratino piatto su cui si disegnano le particelle di fuoco, fumo e acqua"
+    },
+    {
+      "percorso": "res://effetti/traccianti/traccianti.gd",
+      "perche": "striscia piatta dei traccianti e delle vampe"
+    },
+    {
+      "percorso": "res://isole/piante.gd",
+      "perche": "cartoncini piatti: ciuffi d'erba e fotografia della casuarina vera vista da lontano; gli alberi vicini sono il modello piante.glb"
     }
   ],
   "plugin": []

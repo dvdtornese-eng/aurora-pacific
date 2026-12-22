@@ -39,7 +39,7 @@ Banco di prova che funziona con **qualunque** progetto Godot del repository (car
     "ms": { "mediano": 16.6, "p95": 17.0, "p99": 20.1, "peggiore": 31.0 },
     "cpu_ms": { "mediano": 3.1, "p95": 4.0 }, "gpu_ms": { "mediano": 7.0, "p95": 8.0 },
     "script_ms": 1.2, "fisica_ms": 0.4,
-    "chiamate": 81, "chiamate_scena": 60, "chiamate_ombre": 21, "chiamate_schermo": 12, "triangoli": 113800, "oggetti": 60, "nodi": 210, "nodi_orfani": 0, "particelle": 0,
+    "chiamate": 81, "chiamate_scena": 60, "chiamate_ombre": 21, "chiamate_schermo": 12, "triangoli": 113800, "oggetti": 60, "pezzi_schermo": 140, "nodi": 210, "nodi_orfani": 0, "particelle": 0,
     "memoria_mb": 60.0, "memoria_video_mb": 120.0, "memoria_buffer_mb": 9.0, "memoria_texture_mb": 90.0, "shader_compilati": 0
   }],
   "errori": [{ "tipo": "script", "testo": "…", "dove": "res://x.gd:12" }],
@@ -57,6 +57,18 @@ Nel cloud ci sono 4 processori divisi con altri: un solo Godot per agente alla v
 
 ## Giri e grafica
 Telefoni ed emulatori fanno il piano due volte, dritto e di lato: un'azione con `"dal_secondo_giro": true` riporta il gioco al punto di partenza. Il collaudo passa `--profilo=` del formato e il gioco deve usarlo davvero, altrimenti è rosso.
+
+## Azioni e attese di una tappa
+
+`{"chiama": nodo, "metodo", "argomenti"}` · `{"comando": azione, "premi"}` · `{"tocco": [x, y], "su": nome}` · `{"prova": "res://prove/….gd", "metodo", "argomenti"}` per un aiutante
+del progetto (nelle app di prova `prove/` c'è, in quella dei giocatori no) · `"dal_secondo_giro": true` solo dal secondo formato in poi. `attesa` = sessantesimi di secondo;
+`disegna` = quanti di quelli, gli ultimi, si disegnano quando non c'è una scheda grafica (il mondo costa oltre 1 s a fotogramma).
+
+## Prova lunga e schermi Retina
+
+`"lunga": "res://prove/….gd"` nel piano: l'aiutante della prova lunga (`--lunga MINUTI`). `comincia()` tiene viva la partita, `in_gioco` è falso mentre carica (quei
+fotogrammi non contano), `partite` le conta. `serie.json` ha per ogni minuto fotogrammi al secondo, p95, p99, `gpu_ms` e memoria.
+I formati sono in punti: su un Mac Retina il motore raddoppia finestra e tacca. `--scala 2` lo finge altrove; una finestra più grande dello schermo è un errore.
 
 ## Tappe senza foto
 

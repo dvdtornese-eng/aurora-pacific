@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Comando unico dei collaudi Godot. Che cosa fa ogni pezzo: CONTRATTO.md.
-//   node godot/strumenti/collaudi/collauda.mjs <comando> [--progetto banco] [--formati a,b] [--binario FILE] [--approva]
+//   node godot/strumenti/collaudi/collauda.mjs <comando> [--progetto banco] [--formati a,b] [--binario FILE] [--approva [tappe]]
 //   controprove   i controlli sanno diventare rossi?
 //   controlli     script, scene, risorse, modelli, licenze, registro dei difetti (le prove della logica le esegue godot/strumenti/prova.sh)
 //   foto          apre il gioco in ogni formato di schermo: foto, misure, errori (con --binario prova l'app esportata)
@@ -41,7 +41,9 @@ async function controprove() {
 function controlli(p) {
   const dove = prepara(p);
   const a = nodo('controlli/controlla-progetto.mjs', '--progetto', dove, '--json', path.join(RESOCONTO, 'esito-controlli.json'));
-  return peggio(a, nodo('registro/controlla-registro.mjs'));
+  // le app per telefono non si portano dietro le texture da computer
+  const c = fs.existsSync(path.join(p.via, 'export_presets.cfg')) ? nodo('piattaforme/peso-telefono.mjs', '--progetto', p.via) : 0;
+  return peggio(a, c, nodo('registro/controlla-registro.mjs'));
 }
 
 /** Peso dell'app esportata: tutta la cartella dell'eseguibile, o tutto il pacchetto .app sul Mac. */
@@ -79,7 +81,8 @@ async function foto(p) {
     // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
     const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
-      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, `--profilo=${x.profilo}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : [])]);
+      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, `--profilo=${x.profilo}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : []),
+      ...(op.minuto ? [`--collaudo-minuto=${op.minuto}`] : []), ...(op.scala ? [`--collaudo-scala=${op.scala}`] : [])]);
     const t0 = Date.now();
     // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader
     const dati = path.join(LAVORO, `dati-${p.nome}-${f}`);
@@ -111,7 +114,7 @@ function riassunto() {
     const r = leggiJson(path.join(USCITE, f));
     const d = r.dispositivo;
     return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
-      ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate (scena ${t.chiamate_scena ?? '—'}, ombre ${t.chiamate_ombre ?? '—'}, schermo ${t.chiamate_schermo ?? '—'}) · ${t.triangoli} triangoli · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
+      ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate (scena ${t.chiamate_scena ?? '—'}, ombre ${t.chiamate_ombre ?? '—'}, schermo ${t.chiamate_schermo ?? '—'}) · ${t.triangoli} triangoli · oggetti ${t.oggetti} · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
   });
   if (righe.length) console.log(`\nMisure\n${righe.join('\n')}\n`);
 }
@@ -119,7 +122,7 @@ function riassunto() {
 function giudica() {
   riassunto();
   const a = nodo('prestazioni/valuta.mjs', '--uscite', USCITE, '--json', path.join(RESOCONTO, 'esito-prestazioni.json'));
-  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(USCITE, '../riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva'] : []));
+  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(USCITE, '../riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva', ...(op.approva === true ? [] : ['--tappe', op.approva])] : []));
   console.log(`\nResoconto: ${path.relative(process.cwd(), path.join(RESOCONTO, 'index.html'))}`);
   return peggio(a, b);
 }

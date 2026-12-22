@@ -6,7 +6,7 @@ extends Node3D
 ## In più, per il gioco: ombra delle nuvole (nuvole_ombra), densita(punto) e nubi_vicine(punto, raggio).
 
 const MappaNuvole := preload("res://nuvole/meteo.gd")
-const MarciaNuvole := preload("res://nuvole/volume/effetto.gd")
+const MARCIA := "res://nuvole/volume/effetto.gd"      # si carica solo se serve: nel browser le sue classi non esistono
 const RISORSE := "res://nuvole/risorse/"
 const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
 
@@ -16,7 +16,7 @@ const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
 var meteo := MappaNuvole.new()
 var _profilo: ProfiloGrafico
 var _camera: Camera3D
-var _effetto: MarciaNuvole
+var _effetto: CompositorEffect       # MARCIA
 var _componi: MeshInstance3D
 var _sagome: Node3D
 var _texture: Array[Texture] = []    # tiene vive le texture passate alla scheda video
@@ -61,7 +61,7 @@ func _attacca() -> void:
 
 
 func _monta_volume() -> void:
-	_effetto = MarciaNuvole.new()
+	_effetto = (load(MARCIA) as GDScript).new()
 	_effetto.scala = _profilo.nuvole_scala
 	_effetto.passi = _profilo.nuvole_passi
 	_effetto.passi_luce = _profilo.nuvole_passi_luce
@@ -185,7 +185,7 @@ func _disegna_ombra() -> void:
 		var c: Vector2 = (n["centro"] as Vector2) - verso * (MappaNuvole.BASE + float(n["alta"]) * 0.35)
 		var impronta: Array = meteo.forme[int(n["forma"])]["impronta"]
 		var specchio: float = n["specchio"]
-		var forza: float = 0.5 + float(n["alta"]) * 0.0022
+		var forza: float = (0.5 + float(n["alta"]) * 0.0022) * float(n["densa"])
 		for y: int in range(floori((c.y - r) / passo), floori((c.y + r) / passo) + 1):
 			for x: int in range(floori((c.x - r) / passo), floori((c.x + r) / passo) + 1):
 				# quattro assaggi per punto: l'orlo dell'ombra viene morbido
@@ -237,6 +237,8 @@ func nubi_vicine(p: Vector3, raggio: float) -> Array[Vector4]:
 		var rel: Vector2 = MappaNuvole.giro((n["centro"] as Vector2) + s - Vector2(p.x, p.z))
 		if rel.length() > raggio + r:
 			continue
+		if float(n["densa"]) < 0.99:
+			continue        # in uno sbuffo velato non ci si nasconde
 		var forma: Dictionary = meteo.forme[int(n["forma"])]
 		var g: Array = forma["gobbe"][0]
 		# un poco sopra il piede, che è sfrangiato

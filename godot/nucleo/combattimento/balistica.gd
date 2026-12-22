@@ -28,6 +28,11 @@ var letalita: float = 1.0
 var fattori: Dictionary[int, float] = {}                 ## per chi spara: quanto fanno male i suoi colpi; chi non c'è vale 1
 var urti: int = 0
 var persi: int = 0               ## colpi non lanciati per tabella piena
+## le pallottole finite su una nave in questo passo: che nave (indice nella lista), chi le ha sparate, dove, da che parte
+var nave_quale: PackedInt32Array = PackedInt32Array()
+var nave_da: PackedInt32Array = PackedInt32Array()
+var nave_dove: PackedVector3Array = PackedVector3Array()
+var nave_verso: PackedVector3Array = PackedVector3Array()
 
 var _testa: PackedInt32Array = PackedInt32Array()
 var _seguente: PackedInt32Array = PackedInt32Array()
@@ -110,7 +115,11 @@ func _griglia(dt: float, aerei: Array[Aereo]) -> void:
 				voci += 1
 
 
-func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso: Caso) -> void:
+func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso: Caso, navi: Array[Nave] = []) -> void:
+	nave_quale.clear()
+	nave_da.clear()
+	nave_dove.clear()
+	nave_verso.clear()
 	if quanti == 0:
 		return
 	_griglia(dt, aerei)
@@ -180,6 +189,8 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 			vita[i] -= dt
 			if vita[i] <= 0.0:
 				togli = true
+			elif p1.y < 90.0 and not navi.is_empty() and _su_nave(i, p0, p1, navi):
+				togli = true
 			elif p1.y < 1500.0:
 				var suolo: float = mondo.quota_suolo(p1.x, p1.z)
 				if p1.y <= suolo:
@@ -204,6 +215,22 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 			pos[i] = p1
 			vel[i] = v
 			i += 1
+
+
+## se il tratto finisce contro una nave dell'altra parte
+func _su_nave(i: int, p0: Vector3, p1: Vector3, navi: Array[Nave]) -> bool:
+	for k: int in navi.size():
+		var n: Nave = navi[k]
+		if n.squadra == squadra[i] or n.allagamento > 0.8:
+			continue
+		var t: float = n.taglia(p0, p1)
+		if t >= 0.0:
+			nave_quale.append(k)
+			nave_da.append(padrone[i])
+			nave_dove.append(p0.lerp(p1, t))
+			nave_verso.append((p1 - p0).normalized())
+			return true
+	return false
 
 
 func impronta(h: int = 2166136261) -> int:

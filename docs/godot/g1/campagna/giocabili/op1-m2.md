@@ -34,7 +34,7 @@
 | yubari | incrociatore | -7000, 8700 | 220 | 18 |
 | yayoi | cacciatorpediniere | -9300, 11300 | 220 | 18 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `yubari` usa `trento`, `tenryu` usa `trento`, `kisaragi` usa `fubuki`, `hayate` usa `fubuki`, `yayoi` usa `fubuki`, `kongomaru` usa `aki`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `yubari` usa `fubuki`, `tenryu` usa `fubuki`, `kisaragi` usa `fubuki`, `hayate` usa `fubuki`, `yayoi` usa `fubuki`, `kongomaru` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

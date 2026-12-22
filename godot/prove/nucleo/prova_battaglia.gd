@@ -1,62 +1,6 @@
-extends Prova
+extends "res://prove/nucleo/base_battaglia.gd"
 ## La partita vera: volo libero, bersagli e bombe, contraerea, compiti, vocabolario degli inneschi, stesso seme = stessa partita,
 ## memoria che si libera. Le missioni intere stanno in prova_missioni_giocate.gd.
-
-const TERRA: Dictionary = {"mappa": "mare", "ora": 9.0, "livello": 0.2, "foschia": 0.1, "vento": [0, 0, 0]}
-
-
-func _missione(gruppi: Array, altro: Dictionary = {}) -> Dictionary:
-	var m: Dictionary = VoloLibero.dati({})
-	m["ambiente"] = TERRA
-	m["gruppi"] = gruppi
-	m["area"] = {"centro": [0, 0], "raggio_m": 20000, "tetto_m": 6500}
-	m["giocatore"]["pos"] = [0, 3000, 0]
-	m["giocatore"]["rotta"] = 0
-	m["obiettivi"] = []
-	m["esito"] = {"vittoria": {"se": {"tipo": "tempo", "secondi": 100000}, "attesa_s": 0}, "sconfitta": {"se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "attesa_s": 3}}
-	m.merge(altro, true)
-	return m
-
-
-func _gruppo(id: String, tipo: String, parte: String, quanti: int, pos: Array, rotta: float, compito: Dictionary, altro: Dictionary = {}) -> Dictionary:
-	var g: Dictionary = {"id": id, "tipo": tipo, "parte": parte, "ruolo": "caccia", "quanti": quanti, "formazione": "shotai", "esperienza": "normale",
-		"pos": pos, "rotta": rotta, "velocita": 80, "compito": compito}
-	g.merge(altro, true)
-	return g
-
-
-func _apri(dati: Dictionary, seme: int = 1) -> Battaglia:
-	var b: Battaglia = Battaglia.new()
-	b.prepara(dati, seme)
-	return b
-
-
-## fa passare dei secondi e restituisce tutti gli eventi
-func _vola(b: Battaglia, secondi: float, chi: PilotaFinto = null) -> Array[Evento]:
-	var tutti: Array[Evento] = []
-	var fermi: ComandiVolo = ComandiVolo.new()
-	for i: int in int(secondi * 60.0):
-		b.eventi.clear()
-		b.passo(chi.decidi(b) if chi != null else fermi)
-		b.passo_n += 1
-		tutti.append_array(b.eventi)
-	return tutti
-
-
-func _quanti(e: Array[Evento], tipo: Evento.Tipo, nome: StringName = &"") -> int:
-	var n: int = 0
-	for x: Evento in e:
-		if x.tipo == tipo and (nome == &"" or x.nome == nome):
-			n += 1
-	return n
-
-
-func _impronta(b: Battaglia) -> int:
-	var v: PackedFloat64Array = PackedFloat64Array()
-	for a: Aereo in b.aerei:
-		v.append_array([a.id, a.pos.x, a.pos.y, a.pos.z, a.vel.x, a.vel.y, a.vel.z, a.salute])
-	return b.colpi.impronta(Numeri.impronta(v))
-
 
 func prova_volo_libero_stesso_seme_stessa_partita() -> void:
 	var esiti: Array[int] = []
@@ -227,3 +171,31 @@ func prova_istantanea_identica() -> void:
 	_vola(c, 25.0)
 	uguale(_impronta(c), fine, "stessi comandi, stesso seguito")
 	uguale(c.storia.scattati, b.storia.scattati, "anche la storia")
+
+
+## il carrello si muove in sei secondi: fino ad allora non è né fuori né dentro (op1-s1: le ruote giù fermano la contraerea amica)
+func prova_condizioni_carrello_e_a_terra() -> void:
+	var b: Battaglia = _apri(_missione([], {"punti": {"pista": [0, 0, 0]}}))
+	var giu: Dictionary = {"tipo": "carrello", "chi": "giocatore", "giu": true}
+	var su: Dictionary = {"tipo": "carrello", "chi": "giocatore", "giu": false}
+	verifica(b.storia.vera(su, b) and not b.storia.vera(giu, b), "si parte con le ruote dentro")
+	var c: ComandiVolo = ComandiVolo.new()
+	c.carrello = true
+	for i: int in 300:
+		b.passo(c)
+	verifica(not b.storia.vera(giu, b), "a cinque secondi si sta ancora muovendo")
+	for i: int in 90:
+		b.passo(c)
+	verifica(b.storia.vera(giu, b) and not b.storia.vera(su, b), "poi è fuori e bloccato (%.3f, vivo %s)" % [b.giocatore.carrello, b.giocatore.vivo])
+	c.carrello = false
+	b.passo(c)
+	verifica(not b.storia.vera(giu, b), "appena rientra non è più bloccato")
+	var fermo: Dictionary = {"tipo": "a_terra", "chi": "giocatore", "dove": "pista"}
+	var io: Aereo = b.giocatore
+	verifica(not b.storia.vera(fermo, b), "in volo non è a terra")
+	io.a_terra = true
+	io.vel = Vector3.ZERO
+	io.pos = Vector3(120.0, 0.0, -80.0)
+	verifica(b.storia.vera(fermo, b), "fermo sulla pista")
+	io.pos.x = 900.0
+	verifica(not b.storia.vera(fermo, b), "fermo altrove non conta")

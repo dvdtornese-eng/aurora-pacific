@@ -73,6 +73,11 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=prova" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - uses: actions/cache@v5      # le texture già importate dalle foto o dal giro prima: Godot rifà solo quelle cambiate
+        with:
+          path: godot-prove/.lavoro/${{ matrix.progetto }}/.godot
+          key: importati-${{ matrix.progetto }}-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-${{ matrix.progetto }}-
       - name: Build di prova (con il motore di collaudo dentro)
         run: node $STRUMENTI/piattaforme/esporta.mjs --progetto ${{ matrix.progetto }} --per mac,windows,ios,android
       - name: App per i giocatori (senza motore di collaudo)
@@ -96,6 +101,7 @@ jobs:
     timeout-minutes: 30
     env:
       GODOT_MTL_DISABLE_IMAGE_ATOMICS: '1'   # la nebbia volumetrica si chiude di colpo sui Mac virtuali (issue 126694)
+      GODOT_MTL_SYNC_MODE: none               # e lì ogni attesa della scheda oltre 1 s diventa un errore (issue 124859)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
@@ -207,7 +213,7 @@ jobs:
       - name: Compila con Xcode, installa, avvia, fotografa
         run: |
           $STRUMENTI/piattaforme/simulatore.sh ~/motore-simulatore/libgodot.a ${{ matrix.tipo }} "$PWD/godot-prove/uscite" \
-            godot-prove/pacchi/banco-ios.tar.gz godot-prove/pacchi/gioco-ios.tar.gz
+            godot-prove/pacchi/gioco-ios.tar.gz godot-prove/pacchi/banco-ios.tar.gz
       - name: Giudizio
         if: ${{ !cancelled() }}
         run: node $STRUMENTI/collauda.mjs giudica

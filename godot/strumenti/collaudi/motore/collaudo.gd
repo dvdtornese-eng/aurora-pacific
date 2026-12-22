@@ -3,21 +3,28 @@ extends Node
 ## rapporto.json (formato in godot/strumenti/collaudi/CONTRATTO.md). Lo inietta collauda.mjs in una COPIA del progetto: non sta mai nel gioco pubblicato.
 ## Opzioni dopo «--»: --collaudo-formato=NOME --collaudo-uscita=CARTELLA --collaudo-secondi=N (durata delle misure con una scheda vera)
 ## --collaudo-lunga=MINUTI prova lunga dopo le tappe: una misura al minuto in serie.json, per vedere se il telefono si scalda o perde memoria
+## --collaudo-minuto=SECONDI minuti più corti, per le controprove
+## --collaudo-scala=N finge uno schermo fitto (Retina): serve a provare la scala dove lo schermo non ce l'ha
 
 const PIANO: String = "res://addons/collaudo/piano.json"
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
-const FOTOGRAMMI_SOFTWARE: int = 12
-const FOTOGRAMMI_LENTI: int = 2       ## nei simulatori: un fotogramma 3D può costare decine di secondi
+const FOTOGRAMMI_SOFTWARE: int = 6
+const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
+const FOTOGRAMMI_LENTI: int = 1       ## nei simulatori: un fotogramma 3D può costare decine di secondi
 
 var _piano: Dictionary = {}
 var _formato: String = "mac"
 var _uscita: String = "user://collaudo"
 var _secondi: float = 8.0
 var _lunga: int = 0
+var _minuto: float = 60.0
+var _scala: float = 1.0                ## pixel per punto: i formati sono scritti in punti, su un Mac Retina la finestra ne vuole il doppio
+var _finestra: Vector2i = Vector2i.ZERO   ## quella voluta, in pixel
 var _ascolto: Ascolto
 var _rapporto: Dictionary = {}
 var _software: bool = false
 var _telefono: bool = false
+var _si_disegna: bool = true
 var _lento: bool = false               ## simulatore Apple: OpenGL disegnato dal processore a schermo pieno, decine di secondi a fotogramma
 var _orecchio: AudioEffectCapture
 var _inizio_script: int = 0
@@ -52,11 +59,22 @@ func _enter_tree() -> void:
 	OS.add_logger(_ascolto)
 	# la tacca finta va scritta prima che si apra la scena del gioco: questo nodo è il primo ad accendersi
 	_piano = JSON.parse_string(FileAccess.get_file_as_string(PIANO)) as Dictionary
+	if not OS.has_feature("mobile"):
+		_scala = maxf(1.0, DisplayServer.screen_get_scale())
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--collaudo-formato="):
 			_formato = a.get_slice("=", 1)
+		elif a.begins_with("--collaudo-scala="):
+			_scala = float(a.get_slice("=", 1))
+	if _scala > 1.0:
+		_finestra = Vector2i(Vector2(get_window().size) * _scala)
+		get_window().size = _finestra
+		get_window().move_to_center()
+	# senza, su un computer il gioco non mostra i comandi a tocco e foto e misure da telefono sono di un gioco che nessuno gioca
+	if not OS.has_feature("mobile") and _formato != "mac":
+		Input.emulate_touch_from_mouse = true
 	if not OS.has_feature("mobile") and (_piano.get("tacche", {}) as Dictionary).has(_formato):
-		ProjectSettings.set_setting(Interfaccia.FINTA, _piano["tacche"][_formato])
+		ProjectSettings.set_setting(Interfaccia.FINTA, (_piano["tacche"][_formato] as Array).map(func(p: float) -> float: return p * _scala))
 
 
 func _ready() -> void:
@@ -67,6 +85,8 @@ func _ready() -> void:
 			_secondi = float(a.get_slice("=", 1))
 		elif a.begins_with("--collaudo-lunga="):
 			_lunga = int(a.get_slice("=", 1))
+		elif a.begins_with("--collaudo-minuto="):
+			_minuto = float(a.get_slice("=", 1))
 		elif a == "--collaudo-lento":     # per provare qui il percorso dei simulatori
 			_lento = true
 	var scheda: String = RenderingServer.get_video_adapter_name().to_lower()
@@ -84,12 +104,14 @@ func _ready() -> void:
 	if _software and _telefono and not _lento:
 		get_viewport().scaling_3d_scale = 0.5   # emulatori Android: circa 0,2 secondi a fotogramma, si può guardare tutto
 	if _lento:
-		# qui si guarda che tutto funzioni, non la nitidezza: il 3D si accende solo per la foto e la misura, e piccolo
-		get_viewport().disable_3d = true
+		# qui si guarda che tutto funzioni, non la nitidezza: si disegna solo per la foto e la misura, e il 3D è piccolo
+		_disegna(false)
 	var partenza: int = Time.get_ticks_msec()
 	for i: int in 3 if _lento else 10:
 		await get_tree().process_frame
 	print("COLLAUDO primi fotogrammi in %d ms" % (Time.get_ticks_msec() - partenza))
+	if _finestra != Vector2i.ZERO and get_window().size != _finestra:
+		push_error("collaudo: il formato %s vuole una finestra %s, lo schermo ne concede %s" % [_formato, _finestra, get_window().size])
 	if not _telefono:
 		await _giro(_formato)
 	else:
@@ -173,14 +195,16 @@ func _tappa(t: Dictionary, formato: String) -> void:
 	var attesa: int = int(t.get("attesa", 30))
 	var passati: int = 0
 	var passato: float = 0.0
+	var al_buio: int = attesa - int(t.get("disegna", attesa)) if _software else 0
 	while passati < attesa or passato < attesa / 60.0 - 0.001:
+		_disegna(not _lento and passati >= al_buio)
 		await get_tree().process_frame
 		passati += 1
 		passato += get_process_delta_time() / maxf(Engine.time_scale, 0.001)
 	orologio.append(Time.get_ticks_msec())
 	if _lento:
 		get_viewport().scaling_3d_scale = 0.15   # qui e non all'avvio: il gioco sceglie la sua quando apre una scena
-		get_viewport().disable_3d = false
+		_disegna(true)
 		for i: int in FOTOGRAMMI_LENTI:
 			await get_tree().process_frame
 	orologio.append(Time.get_ticks_msec())
@@ -206,16 +230,15 @@ func _tappa(t: Dictionary, formato: String) -> void:
 			immagine.save_png(_uscita.path_join(formato).path_join(String(t["nome"]) + ".png"))
 			esito["foto"] = String(t["nome"]) + ".png"
 	if t.get("interfaccia", true):
-		var guai: Array[String] = Interfaccia.controlla(get_viewport(), Interfaccia.area_sicura(get_window()), _telefono or formato != "mac")
+		var guai: Array[String] = Interfaccia.controlla(get_viewport(), Interfaccia.area_sicura(get_window()), _telefono or formato != "mac", _pixel_per_punto())
 		for g: String in guai:
 			_ascolto.errori.append({"tipo": "interfaccia", "testo": g, "dove": "%s/%s" % [formato, t["nome"]]})
 	orologio.append(Time.get_ticks_msec())
 	esito.merge(await _misura())
 	orologio.append(Time.get_ticks_msec())
 	if _lento:
-		print("COLLAUDO   attesa %d ms, 3D acceso %d, foto %d, misura %d" % [orologio[1] - orologio[0], orologio[2] - orologio[1], orologio[3] - orologio[2], orologio[4] - orologio[3]])
-	if _lento:
-		get_viewport().disable_3d = true
+		print("COLLAUDO   attesa %d ms, disegno %d, foto %d, misura %d" % [orologio[1] - orologio[0], orologio[2] - orologio[1], orologio[3] - orologio[2], orologio[4] - orologio[3]])
+		_disegna(false)
 	esito["audio_db"] = snappedf(picco, 0.1)
 	if t.has("suono") and picco < soglia:
 		var suonano: PackedStringArray = []
@@ -255,10 +278,26 @@ func _senti() -> float:
 	return maxf(linear_to_db(massimo), -200.0)
 
 
+## RenderingServer.render_loop_enabled non basta: Godot disegna lo stesso, senza mostrare, finché c'è una texture o un buffer da aggiornare
+func _disegna(acceso: bool) -> void:
+	if acceso != _si_disegna:
+		_si_disegna = acceso
+		RenderingServer.viewport_set_active(get_viewport().get_viewport_rid(), acceso)
+
+
 ## {"chiama": "." (scena) o un percorso, "metodo": "x", "argomenti": []} · {"comando": "fuoco", "premi": true} · {"aspetta": N fotogrammi}
 ## {"tocco": [0..1, 0..1] della finestra, oppure "su": nome di un comando a schermo con "tocco" dentro il suo riquadro, "dito": 0, "premi": true}
+## {"prova": "res://prove/….gd", "metodo": "x", "argomenti": []}: un aiutante del progetto, per ciò che non si fa con i soli comandi
 func _azione(a: Dictionary) -> void:
-	if a.has("chiama"):
+	if a.has("prova"):
+		var aiuto: Object = (load(a["prova"]) as GDScript).new() if ResourceLoader.exists(a["prova"]) else null
+		if aiuto == null:
+			push_error("collaudo: manca %s" % a["prova"])
+		else:
+			_disegna(false)
+			await aiuto.callv(StringName(a["metodo"]), a.get("argomenti", []))
+			_disegna(not _lento)
+	elif a.has("chiama"):
 		var nodo: Node = _nodo(a["chiama"])
 		if nodo == null:
 			push_error("collaudo: nodo %s non trovato" % a["chiama"])
@@ -306,11 +345,11 @@ func _misura() -> Dictionary:
 	var fisica: PackedFloat64Array = []
 	var chiamate: int = 0
 	var divise: PackedInt32Array = [0, 0, 0]   # scena, ombre, schermo (comandi, scritte)
+	var pezzi: PackedInt32Array = [0, 0, 0]    # gli stessi tre: sullo schermo ogni lettera è un pezzo, quindi non si sommano agli oggetti 3D
 	var viste: Array[Viewport] = [get_viewport()]
 	for v: Node in get_tree().root.find_children("*", "SubViewport", true, false):
 		viste.append(v as Viewport)
 	var triangoli: int = 0
-	var oggetti: int = 0
 	_tempi_script.clear()
 	var inizio: int = Time.get_ticks_usec()
 	var prima: int = inizio
@@ -324,14 +363,21 @@ func _misura() -> Dictionary:
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
 		fisica.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 		for tipo: int in 3:
-			var somma: int = 0
+			var somma: Vector2i = Vector2i.ZERO
 			for v: Viewport in viste:
-				somma += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME) if is_instance_valid(v) else 0
-			divise[tipo] = maxi(divise[tipo], somma)
+				if is_instance_valid(v):
+					somma.x += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+					somma.y += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+			divise[tipo] = maxi(divise[tipo], somma.x)
+			pezzi[tipo] = maxi(pezzi[tipo], somma.y)
 		chiamate = maxi(chiamate, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		triangoli = maxi(triangoli, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-		oggetti = maxi(oggetti, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
 	_inizio_script = 0
+	if _software and not _lento:
+		_disegna(false)
+		for i: int in PASSI_MISURA - giri.size():
+			await get_tree().process_frame
+		_disegna(true)
 	var gpu_nota: bool = _quantile(gpu, 0.5) > 0.0
 	var medio: float = _quantile(giri, 0.5)
 	var lunghi: int = 0
@@ -345,7 +391,7 @@ func _misura() -> Dictionary:
 		"gpu_ms": {"mediano": _quantile(gpu, 0.5), "p95": _quantile(gpu, 0.95)} if gpu_nota else null,
 		"script_ms": _quantile(_tempi_script, 0.5) if not _tempi_script.is_empty() else null, "fisica_ms": _quantile(fisica, 0.5),
 		"chiamate": chiamate, "chiamate_scena": divise[0], "chiamate_ombre": divise[1], "chiamate_schermo": divise[2],
-		"triangoli": triangoli, "oggetti": oggetti,
+		"triangoli": triangoli, "oggetti": pezzi[0] + pezzi[1], "pezzi_schermo": pezzi[2],
 		"nodi": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"nodi_orfani": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) if debug else null,
 		"particelle": _particelle(),
@@ -358,29 +404,46 @@ func _misura() -> Dictionary:
 	}
 
 
-## una misura al minuto sull'ultima scena del piano. Il giudizio lo dà prestazioni/calore.mjs.
+## Una misura al minuto sull'ultima scena del piano. Il giudizio lo dà prestazioni/calore.mjs.
+## "lunga": "res://prove/….gd" nel piano: un aiutante con  comincia()  che tiene viva la partita, e  in_gioco  (falso mentre carica: quei
+## fotogrammi non contano) e  partite. Senza, una battaglia finisce in pochi minuti e il resto misurerebbe il menu.
 func _prova_lunga() -> void:
 	DisplayServer.screen_set_keep_on(true)
+	var vista: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vista, true)
+	var aiuto: Object = null
+	if _piano.has("lunga"):
+		aiuto = (load(_piano["lunga"]) as GDScript).new() if ResourceLoader.exists(_piano["lunga"]) else null
+		if aiuto == null:
+			push_error("collaudo: manca %s" % _piano["lunga"])
+			return
+		aiuto.call(&"comincia")
 	var serie: Array[Dictionary] = []
 	for minuto: int in _lunga + 1:
 		var giri: PackedFloat64Array = []
+		var gpu: PackedFloat64Array = []
 		var inizio: int = Time.get_ticks_usec()
 		var prima: int = inizio
-		while Time.get_ticks_usec() - inizio < 60_000_000:
+		while Time.get_ticks_usec() - inizio < int(_minuto * 1e6):
 			await get_tree().process_frame
 			var ora: int = Time.get_ticks_usec()
-			giri.append((ora - prima) / 1000.0)
+			if aiuto == null or aiuto.get(&"in_gioco"):
+				giri.append((ora - prima) / 1000.0)
+				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
 			prima = ora
 		var memoria: Variant = _memoria_processo()
 		if memoria == null and OS.is_debug_build():
 			memoria = snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)
+		var misurato: bool = not giri.is_empty()
 		serie.append({
-			"minuto": minuto, "fps_mediani": snappedf(1000.0 / maxf(_quantile(giri, 0.5), 0.001), 0.1), "ms_p95": _quantile(giri, 0.95), "ms_p99": _quantile(giri, 0.99),
+			"minuto": minuto, "fps_mediani": snappedf(1000.0 / maxf(_quantile(giri, 0.5), 0.001), 0.1) if misurato else null,
+			"ms_p95": _quantile(giri, 0.95) if misurato else null, "ms_p99": _quantile(giri, 0.99) if misurato else null,
+			"gpu_ms": _quantile(gpu, 0.5) if _quantile(gpu, 0.5) > 0.0 else null, "fotogrammi": giri.size(), "partite": aiuto.get(&"partite") if aiuto != null else null,
 			"memoria_mb": memoria, "memoria_video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
 			"batteria": null, "stato_termico": null,   # Godot 4.8 non li dà: il calore si vede dal calo dei fotogrammi
 		})
 		_scrivi_testo("serie.json", JSON.stringify({"profilo": _rapporto["profilo"], "software": _software, "debug": OS.is_debug_build(), "dispositivo": _dispositivo(), "errori": _ascolto.errori, "serie": serie}, "  "))
-		print("COLLAUDO LUNGO minuto %d: %s fps" % [minuto, serie[-1]["fps_mediani"]])
+		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["partite"]])
 
 
 func _pipeline() -> int:
@@ -423,14 +486,24 @@ func _dispositivo() -> Dictionary:
 		"schermo": [DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y], "scala": DisplayServer.screen_get_scale(),
 		"area_sicura": [s.position.x, s.position.y, s.size.x, s.size.y],
 		"processori": OS.get_processor_count(), "memoria_mb": int(OS.get_memory_info()["physical"] / 1048576.0),
+		# senza, Godot le apre in memoria (fino a quattro volte più grandi): succede negli emulatori, non nei telefoni
+		"texture_compresse": RenderingServer.has_os_feature("etc2" if OS.has_feature("mobile") else "s3tc"),
 		"audio": AudioServer.get_driver_name(), "software": _software, "debug": OS.is_debug_build(),
 	}
 
 
+func _pixel_per_punto() -> float:
+	match OS.get_name():
+		"iOS":
+			return DisplayServer.screen_get_scale()
+		"Android":
+			return DisplayServer.screen_get_dpi() / 160.0
+	return _scala
+
+
 func _lato_corto_punti() -> float:
 	var s: Vector2i = DisplayServer.screen_get_size()
-	var scala: float = DisplayServer.screen_get_scale() if OS.get_name() == "iOS" else DisplayServer.screen_get_dpi() / 160.0
-	return minf(s.x, s.y) / maxf(scala, 0.1)
+	return minf(s.x, s.y) / maxf(_pixel_per_punto(), 0.1)
 
 
 func _quantile(v: PackedFloat64Array, q: float) -> float:

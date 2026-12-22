@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ba0nyjmip6k0m"
+
+[deps]
+
+files=["res://lingue/voci.en.translation", "res://lingue/voci.it.translation", "res://lingue/voci.es.translation", "res://lingue/voci.fr.translation", "res://lingue/voci.de.translation", "res://lingue/voci.ja.translation", "res://lingue/voci.pt.translation"]
+
+source_file="res://lingue/voci.csv"
+dest_files=["res://lingue/voci.en.translation", "res://lingue/voci.it.translation", "res://lingue/voci.es.translation", "res://lingue/voci.fr.translation", "res://lingue/voci.de.translation", "res://lingue/voci.ja.translation", "res://lingue/voci.pt.translation"]
+
+[params]
+
+compress=0
+delimiter=0
+unescape_keys=false
+unescape_translations=true

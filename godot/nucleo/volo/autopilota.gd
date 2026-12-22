@@ -3,7 +3,6 @@ extends RefCounted
 ## Il «braccio» degli aerei del computer: legge a.intento e muove a.comandi sullo stesso VoloFisico del giocatore
 ## (profilo AiutiVolo.pilota_ia: stick = velocità di rollio e fattore di carico). Uno per aereo (ha memoria).
 
-const QUOTA_MINIMA: float = 90.0
 var profilo: AiutiVolo
 var _integrale: float = 0.0
 var _gas: float = 0.0       ## memoria della manetta
@@ -49,14 +48,14 @@ func comanda(a: Aereo, dt: float, suolo: float = 0.0) -> void:
 	var g_voluta: float = Numeri.arcotan2(d.y, d_oriz)
 
 	# ---- il suolo prima di tutto ----
-	var alto: float = a.pos.y - suolo - QUOTA_MINIMA
+	var alto: float = a.pos.y - suolo - it.quota_minima
 	var n_disp: float = clampf(m.carico_aerodinamico * 0.75, 1.4, 3.5)
 	# picchiando la velocità cresce ancora: si conta quella che ci sarà
 	var v_poi: float = v + maxf(0.0, -vv.y) * 35.0
 	var richiamata: float = v_poi * v_poi / (Numeri.G * (n_disp - 1.0)) * (1.0 - oriz) if vv.y < 0.0 else 0.0
 	# il tempo per raddrizzare le ali prima di poter tirare
 	var raddrizza: float = 1.0 + 1.2 * absf(a.bancata) / maxf(m.rollio_massimo, 0.3)
-	var pericolo: bool = a.vel.y < -2.0 and alto < richiamata + (-a.vel.y) * raddrizza + 20.0
+	var pericolo: bool = a.vel.y < -2.0 and alto < richiamata + (-a.vel.y) * raddrizza + minf(20.0, it.quota_minima * 0.25)
 	# quanto ripido si può chiedere: quello da cui con un richiamo normale si esce ancora
 	var cos_min: float = clampf(1.0 - maxf(alto, 0.0) * Numeri.G * 0.9 / (v_poi * v_poi), 0.05, 1.0)
 	var g_min: float = -Numeri.arcotan2(sqrt(1.0 - cos_min * cos_min), cos_min) if alto > 0.0 else 0.12
@@ -166,6 +165,7 @@ func comanda(a: Aereo, dt: float, suolo: float = 0.0) -> void:
 	c.freno = dv < -18.0 or (pericolo and vv.y < -0.4)
 	if c.freno and pericolo:
 		c.manetta = 0.0
+	c.freni_picchiata = it.freni_picchiata
 	c.flap = 0.0
 	c.carrello = false
 	c.fuoco = it.fuoco

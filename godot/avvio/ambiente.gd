@@ -42,7 +42,7 @@ static func applica(missione: Dictionary) -> void:
 	var v: Array = a.get("vento", [0, 0, 0])
 	if v[0] != 0 or v[2] != 0:              # vento zero vuol dire «non sposta gli aerei»: onde e nuvole tengono il loro
 		Mondo.vento = Vector2(v[0], v[2])
-	Mondo.imposta(ora(missione), a.get("livello", 0.0), a.get("foschia", 0.0))
+	Mondo.imposta(ora(missione), a.get("livello", 0.0), a.get("foschia", 0.0), azimut(missione))
 
 
 ## l'ora da dare a Mondo perché il sole stia all'altezza vera
@@ -52,3 +52,12 @@ static func ora(missione: Dictionary) -> float:
 		return a["ora"]
 	var g: PackedStringArray = (a["data"] as String).split("-")
 	return SoleVero.ora_di_tavola(g[0].to_int(), g[1].to_int(), g[2].to_int(), a["ora"], a["fuso"], a["lat"], a["lon"])
+
+
+## da che parte sta il sole vero, gradi da nord; NAN se la missione non dice giorno e luogo (vale la tavola di Mondo)
+static func azimut(missione: Dictionary) -> float:
+	var a: Dictionary = missione["ambiente"]
+	if not a.has_all(["data", "fuso", "lat", "lon"]):
+		return NAN
+	var g: PackedStringArray = (a["data"] as String).split("-")
+	return SoleVero.posizione(g[0].to_int(), g[1].to_int(), g[2].to_int(), a["ora"], a["fuso"], a["lat"], a["lon"]).y

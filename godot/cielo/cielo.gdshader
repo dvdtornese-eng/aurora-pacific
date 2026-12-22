@@ -60,8 +60,9 @@ void sky() {
 		float n = sfumato(p);
 		c *= mix(1.0, 0.30 + 1.40 * n, velo * smoothstep(0.0, 0.18, d.y) * (0.40 + 0.50 * tempesta));
 	}
-	// sotto l'orizzonte: il riflesso del mare, più scuro (dà la luce dal basso ai modelli)
-	c *= mix(vec3(1.0), vec3(0.34, 0.46, 0.55), smoothstep(-0.02, -0.30, d.y));
+	// sotto l'orizzonte: il riflesso del mare, più scuro (dà la luce dal basso ai modelli). Comincia sotto l'orizzonte
+	// vero visto da alta quota (a 6.500 m sta 2,6 gradi giù), dove il mare deve avere il colore del cielo
+	c *= mix(vec3(1.0), vec3(0.34, 0.46, 0.55), smoothstep(-0.05, -0.30, d.y));
 
 	if (!AT_CUBEMAP_PASS) {
 		vec3 sole = aria_sole_vero();

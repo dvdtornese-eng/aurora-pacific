@@ -217,7 +217,13 @@
    "indirizzo": "http://pacificwrecks.com/aircraft/g4m/tech.html",
    "tipo": "ripiego"
   },
-  "AIRPAGES_G4M": {"titolo": "Mitsubishi G4M", "ente": "airpages.ru", "anno": "[senza data]", "indirizzo": "http://airpages.ru/eng/jp/g4m.shtml", "tipo": "ripiego"},
+  "AIRPAGES_G4M": {
+   "titolo": "Mitsubishi G4M",
+   "ente": "airpages.ru",
+   "anno": "[senza data]",
+   "indirizzo": "http://airpages.ru/eng/jp/g4m.shtml",
+   "tipo": "ripiego"
+  },
   "TAIC": {
    "titolo": "TAIC Manual No.1, Japanese Aircraft Performance & Characteristics (dati calcolati, testo letto con OCR)",
    "ente": "Technical Air Intelligence Center",
@@ -307,6 +313,111 @@
    "ente": "Smithsonian National Air and Space Museum",
    "anno": "[senza data]",
    "indirizzo": "https://www.si.edu/object/mitsubishi-g4m3-model-34-betty:nasm_A19600336000",
+   "tipo": "ripiego"
+  },
+  "PHQ_1227": {
+   "titolo": "Flight Tests on P-40B Airplane, A.C. No. 41-5205 (PHQ-M-19-1227-A)",
+   "ente": "USAAC, Air Corps Materiel Division",
+   "anno": "",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/p-40/p-40.html",
+   "tipo": "primaria"
+  },
+  "PROFILE_35": {
+   "titolo": "The Curtiss P-40 Tomahawk, Profile 35 (R. Wagner)",
+   "ente": "Profile Publications",
+   "anno": "1965",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-035---Curtiss-P-40-Tomahawk.pdf",
+   "tipo": "secondaria"
+  },
+  "NHHC_P40B": {
+   "titolo": "P-40B Tomahawk, National Naval Aviation Museum",
+   "ente": "Naval History and Heritage Command",
+   "anno": "2026",
+   "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/p/p-40b-tomahawk.html",
+   "tipo": "secondaria"
+  },
+  "TDIA_P40B": {
+   "titolo": "7 December 1941, scheda del P-40B",
+   "ente": "This Day in Aviation",
+   "anno": "2025",
+   "indirizzo": "https://www.thisdayinaviation.com/7-december-1941",
+   "tipo": "ripiego"
+  },
+  "INACTION_26": {
+   "titolo": "Curtiss P-40 in Action n. 26",
+   "ente": "Squadron/Signal",
+   "anno": "",
+   "indirizzo": "http://kativ.eu/files/ivohobby/airplanes/1-72/P-40B%20Tomahawk/Books/Squadron-Signal%20-%20In%20Action%20n%C2%B0026%20-%20Curtiss%20P40%20Warhawk.pdf",
+   "tipo": "secondaria"
+  },
+  "IJNA_A5M": {
+   "titolo": "Mitsubishi A5M",
+   "ente": "combinedfleet.com",
+   "anno": "",
+   "indirizzo": "https://combinedfleet.com/ijna/a5m.htm",
+   "tipo": "secondaria"
+  },
+  "PWE_A5M": {
+   "titolo": "A5M Claude",
+   "ente": "The Pacific War Online Encyclopedia",
+   "anno": "",
+   "indirizzo": "http://pwencycl.kgbudge.com/A/5/A5M_Claude.htm",
+   "tipo": "ripiego"
+  },
+  "HOW_A5M": {
+   "titolo": "Mitsubishi A5M Claude",
+   "ente": "historyofwar.org",
+   "anno": "",
+   "indirizzo": "https://www.historyofwar.org/articles/weapons_mitsubishi_A5M.html",
+   "tipo": "ripiego"
+  },
+  "PROFILE_171": {
+   "titolo": "TBD Devastator, Profile 171",
+   "ente": "Profile Publications",
+   "anno": "",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-171---Tbd-Devastator.pdf",
+   "tipo": "secondaria"
+  },
+  "NHHC_NAVAIR": {
+   "titolo": "Dictionary of American Naval Aviation Squadrons, vol. 1, appendice 1",
+   "ente": "Naval Historical Center",
+   "anno": "1995",
+   "indirizzo": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/dictionary-of-american-naval-aviation-squadrons-volume-1/pdfs/app1-3.pdf",
+   "tipo": "secondaria"
+  },
+  "PWE_TBD": {
+   "titolo": "TBD Devastator",
+   "ente": "The Pacific War Online Encyclopedia",
+   "anno": "",
+   "indirizzo": "http://pwencycl.kgbudge.com/T/b/TBD_Devastator.htm",
+   "tipo": "ripiego"
+  },
+  "MARTIN_B26": {
+   "titolo": "Martin Aircraft Specifications, B-26",
+   "ente": "Glenn L. Martin Aviation Museum",
+   "anno": "1998",
+   "indirizzo": "http://www.b26.com/img/misc/martin_b26_marauder_specifications.pdf",
+   "tipo": "secondaria"
+  },
+  "PROFILE_112": {
+   "titolo": "The Martin B-26B & C Marauder, Profile 112",
+   "ente": "Profile Publications",
+   "anno": "",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-112---Martin-B-26B-C-Marauder.pdf",
+   "tipo": "secondaria"
+  },
+  "BAUGHER_B26": {
+   "titolo": "Martin B-26 Marauder (J. Baugher)",
+   "ente": "aircraftinformation.info",
+   "anno": "",
+   "indirizzo": "https://www.aircraftinformation.info/JB_AIF/usaf_bombers/b26_1.html",
+   "tipo": "ripiego"
+  },
+  "BG320_B26": {
+   "titolo": "B-26 models",
+   "ente": "320th Bomb Group",
+   "anno": "",
+   "indirizzo": "https://320thbg.org/b-26_models.html",
    "tipo": "ripiego"
   }
  }
