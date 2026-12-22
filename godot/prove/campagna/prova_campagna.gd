@@ -15,6 +15,13 @@ func prova_ogni_missione_si_legge() -> void:
 	verifica(Campagna.missione(&"op9-m9").is_empty(), "una missione che non c'è deve essere vuota")
 
 
+## una missione scritta ma con un formato non ancora in Partita.FORMATI, o senza la sua mappa o i suoi modelli, sparisce dal menu senza dire niente
+func prova_ogni_missione_scritta_arriva_nel_menu() -> void:
+	for id: StringName in Campagna.giocabili():
+		var manca: PackedStringArray = AmbienteMissione.manca(Campagna.missione(id))
+		verifica(manca.is_empty(), "%s resta fuori dal menu: manca %s" % [id, ", ".join(manca)])
+
+
 func prova_i_dati_letti_sono_una_copia() -> void:
 	var a: Dictionary = Campagna.missione(&"op3-m1")
 	(a["giocatore"] as Dictionary)["tipo"] = "cambiato"

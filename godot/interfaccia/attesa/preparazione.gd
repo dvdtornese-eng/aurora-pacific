@@ -19,6 +19,7 @@ const ESCLUSE: Dictionary = {
 	"res://interfaccia/conto/conto.tscn": "l'account si apre a richiesta: solo pulsanti e testi",
 	"res://mezzi/edifici/torre_controllo/torre_controllo.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
 	"res://mezzi/navi/petroliera/petroliera.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
+	"res://mezzi/ordigni/bomba_par_23/bomba_par_23.tscn": "la porteranno i B-25 di op5-m4; quando una missione la userà entrerà da sola",
 	"res://mezzi/navi/casablanca/casablanca.tscn": "la porterà la missione di Samar (op9-m4); quando una la userà entrerà da sola",
 }
 ## peso di un passo mai misurato, in millisecondi
