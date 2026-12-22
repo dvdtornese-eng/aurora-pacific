@@ -46,6 +46,25 @@ func _raccogli(x: Variant, chiavi: Array[String]) -> void:
 				_raccogli(x[k], chiavi)
 
 
+## visto in foto il 22/12: un dogfight cominciava dentro una nuvola, a schermo solo bianco. Nei primi secondi davanti al muso si vede
+func prova_non_si_comincia_in_una_nuvola() -> void:
+	var tempo: int = 0
+	for id: StringName in Modi.TUTTI:
+		var chiusi: PackedInt32Array = []
+		for seme: int in range(1, 25):
+			var prima: int = Time.get_ticks_msec()
+			var m: Dictionary = Modi.missione(id, {"aereo": "f4u", "seme": seme})
+			tempo = maxi(tempo, Time.get_ticks_msec() - prima)
+			var b: Battaglia = Battaglia.new()
+			b.prepara(m, seme)
+			var p: Array = m["giocatore"]["pos"]
+			if ScritturaModi.nubi_davanti(b.mondo, Vector3(p[0], p[1], p[2]), Campagna.verso(m["giocatore"]["rotta"])) > 0.0:
+				chiusi.append(seme)
+		verifica(chiusi.size() == 0, "%s: si comincia nel cielo aperto (semi nelle nuvole: %s)" % [id, chiusi])
+	print("  il volo più lento da scrivere: %d ms" % tempo)
+	verifica(tempo < 1500, "scrivere un volo non fa aspettare (%d ms)" % tempo)
+
+
 func prova_stesso_seme_stesso_volo() -> void:
 	for id: StringName in Modi.TUTTI:
 		var s: Dictionary = {"aereo": "f4u", "seme": 9}

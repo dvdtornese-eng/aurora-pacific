@@ -8,7 +8,9 @@ const LORO: String = "loro"
 const LONTANE: float = 11000.0       ## m fra le due portaerei
 ## bombe che affondano la loro portaerei: un siluro vale tre, e chi vola per il Giappone attacca coi siluri
 const REGGE_LORO: Dictionary[String, int] = {"usa": 5, "giappone": 6}
-const REGGE_NOI: int = 12
+const REGGE_NOI: int = 16            ## sei siluri su otto: i primi due attacchi da soli, a difficoltà media, non bastano
+const LORO_ATTACCHI: Array[float] = [65.0, 165.0, 330.0]     ## s: quando arrivano sulla nostra
+const LUNGHE: float = 150.0          ## s: dopo, basta averne abbattuto uno
 const SCHIVA: float = 2500.0
 const ATTACCHI: int = 7              ## quante volte ripartono i nostri bombardieri finché la loro nave è a galla
 const OGNI: float = 60.0             ## s fra un attacco e l'altro
@@ -38,17 +40,21 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var na: Dictionary = AEREI[noi]
 	var la_loro: Dictionary = AEREI[loro]
 	var di_piu: int = {"facile": 0, "difficile": 2}.get(liv, 1)
+	# chi vola con lo Zero ha davanti aerei più veloci e corazzati: uno di meno, e piloti più verdi (come nel dogfight)
+	var in_guardia: int = (1 if noi == "giappone" else 2) + di_piu
+	var verdi: String = "novellino" if noi == "giappone" else "normale"
 	var gruppi: Array = [
 		ScritturaModi.compagno(s, noi),
 		ScritturaModi.gruppo("nostri_caccia", na["caccia"], noi, 2, {"tipo": "pattuglia", "centro": "sopra_noi", "raggio_m": 1600, "ingaggia_m": 5000},
 			{"pos": ScritturaModi.punto(qui, verso - 100.0, 1500.0, 1500.0), "rotta": verso, "velocita": 95, "obbedisce": false}),
-		ScritturaModi.gruppo("loro_caccia", la_loro["caccia"], loro, 2 + di_piu, {"tipo": "pattuglia", "centro": "sopra_loro", "raggio_m": 1600, "ingaggia_m": 5200},
-			{"pos": ScritturaModi.punto(la, verso, 800.0, 2500.0), "rotta": ScritturaModi.giro(verso + 180.0), "velocita": 95}),
+		ScritturaModi.gruppo("loro_caccia", la_loro["caccia"], loro, in_guardia, {"tipo": "pattuglia", "centro": "sopra_loro", "raggio_m": 1600, "ingaggia_m": 5200},
+			{"esperienza": verdi, "pos": ScritturaModi.punto(la, verso, 800.0, 2500.0), "rotta": ScritturaModi.giro(verso + 180.0), "velocita": 95}),
 	]
 	var inneschi: Array = [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [ScritturaModi.radio("libera", "via_carico" if io.has("carico") else "via", "gregario")])]
-	# i nostri partono quando la strada è aperta: i loro caccia fuori gioco, o la nave già ferita da chi gioca. Poi ne parte un gruppo al minuto
+	# i nostri partono quando la strada è aperta: i loro caccia fuori gioco (o almeno uno, se si va per le lunghe), o la nave già ferita da chi gioca. Poi ne parte un gruppo al minuto
 	inneschi.append(ScritturaModi.fuga("loro_caccia", "via", "via_loro"))
-	var aperta: Dictionary = ScritturaModi.tutte([ScritturaModi.passati("via", 6.0), ScritturaModi.una([ScritturaModi.finiti(["loro_caccia"]), {"tipo": "salute", "chi": LORO, "al_massimo": 0.7}])])
+	var aperta: Dictionary = ScritturaModi.tutte([ScritturaModi.passati("via", 6.0), ScritturaModi.una([ScritturaModi.finiti(["loro_caccia"]), {"tipo": "salute", "chi": LORO, "al_massimo": 0.7},
+		ScritturaModi.tutte([ScritturaModi.passati("via", LUNGHE), {"tipo": "abbattuti", "gruppo": "loro_caccia", "almeno": 1}])])])
 	var picchia: bool = na["picchia"] != ""
 	var ultimo: String = ""
 	var nostri: Array = []
@@ -62,19 +68,22 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 			ScritturaModi.entra(id, NOI, 4500.0, 0.0, 3000.0 if picchia else 500.0)]))
 		ultimo = "parte_" + id
 		nostri.append(id)
-	# i loro: due attacchi alla nostra portaerei, il secondo più grosso
+	# i loro: tre attacchi alla nostra portaerei, il primo più piccolo
 	var attaccanti: Array = []
-	for k: int in 2:
+	for k: int in LORO_ATTACCHI.size():
 		var id: String = "siluranti%d" % (k + 1)
-		var q: int = 1 + di_piu + k
+		var q: int = 1 + di_piu + mini(k, 1)
 		gruppi.append(ScritturaModi.gruppo(id, la_loro["silura"], loro, q, {"tipo": "silura", "bersagli": [NOI], "aerei_per_bersaglio": q, "separa_a_m": 3200, "uscita": "via_loro"},
 			ScritturaModi.dopo({"ruolo": "silurante", "formazione": "siluranti_linea", "carico": la_loro["siluro"]}, [0, 0], 84)))
 		gruppi.append(ScritturaModi.gruppo("scorta%d" % (k + 1), la_loro["caccia"], loro, 1 + di_piu, {"tipo": "scorta", "gruppo": id, "scarto": [-200, 90, 220], "ingaggia_m": 2400},
-			ScritturaModi.dopo({"esperienza": "veterano" if k == 1 else "normale"}, [0, 0], 95)))
-		var gradi: float = verso - 100.0 + caso.tra(-35.0, 35.0) * (1.0 if k == 0 else -1.0)
-		inneschi.append(ScritturaModi.innesco("arrivano%d" % (k + 1), ScritturaModi.passati("via", 65.0 + 100.0 * k), [ScritturaModi.radio("libera", "siluranti", "gregario", true),
+			ScritturaModi.dopo({"esperienza": "veterano" if k >= 1 and noi == "usa" else verdi}, [0, 0], 95)))
+		var gradi: float = verso - 100.0 + caso.tra(-35.0, 35.0) * (-1.0 if k == 1 else 1.0)
+		inneschi.append(ScritturaModi.innesco("arrivano%d" % (k + 1), ScritturaModi.passati("via", LORO_ATTACCHI[k]), [ScritturaModi.radio("libera", "siluranti", "gregario", true),
 			ScritturaModi.entra(id, NOI, 7000.0, gradi, 500.0), ScritturaModi.entra("scorta%d" % (k + 1), NOI, 7300.0, gradi + 2.0, 900.0)]))
 		attaccanti.append_array([id, "scorta%d" % (k + 1)])
+		# senza più nessuno da scortare i caccia tornano a casa: uno solo, rimasto lì, abbatteva tutti i nostri attacchi appena partiti
+		inneschi.append(ScritturaModi.innesco("a_casa%d" % (k + 1), ScritturaModi.tutte([ScritturaModi.passati("arrivano%d" % (k + 1), 5.0), ScritturaModi.finiti([id])]),
+			[{"tipo": "compito", "gruppo": "scorta%d" % (k + 1), "compito": {"tipo": "rientra", "verso": "via_loro"}}]))
 	var affondata: Dictionary = ScritturaModi.caduto(LORO)
 	inneschi.append(ScritturaModi.innesco("in_fiamme", {"tipo": "salute", "chi": LORO, "al_massimo": 0.5}, [ScritturaModi.radio("libera", "in_fiamme", "gregario")]))
 	inneschi.append(ScritturaModi.innesco("nostra_presa", {"tipo": "evento", "evento": "NAVE_COLPITA", "chi": NOI, "almeno": 1}, [ScritturaModi.radio("libera", "nostra_presa", "gregario", true)]))
@@ -83,8 +92,10 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var fn: Dictionary = FLOTTE[noi]
 	var fl: Dictionary = FLOTTE[loro]
 	var perso: Dictionary = ScritturaModi.una([ScritturaModi.caduto("giocatore"), ScritturaModi.caduto(NOI), ScritturaModi.passati("tardi", 0.0)])
+	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m3", &"op3-s1", &"op2-m3", &"op8-m2"], caso))
+	io["pos"] = ScritturaModi.in_chiaro(amb, io["pos"], verso, Vector3.ZERO)
 	return {
-		"teatro": "mare", "ambiente": ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m3", &"op3-s1", &"op2-m3", &"op8-m2"], caso)), "durata_prevista_s": [180, 600],
+		"teatro": "mare", "ambiente": amb, "durata_prevista_s": [180, 600],
 		"area": {"centro": [(la[0] as float) * 0.5, (la[2] as float) * 0.5], "raggio_m": 16000, "tetto_m": 5500, "richiamo": "libera.radio.torna"},
 		"regole": {"attaccanti_sul_giocatore_max": 2},
 		"punti": {"casa": ScritturaModi.punto(qui, verso + 180.0, 6000.0, 1500.0), "sopra_noi": ScritturaModi.punto(qui, verso - 100.0, 1500.0, 1500.0),
@@ -96,7 +107,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"obiettivi": [
 			{"id": "affonda", "genere": "principale", "testo": "libera.obiettivo.affonda", "segna": [LORO], "riesce": affondata, "fallisce": perso},
 			{"id": "difendi", "genere": "dinamico", "testo": "libera.obiettivo.difendi", "segna": attaccanti, "quando": ScritturaModi.passati("arrivano1", 0.0),
-				"riesce": ScritturaModi.tutte([ScritturaModi.passati("arrivano2", 1.0), ScritturaModi.finiti(["siluranti1", "siluranti2"])]), "fallisce": ScritturaModi.caduto(NOI)}],
+				"riesce": ScritturaModi.tutte([ScritturaModi.passati("arrivano3", 1.0), ScritturaModi.finiti(["siluranti1", "siluranti2", "siluranti3"])]), "fallisce": ScritturaModi.caduto(NOI)}],
 		"esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "affonda", "stato": "riuscito"}, "attesa_s": 14},
 			"sconfitta": {"se": {"tipo": "obiettivo", "id": "affonda", "stato": "fallito"}, "attesa_s": 8}},
 		"stelle": [

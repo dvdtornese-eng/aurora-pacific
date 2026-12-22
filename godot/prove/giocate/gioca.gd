@@ -5,6 +5,7 @@ extends Node
 ##   SCENA=res://prove/giocate/gioca.tscn SCADE=900 strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 \
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--sottotitoli] [--lingua=it]
+##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -76,7 +77,8 @@ func _ready() -> void:
 	Sessione.evento.connect(_evento)
 	await get_tree().process_frame
 	if _principale.scena != &"volo":
-		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")))
+		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")), {"aereo": _opzioni.get("aereo", "f6f"), "carico": _opzioni.get("carico", "pulito"),
+			"seme": _principale.seme, "difficolta": Impostazioni.leggi("gioco/difficolta")})
 		await _principale.vai(&"volo")
 	_disegna(false)
 

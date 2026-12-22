@@ -7,6 +7,8 @@ const ONDATE: Dictionary[String, Array] = {"facile": [2, 2, 3], "medio": [2, 3, 
 ## quanto sanno volare le tre ondate e il migliore di loro. Chi vola con lo Zero ha davanti aerei più veloci e corazzati: piloti più verdi
 const BRAVURE: Dictionary[String, Array] = {"usa": ["normale", "normale", "veterano", "asso"], "giappone": ["novellino", "novellino", "novellino", "veterano"]}
 const INCONTRI: Array[String] = ["testa", "alto", "sotto", "coda"]
+const DOVE: Dictionary[String, Array] = {"testa": [0.0, 3600.0, 120.0, 178.0], "alto": [12.0, 2300.0, -600.0, 80.0],
+	"sotto": [35.0, 3000.0, 700.0, 215.0], "coda": [0.0, 1500.0, -60.0, 0.0]}
 const SVEGLI_A: float = 520.0        ## m: chi ci dava le spalle si accorge di noi
 const PAUSA: float = 5.0             ## s fra l'ultimo nemico che cade e i prossimi in arrivo
 const TROPPO: float = 100.0          ## s: se un'ondata non finisce, la prossima arriva lo stesso
@@ -22,18 +24,15 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	if parte == "giappone":
 		quanti = quanti.map(func(x: int) -> int: return maxi(x - 1, 1))
 	var rotta: float = roundf(caso.tra(0.0, 359.0))
-	var qui: Array = [t["centro"][0], t["quota"], t["centro"][1]]
+	var amb: Dictionary = ScritturaModi.ambiente(t["da"])
 	var bravi: Array = BRAVURE[parte]
 	var incontro: String = ScritturaModi.uno(INCONTRI, caso)
 	var nemico: String = ScritturaModi.uno(ScritturaModi.CACCIA[loro], caso)
 	var attacca: Dictionary = {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}
-	var prima: Dictionary = {}
-	match incontro:
-		"testa": prima = {"pos": ScritturaModi.punto(qui, rotta, 3600.0, 120.0), "rotta": ScritturaModi.giro(rotta + 178.0)}
-		"alto": prima = {"pos": ScritturaModi.punto(qui, rotta + 12.0, 2300.0, -600.0), "rotta": ScritturaModi.giro(rotta + 80.0)}
-		"sotto": prima = {"pos": ScritturaModi.punto(qui, rotta + 35.0, 3000.0, 700.0), "rotta": ScritturaModi.giro(rotta + 215.0)}
-		"coda": prima = {"pos": ScritturaModi.punto(qui, rotta, 1500.0, -60.0), "rotta": rotta}
-	prima["velocita"] = 88
+	var li: Array = DOVE[incontro]       # il primo nemico visto da noi: di lato, lontano, più in alto, verso dove va
+	var la: Array = ScritturaModi.punto([0, 0, 0], rotta + li[0], li[1], li[2])
+	var qui: Array = ScritturaModi.in_chiaro(amb, [t["centro"][0], t["quota"], t["centro"][1]], rotta, Vector3(la[0], la[1], la[2]))
+	var prima: Dictionary = {"pos": ScritturaModi.punto(qui, rotta + li[0], li[1], li[2]), "rotta": ScritturaModi.giro(rotta + li[3]), "velocita": 88}
 	prima["esperienza"] = bravi[0]
 	var sveglia: Array = []
 	if incontro in ["coda", "alto"]:       # non ci hanno visti: volano dritto finché non siamo addosso
@@ -71,7 +70,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	for x: Array in [["ondata1", "via"], ["ondata2", "arriva2"], ["ondata3", "arriva3"], ["asso", "arriva3"]]:
 		inneschi.append(ScritturaModi.fuga(x[0], x[1], "lontano"))
 	return {
-		"teatro": t["id"], "ambiente": ScritturaModi.ambiente(t["da"]), "durata_prevista_s": [150, 330],
+		"teatro": t["id"], "ambiente": amb, "durata_prevista_s": [150, 330],
 		"area": {"centro": t["centro"], "raggio_m": RAGGIO, "tetto_m": 5000, "richiamo": "dogfight.radio.torna"},
 		"regole": {"attaccanti_sul_giocatore_max": 2}, "punti": {"lontano": ScritturaModi.punto([t["centro"][0], 2500, t["centro"][1]], rotta, RAGGIO + 4000.0)},
 		"giocatore": ScritturaModi.giocatore(s, qui, rotta),

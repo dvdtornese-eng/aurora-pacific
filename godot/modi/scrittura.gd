@@ -16,6 +16,8 @@ const TEATRI: Array[Dictionary] = [
 ## i caccia di ogni parte: quelli contro cui si vola, e i compagni di chi gioca
 const CACCIA: Dictionary[String, Array] = {"usa": ["f6f", "f4u", "p38", "p40"], "giappone": ["a6m"]}
 const SCAPPATO_A: float = 2400.0     ## m: un ferito più lontano di così non torna
+const PASSO_CHIARO: float = 700.0    ## m: quanto ci si sposta ogni volta cercando un pezzo di cielo libero
+const CERCHI_CHIARI: int = 5
 const GIAPPONESI: Array[String] = ["a5m", "a6m", "b5n", "b6n", "d3a", "d4y", "g3m", "g4m", "ki21", "ki43", "j2m"]
 
 
@@ -37,6 +39,40 @@ static func ambiente(da: StringName) -> Dictionary:
 	a.erase("fumi")
 	a.erase("rovesci")
 	return a
+
+
+## il posto più vicino a `qui` da cui, andando in `rotta`, si vede qualcosa: niente nuvole addosso nei primi secondi né, se si può, fra
+## noi e chi ci aspetta (`mira`, spostamento da `qui`). Con il cielo quasi chiuso si prende il meno coperto
+static func in_chiaro(amb: Dictionary, qui: Array, rotta: float, mira: Vector3) -> Array:
+	var cielo: MondoSim = MondoSim.new()
+	cielo.livello = amb.get("livello", 0.0)
+	if amb.has("vento") and (amb["vento"][0] != 0 or amb["vento"][2] != 0):       # come in Battaglia: senza vento le nuvole tengono il loro
+		cielo.vento_nuvole = Vector2(amb["vento"][0], amb["vento"][2])
+	var avanti: Vector3 = Campagna.verso(rotta)
+	var meglio: Array = qui
+	var meno: float = INF
+	for giro_n: int in CERCHI_CHIARI + 1:
+		for k: int in (1 if giro_n == 0 else 6):
+			var p: Array = punto(qui, k * 60.0 + giro_n * 30.0, giro_n * PASSO_CHIARO)
+			var coperto: float = nubi_davanti(cielo, Vector3(p[0], p[1], p[2]), avanti, mira)
+			if coperto < meno:
+				meno = coperto
+				meglio = p
+			if coperto <= 0.0:
+				return meglio
+	return meglio
+
+
+## quanta nuvola c'è addosso e davanti nei primi secondi (pesa di più) e lungo lo sguardo fino a `mira`
+static func nubi_davanti(cielo: MondoSim, da: Vector3, avanti: Vector3, mira: Vector3 = Vector3.ZERO) -> float:
+	var somma: float = 0.0
+	for m: int in range(-60, 841, 60):
+		for fianco: float in [-50.0, 0.0, 50.0]:
+			somma += 5.0 * cielo.nuvola(da + avanti * m + Vector3(-avanti.z, 0.0, avanti.x) * fianco, m / 105.0)
+	if mira != Vector3.ZERO:
+		for k: int in range(1, 17):
+			somma += cielo.nuvola(da + mira * (k / 16.0), 2.0)
+	return somma
 
 
 static func giocatore(s: Dictionary, pos: Array, rotta: float, velocita: float = 105.0) -> Dictionary:

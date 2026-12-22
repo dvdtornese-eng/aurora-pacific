@@ -78,12 +78,13 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	inneschi.append(ScritturaModi.innesco("nave_presa", {"tipo": "evento", "evento": "NAVE_COLPITA", "chi": NAVE, "almeno": 1}, [ScritturaModi.radio("sopravvivenza", "nave_presa", "gregario", true)]))
 	inneschi.append(ScritturaModi.innesco("nave_male", {"tipo": "salute", "chi": NAVE, "al_massimo": 0.4}, [ScritturaModi.radio("sopravvivenza", "nave_male", "gregario", true)]))
 	var perso: Dictionary = ScritturaModi.una([ScritturaModi.caduto("giocatore"), ScritturaModi.caduto(NAVE)])
+	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m4", &"op2-m4", &"op1-m4", &"op4-m1"], caso))
 	return {
-		"teatro": "mare", "ambiente": ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m4", &"op2-m4", &"op1-m4", &"op4-m1"], caso)), "durata_prevista_s": [120, 1500],
+		"teatro": "mare", "ambiente": amb, "durata_prevista_s": [120, 1500],
 		"area": {"centro": [0, 0], "raggio_m": 16000, "tetto_m": 5000, "richiamo": "sopravvivenza.radio.torna"},
 		"regole": {"attaccanti_sul_giocatore_max": 2},
 		"punti": {"fuori_n": [0, 1500, -19000], "fuori_s": [0, 1500, 19000]},
-		"giocatore": ScritturaModi.giocatore(s, [-900, 1500, 1200], rotta),
+		"giocatore": ScritturaModi.giocatore(s, ScritturaModi.in_chiaro(amb, [-900, 1500, 1200], rotta, Vector3.ZERO), rotta),
 		"gruppi": gruppi,
 		"navi": [
 			{"id": NAVE, "tipo": FLOTTA[parte][0], "classe": "portaerei", "parte": parte, "pos": [0, 0, 0], "rotta": rotta, "nodi": 16, "resiste": REGGE, "compito": {"tipo": "naviga", "schiva_m": SCHIVA}},
