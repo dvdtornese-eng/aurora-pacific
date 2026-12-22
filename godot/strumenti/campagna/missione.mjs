@@ -65,6 +65,25 @@ const allontanarsi = c => !c ? [] : [
   ...(Array.isArray(c.di) ? c.di.flatMap(allontanarsi) : [])];
 
 /** Tutti gli errori di una missione: campi sconosciuti o mancanti, riferimenti a cose che non esistono, luoghi impossibili, testi. */
+// 22/12, op6-g2: l'ultima ondata doveva arrivare vicino alla città, ma chi giocava bene l'aveva già abbattuta, e la missione non finiva più.
+// Si segue la strada della vittoria all'indietro: una distanza da un nemico che può essere già morto vuole un'altra via. Sotto i 1200 m da chi
+// gioca non serve: per abbatterlo bisogna esserci passati
+function troppoPresto(m) {
+  const nemici = new Set(m.gruppi.filter(g => g.parte && g.parte !== m.giocatore.parte).map(g => g.id)), strada = [];
+  const ferma = c => {
+    if (c?.tipo === 'tutte') return c.di.flatMap(ferma);
+    if (c?.tipo === 'una') { const r = c.di.map(ferma); return r.some(x => !x.length) ? [] : r.flat(); }
+    const poi = c?.tipo === 'dopo' ? m.inneschi.find(i => i.id === c.innesco) : c?.tipo === 'obiettivo' && c.stato === 'riuscito' ? m.obiettivi.find(o => o.id === c.id) : null;
+    if (poi) {
+      if (strada.includes(poi.id)) return [];
+      strada.push(poi.id); const r = ferma(poi.se ?? poi.riesce); strada.pop(); return r;
+    }
+    if (c?.tipo !== 'distanza' || c.sotto_m === undefined || ([c.a, c.b].includes('giocatore') && c.sotto_m >= 1200)) return [];
+    return [c.a, c.b].filter(x => nemici.has(x)).map(gruppo => ({ gruppo, strada: strada.join(' ← ') }));
+  };
+  return ferma(m.esito.vittoria.se);
+}
+
 export function controllaMissione(m, testi, scheda, operazione) {
   const guai = [];
   const no = (dove, testo) => guai.push(`${m.id}, ${dove}: ${testo}`);
@@ -264,6 +283,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if ((o.segna ?? []).some(x => (x.cosa ?? x) === c.b && !x.fino && !x.col_carico)) no(`obiettivo ${o.id}`, `«${c.b}» resta segnato anche quando bisogna allontanarsene`);
     }
   }
+  for (const x of troppoPresto(m)) no('esito', `chi abbatte «${x.gruppo}» prima che si avvicini non finisce mai la missione (${x.strada}): serve anche il caso «vivi al_massimo 0»`);
   for (const k of ['vittoria', 'sconfitta']) { voce('condizioni', m.esito[k].se, k); if (!(m.esito[k].attesa_s >= 0)) no(k, 'manca l\'attesa'); }
   m.stelle.forEach((s, i) => voce('condizioni', s.se, `stella ${i + 1}`));
   if (m.stelle.length !== 3) no('stelle', 'devono essere tre');

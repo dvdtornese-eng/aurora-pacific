@@ -27,6 +27,7 @@ export default {
     abbattuto: { ...chi({ ogni: 40, danno: 0.9 }), muore: dopo('altri_due', 12) },
   },
   danni: [{ da: dopo('andiamo', 6), finche: dopo('virata'), al_secondo: 1 / 300 }],
-  cadono: [{ se: dopo('altri_due', 6), gruppo: 'tre', da: 'altri', solo: g => g.tardo }],
+  // dal 22/12 gli Hellcat scendono davvero sui caccia con le bombe: ne resta uno, e se ne vanno
+  cadono: [{ se: dopo('scarta', 4), gruppo: 'bombe', da: 'primi', quanti: 3 }, { se: dopo('altri_due', 6), gruppo: 'tre', da: 'altri', solo: g => g.tardo }],
   attesi: { medio: { virata: 'riuscito', capo: 'riuscito' }, bravo: { virata: 'riuscito', capo: 'riuscito' }, fermo: { capo: 'fallito' } },
 };
