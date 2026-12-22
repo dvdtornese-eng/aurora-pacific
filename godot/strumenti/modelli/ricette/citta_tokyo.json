@@ -40,7 +40,12 @@
    "passo": 0.18,
    "briciole": 2,
    "triangoli": 300,
-   "spegni": true
+   "spegni": true,
+   "lontana": {
+    "nome": "casa_grande_lontana",
+    "passo": 0.35,
+    "triangoli": 50
+   }
   },
   {
    "id": "casa_piccola",
@@ -64,7 +69,12 @@
    "passo": 0.15,
    "briciole": 2,
    "triangoli": 260,
-   "spegni": true
+   "spegni": true,
+   "lontana": {
+    "nome": "casa_piccola_lontana",
+    "passo": 0.3,
+    "triangoli": 32
+   }
   },
   {
    "id": "capannone",
@@ -103,7 +113,12 @@
    "scala": 28,
    "passo": 0.4,
    "briciole": 6,
-   "triangoli": 310
+   "triangoli": 310,
+   "lontana": {
+    "nome": "capannone_lontano",
+    "passo": 0.8,
+    "triangoli": 66
+   }
   },
   {
    "id": "ciminiera",
@@ -124,9 +139,14 @@
     "tappa": true
    },
    "scala": 28,
-   "passo": 0.35,
+   "passo": 0.5,
    "briciole": 6,
-   "triangoli": 190
+   "triangoli": 190,
+   "lontana": {
+    "nome": "ciminiera_lontana",
+    "passo": 1.4,
+    "triangoli": 40
+   }
   }
  ],
  "risorse": [
