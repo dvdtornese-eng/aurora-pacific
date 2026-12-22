@@ -29,7 +29,7 @@ const SGUARDO_PASSO: float = 0.008          ## rad per punto trascinato
 ## ordini ai gregari nel giro del gioco di oggi; ComandiVolo.ordine = posto in elenco + 1
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
-const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"freno"]
+const TENUTI: Array[StringName] = [&"fuoco", &"turbo"]
 
 ## azione -> [tasti fisici], azione -> [pulsanti del controller]
 const TASTI: Dictionary[StringName, Array] = {
@@ -40,12 +40,12 @@ const TASTI: Dictionary[StringName, Array] = {
 	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT],
 	&"vola_schivata": [KEY_E, KEY_R], &"vola_carrello": [KEY_G], &"vola_flap": [KEY_F], &"vola_ordine": [KEY_T],
 	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3],
-	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_pausa": [KEY_ESCAPE, KEY_P],
+	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_mappa": [KEY_M], &"vola_pausa": [KEY_ESCAPE, KEY_P],
 }
 const PULSANTI_PAD: Dictionary[StringName, Array] = {
 	&"vola_fuoco": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], &"vola_schivata": [JOY_BUTTON_X], &"vola_carrello": [JOY_BUTTON_Y],
 	&"vola_ordine": [JOY_BUTTON_LEFT_SHOULDER], &"vola_sgancio": [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT], &"vola_flap": [JOY_BUTTON_LEFT_STICK],
-	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_DOWN], &"vola_dietro": [JOY_BUTTON_B], &"vola_pausa": [JOY_BUTTON_START],
+	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_DOWN], &"vola_dietro": [JOY_BUTTON_B], &"vola_mappa": [JOY_BUTTON_BACK], &"vola_pausa": [JOY_BUTTON_START],
 }
 
 ## guida inclinando il telefono
@@ -143,7 +143,7 @@ static func ha_freni_picchiata(a: Aereo) -> bool:
 	return a != null and a.tipo in CON_FRENI_PICCHIATA
 
 
-## finché è vero si guarda la coda (tasto B, B del controller, rotella premuta; a tocco lo fa il tasto della vista)
+## finché è vero si guarda la coda (tasto B, B del controller, rotella premuta; a tocco si trascina il dito libero)
 func guarda_dietro() -> bool:
 	return _mouse_dietro or _ha(&"vola_dietro")
 
@@ -194,7 +194,7 @@ func _azione(e: InputEvent, chiave: String, giu: bool) -> bool:
 		_tenute.erase(chiave)
 		return false   # lasciare un tasto non cambia il dispositivo in uso
 	for azione: StringName in TASTI:
-		if azione == &"vola_pausa" or azione == &"vola_visuale" or not e.is_action(azione):
+		if azione in [&"vola_pausa", &"vola_visuale", &"vola_mappa"] or not e.is_action(azione):
 			continue
 		_tenute[chiave] = azione
 		match azione:
@@ -294,13 +294,8 @@ func _premi(nome: StringName) -> void:
 	# un tasto spento (carico finito) tiene il dito ma non fa niente
 	if _pulsanti[nome].get(&"spento") == true:
 		return
-	match nome:
-		&"freno": _cambia_freni()
-		&"schivata": _schivata = true
-		&"carrello": carrello = not carrello
-		&"flap": _cambia_flap()
-		&"ordine": _ordine = true
-		&"sgancio": _sgancio = true
+	if nome == &"sgancio":
+		_sgancio = true
 	premuto_cambiato.emit(nome, true)
 	_vibra_tocco()
 
@@ -426,7 +421,7 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 	var pedale: float = 0.0
 	var fuoco: bool = _mouse_fuoco or tenuto(&"fuoco") or _ha(&"vola_fuoco")
 	var turbo: bool = tenuto(&"turbo") or _ha(&"vola_turbo")
-	var freno: bool = tenuto(&"freno") or _ha(&"vola_freno")
+	var freno: bool = _ha(&"vola_freno")
 
 	if dispositivo == &"controller":
 		sx = curva(_asse[JOY_AXIS_LEFT_X] * sens)

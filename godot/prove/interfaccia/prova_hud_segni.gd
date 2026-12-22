@@ -96,8 +96,8 @@ static func _violazioni(b: Banco) -> PackedStringArray:
 	return male
 
 
-func _schieramento() -> Banco:
-	var b: Banco = Banco.new(radice, "iphone-di-lato", Schieramento.new())
+func _schieramento(formato: String = "mac") -> Banco:
+	var b: Banco = Banco.new(radice, formato, Schieramento.new())
 	b.passi()
 	return b
 
@@ -125,6 +125,72 @@ func prova_riquadri_solo_a_chi_conta() -> void:
 	var via: Aereo = p.aerei[p.attaccanti[1] - 1]
 	via.metti(via.pos, Vector3(0, 0, -1), 110.0)
 	verifica(not Segni.mi_attacca(via, p.giocatore), "chi si allontana non sta attaccando")
+	b.smonta()
+
+
+## sul telefono e sul tablet pochi segni, e nessuno addosso agli aerei (Davide, 22/12: «troppo caos dentro lo schermo»)
+func prova_col_tocco_pochi_segni() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-di-lato"]:
+		var b: Banco = _schieramento(formato)
+		_rifai_segni(b, [NAVE])
+		for d: String in _violazioni(b):
+			verifica(false, "%s: %s" % [formato, d])
+		var conto: Dictionary[int, int] = {}
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			conto[s.specie] = conto.get(s.specie, 0) + 1
+			if s.specie == Segni.Specie.RIQUADRO:
+				verifica(s.nave or s.alta < 20.0, "%s: accanto al riquadro solo la distanza" % formato)
+			var suo: Mezzo = b.partita.aerei[s.id - 1] if s.id > 0 and s.id <= b.partita.aerei.size() else null
+			if s.specie == Segni.Specie.PUNTO and suo != null:
+				var qui: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(suo.pos))
+				verifica(s.p.y < qui.y - 8.0, "%s: il segnetto sta sopra l'aereo, non addosso" % formato)
+		verifica(_del(b, NAVE, Segni.Specie.RIQUADRO) != null, "%s: la nave da colpire ha il riquadro" % formato)
+		for caso: Array in [[Segni.Specie.RIQUADRO, 3], [Segni.Specie.PUNTO, 4], [Segni.Specie.AMICO, 2], [Segni.Specie.FRECCIA, 1], [Segni.Specie.OBIETTIVO_FUORI, 1]]:
+			verifica(conto.get(caso[0], 0) <= caso[1], "%s: %d segni di specie %d, al massimo %d" % [formato, conto.get(caso[0], 0), caso[0], caso[1]])
+		b.smonta()
+
+
+## l'aereo che si insegue si deve vedere: sotto i 400 m niente riquadro, frecce o distanza, resta dove mirare
+func prova_da_vicino_il_bersaglio_e_scoperto() -> void:
+	for formato: String in ["iphone-di-lato", "mac"]:
+		var b: Banco = _schieramento(formato)
+		var p: Schieramento = b.partita as Schieramento
+		for a: Aereo in p.aerei:
+			a.vivo = a == p.giocatore
+		var lui: Aereo = p.aerei[p.attaccanti[0] - 1]
+		lui.vivo = true
+		for lontano: float in [600.0, 250.0]:
+			lui.metti(p.giocatore.pos + Vector3(0, 0, -lontano), Vector3(0, 0, -1), 110.0)
+			_rifai_segni(b, [lui.id])
+			uguale(b.hud.segni.bersaglio, lui.id, "%s a %d m: è lui il bersaglio" % [formato, lontano])
+			verifica(_del(b, lui.id, Segni.Specie.ANTICIPO) != null, "%s a %d m: il punto dove mirare c'è" % [formato, lontano])
+			for specie: int in [Segni.Specie.RIQUADRO, Segni.Specie.OBIETTIVO]:
+				uguale(_del(b, lui.id, specie) != null, lontano > Segni.DA_VICINO, "%s a %d m: segno di specie %d" % [formato, lontano, specie])
+			verifica(_del(b, lui.id, Segni.Specie.PUNTO) == null, "%s a %d m: nemmeno un segnetto" % [formato, lontano])
+		b.smonta()
+
+
+## quando un colpo del giocatore entra i trattini scattano attorno al collimatore, rossi se l'aereo va giù; dei colpi altrui niente
+func prova_il_segno_del_colpo() -> void:
+	var b: Banco = _schieramento("iphone-di-lato")
+	var io: int = b.partita.giocatore.id
+	var segni: Node = b.hud.segni
+	for caso: Array in [[Evento.Tipo.COLPO_AEREO, 5, 9, 0.0, false], [Evento.Tipo.COLPO_AEREO, io, 5, 0.0, false], [Evento.Tipo.COLPO_AEREO, 5, io, Segni.DURA_COLPO, false],
+			[Evento.Tipo.ABBATTUTO, 5, io, Segni.DURA_ABBATTUTO, true], [Evento.Tipo.COLPO_NAVE, NAVE, io, Segni.DURA_COLPO, false]]:
+		segni.azzera()
+		var e: Evento = Evento.new(caso[0])
+		e.chi = caso[1]
+		e.da = caso[2]
+		b.hud.evento(e)
+		uguale([segni._colpo, segni._colpo > 0.0 and segni._abbattuto], [caso[3], caso[4]], "evento %d, colpito %d da %d" % [caso[0], caso[1], caso[2]])
+	segni.a_segno(true)
+	segni.a_segno(false)
+	verifica(segni._abbattuto, "un altro colpo non copre il segno dell'abbattimento")
+	b.passi()
+	await fotogrammi(2)
+	b.passi(40)
+	uguale(segni._colpo, 0.0, "e si spegne da solo")
 	b.smonta()
 
 
@@ -218,8 +284,9 @@ func prova_il_controllo_dei_segni_vede_i_guasti() -> void:
 func prova_niente_segni_sotto_i_pulsanti() -> void:
 	for formato: String in Banco.FORMATI:
 		var b: Banco = Banco.new(radice, formato, Tappeto.new())
-		b.passi(2)
 		var segni: Node = b.hud.segni
+		segni.pochi = false         # col tocco sarebbero quattro: qui se ne vuole uno in ogni punto dello schermo
+		b.passi(2)
 		var sotto: int = 0
 		for i: int in segni.quanti:
 			var s: RefCounted = segni.segni[i]
@@ -243,7 +310,8 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 
 ## in volo l'immagine dell'HUD non si rifà, i pulsanti fermi non si ridisegnano e nessun pezzo si disegna due volte
 func prova_immagine_fatta_una_volta_e_pochi_ridisegni() -> void:
-	var b: Banco = _schieramento()
+	var b: Banco = _schieramento("iphone-di-lato")
+	b.hud.segni.pochi = false       # il caso più caro
 	await fotogrammi(3)
 	var disegni: Dictionary = {}
 	for c: Node in b.hud.get_children():

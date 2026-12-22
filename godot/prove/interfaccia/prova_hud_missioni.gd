@@ -210,21 +210,13 @@ func prova_carico_senza_parole() -> void:
 
 func prova_freni_solo_sull_sbd() -> void:
 	var b: Banco = _banco("op3-m3")
-	var tasto: Pulsante = b.hud.pulsanti[&"freno"]
-	verifica(tasto.icona == &"freni" and tasto.testo == "" and not tasto.acceso, "SBD: freni chiusi, senza scritte")
-	b.dito(0, b.centro(tasto), true)
-	b.dito(0, b.centro(tasto), false)
-	b.passi()
-	verifica(tasto.acceso, "dopo un tocco si vedono aperti")
-	await fotogrammi(2)
+	verifica(not b.hud.pulsanti[&"freno"].visible, "col tocco niente tasto dei freni: li apre il volo da sé")
 	b.smonta()
 	var p: Missione = Missione.new()
 	p.aereo = &"tbf"
-	b = _banco("op3-m2", p)
-	tasto = b.hud.pulsanti[&"freno"]
-	verifica(tasto.icona == &"" and tasto.testo == "BRAKE" and not tasto.acceso, "sugli altri il freno di sempre")
+	b = _banco("op3-m2", p, "mac")
+	verifica(not b.hud.pulsanti[&"freno"].visible, "sugli altri aerei niente spia")
 	b.smonta()
-	# senza tocco resta come spia
 	b = _banco("op3-m3", null, "mac")
 	verifica(b.hud.pulsanti[&"freno"].visible and b.hud.pulsanti[&"sgancio"].visible and not b.hud.pulsanti[&"fuoco"].visible,
 			"sul Mac freni e carico si vedono, il resto dei tasti no")
@@ -500,7 +492,25 @@ func prova_segni_sul_ponte() -> void:
 	uguale(o.segnati(b, dati, true), PackedInt32Array([b.per_nave[&"enterprise"].id]), "casa brucia: si va sull'altra")
 
 
-## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta e niente flap, col realistico sì
+## Davide, 22/12: «troppi pulsanti, visuali, carrello e tutto»: col dito due, tre quando c'è qualcosa da sganciare, e la pausa
+func prova_col_tocco_pochi_pulsanti() -> void:
+	for formato: String in Banco.FORMATI:
+		if Banco.FORMATI[formato][2] == 0:
+			continue
+		for caso: Array in [["op3-m1", [&"fuoco", &"pausa", &"turbo"]], ["op3-m3", [&"fuoco", &"pausa", &"sgancio", &"turbo"]]]:
+			var p: Missione = Missione.new()
+			var b: Banco = _banco(caso[0], p, formato)
+			p.gregari = 1
+			p.giocatore.pos.y = 60.0          # bassi e coi compagni in ascolto: è qui che comparivano tutti
+			p.giocatore.carico_rimasto = 3 if caso[0] == "op3-m3" else 0
+			b.passi(2)
+			var visti: Array = b.hud.pulsanti.keys().filter(func(nome: StringName) -> bool: return b.hud.pulsanti[nome].visible)
+			visti.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
+			uguale(visti, caso[1], "%s, %s" % [formato, caso[0]])
+			b.smonta()
+
+
+## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta, col realistico sì
 func prova_niente_comandi_finti() -> void:
 	var p: Missione = Missione.new()
 	var b: Banco = _banco("op3-m3", p)
@@ -511,7 +521,7 @@ func prova_niente_comandi_finti() -> void:
 		io.modello = VoloFisico.new() if fisico else VoloArcade.new()
 		b.inquadra()
 		b.passi()
-		uguale([b.hud.leva.visible, b.hud.pulsanti[&"flap"].visible], [fisico, fisico], "manetta e flap, volo %s" % ("realistico" if fisico else "arcade"))
+		uguale(b.hud.leva.visible, fisico, "manetta, volo %s" % ("realistico" if fisico else "arcade"))
 		verifica(b.hud.pulsanti[&"turbo"].visible and b.hud.pulsanti[&"fuoco"].visible, "gli altri restano")
 	io.modello = VoloArcade.new()
 	b.passi()
@@ -519,32 +529,12 @@ func prova_niente_comandi_finti() -> void:
 	b.smonta()
 
 
-## la spia delle ruote segue le ruote vere, non il comando; il tasto degli ordini c'è solo se qualcuno ascolta
-func prova_ruote_e_ordini() -> void:
-	var p: Missione = Missione.new()
-	var b: Banco = _banco("op3-m3", p)
-	b.comandi.carrello = true
-	var ruote: Pulsante = b.hud.pulsanti[&"carrello"]
-	for passo: Array in [[0.0, TemaUI.CREMA, "dentro"], [0.4, TemaUI.AMBRA, "in moto"], [1.0, TemaUI.VERDE, "fuori e bloccate"]]:
-		p.giocatore.carrello = passo[0]
-		b.hud.aggiorna(1.0 / 60.0)
-		verifica(ruote.visible and ruote.colore == passo[1], "ruote %s" % passo[2])
-	p.giocatore.secondi_carrello = 0.0
-	b.hud.aggiorna(1.0 / 60.0)
-	verifica(not ruote.visible, "ruote fisse: niente tasto")
-	p.gregari = 0
-	b.hud.aggiorna(1.0 / 60.0)
-	verifica(not b.hud.pulsanti[&"ordine"].visible, "nessuno ascolta: niente tasto degli ordini")
-	p.gregari = 1
-	b.hud.aggiorna(1.0 / 60.0)
-	verifica(b.hud.pulsanti[&"ordine"].visible, "un gruppo ascolta: il tasto c'è")
-	b.smonta()
-
-
 ## col telefono in mano la leva nasce ovunque nella metà del pollice che vola: la carta non deve mai finirci sotto
 func _leva_sulla_carta(b: Banco, mancino: bool, da_y: float) -> int:
 	var schermo: Vector2 = Vector2(b.finestra.size)
 	var carta: Rect2 = Rect2(b.hud.carta.position / b.hud.k, b.hud.carta.size / b.hud.k)
+	for q: Control in b.strumento():
+		carta = carta.merge(Rect2(q.position / b.hud.k, q.size / b.hud.k))
 	var coperti: int = 0
 	var x: float = schermo.x * 0.4 if mancino else 0.0
 	var fino: float = schermo.x if mancino else schermo.x * 0.6

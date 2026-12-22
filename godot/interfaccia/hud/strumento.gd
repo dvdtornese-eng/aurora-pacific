@@ -124,6 +124,8 @@ func _misure_lancette() -> Array:
 
 func _corpo_numero(in_grande: bool) -> int:
 	var r: float = _raggio()
+	if r < 26.0:      # attaccato alla carta, sul telefono
+		return 15 if in_grande else 11
 	return (20 if r < 34.0 else 24) if in_grande else (13 if r < 34.0 else 15)
 
 

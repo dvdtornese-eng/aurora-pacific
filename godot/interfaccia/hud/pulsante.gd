@@ -4,7 +4,7 @@ extends "res://interfaccia/hud/pezzo.gd"
 var testo: String = ""          ## chiave inglese, tradotta al disegno
 var colore: Color = CREMA
 var corpo: int = 13
-var icona: StringName = &""     ## "", mirino, pausa, visuale, freni
+var icona: StringName = &""     ## "", mirino, pausa, freni
 ## il carico appeso, una sagoma per ordigno nell'ordine in cui parte: GRANDE, PICCOLA o SILURO
 var sagome: PackedByteArray = []
 var restano: int = 0
@@ -92,8 +92,6 @@ func _draw() -> void:
 			timbro(_freni_figura(r, acceso, chiaro), c)
 		&"pausa":
 			timbro(_icona("pausa", r), c, chiaro)
-		&"visuale":
-			timbro(_icona("visuale", r), c, chiaro)
 	if testo == "":
 		return
 	var dove: Vector2 = c
@@ -123,7 +121,7 @@ func cataloga() -> void:
 	if icona == &"freni":
 		for caso: Array in [[false, CREMA], [false, TemaUI.INCHIOSTRO], [true, TemaUI.INCHIOSTRO]]:
 			_freni_figura(r, caso[0], caso[1])
-	if icona == &"pausa" or icona == &"visuale" or icona == &"mirino":
+	if icona == &"pausa" or icona == &"mirino":
 		_icona(String(icona), r)
 	if testo != "":
 		var massimo: float = r * 1.72
@@ -162,16 +160,6 @@ static func _disegna_icona(p: Control, nome: String, r: float) -> void:
 		"pausa":
 			p.call(&"rett", Rect2(Vector2(-7, -8), Vector2(4.5, 16)), chiaro)
 			p.call(&"rett", Rect2(Vector2(2.5, -8), Vector2(4.5, 16)), chiaro)
-		"visuale":
-			var su: PackedVector2Array = PackedVector2Array()
-			var giu: PackedVector2Array = PackedVector2Array()
-			for i: int in 17:
-				var t: float = i / 16.0
-				su.append(Vector2(lerpf(-12.0, 12.0, t), -7.0 * sin(PI * t)))
-				giu.append(Vector2(lerpf(-12.0, 12.0, t), 7.0 * sin(PI * t)))
-			p.call(&"spezzata", su, chiaro, 2.0)
-			p.call(&"spezzata", giu, chiaro, 2.0)
-			p.call(&"disco", Vector2.ZERO, 3.6, chiaro)
 		"mirino":
 			var m: Vector2 = Vector2(0, -r * 0.30)
 			p.call(&"anello", m, r * 0.19, chiaro, 1.6)
