@@ -36,6 +36,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op3-s2 «Gli incrociatori in fuga» | SBD Dauntless | 4 minuti | [op3-s2.md](giocabili/op3-s2.md) |
 | op4-g2 «Fino al tramonto» | A6M Zero | 6 minuti | [op4-g2.md](giocabili/op4-g2.md) |
 | op4-m1 «Picchiata sulla Enterprise» | F4F Wildcat | 4.5 minuti | [op4-m1.md](giocabili/op4-m1.md) |
+| op4-m2 «Cactus, ora di pranzo» | F4F Wildcat | 7 minuti | [op4-m2.md](giocabili/op4-m2.md) |
 | op4-m3 «Santa Cruz: colpire il ponte» | SBD Dauntless | 4.5 minuti | [op4-m3.md](giocabili/op4-m3.md) |
 | op4-m4 «La notte non li salverà» | TBF Avenger | 7 minuti | [op4-m4.md](giocabili/op4-m4.md) |
 | op4-s1 «La spiaggia di Tassafaronga» | SBD Dauntless | 5 minuti | [op4-s1.md](giocabili/op4-s1.md) |
@@ -88,7 +89,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `ambiente.fumi` | colonne di fumo di scena, per ciò che brucia senza essere un bersaglio: `[{ "pos": [x, z], "tipo": "corazzata_in_porto", "brucia": "nero" }]`. Si vedono da 20 km. Servono dove la radio dice «vedi il fumo?» |
 | `ambiente.rovesci` | pioggia sotto le nuvole grosse: un numero (le tre più grosse) oppure `[[x, z]]` (la nuvola grossa più vicina a quel punto). Di notte proiettori, vampe e incendi si accendono da soli |
 | `ambiente.suolo_m` | quota del terreno sotto la partenza del giocatore, quando non è al livello del mare (Wheeler: 255). `y` e le quote delle condizioni restano sempre sul mare |
-| `giocatore.armi_cariche` | quali armi di bordo hanno colpi: `tutte` (se manca), `ali` o `muso`. I colpi restano infiniti: cambia solo quanto fa male e da quanto vicino bisogna sparare |
+| `giocatore.armi_cariche` | quali armi di bordo hanno colpi: `tutte` (se manca), `ali` o `muso`. I colpi restano infiniti: cambia solo quanto fa male e da quanto vicino bisogna sparare. L'aereo deve avere la versione con quel nome (`dati/aerei/<tipo>.json`, `armamento.versioni`) |
 | `giocatore.carico` | solo nelle missioni d'attacco: `siluro_mk13`, `bombe_500_100_100` (una bomba da 500 libbre e due da 100: ogni tocco ne lascia una, prima la grossa), `bomba_1000`, `bombe_500_x4` (quattro da 500 libbre, una per tocco: il B-25), `bombe_100_100` (due da 100 libbre, una sotto ogni ala, una per tocco) |
 | `area` | centro, raggio e tetto del volo; `richiamo` è la battuta radio quando il giocatore ne esce. Sostituisce muri e tetto fissi del gioco web (2600 m sarebbero troppo pochi) |
 | `regole.attaccanti_sul_giocatore_max` | quanti nemici possono attaccare il giocatore nello stesso momento |

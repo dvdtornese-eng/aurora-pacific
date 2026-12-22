@@ -75,4 +75,5 @@ jobs:
       - name: Il cancello di tornil.it risponde (senza accesso rimanda all'ingresso)
         run: |
           curl -sS -o /dev/null -w 'gioco nuovo: %{http_code} %{redirect_url}\n' --max-time 30 https://www.tornil.it/apps/aurora-pacific-3d/gioco/
+          curl -sSf -o /dev/null -w 'icona per la schermata Home, senza accesso: %{http_code} %{content_type}\n' --max-time 30 https://www.tornil.it/icona-aurora-pacific-3d.png
           curl -sS -o /dev/null -w 'gioco di oggi: %{http_code} %{redirect_url}\n' --max-time 30 https://www.tornil.it/apps/aurora-squadron/pacifico/
