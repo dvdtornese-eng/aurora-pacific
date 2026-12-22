@@ -7,6 +7,7 @@ extends RefCounted
 const MARGINE_STALLO: float = 0.85       ## si tira fino all'85% di quello che l'ala può dare
 const G_MASSIMI: float = 5.5
 const SVELTEZZA: float = 1.6             ## rad/s di virata chiesti per ogni radiante di errore
+const SALITA: float = 0.15               ## pendenza che il motore regge a lungo
 const ALTO_ABBASTANZA: float = 60.0      ## m sul suolo: sotto, andando dritti si sale piano
 const GUARDA_AVANTI: Array[float] = [0.0, 2.0, 4.0, 6.0]    ## s
 
@@ -14,11 +15,11 @@ const GUARDA_AVANTI: Array[float] = [0.0, 2.0, 4.0, 6.0]    ## s
 ## porta il muso verso `meta`; `tremo` è l'errore della mano (rad, di lato e in su); `va` è la velocità di ciò che si insegue:
 ## chi gli sta dietro tira già quanto serve a seguirlo, invece di restare sempre un po' indietro
 static func verso(io: Aereo, c: ComandiVolo, meta: Vector3, tremo: Vector2 = Vector2.ZERO, va: Vector3 = Vector3.INF) -> void:
-	# piano di velocità non si sale: prima il muso torna giù
+	# si sale ripidi solo con la velocità d'avanzo; poi piano, e chi è lento abbassa il muso
 	var m: VoloFisico = io.modello as VoloFisico
 	var d: Vector3 = (meta - io.pos).normalized()
-	var lento: float = clampf((m.velocita_stallo * 1.7 - m.velocita) / (m.velocita_stallo * 0.4), 0.0, 1.0)
-	d.y = minf(d.y, lerpf(1.0, -0.05, lento))
+	var avanza: float = m.velocita / maxf(m.velocita_stallo, 1.0)        # quante volte la velocità di stallo
+	d.y = minf(d.y, lerpf(-0.1, SALITA, clampf((avanza - 1.25) / 0.45, 0.0, 1.0)) + clampf(avanza - 2.0, 0.0, 1.0))
 	var gira: Vector3 = Vector3.ZERO
 	if va != Vector3.INF:
 		var lontano: float = maxf(meta.distance_to(io.pos), 60.0)

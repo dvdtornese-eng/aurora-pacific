@@ -46,7 +46,7 @@ Due soli ponti, scelti apposta stretti:
 - L'arcade tiene il suo stato a 64 bit e lo ricopia in `Aereo` a fine passo. Chi sposta un aereo da fuori deve richiamare `inizia()`.
 - **Le schede di `VoloLontano` sono numeri di gioco**, scelti per i rapporti fra gli aerei (lo Zero gira più stretto e si indurisce in velocità, gli americani picchiano meglio). Quelle di `VoloFisico` partono dai dati storici dove c'è una fonte. Le une e le altre portano `[DA VERIFICARE]` riga per riga.
 - Il profilo «Realistico» che si sceglie nel menu è `VoloFisico` senza aiuti. Fino alle regole 13 aveva due difetti: ogni aereo volava con la scheda del Corsair, anche il P-40 e il Dauntless, e nei filmati, dove chi gioca non tocca i comandi, l'aereo scendeva da solo (in `op1-m1` e `op7-g2` si schiantava prima che finissero). Ora ogni aereo ha la sua scheda e nei filmati lo tiene `ManoFisica` (`Battaglia.tieni_dritto`). Lo tiene fermo `prova_volo_realistico.gd`.
-- `ManoFisica` è anche la mano del pilota di prova: `racconta.tscn -- --volo=realistica` gioca una missione intera col modello a forze.
+- `ManoFisica` è anche la mano del pilota di prova: `racconta.tscn -- --volo=realistica` gioca una missione intera col modello a forze. Con la scheda giusta il Dauntless picchia a 123-127 m/s coi freni aperti, come nei dati storici (prima passava i 250). Il pilota di prova, a bravura 0,8, vince 5 partite su 9 (`op1-m1`, `op1-m2`, `op1-m4`, `op3-g2`); nelle picchiate sgancia ancora fuori bersaglio: è un limite suo, non del modello.
 
 ## 4. Piloti
 
