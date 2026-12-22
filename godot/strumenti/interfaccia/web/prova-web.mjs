@@ -209,7 +209,8 @@ const PAGINA = {
 <body><canvas id="canvas" tabindex="0"></canvas><script src="index.js"></script><script src="pagina.js"></script></body></html>`,
   'pagina.css': 'html,body{margin:0;height:100%;overflow:hidden;background:#0a1216}canvas{display:block;outline:none;touch-action:none}',
   // ciò che la pagina vera offre al gioco, con la tacca che decide la prova
-  'pagina.js': `window.auroraPagina = { margini: () => window.__tacca, densita: () => devicePixelRatio, esci: () => { window.__uscite++; }, inHome: false };
+  'pagina.js': `window.auroraPagina = { margini: () => window.__tacca, densita: () => devicePixelRatio, esci: () => { window.__uscite++; }, inHome: false,
+  pacchetti: () => '{}' };   // qui il gioco è intero: niente da scaricare
 window.__sonda = { prendi: () => window.__ordini.length ? window.__ordini.shift() : '', stato: t => { window.__stato = JSON.parse(t); } };
 new Engine({ executable: 'index', args: new URLSearchParams(location.search).has('diretto') ? ['--', '--scena=menu'] : [], canvas: document.getElementById('canvas'), canvasResizePolicy: 2, focusCanvas: true, experimentalVK: true,
   ensureCrossOriginIsolationHeaders: false }).startGame().catch(e => console.error('avvio: ' + e));`,
@@ -498,7 +499,7 @@ async function prova_telefono(url) {
   const m = tacca_di(g.f, 390, 844);
   prova('i margini della tacca arrivano dalla pagina', JSON.stringify(s.margini) === JSON.stringify([m.sinistra, m.alto, m.destra, m.basso]), JSON.stringify(s.margini));
   prova('su iPhone non c’è il tasto schermo intero, c’è quello per uscire', !!s.posti.esci && !s.posti.intero && s.posti.esci[1] > m.alto + 20, JSON.stringify([s.posti.esci, s.posti.intero]));
-  prova('su iPhone nel browser si usa il profilo da telefono', !s.ios || s.profilo === 'mobile', `profilo «${s.profilo}», web_ios ${s.ios}, mobile ${s.mobile}`);
+  prova('nel browser si usa il profilo «web»', s.profilo === 'web', `profilo «${s.profilo}», web_ios ${s.ios}`);
   esito.numeri.memoria = { wasm_MB: mb(await js(g, () => Math.max(0, ...window.__wasm.map(m => m.buffer.byteLength)))), video_MB: mb(s.memoria_video), ...memoria_del_browser() };
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.75 });
   await foto(g, '01-menu-in-piedi');
@@ -667,7 +668,7 @@ async function volo(g) {
 async function prova_ipad(url) {
   const g = await apri(url, 'ipad', 'ipad', { diretto: true });
   let s = await stato(g);
-  prova('l’iPad che si dice Mac è riconosciuto: profilo da tablet', s.ipad && s.profilo === 'mobile', `ipad ${s.ipad}, profilo ${s.profilo}`);
+  prova('l’iPad che si dice Mac è riconosciuto', s.ipad && s.profilo === 'web', `ipad ${s.ipad}, profilo ${s.profilo}`);
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.5 });
   await foto(g, '20-ipad-menu');
   await ordine(g, { fa: 'tre_d', si: false });
