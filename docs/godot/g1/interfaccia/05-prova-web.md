@@ -7,7 +7,7 @@ veri, Safari, un controller vero.** Qui c'era solo Chromium senza scheda grafica
 al secondo e la memoria visti qui non dicono niente dell'iPhone.
 
 Rifare la prova: `node godot/strumenti/interfaccia/web/prova-web.mjs --solo-pacchetto`, poi un processo per giro con
-`--usa-pacchetto --giro=iphone|volo|ipad|controller|computer|audio` (1–4 minuti l'uno, due alla volta su 4 processori). Foto e numeri in `/tmp/foto-web/`.
+`--usa-pacchetto --giro=iphone|volo|seconda|ipad|controller|computer|audio` (1–4 minuti l'uno, due alla volta su 4 processori). Foto e numeri in `/tmp/foto-web/`.
 Serve il gioco sotto `/apps/aurora-pacific-3d/gioco/` con una CSP come quella di tornil.it (niente eval) e una `auroraPagina` finta.
 
 | Provato (Chromium) | |
@@ -53,6 +53,24 @@ se ogni fotogramma tiene occupato il gioco per tanti ms:
 | Picco col limitatore (dBFS) | −1,6 | −1,6 | −1,6 | **+12** (distorce) |
 | Ritardo del suono | — | 44–81 ms | 67 ms | 0–12 ms |
 | Silenzio dopo uno scatto di 250 ms | — | **260–285 ms** | 0 ms | 0 ms |
+
+## L'attesa prima della missione (22/12, pomeriggio)
+
+Dove se ne va: la console della pagina scrive `ATTESA <ms> in N passi: …` a ogni preparazione (`Preparazione.riassunto`). Dopo il tocco su
+«Vola» in Safari erano circa 35 secondi. Che cosa si è tolto:
+
+- **Si disegna solo il passo in corso**: mare, isole e mezzi già visti si nascondono, e la scena sotto la barra non si disegna affatto
+  (`Preparazione._togli_di_mezzo`, `avvio/scarico.gd`). Le esplosioni si preparano quattro alla volta.
+- **Dalla seconda missione** si prepara solo ciò che non si è ancora visto (giro `seconda`: da 49 a 3 secondi in Chromium).
+- **Conti rifatti due o tre volte**: la barriera corallina (Midway da 985 a 126 ms, e una volta per mappa), il cielo delle nuvole (preparazione,
+  volo, e il pilota del computer che cerca riparo a battaglia cominciata), l'ombra delle nuvole (cinque volte più veloce: si rifà anche in volo).
+- **Programmi della scheda grafica in anticipo** (seconda parte di `strumenti/web/programmi.js`): la pagina porta con sé i testi, li fa compilare
+  mentre scarica e Godot li trova pronti. Li raccoglie `prova-browser.mjs --registra true` prima di pubblicare, un elenco per WebKit e uno per
+  gli altri: Safari chiede testi diversi da Chromium (0 uguali su 197), Mac e iPhone gli stessi. `window.auroraProgrammi` dice quanti ne ha
+  usati; `?anticipo=0` spegne; `--ritorno true` misura la seconda apertura senza e con.
+- **Solo ciò che la missione ha** (22/12): i volti di chi parla lì (`Preparazione.chi_parla`), pioggia e rovesci dove possono arrivare, le luci dove è buio
+  (`Preparazione.tempo_di`). Una missione che non dice il suo tempo prepara tutto. `?prepara=tutto` prepara tutto comunque: lo usa
+  `prova-browser.mjs --registra`, se no ai programmi in anticipo mancherebbero pioggia e notte.
 
 ## Solo letto (iPhone vero non provato)
 

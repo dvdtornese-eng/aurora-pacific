@@ -2,7 +2,7 @@ extends Node3D
 ## Un aereo visto come lo vede chi gioca: la camera è quella vera (Regia), una foto per ogni visuale che si può scegliere, più gli
 ## sguardi in giro dalla cabina, la camera libera tutt'intorno. Serve a cercare i difetti dei modelli, non è una prova.
 ##   SCENA=res://prove/modelli/foto_visuali.tscn strumenti/mondo/scatta.sh --res 1300x600 --profilo=web --tipi=sbd,a6m --foto=CARTELLA
-##   --solo=cabina,ala   solo le foto con quei nomi    --livrea=…    --mare=no   solo il cielo: dal cloud cinque volte più svelto
+##   --solo=cabina,ala   solo le foto con quei nomi    --livrea=…   --carrello   ruote fuori   --flap=1    --mare=no   solo il cielo: dal cloud cinque volte più svelto
 
 ## nome, vista, sguardo (gradi: destra, alto), distanza della camera libera
 const FOTO: Array[Array] = [
@@ -12,7 +12,7 @@ const FOTO: Array[Array] = [
 	["muso", Regia.Vista.MUSO, 0, 0, 0], ["coda", Regia.Vista.CODA, 0, 0, 0], ["indietro", Regia.Vista.INDIETRO, 0, 0, 0],
 	["trq-davanti", Regia.Vista.LIBERA, 145, -14, 0.95], ["trq-dietro", Regia.Vista.LIBERA, 35, -16, 0.95], ["fianco", Regia.Vista.LIBERA, 90, -3, 0.9],
 	["sopra", Regia.Vista.LIBERA, 20, -70, 1.0], ["sotto", Regia.Vista.LIBERA, 145, 40, 0.95], ["vicino-muso", Regia.Vista.LIBERA, 150, -12, 0.5],
-	["vicino-coda", Regia.Vista.LIBERA, 25, -20, 0.62],
+	["vicino-coda", Regia.Vista.LIBERA, 25, -20, 0.62], ["pancia", Regia.Vista.LIBERA, 155, 48, 0.5],
 ]
 
 var _opzioni: Dictionary[String, String] = {}
@@ -55,7 +55,8 @@ func _un_aereo(tipo: StringName, profilo: ProfiloGrafico, regia: Regia, solo: Pa
 	a.squadra = Mezzo.GIAPPONE if _opzioni.has("giappone") else Mezzo.USA
 	a.metti(Vector3(4000.0, 420.0, -3000.0), Vector3(0.35, 0.0, -1.0), 110.0)
 	a.giri = 0.8
-	a.comandi.carrello = false
+	a.comandi.carrello = _opzioni.has("carrello")
+	a.comandi.flap = float(_opzioni.get("flap", "0"))
 	Mondo.metti_origine(a.pos)
 	var palco: Node3D = Node3D.new()
 	add_child(palco)

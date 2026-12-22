@@ -14,7 +14,7 @@ const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg"
 ## i suoni del menu
 const SUONI_DEL_MENU: Array[String] = ["musica_menu", "ui_"]
 ## ciò che nel browser non serve mai: gli strumenti che filmano il trailer e quelli che cuociono i dati, e le versioni piene di ciò
-## che lì si usa sempre in quella leggera (volti, rottami)
+## che lì si usa sempre in quella leggera (rottami)
 const MAI: StringName = &"mai"
 
 ## gli aerei che stanno già nel pacchetto di partenza: il menu si apre nell'hangar e almeno uno lì dentro ci deve essere
@@ -24,7 +24,7 @@ const VOLTI: Array[String] = ["pilota-usa", "pilota-giap"]
 const FUORI: Array[String] = ["effetti/trailer/", "strumenti/", "prove/", "isole/cuoci/", "oceano/cuoci/", "interfaccia/attesa/fondo_"]
 
 
-## il pacchetto di un file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1)
+## il pacchetto di un file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1, volti-pilota-usa)
 static func di(via: String) -> StringName:
 	var v: String = via.trim_prefix("res://")
 	var n: StringName = _di(v)
@@ -63,8 +63,9 @@ static func _di(v: String) -> StringName:
 		"personaggi":
 			if p[1] == "voci" and p.size() > 3 and p[3].begins_with("op"):
 				return StringName("voci-" + p[3].get_slice("_", 0))
-			if p.size() == 3 and p[1] in VOLTI and p[2].trim_prefix(p[1]) in [".glb", "_colore.webp", "_normali.webp", "_orm.webp"]:
-				return MAI
+			# chi parla al briefing: due volti da 7 MB, e a ogni missione ne serve uno (Scorta.volto)
+			if p.size() > 2 and p[1] in VOLTI:
+				return StringName("volti-" + p[1])
 	return PARTENZA
 
 

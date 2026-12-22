@@ -9,8 +9,9 @@ extends Node3D
 ## Posizioni in coordinate vere, sempre. Documento: docs/godot/g1/effetti/LEGGIMI.md
 
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
-const PIU_GRANDE: Vector2 = Vector2(5.5, 2.4)      ## quanto può crescere da lontano un centro del giocatore, e quello di un altro
-const RIMBALZI: float = 0.35              ## quanti colpi a segno schizzano via dalla lamiera, ancora accesi
+const PIU_GRANDE: Vector2 = Vector2(4.5, 2.0)      ## quanto può crescere da lontano un centro del giocatore, e quello di un altro
+const STRAPPO: float = 0.7                ## secondi: su uno stesso aereo pezzetti, fumo e granate non si vedono più spesso di così
+const RIMBALZI: float = 0.1              ## quanti colpi a segno schizzano via dalla lamiera, ancora accesi
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
@@ -44,6 +45,7 @@ var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogn
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
 var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
 var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
+var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
 var _in_canna: Array[Array] = []                   ## i traccianti del giocatore che partono fra poco: [ora, il colpo di cui sono parte, chi, bocca, verso sull'aereo, arma, resistenza]
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
@@ -124,6 +126,7 @@ func stacco(p: Partita) -> void:
 		x.call(&"svuota")
 	_arrivi.clear()
 	_in_canna.clear()
+	_strappi.clear()
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
 	rovesci.prepara(p.ambiente)
@@ -149,6 +152,7 @@ func svuota() -> void:
 	_interi.clear()
 	_arrivi.clear()
 	_in_canna.clear()
+	_strappi.clear()
 	_da_spegnere.clear()
 
 
@@ -279,7 +283,7 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
 		Evento.Tipo.PERDITA:
 			if _aereo(e.chi):
-				aerei.perdita(e.chi, e.forza, SulModello.punto(_vista(e.chi), _vista(e.chi).global_transform.affine_inverse() * Mondo.in_scena(e.pos)))
+				aerei.perdita(e.chi, e.forza, _locale(e))
 		Evento.Tipo.FUMO:
 			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi), _locale(e)) if _aereo(e.chi) else Vector3.ZERO)
 			if _aereo(e.chi) and e.nome == &"olio":
@@ -306,6 +310,11 @@ func evento(e: Evento) -> void:
 			lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.35)
 			chiazze.prendi_onde(scie.materiale)
 			scie.corre(e.chi, e.pos, e.vel)
+		Evento.Tipo.RIMBALZO:
+			if e.nome != &"mare":
+				scoppi.colpetto(&"lamiera", e.pos, 3.0, Vector3.UP, e.vel)
+			else:
+				lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.3)
 		Evento.Tipo.SILURO_A_SEGNO: _siluro(e)
 		Evento.Tipo.NAVE_AFFONDA: navi.affonda(_vista(e.chi), e.nome)
 		Evento.Tipo.SALVA_NAVE: lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)
@@ -360,7 +369,13 @@ func _centro(e: Evento, dove: Vector3, scala: float) -> void:
 	if e.chi == aerei.giocatore:
 		scala *= 0.6                     # addosso alla camera: lo schermo resta libero, ci pensa la scossa
 		cresce = 1.0
-	scoppi.colpetto(&"granata" if e.forza >= COLPO_GROSSO else &"lamiera", dove, scala, -e.verso, e.vel, -1.0e6, cresce, _pelle(e.chi))
+	var grosso: bool = e.forza >= COLPO_GROSSO
+	var pieno: bool = absf(Mondo.tempo - _strappi.get(e.chi, -1.0e6)) >= STRAPPO          # absf: nel replay il tempo torna indietro
+	if pieno:
+		_strappi[e.chi] = Mondo.tempo
+	if pieno and not grosso:
+		scoppi.colpetto(&"strappo", dove, scala, -e.verso, e.vel, -1.0e6, cresce, _pelle(e.chi))
+	scoppi.colpetto(&"granata" if pieno and grosso else &"lamiera", dove, scala * (1.4 if grosso and not pieno else 1.0), -e.verso, e.vel, -1.0e6, cresce, _pelle(e.chi))
 	var caso: int = hash([e.passo, e.da, roundi(e.pos.x * 8.0), roundi(e.pos.y * 8.0)])
 	if e.da >= 0 and (caso & 1023) < RIMBALZI * 1024.0:
 		var v: VistaMezzo = _vista(e.da)

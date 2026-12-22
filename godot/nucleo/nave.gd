@@ -23,8 +23,9 @@ const LUNGHE: Dictionary[StringName, float] = {
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
 }
 ## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
-## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu
-const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18}
+## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu. Le gemelle senza modello (Zuikaku, Zuiho) mostrano quello della sorella
+const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18,
+		&"shokaku": 14.057, &"zuikaku": 14.057, &"shoho": 11.36, &"zuiho": 11.36, &"lexington": 16.075, &"essex": 16.874}
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione
@@ -44,6 +45,7 @@ var rotta_voluta: float = 0.0
 var nodi_ordinati: float = 0.0
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
+var esplode: bool = false          ## porta benzina o munizioni: quando affonda salta in aria
 var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)
 var affonda_da: int = 0            ## passo in cui ha cominciato
 var colpita_nel_passo: int = -1    ## l'ultimo passo con una bomba a segno, e quante in quel passo
@@ -133,5 +135,5 @@ func colpita(quante: int, passo: int) -> bool:
 		return false
 	affonda = true
 	affonda_da = passo
-	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 else (&"di_lato" if id % 2 == 0 else &"di_prua")
+	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 else &"di_prua")
 	return true

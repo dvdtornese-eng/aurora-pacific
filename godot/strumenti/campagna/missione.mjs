@@ -12,6 +12,7 @@ const FORMATO = leggi('formato.json');
 const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
+const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
 const FERMI = 10;   // da questo formato un gruppo può restare parcheggiato sul ponte («fermi»), anche verso prua
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
@@ -26,6 +27,8 @@ const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
 const CARICHI = [...readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const CARICHI')[1].split('\n}')[0].matchAll(/&"([a-z0-9_]+)": \[/g)].map(x => x[1]);
+/** i carichi con la spoletta ritardata, che lasciati bassi rimbalzano sull'acqua */
+export const RITARDATI = [...(readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const RITARDATI')[1] ?? '').split('\n')[0].matchAll(/&"([a-z0-9_]+)"/g)].map(x => x[1]);
 /** le versioni d'arma di un aereo («doolittle» per il B-25) */
 const versioni = tipo => { const f = new URL(`godot/dati/aerei/${tipo}.json`, RADICE); return existsSync(f) ? Object.keys(JSON.parse(readFileSync(f, 'utf8')).armamento?.versioni ?? {}) : []; };
 
@@ -182,6 +185,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!terna(n.pos) || n.pos[1] !== 0) no(dove, 'posizione: serve [x, 0, z]'); else dentro(n.pos, dove);
     if (!numero(n.rotta) || n.rotta < 0 || n.rotta >= 360 || !(n.nodi >= 0 && n.nodi <= 36)) no(dove, 'rotta o nodi');
     if (n.resiste !== undefined && !(n.resiste >= 1)) no(dove, '«resiste» è il numero di colpi che regge');
+    if (n.esplode !== undefined && (n.esplode !== true || !n.resiste)) no(dove, '«esplode» è vero oppure non c\'è, e vuole «resiste»');
+    if (n.esplode && m.formato < RIMBALZO) no(dove, `«esplode» c'è dal formato ${RIMBALZO}, la missione dichiara il ${m.formato}`);
     voce('compiti', n.compito, dove, true);
   }
   const mezzi = mezziDi(m);
@@ -196,6 +201,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   const q = m.ambiente, scarto_h = ((q.fuso - q.lon / 15 + 36) % 24) - 12;      // da qui il cielo calcola il sole vero di quel giorno
   if (q.data !== scheda.data) no('ambiente', `data «${q.data}», la scheda dice ${scheda.data}`);
   if (!(Math.abs(q.lat) <= 60 && Math.abs(q.lon) <= 180 && Math.abs(q.fuso) <= 14 && Math.abs(scarto_h) <= 2.5)) no('ambiente', 'luogo e fuso non vanno insieme');
+  if (m.formato < RIMBALZO && [m.giocatore, ...m.gruppi].some(g => RITARDATI.includes(g.carico))) no('formato', `le bombe che rimbalzano ci sono dal formato ${RIMBALZO}`);
   for (const x of q.fumi ?? []) {
     if (!FUMI.includes(x.brucia)) no('ambiente.fumi', `brucia «${x.brucia}»: può essere nero, grande, medio, piccolo o bianco`);
     if (!(Array.isArray(x.pos) && x.pos.length === 2 && x.pos.every(n => Math.abs(n) <= 30000))) no('ambiente.fumi', 'il posto è [x, z], dentro la mappa');

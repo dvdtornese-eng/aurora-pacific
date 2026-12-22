@@ -208,10 +208,17 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | Armi | anelli alla cadenza (12,5 / 15 / 8 colpi al secondo, **[DA VERIFICARE]**) composti con colpi veri; la coda è quella registrata. Il «20 mm» è artiglieria automatica: di 20 mm non ce n'era |
 | Batterie | flak da 76 e 127 navale: un colpo per ogni sparo, non una raffica |
 | Scoppi e impatti | tre esplosioni vicine, due lontane, quattro flak vicine e due lontane, colonna d'acqua, siluro, lamiera (diversa sulla propria), travi che si torcono, schianto a terra. Un siluro a vuoto non esplode |
+| I miei colpi a segno | cinque proiettili nella lamiera (0,2 s), da registrazioni CC0 di urti veri; mai due volte di fila lo stesso, pause irregolari. Dal 22/12 sera: prima erano tre note finte ogni 0,09 s e a Davide suonavano «tin tin» come i Lego. Lo stesso per l'abbattimento (due schianti da 1 s) |
 | Passaggio radente | parte prima del punto più vicino e segue l'aereo (entro 70 m, oltre 70 m/s) |
 | Navi | macchine e onda di prua sulla più vicina (entro 700 m), allarme, sirena antiaerea quando bombardano a terra |
 | Musica | calma («Americana»), tensione («The Escalation», nemico entro 2,5 km), ingaggio («Five Armies»), vittoria («Thaxted»), sconfitta («For the Fallen»); menu «Heroic Age» con la classe `MusicaMenu`. Cambi alla battuta |
 | Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
+
+**Niente campanelli.** Un colpo che contiene poche righe di spettro forti si sente come una nota. `senza_note()` in
+`prepara_suoni.py` le abbassa, `prova_i_colpi_non_suonano_come_campanelli` misura ogni colpo (al massimo 15,5 dB sopra la
+media della mezza ottava: le note di prima erano a 18, gli urti veri stanno fra 8 e 14).
+
+Per rifare solo una parte: `prepara_suoni.py --originali CARTELLA --solo a_segno,urti`.
 
 Peso di `godot/audio/suoni`: 4,3 MB (tetto 6). Misure: `strumenti/interfaccia/audio/misura.sh`.
 

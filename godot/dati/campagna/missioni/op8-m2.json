@@ -73,7 +73,9 @@
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "seconda", "secondi": 20 },
     { "tipo": "attivi", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 },
-    { "tipo": "ordigni", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 } ] },
+    { "tipo": "una", "di": [
+     { "tipo": "ordigni", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 },
+     { "tipo": "dopo", "innesco": "tornate", "secondi": 47 } ] } ] },
    "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 3 } },
   { "id": "varco", "genere": "dinamico", "testo": "op8-m2.obiettivo.varco",
    "quando": { "tipo": "una", "di": [
@@ -231,7 +233,9 @@
    { "tipo": "radio", "battuta": "op8-m2.radio.corrono" } ] },
   { "id": "nella_scia", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "siluri", "secondi": 30 },
-    { "tipo": "ordigni", "gruppo": "jill", "al_massimo": 0 },
+    { "tipo": "una", "di": [
+     { "tipo": "ordigni", "gruppo": "jill", "al_massimo": 0 },
+     { "tipo": "dopo", "innesco": "tornate", "secondi": 43 } ] },
     { "tipo": "non", "di": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "da": "jill", "almeno": 1 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op8-m2.radio.nella_scia" } ] },
   { "id": "colpiti", "se": { "tipo": "tutte", "di": [
