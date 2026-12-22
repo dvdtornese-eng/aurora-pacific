@@ -7,6 +7,7 @@ extends Node
 const SCALE: Dictionary = {"375x667": 2.0, "667x375": 2.0, "390x844": 2.0, "844x390": 2.0, "820x1180": 1.0, "1180x820": 1.0, "1440x900": 1.0, "899x925": 1.0, "960x925": 1.0}
 
 var _cartella: String = "/tmp/foto-percorso"
+var _solo_modi: bool = false     ## --solo=modi: soltanto le schermate dei voli liberi
 
 
 func _ready() -> void:
@@ -16,6 +17,8 @@ func _ready() -> void:
 			formati = a.get_slice("=", 1).split(",")
 		elif a.begins_with("--cartella="):
 			_cartella = a.get_slice("=", 1)
+		elif a == "--solo=modi":
+			_solo_modi = true
 	DirAccess.make_dir_recursive_absolute(_cartella)
 	Impostazioni.salva_su_disco = false
 	preload("res://prove/interfaccia/comune_conto.gd").svuota("user://foto_carriera")
@@ -38,6 +41,10 @@ func _formato(f: String) -> void:
 	var telefono: bool = k == 2.0
 
 	_lingua("it")
+	await _modi(v, f)
+	if _solo_modi:
+		v.queue_free()
+		return
 	var m: Node = await _apri(v, "menu", 2.5)
 	await _scatta(v, f, "1-menu")
 	(m as MenuPrincipale).apri_voce(&"campagna")
@@ -102,6 +109,41 @@ func _formato(f: String) -> void:
 	await _scatta(v, f, "9-hangar")
 	_chiudi(h)
 	v.queue_free()
+
+
+## la scelta del volo, la prima schermata con un volo libero, e come finisce una sopravvivenza
+func _modi(v: SubViewport, f: String) -> void:
+	var m: MenuPrincipale = await _apri(v, "menu", 2.5) as MenuPrincipale
+	m.apri_voce(&"volo")
+	await _scatta(v, f, "0-voli", 0.6)
+	m._scegli_volo(&"sopravvivenza")
+	await _scatta(v, f, "0-menu-sopravvivenza", 0.6)
+	_chiudi(m)
+	SceltaVolo.scegli(&"campagna")
+	for id: StringName in [&"sopravvivenza", &"dogfight"]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Modi.missione(id, {"aereo": "f6f", "seme": 5}), 5)
+		b.passo_n = 60 * 372
+		for n: int in 7:
+			b.storia.scattati["fine%d" % (n + 1)] = 40.0
+		b.finita = true
+		b.esito = &"sconfitta" if id == &"sopravvivenza" else &"vittoria"
+		var d: SchermataDebriefing = await _apri(v, "debriefing", 0.1) as SchermataDebriefing
+		d.imposta_missione(Campagna.missione(id))
+		d.imposta_esito(b)
+		if id == &"dogfight":                              # come nel browser, quando c'è il video della giocata migliore
+			d.tasto_video.visible = true
+			d.impagina()
+		await _scatta(v, f, "0-fine-%s" % id, 2.5)
+		_chiudi(d)
+	for l: String in ["it", "de"] if f.length() < 8 else []:
+		_lingua(l)
+		var c: SchermataDebriefing = await _debriefing(v, &"vittoria", &"op3-m1")
+		c.tasto_video.visible = true
+		c.impagina()
+		await _scatta(v, f, "0-video-" + l, 2.0)
+		_chiudi(c)
+	_lingua("it")
 
 
 func _lingua(l: String) -> void:

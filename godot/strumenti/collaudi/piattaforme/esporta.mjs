@@ -38,7 +38,8 @@ if (PURO) { PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
 // La vernice degli aerei resta com'è, è ciò che si guarda sempre da vicino.
 const LATI_WEB = [
   // provvisorio (22/12): quattro livree nello stesso pacchetto superano il tetto degli aerei. Si toglie quando ogni livrea ha il suo pacchetto
-  [/^mezzi\/aerei\/f4f\/f4f_lontano_[^/]+-19\d\d_colore/, 256], [/^mezzi\/aerei\/f4f\/f4f_(?!lontano)[^/]+-19\d\d_colore/, 1024],
+  [/^mezzi\/aerei\/f4f\/f4f_lontano.*_colore/, 256], [/^mezzi\/aerei\/f4f\/f4f_(?!lontano)[^/]+-19\d\d_colore/, 1024],
+  [/^mezzi\/aerei\/(tbd|b25|f4u)\/[a-z0-9]+_lontano_.+_colore/, 256], [/^mezzi\/aerei\/tbd\/tbd_(?!lontano).*colore/, 1024],
   [/_lontano_/, 512], [/^mezzi\/(edifici|terra|ordigni)\//, 512], [/^mezzi\/.*_(normali|orm)/, 1024],
   [/^mezzi\/navi\//, 1024], [/^personaggi\//, 1024], [/^icona\.png/, 256],
   // le mappe grandi: i colori interi (più piccoli sfocano campi e crateri), maschere e normali no: a 1024 non si nota e ogni mappa pesa 5-7 MB in meno

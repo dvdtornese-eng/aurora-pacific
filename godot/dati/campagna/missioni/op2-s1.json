@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1942-05-07", "fuso": 11, "lat": -10.05, "lon": 152.45, "ora": 8.25, "livello": 0.25, "foschia": 0.15, "vento": [-5.8, 0, -2.1]},
  "area": {"centro": [4700, 5500], "raggio_m": 13000, "tetto_m": 3500, "richiamo": "op2-s1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 1},
- "ripiego_modelli": {"tbd": "tbf", "f4f": "f6f", "aoba": "mogami", "kako": "mogami", "tenryu": "nagara", "portland": "minneapolis"},
+ "ripiego_modelli": {"aoba": "mogami", "kako": "mogami", "tenryu": "nagara", "portland": "minneapolis"},
  "punti": {
   "nostre": [9500, 0, 11300]
  },

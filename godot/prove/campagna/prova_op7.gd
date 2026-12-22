@@ -2,6 +2,8 @@ extends "res://prove/nucleo/base_giocate.gd"
 ## Operazione 7, dalle Gilbert a Truk: ogni missione giocata col suo copione (prove/campagna/piloti/op7-*.json).
 ## Quante volte si vince su otto semi lo misura strumenti/campagna/semi.sh.
 
+const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
+
 
 ## chi scende a guardare contro la luce trova la fila e salva l'Independence; chi vola dritto no (7 su 8 e 0 su 8 il 22/12)
 func prova_ombre_nel_tramonto() -> void:
@@ -57,3 +59,32 @@ func prova_caccia_nel_buio() -> void:
 	verifica(b.storia.scattati.has(&"due_motori") and b.storia.scattati.has(&"salvo"), "l'intruso è stato riconosciuto e abbattuto")
 	verifica(not b.storia.scattati.has(&"colpo_amico") and b.vivi(&"quattro") == 1, "il compagno con la radio rotta è salvo e nessuno gli ha sparato")
 	verifica(b.vivi(&"capo") == 1, "e l'Avenger torna a casa")
+
+
+## chi è già salvo vola accanto al giocatore: segnato, la mano gli gira dietro invece di andare dove serve (col pollice finto 0 vinte su 2
+## il 22/12, poi 6 su 6). Fra una coppia e l'altra il segno è la pista, e la coppia dopo aspetta che chi gioca sia tornato
+func prova_a_truk_non_si_segna_chi_e_salvo() -> void:
+	var b: Battaglia = Battaglia.new()
+	var dati: Dictionary = Campagna.missione(&"op7-g2").duplicate(true)
+	b.prepara(dati, 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op7-g2", 1)
+	chi.bravura = 0.6
+	var segni: Obiettivi = Obiettivi.new()
+	var salvi_segnati: int = 0
+	var senza_pista: int = 0
+	while not b.finita and b.secondi() < 400.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		if b.passo_n % 60 != 0 or b.storia.esito != &"":
+			continue
+		segni.aggiorna(b)
+		var ora: PackedInt32Array = segni.segnati(b, dati, false)
+		for i: int in range(1, 6):
+			if b.storia.scattati.has(StringName("su_%d" % i)):
+				for m: Mezzo in b.mezzi_di(StringName("parte_%d" % i)):
+					salvi_segnati += int(ora.has(m.id))
+		if b.storia.scattati.has(&"deciso_1") and not b.storia.scattati.has(&"lancia_2"):
+			senza_pista += int(segni.luoghi(b, dati, false).is_empty())
+	uguale(salvi_segnati, 0, "chi è già in volo non resta segnato")
+	uguale(senza_pista, 0, "fra una coppia e l'altra è segnata la pista")

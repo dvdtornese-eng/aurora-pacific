@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1942-08-26", "fuso": 11, "lat": -9.43, "lon": 160.05, "ora": 11.4, "livello": 0.28, "foschia": 0.12, "vento": [2, 0, -1]},
  "area": {"centro": [-7000, 15500], "raggio_m": 17000, "tetto_m": 5600, "richiamo": "op4-m2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"f4f": "f6f"},
+ "ripiego_modelli": {},
  "punti": {"campo": [-5230, 3700, 17862], "nord_ovest": [-12700, 3600, 9500], "ovest": [-22500, 3500, 14500], "nord": [-9000, 3500, 2000], "lunga": [-7450, 300, 15900], "montagne": [-7966, 3700, 25380]},
  "giocatore": {"tipo": "f4f", "parte": "usa", "ruolo": "caccia", "pos": [-5400, 2400, 18300], "rotta": 322, "velocita": 80, "manetta": 0.9},
  "gruppi": [

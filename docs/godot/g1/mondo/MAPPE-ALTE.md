@@ -51,7 +51,7 @@ I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.js
 
 La terra che nella realtà continua oltre la mappa finisce in una costa inventata, lontano dalla zona di gioco: è scritto in `da_verificare`.
 
-## Le case vere (Tokyo e Kanoya)
+## Le case vere (Tokyo, Kanoya, Oahu, Clark)
 
 `isole/case_alte.gd` (`CaseAlte`) mette attorno alla camera i modelli di `mezzi/citta/tokyo` (Meshy, CC0): Tokyo e Yokohama 949 mila case,
 paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltre il raggio resta la città dipinta sul terreno.
@@ -63,9 +63,50 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 - **Come**: vicino il modello intero, poi la copia leggera casa per casa (nel .glb si chiama `<nome>_lontana` o `_lontano`), nei quartieri
   lontani un tetto solo per ogni fila di quattro. Distanze per profilo in `SCELTE` (browser: 120 m, 220 m, 1.500 m).
 - **Peso nel browser**: al peggio 529 mila triangoli e 71 ordini di disegno tutto attorno alla camera, circa un terzo sullo schermo; i tetti stanno in
-  `prove/mondo/prova_case_alte.gd`. Primo giro 29 ms, in volo 0,1 ms a fotogramma. Nel browser le case non fanno ombra.
-- **Scarico**: pacchetto `citta-tokyo`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
-- **Non ci sono ancora**: i palazzi in muratura del centro, attorno al palazzo imperiale, che restano dipinti.
+  `prove/mondo/prova_case_alte.gd`. Primo giro 29 ms, in volo 0,1 ms a fotogramma. Nel browser il sole non fa ombre:
+  quelle a terra le mette `isole/ombre_terra.gd` (sotto).
+- **Oahu e Clark** (`isole/cuoci/paesi.py oahu luzon`, pochi secondi, sempre dopo `filari.py`): 13 fra paesi e campi di caserme a Oahu, 7 a Clark,
+  scritti a mano in cima al file; modelli `mezzi/citta/pacifico`. Toglie gli alberi da sotto le case. Dove ci sono solo
+  paesi le case si vedono 1,7 volte più lontano (`PIU_IN_LA`). Le case piccole: capanne di foglie a Clark, la casa grande rimpicciolita a Oahu
+  (`piccole` in `isole.json`). La pianta delle vie è ricostruita [DA VERIFICARE].
+- **Scarico**: pacchetto `citta-tokyo` o `citta-pacifico`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
+- **Centro di Tokyo**: 2.281 palazzi in muratura (`mezzi/citta/tokyo_centro`, quattro forme) nella zona «uffici»: Marunouchi, Ginza, Nihonbashi. Le copie
+  leggere restano a quartieri anche da vicino (`Quartiere.palazzi`): quattro forme per ogni cella sarebbero 337 ordini di disegno, così sono 133.
+
+## Alberi lontani, savana e bordi netti (22/12)
+
+- **Alberi lontani** (`vegetazione_alta.gd`, `LONTANI`): oltre il raggio dei modelli veri ogni quartiere di 512 m ha le sue fotografie, due
+  triangoli l'una e un ordine di disegno per specie, fino a 1.700 m nel browser (prima il bosco finiva a 600 m). In volo si costruiscono
+  al massimo 1,8 ms a fotogramma; quando la camera salta (`SALTO`) 9 ms, finché hanno finito. Dove una cella ha i modelli veri le sue
+  fotografie si chiudono (`celle_da` in `pianta.gdshader`): i due conti usano lo stesso centro di cella e la quota dell'albero.
+- **Alberi isolati** (`ISOLATI`: paesi, erba alta, filari): li decide il posto, quindi da vicino e da lontano sono lo stesso albero.
+- **Il tono degli alberi** di una mappa è `foresta` in `isole.json` (`TONO_FORESTA`): senza, su un prato chiaro diventano neri.
+- **`KUNAI_VIVO`** (0..1, in `alta.py`; acceso a Luzon e Guadalcanal): l'erba alta ha ruscelli alberati, macchie, bruciature, sentieri e orli
+  frastagliati, e la giungla radure. Va acceso nelle altre mappe quando si ricuociono.
+- **Terreno** (`oahu.gdshader`, per tutte le mappe alte): 5 letture di texture lontano, 7 sotto i 1.500 m circa, 8 a terra. Le altre stanno dietro
+  una distanza (lo controlla `prova_oahu`). Il bordo dei boschi lo fanno le chiome, non la maschera sfocata.
+- Le prove stanno in `prove/mondo/prova_alberi_lontani.gd`. Nelle foto (`foto.gd`) piante e case si costruiscono tutte prima dello scatto.
+
+## Alberi e paesi su tutta la mappa (22/12)
+
+Fuori dalle aree fitte la giungla era un tappeto liscio e i paesi una macchia sfocata (Garapan, l'interno di Bougainville).
+- `piante_largo.bin` (lo scrive `cuoci()`; Oahu: `cuoci_oahu.py largo`): un codice per punto della mappa, 60-300 KB compressi, 4 MB in
+  memoria. `VegetazioneAlta.aggiungi_mappa` lo infittisce a una pianta ogni 8 m prendendo a caso fra i quattro punti vicini, così gli
+  orli dei boschi sono sfrangiati. Un'area fitta vale solo per i quartieri che contiene per intero; un quartiere di solo mare non si fa.
+- Bosco da lontano: un albero ogni quattro punti, dovunque fra loro (prima si vedeva la griglia), chioma più larga. Palmeto: in fila, con
+  l'ombra a terra, che dall'alto è ciò che lo fa riconoscere. Giungla fitta tutto attorno: 31 mila fotografie nel browser, tetto 32 mila.
+- Paesi di Saipan, Rabaul, Leyte e Buin: `paesi.py` li ricava dalla ricetta (`PAESI` e `STRADE`), girati come la strada più vicina;
+  a meno di 1.500 m da una pista sono baracche. Dove non c'è una città vera le case si vedono 1,7 volte più lontano (`_solo_paesi`).
+- `KUNAI_VIVO = 0.8` ora è acceso su tutte le mappe di giungla.
+- Ordine: `cuoci_<id>.py`, poi `paesi.py <id>` (rifà le case e toglie gli alberi da sotto), poi `--import`.
+
+## Ombre a terra nel browser (22/12)
+
+`isole/ombre_terra.gd` + `ombra_terra.gdshader`, solo dove il sole non fa ombre (Compatibility): una macchia sfumata per ogni albero
+isolato e per ogni casa o palazzo, distesa sulle quote della mappa dalla parte opposta al sole, lunga quanto vuole la sua altezza. Un
+ordine di disegno per quartiere, nessuna lettura per punto; sfuma prima di 1.100 m (alberi) e 800 m (case), sbiadisce sotto le
+nuvole, con la foschia e di notte. Nel bosco e fra le case basse in fila di Tokyo non ci sono: lì il suolo è già scuro.
+Prove: `prova_alberi_lontani.gd` (un'ombra per albero isolato, al suo posto) e `prova_case_alte.gd` (una per casa, ordini in più).
 
 ## Che cosa è ricostruito `[DA VERIFICARE]`
 - **Guadalcanal**: Henderson è sull'asse della pista di oggi (rotta vera 68) con le misure del settembre 1942 (3.778 x 150 piedi); Fighter One a
@@ -89,6 +130,6 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 - **Leyte**: Tacloban sulla penisola di Cataisan (quella di oggi, un poco più larga); Dulag, San Pablo, Buri e Bayug al loro posto con piste d'erba consumata, verso e misure da confermare; risaie verdi della stagione delle piogge, palmeti, villaggi e strade disegnati a mano.
 - **Munda**: la pista di fine luglio 1943 (1.000 m più un allungamento), Kokengolo e le tre cime di Bibilo rialzate a mano sul rilievo vero, radure e crateri dei bombardamenti (zona `crateri`), posto delle linee americane; la Nuova Georgia a est e Rendova a sud finiscono in una costa inventata.
 - **Kanoya**: due piste di cemento quasi parallele a Kanoya, due incrociate in terra a Kasanohara, due a V a Kushira, tutte con posto e verso da confermare; la costa di Kagoshima ha qualche terrapieno venuto dopo; campi di maggio (orzo maturo, patate dolci), boschi, paesi e strade disegnati a mano; a nord e a ovest il Kyushu finisce in una costa inventata.
-- **Tokyo**: la baia com'era prima dei terrapieni del dopoguerra (costa rifatta a mano da Chiba a Yokohama), città di legno (case vere vicino, dipinta lontano) con i viali, i parchi e i fossati del palazzo imperiale, Haneda del 1942; dieci piste con posto e verso da confermare; il Fuji sta 20 km più vicino del vero perché la mappa finisce prima, più stretto di un quinto ma alto 3.776 m. Le case con il tetto in rilievo mancano: aspettano un modello.
+- **Tokyo**: la baia com'era prima dei terrapieni del dopoguerra (costa rifatta a mano da Chiba a Yokohama), città di legno (case vere vicino, dipinta lontano) con i viali, i parchi e i fossati del palazzo imperiale, Haneda del 1942; dieci piste con posto e verso da confermare; il Fuji sta 20 km più vicino del vero perché la mappa finisce prima, più stretto di un quinto ma alto 3.776 m.
 - **Iwo Jima**: il Suribachi riportato a 169 m con il cratere aperto, sabbia nera a gradoni, tre campi in terra e cenere sull'altopiano, crateri e boschetti bruciati; la costa è quella di oggi, che si è alzata di qualche metro e allargata dal 1945.
 - **Tarawa**: Betio con il contorno del novembre 1943 (stretta, senza i terrapieni di oggi), il molo lungo, la pista di corallo e i crateri dello sbarramento; Bairiki, Bonriki e Buariki senza le strade rialzate venute dopo; la barriera è disegnata a mano. I bunker e le palizzate mancano: aspettano i modelli.

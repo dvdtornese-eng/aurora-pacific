@@ -1,0 +1,14 @@
+{
+ "passi": [
+  {"finche": "dove_1", "fai": "vai", "dove": "yamato", "quota": 320, "piano": true},
+  {"dopo": "dove_1", "finche": "fuori_1", "fai": "vai", "dove": "buco_1", "quota": 500},
+  {"dopo": "fuori_1", "finche": "dove_2", "fai": "caccia", "chi": ["a"]},
+  {"dopo": "dove_2", "finche": "fuori_2", "fai": "vai", "dove": "buco_2", "quota": 500},
+  {"dopo": "fuori_2", "finche": "sopra", "fai": "caccia", "chi": ["b"]},
+  {"dopo": "sopra", "finche": "dieci", "fai": "caccia", "chi": ["d", "e"]},
+  {"dopo": "dieci", "finche": "salto", "fai": "vai", "dove": "casa", "quota": 500},
+  {"dopo": "compagnia", "finche": "lampada", "fai": "caccia", "chi": ["f"]},
+  {"dopo": "salto", "fai": "vai", "dove": "asashimo", "quota": 330},
+  {"fai": "vai", "dove": "yamato", "quota": 400}
+ ]
+}

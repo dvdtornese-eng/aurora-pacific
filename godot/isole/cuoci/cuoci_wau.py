@@ -16,6 +16,7 @@ class Wau(Alta):
     ID, NOME = "wau", "Valle di Wau e Bulolo, febbraio 1943 (quote abbassate di 790 m)"
     LAT, LON = -7.345, 146.718
     X0, Z0 = -40960.0, -40960.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 3200.0
     SOGLIA = 2.5
     SEME = 4411
