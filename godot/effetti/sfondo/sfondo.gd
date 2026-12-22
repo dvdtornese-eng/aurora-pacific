@@ -782,6 +782,14 @@ func _monta() -> void:
 
 
 func _multimesh(modello: String, quanti_: int) -> MultiMesh:
+	var mm: MultiMesh = multimesh(modello, quanti_)
+	if mm != null:
+		_nodo(mm)
+	return mm
+
+
+## un modello leggero dello sfondo in tanti esemplari, tutti nascosti (lo usano anche gli agenti, effetti/agenti/)
+static func multimesh(modello: String, quanti_: int) -> MultiMesh:
 	var via: String = MODELLI + modello + ".res"
 	if not ResourceLoader.exists(via):
 		return null
@@ -796,7 +804,6 @@ func _multimesh(modello: String, quanti_: int) -> MultiMesh:
 	mm.instance_count = quanti_
 	for i: int in quanti_:
 		mm.set_instance_transform(i, _NIENTE)
-	_nodo(mm)
 	return mm
 
 
