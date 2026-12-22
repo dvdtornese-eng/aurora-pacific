@@ -126,7 +126,10 @@ for (const r of rapporti) {
 	for (const t of tappe) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);
-		assoluto(`${nt} · memoria`, t.processo_mb === undefined ? MEMORIA : [...MEMORIA, ['processo_mb', x => x.processo_mb]], t, tetti);
+		assoluto(`${nt} · memoria`, MEMORIA, t, tetti);
+		// Con la scheda finta il processo contiene anche chi disegna (circa 600 MB in più di Godot e video insieme): non è la memoria del telefono.
+		// Restano giudicate la memoria di Godot e quella video, e il confronto con la base.
+		if (t.processo_mb !== undefined) assoluto(`${nt} · memoria del processo`, [['processo_mb', x => x.processo_mb]], t, tetti, r.dispositivo?.software === true ? 'disegnato dal processore' : null);
 		assoluto(`${nt} · tempi`, TEMPI, t, tetti, perche);
 		// Fotogrammi lunghi: se il peggiore sta sotto la soglia sono zero di sicuro, altrimenti serve il conteggio.
 		const soglia = tetti.soglia_lungo_ms.v;

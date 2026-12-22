@@ -206,13 +206,8 @@ jobs:
           path: godot-prove/pacchi
       - name: Compila con Xcode, installa, avvia, fotografa
         run: |
-          esito=0
-          for p in banco gioco; do
-            tar -xzf godot-prove/pacchi/$p-ios.tar.gz -C godot-prove/pacchi
-            $STRUMENTI/piattaforme/simulatore.sh godot-prove/pacchi/$p-ios ~/motore-simulatore/libgodot.a ${{ matrix.tipo }} "$PWD/godot-prove/uscite" || esito=1
-            rm -rf godot-prove/pacchi/$p-ios
-          done
-          exit $esito
+          $STRUMENTI/piattaforme/simulatore.sh ~/motore-simulatore/libgodot.a ${{ matrix.tipo }} "$PWD/godot-prove/uscite" \
+            godot-prove/pacchi/banco-ios.tar.gz godot-prove/pacchi/gioco-ios.tar.gz
       - name: Giudizio
         if: ${{ !cancelled() }}
         run: node $STRUMENTI/collauda.mjs giudica

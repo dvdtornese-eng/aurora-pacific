@@ -168,8 +168,11 @@ function solidi(f, classi) {
   if (v) nota('3D costruito in codice', `ammesso ${f} (${v.perche})`);
   else difetto('3D costruito in codice', `${f} usa ${[...new Set(classi)].join(', ')} e non è in permessi.json`);
 }
+// Le prove usano sagome finte al posto dei modelli: vanno bene finché nessuna app esportata contiene prove/
+const senzaProve = [...modelli.matchAll(/^exclude_filter="(.*)"$/gm)].map((m) => m[1].split(',').some((x) => x.trim() === 'prove/*'));
+const proveFuori = senzaProve.length > 0 && senzaProve.every(Boolean);
 for (const f of visto) {
-  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f))) continue;
+  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f)) || (proveFuori && f.startsWith('prove/'))) continue;
   conta('3D costruito in codice');
   const testo = scomposti.get(f)?.codice ?? leggi(f);
   const trovati = est(f) === 'tscn' || est(f) === 'tres'
