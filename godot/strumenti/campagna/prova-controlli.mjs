@@ -128,6 +128,17 @@ const GUASTI = { 'op1-m1': {
   'l\'idrovolante regge tutto': m => { innesco(m, 'kf_perso').se.di[0].almeno = 9000; },
   'gli Zero non arrivano mai': m => { innesco(m, 'arrivano').se.di[1].secondi = 900; },
   'camera dentro l\'idrovolante': (m, t, f) => { f.inquadrature[1].da = [2, 1, -3]; },
+}, 'op6-m1': {
+  'nessuno si mette mai in coda': m => { innesco(m, 'in_coda').allora = innesco(m, 'in_coda').allora.filter(a => a.tipo !== 'entra'); },
+  'lo Zero è consegnato prima ancora di averlo chiesto': m => { innesco(m, 'consegna_1').se.di[0].secondi = 0; },
+  'chi porta via gli Zero non lascia solo nessuno': m => { innesco(m, 'soli').se = { tipo: 'tempo', secondi: 9000 }; },
+  'gli idrovolanti non arrivano mai': m => { innesco(m, 'salgono').allora = []; },
+  'le bombe non cadono, e nessuno torna più a casa': m => { innesco(m, 'sganciano').se = { tipo: 'distanza', chi: 'liberator', da: 'hitachi', sotto_m: 10 }; },
+  'punto di ripresa anche a partita persa': m => { innesco(m, 'riprendi').se = { tipo: 'dopo', innesco: 'a_casa', secondi: 0.5 }; },
+  'i Liberator segnati con un nome sbagliato': m => { m.obiettivi[1].segna = ['fortezze']; },
+  'si torna a casa prima di essersi contati': m => { m.esito.vittoria.attesa_s = 0; },
+  'gli Zero prendono ordini': m => { gruppo(m, 'fronte').obbedisce = false; },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
 }, 'op6-m2': {
   'nessuno segue il capo, e la terza stella arriva lo stesso': m => { m.obiettivi.find(o => o.id === 'basso').riesce.di.pop(); },
   'si può volare alti senza che nessuno lo dica': m => { innesco(m, 'troppo_alto').se.di[2].sopra_m = 900; },
