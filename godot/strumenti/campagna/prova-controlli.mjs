@@ -236,6 +236,8 @@ const GUASTI = { 'op1-m1': {
   'il bimotore scopre anche chi vola dritto': m => { gruppo(m, 'bimotore').compito.scarto = [120, 60, 10]; },
   'il bimotore che nessuno riconosce': m => { gruppo(m, 'bimotore').visto_come = undefined; },
   'una fabbrica che quattro bombe non bastano a colpire': m => { for (const b of m.bersagli) b.bombe_per_cadere = 3; },
+}, 'op2-m3': {
+  'un obiettivo che compare già riuscito': m => { m.obiettivi.find(o => o.id === 'piccole').riesce.innesco = 'piccola_buona'; },
 }, 'op3-m3': {
   'la portaerei resta segnata quando bisogna andarsene': m => { m.obiettivi[0].segna = ['kaga']; },
   'gruppo che entra ma non era in attesa': m => { delete gruppo(m, 'zero_fronte').in_attesa; },

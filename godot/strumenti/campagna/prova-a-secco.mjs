@@ -17,6 +17,7 @@ const VIRA = 2.2;                        // gradi al secondo: quanto vira una na
 const FRENA = 0.2 / 0.5144, PRENDE = 0.12 / 0.5144;   // nodi al secondo: come nucleo/missione/navigazione.gd
 const RESTA_INDIETRO = 0.55;             // chi insegue un giocatore che corre dritto in picchiata («semina» in un passo): scelta di gioco
 const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
+const LAMPO = 3;                       // secondi: un obiettivo riuscito prima di così non l'ha giocato nessuno (la stessa soglia di prove/giocate/gioca.gd)
 const SPARISCE = 110;                  // secondi: una nave che affonda è ancora lì, ferma, finché l'acqua non la copre (nucleo/missione/navigazione.gd)
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
 const primaDiPicchiare = (da, a) => (da - a) / Math.tan(RIPIDA);   // metri sul piano che servono per scendere fin lì
@@ -325,6 +326,11 @@ export function verifica(m, testi, scheda) {
     if (!per(chi)?.mai.includes(i)) no(`${chi}: «${i}» non doveva scattare`);
   for (const p of partite) for (const [domanda, risposte] of Object.entries(COPIONI[m.id].risposte ?? {}))   // chi fa una domanda alla radio riceve sempre una risposta, e una sola
     if (!p.mai.includes(domanda) && risposte.filter(r => !p.mai.includes(r)).length !== 1) no(`${p.chi}: a «${domanda}» non risponde una sola voce`);
+  // un obiettivo che compare già riuscito non l'ha giocato nessuno: a schermo si legge solo «riuscito» (op2-m3, 22/12)
+  for (const p of partite) for (const o of m.obiettivi) {
+    const [nato, preso] = ['nuovo', 'riuscito'].map(x => p.storia.find(f => f.che === `obiettivo ${x}` && f.chi === o.id)?.t);
+    if (preso - nato < LAMPO) no(`${p.chi}: l'obiettivo «${o.id}» riesce ${(preso - nato).toFixed(1)} s dopo essere comparso`);
+  }
   for (const p of partite) {
     const persa = p.storia.find(x => x.che === 'esito' && x.chi === 'sconfitta');
     if (persa && p.ripresa >= persa.t) no(`${p.chi}: il punto di ripresa salva una partita già persa`);

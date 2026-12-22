@@ -129,6 +129,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | bravo | vittoria | 6:02 | 5 | 83% | 3 |
 | sprecone | sconfitta | 4:34 | 2 | 72% | 0 |
 | solo_la_grossa | vittoria | 6:07 | 0 | 78% | 1 |
+| ne_tiene_una | vittoria | 5:57 | 0 | 78% | 3 |
 | lento | sconfitta | 5:30 | 0 | 89% | 0 |
 | abbattuto | sconfitta | 2:11 | 0 | 0% | 0 |
 

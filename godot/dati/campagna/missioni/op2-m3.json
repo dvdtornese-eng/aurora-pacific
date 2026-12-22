@@ -89,7 +89,7 @@
    "fallisce": { "tipo": "abbattuti", "gruppo": ["siluria", "silurib"], "almeno": 2 } },
   { "id": "piccole", "genere": "dinamico", "testo": "op2-m3.obiettivo.piccole", "segna": ["shoho"],
    "quando": { "tipo": "dopo", "innesco": "risali", "secondi": 0 },
-   "riesce": { "tipo": "dopo", "innesco": "piccola_buona", "secondi": 0 },
+   "riesce": { "tipo": "dopo", "innesco": "di_nuovo", "secondi": 0 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "vuoti", "secondi": 0 },
     { "tipo": "dopo", "innesco": "via_tutti", "secondi": 12 } ] } }
@@ -165,10 +165,21 @@
   { "id": "a_segno", "se": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "shoho", "da": "giocatore", "almeno": 1 }, "allora": [
    { "tipo": "fase", "id": "a_segno" } ] },
   { "id": "piccola_buona", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
+    { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "risali", "secondi": 0 } },
     { "tipo": "una", "di": [
      { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "shoho", "da": "giocatore", "almeno": 2 },
      { "tipo": "non", "di": { "tipo": "dopo", "innesco": "prima_buona", "secondi": 0 } } ] } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m3.radio.piccola_buona", "da": "giocatore", "urgente": true } ] },
+  { "id": "una_prima", "se": { "tipo": "tutte", "di": [ { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "shoho", "da": "giocatore", "almeno": 1 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "risali", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4 } ] },
+  { "id": "due_prima", "se": { "tipo": "tutte", "di": [ { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "shoho", "da": "giocatore", "almeno": 2 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "risali", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4 } ] },
+  { "id": "di_nuovo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "risali", "secondi": 0 },
+    { "tipo": "una", "di": [
+     { "tipo": "tutte", "di": [ { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "shoho", "da": "giocatore", "almeno": 1 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "una_prima", "secondi": 0 } } ] },
+     { "tipo": "tutte", "di": [ { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "shoho", "da": "giocatore", "almeno": 2 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "due_prima", "secondi": 0 } } ] },
+     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "shoho", "da": "giocatore", "almeno": 3 } ] } ] }, "allora": [
    { "tipo": "radio", "battuta": "op2-m3.radio.piccola_buona", "da": "giocatore", "urgente": true } ] },
   { "id": "mancata", "se": { "tipo": "tutte", "di": [
     { "tipo": "evento", "evento": "SCOPPIO_BOMBA", "da": "giocatore", "nome": "mare", "almeno": 1 },
@@ -182,7 +193,8 @@
   { "id": "vuoti", "se": { "tipo": "tutte", "di": [
     { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3 },
     { "tipo": "ordigni", "gruppo": "giocatore", "al_massimo": 0 },
-    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "piccola_buona", "secondi": 0 } } ] }, "allora": [
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "di_nuovo", "secondi": 0 } },
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "risali", "secondi": 0 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "piccola_buona", "secondi": 0 } } ] } ] }, "allora": [
    { "tipo": "fase", "id": "vuoti" } ] },
 
   { "id": "decollano", "se": { "tipo": "dopo", "innesco": "giu", "secondi": 14 }, "allora": [
@@ -278,6 +290,7 @@
    { "tipo": "compito", "gruppo": "zero", "compito": { "tipo": "rientra", "verso": "kinugasa" } } ] },
   { "id": "risali", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 5 },
+    { "tipo": "ordigni", "gruppo": "giocatore", "al_massimo": 0 },
     { "tipo": "non", "di": { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op2-m3.radio.risali", "da": "capo" } ] },
   { "id": "dove_scendono", "se": { "tipo": "dopo", "innesco": "lasciano", "secondi": 14 }, "allora": [
@@ -294,12 +307,12 @@
    { "tipo": "radio", "battuta": "op2-m3.radio.incrociatori", "da": "giocatore" } ] },
   { "id": "yorktown_arriva", "se": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "ferma", "secondi": 26 },
-    { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "ferma", "secondi": 8 }, { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 }, { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "piccola_buona", "secondi": 0 }, { "tipo": "dopo", "innesco": "vuoti", "secondi": 0 } ] } ] } ] }, "allora": [
+    { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "ferma", "secondi": 8 }, { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 }, { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "di_nuovo", "secondi": 0 }, { "tipo": "tutte", "di": [ { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3 }, { "tipo": "ordigni", "gruppo": "giocatore", "al_massimo": 0 } ] } ] } ] } ] }, "allora": [
    { "tipo": "entra", "gruppo": "yorktown" } ] },
   { "id": "ultima_occasione", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "ferma", "secondi": 28 },
-    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "piccola_buona", "secondi": 0 } },
-    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vuoti", "secondi": 0 } } ] }, "allora": [
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "di_nuovo", "secondi": 0 } },
+    { "tipo": "non", "di": { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op2-m3.radio.ultima_occasione", "da": "capo" } ] },
   { "id": "via_tutti", "se": { "tipo": "dopo", "innesco": "yorktown_arriva", "secondi": 13 }, "allora": [
    { "tipo": "radio", "battuta": "op2-m3.radio.via_tutti", "da": "capo", "urgente": true } ] },
