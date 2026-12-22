@@ -322,9 +322,8 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	await radice.get_tree().create_timer(0.3).timeout
 	_avanti(1.0)
 	vicino(d.abbassamento, 0.0, 0.01, "il mondo risale")
-	# l'evento RADIO apre il canale; chi ha la voce la manda senza un secondo squelch
+	# una voce data da fuori passa dalla stessa coda (le battute vere: prova_radio.gd)
 	d.azzera()
-	_evento(Evento.Tipo.RADIO, 1.0, p.aerei[1].id, &"frase")
 	d.radio(parola)
 	d.fotogramma(DT)
 	uguale(_quante(&"squelch_apri"), 1, "uno squelch solo")
@@ -338,7 +337,8 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	d.azzera()
 	p.aerei[1].squadra = Mezzo.GIAPPONE
 	_evento(Evento.Tipo.RADIO, 1.0, p.aerei[1].id, &"frase")
-	verifica(not d.parlato.trasmette, "la radio giapponese non arriva nelle cuffie")
+	d.fotogramma(DT)
+	verifica(not d.parlato.trasmette and d.coda_radio.attesa.is_empty(), "la radio giapponese non arriva nelle cuffie")
 
 
 func prova_pausa_rallentatore_e_fine() -> void:
