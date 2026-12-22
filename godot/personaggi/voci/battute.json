@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(); per la radio è la chiave dell'evento RADIO con _ al posto dei punti. Ogni frase è un sottotitolo e la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. `voci` dice in che lingua è recitata e con quale voce di Kokoro: una sola, quella di chi parla (inglese gli americani, giapponese i giapponesi); gli altri leggono i sottotitoli. Solo le battute di tutte le missioni (radio_*, comune_*) le hanno tutte e due, e si sente quella di chi vola; `in_giapponese` è ciò che là cambia nella recitazione. `testo`: inglese e italiano appartengono alla campagna (dati/campagna/testi): qui li ricopia missioni.py, che dice anche quali battute mancano o sono cambiate. `priorita` solo per le battute radio di tutte le missioni: 0 subito, 1 obiettivi e pericoli, 2 notizie. Traduzioni non ancora riviste da chi parla la lingua. `provvisorie`: missioni che Davide non ha ancora ascoltato. Come si aggiungono: strumenti/personaggi/LEGGIMI.md, «Dare la voce a una missione».",
- "provvisorie": ["comune", "op1-g1", "op1-g2", "op1-m4", "op1-s1", "op1-s2", "op10-g1", "op10-m4", "op10-s2", "op2-g1", "op2-g2", "op2-m2", "op2-m3", "op2-m4", "op2-s1", "op2-s2", "op3-g1", "op3-g2", "op3-m4", "op3-s1", "op3-s2", "op4-g2", "op4-m1", "op4-m4", "op4-s1", "op4-s2", "op6-g2", "op7-g2", "op7-m1", "op7-m3", "op7-m4", "op8-g1", "op8-m1", "op8-m2", "op9-g2"],
+ "provvisorie": ["comune", "op1-g1", "op1-g2", "op1-m4", "op1-s1", "op1-s2", "op10-g1", "op10-m4", "op10-s2", "op2-g1", "op2-g2", "op2-m1", "op2-m2", "op2-m3", "op2-m4", "op2-s1", "op2-s2", "op3-g1", "op3-g2", "op3-m4", "op3-s1", "op3-s2", "op4-g2", "op4-m1", "op4-m4", "op4-s1", "op4-s2", "op6-g2", "op7-g2", "op7-m1", "op7-m3", "op7-m4", "op8-g1", "op8-m1", "op8-m2", "op9-g2"],
  "battute": {
   "op3-m1_briefing": {
    "testo": "op3-m1.briefing",
@@ -24274,13 +24274,13 @@
    "voci": {"en": "am_liam"},
    "sforzo": 0.15,
    "frasi": [
-    {"en": "Four engines, wing up high like a roof. That's nobody we know.",
-     "it": "Quattro motori, l'ala alta come un tetto. Questo non è dei nostri.",
-     "es": "Cuatro motores, el ala alta como un techo. Ese no es de los nuestros.",
-     "fr": "Quatre moteurs, l’aile haute comme un toit. Celui-là, on ne le connaît pas.",
-     "de": "Vier Motoren, der Flügel hoch oben wie ein Dach. Den kennen wir nicht.",
-     "ja": "四発だ。翼が屋根みたいに高い。こんな味方はいない。",
-     "pt": "Quatro motores, a asa alta como um telhado. Esse não é dos nossos."}
+    {"en": "Big. Really big. And red circles on the wings. That's nobody we know.",
+     "it": "Grosso. Grosso davvero. E tondi rossi sulle ali. Questo non è dei nostri.",
+     "es": "Grande. Muy grande. Y círculos rojos en las alas. Ese no es de los nuestros.",
+     "fr": "Gros. Vraiment gros. Et des ronds rouges sur les ailes. Celui-là n’est pas des nôtres.",
+     "de": "Groß. Richtig groß. Und rote Kreise auf den Flügeln. Den kennen wir nicht.",
+     "ja": "でかい。本当にでかい。翼に赤い丸だ。味方じゃないぞ。",
+     "pt": "Grande. Muito grande. E círculos vermelhos nas asas. Esse não é dos nossos."}
    ]
   },
   "op2-s2_radio_conta": {
@@ -24354,13 +24354,13 @@
    "voci": {"en": "am_eric"},
    "sforzo": 0.5,
    "frasi": [
-    {"en": "One engine's burning! He has three more!",
-     "it": "Un motore brucia! Gliene restano tre!",
-     "es": "¡Le arde un motor! ¡Le quedan otros tres!",
-     "fr": "Un moteur brûle ! Il lui en reste trois !",
-     "de": "Ein Motor brennt! Er hat noch drei!",
-     "ja": "エンジンが一つ燃えた！まだ三つあるぞ！",
-     "pt": "Um motor pegando fogo! Ele ainda tem três!"}
+    {"en": "One engine's burning! And he keeps right on flying!",
+     "it": "Un motore brucia! E lui continua a volare!",
+     "es": "¡Le arde un motor! ¡Y sigue volando!",
+     "fr": "Un moteur brûle ! Et il continue à voler !",
+     "de": "Ein Motor brennt! Und er fliegt einfach weiter!",
+     "ja": "エンジンが一つ燃えてる！それでも、まだ飛んでるぞ！",
+     "pt": "Tem um motor a arder! E continua a voar!"}
    ]
   },
   "op2-s2_radio_dalla_nave": {
@@ -32231,6 +32231,1124 @@
      "de": "Da unten baut sie jemand aus Holz und Stroh. Er kann das gut.",
      "ja": "下で誰かが、木とわらで作っているんだ。いい腕だ。",
      "pt": "Lá em baixo alguém os constrói de madeira e palha. É bom nisso."}
+   ]
+  },
+  "op2-m1_briefing": {
+   "testo": "op2-m1.briefing",
+   "chi": "pilota-usa",
+   "voci": {"en": "am_michael"},
+   "sforzo": -0.25,
+   "velocita": 0.97,
+   "frasi": [
+    {"en": "They've seen us. So we go now, ten hours early and too far out.",
+     "it": "Ci hanno visti. Quindi si parte adesso, dieci ore prima e troppo lontano.",
+     "es": "Nos han visto. Así que salimos ahora, diez horas antes y demasiado lejos.",
+     "fr": "On nous a vus. Alors on part maintenant, dix heures trop tôt et trop loin.",
+     "de": "Man hat uns gesehen. Also starten wir jetzt, zehn Stunden zu früh und zu weit draußen.",
+     "ja": "見つかった。だから今すぐ出る。予定より十時間早く、距離は遠すぎる。",
+     "pt": "Viram-nos. Por isso partimos agora, dez horas mais cedo e longe demais."},
+    {"en": "Watch the bow. When it drops, you wait. When it starts to climb, full power.",
+     "it": "Guarda la prua. Quando scende, aspetti. Quando ricomincia a salire, tutto motore.",
+     "es": "Mira la proa. Cuando baja, esperas. Cuando empieza a subir, a toda potencia.",
+     "fr": "Regarde la proue. Quand elle descend, tu attends. Quand elle remonte, plein gaz.",
+     "de": "Achte auf den Bug. Senkt er sich, wartest du. Hebt er sich wieder, Vollgas.",
+     "ja": "艦首を見ろ。下がったら待て。上がりはじめたら、全開だ。",
+     "pt": "Olha para a proa. Quando desce, esperas. Quando recomeça a subir, toda a potência."},
+    {"en": "Then stay low, all the way to the factory on the bay. Climb only to drop, and drop only there.",
+     "it": "Poi resta basso, fino alla fabbrica sulla baia. Sali solo per sganciare, e sgancia solo lì.",
+     "es": "Luego sigue bajo, hasta la fábrica de la bahía. Sube solo para soltar, y suelta solo allí.",
+     "fr": "Ensuite, reste bas, jusqu’à l’usine sur la baie. Ne monte que pour larguer, et ne largue que là.",
+     "de": "Dann bleib tief, bis zur Fabrik an der Bucht. Steig nur zum Abwerfen, und wirf nur dort ab.",
+     "ja": "あとは低く飛べ、湾の工場まで。上がるのは投下のときだけ。投下するのは、そこだけだ。",
+     "pt": "Depois fica baixo, até à fábrica na baía. Sobe só para largar, e larga só ali."},
+    {"en": "Nobody is coming back here. After the factory, west, until the gas runs out.",
+     "it": "Qui non si torna. Dopo la fabbrica si va a ovest, finché c'è benzina.",
+     "es": "Aquí no se vuelve. Después de la fábrica, al oeste, mientras haya gasolina.",
+     "fr": "Personne ne revient ici. Après l’usine, plein ouest, tant qu’il y a de l’essence.",
+     "de": "Hierher kommt keiner zurück. Nach der Fabrik geht es nach Westen, bis der Sprit alle ist.",
+     "ja": "ここへは誰も戻らない。工場のあとは西へ、燃料が尽きるまで行け。",
+     "pt": "Aqui não se volta. Depois da fábrica, para oeste, enquanto houver gasolina."}
+   ]
+  },
+  "op2-m1_radio_sedici": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.sedici",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.1,
+   "frasi": [
+    {"en": "Sixteen out of sixteen. Nobody got wet. Let's not spoil it.",
+     "it": "Sedici su sedici. Nessuno si è bagnato. Non roviniamo la media.",
+     "es": "Dieciséis de dieciséis. Nadie se ha mojado. No estropeemos la media.",
+     "fr": "Seize sur seize. Personne ne s’est mouillé. Ne gâchons pas la moyenne.",
+     "de": "Sechzehn von sechzehn. Keiner ist nass geworden. Verderben wir es nicht.",
+     "ja": "十六機中、十六機成功。誰も濡れてない。記録を汚さないようにしよう。",
+     "pt": "Dezasseis em dezasseis. Ninguém se molhou. Não estraguemos a média."}
+   ]
+  },
+  "op2-m1_radio_quanto_ponte": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quanto_ponte",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.15,
+   "frasi": [
+    {"en": "How much deck do we have?",
+     "it": "Quanto ponte abbiamo?",
+     "es": "¿Cuánta cubierta tenemos?",
+     "fr": "On a combien de pont ?",
+     "de": "Wie viel Deck haben wir?",
+     "ja": "甲板はどれだけある？",
+     "pt": "Quanto convés temos?"}
+   ]
+  },
+  "op2-m1_radio_poco": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.poco",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.1,
+   "frasi": [
+    {"en": "A hundred and forty meters. After that, there's the ocean.",
+     "it": "Centoquaranta metri. Poi c'è il mare.",
+     "es": "Ciento cuarenta metros. Después está el mar.",
+     "fr": "Cent quarante mètres. Après, c’est la mer.",
+     "de": "Hundertvierzig Meter. Danach kommt das Meer.",
+     "ja": "百四十メートル。その先は海だ。",
+     "pt": "Cento e quarenta metros. Depois é o mar."}
+   ]
+  },
+  "op2-m1_radio_guarda": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.guarda",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "Watch the bow. Down, we wait. When it starts to climb, full power.",
+     "it": "Guarda la prua. Se scende, aspettiamo. Quando ricomincia a salire, tutto motore.",
+     "es": "Mira la proa. Si baja, esperamos. Cuando empieza a subir, a toda potencia.",
+     "fr": "Regarde la proue. Si elle descend, on attend. Quand elle remonte, plein gaz.",
+     "de": "Achte auf den Bug. Senkt er sich, warten wir. Hebt er sich, Vollgas.",
+     "ja": "艦首を見ろ。下がったら待つ。上がりはじめたら、全開だ。",
+     "pt": "Olha para a proa. Se desce, esperamos. Quando recomeça a subir, toda a potência."}
+   ]
+  },
+  "op2-m1_radio_scende_a": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.scende_a",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.2,
+   "velocita": 0.92,
+   "frasi": [
+    {"en": "Going down. Wait.",
+     "it": "Scende. Aspetta.",
+     "es": "Baja. Espera.",
+     "fr": "Elle descend. Attends.",
+     "de": "Er senkt sich. Warte.",
+     "ja": "下がる。待て。",
+     "pt": "Está a descer. Espera."}
+   ]
+  },
+  "op2-m1_radio_scende_b": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.scende_b",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.05,
+   "velocita": 0.86,
+   "frasi": [
+    {"en": "Down again. Not now.",
+     "it": "Scende ancora. Non adesso.",
+     "es": "Baja otra vez. Ahora no.",
+     "fr": "Elle redescend. Pas maintenant.",
+     "de": "Wieder runter. Nicht jetzt.",
+     "ja": "また下がる。今じゃない。",
+     "pt": "Desce outra vez. Agora não."}
+   ]
+  },
+  "op2-m1_radio_scende_c": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.scende_c",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.1,
+   "velocita": 0.9,
+   "frasi": [
+    {"en": "Down, down... Wait for it.",
+     "it": "Giù, giù... Aspetta.",
+     "es": "Abajo, abajo... Espera.",
+     "fr": "En bas, en bas... Attends.",
+     "de": "Runter, runter... Warte.",
+     "ja": "下がる、下がる……まだだ。",
+     "pt": "Para baixo, para baixo... Espera."}
+   ]
+  },
+  "op2-m1_radio_sale_a": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.sale_a",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.4,
+   "volume": 1,
+   "frasi": [
+    {"en": "It's climbing! Now!",
+     "it": "Sale! Adesso!",
+     "es": "¡Sube! ¡Ahora!",
+     "fr": "Elle remonte ! Maintenant !",
+     "de": "Er hebt sich! Jetzt!",
+     "ja": "上がるぞ！今だ！",
+     "pt": "Está a subir! Agora!"}
+   ]
+  },
+  "op2-m1_radio_sale_b": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.sale_b",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.45,
+   "volume": 1,
+   "frasi": [
+    {"en": "Now! Full power!",
+     "it": "Adesso! Tutto motore!",
+     "es": "¡Ahora! ¡A toda potencia!",
+     "fr": "Maintenant ! Plein gaz !",
+     "de": "Jetzt! Vollgas!",
+     "ja": "今だ！全開！",
+     "pt": "Agora! Toda a potência!"}
+   ]
+  },
+  "op2-m1_radio_sale_c": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.sale_c",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.45,
+   "volume": 1,
+   "frasi": [
+    {"en": "Climbing! Go, go!",
+     "it": "Sale! Vai, vai!",
+     "es": "¡Sube! ¡Vamos, vamos!",
+     "fr": "Elle remonte ! Allez, allez !",
+     "de": "Er steigt! Los, los!",
+     "ja": "上がる！行け、行け！",
+     "pt": "Está a subir! Vai, vai!"}
+   ]
+  },
+  "op2-m1_radio_affitto": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.affitto",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": -0.15,
+   "frasi": [
+    {"en": "If we stay any longer, the Navy will charge us rent.",
+     "it": "Se restiamo ancora un po', la Marina ci fa pagare l'affitto.",
+     "es": "Si nos quedamos un poco más, la Marina nos cobra el alquiler.",
+     "fr": "Si on reste encore, la Marine va nous faire payer un loyer.",
+     "de": "Wenn wir noch länger bleiben, verlangt die Marine Miete.",
+     "ja": "これ以上いたら、海軍に家賃を取られますよ。",
+     "pt": "Se ficamos mais um bocado, a Marinha cobra-nos renda."}
+   ]
+  },
+  "op2-m1_radio_ultima": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.ultima",
+   "chi": "nave",
+   "voci": {"en": "am_echo"},
+   "sforzo": 0.35,
+   "volume": 1,
+   "frasi": [
+    {"en": "Hornet to the last bomber. Go now, or we push you over the side.",
+     "it": "Hornet all'ultimo bombardiere. O parti adesso, o vi buttiamo a mare noi.",
+     "es": "Hornet al último bombardero. O sales ahora, o os tiramos al agua.",
+     "fr": "Hornet au dernier bombardier. Partez maintenant, ou on vous pousse à la mer.",
+     "de": "Hornet an letzten Bomber. Starten Sie jetzt, oder wir schieben Sie über Bord.",
+     "ja": "ホーネットから最後の爆撃機へ。今出ないなら、海へ突き落とすぞ。",
+     "pt": "Hornet para o último bombardeiro. Ou parte agora, ou deitamo-lo ao mar."}
+   ]
+  },
+  "op2-m1_radio_a_mare": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.a_mare",
+   "chi": "nave",
+   "voci": {"en": "am_echo"},
+   "sforzo": 0.25,
+   "frasi": [
+    {"en": "That's it. Everybody out. That plane goes over the side.",
+     "it": "Basta così. Scendete tutti. Quell'aereo va a mare.",
+     "es": "Se acabó. Bajad todos. Ese avión va al mar.",
+     "fr": "Ça suffit. Tout le monde descend. Cet avion passe par-dessus bord.",
+     "de": "Das war es. Alle raus. Die Maschine geht über Bord.",
+     "ja": "そこまでだ。全員降りろ。その機は海へ捨てる。",
+     "pt": "Acabou-se. Desçam todos. Esse avião vai ao mar."}
+   ]
+  },
+  "op2-m1_radio_flap": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.flap",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "Flaps all the way down. We need every meter.",
+     "it": "Flap giù, tutti. Ci serve ogni metro.",
+     "es": "Flaps abajo del todo. Nos hace falta cada metro.",
+     "fr": "Volets sortis à fond. Il nous faut chaque mètre.",
+     "de": "Klappen ganz raus. Wir brauchen jeden Meter.",
+     "ja": "フラップ全開。一メートルも無駄にできん。",
+     "pt": "Flaps todos em baixo. Precisamos de cada metro."}
+   ]
+  },
+  "op2-m1_radio_corre": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.corre",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "velocita": 0.92,
+   "frasi": [
+    {"en": "Straight. Straight. The deck does the rest.",
+     "it": "Dritto. Dritto. Al resto pensa il ponte.",
+     "es": "Recto. Recto. Del resto se encarga la cubierta.",
+     "fr": "Droit. Droit. Le pont fait le reste.",
+     "de": "Gerade. Gerade. Den Rest macht das Deck.",
+     "ja": "まっすぐ。まっすぐだ。あとは甲板がやってくれる。",
+     "pt": "A direito. A direito. Do resto trata o convés."}
+   ]
+  },
+  "op2-m1_radio_tira": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.tira",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.55,
+   "volume": 1,
+   "frasi": [
+    {"en": "Now pull! Pull!",
+     "it": "Adesso tira su! Tira!",
+     "es": "¡Ahora tira! ¡Tira!",
+     "fr": "Maintenant, tire ! Tire !",
+     "de": "Jetzt ziehen! Zieh!",
+     "ja": "さあ引け！引け！",
+     "pt": "Agora puxa! Puxa!"}
+   ]
+  },
+  "op2-m1_radio_bello": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.bello",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.05,
+   "frasi": [
+    {"en": "With the bow in the sky. Beautiful. Don't ever make me do that again.",
+     "it": "Con la prua in cielo. Bellissimo. Non farmelo rifare mai più.",
+     "es": "Con la proa en el cielo. Precioso. No me hagas repetirlo nunca más.",
+     "fr": "La proue en plein ciel. Magnifique. Ne me refais jamais faire ça.",
+     "de": "Mit dem Bug im Himmel. Wunderschön. Mach das nie wieder mit mir.",
+     "ja": "艦首が空を向いてた。見事だ。二度とやらせるなよ。",
+     "pt": "Com a proa no céu. Lindo. Nunca mais me faças repetir isto."}
+   ]
+  },
+  "op2-m1_radio_pesce": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.pesce",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": -0.2,
+   "frasi": [
+    {"en": "I just saw a fish. Up close.",
+     "it": "Ho visto un pesce. Da vicino.",
+     "es": "Acabo de ver un pez. De cerca.",
+     "fr": "Je viens de voir un poisson. De près.",
+     "de": "Ich habe gerade einen Fisch gesehen. Aus der Nähe.",
+     "ja": "今、魚が見えました。すぐ近くに。",
+     "pt": "Acabei de ver um peixe. De perto."}
+   ]
+  },
+  "op2-m1_radio_quanto_manca": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quanto_manca",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.2,
+   "frasi": [
+    {"en": "How far to Japan?",
+     "it": "Quanto manca al Giappone?",
+     "es": "¿Cuánto falta para Japón?",
+     "fr": "Le Japon, c’est encore loin ?",
+     "de": "Wie weit ist es bis Japan?",
+     "ja": "日本まで、あとどれくらいだ？",
+     "pt": "Quanto falta para o Japão?"}
+   ]
+  },
+  "op2-m1_radio_quasi": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quasi",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.15,
+   "frasi": [
+    {"en": "Four hours. And we have enough gas for China. Almost.",
+     "it": "Quattro ore. E la benzina per la Cina ci basta. Quasi.",
+     "es": "Cuatro horas. Y tenemos gasolina para llegar a China. Casi.",
+     "fr": "Quatre heures. Et on a assez d’essence pour la Chine. Presque.",
+     "de": "Vier Stunden. Und der Sprit reicht bis China. Fast.",
+     "ja": "四時間。中国までの燃料は足りる。ほぼな。",
+     "pt": "Quatro horas. E a gasolina chega para a China. Quase."}
+   ]
+  },
+  "op2-m1_radio_spiaggia": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.spiaggia",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.1,
+   "velocita": 0.82,
+   "frasi": [
+    {"en": "Land. That's Japan.",
+     "it": "Terra. Quello è il Giappone.",
+     "es": "Tierra. Eso es Japón.",
+     "fr": "La terre. C’est le Japon.",
+     "de": "Land. Das ist Japan.",
+     "ja": "陸だ。あれが日本だ。",
+     "pt": "Terra. Aquilo é o Japão."}
+   ]
+  },
+  "op2-m1_radio_salutano": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.salutano",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": -0.15,
+   "frasi": [
+    {"en": "They're waving at us from the beach. Behind us. They think we're theirs.",
+     "it": "Dietro, dalla spiaggia, ci salutano. Ci credono dei loro.",
+     "es": "Nos saludan desde la playa, detrás. Creen que somos de los suyos.",
+     "fr": "On nous fait signe depuis la plage, derrière. Ils nous prennent pour les leurs.",
+     "de": "Die winken uns vom Strand zu, hinter uns. Sie halten uns für ihre.",
+     "ja": "後ろの浜から手を振ってます。味方だと思ってるんです。",
+     "pt": "Estão a acenar-nos da praia, lá atrás. Julgam que somos dos deles."}
+   ]
+  },
+  "op2-m1_radio_bimotore": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.bimotore",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "Twin engine, ahead, on the right. That one really is theirs.",
+     "it": "Bimotore, davanti, a destra. Quello è dei loro davvero.",
+     "es": "Bimotor, delante, a la derecha. Ese sí que es de los suyos.",
+     "fr": "Bimoteur, devant, à droite. Celui-là est vraiment à eux.",
+     "de": "Zweimotorige, voraus, rechts. Die gehört wirklich denen.",
+     "ja": "前方右に双発機。あっちは本物の日本機だ。",
+     "pt": "Bimotor, à frente, à direita. Esse é mesmo dos deles."}
+   ]
+  },
+  "op2-m1_radio_lo_tiro_giu": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.lo_tiro_giu",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": -0.05,
+   "velocita": 0.85,
+   "frasi": [
+    {"en": "Do I shoot?",
+     "it": "Gli sparo?",
+     "es": "¿Le disparo?",
+     "fr": "Je tire ?",
+     "de": "Soll ich schießen?",
+     "ja": "撃ちますか？",
+     "pt": "Disparo?"}
+   ]
+  },
+  "op2-m1_radio_no": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.no",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.2,
+   "frasi": [
+    {"en": "No. As long as we don't shoot, we're just one more plane.",
+     "it": "No. Finché non spariamo, siamo un aereo come un altro.",
+     "es": "No. Mientras no disparemos, somos un avión más.",
+     "fr": "Non. Tant qu’on ne tire pas, on est un avion comme un autre.",
+     "de": "Nein. Solange wir nicht schießen, sind wir ein Flugzeug wie jedes andere.",
+     "ja": "いや。撃たないかぎり、ただの飛行機だ。",
+     "pt": "Não. Enquanto não dispararmos, somos um avião como outro qualquer."}
+   ]
+  },
+  "op2-m1_radio_ciao": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.ciao",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.15,
+   "frasi": [
+    {"en": "He's rocking his wings at us. Nice manners.",
+     "it": "Ci saluta con le ali. Gente educata.",
+     "es": "Nos saluda con las alas. Gente educada.",
+     "fr": "Il nous salue des ailes. Des gens bien élevés.",
+     "de": "Er wackelt uns mit den Flügeln zu. Gute Manieren.",
+     "ja": "翼を振ってくれてる。礼儀正しいな。",
+     "pt": "Está a acenar-nos com as asas. Gente educada."}
+   ]
+  },
+  "op2-m1_radio_ora_sanno": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.ora_sanno",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.4,
+   "volume": 1,
+   "frasi": [
+    {"en": "Too close! He saw the stars on our wings. Now they all know!",
+     "it": "Troppo vicino! Ha visto le stelle sulle ali. Adesso lo sanno tutti!",
+     "es": "¡Demasiado cerca! Ha visto las estrellas de las alas. ¡Ahora lo saben todos!",
+     "fr": "Trop près ! Il a vu les étoiles sur nos ailes. Maintenant, ils savent tous !",
+     "de": "Zu nah! Er hat die Sterne auf den Flügeln gesehen. Jetzt wissen es alle!",
+     "ja": "近すぎた！翼の星を見られた。もう全員に知れたぞ！",
+     "pt": "Perto demais! Viu as estrelas nas asas. Agora já todos sabem!"}
+   ]
+  },
+  "op2-m1_radio_baia": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.baia",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "velocita": 0.86,
+   "frasi": [
+    {"en": "The bay. The factory is dead ahead, under that smoke.",
+     "it": "La baia. La fabbrica è dritta davanti, sotto quel fumo.",
+     "es": "La bahía. La fábrica está justo delante, debajo de ese humo.",
+     "fr": "La baie. L’usine est droit devant, sous cette fumée.",
+     "de": "Die Bucht. Die Fabrik liegt genau voraus, unter dem Rauch.",
+     "ja": "湾だ。工場は真正面、あの煙の下だ。",
+     "pt": "A baía. A fábrica está mesmo em frente, debaixo daquele fumo."}
+   ]
+  },
+  "op2-m1_radio_quattro": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quattro",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "Four buildings in a row, four bombs. One each, if you hold it steady.",
+     "it": "Quattro edifici in fila, quattro bombe. Una per uno, se vai dritto.",
+     "es": "Cuatro edificios en fila, cuatro bombas. Una para cada uno, si vas recto.",
+     "fr": "Quatre bâtiments alignés, quatre bombes. Une chacun, si tu tiens bien droit.",
+     "de": "Vier Gebäude in einer Reihe, vier Bomben. Für jedes eine, wenn du gerade hältst.",
+     "ja": "建物が四つ並んでる。爆弾も四発。まっすぐ飛んでくれれば、一つに一発だ。",
+     "pt": "Quatro edifícios em fila, quatro bombas. Uma para cada um, se fores a direito."}
+   ]
+  },
+  "op2-m1_radio_mirino": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.mirino",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.15,
+   "frasi": [
+    {"en": "Does that bombsight work?",
+     "it": "Ma quel mirino funziona?",
+     "es": "¿Y ese visor funciona?",
+     "fr": "Et ce viseur, il marche ?",
+     "de": "Funktioniert das Visier denn?",
+     "ja": "その照準器、ちゃんと使えるのか？",
+     "pt": "Mas essa mira funciona?"}
+   ]
+  },
+  "op2-m1_radio_venti_cent": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.venti_cent",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": -0.05,
+   "frasi": [
+    {"en": "It cost twenty cents. It works fine.",
+     "it": "È costato venti centesimi. Funziona benissimo.",
+     "es": "Costó veinte centavos. Funciona de maravilla.",
+     "fr": "Il a coûté vingt cents. Il marche très bien.",
+     "de": "Es hat zwanzig Cent gekostet. Es funktioniert bestens.",
+     "ja": "二十セントでできてる。ばっちりだ。",
+     "pt": "Custou vinte cêntimos. Funciona lindamente."}
+   ]
+  },
+  "op2-m1_radio_rumore": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.rumore",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.2,
+   "frasi": [
+    {"en": "Stay low. Down here we're just noise.",
+     "it": "Resta basso. Quaggiù siamo solo un rumore.",
+     "es": "Quédate bajo. Aquí abajo solo somos un ruido.",
+     "fr": "Reste bas. En bas, on n’est qu’un bruit.",
+     "de": "Bleib tief. Hier unten sind wir nur ein Geräusch.",
+     "ja": "低くいろ。この高さなら、ただの物音だ。",
+     "pt": "Fica baixo. Cá em baixo somos só um barulho."}
+   ]
+  },
+  "op2-m1_radio_troppo_alto": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.troppo_alto",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.4,
+   "volume": 1,
+   "frasi": [
+    {"en": "Too high, too early! The whole bay can see us!",
+     "it": "Troppo alto, troppo presto! Ci vede tutta la baia!",
+     "es": "¡Demasiado alto, demasiado pronto! ¡Nos ve toda la bahía!",
+     "fr": "Trop haut, trop tôt ! Toute la baie nous voit !",
+     "de": "Zu hoch, zu früh! Die ganze Bucht sieht uns!",
+     "ja": "高すぎる、早すぎる！湾じゅうから丸見えだ！",
+     "pt": "Alto demais, cedo demais! A baía inteira vê-nos!"}
+   ]
+  },
+  "op2-m1_radio_decollano": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.decollano",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": 0.35,
+   "volume": 1,
+   "frasi": [
+    {"en": "Dust on that airfield, on the right. They're taking off!",
+     "it": "Polvere su quel campo, a destra. Stanno decollando!",
+     "es": "Polvo en ese campo, a la derecha. ¡Están despegando!",
+     "fr": "De la poussière sur ce terrain, à droite. Ils décollent !",
+     "de": "Staub auf dem Flugplatz da rechts. Sie starten!",
+     "ja": "右の飛行場に土煙。離陸してきます！",
+     "pt": "Pó naquele campo, à direita. Estão a descolar!"}
+   ]
+  },
+  "op2-m1_radio_su": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.su",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.4,
+   "volume": 1,
+   "frasi": [
+    {"en": "Now climb! Four hundred meters!",
+     "it": "Adesso su! Quattrocento metri!",
+     "es": "¡Ahora arriba! ¡Cuatrocientos metros!",
+     "fr": "Maintenant, monte ! Quatre cents mètres !",
+     "de": "Jetzt hoch! Vierhundert Meter!",
+     "ja": "さあ上がれ！四百メートル！",
+     "pt": "Agora para cima! Quatrocentos metros!"}
+   ]
+  },
+  "op2-m1_radio_nuvolette": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.nuvolette",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "Little black clouds. They're shooting short.",
+     "it": "Nuvolette nere. Tirano corto.",
+     "es": "Nubecitas negras. Tiran corto.",
+     "fr": "Des petits nuages noirs. Ils tirent trop court.",
+     "de": "Schwarze Wölkchen. Sie schießen zu kurz.",
+     "ja": "小さな黒い煙。手前で破裂してる。",
+     "pt": "Nuvenzinhas negras. Estão a atirar curto."}
+   ]
+  },
+  "op2-m1_radio_tre_caccia": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.tre_caccia",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": 0.45,
+   "volume": 1,
+   "frasi": [
+    {"en": "Three fighters, on the right! They're coming!",
+     "it": "Tre caccia, a destra! Arrivano!",
+     "es": "¡Tres cazas, a la derecha! ¡Ya vienen!",
+     "fr": "Trois chasseurs, à droite ! Ils arrivent !",
+     "de": "Drei Jäger, rechts! Sie kommen!",
+     "ja": "右に戦闘機、三機！来ます！",
+     "pt": "Três caças, à direita! Aí vêm eles!"}
+   ]
+  },
+  "op2-m1_radio_dritto": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.dritto",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": -0.25,
+   "velocita": 0.85,
+   "frasi": [
+    {"en": "Steady... steady...",
+     "it": "Dritto... dritto...",
+     "es": "Recto... recto...",
+     "fr": "Tout droit... tout droit...",
+     "de": "Gerade... gerade...",
+     "ja": "そのまま……そのまま……",
+     "pt": "A direito... a direito..."}
+   ]
+  },
+  "op2-m1_radio_adesso": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.adesso",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.3,
+   "velocita": 0.8,
+   "volume": 1,
+   "frasi": [
+    {"en": "Now! One by one! Now!",
+     "it": "Adesso! Una alla volta! Adesso!",
+     "es": "¡Ahora! ¡Una a una! ¡Ahora!",
+     "fr": "Maintenant ! Une par une ! Maintenant !",
+     "de": "Jetzt! Eine nach der anderen! Jetzt!",
+     "ja": "今だ！一発ずつ！今だ！",
+     "pt": "Agora! Uma de cada vez! Agora!"}
+   ]
+  },
+  "op2-m1_radio_presa": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.presa",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.3,
+   "velocita": 0.85,
+   "volume": 1,
+   "frasi": [
+    {"en": "Got one!",
+     "it": "Presa la prima!",
+     "es": "¡Una menos!",
+     "fr": "Et d’une !",
+     "de": "Eins getroffen!",
+     "ja": "一つ命中！",
+     "pt": "Já está uma!"}
+   ]
+  },
+  "op2-m1_radio_due": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.due",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.3,
+   "velocita": 0.82,
+   "volume": 1,
+   "frasi": [
+    {"en": "Two!",
+     "it": "E due!",
+     "es": "¡Y dos!",
+     "fr": "Et de deux !",
+     "de": "Zwei!",
+     "ja": "二つ！",
+     "pt": "E duas!"}
+   ]
+  },
+  "op2-m1_radio_tre": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.tre",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.35,
+   "velocita": 0.82,
+   "volume": 1,
+   "frasi": [
+    {"en": "Three!",
+     "it": "E tre!",
+     "es": "¡Y tres!",
+     "fr": "Et de trois !",
+     "de": "Drei!",
+     "ja": "三つ！",
+     "pt": "E três!"}
+   ]
+  },
+  "op2-m1_radio_quattro_su_quattro": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quattro_su_quattro",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.15,
+   "frasi": [
+    {"en": "Four out of four. Best twenty cents we ever spent.",
+     "it": "Quattro su quattro. Venti centesimi spesi bene.",
+     "es": "Cuatro de cuatro. Los veinte centavos mejor gastados.",
+     "fr": "Quatre sur quatre. Vingt cents bien dépensés.",
+     "de": "Vier von vier. Gut angelegte zwanzig Cent.",
+     "ja": "四発中、四発命中。最高の二十セントだ。",
+     "pt": "Quatro em quatro. Vinte cêntimos bem gastos."}
+   ]
+  },
+  "op2-m1_radio_ancora_bombe": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.ancora_bombe",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "We still have bombs. Come around, one more pass.",
+     "it": "Abbiamo ancora bombe. Gira, un altro passaggio.",
+     "es": "Aún nos quedan bombas. Da la vuelta, otra pasada.",
+     "fr": "Il nous reste des bombes. Fais demi-tour, encore un passage.",
+     "de": "Wir haben noch Bomben. Dreh um, noch ein Anflug.",
+     "ja": "まだ爆弾がある。回ってくれ、もう一度だ。",
+     "pt": "Ainda temos bombas. Dá a volta, mais uma passagem."}
+   ]
+  },
+  "op2-m1_radio_mancata": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.mancata",
+   "chi": "puntatore",
+   "voci": {"en": "am_puck"},
+   "sforzo": -0.25,
+   "velocita": 0.95,
+   "frasi": [
+    {"en": "No more bombs. It's still standing.",
+     "it": "Bombe finite. È ancora in piedi.",
+     "es": "No quedan bombas. Sigue en pie.",
+     "fr": "Plus de bombes. Elle est toujours debout.",
+     "de": "Keine Bomben mehr. Sie steht noch.",
+     "ja": "爆弾はもうない。工場は、まだ立ってる。",
+     "pt": "Acabaram-se as bombas. Ainda está de pé."}
+   ]
+  },
+  "op2-m1_radio_quale_a": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quale_a",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.05,
+   "frasi": [
+    {"en": "The factory is the one with the smoke. It isn't hiding.",
+     "it": "La fabbrica è quella col fumo. Non si nasconde.",
+     "es": "La fábrica es la del humo. No se esconde.",
+     "fr": "L’usine, c’est celle qui fume. Elle ne se cache pas.",
+     "de": "Die Fabrik ist die mit dem Rauch. Sie versteckt sich nicht.",
+     "ja": "工場は煙の出てるやつだ。隠れてもいない。",
+     "pt": "A fábrica é a do fumo. Não se esconde."}
+   ]
+  },
+  "op2-m1_radio_quale_b": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quale_b",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": -0.15,
+   "frasi": [
+    {"en": "Nice bay. Are we here to look at it?",
+     "it": "Bella baia. Siamo qui per guardarla?",
+     "es": "Bonita bahía. ¿Hemos venido a mirarla?",
+     "fr": "Belle baie. On est là pour la regarder ?",
+     "de": "Hübsche Bucht. Sind wir zum Gucken hier?",
+     "ja": "いい湾ですね。眺めに来たんでしたっけ？",
+     "pt": "Bonita baía. Viemos cá para a ver?"}
+   ]
+  },
+  "op2-m1_radio_quale_c": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quale_c",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "Every minute here is a minute less of China.",
+     "it": "Ogni minuto qui è un minuto di Cina in meno.",
+     "es": "Cada minuto aquí es un minuto menos de China.",
+     "fr": "Chaque minute ici, c’est une minute de Chine en moins.",
+     "de": "Jede Minute hier ist eine Minute China weniger.",
+     "ja": "ここで一分使えば、中国が一分遠くなる。",
+     "pt": "Cada minuto aqui é um minuto a menos de China."}
+   ]
+  },
+  "op2-m1_radio_tardi": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.tardi",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.3,
+   "frasi": [
+    {"en": "We can't keep circling. No gas for that. West, now!",
+     "it": "Non possiamo girare in tondo. Non c'è benzina. A ovest, subito!",
+     "es": "No podemos seguir dando vueltas. No hay gasolina. ¡Al oeste, ya!",
+     "fr": "On ne peut pas tourner en rond. Pas assez d’essence. À l’ouest, vite !",
+     "de": "Wir können nicht weiter kreisen. Dafür fehlt der Sprit. Nach Westen, sofort!",
+     "ja": "ぐるぐる回ってる燃料はない。西へ、今すぐだ！",
+     "pt": "Não podemos andar às voltas. Não há gasolina. Para oeste, já!"}
+   ]
+  },
+  "op2-m1_radio_via": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.via",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.25,
+   "velocita": 0.8,
+   "volume": 1,
+   "frasi": [
+    {"en": "Down, low, and west!",
+     "it": "Giù, basso, e a ovest!",
+     "es": "¡Abajo, bajo y al oeste!",
+     "fr": "En bas, au ras du sol, et à l’ouest !",
+     "de": "Runter, tief bleiben und nach Westen!",
+     "ja": "降りろ、低く、西へ！",
+     "pt": "Para baixo, rasante, e para oeste!"}
+   ]
+  },
+  "op2-m1_radio_troppo_veloci": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.troppo_veloci",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": 0.3,
+   "frasi": [
+    {"en": "They came in too fast. They missed us!",
+     "it": "Sono arrivati troppo veloci. Ci hanno mancato!",
+     "es": "Venían demasiado rápido. ¡Han fallado!",
+     "fr": "Ils sont arrivés trop vite. Ils nous ont ratés !",
+     "de": "Sie kamen zu schnell rein. Sie haben uns verfehlt!",
+     "ja": "突っ込みすぎです。外れました！",
+     "pt": "Vinham depressa demais. Falharam-nos!"}
+   ]
+  },
+  "op2-m1_radio_da_dietro": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.da_dietro",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": -0.1,
+   "frasi": [
+    {"en": "Nobody's coming from behind. They saw my two tail guns.",
+     "it": "Da dietro non viene nessuno. Hanno visto le mie due mitragliatrici in coda.",
+     "es": "Por detrás no viene nadie. Han visto mis dos ametralladoras de cola.",
+     "fr": "Personne n’arrive par derrière. Ils ont vu mes deux mitrailleuses de queue.",
+     "de": "Von hinten kommt keiner. Sie haben meine zwei Heck-MGs gesehen.",
+     "ja": "後ろからは来ません。尾部の機銃二挺が見えたんでしょう。",
+     "pt": "Por trás não vem ninguém. Viram as minhas duas metralhadoras de cauda."}
+   ]
+  },
+  "op2-m1_radio_quali": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quali",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.05,
+   "frasi": [
+    {"en": "We have tail guns?",
+     "it": "Abbiamo due mitragliatrici in coda?",
+     "es": "¿Tenemos ametralladoras de cola?",
+     "fr": "On a des mitrailleuses de queue ?",
+     "de": "Wir haben Heck-MGs?",
+     "ja": "尾部に機銃なんてあったか？",
+     "pt": "Temos metralhadoras de cauda?"}
+   ]
+  },
+  "op2-m1_radio_scopa": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.scopa",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": -0.2,
+   "velocita": 0.95,
+   "frasi": [
+    {"en": "Two broomsticks. Painted black.",
+     "it": "Due manici di scopa. Dipinti di nero.",
+     "es": "Dos palos de escoba. Pintados de negro.",
+     "fr": "Deux manches à balai. Peints en noir.",
+     "de": "Zwei Besenstiele. Schwarz angemalt.",
+     "ja": "ほうきの柄が二本。黒く塗ってあります。",
+     "pt": "Dois cabos de vassoura. Pintados de preto."}
+   ]
+  },
+  "op2-m1_radio_colpiti": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.colpiti",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0.4,
+   "velocita": 0.84,
+   "volume": 1,
+   "frasi": [
+    {"en": "We're hit! Keep it low, keep it low!",
+     "it": "Ci hanno preso! Tienilo basso, tienilo basso!",
+     "es": "¡Nos han dado! ¡Mantenlo bajo, mantenlo bajo!",
+     "fr": "On est touchés ! Reste bas, reste bas !",
+     "de": "Wir sind getroffen! Tief bleiben, tief bleiben!",
+     "ja": "やられた！低く保て、低くだ！",
+     "pt": "Atingiram-nos! Mantém-no baixo, mantém-no baixo!"}
+   ]
+  },
+  "op2-m1_radio_fuji": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.fuji",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.1,
+   "velocita": 0.84,
+   "frasi": [
+    {"en": "Fuji's behind those clouds. Straight ahead.",
+     "it": "Dietro quelle nuvole c'è il Fuji. Sempre dritto.",
+     "es": "Detrás de esas nubes está el Fuji. Siempre recto.",
+     "fr": "Le Fuji est derrière ces nuages. Toujours tout droit.",
+     "de": "Hinter den Wolken da ist der Fuji. Immer geradeaus.",
+     "ja": "あの雲の向こうが富士山だ。まっすぐ行け。",
+     "pt": "Atrás daquelas nuvens está o Fuji. Sempre em frente."}
+   ]
+  },
+  "op2-m1_radio_poi": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.poi",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.25,
+   "frasi": [
+    {"en": "And after that?",
+     "it": "E dopo?",
+     "es": "¿Y después?",
+     "fr": "Et après ?",
+     "de": "Und danach?",
+     "ja": "その先は？",
+     "pt": "E depois?"}
+   ]
+  },
+  "op2-m1_radio_cina": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.cina",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.15,
+   "velocita": 0.85,
+   "frasi": [
+    {"en": "The sea. Then China.",
+     "it": "Il mare. Poi la Cina.",
+     "es": "El mar. Luego, China.",
+     "fr": "La mer. Puis la Chine.",
+     "de": "Das Meer. Dann China.",
+     "ja": "海だ。それから中国。",
+     "pt": "O mar. Depois a China."}
+   ]
+  },
+  "op2-m1_radio_benzina": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.benzina",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.25,
+   "frasi": [
+    {"en": "And the gas?",
+     "it": "E la benzina?",
+     "es": "¿Y la gasolina?",
+     "fr": "Et l’essence ?",
+     "de": "Und der Sprit?",
+     "ja": "燃料は？",
+     "pt": "E a gasolina?"}
+   ]
+  },
+  "op2-m1_radio_quasi_b": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.quasi_b",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.35,
+   "velocita": 0.9,
+   "frasi": [
+    {"en": "Almost.",
+     "it": "Quasi.",
+     "es": "Casi.",
+     "fr": "Presque.",
+     "de": "Fast.",
+     "ja": "ほぼ、足りる。",
+     "pt": "Quase."}
+   ]
+  },
+  "op2-m1_radio_torna": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.torna",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": 0,
+   "frasi": [
+    {"en": "Not that way. We can't afford the detour.",
+     "it": "Non di là. Non ci possiamo permettere deviazioni.",
+     "es": "Por ahí no. No podemos permitirnos desvíos.",
+     "fr": "Pas par là. On ne peut pas se payer de détour.",
+     "de": "Nicht da lang. Umwege können wir uns nicht leisten.",
+     "ja": "そっちじゃない。寄り道する余裕はないぞ。",
+     "pt": "Por aí não. Não nos podemos dar ao luxo de desvios."}
+   ]
+  },
+  "op2-m1_radio_addio": {
+   "tipo": "radio",
+   "testo": "op2-m1.radio.addio",
+   "chi": "mitragliere",
+   "voci": {"en": "am_adam"},
+   "sforzo": 0.55,
+   "volume": 1,
+   "frasi": [
+    {"en": "They got us! Hold on to something!",
+     "it": "Ci hanno preso! Tenetevi forte!",
+     "es": "¡Nos han dado! ¡Agarraos fuerte!",
+     "fr": "Ils nous ont eus ! Accrochez-vous !",
+     "de": "Sie haben uns erwischt! Festhalten!",
+     "ja": "やられた！何かにつかまれ！",
+     "pt": "Apanharam-nos! Segurem-se bem!"}
+   ]
+  },
+  "op2-m1_debriefing_vittoria": {
+   "tipo": "voce",
+   "testo": "op2-m1.debriefing.vittoria",
+   "chi": "secondo",
+   "voci": {"en": "am_onyx"},
+   "sforzo": -0.35,
+   "velocita": 0.95,
+   "frasi": [
+    {"en": "\"Almost\" was the right word. Over China it was dark, it was raining, and the needles were on zero.",
+     "it": "«Quasi» era la parola giusta. Sopra la Cina era buio, pioveva, e le lancette erano a zero.",
+     "es": "«Casi» era la palabra justa. Sobre China era de noche, llovía, y las agujas marcaban cero.",
+     "fr": "« Presque », c’était le mot juste. Au-dessus de la Chine, il faisait nuit, il pleuvait, et les aiguilles étaient à zéro.",
+     "de": "»Fast« war das richtige Wort. Über China war es dunkel, es regnete, und die Nadeln standen auf null.",
+     "ja": "「ほぼ」は正しかった。中国の上は真っ暗で、雨が降り、燃料計の針はゼロだった。",
+     "pt": "«Quase» era a palavra certa. Sobre a China era noite, chovia, e os ponteiros estavam a zero."},
+    {"en": "So we jumped. Some farmers found us before the wrong people did.",
+     "it": "Così siamo saltati. Ci hanno trovati dei contadini, prima delle persone sbagliate.",
+     "es": "Así que saltamos. Nos encontraron unos campesinos, antes que la gente equivocada.",
+     "fr": "Alors on a sauté. Des paysans nous ont trouvés, avant les mauvaises personnes.",
+     "de": "Also sind wir gesprungen. Bauern haben uns gefunden, bevor es die Falschen taten.",
+     "ja": "だから飛び降りた。まずい連中より先に、農民たちが見つけてくれた。",
+     "pt": "Por isso saltámos. Uns camponeses encontraram-nos, antes das pessoas erradas."},
+    {"en": "They shared their rice with us. They paid for it more than we did.",
+     "it": "Hanno diviso il riso con noi. L'hanno pagata più cara di noi.",
+     "es": "Compartieron su arroz con nosotros. Lo pagaron más caro que nosotros.",
+     "fr": "Ils ont partagé leur riz avec nous. Ils l’ont payé plus cher que nous.",
+     "de": "Sie teilten ihren Reis mit uns. Sie haben teurer dafür bezahlt als wir.",
+     "ja": "米を分けてくれた。その代償は、俺たちより、あの人たちのほうが大きかった。",
+     "pt": "Dividiram o arroz connosco. Pagaram-no mais caro do que nós."}
+   ]
+  },
+  "op2-m1_debriefing_sconfitta": {
+   "testo": "op2-m1.debriefing.sconfitta",
+   "chi": "pilota-usa",
+   "voci": {"en": "am_michael"},
+   "sforzo": -0.2,
+   "frasi": [
+    {"en": "The factory is still working.",
+     "it": "La fabbrica lavora ancora.",
+     "es": "La fábrica sigue trabajando.",
+     "fr": "L’usine tourne toujours.",
+     "de": "Die Fabrik arbeitet noch.",
+     "ja": "工場は、まだ動いている。",
+     "pt": "A fábrica continua a trabalhar."},
+    {"en": "Wait for the bow. Stay low. Drop when he tells you, one at a time.",
+     "it": "Aspetta la prua. Resta basso. Sgancia quando te lo dice lui, una per volta.",
+     "es": "Espera a la proa. Quédate bajo. Suelta cuando él te lo diga, una a una.",
+     "fr": "Attends la proue. Reste bas. Largue quand il te le dit, une par une.",
+     "de": "Warte auf den Bug. Bleib tief. Wirf ab, wenn er es dir sagt, eine nach der anderen.",
+     "ja": "艦首を待て。低くいろ。合図があったら落とせ、一発ずつだ。",
+     "pt": "Espera pela proa. Fica baixo. Larga quando ele te disser, uma de cada vez."}
    ]
   }
  }
