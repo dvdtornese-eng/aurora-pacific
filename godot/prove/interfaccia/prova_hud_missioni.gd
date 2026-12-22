@@ -454,6 +454,33 @@ func prova_scorta_si_segna_chi_attacca() -> void:
 	uguale(Array(o.segnati(b, d, false)), nostri, "chi non è un caccia resta in formazione")
 
 
+## chi ha finito i colpi e torna a casa non tira più via chi gioca: niente cerchio dell'anticipo oltre 450 m (op3-m2, 22/12)
+func prova_chi_se_ne_va_si_lascia_andare() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-m2"
+	b.prepara(Campagna.missione(&"op3-m2"), 1)
+	b.passo(ComandiVolo.new())
+	var g: GruppoMissione = b.gruppi[&"zero_coda"]
+	var zero: Aereo = g.membri[0]
+	var io: Aereo = b.giocatore
+	b.navi.clear()
+	b.aerei.assign([io, zero])
+	zero.vivo = true
+	zero.visto_come = &""
+	var banco: Banco = _banco("")
+	var s: Node = banco.hud.segni
+	var camera: Camera3D = banco.camera
+	for caso: Array in [[700.0, false, true], [700.0, true, false], [300.0, true, true]]:
+		zero.pos = io.pos + io.avanti() * float(caso[0])
+		g.via = caso[1]
+		s.obiettivi = PackedInt32Array()
+		var qui: Vector3 = s._in_scena(io, null)
+		camera.look_at_from_position(qui - io.avanti() * 15.0, qui + io.avanti() * 100.0)
+		s.aggiorna(b, camera, null, banco.hud.area, 1.0 / 60.0)
+		uguale(s.bersaglio == zero.id, caso[2], "a %.0f m, %s: %s" % [caso[0], "se ne va" if caso[1] else "combatte", "è il bersaglio" if caso[2] else "non lo è"])
+	banco.smonta()
+
+
 func _quadro(b: Banco) -> Array:
 	b.passi()
 	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]

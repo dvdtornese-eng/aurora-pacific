@@ -23,6 +23,7 @@ const PORTATA_SEGNI: float = 3000.0    ## oltre, solo bersaglio e obiettivo
 const INTERI: int = 4                  ## riquadri interi insieme
 const ASSALITORI: int = 2
 const DIST_ATTACCO: float = 1200.0
+const VIA_DA: float = 450.0            ## m: chi se ne va ed è più lontano di così si lascia andare
 const DA_VICINO: float = 400.0         ## m: più vicino di così sul bersaglio non si disegna niente
 const POCHI_SEGNETTI: int = 4          ## sullo schermo a tocco: nemici col segnetto, e metà amici
 const FRECCE_OBIETTIVO: int = 2
@@ -113,6 +114,15 @@ static func mi_attacca(a: Aereo, io: Aereo) -> bool:
 	return d < DIST_ATTACCO and (d < 1.0 or a.avanti().dot(v / d) > 0.5)
 
 
+## Un nemico che ha finito e torna a casa. Il 22/12 il cerchio dell'anticipo restava su uno Zero senza più colpi, veloce quanto chi gioca:
+## chi lo seguiva finiva fuori dalla zona e la missione era «abbandonata» (op3-m2)
+static func se_ne_va(p: Partita, a: Aereo) -> bool:
+	if not p is Battaglia or not a.pare_nemico(p.giocatore):
+		return false
+	var g: GruppoMissione = (p as Battaglia).gruppi.get((p as Battaglia).gruppo_di(a.id))
+	return g != null and g.via
+
+
 static func sfuma(d: float) -> float:
 	return clampf(remap(d, 600.0, PORTATA_SEGNI, 1.0, 0.4), 0.4, 1.0)
 
@@ -198,6 +208,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	preso = (partita as Battaglia).presa.chi if partita is Battaglia and io.vivo else -1
 	var assalitori: Array = []
 	var di_missione: Array = []
+	var lasciati: Dictionary[int, bool] = {}      # nemici che se ne vanno: un puntino sbiadito, né cerchio né freccia
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
 			if m == io or not m.vivo or not segnabile(m):
@@ -214,6 +225,9 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			if mio_obiettivo:
 				di_missione.append(voce)
 			if not m.pare_nemico(io) or not m is Aereo:
+				continue
+			if d > VIA_DA and not mio_obiettivo and m.id != preso and se_ne_va(partita, m as Aereo):
+				lasciati[m.id] = true
 				continue
 			if d < PORTATA_MIRA and d > 1.0:
 				var a: float = muso.angle_to(v / d)
@@ -280,7 +294,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + 9.0) if pochi else s2)
 				s.lato = 10.0
 				s.colore = AMBRA if mio_obiettivo else colore_nemico
-				s.alfa = 1.0 if mio_obiettivo else sfuma(d)
+				s.alfa = 1.0 if mio_obiettivo else (0.4 if lasciati.has(m.id) else sfuma(d))
 			elif m.visto_come == &"ignoto":                  # sopra e non addosso: è proprio lui che si deve guardare per capire chi è
 				ignoti.append(m.pos)
 				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + SOPRA_CHI_NON_SI_SA))
@@ -297,7 +311,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			s.nave = m is Nave
 			s.alta = 27.0 if m is Aereo and not pochi else 14.0
 			s.dist = d
-		elif nemico and not senza_frecce and not mio_obiettivo:
+		elif nemico and not senza_frecce and not mio_obiettivo and not lasciati.has(m.id):
 			fuori.append([d, m.id, _verso(occhio, p)])
 
 	# le frecce: i nemici fuori vista più vicini
