@@ -1,0 +1,220 @@
+extends Node
+## Solo per la prova nel browser (prova-web.mjs): finisce nella COPIA del progetto, mai nel gioco.
+## Nel browser scrive lo stato in `window.__stato` e prende gli ordini da `window.__ordini`.
+## Sul computer, con `-- --banco=<cartella>`, registra gli stessi suoni di prova per il confronto.
+
+## caso -> [bus, ampiezza del rumore, volume del lettore in dB]
+const CASI: Dictionary = {
+	"effetti": [&"Effetti", 0.2, 0.0], "tettuccio": [&"Effetti", 0.2, 0.0],
+	"voce": [&"Voci", 0.2, 0.0], "radio": [&"Voci", 0.2, 0.0],
+	"motori": [&"Motori", 0.2, 0.0], "abbassa": [&"Motori", 0.2, 0.0],
+	"volume": [&"Effetti", 0.2, 0.0], "limite": [&"Armi", 0.9, 10.0],
+}
+## un tono fisso per vedere se un intoppo del gioco buca il suono
+const TONO: Array = [&"Effetti", 0.3, 0.0]
+
+var _lettore: AudioStreamPlayer = null
+var _scala: float = 0.0        ## > 0: si disegna il 3D a questa misura, per fare presto
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--banco="):
+			_banco_computer.call_deferred(a.get_slice("=", 1))
+
+
+func _process(_delta: float) -> void:
+	if not OS.has_feature("web"):
+		return
+	if _scala > 0.0:
+		# la scena di volo rimette la sua misura quando nasce: si ripete a ogni fotogramma
+		get_viewport().scaling_3d_scale = _scala
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	while true:
+		var ordine: Variant = JavaScriptBridge.eval("window.__ordini && window.__ordini.length ? window.__ordini.shift() : ''", true)
+		if str(ordine) == "":
+			break
+		_esegui(JSON.parse_string(str(ordine)))
+	JavaScriptBridge.eval("window.__stato=" + JSON.stringify(_stato()), true)
+
+
+func _esegui(o: Dictionary) -> void:
+	match o["fa"]:
+		"impostazione":
+			var v: Variant = o["valore"]
+			Impostazioni.scrivi(o["voce"], v)
+		"pilota":
+			Archivio.cambia_pilota(o["nome"], o["nominativo"])
+		"tre_d":
+			# solo per andare più svelti: senza scheda grafica un fotogramma in 3D a piena misura dura secondi
+			get_viewport().disable_3d = not bool(o["si"])
+			_scala = float(o.get("scala", 0.0))
+		"salta":
+			var volo: ScenaVolo = (get_tree().current_scene as Principale).attuale as ScenaVolo
+			volo.regia.salta()
+		"vai":
+			(get_tree().current_scene as Principale).vai(StringName(o["scena"]))
+		"suona":
+			_suona(o["caso"], o["modo"])
+		"zitto":
+			_zitto()
+
+
+# ---------------------------------------------------------------- banco audio
+
+func _suona(caso: String, modo: String) -> void:
+	_zitto()
+	BusAudio.prepara()
+	var riga: Array = TONO if caso == "tono" else CASI[caso]
+	BusAudio.tettuccio(caso == "tettuccio")
+	BusAudio.radio(caso == "radio")
+	if caso == "abbassa":
+		BusAudio.abbassa(-10.0, -10.0)
+	if caso == "volume":
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Effetti"), linear_to_db(0.5))
+	_lettore = AudioStreamPlayer.new()
+	_lettore.stream = _onda(riga[1], caso == "tono")
+	_lettore.bus = riga[0]
+	_lettore.volume_db = riga[2]
+	_lettore.process_mode = Node.PROCESS_MODE_ALWAYS
+	# «gioco» = l'adattatore vero di audio/bus_audio.gd; «sample» = il predefinito di Godot nel browser
+	var prima: bool = BusAudio.web
+	if modo == "sample":
+		BusAudio.web = false
+	BusAudio.adatta(_lettore)
+	BusAudio.web = prima
+	add_child(_lettore)
+	_lettore.play()
+
+
+func _zitto() -> void:
+	if _lettore != null:
+		_lettore.queue_free()
+		_lettore = null
+		BusAudio.tettuccio(false)
+		BusAudio.radio(false)
+		BusAudio.abbassa(0.0, 0.0)
+		BusAudio.volumi()
+
+
+## un secondo in anello: rumore bianco (sempre lo stesso) o un tono a 440 Hz
+static func _onda(ampiezza: float, tono: bool) -> AudioStreamWAV:
+	var caso: RandomNumberGenerator = RandomNumberGenerator.new()
+	caso.seed = 1942
+	var dati: PackedByteArray = PackedByteArray()
+	dati.resize(44100 * 2)
+	for i: int in 44100:
+		var v: float = sin(TAU * 440.0 * i / 44100.0) if tono else caso.randf_range(-1.0, 1.0)
+		dati.encode_s16(i * 2, int(v * ampiezza * 32767.0))
+	var w: AudioStreamWAV = AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = 44100
+	w.data = dati
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_end = 44100
+	return w
+
+
+func _banco_computer(cartella: String) -> void:
+	Impostazioni.salva_su_disco = false
+	get_viewport().disable_3d = true
+	BusAudio.prepara()
+	var presa: AudioEffectCapture = AudioEffectCapture.new()
+	presa.buffer_length = 2.0
+	AudioServer.add_bus_effect(0, presa)
+	DirAccess.make_dir_recursive_absolute(cartella)
+	for caso: String in CASI:
+		_suona(caso, "gioco")
+		await get_tree().create_timer(0.3).timeout
+		presa.clear_buffer()
+		await get_tree().create_timer(0.7).timeout
+		var f: FileAccess = FileAccess.open(cartella.path_join(caso + ".f32"), FileAccess.WRITE)
+		for v: Vector2 in presa.get_buffer(presa.get_frames_available()):
+			f.store_float(v.x)
+		f.close()
+		_zitto()
+	FileAccess.open(cartella.path_join("frequenza"), FileAccess.WRITE).store_string(str(int(AudioServer.get_mix_rate())))
+	get_tree().quit()
+
+
+# ---------------------------------------------------------------- lo stato per il browser
+
+## centro e lati di un controllo in pixel CSS, o null se non si vede
+func _posto(c: Variant) -> Variant:
+	if c == null or not is_instance_valid(c) or not (c as Control).is_visible_in_tree():
+		return null
+	var k: Control = c
+	var r: Rect2 = k.get_viewport().get_screen_transform() * k.get_global_rect()
+	var d: float = maxf(1.0, DisplayServer.screen_get_scale())
+	return [r.get_center().x / d, r.get_center().y / d, r.size.x / d, r.size.y / d]
+
+
+## i caratteri a schermo che il font del loro controllo non ha
+func _caratteri_mancanti(n: Node, fuori: Dictionary) -> void:
+	if n is Control and not (n as Control).is_visible_in_tree():
+		return
+	if n is Label or n is Button:
+		var c: Control = n
+		var font: Font = c.get_theme_font(&"font")
+		for ch: String in str(c.get("text")):
+			if ch.unicode_at(0) > 32 and not font.has_char(ch.unicode_at(0)):
+				fuori[ch] = true
+	for f: Node in n.get_children():
+		_caratteri_mancanti(f, fuori)
+
+
+func _stato() -> Dictionary:
+	var p: Principale = get_tree().current_scene as Principale
+	var fin: Vector2i = get_window().size
+	var mancanti: Dictionary = {}
+	_caratteri_mancanti(get_tree().root, mancanti)
+	var s: Dictionary = {
+		"scena": String(p.scena) if p != null else "", "fotogrammi": Engine.get_frames_drawn(),
+		"fps": Engine.get_frames_per_second(), "giri": Engine.get_process_frames(), "finestra": [fin.x, fin.y],
+		"punto": TemaUI.punto(get_viewport()), "profilo": String(Impostazioni.profilo_grafico().nome),
+		"disegno": RenderingServer.get_current_rendering_method(),
+		"ios": OS.has_feature("web_ios"), "mobile": OS.has_feature("mobile"),
+		"tocco": DisplayServer.is_touchscreen_available(),
+		"margini": [KitMenu.margini().x, KitMenu.margini().y, KitMenu.margini().z, KitMenu.margini().w],
+		"mancanti": "".join(mancanti.keys()), "lingua": Traduzioni.lingua,
+		"frase_hud": Traduzioni.intera("PULL UP"),
+		"difficolta": Impostazioni.leggi("gioco/difficolta"),
+		"pilota": Archivio.pilota().get("nome", ""),
+		"file_salvati": Array(DirAccess.get_files_at("user://")), "avviso_salvataggio": Archivio.conto().avviso(),
+		"memoria_video": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+		"posti": {}, "pausa": get_tree().paused,
+	}
+	var posti: Dictionary = s["posti"]
+	var a: Node = p.attuale if p != null else null
+	if a is MenuPrincipale:
+		var m: MenuPrincipale = a
+		s["hangar_pronto"] = m.hangar.aereo != null or m.hangar.elenco.is_empty()
+		s["aereo"] = String(m.hangar.aereo.id) if m.hangar.aereo != null else ""
+		posti["vola"] = _posto(m.casa.tasto_vola)
+		posti["account"] = _posto(m.casa.tasti.get(&"account"))
+		if m.sopra is SchermataConto:
+			var c: SchermataConto = m.sopra
+			posti["utente"] = _posto(c._utente)
+			posti["password"] = _posto(c._password)
+			posti["entra"] = _posto(c._entra)
+			posti["chiudi"] = _posto(c._piede)
+			s["conto"] = {"utente": c._utente.text, "lettere_password": c._password.text.length(),
+					"errore": c._errore.text if c._errore.is_visible_in_tree() else ""}
+	elif a is ScenaVolo:
+		s["filmato"] = (a as ScenaVolo).regia.filmato != null
+		var nuvole: Node = (a as ScenaVolo).pezzi.get(&"nuvole")
+		s["nuvole"] = nuvole != null and nuvole.has_method(&"imposta_profilo")
+		var iv: InterfacciaVolo = (a as ScenaVolo).pezzi.get(&"interfaccia") as InterfacciaVolo
+		if iv != null:
+			posti["pausa"] = _posto(iv.hud.pulsanti[&"pausa"])
+			posti["leva"] = _posto(iv.hud.leva)
+			posti["fuoco"] = _posto(iv.hud.pulsanti[&"fuoco"])
+			if iv.pausa != null:
+				posti["riprendi"] = _posto(iv.pausa.bottoni.get(&"riprendi"))
+		var g: ComandiGiocatore = Sessione.sorgente as ComandiGiocatore
+		if Sessione.partita != null and g != null:
+			s["volo"] = {"passi": Sessione.partita.passo_n, "rollio": Sessione.comandi.rollio,
+					"beccheggio": Sessione.comandi.beccheggio, "manetta": Sessione.comandi.manetta,
+					"stick": g.stick_visibile, "dispositivo": String(g.dispositivo)}
+	return s
