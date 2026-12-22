@@ -27,9 +27,9 @@
  "colori": {
   "taglio": {
    "colore": [
-    0.1,
-    0.17,
-    0.22
+    0.091,
+    0.082,
+    0.044
    ],
    "ruvido": 0.6
   },
@@ -43,9 +43,9 @@
   },
   "sotto": {
    "colore": [
-    0.6,
-    0.62,
-    0.62
+    0.212,
+    0.231,
+    0.246
    ],
    "ruvido": 0.6
   }
@@ -1228,7 +1228,7 @@
     60,
     500
    ],
-   "colore": "#2F3D4B",
+   "colore": "#55513b",
    "ruvido": 0.6,
    "vernice": true
   },
@@ -1361,8 +1361,8 @@
     ]
    ],
    "colore": "#76835C",
-   "dentro": 0.014,
-   "triangoli": 2000
+   "dentro": 0.003,
+   "triangoli": 4500
   },
   {
    "gruppo": "fusoliera",
@@ -1423,7 +1423,7 @@
    ],
    "colore": "#3A3D38",
    "dentro": 0.02,
-   "triangoli": 1000
+   "triangoli": 500
   },
   {
    "gruppo": "ali",
@@ -1447,37 +1447,37 @@
   }
  ],
  "triangoli": {
-  "fusoliera": 9000,
-  "torrette": 1100,
-  "ali": 6200,
-  "alettoni": 700,
-  "flap": 800,
-  "coda": 1300,
-  "equilibratore": 800,
-  "derive": 1500,
-  "Timone": 900,
-  "timone": 900,
-  "gondole": 5200,
-  "cofani": 1700,
-  "flabelli": 700,
-  "motori": 1900,
-  "turbine": 600,
-  "eliche": 1250,
-  "ogive": 200,
-  "eliche_fuori": 1250,
-  "ogive_fuori": 200,
-  "carrello": 1300,
-  "ruotino": 1100,
-  "finestre_muso": 900,
-  "finestre": 500,
-  "telai": 2300,
-  "particolari": 900,
-  "armi_dorso": 400,
+  "fusoliera": 6000,
+  "torrette": 900,
+  "ali": 4200,
+  "alettoni": 450,
+  "flap": 500,
+  "coda": 900,
+  "equilibratore": 550,
+  "derive": 900,
+  "Timone": 600,
+  "timone": 600,
+  "gondole": 2850,
+  "cofani": 1400,
+  "flabelli": 400,
+  "motori": 1100,
+  "turbine": 400,
+  "eliche": 800,
+  "ogive": 140,
+  "eliche_fuori": 800,
+  "ogive_fuori": 140,
+  "carrello": 800,
+  "ruotino": 750,
+  "finestre_muso": 450,
+  "finestre": 350,
+  "telai": 1250,
+  "particolari": 600,
+  "armi_dorso": 300,
   "quadri": 384,
   "vasca": 60,
   "paratia": 150,
-  "cabina": 900,
-  "vetro": 2200,
+  "cabina": 600,
+  "vetro": 1300,
   "lontano": 2900
  },
  "lontano": [
@@ -1915,8 +1915,8 @@
   ]
  },
  "livrea": {
-  "nome": "Marina USA, pattugliatori del 1944",
-  "nota": "Schema a tre toni di febbraio 1943: blu mare sopra, blu intermedio sui fianchi e sulle derive, bianco sotto; stelle con le barre dal settembre 1943. Numero dell'aereo della VMD-254 non trovato: nessun numero",
+  "nome": "VB-101 della Marina, Guadalcanal, 14 febbraio 1943",
+  "nota": "I primi PB4Y-1 erano B-24D dell'esercito passati alla Marina senza ridipingerli: verde oliva sopra, grigio neutro sotto (Pacific Wrecks, 31948). Stelle senza barre, sopra l'ala sinistra e sotto la destra. Sui fianchi portavano «51-P-» e un numero: non c'e, perche in volo se ne vedono otto uguali",
   "classi": {
    "grigio": "#b4b8b9",
    "nero": "#101112"
@@ -1925,11 +1925,11 @@
   "macchie": 0.12,
   "zone": [
    {
-    "colore": "#2F3D4B"
+    "colore": "#55513b"
    },
    {
     "nota": "sotto le ali e la coda",
-    "colore": "#C9CECE",
+    "colore": "#7f8488",
     "x": [
      1.0,
      17
@@ -1950,7 +1950,7 @@
     "onda": 0.02
    },
    {
-    "colore": "#C9CECE",
+    "colore": "#7f8488",
     "x": [
      0.3,
      3.9
@@ -1970,8 +1970,8 @@
     "sfuma_su": 0.12
    },
    {
-    "nota": "fianchi della fusoliera",
-    "colore": "#5A7183",
+    "nota": "pancia",
+    "colore": "#7f8488",
     "x": [
      0,
      1.25
@@ -1982,38 +1982,21 @@
     ],
     "su": [
      -1.1,
-     0.55
+     -0.4
     ],
-    "sfuma_su": 0.22,
-    "onda": 0.05
+    "sfuma_su": 0.1,
+    "onda": 0.07
    },
    {
-    "colore": "#C9CECE",
-    "x": [
-     0,
-     1.25
-    ],
-    "z": [
-     -7.97,
-     13.03
-    ],
-    "su": [
-     -1.1,
-     -0.45
-    ],
-    "sfuma_su": 0.24,
-    "onda": 0.05
-   },
-   {
-    "nota": "il bianco sale in basso sui fianchi",
-    "colore": "#C9CECE",
+    "nota": "il grigio sale in basso sui fianchi",
+    "colore": "#7f8488",
     "x": [
      0,
      1.25
     ],
     "y": [
      -2.15,
-     -1.3
+     -1.45
     ],
     "z": [
      -6.77,
@@ -2023,11 +2006,11 @@
      -1.1,
      0.3
     ],
-    "sfuma": 0.22,
-    "onda": 0.06
+    "sfuma": 0.09,
+    "onda": 0.07
    },
    {
-    "colore": "#5A7183",
+    "colore": "#55513b",
     "x": [
      2.5180000000000002,
      4.238
@@ -2049,7 +2032,7 @@
     "onda": 0.03
    },
    {
-    "colore": "#C9CECE",
+    "colore": "#7f8488",
     "x": [
      2.5180000000000002,
      4.238
@@ -2071,7 +2054,7 @@
     "onda": 0.03
    },
    {
-    "colore": "#5A7183",
+    "colore": "#55513b",
     "x": [
      6.939,
      8.659
@@ -2093,7 +2076,7 @@
     "onda": 0.03
    },
    {
-    "colore": "#C9CECE",
+    "colore": "#7f8488",
     "x": [
      6.939,
      8.659
@@ -2116,7 +2099,7 @@
    },
    {
     "nota": "il labbro dell'ala davanti ai flap: da sopra faceva un filo chiaro",
-    "colore": "#2F3D4B",
+    "colore": "#55513b",
     "x": [
      1.1,
      9.8
@@ -2136,7 +2119,7 @@
    },
    {
     "nota": "derive",
-    "colore": "#5A7183",
+    "colore": "#55513b",
     "x": [
      3.65,
      4.05
@@ -2152,7 +2135,7 @@
    },
    {
     "nota": "non le punte dei piani di coda, che ci arrivano contro",
-    "colore": "#5A7183",
+    "colore": "#55513b",
     "x": [
      3.65,
      4.05
@@ -2427,31 +2410,31 @@
   ],
   "insegne": [
    {
-    "forma": "stella_barre",
+    "forma": "stella",
     "lato": "sopra",
     "centro": [
      -12.3,
      0.28
     ],
-    "misura": 2.8
+    "misura": 1.5
    },
    {
-    "forma": "stella_barre",
+    "forma": "stella",
     "lato": "sotto",
     "centro": [
      12.3,
      0.28
     ],
-    "misura": 2.8
+    "misura": 1.5
    },
    {
-    "forma": "stella_barre",
+    "forma": "stella",
     "lato": "fianchi",
     "centro": [
      8.48,
      0.05
     ],
-    "misura": 2.6,
+    "misura": 1.27,
     "solo": {
      "x": [
       0.2,
@@ -2461,8 +2444,8 @@
    }
   ],
   "tagli": {
-   "taglio": "#5A7183",
-   "sotto": "#C9CECE",
+   "taglio": "#55513b",
+   "sotto": "#7f8488",
    "vano": "#6d7f6a"
   }
  },
@@ -2490,15 +2473,15 @@
   "licenza": "cc0",
   "tettuccio": "trasparente",
   "due_derive": true,
-  "uso": "giocatore (op7-s1, fotografie di Truk) e bombardiere alleato da scortare (operazione 6)",
+  "uso": "bombardiere alleato da scortare (op6-m1); ha anche la cabina",
   "lontano_da": 425,
   "elica_raggio": 1.765,
   "elica_pale": 3,
   "punti": {
-  "coda": [[0.84, 2.54, 11.64]],
-  "muso": [[0.0, 1.79, -3.11]],
-  "ala": [[10.9, 2.14, 1.45]],
-  "dorso": [[0.84, 2.73, 0.79]],
+   "coda": [[0.84, 2.54, 11.64]],
+   "muso": [[0.0, 1.79, -3.11]],
+   "ala": [[10.9, 2.14, 1.45]],
+   "dorso": [[0.84, 2.73, 0.8]],
    "occhi": [
     [
      -0.43,
@@ -2583,12 +2566,12 @@
   "da_rifare": [
    "Manca l'equipaggio oltre al pilota.",
    "La cabina è quella del B-25 dello stesso autore, allargata: disposizione degli strumenti non quella vera.",
-   "Il vano bombe è chiuso: qui porta macchine fotografiche."
+   "Il vano bombe è chiuso.",
+   "La torretta nel muso è di aerei più tardi: nel febbraio 1943 il muso era di vetro, con le mitragliatrici a mano [DA VERIFICARE su una foto della VB-101]."
   ],
   "fonti": {
    "misure": "Apertura 110 piedi (33,53 m), lunghezza 67 piedi e 3 pollici (20,5 m): mcara.us e l'originale",
-   "torretta": "I due aerei della VMD-254 su Truk avevano la torretta nel muso: Naval History, febbraio 1999, «Photo Mission: Truk»",
-   "livrea": "Schema a tre toni della Marina dal 1 febbraio 1943: NHHC, cronologia dell'aviazione navale. Numeri della VMD-254 [DA VERIFICARE]"
+   "livrea": "Pacific Wrecks, PB4Y-1 31948 della VB-101 (perso il 5 marzo 1943): verde oliva sopra, grigio sotto, mai ridipinto dalla Marina; sui fianchi 51-P-11. Tinte prese dalle altre schede del gioco"
   }
  }
 }

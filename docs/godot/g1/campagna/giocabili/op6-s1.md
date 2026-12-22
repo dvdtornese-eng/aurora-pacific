@@ -24,6 +24,7 @@
 | due | 1 sbd | -40, +48, +6 da giocatore |  |  |  | segui giocatore |
 | scorta | 2 f4u | -250, -260, +60 da giocatore |  |  |  | scorta giocatore |
 | zero | 2 a6m | -6600, -4300 | 620 | 130 | 105 | attacca giocatore |
+| zero_due | 2 a6m | -6600, -4300 | 620 | 130 | 105 | attacca giocatore |
 | avenger | 6 tbf | 4400, 7900 | 560 | 317 | 78 | bombarda pista_a, pista_b |
 
 Finché manca il modello giusto: .
@@ -68,12 +69,14 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:35 |  | capo: «Talpa. Sei intero?» |
 | 2:35 | punto di ripresa |  |
 | 2:35 | entra avenger |  |
-| 2:39 |  | talpa: «Ce lo sparano addosso apposta. Così le bombe ce le tirate voi.» |
-| 2:45 |  | capo: «E adesso come ti distinguo?» |
-| 2:49 |  | talpa: «Conto fino a tre e sparo il mio. Il cannone è l'ultimo fumo che nasce.» |
-| 2:57 |  | talpa: «Uno. Due. Tre.» |
+| 2:36 | entra zero_due |  |
+| 2:38 |  | mitragliere: «Altri due Zero in coda! Tu pensa al cannone, a loro ci penso io!» |
+| 2:45 |  | talpa: «Ce lo sparano addosso apposta. Così le bombe ce le tirate voi.» |
+| 2:51 |  | capo: «E adesso come ti distinguo?» |
+| 2:54 |  | talpa: «Conto fino a tre e sparo il mio. Il cannone è l'ultimo fumo che nasce.» |
 | 2:57 | nuovo obiettivo: distingui |  |
 | 3:00 | bersaglio perso: fumo_3 |  |
+| 3:01 |  | talpa: «Uno. Due. Tre.» |
 | 3:05 |  | mitragliere: «Eccolo! L'ultimo nato! Quello vecchio lascialo stare!» |
 | 3:14 |  | avenger: «Qui Avenger, andiamo sulla pista. Quel cannone guarda noi?» |
 | 3:15 | il giocatore sgancia su cannone_3 |  |
