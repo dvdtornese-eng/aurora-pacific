@@ -1,0 +1,476 @@
+{
+ "id": "deposito_munizioni",
+ "categoria": "edificio",
+ "nome": "Deposito di munizioni di Roi",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1944-02-01",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op1-m3 (Roi): piazzole di sacchi di sabbia piene di casse, all'aperto. Rovina: saltato in aria.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z",
+  "ritaglio": {
+   "x": [
+    -0.3,
+    0.066
+   ],
+   "y": [
+    0.024,
+    0.2
+   ]
+  }
+ },
+ "triangoli": {
+  "vicino": 1700,
+  "lontano": 44,
+  "rovina_base": 4500,
+  "rovina": 10900
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 700,
+ "sporge": 0.06,
+ "raggio": 0.3,
+ "ombra_m": 1.5,
+ "livrea": {
+  "chiaro": 1.0,
+  "dettaglio": 0.7,
+  "zone": [
+   {
+    "colore": "#6E5539",
+    "x": [
+     -12,
+     12
+    ],
+    "y": [
+     -2.2,
+     2.2
+    ],
+    "forza": 0.6
+   }
+  ],
+  "colature": "#5A4630",
+  "sabbia": "#CFC4A8"
+ },
+ "rovina": {
+  "seme": 17,
+  "colpi": [
+   [
+    -6,
+    3,
+    15
+   ],
+   [
+    8,
+    -4,
+    15
+   ],
+   [
+    13,
+    8,
+    8
+   ]
+  ],
+  "tetto_da": 1.6,
+  "spessore": 0.22,
+  "celle": [
+   1.7,
+   1.7,
+   1.1
+  ],
+  "soglia": 0.12,
+  "muri": 0.75,
+  "travi": {
+   "asse": 1,
+   "passo": 60,
+   "mezza": 0.05,
+   "passo_corto": 60,
+   "mezza_corta": 0.05,
+   "alta": 0.1,
+   "tratto": 3
+  },
+  "rompe_trave": 0.95,
+  "rompe_arcareccio": 0.7,
+  "cede": 0.7,
+  "macerie": 0.6,
+  "macerie_sparse": 2.2,
+  "macerie_fuori": 1.2
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Sandbag Fortress Set» (16/11/2026) e «World War II Ammo Crate» (1/12/2026), fatti con Meshy sull'account di Davide; originali fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): sei piazzole e trenta pile di casse messe insieme, riduzione, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Quello vero di Roi non lo conosco: qui è un deposito all'aperto verosimile.",
+  "Le casse vengono da un originale con scritte americane del 1943, scolorite dalla tinta."
+ ],
+ "fonti": {
+  "misure": "[DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]",
+  "danni": "deposito di munizioni saltato in aria il 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
+ },
+ "scala": 24,
+ "unisci": [
+  {
+   "nome": "sacchi",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "ritaglio": {
+     "x": [
+      -0.3,
+      0.066
+     ],
+     "y": [
+      0.024,
+      0.2
+     ]
+    }
+   },
+   "scala": 24,
+   "vicino": 1700,
+   "lontano": 44,
+   "posti": [
+    [
+     12,
+     8,
+     0,
+     0
+    ],
+    [
+     0,
+     -8,
+     0,
+     180
+    ]
+   ]
+  },
+  {
+   "nome": "sacchi",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "ritaglio": {
+     "x": [
+      0.0,
+      0.262
+     ],
+     "y": [
+      -0.485,
+      -0.272
+     ]
+    }
+   },
+   "scala": 24,
+   "vicino": 1600,
+   "lontano": 44,
+   "posti": [
+    [
+     0,
+     8.2,
+     0,
+     0
+    ],
+    [
+     -12,
+     -8,
+     0,
+     180
+    ],
+    [
+     12,
+     -8,
+     0,
+     180
+    ]
+   ]
+  },
+  {
+   "nome": "casse",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z"
+   },
+   "scala": 1.0,
+   "vicino": 48,
+   "lontano": 16,
+   "alto": 12000,
+   "posti": [
+    [
+     -10.4,
+     -0.96,
+     0,
+     1.9,
+     0,
+     1.07
+    ],
+    [
+     -7.8,
+     -0.87,
+     0,
+     1.9,
+     0,
+     1.1
+    ],
+    [
+     -5.2,
+     -1.14,
+     0,
+     -0.3,
+     0,
+     1.11
+    ],
+    [
+     -2.6,
+     -0.96,
+     0,
+     3.2,
+     0,
+     0.92
+    ],
+    [
+     0.0,
+     -1.01,
+     0,
+     -2.0,
+     0,
+     1.02
+    ],
+    [
+     2.6,
+     -0.98,
+     0,
+     -3.9,
+     0,
+     0.95
+    ],
+    [
+     5.2,
+     -1.07,
+     0,
+     3.3,
+     0,
+     1.07
+    ],
+    [
+     7.8,
+     -1.1,
+     0,
+     2.4,
+     0,
+     0.93
+    ],
+    [
+     10.4,
+     -0.96,
+     0,
+     -3.0,
+     0,
+     0.9
+    ],
+    [
+     -10.4,
+     1.11,
+     0,
+     -2.3,
+     0,
+     0.95
+    ],
+    [
+     -7.8,
+     1.14,
+     0,
+     3.0,
+     0,
+     0.96
+    ],
+    [
+     -5.2,
+     1.14,
+     0,
+     0.3,
+     0,
+     1.05
+    ],
+    [
+     -2.6,
+     0.91,
+     0,
+     3.5,
+     0,
+     1.05
+    ],
+    [
+     0.0,
+     1.14,
+     0,
+     3.1,
+     0,
+     0.97
+    ],
+    [
+     2.6,
+     0.96,
+     0,
+     -2.7,
+     0,
+     0.93
+    ],
+    [
+     5.2,
+     0.87,
+     0,
+     -1.6,
+     0,
+     1.03
+    ],
+    [
+     7.8,
+     0.85,
+     0,
+     1.4,
+     0,
+     0.97
+    ],
+    [
+     10.4,
+     0.94,
+     0,
+     2.5,
+     0,
+     1.01
+    ],
+    [
+     -13.6,
+     8,
+     0,
+     -1.5,
+     0,
+     1.01
+    ],
+    [
+     -11.1,
+     8,
+     0,
+     91.6,
+     0,
+     0.91
+    ],
+    [
+     -1.6,
+     8.2,
+     0,
+     3.8,
+     0,
+     0.91
+    ],
+    [
+     0.9,
+     8.2,
+     0,
+     92.0,
+     0,
+     1.09
+    ],
+    [
+     10.4,
+     8,
+     0,
+     -3.9,
+     0,
+     1.07
+    ],
+    [
+     12.9,
+     8,
+     0,
+     88.9,
+     0,
+     1.03
+    ],
+    [
+     -13.6,
+     -8,
+     0,
+     -3.9,
+     0,
+     0.91
+    ],
+    [
+     -11.1,
+     -8,
+     0,
+     87.4,
+     0,
+     1.11
+    ],
+    [
+     -1.6,
+     -8,
+     0,
+     -2.4,
+     0,
+     1.07
+    ],
+    [
+     0.9,
+     -8,
+     0,
+     93.4,
+     0,
+     1.11
+    ],
+    [
+     10.4,
+     -8,
+     0,
+     -1.2,
+     0,
+     0.98
+    ],
+    [
+     12.9,
+     -8,
+     0,
+     90.2,
+     0,
+     1.07
+    ]
+   ],
+   "involucri": [
+    [
+     -1,
+     0.97
+    ],
+    [
+     1.02,
+     3
+    ]
+   ]
+  }
+ ],
+ "posto": [
+  -12,
+  8,
+  0
+ ]
+}

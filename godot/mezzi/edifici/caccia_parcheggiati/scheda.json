@@ -1,0 +1,47 @@
+{
+ "id": "caccia_parcheggiati",
+ "categoria": "edificio",
+ "nome": "Fila di caccia P-36 parcheggiati",
+ "versione": 1,
+ "misure": [
+  49.22,
+  3.87,
+  9.08
+ ],
+ "scatola": [
+  [
+   -24.612,
+   -0.001,
+   -4.541
+  ],
+  [
+   24.612,
+   3.873,
+   4.541
+  ]
+ ],
+ "scena": "res://mezzi/edifici/caccia_parcheggiati/caccia_parcheggiati.tscn",
+ "dal": "1941-12-07",
+ "al": "1942-12-31",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 11792,
+  "lontano": 760,
+  "rovina": 11796
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di op1-m1 (Wheeler) e op1-s1 (Ewa): quattro caccia ala contro ala, a 12,6 m l'uno dall'altro. Rovina: bruciati e accasciati.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 500,
+ "punti": {},
+ "da_rifare": [
+  "A Wheeler il 7 dicembre 1941 c'erano soprattutto P-40, con una quarantina di P-36: quando ci sarà il P-40 una parte delle file va fatta con quello.",
+  "A Ewa (op1-s1) c'erano F4F e SBD dei Marines: qui ci stanno i P-36 finché manca l'F4F."
+ ],
+ "fonti": {
+  "misure": "P-36: 11,37 x 8,7 m [DA VERIFICARE]"
+ }
+}

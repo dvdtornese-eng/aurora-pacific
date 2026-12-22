@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Frontier Supply Depot» (20/10/2026) e il traliccio in cima a «la torre dell'aeroporto» (1/12/2026), fatti con Meshy sull'account di Davide; originali fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): il solo edificio con la tettoia, muri puliti, più due copie del traliccio ingrandito; riduzione, tinte, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, tavole, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

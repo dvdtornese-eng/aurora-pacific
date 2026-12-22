@@ -107,8 +107,9 @@ static func _nome_degli_aerei(di: Array[Aereo]) -> String:
 	var zero: bool = true
 	var caccia: bool = false
 	for a: Aereo in di:
-		zero = zero and a.tipo == &"a6m"
-		caccia = caccia or a.ruolo == &"caccia"
+		var bombe: bool = a.carico_rimasto > 0          # uno Zero con la bomba (op8-m2) è un bombardiere da fermare
+		zero = zero and a.tipo == &"a6m" and not bombe
+		caccia = caccia or (a.ruolo == &"caccia" and not bombe)
 	return "ZEROS" if zero else ("ENEMY" if caccia else "BOMBERS")
 
 

@@ -52,6 +52,7 @@ static func risorse(missione: Dictionary, p: Partita) -> PackedStringArray:
 	for nome: StringName in ScenaVolo.PEZZI_MONDO + ScenaVolo.PEZZI_ALTRI:
 		vie.append("res://%s/%s.tscn" % [nome, nome])
 	vie.append(SchermataPalco.PALCO)
+	vie.append("res://personaggi/paracadute/calotta.tscn")      # si apre a metà battaglia: non deve compilarsi lì
 	# schermate, pannelli e sale dell'interfaccia: tutte, così una nuova entra da sola
 	for via: String in file_del_gioco(".tscn", "res://interfaccia"):
 		if not ESCLUSE.has(via):

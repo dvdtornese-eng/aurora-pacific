@@ -123,7 +123,7 @@ func recita(battute: Array[StringName], chiave: String) -> void:
 	parlando = quale != &"" and not frasi.is_empty()
 	palco.imposta_profilo(Impostazioni.profilo_grafico())
 	if parlando:
-		palco.presenta(quale, Traduzioni.lingua)
+		palco.presenta(quale)
 	else:
 		var chi: Variant = missione.get("giocatore", {})
 		palco.metti(PILOTI.get(str((chi as Dictionary).get("parte", "usa")), &"pilota-usa"))

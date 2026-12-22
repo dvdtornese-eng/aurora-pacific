@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Emerald Warbird», il G4M fatto con Meshy sull'account di Davide, nella versione del gioco web (giocatore-g3m.glb e carrello-g3m.glb)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/aereo_a_terra.py e prepara_edificio.py): carrello fuori, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Texture dello stesso modello; sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}
