@@ -2,7 +2,7 @@
  "id": "f6f",
  "categoria": "aereo",
  "nome": "Grumman F6F-3 Hellcat",
- "versione": 1,
+ "versione": 2,
  "misure": [
   13.06,
   3.02,
@@ -133,14 +133,31 @@
    ]
   ]
  },
+ "da_rifare": [],
  "materiali": [
   "vernice",
   "vetro"
  ],
  "triangoli": {
   "vicino": 54224,
-  "lontano": 2598
+  "lontano": 2600
  },
  "texture_px": 4096,
- "elica_verso": 1
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "19",
+   "centro": [
+    -2.12,
+    0.17
+   ],
+   "misura": 0.36
+  }
+ ],
+ "livree": [
+  {
+   "id": "usmc-midway-1942",
+   "nome": "Marines, Midway 1942"
+  }
+ ]
 }

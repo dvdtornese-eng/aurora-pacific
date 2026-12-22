@@ -1,8 +1,8 @@
 // Dai dati (godot/dati/campagna/ e docs/godot/g1/campagna/dati/) scrive le schede leggibili (schede/opNN.md), una pagina per ogni
 // missione giocabile (giocabili/<id>.md) e le tabelle di GDD-CAMPAGNA.md e FORMATO-MISSIONI.md tra i segni <!-- tabella:NOME --> e <!-- fine:NOME -->. Non si correggono a mano: si corregge il dato e si rilancia.
 // Uso: node godot/strumenti/campagna/genera-schede.mjs
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { DOCUMENTI, elencoMissioni, leggi } from './missione.mjs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { DATI, DOCUMENTI, elencoMissioni, invisibili, leggi, mezziDi } from './missione.mjs';
 import { gioca, giocatoriDi } from './prova-a-secco.mjs';
 
 const qui = p => new URL(p, DOCUMENTI);
@@ -106,6 +106,21 @@ function pagina(id) {
 }
 mkdirSync(qui('giocabili/'), { recursive: true });
 for (const id of elencoMissioni()) writeFileSync(qui(`giocabili/${id}.md`), pagina(id));
+
+// i modelli che mancano alle missioni scritte, in ordine di quante ne sbloccano
+const scritte = elencoMissioni().map(id => leggi(`missioni/${id}.json`));
+const mancanti = leggi('dati/modelli-mancanti.json', DOCUMENTI);
+const elenco = l => l.map(m => `\`${m.id}\``).join(', ');
+const conMezzi = mancanti.modelli.map(x => ({ ...x, ferme: scritte.filter(m => invisibili(m).some(i => x.ids.includes(i))), vestite: scritte.filter(m => x.ids.some(i => mezziDi(m).has(i) && !invisibili(m).includes(i))),
+  pilotato: missioni.filter(m => x.ids.includes(m.aereo)).length }));
+for (const m of scritte) for (const id of [...invisibili(m), ...Object.keys(m.ripiego_modelli ?? {})]) if (!mancanti.modelli.some(x => x.ids.includes(id))) { console.error(`${m.id}: «${id}» manca in dati/modelli-mancanti.json`); process.exit(1); }
+const mappa = m => m.ambiente.mappa, haMappa = m => mappa(m) === 'mare' || existsSync(new URL(`../mappe/${mappa(m)}.json`, DATI));
+writeFileSync(qui('MODELLI-CHE-SERVONO.md'), ['# Modelli che servono alle missioni scritte', '',
+  '> Pagina generata da `godot/strumenti/campagna/genera-schede.mjs` leggendo le missioni e `dati/modelli-mancanti.json`: non correggerla a mano.', '',
+  `**Senza spendere niente.** ${mancanti.senza_spendere}`, '', '## In ordine di quante missioni sbloccano', '',
+  tabella(['Modello', 'Missioni che ferma', 'Missioni dove oggi c\'è una riserva', 'Si pilota in (su 80)', 'Originale', 'Nota'], conMezzi.sort((a, b) => b.ferme.length - a.ferme.length || b.vestite.length - a.vestite.length || b.pilotato - a.pilotato)
+    .map(x => [x.nome, elenco(x.ferme), elenco(x.vestite), x.pilotato || '', x.originale, x.nota])), '', '## Che cosa ferma ogni missione', '',
+  tabella(['Missione', 'Mezzi che non si vedrebbero', 'Mappa'], scritte.map(m => [`\`${m.id}\``, invisibili(m).join(', ') || 'nessuno', haMappa(m) ? mappa(m) : `**${mappa(m)}: manca**`])), ''].join('\n'));
 
 for (const [nomeFile, tabelle] of [['GDD-CAMPAGNA.md', TABELLE], ['FORMATO-MISSIONI.md', DEL_FORMATO]]) {
   const file = qui(nomeFile);

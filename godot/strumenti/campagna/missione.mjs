@@ -1,6 +1,6 @@
 // Le missioni giocabili lette da fuori dal gioco: percorsi, controllo del formato e valutatore di riferimento.
 // Il vocabolario (condizioni, azioni, compiti) sta in dati/campagna/formato.json; il motore vero è in nucleo/ e deve dare lo stesso esito.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 export const RADICE = new URL('../../../', import.meta.url);
 export const DATI = new URL('godot/dati/campagna/', RADICE);
@@ -17,6 +17,14 @@ const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
 const PARTI = ['usa', 'giappone'];
 const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
+
+// i modelli che si vedono davvero: hanno la scheda in godot/mezzi/. Quelli «in arrivo» sono finiti sul loro ramo e aspettano solo di essere uniti
+const IN_ARRIVO = { aereo: [], nave: ['akagi', 'fletcher', 'fubuki', 'hiryu', 'kaga', 'soryu'] };
+const CARTELLE = { aereo: new URL('godot/mezzi/aerei/', RADICE), nave: new URL('godot/mezzi/navi/', RADICE) };
+export const siVede = (id, genere) => IN_ARRIVO[genere].includes(id) || existsSync(new URL(`${id}/scheda.json`, CARTELLE[genere]));
+export const mezziDi = m => new Map([...[m.giocatore, ...m.gruppi].map(g => [g.tipo, 'aereo']), ...(m.navi ?? []).map(n => [n.tipo, 'nave'])]);
+/** i mezzi di una missione che non si vedrebbero: né il modello giusto né quello di riserva */
+export const invisibili = m => [...mezziDi(m)].filter(([id, genere]) => !siVede(id, genere) && !(m.ripiego_modelli?.[id] && siVede(m.ripiego_modelli[id], genere))).map(([id]) => id);
 
 const numero = v => typeof v === 'number' && Number.isFinite(v);
 const piano = (a, b) => Math.hypot(a[0] - b[0], a.at(-1) - b.at(-1));
@@ -95,6 +103,11 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!numero(n.rotta) || n.rotta < 0 || n.rotta >= 360 || !(n.nodi >= 0 && n.nodi <= 36)) no(dove, 'rotta o nodi');
     if (n.resiste !== undefined && !(n.resiste >= 1)) no(dove, '«resiste» è il numero di colpi che regge');
     voce('compiti', n.compito, dove, true);
+  }
+  const mezzi = mezziDi(m);
+  for (const [giusto, riserva] of Object.entries(m.ripiego_modelli ?? {})) {
+    if (!mezzi.has(giusto)) no('ripiego_modelli', `«${giusto}» non c'è nella missione`);
+    else if (!siVede(riserva, mezzi.get(giusto))) no('ripiego_modelli', `«${giusto}» usa «${riserva}», che non è un modello di ${mezzi.get(giusto)} esistente`);
   }
   for (const [n, p] of Object.entries(m.punti)) dentro(p, `punto ${n}`, 6000);
   for (const b of m.bersagli) dentro(b.pos, b.id);

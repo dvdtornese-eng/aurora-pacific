@@ -40,6 +40,8 @@ const GUASTI = { 'op1-m1': {
   'nessuno dice chi ha trovato l\'isola': m => { innesco(m, 'guardavo_indietro').se.di[1].innesco = 'trovata_tre'; },
   'bomba su un bersaglio che non c\'è': m => { gruppo(m, 'due').compito = { ...innesco(m, 'attacco').allora[3].compito, bersagli: ['torre'] }; },
   'camera dentro il mitragliere': (m, t, f) => { f.inquadrature[1].da = [1, 1, -2]; },
+  'riserva che non è un modello': m => { m.ripiego_modelli.a5m = 'jfight'; },
+  'una nave al posto di un aereo': m => { m.ripiego_modelli.a5m = 'yorktown'; },
 }, 'op1-m4': {
   'chi non torna salva la nave lo stesso': m => { m.obiettivi[0].fallisce.almeno = 9; },
   'la seconda formazione è già sopra la nave': m => { gruppo(m, 'bettyb').pos = [1500, 3450, -1900]; },

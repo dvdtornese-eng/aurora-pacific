@@ -1,0 +1,197 @@
+class_name PilotaCopione
+extends PilotaFinto
+## Gioca nel motore vero il piano di un giocatore finto della prova a secco (strumenti/campagna/copioni/<id>.mjs, letto da piani.mjs):
+## gli stessi passi nello stesso ordine, ma con i comandi, le armi e le bombe di una partita vera.
+
+const ALTA: float = 2.75             ## tangente di 70 gradi: la picchiata
+
+var passi: Array = []
+var k: int = 0
+var da: float = 0.0                  ## quando è cominciato il passo
+var quota: float = 0.0               ## la quota che si tiene se il passo non ne dice una
+var _fatto: int = 0                  ## sganci o passate già fatte in questo passo
+var _pronto: int = 0                 ## passo da cui si può premere di nuovo lo sgancio
+var _via: bool = false               ## sta uscendo dalla passata
+
+
+func _init(piano: Array, ogni: float, b: Battaglia) -> void:
+	passi = piano
+	quota = b.giocatore.pos.y
+	bravura = 0.85 if ogni <= 10.0 else (0.7 if ogni <= 20.0 else (0.55 if ogni <= 35.0 else 0.35))
+
+
+func decidi(b: Battaglia) -> ComandiVolo:
+	comandi.azzera()
+	var io: Aereo = b.giocatore
+	if not io.vivo:
+		return comandi
+	while k < passi.size() - 1 and (passi[k] as Dictionary).has("finche") and b.storia.vera(passi[k]["finche"], b):
+		_avanti(b)
+	var x: Dictionary = passi[k]
+	comandi.carrello = x.get("carrello", false)
+	match x["fai"]:
+		"dritto":
+			var h: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+			_punta(b, Vector3(io.pos.x + h.x * 1500.0, x.get("quota", quota), io.pos.z + h.z * 1500.0), x)
+			if x.has("secondi") and b.secondi() - da >= float(x["secondi"]):
+				_avanti(b)
+		"vai":
+			var l: Vector3 = _luogo(b, x["a"])
+			var d: Vector3 = Vector3(l.x - io.pos.x, 0.0, l.z - io.pos.z).rotated(Vector3.UP, -deg_to_rad(float(x.get("storto", 0.0))))
+			_punta(b, Vector3(io.pos.x + d.x, x.get("quota", l.y), io.pos.z + d.z), x)
+			if d.length() < float(x.get("entro_m", 200.0)) and not x.has("finche"):
+				_avanti(b)
+		"caccia":
+			_caccia(b, x)
+		"sgancia":
+			_sgancia(b, x)
+		"picchia":
+			_picchia(b, x)
+		"mitraglia":
+			_mitraglia(b, x)
+		_:                           # fermo e ciò che ancora non sa fare: gira in tondo, in quota
+			var v: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 1500.0
+			_punta(b, Vector3(io.pos.x + v.x - v.z * 0.4, quota, io.pos.z + v.z + v.x * 0.4), {})
+	return comandi
+
+
+func _avanti(b: Battaglia) -> void:
+	k = mini(k + 1, passi.size() - 1)
+	da = b.secondi()
+	quota = b.giocatore.pos.y
+	_fatto = 0
+	_via = false
+
+
+## una nave, un gruppo, un punto della missione o tre numeri. Se non c'è più, si resta dove si è
+func _luogo(b: Battaglia, dove: Variant) -> Vector3:
+	if dove is Array:
+		return Vector3(dove[0], dove[1], dove[2])
+	var l: Vector3 = b.luogo(StringName(dove))
+	return l if is_finite(l.x) else b.giocatore.pos + b.giocatore.vel * 10.0
+
+
+## stick verso quel punto, motore e freno verso la velocità del passo
+func _punta(b: Battaglia, meta: Vector3, x: Dictionary, basso: float = 60.0) -> Vector2:
+	var io: Aereo = b.giocatore
+	var suolo: float = maxf(b.mondo.quota_suolo(io.pos.x, io.pos.z), 0.0)
+	if io.pos.y - suolo < basso + maxf(0.0, -io.vel.y) * 2.5 and meta.y < io.pos.y + 20.0 and basso > 0.0:
+		meta.y = maxf(meta.y, io.pos.y + (40.0 if io.pos.y - suolo < basso else 0.0))
+	var d: Vector3 = meta - io.pos
+	# la quota si cambia a gradi: mai più di 35 di pendenza, se non si picchia
+	if basso > 0.0:
+		d.y = clampf(d.y, -0.7 * Vector2(d.x, d.z).length() - 1.0, 0.7 * Vector2(d.x, d.z).length() + 1.0)
+		if absf(d.y) < 400.0 and Vector2(d.x, d.z).length() < 900.0:
+			var p: Vector3 = Vector3(d.x, 0.0, d.z).normalized() * 900.0
+			d = Vector3(p.x, d.y, p.z)
+	var l: Vector3 = (io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto).inverse() * d.normalized()
+	var di_lato: float = Numeri.arcotan2(l.x, -l.z)
+	comandi.rollio = clampf(di_lato * 3.2, -1.0, 1.0)
+	comandi.beccheggio = clampf(l.y * 3.2, -1.0, 1.0) if absf(di_lato) < 2.2 else 0.4
+	if x.has("velocita"):
+		comandi.emergenza = io.vel.length() < float(x["velocita"]) - 6.0
+		comandi.freno = io.vel.length() > float(x["velocita"]) + 14.0
+	return Vector2(di_lato, l.y)
+
+
+func _caccia(b: Battaglia, x: Dictionary) -> void:
+	var fra: Array[Aereo] = []
+	for g: String in x["gruppi"]:
+		if fra.is_empty() and b.attivi(StringName(g)) > 0:
+			fra = b.in_scena(StringName(g))
+	if fra.is_empty():
+		if x.get("poi_avanti", false):
+			_avanti(b)
+		var c: Vector3 = b.giocatore.pos + b.giocatore.vel * 10.0
+		_punta(b, Vector3(c.x, quota, c.z), {})
+		return
+	if preda == null or not preda.vivo or preda not in fra or b.passo_n % 90 == 0:
+		preda = _vicino(b, fra)
+	_insegue(b)
+
+
+## come PilotaFinto, ma dietro a chi dice il piano
+func _insegue(b: Battaglia) -> void:
+	var io: Aereo = b.giocatore
+	var dist: float = (preda.pos - io.pos).length()
+	var meta: Vector3 = preda.pos + (preda.vel - io.vel) * dist / 850.0 if dist < 900.0 else preda.pos + Vector3(0.0, 60.0, 0.0)
+	if b.passo_n % 25 == 0:
+		_tremo = Vector2(_caso.tra(-1.0, 1.0), _caso.tra(-1.0, 1.0)) * (0.004 + 0.05 * (1.0 - bravura))
+	var mira: Vector2 = _punta(b, meta, {}, 120.0 if preda.pos.y > 300.0 else 25.0)
+	comandi.rollio = clampf(comandi.rollio + _tremo.x * 3.2, -1.0, 1.0)
+	comandi.beccheggio = clampf(comandi.beccheggio + _tremo.y * 3.2, -1.0, 1.0)
+	comandi.emergenza = dist > 380.0
+	comandi.freno = dist < 130.0
+	comandi.fuoco = dist < 420.0 and absf(mira.x + _tremo.x) < 0.05 and absf(mira.y + _tremo.y) < 0.05
+
+
+## la bomba si lascia quando, andando dritti, cadrebbe sul bersaglio; il siluro alla distanza detta dal piano
+func _sgancia(b: Battaglia, x: Dictionary) -> void:
+	var io: Aereo = b.giocatore
+	var l: Vector3 = _luogo(b, x["su"])
+	var siluro: bool = x.get("cosa", "bomba") == "siluro"
+	var cade: float = Ordigno.tempo_di_caduta(io.pos.y - l.y, io.vel.y)
+	# troppo vicino per mirare: si allontana dritto, poi si volta
+	if Compiti.piano(io.pos, l) > 2200.0:
+		_via = false
+	elif Compiti.piano(io.pos, l) < 900.0 and (l - io.pos).dot(io.vel) < 0.0:
+		_via = true
+	if _via:
+		_punta(b, io.pos + Vector3(io.vel.x, 0.0, io.vel.z) * 15.0 + Vector3(0.0, float(x["quota"]) - io.pos.y, 0.0), x)
+		return
+	if not siluro:
+		l = b.anticipo(StringName(x["su"]), cade)
+	elif io.vel.length() > 1.0:
+		l = b.anticipo(StringName(x["su"]), Compiti.piano(io.pos, l) / 17.0)
+	var mira: Vector2 = _punta(b, Vector3(l.x, x["quota"], l.z), x, 25.0 if siluro else 60.0)
+	var d: float = Compiti.piano(io.pos, l)
+	var corto: float = 0.0 if int(x.get("a_segno", 1)) > 0 else 350.0       # chi nel piano sbaglia, sgancia troppo presto
+	var getto: float = Vector2(io.vel.x, io.vel.z).length() * cade + corto
+	var ora: bool = d < float(x["entro_m"]) if siluro else d < getto and d > getto - 30.0     # chi ci è già sopra passa e torna
+	if ora and absf(mira.x) < 0.12 and b.passo_n >= _pronto:          # un tocco alla volta
+		comandi.sgancio = true
+		_pronto = b.passo_n + 20
+		_fatto += 1
+		if _fatto >= int(x.get("quante", 1)):
+			_avanti(b)
+
+
+func _picchia(b: Battaglia, x: Dictionary) -> void:
+	var io: Aereo = b.giocatore
+	var l: Vector3 = _luogo(b, x["su"])
+	var sotto: float = x["sgancio_m"]
+	var d: float = Compiti.piano(io.pos, l)
+	if not _via and d > (io.pos.y - sotto) / ALTA + io.vel.length() * 1.5:
+		_punta(b, Vector3(l.x, x.get("quota", quota), l.z), x)
+		return
+	_via = true
+	var cade: float = Ordigno.tempo_di_caduta(io.pos.y - l.y, io.vel.y)
+	l = b.anticipo(StringName(x["su"]), maxf(io.pos.y - sotto, 0.0) / 100.0 + cade)
+	comandi.freni_picchiata = true
+	# in picchiata non ripida la bomba cade corta: si punta oltre di quanto scende
+	var giu: float = 4.905 * cade * cade if io.pos.y - sotto < 900.0 else 0.0
+	_punta(b, l + Vector3(0.0, giu, 0.0), {}, 0.0)
+	comandi.freno = true
+	if io.pos.y - l.y <= sotto:
+		comandi.sgancio = int(x.get("quante", 1)) > 0
+		_avanti(b)
+
+
+## arriva basso, tira finché è vicino, si allontana e torna
+func _mitraglia(b: Battaglia, x: Dictionary) -> void:
+	var io: Aereo = b.giocatore
+	var l: Vector3 = _luogo(b, x["su"])
+	var d: float = Compiti.piano(io.pos, l)
+	if _via:
+		var h: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+		_punta(b, Vector3(io.pos.x + h.x * 1500.0, float(x.get("quota", 120)) + 80.0, io.pos.z + h.z * 1500.0), x)
+		if d > 1600.0:
+			_via = false
+			if _fatto >= int(x["passate"]):
+				_avanti(b)
+		return
+	var mira: Vector2 = _punta(b, Vector3(l.x, l.y if d < 900.0 else float(x.get("quota", 120)), l.z), x, 40.0)
+	comandi.fuoco = d < 800.0 and absf(mira.x) < 0.06 and absf(mira.y) < 0.08
+	if d < 220.0:
+		_via = true
+		_fatto += 1

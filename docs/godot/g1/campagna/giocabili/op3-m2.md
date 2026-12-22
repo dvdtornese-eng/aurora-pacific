@@ -37,7 +37,7 @@
 | scorta_est | cacciatorpediniere | -14837, -18679 | 60 | 28 |
 | scorta_ovest | cacciatorpediniere | -18821, -15337 | 60 | 28 |
 
-Finché manca il modello giusto: `b26` usa `b25`, `hiryu` usa `portaereiGiap`, `akagi` usa `portaereiGiap`, `nagara` usa `trento`.
+Finché manca il modello giusto: `nagara` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

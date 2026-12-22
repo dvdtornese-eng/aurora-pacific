@@ -22,6 +22,7 @@
   "wn_imbardata": 2.0,
   "coppia": 0.08,
   "cd_freno": 0.1,
+  "picchiata_freni_ms": 123,
   "rollio_kmh_gradi": [[200, 55], [300, 68], [450, 42]]
  },
  "armamento": {
