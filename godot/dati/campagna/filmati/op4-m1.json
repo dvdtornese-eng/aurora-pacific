@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Tardo pomeriggio: sole a 285 gradi, alto una mano e mezza sull'orizzonte, luce calda da dietro la poppa, mare calmo. Numeri di ripresa da rifinire guardandola.",
+ "id": "op4-m1",
+ "comandi_fermi": true,
+ "vero": "La Enterprise a 27 nodi verso est col sole dietro, la corazzata North Carolina a sinistra, verso poppa; i Wildcat più bassi dei bombardieri; i bombardieri che arrivano dalla parte del sole.",
+ "inventato": "La sezione del giocatore e le parole.",
+ "inquadrature": [
+  { "dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-190, 22, 210], "a": [-165, 18, 150], "guarda": [0, 20, -30], "fov": [44, 40], "mano": 0.3,
+   "in_piedi": { "da": [-150, 30, 260], "a": [-130, 24, 200], "guarda": [0, 24, -20], "fov": [58, 54] },
+   "nota": "Dal giardinetto di sinistra, quasi a pelo d'acqua: è il lato da cui arriveranno. Il sole alle spalle accende la fiancata e la scia. Suono: turbine, mare che scorre, una sirena corta." },
+  { "dura": 2.8, "camera": "legata", "chi": "nave_2", "assetto": "rotta", "da": [70, 34, -170], "a": [58, 30, -140], "guarda": [0, 22, 10], "fov": [46, 42], "mano": 0.25,
+   "in_piedi": { "da": [55, 44, -230], "a": [46, 38, -190], "guarda": [0, 24, 10], "fov": [60, 56] },
+   "nota": "La corazzata dalla prua: torri, cannoni che si alzano verso il cielo vuoto. Ancora non sparano. Suono: ingranaggi, ordini all'altoparlante." },
+  { "dura": 3.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-8, 3.4, 17], "a": [-6.2, 2.6, 13.5], "guarda": [1, -0.6, -20], "fov": [46, 42], "vicino": 0.3, "mano": 0.15,
+   "in_piedi": { "da": [-5, 5, 23], "a": [-4, 4, 18], "guarda": [0.6, -1, -16], "fov": [60, 56] },
+   "nota": "Dietro al loro capo, col sole alle spalle: il carrello fisso, la bomba sotto, e laggiù, minuscola sul mare chiaro, una scia. Ci stanno già guardando. Suono: motori all'unisono, basso." },
+  { "dura": 2.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.4, 0.9, -6.4], "a": [-4.6, 0.9, -5.4], "guarda": [0, 0.7, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.35,
+   "in_piedi": { "da": [-4.0, 1.4, -9.4], "a": [-3.4, 1.3, -8.0], "guarda": [0, 0.6, 0], "fov": [58, 54] },
+   "nota": "Il giocatore di tre quarti, dal basso: strizza gli occhi contro il sole e guarda in su, poi ancora più in su. Suono: il motore a tutto gas, che fatica a salire." },
+  { "dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 1.6, 13], "guarda": [0, 3, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4, 2.4, 17], "guarda": [0, 3, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: più in alto, accanto al sole, una riga di puntini neri. La camera si ferma dove comincia il gioco. Suono: il vento che cresce." }
+ ]
+}
