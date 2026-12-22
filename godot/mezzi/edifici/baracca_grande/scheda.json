@@ -23,7 +23,7 @@
  "scena": "res://mezzi/edifici/baracca_grande/baracca_grande.tscn",
  "dal": "1941-08-01",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
   "vicino": 11600,
   "lontano": 779,

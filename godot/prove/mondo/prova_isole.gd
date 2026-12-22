@@ -437,3 +437,38 @@ func prova_piste_di_corallo_e_macchia_all_alba() -> void:
 	for via: String in ["res://isole/terreno.gdshader", "res://isole/pianta.gdshader"]:
 		verifica(FileAccess.get_file_as_string(via).contains("schiarita_fogliame(aria_sole_vero().y"), "%s schiarisce il fogliame all'alba" % via)
 	isole.queue_free()
+
+
+## con l'antialias dei telefoni i valori interpolati si leggono anche fuori dal triangolo: un'isola lontana si riempiva di
+## buchi e puntini chiari. Posto, quota e luce del terreno passano sempre da isole/centro.gdshaderinc
+func prova_le_isole_lontane_non_hanno_buchi() -> void:
+	for nome: String in ["terreno", "oahu"]:
+		var testo: String = FileAccess.get_file_as_string("res://isole/%s.gdshader" % nome)
+		var punti: String = testo.get_slice("void fragment()", 1)
+		verifica(testo.contains("v_cella = cella_di(") and punti.contains("punto_a_terra(mondo, CAMERA_POSITION_WORLD)"), "%s: il punto si riporta a terra" % nome)
+		uguale(punti.count("mondo.xz"), 1, "%s: nessun'altra lettura del posto interpolato" % nome)
+		uguale(punti.count("mondo.y"), 1, "%s: né della quota" % nome)
+		verifica(punti.contains("v_cielo_fermo.w > sommersa"), "%s: la riva lontana la taglia il mare, non lo scarto a punti interi" % nome)
+		verifica(not punti.contains(", ombra_nubi)"), "%s: l'ombra delle nuvole resta fra 0 e 1" % nome)
+
+
+## unendo due rami git può copiare due volte la stessa funzione senza segnare conflitti: lo shader non si compila più, e le
+## prove senza finestra non se ne accorgono (l'isola resta bianca nel gioco)
+func prova_nessuna_funzione_doppia_negli_shader() -> void:
+	var cerca := RegEx.create_from_string("(?m)^\\w+ \\w+\\([^)]*\\) *\\{")
+	var visti: int = 0
+	for cartella: String in ["cielo", "isole", "nuvole", "nuvole/volume", "oceano"]:
+		for f: String in DirAccess.get_files_at("res://%s/" % cartella):
+			if not f.get_extension() in ["gdshader", "gdshaderinc", "comp", "glsl"]:
+				continue
+			visti += 1
+			var firme: Dictionary = {}
+			for r: RegExMatch in cerca.search_all(FileAccess.get_file_as_string("res://%s/%s" % [cartella, f])):
+				verifica(not firme.has(r.get_string()), "%s/%s: «%s» scritta due volte" % [cartella, f, r.get_string()])
+				firme[r.get_string()] = true
+	verifica(visti >= 10, "shader guardati: %d" % visti)
+	# lo stesso vale per le inquadrature delle foto
+	var nomi: Dictionary = {}
+	for q: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://prove/mondo/inquadrature.json")):
+		verifica(not nomi.has(q["nome"]), "inquadratura «%s» scritta due volte" % q["nome"])
+		nomi[q["nome"]] = true

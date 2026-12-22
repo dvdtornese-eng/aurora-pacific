@@ -82,7 +82,10 @@ fra le inquadrature di prova (mediana della più leggera, 95° percentile della 
 2. Puntini verde chiaro nella macchia di Roi all'alba.
 3. La casuarina è una latifoglia adattata: serve un modello vero.
 4. I gruppi di piante fanno 1.383 nodi in op3-m1: vanno accorpati quelli lontani.
-5. Sul telefono il profilo dell'isola contro il mare chiaro è a scalini (antialias 2x, scala 0,75).
+5. Le foto «telefono» fatte nel cloud mostrano scalini che non dicono niente dell'iPhone: il disegno col processore non ha
+   l'antialias 2x e lo spegne senza avvisare. Il 4x funziona (`scatta.sh … --aa=msaa4`), ed è con quello che si sono visti e
+   tolti i buchi delle isole lontane (`isole/centro.gdshaderinc`). Resta una grana leggera su Sand vista radente da 5 km.
+   Sull'iPhone vero non è ancora stato guardato, e il costo di FXAA e 4x al posto del 2x non è misurato.
 
 ## 7. Provare
     godot/strumenti/prova.sh mondo                                             circa un minuto

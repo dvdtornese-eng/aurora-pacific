@@ -136,7 +136,7 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Iron Bulwark Cannon», creato con Meshy, file del Mac di Davide del 29/10/2026; originale di 2,27 milioni di triangoli, 91,3 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]. Stesso titolo ma pubblicato il 28/11/2026, dopo questo file: «Iron Bulwark Cannon» di navalwaronline (https://www.meshy.ai/posts/01a222e4-68dc-7275-8558-bed0f16fe6d3)",
+   "origine": "«Iron Bulwark Cannon», creato con Meshy, file del Mac di Davide del 29/10/2026; originale di 2,27 milioni di triangoli, 91,3 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
    "autore": "Autore non trovato; modello creato con Meshy",
    "licenza": "meshy",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, riduzione, tinte, copia da lontano. La rovina è lo stesso modello spezzato."
