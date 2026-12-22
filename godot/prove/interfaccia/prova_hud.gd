@@ -32,6 +32,7 @@ class Piena extends "res://prove/interfaccia/finta_volo.gd":
 		r.tipo = giocatore.tipo
 		r.squadra = giocatore.squadra
 		r.giocatore = true
+		r.modello = VoloFisico.new()   # col volo realistico ci sono anche manetta e flap
 		r.metti(giocatore.pos, Vector3(0, 0, -1), 120.0)
 		aerei[0] = r
 		giocatore = r

@@ -4,15 +4,19 @@ extends "res://prove/nucleo/base_battaglia.gd"
 ## sparare il nemico scappava, e si restava minuti a 700 m senza poterlo colpire.
 
 
-## un aereo davanti al giocatore che va dritto a quella velocità; quanto è lontano dopo `secondi`, e la velocità del giocatore
+## un aereo davanti al giocatore che va dritto a quella velocità; quanto è lontano dopo `secondi`, e la velocità del giocatore.
+## Senza un compito suo lo si tiene dritto a mano: se no il pilota si accorge di chi ha in coda e vira, e si misurerebbe quello.
 func _insegui(parte: String, davanti: float, velocita: float, secondi: float, comandi: ComandiVolo = ComandiVolo.new(), rotta: float = 0.0, compito: Dictionary = {}) -> Array:
 	var va: Dictionary = compito if not compito.is_empty() else {"tipo": "rotta", "punti": [[0, 3000, -30000]]}
 	var b: Battaglia = _apri(_missione([_gruppo("lepre", "b5n" if parte == "giappone" else "sbd", parte, 1, [0, 3000, -davanti], rotta, va, {"velocita": velocita, "ruolo": "bombardiere"})]))
+	var a: Aereo = b.primo_di(&"lepre")
+	var da: Vector3 = a.pos
 	for i: int in int(secondi * 60.0):
 		b.eventi.clear()
 		b.passo(comandi)
 		b.passo_n += 1
-	var a: Aereo = b.primo_di(&"lepre")
+		if compito.is_empty():
+			a.metti(da + Vector3(0, 0, -velocita * b.passo_n / 60.0), Vector3(0, 0, -1), velocita)
 	return [a.pos.distance_to(b.giocatore.pos), b.giocatore.vel.length(), a.vel.length()]
 
 
