@@ -143,7 +143,7 @@ func _in_acqua(nome: String) -> void:
 			var a: Vector2 = Vector2(g[(i + 1) % g.size()][0], g[(i + 1) % g.size()][1])
 			for k: int in int(da.distance_to(a) / 60.0) + 1:
 				var p: Vector2 = da.move_toward(a, k * 60.0)
-				for lato: float in [-150.0, 0.0, 150.0]:
+				for lato: float in ([-150.0, 0.0, 150.0] if r["nave"] != "carico_1" else [-480.0, -150.0, 0.0, 150.0, 480.0]):
 					var q: Vector2 = p + (a - da).normalized().orthogonal() * lato
 					if b.mondo.quota_suolo(q.x, q.y) > 0.0 and not secche.has(r["nave"]):
 						secche.append(r["nave"])
@@ -225,3 +225,30 @@ func prova_la_guerra_sulle_isole() -> void:
 	b.passo(c)
 	b.passo_n += 1
 	verifica(not preda.vivo and b.infinita.punti > prima, "chi gioca li colpisce, e valgono punti")
+
+
+## Davide, 22/12: niente momenti vuoti. Chi gioca seguendo i segni non resta mai più di sei secondi senza un nemico entro due chilometri e mezzo,
+## e la battaglia sta sotto le nuvole (base a 650 m), attorno alle isole
+func prova_mai_un_momento_vuoto() -> void:
+	for seme: int in [1, 2, 3]:
+		var b: Battaglia = _apri(seme, {"aereo": ["f6f", "f4u", "a6m"][seme - 1]})
+		var chi: PilotaFinto = PilotaFinto.new()
+		var da: float = 0.0
+		var peggio: float = 0.0
+		var alti: int = 0
+		var sguardi: int = 0
+		var lontano: float = 0.0
+		while b.secondi() < 180.0:
+			_passo(b, chi.decidi(b))
+			if b.passo_n % 15 != 0:
+				continue
+			for a: Aereo in b.aerei:
+				if a.vivo and a.squadra != b.giocatore.squadra and a.pos.distance_to(b.giocatore.pos) < 2500.0:
+					da = b.secondi()
+					break
+			peggio = maxf(peggio, b.secondi() - da)
+			sguardi += 1
+			alti += int(b.giocatore.pos.y > 700.0)
+			lontano = maxf(lontano, Compiti.piano(b.giocatore.pos, b.luogo(&"mischia")))
+		nota("seme %d: vuoto più lungo %.1f s, sopra le nuvole %d%%, al più a %.1f km dal centro" % [seme, peggio, alti * 100 / sguardi, lontano / 1000.0])
+		verifica(peggio <= 6.0, "seme %d: %.1f secondi senza nemici" % [seme, peggio])

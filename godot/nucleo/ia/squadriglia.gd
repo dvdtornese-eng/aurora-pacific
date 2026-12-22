@@ -15,6 +15,7 @@ const CODA: float = 1300.0        ## chi ha il capo in coda entro questa distanz
 const VICINO_BREAK: float = 900.0
 const ROLLIO_CAPO: float = 0.45   ## rad/s: con che rapidità il capo da solo cambia bancata
 const RESPIRO: float = 1.2        ## m/s²: quanto il capo lascia accelerare o frenare il gregario più fuori
+const SOTTO_CHI_GIOCA: float = 120.0   ## m
 const GUARDA: int = 30            ## ogni quanti passi si riguardano i bersagli
 
 var membri: Array[Aereo] = []                  ## in ordine di grado: l'indice è il posto in formazione
@@ -36,6 +37,7 @@ var ha_meta: bool = false
 var discesa: float = 0.12           ## quanto ripido scende al massimo il capo (seno dell'angolo)
 var base: Vector3 = Vector3.ZERO
 var vel_crociera: float = 90.0
+var quota_massima: float = INF   ## m sul mare sopra cui chi combatte non si arrampica (la battaglia infinita resta sotto le nuvole); insegue più su solo chi gioca
 var quota_minima: float = 30.0    ## m sul suolo sotto cui nessuno della squadriglia scende
 var mondo: MondoSim = null        ## chi crea la squadriglia lo dà se sotto c'è terra: senza, sotto è tutto mare
 var vel_min: float = 55.0
@@ -216,6 +218,22 @@ func anticollisione(tutti: Array[Aereo]) -> void:
 		if a.vivo and not a.giocatore:
 			Formazione.evita(a, tutti, apertura)
 			_suolo(a)
+			if quota_massima < INF:
+				_tetto(a, tutti)
+
+
+## duelli bassi: vicino a `quota_massima` il muso non sale più, sopra scende piano. Se chi gioca è andato più in alto il limite sta sotto di lui, così lo
+## si insegue e lo si riporta giù
+func _tetto(a: Aereo, tutti: Array[Aereo]) -> void:
+	var tetto: float = quota_massima
+	for o: Aereo in tutti:
+		if o.giocatore and o.vivo:
+			tetto = maxf(tetto, o.pos.y - SOTTO_CHI_GIOCA)
+			break
+	var sale: float = clampf((tetto - a.pos.y - a.vel.y * 2.5) / 250.0, -0.3, 1.0)
+	if a.intento.dir.y > sale:
+		a.intento.dir.y = sale
+		a.intento.dir = a.intento.dir.normalized()
 
 
 func _suolo(a: Aereo) -> void:

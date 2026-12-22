@@ -1038,13 +1038,13 @@
    "pt": "Detenha os torpedeiros"
   },
   "obiettivo.bombardieri": {
-   "en": "Defend our airfield",
-   "it": "Difendi la nostra pista",
-   "es": "Defiende nuestra pista",
-   "fr": "Défends notre piste",
-   "de": "Verteidige unseren Flugplatz",
-   "ja": "味方の飛行場を守る",
-   "pt": "Defenda nossa pista"
+   "en": "Defend our supply dumps",
+   "it": "Difendi i nostri depositi",
+   "es": "Defiende nuestros depósitos",
+   "fr": "Défends nos dépôts",
+   "de": "Verteidige unsere Depots",
+   "ja": "味方の補給所を守る",
+   "pt": "Defenda nossos depósitos"
   },
   "obiettivo.tuffatori": {
    "en": "Protect our cruiser",
@@ -1258,23 +1258,23 @@
   },
   "radio.bombardieri_1": {
    "voce": "gregario",
-   "en": "Bombers heading for our airfield!",
-   "it": "Bombardieri verso la nostra pista!",
-   "es": "¡Bombarderos hacia nuestra pista!",
-   "fr": "Des bombardiers vers notre piste !",
-   "de": "Bomber auf dem Weg zu unserem Platz!",
-   "ja": "爆撃機が味方の飛行場へ向かう！",
-   "pt": "Bombardeiros indo para a nossa pista!"
+   "en": "Bombers heading for our beach!",
+   "it": "Bombardieri verso la nostra spiaggia!",
+   "es": "¡Bombarderos hacia nuestra playa!",
+   "fr": "Des bombardiers vers notre plage !",
+   "de": "Bomber auf dem Weg zu unserem Strand!",
+   "ja": "爆撃機が味方の補給所へ向かう！",
+   "pt": "Bombardeiros indo para a nossa praia!"
   },
   "radio.bombardieri_2": {
    "voce": "gregario",
-   "en": "They're back for the airfield. Stop those bombers!",
-   "it": "Tornano sulla pista. Ferma quei bombardieri!",
-   "es": "Vuelven a por la pista. ¡Detén esos bombarderos!",
-   "fr": "Ils reviennent sur la piste. Arrête ces bombardiers !",
-   "de": "Sie wollen wieder den Platz. Halt die Bomber auf!",
-   "ja": "また飛行場を狙っている。爆撃機を止めろ！",
-   "pt": "Voltaram para a pista. Detenha esses bombardeiros!"
+   "en": "They're back for our dumps. Stop those bombers!",
+   "it": "Tornano sui depositi. Ferma quei bombardieri!",
+   "es": "Vuelven a por los depósitos. ¡Detén esos bombarderos!",
+   "fr": "Ils reviennent sur nos dépôts. Arrête ces bombardiers !",
+   "de": "Sie wollen wieder die Depots. Halt die Bomber auf!",
+   "ja": "また補給所を狙っている。爆撃機を止めろ！",
+   "pt": "Voltaram para os depósitos. Detenha esses bombardeiros!"
   },
   "radio.tuffatori_1": {
    "voce": "gregario",

@@ -85,12 +85,12 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
 		"regole": {"attaccanti_sul_giocatore_max": 2},
-		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, noi, loro), "navi": navi, "bersagli": edifici, "contraerea": cannoni, "agenti": _a_terra(q, noi, loro),
+		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, noi, loro, q["quota_caccia_m"]), "navi": navi, "bersagli": edifici, "contraerea": cannoni, "agenti": _a_terra(q, noi, loro),
 		"obiettivi": obiettivi,
 		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
 		"stelle": range(1, 4).map(func(n: int) -> Dictionary: return {"testo": "atollo.stella.%d" % n, "se": {"tipo": "tempo", "secondi": MAI}}),
 		"inneschi": [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [{"tipo": "contraerea", "stato": "fuoco"}, ScritturaModi.radio("atollo", "via", "gregario")])],
-		"infinita": {"piste": {"difesa": 12.0, "attacco": 26.0}, "strati": _strati(), "cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori"], "quanti": [2, 0.3, 4], "attorno": "giocatore", "m": 3700, "su": 250, "largo": 65, "subito": {"m": 1700, "su": 90, "largo": 18},
+		"infinita": {"quota_massima_m": q["quota_caccia_m"], "piste": {"difesa": 12.0, "attacco": 26.0}, "strati": _strati(), "cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori"], "quanti": [2, 0.3, 4], "attorno": "giocatore", "m": 2300, "su": 30, "largo": 100, "subito": {"m": 1700, "su": 40, "largo": 18},
 				"radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
 			"navi": rotte, "terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"]},
 	}
@@ -139,25 +139,27 @@ static func _flotte(q: Dictionary, noi: String, loro: String, caso: Caso, navi: 
 
 
 ## tutti i gruppi che la regia può mettere in volo: all'inizio aspettano, e quanti sono lo decide lei ogni volta
-static func _gruppi(s: Dictionary, noi: String, loro: String) -> Array:
+static func _gruppi(s: Dictionary, noi: String, loro: String, quota: float) -> Array:
 	var na: Dictionary = AEREI[noi]
 	var la: Dictionary = AEREI[loro]
 	var r: Array = [ScritturaModi.compagno(s, noi).merged(ScritturaModi.dopo({}, [0, 0], 105), true)]
 	r[0].erase("accanto")
 	for v: Array in [
-			["caccia_nostri", na["caccia"][0], noi, "caccia", "", {"tipo": "pattuglia", "centro": "mischia", "raggio_m": 2200, "ingaggia_m": 5000}],
-			["caccia_loro", la["caccia"][0], loro, "caccia", "", {"tipo": "pattuglia", "centro": "mischia", "raggio_m": 1500, "ingaggia_m": 5200}],
+			["caccia_nostri", na["caccia"][0], noi, "caccia", "", {"tipo": "pattuglia", "centro": "mischia", "raggio_m": 1500, "ingaggia_m": 3800}],
+			["caccia_loro", la["caccia"][0], loro, "caccia", "", {"tipo": "pattuglia", "centro": "mischia", "raggio_m": 1200, "ingaggia_m": 3800}],
 			["cacciatori", la["caccia"][0], loro, "caccia", "", {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}],
 			["altri_cacciatori", la["caccia"][-1], loro, "caccia", "", {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}],
 			["assi", la["assi"][0], loro, "caccia", "", {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}],
 			["siluranti", la["silura"], loro, "silurante", la["siluro"], {"tipo": "silura", "bersagli": [NOSTRA], "aerei_per_bersaglio": 6, "separa_a_m": 3200, "uscita": "casa_loro"}],
 			["scorta_siluranti", la["caccia"][0], loro, "caccia", "", {"tipo": "scorta", "gruppo": "siluranti", "scarto": [-200, 90, 220], "ingaggia_m": 2400}],
-			["bombardieri", la["bombarda"], loro, "bombardiere", la["bombe"], {"tipo": "bombarda", "bersagli": ["casa_hangar"], "aerei_per_bersaglio": 6, "separa_a_m": 0, "uscita": "casa_loro", "errore_m": 90}],
+			["bombardieri", la["bombarda"], loro, "bombardiere", la["bombe"], {"tipo": "bombarda", "bersagli": ["casa_munizioni"], "aerei_per_bersaglio": 6, "separa_a_m": 0, "uscita": "casa_loro", "errore_m": 90}],
 			["scorta_bombardieri", la["caccia"][0], loro, "caccia", "", {"tipo": "scorta", "gruppo": "bombardieri", "scarto": [-200, 90, 220], "ingaggia_m": 2600}],
 			["tuffatori", la["picchia"], loro, "picchiatore", la["bomba"], {"tipo": "picchiata", "bersagli": ["nostra_a"], "aerei_per_bersaglio": 6, "separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 45, "uscita": "casa_loro"}],
 			["nostri_picchia", na["picchia"], noi, "picchiatore", na["bomba"], {"tipo": "picchiata", "bersagli": ["ammiraglia"], "aerei_per_bersaglio": 6, "separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 34, "uscita": "casa_noi"}],
 			["nostri_siluri", na["silura"], noi, "silurante", na["siluro"], {"tipo": "silura", "bersagli": ["carico_1", "carico_2"], "aerei_per_bersaglio": 2, "separa_a_m": 3200, "uscita": "casa_noi"}]]:
 		var g: Dictionary = ScritturaModi.gruppo(v[0], v[1], v[2], 2, v[5], ScritturaModi.dopo({"ruolo": v[3], "esperienza": "asso" if v[0] == "assi" else "normale"}, [0, 0], 95 if v[3] == "caccia" else 86))
+		if v[3] == "caccia":
+			g["quota_massima_m"] = quota
 		if v[4] != "":
 			g["carico"] = v[4]
 			g["formazione"] = "siluranti_linea" if v[3] == "silurante" else ("chutai" if v[3] == "bombardiere" else "vic")
@@ -170,9 +172,9 @@ static func _gruppi(s: Dictionary, noi: String, loro: String) -> Array:
 ## chi c'è sempre: quando non ne resta nessuno, dopo la pausa ne arrivano di nuovi
 static func _strati() -> Array:
 	return [
-		{"gruppo": "gregario", "quanti": [1, 0, 1], "attorno": "giocatore", "m": 3200, "su": 60, "dalla": "casa_noi", "largo": 40, "pausa_s": [0, 0]},
-		{"gruppo": "caccia_nostri", "quanti": [2, 0.15, 3], "attorno": "mischia", "m": 3500, "su": 200, "dalla": "casa_noi", "largo": 40, "pausa_s": [10, 22]},
-		{"gruppo": "caccia_loro", "quanti": [3, 0.25, 5], "attorno": "mischia", "m": 3800, "su": 150, "dalla": "casa_loro", "largo": 45, "pausa_s": [6, 14]},
+		{"gruppo": "gregario", "quanti": [1, 0, 1], "attorno": "giocatore", "m": 2600, "su": 30, "dalla": "casa_noi", "largo": 40, "pausa_s": [0, 0]},
+		{"gruppo": "caccia_nostri", "quanti": [2, 0.15, 3], "attorno": "mischia", "m": 3300, "su": 50, "dalla": "casa_noi", "largo": 40, "pausa_s": [10, 22]},
+		{"gruppo": "caccia_loro", "quanti": [3, 0.25, 5], "attorno": "mischia", "m": 3400, "su": 30, "dalla": "casa_loro", "largo": 45, "pausa_s": [6, 14]},
 	]
 
 
@@ -183,30 +185,30 @@ static func _episodi(q: Dictionary) -> Array:
 	var casa: Array = q["base_noi"].map(func(x: Dictionary) -> String: return x["id"])
 	var r: Array = [
 		{"id": "siluranti", "pista": "difesa", "peso": 3, "punti": 1200, "posti": 3, "servono": [NOSTRA], "ripara": [NOSTRA], "segna": ["siluranti"],
-			"entrano": [_arriva("siluranti", [2, 0.45, 5], NOSTRA, 7000, 450), _arriva("scorta_siluranti", [1, 0.25, 3], NOSTRA, 7300, 900)],
+			"entrano": [_arriva("siluranti", [2, 0.45, 5], NOSTRA, 5000, 380), _arriva("scorta_siluranti", [1, 0.25, 3], NOSTRA, 5200, 520)],
 			"riesce": _respinti("siluranti", ScritturaModi.non(ScritturaModi.caduto(NOSTRA))), "fallisce": ScritturaModi.una([ScritturaModi.caduto(NOSTRA), ScritturaModi.passati("siluranti", 240.0)])},
-		{"id": "bombardieri", "pista": "difesa", "peso": 3, "punti": 1200, "posti": 4, "servono": ["casa_hangar"], "segna": ["bombardieri"],
-			"entrano": [_arriva("bombardieri", [3, 0.35, 6], "pista_noi", 7500, 500), _arriva("scorta_bombardieri", [1, 0.25, 3], "pista_noi", 7800, 850)],
-			"riesce": _respinti("bombardieri", {"tipo": "bersagli", "elenco": casa, "in_piedi": {"almeno": 3}}),
-			"fallisce": ScritturaModi.una([{"tipo": "bersagli", "elenco": casa, "in_piedi": {"al_massimo": 2}}, ScritturaModi.passati("bombardieri", 260.0)])},
+		{"id": "bombardieri", "pista": "difesa", "peso": 3, "punti": 1200, "posti": 4, "servono": ["casa_munizioni"], "segna": ["bombardieri"],
+			"entrano": [_arriva("bombardieri", [3, 0.35, 6], "spiaggia_noi", 5200, 120), _arriva("scorta_bombardieri", [1, 0.25, 3], "spiaggia_noi", 5400, 150)],
+			"riesce": _respinti("bombardieri", {"tipo": "bersagli", "elenco": casa, "in_piedi": {"almeno": 2}}),
+			"fallisce": ScritturaModi.una([{"tipo": "bersagli", "elenco": casa, "in_piedi": {"al_massimo": 1}}, ScritturaModi.passati("bombardieri", 260.0)])},
 		{"id": "tuffatori", "pista": "difesa", "peso": 2, "punti": 1200, "posti": 4, "dal_grado": 2, "servono": ["nostra_a"], "ripara": ["nostra_a"], "segna": ["tuffatori"],
-			"entrano": [_arriva("tuffatori", [3, 0.35, 5], "nostra_a", 7000, 2600)],
+			"entrano": [_arriva("tuffatori", [3, 0.35, 5], "nostra_a", 5500, 2600)],
 			"riesce": _respinti("tuffatori", ScritturaModi.non(ScritturaModi.caduto("nostra_a"))), "fallisce": ScritturaModi.una([ScritturaModi.caduto("nostra_a"), ScritturaModi.passati("tuffatori", 240.0)])},
 		{"id": "assi", "pista": "difesa", "peso": 2, "punti": 900, "posti": 2, "segna": ["assi"],
-			"entrano": [{"gruppo": "assi", "quanti": [1, 0.25, 3], "attorno": "giocatore", "m": 3600, "su": 500, "largo": 60, "dalla": "casa_loro", "esperti": true}],
+			"entrano": [{"gruppo": "assi", "quanti": [1, 0.25, 3], "attorno": "giocatore", "m": 3300, "su": 80, "largo": 70, "dalla": "casa_loro", "esperti": true}],
 			"riesce": ScritturaModi.tutte([ScritturaModi.passati("assi", 2.0), ScritturaModi.finiti(["assi"])]), "fallisce": ScritturaModi.passati("assi", 170.0)},
 		{"id": "squadra", "pista": "attacco", "peso": 4, "punti": 1500, "posti": 2, "servono": ["ammiraglia"], "segna": ["nostri_picchia", "ammiraglia"],
-			"entrano": [_arriva("nostri_picchia", [3, 0.2, 4], "ammiraglia", 7500, 2700, "casa_noi")],
+			"entrano": [_arriva("nostri_picchia", [3, 0.2, 4], "ammiraglia", 5500, 2700, "casa_noi")],
 			"riesce": ScritturaModi.caduto("ammiraglia"),
 			"fallisce": ScritturaModi.una([ScritturaModi.tutte([ScritturaModi.passati("squadra", 5.0), ScritturaModi.finiti(["nostri_picchia"]), {"tipo": "ordigni", "gruppo": ["nostri_picchia", "giocatore"], "al_massimo": 0}, ScritturaModi.passati("squadra", 150.0)]), ScritturaModi.passati("squadra", 260.0)])},
 		{"id": "convoglio", "pista": "attacco", "peso": 4, "punti": 1500, "posti": 2, "servono": ["carico_1", "carico_2"], "segna": ["carico_1", "carico_2"],
-			"entrano": [_arriva("nostri_siluri", [3, 0.2, 4], "carico_1", 7500, 500, "casa_noi")],
+			"entrano": [_arriva("nostri_siluri", [3, 0.2, 4], "carico_1", 5200, 420, "casa_noi")],
 			"riesce": {"tipo": "vivi", "gruppo": ["carico_1", "carico_2"], "al_massimo": 0}, "fallisce": ScritturaModi.passati("convoglio", 260.0)},
 	]
 	# tre o quattro bersagli per volta, sempre gli stessi insieme: si capisce subito che cosa manca. I nostri ne prendono qualcuno, il resto tocca a chi gioca
 	for v: Array in [["pista", eten.slice(0, 3)], ["hangar", eten.slice(3, 7)], ["porto", porto]]:
 		r.append({"id": v[0], "pista": "attacco", "peso": 2, "punti": 1200, "posti": 2, "servono": v[1], "segna": v[1],
-			"entrano": [_arriva("nostri_picchia", [2, 0.15, 3], v[1][0], 7500, 2700, "casa_noi").merged({"compito": {"tipo": "picchiata", "bersagli": v[1], "aerei_per_bersaglio": 1, "separa_a_m": 1500,
+			"entrano": [_arriva("nostri_picchia", [2, 0.15, 3], v[1][0], 5500, 2700, "casa_noi").merged({"compito": {"tipo": "picchiata", "bersagli": v[1], "aerei_per_bersaglio": 1, "separa_a_m": 1500,
 				"sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 40, "uscita": "casa_noi"}})],
 			"riesce": {"tipo": "bersagli", "elenco": v[1], "in_piedi": {"al_massimo": 0}}, "fallisce": ScritturaModi.passati(v[0], 240.0)})
 	for e: Dictionary in r:
