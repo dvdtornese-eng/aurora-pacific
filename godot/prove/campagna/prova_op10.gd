@@ -112,3 +112,37 @@ func _entra_due_volte(da: Array) -> Dictionary:
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return {"sveglie": -1, "detto": false}
+
+
+## op10-g2: gli ultimi minuti di copertura alla Yamato, in tempo reale. Chi non combatte arriva alle dieci con i ricognitori ancora sopra
+func prova_op10_g2_fino_alle_dieci() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-g2", 0.5, 1)
+	for id: StringName in [&"via_a", &"via_b", &"via_c", &"sopra", &"dieci", &"bastano", &"salto", &"compagnia", &"lampada"]:
+		verifica(b.storia.scattati.has(id), "op10-g2: si passa da «%s»" % id)
+	verifica(absf(b.storia.scattati.get(&"dieci", 0.0) - 270.0) < 0.5, "op10-g2: le dieci suonano a 270 secondi, comunque vada")
+	uguale(_gioca(&"op10-g2", 0.0, 1, "medio", true).esito, &"sconfitta", "op10-g2: il compagno da solo non ne ricaccia tre")
+
+
+## la radio dice «esce dove finisce la nuvola»: in quel punto una nuvola ci deve essere davvero. E chi tira dritto davanti all'Asashimo vince lo stesso
+func prova_op10_g2_le_nuvole_e_l_asashimo() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-g2").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-g2", 1) as PilotaMissione
+	chi._copione = chi._copione.slice(0, 7) + [{"fai": "vai", "dove": "casa", "quota": 400}]
+	chi.bravura = 0.5
+	var dentro: Dictionary = {}
+	var uscite: Dictionary[StringName, StringName] = {&"a": &"fuori_1", &"b": &"fuori_2", &"c": &"fuori_3"}
+	while not b.finita and b.secondi() < 500.0:
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		for g: StringName in uscite:
+			var suo: Aereo = b.primo_di(g)
+			if suo != null and suo.pos.y > 660.0 and suo.pos.y < 900.0 and not b.storia.scattati.has(uscite[g]) and b.passo_n % 6 == 0:
+				var conti: Array = dentro.get_or_add(g, [0, 0])
+				conti[0] += int(b.mondo.nuvola(suo.pos, b.secondi()) > 0.1)
+				conti[1] += 1
+	for g: StringName in uscite:
+		var conti: Array = dentro.get(g, [0, 1])
+		verifica(conti[0] > conti[1] * 0.6, "op10-g2: «%s» scende da dentro una nuvola (%d su %d)" % [g, conti[0], conti[1]])
+	uguale(b.esito, &"vittoria", "op10-g2: chi tira dritto verso casa ha finito il suo turno")
+	verifica(b.storia.scattati.has(&"oltre") and not b.storia.scattati.has(&"via_f"), "op10-g2: l'Asashimo resta indietro")
