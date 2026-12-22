@@ -1,0 +1,178 @@
+{
+ "id": "g3m",
+ "nome": "Mitsubishi G3M",
+ "nazione": "Giappone",
+ "volo": {
+  "nota": "maneggio e valori senza fonte: stime di gioco per analogia con b25 e g4m [DA VERIFICARE]; i dati di «storico» vincono",
+  "motori": 2,
+  "massa_combattimento_kg": 8000,
+  "superficie_alare_m2": 75.0,
+  "apertura_m": 25.0,
+  "potenza_emergenza_kw": 1604,
+  "potenza_militare_kw": 1500,
+  "vmax_livello_mare_ms": 98,
+  "vmax_quota_ms": 116.7,
+  "quota_vmax_m": 4000,
+  "salita_iniziale_ms": 6.0,
+  "stallo_pulito_ms": 33.0,
+  "cd0": 0.026,
+  "mach_critico": 0.6,
+  "v_duro_ms": 115,
+  "giratore_rollio": 0.16,
+  "wn_beccheggio": 1.7,
+  "wn_imbardata": 1.4,
+  "coppia": 0.02,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 18], [300, 24], [450, 14]]
+ },
+ "sagoma": {
+  "nota": "volumi del g4m portati alle misure del G3M [DA VERIFICARE col modello]",
+  "misure": {"apertura": 25.0, "lunghezza": 16.45, "altezza": 3.7},
+  "struttura": {
+   "robustezza": 1.2,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 6.0,
+   "piloti": 2,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-3.335, -0.35, -5.272], "p1": [-3.335, -0.35, -4.036], "r": 0.8},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [3.335, -0.35, -5.272], "p1": [3.335, -0.35, -4.036], "r": 0.8},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.9, -5.601], "p1": [0.0, 0.9, -4.613], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -7.566], "p1": [0.0, 0.0, -3.954], "r": 1.05},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -3.954], "p1": [0.0, 0.18, 7.072], "r": 0.651},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.802, 0.291, -2.256],
+    "meta": [2.747, 0.17, 1.441],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-9.524, 0.69, -2.324],
+    "meta": [2.976, 0.11, 0.838],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-9.584, 0.694, -1.222],
+    "meta": [2.321, 0.07, 0.264],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.802, 0.291, -2.256],
+    "meta": [2.747, 0.17, 1.441],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [9.524, 0.69, -2.324],
+    "meta": [2.976, 0.11, 0.838],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [9.584, 0.694, -1.222],
+    "meta": [2.321, 0.07, 0.264],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.908, 0.159, -2.438],
+    "meta": [0.804, 0.15, 0.824],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.908, 0.159, -2.438],
+    "meta": [0.804, 0.15, 0.824],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.323, 0.397, -2.438],
+    "meta": [1.607, 0.15, 0.741],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.323, 0.397, -2.438],
+    "meta": [1.607, 0.15, 0.741],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-2.26, 0.3, 6.194], "meta": [2.16, 0.08, 0.593]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-2.26, 0.3, 7.183], "meta": [2.16, 0.06, 0.395]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [2.26, 0.3, 6.194], "meta": [2.16, 0.08, 0.593]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [2.26, 0.3, 7.183], "meta": [2.16, 0.06, 0.395]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.8, 6.129], "meta": [0.07, 1.5, 0.692]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.8, 7.282], "meta": [0.06, 1.5, 0.461]}
+  ]
+ },
+ "storico": {
+  "variante": "G3M (Nell); il TAIC descrive il G3M3, le fonti di ripiego il G3M2",
+  "massa_combattimento_kg": {"v": 8000, "fonte": "KGB_G3M", "note": "TAIC (G3M3): 20400 lb (9253 kg)"},
+  "massa_vuoto_kg": {"v": 4965, "fonte": "KGB_G3M", "note": "TAIC (G3M3): 10950 lb"},
+  "superficie_alare_m2": {"v": 75.0, "fonte": "KGB_G3M", "note": "CONTRADDIZIONE: TAIC 862 ft2 (80,1 m2)"},
+  "apertura_m": {"v": 25.0, "fonte": "KGB_G3M"},
+  "lunghezza_m": {"v": 16.45, "fonte": "KGB_G3M"},
+  "potenza_decollo_kw": {"v": 1604, "fonte": "KGB_G3M", "note": "totale; TAIC (G3M3, Kinsei 53): 1280 hp ciascuno"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 116.7, "fonte": "KGB_G3M", "quota_m": 4180, "note": "TAIC (G3M3, calcolato): circa 270 mph a 19600 ft"},
+  "salita_iniziale_ms": {"v": 8.0, "fonte": "TAIC", "note": "G3M3, calcolato"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 9130, "fonte": "KGB_G3M", "note": "TAIC (G3M3): 34250 ft"},
+  "armi": [
+   {"arma": "cannone 20 mm dorsale", "quante": {"v": 1, "fonte": "TAIC"}, "colpi_totali": {"v": 60, "fonte": "TAIC"}},
+   {"arma": "mitragliatrice 7,7 mm (avanti)", "quante": {"v": 1, "fonte": "TAIC"}, "colpi_totali": {"v": 300, "fonte": "TAIC"}},
+   {
+    "arma": "mitragliatrice 7,7 mm (fianchi)",
+    "quante": {"v": 2, "fonte": "TAIC"},
+    "colpi_totali": {"v": 600, "fonte": "TAIC"},
+    "note": "300 per arma [DA VERIFICARE]"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": false, "fonte": "TAIC"},
+  "corazza": {"v": false, "fonte": "TAIC"}
+ }
+}

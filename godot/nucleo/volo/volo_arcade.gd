@@ -1,0 +1,616 @@
+class_name VoloArcade
+extends ModelloVolo
+## Il volo di oggi (src/sim/volo.js, solo il volo in aria), copiato bit per bit. Lo prova prove/prova_volo_arcade.gd.
+##
+## Un oggetto per aereo: lo stato vero sta qui, in float a 64 bit (Vector3 e Quaternion sono a 32 bit e non bastano
+## per restare identici). Alla fine di ogni passo lo stato viene copiato nell'Aereo, che grafica e IA leggono soltanto:
+## se si sposta l'aereo da fuori (ricomparsa, inizio) bisogna chiamare inizia() o inizia_in_rotta().
+##
+## L'ordine delle operazioni è quello del JavaScript: non «semplificare» le formule, cambierebbe l'ultimo bit.
+## Restano fuori: rullaggio, carrello, portaerei, cavi, scuola, temporale, nemici e colpi.
+
+const PASSO: float = 1.0 / 60.0
+
+const FUOCO: int = 1
+const TURBO: int = 2
+const FRENO: int = 4
+const MANOVRA: int = 32
+
+# MANOVRE di volo.js
+const RICARICA: int = 150
+const INVULNERABILE: int = 36
+const DURATA_TONNEAU: int = 66
+const DURATA_IMMELMANN: int = 140
+const DURATA_SCARTO: int = 48
+
+# REGOLE e REGOLE.diretto di volo.js
+const VEL_CROCIERA: float = 82.0
+const VEL_TURBO: float = 128.0
+const VEL_FRENO: float = 52.0
+const VEL_MIN: float = 24.0
+const VEL_MAX: float = 160.0
+const SPINTA: float = 0.25
+const AVVIO: float = 6.0
+const RILASCIO: float = 6.5
+const BANCATA: float = 9.0
+const BANCATA_RILASCIO: float = 6.0
+const ADERENZA: float = 14.0
+const GRAVITA: float = 0.55
+const ATTRITO: float = 2.2
+const AGILITA: float = 0.5
+const AGILE_MIN: float = 0.62
+const AGILE_MAX: float = 1.25
+const RATE_BECCHEGGIO: float = 1.3
+const VIRATA: float = 1.2
+const TETTO: float = 2600.0
+const ALT_RUOTE: float = 1.5     ## PISTA.altRuote: sotto questa quota sul suolo, a carrello su, è un urto
+
+# AREA e ARENA di mondo.js
+const AREA_CX: float = 0.0
+const AREA_CZ: float = -500.0
+const AREA_MURO: float = 9800.0
+const ARENA_CX: float = -2000.0
+const ARENA_CZ: float = -700.0
+const ARENA_RAGGIO: float = 2200.0
+const ARENA_RIENTRO: float = 550.0
+const ARENA_MURO: float = 900.0
+const ARENA_TETTO: float = 1800.0
+
+# CARBURANTE di volo.js: passi di crociera con il pieno = 10 minuti × 60 × 60
+const CARB_PASSI: float = 36000.0
+const CARB_TURBO: float = 1.8
+const CARB_FRENO: float = 0.7
+const CARB_RISERVA: float = 0.25
+const CARB_SECCO_VEL: float = 0.62
+const SENZA_MOTORE: float = 4.0    ## m/s di quota persi planando col motore fermo [scelta di gioco: oggi il motore non si guasta]
+
+## per aereo: fattori vel, beccheggio, virata (sim/aerei-dati.js, numeri di gioco); chi non c'è vola come il P-51D
+const AEREI: Dictionary = {
+	"p51": [1.0, 1.0, 1.0], "f4u": [1.0, 1.04, 1.06], "p38": [1.05, 0.95, 0.92], "p47": [1.03, 0.92, 0.9],
+	"jfight": [0.95, 1.08, 1.12], "a6m": [0.9, 1.15, 1.2], "sbd": [0.84, 0.92, 0.85], "tbf": [0.86, 0.8, 0.78],
+	"f4f": [0.88, 1.03, 1.05], "f6f": [1.0, 1.0, 1.0], "b25": [0.85, 0.72, 0.7], "c47": [0.80, 0.62, 0.62], "g4m": [0.84, 0.74, 0.7],
+	"p47d": [1.03, 0.92, 0.9], "a6m46": [0.9, 1.15, 1.2], "rustwing": [0.88, 1.05, 1.08],
+}
+
+## RILIEVI di rilievi.js: x, z, raggio del muro invisibile (nello stesso ordine)
+const RILIEVI: PackedFloat64Array = [
+	5200.0, 6300.0, 2250.0,
+	3300.0, -8200.0, 2650.0,
+	-11500.0, 1500.0, 3300.0,
+	-8000.0, 6500.0, 2700.0,
+	-2500.0, -11800.0, 3650.0,
+	-4200.0, 4800.0, 950.0,
+]
+
+# ---- stato (nomi di volo.js) ----
+var passo_n: int = 0
+var px: float = 0.0
+var py: float = 0.0
+var pz: float = 0.0
+# q = assetto da disegnare (con l'inclinazione in virata), qv = assetto del volo; ordine w, x, y, z
+var qw: float = 1.0
+var qx: float = 0.0
+var qy: float = 0.0
+var qz: float = 0.0
+var vw: float = 1.0
+var vx: float = 0.0
+var vy: float = 0.0
+var vz: float = 0.0
+var dx: float = 0.0
+var dy: float = 0.0
+var dz: float = -1.0
+var vel: float = VEL_CROCIERA
+var wr: float = 0.0
+var wp: float = 0.0
+var wy: float = 0.0
+var rol: float = 0.0
+var rol_auto: int = 0
+var tieni: int = 0
+var manovra: int = 0             ## 0 nessuna, 1 tonneau, 2 Immelmann, 3 scarto
+var manovra_da: int = 0
+var manovra_lato: int = 1
+var manovra_prossima: int = 1
+var manovra_pronta: int = 0
+var manovra_tasto: int = 0
+var manovre: int = 0
+var invulnerabile_fino: int = 0
+var rientro: float = 0.0         ## 0..1, quanto comanda il rientro nell'arena
+var avviso_confine: bool = false
+var carb: float = -1.0           ## 1 = pieno, −1 = senza conto
+var secco: bool = false
+
+# ---- condizioni del volo ----
+var arena: bool = false          ## true = dentro l'arena del Dogfight
+var muri: bool = true            ## i confini della mappa del gioco web (muro, rilievi, tetto). La Battaglia li toglie e mette i suoi
+var raggio_area: float = 0.0     ## m, senza muri: oltre, l'aereo resta sul bordo (0 = nessun limite)
+var centro_x: float = 0.0
+var centro_z: float = 0.0
+var tetto: float = TETTO         ## m, senza muri
+var vento_x: float = 0.0         ## dove soffia, m/s (passo() lo prende dal mondo)
+var vento_z: float = 0.0
+var manovra_chiesta: bool = false  ## il pulsante delle manovre (ComandiVolo non lo ha): vale la pressione
+
+# ---- eventi dell'ultimo passo ----
+var manovra_iniziata: bool = false ## per chi deve far perdere la mira ai nemici
+var urto: bool = false             ## ha toccato suolo o mare (solo con passo(); lo schianto lo decide chi chiama)
+
+# regole di questo aereo (regoleDi)
+var _croc: float = VEL_CROCIERA
+var _turbo: float = VEL_TURBO
+var _freno: float = VEL_FRENO
+var _vmax: float = VEL_MAX
+var _beccheggio: float = RATE_BECCHEGGIO
+var _virata: float = VIRATA
+
+var _ala_sx: float = 0.0         ## 0 = intatta, 1 = fuori uso (s.ala[0])
+var _ala_dx: float = 0.0
+var _pronto: bool = false
+var _spinta: float = 1.0         ## 1 = motore sano: allora ogni numero è quello del gioco web
+var _voluta: float = VEL_CROCIERA
+# risultato di _ruota e assi del volo, per non creare oggetti
+var _ox: float = 0.0
+var _oy: float = 0.0
+var _oz: float = 0.0
+
+
+## numeri di volo dell'aereo; peso = rallentamento del carico appeso (1 = nessuno)
+func imposta_aereo(tipo: StringName, peso: float = 1.0) -> void:
+	var f: Array = AEREI.get(String(tipo), AEREI["p51"])
+	var k: float = f[0]
+	var kb: float = f[1]
+	var kv: float = f[2]
+	_croc = VEL_CROCIERA * k
+	_turbo = VEL_TURBO * k
+	_freno = VEL_FRENO * k
+	_vmax = VEL_MAX * k
+	_beccheggio = RATE_BECCHEGGIO * kb
+	_virata = VIRATA * kv
+	if peso != 1.0:
+		_croc *= peso
+		_turbo *= peso
+		_freno *= peso
+		_vmax *= peso
+
+
+## ali danneggiate: 0 = intatta, 1 = fuori uso
+func imposta_ali(sinistra: float, destra: float) -> void:
+	_ala_sx = sinistra
+	_ala_dx = destra
+
+
+## parte come una partita di oggi: posizione e rotta (angolo attorno a y, 0 = verso −z), alla velocità di crociera.
+## Chiamare prima imposta_aereo().
+func inizia_in_rotta(x: float, y: float, z: float, rotta: float) -> void:
+	_metti(x, y, z, Numeri.coseno(rotta / 2.0), 0.0, Numeri.sen(rotta / 2.0), 0.0, _croc)
+
+
+## parte dallo stato di un Aereo (posizione, assetto, velocità)
+func inizia(a: Aereo, peso: float = 1.0) -> void:
+	imposta_aereo(a.tipo, peso)
+	var q: Quaternion = a.assetto
+	_metti(a.pos.x, a.pos.y, a.pos.z, q.w, q.x, q.y, q.z, a.tas)
+
+
+func _metti(x: float, y: float, z: float, w0: float, x0: float, y0: float, z0: float, v: float) -> void:
+	px = x
+	py = y
+	pz = z
+	var l: float = sqrt(w0 * w0 + x0 * x0 + y0 * y0 + z0 * z0)
+	# il quaternione di una rotta è già lungo 1: come in JavaScript non lo si ritocca
+	if absf(l - 1.0) > 1e-9:
+		w0 /= l
+		x0 /= l
+		y0 /= l
+		z0 /= l
+	qw = w0
+	qx = x0
+	qy = y0
+	qz = z0
+	vw = w0
+	vx = x0
+	vy = y0
+	vz = z0
+	vel = v
+	_ruota(qw, qx, qy, qz, 0.0, 0.0, -1.0)
+	dx = _ox
+	dy = _oy
+	dz = _oz
+	passo_n = 0
+	wr = 0.0
+	wp = 0.0
+	wy = 0.0
+	rol = 0.0
+	rol_auto = 0
+	tieni = 0
+	manovra = 0
+	manovra_da = 0
+	manovra_lato = 1
+	manovra_prossima = 1
+	manovra_pronta = 0
+	manovra_tasto = 0
+	manovre = 0
+	invulnerabile_fino = 0
+	rientro = 0.0
+	avviso_confine = false
+	secco = false
+	_pronto = true
+
+
+## traduce ComandiVolo nel comando di oggi. Imbardata, manetta e flap qui non esistono.
+func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
+	if not _pronto:
+		inizia(a)
+	var c: ComandiVolo = a.comandi
+	var m: Menomazioni = a.menomazioni
+	var sx: int = roundi(clampf(c.rollio * m.rollio * m.pilota, -1.0, 1.0) * 100.0)
+	var sy: int = roundi(clampf(c.beccheggio * m.beccheggio * m.pilota, -1.0, 1.0) * 100.0)
+	var tasti: int = 0
+	if c.fuoco:
+		tasti |= FUOCO
+	if c.emergenza:
+		tasti |= TURBO
+	if c.freno:
+		tasti |= FRENO
+	if manovra_chiesta:
+		tasti |= MANOVRA
+	_ala_sx = clampf(1.0 - m.portanza_sx, 0.0, 1.0)
+	_ala_dx = clampf(1.0 - m.portanza_dx, 0.0, 1.0)
+	vento_x = mondo.vento.x
+	vento_z = mondo.vento.z
+	var ax: float = dx * vel
+	var ay: float = dy * vel
+	var az: float = dz * vel
+	_spinta = clampf(m.spinta, 0.0, 1.0)
+	passo_grezzo(sx, sy, tasti, dt)
+	if _spinta <= 0.02:
+		py -= SENZA_MOTORE * dt    # col motore fermo si plana: la quota se ne va da sola
+	urto = py <= maxf(mondo.quota_suolo(px, pz), 0.0) + ALT_RUOTE
+	_copia(a, (dx * vel - ax) / dt, (dy * vel - ay) / dt, (dz * vel - az) / dt)
+
+
+## copia lo stato nell'Aereo (ax, ay, az = accelerazione rispetto all'aria, per il fattore di carico)
+func _copia(a: Aereo, ax: float, ay: float, az: float) -> void:
+	a.pos = Vector3(px, py, pz)
+	a.assetto = Quaternion(qx, qy, qz, qw)
+	a.assetto_volo = Quaternion(vx, vy, vz, vw)
+	a.vel = Vector3(dx * vel + vento_x, dy * vel, dz * vel + vento_z)
+	# qui il rollio positivo è «ala destra giù», in Aereo omega.z positivo è «ala destra su»
+	a.omega = Vector3(wp, wy, -wr)
+	a.tas = vel
+	_ruota(qw, qx, qy, qz, 0.0, 1.0, 0.0)
+	var sopra_y: float = _oy
+	a.carico = (ax * _ox + ay * _oy + az * _oz) / Numeri.G + sopra_y
+	_ruota(qw, qx, qy, qz, 1.0, 0.0, 0.0)
+	a.bancata = Numeri.arcotan2(-_oy, sopra_y)
+	a.alfa = 0.0
+	a.beta = 0.0
+	a.stallo = 0.0
+	a.giri = clampf(_voluta / _turbo, 0.0, 1.0)
+
+
+## un passo di 1/60 s con il comando di oggi: stick −100..100 (sy + = si tira) e tasti a bit. Non tocca nessun Aereo.
+func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> void:
+	passo_n += 1
+	manovra_iniziata = false
+	var sx: float = clampf(float(cmd_sx), -100.0, 100.0) / 100.0
+	var sy: float = clampf(float(cmd_sy), -100.0, 100.0) / 100.0
+	# assi del VOLO (qv): avanti, sopra, destra
+	_ruota(vw, vx, vy, vz, 0.0, 0.0, -1.0)
+	var fx: float = _ox
+	var fy: float = _oy
+	var fz: float = _oz
+	_ruota(vw, vx, vy, vz, 0.0, 1.0, 0.0)
+	var ux: float = _ox
+	var uy: float = _oy
+	var uz: float = _oz
+	_ruota(vw, vx, vy, vz, 1.0, 0.0, 0.0)
+	var rx: float = _ox
+	var ry: float = _oy
+	var rz: float = _oz
+
+	# inclinazione vera delle ali rispetto all'orizzonte (seno), misurata sull'ala destra
+	var orizz: float = sqrt(maxf(0.0001, 1.0 - fy * fy))
+	var b: float = clampf(-ry / orizz, -1.0, 1.0)
+	tieni = tieni + 1 if absf(sx) > 0.9 else 0
+
+	# pulsante delle manovre
+	var tasto: int = 1 if (tasti & MANOVRA) != 0 else 0
+	if tasto != 0 and manovra_tasto == 0 and manovra == 0 and passo_n >= manovra_pronta:
+		_inizia_manovra(sx)
+	manovra_tasto = tasto
+	if manovra != 0 and passo_n - manovra_da >= _durata(manovra):
+		manovra = 0
+		wr = 0.0
+
+	# comandi diretti
+	var danno_ala: float = _ala_sx if _ala_sx > _ala_dx else _ala_dx
+	var sbilancio: float = _ala_dx - _ala_sx
+	var agile: float = clampf(1.0 + AGILITA * (_croc - vel) / _croc, AGILE_MIN, AGILE_MAX) * (1.0 - 0.22 * danno_ala)
+	var beccheggio: float = sy * _beccheggio * agile
+	var sxv: float = _rientro_arena(sx, fx, fz, uy) if arena else sx
+	var rotta: float = -sxv * _virata * agile
+	var fermo: bool = absf(sx) < 0.15 and absf(sy) < 0.15
+	if rol_auto == 0 and fermo and manovra == 0 and uy < -0.4:
+		rol_auto = -1 if b > 0.0 else 1
+	if rol_auto != 0 and (not fermo or manovra != 0 or uy > 0.9):
+		rol_auto = 0
+	var rollio: float = 0.0
+	if rol_auto != 0:
+		rollio = float(rol_auto) * minf(3.0, 1.0 + 1.5 * (1.0 - uy))
+	elif manovra == 0:
+		var cedevole: float = clampf((0.55 - absf(sy)) / 0.35, 0.0, 1.0)
+		var alto: float = clampf((uy + 0.2) / 0.3, 0.0, 1.0)
+		var piano: float = clampf((orizz - 0.3) / 0.25, 0.0, 1.0)
+		rollio = clampf(-b * 3.0, -1.5, 1.5) * cedevole * alto * piano
+		rollio += sbilancio * 0.8
+
+	_avvisi_confini()
+
+	# le velocità angolari vere inseguono quelle chieste
+	wr = _segue(wr, rollio, dt)
+	wp = _segue(wp, beccheggio, dt)
+	wy = _segue(wy, rotta, dt)
+	if manovra != 0:
+		_passo_manovra()
+
+	# asse della rotta: a ali dritte la verticale del mondo, capovolti o in verticale il «sopra» dell'aereo
+	var wv: float = 0.0 if manovra != 0 else clampf((uy - 0.25) * 2.0, 0.0, 1.0)
+	var ax0: float = ux * (1.0 - wv)
+	var ay0: float = uy * (1.0 - wv) + wv
+	var az0: float = uz * (1.0 - wv)
+	var la: float = sqrt(ax0 * ax0 + ay0 * ay0 + az0 * az0)
+	if la == 0.0:
+		la = 1.0
+	ax0 /= la
+	ay0 /= la
+	az0 /= la
+	_gira_mondo(
+		fx * wr + rx * wp + ax0 * wy,
+		fy * wr + ry * wp + ay0 * wy,
+		fz * wr + rz * wp + az0 * wy, dt)
+	# l'inclinazione in virata è solo da vedere
+	rol += (sxv - rol) * minf(1.0, (BANCATA_RILASCIO if (sxv * rol >= 0.0 and absf(sxv) < absf(rol)) else BANCATA) * dt)
+	_componi()
+
+	# velocità
+	var voluta: float = _turbo if ((tasti & TURBO) != 0 or manovra == 2) else (_freno if (tasti & FRENO) != 0 else _croc)
+	voluta = _consuma(tasti, voluta)
+	if _spinta < 1.0:
+		voluta *= CARB_SECCO_VEL + (1.0 - CARB_SECCO_VEL) * _spinta
+	_voluta = voluta
+	_ruota(qw, qx, qy, qz, 0.0, 0.0, -1.0)
+	var tx: float = _ox
+	var ty: float = _oy
+	var tz: float = _oz
+	var sforzo: float = 0.0 if manovra != 0 else wp * wp + wy * wy
+	vel += ((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo) * dt
+	vel = clampf(vel, VEL_MIN, _vmax)
+	# la traiettoria segue il muso con un filo di ritardo
+	var ad: float = minf(1.0, ADERENZA * dt)
+	dx += (tx - dx) * ad
+	dy += (ty - dy) * ad
+	dz += (tz - dz) * ad
+	var ld: float = sqrt(dx * dx + dy * dy + dz * dz)
+	if ld == 0.0:
+		ld = 1.0
+	dx /= ld
+	dy /= ld
+	dz /= ld
+	# il vento porta l'aereo
+	px += (dx * vel + vento_x) * dt
+	py += dy * vel * dt
+	pz += (dz * vel + vento_z) * dt
+	_limiti()
+
+
+func _segue(att: float, voluta: float, dt: float) -> float:
+	var k: float = RILASCIO if (voluta * att >= 0.0 and absf(voluta) < absf(att)) else AVVIO
+	return att + (voluta - att) * minf(1.0, k * dt)
+
+
+func _durata(m: int) -> int:
+	if m == 1:
+		return DURATA_TONNEAU
+	return DURATA_IMMELMANN if m == 2 else DURATA_SCARTO
+
+
+func _inizia_manovra(sx: float) -> void:
+	manovra = manovra_prossima
+	manovra_prossima = manovra_prossima % 3 + 1
+	manovra_da = passo_n
+	manovra_lato = 1 if sx > 0.2 else (-1 if sx < -0.2 else (-1 if (manovre & 1) != 0 else 1))
+	manovre += 1
+	manovra_pronta = passo_n + RICARICA
+	invulnerabile_fino = maxi(invulnerabile_fino, passo_n + INVULNERABILE)
+	manovra_iniziata = true
+
+
+func _passo_manovra() -> void:
+	var k: int = passo_n - manovra_da
+	var lato: float = float(manovra_lato)
+	if manovra == 1:
+		wr = lato * 2.0 * 3.141592653589793 / 1.1
+		wp = 0.35
+		wy = 0.0
+	elif manovra == 2:
+		if k < 100:
+			wr = 0.0
+			wp = 3.141592653589793 / (100.0 / 60.0)
+			wy = 0.0
+		else:
+			wr = lato * 3.141592653589793 / (40.0 / 60.0)
+			wp = 0.0
+			wy = 0.0
+	else:
+		if k < 16:
+			wr = lato * 4.5
+			wp = 0.3
+			wy = 0.0
+		elif k < 32:
+			wr = 0.0
+			wp = 2.4
+			wy = 0.0
+		else:
+			wr = -lato * 4.5
+			wp = -0.6
+			wy = 0.0
+
+
+func _rientro_arena(sx: float, f_x: float, f_z: float, u_y: float) -> float:
+	var ex: float = px - ARENA_CX
+	var ez: float = pz - ARENA_CZ
+	var d: float = sqrt(ex * ex + ez * ez)
+	var lf: float = sqrt(f_x * f_x + f_z * f_z)
+	var forza: float = clampf((d - ARENA_RAGGIO) / ARENA_RIENTRO, 0.0, 1.0) * clampf((lf - 0.25) / 0.25, 0.0, 1.0)
+	rientro = forza
+	if forza <= 0.0:
+		return sx
+	var nx: float = f_x / lf
+	var nz: float = f_z / lf
+	var tx: float = -ex / d
+	var tz: float = -ez / d
+	var croce: float = nz * tx - nx * tz
+	var avanti_c: float = nx * tx + nz * tz
+	var lato: float = (1.0 if croce >= 0.0 else -1.0) if avanti_c < 0.0 else clampf(croce * 2.5, -1.0, 1.0)
+	if u_y < 0.0:
+		lato = -lato
+	return sx + (-lato - sx) * forza
+
+
+func _consuma(tasti: int, voluta: float) -> float:
+	if carb < 0.0:
+		return voluta
+	if carb > 0.0:
+		var k: float = CARB_TURBO if (tasti & TURBO) != 0 else (CARB_FRENO if (tasti & FRENO) != 0 else 1.0)
+		carb = maxf(0.0, carb - k / CARB_PASSI)
+		if carb == 0.0:
+			secco = true
+	return minf(voluta, _croc * CARB_SECCO_VEL) if secco else voluta
+
+
+func _avvisi_confini() -> void:
+	if not muri:
+		var lx: float = px - centro_x
+		var lz: float = pz - centro_z
+		avviso_confine = raggio_area > 0.0 and lx * lx + lz * lz > (raggio_area - 400.0) * (raggio_area - 400.0)
+		return
+	var ax: float = px - AREA_CX
+	var az: float = pz - AREA_CZ
+	avviso_confine = ax * ax + az * az > (AREA_MURO - 400.0) * (AREA_MURO - 400.0)
+	if arena:
+		var ex: float = px - ARENA_CX
+		var ez: float = pz - ARENA_CZ
+		if ex * ex + ez * ez > (ARENA_RAGGIO - 250.0) * (ARENA_RAGGIO - 250.0):
+			avviso_confine = true
+	var i: int = 0
+	while i < RILIEVI.size():
+		var mx: float = px - RILIEVI[i]
+		var mz: float = pz - RILIEVI[i + 1]
+		var v: float = RILIEVI[i + 2] + 250.0
+		if mx * mx + mz * mz < v * v:
+			avviso_confine = true
+		i += 3
+
+
+## i muri: dell'area, delle isole di sfondo, dell'arena; e il tetto
+func _limiti() -> void:
+	if not muri:
+		var lx: float = px - centro_x
+		var lz: float = pz - centro_z
+		var dist: float = sqrt(lx * lx + lz * lz)
+		if raggio_area > 0.0 and dist > raggio_area:
+			px = centro_x + lx * raggio_area / dist
+			pz = centro_z + lz * raggio_area / dist
+		if py > tetto:
+			py = tetto
+		return
+	var bx: float = px - AREA_CX
+	var bz: float = pz - AREA_CZ
+	var d2: float = sqrt(bx * bx + bz * bz)
+	if d2 > AREA_MURO:
+		px = AREA_CX + bx * AREA_MURO / d2
+		pz = AREA_CZ + bz * AREA_MURO / d2
+	var i: int = 0
+	while i < RILIEVI.size():
+		var mx: float = px - RILIEVI[i]
+		var mz: float = pz - RILIEVI[i + 1]
+		var dr: float = sqrt(mx * mx + mz * mz)
+		var vieto: float = RILIEVI[i + 2]
+		if dr < vieto and dr > 1e-6:
+			px = RILIEVI[i] + mx * vieto / dr
+			pz = RILIEVI[i + 1] + mz * vieto / dr
+		i += 3
+	if arena:
+		var ex: float = px - ARENA_CX
+		var ez: float = pz - ARENA_CZ
+		var de: float = sqrt(ex * ex + ez * ez)
+		var m: float = ARENA_RAGGIO + ARENA_MURO
+		if de > m:
+			px = ARENA_CX + ex * m / de
+			pz = ARENA_CZ + ez * m / de
+	var cima: float = ARENA_TETTO if arena else TETTO
+	if py > cima:
+		py = cima
+
+
+## ruota il vettore con il quaternione; il risultato resta in _ox, _oy, _oz
+func _ruota(w: float, x: float, y: float, z: float, a: float, b: float, c: float) -> void:
+	var tx: float = 2.0 * (y * c - z * b)
+	var ty: float = 2.0 * (z * a - x * c)
+	var tz: float = 2.0 * (x * b - y * a)
+	_ox = a + w * tx + (y * tz - z * ty)
+	_oy = b + w * ty + (z * tx - x * tz)
+	_oz = c + w * tz + (x * ty - y * tx)
+
+
+## aggiunge a qv una rotazione con velocità angolare in assi del mondo (primo ordine + normalizzazione)
+func _gira_mondo(ox: float, oy: float, oz: float, dt: float) -> void:
+	var h: float = dt / 2.0
+	var w: float = vw
+	var x: float = vx
+	var y: float = vy
+	var z: float = vz
+	vw = w + h * (-ox * x - oy * y - oz * z)
+	vx = x + h * (ox * w + oy * z - oz * y)
+	vy = y + h * (oy * w + oz * x - ox * z)
+	vz = z + h * (oz * w + ox * y - oy * x)
+	var l: float = sqrt(vw * vw + vx * vx + vy * vy + vz * vz)
+	vw /= l
+	vx /= l
+	vy /= l
+	vz /= l
+
+
+## assetto da disegnare = assetto del volo + inclinazione in virata attorno al muso
+func _componi() -> void:
+	var a: float = rol * 1.0
+	var c: float = Numeri.coseno(a / 2.0)
+	var n: float = -Numeri.sen(a / 2.0)
+	qw = vw * c - vz * n
+	qx = vx * c + vy * n
+	qy = vy * c - vx * n
+	qz = vz * c + vw * n
+
+
+## lo stato in 19 numeri, nell'ordine del campione: pos, q, qv, dir, vel, wR, wP, wY, rol
+func stato_in(v: PackedFloat64Array) -> void:
+	v.resize(19)
+	v[0] = px
+	v[1] = py
+	v[2] = pz
+	v[3] = qw
+	v[4] = qx
+	v[5] = qy
+	v[6] = qz
+	v[7] = vw
+	v[8] = vx
+	v[9] = vy
+	v[10] = vz
+	v[11] = dx
+	v[12] = dy
+	v[13] = dz
+	v[14] = vel
+	v[15] = wr
+	v[16] = wp
+	v[17] = wy
+	v[18] = rol

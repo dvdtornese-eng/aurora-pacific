@@ -3,11 +3,14 @@
 //   node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto banco --per mac,windows,ios,android,linux
 // Scrive godot-prove/pacchi/<progetto>-<piattaforma>.tar.gz (un tar: gli artefatti di GitHub perdono i permessi di esecuzione).
 // --rilascio true usa i motori definitivi (veloci, per misurare); --impacchetta false lascia solo la cartella.
+// --shader true prepara gli shader dentro l'app (prima apertura più veloce). Serve una finestra: con --headless Godot lo salta
+// senza dirlo. Per Metal (Mac, iPhone) in Godot 4.8.0 NON conviene: provato su un Mac vero il 22/12, prima apertura da 32 a 26 s e 28 errori
+// all'avvio. Sono difetti di Godot: #126543 (corretto per la 4.9) e #123266. Da riprovare quando si cambia versione.
 // Con --puro true esporta invece l'app per i giocatori: niente motore di collaudo, renderer del progetto, Android per telefoni veri.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { RADICE, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori } from '../comune.mjs';
+import { RADICE, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, schermo } from '../comune.mjs';
 
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
@@ -30,12 +33,18 @@ function esporta(p, per, g) {
   if (!x) throw new Error(`piattaforma sconosciuta: ${per} (ci sono ${Object.keys(PER).join(', ')})`);
   const dove = prepara(p, PURO ? {} : { conMotore: true, avvio: piano(p, { impostazioni: x.impostazioni || [], emulatore: Boolean(x.emulatore) }) });
   importa(g, dove);
+  const shader = op.shader === 'true';
+  if (shader) { const f = path.join(dove, 'export_presets.cfg'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('shader_baker/enabled=false', 'shader_baker/enabled=true')); }
   const uscita = path.join(PACCHI, `${p.nome}-${per}${PURO ? '-app' : ''}`);
   fs.rmSync(uscita, { recursive: true, force: true });
   fs.mkdirSync(uscita, { recursive: true });
-  const r = spawnSync(g, ['--headless', '--path', dove, op.rilascio === 'true' ? '--export-release' : '--export-debug', x.modello, path.join(uscita, x.file)], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
+  const { comandi, env } = shader ? schermo([g, '--audio-driver', 'Dummy']) : { comandi: [g, '--headless'], env: process.env };
+  const r = spawnSync(comandi[0], [...comandi.slice(1), '--path', dove, op.rilascio === 'true' ? '--export-release' : '--export-debug', x.modello, path.join(uscita, x.file)], { encoding: 'utf8', env, timeout: 900000, maxBuffer: 1 << 28 });
   const testo = `${r.stdout}\n${r.stderr}`;
-  const guai = errori(testo);
+  // con la finestra aperta l'editor legge anche i passi delle particelle che non esistono, e prova ad aprire i .csv delle lingue
+  // come traduzioni (quelle vere, .translation, nel pacchetto ci sono): è un suo rumore, non un difetto dell'app
+  const guai = errori(testo).filter((e) => !(shader && /Index p_pass = \d+ is out of bounds|expected type: Translation|Failed loading resource: res:\/\/\S+\.csv|"res\.is_null\(\)" is true\. Returning: p_path/.test(e)));
+  if (shader && !testo.includes('baking_shaders')) guai.push('gli shader non sono stati preparati: manca «baking_shaders» nel diario');
   const fatti = fs.readdirSync(uscita);
   if (r.status !== 0 || guai.length || !fatti.some((f) => f.startsWith('AuroraPacific3D'))) {
     console.log(`ERRORE ${p.nome} ${per}: uscita ${r.status ?? r.signal}`);

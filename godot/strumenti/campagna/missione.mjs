@@ -206,7 +206,7 @@ export function controllaApertura(m, f) {
 
 const soglia = (n, c) => (c.almeno === undefined || n >= c.almeno) && (c.al_massimo === undefined || n <= c.al_massimo);
 
-/** Valutatore di riferimento. `s` è lo stato visto dalla missione: funzioni t, scattato, vivi, attivi, ordigni, caduti, distanza, quota, velocita, punta, nascosto, eventi, in_piedi, salute, obiettivo, esito, fase. */
+/** Valutatore di riferimento. `s` è lo stato visto dalla missione: funzioni t, scattato, vivi, attivi, ordigni, caduti, distanza, quota, velocita, punta, nascosto, inseguito, eventi, in_piedi, salute, obiettivo, esito, fase. */
 export function vera(c, s) {
   const somma = (f, ids) => lista(ids).reduce((n, g) => n + f(g), 0);
   switch (c.tipo) {
@@ -225,6 +225,7 @@ export function vera(c, s) {
     case 'velocita': return soglia(s.velocita(c.chi), c);
     case 'punta': { const a = s.punta(c.chi, c.verso); return Number.isFinite(a) && (c.entro_gradi === undefined || Math.abs(a) <= c.entro_gradi) && (c.oltre_gradi === undefined || Math.abs(a) > c.oltre_gradi) && (c.lato === undefined || (c.lato === 'destra') === (a > 0)); }
     case 'nascosto': return s.nascosto(c.chi, c.secondi);
+    case 'inseguito': return s.inseguito(c.chi, c.da, c.secondi);
     case 'evento': return s.eventi(c) >= c.almeno;
     case 'fase': return s.fase === c.id;
     case 'tutte': return c.di.every(x => vera(x, s));

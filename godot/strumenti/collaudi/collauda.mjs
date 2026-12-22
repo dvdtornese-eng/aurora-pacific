@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { QUI, USCITE, LAVORO, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, leggiJson, lancia, inParallelo } from './comune.mjs';
+import { QUI, USCITE, LAVORO, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, leggiJson, lancia, inParallelo, schermo } from './comune.mjs';
 
 const [comando = 'tutto', ...resto] = process.argv.slice(2);
 const op = {};
@@ -44,15 +44,6 @@ function controlli(p) {
   return peggio(a, nodo('registro/controlla-registro.mjs'));
 }
 
-/** Su Linux senza scheda grafica si disegna col processore (lavapipe) dentro uno schermo finto. */
-function schermo(comandi) {
-  if (process.platform !== 'linux' || process.env.DISPLAY) return { comandi, env: process.env };
-  const env = { ...process.env };
-  const icd = ['/opt/lavapipe/lvp_icd.json', '/usr/share/vulkan/icd.d/lvp_icd.json', '/usr/share/vulkan/icd.d/lvp_icd.x86_64.json'].find((f) => fs.existsSync(f));
-  if (!fs.existsSync('/dev/dri') && icd) env.VK_ICD_FILENAMES ||= icd;
-  return { comandi: ['xvfb-run', '-a', '-s', '-screen 0 1600x1300x24', ...comandi], env };
-}
-
 /** Peso dell'app esportata: tutta la cartella dell'eseguibile, o tutto il pacchetto .app sul Mac. */
 function pesoApp(file) {
   const i = file.indexOf('.app/');
@@ -81,9 +72,10 @@ async function foto(p) {
     fs.rmSync(path.join(uscita, f), { recursive: true, force: true });
     const grafica = op.grafica ? String(op.grafica).split(' ') : ['--rendering-method', x.renderer];
     // passo fisso: stessa foto a ogni giro. Con --misura il tempo scorre davvero, senza aspettare lo schermo.
+    // --passo 120: finge uno schermo da 120 fotogrammi al secondo.
     // --lunga MINUTI: come gioca una persona, con lo schermo che detta il ritmo.
     const lunga = Number(op.lunga || 0);
-    const tempo = lunga ? [] : op.misura ? ['--disable-vsync'] : ['--fixed-fps', '60'];
+    const tempo = lunga ? [] : op.misura ? ['--disable-vsync'] : ['--fixed-fps', String(op.passo || 60)];
     // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
     const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
@@ -119,7 +111,7 @@ function riassunto() {
     const r = leggiJson(path.join(USCITE, f));
     const d = r.dispositivo;
     return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
-      ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate · ${t.triangoli} triangoli · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
+      ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate (scena ${t.chiamate_scena ?? '—'}, ombre ${t.chiamate_ombre ?? '—'}, schermo ${t.chiamate_schermo ?? '—'}) · ${t.triangoli} triangoli · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
   });
   if (righe.length) console.log(`\nMisure\n${righe.join('\n')}\n`);
 }

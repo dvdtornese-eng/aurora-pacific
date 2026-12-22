@@ -1,0 +1,259 @@
+class_name MotoreMissione
+extends RefCounted
+## La storia di una missione: ogni 6 passi guarda gli inneschi nell'ordine del file, poi gli obiettivi, poi l'esito
+## (docs/godot/g1/campagna/FORMATO-MISSIONI.md, capitolo 4). Non conosce nomi di missioni né casi speciali: solo il vocabolario.
+## La partita gli arriva come argomento a ogni chiamata: qui dentro resta solo ciò che è già successo.
+
+const OGNI: int = 6
+
+var dati: Dictionary = {}
+var fase: StringName = &""
+var esito: StringName = &""                       ## deciso; la partita finisce `attesa_s` dopo
+var scattati: Dictionary[String, float] = {}      ## innesco → quando, la prima volta
+var ultimi: Dictionary[String, float] = {}
+var volte: Dictionary[String, int] = {}
+var stati: Dictionary[String, StringName] = {}    ## obiettivo → aperto, riuscito, fallito
+var successi: Array[Dictionary] = []              ## gli eventi che una condizione potrà contare
+var ripresa_chiesta: bool = false
+
+var _fine: float = INF
+var _t: float = 0.0
+
+
+func passo(b: Battaglia) -> void:
+	if b.passo_n % OGNI != 0 or b.finita:
+		return
+	_t = b.secondi()
+	for i: Dictionary in dati["inneschi"]:
+		var id: String = i["id"]
+		var giro: int = volte.get(id, 0)
+		if giro > 0 and (not i.has("ripete_ogni_s") or giro >= int(i.get("volte", 1 << 30)) or _t - ultimi[id] < float(i["ripete_ogni_s"])):
+			continue
+		if not vera(i["se"], b):
+			continue
+		if giro == 0:
+			scattati[id] = _t
+		ultimi[id] = _t
+		volte[id] = giro + 1
+		for a: Dictionary in i["allora"]:
+			_azione(a, giro, b)
+	for o: Dictionary in dati["obiettivi"]:
+		_obiettivo(o, b)
+	if esito == &"":
+		for k: StringName in [&"sconfitta", &"vittoria"]:
+			var e: Dictionary = (dati["esito"] as Dictionary)[String(k)]
+			if vera(e["se"], b):
+				esito = k
+				_fine = _t + float(e["attesa_s"])
+				break
+	if _t >= _fine:
+		b.esito = esito
+		b.finita = true
+		b.evento(Evento.Tipo.FINE, b.giocatore.pos).nome = esito
+
+
+func _obiettivo(o: Dictionary, b: Battaglia) -> void:
+	var id: String = o["id"]
+	if not stati.has(id):
+		if o.has("quando") and not vera(o["quando"], b):
+			return
+		stati[id] = &"aperto"
+		_annuncia(o, 0.0, b)
+	if stati[id] != &"aperto" or (esito != &"" and o["genere"] == "principale"):
+		return
+	if vera(o["fallisce"], b):
+		stati[id] = &"fallito"
+		_annuncia(o, -1.0, b)
+	elif vera(o["riesce"], b):
+		stati[id] = &"riuscito"
+		_annuncia(o, 1.0, b)
+
+
+func _annuncia(o: Dictionary, come: float, b: Battaglia) -> void:
+	var e: Evento = b.evento(Evento.Tipo.OBIETTIVO, b.giocatore.pos)
+	e.nome = StringName(o["testo"])
+	e.forza = come
+
+
+## le tre stelle: contano solo con la vittoria
+func stelle(b: Battaglia) -> Array[bool]:
+	var s: Array[bool] = []
+	for x: Dictionary in dati.get("stelle", []):
+		s.append(esito == &"vittoria" and vera(x["se"], b))
+	return s
+
+
+## tiene nota di ciò che le condizioni «evento» possono contare
+func ascolta(e: Evento, b: Battaglia) -> void:
+	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
+			Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE]:
+		successi.append({"tipo": Evento.Tipo.keys()[e.tipo], "chi": b.gruppo_di(e.chi), "da": b.gruppo_di(e.da), "nome": String(e.nome)})
+
+
+# ---- condizioni ----
+
+static func _soglia(n: float, c: Dictionary) -> bool:
+	return (not c.has("almeno") or n >= float(c["almeno"])) and (not c.has("al_massimo") or n <= float(c["al_massimo"]))
+
+
+static func _fra(n: float, c: Dictionary) -> bool:
+	return not is_nan(n) and (not c.has("sotto_m") or n < float(c["sotto_m"])) and (not c.has("sopra_m") or n > float(c["sopra_m"]))
+
+
+static func _nomi(v: Variant) -> Array:
+	return v if v is Array else [v]
+
+
+func vera(c: Dictionary, b: Battaglia) -> bool:
+	match c["tipo"]:
+		"tempo":
+			return _t >= float(c["secondi"])
+		"dopo":
+			return scattati.has(c["innesco"]) and _t - scattati[c["innesco"]] >= float(c["secondi"])
+		"vivi":
+			var n: int = 0
+			for g: String in _nomi(c["gruppo"]):
+				n += b.vivi(StringName(g))
+			return _soglia(n, c)
+		"attivi":
+			var n: int = 0
+			for g: String in _nomi(c["gruppo"]):
+				n += b.attivi(StringName(g))
+			return _soglia(n, c)
+		"ordigni":
+			var n: int = 0
+			for g: String in _nomi(c["gruppo"]):
+				n += b.ordigni_di(StringName(g))
+			return _soglia(n, c)
+		"abbattuti":
+			var n: int = 0
+			for g: String in _nomi(c["gruppo"]):
+				n += b.abbattuti(StringName(g), StringName(c.get("da", "")))
+			return n >= int(c["almeno"])
+		"distanza":
+			return _fra(b.distanza(StringName(c["a"]), StringName(c["b"])), c)
+		"bersagli":
+			var n: int = 0
+			for x: String in c["elenco"]:
+				if b.in_piedi(StringName(x)):
+					n += 1
+			return _soglia(n, c["in_piedi"])
+		"salute":
+			return _soglia(b.salute(StringName(c["chi"])), c)
+		"obiettivo":
+			return stati.get(c["id"], &"") == StringName(c["stato"])
+		"esito":
+			return esito == StringName(c["stato"])
+		"fase":
+			return fase == StringName(c["id"])
+		"quota":
+			return _estremi(b, StringName(c["chi"]), func(m: Mezzo) -> float: return m.pos.y, c, "sotto_m", "sopra_m")
+		"velocita":
+			return _estremi(b, StringName(c["chi"]), func(m: Mezzo) -> float: return m.vel.length(), c, "al_massimo", "almeno")
+		"punta":
+			return _punta(b, c)
+		"evento":
+			var n: int = 0
+			for s: Dictionary in successi:
+				if s["tipo"] == c["evento"] and (not c.has("chi") or String(s["chi"]) in _nomi(c["chi"])) \
+						and (not c.has("da") or String(s["da"]) in _nomi(c["da"])) and (not c.has("nome") or s["nome"] == c["nome"]):
+					n += 1
+			return n >= int(c["almeno"])
+		"tutte":
+			for x: Dictionary in c["di"]:
+				if not vera(x, b):
+					return false
+			return true
+		"una":
+			for x: Dictionary in c["di"]:
+				if vera(x, b):
+					return true
+			return false
+		"non":
+			return not vera(c["di"], b)
+	push_error("condizione sconosciuta: %s" % c["tipo"])
+	return false
+
+
+## «sotto» guarda il più basso (o lento), «sopra» il più alto (o veloce), come dice il formato: quota sotto_m/sopra_m,
+## velocità al_massimo per il più veloce e almeno per il più lento
+func _estremi(b: Battaglia, chi: StringName, misura: Callable, c: Dictionary, sotto: String, sopra: String) -> bool:
+	var tutti: Array[Mezzo] = b.mezzi_di(chi)
+	if tutti.is_empty():
+		return false
+	var minimo: float = INF
+	var massimo: float = -INF
+	for m: Mezzo in tutti:
+		minimo = minf(minimo, misura.call(m))
+		massimo = maxf(massimo, misura.call(m))
+	if sotto == "sotto_m":
+		return (not c.has(sotto) or minimo < float(c[sotto])) and (not c.has(sopra) or massimo > float(c[sopra]))
+	return (not c.has(sotto) or massimo <= float(c[sotto])) and (not c.has(sopra) or minimo >= float(c[sopra]))
+
+
+## l'angolo sul piano fra dove va e quel posto, in gradi, + = il posto è a destra
+func _punta(b: Battaglia, c: Dictionary) -> bool:
+	var tutti: Array[Mezzo] = b.mezzi_di(StringName(c["chi"]))
+	var dove: Vector3 = b.luogo(StringName(c["verso"]))
+	if tutti.is_empty() or is_inf(dove.x):
+		return false
+	var v: Vector3 = tutti[0].vel
+	var d: Vector3 = dove - tutti[0].pos
+	var a: float = Numeri.arcotan2(v.x * d.z - v.z * d.x, v.x * d.x + v.z * d.z) / Numeri.GRADI
+	return (not c.has("entro_gradi") or absf(a) <= float(c["entro_gradi"])) and (not c.has("oltre_gradi") or absf(a) > float(c["oltre_gradi"])) \
+			and (not c.has("lato") or (c["lato"] == "destra") == (a > 0.0))
+
+
+# ---- azioni ----
+
+func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
+	match a["tipo"]:
+		"radio":
+			_radio(a, giro, b)
+		"compito":
+			b.ordina(StringName(a["gruppo"]), a["compito"])
+		"entra":
+			b.entra(StringName(a["gruppo"]))
+		"fase":
+			fase = StringName(a["id"])
+			b.evento(Evento.Tipo.FASE, b.giocatore.pos).nome = fase
+		"ripresa":
+			ripresa_chiesta = true
+		"contraerea":
+			for x: Batteria in b.batterie:
+				if not a.has("elenco") or String(x.nome) in (a["elenco"] as Array):
+					x.accesa = a["stato"] == "fuoco"
+		"proteggi":
+			b.proteggi(StringName(a["gruppo"]), _t + float(a["secondi"]), a["salute_minima"])
+		"abbatti":
+			b.abbatti(StringName(a["gruppo"]), int(a.get("quanti", 1 << 30)), a["paracadute"])
+		"colpisci":
+			for i: int in int(a["colpi"]):
+				b.colpisci(StringName(a["bersaglio"]), -1)
+		"strumenti":
+			for x: String in a.get("spegni", []):
+				_strumento(x, 0.0, b)
+			for x: String in a.get("accendi", []):
+				_strumento(x, 1.0, b)
+		_:
+			push_error("azione sconosciuta: %s" % a["tipo"])
+
+
+func _strumento(quale: String, acceso: float, b: Battaglia) -> void:
+	var e: Evento = b.evento(Evento.Tipo.STRUMENTO, b.giocatore.pos, b.giocatore.id)
+	e.nome = StringName(quale)
+	e.forza = acceso
+
+
+## forza 2 = urgente: passa davanti alle altre. La coda la tiene chi suona la radio
+func _radio(a: Dictionary, giro: int, b: Battaglia) -> void:
+	var chi: Mezzo = null
+	if a.has("da"):
+		var suoi: Array[Mezzo] = b.mezzi_di(StringName(a["da"]))
+		if suoi.is_empty():
+			return
+		chi = suoi[0]
+	var battute: Array[StringName] = Campagna.battute(a)
+	var e: Evento = b.evento(Evento.Tipo.RADIO, chi.pos if chi != null else b.giocatore.pos, chi.id if chi != null else -1)
+	e.nome = battute[giro % battute.size()]
+	e.forza = 2.0 if a.get("urgente", false) else 1.0
