@@ -82,7 +82,7 @@ void vertex() {
 		vec3 su = sopra ? cross(verso, destra) : vec3(0.0, 1.0, 0.0);
 		// la cella di questo albero è vicina: lì c'è il modello vero, la fotografia si chiude in un punto
 		vec2 mia = (floor((base.xz + origine.xz) / cella) + 0.5) * cella - origine.xz;
-		bool vero = celle_da > 0.0 && distance(vec3(mia.x, -origine.y, mia.y), CAMERA_POSITION_WORLD) < celle_da;
+		bool vero = celle_da > 0.0 && distance(vec3(mia.x, base.y, mia.y), CAMERA_POSITION_WORLD) < celle_da;
 		vec2 grande = sopra ? vec2(largo) * FOTO_LATO.x : vec2(largo * FOTO_LATO.x, lungo * FOTO_LATO.y);
 		grande *= vero ? 0.0 : 1.0 - smoothstep(celle_a * 0.85, celle_a, distance(base, CAMERA_POSITION_WORLD));
 		mondo = mezzo + (destra * q.x * grande.x + su * q.y * grande.y) * 0.5;

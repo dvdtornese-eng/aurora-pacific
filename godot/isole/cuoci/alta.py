@@ -244,6 +244,7 @@ def corsi_d_acqua(h, terra, x0, z0, passo, soglia):
 TINTE = {
     "erba": (104, 116, 56), "erba2": (128, 128, 70),                     # radure, orti, ricrescita bassa
     "kunai": (150, 150, 82), "kunai2": (122, 136, 66), "kunai_secca": (170, 156, 100),
+    "bruciato": (74, 66, 48), "erba_fresca": (112, 134, 62),
     "foresta": (48, 61, 28), "foresta2": (35, 49, 22), "chiara": (76, 89, 42),
     "crinale": (92, 104, 48), "vallone": (18, 32, 14), "nebbiosa": (40, 60, 34),
     "roccia": (112, 98, 76), "roccia2": (66, 58, 45), "muschio": (52, 72, 34),
@@ -309,6 +310,7 @@ class Alta:
     RADURA_MOSSA = (80.0, 70.0)                  # orlo e mossa delle radure (le grandi vogliono orli più frastagliati)
     LAGUNE = []                                  # (poligono, profondità): acqua bassa fra la riva e la scogliera
     KUNAI_GOLE = 0.0                             # quanto l'erba alta scende nelle gole al posto degli alberi (0 = foresta in ogni gola)
+    KUNAI_VIVO = 0.0                             # quanto l'erba alta è mossa da ruscelli alberati, macchie, bruciature e sentieri (0..1)
     BARRIERE = []                                # scogliere al largo: (mezza larghezza, [punti], [(x, z, mezza larghezza del passaggio)])
     FIUMI_DA, FIUMI_LARGHI = 18.0, 3.4           # km² raccolti da cui un fiume si vede; mezza larghezza = LARGHI * radice(km²) / 2
     GALLERIA = 0.0                               # larghezza degli alberi lungo i corsi d'acqua dove il resto è coltivato, metri
@@ -515,6 +517,9 @@ class Alta:
                   (("vasto", 11, 23000, 2.2, 400), ("medio", 12, 9700, 1.9, 90), ("fine", 13, 6100, 1.6, 30),
                    ("minuto", 14, 3700, 1.3, 14), ("storto_x", 15, 5300, 2.4, 120), ("storto_z", 16, 5900, 2.4, 120),
                    ("coste", 17, 8300, 1.4, 45), ("gruppi", 18, 13000, 2.4, 1300), ("cespi", 19, 2900, 0.9, 40))}
+        if self.KUNAI_VIVO > 0.0:                      # forme fra 200 e 700 m, anse comprese: non dipendono da quanto è larga la mappa
+            self.n["savana"] = Campo(self.SEME + 20, 5200, n=1024, beta=1.3, minimo=7.0, massimo=26)
+            self.n["orlo"] = Campo(self.SEME + 21, 2100, n=512, beta=1.1, minimo=6.0, massimo=130)     # orli sfrangiati, da 16 a 350 m
         caso = np.random.default_rng(self.SEME + 7)
         self.sorte = caso.random((4096, 4)).astype(np.float32)
         self.sposta = (caso.random(4096) - 0.5).astype(np.float32)
@@ -633,10 +638,29 @@ class Alta:
         erba = sopra(erba, colore(*self.t["kunai_secca"]), liscio(0.4, 2.0, 0.7 * s.minuto + 0.5 * s.fine + 0.6 * cespi) * 0.6)
         erba = sopra(erba, colore(*self.t["terra"]), liscio(1.9, 2.9, 0.8 * s.minuto + 0.5 * s.fine + 0.7 * cespi) * 0.45)
         erba = sopra(erba, colore(*self.t["chiara"]), liscio(1.0, 2.0, cespi - 0.5 * s.minuto) * 0.35)
+        alberi = 0.0
+        if self.KUNAI_VIVO > 0.0:
+            # la savana vera non è un tappeto: bruciature della stagione secca con l'orlo netto, ricrescite verdi, sentieri che
+            # girano, ruscelli asciutti segnati dagli alberi e macchie di piante fitte (stesse chiome che il gioco fa crescere davvero)
+            largo = 0.5 * float(s.x[0, 1] - s.x[0, 0])
+            orlo = self.n["orlo"](s.x, s.z)
+            filo = lambda k, dx, dz, mosso, m: np.abs(self.n["savana"](s.x * k + dx, s.z * k + dz) + mosso * orlo) * m
+            bruciato = liscio(1.42, 1.50, self.n["savana"](s.x * 1.0 + 900.0, s.z * 1.0) + 0.30 * orlo)
+            fresco = liscio(1.05, 1.13, self.n["savana"](s.x * 0.8 - 5100.0, s.z * 0.8 + 700.0) + 0.42 * orlo)
+            erba = sopra(erba, colore(*self.t["bruciato"]) * (1.0 + 0.10 * s.minuto)[..., None], bruciato * 0.62)
+            erba = sopra(erba, colore(*self.t["erba_fresca"]), fresco * (1.0 - bruciato) * 0.6)
+            sentiero = liscio(3.0 + largo, 1.5, filo(0.6, 7700.0, -3100.0, 0.02, 200.0)) * min(1.0, 5.0 / (3.0 + largo))
+            erba = sopra(erba, colore(*self.t["kunai_secca"]) * 1.08, sentiero * 0.8)
+            rada = self.n["savana"](s.x * 0.7 - 2000.0, s.z * 0.7 + 6000.0)
+            ruscelli = liscio(24.0, 13.0, filo(0.45, 300.0, 4400.0, 0.03, 300.0) - 9.0 * orlo) * liscio(-0.5, -0.2, rada + 0.8 * orlo)
+            macchie = liscio(1.55, 1.68, 0.55 * cespi + 0.85 * orlo + 0.45 * rada)
+            alberi = np.maximum(ruscelli, macchie) * self.KUNAI_VIVO
+            verde = self.tinta(s, "foresta", "chiara", liscio(-0.9, 1.6, orlo) * 0.8)
+            erba = sopra(erba, verde, alberi)
         s.c = sopra(s.c, erba, w)
-        s.chiome *= 1.0 - w
-        s.bosco = s.bosco * (1.0 - w)
-        s.erbalta = np.maximum(s.erbalta, w)
+        s.chiome = s.chiome * (1.0 - w) + w * alberi
+        s.bosco = s.bosco * (1.0 - w) + w * alberi
+        s.erbalta = np.maximum(s.erbalta, w * (1.0 - alberi))
 
     def strato_nuda(self, s):
         """Cenere, lava, sabbia nera: niente ci cresce."""
@@ -714,7 +738,7 @@ class Alta:
             s.chiome = np.maximum(s.chiome, w2 * 0.9)
             w = w * (1.0 - w2)
         if self.BOSCHETTI < 9.0:                     # villaggi e macchie d'alberi sparsi fra i campi
-            b = liscio(self.BOSCHETTI, self.BOSCHETTI + 0.5, self.n["cespi"](s.x * 0.7, s.z * 0.7) + 0.35 * s.fine) * w
+            b = liscio(self.BOSCHETTI, self.BOSCHETTI + 0.5, self.n["cespi"](s.x * 0.7, s.z * 0.7) + (0.35 * s.fine if self.KUNAI_VIVO <= 0.0 else 0.55 * self.n["orlo"](s.x, s.z))) * w
             s.c = sopra(s.c, self.tinta(s, "foresta", "chiara", liscio(-0.6, 1.0, s.minuto)), b * 0.85)
             s.chiome = np.maximum(s.chiome, b * 0.8)
             w = w * (1.0 - b)
@@ -815,7 +839,12 @@ class Alta:
                                              + 50.0 * s.fine + 22.0 * s.minuto))
         prati *= liscio(8.0, 40.0, s.d)
         erba = self.tinta(s, "erba", "erba2", liscio(-0.5, 0.9, s.fine))
-        erba = sopra(erba, self.tinta(s, "terra", "terra2", liscio(-0.6, 0.8, s.minuto)), liscio(0.2, 1.3, s.minuto + 0.6 * s.fine) * 0.75)
+        nuda = liscio(0.2, 1.3, s.minuto + 0.6 * s.fine) * 0.75
+        if self.KUNAI_VIVO > 0.0:                    # chiazze pestate a orli sfrangiati, non una macchia sola
+            orlo = self.n["orlo"](s.x + 700.0, s.z)
+            nuda = liscio(0.75, 1.15, 0.8 * orlo + 0.35 * s.minuto) * 0.6
+            erba = sopra(erba, colore(*self.t["erba_fresca"]), liscio(0.55, 0.95, self.n["orlo"](s.x, s.z + 900.0) - 0.3 * orlo) * 0.45)
+        erba = sopra(erba, self.tinta(s, "terra", "terra2", liscio(-0.6, 0.8, s.minuto)), nuda)
         s.c = sopra(s.c, erba, prati)
         for nome in ("chiome", "palmeto", "erbalta", "bosco", "mangrovia", "paese"):
             setattr(s, nome, getattr(s, nome) * (1.0 - prati))

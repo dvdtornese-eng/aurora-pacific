@@ -1,17 +1,20 @@
 """Cuoce Oahu com'era il 7 dicembre 1941: quote (dalle tessere del mosaico delle quote, dati USGS), costa, Pearl Harbor,
 campi d'aviazione, campi coltivati, foreste, fondale per il mare, alberi e canna, e l'albero dei riquadri del terreno.
 Uso:  OAHU_DEM=cartella /opt/venv-mondo/bin/python isole/cuoci/cuoci_oahu.py     (scarica solo ciò che manca; circa un minuto)
+Una sola area fitta, senza toccare il resto della mappa: … cuoci_oahu.py area piana
 Scrive:  dati/mappe/oahu.json + oahu.bin                  (le quote: le leggono simulazione e disegno)
          isole/dati/oahu/*                                (colori e maschere, normali, fondale, piante, albero)
 Coordinate: x est, z sud, metri, mare a 0; zero = centro di Wheeler Field, 21,4836 N 158,0397 O. Seme fisso."""
 import gzip
 import json
 import pathlib
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+import filari
 import oahu_contorni as C
 from oahu_scarica import LAT0, LON0, M_LAT, M_LON, Mosaico
 from rumore import Campo, fondale_byte, liscio
@@ -33,7 +36,9 @@ SOLE_AZIMUT = 128.0                              # il sole di una mattina di dic
 ORIZZONTE_MASSIMO = 0.6                          # radianti: l'angolo più alto scritto nella mappa delle normali
 # aree dove si vola basso: colori, maschere e piante più fitti (x0, z0, punti per lato, metri per punto)
 AREE = {"wheeler": (-4096.0, -4096.0, 1024, 8.0), "ewa": (-8192.0, 14336.0, 1024, 8.0),
-        "porto": (2048.0, 8192.0, 1024, 10.0), "haleiwa": (-8192.0, -14336.0, 512, 8.0)}
+        "porto": (2048.0, 8192.0, 1024, 10.0), "haleiwa": (-8192.0, -14336.0, 512, 8.0),
+        # fra Wheeler e Ewa: la prima missione la attraversa bassa, e senza era sfocata e senza un albero
+        "piana": (-6144.0, 4096.0, 1280, 8.0)}
 
 
 def xz(lat, lon):
@@ -573,6 +578,34 @@ def piante(t, nome, x0, z0, passo, n, chiome, coltura, strada, boscaglia, paese)
     return q
 
 
+def cuoci_area(s, t, nome, largo):
+    """Colori, maschere e piante di un'area fitta; la sua media entra nei colori larghi. Ritorna la riga per isole.json."""
+    x0, z0, n, passo = AREE[nome]
+    c, chiome, coltura, orient, strada, boscaglia, paese = a_fasce(s, x0, z0, passo, n)
+    salva("albedo_" + nome, np.round(c).astype(np.uint8), perdita=True)
+    salva("maschera_" + nome, maschera(chiome, coltura, orient, strada))
+    lato = int(round(n * passo / PASSO))
+    i, j = int((x0 - X0) / PASSO), int((z0 - Z0) / PASSO)
+    largo[j:j + lato, i:i + lato] = np.asarray(Image.fromarray(np.round(c).astype(np.uint8)).resize((lato, lato), Image.BOX))
+    scrivi(DATI / ("piante_" + nome + ".bin"), piante(t, nome, x0, z0, passo, n, chiome, coltura, strada, boscaglia, paese))
+    return {"x0": x0, "z0": z0, "lati": [n, n], "passo": passo}
+
+
+def solo_area(nome):
+    """Aggiunge o rifà un'area su una mappa già cotta: le quote sono quelle del file."""
+    t = Terra()
+    vere = QUOTA_MIN + np.frombuffer((MAPPE / "oahu.bin").read_bytes(), "<u2").reshape(N, N).astype(np.float32) / 65535.0 * (QUOTA_MAX - QUOTA_MIN)
+    print("quote rifatte e quote del file: scarto massimo %.2f m" % np.abs(t.h - vere).max())
+    t.h = vere.astype(np.float32)
+    t.q = Griglia(t.h)
+    largo = np.array(Image.open(DATI / "albedo_largo.webp").convert("RGB"), np.float32)
+    info = json.loads((DATI / "isole.json").read_text())
+    info["aree"][nome] = cuoci_area(Suolo(t), t, nome, largo)
+    salva("albedo_largo", np.round(largo).astype(np.uint8), perdita=True)
+    (DATI / "isole.json").write_text(json.dumps(info, indent=1) + "\n")
+    filari.fai("oahu")
+
+
 def main():
     DATI.mkdir(parents=True, exist_ok=True)
     t = Terra()
@@ -592,17 +625,8 @@ def main():
     m_largo = maschera(media(chiome, 4), media(coltura, 4), orient[2::4, 2::4], np.full((MASCHERA_N, MASCHERA_N), -50.0))
     del chiome, coltura, orient, strada
     aree = {}
-    for nome, (x0, z0, n, passo) in AREE.items():
-        c, chiome, coltura, orient, strada, boscaglia, paese = a_fasce(s, x0, z0, passo, n)
-        salva("albedo_" + nome, np.round(c).astype(np.uint8), perdita=True)
-        salva("maschera_" + nome, maschera(chiome, coltura, orient, strada))
-        lato = int(round(n * passo / PASSO))
-        piccola = np.asarray(Image.fromarray(np.round(c).astype(np.uint8)).resize((lato, lato), Image.BOX))
-        i, j = int((x0 - X0) / PASSO), int((z0 - Z0) / PASSO)
-        largo[j:j + lato, i:i + lato] = piccola
-        scrivi(DATI / ("piante_" + nome + ".bin"),
-               piante(t, nome, x0, z0, passo, n, chiome, coltura, strada, boscaglia, paese))
-        aree[nome] = {"x0": x0, "z0": z0, "lati": [n, n], "passo": passo}
+    for nome in AREE:
+        aree[nome] = cuoci_area(s, t, nome, largo)
     salva("albedo_largo", np.round(largo).astype(np.uint8), perdita=True)
     salva("maschera_largo", m_largo)
     salva("normali_largo", normali(t))
@@ -610,7 +634,8 @@ def main():
     scrivi(DATI / "albero.bin", albero(t.h))
     info = {"nota": "Scritto da isole/cuoci/cuoci_oahu.py: non modificare a mano.", "aree": aree,
             "fondale": {"lati": [FONDALE_N, FONDALE_N]}, "albero": {"livelli": LIVELLI, "celle": CELLE},
-            "orizzonte": {"azimut": SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO}}
+            "orizzonte": {"azimut": SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO},
+            "foresta": [2.6, 2.4, 1.75]}      # il tono degli alberi veri, preso dalla foresta dipinta a terra
     (DATI / "isole.json").write_text(json.dumps(info, indent=1) + "\n")
 
     # ---- il json della mappa ----
@@ -628,6 +653,7 @@ def main():
                      "piste, campi e strade del 1941 ricostruiti [DA VERIFICARE].",
              "piste": PISTE, "punti": punti, "strade": {k: v[1] for k, v in C.STRADE.items()}}
     (MAPPE / "oahu.json").write_text(json.dumps(mappa, indent=1) + "\n")
+    filari.fai("oahu")
     for nome, v in punti.items():
         print(f"{nome:13s} {v}")
     for p in PISTE:
@@ -636,4 +662,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "area":
+        solo_area(sys.argv[2])
+    else:
+        main()

@@ -187,6 +187,13 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 	return m
 
 
+## al prossimo fotogramma piante e case attorno alla camera si costruiscono tutte insieme: per le foto e dove si può aspettare
+func tutto_subito() -> void:
+	for n: Node in [_vegetazione, _case]:
+		if n != null:
+			n.set(&"_primo_giro", true)
+
+
 func imposta_camera(c: Camera3D) -> void:
 	_camera = c
 

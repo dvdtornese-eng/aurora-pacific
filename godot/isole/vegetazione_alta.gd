@@ -5,7 +5,7 @@ extends Node3D
 ## (`piante_<area>.bin`: un numero per punto); i posti esatti nascono cella per cella con un seme fisso, quindi sono
 ## sempre gli stessi. I modelli sono quelli di `modelli/piante.glb`. Coordinate vere.
 
-enum Cosa { NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE, PALMETO, KUNAI }
+enum Cosa { NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE, PALMETO, KUNAI, FILARE }
 const CELLA := 128.0
 ## per profilo: raggio della canna, raggio degli alberi, e, dal centro della cella, fin dove si vede la pianta intera (0 = mai) e fin
 ## dove quella media; oltre c'è la sua fotografia su due triangoli. Nel browser i palmeti di Guadalcanal erano 1,9 milioni di triangoli
@@ -13,6 +13,17 @@ const SCELTE: Dictionary[StringName, Array] = {
 	&"ultra": [650.0, 1400.0, 200.0, 510.0], &"high": [450.0, 1000.0, 170.0, 390.0], &"medium": [350.0, 800.0, 150.0, 320.0],
 	&"low": [170.0, 450.0, 0.0, 120.0], &"mobile": [230.0, 600.0, 75.0, 130.0],
 	&"web": [200.0, 600.0, 75.0, 130.0],
+}
+## per profilo: fin dove arrivano gli alberi lontani (0 = niente). Oltre il raggio degli alberi veri ogni quartiere di 512 m ha le sue
+## fotografie, due triangoli l'una, in un ordine di disegno per specie: gole, paesi e savane non restano nudi a 600 m
+const LONTANI: Dictionary[StringName, float] = {&"ultra": 4000.0, &"high": 3000.0, &"medium": 2200.0, &"low": 0.0, &"mobile": 1900.0, &"web": 1700.0}
+const QUARTIERE := 512.0
+const SOVRAPPOSTI := 24.0                ## metri in cui un albero c'è sia vero sia in fotografia: meglio due che nessuno
+const RIGHE_PER_FOTOGRAMMA := 16         ## di un quartiere, a costruirlo in volo
+## alberi isolati: quanti per punto da 8 m, larghezza e altezza (minima, massima) rispetto al modello. Li decide il posto e non la cella,
+## così il modello vicino e la fotografia lontana sono lo stesso albero e non salta niente
+const ISOLATI: Dictionary[Cosa, Array] = {
+	Cosa.PAESE: [0.16, 0.5, 0.9, 0.45, 0.85], Cosa.KUNAI: [0.15, 0.6, 1.2, 0.45, 0.85], Cosa.FILARE: [0.42, 0.55, 0.85, 0.75, 1.15],
 }
 ## i toni rispetto alla foto: la canna un poco più chiara, come il campo verde sotto; il kunai (erba alta) giallo come il suo prato
 const TONI: Dictionary[StringName, Color] = {&"canna": Color(1.22, 1.34, 0.92), &"kunai": Color(1.9, 1.95, 1.7)}
@@ -24,8 +35,11 @@ const ALTRI_TONI := Color(1.0, 1.0, 0.95)
 const CELLA_FITTA := 100
 ## altezza massima ammessa della canna (la controlla la prova)
 const CANNA_MASSIMA := 3.2
-## quante celle al più si fanno in un fotogramma, dopo il primo giro
-const PER_FOTOGRAMMA := 4
+## quanto si può costruire in un fotogramma, dopo il primo giro: microsecondi (sempre almeno una cella o un pezzo di quartiere)
+const TEMPO := 1800
+## la camera ha saltato lontano (un taglio del filmato, si riparte da un'altra base): per qualche fotogramma si costruisce di più
+const TEMPO_SALTO := 9000
+const SALTO := 400.0
 
 ## la tinta delle chiome di questa mappa rispetto a Oahu (giungla più verde, foreste secche…); si dà prima di aggiungere le aree
 var tono_foresta := Color.WHITE
@@ -35,9 +49,14 @@ var _quota: Callable
 var _scelta: Array = SCELTE[&"high"]
 var _celle: Dictionary[Vector2i, Node3D] = {}
 var _da_fare: Array[Vector2i] = []
+var _lontano: float = 0.0
+var _quartieri: Dictionary[Vector2i, Node3D] = {}
+var _quartieri_da_fare: Array[Vector2i] = []
+var _in_corso: Array = []                ## [quartiere, riga a cui è arrivato, numeri degli alberi, numeri delle palme]
 var _leggero: bool = false
 var _ultima := Vector3(1e9, 0, 0)
 var _primo_giro: bool = true
+var _saltato: bool = false
 var _maglie: Dictionary[StringName, Mesh] = {}
 var _materiali: Dictionary[StringName, ShaderMaterial] = {}
 
@@ -77,6 +96,8 @@ func prepara(quota: Callable) -> void:
 		s.set_shader_parameter(&"canna", TONI.has(v[0]))
 		s.set_shader_parameter(&"cartoncino", v[0] in [&"palma-lontana", &"albero-lontano"])
 		_materiali[v[0]] = s
+	for nome: StringName in [&"palma", &"albero"]:
+		_materiali[nome + "-quartiere"] = _materiali[nome + ("-lontana" if nome == &"palma" else "-lontano")].duplicate()
 
 
 func aggiungi_area(r: Rect2, passo: float, codici: PackedByteArray) -> void:
@@ -88,11 +109,19 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_leggero = p.leggero()
 	for nome: StringName in TONI:
 		_materiali[nome].set_shader_parameter(&"sfuma", float(_scelta[0]) * (KUNAI_VICINO if nome == &"kunai" else 1.0))
+	_lontano = LONTANI.get(p.nome, LONTANI[p.come()])
+	# gli alberi veri finiscono dove cominciano i quartieri, cella per cella: senza quartieri rimpiccioliscono fino a sparire
 	for nome: StringName in [&"palma-lontana", &"albero-lontano"]:
-		_materiali[nome].set_shader_parameter(&"celle_a", float(_scelta[1]))
-	for c: Node3D in _celle.values():
+		_materiali[nome].set_shader_parameter(&"celle_a", float(_scelta[1]) if _lontano <= 0.0 else 1e6)
+	for nome: StringName in [&"palma-quartiere", &"albero-quartiere"]:
+		_materiali[nome].set_shader_parameter(&"celle_da", float(_scelta[1]) + CELLA * 0.7 - SOVRAPPOSTI)
+		_materiali[nome].set_shader_parameter(&"celle_a", _lontano)
+	for c: Node3D in _celle.values() + _quartieri.values():
 		c.queue_free()
 	_celle.clear()
+	_quartieri.clear()
+	_quartieri_da_fare.clear()
+	_in_corso.clear()
 	_da_fare.clear()
 	_ultima = Vector3(1e9, 0, 0)
 	_primo_giro = true
@@ -112,13 +141,21 @@ func cosa(x: float, z: float) -> Cosa:
 ## `occhio` in coordinate vere
 func aggiorna(occhio: Vector3) -> void:
 	if Vector2(occhio.x - _ultima.x, occhio.z - _ultima.z).length_squared() > 48.0 * 48.0 or absf(occhio.y - _ultima.y) > 40.0:
+		_saltato = _saltato or occhio.distance_squared_to(_ultima) > SALTO * SALTO
 		_ultima = occhio
 		_scegli(occhio)
-	var quante: int = _da_fare.size() if _primo_giro else mini(PER_FOTOGRAMMA, _da_fare.size())
-	for i: int in quante:
-		var c: Vector2i = _da_fare.pop_back()
-		_celle[c] = _fai(c)
+	var via: int = Time.get_ticks_usec()
+	var tempo: int = TEMPO_SALTO if _saltato else TEMPO
+	while not (_da_fare.is_empty() and _quartieri_da_fare.is_empty() and _in_corso.is_empty()):
+		if not _da_fare.is_empty():
+			var c: Vector2i = _da_fare.pop_back()
+			_celle[c] = _fai(c)
+		else:
+			_avanti_un_quartiere(int(QUARTIERE) if _primo_giro else RIGHE_PER_FOTOGRAMMA)
+		if not _primo_giro and Time.get_ticks_usec() - via > tempo:
+			return
 	_primo_giro = false
+	_saltato = false
 
 
 ## le celle da tenere: vicine e non troppo sotto la camera
@@ -126,8 +163,9 @@ func _scegli(occhio: Vector3) -> void:
 	var volute: Dictionary[Vector2i, float] = {}
 	var raggio: float = _scelta[1]
 	var alto: float = occhio.y - maxf(float(_quota.call(occhio.x, occhio.z)), 0.0)
-	if alto < raggio:
-		var piano: float = sqrt(raggio * raggio - alto * alto * 0.5)
+	_scegli_quartieri(Vector2(occhio.x, occhio.z), alto)
+	if alto < raggio + CELLA * 0.7:
+		var piano: float = sqrt(maxf(raggio * raggio - alto * alto * 0.5, 0.0)) + (CELLA * 0.5 if _lontano > 0.0 else 0.0)
 		var qui := Vector2(occhio.x, occhio.z)
 		for cz: int in range(floori((qui.y - piano) / CELLA), ceili((qui.y + piano) / CELLA)):
 			for cx: int in range(floori((qui.x - piano) / CELLA), ceili((qui.x + piano) / CELLA)):
@@ -146,14 +184,147 @@ func _scegli(occhio: Vector3) -> void:
 	_da_fare.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return volute[a] > volute[b])
 
 
+func _scegli_quartieri(qui: Vector2, alto: float) -> void:
+	var voluti: Dictionary[Vector2i, float] = {}
+	if _lontano > 0.0 and alto < _lontano:
+		var piano: float = sqrt(_lontano * _lontano - alto * alto)
+		for qz: int in range(floori((qui.y - piano) / QUARTIERE), ceili((qui.y + piano) / QUARTIERE)):
+			for qx: int in range(floori((qui.x - piano) / QUARTIERE), ceili((qui.x + piano) / QUARTIERE)):
+				var fuori: Vector2 = ((qui - Vector2(qx + 0.5, qz + 0.5) * QUARTIERE).abs() - Vector2.ONE * QUARTIERE * 0.5).max(Vector2.ZERO)
+				if fuori.length() < piano and not _area_di(Vector2(qx + 0.5, qz + 0.5) * QUARTIERE).is_empty():
+					voluti[Vector2i(qx, qz)] = fuori.length()
+	for q: Vector2i in _quartieri.keys():
+		if not voluti.has(q):
+			_quartieri[q].queue_free()
+			_quartieri.erase(q)
+	if not _in_corso.is_empty() and not voluti.has(_in_corso[0]):
+		_in_corso.clear()
+	_quartieri_da_fare.clear()
+	for q: Vector2i in voluti:
+		if not _quartieri.has(q) and (_in_corso.is_empty() or _in_corso[0] != q):
+			_quartieri_da_fare.append(q)
+	_quartieri_da_fare.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return voluti[a] > voluti[b])
+
+
+## qualche riga di punti del quartiere in costruzione; all'ultima lo mette in scena
+func _avanti_un_quartiere(righe: int) -> void:
+	if _in_corso.is_empty():
+		_in_corso = [_quartieri_da_fare.pop_back(), 0, PackedFloat32Array(), PackedFloat32Array()]
+	var q: Vector2i = _in_corso[0]
+	var mezzo: Vector2 = Vector2(q.x + 0.5, q.y + 0.5) * QUARTIERE
+	var area: Dictionary = _area_di(mezzo)
+	var passo: float = area["passo"]
+	var quanti: int = ceili(QUARTIERE / passo)
+	var fine: int = mini(int(_in_corso[1]) + righe, quanti)
+	_alberi_lontani(area, mezzo, int(_in_corso[1]), fine, _in_corso[2], _in_corso[3])
+	_in_corso[1] = fine
+	if fine < quanti:
+		return
+	var nodo := Node3D.new()
+	nodo.position = Vector3(mezzo.x, 0.0, mezzo.y)
+	for g: Array in [[&"albero-quartiere", &"albero-lontano", _in_corso[2]], [&"palma-quartiere", &"palma-lontana", _in_corso[3]]]:
+		var righe_sue: PackedFloat32Array = g[2]
+		if righe_sue.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = _maglie[g[1]]
+		mm.instance_count = righe_sue.size() / 16
+		mm.buffer = righe_sue
+		var m := MultiMeshInstance3D.new()
+		m.multimesh = mm
+		m.material_override = _materiali[g[0]]
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		nodo.add_child(m)
+	add_child(nodo)
+	_quartieri[q] = nodo
+	_in_corso = []
+
+
+## le righe di punti da `da` ad `a` di un quartiere: nel bosco un albero ogni quattro punti, più grande; gli isolati tutti, al loro posto
+func _alberi_lontani(area: Dictionary, mezzo: Vector2, da: int, a: int, alberi: PackedFloat32Array, palme: PackedFloat32Array) -> void:
+	var passo: float = area["passo"]
+	var r: Rect2 = area["r"]
+	var n: int = area["n"]
+	var codici: PackedByteArray = area["codici"]
+	var i0: int = ceili((mezzo.x - QUARTIERE * 0.5 - r.position.x) / passo - 0.5)
+	var j0: int = ceili((mezzo.y - QUARTIERE * 0.5 - r.position.y) / passo - 0.5)
+	var i1: int = mini(ceili((mezzo.x + QUARTIERE * 0.5 - r.position.x) / passo - 0.5), n)
+	var j1: int = mini(ceili((mezzo.y + QUARTIERE * 0.5 - r.position.y) / passo - 0.5), n)
+	var foresta: Color = ALTRI_TONI * tono_foresta
+	for j: int in range(j0 + da, mini(j0 + a, j1)):
+		var riga: int = j * n
+		var pari: bool = j & 1 == 0
+		for i: int in range(i0, i1):
+			var che: int = codici[riga + i]
+			if che <= Cosa.CANNA:
+				continue
+			var dado: int = hash(Vector2i(i, j))
+			if ISOLATI.has(che):
+				var uno: Array = _isolato(area, i, j, che, dado)
+				if not uno.is_empty():
+					_numeri(alberi, mezzo, uno, foresta)
+				continue
+			if not pari or i & 1 == 1:
+				continue
+			var x: float = r.position.x + (i + 1.0 + (dado & 1023) / 1023.0 - 0.5) * passo
+			var z: float = r.position.y + (j + 1.0 + (dado >> 10 & 1023) / 1023.0 - 0.5) * passo
+			var sorte: float = (dado >> 20 & 1023) / 1023.0
+			var tono: float = 0.8 + 0.38 * ((dado >> 5 & 1023) / 1023.0)
+			var y: float = float(_quota.call(x, z)) - 0.25
+			var giro: float = (dado >> 15 & 1023) / 1023.0 * TAU
+			match che:
+				Cosa.FORESTA:
+					if sorte < 0.86:
+						_numeri(alberi, mezzo, [Vector3(x, y, z), giro, 0.95 + 0.6 * sorte, 0.8 + 0.5 * sorte, tono], foresta)
+				Cosa.BOSCAGLIA:
+					if sorte < 0.5:
+						_numeri(alberi, mezzo, [Vector3(x, y, z), giro, 0.4 + 0.5 * sorte, 0.28 + 0.3 * sorte, tono], foresta)
+				Cosa.PALMETO, Cosa.PALME:
+					if sorte < (0.86 if che == Cosa.PALMETO else 0.4):
+						_numeri(palme, mezzo, [Vector3(x, y, z), giro, 0.9 + 0.4 * sorte, 0.85 + 0.3 * sorte, tono], ALTRI_TONI)
+
+
+## l'albero isolato del punto (i, j) di un'area, o niente: lo stesso da vicino e da lontano
+func _isolato(area: Dictionary, i: int, j: int, che: int, dado: int) -> Array:
+	var come: Array = ISOLATI[che]
+	var quanti: float = come[0]
+	if che == Cosa.KUNAI and hash(Vector2i(i >> 3, j >> 3)) & 7 > 0:
+		quanti *= 0.04                   # nell'erba alta gli alberi stanno a boschetti: un riquadro da 64 m su otto
+	if (dado >> 20 & 1023) / 1023.0 > quanti:
+		return []
+	var passo: float = area["passo"]
+	var r: Rect2 = area["r"]
+	# un filare sta in riga: appena fuori posto
+	var spargi: float = 0.25 if che == Cosa.FILARE else 0.9
+	var x: float = r.position.x + (i + 0.5 + ((dado & 1023) / 1023.0 - 0.5) * spargi) * passo
+	var z: float = r.position.y + (j + 0.5 + ((dado >> 10 & 1023) / 1023.0 - 0.5) * spargi) * passo
+	var k: float = (dado >> 5 & 1023) / 1023.0
+	return [Vector3(x, float(_quota.call(x, z)) - 0.25, z), (dado >> 15 & 1023) / 1023.0 * TAU, lerpf(come[1], come[2], k), lerpf(come[3], come[4], k), 0.8 + 0.38 * k]
+
+
+## una pianta come la vuole un MultiMesh: 12 numeri di posto e 4 di colore
+static func _numeri(elenco: PackedFloat32Array, mezzo: Vector2, p: Array, tono: Color) -> void:
+	var pos: Vector3 = p[0]
+	var c: float = cos(p[1]) * float(p[2])
+	var s: float = sin(p[1]) * float(p[2])
+	var t: float = p[4]
+	elenco.append_array([c, 0.0, s, pos.x - mezzo.x, 0.0, p[3], 0.0, pos.y, -s, 0.0, c, pos.z - mezzo.y, tono.r * t, tono.g * t, tono.b * t, 1.0])
+
+
+func _area_di(p: Vector2) -> Dictionary:
+	for a: Dictionary in _aree:
+		if (a["r"] as Rect2).has_point(p):
+			return a
+	return {}
+
+
 ## posti e misure di tutte le piante di una cella: nome della maglia -> [posizione, giro, larghezza, altezza, tono]
 func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
 	var uscita: Dictionary[StringName, Array] = {&"canna": [], &"kunai": [], &"albero": [], &"cesp-media": [], &"palma": []}
 	var mezzo := Vector2(c.x + 0.5, c.y + 0.5) * CELLA
-	var area: Dictionary = {}
-	for a: Dictionary in _aree:
-		if (a["r"] as Rect2).has_point(mezzo):
-			area = a
+	var area: Dictionary = _area_di(mezzo)
 	if area.is_empty():
 		return uscita
 	var caso := RandomNumberGenerator.new()
@@ -164,7 +335,14 @@ func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
 		for i: int in quanti:
 			var x: float = c.x * CELLA + (i + 0.5) * passo
 			var z: float = c.y * CELLA + (j + 0.5) * passo
-			match cosa(x, z):
+			var che: Cosa = cosa(x, z)
+			if ISOLATI.has(che):
+				var r: Rect2 = area["r"]
+				var qui := Vector2i(floori((x - r.position.x) / passo), floori((z - r.position.y) / passo))
+				var uno: Array = _isolato(area, qui.x, qui.y, che, hash(qui))
+				if not uno.is_empty():
+					uscita[&"albero"].append(uno)
+			match che:
 				Cosa.CANNA:
 					for k: int in 5:
 						_metti(uscita[&"canna"], caso, x, z, passo, 2.6, 3.8, 2.0, 3.0)
@@ -177,9 +355,6 @@ func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
 				Cosa.PALME:
 					if caso.randf() < 0.12:
 						_metti(uscita[&"palma"], caso, x, z, passo, 0.7, 1.1, 0.7, 1.15)
-				Cosa.PAESE:
-					if caso.randf() < 0.16:
-						_metti(uscita[&"albero"], caso, x, z, passo, 0.5, 0.9, 0.45, 0.85)
 				Cosa.PALMETO:
 					# una palma per punto, appena fuori posto: le file si vedono
 					if caso.randf() < 0.8:
@@ -252,6 +427,9 @@ func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float,
 	m.material_override = _materiali[nome]
 	m.visibility_range_begin = da
 	m.visibility_range_end = a
+	# le distanze si misurano dal centro della cella, anche se gli alberi stanno in un angolo: lo stesso conto lo fa pianta.gdshader
+	var suolo: float = _quota.call(nodo.position.x, nodo.position.z)
+	m.custom_aabb = AABB(Vector3(-CELLA * 0.55, suolo - 60.0, -CELLA * 0.55), Vector3(CELLA * 1.1, 120.0, CELLA * 1.1))
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	nodo.add_child(m)
 

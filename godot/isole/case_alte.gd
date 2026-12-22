@@ -5,13 +5,14 @@ extends Node3D
 ## dal posto, quindi sono sempre le stesse. Tre misure: vicino il modello intero, poi la copia leggera casa per casa, e nei quartieri
 ## più lontani un tetto solo per ogni fila di quattro case; oltre resta la città dipinta sul terreno. Coordinate vere.
 
-enum Tipo { CITTA, PAESE, OFFICINE }
+enum Tipo { CITTA, PAESE, OFFICINE, VILLAGGIO, CASERME }
 const CELLA := 128.0                      ## la stessa di case.py
 const QUARTIERE := 4                      ## celle per lato di un quartiere, che si apre in celle quando ci si avvicina
 const LATO := CELLA * QUARTIERE
 const SPORGE := 70.0                      ## le case di un isolato sporgono dalla cella del suo centro
 ## come case.py: colonne, righe, passo fra le case
-const POSTI: Dictionary[Tipo, Array] = {Tipo.CITTA: [8, 5, 13.6, 11.7], Tipo.PAESE: [4, 6, 24.0, 19.0], Tipo.OFFICINE: [4, 1, 33.0, 40.0]}
+const POSTI: Dictionary[Tipo, Array] = {Tipo.CITTA: [8, 5, 13.6, 11.7], Tipo.PAESE: [4, 6, 24.0, 19.0], Tipo.OFFICINE: [4, 1, 33.0, 40.0],
+	Tipo.VILLAGGIO: [8, 6, 17.0, 22.0], Tipo.CASERME: [4, 4, 34.0, 27.0]}
 const FILA := 4                           ## quante case diventano un tetto solo nei quartieri lontani
 const TESTA := 8                          ## byte prima dell'indice (quante celle, quanti isolati)
 const RIGA := 20                          ## byte per isolato
@@ -252,6 +253,14 @@ func case_della_cella(c: Vector2i, mezzo: Vector2, a_file: bool = false) -> Dict
 						_metti(ciminiere, mezzo, centro + p.rotated(giro), giro, caso, tono)
 					else:
 						_metti(capannoni, mezzo, centro + p.rotated(giro), giro + (PI if sorte < 0.56 else 0.0), caso, tono)
+				Tipo.VILLAGGIO:
+					# le case dei lavoratori delle piantagioni: in fila lungo la via, tutte girate uguali, ogni tanto una casetta dietro
+					p += Vector2(caso.randf_range(-1.2, 1.2), caso.randf_range(-1.0, 1.0))
+					_metti(grandi if sorte < 0.6 else piccole, mezzo, centro + p.rotated(giro), giro, caso, tono)
+					if sorte < 0.2:
+						_metti(piccole, mezzo, centro + (p + Vector2(caso.randf_range(-3.0, 3.0), 10.0)).rotated(giro), giro + PI * 0.5, caso, tono * 0.9)
+				Tipo.CASERME:
+					_metti(capannoni, mezzo, centro + p.rotated(giro), giro, caso, lerpf(1.0, tono, 0.4))
 	return {&"casa_grande": grandi, &"casa_piccola": piccole, &"capannone": capannoni, &"ciminiera": ciminiere}
 
 

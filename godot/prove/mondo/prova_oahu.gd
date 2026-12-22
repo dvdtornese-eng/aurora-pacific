@@ -241,8 +241,12 @@ func prova_i_dati_pesano_poco() -> void:
 	verifica(grosso < 25 * 1048576, "nessun file sopra 25 MB")
 	nota("Oahu: %.1f MB di dati in git" % (peso / 1048576.0))
 	var shader: String = FileAccess.get_file_as_string("res://isole/oahu.gdshader")
-	var letture: int = shader.substr(shader.find("void fragment")).count("texture(")
-	verifica(letture <= 7, "il terreno di Oahu fa al massimo 7 letture di texture per pixel (%d)" % letture)
+	var corpo: String = shader.substr(shader.find("void fragment"))
+	var sempre: int = 0
+	for riga: String in corpo.split("\n"):
+		sempre += riga.count("texture(") if riga.begins_with("\t") and not riga.begins_with("\t\t") else 0
+	verifica(sempre <= 5, "ogni pixel del terreno di Oahu legge al massimo 5 texture (%d): le altre stanno dietro una distanza" % sempre)
+	verifica(corpo.count("texture(") <= 10, "da vicino e sulle pareti al massimo 10 (%d)" % corpo.count("texture("))
 
 
 ## il difetto: un orlo bianco di risacca tutto attorno a Pearl Harbor. La mappa del fondale dice quanto ogni acqua è

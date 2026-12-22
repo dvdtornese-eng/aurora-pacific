@@ -45,6 +45,7 @@ class Luzon(Alta):
     PUNTI = {"clark": (0.0, 0.0), "stotsenburg": (-1900.0, 350.0), "arayat": (19728.0, -2160.0), "pinatubo": (-22600.0, 4800.0),
              **{k: ll(*CITTA[k][:2])[0] for k in ("angeles", "mabalacat", "bamban", "tarlac", "san_fernando", "manila", "dagupan")},
              "lingayen": ll(16.12, 120.25)[0], "baia_manila": ll(14.70, 120.75)[0]}
+    KUNAI_VIVO, KUNAI_GOLE = 1.0, 3.0
     TERRA_STRADE = (0.300, 0.225, 0.140)
     TONO_FORESTA = (1.45, 1.55, 1.0)
     TINTE = {"erba": (122, 122, 66), "erba2": (142, 132, 80), "foresta": (54, 66, 32), "foresta2": (40, 54, 26), "chiara": (88, 96, 48),
@@ -56,7 +57,7 @@ class Luzon(Alta):
     # la piana: risaie quasi mature o già mietute, canna fra Angeles e San Fernando; campi piccoli con argini d'erba
     ZONE = {
         "campi": [ll(16.02, 120.20, 16.05, 120.60, 15.90, 120.75, 15.72, 120.98, 15.50, 121.05, 15.15, 121.03, 14.90, 120.98, 14.74, 120.92,
-                     14.80, 120.70, 14.86, 120.52, 15.02, 120.50, 15.12, 120.585, 15.20, 120.60, 15.30, 120.60, 15.42, 120.53, 15.62, 120.44,
+                     14.80, 120.70, 14.86, 120.52, 15.02, 120.50, 15.09, 120.545, 15.155, 120.570, 15.20, 120.580, 15.30, 120.592, 15.42, 120.53, 15.62, 120.44,
                      15.85, 120.30)],
         # attorno a Clark e ai piedi dei monti: cogon e talahib, erba alta e secca
         "kunai": [ll(15.26, 120.42, 15.31, 120.61, 15.21, 120.60, 15.12, 120.585, 15.02, 120.52, 14.93, 120.45, 15.06, 120.42, 15.16, 120.44),

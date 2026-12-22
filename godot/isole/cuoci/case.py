@@ -11,10 +11,11 @@ import numpy as np
 
 MISSIONI = Path(__file__).resolve().parents[2] / "dati" / "campagna" / "missioni"
 CELLA = 128.0                                    # la stessa di case_alte.gd
-CITTA, PAESE, OFFICINE = 0, 1, 2
+CITTA, PAESE, OFFICINE, VILLAGGIO_FILE, CASERME = 0, 1, 2, 3, 4      # gli ultimi due li usa solo paesi.py
 # scacchiera degli isolati (metri) e posti dentro ognuno: colonne, righe, passo fra le case
 ISOLATO, OFFICINA, VILLAGGIO = (118.0, 66.0), (150.0, 74.0), (24.0 * 5, 19.0 * 7)
-POSTI = {CITTA: (8, 5, 13.6, 11.7), PAESE: (4, 6, 24.0, 19.0), OFFICINE: (4, 1, 33.0, 40.0)}
+POSTI = {CITTA: (8, 5, 13.6, 11.7), PAESE: (4, 6, 24.0, 19.0), OFFICINE: (4, 1, 33.0, 40.0),
+         VILLAGGIO_FILE: (8, 6, 17.0, 22.0), CASERME: (4, 4, 34.0, 27.0)}
 RIGA = np.dtype([("x", "<f4"), ("z", "<f4"), ("giro", "u1"), ("tipo", "u1"), ("quante", "<u2"), ("posti", "<u8")])
 
 
@@ -121,18 +122,22 @@ def semina(m):
 
 
 def cuoci(m):
+    return {"cella": CELLA, "file": "case.bin", "modelli": m.CASE, **scrivi_case(m.dati, semina(m))}
+
+
+def scrivi_case(dati, r):
+    """Gli isolati, ordinati per cella e con l'indice davanti, in `case.bin`. Ritorna quante case per tipo."""
     from alta import scrivi
-    r = semina(m)
     cx, cz = np.floor(r["x"] / CELLA).astype(np.int32), np.floor(r["z"] / CELLA).astype(np.int32)
     ordine = np.lexsort((r["x"], cx, cz))
     r, cx, cz = r[ordine], cx[ordine], cz[ordine]
     celle, primo, quanti = np.unique(np.stack([cz, cx], 1), axis=0, return_index=True, return_counts=True)
     indice = np.stack([celle[:, 1], celle[:, 0], primo, quanti], 1).astype("<i4")
     testa = np.array([len(celle), len(r)], "<i4")
-    scrivi(m.dati / "case.bin", np.frombuffer(testa.tobytes() + indice.tobytes() + r.tobytes(), np.uint8))
-    conti = {n: int(r["quante"][r["tipo"] == t].sum()) for n, t in (("citta", CITTA), ("paesi", PAESE), ("officine", OFFICINE))}
-    print("case:", conti, "isolati", len(r), "celle", len(celle), "KB", (m.dati / "case.bin").stat().st_size // 1024)
-    return {"cella": CELLA, "file": "case.bin", "modelli": m.CASE, **conti}
+    scrivi(dati / "case.bin", np.frombuffer(testa.tobytes() + indice.tobytes() + r.tobytes(), np.uint8))
+    conti = {n: int(r["quante"][r["tipo"] == t].sum()) for n, t in (("citta", CITTA), ("paesi", PAESE), ("officine", OFFICINE), ("villaggi", VILLAGGIO_FILE), ("caserme", CASERME)) if t < 3 or (r["tipo"] == t).any()}
+    print("case:", conti, "isolati", len(r), "celle", len(celle), "KB", (dati / "case.bin").stat().st_size // 1024)
+    return conti
 
 
 if __name__ == "__main__":
