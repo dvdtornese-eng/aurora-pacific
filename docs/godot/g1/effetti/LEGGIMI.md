@@ -41,6 +41,16 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Navi che affondano: di lato, di prua, esplosa; «sotto» = solo acqua che ribolle | NAVE_AFFONDA | foto in missione (op3-m3), prova |
 | Siluro: tuffo, scia di bolle, colonna (forza 0 = un tonfo) | SILURO_IN_ACQUA, SILURO_A_SEGNO | scia vista in missione (op3-m2); colonna: foto isolata; prova |
 | Taglio bianco del periscopio, 20 m | nave di classe «sommergibile» | foto in missione (op1-s2), prova |
+| Notte: incendi e scoppi si specchiano nel mare, il fumo si accende da sotto, fiammelle degli scarichi, vampe che illuminano l'ala | `Mondo.buio()` | foto in missione (op3-m1, op3-m3 portate di notte), prova |
+| Proiettori di navi e batterie: cercano, trovano, abbagliano. Solo da vedere: la simulazione non sa se è buio | nemico entro 6,5 km, di notte | foto in missione, prova |
+| Rovescio sotto una nuvola grossa: si vede da lontano, si attraversa; dentro si vede a un chilometro | `ambiente.rovesci`, o il livello del tempo (da 0,9 a 1,7) | foto in missione (op3-m1), prova |
+| Gocce sul parabrezza: pioggia, nuvole, schizzi di una bomba vicina | vista dalla cabina, modello col nodo `Vetro` (oggi solo il F6F) | foto in missione, prova |
+
+**Per chi scrive le missioni:** in `ambiente`, `"rovesci": 3` = le tre nuvole più grosse portano pioggia; `"rovesci": [[x, z]]` = piove
+sotto la nuvola grossa più vicina a quel punto (si muove col vento). `"fumi"`: colonne di fumo di scena. `Rovesci.quanto(pos)` dice quanto piove in un punto.
+
+**Come fa il rovescio:** chi ci sta dentro vede un altro tempo. `rovesci.gd` alza `Mondo.livello` e `Mondo.foschia` solo mentre il cielo
+disegna il fotogramma e li rimette subito: nuvole, missione e simulazione leggono sempre quelli veri (lo controlla la prova).
 
 ## Limiti sul telefono
 | Voce | Limite nel codice | Misurato |
@@ -53,6 +63,8 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Fuochi a terra da vicino | entro 3,2 km, dentro i 14 scoppi | +1 chiamata ciascuno |
 | Scie di siluri e periscopi | 14 (32 su PC) | 1 chiamata per tutte |
 | Pezzi di un aereo | 20.000 triangoli per tipo | da 12.000 (F6F) a 19.400 (B5N), 1 chiamata per tipo |
+| Luci della notte (aloni, riflessi, scarichi, fasci) | 64 (128 su PC), 5 proiettori (10) | **1 chiamata per tutte**, di giorno 0 |
+| Rovesci | 12 | 1 chiamata per tutti; da dentro +1 della pioggia del cielo |
 | Lampi che illuminano chi guarda | 3 al secondo (fotosensibilità) | controllato dalla prova |
 | Texture degli effetti | 12 MB (38 su PC), la prova si ferma sopra | 11,5 MB (34,5 su PC: erano 66) |
 | Forza massima del colore | 2,0 (oltre, il renderer Mobile taglia) | nella ricetta |
@@ -62,6 +74,7 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Chiamate in tutto, op1-s1 con gli strumenti | 400 | da 216 a 228 (Mac 291) |
 | Chiamate in tutto, op1-m1 con gli strumenti | 400 | da 314 a 384 |
 | Chiamate in tutto, op3-m3 con gli strumenti (misura del 22/12 notte) | 400 (`G1-ARCHITETTURA.md`) | **da 395 a 443**: circa 350 sono dell'interfaccia |
+| Chiamate in tutto, op3-m1 (23 nemici) sotto un rovescio | 400 | senza strumenti da 68 a 225, di cui 3 del rovescio; con gli strumenti **da 530 a 695** |
 
 Conteggi presi con il renderer Mobile a 844×390 su una scheda grafica simulata: valgono come numeri di chiamate, **non come velocità**.
 
@@ -70,6 +83,8 @@ Conteggi presi con il renderer Mobile a 844×390 su una scheda grafica simulata:
 - Quanto dopo il siluro affiorano le bolle (3 secondi nel codice) [DA VERIFICARE con fotografie dell'epoca].
 - Pearl Harbor sopra l'isola: la mappa «oahu» non c'è ancora, nelle foto i fuochi stanno sul mare aperto; mancano anche i modelli di
   hangar, corazzata e aerei parcheggiati.
+- Notte e rovesci: nessuna missione pronta li usa ancora; nelle foto il tempo e l'ora sono cambiati a mano.
+- Dalla cabina le righe della pioggia vicina (del cielo, in 2D) passano sopra i montanti: segnalato all'area mondo.
 - Mancano i modelli del siluro in corsa e del tubo del periscopio: si vede solo l'acqua.
 
 ## Scoperto provando in missione
@@ -80,7 +95,7 @@ modello e una prova lo controlla. I dati sono dell'area volo, che è avvisata: q
 - Un'altra ora o un altro aereo: `scatta.sh --inquadrature=ala --tipo=f6f --ora=21`. Verificate di notte e a 390×844: sparo, contraerea,
   bomba su nave.
 - `scatta.sh --solo=effetti --moto`: i pezzi stanno dove dicono i conti? Serve una scheda grafica anche finta, quindi non è in `prova.sh`.
-- Dentro una missione: `prove/effetti/battaglia.tscn` (`--guarda=tipo` segue un mezzo, `--fragili=2` fa affondare le navi con due bombe).
+- Dentro una missione: `prove/effetti/battaglia.tscn` (`--ora=21.5 --livello=0.7 --rovesci=x:z --dentro=CABINA` cambiano ora, tempo e vista; `--guarda=tipo` segue un mezzo, `--fragili=2` fa affondare le navi con due bombe).
 
 ## Foto (profilo telefono)
 ![Fogli del computer: a sinistra 66 MB, a destra 34,5](foto/memoria-prima-dopo.jpg)
@@ -88,6 +103,10 @@ modello e una prova lo controlla. I dati sono dell'area volo, che è avvisata: q
 ![L'Arizona e lo sbarramento, telefono in piedi, op1-s1](foto/pearl-arizona-telefono-in-piedi.jpg)
 ![Wheeler in fiamme, op1-m1](foto/pearl-wheeler.jpg)
 ![Da Ewa verso il porto, Mac, op1-s1](foto/pearl-ewa-mac.jpg)
+![Di notte: proiettori e una portaerei colpita, Mac, op3-m3](foto/notte-proiettori-mac.jpg)
+![Duello di notte, telefono, op3-m1](foto/notte-duello-telefono.jpg)
+![Si attraversa un rovescio, telefono, op3-m1](foto/rovescio-telefono.jpg)
+![Gocce sul parabrezza, Mac](foto/gocce-cabina-mac.jpg)
 ![Portaerei che affonda, missione op3-m3](foto/missione-portaerei-affonda.jpg)
 ![Due siluri in corsa, missione op3-m2](foto/missione-siluri.jpg)
 ![Lo Zero ferito e bruciato](foto/zero-ferito.jpg)
