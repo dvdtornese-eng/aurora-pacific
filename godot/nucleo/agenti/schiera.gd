@@ -49,6 +49,7 @@ func aggiungi(b: Battaglia, voce: Dictionary) -> void:
 func ordina(id: StringName, nuovo: Dictionary) -> void:
 	if not _compiti.has(id):
 		return
+	_compiti[id] = _compiti[id].duplicate()      # un ritratto della partita (Copia) può avere la stessa voce: non si cambia la sua
 	for k: String in ["compito", "punto", "quanti", "raggio_m"]:
 		if nuovo.has(k):
 			_compiti[id][k] = nuovo[k]

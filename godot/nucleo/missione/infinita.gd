@@ -141,8 +141,9 @@ func quanti(v: Array, nostro: bool) -> int:
 	return clampi(n, mini(1, int(v[0])), int(v[2]))
 
 
-## un gruppo in volo, nuovo: `v` = { gruppo, quanti, attorno, m, su, dalla (punto da cui arriva), largo, tipi?, compito? }. Falso se adesso non c'è posto
-func _manda(b: Battaglia, v: Dictionary) -> bool:
+## un gruppo in volo, nuovo: `v` = { gruppo, quanti, attorno, m, su, dalla (punto da cui arriva), largo, tipi?, compito? }. Falso se adesso non c'è posto,
+## o se comparirebbe davanti agli occhi (`comunque`: entra lo stesso dal posto migliore, perché un obiettivo lo sta già aspettando)
+func _manda(b: Battaglia, v: Dictionary, comunque: bool = false) -> bool:
 	var nome: StringName = StringName(v["gruppo"])
 	var nostro: bool = b.gruppi[nome].squadra == b.giocatore.squadra
 	var n: int = mini(quanti(v["quanti"], nostro), ARIA_MAX - in_aria(b))
@@ -156,12 +157,17 @@ func _manda(b: Battaglia, v: Dictionary) -> bool:
 	if v.has("tipi"):
 		var tipi: Array = v["tipi"]
 		cambi["tipo"] = tipi[mini(int(caso.numero() * tipi.size()), tipi.size() - 1)]
-	Riserve.rifai(b, nome, cambi)
 	var centro: Vector3 = b.luogo(StringName(v["attorno"]))
 	if is_inf(centro.x):
 		centro = b.giocatore.pos
 	var da: Vector3 = (b.luogo(StringName(v["dalla"])) if v.has("dalla") else centro - b.giocatore.avanti() * -1000.0) - centro
-	Riserve.entra(b, nome, centro, v["m"], rad_to_deg(Numeri.arcotan2(da.x, -da.z)), v.get("largo", 50.0), v["su"], caso)
+	var p: Vector3 = Riserve.posto(b, centro, v["m"], rad_to_deg(Numeri.arcotan2(da.x, -da.z)), v.get("largo", 50.0), v["su"], caso, comunque)
+	if is_inf(p.x):
+		return false
+	Riserve.rifai(b, nome, cambi)
+	var verso: Vector3 = centro - p
+	verso.y = 0.0
+	Riserve.metti(b, nome, p, verso.normalized())
 	libero_da.erase(String(nome))
 	return true
 
@@ -288,7 +294,7 @@ func _apri(b: Battaglia, e: Dictionary, t: float) -> void:
 	if ultimi.size() > ULTIMI:
 		ultimi.remove_at(0)
 	for v: Dictionary in e.get("entrano", []):
-		_manda(b, v)
+		_manda(b, v, true)
 	b.storia.stati.erase(id)
 	b.storia.scattati[id] = t                      # le condizioni «dopo» del suo obiettivo contano da qui
 	parla(b, e.get("via", []), t, true)

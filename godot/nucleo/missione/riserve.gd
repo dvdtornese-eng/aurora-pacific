@@ -7,6 +7,8 @@ extends RefCounted
 const LONTANO: float = 9000.0          ## m: da qui in poi una nave o un edificio non si distingue, si può comparire ovunque
 const LONTANO_ARIA: float = 3500.0     ## m: e un aereo, che a questa distanza è due punti sullo schermo
 const LONTANO_VIA: float = 6000.0      ## m: chi si stava guardando può sparire solo più in là
+const PIU_IN_LA: float = 1.7
+const APRE_S: float = 2.0              ## s: il volo si sta aprendo, chi c'è c'è già
 const VICINO: float = 3000.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
 const VISTA: float = 0.35              ## coseno: più di lato di così è fuori dallo schermo
 const PROVE: int = 9                   ## posti provati ogni volta, si tiene il migliore
@@ -53,23 +55,26 @@ static func rifai(b: Battaglia, nome: StringName, cambi: Dictionary) -> void:
 
 
 ## a `m` metri da `centro`, arrivando dalla parte di `gradi` (bussola) con un'apertura di `largo` gradi per parte, rivolto verso il centro.
-## Fra più posti prende quello che chi gioca non vede e che non gli sta addosso
-static func entra(b: Battaglia, nome: StringName, centro: Vector3, m: float, gradi: float, largo: float, su: float, caso: Caso) -> void:
+## Fra più posti prende quello che chi gioca non vede e che non gli sta addosso. Se lo vedrebbe comparire dovunque si prova più in
+## là; se non basta, INF (si riprova dopo), salvo `comunque`
+static func posto(b: Battaglia, centro: Vector3, m: float, gradi: float, largo: float, su: float, caso: Caso, comunque: bool = false) -> Vector3:
 	var meglio: Vector3 = Vector3.ZERO
-	var verso: Vector3 = Vector3.FORWARD
 	var voto: float = -INF
-	for k: int in PROVE:
+	var buono: bool = false
+	for k: int in PROVE * 2:
+		if k == PROVE and buono:
+			break
 		var dir: Vector3 = Campagna.verso(gradi + caso.tra(-largo, largo))
-		var p: Vector3 = centro + dir * m * caso.tra(0.9, 1.1)
+		var p: Vector3 = centro + dir * m * caso.tra(0.9, 1.1) * (1.0 if k < PROVE else PIU_IN_LA)
 		var d: float = p.distance_to(b.giocatore.pos)
 		var v: float = minf(d, 6000.0) * 0.001 + (4.0 if fuori_vista(b, p, LONTANO_ARIA) else 0.0) - (50.0 if d < VICINO else 0.0) \
 				- (100.0 if Compiti.piano(p, b._centro) > b._raggio * 0.95 else 0.0)
 		if v > voto:
 			voto = v
 			meglio = p
-			verso = -dir
+			buono = b.secondi() < APRE_S or fuori_vista(b, p, LONTANO_ARIA)
 	meglio.y = clampf(centro.y + su, b.mondo.quota_suolo(meglio.x, meglio.z) + SOPRA_TERRA, b._centro.y - SOTTO_IL_TETTO)
-	metti(b, nome, meglio, verso)
+	return meglio if buono or comunque else Vector3.INF
 
 
 static func metti(b: Battaglia, nome: StringName, p: Vector3, verso: Vector3) -> void:
