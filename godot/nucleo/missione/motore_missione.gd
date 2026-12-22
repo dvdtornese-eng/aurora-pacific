@@ -427,6 +427,8 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			_radio(a, giro, b)
 		"compito":
 			b.ordina(StringName(a["gruppo"]), a["compito"])
+		"agenti":
+			b.schiera.ordina(StringName(a["chi"]), a)
 		"entra":
 			b.entra(StringName(a["gruppo"]), a.get("accanto", {}), a.get("arriva", {}))
 		"ripara":

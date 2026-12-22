@@ -38,6 +38,7 @@ var vetro: GocceVetro = GocceVetro.new()
 var rottami: Rottami = Rottami.new()
 var danni: DanniVisibili = DanniVisibili.new()
 var sfondo: BattagliaSfondo = BattagliaSfondo.new()     ## la battaglia viva attorno (sfondo/): si vede e non decide niente
+var veicoli: VeicoliVisti = VeicoliVisti.new()          ## carri e jeep veri degli agenti (agenti/)
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
@@ -54,7 +55,7 @@ var _primo_passo: int = -1                         ## il primo passo di simulazi
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, sfondo]:
+	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, sfondo, veicoli]:
 		add_child(n)
 	sfondo.traccianti = traccianti
 	sfondo.nastri = nastri
