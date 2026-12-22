@@ -104,6 +104,11 @@ sul palco resta il fondale e si sente la voce, con gli stessi segnali `frase` e 
 piatta e asciutta. In picchiata conta le quote sempre più forte (da 3 decibel sotto a 2 sopra) fino a «Drop it! Now!»; nell'appello finale tutti parlano
 piano, e «Three? ... Three, answer me.» tiene la pausa vuota. Il respiro dopo la richiamata Kokoro non lo sa fare: serve un suono registrato.
 
+**«Decollo sotto le bombe» e «Wake non si arrende».** Briefing, radio e debriefing (`op1-m1_…`, 35 battute radio; `op1-m2_…`, 49). Il volto del briefing è sempre il
+capo, quindi am_michael. Pearl Harbor: torre di Wheeler am_echo, il Due am_liam. Wake: comando a terra am_onyx, il Due am_adam, il Tre am_fenrir. La torre grida fino
+a «In quanti siete, lassù?», detta piano; a Wake il Due, che non vede più, perde a ogni frase volume e passo. Grida e mezza voce sono fatte dopo la sintesi
+(`sforzo`, vedi `LEGGIMI.md`): è un effetto, non recitazione.
+
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
@@ -118,7 +123,7 @@ fotogramma di solo calcolo sul computer di prova. Oltre 160 m non si disegna e n
 
 ## 8. Che cosa è provato e che cosa no
 
-Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 16 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
+Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 17 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
 si chiudono; nessuna forma supera i limiti; bocca e voce distano meno di 5 millesimi di secondo nel 95% dei fotogrammi, anche dopo un blocco di un terzo di secondo; volto intero e testo
 libero su iPhone e iPad nei due versi e su Mac. Le foto sono fatte col renderer Mobile e una scheda grafica simulata.
 
@@ -127,7 +132,8 @@ Non provato o provvisorio:
 - **iPhone, iPad e Mac veri**: né prestazioni né audio.
 - **Voci**: nessuna persona le ha ancora ascoltate. Tono e recitazione li giudica solo un orecchio. Le voci non inglesi non sono passate da nessun riconoscimento.
 - **Traduzioni** in spagnolo, francese, tedesco, giapponese e portoghese: non riviste da chi parla la lingua.
-- **Pilota nella cabina vera**: i modelli di Wildcat e Zero non sono ancora nel progetto. Altezza della testa sotto il vetro, mani sui comandi e gambe vanno guardate lì.
+- **Pilota nella cabina vera**: visto solo nell'F6F Hellcat, in foto col processore grafico simulato. «occhi» spostato in avanti di 22 cm (z 0,70): prima la testa entrava di 9 cm nel
+  poggiatesta. `prova_testa_sotto_il_vetro` lo controlla su ogni aereo di `mezzi/aerei/`, in sette posizioni della testa. Wildcat e Zero non sono ancora nel progetto.
 - **Mani**: chiuse a pugno, senza una cloche in mezzo; le dita non si muovono.
 - **Denti e interno della bocca** non vengono da Meshy: sono superfici semplici aggiunte in Blender dallo script, in ombra dietro le labbra. Sono provvisori; vedi il punto 2 sotto.
 - **Occhi**: sono dipinti sul volto, quindi lo sguardo non si sposta.

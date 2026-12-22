@@ -18,6 +18,10 @@
       "perche": "foglietti piatti su cui si disegnano gli sbuffi delle nuvole"
     },
     {
+      "percorso": "res://isole/terreno.gd",
+      "perche": "piastrella piana del terreno: la quota la mette lo shader dalla mappa"
+    },
+    {
       "percorso": "res://prove/interfaccia/prova_menu_aiuto.gd",
       "perche": "aerei finti di scatole per provare il menu senza i modelli veri: solo nelle prove, il gioco non li vede"
     }

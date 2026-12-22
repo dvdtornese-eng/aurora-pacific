@@ -1,7 +1,7 @@
 extends Prova
 ## L'ambiente di una missione: mappa, sole vero, mare aperto; e la terra della simulazione uguale a quella disegnata.
 
-const MISSIONE: Dictionary = { "id": "x", "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] } }
+const MISSIONE: Dictionary = { "id": "x", "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] } }
 
 
 func prova_ora_e_sole_veri() -> void:

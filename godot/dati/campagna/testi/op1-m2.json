@@ -70,7 +70,7 @@
   "op1-m2.radio.due_salta": { "voce": "due", "en": "Engine's quit. I can't see you. I'm getting out.", "it": "Il motore è fermo. Non ti vedo più. Mi butto." },
   "op1-m2.radio.la_barca": { "voce": "terra", "en": "We see the chute. The boat's on its way.", "it": "Vediamo il paracadute. La barca sta partendo." },
   "op1-m2.radio.i_pezzi": { "voce": "due", "en": "She's finished. Take the parts. The others are going to need them.", "it": "È da buttare. Prendetele i pezzi. Serviranno alle altre." },
-  "op1-m2.radio.quanti_volano": { "voce": "capo", "en": "Wake, how many have we got that still fly?", "it": "Wake, quanti ne abbiamo che volano ancora?" },
+  "op1-m2.radio.quanti_volano": { "voce": "capo", "en": "How many have we got that still fly, Wake?", "it": "Wake, quanti ne abbiamo che volano ancora?" },
   "op1-m2.radio.per_domani": { "voce": "terra", "en": "Enough for tomorrow.", "it": "Abbastanza per domani." },
   "op1-m2.radio.cinque_giu": { "voce": "due", "en": "Five's in the water! Five's down!", "it": "Cinque è in acqua! Cinque è giù!" },
   "op1-m2.radio.torna": { "voce": "capo", "en": "Nothing out there, Five. Come back this way.", "it": "Laggiù non c'è niente, Cinque. Torna da questa parte." },

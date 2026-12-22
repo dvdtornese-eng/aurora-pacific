@@ -69,7 +69,7 @@ Le quote del terreno sono dati, non il risultato di uno shader. Per ogni teatro:
 
 Le onde si vedono ma **non decidono**: per la simulazione il mare è a quota 0. Il moto della nave sull'onda lunga lo calcola il nucleo (sul ponte si atterra), il mare le si disegna attorno.
 
-`Battaglia.prepara` chiama `mondo.apri(ambiente.mappa)`; piste e punti sono in `mondo.mappa`. Ora, tempo, vento e mappa li stabilisce la missione e li mette `avvio/ambiente.gd`: con `data` e `fuso` in `ambiente` il sole sta all'altezza vera di quel giorno in quel posto. Una mappa che non esiste («mare») vuol dire mare aperto, senza `isole/`.
+`Battaglia.prepara` chiama `mondo.apri(ambiente.mappa)`; piste e punti sono in `mondo.mappa`. Ora, tempo, vento e mappa li stabilisce la missione e li mette `avvio/ambiente.gd`: con `data`, `fuso`, `lat` e `lon` in `ambiente` il sole sta all'altezza vera di quel giorno in quel posto. Una mappa che non esiste («mare») vuol dire mare aperto, senza `isole/`.
 
 ## 7. Modelli
 

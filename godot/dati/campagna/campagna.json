@@ -336,7 +336,8 @@
     "Tipo di caccia giapponese a Roi (jfight usato come controfigura).",
     "Modello del gioco g3m = G4M Betty: per le missioni di dicembre su Wake servirebbe un vero G3M (MANCA:G3M).",
     "op1-m1: ora esatta del secondo decollo da Wheeler, verso della pista, posto delle batterie americane; Zero o picchiatore in coda a Taylor (F21 parla di un aereo con mitragliere, F24 di uno Zero).",
-    "op1-m2: forma dell'atollo e posto della spiaggia dove scese Elrod; vento e nubi dell'11 dicembre (le fonti dicono solo mare grosso e vento forte la sera prima); dove stavano i fusti sul Kongo Maru e i siluri sul Tenryu."
+    "op1-m2: forma dell'atollo e posto della spiaggia dove scese Elrod; vento e nubi dell'11 dicembre (le fonti dicono solo mare grosso e vento forte la sera prima); dove stavano i fusti sul Kongo Maru e i siluri sul Tenryu.",
+    "op1-m2: fuso orario di Wake nel dicembre 1941 (qui +11: il sole sorge verso le 6:20, i Wildcat decollano al buio e alle 7 la luce è bassa)."
    ],
    "discordanze": [
     "Caccia decollati a Pearl Harbor: af.mil dice sei aerei; il museo dell'Esercito (F18) parla di cinque piloti; il museo USAF racconta quattro P-36 decollati da Wheeler, che sommati ai soli Welch e Taylor e al pilota di Bellows superano sei. army.mil riporta 25 missioni di volo dell'Army nella giornata. I numeri non vanno detti in gioco.",
@@ -517,15 +518,15 @@
      "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
       {
-       "se": "se finiscono le bombe e il trasporto non brucia",
+       "se": "finiscono le bombe e il trasporto non brucia",
        "allora": "si incendiano i fusti con le mitragliatrici, passata dopo passata, prima che la nave sia troppo lontana"
       },
       {
-       "se": "se il cacciatorpediniere colpito dal Due resta indietro",
+       "se": "il cacciatorpediniere colpito dal Due resta indietro",
        "allora": "la radio chiede di finirlo, ma salta in aria prima che qualcuno sganci"
       },
       {
-       "se": "se il Due ha l'olio sul vetro e non vede",
+       "se": "il Due ha l'olio sul vetro e non vede",
        "allora": "gli si vola davanti, piano, fino alla spiaggia; se lo si perde si butta con il paracadute"
       }
      ],

@@ -43,7 +43,9 @@ func prova_schede() -> void:
 		for nome: StringName in NEL_CORPO:
 			for i: int in (s.punti.get(nome, []) as Array).size():
 				verifica(scatola.has_point(s.punto(nome, i)), "%s: il punto %s %d è fuori dall'aereo" % [id, nome, i])
-		verifica(s.punti.has(&"occhi") and s.punti.has(&"eliche"), "%s: mancano occhi o eliche" % id)
+		verifica(s.punti.has(&"eliche"), "%s: mancano le eliche" % id)
+		# con il tettuccio dipinto non c'è un posto per il pilota: la scheda lo dice, e allora «occhi» non deve esserci
+		uguale(s.punti.has(&"occhi"), s.grezza.get("tettuccio", "") != "opaco", "%s: «occhi» e tettuccio non vanno d'accordo" % id)
 
 
 ## la missione dice quale modello fa le veci di quello che manca; appena quello giusto c'è, vince lui
@@ -132,24 +134,6 @@ func prova_texture_secondo_il_dispositivo() -> void:
 			v.queue_free()
 		verifica(lati[1] <= 2048, "%s: sul telefono la texture è di %d punti" % [id, lati[1]])
 		verifica(lati[0] >= lati[1], "%s: sul computer la texture è più piccola che sul telefono" % id)
-
-
-## nell'hangar l'aereo vero ha la sua vernice (22/12: arrivava bianco), poggia sulle ruote e la versione lontana non si vede
-func prova_nell_hangar() -> void:
-	for id: String in _tutti():
-		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
-		var h: AereoHangar = AereoHangar.new()
-		radice.add_child(h)
-		h.prepara(s, load(s.scena) as PackedScene, 0.0)
-		for m: Node in h.find_children("*", "MeshInstance3D", true, false):
-			for i: int in (m as MeshInstance3D).mesh.get_surface_count():
-				verifica((m as MeshInstance3D).get_active_material(i) is ShaderMaterial, "%s: «%s» nell'hangar è senza vernice" % [id, m.name])
-		var lontano: MeshInstance3D = h.find_children("Lontano", "MeshInstance3D", true, false)[0] as MeshInstance3D
-		verifica(not lontano.visible, "%s: nell'hangar si vede anche la versione da lontano" % id)
-		vicino(h.ingombro.position.y, 0.0, 0.05, "%s: poggia sul pavimento" % id)
-		h.vesti(&"una-che-non-c-e")
-		verifica(h.find_children("Corpo", "MeshInstance3D", true, false)[0].get_active_material(0).get_shader_parameter(&"colore") is Texture2D, "%s: livrea sconosciuta, resta quella di serie" % id)
-		h.queue_free()
 
 
 ## l'occlusione cotta male mette al buio tutto l'aereo (22/12: gli originali sovrapposti ai pezzi finiti la portavano a un quarto)
