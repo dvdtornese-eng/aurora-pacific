@@ -3,6 +3,9 @@ extends RefCounted
 ## L'unica porta del gioco verso carriera e conto. Niente autoload: nasce alla prima richiesta e non aspetta mai la rete.
 ## Chi mostra il conto o la carriera ascolta Archivio.conto().stato_cambiato e .carriera_cambiata.
 
+## la classifica in rete si vede solo se è accesa: metterci i giocatori veri lo decide Davide
+static var con_classifica: bool = false
+
 static var _conto: ServizioConto = null
 static var _contata: WeakRef = null
 
@@ -53,6 +56,16 @@ static func pilota() -> Dictionary:
 static func missione(chiave: String) -> Dictionary:
 	var m: Dictionary = RegoleCarriera.missioni(conto().leggi_carriera()).get(chiave, {})
 	return {"stelle": m.get("stelle", [0, 0, 0]), "volte": m.get("volte", 0), "riuscite": m.get("riuscite", 0), "tempo": m.get("tempo", 0)}
+
+
+## chi volerà col giocatore in questa missione (Compagni.assegna su una copia: non scrive niente)
+static func compagni(dati_missione: Dictionary) -> Array[Dictionary]:
+	return Compagni.assegna(conto().leggi_carriera(), dati_missione)
+
+
+## la squadriglia per il libretto: { vivi, caduti }
+static func squadriglia(parte: String) -> Dictionary:
+	return Compagni.elenco(conto().leggi_carriera(), parte)
 
 
 ## un volo finito: punti, stelle, medaglie, promozione (vedi RegoleCarriera.fine_missione). Con «partita» in `esito`

@@ -100,6 +100,20 @@ static func dato(nome: String, valore: String, p: float) -> HBoxContainer:
 	return h
 
 
+## un compagno di squadriglia (Compagni): il nome, e che cosa ha fatto finora
+static func compagno(chi: Dictionary, p: float, col_grado: bool = false) -> HBoxContainer:
+	var fatti: String = Traduzioni.t("First flight")
+	if chi["v"] > 0:
+		fatti = Traduzioni.t("{} %s · {} %s" % ["kill" if chi["a"] == 1 else "kills", "flight" if chi["v"] == 1 else "flights"], [chi["a"], chi["v"]])
+	if col_grado:
+		fatti = Traduzioni.t(RegoleCarriera.NOMI_GRADO[Compagni.grado(chi["a"])]) + "\n" + fatti
+	if chi["s"] == 1:
+		fatti += "\n" + (Traduzioni.t("Wounded: back after one more flight") if chi["r"] == 1 else Traduzioni.t("Wounded: back in {} flights", [chi["r"]]))
+	var h: HBoxContainer = dato(chi["n"], fatti, p)
+	(h.get_child(0) as Label).size_flags_stretch_ratio = 0.5   # nomi corti: i fatti stanno su una riga anche sul telefono di lato
+	return h
+
+
 ## scelte una accanto all'altra (vanno a capo da sole). `opzioni`: coppie [scritta, valore]
 static func gruppo(nome: String, opzioni: Array, valore: Variant, azione: Callable, p: float) -> VBoxContainer:
 	var v: VBoxContainer = VBoxContainer.new()

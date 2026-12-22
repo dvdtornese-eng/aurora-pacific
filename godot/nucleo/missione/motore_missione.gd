@@ -26,6 +26,7 @@ var _t: float = 0.0
 var _misurate: Array = []                         ## le condizioni a tempo della missione, prese dai dati
 var _ali: Dictionary[StringName, Gesti] = {}       ## gruppo → i colpi d'ala del suo primo aereo
 var _durate: Dictionary[String, float] = {}       ## condizione → secondi
+var _pallottole: Array = []                       ## le condizioni «evento» che contano i colpi a segno su un aereo
 
 
 ## da chiamare durante il caricamento: le nuvole in cui ci si nasconde costano un quinto di secondo, in volo si sentirebbe
@@ -124,7 +125,22 @@ func stelle(b: Battaglia) -> Array[bool]:
 func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
 			Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
-		successi.append({"tipo": Evento.Tipo.keys()[e.tipo], "chi": b.gruppo_di(e.chi), "da": b.gruppo_di(e.da), "nome": String(e.nome)})
+		successi.append(_successo(e, b))
+	elif e.tipo == Evento.Tipo.COLPO_AEREO and not _pallottole.is_empty():
+		# in una mischia sono centinaia: si tiene solo quello che una condizione della missione sta ancora aspettando
+		var s: Dictionary = _successo(e, b)
+		if _pallottole.any(func(c: Dictionary) -> bool: return _corrisponde(s, c) and not vera(c, b)):
+			successi.append(s)
+
+
+static func _successo(e: Evento, b: Battaglia) -> Dictionary:
+	return {"tipo": Evento.Tipo.keys()[e.tipo], "chi": b.gruppo_di(e.chi), "da": b.gruppo_di(e.da), "nome": String(e.nome)}
+
+
+## quel fatto è uno di quelli che la condizione «evento» conta
+static func _corrisponde(s: Dictionary, c: Dictionary) -> bool:
+	return s["tipo"] == c["evento"] and (not c.has("chi") or String(s["chi"]) in _nomi(c["chi"])) \
+			and (not c.has("da") or String(s["da"]) in _nomi(c["da"])) and (not c.has("nome") or s["nome"] == c["nome"])
 
 
 # ---- condizioni a tempo ----
@@ -135,6 +151,8 @@ func _raccogli(x: Variant) -> void:
 			_raccogli(y)
 	elif x is Dictionary:
 		var d: Dictionary = x
+		if d.get("evento", "") is String and d.get("evento", "") == "COLPO_AEREO":
+			_pallottole.append(d)
 		if d.get("tipo", "") is String and d.get("tipo", "") in A_TEMPO:
 			if not _misurate.has(d):              # scritta uguale in due inneschi si conta una volta sola, se no i secondi corrono doppi
 				_misurate.append(d)
@@ -261,8 +279,7 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 		"evento":
 			var n: int = 0
 			for s: Dictionary in successi:
-				if s["tipo"] == c["evento"] and (not c.has("chi") or String(s["chi"]) in _nomi(c["chi"])) \
-						and (not c.has("da") or String(s["da"]) in _nomi(c["da"])) and (not c.has("nome") or s["nome"] == c["nome"]):
+				if _corrisponde(s, c):
 					n += 1
 			return n >= int(c["almeno"])
 		"tutte":
