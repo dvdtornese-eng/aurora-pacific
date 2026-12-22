@@ -1,0 +1,1172 @@
+{
+ "id": "ki21",
+ "nome": "Mitsubishi Ki-21-IIb «Sally»",
+ "origine": {
+  "file": "mitsubishi_ki-21-iib__4318.glb",
+  "pagina": "https://sketchfab.com/3d-models/b0077c4141dc4a4fa980c982682cbf40",
+  "muso": "-y",
+  "apertura": 22.5,
+  "beccheggio": 8.2,
+  "centro": [
+   0,
+   2.3,
+   -2.91
+  ]
+ },
+ "misure_vere": {
+  "apertura": 22.5,
+  "lunghezza": 16.0,
+  "sporge": 0.25
+ },
+ "vernici": [
+  "paint"
+ ],
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.2,
+    0.23,
+    0.19
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.05,
+    0.06,
+    0.05
+   ],
+   "ruvido": 0.7
+  },
+  "sotto": {
+   "colore": [
+    0.2,
+    0.22,
+    0.2
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "pezzi": [
+  {
+   "gruppo": "insegna",
+   "nodo": "Segni",
+   "nota": "stemma del 14° Sentai sulla deriva: appoggiato sulla pelle nell'originale",
+   "sopra": [
+    "derive",
+    "timone"
+   ],
+   "materiale": "Palette.*001",
+   "facce": [
+    1000,
+    8000
+   ],
+   "scatola": [
+    [
+     -0.16,
+     0.16
+    ],
+    [
+     0.1,
+     2.4
+    ],
+    [
+     8.11,
+     10.61
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    1824,
+    1824
+   ],
+   "scatola": [
+    [
+     7.2,
+     8.8
+    ],
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -0.29,
+     1.31
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    2208,
+    2208
+   ],
+   "scatola": [
+    [
+     0.4,
+     0.8
+    ],
+    [
+     -1.1,
+     0.3
+    ],
+    [
+     5.91,
+     7.31
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "filo dell'antenna",
+   "facce": [
+    18,
+    24
+   ],
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     -0.1,
+     0.1
+    ],
+    [
+     1.8,
+     2.5
+    ],
+    [
+     -2.09,
+     9.31
+    ]
+   ]
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "Palette.*00[348]",
+   "scatola": [
+    [
+     -13,
+     13
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -6.49,
+     11.51
+    ]
+   ]
+  },
+  {
+   "gruppo": "eliche",
+   "nodo": "Elica",
+   "lati": "2",
+   "facce": [
+    300,
+    2000
+   ],
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     0.8,
+     4.6
+    ],
+    [
+     -3,
+     2
+    ],
+    [
+     -3.79,
+     -3.095
+    ]
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "facce": [
+    2700,
+    3000
+   ],
+   "materiale": "paint",
+   "scatola": [
+    [
+     -3.6,
+     3.6
+    ],
+    [
+     -0.4,
+     0
+    ],
+    [
+     9.61,
+     10.61
+    ]
+   ]
+  },
+  {
+   "gruppo": "timone",
+   "nodo": "Timone",
+   "materiale": "fin_paint",
+   "scatola": [
+    [
+     -0.15,
+     0.15
+    ],
+    [
+     -0.7,
+     2.5
+    ],
+    [
+     9.41,
+     10.86
+    ]
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    2600,
+    2900
+   ],
+   "scatola": [
+    [
+     5.6,
+     10.7
+    ],
+    [
+     -0.5,
+     0.4
+    ],
+    [
+     0.71,
+     2.41
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "scatola": [
+    [
+     2.25,
+     3.05
+    ],
+    [
+     -2.9,
+     -1.2
+    ],
+    [
+     -1.29,
+     0.36
+    ]
+   ]
+  },
+  {
+   "gruppo": "ruotino",
+   "scatola": [
+    [
+     -0.15,
+     0.15
+    ],
+    [
+     -1.4,
+     -0.5
+    ],
+    [
+     9.31,
+     10.11
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "facce": [
+    50000,
+    60000
+   ],
+   "scatola": [
+    [
+     -1,
+     1
+    ],
+    [
+     -2,
+     2
+    ],
+    [
+     -6.49,
+     11.51
+    ]
+   ]
+  },
+  {
+   "gruppo": "gondole",
+   "materiale": "nac_paint",
+   "scatola": [
+    [
+     -4,
+     4
+    ],
+    [
+     -1.8,
+     1
+    ],
+    [
+     -2.49,
+     3.51
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "materiale": "paint",
+   "facce": [
+    9000,
+    13000
+   ],
+   "scatola": [
+    [
+     -13,
+     13
+    ],
+    [
+     -1.3,
+     1.5
+    ],
+    [
+     -2.49,
+     4.51
+    ]
+   ]
+  },
+  {
+   "gruppo": "derive",
+   "materiale": "fin_paint",
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -0.3,
+     2.6
+    ],
+    [
+     7.01,
+     10.51
+    ]
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "materiale": "paint",
+   "facce": [
+    8000,
+    9500
+   ],
+   "scatola": [
+    [
+     -4.3,
+     4.3
+    ],
+    [
+     -0.5,
+     0.5
+    ],
+    [
+     7.51,
+     11.51
+    ]
+   ]
+  },
+  {
+   "gruppo": "cofani",
+   "materiale": "Palette.*002",
+   "scatola": [
+    [
+     -4,
+     4
+    ],
+    [
+     -1.8,
+     1
+    ],
+    [
+     -3.29,
+     -1.39
+    ]
+   ]
+  },
+  {
+   "gruppo": "cofani",
+   "facce": [
+    288,
+    504
+   ],
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     -4,
+     4
+    ],
+    [
+     -1.8,
+     1
+    ],
+    [
+     -3.29,
+     -1.39
+    ]
+   ]
+  },
+  {
+   "gruppo": "motori",
+   "scatola": [
+    [
+     -4,
+     4
+    ],
+    [
+     -1.8,
+     1
+    ],
+    [
+     -3.29,
+     -0.69
+    ]
+   ],
+   "facce": [
+    48,
+    48
+   ],
+   "materiale": "Palette.*001"
+  },
+  {
+   "gruppo": "telai",
+   "facce": [
+    140,
+    1200
+   ],
+   "scatola": [
+    [
+     -1,
+     1
+    ],
+    [
+     -1.8,
+     1.6
+    ],
+    [
+     -5.59,
+     6.51
+    ]
+   ]
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -13,
+     13
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -6.49,
+     11.51
+    ]
+   ]
+  }
+ ],
+ "superfici": {
+  "Flap_dx": {
+   "da": "ali",
+   "tratti": [
+    {
+     "a": [
+      3.5,
+      0,
+      1.83
+     ],
+     "b": [
+      5.745,
+      0,
+      1.53
+     ],
+     "a_dietro": [
+      3.5,
+      0,
+      3.11
+     ],
+     "b_dietro": [
+      5.745,
+      0,
+      2.61
+     ],
+     "mezza_altezza": 0.3
+    }
+   ]
+  }
+ },
+ "elica": {
+  "centro": [
+   2.65,
+   -0.8,
+   -3.21
+  ],
+  "raggio": 1.71,
+  "pale": 3,
+  "verso": 1,
+  "specchio": true
+ },
+ "carrello": {
+  "Carrello_dx": {
+   "perno": [
+    2.65,
+    -1.4,
+    -0.69
+   ],
+   "chiuso": {
+    "piega": -112
+   }
+  }
+ },
+ "triangoli": {
+  "fusoliera": 6900,
+  "gondole": 3700,
+  "ali": 4300,
+  "derive": 900,
+  "coda": 1900,
+  "cofani": 2000,
+  "motori": 900,
+  "telai": 2900,
+  "particolari": 1700,
+  "ruotino": 600,
+  "eliche": 1350,
+  "equilibratore": 1200,
+  "timone": 900,
+  "Flap": 500,
+  "alettoni": 600,
+  "carrello": 1100,
+  "vetro": 2000,
+  "lontano": 2800
+ },
+ "fodera": [
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     2
+    ],
+    [
+     -5.29,
+     8.71
+    ]
+   ],
+   "colore": "#4A5440",
+   "dentro": 0.03,
+   "triangoli": 1300
+  },
+  {
+   "gruppo": "gondole",
+   "scatola": [
+    [
+     0,
+     4
+    ],
+    [
+     -2,
+     0.4
+    ],
+    [
+     -1.89,
+     2.51
+    ]
+   ],
+   "colore": "#23292A",
+   "dentro": 0.03,
+   "triangoli": 700
+  }
+ ],
+ "lontano": [
+  "fusoliera",
+  "gondole",
+  "ali",
+  "derive",
+  "coda",
+  "cofani",
+  "equilibratore",
+  "timone",
+  "Flap",
+  "alettoni"
+ ],
+ "texture": 4096,
+ "ruvido": 0.55,
+ "livrea": {
+  "nota": "14° Sentai: verde scuro sopra e sui fianchi, grigio-verde dell'Esercito sotto, una fascia bianca da combattimento. Senza coccarda sulla fusoliera: nell'Esercito arriva dalla primavera del 1942",
+  "classi": {
+   "verde": "#3a4434",
+   "grigio": "#97a08c"
+  },
+  "forza": 0.7,
+  "macchie": 0.16,
+  "zone": [
+   {
+    "colore": "#8D967F"
+   },
+   {
+    "colore": "#3B4632",
+    "su": [
+     -0.3,
+     2
+    ],
+    "sfuma_su": 0.14,
+    "y": [
+     -0.92,
+     9
+    ],
+    "sfuma": 0.09,
+    "onda": 0.1
+   },
+   {
+    "colore": "#8D967F",
+    "su": [
+     -2,
+     -0.3
+    ],
+    "sfuma_su": 0.12
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     1.2,
+     9.6,
+     10.8
+    ],
+    "davanti": [
+     -1.427,
+     -0.361,
+     -0.181
+    ],
+    "dietro": [
+     3.316,
+     1.471,
+     1.155
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.14,
+     0.32,
+     0.55
+    ],
+    "dove": {
+     "x": [
+      0.9,
+      10.8
+     ],
+     "y": [
+      -1.2,
+      0.5
+     ],
+     "z": [
+      -2.49,
+      3.51
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.35,
+     3.6,
+     4.35,
+     5.1,
+     5.72,
+     6.5,
+     7.3,
+     8.1,
+     8.9,
+     9.7,
+     10.6
+    ],
+    "dove": {
+     "x": [
+      1.0,
+      11.2
+     ],
+     "y": [
+      -1.0,
+      0.5
+     ],
+     "z": [
+      -1.49,
+      3.51
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -4.51,
+     -3.59,
+     -2.84,
+     -0.34,
+     0.61,
+     1.51,
+     2.51,
+     3.51,
+     4.41,
+     5.26,
+     6.16,
+     7.01,
+     7.91,
+     8.81
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.85
+     ],
+     "z": [
+      -5.49,
+      9.51
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -1.2,
+     -0.62,
+     -0.05
+    ],
+    "dove": {
+     "x": [
+      0.2,
+      0.85
+     ],
+     "z": [
+      -4.49,
+      9.11
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.75,
+     1.4,
+     2.1,
+     2.8
+    ],
+    "dove": {
+     "x": [
+      0.5,
+      3.9
+     ],
+     "y": [
+      -0.45,
+      0
+     ],
+     "z": [
+      7.71,
+      10.61
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.35,
+     0.95,
+     1.55,
+     2.1
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      0.2,
+      2.5
+     ],
+     "z": [
+      7.91,
+      10.71
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -1.04,
+     -0.19,
+     0.81,
+     1.71
+    ],
+    "dove": {
+     "x": [
+      1.8,
+      3.5
+     ],
+     "y": [
+      -1.7,
+      0.2
+     ],
+     "z": [
+      -1.59,
+      2.91
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "hinomaru",
+    "lato": "sopra",
+    "centro": [
+     8.0,
+     0.51
+    ],
+    "misura": 1.4,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "sotto",
+    "centro": [
+     8.0,
+     0.51
+    ],
+    "misura": 1.4,
+    "specchio": true
+   },
+   {
+    "forma": "fascia",
+    "lato": "fianchi",
+    "colore": "#D9D8D0",
+    "x": [
+     0,
+     0.85
+    ],
+    "z": [
+     7.46,
+     7.71
+    ]
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#8E918F",
+  "fumo": [
+   {
+    "da": [
+     3.33,
+     -1.2,
+     -1.21
+    ],
+    "lungo": 2.6,
+    "largo": 0.2,
+    "forza": 0.7
+   },
+   {
+    "da": [
+     1.97,
+     -1.2,
+     -1.21
+    ],
+    "lungo": 2.6,
+    "largo": 0.2,
+    "forza": 0.7
+   }
+  ],
+  "consumo": [
+   {
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.8,
+      11.2
+     ],
+     "z": [
+      -1.59,
+      -0.39
+     ],
+     "y": [
+      -1.1,
+      0.5
+     ]
+    },
+    "quanto": 0.28
+   },
+   {
+    "dove": {
+     "su": [
+      0.2,
+      2
+     ],
+     "x": [
+      0.8,
+      11.2
+     ],
+     "z": [
+      -1.59,
+      3.51
+     ]
+    },
+    "quanto": 0.16
+   },
+   {
+    "dove": {
+     "su": [
+      0.2,
+      2
+     ],
+     "x": [
+      0.7,
+      2.0
+     ],
+     "z": [
+      -1.29,
+      2.31
+     ],
+     "y": [
+      -1,
+      0.2
+     ]
+    },
+    "quanto": 0.24
+   },
+   {
+    "dove": {
+     "x": [
+      1.7,
+      3.6
+     ],
+     "y": [
+      -1.1,
+      0.3
+     ],
+     "z": [
+      -1.79,
+      2.01
+     ]
+    },
+    "quanto": 0.26
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.85
+     ],
+     "y": [
+      -0.8,
+      1.0
+     ],
+     "z": [
+      -5.49,
+      10.01
+     ]
+    },
+    "quanto": 0.14
+   },
+   {
+    "dove": {
+     "su": [
+      0.2,
+      2
+     ],
+     "x": [
+      0.5,
+      3.8
+     ],
+     "y": [
+      -0.4,
+      0
+     ],
+     "z": [
+      7.51,
+      11.51
+     ]
+    },
+    "quanto": 0.17
+   }
+  ],
+  "scaglie": 0.5,
+  "metallico": 0.5
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/b0077c4141dc4a4fa980c982682cbf40 «Mitsubishi Ki-21-IIb (4318)»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta ki21.json: messo in linea di volo, tolti filo e coccarde appoggiate, parti mobili sui perni, flap ritagliati nell'ala, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Colori degli interni, dei vetri, dei motori e stemma della deriva dall'originale; vernici, giunti e coccarde disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1941-12-07",
+  "al": "1944-12-31",
+  "licenza": "cc0",
+  "tettuccio": "trasparente",
+  "uso": "Bombardiere dell'Esercito giapponese: Clark Field (op1-g1).",
+  "lontano_da": 425,
+  "elica_raggio": 1.71,
+  "elica_pale": 3,
+  "punti": {
+   "occhi": [
+    [
+     -0.32,
+     0.28,
+     -1.39
+    ]
+   ],
+   "torrette": [
+    [
+     0,
+     0.95,
+     3.81
+    ],
+    [
+     0,
+     -0.7,
+     -5.19
+    ],
+    [
+     -0.75,
+     -0.4,
+     5.71
+    ],
+    [
+     0.75,
+     -0.4,
+     5.71
+    ]
+   ],
+   "scarichi": [
+    [
+     3.33,
+     -1.2,
+     -1.19
+    ],
+    [
+     -3.33,
+     -1.2,
+     -1.19
+    ]
+   ],
+   "luci": [
+    [
+     11.2,
+     0.36,
+     0.42
+    ],
+    [
+     -11.2,
+     0.36,
+     0.42
+    ],
+    [
+     0,
+     -0.31,
+     10.75
+    ]
+   ],
+   "serbatoi": [
+    [
+     4.4,
+     -0.5,
+     0.51
+    ],
+    [
+     -4.4,
+     -0.5,
+     0.51
+    ]
+   ],
+   "carichi": [
+    [
+     0,
+     -1.6,
+     0.51
+    ]
+   ],
+   "dorso": [
+    [
+     0.5,
+     0.3,
+     2.01
+    ]
+   ],
+   "ala": [
+    [
+     6.0,
+     0.1,
+     0.51
+    ]
+   ],
+   "muso": [
+    [
+     0.4,
+     0.1,
+     -4.09
+    ]
+   ],
+   "coda": [
+    [
+     0.1,
+     1.6,
+     8.91
+    ]
+   ]
+  },
+  "da_rifare": [
+   "È la versione IIb, con la torretta conica sul dorso, uscita nel 1942: nel dicembre 1941 volavano le I e le IIa con la lunga vetrata al suo posto.",
+   "Flap solo all'esterno dei motori.",
+   "Manca l'equipaggio oltre al pilota."
+  ],
+  "fonti": {
+   "misure": "Apertura 22,5 m, lunghezza 16,0 m: come in dati/aerei/ki21.json; la mitragliatrice del muso sporge altri 25 cm",
+   "livrea": "Verde scuro sopra, grigio-verde sotto, fascia bianca e stemma del 14° Sentai: aereo 4318 (airmuseums.co.uk, citato dall'autore del modello). Niente coccarda sulla fusoliera fra dicembre 1941 e marzo 1942: J. Lansdale, j-aircraft.com. Lo stemma rosso già nel dicembre 1941 [DA VERIFICARE]"
+  },
+  "mozzo": 0.34
+ }
+}

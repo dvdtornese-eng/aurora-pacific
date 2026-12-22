@@ -1,0 +1,60 @@
+{
+ "passi": [
+  {
+   "finche": "passati",
+   "fai": "mitraglia",
+   "su": [
+    "finti_3"
+   ]
+  },
+  {
+   "finche": "ruote",
+   "fai": "vai",
+   "dove": [
+    -4300,
+    0
+   ],
+   "quota": 420
+  },
+  {
+   "finche": "brucia_due",
+   "fai": "mitraglia",
+   "su": [
+    "ovest",
+    "est"
+   ]
+  },
+  {
+   "finche": "decollano",
+   "fai": "vai",
+   "dove": [
+    300,
+    -4300
+   ],
+   "quota": 420
+  },
+  {
+   "finche": "scendiamo",
+   "fai": "caccia",
+   "chi": [
+    "decolla"
+   ],
+   "bassa": 150
+  },
+  {
+   "finche": "basta",
+   "fai": "mitraglia",
+   "su": [
+    "nord",
+    "sud",
+    "est",
+    "ovest"
+   ]
+  },
+  {
+   "fai": "vai",
+   "dove": "mare",
+   "quota": 600
+  }
+ ]
+}

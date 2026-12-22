@@ -24,7 +24,7 @@
 | guida | 2 g3m | +300, -130, +10 da giocatore |  |  | 72 | rotta |
 | avanti | 6 g3m | +950, +40, +45 da giocatore |  |  | 72 | rotta |
 | pattuglia | 4 f4f | +5000, +750, +620 da giocatore |  | 118 | 86 | rotta |
-| ultimi | 2 f4f | 1357, -296 | 1250 | 285 | 100 | attacca giocatore, guida |
+| ultimi | 2 f4f | 2600, -600 | 1250 | 285 | 100 | attacca giocatore, guida |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -76,12 +76,12 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:53 | bersaglio perso: fila_b |  |
 | 3:55 |  | coda: «C'è gente che corre fra le tende. Non sapevano niente.» |
 | 4:01 |  | io: «Adesso sparano. Via, dietro al capo.» |
-| 4:06 |  | coda: «Due caccia dietro! Scendono dalle nuvole!» |
-| 4:06 | comincia la fase ritirata |  |
-| 4:06 | entra ultimi |  |
-| 4:06 | nuovo obiettivo: stretti |  |
-| 4:11 |  | io: «Stretti al capo. Da soli non ne usciamo.» |
-| 4:26 |  | puntatore: «Manca poco alle nuvole. Vedo già la pioggia.» |
+| 4:18 |  | coda: «Due caccia dietro! Scendono dalle nuvole!» |
+| 4:18 | comincia la fase ritirata |  |
+| 4:18 | entra ultimi |  |
+| 4:18 | nuovo obiettivo: stretti |  |
+| 4:23 |  | io: «Stretti al capo. Da soli non ne usciamo.» |
+| 4:38 |  | puntatore: «Manca poco alle nuvole. Vedo già la pioggia.» |
 | 4:47 |  | coda: «Bianco. Tutto bianco. Non li vedo più.» |
 | 4:47 | obiettivo riuscito: stretti |  |
 | 4:48 | obiettivo riuscito: sgancia |  |
@@ -105,8 +105,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | sbandato | vittoria | 5:03 | 0 | 62% | 1 |
 | perso | sconfitta | 1:13 | 0 | 100% | 0 |
 | indeciso | sconfitta | 5:37 | 0 | 82% | 0 |
-| solitario | vittoria | 5:46 | 0 | 75% | 3 |
-| abbattuto | sconfitta | 4:28 | 0 | 0% | 0 |
+| solitario | vittoria | 5:58 | 0 | 72% | 3 |
+| abbattuto | sconfitta | 4:40 | 0 | 0% | 0 |
 
 ## Che cosa è storico
 
