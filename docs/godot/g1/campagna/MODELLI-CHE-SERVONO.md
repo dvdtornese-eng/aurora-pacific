@@ -36,6 +36,7 @@
 | Portaerei classe Essex |  | `op7-m1`, `op9-m1` |  | manca | dal 1943 è la portaerei di quasi tutta la campagna; oggi al suo posto c'è la Yorktown, più corta di venti metri [DA VERIFICARE] |
 | Nakajima B6N2 «Jill» |  | `op8-g1`, `op8-m2` |  | manca | aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti |
 | Corazzata North Carolina |  | `op4-m1`, `op4-m3` |  | da controllare: la corazzata Meshy americana che abbiamo può andare bene | vale anche per la South Dakota di op4-m3, vista da due chilometri; in op4-m1 sta a due chilometri dalla Enterprise e la radio ne parla: oggi al suo posto c'è la Haruna, che è giapponese |
+| P-51D Mustang |  | `op10-m2` | 1 | pronto sul ramo claude/project-thread-1tsc7k (originale CC0 di mgg8) | in op10-m2 è l'aereo di chi gioca: metallo nudo, tettuccio a goccia |
 | Periscopio con la scia |  | `op1-s2` |  | si taglia da `sommergibile-i15-b1.glb` (Meshy) | un palo alto un metro e venti metri di scia: conta più la scia, che è un effetto |
 | Ki-21 Sally |  | `op1-g1` |  | fatto: `godot/mezzi/aerei/ki21` (22/12) | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
 | Incrociatore pesante classe Tone |  | `op3-s1` |  | manca; la Haruna può farne le veci solo da lontano | due in op3-s1, contate da tre chilometri: 201 metri, quattro torri tutte a prua e la poppa libera per gli idrovolanti, si riconosce subito |
@@ -55,6 +56,7 @@
 | Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
 | Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
 | B-17 Flying Fortress |  | `op5-m3` |  | manca; il B-25 può farne le veci solo da lontano | in op5-m3 sono tre puntini a 2.100 metri sopra il convoglio, visti dal pelo dell'acqua: non serve da vicino. Servirà per le missioni di scorta: 31,6 metri d'apertura, quattro motori, deriva grande |
+| B-29 Superfortress |  | `op10-m2` |  | originali-mac/b29-mgg8 (CC0), da preparare: livrea del dopoguerra, lastra nera sotto il muso | in op10-m2 se ne scortano nove da vicino e uno solo per due minuti: il B-25 non può farne le veci, la missione resta fuori dal menu finché non c'è il modello. Senza carichi appesi, quattro motori |
 
 ## Che cosa ferma ogni missione
 
@@ -71,6 +73,7 @@
 | `op10-g1` | nessuno | tokyo |
 | `op10-g2` | nessuno | mare |
 | `op10-m1` | nessuno | iwo |
+| `op10-m2` | nessuno | tokyo |
 | `op10-m4` | nessuno | mare |
 | `op10-s1` | nessuno | mare |
 | `op10-s2` | nessuno | kanoya |

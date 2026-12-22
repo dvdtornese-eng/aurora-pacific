@@ -12088,6 +12088,27 @@
      "ente": "National Park Service (USMC)",
      "url": "https://www.nps.gov/parkhistory/online_books/wapa/extContent/usmc/pcn-190-003131-00/pcn-190-003131-00/sec3.htm",
      "aperta": true
+    },
+    {
+     "id": "F44",
+     "titolo": "Photo(s) of the Week; April 7, 1945: First Trip to the Empire",
+     "ente": "Iwo Jima Models",
+     "url": "https://iwojimamodels.com/tag/major-james-b-tapp/",
+     "aperta": true
+    },
+    {
+     "id": "F45",
+     "titolo": "Very Long Range P-51 Mustang Missions to Japan Taxed Pilots",
+     "ente": "Defense Media Network",
+     "url": "https://www.defensemedianetwork.com/stories/very-long-range-p-51-mustang-missions-to-japan-taxed-pilots/",
+     "aperta": true
+    },
+    {
+     "id": "F46",
+     "titolo": "James B. Tapp",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/James_B._Tapp",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -12257,8 +12278,8 @@
      "titolo_it": "La prima rotta lunga",
      "titolo_en": "VERY LONG RANGE",
      "data": "1945-04-07",
-     "ora": "mattina, decollo verso le 07:00 da Iwo Jima; combattimento nella tarda mattinata (ora esatta da verificare)",
-     "luogo": "Dall'isola di Kozu al cielo di Tokyo",
+     "ora": "tarda mattinata; ora esatta da verificare",
+     "luogo": "Dal Monte Fuji alla fabbrica di Musashino, poi la baia di Tokyo",
      "tipo": "scorta",
      "tipo2": "combattimento",
      "aereo": "p51",
@@ -12266,36 +12287,43 @@
      "carico": "nessuno",
      "gesto_unico": "Mettersi davanti ai B-29 e fermare un asso che li attacca di muso.",
      "storicita": "documentata",
-     "briefing_it": "Oggi i Mustang arrivano dove i caccia di terra non erano mai arrivati. Seguiamo i B-29 di navigazione sull'oceano, troviamo i bombardieri presso Kozu e li accompagniamo su Tokyo. La contraerea tocca a loro affrontarla. I caccia tocca a te. Non lasciare la formazione per inseguire.",
-     "obiettivo": "Porta la formazione di B-29 oltre il bersaglio",
+     "briefing_it": "Siamo sopra Tokyo. Nessun caccia di terra ci era mai arrivato, e i B-29 ci venivano da soli. Oggi ci siamo noi. Loro attaccano di muso, dritti sui vetri. Mettiti davanti ai bombardieri e rompi l'attacco prima che comincino a sparare. Poi torna davanti. Chi insegue lascia un buco.",
+     "obiettivo": "Porta i B-29 oltre il bersaglio e fino al mare",
      "stelle": [
-      "Perdi al massimo un B-29 della tua sezione",
-      "Abbatti 5 caccia senza superare 1,5 km dalla formazione"
+      "Perdi al massimo un B-29",
+      "Abbatti 5 caccia senza allontanarti più di 3 km dai bombardieri"
      ],
      "svolgimento": [
-      "0:00 mare aperto, il gruppo segue i B-29 guida",
-      "1:00 appuntamento con i bombardieri",
-      "2:00 prima ondata di caccia",
-      "4:00 checkpoint: bersaglio in vista, contraerea",
-      "5:00 attacco frontale con asso",
-      "7:00 uscita sulla baia e riunione"
+      "0:00 quota 5.000, il Fuji alle spalle, nove B-29 dietro la coda e un mitragliere che non si fida",
+      "0:16 primi puntini davanti; a 0:30 il primo attacco di muso",
+      "0:37 due caccia in coda; poi una seconda ondata: il primo è un Raiden che non spara, aspetta",
+      "1:28 contraerea: loro non possono virare",
+      "1:46 terza ondata, bombe sulla fabbrica",
+      "2:33 taglio e checkpoint: la baia; il Numero Sette ha un motore fermo e resta solo",
+      "3:05 il Raiden torna di muso, poi si gira e combatte",
+      "3:45 torna ancora su Sette o scappa verso Atsugi, mentre altri tre scendono sul bombardiere",
+      "4:35 il mare"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:33",
      "obiettivi_dinamici": [
       {
-       "se": "un B-29 resta indietro con un motore fermo",
-       "allora": "la radio chiede di coprirlo"
+       "se": "un'ondata arriva ai B-29 senza che tu l'abbia rotta",
+       "allora": "uno dei bombardieri cade"
       },
       {
-       "se": "insegui troppo lontano",
-       "allora": "il controllo ti richiama; i bombardieri restano scoperti"
+       "se": "il Numero Sette resta indietro con un motore fermo",
+       "allora": "la formazione non lo aspetta: resti tu con lui"
+      },
+      {
+       "se": "l'asso scappa verso Atsugi",
+       "allora": "chi lo insegue lascia Sette da solo davanti all'ultima ondata"
       }
      ],
-     "durata_min": 8,
-     "meteo": "bel tempo, ottima visibilità",
+     "durata_min": 4.9,
+     "meteo": "sereno, visibilità ottima, Monte Fuji in vista, poche nuvole basse",
      "nemici": [
-      "jfight",
       "a6m",
+      "j2m",
       "contraerea"
      ],
      "alleati": [
@@ -12336,21 +12364,38 @@
         "F6",
         "F7"
        ]
+      },
+      {
+       "fatto": "I caccia giapponesi arrivavano anche di muso: il Mustang del maggiore Tapp ne abbatté uno durante una passata frontale sui B-29.",
+       "fonti": [
+        "F7",
+        "F46"
+       ]
+      },
+      {
+       "fatto": "I B-29 erano a circa 15.000 piedi (4.570 m), i P-51 sopra di loro; tre B-29 persi, due per la contraerea e uno per una bomba lanciata dall'alto.",
+       "fonti": [
+        "F44"
+       ]
       }
      ],
      "inventato": [
-      "Il pilota e il gregario, l'ordine delle ondate, l'asso nemico, le quote",
-      "MANCA:B-29 (il b17 del gioco non va spacciato per B-29)"
+      "Il pilota, i gregari, il Numero Sette e le parole alla radio",
+      "L'ordine delle ondate, quanti sono e chi cade",
+      "L'asso sul Raiden: il reparto dei Raiden di Atsugi difendeva Tokyo, ma non abbiamo una fonte che lo metta in volo quel giorno",
+      "Il taglio dalla fabbrica alla baia"
      ],
-     "debriefing_it": "Fu la prima scorta di caccia da terra sul Giappone. I piloti dichiararono 21 abbattimenti secondo una fonte, 26 secondo un'altra, per due Mustang e un pilota persi. Un pilota rimasto senza carburante si lanciò e fu raccolto da un cacciatorpediniere. Anche alcuni B-29 non tornarono.",
+     "debriefing_it": "Fu la prima scorta di caccia da terra sul Giappone: più di 90 Mustang partiti da Iwo Jima e circa cento B-29. I piloti dichiararono 21 abbattimenti secondo una fonte, 26 secondo un'altra, per due Mustang e un pilota persi. Tre B-29 non tornarono: due per la contraerea, uno per una bomba lanciata dall'alto da un caccia.",
      "riusa": [
       "scorta a bombardieri",
-      "ondate di caccia con assi",
+      "taglio dentro la missione",
       "gregari con ordini"
      ],
      "nuovo": [
       "modello B-29",
-      "fumo e contraerea su città vista dall'alto senza bersagli civili"
+      "modello P-51",
+      "ondate che arrivano di muso",
+      "fumo su una fabbrica vista dall'alto, senza bersagli civili"
      ],
      "teatro_kit": "giappone",
      "si_apre_dopo": "op10-m1"
