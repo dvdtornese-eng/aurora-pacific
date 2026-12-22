@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -206,7 +206,7 @@ export function controllaApertura(m, f) {
 
 const soglia = (n, c) => (c.almeno === undefined || n >= c.almeno) && (c.al_massimo === undefined || n <= c.al_massimo);
 
-/** Valutatore di riferimento. `s` è lo stato visto dalla missione: funzioni t, scattato, vivi, attivi, ordigni, caduti, distanza, quota, velocita, punta, nascosto, inseguito, eventi, in_piedi, salute, obiettivo, esito, fase. */
+/** Valutatore di riferimento. `s` è lo stato visto dalla missione: funzioni t, scattato, vivi, attivi, ordigni, caduti, distanza, quota, velocita, punta, nascosto, inseguito, osservato, carrello, eventi, in_piedi, salute, obiettivo, esito, fase. */
 export function vera(c, s) {
   const somma = (f, ids) => lista(ids).reduce((n, g) => n + f(g), 0);
   switch (c.tipo) {
@@ -225,6 +225,8 @@ export function vera(c, s) {
     case 'velocita': return soglia(s.velocita(c.chi), c);
     case 'punta': { const a = s.punta(c.chi, c.verso); return Number.isFinite(a) && (c.entro_gradi === undefined || Math.abs(a) <= c.entro_gradi) && (c.oltre_gradi === undefined || Math.abs(a) > c.oltre_gradi) && (c.lato === undefined || (c.lato === 'destra') === (a > 0)); }
     case 'nascosto': return s.nascosto(c.chi, c.secondi);
+    case 'carrello': return s.carrello(c.chi) === c.giu;
+    case 'osservato': return s.osservato(c.cosa, c.entro_m) >= c.secondi;
     case 'inseguito': return s.inseguito(c.chi, c.da, c.secondi);
     case 'evento': return s.eventi(c) >= c.almeno;
     case 'fase': return s.fase === c.id;

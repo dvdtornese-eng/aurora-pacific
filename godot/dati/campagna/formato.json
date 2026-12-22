@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 3,
+ "versione": 4,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
@@ -21,7 +21,8 @@
   "quota": { "dal": "op3-m2", "campi": { "chi": "gruppo", "sotto_m?": "numero", "sopra_m?": "numero" }, "vera_se": "la quota del più basso (sotto) o del più alto (sopra) rispetta la soglia" },
   "velocita": { "dal": "op1-m1", "campi": { "chi": "gruppo", "almeno?": "numero", "al_massimo?": "numero" }, "vera_se": "la velocità in metri al secondo del più lento (almeno) o del più veloce (al massimo) rispetta la soglia" },
   "inseguito": { "dal": "atto1", "campi": { "chi": "gruppo", "da": "gruppi", "entro_m": "numero", "secondi": "numero" }, "vera_se": "uno di loro gli sta in coda, entro 30 gradi, da tanti secondi di fila" },
-  "osservato": { "dal": "atto1", "campi": { "cosa": "luogo", "entro_m": "numero", "secondi": "numero" }, "vera_se": "il giocatore lo ha tenuto in vista e a quella distanza per tanti secondi in tutto: è la ricognizione" },
+  "carrello": { "dal": "op1-s1", "campi": { "chi": "gruppo", "giu": "si_no" }, "vera_se": "il carrello è fuori e bloccato (giu: vero) oppure non lo è (giu: falso); mentre si muove non è ancora fuori" },
+  "osservato": { "dal": "op1-s1", "campi": { "cosa": "luogo", "entro_m": "numero", "secondi": "numero" }, "vera_se": "il giocatore lo ha tenuto in vista e a quella distanza per tanti secondi in tutto: è la ricognizione" },
   "punta": { "dal": "op3-m2", "campi": { "chi": "gruppo", "verso": "luogo", "entro_gradi?": "numero", "oltre_gradi?": "numero", "lato?": ["sinistra", "destra"] }, "vera_se": "l'angolo sul piano fra dove sta andando e quel posto rispetta la soglia; con «lato» conta solo se il posto è da quella parte. È la voce che dice «vieni a destra»" },
   "nascosto": { "dal": "op3-m2", "campi": { "chi": "gruppo", "secondi": "numero" }, "vera_se": "è dentro una nuvola da tanti secondi di fila" },
   "evento": { "dal": "op3-m2", "campi": { "evento": "evento", "chi?": "gruppo", "da?": "gruppo", "nome?": "testo", "almeno": "numero" }, "vera_se": "quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici" },

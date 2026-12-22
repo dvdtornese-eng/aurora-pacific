@@ -97,6 +97,7 @@ func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op1-m2", [&"f4f", &"hayate", &"f4f", &"f4f", &"f4f"], 5)
 	_soggetti(&"op1-m3", [&"sbd", &"sbd", &"sbd", &"sbd"], 7)
 	_soggetti(&"op1-m4", [&"lexington", &"f4f", &"g4m", &"f4f", &"f4f"], 16)
+	_soggetti(&"op1-s1", [&"sbd", &"sbd", &"patdoheny", &"sbd", &"sbd"], 2)
 	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
 	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
 	uguale(chi.cerca(&"gregario_16").tipo, &"tbd", "op3-m3: gli Zero dell'apertura inseguono i siluranti")
@@ -206,6 +207,36 @@ func prova_partenze_della_lexington() -> void:
 	verifica(avanti.dot(Campagna.verso(sole.y)) > 0.97, "«proprio sotto il sole» è vero: il sole sta davanti al muso (%.1f gradi)" % sole.y)
 	for b: Dictionary in m["gruppi"]:
 		verifica(b["parte"] == "usa" or b["ruolo"] == "bombardiere", "nessun caccia giapponese: quel giorno non c'era scorta")
+
+
+## op1-s1: ciò che la radio dice all'inizio è vero, e il forte arriva davvero a chi si sente dire «ci sparano»
+func prova_partenze_verso_oahu() -> void:
+	const HONOLULU: Vector3 = Vector3(18600, 0, 19300)
+	var m: Dictionary = Campagna.missione(&"op1-s1")
+	var punti: Dictionary = m["punti"]
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	var destra: Vector3 = avanti.cross(Vector3.UP)
+	verifica((HONOLULU - io).slide(Vector3.UP).normalized().dot(avanti) > 0.99, "la musica è dritta di prua: Honolulu è lì")
+	var nave: Vector3 = (Campagna.partenza(m, &"cisterna") - io).slide(Vector3.UP)
+	verifica(nave.dot(destra) < -1500.0 and nave.dot(avanti) > 3000.0, "la petroliera è avanti a sinistra")
+	verifica(nave.length() < 6000.0, "e abbastanza vicina da andarci")
+	var colonna: Dictionary = Campagna.gruppo(m, &"colonna")
+	verifica(float(colonna["pos"][1]) <= 60.0, "la colonna verde vola bassa sull'acqua")
+	verifica(Campagna.verso(Campagna.rotta(m, &"colonna")).dot(avanti) < -0.9, "e viene incontro: sta tornando alle navi")
+	for id: String in ["colonna", "zero"]:
+		verifica(Campagna.gruppo(m, StringName(id)).get("in_attesa", false), "%s: all'inizio nessuno sa che è guerra" % id)
+	var ford: Vector3 = Campagna.punto(punti["ford"])
+	var ewa: Vector3 = Campagna.punto(punti["ewa"])
+	var sparano: float = 0.0
+	for i: Dictionary in m["inneschi"]:
+		if i["id"] == "ci_sparano":
+			sparano = i["se"]["di"][1]["sotto_m"]
+	for c: Dictionary in m["contraerea"]:
+		verifica(c.get("spara_a_tutti", false), "%s spara a chiunque" % c["id"])
+	var forte: Dictionary = m["contraerea"][0]
+	var qui: Vector3 = (ford + (ewa - ford).slide(Vector3.UP).normalized() * sparano).slide(Vector3.UP)
+	verifica(qui.distance_to(Vector3(forte["pos"][0], 0, forte["pos"][1])) < float(forte["portata_m"]), "quando la radio dice «ci sparano» il forte arriva fin lì")
 
 
 ## op3-m3: si comincia a quota di picchiata, con il sole alle spalle, e il bersaglio davanti
