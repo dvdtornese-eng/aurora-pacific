@@ -44,7 +44,7 @@
    "compito": { "tipo": "attacca", "gruppi": ["giocatore"], "stile": "duello" } },
 
   { "id": "avenger", "tipo": "tbf", "parte": "usa", "ruolo": "bombardiere", "quanti": 4, "formazione": "finger_four", "esperienza": "normale", "in_attesa": true,
-   "pos": [9150, 600, -1475], "rotta": 261, "velocita": 78,
+   "pos": [9000, 600, -1450], "rotta": 261, "velocita": 78,
    "compito": { "tipo": "rotta", "punti": [[0, 600, 0]], "poi": "avanti" } }
  ],
 
@@ -215,7 +215,7 @@
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vinta", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op7-m3.radio.ditemi" } ] },
   { "id": "addosso", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "due_minuti", "secondi": 119 },
+    { "tipo": "dopo", "innesco": "due_minuti", "secondi": 118 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vinta", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op7-m3.radio.addosso", "urgente": true } ] },
 

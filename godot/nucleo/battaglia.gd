@@ -1220,6 +1220,13 @@ func perde(gruppo: StringName, al_secondo: float) -> void:
 			(a.danni as Danni).buca(al_secondo)
 
 
+## la missione ferma un motore ai bimotori del gruppo: da lì in poi spingono la metà
+func pianta(gruppo: StringName) -> void:
+	for a: Aereo in gruppi[gruppo].membri:
+		if a.vivo:
+			(a.danni as Danni).pianta()
+
+
 ## una bomba a segno messa dalla storia
 func colpisci(nome: StringName, da: int) -> void:
 	if per_nave.has(nome):

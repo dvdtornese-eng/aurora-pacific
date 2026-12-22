@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "altri_tre", "fai": "posto", "chi": "betty", "scarto": [-330, 70, -45]},
+  {"dopo": "altri_tre", "finche": "cannoni", "fai": "caccia", "chi": ["veri"]},
+  {"dopo": "due_dietro", "finche": "davanti", "fai": "caccia", "chi": ["cacciatori_1"]},
+  {"dopo": "due_davanti", "finche": "soli", "fai": "caccia", "chi": ["cacciatori_2"]},
+  {"dopo": "tre_scende", "finche": "sveglio", "alt": "da_solo", "fai": "ali", "chi": "tre", "scarto": [0, 30, 10]},
+  {"dopo": "sganciano", "fai": "posto", "chi": "zoppo", "scarto": [-110, 45, -12]},
+  {"fai": "posto", "chi": "betty", "scarto": [-330, 70, -45]}
+ ]
+}

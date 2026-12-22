@@ -536,7 +536,7 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 		o.aggiorna(b)       # senza eventi, come quando si riprende da metà
 		var q: Array = o.quadro(b, dati, false)
 		nota("%s: %s" % [id, " ".join(q.map(func(v: Variant) -> String: return str(v)))])
-		verifica(q.is_empty() or q[0] != "ZEROS" or id == &"op8-m1", "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo
+		verifica(q.is_empty() or q[0] != "ZEROS" or id in [&"op8-m1", &"op9-m1"], "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo; e sopra la Essex le file da rompere sono le loro
 		for d: Dictionary in dati["obiettivi"]:
 			if o.stati.get(d["id"], 1) == 0 and d["genere"] == "principale":
 				verifica(not q.is_empty() and q[0] != "ENEMY" or id in SI_ASPETTA, "%s: il riquadro non parla dell'obiettivo" % id)

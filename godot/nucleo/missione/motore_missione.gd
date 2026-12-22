@@ -432,6 +432,8 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			b.abbatti(StringName(a["gruppo"]), int(a.get("quanti", 1 << 30)), a["paracadute"])
 		"perde":
 			b.perde(StringName(a["gruppo"]), float(a["al_secondo"]))
+		"pianta":
+			b.pianta(StringName(a["gruppo"]))
 		"colpisci":
 			for i: int in int(a["colpi"]):
 				b.colpisci(StringName(a["bersaglio"]), -1)

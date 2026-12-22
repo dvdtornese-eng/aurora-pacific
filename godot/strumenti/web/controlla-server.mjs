@@ -31,7 +31,7 @@ function elenco(via) {
 
 const guai = [];
 let quanti = 0, byte = 0;
-for (const sotto of ['', 'pezzi/']) {
+for (const sotto of ['', ...fs.readdirSync(LOCALE, { withFileTypes: true }).filter((v) => v.isDirectory()).map((v) => v.name + '/')]) {
   const la = elenco(sotto);
   for (const v of fs.readdirSync(path.join(LOCALE, sotto), { withFileTypes: true })) {
     if (!v.isFile()) continue;

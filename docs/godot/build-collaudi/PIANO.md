@@ -29,6 +29,9 @@ tocca ancora «Vola», vola. Diventa rossa se c'è un errore nella console, una 
 | Triangoli | Midway 21-74 mila, Pearl Harbor 88-230 mila (la mattina fino a un milione: ombre e doppio passaggio) | Midway 74 mila |
 
 I tempi per fotogramma di queste macchine non valgono: iPhone e iPad veri sono ancora **da provare**.
+**Sul Mac di Davide** (M3 Pro, scheda grafica vera, versione 19ad4b78): percorso intero senza errori nell'iPhone 18 Pro simulato (iOS 27.3) e in Safari.
+Menu in 33 e 11 s, 58 e 60 fotogrammi al secondo in volo, pagina 704 e 951 MB. Da «Vola» al briefing 27 e 23 s la prima volta, 8 e 5 la seconda: il sistema
+ricorda gli shader. La velocità è quella del Mac, non di un telefono. Nel simulatore il viso del pilota è quasi al buio: su un iPhone vero **da verificare**.
 Nei simulatori di iPhone e iPad dei Mac di GitHub il gioco non arriva al menu: al primo disegno dell'interfaccia si ferma la scheda grafica virtuale
 (AppleParavirtGPU, dal registro della caduta, sei volte su sei). Un iPhone vero e un Mac fisico non hanno quel pezzo: la prova esce con 2, «non verificato»,
 e su GitHub si lancia solo a mano. Su un Mac fisico: `prova-browser.mjs --motore aperto --formati iphone` (o `mac`), nel Safari di tutti i giorni, senza permessi.
