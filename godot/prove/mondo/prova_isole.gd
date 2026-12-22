@@ -357,7 +357,9 @@ func prova_pesi_e_letture() -> void:
 	var cartelle: PackedStringArray = ["res://isole/dati/midway/", "res://isole/texture/", "res://isole/modelli/", "res://dati/mappe/"]
 	for c: String in cartelle:
 		for f: String in DirAccess.get_files_at(c):
-			if not f.ends_with(".import") and not f.ends_with(".uid"):
+			# le altre mappe hanno il loro tetto nelle loro prove (prova_oahu, prova_isole_alte, gli atolli)
+			var altrui: bool = not f.begins_with("midway") and (c == "res://dati/mappe/" or f.begins_with("oahu"))
+			if not altrui and not f.ends_with(".import") and not f.ends_with(".uid"):
 				byte += FileAccess.get_file_as_bytes(c + f).size()
 	verifica(byte < 16_000_000, "dati di isole e mappa sotto 16 MB (%.1f MB)" % (byte / 1e6))
 	# il telefono legge al massimo 7 texture per punto, il computer 8 (con il rilievo fine)
@@ -369,3 +371,69 @@ func prova_pesi_e_letture() -> void:
 	for via: String in ["res://isole/terreno.gdshader", "res://isole/pianta.gdshader"]:
 		var s: String = FileAccess.get_file_as_string(via)
 		verifica(s.contains("ombra_chiara(ombra_nubi") and s.contains("OMBRA_SOLE_MINIMO"), "%s usa l'ombra chiara delle nuvole" % via)
+
+
+## la memoria delle texture di un'isola: quelle dei materiali del terreno e delle piante più il fondale del mare
+func _somma_texture(n: Node, viste: Dictionary) -> void:
+	var materiali: Array = []
+	if n is GeometryInstance3D and (n as GeometryInstance3D).material_override != null:
+		materiali.append((n as GeometryInstance3D).material_override)
+	elif n is MultiMeshInstance3D or n is MeshInstance3D:
+		var mesh: Mesh = (n as MultiMeshInstance3D).multimesh.mesh if n is MultiMeshInstance3D else (n as MeshInstance3D).mesh
+		for i: int in mesh.get_surface_count():
+			materiali.append(mesh.surface_get_material(i))
+	if n is Isole:
+		materiali.append_array((n as Isole)._materiali)
+	for m: Variant in materiali:
+		if m is ShaderMaterial:
+			for u: Dictionary in (m as ShaderMaterial).shader.get_shader_uniform_list():
+				_una_texture((m as ShaderMaterial).get_shader_parameter(u.name), viste)
+		elif m is BaseMaterial3D:
+			_una_texture((m as BaseMaterial3D).albedo_texture, viste)
+	for f: Node in n.get_children():
+		_somma_texture(f, viste)
+
+
+func _una_texture(t: Variant, viste: Dictionary) -> void:
+	if t is Texture2D and not viste.has(t):
+		var img: Image = (t as Texture2D).get_image()
+		viste[t] = img.get_data().size() if img != null else 0
+
+
+func prova_la_memoria_sul_telefono() -> void:
+	# il tetto vale per gli atolli (Oahu ha quote a 32 m su 65 km: ha il suo, più alto, qui sotto)
+	var tetti: Dictionary[String, float] = {"midway": 24.0, "wake": 24.0, "roi": 24.0, "oahu": 28.0}
+	var isole: Isole = _monta("mobile")
+	await fotogrammi(2)
+	for id: String in tetti:
+		if id != "midway":
+			isole.imposta_mappa(id)
+		await fotogrammi(3)
+		var viste: Dictionary = {}
+		_somma_texture(isole, viste)
+		_una_texture(Mondo._mappe[&"fondale_mappa"], viste)
+		var byte: int = 0
+		for t: Variant in viste:
+			byte += int(viste[t])
+		var mb: float = byte / 1048576.0
+		verifica(mb > 5.0 and mb < tetti[id], "%s sul telefono: %.1f MB di texture (tetto %.0f)" % [id, mb, tetti[id]])
+		nota("%s, texture di isole e fondale sul telefono: %.1f MB" % [id, mb])
+	isole.queue_free()
+	await fotogrammi(2)
+
+
+## all'alba su Roi le piste erano indistinguibili: dove la mappa le dice di corallo, il terreno le riceve come rettangoli
+## (dall'alto restano righe bianche); e con il sole basso la macchia prende più luce del cielo, non è un buco nero
+func prova_piste_di_corallo_e_macchia_all_alba() -> void:
+	var isole: Isole = _monta("mobile")
+	for id: String in ["midway", "roi", "wake"]:
+		if id != "midway":
+			isole.imposta_mappa(id)
+		var corallo: bool = id != "midway"
+		for m: ShaderMaterial in isole._materiali:
+			uguale(m.get_shader_parameter(&"piste_di_corallo"), corallo, "%s: piste di corallo" % id)
+		var misure: PackedVector2Array = isole._materiali[0].get_shader_parameter(&"righe_misure" if corallo else &"piste_misure")
+		vicino(misure[0].x * 2.0, isole.mappa["piste"][0]["lunghezza"], 0.5, "%s: la prima pista arriva allo shader" % id)
+	for via: String in ["res://isole/terreno.gdshader", "res://isole/pianta.gdshader"]:
+		verifica(FileAccess.get_file_as_string(via).contains("schiarita_fogliame(aria_sole_vero().y"), "%s schiarisce il fogliame all'alba" % via)
+	isole.queue_free()

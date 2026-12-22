@@ -16,17 +16,23 @@ func prova_cio_che_fa_la_storia_conta_per_la_storia() -> void:
 
 ## op1-s2: il bombardiere che punta il ponte restava a girare in tondo, poi finiva in mare
 func prova_segui_una_nave() -> void:
-	var g: Dictionary = _gruppo("nell", "g3m", "giappone", 1, [-3500, 700, 6000], 250, {"tipo": "segui", "capo": "cv", "scarto": [0, 0, 12]}, {"ruolo": "bombardiere", "formazione": "colonna"})
+	# di spalle, e poi (op1-m4) già accanto alla nave e di fianco: le girava intorno per sempre senza mai puntarla
+	for via: Array in [["di spalle", [-3500, 700, 6000], 250], ["di fianco", [1500, 900, 9000], 0]]:
+		_arriva_sul_ponte(via[0], via[1], via[2])
+
+
+func _arriva_sul_ponte(come: String, da: Array, rotta: float) -> void:
+	var g: Dictionary = _gruppo("nell", "g3m", "giappone", 1, da, rotta, {"tipo": "segui", "capo": "cv", "scarto": [0, 0, 12]}, {"ruolo": "bombardiere", "formazione": "colonna"})
 	var b: Battaglia = _apri(_missione([g], {"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 9000], 90, 25)]}))
 	var vicini: float = INF
-	for i: int in 220:
+	for i: int in 280:
 		_vola(b, 0.5)
 		if b.attivi(&"nell") == 0:
 			break
 		var a: Aereo = b.primo_di(&"nell")
 		if a.pos.y > 4.0:
 			vicini = minf(vicini, (a.pos - b.luogo(&"cv")).length())
-	verifica(vicini < 150.0, "arriva sul ponte partendo di spalle (%.0f m)" % vicini)
+	verifica(vicini < 150.0, "arriva sul ponte partendo %s (%.0f m)" % [come, vicini])
 
 
 ## op1-m2: chi è già tornato a casa vivo doveva parlare e taceva; tace solo chi è caduto

@@ -6,7 +6,8 @@ cd "$(dirname "$0")/../../../../godot-prove"
 mkdir -p resoconto; LAVORO="$(mktemp -d)"
 if [ "$1" = tutte ]; then
   (cd uscite && find . -name '*.png' | sort) > "$LAVORO/elenco"; cat "$LAVORO/elenco"
-  cd uscite; montage -label '%d/%t' @"$LAVORO/elenco" -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg; cd ..
+  mapfile -t foto < "$LAVORO/elenco"      # uno per uno: le regole di ImageMagick su GitHub vietano l'elenco con @
+  cd uscite; montage -label '%d/%t' "${foto[@]}" -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg; cd ..
 else
   n=0
   while read -r rif; do

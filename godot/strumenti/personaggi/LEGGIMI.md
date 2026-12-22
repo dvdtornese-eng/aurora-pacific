@@ -4,6 +4,9 @@ Tutto quello che sta qui gira solo in lavorazione. Nel gioco restano `personaggi
 
 ## Aggiungere una battuta
 
+Ognuno parla la sua lingua, come nel 1942, e chi gioca legge i sottotitoli nella sua (scelta di Davide, 22/12): in `voci` c'è una lingua sola,
+`en` per gli americani e `ja` per i giapponesi. Il gioco la trova da solo (`Battuta.lingua_di`).
+
 1. Scrivere le frasi in `personaggi/voci/battute.json`, nelle sette lingue (una frase = un sottotitolo). Se la battuta è di una missione,
    il testo inglese e italiano si scrive in `dati/campagna/testi/<missione>.json` e qui si mette solo la chiave in `testo`: `voci.py` lo ricopia
    ogni volta, e la prova si ferma se i due posti non dicono la stessa cosa o se la voce dice un testo vecchio.
@@ -12,14 +15,18 @@ Tutto quello che sta qui gira solo in lavorazione. Nel gioco restano `personaggi
    fretta, per un debriefing detto da chi non ha un volto: `PalcoBriefing` lascia il fondale e fa sentire la voce.
    Per recitare: ` ... ` con gli spazi ai lati vale 1,3 secondi di silenzio vero, `"velocita"` il passo, `"volume"` i decibel in più o in meno,
    `"sforzo"` da 1 (grida) a -1 (a mezza voce): Kokoro ha un tono solo, quindi la voce si tende o si chiude dopo, con ffmpeg (serve `rubberband`).
-   I nomi che legge male (Haleiwa, Ewa, Midway in italiano) hanno la pronuncia in `DETTO`, dentro `voci.py`; il sottotitolo resta giusto.
+   I nomi che legge male (Haleiwa, Ewa) hanno la pronuncia in `DETTO`, dentro `voci.py`; il sottotitolo resta giusto. In giapponese c'è una sola
+   voce maschile: `"tono"` sotto 1 la fa più grande (il capo 0,92). Controllare come legge i segni nuovi, soprattutto i numeri: 一機 è «ikki», non
+   «ichiki». Il passo di una battuta radio giapponese si conta sulle parole inglesi. `ascolta.py` capisce solo l'inglese.
 3. Voce e tempi della bocca (mezzo minuto per una battuta in faccia, due secondi per una radio):
    `python -I godot/strumenti/personaggi/voci.py --kokoro <cartella> --rhubarb <eseguibile> <chiave>`
 4. `python -I godot/strumenti/personaggi/ascolta.py <chiave>`: un programma che non conosce il testo prova a riconoscerlo. Se non ci riesce,
    cambiare la frase o aggiungere `"velocita": 0.8` («Pull up! Pull up!» diventava «let collapse»).
 5. Importare e cuocere: `godot --headless --path godot --import`, poi `godot --headless --path godot -s res://strumenti/personaggi/cuoci_battute.gd`
 6. Sottotitoli: `python -I godot/strumenti/personaggi/voci.py --csv godot/lingue/voci.csv` li scrive nel formato delle traduzioni.
+   Se una prova dice «caratteri senza disegno», i testi giapponesi hanno segni nuovi: rifare i font con `strumenti/interfaccia/font_giapponese.py`.
 7. `godot/strumenti/prova.sh personaggi`, poi **ascoltarla**: nessun programma sente se una battuta è recitata male.
+   Una missione che Davide non ha ancora ascoltato si scrive in `"provvisorie"`, in cima a `battute.json`; si toglie quando dice che va bene.
 
 Se la voce è registrata da una persona: si mette il file `.ogg` al suo posto e del passo 3 serve solo Rhubarb. La bocca segue qualunque voce.
 
@@ -37,8 +44,9 @@ Poi quelli da lontano, che partono dal file appena scritto (serve anche scipy, u
 `usa_lontano.glb`. L'originale è il pilota intero con le ossa di Meshy, sul Mac di Davide in `AURORA PACIFIC/MODELLI TRAILER W5/`. La posa (mani, gomiti, gambe)
 sta nello script, in gradi e metri. `ridotto.py` tiene i pezzi in comune fra questi script e non si esegue da solo.
 
-**Manca la calotta.** Quando c'è un modello con licenza buona va in `godot/personaggi/paracadute/calotta.glb`: in metri, bocca in basso, lo zero al centro
-della bocca, larga circa 7,3 m, con le funi che scendono fino a 7 m sotto (dove stanno le mani). Da quel momento il lancio si vede da solo nella partita.
+**La calotta** viene dalla community di Meshy (CC0, di lucasmedeirosanjo; l'originale da 95 MB è sul Mac di Davide in `MODELLI TRAILER W5/paracadute/`):
+`python godot/strumenti/personaggi/calotta.py <originale.glb>` la ricampiona a 5.600 triangoli, cuoce le pieghe, toglie il verde e rifà intere le 20 funi. Un minuto
+e mezzo. Seta, funi e ombre spente stanno in `personaggi/paracadute/calotta.tscn`: con le ombre accese la stoffa di fuori rende nero l'interno.
 
 ## Rifare un volto
 
@@ -57,5 +65,6 @@ Alla prima importazione Godot lascia le texture **senza compressione**: nei file
 |---|---|---|
 | Kokoro-82M v1.0 (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) | Release `model-files-v1.0` di github.com/thewh1teagle/kokoro-onnx | modello Apache 2.0, programma MIT |
 | Rhubarb Lip Sync 1.14.0 | Release di github.com/DanielSWolf/rhubarb-lip-sync | MIT |
+| misaki con fugashi, jaconv, mojimoji, unidic-lite (lettura del giapponese) | pypi.org/project/misaki | Apache 2.0, MIT, BSD |
 | pocketsphinx (solo per `ascolta.py`) | pypi.org/project/pocketsphinx | BSD |
 | Blender 5.3 come modulo Python (`pip install bpy`) | pypi.org/project/bpy | GPL (vale per il programma, non per ciò che produce) |

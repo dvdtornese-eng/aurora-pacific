@@ -119,7 +119,16 @@ func prova_la_carriera_si_conta_una_volta_sola() -> void:
 	vicino(d.righe_stelle[2].modulate.a, 1.0, 0.001, "le stelle sono entrate tutte")
 	d.tasto_salta.pressed.emit()
 	await fotogrammi(2)
-	verifica((d.find_child("Testo", true, false) as Label).text.contains("Get some rest."), "dopo SALTA tutto il commento")
+	uguale(d.find_child("Conteggi", true, false).get_child_count(), 3, "tre numeri, non di più")
+	verifica(not _testi(d).contains("Get some rest.") and not _testi(d).contains("SCORE"), "tutto il resto sta dietro DETTAGLI")
+	d.tasto_dettagli.pressed.emit()
+	await fotogrammi(3)
+	verifica(d.foglio.visible and not d.tasto_menu.visible, "il foglio copre i tasti sotto")
+	verifica((d.find_child("Testo", true, false) as Label).is_visible_in_tree(), "tutto il commento si legge")
+	verifica(_testi(d).contains("Get some rest.") and _testi(d).contains("SCORE"), "commento intero e punti")
+	escape(d.get_viewport())
+	await fotogrammi(2)
+	verifica(not d.foglio.visible and d.tasto_menu.visible and ascolto.chieste.is_empty(), "Esc chiude il foglio, non esce")
 	d.tasto_riprova.pressed.emit()
 	d.tasto_avanti.pressed.emit()
 	d.tasto_menu.pressed.emit()
@@ -140,6 +149,13 @@ func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	verifica(_testi(a).contains("MISSION ABORTED") and not a.parlando and a.frasi.is_empty(), "abbandono: nessun commento")
 	var u: SchermataDebriefing = await _debriefing(schermo("844x390"), &"vittoria", &"op3-m3")
 	verifica(not u.tasto_avanti.visible and u.tasto_menu.has_focus(), "dopo l'ultima missione il principale è MENU")
+	var bombe: PartitaPercorso = PartitaPercorso.finita_cosi(&"vittoria")
+	bombe.fatto = {"stelle": [true, false, true], "abbattuti": 0, "colpi_a_segno": 0, "sganciate": 2, "a_bersaglio": 1}
+	var p: SchermataDebriefing = _schermata("debriefing", schermo("844x390"), &"op3-m3", Ascolto.new()) as SchermataDebriefing
+	p.imposta_esito(bombe)
+	await fotogrammi(3)
+	verifica(_testi(p).contains("1 / 2") and _testi(p).contains("ON TARGET"), "chi porta bombe legge quante sono andate a segno")
+	verifica(not _testi(p).contains("ENEMIES DOWN") and not _testi(p).contains("HITS"), "e non gli zeri del duello aereo")
 	var senza: PartitaPercorso = PartitaPercorso.finita_cosi(&"vittoria")
 	senza.fatto = {}
 	var s: SchermataDebriefing = _schermata("debriefing", schermo("844x390"), &"op3-m2", Ascolto.new()) as SchermataDebriefing
@@ -147,6 +163,41 @@ func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	await fotogrammi(3)
 	verifica(not _testi(s).contains("ENEMIES DOWN") and not _testi(s).contains("HITS") and _testi(s).contains("TIME"), "senza resoconto niente conteggi inventati")
 	uguale(s.rapporto["stelle"], [1, 0, 0], "ma chi ha vinto ha la prima stella: la missione risulta fatta")
+	dopo(v)
+
+
+## la frase che il capo dice si legge tutta: ogni missione, ogni lingua, la più lunga, sul telefono nei due versi
+func prova_la_frase_del_capo_non_resta_tagliata() -> void:
+	var v: Dictionary = prima()
+	var tagliate: Array[String] = []
+	for formato: String in ["390x844", "844x390"]:
+		for lingua: String in Traduzioni.LINGUE:
+			Impostazioni.scrivi("gioco/lingua", lingua)
+			var vista: SubViewport = schermo(formato)
+			var d: SchermataDebriefing = await _debriefing(vista, &"vittoria")
+			for id: StringName in Campagna.giocabili():
+				for parte: String in ["vittoria", "sconfitta"]:
+					var chiave: String = "%s.debriefing.%s" % [id, parte]
+					var frasi: PackedStringArray = TestiMissione.frasi(StringName("%s_%s" % [id, parte]), chiave)
+					var lunga: String = ""
+					for f: String in frasi:
+						if f.length() > lunga.length():
+							lunga = f
+					if lunga.is_empty():
+						continue
+					d.frasi = PackedStringArray([lunga])
+					d.frase_ora = 0
+					d.parlando = false
+					d._alto = 0.0
+					d._aggiorna_testi()
+					await fotogrammi(2)
+					var frase: Control = d._scorri.find_child("Frase", true, false) as Control
+					var persa: float = frase.size.y - _visto(frase).size.y
+					if persa > 1.0:
+						tagliate.append("%s %s %s (mancano %d px)" % [formato, lingua, chiave, persa])
+			vista.queue_free()
+			await fotogrammi(1)
+	verifica(tagliate.is_empty(), "%d frasi tagliate: %s" % [tagliate.size(), "; ".join(tagliate.slice(0, 6))])
 	dopo(v)
 
 
@@ -234,6 +285,12 @@ func _giro(formato: String, lingua: String) -> void:
 		if d.parlando:
 			d.salta()
 			await _controlla(d, chi + "debriefing %s senza voce" % caso[0])
+		d.mostra_dettagli()
+		await fotogrammi(3)
+		var area: Rect2 = KitMenu.area(d.get_viewport())
+		var male: Array[String] = _difetti(d.foglio, area)
+		verifica(area.grow(1.0).encloses(d.foglio.get_global_rect()) and male.is_empty(), "%sdettagli %s: %s" % [chi, caso[0], "; ".join(male.slice(0, 4))])
+		d.chiudi_dettagli()
 		vista.remove_child(d)
 		d.queue_free()
 	vista.queue_free()

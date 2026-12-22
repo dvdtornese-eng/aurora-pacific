@@ -116,7 +116,7 @@ func aggiorna(delta: float) -> void:
 	attesa.erase(prossima)
 	in_corso = prossima
 	_stacco = -1.0
-	parlato.apri(timbro_di(prossima.chi), prossima.voce)
+	parlato.apri(timbro_di(prossima), prossima.voce)
 
 
 ## la più urgente, e fra pari la prima arrivata. Una notizia di sistema aspetta un momento: se intanto la missione
@@ -196,14 +196,16 @@ func ferma() -> void:
 
 # ---------------------------------------------------------------- chi parla e che cosa dice
 
-func timbro_di(chi: StringName) -> StringName:
-	if chi == &"":
+func timbro_di(c: Chiamata) -> StringName:
+	if c.chi == &"":
 		return &"terra"
-	return StringName((_cfg["voci"] as Dictionary).get(String(chi), _cfg["altre"]))
+	if _nella_campagna(c.testo) and Campagna.via_radio(c.testo):
+		return StringName(_cfg["altre"])
+	return StringName((_cfg["voci"] as Dictionary).get(String(c.chi), _cfg["altre"]))
 
 
 func per_radio(c: Chiamata) -> bool:
-	return (_cfg["timbri"] as Dictionary)[String(timbro_di(c.chi))]["radio"]
+	return (_cfg["timbri"] as Dictionary)[String(timbro_di(c))]["radio"]
 
 
 ## la frase che si sta dicendo, per i sottotitoli: {nome, testo, avanti (0..1 dentro la frase)}. Vuoto se nessuno
@@ -232,8 +234,10 @@ func sottotitolo() -> Dictionary:
 		testo = Campagna.testo(c.testo, StringName(Traduzioni.lingua))
 	if testo == "":
 		return {}
-	var nome: String = (_cfg["nomi"] as Dictionary).get(String(c.chi), "")
-	return {"nome": Traduzioni.t(nome) if nome != "" else "", "testo": testo,
+	var nome: String = Campagna.nome_alla_radio(missione, c.chi, StringName(Traduzioni.lingua))
+	if nome == "" and (_cfg["nomi"] as Dictionary).has(String(c.chi)):
+		nome = Traduzioni.t(_cfg["nomi"][String(c.chi)])
+	return {"nome": nome, "testo": testo,
 			"avanti": clampf((c.tempo - da) / maxf(a - da, 0.1), 0.0, 1.0)}
 
 
@@ -247,10 +251,7 @@ func _gia_detta(chiave: StringName) -> bool:
 
 ## la battuta recitata, o null senza far rumore: una missione nuova può avere battute non ancora registrate
 static func _registrata(chiave: StringName) -> Battuta:
-	for l: String in [TranslationServer.get_locale().left(2), Battuta.LINGUA_DI_RISERVA]:
-		if ResourceLoader.exists("%s/%s/%s.res" % [Battuta.CARTELLA, l, chiave]):
-			return Battuta.carica(chiave, l)
-	return null
+	return Battuta.carica(chiave) if Battuta.lingua_di(chiave) != "" else null
 
 
 static func _nella_campagna(nome: StringName) -> bool:

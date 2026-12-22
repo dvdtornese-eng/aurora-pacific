@@ -47,11 +47,11 @@ static func dottrina_di(tipo: StringName) -> int:
 	match tipo:
 		&"a6m", &"a5m":
 			return Dottrina.VIRATA
-		&"sbd", &"d3a":
+		&"sbd", &"d3a", &"d4y":
 			return Dottrina.ATTACCO
-		&"tbf", &"b5n", &"tbd":
+		&"tbf", &"b5n", &"b6n", &"tbd":
 			return Dottrina.SILURO
-		&"b25", &"b26", &"b17", &"c47", &"g4m", &"g3m":
+		&"b25", &"b26", &"b17", &"c47", &"g4m", &"g3m", &"ki21":
 			return Dottrina.ORIZZONTALE
 		_:
 			return Dottrina.ENERGIA

@@ -1,0 +1,146 @@
+{
+ "id": "hangar_caccia",
+ "categoria": "edificio",
+ "nome": "Hangar dei caccia di Wheeler e Hickam",
+ "versione": 1,
+ "dal": "1937-01-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op1-m1 (Wheeler) e op1-s1 (Hickam): campata per gli aerei con le officine basse ai lati, come gli hangar dell'aviazione dell'esercito degli anni Trenta. Rovina: tetto sfondato e bruciato.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z"
+ },
+ "misure": {
+  "larghezza": 50,
+  "lunghezza": 61,
+  "altezza": 11.5
+ },
+ "triangoli": {
+  "vicino": 11600,
+  "lontano": 780,
+  "rovina_base": 6000,
+  "rovina": 11900
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 900,
+ "sporge": 0.18,
+ "raggio": 0.65,
+ "ombra_m": 5,
+ "livrea": {
+  "chiaro": 0.85,
+  "dettaglio": 0.9,
+  "zone": [
+   {
+    "colore": "#C4B796",
+    "luce": [
+     0.12,
+     2
+    ]
+   },
+   {
+    "colore": "#77736A",
+    "su": [
+     0.6,
+     1.1
+    ],
+    "z": [
+     3.2,
+     20
+    ],
+    "forza": 0.85,
+    "ruvido": 0.85
+   },
+   {
+    "colore": "#A09A8C",
+    "su": [
+     0.6,
+     1.1
+    ],
+    "z": [
+     -1,
+     1.0
+    ],
+    "ruvido": 0.92
+   }
+  ],
+  "fogli": {
+   "largo": 1.4,
+   "alto": 4.0,
+   "scarto": 0.12
+  },
+  "colature": "#6A523A",
+  "sabbia": "#9C6B49"
+ },
+ "rovina": {
+  "seme": 712,
+  "colpi": [
+   [
+    -3,
+    8,
+    18
+   ],
+   [
+    8,
+    -16,
+    13
+   ],
+   [
+    -10,
+    -20,
+    8
+   ]
+  ],
+  "tetto_da": 7.2,
+  "spessore": 0.4,
+  "celle": [
+   4.2,
+   4.2,
+   3.4
+  ],
+  "soglia": 0.12,
+  "muri": 0.75,
+  "travi": {
+   "asse": 1,
+   "passo": 6.1,
+   "mezza": 0.3,
+   "passo_corto": 3.6,
+   "mezza_corta": 0.14,
+   "alta": 0.55,
+   "tratto": 6
+  },
+  "rompe_trave": 0.95,
+  "rompe_arcareccio": 0.7,
+  "cede": 2.4,
+  "macerie": 0.75
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Industrial Aircraft Hangar», creato con Meshy, file del Mac di Davide dell'8/7/2026; originale di 1,34 milioni di triangoli, 47,6 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, riduzione, copia da lontano. La rovina è lo stesso modello tagliato e piegato: le macerie sono pezzi del suo tetto."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Gli hangar veri stavano quasi tutti a coppie, uno accanto all'altro: qui la missione ne mette due staccati.",
+  "A Hickam erano più grandi (dovevano tenere i B-17) e il tetto era ad arco: qui è lo stesso di Wheeler."
+ ],
+ "fonti": {
+  "misure": "luce di 110 piedi (33,5 m) e lunghezza 200 (61 m), officine basse ai lati, porte scorrevoli sulle testate: tipo dell'Air Corps dei primi anni Trenta (HABS AK-36-M, https://home.army.mil/alaska/application/files/9615/0911/6940/HABS_Hangar_2_3008_REDUCED.pdf, e HABS dell'hangar di Chicago Midway, https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-1996-12.pdf). Larghezza totale e altezza [DA VERIFICARE]; che quelli di Wheeler fossero di questo tipo [DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]",
+  "danni": "35 bombe circa sugli hangar di Wheeler il 7/12/1941 (https://www.nps.gov/articles/wheeler-field.htm)"
+ }
+}

@@ -4,6 +4,9 @@ extends RefCounted
 ##   { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [x, y, z] }
 ## Senza data, fuso, lat e lon l'ora si usa com'è.
 
+## bersagli ancora senza modello con cui si gioca lo stesso: a Midway fuoco e fumo dicono dove sono. Da togliere quando arrivano [DA VERIFICARE]
+const SENZA_MODELLO: Array[StringName] = [&"serbatoi_carburante", &"deposito_carburante"]
+
 
 ## la mappa da caricare: vuota = mare aperto. Una missione senza ambiente (volo libero) si vola a Midway
 static func mappa(missione: Dictionary) -> String:
@@ -12,27 +15,33 @@ static func mappa(missione: Dictionary) -> String:
 
 
 ## le missioni che si possono giocare davvero: il motore sa leggerne il formato, la loro terra c'è e ogni aereo ha un modello (suo o
-## di ripiego): un nemico invisibile è peggio di una missione che manca. Il menu mostra solo queste
+## di ripiego), e così ogni cosa da difendere o da colpire a terra: un nemico invisibile è peggio di una missione che manca. Il menu
+## mostra solo queste
 static func giocabili() -> Array[StringName]:
-	var pronte: Array[StringName] = []
-	for id: StringName in Campagna.giocabili():
-		var m: Dictionary = Campagna.missione(id)
-		var chiesta: String = (m["ambiente"] as Dictionary)["mappa"]
-		if int(m["formato"]) in Partita.FORMATI and (chiesta == "mare" or mappa(m) != "") and _si_vedono(m):
-			pronte.append(id)
-	return pronte
+	return Campagna.giocabili().filter(func(id: StringName) -> bool: return manca(Campagna.missione(id)).is_empty())
 
 
-static func _si_vedono(m: Dictionary) -> bool:
+## che cosa manca a una missione per entrare nel menu: la mappa, un aereo, una nave o un bersaglio a terra senza modello
+static func manca(m: Dictionary) -> PackedStringArray:
+	var r: PackedStringArray = []
+	var chiesta: String = (m["ambiente"] as Dictionary)["mappa"]
+	if not int(m["formato"]) in Partita.FORMATI:
+		r.append("formato %d" % int(m["formato"]))
+	if chiesta != "mare" and mappa(m) == "":
+		r.append("mappa " + chiesta)
 	var prima: Dictionary = SchedaMezzo.ripieghi
 	SchedaMezzo.ripieghi = m.get("ripiego_modelli", {})
-	var tutti: bool = SchedaMezzo.di(StringName((m["giocatore"] as Dictionary)["tipo"])) != null
-	for g: Dictionary in m["gruppi"]:
-		tutti = tutti and SchedaMezzo.di(StringName(g["tipo"])) != null
+	for g: Dictionary in [m["giocatore"]] + (m["gruppi"] as Array):
+		if SchedaMezzo.di(StringName(g["tipo"])) == null:
+			r.append(g["tipo"])
 	for n: Dictionary in m.get("navi", []):
-		tutti = tutti and SchedaMezzo.di(StringName(n["tipo"]), &"nave") != null
+		if SchedaMezzo.di(StringName(n["tipo"]), &"nave") == null:
+			r.append(n["tipo"])
 	SchedaMezzo.ripieghi = prima
-	return tutti
+	for x: Dictionary in m.get("bersagli", []):
+		if VistaTerra.cartella(StringName(x["tipo"])) == &"" and not StringName(x["tipo"]) in SENZA_MODELLO:
+			r.append(x["tipo"])
+	return r
 
 
 static func applica(missione: Dictionary) -> void:

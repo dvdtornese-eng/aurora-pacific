@@ -8,6 +8,9 @@ extends Node3D
 const MappaNuvole := preload("res://nuvole/meteo.gd")
 const MARCIA := "res://nuvole/volume/effetto.gd"      # si carica solo se serve: nel browser le sue classi non esistono
 const RISORSE := "res://nuvole/risorse/"
+## i punti dell'immagine delle nuvole non sono mai più di così per ogni passo del profilo: Alto 520.000 (circa 910 x 570),
+## qualunque sia lo schermo. Su un Mac Retina la metà dei pixel era un milione e trecentomila, e costava 29 ms
+const PUNTI_PER_PASSO := 9300
 const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
 
 ## le nuvole messe a mano per la vecchia isola di prova
@@ -65,6 +68,7 @@ func _monta_volume() -> void:
 	_effetto.scala = _profilo.nuvole_scala
 	_effetto.passi = _profilo.nuvole_passi
 	_effetto.passi_luce = _profilo.nuvole_passi_luce
+	_effetto.punti_massimi = _profilo.nuvole_passi * PUNTI_PER_PASSO
 	_effetto.rid_base = _rid(_texture_3d(FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin"), 128, true))
 	_effetto.rid_fine = _rid(_texture_3d(FileAccess.get_file_as_bytes(RISORSE + "rumore_fine.bin"), 32, false))
 	_effetto.rid_forme = _rid(_texture_forme())
@@ -116,9 +120,10 @@ func _texture_forme() -> ImageTexture3D:
 	var largo: int = MappaNuvole.NX * MappaNuvole.COLONNE
 	var alto: int = MappaNuvole.NY
 	var fondo: int = MappaNuvole.NZ * MappaNuvole.RIGHE
+	var volume: PackedByteArray = MappaNuvole.forme_intere()
 	var fette: Array[Image] = []
 	for z: int in fondo:
-		fette.append(Image.create_from_data(largo, alto, false, Image.FORMAT_RG8, meteo.volume.slice(z * largo * alto * 2, (z + 1) * largo * alto * 2)))
+		fette.append(Image.create_from_data(largo, alto, false, Image.FORMAT_RG8, volume.slice(z * largo * alto * 2, (z + 1) * largo * alto * 2)))
 	var t := ImageTexture3D.new()
 	t.create(Image.FORMAT_RG8, largo, alto, fondo, false, fette)
 	return t

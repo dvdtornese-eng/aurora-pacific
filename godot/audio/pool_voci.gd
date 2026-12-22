@@ -47,7 +47,7 @@ func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, po
 	v.pos = pos
 	v.priorita = p
 	v.db = db + _caso.randf_range(-s.db_var, s.db_var) * 0.5
-	v.tono = tono * (1.0 + _caso.randf_range(-s.tono_var, s.tono_var))
+	v.tono = tono * s.tono * (1.0 + _caso.randf_range(-s.tono_var, s.tono_var))
 	v.lettore = _lettore(posizionale)
 	v.lettore.set(&"bus", s.bus)
 	v.lettore.set(&"stream", s.flussi[_caso.randi_range(0, s.flussi.size() - 1)])

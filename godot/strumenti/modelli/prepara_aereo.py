@@ -9,9 +9,10 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   origine      muso (asse del file dopo l'importazione: -x, +y…), apertura vera, beccheggio (gradi: muso alto del file), centro (dove
                cade il baricentro nel modello raddrizzato e in scala, prima dello spostamento)
   togli        elenco di solidi {nome, punti} da cancellare (fili d'antenna, pezzi rotti)
-  elica        z del taglio dietro al mozzo, raggio, centro
+  elica        z del taglio dietro al mozzo, raggio, centro («taglio» = raggio del cilindro che la stacca, se no il 10% in più; «da_x» = non più vicino di così alla mezzeria). "specchio": true = una anche a sinistra: «Elica» a destra, «Elica_2» a sinistra
   superfici    nome → tratti: a, b estremi della cerniera, a_dietro, b_dietro il bordo d'uscita. asse "x" (ali, piani di coda) o "y"
-               (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx
+               (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx.
+               "gemello": true = il pezzo di sinistra è a parte, col suo perno: «Timone» a destra, «Timone_2» a sinistra (due derive)
                "freno": {"colore", "quota" (y dell'ala)} divide il flap a metà spessore: «Flap_*» sotto, «Freno_*» sopra (freni in picchiata)
   carrello     nome → scatola attorno alla gamba, perno, chiuso (gradi attorno a x e torsione), vano, portello
   vetro        scatola e linea del davanzale: il vetro è la superficie tesa sul telaio del tettuccio
@@ -22,7 +23,8 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   triangoli    quanti per pezzo, e quanti per il modello lontano
   ruvido       quanto è opaca la vernice (0..1): sotto questo valore la mappa si alza, tranne vetri e metallo nudo
   normali_esatte  true = mappa delle normali senza perdita (6 MB in più): per l'aereo del giocatore, che si guarda da vicino
-  misure_vere  apertura e lunghezza storiche in metri: oltre l'1,5% di scarto lo script si ferma
+  misure_vere  apertura e lunghezza storiche in metri: oltre l'1,5% di scarto lo script si ferma. «sporge»: metri di canne o antenne
+               fuori dal muso e dalla coda, che la lunghezza storica non conta
   scheda       ciò che va in scheda.json e non si misura: date, licenza, punti, uso, lontano_da
 """
 import argparse, json, math, sys, time
@@ -243,11 +245,22 @@ def vesti_cerniere(o, intero):
     me.normals_split_custom_set(luci.tolist()); dico(f'{o.name}: {len(pareti)} facce delle cerniere vestite come la pelle')
 
 
+def niente_listelli(ricetta):
+    """due superfici mobili una accanto all'altra (flap e alettone): ogni sede entra di SORMONTO sotto la pelle, quindi se i due tratti non si
+    sovrappongono di almeno il doppio, in mezzo resta attaccata all'ala una lama di pochi millimetri (F4U e P-38, 22/12)"""
+    tratti = [(nome, t) for nome, s in ricetta.items() if s.get('asse', 'x') == 'x' and not s.get('specchio') for t in s['tratti']]
+    for nome, t in tratti:
+        for altro, q in tratti:
+            lama = q['a'][0] - t['b'][0] + 2 * SORMONTO
+            if q is not t and 0 < lama < 0.06 and abs(q['a'][2] - t['b'][2]) < 0.5:
+                raise SystemExit(f"{nome} e {altro}: a x {t['b'][0]} resta una lama di {lama * 1000:.0f} mm, sovrapporre i due tratti di un centimetro")
+
+
 def fai_superfici(corpo, ricetta):
     pezzi = {}
     for nome, s in ricetta.items():
         asse = s.get('asse', 'x')
-        lati = [(nome, (1, -1))] if s.get('specchio') else ([(nome.replace('_dx', '_sx'), (-1,)), (nome, (1,))] if nome.endswith('_dx') else [(nome, (1,))])
+        lati = [(nome, (1, -1))] if s.get('specchio') else [(nome, (1,)), (nome + '_2', (-1,))] if s.get('gemello') else ([(nome.replace('_dx', '_sx'), (-1,)), (nome, (1,))] if nome.endswith('_dx') else [(nome, (1,))])
         for nome_pezzo, versi in lati:
             interi, perni = [], []
             for lato in versi:
@@ -606,6 +619,8 @@ def guarda_livrea(corpo, livree, a, via):
     """salva l'originale con la livrea addosso, per guardarla prima dei tagli"""
     metti_livrea(*livree[a.livrea or next(iter(livree))]); nt = MATERIALI[0].node_tree
     nt.links.new(nt.nodes['Livrea'].outputs[0], next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
+    for im in (n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.is_dirty):
+        im.pack()                                                           # se no nel .blend restano le normali non ritoccate
     bpy.ops.wm.save_as_mainfile(filepath=str(via))
 
 
@@ -892,7 +907,7 @@ def main():
     ap.add_argument('--solo-forma', action='store_true', help='rifà i .glb e la scheda, non le texture (che devono venire dalla stessa ricetta)')
     ap.add_argument('--livrea', default='', help='con --fino livrea: quale guardare')
     a = ap.parse_args(); global SOLO_FORMA; SOLO_FORMA = a.solo_forma; Path(a.lavoro).mkdir(parents=True, exist_ok=True)
-    r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
+    r = json.loads(Path(a.ricetta).read_text()); niente_listelli(r['superfici']); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
     corpo = next(o for o in bpy.context.scene.objects if o.type == 'MESH')
@@ -929,11 +944,18 @@ def main():
             s = solido([[B(p) for p in g] for g in t['gruppi']], TAGLIO); opera(corpo, s, 'DIFFERENCE'); butta(s)
         dico('tolto:', t['nome'])
     parti = {}
-    e = r['elica']; c = B(e['centro']); y = -e['z']
-    disco = lambda y0: solido([[Vector((c.x + math.cos(t) * e['raggio'] * 1.1, yy, c.z + math.sin(t) * e['raggio'] * 1.1)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
-    parti['Elica'] = (stacca(corpo, 'Elica', disco(y), disco(y - 0.006)), Matrix.Translation((c.x, y, c.z)))
-    if 'raggio_vero' in e:
-        allunga_pale(parti['Elica'][0], c, e['mozzo'], e['raggio_vero'])
+    e = r['elica']; y = -e['z']
+    for lato, nome_elica in ((1, 'Elica'), (-1, 'Elica_2')) if e.get('specchio') else ((1, 'Elica'),):
+        c = B(e['centro']) * Vector((lato, 1, 1))
+        largo = e.get('taglio', e['raggio'] * 1.1)
+        da_x = e.get('da_x', -9)                # bimotori: quanto il cilindro può avvicinarsi alla fusoliera
+        disco = lambda y0: solido([[Vector((lato * max(abs(c.x) + math.cos(t) * largo, da_x) if 'da_x' in e else c.x + math.cos(t) * largo, yy, c.z + math.sin(t) * largo)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
+        parti[nome_elica] = (stacca(corpo, nome_elica, disco(y), disco(y - 0.006)), Matrix.Translation((c.x, y, c.z)))
+        fuori_giri = max(math.hypot(v.co.x - c.x, v.co.z - c.z) for v in parti[nome_elica][0].data.vertices)
+        if fuori_giri > largo * .99 or min(v.co.x * lato for v in parti[nome_elica][0].data.vertices) < da_x + .002:      # nel P-38 il cilindro mordeva i fianchi del muso, che sta in mezzo alle due eliche
+            raise SystemExit(f'{nome_elica}: il taglio (raggio {largo:.2f} m) porta via anche un pezzo di fusoliera, stringerlo con «taglio» o «da_x»')
+        if 'raggio_vero' in e:
+            allunga_pale(parti[nome_elica][0], c, e['mozzo'], e['raggio_vero'])
     parti.update(fai_carrello(corpo, r.get('carrello', {})))
     intero = copia(corpo, 'l')                                                # per il modello lontano: senza i tagli delle superfici si riduce meglio
     for s in r['superfici'].values():
@@ -943,7 +965,7 @@ def main():
     niente_dietro(corpo)
     vetro = fai_vetro(corpo, r['vetro']) if 'vetro' in r else None
     for o in [corpo] + [o for o, _ in parti.values()]:
-        togli_briciole(o, 0.04 if o.name == 'Elica' else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
+        togli_briciole(o, 0.04 if o.name.startswith('Elica') else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
     if a.fino == 'tagli':
         for n, (o, m) in parti.items():
             o['perno'] = [v for riga in m for v in riga]
@@ -954,7 +976,7 @@ def main():
     for n, (o, m) in parti.items():
         o.data.transform(m.inverted()); o.matrix_world = m
     tri = r['triangoli']
-    bassi = {n: riduci(o, n + '_b', tri.get(n, tri.get(n.replace('_sx', '_dx'), 1500))) for n, (o, m) in parti.items()}
+    bassi = {n: riduci(o, n + '_b', tri.get(n, tri.get(n.replace('_sx', '_dx').removesuffix('_2'), 1500))) for n, (o, m) in parti.items()}
     for n, b in bassi.items():
         b.matrix_world = parti[n][1]
     stendi(list(bassi.values()), 0.0012)
@@ -997,8 +1019,8 @@ def main():
     scatola = [[round(v, 3) for v in G(Vector((minimo[0], massimo[1], minimo[2])))], [round(v, 3) for v in G(Vector((massimo[0], minimo[1], massimo[2])))]]
     scheda = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1),
         'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola, 'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'},
-        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(b.data.polygons) for b in finali), 'lontano': len(lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
-    scheda['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']]}
+        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(p.vertices) - 2 for b in finali for p in b.data.polygons), 'lontano': sum(len(p.vertices) - 2 for p in lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1), **({'eliche_opposte': True} if e.get('opposte') else {})}
+    scheda['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']] + ([[-e['centro'][0], *e['centro'][1:]]] if e.get('specchio') else [])}
     testi = [t for t in r.get('livrea', {}).get('insegne', []) if t['forma'] == 'testo']
     if testi:                                                                 # la prova controlla che si leggano dritte da tutte e due le parti
         scheda['scritte'] = [{'testo': t['testo'], 'centro': t['centro'], 'misura': t['misura']} for t in testi]
@@ -1018,8 +1040,9 @@ def main():
 """)
     veri = r.get('misure_vere', {})
     for i, asse in ((0, 'apertura'), (2, 'lunghezza')):
-        if asse in veri and abs(scheda['misure'][i] / veri[asse] - 1) > 0.015:
-            raise SystemExit(f"{asse}: {scheda['misure'][i]} m invece di {veri[asse]}")
+        misura = scheda['misure'][i] - (veri.get('sporge', 0) if i == 2 else 0)
+        if asse in veri and abs(misura / veri[asse] - 1) > 0.015:
+            raise SystemExit(f"{asse}: {misura:.2f} m invece di {veri[asse]}")
     dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
 
 

@@ -7,8 +7,44 @@
    "licenza": "propria"
   },
   {
+   "file": "texture/oahu_*",
+   "origine": "Disegnate da noi con cuoci/oahu_texture.py (rumori e forme, seme fisso; nessuna immagine presa altrove)",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/oahu/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_oahu.py (anche dati/mappe/oahu.*). Quote dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati USGS NED e SRTM di pubblico dominio e, al largo, ETOPO1 della NOAA; costa, porto, piste e strade del 1941 ridisegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS, SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/guadalcanal/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_guadalcanal.py e cuoci/alta.py (anche dati/mappe/guadalcanal.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio: quote USGS SRTM; costa, piste, piantagioni, praterie e strade del 1942 ridisegnate a mano [DA VERIFICARE]. Posizione delle piste di oggi da OurAirports (pubblico dominio)",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/luzon/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_luzon.py e cuoci/alta.py (anche dati/mappe/luzon.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio: quote USGS SRTM; campo di Clark, città, strade, risaie del 1941-44 e il Pinatubo prima del 1991 ridisegnati a mano [DA VERIFICARE]. Posizione delle piste di oggi da OurAirports (pubblico dominio)",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/truk/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_truk.py e cuoci/alta.py (anche dati/mappe/truk.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; anello della barriera, piste del 1944, abitati e strade disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/saipan/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_saipan.py e cuoci/alta.py (anche dati/mappe/saipan.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; coste rifinite, lagune, piste del 1944, campi di canna, abitati e strade disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
    "file": "dati/**",
-   "origine": "Calcolate da noi con cuoci/cuoci_midway.py. I contorni delle isole (cuoci/midway_contorni.json) vengono dal mosaico Terrain Tiles, che lì usa i dati SRTM dell'USGS (pubblico dominio), ritagliati come nel 1942 [DA VERIFICARE]",
+   "origine": "Calcolate da noi con cuoci/cuoci_midway.py. I contorni delle isole (cuoci/midway_contorni.json) vengono dal mosaico Terrain Tiles, che lì usa i dati SRTM dell'USGS (pubblico dominio), ritagliati come nel 1942 [DA VERIFICARE]. Wake e Roi-Namur: cuoci/cuoci_wake.py e cuoci_roi.py, contorni (cuoci/wake_contorni.json, roi_contorni.json) dalle stesse tessere, canali e isole del 1941-42 ridisegnati a mano",
    "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM",
    "licenza": "propria"
   },

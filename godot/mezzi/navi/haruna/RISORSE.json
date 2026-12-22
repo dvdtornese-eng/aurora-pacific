@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Grey Dreadnought at Sea», dalla Community di Meshy (https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b, CC0 per le condizioni di Meshy; riconosciuto da titolo e data, immagini non confrontate), scaricato da Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere della Haruna, quattro torri staccate con un taglio e rese mobili, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0"
+  }
+ ]
+}

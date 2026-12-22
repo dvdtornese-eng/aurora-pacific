@@ -11,6 +11,7 @@ const RISOLUZIONE: String = "res://comune/risoluzione.gd"
 const FORMATI_TEXTURE: Dictionary = {"telefono": {"etc2": Image.FORMAT_ETC2_RGBA8, "astc": Image.FORMAT_ASTC_4x4}, "computer": {"s3tc": Image.FORMAT_DXT5, "bptc": Image.FORMAT_BPTC_RGBA}}
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
 const FOTOGRAMMI_SOFTWARE: int = 6
+const BLOCCO: float = 100.0             ## ms: un fotogramma così si vede come uno scatto
 const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
 const FOTOGRAMMI_LENTI: int = 1       ## nei simulatori: un fotogramma 3D può costare decine di secondi
 
@@ -237,8 +238,9 @@ func _tappa(t: Dictionary, formato: String) -> void:
 		var guai: Array[String] = Interfaccia.controlla(get_viewport(), Interfaccia.area_sicura(get_window()), _telefono or formato != "mac", _pixel_per_punto())
 		for g: String in guai:
 			_ascolto.errori.append({"tipo": "interfaccia", "testo": g, "dove": "%s/%s" % [formato, t["nome"]]})
-	if t.has("pesi"):      # prima della misura: lì il tempo scorre e la scena non è più quella della foto
+	if t.has("pesi") and (t.get("pesi_formati", [formato]) as Array).has(formato):      # prima della misura: lì il tempo scorre e la scena non è più quella della foto
 		var aiuto: Object = (load(t["pesi"]) as GDScript).new()
+		aiuto.set(&"foto", _uscita.path_join(formato).path_join(t["nome"]))      # chi fa anche foto: l'inizio del loro nome
 		esito["pesi"] = await aiuto.call(&"pesa", _misura_breve, 2 if _software else 30)
 		for v: Dictionary in esito["pesi"]:
 			print("COLLAUDO PESO %s: %s ms (risparmio %s), %d chiamate" % [v["parte"], v["gpu_ms"], v["risparmio_ms"], v["chiamate"]])
@@ -371,15 +373,12 @@ func _misura() -> Dictionary:
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vista) + RenderingServer.get_frame_setup_time_cpu())
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
 		fisica.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		var totale: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var ora_divise: Array[PackedInt32Array] = _dividi(viste, totale)
 		for tipo: int in 3:
-			var somma: Vector2i = Vector2i.ZERO
-			for v: Viewport in viste:
-				if is_instance_valid(v):
-					somma.x += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
-					somma.y += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
-			divise[tipo] = maxi(divise[tipo], somma.x)
-			pezzi[tipo] = maxi(pezzi[tipo], somma.y)
-		chiamate = maxi(chiamate, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			divise[tipo] = maxi(divise[tipo], ora_divise[0][tipo])
+			pezzi[tipo] = maxi(pezzi[tipo], ora_divise[1][tipo])
+		chiamate = maxi(chiamate, totale)
 		triangoli = maxi(triangoli, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	_inizio_script = 0
 	if _software and not _lento:
@@ -441,7 +440,7 @@ func _misura_breve() -> Dictionary:
 ## fotogrammi non contano),  partite  e  stato()  (che cosa succede in questo secondo: finisce in traccia.json). Senza, una battaglia finisce in pochi minuti e il resto misurerebbe il menu.
 func _prova_lunga() -> void:
 	DisplayServer.screen_set_keep_on(true)
-	_risoluzione_viva(true)
+	_risoluzione_viva(_piano.get("risoluzione_viva", true))
 	var vista: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vista, true)
 	var aiuto: Object = null
@@ -485,7 +484,7 @@ func _prova_lunga() -> void:
 		serie.append({
 			"minuto": minuto, "fps_mediani": snappedf(1000.0 / maxf(_quantile(giri, 0.5), 0.001), 0.1) if misurato else null,
 			"ms_p95": _quantile(giri, 0.95) if misurato else null, "ms_p99": _quantile(giri, 0.99) if misurato else null,
-			"gpu_ms": _quantile(gpu, 0.5) if _quantile(gpu, 0.5) > 0.0 else null, "scala_3d": _quantile(scale_viste, 0.5), "scala_minima": _quantile(scale_viste, 0.0), "fotogrammi": giri.size(), "partite": aiuto.get(&"partite") if aiuto != null else null,
+			"gpu_ms": _quantile(gpu, 0.5) if _quantile(gpu, 0.5) > 0.0 else null, "scala_3d": _quantile(scale_viste, 0.5), "scala_minima": _quantile(scale_viste, 0.0), "fotogrammi": giri.size(), "blocchi": Array(giri).filter(func(ms: float) -> bool: return ms > BLOCCO).size(), "partite": aiuto.get(&"partite") if aiuto != null else null,
 			"memoria_mb": memoria, "memoria_video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
 			"batteria": null, "stato_termico": null,   # Godot 4.8 non li dà: il calore si vede dal calo dei fotogrammi
 		})
@@ -493,7 +492,7 @@ func _prova_lunga() -> void:
 		_scrivi_testo("traccia.json", "[\n%s\n]" % ",\n".join(traccia))
 		secondo = 0
 		da = 0
-		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, 3D a %s, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["scala_3d"], serie[-1]["partite"]])
+		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, 3D a %s, blocchi %d, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["scala_3d"], serie[-1]["blocchi"], serie[-1]["partite"]])
 
 
 func _pipeline() -> int:
@@ -501,6 +500,40 @@ func _pipeline() -> int:
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE) \
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH) \
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS)
+
+
+## [chiamate, pezzi] di questo fotogramma, divisi in scena, ombre e schermo. Una tela disegnata una volta sola (UPDATE_ONCE) tiene per sempre i
+## numeri di quella volta: il 22/12 l'HUD in un'immagine unica risultava 885 chiamate, ed erano 1. Una tela ferma conta solo se il totale del
+## fotogramma la contiene davvero, così chi la ridisegna ogni volta non la scampa
+func _dividi(viste: Array[Viewport], totale: int) -> Array[PackedInt32Array]:
+	var chiamate: PackedInt32Array = [0, 0, 0]
+	var pezzi: PackedInt32Array = [0, 0, 0]
+	var ferme: Array[Viewport] = []
+	var resto: int = totale
+	for v: Viewport in viste:
+		if not is_instance_valid(v):
+			continue
+		if RenderingServer.viewport_get_update_mode(v.get_viewport_rid()) == RenderingServer.VIEWPORT_UPDATE_DISABLED:
+			ferme.append(v)
+		else:
+			resto -= _somma(v, chiamate, pezzi)
+	for v: Viewport in ferme:
+		var sue: int = 0
+		for tipo: int in 3:
+			sue += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		if sue > 0 and sue <= resto:
+			resto -= _somma(v, chiamate, pezzi)
+	return [chiamate, pezzi]
+
+
+func _somma(v: Viewport, chiamate: PackedInt32Array, pezzi: PackedInt32Array) -> int:
+	var sue: int = 0
+	for tipo: int in 3:
+		var n: int = v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		chiamate[tipo] += n
+		pezzi[tipo] += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+		sue += n
+	return sue
 
 
 func _particelle() -> int:

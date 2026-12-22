@@ -2,7 +2,8 @@ class_name HudVolo
 extends Control
 ## L'HUD di volo: strumenti, contatori, carta, radio, spie, pulsanti a tocco e segni sulla scena. Niente cartelli.
 ## Legge Sessione.partita e basta. Tutte le misure in punti dello schermo (per `k` = unità per punto); l'area sicura
-## tiene tutto lontano da tacca e barra Home. Ridisegna solo ciò che cambia.
+## tiene tutto lontano da tacca e barra Home. Ridisegna solo ciò che cambia, e prende forme e lettere da un'immagine
+## sola (`TelaHud`): così costa poche chiamate di disegno.
 
 const Pezzo := preload("res://interfaccia/hud/pezzo.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
@@ -19,6 +20,8 @@ const RadioRotta := preload("res://interfaccia/hud/radio_rotta.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
 const STRUMENTI: Array[StringName] = [&"bussola", &"mappa", &"velocita", &"quota", &"radio"]
+const QUOTA_RADENTE: float = 100.0     ## m dal suolo: sotto, velocità e quota col numero grande
+const QUOTA_RADENTE_VIA: float = 130.0
 const QUOTA_CARRELLO: float = 350.0   ## m dal suolo: sotto compaiono carrello e flap, come oggi
 ## nome -> [chiave, diametro, corpo, colore]
 const PULSANTI: Dictionary[StringName, Array] = {
@@ -27,7 +30,7 @@ const PULSANTI: Dictionary[StringName, Array] = {
 	&"freno": ["BRAKE", 62.0, 12, TemaUI.CREMA],
 	&"schivata": ["EVADE", 68.0, 12, TemaUI.CIELO],
 	&"ordine": ["COVER", 56.0, 11, TemaUI.CIELO],
-	&"carrello": ["GEAR", 54.0, 11, TemaUI.VERDE],
+	&"carrello": ["GEAR", 54.0, 11, TemaUI.CREMA],
 	&"flap": ["FLAPS", 54.0, 11, TemaUI.VERDE],
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
 }
@@ -58,6 +61,8 @@ var stick: Stick
 var segni: Segni
 var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
+var tela: TelaHud                    ## l'immagine comune
+var radente: bool = false
 var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scrive InterfacciaVolo)
 var picchiata: bool = false
 var _partita: Partita = null         ## quella di cui sono i dati qui sotto
@@ -65,10 +70,15 @@ var _dati: Dictionary = {}           ## la missione in corso, vuota nel volo lib
 var _sagome: PackedByteArray = []    ## il carico di partenza
 var _sporco: bool = true
 var _giro: int = 0
+var _suolo_m: float = 0.0            ## quota del terreno scritta nella missione, per quando il mondo non ha la mappa
+var _firma: Array = []               ## per che cosa è stata disegnata l'immagine comune
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tela = TelaHud.new()
+	tela.name = "Tela"
+	add_child(tela)
 	segni = _nuovo(Segni, "Segni") as Segni
 	for nome: StringName in PULSANTI:
 		var b: Pulsante = _nuovo(Pulsante, String(nome).capitalize()) as Pulsante
@@ -100,6 +110,10 @@ func _ready() -> void:
 	radio_rotta = _nuovo(RadioRotta, "RadioRotta") as RadioRotta
 	radio_rotta.visible = false
 	stick = _nuovo(Stick, "Stick") as Stick
+	# la radio scrive col suo carattere: tiene il suo materiale
+	for c: Node in get_children():
+		if c is Pezzo and c != radio:
+			(c as Pezzo).material = tela.materiale
 	get_viewport().size_changed.connect(disponi)
 	Impostazioni.cambiata.connect(_impostazione_cambiata)
 	disponi()
@@ -108,6 +122,7 @@ func _ready() -> void:
 func _nuovo(tipo: GDScript, nome: String) -> Control:
 	var n: Control = tipo.new()
 	n.name = nome
+	(n as Pezzo).tela = tela
 	add_child(n)
 	return n
 
@@ -116,7 +131,7 @@ func _nuovo(tipo: GDScript, nome: String) -> Control:
 func elementi() -> Array[Pezzo]:
 	var v: Array[Pezzo] = []
 	for c: Node in get_children():
-		if c != segni and c != stick and (c as Control).visible:
+		if c is Pezzo and c != segni and c != stick and (c as Control).visible:
 			v.append(c as Pezzo)
 	return v
 
@@ -150,7 +165,9 @@ func _posto(n: Control, r: Rect2, specchia: bool = false) -> void:
 	if specchia:
 		r.position.x = area.position.x + area.end.x - r.end.x
 	(n as Pezzo).k = k
-	n.position = r.position * k
+	# sui pixel veri: le figure dell'immagine comune restano nitide
+	var u: float = _pixel_per_unita()
+	n.position = (r.position * k * u).round() / u
 	n.size = r.size * k
 	n.queue_redraw()
 
@@ -174,7 +191,6 @@ func disponi() -> void:
 	var giu: float = area.end.y
 
 	_posto(segni, Rect2(Vector2.ZERO, dim))
-	segni.max_scritte = 4 if telefono else 7
 	stick.k = k
 	stick.size = Vector2(128, 128) * k
 
@@ -250,11 +266,51 @@ func disponi() -> void:
 	var sy: float = giu - base - 330.0 if stretto else giu - dq - 34.0
 	_posto(spia, Rect2(x + largo_q / 2.0 - 80.0, sy, 160, 26))
 	_sporco = true
+	_disegna_tela()
+
+
+func _pixel_per_unita() -> float:
+	return maxf(0.25, get_viewport().get_final_transform().get_scale().x)
+
+
+## l'immagine comune si rifà solo se è cambiato qualcosa di ciò per cui è disegnata
+func _disegna_tela() -> void:
+	var u: float = _pixel_per_unita()
+	var firma: Array = [k * u, u, Traduzioni.lingua, Impostazioni.leggi("accesso/colori"), kmh.size, carta.size]
+	if firma == _firma:
+		return
+	_firma = firma
+	tela.svuota(k * u, u)
+	for c: Node in get_children():
+		if c is Pezzo:
+			(c as Pezzo).cataloga()
+			(c as Pezzo).queue_redraw()
+	# tutte le scritte che i tasti avranno in volo, subito
+	var ordine: Pulsante = pulsanti[&"ordine"]
+	var freno: Pulsante = pulsanti[&"freno"]
+	var com_era: Array = [ordine.testo, freno.testo, freno.icona]
+	for t: String in ComandiGiocatore.ORDINI:
+		ordine.testo = t
+		ordine.cataloga()
+	freno.testo = "BRAKE"
+	freno.icona = &""
+	freno.cataloga()
+	freno.testo = ""
+	freno.icona = &"freni"
+	freno.cataloga()
+	ordine.testo = com_era[0]
+	freno.testo = com_era[1]
+	freno.icona = com_era[2]
 
 
 func _notification(cosa: int) -> void:
+	if not is_node_ready():
+		return
 	if cosa == NOTIFICATION_TRANSLATION_CHANGED:
 		_sporco = true
+		_disegna_tela()
+	elif cosa in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN]:
+		tela.rifai()    # tornati davanti: nel web il contesto grafico può essersi perso
 
 
 ## mancino, colori: cambiati dalle opzioni mentre si è in pausa, valgono subito
@@ -273,7 +329,10 @@ func azzera() -> void:
 		_strumento(nome, false)
 	_partita = null
 	picchiata = false
+	radente = false
 	quota.metti_picchiata(false, false)
+	quota.metti_radente(false)
+	kmh.metti_radente(false)
 	_sporco = true
 
 
@@ -343,6 +402,7 @@ func aggiorna(delta: float) -> void:
 	if p != _partita:
 		_partita = p
 		_dati = Campagna.missione(p.missione) if p.missione != &"" else {}
+		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
 		_sagome = sagome_del_carico(String((_dati.get("giocatore", {}) as Dictionary).get("carico", "")))
 	if comandi != null:
 		comandi.schermo = size
@@ -357,9 +417,12 @@ func aggiorna(delta: float) -> void:
 			stick.visible = false
 	var vola: bool = io != null and io.vivo and not p.finita
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
+	obiettivi.aggiorna(p)
 	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
+	segni.difesi = obiettivi.difesi(p, _dati)
+	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
-	_contatori(p, io)
+	_contatori(p, io, rimasto)
 	_strumenti(p, io)
 	_pulsanti_di_volo(p, io, vola, rimasto)
 	for n: Pezzo in [carta, kmh, quota, radio_rotta]:
@@ -369,8 +432,11 @@ func aggiorna(delta: float) -> void:
 		_carta_nautica(p, io)
 	var allarme: String = ""
 	var basso: bool = false
+	var sul_suolo: float = INF if io == null else io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m)
+	radente = vola and sul_suolo < (QUOTA_RADENTE_VIA if radente else QUOTA_RADENTE)
+	kmh.metti_radente(radente and kmh.guasto < 0.0)
+	quota.metti_radente(radente and quota.guasto < 0.0)
 	if vola and not io.a_terra:
-		var sul_suolo: float = io.pos.y - p.mondo.quota_suolo(io.pos.x, io.pos.z)
 		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello)
 		if basso:
 			allarme = "PULL UP"
@@ -385,25 +451,20 @@ func aggiorna(delta: float) -> void:
 	if _sporco:
 		_sporco = false
 		segni.occupati.clear()
+		segni.occupati_tondi.clear()
 		for e: Pezzo in elementi():
 			if e != radio and e != spia:
 				segni.occupati.append(Rect2(e.position / k, e.size / k))
+				segni.occupati_tondi.append(e.tondo)
 	segni.cloche = Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.aggiorna(p, camera, scena, area, delta)
 
 
-func _contatori(p: Partita, io: Aereo) -> void:
-	var nemici: int = 0
-	var zeri: bool = true
-	var squadra: int = io.squadra if io != null else Mezzo.USA
-	for a: Aereo in p.aerei:
-		if a.vivo and a.squadra != squadra:
-			nemici += 1
-			zeri = zeri and a.tipo == &"a6m"
+func _contatori(p: Partita, io: Aereo, rimasto: int) -> void:
 	var alto: float = contatori.altezza()
 	var salute: float = opzionale(io, &"salute") if io != null else -1.0
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
-	contatori.metti("ZEROS" if zeri and nemici > 0 else "ENEMY", nemici, int(p.secondi()), salute, munizioni)
+	contatori.metti(obiettivi.quadro(p, _dati, rimasto == 0), int(p.secondi()), salute, munizioni)
 	contatori.metti_obiettivi(PackedInt32Array(obiettivi.stati.values()))
 	if contatori.altezza() != alto:
 		disponi()
@@ -425,7 +486,8 @@ func _strumenti(p: Partita, io: Aereo) -> void:
 		return
 	var c: ComandiVolo = Sessione.comandi
 	kmh.metti(roundi(io.tas * 3.6))
-	quota.metti(maxi(0, roundi(io.pos.y)))
+	# sopra terra si legge l'altezza dal suolo, sul mare quella sul mare
+	quota.metti(maxi(0, roundi(io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m))))
 	var manetta: float = comandi.manetta if comandi != null else c.manetta
 	motore.metti(roundi(manetta * 100.0), c.emergenza and p.passo_n > 0)
 
@@ -442,13 +504,10 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	_mostra(leva, si)
 	if si:
 		leva.metti(comandi.manetta, comandi.tenuto(&"turbo"))
-	var basso: bool = si and (io.a_terra or io.pos.y - p.mondo.quota_suolo(io.pos.x, io.pos.z) < QUOTA_CARRELLO)
-	_mostra(pulsanti[&"carrello"], si and (basso or comandi.carrello))
+	var basso: bool = si and (io.a_terra or io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m) < QUOTA_CARRELLO)
+	_mostra(pulsanti[&"carrello"], si and io.secondi_carrello > 0.0 and (basso or comandi.carrello))
 	_mostra(pulsanti[&"flap"], si and (basso or comandi.flap > 0.0))
-	var gregari: bool = false
-	if si:
-		for a: Aereo in p.aerei:
-			gregari = gregari or (a != io and a.vivo and a.squadra == io.squadra and a.ruolo == &"caccia")
+	var gregari: bool = si and p.gregari_in_ascolto() > 0
 	_mostra(pulsanti[&"ordine"], gregari)
 	if gregari:
 		pulsanti[&"ordine"].metti_testo(ComandiGiocatore.ORDINI[comandi.ordine_n])
@@ -462,7 +521,8 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	if appeso:
 		pulsanti[&"sgancio"].metti_carico(sagome, rimasto)
 	if si:
-		var c: Color = TemaUI.AMBRA if comandi.carrello else TemaUI.VERDE
+		# la spia delle ruote: crema dentro, ambra mentre si muovono, verde fuori e bloccate
+		var c: Color = TemaUI.CREMA if io.carrello <= 0.0 else (TemaUI.VERDE if io.carrello >= 1.0 else TemaUI.AMBRA)
 		if pulsanti[&"carrello"].colore != c:
 			pulsanti[&"carrello"].colore = c
 			pulsanti[&"carrello"].queue_redraw()

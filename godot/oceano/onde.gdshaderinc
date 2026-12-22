@@ -18,14 +18,55 @@ uniform float maglia_passo = 1.0;          // passo più fitto della maglia (m)
 uniform float maglia_m = 32.0;             // mezze celle per anello
 uniform float maglia_raggio = 1900.0;      // oltre non ci sono onde nella maglia (m)
 
+// metà della portata della distanza dalla riva nel canale G (come FONDALE_RIVA in isole/cuoci/rumore.py)
+const float FONDALE_RIVA = 128.0;
+
 // quota del suolo (m, negativa sott'acqua), distanza dalla costa (m, senza segno), corallo
-vec3 leggi_fondale(vec2 xz) {
+// (w = quanto mare aperto ha davanti, 0..1: un porto resta basso; fuori mappa è oceano)
+vec4 leggi_fondale_e_apertura(vec2 xz) {
 	vec2 uv = (xz - fondale_rettangolo.xy) / fondale_rettangolo.zw;
 	if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
-		return vec3(-1000.0, 512.0, 0.0);
+		return vec4(-1000.0, FONDALE_RIVA, 0.0, 1.0);
 	}
-	vec3 t = textureLod(fondale_mappa, uv, 0.0).rgb;
-	return vec3(mix(fondale_quote.x, fondale_quote.y, t.r), abs(t.g - 0.5) * 1024.0, t.b);
+	vec4 t = textureLod(fondale_mappa, uv, 0.0);
+	return vec4(mix(fondale_quote.x, fondale_quote.y, t.r), abs(t.g - 0.5) * 2.0 * FONDALE_RIVA, t.b, t.a);
+}
+
+vec3 leggi_fondale(vec2 xz) {
+	return leggi_fondale_e_apertura(xz).xyz;
+}
+
+// ------------------------------------------------------------------ niente ripetizione (gemello di trama.gd)
+// Le onde cotte sono tessere di 523, 89 e 17 m: ognuna si legge in un punto storto da un rumore fisso nel mondo che non
+// si ripete (celle numerate con un hash, nessuna lettura di texture), e la schiuma si accende a chiazze
+vec2 due_casi(uint k) {
+	uint h = aria_hash(k);
+	return vec2(float(h >> 16u), float(h & 65535u)) / 65536.0;
+}
+
+vec2 rumore2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	uvec2 c = uvec2(ivec2(i));
+	uint k = c.x * 1597u + c.y * 51749u;
+	return mix(mix(due_casi(k), due_casi(k + 1597u), f.x), mix(due_casi(k + 51749u), due_casi(k + 53346u), f.x), f.y);
+}
+
+// dove si legge la tessera lunga e dove le due corte
+vec2 storto0(vec2 p) {
+	return p + (rumore2(p / 620.0) - 0.5) * 150.0;
+}
+
+vec2 storto1(vec2 p) {
+	return p + (rumore2(p / 190.0 + 31.7) - 0.5) * 48.0;
+}
+
+// quanto si accendono le creste qui: in media circa 1, a chiazze di decine di metri e zone di 1-3 km
+float porta_schiuma(vec2 p) {
+	float chiazza = rumore2(p / 61.0 + 7.3).x;
+	float zona = rumore2(p / 1700.0 + 3.1).y;
+	return smoothstep(0.36, 0.66, chiazza) * 2.0 * mix(0.35, 1.45, smoothstep(0.25, 0.75, zona));
 }
 
 // indici dei due fotogrammi vicini e quanto pesa il secondo
@@ -64,11 +105,11 @@ vec3 onda_totale(vec2 p, float dist, vec2 amp) {
 	vec3 s = vec3(0.0);
 	if (amp.x > 0.0) {
 		float mip = log2(max(1.0, passo / (onde_lato.x / TEXEL_SPOST)));
-		s += spostamento(spost0, p, onde_lato.x, onde_periodo.x, raggio_calmo.x, raggio_agitato.x, mip) * amp.x;
+		s += spostamento(spost0, storto0(p), onde_lato.x, onde_periodo.x, raggio_calmo.x, raggio_agitato.x, mip) * amp.x;
 	}
 	if (amp.y > 0.0) {
 		float mip = log2(max(1.0, passo / (onde_lato.y / TEXEL_SPOST)));
-		s += spostamento(spost1, p, onde_lato.y, onde_periodo.y, raggio_calmo.y, raggio_agitato.y, mip) * amp.y;
+		s += spostamento(spost1, storto1(p), onde_lato.y, onde_periodo.y, raggio_calmo.y, raggio_agitato.y, mip) * amp.y;
 	}
 	return s;
 }

@@ -42,6 +42,8 @@ const CONGESTO := Vector2i(10, 4)
 const CUMULONEMBO := Vector2i(14, 2)
 const GRANDI := 36                 # i gruppi: ognuno ha nel cuore una nuvola che domina
 const GRANDI_LONTANE := 3700.0     # almeno tanto fra una e l'altra
+const TORREGGIANTI := 0.30         # quante delle grandi salgono a torre: circa una ogni 9 km
+const PIEGATO := 10                # il congesto piegato dal vento in quota (e quello con la cima piatta, 12) non si specchia
 const SPARSO := Vector2(950.0, 560.0)   # quanto si sparge un gruppo: lungo il vento e di traverso (scarto tipico)
 
 ## nuvole messe a mano nella vecchia isola di prova (posizioni del mondo al secondo 30): x, z, raggio, cima, da che livello.
@@ -61,7 +63,7 @@ var scenografia: bool = false
 ## densa (1 = compatta; le piccole sono velate, fino a 0,45)}
 var nuvole: Array[Dictionary] = []
 var forme: Array = []
-var volume := PackedByteArray()       # RG8: (NX*COLONNE) x NY x (NZ*RIGHE)
+var _sdf := PackedByteArray()         # la distanza dalle superfici a metà risoluzione, forma dopo forma (per densita)
 var indici := PackedInt32Array()      # per ogni punto della mappa, fino a due nuvole (numero + 1, 0 = nessuna)
 var texture: ImageTexture             # RGBA8, LATO x LATO: indici (due byte l'uno)
 var distanze: ImageTexture            # L8: distanza dalla nuvola più vicina
@@ -69,17 +71,22 @@ var dati := PackedFloat32Array()      # per la scheda video: 8 numeri a nuvola
 var strato: float = 0.0               # 0..1, coperto basso col maltempo
 var copertura: float = 0.0            # parte del cielo davvero coperta dai cumuli (0..1)
 var cima_massima: float = BASE
-var _base := PackedByteArray()        # rumore base 128^3
+var _base := PackedByteArray()        # rumore base 64^3 (il primo livello ridotto di quello della scheda video)
 var _coperti := PackedByteArray()
 var _quanti_coperti: int = 0
 var _chiave: int = -1
 
 
 func _init() -> void:
-	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin")
+	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(128 * 128 * 128, 128 * 128 * 128 + 64 * 64 * 64)
 	var testo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RISORSE + "forme.json"))
 	forme = testo["forme"]
-	volume = FileAccess.get_file_as_bytes(RISORSE + "forme.bin").decompress(NX * COLONNE * NY * NZ * RIGHE * 2, FileAccess.COMPRESSION_GZIP)
+	_sdf = FileAccess.get_file_as_bytes(RISORSE + "forme_densita.bin").decompress(COLONNE * RIGHE * NX * NY * NZ / 8, FileAccess.COMPRESSION_GZIP)
+
+
+## le forme intere (RG8: (NX*COLONNE) x NY x (NZ*RIGHE)), per la sola texture delle volumetriche: non si tengono in memoria
+static func forme_intere() -> PackedByteArray:
+	return FileAccess.get_file_as_bytes(RISORSE + "forme.bin").decompress(NX * COLONNE * NY * NZ * RIGHE * 2, FileAccess.COMPRESSION_GZIP)
 
 
 func genera(livello: float, vento: Vector2) -> bool:
@@ -144,9 +151,10 @@ func _elenco(l: float, vento: Vector2) -> void:
 		var p: Vector2 = cuore + (lungo * avanti + lungo.orthogonal() * fianco) * largo
 		var caso := RandomNumberGenerator.new()
 		caso.seed = seme
-		var raggio: float = lerpf(550.0, 1100.0, taglia * taglia * taglia)
+		# le medie non sono tutte uguali: quasi tutte piccine, qualcuna quasi quanto una grande
+		var raggio: float = lerpf(520.0, 1200.0, taglia * taglia * taglia)
 		if _cumulo(p, raggio, MEDIOCRIS, caso):
-			_attorno(p, raggio, 1 + caso.randi() % 3, vento, caso)
+			_attorno(p, raggio, 2 + caso.randi() % 5, vento, caso)
 	copertura = float(_quanti_coperti) / (LATO * LATO)
 
 
@@ -172,10 +180,10 @@ func _le_grandi(r: RandomNumberGenerator, fasi: PackedFloat32Array, soglia: floa
 			continue
 		var caso := RandomNumberGenerator.new()
 		caso.seed = seme
-		var raggio: float = lerpf(1050.0, 1450.0, taglia)
-		if _cumulo(p, raggio, CONGESTO if caso.randf() < 0.6 else MEDIOCRIS, caso):
+		var raggio: float = lerpf(1100.0, 1550.0, taglia)
+		if _cumulo(p, raggio, CONGESTO if caso.randf() < TORREGGIANTI else MEDIOCRIS, caso):
 			messe.append(p)
-			_attorno(p, raggio, 6 + caso.randi() % 6, vento, caso)
+			_attorno(p, raggio, 6 + caso.randi() % 7, vento, caso)
 	return messe
 
 
@@ -183,16 +191,19 @@ func _le_grandi(r: RandomNumberGenerator, fasi: PackedFloat32Array, soglia: floa
 func _attorno(p: Vector2, raggio: float, quante: int, vento: Vector2, caso: RandomNumberGenerator) -> void:
 	var lungo: Vector2 = vento.normalized()
 	for k: int in quante:
-		var avanti: float = raggio * caso.randf_range(0.6, 1.6) * (1.0 if caso.randf() < 0.5 else -1.0)
-		var fianco: float = raggio * caso.randf_range(-0.8, 0.8)
-		_cumulo(p + lungo * avanti + lungo.orthogonal() * fianco, lerpf(260.0, 440.0, caso.randf() * caso.randf()), HUMILIS, caso)
+		var avanti: float = raggio * caso.randf_range(0.7, 2.4) * (1.0 if caso.randf() < 0.5 else -1.0)
+		var fianco: float = raggio * caso.randf_range(-1.0, 1.0)
+		_cumulo(p + lungo * avanti + lungo.orthogonal() * fianco, lerpf(230.0, 500.0, caso.randf() * caso.randf()), HUMILIS, caso)
 
 
 func _cumulo(p: Vector2, raggio: float, quali: Vector2i, caso: RandomNumberGenerator) -> bool:
 	var forma: int = quali.x + caso.randi() % quali.y
 	# anche la più piccola ha un corpo: sotto i 250 m la base sfrangiata se la mangerebbe tutta
-	var alta: float = maxf(raggio * float(forme[forma]["aspetto"]) * caso.randf_range(0.82, 1.2), 250.0)
+	var torre: bool = quali == CONGESTO
+	var alta: float = maxf(raggio * float(forme[forma]["aspetto"]) * caso.randf_range(0.65 if torre else 0.82, 1.3 if torre else 1.2), 250.0)
 	var specchio: float = 1.0 if caso.randf() < 0.5 else -1.0
+	if forma == PIEGATO or forma == PIEGATO + 2:
+		specchio = 1.0
 	var seme: int = 1 + caso.randi() % 60
 	# le piccole sono sbuffi che nascono o si disfano: velate
 	var densa: float = 1.0 if raggio >= 520.0 else (lerpf(0.4, 0.65, caso.randf()) if raggio < 340.0 else lerpf(0.65, 0.9, caso.randf()))
@@ -350,35 +361,36 @@ func densita_nuvola(i: int, x: float, y: float, z: float) -> float:
 	return clampf(-sdf / morbido, 0.0, 1.0) * smoothstep(0.0, 1.0, clampf((y - BASE - n1 * 110.0 + 75.0) / 80.0, 0.0, 1.0)) * float(n["densa"])
 
 
-## la forma cotta, letta come la legge la scheda video (trilineare dentro la sua casella)
+## la forma cotta, letta come la legge la scheda video (trilineare dentro la sua casella), a metà risoluzione
 func _forma(forma: int, lx: float, ly: float, lz: float) -> float:
-	var u: float = clampf((lx * 0.5 + 0.5) * NX - 0.5, 0.0, NX - 1.0)
-	var v: float = clampf(ly * NY - 0.5, 0.0, NY - 1.0)
-	var w: float = clampf((lz * 0.5 + 0.5) * NZ - 0.5, 0.0, NZ - 1.0)
-	var i: int = mini(int(u), NX - 2)
-	var j: int = mini(int(v), NY - 2)
-	var k: int = mini(int(w), NZ - 2)
+	const X := NX / 2
+	const Y := NY / 2
+	const Z := NZ / 2
+	var u: float = clampf((lx * 0.5 + 0.5) * X - 0.5, 0.0, X - 1.0)
+	var v: float = clampf(ly * Y - 0.5, 0.0, Y - 1.0)
+	var w: float = clampf((lz * 0.5 + 0.5) * Z - 0.5, 0.0, Z - 1.0)
+	var i: int = mini(int(u), X - 2)
+	var j: int = mini(int(v), Y - 2)
+	var k: int = mini(int(w), Z - 2)
 	var fx: float = u - i
 	var fy: float = v - j
 	var fz: float = w - k
-	var largo: int = NX * COLONNE
-	var o: int = (((forma / COLONNE) * NZ + k) * NY + j) * largo + (forma % COLONNE) * NX + i
-	var zeta: int = NY * largo
-	var a: float = lerpf(lerpf(volume[o * 2], volume[(o + 1) * 2], fx), lerpf(volume[(o + largo) * 2], volume[(o + largo + 1) * 2], fx), fy)
-	o += zeta
-	var b: float = lerpf(lerpf(volume[o * 2], volume[(o + 1) * 2], fx), lerpf(volume[(o + largo) * 2], volume[(o + largo + 1) * 2], fx), fy)
+	var o: int = ((forma * Z + k) * Y + j) * X + i
+	var a: float = lerpf(lerpf(_sdf[o], _sdf[o + 1], fx), lerpf(_sdf[o + X], _sdf[o + X + 1], fx), fy)
+	o += X * Y
+	var b: float = lerpf(lerpf(_sdf[o], _sdf[o + 1], fx), lerpf(_sdf[o + X], _sdf[o + X + 1], fx), fy)
 	return lerpf(a, b, fz) / 255.0
 
 
-## il rumore base letto dal processore come lo legge la scheda video (trilineare, ripetuto)
+## il rumore base letto dal processore (trilineare, ripetuto), dal primo livello ridotto
 func rumore(p: Vector3) -> float:
-	var q: Vector3 = p * 128.0 - Vector3(0.5, 0.5, 0.5)
+	var q: Vector3 = p * 64.0 - Vector3(0.5, 0.5, 0.5)
 	var i := Vector3i(q.floor())
 	var f: Vector3 = q - q.floor()
 	var tot: float = 0.0
 	for k: int in 8:
 		var o := Vector3i(k & 1, (k >> 1) & 1, k >> 2)
-		var c := Vector3i((i.x + o.x) & 127, (i.y + o.y) & 127, (i.z + o.z) & 127)
+		var c := Vector3i((i.x + o.x) & 63, (i.y + o.y) & 63, (i.z + o.z) & 63)
 		var peso: float = (f.x if o.x == 1 else 1.0 - f.x) * (f.y if o.y == 1 else 1.0 - f.y) * (f.z if o.z == 1 else 1.0 - f.z)
-		tot += _base[c.z * 16384 + c.y * 128 + c.x] * peso
+		tot += _base[c.z * 4096 + c.y * 64 + c.x] * peso
 	return tot / 255.0

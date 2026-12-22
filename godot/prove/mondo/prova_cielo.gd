@@ -179,6 +179,31 @@ func prova_le_tende_di_pioggia_si_vedono_in_ogni_direzione() -> void:
 	verifica(peggio >= 1, "da ogni punto, in ogni direzione, col temporale c'è almeno una tenda in vista (%d)" % peggio)
 
 
+## la memoria video che il cielo dichiara: ombre del sole (16 bit), radianza (8 strati di ruvidità, lato 2,5 volte) e
+## tabella dell'atmosfera, in MB. Il resto (bagliore e passaggi a schermo) dipende dalla grandezza della finestra
+func _memoria(avanti: bool) -> float:
+	var ombre: float = pow(Cielo.lato_ombre(avanti), 2.0) * 2.0
+	var lato: float = float(32 << Cielo.radianza(avanti)) * 2.5
+	var radianza: float = lato * lato * 8.0 * 4.0 * 4.0 / 3.0
+	var tabella: float = DatiCielo.LUT.x * DatiCielo.LUT.y * DatiCielo.LUT.z * 8.0
+	return (ombre + radianza + tabella) / 1048576.0
+
+
+## il cielo sul telefono pesava 39 MB, 32 di ombre a 4096 (dove Godot non si sentiva un telefono) e 4 di radianza
+func prova_la_memoria_del_cielo_sta_sotto_il_tetto() -> void:
+	for nome: String in ["mobile", "low", "medium", "high", "ultra"]:
+		var p := load("res://profili/%s.tres" % nome) as ProfiloGrafico
+		var avanti: bool = p.renderer == &"forward_plus"
+		var tetto: float = 52.0 if avanti else 11.0
+		verifica(_memoria(avanti) < tetto, "%s: cielo %.1f MB (tetto %.1f)" % [nome, _memoria(avanti), tetto])
+	nota("cielo: %.1f MB sul telefono, %.1f col computer (senza i passaggi a schermo)" % [_memoria(false), _memoria(true)])
+	var cielo: Cielo = _cielo("mobile")
+	var avanti_qui: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
+	for n: Node in cielo.get_children():
+		if n is WorldEnvironment:
+			uguale((n as WorldEnvironment).environment.sky.radiance_size, Cielo.radianza(avanti_qui), "la radianza in uso è quella dichiarata")
+
+
 func _luma(c: Vector3) -> float:
 	return c.dot(Vector3(0.2126, 0.7152, 0.0722))
 
@@ -187,7 +212,7 @@ func _luma(c: Vector3) -> float:
 func prova_l_orizzonte_opposto_al_sole_è_aria_pulita() -> void:
 	var dati := DatiCielo.new()
 	var peggio: float = 0.0
-	for gradi_sole: float in [8.5, 15.0, 22.0, 45.0, 70.0]:
+	for gradi_sole: float in [8.5, 10.0, 15.0, 22.0, 30.0, 45.0, 60.0, 70.0]:
 		var sole: float = sin(deg_to_rad(gradi_sole))
 		for azimut: float in [90.0, 120.0, 150.0, 180.0]:
 			var sopra: float = 0.0
@@ -196,14 +221,57 @@ func prova_l_orizzonte_opposto_al_sole_è_aria_pulita() -> void:
 				peggio = maxf(peggio, sopra - l)
 				sopra = maxf(sopra, l)
 	verifica(peggio < 0.004, "scendendo verso l'orizzonte il cielo non si scurisce (al più %.4f in meno)" % peggio)
-	var sole15: float = sin(deg_to_rad(15.0))
-	var basso: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(1.0)))
-	var alto: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(10.0)))
-	verifica(basso.x > basso.y * 1.1 and basso.x > basso.z * 1.05 and basso.x < basso.z * 1.5,
-			"al mattino, alle spalle del sole, l'orizzonte è rosa-pesca tenue %s" % basso)
-	verifica(alto.z > alto.x * 2.5, "e sopra il cielo resta azzurro %s" % alto)
-	var mezzodi: Vector3 = dati.colore_cielo(sin(deg_to_rad(70.0)), -1.0, sin(deg_to_rad(1.0)))
+## colore della tabella con il sole a `gradi_sole`, guardando ad `azimut` gradi dal sole e `alto` gradi sull'orizzonte
+func _colore(dati: DatiCielo, gradi_sole: float, azimut: float, alto: float) -> Vector3:
+	return dati.colore_cielo(sin(deg_to_rad(gradi_sole)), cos(deg_to_rad(azimut)), sin(deg_to_rad(alto)))
+
+
+## il difetto: a sole alto 14-16 gradi, dalla parte opposta, una fascia rosa-grigia alta un quarto di schermo. La cintura
+## di Venere c'è solo con il sole sotto i 3-4 gradi; a ogni altra ora, di fianco e alle spalle, niente rosa e niente verdi
+func prova_il_rosa_c_è_solo_al_crepuscolo() -> void:
+	var dati := DatiCielo.new()
+	var rosa: float = 0.0
+	var verde: float = 0.0
+	var dove: String = ""
+	for gradi_sole: float in [6.0, 10.0, 14.0, 15.0, 16.0, 30.0, 60.0]:
+		for azimut: float in [90.0, 135.0, 180.0]:
+			for alto: float in [0.5, 2.0, 4.0, 6.0, 9.0, 12.0]:
+				var c: Vector3 = _colore(dati, gradi_sole, azimut, alto)
+				if c.x / c.z > rosa:
+					rosa = c.x / c.z
+					dove = "sole %d, azimut %d, alto %.1f" % [gradi_sole, azimut, alto]
+				verde = maxf(verde, c.y / ((c.x + c.z) * 0.5))
+	verifica(rosa < 1.02, "dal sole a 6 gradi in su il rosso non passa mai il blu (%.2f, %s)" % [rosa, dove])
+	verifica(verde < 1.10, "e l'orizzonte non vira al verde (%.2f)" % verde)
+	for gradi_sole: float in [10.0, 14.0, 15.0, 16.0, 30.0]:
+		for azimut: float in [135.0, 180.0]:
+			var basso: Vector3 = _colore(dati, gradi_sole, azimut, 0.5)
+			var alto: Vector3 = _colore(dati, gradi_sole, azimut, 12.0)
+			verifica(basso.x / basso.z > 0.65 and basso.x / basso.z < 0.92,
+					"sole %d, azimut %d: l'orizzonte opposto è un azzurro lattiginoso appena caldo %s" % [gradi_sole, azimut, basso])
+			verifica(alto.x / alto.z < 0.45 and _luma(alto) < _luma(basso), "e sopra torna l'azzurro, più scuro %s" % alto)
+
+
+func prova_la_cintura_di_venere_con_l_ombra_sotto() -> void:
+	var dati := DatiCielo.new()
+	for gradi_sole: float in [1.0, -2.0]:
+		var ombra: Vector3 = _colore(dati, gradi_sole, 180.0, 0.5)
+		var cintura: Vector3 = _colore(dati, gradi_sole, 180.0, 7.0)
+		var sopra: Vector3 = _colore(dati, gradi_sole, 180.0, 35.0)
+		verifica(cintura.x > cintura.z * 1.1 and cintura.x > cintura.y * 1.1, "sole %d: la cintura è rosa %s" % [gradi_sole, cintura])
+		verifica(ombra.z > ombra.x * 1.15 and _luma(ombra) < _luma(cintura), "sotto c'è l'ombra della Terra, grigio-azzurra %s" % ombra)
+		verifica(sopra.z > sopra.x * 1.3, "sopra il cielo è azzurro %s" % sopra)
+	var mezzodi: Vector3 = _colore(dati, 70.0, 180.0, 1.0)
 	verifica(mezzodi.z > mezzodi.x * 1.5, "a mezzogiorno nessun rosa %s" % mezzodi)
+
+
+## le fasce verticali: sfumature del cielo a 8 bit. Il dithering fermo di mezzo livello le scioglie
+func prova_il_cielo_non_fa_fasce() -> void:
+	var cielo: Cielo = _cielo("mobile")
+	verifica(cielo.get_viewport().use_debanding, "sul telefono l'immagine finita ha il dithering fermo")
+	cielo.get_viewport().use_debanding = false
+	cielo.imposta_profilo(load("res://profili/high.tres") as ProfiloGrafico)
+	verifica(cielo.get_viewport().use_debanding, "e anche col computer")
 
 
 func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:
@@ -213,3 +281,51 @@ func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:
 	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
 	verifica(mare.count("aria_coperta(") == 2 and not mare.contains("aria.a = max("),
 			"il mare forza la copertura dentro l'aria, così cambia anche il colore e non solo quanto copre")
+
+
+## «qui il tempo è diverso» (Mondo.tempo_qui): dentro un rovescio cambiano aria, luce e pioggia di chi guarda, e nient'altro
+func prova_il_rovescio_cambia_solo_cio_che_si_vede_da_qui() -> void:
+	var cielo: Cielo = _cielo("high")
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	cielo.imposta_camera(camera)
+	Mondo.imposta(11.0, 0.4, 0.15)
+	var ambiente: Environment = cielo._ambiente
+	var pioggia: Pioggia = cielo._pioggia
+	cielo._process(0.016)
+	var luce: float = ambiente.tonemap_exposure
+	var nebbia: float = ambiente.fog_density
+	var toni: PackedFloat32Array = cielo.toni_in_uso()
+	verifica(not pioggia._strato.visible, "col bel tempo non piove")
+	var cambi: Array[int] = [0]
+	var conta: Callable = func() -> void: cambi[0] += 1
+	Mondo.cambiato.connect(conta)
+	var prima: int = cielo.radianze_rifatte()
+	var salto: float = 0.0
+	var era: float = luce
+	for i: int in 100:
+		Mondo.tempo_qui((i + 1) / 100.0, 2.0, 20.0)
+		cielo._process(0.016)
+		salto = maxf(salto, absf(ambiente.tonemap_exposure - era))
+		era = ambiente.tonemap_exposure
+	vicino(Mondo.livello_qui(), 2.0, 0.0001, "nel cuore il livello è quello del rovescio")
+	vicino(Mondo.copertura_qui(), 1.0, 0.0001, "e il cielo è tutto coperto")
+	verifica(pioggia._strato.visible and not pioggia._tende.visible, "piove vicino, senza le tende lontane")
+	verifica(ambiente.tonemap_exposure < luce * 0.75, "c'è meno luce (%.2f contro %.2f)" % [ambiente.tonemap_exposure, luce])
+	verifica(ambiente.fog_density > nebbia * 8.0, "e l'aria è fitta")
+	verifica(salto < luce * 0.05, "la luce cala senza scatti (%.3f)" % salto)
+	verifica(cielo.radianze_rifatte() - prima < 25, "sole e riflessi si rifanno a gradini (%d volte su 100)" % (cielo.radianze_rifatte() - prima))
+	cielo.in_cabina = true
+	cielo._process(0.016)
+	verifica(not pioggia._strato.visible, "dalla cabina l'acqua sta sul vetro: niente righe davanti al cruscotto")
+	cielo.in_cabina = false
+	uguale([Mondo.livello, Mondo.foschia, cambi[0]], [0.4, 0.15, 0], "il tempo vero non è cambiato e nessuno è stato avvisato")
+	Mondo.tempo_qui(0.0)
+	cielo._process(0.016)
+	while cielo.toni_in_corso():
+		cielo._process(0.016)
+	vicino(ambiente.tonemap_exposure, luce, 0.0001, "usciti, la luce è quella di prima")
+	vicino(ambiente.fog_density, nebbia, 1e-9, "l'aria anche")
+	verifica(Cielo._distanza(cielo.toni_in_uso(), toni) < 0.02 and not pioggia._strato.visible, "e colori e pioggia pure")
+	Mondo.cambiato.disconnect(conta)
+	_ripristina()

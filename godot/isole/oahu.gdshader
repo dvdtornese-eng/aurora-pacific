@@ -1,0 +1,248 @@
+// Il terreno di un'isola alta (Oahu): quote e normali dalla mappa larga, colore e maschere dalla mappa larga o da quella
+// fitta dell'area. Foresta a chiome e pareti a pieghe verticali in montagna, campi a file, strade di terra rossa, piste.
+// Ombre delle creste dal «profilo dell'orizzonte» cotto verso il sole del mattino. Letture di texture per pixel: 5 in
+// pianura, 7 sulle pareti (più le ombre del motore e l'aria).
+shader_type spatial;
+render_mode cull_disabled, ambient_light_disabled;
+
+#include "res://comune/aria.gdshaderinc"
+#include "res://isole/ombra.gdshaderinc"
+
+#define PISTE 10
+const float ERBA = 0.0;
+const float CEMENTO = 1.0;
+const float ASFALTO = 2.0;
+
+uniform sampler2D quote : repeat_disable, filter_linear;                 // R: quota (16 bit)
+uniform sampler2D normali : repeat_disable, filter_linear_mipmap;        // R, G normale x e z; B orizzonte del mattino
+uniform sampler2D albedo : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
+uniform sampler2D maschere : repeat_disable, filter_linear_mipmap;       // R strade, G chiome, B coltura, A verso delle file
+uniform sampler2D dettagli : repeat_enable, filter_linear_mipmap_anisotropic;   // R chiome, G grana, B pareti
+uniform sampler2D t_rumore : filter_linear_mipmap;
+uniform vec4 area_quote;            // x0, z0, largo, lungo della mappa larga
+uniform vec4 area;                  // lo stesso per albedo e maschere (mappa larga o area fitta)
+uniform vec2 scala_quote;           // quota di R = 0, escursione
+uniform float celle = 16.0;
+uniform vec3 orizzonte;             // verso il sole per cui è cotto (x, z) e angolo di B = 1 (radianti)
+uniform vec3 terra_strade = vec3(0.285, 0.112, 0.052);   // strade e terra smossa: rossa a Oahu, bruna o grigia altrove
+uniform vec3 tinta_monti = vec3(0.74, 0.86, 0.66);      // quanto si scurisce la foresta sopra i 320-650 m
+uniform vec4 piste[PISTE];          // centro x, z, direzione x, z
+uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo
+uniform vec4 attorno_piste;         // il rettangolo (x0, z0, x1, z1) che le contiene quasi tutte, per saltare i conti
+
+varying vec3 mondo;                 // nella scena
+varying vec3 v_cielo;
+varying vec4 v_aria;
+varying float ombra_nubi;
+varying float ombra_monti;
+
+vec2 uv_quote(vec2 p) {
+	return (p - area_quote.xy) / area_quote.zw;
+}
+
+float leggi_quota(vec2 p) {
+	return textureLod(quote, uv_quote(p), 0.0).r * scala_quote.y + scala_quote.x;
+}
+
+vec3 leggi_normale(vec2 nn) {
+	vec2 n = nn * 2.0 - 1.0;
+	return vec3(n.x, sqrt(max(1.0 - dot(n, n), 0.04)), n.y);
+}
+
+void vertex() {
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 p = w.xz + origine.xz;
+	float h = leggi_quota(p);
+	// la «gonna» chiude le fessure fra riquadri di misura diversa
+	VERTEX.y = h + min(VERTEX.y, 0.0) * (length(MODEL_MATRIX[0].xyz) / celle * 0.5 + 3.0);
+	mondo = vec3(w.x, h, w.z);
+	v_cielo = luce_cielo(leggi_normale(textureLod(normali, uv_quote(p), 1.0).rg));
+	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+	ombra_nubi = sole_tra_nuvole(mondo);
+	NORMAL = vec3(0.0, 1.0, 0.0);
+}
+
+float riga(float x, float mezza, float morbido) {
+	return 1.0 - smoothstep(mezza - morbido, mezza + morbido, abs(x));
+}
+
+float caso(vec2 v) {
+	return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void fragment() {
+	vec2 p = mondo.xz + origine.xz;
+	float h = mondo.y;
+	float dist = length(mondo - CAMERA_POSITION_WORLD);
+	// sott'acqua non si disegna; lontano nemmeno l'ultimo palmo (vedi terreno.gdshader)
+	if (h < mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist))) {
+		discard;
+	}
+	float pix = max(length(fwidth(p)), 0.05);
+
+	vec2 uv = (p - area.xy) / area.zw;
+	vec3 col = texture(albedo, uv).rgb;
+	vec4 m = texture(maschere, uv);
+	vec3 nb = texture(normali, uv_quote(p)).rgb;
+	vec3 n = leggi_normale(nb.rg);
+	// il rilievo si accentua un poco: da lontano, sotto la foschia, le pieghe si perderebbero
+	n = normalize(n * vec3(1.45, 1.0, 1.45));
+	vec4 r = texture(t_rumore, p / 233.0);
+	// la stessa lettura dà chiome (ripetute ogni 110 m) e grana del terreno
+	vec3 det = texture(dettagli, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / 110.0 + (r.ba - 0.5) * 0.06).rgb;
+
+	float chiome = m.g;
+	float coltura = m.b;
+	float strada = (m.r - 0.5) * 32.0;                       // metri dentro la strada
+	float pendenza = length(n.xz) / max(n.y, 0.2);
+
+	// ---- variazione di tono su più scale: niente tinte piatte ----
+	col *= mix(0.86, 1.16, r.g) * mix(1.0, 0.88 + 0.24 * r.a, smoothstep(30.0, 400.0, dist));
+
+	// ---- chiome: cime chiare e buchi scuri; lontano la media resta il colore della mappa ----
+	float bosco = smoothstep(0.15, 0.85, chiome + (r.r - 0.5) * 0.5);
+	float cima = det.r - 0.36;
+	col *= 1.0 + cima * 1.55 * bosco * (1.0 - smoothstep(2500.0, 9000.0, dist) * 0.55);
+	col = mix(col, col * vec3(1.12, 1.10, 0.80), bosco * smoothstep(0.55, 0.85, det.r) * smoothstep(0.45, 0.7, r.b));
+
+	// ---- grana della terra e dell'erba ----
+	float grana = det.g - 0.5;
+	col *= 1.0 + grana * 0.45 * (1.0 - bosco) * (1.0 - smoothstep(250.0, 1500.0, dist));
+
+	// ---- file di ananas (terra rossa fra le file) e di canna ----
+	if (coltura > 0.25 && pix < 9.0) {
+		float a = floor(m.a * 36.0 + 0.5) / 36.0 * PI;
+		vec2 traverso = vec2(-sin(a), cos(a));
+		bool ananas = coltura < 0.75;
+		float passo_file = ananas ? 3.2 : 2.2;
+		float t = dot(p - area.xy, traverso) / passo_file + (r.r - 0.5) * 0.25;
+		float fila = abs(fract(t) - 0.5) * 2.0;                  // 0 al centro della fila, 1 fra due file
+		float netta = 1.0 - smoothstep(passo_file * 0.20, passo_file * 0.75, pix);
+		float fra = smoothstep(0.35, 0.75, fila + grana * 0.8);
+		float quanta = smoothstep(0.25, 0.4, coltura);
+		if (ananas) {
+			vec3 terra = vec3(0.245, 0.074, 0.032) * (0.85 + 0.3 * r.a);
+			vec3 foglie = col * vec3(0.72, 0.92, 0.86) * (0.85 + 0.5 * det.r);
+			col = mix(col, mix(foglie, terra, fra), netta * quanta * 0.9);
+			float blocco = abs(fract(t / 5.0) - 0.5) * 2.0;
+			col = mix(col, terra, smoothstep(0.58, 0.86, blocco) * quanta * 0.55 * (1.0 - smoothstep(3.0, 9.0, pix)) * (1.0 - netta * 0.7));
+		} else {
+			col *= 1.0 + (0.16 - 0.42 * fra) * netta * quanta;
+		}
+	}
+
+	// ---- strade di terra rossa e viottoli fra i campi ----
+	float w_strada = smoothstep(-0.6 - pix * 0.6, 0.6 + pix * 0.6, strada + grana * 2.0);
+	vec3 rossa = terra_strade * (0.86 + 0.3 * r.a + grana * 0.3);
+	col = mix(col, rossa, w_strada * (0.92 - 0.35 * smoothstep(1500.0, 7000.0, dist)));
+
+	// in alto foresta di pioggia, più fonda: sotto dieci chilometri d'aria le montagne non devono parere di gesso
+	col *= mix(vec3(1.0), tinta_monti, smoothstep(320.0, 650.0, h));
+
+	// ---- pareti: righe di pietra lungo la massima pendenza, verde nelle pieghe ----
+	float parete = smoothstep(0.42, 0.95, pendenza + (r.g - 0.5) * 0.35);
+	if (parete > 0.01) {
+		// una lettura per ciascuno dei due versi: le righe restano verticali su qualunque fianco
+		float px = texture(dettagli, vec2(p.x / 210.0, (h + 30.0 * r.r) / 420.0)).b;
+		float pz = texture(dettagli, vec2(p.y / 210.0, (h + 30.0 * r.r) / 420.0) + 0.37).b;
+		float piega = mix(pz, px, smoothstep(-0.25, 0.25, abs(n.z) - abs(n.x)));
+		float nuda = smoothstep(0.75, 1.35, pendenza + (piega - 0.5) * 0.7);
+		vec3 pietra = mix(vec3(0.058, 0.043, 0.026), vec3(0.200, 0.150, 0.095), smoothstep(0.35, 0.75, piega));
+		col *= 1.0 + (piega - 0.55) * 1.15 * parete;
+		col = mix(col, pietra, nuda * 0.62);
+	}
+
+	// ---- la riva: sabbia bagnata e, sotto il filo dell'acqua, il colore del bassofondo ----
+	float bagnata = 1.0 - smoothstep(0.15, 0.7, h);
+	col *= mix(vec3(1.0), vec3(0.68, 0.65, 0.58), bagnata);
+	col = mix(col, vec3(0.13, 0.30, 0.27), smoothstep(0.0, 1.3, -h) * 0.8);
+	float ruvido = mix(0.95, 0.35, bagnata * step(-0.2, h));
+
+	// ---- piste e piazzali del 1941: rettangoli netti ----
+	if (p.x > attorno_piste.x && p.y > attorno_piste.y && p.x < attorno_piste.z && p.y < attorno_piste.w) {
+		float s = -1000.0;
+		vec2 u_migliore = vec2(0.0);
+		vec3 misura = vec3(1.0);
+		for (int i = 0; i < PISTE; i++) {
+			vec2 rel = p - piste[i].xy;
+			vec2 u = vec2(dot(rel, piste[i].zw), dot(rel, vec2(-piste[i].w, piste[i].z)));
+			vec2 d = piste_misure[i].xy - abs(u);
+			float q = min(d.x, d.y);
+			// il cemento sta sopra il resto
+			float peso = q + (piste_misure[i].z == CEMENTO && q > 0.0 ? 1000.0 : 0.0);
+			if (peso > s) {
+				s = peso;
+				u_migliore = u;
+				misura = piste_misure[i];
+			}
+		}
+		s = s > 500.0 ? s - 1000.0 : s;
+		if (s > -12.0) {
+			float lungo = u_migliore.x;
+			float largo = u_migliore.y;
+			float tipo = misura.z;
+			float storto = tipo == ERBA ? (r.b - 0.5) * 9.0 : (det.g - 0.5) * 1.6;
+			float dentro = smoothstep(-pix * 0.7 - 0.15, pix * 0.7 + 0.15, s + storto);
+			vec3 c;
+			float quanto = 1.0;
+			if (tipo == ERBA) {
+				// erba rasata a strisce, sentieri di ruote e terra rossa dove si è pestato
+				c = mix(vec3(0.098, 0.160, 0.038), vec3(0.138, 0.185, 0.048), smoothstep(0.30, 0.75, r.r * 0.6 + r.b * 0.4));
+				c *= (1.0 + grana * 0.34) * (1.0 + 0.09 * (step(0.5, fract(largo / 22.0)) - 0.5) * (1.0 - smoothstep(5.0, 14.0, pix)));
+				float ruote = riga(abs(largo - (r.a - 0.5) * 14.0) - 16.0, 0.7, 0.4 + pix) + 0.7 * riga(abs(largo + (r.r - 0.5) * 30.0) - 52.0, 0.6, 0.4 + pix);
+				float tocco = smoothstep(misura.x - 450.0, misura.x - 150.0, abs(lungo)) * (1.0 - smoothstep(misura.y * 0.2, misura.y * 0.6, abs(largo)));
+				c = mix(c, vec3(0.200, 0.140, 0.072), clamp(ruote * 0.45 + tocco * smoothstep(0.55, 0.85, r.g) * 0.45, 0.0, 0.55));
+				quanto = 0.92;
+			} else if (tipo == CEMENTO) {
+				vec2 lastra = floor(vec2(lungo, largo) / 7.5);
+				c = vec3(0.30, 0.275, 0.225) * (0.86 + 0.20 * caso(lastra)) * (0.82 + 0.34 * r.g) * (1.0 + grana * 0.25);
+				vec2 giunti = abs(fract(vec2(lungo, largo) / 7.5) - 0.5) * 7.5;
+				c *= 1.0 - 0.3 * (1.0 - smoothstep(0.04, 0.12 + pix, 3.75 - max(giunti.x, giunti.y))) * (1.0 - smoothstep(0.4, 1.6, pix));
+				c = mix(c, vec3(0.060, 0.048, 0.035), smoothstep(0.55, 0.75, r.a * 0.5 + r.b * 0.5) * 0.6);
+			} else if (tipo == ASFALTO) {
+				c = vec3(0.165, 0.150, 0.122) * (0.88 + 0.22 * r.g) * (1.0 + grana * 0.3);
+				float solchi = riga(abs(largo) - 2.2, 0.5, 0.3 + pix) + 0.6 * riga(abs(largo) - 7.0, 0.6, 0.3 + pix);
+				c *= 1.0 - 0.25 * solchi;
+				c = mix(c, vec3(0.27, 0.21, 0.13), smoothstep(misura.y - 9.0, misura.y, abs(largo) + (r.a - 0.5) * 8.0) * 0.7);
+			} else {
+				// corallo battuto e terra
+				c = mix(vec3(0.40, 0.34, 0.22), vec3(0.28, 0.18, 0.10), smoothstep(0.4, 0.75, r.b * 0.6 + r.a * 0.4)) * (1.0 + grana * 0.4);
+				float solchi = riga(abs(largo - (r.r - 0.5) * 6.0) - 2.0, 0.45, 0.3 + pix);
+				c *= 1.0 - 0.22 * solchi;
+			}
+			// la terra pestata attorno
+			col = mix(col, rossa * 1.05, smoothstep(-10.0, -1.0, s + (r.g - 0.5) * 8.0) * (tipo == ERBA ? 0.06 : 0.55) * (1.0 - dentro));
+			col = mix(col, c, dentro * quanto);
+			ruvido = mix(ruvido, 0.88, dentro);
+			n = normalize(mix(n, vec3(0.0, 1.0, 0.0), dentro));
+		}
+	}
+
+	// ---- ombre delle creste col sole del mattino ----
+	float verso_cotto = smoothstep(0.75, 0.95, dot(sole_verso, orizzonte.xy)) * (1.0 - buio);
+	float alto_sole = asin(clamp(sole_dir.y, -1.0, 1.0));
+	float cresta = nb.b * orizzonte.z;
+	ombra_monti = mix(1.0, smoothstep(cresta - 0.025, cresta + 0.035, alto_sole), verso_cotto * step(0.012, nb.b));
+	// nel fondo delle gole arriva meno cielo
+	float ao = 1.0 - 0.18 * (1.0 - ombra_monti);
+
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	ALBEDO = col;
+	ROUGHNESS = ruvido;
+	EMISSION = col * (v_cielo * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	FOG = v_aria;
+}
+
+void light() {
+	float nl = dot(NORMAL, LIGHT);
+	float diffusa = clamp(nl * 0.86 + 0.14 * smoothstep(-0.05, 0.25, nl), 0.0, 1.0);
+	float ombra = 1.0;
+	if (LIGHT_IS_DIRECTIONAL) {
+		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) * mix(0.10, 1.0, ombra_monti);
+	}
+	DIFFUSE_LIGHT += diffusa * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	if (ROUGHNESS < 0.5) {
+		float lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0);
+		SPECULAR_LIGHT += lucido * (0.5 - ROUGHNESS) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	}
+}

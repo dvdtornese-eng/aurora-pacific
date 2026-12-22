@@ -61,6 +61,10 @@ function elenco(cartella, rel = '') {
 export function prepara(p, { conMotore = false, avvio = null } = {}) {
   const dove = path.join(LAVORO, p.nome);
   fs.mkdirSync(dove, { recursive: true });
+  // una copia, un collaudo per volta: un altro comando toglierebbe il motore di prova sotto il gioco aperto, che non finirebbe più
+  const occupata = path.join(LAVORO, `${p.nome}.occupata`), altro = fs.existsSync(occupata) ? Number(fs.readFileSync(occupata, 'utf8')) : 0;
+  if (altro && ![process.pid, process.ppid].includes(altro) && vivo(altro)) throw new Error(`«${p.nome}» è già in prova (processo ${altro}): aspetta che finisca`);
+  fs.writeFileSync(occupata, String(process.pid));
   const voluti = new Map(elenco(p.via).map((f) => [f, path.join(p.via, f)]));
   if (!voluti.has('export_presets.cfg')) voluti.set('export_presets.cfg', path.join(RADICE, 'godot/export_presets.cfg'));
   for (const x of p.prestiti) voluti.set(path.normalize(x.a), path.join(RADICE, x.da));
@@ -81,6 +85,10 @@ export function prepara(p, { conMotore = false, avvio = null } = {}) {
   const file = path.join(dove, 'project.godot');
   if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== pg) fs.writeFileSync(file, pg);
   return dove;
+}
+
+function vivo(pid) {
+  try { process.kill(pid, 0); return true; } catch { return false; }
 }
 
 /** Scrive un'impostazione in project.godot, sostituendo quella che c'è. */
@@ -109,9 +117,21 @@ export function piano(p, altro = {}, altroPiano = '') {
 export const errori = (testo) => testo.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?\n/)
   .filter((r) => /^\s*(SCRIPT ERROR|SHADER ERROR|USER ERROR|USER SCRIPT ERROR|ERROR):/.test(r));
 
+/**
+ * Importa le risorse. Quando cambiano le lingue (.csv) Godot 4.8, che importa in parallelo, a volte cade (SIGABRT, «double free») o perde di vista
+ * il file che sta importando (22/12, due lavori su nove): solo in quei due casi un secondo giro riprende da dov'era. Ogni altro errore resta un errore.
+ */
 export function importa(g, dove) {
-  const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
-  const e = errori(`${r.stdout}\n${r.stderr}`);
+  const giro = () => {
+    const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
+    return { r, e: errori(`${r.stdout}\n${r.stderr}`) };
+  };
+  let { r, e } = giro();
+  const caduto = r.signal === 'SIGABRT' || r.signal === 'SIGSEGV' || r.status > 128, perso = e.length > 0 && e.every((x) => /Can't find file '.*' during file reimport/.test(x));
+  if (caduto || perso) {
+    console.log(`Godot è caduto o si è perso mentre importava (${r.signal ?? r.status}${perso ? `, ${e[0]}` : ''}): secondo giro`);
+    ({ r, e } = giro());
+  }
   if (r.status !== 0 || e.length) throw new Error(`importazione non riuscita (uscita ${r.status ?? r.signal})\n${e.slice(0, 10).join('\n')}`);
 }
 

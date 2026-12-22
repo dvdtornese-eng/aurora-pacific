@@ -36,7 +36,8 @@ func prova_schede() -> void:
 		verifica(s.misure.x > 6.0 and s.misure.x < 45.0 and s.misure.z > 5.0 and s.misure.z < 32.0, "%s: misure da rivedere %s" % [id, s.misure])
 		if s.grezza.has("scatola"):              # muso, coda, ali e pancia dove la scheda dice
 			var v: VistaAereo = _monta(id, "mobile")
-			verifica(absf(_estremo(v, "Elica*", 2, -1.0) - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta dell'elica" % id)
+			var davanti: float = minf(_estremo(v, "Elica*", 2, -1.0), _estremo(v, "Corpo", 2, -1.0))      # nei bimotori il muso sta davanti alle eliche
+			verifica(absf(davanti - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta del muso o dell'elica" % id)
 			verifica(absf(_estremo(v, "Corpo", 1, -1.0) - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
 			v.queue_free()
 		var scatola: AABB = AABB(s.centro - s.misure * 0.5, s.misure).grow(0.35)
@@ -86,7 +87,7 @@ func prova_parti_mobili() -> void:
 		for i: int in 60:
 			v.disegna(1.0, 1.0 / 30.0)
 		var dopo: Dictionary[String, Transform3D] = _pose(v)
-		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Flap_sx", "Flap_dx", "Elica"]:
+		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Flap_sx", "Flap_dx", "Elica"] + _gemelli(id):
 			verifica(prima.has(nome), "%s: manca la parte «%s»" % [id, nome])
 			if prima.has(nome):
 				verifica(not prima[nome].basis.is_equal_approx(dopo[nome].basis), "%s: «%s» non si muove" % [id, nome])
@@ -97,6 +98,39 @@ func prova_parti_mobili() -> void:
 			verifica(_sale(prima, dopo, "Alettone_dx") > 0.05, "%s: l'alettone destro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_sx") < -0.05, "%s: l'alettone sinistro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Flap_dx") < -0.2 and _sale(prima, dopo, "Flap_sx") < -0.2, "%s: i flap non scendono" % id)
+		v.queue_free()
+
+
+## bimotori e aerei con due derive: anche il secondo pezzo c'è e si muove
+func _gemelli(id: String) -> Array[String]:
+	var suoi: Array[String] = []
+	var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+	if (s.punti.get(&"eliche", []) as Array).size() > 1:
+		suoi.append("Elica_2")
+	if s.grezza.get("due_derive", false):
+		suoi.append("Timone_2")
+	return suoi
+
+
+## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
+func prova_ogiva_resta_intera() -> void:
+	for id: String in _tutti():
+		var mozzo: float = Vestito.mozzo_di(SchedaMezzo.di(StringName(id)))
+		var v: VistaAereo = _monta(id, "mobile")
+		for elica: Node in v.find_children("Elica*", "MeshInstance3D", true, false):
+			var spicchi: int = 0
+			var a: Array = (elica as MeshInstance3D).mesh.surface_get_arrays(0)
+			var punti: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for f: int in indici.size() / 3:
+				var c: Vector3 = (punti[indici[f * 3]] + punti[indici[f * 3 + 1]] + punti[indici[f * 3 + 2]]) / 3.0
+				var r: float = Vector2(c.x, c.y).length()
+				if r > mozzo * 1.05 and r < mozzo * 1.5:
+					spicchi |= 1 << int(fposmod(atan2(c.y, c.x), TAU) / TAU * 36.0)
+			var pieni: int = 0
+			for i: int in 36:
+				pieni += spicchi >> i & 1
+			verifica(pieni < 24, "%s: %s, l'ogiva esce dal mozzo di %.2f m (%d spicchi su 36), scrivere «mozzo» nella scheda" % [id, elica.name, mozzo, pieni])
 		v.queue_free()
 
 

@@ -121,8 +121,35 @@ def a_terra(m, alto=.3):
     return m
 
 
-def fai(m, d):
+def siede(v, d):
+    """una nave posata sul fondo del porto: ogni punto scende di quanto dice la tabella [[y, metri], …] lungo la chiglia"""
+    y, giu = np.array(d['siede'], float).T
+    v[:, 2] -= np.interp(v[:, 1], y, giu)
+    return v
+
+
+def pende(m, d, spacca):
+    """ciò che non si spezza ma si piega intero (un albero, un fumaiolo): ogni voce di «pende» taglia la sua scatola e la gira in avanti
+    (verso +y) di «gradi» attorno a «perno» [y, z]; «porta» la sposta; «segue» dice quale voce, dopo di lei, si trascina dietro"""
+    parti = []
+    for q in d['pende']:
+        x, m = spacca(m, q['scatola'])
+        parti.append(x)
+    for k, x in enumerate(parti):
+        while k is not None:
+            q = d['pende'][k]
+            g, o = np.radians(q['gradi']), np.array([0, *q['perno']], float)
+            gira = np.array([[1, 0, 0], [0, np.cos(g), np.sin(g)], [0, -np.sin(g), np.cos(g)]])
+            x.v = (x.v - o) @ gira.T + o + q.get('porta', [0, 0, 0])
+            k = q.get('segue')
+    return m, parti
+
+
+def fai(m, d, spacca=None):
     """m: l'edificio leggero con le sue coordinate di texture. d: la voce «rovina» della ricetta. Torna la maglia della rovina"""
+    interi = []
+    if 'pende' in d:
+        m, interi = pende(m, d, spacca)
     if 'guscio' in d:
         m = guscio(m, d['guscio'])
     caso = np.random.default_rng(d.get('seme', 1942))
@@ -197,6 +224,21 @@ def fai(m, d):
     alto = np.clip(in_piedi.v[:, 2] / d['tetto_da'], 0, 1.3) ** 2
     in_piedi.v[:, 2] -= f * alto * d['cede'] * (.5 + B.rumore(in_piedi.v, [9, 9, 60], 33))
     in_piedi.v[:, :2] += (np.stack([B.rumore(in_piedi.v, [11, 11, 11], k) for k in (34, 35)], 1) - .5) * (f * alto)[:, None] * d.get('storce', 1.2)
+    if 'affonda' in d:                                           # un aereo bruciato non ha più il carrello sotto
+        in_piedi.v[:, 2] -= d['affonda']
+        in_piedi = in_piedi.prendi(in_piedi.v[in_piedi.t][:, :, 2].max(1) > 0)
+    if interi:
+        in_piedi = unisci([in_piedi, *interi])
+    if 'siede' in d:
+        in_piedi.v = siede(in_piedi.v, d)
+        in_piedi = in_piedi.prendi(in_piedi.v[in_piedi.t][:, :, 2].max(1) > d.get('sotto', -3))
+        in_piedi.v[:, 2] = np.maximum(in_piedi.v[:, 2], d.get('sotto', -3))
+    if 'briciole' in d:                                          # via le schegge rimaste per aria, più piccole di così (metri)
+        p = in_piedi.pezzi()
+        q, i = in_piedi.v[in_piedi.t].reshape(-1, 3), np.repeat(p, 3)
+        lo, hi = np.full((p.max() + 1, 3), np.inf), np.full((p.max() + 1, 3), -np.inf)
+        np.minimum.at(lo, i, q), np.maximum.at(hi, i, q)
+        in_piedi = in_piedi.prendi((((hi - lo).max(1) > d['briciole']) | (lo[:, 2] < .3))[p])
     if d.get('cadono'):
         in_piedi = a_terra(in_piedi)
     if 'tetto_massimo' in d:                                     # niente schegge sospese sopra questa quota

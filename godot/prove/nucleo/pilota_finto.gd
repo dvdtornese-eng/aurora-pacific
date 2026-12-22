@@ -3,6 +3,9 @@ extends RefCounted
 ## Un giocatore automatico per le prove: gli stessi comandi di una mano vera (sticks e grilletto), nessun trucco.
 ## `bravura` 0 = lascia stare i comandi, 1 = mira pulita. Attacca il nemico che `scelta` preferisce (il più vicino se manca).
 
+const GUARDA_AVANTI: Array[float] = [0.0, 1.0, 2.0, 3.0]    ## s
+const ALBERI: float = 20.0                  ## m
+
 var bravura: float = 1.0
 var preferiti: Array[StringName] = []      ## gruppi da attaccare, nell'ordine; poi chiunque
 var comandi: ComandiVolo = ComandiVolo.new()
@@ -47,6 +50,10 @@ func _a_caccia(b: Battaglia, io: Aereo, c: ComandiVolo, libera: float) -> Comand
 		meta = preda.pos + (preda.vel - io.vel) * t if dist < 900.0 else preda.pos + Vector3(0.0, 60.0, 0.0)
 		c.emergenza = dist > 380.0
 		c.freno = dist < 130.0
+		# troppo vicino e troppo svelto: chiunque tira su, se no finisce addosso a chi insegue
+		if dist < 30.0 + 1.0 * maxf((io.vel - preda.vel).dot(d / maxf(dist, 1.0)), 0.0):
+			c.freno = true
+			return _verso(b, io, c, preda.pos + preda.vel * 1.5 + Vector3(0.0, 120.0, 0.0), libera)
 	else:
 		# niente nemici: segue il capo, se c'è
 		var capo: Aereo = b.primo_di(&"rosso1")
@@ -62,7 +69,7 @@ func _a_caccia(b: Battaglia, io: Aereo, c: ComandiVolo, libera: float) -> Comand
 ## porta il muso su un punto, senza scendere sotto `libera` metri dal suolo
 func _verso(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, libera: float) -> ComandiVolo:
 	var meta: Vector3 = dove
-	if io.pos.y - b.mondo.quota_suolo(io.pos.x, io.pos.z) < libera:
+	if io.pos.y - _suolo_davanti(b, io) < libera:
 		meta = io.pos + Vector3(io.vel.x, 60.0, io.vel.z)
 	if b.passo_n % 25 == 0:
 		_tremo = Vector2(_caso.tra(-1.0, 1.0), _caso.tra(-1.0, 1.0)) * (0.004 + 0.05 * (1.0 - bravura))
@@ -70,6 +77,15 @@ func _verso(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, libera: floa
 	c.rollio = clampf(s.x * 3.2, -1.0, 1.0)
 	c.beccheggio = clampf(s.y * 3.2, -1.0, 1.0) if absf(s.x) < 2.2 else 0.4
 	return c
+
+
+## il terreno più alto fra qui e dove si sarà fra tre secondi: chi guarda fuori vede la collina prima di averla sotto le ruote.
+## Sulla terra si tiene un margine in più per gli alberi
+static func _suolo_davanti(b: Battaglia, io: Aereo) -> float:
+	var alto: float = 0.0
+	for s: float in GUARDA_AVANTI:
+		alto = maxf(alto, b.mondo.quota_suolo(io.pos.x + io.vel.x * s, io.pos.z + io.vel.z * s))
+	return alto + (ALBERI if alto > 2.0 else 0.0)
 
 
 ## vola verso un punto tenendo una quota; se è alle spalle vira in piano, senza impennarsi
@@ -82,6 +98,18 @@ func _in_piano(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, quota: fl
 
 
 ## di quanto il muso è fuori da un punto: di lato e in su, rad
+## preme l'ordine una volta al secondo; vero quando i gregari lo stanno eseguendo
+static func ordina(b: Battaglia, c: ComandiVolo, x: Dictionary) -> bool:
+	var vuole: Dictionary = {"tipo": "ordine", "quale": x["quale"]}
+	if x.has("contro"):
+		vuole["contro"] = x["contro"]
+	if b.storia.vera(vuole, b):
+		return true
+	if b.passo_n % 60 == 0:
+		c.ordine = Ordini.NOMI.find(StringName(x["quale"]))
+	return false
+
+
 func _scarto(io: Aereo, meta: Vector3) -> Vector2:
 	var l: Vector3 = (io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto).inverse() * (meta - io.pos).normalized()
 	return Vector2(Numeri.arcotan2(l.x, -l.z) + _tremo.x, l.y + _tremo.y)

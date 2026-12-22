@@ -16,12 +16,13 @@ const LEGGERI: int = 13000                ## triangoli della versione da telefon
 const LATO: float = 0.55                  ## lato massimo di un triangolo in metri: versione piena e da telefono
 const LATO_LEGGERO: float = 1.3
 ## i nodi del modello che fanno un pezzo da soli: «+x» e «-x» = la metà destra e la sinistra
-const DA_SOLI: Dictionary[String, String] = {"Alettone_sx": "alettone_sx", "Alettone_dx": "alettone_dx", "Timone": "timone",
-	"Equilibratore": "equilibratore", "Elica": "elica"}
+const DA_SOLI: Dictionary[String, String] = {"Alettone_sx": "alettone_sx", "Alettone_dx": "alettone_dx", "Timone": "timone", "Timone_2": "timone",
+	"Equilibratore": "equilibratore", "Elica": "elica", "Elica_2": "elica"}
 const DENTRO: Array[String] = ["Corpo", "Flap_sx", "Flap_dx", "Freno_sx", "Freno_dx"]      ## questi si dividono con la ricetta; il resto (vetro, carrello) resta fuori
 
 ## per modello, in metri: dove finisce il motore, dove comincia l'ala, dove comincia la coda, quanto sono larghi i suoi piani, quanto
-## è alta la deriva; poi i semi delle celle [nome, parte, dove]. Il taglio a metà ala cade dove la sagoma dei colpi la divide
+## è alta la deriva; poi i semi delle celle [nome, parte, dove]. Bimotori: «gondola» = [x, mezza larghezza, dove finisce il motore].
+## Due derive: ognuna va col suo mezzo piano di coda, e così il suo timone («nodi»); il pezzo «timone» resta vuoto. Il taglio a metà ala cade dove la sagoma dei colpi la divide
 const RICETTE: Dictionary[String, Dictionary] = {
 	"a6m": {"motore_z": -1.3, "ala_x": 0.72, "ala_z": 2.5, "coda_z": 4.25, "stab_x": 0.32, "deriva_y": 0.22, "semi": [
 		["motore_sx", "motore", Vector3(-0.35, 0.1, -1.8)], ["motore_dx", "motore", Vector3(0.35, 0.1, -1.8)],
@@ -63,6 +64,32 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-1.6, 0.3, 7.1)], ["piano_dx", "piano_dx", Vector3(1.6, 0.3, 7.1)],
 		["radice_sx", "ala_sx", Vector3(-2.6, -0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-6.2, 0.1, 0.2)], ["punta_sx", "ala_sx", Vector3(-7.7, 0.2, 0.1)],
 		["radice_dx", "ala_dx", Vector3(2.6, -0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(6.2, 0.1, 0.2)], ["punta_dx", "ala_dx", Vector3(7.7, 0.2, 0.1)]]},
+	"f4u": {"motore_z": -1.3, "ala_x": 0.78, "ala_z": 2.1, "coda_z": 4.9, "stab_x": 0.33, "deriva_y": 0.72, "semi": [
+		["motore_sx", "motore", Vector3(-0.45, 0.0, -2.0)], ["motore_dx", "motore", Vector3(0.45, 0.0, -2.0)],
+		["muso", "fusoliera", Vector3(0.0, 0.3, -0.5)], ["abitacolo", "fusoliera", Vector3(0.0, 0.8, 1.7)],
+		["ventre", "fusoliera", Vector3(0.0, -0.4, 0.9)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.2, 3.7)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.3, 5.9)], ["deriva", "deriva", Vector3(0.0, 1.5, 5.8)],
+		["piano_sx", "piano_sx", Vector3(-1.3, 0.5, 6.0)], ["piano_dx", "piano_dx", Vector3(1.3, 0.5, 6.0)],
+		["radice_sx", "ala_sx", Vector3(-1.9, -0.6, 0.4)], ["ala_sx", "ala_sx", Vector3(-4.5, -0.3, 0.2)], ["punta_sx", "ala_sx", Vector3(-5.7, 0.0, 0.1)],
+		["radice_dx", "ala_dx", Vector3(1.9, -0.6, 0.4)], ["ala_dx", "ala_dx", Vector3(4.5, -0.3, 0.2)], ["punta_dx", "ala_dx", Vector3(5.7, 0.0, 0.1)]]},
+	"b25": {"motore_z": -99.0, "gondola": [2.87, 0.95, -0.85], "ala_x": 0.85, "ala_z": 3.3, "coda_z": 6.5, "stab_x": 0.6, "deriva_y": 0.35,
+		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx"}, "semi": [
+		["motore_sx", "motore", Vector3(-2.87, 0.0, -1.8)], ["motore_dx", "motore", Vector3(2.87, 0.0, -1.8)],
+		["muso", "fusoliera", Vector3(0.0, -0.1, -5.2)], ["abitacolo", "fusoliera", Vector3(0.0, 0.7, -2.8)],
+		["ventre", "fusoliera", Vector3(0.0, -0.5, 0.4)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.2, 3.9)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.0, 7.6)], ["deriva", "deriva", Vector3(0.0, 0.6, 7.8)],
+		["piano_sx", "piano_sx", Vector3(-2.2, 0.8, 8.0)], ["piano_dx", "piano_dx", Vector3(2.2, 0.8, 8.0)],
+		["radice_sx", "ala_sx", Vector3(-2.8, 0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-6.9, 0.5, 0.3)], ["punta_sx", "ala_sx", Vector3(-9.4, 0.5, 0.2)],
+		["radice_dx", "ala_dx", Vector3(2.8, 0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(6.9, 0.5, 0.3)], ["punta_dx", "ala_dx", Vector3(9.4, 0.5, 0.2)]]},	# due travi al posto della coda: fino al bordo d'uscita ognuna va con la radice della sua ala, dietro col suo piano; «deriva» e «tronco» sono il piano in mezzo
+	"p38": {"motore_z": -99.0, "gondola": [2.39, 0.85, -1.0], "ala_x": 0.6, "ala_z": 2.4, "coda_z": 2.4, "stab_x": 0.9, "deriva_y": 9.0,
+		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx"}, "semi": [
+		["motore_sx", "motore", Vector3(-2.39, 0.0, -1.9)], ["motore_dx", "motore", Vector3(2.39, 0.0, -1.9)],
+		["muso", "fusoliera", Vector3(0.0, -0.1, -3.0)], ["abitacolo", "fusoliera", Vector3(0.0, 0.6, -0.7)],
+		["ventre", "fusoliera", Vector3(0.0, -0.6, -0.3)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.1, 1.6)],
+		["tronco_di_coda", "coda", Vector3(-0.5, 0.0, 6.7)], ["deriva", "coda", Vector3(0.5, 0.0, 6.7)],
+		["piano_sx", "piano_sx", Vector3(-2.4, 0.1, 5.5)], ["piano_dx", "piano_dx", Vector3(2.4, 0.1, 5.5)],
+		["radice_sx", "ala_sx", Vector3(-2.6, 0.1, 0.5)], ["ala_sx", "ala_sx", Vector3(-5.5, 0.3, 0.3)], ["punta_sx", "ala_sx", Vector3(-7.3, 0.4, 0.3)],
+		["radice_dx", "ala_dx", Vector3(2.6, 0.1, 0.5)], ["ala_dx", "ala_dx", Vector3(5.5, 0.3, 0.3)], ["punta_dx", "ala_dx", Vector3(7.3, 0.4, 0.3)]]},
 }
 
 
@@ -218,6 +245,8 @@ func _parte(r: Dictionary, c: Vector3) -> String:
 	var q: Vector3 = c + _tremo(c, 0.9) * 0.3
 	if q.z < float(r["motore_z"]):
 		return "motore"
+	if r.has("gondola") and absf(absf(q.x) - float(r["gondola"][0])) < float(r["gondola"][1]) and q.z < float(r["gondola"][2]):
+		return "motore"
 	if q.z < float(r["ala_z"]) and absf(q.x) > float(r["ala_x"]):
 		return "ala_sx" if c.x < 0.0 else "ala_dx"
 	if q.z > float(r["coda_z"]):
@@ -237,8 +266,9 @@ func _assegna(id: String, p: Pelle, centri: PackedVector3Array, nomi: PackedStri
 	var di_chi: PackedInt32Array = []
 	for f: int in centri.size():
 		var nodo: String = _nodi[p.nodo[f]]
-		if DA_SOLI.has(nodo):
-			var suo: String = DA_SOLI[nodo]
+		var suo_di_ricetta: String = (ricetta.get("nodi", {}) as Dictionary).get(nodo, "")
+		if DA_SOLI.has(nodo) or suo_di_ricetta != "":
+			var suo: String = suo_di_ricetta if suo_di_ricetta != "" else DA_SOLI[nodo]
 			if suo == "equilibratore":
 				suo += "_sx" if centri[f].x < 0.0 else "_dx"
 			di_chi.append(nomi.find(suo))

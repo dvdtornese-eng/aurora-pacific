@@ -14,7 +14,7 @@ const chi = g => ({ ...g, piano: [
     { fai: 'vai', a: 'periscopio', quota: g.quota ?? 90, velocita: g.passo ?? 100, finche: una(dopo('passa_1'), dopo('troppo_alto', 1)) },
     ...(g.quota > 160 ? [{ fai: 'vai', a: [4500, 0, -2700], quota: 90, velocita: 90, finche: dopo('troppo_alto', 9) }, { fai: 'vai', a: 'periscopio', quota: 90, velocita: 90, finche: dopo('passa_1') }] : []),
     { fai: 'vai', a: [4500, 0, -2700], quota: 100, velocita: 90, finche: dopo('si_allarga', g.largo ?? 1) },
-    ...(g.passate === 1 ? [{ fai: 'vai', a: 'enterprise', quota: 300, velocita: 90, finche: dopo('siluri', 2) }] : [{ fai: 'vai', a: 'periscopio', quota: 90, velocita: g.passo ?? 90, finche: dopo('passa_2') }]) ]),
+    ...(g.passate === 1 ? [{ fai: 'vai', a: 'enterprise', quota: 300, velocita: 90, finche: dopo('siluri', 2) }] : [{ fai: 'vai', a: 'periscopio', quota: 90, velocita: g.passo ?? 90, finche: una(dopo('passa_2'), dopo('siluri', 2)) }]) ]),
   { fai: 'vai', a: 'attesa', quota: 1000, velocita: 80, finche: dopo('sbucano', 1) },
   { fai: 'caccia', gruppi: ['nell'], velocita: 115, poi_avanti: true, finche: dopo('blue', 2) },
   { fai: 'vai', a: 'enterprise', quota: 700, velocita: 90, finche: dopo('blue', 2) },

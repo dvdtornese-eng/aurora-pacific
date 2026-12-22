@@ -26,6 +26,8 @@ var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 ape
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
+var _appeso: Node3D                       ## la bomba o il siluro sotto la pancia, finché c'è
+var _quale_appeso: StringName = &""
 var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
@@ -56,6 +58,7 @@ func _montato() -> void:
 	_volo_a = (mezzo as Aereo).assetto_volo
 	_volo_b = _volo_a
 	_mostra_carrello()
+	_appendi()
 	if scheda != null and scheda.punti.has(&"occhi"):
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
 		add_child(_pilota)
@@ -71,6 +74,21 @@ func passo_fatto() -> void:
 	super()
 	_volo_a = _volo_b
 	_volo_b = (mezzo as Aereo).assetto_volo
+	if (mezzo as Aereo).appeso != _quale_appeso:
+		_appendi()
+
+
+## sotto la pancia c'è il prossimo a staccarsi; da qui in giù lo segue VistaOrdigno
+func _appendi() -> void:
+	if _appeso != null:
+		_appeso.queue_free()
+		_appeso = null
+	_quale_appeso = (mezzo as Aereo).appeso
+	if _quale_appeso == &"" or scheda == null or not scheda.punti.has(&"carichi"):
+		return
+	_appeso = VistaOrdigno.sotto(scheda, _quale_appeso, profilo)
+	if _appeso != null:
+		add_child(_appeso)
 
 
 func disegna(f: float, delta: float) -> void:
@@ -93,6 +111,7 @@ func _anima(delta: float) -> void:
 	_gira(&"Alettone_sx", Vector3.RIGHT, _angoli.x * ALETTONE)
 	_gira(&"Equilibratore", Vector3.RIGHT, -_angoli.y * EQUILIBRATORE)
 	_gira(&"Timone", Vector3.UP, _angoli.z * TIMONE)
+	_gira(&"Timone_2", Vector3.UP, _angoli.z * TIMONE)       # il secondo, a sinistra, di chi ha due derive (B-25)
 	var flap: float = _angoli.w * FLAP
 	if _parti.has(&"Freno_dx"):
 		_freni = lerpf(_freni, 1.0 if a.comandi.freni_picchiata else 0.0, 1.0 - exp(-FRENO_LENTO * delta))
@@ -110,19 +129,26 @@ func _anima(delta: float) -> void:
 
 
 func _gira_eliche(giri: float, delta: float) -> void:
-	var verso: float = scheda.elica_verso if scheda != null else 1
 	var mosso: float = smoothstep(PALE_FINO_A, DISCO_DA, giri)
 	for e: Node3D in _eliche:
-		e.rotate_object_local(Vector3.BACK, -giri * delta * verso)
+		e.rotate_object_local(Vector3.BACK, -giri * delta * verso_di(e))
 		if e is GeometryInstance3D and not _dischi.is_empty():
 			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", mosso)
 	# le strisce scorrono piano nel verso dell'elica, come le vede l'occhio
-	_fase = fposmod(_fase - 5.0 * delta * verso, TAU)
-	for d: MeshInstance3D in _dischi:
+	_fase = fposmod(_fase - 5.0 * delta, TAU)
+	for i: int in _dischi.size():
+		var d: MeshInstance3D = _dischi[i]
 		d.visible = mosso > 0.0
 		if d.visible:
 			d.set_instance_shader_parameter(&"forza", mosso)
-			d.set_instance_shader_parameter(&"fase", _fase)
+			d.set_instance_shader_parameter(&"fase", _fase * verso_di(_eliche[i]))
+
+
+## 1 = oraria vista dalla cabina. Sul P-38 l'elica di sinistra gira al contrario, così le due coppie si annullano
+func verso_di(elica: Node3D) -> int:
+	if scheda == null:
+		return 1
+	return -scheda.elica_verso if scheda.eliche_opposte and elica.position.x < 0.0 else scheda.elica_verso
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:

@@ -57,6 +57,18 @@ static func voce_di(chiave: StringName) -> StringName:
 	return StringName(_voce(chiave).get("voce", ""))
 
 
+## come si chiama alla radio chi parla in questa missione («nome» in testi/<id>.json → voci), vuoto se vale il nome di sempre
+static func nome_alla_radio(missione_id: StringName, chi: StringName, lingua: StringName = &"en") -> String:
+	var voci: Dictionary = _leggi("testi/%s.json" % missione_id).get("voci", {})
+	var nome: Dictionary = (voci.get(String(chi), {}) as Dictionary).get("nome", {})
+	return nome.get(String(lingua), nome.get("en", ""))
+
+
+## una battuta che chi sta a bordo dice alla radio, non all'interfono
+static func via_radio(chiave: StringName) -> bool:
+	return _voce(chiave).get("via_radio", false)
+
+
 ## la battuta recitata ha lo stesso nome della chiave, con _ al posto dei punti (Personaggio.parla, voci/<lingua>/…)
 static func battuta(chiave: StringName) -> StringName:
 	return StringName(String(chiave).replace(".", "_"))

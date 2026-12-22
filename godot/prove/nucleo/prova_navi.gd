@@ -264,3 +264,18 @@ func prova_partenza_da_terra() -> void:
 	var b: Battaglia = _apri(_missione([_gruppo("c", "f4f", "usa", 1, [0, 300, 500], 0, {"tipo": "rotta", "punti": [[0, 600, -20000]], "poi": "avanti"}, {"velocita": 48})]))
 	_vola(b, 25.0)
 	verifica(b.primo_di(&"c").tas > 62.0, "chi si è appena staccato da terra poi prende velocità (%.0f m/s)" % b.primo_di(&"c").tas)
+
+
+## i Tipo 91 sono più veloci dei Mk 13: chi li lancia deve puntare meno avanti. Prima passavano tutti davanti alla prua
+func prova_siluri_giapponesi_a_segno() -> void:
+	var g: Dictionary = _gruppo("s", "b5n", "giappone", 3, [5000, 300, 1500], 270, {"tipo": "silura", "bersagli": ["x"], "aerei_per_bersaglio": 3, "separa_a_m": 3500, "uscita": "via"},
+			{"carico": "siluro_91", "ruolo": "silurante", "velocita": 85})
+	var b: Battaglia = _apri(_missione([g], {"punti": {"via": [-9000, 60, 9000]}, "navi": [_nave("x", "yorktown", "portaerei", [0, 0, 4000], 0, 28, {"parte": "usa"})]}))
+	var a_segno: int = 0
+	for i: int in 130 * 60:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			a_segno += int(e.tipo == Evento.Tipo.SILURO_A_SEGNO and e.forza > 0.0)
+	verifica(a_segno >= 2, "contro una nave che va dritta almeno due su tre (%d)" % a_segno)

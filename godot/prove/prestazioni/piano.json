@@ -60,7 +60,25 @@
         }
       ],
       "attesa": 30,
-      "disegna": 8
+      "disegna": 8,
+      "pesi": "res://prove/prestazioni/fantasmi.gd",
+      "pesi_formati": [
+        "mac"
+      ]
+    },
+    {
+      "nome": "danni",
+      "formati": [
+        "iphone-lato"
+      ],
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/feriti.gd",
+          "metodo": "ferisci"
+        }
+      ],
+      "attesa": 20,
+      "disegna": 6
     },
     {
       "nome": "cambio_scala",

@@ -39,31 +39,75 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Sequenza di apertura, 10-15 secondi | regia, campagna | si salta con un tocco, finisce nel gioco senza stacco |
 | Build | build | aperta su iPhone vero e su Mac; fps, memoria e calore misurati per 30 minuti |
 
-**A che punto è (22/12, ore 05:30)**
+**A che punto è (22/12, ore 08:45)**
 
 | Pezzo | Stato | Prova |
 |---|---|---|
 | Battaglia della missione | ✅ | giocata nove volte dal pilota finto a difficoltà media: mira pulita 3 vittorie su 3, media 2 su 3, scarsa 1 su 3; a mani ferme si perde; cinque minuti, circa 1 ms a passo |
 | Kate, Zero, Dauntless, F6F al posto dell'F4F | ✅ | dagli originali di Meshy; foto guardate; F6F con la livrea dei Marines di Midway; l'F4F vero non c'è ancora |
-| Atollo di Midway, mare, cielo, nuvole | 🟡 | sole all'altezza e nella direzione vere (scarto sotto 0,6 gradi); foto guardate; sul telefono le nuvole sembrano ancora un po' batuffoli |
+| Atollo di Midway, mare, cielo, nuvole | 🟡 | sole all'altezza e nella direzione vere (scarto sotto 0,6 gradi); foto guardate; nuvole del telefono rifatte, tre volte più leggere: foto guardate a mezzogiorno e all'alba |
 | Colpi, danni, esplosioni, contraerea | ✅ | foto dalla partita vera: aerei che perdono pezzi e bruciano, navi che bruciano e affondano, schiuma, terra bruciata |
-| Comandi, strumenti, pausa, ordini ai gregari | 🟡 | prove automatiche; carrello e ordini ora agiscono davvero e i gregari rispondono alla radio; gli strumenti costano circa 360 chiamate di disegno, il tetto è 60: riscrittura in corso |
+| Comandi, strumenti, pausa, ordini ai gregari | ✅ | prove automatiche; carrello e ordini agiscono davvero e i gregari rispondono alla radio; gli strumenti ora costano **1 chiamata di disegno, 9 quando la radio scrive** (prima 260-740, il tetto è 60), contate in una finestra vera nei cinque formati; foto dal telefono guardata |
 | Audio | 🟡 | nessun suono mancante nelle prove; non ascoltato da nessuno |
 | Filmato d'apertura | ✅ | si salta con un tocco, senza strumenti a schermo, finisce nella camera di gioco |
 | Punto di ripresa, difficoltà, volti nel briefing | ✅ | prove automatiche e filmato guardato |
-| Mac | 🟡 | M3 Pro, 2880x1800, High, battaglia vera (bb2807c): 40-51 fps nei primi 3 minuti, circa 20 vicino alle nuvole grandi, 1,2-1,5 GB di memoria video, primo avvio 9 s; in finestra piccola 109-115 fps. Corretto con la risoluzione che si adatta e le texture più leggere, **da rimisurare** |
+| Mac | 🟡 | M3 Pro, 2880x1800, High, 16 minuti di battaglie: **58-63 fps in ogni minuto** (0e327c5; prima 40-51 con cali a 20). Lo scatto di 115-130 ms a ogni cambio di risoluzione veniva da MetalFX «nel tempo»: misurati cinque modi, ora si usa MetalFX semplice (FSR 1 dove non c'è), che costa anche 4 ms in meno, **da rimisurare per 16 minuti**. Nel momento più pieno (0:55) la scheda chiedeva ancora 20-26 ms: le nuvole ora leggono 7-14 milioni di campioni invece di 50-149, **da rimisurare**. Memoria video 1,4 GB, primo avvio 8-9 s: rossi. A schermo Retina le tele dello schermo sono 439 MB, modelli e texture 214: tolti 32 MB di ombre dei fari che in volo non esistono, e gli aerei già visti si liberano cambiando schermata. Il volo si carica durante il briefing (`avvio/scorta.gd`): qui, senza scheda grafica, da «Vola» al volo 2,6 s invece di 5,8, **da rimisurare sul Mac** |
 | iPhone e iPad | 🟡 | nei simulatori (iPhone 17 e iPad, iOS 26.5) si apre, vola e combatte senza errori, 169-173 MB di memoria video su 320; **mai su un iPhone vero** |
 
-Oltre alla missione di G2 si giocano già nel motore, senza grafica: `op3-m2` (siluranti) e `op3-m3` (tuffatori), vinte dal pilota finto che sgancia davvero. `op1-m1`, `m2`, `m3`, `m4` e `op1-s2` girano senza errori ma non sono tarate. Restano fuori dal menu finché mancano modelli e aerei.
+**Le altre missioni** (la regola è in `avvio/ambiente.gd`, l'elenco lo stampa `prova_ambiente`: una missione entra nel menu da sola quando non le manca più niente)
+
+| Missione | Nel menu | Manca |
+|---|---|---|
+| `op1-m1` «Decollo sotto le bombe», Oahu | ✅ foto da telefono e iPad; 7 vinte su 8 a mano media, 0 a mani ferme | il P-40 (vola l'F6F) e il Val (vola il B5N) |
+| `op1-m2` Wake | ✅ foto dal telefono; 4 su 4 | l'F4F |
+| `op1-m3` Roi | ✅ foto dal telefono; 4 su 4 | l'A5M |
+| `op2-m3` «La Shoho», Mar dei Coralli | ✅ foto dal telefono; 8 su 8 | la Shoho e gli incrociatori (Soryu e Fubuki al loro posto); voci da registrare |
+| `op3-m2` siluranti di Midway | ✅ B-25 al posto del B-26 | il B-26 vero |
+| `op3-m3` «Dieci e ventidue», picchiata sulle portaerei | ✅ giocata dal menu al rapporto finale sul telefono | |
+| `op3-m4` «Difendere la Yorktown» | ✅ 7 su 8 | F4F, Val, incrociatore americano; voci da registrare |
+| `op1-s1` «Musica da Honolulu», Oahu | ✅ foto dal telefono; 4 su 4 | |
+| `op2-m4` «Difendete la Lady Lex» | ✅ 7 su 8 | la Lexington e i Val veri; voci da registrare |
+| `op1-m4` | | G4M |
+| `op1-s2` | | G3M |
+| `op1-g1` Luzon | | G3M, Ki-21 |
 
 **Si supera quando** tutto questo gira su un iPhone vero e sul Mac con i numeri scritti qui, e Davide l'ha provata. Le parti che non hanno bisogno di Davide vanno avanti comunque.
+
+## G3, grafica dell'Atto 1 (le parti che non aspettano G2 sono già in corso)
+
+**Obiettivo:** le 32 missioni delle operazioni 1-4 si vedono con mezzi, luoghi e tempo giusti, su telefono e Mac, dentro i tetti di `profili/`.
+
+| Attività | Area | Prova | Si accetta quando |
+|---|---|---|---|
+| Aerei che si pilotano: F4F, SBD, TBF, P-40, B-25, A6M (F4U e F6F per il resto) | aerei | foto da vicino, in cabina e a 300 m; triangoli e memoria | originale Meshy o gratuito con licenza, superfici e carrello che si muovono, cabina sua |
+| Aerei che si incontrano: D3A, G4M, TBD, B-26, G3M, Ki-21, A5M | aerei | come sopra, senza cabina | nessun ripiego con un aereo che nel mese della missione non volava |
+| Navi: incrociatori pesanti e leggeri, trasporto, portaerei Lexington, sommergibile | modelli | foto da vicino, da lontano, mentre affondano | niente ripieghi visibili sotto i 2 km |
+| Basi: aerei fermi, hangar, depositi, radio | modelli | foto di Oahu, Roi, Midway, Wake | `AmbienteMissione.manca()` vuoto per le operazioni 1-4 |
+| Mappe: Luzon, Guadalcanal con Tulagi | isole | foto alle ore delle missioni | posizione e quote da dati pubblici con licenza |
+| Nuvole, alba e tramonto, notte, rovesci | mondo, effetti | foto e misura sul Mac | op3-m1 a 0:55 sotto 16,7 ms; niente nuvole nere né «di cartone» sul telefono |
+| Cinque inquadrature dell'Art Bible per ogni luogo | mondo | foglio di foto | guardate e scritte in `docs/godot/` |
+
+**Problemi noti:** crediti Meshy 324, senza acquisti (circa dieci modelli): prima la raccolta gratuita, poi i ripieghi che non mentono sull'epoca.
+
+## G4, la campagna si gioca (missioni già in corso in tre thread)
+
+**Obiettivo:** 80 missioni, dal primo giorno all'ultima rotta, con tre modi di volare e una carriera che ricorda.
+
+| Attività | Area | Prova | Si accetta quando |
+|---|---|---|---|
+| Missioni: 14 su 80 scritte, 11 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
+| Volo arcade, realistico e su misura | volo-ia | contro i dati storici di ogni aereo | la scelta cambia davvero stallo, coppia e danni, e si spiega in una riga |
+| Danni completi | volo-ia, effetti | ogni parte si rompe, si vede e si sente nei comandi | motore, ali, code, comandi, serbatoi, pilota |
+| Partenza e ritorno: pista e ponte che si muove | volo-ia, modelli | decollo e appontaggio in due missioni | mancare i cavi non è la fine |
+| Dodici tipi di missione (`tipo` e `tipo2` in `campagna.json`) | campagna, motore | una missione provata per tipo | ogni tipo ha almeno una missione giocata nel motore vero |
+| Carriera: gradi, aerei che si aprono, compagni che restano o cadono | interfaccia, personaggi | prova che salva, chiude e riapre | nessun progresso perso cambiando versione |
+| Voci, volti, filmati d'apertura delle missioni nuove | personaggi | nessuna battuta muta | come `op3-m1` |
+| Mappe: Guadalcanal, Luzon, Truk, Saipan e Tinian fatte, foto guardate da chi le ha fatte; Rabaul in arrivo; restano Bougainville, Nuova Guinea, Tokyo, Leyte, Iwo Jima, Tarawa, Kyushu | isole | foto | come in G3 |
 
 ## Dopo
 
 | Gate | Contenuto | Criterio |
 |---|---|---|
-| G3 | grafica: aerei, navi, isole, nuvole, effetti per l'Atto 1 | ogni modello con licenza, distanza e foto; nessun mezzo fuori epoca |
-| G4 | tre profili di volo, danni completi, 12 tipi di missione, campagna, progressione | si gioca dall'inizio alla fine |
 | G5 | account, salvataggi, classifiche con replay | prove di errore, sessione scaduta e cambio account |
 | G6 | iPhone, iPad, Android | provate su dispositivi veri |
 | G7 | Mac, Windows, controller, Steam | build aperte, pagina Steam pronta |

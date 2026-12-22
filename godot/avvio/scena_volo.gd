@@ -26,6 +26,7 @@ func _ready() -> void:
 	profilo = Impostazioni.profilo_grafico()
 	regia.viste = viste
 	applica_profilo(get_viewport(), profilo)
+	get_viewport().positional_shadow_atlas_size = 0
 	add_child(Risoluzione.new(profilo))
 	AmbienteMissione.applica(missione)
 	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
@@ -48,6 +49,13 @@ func _exit_tree() -> void:
 	Sessione.evento.disconnect(_evento)
 	Sessione.partita_chiusa.disconnect(_svuota)
 	Mondo.scorre = Mondo.scorre or _scorreva
+	get_viewport().positional_shadow_atlas_size = ombre_dei_fari()
+
+
+## In volo nessuna luce tranne il sole fa ombra: la tela delle ombre dei fari (32 MB sul Mac) serve solo nell'hangar e sul palco, e a terra
+## torna com'è scritta nel progetto.
+static func ombre_dei_fari() -> int:
+	return ProjectSettings.get_setting_with_override(&"rendering/lights_and_shadows/positional_shadow/atlas_size")
 
 
 func _origine_spostata(_salto: Vector3) -> void:
@@ -116,7 +124,7 @@ func _allinea() -> void:
 	for m: Mezzo in _tutti(p):
 		presenti[m.id] = true
 		if not viste.has(m.id):
-			var v: VistaMezzo = VistaAereo.new() if m is Aereo else (VistaNave.new() if m is Nave else VistaTerra.new())
+			var v: VistaMezzo = _vista_per(m)
 			palcoscenico.add_child(v)
 			v.prepara(m, profilo)
 			viste[m.id] = v
@@ -124,6 +132,14 @@ func _allinea() -> void:
 		if not presenti.has(id):
 			viste[id].queue_free()
 			viste.erase(id)
+
+
+static func _vista_per(m: Mezzo) -> VistaMezzo:
+	if m is Aereo:
+		return VistaAereo.new()
+	if m is Nave:
+		return VistaNave.new()
+	return VistaOrdigno.new() if m is Ordigno else VistaTerra.new()
 
 
 static func _tutti(p: Partita) -> Array[Mezzo]:

@@ -96,7 +96,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m4 · I bimotori sulla Lexington (finale) | 20/2/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Disobbedire: lasciare l'ala del capo, che insegue chi scappa, e tornare da solo sull'altro lato della flotta, dove arriva la seconda formazione. |
 | s1 · Musica da Honolulu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla propria contraerea: ruote fuori, bassi, piano e dritti sotto il suo fuoco. Qui non si vince sparando. |
 | s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Passare rasente sopra la scia di un periscopio per mostrarla alle navi: le navi non vedono il sommergibile, vedono te. |
-| g1 · La scorta sopra Luzon | 8/12/1941 | Scorta + combattimento aereo | A6M Zero | Staccarsi pochi secondi, colpire i P-40 ancora in salita e rientrare subito in formazione. |
+| g1 · La scorta sopra Luzon | 8/12/1941 | Scorta + combattimento aereo | A6M Zero | Parlare con le ali: due colpi a destra e a sinistra per farsi guardare, per fermare il capo, per dire di no. |
 | g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Sganciare in volo orizzontale tenendo il proprio posto in formazione, protetti dalle mitragliatrici dei compagni. |
 
 **2. Doolittle e il Mar dei Coralli** (18 aprile - 8 maggio 1942)
@@ -106,7 +106,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante scegliendo l'attimo in cui la prua della nave sale. |
 | m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Mitragliare gli idrovolanti mentre corrono sull'acqua della rada, prima che si alzino. |
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
-| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Difendere le navi con un lento bombardiere in picchiata, restando sempre sotto i seicento metri. |
+| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
 | s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Scegliere a voce il rapporto giusto, portaerei o incrociatori, dopo averli guardati da vicino. |
 | s2 · L'occhio sopra la flotta | 7/5/1942 | Pattugliamento + intercettazione | F4F Wildcat | Seguire tra i piovaschi un contatto dubbio e capire se è amico prima di sparare. |
 | g1 · Ultima pattuglia sulla Shoho | 7/5/1942 | Difesa della flotta | A6M Zero | Guadagnare minuti a una nave già condannata, poi obbedire all'ordine di lasciarla. |
@@ -119,7 +119,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Sopra l'atollo | 4/6/1942 | Difesa di una base + intercettazione | F4F Wildcat | Un passaggio veloce sui bombardieri al largo, poi scegliere: salvare un gregario o risalire. |
 | m2 · Sei Avenger da Midway | 4/6/1942 | Siluri + attacco a navi | TBF Avenger | Riportare a casa un aereo senza bussola, con il sole sull'ala sinistra, la voce del gregario e il fumo di Midway. |
 | m3 · Dieci e ventidue | 4/6/1942 | Attacco a navi + da portaerei | SBD Dauntless | La picchiata più lunga del gioco: quattromila metri quasi in verticale, con il mitragliere che conta le quote e la portaerei che riempie il mirino. |
-| m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: i danni del primo attacco decidono quanto è lenta nel secondo. |
+| m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: prima in quota, poi a pelo d'acqua, dove i siluranti ti passano sotto. I danni del primo attacco la rendono più lenta nel secondo. |
 | s1 · Navi a occidente | 3/6/1942 | Ricognizione | PBY Catalina | Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere. |
 | s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dalla scia di nafta e smettere di colpire quando si ferma. |
 | g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Mettersi sulla traiettoria di caccia che scendono dall'alto, sparano una volta e spariscono. |

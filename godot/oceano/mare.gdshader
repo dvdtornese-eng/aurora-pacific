@@ -21,6 +21,8 @@ uniform bool tre_cascate = true;
 uniform bool caustiche_accese = true;
 uniform bool schiuma_accesa = true;
 uniform bool leggero = false;         // telefono: meno letture di texture per pixel
+// profondità a 24 bit (vedi Oceano.arretramento): di quanti passi il mare si tira indietro lungo lo sguardo. 0 = a 32 bit
+uniform float passi_profondita = 0.0;
 // metri dal ciglio della barriera (R × 510) e verso il largo (G, B): la calcola barriera.gd dal fondale
 uniform sampler2D barriera_mappa : hint_default_white, repeat_disable, filter_linear;
 
@@ -33,6 +35,13 @@ const vec3 CORALLO = vec3(0.165, 0.150, 0.085);
 const vec3 ACQUA_RIVA = vec3(0.300, 0.660, 0.560);      // acquamarina chiara sulla sabbia bianca, fino a 3-4 m
 const vec3 TURCHESE = vec3(0.028, 0.386, 0.352);        // #2FA7A0, da 6 a 10 m
 const vec3 ACQUA_FONDA = vec3(0.010, 0.170, 0.270);     // canali e buche
+const vec3 ACQUA_PORTO = vec3(0.012, 0.085, 0.082);    // l'acqua ferma e torbida dei porti
+// fra questi due valori dell'apertura (vedi cuoci/rumore.py) la riva passa da porto a mare aperto
+const float APERTA_DA = 0.28;
+const float APERTA_A = 0.42;
+// sotto questi l'acqua è quella di un porto (il cuocitore vi scrive 0; le lagune strette stanno sopra 0,15)
+const float PORTO_DA = 0.03;
+const float PORTO_A = 0.15;
 const vec3 BLU_PASSO = vec3(0.0033, 0.027, 0.069);      // #0B2E4A
 const vec3 BLU_LARGO = vec3(0.0042, 0.030, 0.068);
 const vec3 BLU_TEMPESTA = vec3(0.010, 0.036, 0.042);
@@ -40,6 +49,11 @@ const vec3 VERDE_CRESTA = vec3(0.0, 0.130, 0.105);
 const vec3 BIANCO_SCHIUMA = vec3(0.80, 0.84, 0.86);
 // sul basso fondale l'ombra di una nuvola toglie al più questa parte del sole (e quindi meno di tanto del colore)
 const float OMBRA_SUL_BASSO = 0.38;
+// il dettaglio di passaggio radente: si spegne quando un pixel copre da VICINO_DA a VICINO_A metri
+const float VICINO_DA = 0.12;
+const float VICINO_A = 0.55;
+const float LATO_MINUTE = 5.3;
+const float MINUTE_FORZA = 0.8;
 
 // l'orizzonte vero: la gonna, oltre MARE_PIEGA, si alza piano fino a finire alla depressione sqrt(2 · quota / raggio)
 // della Terra tonda (2,1 gradi da 4.300 m). Gemella di MagliaMare.depressione_disegnata()
@@ -100,6 +114,16 @@ void vertex() {
 			VERTEX = CAMERA_POSITION_WORLD + vec3(da.x / piano * cos(giu), -sin(giu), da.z / piano * cos(giu)) * length(da);
 		}
 	}
+	// Con la profondità a 24 bit, da quota il mare e la terra bassa cadono nello stesso gradino e le isole vengono a
+	// righe. Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) di un margine che cresce col
+	// quadrato della distanza; la terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	if (passi_profondita > 0.0) {
+		vec4 vicino_cam = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
+		vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
+		float z = length(lungo);
+		float dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
+		VERTEX += lungo * (dietro / z);
+	}
 }
 
 // pendenza media (x, z), varianza nascosta dentro il pixel, schiuma di una cascata
@@ -122,6 +146,39 @@ vec4 leggi_pendenze(sampler2DArray t, vec2 uv, vec2 dx, vec2 dy, float periodo, 
 	}
 	float nascosta = max(quadrato - dot(media, media), 0.0) * smoothstep(0.7, 2.5, impronta / texel);
 	return vec4(media, nascosta, schiuma);
+}
+
+// Il sole sull'acqua visto da lontano: scintille che si accendono e si spengono, grandi un paio di pixel, ferme
+// sull'acqua (a celle numerate con un hash: non si ripetono e non costano letture). `quanti` = parte di celle accese;
+// l'asse delle celle è quello del sole, così i trattini stanno di traverso alla striscia. Ogni scintilla sta in un
+// posto a caso nella sua cella ed è tonda e stretta, e le celle seguono un poco le onde: non si vede nessuna griglia
+float luccichio(vec2 p, vec2 dpx, vec2 dpy, vec2 asse, vec2 pendenza, float quanti) {
+	vec2 di = vec2(-asse.y, asse.x);
+	vec2 sulla = vec2(dot(p, asse), dot(p, di));
+	vec2 impronta_cella = vec2(abs(dot(dpx, asse)) + abs(dot(dpy, asse)), abs(dot(dpx, di)) + abs(dot(dpy, di)));
+	// lati a potenze di due (avvicinandosi non scorrono), con il passaggio da una misura all'altra sfumato per cella
+	vec2 voluto = log2(max(impronta_cella * vec2(1.1, 1.9), vec2(0.3, 0.6)));
+	vec2 lato = exp2(floor(voluto + 0.5));
+	vec2 q = sulla / lato + vec2(dot(pendenza, asse), dot(pendenza, di)) * 5.0;
+	// le file sono sfalsate
+	q.y += fract(floor(q.x) * 0.618) * 1.0;
+	uvec2 c = uvec2(ivec2(floor(q)));
+	uint h = aria_hash(c.x * 1597u + c.y * 51749u);
+	vec4 caso = vec4(float(h >> 24u), float((h >> 16u) & 255u), float((h >> 8u) & 255u), float(h & 255u)) / 255.0;
+	float acceso = smoothstep(quanti + 0.05, quanti - 0.05, fract(caso.x + tempo_mondo * (0.3 + 0.9 * caso.y)));
+	vec2 f = (fract(q) - 0.5 - (caso.zw - 0.5) * 0.55) / vec2(0.30, 0.36);
+	return acceso * max(1.0 - dot(f, f), 0.0) * (0.45 + 1.1 * caso.y) * smoothstep(0.0, 0.03, quanti);
+}
+
+// Passando a pelo d'acqua: scie di schiuma sottili in fila col vento e creste piccole. Sono ciò che dà la velocità.
+// Senza letture (rumore a celle), a parte la grana presa dalle increspature minute
+float schiumette(vec2 nel_vento, float grana, float ventoso) {
+	float stria = rumore2(nel_vento / vec2(19.0, 1.5)).x;
+	float dove = rumore2(nel_vento / vec2(73.0, 26.0) + 5.1).y;
+	float scie = smoothstep(0.64, 0.86, stria) * smoothstep(0.42, 0.72, dove) * smoothstep(0.04, 0.22, grana) * 0.34;
+	float crestina = smoothstep(0.70, 0.92, rumore2(nel_vento / vec2(1.3, 3.1) + 11.0).x)
+			* smoothstep(0.55, 0.85, rumore2(nel_vento / vec2(17.0, 29.0) + 2.3).x) * smoothstep(0.02, 0.16, grana) * 0.8;
+	return max(scie, crestina) * ventoso;
 }
 
 // merletto di schiuma: `quanta` è la parte di superficie coperta; da lontano resta la media
@@ -177,21 +234,26 @@ void fragment() {
 				mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * dpx / 910.0, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * dpy / 910.0);
 	}
 	float raffica = smoothstep(0.30, 0.70, macro.b * 0.6 + medio.b * 0.4);
-	// da lontano la tessera lunga si storce su queste chiazze, così non si ripete a file
-	vec2 storto = p + (vec2(macro.a, medio.b) - 0.5) * 150.0 * smoothstep(250.0, 900.0, dist);
+	// le tessere delle onde si leggono in punti storti (onde.gdshaderinc): da quota non si ripetono a griglia
+	vec2 p0 = storto0(p);
+	vec2 p1 = storto1(p);
 
-	vec4 s0 = leggi_pendenze(pend0, storto / onde_lato.x, dpx / onde_lato.x, dpy / onde_lato.x, onde_periodo.x, smax_calmo.x, smax_agitato.x, onde_lato.x / 128.0, impronta);
-	vec4 s1 = leggi_pendenze(pend1, p / onde_lato.y, dpx / onde_lato.y, dpy / onde_lato.y, onde_periodo.y, smax_calmo.y, smax_agitato.y, onde_lato.y / 128.0, impronta);
+	vec4 s0 = leggi_pendenze(pend0, p0 / onde_lato.x, dpx / onde_lato.x, dpy / onde_lato.x, onde_periodo.x, smax_calmo.x, smax_agitato.x, onde_lato.x / 128.0, impronta);
+	vec4 s1 = leggi_pendenze(pend1, p1 / onde_lato.y, dpx / onde_lato.y, dpy / onde_lato.y, onde_periodo.y, smax_calmo.y, smax_agitato.y, onde_lato.y / 128.0, impronta);
 	// il fondo si rilegge in ogni pixel dentro la mappa (fuori non si legge niente): i vertici lontani sono troppo radi
-	vec3 fondo = leggi_fondale(p);
+	vec4 con_apertura = leggi_fondale_e_apertura(p);
+	vec3 fondo = con_apertura.xyz;
+	// 0 dentro porti e baie (niente risacca, acqua verde e torbida), 1 dove arriva l'onda dal mare
+	float aperta = smoothstep(APERTA_DA, APERTA_A, con_apertura.w);
+	float porto = 1.0 - smoothstep(PORTO_DA, PORTO_A, con_apertura.w);
 	float prof = max(-fondo.x, 0.0);
 	vec4 s2 = vec4(0.0, 0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), 0.0);
 	if (tre_cascate && impronta < 0.9) {
-		s2 = leggi_pendenze(pend2, p / onde_lato.z, dpx / onde_lato.z, dpy / onde_lato.z, onde_periodo.z, smax_calmo.z, smax_agitato.z, onde_lato.z / 128.0, impronta);
+		s2 = leggi_pendenze(pend2, p1 / onde_lato.z, dpx / onde_lato.z, dpy / onde_lato.z, onde_periodo.z, smax_calmo.z, smax_agitato.z, onde_lato.z / 128.0, impronta);
 		s2 = mix(s2, vec4(0.0, 0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), 0.0), smoothstep(0.35, 0.9, impronta));
 	} else if (!tre_cascate && impronta < 0.9 && prof > 7.0) {
 		// profilo leggero: le increspature sono un solo fotogramma che scorre col vento (una lettura); sul basso si saltano
-		vec2 uv = (p - vv * tempo_mondo * 0.9) / onde_lato.z;
+		vec2 uv = (p1 - vv * tempo_mondo * 0.9) / onde_lato.z;
 		vec4 a = textureGrad(pend2, vec3(uv, 0.0), dpx / onde_lato.z, dpy / onde_lato.z);
 		vec2 media = (a.xy * 255.0 - 128.0) / 127.0 * mix(smax_calmo.z, smax_agitato.z, tempesta);
 		float quanto = smoothstep(0.35, 0.9, impronta);
@@ -208,6 +270,18 @@ void fragment() {
 	float piatto = 1.0 - 0.5 * scia.liscio;
 	vec2 g = s0.xy * a0 + (s1.xy + s2.xy) * vivo * piatto + scia.pendenza;
 	float var = s0.z * a0 * a0 + (s1.z + s2.z) * vivo * vivo * piatto * piatto + 0.0008;
+
+	// ---- da vicino: increspature di un palmo che si leggono e scorrono sotto l'aereo (una lettura in più) ----
+	// valgono solo dove un pixel copre pochi decimetri: da quota non ci sono, quindi niente brulichio
+	float presso_q = (1.0 - smoothstep(VICINO_DA, VICINO_A, impronta)) * smoothstep(2.0, 6.0, prof);
+	vec4 minute = vec4(0.5, 0.5, 0.0, 0.0);
+	if (presso_q > 0.0) {
+		mat2 giro_m = mat2(vec2(0.78, 0.62), vec2(-0.62, 0.78));
+		vec2 um = giro_m * (p1 - vv * tempo_mondo * 0.55) / LATO_MINUTE;
+		minute = textureGrad(pend2, vec3(um, 0.0), giro_m * dpx / LATO_MINUTE, giro_m * dpy / LATO_MINUTE);
+		vec2 inc = transpose(giro_m) * ((minute.xy * 255.0 - 128.0) / 127.0) * mix(smax_calmo.z, smax_agitato.z, tempesta);
+		g += inc * MINUTE_FORZA * presso_q * vivo * piatto * (1.0 - 0.7 * tempesta);
+	}
 
 	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
 	float nv = dot(n, V);
@@ -299,6 +373,9 @@ void fragment() {
 		vec3 tinta = mix(ACQUA_RIVA, TURCHESE, smoothstep(3.0, 7.0, pf));
 		tinta = mix(tinta, ACQUA_FONDA, smoothstep(9.5, 14.0, pf));
 		tinta = mix(tinta, BLU_PASSO, smoothstep(14.0, 28.0, pf));
+		// nei porti niente acquamarina da atollo: il fondo è fango
+		tinta = mix(tinta, ACQUA_PORTO, porto * 0.8);
+		dentro = mix(dentro, ACQUA_PORTO * (sole_basso * 0.4 + luce_diffusa * 0.55), porto * 0.75);
 		// il fondo traspare: le macchie scuriscono poco, e sempre meno andando giù
 		tinta *= 1.0 - 0.34 * scuro * exp(-pf / 13.0);
 		tinta *= (sole_basso * (0.30 + 0.25 * max(sole_dir.y, 0.0)) + luce_diffusa * 0.55) * (1.0 + reti * 0.6);
@@ -322,12 +399,21 @@ void fragment() {
 		float d = exp(-dot(scarto, scarto) / sig) / (3.14159 * sig * hy2 * hy2);
 		float fh = 0.02 + 0.98 * pow(1.0 - clamp(dot(V, h), 0.0, 1.0), 5.0);
 		float spec = min(d * fh / (4.0 * max(nv, 0.12)), 3.2);
-		// le increspature spezzano il riflesso in scintille
-		if (spec > 0.01 && impronta < 2.5) {
-			float brilla = leggero ? clamp(0.5 + (s2.x + s2.y) * 2.2, 0.0, 1.0) : textureGrad(dettagli, p / 13.0 + 0.19, dpx / 13.0, dpy / 13.0).a;
-			spec *= mix(1.0, 0.25 + 1.5 * smoothstep(0.35, 0.75, brilla), 1.0 - smoothstep(0.4, 2.5, impronta));
+		if (spec > 0.004) {
+			// le increspature spezzano il riflesso in scintille
+			if (spec > 0.01 && impronta < 2.5) {
+				float brilla = leggero ? clamp(0.5 + (s2.x + s2.y) * 2.2, 0.0, 1.0) : textureGrad(dettagli, p / 13.0 + 0.19, dpx / 13.0, dpy / 13.0).a;
+				spec *= mix(1.0, 0.25 + 1.5 * smoothstep(0.35, 0.75, brilla), 1.0 - smoothstep(0.4, 2.5, impronta));
+			}
+			// dorato: il colore del sole (col sole basso un filo più giallo e meno blu), mai portato al bianco
+			float basso = 1.0 - smoothstep(0.15, 0.45, sole_dir.y);
+			vec3 oro = sole * mix(vec3(1.0), vec3(1.0, 1.08, 0.62), basso);
+			// sotto, un bagliore compresso che non brucia; sopra, scintille separate: fitte in mezzo e rade ai bordi
+			float fondo_luce = spec / (1.0 + spec * mix(1.0, 2.2, basso));
+			float lont = smoothstep(0.25, 1.5, impronta);
+			float luccica = luccichio(p, dpx, dpy, verso_sole, g, min(spec * 0.45, 0.6));
+			col += oro * (fondo_luce + luccica * mix(0.5, 1.5, lont)) * giorno;
 		}
-		col += sole * spec * giorno;
 	}
 
 	// ---- schiuma ----
@@ -339,7 +425,11 @@ void fragment() {
 	// col temporale la schiuma sta sulle creste e nelle loro scie, non dappertutto: i cavi restano neri
 	nata *= mix(1.0, mix(0.25, 1.25, smoothstep(-0.20, 0.45, alt)), tempesta * v_amp.x);
 	nata = max(nata, max(s0.w, s1.w * 0.7) * riparo * smoothstep(200.0, 700.0, dist));
-	float quanta = clamp(nata * mix(0.8, 1.25, tempesta) * mix(mix(0.35, 0.8, tempesta), 1.25, raffica), 0.0, 1.0);
+	float quanta = 0.0;
+	if (nata > 0.0 && schiuma_accesa) {
+		quanta = clamp(nata * mix(0.8, 1.25, tempesta) * mix(mix(0.35, 0.8, tempesta), 1.25, raffica)
+				* mix(porta_schiuma(p), 1.15, tempesta * 0.8), 0.0, 1.0);      // col temporale le creste rompono dappertutto
+	}
 	float grana = 0.5;      // chiaroscuro dentro la schiuma
 	if (quanta > 0.001 && schiuma_accesa) {
 		bianca = merletto(uv_sch, quanta, impronta_20) * 0.95;
@@ -401,6 +491,9 @@ void fragment() {
 		float orlo = 1.0 - smoothstep(1.5, 9.0 + 4.0 * sin(tempo_mondo * 0.8 + medio.b * 20.0) + impronta * 1.4, d);
 		// sulla barriera, attorno alle teste di corallo, la risacca è a pezzi: non anelli uno dentro l'altro
 		float pezzi = smoothstep(0.15, 0.80, rompe.g + 0.20);
+		// e mai un orlo continuo: a tratti di decine di metri, e solo dove arriva il mare
+		float tratti_riva = smoothstep(0.28, 0.72, rumore2(p / 43.0 + 5.3).x + (medio.a - 0.5) * 0.5);
+		pezzi *= aperta * mix(0.30, 1.0, tratti_riva);
 		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
 			vec2 uc = p / 21.0 + vec2(0.0, fase * 0.12);
@@ -410,6 +503,15 @@ void fragment() {
 		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));
 		// l'ultimo palmo d'acqua lascia vedere la sabbia bagnata
 		col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
+	}
+	if (presso_q > 0.0 && schiuma_accesa && tempesta < 0.999) {
+		// col temporale le strie le disegnano già quelle di sopra: qui restano appena
+		float ventoso = smoothstep(4.0, 10.0, length(vento)) * 0.75 * (1.0 - 0.7 * tempesta);
+		float m = schiumette(nel_vento - vec2(tempo_mondo * 0.55, 0.0), minute.z, ventoso) * presso_q * riparo;
+		if (m > bianca) {
+			bianca = m;
+			grana = 0.6;
+		}
 	}
 	// scie delle navi
 	if (scia.schiuma > bianca) {

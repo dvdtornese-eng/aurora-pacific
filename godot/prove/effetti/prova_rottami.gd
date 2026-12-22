@@ -3,7 +3,7 @@ extends Prova
 ## la pelle ferita è la stessa vernice di prima. Com'è bello lo dicono le foto (inquadrature «scoppia», «ala», «ferito»).
 
 const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
-const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf"]
+const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25", &"f4u", &"p38"]
 const PEZZI: PackedStringArray = ["motore_sx", "motore_dx", "muso", "abitacolo", "ventre", "fusoliera_dietro", "tronco_di_coda", "deriva", "piano_sx", "piano_dx",
 	"radice_sx", "ala_sx", "punta_sx", "radice_dx", "ala_dx", "punta_dx", "alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"]
 const TETTO_TRIANGOLI_TELEFONO: int = 20000
@@ -67,11 +67,30 @@ func prova_i_pezzi_sono_dei_modelli_di_oggi() -> void:
 			var perni: PackedVector3Array = m.get_meta(&"perni")
 			verifica(perni[PEZZI.find("ala_sx")].x < -1.0 and perni[PEZZI.find("ala_dx")].x > 1.0, "%s%s: sinistra e destra al loro posto" % [id, quale])
 			verifica(perni[PEZZI.find("deriva")].z > 3.0 and perni[PEZZI.find("motore_sx")].z < -1.0, "%s%s: motore davanti, coda dietro" % [id, quale])
+			var pelle: Vector2 = _pelle_ai_lati(m)
+			verifica(absf(pelle.x / pelle.y - 1.0) < 0.06, "%s%s: %.1f m² a sinistra e %.1f a destra, manca un pezzo (una deriva gemella?)" % [id, quale, pelle.x, pelle.y])
 			if quale != "":
 				var triangoli: int = m.surface_get_array_index_len(0) / 3
 				verifica(triangoli <= TETTO_TRIANGOLI_TELEFONO, "%s: %d triangoli sul telefono" % [id, triangoli])
 				var pieni: int = (load(Rottami.MAGLIE % [id, ""]) as ArrayMesh).surface_get_array_index_len(0) / 3
 				verifica(triangoli >= pieni * 0.22, "%s: %d triangoli contro %d, troppo pochi: perso un pezzo, l'aereo cambierebbe riflessi" % [id, triangoli, pieni])
+
+
+## quanta pelle c'è a sinistra e a destra della fusoliera, in m²
+func _pelle_ai_lati(m: ArrayMesh) -> Vector2:
+	var a: Array = m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var area: Vector2 = Vector2.ZERO
+	for f: int in ind.size() / 3:
+		var p: Vector3 = v[ind[f * 3]]
+		var q: Vector3 = v[ind[f * 3 + 1]]
+		var r: Vector3 = v[ind[f * 3 + 2]]
+		var x: float = (p.x + q.x + r.x) / 3.0
+		if absf(x) > 1.0:
+			var quanta: float = (q - p).cross(r - p).length() * 0.5
+			area += Vector2(quanta, 0.0) if x < 0.0 else Vector2(0.0, quanta)
+	return area
 
 
 ## ogni aereo della simulazione che ha un modello suo deve saper andare in pezzi
@@ -83,7 +102,7 @@ func prova_ogni_aereo_col_modello_sa_andare_in_pezzi() -> void:
 
 func prova_quali_pezzi_se_ne_vanno() -> void:
 	uguale(Effetti.pezzi_di(&"ala_sx", Vector3(-4.5, 0.0, 0.0), 12.0), PackedStringArray(["ala_sx", "punta_sx", "alettone_sx"]), "mezza ala")
-	uguale(Effetti.pezzi_di(&"ala_dx", Vector3(2.0, 0.0, 0.0), 12.0), PackedStringArray(["ala_dx", "punta_dx", "alettone_dx", "radice_dx"]), "tutta l'ala, dalla radice")
+	uguale(Effetti.pezzi_di(&"ala_dx", Vector3(2.0, 0.0, 0.0), 12.0), PackedStringArray(["ala_dx", "punta_dx", "alettone_dx", "radice_dx", "motore_dx"]), "tutta l'ala, dalla radice; nei bimotori col motore")
 	uguale(Effetti.pezzi_di(&"coda", Vector3(0.05, 1.0, 5.0), 12.0), PackedStringArray(["deriva", "timone"]), "la deriva")
 	uguale(Effetti.pezzi_di(&"coda", Vector3(-1.2, 0.2, 5.0), 12.0), PackedStringArray(["piano_sx", "equilibratore_sx"]), "mezzo piano di coda")
 	uguale(Effetti.pezzi_di(&"timone", Vector3(0.0, 1.0, 5.5), 12.0), PackedStringArray(["timone"]), "un comando da solo")
@@ -161,7 +180,8 @@ func prova_i_fori_cadono_sulla_pelle() -> void:
 		var v: VistaMezzo = _aereo(10 + MODELLI.find(id), id)
 		var t: Rottami.Tipo = e.rottami.tipo_di(v)
 		var largo: float = v.scheda.misure.x * 0.5
-		for locale: Vector3 in [Vector3(largo * 0.4, 0.0, 0.4), Vector3(-largo * 0.6, 0.0, 0.3), Vector3(0.0, 0.3, 2.5)]:
+		var dietro: float = 2.39 if id == &"p38" else 0.0          # nel P-38 dietro l'ala in mezzo c'è aria: la fusoliera sono le due travi
+		for locale: Vector3 in [Vector3(largo * 0.4, 0.0, 0.4), Vector3(-largo * 0.6, 0.0, 0.3), Vector3(dietro, 0.3, 2.5)]:
 			for verso: Vector3 in [Vector3(0.0, 0.0, -1.0), Vector3(0.3, -0.8, -0.5).normalized()]:
 				var preso: Dictionary = e.danni.trova_pelle(t, locale, verso)
 				if verso.y < -0.5:

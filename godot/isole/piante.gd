@@ -31,7 +31,7 @@ func _ready() -> void:
 	radice.free()
 	_maglie["lontano"] = _cartoncino_lontano()
 	_foto["lontano"] = load("res://isole/texture/casuarina_lontana.png")
-	_maglie["ciuffo"] = _ciuffo()
+	_maglie["ciuffo"] = cartoncini(3, 1.1)
 	_foto["ciuffo"] = load("res://isole/texture/ciuffo.png")
 
 
@@ -159,15 +159,15 @@ func _materiale(specie: int, maglia: String, sfuma: float) -> ShaderMaterial:
 	return m
 
 
-## un ciuffo d'erba: tre cartoncini incrociati, alti 1 m alla scala 1, con la foto dei fili
-func _ciuffo() -> ArrayMesh:
+## un ciuffo d'erba o di canna: cartoncini piatti incrociati, alti 1 m alla scala 1 (serve anche a VegetazioneAlta)
+static func cartoncini(quanti: int, mezzo: float) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var nn := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
-	for k: int in 3:
-		var a: float = k * PI / 3.0
-		var lato := Vector3(cos(a), 0.0, sin(a)) * 1.1
+	for k: int in quanti:
+		var a: float = k * PI / quanti
+		var lato := Vector3(cos(a), 0.0, sin(a)) * mezzo
 		var primo: int = v.size()
 		v.append_array([-lato, lato, lato + Vector3(0.0, 1.0, 0.0), -lato + Vector3(0.0, 1.0, 0.0)])
 		for i: int in 4:

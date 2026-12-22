@@ -54,7 +54,9 @@ func evento(e: Evento) -> void:
 func fotogramma(delta: float) -> void:
 	hud.filmato = in_filmato()
 	_nel_filmato = maxf(_nel_filmato, 0.0) + delta if hud.filmato else -1.0
-	hud.modulate.a = 0.0 if hud.filmato else minf(hud.modulate.a + delta / COMPARE, 1.0)
+	# l'immagine dell'HUD è premoltiplicata: la dissolvenza tocca anche i colori
+	var a: float = 0.0 if hud.filmato else minf(hud.modulate.a + delta / COMPARE, 1.0)
+	hud.modulate = Color(a, a, a, a)
 	_camera(delta)
 	hud.aggiorna(delta)
 
@@ -199,7 +201,7 @@ func apri_pausa() -> void:
 	pausa = PAUSA.instantiate() as PausaVolo
 	pausa.k = hud.k
 	pausa.area = hud.area
-	pausa.con_inclinazione = hud.schermo_a_tocco()
+	pausa.con_inclinazione = hud.schermo_a_tocco() and ComandiGiocatore.inclinazione_possibile()
 	add_child(pausa)
 	pausa.riprendi.connect(chiudi_pausa)
 	pausa.ricomincia.connect(_lascia.bind(&"volo"))
