@@ -45,6 +45,7 @@ var _ambiente := Environment.new()
 var _luce: float = 1.0               # esposizione per ora e tempo, prima dell'ombra di un rovescio
 var _qui_fatto: float = 0.0          # quanto rovescio c'era quando si sono rifatti luce e toni
 var _sole := DirectionalLight3D.new()
+static var _filtro_messo: int = -1     ## la qualità delle ombre già chiesta al motore (vale per tutto il gioco)
 var _cielo_mat := ShaderMaterial.new()
 var _cielo := Sky.new()
 var _toni := ImageTexture3D.new()
@@ -180,8 +181,12 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		_sole.directional_shadow_split_1 = PRIMA_MAPPA / p.ombre_distanza      # l'aereo inseguito, con ombre nitide
 	_sole.directional_shadow_blend_splits = avanti
 	var filtro: RenderingServer.ShadowQuality = filtro_ombre(avanti)
-	RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
-	RenderingServer.positional_soft_shadow_filter_set_quality(filtro)
+	# Solo quando cambia: Godot (provato con la 4.8.0, renderer Mobile) a ogni chiamata, anche con lo stesso valore, butta
+	# tutte le pipeline già compilate, e a ogni volo si ricompilava tutto nei primi fotogrammi.
+	if filtro != _filtro_messo:
+		_filtro_messo = filtro
+		RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
+		RenderingServer.positional_soft_shadow_filter_set_quality(filtro)
 
 	_pioggia.quante = p.pioggia_gocce
 	_pioggia.tende_max = Pioggia.TENDE if avanti else 8

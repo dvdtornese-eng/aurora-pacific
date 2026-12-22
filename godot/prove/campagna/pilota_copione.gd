@@ -14,6 +14,7 @@ var _fatto: int = 0                  ## sganci o passate già fatte in questo pa
 var _pronto: int = 0                 ## passo da cui si può premere di nuovo lo sgancio
 var _via: bool = false               ## sta uscendo dalla passata
 var _da_che_parte: float = 1.0       ## da che lato si esce
+var _prua: Vector3 = Vector3.ZERO    ## da che parte si tira dritto
 
 
 func _init(piano: Array, ogni: float, b: Battaglia) -> void:
@@ -33,7 +34,11 @@ func decidi(b: Battaglia) -> ComandiVolo:
 	comandi.carrello = x.get("carrello", false)
 	match x["fai"]:
 		"dritto":
-			var h: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+			# la prua di quando è cominciato il passo: seguendo la velocità, col vento di lato l'aereo si girava piano piano col vento in coda
+			if _prua == Vector3.ZERO:
+				var muso: Vector3 = (io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto) * Vector3.FORWARD
+				_prua = Vector3(muso.x, 0.0, muso.z).normalized()
+			var h: Vector3 = _prua
 			_punta(b, Vector3(io.pos.x + h.x * 1500.0, x.get("quota", quota), io.pos.z + h.z * 1500.0), x)
 			if x.has("secondi") and b.secondi() - da >= float(x["secondi"]):
 				_avanti(b)
@@ -82,6 +87,7 @@ func _avanti(b: Battaglia) -> void:
 	quota = b.giocatore.pos.y
 	_fatto = 0
 	_via = false
+	_prua = Vector3.ZERO
 
 
 ## una nave, un gruppo, un punto della missione o tre numeri. Se non c'è più, si resta dove si è

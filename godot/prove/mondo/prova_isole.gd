@@ -357,8 +357,8 @@ func prova_pesi_e_letture() -> void:
 	var cartelle: PackedStringArray = ["res://isole/dati/midway/", "res://isole/texture/", "res://isole/modelli/", "res://dati/mappe/"]
 	for c: String in cartelle:
 		for f: String in DirAccess.get_files_at(c):
-			# le altre mappe (Oahu, gli atolli) hanno il loro tetto nelle loro prove
-			var altrui: bool = f.begins_with("oahu") or f.begins_with("wake") or f.begins_with("roi")
+			# le altre mappe hanno il loro tetto nelle loro prove (prova_oahu, prova_isole_alte, gli atolli)
+			var altrui: bool = not f.begins_with("midway") and (c == "res://dati/mappe/" or f.begins_with("oahu"))
 			if not altrui and not f.ends_with(".import") and not f.ends_with(".uid"):
 				byte += FileAccess.get_file_as_bytes(c + f).size()
 	verifica(byte < 16_000_000, "dati di isole e mappa sotto 16 MB (%.1f MB)" % (byte / 1e6))

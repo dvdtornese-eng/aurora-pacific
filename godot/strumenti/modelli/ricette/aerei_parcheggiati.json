@@ -1,0 +1,108 @@
+{
+ "id": "aerei_parcheggiati",
+ "categoria": "edificio",
+ "nome": "Fila di Zero parcheggiati",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op1-m3 (Roi): quattro caccia ala contro ala, a 13,4 m l'uno dall'altro. Rovina: bruciati e accasciati.",
+ "origine": {
+  "avanti": "y",
+  "destra": "x",
+  "alto": "z",
+  "impenna": 7.4
+ },
+ "fila": {
+  "quanti": 4,
+  "passo": 13.4,
+  "storto": 2,
+  "sfasa": 0.6,
+  "seme": 3
+ },
+ "triangoli": {
+  "vicino": 2990,
+  "lontano": 205,
+  "rovina_base": 1500,
+  "rovina": 2950
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 500,
+ "sporge": 0.06,
+ "raggio": 0.3,
+ "ombra_m": 1.0,
+ "lontano_cuoci": [
+  0.3,
+  1.2
+ ],
+ "livrea": {
+  "chiaro": 0.95,
+  "dettaglio": 0.6,
+  "zone": [],
+  "colature": "#4A4538",
+  "sabbia": "#9C8E72"
+ },
+ "rovina": {
+  "seme": 5,
+  "colpi": [
+   [
+    0,
+    1.2,
+    3.4
+   ],
+   [
+    2.5,
+    0.5,
+    1.8
+   ]
+  ],
+  "tetto_da": 1.8,
+  "spessore": 0.05,
+  "celle": [
+   0.8,
+   0.8,
+   0.7
+  ],
+  "soglia": 0.35,
+  "travi": {
+   "asse": 1,
+   "passo": 50,
+   "mezza": 0.01,
+   "passo_corto": 50,
+   "mezza_corta": 0.01
+  },
+  "cede": 0.7,
+  "storce": 0.4,
+  "affonda": 1.0,
+  "macerie": 0.8,
+  "macerie_sparse": 0.6,
+  "suolo": 0.05
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Lo Zero del gioco (mezzi/aerei/a6m), fatto con Meshy sull'account di Davide, fermo a terra col carrello fuori (strumenti/modelli/aereo_a_terra.py)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): quattro copie in fila, riduzione, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Texture dello Zero del gioco; sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "A Roi il 1º febbraio 1942 c'erano A5M a carrello fisso: finché manca il suo modello ci stanno gli Zero, come nella missione."
+ ],
+ "fonti": {
+  "misure": "quelle dell'A6M2 del gioco",
+  "fila": "[DA VERIFICARE]"
+ },
+ "lontano_voxel": 0.09,
+ "scala": 1.0
+}

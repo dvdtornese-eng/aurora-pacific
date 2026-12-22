@@ -1,0 +1,177 @@
+extends AiutoMenu
+## La schermata d'attesa: l'elenco di ciò che si prepara esce dai dati e non lascia fuori scene; la preparazione vera arriva in
+## fondo con una barra che non torna indietro e rimette a posto ciò che tocca; la posa degli aerei calcolata in un altro filo è
+## identica a quella di prima; la schermata sta nei cinque formati e nelle sette lingue.
+
+const LINGUE_TUTTE: Array[String] = ["en", "it", "es", "fr", "de", "ja", "pt"]
+const FILE_PROVA: String = "user://prova_attesa.cfg"
+
+
+func _nuova(dove: Node, file: String = "user://mai-scritto.cfg") -> Attesa:
+	var a: Attesa = (load("res://interfaccia/attesa/attesa.tscn") as PackedScene).instantiate() as Attesa
+	a.parte_da_sola = false
+	a.file = file
+	dove.add_child(a)
+	return a
+
+
+func prova_l_elenco_viene_dai_dati_e_non_lascia_fuori_scene() -> void:
+	var missione: Dictionary = Campagna.missione(&"op3-m1")
+	var p: Partita = Preparazione.partita_di(missione)
+	verifica(p != null, "la partita della missione si prepara")
+	var elenco: PackedStringArray = Preparazione.risorse(missione, p)
+	for nome: StringName in ScenaVolo.PEZZI_MONDO + ScenaVolo.PEZZI_ALTRI:
+		verifica(elenco.has("res://%s/%s.tscn" % [nome, nome]), "nel volo c'è %s" % nome)
+	for via: String in Principale.SCENE.values():
+		verifica(elenco.has(via), "c'è la schermata " + via)
+	for id: StringName in CatalogoHangar.aerei():
+		verifica(elenco.has(CatalogoHangar.scheda(id).scena), "c'è l'aereo dell'hangar " + id)
+	var shader: PackedStringArray = Preparazione.shader_del_gioco()
+	verifica(shader.size() >= 15 and shader.has("res://oceano/mare.gdshader"), "gli shader si trovano da soli (%d)" % shader.size())
+	for via: String in shader:
+		verifica(elenco.has(via) and ResourceLoader.exists(via), "shader nell'elenco e che esiste: " + via)
+	verifica(Preparazione.mezzi_da_preparare(p).size() >= 8, "i mezzi della missione, uno per tipo e livrea")
+	var siluri: Dictionary = Campagna.missione(&"op3-m2")
+	verifica(Preparazione.risorse(siluri, Preparazione.partita_di(siluri)).has(SchedaMezzo.di(&"siluro_mk13", &"ordigno").scena),
+		"nella missione dei siluri c'è anche il siluro che esce dalla stiva")
+	# si prepara la missione che sta per partire: ogni scena del gioco deve però stare nell'elenco di almeno una missione
+	var tutto: PackedStringArray = elenco.duplicate()
+	var missioni: PackedStringArray = Preparazione.file_del_gioco(".json", Campagna.CARTELLA + "missioni/")
+	verifica(missioni.size() >= 8, "le missioni della campagna e dei modi (%d)" % missioni.size())
+	for via_json: String in missioni:
+		var altra: Dictionary = Campagna.missione(StringName(via_json.get_file().get_basename()))
+		for via: String in Preparazione.risorse(altra, Preparazione.partita_di(altra)):
+			if not tutto.has(via):
+				tutto.append(via)
+	var scene: PackedStringArray = Preparazione.file_del_gioco(".tscn")
+	var fuori: PackedStringArray = Preparazione.scoperte(scene, tutto)
+	verifica(fuori.is_empty(), "scene che l'attesa non prepara (aggiungile a Preparazione o a ESCLUSE col motivo): %s" % ", ".join(fuori))
+	scene.append("res://effetti/scoppio_nuovo.tscn")
+	uguale(Preparazione.scoperte(scene, tutto), PackedStringArray(["res://effetti/scoppio_nuovo.tscn"]), "guasto voluto: una scena nuova resta fuori")
+	for via: String in Preparazione.ESCLUSE:
+		verifica(ResourceLoader.exists(via) and not str(Preparazione.ESCLUSE[via]).is_empty(), "un'esclusione ha il suo perché ed esiste ancora: " + via)
+
+
+func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
+	DirAccess.remove_absolute(FILE_PROVA)
+	Mondo.imposta(9.0, 1.0, 0.0, NAN)
+	var ripieghi: Dictionary = SchedaMezzo.ripieghi
+	var a: Attesa = _nuova(radice, FILE_PROVA)
+	verifica(a.prima_volta, "senza file è la prima volta")
+	var frazioni: Array[float] = []
+	var gruppi: Array[StringName] = []
+	a.preparazione.avanzata.connect(func(f: float, g: StringName) -> void:
+		frazioni.append(f)
+		if not gruppi.has(g):
+			gruppi.append(g))
+	var pronta: Array[int] = [0]
+	a.pronta.connect(func() -> void: pronta[0] += 1)
+	await a.avvia(&"op3-m1")
+	uguale(pronta[0], 1, "pronta, una volta")
+	var indietro: int = 0
+	for i: int in range(1, frazioni.size()):
+		indietro += 1 if frazioni[i] < frazioni[i - 1] else 0
+	verifica(frazioni.size() > 40 and indietro == 0, "la barra avanza a passi (%d) e non torna mai indietro (%d)" % [frazioni.size(), indietro])
+	vicino(frazioni.back(), 1.0, 0.0001, "arriva in fondo")
+	verifica(frazioni[0] < 0.1, "e parte dall'inizio: %s" % frazioni[0])
+	uguale(gruppi, [&"carica", &"hangar", &"volo", &"armi", &"fine"], "le fasi, in ordine")
+	vicino(a.barra.mostrata, 1.0, 0.0001, "la barra mostrata ha raggiunto il lavoro fatto")
+	verifica(Preparazione.tenute.size() > 40, "shader e materiali restano vivi (%d): senza, le pipeline si perdono" % Preparazione.tenute.size())
+	var pesanti: PackedStringArray = []
+	for t: Resource in Preparazione.tenute:
+		if t is PackedScene or t is Mesh or t is Texture or (t is BaseMaterial3D and (t as BaseMaterial3D).albedo_texture != null) \
+				or (t is ShaderMaterial and (t as ShaderMaterial).get_shader_parameter(&"colore") != null):
+			pesanti.append(str(t))
+	verifica(pesanti.is_empty(), "ma niente modelli e immagini, che riempirebbero la memoria del volo: " + ", ".join(pesanti))
+	uguale(a.preparazione.find_children("*", "SubViewport", true, false).size(), 0, "i mondi di prova sono stati tolti")
+	vicino(Mondo.ora, 9.0, 0.001, "l'ora del mondo è quella di prima")
+	vicino(Mondo.livello, 1.0, 0.001, "e il tempo")
+	uguale(SchedaMezzo.ripieghi, ripieghi, "i ripieghi dei modelli sono quelli di prima")
+	a.queue_free()
+	var b: Attesa = _nuova(radice, FILE_PROVA)
+	verifica(not b.prima_volta and b.preparazione.tempi.size() > 40, "la seconda volta si sa già quanto pesa ogni passo")
+	# dalla seconda apertura in poi c'è un tempo massimo: il menu si prepara sempre, volo e armi solo se ci stanno
+	var fatti: Array[StringName] = []
+	b.preparazione.avanzata.connect(func(_f: float, g: StringName) -> void:
+		if not fatti.has(g):
+			fatti.append(g))
+	b.preparazione.elenca(&"op3-m1")
+	await b.preparazione.esegui(0.001)
+	uguale(fatti, [&"carica", &"hangar", &"fine"], "a tempo scaduto si apre il menu")
+	vicino(b.preparazione.frazione, 1.0, 0.0001, "con la barra in fondo")
+	vicino(Mondo.ora, 9.0, 0.001, "e il mondo com'era")
+	b.queue_free()
+	var f: ConfigFile = ConfigFile.new()
+	f.load(FILE_PROVA)
+	f.set_value("attesa", "firma", "un altro motore")
+	f.save(FILE_PROVA)
+	var c: Attesa = _nuova(radice, FILE_PROVA)
+	verifica(c.prima_volta, "guasto voluto: con un motore o una scheda diversi è di nuovo la prima volta")
+	c.queue_free()
+	await fotogrammi(2)
+
+
+func prova_la_posa_calcolata_in_un_altro_filo_e_la_stessa() -> void:
+	var s: SchedaMezzo = CatalogoHangar.scheda(CatalogoHangar.aerei()[0])
+	var scena: PackedScene = load(s.scena) as PackedScene
+	var chiave: String = AereoHangar._chiave(s, HangarScena.MUSO)
+	var prima: Dictionary = AereoHangar._pose.duplicate()
+	AereoHangar._pose.erase(chiave)
+	var subito: AereoHangar = AereoHangar.new()
+	radice.add_child(subito)
+	subito.prepara(s, scena, HangarScena.MUSO)
+	var ombra: PackedByteArray = AereoHangar._pose[chiave].ombra_img.get_data()
+	AereoHangar._pose.erase(chiave)
+	AereoHangar.prepara_posa(radice, s, scena, HangarScena.MUSO)
+	for i: int in 2000:
+		if AereoHangar.posa_pronta(s, HangarScena.MUSO):
+			break
+		await fotogrammi(1)
+	verifica(AereoHangar._pose.has(chiave), "il lavoro nell'altro filo è finito")
+	var dopo_filo: AereoHangar = AereoHangar.new()
+	radice.add_child(dopo_filo)
+	dopo_filo.prepara(s, scena, HangarScena.MUSO)
+	uguale(dopo_filo._posa.transform, subito._posa.transform, "stesso assetto")
+	uguale(dopo_filo.ingombro, subito.ingombro, "stesso ingombro")
+	uguale(dopo_filo.punti, subito.punti, "stessi punti per inquadrare")
+	uguale(dopo_filo.ombra_rett, subito.ombra_rett, "stessa ombra")
+	verifica(AereoHangar._pose[chiave].ombra_img.get_data() == ombra, "stessa immagine dell'ombra")
+	uguale([dopo_filo.triangoli, dopo_filo.superfici], [subito.triangoli, subito.superfici], "stessi conti")
+	verifica(dopo_filo.triangoli > 1000 and not dopo_filo.punti.is_empty(), "un aereo vero")
+	AereoHangar._pose.merge(prima, true)
+	subito.queue_free()
+	dopo_filo.queue_free()
+
+
+func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
+	var v: Dictionary = prima()
+	for formato: String in FORMATI:
+		var vista: SubViewport = schermo(formato)
+		var telefono: bool = formato == "390x844" or formato == "844x390"
+		for lingua: String in LINGUE_TUTTE:
+			Impostazioni.scrivi("gioco/lingua", lingua)
+			var a: Attesa = _nuova(vista)
+			var area: Rect2 = KitMenu.area(vista)
+			for gruppo: StringName in Attesa.GRUPPI:
+				a._avanzata(1.0, gruppo)
+				await fotogrammi(1)
+				var male: Array[String] = _difetti(a._radice, area)
+				for l: Label in [a._titolo, a._sotto, a._fase, a._percento, a._avviso]:
+					if telefono and not l.text.is_empty() and l.get_theme_font_size("font_size") < 13:
+						male.append("sotto i 13 punti: %s (%d)" % [l.text, l.get_theme_font_size("font_size")])
+				if not area.grow(1.0).encloses(a.barra.get_global_rect()):
+					male.append("barra fuori dall'area sicura")
+				if a._fase.get_global_rect().end.y > a.barra.get_global_rect().position.y + 1.0 or a._sotto.get_global_rect().end.y > a._fase.get_global_rect().position.y:
+					male.append("scritte una sull'altra")
+				if a._avviso.get_minimum_size().y > a._avviso.size.y + 1.0:
+					male.append("l'avviso non sta nel suo posto")
+				verifica(male.is_empty(), "%s %s %s: %s" % [formato, lingua, gruppo, "; ".join(male.slice(0, 3))])
+			a.queue_free()
+		vista.queue_free()
+		await fotogrammi(1)
+	var ultima: SubViewport = schermo("390x844")
+	var b: Attesa = _nuova(ultima)
+	await fotogrammi(1)
+	b._titolo.position.y = -200.0
+	verifica(not _difetti(b._radice, KitMenu.area(ultima)).is_empty(), "guasto voluto: un titolo fuori dallo schermo si vede")
+	dopo(v)
