@@ -450,3 +450,20 @@ func prova_le_isole_lontane_non_hanno_buchi() -> void:
 		uguale(punti.count("mondo.y"), 1, "%s: né della quota" % nome)
 		verifica(punti.contains("v_cielo_fermo.w > sommersa"), "%s: la riva lontana la taglia il mare, non lo scarto a punti interi" % nome)
 		verifica(not punti.contains(", ombra_nubi)"), "%s: l'ombra delle nuvole resta fra 0 e 1" % nome)
+
+
+## unendo due rami git può copiare due volte la stessa funzione senza segnare conflitti: lo shader non si compila più, e le
+## prove senza finestra non se ne accorgono (l'isola resta bianca nel gioco)
+func prova_nessuna_funzione_doppia_negli_shader() -> void:
+	var cerca := RegEx.create_from_string("(?m)^\\w+ \\w+\\([^)]*\\) *\\{")
+	var visti: int = 0
+	for cartella: String in ["cielo", "isole", "nuvole", "nuvole/volume", "oceano"]:
+		for f: String in DirAccess.get_files_at("res://%s/" % cartella):
+			if not f.get_extension() in ["gdshader", "gdshaderinc", "comp", "glsl"]:
+				continue
+			visti += 1
+			var firme: Dictionary = {}
+			for r: RegExMatch in cerca.search_all(FileAccess.get_file_as_string("res://%s/%s" % [cartella, f])):
+				verifica(not firme.has(r.get_string()), "%s/%s: «%s» scritta due volte" % [cartella, f, r.get_string()])
+				firme[r.get_string()] = true
+	verifica(visti >= 10, "shader guardati: %d" % visti)
