@@ -52,6 +52,9 @@ func prova_la_notte_non_li_salvera() -> void:
 	verifica(b.storia.scattati.has(&"sentiero_buono"), "la voce del campo lo guida fino a terra")
 	verifica(b.storia.scattati.has(&"ripartito") and b.storia.scattati.has(&"prima_bomba"), "è ripartito e le ha sganciate")
 	verifica(b.per_nave[&"sado"].bombe > 0 and not b.per_nave[&"sado"].affonda, "la Sado brucia ferma ma non affonda")
+	# il ritorno e la ripartenza non sono minuti di solo volo (22/12: 216 s senza niente), e la seconda volta un segno riporta al campo
+	verifica(b.storia.scattati.has(&"taglio_casa") and b.storia.scattati.has(&"taglio_navi"), "il volo fino al campo e quello di ritorno si tagliano")
+	verifica(b.storia.dati["obiettivi"][0]["segna"].any(func(v: Variant) -> bool: return v is Dictionary and v["cosa"] == "soglia" and v.get("dopo", "") == "niente_sotto"), "finite le bombe la seconda volta, il segno porta alla pista")
 
 
 ## si sale due volte contro il tempo: chi arriva sopra i bombardieri salva il campo, la benzina brucia comunque, e alla fine c'è il Tre da salvare
@@ -70,3 +73,4 @@ func prova_la_rotta_lunga() -> void:
 	verifica(b.navi.all(func(n: Nave) -> bool: return n.bombe == 0), "nessuna nave è colpita, come quel giorno")
 	verifica(b.vivi(&"zoppo") == 1 and b.storia.scattati.has(&"al_passo"), "quello con un motore solo torna, e lui gli vola piano accanto")
 	verifica(b.storia.scattati.has(&"sveglio"), "il Tre lo sveglia lui, battendo le ali")
+	verifica(b.storia.scattati.has(&"di_passata_su"), "durante il lancio delle bombe arrivano due caccia: non si vola nel vuoto (22/12)")
