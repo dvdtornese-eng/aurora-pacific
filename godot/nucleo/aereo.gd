@@ -5,6 +5,8 @@ extends Mezzo
 ## Assi (quelli di Godot e di three.js): x destra, y alto, -z avanti. omega è in assi dell'aereo con la regola della mano
 ## destra: omega.x + = muso su, omega.y + = muso a sinistra, omega.z + = ala destra SU (quindi rollio a destra = -omega.z).
 
+const SECONDI_CARRELLO: float = 6.0          ## per uscire o rientrare del tutto; anche la vista usa questo tempo
+
 var ruolo: StringName = &"caccia"   ## caccia, bombardiere, silurante, picchiatore, ricognitore, trasporto
 var giocatore: bool = false
 var a_terra: bool = false
@@ -20,6 +22,7 @@ var beta: float = 0.0                ## derapata, rad
 var carico: float = 1.0              ## fattore di carico, g
 var stallo: float = 0.0              ## 0 = flusso attaccato, 1 = stallo pieno
 var bancata: float = 0.0             ## rad, + = ala destra giù
+var carrello: float = 0.0            ## 0 = dentro, 1 = fuori e bloccato
 var giri: float = 0.6                ## 0..1, per elica e audio
 
 ## riassunti per chi guarda (strumenti, audio, regia): li scrive Danni e chi spara, la simulazione non li legge

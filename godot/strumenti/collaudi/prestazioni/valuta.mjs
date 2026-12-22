@@ -9,7 +9,7 @@ import { VERDE, ROSSO, NV, TETTI, numero, leggiJson, argomenti, impossibile, con
 
 // Per ogni gruppo: [chiave del tetto, come si legge dalla tappa]
 const CONTEGGI = ['chiamate', 'chiamate_scena', 'chiamate_ombre', 'chiamate_schermo', 'triangoli', 'oggetti', 'nodi', 'nodi_orfani', 'particelle', 'shader_compilati'].map(k => [k, t => t[k]]);
-const MEMORIA = ['memoria_mb', 'memoria_video_mb', 'memoria_texture_mb'].map(k => [k, t => t[k]]);
+const MEMORIA = [['memoria_mb', t => t.memoria_mb]], VIDEO = ['memoria_video_mb', 'memoria_texture_mb'].map(k => [k, t => t[k]]);
 const TEMPI = [
 	...['mediano', 'p95', 'p99', 'peggiore'].map(k => [`ms_${k}`, t => t.ms?.[k]]),
 	['cpu_mediano_ms', t => t.cpu_ms?.mediano], ['cpu_p95_ms', t => t.cpu_ms?.p95],
@@ -128,6 +128,7 @@ for (const r of rapporti) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);
 		assoluto(`${nt} · memoria`, MEMORIA, t, tetti);
+		assoluto(`${nt} · memoria video`, VIDEO, t, tetti, r.dispositivo?.texture_compresse === false ? 'questa scheda non legge le texture compresse e le tiene aperte: un telefono vero ne usa molta meno' : null);
 		// disegnando col processore, nel processo finiscono anche le texture e il codice generato da llvmpipe: non dice niente di un telefono
 		if (t.processo_mb !== undefined) assoluto(`${nt} · memoria del processo`, [['processo_mb', x => x.processo_mb]], t, tetti, perche === 'debug' ? null : perche);
 		assoluto(`${nt} · tempi`, TEMPI, t, tetti, perche);
@@ -153,7 +154,7 @@ for (const r of rapporti) {
 		const p = (b.tappe ?? []).find(x => x.nome === t.nome), nt = `${n} · ${t.nome}`;
 		if (!p) { riga(`${nt} · base`, NV, 'non verificato: tappa nuova'); continue; }
 		relativo(`${nt} · conteggi contro base`, CONTEGGI, t, p);
-		relativo(`${nt} · memoria contro base`, t.processo_mb === undefined ? MEMORIA : [...MEMORIA, ['processo_mb', x => x.processo_mb]], t, p);
+		relativo(`${nt} · memoria contro base`, [...MEMORIA, ...VIDEO, ...(t.processo_mb === undefined ? [] : [['processo_mb', x => x.processo_mb]])], t, p);
 		relativo(`${nt} · tempi contro base`, TEMPI, t, p, diverso);
 	}
 	for (const p of b.tappe ?? []) if (!tappe.some(t => t.nome === p.nome)) riga(`${n} · ${p.nome} · base`, ROSSO, 'tappa presente nella base e sparita');
