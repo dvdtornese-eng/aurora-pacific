@@ -114,6 +114,9 @@ export function controllaMissione(m, testi, scheda, operazione) {
   battute.add(m.area.richiamo);
   const usate = new Set([...battute, ...m.obiettivi.map(o => o.testo), ...m.stelle.map(s => s.testo),
     ...['titolo', 'luogo', 'briefing', 'fine.vittoria', 'fine.sconfitta', 'fine.abbattuto', 'storia'].map(k => `${m.id}.${k}`)]);
+  // debriefing recitato: facoltativo, ma se c'è servono tutti e due e qualcuno che li dica
+  const recitati = ['vittoria', 'sconfitta'].map(k => `${m.id}.debriefing.${k}`);
+  if (recitati.some(k => testi.testi[k])) recitati.forEach(k => usate.add(k));
   for (const k of usate) if (!testi.testi[k]) no('testi', `manca «${k}»`);
   for (const [k, t] of Object.entries(testi.testi)) {
     if (!usate.has(k)) no('testi', `«${k}» non la usa nessuno`);
@@ -123,7 +126,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
       else if (/[—–\[\]]|\bTODO\b/.test(testo)) no('testi', `«${k}» (${l}): trattino lungo o appunto di lavoro`);
       else if (/\.radio\./.test(k) && testo.split(/\s+/).length > 16) no('testi', `«${k}» (${l}): battuta troppo lunga`);
     }
-    if (/\.radio\.|\.briefing$/.test(k) && !testi.voci[t.voce]) no('testi', `«${k}» senza voce`);
+    if (/\.radio\.|\.briefing$|\.debriefing\./.test(k) && !testi.voci[t.voce]) no('testi', `«${k}» senza voce`);
   }
 
   // la scheda storica e la missione giocabile raccontano la stessa cosa

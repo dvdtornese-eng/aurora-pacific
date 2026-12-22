@@ -22,6 +22,7 @@ from pathlib import Path
 
 import bpy, bmesh
 import numpy as np
+from scipy import ndimage
 from mathutils import Matrix, Vector, Quaternion
 from mathutils.bvhtree import BVHTree
 
@@ -443,11 +444,18 @@ def salva(px, via, anche_telefono):
         importa_compressa(Path(f'{via}_telefono.webp'))
 
 
+def riempi(px):
+    """fuori dalle isole (alfa zero) si copia il punto coperto più vicino: niente bordi scuri quando la texture rimpicciolisce"""
+    vuoto = px[:, :, 3] < 0.5
+    dove = ndimage.distance_transform_edt(vuoto, return_distances=False, return_indices=True)
+    return px[dove[0], dove[1]]
+
+
 def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
     """dalle parti intere alle parti ridotte: colore, orm (occlusione, ruvidità, metallo), normali"""
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
-    sc.render.bake.margin = max(4, lato // 256); sc.render.bake.margin_type = 'EXTEND'
+    sc.render.bake.margin = 0    # il margine di Blender, pezzo dopo pezzo, finisce sopra le isole dei vicini: ci pensa riempi()
     mat = bpy.data.materials.new('lontano' if solo_colore else 'vernice'); mat.use_nodes = True
     nodo = mat.node_tree.nodes.new('ShaderNodeTexImage'); mat.node_tree.nodes.active = nodo
     for _, b in coppie:
@@ -455,7 +463,7 @@ def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
     fatte = {}
     for quale, l in (('colore', lato), ('orm', lato // 2), ('normali', lato), ('occlusione', lato // 4))[:1 if solo_colore else 4]:
         im = bpy.data.images.new(quale, l, l, float_buffer=False, is_data=quale != 'colore'); nodo.image = im
-        im.generated_color = (0.5, 0.5, 1.0, 1.0) if quale == 'normali' else (0.5, 0.5, 0.5, 1.0)
+        im.generated_color = (0.5, 0.5, 1.0, 0.0) if quale == 'normali' else (0.5, 0.5, 0.5, 0.0)
         if quale == 'occlusione':
             sc.cycles.samples = 24; sc.world = sc.world or bpy.data.worlds.new('w'); sc.world.light_settings.distance = 1.2
         else:
@@ -479,7 +487,7 @@ def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
         dico(f'texture {quale} {l}')
     px = {k: np.empty(im.size[0] * im.size[1] * 4, np.float32) for k, im in fatte.items()}
     for k, im in fatte.items():
-        im.pixels.foreach_get(px[k]); px[k] = px[k].reshape(im.size[1], im.size[0], 4)
+        im.pixels.foreach_get(px[k]); px[k] = riempi(px[k].reshape(im.size[1], im.size[0], 4))
     if solo_colore:
         salva(px['colore'], cartella / f'{nome}_colore', False)
         return mat

@@ -9,6 +9,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 |---|---|---|---|
 | op3-m1 «Sopra l'atollo» | F4F Wildcat | 5.5 minuti | [op3-m1.md](giocabili/op3-m1.md) |
 | op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
+| op3-m3 «Dieci e ventidue» | SBD Dauntless | 5 minuti | [op3-m3.md](giocabili/op3-m3.md) |
 
 <!-- fine:giocabili -->
 
@@ -39,6 +40,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s |
+| `giocatore.carico` | solo nelle missioni d'attacco: `siluro_mk13`, `bombe_500_100_100` (una bomba da 500 libbre e due da 100: ogni tocco ne lascia una, prima la grossa), `bomba_1000` |
 | `area` | centro, raggio e tetto del volo; `richiamo` è la battuta radio quando il giocatore ne esce. Sostituisce muri e tetto fissi del gioco web (2600 m sarebbero troppo pochi) |
 | `regole.attaccanti_sul_giocatore_max` | quanti nemici possono attaccare il giocatore nello stesso momento |
 | `regole.siluri_difettosi` | vero: il siluro del giocatore che arriva a segno non scoppia (evento `SILURO_A_SEGNO`, danno zero) |
@@ -61,8 +63,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 3. Un obiettivo deciso non cambia più. Anche l'esito, una volta deciso, non cambia più: nell'attesa prima di FINE il giocatore vola ancora, ma non può più perdere né vincere.
 4. Il motore parla solo con gli `Evento` che ci sono già. RADIO: `nome` è la chiave della battuta, `chi` è l'id di chi parla (-1 per il controllo a terra). OBIETTIVO: `nome` è la chiave del testo, `forza` 0, 1 o -1. FASE: `nome` è l'id della fase. FINE: `nome` è vittoria o sconfitta.
 5. **Radio**: `battuta` può essere un elenco: se l'innesco si ripete, dice la prima, poi la seconda, e ricomincia. Una voce alla volta. Le urgenti passano davanti; chi aspetta da più di 8 secondi si butta, perché direbbe una cosa vecchia. La coda la tiene chi suona la radio, non il motore. In volo nessuna scritta: i sottotitoli solo se il giocatore li accende.
-6. **Punto di ripresa**: si salva l'intero stato della partita in quel passo. Chi perde dopo quel punto riparte da lì, con il cielo com'era.
-7. Le voci recitate si chiamano come la chiave, con `_` al posto dei punti: `op3-m1.radio.aiuto` diventa `op3-m1_radio_aiuto`. Un testo diviso in `frasi` ha una frase per ogni sottotitolo.
+6. **Punto di ripresa**: si salva l'intero stato della partita in quel passo. Chi perde dopo quel punto riparte da lì, con il cielo com'era. Una missione può averne più d'uno: vale l'ultimo passato. Se in quel momento la corazza era sotto un terzo, si riparte da un terzo: un punto di ripresa non deve mai essere una trappola.
+7. Le voci recitate si chiamano come la chiave, con `_` al posto dei punti: `op3-m1.radio.aiuto` diventa `op3-m1_radio_aiuto`. Un testo diviso in `frasi` ha una frase per ogni sottotitolo. Se ci sono `<id>.debriefing.vittoria` e `<id>.debriefing.sconfitta`, a fine missione qualcuno le recita; `<id>.storia` resta il testo dei fatti veri, da leggere.
 
 ## 5. Condizioni
 
@@ -154,7 +156,7 @@ Il decollo dalla pista non c'è: gli aerei cominciano già in quota. Se lo si vu
 
 ## 9. Strumenti rotti
 
-L'azione `strumenti` spegne o riaccende bussola, mappa, velocità, quota o radio, in cabina e sull'HUD. È solo ciò che si vede: l'aereo vola uguale. `radio` spenta vuol dire fruscio, e gli inneschi `radio` non si sentono. Spenta la bussola, il giocatore si orienta con quello che c'è fuori (il sole, il fumo, un compagno), quindi la missione deve dirglielo a voce: la condizione `punta` dice se il muso è verso un luogo e di quanto sbaglia, a destra o a sinistra.
+L'azione `strumenti` spegne o riaccende bussola, mappa, velocità, quota o radio, in cabina e sull'HUD: un evento `STRUMENTO` per ognuno, `nome` lo strumento, `forza` 0 spento e 1 acceso. È solo ciò che si vede: l'aereo vola uguale. `radio` spenta vuol dire fruscio, e gli inneschi `radio` non si sentono. Spenta la bussola, il giocatore si orienta con quello che c'è fuori (il sole, il fumo, un compagno), quindi la missione deve dirglielo a voce: la condizione `punta` dice se il muso è verso un luogo e di quanto sbaglia, a destra o a sinistra.
 
 ## 10. La prova a secco
 
@@ -162,7 +164,7 @@ L'azione `strumenti` spegne o riaccende bussola, mappa, velocità, quota o radio
 
 ## 11. Aggiungere una missione
 
-1. Parti dalla missione giocabile più simile: `op3-m1` per il combattimento aereo, `op3-m2` per navi, siluri e strumenti rotti. Servono quattro file con il nuovo id: `missioni/`, `testi/` e `filmati/` `<id>.json`, e `copioni/<id>.mjs`; i testi di titolo, briefing, obiettivo e debriefing devono essere quelli di `campagna.json`.
+1. Parti dalla missione giocabile più simile: `op3-m1` per il combattimento aereo, `op3-m2` per navi, siluri e strumenti rotti, `op3-m3` per bombe in picchiata. Servono quattro file con il nuovo id: `missioni/`, `testi/` e `filmati/` `<id>.json`, e `copioni/<id>.mjs`; i testi di titolo, briefing, obiettivo e debriefing devono essere quelli di `campagna.json`.
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
@@ -171,6 +173,5 @@ L'azione `strumenti` spegne o riaccende bussola, mappa, velocità, quota o radio
 
 - **Bersagli a terra**: posizioni verosimili ma non storiche. Vanno controllati sulla mappa di Midway quando c'è, perché cadano sulla terra. [DA VERIFICARE]
 - **Vento del 4 giugno** a Midway: non trovato nelle fonti, qui vale zero. [DA VERIFICARE]
-- **Modelli che mancano**: Wildcat (ripiego Hellcat), B-26 (ripiego B-25), Hiryu e Akagi (una sola portaerei giapponese per tutte e due), incrociatore Nagara (ripiego Trento), siluro Mk 13, edifici dei bersagli di Midway.
-- **Evento per gli strumenti**: l'azione `strumenti` ha bisogno di un `Evento` del nucleo che HUD e cabina ascoltino. Va deciso dall'integratore.
+- **Modelli che mancano**: Wildcat (ripiego Hellcat), B-26 (ripiego B-25), Hiryu e Akagi (una sola portaerei giapponese per tutte e due), incrociatore Nagara e corazzata Haruna (ripiego Trento), TBD Devastator (ripiego TBF), siluro Mk 13, edifici dei bersagli di Midway.
 - **Tarature da fare in volo**: distanze di partenza, velocità, abilità degli Zero, efficacia della contraerea, soglie delle stelle.

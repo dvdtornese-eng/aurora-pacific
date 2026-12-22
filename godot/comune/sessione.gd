@@ -20,6 +20,7 @@ var _fine_detta: bool = false
 
 func inizia(p: Partita, dati_missione: Dictionary, seme: int, chi_comanda: SorgenteComandi) -> void:
 	chiudi()
+	SchedaMezzo.ripieghi = dati_missione.get("ripiego_modelli", {})
 	p.seme = seme
 	p.missione = StringName(dati_missione.get("id", ""))
 	p.prepara(dati_missione, seme)
@@ -35,6 +36,7 @@ func rivedi(p: Partita, dati_missione: Dictionary, r: Registrazione) -> bool:
 	if r.regole != Partita.VERSIONE_REGOLE:
 		return false
 	chiudi()
+	SchedaMezzo.ripieghi = dati_missione.get("ripiego_modelli", {})
 	p.seme = r.seme
 	p.missione = r.missione
 	p.prepara(dati_missione, r.seme)
