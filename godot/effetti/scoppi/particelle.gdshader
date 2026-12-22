@@ -20,7 +20,7 @@ uniform vec4 moto[STRATI];     // forma (0 sfera, 1 asse, 2 scintilla), attrito 
 uniform vec4 misura[STRATI];   // esponente della crescita, comparsa e inizio della dissolvenza (frazioni di vita), contatto morbido (m)
 uniform vec4 foglio[STRATI];   // quale (0 = a, 1 = b, 2 = minuti), esponente del tempo, esposizione (s) delle scintille, ripete (0/1)
 uniform vec4 lume[STRATI];     // forza del fuoco, quanto in fretta si spegne, quanto prende la luce del giorno, bagliore dal basso
-uniform vec4 altro[STRATI];    // da quale punto del filmato si parte (0..1), quanto in fretta si spegne il bagliore dal basso
+uniform vec4 altro[STRATI];    // da quale punto del filmato si parte (0..1), quanto in fretta si spegne il bagliore dal basso, di quanto (m) chi rinasce cambia posto, mai più vicino di (m; se negativo: quanta foschia si toglie)
 uniform sampler2DArray foglio_a : repeat_disable, filter_linear_mipmap;
 uniform sampler2DArray foglio_b : repeat_disable, filter_linear_mipmap;
 uniform sampler2D moto_a : repeat_disable, filter_linear;       // spostamento da un fotogramma al successivo
@@ -59,6 +59,12 @@ void vertex() {
 		t -= giro_n * vita;
 		seme = fract(seme + giro_n * 0.6180340);
 		p0 += deriva * (nata - d3.x);
+		if (altro[s].z > 0.0) {
+			// uno sbarramento non scoppia due volte nello stesso punto: ogni rinascita ha il suo posto e la sua direzione
+			float g = TAU * a_caso(seme + 0.37);
+			p0 += vec3(cos(g), 0.0, sin(g)) * altro[s].z * sqrt(a_caso(seme + 0.11)) + vec3(0.0, (a_caso(seme + 0.73) - 0.5) * altro[s].z, 0.0);
+			v0.xz = mat2(vec2(cos(g), sin(g)), vec2(-sin(g), cos(g))) * v0.xz;
+		}
 	} else {
 		viva = viva && t < vita;
 	}
@@ -78,7 +84,12 @@ void vertex() {
 	float d = max(length(n), 1e-3);
 	n /= d;
 	float px = 2.0 * d / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);     // metri per pixel lì dov'è
+	if (altro[s].w < 0.0) {
+		r = max(r, px * 2.0);      // il piede di una colonna lontana resta una linea continua, non un tratteggio
+	}
 	float a = COLOR.a * smoothstep(0.0, max(misura[s].y, 1e-3), f) * (1.0 - smoothstep(misura[s].z, 1.0, f));
+	// ciò che si vede solo da lontano sfuma prima che ci si arrivi
+	a *= altro[s].w > 0.0 ? smoothstep(altro[s].w, altro[s].w * 2.0, d) : 1.0;
 	vec3 destra, alto, posto;
 	vec2 m = VERTEX.xy;      // -1..1, y in alto
 	if (forma == 2) {
@@ -139,10 +150,17 @@ void vertex() {
 	l_sole = sole_colore * sole_tra_nuvole(centro);
 	// dentro il fumo la luce del cielo rimbalza e perde un po' del suo azzurro
 	l_alto = luce_cielo(vec3(0.0, 1.0, 0.0));
-	l_alto = mix(l_alto, vec3(dot(l_alto, vec3(0.3, 0.5, 0.2))), 0.45);
+	// (e in una colonna di due chilometri lo perde quasi tutto: se no, contro il cielo, il nero della nafta diventa blu)
+	bool grande = altro[s].w < 0.0;
+	float grigio = grande ? 0.85 : 0.45;
+	l_alto = mix(l_alto, vec3(dot(l_alto, vec3(0.3, 0.5, 0.2))), grigio);
 	l_lato = luce_cielo(vec3(0.0, -0.2, 0.0));
-	l_lato = mix(l_lato, vec3(dot(l_lato, vec3(0.3, 0.5, 0.2))), 0.45);
+	l_lato = mix(l_lato, vec3(dot(l_lato, vec3(0.3, 0.5, 0.2))), grigio);
 	aria = aria_verso(centro, occhio);
+	if (grande) {
+		aria.a *= 1.0 + altro[s].w;
+		aria.rgb = mix(aria.rgb, vec3(1.0, 0.97, 0.95) * dot(aria.rgb, vec3(0.3, 0.5, 0.2)), 0.6);
+	}
 }
 
 vec2 nella_cella(float i, vec2 uv) {

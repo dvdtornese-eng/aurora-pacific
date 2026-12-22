@@ -1,0 +1,45 @@
+{
+ "id": "periscopio",
+ "categoria": "nave",
+ "nome": "Periscopio di un sommergibile giapponese classe I",
+ "versione": 1,
+ "misure": [
+  0.36,
+  5.18,
+  0.26
+ ],
+ "scatola": [
+  [
+   -0.174,
+   -3.0,
+   -0.149
+  ],
+  [
+   0.183,
+   2.184,
+   0.113
+  ]
+ ],
+ "scena": "res://mezzi/navi/periscopio/periscopio.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 299,
+  "lontano": 99
+ },
+ "texture_px": 256,
+ "uso": "Ciò che si vede di un sommergibile immerso: missione op1-s2.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 300,
+ "pescaggio": 3.0,
+ "punti": {},
+ "da_rifare": [
+  "È il solo tubo, rastremato: la testa con la lente non ha dettaglio."
+ ],
+ "fonti": {
+  "misure": "in scala con il sommergibile lungo 108,7 m [DA VERIFICARE]"
+ }
+}

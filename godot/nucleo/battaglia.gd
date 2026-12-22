@@ -8,6 +8,7 @@ const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo 
 const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "difficile": 1.5}   ## m/s di correzione alla bomba lasciata nel posto quasi giusto
 const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}   ## quanto fanno male i suoi colpi
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
+const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
 const COLPI_BOTTO: float = 1.0
 const ESPERIENZA: Dictionary[String, int] = {
@@ -23,6 +24,7 @@ var batterie: Array[Batteria] = []
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
 var ordigni: Array[Ordigno] = []
 var storia: MotoreMissione = MotoreMissione.new()
+var conto: Resoconto = Resoconto.new()
 var caso: Caso = Caso.new()
 var sit: Situazione = Situazione.new()
 var armi: Armi = null
@@ -57,6 +59,11 @@ func _notification(cosa: int) -> void:
 			a.pilota = null
 			a.modello = null
 			a.danni = null
+
+
+## ciò che leggono il debriefing e la carriera a volo finito (chiavi in Resoconto.dati)
+func resoconto() -> Dictionary:
+	return conto.dati(self)
 
 
 func istantanea() -> Partita:
@@ -218,6 +225,7 @@ func _carica(a: Aereo, carico: StringName) -> void:
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
 	a.carico_rimasto = _carichi[a.id].size()
+	a.appeso = StringName(_carichi[a.id][0])
 
 
 func _a_terra(m: Mezzo, d: Dictionary) -> void:
@@ -323,6 +331,7 @@ func passo(c: ComandiVolo) -> void:
 	storia.passo(self)
 	for i: int in range(gia, eventi.size()):          # anche ciò che la storia fa succedere (bombe di «colpisci») conta per le sue condizioni
 		storia.ascolta(eventi[i], self)
+		conto.ascolta(eventi[i], self)
 	_togli_relitti()
 
 
@@ -457,7 +466,7 @@ func _togli_relitti() -> void:
 func sgancia(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, punto: Vector3, errore: float, corregge: float) -> void:
 	if a.carico_rimasto <= 0:
 		return
-	var r: float = errore * sqrt(caso.numero())
+	var r: float = errore * sqrt(caso.numero()) * (BOMBE_NEMICHE[difficolta] if a.squadra != giocatore.squadra else 1.0)
 	var ang: float = caso.tra(-Numeri.PIG, Numeri.PIG)
 	# l'errore si aggiunge dopo la correzione: dentro, chi doveva sbagliare di 900 metri finiva comunque sulla nave
 	var sbaglia: Vector3 = Vector3(Numeri.sen(ang), 0.0, Numeri.coseno(ang)) * r / maxf(Ordigno.tempo_di_caduta(a.pos.y - punto.y, a.vel.y), 0.1)
@@ -480,6 +489,7 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	_prossimo_id += 1
 	o.tipo = StringName(_carichi[a.id].pop_front())
 	a.carico_rimasto = _carichi[a.id].size()
+	a.appeso = StringName(_carichi[a.id][0]) if a.carico_rimasto > 0 else &""
 	o.squadra = a.squadra
 	o.padrone = a.id
 	o.gruppo = gruppo
@@ -712,6 +722,7 @@ func _traduci() -> void:
 		e.forza = 12.7
 	for e: Evento in eventi:
 		storia.ascolta(e, self)
+		conto.ascolta(e, self)
 
 
 func _pezzo(parte: int, lato: int) -> StringName:

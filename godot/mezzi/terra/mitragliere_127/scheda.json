@@ -1,0 +1,47 @@
+{
+ "id": "mitragliere_127",
+ "categoria": "terra",
+ "nome": "Mitragliera Browning M2 da 12,7 mm in piazzola",
+ "versione": 1,
+ "misure": [
+  3.16,
+  1.52,
+  3.12
+ ],
+ "scatola": [
+  [
+   -1.585,
+   -0.006,
+   -1.558
+  ],
+  [
+   1.577,
+   1.513,
+   1.558
+  ]
+ ],
+ "scena": "res://mezzi/terra/mitragliere_127/mitragliere_127.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 7998,
+  "lontano": 558,
+  "rovina": 8499
+ },
+ "texture_px": 1024,
+ "uso": "Difesa vicina delle basi americane: Midway e le altre isole.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 350,
+ "punti": {},
+ "da_rifare": [
+  "Arma fissa: non gira. A Midway le M2 contraeree erano spesso raffreddate ad acqua, con il manicotto grosso [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "M2 a canna pesante lunga 1,65 m; piazzola di circa 3 m [DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]"
+ }
+}

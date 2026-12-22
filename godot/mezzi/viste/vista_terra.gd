@@ -11,10 +11,16 @@ var _modello: Node3D
 
 
 func categoria() -> StringName:
+	var cat: StringName = cartella(mezzo.tipo)
+	return cat if cat != &"" else &"edificio"
+
+
+## in quale cartella sta il modello; «» se manca, e non c'è nemmeno chi ne faccia le veci
+static func cartella(tipo: StringName) -> StringName:
 	for cat: StringName in [&"edificio", &"terra"]:
-		if FileAccess.file_exists(SchedaMezzo.CARTELLE[cat] + mezzo.tipo + "/scheda.json"):
+		if SchedaMezzo.di(tipo, cat) != null:
 			return cat
-	return &"edificio"
+	return &""
 
 
 func _montato() -> void:

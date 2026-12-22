@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Cuoce le onde dell'oceano: spettro di Fourier ciclico nel tempo, seme fisso.
 
-Uscita: ../dati/onde.bin (gzip) e ../dati/onde.json. Rifare: /opt/venv-mondo/bin/python cuoci_onde.py
+Uscita: ../dati/onde.bin (gzip: spostamenti, dettagli) e ../dati/onde.json, più ../dati/pend0|1|2.png: le pendenze di
+ogni cascata in un atlante 8×8 (32 fotogrammi calmi, poi 32 agitati) che Godot importa come pila compressa (BC7 sul
+computer, ASTC sul telefono: un quarto della memoria). Rifare: /opt/venv-mondo/bin/python cuoci_onde.py
 Tecnica: J. Tessendorf, «Simulating Ocean Water» (2001); spettro JONSWAP (Hasselmann 1973) con
 dispersione cos^2s; pulsazioni arrotondate a multipli di 2π/periodo così il ciclo si chiude senza salti.
 """
@@ -10,6 +12,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 from scipy.spatial import cKDTree
 
 SEME = 1942
@@ -213,10 +216,44 @@ def cuoci_dettagli(n=512):
     return np.round(np.stack([merletto, caus, b, a], -1) * 255).astype(np.uint8)
 
 
+IMPORTA_PILA = """[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+
+[params]
+
+compress/mode=2
+compress/high_quality=true
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=8
+slices/vertical=8
+"""
+
+
+def salva_pila(via, strati):
+    """64 strati in un atlante 8×8, riga per riga: l'ordine che Godot usa per tagliarlo."""
+    n = strati.shape[1]
+    righe = [np.concatenate(list(strati[r * 8:r * 8 + 8]), axis=1) for r in range(8)]
+    Image.fromarray(np.concatenate(righe, axis=0), "RGBA").save(via, optimize=True)
+    f = via.with_name(via.name + ".import")
+    if not f.exists():
+        f.write_text(IMPORTA_PILA)
+    print(via.name, n, "px per strato,", via.stat().st_size, "byte")
+
+
 def main():
     dati, meta = cuoci_onde()
     dati["dettagli"] = cuoci_dettagli()[None]
     via = Path(__file__).resolve().parent.parent / "dati"
+    for i in range(3):
+        calmo, agitato = dati.pop(f"pend{i}_calmo"), dati.pop(f"pend{i}_agitato")
+        salva_pila(via / f"pend{i}.png", np.concatenate([calmo, agitato]))
+        if i == 2:
+            # il telefono tiene delle increspature un fotogramma solo, piccolo: resta non compresso nel file
+            dati["pend2_fermo"] = calmo[:1]
     voci, pezzi, pos = {}, [], 0
     for nome, a in dati.items():
         b = a.tobytes()

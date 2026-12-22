@@ -7,8 +7,20 @@
    "licenza": "propria"
   },
   {
+   "file": "texture/oahu_*",
+   "origine": "Disegnate da noi con cuoci/oahu_texture.py (rumori e forme, seme fisso; nessuna immagine presa altrove)",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/oahu/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_oahu.py (anche dati/mappe/oahu.*). Quote dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati USGS NED e SRTM di pubblico dominio e, al largo, ETOPO1 della NOAA; costa, porto, piste e strade del 1941 ridisegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS, SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
    "file": "dati/**",
-   "origine": "Calcolate da noi con cuoci/cuoci_midway.py. I contorni delle isole (cuoci/midway_contorni.json) vengono dal mosaico Terrain Tiles, che lì usa i dati SRTM dell'USGS (pubblico dominio), ritagliati come nel 1942 [DA VERIFICARE]",
+   "origine": "Calcolate da noi con cuoci/cuoci_midway.py. I contorni delle isole (cuoci/midway_contorni.json) vengono dal mosaico Terrain Tiles, che lì usa i dati SRTM dell'USGS (pubblico dominio), ritagliati come nel 1942 [DA VERIFICARE]. Wake e Roi-Namur: cuoci/cuoci_wake.py e cuoci_roi.py, contorni (cuoci/wake_contorni.json, roi_contorni.json) dalle stesse tessere, canali e isole del 1941-42 ridisegnati a mano",
    "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM",
    "licenza": "propria"
   },

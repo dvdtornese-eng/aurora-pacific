@@ -1,0 +1,55 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_oahu.py: non modificare a mano.",
+ "aree": {
+  "wheeler": {
+   "x0": -4096.0,
+   "z0": -4096.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 8.0
+  },
+  "ewa": {
+   "x0": -8192.0,
+   "z0": 14336.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 8.0
+  },
+  "porto": {
+   "x0": 2048.0,
+   "z0": 8192.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 10.0
+  },
+  "haleiwa": {
+   "x0": -8192.0,
+   "z0": -14336.0,
+   "lati": [
+    512,
+    512
+   ],
+   "passo": 8.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   768,
+   768
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 128.0,
+  "massimo": 0.6
+ }
+}
