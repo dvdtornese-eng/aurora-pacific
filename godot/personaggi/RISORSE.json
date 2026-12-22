@@ -66,6 +66,26 @@
    "licenza": "meshy"
   },
   {
+   "file": "paracadute/usa*.glb",
+   "origine": "Pilota americano in piedi con le ossa di Meshy (pilota-usa-rig.glb), fatto con Meshy sull'account di Davide il 13/12/2026",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/personaggi/paracadutista.py): messo appeso, mani chiuse sulle bretelle, 4.500 triangoli e 11 ossa; versione da lontano di 292 triangoli col colore cotto."
+  },
+  {
+   "file": "paracadute/giap*.glb",
+   "origine": "Pilota giapponese in piedi con le ossa di Meshy (pilota-giap-rig.glb), fatto con Meshy sull'account di Davide il 13/12/2026",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Come l'americano appeso al paracadute."
+  },
+  {
+   "file": "paracadute/*.webp",
+   "origine": "Le texture dei file .glb accanto, estratte da Godot all'importazione",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  },
+  {
    "file": "voci/**.ogg",
    "origine": "Voci sintetiche fatte con Kokoro-82M v1.0 (https://github.com/hexgrad/kokoro) dai testi di voci/battute.json; quale voce dice ogni battuta è scritto lì (am_michael, am_onyx, am_fenrir, am_eric, am_puck, am_adam, am_echo, am_liam in inglese, im_nicola in italiano)",
    "autore": "hexgrad (motore e voci)",

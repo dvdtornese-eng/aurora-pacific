@@ -17,7 +17,7 @@ const SALITA_IA: float = 1.25          ## come l'emergenza del giocatore (VoloAr
 ## bancata massima rad, pedaliera rad/s. [DA VERIFICARE]
 const SCHEDE: Dictionary = {
 	&"a6m": [0.62, 1.45, 1.6, 90.0, 112.0, 45.0, 140.0, 3.0, 0.70, 105.0, 3.141592653589793, 0.3],
-	&"a5m": [0.68, 1.45, 1.8, 82.0, 100.0, 38.0, 125.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
+	&"a5m": [0.68, 1.45, 1.8, 82.0, 106.0, 38.0, 135.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
 	&"f4u": [0.47, 1.40, 2.1, 105.0, 138.0, 50.0, 175.0, 3.2, 0.85, 160.0, 3.141592653589793, 0.3],
 	&"f6f": [0.52, 1.40, 1.8, 100.0, 128.0, 48.0, 168.0, 3.1, 0.85, 155.0, 3.141592653589793, 0.3],
 	&"f4f": [0.50, 1.40, 1.5, 86.0, 108.0, 46.0, 162.0, 2.6, 0.85, 145.0, 3.141592653589793, 0.3],
@@ -245,6 +245,9 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	if it.virata_max >= ist:
 		rollio *= 1.35    # manovra d'emergenza: si sbatte la barra
 	var banca_max: float = BANCA_LIVELLATA if it.ali_livellate else float(_s[10])
+	if banca_max < 1.5 and not it.ali_livellate:
+		# chi non si inclina oltre un tanto (bombardieri) gira quanto quella bancata permette: tirando di più salirebbe a spirale
+		virata = minf(virata, G * Numeri.sen(banca_max) / Numeri.coseno(banca_max) / maxf(v, 30.0))
 	if fy < 0.0 and m.pilota > 0.0 and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
 		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé
 		var piano: float = maxf(sqrt(fx * fx + fz * fz), 1e-3)

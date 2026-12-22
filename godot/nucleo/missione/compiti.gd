@@ -215,6 +215,9 @@ static func _guida(b: Battaglia, g: GruppoMissione) -> void:
 
 static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	var nome: StringName = StringName(g.compito["capo"])
+	if b.per_nave.has(nome):
+		_addosso(b, g, b.per_nave[nome])
+		return
 	var rif: Aereo = b.primo_di(nome)
 	if rif == null and b.giocatore.vivo and b.giocatore.squadra == g.squadra:
 		nome = &"giocatore"
@@ -245,6 +248,23 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	var in_lotta: bool = rif.giocatore or (rif.pilota != null and (rif.pilota as PilotaIA).libero)
 	_tieni(b, g, sq.capo, rif, s * (1.6 if in_lotta else 1.0), dt)
 	_spara_se_capita(b, sq.capo)
+
+
+## chi «segue» una nave le va addosso, all'altezza dello scarto: il bombardiere colpito che punta il ponte. Lo schianto lo decide la missione
+static func _addosso(b: Battaglia, g: GruppoMissione, n: Nave) -> void:
+	var s: Vector3 = Campagna.punto(g.compito["scarto"]) if g.compito.has("scarto") else Vector3(0.0, 0.0, 30.0)     # avanti, a destra, in su
+	var f: Vector3 = _verso(n.vel, Vector3.FORWARD)
+	var posto: Vector3 = f * s.x + f.cross(Vector3.UP) * s.y + Vector3(0.0, s.z, 0.0)
+	for i: int in g.sq.membri.size():
+		var a: Aereo = g.sq.membri[i]
+		g.libera(i, 2)
+		var arrivo: float = piano(n.pos, a.pos) / maxf(a.tas, 40.0)
+		var meta: Vector3 = n.pos + n.vel * arrivo + posto
+		_vai(a, meta, VoloLontano.vel_limite(a.tipo), false, 1.0)
+		# dritto sul ponte, anche ripido
+		a.intento.dir.y = clampf((meta.y - a.pos.y) / maxf(piano(meta, a.pos), 1.0), -0.6, 0.15)
+		a.intento.dir = a.intento.dir.normalized()
+		a.intento.nota = &"addosso alla nave"
 
 
 ## il posto accanto a chi si segue: lo stesso della partenza se si era già vicini, se no uno dei soliti, senza due sullo stesso

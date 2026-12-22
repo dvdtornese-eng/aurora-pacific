@@ -5,9 +5,9 @@ extends RefCounted
 ## Regole: passo fisso, stesso seme e stessi comandi = stessa partita su ogni dispositivo (replay e classifiche).
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
-const VERSIONE_REGOLE: int = 3
+const VERSIONE_REGOLE: int = 4
 ## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
-const FORMATI: Array[int] = [1, 2, 3]
+const FORMATI: Array[int] = [1, 2, 3, 4]
 const DT: float = 1.0 / 60.0
 
 var seme: int = 1
@@ -35,6 +35,11 @@ func istantanea() -> Partita:
 
 ## fa avanzare tutto di DT. `c` sono i comandi del giocatore in questo passo: non va conservato, va letto e basta
 @abstract func passo(c: ComandiVolo) -> void
+
+
+## quanti gruppi amici sentono un ordine del giocatore adesso: 0 = il tasto degli ordini non serve
+func gregari_in_ascolto() -> int:
+	return 0
 
 
 func secondi() -> float:

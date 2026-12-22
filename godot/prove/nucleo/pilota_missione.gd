@@ -59,17 +59,22 @@ const COPIONI: Dictionary[StringName, Array] = {
 const LARGO: float = 850.0          ## di quanto si sta di lato a un bombardiere prima di entrare
 const SOPRA: float = 450.0
 const DAVANTI: float = 500.0
+const SBAGLIO_BOMBA: float = 100.0  ## m: di quanto al massimo sbaglia il punto di mira chi ha bravura 0 [stima: nessuna persona misurata]
 
 var _copione: Array = []
 var _fase: int = 0                  ## 0 si mette di lato, 1 entra, 2 passa oltre
 var _lato: float = 1.0
 var _spinta: Vector2 = Vector2.ZERO ## quanto tiene premuto per restare sul bersaglio che scappa
 var _da: float = 0.0                ## da quando, s
+var _sbaglio: Vector3 = Vector3.ZERO  ## l'errore di mira di questa picchiata
+var _bombe_viste: int = -1
 var passo_ora: int = -1             ## quale riga del copione sta facendo, per chi racconta
 
 
-static func per(missione: StringName) -> PilotaFinto:
+## `mano`: chi gioca; mani diverse sbagliano in modo diverso
+static func per(missione: StringName, mano: int = 0) -> PilotaFinto:
 	var p: PilotaMissione = PilotaMissione.new()
+	p._caso = Caso.new(4242 + mano)
 	p._copione = COPIONI[missione]
 	return p
 
@@ -134,7 +139,10 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 			c.manetta = 1.0
 			c.emergenza = not _giu
 			una_alla_volta = n == null
-			_in_picchiata(b, io, c, m.pos + Vector3(0.0, n.ponte() if n != null else 4.0, 0.0), m.vel, 14.0 if n != null else 30.0)
+			if io.carico_rimasto != _bombe_viste:            # una picchiata nuova, un errore nuovo
+				_bombe_viste = io.carico_rimasto
+				_sbaglio = Vector3.RIGHT.rotated(Vector3.UP, _caso.tra(0.0, TAU)) * sqrt(_caso.numero()) * SBAGLIO_BOMBA * (1.0 - bravura)
+			_in_picchiata(b, io, c, m.pos + _sbaglio + Vector3(0.0, n.ponte() if n != null else 4.0, 0.0), m.vel, 14.0 if n != null else 30.0)
 		"mitraglia":
 			var m: Mezzo = _bersaglio(b, p["su"])
 			if m == null:

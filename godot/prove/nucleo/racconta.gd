@@ -18,10 +18,13 @@ func _ready() -> void:
 		for g: Dictionary in ([dati["giocatore"]] + (dati["gruppi"] as Array)):
 			if g["tipo"] == x.get_slice(":", 0):
 				g["tipo"] = x.get_slice(":", 1)
+	for k: Dictionary in dati.get("contraerea", []):            # per tarare: --flak=2 raddoppia quella nemica
+		if k["parte"] != (dati["giocatore"] as Dictionary)["parte"]:
+			k["efficacia"] = minf(float(k["efficacia"]) * (o.get("flak", "1") as String).to_float(), 1.0)
 	var b: Battaglia = Battaglia.new()
 	b.prepara(dati, (o.get("seme", "1") as String).to_int())
 	var id: StringName = StringName(o.get("missione", ""))
-	var chi: PilotaFinto = PilotaMissione.per(id) if PilotaMissione.COPIONI.has(id) else PilotaFinto.new()
+	var chi: PilotaFinto = PilotaMissione.per(id, (o.get("seme", "1") as String).to_int()) if PilotaMissione.COPIONI.has(id) else PilotaFinto.new()
 	chi.bravura = (o.get("bravura", "1") as String).to_float()
 	for g: String in (o.get("prima", "") as String).split(",", false):
 		chi.preferiti.append(StringName(g))

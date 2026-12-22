@@ -7,6 +7,7 @@ extends Partita
 const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo che non si passa
 const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}   ## quanto fanno male i suoi colpi
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
+const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
 const COLPI_BOTTO: float = 1.0
 const ESPERIENZA: Dictionary[String, int] = {
@@ -173,6 +174,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.nome = StringName(d["id"])
 	g.squadra = _parte(d["parte"])
 	g.ruolo = StringName(d["ruolo"])
+	g.obbedisce = d.get("obbedisce", true)
 	g.inizio = Campagna.partenza(_dati, g.nome)
 	var rotta: Vector3 = Campagna.verso(Campagna.rotta(_dati, g.nome))
 	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary)["velocita"])
@@ -316,7 +318,10 @@ func passo(c: ComandiVolo) -> void:
 		x.passo(DT, self)
 	_danni()
 	_traduci()
+	var gia_sentiti: int = eventi.size()
 	storia.passo(self)
+	for i: int in range(gia_sentiti, eventi.size()):     # ciò che accade per copione (una bomba, uno schianto) conta come il resto
+		storia.ascolta(eventi[i], self)
 	_togli_relitti()
 
 
@@ -340,6 +345,8 @@ func _comandi(c: ComandiVolo) -> void:
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0:
 		_molla(giocatore, &"giocatore", null, giocatore.vel)
 	_sgancio_prima = c.sgancio
+	if c.ordine > 0:
+		Ordini.dai(self, c.ordine as Ordini.Ordine)
 	for g: Armi.Gruppo in (giocatore.danni as Danni).armamento.gruppi:
 		g.colpi = 100000                 # i colpi del giocatore non finiscono (DECISIONI: niente gestione delle munizioni)
 	giocatore.munizioni = -1.0
@@ -409,7 +416,7 @@ func _togli_relitti() -> void:
 func sgancia(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, punto: Vector3, errore: float, corregge: float) -> void:
 	if a.carico_rimasto <= 0:
 		return
-	var r: float = errore * sqrt(caso.numero())
+	var r: float = errore * sqrt(caso.numero()) * (BOMBE_NEMICHE[difficolta] if a.squadra != giocatore.squadra else 1.0)
 	var ang: float = caso.tra(-Numeri.PIG, Numeri.PIG)
 	var dove: Vector3 = punto + Vector3(Numeri.sen(ang), 0.0, Numeri.coseno(ang)) * r
 	_molla(a, gruppo, bersaglio_scelto, Ordigno.mira(a.pos, a.vel, dove, corregge))
@@ -690,6 +697,10 @@ func aereo_di(id: int) -> Aereo:
 	return _per_id.get(id)
 
 
+func gregari_in_ascolto() -> int:
+	return Ordini.gregari(self).size()
+
+
 ## il gruppo (o il bersaglio) a cui appartiene un id; «» se nessuno
 func gruppo_di(id: int) -> StringName:
 	return _gruppo_di.get(id, &"")
@@ -750,6 +761,8 @@ func luogo(nome: StringName) -> Vector3:
 		return Vector3(n.pos.x, n.ponte() * 0.5, n.pos.z) if n.vivo else Vector3(INF, 0.0, 0.0)
 	if _punti.has(String(nome)):
 		return Campagna.punto(_punti[String(nome)])
+	if nome == &"partenza":
+		return inizio_giocatore
 	push_error("luogo sconosciuto: " + nome)
 	return Vector3(INF, 0.0, 0.0)
 
