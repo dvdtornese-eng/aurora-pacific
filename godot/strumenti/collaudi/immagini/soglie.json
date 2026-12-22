@@ -1,0 +1,20 @@
+{
+  "sanita": {
+    "lumaNera": 14,
+    "quotaNera": 0.985,
+    "scartoTinta": 4,
+    "scartoUniforme": 10,
+    "quotaUniforme": 0.97,
+    "contrastoMinimo": 40
+  },
+  "predefinite": {
+    "tolleranzaPunto": 0.05,
+    "quotaIntera": 0.005,
+    "latoRiquadro": 32,
+    "quotaRiquadro": 0.04,
+    "ssimMinimo": 0.6,
+    "scartoLuma": 4,
+    "scartoCroma": 3
+  },
+  "eccezioni": []
+}

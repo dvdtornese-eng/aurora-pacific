@@ -1,0 +1,38 @@
+{
+  "tappe": [
+    {
+      "nome": "menu",
+      "attesa": 60,
+      "foto": false
+    },
+    {
+      "nome": "volo",
+      "foto": false,
+      "azioni": [
+        {
+          "chiama": ".",
+          "metodo": "set",
+          "argomenti": [
+            "seme",
+            7
+          ]
+        },
+        {
+          "chiama": ".",
+          "metodo": "scegli",
+          "argomenti": [
+            "op3-m1"
+          ]
+        },
+        {
+          "chiama": ".",
+          "metodo": "vai",
+          "argomenti": [
+            "volo"
+          ]
+        }
+      ],
+      "attesa": 60
+    }
+  ]
+}

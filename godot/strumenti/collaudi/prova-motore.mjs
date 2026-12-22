@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// Controprove del motore di collaudo: un piccolo progetto sano deve passare, lo stesso progetto guastato deve diventare rosso
+// PER OGNI guasto. Uso: node godot/strumenti/collaudi/prova-motore.mjs
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { QUI, USCITE, LAVORO, lancia, leggiJson } from './comune.mjs';
+
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-motore-'));
+const nomi = ['controprova-sano', 'controprova-guasto'];
+process.on('exit', () => {
+  fs.rmSync(base, { recursive: true, force: true });
+  for (const n of nomi) for (const v of [path.join(USCITE, n), path.join(LAVORO, n), path.join(LAVORO, `${n}.elenco.json`), path.join(LAVORO, `dati-${n}-iphone-lato`)]) fs.rmSync(v, { recursive: true, force: true });
+});
+let falliti = 0;
+const controllo = (ok, nome, extra = '') => { if (!ok) falliti++; console.log(`${ok ? 'bene ' : 'MALE '} ${nome}${ok || !extra ? '' : ` → ${extra}`}`); };
+
+const scena = (guasto) => `extends Control
+
+var punti: int = 0
+var _voce: AudioStreamPlayer
+
+
+func _ready() -> void:
+	var onda: AudioStreamWAV = AudioStreamWAV.new()
+	var dati: PackedByteArray = []
+	for i: int in 8000:
+		dati.append(${guasto ? '0' : '100 if i % 40 < 20 else 156'})
+	onda.data = dati
+	onda.mix_rate = 8000
+	onda.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	onda.loop_end = 7900   # non proprio alla fine: Godot legge qualche campione oltre e lì si sentiva un tic
+	_voce = AudioStreamPlayer.new()
+	_voce.stream = onda
+	add_child(_voce)
+	_voce.play()
+	_tasto("Fuoco", Rect2(300, 200, 90, 90))
+	_scritta("Quota", "1200 m", Rect2(300, 80, 200, 40))
+${guasto ? `	_tasto("Piccolo", Rect2(420, 200, 20, 20))
+	_tasto("Sopra", Rect2(340, 240, 90, 90))
+	_tasto("Tacca", Rect2(5, 100, 60, 60))
+	_scritta("Lunga", "Equipaggiamento di bordo", Rect2(560, 80, 60, 40))
+	push_error("guasto voluto")
+	var niente: Node = get_node_or_null("NonEsiste")
+	niente.queue_free()
+` : ''}
+
+func _tasto(nome: String, r: Rect2) -> void:
+	var b: Button = Button.new()
+	b.name = nome
+	b.position = r.position
+	b.size = r.size
+	b.button_down.connect(func() -> void: punti += 1)
+	add_child(b)
+
+
+func _scritta(nome: String, testo: String, r: Rect2) -> void:
+	var l: Label = Label.new()
+	l.name = nome
+	l.text = testo
+	l.clip_text = true
+	l.position = r.position
+	l.size = r.size
+	add_child(l)
+`;
+const tappe = (guasto) => [
+  { nome: 'apertura', scena: 'res://scena.tscn', attesa: 20, suono: true },
+  { nome: 'tocco', azioni: [{ su: 'Fuoco', tocco: [0.2, 0.2] }, { su: 'Fuoco', tocco: [0.2, 0.2], premi: false }], attesa: 5, verifica: [{ nodo: '.', campo: 'punti', uguale: guasto ? 7 : 1 }] },
+  ...(guasto ? [{ nome: 'manca', azioni: [{ su: 'Inesistente', tocco: [0.5, 0.5] }, { chiama: 'Boh', metodo: 'x' }], attesa: 2 }] : []),
+];
+
+async function giro(nome, guasto) {
+  const c = path.join(base, nome);
+  fs.mkdirSync(path.join(c, 'collaudo'), { recursive: true });
+  fs.writeFileSync(path.join(c, 'project.godot'), 'config_version=5\n\n[application]\n\nconfig/name="controprova"\nconfig/features=PackedStringArray("4.8", "Mobile")\nrun/main_scene="res://scena.tscn"\n\n[input_devices]\n\npointing/emulate_mouse_from_touch=true\n\n[rendering]\n\nrenderer/rendering_method="mobile"\ntextures/vram_compression/import_etc2_astc=true\n');
+  fs.writeFileSync(path.join(c, 'scena.gd'), scena(guasto));
+  fs.writeFileSync(path.join(c, 'scena.tscn'), '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scena.gd" id="1"]\n\n[node name="Scena" type="Control"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\nscript = ExtResource("1")\n');
+  fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto) }));
+  const r = await lancia([process.execPath, path.join(QUI, 'collauda.mjs'), 'foto', '--progetto', c, '--formati', 'iphone-lato'], { limite: 240000 });
+  const via = path.join(USCITE, nome);
+  const sistema = fs.existsSync(via) ? fs.readdirSync(via)[0] : '';
+  const file = path.join(via, sistema, 'iphone-lato/rapporto.json');
+  return { r, rapporto: fs.existsSync(file) ? leggiJson(file) : null, foto: (n) => fs.existsSync(path.join(via, sistema, 'iphone-lato', `${n}.png`)) };
+}
+
+const [sano, guasto] = await Promise.all([giro(nomi[0], false), giro(nomi[1], true)]);
+controllo(sano.r.stato === 0 && sano.rapporto?.finito, 'progetto sano: verde', sano.r.testo.slice(-1500));
+controllo(sano.foto('apertura') && sano.foto('tocco'), 'progetto sano: le foto ci sono');
+controllo(sano.rapporto?.tappe[0].audio_db > -20, 'progetto sano: il suono si sente', sano.rapporto?.tappe[0].audio_db);
+controllo(guasto.r.stato === 1, 'progetto guasto: esce con 1', `${guasto.r.stato} ${guasto.r.testo.slice(-800)}`);
+const testi = (guasto.rapporto?.errori || []).map((e) => `[${e.tipo}] ${e.testo}`).join('\n');
+for (const [re, cosa] of [
+  [/\[interfaccia\] Piccolo troppo piccolo/, 'tasto troppo piccolo per un dito'],
+  [/\[interfaccia\] Sopra sta sopra Fuoco/, 'due tasti uno sull\'altro'],
+  [/\[interfaccia\] Tacca esce dall'area sicura/, 'tasto sotto la tacca'],
+  [/\[interfaccia\] Lunga: testo tagliato/, 'scritta tagliata'],
+  [/guasto voluto/, 'errore scritto dal gioco'],
+  [/\[script\]/, 'errore di uno script'],
+  [/non si sente niente/, 'suono muto'],
+  [/punti vale 1, atteso/, 'valore del gioco sbagliato'],
+  [/comando a schermo Inesistente non trovato/, 'comando a schermo sparito'],
+  [/nodo Boh non trovato/, 'pezzo di scena sparito'],
+]) controllo(re.test(testi), `${cosa} → rosso`, testi.slice(0, 1200));
+console.log(`\nControprove del motore: ${falliti ? `${falliti} FALLITE` : 'tutte superate'}`);
+process.exitCode = falliti ? 1 : 0;
