@@ -184,6 +184,10 @@ const GUASTI = { 'op1-m1': {
   'gli Zero di fronte non entrano mai': m => { innesco(m, 'altri_due').se.secondi = 900; },
   'silenzio lungo in uscita': m => { innesco(m, 'non_restare').volte = 1; },
   'il compagno risponde dopo la fine': m => { m.obiettivi[0].riesce.di.pop(); m.obiettivi[0].riesce.di[1].sopra_m = 2500; },
+}, 'op4-m4': {
+  'la voce di una pista che non c\'è': m => { innesco(m, 'sentiero_alto').se.nave = 'carney'; },
+  'la torre aspetta una voce che non esiste': m => { innesco(m, 'pista_ancora_libera').se.di[1].innesco = 'sentiero_buonissimo'; },
+  'nessuno torna a terra a prendere le bombe': m => { innesco(m, 'a_terra').se.di[1].dove = 'largo'; },
 } };
 
 function guai(id, rompi) {

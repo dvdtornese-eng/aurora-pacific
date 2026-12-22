@@ -8,13 +8,13 @@
 
 | Modello | Missioni che ferma | Missioni dove oggi c'è una riserva | Si pilota in (su 80) | Originale | Nota |
 |---|---|---|---|---|---|
-| Nave da trasporto | `op4-g2`, `op4-s1`, `op7-m4` | `op1-m2`, `op2-m2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
+| Nave da trasporto | `op4-g2`, `op4-m4`, `op4-s1`, `op7-m4` | `op1-m2`, `op2-m2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
-| SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-g1`, `op2-g2`, `op2-m2`, `op2-m3`, `op2-m4`, `op2-s1`, `op3-g2`, `op3-m3`, `op3-s1`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-s1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
-| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
-| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-s1`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
+| SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-g1`, `op2-g2`, `op2-m2`, `op2-m3`, `op2-m4`, `op2-s1`, `op3-g2`, `op3-m3`, `op3-s1`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-m4`, `op4-s1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
+| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-m4`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s1`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
-| TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op7-m1`, `op7-m3`, `op9-g2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
+| TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op7-m1`, `op7-m3`, `op9-g2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | TBD Devastator |  | `op2-g1`, `op2-m2`, `op2-m3`, `op2-s1`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
 | D3A Val |  | `op1-m1`, `op1-s1`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
@@ -68,6 +68,7 @@
 | `op3-s2` | nessuno | mare |
 | `op4-g2` | trasporto | mare |
 | `op4-m1` | nessuno | mare |
+| `op4-m4` | trasporto | guadalcanal |
 | `op4-s1` | trasporto | guadalcanal |
 | `op4-s2` | nessuno | mare |
 | `op7-m1` | nessuno | mare |
