@@ -126,24 +126,7 @@
    {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 6.172], "meta": [1.25, 0.06, 0.248]},
    {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.15, 5.53], "meta": [0.07, 0.85, 0.45]},
    {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.15, 6.28], "meta": [0.06, 0.85, 0.3]},
-   {
-    "parte": "munizioni",
-    "lato": -1,
-    "forma": "scatola",
-    "c": [-1.2, -0.542, 0.146],
-    "meta": [0.35, 0.09, 0.345],
-    "x": [0.995, -0.105, 0.0],
-    "y": [0.105, 0.995, 0.0]
-   },
-   {
-    "parte": "munizioni",
-    "lato": 1,
-    "forma": "scatola",
-    "c": [1.2, -0.542, 0.146],
-    "meta": [0.35, 0.09, 0.345],
-    "x": [0.995, 0.105, 0.0],
-    "y": [-0.105, 0.995, 0.0]
-   }
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.45, -0.6], "meta": [0.25, 0.15, 0.25]}
   ],
   "origine": {"muso_z": -3.12, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
