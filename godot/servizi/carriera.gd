@@ -13,7 +13,7 @@ const ROSTER_MAX: int = 24
 const N_ISOLE: int = 10
 const PEN_MAX: int = 60
 const GIAPPONESI: Array[String] = ["a6m", "jfight", "g3m", "a6m46"]
-const MODI_SFIDA: Array[String] = ["notte", "tempesta", "cannoni"]
+const MODI_SFIDA: Array[String] = ["notte", "tempesta", "cannoni", "assi"]     # «cannoni» solo dal gioco di prima, «assi» solo da questo
 const CONTATORI: Array[String] = ["punti", "voli", "vittorie", "migliore", "secondi", "bombardieri", "terra", "navi", "portaerei", "appontaggi", "atterraggi", "abbattuto", "schianti"]
 
 # solo per le prove: blocca la data di oggi()

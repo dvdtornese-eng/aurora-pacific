@@ -366,5 +366,8 @@
   "posto, verso e misure delle piste di Tacloban, Dulag, San Pablo, Buri e Bayug nell'autunno 1944",
   "la penisola di Cataisan di oggi è un poco più larga (aeroporto moderno)",
   "risaie, palmeti, villaggi e strade disegnati a mano"
+ ],
+ "case": [
+  "res://mezzi/citta/pacifico/pacifico.glb"
  ]
 }

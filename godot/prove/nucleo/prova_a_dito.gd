@@ -213,6 +213,35 @@ func prova_chi_si_scorta_regge() -> void:
 					verifica((g.membri[0].danni as Danni).sconto == 1.0, "%s: i nemici restano come sono" % x[0])
 
 
+## una perdita scritta nella missione è una sola: chi vola accanto resta protetto (prima ne cadevano altri due, e la scorta era persa)
+func prova_una_perdita_scritta_e_una_sola() -> void:
+	var b: Battaglia = _apri(Campagna.missione(&"op3-g1").duplicate(true))
+	b.proteggi(&"kate", 100.0, 0.3)
+	b.abbatti(&"kate", 1, false)
+	_passa(b, 1.0, _dito())
+	var kate: Array[Aereo] = (b.gruppi[&"kate"] as GruppoMissione).membri
+	uguale((kate[kate.size() - 1].danni as Danni).minimo, 0.0, "chi deve cadere non è protetto")
+	verifica(not kate[kate.size() - 1].vivo, "e cade")
+	for i: int in kate.size() - 1:
+		uguale((kate[i].danni as Danni).minimo, 0.3, "il compagno %d resta protetto" % i)
+
+
+## chi resta indietro in un duello ritrova i compagni che deve proteggere: rallentano loro finché non li riprende, non oltre
+func prova_chi_si_scorta_aspetta() -> void:
+	for x: Array in [[&"op8-g1", &"jill"], [&"op7-g2", &"parte_2"]]:
+		var b: Battaglia = _apri(Campagna.missione(x[0]).duplicate(true))
+		var g: GruppoMissione = b.gruppi[x[1]]
+		var c: Aereo = g.membri[0]
+		verifica(b.si_scortano.has(x[1]), "%s: %s va riportato a casa" % x)
+		var avanti: Vector3 = c.vel.normalized()
+		for y: Array in [[-5000.0, 0.7, "5 km avanti a me: rallenta"], [5000.0, 1.0, "5 km dietro di me: tira dritto"], [-12000.0, 1.0, "12 km avanti: la missione non si ferma"]]:
+			b.giocatore.pos = c.pos + avanti * (y[0] as float)
+			vicino(Compiti._passo_col_giocatore(b, g, c), g.velocita * (y[1] as float), 0.1, "%s, %s" % [x[1], y[2]])
+		b.giocatore.pos = c.pos - avanti * 5000.0
+		b.si_scortano.clear()
+		vicino(Compiti._passo_col_giocatore(b, g, c), g.velocita, 0.1, "%s: chi non è da proteggere non aspetta nessuno" % x[0])
+
+
 ## un posto solo per spegnerla, e chi la legge la legge davvero
 func prova_l_interruttore() -> void:
 	var m: Dictionary = {}
@@ -391,6 +420,31 @@ func prova_tiene_il_muso_fuori_dall_acqua() -> void:
 
 
 ## il secondo pilota c'è solo se lo si chiede: chi gioca con la tastiera fa da sé
+## op7-g2, 22/12: finita una virata con le ali oltre la verticale, l'orizzonte restava in verticale per tre minuti
+func prova_l_orizzonte_non_resta_in_verticale() -> void:
+	for gradi: float in [95.0, 110.0, -110.0, 150.0]:
+		var b: Battaglia = _apri({"quanti": 0})
+		var io: Aereo = b.giocatore
+		io.pos.y = 1500.0
+		io.assetto = Quaternion(Vector3.FORWARD, deg_to_rad(gradi))
+		(io.modello as VoloArcade).inizia(io)
+		_passa(b, 4.0, _dito(0.2, 0.18))
+		verifica(absf(rad_to_deg(io.bancata)) < 40.0, "ali a %.0f°, poca leva: dopo 4 s sono a %.0f°" % [gradi, rad_to_deg(io.bancata)])
+	# chi tira a fondo fa la sua gran volta, identica
+	var dove: Array[Vector3] = []
+	for automatico: bool in [true, false]:
+		var b: Battaglia = _apri({"quanti": 0})
+		b.giocatore.pos.y = 1500.0
+		(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
+		for i: int in 360:
+			var m: VoloArcade = b.giocatore.modello
+			m.raddrizza = automatico
+			m.passo_grezzo(0, 100, 0)
+		var fine: VoloArcade = b.giocatore.modello
+		dove.append(Vector3(fine.px, fine.py, fine.pz))
+	verifica(dove[0].is_equal_approx(dove[1]), "la gran volta a leva piena non cambia")
+
+
 func prova_senza_automatico_non_tocca_niente() -> void:
 	var b: Battaglia = _in_arrivo("f4f", 1900.0, 0.0, 140.0)
 	_passa(b, 5.0, ComandiVolo.new())

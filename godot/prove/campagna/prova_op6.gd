@@ -11,10 +11,29 @@ func prova_il_cielo_di_rabaul() -> void:
 	verifica(b.vivi(&"vecchio") == 1 and b.vivi(&"tre") == 1, "i due compagni ci sono ancora per l'ultima battuta")
 
 
+## non serve essere addosso a ogni ondata (col pollice finto si perdeva una volta su due il 22/12): chi si è fatto sentire trova le altre meno
+## precise. Ma chi gira sopra la città e guarda perde l'incrociatore
+func prova_a_rabaul_chi_guarda_e_basta_perde() -> void:
+	var vinte: int = 0
+	for seme: int in [2, 3]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op6-g2").duplicate(true), seme)
+		var chi: PilotaMissione = PilotaMissione.per(&"op6-g2", seme) as PilotaMissione
+		chi._copione = [{"fai": "vai", "dove": "citta", "quota": 1200}]
+		while not b.finita and b.secondi() < 400.0:
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+		vinte += int(b.esito == &"vittoria")
+		verifica(not b.storia.scattati.has(&"nervosi_c"), "nessuno ha disturbato le ondate: cadono precise")
+	uguale(vinte, 0, "chi guarda e basta non salva il porto")
+
+
 ## a pelo d'acqua dietro al capo, poi gli Zero lontani dalla sezione d'attacco; chi vola dritto perde il capo e non torna a casa con nessuno
 func prova_diciotto_aprile() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op6-m2")
-	verifica(not b.storia.scattati.has(&"troppo_alto") and not b.storia.scattati.has(&"perso_il_capo"), "si segue il capo sotto i trenta metri")
+	verifica(not b.storia.scattati.has(&"troppo_alto") and not b.storia.scattati.has(&"perso_il_capo"), "si segue il capo sotto i sessanta metri")
+	verifica(b.storia.scattati.get("avvistati", 999.0) < 65.0, "gli Zero si vedono entro un minuto")
 	verifica(b.storia.scattati.has(&"liberi"), "colpiti, gli Zero mollano la sezione d'attacco")
 	verifica(b.vivi(&"betty_a") == 0 and b.vivi(&"betty_b") == 0, "i due bombardieri cadono")
 	verifica(b.vivi(&"attacco") + b.vivi(&"quattro") >= 3, "tornano almeno tre dei quattro")

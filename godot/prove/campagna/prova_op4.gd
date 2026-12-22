@@ -23,6 +23,8 @@ func prova_tassafaronga() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op4-s1", 0.5, 3)
 	verifica(b.storia.scattati.has(&"nessuno_difende"), "le mitragliere sotto le palme si fanno sentire")
 	verifica(b.storia.scattati.has(&"due_bruciano"), "due mucchi di casse bruciano")
+	for x: Dictionary in b.storia.dati["bersagli"]:
+		verifica(int(x.get("raffiche_per_cadere", 1)) == 1, "a «%s» basta una raffica: col pollice sull'iPhone la seconda non arriva" % x["id"])
 	verifica(b.per_nave[&"sasako"].bombe > 0, "il primo trasporto è colpito dagli altri")
 
 
@@ -63,7 +65,7 @@ func prova_cactus_ora_di_pranzo() -> void:
 
 ## niente radio: due Wildcat fanno da esca, le bombe cadono corte, un bombardiere resta con un motore e il Tre si addormenta. Si vince restando
 func prova_la_rotta_lunga() -> void:
-	var b: Battaglia = _si_vince_e_si_perde(&"op4-g1", 0.5, 3)     # col seme 1 lo zoppo lo passa di poco: vince lo stesso, ma non gli sta accanto
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-g1", 0.5, 5)     # coi semi 3 e 4 insegue gli ultimi due fin sul mare: vince lo stesso, ma non fa in tempo a stargli accanto
 	verifica(b.storia.scattati.has(&"in_mezzo") and not b.storia.scattati.has(&"passati"), "non è corso dietro all'esca")
 	verifica(b.navi.all(func(n: Nave) -> bool: return n.bombe == 0), "nessuna nave è colpita, come quel giorno")
 	verifica(b.vivi(&"zoppo") == 1 and b.storia.scattati.has(&"al_passo"), "quello con un motore solo torna, e lui gli vola piano accanto")

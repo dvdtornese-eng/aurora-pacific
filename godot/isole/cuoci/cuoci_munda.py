@@ -13,6 +13,7 @@ class Munda(Alta):
     ID, NOME = "munda", "Munda e Rendova, Nuova Georgia, luglio 1943"
     LAT, LON = -8.33, 157.30
     X0, Z0 = -46080.0, -51200.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 1900.0
     SEME = 4420
     SENZA_RIPETERE = True

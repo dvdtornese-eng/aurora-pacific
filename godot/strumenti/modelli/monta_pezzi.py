@@ -37,6 +37,9 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
               Con "tutte": true si taglia lungo la scatola e si butta tutto quello che c'è dentro: l'ala che passava in mezzo alla vasca del pilota.
               "pianta": [[x, z], …] convesso, al posto dei fianchi della scatola: il vano tondo della ruota. Con "asse": "x" il contorno è [y, z], visto
               di lato, con "z" è [x, y], visto di fronte. "vetro": true = la pelle tagliata diventa vetro: i finestrini che l'originale ha solo dipinti
+  ritocchi    [{"gruppo", "scatola", "rientra": m}]: la pelle nella scatola scende di tanto sotto quella che la copre. Due lamiere a un millimetro (il labbro
+              del cofano sulla cappottatura) nel gioco si bucano a vicenda: trattini neri. La catena le elenca da sola, riga «LAMIERE A CONTATTO»
+              [{"gruppo", "scatola", "orlo": giri}]: il bordo aperto a scalini torna una curva
   triangoli   gruppo → quanti ne restano; "lontano"
   nascosti    false = tiene anche la pelle che non si vede da nessuna parte (vedi nascosti.py)
   lontano     gruppi che si vedono anche da lontano
@@ -508,6 +511,47 @@ def estrai(o, scatola, nome):
     B.di(f'{nome}: {len(n.data.polygons)} facce da {o.name}'); return n
 
 
+def ritocca(o, d):
+    """abbassa una pelle sotto quella che la copre («rientra»), o arrotonda un bordo aperto a scalini («orlo»)"""
+    m = o.data; s = np.array(d['scatola'], float); bm = bmesh.new(); bm.from_mesh(m); bm.normal_update()
+
+    def dentro(v):
+        q = (abs(v.co.x) if s[0, 0] >= 0 else v.co.x, v.co.z, -v.co.y)
+        return all(a <= x <= b for x, (a, b) in zip(q, s))
+    if 'rientra' in d:
+        presi = [(v, v.normal.copy()) for v in bm.verts if dentro(v)]
+        for v, n in presi:
+            v.co -= n * d['rientra']
+    else:
+        orlo = {v: [e.other_vert(v) for e in v.link_edges if e.is_boundary] for v in bm.verts if v.is_boundary and dentro(v)}
+        presi = [v for v, w in orlo.items() if len(w) == 2]
+        for _ in range(d['orlo']):
+            nuovi = [(v, v.co * .5 + (orlo[v][0].co + orlo[v][1].co) * .25) for v in presi]
+            for v, c in nuovi:
+                v.co = c
+    if not presi:
+        raise SystemExit(f"ritocchi di {d['gruppo']}: nella scatola non c'è niente")
+    bm.to_mesh(m); bm.free(); m.update(); B.di('ritocco', d['gruppo'], len(presi), 'vertici')
+
+
+def a_contatto(gruppi, quanto=.0025):
+    """dove la pelle di un gruppo sta appena sotto quella di un altro: a quella distanza, ridotte e viste da lontano, si bucano a vicenda"""
+    alberi = {}
+    for k, o in gruppi.items():
+        bm = bmesh.new(); bm.from_mesh(o.data); alberi[k] = BVHTree.FromBMesh(bm); bm.free()
+    for k, o in gruppi.items():
+        for altro, albero in alberi.items():
+            if altro == k:
+                continue
+            sotto = []
+            for v in o.data.vertices:
+                p, n, _, dist = albero.find_nearest(v.co, quanto)
+                if p is not None and n.dot(v.normal) > .8 and -quanto < (v.co - p).dot(n) < -1e-5:
+                    sotto.append((v.co.x, v.co.z, -v.co.y))
+            if len(sotto) > 20:
+                q = np.array(sotto); B.di(f'LAMIERE A CONTATTO: {k} sotto {altro}, {len(q)} vertici,', [[round(float(a), 2), round(float(b), 2)] for a, b in zip(q.min(0), q.max(0))])
+
+
 def riduci(alto, quanti):
     b = P.copia(alto, alto.name + '_b'); n = len(b.data.polygons)
     if quanti < n:
@@ -615,6 +659,9 @@ def dipingi(px, basso, dati, r, lavoro, nome):
     nm = next(n for n in m.node_tree.nodes if n.type == 'NORMAL_MAP').inputs['Color'].links[0].from_node.image
     q = np.empty(lato * lato * 4, np.float32); nm.pixels.foreach_get(q); nor = q.reshape(lato, lato, 4)[::-1, :, :3].copy()
     orm = px['orm'].copy(); alto = np.zeros((lato, lato), np.float32)
+    if 'nudo' in dati:                                           # aereo in metallo: la livrea ha riscritto anche ruvidità e metallo
+        k = next(n for n in m.node_tree.nodes if n.type == 'SEPARATE_COLOR').inputs[0].links[0].from_node.image
+        k.pixels.foreach_get(q); orm[..., 1:3] = q.reshape(lato, lato, 4)[::-1, :, 1:3]
     if 'usura' in r:
         p = B.cuoci(basso, 'POSITION', lato, margine=4); p = np.stack([p[..., 0], p[..., 2], -p[..., 1]], -1); n = L._normali(basso, lato)
         usura(col, orm, alto, p, n, r['usura'])
@@ -751,6 +798,10 @@ def main():
                 bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(m); bm.free()
             if 'rovescia' in q:
                 m.flip_normals()
+    for d in r.get('ritocchi', []):
+        for g in pezzi.values():
+            if d['gruppo'] in g:
+                ritocca(g[d['gruppo']], d)
     for d in r.get('dividi', []):
         for lato_, s in (('dx', 1), ('sx', -1)):
             (intero,) = pezzi.pop(f"{d['nodo']}_{lato_}").values()
@@ -780,6 +831,7 @@ def main():
     for n, g in pezzi.items():
         B.di(n, {k: len(ob.data.polygons) for k, ob in g.items()})
     pose = {**perni(pezzi, r), **dai_tagli}
+    a_contatto(pezzi['Corpo'])
     if a.fino == 'pezzi':
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(a.lavoro) / f'{nome}-pezzi.blend')); return
 
