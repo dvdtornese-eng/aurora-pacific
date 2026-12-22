@@ -36,6 +36,7 @@ var _urto: float = -99.0
 var _primo: Dictionary[String, float] = {}
 var _tetto: float = 420.0
 var _dopo: float = 0.0
+var _ultima: Battaglia = null          ## la battaglia di questa partita: a missione finita la scena passa da sola alla ripresa e al rapporto
 var _stato_a: float = 15.0
 var _vuoto_da: float = -1.0               ## da quando non c'è nessun nemico entro VUOTO_M
 var _vuoti: Array[Vector2] = []           ## (inizio, durata) dei tratti vuoti di almeno 15 s
@@ -96,15 +97,20 @@ func _disegna(si: bool) -> void:
 
 
 func _t() -> float:
-	return (Sessione.partita as Battaglia).secondi() if Sessione.partita != null else -1.0
+	var b: Battaglia = _ultima if _ultima != null else Sessione.partita as Battaglia
+	return b.secondi() if b != null else -1.0
 
 
 func _process(delta: float) -> void:
-	if _occupato or Sessione.partita == null:
+	if _occupato:
+		return
+	if _ultima != null and _ultima.finita and (Sessione.partita != _ultima or _principale.scena != &"volo"):
+		_chiudi(_ultima)
 		return
 	var b: Battaglia = Sessione.partita as Battaglia
 	if b == null or _principale.scena != &"volo":
 		return
+	_ultima = b
 	var volo: ScenaVolo = _principale.attuale as ScenaVolo
 	var ui: InterfacciaVolo = volo.pezzi[&"interfaccia"] as InterfacciaVolo
 	_mano.hud = ui.hud
