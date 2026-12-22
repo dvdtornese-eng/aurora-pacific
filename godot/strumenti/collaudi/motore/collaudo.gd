@@ -239,6 +239,11 @@ func _tappa(t: Dictionary, formato: String) -> void:
 	if _lento:
 		print("COLLAUDO   attesa %d ms, disegno %d, foto %d, misura %d" % [orologio[1] - orologio[0], orologio[2] - orologio[1], orologio[3] - orologio[2], orologio[4] - orologio[3]])
 		_disegna(false)
+	if t.has("pesi"):
+		var aiuto: Object = (load(t["pesi"]) as GDScript).new()
+		esito["pesi"] = await aiuto.call(&"pesa", _misura_breve, 2 if _software else 30)
+		for v: Dictionary in esito["pesi"]:
+			print("COLLAUDO PESO %s: %s ms (risparmio %s), %d chiamate" % [v["parte"], v["gpu_ms"], v["risparmio_ms"], v["chiamate"]])
 	esito["audio_db"] = snappedf(picco, 0.1)
 	if t.has("suono") and picco < soglia:
 		var suonano: PackedStringArray = []
@@ -404,9 +409,25 @@ func _misura() -> Dictionary:
 	}
 
 
+## pochi secondi (o fotogrammi, senza una scheda vera): serve a confrontare la stessa scena con una parte in meno
+func _misura_breve() -> Dictionary:
+	var vista: RID = get_viewport().get_viewport_rid()
+	var giri: PackedFloat64Array = []
+	var gpu: PackedFloat64Array = []
+	var inizio: int = Time.get_ticks_usec()
+	var prima: int = inizio
+	while giri.size() < 3 if _software else Time.get_ticks_usec() - inizio < 2_000_000:
+		await get_tree().process_frame
+		var ora: int = Time.get_ticks_usec()
+		giri.append((ora - prima) / 1000.0)
+		prima = ora
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
+	return {"gpu_ms": _quantile(gpu, 0.5), "ms": _quantile(giri, 0.5), "chiamate": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)}
+
+
 ## Una misura al minuto sull'ultima scena del piano. Il giudizio lo dà prestazioni/calore.mjs.
 ## "lunga": "res://prove/….gd" nel piano: un aiutante con  comincia()  che tiene viva la partita, e  in_gioco  (falso mentre carica: quei
-## fotogrammi non contano) e  partite. Senza, una battaglia finisce in pochi minuti e il resto misurerebbe il menu.
+## fotogrammi non contano),  partite  e  stato()  (che cosa succede in questo secondo: finisce in traccia.json). Senza, una battaglia finisce in pochi minuti e il resto misurerebbe il menu.
 func _prova_lunga() -> void:
 	DisplayServer.screen_set_keep_on(true)
 	var vista: RID = get_viewport().get_viewport_rid()
@@ -419,6 +440,9 @@ func _prova_lunga() -> void:
 			return
 		aiuto.call(&"comincia")
 	var serie: Array[Dictionary] = []
+	var traccia: PackedStringArray = []      # un secondo per riga: i rallentamenti di pochi secondi nella media del minuto spariscono
+	var secondo: int = 0
+	var da: int = 0
 	for minuto: int in _lunga + 1:
 		var giri: PackedFloat64Array = []
 		var gpu: PackedFloat64Array = []
@@ -431,6 +455,15 @@ func _prova_lunga() -> void:
 				giri.append((ora - prima) / 1000.0)
 				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
 			prima = ora
+			if ora - inizio >= (secondo + 1) * 1_000_000:
+				secondo = int((ora - inizio) / 1e6)
+				if giri.size() > da:
+					var riga: Dictionary = {"minuto": minuto, "secondo": secondo, "ms": _quantile(giri.slice(da), 0.5), "peggiore": _quantile(giri.slice(da), 1.0), "gpu_ms": _quantile(gpu.slice(da), 0.5),
+						"chiamate": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)}
+					if aiuto != null and aiuto.has_method(&"stato"):
+						riga.merge(aiuto.call(&"stato") as Dictionary)
+					traccia.append(JSON.stringify(riga))
+				da = giri.size()
 		var memoria: Variant = _memoria_processo()
 		if memoria == null and OS.is_debug_build():
 			memoria = snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)
@@ -443,6 +476,9 @@ func _prova_lunga() -> void:
 			"batteria": null, "stato_termico": null,   # Godot 4.8 non li dà: il calore si vede dal calo dei fotogrammi
 		})
 		_scrivi_testo("serie.json", JSON.stringify({"profilo": _rapporto["profilo"], "software": _software, "debug": OS.is_debug_build(), "dispositivo": _dispositivo(), "errori": _ascolto.errori, "serie": serie}, "  "))
+		_scrivi_testo("traccia.json", "[\n%s\n]" % ",\n".join(traccia))
+		secondo = 0
+		da = 0
 		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["partite"]])
 
 
