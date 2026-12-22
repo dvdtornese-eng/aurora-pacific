@@ -29,7 +29,7 @@ func _ready() -> void:
 	onda.data = dati
 	onda.mix_rate = 8000
 	onda.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	onda.loop_end = 8000
+	onda.loop_end = 7900   # non proprio alla fine: Godot legge qualche campione oltre e lì si sentiva un tic
 	_voce = AudioStreamPlayer.new()
 	_voce.stream = onda
 	add_child(_voce)

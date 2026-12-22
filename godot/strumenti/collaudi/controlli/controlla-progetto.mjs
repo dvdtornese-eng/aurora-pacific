@@ -155,7 +155,8 @@ function solidi(f, classi) {
   else difetto('3D costruito in codice', `${f} usa ${[...new Set(classi)].join(', ')} e non è in permessi.json`);
 }
 for (const f of visto) {
-  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f))) continue;
+  // le prove non entrano nel gioco esportato: lì una maglia finta serve a provare il codice
+  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f)) || f.startsWith('prove/')) continue;
   conta('3D costruito in codice');
   const testo = scomposti.get(f)?.codice ?? leggi(f);
   const trovati = est(f) === 'tscn' || est(f) === 'tres'
