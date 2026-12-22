@@ -463,6 +463,7 @@ func _scegli_volo(modalita: StringName) -> void:
 
 
 func _scrivi_casa() -> void:
+	SceltaVolo.anticipa()
 	if hangar.aereo == null:
 		casa.aggiorna("")
 		return

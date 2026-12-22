@@ -420,3 +420,12 @@ func prova_coperto_e_pioggia_non_calcolano_il_cielo_a_ogni_punto() -> void:
 		var punti: String = testo.get_slice("void fragment()", 1)
 		for cara: String in ["aria_verso(", "aria_coperta(", "cielo_colore(", "luce_cielo("]:
 			verifica(not punti.contains(cara), "%s non chiama %s in fragment()" % [via, cara])
+
+
+## di notte nel browser, su iPhone, l'aereo si perdeva nel mare quasi nero: lì l'immagine si espone almeno 1,8 volte di più che altrove
+func prova_la_notte_nel_browser_si_legge() -> void:
+	var computer: float = Cielo.esposizione(0.0, 1.0, 0.0, false)
+	var telefono: float = Cielo.esposizione(0.0, 1.0, 0.0, true)
+	verifica(telefono >= computer * 1.8 and telefono <= computer * 2.3, "di notte più luce, ma resta notte (%.2f contro %.2f)" % [telefono, computer])
+	uguale(Cielo.esposizione(0.0, 0.0, 0.0, true), Cielo.esposizione(0.0, 0.0, 0.0, false), "di giorno non cambia niente")
+	uguale(Cielo.esposizione(1.0, 0.0, 0.0, true), Cielo.esposizione(1.0, 0.0, 0.0, false), "e al tramonto neppure")
