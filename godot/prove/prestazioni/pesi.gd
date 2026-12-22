@@ -11,6 +11,9 @@ func pesa(misura: Callable, assesta: int) -> Array[Dictionary]:
 	_assesta = assesta
 	var giro: SceneTree = Engine.get_main_loop() as SceneTree
 	var volo: ScenaVolo = (giro.current_scene as Principale).attuale as ScenaVolo
+	if volo == null:
+		push_error("pesi: non si sta volando, la partita è finita prima della misura")
+		return []
 	giro.paused = true
 	var intero: Dictionary = await _dopo(giro, misura)
 	var esito: Array[Dictionary] = [{"parte": "tutto acceso", "gpu_ms": intero["gpu_ms"], "ms": intero["ms"], "chiamate": intero["chiamate"], "risparmio_ms": 0.0}]
@@ -18,13 +21,17 @@ func pesa(misura: Callable, assesta: int) -> Array[Dictionary]:
 		var oggetto: Object = v[1]
 		if oggetto == null:
 			continue
-		var campo: StringName = v[2]
-		var prima: Variant = oggetto.get(campo)
-		if prima == v[3]:            # in questo profilo è già così
+		var campi: Dictionary = v[2] if v[2] is Dictionary else {v[2]: v[3]}
+		var prima: Dictionary = {}
+		for campo: StringName in campi:
+			prima[campo] = oggetto.get(campo)
+		if prima == campi:           # in questo profilo è già così
 			continue
-		oggetto.set(campo, v[3])
+		for campo: StringName in campi:
+			oggetto.set(campo, campi[campo])
 		var m: Dictionary = await _dopo(giro, misura)
-		oggetto.set(campo, prima)
+		for campo: StringName in campi:
+			oggetto.set(campo, prima[campo])
 		esito.append({"parte": v[0], "gpu_ms": m["gpu_ms"], "ms": m["ms"], "chiamate": m["chiamate"], "risparmio_ms": snappedf(intero["gpu_ms"] - m["gpu_ms"], 0.01)})
 	# la stessa misura di partenza: se è cambiata, la scheda si è scaldata o rallentata e i pesi valgono poco
 	var fine: Dictionary = await _dopo(giro, misura)
@@ -39,7 +46,7 @@ func _dopo(giro: SceneTree, misura: Callable) -> Dictionary:
 	return await misura.call()
 
 
-## [nome, oggetto, campo, valore da provare]
+## [nome, oggetto, campo, valore da provare] oppure [nome, oggetto, {campo: valore, …}]
 func _parti(volo: ScenaVolo) -> Array[Array]:
 	var vista: Viewport = volo.get_viewport()
 	var ambiente: Environment = (volo.pezzi[&"cielo"].find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
@@ -60,6 +67,11 @@ func _parti(volo: ScenaVolo) -> Array[Array]:
 		["senza effetti", volo.pezzi.get(&"effetti"), &"visible", false],
 		["senza aerei e navi", volo.palcoscenico, &"visible", false],
 		["senza strumenti a schermo", volo.pezzi.get(&"interfaccia"), &"visible", false],
+		["ingrandimento semplice (senza MetalFX o FSR2)", vista, &"scaling_3d_mode", Viewport.SCALING_3D_MODE_BILINEAR],
+		["TAA e ingrandimento semplice", vista, {&"scaling_3d_mode": Viewport.SCALING_3D_MODE_BILINEAR, &"use_taa": true}],
+		["TAA e FSR1", vista, {&"scaling_3d_mode": Viewport.SCALING_3D_MODE_FSR, &"use_taa": true}],
+		["FSR2", vista, &"scaling_3d_mode", Viewport.SCALING_3D_MODE_FSR2],
+		["3D a piena risoluzione", vista, &"scaling_3d_scale", 1.0],
 		["3D a due terzi di risoluzione", vista, &"scaling_3d_scale", 0.67],
 		["3D a metà risoluzione", vista, &"scaling_3d_scale", 0.5],
 	]

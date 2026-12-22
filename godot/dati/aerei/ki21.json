@@ -1,0 +1,171 @@
+{
+ "id": "ki21",
+ "nome": "Mitsubishi Ki-21",
+ "nazione": "Giappone",
+ "volo": {
+  "nota": "bimotore dell'Esercito, si vede solo di passaggio in op1-g1. Valori di manuale e stime di gioco per analogia con g3m e g4m [DA VERIFICARE]",
+  "carrello_s": 15,
+  "motori": 2,
+  "massa_combattimento_kg": 9700,
+  "superficie_alare_m2": 69.6,
+  "apertura_m": 22.5,
+  "potenza_emergenza_kw": 2200,
+  "potenza_militare_kw": 2000,
+  "vmax_livello_mare_ms": 112,
+  "vmax_quota_ms": 134.0,
+  "quota_vmax_m": 4700,
+  "salita_iniziale_ms": 7.0,
+  "stallo_pulito_ms": 36.0,
+  "cd0": 0.026,
+  "mach_critico": 0.6,
+  "v_duro_ms": 120,
+  "giratore_rollio": 0.16,
+  "wn_beccheggio": 1.7,
+  "wn_imbardata": 1.4,
+  "coppia": 0.02,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 18], [300, 24], [450, 14]]
+ },
+ "sagoma": {
+  "nota": "volumi del g3m portati alle misure del Ki-21 [DA VERIFICARE col modello]",
+  "misure": {"apertura": 22.5, "lunghezza": 16.0, "altezza": 4.85},
+  "struttura": {
+   "robustezza": 1.2,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 6.0,
+   "piloti": 2,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-3.002, -0.35, -1.902], "p1": [-3.002, -0.35, -0.7], "r": 0.8},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [3.002, -0.35, -1.902], "p1": [3.002, -0.35, -0.7], "r": 0.8},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.9, -2.999], "p1": [0.0, 0.9, -2.038], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -4.966], "p1": [0.0, 0.0, -1.289], "r": 1.05},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.389], "p1": [0.0, 0.18, 9.361], "r": 0.651},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.422, 0.291, 0.433],
+    "meta": [2.472, 0.17, 1.55],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-8.572, 0.69, 0.283],
+    "meta": [2.678, 0.11, 0.708],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-8.626, 0.694, 1.185],
+    "meta": [2.089, 0.07, 0.198],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.422, 0.291, 0.433],
+    "meta": [2.472, 0.17, 1.55],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [8.572, 0.69, 0.283],
+    "meta": [2.678, 0.11, 0.708],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [8.626, 0.694, 1.185],
+    "meta": [2.089, 0.07, 0.198],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.717, 0.159, 0.283],
+    "meta": [0.724, 0.15, 0.922],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.717, 0.159, 0.283],
+    "meta": [0.724, 0.15, 0.922],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.791, 0.397, 0.207],
+    "meta": [1.446, 0.15, 0.757],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.791, 0.397, 0.207],
+    "meta": [1.446, 0.15, 0.757],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-2.034, 0.3, 8.56], "meta": [1.944, 0.08, 0.577]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-2.034, 0.3, 9.488], "meta": [1.944, 0.06, 0.384]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [2.034, 0.3, 8.56], "meta": [1.944, 0.08, 0.577]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [2.034, 0.3, 9.488], "meta": [1.944, 0.06, 0.384]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.8, 8.5], "meta": [0.063, 1.5, 0.673]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.8, 9.581], "meta": [0.054, 1.5, 0.448]}
+  ],
+  "origine": {"muso_z": -6.16, "da": "stima [DA VERIFICARE]"}
+ },
+ "storico": {
+  "variante": "Ki-21-II (Sally); nessuna fonte ancora aperta",
+  "massa_combattimento_kg": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "massa_vuoto_kg": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "superficie_alare_m2": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "apertura_m": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "lunghezza_m": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_decollo_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "serbatoi_autosigillanti": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "corazza": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "armi": []
+ }
+}

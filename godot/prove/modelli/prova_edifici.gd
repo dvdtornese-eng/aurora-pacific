@@ -85,6 +85,26 @@ func prova_rovina() -> void:
 		verifica(q.position.y > -1.5 and q.position.y < 0.3, "%s: la rovina poggia a terra (%.2f m)" % [s.id, q.position.y])
 
 
+## bombe e siluri: piccoli, lunghi verso −z e con lo zero sull'asse, che è dove li appende l'aereo e dove li tiene la simulazione
+func prova_ordigni() -> void:
+	var cartella: String = SchedaMezzo.CARTELLE[&"ordigno"]
+	if not DirAccess.dir_exists_absolute(cartella):
+		return
+	for d: String in DirAccess.get_directories_at(cartella):
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(d), &"ordigno")
+		verifica(Ordigno.PESI.has(s.id) or Ordigno.SILURI.has(s.id), "%s: la simulazione non conosce questo ordigno" % s.id)
+		var n: Node3D = _monta(s)
+		var b: AABB = _scatola(n.get_node("Vicino") as Node3D)
+		for k: int in 3:
+			vicino(b.size[k], s.misure[k], 0.05, "%s: misura %d della scheda" % [s.id, k])
+		verifica(b.size.z > b.size.x * 2.0 and b.size.z > b.size.y * 2.0, "%s: è lungo verso −z" % s.id)
+		verifica(absf(b.get_center().x) < 0.05 and absf(b.get_center().y) < 0.12, "%s: lo zero è sull'asse (centro %s)" % [s.id, b.get_center()])
+		var t: int = _triangoli(n.get_node("Vicino") as Node3D)
+		nota("%s: %d triangoli da vicino, %d da lontano, lungo %.2f m" % [s.id, t, _triangoli(n.get_node("Lontano") as Node3D), b.size.z])
+		verifica(t <= 1500, "%s: %d triangoli, troppi per un ordigno" % [s.id, t])
+		verifica(_triangoli(n.get_node("Lontano") as Node3D) <= 160, "%s: troppi triangoli da lontano" % s.id)
+
+
 func prova_texture() -> void:
 	for s: SchedaMezzo in _tutti():
 		var n: Node3D = _monta(s)

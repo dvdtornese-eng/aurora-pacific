@@ -45,7 +45,7 @@ void vertex() {
 
 	if (vivo && classe < 0.5) {
 		float fine = min(dati.x, dati.y);
-		float espo = alone[tipo].a * (0.85 + 0.3 * seme);
+		float espo = alone[tipo].a * (0.85 + 0.3 * seme) * (1.0 + 0.7 * buio);     // al buio l'occhio la trattiene di più
 		float th = min(eta, fine), tt = eta - espo;
 		if (tt >= fine) {
 			vivo = false;
@@ -72,6 +72,12 @@ void vertex() {
 				lato = n > 1e-4 ? lato / n : vec3(1.0, 0.0, 0.0);
 				vec3 avanti = normalize(cross(m, lato));
 				float l = max(dot(asse, avanti), 0.0);
+				// lontano la riga diventa più corta che larga e pare una fila di puntini: non scende mai sotto otto pixel, né sotto il 2,2% del
+				// quadro (anche vista da dietro, sparando noi); solo quella che va dritta via dall'occhio resta un punto
+				float scorcio = smoothstep(0.0, 0.015, l / max(length(asse), 1e-3));
+				float corta = max(dh * px1 * max(8.0, 0.022 * VIEWPORT_SIZE.y) * scorcio - l, 0.0);
+				l += corta;
+				t -= avanti * corta;
 				float r = capo > 0.5 ? rh : rt;
 				posto = (capo > 0.5 ? h + avanti * r : t - avanti * r) + lato * (r * lato_v);
 				q = vec4(capo > 0.5 ? l + r : -r, lato_v, l, forza);
@@ -87,7 +93,8 @@ void vertex() {
 			vec3 p = (VIEW_MATRIX * vec4(da, 1.0)).xyz;
 			vec3 dir = (VIEW_MATRIX * vec4(vel, 0.0)).xyz;
 			float forma = floor(seme * 2.999);
-			float gr = grande * (0.8 + 0.45 * fract(seme * 7.31));
+			// dalla cabina le canne sono a due metri: a grandezza piena la fiamma copre il parabrezza
+			float gr = grande * (0.8 + 0.45 * fract(seme * 7.31)) * mix(0.45, 1.0, smoothstep(2.5, 7.0, length(p)));
 			float lunga = gr * (forma < 0.5 ? 2.3 : (forma < 1.5 ? 1.5 : 3.0));
 			float larga = gr * (forma < 0.5 ? 0.95 : (forma < 1.5 ? 1.3 : 0.7));
 			float fronte = gr * (forma < 1.5 ? 0.8 : 0.6);

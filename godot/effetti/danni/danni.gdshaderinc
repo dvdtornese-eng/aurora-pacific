@@ -1,15 +1,16 @@
 // I danni sulla pelle: fori, squarci, graffi, olio e bruciature, tutto in coordinate dell'aereo (niente UV nuove).
-// I dati stanno in una tessitura RGBA a virgola mobile, una riga per aereo (la scrive danni_visibili.gd):
+// I dati stanno in una tessitura RGBA a virgola mobile corta (interi esatti fino a 2048), una riga per aereo (la scrive danni_visibili.gd):
 //   0..47   colpi, due punti l'uno: (posizione, raggio) e (normale, tipo + seme)
-//   48..55  quali colpi toccano ciascuna delle 8x4 celle (x, z): maschere di 24 bit
-//   56..57  quanto sarà bruciata ogni zona alla fine: motore, ala sx, ala dx, fusoliera | coda
-//   58..59  quando ha cominciato          60..61  da quanto partiva
+//   48..79  quali colpi toccano ciascuna delle 8x4 celle (x, z): maschere di 24 bit in tre pezzi da 8
+//   80..81  quanto sarà bruciata ogni zona alla fine: motore, ala sx, ala dx, fusoliera | coda
+//   82..83  quando ha cominciato, in giri di GIRO secondi     84..85  più questi secondi     86..87  da quanto partiva
 #ifndef DANNI_INCLUSI
 #define DANNI_INCLUSI
 
 uniform sampler2D dati : filter_nearest, repeat_disable;
 uniform vec4 zone = vec4(-1.3, 1.1, 4.0, 0.7);                    // z del motore, |x| delle ali, z della coda, z dove prende fuoco un'ala
 const float BRUCIA_IN = 7.0;                                      // s, come in danni_visibili.gd
+const float GIRO = 16.0;                                          // s, idem
 
 struct Ferite {
 	float buco;        // copertura del foro
@@ -151,10 +152,8 @@ void danni(int riga_dati, vec3 p, vec3 ng, vec3 vista, float passo, float tempo,
 	float cotto = 0.0;      // quanto è carbonizzato il punto
 	int cx = clamp(int((p.x + 7.0) / 1.75), 0, 7);
 	int cz = clamp(int((p.z + 3.5) / 3.0), 0, 3);
-	int cella = cz * 8 + cx;
-	// (niente vettore[indice]: alcuni driver non lo sanno fare)
-	vec4 scelta = vec4(equal(ivec4(cella % 4), ivec4(0, 1, 2, 3)));
-	uint m = uint(dot(texelFetch(dati, ivec2(48 + cella / 4, riga_dati), 0), scelta) + 0.5);
+	uvec4 pezzi = uvec4(texelFetch(dati, ivec2(48 + cz * 8 + cx, riga_dati), 0) + 0.5);
+	uint m = pezzi.r | (pezzi.g << 8u) | (pezzi.b << 16u);
 	int i = 0;
 	while (m != 0u) {
 		if ((m & 1u) != 0u) {
@@ -166,14 +165,14 @@ void danni(int riga_dati, vec3 p, vec3 ng, vec3 vista, float passo, float tempo,
 	}
 
 	// --- bruciature a zone ---
-	vec4 b1 = texelFetch(dati, ivec2(56, riga_dati), 0);
-	vec4 b2 = texelFetch(dati, ivec2(57, riga_dati), 0);
+	vec4 b1 = texelFetch(dati, ivec2(80, riga_dati), 0);
+	vec4 b2 = texelFetch(dati, ivec2(81, riga_dati), 0);
 	if (b1.x + b1.y + b1.z + b1.w + b2.x > 0.0) {
-		vec4 q1 = texelFetch(dati, ivec2(58, riga_dati), 0);
-		vec4 q2 = texelFetch(dati, ivec2(59, riga_dati), 0);
+		vec4 q1 = texelFetch(dati, ivec2(82, riga_dati), 0) * GIRO + texelFetch(dati, ivec2(84, riga_dati), 0);
+		vec4 q2 = texelFetch(dati, ivec2(83, riga_dati), 0) * GIRO + texelFetch(dati, ivec2(85, riga_dati), 0);
 		// il fuoco si allarga da solo col tempo: il processore non riscrive niente
-		b1 = mix(texelFetch(dati, ivec2(60, riga_dati), 0), b1, smoothstep(vec4(0.0), vec4(BRUCIA_IN), tempo - q1));
-		b2 = mix(texelFetch(dati, ivec2(61, riga_dati), 0), b2, smoothstep(vec4(0.0), vec4(BRUCIA_IN), tempo - q2));
+		b1 = mix(texelFetch(dati, ivec2(86, riga_dati), 0), b1, smoothstep(vec4(0.0), vec4(BRUCIA_IN), tempo - q1));
+		b2 = mix(texelFetch(dati, ivec2(87, riga_dati), 0), b2, smoothstep(vec4(0.0), vec4(BRUCIA_IN), tempo - q2));
 		float seme = float(riga_dati) * 0.193;
 		vec4 g = textureLod(rumore, p * 0.19 + seme, lod_di(passo, 0.19));
 		vec4 d = textureLod(rumore, p * 0.71 - seme, lod_di(passo, 0.71));

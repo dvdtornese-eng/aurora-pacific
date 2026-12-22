@@ -7,7 +7,7 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 
 | Quando | Che cosa | Dove |
 |---|---|---|
-| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), controprove | `godot-prove.yml`, circa 4 minuti |
+| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), un telefono con OpenGL (errori che Vulkan non dà), controprove | `godot-prove.yml`, circa 10 minuti |
 | ogni modifica a `godot/` su main (sui rami solo se tocca le build) | esportazione da Linux e **avvio vero** su Mac, Windows, simulatori di iPhone e iPad, emulatori Android; una pagina sola con foto e misure | `godot-piattaforme.yml` |
 
 Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.
@@ -16,22 +16,30 @@ Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubbli
 
 | Dove | Esito |
 |---|---|
-| Un Mac vero con M3 Pro, finestra 1440x900 pixel (un quarto dello schermo Retina: il giro pieno è da fare) | menu 3,1 ms, volo 7,5 ms, folla con 27 aerei 9,1 ms: 109-115 fps per 3 minuti, nessun errore. **Rossi**: memoria video 933 MB su 700, ombre 144 chiamate su 120, strumenti a schermo |
-| L'app per Mac | 557 MB, primo avvio 9 s (tetto 5: **rosso**) |
+| Un Mac vero con M3 Pro, finestra 1440x900 pixel (un quarto dello schermo Retina) | menu 3,1 ms, volo 7,5 ms, folla con 27 aerei 9,1 ms: 109-115 fps per 3 minuti, nessun errore. **Rossi**: memoria video 933 MB su 700, ombre 144 chiamate su 120, strumenti a schermo |
+| Lo stesso Mac a schermo pieno, 2880x1800, profilo High, **prima** (bb2807c) | 41-51 fps con cali a 20 in ogni battaglia. Lavora la scheda grafica (19-25 ms, fino a 51), non è il calore: si ripete a ogni partita e la memoria resta ferma |
+| Lo stesso, **dopo** la risoluzione che si adatta (0e327c5) | **58-63 fps in ogni minuto, per 16 minuti**. Rossi: 14 blocchi da 130 ms, uno a ogni cambio di scala; 3D a metà risoluzione per due terzi del tempo; memoria video 1365 MB su 700; triangoli 663 mila su 450 mila |
+| Chi ingrandisce il 3D (95fd29b), stesso Mac, op3-m1 «picco», ms della scheda a scala 0,85 / 0,75 / 0,67 | MetalFX semplice + TAA **30,8 / 26,2 / 22,0**, FSR 1 + TAA quasi uguale, MetalFX nel tempo e FSR 2 3-4 ms in più; MetalFX nel tempo ferma il gioco 110-120 ms a ogni cambio di scala, gli altri 20-30. Scelti MetalFX semplice su Apple e FSR 1 altrove (65e161af) |
+| Quanto trema l'immagine in volo (`tremolio.json`, Linux, scala 0,67, mare lontano) | semplice + TAA 0,6; FSR 1 + TAA 2,2 (la nitidezza rinforza la grana, i bordi delle nuvole restano fermi); FSR 2 2,2; senza TAA 2,6 e puntini bianchi sui bordi delle nuvole |
+| Chi occupa la scheda, a scala 0,79 | nuvole volumetriche 6,5 ms su 19,7 in battaglia e 18,4 su 31,4 dentro una nuvola grande (op3-m1 a 0:55); MetalFX temporale 6,5; tutto il resto 6-7. Aerei, navi, isole, ombre, strumenti: quasi zero |
+| L'app per Mac | 903 MB (erano 557: rilievo e materiali dei mezzi a 4096), primo avvio 7,6-9 s (tetto 5: **rosso**) |
 | Prima apertura sullo stesso Mac | 32 s con le cache vuote, poi 1,1 s: serve una schermata di attesa. Lo shader baker di Godot 4.8.0 su Metal rende poco (26 s) e dà errori: spento fino alla correzione (Godot 126543 e 123266) |
 | Mac di GitHub | vola e combatte nei tre formati. È una macchina virtuale: Metal vi dà attese finte (Godot 124859); in formato Mac resta qualche «timeout waiting for fence» anche senza barriere |
 | Windows (GitHub) | si apre, vola, combatte, nessun errore; memoria video 802 MB su 700 (**rosso**) |
-| Android telefono e tablet (emulatori) | si aprono, volano, combattono; la scheda finta apre le texture compresse (414 MB invece di 151), quindi la memoria video lì non si giudica `[DA VERIFICARE]` |
-| Simulatori di iPhone e iPad | si aprono senza errori; iPhone in piedi: menu e volo fotografati. Il giro completo non finiva in tempo (10-30 s a fotogramma: disegna il processore) |
-| iPhone e iPad, app vera | compilata senza firma, 363 MB; su un telefono vero **non ancora provata** |
+| Android telefono e tablet (emulatori) | si aprono, volano, combattono; texture 484 MB contro 160 dei simulatori Apple con gli stessi file: è la scheda finta che tiene aperte le texture compresse (`texture_peso` 5, dovrebbe essere 1), quindi lì la memoria video non si giudica. **Rosso**: pulsanti più piccoli di un dito sul telefono (87 pixel su 115) |
+| Simulatori di iPhone e iPad (iOS 26.5) | giro completo nei due versi: menu, volo e battaglia (disegna il processore, 20-45 s a fotogramma: 25 minuti in tutto). **Rosso**: un errore dei segni dei danni, solo con OpenGL |
+| iPhone e iPad, app vera | compilata senza firma, 361 MB, 225 da scaricare; su un telefono vero **non ancora provata** |
 | iPhone sul banco, op3-m1 con 27 aerei (tappa «folla») | scena 33 chiamate su 150, ombre 2 su 40, memoria video 196 MB su 320; **rossi** i comandi a schermo (421 chiamate su 60) e i nodi (2071 su 2000) |
+
+**Memoria video a 2880x1800** (`memoria.json`, Linux, scala 3D 0,79): 893 MB, di cui texture, modelli ed effetti 214 e tele dello schermo 439. Si liberano: antialias nel
+tempo 74, ingrandimento FSR 1 64, bagliore 41, atlante delle ombre delle luci 32 (in volo nessuna luce ha ombre: si può togliere), SSAO 27; a metà scala 220.
 
 **Memoria video, profilo alto a 1440x900** (Linux, 517 MB): effetti a schermo 57, altri buffer dello schermo 46, isole 44, cielo 35, ombre del sole 32, oceano 22,
 nuvole 14, texture di aerei e navi circa 95, il resto è del motore. Metal tiene per sé 200-400 MB in più, che non sono contenuti del gioco: fra computer diversi si
 confrontano `memoria_texture_mb` e `memoria_buffer_mb`, non il totale.
 
 **Peso**: ogni app porta solo il formato di texture della sua scheda grafica (BC sui computer, ETC2/ASTC sui telefoni). `piattaforme/peso-telefono.mjs` toglie dalle app
-per telefono le texture che hanno già la versione `_telefono` (58); `controlli` diventa rosso se l'elenco non è in ordine (`--scrivi` lo aggiorna).
+per telefono le texture che hanno già la versione `_telefono` (66); `controlli` diventa rosso se l'elenco non è in ordine (`--scrivi` lo aggiorna).
 
 ## Tre regole del banco
 
@@ -48,7 +56,11 @@ node godot/strumenti/collaudi/collauda.mjs giudica --approva menu         # le f
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac (doppio clic: gioco-su-iphone.command)
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --prepara      # compila in anticipo, senza account né telefono
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --lunga 30     # foto, misure e 30 minuti di volo sull'iPhone vero
+node godot/strumenti/collaudi/collauda.mjs foto --formati mac --lunga 16   # la battaglia ricomincia da sola: fps al minuto (serie) e al secondo (traccia)
+node godot/strumenti/collaudi/collauda.mjs foto --formati mac --piano prove/prestazioni/pesi.json --misura 1   # quanto costa ogni parte
 ```
+
+Nelle tappe la risoluzione del 3D sta ferma (`Risoluzione.viva = false`), altrimenti foto e misure cambierebbero da un giro all'altro; nella prova lunga è viva, come per chi gioca.
 
 Le tappe da fotografare e misurare stanno in `godot/prove/prestazioni/piano.json`: chi aggiunge una schermata o una scena aggiunge la sua tappa.
 

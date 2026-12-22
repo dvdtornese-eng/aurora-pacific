@@ -1,6 +1,6 @@
 extends Node3D
 ## Banco fotografico dei modelli: un mezzo vestito come nel gioco (Vestito, profilo, cielo vero), fotografato da più parti.
-##   --mezzo=aereo/a6m   --foto=CARTELLA   --profilo=high|mobile   --livrea=…   --carrello=0..1   --lontano   --rovina   --ora=11
+##   --mezzo=aereo/a6m   --foto=CARTELLA   --profilo=high|mobile   --livrea=…   --carrello=0..1   --appeso=siluro_91   --lontano   --rovina   --ora=11
 ##   --viste=nome:azimut:alzata:distanza[:x:y:z];…   azimut 0 = da davanti, 90 = da destra; distanza in lunghezze del mezzo
 ## Si usa con strumenti/modelli/fotografa.sh
 
@@ -43,6 +43,11 @@ func _ready() -> void:
 		for m: Node in n.find_children("*", "GeometryInstance3D", true, false) + ([n] if n is GeometryInstance3D else []):
 			(m as GeometryInstance3D).visibility_range_begin = 0.0
 			(m as GeometryInstance3D).visibility_range_end = 0.0
+	if o.has("appeso"):
+		var sotto: Node3D = VistaOrdigno.sotto(scheda, StringName(o["appeso"]), profilo)
+		if sotto != null:
+			sotto.position += zero
+			add_child(sotto)
 	var anima: AnimationPlayer = modello.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anima != null and anima.has_animation(&"carrello"):
 		anima.play(&"carrello")

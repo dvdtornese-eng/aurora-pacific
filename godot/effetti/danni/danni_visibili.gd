@@ -8,10 +8,16 @@ extends RefCounted
 ##   perdi(v, pezzi) -> maschera          toglie dei pezzi: l'aereo diventa la maglia dei rottami senza di loro
 ##   restano(chi, tipo), fotogramma(), svuota()
 ## I numeri stanno in una tessitura comune a tutti gli aerei, una riga ciascuno: si riscrive solo quando arriva un colpo.
+## È a virgola mobile CORTA (16 bit) apposta: con quella lunga, dove il telefono usa OpenGL e non la sa sfumare, Godot converte l'immagine sotto
+## il naso; al secondo aggiornamento il formato non torna più e i danni restano fermi. Corta vuol dire interi esatti solo fino a 2048: per questo le
+## maschere sono a pezzi di 8 bit e i tempi in due parti.
 
 const COLPI_MAX: int = 24
 const RIGHE: int = 64
-const LARGO: int = 64
+const LARGO: int = 88                     ## 48 punti dei colpi, 32 celle, 8 delle bruciature: vedi danni.gdshaderinc
+const CELLE: int = COLPI_MAX * 2
+const ZONE_DA: int = CELLE + 32
+const GIRO: float = 16.0                  ## s: i tempi sono «quanti giri» più il resto
 const BRUCIA_IN: float = 7.0              ## s, come in danni.gdshaderinc
 enum Segno { FORO, SQUARCIO, GRAFFIO, OLIO }
 const ZONE: Array[StringName] = [&"motore", &"ala_sx", &"ala_dx", &"fusoliera", &"coda"]
@@ -35,7 +41,7 @@ class Ferito:
 	var restano: int = 0
 
 var _feriti: Dictionary[int, Ferito] = {}
-var _immagine: Image = Image.create_empty(LARGO, RIGHE, false, Image.FORMAT_RGBAF)
+var _immagine: Image = Image.create_empty(LARGO, RIGHE, false, Image.FORMAT_RGBAH)
 var _tessitura: ImageTexture
 var _libere: Array[int] = []
 var _materiali: Dictionary[String, ShaderMaterial] = {}
@@ -303,14 +309,19 @@ func _scrivi_colpi(f: Ferito) -> void:
 		for cz: int in range(clampi(int((p.z - e + 3.5) / 3.0), 0, 3), clampi(int((p.z + dietro + 3.5) / 3.0), 0, 3) + 1):
 			for cx: int in range(clampi(int((p.x - e + 7.0) / 1.75), 0, 7), clampi(int((p.x + e + 7.0) / 1.75), 0, 7) + 1):
 				maschere[cz * 8 + cx] |= 1 << i
-	for k: int in 8:
-		_immagine.set_pixel(48 + k, f.riga, Color(maschere[k * 4], maschere[k * 4 + 1], maschere[k * 4 + 2], maschere[k * 4 + 3]))
+	for k: int in 32:
+		_immagine.set_pixel(CELLE + k, f.riga, Color(maschere[k] & 255, (maschere[k] >> 8) & 255, (maschere[k] >> 16) & 255, 0.0))
 	_da_caricare = true
 
 
 func _scrivi_zone(f: Ferito) -> void:
-	for k: int in 3:
-		var v: PackedFloat32Array = [f.a, f.quando, f.da][k]
-		_immagine.set_pixel(56 + k * 2, f.riga, Color(v[0], v[1], v[2], v[3]))
-		_immagine.set_pixel(57 + k * 2, f.riga, Color(v[4], 0.0, 0.0, 0.0))
+	var giri: PackedFloat32Array = []
+	var resto: PackedFloat32Array = []
+	for t: float in f.quando:
+		giri.append(floorf(t / GIRO))
+		resto.append(fposmod(t, GIRO))
+	for k: int in 4:
+		var v: PackedFloat32Array = [f.a, giri, resto, f.da][k]
+		_immagine.set_pixel(ZONE_DA + k * 2, f.riga, Color(v[0], v[1], v[2], v[3]))
+		_immagine.set_pixel(ZONE_DA + k * 2 + 1, f.riga, Color(v[4], 0.0, 0.0, 0.0))
 	_da_caricare = true

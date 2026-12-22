@@ -10,7 +10,7 @@ const SALTO_METRI := 300.0
 const SALTO_COSENO := 0.75
 
 var fuori := Texture2DRD.new()          # sole, cielo alto, cielo basso, copertura
-var fuori_dist := Texture2DRD.new()     # distanza della scena e delle nuvole di ogni punto ridotto
+var fuori_dist := Texture2DRD.new()     # per ogni punto ridotto: fin dove si è marciato, distanza media e prima distanza della nuvola
 # scritti da nuvole.gd (RID di RenderingDevice)
 var rid_mappa := RID()
 var rid_distanze := RID()
@@ -123,7 +123,7 @@ func _crea_uscite(misura: Vector2i) -> void:
 	_grezzo = _texture(misura, RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT)
 	_immagine = _texture(misura, RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT)
 	_storia = _texture(misura, RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT)
-	_distanza = _texture(misura, RenderingDevice.DATA_FORMAT_R32G32_SFLOAT)
+	_distanza = _texture(misura, RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT)
 	fuori.texture_rd_rid = _immagine
 	fuori_dist.texture_rd_rid = _distanza
 	_accumulati = 0

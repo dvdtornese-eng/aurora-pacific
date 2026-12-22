@@ -7,6 +7,7 @@ extends Node3D
 ##   --attesa=N           fotogrammi prima della foto (predefinito 6)
 ##   --modelli=CARTELLA   dove stanno i .glb di prova (f4u, zero, fletcher, portaerei): solo per dare la scala
 ##   --scatto             ogni inquadratura due volte, con l'origine della scena in due posti: le immagini devono coincidere
+## Nell'inquadratura, facoltativi: "mappa" (quale teatro caricare, di partenza midway) e "azimut" (azimut vero del sole).
 
 const PEZZI: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
 ## dove guarda il file (`prua`), misura vera e pescaggio in metri
@@ -26,6 +27,7 @@ var _profilo: ProfiloGrafico
 var _rapporto: Array[Dictionary] = []
 var _falliti: int = 0
 var _controprova: bool = true
+var _mappa: String = "midway"          ## il teatro caricato nel pezzo «isole» (parte da midway)
 
 @onready var _camera: Camera3D = $Camera
 
@@ -100,8 +102,12 @@ func _inquadra(q: Dictionary, centro: Vector3) -> void:
 		o.queue_free()
 	_oggetti.clear()
 	Mondo.metti_origine(centro)
+	var mappa: String = q.get("mappa", "midway")
+	if mappa != _mappa and _pezzi.has(&"isole"):
+		_mappa = mappa
+		(_pezzi[&"isole"] as Isole).imposta_mappa(mappa)
 	Mondo.tempo = q.get("tempo", 30.0)
-	Mondo.imposta(q.get("ora", 11.0), q.get("livello", 0.0), q.get("foschia", 0.0))
+	Mondo.imposta(q.get("ora", 11.0), q.get("livello", 0.0), q.get("foschia", 0.0), q.get("azimut", NAN))
 	_camera.fov = q.get("fov", 60.0)
 	_camera.look_at_from_position(Mondo.in_scena(_v(q["da"])), Mondo.in_scena(_v(q["guarda"])), Vector3.UP)
 	_camera.rotate_object_local(Vector3.BACK, deg_to_rad(q.get("rollio", 0.0)))

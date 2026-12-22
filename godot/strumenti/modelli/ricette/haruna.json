@@ -1,0 +1,209 @@
+{
+ "id": "haruna",
+ "categoria": "nave",
+ "nome": "Corazzata Haruna",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-07-28",
+ "licenza": "meshy",
+ "uso": "Scorta delle portaerei giapponesi a Midway (op3-m3); va bene per tutte le quattro della classe Kongo.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.915,
+  "quote": {
+   "chiglia": -0.2562,
+   "galleggiamento": -0.22,
+   "ponte": -0.161,
+   "sopra": 0.88
+  }
+ },
+ "misure": {
+  "lunghezza": 222.65,
+  "pescaggio": 9.72,
+  "quota_ponte": 6.9
+ },
+ "torri": [
+  {
+   "x": [
+    -6.8,
+    6.8
+   ],
+   "y": [
+    41.0,
+    72.6
+   ],
+   "z": [
+    7.7,
+    12.95
+   ],
+   "perno": [
+    0,
+    49.6
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -6.8,
+    6.8
+   ],
+   "y": [
+    23.3,
+    54.4
+   ],
+   "z": [
+    11.2,
+    17.4
+   ],
+   "perno": [
+    0,
+    32.3
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -6.8,
+    6.8
+   ],
+   "y": [
+    -88.9,
+    -57.5
+   ],
+   "z": [
+    6.0,
+    10.9
+   ],
+   "perno": [
+    0,
+    -65.7
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "x": [
+    -6.8,
+    6.8
+   ],
+   "y": [
+    -70.6,
+    -40.0
+   ],
+   "z": [
+    10.1,
+    15.9
+   ],
+   "perno": [
+    0,
+    -48.0
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "livrea": {
+  "nome": "Grigio d'arsenale, 1942",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.4,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.5,
+    "colore": "#5A6066"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 4.0,
+   "sotto": 9.5,
+   "colore": "#8B7B60"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    8,
+    38
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    -10,
+    26
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    -29,
+    44
+   ]
+  ],
+  "bocche": [
+   [
+    -12,
+    -2,
+    10
+   ],
+   [
+    12,
+    -2,
+    10
+   ],
+   [
+    -12,
+    -18,
+    10
+   ],
+   [
+    12,
+    -18,
+    10
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 52000,
+  "torre": 2400,
+  "lontano": 5800
+ },
+ "lontano_da": 1500,
+ "lontano_togli_sotto": 8.0,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Grey Dreadnought at Sea», fatto con Meshy sull'account di Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere della Haruna, quattro torri staccate con un taglio e rese mobili, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "L'originale ha un fumaiolo solo: la classe Kongo dopo il rifacimento ne aveva due.",
+  "Le torri di poppa sono sovrapposte: sulla Haruna la terza stava staccata, più avanti, a livello più basso.",
+  "L'opera viva è solo accennata: l'originale finisce alla linea d'acqua.",
+  "Cannoni da 152 e antiaerei fusi con lo scafo: non si muovono.",
+  "Le insegne e il nome non ci sono."
+ ],
+ "fonti": {
+  "misure": "classe Kongo dopo il secondo rifacimento: 222,65 m, larga 31, pescaggio 9,72 [DA VERIFICARE]",
+  "livrea": "grigio d'arsenale e coperta di teak; tinte [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy"
+ },
+ "taglio": "EXACT"
+}

@@ -22,7 +22,7 @@ from consegna import consegna  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 MEZZI = os.path.normpath(os.path.join(QUI, '..', '..', 'mezzi'))
-CARTELLE = {'edificio': 'edifici', 'terra': 'terra'}
+CARTELLE = {'edificio': 'edifici', 'terra': 'terra', 'nave': 'navi', 'ordigno': 'ordigni'}
 
 
 def argomenti():
@@ -139,6 +139,13 @@ def raddrizza(m, r):
         base[riga, assi[nome[-1]]] = -1 if nome[0] == '-' else 1
     gira = np.linalg.det(base) < 0
     m = B.Maglia(m.v @ base.T, m.t[:, ::-1] if gira else m.t, m.uv[:, ::-1] if gira else m.uv)
+    if 'ritaglio' in o:                                          # solo i pezzi che stanno per intero in una scatola: un siluro sotto il suo aereo
+        p = m.pezzi()
+        fuori = np.bincount(p, (~in_scatola(m.v[m.t].reshape(-1, 3), o['ritaglio'])).reshape(-1, 3).any(1)) > 0
+        m = m.prendi(~fuori[p])
+    if o.get('dritto'):                                          # un palo che pende: ogni quota torna sopra al piede
+        for k in (0, 1):
+            m.v[:, k] -= np.polyval(np.polyfit(m.v[:, 2], m.v[:, k], 1), m.v[:, 2])
     if 'pezzi' in o:                                             # solo i pezzi staccati più grandi: via casse, carri, bandiere
         p = m.pezzi()
         m = m.prendi(np.isin(p, np.argsort(-np.bincount(p))[:o['pezzi']]))
@@ -153,6 +160,10 @@ def raddrizza(m, r):
         m = ripeti(m, s)
     for s in o.get('ritaglia', []):                              # via tutto ciò che nella scatola sta sopra «sopra», con un taglio netto
         m = ritaglia(m, s)
+    for s in o.get('ridimensiona', []):                          # un pezzo fuori scala (un'arma troppo grande per la sua piazzola)
+        pezzo, m = spacca(m, s['scatola'])
+        pezzo.v = (pezzo.v - s['attorno']) * s['scala'] + s['attorno']
+        m = R.unisci([m, pezzo])
     a, b = m.v.min(0), m.v.max(0)
     # «misure» porta l'originale a quelle vere asse per asse; «scala» (metri per unità) lo ingrandisce senza deformarlo
     k = np.full(3, r['scala']) if 'scala' in r else [r['misure'][q] for q in ('larghezza', 'lunghezza', 'altezza')] / (b - a)
@@ -160,8 +171,27 @@ def raddrizza(m, r):
     for s in r.get('accorcia', []):                              # toglie un tratto in altezza: una torre troppo alta
         z = m.v[:, 2]
         m.v[:, 2] = np.where(z > s['a'], z - (s['a'] - s['da']), np.minimum(z, s['da']))
-    n, _ = m.normali()                                           # il fondo appoggiato a terra non si vede mai
+    if 'quota' in r:                                             # non poggia a terra: a che altezza sta il suo punto più basso
+        m.v[:, 2] += r['quota']
+        return m
+    return m if 'voxel' in r else senza_fondo(m, r)
+
+
+def senza_fondo(m, r):
+    """il fondo appoggiato a terra non si vede mai"""
+    n, _ = m.normali()
     return m.prendi(~((n[:, 2] < -.9) & (m.centri()[:, 2] < r.get('fondo', .15))))
+
+
+def pelle(m, r, passo, quanti, nome):
+    """reti, sacchi, tavole: prima si fondono in una pelle sola a «passo» metri, poi si riduce. Vuole l'originale ancora chiuso"""
+    o = m.crea('pelle')
+    B.applica(o, 'REMESH', mode='VOXEL', voxel_size=passo)
+    q = senza_fondo(B.leggi(o), r)
+    bpy.data.objects.remove(o)
+    o = q.crea(nome, B.materiale(nome))
+    B.riduci(o, quanti)
+    return o
 
 
 def visibili(o, soglia=2):
@@ -196,8 +226,16 @@ def forma(r, a, lav):
     em = B.materiale_emette('originale', img=B.immagine_colore(mat))
     T = r['triangoli']
     m.crea('Vicino_alto', em)
-    o = m.crea('Vicino', B.materiale('Vicino'))
-    B.di('vicino', B.riduci(o, T['vicino']), 'triangoli')
+    if 'voxel' in r:
+        o = pelle(m, r, r['voxel']['vicino'], T['vicino'], 'Vicino')
+        pelle(m, r, r['voxel']['lontano'], T['lontano'], 'Lontano')
+    else:
+        o = m.crea('Vicino', B.materiale('Vicino'))
+        if 'leviga' in r:                                        # un originale troppo squadrato: spigoli arrotondati per suddivisione
+            B.applica(o, 'WELD', merge_threshold=1e-3)
+            B.applica(o, 'SUBSURF', levels=r['leviga'], render_levels=r['leviga'])
+        B.riduci(o, T['vicino'])
+    B.di('vicino', B.triangoli(o), 'triangoli')
     if 'spigoli' in r:                                           # gradi: oltre questi lo spigolo resta vivo (falde e gronde piatte)
         o.data.set_sharp_from_angle(angle=np.radians(r['spigoli']))
     B.srotola(o, a.lato, 60, 4)
@@ -383,7 +421,10 @@ def esporta(r, a, lav):
     tri = {}
     vicino = ob['Vicino']
     # la copia lontana prima di spogliare gli altri: i colori li prende dall'edificio appena dipinto
-    lm = visibili(vicino)
+    fatto = 'Lontano' in ob
+    lm = visibili(ob['Lontano'] if fatto else vicino)
+    if fatto:
+        ob.remove(ob['Lontano'])
     for q in r.get('lontano_togli', []):                         # ringhiere e fili: in lontananza diventano solo schegge
         lm = lm.prendi(~in_scatola(lm.centri(), q))
     lont = lm.crea('Lontano', liscia=False)
@@ -394,7 +435,7 @@ def esporta(r, a, lav):
         lo, hi = rado.v.min(0), rado.v.max(0)                    # raggruppando le punte rientrano: si ridà la misura dell'intero
         rado.v = intero.v.min(0) + (rado.v - lo) * (np.ptp(intero.v, axis=0) / (hi - lo))
         lont = rado.crea('Lontano', liscia=False)
-    else:
+    elif not fatto:
         B.applica(lont, 'WELD', merge_threshold=r.get('lontano_unisci', .06))
         B.applica(lont, 'DECIMATE', decimate_type='DISSOLVE', angle_limit=np.radians(r.get('spiana', 9)))
         B.riduci(lont, r['triangoli']['lontano'], r.get('lontano_unisci', .06))
@@ -424,7 +465,7 @@ def esporta(r, a, lav):
     s['scatola'] = [B.gioco((lo[0], hi[1], lo[2])), B.gioco((hi[0], lo[1], hi[2]))]
     s.update(scena=f'res://mezzi/{CARTELLE[r["categoria"]]}/{r["id"]}/{r["id"]}.tscn', dal=r['dal'], al=r['al'], licenza=r['licenza'],
              triangoli=tri, texture_px=a.lato, uso=r['uso'], materiali=['vernice'] + (['rovina'] if 'rovina' in tri else []),
-             lontano_da=r['lontano_da'], punti=r.get('punti', {}), da_rifare=r.get('da_rifare', []), fonti=r['fonti'])
+             lontano_da=r['lontano_da'], **r.get('scheda', {}), punti=r.get('punti', {}), da_rifare=r.get('da_rifare', []), fonti=r['fonti'])
     B.scrivi_json(f'{fuori}/scheda.json', s)
     consegna(fuori, r)
     B.di(tri, s['misure'])

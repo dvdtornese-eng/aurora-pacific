@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-06-04", "fuso": -12, "lat": 30.35, "lon": -179.3, "ora": 10.37, "livello": 0.2, "foschia": 0.15, "vento": [-2.4, 0, -2.4] },
  "area": { "centro": [2500, 5000], "raggio_m": 20000, "tetto_m": 5200, "richiamo": "op3-m3.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "haruna": "fubuki", "hagikaze": "fubuki", "maikaze": "fubuki" },
+ "ripiego_modelli": { "tbd": "tbf", "haruna": "fubuki", "hagikaze": "fubuki", "maikaze": "fubuki" },
 
  "punti": {
   "varco": [-440, 40, 5090],

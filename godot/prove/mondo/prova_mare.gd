@@ -243,3 +243,131 @@ func prova_l_ombra_delle_nuvole_non_annera_la_laguna() -> void:
 func prova_i_bordi_della_scia_non_sono_denti_di_sega() -> void:
 	var codice: String = FileAccess.get_file_as_string("res://oceano/scie.gdshaderinc")
 	verifica(not codice.contains("sin(w.x"), "l'orlo della scia viene dalla trama, non da onde regolari")
+
+
+## la schiuma delle creste (canale A delle pendenze) di un fotogramma calmo, a mipmap 2 come la si vede da 300 m
+func _schiuma(cascata: int, fotogramma: int) -> Image:
+	var atlante := Image.new()
+	atlante.load_png_from_buffer(FileAccess.get_file_as_bytes(DatiOnde.VIA_PEND % cascata))
+	var im: Image = atlante.get_region(Rect2i((fotogramma % 8) * 128, (fotogramma / 8) * 128, 128, 128))
+	im.resize(32, 32, Image.INTERPOLATE_BILINEAR)
+	return im
+
+
+func _leggi(im: Image, q: Vector2) -> float:
+	var n: int = im.get_width()
+	var x: float = q.x * n - 0.5
+	var y: float = q.y * n - 0.5
+	var x0: int = posmod(floori(x), n)
+	var y0: int = posmod(floori(y), n)
+	var fx: float = x - floorf(x)
+	var a: float = lerpf(im.get_pixel(x0, y0).a, im.get_pixel((x0 + 1) % n, y0).a, fx)
+	var b: float = lerpf(im.get_pixel(x0, (y0 + 1) % n).a, im.get_pixel((x0 + 1) % n, (y0 + 1) % n).a, fx)
+	return lerpf(a, b, y - floorf(y))
+
+
+## quanta parte del mare è bianca nel punto vero p (la formula di mare.gdshader da lontano, senza vento a raffiche)
+func _bianco(p: Vector2, s0: Image, s1: Image, rotta: bool) -> float:
+	var q0: Vector2 = TramaMare.storto(0, p) if rotta else p
+	var q1: Vector2 = TramaMare.storto(1, p) if rotta else p
+	var nata: float = maxf(_leggi(s0, q0 / 523.0), _leggi(s1, q1 / 89.0) * 0.7)
+	return clampf(nata * 0.8 * 0.6 * (TramaMare.porta(p) if rotta else 1.0), 0.0, 1.0)
+
+
+## il difetto: da 300 m sul telefono i puntini di schiuma stavano in fila, a griglia, col passo delle tessere
+func prova_la_schiuma_non_si_ripete_a_griglia() -> void:
+	var s0: Image = _schiuma(0, 5)
+	var s1: Image = _schiuma(1, 5)
+	var passi: Array[Vector2] = [Vector2(89, 0), Vector2(0, 89), Vector2(89, 89), Vector2(178, 0), Vector2(523, 0), Vector2(0, 523)]
+	var peggio: Array[float] = [0.0, 0.0]
+	var medie: Array[float] = [0.0, 0.0]
+	for rotta: int in [1, 0]:
+		var qui := PackedFloat32Array()
+		var punti := PackedVector2Array()
+		for j: int in 180:
+			for i: int in 180:
+				# un quadrato di 2 km al largo; il passo non divide nessuna tessera
+				var p := Vector2(-14000.0 + i * 11.3 + (j % 3) * 1.7, 12000.0 + j * 11.3 + (i % 5) * 1.3)
+				punti.append(p)
+				qui.append(_bianco(p, s0, s1, rotta == 1))
+		var media: float = 0.0
+		var quadrati: float = 0.0
+		for v: float in qui:
+			media += v
+			quadrati += v * v
+		media /= qui.size()
+		var varianza: float = quadrati / qui.size() - media * media
+		medie[rotta] = media
+		for passo: Vector2 in passi:
+			var somma: float = 0.0
+			var media_la: float = 0.0
+			for k: int in punti.size():
+				var la: float = _bianco(punti[k] + passo, s0, s1, rotta == 1)
+				somma += qui[k] * la
+				media_la += la
+			var c: float = (somma / qui.size() - media * media_la / qui.size()) / varianza
+			peggio[rotta] = maxf(peggio[rotta], c)
+			if rotta == 1:
+				verifica(c < 0.2, "schiuma a %s m: somiglianza %.2f" % [passo, c])
+	verifica(medie[1] > medie[0] * 0.3 and medie[1] > 0.001, "anche qui le creste ci sono: %.4f del mare è bianco" % medie[1])
+	var porta: float = 0.0
+	for i: int in 4000:
+		porta += TramaMare.porta(Vector2(fposmod(i * 977.7, 40000.0) - 20000.0, fposmod(i * 3571.3, 40000.0) - 20000.0))
+	verifica(absf(porta / 4000.0 - 1.0) < 0.2, "sul mare intero le creste sono quante prima (la porta in media vale %.2f)" % (porta / 4000.0))
+	verifica(peggio[0] > 0.5, "e senza storcere la prova se ne accorge: somiglianza %.2f" % peggio[0])
+	nota("somiglianza massima ai passi delle tessere: %.2f (senza il rimedio %.2f)" % [peggio[1], peggio[0]])
+
+
+## byte di una texture nella memoria video, mipmap comprese
+func _pesa(t: Texture) -> float:
+	var strati: int = 1
+	var lato := Vector2i.ZERO
+	var formato: Image.Format = Image.FORMAT_RGBA8
+	var mipmap: bool = true
+	if t is TextureLayered:
+		var l := t as TextureLayered
+		strati = l.get_layers()
+		lato = Vector2i(l.get_width(), l.get_height())
+		formato = l.get_format()
+		mipmap = l.has_mipmaps()
+	else:
+		lato = Vector2i((t as Texture2D).get_width(), (t as Texture2D).get_height())
+		formato = (t as Texture2D).get_image().get_format()
+	var a_testa: float = 4.0
+	if formato in [Image.FORMAT_BPTC_RGBA, Image.FORMAT_ASTC_4x4, Image.FORMAT_DXT5, Image.FORMAT_ETC2_RGBA8]:
+		a_testa = 1.0
+	return lato.x * lato.y * strati * a_testa * (4.0 / 3.0 if mipmap else 1.0)
+
+
+## il mare sul telefono pesava 16 MB, 11 di pendenze non compresse
+func prova_la_memoria_delle_onde_sta_sotto_il_tetto() -> void:
+	const TETTI: Dictionary[String, float] = {"mobile": 8.5, "low": 8.5, "medium": 10.0, "high": 10.0, "ultra": 10.0}
+	for nome: String in TETTI:
+		var mare: Oceano = _mare(nome)
+		var totale: float = 0.0
+		for chiave: StringName in [&"spost0", &"spost1", &"pend0", &"pend1", &"pend2", &"dettagli", &"schiuma_trama"]:
+			var t: Texture = mare._mat.get_shader_parameter(chiave)
+			verifica(t != null, "%s: c'è %s" % [nome, chiave])
+			if t != null:
+				totale += _pesa(t) / 1048576.0
+		for i: int in 2:
+			var p: TextureLayered = mare._mat.get_shader_parameter("pend%d" % i)
+			verifica(p.get_layers() == 64 and p.get_format() in [Image.FORMAT_BPTC_RGBA, Image.FORMAT_ASTC_4x4],
+					"%s: le pendenze %d sono compresse (64 strati)" % [nome, i])
+		verifica(totale < TETTI[nome], "%s: le texture del mare pesano %.1f MB (tetto %.1f)" % [nome, totale, TETTI[nome]])
+		nota("%s: texture del mare %.2f MB" % [nome, totale])
+		mare.free()
+
+
+## il difetto: al tramonto e all'alba la striscia del sole era un nastro bianco che bruciava
+func prova_il_sole_sull_acqua_non_brucia() -> void:
+	var codice: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var trovato: RegExMatch = RegEx.create_from_string("float fondo_luce = spec / \\(1\\.0 \\+ spec \\* mix\\(1\\.0, ([0-9.]+), basso\\)\\);").search(codice)
+	verifica(trovato != null, "il bagliore continuo sotto le scintille è compresso")
+	if trovato != null:
+		var k: float = trovato.get_string(1).to_float()
+		verifica(3.2 / (1.0 + 3.2 * k) < 0.55, "col sole basso non supera metà del colore del sole (%.2f)" % (3.2 / (1.0 + 3.2 * k)))
+	verifica(codice.contains("col += oro * (fondo_luce + luccica") and not codice.contains("col += sole * spec"),
+			"sopra, scintille separate e dorate")
+	verifica(codice.contains("float presso_q = (1.0 - smoothstep(VICINO_DA, VICINO_A, impronta))") and codice.contains("const float VICINO_A = 0.55;"),
+			"il dettaglio radente si spegne quando un pixel copre mezzo metro: da quota non brulica")

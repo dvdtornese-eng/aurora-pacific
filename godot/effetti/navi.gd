@@ -88,6 +88,14 @@ func fuochi(chi: int) -> int:
 	return _stati[chi].fuochi.size() if _stati.has(chi) else 0
 
 
+## di notte: ogni focolaio si specchia nel mare (EffettiNotte)
+func luci(l: LuciNotte) -> void:
+	for s: Stato in _stati.values():
+		if not s.finita and is_instance_valid(s.vista):
+			for f: Focolaio in s.fuochi:
+				l.fuoco(_sulla_nave(s, f.locale) + Vector3.UP * 5.0, 9.0 + 9.0 * f.forza, minf(1.0, f.forza + 0.3), true)
+
+
 func brucia(v: VistaMezzo, locale: Vector3, forza: float) -> void:
 	var s: Stato = _stato(v)
 	if s == null:

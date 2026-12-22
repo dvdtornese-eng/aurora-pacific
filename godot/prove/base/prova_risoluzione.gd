@@ -26,20 +26,38 @@ func prova_scende_quanto_serve() -> void:
 		verifica(r.scala >= 0.67, "senza buttare via risoluzione (%.2f)" % r.scala)
 
 
-func prova_non_balla() -> void:
+## ogni cambio ferma il gioco 130 ms: in dieci minuti di battaglia, col carico che va e viene, non più di due
+func prova_in_volo_scende_e_basta() -> void:
 	for si_sa: bool in [true, false]:
 		var r: Risoluzione.Regolatore = Risoluzione.Regolatore.new(1.0, 0.5)
-		var cambi: int = _vola(r, 600.0, 24.0, si_sa)
-		verifica(cambi <= (2 if si_sa else 12), "dieci minuti allo stesso carico: %d cambi (tempo noto: %s)" % [cambi, si_sa])
+		var cambi: int = 0
+		for giro: int in 10:
+			cambi += _vola(r, 40.0, 24.0, si_sa)
+			cambi += _vola(r, 20.0, 9.0, si_sa)
+		verifica(cambi <= 2, "dieci minuti: %d cambi (tempo noto: %s)" % [cambi, si_sa])
+		verifica(r.scala < 1.0, "resta dove regge il momento peggiore")
 
 
-func prova_risale_quando_avanza() -> void:
+## quello che si impara in un volo serve al volo dopo: parte già dalla scala giusta, senza secondi lenti e senza cambi
+func prova_il_volo_dopo_parte_giusto() -> void:
 	for si_sa: bool in [true, false]:
-		var r: Risoluzione.Regolatore = Risoluzione.Regolatore.new(1.0, 0.5)
-		_vola(r, 20.0, 45.0, si_sa)
-		verifica(r.scala <= 0.58, "vicino alle nuvole scende (%.2f)" % r.scala)
-		_vola(r, 180.0, 9.0, si_sa)
-		vicino(r.scala, 1.0, 0.001, "e poi risale fino in cima (tempo noto: %s)" % si_sa)
+		var primo: Risoluzione.Regolatore = Risoluzione.Regolatore.new(1.0, 0.5)
+		_vola(primo, 300.0, 24.0, si_sa)
+		verifica(primo.ha_imparato(), "ha imparato")
+		vicino(primo.prossima(), primo.scala, 0.001, "stesso carico: si riparte da lì")
+		var dopo: Risoluzione.Regolatore = Risoluzione.Regolatore.new(1.0, 0.5)
+		dopo.parti_da(primo.prossima())
+		uguale(_vola(dopo, 300.0, 24.0, si_sa), 0, "il secondo volo non cambia mai scala")
+		var leggero: Risoluzione.Regolatore = Risoluzione.Regolatore.new(1.0, 0.5)
+		leggero.parti_da(0.5)
+		_vola(leggero, 300.0, 9.0, si_sa)
+		vicino(leggero.prossima(), 0.58, 0.001, "un volo leggero: il prossimo parte un gradino più su")
+
+
+func prova_un_volo_breve_non_insegna_niente() -> void:
+	var r: Risoluzione.Regolatore = Risoluzione.Regolatore.new(1.0, 0.5)
+	_vola(r, 10.0, 9.0, true)
+	verifica(not r.ha_imparato(), "dieci secondi tranquilli non dicono quanto regge")
 
 
 func prova_se_il_freno_e_il_processore_non_tocca_niente() -> void:
