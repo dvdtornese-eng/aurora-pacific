@@ -202,6 +202,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome)
 		a.ruolo = g.ruolo
 		a.livrea = StringName(d.get("livrea", ""))
+		a.visto_come = StringName(d.get("visto_come", ""))
 		a.modello = VoloLontano.new()
 		var p: PilotaIA = PilotaIA.new(a, esperto, seme)
 		p.casa = g.inizio

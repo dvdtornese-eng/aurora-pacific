@@ -32,6 +32,7 @@ var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) a
 
 var _scorta: Scorta = null                 ## dal briefing in poi, finché si resta su quella missione
 var _da_ripresa: bool = false
+var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -56,6 +57,8 @@ func _ready() -> void:
 		attesa = (load(ATTESA) as PackedScene).instantiate() as Attesa
 		add_child(attesa)
 		await attesa.pronta
+	if opzioni.has("missione"):
+		await _fai_arrivare()
 	await vai(prima)
 	if attesa != null:
 		attesa.congeda()
@@ -79,6 +82,23 @@ func scegli(id_missione: StringName) -> bool:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
 	missione = d if d is Dictionary else { "id": String(id_missione) }
 	return d is Dictionary
+
+
+## nel browser ciò che serve alla missione scelta arriva adesso, prima del briefing. Falso se chi gioca ci rinuncia; dove il gioco è
+## intero non aspetta niente
+func _fai_arrivare() -> bool:
+	if _scarico != null:                    # ne sta già arrivando una
+		return false
+	var servono: Array[StringName] = Pacchetti.della_missione(missione)
+	if Pacchetti.mancano(servono).is_empty():
+		return true
+	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
+	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
+	add_child(_scarico)
+	var arrivati: bool = await _scarico.porta(servono)
+	_scarico.queue_free()
+	_scarico = null
+	return arrivati
 
 
 ## cambia scena dietro al sipario. Le schermate che non ci sono ancora si saltano
@@ -136,6 +156,8 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 		&"gioca":
 			scegli(StringName(dati.get("missione", "")))
 			missione.merge(dati, true)
+			if not await _fai_arrivare():
+				return
 			vai(&"briefing" if esiste(&"briefing") else &"volo")
 		&"vola", &"riprova":
 			vai(&"volo")

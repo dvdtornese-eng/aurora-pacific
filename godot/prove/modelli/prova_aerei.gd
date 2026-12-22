@@ -135,6 +135,89 @@ func prova_ogiva_resta_intera() -> void:
 
 
 ## chi ha i freni in picchiata li apre in due: sopra vanno su, sotto (gli stessi del flap) giù. All'atterraggio scende solo la metà di sotto
+## Un pezzo di pala rimasto fuori dal taglio dell'elica resta fermo in aria davanti all'ala (visto sul G4M):
+## ogni isola del corpo deve stare vicina alla pelle dell'aereo.
+func prova_niente_pezzi_in_aria() -> void:
+	for id: String in _tutti():
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		var m: Node = (load(s.scena) as PackedScene).instantiate()
+		var corpo: MeshInstance3D = m.get_node("Vicino").find_child("Corpo", true, false) as MeshInstance3D
+		if corpo == null:
+			nota("%s: nessun nodo «Corpo»" % id)
+			m.free()
+			continue
+		for resto: Array in _pezzi_in_aria(corpo.mesh, 0.3):
+			verifica(false, "%s: un pezzo di %d punti sta in aria a %s, a più di 30 cm dall'aereo" % [id, resto.size(), resto[0]])
+		m.free()
+	# il controllo sa trovare il guasto: un corpo con un triangolino a un metro
+	var finto: ArrayMesh = ArrayMesh.new()
+	var a: Array = BoxMesh.new().get_mesh_arrays()
+	var punti: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for p: Vector3 in [Vector3(1.6, 0, 0), Vector3(1.7, 0, 0), Vector3(1.6, 0.1, 0)]:
+		indici.append(punti.size())
+		punti.append(p)
+	var b: Array = []
+	b.resize(Mesh.ARRAY_MAX)
+	b[Mesh.ARRAY_VERTEX] = punti
+	b[Mesh.ARRAY_INDEX] = indici
+	finto.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+	uguale(_pezzi_in_aria(finto, 0.3).size(), 1, "il controllo trova il pezzo in aria messo apposta")
+
+
+## le isole di una mesh che stanno tutte a più di `lontano` dai punti dell'isola più grande
+func _pezzi_in_aria(mesh: Mesh, lontano: float) -> Array[Array]:
+	var chi: Dictionary[Vector3i, int] = {}
+	var dove: PackedVector3Array = []
+	var padre: PackedInt32Array = []
+	for i_s: int in mesh.get_surface_count():
+		var a: Array = mesh.surface_get_arrays(i_s)
+		var punti: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var di: PackedInt32Array = []
+		for p: Vector3 in punti:
+			var k: Vector3i = Vector3i((p * 1000.0).round())
+			if not chi.has(k):
+				chi[k] = dove.size()
+				padre.append(dove.size())
+				dove.append(p)
+			di.append(chi[k])
+		for i: int in range(0, indici.size(), 3):
+			var r: int = _capo(padre, di[indici[i]])
+			padre[_capo(padre, di[indici[i + 1]])] = r
+			padre[_capo(padre, di[indici[i + 2]])] = r
+	var isole: Dictionary[int, Array] = {}
+	for i: int in dove.size():
+		var r: int = _capo(padre, i)
+		if not isole.has(r):
+			isole[r] = []
+		isole[r].append(dove[i])
+	var grande: int = -1
+	for r: int in isole:
+		if grande < 0 or isole[r].size() > isole[grande].size():
+			grande = r
+	var fuori: Array[Array] = []
+	for r: int in isole:
+		if r == grande:
+			continue
+		var vicino: float = INF
+		for p: Vector3 in isole[r]:
+			for q: Vector3 in isole[grande]:
+				vicino = minf(vicino, p.distance_squared_to(q))
+			if vicino < lontano * lontano:
+				break
+		if vicino > lontano * lontano:
+			fuori.append(isole[r])
+	return fuori
+
+
+func _capo(padre: PackedInt32Array, i: int) -> int:
+	while padre[i] != i:
+		padre[i] = padre[padre[i]]
+		i = padre[i]
+	return i
+
+
 func prova_freni_in_picchiata() -> void:
 	for id: String in _tutti():
 		if not StringName(id) in ComandiGiocatore.CON_FRENI_PICCHIATA:

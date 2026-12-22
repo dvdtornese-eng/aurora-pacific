@@ -1,0 +1,280 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. La radio fra caccia qui non c'è: «io» sono i pensieri di chi vola, a voce bassa e senza filtro. In volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op2-g2",
+ "voci": {
+  "capo": {
+   "chi": "Il capo della pattuglia di Zero, l'Uno",
+   "tono": "uomo sui trent'anni, calmo, asciutto; spiega una cosa difficile come se fosse semplice",
+   "canale": "sul ponte di volo prima del decollo: vento, molti motori che scaldano, nessuna radio"
+  },
+  "io": {
+   "chi": "Chi vola: il Due",
+   "tono": "ragazzo di ventitré anni, pensa a voce bassa, frasi corte, mai eroico",
+   "canale": "nessuna radio e nessun filtro: voce vicinissima, con il motore attutito dietro"
+  }
+ },
+ "testi": {
+  "op2-g2.titolo": {
+   "en": "MORNING ESCORT",
+   "it": "La scorta del mattino"
+  },
+  "op2-g2.luogo": {
+   "en": "Coral Sea, May 8, 1942. About 1110 hours",
+   "it": "Mar dei Coralli, 8 maggio 1942. Verso le 11:10"
+  },
+  "op2-g2.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "One of our scouts has found the two American carriers.",
+     "it": "Un nostro ricognitore ha trovato le due portaerei americane."
+    },
+    {
+     "en": "Sixty-nine of us are going. The slowest are the ones with the torpedo, and they're ours.",
+     "it": "Andiamo in sessantanove. I più lenti sono quelli con il siluro, e li portiamo noi."
+    },
+    {
+     "en": "Over the last few miles they can't turn and they can't fight.",
+     "it": "Negli ultimi chilometri non possono virare e non possono combattere."
+    },
+    {
+     "en": "So don't count your victories. Hit the enemy once and let them chase you.",
+     "it": "Quindi non contate gli abbattuti. Colpite il nemico una volta e fatevi inseguire."
+    },
+    {
+     "en": "Anyone looking at you isn't looking at them. Then come straight back: there are always more.",
+     "it": "Chi guarda voi non guarda loro. Poi tornate subito: ne arrivano sempre altri."
+    }
+   ]
+  },
+  "op2-g2.obiettivo.scorta": {
+   "en": "Get at least three torpedo planes to the drop",
+   "it": "Porta al lancio almeno tre aerosiluranti"
+  },
+  "op2-g2.obiettivo.alto": {
+   "en": "Two fighters from above: hit one and make them chase you",
+   "it": "Due caccia dall'alto: colpiscine uno e fatti inseguire"
+  },
+  "op2-g2.obiettivo.ritorno": {
+   "en": "Two fighters are after the planes that dropped: draw them off",
+   "it": "Due caccia inseguono chi ha già lanciato: attirali su di te"
+  },
+  "op2-g2.stella.1": {
+   "en": "The torpedo planes reach the drop",
+   "it": "Gli aerosiluranti arrivano al lancio"
+  },
+  "op2-g2.stella.2": {
+   "en": "At least four torpedo planes reach the drop",
+   "it": "Almeno quattro aerosiluranti arrivano al lancio"
+  },
+  "op2-g2.stella.3": {
+   "en": "Shoot down three aircraft",
+   "it": "Abbatti tre aerei"
+  },
+  "op2-g2.radio.fa_strada": {
+   "voce": "io",
+   "en": "The scout who found them is leading us. He was on his way home.",
+   "it": "Davanti a noi c'è il ricognitore che li ha trovati. Stava tornando a casa."
+  },
+  "op2-g2.radio.benzina": {
+   "voce": "io",
+   "en": "He turned around to show us the way. Now he won't have enough fuel.",
+   "it": "È tornato indietro per farci strada. Adesso la benzina non gli basta più."
+  },
+  "op2-g2.radio.saluta": {
+   "voce": "io",
+   "en": "He's rocking his wings. From here, we know the way.",
+   "it": "Batte le ali. Da qui la strada la sappiamo."
+  },
+  "op2-g2.radio.due_alti": {
+   "voce": "io",
+   "en": "Two fighters, high on the right. They're diving on ours.",
+   "it": "Due caccia, in alto a destra. Scendono sui nostri."
+  },
+  "op2-g2.radio.un_colpo": {
+   "voce": "io",
+   "en": "One hit is enough. As long as they look at me.",
+   "it": "Un colpo basta. Basta che guardino me."
+  },
+  "op2-g2.radio.mi_guardano": {
+   "voce": "io",
+   "en": "There. Now they want me.",
+   "it": "Ecco. Adesso vogliono me."
+  },
+  "op2-g2.radio.basta": {
+   "voce": "io",
+   "en": "Enough. Ours are already far ahead. Go back.",
+   "it": "Adesso basta. I nostri sono già lontani. Torna."
+  },
+  "op2-g2.radio.uno_brucia": {
+   "voce": "io",
+   "en": "One of ours is burning. He's still flying straight.",
+   "it": "Uno dei nostri brucia. Vola ancora dritto."
+  },
+  "op2-g2.radio.scie": {
+   "voce": "io",
+   "en": "Wakes. Two carriers, and all the others around them.",
+   "it": "Le scie. Due portaerei, e intorno tutte le altre."
+  },
+  "op2-g2.radio.si_dividono": {
+   "voce": "io",
+   "en": "They're splitting up. Three go straight in, and those are mine.",
+   "it": "Si dividono. Tre vanno dritti alla nave, e quelli sono miei."
+  },
+  "op2-g2.radio.bassi": {
+   "voce": "io",
+   "en": "Down low: dive bombers. They're using them as fighters, and they're waiting for us.",
+   "it": "In basso: bombardieri. Li usano come caccia, e aspettano noi."
+  },
+  "op2-g2.radio.in_coda": {
+   "voce": "io",
+   "en": "They're behind ours. If I don't get down there, they'll take them one by one.",
+   "it": "Sono in coda ai nostri. Se non scendo, li prendono uno alla volta."
+  },
+  "op2-g2.radio.contro_di_me": {
+   "voce": "io",
+   "en": "They're turning into me. These ones don't run.",
+   "it": "Si girano contro di me. Questi non scappano."
+  },
+  "op2-g2.radio.non_restare": {
+   "voce": "io",
+   "en": "Don't stay here and dance. Go back to ours.",
+   "it": "Non restare qui a girare. Torna dai nostri."
+  },
+  "op2-g2.radio.uno_giu": {
+   "voce": "io",
+   "en": "One down, with his torpedo.",
+   "it": "Uno è giù, con il suo siluro."
+  },
+  "op2-g2.radio.altri_due": {
+   "voce": "io",
+   "en": "Two more, from above. And the ships have started shooting.",
+   "it": "Altri due, dall'alto. E le navi hanno cominciato a sparare."
+  },
+  "op2-g2.radio.anche_questi": {
+   "voce": "io",
+   "en": "These too. A few more seconds. Straight, straight.",
+   "it": "Anche questi. Ancora pochi secondi. Dritti, dritti."
+  },
+  "op2-g2.radio.dal_capo": {
+   "voce": "io",
+   "en": "On the other side one of the leader's is falling. He has two left.",
+   "it": "Dall'altra parte cade uno di quelli del capo. Gliene restano due."
+  },
+  "op2-g2.radio.lanciano": {
+   "voce": "io",
+   "en": "They've dropped! Now they can turn.",
+   "it": "Hanno lanciato! Adesso possono virare."
+  },
+  "op2-g2.radio.ne_restano_due": {
+   "voce": "io",
+   "en": "Two left. That's not enough for a ship like that.",
+   "it": "Ne restano due. Non bastano, per una nave così."
+  },
+  "op2-g2.radio.giro_largo": {
+   "voce": "io",
+   "en": "I can't follow them over the ships. I'll meet them on the other side.",
+   "it": "Sopra le navi non posso seguirli. Li aspetto dall'altra parte."
+  },
+  "op2-g2.radio.colonna": {
+   "voce": "io",
+   "en": "A column of water, taller than the ship.",
+   "it": "Una colonna d'acqua, più alta della nave."
+  },
+  "op2-g2.radio.dall_alto": {
+   "voce": "io",
+   "en": "And our dive bombers, from above. Two flashes on the deck.",
+   "it": "E i nostri bombardieri, dall'alto. Due lampi sul ponte."
+  },
+  "op2-g2.radio.due_dietro": {
+   "voce": "io",
+   "en": "They're coming out low, with two fighters behind them.",
+   "it": "Escono bassi, e hanno due caccia dietro."
+  },
+  "op2-g2.radio.lasciateli": {
+   "voce": "io",
+   "en": "Leave them alone. Look at me.",
+   "it": "Lasciateli stare. Guardate me."
+  },
+  "op2-g2.radio.addosso": {
+   "voce": "io",
+   "en": "They're right behind the last one. One hit, even from far away.",
+   "it": "Sono addosso all'ultimo. Un colpo, anche da lontano."
+  },
+  "op2-g2.radio.tornava": {
+   "voce": "io",
+   "en": "He'd already dropped. He was going home.",
+   "it": "Aveva già lanciato. Stava tornando a casa."
+  },
+  "op2-g2.radio.contiamoci": {
+   "voce": "io",
+   "en": "Nobody behind us anymore. I count them: fewer than this morning.",
+   "it": "Dietro non c'è più nessuno. Li conto: sono meno di stamattina."
+  },
+  "op2-g2.radio.non_ce": {
+   "voce": "io",
+   "en": "I look for the scout. The sky is empty.",
+   "it": "Cerco il ricognitore. Il cielo è vuoto."
+  },
+  "op2-g2.radio.mi_ha_preso": {
+   "voce": "io",
+   "en": "I'm hit. No armor back here. Get out, hard.",
+   "it": "Mi ha preso. Qui dietro non c'è corazza. Via, stretto."
+  },
+  "op2-g2.radio.dove_vado": {
+   "voce": "io",
+   "en": "Where am I going? Ours are the other way.",
+   "it": "Dove vado? I nostri sono dall'altra parte."
+  },
+  "op2-g2.debriefing.vittoria": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "They dropped. Two torpedoes hit.",
+     "it": "Hanno lanciato. Due siluri a segno."
+    },
+    {
+     "en": "You came back every time. That's the hard part: leaving a fight you're winning.",
+     "it": "Sei tornato ogni volta. È quella la parte difficile: lasciare un duello che stai vincendo."
+    },
+    {
+     "en": "The scout hasn't landed. We're not waiting for him anymore.",
+     "it": "Il ricognitore non è atterrato. Non lo aspettiamo più."
+    }
+   ]
+  },
+  "op2-g2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Too few of them reached the drop.",
+     "it": "Ne sono arrivati troppo pochi."
+    },
+    {
+     "en": "Don't try to shoot them all down. One hit, and they turn on you.",
+     "it": "Non cercare di abbatterli tutti. Un colpo, e si girano verso di te."
+    },
+    {
+     "en": "Then leave them there, and go back to ours.",
+     "it": "Poi lasciali lì, e torna dai nostri."
+    }
+   ]
+  },
+  "op2-g2.fine.vittoria": {
+   "en": "They reached the drop",
+   "it": "Sono arrivati al lancio"
+  },
+  "op2-g2.fine.sconfitta": {
+   "en": "The torpedo planes never reached the ship",
+   "it": "Gli aerosiluranti non sono arrivati alla nave"
+  },
+  "op2-g2.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op2-g2.storia": {
+   "en": "They attacked from both sides of the bow at once. Two torpedoes hit the Lexington, then two bombs, and that afternoon she was abandoned. The Zeros had shot down four Dauntlesses of the low patrol. But of the fifty-one bombers that left that morning, twenty-one did not come back. Neither did the scout who had found the fleet and turned around to show them the way.",
+   "it": "Attaccarono insieme dai due lati della prua. Due siluri colpirono la Lexington, poi due bombe, e nel pomeriggio fu abbandonata. Gli Zero avevano abbattuto quattro Dauntless della pattuglia bassa. Ma dei cinquantuno bombardieri partiti quella mattina, ventuno non tornarono. Non tornò neanche il ricognitore che aveva trovato la flotta e si era voltato per fare strada."
+  }
+ }
+}

@@ -8,7 +8,7 @@ const FINTI: String = "aurora/collaudo/tacca"
 
 ## telefono o tablet, anche dentro il browser (lì «mobile» è falso)
 static func e_telefono() -> bool:
-	return OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
+	return OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android") or PaginaWeb.e_ipad()
 
 
 ## margini dell'area sicura in pixel della finestra: x sinistra, y alto, z destra, w basso
@@ -16,6 +16,9 @@ static func margini(finestra: Window) -> Vector4:
 	if ProjectSettings.has_setting(FINTI):
 		var t: Array = ProjectSettings.get_setting(FINTI)
 		return Vector4(t[0], t[1], t[2], t[3])
+	# nel browser Godot non sa niente della tacca: la dice la pagina, in punti
+	if finestra != null and PaginaWeb.web:
+		return PaginaWeb.margini(finestra.size) * maxf(1.0, DisplayServer.screen_get_scale())
 	if finestra == null or not OS.has_feature("mobile"):
 		return Vector4.ZERO
 	var s: Rect2i = DisplayServer.get_display_safe_area()

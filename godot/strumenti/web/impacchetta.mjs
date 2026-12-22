@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// Dall'esportazione «Web» di Godot alla cartella da mettere sul sito.
+//   node godot/strumenti/web/impacchetta.mjs --da <cartella con index.js, index.wasm, index.pck [e pacchetti/*.pck]> --in <cartella nuova>
+// Motore e pacchetti diventano gzip in pezzi piccoli (.bin): un file da 100 MB su un telefono si perde a metà, un pezzo si riprende.
+// Nel nome di ogni pezzo c'è l'impronta del contenuto: dopo un aggiornamento nessun browser mescola il vecchio col nuovo.
+// La pagina esce senza script scritti dentro: le regole di sicurezza di tornil.it li bloccano.
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import crypto from 'node:crypto';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+
+const QUI = path.dirname(fileURLToPath(import.meta.url));
+const PEZZO = 6 * 1024 * 1024;
+const op = {};
+for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
+if (!op.da || !op.in) { console.error('uso: impacchetta.mjs --da <esportazione> --in <cartella>'); process.exit(2); }
+const DA = path.resolve(op.da), IN = path.resolve(op.in);
+const gzip = promisify(zlib.gzip);
+const impronta = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
+
+for (const f of ['index.js', 'index.wasm', 'index.pck']) if (!fs.existsSync(path.join(DA, f))) { console.error('manca ' + path.join(DA, f)); process.exit(1); }
+fs.rmSync(IN, { recursive: true, force: true });
+fs.mkdirSync(path.join(IN, 'pezzi'), { recursive: true });
+
+async function spezza(file, etichetta) {
+  const intero = fs.readFileSync(file);
+  const stretto = await gzip(intero, { level: 9 });
+  const nome = `${etichetta}-${impronta(intero)}`;
+  const pezzi = [];
+  for (let i = 0; i * PEZZO < stretto.length; i++) {
+    const p = stretto.subarray(i * PEZZO, (i + 1) * PEZZO);
+    const n = `pezzi/${nome}-${String(i).padStart(2, '0')}.bin`;
+    fs.writeFileSync(path.join(IN, n), p);
+    pezzi.push({ nome: n, byte: p.length });
+  }
+  return { byte: intero.length, pezzi };
+}
+
+const file = {
+  'index.wasm': await spezza(path.join(DA, 'index.wasm'), 'motore'),
+  'index.pck': await spezza(path.join(DA, 'index.pck'), 'gioco'),
+};
+const pacchetti = {};
+const altri = path.join(DA, 'pacchetti');
+if (fs.existsSync(altri)) {
+  for (const f of fs.readdirSync(altri).filter((n) => n.endsWith('.pck')).sort()) {
+    const nome = f.slice(0, -4);
+    if (!/^[a-z0-9_-]+$/.test(nome)) { console.error(`nome di pacchetto non ammesso: ${f}`); process.exit(1); }
+    pacchetti[nome] = await spezza(path.join(altri, f), nome);
+  }
+}
+
+// ciò che serve al motore, dalla pagina che ha scritto Godot
+const pagina = fs.readFileSync(path.join(DA, 'index.html'), 'utf8');
+const trovata = pagina.match(/GODOT_CONFIG = (\{.*?\});\s*\n/s);
+if (!trovata) { console.error('index.html di Godot è cambiato: non trovo GODOT_CONFIG'); process.exit(1); }
+const g = JSON.parse(trovata[1]);
+const config = {
+  versione: op.versione || new Date().toISOString().slice(0, 16),
+  godot: { ...g, executable: 'index', mainPack: 'index.pck', serviceWorker: '', fileSizes: { 'index.wasm': file['index.wasm'].byte, 'index.pck': file['index.pck'].byte } },
+  file, pacchetti,
+};
+for (const f of fs.readdirSync(DA)) if (/\.worklet\.js$/.test(f)) fs.copyFileSync(path.join(DA, f), path.join(IN, f));
+// il motore tiene i file aperti in memoria: gli si cede il blocco scaricato invece di fargliene fare una copia (200 MB in meno all'avvio)
+const js = fs.readFileSync(path.join(DA, 'index.js'), 'utf8'), copia = 'FS.writeFile(path,new Uint8Array(buffer))';
+if (!js.includes(copia)) { console.error('index.js di Godot è cambiato: non trovo copy_to_fs'); process.exit(1); }
+fs.writeFileSync(path.join(IN, 'motore.js'), js.replace(copia, 'FS.writeFile(path,new Uint8Array(buffer),{canOwn:true})'));
+for (const f of ['pagina.js', 'pagina.css', 'app.webmanifest', 'icona.png']) fs.copyFileSync(path.join(QUI, f), path.join(IN, f));
+let html = fs.readFileSync(path.join(QUI, 'pagina.html'), 'utf8');
+const metti = (vecchio, nuovo) => { if (!html.includes(vecchio)) throw new Error('pagina.html: manca ' + vecchio); html = html.replace(vecchio, () => nuovo); };
+metti('id="configurazione">{}<', `id="configurazione">${JSON.stringify(config).replaceAll('<', '\\u003c')}<`);
+for (const f of ['motore.js', 'pagina.js', 'pagina.css']) metti(`"${f}"`, `"${f}?v=${impronta(fs.readFileSync(path.join(IN, f)))}"`);
+fs.writeFileSync(path.join(IN, 'index.html'), html);
+
+const mb = (n) => (n / 1e6).toFixed(1);
+const stretto = (f) => f.pezzi.reduce((a, p) => a + p.byte, 0);
+console.log(`motore ${mb(stretto(file['index.wasm']))} MB (aperto ${mb(file['index.wasm'].byte)}) · gioco ${mb(stretto(file['index.pck']))} MB (aperto ${mb(file['index.pck'].byte)})`);
+for (const [n, f] of Object.entries(pacchetti)) console.log(`  ${n}: ${mb(stretto(f))} MB (aperto ${mb(f.byte)})`);
+console.log(`PER PARTIRE ${mb(stretto(file['index.wasm']) + stretto(file['index.pck']))} MB · cartella ${IN}`);

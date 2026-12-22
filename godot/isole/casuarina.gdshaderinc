@@ -1,5 +1,13 @@
 // La casuarina: il modello dell'albero vero (una latifoglia) diventa alto, a palchi, con ciuffi di aghi pendenti. La usano la
 // pianta vicina (pianta.gdshader) e chi le scatta la fotografia per quella lontana (cuoci/foto_albero.gdshader).
+// Nelle foto delle piante le foglie hanno tutte la stessa tinta molto verde (rapporto verde/rosso 2,6; il legno 0,75), così la
+// compressione dei telefoni non le scambia per corteccia (cuoci/foglie_e_legno.py): da lì si prende solo la luminosità.
+const vec3 FOGLIA_VERA = vec3(0.80, 1.24, 0.15);         // la tinta che avevano, a luminosità 1
+
+float quanto_foglia(vec3 foto) {
+	return smoothstep(0.88, 1.40, foto.g / max(foto.r, 0.004));
+}
+
 const vec3 CASUARINA_LEGNO = vec3(1.9, 1.78, 1.6);
 // metri del modello compresi nelle due fotografie: lato (e pianta, quadrata), altezza
 const vec2 FOTO_LATO = vec2(12.8, 12.8);

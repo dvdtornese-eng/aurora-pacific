@@ -35,6 +35,9 @@
 | Ingrandimento del 3D: MetalFX semplice su Apple, FSR 1 altrove, sopra il TAA del motore | cinque modi misurati sul Mac: i modi «nel tempo» costano 3-4 ms in più e MetalFX nel tempo ferma il gioco 115 ms a ogni cambio | se in movimento sfarfalla |
 | Il B-25 fa le veci del B-26 nella missione dei siluranti di Midway | stesso ruolo e stessa mole, i quattro B-26 passano lontani | quando arriva il B-26 |
 | Musica: brani nuovi con licenza che permette di ripubblicarli | il repository è pubblico | G4 |
+| **Prima la webapp**: il gioco nuovo si fa per il browser su tornil.it, le app dopo (Davide, 22/12 09:24-09:26) | parole sue: «per ora concentrati solo sulla web app», «ti dirò io quando fare le altre applicazioni» | la riapre Davide |
+| Nel browser il gioco si scarica a pacchetti: partenza, mappa, mezzi e voci della missione scelta | intero pesa circa 800 MB, una missione molto meno; un aereo o una mappa già presi non si riscaricano | coi limiti misurati su iPhone |
+| Il G4M fa le veci di G3M e Ki-21 finché non arrivano | bimotori giapponesi della stessa epoca e mole, visti da qualche centinaio di metri | quando arrivano i modelli |
 
 ## Da chiedere a Davide
 
