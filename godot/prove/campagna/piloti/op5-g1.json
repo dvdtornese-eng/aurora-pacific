@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"dopo": "ultima", "fai": "caccia", "chi": ["c_uno", "c_due", "c_tre"], "bassa": 25},
+  {"dopo": "conta", "fai": "vai", "dove": "convoglio", "quota": 600},
+  {"dopo": "altri", "finche": "conta", "fai": "caccia", "chi": ["b_uno", "b_due", "bicoda"], "bassa": 25},
+  {"dopo": "lascia", "finche": "altri", "fai": "caccia", "chi": ["a_uno", "a_due"], "bassa": 25},
+  {"fai": "fianco", "chi": ["fortezze", "scorta"]}
+ ]
+}

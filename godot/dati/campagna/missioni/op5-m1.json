@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "buna", "data": "1942-12-27", "fuso": 10, "lat": -8.72, "lon": 148.38, "ora": 12.0, "livello": 0.25, "foschia": 0.15, "vento": [-3, 0, -2], "fumi": [{"pos": [3150, -5150], "tipo": "deposito_munizioni", "brucia": "nero"}]},
  "area": {"centro": [500, -6500], "raggio_m": 16500, "tetto_m": 6500, "richiamo": "op5-m1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"d3a": "b5n"},
+ "ripiego_modelli": {},
  "punti": {"cannoni": [4950, 10, -2910], "nord": [1500, 400, -19000], "casa": [-1700, 400, 4980], "in_quota": [2500, 3700, -9000]},
  "giocatore": {"tipo": "p38", "parte": "usa", "ruolo": "caccia", "pos": [-5349, 3850, -12463], "rotta": 116, "velocita": 148, "manetta": 0.95},
  "gruppi": [

@@ -43,5 +43,12 @@ Finita l'ultima missione principale di un'operazione, prima di andare avanti par
 
 **All'apertura non si legge la battaglia**: `avvio/principale.gd` chiama `RipresaFinale` e `SegniScuola` per percorso, mai per nome (`prova_all_apertura_non_si_legge_la_battaglia`).
 
+## Razzi (`nucleo/missione/ordigno.gd`, regole 21)
+Nella Battaglia libera F4U, F6F e P-47 col carico portano otto razzi invece delle bombe (`razzi_x8`): un tocco dello sgancio, due razzi, uno per ala.
+- **Vanno dove guarda il muso**: nessun mirino di caduta. Se una nave o un bersaglio a terra sta entro pochi gradi dal mirino (`AIUTO_RAZZO`) vanno su quello.
+- **Tre a segno su una nave valgono una bomba** (`RAZZI_PER_BOMBA`); a terra ognuno vale un colpo.
+- Spingono dritti per 1,2 secondi, poi cadono: così il conto di dove arrivano è esatto. La velocità aggiunta (420 m/s) è [DA VERIFICARE con i manuali].
+- Fumo: stile `razzo` dei nastri. Suono: evento `SGANCIO`, nome `razzo`. Per guardarli: `vedi.tscn --missione=libera --aereo=f4u --razzi=1500`.
+
 ## Foto delle schermate
 `prove/foto/vedi.tscn` con `strumenti/mondo/scatta.sh` (opzioni in testa a `vedi.gd`): in volo, pausa, modo foto, sfida di un giorno qualsiasi (`--giorno=2026-12-25`) e la ripresa finale (`--ripresa --passo 10`).

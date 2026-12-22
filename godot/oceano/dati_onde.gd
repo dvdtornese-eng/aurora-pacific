@@ -32,7 +32,7 @@ var _n_spost: int
 
 func carica(cascate: int) -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string(VIA_INFO))
-	var grezzi: PackedByteArray = FileAccess.get_file_as_bytes(VIA_DATI).decompress(int(info["byte"]), FileAccess.COMPRESSION_GZIP)
+	var atlanti: PackedByteArray = FileAccess.get_file_as_bytes(VIA_DATI)
 	fotogrammi = int(info["fotogrammi"])
 	_n_spost = int(info["n_spost"])
 	var c: Array = info["cascate"]
@@ -46,7 +46,7 @@ func carica(cascate: int) -> void:
 	hs = Vector2(info["stati"]["calmo"]["hs"], info["stati"]["agitato"]["hs"])
 
 	for i: int in 2:
-		var immagini: Array[Image] = _immagini(grezzi, ["spost%d_calmo" % i, "spost%d_agitato" % i])
+		var immagini: Array[Image] = _immagini(atlanti, ["spost%d_calmo" % i, "spost%d_agitato" % i])
 		for im: Image in immagini:
 			_spost[i].append(im.get_data())
 		if _mip_inizio.is_empty():
@@ -59,20 +59,25 @@ func carica(cascate: int) -> void:
 	if cascate >= 3:
 		tex_pend.append(load(VIA_PEND % 2) as TextureLayered)
 	else:
-		tex_pend.append(_pila(_immagini(grezzi, ["pend2_fermo"])))
+		tex_pend.append(_pila(_immagini(atlanti, ["pend2_fermo"])))
 	cascate_caricate = cascate
-	dettagli = ImageTexture.create_from_image(_immagini(grezzi, ["dettagli"])[0])
+	dettagli = ImageTexture.create_from_image(_immagini(atlanti, ["dettagli"])[0])
 
 
-func _immagini(grezzi: PackedByteArray, nomi: Array) -> Array[Image]:
+## gli strati di ogni voce, tagliati dal suo atlante WebP senza perdita (cuoci/impacca_onde.py)
+func _immagini(atlanti: PackedByteArray, nomi: Array) -> Array[Image]:
 	var fuori: Array[Image] = []
 	for nome: String in nomi:
 		var v: Dictionary = info["voci"][nome]
 		var n: int = int(v["lato"])
-		var peso: int = n * n * 4
+		var colonne: int = int(v["colonne"])
+		var a: int = int(v["inizio"])
+		var atlante: Image = Image.new()
+		if atlante.load_webp_from_buffer(atlanti.slice(a, a + int(v["byte"]))) != OK:
+			push_error("onde.bin: non si legge «%s»" % nome)
+		atlante.convert(Image.FORMAT_RGBA8)   # senza trasparenze WebP torna a tre canali
 		for s: int in int(v["strati"]):
-			var a: int = int(v["inizio"]) + s * peso
-			var im := Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, grezzi.slice(a, a + peso))
+			var im: Image = atlante.get_region(Rect2i(s % colonne * n, s / colonne * n, n, n))
 			im.generate_mipmaps()
 			fuori.append(im)
 	return fuori

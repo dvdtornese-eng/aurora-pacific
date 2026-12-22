@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: il capo dell'attacco parla a 1,5 e a 9,5 secondi, il Due a 6,5 (inneschi della missione), così si sentono anche se il filmato si salta. Si vede prima di tutto il ponte vuoto della portaerei piccola: è la domanda della missione. Numeri di ripresa da rifinire guardandola.",
+ "id": "op9-m3",
+ "comandi_fermi": true,
+ "vero": "La prima ondata della Task Force 38 sopra la Zuiho e la Zuikaku, la mattina del 25 ottobre 1944, con i ponti quasi senza aerei.",
+ "inventato": "Questi quattro Hellcat con le bombe, le parole alla radio, le posizioni delle navi.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-24, 8, 34], "a": [-18, 6, 27], "guarda": [8, -4, -30], "fov": [50, 46], "mano": 0.2, "in_piedi": {"da": [-12, 12, 44], "a": [-9, 9, 36], "guarda": [4, -5, -30], "fov": [62, 58]}, "nota": "Quattro Hellcat con le bombe sotto la pancia, nella luce bassa del mattino. In fondo, piccole, le scie della flotta. Suono: motori regolari, la voce del capo dell'attacco."},
+  {"dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-230, 150, 250], "a": [-200, 125, 190], "guarda": [0, 12, -30], "fov": [46, 43], "mano": 0.1, "in_piedi": {"da": [-150, 190, 300], "a": [-130, 160, 240], "guarda": [0, 10, -20], "fov": [62, 58]}, "nota": "La portaerei piccola da vicino: il ponte è lungo, pulito e vuoto. Suono: vento, macchine lontane, nessuna voce."},
+  {"dura": 3.6, "camera": "legata", "chi": "nave_2", "assetto": "rotta", "da": [95, 16, -150], "a": [80, 13, -125], "guarda": [0, 14, 10], "fov": [48, 45], "mano": 0.15, "in_piedi": {"da": [62, 20, -190], "a": [54, 17, -160], "guarda": [0, 20, 10], "fov": [62, 58]}, "nota": "Il cacciatorpediniere di prua, che taglia l'onda accanto a lei: è quello da far tacere. Suono: la prua nell'acqua, il campanello dei cannoni."},
+  {"dura": 4.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.6, 2.9, 15], "guarda": [0, -0.6, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4.2, 3.9, 19], "guarda": [0, -1.2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: davanti, le navi. La camera si ferma dove comincia il gioco. Suono: una nota tenuta, bassa."}
+ ]
+}
