@@ -179,7 +179,7 @@ const GUASTI = { 'op1-m1': {
   'il capo non accende il fuoco dietro la terza nave': m => { innesco(m, 'oltre_b').allora = innesco(m, 'oltre_b').allora.filter(a => a.tipo !== 'radio'); },
   'chi non sgancia vola per sempre': m => { innesco(m, 'basta').se = { tipo: 'tempo', secondi: 9000 }; },
   'nessuno dice che il tempo finisce': m => { m.inneschi = m.inneschi.filter(i => !['gira', 'ultimo_minuto', 'io_esco'].includes(i.id)); },
-  'la seconda ripresa a cose fatte': m => { innesco(m, 'oltre_c').allora.pop(); innesco(m, 'tutti_fuori').allora.push({ tipo: 'ripresa' }); },
+  'la seconda ripresa a cose fatte': m => { innesco(m, 'ripresa_2').allora = [{ tipo: 'fase', id: 'fuoco' }]; innesco(m, 'tutti_fuori').allora.push({ tipo: 'ripresa' }); },
   'uno strumento da spegnere che non c\'è': m => { innesco(m, 'via').allora[1].spegni = ['radar']; },
   'l\'indovinello segna un\'isola che non c\'è': m => { m.obiettivi[1].segna[0].cosa = 'isola'; },
   'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[2].da = [0, 0, 0]; },

@@ -9194,15 +9194,15 @@
       "Nessuna bomba su un isolotto"
      ],
      "svolgimento": [
-      "0:00 bassi verso il passo di nord-est, tutto spento: due echi uguali, ma il più vicino si muove",
-      "0:42 prima bomba sul mercantile che esce dal passo; l'altra eco è un isolotto vero, con la schiuma intorno",
-      "0:57 un'eco sola e ferma, in acqua nera: è una nave",
-      "1:23 brucia la nave del capo: la terza si vede come una sagoma davanti al fuoco, ma da Moen si accendono i proiettori",
-      "2:02 punto di ripresa: un'altra eco ferma, grande come le altre. Acqua chiara e schiuma: è un isolotto, e chi guarda tiene la bomba",
-      "2:45 l'ultima eco, davanti a Dublon: una petroliera",
-      "3:16 tutti fuori verso est, e il capo conta i suoi"
+      "0:00 bassi verso la barriera, tutto spento: due echi uguali, ma il più vicino si muove",
+      "0:36 prima bomba sul mercantile appena uscito dal passo",
+      "0:38 punto di ripresa: resta l'altra eco, ferma, grande uguale. Acqua chiara e schiuma: è un isolotto, e chi guarda tiene la bomba",
+      "1:17 una nuova eco ferma, a sud, in acqua nera: questa è una nave",
+      "1:55 secondo punto di ripresa: brucia la nave del capo, la terza si vede come una sagoma davanti al fuoco, e da Moen si accendono i proiettori",
+      "2:45 l'ultima eco, davanti a Dublon: una petroliera, per chi ha ancora la quarta bomba",
+      "3:25 tutti fuori verso est, e il capo conta i suoi"
      ],
-     "punto_di_ripresa": "2:02",
+     "punto_di_ripresa": "0:38",
      "obiettivi_dinamici": [
       {
        "se": "il radar dà un'eco ferma, grande come le altre",
@@ -9269,7 +9269,7 @@
      ],
      "inventato": [
       "Il giocatore, il suo equipaggio, il capo, il Tre e tutte le parole alla radio.",
-      "Le navi, i loro posti e che una stesse uscendo dal passo. Gli isolotti sono al loro posto vero, sulla mappa di oggi.",
+      "Le navi, i loro posti e che una stesse uscendo dal passo. L'isolotto è al suo posto vero, sulla mappa di oggi.",
       "Che ogni nave affondi con una bomba, e che la petroliera esploda subito: le bombe avevano la spoletta ritardata.",
       "Tutto in meno di quattro minuti: quella notte ne passarono circa quaranta."
      ],
@@ -9281,7 +9281,7 @@
       "laguna di Truk"
      ],
      "nuovo": [
-      "bersagli da riconoscere al buio: isolotti veri che sul radar sembrano navi",
+      "un bersaglio da riconoscere al buio: un isolotto vero che sul radar sembra una nave",
       "il radar si sente soltanto, dalla voce di chi lo guarda: in cabina non c'è uno schermo"
      ],
      "teatro_kit": "truk",
