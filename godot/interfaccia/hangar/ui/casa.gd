@@ -15,6 +15,7 @@ var riquadro: Rect2                                  ## il posto lasciato all'ae
 var _titolo: Label = KitMenu.etichetta("AURORA PACIFIC")
 var _sotto: Label = KitMenu.etichetta()
 var _riga_volo: Label = KitMenu.etichetta()
+var _stelle: HBoxContainer = null   # le stelle della missione scelta
 var _riga_aereo: Label = KitMenu.etichetta("", TemaUI.SPENTO)
 var _nome_aereo: String = ""
 
@@ -54,11 +55,30 @@ func _scritte() -> void:
 	var largo: float = tasto_volo.size.x - 40.0 * p
 	var chi: String = Traduzioni.t(SceltaVolo.NOMI_MODALITA[SceltaVolo.modalita])
 	if SceltaVolo.modalita == &"campagna":
-		chi += " · " + Traduzioni.intera(SceltaVolo.dati_missione(SceltaVolo.missione_campagna)["nome"])
+		chi += " · " + str(SceltaVolo.dati_missione(SceltaVolo.missione_campagna)["nome"])
 	KitMenu.adatta(_riga_volo, chi, TemaUI.titoli(), 15.0, largo, p)
+	# in campagna l'aereo lo dà la missione: al suo posto stanno le stelle già prese
+	var in_campagna: bool = SceltaVolo.modalita == &"campagna"
+	_riga_aereo.visible = not in_campagna
 	KitMenu.adatta(_riga_aereo, _nome_aereo, TemaUI.testo(), 12.0, largo, p)
-	_sotto.text = Traduzioni.t("MIDWAY ATOLL · JUNE 1942")
+	if _stelle != null:
+		tasto_volo.remove_child(_stelle)
+		_stelle.queue_free()
+		_stelle = null
+	if in_campagna:
+		_stelle = StellaUI.fila(Archivio.missione(SceltaVolo.missione_campagna)["stelle"], 14.0, p)
+		tasto_volo.add_child(_stelle)
+		var w: float = (14.0 * 3.0 + 3.0 * 2.0) * p
+		_stelle.position = Vector2((tasto_volo.size.x - w) * 0.5, tasto_volo.size.y - 19.0 * p)
+	_sotto.text = _dove()
 	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.titoli(), 32.0, tasto_vola.size.x - 24.0 * p, p)
+
+
+## il sottotitolo: dove e quando si vola (senza l'ora)
+func _dove() -> String:
+	if SceltaVolo.modalita != &"campagna":
+		return Traduzioni.t("MIDWAY ATOLL · JUNE 1942")
+	return str(SceltaVolo.dati_missione(SceltaVolo.missione_campagna)["luogo"]).get_slice(". ", 0)
 
 
 func impagina(area: Rect2, p: float) -> void:
@@ -69,7 +89,6 @@ func impagina(area: Rect2, p: float) -> void:
 	var alto_pt: float = area.size.y / p
 	var corpo_titolo: float = clampf(minf(area.size.x / p * 0.085, alto_pt * 0.095), 24.0, 52.0)
 	KitMenu.carattere(_titolo, TemaUI.titoli(), corpo_titolo * p)
-	KitMenu.carattere(_sotto, TemaUI.testo(), clampf(corpo_titolo * 0.42, 11.0, 17.0) * p)
 	_titolo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	_titolo.add_theme_constant_override("shadow_offset_y", int(2.0 * p))
 	_sotto.add_theme_color_override("font_color", TemaUI.OTTONE.lightened(0.35))
@@ -78,7 +97,7 @@ func impagina(area: Rect2, p: float) -> void:
 	# il sottotitolo è piccolo e può finire sul cielo chiaro: un contorno scuro lo tiene leggibile
 	_sotto.add_theme_color_override("font_outline_color", Color(TemaUI.NOTTE, 0.85))
 	_sotto.add_theme_constant_override("outline_size", int(4.0 * p))
-	_sotto.text = Traduzioni.t("MIDWAY ATOLL · JUNE 1942")
+	KitMenu.adatta(_sotto, _dove(), TemaUI.testo(), clampf(corpo_titolo * 0.42, 11.0, 17.0), area.size.x - 12.0 * p, p)
 	var h_titolo: float = corpo_titolo * 1.3 * p
 	var h_sotto: float = h_titolo * 0.6
 	_titolo.size = Vector2(0.0, h_titolo)
