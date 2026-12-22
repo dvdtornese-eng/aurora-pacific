@@ -168,7 +168,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Ombre nel tramonto | 20/11/1943 | Pattugliamento + difesa della flotta | F6F Hellcat | Cercare gli aerosiluranti come ombre nere contro il riflesso del tramonto sull'acqua. |
+| m1 · Ombre nel tramonto | 20/11/1943 | Difesa della flotta + pattugliamento | F6F Hellcat | Scendere a pelo d'acqua e cercare gli aerosiluranti come ombre nere contro la luce del tramonto; quando arrivano dal lato buio, passare oltre e rimetterli davanti al sole. |
 | m2 · Caccia nel buio | 26/11/1943 | Intercettazione + difesa della flotta | F6F Hellcat | Trovare i bombardieri nel buio dalle sole fiammelle dei loro scarichi. |
 | m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Decidere quando il cielo è abbastanza pulito per scendere: ogni caccia lasciato in volo ti attacca. |
 | m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Tenere il cielo sopra la laguna nemica mentre un idrovolante raccoglie un pilota caduto. |
@@ -227,11 +227,11 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Combattimento aereo | 9, più 34 miste | 3 | 16 |
 | Intercettazione | 8 | 4 | 12 |
 | Scorta | 11 | 10 | 1 |
-| Difesa della flotta | 8 | 14 | 5 |
+| Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |
 | Ricognizione | 0 | 8 | 0 |
-| Pattugliamento | 0 | 6 | 3 |
+| Pattugliamento | 0 | 5 | 4 |
 | Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |
@@ -464,9 +464,9 @@ Undici ambienti coprono tutta la campagna. Per l'Atto 1 ne servono sei. Tre esis
 
 | Ambiente | Missioni | Dall'operazione | Quali |
 |---|---|---|---|
-| Mare aperto e flotte | 35 | 1 | le restanti |
+| Mare aperto e flotte | 36 | 1 | le restanti |
 | Isole verdi (Salomone, Leyte, Sibuyan) | 14 | 2 | op2-m2, op4-m2, op4-m4, op4-s1, op4-s2, op4-g1, op6-m1, op6-m2, op6-s1, op6-s2, op6-g1, op9-m2, op9-s1, op9-s2 |
-| Atolli (Midway, Wake, Roi, Tarawa) | 7 | 1 | op1-m2, op1-m3, op1-g2, op3-m1, op3-g1, op7-m1, op7-m3 |
+| Atolli (Midway, Wake, Roi, Tarawa) | 6 | 1 | op1-m2, op1-m3, op1-g2, op3-m1, op3-g1, op7-m3 |
 | Nuova Guinea: montagne e piste | 6 | 5 | op5-m1, op5-m2, op5-m4, op5-s1, op5-s2, op5-g2 |
 | Truk: laguna con isole alte | 4 | 7 | op7-m4, op7-s1, op7-s2, op7-g2 |
 | Coste del Giappone | 4 | 2 | op2-m1, op10-m2, op10-s2, op10-g1 |
