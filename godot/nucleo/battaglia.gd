@@ -36,6 +36,7 @@ var sagome: Sagome = null
 var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
+var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
 var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
 
 var _dati: Dictionary = {}
@@ -190,6 +191,8 @@ func _metti_giocatore(d: Dictionary) -> void:
 	var dn: Danni = giocatore.danni as Danni
 	dn.sconto = DANNO_GIOCATORE[difficolta]
 	dn.pilota_tenace = true
+	dn.intoccabile = _dati.get("senza_danni", false)
+	dn.armamento.presa = presa
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
 	colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
 	if volo_fisico != null:
@@ -466,6 +469,7 @@ func passo(c: ComandiVolo) -> void:
 	Portaerei.passo(self)
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
+	_mirino(c)
 	for a: Aereo in aerei:
 		if a.vivo:
 			armi.spara(a, colpi, _ev, DT, caso)
@@ -517,6 +521,23 @@ func _comandi(c: ComandiVolo) -> void:
 		var e: Evento = evento(Evento.Tipo.RADIO, giocatore.pos)
 		e.nome = _richiamo
 		e.forza = 2.0
+
+
+## chi c'è nel cerchio del mirino, adesso che tutti si sono mossi; e lo sparo di chi gioca a dito
+func _mirino(c: ComandiVolo) -> void:
+	var a_dito: bool = c.fuoco_automatico
+	var cono: float = Presa.CONO[difficolta] * (Presa.A_DITO if a_dito else 1.0) if a_dito or volo_fisico == null else 0.0
+	presa.guarda(giocatore, aerei, cono, (giocatore.danni as Danni).armamento.principale())
+	if not a_dito or not giocatore.vivo:
+		return
+	var a_terra: Array[Mezzo] = []
+	a_terra.append_array(navi)
+	for x: Installazione in installazioni.values():
+		if x.raffiche_per_cadere > 0:
+			a_terra.append(x)
+	if presa.spara(self, a_terra):
+		giocatore.comandi.fuoco = true
+		giocatore.comandi.fuoco_cannone = true
 
 
 ## l'ordine ai gregari e la risposta alla radio: risponde il più vicino, con due frasi a turno. Se non sente nessuno se ne accorge il pilota
