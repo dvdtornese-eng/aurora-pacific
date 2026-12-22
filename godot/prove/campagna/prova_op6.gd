@@ -72,3 +72,57 @@ func prova_chi_bombarda_il_fumo_sbagliato_perde() -> void:
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"erano_nostri"), "la bomba cade su Talpa")
 	uguale(String(b.storia.esito), "sconfitta", "e la missione è persa")
+
+
+## una bomba a un incrociatore intero, l'altra a un altro; poi accanto a chi perde benzina, bassi, fino alla baia. Chi vola dritto li lascia uscire tutti
+func prova_il_porto_di_rabaul() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-m3")
+	verifica(b.storia.scattati.get("adesso", 999.0) < 60.0, "si scende sulle navi entro un minuto")
+	verifica(b.storia.scattati.has(&"primo_colpo") and b.storia.scattati.has(&"liberi"), "un incrociatore colpito, poi gli Zero lontani dal gregario")
+	verifica(not b.storia.scattati.has(&"preso"), "nessuno resta solo")
+	uguale(b.vivi(&"due"), 1, "il gregario torna con gli altri")
+
+
+## chi colpisce i suoi incrociatori e se ne va da solo perde il gregario, e con lui la missione
+func prova_a_rabaul_chi_lascia_il_gregario_perde() -> void:
+	var b: Battaglia = Battaglia.new()
+	var m: Dictionary = Campagna.missione(&"op6-m3").duplicate(true)
+	m["punti"]["via"] = [-5000, 1500, -4500]
+	b.prepara(m, 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op6-m3", 1) as PilotaMissione
+	chi.bravura = 0.6
+	var passi: Array = chi._copione.slice(0, 3)
+	passi.append({"fai": "vai", "dove": "via", "quota": 1500})
+	chi._copione = passi
+	while not b.finita and b.secondi() < 400.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"primo_colpo"), "la bomba va a segno")
+	verifica(b.storia.scattati.has(&"preso"), "ma il gregario resta solo")
+	uguale(String(b.storia.esito), "sconfitta", "e la missione è persa")
+
+
+## in mezzo quando arrivano di fronte, poi gli Zero in coda portati davanti ai mitraglieri dei Liberator, poi sotto a fermare gli idrovolanti
+func prova_il_giorno_di_san_valentino() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-m1")
+	verifica(b.storia.scattati.get("entrano", 999.0) < 60.0, "i primi Zero arrivano entro un minuto")
+	verifica(b.storia.scattati.has(&"consegna_1") and not b.storia.scattati.has(&"soli"), "chi insegue finisce davanti ai mitraglieri")
+	verifica(b.storia.scattati.has(&"liberi_b") and not b.storia.scattati.has(&"presi_b"), "gli idrovolanti non arrivano alla coda")
+	uguale(b.vivi(&"liberator") + b.vivi(&"ultimo"), 9, "tornano tutti e nove, e fino in fondo restano in scena")
+
+
+## chi si porta via gli Zero, lontano dai bombardieri, li lascia soli: ne cadono troppi e la missione è persa
+func prova_a_buin_chi_combatte_lontano_perde() -> void:
+	var b: Battaglia = Battaglia.new()
+	var m: Dictionary = Campagna.missione(&"op6-m1").duplicate(true)
+	m["punti"]["via"] = [12000, 1500, 9000]
+	b.prepara(m, 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op6-m1", 1) as PilotaMissione
+	chi._copione = [{"fai": "vai", "dove": "via", "quota": 1500}]
+	while not b.finita and b.secondi() < 400.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(not b.storia.scattati.has(&"consegna_1"), "nessuno porta gli Zero dai mitraglieri")
+	uguale(String(b.storia.esito), "sconfitta", "e la missione è persa")

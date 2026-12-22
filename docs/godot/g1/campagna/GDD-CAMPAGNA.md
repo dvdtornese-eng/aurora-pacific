@@ -145,19 +145,19 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Fulmini sopra Buna | 27/12/1942 | Combattimento aereo | P-38 Lightning | Uscire con la velocità: con uno Zero alle spalle non si vira, si corre dritti in picchiata, poi si ridà tutto alla quota. |
 | m2 · Il ponte di Wau | 6/2/1943 | Scorta + difesa di una base | P-38 Lightning | Coprire trasporti lenti che si infilano in una valle e si posano in salita. |
 | m3 · Il Mare di Bismarck | 3/3/1943 | Attacco a navi | B-25 Mitchell | Far rimbalzare la bomba sull'acqua contro il fianco della nave, poi saltarne gli alberi. |
-| m4 · Pioggia di paracadute su Wewak (finale) | 17/8/1943 | Attacco a terra | B-25 Mitchell | Attraversare le piste a filo di palme seminando grappoli di bombe appese ai paracadute. |
+| m4 · Pioggia di paracadute su Wewak (finale) | 17/8/1943 | Attacco a terra | B-25 Mitchell | Volare bassi e dritti lungo la fila di aerei parcheggiati, lasciando dietro di sé una fila di bombe appese ai paracadute. |
 | s1 · Allarme su Port Moresby | 12/4/1943 | Difesa di una base + intercettazione | P-38 Lightning | Attaccare i bimotori di muso, tutta la formazione davanti, e rompere un attimo prima dell'urto. |
-| s2 · Gli occhi su Wewak | 13/8/1943 | Ricognizione | F-5 (P-38 da foto) | Volare senza armi: foto ad ali livellate, poi seminare i caccia solo con la velocità. |
+| s2 · Gli occhi su Wewak | 13/8/1943 | Ricognizione | P-38 Lightning | Tenere l'aereo dritto e alla stessa quota da un capo all'altro della pista mentre tutti sparano: chi scansa perde la foto. |
 | g1 · L'inganno dei quadrimotori | 3/3/1943 | Difesa della flotta | A6M Zero | Ignorare i quadrimotori in alto, che attirano lo sguardo, e tuffarsi sui bimotori radenti. |
-| g2 · Scorta su Port Moresby | 12/4/1943 | Scorta + combattimento aereo | A6M Zero | Riportare i bombardieri oltre le creste degli Owen Stanley mentre i P-39 attaccano la ritirata. |
+| g2 · Scorta su Port Moresby | 12/4/1943 | Scorta + combattimento aereo | A6M Zero | Non inseguire i P-38 in discesa: restare in quota accanto ai bimotori e colpirli dove risalgono, quando sono lenti. |
 
 **6. Le Salomone e Rabaul** (febbraio - novembre 1943)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Il giorno di San Valentino | 14/2/1943 | Scorta + combattimento aereo | F4U Corsair | Portare gli Zero che ti inseguono davanti alle mitragliatrici dei quadrimotori amici. |
+| m1 · Il giorno di San Valentino | 14/2/1943 | Scorta + combattimento aereo | F4U Corsair | Chi ha uno Zero in coda non gira con lui: vola dritto accanto ai Liberator e lascia sparare i loro mitraglieri. |
 | m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i sessanta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
-| m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano. |
+| m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Una bomba per nave: chi brucia è già fatto. Si lascia l'incrociatore colpito, anche se basterebbe un'altra bomba per affondarlo, e se ne cerca uno intero. |
 | m4 · Armistice Day (finale) | 11/11/1943 | Difesa della flotta + combattimento aereo | F4U Corsair | Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare. |
 | s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri. |
 | s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota, da solo, per scendere a cacciare gli Zero che mitragliano la spiaggia, e poi risalire. |
@@ -173,8 +173,8 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Riconoscere: accodarsi ad aerei che il capo crede amici, guardarli due volte e decidere se sparare prima di lui. Poi scegliere a terra chi ha già il motore acceso. |
 | m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua. |
 | s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
-| s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Distinguere al buio una nave da un isolotto con il solo aiuto del radar. |
-| g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |
+| s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Capire al buio, dalla sagoma, dall'acqua intorno e da ciò che dice l'uomo del radar, quale eco è una nave e quale un isolotto. |
+| g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare al buio, davanti alla prua e più lontano degli altri, che la nave virando mostri il fianco. |
 | g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
 
 **8. Le Marianne** (11 giugno - agosto 1944)
@@ -196,7 +196,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · L'incursione da Luzon | 24/10/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Non sparare: quando i nemici si chiudono in cerchio si resta sopra ad aspettare, il tempo di una sigaretta, finché il cerchio si rompe da solo. |
 | m2 · La Musashi nel Sibuyan | 24/10/1944 | Siluri + attacco a navi | TBF Avenger | Lanciare a tenaglia con un gregario, da due lati insieme, contro la stessa corazzata. |
-| m3 · Capo Engaño | 25/10/1944 | Attacco a navi + bombardamento | F6F Hellcat | Zittire prima un cacciatorpediniere di scorta, per aprire il varco alla picchiata sulla portaerei. |
+| m3 · Capo Engaño | 25/10/1944 | Attacco a navi + bombardamento | F6F Hellcat | Zittire prima un cacciatorpediniere di scorta con le mitragliatrici, per aprire il varco alla picchiata sulla portaerei e ai siluranti. |
 | m4 · Samar: tenerli occupati (finale) | 25/10/1944 | Attacco a navi + da portaerei | TBF Avenger | Fingere un attacco col siluro che non hai più, per far virare le navi nemiche. |
 | s1 · Il campo di Tacloban | 27/10/1944 | Difesa di una base + intercettazione | P-38 Lightning | Trovare nel crepuscolo chi arriva raso terra, guidati solo dalla voce della torre: acqua, fuochino, fuoco. |
 | s2 · Guardia sul golfo | 1/11/1944 | Pattugliamento + difesa della flotta | P-38 Lightning | Contare gli amici che rientrano: il nemico si accoda a loro, e chi è di troppo va guardato da vicino. |
@@ -207,11 +207,11 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · La spiaggia nera | 19/2/1945 | Attacco a terra + da portaerei | F4U Corsair | Spostare il tiro verso l'interno all'ordine, nell'istante in cui i mezzi toccano riva. |
+| m1 · La spiaggia nera | 19/2/1945 | Attacco a terra + scorta | F4U Corsair | Smettere di sparare: all'ordine il tiro lascia la spiaggia e va 500 metri nell'interno, nell'istante in cui i mezzi toccano la sabbia. |
 | m2 · La prima rotta lunga | 7/4/1945 | Scorta + combattimento aereo | P-51D Mustang | Mettersi davanti ai B-29 e fermare un asso che li attacca di muso. |
 | m3 · L'ultima uscita della Yamato | 7/4/1945 | Siluri + attacco a navi | TBF Avenger | Cercare il fianco scoperto di una corazzata sbandata, che cambia lato a ogni virata. |
 | m4 · Il picchetto numero 15 (finale) | 11/5/1945 | Difesa della flotta | F4U Corsair | Restare incollati a due piccole navi e lasciare gli inseguimenti lontani agli altri caccia. |
-| s1 · Uomini in mare | 7/4/1945 | Ricognizione + scorta | F6F Hellcat | Trovare canotti dalla tintura sull'acqua, poi proteggere l'idrovolante fermo in mare. |
+| s1 · Uomini in mare | 7/4/1945 | Scorta + combattimento aereo | F6F Hellcat | Fare da esca: passare sul cacciatorpediniere e davanti agli Zero perché inseguano te e non l'idrovolante fermo in mare. |
 | s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte. |
 | g1 · Cielo di Chiba | 16/2/1945 | Intercettazione | A6M Zero | Usare le nuvole basse di neve per sparire dagli inseguitori e riapparire alle loro spalle. |
 | g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore dove finisce la nuvola: la radio dice da dove uscirà, e chi è già lì gli arriva in coda. |
@@ -224,18 +224,18 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Tipo di missione | Oggi | Nuova campagna | Anche come secondo tipo |
 |---|---|---|---|
-| Combattimento aereo | 9, più 34 miste | 3 | 16 |
+| Combattimento aereo | 9, più 34 miste | 3 | 17 |
 | Intercettazione | 8 | 5 | 12 |
-| Scorta | 11 | 10 | 2 |
+| Scorta | 11 | 11 | 2 |
 | Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |
-| Ricognizione | 0 | 8 | 0 |
+| Ricognizione | 0 | 7 | 0 |
 | Pattugliamento | 0 | 4 | 4 |
 | Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |
-| Da portaerei | 1 | 3 | 4 |
+| Da portaerei | 1 | 3 | 3 |
 
 <!-- fine:tipi -->
 

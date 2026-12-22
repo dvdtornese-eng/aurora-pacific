@@ -105,6 +105,7 @@ func _entra_due_volte(da: Array) -> Dictionary:
 		elif volta == 2 and d < 2300.0:
 			var sveglie: int = b.batterie.filter(func(x: Batteria) -> bool: return x.accesa and String(x.nome).begins_with("lato_")).size()
 			for i: int in 120:
+				b.eventi.clear()
 				b.passo(chi.decidi(b))
 				b.passo_n += 1
 			return {"sveglie": sveglie, "detto": b.storia.scattati.keys().any(func(id: String) -> bool: return id.begins_with("stesso_"))}
@@ -133,6 +134,7 @@ func prova_op10_g2_le_nuvole_e_l_asashimo() -> void:
 	var dentro: Dictionary = {}
 	var uscite: Dictionary[StringName, StringName] = {&"a": &"fuori_1", &"b": &"fuori_2", &"c": &"fuori_3"}
 	while not b.finita and b.secondi() < 500.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 		for g: StringName in uscite:
@@ -147,3 +149,132 @@ func prova_op10_g2_le_nuvole_e_l_asashimo() -> void:
 		verifica(conti[0] >= 25, "op10-g2: «%s» prima di uscire sta dentro una nuvola almeno due secondi e mezzo (%d decimi su %d)" % [g, conti[0], conti[1]])
 	uguale(b.esito, &"vittoria", "op10-g2: chi tira dritto verso casa ha finito il suo turno")
 	verifica(b.storia.scattati.has(&"oltre") and not b.storia.scattati.has(&"via_f"), "op10-g2: l'Asashimo resta indietro")
+
+
+## op10-s1: fare da esca. Il primo nemico arriva in meno di un minuto, e chi non fa niente perde l'idrovolante
+func prova_op10_s1_uomini_in_mare() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-s1", 0.5, 2)
+	for id: StringName in [&"esca", &"vado", &"zero_a", &"spento", &"a_bordo", &"parte", &"salvo"]:
+		verifica(b.storia.scattati.has(id), "op10-s1: si passa da «%s»" % id)
+	verifica(b.storia.scattati.get(&"zero_a", 99.0) < 60.0, "op10-s1: i primi Zero arrivano entro un minuto")
+	verifica(b.secondi() < 360.0, "op10-s1: dura meno di sei minuti")
+	uguale(_gioca(&"op10-s1", 0.0, 1, "medio", true).esito, &"sconfitta", "op10-s1: il compagno da solo non salva l'idrovolante")
+
+
+## il gesto della missione: la nave spara a chi le è più vicino. Prima è l'Avenger sul canotto, dopo che le si passa sopra è chi gioca;
+## e una coppia di Zero lascia l'idrovolante quando le si taglia la strada
+func prova_op10_s1_l_esca() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-s1").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-s1", 1) as PilotaMissione
+	chi.bravura = 0.5
+	var cannoni: Batteria = b.batterie.filter(func(x: Batteria) -> bool: return x.nome == &"cannoni")[0]
+	var prima: Aereo = null
+	while not b.finita and b.secondi() < 300.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		if prima == null and b.secondi() > 8.0:
+			prima = cannoni._bersaglio(b.aerei)
+			uguale(prima, b.primo_di(&"avenger"), "op10-s1: all'inizio la nave spara all'Avenger che segna il canotto")
+		if b.storia.scattati.has(&"esca"):
+			break
+	uguale(cannoni._bersaglio(b.aerei), b.giocatore, "op10-s1: chi le passa sopra si prende i cannoni")
+	uguale(b.gruppi[&"b"].compito["tipo"], "mitraglia", "op10-s1: la coppia bassa vuole l'idrovolante")
+	while not b.finita and b.secondi() < 300.0 and not b.storia.scattati.has(&"preso_b"):
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"preso_b"), "op10-s1: una coppia abbocca")
+	uguale(b.gruppi[&"b"].compito["gruppi"], ["giocatore"], "op10-s1: chi abbocca insegue chi gioca")
+
+
+## chi non passa sul cacciatorpediniere può ancora vincere, ma l'idrovolante parte più tardi
+func prova_op10_s1_senza_esca() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-s1").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-s1", 1) as PilotaMissione
+	chi._copione = [{"finche": "da_solo", "fai": "vai", "dove": "dumbo", "quota": 500}] + chi._copione.slice(1)
+	chi.bravura = 0.6
+	while not b.finita and b.secondi() < 360.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"da_solo") and not b.storia.scattati.has(&"vado"), "op10-s1: senza esca l'idrovolante parte da solo, più tardi")
+	uguale(b.esito, &"vittoria", "op10-s1: e si può vincere lo stesso")
+
+
+func prova_op10_m1_la_spiaggia_nera() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m1", 0.5, 2)
+	for id: StringName in [&"prima", &"seconda_fila", &"ordine", &"apre_monte", &"salgono", &"finito", &"nera"]:
+		verifica(b.storia.scattati.has(id), "op10-m1: si passa da «%s»" % id)
+	verifica(b.storia.scattati.get(&"prima", 99.0) < 40.0, "op10-m1: la prima postazione cade nel primo minuto")
+	verifica(b.secondi() < 360.0, "op10-m1: dura meno di sei minuti")
+	for x: String in ["barca_1", "barca_6", "barca_12"]:
+		var n: Nave = b.per_nave[StringName(x)]
+		var suolo: float = b.mondo.quota_suolo(n.pos.x, n.pos.z)
+		verifica(n.nodi < 0.5 and absf(suolo) < 3.0, "op10-m1: %s è ferma sulla riva (il fondo è a %.1f m)" % [x, suolo])
+	uguale(_gioca(&"op10-m1", 0.0, 1, "medio", true).esito, &"sconfitta", "op10-m1: chi non spara perde la spiaggia")
+
+
+## il gesto della missione: sulla stessa sabbia, prima dell'ordine una raffica non costa niente, dopo cade sui nostri
+func prova_op10_m1_allungare() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-m1").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-m1", 1) as PilotaMissione
+	chi.bravura = 0.5
+	_spara_sulla_sabbia(b, &"sabbia_1")
+	while not b.finita and b.secondi() < 300.0 and not b.storia.scattati.has(&"smettere"):
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"prima_sabbia_1") and not b.storia.scattati.has(&"nostri_sabbia_1"), "op10-m1: prima dell'ordine la sabbia è ancora loro")
+	for r: int in range(1, 9):
+		verifica(not b.in_piedi(StringName("riva_%d" % r)), "op10-m1: all'ordine nessuna postazione di riva resta in piedi in mezzo ai nostri")
+	var prima: int = b.installazioni[&"marines"].colpi
+	_spara_sulla_sabbia(b, &"sabbia_2")
+	for k: int in 30:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"nostri_sabbia_2"), "op10-m1: dopo l'ordine una raffica lì cade sui nostri")
+	uguale(b.installazioni[&"marines"].colpi, prima + 3, "op10-m1: e lo sbarco ne paga il prezzo")
+	uguale(b.storia.stati.get("allunga", &""), &"fallito", "op10-m1: l'obiettivo di allungare è perso")
+
+
+## una passata di chi gioca su un bersaglio: tante pallottole quante ne servono perché conti
+func _spara_sulla_sabbia(b: Battaglia, dove: StringName) -> void:
+	for k: int in Installazione.COLPI_A_RAFFICA:
+		b._mitragliata(b.installazioni[dove].pos, b.giocatore.id)
+
+
+
+
+
+func prova_op10_m2_la_prima_rotta_lunga() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m2", 0.5, 2)
+	for id: StringName in [&"davanti", &"rotta_1", &"non_spara", &"bombe", &"taglio", &"ripresa", &"resta", &"arrivano_ultimi", &"costa", &"tre_ore"]:
+		verifica(b.storia.scattati.has(id), "op10-m2: si passa da «%s»" % id)
+	verifica(b.storia.scattati.get(&"rotta_1", 99.0) < 60.0, "op10-m2: il primo scontro è nel primo minuto")
+	verifica(b.secondi() < 360.0, "op10-m2: dura meno di sei minuti")
+	verifica(not b.in_piedi(&"officina_c"), "op10-m2: le bombe dei B-29 arrivano sulla fabbrica")
+	for g: StringName in [&"guida", &"onda_1", &"raiden"]:
+		verifica(b.primo_di(g) == null or not b.aerei.has(b.primo_di(g)), "op10-m2: dopo il taglio «%s» non resta a volare dall'altra parte della città" % g)
+
+
+## il gesto della missione: l'ondata che nessuno disturba porta via un B-29, quella presa di muso si rompe
+func prova_op10_m2_davanti_ai_bombardieri() -> void:
+	for bravura: float in [0.0, 0.5]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op10-m2").duplicate(true), 2)
+		var chi: PilotaMissione = PilotaMissione.per(&"op10-m2", 2) as PilotaMissione
+		chi.bravura = bravura
+		while not b.finita and b.secondi() < 50.0:
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+		var vivi: int = 0
+		for a: Aereo in b.gruppi[&"guida"].membri:
+			vivi += int(a.vivo)
+		uguale(vivi, 3 if bravura > 0.0 else 2, "op10-m2: B-29 della prima sezione ancora in volo, con bravura %.1f" % bravura)
+		uguale(b.storia.scattati.has(&"rotta_1"), bravura > 0.0, "op10-m2: l'ondata si rompe solo se qualcuno le va incontro")

@@ -5,6 +5,7 @@ extends Node
 ##   gioca {missione, difficolta}   vola   riprova   riprendi (dall'ultimo punto di ripresa, se Sessione.ripresa c'è)   menu   vai {scena}   esci
 ## e ricevono, se ce l'hanno,  imposta_missione(dati: Dictionary)  e, dopo il volo,  imposta_esito(p: Partita).
 ## Da riga di comando, dopo `--`:  --scena=volo  --missione=op3-m1  --seme=7  --profilo=mobile   (servono a prove, foto e misure)
+## Nei voli liberi anche  --aereo=f6f  --carico=pieno
 
 signal scena_cambiata(nome: StringName)
 
@@ -17,6 +18,7 @@ const SCENE: Dictionary[StringName, String] = {
 }
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
+const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso, come FINALE: nominano la battaglia, e all’apertura si leggerebbe tutta
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
@@ -52,7 +54,7 @@ func _ready() -> void:
 		Impostazioni.scrivi("grafica/profilo", opzioni["profilo"])
 	seme = opzioni.get("seme", "0").to_int()
 	if opzioni.has("missione"):
-		scegli(StringName(opzioni["missione"]))
+		scegli(StringName(opzioni["missione"]), {"aereo": opzioni.get("aereo", ""), "carico": opzioni.get("carico", "pulito")})
 	var prima: StringName = StringName(opzioni.get("scena", "menu" if esiste(&"menu") else "volo"))
 	# all'avvio del gioco vero la schermata d'attesa sta sopra tutto finché risorse e shader non sono pronti.
 	# Prove (senza schermo), foto e misure che chiedono una scena o una missione vanno dritte.
@@ -106,7 +108,7 @@ func _fai_arrivare() -> bool:
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
 	var id: StringName = StringName(missione["id"])
-	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
+	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]), id)
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)
@@ -224,6 +226,8 @@ func _comincia_il_volo() -> void:
 		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
+	if missione.has("scuola"):
+		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
 	var via: String = FILMATI % missione.get("id", "")
 	if FileAccess.file_exists(via):
 		var f: Filmato = Filmato.da_file(via)

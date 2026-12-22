@@ -550,7 +550,7 @@ func _memoria_texture(maglie: Array[ArrayMesh]) -> int:
 
 
 ## Alle spalle di chi parla c'è il posto da cui si parte: chi decolla da una pista non spiega la missione sul ponte di una nave
-const DA_UNA_PISTA: Array[String] = ["p40", "p38", "b25", "g3m", "g4m", "ki21", "ki43", "j2m"]
+const DA_UNA_PISTA: Array[String] = ["p40", "p38", "p47", "p51", "b25", "g3m", "g4m", "ki21", "ki43", "j2m"]
 const DAL_PONTE_LO_STESSO: Array[String] = ["op2-m1"]   # i B-25 di Doolittle partono dalla Hornet
 
 

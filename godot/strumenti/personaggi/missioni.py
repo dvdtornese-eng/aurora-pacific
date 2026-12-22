@@ -5,7 +5,7 @@
 #   python -I missioni.py --fai --kokoro … --rhubarb … [--caratteri …]     registra ciò che manca, lo fa riascoltare, scrive i sottotitoli e i
 #                                                          caratteri giapponesi, importa, cuoce
 # Inglese e italiano sono della campagna (dati/campagna/testi) e qui non si scrivono mai. Le altre lingue le scrive chi traduce: nessuna macchina qui dentro.
-import argparse, collections, json, os, pathlib, re, subprocess, sys
+import argparse, collections, fcntl, json, os, pathlib, re, subprocess, sys
 
 QUI = pathlib.Path(__file__).resolve().parent
 RADICE = QUI.parents[1]
@@ -13,7 +13,7 @@ VOCI, TESTI, MISSIONI = RADICE / 'personaggi/voci', RADICE / 'dati/campagna/test
 MOVIMENTI = QUI / 'movimenti'
 TRADUZIONI = ['es', 'fr', 'de', 'ja', 'pt']
 VOLTO = {'usa': 'pilota-usa', 'giappone': 'pilota-giap'}   # il volto del briefing è sempre il capo di chi gioca
-A_TERRA = {'p40', 'p38', 'b25', 'g3m', 'g4m', 'ki21', 'ki43', 'j2m'}   # partono da una pista: alle spalle di chi parla c'è il campo e non il ponte
+A_TERRA = {'p40', 'p38', 'p47', 'p51', 'b25', 'g3m', 'g4m', 'ki21', 'ki43', 'j2m'}   # partono da una pista: alle spalle di chi parla c'è il campo e non il ponte
 AMERICANE = ['am_onyx', 'am_fenrir', 'am_echo', 'am_eric', 'am_adam', 'am_puck', 'am_liam']   # am_michael è il capo; le ultime due sono già in «comune»
 RECITA = {'sf': 'sforzo', 'v': 'velocita', 'db': 'volume', 't': 'tono', 'p': 'priorita'}   # come si scrivono nel copione: sf0.5 v0.9 db1
 
@@ -21,6 +21,8 @@ a = argparse.ArgumentParser()
 a.add_argument('--copione', nargs='+', metavar='MISSIONE'); a.add_argument('--scrivi', nargs='+', type=pathlib.Path); a.add_argument('--fai', action='store_true')
 a.add_argument('--kokoro'); a.add_argument('--rhubarb'); a.add_argument('--caratteri', help='cartella dei Noto Sans JP interi: rifà il font coi segni nuovi')
 a = a.parse_args()
+if a.fai or a.scrivi:   # due giri insieme si cancellano le battute a vicenda (22/12: perse due missioni): il secondo aspetta il primo
+    lucchetto = os.open(VOCI, os.O_RDONLY); fcntl.flock(lucchetto, fcntl.LOCK_EX)
 leggi = lambda via: json.loads(via.read_text())
 corto = lambda x: json.dumps(x, ensure_ascii=False)
 elenco = leggi(VOCI / 'battute.json')

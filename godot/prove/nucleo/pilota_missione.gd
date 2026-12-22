@@ -7,6 +7,9 @@ extends PilotaFinto
 ##                  fila (su, quota): le bombe in volo orizzontale, una per bersaglio, nell'ordine; se ne restano ripassa
 ##                  rimbalza (su): a pelo d'acqua contro la prima nave dell'elenco ancora a galla: raffica, una bomba, sopra gli alberi, via e di nuovo;
 ##                  con «armi» le stesse passate anche senza più bombe
+##                  semina (file, quota): basso lungo ogni fila di bersagli, dal primo all'ultimo, una fila di bombe frenate per tocco; senza bombe spara
+##                  muso (chi): incontro a un bombardiere, muso contro muso: raffica quando riempie il mirino, rompe prima dell'urto, poi il prossimo che
+##                  gli viene contro; se sono già passati li supera larghi e si rigira
 ##                  silura (su): corsa bassa e un siluro solo | atterra (su: portaerei o pista) e resta fermo | parti: di corsa, da dove si è fermato
 ##                  posto (chi, scarto): sta in formazione, tanti metri avanti, a destra e in su; non sa di più di ciò che si vede dal suo posto
 ##                  ali (chi, scarto): va accanto a lui e batte le ali finché serve; chi è meno bravo ci pensa più tardi
@@ -23,6 +26,8 @@ const DAVANTI: float = 500.0
 const SBAGLIO_BOMBA: float = 100.0  ## m: di quanto al massimo sbaglia il punto di mira chi ha bravura 0 [stima: nessuna persona misurata]
 
 const SBAGLIO_LANCIO: float = 260.0 ## m: di quanto al massimo sbaglia la distanza chi ha bravura 0, quando fa rimbalzare la bomba [stima]
+const SBAGLIO_TOCCO: float = 70.0   ## m: di quanto al massimo anticipa o ritarda il tocco chi ha bravura 0, su una fila di bombe frenate [stima]
+const SBAGLIO_ASSE: float = 40.0    ## m: e di quanto vola di lato alla fila [stima]
 const DI_LATO: float = 1000.0       ## m dall'asse della pista: oltre, non è ancora un avvicinamento
 
 var _copione: Array = []
@@ -36,11 +41,19 @@ var _mirati: Array[String] = []  ## «fila»: i bersagli a cui in questo passagg
 var _oltre: bool = false            ## «fila»: è passato e si allontana prima di tornare
 var _da_lasciare: int = -1          ## «rimbalza»: quante bombe aveva, e a che distanza molla la prossima
 var _da_quanto: float = 400.0
+var _seminate: Array[int] = []      ## «semina»: le file già percorse in questo giro
+var _dal_fondo: bool = false        ## la percorre dall'altra parte
+var _semina_fino: float = -INF      ## m lungo la fila: fin dove arrivano le bombe già lasciate
+var _tocco_dopo: int = 0
+var _asse_storto: float = 0.0
+var _anticipo: float = 0.0
 var passo_ora: int = -1             ## quale riga del copione sta facendo, per chi racconta
 
 
 ## `mano`: chi gioca; mani diverse sbagliano in modo diverso
 static func per(missione: StringName, mano: int = 0) -> PilotaFinto:
+	if missione == &"scuola":
+		return PilotaScuola.new()
 	if Modi.ha(missione):
 		var chi: PilotaFinto = PilotaModi.new()
 		chi._caso = Caso.new(4242 + mano)
@@ -112,6 +125,13 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 			if preda == null:
 				return false
 			_di_fianco(b, io, c)
+		"muso":
+			if preda == null or not preda.vivo or b.aereo_di(preda.id) == null:
+				preda = _di_fronte(b, io, p["chi"])
+				_fase = 0
+			if preda == null:
+				return false
+			_di_muso(b, io, c)
 		"bombe":
 			var m: Mezzo = _bersaglio(b, p["su"])
 			if m == null or io.carico_rimasto == 0:
@@ -132,12 +152,15 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 				return false
 			_mira_di_nuovo(io)
 			_a_rimbalzo(b, io, c, n)
+		"semina":
+			if not _semina(b, io, c, p["file"], p["quota"]):
+				return false
 		"silura":
 			var n: Nave = _bersaglio(b, p["su"]) as Nave
 			if n == null or io.carico_rimasto == 0:
 				return false
 			_mira_di_nuovo(io)
-			_silura(b, io, c, n, _sbaglio)
+			_silura(b, io, c, n, _sbaglio + (_incontro(io, n) if p.get("anticipa", false) else Vector3.ZERO))
 		"atterra":
 			var dove: Ponte = Portaerei.di(b, StringName(p["su"]))
 			if io.modello is Rullaggio:
@@ -265,6 +288,74 @@ func _a_rimbalzo(b: Battaglia, io: Aereo, c: ComandiVolo, n: Nave) -> void:
 	c.sgancio = piano < _da_quanto and mira < 0.09 and io.pos.y < 75.0 and b.passo_n % 20 < 3
 
 
+## basso e dritto lungo una fila di bersagli: si mette in asse da lontano, spara con le armi di prua, e un tocco quando la prima bomba cadrebbe
+## sul primo ancora in piedi; un altro se più in là ne restano. Poi la fila dopo. Finite le file, ripassa da quelle con qualcuno in piedi
+func _semina(b: Battaglia, io: Aereo, c: ComandiVolo, file: Array, quota: float) -> bool:
+	var quale: int = -1
+	for giro: int in 2:
+		for i: int in file.size():
+			if quale < 0 and i not in _seminate and _bersaglio(b, file[i]) != null:
+				quale = i
+		if quale < 0:
+			_seminate.clear()
+			_da_lasciare = 1                       # dal secondo giro in poi si entra dalla parte più vicina
+	if quale < 0:
+		return false
+	var fila: Array = (file[quale] as Array).duplicate()
+	if _fase == 0 and _da_lasciare == 1:
+		_dal_fondo = io.pos.distance_to(b.bersaglio(StringName(fila[-1])).pos) < io.pos.distance_to(b.bersaglio(StringName(fila[0])).pos)
+	if _dal_fondo:
+		fila.reverse()
+	var primo: Vector3 = b.bersaglio(StringName(fila[0])).pos
+	var asse: Vector3 = b.bersaglio(StringName(fila[-1])).pos - primo
+	var lunga: float = asse.length()
+	asse /= lunga
+	var destra: Vector3 = Vector3(-asse.z, 0.0, asse.x)
+	primo += destra * _asse_storto
+	var qui: float = (io.pos - primo).dot(asse)
+	var lato: float = (io.pos - primo).dot(destra)
+	var verso: float = Vector3(io.vel.x, 0.0, io.vel.z).normalized().dot(asse)
+	c.manetta = 1.0
+	c.emergenza = true
+	if _fase == 0:
+		if qui < (-900.0 if verso > 0.5 else -1700.0) or (qui < -250.0 and absf(lato) < 60.0 and verso > 0.9):
+			_fase = 1
+			_semina_fino = -INF
+			_asse_storto = _caso.tra(-1.0, 1.0) * SBAGLIO_ASSE * (1.0 - bravura)
+			_anticipo = _caso.tra(-1.0, 1.0) * SBAGLIO_TOCCO * (1.0 - bravura)
+		_in_piano(b, io, c, primo - asse * 2400.0 + destra * (signf(lato) * 450.0), quota + 15.0)
+		return true
+	if qui > lunga + 100.0 or (qui > -150.0 and absf(lato) > 70.0):
+		_seminate.append(quale)
+		_dal_fondo = false
+		_fase = 0
+		return true
+	var bersaglio: Mezzo = null
+	var dove: float = 0.0                          # m lungo la fila: il primo in piedi che nessuna bomba già lasciata prenderà
+	for nome: String in fila:
+		var x: Mezzo = b.bersaglio(StringName(nome))
+		var li: float = (x.pos - primo).dot(asse)
+		if bersaglio == null and x.vivo and li > maxf(_semina_fino, qui - 20.0):
+			bersaglio = x
+			dove = li
+	_in_piano(b, io, c, primo + asse * (qui + clampf(absf(lato) * 4.0, 260.0, 800.0)), quota)
+	if bersaglio == null:
+		return true
+	var manca: float = dove - qui
+	if verso > 0.97 and manca < 950.0 and manca > (380.0 if io.carico_rimasto > 0 else 200.0) and absf(lato) < 45.0:
+		_verso(b, io, c, bersaglio.pos + Vector3(0.0, 3.0, 0.0), 24.0)
+		var mira: Vector2 = _scarto(io, bersaglio.pos + Vector3(0.0, 3.0, 0.0))
+		c.fuoco = absf(mira.x) < 0.05 and absf(mira.y) < 0.04
+	if io.carico_rimasto > 0 and b.passo_n >= _tocco_dopo:
+		var li: Vector3 = Ordigno.dove_frenata(io.pos, io.vel, b.deriva_di_sgancio(io.pos, io.vel), b.mondo.quota_suolo(io.pos.x, io.pos.z)) - primo
+		if li.dot(asse) > dove - 12.0 + _anticipo and absf(li.dot(destra)) < 60.0:
+			c.sgancio = true
+			_tocco_dopo = b.passo_n + Ordigno.A_FILA * Ordigno.OGNI + 6
+			_semina_fino = li.dot(asse) + io.tas * (Ordigno.A_FILA - 1) * Ordigno.OGNI * Partita.DT + 14.0
+			_anticipo = _caso.tra(-1.0, 1.0) * SBAGLIO_TOCCO * (1.0 - bravura)
+	return true
+
+
 ## una picchiata nuova o un altro siluro, un errore nuovo
 func _mira_di_nuovo(io: Aereo) -> void:
 	if io.carico_rimasto != _bombe_viste:
@@ -330,6 +421,47 @@ func _di_fianco(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 				_fase = 0
 
 
+## fra tutti quei gruppi, il più vicino di quelli a cui sta davanti; se sono tutti passati, il più vicino e basta
+func _di_fronte(b: Battaglia, io: Aereo, chi: Array) -> Aereo:
+	var tutti: Array[Aereo] = []
+	for g: String in chi:
+		tutti.append_array(b.in_scena(StringName(g)))
+	var davanti: Array[Aereo] = tutti.filter(func(t: Aereo) -> bool: return (io.pos - t.pos).dot(t.vel.normalized()) > 350.0)
+	return _vicino(b, davanti if not davanti.is_empty() else tutti)
+
+
+func _di_muso(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
+	var t: Aereo = preda
+	var avanti: Vector3 = Vector3(t.vel.x, 0.0, t.vel.z).normalized()
+	var destra: Vector3 = Vector3(-avanti.z, 0.0, avanti.x)
+	var d: Vector3 = t.pos - io.pos
+	var dist: float = d.length()
+	var avanzo: float = -d.dot(avanti)
+	var chiude: float = io.tas + t.vel.length()      # muso contro muso: le due velocità si sommano
+	var ora: float = b.secondi()
+	c.emergenza = true
+	match _fase:
+		0:
+			if avanzo > 350.0 and absf(d.dot(destra)) < avanzo * 0.8 and (avanzo > 1700.0 or io.avanti().dot(d / dist) > 0.5):
+				_fase = 1
+			_lato = -signf(d.dot(destra)) if dist > 900.0 or _lato == 0.0 else _lato
+			var posto: Vector3 = t.pos + avanti * 2400.0 + destra * _lato * 550.0
+			_verso(b, io, c, posto + t.vel * clampf(posto.distance_to(io.pos) / 170.0, 0.0, 14.0), 250.0)
+		1:
+			var meta: Vector3 = t.pos + (t.vel * (dist / chiude) * 0.8 if dist > 1000.0 else (t.vel - io.vel) * (dist / 850.0))
+			meta.y += 0.6                             # ai vetri: è lì che stanno i piloti
+			_verso(b, io, c, meta, 150.0)
+			var mira: Vector2 = _insegue(io, c, meta)
+			c.fuoco = dist < 950.0 and mira.length() < 10.0 / dist
+			if dist < maxf(220.0, chiude * 1.1) or d.dot(io.avanti()) < 0.0:
+				_fase = 2
+				_da = ora
+		2:
+			_verso(b, io, c, io.pos + Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 500.0 + Vector3(0.0, 260.0 if ora - _da < 1.3 else 0.0, 0.0), 200.0)
+			if ora - _da > 2.6:
+				preda = null
+
+
 ## tiene il muso su un punto che scappa di lato: come una mano vera, se resta indietro tira di più
 func _insegue(io: Aereo, c: ComandiVolo, meta: Vector3) -> Vector2:
 	var s: Vector2 = _scarto(io, meta)
@@ -366,3 +498,16 @@ func _mitraglia(b: Battaglia, io: Aereo, c: ComandiVolo, m: Mezzo) -> void:
 	if piano < 180.0 or (piano < 700.0 and io.pos.y < 110.0):
 		_fase = 0
 		_da = ora
+
+
+## contro una nave di traverso il conto di _silura (corsa = distanza dalla nave adesso) dà troppo anticipo: qui la corsa è fino al punto
+## d'incontro, tolti i primi due secondi per aria. È quanto manca fra i due punti
+func _incontro(io: Aereo, n: Nave) -> Vector3:
+	var corre: float = Ordigno.SILURI[&"siluro_mk13"][0]
+	var piano: float = Compiti.piano(io.pos, n.pos)
+	if piano >= 1500.0:
+		return Vector3.ZERO
+	var t: float = 0.0
+	for i: int in 5:
+		t = 2.3 + maxf(Compiti.piano(io.pos, n.pos + n.vel * t) - 2.3 * io.tas, 0.0) / corre
+	return n.vel * (t - piano / corre)

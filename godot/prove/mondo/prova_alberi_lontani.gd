@@ -12,6 +12,7 @@ const POSTI: Dictionary[String, Array] = {
 	"rabaul": [Vector3(1300, 280, -600), Vector3(8900, 250, 12700)],
 	"buin": [Vector3(4500, 300, -9900)],
 	"guadalcanal": [Vector3(-18000, 300, 24000)],
+	"kwajalein": [Vector3(-300, 300, -1300)],
 }
 ## le mappe che hanno alberi anche fuori dalle aree fitte
 const LARGHE: Array[String] = ["oahu", "luzon", "saipan", "rabaul", "buin", "leyte", "buna", "guadalcanal", "truk", "huon", "moresby", "wau", "wewak", "munda", "torokina"]
@@ -77,7 +78,7 @@ func prova_nessun_anello_vuoto() -> void:
 					if Vector2(x, z).length() < 1400.0 and posto.y < 500.0 and not veg._area_del_quartiere((Vector2(q) + Vector2(0.5, 0.5)) * VegetazioneAlta.QUARTIERE).is_empty():
 						verifica(veg._quartieri.has(q), "%s da %s: manca il quartiere %s" % [id, posto, q])
 			nota("%s da %s: %d alberi lontani" % [id, posto, lontani])
-		isole.queue_free()
+		isole.free()
 
 
 ## le distanze di una cella partono dal suo centro: con gli alberi in un angolo il modello si spegneva 60 m prima della fotografia
@@ -96,7 +97,7 @@ func prova_centro_della_cella() -> void:
 				verifica(m.visibility_range_end > float(veg._materiali[&"albero-quartiere"].get_shader_parameter(&"celle_da")) or m.multimesh.mesh == veg._maglie[&"cesp-media"],
 						"cella %s: il modello arriva più in là di dove comincia la fotografia" % c)
 	verifica(visti > 60, "gruppi di piante guardati: %d" % visti)
-	isole.queue_free()
+	isole.free()
 
 
 func prova_lo_stesso_albero() -> void:
@@ -127,7 +128,7 @@ func prova_lo_stesso_albero() -> void:
 				diversi += 0 if trovato else 1
 	verifica(guardati > 80, "alberi isolati guardati: %d" % guardati)
 	verifica(diversi <= guardati / 50, "alberi che da lontano stanno in un altro posto: %d su %d" % [diversi, guardati])
-	isole.queue_free()
+	isole.free()
 
 
 func prova_mai_troppi() -> void:
@@ -151,7 +152,7 @@ func prova_mai_troppi() -> void:
 				verifica(alberi < TETTO_ALBERI[profilo], "%s, %s da %s: %d alberi lontani (tetto %d)" % [id, profilo, posto, alberi, TETTO_ALBERI[profilo]])
 				verifica(ordini < TETTO_ORDINI, "%s, %s da %s: %d ordini di disegno (tetto %d)" % [id, profilo, posto, ordini, TETTO_ORDINI])
 				nota("%s, %s da %s: %d alberi lontani, %d ordini" % [id, profilo, posto, alberi, ordini])
-			isole.queue_free()
+			isole.free()
 
 
 ## i filari stanno lungo le strade, mai sopra; attorno alle piste resta libero
@@ -176,7 +177,7 @@ func prova_filari_di_oahu() -> void:
 					male += 1
 	verifica(filari > 30000, "punti di filare: %d" % filari)
 	uguale(male, 0, "filari attorno alle piste")
-	isole.queue_free()
+	isole.free()
 
 
 ## nel browser ogni albero isolato ha la sua ombra a terra, al suo posto; nel bosco, che è già scuro, nessuna
@@ -203,7 +204,7 @@ func prova_ombre_degli_isolati() -> void:
 				sole += 0 if dove.has(Vector3(numeri[i + 3], numeri[i + 7], numeri[i + 11]) + veg._quartieri[q].position) else 1
 	verifica(ombre > 300 and ombre < alberi, "ombre a terra %d su %d alberi" % [ombre, alberi])
 	uguale(sole, 0, "ombre senza il loro albero")
-	isole.queue_free()
+	isole.free()
 
 
 ## il difetto visto a Garapan e nell'interno di Bougainville: fuori dalle aree fitte la giungla era un tappeto liscio. Ora ogni quartiere di
@@ -215,7 +216,7 @@ func prova_alberi_su_tutta_la_mappa() -> void:
 		var larga: Dictionary = veg._aree[-1]
 		verifica(larga["maglia"] > 0.0 and larga["r"].size.x >= isole._globale.rettangolo().z, "%s: la mappa intera ha i suoi alberi" % id)
 		if larga["maglia"] == 0.0:
-			isole.queue_free()
+			isole.free()
 			continue
 		var codici: PackedByteArray = larga["codici"]
 		uguale(codici.size(), int(larga["lato"]) * int(larga["lato"]), "%s: un codice per punto della mappa" % id)
@@ -249,4 +250,4 @@ func prova_alberi_su_tutta_la_mappa() -> void:
 		uguale(visti, 6, "%s: boschi guardati" % id)
 		uguale(in_mare, 0, "%s: alberi in mare" % id)
 		verifica(resti.min() * 2 > resti.max(), "%s: gli alberi del bosco stanno in fila (%s)" % [id, resti])
-		isole.queue_free()
+		isole.free()

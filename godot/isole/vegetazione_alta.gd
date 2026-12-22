@@ -47,6 +47,8 @@ const SALTO := 400.0
 
 ## la tinta delle chiome di questa mappa rispetto a Oahu (giungla più verde, foreste secche…); si dà prima di aggiungere le aree
 var tono_foresta := Color.WHITE
+## un'isola piccola in mezzo al mare si guarda tutta da fuori: gli alberi arrivano almeno fin qui (metri; 0 = come dice il profilo)
+var almeno_lontano: float = 0.0
 
 var _aree: Array[Dictionary] = []        ## rettangolo, passo, lati, codici
 var _quota: Callable
@@ -125,6 +127,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for nome: StringName in TONI:
 		_materiali[nome].set_shader_parameter(&"sfuma", float(_scelta[0]) * (KUNAI_VICINO if nome == &"kunai" else 1.0))
 	_lontano = LONTANI.get(p.nome, LONTANI[p.come()])
+	if _lontano > 0.0:
+		_lontano = maxf(_lontano, almeno_lontano)
 	# gli alberi veri finiscono dove cominciano i quartieri, cella per cella: senza quartieri rimpiccioliscono fino a sparire
 	for nome: StringName in [&"palma-lontana", &"albero-lontano"]:
 		_materiali[nome].set_shader_parameter(&"celle_a", float(_scelta[1]) if _lontano <= 0.0 else 1e6)
