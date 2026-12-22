@@ -69,6 +69,11 @@ func resoconto() -> Dictionary:
 	return conto.dati(self)
 
 
+## colpito a morte da poco: il paracadute si aprirà fra un attimo
+func sta_per_lanciarsi(id: int) -> bool:
+	return _lancio.has(id)
+
+
 func istantanea() -> Partita:
 	eventi.clear()
 	return Copia.di(self) as Partita
