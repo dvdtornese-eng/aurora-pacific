@@ -27,8 +27,8 @@
  "bersagli": [],
  "contraerea": [],
  "obiettivi": [
-  {"id": "virata", "genere": "principale", "testo": "op8-g1.obiettivo.virata", "riesce": {"tipo": "dopo", "innesco": "virata", "secondi": 1}, "fallisce": {"tipo": "vivi", "gruppo": "jill", "al_massimo": 0}},
-  {"id": "capo", "genere": "dinamico", "testo": "op8-g1.obiettivo.capo", "quando": {"tipo": "dopo", "innesco": "regola", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "non_voltarti", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "perso", "secondi": 0}}
+  {"id": "virata", "genere": "principale", "testo": "op8-g1.obiettivo.virata", "segna": ["jill"], "riesce": {"tipo": "dopo", "innesco": "virata", "secondi": 1}, "fallisce": {"tipo": "vivi", "gruppo": "jill", "al_massimo": 0}},
+  {"id": "capo", "genere": "dinamico", "testo": "op8-g1.obiettivo.capo", "segna": ["capo"], "quando": {"tipo": "dopo", "innesco": "regola", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "non_voltarti", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "perso", "secondi": 0}}
  ],
  "esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "virata", "stato": "riuscito"}, "attesa_s": 17}, "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "virata", "stato": "fallito"}]}, "attesa_s": 8}},
  "stelle": [

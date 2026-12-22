@@ -1,0 +1,43 @@
+{
+ "id": "bomba_800",
+ "categoria": "ordigno",
+ "nome": "Bomba perforante Tipo 99 n. 80 Mk 5 da 800 chili",
+ "versione": 1,
+ "misure": [
+  0.41,
+  0.48,
+  2.43
+ ],
+ "scatola": [
+  [
+   -0.206,
+   -0.207,
+   -1.217
+  ],
+  [
+   0.205,
+   0.271,
+   1.213
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/bomba_800/bomba_800.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 1400,
+  "lontano": 156
+ },
+ "texture_px": 512,
+ "uso": "Bomba perforante della Marina giapponese, ricavata da un proiettile da 40 cm: quella che affondò la Arizona. La portano i B5N in quota.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 120,
+ "punti": {},
+ "da_rifare": [],
+ "fonti": {
+  "misure": "2,426 m x 41 cm (docs/godot/MODELLI-DA-GENERARE.md); la forma è quella della n. 25, che ha lo stesso rapporto fra lunghezza e diametro",
+  "colore": "grigia, punta verde e fascia bianca (j-aircraft.com) [DA VERIFICARE]"
+ }
+}

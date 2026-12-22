@@ -36,8 +36,8 @@
   {"id": "batteria_sud", "parte": "giappone", "pos": [430, 820], "arma": "flak_76", "portata_m": 3600, "efficacia": 0.05}
  ],
  "obiettivi": [
-  {"id": "campo", "genere": "principale", "testo": "op9-g2.obiettivo.campo", "riesce": {"tipo": "dopo", "innesco": "cessato", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "niente", "secondi": 0}},
-  {"id": "bassi", "genere": "dinamico", "testo": "op9-g2.obiettivo.bassi", "quando": {"tipo": "dopo", "innesco": "finire", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "mollano", "secondi": 0}, "fallisce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "andate", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "mollano", "secondi": 0}}]}}
+  {"id": "campo", "genere": "principale", "testo": "op9-g2.obiettivo.campo", "segna": ["nord", "sud"], "poi": [{"cosa": "hangar_1", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "cessato", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "niente", "secondi": 0}},
+  {"id": "bassi", "genere": "dinamico", "testo": "op9-g2.obiettivo.bassi", "segna": ["bassi", "altri_bassi"], "quando": {"tipo": "dopo", "innesco": "finire", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "mollano", "secondi": 0}, "fallisce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "andate", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "mollano", "secondi": 0}}]}}
  ],
  "esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "campo", "stato": "riuscito"}, "attesa_s": 17}, "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "campo", "stato": "fallito"}]}, "attesa_s": 9}},
  "stelle": [

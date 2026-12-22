@@ -74,7 +74,7 @@
  ],
 
  "obiettivi": [
-  { "id": "nave", "genere": "principale", "testo": "op4-m1.obiettivo.nave",
+  { "id": "nave", "genere": "principale", "testo": "op4-m1.obiettivo.nave", "segna": ["val", "val_nord", "val_corazzata"],
    "riesce": { "tipo": "dopo", "innesco": "finiti", "secondi": 2 },
    "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 4 } },
   { "id": "lato", "genere": "dinamico", "testo": "op4-m1.obiettivo.lato",
