@@ -43,6 +43,7 @@ cadenza cadenza cadenza
 voce_bassa ascolto voce
 comprimi picchiata picchiata
 musica_forte ondate primo_piano
+musica_bassa ondate primo_piano
 GUASTI
 	[ $male = 0 ] && echo "OK: ogni guasto è stato visto" || echo "PROBLEMA: vedi sopra"
 	exit $male

@@ -30,7 +30,7 @@ func _costruisci() -> void:
 	_cima.add_child(_luogo)
 	_ordini.name = "Ordini"
 	tasto_indietro.name = "Indietro"
-	tasto_indietro.text = "<"   # non «‹»: nel carattere giapponese manca
+	tasto_indietro.accessibility_name = "Indietro"
 	tasto_indietro.pressed.connect(indietro)
 	_ui.add_child(tasto_indietro)
 	var gruppo: ButtonGroup = ButtonGroup.new()
@@ -139,8 +139,7 @@ func impagina() -> void:
 	var lato: float = 46.0 * _p
 	var spazio: float = 8.0 * _p
 	_vesti_carta()
-	KitMenu.vesti(tasto_indietro, _p)
-	KitMenu.carattere(tasto_indietro, TemaUI.titoli(), 28.0 * _p)
+	KitMenu.icona(tasto_indietro, "indietro", _p)
 	tasto_indietro.position = area.position
 	tasto_indietro.size = Vector2(lato, lato)
 	var largo_vola: float = minf(area.size.x, 520.0 * _p) if _piedi else clampf(area.size.x * 0.28 / _p, 220.0, 320.0) * _p
@@ -155,7 +154,7 @@ func impagina() -> void:
 	var x: float = area.get_center().x - largo * 0.5 if _piedi else area.position.x
 	var largo_titolo: float = largo - 2.0 * (lato + spazio) if _piedi else largo - lato - spazio
 	_titolo_adatto(_titolo, TestiMissione.testo(id + ".titolo"), (28.0 if _piedi else 30.0) * _corpo, largo_titolo)
-	KitMenu.adatta(_luogo, TestiMissione.testo(id + ".luogo"), TemaUI.testo(), 13.0 * _corpo, largo - 6.0 * _p, _p)
+	KitMenu.adatta(_luogo, TestiMissione.testo(id + ".luogo"), TemaUI.note(), 13.0 * _corpo, largo - 6.0 * _p, _p)
 	for l: Label in [_titolo, _luogo]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _piedi else HORIZONTAL_ALIGNMENT_LEFT
