@@ -156,3 +156,23 @@ func prova_filmato() -> void:
 	uguale(Engine.time_scale, 1.0, "saltando si torna al tempo vero")
 	verifica(not Filmato.errori({ "id": "x", "inquadrature": [{ "dura": 0.4, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1], "boh": 1 }] }).is_empty(), "un filmato sbagliato si riconosce")
 	Mondo.metti_origine(Vector3.ZERO)
+
+
+func prova_ripresa_dell_abbattimento() -> void:
+	var s: ScenaVolo = _scena()
+	_avanza(s, 10)
+	var e: Evento = Evento.new(Evento.Tipo.ABBATTUTO)
+	e.chi = 2
+	e.da = 3
+	s.regia.evento(e)
+	verifica(s.regia.filmato == null, "se abbatte un altro non si stacca")
+	e.da = 1
+	s.regia.evento(e)
+	verifica(s.regia.filmato != null, "se abbatte il giocatore c'è la ripresa")
+	verifica(not Sessione.comandi_fermi, "e intanto l'aereo si comanda ancora")
+	_avanza(s, 60 * 3)
+	verifica(s.regia.filmato == null and Engine.time_scale == 1.0, "dura poco")
+	s.regia.evento(e)
+	verifica(s.regia.filmato == null, "non due riprese di fila")
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)

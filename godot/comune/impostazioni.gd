@@ -11,6 +11,7 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
+	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
 	"comandi/sensibilita": 1.0,
 	"comandi/inverti_beccheggio": false,
 	"comandi/disposizione_tocco": "destra",

@@ -112,6 +112,7 @@ func _passo_fatto() -> void:
 
 
 func _evento(e: Evento) -> void:
+	regia.evento(e)
 	for n: Node in pezzi.values():
 		_chiama(n, &"evento", e)
 
