@@ -179,8 +179,8 @@ func _guarda_morte(b: Battaglia) -> void:
 	for i: int in dn.sagoma.quante:
 		if dn.integ[i] <= 0.0:
 			perse.append(Sagome.NOMI_PARTI[dn.sagoma.parte[i]])
-	_dice("MORTE", "%s · salute 2, 4, 6, 10 s prima: %s · sotto tiro da %.1f s con %d colpi · pilota %.2f · fuoco %.2f · perse: %s · da %s" % [
-		Danni.Stato.keys()[dn.stato], " ".join(prima), _t() - raffica, colpi, dn.salute_pilota, dn.fuoco, ", ".join(perse), String(b.gruppo_di(dn.ultimo_attaccante))])
+	_dice("MORTE", "%s · salute 2, 4, 6, 10 s prima: %s · sotto tiro da %.1f s con %d colpi · pilota %.2f · fuoco %.2f · benzina %.2f · calore %.2f · perse: %s · da %s" % [
+		Danni.Stato.keys()[dn.stato], " ".join(prima), _t() - raffica, colpi, dn.salute_pilota, dn.fuoco, dn.carburante, dn.calore_massimo(), ", ".join(perse), String(b.gruppo_di(dn.ultimo_attaccante))])
 
 
 func _nemico_vicino(b: Battaglia) -> float:

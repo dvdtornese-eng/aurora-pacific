@@ -37,6 +37,7 @@ const GUASTI = { 'op1-m1': {
   'un obiettivo che non dice dove andare': m => { delete m.obiettivi[0].segna; },
   'un segno che aspetta un innesco che non c\'è': m => { m.obiettivi[0].segna = [{ cosa: 'trasporto', dopo: 'mai' }]; },
 }, 'op1-m3': {
+  'si vince andando via, ma non si vede la strada': m => { delete m.obiettivi[0].poi; },
   'bombe che il motore non conosce': m => { m.giocatore.carico = 'bombe_60'; },
   'chi va dritto senza fare niente trova l\'isola': m => { m.giocatore.pos = [5822, 4270, -1452]; },
   'il Tre non trova mai l\'isola': m => { innesco(m, 'trovata_tre').se.di[0].secondi = 900; },
@@ -203,6 +204,7 @@ const GUASTI = { 'op1-m1': {
   'l\'apertura non finisce nel gioco': (m, t, f) => { delete f.inquadrature.at(-1).arrivo; f.inquadrature.at(-1).a = [0, 3, 14]; },
   'lo Zero guarda dalla parte sbagliata': m => { gruppo(m, 'zero_a').rotta = 323; },
 }, 'op3-m3': {
+  'la portaerei resta segnata quando bisogna andarsene': m => { m.obiettivi[0].segna = ['kaga']; },
   'gruppo che entra ma non era in attesa': m => { delete gruppo(m, 'zero_fronte').in_attesa; },
   'colpi della storia su una nave che non c\'è': m => { innesco(m, 'soryu_presa').allora[0].bersaglio = 'hiryu'; },
   'picchiatori che non si dividono': m => { gruppo(m, 'coda').quanti = 4; },

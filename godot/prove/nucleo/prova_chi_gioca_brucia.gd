@@ -92,3 +92,51 @@ func prova_un_ala_non_se_ne_va_senza_avviso() -> void:
 	m["difficolta"] = "difficile"
 	b = _apri(m)
 	verifica(not _raffica(b, b.giocatore), "su difficile nessun avviso")
+
+
+## op2-g1: un foro in un serbatoio che non si richiude, e un minuto e mezzo dopo il motore si fermava senza un segno a schermo.
+## Chi gioca perde spinta, non l'aereo; al nemico succede come prima, e anche a chi ha scelto difficile
+func prova_un_foro_di_prima_non_ferma_il_motore() -> void:
+	for d: String in ["medio", "difficile"]:
+		var m: Dictionary = _missione([_gruppo("lepre", "a6m", "giappone", 1, [4000, 3000, 4000], 0, {"tipo": "rotta", "punti": [[4000, 3000, -90000]]})])
+		m["giocatore"]["tipo"] = "a6m"
+		m["giocatore"]["pos"] = [0, 3000, 0]
+		m["difficolta"] = d
+		var b: Battaglia = _apri(m)
+		var lepre: Danni = b.primo_di(&"lepre").danni as Danni
+		var io: Danni = b.giocatore.danni as Danni
+		for x: Danni in [io, lepre]:
+			x.colpi_presi = 1
+			x.perdite[x.sagoma.trova(Sagome.Parte.SERBATOIO, 1)] = 0.012
+			x.perdita_olio[0] = 0.01
+		_vola(b, 150.0)
+		verifica(lepre.stato != Danni.Stato.VOLA, "%s: il nemico a secco cade" % d)
+		uguale(io.stato == Danni.Stato.VOLA, d == "medio", "%s: chi gioca vola ancora (carburante %.2f, calore %.2f)" % [d, io.carburante, io.calore[0]])
+
+
+## anche le schegge della contraerea avvisano prima di portare via una parte
+func prova_le_schegge_avvisano() -> void:
+	var b: Battaglia = _apri(_missione([]))
+	var d: Danni = b.giocatore.danni as Danni
+	for n: int in 40:
+		d.schegge(b.giocatore, 400.0, b._ev, b.caso)
+	uguale([d.parti_mancanti, d.stato], [0, Danni.Stato.VOLA], "quaranta schegge nello stesso istante: tutto appeso a un filo, niente perduto")
+
+
+## uno contro l'altro a quella velocità; lo stato di chi gioca subito dopo
+func _addosso(parte: String, velocita: float) -> Danni.Stato:
+	var b: Battaglia = _apri(_missione([_gruppo("lui", "g4m", parte, 1, [4000, 3000, 4000], 0, {"tipo": "rotta", "punti": [[4000, 3000, -30000]]})]))
+	var a: Aereo = b.primo_di(&"lui")
+	var io: Aereo = b.giocatore
+	for k: int in 12:
+		a.metti(io.pos + Vector3(2.0, 0.4, -6.0 + k), io.avanti(), io.vel.length() - velocita)
+		Danni.collisioni([io, a] as Array[Aereo], 1.0 / 60.0, b._ev)
+	verifica((io.danni as Danni).colpi_presi > 0, "si sono toccati davvero")
+	return (io.danni as Danni).stato
+
+
+## op1-g1: la freccia portava addosso al capo, e da sani la missione era persa
+func prova_sfiorare_un_compagno_non_e_la_fine() -> void:
+	uguale(_addosso("usa", 120.0), Danni.Stato.VOLA, "contro un compagno: una botta, si vola ancora")
+	uguale(_addosso("giappone", 15.0), Danni.Stato.VOLA, "tamponare piano chi si insegue: appesi a un filo")
+	verifica(_addosso("giappone", 120.0) != Danni.Stato.VOLA, "contro un nemico a tutta velocità si muore")

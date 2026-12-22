@@ -43,6 +43,7 @@ var pilota_tenace: bool = false  ## il pilota regge più ferite e non perde mano
 var cede_sotto: float = 0.999    ## un'ala con meno di questa integrità può cedere tirando troppo; 0 = mai (il volo arcade tira sempre 8 g)
 var minimo: float = 0.0          ## > 0: nessuna parte scende sotto questa frazione, niente incendi né piloti persi
 var ultimo_attaccante: int = -1
+const URTO_PIANO: float = 45.0      ## m/s: sotto, tamponare un nemico non è la fine per chi gioca col volo semplice
 const DURA_URTO: int = 30           ## passi: finché due aerei restano a contatto è lo stesso urto
 var urtato: Dictionary[int, int] = {}   ## id dell'altro aereo → passi prima che toccarlo ancora sia un urto nuovo
 var ammaccate: int = 0           ## bit = parti già prese in questo urto: una botta sola, non una ogni passo
@@ -239,7 +240,7 @@ func _ferisci_parte(a: Aereo, i: int, punti: float, verso: Vector3, w: Armi.Arma
 
 	var prima: float = integ[i]
 	integ[i] = maxf(minf(prima, pieni[i] * minimo), prima - punti)
-	if pilota_tenace and sconto < 0.5 and a.modello is VoloArcade:
+	if _perdona(a):
 		_ultimo_avviso(i, prima)
 	match p:
 		Sagome.Parte.MOTORE:
@@ -335,6 +336,11 @@ func _manca(p: Sagome.Parte, lato: int) -> bool:
 	return false
 
 
+## chi gioca col volo semplice, su facile e medio: niente morti che non si vedono arrivare
+func _perdona(a: Aereo) -> bool:
+	return pilota_tenace and sconto < 0.5 and a.modello is VoloArcade
+
+
 ## quattro colpi da 20 mm portavano via un'ala a chi era sano, in due secondi: morire così non insegna niente (22/12, op1-m4). La prima
 ## volta che una parte sta per cedere resta appesa a un filo, rossa sull'HUD, il tempo di schivare; su difficile no
 func _ultimo_avviso(i: int, prima: float) -> void:
@@ -360,8 +366,10 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 		return
 	_respiro = maxf(0.0, _respiro - dt)
 
-	# olio, liquido di raffreddamento e calore, motore per motore. Chi è protetto dalla storia si scalda ma non grippa
-	var tetto: float = 0.6 if minimo > 0.0 else 1.0
+	# olio, liquido di raffreddamento e calore, motore per motore. Chi è protetto dalla storia si scalda ma non grippa, e nemmeno chi
+	# gioca col volo semplice: un foro in un serbatoio spegneva il motore un minuto e mezzo dopo, senza un segno (22/12, op2-g1)
+	var non_si_ferma: bool = minimo > 0.0 or _perdona(a)
+	var tetto: float = 0.6 if non_si_ferma else 1.0
 	for k: int in motori.size():
 		if perdita_olio[k] > 0.0 and olio[k] > 0.0:
 			olio[k] = maxf(0.0, olio[k] - perdita_olio[k] * dt)
@@ -392,7 +400,7 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 			if sagoma.autosigillanti:
 				perdite[i] = maxf(0.0, perdite[i] - 0.0004 * dt)
 	# chi è protetto dalla storia perde carburante ma non resta a secco: se no cade lo stesso, un minuto dopo
-	carburante = maxf(minf(carburante, 0.15) if minimo > 0.0 else 0.0, carburante - scia * dt)
+	carburante = maxf(minf(carburante, 0.15) if non_si_ferma else 0.0, carburante - scia * dt)
 	perdita = clampf(scia / 0.012, 0.0, 1.0) if carburante > 0.0 else 0.0
 	var livello: int = 0 if perdita <= 0.08 else 1 + mini(2, int(perdita * 3.0))
 	if livello != _livello_perdita:
@@ -561,6 +569,8 @@ func schegge(a: Aereo, punti: float, eventi: Eventi, caso: Caso) -> void:
 			continue
 		var prima: float = integ[i]
 		integ[i] = maxf(minf(prima, pieni[i] * minimo), prima - punti * sconto * caso.tra(0.6, 1.4))
+		if _perdona(a):
+			_ultimo_avviso(i, prima)
 		if prima > 0.0 and integ[i] <= 0.0:
 			_stacca(a, i, eventi)
 	aggiorna(a, eventi)
@@ -779,6 +789,12 @@ static func _urto(a: Aereo, b: Aereo, i: int, j: int, velocita: float, dove: Vec
 	var da: Danni = a.danni as Danni
 	var db: Danni = b.danni as Danni
 	var punti: float = velocita * velocita * 0.12 + 30.0
+	# chi gioca col volo semplice: sfiorare un compagno è una botta, non la fine (22/12, op1-g1: seguendo la freccia sul capo gli si
+	# finiva addosso e la missione era persa da sani); addosso a chi si insegue, piano, si resta appesi a un filo
+	var amici: bool = a.squadra == b.squadra
+	if amici and (da._perdona(a) or db._perdona(b)):
+		punti = minf(punti, 30.0)
+	var piano: bool = amici or velocita < URTO_PIANO
 	if not da.urtato.has(b.id):
 		eventi.aggiungi(Eventi.Tipo.COLLISIONE, dove, (b.pos - a.pos).normalized(), (a.vel + b.vel) * 0.5, a.id,
 				clampf(velocita / 150.0, 0.1, 1.0), da.sagoma.parte[i], da.sagoma.lato[i], Eventi.Materiale.METALLO, b.id)
@@ -788,10 +804,10 @@ static func _urto(a: Aereo, b: Aereo, i: int, j: int, velocita: float, dove: Vec
 	db.ultimo_attaccante = a.id
 	if (da.ammaccate & (1 << i)) == 0:
 		da.ammaccate |= 1 << i
-		da._botta(a, i, punti, eventi)
+		da._botta(a, i, punti, eventi, piano)
 	if (db.ammaccate & (1 << j)) == 0:
 		db.ammaccate |= 1 << j
-		db._botta(b, j, punti, eventi)
+		db._botta(b, j, punti, eventi, piano)
 
 
 func _passa_urto() -> void:
@@ -803,7 +819,7 @@ func _passa_urto() -> void:
 		ammaccate = 0
 
 
-func _botta(a: Aereo, i: int, punti: float, eventi: Eventi) -> void:
+func _botta(a: Aereo, i: int, punti: float, eventi: Eventi, piano: bool = false) -> void:
 	colpi_presi += 1
 	var prima: float = integ[i]
 	if sagoma.parte[i] == Sagome.Parte.ABITACOLO:
@@ -812,6 +828,8 @@ func _botta(a: Aereo, i: int, punti: float, eventi: Eventi) -> void:
 			salute_pilota = 0.0
 	else:
 		integ[i] = maxf(minf(prima, pieni[i] * minimo), prima - punti)
+		if piano and _perdona(a):
+			_ultimo_avviso(i, prima)
 		if prima > 0.0 and integ[i] <= 0.0:
 			_stacca(a, i, eventi)
 	aggiorna(a, eventi)
