@@ -545,5 +545,459 @@
    "ja": "空母はもう長くもたない。一機も通すな。",
    "pt": "Ele não aguenta muito mais. Ninguém passa agora."
   }
+ },
+ "scuola": {
+  "titolo": {
+   "en": "FLIGHT SCHOOL",
+   "it": "Scuola di volo",
+   "es": "Escuela de vuelo",
+   "fr": "École de pilotage",
+   "de": "Flugschule",
+   "ja": "飛行学校",
+   "pt": "Escola de voo"
+  },
+  "obiettivo.lezione": {
+   "en": "Do what the arrow shows",
+   "it": "Fai quello che mostra la freccia",
+   "es": "Haz lo que indica la flecha",
+   "fr": "Fais ce que montre la flèche",
+   "de": "Mach, was der Pfeil zeigt",
+   "ja": "矢印のとおりに飛ぶ",
+   "pt": "Faça o que a seta mostra"
+  },
+  "stella.1": {
+   "en": "Finish the lesson",
+   "it": "Finisci la lezione",
+   "es": "Termina la lección",
+   "fr": "Termine la leçon",
+   "de": "Beende die Stunde",
+   "ja": "訓練を終える",
+   "pt": "Termine a lição"
+  },
+  "stella.2": {
+   "en": "Shoot down all five yourself",
+   "it": "Abbattili tutti e cinque da solo",
+   "es": "Derriba tú a los cinco",
+   "fr": "Abats les cinq toi-même",
+   "de": "Schieß alle fünf selbst ab",
+   "ja": "五機すべてを自分で撃墜する",
+   "pt": "Abata os cinco sozinho"
+  },
+  "stella.3": {
+   "en": "Head home within four minutes",
+   "it": "Sulla via di casa entro quattro minuti",
+   "es": "De vuelta a casa en cuatro minutos",
+   "fr": "Sur le retour en quatre minutes",
+   "de": "In vier Minuten auf dem Heimweg",
+   "ja": "四分以内に帰路につく",
+   "pt": "A caminho de casa em quatro minutos"
+  },
+  "radio.sinistra": {
+   "voce": "gregario",
+   "en": "Good morning. I'm on your wing. Start with a turn to the left.",
+   "it": "Buongiorno. Sono alla tua ala. Comincia con una virata a sinistra.",
+   "es": "Buenos días. Voy a tu lado. Empieza virando a la izquierda.",
+   "fr": "Bonjour. Je suis à ton aile. Commence par virer à gauche.",
+   "de": "Guten Morgen. Ich bin an deinem Flügel. Fang mit einer Linkskurve an.",
+   "ja": "おはよう。横についている。まず左へ旋回だ。",
+   "pt": "Bom dia. Estou na sua asa. Comece virando à esquerda."
+  },
+  "radio.destra": {
+   "voce": "gregario",
+   "en": "Good. Now all the way round to the right.",
+   "it": "Bene. Adesso tutto a destra.",
+   "es": "Bien. Ahora todo a la derecha.",
+   "fr": "Bien. Maintenant, tout à droite.",
+   "de": "Gut. Jetzt ganz nach rechts.",
+   "ja": "いいぞ。今度は右へ大きく。",
+   "pt": "Bom. Agora tudo à direita."
+  },
+  "radio.su": {
+   "voce": "gregario",
+   "en": "Nose up. Let's get some height.",
+   "it": "Su il muso. Prendiamo quota.",
+   "es": "Arriba el morro. Ganemos altura.",
+   "fr": "Nez en l'air. On prend de l'altitude.",
+   "de": "Nase hoch. Wir holen uns Höhe.",
+   "ja": "機首上げ。高度を取ろう。",
+   "pt": "Nariz para cima. Vamos ganhar altura."
+  },
+  "radio.giu": {
+   "voce": "gregario",
+   "en": "And now nose down. Feel how she picks up speed.",
+   "it": "E adesso giù il muso. Senti come prende velocità.",
+   "es": "Y ahora abajo. Siente cómo coge velocidad.",
+   "fr": "Et maintenant, nez en bas. Sens comme il accélère.",
+   "de": "Und jetzt Nase runter. Spürst du, wie sie schneller wird?",
+   "ja": "今度は機首下げ。速度が乗るのを感じろ。",
+   "pt": "Agora nariz para baixo. Sinta como ele ganha velocidade."
+  },
+  "radio.turbo": {
+   "voce": "gregario",
+   "en": "Full power. Hold it and don't let go.",
+   "it": "Tutta potenza. Tienila e non mollare.",
+   "es": "A toda potencia. Mantén y no sueltes.",
+   "fr": "Pleine puissance. Tiens et ne lâche pas.",
+   "de": "Volle Leistung. Halten, nicht loslassen.",
+   "ja": "全開だ。そのまま押し続けろ。",
+   "pt": "Potência total. Segure e não solte."
+  },
+  "radio.schivata": {
+   "voce": "gregario",
+   "en": "If someone gets behind you, break. Hard to the side, like this. Try it.",
+   "it": "Se qualcuno ti si mette dietro, scarta. Di lato, di colpo. Prova.",
+   "es": "Si alguien se te pone detrás, rompe. De lado y de golpe. Prueba.",
+   "fr": "Si quelqu'un passe derrière toi, dégage. Sur le côté, d'un coup. Essaie.",
+   "de": "Wenn dir einer im Nacken sitzt, brich aus. Hart zur Seite. Versuch es.",
+   "ja": "後ろにつかれたら急旋回でかわせ。横へ一気に。やってみろ。",
+   "pt": "Se alguém ficar atrás de você, escape. De lado, de uma vez. Tente."
+  },
+  "radio.mira": {
+   "voce": "gregario",
+   "en": "One ahead, and he hasn't seen us. Put your sight on him and keep it there.",
+   "it": "Uno davanti, e non ci ha visti. Mettigli il mirino addosso e tienilo lì.",
+   "es": "Uno delante, y no nos ha visto. Ponle la mira encima y mantenla.",
+   "fr": "Un devant, et il ne nous a pas vus. Mets ton viseur dessus et garde-le.",
+   "de": "Einer voraus, und er hat uns nicht gesehen. Visier drauf und dranbleiben.",
+   "ja": "前方に一機、気づいていない。照準を合わせて離すな。",
+   "pt": "Um à frente, e ele não nos viu. Ponha a mira nele e mantenha."
+  },
+  "radio.curva": {
+   "voce": "gregario",
+   "en": "Two more, and these are turning. Aim ahead of them, where they're going to be.",
+   "it": "Altri due, e questi virano. Mira davanti a loro, dove saranno.",
+   "es": "Dos más, y estos viran. Apunta por delante, adonde van a estar.",
+   "fr": "Deux autres, et ceux-là virent. Vise devant eux, là où ils seront.",
+   "de": "Noch zwei, und die kurven. Ziel vor sie, dorthin, wo sie sein werden.",
+   "ja": "さらに二機、旋回している。先を狙え、行き先を撃つんだ。",
+   "pt": "Mais dois, e estes estão virando. Mire à frente, onde eles vão estar."
+  },
+  "radio.duello": {
+   "voce": "gregario",
+   "en": "Two coming at us, and these shoot back. Everything you've learned. Go.",
+   "it": "Due che ci vengono addosso, e questi sparano. Usa tutto quello che hai imparato. Vai.",
+   "es": "Dos vienen hacia nosotros, y estos disparan. Usa todo lo aprendido. Vamos.",
+   "fr": "Deux droit sur nous, et ceux-là tirent. Sers-toi de tout ce que tu sais. Vas-y.",
+   "de": "Zwei kommen auf uns zu, und die schießen zurück. Nimm alles, was du gelernt hast. Los.",
+   "ja": "二機向かってくる、今度は撃ってくるぞ。習ったことを全部使え。行け。",
+   "pt": "Dois vindo para cima, e estes atiram. Use tudo o que aprendeu. Vá."
+  },
+  "radio.casa": {
+   "voce": "gregario",
+   "en": "Sky's clear. Follow the sign home, down to the runway.",
+   "it": "Cielo libero. Segui il segno fino a casa, giù sulla pista.",
+   "es": "Cielo despejado. Sigue la señal a casa, hasta la pista.",
+   "fr": "Ciel dégagé. Suis le repère jusqu'à la piste.",
+   "de": "Himmel frei. Folge dem Zeichen nach Hause, runter zur Bahn.",
+   "ja": "空は晴れた。印を追って滑走路へ帰ろう。",
+   "pt": "Céu limpo. Siga o sinal para casa, até a pista."
+  },
+  "radio.fine": {
+   "voce": "gregario",
+   "en": "That's all I can teach you. The rest you learn out there.",
+   "it": "È tutto quello che posso insegnarti. Il resto si impara là fuori.",
+   "es": "Es todo lo que puedo enseñarte. Lo demás se aprende ahí fuera.",
+   "fr": "C'est tout ce que je peux t'apprendre. Le reste s'apprend là-haut.",
+   "de": "Mehr kann ich dir nicht beibringen. Den Rest lernst du da draußen.",
+   "ja": "教えられるのはここまでだ。残りは空で覚えろ。",
+   "pt": "É tudo o que posso ensinar. O resto se aprende lá fora."
+  },
+  "segno.sinistra": {
+   "en": "TURN LEFT",
+   "it": "VIRA A SINISTRA",
+   "es": "VIRA A LA IZQUIERDA",
+   "fr": "VIRE À GAUCHE",
+   "de": "LINKSKURVE",
+   "ja": "左へ旋回",
+   "pt": "VIRE À ESQUERDA"
+  },
+  "segno.destra": {
+   "en": "TURN RIGHT",
+   "it": "VIRA A DESTRA",
+   "es": "VIRA A LA DERECHA",
+   "fr": "VIRE À DROITE",
+   "de": "RECHTSKURVE",
+   "ja": "右へ旋回",
+   "pt": "VIRE À DIREITA"
+  },
+  "segno.su": {
+   "en": "CLIMB",
+   "it": "SALI",
+   "es": "SUBE",
+   "fr": "MONTE",
+   "de": "STEIGEN",
+   "ja": "上昇",
+   "pt": "SUBA"
+  },
+  "segno.giu": {
+   "en": "DIVE",
+   "it": "SCENDI",
+   "es": "BAJA",
+   "fr": "DESCENDS",
+   "de": "SINKEN",
+   "ja": "降下",
+   "pt": "DESÇA"
+  },
+  "segno.turbo": {
+   "en": "FULL POWER",
+   "it": "TUTTA POTENZA",
+   "es": "TODA LA POTENCIA",
+   "fr": "PLEINE PUISSANCE",
+   "de": "VOLLE LEISTUNG",
+   "ja": "全開",
+   "pt": "POTÊNCIA TOTAL"
+  },
+  "segno.schivata": {
+   "en": "BREAK AWAY",
+   "it": "SCARTA",
+   "es": "ESQUIVA",
+   "fr": "DÉGAGE",
+   "de": "AUSWEICHEN",
+   "ja": "回避",
+   "pt": "ESQUIVE"
+  },
+  "segno.mira": {
+   "en": "SHOOT HIM DOWN",
+   "it": "ABBATTILO",
+   "es": "DERRÍBALO",
+   "fr": "ABATS-LE",
+   "de": "SCHIESS IHN AB",
+   "ja": "撃墜せよ",
+   "pt": "ABATA-O"
+  },
+  "segno.casa": {
+   "en": "FLY HOME",
+   "it": "TORNA A CASA",
+   "es": "VUELVE A CASA",
+   "fr": "RENTRE",
+   "de": "HEIMFLUG",
+   "ja": "帰投",
+   "pt": "VOLTE PARA CASA"
+  },
+  "segno.fatto": {
+   "en": "GOOD",
+   "it": "BENE",
+   "es": "BIEN",
+   "fr": "BIEN",
+   "de": "GUT",
+   "ja": "よし",
+   "pt": "BOM"
+  },
+  "dito.sinistra": {
+   "en": "Drag left",
+   "it": "Trascina a sinistra",
+   "es": "Arrastra a la izquierda",
+   "fr": "Glisse à gauche",
+   "de": "Nach links ziehen",
+   "ja": "左へドラッグ",
+   "pt": "Arraste para a esquerda"
+  },
+  "dito.destra": {
+   "en": "Drag right",
+   "it": "Trascina a destra",
+   "es": "Arrastra a la derecha",
+   "fr": "Glisse à droite",
+   "de": "Nach rechts ziehen",
+   "ja": "右へドラッグ",
+   "pt": "Arraste para a direita"
+  },
+  "dito.su": {
+   "en": "Drag up",
+   "it": "Trascina in su",
+   "es": "Arrastra hacia arriba",
+   "fr": "Glisse vers le haut",
+   "de": "Nach oben ziehen",
+   "ja": "上へドラッグ",
+   "pt": "Arraste para cima"
+  },
+  "dito.giu": {
+   "en": "Drag down",
+   "it": "Trascina in giù",
+   "es": "Arrastra hacia abajo",
+   "fr": "Glisse vers le bas",
+   "de": "Nach unten ziehen",
+   "ja": "下へドラッグ",
+   "pt": "Arraste para baixo"
+  },
+  "dito.turbo": {
+   "en": "Hold TURBO",
+   "it": "Tieni premuto TURBO",
+   "es": "Mantén TURBO",
+   "fr": "Maintiens TURBO",
+   "de": "TURBO halten",
+   "ja": "TURBOを押し続ける",
+   "pt": "Segure TURBO"
+  },
+  "dito.schivata": {
+   "en": "Tap twice",
+   "it": "Tocca due volte",
+   "es": "Toca dos veces",
+   "fr": "Touche deux fois",
+   "de": "Zweimal tippen",
+   "ja": "二回タップ",
+   "pt": "Toque duas vezes"
+  },
+  "dito.mira": {
+   "en": "Sight on him, the guns fire",
+   "it": "Mirino addosso, spara da sé",
+   "es": "Mira encima, dispara solo",
+   "fr": "Viseur dessus, il tire seul",
+   "de": "Visier drauf, es feuert selbst",
+   "ja": "照準を合わせれば自動で撃つ",
+   "pt": "Mira nele, atira sozinho"
+  },
+  "dito.casa": {
+   "en": "Near the runway she lands herself",
+   "it": "Vicino alla pista atterra da solo",
+   "es": "Cerca de la pista aterriza solo",
+   "fr": "Près de la piste, il se pose seul",
+   "de": "Nahe der Bahn landet sie selbst",
+   "ja": "滑走路の近くで自動着陸",
+   "pt": "Perto da pista pousa sozinho"
+  },
+  "tasti.sinistra": {
+   "en": "A or ←",
+   "it": "A oppure ←",
+   "es": "A o ←",
+   "fr": "A ou ←",
+   "de": "A oder ←",
+   "ja": "A または ←",
+   "pt": "A ou ←"
+  },
+  "tasti.destra": {
+   "en": "D or →",
+   "it": "D oppure →",
+   "es": "D o →",
+   "fr": "D ou →",
+   "de": "D oder →",
+   "ja": "D または →",
+   "pt": "D ou →"
+  },
+  "tasti.turbo": {
+   "en": "Hold SHIFT",
+   "it": "Tieni premuto SHIFT",
+   "es": "Mantén SHIFT",
+   "fr": "Maintiens SHIFT",
+   "de": "SHIFT halten",
+   "ja": "SHIFTを押し続ける",
+   "pt": "Segure SHIFT"
+  },
+  "tasti.schivata": {
+   "en": "Press E",
+   "it": "Premi E",
+   "es": "Pulsa E",
+   "fr": "Appuie sur E",
+   "de": "E drücken",
+   "ja": "Eを押す",
+   "pt": "Pressione E"
+  },
+  "tasti.mira": {
+   "en": "Sight on him, SPACE to fire",
+   "it": "Mirino addosso, SPAZIO per sparare",
+   "es": "Mira encima, ESPACIO para disparar",
+   "fr": "Viseur dessus, ESPACE pour tirer",
+   "de": "Visier drauf, LEERTASTE feuert",
+   "ja": "照準を合わせてスペースで射撃",
+   "pt": "Mira nele, ESPAÇO para atirar"
+  },
+  "tasti.casa": {
+   "en": "Pass low over the runway",
+   "it": "Passa basso sulla pista",
+   "es": "Pasa bajo sobre la pista",
+   "fr": "Passe bas sur la piste",
+   "de": "Tief über die Bahn",
+   "ja": "滑走路を低空で通過",
+   "pt": "Passe baixo sobre a pista"
+  },
+  "pad.sinistra": {
+   "en": "Stick left",
+   "it": "Leva a sinistra",
+   "es": "Palanca a la izquierda",
+   "fr": "Stick à gauche",
+   "de": "Stick nach links",
+   "ja": "スティックを左",
+   "pt": "Alavanca à esquerda"
+  },
+  "pad.destra": {
+   "en": "Stick right",
+   "it": "Leva a destra",
+   "es": "Palanca a la derecha",
+   "fr": "Stick à droite",
+   "de": "Stick nach rechts",
+   "ja": "スティックを右",
+   "pt": "Alavanca à direita"
+  },
+  "pad.turbo": {
+   "en": "Hold the right trigger",
+   "it": "Tieni il grilletto destro",
+   "es": "Mantén el gatillo derecho",
+   "fr": "Maintiens la gâchette droite",
+   "de": "Rechten Trigger halten",
+   "ja": "右トリガーを押し続ける",
+   "pt": "Segure o gatilho direito"
+  },
+  "pad.schivata": {
+   "en": "Press X",
+   "it": "Premi X",
+   "es": "Pulsa X",
+   "fr": "Appuie sur X",
+   "de": "X drücken",
+   "ja": "Xを押す",
+   "pt": "Pressione X"
+  },
+  "pad.mira": {
+   "en": "Sight on him, A to fire",
+   "it": "Mirino addosso, A per sparare",
+   "es": "Mira encima, A para disparar",
+   "fr": "Viseur dessus, A pour tirer",
+   "de": "Visier drauf, A feuert",
+   "ja": "照準を合わせてAで射撃",
+   "pt": "Mira nele, A para atirar"
+  },
+  "tasti.su": {
+   "en": "W or ↑",
+   "it": "W oppure ↑",
+   "es": "W o ↑",
+   "fr": "W ou ↑",
+   "de": "W oder ↑",
+   "ja": "W または ↑",
+   "pt": "W ou ↑"
+  },
+  "tasti.giu": {
+   "en": "S or ↓",
+   "it": "S oppure ↓",
+   "es": "S o ↓",
+   "fr": "S ou ↓",
+   "de": "S oder ↓",
+   "ja": "S または ↓",
+   "pt": "S ou ↓"
+  },
+  "pad.su": {
+   "en": "Stick up",
+   "it": "Leva in su",
+   "es": "Palanca arriba",
+   "fr": "Stick vers le haut",
+   "de": "Stick nach oben",
+   "ja": "スティックを上",
+   "pt": "Alavanca para cima"
+  },
+  "pad.giu": {
+   "en": "Stick down",
+   "it": "Leva in giù",
+   "es": "Palanca abajo",
+   "fr": "Stick vers le bas",
+   "de": "Stick nach unten",
+   "ja": "スティックを下",
+   "pt": "Alavanca para baixo"
+  },
+  "pad.casa": {
+   "en": "Pass low over the runway",
+   "it": "Passa basso sulla pista",
+   "es": "Pasa bajo sobre la pista",
+   "fr": "Passe bas sur la piste",
+   "de": "Tief über die Bahn",
+   "ja": "滑走路を低空で通過",
+   "pt": "Passe baixo sobre a pista"
+  }
  }
 }

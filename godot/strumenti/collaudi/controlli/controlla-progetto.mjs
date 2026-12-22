@@ -336,7 +336,12 @@ const godot = process.env.GODOT || 'godot';
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'controlli-'));
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
 const copia = path.join(temp, 'progetto');
-fs.cpSync(progetto, copia, { recursive: true, filter: (p) => !['.godot', '.git', 'uscite', 'strumenti'].includes(path.basename(p)) && !fs.lstatSync(p).isSymbolicLink() });
+// di strumenti/ viaggiano solo gli script: qualche prova ne usa uno (prova_maglie_strette)
+const attrezzo = (p) => path.relative(progetto, p).split(path.sep)[0] === 'strumenti';
+fs.cpSync(progetto, copia, { recursive: true, filter: (p) => {
+  const s = fs.lstatSync(p);
+  return !['.godot', '.git', 'uscite'].includes(path.basename(p)) && !s.isSymbolicLink() && (s.isDirectory() || !attrezzo(p) || /\.(gd|gdignore)$/.test(p));
+} });
 
 function esegui(argomenti, limite = 120000) {
   // stdout e stderr nello stesso file, così l'ordine delle righe resta quello vero

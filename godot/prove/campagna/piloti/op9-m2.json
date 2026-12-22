@@ -1,0 +1,8 @@
+{
+ "passi": [
+  {"finche": "sganciato_1", "alt": "due_ore_dopo", "fai": "silura", "su": ["musashi"]},
+  {"finche": "due_ore_dopo", "fai": "vai", "dove": "via_1", "quota": 60},
+  {"dopo": "eccola", "finche": "sganciato_2", "fai": "silura", "su": ["musashi_b"]},
+  {"dopo": "due_ore_dopo", "fai": "vai", "dove": "via_2", "quota": 60}
+ ]
+}

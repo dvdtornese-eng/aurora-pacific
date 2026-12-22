@@ -95,6 +95,53 @@ func prova_il_mare_non_sposta_le_navi_della_partita() -> void:
 	Mondo.imposta(11.0, 0.0)
 
 
+class VistaFinta extends VistaNave:
+	func misure() -> Vector3:
+		return Vector3(11.0, 4.4, 10.3)
+
+
+## il Kingfisher del salvataggio di Truk stava sospeso mezzo metro sopra l'acqua: la posa della partita non conosce le onde disegnate
+func prova_l_idrovolante_galleggia_sulle_onde_che_si_vedono() -> void:
+	var mare := _monta("oceano") as Oceano
+	mare.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
+	var scena := ScenaVolo.new()
+	var viste: Array[VistaFinta] = []
+	for classe: StringName in [&"idrovolante", &"dd"]:
+		var v := VistaFinta.new()
+		var n := Nave.new()
+		n.classe = classe
+		v.mezzo = n
+		radice.add_child(v)
+		scena.viste[viste.size()] = v
+		viste.append(v)
+	mare.imposta_scena(scena)
+	Mondo.metti_origine(Vector3(20300.0, 0.0, -9100.0))
+	Mondo.imposta(11.0, 2.2)
+	Mondo.tempo = 41.3
+	var peggio: float = 0.0
+	var alto: float = 0.0
+	var ferma: bool = true
+	for i: int in 12:
+		var vero := Vector3(20300.0 + i * 37.0, 0.0, -9100.0 + i * 53.0)       # al largo: vicino all'origine un'altra prova può aver lasciato un atollo
+		mare.imposta_camera(_camera(vero + Vector3(18.0, 5.0, 12.0)))
+		for v: VistaFinta in viste:
+			v.transform = Transform3D(Basis.IDENTITY, Mondo.in_scena(vero))
+		await fotogrammi(1)
+		var onda: float = mare.altezza(vero.x, vero.z)
+		alto = maxf(alto, absf(onda))
+		peggio = maxf(peggio, absf(viste[0].position.y + Oceano.PESCA_IDRO - onda))
+		ferma = ferma and viste[1].position.y == Mondo.in_scena(vero).y
+	verifica(alto > 0.5, "le onde della prova sono vere (%.2f m)" % alto)
+	verifica(peggio < 0.45, "l'idrovolante resta sull'acqua disegnata (al massimo %.2f m di scarto)" % peggio)
+	verifica(ferma, "le altre navi restano dove le mette la partita")
+	nota("onda più alta %.2f m, scarto più grande %.2f m" % [alto, peggio])
+	mare.imposta_scena(null)
+	scena.free()
+	Mondo.metti_origine(Vector3.ZERO)
+	Mondo.tempo = 0.0
+	Mondo.imposta(11.0, 0.0)
+
+
 func prova_cielo_di_ogni_ora() -> void:
 	var cielo := _monta("cielo") as Cielo
 	cielo.imposta_camera(_camera(Vector3(0.0, 300.0, 0.0)))

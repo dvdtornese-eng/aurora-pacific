@@ -651,6 +651,67 @@ func prova_la_leva_non_copre_la_carta() -> void:
 	g.smonta()
 
 
+## Un tratto senza segni non deve lasciare chi gioca senza sapere dove andare: dopo due secondi una freccia sola, che sparisce appena c'è altro
+func prova_c_e_sempre_dove_andare() -> void:
+	var seguibili: Array = [Segni.Specie.RIQUADRO, Segni.Specie.PUNTO, Segni.Specie.OBIETTIVO, Segni.Specie.OBIETTIVO_FUORI, Segni.Specie.LUOGO,
+			Segni.Specie.FRECCIA, Segni.Specie.ANTICIPO]
+	var conta: Callable = func(b: Banco) -> int:
+		return seguibili.reduce(func(n: int, specie: int) -> int: return n + _quanti(b, specie), 0)
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
+		var p: Missione = Missione.new()
+		p.zeri = []
+		p.gregari = 0
+		p.aereo = &"f4f"
+		var b: Banco = _banco("", p, formato)
+		var io: Aereo = p.giocatore
+		var lontano: Aereo = p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(300, 0, 4800), 110.0)     # alle spalle, oltre la portata dei segni
+		b.passi(60)
+		uguale(conta.call(b), 0, "%s: un buco di un secondo resta un buco" % formato)
+		b.passi(120)
+		uguale(conta.call(b), 1, "%s: poi un segno solo" % formato)
+		uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI, lontano.id), 1, "%s: la freccia verso chi c'è, anche lontano" % formato)
+		lontano.pos = io.pos + Vector3(0, 0, -4800)
+		b.passi(3)
+		uguale(_quanti(b, Segni.Specie.LUOGO, lontano.id), 1, "%s: davanti al muso, il segno sta su di lui" % formato)
+		lontano.visto_come = &"ignoto"
+		b.passi(3)
+		uguale(conta.call(b), 0, "%s: chi non si sa chi sia non lo indica nessuno" % formato)
+		lontano.visto_come = &""
+		p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(0, 0, 1500), 110.0)
+		b.passi(3)
+		uguale(_quanti(b, Segni.Specie.LUOGO, lontano.id) + _quanti(b, Segni.Specie.OBIETTIVO_FUORI, lontano.id), 0, "%s: con un nemico vero la riserva sparisce" % formato)
+		verifica(conta.call(b) > 0, "%s: e resta quella vera" % formato)
+		b.smonta()
+
+
+## nelle missioni vere la riserva indica solo chi si può indicare: chi se ne va e chi non si sa ancora chi è non li nomina nessuno
+func prova_la_riserva_nelle_missioni_vere() -> void:
+	for id: StringName in [&"op1-s2", &"op2-s2", &"op3-s2", &"op8-m1"]:
+		var dati: Dictionary = Campagna.missione(id)
+		var b: Battaglia = Battaglia.new()
+		b.prepara(dati, 1)
+		var o: Obiettivi = Obiettivi.new()
+		var c: ComandiVolo = ComandiVolo.new()
+		c.automatico = true
+		var dice: int = 0
+		for i: int in 40 * 60:
+			b.eventi.clear()
+			b.passo(c)
+			b.passo_n += 1
+			if i % 60 != 0:
+				continue
+			o.aggiorna(b)
+			var r: Dictionary = o.riserva(b, dati)
+			dice += int(not r.is_empty())
+			if r.get("id", -1) >= 0:
+				var a: Aereo = b.mezzo(r["id"]) as Aereo
+				verifica(a != null and a.vivo and a.visto_come == &"" and not Segni.se_ne_va(b, a), "%s, %d s: indica %s" % [id, i / 60, b.gruppo_di(r["id"])])
+		if id == &"op2-s2":            # lì nessuno sa ancora chi c'è in giro: indicarlo rovinerebbe l'indovinello
+			uguale(dice, 0, "%s: la riserva non rivela niente" % id)
+		else:
+			verifica(dice >= 30, "%s: ha qualcosa da indicare (%d s su 40)" % [id, dice])
+
+
 class FollaDiMissione extends Missione:
 	func prepara(dati: Dictionary, s: int) -> void:
 		for i: int in 36:

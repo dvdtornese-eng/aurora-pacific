@@ -192,3 +192,49 @@ func prova_torri() -> void:
 			var b: AABB = m.get_aabb()
 			verifica(b.position.x < 0.0 and b.end.x > 0.0 and b.position.z < 0.0 and b.end.z > 0.0, "%s: il perno di %s sta fuori dalla torre" % [s.id, t["nome"]])
 			verifica(absf(b.position.y) < 0.2, "%s: %s non poggia sul suo perno (%.2f m)" % [s.id, t["nome"], b.position.y])
+
+
+## Il Kingfisher del salvataggio naviga come una nave: l'elica gira, più forte quando corre, e i due a bordo stanno seduti ai loro
+## posti, chi guida verso la prua e il marconista verso la coda. Le navi vere non hanno né eliche in vista né piloti
+func prova_idrovolante_elica_ed_equipaggio() -> void:
+	var v: VistaNave = _naviga(&"os2u", &"idrovolante", 0.0)
+	var elica: Node3D = v.find_child("Elica", true, false) as Node3D
+	if elica == null:
+		verifica(false, "os2u: manca l'elica")
+		return
+	uguale(v.a_bordo().size(), 2, "os2u: pilota e marconista a bordo")
+	if v.a_bordo().size() == 2:
+		vicino(v.a_bordo()[0].position.distance_to(v.scheda.punto(&"occhi")), 0.0, 0.01, "os2u: il pilota è al suo posto")
+		verifica(v.a_bordo()[0].basis.z.z > 0.99, "os2u: il pilota guarda verso la prua")
+		verifica(v.a_bordo()[1].basis.z.z < -0.99, "os2u: il marconista guarda verso la coda")
+	var ferma: float = _giri(v, elica)
+	verifica(ferma > 20.0, "os2u: col motore al minimo l'elica gira (%.1f rad/s)" % ferma)
+	(v.mezzo as Nave).nodi = 25.0
+	verifica(_giri(v, elica) > ferma * 1.5, "os2u: a 25 nodi gira più forte")
+	(v.mezzo as Nave).affonda = true
+	verifica(_giri(v, elica) < 1.0, "os2u: se affonda il motore si ferma")
+	v.queue_free()
+	var n: VistaNave = _naviga(&"fubuki", &"cacciatorpediniere", 20.0)
+	verifica(n.a_bordo().is_empty(), "una nave vera non ha piloti in cabina")
+	n.queue_free()
+
+
+func _naviga(tipo: StringName, classe: StringName, nodi: float) -> VistaNave:
+	var n: Nave = Nave.new()
+	n.id = 1
+	n.tipo = tipo
+	n.classe = classe
+	n.nodi = nodi
+	var v: VistaNave = VistaNave.new()
+	radice.add_child(v)
+	v.prepara(n, load("res://profili/high.tres") as ProfiloGrafico)
+	return v
+
+
+## rad/s dell'elica a regime: si lascia assestare il motore per dieci secondi, poi si misura un passo solo
+func _giri(v: VistaNave, elica: Node3D) -> float:
+	for i: int in 300:
+		v.disegna(1.0, 1.0 / 30.0)
+	var prima: Basis = elica.basis
+	v.disegna(1.0, 0.004)
+	return prima.x.angle_to(elica.basis.x) / 0.004

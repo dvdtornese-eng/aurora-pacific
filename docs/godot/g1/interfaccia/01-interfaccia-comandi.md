@@ -24,6 +24,10 @@ tabelle qui sotto, che descrivono il gioco web di partenza.
 - Prove: `prova_hud_segni` (pochi segni, bersaglio scoperto, frecce fuori dalla radio), `prova_hud_missioni` (pochi pulsanti), `prova_comandi`
   (mappa, automatico), `prova_audio_volo` (suoni), giro `volo` di `prova-web.mjs` (tocco vero sulla mappa). Foto: `misura_hud.tscn -- --foto=CARTELLA`.
 
+- **Sempre dove andare** (22/12): se per due secondi non c'è un segno da seguire, ne compare uno solo, con la distanza (`Obiettivi.riserva`): il centro della
+  zona per chi ne è uscito, i nemici dell'obiettivo ovunque siano, chi si scorta, il capo, la pista. Sparisce appena c'è altro. Non indica mai chi se ne va
+  né chi non si sa ancora chi è: in op2-s2 tace apposta.
+
 ## In breve
 - Si recuperano **logica, numeri, testi, disposizioni**; il disegno (HTML/CSS/canvas 2D) si rifà tutto con `Control`.
 - Contratto da non toccare: `{sx, sy: interi −100..100, b: bit}` (`src/sim/volo.js:34`, `src/comandi.js:275`).
