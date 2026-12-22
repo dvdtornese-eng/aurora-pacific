@@ -39,7 +39,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.renderer != &"forward_plus"
 	luci.imposta_posti(64 if telefono else 128)
 	proiettori.massimo = 5 if telefono else 10
 

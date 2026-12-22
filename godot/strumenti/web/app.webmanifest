@@ -1,0 +1,13 @@
+{
+ "id": "/apps/aurora-pacific-3d/gioco/",
+ "name": "Aurora Pacific 3D",
+ "short_name": "Aurora Pacific",
+ "start_url": "/apps/aurora-pacific-3d/gioco/",
+ "scope": "/",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "any",
+ "background_color": "#0a1216",
+ "theme_color": "#0a1216",
+ "icons": [{ "src": "icona.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

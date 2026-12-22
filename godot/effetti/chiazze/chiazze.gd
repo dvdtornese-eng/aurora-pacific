@@ -38,7 +38,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.renderer != &"forward_plus"
 	_posti(mare, MARE_TELEFONO if telefono else MARE_PC)
 	_posti(terra, TERRA_TELEFONO if telefono else TERRA_PC)
 
