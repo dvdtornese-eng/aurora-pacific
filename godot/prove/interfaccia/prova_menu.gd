@@ -34,16 +34,18 @@ func prova_vola_riempie_la_scelta_e_chiede_di_giocare() -> void:
 	dopo(v)
 
 
-func _scegli_dal_pannello(m: MenuPrincipale, voce: int) -> void:
+func _scegli_dal_pannello(m: MenuPrincipale, quale: StringName) -> void:
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
-	verifica(m.sopra is PannelloMenu, "si aprono dal riquadro sopra VOLA")
+	verifica(m.sopra is SchermoBattaglie, "si aprono dal nome del volo")
 	m.chiudi_sopra()
 	await fotogrammi(2)
 	m.casa.tasti[&"volo"].pressed.emit()        # e dalle voci: il riquadro da solo non lo trovava nessuno
 	await fotogrammi(3)
-	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
-	(voci[voce] as Button).pressed.emit()
+	for c: CartaVolo in (m.sopra as SchermoBattaglie).carte:
+		if c.modalita == quale:
+			c.pressed.emit()
+			break
 	await fotogrammi(2)
 
 
@@ -53,7 +55,7 @@ func prova_regola_del_carico() -> void:
 	m.apri_hangar()
 	verifica(m.vista.tasto_carico == null, "missione di campagna non d'attacco: niente carico")
 	m.torna_casa()
-	await _scegli_dal_pannello(m, 3)
+	await _scegli_dal_pannello(m, &"libera")
 	uguale(SceltaVolo.modalita, &"libera", "battaglia libera")
 	uguale(SceltaVolo.missione, &"libera", "il volo libero carica i suoi dati")
 	m.apri_hangar()
@@ -61,7 +63,7 @@ func prova_regola_del_carico() -> void:
 	m.vista.tasto_carico.pressed.emit()
 	uguale(SceltaVolo.carico, &"bombe", "il tasto gira fra i carichi")
 	m.torna_casa()
-	await _scegli_dal_pannello(m, 1)
+	await _scegli_dal_pannello(m, &"dogfight")
 	uguale(SceltaVolo.modalita, &"dogfight", "dogfight")
 	uguale(SceltaVolo.carico, &"pulito", "nel dogfight il carico torna pulito")
 	m.apri_hangar()
@@ -124,21 +126,21 @@ func prova_i_cinque_voli() -> void:
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
-	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
-	uguale(voci.size(), 5, "campagna, dogfight, sopravvivenza, battaglia libera, sfida del giorno")
+	var carte: Array[CartaVolo] = (m.sopra as SchermoBattaglie).carte
+	uguale(carte.size(), 6 if Modi.ha(&"scuola") else 5, "campagna, dogfight, sopravvivenza, battaglia libera, sfida del giorno (e la scuola, quando c'è)")
 	for formato: String in ["844x390", "667x375"]:
 		var di_lato: MenuPrincipale = await menu_in(schermo(formato))
 		di_lato.apri_voce(&"volo")
 		await fotogrammi(3)
-		var ultima: Control = (di_lato.sopra as PannelloMenu)._fuocabili()[4]
-		var finestra: ScrollContainer = _scorrevole_di(ultima)
-		verifica(finestra.get_global_rect().grow(1.0).encloses(ultima.get_global_rect()), "%s: i cinque voli si vedono senza scorrere (%s dentro %s)" % [formato, ultima.get_global_rect(), finestra.get_global_rect()])
+		var schermo_intero: Rect2 = KitMenu.area(di_lato.get_viewport()).grow(1.0)
+		for c: CartaVolo in (di_lato.sopra as SchermoBattaglie).carte:
+			verifica(schermo_intero.encloses(c.get_global_rect()), "%s: %s si vede senza scorrere (%s)" % [formato, c.modalita, c.get_global_rect()])
 	uguale(_scritte(m.sopra).count("ROCKET"), 0, "guasto voluto: non si promettono razzi che il motore non ha")
-	(voci[0] as Button).pressed.emit()
+	carte[0].pressed.emit()
 	await fotogrammi(3)
 	verifica(m.sopra is SchermoCampagna, "campagna: manca la missione, si va alla carta")
 	m.indietro()
-	await _scegli_dal_pannello(m, 2)
+	await _scegli_dal_pannello(m, &"sopravvivenza")
 	uguale(SceltaVolo.modalita, &"sopravvivenza", "sopravvivenza")
 	verifica(m.sopra == null, "un volo libero è già scelto: si torna alla prima schermata")
 	uguale(m.casa._sotto.text, SceltaVolo.SPIEGA[&"sopravvivenza"], "che dice che cosa si fa")
@@ -239,7 +241,9 @@ func prova_la_voce_account_solo_se_esiste() -> void:
 	var v: Dictionary = prima()
 	MenuPrincipale.scena_conto = BASE + "/conto_che_non_ce.tscn"
 	var senza: MenuPrincipale = await menu_in(schermo("844x390"))
-	verifica(not senza.casa.tasti.has(&"account"), "senza la scena del conto niente voce")
+	senza.apri_voce(&"pilota")
+	await fotogrammi(2)
+	verifica(senza.sopra.find_child("Account", true, false) == null, "senza la scena del conto niente voce")
 	var finto: Control = Control.new()
 	finto.name = "Conto"
 	finto.add_user_signal("chiusa")
@@ -249,8 +253,11 @@ func prova_la_voce_account_solo_se_esiste() -> void:
 	MenuPrincipale.scena_conto = BASE + "/conto.tscn"
 	ResourceSaver.save(scena, MenuPrincipale.scena_conto)
 	var con: MenuPrincipale = await menu_in(schermo("844x390"))
-	verifica(con.casa.tasti.has(&"account"), "con la scena del conto c'è la voce")
-	con.casa.tasti[&"account"].pressed.emit()
+	con.casa.tasti[&"pilota"].pressed.emit()
+	await fotogrammi(2)
+	var voce: Button = con.sopra.find_child("Account", true, false) as Button
+	verifica(voce != null, "con la scena del conto c'è la voce, nel libretto del pilota")
+	voce.pressed.emit()
 	await fotogrammi(2)
 	verifica(con.sopra != null and con.sopra.name == "Conto", "la voce apre il conto")
 	con.indietro()

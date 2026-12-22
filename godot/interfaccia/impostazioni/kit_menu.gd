@@ -52,6 +52,13 @@ static func stile(fondo: Color, bordo: Color, spesso: float = 1.0, lato: float =
 	return s
 
 
+## la carta dei pannelli: scura, bordo sottile, angoli morbidi
+static func carta(p: float, pieno: float = 0.94) -> StyleBoxFlat:
+	var s: StyleBoxFlat = stile(Color(TemaUI.NOTTE, pieno), Color(TemaUI.CARTA, 0.14), p, 0.0, 14.0 * p)
+	s.set_corner_radius_all(int(16.0 * p))
+	return s
+
+
 static func etichetta(testo: String = "", colore: Color = TemaUI.CREMA) -> Label:
 	var l: Label = Label.new()
 	l.text = testo
@@ -74,7 +81,8 @@ static func adatta(c: Control, testo: String, font: Font, corpo: float, largo: f
 	carattere(c, font, scelto if scelto > 0 else ceil(minimo * p))
 
 
-## genere: "via" (il pulsante che fa partire), "voce" (riga di menu), "targa", "piena" (scelta accesa/spenta), "nudo"
+## genere: "via" (il pulsante che fa partire), "voce" (riga di menu), "targa", "piena" (scelta accesa/spenta), "nudo";
+## sulla scena, senza cornici: "tessera" (figura sopra e scritta sotto), "tondo" (solo figura), "riga" (testo che si tocca)
 static func pulsante(genere: String = "targa") -> Button:
 	var b: Button = Button.new()
 	b.focus_mode = Control.FOCUS_ALL
@@ -103,18 +111,37 @@ static func vesti(b: Button, p: float) -> void:
 			scritta = TemaUI.INCHIOSTRO
 			scritta_giu = TemaUI.INCHIOSTRO
 		"voce":
-			normale = stile(Color(TemaUI.NOTTE, 0.62), TemaUI.OTTONE, 0.0, 3.0 * p)
-			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.AMBRA, 0.0, 6.0 * p)
-			giu = stile(Color(TemaUI.INCHIOSTRO, 0.96), TemaUI.AMBRA, 0.0, 6.0 * p)
+			normale = stile(Color(TemaUI.CARTA, 0.07), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.CARTA, 0.13), TemaUI.AMBRA, 1.5 * p)
+			giu = stile(Color(TemaUI.CARTA, 0.20), TemaUI.AMBRA, 1.5 * p)
 		"piena":
-			normale = stile(Color(TemaUI.NOTTE, 0.55), Color(TemaUI.CARTA, 0.22), p)
-			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.OTTONE, p)
-			giu = stile(Color(TemaUI.OTTONE, 0.95), TemaUI.AMBRA, 1.5 * p)
-			scritta_giu = TemaUI.NOTTE
+			normale = stile(Color(TemaUI.CARTA, 0.07), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.CARTA, 0.15), Color(0, 0, 0, 0), 0.0)
+			giu = stile(Color(TemaUI.AMBRA, 0.94), Color(0, 0, 0, 0), 0.0)
+			scritta_giu = TemaUI.INCHIOSTRO
 		"nudo":
 			normale = stile(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0.0)
 			sopra = normale
 			giu = normale
+		"tessera", "tondo":
+			normale = stile(Color(TemaUI.NOTTE, 0.46), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.82), Color(0, 0, 0, 0), 0.0)
+			giu = stile(Color(TemaUI.AMBRA, 0.94), Color(0, 0, 0, 0), 0.0)
+			scritta_giu = TemaUI.INCHIOSTRO
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.expand_icon = true
+			if genere == "tessera":
+				b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			for s: StyleBoxFlat in [normale, sopra, giu]:
+				s.set_corner_radius_all(int(14.0 * p))
+			for c: String in ["icon_normal_color", "icon_focus_color", "icon_hover_color"]:
+				b.add_theme_color_override(c, TemaUI.CREMA)
+			for c: String in ["icon_pressed_color", "icon_hover_pressed_color"]:
+				b.add_theme_color_override(c, TemaUI.INCHIOSTRO)
+		"riga":
+			normale = stile(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.NOTTE, 0.40), Color(0, 0, 0, 0), 0.0)
+			giu = stile(Color(TemaUI.NOTTE, 0.60), Color(0, 0, 0, 0), 0.0)
 		_:
 			normale = stile(Color(TemaUI.NOTTE, 0.66), Color(TemaUI.CARTA, 0.28), p)
 			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.OTTONE, p)
@@ -124,8 +151,18 @@ static func vesti(b: Button, p: float) -> void:
 		s.content_margin_right = 10.0 * p
 		s.content_margin_top = 2.0 * p
 		s.content_margin_bottom = 2.0 * p
+		if s.corner_radius_top_left <= RAGGIO:   # quelli che non hanno già scelto il loro angolo
+			s.set_corner_radius_all(int(10.0 * p))
+		if genere == "tessera":
+			s.content_margin_left = 4.0 * p
+			s.content_margin_right = 4.0 * p
+			s.content_margin_top = 11.0 * p
+			s.content_margin_bottom = 7.0 * p
+		elif genere == "tondo":
+			s.set_content_margin_all(11.0 * p)
 	var fuoco: StyleBoxFlat = stile(Color(0, 0, 0, 0), Color.WHITE if genere == "via" else TemaUI.AMBRA, 2.5 * p)
 	fuoco.draw_center = false
+	fuoco.set_corner_radius_all(normale.corner_radius_top_left + int(2.0 * p))
 	fuoco.expand_margin_left = 3.0 * p
 	fuoco.expand_margin_right = 3.0 * p
 	fuoco.expand_margin_top = 3.0 * p

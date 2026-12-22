@@ -17,6 +17,7 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		_o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	Impostazioni.salva_su_disco = false
+	MosseUI.attive = false              # le foto sono dei posti d'arrivo
 	Impostazioni.scrivi("gioco/lingua", _o["lingua"])
 	Impostazioni.scrivi("grafica/profilo", _o["profilo"])
 	CatalogoHangar.cartella_aerei = _o["aerei"]

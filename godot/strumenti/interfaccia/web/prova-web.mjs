@@ -540,7 +540,7 @@ async function prova_telefono(url) {
   await ordine(g, { fa: 'tre_d', si: false });
 
   const audio_prima = await js(g, () => window.__ctx.map(c => c.state));
-  await tocca(g, 'account');
+  await tocca(g, 'pilota'); await tocca(g, 'account');   // il conto sta nel libretto del pilota
   const audio_dopo = await js(g, () => window.__ctx.map(c => c.state));
   esito.numeri.audio_al_tocco = { prima: audio_prima, dopo: audio_dopo };
   prova('l’audio parte solo dopo il primo tocco', audio_prima[0] === 'suspended' && audio_dopo[0] === 'running', `${audio_prima} → ${audio_dopo}`);
@@ -650,7 +650,7 @@ async function prova_volo(url) {
   await fotogrammi(g, 3);
   await foto(g, '08-menu-giapponese');
   await ordine(g, { fa: 'tre_d', si: false });
-  await tocca(g, 'account');
+  await tocca(g, 'pilota'); await tocca(g, 'account');   // il conto sta nel libretto del pilota
   s = await stato(g);
   prova('in giapponese nessun carattere mancante nell’account', s.mancanti === '', s.mancanti);
   await foto(g, '09-accesso-giapponese');
