@@ -245,6 +245,17 @@ def vesti_cerniere(o, intero):
     me.normals_split_custom_set(luci.tolist()); dico(f'{o.name}: {len(pareti)} facce delle cerniere vestite come la pelle')
 
 
+def niente_listelli(ricetta):
+    """due superfici mobili una accanto all'altra (flap e alettone): ogni sede entra di SORMONTO sotto la pelle, quindi se i due tratti non si
+    sovrappongono di almeno il doppio, in mezzo resta attaccata all'ala una lama di pochi millimetri (F4U e P-38, 22/12)"""
+    tratti = [(nome, t) for nome, s in ricetta.items() if s.get('asse', 'x') == 'x' and not s.get('specchio') for t in s['tratti']]
+    for nome, t in tratti:
+        for altro, q in tratti:
+            lama = q['a'][0] - t['b'][0] + 2 * SORMONTO
+            if q is not t and 0 < lama < 0.06 and abs(q['a'][2] - t['b'][2]) < 0.5:
+                raise SystemExit(f"{nome} e {altro}: a x {t['b'][0]} resta una lama di {lama * 1000:.0f} mm, sovrapporre i due tratti di un centimetro")
+
+
 def fai_superfici(corpo, ricetta):
     pezzi = {}
     for nome, s in ricetta.items():
@@ -896,7 +907,7 @@ def main():
     ap.add_argument('--solo-forma', action='store_true', help='rifà i .glb e la scheda, non le texture (che devono venire dalla stessa ricetta)')
     ap.add_argument('--livrea', default='', help='con --fino livrea: quale guardare')
     a = ap.parse_args(); global SOLO_FORMA; SOLO_FORMA = a.solo_forma; Path(a.lavoro).mkdir(parents=True, exist_ok=True)
-    r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
+    r = json.loads(Path(a.ricetta).read_text()); niente_listelli(r['superfici']); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
     corpo = next(o for o in bpy.context.scene.objects if o.type == 'MESH')
