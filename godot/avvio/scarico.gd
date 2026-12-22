@@ -20,6 +20,7 @@ var _percento: Label = KitMenu.etichetta()
 var _nome: String = ""
 var _mega: float = 0.0
 var _caduta: bool = false
+var _c_era_il_3d: bool = false
 var _prepara: StringName = &""             ## che cosa si sta preparando (Attesa.GRUPPI); vuoto = si scarica ancora
 
 
@@ -51,6 +52,14 @@ func _ready() -> void:
 	indietro.pressed.connect(_scelta.emit.bind(false))
 	get_viewport().size_changed.connect(impagina)
 	impagina()
+	# questa schermata copre tutto: l'hangar che le sta dietro non lo vede nessuno, e disegnarlo rallentava ogni passo della preparazione
+	_c_era_il_3d = not get_viewport().disable_3d
+	get_viewport().disable_3d = true
+
+
+func _exit_tree() -> void:
+	if _c_era_il_3d:
+		get_viewport().disable_3d = false
 
 
 ## fa arrivare i pacchetti che mancano. Falso se chi gioca ci ha rinunciato

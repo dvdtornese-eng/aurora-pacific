@@ -200,11 +200,13 @@ func _insegue(b: Battaglia) -> void:
 	comandi.fuoco = dist < 420.0 and absf(mira.x + _tremo.x) < 0.05 and absf(mira.y + _tremo.y) < 0.05
 
 
-## la bomba si lascia quando, andando dritti, cadrebbe sul bersaglio; il siluro alla distanza detta dal piano
+## la bomba si lascia quando, andando dritti, cadrebbe sul bersaglio; il siluro e la bomba che rimbalza (o che va dritta nel fianco) alla
+## distanza detta dal piano
 func _sgancia(b: Battaglia, x: Dictionary) -> void:
 	var io: Aereo = b.giocatore
 	var l: Vector3 = _luogo(b, x["su"])
 	var siluro: bool = x.get("cosa", "bomba") == "siluro"
+	var raso: bool = siluro or x.get("cosa", "bomba") in ["rimbalzo", "diretta"]
 	var cade: float = Ordigno.tempo_di_caduta(io.pos.y - l.y, io.vel.y)
 	# troppo vicino per mirare: si allontana dritto, poi si volta
 	if Compiti.piano(io.pos, l) > 2200.0:
@@ -214,15 +216,17 @@ func _sgancia(b: Battaglia, x: Dictionary) -> void:
 	if _via:
 		_punta(b, io.pos + Vector3(io.vel.x, 0.0, io.vel.z) * 15.0 + Vector3(0.0, float(x["quota"]) - io.pos.y, 0.0), x)
 		return
-	if not siluro:
+	if raso and not siluro:
+		l = b.anticipo(StringName(x["su"]), Compiti.piano(io.pos, l) / maxf(io.vel.length(), 50.0))
+	elif not siluro:
 		l = b.anticipo(StringName(x["su"]), cade)
 	elif io.vel.length() > 1.0:
 		l = b.anticipo(StringName(x["su"]), Compiti.piano(io.pos, l) / 17.0)
-	var mira: Vector2 = _punta(b, Vector3(l.x, x["quota"], l.z), x, 25.0 if siluro else 60.0)
+	var mira: Vector2 = _punta(b, Vector3(l.x, x["quota"], l.z), x, 25.0 if raso else 60.0)
 	var d: float = Compiti.piano(io.pos, l)
 	var corto: float = 0.0 if int(x.get("a_segno", 1)) > 0 else 350.0       # chi nel piano sbaglia, sgancia troppo presto
 	var getto: float = Vector2(io.vel.x, io.vel.z).length() * cade + corto
-	var ora: bool = d < float(x["entro_m"]) if siluro else d < getto and d > getto - 30.0     # chi ci è già sopra passa e torna
+	var ora: bool = d < float(x["entro_m"]) if raso else d < getto and d > getto - 30.0     # chi ci è già sopra passa e torna
 	if ora and absf(mira.x) < 0.12 and b.passo_n >= _pronto:          # un tocco alla volta
 		comandi.sgancio = true
 		_pronto = b.passo_n + 20
