@@ -1,0 +1,79 @@
+{
+ "id": "corazzata_in_porto",
+ "categoria": "edificio",
+ "nome": "Corazzata Arizona all'ormeggio",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Pearl Harbor, 7 dicembre 1941 (op1-s1): dalla parte intera è all'ormeggio, la rovina è l'Arizona appoggiata sul fondo e in fiamme.",
+ "origine": {
+  "avanti": "-x", "destra": "y", "alto": "z", "tappa": "dopo",
+  "togli": [
+   {"y": [-0.6, -0.178], "z": [0.1, 9]},
+   {"y": [-0.6, -0.355], "z": [-0.075, 9]},
+   {"y": [0.88, 9], "z": [-0.14, 9]},
+   {"y": [-9, -0.88], "z": [-0.19, 9]},
+   {"z": [-9, -0.293]}
+  ],
+  "copia": [
+   {"scatola": {"x": [-0.075, 0.075], "y": [-0.178, -0.085], "z": [0.045, 0.31]}, "porta": [0, -0.35, -0.125],
+    "via": {"x": [-0.001, 0.001], "y": [-0.5, -0.499], "z": [8, 9]}}
+  ],
+  "ridimensiona": [
+   {"scatola": {"x": [-0.1, 0.1], "y": [-0.54, -0.42], "z": [-0.0745, 0.3]}, "attorno": [0, -0.482, -0.085], "scala": 1.25}
+  ]
+ },
+ "scala": 97.94,
+ "quota": -3.0,
+ "triangoli": {"vicino": 46000, "lontano": 3600, "rovina_base": 30000, "rovina": 40000},
+ "texture": {"vicino": 4096, "lontano": 1024},
+ "voxel": {"vicino": 0.3, "lontano": 0.7, "briciole": [4, 6]},
+ "lontano_da": 1500,
+ "sporge": 0.6,
+ "raggio": 1.6,
+ "ombra_m": 8,
+ "livrea": {
+  "chiaro": 0.7, "dettaglio": 0.9,
+  "colature": "#3A3632", "sabbia": "#1D1F20",
+  "zone": [
+   {"z": [-9, 60], "colore": "#4A5157", "ruvido": 0.7},
+   {"z": [30.5, 60], "colore": "#868B8C", "ruvido": 0.75},
+   {"z": [5, 10.2], "su": [0.8, 1.1], "colore": "#83765F", "ruvido": 0.85},
+   {"z": [-9, 0.7], "su": [-1.1, 0.6], "colore": "#1B1C1D", "ruvido": 0.7}
+  ]
+ },
+ "rovina": {
+  "seme": 1941,
+  "colpi": [[0, 30, 17], [2, 12, 12]],
+  "tetto_da": 9, "spessore": 0.3, "celle": [5, 5.5, 3.6], "soglia": 0.3, "muri": 0.5, "muro_minimo": 0.74,
+  "travi": {"asse": 1, "passo": 3.4, "mezza": 0.22, "passo_corto": 4.5, "mezza_corta": 0.18, "alta": 0.35, "tratto": 7},
+  "rompe_trave": 0.7, "rompe_arcareccio": 0.6, "cede": 2.5, "storce": 2.0,
+  "macerie": 0.55, "macerie_sparse": 3, "macerie_misura": 0.8, "suolo": 0.1, "nero": 0.95, "fuliggine": 0.42, "scoperto": "#4B3428",
+  "pende": [
+   {"scatola": {"y": [-19, -7.4], "z": [29.5, 99]}, "perno": [-8.5, 29.5], "gradi": 38, "segue": 1},
+   {"scatola": {"x": [-9, 9], "y": [-18.4, 2.2], "z": [9.5, 99]}, "perno": [2, 9.5], "gradi": 9, "porta": [0, 0, -1.5]},
+   {"scatola": {"x": [-6, 6], "y": [-28.5, -18.5], "z": [19.5, 99]}, "perno": [-20, 19.5], "gradi": 12, "porta": [0, 0, -1]},
+   {"scatola": {"x": [-9.5, 9.5], "y": [2.3, 19.8], "z": [12.95, 22]}, "perno": [10, 13], "gradi": 7, "porta": [0.5, 0, -5.2]},
+   {"scatola": {"x": [-9.5, 9.5], "y": [19.8, 38.5], "z": [15.2, 22]}, "perno": [10, 13], "gradi": 7, "porta": [0.5, 0, -5.2]},
+   {"scatola": {"x": [-9.5, 9.5], "y": [19.8, 59], "z": [9.6, 15.2]}, "perno": [30, 9.6], "gradi": 9, "porta": [-0.4, 0, -3.4]}
+  ],
+  "siede": [[-93, 2.2], [-40, 3.0], [-12, 4.2], [8, 5.6], [34, 6.2], [60, 5.6], [93, 5]],
+  "sotto": -3, "briciole": 5
+ },
+ "punti": {},
+ "risorse": [
+  {"file": "*.glb", "origine": "«Dreadnought Dawn», creato con Meshy, file del Mac di Davide; originale di 2,05 milioni di triangoli, 94 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy", "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): lunghezza vera, via antenne, secondo fumaiolo e albero a palo; il traliccio di prua copiato a poppa come sull'Arizona; riduzione, tinte del 1941. La rovina è lo stesso modello spezzato e abbassato."},
+  {"file": "*.webp", "origine": "Rilievo e sporco dell'originale di Meshy, tinte e bruciature date dallo script", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy"}
+ ],
+ "da_rifare": [
+  "L'originale è una corazzata americana generica: una torre sola a poppa (l'Arizona ne aveva due) e torri con due cannoni (erano tre).",
+  "Tinte di dicembre 1941 e legno della coperta: [DA VERIFICARE].",
+  "Come era piegata alle 8:30 è ricostruito dalle fotografie: prua sprofondata, albero di prua caduto in avanti, poppa ancora fuori dall'acqua."
+ ],
+ "scheda": {"nave_ferma": true},
+ "fonti": {
+  "misure": "classe Pennsylvania: 185,3 m fuori tutto, larga 32,4 dopo il rifacimento [DA VERIFICARE]",
+  "rovina": "fotografie della Marina degli Stati Uniti del 7-10 dicembre 1941 (dominio pubblico), non copiate nel progetto"
+ }
+}

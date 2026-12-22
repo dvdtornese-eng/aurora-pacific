@@ -1,0 +1,44 @@
+{
+  "tappe": [
+    {
+      "nome": "folla",
+      "azioni": [
+        {
+          "chiama": ".",
+          "metodo": "set",
+          "argomenti": [
+            "seme",
+            7
+          ]
+        },
+        {
+          "chiama": ".",
+          "metodo": "scegli",
+          "argomenti": [
+            "op3-m1"
+          ]
+        },
+        {
+          "chiama": ".",
+          "metodo": "vai",
+          "argomenti": [
+            "volo"
+          ]
+        },
+        {
+          "chiama": "ScenaVolo/Regia",
+          "metodo": "salta"
+        },
+        {
+          "prova": "res://prove/prestazioni/folla.gd",
+          "metodo": "avanti",
+          "argomenti": [
+            50
+          ]
+        }
+      ],
+      "attesa": 30,
+      "pesi": "res://prove/prestazioni/nodi.gd"
+    }
+  ]
+}

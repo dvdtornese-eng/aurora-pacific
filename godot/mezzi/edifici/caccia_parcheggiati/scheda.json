@@ -23,7 +23,7 @@
  "scena": "res://mezzi/edifici/caccia_parcheggiati/caccia_parcheggiati.tscn",
  "dal": "1941-12-07",
  "al": "1942-12-31",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
   "vicino": 11792,
   "lontano": 760,

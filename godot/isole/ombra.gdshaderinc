@@ -8,7 +8,7 @@ const vec3 OMBRA_TINTA = vec3(0.66, 0.99, 1.85);
 // da sommare all'emissione (moltiplicato per il colore): 0 al sole. `passa` = sole_tra_nuvole, `sole` = luminanza del sole
 vec3 ombra_chiara(float passa, vec3 colore_sole, float altezza_sole) {
 	float piana = clamp(altezza_sole, 0.0, 1.0) * 0.85 + 0.17;
-	return OMBRA_TINTA * (1.0 - passa) * piana * OMBRA_RIEMPIMENTO * dot(colore_sole, vec3(0.2126, 0.7152, 0.0722));
+	return OMBRA_TINTA * (1.0 - clamp(passa, 0.0, 1.0)) * piana * OMBRA_RIEMPIMENTO * dot(colore_sole, vec3(0.2126, 0.7152, 0.0722));
 }
 
 // Con il sole basso il fogliame prende quasi solo la luce del cielo e a schermo diventa un buco nero: l'occhio invece

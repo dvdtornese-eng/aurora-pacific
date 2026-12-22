@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"dopo": "quarta", "fai": "fianco", "chi": ["ultimi", "scorta"]},
+  {"dopo": "due_gruppi", "finche": "lanciati", "fai": "caccia", "chi": ["sul_fianco", "da_sud"], "bassa": 25},
+  {"dopo": "seconda_finita", "fai": "vai", "dove": "alto_kaga", "quota": 1200},
+  {"dopo": "altre_nuvole", "fai": "fianco", "chi": ["planata"]},
+  {"dopo": "su", "fai": "vai", "dove": "alto_hiryu", "quota": 1700},
+  {"dopo": "giu", "fai": "fianco", "chi": ["sei_nuovi", "bimotori"]},
+  {"fai": "vai", "dove": [6000, -300], "quota": 1900}
+ ]
+}

@@ -281,3 +281,51 @@ func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:
 	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
 	verifica(mare.count("aria_coperta(") == 2 and not mare.contains("aria.a = max("),
 			"il mare forza la copertura dentro l'aria, così cambia anche il colore e non solo quanto copre")
+
+
+## «qui il tempo è diverso» (Mondo.tempo_qui): dentro un rovescio cambiano aria, luce e pioggia di chi guarda, e nient'altro
+func prova_il_rovescio_cambia_solo_cio_che_si_vede_da_qui() -> void:
+	var cielo: Cielo = _cielo("high")
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	cielo.imposta_camera(camera)
+	Mondo.imposta(11.0, 0.4, 0.15)
+	var ambiente: Environment = cielo._ambiente
+	var pioggia: Pioggia = cielo._pioggia
+	cielo._process(0.016)
+	var luce: float = ambiente.tonemap_exposure
+	var nebbia: float = ambiente.fog_density
+	var toni: PackedFloat32Array = cielo.toni_in_uso()
+	verifica(not pioggia._strato.visible, "col bel tempo non piove")
+	var cambi: Array[int] = [0]
+	var conta: Callable = func() -> void: cambi[0] += 1
+	Mondo.cambiato.connect(conta)
+	var prima: int = cielo.radianze_rifatte()
+	var salto: float = 0.0
+	var era: float = luce
+	for i: int in 100:
+		Mondo.tempo_qui((i + 1) / 100.0, 2.0, 20.0)
+		cielo._process(0.016)
+		salto = maxf(salto, absf(ambiente.tonemap_exposure - era))
+		era = ambiente.tonemap_exposure
+	vicino(Mondo.livello_qui(), 2.0, 0.0001, "nel cuore il livello è quello del rovescio")
+	vicino(Mondo.copertura_qui(), 1.0, 0.0001, "e il cielo è tutto coperto")
+	verifica(pioggia._strato.visible and not pioggia._tende.visible, "piove vicino, senza le tende lontane")
+	verifica(ambiente.tonemap_exposure < luce * 0.75, "c'è meno luce (%.2f contro %.2f)" % [ambiente.tonemap_exposure, luce])
+	verifica(ambiente.fog_density > nebbia * 8.0, "e l'aria è fitta")
+	verifica(salto < luce * 0.05, "la luce cala senza scatti (%.3f)" % salto)
+	verifica(cielo.radianze_rifatte() - prima < 25, "sole e riflessi si rifanno a gradini (%d volte su 100)" % (cielo.radianze_rifatte() - prima))
+	cielo.in_cabina = true
+	cielo._process(0.016)
+	verifica(not pioggia._strato.visible, "dalla cabina l'acqua sta sul vetro: niente righe davanti al cruscotto")
+	cielo.in_cabina = false
+	uguale([Mondo.livello, Mondo.foschia, cambi[0]], [0.4, 0.15, 0], "il tempo vero non è cambiato e nessuno è stato avvisato")
+	Mondo.tempo_qui(0.0)
+	cielo._process(0.016)
+	while cielo.toni_in_corso():
+		cielo._process(0.016)
+	vicino(ambiente.tonemap_exposure, luce, 0.0001, "usciti, la luce è quella di prima")
+	vicino(ambiente.fog_density, nebbia, 1e-9, "l'aria anche")
+	verifica(Cielo._distanza(cielo.toni_in_uso(), toni) < 0.02 and not pioggia._strato.visible, "e colori e pioggia pure")
+	Mondo.cambiato.disconnect(conta)
+	_ripristina()

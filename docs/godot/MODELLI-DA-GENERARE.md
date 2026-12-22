@@ -14,9 +14,9 @@ altri mezzi: `docs/godot/modelli/misure-vere.json`. Licenze: `docs/godot/modelli
 
 | | |
 |---|---|
-| Saldo | 219 il 19/12 alle 01:05 UTC con un modello ancora in corso [DA VERIFICARE prima di generare: si legge il saldo vero] |
+| Saldo | 179 dopo il New Orleans (erano 214 il 22/12 alle 07:00 UTC) |
 | Da lasciare | 30 |
-| Spesa prevista qui sotto | 160 |
+| Spesa prevista ancora | 80: Nagara 35, Mark 13, n. 25 e n. 80 a 15 l'uno. Il sì di Davide alla spesa (scheda del 22/12) arriva a circa 160 in tutto |
 
 Prezzi letti il 22/12 ([listino Meshy](https://docs.meshy.ai/en/api/pricing), [guida](https://help.meshy.ai/en/articles/16815622-how-many-credits-does-each-meshy-api-task-cost)):
 Meshy 7.5 da una o più foto con texture 2K o 4K = 30, con geometria Ultra = 35; Smart Topology o Meshy 6 Lite con texture = 15.
@@ -36,13 +36,13 @@ fra i gratuiti di Meshy. Si genera un aereo solo se non arriva da lì; le misure
 
 | # | id | Mezzo | Misure vere (m) | Costo | Perché |
 |---|---|---|---|---|---|
-| 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | 35 | `op1-m4`, `op1-s2` |
+| 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | **fatto, 35** | `op1-m4`, `op1-s2`. Lo scafo dell'originale è circa un quarto troppo largo: si stringe nella ricetta |
 | 2 | `nagara` | Incrociatore leggero classe Nagara, tre fumaioli, uno per tutti | lungo 162,1; largo 14,2; pesca 4,8 | 35 | `op1-m2`, `op3-m2` |
-| 3 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | 15 | da lei si ricavano anche 100, 250 e 1000 libbre: stessa forma |
+| 3 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | 0: gratis nella Community, [«Depth Charge» di theanh75](https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376), da scaricare con un accesso | da lei si ricavano anche 100, 250 e 1000 libbre: stessa forma |
 | 4 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | 15 | lo portano TBF e TBD |
 | 5 | `bomba_250` | Bomba giapponese Tipo 99 n. 25 | lunga 1,727; diametro 0,292; alette 0,413 | 15 | la stessa forma fa la n. 6 da 60 kg: lunga 1,073; diametro 0,225 |
 | 6 | `bomba_800` | Bomba perforante giapponese Tipo 99 n. 80 Mk 5 | lunga 2,426; diametro 0,410; corpo 1,324 | 15 | si deve distinguere dalla 250 |
-| 7 | `trasporto` | Nave da carico tipo Kinryu Maru (era davvero a Wake) | lunga 145-147; larga 19,0; pesca [DA VERIFICARE] | 30 | `op1-m2` |
+| 7 | `trasporto` | Nave da carico tipo Kinryu Maru (era davvero a Wake) | lunga 145-147; larga 19,0; pesca [DA VERIFICARE] | 0: gratis nella Community, [«Second World War cargo ship» di dom111](https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9), generico; da scaricare con un accesso | `op1-m2` |
 
 Se la community ha già uno di questi con la licenza giusta, il suo costo passa al primo della lista qui sotto.
 
@@ -56,7 +56,6 @@ Se la community ha già uno di questi con la licenza giusta, il suo costo passa 
 | `a5m` | Mitsubishi A5M4 «Claude» | apertura 11,0; lungo 7,56; alto 3,27 | lo Zero, ma la radio dice «carrello fisso» |
 | `tbd` | Douglas TBD-1 Devastator | apertura 15,24; lungo 10,67; alto 4,6 | il TBF; candidato CC BY 4.0 [su Sketchfab](https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96) |
 | `serbatoi_carburante`, `deposito_carburante` | Serbatoi di Sand Island, fusti e autobotte | non trovate [DA VERIFICARE] | fuoco e fumo; prima si guarda fra i modelli già pagati |
-| `corazzata_in_porto` | Classe Pennsylvania | lunga 185,3 [DA VERIFICARE] | c'è già l'originale Meshy: si prepara, non si genera |
 
 Bombe americane: AN-M30 da 100 libbre lunga 0,977, diametro 0,208; AN-M65 da 1000 libbre lunga 1,765, diametro 0,478, alette 0,645
 ([TM 9-1980, 1944](https://generalstaff.org/MAN/USA/TM009-1980_1944-11.pdf), [TM 9-1325-200](https://www.bulletpicker.com/pdf/TM-9-1325-200.pdf)).

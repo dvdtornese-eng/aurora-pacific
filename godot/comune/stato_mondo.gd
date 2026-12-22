@@ -50,6 +50,10 @@ var foschia: float = 0.0
 ## dicembre il sole starebbe anche 40 gradi fuori posto. Si dà a `imposta`
 var azimut: float = NAN
 var vento: Vector2 = Vector2(-5.4, 7.2)
+## «qui il tempo è diverso» (un rovescio attorno a chi guarda): quanto ci si è dentro, 0..1, e che tempo fa lì. Lo scrive `tempo_qui`
+var qui: float = 0.0
+var _livello_dentro: float = 2.0
+var _foschia_dentro: float = 0.0
 ## secondi di mondo: lo fa avanzare la scena (o lo fissa la prova con le foto)
 var tempo: float = 0.0
 var scorre: bool = true
@@ -112,6 +116,40 @@ func copertura() -> float:
 	return clampf(0.30 + 0.25 * minf(livello, 1.0) + 0.20 * maxf(livello - 1.0, 0.0), 0.0, 1.0)
 
 
+## Qui, attorno a chi guarda, il tempo è un altro: `quanto` 0 fuori e 1 nel cuore del rovescio, con che livello e quanta foschia
+## in più. Cambiano solo l'aria, la luce, la pioggia e il cielo che si vedono da qui; nuvole, mare e simulazione restano quelli
+## veri (`livello`, `foschia`), e nessuno viene avvisato perché si chiama a ogni fotogramma. Con 0 torna tutto come prima
+func tempo_qui(quanto: float, livello_dentro: float = 2.0, foschia_dentro: float = 0.0) -> void:
+	quanto = clampf(quanto, 0.0, 1.0)
+	if quanto == qui and (quanto == 0.0 or (livello_dentro == _livello_dentro and foschia_dentro == _foschia_dentro)):
+		return
+	qui = quanto
+	_livello_dentro = livello_dentro
+	_foschia_dentro = foschia_dentro
+	_aria()
+
+
+func livello_qui() -> float:
+	return lerpf(livello, maxf(livello, _livello_dentro), qui)
+
+
+func foschia_qui() -> float:
+	return foschia + _foschia_dentro * qui
+
+
+func tempesta_qui() -> float:
+	return smoothstep(1.0, 3.0, livello_qui())
+
+
+## sotto la nuvola del rovescio il cielo è tutto grigio, qualunque sia il livello
+func copertura_qui() -> float:
+	return lerpf(copertura(), 1.0, qui)
+
+
+func nebbia_qui() -> float:
+	return 1.0 + 0.45 * livello_qui() + 3.0 * foschia_qui()
+
+
 ## da che parte sta il sole vero sul piano (x, z), anche quando è sotto l'orizzonte: versore
 func verso_sole() -> Vector2:
 	if not is_nan(azimut):
@@ -151,10 +189,14 @@ func aggiorna() -> void:
 	RenderingServer.global_shader_parameter_set(&"ora_giorno", ora)
 	RenderingServer.global_shader_parameter_set(&"buio", buio())
 	RenderingServer.global_shader_parameter_set(&"tempesta", tempesta())
-	RenderingServer.global_shader_parameter_set(&"copertura", copertura())
 	RenderingServer.global_shader_parameter_set(&"vento", vento)
-	RenderingServer.global_shader_parameter_set(&"nebbia_densita", 1.0 + 0.45 * livello + 3.0 * foschia)
+	_aria()
 	cambiato.emit()
+
+
+func _aria() -> void:
+	RenderingServer.global_shader_parameter_set(&"copertura", copertura_qui())
+	RenderingServer.global_shader_parameter_set(&"nebbia_densita", nebbia_qui())
 
 
 ## da coordinate della simulazione a coordinate della scena, e ritorno. I float della scena tremano già a 2 km dall'origine:

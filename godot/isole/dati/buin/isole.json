@@ -1,0 +1,65 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_buin.py: non modificare a mano.",
+ "aree": {
+  "buin": {
+   "x0": 8960.0,
+   "z0": -10240.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "ballale": {
+   "x0": 23040.0,
+   "z0": 15360.0,
+   "lati": [
+    640,
+    640
+   ],
+   "passo": 8.0
+  },
+  "faisi": {
+   "x0": 21760.0,
+   "z0": 26880.0,
+   "lati": [
+    640,
+    640
+   ],
+   "passo": 10.0
+  },
+  "moila": {
+   "x0": -15360.0,
+   "z0": -6400.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 10.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 72.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.255,
+  0.2,
+  0.14
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}
