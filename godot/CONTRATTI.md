@@ -1,0 +1,106 @@
+# Contratti fra le parti (progetto Godot 4.8)
+
+Chi lavora qui legge questo file prima di scrivere codice. Lo cambia solo l'integratore: se un contratto non ti basta, scrivi nel suo thread che cosa ti serve e perché.
+Le ragioni delle scelte stanno in `docs/godot/G1-ARCHITETTURA.md`.
+
+## 1. Come si lavora
+
+1. **Un progetto solo**, `godot/`. Ogni cartella ha un proprietario (`PROPRIETA.json`, `node strumenti/controlla-struttura.mjs --di <file>`). Nessuno scrive in quella di un altro.
+2. **Prova isolata finché serve, poi si consegna qui.** Le prove isolate stanno fuori, in `godot-prove/<nome>/` alla radice del repository. Consegnare = i file nella propria cartella di `godot/`, sul proprio ramo partito da `main` aggiornato, con `strumenti/prova.sh` verde. Poi un messaggio all'integratore con ramo, commit e che cosa resta aperto. Su `main` unisce l'integratore.
+3. **Documenti** della propria area in `docs/godot/g1/<area>/`.
+4. **Ogni difetto corretto lascia una prova** in `prove/<area>/prova_<cosa>.gd` (estende `Prova`).
+5. **GDScript tipizzato**: una variabile senza tipo non si compila. Commenti e testi in italiano semplice. Le classi hanno nomi unici in tutto il progetto e diversi dagli autoload (`Impostazioni`, `Mondo`, `Sessione`).
+6. **Il repository è pubblico** (scelta di Davide, 22/12): ogni risorsa entra solo con una licenza che permette di ripubblicarla ed è scritta nel `RISORSE.json` della cartella. Niente brani Pixabay, niente file oltre 25 MB, niente chiavi.
+7. **Nessun modello 3D costruito in codice**: aerei, navi, mezzi, edifici e persone da Meshy, rifiniti in Blender. In codice solo acqua, terreno, cielo, nuvole ed effetti.
+8. Si salvano in git anche i file `.uid` e `.import`; mai la cartella `.godot/`.
+
+## 2. Misure comuni
+
+- Metri, secondi, radianti, chilogrammi, newton. Nei dati storici le unità stanno nel nome del campo (`vel_max_kmh`).
+- **x destra ed est, y alto, −z avanti e nord.** Mare a quota 0. Destra e sinistra sono quelle del pilota.
+- La chiave di un mezzo (`f4u`, `a6m`, `fletcher`) è la stessa in `mezzi/`, `dati/`, `audio/`, missioni e traduzioni.
+- Una missione sta in un quadrato di 60 km di lato col centro in (0, 0).
+
+## 3. Il giro di un passo e di un fotogramma
+
+```
+60 volte al secondo   SorgenteComandi.leggi → Partita.passo(comandi) → Sessione.passo_fatto → Sessione.evento(e) per ogni evento
+a ogni fotogramma     Mondo.segui → VistaMezzo.disegna (morbido fra due passi) → Regia.aggiorna → fotogramma(delta) dei pezzi
+```
+
+- **La simulazione comanda, la scena guarda.** `nucleo/` non conosce nodi, camera, suoni. La scena legge `Sessione.partita` e riceve `Evento`; non scrive mai nello stato.
+- **Stesso seme e stessi comandi = stessa partita**, su ogni dispositivo. Per questo nel nucleo si usano solo `Numeri` e `Caso`. Chi cambia l'esito di una partita alza `Partita.VERSIONE_REGOLE`.
+- Rallentatore: `Engine.time_scale`. Pausa: `get_tree().paused`; l'interfaccia ha `process_mode = ALWAYS`.
+
+## 4. L'origine mobile
+
+I numeri della scena hanno precisione singola: oltre 4 km dallo zero la cabina trema. Perciò lo zero della scena segue il giocatore a scatti di 4096 m.
+
+- La simulazione usa sempre le coordinate vere. `Mondo.in_scena(p)` e `Mondo.in_simulazione(p)` convertono.
+- Ciò che è figlio di `ScenaVolo.palcoscenico` ragiona in coordinate vere e si sposta da solo.
+- Negli shader la posizione vera è `posizione_di_scena + origine` (variabile globale in `comune/aria.gdshaderinc`). Onde e rumori che si ripetono hanno un lato potenza di due (2, 4 … 4096 m): allo scatto non si vede niente.
+- Chi tiene posizioni di scena per conto suo (particelle in coordinate globali, nastri, rottami con la fisica) ascolta `Mondo.origine_spostata(salto)` e toglie `salto`. Nelle particelle si fa nello shader: ognuna ricorda l'origine con cui è nata.
+
+## 5. Che cosa consegna ogni area
+
+| Area | Cartelle | Classe o scena d'ingresso | Offre |
+|---|---|---|---|
+| volo-ia | `nucleo/`, `dati/{aerei,armi,volo,ia}/` | `Battaglia extends Partita` | stato di `Aereo` e `Nave`, `Evento` |
+| mondo | `cielo/ oceano/ nuvole/ isole/`, `dati/mappe/` | `<cartella>/<cartella>.tscn` | `oceano.altezza(x, z)`, `oceano.aggiungi_scafo(…)`, `isole.quota(x, z)` in coordinate vere |
+| modelli | `mezzi/{aerei,navi,terra,edifici}/<id>/` | `<id>.tscn` e `scheda.json` | nomi delle parti e punti, sotto |
+| effetti | `effetti/` | `effetti/effetti.tscn` | `evento(e)`, `lancia(tipo, pos, verso, scala)`; scrive `Regia.scossa` |
+| personaggi | `personaggi/<id>/` | `<id>.tscn` | `parla(battuta: StringName)`, segnale `finito` |
+| campagna | `dati/campagna/` | `campagna.json`, `filmati.json` | missioni con chiave `opN-mN` |
+| interfaccia | `interfaccia/ comandi/ audio/ servizi/ lingue/` | `interfaccia/interfaccia.tscn` (in volo), `interfaccia/menu.tscn`, `audio/audio.tscn` | `ComandiGiocatore extends SorgenteComandi`, account e salvataggi |
+| build | `export_presets.cfg`, `strumenti/`, `prove/{immagini,prestazioni}/` | `strumenti/*.sh` | build, confronto foto, misure |
+
+`ScenaVolo` monta da sola i pezzi che trova (`cielo isole oceano nuvole effetti audio interfaccia`) e chiama, solo se esistono:
+`imposta_profilo(p: ProfiloGrafico)` · `imposta_camera(c: Camera3D)` · `imposta_scena(s: ScenaVolo)` · `evento(e: Evento)` · `fotogramma(delta: float)`.
+
+**Un pezzo che manca non rompe niente**: così ognuno consegna quando è pronto.
+
+## 6. Mondo e nucleo vedono la stessa terra
+
+Le quote del terreno sono dati, non il risultato di uno shader. Per ogni teatro: `dati/mappe/<id>.json` (rettangolo, passo, quota minima e massima, nome del file) e `dati/mappe/<id>.bin` (interi a 16 bit senza segno, righe da nord a sud, byte basso prima). Li legge `MondoSim.quota_suolo` per la simulazione e `isole/` per il disegno. Le piste sono rettangoli nel JSON.
+
+Le onde si vedono ma **non decidono**: per la simulazione il mare è a quota 0. Il moto della nave sull'onda lunga lo calcola il nucleo (sul ponte si atterra), il mare le si disegna attorno.
+
+Ora, tempo e vento li stabilisce la missione e li scrive `Mondo.imposta(ora, livello, foschia)`.
+
+## 7. Modelli
+
+- `mezzi/<categoria>/<id>/`: `<id>.glb` (con parti mobili), `<id>_lontano.glb` (una sola mesh, un solo materiale, per la distanza), `<id>.tscn` (li unisce con `visibility_range`), `scheda.json`, `RISORSE.json`.
+- Nel file: muso verso −z, y in alto, 1 unità = 1 m, zero nel baricentro per gli aerei e al centro della linea di galleggiamento per le navi.
+- **Nomi delle parti** (perno già sulla cerniera, asse x del perno verso destra): `Elica`, `Elica_2`… · `Alettone_sx`, `Alettone_dx` · `Equilibratore` · `Timone` · `Flap_sx`, `Flap_dx` · `Tettuccio` · `Vetro` · `Cabina` · `Torretta_1`… Navi: `Torre_1`…, `Radar`, `Ascensore_1`…
+- **Meccanismi** come animazioni nel file: `carrello` (inizio = su, fine = giù), `gancio`, `ali_piegate`, `tettuccio`.
+- **Pezzi che si staccano**: `Pezzo_ala_sx`, `Pezzo_ala_dx`, `Pezzo_coda`; gli stessi nomi che usa `Evento.PEZZO_PERSO`, senza `Pezzo_`.
+- `scheda.json`, obbligatori: `id, categoria, nome, versione, misure [larghezza, altezza, lunghezza], scena, dal, al, licenza, triangoli {vicino, lontano}, texture_px, uso`; `punti` in metri: `occhi, bocche, eliche, scarichi, luci, carichi, serbatoi`; `elica_verso` 1 = oraria vista dalla cabina. I numeri di volo stanno in `dati/aerei/<id>.json`, non qui.
+
+| Tetto di triangoli | Vicino, computer | Vicino, telefono | Lontano |
+|---|---|---|---|
+| Aereo del giocatore | 120.000 | 60.000 | 3.000 |
+| Altro aereo | 40.000 | 15.000 | 1.500 |
+| Nave grande | 150.000 | 50.000 | 6.000 |
+
+Valori di partenza: li conferma o li corregge la misura su iPhone in G2.
+
+## 8. Eventi
+
+L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme.
+
+## 9. Dati
+
+- Tutto JSON in `dati/`, letto all'avvio da classi tipizzate. Accanto a ogni numero storico c'è la fonte, oppure `[DA VERIFICARE]`.
+- `dati/aerei/<id>.json`: volo, pesi, motore, armi montate, periodo. `dati/armi/<id>.json`: calibro, cadenza, velocità, danno.
+- `dati/campagna/campagna.json`: le missioni; la fonte unica è quella dell'area campagna.
+- L'esportazione deve includere `*.json` e `*.bin`, che Godot da solo lascia fuori.
+
+## 10. Profili grafici e impostazioni
+
+- `profili/{ultra,high,medium,low,mobile}.tres`, classe `ProfiloGrafico`: solo numeri. Ultra, High e Medium usano Forward+; Low e Mobile il renderer Mobile. Un campo nuovo lo aggiunge l'integratore su richiesta.
+- `Impostazioni.leggi("gruppo/chiave")` e `scrivi`; l'elenco delle chiavi è in `comune/impostazioni.gd`.
+- Audio, bus con questi nomi: `Master`, `Musica`, `Motori`, `Armi`, `Effetti`, `Ambiente`, `Voci`, `Interfaccia`.
+
+## 11. Prove
+
+`strumenti/prova.sh` esegue tutto (struttura, importazione, compilazione di script e shader, prove); `strumenti/prova.sh nucleo` solo una parte. Il verdetto è l'ultima riga, `PROVE: PASS`. Un errore di Godot durante una prova la fa fallire.

@@ -1,0 +1,58 @@
+class_name ProfiloGrafico
+extends Resource
+## Un profilo grafico: solo numeri, nessuna logica. I componenti lo ricevono con `imposta_profilo(p)`.
+## I cinque profili stanno in res://profili/. Il renderer NON si cambia a gioco acceso (Godot lo sceglie all'avvio):
+## Mobile e Low girano col renderer Mobile, Medium, High e Ultra con Forward+.
+
+@export var nome: StringName = &"high"
+@export var renderer: StringName = &"forward_plus"
+
+@export_group("Schermo")
+@export_range(0.5, 1.0) var scala_3d: float = 1.0
+@export var fps_obiettivo: int = 60
+## 0 niente, 1 FXAA, 2 MSAA 2x, 3 TAA, 4 FSR2
+@export var antialias: int = 0
+
+@export_group("Mare")
+## lato della maglia più fitta attorno alla camera, in metri
+@export var mare_passo: float = 1.0
+@export var mare_anelli: int = 7
+## quante cascate di onde: 3 = onde lunghe, medie e corte
+@export var mare_cascate: int = 3
+@export var mare_schiuma: bool = true
+@export var mare_scie_px: int = 1024
+@export var mare_caustiche: bool = true
+
+@export_group("Cielo e nuvole")
+## 0 = nuvole a sagome cotte (Mobile), 1 = volumetriche
+@export var nuvole_volumetriche: bool = true
+## frazione della risoluzione a cui si calcolano le nuvole volumetriche
+@export_range(0.25, 1.0) var nuvole_scala: float = 0.5
+@export var nuvole_passi: int = 64
+@export var nuvole_passi_luce: int = 6
+@export var nuvole_sagome_max: int = 400
+@export var ombra_nuvole: bool = true
+@export var pioggia_gocce: int = 6000
+
+@export_group("Isole")
+@export var terreno_passo: float = 4.0
+@export var terreno_anelli: int = 6
+@export var piante_raggio: float = 1500.0
+@export_range(0.0, 1.0) var piante_densita: float = 1.0
+@export var erba_raggio: float = 120.0
+
+@export_group("Luce")
+@export var ombre_distanza: float = 1200.0
+@export var ombre_cascate: int = 4
+@export var ssao: bool = true
+@export var ssil: bool = false
+@export var ssr: bool = false
+@export var nebbia_volumetrica: bool = false
+@export var bagliore: bool = true
+@export var profondita_campo: bool = false
+
+@export_group("Effetti")
+@export var particelle_max: int = 4000
+@export_range(0.0, 1.0) var particelle_densita: float = 1.0
+@export var luci_lampo_max: int = 4
+@export var distorsione_calore: bool = true
