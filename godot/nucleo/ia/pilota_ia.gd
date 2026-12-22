@@ -181,6 +181,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		minaccia_corrente = -1
 	Manovre.passo(self, a, sit.mondo, dt)
 	_fuoco(a, dt)
+	_salva_la_velocita(a)
 	_salva_dal_suolo(a, sit.mondo)
 	return true
 
@@ -309,6 +310,21 @@ func _fuoco(a: Aereo, dt: float) -> void:
 		_pausa_fino = tempo + profilo.t_pausa
 		return
 	a.intento.fuoco = true
+
+
+## inseguendo qualcuno più in alto non ci si appende all'elica: lento, si sale solo quanto regge il motore
+func _salva_la_velocita(a: Aereo) -> void:
+	var d: Vector3 = a.intento.dir
+	if d.y <= 0.0:
+		return
+	var x: float = a.tas / float(VoloLontano.scheda(a.tipo)[5])
+	var regge: float = VoloLontano.SALITA_IA * VoloLontano.salita(a.tipo, a.pos.y) / maxf(a.tas, 30.0)
+	var massimo: float = lerpf(-0.05, regge, clampf((x - 1.15) / 0.35, 0.0, 1.0)) + maxf(0.0, x - 1.5) * 0.9
+	var piano: float = sqrt(d.x * d.x + d.z * d.z)
+	if d.y <= massimo or piano < 0.05:
+		return
+	var lungo: float = sqrt(1.0 - massimo * massimo)
+	a.intento.dir = Vector3(d.x / piano * lungo, massimo, d.z / piano * lungo)
 
 
 ## ultima parola: se il terreno si avvicina si richiama, qualunque cosa si stesse facendo

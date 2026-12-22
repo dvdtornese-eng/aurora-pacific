@@ -64,6 +64,13 @@ const CARB_RISERVA: float = 0.25
 const CARB_SECCO_VEL: float = 0.62
 const PICCHIATA_PULITA: float = 190.0  ## m/s: dove finisce la picchiata di un picchiatore senza freni [DA VERIFICARE]
 const FRENI_IN_PIANO: float = 0.78     ## freni aperti in volo livellato: quanto resta della velocità voluta [DA VERIFICARE]
+## la salita che costa: lo slancio porta su in fretta per qualche centinaio di metri, poi si sale quanto permette il motore
+const SLANCIO: float = 700.0           ## m guadagnati oltre la salita vera prima di aver speso tutto [scelta di gioco]
+const SLANCIO_LIBERO: float = 0.4      ## fin qui il volo è quello di oggi: looping, Immelmann e strappi non cambiano
+const SLANCIO_RIPRESA: float = 50.0    ## s in piano per riaverlo tutto; scendendo torna prima
+const SALITA_EMERGENZA: float = 1.25   ## in più della salita vera, con l'emergenza
+const VEL_SALITA: float = 0.75         ## della crociera: sotto, senza più slancio, il muso cede
+const CEDE: float = 0.9                ## rad/s
 const SENZA_MOTORE: float = 4.0    ## m/s di quota persi planando col motore fermo [scelta di gioco: oggi il motore non si guasta]
 
 ## per aereo: fattori vel, beccheggio, virata (sim/aerei-dati.js, numeri di gioco); chi non c'è vola come il P-51D
@@ -131,6 +138,9 @@ var centro_z: float = 0.0
 var tetto: float = TETTO         ## m, senza muri
 var picchiata_freni: float = 0.0 ## m/s a cui si ferma la picchiata coi freni aperti (dati: picchiata_freni_ms); 0 = l'aereo non ne ha
 var freni_aperti: bool = false   ## ComandiVolo.freni_picchiata
+var salita_vera: float = 0.0     ## m/s al livello del mare (dati: salita_iniziale_ms); 0 = si sale senza fine, come nel gioco web
+var tangenza: float = 10000.0    ## m: lassù la salita finisce
+var speso: float = 0.0           ## slancio consumato, 0..1
 var vento_x: float = 0.0         ## dove soffia, m/s (passo() lo prende dal mondo)
 var vento_z: float = 0.0
 var manovra_chiesta: bool = false  ## il pulsante delle manovre (ComandiVolo non lo ha): vale la pressione
@@ -192,7 +202,11 @@ func inizia_in_rotta(x: float, y: float, z: float, rotta: float) -> void:
 ## parte dallo stato di un Aereo (posizione, assetto, velocità)
 func inizia(a: Aereo, peso: float = 1.0) -> void:
 	imposta_aereo(a.tipo, peso)
-	picchiata_freni = DatiAerei.parte(a.tipo, "volo").get("picchiata_freni_ms", 0.0)
+	var dati: Dictionary = DatiAerei.parte(a.tipo, "volo")
+	picchiata_freni = dati.get("picchiata_freni_ms", 0.0)
+	salita_vera = dati.get("salita_iniziale_ms", 0.0)
+	var cima: Dictionary = DatiAerei.parte(a.tipo, "storico").get("tangenza_m", {})
+	tangenza = float(cima["v"]) if cima.get("v") != null else 10000.0
 	var q: Quaternion = a.assetto
 	_metti(a.pos.x, a.pos.y, a.pos.z, q.w, q.x, q.y, q.z, a.tas)
 
@@ -239,6 +253,7 @@ func _metti(x: float, y: float, z: float, w0: float, x0: float, y0: float, z0: f
 	rientro = 0.0
 	avviso_confine = false
 	secco = false
+	speso = 0.0
 	_pronto = true
 
 
@@ -360,6 +375,21 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	if manovra != 0:
 		_passo_manovra()
 
+	# senza più slancio e lento, il muso scende da solo finché la salita torna quella che il motore regge
+	var regime: float = 0.0
+	var stanco: float = 0.0
+	var cede: float = 0.0
+	if salita_vera > 0.0 and manovra == 0:
+		regime = _regime_di_salita((tasti & TURBO) != 0, dt)
+		stanco = clampf((speso - SLANCIO_LIBERO) / (1.0 - SLANCIO_LIBERO), 0.0, 1.0)
+		if stanco > 0.0:
+			var lenta: float = VEL_SALITA * _croc
+			var manca: float = clampf((lenta - vel) / (0.25 * lenta), 0.0, 1.0)
+			# più è lento, più il muso va sotto la salita che il motore regge: così la velocità torna
+			cede = stanco * manca * clampf((dy - regime / vel + 0.3 * manca) * 10.0, 0.0, 1.0)
+			if wp > 0.0:
+				wp *= 1.0 - cede
+
 	# asse della rotta: a ali dritte la verticale del mondo, capovolti o in verticale il «sopra» dell'aereo
 	var wv: float = 0.0 if manovra != 0 else clampf((uy - 0.25) * 2.0, 0.0, 1.0)
 	var ax0: float = ux * (1.0 - wv)
@@ -375,6 +405,8 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 		fx * wr + rx * wp + ax0 * wy,
 		fy * wr + ry * wp + ay0 * wy,
 		fz * wr + rz * wp + az0 * wy, dt)
+	if cede > 0.0:
+		_gira_mondo(fz * CEDE * cede, 0.0, -fx * CEDE * cede, dt)
 	# l'inclinazione in virata è solo da vedere
 	rol += (sxv - rol) * minf(1.0, (BANCATA_RILASCIO if (sxv * rol >= 0.0 and absf(sxv) < absf(rol)) else BANCATA) * dt)
 	_componi()
@@ -400,7 +432,12 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 		vel += lerpf((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo, vera, ripido) * dt
 		vel = clampf(vel, VEL_MIN, lerpf(_vmax, PICCHIATA_PULITA, ripido))
 	else:
-		vel += ((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo) * dt
+		if stanco > 0.0 and dy > 0.0:
+			var spinge: float = (voluta - vel) * SPINTA
+			var regge: float = 9.8 * regime / vel    # quanto il motore tiene su a questa velocità
+			vel += (lerpf(spinge, minf(spinge, regge), stanco) - 9.8 * dy * lerpf(GRAVITA, 1.0, stanco) - ATTRITO * sforzo) * dt
+		else:
+			vel += ((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo) * dt
 		if picchiata_freni <= 0.0 or vel <= _vmax:
 			vel = clampf(vel, VEL_MIN, _vmax)
 		else:
@@ -421,6 +458,18 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	py += dy * vel * dt
 	pz += (dz * vel + vento_z) * dt
 	_limiti()
+
+
+## la salita che il motore regge a questa quota, m/s; intanto tiene il conto dello slancio speso
+func _regime_di_salita(emergenza: bool, dt: float) -> float:
+	var r: float = salita_vera * (SALITA_EMERGENZA if emergenza else 1.0) * maxf(0.0, 1.0 - py / tangenza) * _spinta
+	var su: float = dy * vel
+	if su > r:
+		speso = minf(1.0, speso + (su - r) / SLANCIO * dt)
+	else:
+		var piano: float = clampf(1.0 - 2.0 * su / maxf(r, 0.1), 0.0, 1.0)    # chi continua a salire, anche piano, non riposa
+		speso = maxf(0.0, speso - ((r - su) / SLANCIO + piano / SLANCIO_RIPRESA) * dt)
+	return r
 
 
 func _segue(att: float, voluta: float, dt: float) -> float:
