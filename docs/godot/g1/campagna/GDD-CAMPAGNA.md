@@ -91,7 +91,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
 | m1 · Decollo sotto le bombe | 7/12/1941 | Difesa di una base + combattimento aereo | P-40 | Staccarsi da terra in mezzo all'attacco, restare rasoterra finché non c'è velocità, poi mettersi in fila dietro a chi mitraglia il campo. |
-| m2 · Wake non si arrende | 11/12/1941 | Attacco a navi | F4F Wildcat | Inseguire navi in fuga con un caccia e bombe piccole, prima che escano dalla zona. |
+| m2 · Wake non si arrende | 11/12/1941 | Attacco a navi | F4F Wildcat | Attaccare navi con bombe troppo piccole per affondarle: mirare a quello che brucia, poi finire il lavoro con le mitragliatrici. |
 | m3 · Il primo colpo di ritorno | 1/2/1942 | Da portaerei + bombardamento | SBD Dauntless | Lanciarsi dal ponte al buio e sganciare solo dopo aver riconosciuto l'isola nella foschia. |
 | m4 · I bimotori su Lexington (finale) | 20/2/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Lasciare la prima formazione a metà e correre dal lato opposto, dove arriva la seconda. |
 | s1 · Alba verso Oahu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla contraerea amica: carrello giù e rotta dritta sotto il suo fuoco. |

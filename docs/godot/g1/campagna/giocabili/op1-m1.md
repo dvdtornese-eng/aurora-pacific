@@ -92,14 +92,14 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Bersagli in piedi | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|---|
-| fermo | sconfitta | 2:49 | 0 | 1 su 8 | 100% | 0 |
-| scarso | vittoria | 6:10 | 3 | 2 su 8 | 5% | 1 |
-| medio | vittoria | 4:59 | 5 | 3 su 8 | 72% | 2 |
-| bravo | vittoria | 4:36 | 6 | 4 su 8 | 89% | 3 |
-| asso | vittoria | 4:17 | 6 | 4 su 8 | 97% | 3 |
-| egoista | vittoria | 4:54 | 5 | 3 su 8 | 51% | 2 |
-| timido | sconfitta | 2:44 | 1 | 1 su 8 | 82% | 0 |
-| abbattuto | sconfitta | 1:31 | 1 | 4 su 8 | 0% | 0 |
+| fermo | sconfitta | 2:49 | 0 | 1 su 6 | 100% | 0 |
+| scarso | vittoria | 6:10 | 3 | 2 su 6 | 5% | 1 |
+| medio | vittoria | 4:59 | 5 | 3 su 6 | 72% | 2 |
+| bravo | vittoria | 4:36 | 6 | 4 su 6 | 89% | 3 |
+| asso | vittoria | 4:17 | 6 | 4 su 6 | 97% | 3 |
+| egoista | vittoria | 4:54 | 5 | 3 su 6 | 51% | 2 |
+| timido | sconfitta | 2:44 | 1 | 1 su 6 | 82% | 0 |
+| abbattuto | sconfitta | 1:31 | 1 | 4 su 6 | 0% | 0 |
 
 ## Che cosa è storico
 
