@@ -77,8 +77,10 @@ const tappe = (guasto) => [
 async function giro(nome, guasto) {
   const c = path.join(base, nome);
   fs.mkdirSync(path.join(c, 'collaudo'), { recursive: true });
-  fs.writeFileSync(path.join(c, 'project.godot'), 'config_version=5\n\n[application]\n\nconfig/name="controprova"\nconfig/features=PackedStringArray("4.8", "Mobile")\nrun/main_scene="res://scena.tscn"\n\n[input_devices]\n\npointing/emulate_mouse_from_touch=true\n\n[rendering]\n\nrenderer/rendering_method="mobile"\ntextures/vram_compression/import_etc2_astc=true\n');
+  fs.writeFileSync(path.join(c, 'project.godot'), 'config_version=5\n\n[application]\n\nconfig/name="controprova"\nconfig/features=PackedStringArray("4.8", "Mobile")\nrun/main_scene="res://scena.tscn"\n\n[autoload]\n\nImpostazioni="*res://impostazioni.gd"\n\n[input_devices]\n\npointing/emulate_mouse_from_touch=true\n\n[rendering]\n\nrenderer/rendering_method="mobile"\ntextures/vram_compression/import_etc2_astc=true\n');
   fs.writeFileSync(path.join(c, 'scena.gd'), scena(guasto));
+  // come nel gioco: la grafica la decide un nodo automatico, e il progetto guasto ignora quella chiesta
+  fs.writeFileSync(path.join(c, 'impostazioni.gd'), `extends Node\n\n\nfunc profilo_grafico() -> Resource:\n\tvar p: Profilo = Profilo.new()\n\tp.nome = &"${guasto ? 'high' : 'mobile'}"\n\treturn p\n\n\nclass Profilo:\n\textends Resource\n\tvar nome: StringName\n`);
   fs.writeFileSync(path.join(c, 'scena.tscn'), '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scena.gd" id="1"]\n\n[node name="Scena" type="Control"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\nscript = ExtResource("1")\n');
   fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto) }));
   const r = await lancia([process.execPath, path.join(QUI, 'collauda.mjs'), 'foto', '--progetto', c, '--formati', 'iphone-lato'], { limite: 240000 });
@@ -107,6 +109,7 @@ for (const [re, cosa] of [
   [/non si sente niente/, 'suono muto'],
   [/punti vale 1, atteso/, 'valore del gioco sbagliato'],
   [/comando a schermo Inesistente non trovato/, 'comando a schermo sparito'],
+  [/vuole la grafica «mobile», il gioco usa «high»/, 'grafica da computer in un formato da telefono'],
   [/nodo Boh non trovato/, 'pezzo di scena sparito'],
 ]) controllo(re.test(testi), `${cosa} → rosso`, testi.slice(0, 1200));
 console.log(`\nControprove del motore: ${falliti ? `${falliti} FALLITE` : 'tutte superate'}`);
