@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { QUI, USCITE, LAVORO, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, leggiJson, lancia, inParallelo } from './comune.mjs';
+import { QUI, USCITE, LAVORO, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, leggiJson, lancia, inParallelo, schermo } from './comune.mjs';
 
 const [comando = 'tutto', ...resto] = process.argv.slice(2);
 const op = {};
@@ -42,15 +42,6 @@ function controlli(p) {
   const dove = prepara(p);
   const a = nodo('controlli/controlla-progetto.mjs', '--progetto', dove, '--json', path.join(RESOCONTO, 'esito-controlli.json'));
   return peggio(a, nodo('registro/controlla-registro.mjs'));
-}
-
-/** Su Linux senza scheda grafica si disegna col processore (lavapipe) dentro uno schermo finto. */
-function schermo(comandi) {
-  if (process.platform !== 'linux' || process.env.DISPLAY) return { comandi, env: process.env };
-  const env = { ...process.env };
-  const icd = ['/opt/lavapipe/lvp_icd.json', '/usr/share/vulkan/icd.d/lvp_icd.json', '/usr/share/vulkan/icd.d/lvp_icd.x86_64.json'].find((f) => fs.existsSync(f));
-  if (!fs.existsSync('/dev/dri') && icd) env.VK_ICD_FILENAMES ||= icd;
-  return { comandi: ['xvfb-run', '-a', '-s', '-screen 0 1600x1300x24', ...comandi], env };
 }
 
 /** Peso dell'app esportata: tutta la cartella dell'eseguibile, o tutto il pacchetto .app sul Mac. */
