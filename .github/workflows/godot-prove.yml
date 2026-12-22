@@ -32,8 +32,23 @@ jobs:
         run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
       - name: Prove del gioco (strumenti/prova.sh)
         run: godot/strumenti/prova.sh
+
+  controlli:   # accanto alle prove, non dopo: ognuno importa il gioco da zero e in fila duravano il doppio
+    name: Controlli e controprove
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/cache@v5
+        with:
+          path: ~/godot
+          key: godot-4.8-stable-linux
+      - name: Godot 4.8 ufficiale, con impronta controllata
+        run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
       - name: Controlli su script, scene, risorse, modelli e licenze
-        if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco
       - name: Scheda grafica finta (Vulkan sul processore)
         if: ${{ !cancelled() }}
@@ -64,7 +79,7 @@ jobs:
       - name: Scheda grafica finta (Vulkan sul processore)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers xvfb
       # Importare le texture prende minuti: si riparte da quelle già fatte. Godot rifà da solo ciò che è cambiato (confronta le impronte);
-      # l'importazione da zero la provano sempre i controlli del lavoro «prove».
+      # l'importazione da zero la provano sempre i controlli del lavoro «controlli».
       - uses: actions/cache@v5
         with:
           path: godot-prove/.lavoro/${{ matrix.progetto }}/.godot
