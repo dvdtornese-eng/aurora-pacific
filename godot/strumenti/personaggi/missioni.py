@@ -127,7 +127,8 @@ def scrivi(via):
         for l, t in zip(TRADUZIONI, tradotte): assert len(t) == len(suoi) and all(t), f'{chiave} {l}: {len(t)} frasi, dovevano essere {len(suoi)}'
         d = {} if '.radio.' in chiave else {'tipo': 'voce'}
         if '.radio.' in chiave: d['tipo'] = 'radio'
-        elif testo['voce'] == 'capo': d = {}   # ha un volto: niente «tipo», la bocca si muove
+        # ha un volto il capo e, dove non c'è, chi spiega la missione: niente «tipo», la bocca si muove
+        elif testo['voce'] in ('capo', campagna[missione].get(f'{missione}.briefing', {}).get('voce')): d = {}
         voce, _, tono = cast[testo['voce']].partition(':')   # jm_kumo:0.92 = la stessa voce, più grande
         d |= {'testo': chiave, 'chi': testo['voce'] if 'tipo' in d else VOLTO[parte], 'voci': {lingua: voce}, **({'tono': float(tono)} if tono else {})}
         for x in come.split():

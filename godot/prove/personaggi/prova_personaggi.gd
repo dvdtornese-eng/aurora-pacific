@@ -464,6 +464,7 @@ func prova_sfondo_da_dove_si_parte() -> void:
 				continue
 			var b: Battuta = Battuta.carica(chiave)
 			visti[b.sfondo] = true
+			verifica(pezzo != "briefing" or b.movimenti != null, "%s: chi spiega la missione non si vede, la voce parla a schermo vuoto" % chiave)
 			for di_chi: String in ["usa", "giap"]:
 				verifica(ResourceLoader.exists(PalcoBriefing.SFONDO % [b.sfondo, di_chi]), "%s: manca l'immagine alle spalle «%s»" % [chiave, b.sfondo])
 		uguale(visti.size(), 1, "%s: prima e dopo la missione alle spalle c'è lo stesso posto" % id)

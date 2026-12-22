@@ -23218,9 +23218,8 @@
    ]
   },
   "op9-g2_briefing": {
-   "tipo": "voce",
    "testo": "op9-g2.briefing",
-   "chi": "comando",
+   "chi": "pilota-giap",
    "sfondo": "campo",
    "voci": {"ja": "jm_kumo"},
    "tono": 0.95,
@@ -28402,9 +28401,8 @@
    ]
   },
   "op6-g2_briefing": {
-   "tipo": "voce",
    "testo": "op6-g2.briefing",
-   "chi": "vecchio",
+   "chi": "pilota-giap",
    "sfondo": "campo",
    "voci": {"ja": "jm_kumo"},
    "tono": 0.9,
@@ -29010,9 +29008,8 @@
    ]
   },
   "op6-g2_debriefing_vittoria": {
-   "tipo": "voce",
    "testo": "op6-g2.debriefing.vittoria",
-   "chi": "vecchio",
+   "chi": "pilota-giap",
    "sfondo": "campo",
    "voci": {"ja": "jm_kumo"},
    "tono": 0.9,
@@ -29050,9 +29047,8 @@
    ]
   },
   "op6-g2_debriefing_sconfitta": {
-   "tipo": "voce",
    "testo": "op6-g2.debriefing.sconfitta",
-   "chi": "vecchio",
+   "chi": "pilota-giap",
    "sfondo": "campo",
    "voci": {"ja": "jm_kumo"},
    "tono": 0.9,
@@ -31623,9 +31619,8 @@
    ]
   },
   "op10-s2_briefing": {
-   "tipo": "voce",
    "testo": "op10-s2.briefing",
-   "chi": "comando",
+   "chi": "pilota-usa",
    "voci": {"en": "am_onyx"},
    "sforzo": -0.2,
    "frasi": [
@@ -36036,9 +36031,8 @@
    ]
   },
   "op9-s1_briefing": {
-   "tipo": "voce",
    "testo": "op9-s1.briefing",
-   "chi": "comando",
+   "chi": "pilota-usa",
    "sfondo": "campo",
    "voci": {"en": "am_onyx"},
    "sforzo": -0.15,
@@ -37067,9 +37061,8 @@
    ]
   },
   "op9-s2_briefing": {
-   "tipo": "voce",
    "testo": "op9-s2.briefing",
-   "chi": "comando",
+   "chi": "pilota-usa",
    "sfondo": "campo",
    "voci": {"en": "am_onyx"},
    "sforzo": -0.15,
@@ -40676,9 +40669,8 @@
    ]
   },
   "op9-m1_briefing": {
-   "tipo": "voce",
    "testo": "op9-m1.briefing",
-   "chi": "comando",
+   "chi": "pilota-usa",
    "voci": {"en": "am_onyx"},
    "sforzo": -0.05,
    "velocita": 0.98,
