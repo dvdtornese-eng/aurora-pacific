@@ -172,8 +172,9 @@
 
  "musica": {
   "_come_si_legge": "Brani di Kevin MacLeod (CC BY 4.0, credito obbligatorio: lo mostra la scheda dei riconoscimenti). La musica segue le ondate (audio/regia_musica.gd): calma, tensione = arrivano i nemici, ingaggio = si combatte, respiro = ondata finita (il finale dello stesso brano), ripresa = si riparte; la battaglia dopo usa ingaggio2 e respiro2, poi si ricomincia; vittoria e sconfitta chiudono il quadro. I cambi aspettano la battuta: bpm e misura (battiti per battuta, 4 se non c'è scritto) sono misurati [DA VERIFICARE a orecchio]. menu = per le schermate (classe MusicaMenu).",
-  "db": -5.5,
-  "sotto_i_miei_spari_db": -4,
+  "db": -1.0,
+  "radio_abbassa_db": -6,
+  "sotto_i_miei_spari_db": -6,
   "_regia": "entro_m = un aereo nemico più vicino sta arrivando (entro_navi_m per le navi); addosso_m = si combatte; campo_m = l'ondata è finita quando nessuno è più vicino di così, anche se altri arrivano da lontano; di_nuovo_m = chi arriva così vicino interrompe il finale dell'ondata; resta_s = tensione dopo che si sono allontanati; battaglia_s = musica di battaglia dopo l'ultimo colpo; quiete_s = senza nessuno prima di dire che l'ondata è finita, fuga_s se invece di cadere se ne sono andati; fresco_s = un abbattimento più vecchio non si festeggia; respiro_s = quanto dura il finale dell'ondata.",
   "regia": { "entro_m": 4500, "entro_navi_m": 3500, "addosso_m": 700, "campo_m": 3000, "di_nuovo_m": 2000, "resta_s": 8.0, "battaglia_s": 12.0, "quiete_s": 1.5, "fuga_s": 8.0, "fresco_s": 20.0, "respiro_s": 9.0 },
   "menu": { "file": "musica_menu", "db": -12, "brano": "Heroic Age" },
