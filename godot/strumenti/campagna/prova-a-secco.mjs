@@ -10,7 +10,9 @@ const NODO = 0.5144;                    // m/s
 const SILURO = 17;                      // m/s, 33 nodi: scelta di gioco vicina al Mk 13
 const PICCHIATA = 118;                  // m/s, scelta di gioco come nel Coordinatore
 const SALITA = 28;                      // m/s, quanto in fretta cambia quota un aereo finto
-const cadutaBomba = q => Math.sqrt(2 * q / 9.81);
+const RIPIDA = 70 * Math.PI / 180;      // angolo della picchiata (SBD: F25 dell'operazione 3)
+const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
+const primaDiPicchiare = (da, a) => (da - a) / Math.tan(RIPIDA);   // metri sul piano che servono per scendere fin lì
 export const durataBattuta = t => 0.6 + t.trim().split(/\s+/).length / 2.7;   // secondi: parlato radio svelto
 
 const COPIONI = Object.fromEntries(await Promise.all(elencoMissioni().map(async id => [id, (await import(`./copioni/${id}.mjs`)).default])));
@@ -107,8 +109,8 @@ export function gioca(m, testi, chi, lingua = 'en') {
       if (d > 5) muovi(g, [meta[0], silura ? 40 : g.p[1], meta.at(-1)], v);
       c.bersagli.forEach((b, i) => {
         if (g.t_sgancio[i] !== undefined || g.sezioni[i] <= 0) return;
-        const viaggio = silura ? Math.max(0, piano(g.p, luogoFisso(b))) / SILURO : dritto ? cadutaBomba(g.p[1]) : 4;
-        if (d < (silura ? 1000 : dritto ? v * viaggio : 500)) g.discesa[i] ??= t;
+        const viaggio = silura ? Math.max(0, piano(g.p, luogoFisso(b))) / SILURO : dritto ? cadutaBomba(g.p[1]) : cadutaBomba(c.sgancio_quota_m, PICCHIATA * Math.sin(RIPIDA));
+        if (d < (silura ? 1000 : dritto ? v * viaggio : primaDiPicchiare(g.p[1], c.sgancio_quota_m))) g.discesa[i] ??= t;
         if (g.discesa[i] === undefined || t < g.discesa[i] + (silura || dritto ? 0 : (g.p[1] - c.sgancio_quota_m) / PICCHIATA)) return;
         g.t_sgancio[i] = t; evento('SGANCIO', g.id, undefined, silura ? 'siluro' : 'bomba');
         for (let k = 0; k < g.sezioni[i]; k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !silura && !C.mancano?.includes(g.id), nome: silura ? 'siluro' : 'bomba' });
@@ -123,17 +125,30 @@ export function gioca(m, testi, chi, lingua = 'en') {
   }
   const luogoFisso = n => navi.get(n)?.p ?? bersagli.get(n)?.pos ?? luogo(n);
 
-  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, vai, dritto */
+  /** il giocatore finto lascia «quante» bombe su «su»; quante vanno a segno lo dice il passo (a_segno) o il giocatore */
+  function lascia(x, dopo_s) {
+    const giuste = x.a_segno ?? G.a_segno ?? 0;
+    for (let k = 0; k < (x.quante ?? 1); k++) { evento('SGANCIO', 'giocatore', undefined, x.cosa); bombe.push({ t: t + dopo_s, b: x.su, di: 'giocatore', colpisce: giuste > k, nome: x.cosa }); }
+    nota({ che: 'il giocatore sgancia su', chi: x.su });
+  }
+
+  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto */
   function giocaPasso() {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
     const v = x.velocita ?? m.giocatore.velocita;
     if (x.finche && vera(x.finche, s)) return avanti();
     if (x.fai === 'dritto') { muovi(io, scarto([io.p[0], x.quota ?? io.p[1], io.p[2]], io.rotta, [1000, 0, 0]), v); if (x.secondi !== undefined && t - io.da_passo >= x.secondi) avanti(); }
     else if (x.fai === 'fermo') { /* resta in zona senza combattere */ }
-    else if (x.fai === 'vai') { const l = Array.isArray(x.a) ? x.a : luogoFisso(x.a) ?? io.p; if (muovi(io, [l[0], x.quota ?? quota(l), l.at(-1)], v, x.storto?.(G) ?? 0) || (x.entro_m && piano(io.p, l) < x.entro_m)) avanti(); }
+    else if (x.fai === 'vai') { const l = Array.isArray(x.a) ? x.a : luogoFisso(x.a) ?? io.p; if (muovi(io, [l[0], x.quota ?? quota(l), l.at(-1)], v, x.storto?.(G) ?? 0) || (x.entro_m && piano(io.p, l) < x.entro_m)) if (!x.finche) avanti(); }
     else if (x.fai === 'sgancia') { const n = luogoFisso(x.su); muovi(io, [n[0], x.quota, n.at(-1)], v);
-      if (piano(io.p, n) < (G.sgancia_a_m ?? x.entro_m)) { const via = x.cosa === 'siluro' ? piano(io.p, n) / SILURO : cadutaBomba(io.p[1]); evento('SGANCIO', 'giocatore', undefined, x.cosa);
-        for (let k = 0; k < (x.quante ?? 1); k++) bombe.push({ t: t + via, b: x.su, di: 'giocatore', colpisce: (G.a_segno ?? 0) > k, nome: x.cosa }); nota({ che: 'il giocatore sgancia su', chi: x.su }); avanti(); } }
+      if (piano(io.p, n) < (G.sgancia_a_m ?? x.entro_m)) { lascia(x, x.cosa === 'siluro' ? piano(io.p, n) / SILURO : cadutaBomba(io.p[1])); avanti(); } }
+    else if (x.fai === 'picchia') {   // va sopra la nave alla quota che ha, si butta giù e sgancia a «sgancio_m»; con quante: 0 non sgancia
+      const n = luogoFisso(x.su), d = piano(io.p, n), giu = PICCHIATA * Math.sin(RIPIDA);
+      if (io.prossimo === undefined && d > primaDiPicchiare(io.p[1], x.sgancio_m)) { muovi(io, [n[0], x.quota ?? io.p[1], n.at(-1)], v); return; }
+      io.prossimo ??= t; io.rotta = d > 5 ? bussola(io.p, n) : io.rotta;
+      const passo = Math.min(d, PICCHIATA * Math.cos(RIPIDA) * DT), [a, b] = versoDi(io.rotta);
+      io.p = [io.p[0] + a * passo, io.p[1] - giu * DT, io.p[2] + b * passo];
+      if (io.p[1] <= x.sgancio_m) { lascia(x, cadutaBomba(io.p[1], giu)); avanti(); } }
     else if (x.fai === 'caccia') {
       const preda = x.gruppi.map(k => gruppi.get(k)).find(g => g.in_volo && s.attivi(g.id) > 0);
       if (!preda) { if (x.poi_avanti) avanti(); return; }

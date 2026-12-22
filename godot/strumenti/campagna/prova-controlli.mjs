@@ -39,6 +39,15 @@ const GUASTI = { 'op3-m1': {
   'camera dentro la portaerei': (m, t, f) => { f.inquadrature[2].da = [-8, 12, -30]; },
   'l\'apertura non finisce nel gioco': (m, t, f) => { delete f.inquadrature.at(-1).arrivo; f.inquadrature.at(-1).a = [0, 3, 14]; },
   'lo Zero guarda dalla parte sbagliata': m => { gruppo(m, 'zero_a').rotta = 323; },
+}, 'op3-m3': {
+  'gruppo che entra ma non era in attesa': m => { delete gruppo(m, 'zero_fronte').in_attesa; },
+  'colpi della storia su una nave che non c\'è': m => { innesco(m, 'soryu_presa').allora[0].bersaglio = 'hiryu'; },
+  'picchiatori che non si dividono': m => { gruppo(m, 'coda').quanti = 4; },
+  'bomba buona contata dopo la seconda': m => { const p = innesco(m, 'prima_buona').se.di; p[1].di.almeno = 1; },
+  'nessuno dice quando è tardi': m => { innesco(m, 'tardi').se.di[0].di[0].secondi = 900; },
+  'gli Zero di fronte non entrano mai': m => { innesco(m, 'altri_due').se.secondi = 900; },
+  'silenzio lungo in uscita': m => { innesco(m, 'non_restare').volte = 1; },
+  'il compagno risponde dopo la fine': m => { m.obiettivi[0].riesce.di.pop(); m.obiettivi[0].riesce.di[1].sopra_m = 2500; },
 } };
 
 function guai(id, rompi) {

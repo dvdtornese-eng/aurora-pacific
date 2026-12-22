@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op3-m3",
+ "comandi_fermi": true,
+ "vero": "Gli SBD della Enterprise a 15.000 piedi sopra le portaerei, cielo limpido, e la caccia giapponese tutta in basso dietro ai siluranti.",
+ "inventato": "Le parole e la distanza fra le navi.",
+ "inquadrature": [
+  { "dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [30, 26, 62], "a": [18, 18, 44], "guarda": [-6, -6, -14], "fov": [48, 44], "mano": 0.15,
+   "in_piedi": { "da": [16, 30, 74], "a": [9, 21, 54], "guarda": [0, -9, -12], "fov": [62, 58] },
+   "nota": "Dall'alto, i Dauntless in formazione larga nella luce piena; quattromila metri più giù, il mare e le scie bianche delle navi. Suono: motori regolari, aria sottile, la voce del capo." },
+  { "dura": 3.0, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [140, 620, 250], "a": [90, 520, 190], "guarda": [0, 0, -10], "fov": [34, 30], "mano": 0.1,
+   "in_piedi": { "da": [90, 700, 260], "a": [60, 600, 200], "fov": [40, 36] },
+   "nota": "La Kaga vista da sopra, il ponte chiaro con il grande cerchio rosso a prua, la scia che comincia a piegare. Suono: quasi niente, solo vento." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [4.6, 2.4, 8.4], "a": [3.6, 2.1, 6.2], "guarda": [0, 0.9, 0.6], "fov": [44, 38], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [5.4, 2.8, 10.6], "a": [4.3, 2.4, 8.0], "fov": [54, 48] },
+   "nota": "Il mitragliere, seduto all'indietro, tira indietro il tettuccio, gira le due canne e cerca nel cielo vuoto. Suono: lo scatto del tettuccio, il vento che entra, la sua voce." },
+  { "dura": 2.6, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-6, 3.6, 13], "a": [-4.4, 2.8, 9.8], "guarda_chi": "gregario_16", "fov": [46, 42], "mano": 0.45,
+   "in_piedi": { "da": [-4.4, 4.8, 17], "a": [-3.2, 3.8, 13], "fov": [62, 58] },
+   "nota": "La risposta: quattro chilometri più in basso, gli Zero a pelo d'acqua dietro ai siluranti americani. Suono: motori acuti, raffiche lontane." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3.2, 12], "guarda": [0, -2, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4.6, 4.4, 17], "guarda": [0, -2.5, -30], "fov": [58, 60] },
+   "nota": "Dalla coda del giocatore la camera scivola dietro e si ferma dove comincia il gioco: i compagni davanti, le navi sotto. Suono: una nota tenuta, molto bassa." }
+ ]
+}
