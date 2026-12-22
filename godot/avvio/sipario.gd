@@ -6,9 +6,31 @@ const SECONDI: float = 0.35
 
 var _moto: Tween
 
-@onready var _nero: ColorRect = $Nero
+@onready var _nero: ColorRect = _trova_il_nero()
 
 var _scritta: Label = null
+
+
+## quello della scena, o uno fatto qui per chi crea il sipario da codice (il taglio dentro una missione)
+func _trova_il_nero() -> ColorRect:
+	var n: ColorRect = get_node_or_null(^"Nero") as ColorRect
+	if n == null:
+		n = ColorRect.new()
+		n.color = Color.BLACK
+		n.modulate.a = 0.0
+		n.visible = false
+		n.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(n)
+	return n
+
+
+## nero pieno, subito
+func copri() -> void:
+	if _moto != null and _moto.is_valid():
+		_moto.kill()
+	_nero.visible = true
+	_nero.modulate.a = 1.0
+	_nero.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 ## `scritta`: ciò che si legge sul nero mentre si prepara qualcosa di lungo (il volo): meglio di uno schermo muto

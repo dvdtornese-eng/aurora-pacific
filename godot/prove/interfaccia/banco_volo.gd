@@ -12,6 +12,7 @@ const FORMATI: Dictionary = {
 	"ipad-in-piedi": [Vector2i(820, 1180), [24.0, 0.0, 20.0, 0.0], 1],
 	"ipad-di-lato": [Vector2i(1180, 820), [24.0, 0.0, 20.0, 0.0], 1],
 	"mac": [Vector2i(1440, 900), [0.0, 0.0, 0.0, 0.0], 0],
+	"mac-quadrato": [Vector2i(899, 925), [0.0, 0.0, 0.0, 0.0], 0],   # la finestra di Safari sul Mac di Davide
 }
 
 var radice: Node
@@ -52,6 +53,11 @@ func formato_schermo(formato: String) -> void:
 	HudVolo.sicura_prova.assign(f[1])
 	HudVolo.tocco_prova = f[2]
 	finestra.size = f[0]
+
+
+## la carta coi suoi quadranti: un pezzo solo
+func strumento() -> Array[Control]:
+	return [hud.carta, hud.kmh, hud.motore, hud.quota]
 
 
 ## dopo un «ricomincia» o un «menu»: la partita si è chiusa, se ne comincia un'altra

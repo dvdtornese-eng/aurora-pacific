@@ -27,7 +27,7 @@ void vertex() {
 	vec4 coda = vista * vec4(testa_rel + scia, 1.0);
 	vuv = UV;
 	float numero = fract(seme.x * 7.31 + seme.y * 3.17 + seme.z * 5.53);
-	va = step(numero, quanta) * (1.0 - smoothstep(0.30, 0.50, length(o))) * smoothstep(1.2, 4.0, d) * mix(1.0, 0.45, smoothstep(6.0, 32.0, d));
+	va = step(numero, quanta) * (1.0 - smoothstep(0.30, 0.50, length(o))) * smoothstep(1.2, 4.0, d) * mix(1.0, 0.60, smoothstep(6.0, 32.0, d));
 	if (testa.w < 0.4 || coda.w < 0.4 || va <= 0.0) {
 		VERTEX = vec2(-10.0);
 	} else {
@@ -35,11 +35,11 @@ void vertex() {
 		vec2 b = (vec2(coda.x, -coda.y) / coda.w * 0.5 + 0.5) * schermo;
 		va *= mix(1.0, 0.2, smoothstep(0.0, schermo.y * 0.005, a.y - b.y));    // testa sopra la coda = sembra salire
 		vec2 verso = normalize(b - a + vec2(0.0, 1e-3));
-		float largo = max(1.0, schermo.y / 560.0) * mix(2.2, 1.0, smoothstep(3.0, 24.0, d));   // in pixel
+		float largo = max(1.0, schermo.y / 480.0) * mix(2.4, 1.0, smoothstep(3.0, 24.0, d));   // in pixel
 		VERTEX = mix(a, b, UV.y) + vec2(-verso.y, verso.x) * UV.x * largo * 0.5;
 	}
 }
 
 void fragment() {
-	COLOR = vec4(tinta, va * 0.50 * (1.0 - vuv.y * 0.85) * (1.0 - vuv.x * vuv.x * 0.7));
+	COLOR = vec4(tinta, va * 0.85 * (1.0 - vuv.y * 0.85) * (1.0 - vuv.x * vuv.x * 0.7));
 }

@@ -1,19 +1,17 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## La radio scritta: i sottotitoli della battuta che si sta dicendo (col nome di chi parla), solo se il giocatore li
-## tiene accesi. Una striscia sottile, mai più di due righe, che sparisce da sola e non copre mai il mirino.
-
-const Segni := preload("res://interfaccia/hud/segni.gd")
+## tiene accesi. Sta di lato, sotto l'obiettivo: poche parole piccole senza fondo, che accompagnano la voce e spariscono da sole.
+## Al centro dello schermo non si scrive mai niente (Davide, 22/12: «non mettere niente in faccia al giocatore»).
 
 const DURATA: float = 7.0       ## s di una frase data con di()
 const RESTA: float = 1.4        ## s che il sottotitolo resta dopo la voce, sfumatura compresa
 const SFUMA: float = 1.0
-const RIGHE: int = 2
+const RIGHE: int = 3
 const CORPO: int = 13
-const SPAZIO_MIRINO: float = 26.0   ## punti liberi attorno al mirino
+const ALTA: float = 56.0        ## punti: il posto di tre righe, anche in giapponese
 
 var messaggi: Array[Array] = []   ## [frase, secondi rimasti, chi parla ("" = una frase data con di())]
-var sposta: float = 0.0           ## punti di cui la striscia scende per lasciare libero il mirino
-var riquadro: Rect2 = Rect2()     ## dove si è disegnata, in punti e senza lo spostamento
+var riquadro: Rect2 = Rect2()     ## dove si è disegnata, in punti
 var _alfa: float = 1.0
 var _pagine: PackedStringArray = PackedStringArray()
 var _corpo: int = CORPO
@@ -36,7 +34,6 @@ func di(frase: String) -> void:
 
 func zitta() -> void:
 	messaggi.clear()
-	sposta = 0.0
 	riquadro = Rect2()
 	visible = false
 
@@ -61,7 +58,6 @@ func scorri(delta: float) -> void:
 		if a != _alfa:
 			_alfa = a
 			queue_redraw()
-		_scansa_il_mirino()
 
 
 func _accesi() -> bool:
@@ -88,13 +84,13 @@ func _ascolta() -> void:
 	messaggi[0][1] = RESTA
 
 
-## una frase che non sta in due righe si mostra a pezzi, ognuno per il tempo che gli tocca
+## una frase che non sta nelle righe si mostra a pezzi, ognuno per il tempo che gli tocca
 func _pagina(testo: String, nome: String, avanti: float) -> String:
 	var chiave: String = "%s|%s|%d|%s" % [testo, nome, roundi(size.x), k]
 	if chiave != _chiave_pagine:
 		_chiave_pagine = chiave
 		_corpo = CORPO
-		while _corpo > int(TemaUI.CORPO_MINIMO) and _paragrafo(_riga(nome, testo), _corpo).get_line_count() > RIGHE:
+		while _corpo > int(TemaUI.CORPO_MINIMO) and not _ci_sta(_riga(nome, testo)):
 			_corpo -= 1
 		_pagine = _dividi(testo, nome)
 	var lettere: int = 0
@@ -121,12 +117,17 @@ func _dividi(testo: String, nome: String) -> PackedStringArray:
 	var ora: String = ""
 	for pezzo: String in pezzi:
 		var con: String = pezzo if ora == "" else ora + stacco + pezzo
-		if ora != "" and _paragrafo(_riga(nome, con), _corpo).get_line_count() > RIGHE:
+		if ora != "" and not _ci_sta(_riga(nome, con)):
 			pagine.append(ora)
 			con = pezzo
 		ora = con
 	pagine.append(ora)
 	return pagine
+
+
+func _ci_sta(riga: String) -> bool:
+	var p: TextParagraph = _paragrafo(riga, _corpo)
+	return p.get_line_count() <= RIGHE and p.get_size().y / k <= dim().y + 0.5
 
 
 static func _riga(nome: String, frase: String) -> String:
@@ -135,16 +136,16 @@ static func _riga(nome: String, frase: String) -> String:
 
 func _paragrafo(riga: String, corpo: int) -> TextParagraph:
 	var p: TextParagraph = TextParagraph.new()
-	p.width = (dim().x - 30.0) * k
+	p.width = dim().x * k
 	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-	p.add_string(riga, TemaUI.testo(), roundi(corpo * k))
+	p.add_string(riga, TemaUI.piccolo(), roundi(corpo * k))
 	return p
 
 
 ## ciò che si mostra: il messaggio più nuovo e, se restano righe e posto, quello prima. Ognuno [paragrafo, nome, corpo]
 func righe() -> Array[Array]:
 	var t: Array[Array] = []
-	var alto: float = 8.0
+	var alto: float = 0.0
 	var quante: int = 0
 	for i: int in range(messaggi.size() - 1, -1, -1):
 		var nome: String = messaggi[i][2]
@@ -165,37 +166,21 @@ func righe() -> Array[Array]:
 
 func testi_stretti() -> PackedStringArray:
 	for r: Array in righe():
-		if (r[0] as TextParagraph).get_size().y / k > dim().y - 6.0:
-			return PackedStringArray(["radio: un messaggio non sta nella striscia"])
+		if (r[0] as TextParagraph).get_size().y / k > dim().y + 0.5:
+			return PackedStringArray(["radio: un messaggio non sta nel suo posto"])
 	return PackedStringArray()
 
 
-## se il mirino (lo mettono i segni) finisce sotto la striscia, la striscia gli passa sotto
-func _scansa_il_mirino() -> void:
-	var segni: Segni = get_parent().get_node_or_null(^"Segni") as Segni
-	var giu: float = 0.0
-	if segni != null and riquadro.has_area():
-		for i: int in segni.quanti:
-			if segni.segni[i].specie == Segni.Specie.MIRA:
-				var mirino: Vector2 = segni.segni[i].p - position / k
-				if riquadro.grow(SPAZIO_MIRINO).has_point(mirino):
-					giu = ceilf(mirino.y + SPAZIO_MIRINO - riquadro.position.y)
-	if giu != sposta:
-		sposta = giu
-		queue_redraw()
-
-
-## la targa sta stretta attorno al testo
+## quanto posto prende davvero: i segni e le frecce gli girano attorno
 func _misura() -> Array[Array]:
 	var tutte: Array[Array] = righe()
-	var alto: float = 8.0
+	var alto: float = 0.0
 	var lunga: float = 0.0
 	for r: Array in tutte:
 		var p: TextParagraph = r[0]
 		alto += p.get_size().y / k
 		lunga = maxf(lunga, minf(p.get_non_wrapped_size().x, p.width) / k)
-	var w: float = minf(dim().x, lunga + 34.0)
-	riquadro = Rect2((dim().x - w) / 2.0, 0, w, minf(alto, dim().y))
+	riquadro = Rect2(0, 0, minf(dim().x, lunga), minf(alto, dim().y))
 	return tutte
 
 
@@ -203,20 +188,15 @@ func _draw() -> void:
 	if messaggi.is_empty():
 		return
 	var tutte: Array[Array] = _misura()
-	var x: float = riquadro.position.x
-	draw_set_transform(Vector2(0.0, sposta * k))
-	targa(riquadro, 8.0, 0.5 * _alfa)
-	disco(Vector2(x + 12.0, 13.0), 3.5, Color(AMBRA, _alfa))
-	anello(Vector2(x + 12.0, 13.0), 6.0, Color(AMBRA, 0.45 * _alfa), 1.0)
-	var y: float = 4.0
+	var y: float = 0.0
 	for i: int in tutte.size():
 		var a: float = _alfa if i == tutte.size() - 1 else 0.6 * _alfa
 		var p: TextParagraph = tutte[i][0]
-		var pos: Vector2 = Vector2(x + 24.0, y) * k
-		p.draw_outline(get_canvas_item(), pos, roundi(2.0 * k), Color(0, 0, 0, 0.7 * a))
+		var pos: Vector2 = Vector2(0.0, y) * k
+		p.draw_outline(get_canvas_item(), pos, roundi(2.5 * k), Color(0.03, 0.06, 0.1, 0.6 * a))
 		p.draw(get_canvas_item(), pos, Color(CREMA, a))
 		var nome: String = tutte[i][1]
 		if nome != "":
-			draw_string(TemaUI.testo(), pos + Vector2(0.0, p.get_line_ascent(0)), nome, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			draw_string(TemaUI.piccolo(), pos + Vector2(0.0, p.get_line_ascent(0)), nome, HORIZONTAL_ALIGNMENT_LEFT, -1,
 					roundi(int(tutte[i][2]) * k), Color(AMBRA, a))
 		y += p.get_size().y / k

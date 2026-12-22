@@ -1,0 +1,5 @@
+{
+ "risorse": [
+  { "file": "carta.png", "origine": "https://registry.opendata.aws/terrain-tiles/ (formato terrarium, zoom 5), elaborata da strumenti/interfaccia/carta_pacifico.py", "autore": "United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration", "licenza": "pubblico dominio", "nota": "l'avviso in «autore» va riportato intero" }
+ ]
+}

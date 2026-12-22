@@ -3,17 +3,24 @@
 // Ombre delle creste dal «profilo dell'orizzonte» cotto verso il sole del mattino. Letture di texture per pixel: 5 in
 // pianura, 7 sulle pareti (più le ombre del motore e l'aria).
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_disabled, ambient_light_disabled, fog_disabled;      // l'aria la mette light(): vedi luce_tutta in aria.gdshaderinc
+#else
 render_mode cull_disabled, ambient_light_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
+#include "res://isole/centro.gdshaderinc"
+#include "res://isole/quote.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 #define PISTE 10
 const float ERBA = 0.0;
 const float CEMENTO = 1.0;
 const float ASFALTO = 2.0;
 
-uniform sampler2D quote : repeat_disable, filter_linear;                 // R: quota (16 bit)
+uniform sampler2D quote : repeat_disable, filter_linear;                 // quota (16 bit): si legge con quota_di()
 uniform sampler2D normali : repeat_disable, filter_linear_mipmap;        // R, G normale x e z; B orizzonte del mattino
 uniform sampler2D albedo : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform sampler2D maschere : repeat_disable, filter_linear_mipmap;       // R strade, G chiome, B coltura, A verso delle file
@@ -27,7 +34,7 @@ uniform vec3 orizzonte;             // verso il sole per cui è cotto (x, z) e a
 uniform vec3 terra_strade = vec3(0.285, 0.112, 0.052);   // strade e terra smossa: rossa a Oahu, bruna o grigia altrove
 uniform vec3 tinta_monti = vec3(0.74, 0.86, 0.66);      // quanto si scurisce la foresta sopra i 320-650 m
 uniform vec4 piste[PISTE];          // centro x, z, direzione x, z
-uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo
+uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo (la parte decimale è l'usura dell'erba)
 uniform vec4 attorno_piste;         // il rettangolo (x0, z0, x1, z1) che le contiene quasi tutte, per saltare i conti
 
 varying vec3 mondo;                 // nella scena
@@ -35,13 +42,16 @@ varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float ombra_nubi;
 varying float ombra_monti;
+#ifdef NEL_BROWSER
+varying vec3 v_riempie;             // da fragment() a light(): la luce del cielo
+#endif
 
 vec2 uv_quote(vec2 p) {
 	return (p - area_quote.xy) / area_quote.zw;
 }
 
 float leggi_quota(vec2 p) {
-	return textureLod(quote, uv_quote(p), 0.0).r * scala_quote.y + scala_quote.x;
+	return quota_di(quote, uv_quote(p)) * scala_quote.y + scala_quote.x;
 }
 
 vec3 leggi_normale(vec2 nn) {
@@ -56,10 +66,15 @@ void vertex() {
 	// la «gonna» chiude le fessure fra riquadri di misura diversa
 	VERTEX.y = h + min(VERTEX.y, 0.0) * (length(MODEL_MATRIX[0].xyz) / celle * 0.5 + 3.0);
 	mondo = vec3(w.x, h, w.z);
-	v_cielo = luce_cielo(leggi_normale(textureLod(normali, uv_quote(p), 1.0).rg));
-	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+	vec3 n = leggi_normale(textureLod(normali, uv_quote(p), 1.0).rg);
+	v_cella = cella_di(w, h, length(MODEL_MATRIX[0].xyz) / celle * (n.y > 0.995 ? 1.0 : -1.0), CAMERA_POSITION_WORLD);
+	v_cielo = luce_cielo(n);
+	v_cielo_fermo = vec4(v_cielo, h);
+	v_aria = aria_coperta(mondo, CAMERA_POSITION_WORLD, terra_coperta(mondo, CAMERA_POSITION_WORLD));
 	ombra_nubi = sole_tra_nuvole(mondo);
 	NORMAL = vec3(0.0, 1.0, 0.0);
+	// da alta quota il mare lontano è alzato fino all'orizzonte vero: la terra lo segue, se no finisce sott'acqua
+	VERTEX.y = terra_alzata(vec3(w.x, VERTEX.y, w.z), CAMERA_POSITION_WORLD);
 }
 
 float riga(float x, float mezza, float morbido) {
@@ -71,17 +86,20 @@ float caso(vec2 v) {
 }
 
 void fragment() {
-	vec2 p = mondo.xz + origine.xz;
-	float h = mondo.y;
-	float dist = length(mondo - CAMERA_POSITION_WORLD);
+	vec2 qui = punto_a_terra(mondo, CAMERA_POSITION_WORLD);
+	vec2 p = qui + origine.xz;
+	float h = qui == mondo.xz ? mondo.y : leggi_quota(p);
+	float dist = length(vec3(qui.x, h, qui.y) - CAMERA_POSITION_WORLD);
 	// sott'acqua non si disegna; lontano nemmeno l'ultimo palmo (vedi terreno.gdshader)
-	if (h < mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist))) {
+	float sommersa = mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist));
+	bool lontano = da_lontano(CAMERA_POSITION_WORLD);
+	if (h < sommersa && !(lontano && v_cielo_fermo.w > sommersa)) {
 		discard;
 	}
 	float pix = max(length(fwidth(p)), 0.05);
 
 	vec2 uv = (p - area.xy) / area.zw;
-	vec3 col = texture(albedo, uv).rgb;
+	vec3 col = da_foto(texture(albedo, uv).rgb);
 	vec4 m = texture(maschere, uv);
 	vec3 nb = texture(normali, uv_quote(p)).rgb;
 	vec3 n = leggi_normale(nb.rg);
@@ -180,7 +198,8 @@ void fragment() {
 		if (s > -12.0) {
 			float lungo = u_migliore.x;
 			float largo = u_migliore.y;
-			float tipo = misura.z;
+			float tipo = floor(misura.z);
+			float usura = fract(misura.z);           // quanto l'erba è consumata al centro dalle ruote (0 = prato intatto)
 			float storto = tipo == ERBA ? (r.b - 0.5) * 9.0 : (det.g - 0.5) * 1.6;
 			float dentro = smoothstep(-pix * 0.7 - 0.15, pix * 0.7 + 0.15, s + storto);
 			vec3 c;
@@ -192,6 +211,8 @@ void fragment() {
 				float ruote = riga(abs(largo - (r.a - 0.5) * 14.0) - 16.0, 0.7, 0.4 + pix) + 0.7 * riga(abs(largo + (r.r - 0.5) * 30.0) - 52.0, 0.6, 0.4 + pix);
 				float tocco = smoothstep(misura.x - 450.0, misura.x - 150.0, abs(lungo)) * (1.0 - smoothstep(misura.y * 0.2, misura.y * 0.6, abs(largo)));
 				c = mix(c, vec3(0.200, 0.140, 0.072), clamp(ruote * 0.45 + tocco * smoothstep(0.55, 0.85, r.g) * 0.45, 0.0, 0.55));
+				float usata = 1.0 - smoothstep(misura.y * 0.20, misura.y * 0.62, abs(largo) + (r.a - 0.5) * misura.y * 0.7 + (r.g - 0.5) * 7.0);
+				c = mix(c, vec3(0.270, 0.205, 0.120) * (0.86 + 0.28 * r.r) * (1.0 + grana * 0.3), usata * usura);
 				quanto = 0.92;
 			} else if (tipo == CEMENTO) {
 				vec2 lastra = floor(vec2(lungo, largo) / 7.5);
@@ -227,10 +248,15 @@ void fragment() {
 	float ao = 1.0 - 0.18 * (1.0 - ombra_monti);
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = col;
+	ALBEDO = al_motore(col);
 	ROUGHNESS = ruvido;
-	EMISSION = col * (v_cielo * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	vec3 riempie = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+#ifdef NEL_BROWSER
+	v_riempie = riempie;
+#else
+	EMISSION = riempie;
 	FOG = v_aria;
+#endif
 }
 
 void light() {
@@ -238,11 +264,17 @@ void light() {
 	float diffusa = clamp(nl * 0.86 + 0.14 * smoothstep(-0.05, 0.25, nl), 0.0, 1.0);
 	float ombra = 1.0;
 	if (LIGHT_IS_DIRECTIONAL) {
-		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) * mix(0.10, 1.0, ombra_monti);
+		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) * mix(0.10, 1.0, ombra_monti);
 	}
-	DIFFUSE_LIGHT += diffusa * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	vec3 arriva = ATTENUATION * LIGHT_COLOR / PI * ombra;
+	float lucido = 0.0;
 	if (ROUGHNESS < 0.5) {
-		float lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0);
-		SPECULAR_LIGHT += lucido * (0.5 - ROUGHNESS) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+		lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0) * (0.5 - ROUGHNESS);
 	}
+#ifdef NEL_BROWSER
+	SPECULAR_LIGHT += luce_tutta(arriva * (ALBEDO * diffusa + lucido), LIGHT, VIEW_MATRIX, v_riempie, v_aria);
+#else
+	DIFFUSE_LIGHT += arriva * diffusa;
+	SPECULAR_LIGHT += arriva * lucido;
+#endif
 }

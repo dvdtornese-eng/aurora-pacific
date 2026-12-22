@@ -34,10 +34,16 @@ const NOTTE_FONDO := Vector3(0.0022, 0.0042, 0.0100)
 
 const LUNA_DIR := Vector3(0.6203, 0.6203, 0.4802)     # come Mondo.LUNA, di lunghezza 1
 
+## dentro un rovescio (Mondo.tempo_qui): quanta luce in meno nel cuore, e ogni quanto cambiamento si rifanno sole e toni
+const OMBRA_ROVESCIO := 0.48
+const QUI_GRADINO := 0.07
+
 var toni_modo: Environment.ToneMapper = Environment.TONE_MAPPER_ACES
 
 var _dati := DatiCielo.new()
 var _ambiente := Environment.new()
+var _luce: float = 1.0               # esposizione per ora e tempo, prima dell'ombra di un rovescio
+var _qui_fatto: float = 0.0          # quanto rovescio c'era quando si sono rifatti luce e toni
 var _sole := DirectionalLight3D.new()
 static var _filtro_messo: int = -1     ## la qualità delle ombre già chiesta al motore (vale per tutto il gioco)
 var _cielo_mat := ShaderMaterial.new()
@@ -49,12 +55,21 @@ var _toni_fetta: int = -1                    # prossima fetta da mescolare, -1 =
 var _cielo_di: Array[float] = []             # com'era il mondo quando si è rifatta la radianza
 var _fulmini := Fulmini.new()
 var _pioggia := Pioggia.new()
+var _ombre_aerei: OmbreAerei                  ## solo dove il sole non fa ombre (il browser)
 var _camera: Camera3D
 var _profilo: ProfiloGrafico
 var _attributi := CameraAttributesPractical.new()
 var _versione: int = 0
 var _ambiente_base: float = 0.6
 var _verso_foschia := Vector2(0.0, -1.0)     # dove guarda la camera, sul piano (x, z)
+
+
+## dalla cabina l'acqua si vede sul vetro (effetti/pioggia/gocce_vetro.gd): le righe di pioggia disegnate sopra l'immagine
+## passerebbero anche davanti al cruscotto
+var in_cabina: bool = false:
+	set(v):
+		in_cabina = v
+		_pioggia.gocce = not v
 
 
 ## quanto è acceso il lampo del fulmine adesso (0..1): per effetti, suoni e chi ha luci proprie
@@ -94,6 +109,7 @@ func _ready() -> void:
 	_ambiente.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	_ambiente.fog_aerial_perspective = 0.0
 	_ambiente.fog_sky_affect = 0.0
+	_ambiente.volumetric_fog_sky_affect = 0.0      # il cielo ha già la sua aria: scurito di nuovo, faceva una riga all'orizzonte
 	_ambiente.adjustment_enabled = true
 	# bagliore contenuto: solo ciò che supera il bianco (sole, lampi, esplosioni)
 	_ambiente.glow_intensity = 0.45
@@ -130,6 +146,24 @@ func imposta_camera(c: Camera3D) -> void:
 	_pioggia.camera = c
 
 
+func imposta_scena(s: ScenaVolo) -> void:
+	prepara_ombre_aerei(RenderingServer.get_current_rendering_method())
+	if _ombre_aerei != null:
+		_ombre_aerei.imposta_scena(s)
+
+
+## dove il sole non fa ombre, quelle degli aerei si rifanno a poco prezzo; negli altri renderer non nasce niente
+func prepara_ombre_aerei(metodo: String) -> void:
+	if not sole_con_ombre(metodo) and _ombre_aerei == null:
+		_ombre_aerei = OmbreAerei.new()
+		add_child(_ombre_aerei)
+
+
+func fotogramma(_delta: float) -> void:
+	if _ombre_aerei != null:
+		_ombre_aerei.fotogramma(_camera)
+
+
 ## accende solo quello che il profilo chiede e il renderer sa fare
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_profilo = p
@@ -137,6 +171,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_cielo.radiance_size = radianza(avanti)
 	RenderingServer.directional_shadow_atlas_set_size(lato_ombre(avanti), true)      # 16 bit
 	_ambiente.glow_enabled = p.bagliore
+	# Nel browser senza bagliore ogni materiale mette da sé la curva dello schermo: niente passata finale sull'immagine (la
+	# correzione colore ne vorrebbe una) e le luci forti non si tagliano a 1,0
+	_ambiente.adjustment_enabled = p.bagliore or RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	# dithering fermo (niente TIME) di mezzo livello sull'immagine finita: senza, le sfumature del cielo a 8 bit fanno fasce
 	if is_inside_tree():
 		get_viewport().use_debanding = true
@@ -156,6 +193,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_attributi.dof_blur_far_transition = 12000.0
 	_attributi.dof_blur_amount = 0.03
 
+	_sole.shadow_enabled = sole_con_ombre(RenderingServer.get_current_rendering_method())
 	_sole.directional_shadow_max_distance = p.ombre_distanza
 	if p.ombre_cascate >= 4:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -177,6 +215,13 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_pioggia.quante = p.pioggia_gocce
 	_pioggia.tende_max = Pioggia.TENDE if avanti else 8
 	aggiorna()
+
+
+## Nel browser il sole non fa ombre: il motore disegna una luce con le ombre in un secondo giro e la somma ai colori già
+## pronti per lo schermo, quindi aerei e navi uscivano slavati (una palla grigia al sole 0,82 invece di 0,63) e ogni oggetto
+## al sole si disegnava due volte, più la mappa delle ombre: troppo per un iPhone.
+static func sole_con_ombre(metodo: String) -> bool:
+	return metodo != "gl_compatibility"
 
 
 ## Qualità del filtro delle ombre. Nel renderer Mobile si usa HARD: una lettura sola, sfumata dalla scheda grafica. SOFT_VERY_LOW
@@ -205,10 +250,10 @@ func aggiorna() -> void:
 	var vero: Vector3 = sole_vero()
 	var gradi: float = rad_to_deg(asin(clampf(vero.y, -1.0, 1.0)))
 	var buio: float = Mondo.buio()
-	var livello: float = clampf(Mondo.livello, 0.0, 3.0)
+	var livello: float = clampf(Mondo.livello_qui(), 0.0, 3.0)
 	var i: int = mini(2, int(livello))
 	var passa: float = lerpf(PASSA[i], PASSA[i + 1], livello - i)
-	var tempesta: float = Mondo.tempesta()
+	var tempesta: float = Mondo.tempesta_qui()
 
 	# sole di giorno, luna di notte; nel passaggio la luce si spegne mentre la direzione cambia
 	var sole: Vector3 = _dati.luce_sole(gradi) * (1.0 - smoothstep(0.0, 0.45, buio))
@@ -230,7 +275,8 @@ func aggiorna() -> void:
 
 	var basso: float = 1.0 - smoothstep(8.0, 28.0, gradi)      # 1 con il sole vicino all'orizzonte
 	_ambiente.tonemap_mode = toni_modo
-	_ambiente.tonemap_exposure = lerpf(lerpf(1.0, 1.02, basso), 1.95, buio) * lerpf(1.0, 1.3, tempesta)
+	_luce = lerpf(lerpf(1.0, 1.02, basso), 1.95, buio) * lerpf(1.0, 1.3, tempesta)
+	_ombra_del_rovescio()
 	# il cielo è tenuto più luminoso del vero rispetto al sole: la luce d'ambiente si ribassa
 	_ambiente_base = lerpf(lerpf(lerpf(0.62, 0.95, basso), 0.90, smoothstep(1.0, 2.5, livello)), 1.1, buio)
 	_ambiente.ambient_light_energy = _ambiente_base
@@ -300,7 +346,7 @@ func _avanza_toni() -> void:
 
 ## la radianza (luce d'ambiente e riflessi) si rifà solo se il cielo è cambiato abbastanza da vedersi
 func _rifai_radianza(sole: Vector3) -> void:
-	var ora: Array[float] = [sole.x, sole.y, sole.z, Mondo.copertura(), Mondo.tempesta(), Mondo.buio()]
+	var ora: Array[float] = [sole.x, sole.y, sole.z, Mondo.copertura_qui(), Mondo.tempesta_qui(), Mondo.buio()]
 	var scarto: float = INF if _cielo_di.is_empty() else 0.0
 	for i: int in _cielo_di.size():
 		scarto = maxf(scarto, absf(ora[i] - _cielo_di[i]))
@@ -330,8 +376,7 @@ func _aggiorna_foschia() -> void:
 	# ricominciando una missione la scena vecchia è già fuori dall'albero e sente ancora i cambi di Mondo
 	var vede: bool = is_instance_valid(_camera) and _camera.is_inside_tree()
 	var quota: float = maxf(_camera.global_position.y, 0.0) if vede else 0.0
-	var neb: float = 1.0 + 0.45 * Mondo.livello + 3.0 * Mondo.foschia
-	_ambiente.fog_density = densita_foschia(quota, neb, Mondo.tempesta())
+	_ambiente.fog_density = densita_foschia(quota, Mondo.nebbia_qui(), Mondo.tempesta_qui())
 	if vede:
 		var avanti: Vector3 = -_camera.global_basis.z
 		if Vector2(avanti.x, avanti.z).length_squared() > 0.01:
@@ -356,14 +401,14 @@ func colore_aria(piano: Vector2) -> Vector3:
 	var sole: Vector3 = sole_vero()
 	var sole_piano := Vector2(sole.x, sole.z).normalized()
 	var buio: float = Mondo.buio()
-	var tempesta: float = Mondo.tempesta()
+	var tempesta: float = Mondo.tempesta_qui()
 	var c := Vector3.ZERO
 	if sole.y > -0.19:
 		c = _dati.colore_cielo(sole.y, piano.dot(sole_piano), H)
 	if buio > 0.0:
 		var luna: Vector3 = _dati.colore_cielo(LUNA_DIR.y, piano.dot(Vector2(LUNA_DIR.x, LUNA_DIR.z).normalized()), H)
 		c += (luna * LUNA_TINTA + NOTTE_FONDO) * buio
-	var copertura: float = Mondo.copertura()
+	var copertura: float = Mondo.copertura_qui()
 	var velo: float = smoothstep(0.45, 0.9, copertura)
 	if velo > 0.0:
 		var basso_h: float = pow(1.0 - H, 3.0)
@@ -376,7 +421,7 @@ func colore_aria(piano: Vector2) -> Vector3:
 		var giorno: float = smoothstep(-0.14, 0.35, sole.y)
 		grigio = (grigio * Vector3(0.6, 0.8, 1.4)).lerp(grigio, giorno) + c * 0.06
 		c = c.lerp(grigio, velo)
-	var f: Vector4 = Fulmini.stato(Mondo.tempo, tempesta)
+	var f: Vector4 = Fulmini.stato(Mondo.tempo, Mondo.tempesta())
 	if f.x > 0.0:
 		var verso: float = maxf(piano.dot(Vector2(f.y, f.z)), 0.0)
 		c += Vector3(0.30, 0.37, 0.56) * f.x * (0.30 + 0.60 * pow(verso, 4.0) * (1.0 - H))
@@ -386,11 +431,27 @@ func colore_aria(piano: Vector2) -> Vector3:
 	return c * Vector3(0.80, 0.90, 1.04).lerp(Vector3.ONE, A)
 
 
+## in un rovescio (Mondo.tempo_qui) l'aria e l'ombra cambiano a ogni fotogramma; sole, toni e radianza a gradini, perché costano
+func _segui_il_rovescio() -> void:
+	if Mondo.qui == _qui_fatto:
+		return
+	if absf(Mondo.qui - _qui_fatto) >= QUI_GRADINO or Mondo.qui == 0.0 or Mondo.qui == 1.0:
+		_qui_fatto = Mondo.qui
+		aggiorna()
+	else:
+		_ombra_del_rovescio()
+
+
+func _ombra_del_rovescio() -> void:
+	_ambiente.tonemap_exposure = _luce * (1.0 - OMBRA_ROVESCIO * Mondo.qui * (1.0 - Mondo.buio()))
+
+
 func _process(delta: float) -> void:
+	_segui_il_rovescio()
 	_avanza_toni()
 	_aggiorna_foschia()
 	_fulmini.aggiorna(Mondo.tempo, Mondo.tempesta())
 	_ambiente.ambient_light_energy = _ambiente_base + _fulmini.luce_ora * 0.9
 	# le gocce sono disegnate sopra l'immagine finita: la tinta è già quella da schermo
 	var tinta: Color = Color(0.82, 0.86, 0.90).lerp(Color(0.34, 0.41, 0.55), Mondo.buio())
-	_pioggia.aggiorna(delta, Mondo.tempo, Mondo.livello, Mondo.vento, tinta.lerp(Color(0.92, 0.95, 1.0), _fulmini.luce_ora))
+	_pioggia.aggiorna(delta, Mondo.tempo, Mondo.livello_qui(), Mondo.vento, tinta.lerp(Color(0.92, 0.95, 1.0), _fulmini.luce_ora))

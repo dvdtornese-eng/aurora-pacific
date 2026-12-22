@@ -254,7 +254,7 @@ func prova_con_lo_strumento_radio_spento_resta_l_interfono() -> void:
 
 func prova_una_battuta_che_manca_non_rompe_nulla() -> void:
 	_monta()
-	verifica(not ResourceLoader.exists("res://personaggi/voci/en/op1-s2_radio_vedetta.res"), "op1-s2 non è registrata (se lo è, cambiare esempio)")
+	Battuta.finta_muta = "op1-s2"
 	_dire("vedetta", "op1-s2")
 	await _avanti(0.3)
 	verifica(coda.in_corso != null and coda.in_corso.voce == null, "tiene il canale")
@@ -263,6 +263,7 @@ func prova_una_battuta_che_manca_non_rompe_nulla() -> void:
 	uguale(coda.sottotitolo().get("testo", ""), Campagna.testo(&"op1-s2.radio.vedetta", StringName(Traduzioni.lingua)), "resta il testo")
 	await _avanti(12.0)
 	verifica(coda.in_corso == null, "e poi libera il canale")
+	Battuta.finta_muta = ""
 	_dire("questa_non_esiste")
 	_evento(Evento.Tipo.RADIO, &"frase senza chiave.")
 	await _avanti(8.0)
@@ -344,6 +345,24 @@ func prova_il_filmato_si_segue_e_si_salta() -> void:
 	s.regia.salta()
 	await radice.get_tree().create_timer(0.3).timeout
 	verifica(coda.in_corso == null and coda.attesa.is_empty(), "saltata la scena, se ne vanno con lei")
+
+
+## gregari e avvisi valgono in ogni missione: chi vola con i giapponesi li sente in giapponese, avvisi senza eventi compresi
+func prova_i_gregari_parlano_la_lingua_di_chi_vola() -> void:
+	for parte: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+		_monta()
+		p.giocatore.squadra = parte
+		_evento(Evento.Tipo.RADIO, &"comune.radio.ordine_1", 1.0, p.giocatore.id)
+		await _avanti(0.3)
+		uguale(String(coda.in_corso.battuta.lingua), "ja" if parte == Mezzo.GIAPPONE else "en", "la risposta a un ordine")
+		uguale(coda.in_corso.voce, Battuta.carica(&"comune_radio_ordine_1", Battuta.lingua_della_parte(parte)).voce, "ed è quella voce")
+		verifica(coda.sottotitolo().get("testo", "") != "", "con il suo sottotitolo")
+		_monta()
+		p.giocatore.squadra = parte
+		_evento(Evento.Tipo.ABBATTUTO, &"", 1.0, p.giocatore.id)
+		await _avanti(0.3)
+		uguale(String(coda.in_corso.battuta.lingua), "ja" if parte == Mezzo.GIAPPONE else "en", "l'avviso quando il giocatore cade")
+		uguale(coda.sottotitolo().get("nome", ""), Traduzioni.t("BASE"), "lo dice la base, non «Midway» in tutto il Pacifico")
 
 
 func prova_le_frasi_di_sistema() -> void:

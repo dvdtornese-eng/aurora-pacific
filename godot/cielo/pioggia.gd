@@ -4,10 +4,13 @@ extends Node3D
 ## teli). Tutto dipende da `Mondo.tempo`; il solo stato è la caduta in più presa volando veloce (zero a camera ferma).
 
 const LATO := 60.0
+const FINE_PIOGGIA := Vector2(750.0, 1500.0)   # quote fra cui la pioggia vicina sparisce: la base delle nuvole è a 650 m
 const CADUTA := 34.0            # m/s: più della pioggia vera, si legge meglio
-const SCIA := 0.024             # secondi di «otturatore»
+const SCIA := 0.036             # secondi di «otturatore»: in volo la riga deve leggersi anche da dietro l'aereo
 const TENDE := 12
 const COLONNE := 4                 # le tende stanno su una griglia 4x3 con uno scarto: ce n'è in ogni direzione
+const STRISCE := 10                # ogni tenda è divisa così: colore e aria si calcolano a questi punti (tende.gdshader)
+const FILE := 5
 const GIRO := 8000.0            # le tende si ripetono ogni 8 km
 
 var camera: Camera3D
@@ -17,6 +20,7 @@ var quante: int = 6000:
 		if is_node_ready():
 			_gocce.mesh = _maglia_gocce(v)
 var tende_max: int = TENDE
+var gocce: bool = true          # le righe vicine; false = solo le tende lontane
 
 var _gocce := MeshInstance2D.new()
 var _strato := CanvasLayer.new()
@@ -96,9 +100,15 @@ func _maglia_tende() -> ArrayMesh:
 	var v: PackedVector3Array = []
 	var indici: PackedInt32Array = []
 	for i: int in TENDE:
-		v.append_array([Vector3(-1, 0, i), Vector3(1, 0, i), Vector3(-1, 1, i), Vector3(1, 1, i)])
-		for k: int in [0, 1, 2, 1, 3, 2]:
-			indici.append(i * 4 + k)
+		var primo: int = v.size()
+		for r: int in FILE + 1:
+			for k: int in STRISCE + 1:
+				v.append(Vector3(2.0 * k / STRISCE - 1.0, float(r) / FILE, i))
+		for r: int in FILE:
+			for k: int in STRISCE:
+				var qui: int = primo + r * (STRISCE + 1) + k
+				var su: int = qui + STRISCE + 1
+				indici.append_array([qui, qui + 1, su, qui + 1, su + 1, su])
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v
@@ -109,10 +119,15 @@ func _maglia_tende() -> ArrayMesh:
 
 
 func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta: Color) -> void:
+	# sopra le nuvole non piove: le righe si diradano salendo dentro lo strato
+	var quota: float = Mondo.in_simulazione(camera.global_position).y if camera != null else 0.0
 	var forza: float = smoothstep(1.35, 2.0, livello)
-	_strato.visible = forza > 0.01 and camera != null
-	_tende.visible = forza > 0.01
-	if not _strato.visible:
+	var vicina: float = forza * (1.0 - smoothstep(FINE_PIOGGIA.x, FINE_PIOGGIA.y, quota))
+	var piove: bool = forza > 0.01 and camera != null
+	_strato.visible = piove and gocce and vicina > 0.01
+	# da dentro un rovescio le tende lontane, fatte per quando piove dovunque, disegnerebbero altra pioggia dietro la parete
+	_tende.visible = piove and Mondo.qui == 0.0
+	if not piove:
 		_prima = Vector3.INF
 		return
 	var c: Vector3 = Mondo.in_simulazione(camera.global_position)      # posizione vera: allo scatto dell'origine le gocce restano ferme
@@ -132,7 +147,7 @@ func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta:
 	_mat.set_shader_parameter(&"ancora", Vector3(fposmod(ancora.x, 1.0), fposmod(ancora.y, 1.0), fposmod(ancora.z, 1.0)))
 	_mat.set_shader_parameter(&"davanti", -camera.global_basis.z * LATO * 0.34)
 	_mat.set_shader_parameter(&"scia", (_vel - caduta) * SCIA)
-	_mat.set_shader_parameter(&"quanta", forza * (0.55 + 0.45 * smoothstep(2.0, 3.0, livello)))
+	_mat.set_shader_parameter(&"quanta", vicina * (0.55 + 0.45 * smoothstep(2.0, 3.0, livello)))
 	_posa_tende(c, tempo, forza, livello, vento)
 
 

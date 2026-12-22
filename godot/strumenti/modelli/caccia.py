@@ -2,6 +2,8 @@
 
 La forma è tutta dell'originale di Meshy. Le torri si staccano con un taglio booleano (risolutore MANIFOLD: l'originale è
 chiuso), col perno al centro della barbetta: sotto resta il piano di taglio, chiuso, che si vede solo quando la torre gira.
+Una torre con «copia» («da», «perno» x y z, «scala») è presa da un'altra e posata sul suo «perno» alla quota z[0]: le vecchie si tolgono
+con «sposta» senza «a».
 Un solo materiale, «vernice».
 """
 import json
@@ -12,6 +14,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image
+from scipy import ndimage, stats
 
 import base as B
 import lontano as L
@@ -43,6 +46,19 @@ def cubo(q):
     return o
 
 
+def separate(scatole):
+    """le scatole che non si toccano fanno un taglio solo: su due milioni di triangoli ogni taglio costa sette secondi"""
+    gruppi = []
+    for q in scatole:
+        for g in gruppi:
+            if all(any(q[k][1] < p[k][0] or q[k][0] > p[k][1] for k in 'xyz') for p in g):
+                g.append(q)
+                break
+        else:
+            gruppi.append([q])
+    return gruppi
+
+
 def booleano(o, altro, cosa, come='MANIFOLD'):
     """se l'originale non è chiuso MANIFOLD lascia tutto com'era, senza dirlo: allora la ricetta chiede «taglio»: «EXACT»"""
     prima = len(o.data.polygons)
@@ -66,6 +82,50 @@ def pulito(o, soglia):
     B.di(o.name, (~t).sum(), 'triangoli di briciole tolti')
 
 
+def spiana(m, scatole):
+    """via i cordoni che Meshy ha messo sui fianchi al posto dell'onda di prua dipinta nella foto: la murata torna la sua curva
+    liscia. Si abbassa solo ciò che sporge di pochi centimetri: gli oblò, che rientrano, restano"""
+    for q in scatole:
+        ys, zs = np.arange(q['y'][0], q['y'][1] + .4, .4), np.arange(q['z'][0], q['z'][1] + .12, .12)
+        for lato in (-1, 1):
+            k = np.flatnonzero((m.v[:, 0] * lato > 0) & (m.v[:, 1] > ys[0]) & (m.v[:, 1] < ys[-1]) & (m.v[:, 2] > zs[0]) & (m.v[:, 2] < zs[-1]))
+            v = m.v[k]
+            g = stats.binned_statistic_2d(v[:, 1], v[:, 2], abs(v[:, 0]), 'median', bins=[ys, zs])[0]
+            g = g[tuple(ndimage.distance_transform_edt(np.isnan(g), return_distances=False, return_indices=True))]
+            g = ndimage.gaussian_filter(ndimage.median_filter(g, (5, 21)), (2, 3))
+            dove = [(v[:, 1] - ys[0]) / .4 - .5, (v[:, 2] - zs[0]) / .12 - .5]
+            liscia = ndimage.map_coordinates(g, dove, order=1, mode='nearest')
+            sporge = abs(v[:, 0]) - liscia
+            su = (sporge > .008) & (sporge < q.get('fino', .3))
+            m.v[k[su], 0] = lato * liscia[su]
+            B.di('murata spianata', int(su.sum()), 'vertici')
+
+
+def sposta(scafo, q, come):
+    """un pezzo della nave messo altrove: si ritaglia con la scatola «da» (senza «a» si toglie e basta, con «tieni» l'originale resta),
+    e si posa in «a» col suo «perno», anche in un'altra misura («scala») o ripetuto («volte», ogni «passo»)"""
+    c = cubo(q['da'])
+    pezzo = scafo.copy()
+    pezzo.data = scafo.data.copy()
+    bpy.context.scene.collection.objects.link(pezzo)
+    if 'a' in q:
+        booleano(pezzo, c, 'INTERSECT', come)
+    if not q.get('tieni'):
+        booleano(scafo, c, 'DIFFERENCE', come)
+    bpy.data.objects.remove(c)
+    copie = []
+    if 'a' in q:
+        for i in range(q.get('volte', 1)):
+            o = pezzo.copy()
+            o.data = pezzo.data.copy()
+            bpy.context.scene.collection.objects.link(o)
+            dove = Vector(q['a']) + i * Vector(q.get('passo', (0, 0, 0)))
+            o.data.transform(Matrix.Translation(dove) @ Matrix.Diagonal((*q.get('scala', (1, 1, 1)), 1)) @ Matrix.Translation(-Vector(q['perno'])))
+            copie.append(o)
+    bpy.data.objects.remove(pezzo)
+    return copie
+
+
 def forma(r, a, lav):
     B.vuota()
     come = r.get('taglio', 'MANIFOLD')
@@ -73,24 +133,39 @@ def forma(r, a, lav):
     B.di('originale', len(grezzo.t), 'triangoli')
     m = raddrizza(grezzo, r)
     B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
-    img = B.immagine_colore(mat)
+    spiana(m, r.get('spiana', []))
+    colorato = mat and any(n.type == 'TEX_IMAGE' for n in mat.node_tree.nodes)
+    img = B.immagine_colore(mat) if colorato else None           # un originale senza texture dà solo la forma: bianco, le tinte le mette la livrea
     em = B.materiale_emette('originale', img=img)
     scafo = saldato(m.crea('Scafo_alto', em))
+    if r.get('chiudi'):                                          # pochi spigoli aperti nell'originale: senza, MANIFOLD non taglia
+        from prepara_aereo import chiudi_buchi
+        B.di('spigoli ancora aperti', chiudi_buchi(scafo, .02))
     if 'togli' in r:                                             # per esempio la bandiera con scritte inventate
-        for q in r['togli']:
-            c = cubo(q)
+        for gruppo in separate(r['togli']):
+            c = B.fondi([cubo(q) for q in gruppo], 'cubo')
             booleano(scafo, c, 'DIFFERENCE', come)
             bpy.data.objects.remove(c)
+    pronte = {}                                                  # torri copiate da un'altra, anche più piccole: si prendono prima di toccare lo scafo
+    for i, t in enumerate(r['torri']):
+        if 'copia' in t:
+            pronte[i] = sposta(scafo, {**t['copia'], 'a': [*t['perno'], t['z'][0]], 'tieni': True}, come)[0]
+    mossi = []
+    for q in r.get('sposta', []):
+        mossi += sposta(scafo, q, come)
     alti = []
     for i, t in enumerate(r['torri']):
-        o = scafo.copy()
-        o.data = scafo.data.copy()
+        if i in pronte:
+            o = pronte[i]
+        else:
+            o = scafo.copy()
+            o.data = scafo.data.copy()
+            bpy.context.scene.collection.objects.link(o)
+            c = cubo(t)
+            booleano(o, c, 'INTERSECT', come)
+            booleano(scafo, c, 'DIFFERENCE', come)
+            bpy.data.objects.remove(c)
         o.name = f'Torre_{i + 1}_alto'
-        bpy.context.scene.collection.objects.link(o)
-        c = cubo(t)
-        booleano(o, c, 'INTERSECT', come)
-        booleano(scafo, c, 'DIFFERENCE', come)
-        bpy.data.objects.remove(c)
         for q in t.get('taglia', []):                            # canne doppie inventate dall'originale
             c = cubo(q)
             booleano(o, c, 'DIFFERENCE', come)
@@ -99,6 +174,8 @@ def forma(r, a, lav):
         alti.append(o)
         q = B.leggi(o)
         B.di(o.name, len(q.t), 'triangoli', q.v.min(0).round(1), q.v.max(0).round(1))
+    if mossi:
+        scafo = B.fondi([scafo] + mossi, 'Scafo_alto')
     pulito(scafo, 1.0)
     f = .35 if a.prova else 1
     basso = []
@@ -124,7 +201,9 @@ def dipingi(r, a, lav):
     ao = np.load(f'{lav}/ombra.npy').astype(np.float32)
     pieno = np.load(f'{lav}/pieno.npy')
     bpy.ops.wm.open_mainfile(filepath=f'{lav}/forma.blend')
-    su = B.cuoci(bpy.data.objects['Nave'], 'NORMAL', a.lato, spazio='OBJECT')[..., 2] * 2 - 1
+    nave = bpy.data.objects['Nave']
+    nave.data.shade_flat()                                       # con le facce smussate la coperta accanto alle pareti risultava inclinata: chiazze
+    su = B.cuoci(nave, 'NORMAL', a.lato, spazio='OBJECT')[..., 2] * 2 - 1
     L = r['livrea']
     z = p[..., 2]
     lum = c @ np.array([.2126, .7152, .0722], np.float32)
@@ -143,6 +222,8 @@ def dipingi(r, a, lav):
         k = (c[..., 0] > c[..., 2] * 1.7) & (c[..., 0] > c[..., 1] * 1.15) & (z > q['sopra'])
     else:
         k = (su > .9) & (z > q['sopra']) & (z < q['sotto'])
+        for t in r['torri']:                                     # il tetto di una torre bassa non è coperta
+            k &= ~dentro_scatole(p.reshape(-1, 3), [{'x': t['x'], 'y': t['y'], 'z': [t['z'][0] + .3, t['z'][1]]}]).reshape(z.shape)
     col = tinta(col, k.astype(np.float32), q['colore'])
     for t in r['torri']:                                         # il piano scoperto dal taglio, sotto ogni torre
         k = dentro_scatole(p.reshape(-1, 3), [{'x': t['x'], 'y': t['y'], 'z': [t['z'][0] - .03, t['z'][0] + .03]}]).reshape(z.shape)
@@ -157,6 +238,7 @@ def dipingi(r, a, lav):
     col += (B.srgb('#A9B0B2') - col) * (sale * .3)[..., None]
     cola = B.rumore(p, [.3, .3, 4.0], 11) * B.rumore(p, [3, 4, 5], 12)
     rug = np.clip((cola - .55) * 6, 0, 1) * np.clip((z + .3) / .6, 0, 1) * np.clip(1.1 - ao, 0, .8)
+    rug *= 1 - .7 * np.clip(su, 0, 1)                            # la ruggine cola sulle pareti, non si allarga sui ponti
     col += (B.srgb('#5A3A26') - col) * (rug * .5)[..., None]
     col *= (dett * (.90 + grana * .20) * (.72 + .28 * ao))[..., None]
     B.salva(col, f'{lav}/tex/colore.webp')

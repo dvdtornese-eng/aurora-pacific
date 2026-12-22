@@ -19,6 +19,12 @@ var _molla: bool = false                    ## la mira era giusta: giù tutto il
 var una_alla_volta: bool = false            ## una bomba per picchiata, invece di tutto il carico
 var _carico: int = 0                        ## quante ne aveva all'inizio della picchiata
 
+var ponte: StringName = &""                 ## finito il resto, torna ad appontare su questa nave
+var senza_carrello: bool = false            ## se ne dimentica: per provare che allora non si apponta
+var riattaccate: int = 0
+var _in_finale: bool = false
+var _fermato: bool = false
+
 var _caso: Caso = Caso.new(4242)
 var _tremo: Vector2 = Vector2.ZERO
 
@@ -29,12 +35,26 @@ func decidi(b: Battaglia) -> ComandiVolo:
 	var io: Aereo = b.giocatore
 	if bravura <= 0.0 or not io.vivo:
 		return c
+	if io.modello is Rullaggio:
+		return _sul_ponte(io.modello as Rullaggio, c)
+	if _spegne(b, io, c):
+		return c
 	if nave != &"" and io.carico_rimasto > 0 and b.luogo(nave) != Vector3.INF:
 		return _attacca_nave(b, io, c)
 	if poi != &"":
 		c.emergenza = true
 		return _in_piano(b, io, c, b.luogo(poi), 80.0)
+	if ponte != &"":
+		return _apponta(b, io, c, Portaerei.di(b, ponte))
 	return _a_caccia(b, io, c, 220.0)
+
+
+## l'aereo brucia, e la spia mostra la fiamma con le frecce in giù: chi gioca picchia finché non si spegne, se c'è posto sotto
+static func _spegne(b: Battaglia, io: Aereo, c: ComandiVolo) -> bool:
+	if not io.modello is VoloArcade or (io.danni as Danni).fuoco <= 0.0 or io.pos.y - _suolo_davanti(b, io) < 170.0 - io.vel.y * 2.5:
+		return false
+	c.beccheggio = -1.0 if io.vel.y > -40.0 else 0.0
+	return true
 
 
 ## dietro al nemico, senza scendere sotto `libera` metri dal suolo
@@ -69,10 +89,15 @@ func _a_caccia(b: Battaglia, io: Aereo, c: ComandiVolo, libera: float) -> Comand
 ## porta il muso su un punto, senza scendere sotto `libera` metri dal suolo
 func _verso(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, libera: float) -> ComandiVolo:
 	var meta: Vector3 = dove
+	if io.modello is VoloFisico:
+		libera += ManoFisica.richiamata(io)
 	if io.pos.y - _suolo_davanti(b, io) < libera:
 		meta = io.pos + Vector3(io.vel.x, 60.0, io.vel.z)
 	if b.passo_n % 25 == 0:
 		_tremo = Vector2(_caso.tra(-1.0, 1.0), _caso.tra(-1.0, 1.0)) * (0.004 + 0.05 * (1.0 - bravura))
+	if io.modello is VoloFisico:
+		ManoFisica.verso(io, c, meta, _tremo, preda.vel if preda != null and meta.distance_to(preda.pos) < 300.0 else Vector3.INF)
+		return c
 	var s: Vector2 = _scarto(io, meta)
 	c.rollio = clampf(s.x * 3.2, -1.0, 1.0)
 	c.beccheggio = clampf(s.y * 3.2, -1.0, 1.0) if absf(s.x) < 2.2 else 0.4
@@ -117,19 +142,23 @@ func _scarto(io: Aereo, meta: Vector3) -> Vector2:
 
 func _attacca_nave(b: Battaglia, io: Aereo, c: ComandiVolo) -> ComandiVolo:
 	var n: Nave = b.per_nave[nave]
+	if io.ruolo == &"silurante":
+		return _silura(b, io, c, n)
+	return _in_picchiata(b, io, c, n.pos + Vector3(0.0, n.ponte(), 0.0), n.vel)
+
+
+## la corsa col siluro: si punta dove la nave sarà quando il siluro arriva; negli ultimi 2,5 km basso sull'acqua e piano
+func _silura(b: Battaglia, io: Aereo, c: ComandiVolo, n: Nave, sbaglio: Vector3 = Vector3.ZERO) -> ComandiVolo:
 	var piano: float = Compiti.piano(io.pos, n.pos)
 	var tocco: bool = b.passo_n % 20 < 3                 # il tasto si preme e si lascia
-	if io.ruolo == &"silurante":
-		# il punto dove la nave sarà quando il siluro arriva; negli ultimi 2,5 km basso sull'acqua e piano
-		var corre: float = Ordigno.SILURI[&"siluro_mk13"][0]
-		var la: Vector3 = n.pos + n.vel * (piano / corre) if piano < 1500.0 else n.pos
-		var quota: float = 28.0 if piano < 3000.0 else maxf(90.0, (piano - 3000.0) * 0.12)
-		_in_piano(b, io, c, la, quota)
-		c.emergenza = piano > 3500.0
-		c.freno = piano < 2500.0 and io.tas > 84.0
-		c.sgancio = tocco and piano < 900.0 and absf(_scarto(io, la).x) < 0.06 and io.pos.y < 45.0
-		return c
-	return _in_picchiata(b, io, c, n.pos + Vector3(0.0, n.ponte(), 0.0), n.vel)
+	var corre: float = Ordigno.SILURI[&"siluro_mk13"][0]
+	var la: Vector3 = (n.pos + n.vel * (piano / corre) if piano < 1500.0 else n.pos) + sbaglio
+	var quota: float = 28.0 if piano < 3000.0 else maxf(90.0, (piano - 3000.0) * 0.12)
+	_in_piano(b, io, c, la, quota)
+	c.emergenza = piano > 3500.0
+	c.freno = piano < 2500.0 and io.tas > 84.0
+	c.sgancio = tocco and piano < 900.0 and absf(_scarto(io, la).x) < 0.06 and io.pos.y < 45.0
+	return c
 
 
 ## in picchiata: si arriva quasi sopra, poi il muso sul punto dove la bomba deve cadere; molla quando cadrebbe entro `largo` metri
@@ -151,6 +180,50 @@ func _in_picchiata(b: Battaglia, io: Aereo, c: ComandiVolo, ponte: Vector3, va: 
 		c.sgancio = _molla and b.passo_n % 6 < 3
 	var arrivo: float = minf(io.pos.distance_to(ponte) / maxf(io.tas, 60.0), 5.0)
 	return _verso(b, io, c, ponte + va * arrivo + Vector3(0.0, 0.5 * Numeri.G * arrivo * arrivo, 0.0), 420.0)
+
+
+## con le ruote giù: di corsa per partire, o per ripartire quando nessun cavo l'ha preso; fermo se il cavo l'ha preso
+func _sul_ponte(r: Rullaggio, c: ComandiVolo) -> ComandiVolo:
+	_fermato = _fermato or r.cavo > 0 or (r.ponte.nave == null and _in_finale)    # su una pista non ci sono cavi: si frena
+	_in_finale = false
+	c.carrello = true
+	c.freno = _fermato
+	c.emergenza = not _fermato and not r.atterra
+	c.beccheggio = 0.5 if c.emergenza else 0.0
+	return c
+
+
+## il giro di pista: a sinistra della nave verso poppa, poi dietro di lei sul sentiero dei 3,5 gradi, col freno, fino al tocco.
+## È avvicina() di strumenti/prova-portaerei.mjs. Chi a 150 m dalla poppa è fuori posto dà motore e rifà il giro, come vuole l'ufficiale di segnalazione
+func _apponta(b: Battaglia, io: Aereo, c: ComandiVolo, p: Ponte) -> ComandiVolo:
+	var s: Vector3 = p.sentiero(io.pos - Vector3(0.0, Rullaggio.ruote(io.tipo), 0.0))
+	if not _in_finale:
+		_in_finale = s.z > 1300.0
+		var avanti: Vector3 = Vector3(Numeri.sen(p.rotta), 0.0, -Numeri.coseno(p.rotta))
+		var lato: Vector3 = Vector3(-avanti.z, 0.0, avanti.x)
+		c.emergenza = s.z < 200.0 and io.pos.y < 80.0
+		return _in_piano(b, io, c, p.punto(0.0, 0.0) - avanti * 2500.0 - lato * 700.0, 110.0)
+	if s.z < 160.0 and s.z > 120.0 and (absf(s.x) > 9.0 or s.y < -5.0 or s.y > 9.0):
+		_in_finale = false
+		riattaccate += 1
+		return c
+	c.freno = true
+	c.carrello = not senza_carrello
+	if b.passo_n % 25 == 0:
+		_tremo = Vector2(_caso.tra(-1.0, 1.0), _caso.tra(-1.0, 1.0)) * (0.004 + 0.05 * (1.0 - bravura))
+	# di lato: si punta un po' avanti sulla mezzeria
+	var storto: float = Navigazione._giro(Numeri.arcotan2(io.vel.x, -io.vel.z) - p.rotta)
+	var voluto: float = Numeri.arcotan2(-s.x, clampf(absf(s.x) * 2.0, 90.0, 600.0)) + _tremo.x
+	c.rollio = clampf(1.5 * Navigazione._giro(voluto - storto), -0.6, 0.6)
+	# in su e in giù: vicino si guarda dove sarà il ponte, che col mare sale e scende
+	var chiude: float = maxf(io.tas - p.velocita(0.0, 0.0).length(), 10.0)
+	var tocco: float = (s.z + p.poppa - p.contatto) / chiude
+	var alto: float = s.y
+	if tocco < 10.0:
+		alto -= p.punto(p.corsia, p.contatto).y - p.quota + p.velocita(p.corsia, p.contatto).y * clampf(tocco, 0.0, 2.5)
+	var scende: float = -Ponte.PENDENZA * chiude - (alto * 0.35 if tocco > 0.0 else 0.0)
+	c.beccheggio = clampf(clampf(scende / io.tas, -0.14, 0.06) + _tremo.y - io.vel.y / io.tas, -1.0, 1.0)
+	return c
 
 
 func _scegli(b: Battaglia) -> Aereo:

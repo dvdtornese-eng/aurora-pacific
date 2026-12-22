@@ -60,7 +60,7 @@
  ],
 
  "obiettivi": [
-  { "id": "difendi", "genere": "principale", "testo": "op1-m1.obiettivo.difendi",
+  { "id": "difendi", "genere": "principale", "testo": "op1-m1.obiettivo.difendi", "segna": ["giro", "solo"],
    "riesce": { "tipo": "dopo", "innesco": "rompono", "secondi": 0 },
    "fallisce": { "tipo": "bersagli", "elenco": ["fila_1", "fila_2", "fila_3", "fila_4", "fila_5", "fila_6"], "in_piedi": { "al_massimo": 1 } } },
   { "id": "salva_capo", "genere": "dinamico", "testo": "op1-m1.obiettivo.salva_capo",

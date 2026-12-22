@@ -7,11 +7,20 @@ extends Partita
 const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo che non si passa
 const FUORI_MAX: float = 60.0                 ## s fuori dall'area, con la radio che richiama ogni 20: poi ha abbandonato la battaglia
 const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "difficile": 1.5}   ## m/s di correzione alla bomba lasciata nel posto quasi giusto
-const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}   ## quanto fanno male i suoi colpi
+const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 0.95, "medio": 0.65, "difficile": 0.65}   ## quanto fanno male i suoi colpi, ora che la presa li porta a segno
+const AIUTO_SENZA_PRESA: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}  ## «Realistico» senza dito: si mira da soli, ne arrivano meno
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
 const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
+const ENTRA_SOPRA: float = 150.0               ## m: chi entra accanto a qualcuno sta almeno così sopra il terreno
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
+const DURO_BOMBARDIERE: float = 0.6           ## con la presa, chi non schiva cadeva in quattro secondi (op1-m4): i suoi colpi gli fanno meno
+const REGGONO: float = 0.33                   ## fase di prova: quanto male si fa a chi, perduto lui, fa perdere la missione
 const COLPI_BOTTO: float = 1.0
+const RISPARMIA_SU: float = 25.0              ## m: fase di prova, di quanto riparte più su chi avrebbe toccato
+const RISPARMIA_NAVE: float = 40.0            ## m: l'altezza di una nave, ciminiere e alberi compresi [stima]
+const RISPARMIA_VEL: float = 70.0             ## m/s
+const TOCCA_TERRA: float = 1.3                ## m: appena prima di Danni.passo, che a 1,2 lo dà per perduto
+const PRIMA_DEL_SALTO: int = 36               ## passi fra l'annuncio di un salto e il salto: il tempo di fare nero (Sipario.SECONDI)
 const ESPERIENZA: Dictionary[String, int] = {
 	"novellino": ProfiliIA.Esperienza.NOVELLINO, "normale": ProfiliIA.Esperienza.NORMALE,
 	"veterano": ProfiliIA.Esperienza.VETERANO, "asso": ProfiliIA.Esperienza.ASSO,
@@ -21,6 +30,7 @@ var gruppi: Dictionary[StringName, GruppoMissione] = {}
 var elenco: Array[GruppoMissione] = []        ## gli stessi, nell'ordine del file
 var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
+var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
 var ordigni: Array[Ordigno] = []
@@ -28,11 +38,17 @@ var storia: MotoreMissione = MotoreMissione.new()
 var conto: Resoconto = Resoconto.new()
 var caso: Caso = Caso.new()
 var sit: Situazione = Situazione.new()
+var coordinatore: Coordinatore = Coordinatore.new()   ## gli attacchi in squadra (Insieme)
 var armi: Armi = null
 var sagome: Sagome = null
 var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
+var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
+var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
+var posti: Array[Vector3] = []                ## i punti scritti nella missione
+var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
 var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
 
 var _dati: Dictionary = {}
@@ -52,6 +68,8 @@ var _sgancio_prima: bool = false
 var _ordini_dati: int = 0             ## quante risposte alla radio: servono ad alternare le due frasi
 var _lancio: Dictionary[int, int] = {}        ## id → passo in cui si aprirà il paracadute
 var _fumo_detto: Dictionary[int, int] = {}
+var _salto: Dictionary = {}                   ## l'azione «salto» che sta per succedere, vuoto = nessuna
+var _salto_al: int = 0                        ## in che passo
 
 
 func _notification(cosa: int) -> void:
@@ -68,9 +86,16 @@ func resoconto() -> Dictionary:
 	return conto.dati(self)
 
 
+## colpito a morte da poco: il paracadute si aprirà fra un attimo
+func sta_per_lanciarsi(id: int) -> bool:
+	return _lancio.has(id)
+
+
 func istantanea() -> Partita:
 	eventi.clear()
-	return Copia.di(self) as Partita
+	var c: Battaglia = Copia.di(self) as Battaglia
+	c.sit.aerei = c.aerei              # la copia duplica gli elenchi: i piloti devono guardare quello della loro partita
+	return c
 
 
 # ---- preparare ----
@@ -91,31 +116,55 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		"realistica": volo_fisico = AiutiVolo.realistica()
 		"personalizzata": volo_fisico = AiutiVolo.personalizzata(volo.get("aiuti", {}))
 	_punti = _dati.get("punti", {})
+	posti.clear()
+	for nome: String in _punti:
+		posti.append(Campagna.punto(_punti[nome]))
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
-	var v: Array = (_dati["ambiente"] as Dictionary).get("vento", [0, 0, 0])
-	mondo.vento = Campagna.punto(v)
-	mondo.sole = _sole(_dati["ambiente"])
-	mondo.livello = (_dati["ambiente"] as Dictionary).get("livello", 0.0)
-	if v[0] != 0 or v[2] != 0:
-		mondo.vento_nuvole = Vector2(v[0], v[2])
-	mare_mosso = 1.0 + 1.2 * mondo.livello
+	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
+	_preziosi = storia.preziosi() if _dati.get("senza_danni", false) else ([] as Array[StringName])
 	sit.mondo = mondo
 	sit.aerei = aerei
 	_max_assalitori = int((_dati.get("regole", {}) as Dictionary).get("attaccanti_sul_giocatore_max", 2))
 	var area: Dictionary = _dati["area"]
-	_centro = Vector3(area["centro"][0], area["tetto_m"], area["centro"][1])
-	_raggio = area["raggio_m"]
+	_metti_area(area)
 	_richiamo = StringName(area.get("richiamo", ""))
 	_metti_giocatore(_dati["giocatore"])
 	for g: Dictionary in _dati["gruppi"]:
 		_metti_gruppo(g)
 	for x: Dictionary in _dati.get("navi", []):
 		_metti_nave(x)
+	Portaerei.prepara(self)
+	for g: GruppoMissione in [gruppi[&"giocatore"]] + elenco:
+		_sul_ponte(g)
 	for x: Dictionary in _dati.get("bersagli", []):
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
+
+
+func _metti_ambiente(a: Dictionary) -> void:
+	ambiente = a
+	var v: Array = a.get("vento", [0, 0, 0])
+	mondo.vento = Campagna.punto(v)
+	mondo.sole = _sole(a)
+	mondo.livello = a.get("livello", 0.0)
+	if v[0] != 0 or v[2] != 0:
+		mondo.vento_nuvole = Vector2(v[0], v[2])
+	mare_mosso = 1.0 + 1.2 * mondo.livello
+
+
+func _metti_area(a: Dictionary) -> void:
+	_centro = Vector3(a["centro"][0], a["tetto_m"], a["centro"][1])
+	_raggio = a["raggio_m"]
+
+
+## i muri invisibili del volo arcade stanno attorno all'area
+func _metti_muri(m: VoloArcade) -> void:
+	m.centro_x = _centro.x
+	m.centro_z = _centro.z
+	m.raggio_area = _raggio + RAGGIO_GUARDIA
+	m.tetto = _centro.y
 
 
 ## verso il sole di quel giorno e di quell'ora. Arrotondato: l'astronomia usa la matematica del sistema, che può cambiare
@@ -128,11 +177,12 @@ static func _sole(a: Dictionary) -> Vector3:
 	return SoleVero.direzione(p.x, p.y).snappedf(0.01).normalized() if p.x > 0.0 else Vector3.ZERO
 
 
-func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso: Vector3, velocita: float, di: StringName) -> Aereo:
+func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso: Vector3, velocita: float, di: StringName, versione: StringName) -> Aereo:
 	var a: Aereo = Aereo.new()
 	a.id = _prossimo_id
 	_prossimo_id += 1
 	a.tipo = tipo_aereo
+	a.versione = versione              # prima di Danni.prepara, che sceglie le armi
 	a.squadra = squadra_aereo
 	a.metti(p, verso, velocita)
 	a.secondi_carrello = SchedeVolo.scheda(tipo_aereo).carrello_s
@@ -147,9 +197,12 @@ static func _parte(nome: String) -> int:
 
 
 func _metti_giocatore(d: Dictionary) -> void:
-	verso_iniziale = Campagna.verso(d["rotta"])
-	inizio_giocatore = Campagna.punto(d["pos"])
-	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d["velocita"], &"giocatore")
+	verso_iniziale = Campagna.verso(Campagna.rotta(_dati, &"giocatore"))
+	inizio_giocatore = Campagna.partenza(_dati, &"giocatore")
+	# le sole armi che hanno fatto in tempo a caricare sono una versione dell'aereo come le altre
+	var cariche: String = d.get("armi_cariche", "tutte")
+	var versione: String = d.get("versione", "" if cariche == "tutte" else cariche)
+	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(versione))
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
 	giocatore.ruolo = StringName(d["ruolo"])
@@ -157,19 +210,17 @@ func _metti_giocatore(d: Dictionary) -> void:
 	var dn: Danni = giocatore.danni as Danni
 	dn.sconto = DANNO_GIOCATORE[difficolta]
 	dn.pilota_tenace = true
+	dn.intoccabile = _dati.get("senza_danni", false)
+	dn.armamento.presa = presa
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
-	colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
 	if volo_fisico != null:
-		giocatore.modello = VoloFisico.new(null, volo_fisico)
+		giocatore.modello = VoloFisico.new(SchedeVolo.scheda(giocatore.tipo), volo_fisico)
 	elif volo_fisico == null:
 		var m: VoloArcade = VoloArcade.new()
 		m.muri = false
-		m.centro_x = _centro.x
-		m.centro_z = _centro.z
-		m.raggio_area = _raggio + RAGGIO_GUARDIA
-		m.tetto = _centro.y
+		_metti_muri(m)
 		giocatore.modello = m
-	_carica(giocatore, StringName(d.get("carico", "")))
+	carica(giocatore, StringName(d.get("carico", "")))
 	aerei.append(giocatore)
 	var g: GruppoMissione = GruppoMissione.new()
 	g.nome = &"giocatore"
@@ -187,24 +238,31 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.obbedisce = d.get("obbedisce", true)
 	g.inizio = Campagna.partenza(_dati, g.nome)
 	var rotta: Vector3 = Campagna.verso(Campagna.rotta(_dati, g.nome))
-	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary)["velocita"])
+	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary).get("velocita", VoloLontano.vel_crociera(StringName(d["tipo"]))))
 	var esperto: int = ESPERIENZA[d["esperienza"]]
 	if g.squadra != giocatore.squadra and difficolta == "facile":
 		esperto = maxi(esperto - 1, 0)
 	elif g.squadra != giocatore.squadra and difficolta == "difficile":
 		esperto = mini(esperto + 1, ProfiliIA.Esperienza.ASSO)
 	g.sq = Squadriglia.new((seme * 31 + elenco.size() * 977 + 7) & Numeri.M32, float(esperto) / 3.0)
+	g.sq.mondo = mondo                 # le formazioni stanno sopra i monti, non solo sopra il mare
 	for i: int in int(d["quanti"]):
-		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome)
+		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome, StringName(d.get("versione", "")))
 		a.ruolo = g.ruolo
 		a.livrea = StringName(d.get("livrea", ""))
+		a.visto_come = StringName(d.get("visto_come", ""))
 		a.modello = VoloLontano.new()
 		var p: PilotaIA = PilotaIA.new(a, esperto, seme)
 		p.casa = g.inizio
+		p.inseguibile = volo_fisico == null and difficolta != "difficile" and g.squadra != giocatore.squadra
 		a.pilota = p
-		_carica(a, StringName(d.get("carico", "")))
+		carica(a, StringName(d.get("carico", "")))
 		if g.squadra == giocatore.squadra:
 			colpi.fattori[a.id] = COMPAGNI
+			if g.nome in _preziosi:
+				(a.danni as Danni).sconto = REGGONO
+		elif g.ruolo != &"caccia":
+			colpi.duri[a.id] = DURO_BOMBARDIERE
 		g.membri.append(a)
 		g.sq.aggiungi(a)
 	g.sq.vel_min = VoloLontano.scheda(StringName(d["tipo"]))[5]
@@ -222,12 +280,70 @@ func _metti_gruppo(d: Dictionary) -> void:
 		aerei.append_array(g.membri)
 
 
-func _carica(a: Aereo, carico: StringName) -> void:
+## chi nella missione ha «sul_ponte» comincia lì, in fila, e non in volo
+func _sul_ponte(g: GruppoMissione) -> void:
+	var d: Dictionary = Campagna.gruppo(_dati, g.nome)
+	if not d.has("sul_ponte") or not g.in_volo:
+		return
+	Portaerei.imbarca(self, g, d["sul_ponte"])
+	if g.nome == &"giocatore":
+		inizio_giocatore = giocatore.pos
+
+
+## l'azione «salto»: lo si dice subito, così la scena si fa nera, e succede poco dopo
+func salta(d: Dictionary) -> void:
+	if not _salto.is_empty() or not giocatore.vivo:
+		return
+	_salto = d
+	_salto_al = passo_n + PRIMA_DEL_SALTO
+	_di_un_salto(0.0)
+
+
+func _di_un_salto(forza: float) -> void:
+	var e: Evento = evento(Evento.Tipo.SALTO, giocatore.pos, giocatore.id)
+	e.nome = StringName(_salto["scritta"])
+	e.forza = forza
+
+
+## il taglio: il giocatore è in volo in un altro posto, a un'altra ora, con un altro tempo. Si porta dietro danni e carico; tutti gli altri
+## restano dove sono. Non carica niente: la mappa è la stessa
+func _taglia() -> void:
+	var d: Dictionary = _salto
+	if giocatore.vivo:
+		if d.has("area"):
+			_metti_area(d["area"])
+		if d.has("ambiente"):
+			mondo = mondo.gemello()
+			sit.mondo = mondo
+			var nuovo: Dictionary = (_dati["ambiente"] as Dictionary).merged(d["ambiente"], true)
+			for x: String in ["rovesci", "fumi"]:     # erano dell'altro posto: di qua ci sono solo se il salto lo dice
+				if not (d["ambiente"] as Dictionary).has(x):
+					nuovo.erase(x)
+			_metti_ambiente(nuovo)
+		if giocatore.modello is Rullaggio:            # era ancora sul ponte: si ritrova in volo con il suo modello
+			(giocatore.modello as Rullaggio).riprende_il_volo(giocatore)
+		giocatore.a_terra = false
+		giocatore.carrello = 0.0
+		giocatore.metti(Campagna.punto(d["pos"]), Campagna.verso(d["rotta"]), d["velocita"])
+		giocatore.assetto_volo = Quaternion(0.0, 0.0, 0.0, 0.0)
+		if giocatore.modello is VoloArcade:
+			(giocatore.modello as VoloArcade).inizia(giocatore)
+			_metti_muri(giocatore.modello as VoloArcade)
+		elif giocatore.modello is VoloFisico:
+			(giocatore.modello as VoloFisico).riparte()
+		_dentro = secondi()
+		_di_un_salto(1.0)
+	_salto = {}
+
+
+## alla partenza e, con l'azione «carica», ogni volta che a terra o sul ponte gliene appendono un altro
+func carica(a: Aereo, carico: StringName) -> void:
 	if carico == &"":
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
 	a.carico_rimasto = _carichi[a.id].size()
 	a.appeso = StringName(_carichi[a.id][0])
+	a.ritardate = Ordigno.RITARDATI.has(carico)
 
 
 func _a_terra(m: Mezzo, d: Dictionary) -> void:
@@ -272,6 +388,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi = d["nodi"]
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
+	n.esplode = d.get("esplode", false)
 	n.compito = d["compito"]
 	Navigazione.posa(n, 0.0, mare_mosso)
 	_gruppo_di[n.id] = n.nome
@@ -301,6 +418,65 @@ func _metti_batteria(d: Dictionary) -> void:
 	_gruppo_di[x.id] = x.a_bordo.nome
 
 
+# ---- stare dietro a qualcuno ----
+
+const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
+const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
+const CODA_AMICO: float = 140.0
+const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
+const CODA_TURBO: float = 12.0         ## m/s: vicino a chi si insegue TURBO non dà di più, se no lo si passa in due secondi
+const CODA_SCATTO: float = 0.2         ## …e per ogni metro di distanza in più
+var _davanti: int = -1                 ## chi si sta seguendo: lo si lascia andare un po' più tardi di come lo si è preso
+
+func _segue_me(a: Aereo) -> bool:
+	return gruppi[_gruppo_di[a.id]].compito.get("capo", "") == "giocatore"
+
+
+## la velocità (m/s) per restare dietro a chi si ha davanti al muso e va dalla stessa parte: prima i nemici, poi i compagni in
+## formazione. 0 = nessuno
+func _passo_di_chi_e_davanti() -> float:
+	var io: Aereo = giocatore
+	var volo: VoloArcade = io.modello as VoloArcade
+	volo.serrato = 0.0
+	volo.tetto_turbo = INF
+	if io.comandi.automatico and secondo.passo > 0.0 and io.vivo and not io.a_terra:
+		volo.serrato = 1.0                    # sta portando l'aereo alla pista: la velocità la dice lui
+		return secondo.passo
+	# all'atterraggio e sul ponte la velocità la decide chi gioca
+	if not io.vivo or io.a_terra or io.comandi.carrello:
+		return 0.0
+	var muso: Vector3 = io.avanti()
+	var meglio: Aereo = null
+	var voto: float = 0.0
+	for a: Aereo in aerei:
+		if a == io or not a.vivo or a.a_terra:
+			continue
+		var r: Vector3 = a.pos - io.pos
+		var d: float = r.length()
+		var nemico: bool = a.pare_nemico(io)
+		if not nemico and _segue_me(a):          # chi si regola su di noi non può farci da riferimento
+			continue
+		if d > CODA_LONTANO * (1.0 if nemico else 0.6) or d < 1.0:
+			continue
+		var c: float = r.dot(muso) / d
+		var stretto: float = (0.88 if nemico else 0.94) - (0.06 if a.id == _davanti else 0.0)
+		if c < stretto or a.vel.dot(muso) < 0.35 * a.tas:
+			continue
+		var v: float = (2.0 if nemico else 1.0) + c - d / CODA_LONTANO * 0.5 + (0.2 if a.id == _davanti else 0.0)
+		if v > voto:
+			voto = v
+			meglio = a
+	_davanti = meglio.id if meglio != null else -1
+	if meglio == null:
+		return 0.0
+	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
+	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
+	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
+	if meglio.pare_nemico(io):
+		volo.tetto_turbo = meglio.vel.dot(muso) + CODA_TURBO + maxf(0.0, troppo) * CODA_SCATTO
+	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
+
+
 # ---- un passo ----
 
 func passo(c: ComandiVolo) -> void:
@@ -308,6 +484,8 @@ func passo(c: ComandiVolo) -> void:
 		for x: Installazione in installazioni.values():
 			if not x.vivo:
 				_brucia(x)
+	if not _salto.is_empty() and passo_n >= _salto_al:
+		_taglia()
 	_comandi(c)
 	if passo_n % Compiti.GUARDA == 0:
 		_turni()
@@ -316,12 +494,19 @@ func passo(c: ComandiVolo) -> void:
 		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
 		Navigazione.passo(self, n, DT)
+	for p: Ponte in ponti:
+		p.aggiorna()
+	if giocatore.modello is VoloArcade:
+		(giocatore.modello as VoloArcade).accanto = _passo_di_chi_e_davanti()
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
 			a.muovi_carrello(DT)
+	strada.passo(self, giocatore)
+	Portaerei.passo(self)
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
+	_mirino(c)
 	for a: Aereo in aerei:
 		if a.vivo:
 			armi.spara(a, colpi, _ev, DT, caso)
@@ -355,7 +540,12 @@ func _comandi(c: ComandiVolo) -> void:
 	m.carrello = c.carrello
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
-	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0:
+	m.automatico = c.automatico
+	if c.automatico:
+		secondo.guida(self, giocatore, c, m)
+	if c.automatico or (giocatore.danni as Danni).intoccabile:
+		secondo.tieni_su(self, giocatore, m)
+	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0 and not giocatore.a_terra:
 		_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
 	if c.ordine > 0:
@@ -373,6 +563,25 @@ func _comandi(c: ComandiVolo) -> void:
 		var e: Evento = evento(Evento.Tipo.RADIO, giocatore.pos)
 		e.nome = _richiamo
 		e.forza = 2.0
+
+
+## chi c'è nel cerchio del mirino, adesso che tutti si sono mossi; e lo sparo di chi gioca a dito
+func _mirino(c: ComandiVolo) -> void:
+	var a_dito: bool = c.fuoco_automatico
+	var cono: float = Presa.CONO[difficolta] * (Presa.A_DITO if a_dito else 1.0) if a_dito or volo_fisico == null else 0.0
+	presa.guarda(giocatore, aerei, cono, (giocatore.danni as Danni).armamento.principale())
+	colpi.fattori[giocatore.id] = (AIUTO_GIOCATORE if cono > 0.0 else AIUTO_SENZA_PRESA)[difficolta]
+	colpi.chi_gioca = giocatore.id if cono > 0.0 else -1
+	if not a_dito or not giocatore.vivo:
+		return
+	var a_terra: Array[Mezzo] = []
+	a_terra.append_array(navi)
+	for x: Installazione in installazioni.values():
+		if x.raffiche_per_cadere > 0:
+			a_terra.append(x)
+	if presa.spara(self, a_terra):
+		giocatore.comandi.fuoco = true
+		giocatore.comandi.fuoco_cannone = true
 
 
 ## l'ordine ai gregari e la risposta alla radio: risponde il più vicino, con due frasi a turno. Se non sente nessuno se ne accorge il pilota
@@ -396,6 +605,8 @@ func _aiuta_la_bomba() -> Vector3:
 	var v: Vector3 = giocatore.vel
 	if Ordigno.SILURI.has(StringName(_carichi[giocatore.id][0])):
 		return v
+	if giocatore.ritardate and Ordigno.archi(giocatore.pos, v).size() > 2:
+		return _aiuta_il_rimbalzo(v)
 	var meglio: float = 80.0
 	var dove: Vector3 = Vector3(INF, 0.0, 0.0)
 	var possibili: Array[Mezzo] = []
@@ -411,6 +622,24 @@ func _aiuta_la_bomba() -> Vector3:
 			meglio = manca
 			dove = li
 	return Ordigno.mira(giocatore.pos, v, dove, AIUTO_BOMBA[difficolta]) if is_finite(dove.x) else v
+
+
+## una bomba che rimbalza si corregge solo di lato, verso la nave più vicina alla sua strada
+func _aiuta_il_rimbalzo(v: Vector3) -> Vector3:
+	var h: Vector3 = Vector3(v.x, 0.0, v.z)
+	var meglio: float = 60.0
+	var r: Vector3 = v
+	for n: Nave in navi:
+		if n.squadra == giocatore.squadra or not n.vivo:
+			continue
+		var li: Vector3 = n.pos + n.vel * (Compiti.piano(giocatore.pos, n.pos) / maxf(h.length(), 1.0))
+		var d: Vector3 = Vector3(li.x - giocatore.pos.x, 0.0, li.z - giocatore.pos.z)
+		var avanti: float = d.dot(h.normalized())
+		var lato: float = (d - h.normalized() * avanti).length()
+		if avanti > 0.0 and avanti < 800.0 and lato < meglio:
+			meglio = lato
+			r = Ordigno.mira_di_lato(giocatore.pos, v, li, AIUTO_BOMBA[difficolta])
+	return r
 
 
 ## chi può attaccare il giocatore in questo momento: solo i più vicini, tanti quanti dice la missione. Gli altri cercano altro
@@ -436,6 +665,8 @@ func _danni() -> void:
 		var d: Danni = a.danni as Danni
 		var g: GruppoMissione = gruppi[_gruppo_di[a.id]]
 		d.minimo = g.salute_minima if t < g.protetto_fino else 0.0
+		if d.intoccabile and a.vivo and not a.a_terra and a.pos.y - TOCCA_TERRA <= mondo.quota_suolo(a.pos.x, a.pos.z):
+			risparmia(a)
 		d.passo(a, DT, _ev, caso, mondo)
 		a.salute = d.salute()
 		if a.pilota != null and not d.armamento.gruppi.is_empty():
@@ -499,6 +730,7 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	o.gruppo = gruppo
 	o.mirato = bersaglio_scelto
 	# nel 1942 i siluri americani scoppiavano di rado: la missione dice quando nemmeno uno buono lo fa
+	o.ritardata = a.ritardate
 	o.guasto = o.siluro() and o.squadra == Mezzo.USA and (_dati.get("regole", {}) as Dictionary).get("siluri_difettosi", false)
 	o.pos = a.pos - a.sopra() * 1.6
 	o.assetto = a.assetto
@@ -525,6 +757,8 @@ func _bombe() -> void:
 
 ## un passo di caduta. Falso quando la bomba è finita
 func _in_aria(o: Ordigno) -> bool:
+	if o.contro != null:
+		return _contro_la_nave(o)
 	var prima: Vector3 = o.pos
 	o.cade(DT)
 	for n: Nave in navi:
@@ -537,6 +771,11 @@ func _in_aria(o: Ordigno) -> bool:
 		o.pos = prima.lerp(o.pos, t)
 		if o.siluro():
 			_scoppio(o, &"nave", 0.0).chi = n.id        # un siluro caduto sul ponte non scoppia
+		elif o.ritardata:
+			o.contro = n
+			o.attesa = Ordigno.RITARDO
+			_rimbalzo(o, &"nave" if o.tocchi > 0 else &"diretta", n.id)
+			return true
 		else:
 			_scoppio(o, &"nave", o.scala()).chi = n.id
 			_nave_presa(n, 1, o.pos, o.padrone)
@@ -551,6 +790,9 @@ func _in_aria(o: Ordigno) -> bool:
 			return true
 		_scoppio(o, &"mare" if suolo <= 0.3 else &"terra", 0.0)
 		return false
+	if suolo <= 0.3 and o.rimbalza():
+		_rimbalzo(o, &"mare", -1)
+		return true
 	var e: Evento = _scoppio(o, &"mare" if suolo <= 0.3 else &"terra", o.scala())
 	for x: Installazione in installazioni.values():
 		if Compiti.piano(x.pos, o.pos) <= x.raggio:
@@ -558,6 +800,28 @@ func _in_aria(o: Ordigno) -> bool:
 			if x.colpita():
 				_cade(x, o.padrone)
 	return false
+
+
+## una bomba ritardata sta contro la nave, o sul suo ponte, finché non scoppia. Arrivata rimbalzando è alla linea d'acqua, e lì una bomba
+## vale per due [scelta di gioco]
+func _contro_la_nave(o: Ordigno) -> bool:
+	o.vel = o.contro.vel
+	o.pos += o.vel * DT
+	if o.tocchi > 0:
+		o.pos.y = maxf(o.pos.y - 4.0 * DT, -2.5)
+	o.attesa -= DT
+	if o.attesa > 0.0:
+		return true
+	_scoppio(o, &"nave", o.scala()).chi = o.contro.id
+	_nave_presa(o.contro, 2 if o.tocchi > 0 else 1, o.pos, o.padrone)
+	return false
+
+
+func _rimbalzo(o: Ordigno, dove: StringName, chi: int) -> void:
+	var e: Evento = evento(Evento.Tipo.RIMBALZO, o.pos, chi, o.padrone)
+	e.nome = dove
+	e.vel = o.vel
+	e.verso = Vector3.UP
 
 
 ## un passo di corsa in acqua. Un siluro che non prende niente affonda in silenzio: SCOPPIO_BOMBA con forza 0
@@ -600,15 +864,43 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int) -> void:
 
 
 ## chi finisce contro una nave esplode lì
+## fase di prova («senza_danni»): dove chi gioca sarebbe perduto (mare, terra, una nave, un ponte preso male) si sente la botta e l'aereo
+## riparte in piano, poco più su. Falso per tutti gli altri
+func risparmia(a: Aereo) -> bool:
+	if not (a.danni as Danni).intoccabile:
+		return false
+	var via: Vector3 = Compiti._verso(a.vel, a.avanti())
+	var sotto: float = 0.0
+	for s: float in [0.0, 1.0, 2.0]:
+		var p: Vector3 = a.pos + via * (RISPARMIA_VEL * s)
+		sotto = maxf(sotto, mondo.quota_suolo(p.x, p.z))
+	for n: Nave in navi:
+		if Compiti.piano(n.pos, a.pos) < n.lunga():
+			sotto = maxf(sotto, RISPARMIA_NAVE)
+	var volo: ModelloVolo = (a.modello as Rullaggio).volo if a.modello is Rullaggio else a.modello as ModelloVolo
+	a.metti(Vector3(a.pos.x, sotto + RISPARMIA_SU, a.pos.z), (via + Vector3(0.0, 0.12, 0.0)).normalized(), maxf(a.tas, RISPARMIA_VEL))
+	a.a_terra = false
+	a.modello = volo
+	if volo is VoloArcade:
+		(volo as VoloArcade).inizia(a)
+	elif volo is VoloFisico:
+		(volo as VoloFisico).riparte()
+	var e: Evento = evento(Evento.Tipo.COLLISIONE, a.pos, a.id)
+	e.vel = a.vel
+	e.forza = 0.5
+	return true
+
+
 func _contro_le_navi() -> void:
 	if navi.is_empty():
 		return
 	for a: Aereo in aerei:
-		if a.pos.y > 60.0 or not (a.danni as Danni).presente():
+		if a.pos.y > 60.0 or a.modello is Rullaggio or not (a.danni as Danni).presente():
 			continue
 		for n: Nave in navi:
 			if n.taglia(a.pos - a.vel * DT, a.pos) >= 0.0:
-				(a.danni as Danni).esplodi(a, _ev)
+				if not risparmia(a):
+					(a.danni as Danni).esplodi(a, _ev)
 				break
 
 
@@ -686,6 +978,9 @@ func _traduci() -> void:
 				e = evento(Evento.Tipo.FUMO, _ev.posizione[k], chi)
 				e.nome = [&"bianco", &"vapore", &"olio", &"nero"][_ev.parte[k]]
 				e.forza = _ev.intensita[k] if _ev.intensita[k] > 0.05 else 0.0
+			Eventi.Tipo.PERDITA:
+				e = evento(Evento.Tipo.PERDITA, _ev.posizione[k], chi)
+				e.forza = _ev.intensita[k]
 			Eventi.Tipo.INCENDIO:
 				e = evento(Evento.Tipo.INCENDIO, _ev.posizione[k], chi, da)
 				e.nome = &"serbatoio" if _ev.parte[k] == Sagome.Parte.SERBATOIO else &"motore"
@@ -754,8 +1049,23 @@ func aereo_di(id: int) -> Aereo:
 	return _per_id.get(id)
 
 
+## col volo arcade basta lasciare i comandi; col modello a forze un aereo lasciato a sé stesso scende, e un filmato dura 15 secondi
+func tieni_dritto(c: ComandiVolo) -> void:
+	c.azzera()
+	if giocatore.vivo and giocatore.modello is VoloFisico:
+		ManoFisica.dritto(giocatore, c, mondo)
+
+
 func gregari_in_ascolto() -> int:
 	return Ordini.gregari(self).size()
+
+
+func basso_apposta() -> bool:
+	return giocatore.comandi.automatico and secondo.basso_apposta()
+
+
+func velocita_di_sgancio() -> Vector3:
+	return _aiuta_la_bomba() if giocatore.carico_rimasto > 0 else giocatore.vel
 
 
 ## il gruppo (o il bersaglio) a cui appartiene un id; «» se nessuno
@@ -807,6 +1117,11 @@ func anticipo(nome: StringName, secondi_dopo: float) -> Vector3:
 
 
 ## dov'è un gruppo, un punto o un bersaglio. (INF, 0, 0) se non c'è più
+## vero se è un punto scritto nella missione, non un aereo, una nave o un'installazione
+func punto_di_missione(nome: StringName) -> bool:
+	return _punti.has(String(nome)) and not (gruppi.has(nome) or per_nave.has(nome) or installazioni.has(nome))
+
+
 func luogo(nome: StringName) -> Vector3:
 	if gruppi.has(nome):
 		var a: Aereo = primo_di(nome)
@@ -881,17 +1196,42 @@ func in_piedi(nome: StringName) -> bool:
 
 func ordina(gruppo: StringName, compito: Dictionary) -> void:
 	if per_nave.has(gruppo):
-		per_nave[gruppo].compito = compito
+		var n: Nave = per_nave[gruppo]
+		n.compito = compito
+		if compito.has("rotta"):                         # la missione le dà una rotta nuova: ci va con il timone, non di colpo
+			n.rotta_ordinata = Navigazione._giro(float(compito["rotta"]) * Numeri.GRADI)
 		return
 	(gruppi[gruppo] as GruppoMissione).assegna(compito, passo_n)
 
 
-func entra(gruppo: StringName) -> void:
+## `accanto` = { a, scarto }: comincia dove è adesso quell'aereo (dal formato 11), e non dove dice la missione
+func entra(gruppo: StringName, accanto: Dictionary = {}) -> void:
 	var g: GruppoMissione = gruppi[gruppo]
 	if not g.in_volo:
+		if not accanto.is_empty():
+			_porta_accanto(g, accanto)
 		g.in_volo = true
 		g.da = passo_n
+		_sul_ponte(g)
 		aerei.append_array(g.membri)
+
+
+## tutto il gruppo in formazione, tanti metri avanti, a destra e in su rispetto alla rotta di adesso di quell'aereo, e sulla stessa rotta. Se quello
+## non c'è più il gruppo resta alla sua partenza di riserva; i monti non se lo mangiano
+func _porta_accanto(g: GruppoMissione, accanto: Dictionary) -> void:
+	var chi: Aereo = primo_di(StringName(accanto["a"]))
+	if chi == null:
+		return
+	var f: Vector3 = Vector3(chi.vel.x, 0.0, chi.vel.z)
+	f = f.normalized() if f.length_squared() > 1.0 else verso_iniziale
+	var s: Vector3 = Campagna.punto(accanto["scarto"])
+	var p: Vector3 = chi.pos + f * s.x + f.cross(Vector3.UP) * s.y + Vector3.UP * s.z
+	p.y = maxf(p.y, mondo.quota_suolo(p.x, p.z) + ENTRA_SOPRA)
+	g.sq.capo.metti(p, f, g.velocita)
+	g.sq.schiera()
+	g.inizio = p
+	for a: Aereo in g.membri:
+		(a.pilota as PilotaIA).casa = p
 
 
 func esce(a: Aereo, g: GruppoMissione) -> void:
@@ -926,6 +1266,20 @@ func abbatti(gruppo: StringName, quanti: int, paracadute: bool) -> void:
 		(a.danni as Danni).abbatti(a, chi, _ev)
 		if paracadute:
 			_lancio[a.id] = passo_n + int(2.0 / DT)
+
+
+## la missione dice che hanno un serbatoio bucato
+func perde(gruppo: StringName, al_secondo: float) -> void:
+	for a: Aereo in gruppi[gruppo].membri:
+		if a.vivo:
+			(a.danni as Danni).buca(al_secondo)
+
+
+## la missione ferma un motore ai bimotori del gruppo: da lì in poi spingono la metà
+func pianta(gruppo: StringName) -> void:
+	for a: Aereo in gruppi[gruppo].membri:
+		if a.vivo:
+			(a.danni as Danni).pianta()
 
 
 ## una bomba a segno messa dalla storia

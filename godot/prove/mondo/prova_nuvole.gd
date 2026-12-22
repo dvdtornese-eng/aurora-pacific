@@ -821,8 +821,8 @@ func prova_memoria_sul_telefono() -> void:
 ## (La misura vera, punto per punto, è prove/mondo/nuvole/davanti.tscn con la scheda grafica.)
 func prova_la_composizione_guarda_la_profondita() -> void:
 	var componi: String = FileAccess.get_file_as_string("res://nuvole/volume/componi.gdshader")
-	verifica(componi.contains("texelFetch(nuvole, p, 0) * mix(1.0, davanti, oltre)"), "ogni vicino è tagliato alla profondità del punto")
-	verifica(FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp").contains("vec4(scena, lontano, prima, 0.0)"),
+	verifica(componi.contains("qui[k] * mix(1.0, davanti, oltre)"), "ogni vicino è tagliato alla profondità del punto")
+	verifica(FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp").contains("vec4(scena, lontano, prima, g_assaggi)"),
 		"la marcia dice dove comincia la nuvola")
 	verifica(FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").contains("DUE_FOGLI"), "sui telefoni i cartelli vicini hanno due fogli")
 
@@ -924,3 +924,88 @@ func prova_al_crepuscolo_le_nuvole_non_sono_mai_nere() -> void:
 
 func _tinta(v: Vector3) -> Vector3:
 	return v / v.dot(Vector3(0.2126, 0.7152, 0.0722))
+
+
+## sul telefono la nuvola a due passi è un disegno ingrandito cinque volte: senza una lettura fitta del rumore tornava una
+## macchia sfocata con l'orlo da ritaglio. Lontano quella lettura non si paga
+func prova_le_nuvole_vicine_del_telefono_hanno_il_minuto() -> void:
+	var s: String = FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").get_slice("void fragment()", 1)
+	var vicino: String = s.get_slice("if (accanto > 0.0) {", 1).get_slice("\n\t}\n", 0)
+	uguale(vicino.count("texture("), 1, "una lettura in più, e solo da vicino")
+	verifica(vicino.contains("grana.xy * 5.3") and vicino.contains("roso"), "il rumore fitto fa i bozzi e rode l'orlo")
+	verifica(s.count("texture(") <= 7, "al più 7 letture per punto (%d)" % s.count("texture("))
+
+
+## attraversandole (Mac) le nuvole erano pennellate lisce: entro 900 m l'orlo ha anche i bioccoli piccoli, più lontano non si pagano
+func prova_le_nuvole_a_volume_da_vicinissimo_hanno_i_bioccoli() -> void:
+	var s: String = FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp")
+	var pezzo: String = s.get_slice("if (g_accanto > 0.0) {", 1).get_slice("}", 0)
+	verifica(pezzo.count("textureLod(") == 1 and pezzo.contains("20.0 * g_accanto"), "una lettura sola, solo da vicino")
+	verifica(s.contains("g_accanto = 1.0 - smoothstep(350.0, 900.0, t);"), "e sfuma: nessuno scatto avvicinandosi")
+	verifica(s.contains("FINE_MASSIMO = 63.0"), "il salto nel vuoto tiene conto di quanto gonfia")
+
+
+## il cumulonembo dei telefoni era un ceppo quasi nero coperto di ghiaia: deve essere chiaro come i congesti e aprirsi in cima
+func prova_il_cumulonembo_e_chiaro_e_si_apre_in_cima() -> void:
+	var atlante: Image = (load("res://nuvole/risorse/atlante_a.png") as Texture2D).get_image()
+	atlante.decompress()
+	var chiari := PackedFloat32Array()
+	for forma: int in range(10, 16):
+		var luce: float = 0.0
+		var pieni: int = 0
+		var larghe := PackedInt32Array()
+		for y: int in 176:
+			var qui: int = 0
+			for x: int in 256:
+				var c: Color = atlante.get_pixel((forma % 8) * 256 + x, (forma / 8) * 512 + y)
+				if c.a > 0.5:
+					qui += 1
+					luce += (c.r + c.g + c.b) / 3.0
+			pieni += qui
+			larghe.append(qui)
+		chiari.append(luce / pieni)
+		if forma < 14:
+			continue
+		var cima: int = 0
+		var vita: int = 256
+		for y: int in 176:
+			if y < 50:
+				cima = maxi(cima, larghe[y])
+			elif y < 90:
+				vita = mini(vita, larghe[y])
+		verifica(cima > vita * 1.15, "forma %d: la cima (%d punti) è più larga della torre (%d)" % [forma, cima, vita])
+	var congesti: float = (chiari[0] + chiari[1] + chiari[2] + chiari[3]) / 4.0
+	for k: int in [4, 5]:
+		verifica(chiari[k] > congesti * 0.8, "forma %d: luce %.2f contro %.2f dei congesti" % [10 + k, chiari[k], congesti])
+	verifica(FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").contains("torre > 0.5 ? raggio * 1.6 : 1700.0"),
+			"la grana cresce con il cumulonembo")
+
+
+## chi gioca aspettava tre volte lo stesso conto: preparando la missione, entrando in volo e quando un pilota cercava riparo
+func prova_lo_stesso_cielo_si_calcola_una_volta() -> void:
+	var primo: RefCounted = Meteo.new()
+	Meteo._fatti.clear()
+	primo.genera(0.6, Vector2(4.0, 1.5))
+	var secondo: RefCounted = Meteo.new()
+	secondo.genera(0.6, Vector2(4.0, 1.5))
+	verifica(is_same(primo.nuvole, secondo.nuvole) and is_same(primo.indici, secondo.indici), "stesso tempo e stesso vento: il cielo già fatto")
+	uguale([secondo.copertura, secondo.cima_massima, secondo.strato], [primo.copertura, primo.cima_massima, primo.strato], "con gli stessi numeri")
+	var quante: int = primo.nuvole.size()
+	var occupati: int = primo.indici.count(0)
+	secondo.genera(2.6, Vector2(4.0, 1.5))
+	verifica(secondo.nuvole.size() != quante and secondo.cima_massima > primo.cima_massima, "se il tempo cambia si ricalcola")
+	uguale([primo.nuvole.size(), primo.indici.count(0)], [quante, occupati], "e il cielo di prima non si tocca")
+	secondo.genera(0.6, Vector2(-4.0, 1.5))
+	verifica(secondo.nuvole[0]["centro"] != primo.nuvole[0]["centro"] or not is_same(primo.nuvole, secondo.nuvole), "con un altro vento anche")
+	for l: float in [0.0, 0.3, 0.9, 1.3]:
+		secondo.genera(l, Vector2.ONE)
+	verifica(Meteo._fatti.size() <= Meteo.RICORDATI, "se ne tengono pochi")
+	uguale(secondo.texture, null, "le texture delle volumetriche solo a chi le disegna")
+
+
+## il posto già pieno si scarta guardando solo il punto di mezzo: vale se ogni forma lo copre, comunque cada nella casella
+func prova_ogni_forma_copre_il_suo_centro() -> void:
+	var m: RefCounted = Meteo.new()
+	for i: int in m.forme.size():
+		for j: int in [9, 10]:
+			uguale(int(m.forme[i]["larga"][j]) & (3 << 9), 3 << 9, "forma %d, riga %d" % [i, j])

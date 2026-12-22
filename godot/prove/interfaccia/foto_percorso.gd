@@ -4,7 +4,7 @@ extends Node
 ## La carriera è usa e getta (user://foto_carriera): i salvataggi veri non si toccano.
 
 ## formato -> pixel per punto nella foto
-const SCALE: Dictionary = {"375x667": 2.0, "667x375": 2.0, "390x844": 2.0, "844x390": 2.0, "820x1180": 1.0, "1180x820": 1.0, "1440x900": 1.0}
+const SCALE: Dictionary = {"375x667": 2.0, "667x375": 2.0, "390x844": 2.0, "844x390": 2.0, "820x1180": 1.0, "1180x820": 1.0, "1440x900": 1.0, "899x925": 1.0, "960x925": 1.0}
 
 var _cartella: String = "/tmp/foto-percorso"
 
@@ -87,6 +87,16 @@ func _formato(f: String) -> void:
 	await _scatta(v, f, "7-menu-con-stelle")
 	(m as MenuPrincipale).apri_voce(&"pilota")
 	await _scatta(v, f, "8-pilota", 0.6)
+	((m as MenuPrincipale).sopra.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer).scroll_vertical = int(230.0 * k)
+	await _scatta(v, f, "8-pilota-squadriglia", 0.3)
+	(m as MenuPrincipale).chiudi_sopra()
+	var conto: ServizioConto = Archivio.conto()
+	Archivio.apri(preload("res://prove/interfaccia/conto_finto.gd").new())
+	(Archivio.conto() as Object).set(&"in_classifica", {"codice": 200, "mio": 9150, "righe": [{"nome": "Pilota di prova", "punti": 21400}, {"nome": "Altro pilota", "punti": 9150},
+		{"nome": "Terzo", "punti": 8800}, {"nome": "Quarto", "punti": 7000}, {"nome": "Quinto", "punti": 6400}]})
+	(m as MenuPrincipale).apri_voce(&"classifica")
+	await _scatta(v, f, "8-classifica", 0.6)
+	Archivio.apri(conto)
 	_chiudi(m)
 	var h: Node = await _apri(v, "hangar", 2.5)
 	await _scatta(v, f, "9-hangar")

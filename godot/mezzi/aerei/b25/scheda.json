@@ -23,7 +23,7 @@
  "scena": "res://mezzi/aerei/b25/b25.tscn",
  "dal": "1942-04-01",
  "al": "1945-12-31",
- "licenza": "meshy",
+ "licenza": "cc0",
  "tettuccio": "opaco",
  "due_derive": true,
  "uso": "giocatore (op2-m1, op5-m3, op5-m4) e bombardiere alleato; controfigura del B-26 a Midway (op3-m2) finché manca il suo modello",
@@ -106,34 +106,10 @@
     -0.6
    ]
   ],
-  "dorso": [
-   [
-    0.5,
-    1.1,
-    4.5
-   ]
-  ],
-  "ala": [
-   [
-    6.5,
-    0.75,
-    1.0
-   ]
-  ],
-  "muso": [
-   [
-    0,
-    0.9,
-    -5.0
-   ]
-  ],
-  "coda": [
-   [
-    3.36,
-    2.4,
-    8.6
-   ]
-  ],
+  "dorso": [[0.52, 2.98, 3.01]],
+  "ala": [[5.67, 1.37, 1.33]],
+  "muso": [[0.0, 1.71, -3.06]],
+  "coda": [[0.52, 2.62, 9.42]],
   "eliche": [
    [
     2.87,
@@ -158,7 +134,7 @@
   "vernice"
  ],
  "triangoli": {
-  "vicino": 46763,
+  "vicino": 46761,
   "lontano": 2799
  },
  "texture_px": 4096,

@@ -2,16 +2,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "Zero fatto con Meshy sull'account di Davide il 18/12/2026; originale «zero-top-down.glb» nel ramo claude/meshy-caccia-1812, 239 mila triangoli",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_aereo.py): proporzioni vere, tagli delle parti mobili, vani e portelli del carrello, tolto il serbatoio, riduzione."
+   "origine": "https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a «Mitsubishi A6M5 Zero — 61-120»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta a6m.json: messo in linea di volo, ali allungate a 12 m come l'A6M2, via scarichi separati, presa d'aria sul cofano, coccarde e numeri appoggiati; parti mobili sui perni, carrello che rientra nell'ala, meno triangoli, versione da lontano."
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli, sporco e usura dell'originale di Meshy; tinte e insegne della Marina giapponese del 1942 date dallo script (strumenti/modelli/livrea.py)",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "origine": "Colori degli interni e dei vetri dall'originale; vernici, giunti, coccarde e codici disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ]
 }

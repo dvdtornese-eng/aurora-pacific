@@ -1,0 +1,179 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota sul mare, z sud; zero = 31,25 N 179,08 O, dove il ricognitore segnalò la Hiryu. La flotta va a nord e si allontana: il giocatore le passa sotto, da ovest a est, di nuvola in nuvola (le nuvole stanno sempre negli stessi posti finché «livello» e «vento» restano questi: spostando la flotta va riguardato dove cadono). Le distanze sono scelte di gioco: vere sarebbero il triplo. Tutti i numeri sono da tarare, tranne quelli elencati in «storici».",
+ "id": "op3-s1",
+ "formato": 4,
+ "durata_prevista_s": [225, 400],
+ "apertura_s": 15,
+ "ambiente": {"mappa": "mare", "data": "1942-06-04", "fuso": -12, "lat": 31.25, "lon": -179.08, "ora": 14.6, "livello": 0.4, "foschia": 0.12, "vento": [-2.4, 0, -2.4],
+  "fumi": [{"pos": [-7500, 19000], "tipo": "corazzata_in_porto", "brucia": "nero"}, {"pos": [-3200, 21000], "tipo": "corazzata_in_porto", "brucia": "nero"}, {"pos": [900, 19500], "tipo": "corazzata_in_porto", "brucia": "nero"}]},
+ "area": {"centro": [0, 1500], "raggio_m": 17500, "tetto_m": 3000, "richiamo": "op3-s1.radio.torna"},
+ "regole": {"attaccanti_sul_giocatore_max": 2},
+ "ripiego_modelli": {"kirishima": "haruna", "tone": "mogami", "chikuma": "mogami"},
+ "punti": {
+  "casa": [9500, 880, 13500],
+  "largo": [500, 1500, -11000]
+ },
+ "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "ricognitore", "pos": [-15200, 880, 2900], "rotta": 98, "velocita": 80, "manetta": 0.7},
+ "gruppi": [
+  {"id": "due", "tipo": "sbd", "parte": "usa", "ruolo": "ricognitore", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "accanto": {"a": "giocatore", "scarto": [70, 45, 8]}, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [70, 45, 8]}},
+  {"id": "zero", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "shotai", "esperienza": "veterano", "in_attesa": true, "pos": [5400, 1500, 8300], "rotta": 318, "velocita": 110, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata"}}
+ ],
+ "navi": [
+  {"id": "hiryu", "tipo": "hiryu", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 1600], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-950, 0, 2500], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "kirishima", "tipo": "kirishima", "classe": "corazzata", "parte": "giappone", "pos": [950, 0, 2650], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "tone", "tipo": "tone", "classe": "incrociatore", "parte": "giappone", "pos": [-1500, 0, 800], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "chikuma", "tipo": "chikuma", "classe": "incrociatore", "parte": "giappone", "pos": [1500, 0, 900], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "nagara", "tipo": "nagara", "classe": "incrociatore", "parte": "giappone", "pos": [100, 0, -800], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "scorta_ovest", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-2600, 0, 2000], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [2600, 0, 2100], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "scorta_sud", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [500, 0, 3100], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "scorta_nord", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, -1000], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}}
+ ],
+ "bersagli": [],
+ "contraerea": [
+  {"id": "fuoco_haruna", "parte": "giappone", "nave": "haruna", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.4},
+  {"id": "fuoco_kirishima", "parte": "giappone", "nave": "kirishima", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.4},
+  {"id": "fuoco_chikuma", "parte": "giappone", "nave": "chikuma", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.4},
+  {"id": "fuoco_tone", "parte": "giappone", "nave": "tone", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.4},
+  {"id": "fuoco_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.3},
+  {"id": "fuoco_ovest", "parte": "giappone", "nave": "scorta_ovest", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.3},
+  {"id": "fuoco_sud", "parte": "giappone", "nave": "scorta_sud", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.3},
+  {"id": "fuoco_est", "parte": "giappone", "nave": "scorta_est", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.3}
+ ],
+ "obiettivi": [
+  {"id": "rapporto", "genere": "principale", "testo": "op3-s1.obiettivo.rapporto", "segna": [{"cosa": "scorta_ovest", "fino": "nuvole"}, {"cosa": "casa", "dopo": "vista", "casa": true}], "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "zero_giu", "secondi": 0}, {"tipo": "dopo", "innesco": "zero_via", "secondi": 0}]}]}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mai_trovata", "secondi": 0}, {"tipo": "dopo", "innesco": "mai_detto", "secondi": 0}]}},
+  {"id": "conta", "genere": "dinamico", "testo": "op3-s1.obiettivo.conta", "segna": [{"cosa": "scorta_ovest", "fino": "scorta"}, {"cosa": "haruna", "fino": "corazzate"}, {"cosa": "chikuma", "fino": "incrociatori"}, {"cosa": "hiryu", "fino": "vista"}], "quando": {"tipo": "dopo", "innesco": "nuvole", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "trasmette_meno", "secondi": 0}, {"tipo": "dopo", "innesco": "mai_trovata", "secondi": 0}]}},
+  {"id": "dritto", "genere": "dinamico", "testo": "op3-s1.obiettivo.dritto", "segna": ["casa"], "quando": {"tipo": "dopo", "innesco": "vista", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mai_trovata", "secondi": 0}, {"tipo": "dopo", "innesco": "mai_detto", "secondi": 0}]}}
+ ],
+ "esito": {
+  "vittoria": {"se": {"tipo": "obiettivo", "id": "rapporto", "stato": "riuscito"}, "attesa_s": 15},
+  "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "rapporto", "stato": "fallito"}]}, "attesa_s": 8}
+ },
+ "stelle": [
+  {"testo": "op3-s1.stella.1", "se": {"tipo": "obiettivo", "id": "rapporto", "stato": "riuscito"}},
+  {"testo": "op3-s1.stella.2", "se": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}},
+  {"testo": "op3-s1.stella.3", "se": {"tipo": "salute", "chi": "giocatore", "almeno": 0.7}}
+ ],
+ "inneschi": [
+  {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [
+   {"tipo": "fase", "id": "ricerca"},
+   {"tipo": "proteggi", "gruppo": "due", "secondi": 420, "salute_minima": 0.4} ] },
+  {"id": "ultimo_tratto", "se": {"tipo": "tempo", "secondi": 1}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.ultimo_tratto"} ] },
+  {"id": "fumo", "se": {"tipo": "tempo", "secondi": 7.5}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.fumo"} ] },
+  {"id": "ne_manca_una", "se": {"tipo": "tempo", "secondi": 16}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.ne_manca_una"} ] },
+  {"id": "dove_non_c_e_fumo", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 27}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scie", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.dove_non_c_e_fumo"} ] },
+  {"id": "scie", "se": {"tipo": "una", "di": [{"tipo": "distanza", "a": "giocatore", "b": "scorta_ovest", "sotto_m": 7700}, {"tipo": "tempo", "secondi": 45}]}, "allora": [
+   {"tipo": "fase", "id": "contatto"},
+   {"tipo": "radio", "battuta": "op3-s1.radio.scie"} ] },
+  {"id": "zitti", "se": {"tipo": "dopo", "innesco": "scie", "secondi": 7}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.zitti"} ] },
+  {"id": "nuvole", "se": {"tipo": "dopo", "innesco": "scie", "secondi": 14}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.nuvole"} ] },
+  {"id": "dentro", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "nuvole", "secondi": 5}, {"tipo": "nascosto", "chi": "giocatore", "secondi": 2}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "lampo", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.dentro"} ] },
+
+  {"id": "lontani", "ripete_ogni_s": 24, "volte": 4, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "nuvole", "secondi": 26}, {"tipo": "distanza", "a": "giocatore", "b": "hiryu", "sopra_m": 4700}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 1}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "punta", "chi": "giocatore", "verso": "hiryu", "oltre_gradi": 55}}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s1.radio.lontani_1", "op3-s1.radio.lontani_2"]} ] },
+  {"id": "a_sinistra", "ripete_ogni_s": 20, "volte": 6, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "nuvole", "secondi": 9}, {"tipo": "punta", "chi": "giocatore", "verso": "hiryu", "oltre_gradi": 55, "lato": "sinistra"}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 1}}, {"tipo": "una", "di": [{"tipo": "non", "di": {"tipo": "dopo", "innesco": "lampo", "secondi": 0}}, {"tipo": "dopo", "innesco": "lampo", "secondi": 28}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s1.radio.a_sinistra_1", "op3-s1.radio.a_sinistra_2"]} ] },
+  {"id": "a_destra", "ripete_ogni_s": 20, "volte": 6, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "nuvole", "secondi": 9}, {"tipo": "punta", "chi": "giocatore", "verso": "hiryu", "oltre_gradi": 55, "lato": "destra"}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 1}}, {"tipo": "una", "di": [{"tipo": "non", "di": {"tipo": "dopo", "innesco": "lampo", "secondi": 0}}, {"tipo": "dopo", "innesco": "lampo", "secondi": 28}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s1.radio.a_destra_1", "op3-s1.radio.a_destra_2"]} ] },
+
+  {"id": "scorta", "se": {"tipo": "osservato", "cosa": "scorta_ovest", "entro_m": 3100, "secondi": 5}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.scorta"} ] },
+  {"id": "corazzate", "se": {"tipo": "osservato", "cosa": "haruna", "entro_m": 2900, "secondi": 5}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.corazzate"} ] },
+  {"id": "incrociatori", "se": {"tipo": "osservato", "cosa": "chikuma", "entro_m": 3500, "secondi": 5}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.incrociatori"} ] },
+  {"id": "vista", "se": {"tipo": "osservato", "cosa": "hiryu", "entro_m": 3350, "secondi": 5}, "allora": [
+   {"tipo": "fase", "id": "trovata"},
+   {"tipo": "ripresa"},
+   {"tipo": "radio", "battuta": "op3-s1.radio.vista", "urgente": true} ] },
+  {"id": "tutte", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scorta", "secondi": 0}, {"tipo": "dopo", "innesco": "corazzate", "secondi": 0}, {"tipo": "dopo", "innesco": "incrociatori", "secondi": 0}, {"tipo": "dopo", "innesco": "vista", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette_meno", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.tutte"} ] },
+  {"id": "scegli", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "vista", "secondi": 7}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette_meno", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.scegli"} ] },
+
+  {"id": "lampo", "se": {"tipo": "tutte", "di": [{"tipo": "distanza", "a": "giocatore", "b": "hiryu", "sotto_m": 4600}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 1}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.lampo", "urgente": true} ] },
+  {"id": "visti", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "lampo", "secondi": 9}, {"tipo": "distanza", "a": "giocatore", "b": "hiryu", "sotto_m": 4000}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 1}}]}, "allora": [
+   {"tipo": "fase", "id": "visti"},
+   {"tipo": "contraerea", "stato": "fuoco"},
+   {"tipo": "radio", "battuta": "op3-s1.radio.visti", "urgente": true} ] },
+  {"id": "al_coperto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "visti", "secondi": 3}, {"tipo": "nascosto", "chi": "giocatore", "secondi": 3}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.al_coperto"} ] },
+  {"id": "smettono", "ripete_ogni_s": 5, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "visti", "secondi": 2}, {"tipo": "nascosto", "chi": "giocatore", "secondi": 1}]}, "allora": [
+   {"tipo": "contraerea", "stato": "ferma"} ] },
+  {"id": "riaprono", "ripete_ogni_s": 5, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "smettono", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "hiryu", "sotto_m": 4000}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 1}}]}, "allora": [
+   {"tipo": "contraerea", "stato": "fuoco"} ] },
+  {"id": "lontano_dai_cannoni", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "visti", "secondi": 0}, {"tipo": "dopo", "innesco": "vista", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "hiryu", "sopra_m": 4500}]}, "allora": [
+   {"tipo": "contraerea", "stato": "ferma"} ] },
+
+  {"id": "casa_a_destra", "ripete_ogni_s": 14, "volte": 12, "se": {"tipo": "tutte", "di": [{"tipo": "una", "di": [{"tipo": "dopo", "innesco": "tutte", "secondi": 5}, {"tipo": "dopo", "innesco": "vista", "secondi": 45}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette", "secondi": 0}}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "oltre_gradi": 30, "lato": "destra"}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s1.radio.casa_a_destra_1", "op3-s1.radio.casa_a_destra_2"]} ] },
+  {"id": "casa_a_sinistra", "ripete_ogni_s": 14, "volte": 12, "se": {"tipo": "tutte", "di": [{"tipo": "una", "di": [{"tipo": "dopo", "innesco": "tutte", "secondi": 5}, {"tipo": "dopo", "innesco": "vista", "secondi": 45}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette", "secondi": 0}}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "oltre_gradi": 30, "lato": "sinistra"}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s1.radio.casa_a_sinistra_1", "op3-s1.radio.casa_a_sinistra_2"]} ] },
+
+  {"id": "strada_di_casa", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scegli", "secondi": 1}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "entro_gradi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.strada_di_casa"} ] },
+  {"id": "trasmette_meno", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "strada_di_casa", "secondi": 7}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "entro_gradi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.trasmette_meno", "urgente": true} ] },
+  {"id": "trasmette_tutto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "tutte", "secondi": 3}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "entro_gradi": 25}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.trasmette_tutto", "urgente": true} ] },
+  {"id": "trasmette", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "trasmette_meno", "secondi": 0}, {"tipo": "dopo", "innesco": "trasmette_tutto", "secondi": 0}]}, "allora": [
+   {"tipo": "fase", "id": "rapporto"},
+   {"tipo": "entra", "gruppo": "zero"} ] },
+  {"id": "posizione", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "trasmette", "secondi": 9}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "entro_gradi": 40}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.posizione"} ] },
+  {"id": "nessuno_risponde", "se": {"tipo": "dopo", "innesco": "posizione", "secondi": 8}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.nessuno_risponde"} ] },
+  {"id": "zero_davanti", "se": {"tipo": "una", "di": [{"tipo": "distanza", "a": "giocatore", "b": "zero", "sotto_m": 2200}, {"tipo": "dopo", "innesco": "nessuno_risponde", "secondi": 9}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.zero_davanti", "da": "due", "urgente": true} ] },
+  {"id": "non_girare", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "zero_davanti", "secondi": 4.5}, {"tipo": "dopo", "innesco": "nessuno_risponde", "secondi": 6}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.non_girare", "urgente": true} ] },
+  {"id": "storto", "ripete_ogni_s": 10, "volte": 8, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "trasmette", "secondi": 5}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "oltre_gradi": 45}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s1.radio.storto_1", "op3-s1.radio.storto_2", "op3-s1.radio.storto_3"], "urgente": true} ] },
+  {"id": "a_meta", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "nessuno_risponde", "secondi": 20}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "entro_gradi": 40}]}, "allora": [
+   {"tipo": "compito", "gruppo": "zero", "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "coda"}},
+   {"tipo": "radio", "battuta": "op3-s1.radio.a_meta"} ] },
+  {"id": "ricevuto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "a_meta", "secondi": 14}, {"tipo": "punta", "chi": "giocatore", "verso": "casa", "entro_gradi": 40}]}, "allora": [
+   {"tipo": "fase", "id": "ricevuto"},
+   {"tipo": "radio", "battuta": "op3-s1.radio.ricevuto", "urgente": true} ] },
+  {"id": "mani_libere", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ricevuto", "secondi": 5}, {"tipo": "attivi", "gruppo": "zero", "almeno": 1}]}, "allora": [
+   {"tipo": "compito", "gruppo": "due", "compito": {"tipo": "attacca", "gruppi": ["zero"], "stile": "coda"}},
+   {"tipo": "radio", "battuta": "op3-s1.radio.mani_libere"} ] },
+  {"id": "zero_giu", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ricevuto", "secondi": 7}, {"tipo": "attivi", "gruppo": "zero", "al_massimo": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "zero_via", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.zero_giu", "da": "due"} ] },
+  {"id": "zero_via", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ricevuto", "secondi": 32}, {"tipo": "attivi", "gruppo": "zero", "almeno": 1}]}, "allora": [
+   {"tipo": "compito", "gruppo": "zero", "compito": {"tipo": "rientra", "verso": "largo"}},
+   {"tipo": "radio", "battuta": "op3-s1.radio.zero_via", "da": "due"} ] },
+  {"id": "ventiquattro", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "zero_giu", "secondi": 5}, {"tipo": "dopo", "innesco": "zero_via", "secondi": 5}]}, "allora": [
+   {"tipo": "fase", "id": "casa"},
+   {"tipo": "radio", "battuta": "op3-s1.radio.ventiquattro"} ] },
+
+  {"id": "benzina", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 262}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.benzina"} ] },
+  {"id": "mai_trovata", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 306}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.mai_trovata", "urgente": true} ] },
+  {"id": "mai_detto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "vista", "secondi": 190}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.mai_detto", "urgente": true} ] },
+  {"id": "giocatore_giu", "se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s1.radio.nove_giu", "da": "due", "urgente": true} ] }
+ ],
+ "storici": [
+  {"campo": "ambiente.lat", "fatto": "La posizione trasmessa: 31 gradi e 15 primi nord, 179 gradi e 5 primi ovest", "fonti": ["F27", "F33"]},
+  {"campo": "ambiente.ora", "fatto": "La segnalazione fu mandata alle 14:45, dopo tre ore di volo; qui si arriva dieci minuti prima", "fonti": ["F27", "F33"]},
+  {"campo": "ambiente.fumi", "fatto": "A sud si vedevano le colonne di fumo delle tre portaerei colpite la mattina", "fonti": ["F27"]},
+  {"campo": "gruppi.due.quanti", "fatto": "I dieci ricognitori della Yorktown volavano a coppie, ognuna con il suo spicchio di mare", "fonti": ["F12", "F33"]},
+  {"campo": "navi.hiryu.rotta", "fatto": "Rotta nord, venti nodi, nel messaggio", "fonti": ["F27", "F33"]},
+  {"campo": "navi.haruna", "fatto": "Una portaerei, due corazzate, tre incrociatori pesanti, quattro cacciatorpediniere: dieci navi (il rapporto della Yorktown dice cinque incrociatori)", "fonti": ["F27", "F33", "F12"]},
+  {"campo": "gruppi.zero.quanti", "fatto": "Uno Zero attaccò la coppia; il mitragliere lo costrinse ad allontanarsi", "fonti": ["F32", "F33"]},
+  {"campo": "inneschi.nessuno_risponde", "fatto": "Il messaggio andò prima a voce, in chiaro, poi con il tasto", "fonti": ["F33"]},
+  {"campo": "inneschi.ventiquattro", "fatto": "Alle 15:30 l'Enterprise lanciò ventiquattro bombardieri, quattordici della Yorktown", "fonti": ["F27"]}
+ ]
+}

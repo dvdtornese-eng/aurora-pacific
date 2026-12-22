@@ -3,7 +3,14 @@ extends RefCounted
 ## Una riga di «suoni» in audio/suoni.json.
 
 var chiave: StringName = &""
-var flussi: Array[AudioStream] = []
+var vie: PackedStringArray = []
+## i file, letti la prima volta che servono: la tabella si apre già nel menu (il clic dei tasti), e nel browser i suoni della battaglia
+## arrivano dopo. Chi vola li chiama tutti insieme (TabellaSuoni.carica)
+var flussi: Array[AudioStream] = []:
+	get:
+		if flussi.is_empty():
+			flussi = _leggi()
+		return flussi
 var bus: StringName = &"Effetti"
 var db: float = 0.0
 var db_var: float = 0.0
@@ -14,6 +21,7 @@ var max_m: float = 5000.0   ## m: oltre non si sente
 var priorita: int = 50
 var insieme: int = 8        ## copie al massimo nello stesso momento
 var pausa: float = 0.0      ## s minimi fra due partenze
+var pausa_var: float = 0.0  ## s in più, a caso ogni volta
 var anello: bool = false
 
 
@@ -30,25 +38,35 @@ static func da(nome: StringName, d: Dictionary, cartella: String, errori: Packed
 	s.priorita = int(d.get("priorita", 50))
 	s.insieme = int(d.get("insieme", 8))
 	s.pausa = d.get("pausa", 0.0)
+	s.pausa_var = d.get("pausa_var", 0.0)
 	s.anello = d.get("anello", false)
 	if not BusAudio.NOMI.has(s.bus):
 		errori.append("%s: bus sconosciuto «%s»" % [nome, s.bus])
 	for f: String in d.get("file", []):
 		var via: String = cartella + (f if f.get_extension() != "" else f + ".ogg")
-		if not ResourceLoader.exists(via):
+		if not ResourceLoader.exists(via) and not Pacchetti.deve_arrivare(via):
 			errori.append("%s: manca %s" % [nome, via])
 			continue
-		var flusso: AudioStream = load(via) as AudioStream
-		if s.anello and flusso is AudioStreamWAV:
+		s.vie.append(via)
+	if s.vie.is_empty():
+		errori.append("%s: nessun file" % nome)
+	return s
+
+
+func _leggi() -> Array[AudioStream]:
+	var letti: Array[AudioStream] = []
+	for via: String in vie:
+		var flusso: AudioStream = null if Pacchetti.deve_arrivare(via) else load(via) as AudioStream
+		if flusso == null:
+			continue
+		if anello and flusso is AudioStreamWAV:
 			var w: AudioStreamWAV = flusso as AudioStreamWAV
 			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			w.loop_end = int(roundf(w.get_length() * w.mix_rate))
-		elif s.anello:
+		elif anello:
 			flusso.set(&"loop", true)
-		s.flussi.append(flusso)
-	if s.flussi.is_empty():
-		errori.append("%s: nessun file" % nome)
-	return s
+		letti.append(flusso)
+	return letti
 
 
 func duplicate_scheda() -> SchedaSuono:

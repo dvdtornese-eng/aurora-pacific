@@ -16,16 +16,22 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"comandi/sensibilita": 1.0,
 	"comandi/inverti_beccheggio": false,
 	"comandi/disposizione_tocco": "destra",
+	"comandi/fuoco_automatico": true,   ## col dito: l'aereo spara da sé quando il nemico è nel mirino (chiesto da Davide, 22/12)
 	"comandi/inclinazione": false,      ## si pilota inclinando il telefono
 	"comandi/vibrazione": true,
 	"audio/generale": 1.0,
 	"audio/musica": 0.8,
 	"audio/effetti": 1.0,
 	"audio/voci": 1.0,
-	"accesso/sottotitoli": false,       ## in volo niente scritte (regola di Davide): chi li vuole li accende
+	"accesso/sottotitoli": true,        ## la radio scritta, due righe al massimo: accesa di partenza (scelta di Davide, 22/12), è la sola scritta in volo
 	"accesso/scossa_camera": 1.0,       ## 0 = camera ferma
 	"accesso/colori": "normali",        ## normali, daltonici
 }
+
+## il file tiene tutte le voci, anche quelle mai toccate: quando un valore di partenza cambia si alza il numero e si scrive qui la voce,
+## così chi aveva un file più vecchio riceve quello nuovo
+const VERSIONE: int = 2
+const CAMBIATE: Dictionary[String, int] = {"accesso/sottotitoli": 2}
 
 var _valori: Dictionary[String, Variant] = {}
 ## le prove lo mettono a false per non toccare le scelte vere di chi prova
@@ -37,7 +43,14 @@ func _ready() -> void:
 	var f: ConfigFile = ConfigFile.new()
 	if f.load(FILE) != OK:
 		return
+	_prendi(f)
+
+
+func _prendi(f: ConfigFile) -> void:
+	var scritto_da: int = f.get_value("file", "versione", 1)
 	for voce: String in PARTENZA:
+		if CAMBIATE.get(voce, 0) > scritto_da:
+			continue
 		var v: Variant = f.get_value(voce.get_slice("/", 0), voce.get_slice("/", 1), PARTENZA[voce])
 		if typeof(v) == typeof(PARTENZA[voce]):
 			_valori[voce] = v
@@ -56,15 +69,17 @@ func scrivi(voce: String, valore: Variant) -> void:
 	_valori[voce] = valore
 	if salva_su_disco:
 		var f: ConfigFile = ConfigFile.new()
+		f.set_value("file", "versione", VERSIONE)
 		for v: String in _valori:
 			f.set_value(v.get_slice("/", 0), v.get_slice("/", 1), _valori[v])
 		f.save(FILE)
 	cambiata.emit(StringName(voce.get_slice("/", 0)), StringName(voce.get_slice("/", 1)))
 
 
-## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer
+## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer. Nel browser è sempre Web: lì c'è un
+## renderer solo e gli altri profili chiederebbero cose che non ha
 func profilo_grafico() -> ProfiloGrafico:
-	var nome: String = leggi("grafica/profilo")
+	var nome: String = "web" if OS.has_feature("web") else leggi("grafica/profilo")
 	if nome == "auto":
 		nome = "mobile" if Schermo.e_telefono() else "high"
 	return load("res://profili/%s.tres" % nome) as ProfiloGrafico

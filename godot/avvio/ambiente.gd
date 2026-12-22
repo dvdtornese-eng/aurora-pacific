@@ -4,8 +4,8 @@ extends RefCounted
 ##   { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [x, y, z] }
 ## Senza data, fuso, lat e lon l'ora si usa com'è.
 
-## bersagli ancora senza modello con cui si gioca lo stesso: a Midway fuoco e fumo dicono dove sono. Da togliere quando arrivano [DA VERIFICARE]
-const SENZA_MODELLO: Array[StringName] = [&"serbatoi_carburante", &"deposito_carburante"]
+## bersagli che un modello non ce l'hanno: un fumogeno è solo il suo fumo. Serbatoi e fusti ci sono dal 22/12
+const SENZA_MODELLO: Array[StringName] = [&"fumogeno"]
 
 
 ## la mappa da caricare: vuota = mare aperto. Una missione senza ambiente (volo libero) si vola a Midway

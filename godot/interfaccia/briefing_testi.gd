@@ -11,7 +11,9 @@ static var _lette: Dictionary = {}
 
 static func _leggi(via: String) -> Dictionary:
 	if not _lette.has(via):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
+		if not FileAccess.file_exists(via):
+			return {}               # nel browser può arrivare dopo: non ci si ricorda che mancava
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via))
 		_lette[via] = d if d is Dictionary else {}
 	return _lette[via]
 
@@ -19,6 +21,11 @@ static func _leggi(via: String) -> Dictionary:
 ## vero se c'è la voce, nella lingua di chi parla
 static func recitata(battuta: StringName) -> bool:
 	return Battuta.lingua_di(battuta) != ""
+
+
+## chi la dice, com'è scritto nelle battute: vuoto se la battuta non c'è
+static func chi(battuta: String) -> StringName:
+	return StringName(((_leggi(BATTUTE).get("battute", {}) as Dictionary).get(battuta, {}) as Dictionary).get("chi", ""))
 
 
 ## vero se la campagna ha questo testo («op3-m1.stella.1»): Campagna.testo dà errore su una chiave che non c'è

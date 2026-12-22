@@ -42,7 +42,10 @@ vec3 stelle(vec3 d, float scala, float quante, float grandezza, float punto_sche
 	float dist = length(d - normalize(dove)) * scala;
 	float m = caso3(cella + 5.0);
 	float raggio = max(grandezza, 1.05 * punto_schermo * scala);
-	float punto = smoothstep(raggio, 0.0, dist) * (0.10 + 1.9 * m * m * m * m) * (grandezza / raggio);
+	// poche brillanti e tante appena visibili, col centro a punta: tutte forti e piatte sembravano fiocchi di neve
+	float m2 = m * m;
+	float punto = smoothstep(raggio, 0.0, dist);
+	punto *= punto * (0.07 + 0.30 * m2 + 1.9 * m2 * m2 * m2 * m2) * (grandezza / raggio);
 	punto *= 0.82 + 0.18 * sin(tempo_mondo * (1.5 + 3.0 * m) + h * 900.0);
 	return mix(vec3(1.0, 0.82, 0.62), vec3(0.66, 0.79, 1.0), caso3(cella + 61.0)) * punto;
 }
@@ -109,5 +112,5 @@ void sky() {
 			}
 		}
 	}
-	COLOR = c;
+	COLOR = al_motore(c);
 }

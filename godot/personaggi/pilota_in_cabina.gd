@@ -18,6 +18,7 @@ const LONTANI: Dictionary[int, String] = {
 }
 ## dagli occhi al centro della testa, che è l'origine del modello
 const OCCHI_TESTA: Vector3 = Vector3(0.0, -0.01, 0.095)
+const SPANNA: float = 0.34                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
 ## m: oltre non si disegna, se chi lo mette a sedere non dice dove finisce il vetro (il modello lontano dell'aereo è tutto chiuso)
 const VISTO_FINO_A: float = 160.0
 ## m: più in là basta la versione da lontano. Dove gli aerei perdono presto il dettaglio (telefono) la perde prima anche lui
@@ -43,8 +44,12 @@ const OCCHIATA: float = 5.2                   ## s fra un'occhiata intorno e l'a
 var mani_ferme: bool = false
 ## un punto della simulazione da guardare. INF = guarda da solo: il nemico che la sua IA insegue o fugge, se no dove va l'aereo
 var bersaglio: Vector3 = Vector3.INF
-## visto dalla sua cabina: la testa sparisce e restano le braccia sui comandi
-var in_soggettiva: bool = false
+## visto dalla sua cabina: spariscono testa, casco e colletto e restano busto, gambe e braccia sui comandi
+var in_soggettiva: bool = false:
+	set(si):
+		if si != in_soggettiva:
+			in_soggettiva = si
+			_vicino_agli_occhi(si)
 
 
 ## una grandezza che insegue la meta senza scatti e senza rimbalzi, uguale a 30 e a 120 fotogrammi
@@ -74,6 +79,7 @@ static var _materiali: Dictionary[int, ShaderMaterial] = {}
 
 var _ossa: Skeleton3D
 var _vicini: Array[MeshInstance3D] = []
+static var _da_dentro: Dictionary[BaseMaterial3D, BaseMaterial3D] = {}
 var _lontano: MeshInstance3D
 var _stacco: float = VISTO_FINO_A * PARTE_VICINA
 var _fine: float = VISTO_FINO_A
@@ -291,6 +297,23 @@ func _monta(via: String) -> void:
 		_vicini.append(m)
 		# si muove poco e sta dentro la cabina: un riquadro fisso costa meno che ricalcolarlo
 		m.custom_aabb = INGOMBRO
+
+
+## Dagli occhi del pilota non si disegna ciò che sta a meno di una spanna da loro. Stringere l'osso della testa non basta: colletto, cuffie
+## e cinghie seguono anche le spalle, e restavano stirati davanti alla camera (22/12, visuali dalla cabina)
+func _vicino_agli_occhi(sparisce: bool) -> void:
+	for m: MeshInstance3D in _vicini:
+		for i: int in m.mesh.get_surface_count():
+			var suo: BaseMaterial3D = m.mesh.surface_get_material(i) as BaseMaterial3D
+			if suo == null:
+				continue
+			if not _da_dentro.has(suo):
+				var mt: BaseMaterial3D = suo.duplicate() as BaseMaterial3D
+				mt.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+				mt.distance_fade_min_distance = SPANNA
+				mt.distance_fade_max_distance = SPANNA + 0.01
+				_da_dentro[suo] = mt
+			m.set_surface_override_material(i, _da_dentro[suo] if sparisce else null)
 
 
 func _monta_lontano(squadra: int) -> void:

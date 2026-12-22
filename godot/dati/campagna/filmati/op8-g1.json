@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: il capo parla a 1,5 secondi e il giocatore gli risponde col pensiero a 9 (inneschi della missione), così si sentono anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op8-g1",
+ "comandi_fermi": true,
+ "vero": "I siluranti Jill in formazione con gli Zero di scorta, a circa 6.000 metri, in un mattino di cielo aperto sul mare a ovest delle Marianne.",
+ "inventato": "Questi piloti e le toppe sull'ala del capo. I Jill hanno per ora la sagoma del Kate, il silurante di prima.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-7.5, 2.4, 8.5], "a": [-6.6, 2.0, 7.4], "guarda": [0.4, 0.3, -2], "fov": [48, 44], "vicino": 0.2, "mano": 0.25, "in_piedi": {"da": [-5.4, 3.2, 10.8], "a": [-4.8, 2.8, 9.6], "guarda": [0.2, 0.2, -1.5], "fov": [60, 56]}, "nota": "Il capo, come lo vede chi gli sta dietro: l'ala sinistra, il casco che si volta appena. «Non guardare il mare. Guarda me». Suono: un motore solo, vicino, e la radio che gratta."},
+  {"dura": 3.2, "camera": "legata", "chi": "gregario_3", "assetto": "rotta", "da": [-58, 14, -74], "a": [-47, 10, -61], "guarda": [6, 0, 28], "fov": [46, 42], "mano": 0.25, "in_piedi": {"da": [-70, 20, -98], "a": [-58, 16, -84], "guarda": [2, 0, 18], "fov": [58, 54]}, "nota": "Davanti ai siluranti: sei aerei pesanti, i siluri sotto la pancia, un po' troppo larghi fra loro. Suono: motori bassi che non battono insieme."},
+  {"dura": 2.9, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.6, 1.5, -4.6], "a": [4.0, 1.3, -4.0], "guarda": [0, 0.6, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [3.8, 1.9, -7.2], "a": [3.3, 1.7, -6.2], "guarda": [0, 0.5, 0], "fov": [58, 54]}, "nota": "Chi vola, di profilo: guarda sempre dalla stessa parte, verso il capo. Suono: il respiro."},
+  {"dura": 2.5, "camera": "legata", "chi": "gregario_3", "assetto": "rotta", "da": [40, 52, 86], "a": [33, 45, 72], "guarda": [0, -6, -20], "fov": [50, 46], "mano": 0.2, "in_piedi": {"da": [26, 64, 108], "a": [22, 57, 94], "guarda": [0, -6, -10], "fov": [58, 54]}, "nota": "Dall'alto e da dietro: la formazione è piccola, il mare è tutto il resto. Suono: i motori si allontanano, resta il vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.6, 13], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4, 3.6, 17], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: il capo davanti a sinistra, i siluranti più in basso. La camera si ferma dove comincia il gioco. Suono: solo il motore."}
+ ]
+}

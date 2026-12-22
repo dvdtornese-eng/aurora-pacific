@@ -77,6 +77,15 @@ func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	verifica(Cielo.soglia_bagliore(false) < 2.0, "nel Mobile la soglia del bagliore sta sotto il massimo dell'immagine (2,0)")
 
 
+func prova_nel_browser_il_sole_non_fa_ombre() -> void:
+	# il renderer del browser somma il sole con le ombre ai colori già pronti per lo schermo: aerei e navi uscivano slavati
+	verifica(not Cielo.sole_con_ombre("gl_compatibility"), "nel browser il sole si disegna insieme al resto, senza secondo giro")
+	for metodo: String in ["forward_plus", "mobile"]:
+		verifica(Cielo.sole_con_ombre(metodo), "%s: il sole fa ombra" % metodo)
+	verifica(FileAccess.get_file_as_string("res://cielo/cielo.gd").contains("_sole.shadow_enabled = sole_con_ombre("),
+			"il profilo applica la scelta alla luce del sole")
+
+
 func prova_shader_e_processore_usano_gli_stessi_numeri() -> void:
 	var testo: String = FileAccess.get_file_as_string(INCLUSO)
 	verifica(testo.contains("const float ARIA_DENSITA = %s;" % "4.5e-5") and is_equal_approx(Cielo.ARIA_DENSITA, 4.5e-5),
@@ -281,3 +290,133 @@ func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:
 	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
 	verifica(mare.count("aria_coperta(") == 2 and not mare.contains("aria.a = max("),
 			"il mare forza la copertura dentro l'aria, così cambia anche il colore e non solo quanto copre")
+
+
+## «qui il tempo è diverso» (Mondo.tempo_qui): dentro un rovescio cambiano aria, luce e pioggia di chi guarda, e nient'altro
+func prova_il_rovescio_cambia_solo_cio_che_si_vede_da_qui() -> void:
+	var cielo: Cielo = _cielo("high")
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	cielo.imposta_camera(camera)
+	Mondo.imposta(11.0, 0.4, 0.15)
+	var ambiente: Environment = cielo._ambiente
+	var pioggia: Pioggia = cielo._pioggia
+	cielo._process(0.016)
+	var luce: float = ambiente.tonemap_exposure
+	var nebbia: float = ambiente.fog_density
+	var toni: PackedFloat32Array = cielo.toni_in_uso()
+	verifica(not pioggia._strato.visible, "col bel tempo non piove")
+	var cambi: Array[int] = [0]
+	var conta: Callable = func() -> void: cambi[0] += 1
+	Mondo.cambiato.connect(conta)
+	var prima: int = cielo.radianze_rifatte()
+	var salto: float = 0.0
+	var era: float = luce
+	for i: int in 100:
+		Mondo.tempo_qui((i + 1) / 100.0, 2.0, 20.0)
+		cielo._process(0.016)
+		salto = maxf(salto, absf(ambiente.tonemap_exposure - era))
+		era = ambiente.tonemap_exposure
+	vicino(Mondo.livello_qui(), 2.0, 0.0001, "nel cuore il livello è quello del rovescio")
+	vicino(Mondo.copertura_qui(), 1.0, 0.0001, "e il cielo è tutto coperto")
+	verifica(pioggia._strato.visible and not pioggia._tende.visible, "piove vicino, senza le tende lontane")
+	verifica(ambiente.tonemap_exposure < luce * 0.75, "c'è meno luce (%.2f contro %.2f)" % [ambiente.tonemap_exposure, luce])
+	verifica(ambiente.fog_density > nebbia * 8.0, "e l'aria è fitta")
+	verifica(salto < luce * 0.05, "la luce cala senza scatti (%.3f)" % salto)
+	verifica(cielo.radianze_rifatte() - prima < 25, "sole e riflessi si rifanno a gradini (%d volte su 100)" % (cielo.radianze_rifatte() - prima))
+	# sopra le nuvole non piove, nemmeno se sotto c'è un temporale
+	var in_basso: Vector3 = pioggia.camera.position
+	pioggia.camera.position.y += Pioggia.FINE_PIOGGIA.y
+	cielo._process(0.016)
+	verifica(not pioggia._strato.visible, "sopra le nuvole niente righe di pioggia")
+	pioggia.camera.position = in_basso
+	cielo._process(0.016)
+	verifica(pioggia._strato.visible, "tornati sotto, piove di nuovo")
+	uguale(ambiente.volumetric_fog_sky_affect, 0.0, "la nebbia a volume non scurisce il cielo: faceva una riga all'orizzonte (Ultra)")
+	cielo.in_cabina = true
+	cielo._process(0.016)
+	verifica(not pioggia._strato.visible, "dalla cabina l'acqua sta sul vetro: niente righe davanti al cruscotto")
+	cielo.in_cabina = false
+	uguale([Mondo.livello, Mondo.foschia, cambi[0]], [0.4, 0.15, 0], "il tempo vero non è cambiato e nessuno è stato avvisato")
+	Mondo.tempo_qui(0.0)
+	cielo._process(0.016)
+	while cielo.toni_in_corso():
+		cielo._process(0.016)
+	vicino(ambiente.tonemap_exposure, luce, 0.0001, "usciti, la luce è quella di prima")
+	vicino(ambiente.fog_density, nebbia, 1e-9, "l'aria anche")
+	verifica(Cielo._distanza(cielo.toni_in_uso(), toni) < 0.02 and not pioggia._strato.visible, "e colori e pioggia pure")
+	Mondo.cambiato.disconnect(conta)
+	_ripristina()
+
+
+## Nel browser (renderer Compatibility) ALBEDO, EMISSION e il cielo si scrivono in sRGB: senza al_motore() il giorno usciva blu
+## cobalto col mare nero (visto il 22/12). E chi è trasparente lì si fonde con blend_mix, se no gli orli escono chiari
+func prova_i_colori_sono_gli_stessi_nel_browser() -> void:
+	var visti: int = 0
+	for cartella: String in ["cielo", "nuvole/sagome", "oceano", "isole"]:
+		for file: String in DirAccess.get_files_at("res://" + cartella):
+			if not file.ends_with(".gdshader"):
+				continue
+			var testo: String = FileAccess.get_file_as_string("res://%s/%s" % [cartella, file])
+			if testo.contains("shader_type canvas_item"):
+				continue
+			visti += 1
+			var ramo: String = ""
+			for riga: String in testo.split("\n"):
+				if riga.begins_with("#ifdef NEL_BROWSER"):
+					ramo = "browser"
+				elif riga.begins_with("#else") and ramo == "browser":
+					ramo = "computer"
+				elif riga.begins_with("#endif"):
+					ramo = ""
+				var r: String = riga.strip_edges()
+				var scrive: bool = r.begins_with("ALBEDO") or r.begins_with("EMISSION") or (r.begins_with("COLOR") and testo.contains("shader_type sky"))
+				if scrive and ramo != "computer":
+					verifica(r.contains("= al_motore("), "%s/%s passa il colore da al_motore(): %s" % [cartella, file, r])
+				if r.contains("source_color"):
+					var nome: String = r.get_slice(" : ", 0).get_slice(" ", 2)
+					verifica(testo.contains("da_foto(%s)" % nome) or testo.contains("da_foto(texture(%s," % nome)
+							or testo.contains(" = texture(%s, " % nome) and testo.contains(".rgb = da_foto("), "%s/%s legge %s con da_foto()" % [cartella, file, nome])
+			if testo.contains("blend_premul_alpha"):
+				verifica(testo.contains("#if CURRENT_RENDERER == RENDERER_COMPATIBILITY\nrender_mode unshaded, blend_mix"), file + " nel browser si fonde con blend_mix")
+			# col sole che fa ombra quel renderer somma male luce e riempimento: vedi luce_tutta in comune/aria.gdshaderinc
+			if testo.contains("void light()"):
+				verifica(testo.contains("SPECULAR_LIGHT += luce_tutta(") and testo.contains("fog_disabled"), file + " nel browser mette tutto nella luce del sole")
+			verifica(not testo.contains("(quote,") or testo.count("(quote,") == testo.count("quota_di(quote,"), file + " legge le quote con quota_di()")
+	verifica(visti >= 9, "shader del mondo controllati: %d" % visti)
+
+
+## i due byte nei canali R e G devono dare la stessa quota della mappa a 16 bit
+func prova_le_quote_nel_browser_sono_esatte() -> void:
+	var valori: Array[int] = [0, 1, 255, 256, 4660, 40000, 65279, 65535]
+	var byte := PackedByteArray()
+	byte.resize(16)
+	for i: int in valori.size():
+		byte.encode_u16(i * 2, valori[i])
+	var img: Image = GrigliaQuote.in_due_canali(Image.create_from_data(4, 2, false, Image.FORMAT_R16, byte))
+	for i: int in valori.size():
+		var c: Color = img.get_pixel(i % 4, i / 4)
+		verifica(int(round(c.r * 255.0) + round(c.g * 255.0) * 256.0) == valori[i], "quota %d in due canali" % valori[i])
+
+
+## poche stelle brillanti e tante appena visibili, col centro a punta: tutte forti e piatte sembravano neve
+func prova_le_stelle_non_sono_fiocchi() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://cielo/cielo.gdshader")
+	var riga: String = testo.get_slice("punto *= punto * (", 1).get_slice(") * (grandezza / raggio)", 0)
+	uguale(riga, "0.07 + 0.30 * m2 + 1.9 * m2 * m2 * m2 * m2", "le grandezze delle stelle sono quelle guardate in foto")
+	var forti: int = 0
+	for i: int in 1000:
+		var m2: float = pow((i + 0.5) / 1000.0, 2.0)
+		if 0.07 + 0.30 * m2 + 1.9 * m2 * m2 * m2 * m2 > 0.8:
+			forti += 1
+	verifica(forti < 200, "brillano meno di una stella su cinque (%d su mille)" % forti)
+
+
+## coperto e pioggia coprono mezzo schermo: cielo e aria si calcolano ai vertici, a ogni punto costavano tre volte tanto
+func prova_coperto_e_pioggia_non_calcolano_il_cielo_a_ogni_punto() -> void:
+	for via: String in ["nuvole/sagome/velo.gdshader", "nuvole/sagome/sagoma.gdshader", "cielo/tende.gdshader"]:
+		var testo: String = FileAccess.get_file_as_string("res://" + via)
+		verifica(testo.contains("void fragment()"), via + " si legge")
+		var punti: String = testo.get_slice("void fragment()", 1)
+		for cara: String in ["aria_verso(", "aria_coperta(", "cielo_colore(", "luce_cielo("]:
+			verifica(not punti.contains(cara), "%s non chiama %s in fragment()" % [via, cara])

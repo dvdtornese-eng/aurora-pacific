@@ -30,6 +30,7 @@ var _terreno: TerrenoIsole
 var _piante: PianteIsole
 var _alto: TerrenoAlto                    ## solo per le mappe di tipo «alta» (isole grandi e montuose, come Oahu)
 var _vegetazione: VegetazioneAlta         ## idem: canna e alberi attorno alla camera
+var _case: CaseAlte                       ## idem: le case vere, nelle mappe che ne hanno (Giappone)
 var _camera: Camera3D
 var _profilo: ProfiloGrafico
 
@@ -47,10 +48,10 @@ func imposta_mappa(id: String) -> void:
 		push_error("Isole: manca " + via)
 		return
 	mappa = JSON.parse_string(FileAccess.get_file_as_string(via))
-	var r: Array = mappa["rettangolo"]
-	var lati: Array = mappa["lati"]
-	_globale = GrigliaQuote.new(r[0], r[1], mappa["passo"], int(lati[0]), int(lati[1]), mappa["quota_min"], mappa["quota_max"],
-			FileAccess.get_file_as_bytes(MAPPE + String(mappa["file"])))
+	_globale = GrigliaQuote.di_mappa(mappa)
+	if _globale == null:
+		push_error("Isole: mancano le quote di " + id)
+		return
 	var cartella: String = DATI + id + "/"
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cartella + "isole.json"))
 	var alta: bool = mappa.get("tipo", "") == "alta"
@@ -67,6 +68,7 @@ func imposta_mappa(id: String) -> void:
 	_piante = null
 	_alto = null
 	_vegetazione = null
+	_case = null
 	if alta:
 		_monta_alta(cartella, info)
 		if _profilo != null:
@@ -111,6 +113,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 	_alto = TerrenoAlto.new()
 	_alto.prepara(_globale.x0, _globale.z0, _globale.nx * _globale.passo, int(info["albero"]["livelli"]),
 			GrigliaQuote.apri_gz(cartella + "albero.bin"), largo)
+	_alto.unita = info["albero"].get("unita", 0.1)
 	for nome: String in info["aree"]:
 		var a: Dictionary = info["aree"][nome]
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
@@ -136,6 +139,14 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
 		_vegetazione.aggiungi_area(r, a["passo"], GrigliaQuote.apri_gz(cartella + "piante_" + nome + ".bin"))
 	_suolo.add_child(_vegetazione)
+	if info.has("case"):
+		var modelli: PackedScene = load(info["case"]["modelli"]) as PackedScene if ResourceLoader.exists(info["case"]["modelli"]) else null
+		if modelli != null:
+			_case = CaseAlte.new()
+			_case.prepara(quota, modelli, GrigliaQuote.apri_gz(cartella + String(info["case"]["file"])))
+			_suolo.add_child(_case)
+		else:
+			push_warning("Isole: mancano le case di " + String(mappa["id"]))
 
 
 func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome: String, area: Vector4, sole: Dictionary) -> ShaderMaterial:
@@ -160,7 +171,7 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 		var c := Vector2(p["centro"][0], p["centro"][1])
 		piste.append(Vector4(c.x, c.y, p["direzione"][0], p["direzione"][1]))
 		var tipo: int = ["erba", "cemento", "asfalto", "corallo"].find(p.get("tipo", "erba"))
-		misure.append(Vector3(float(p["lunghezza"]) / 2.0, float(p["larghezza"]) / 2.0, tipo))
+		misure.append(Vector3(float(p["lunghezza"]) / 2.0, float(p["larghezza"]) / 2.0, tipo + clampf(p.get("usura", 0.0), 0.0, 0.95)))
 		var giro := Rect2(c, Vector2.ZERO).grow(float(p["lunghezza"]) / 2.0 + float(p["larghezza"]) / 2.0 + 20.0)
 		# solo le piste che cadono in quest'area: nelle altre piastrelle il conto si salta
 		if Rect2(area.x, area.y, area.z, area.w).intersects(giro):
@@ -185,15 +196,17 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	if _alto != null:
 		_alto.imposta_profilo(p)
 		_vegetazione.imposta_profilo(p)
+		if _case != null:
+			_case.imposta_profilo(p)
 		return
 	if _terreno == null:
 		return
 	_terreno.imposta_profilo(p)
 	_piante.imposta_profilo(p)
-	if (p.renderer == &"mobile") != _ridotte:
-		_vesti(p.renderer == &"mobile")
+	if p.leggero() != _ridotte:
+		_vesti(p.leggero())
 	for m: ShaderMaterial in _materiali:
-		m.set_shader_parameter(&"rilievo_fine", p.renderer != &"mobile")
+		m.set_shader_parameter(&"rilievo_fine", not p.leggero())
 		m.set_shader_parameter(&"chiome_da", p.piante_raggio * PianteIsole.FINE_CESPUGLI)
 
 
@@ -215,6 +228,8 @@ func _process(_delta: float) -> void:
 	elif _alto != null:
 		_alto.aggiorna(vero)
 		_vegetazione.aggiorna(vero)
+		if _case != null:
+			_case.aggiorna(vero)
 
 
 func _segui_origine(_salto: Vector3) -> void:

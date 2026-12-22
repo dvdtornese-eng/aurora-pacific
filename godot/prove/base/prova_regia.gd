@@ -23,6 +23,13 @@ func prova_aereo_nel_rettangolo_sicuro() -> void:
 			var largo: float = Inquadratura.LARGO_IN_PIEDI * 1.06 if sch.aspect() < 1.0 else Inquadratura.larghezza_sicura(sch) + 1e-3
 			verifica(r.size.x > 0.1 and r.size.x <= largo, "%s, %s: largo %.2f, massimo %.2f" % [s, a, r.size.x, largo])
 			verifica(r.position.y > 0.09 and r.end.y < 0.73, "%s, %s: dall'alto da %.2f a %.2f" % [s, a, r.position.y, r.end.y])
+			# anche piano, appena staccati da terra, quando la camera gli sta più vicina
+			var tabella: PackedFloat32Array = Inquadratura.per_velocita(AEREI[a], 60.0, sch)
+			for vel: float in [30.0, 37.0, 45.0, 52.0, 60.0, 71.0, 82.0, 140.0]:
+				var q: float = Inquadratura.quanto_a(tabella, vel)
+				var v: Rect2 = Inquadratura.proietta(Inquadratura.sagoma(AEREI[a]), Inquadratura.distanza(vel) * q, Inquadratura.SOPRA * q, campo, sch.aspect())
+				verifica(v.size.x > 0.05 and v.size.x <= largo * 1.02 and (sch.aspect() < 1.0 or v.end.y < 0.735),
+						"%s, %s a %d m/s: largo %.2f, massimo %.2f, fino a %.2f" % [s, a, vel, v.size.x, largo, v.end.y])
 			if a in ["F4F", "A6M"] and sch.aspect() > 1.0:
 				vicino(k, 1.0, 1e-6, "%s: per i caccia la camera non si allontana (%s)" % [s, a])
 
@@ -129,7 +136,46 @@ func prova_tutte_le_viste() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
+func _aereo(tipo: StringName) -> VistaAereo:
+	var a: Aereo = Aereo.new()
+	a.tipo = tipo
+	a.metti(Vector3(0.0, 400.0, 0.0), Vector3.FORWARD, 110.0)
+	var v: VistaAereo = VistaAereo.new()
+	radice.add_child(v)
+	v.prepara(a, load("res://profili/web.tres") as ProfiloGrafico)
+	return v
+
+
+## 22/12, Davide cambiando visuale: su otto aerei la cabina è dipinta e da dentro si vedeva attraverso il modello; sugli altri la testa
+## del pilota stava davanti alla camera
+func prova_visuale_dalla_cabina() -> void:
+	var r: Regia = (load("res://regia/regia.tscn") as PackedScene).instantiate() as Regia
+	radice.add_child(r)
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei/"):
+		var v: VistaAereo = _aereo(StringName(id))
+		r.metti_vista(Regia.Vista.INSEGUI)
+		r.inquadra(v)
+		var trovata: bool = false
+		for i: int in Regia.GIRO.size():
+			r.cambia_vista()
+			r.camera_di_gioco(1.0 / 60.0)
+			if r.vista == Regia.Vista.CABINA:
+				trovata = true
+				verifica(v.pilota() != null and v.pilota().in_soggettiva, "%s: dalla cabina la testa del pilota deve sparire" % id)
+			elif v.pilota() != null:
+				verifica(not v.pilota().in_soggettiva, "%s: da fuori la testa del pilota deve esserci" % id)
+		uguale(trovata, v.scheda.punti.has(&"occhi"), "%s: la visuale dalla cabina c'è solo con un abitacolo vero" % id)
+		if not trovata:
+			r.metti_vista(Regia.Vista.CABINA)
+			verifica(r.vista != Regia.Vista.CABINA, "%s: la cabina non si può chiedere" % id)
+		v.free()
+	r.free()
+
+
 func prova_filmato() -> void:
+	var finestra: Window = radice.get_tree().root      # senza schermo nasce di 64 pixel: per la camera sarebbe un telefono minuscolo
+	var prima: Vector2i = finestra.size
+	finestra.size = Vector2i(1280, 720)
 	var s: ScenaVolo = _scena()
 	var f: Filmato = Filmato.da_dizionario({ "id": "prova", "battute": [{ "a": 0.5, "frase": "ciao" }, { "a": 1.5, "frase": "via" }], "inquadrature": [
 		{ "dura": 1.0, "camera": "legata", "chi": "giocatore", "da": [14, 2, -6], "a": [11, 1, 2], "fov": [36, 32] },
@@ -155,6 +201,7 @@ func prova_filmato() -> void:
 	s.regia.salta()
 	uguale(Engine.time_scale, 1.0, "saltando si torna al tempo vero")
 	verifica(not Filmato.errori({ "id": "x", "inquadrature": [{ "dura": 0.4, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1], "boh": 1 }] }).is_empty(), "un filmato sbagliato si riconosce")
+	finestra.size = prima
 	Mondo.metti_origine(Vector3.ZERO)
 
 

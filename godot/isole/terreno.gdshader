@@ -4,12 +4,19 @@
 // I bordi netti (riva, strade, piste) vengono da distanze con segno, non da maschere a quadretti.
 // Letture di texture per pixel: 7 sul telefono, 8 col rilievo fine (più le ombre del motore).
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_disabled, ambient_light_disabled, fog_disabled;      // l'aria la mette light(): vedi luce_tutta in aria.gdshaderinc
+#else
 render_mode cull_disabled, ambient_light_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
+#include "res://isole/centro.gdshaderinc"
+#include "res://isole/quote.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
-uniform sampler2D quote : repeat_disable, filter_linear;                 // R: quota (16 bit)
+uniform sampler2D quote : repeat_disable, filter_linear;                 // quota (16 bit): si legge con quota_di()
 uniform sampler2D maschere : repeat_disable, filter_linear_mipmap_anisotropic;       // R costa, G macchia, B strade, A erba/terra
 uniform vec4 area;                                                       // x0, z0, largo, lungo
 uniform vec2 scala_quote;                                                // quota di R = 0, escursione
@@ -22,10 +29,19 @@ uniform vec4 taglio0;
 uniform vec4 taglio1;
 uniform vec4 taglio2;
 
+#ifdef NEL_BROWSER
+// sabbia, detriti ed erba sono grana quasi uniforme: senza anisotropia a occhio non cambia e il terreno degli atolli
+// costa circa il 10% in meno (misurato in Chromium, non su un iPhone). La macchia la tiene, come le maschere: senza,
+// i bordi visti radenti si impastano
+uniform sampler2D t_sabbia : source_color, filter_linear_mipmap;
+uniform sampler2D t_detriti : source_color, filter_linear_mipmap;
+uniform sampler2D t_erba : source_color, filter_linear_mipmap;
+#else
 uniform sampler2D t_sabbia : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D n_sabbia : hint_normal, filter_linear_mipmap;
 uniform sampler2D t_detriti : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_erba : source_color, filter_linear_mipmap_anisotropic;
+#endif
+uniform sampler2D n_sabbia : hint_normal, filter_linear_mipmap;
 uniform sampler2D t_macchia : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_rumore : filter_linear_mipmap;
 
@@ -42,12 +58,16 @@ uniform vec4 scivolo;               // da x, z a x, z
 
 varying vec3 mondo;                 // nella scena
 varying vec3 v_normale;
+varying flat vec3 v_normale_ferma;
 varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float ombra_nubi;
+#ifdef NEL_BROWSER
+varying vec3 v_riempie;             // da fragment() a light(): la luce del cielo
+#endif
 
 float leggi_quota(vec2 p) {
-	return textureLod(quote, (p - area.xy) / area.zw, 0.0).r * scala_quote.y + scala_quote.x;
+	return quota_di(quote, (p - area.xy) / area.zw) * scala_quote.y + scala_quote.x;
 }
 
 void vertex() {
@@ -59,10 +79,15 @@ void vertex() {
 	v_normale = normalize(vec3(-dx, 2.0 * passo_quote, -dz));
 	VERTEX.y = h + min(VERTEX.y, 0.0) * (length(MODEL_MATRIX[0].xyz) / gonna_celle * 0.6 + 0.5);
 	mondo = vec3(w.x, h, w.z);
+	v_cella = cella_di(w, h, length(MODEL_MATRIX[0].xyz) / gonna_celle, CAMERA_POSITION_WORLD);
 	v_cielo = luce_cielo(v_normale);
-	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+	v_normale_ferma = v_normale;
+	v_cielo_fermo = vec4(v_cielo, h);
+	v_aria = aria_coperta(mondo, CAMERA_POSITION_WORLD, terra_coperta(mondo, CAMERA_POSITION_WORLD));
 	ombra_nubi = sole_tra_nuvole(mondo);
 	NORMAL = vec3(0.0, 1.0, 0.0);
+	// da alta quota il mare lontano è alzato fino all'orizzonte vero: la terra lo segue, se no finisce sott'acqua
+	VERTEX.y = terra_alzata(vec3(w.x, VERTEX.y, w.z), CAMERA_POSITION_WORLD);
 }
 
 bool dentro(vec2 p, vec4 r) {
@@ -87,16 +112,20 @@ float riga(float x, float mezza, float morbido) {
 }
 
 void fragment() {
-	vec2 p = mondo.xz + origine.xz;
-	float h = mondo.y;
+	vec2 qui = punto_a_terra(mondo, CAMERA_POSITION_WORLD);
+	vec2 p = qui + origine.xz;
+	float h = qui == mondo.xz ? mondo.y : leggi_quota(p);
 	if (corona && (dentro(p, taglio0) || dentro(p, taglio1) || dentro(p, taglio2) || h < -0.75)) {
 		discard;
 	}
-	float dist = length(mondo - CAMERA_POSITION_WORLD);
+	float dist = length(vec3(qui.x, h, qui.y) - CAMERA_POSITION_WORLD);
 	float pix = max(length(fwidth(p)), 0.05);
 	// lontano la terra sott'acqua non si disegna: la copre il mare (e con la profondità a 24 bit, che il mare tiene un
 	// poco indietro, si vedrebbe attraverso)
-	if (h < mix(-4.0, -0.05, smoothstep(150.0, 600.0, dist))) {
+	// (un triangolo che parte da terra resta: il taglio netto lungo la riva lo fa il mare, che l'antialias vede)
+	float sommersa = mix(-4.0, -0.05, smoothstep(150.0, 600.0, dist));
+	bool lontano = da_lontano(CAMERA_POSITION_WORLD);
+	if (h < sommersa && !(lontano && v_cielo_fermo.w > sommersa)) {
 		discard;
 	}
 
@@ -108,9 +137,11 @@ void fragment() {
 	vec4 r2 = texture(t_rumore, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / 29.0);
 	vec2 p_sabbia = p / 5.3;
 	vec4 sab = texture(t_sabbia, p_sabbia);
-	vec3 det = texture(t_detriti, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 7.7).rgb;
-	vec3 erb = texture(t_erba, p / 9.3 + (r2.ba - 0.5) * 0.12).rgb;
+	sab.rgb = da_foto(sab.rgb);
+	vec3 det = da_foto(texture(t_detriti, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 7.7).rgb);
+	vec3 erb = da_foto(texture(t_erba, p / 9.3 + (r2.ba - 0.5) * 0.12).rgb);
 	vec4 mac = texture(t_macchia, mat2(vec2(0.28, 0.96), vec2(-0.96, 0.28)) * p / 21.0 + (r2.rg - 0.5) * 0.1);
+	mac.rgb = da_foto(mac.rgb);
 
 	float costa = (m.r - 0.5) * 128.0;        // metri dalla riva, positivi a terra
 	float strada = (m.b - 0.5) * 8.0;         // metri dentro strade e spiazzi (fra -4 e 4)
@@ -319,7 +350,8 @@ void fragment() {
 	}
 
 	// ---- rilievo: la normale della mappa, più la grana da vicino ----
-	vec3 n = normalize(v_normale);
+	// lontano in un punto stanno decine di dune: la loro normale media guarda in su
+	vec3 n = lontano ? normalize(mix(v_normale_ferma, vec3(0.0, 1.0, 0.0), smoothstep(PIANO_DA, 4000.0, dist))) : normalize(v_normale);
 	// sui lavori di terra le facce ripide si addolciscono: col sole basso quella in ombra non deve diventare un tratto nero
 	n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.5 * smoothstep(0.010, 0.050, 1.0 - n.y)));
 	if (rilievo_fine) {
@@ -331,13 +363,18 @@ void fragment() {
 	float ao = mix(1.0, 0.60 + 0.40 * mac.a, w_macchia * (1.0 - w_strada) * (1.0 - sotto) * (1.0 - alta));
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = col * ao;
+	ALBEDO = al_motore(col * ao);
 	ROUGHNESS = ruvido;
 	// la macchia con il sole basso si schiarisce alla luce del cielo (dall'alto no: ci pensa già la foschia)
 	float schiarita = mix(1.0, schiarita_fogliame(aria_sole_vero().y, 3.2), w_macchia * (1.0 - w_spiaggia) * (1.0 - w_strada)
 			* (1.0 - smoothstep(1500.0, 4500.0, dist)));
-	EMISSION = col * (v_cielo * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	vec3 riempie = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+#ifdef NEL_BROWSER
+	v_riempie = riempie;
+#else
+	EMISSION = riempie;
 	FOG = v_aria;
+#endif
 }
 
 void light() {
@@ -345,10 +382,16 @@ void light() {
 	float nl = dot(NORMAL, LIGHT);
 	float diffusa = clamp(nl * 0.85 + 0.17 * smoothstep(0.0, 0.25, nl), 0.0, 1.0);
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
-	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;
-	DIFFUSE_LIGHT += diffusa * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) : 1.0;
+	vec3 arriva = ATTENUATION * LIGHT_COLOR / PI * ombra;
+	float lucido = 0.0;
 	if (ROUGHNESS < 0.5) {
-		float lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0);
-		SPECULAR_LIGHT += lucido * (0.5 - ROUGHNESS) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+		lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0) * (0.5 - ROUGHNESS);
 	}
+#ifdef NEL_BROWSER
+	SPECULAR_LIGHT += luce_tutta(arriva * (ALBEDO * diffusa + lucido), LIGHT, VIEW_MATRIX, v_riempie, v_aria);
+#else
+	DIFFUSE_LIGHT += arriva * diffusa;
+	SPECULAR_LIGHT += arriva * lucido;
+#endif
 }

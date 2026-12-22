@@ -1,0 +1,114 @@
+extends "res://prove/nucleo/base_giocate.gd"
+## Operazione 10, Okinawa e la fine: ogni missione si vince giocando e non si vince a mani ferme.
+
+
+## op10-m4: due Corsair sopra due navi. Ruby Uno, senza colpi, fa sbagliare il suo; da solo e con la contraerea non basta
+func prova_op10_m4_il_picchetto() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m4", 0.5, 2)     # col seme 1 Ruby Uno butta giù «h4» prima di restare a secco
+	for id: StringName in [&"a_secco", &"h4_giu", &"ha_sbandato", &"a_vuoto", &"cessato"]:
+		verifica(b.storia.scattati.has(id), "op10-m4: si passa da «%s»" % id)
+	verifica(b.vivi(&"hadley") == 1 and b.vivi(&"evans") == 1, "op10-m4: le due navi sono a galla")
+	uguale(_gioca(&"op10-m4", 0.0, 1, "medio", true).esito, &"sconfitta", "op10-m4: Ruby Uno e la contraerea non bastano da soli")
+
+
+## come quel giorno: chi ha finito i colpi e sta addosso agli attaccanti ne fa cadere qualcuno in mare accanto alla nave
+func prova_op10_m4_senza_sparare() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-m4").duplicate(true), 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op10-m4", 1)
+	chi.bravura = 0.5
+	var nel_bianco: int = 0
+	while not b.finita and b.secondi() < 600.0:
+		b.eventi.clear()
+		var c: ComandiVolo = chi.decidi(b)
+		c.fuoco = false
+		b.passo(c)
+		b.passo_n += 1
+		nel_bianco += int(b.mondo.nuvola(b.giocatore.pos, b.secondi()) > 0.15)
+	verifica(nel_bianco < b.passo_n * 0.02, "op10-m4: la battaglia si vede, non sta dentro una nuvola (%.1f%% del tempo)" % (100.0 * nel_bianco / b.passo_n))
+	var fuori: int = 0
+	for id: String in b.storia.scattati:
+		fuori += int(id.ends_with("_giu") and id not in ["h4_giu", "due_giu"])
+	nota("senza sparare: %s in %.0f s, %d attaccanti fuori strada, Hadley %d colpi, Evans %d" % [b.esito, b.secondi(), fuori, b.per_nave[&"hadley"].bombe, b.per_nave[&"evans"].bombe])
+	verifica(fuori >= 2, "op10-m4: chi sta addosso senza sparare ne manda fuori strada almeno due (%d)" % fuori)
+
+
+## op10-g1: chi ha i Corsair in coda entra nella nuvola, conta fino a dieci e li ritrova davanti; poi si torna a difendere il campo
+func prova_op10_g1_la_nuvola() -> void:
+	# con le regole 12 chi salta il filmato vince con 6 semi su 8 (perde col 4 e col 5), chi lo guarda con tutti quelli provati
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-g1", 0.5, 1)
+	for id: StringName in [&"sparito", &"fuori_ora", &"davanti", &"mollano", &"dalla_spiaggia", &"aiuto", &"cessato"]:
+		verifica(b.storia.scattati.has(id), "op10-g1: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"testardo"), "op10-g1: chi si nasconde non viene rimproverato")
+	uguale(_gioca(&"op10-g1", 0.0, 4, "medio", true).esito, &"sconfitta", "op10-g1: il Vecchio e la contraerea non bastano da soli")
+
+
+## la nuvola del gesto c'è davvero, sulla strada del giocatore: quando il Vecchio conta si è dentro, e quando si esce i Corsair sono vicini
+func prova_op10_g1_la_nuvola_c_e() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-g1").duplicate(true), 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op10-g1", 1)
+	chi.bravura = 0.5
+	var fermo: float = 15.0      # come chi guarda il filmato: dritto finché non finisce
+	var dentro: Dictionary[StringName, bool] = {}
+	var vicini_m: float = INF
+	while not b.finita and b.secondi() < 80.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b) if b.secondi() >= fermo else ComandiVolo.new())
+		b.passo_n += 1
+		for id: StringName in [&"sparito", &"nel_bianco", &"fuori_ora"]:
+			if b.storia.scattati.has(id) and not dentro.has(id):
+				dentro[id] = b.mondo.nuvola(b.giocatore.pos, b.secondi()) > 0.35
+		if b.storia.scattati.has(&"fuori_ora"):
+			for a: Mezzo in b.mezzi_di(&"coppia"):
+				vicini_m = minf(vicini_m, a.pos.distance_to(b.giocatore.pos))
+	nota("dentro la nuvola: %s; all'uscita i Corsair a %.0f m" % [dentro, vicini_m])
+	for id: StringName in [&"sparito", &"nel_bianco", &"fuori_ora"]:
+		verifica(dentro.get(id, false), "op10-g1: a «%s» si è dentro una nuvola" % id)
+	verifica(vicini_m < 600.0, "op10-g1: quando si esce i Corsair sono vicini (%.0f m)" % vicini_m)
+
+
+## op10-s2: gli aerei in bella vista sono finti e non bruciano mai; quelli veri si trovano nel bosco, e si vince bruciandone tre file
+func prova_op10_s2_gli_spaventapasseri() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-s2", 0.5, 1)
+	for id: StringName in [&"non_brucia", &"alberi", &"brucia_uno", &"decollano", &"basta", &"fuori"]:
+		verifica(b.storia.scattati.has(id), "op10-s2: si passa da «%s»" % id)
+	for i: int in range(1, 6):
+		verifica(b.in_piedi(StringName("finti_%d" % i)), "op10-s2: la fila finta %d non è bruciata" % i)
+
+
+## il gesto: chi rientra da un lato nuovo trova la contraerea che tace, chi torna da quello di prima la trova sveglia e si sente dire perché
+func prova_op10_s2_cambiare_lato() -> void:
+	var nuovo: Dictionary = _entra_due_volte([-6300, 0])
+	var stesso: Dictionary = _entra_due_volte([5200, 0])
+	nota("batterie sveglie rientrando: da un lato nuovo %d, dallo stesso %d" % [nuovo["sveglie"], stesso["sveglie"]])
+	uguale(nuovo["sveglie"], 0, "op10-s2: da un lato nuovo tacciono tutte")
+	verifica(int(stesso["sveglie"]) >= 3, "op10-s2: dal lato di prima sono già sveglie (%d)" % stesso["sveglie"])
+	verifica(not nuovo["detto"] and stesso["detto"], "op10-s2: il Due lo dice solo a chi torna dallo stesso lato")
+
+
+## passa sulle file finte da est, va fino a `da` e rientra: quante batterie leggere sono sveglie quando è di nuovo sul campo
+func _entra_due_volte(da: Array) -> Dictionary:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-s2").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-s2", 1) as PilotaMissione
+	chi.bravura = 0.5
+	var volta: int = 0            # 0 la prima passata, 1 fuori dal lato scelto, 2 rientra
+	while b.secondi() < 260.0:
+		var d: float = Vector2(b.giocatore.pos.x + 560.0, b.giocatore.pos.z + 200.0).length()
+		if volta == 0 and b.storia.scattati.has(&"passati"):
+			volta = 1
+			chi._copione = [{"fai": "vai", "dove": da, "quota": 420.0}]
+		elif volta == 1 and d > 4200.0:
+			volta = 2
+			chi._copione = [{"fai": "vai", "dove": [-560, -200], "quota": 420.0}]
+		elif volta == 2 and d < 2300.0:
+			var sveglie: int = b.batterie.filter(func(x: Batteria) -> bool: return x.accesa and String(x.nome).begins_with("lato_")).size()
+			for i: int in 120:
+				b.passo(chi.decidi(b))
+				b.passo_n += 1
+			return {"sveglie": sveglie, "detto": b.storia.scattati.keys().any(func(id: String) -> bool: return id.begins_with("stesso_"))}
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	return {"sveglie": -1, "detto": false}

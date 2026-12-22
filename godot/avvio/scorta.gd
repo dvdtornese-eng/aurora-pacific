@@ -4,6 +4,9 @@ extends Node
 ## il volto che parla non vada a scatti. Ciò che ha preso resta in memoria finché la scorta vive: Principale la butta tornando al menu.
 
 const INSIEME: int = 2
+## chi spiega la missione e la commenta alla fine: uno della parte di chi gioca
+const VOLTI: Dictionary[String, StringName] = {"usa": &"pilota-usa", "giappone": &"pilota-giap"}
+const VOLTO: String = "res://personaggi/%s/%s.tscn"
 
 var pronte: Dictionary[String, Resource] = {}
 
@@ -22,16 +25,35 @@ static func elenco(missione: Dictionary, profilo: ProfiloGrafico) -> PackedStrin
 	var t: PackedStringArray = [Principale.SCENE[&"volo"]]
 	for nome: StringName in ScenaVolo.PEZZI_MONDO + ScenaVolo.PEZZI_ALTRI:
 		t.append("res://%s/%s.tscn" % [nome, nome])
+	t.append(Paracadutista.CALOTTA)                             # si apre a metà battaglia: non deve arrivare dal disco lì
+	t.append_array(modelli(missione, profilo))
+	return t
+
+
+## chi parla in questa missione. Nel browser arriva solo il suo volto: l'altro non c'è
+static func volto(missione: Dictionary) -> StringName:
+	return VOLTI.get(str((missione.get("giocatore", {}) as Dictionary).get("parte", "usa")), &"pilota-usa")
+
+
+## i modelli degli aerei, delle navi, dei bersagli e dei cannoni a terra della missione (o di chi ne fa le veci); con il profilo, anche le loro immagini
+static func modelli(missione: Dictionary, profilo: ProfiloGrafico = null) -> PackedStringArray:
+	var t: PackedStringArray = []
 	var prima: Dictionary = SchedaMezzo.ripieghi
 	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
 	for g: Dictionary in [missione.get("giocatore", {})] + (missione.get("gruppi", []) as Array):
 		_mezzo(t, SchedaMezzo.di(StringName(g.get("tipo", ""))), g.get("livrea", ""), profilo)
 	for n: Dictionary in missione.get("navi", []):
 		_mezzo(t, SchedaMezzo.di(StringName(n["tipo"]), &"nave"), n.get("livrea", ""), profilo)
+	var a_terra: Array[StringName] = []
 	for x: Dictionary in missione.get("bersagli", []):
-		var cat: StringName = VistaTerra.cartella(StringName(x["tipo"]))
+		a_terra.append(StringName(x["tipo"]))
+	for x: Dictionary in missione.get("contraerea", []):       # quella a bordo è già nel modello della nave
+		if not x.has("nave"):
+			a_terra.append(StringName(x["arma"]))
+	for tipo: StringName in a_terra:
+		var cat: StringName = VistaTerra.cartella(tipo)
 		if cat != &"":
-			_mezzo(t, SchedaMezzo.di(StringName(x["tipo"]), cat), "", profilo)
+			_mezzo(t, SchedaMezzo.di(tipo, cat), "", profilo)
 	SchedaMezzo.ripieghi = prima
 	return t
 
@@ -39,7 +61,7 @@ static func elenco(missione: Dictionary, profilo: ProfiloGrafico) -> PackedStrin
 static func _mezzo(t: PackedStringArray, s: SchedaMezzo, livrea: String, profilo: ProfiloGrafico) -> void:
 	if s == null:
 		return
-	for via: String in [s.scena] + Array(Vestito.immagini(s, profilo, livrea)):
+	for via: String in [s.scena] + (Array(Vestito.immagini(s, profilo, livrea)) if profilo != null else []):
 		if not via in t:
 			t.append(via)
 

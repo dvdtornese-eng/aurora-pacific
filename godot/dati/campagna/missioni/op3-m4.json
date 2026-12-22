@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-06-04", "fuso": -12, "lat": 31.0, "lon": -176.0, "ora": 12.1, "livello": 0.3, "foschia": 0.1, "vento": [0, 0, 0] },
  "area": { "centro": [0, 0], "raggio_m": 18000, "tetto_m": 5500, "richiamo": "op3-m4.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "f4f": "f6f", "d3a": "b5n", "astoria": "fletcher", "portland": "fletcher", "pensacola": "fletcher", "hammann": "fletcher" },
+ "ripiego_modelli": { "f4f": "f6f", "d3a": "b5n", "astoria": "minneapolis", "portland": "minneapolis", "pensacola": "minneapolis", "hammann": "fletcher" },
 
  "punti": {
   "ovest": [-17000, 600, 6000],
@@ -72,7 +72,7 @@
  ],
 
  "obiettivi": [
-  { "id": "nave", "genere": "principale", "testo": "op3-m4.obiettivo.nave",
+  { "id": "nave", "genere": "principale", "testo": "op3-m4.obiettivo.nave", "segna": ["val", "poppa", "capitano", "prua"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 2 },
     { "tipo": "una", "di": [
@@ -81,7 +81,7 @@
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "yorktown", "almeno": 2 },
     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "yorktown", "almeno": 4 } ] } },
-  { "id": "bombe", "genere": "dinamico", "testo": "op3-m4.obiettivo.bombe",
+  { "id": "bombe", "genere": "dinamico", "testo": "op3-m4.obiettivo.bombe", "segna": ["val"],
    "quando": { "tipo": "dopo", "innesco": "giu", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "finiti", "secondi": 0 },
    "fallisce": { "tipo": "tutte", "di": [

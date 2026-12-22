@@ -31,6 +31,15 @@ var gesto_da: float = 0.0
 
 var ordinato: Ordini.Ordine = Ordini.Ordine.NESSUNO   ## l'ordine del giocatore che sta eseguendo, finché non riceve un altro compito
 var obbedisce: bool = true                      ## falso: la missione non lascia che il giocatore gli dia ordini (Ordini)
+enum Partenza { IN_VOLO, SUL_PONTE, FATTA }
+var partenza: Partenza = Partenza.IN_VOLO       ## SUL_PONTE finché non sono tutti in volo e riuniti (Portaerei); FATTA = è decollato da lì
+var fermi: bool = false                         ## parcheggiati sul ponte: non partono mai
+var staccato: float = 0.0                       ## s: quando si è staccato l'ultimo
+
+var sciolti: bool = false                       ## l'attacco coordinato è finito, o non è mai stato chiesto: ognuno per sé (Insieme)
+var colpi_prima: int = 0                        ## colpi già presi quando il piano è cominciato
+var tregua: float = 0.0                         ## s senza nemici vicini mentre si tesse
+
 var protetto_fino: float = -1.0
 var salute_minima: float = 0.0
 
@@ -92,12 +101,16 @@ func assegna(nuovo: Dictionary, passo: int) -> void:
 	da = passo
 	tappa = 0
 	separati = false
+	sciolti = false
+	if sq != null:
+		sq.smetti_di_tessere()
 	via = nuovo.get("tipo", "") == "rientra"
 	fase.clear()
 	quando.clear()
 	if sq != null:
 		sq.stato = Squadriglia.Stato.CROCIERA
 		sq.ha_meta = false
+		sq.quota_minima = 30.0
 		for i: int in sq.membri.size():
 			libera(i, 0)
 

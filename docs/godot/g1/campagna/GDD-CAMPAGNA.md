@@ -97,20 +97,20 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Musica da Honolulu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla propria contraerea: ruote fuori, bassi, piano e dritti sotto il suo fuoco. Qui non si vince sparando. |
 | s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Passare rasente sopra la scia di un periscopio per mostrarla alle navi: le navi non vedono il sommergibile, vedono te. |
 | g1 · La scorta sopra Luzon | 8/12/1941 | Scorta + combattimento aereo | A6M Zero | Parlare con le ali: due colpi a destra e a sinistra per farsi guardare, per fermare il capo, per dire di no. |
-| g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Sganciare in volo orizzontale tenendo il proprio posto in formazione, protetti dalle mitragliatrici dei compagni. |
+| g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Fare quello che fa il capo, nello stesso momento: motori al minimo con lui, giù con lui nella pioggia, bombe quando cadono le sue. |
 
 **2. Doolittle e il Mar dei Coralli** (18 aprile - 8 maggio 1942)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante scegliendo l'attimo in cui la prua della nave sale. |
-| m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Mitragliare gli idrovolanti mentre corrono sull'acqua della rada, prima che si alzino. |
+| m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante nell'attimo in cui la prua della nave ricomincia a salire. |
+| m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Tornare indietro bassi, dopo la bomba, a guardare che cosa è stato colpito davvero: da quello che si riferisce dipende dove vanno i siluranti. |
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
-| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Difendere le navi con un lento bombardiere in picchiata, restando sempre sotto i seicento metri. |
-| s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Scegliere a voce il rapporto giusto, portaerei o incrociatori, dopo averli guardati da vicino. |
-| s2 · L'occhio sopra la flotta | 7/5/1942 | Pattugliamento + intercettazione | F4F Wildcat | Seguire tra i piovaschi un contatto dubbio e capire se è amico prima di sparare. |
-| g1 · Ultima pattuglia sulla Shoho | 7/5/1942 | Difesa della flotta | A6M Zero | Guadagnare minuti a una nave già condannata, poi obbedire all'ordine di lasciarla. |
-| g2 · La scorta del mattino | 8/5/1942 | Scorta + combattimento aereo | A6M Zero | Scendere a pelo d'acqua con gli aerosiluranti e aprire un varco nella pattuglia bassa di SBD. |
+| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
+| s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Portare il rapporto a mano: passare bassi e lenti sul ponte della propria portaerei e farci cadere il foglio. |
+| s2 · L'occhio sopra la flotta | 7/5/1942 | Intercettazione + pattugliamento | F4F Wildcat | Mettersi accanto a un contatto senza nome e riconoscerlo prima di sparare, mentre il compagno ha fretta. |
+| g1 · Ultima pattuglia sulla Shoho | 7/5/1942 | Difesa della flotta | A6M Zero | Tenere libero il ponte finché decollano gli ultimi tre, poi obbedire all'ordine e portarli via battendo le ali. |
+| g2 · La scorta del mattino | 8/5/1942 | Scorta + combattimento aereo | A6M Zero | Farsi inseguire: colpire una volta chi attacca gli aerosiluranti, tirarselo dietro, poi tornare subito dai propri. |
 
 **3. Midway** (3-7 giugno 1942)
 
@@ -120,29 +120,29 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · Sei Avenger da Midway | 4/6/1942 | Siluri + attacco a navi | TBF Avenger | Riportare a casa un aereo senza bussola, con il sole sull'ala sinistra, la voce del gregario e il fumo di Midway. |
 | m3 · Dieci e ventidue | 4/6/1942 | Attacco a navi + da portaerei | SBD Dauntless | La picchiata più lunga del gioco: quattromila metri quasi in verticale, con il mitragliere che conta le quote e la portaerei che riempie il mirino. |
 | m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: prima in quota, poi a pelo d'acqua, dove i siluranti ti passano sotto. I danni del primo attacco la rendono più lenta nel secondo. |
-| s1 · Navi a occidente | 3/6/1942 | Ricognizione | PBY Catalina | Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere. |
-| s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dalla scia di nafta e smettere di colpire quando si ferma. |
-| g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Mettersi sulla traiettoria di caccia che scendono dall'alto, sparano una volta e spariscono. |
-| g2 · Il cielo lasciato scoperto | 4/6/1942 | Difesa della flotta + pattugliamento | A6M Zero | Inseguire i siluranti in basso sapendo che ogni discesa lascia scoperto il cielo sopra le portaerei. |
+| s1 · La quarta portaerei | 4/6/1942 | Ricognizione | SBD Dauntless | Contare le navi nemiche dal bordo delle nuvole senza farsi vedere, poi tenere il muso verso casa mentre il mitragliere trasmette, anche con uno Zero che arriva di fronte. |
+| s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dal fumo, scendere solo quando la contraerea tace, e smettere di colpire quando si ferma: l'ultimo passaggio è una fotografia. |
+| g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Farsi trovare in mezzo: i caccia scendono dall'alto, sparano una volta e tirano dritto. Non serve abbatterli, serve salire prima e stare sulla loro strada. |
+| g2 · Il cielo lasciato scoperto | 4/6/1942 | Difesa della flotta + pattugliamento | A6M Zero | Difendere senza che nessuno ti guidi: sono le nuvole nere dei cannoni di scorta a dire da che parte arrivano. E ogni volta che scendi, il cielo sopra le portaerei resta vuoto. |
 
 **4. Guadalcanal** (7 agosto - 15 novembre 1942)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Coprire una portaerei col timone bloccato, che gira in cerchio e cambia sempre lato scoperto. |
+| m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Buttarsi in picchiata dietro ai bombardieri, dentro il fuoco delle proprie navi, sopra una portaerei che vira e sposta sempre il lato scoperto. |
 | m2 · Cactus, ora di pranzo | 26/8/1942 | Intercettazione + difesa di una base | F4F Wildcat | Guadagnare quota contro il tempo: chi arriva sopra i bombardieri colpisce per primo. |
-| m3 · Santa Cruz: colpire il ponte | 26/10/1942 | Da portaerei + attacco a navi | SBD Dauntless | Tornare e scoprire che il proprio ponte è fuori uso: si apponta altrove, nella pioggia. |
-| m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due sortite nella stessa missione: prima il siluro, poi le bombe, finché c'è luce. |
-| s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Cercare casse e fusti nascosti fra le palme della spiaggia, accanto alle navi arenate. |
+| m3 · Santa Cruz: colpire il ponte | 26/10/1942 | Da portaerei + attacco a navi | SBD Dauntless | Tornare e scoprire che la propria nave è ferma e brucia: si apponta su quella accanto, con il mitragliere che legge le palette ad alta voce. |
+| m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due uscite nella stessa missione: siluro, atterraggio vero a Henderson, mezzo carico di bombe a motore acceso, e di nuovo in volo. |
+| s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti. |
 | s2 · Occhi sulla Slot | 14/11/1942 | Ricognizione | SBD Dauntless | Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti. |
-| g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore. |
-| g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + pattugliamento | A6M Zero | Scegliere quale trasporto coprire, mentre le navi si fermano una dopo l'altra fino al tramonto. |
+| g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Restare: volare piano accanto a un bombardiere con un motore solo, e svegliare con le ali il gregario che si è addormentato. |
+| g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + intercettazione | A6M Zero | Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua. |
 
 **5. Nuova Guinea e il Mare di Bismarck** (dicembre 1942 - agosto 1943)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Fulmini sopra Buna | 27/12/1942 | Combattimento aereo | P-38 Lightning | Vincere solo tuffandosi e risalendo: chi gira stretto con gli Zero perde. |
+| m1 · Fulmini sopra Buna | 27/12/1942 | Combattimento aereo | P-38 Lightning | Uscire con la velocità: con uno Zero alle spalle non si vira, si corre dritti in picchiata, poi si ridà tutto alla quota. |
 | m2 · Il ponte di Wau | 6/2/1943 | Scorta + difesa di una base | P-38 Lightning | Coprire trasporti lenti che si infilano in una valle e si posano in salita. |
 | m3 · Il Mare di Bismarck | 3/3/1943 | Attacco a navi | B-25 Mitchell | Far rimbalzare la bomba sull'acqua contro il fianco della nave, poi saltarne gli alberi. |
 | m4 · Pioggia di paracadute su Wewak (finale) | 17/8/1943 | Attacco a terra | B-25 Mitchell | Attraversare le piste a filo di palme seminando grappoli di bombe appese ai paracadute. |
@@ -156,26 +156,26 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
 | m1 · Il giorno di San Valentino | 14/2/1943 | Scorta + combattimento aereo | F4U Corsair | Portare gli Zero che ti inseguono davanti alle mitragliatrici dei quadrimotori amici. |
-| m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i trenta metri in silenzio radio, seguendo solo bussola e orologio. |
+| m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
 | m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano. |
 | m4 · Armistice Day (finale) | 11/11/1943 | Difesa della flotta + combattimento aereo | F4U Corsair | Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare. |
-| s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Picchiare su una collina contesa senza sganciare oltre la linea dei fumogeni amici. |
-| s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota per cacciare gli aerei isolati che mitragliano la spiaggia dello sbarco. |
+| s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri. |
+| s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota, da solo, per scendere a cacciare gli Zero che mitragliano la spiaggia, e poi risalire. |
 | g1 · Operazione I | 7/4/1943 | Scorta + combattimento aereo | A6M Zero | Scendere in picchiata accanto ai Val e proteggerli quando escono bassi e lenti. |
-| g2 · Il cielo di Rabaul | 2/11/1943 | Difesa di una base + intercettazione | A6M Zero | Inseguire B-25 radenti fra le navi del porto evitando il tiro delle proprie batterie. |
+| g2 · Il cielo di Rabaul | 2/11/1943 | Difesa di una base + intercettazione | A6M Zero | Lasciare la preda: attaccare i B-25 bassi prima che arrivino alle navi, mollarli quando le navi sparano a tutto ciò che vola, riprenderli dall'altra parte. |
 
 **7. Gli atolli e Truk** (novembre 1943 - febbraio 1944)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Ombre nel tramonto | 20/11/1943 | Pattugliamento + difesa della flotta | F6F Hellcat | Cercare gli aerosiluranti come ombre nere contro il riflesso del tramonto sull'acqua. |
+| m1 · Ombre nel tramonto | 20/11/1943 | Difesa della flotta + pattugliamento | F6F Hellcat | Scendere a pelo d'acqua e cercare gli aerosiluranti come ombre nere contro la luce del tramonto; quando arrivano dal lato buio, passare oltre e rimetterli davanti al sole. |
 | m2 · Caccia nel buio | 26/11/1943 | Intercettazione + difesa della flotta | F6F Hellcat | Trovare i bombardieri nel buio dalle sole fiammelle dei loro scarichi. |
-| m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Decidere quando il cielo è abbastanza pulito per scendere: ogni caccia lasciato in volo ti attacca. |
-| m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Tenere il cielo sopra la laguna nemica mentre un idrovolante raccoglie un pilota caduto. |
+| m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Riconoscere: accodarsi ad aerei che il capo crede amici, guardarli due volte e decidere se sparare prima di lui. Poi scegliere a terra chi ha già il motore acceso. |
+| m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua. |
 | s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
 | s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Distinguere al buio una nave da un isolotto con il solo aiuto del radar. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |
-| g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che rullano e decollano fra gli aerei in fiamme. |
+| g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
 
 **8. Le Marianne** (11 giugno - agosto 1944)
 
@@ -194,13 +194,13 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · L'incursione da Luzon | 24/10/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Rompere una formazione enorme: chi perde i ranghi rinuncia, quindi disperdere vale quanto abbattere. |
+| m1 · L'incursione da Luzon | 24/10/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Non sparare: quando i nemici si chiudono in cerchio si resta sopra ad aspettare, il tempo di una sigaretta, finché il cerchio si rompe da solo. |
 | m2 · La Musashi nel Sibuyan | 24/10/1944 | Siluri + attacco a navi | TBF Avenger | Lanciare a tenaglia con un gregario, da due lati insieme, contro la stessa corazzata. |
 | m3 · Capo Engaño | 25/10/1944 | Attacco a navi + bombardamento | F6F Hellcat | Zittire prima un cacciatorpediniere di scorta, per aprire il varco alla picchiata sulla portaerei. |
 | m4 · Samar: tenerli occupati (finale) | 25/10/1944 | Attacco a navi + da portaerei | TBF Avenger | Fingere un attacco col siluro che non hai più, per far virare le navi nemiche. |
-| s1 · Il campo di Tacloban | 27/10/1944 | Difesa di una base + intercettazione | P-38 Lightning | Trovare incursori radenti nel crepuscolo e nel fumo, guidati solo dalle direzioni della radio. |
-| s2 · Guardia sul golfo | 1/11/1944 | Pattugliamento + difesa della flotta | F6F Hellcat | Incrociare fra sole e convoglio: ogni attaccante va fermato lontano, mai sopra le navi. |
-| g1 · Venti Zero per l'esca | 25/10/1944 | Difesa della flotta + intercettazione | A6M Zero | Difendere una flotta che fa da esca e scegliere quando ripiegare verso Luzon. |
+| s1 · Il campo di Tacloban | 27/10/1944 | Difesa di una base + intercettazione | P-38 Lightning | Trovare nel crepuscolo chi arriva raso terra, guidati solo dalla voce della torre: acqua, fuochino, fuoco. |
+| s2 · Guardia sul golfo | 1/11/1944 | Pattugliamento + difesa della flotta | P-38 Lightning | Contare gli amici che rientrano: il nemico si accoda a loro, e chi è di troppo va guardato da vicino. |
+| g1 · Venti Zero per l'esca | 25/10/1944 | Difesa della flotta + intercettazione | A6M Zero | Inseguire male: stare in coda al ricognitore che vi conta senza mai colpirlo, perché l'esca serve solo se lui la racconta. |
 | g2 · Cielo sopra Luzon | 5/11/1944 | Difesa di una base + intercettazione | A6M Zero | Decidere quale metà del campo salvare, gli hangar o i parcheggi: entrambe è quasi impossibile. |
 
 **10. L'ultima rotta: Iwo Jima e Okinawa** (febbraio - settembre 1945)
@@ -212,7 +212,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m3 · L'ultima uscita della Yamato | 7/4/1945 | Siluri + attacco a navi | TBF Avenger | Cercare il fianco scoperto di una corazzata sbandata, che cambia lato a ogni virata. |
 | m4 · Il picchetto numero 15 (finale) | 11/5/1945 | Difesa della flotta | F4U Corsair | Restare incollati a due piccole navi e lasciare gli inseguimenti lontani agli altri caccia. |
 | s1 · Uomini in mare | 7/4/1945 | Ricognizione + scorta | F6F Hellcat | Trovare canotti dalla tintura sull'acqua, poi proteggere l'idrovolante fermo in mare. |
-| s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare direzione a ogni passaggio: la contraerea aspetta chi torna dallo stesso lato. |
+| s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte. |
 | g1 · Cielo di Chiba | 16/2/1945 | Intercettazione | A6M Zero | Usare le nuvole basse di neve per sparire dagli inseguitori e riapparire alle loro spalle. |
 | g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore nel punto in cui uscirà dalle nuvole, indicato dal gregario. |
 
@@ -225,13 +225,13 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Tipo di missione | Oggi | Nuova campagna | Anche come secondo tipo |
 |---|---|---|---|
 | Combattimento aereo | 9, più 34 miste | 3 | 16 |
-| Intercettazione | 8 | 4 | 12 |
+| Intercettazione | 8 | 5 | 12 |
 | Scorta | 11 | 10 | 1 |
-| Difesa della flotta | 8 | 14 | 5 |
+| Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |
 | Ricognizione | 0 | 8 | 0 |
-| Pattugliamento | 0 | 6 | 3 |
+| Pattugliamento | 0 | 4 | 4 |
 | Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |
@@ -464,9 +464,9 @@ Undici ambienti coprono tutta la campagna. Per l'Atto 1 ne servono sei. Tre esis
 
 | Ambiente | Missioni | Dall'operazione | Quali |
 |---|---|---|---|
-| Mare aperto e flotte | 35 | 1 | le restanti |
-| Isole verdi (Salomone, Leyte, Sibuyan) | 14 | 2 | op2-m2, op4-m2, op4-m4, op4-s1, op4-s2, op4-g1, op6-m1, op6-m2, op6-s1, op6-s2, op6-g1, op9-m2, op9-s1, op9-s2 |
-| Atolli (Midway, Wake, Roi, Tarawa) | 7 | 1 | op1-m2, op1-m3, op1-g2, op3-m1, op3-g1, op7-m1, op7-m3 |
+| Mare aperto e flotte | 36 | 1 | le restanti |
+| Isole verdi (Salomone, Leyte, Sibuyan) | 12 | 2 | op2-m2, op4-m2, op4-m4, op4-s1, op4-s2, op4-g1, op6-m1, op6-m2, op6-s1, op6-s2, op6-g1, op9-m2 |
+| Atolli (Midway, Wake, Roi, Tarawa) | 6 | 1 | op1-m2, op1-m3, op1-g2, op3-m1, op3-g1, op7-m3 |
 | Nuova Guinea: montagne e piste | 6 | 5 | op5-m1, op5-m2, op5-m4, op5-s1, op5-s2, op5-g2 |
 | Truk: laguna con isole alte | 4 | 7 | op7-m4, op7-s1, op7-s2, op7-g2 |
 | Coste del Giappone | 4 | 2 | op2-m1, op10-m2, op10-s2, op10-g1 |

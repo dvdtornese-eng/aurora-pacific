@@ -2,23 +2,23 @@
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la pista di Wake, 19,2825 N 166,6367 E. Tempi e distanze sono accorciati: quello che durò più di un'ora sta in cinque minuti. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
  "id": "op1-m2",
  "formato": 2,
- "durata_prevista_s": [225, 400],
+ "durata_prevista_s": [205, 400],
  "apertura_s": 15,
  "ambiente": { "mappa": "wake", "data": "1941-12-11", "fuso": 11, "lat": 19.2825, "lon": 166.6367, "ora": 7.0, "livello": 0.4, "foschia": 0.2, "vento": [-4, 0, 3] },
  "area": { "centro": [-5000, 5500], "raggio_m": 14000, "tetto_m": 4500, "richiamo": "op1-m2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 0 },
- "ripiego_modelli": { "f4f": "f6f", "yubari": "fubuki", "tenryu": "fubuki", "kisaragi": "fubuki", "hayate": "fubuki", "yayoi": "fubuki", "kongomaru": "fubuki" },
+ "ripiego_modelli": { "f4f": "f6f", "yubari": "nagara", "tenryu": "nagara", "kisaragi": "fubuki", "hayate": "fubuki", "yayoi": "fubuki", "kongomaru": "trasporto" },
 
  "punti": {
   "pista": [0, 300, 0],
   "spiaggia": [-300, 3, 409],
   "scogliera": [-2600, 60, 1300],
-  "attesa": [-9300, 700, 6000]
+  "attesa": [-8000, 700, 5300]
  },
 
  "giocatore": {
   "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "carico": "bombe_100_100",
-  "pos": [-4200, 3660, 800], "rotta": 206, "velocita": 100, "manetta": 0.7
+  "pos": [-4730, 3660, 1880], "rotta": 206, "velocita": 100, "manetta": 0.7
  },
 
  "gruppi": [
@@ -52,22 +52,22 @@
  ],
 
  "obiettivi": [
-  { "id": "trasporto", "genere": "principale", "testo": "op1-m2.obiettivo.trasporto",
+  { "id": "trasporto", "genere": "principale", "testo": "op1-m2.obiettivo.trasporto", "segna": ["trasporto"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "brucia", "secondi": 0 },
     { "tipo": "una", "di": [
      { "tipo": "dopo", "innesco": "sui_sassi", "secondi": 18 },
      { "tipo": "dopo", "innesco": "due_salta", "secondi": 16 } ] } ] },
    "fallisce": { "tipo": "dopo", "innesco": "troppo_lontano", "secondi": 4 } },
-  { "id": "fusti", "genere": "dinamico", "testo": "op1-m2.obiettivo.fusti",
+  { "id": "fusti", "genere": "dinamico", "testo": "op1-m2.obiettivo.fusti", "segna": ["trasporto"],
    "quando": { "tipo": "dopo", "innesco": "bombe_finite", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "brucia", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "troppo_lontano", "secondi": 0 } },
-  { "id": "finisci", "genere": "dinamico", "testo": "op1-m2.obiettivo.finisci",
+  { "id": "finisci", "genere": "dinamico", "testo": "op1-m2.obiettivo.finisci", "segna": ["kisaragi"],
    "quando": { "tipo": "dopo", "innesco": "quasi_fermo", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "scoppia", "secondi": 0 },
    "fallisce": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 } },
-  { "id": "porta_due", "genere": "dinamico", "testo": "op1-m2.obiettivo.porta_due",
+  { "id": "porta_due", "genere": "dinamico", "testo": "op1-m2.obiettivo.porta_due", "segna": ["due"],
    "quando": { "tipo": "dopo", "innesco": "stagli_davanti", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "sui_sassi", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "due_salta", "secondi": 0 } }
@@ -101,17 +101,17 @@
     { "tipo": "dopo", "innesco": "hayate_salta", "secondi": 1.5 },
     { "tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "hayate", "almeno": 1 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.affondata" } ] },
-  { "id": "soli", "se": { "tipo": "tempo", "secondi": 11 }, "allora": [
+  { "id": "soli", "se": { "tipo": "tempo", "secondi": 9.5 }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.soli", "da": "capo" } ] },
-  { "id": "giu", "se": { "tipo": "tempo", "secondi": 16.5 }, "allora": [
+  { "id": "giu", "se": { "tipo": "tempo", "secondi": 13 }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.giu", "da": "capo" } ] },
-  { "id": "cento_libbre", "se": { "tipo": "tempo", "secondi": 26 }, "allora": [
+  { "id": "cento_libbre", "se": { "tipo": "tempo", "secondi": 19 }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.cento_libbre", "da": "capo" } ] },
-  { "id": "tuo", "se": { "tipo": "tempo", "secondi": 37 }, "allora": [
+  { "id": "tuo", "se": { "tipo": "tempo", "secondi": 27 }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.tuo", "da": "capo" } ] },
   { "id": "fuoco", "se": { "tipo": "una", "di": [
     { "tipo": "distanza", "a": "giocatore", "b": "trasporto", "sotto_m": 3000 },
-    { "tipo": "tempo", "secondi": 62 } ] }, "allora": [
+    { "tipo": "tempo", "secondi": 50 } ] }, "allora": [
    { "tipo": "fase", "id": "attacco" },
    { "tipo": "contraerea", "stato": "fuoco" },
    { "tipo": "radio", "battuta": "op1-m2.radio.fuoco", "da": "tre", "urgente": true } ] },
@@ -180,7 +180,7 @@
    { "tipo": "radio", "battuta": "op1-m2.radio.non_affonda", "da": "due" } ] },
   { "id": "scoppia", "se": { "tipo": "una", "di": [
     { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "quasi_fermo", "secondi": 15 }, { "tipo": "distanza", "a": "giocatore", "b": "kisaragi", "sotto_m": 1500 } ] },
-    { "tipo": "dopo", "innesco": "quasi_fermo", "secondi": 50 } ] }, "allora": [
+    { "tipo": "dopo", "innesco": "quasi_fermo", "secondi": 28 } ] }, "allora": [
    { "tipo": "fase", "id": "silenzio" },
    { "tipo": "colpisci", "bersaglio": "kisaragi", "colpi": 5 } ] },
   { "id": "saltata", "se": { "tipo": "tutte", "di": [
@@ -231,7 +231,7 @@
     { "tipo": "distanza", "a": "due", "b": "spiaggia", "sotto_m": 6800 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.vi_vediamo" } ] },
   { "id": "pressione", "se": { "tipo": "tutte", "di": [
-    { "tipo": "distanza", "a": "due", "b": "spiaggia", "sotto_m": 4300 },
+    { "tipo": "distanza", "a": "due", "b": "spiaggia", "sotto_m": 4800 },
     { "tipo": "dopo", "innesco": "stagli_davanti", "secondi": 12 },
     { "tipo": "distanza", "a": "giocatore", "b": "due", "sotto_m": 1500 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.pressione", "da": "due" } ] },
@@ -249,7 +249,7 @@
   { "id": "si_muove", "se": { "tipo": "dopo", "innesco": "sui_sassi", "secondi": 13 }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.si_muove" } ] },
   { "id": "due_salta", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "stagli_davanti", "secondi": 25 },
+    { "tipo": "dopo", "innesco": "stagli_davanti", "secondi": 32 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "sui_sassi", "secondi": 0 } },
     { "tipo": "una", "di": [
      { "tipo": "distanza", "a": "giocatore", "b": "due", "sopra_m": 1500 },

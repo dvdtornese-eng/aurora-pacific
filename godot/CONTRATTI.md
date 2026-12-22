@@ -5,6 +5,8 @@ Le ragioni delle scelte stanno in `docs/godot/G1-ARCHITETTURA.md`.
 
 ## 1. Come si lavora
 
+0. **Prima di tutto nel browser** (sezione 11): è la destinazione principale del gioco.
+
 1. **Un progetto solo**, `godot/`. Ogni cartella ha un proprietario (`PROPRIETA.json`, `node strumenti/controlla-struttura.mjs --di <file>`). Nessuno scrive in quella di un altro.
 2. **Prova isolata finché serve, poi si consegna qui.** Le prove isolate stanno fuori, in `godot-prove/<nome>/` alla radice del repository. Consegnare = i file nella propria cartella di `godot/`, sul proprio ramo partito da `main` aggiornato, con `strumenti/prova.sh` verde. Poi un messaggio all'integratore con ramo, commit e che cosa resta aperto. Su `main` unisce l'integratore.
 3. **Documenti** della propria area in `docs/godot/g1/<area>/`.
@@ -31,6 +33,8 @@ a ogni fotogramma     Mondo.segui → VistaMezzo.disegna (morbido fra due passi)
 - **La simulazione comanda, la scena guarda.** `nucleo/` non conosce nodi, camera, suoni. La scena legge `Sessione.partita` e riceve `Evento`; non scrive mai nello stato.
 - **Stesso seme e stessi comandi = stessa partita**, su ogni dispositivo. Per questo nel nucleo si usano solo `Numeri` e `Caso`. Chi cambia l'esito di una partita alza `Partita.VERSIONE_REGOLE`.
 - **L'orologio del mondo è quello della partita.** In volo `ScenaVolo` mette `Mondo.tempo` a ogni fotogramma: onde, nuvole e fumi si fermano, rallentano e riprendono con la simulazione. Fuori dal volo il mondo va da solo.
+- **Qui il tempo è diverso.** Chi mette un rovescio attorno alla camera chiama `Mondo.tempo_qui(quanto, livello, foschia)` a ogni fotogramma (0 = fuori): cielo, luce, aria e pioggia seguono da soli. `Mondo.livello` e `Mondo.foschia` restano quelli veri e non si toccano; chi disegna ciò che si vede da qui legge `livello_qui()`, `tempesta_qui()`, `copertura_qui()`, `nebbia_qui()`.
+- **In cabina** si mette `in_cabina` del cielo a true: le righe di pioggia si spengono e l'acqua resta sul vetro.
 - **Riprendere da metà.** `Partita.istantanea()` copia tutto lo stato (`nucleo/copia.gd`): un campo tipizzato è stato e si copia, un `Dictionary` o `Array` senza tipo sono dati di file e si condividono. Ogni classe del nucleo si deve poter creare senza argomenti.
 - Trappola: una `const` di tipo `Dictionary[StringName, PackedFloat32Array]` non viene convertita e la funzione che la legge si ferma senza dire niente. Per le costanti si usa `Dictionary[StringName, Array]`.
 - Rallentatore: `Engine.time_scale`. Pausa: `get_tree().paused`; l'interfaccia ha `process_mode = ALWAYS`.
@@ -101,7 +105,7 @@ Valori di partenza: li conferma o li corregge la misura su iPhone in G2.
 
 ## 8. Eventi
 
-L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme. `STRUMENTO` spegne (forza 0) o riaccende (1) bussola, mappa, velocita, quota o radio del giocatore: HUD e cabina lo ascoltano, il volo non cambia.
+L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme. `STRUMENTO` spegne (forza 0) o riaccende (1) bussola, mappa, velocita, quota o radio del giocatore: HUD e cabina lo ascoltano, il volo non cambia. `SALTO` porta il giocatore in un altro posto della stessa mappa, con un'altra ora e un altro tempo (azione «salto» delle missioni): con forza 0 lo annuncia e `ScenaVolo` fa nero, con forza 1 è fatto. Chi tiene in scena qualcosa dell'altro posto offre l'aggancio `stacco(p: Partita)`; ora e tempo di adesso stanno in `Partita.ambiente`, non nei dati della missione.
 
 Bombe, siluri e navi:
 
@@ -110,9 +114,11 @@ Bombe, siluri e navi:
 | `SGANCIO` | si stacca il carico | `nome` = `bomba` o `siluro`, `forza` = scala dello scoppio (1 = 227 kg) |
 | `SILURO_IN_ACQUA` | corre a 3 m di profondità | `chi` = id del siluro, che sta in `Partita.altri` |
 | `SCOPPIO_BOMBA` | tocca mare, terra o nave (`nome`) | `forza` 0 = siluro rotto entrando in acqua: uno spruzzo, nessuno scoppio |
+| `RIMBALZO` | una bomba ritardata tocca e non scoppia ancora | `nome` = `mare` (salta via), `nave` (è arrivata alla fiancata rimbalzando, `chi` = la nave) o `diretta` (l'ha presa senza toccare l'acqua: vale la metà); lo scoppio arriva dopo, con `SCOPPIO_BOMBA` |
 | `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
 | `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
 | `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |
+| `PERDITA` | un serbatoio bucato perde carburante, e ogni volta che perde di più | `chi` = l'aereo, `pos` = da dove esce, `forza` = quanto, 0..1; 0 = finito o svuotato. Gli effetti ne fanno la riga bianca dietro l'ala |
 
 ## 9. Dati
 
@@ -127,7 +133,35 @@ Bombe, siluri e navi:
 - `Impostazioni.leggi("gruppo/chiave")` e `scrivi`; l'elenco delle chiavi è in `comune/impostazioni.gd`.
 - Audio, bus con questi nomi: `Master`, `Musica`, `Motori`, `Armi`, `Effetti`, `Ambiente`, `Voci`, `Interfaccia`.
 
-## 11. Camera e filmati
+## 11. Prima di tutto nel browser
+
+Davide, 22/12: per ora si fa **solo la webapp**, su tornil.it, giocata soprattutto da iPhone. Le app per Mac e telefoni restano ferme finché non lo dice. Tutto ciò che entra su `main` deve reggere nel browser:
+
+- **Un renderer solo, Compatibility (WebGL 2).** Niente shader di calcolo, nuvole a volume, SSAO, texture dello schermo dentro le nebbie. La classe `RenderingDevice` nel browser **non esiste**: scritta come tipo o come costante impedisce allo script di compilarsi, e il gioco non parte. Si chiama per nome (`ClassDB`, `call`), come in `comune/risoluzione.gd`.
+- **Colori.** Ogni shader che fa dei conti usa `da_foto()` e `al_motore()` di `comune/colore.gdshaderinc`; `blend_premul_alpha` nel browser va fatto `blend_mix`. Senza, tutto esce scuro o con i bordi chiari.
+- **Profilo `web`**: lo sceglie il gioco da solo. Chi ha due misure chiede `p.leggero()` (telefono, tablet, browser), mai `p.renderer == "mobile"`; chi ha una tabella per nome la legge con `p.come()`.
+- **Nessun thread**: `load_threaded_request` funziona ma lavora nello stesso filo; `Thread` e `WorkerThreadPool` non danno niente in più. Un lavoro lungo si divide in passi, uno per fotogramma.
+- **Si scarica a pacchetti** (`comune/pacchetti.gd`): partenza (menu e hangar), `volo` (mare, cielo, scoppi, suoni, piloti: lo usa ogni missione), una mappa, ogni mezzo, le voci di ogni missione. Il volo e la prossima missione scendono mentre si guarda il menu (`Pacchetti.anticipa`): **ciò che il menu apre non può nominare con `preload` un file pesante del volo**, e chi tiene in memoria una tabella letta nel menu non si segna che un file mancava. `Taglio.di(via)` (`comune/taglio.gd`) dice dove va un file; `prova_pacchetti` si ferma se una missione usa un file di un pacchetto che non chiede. Chi carica a gioco acceso qualcosa che la missione non nomina (un aereo dell'hangar) chiama prima `await Pacchetti.prendi([nome])`.
+- **Rilievo e materiali dei mezzi hanno un tetto** nel file `.import`: 1024 aerei e navi, 512 edifici e cannoni. Lo scrive `node strumenti/pacchetti/rilievi.mjs --scrivi`, da lanciare dopo aver aggiunto un modello; `prova.sh` si ferma se manca.
+- **Un comando solo** esporta e taglia: `node godot/strumenti/pacchetti/confeziona.mjs --in <cartella>`; poi `strumenti/web/impacchetta.mjs` prepara la pagina. Un push su `main` fa tutto da solo e carica il gioco su tornil.it (`godot-web-pubblica.yml`).
+- **Un pacchetto montato resta in memoria**, non compresso: è il peso che conta su iPhone, più di quello che si scarica.
+
+I tetti stanno in `strumenti/web/impacchetta.mjs` (`TETTI`) e fermano la pubblicazione: si alleggerisce la risorsa, non si alza il tetto. Quelli per i modelli nuovi sono più stretti.
+
+| | Da scaricare: tetto (oggi, 22/12) | Aperto in memoria: tetto (oggi) | Modello nuovo |
+|---|---|---|---|
+| Partenza, motore compreso | 26 MB (24) | 60 MB (56) | |
+| Volo | 40 MB (38) | 58 MB (56) | |
+| Il volto di chi parla (uno a missione) | 6 MB | 8,5 MB | |
+| Una mappa | 14,5 MB (2-14) | 21,5 MB (6-21) | |
+| Un aereo | 7,5 MB (4-7) | 11,5 MB (8-11) | 6 MB, aperto 9 |
+| Una nave grande | 7,6 MB (4-7,5) | 9 MB (5-9) | 7 MB, aperto 8 |
+| Un edificio | 2,8 MB (2-2,7; corazzata in porto 7,5) | 3,1 MB | 2,5 MB, aperto 3 |
+| Video di presentazione | 6 MB l'uno, la sua foto 120 kB | | |
+
+Tetti di partenza, scelti sul peso dei file: valgono finché non arrivano i limiti misurati su un iPhone vero [DA VERIFICARE].
+
+## 12. Camera e filmati
 
 - Durante un filmato gli strumenti a schermo non ci sono. Se il filmato tiene fermi i comandi, un tocco lo salta (non prima di 0,6 s, così il tocco del menu non vale); nella ripresa di un abbattimento il tocco la salta e vale anche come comando.
 - Su Forward+ le nuvole usano `Camera3D.compositor`: chi vuole un altro effetto di compositing lo **aggiunge** all'elenco che c'è già, non lo sostituisce.

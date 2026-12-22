@@ -21,6 +21,47 @@ func prova_rotta_e_nodi() -> void:
 	verifica(b.navi.size() == 1 and b.cerca("nave_1") == n, "i filmati la trovano come nave_1")
 
 
+## compito «naviga» con una rotta nuova: la nave mitragliata vira e se ne va, l'idrovolante di classe sua tiene la rotta (op7-m4)
+func prova_rotta_nuova_dalla_missione() -> void:
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "fubuki", "cacciatorpediniere", [0, 0, 6000], 215, 34), _nave("kf", "os2u", "idrovolante", [3000, 0, 6000], 14, 25)]}))
+	var n: Nave = b.per_nave[&"x"]
+	b.ordina(&"x", {"tipo": "naviga", "schiva_m": 0, "rotta": 60.0})
+	b.ordina(&"kf", {"tipo": "naviga", "schiva_m": 0})
+	_vola(b, 10.0)
+	verifica(absf(angle_difference(n.rotta, deg_to_rad(215.0))) < deg_to_rad(60.0), "vira con il timone, non di colpo")
+	_vola(b, 110.0)
+	vicino(angle_difference(n.rotta, deg_to_rad(60.0)), 0.0, 0.06, "e arriva sulla rotta che la missione le ha dato")
+	vicino(n.nodi, 34.0, 2.0, "senza cambiare andatura")
+	vicino(angle_difference(b.per_nave[&"kf"].rotta, deg_to_rad(14.0)), 0.0, 0.02, "senza una rotta nuova tiene la sua")
+
+
+## azione «nodi»: il trasporto si ferma dopo i colpi e resta lì (op4-m4, op4-g2)
+func prova_si_ferma_a_comando() -> void:
+	var ferma: Array = [{"tipo": "colpisci", "bersaglio": "x", "colpi": 1}, {"tipo": "nodi", "nave": "x", "nodi": 0}]
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "hayate", "cacciatorpediniere", [0, 0, 6000], 90, 14, {"resiste": 9}), _nave("y", "hayate", "cacciatorpediniere", [0, 0, 9000], 90, 14)],
+		"inneschi": [{"id": "ferma", "se": {"tipo": "tempo", "secondi": 5}, "allora": ferma}]}))
+	_vola(b, 60.0)
+	var n: Nave = b.per_nave[&"x"]
+	var qui: float = n.pos.x
+	_vola(b, 20.0)
+	vicino(n.pos.x, qui, 0.5, "un minuto dopo è ferma")
+	verifica(n.vivo and not n.affonda and n.integrita < 1.0, "ferita, ma a galla")
+	verifica(b.per_nave[&"y"].pos.x > 500.0, "l'altra continua")
+
+
+## azione «carica»: a terra si cambia arma, prima il siluro e poi le bombe (op4-m4)
+func prova_si_ricarica() -> void:
+	var b: Battaglia = _apri(_missione([_gruppo("s", "tbf", "usa", 2, [3000, 900, 3000], 0, {"tipo": "rotta", "punti": [[3000, 900, -9000]], "poi": "avanti"}, {"carico": "siluro_mk13", "ruolo": "silurante"})],
+		{"inneschi": [{"id": "armi", "se": {"tipo": "tempo", "secondi": 5}, "allora": [{"tipo": "carica", "gruppo": "giocatore", "carico": "bombe_500_100_100"}, {"tipo": "carica", "gruppo": "s", "carico": "bombe_250_250"}]}]}))
+	b._molla(b.primo_di(&"s"), &"s", null, Vector3.ZERO)
+	uguale(b.primo_di(&"s").carico_rimasto, 0, "il siluro è andato")
+	_vola(b, 6.0)
+	uguale([b.giocatore.carico_rimasto, b.giocatore.appeso], [3, &"bomba_500"], "il giocatore ha le sue tre bombe")
+	uguale([b.primo_di(&"s").carico_rimasto, b.primo_di(&"s").appeso], [2, &"bomba_250"], "e i compagni le loro")
+	b._molla(b.giocatore, &"giocatore", null, Vector3.ZERO)
+	uguale([b.giocatore.carico_rimasto, b.giocatore.appeso], [2, &"bomba_100"], "si sganciano in ordine")
+
+
 func prova_schiva() -> void:
 	var c: Dictionary = {"compito": {"tipo": "naviga", "schiva_m": 3500}}
 	var silurante: Dictionary = _gruppo("s", "tbf", "usa", 1, [3000, 40, 6000], 270, {"tipo": "rotta", "punti": [[-9000, 40, 6000]], "poi": "avanti"}, {"carico": "siluro_mk13", "ruolo": "silurante"})
@@ -258,6 +299,31 @@ func prova_bombardieri_su_una_nave() -> void:
 	uguale(_quanti(e, Evento.Tipo.SGANCIO), 18, "la formazione sgancia tutta, due bombe ciascuno, anche con «separa_a_m» zero")
 	uguale(b.vivi(&"b"), 9, "senza toccarsi")
 	verifica(_quanti(e, Evento.Tipo.NAVE_COLPITA) >= 1, "e su una nave che non schiva qualcosa arriva (%d)" % _quanti(e, Evento.Tipo.NAVE_COLPITA))
+
+
+## «segui» una nave con lo scarto sotto il ponte: ci si butta contro. Prima il limite dei 30 metri lo teneva sopra gli alberi (op10-m4)
+func prova_chi_si_butta_arriva_sulla_nave() -> void:
+	var g: Dictionary = _gruppo("k", "a6m", "giappone", 1, [6000, 700, 0], 270, {"tipo": "segui", "capo": "x", "scarto": [0, 0, -55]}, {"velocita": 100})
+	var b: Battaglia = _apri(_missione([g], {"navi": [_nave("x", "fletcher", "cacciatorpediniere", [0, 0, 0], 0, 15, {"parte": "usa"})]}))
+	var vicino_m: float = INF
+	var quota: float = INF
+	for i: int in 90 * 60:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+		if b.vivi(&"k") == 0:
+			break
+		if b.distanza(&"k", &"x") < vicino_m:
+			vicino_m = b.distanza(&"k", &"x")
+			quota = b.primo_di(&"k").pos.y
+	verifica(vicino_m < 56.0, "arriva sulla nave (%.0f m dal centro)" % vicino_m)
+	verifica(quota < 16.0, "più basso della plancia (%.0f m)" % quota)
+	b = _apri(_missione([_gruppo("k", "a6m", "giappone", 1, [3000, 300, 0], 270, {"tipo": "segui", "capo": "x", "scarto": [0, 0, -55]}, {"velocita": 100})],
+			{"punti": {"via": [-9000, 300, 0]}, "navi": [_nave("x", "fletcher", "cacciatorpediniere", [0, 0, 0], 0, 15, {"parte": "usa"})]}))
+	_vola(b, 15.0)
+	b.ordina(&"k", {"tipo": "rotta", "punti": [[-9000, 300, 0]], "poi": "avanti"})
+	_vola(b, 40.0)
+	uguale(b.vivi(&"k"), 1, "chi riceve un altro ordine torna a tenersi alto sul mare")
 
 
 func prova_partenza_da_terra() -> void:

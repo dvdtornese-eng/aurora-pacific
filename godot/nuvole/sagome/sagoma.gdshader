@@ -1,9 +1,13 @@
 // Una nuvola intera come cartello rivolto alla camera. L'atlante ha 16 forme viste di lato, da 32 gradi e dall'alto,
 // ognuna con la luce da 6 direzioni: si sfuma fra le due viste più vicine a come la si guarda e il sole di ogni ora
 // accende il lato giusto. Il cartello è un poligono di otto punti attorno al disegno (atlante_contorni.json, cuoci.py):
-// niente angoli vuoti da ridisegnare. Letture di texture per punto: 2-3 lontano, al più 6 da vicino.
+// niente angoli vuoti da ridisegnare. Letture di texture per punto: 2-3 lontano, al più 7 da vicino.
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;      // vedi comune/colore.gdshaderinc
+#else
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://nuvole/luce.gdshaderinc"
@@ -45,6 +49,7 @@ varying flat vec4 diretta;      // rgb luce del sole; a = la base piatta si tagl
 varying flat vec3 alto;
 varying flat vec3 basso;
 varying flat vec3 pavimento;    // mai più scura di così (crepuscolo e notte)
+varying flat float accanto;     // vicinanza, anche delle velate
 varying flat vec4 aria;
 varying flat vec4 incandescente;   // rgb oro dell'orlo, a = quanto il sole è basso
 
@@ -204,9 +209,11 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(disegnato, 1.0);
 
 	float velo = 1.0 - densa;
-	float vicina = (1.0 - smoothstep(1.8, 5.5, distanza / raggio)) * (1.0 - min(velo * 2.0, 1.0));
+	accanto = 1.0 - smoothstep(1.8, 5.5, distanza / raggio);
+	float vicina = accanto * (1.0 - min(velo * 2.0, 1.0));
 	// legata alla nuvola (coordinate vere meno il vento): lo scatto dell'origine non la muove
-	grana.xy = vec2(q.x * specchio * raggio, q.y * semi_alto) / 1700.0
+	// (sul cumulonembo, tre volte e mezza più grande, la grana cresce con lui: se no sembra ghiaia che si ripete)
+	grana.xy = vec2(q.x * specchio * raggio, q.y * semi_alto) / (torre > 0.5 ? raggio * 1.6 : 1700.0)
 			+ fract((centro.xz + origine.xz - vento * tempo_mondo) * 0.00013) + float(forma) * 0.37;
 	// metà contorno sfilacciato: quello sottovento e quello in basso
 	float sottovento = dot(lungo_vento, destra.xz);
@@ -297,9 +304,18 @@ void fragment() {
 	vec4 m = texture(rumore, grana.xy + passo);
 	// (il disegno fine del rumore serve solo a due passi: nuvole a meno di mezzo chilometro o poco più)
 	float a_due_passi = 1.0 - smoothstep(1.0, 2.2, lontano.x / lontano.y);
-	screzio += (n.r - m.r) * (0.62 + 0.45 * vicina) + ((n.g - m.g) * 0.6 + (n.a - m.a) * 0.45) * a_due_passi * vicina;
-	if (vicina > 0.0) {
-		copre = mix(copre, clamp((copre - (1.0 - g) * 0.5 * (1.0 - copre * copre)) * 1.35, 0.0, 1.0), vicina);
+	screzio += (n.r - m.r) * (0.62 - 0.12 * vicina) + ((n.g - m.g) * 0.6 + (n.a - m.a) * 0.45) * a_due_passi * vicina;
+	if (accanto > 0.0) {
+		// da vicino il disegno dell'atlante è ingrandito cinque volte: il minuto (bozzi di 10-80 m) lo mette il rumore, e
+		// l'orlo si sfrangia in brandelli che si sciolgono, non è più un ritaglio. Una velata, o la pancia vista da sotto, copre
+		// a mezzo dappertutto: rosa allo stesso modo diventava una spugna, quindi si scioglie soltanto
+		float compatta = vicina * diretta.a;
+		vec4 f = texture(rumore, grana.xy * 5.3 + 0.21);
+		float minuto = f.r * 0.6 + f.a * 0.25 + f.g * 0.15;
+		screzio += (minuto - 0.5) * mix(0.20 * accanto, 0.60, compatta) * smoothstep(0.15, 0.9, copre);
+		float roso = clamp(copre * 1.75 - (1.0 - g) * 0.45 - (1.0 - minuto) * 0.75, 0.0, 1.0);
+		float sciolta = copre * smoothstep(0.0, 0.75, copre + (minuto - 0.5) * 0.35 + (g - 0.5) * 0.5);
+		copre = mix(mix(copre, sciolta, accanto), roso * roso * (3.0 - 2.0 * roso), compatta);
 	}
 	float alfa = copre * modo.y;
 	float quota = posto.w;
@@ -352,6 +368,10 @@ void fragment() {
 	// i due fogli insieme coprono esattamente quanto il cartello solo: davanti la metà, dietro il resto
 	float davanti = alfa * 0.5 * misure.w;
 	alfa = misure.z > 0.5 ? davanti : (alfa - davanti) / max(1.0 - davanti, 0.004);
+#ifdef NEL_BROWSER
+	ALBEDO = al_motore(col);
+#else
 	ALBEDO = col * alfa;
+#endif
 	ALPHA = alfa;
 }

@@ -1,0 +1,18 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "case e magazzino: «Frontier Supply Depot», dalla Community di Meshy (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), file del Mac di Davide del 20/10/2026 (data nel nome del file); originale di circa 230.000 triangoli, fuori dal repository; ciminiera: https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8 «Industrial Brick Factory Building»",
+   "autore": "rg6166328 (case e magazzino) e SonicBadger796 [DA VERIFICARE] (ciminiera), Community di Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/citta.py): dallo stesso edificio di legno e lamiera una casa con veranda, una capanna e un magazzino; via merci, bandiera e scritta; riduzione a meno di 300 triangoli, colori cotti in una texture sola."
+  },
+  {
+   "file": "*.webp",
+   "origine": "colori degli stessi due originali, con le ombre degli angoli; pareti e tetti ridipinti",
+   "autore": "rg6166328 e SonicBadger796 [DA VERIFICARE], Community di Meshy",
+   "licenza": "cc0",
+   "modifiche": "cotta in Blender"
+  }
+ ]
+}

@@ -13,6 +13,12 @@ var quota_max: float
 var byte: PackedByteArray
 
 
+## l'ultima mappa intera aperta: la tiene in vita chi la usa, qui resta solo il segno
+static var _aperta: WeakRef = null
+static var _aperta_da: String = ""
+static var _turno := Mutex.new()
+
+
 func _init(x: float, z: float, ogni: float, colonne: int, righe: int, minima: float, massima: float, dati: PackedByteArray) -> void:
 	x0 = x
 	z0 = z
@@ -29,6 +35,32 @@ static func apri_gz(via: String) -> PackedByteArray:
 	return FileAccess.get_file_as_bytes(via).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
 
 
+## La mappa intera di un teatro, da `dati/mappe/<id>.json`. Il disegno e la simulazione leggono le stesse quote: chi arriva
+## secondo prende quelle già aperte (8 MB in meno, che su un iPhone nel browser contano). Il .bin può essere compresso con gzip.
+## Niente se il file non c'è: nel browser arriva col pacchetto della mappa, e il menu conta i mezzi di una missione prima
+static func di_mappa(mappa: Dictionary) -> GrigliaQuote:
+	var via: String = "res://dati/mappe/" + String(mappa["file"])
+	if not FileAccess.file_exists(via):
+		return null
+	_turno.lock()
+	var g: GrigliaQuote = _aperta.get_ref() as GrigliaQuote if _aperta != null and _aperta_da == via else null
+	if g == null:
+		var r: Array = mappa["rettangolo"]
+		var lati: Array = mappa["lati"]
+		g = GrigliaQuote.new(r[0], r[1], mappa["passo"], int(lati[0]), int(lati[1]), mappa["quota_min"], mappa["quota_max"], leggi(via))
+		_aperta = weakref(g)
+		_aperta_da = via
+	_turno.unlock()
+	return g
+
+
+## un file di quote, compresso o no: due byte per campione
+static func leggi(via: String) -> PackedByteArray:
+	var dati: PackedByteArray = FileAccess.get_file_as_bytes(via)
+	var gz: bool = dati.size() > 2 and dati[0] == 0x1f and dati[1] == 0x8b
+	return dati.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP) if gz else dati
+
+
 func contiene(x: float, z: float) -> bool:
 	return x >= x0 and z >= z0 and x < x0 + nx * passo and z < z0 + nz * passo
 
@@ -38,14 +70,22 @@ func rettangolo() -> Vector4:
 	return Vector4(x0, z0, nx * passo, nz * passo)
 
 
-## con `dimezzata` un punto ogni due per lato (la media di quattro): la legge solo il disegno, `quota()` resta piena
+## con `dimezzata` un punto ogni due per lato (la media di quattro): la legge solo il disegno, `quota()` resta piena.
+## Nel browser sono gli stessi byte in due canali (vedi quote.gdshaderinc)
 func texture(dimezzata: bool = false) -> ImageTexture:
 	var img: Image = Image.create_from_data(nx, nz, false, Image.FORMAT_R16, byte)
 	if dimezzata:
 		img.convert(Image.FORMAT_RF)
 		img.resize(nx / 2, nz / 2, Image.INTERPOLATE_BILINEAR)
 		img.convert(Image.FORMAT_R16)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		img = in_due_canali(img)
 	return ImageTexture.create_from_image(img)
+
+
+## da un canale a 16 bit a due da 8, senza cambiare un byte
+static func in_due_canali(img: Image) -> Image:
+	return Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RG8, img.get_data())
 
 
 ## quota in metri, interpolata; fuori dal rettangolo è la quota minima (mare aperto)

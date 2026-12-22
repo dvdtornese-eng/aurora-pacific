@@ -19,15 +19,6 @@ class Nubi:
 		return fitta
 
 
-class CieloFinto:
-	extends Node
-	var rifatto: int = 0
-	var livello: float = 0.0
-	func aggiorna() -> void:
-		rifatto += 1
-		livello = Mondo.livello
-
-
 var _palco: Node3D
 var _viste: Dictionary[int, VistaMezzo] = {}
 var _camera: Camera3D
@@ -171,15 +162,11 @@ func prova_chi_spara_di_notte_non_lampeggia() -> void:
 
 # ------------------------------------------------------------------ la pioggia
 
-func _con_nubi(e: Effetti, rovesci: Variant) -> CieloFinto:
+func _con_nubi(e: Effetti, rovesci: Variant) -> void:
 	var nubi := Nubi.new()
-	var c := CieloFinto.new()
 	radice.add_child(nubi)
-	radice.add_child(c)
 	e.rovesci.nuvole = nubi
-	e.rovesci.cielo = c
 	e.rovesci.prepara({"rovesci": rovesci} if rovesci != null else {})
-	return c
 
 
 func prova_quanti_rovesci() -> void:
@@ -201,11 +188,7 @@ func prova_si_entra_e_si_esce_dal_rovescio() -> void:
 	var e: Effetti = _effetti(11.0)
 	Mondo.foschia = 0.15
 	Mondo.tempo = 0.0
-	var c: CieloFinto = _con_nubi(e, [[9000, -7000]])
-	var mondo := WorldEnvironment.new()
-	mondo.environment = Environment.new()
-	mondo.environment.tonemap_exposure = 1.0
-	radice.add_child(mondo)
+	_con_nubi(e, [[9000, -7000]])
 	var cambi: Array[int] = [0]
 	var conta: Callable = func() -> void: cambi[0] += 1
 	Mondo.cambiato.connect(conta)
@@ -226,18 +209,14 @@ func prova_si_entra_e_si_esce_dal_rovescio() -> void:
 		salto = maxf(salto, absf(e.rovesci.dentro - prima))
 		prima = e.rovesci.dentro
 		if e.rovesci.dentro > 0.9:
-			verifica(Mondo.livello > 1.8, "nel cuore il cielo disegna la pioggia")
-			verifica(mondo.environment.tonemap_exposure < 0.75, "e c'è meno luce")
-		e.rovesci._process(0.05)                      # il cielo ha già letto: Mondo torna quello vero a ogni fotogramma
+			verifica(Mondo.livello_qui() > 1.8 and Mondo.foschia_qui() > 15.0, "nel cuore il cielo disegna la pioggia e si vede poco lontano")
 		if not is_equal_approx(Mondo.livello, 0.4) or not is_equal_approx(Mondo.foschia, 0.15):
-			verifica(false, "al passo %d Mondo è rimasto cambiato: %s %s" % [i, Mondo.livello, Mondo.foschia])
+			verifica(false, "al passo %d il tempo vero è cambiato: %s %s" % [i, Mondo.livello, Mondo.foschia])
 			break
 	verifica(massimo > 0.95, "attraversandolo ci si sta dentro del tutto (%.2f)" % massimo)
 	verifica(salto < 0.05, "il tempo cambia un po' alla volta (%.3f a fotogramma)" % salto)
 	uguale(e.rovesci.dentro, 0.0, "usciti, è finito")
-	vicino(mondo.environment.tonemap_exposure, 1.0, 0.001, "la luce è tornata")
-	vicino(c.livello, 0.4, 0.001, "e il cielo ha rifatto i conti col tempo vero")
-	verifica(c.rifatto >= 10 and c.rifatto < 60, "il cielo si rifà a gradini, non a ogni fotogramma (%d volte)" % c.rifatto)
+	uguale(Mondo.qui, 0.0, "e il tempo di chi guarda è di nuovo quello vero")
 	uguale(cambi[0], 0, "le nuvole non si rifanno mai")
 	Mondo.cambiato.disconnect(conta)
 
@@ -249,16 +228,51 @@ func prova_uscendo_dalla_missione_il_tempo_torna() -> void:
 	var battono: Vector3 = e.rovesci.dove()[0]
 	_camera.position = Vector3(battono.x, 200.0, battono.y) - Mondo.origine
 	_passa(e, 0.1)
-	verifica(Mondo.livello > 1.5, "una camera messa dentro è subito sotto la pioggia")
+	verifica(Mondo.livello_qui() > 1.5, "una camera messa dentro è subito sotto la pioggia")
 	e.svuota()
-	vicino(Mondo.livello, 0.4, 0.0001, "svuotando gli effetti il livello è quello vero")
-	vicino(Mondo.foschia, 0.0, 0.0001, "e la foschia anche")
+	vicino(Mondo.livello_qui(), 0.4, 0.0001, "svuotando gli effetti il livello è quello vero")
+	vicino(Mondo.foschia_qui(), 0.0, 0.0001, "e la foschia anche")
+
+
+class CieloFinto:
+	extends Node
+	var in_cabina: bool = false
+
+
+## le righe di pioggia del cielo si disegnano sopra tutta l'immagine: dalla cabina passavano davanti al cruscotto
+func prova_in_cabina_le_righe_del_cielo_si_spengono() -> void:
+	var e: Effetti = _effetti(11.0)
+	_aereo(1, Mezzo.USA, Vector3(0.0, 500.0, 0.0))
+	e.aerei.giocatore = 1
+	var cielo := CieloFinto.new()
+	radice.add_child(cielo)
+	var scena := ScenaVolo.new()
+	scena.regia = Regia.new()
+	scena.regia.soggetto = _viste[1]
+	e._scena = scena
+	e._cielo = cielo
+	for vista: Regia.Vista in [Regia.Vista.CABINA, Regia.Vista.INSEGUI, Regia.Vista.CABINA]:
+		scena.regia.vista = vista
+		e._bagna()
+		uguale(cielo.in_cabina, vista == Regia.Vista.CABINA, "vista %d" % vista)
+	# visto nella missione il 22/12: col brutto tempo il vetro era bagnato anche a quattromila metri, sopra le nuvole
+	Mondo.imposta(11.0, 2.0)
+	for quota: float in [300.0, 4000.0]:
+		_viste[1].mezzo.pos.y = quota
+		e.vetro.svuota()
+		for i: int in 40:
+			Mondo.tempo += 0.05
+			e._bagna()
+		verifica(e.vetro.umido > 0.6 if quota < 650.0 else e.vetro.umido == 0.0, "a %.0f m il vetro è bagnato %.2f" % [quota, e.vetro.umido])
+	e._scena = null
+	scena.regia.free()
+	scena.free()
 
 
 func prova_gocce_solo_sul_vetro_della_cabina() -> void:
 	var e: Effetti = _effetti(11.0)
 	_aereo(1, Mezzo.USA, Vector3(0.0, 500.0, 0.0))
-	_aereo(4, Mezzo.USA, Vector3(0.0, 500.0, 90.0), &"sbd")
+	_aereo(4, Mezzo.USA, Vector3(0.0, 500.0, 90.0), &"tbf")
 	var g: GocceVetro = e.vetro
 	var bagna: Callable = func(v: VistaMezzo, cabina: bool, piove: float, secondi: float) -> void:
 		for i: int in roundi(secondi * 20.0):

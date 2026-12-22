@@ -1,0 +1,322 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op2-s2",
+ "voci": {
+  "capo": {
+   "chi": "Capo della squadriglia di caccia",
+   "tono": "uomo sui trentacinque anni, pratico, stanco di inseguire puntini",
+   "canale": "sala piloti, voce vicina"
+  },
+  "nave": {
+   "nome": {
+    "en": "YORKTOWN",
+    "it": "YORKTOWN",
+    "es": "YORKTOWN",
+    "fr": "YORKTOWN",
+    "de": "YORKTOWN",
+    "ja": "ヨークタウン",
+    "pt": "YORKTOWN"
+   },
+   "chi": "Chi guarda lo schermo del radar sulla Yorktown e guida i caccia a voce",
+   "tono": "uomo sui quarant'anni, piatto e ironico: vede puntini, non aerei",
+   "canale": "radio di bordo, più pulita di quella d'aereo"
+  },
+  "due": {
+   "chi": "Il Due, il compagno del giocatore",
+   "tono": "ragazzo di ventun anni, veloce, ha fretta di sparare; se colpisce il suo, la voce gli si spezza",
+   "canale": "radio d'aereo, motore sotto la voce"
+  },
+  "io": {
+   "chi": "Chi vola: l'Uno",
+   "tono": "uomo di venticinque anni; calmo, gli scappa la voce solo sulla stella",
+   "canale": "radio d'aereo"
+  }
+ },
+ "testi": {
+  "op2-s2.titolo": {
+   "en": "SNOOPER PATROL",
+   "it": "L'occhio sopra la flotta"
+  },
+  "op2-s2.luogo": {
+   "en": "Over the Yorktown, Coral Sea, May 7, 1942. 1044 hours",
+   "it": "Sopra la Yorktown, Mar dei Coralli, 7 maggio 1942. Ore 10:44"
+  },
+  "op2-s2.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Our planes are away, hunting a carrier. You stay here, over the ships.",
+     "it": "I nostri aerei sono lontani, a caccia di una portaerei. Tu resti qui, sopra le navi."
+    },
+    {
+     "en": "The radar sees dots. It can't tell you whose they are.",
+     "it": "Il radar vede dei puntini. Di chi siano non lo sa dire."
+    },
+    {
+     "en": "Some are our own scouts, coming home tired. One may be counting our ships.",
+     "it": "Alcuni sono i nostri ricognitori, che tornano stanchi. Uno, forse, sta contando le nostre navi."
+    },
+    {
+     "en": "So go close and look. Then decide.",
+     "it": "Quindi avvicinati e guarda. Poi decidi."
+    }
+   ]
+  },
+  "op2-s2.obiettivo.idro": {
+   "en": "Shoot down the flying boat before it gets away",
+   "it": "Abbatti l'idrovolante prima che se ne vada"
+  },
+  "op2-s2.obiettivo.amico": {
+   "en": "Fly next to the plane and find out whose it is",
+   "it": "Mettiti accanto all'aereo e scopri di chi è"
+  },
+  "op2-s2.stella.1": {
+   "en": "The flying boat doesn't go home",
+   "it": "L'idrovolante non torna a casa"
+  },
+  "op2-s2.stella.2": {
+   "en": "No friendly plane is hit",
+   "it": "Nessun aereo amico viene colpito"
+  },
+  "op2-s2.stella.3": {
+   "en": "The flying boat falls before it can report",
+   "it": "L'idrovolante cade prima di trasmettere"
+  },
+  "op2-s2.radio.puntino": {
+   "voce": "nave",
+   "en": "Fighters, one contact. Northeast, four miles, coming at us. Not talking.",
+   "it": "Caccia, un contatto. Nord-est, quattro miglia, viene verso di noi. Non parla."
+  },
+  "op2-s2.radio.di_chi": {
+   "voce": "io",
+   "en": "Ours or theirs?",
+   "it": "Nostro o loro?"
+  },
+  "op2-s2.radio.vai_a_vedere": {
+   "voce": "nave",
+   "en": "A dot is a dot. Go and look.",
+   "it": "Un puntino è un puntino. Vai a vedere."
+  },
+  "op2-s2.radio.destra": {
+   "voce": "nave",
+   "en": "Come right. More. He's on your right.",
+   "it": "Vieni a destra. Ancora. Ce l'hai a destra."
+  },
+  "op2-s2.radio.sinistra": {
+   "voce": "nave",
+   "en": "Come left. More. He's on your left.",
+   "it": "Vieni a sinistra. Ancora. Ce l'hai a sinistra."
+  },
+  "op2-s2.radio.lo_vedo": {
+   "voce": "due",
+   "en": "I see him! Low, one engine! Nice fat target. Do I shoot?",
+   "it": "Lo vedo! Basso, un motore! Un bel bersaglio. Sparo?"
+  },
+  "op2-s2.radio.aspetta": {
+   "voce": "io",
+   "en": "Nobody shoots. I'm going next to him.",
+   "it": "Non spara nessuno. Mi metto accanto a lui."
+  },
+  "op2-s2.radio.ci_scappa": {
+   "voce": "due",
+   "en": "He's going for the ships! I'm not waiting much longer!",
+   "it": "Va verso le navi! Io non aspetto ancora per molto!"
+  },
+  "op2-s2.radio.stella": {
+   "voce": "io",
+   "en": "Star on the wing! He's ours! Fingers off the trigger!",
+   "it": "Stella sull'ala! È dei nostri! Giù le dita dal grilletto!"
+  },
+  "op2-s2.radio.buco": {
+   "voce": "due",
+   "en": "His radio mast is gone. That's why he wasn't talking.",
+   "it": "Non ha più l'antenna. Ecco perché non parlava."
+  },
+  "op2-s2.radio.saluta": {
+   "voce": "io",
+   "en": "He's waving at us. He has no idea.",
+   "it": "Ci saluta. Non sa niente."
+  },
+  "op2-s2.radio.sparo_io": {
+   "voce": "due",
+   "en": "That's it, I'm shooting!",
+   "it": "Basta, sparo!"
+  },
+  "op2-s2.radio.era_nostro": {
+   "voce": "io",
+   "en": "Stop! There's a star on that wing! That was ours!",
+   "it": "Fermo! C'è una stella su quell'ala! Era dei nostri!"
+  },
+  "op2-s2.radio.silenzio": {
+   "voce": "due",
+   "en": "I didn't see it. I swear I didn't see it.",
+   "it": "Non l'ho vista. Giuro che non l'ho vista."
+  },
+  "op2-s2.radio.cessa": {
+   "voce": "due",
+   "en": "What are you doing? He has a star on his wing!",
+   "it": "Che cosa fai? Ha una stella sull'ala!"
+  },
+  "op2-s2.radio.un_altro": {
+   "voce": "nave",
+   "en": "Two more dots, east of you, close together.",
+   "it": "Altri due puntini, a est, vicini fra loro."
+  },
+  "op2-s2.radio.pranzo": {
+   "voce": "nave",
+   "en": "One says he's a scout and wants his lunch. The other one isn't saying a word.",
+   "it": "Uno dice che è un ricognitore e vuole il pranzo. L'altro non dice una parola."
+  },
+  "op2-s2.radio.piccolo": {
+   "voce": "io",
+   "en": "The small one is ours, he's rocking his wings. Where's the big one?",
+   "it": "Quello piccolo è nostro, muove le ali. Quello grosso dov'è?"
+  },
+  "op2-s2.radio.sparito": {
+   "voce": "nave",
+   "en": "He's gone from the screen. No, there he is. He's playing in the rain.",
+   "it": "È sparito dallo schermo. No, eccolo. Gioca con la pioggia."
+  },
+  "op2-s2.radio.vicino": {
+   "voce": "nave",
+   "en": "Two miles. You should see him by now.",
+   "it": "Due miglia. Ormai dovresti vederlo."
+  },
+  "op2-s2.radio.perditempo": {
+   "voce": "due",
+   "en": "Are we going, or do we send him a postcard?",
+   "it": "Andiamo, o gli mandiamo una cartolina?"
+  },
+  "op2-s2.radio.quattro_motori": {
+   "voce": "io",
+   "en": "Big. Really big. And red circles on the wings. That's nobody we know.",
+   "it": "Grosso. Grosso davvero. E tondi rossi sulle ali. Questo non è dei nostri."
+  },
+  "op2-s2.radio.conta": {
+   "voce": "nave",
+   "en": "Then he's counting us. Bring him down before he starts talking!",
+   "it": "Allora ci sta contando. Buttalo giù prima che si metta a parlare!"
+  },
+  "op2-s2.radio.coda": {
+   "voce": "due",
+   "en": "There's a cannon in his tail! Don't sit behind him!",
+   "it": "Ha un cannone in coda! Non stargli dietro!"
+  },
+  "op2-s2.radio.nuvola": {
+   "voce": "due",
+   "en": "He's in the cloud! I can't see him! I can't see anything!",
+   "it": "È nella nuvola! Non lo vedo più! Non vedo più niente!"
+  },
+  "op2-s2.radio.radar": {
+   "voce": "nave",
+   "en": "I can. Same heading, he hasn't turned. Stay under him, he has to come out.",
+   "it": "Io sì. Stessa rotta, non ha girato. Stagli sotto, prima o poi deve uscire."
+  },
+  "op2-s2.radio.fuoco": {
+   "voce": "due",
+   "en": "One engine's burning! And he keeps right on flying!",
+   "it": "Un motore brucia! E lui continua a volare!"
+  },
+  "op2-s2.radio.dalla_nave": {
+   "voce": "nave",
+   "en": "Everybody on deck is looking up, waiting for you to do something.",
+   "it": "Qui sul ponte guardano tutti in su, e aspettano che tu faccia qualcosa."
+  },
+  "op2-s2.radio.quasi_via": {
+   "voce": "nave",
+   "en": "He's at the edge of my screen. This is your last chance.",
+   "it": "È sul bordo dello schermo. È l'ultima occasione."
+  },
+  "op2-s2.radio.trasmette": {
+   "voce": "nave",
+   "en": "He's on the radio. Strong signal, very close. He's telling them about us.",
+   "it": "Sta trasmettendo. Segnale forte, vicinissimo. Racconta di noi."
+  },
+  "op2-s2.radio.ancora_uno": {
+   "voce": "nave",
+   "en": "He's done talking, but he still has eyes. Finish it.",
+   "it": "Ha finito di parlare, ma gli occhi ce li ha ancora. Chiudi la faccenda."
+  },
+  "op2-s2.radio.giu": {
+   "voce": "due",
+   "en": "He's going down! He's going down in pieces!",
+   "it": "Va giù! Va giù a pezzi!"
+  },
+  "op2-s2.radio.altoparlanti": {
+   "voce": "nave",
+   "en": "We had you on the loudspeakers. The whole ship is yelling.",
+   "it": "Vi abbiamo messi sugli altoparlanti. Tutta la nave sta urlando."
+  },
+  "op2-s2.radio.quanti": {
+   "voce": "io",
+   "en": "Good. What's next on the screen?",
+   "it": "Bene. Che cos'altro c'è sullo schermo?"
+  },
+  "op2-s2.radio.dieci_puntini": {
+   "voce": "nave",
+   "en": "Ten dots, from the north. Our scouts, I hope. Go and look.",
+   "it": "Dieci puntini, da nord. I nostri ricognitori, spero. Vai a vedere."
+  },
+  "op2-s2.radio.perso": {
+   "voce": "nave",
+   "en": "He's off the screen. He's home free, and he knows where we are.",
+   "it": "È fuori dallo schermo. È salvo, e sa dove siamo."
+  },
+  "op2-s2.radio.uno_giu": {
+   "voce": "due",
+   "en": "One is hit! One is going down!",
+   "it": "L'Uno è colpito! L'Uno va giù!"
+  },
+  "op2-s2.radio.torna": {
+   "voce": "nave",
+   "en": "You're leaving the ships. Turn back.",
+   "it": "Ti stai allontanando dalle navi. Torna indietro."
+  },
+  "op2-s2.debriefing.vittoria": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "That was a Kawanishi. Ten men, twenty hours of fuel, and a very good radio.",
+     "it": "Era un Kawanishi. Dieci uomini, venti ore di benzina e un'ottima radio."
+    },
+    {
+     "en": "The first dot of the morning, we chased that one too. We never found it.",
+     "it": "Anche il primo puntino della mattina l'abbiamo inseguito. Non l'abbiamo mai trovato."
+    },
+    {
+     "en": "So maybe they know where we are. Maybe not. Get some sleep if you can.",
+     "it": "Quindi forse sanno dove siamo. Forse no. Se ci riesci, dormi."
+    }
+   ]
+  },
+  "op2-s2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "He went home, and he took our position with him.",
+     "it": "È tornato a casa, e si è portato via la nostra posizione."
+    },
+    {
+     "en": "Come at him from the side or the front, where the big gun can't reach.",
+     "it": "Prendilo di lato o di fronte, dove il cannone grosso non arriva."
+    }
+   ]
+  },
+  "op2-s2.fine.vittoria": {
+   "en": "Nobody is counting the ships now",
+   "it": "Adesso le navi non le conta più nessuno"
+  },
+  "op2-s2.fine.sconfitta": {
+   "en": "The flying boat got away",
+   "it": "L'idrovolante è scappato"
+  },
+  "op2-s2.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op2-s2.storia": {
+   "en": "The radar of 1942 showed a dot, and the Yorktown's fighters carried nothing to tell friend from enemy: they had to go and look, and a lot of effort was wasted. At nine that morning they chased a contact and found nothing. Around eleven, two Yorktown fighters shot down a four-engine flying boat close to the ships.",
+   "it": "Il radar del 1942 mostrava un puntino, e i caccia della Yorktown non avevano niente per farsi riconoscere: bisognava andare a vedere, e molta fatica andò sprecata. Quella mattina alle nove inseguirono un contatto e non trovarono nulla. Verso le undici due caccia della Yorktown abbatterono un idrovolante a quattro motori vicino alle navi."
+  }
+ }
+}

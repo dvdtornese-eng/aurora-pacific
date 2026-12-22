@@ -16,15 +16,20 @@ dati (parte «livrea» della ricetta o file ricette/livree/<nome>.json):
               oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" (0..1) in un dove si toglie lì il rilievo,
                                                              con "liscia" anche il disegno dei pannelli (poi si rifanno con «linee»);
                                                              "pari": 0..1 toglie le chiazze di tinta e lascia il rilievo
+              "rilievo": true accanto a «classi»: i segni vecchi erano solo tinta, e sotto la lamiera ondulata resta ondulata
 Senza «zone» restano le tinte dell'originale: si cancellano i segni vecchi (sotto si allarga la vernice attorno) e si stendono le insegne
 nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro e da una parte le scritte si leggono allo specchio. Un
 «testo» con lato «fianchi» esce dritto su tutti e due.
-  "vetri":   {"colore", "ruvido": 0.12, "poligoni": [{"lato": "dx|sx|sopra|davanti", "punti": [[z, y], …]}]}   vetri disegnati uno per uno
+  "vetri":   {"colore", "ruvido": 0.12, "poligoni": [{"lato": "dx|sx|sopra|sotto|davanti", "punti": [[z, y], …]}]}   vetri disegnati uno per uno
   "linee":   [{"asse": "x|y|z|corda", "linee": […], "dove"}, …]   giunti e chiodi nuovi, dove il rilievo dell'originale è stato tolto
              {"asse": "fori", "x": [a, b, passo], "corda": [da, a, file], "raggio": m, "dove"}   file di fori (freni in picchiata); anche "z"
   "corda":   {"x": […], "davanti": […], "dietro": […]}       bordi dell'ala, per le linee a parti di corda. Un elenco se servono anche i piani di coda
+  "metallo": 0                                               quanto resta del metallo nudo dell'originale fuori dai posti di «tieni» (0 = tutto verniciato)
+  "nudo":    {"metallo": .9, "ruvido": .36}                  aereo in metallo nudo: la prima zona è metallo dappertutto, il resto (zone, insegne) è vernice sopra.
+                                                             Una zona con "metallo": 0..1 resta in parte metallo; «tieni» tiene anche il metallo dell'originale
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
-dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale
+dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale; "dentro": true = solo ciò che guarda la mezzeria
+forma = hinomaru | stella | stella_barre | testo | fascia | poligono (vani dipinti: «punti» in metri attorno al centro)
 lato = sopra | sotto | sx | dx | fianchi (tutti e due); una «fascia» usa x, y, z come le zone. centro = [x, z] per sopra e sotto, [z, y] per i fianchi. «immagine»: PNG con trasparenza.
 """
 import hashlib
@@ -86,14 +91,22 @@ def _dove(d, p, n):
             a = np.abs(p[..., 0]) if k == 'x' and d.get('specchio', True) else p[..., i]
             if onda:
                 a = a + (B.rumore(p, [.55, .55, .55], 40 + i) - .5) * 2 * onda
-            w *= np.clip((a - d[k][0]) / s + .5, 0, 1) * np.clip((d[k][1] - a) / s + .5, 0, 1)
+            basso = np.clip((a - d[k][0]) / s + .5, 0, 1)
+            if k == 'x' and d.get('specchio', True) and d[k][0] <= 0:      # da zero vuol dire «compresa la mezzeria»: niente striscia sfumata sotto la pancia
+                basso = 1
+            w *= basso * np.clip((d[k][1] - a) / s + .5, 0, 1)
     if 'su' in d:
         sn = max(d.get('sfuma_su', .15), 1e-3)
         a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
         w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
+    if d.get('dentro'):                                           # solo ciò che guarda la mezzeria: la fodera di una cabina, non la pelle di fuori lì accanto
+        w *= np.clip((.3 - n[..., 0] * np.sign(p[..., 0])) / .1 + .5, 0, 1)
     if 'raggio' in d:                                             # [y dell'asse, raggio] o [y, raggio, x] nei bimotori: dentro il cofano, non il suo labbro
         lato = np.abs(p[..., 0]) - (d['raggio'][2] if len(d['raggio']) > 2 else 0)
-        w *= np.clip((d['raggio'][1] - np.hypot(lato, p[..., 1] - d['raggio'][0])) / s + .5, 0, 1)
+        r = np.hypot(lato, p[..., 1] - d['raggio'][0])
+        w *= np.clip((d['raggio'][1] - r) / s + .5, 0, 1)
+        if len(d['raggio']) > 3:                                  # quarto numero: da dove comincia (le punte gialle delle pale)
+            w *= np.clip((r - d['raggio'][3]) / s + .5, 0, 1)
     return w
 
 
@@ -117,7 +130,10 @@ def disegna(e, px=1024):
         return Image.open(os.path.join(QUI, 'ricette', e['immagine'])).convert('RGBA')
     f = e['forma']
     if f == 'testo':
-        car = ImageFont.load_default(px // 2)                    # Aileron, CC0: viaggia dentro Pillow
+        if any(ord(k) > 0x2E80 for k in e['testo']):             # lettere giapponesi: Noto Sans CJK (OFL), viaggia dentro Blender
+            car = ImageFont.truetype(os.path.join(bpy.utils.system_resource('DATAFILES', path='fonts'), 'Noto Sans CJK Regular.woff2'), px // 2)
+        else:
+            car = ImageFont.load_default(px // 2)                # Aileron, CC0: viaggia dentro Pillow
         g = int(e.get('grassetto', 0) * px / 2)                  # spessore in più, in parti dell'altezza delle lettere
         x0, y0, x1, y1 = car.getbbox(e['testo'], stroke_width=g)
         im = Image.new('RGBA', (int(x1 - x0) + 8, int(y1 - y0) + 8))
@@ -148,14 +164,20 @@ def disegna(e, px=1024):
         d.rectangle([b, alto, px - 1 - b, alto + r / 2], fill=bianco)
         d.ellipse([c - r, y - r, c + r, y + r], fill=blu)
         _stella(d, c, r, bianco, y)
+    elif f == 'poligono':                                        # «punti» in metri attorno al centro, [verso la punta dell'ala, verso la coda]: vani dipinti
+        s = (1 if e['lato'] == 'sopra' else -1) * (-1 if e['centro'][0] < 0 else 1) * px / e['misura']
+        d.polygon([(c + s * x, c + abs(s) * z) for x, z in e['punti']], fill=e['colore'])
     else:
         raise ValueError(f'insegna sconosciuta: {f}')
     return im
 
 
-def _stendi(col, usura, p, n, e):
+def _stendi(col, usura, p, n, e, scoperto=None):
+    """scoperto = quanto metallo nudo si vede ancora in ogni punto: l'insegna lo copre"""
     if e['forma'] == 'fascia':                                   # una fascia tutto attorno (alla fusoliera, alla deriva…)
         k = (_dove({'sfuma': .004, **e}, p, n) * e.get('forza', .96) * (1 - .5 * usura))[..., None]
+        if scoperto is not None:
+            scoperto *= 1 - k[..., 0]
         return col * (1 - k) + B.srgb(e['colore']) * k
     im = disegna(e)
     a = np.asarray(im, np.float32) / 255
@@ -191,6 +213,8 @@ def _stendi(col, usura, p, n, e):
     c = (A[y0, x0] * (1 - fx) + A[y0, x0 + 1] * fx) * (1 - fy) + (A[y0 + 1, x0] * (1 - fx) + A[y0 + 1, x0 + 1] * fx) * fy
     k = e.get('forza', .96) * (1 - .5 * usura[q])[:, None]       # la vernice delle insegne si consuma insieme al resto
     col[q] = col[q] * (1 - c[:, 3:] * k) + c[:, :3] * k
+    if scoperto is not None:
+        scoperto[q] *= 1 - c[:, 3] * k[:, 0]
     return col
 
 
@@ -294,7 +318,15 @@ def dettaglio(c, quale, quante, pieno, raggio=48):
     return np.clip(det, .45, 1.7).astype(np.float32)
 
 
+def _mezzeria_intera():
+    """una zona che parte da x 0 deve coprire anche la mezzeria: prima lasciava una striscia a mezza tinta lungo la pancia (F4U, 22/12)"""
+    peso = _dove({'x': [0, .5], 'sfuma': .1}, np.zeros((1, 1, 4), np.float32), np.zeros((1, 1, 4), np.float32))
+    if abs(float(peso[0, 0]) - 1) > 1e-6:
+        raise SystemExit(f'livrea: sulla mezzeria una zona vale {float(peso[0, 0]):.2f} invece di 1')
+
+
 def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
+    _mezzeria_intera()
     o = oggetto or _oggetto_di(materiale)
     img = _texture_colore(materiale)
     lato = lato or max(4096, img.size[0] if img else 0)
@@ -324,7 +356,7 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
                 det = det + (1 - det) * _dove(z, p, n) * z['pari']
         if lisce:                                                 # via rilievo e disegno: la pelle torna nuda, ci pensano le «linee»
             det = det + (1 - det) * np.max(lisce, 0)
-        _spiana(materiale, np.max([segni, *piana, *lisce], 0))
+        _spiana(materiale, np.max([segni * (not via.get('rilievo')), *piana, *lisce], 0))
         if not dati.get('zone'):
             c = _allarga(c, segni, qui)
     buchi = None
@@ -343,29 +375,41 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
     usura = np.clip((det - 1.12) * 3, 0, 1)
     intatta = not dati.get('zone')
     nuovo = c.copy() if intatta else np.broadcast_to(B.srgb(dati['zone'][0]['colore']), c.shape).copy()
-    for z in dati.get('zone', []):
+    scoperto = np.ones(p.shape[:2], np.float32) if 'nudo' in dati else None
+    for i, z in enumerate(dati.get('zone', [])):
         w = _dove(z, p, n)[..., None]
         nuovo += (B.srgb(z['colore']) - nuovo) * w
+        if scoperto is not None and i:
+            scoperto += (z.get('metallo', 0) - scoperto) * w[..., 0]
     for e in dati.get('insegne', []):
         for f in ([e] if e['lato'] != 'fianchi' else [{**e, 'lato': 'dx'}, {**e, 'lato': 'sx'}]):
             for g in ([f] if not f.get('specchio') else [f, {**f, 'centro': [-f['centro'][0], f['centro'][1]]}]):
-                nuovo = _stendi(nuovo, usura, p, n, g)
+                nuovo = _stendi(nuovo, usura, p, n, g, scoperto)
     # vernice stinta sopra, macchie larghe: poco, il resto lo fa già Meshy
     if not intatta:
         stinta = 1 + (B.rumore(p, [1.3, .8, 1.7], 5) - .5) * dati.get('macchie', .10)
         nuovo *= (det * stinta)[..., None]
+    tenuto = np.zeros(p.shape[:2], np.float32)
     for t in dati.get('tieni', []):
         w = _dove(t, p, n)
         if 'classi' in t:
             k = np.isin(quale, [nomi.index(q) for q in t['classi']])
             w = w * ndimage.gaussian_filter(k.astype(np.float32), .7)
         nuovo += (c * t.get('luce', 1.0) - nuovo) * w[..., None]
+        if scoperto is not None:
+            tenuto = np.maximum(tenuto, w)
+    if 'metallo' in dati:                                         # le chiazze di metallo dell'originale, verniciate, sembravano lacca bagnata
+        _smetalla(materiale, np.max([np.zeros(p.shape[:2], np.float32), *[_dove(t, p, n) for t in dati.get('tieni', [])]], 0), dati['metallo'])
+    if scoperto is not None:
+        _nuda(materiale, scoperto, tenuto, np.clip(dati['nudo']['ruvido'] * (1 + (1 - det) * .8), .15, .8), dati['nudo']['metallo'])
     for z in dati.get('sopra', []):                               # ritocchi finali sopra a tutto (per esempio il cofano)
         w = _dove(z, p, n)
         if 'classi' in z:
             k = np.isin(quale, [nomi.index(q) for q in z['classi']]).astype(np.float32)
             w = w * ndimage.gaussian_filter(k, .7)
         nuovo += (B.srgb(z['colore']) * (1 + (det - 1) * z.get('forza', 1))[..., None] - nuovo) * w[..., None]
+        if scoperto is not None and 'lucido' not in z:
+            _lucida(materiale, w, z.get('ruvido', .6))
         if 'lucido' in z:                                         # vetri riconosciuti dal colore dell'originale
             _lucida(materiale, w, z['lucido'])
     if buchi is not None and buchi.any():
@@ -403,7 +447,7 @@ def _allarga(c, segni, qui):
 
 
 def _vetri(poligoni, p, n, fitto=1200):
-    """0..1 dove c'è un vetro: ogni poligono si proietta di lato (z, y) o dall'alto (x, z), con il bordo netto"""
+    """0..1 dove c'è un vetro: ogni poligono si proietta di lato (z, y), dall'alto o da sotto (x, z), con il bordo netto"""
     w = np.zeros(p.shape[:2], np.float32)
     for g in poligoni:
         q = np.array(g['punti'], float)
@@ -414,6 +458,8 @@ def _vetri(poligoni, p, n, fitto=1200):
         m = ndimage.gaussian_filter(np.asarray(im, np.float32) / 255, 2)
         if g['lato'] == 'sopra':
             u, v, faccia = p[..., 0], p[..., 2], n[..., 1] > g.get('su', .6)
+        elif g['lato'] == 'sotto':
+            u, v, faccia = p[..., 0], p[..., 2], n[..., 1] < -g.get('su', .3)
         elif g['lato'] == 'davanti':                              # parabrezza: (x, y), con "z" per non dipingere anche il cofano
             u, v, faccia = p[..., 0], p[..., 1], (n[..., 2] < -.2) & (p[..., 2] > g['z'][0]) & (p[..., 2] < g['z'][1])
         else:
@@ -432,6 +478,39 @@ def _lucida(materiale, w, ruvido):
     for n in materiale.node_tree.nodes:
         if n.type == 'SEPARATE_COLOR' and n.inputs[0].links:
             _ritocca(n.inputs[0].links[0].from_node, w, (1.0, ruvido, 0.0))
+
+
+def _smetalla(materiale, tieni, resta):
+    """nella mappa dell'originale il metallo scende a «resta» volte, tranne dove tieni vale 1"""
+    for n in materiale.node_tree.nodes:
+        if n.type == 'SEPARATE_COLOR' and n.inputs[0].links:
+            nodo = n.inputs[0].links[0].from_node
+            px = np.empty(nodo.image.size[0] * nodo.image.size[1] * 4, np.float32)
+            nodo.image.pixels.foreach_get(px)
+            px = px.reshape(nodo.image.size[1], nodo.image.size[0], 4)
+            k = ndimage.zoom(tieni, (px.shape[0] / tieni.shape[0], px.shape[1] / tieni.shape[1]), order=1)[::-1]
+            px[..., 1] = np.where(px[..., 2] > .1, np.maximum(px[..., 1], .5 * (1 - k)), px[..., 1])
+            px[..., 2] *= resta + (1 - resta) * k
+            nodo.image = nodo.image.copy()
+            nodo.image.pixels.foreach_set(px.ravel())
+            nodo.image.update()
+
+
+def _nuda(materiale, scoperto, tenuto, ruvido, metallo):
+    """riscrive ruvidità e metallo: pelle nuda dove scoperto vale 1, vernice dove vale 0, l'originale dove tenuto vale 1"""
+    for n in materiale.node_tree.nodes:
+        if n.type == 'SEPARATE_COLOR' and n.inputs[0].links:
+            nodo = n.inputs[0].links[0].from_node
+            lx, ly = nodo.image.size
+            px = np.empty(lx * ly * 4, np.float32)
+            nodo.image.pixels.foreach_get(px)
+            px = px.reshape(ly, lx, 4)
+            s, t, r = (ndimage.zoom(k, (ly / k.shape[0], lx / k.shape[1]), order=1)[::-1] for k in (scoperto, tenuto, ruvido))
+            for i, v in ((1, r * s + .55 * (1 - s)), (2, metallo * s)):
+                px[..., i] = px[..., i] * t + v * (1 - t)
+            nodo.image = nodo.image.copy()
+            nodo.image.pixels.foreach_set(px.ravel())
+            nodo.image.update()
 
 
 def _px_metro(p, pieno):

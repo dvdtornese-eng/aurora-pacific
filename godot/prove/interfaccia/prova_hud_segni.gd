@@ -96,8 +96,8 @@ static func _violazioni(b: Banco) -> PackedStringArray:
 	return male
 
 
-func _schieramento() -> Banco:
-	var b: Banco = Banco.new(radice, "iphone-di-lato", Schieramento.new())
+func _schieramento(formato: String = "mac") -> Banco:
+	var b: Banco = Banco.new(radice, formato, Schieramento.new())
 	b.passi()
 	return b
 
@@ -126,6 +126,197 @@ func prova_riquadri_solo_a_chi_conta() -> void:
 	via.metti(via.pos, Vector3(0, 0, -1), 110.0)
 	verifica(not Segni.mi_attacca(via, p.giocatore), "chi si allontana non sta attaccando")
 	b.smonta()
+
+
+## sul telefono e sul tablet pochi segni, e nessuno addosso agli aerei (Davide, 22/12: «troppo caos dentro lo schermo»)
+func prova_col_tocco_pochi_segni() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-di-lato"]:
+		var b: Banco = _schieramento(formato)
+		_rifai_segni(b, [NAVE])
+		for d: String in _violazioni(b):
+			verifica(false, "%s: %s" % [formato, d])
+		var conto: Dictionary[int, int] = {}
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			conto[s.specie] = conto.get(s.specie, 0) + 1
+			if s.specie == Segni.Specie.RIQUADRO:
+				verifica(s.nave or s.alta < 20.0, "%s: accanto al riquadro solo la distanza" % formato)
+			var suo: Mezzo = b.partita.aerei[s.id - 1] if s.id > 0 and s.id <= b.partita.aerei.size() else null
+			if s.specie == Segni.Specie.PUNTO and suo != null:
+				var qui: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(suo.pos))
+				verifica(s.p.y < qui.y - 8.0, "%s: il segnetto sta sopra l'aereo, non addosso" % formato)
+		verifica(_del(b, NAVE, Segni.Specie.RIQUADRO) != null, "%s: la nave da colpire ha il riquadro" % formato)
+		for caso: Array in [[Segni.Specie.RIQUADRO, 3], [Segni.Specie.PUNTO, 4], [Segni.Specie.AMICO, 2], [Segni.Specie.FRECCIA, 1], [Segni.Specie.OBIETTIVO_FUORI, 1]]:
+			verifica(conto.get(caso[0], 0) <= caso[1], "%s: %d segni di specie %d, al massimo %d" % [formato, conto.get(caso[0], 0), caso[0], caso[1]])
+		b.smonta()
+
+
+## col tocco la freccia dell'obiettivo c'è solo quando non se ne vede nessuno: se uno è davanti, gli altri non hanno la freccia
+func prova_la_freccia_solo_se_non_si_vede_niente() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
+		var b: Banco = _schieramento(formato)
+		var dietro: Aereo = (b.partita as Schieramento).aggiungi(&"g4m", Mezzo.GIAPPONE, b.partita.giocatore.pos + Vector3(200, 0, 1500), 90.0)
+		_rifai_segni(b, [dietro.id])
+		verifica(_del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI) != null, "%s: tutti fuori vista, c'è la freccia" % formato)
+		_rifai_segni(b, [NAVE, dietro.id])
+		uguale(_del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI) != null, formato == "mac", "%s: la nave si vede già" % formato)
+		b.smonta()
+
+
+## l'aereo che si insegue si deve vedere: sotto i 400 m niente riquadro, frecce o distanza, resta dove mirare
+func prova_da_vicino_il_bersaglio_e_scoperto() -> void:
+	for formato: String in ["iphone-di-lato", "mac"]:
+		var b: Banco = _schieramento(formato)
+		var p: Schieramento = b.partita as Schieramento
+		for a: Aereo in p.aerei:
+			a.vivo = a == p.giocatore
+		var lui: Aereo = p.aerei[p.attaccanti[0] - 1]
+		lui.vivo = true
+		for lontano: float in [600.0, 250.0]:
+			lui.metti(p.giocatore.pos + Vector3(0, 0, -lontano), Vector3(0, 0, -1), 110.0)
+			_rifai_segni(b, [lui.id])
+			uguale(b.hud.segni.bersaglio, lui.id, "%s a %d m: è lui il bersaglio" % [formato, lontano])
+			verifica(_del(b, lui.id, Segni.Specie.ANTICIPO) != null, "%s a %d m: il punto dove mirare c'è" % [formato, lontano])
+			for specie: int in [Segni.Specie.RIQUADRO, Segni.Specie.OBIETTIVO]:
+				uguale(_del(b, lui.id, specie) != null, lontano > Segni.DA_VICINO, "%s a %d m: segno di specie %d" % [formato, lontano, specie])
+			verifica(_del(b, lui.id, Segni.Specie.PUNTO) == null, "%s a %d m: nemmeno un segnetto" % [formato, lontano])
+		b.smonta()
+
+
+## quando un colpo del giocatore entra i trattini scattano attorno al collimatore, rossi se l'aereo va giù; dei colpi altrui niente
+func prova_il_segno_del_colpo() -> void:
+	var b: Banco = _schieramento("iphone-di-lato")
+	var io: int = b.partita.giocatore.id
+	var segni: Node = b.hud.segni
+	for caso: Array in [[Evento.Tipo.COLPO_AEREO, 5, 9, 0.0, false], [Evento.Tipo.COLPO_AEREO, io, 5, 0.0, false], [Evento.Tipo.COLPO_AEREO, 5, io, Segni.DURA_COLPO, false],
+			[Evento.Tipo.ABBATTUTO, 5, io, Segni.DURA_ABBATTUTO, true], [Evento.Tipo.COLPO_NAVE, NAVE, io, Segni.DURA_COLPO, false]]:
+		segni.azzera()
+		var e: Evento = Evento.new(caso[0])
+		e.chi = caso[1]
+		e.da = caso[2]
+		b.hud.evento(e)
+		uguale([segni._colpo, segni._colpo > 0.0 and segni._abbattuto], [caso[3], caso[4]], "evento %d, colpito %d da %d" % [caso[0], caso[1], caso[2]])
+	segni.a_segno(true)
+	segni.a_segno(false)
+	verifica(segni._abbattuto, "un altro colpo non copre il segno dell'abbattimento")
+	b.passi()
+	await fotogrammi(2)
+	b.passi(40)
+	uguale(segni._colpo, 0.0, "e si spegne da solo")
+	b.smonta()
+
+
+## un nemico non ancora riconosciuto ha il segno degli amici, o nessuno, e non si conta; riconosciuto, torna nemico
+## le frecce non finiscono sotto la frase della radio, da qualunque parte venga il nemico
+func prova_le_frecce_scansano_la_radio() -> void:
+	for formato: String in ["iphone-in-piedi", "iphone-di-lato", "ipad-in-piedi", "mac-quadrato"]:
+		var b: Banco = _schieramento(formato)
+		b.hud.radio.di("Zeros diving out of the sun, break left, break left, they are right behind you!")
+		b.passi()
+		var segni: Node = b.hud.segni
+		verifica(segni.striscia.has_area(), "%s: la frase si vede" % formato)
+		for i: int in 36:
+			var p: Vector2 = segni._sul_bordo(i * TAU / 36.0, b.hud.area)
+			verifica(not segni.striscia.grow(12.0).has_point(p), "%s: freccia a %d gradi sotto la radio" % [formato, i * 10])
+		b.smonta()
+
+
+## Midway, 22/12: ventiquattro bombardieri in formazione a tre chilometri erano un mucchio di segni uno sull'altro
+class Stormo extends "res://prove/interfaccia/finta_volo.gd":
+	func prepara(dati: Dictionary, s: int) -> void:
+		zeri.clear()
+		for i: int in 24:
+			zeri.append(Vector3((i % 8) * 35.0 - 120.0, (i / 8) * 12.0, 2700.0 + (i % 3) * 40.0))
+		super.prepara(dati, s)
+
+
+func prova_i_segni_lontani_non_si_ammucchiano() -> void:
+	for formato: String in ["mac", "mac-quadrato", "iphone-di-lato"]:
+		var b: Banco = Banco.new(radice, formato, Stormo.new())
+		b.passi()
+		var nemici: PackedInt32Array = []
+		for a: Aereo in b.partita.aerei:
+			if a.squadra != b.partita.giocatore.squadra:
+				nemici.append(a.id)
+		_rifai_segni(b, nemici)
+		var visti: Array = []
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			if s.specie == Segni.Specie.PUNTO:
+				for t: Vector2 in visti:
+					verifica(t.distance_to(s.p) >= Segni.AMMUCCHIATI, "%s: due segni a %.0f punti" % [formato, t.distance_to(s.p)])
+				visti.append(s.p)
+		verifica(visti.size() >= 1 and visti.size() < 24, "%s: la formazione si vede con %d segni, non con 24" % [formato, visti.size()])
+		b.smonta()
+
+
+func prova_un_nemico_non_riconosciuto() -> void:
+	var b: Banco = _schieramento()
+	var p: Schieramento = b.partita as Schieramento
+	for a: Aereo in p.aerei:
+		a.vivo = a == p.giocatore
+	var finto: Aereo = p.aerei[p.attaccanti[0] - 1]
+	finto.vivo = true
+	finto.visto_come = &"amico"
+	_rifai_segni(b, [])
+	verifica(_del(b, finto.id, Segni.Specie.AMICO) != null, "creduto amico: il segno degli amici")
+	uguale(b.hud.segni.bersaglio, -1, "e il collimatore non lo prende di mira")
+	verifica(b.hud.obiettivi.quadro(p, {}, false).is_empty(), "e non si conta fra i nemici")
+	finto.visto_come = &"niente"
+	_rifai_segni(b, [finto.id])
+	verifica(_del(b, finto.id) == null, "mai visto: nessun segno, nemmeno se è l'obiettivo")
+	finto.visto_come = &""
+	_rifai_segni(b, [])
+	verifica(_del(b, finto.id, Segni.Specie.RIQUADRO) != null, "riconosciuto: il riquadro dei nemici")
+	uguale(b.hud.obiettivi.quadro(p, {}, false)[1], "1", "e adesso si conta")
+	b.smonta()
+
+
+## chi non si sa di chi è ha un puntino ambra e un anello ambra sulla carta, che sia dei nostri o no: si scopre solo guardandolo
+func prova_chi_non_si_sa_di_chi_e() -> void:
+	var b: Banco = _schieramento()
+	var p: Schieramento = b.partita as Schieramento
+	for a: Aereo in p.aerei:
+		a.vivo = a == p.giocatore
+	var lui: Aereo = p.aerei[p.attaccanti[0] - 1]
+	lui.vivo = true
+	for parte: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+		lui.squadra = parte
+		lui.visto_come = &"ignoto"
+		_rifai_segni(b, [])
+		var s: RefCounted = _del(b, lui.id)
+		verifica(s != null and s.specie == Segni.Specie.PUNTO and s.colore == Segni.AMBRA, "un puntino ambra, uguale per le due parti")
+		if s != null:
+			var qui: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(lui.pos))
+			verifica(s.p.y < qui.y - 10.0 and absf(s.p.x - qui.x) < 1.0, "il segno sta sopra e non lo copre: %s, l'aereo %s" % [s.p, qui])
+		# la missione dice di andare a vedere chi è: da lontano c'è l'anello con la distanza, da vicino resta solo il puntino
+		var dove: Vector3 = lui.pos
+		for lontano: bool in [false, true]:
+			lui.pos = dove if not lontano else p.giocatore.pos + (dove - p.giocatore.pos).normalized() * (Segni.PORTATA_SEGNI + 900.0)
+			b.hud.segni.luoghi = [lui.pos]
+			_rifai_segni(b, [])
+			uguale(_del(b, Segni.PRIMO_LUOGO, Segni.Specie.LUOGO) != null, lontano, "l'anello dove andare: %s" % ("c'è" if lontano else "non copre l'aereo"))
+		lui.pos = dove
+		b.hud.segni.luoghi = []
+		uguale(b.hud.segni.bersaglio, -1, "il collimatore non lo prende di mira")
+		verifica(b.hud.obiettivi.quadro(p, {}, false).is_empty(), "e non si conta fra i nemici")
+		b.hud._carta_nautica(p, p.giocatore)
+		uguale(_sulla_carta(b), [4], "sulla carta è l'anello di chi non si sa")
+		lui.visto_come = &""
+		_rifai_segni(b, [])
+		verifica(_del(b, lui.id, Segni.Specie.AMICO if parte == p.giocatore.squadra else Segni.Specie.RIQUADRO) != null, "riconosciuto: il segno della sua parte")
+		b.hud._carta_nautica(p, p.giocatore)
+		uguale(_sulla_carta(b), [1 if parte == p.giocatore.squadra else 0], "e il colore giusto sulla carta")
+	b.smonta()
+
+
+## che specie di aerei ci sono sulla carta
+static func _sulla_carta(b: Banco) -> Array[int]:
+	var r: Array[int] = []
+	for v: Vector3 in b.hud.carta.contatti:
+		if int(v.z) in [0, 1, 4]:
+			r.append(int(v.z))
+	return r
 
 
 ## guasti voluti: il controllo delle regole deve accorgersene
@@ -157,8 +348,9 @@ func prova_il_controllo_dei_segni_vede_i_guasti() -> void:
 func prova_niente_segni_sotto_i_pulsanti() -> void:
 	for formato: String in Banco.FORMATI:
 		var b: Banco = Banco.new(radice, formato, Tappeto.new())
-		b.passi(2)
 		var segni: Node = b.hud.segni
+		segni.pochi = false         # col tocco sarebbero quattro: qui se ne vuole uno in ogni punto dello schermo
+		b.passi(2)
 		var sotto: int = 0
 		for i: int in segni.quanti:
 			var s: RefCounted = segni.segni[i]
@@ -180,9 +372,28 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 		b.smonta()
 
 
+## Una freccia sotto il pollice che tiene la leva non la vede nessuno (foto di op2-m2, op2-m3 e op2-s1, 22/12)
+func prova_niente_frecce_sotto_il_pollice() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-in-piedi", "ipad-di-lato"]:
+		if not Banco.FORMATI.has(formato):
+			continue
+		var b: Banco = Banco.new(radice, formato, Tappeto.new())
+		b.passi(2)
+		var segni: Node = b.hud.segni
+		for centro: Vector2 in [Vector2(0.15, 0.72), Vector2(0.22, 0.6), Vector2(0.28, 0.8)]:
+			segni.pollice = Rect2(segni.dim() * centro, Vector2.ZERO).grow(64.0)
+			var sotto: int = 0
+			for i: int in 72:
+				sotto += int(segni._sul_bordo(TAU * i / 72.0, b.hud.area).distance_to(segni.pollice.get_center()) < 64.0)
+			uguale(sotto, 0, "%s, pollice in %s: frecce sotto il pollice" % [formato, centro])
+		segni.pollice = Rect2()
+		b.smonta()
+
+
 ## in volo l'immagine dell'HUD non si rifà, i pulsanti fermi non si ridisegnano e nessun pezzo si disegna due volte
 func prova_immagine_fatta_una_volta_e_pochi_ridisegni() -> void:
-	var b: Banco = _schieramento()
+	var b: Banco = _schieramento("iphone-di-lato")
+	b.hud.segni.pochi = false       # il caso più caro
 	await fotogrammi(3)
 	var disegni: Dictionary = {}
 	for c: Node in b.hud.get_children():

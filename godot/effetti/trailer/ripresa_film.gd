@@ -90,14 +90,38 @@ class Scafo:
 		return Transform3D(Basis(Vector3.UP, -rotta(t)), pos(t))
 
 
+## una bomba o un siluro che si stacca da un aereo: cade con la sua velocità, il muso segue la caduta
+class Caduta:
+	extends RefCounted
+	var id: int
+	var tipo: StringName
+	var squadra: int
+	var da: float                         ## s: quando si stacca
+	var fino: float                       ## s: quando tocca l'acqua
+	var pos0: Vector3
+	var vel0: Vector3
+
+	func pos(t: float) -> Vector3:
+		var x: float = maxf(t - da, 0.0)
+		return pos0 + vel0 * x + Vector3.DOWN * 0.5 * Numeri.G * x * x
+
+	func vel(t: float) -> Vector3:
+		return vel0 + Vector3.DOWN * Numeri.G * maxf(t - da, 0.0)
+
+	func posa(t: float) -> Transform3D:
+		return Transform3D(Basis.looking_at(vel(t).normalized(), Vector3.UP), pos(t))
+
+
 var numero: int
 var nome: String
+var mappa: String                         ## le isole su cui si gira: un trailer può stare in più posti
 var inizio: float                         ## s nel trailer
 var durata: float
 var dati: Dictionary
 var ambiente: Dictionary
 var attori: Dictionary[int, Attore] = {}
 var scafi: Dictionary[int, Scafo] = {}
+var cadute: Dictionary[int, Caduta] = {}
 var eventi: Array[Dictionary] = []        ## in ordine di tempo: { "t", "evento", … }, gli spari compresi
 var _armi: ArmiViste = ArmiViste.new()
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -111,22 +135,44 @@ static func leggi(via: String = DATI) -> Dictionary:
 	return d if d is Dictionary else {}
 
 
+## la ripresa come va girata con questo protagonista: dove il primo piano è del pilota ma il tettuccio del modello è opaco vale «se_opaco»,
+## lo stesso momento visto da fuori. Quando il modello avrà il vetro e il punto «occhi» il primo piano torna da solo
+static func scritta(film: Dictionary, n: int) -> Dictionary:
+	var d: Dictionary = film["riprese"][n - 1]
+	if not d.has("se_opaco"):
+		return d
+	var s: SchedaMezzo = SchedaMezzo.di(StringName(film["protagonista"]))
+	return d if s != null and not (s.punti.get(&"occhi", []) as Array).is_empty() else d.merged(d["se_opaco"] as Dictionary, true)
+
+
+static func mappa_di(film: Dictionary, n: int) -> String:
+	return (film["riprese"][n - 1] as Dictionary).get("mappa", film["mappa"])
+
+
 ## `n` da 1. in_piedi = la versione per il telefono in verticale: ogni ripresa ha la sua camera, non un ritaglio
 func _init(film: Dictionary, n: int, in_piedi: bool) -> void:
-	dati = film["riprese"][n - 1]
+	dati = scritta(film, n)
 	numero = n
 	nome = dati["nome"]
+	mappa = mappa_di(film, n)
 	inizio = float(dati["da"])
 	durata = float(dati["a"]) - inizio
 	ambiente = (film["ambiente"] as Dictionary).merged(dati.get("ambiente", {}) as Dictionary, true)
 	_caso.seed = 1942 + n
 	for d: Dictionary in dati.get("aerei", []):
 		_aereo(d, film)
+	for d: Dictionary in dati.get("aerei", []):             # dopo, così si può puntare anche chi è scritto più sotto
+		if d.has("punta"):
+			attori[int(d["id"])].punta = attori[int(d["punta"])]
 	for d: Dictionary in dati.get("navi", []):
 		_nave(d)
+	for d: Dictionary in dati.get("ordigni", []):
+		_ordigno(d)
 	for e: Dictionary in dati.get("eventi", []):
 		if e.has("dove"):                                # [id, s]: nel punto della strada in cui quell'aereo sarà a quel secondo
 			e = e.merged({"pos": _elenco(attori[int(e["dove"][0])].pos(float(e["dove"][1])))})
+		if e.has("nave"):                                # [id, [x, y, z]]: in quel punto della nave, dov'è a quel secondo
+			e = e.merged({"pos": _elenco(scafi[int(e["nave"][0])].posa(float(e["t"])) * VoloFilm.punto(e["nave"][1]))})
 		eventi.append(e)
 		if e.get("sparisce", false):
 			attori[int(e["chi"])].via = float(e["t"])
@@ -144,7 +190,7 @@ func _aereo(d: Dictionary, film: Dictionary) -> void:
 	a.id = int(d["id"])
 	var chi: String = d["tipo"]
 	a.tipo = StringName(film.get(chi, chi))             # "protagonista" e "avversario" stanno in cima al file: si cambiano in un posto solo
-	a.squadra = Mezzo.GIAPPONE if chi == "avversario" else Mezzo.USA
+	a.squadra = int(d.get("squadra", Mezzo.GIAPPONE if chi == "avversario" else Mezzo.USA))
 	a.giri = d.get("giri", 0.85)
 	a.vita = d.get("vita", 1.0)
 	a.guarda = d.get("guarda")
@@ -165,10 +211,24 @@ func _aereo(d: Dictionary, film: Dictionary) -> void:
 			strada["passa"] = _elenco(chi_e.pos(quando) + chi_e.volo.rotta(quando) * VoloFilm.punto(d["passa"]))
 		a.volo = VoloFilm.new(strada, durata)
 	if d.has("punta"):
-		a.punta = attori[int(d["punta"])]
 		a.mira = d.get("mira", a.mira)
 		a.mira_peso = d.get("mira_peso", 1.0)
 	attori[a.id] = a
+
+
+## { "id", "tipo", "chi": l'aereo che lo porta, "t": quando lo lascia }: dal suo attacco, con la sua velocità; dove tocca l'acqua lo dice la caduta
+func _ordigno(d: Dictionary) -> void:
+	var chi: Attore = attori[int(d["chi"])]
+	var o := Caduta.new()
+	o.id = int(d["id"])
+	o.tipo = StringName(d["tipo"])
+	o.squadra = chi.squadra
+	o.da = float(d["t"])
+	o.pos0 = chi.posa(o.da) * SchedaMezzo.di(chi.tipo).punto(&"carichi")
+	o.vel0 = chi.vel(o.da)
+	o.fino = o.da + (o.vel0.y + sqrt(maxf(o.vel0.y * o.vel0.y + 2.0 * Numeri.G * o.pos0.y, 0.0))) / Numeri.G
+	cadute[o.id] = o
+	eventi.append({"t": o.fino, "evento": "SILURO_IN_ACQUA", "chi": o.id, "pos": _elenco(o.pos(o.fino)), "vel": _elenco(o.vel(o.fino))})
 
 
 static func _elenco(v: Vector3) -> Array:
@@ -271,6 +331,10 @@ func _contraerea(s: Dictionary) -> void:
 		t += 1.0 / float(s.get("colpi", 8.0))
 	t = float(s["da"])
 	var grandi: Array = s.get("grandi", [13.0, 24.0])
+	for p: Array in s.get("posti", []):          # scoppi messi a mano: [secondo, x, y, z]
+		eventi.append({"t": float(p[0]), "evento": "SCOPPIO_FLAK", "pos": [float(p[1]), float(p[2]), float(p[3])], "forza": _caso.randf_range(float(grandi[0]), float(grandi[1]))})
+	if s.has("posti"):
+		return
 	while t < float(s["a"]) and float(s.get("scoppi", 3.0)) > 0.0:
 		var dove: Vector3 = Vector3.ZERO
 		for prova: int in 12:
@@ -284,6 +348,7 @@ func _contraerea(s: Dictionary) -> void:
 # --- la camera ------------------------------------------------------------------------------------------------------------
 ## { "chi": id a cui è attaccata, 0 = ferma nel mondo      "telaio": "rotta" (orizzonte dritto) | "aereo" (si inclina con lui)
 ##   "da": dove sta, nel tempo, metri nel telaio (o nel mondo se è ferma; con "vicino_a" e "vicino_quando" parte da dov'è un aereo a quel secondo)
+##   "dagli_occhi": true = "da" e "guarda" partono dagli occhi del pilota, che ogni modello ha nel suo punto, e non dal centro dell'aereo
 ##   "guarda_chi": id, 0 = un punto del mondo      "guarda": punto guardato nel tempo, nel telaio di chi si guarda
 ##   "campo": gradi in verticale nel tempo   "rollio": gradi   "morbida": s, il peso della camera   "mano": 0..1   "scosse": [[s, forza], …] }
 
@@ -326,11 +391,16 @@ func _telaio(chi: int, quale: String, t: float) -> Basis:
 	return attori[chi].assetto(t) if quale == "aereo" else attori[chi].volo.rotta(t - attori[chi].ritardo)
 
 
+func _occhi(chi: int) -> Vector3:
+	var occhi: Array = SchedaMezzo.di(attori[chi].tipo).punti.get(&"occhi", []) if _camera.get("dagli_occhi", false) else []
+	return occhi[0] if not occhi.is_empty() else Vector3.ZERO
+
+
 func _voluta(t: float) -> Vector3:
 	var p: Vector3 = VoloFilm.punto_nel_tempo(_camera["da"], t)
 	var chi: int = int(_camera.get("chi", 0))
 	if chi > 0:
-		return attori[chi].pos(t) + _telaio(chi, _camera.get("telaio", "rotta"), t) * p
+		return attori[chi].pos(t) + _telaio(chi, _camera.get("telaio", "rotta"), t) * (p + _occhi(chi))
 	if _camera.has("vicino_a"):
 		var q: float = float(_camera.get("vicino_quando", 0.0))
 		return attori[int(_camera["vicino_a"])].pos(q) + attori[int(_camera["vicino_a"])].volo.rotta(q) * p
@@ -342,7 +412,7 @@ func _guardata(t: float) -> Vector3:
 	var chi: int = int(_camera.get("guarda_chi", _camera.get("chi", 0)))
 	if scafi.has(chi):
 		return scafi[chi].posa(t) * p
-	return attori[chi].pos(t) + _telaio(chi, _camera.get("guarda_telaio", _camera.get("telaio", "rotta")), t) * p if chi > 0 else p
+	return attori[chi].pos(t) + _telaio(chi, _camera.get("guarda_telaio", _camera.get("telaio", "rotta")), t) * (p + _occhi(chi)) if chi > 0 else p
 
 
 ## dove sta la camera al secondo t, in coordinate vere, col tremito della mano e delle scosse

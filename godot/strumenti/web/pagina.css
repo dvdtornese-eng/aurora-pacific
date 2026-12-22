@@ -1,0 +1,35 @@
+/* Aurora Pacific 3D nel browser: solo la schermata che si vede mentre il gioco si scarica. Il resto lo disegna Godot. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1216; color: #e6ddc6;
+	font: 600 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+	overscroll-behavior: none; touch-action: none; position: fixed; inset: 0; }
+canvas { display: block; outline: none; touch-action: none; }
+#attesa { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+	padding: env(safe-area-inset-top) calc(24px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(24px + env(safe-area-inset-left));
+	background: #0a1216; }
+#attesa img { border-radius: 24px; }
+#attesa h1 { margin: 6px 0 2px; font-size: 22px; letter-spacing: .2em; text-indent: .2em; font-weight: 800; text-align: center; }
+#pista { width: min(300px, 70vw); height: 5px; border-radius: 3px; background: #ffffff1f; overflow: hidden; }
+#barra { width: 100%; height: 100%; background: #d9a441; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+#nota { margin: 0; white-space: pre-line; min-height: 2.8em; color: #a9b7b8; text-align: center; max-width: 38ch; font-weight: 500; }
+#riprova { font: inherit; color: #0a1216; background: #d9a441; border: 0; border-radius: 10px; padding: 14px 26px; min-height: 48px; }
+#attesa.guasto #pista { display: none; }
+#attesa.guasto #nota { color: #ffd9a0; }
+/* col video il resto si fa da parte: in basso una barra sottile con ciò che manca, il titolo lo porta il video */
+#presentazione { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0a1216 center / cover no-repeat; pointer-events: none; }
+#musica, #audio { display: none; }
+#attesa.video { justify-content: flex-end; gap: 6px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+#attesa.video > img, #attesa.video h1 { display: none; }
+#attesa.video::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(#0a121600, #0a1216e6); }
+#attesa.video > :not(#presentazione) { position: relative; z-index: 1; }
+#attesa.video #pista { width: min(560px, 86vw); height: 4px; background: #ffffff40; }
+#attesa.video #nota { min-height: 0; font-size: 13px; color: #f1ead9; text-shadow: 0 1px 3px #000; max-width: 90vw; }
+#attesa.video #musica { display: block; font-size: 10px; font-weight: 500; color: #f1ead9b3; text-shadow: 0 1px 2px #000; }
+#attesa.video #audio:not([hidden]) { display: block; position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+	font: inherit; font-size: 13px; color: #f1ead9; background: #0a121699; border: 1px solid #f1ead959; border-radius: 22px; min-height: 44px; padding: 0 16px; }
+#attesa.via { opacity: 0; transition: opacity .45s; pointer-events: none; }
+/* sul telefono di lato l'altezza è poca: l'icona si stringe */
+@media (max-height: 420px) { #attesa img { width: 68px; height: 68px; border-radius: 15px; } #attesa { gap: 8px; } }
+/* serve solo a leggere i margini della tacca e della barra Home (vedi margini() in pagina.js) */
+#margini { position: fixed; visibility: hidden; pointer-events: none; width: 0; height: 0;
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }

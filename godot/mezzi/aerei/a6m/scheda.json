@@ -2,83 +2,111 @@
  "id": "a6m",
  "categoria": "aereo",
  "nome": "Mitsubishi A6M2 modello 21 «Zero»",
- "versione": 1,
+ "versione": 2,
  "misure": [
-  12.0,
-  2.17,
-  9.06
+  12.01,
+  2.43,
+  9.12
  ],
  "scatola": [
   [
-   -6.0,
-   -0.779,
-   -2.602
+   -6.004,
+   -0.605,
+   -2.6
   ],
   [
-   6.0,
-   1.393,
-   6.457
+   6.004,
+   1.826,
+   6.518
   ]
  ],
  "scena": "res://mezzi/aerei/a6m/a6m.tscn",
  "dal": "1940-08-19",
  "al": "1945-08-15",
- "licenza": "meshy",
- "tettuccio": "opaco",
- "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal.",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal. Lo pilota il giocatore nelle missioni giapponesi.",
  "lontano_da": 350,
- "elica_raggio": 1.45,
+ "elica_raggio": 1.53,
  "elica_pale": 3,
  "punti": {
+  "coda": [
+   [
+    0.0,
+    1.66,
+    6.28
+   ]
+  ],
+  "muso": [
+   [
+    0.3,
+    1.36,
+    -0.41
+   ]
+  ],
+  "ala": [
+   [
+    3.3,
+    0.7,
+    1.47
+   ]
+  ],
+  "dorso": [
+   [
+    0.3,
+    1.67,
+    2.83
+   ]
+  ],
   "bocche": [
    [
-    2.1,
-    -0.21,
-    -0.8
+    2.0,
+    -0.06,
+    -1.35
    ],
    [
-    -2.1,
-    -0.21,
-    -0.8
+    -2.0,
+    -0.06,
+    -1.35
    ],
    [
     0.16,
-    0.6,
-    -1.3
+    0.78,
+    -1.0
    ],
    [
     -0.16,
-    0.6,
-    -1.3
+    0.78,
+    -1.0
    ]
   ],
   "scarichi": [
    [
-    0.5,
-    -0.2,
-    -0.62
+    0.42,
+    -0.3,
+    -0.95
    ],
    [
-    -0.5,
-    -0.2,
-    -0.62
+    -0.42,
+    -0.3,
+    -0.95
    ]
   ],
   "luci": [
    [
-    5.96,
-    -0.08,
-    0.05
+    5.9,
+    0.34,
+    -0.05
    ],
    [
-    -5.96,
-    -0.08,
-    0.05
+    -5.9,
+    0.34,
+    -0.05
    ],
    [
     0,
-    -0.5,
-    6.45
+    0.62,
+    6.2
    ]
   ],
   "serbatoi": [
@@ -105,28 +133,36 @@
     0.2
    ]
   ],
+  "occhi": [
+   [
+    0,
+    0.92,
+    0.53
+   ]
+  ],
   "eliche": [
    [
     0,
     0.17,
-    -2.12
+    -2.15
    ]
   ]
  },
  "da_rifare": [
-  "Il tettuccio è opaco: l'originale non ha l'abitacolo. Da lontano sembra vetro; per la cabina del giocatore serve un modello con l'interno.",
-  "Gli scarichi sono singoli come sull'A6M5: l'A6M2 aveva un collettore per lato."
+  "L'originale è un A6M5: cofano, ogiva e tettuccio sono i suoi; ali portate a 12 m, scarichi e presa d'aria tolti. Il cofano dell'A6M2 aveva la presa d'aria nel labbro di sotto."
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero (12,0 x 9,06 m); proporzioni lungo la fusoliera [DA VERIFICARE]",
   "livrea": "https://www.j-aircraft.com (zeroclr.htm e out_of_ameiro.htm: grigio oliva chiaro, cofano nero); fascia rossa singola e codice AI = Akagi; AI-155 a Midway [DA VERIFICARE]"
  },
  "materiali": [
-  "vernice"
+  "vernice",
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39384,
-  "lontano": 1498
+  "vicino": 50221,
+  "lontano": 2698
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -134,8 +170,8 @@
   {
    "testo": "AI-155",
    "centro": [
-    5.62,
-    0.42
+    5.35,
+    1.0
    ],
    "misura": 0.86
   }

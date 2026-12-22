@@ -1,0 +1,230 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il centro della laguna di Truk (mappa truk). Il combattimento comincia alto fra Eten e Uman; il pilota cade in acqua a sud di Uman. Da nord-est scende verso di lui un cacciatorpediniere, da sud arriva navigando l'idrovolante che lo raccoglie: i loro tempi sono fissi, e sono l'orologio della missione. I numeri sono scelte di gioco da tarare, tranne quelli in «storici».",
+ "id": "op7-m4",
+ "formato": 6,
+ "durata_prevista_s": [240, 400],
+ "apertura_s": 15,
+ "ambiente": { "mappa": "truk", "data": "1944-02-17", "fuso": 12, "lat": 7.42, "lon": 151.78, "ora": 8.6, "livello": 0.2, "foschia": 0.2, "vento": [0, 0, 0] },
+ "area": { "centro": [11500, 13000], "raggio_m": 15000, "tetto_m": 6000, "richiamo": "op7-m4.radio.torna" },
+ "regole": { "attaccanti_sul_giocatore_max": 2 },
+ "ripiego_modelli": { "fumizuki": "fubuki", "aikokumaru": "trasporto", "mercantile": "trasporto" },
+
+ "punti": {
+  "uomo": [11500, 0, 17500],
+  "ovest": [1500, 60, 17500],
+  "est": [21000, 60, 14000]
+ },
+
+ "giocatore": {
+  "tipo": "f6f", "parte": "usa", "ruolo": "caccia",
+  "pos": [16500, 4000, 6500], "rotta": 225, "velocita": 120, "manetta": 0.8
+ },
+
+ "gruppi": [
+  { "id": "capo", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
+   "accanto": { "a": "giocatore", "scarto": [40, -32, 4] },
+   "compito": { "tipo": "rotta", "punti": [[13000, 3700, 10000]], "poi": "gira" } },
+  { "id": "altri", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale",
+   "accanto": { "a": "giocatore", "scarto": [-90, 130, 20] },
+   "compito": { "tipo": "segui", "capo": "capo", "scarto": [-130, 162, 16] } },
+  { "id": "nove", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false,
+   "pos": [16400, 900, 9100], "rotta": 210, "velocita": 95,
+   "compito": { "tipo": "rotta", "punti": [[11700, 400, 17150]], "poi": "avanti" } },
+
+  { "id": "zero_a", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "shotai", "esperienza": "normale",
+   "pos": [11600, 2700, 10300], "rotta": 40, "velocita": 100,
+   "compito": { "tipo": "attacca", "gruppi": ["giocatore", "altri", "capo"], "stile": "duello" } },
+  { "id": "zero_b", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "colonna", "esperienza": "normale", "in_attesa": true,
+   "pos": [5200, 300, 18600], "rotta": 90, "velocita": 100,
+   "compito": { "tipo": "mitraglia", "bersagli": ["kingfisher"], "rotta": 80, "giro": "sinistra", "quota_m": 20, "ogni_s": 40 } }
+ ],
+
+ "navi": [
+  { "id": "fumizuki", "tipo": "fumizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [14930, 0, 12565], "rotta": 215, "nodi": 34, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "kingfisher", "tipo": "os2u", "classe": "idrovolante", "parte": "usa", "pos": [10598, 0, 21119], "rotta": 14, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "aikoku", "tipo": "aikokumaru", "classe": "trasporto", "parte": "giappone", "pos": [13400, 0, 7700], "rotta": 330, "nodi": 0, "resiste": 2, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "mercantile", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [12700, 0, 8900], "rotta": 300, "nodi": 0, "resiste": 2, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+ ],
+
+ "bersagli": [],
+
+ "contraerea": [
+  { "id": "eten", "parte": "giappone", "arma": "flak_76", "pos": [11200, 7400], "portata_m": 5200, "efficacia": 0.05 },
+  { "id": "cannoni_fumizuki", "parte": "giappone", "nave": "fumizuki", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.03 },
+  { "id": "mitragliere_fumizuki", "parte": "giappone", "nave": "fumizuki", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05 }
+ ],
+
+ "obiettivi": [
+  { "id": "pilota", "genere": "principale", "testo": "op7-m4.obiettivo.pilota", "segna": ["kingfisher"],
+   "riesce": { "tipo": "distanza", "a": "kingfisher", "b": "uomo", "sotto_m": 40 },
+   "fallisce": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "preso_da_loro", "secondi": 0 },
+    { "tipo": "dopo", "innesco": "kf_perso", "secondi": 0 } ] } },
+  { "id": "nave", "genere": "dinamico", "testo": "op7-m4.obiettivo.nave", "segna": ["fumizuki"],
+   "quando": { "tipo": "dopo", "innesco": "in_acqua", "secondi": 0 },
+   "riesce": { "tipo": "dopo", "innesco": "vira", "secondi": 0 },
+   "fallisce": { "tipo": "dopo", "innesco": "preso_da_loro", "secondi": 0 } },
+  { "id": "copri", "genere": "dinamico", "testo": "op7-m4.obiettivo.copri",
+   "quando": { "tipo": "dopo", "innesco": "arrivano", "secondi": 0 },
+   "riesce": { "tipo": "una", "di": [
+    { "tipo": "vivi", "gruppo": "zero_b", "al_massimo": 0 },
+    { "tipo": "distanza", "a": "kingfisher", "b": "uomo", "sotto_m": 40 } ] },
+   "fallisce": { "tipo": "dopo", "innesco": "kf_perso", "secondi": 0 } }
+ ],
+
+ "esito": {
+  "vittoria": { "se": { "tipo": "obiettivo", "id": "pilota", "stato": "riuscito" }, "attesa_s": 22 },
+  "sconfitta": { "se": { "tipo": "una", "di": [
+    { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 },
+    { "tipo": "obiettivo", "id": "pilota", "stato": "fallito" } ] }, "attesa_s": 8 }
+ },
+
+ "stelle": [
+  { "testo": "op7-m4.stella.1", "se": { "tipo": "obiettivo", "id": "pilota", "stato": "riuscito" } },
+  { "testo": "op7-m4.stella.2", "se": { "tipo": "abbattuti", "gruppo": ["zero_a", "zero_b"], "da": "giocatore", "almeno": 5 } },
+  { "testo": "op7-m4.stella.3", "se": { "tipo": "non", "di": { "tipo": "dopo", "innesco": "gli_spara", "secondi": 0 } } }
+ ],
+
+ "inneschi": [
+  { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
+   { "tipo": "fase", "id": "alto_sulla_laguna" },
+   { "tipo": "proteggi", "gruppo": "capo", "secondi": 420, "salute_minima": 0.5 },
+   { "tipo": "proteggi", "gruppo": "nove", "secondi": 130, "salute_minima": 0.4 } ] },
+  { "id": "eccola", "se": { "tipo": "tempo", "secondi": 0.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.eccola", "da": "capo" } ] },
+  { "id": "cartolina", "se": { "tipo": "tempo", "secondi": 6 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.cartolina", "da": "altri" } ] },
+  { "id": "salgono", "se": { "tipo": "tempo", "secondi": 9.5 }, "allora": [
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["eten"] },
+   { "tipo": "radio", "battuta": "op7-m4.radio.salgono", "da": "capo", "urgente": true } ] },
+  { "id": "la_quota", "se": { "tipo": "tempo", "secondi": 16 }, "allora": [
+   { "tipo": "fase", "id": "caccia" },
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["zero_a"], "stile": "passata" } },
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "attacca", "gruppi": ["zero_a"], "stile": "passata" } },
+   { "tipo": "radio", "battuta": "op7-m4.radio.la_quota", "da": "capo" } ] },
+  { "id": "primo", "se": { "tipo": "abbattuti", "gruppo": ["zero_a", "zero_b"], "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.primo", "da": "capo" } ] },
+  { "id": "pigiama", "se": { "tipo": "una", "di": [
+    { "tipo": "abbattuti", "gruppo": "zero_a", "almeno": 2 },
+    { "tipo": "tempo", "secondi": 58 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.pigiama", "da": "altri" } ] },
+  { "id": "olio", "se": { "tipo": "tempo", "secondi": 84 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.olio", "da": "nove", "urgente": true } ] },
+  { "id": "in_laguna", "se": { "tipo": "dopo", "innesco": "olio", "secondi": 6 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.in_laguna", "da": "capo" } ] },
+  { "id": "salta", "se": { "tipo": "una", "di": [
+    { "tipo": "distanza", "a": "nove", "b": "uomo", "sotto_m": 700 },
+    { "tipo": "dopo", "innesco": "olio", "secondi": 24 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.salta", "da": "nove", "urgente": true } ] },
+  { "id": "fuori", "se": { "tipo": "dopo", "innesco": "salta", "secondi": 3 }, "allora": [
+   { "tipo": "abbatti", "gruppo": "nove", "paracadute": true } ] },
+
+  { "id": "in_acqua", "se": { "tipo": "dopo", "innesco": "salta", "secondi": 9 }, "allora": [
+   { "tipo": "fase", "id": "uomo_in_mare" },
+   { "tipo": "ripresa" },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["cannoni_fumizuki", "mitragliere_fumizuki"] },
+   { "tipo": "radio", "battuta": "op7-m4.radio.in_acqua", "da": "capo", "urgente": true } ] },
+  { "id": "finche_vira", "se": { "tipo": "dopo", "innesco": "in_acqua", "secondi": 6.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.finche_vira", "da": "capo" } ] },
+  { "id": "laggiu", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "in_acqua", "secondi": 24 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vira", "secondi": 0 } },
+    { "tipo": "distanza", "a": "giocatore", "b": "fumizuki", "sopra_m": 3500 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.laggiu", "da": "capo" } ] },
+  { "id": "a_segno", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "in_acqua", "secondi": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vira", "secondi": 0 } },
+    { "tipo": "evento", "evento": "COLPO_NAVE", "chi": "fumizuki", "da": "giocatore", "almeno": 10 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.a_segno", "da": "altri" } ] },
+  { "id": "gli_spara", "se": { "tipo": "tutte", "di": [
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vira", "secondi": 0 } },
+    { "tipo": "distanza", "a": "fumizuki", "b": "uomo", "sotto_m": 3000 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.gli_spara", "da": "capo", "urgente": true } ] },
+  { "id": "vira", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "in_acqua", "secondi": 2 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "preso_da_loro", "secondi": 0 } },
+    { "tipo": "evento", "evento": "COLPO_NAVE", "chi": "fumizuki", "da": "giocatore", "almeno": 40 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "fumizuki", "compito": { "tipo": "naviga", "schiva_m": 0, "rotta": 60 } },
+   { "tipo": "radio", "battuta": "op7-m4.radio.vira", "da": "capo", "urgente": true } ] },
+  { "id": "preso_da_loro", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "in_acqua", "secondi": 2 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vira", "secondi": 0 } },
+    { "tipo": "distanza", "a": "fumizuki", "b": "uomo", "sotto_m": 1300 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.preso_da_loro", "da": "capo", "urgente": true } ] },
+
+  { "id": "kingfisher_arriva", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "vira", "secondi": 6 },
+    { "tipo": "dopo", "innesco": "in_acqua", "secondi": 60 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.kingfisher_arriva" } ] },
+  { "id": "arrivano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "kingfisher_arriva", "secondi": 7 },
+    { "tipo": "tempo", "secondi": 185 } ] }, "allora": [
+   { "tipo": "fase", "id": "da_ovest" },
+   { "tipo": "ripresa" },
+   { "tipo": "entra", "gruppo": "zero_b" },
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["zero_a", "zero_b"], "stile": "passata" } },
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [-150, 90, 40] } },
+   { "tipo": "radio", "battuta": "op7-m4.radio.arrivano", "da": "capo", "urgente": true } ] },
+  { "id": "cerbottane", "se": { "tipo": "dopo", "innesco": "arrivano", "secondi": 7 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.cerbottane" } ] },
+  { "id": "parlatemi", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "arrivano", "secondi": 32 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vinta", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.parlatemi" } ] },
+  { "id": "in_mezzo", "se": { "tipo": "abbattuti", "gruppo": "zero_b", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "attacca", "gruppi": ["zero_b"], "stile": "passata" } },
+   { "tipo": "compito", "gruppo": "zero_b", "compito": { "tipo": "attacca", "gruppi": ["giocatore", "altri"], "stile": "duello" } },
+   { "tipo": "radio", "battuta": "op7-m4.radio.ora_te", "da": "capo" } ] },
+  { "id": "tornano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "in_mezzo", "secondi": 20 },
+    { "tipo": "vivi", "gruppo": "zero_b", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vinta", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "zero_b", "compito": { "tipo": "mitraglia", "bersagli": ["kingfisher"], "rotta": 80, "giro": "sinistra", "quota_m": 20, "ogni_s": 40 } },
+   { "tipo": "radio", "battuta": "op7-m4.radio.tornano", "da": "capo", "urgente": true } ] },
+  { "id": "cielo_vuoto", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "arrivano", "secondi": 2 },
+    { "tipo": "vivi", "gruppo": "zero_a", "al_massimo": 0 },
+    { "tipo": "vivi", "gruppo": "zero_b", "al_massimo": 0 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "rotta", "punti": [[11500, 700, 16600]], "poi": "gira" } },
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "segui", "capo": "capo", "scarto": [-130, 162, 16] } } ] },
+  { "id": "mi_buca", "se": { "tipo": "evento", "evento": "COLPO_NAVE", "chi": "kingfisher", "almeno": 6 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.mi_buca", "urgente": true } ] },
+  { "id": "kf_perso", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "COLPO_NAVE", "chi": "kingfisher", "almeno": 60 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vinta", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.kf_perso", "da": "capo", "urgente": true } ] },
+  { "id": "lo_vedo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "in_acqua", "secondi": 0 },
+    { "tipo": "distanza", "a": "kingfisher", "b": "uomo", "sotto_m": 420 } ] }, "allora": [
+   { "tipo": "nodi", "nave": "kingfisher", "nodi": 5 },
+   { "tipo": "radio", "battuta": "op7-m4.radio.lo_vedo", "urgente": true } ] },
+
+  { "id": "vinta", "se": { "tipo": "esito", "stato": "vittoria" }, "allora": [
+   { "tipo": "fase", "id": "a_bordo" },
+   { "tipo": "nodi", "nave": "kingfisher", "nodi": 0 },
+   { "tipo": "contraerea", "stato": "ferma" } ] },
+  { "id": "in_braccio", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.in_braccio", "urgente": true } ] },
+  { "id": "benzina", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 7 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.benzina" } ] },
+  { "id": "aikoku", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 13 }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "aikoku", "colpi": 4 } ] },
+  { "id": "guarda_a_nord", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 15.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.guarda_a_nord", "da": "capo" } ] },
+  { "id": "giocatore_giu", "se": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m4.radio.due_giu", "da": "capo", "urgente": true } ] }
+ ],
+
+ "storici": [
+  { "campo": "ambiente.data", "fatto": "17 febbraio 1944: la Task Force 58 manda per primi i caccia, 72 Hellcat, a prendere il cielo sopra Truk", "fonti": ["F7", "F9"] },
+  { "campo": "ambiente.ora", "fatto": "I primi arrivarono sopra l'atollo alle 08:05 delle navi, a 13.000 piedi, con il sole non ancora sorto. Qui mezz'ora dopo, con il sole appena alto", "fonti": ["F10"] },
+  { "campo": "gruppi.zero_a", "fatto": "Si alzarono circa 80-90 caccia; più di 30 furono abbattuti, con 4 Hellcat persi", "fonti": ["F7", "F9"] },
+  { "campo": "inneschi.pigiama", "fatto": "Alcuni piloti giurarono di aver visto giapponesi lanciarsi con il paracadute in pigiami colorati", "fonti": ["F10"] },
+  { "campo": "gruppi.nove", "fatto": "Un Hellcat della VF-9 (Essex), colpito dalla contraerea nel radiatore dell'olio, finì nella laguna; il pilota restò in acqua con il solo giubbotto, per circa due ore", "fonti": ["F17", "F18"] },
+  { "campo": "navi.fumizuki", "fatto": "Un cacciatorpediniere giapponese, il Fumizuki, andò verso il pilota in acqua e gli sparò; gli Hellcat lo mitragliarono finché virò", "fonti": ["F7", "F18", "F19"] },
+  { "campo": "navi.kingfisher", "fatto": "Lo raccolse un OS2U-3 Kingfisher dell'incrociatore Baltimore, che ammarò dentro la laguna coperto dagli Hellcat; il radiotelegrafista scese sul galleggiante e lo tirò a bordo", "fonti": ["F7", "F17", "F18"] },
+  { "campo": "inneschi.in_braccio", "fatto": "Sul sedile di dietro erano in due: il pilota salvato stava in braccio al radiotelegrafista", "fonti": ["F18"] },
+  { "campo": "inneschi.benzina", "fatto": "Quando la gru lo riprese a bordo, al Kingfisher restava circa mezzo litro di benzina", "fonti": ["F18"] },
+  { "campo": "navi.aikoku", "fatto": "La Aikoku Maru esplose in laguna; morì anche l'equipaggio dell'Avenger che l'aveva colpita", "fonti": ["F7"] }
+ ]
+}

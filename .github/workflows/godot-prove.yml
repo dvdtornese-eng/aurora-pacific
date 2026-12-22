@@ -1,11 +1,24 @@
-# Prove del progetto Godot a ogni modifica, su qualunque ramo. NON pubblica niente e non ha chiavi: il gioco online lo pubblica
+# Prove del progetto Godot a ogni modifica di main (dai rami si lancia a mano: ogni thread esegue già prova.sh prima di consegnare, e
+# con venti rami la coda di GitHub fermava per mezz'ora il caricamento sul sito). NON pubblica niente e non ha chiavi: il gioco online lo pubblica
 # solo pubblica.yml. Le build per ogni piattaforma stanno in godot-piattaforme.yml.
 name: Prove Godot
 
 on:
   push:
+    branches: [main]
     paths: ['godot/**', 'godot-prove/banco/**', '.github/workflows/godot-prove.yml']
+  schedule:
+    - cron: '17 2 * * *'   # le foto con la scheda da computer e da telefono: una volta per notte, su main
   workflow_dispatch:
+    inputs:
+      solo:
+        description: Che cosa provare
+        type: choice
+        options: [tutto, browser]
+      simulatori:
+        description: Anche iPhone e iPad simulati (sui Mac virtuali cade la loro scheda grafica)
+        type: boolean
+        default: false
 
 concurrency:
   group: godot-prove-${{ github.ref }}
@@ -16,9 +29,10 @@ permissions:
 
 jobs:
   prove:
+    if: inputs.solo != 'browser'
     name: Struttura, compilazione, prove
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45   # il 22/12 le missioni sono 35 e in 20 minuti non finiva più
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -30,10 +44,26 @@ jobs:
           key: godot-4.8-stable-linux
       - name: Godot 4.8 ufficiale, con impronta controllata
         run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
+      # Godot 4.8 a volte cade da solo mentre importa (segnale 4 o 6, 22/12): allora, e solo allora, si riprova. Gli errori veri li giudica prova.sh
+      - name: Importa il gioco
+        id: importa
+        run: |
+          for giro in 1 2 3; do
+            esito=0; "$GODOT" --headless --path godot --import > importa.log 2>&1 || esito=$?
+            [ $esito -ge 128 ] || exit 0
+            echo "Godot è caduto importando (uscita $esito), giro $giro"
+          done
+          tail -30 importa.log; exit 1
+      # Due pollici che toccano lo schermo vero e guardano solo ciò che c'è disegnato: i difetti trovati da Davide giocando (22/12) non devono tornare.
+      # A 15 fotogrammi al secondo come a 30: su un telefono che fatica si deve colpire lo stesso. Sta qui perché importare il gioco costa 9 minuti
+      - name: Partita coi pollici, difetti di Davide
+        run: node godot/strumenti/collaudi/giocata.mjs
       - name: Prove del gioco (strumenti/prova.sh)
+        if: ${{ !cancelled() && steps.importa.outcome == 'success' }}
         run: godot/strumenti/prova.sh
 
   controlli:   # accanto alle prove, non dopo: ognuno importa il gioco da zero e in fila duravano il doppio
+    if: inputs.solo != 'browser'
     name: Controlli e controprove
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -57,7 +87,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controprove
 
-  opengl:   # molti telefoni Android e i simulatori usano OpenGL: lì si scoprono errori che Vulkan non dà, ma dopo ore. Qui in pochi minuti
+  # Lo stesso disegno del browser (OpenGL), ma con le tappe, le foto e gli errori del banco. Dal 22/12 col profilo «web»: col profilo «mobile» la
+  # preparazione superava i 10 minuti sul processore. Quando tornano le app per telefono, rimettere anche un giro senza --profilo.
+  opengl:
+    if: inputs.solo != 'browser'
     name: Telefono con OpenGL
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -81,7 +114,7 @@ jobs:
           key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-
       - name: Menu, volo e battaglia senza errori
-        run: "node godot/strumenti/collaudi/collauda.mjs foto --progetto gioco --formati iphone-lato '--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'"
+        run: "node godot/strumenti/collaudi/collauda.mjs foto --progetto gioco --formati iphone-lato --profilo web '--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'"
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
@@ -89,7 +122,96 @@ jobs:
           path: godot-prove/uscite/
           retention-days: 7
 
-  foto:
+  # La webapp viene prima di tutto (Davide, 22/12): il gioco esportato per il browser, poi aperto e toccato come da un giocatore
+  pacco:
+    name: Esporta per il browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-linux-modelli-web-1
+      - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip
+      - uses: actions/cache@v5
+        with:
+          path: godot-prove/.lavoro/gioco-web/.godot
+          key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-gioco-web-
+      - run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web   # gli stessi passi di godot-web-pubblica.yml
+      - run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
+      - name: Browser
+        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium webkit
+      - name: Programmi della scheda grafica, per chi apre la prima volta   # come in godot-web-pubblica.yml
+        continue-on-error: true
+        run: |
+          node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore webkit --formati iphone --tappe menu --secondi 2 --registra true
+          node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore chromium --formati iphone --tappe menu --secondi 2 --registra true
+      - run: node godot/strumenti/effetti/prova-browser.mjs --da godot-prove/.lavoro/gioco-web --esporta godot-prove/pacchi/pagina-effetti
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pacco-effetti
+          path: godot-prove/pacchi/pagina-effetti/
+          retention-days: 3
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/pagina-web/
+          retention-days: 3
+
+  web:
+    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }}
+    needs: pacco
+    runs-on: ${{ matrix.motore == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # webkit è il motore di Safari su Linux, safari quello vero su un Mac. L'iPhone e l'iPad simulati si chiedono a mano: sui Mac virtuali di GitHub
+        # la scheda grafica finta si ferma al primo disegno (22/12, sei volte su sei), e tenevano due Mac per mezz'ora senza dire niente del gioco.
+        # Si provano su un Mac fisico: prova-browser.mjs --motore aperto --formati iphone
+        motore: [webkit]
+        schermo: [iphone-lato, ipad-lato]
+        include: ${{ fromJSON(inputs.simulatori && '[{"motore":"chromium","schermo":"iphone,mac,mac-quadro"},{"motore":"safari","schermo":"mac"},{"motore":"safari","schermo":"iphone"},{"motore":"safari","schermo":"ipad"}]' || '[{"motore":"chromium","schermo":"iphone,mac,mac-quadro"},{"motore":"safari","schermo":"mac"}]') }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v6
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/pagina-web
+      - name: Browser
+        run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('npm ci && npx playwright install --with-deps {0}', matrix.motore) }}
+      - name: Menu, tocco su «Vola», briefing, volo
+        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true' || '' }}
+      - uses: actions/download-artifact@v6
+        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        with:
+          name: pacco-effetti
+          path: godot-prove/pacchi/pagina-effetti
+      - name: Fuoco e fumo coi colori giusti
+        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
+      - name: Foto nel diario
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: browser-${{ matrix.motore }}-${{ strategy.job-index }}
+          path: godot-prove/uscite/
+          retention-days: 7
+
+  foto:   # in pausa a ogni push dal 22/12 (prima la webapp, e la coda era piena): di notte su main, o a mano
+    if: github.event_name != 'push' && inputs.solo != 'browser'
     name: Foto ${{ matrix.progetto }} ${{ matrix.schermo }}
     runs-on: ubuntu-26.04   # Mesa 26: con la 25 della 24.04 l'aereo usciva senza le sue texture
     timeout-minutes: 30

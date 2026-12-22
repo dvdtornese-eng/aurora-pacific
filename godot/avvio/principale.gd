@@ -32,6 +32,8 @@ var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) a
 
 var _scorta: Scorta = null                 ## dal briefing in poi, finché si resta su quella missione
 var _da_ripresa: bool = false
+var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
+var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -56,9 +58,13 @@ func _ready() -> void:
 		attesa = (load(ATTESA) as PackedScene).instantiate() as Attesa
 		add_child(attesa)
 		await attesa.pronta
+	if opzioni.has("missione"):
+		await _fai_arrivare()
 	await vai(prima)
 	if attesa != null:
 		attesa.congeda()
+		# si guarda il menu: intanto scende ciò che servirà alla prossima missione
+		Pacchetti.anticipa(Pacchetti.della_missione(Campagna.missione(StatoCampagna.prossima())))
 
 
 ## un oggetto di un'altra area, o niente se quell'area non ha ancora consegnato
@@ -79,6 +85,29 @@ func scegli(id_missione: StringName) -> bool:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
 	missione = d if d is Dictionary else { "id": String(id_missione) }
 	return d is Dictionary
+
+
+## nel browser ciò che serve alla missione scelta arriva adesso, prima del briefing, e il volo si prepara la prima volta che la si
+## sceglie. Falso se chi gioca ci rinuncia; dove il gioco è intero non aspetta niente. Prima si lascia ciò che serviva a quella di prima
+func _fai_arrivare() -> bool:
+	if _scarico != null:                    # ne sta già arrivando una
+		return false
+	var servono: Array[StringName] = Pacchetti.della_missione(missione)
+	if Pacchetti.mancano(servono).is_empty() and (_preparate.has(StringName(missione["id"])) or not Attesa.solo_menu()):
+		return true
+	Pacchetti.lascia(servono)
+	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
+	var id: StringName = StringName(missione["id"])
+	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
+	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
+	add_child(_scarico)
+	var arrivati: bool = await _scarico.porta(servono)
+	if arrivati and not _preparate.has(id):
+		await _scarico.prepara(id)
+		_preparate[id] = true
+	_scarico.queue_free()
+	_scarico = null
+	return arrivati
 
 
 ## cambia scena dietro al sipario. Le schermate che non ci sono ancora si saltano
@@ -134,12 +163,19 @@ func _provvedi(nome: StringName) -> void:
 func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 	match azione:
 		&"gioca":
+			var prima: Dictionary = missione
 			scegli(StringName(dati.get("missione", "")))
 			missione.merge(dati, true)
+			if not await _fai_arrivare():
+				missione = prima            # dal rapporto finale si può ancora riprovare quella
+				return
 			vai(&"briefing" if esiste(&"briefing") else &"volo")
 		&"vola", &"riprova":
-			vai(&"volo")
+			if await _fai_arrivare():       # di solito c'è già tutto; non se nel frattempo se n'era scelta un'altra
+				vai(&"volo")
 		&"riprendi":
+			if not await _fai_arrivare():
+				return
 			_da_ripresa = Sessione.ripresa != null
 			vai(&"volo")
 		&"vai":
@@ -164,6 +200,7 @@ func _comincia_il_volo() -> void:
 	missione["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
 	if not missione.has("difficolta"):
 		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
 	var via: String = FILMATI % missione.get("id", "")
 	if FileAccess.file_exists(via):

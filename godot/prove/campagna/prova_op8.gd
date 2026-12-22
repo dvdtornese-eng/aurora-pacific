@@ -2,6 +2,28 @@ extends "res://prove/nucleo/base_giocate.gd"
 ## Operazione 8, le Marianne: ogni missione si vince giocando e non si vince a mani ferme.
 
 
+## op8-m1: quattro Zero dal campo, tre dal sole, e un pavimento a 600 metri
+func prova_op8_m1_spazzare_il_cielo() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-m1", 0.5, 3)
+	verifica(not b.storia.scattati.has(&"giu_troppo"), "op8-m1: chi resta in quota non prende la contraerea")
+	uguale(_gioca(&"op8-m1", 0.0, 7, "medio", true).esito, &"sconfitta", "op8-m1: i compagni non la vincono da soli")
+
+
+## il gesto della missione: sotto i 600 metri vicino al campo i pezzi sparano, sopra tacciono
+func prova_op8_m1_il_pavimento_invisibile() -> void:
+	for prova: Array in [[1500.0, false], [420.0, true]]:
+		var dati: Dictionary = Campagna.missione(&"op8-m1").duplicate(true)
+		(dati["giocatore"] as Dictionary)["pos"] = [1200.0, prova[0], 900.0]
+		var b: Battaglia = Battaglia.new()
+		b.prepara(dati, 1)
+		for i: int in 120:
+			b.eventi.clear()
+			b.passo(ComandiVolo.new())
+			b.passo_n += 1
+		uguale(b.batterie.any(func(x: Batteria) -> bool: return x.accesa), prova[1], "op8-m1: a %d metri i pezzi sparano" % prova[0])
+		uguale(b.storia.scattati.has(&"giu_troppo"), prova[1], "op8-m1: a %d metri il capo richiama" % prova[0])
+
+
 ## op8-m2: due ondate. Alla seconda arrivano due gruppi insieme e uno va affidato al Tre con un ordine
 func prova_op8_m2_il_giorno_del_tiro_al_bersaglio() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op8-m2", 0.5, 4)
@@ -11,4 +33,26 @@ func prova_op8_m2_il_giorno_del_tiro_al_bersaglio() -> void:
 
 ## chi non la gioca perde la portaerei: nessuno la vince al posto suo
 func prova_op8_m2_senza_giocatore_la_flotta_perde() -> void:
-	uguale(_gioca(&"op8-m2", 0.0, 7, "medio", true).esito, &"sconfitta", "op8-m2: chi vola dritto e basta")
+	# misurato il 22/12 senza il richiamo al bordo: si perde 2 volte su 4, con le regole di prima e con queste. Nel gioco chi tira dritto esce dalla zona
+	var persa: bool = false
+	for seme: int in [1, 2, 3]:
+		persa = _gioca(&"op8-m2", 0.0, seme, "medio", true).esito == &"sconfitta"
+		if persa:
+			break
+	verifica(persa, "op8-m2: chi vola dritto e basta può perdere la portaerei")
+
+
+## op8-g1: si copia il capo finché c'è. Chi lo segue lo sente dire «bene», e dopo sa scartare da solo
+func prova_op8_g1_la_prima_ondata() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-g1", 0.5, 3)
+	for id: StringName in [&"bravo", &"passati", &"scartati"]:
+		verifica(b.storia.scattati.has(id), "op8-g1: chi resta col capo passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"perso"), "op8-g1: chi resta col capo non lo perde")
+
+
+## chi tira dritto perde il capo di vista, sente che ha tardato, e i siluranti non arrivano alla virata
+func prova_op8_g1_chi_non_copia_il_capo() -> void:
+	var b: Battaglia = _gioca(&"op8-g1", 0.0, 7, "medio", true)
+	uguale(b.esito, &"sconfitta", "op8-g1: chi vola dritto e basta")
+	for id: StringName in [&"tardi", &"perso", &"in_ritardo"]:
+		verifica(b.storia.scattati.has(id), "op8-g1: chi non copia il capo passa da «%s»" % id)

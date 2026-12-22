@@ -1,0 +1,1569 @@
+{
+ "id": "pby",
+ "nome": "Consolidated PBY-5A Catalina",
+ "origine": {
+  "file": "pby-6a.glb",
+  "pagina": "https://sketchfab.com/3d-models/3d59b109c8b741ebad48cb9bc346679a",
+  "muso": "-y",
+  "apertura": 31.7,
+  "beccheggio": 0,
+  "centro": [
+   0,
+   3.0,
+   -3.2
+  ]
+ },
+ "misure_vere": {
+  "apertura": 31.7,
+  "lunghezza": 18.97,
+  "sporge": 0.05
+ },
+ "vernici": [
+  "paint"
+ ],
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.1,
+    0.16,
+    0.2
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.05,
+    0.06,
+    0.05
+   ],
+   "ruvido": 0.7
+  },
+  "sotto": {
+   "colore": [
+    0.38,
+    0.41,
+    0.41
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "pezzi": [
+  {
+   "nodo": "via",
+   "nota": "radar della versione 6A sopra la cabina",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     0.04,
+     1
+    ],
+    [
+     -4.1,
+     -2.1
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "nota": "coccarde, bandiere e numeri danesi appoggiati",
+   "scatola": [
+    [
+     9.6,
+     11.4
+    ],
+    [
+     0.9,
+     1.8
+    ],
+    [
+     -0.2,
+     1.5
+    ]
+   ],
+   "lati": "",
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "",
+   "scatola": [
+    [
+     1.3,
+     1.46
+    ],
+    [
+     -1.4,
+     -0.4
+    ],
+    [
+     -2.05,
+     -1.05
+    ]
+   ],
+   "lati": "",
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "",
+   "scatola": [
+    [
+     0,
+     0.14
+    ],
+    [
+     2.1,
+     3.15
+    ],
+    [
+     10.9,
+     12.5
+    ]
+   ],
+   "lati": "",
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "",
+   "scatola": [
+    [
+     0,
+     0.24
+    ],
+    [
+     0.1,
+     0.5
+    ],
+    [
+     10.3,
+     11.2
+    ]
+   ],
+   "lati": "",
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "scritte sul fianco e sul muso",
+   "scatola": [
+    [
+     1.3,
+     1.4
+    ],
+    [
+     -1.3,
+     -0.7
+    ],
+    [
+     -3.05,
+     -2.9
+    ]
+   ],
+   "lati": "",
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "",
+   "scatola": [
+    [
+     -0.12,
+     0.12
+    ],
+    [
+     -0.9,
+     -0.7
+    ],
+    [
+     -6.4,
+     -6.29
+    ]
+   ],
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "antenne radar sul fianco",
+   "scatola": [
+    [
+     1.28,
+     1.41
+    ],
+    [
+     -0.9,
+     -0.3
+    ],
+    [
+     -3.7,
+     -3.1
+    ]
+   ],
+   "lati": "",
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "gambe del carrello",
+   "scatola": [
+    [
+     1.2,
+     2.3
+    ],
+    [
+     -2.3,
+     -0.4
+    ],
+    [
+     -0.25,
+     1.12
+    ]
+   ],
+   "lati": "",
+   "facce": [
+    30,
+    64
+   ],
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "",
+   "scatola": [
+    [
+     2.2,
+     2.62
+    ],
+    [
+     -2.5,
+     -2.2
+    ],
+    [
+     0.5,
+     0.8
+    ]
+   ],
+   "lati": "",
+   "materiale": "002"
+  },
+  {
+   "nodo": "via",
+   "nota": "ruota di prua e i suoi portelli",
+   "scatola": [
+    [
+     -0.42,
+     0.42
+    ],
+    [
+     -3.1,
+     -2.04
+    ],
+    [
+     -5.2,
+     -2.8
+    ]
+   ],
+   "materiale": "002"
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "001",
+   "scatola": [
+    [
+     -13,
+     13
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -6.5,
+     12
+    ]
+   ]
+  },
+  {
+   "gruppo": "eliche",
+   "nodo": "Elica",
+   "lati": "2",
+   "facce": [
+    1400,
+    1430
+   ],
+   "materiale": "002",
+   "scatola": [
+    [
+     0.2,
+     4
+    ],
+    [
+     -0.6,
+     3.4
+    ],
+    [
+     -3.2,
+     -3
+    ]
+   ],
+   "colore": "#1B1C1E",
+   "ruvido": 0.5,
+   "vernice": true
+  },
+  {
+   "gruppo": "mozzi",
+   "nodo": "Elica",
+   "lati": "2",
+   "facce": [
+    80,
+    256
+   ],
+   "materiale": "002",
+   "scatola": [
+    [
+     1.9,
+     2.3
+    ],
+    [
+     1.2,
+     1.7
+    ],
+    [
+     -3.33,
+     -2.67
+    ]
+   ],
+   "colore": "#8C8F90",
+   "ruvido": 0.4
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "materiale": "tail",
+   "facce": [
+    1900,
+    2000
+   ],
+   "scatola": [
+    [
+     -4.2,
+     4.2
+    ],
+    [
+     1.2,
+     1.7
+    ],
+    [
+     11.1,
+     12.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "timone",
+   "nodo": "Timone",
+   "materiale": "tail",
+   "facce": [
+    4300,
+    4400
+   ],
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -0.2,
+     3.9
+    ],
+    [
+     11.5,
+     12.9
+    ]
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "wing",
+   "facce": [
+    3600,
+    3700
+   ],
+   "scatola": [
+    [
+     8.8,
+     15.3
+    ],
+    [
+     0.9,
+     1.6
+    ],
+    [
+     1.5,
+     3.1
+    ]
+   ]
+  },
+  {
+   "gruppo": "galleggianti",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "materiale": "floats",
+   "scatola": [
+    [
+     13.1,
+     14.1
+    ],
+    [
+     -1,
+     0
+    ],
+    [
+     -0.5,
+     2.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "controventi",
+   "nodo": "Portello",
+   "lati": "dx",
+   "materiale": "002",
+   "facce": [
+    32,
+    32
+   ],
+   "scatola": [
+    [
+     13.6,
+     15.3
+    ],
+    [
+     -0.3,
+     1.5
+    ],
+    [
+     1.05,
+     1.2
+    ]
+   ],
+   "colore": "#5B7280",
+   "ruvido": 0.6,
+   "vernice": true
+  },
+  {
+   "gruppo": "montanti_galleggianti",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "materiale": "002",
+   "scatola": [
+    [
+     13.4,
+     13.8
+    ],
+    [
+     -0.3,
+     1.45
+    ],
+    [
+     -0.4,
+     2.1
+    ]
+   ],
+   "colore": "#5B7280",
+   "ruvido": 0.6,
+   "vernice": true
+  },
+  {
+   "gruppo": "ruota_dx",
+   "materiale": "002",
+   "scatola": [
+    [
+     2.3,
+     2.8
+    ],
+    [
+     -3.05,
+     -1.8
+    ],
+    [
+     0,
+     1.3
+    ]
+   ],
+   "nota": "ruote su, nei vani tondi dei fianchi: il PBY qui ammara",
+   "scala": [
+    0.32,
+    1,
+    1
+   ],
+   "sposta": [
+    -1.1,
+    1.41,
+    -0.405
+   ]
+  },
+  {
+   "gruppo": "ruota_sx",
+   "materiale": "002",
+   "scatola": [
+    [
+     -2.8,
+     -2.3
+    ],
+    [
+     -3.05,
+     -1.8
+    ],
+    [
+     0,
+     1.3
+    ]
+   ],
+   "scala": [
+    0.32,
+    1,
+    1
+   ],
+   "sposta": [
+    1.1,
+    1.41,
+    -0.405
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "materiale": "hull",
+   "facce": [
+    19000,
+    20000
+   ],
+   "scatola": [
+    [
+     -1.6,
+     1.6
+    ],
+    [
+     -2.5,
+     0.2
+    ],
+    [
+     -6.5,
+     12.9
+    ]
+   ]
+  },
+  {
+   "gruppo": "pilone",
+   "materiale": "hull",
+   "scatola": [
+    [
+     -0.5,
+     0.5
+    ],
+    [
+     -0.3,
+     1
+    ],
+    [
+     -1.7,
+     3.1
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "materiale": "wing",
+   "scatola": [
+    [
+     -16,
+     16
+    ],
+    [
+     0.7,
+     1.9
+    ],
+    [
+     -1.4,
+     3.3
+    ]
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "materiale": "tail",
+   "facce": [
+    7000,
+    7300
+   ],
+   "scatola": [
+    [
+     -4.8,
+     4.8
+    ],
+    [
+     1.2,
+     1.7
+    ],
+    [
+     9.9,
+     12.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "derive",
+   "materiale": "tail",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -0.2,
+     3.9
+    ],
+    [
+     7.2,
+     11.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "gondole",
+   "lati": "",
+   "materiale": "nacelles",
+   "facce": [
+    5700,
+    5800
+   ],
+   "scatola": [
+    [
+     1.4,
+     2.8
+    ],
+    [
+     0.7,
+     2.2
+    ],
+    [
+     -1.9,
+     0.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "cofani",
+   "lati": "",
+   "materiale": "nacelles",
+   "facce": [
+    890,
+    900
+   ],
+   "scatola": [
+    [
+     1.4,
+     2.8
+    ],
+    [
+     0.7,
+     2.2
+    ],
+    [
+     -2.8,
+     -1.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "cofani",
+   "lati": "",
+   "materiale": "002",
+   "facce": [
+    684,
+    684
+   ],
+   "scatola": [
+    [
+     1.3,
+     2.9
+    ],
+    [
+     0.7,
+     2.2
+    ],
+    [
+     -1.9,
+     -1.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "motori",
+   "lati": "",
+   "materiale": "002",
+   "facce": [
+    48,
+    224
+   ],
+   "scatola": [
+    [
+     1.5,
+     2.7
+    ],
+    [
+     0.85,
+     2.05
+    ],
+    [
+     -2.75,
+     -2.25
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "materiale": "002",
+   "facce": [
+    192,
+    480
+   ],
+   "scatola": [
+    [
+     -1.7,
+     1.7
+    ],
+    [
+     -0.6,
+     0.55
+    ],
+    [
+     3.3,
+     5.9
+    ]
+   ],
+   "colore": "#5B7280",
+   "ruvido": 0.6,
+   "vernice": true
+  },
+  {
+   "gruppo": "montanti",
+   "lati": "",
+   "materiale": "002",
+   "facce": [
+    56,
+    56
+   ],
+   "scatola": [
+    [
+     1.4,
+     3.9
+    ],
+    [
+     -1.1,
+     1
+    ],
+    [
+     -0.9,
+     1.4
+    ]
+   ],
+   "colore": "#5B7280",
+   "ruvido": 0.6,
+   "vernice": true
+  },
+  {
+   "gruppo": "bordi_prua",
+   "materiale": "002",
+   "facce": [
+    176,
+    176
+   ],
+   "scatola": [
+    [
+     -1.4,
+     1.4
+    ],
+    [
+     -1.1,
+     -1
+    ],
+    [
+     -6.4,
+     -4.4
+    ]
+   ],
+   "colore": "#A9AFAF",
+   "ruvido": 0.6,
+   "vernice": true
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -16,
+     16
+    ],
+    [
+     -3,
+     4
+    ],
+    [
+     -6.5,
+     12.9
+    ]
+   ]
+  }
+ ],
+ "elica": {
+  "centro": [
+   2.1,
+   1.443,
+   -3.1
+  ],
+  "raggio": 1.85,
+  "pale": 3,
+  "verso": 1,
+  "specchio": true
+ },
+ "carrello": {
+  "Carrello_dx": {
+   "nota": "galleggianti: su diventano la punta dell'ala",
+   "perno": [
+    13.565,
+    1.385,
+    0.87
+   ],
+   "chiuso": {
+    "lato": -92
+   }
+  },
+  "Portello_dx": {
+   "perno": [
+    15.27,
+    1.43,
+    1.11
+   ],
+   "chiuso": {
+    "lato": 45
+   }
+  }
+ },
+ "triangoli": {
+  "fusoliera": 7000,
+  "pilone": 1000,
+  "ali": 4200,
+  "derive": 1000,
+  "coda": 1500,
+  "gondole": 2300,
+  "cofani": 1500,
+  "motori": 1500,
+  "telai": 1700,
+  "montanti": 224,
+  "particolari": 2200,
+  "bordi_prua": 176,
+  "ruota_dx": 700,
+  "ruota_sx": 700,
+  "eliche": 1250,
+  "mozzi": 200,
+  "equilibratore": 900,
+  "timone": 900,
+  "alettoni": 700,
+  "galleggianti": 1200,
+  "montanti_galleggianti": 200,
+  "controventi": 32,
+  "vetro": 1900,
+  "lontano": 2800
+ },
+ "lontano": [
+  "fusoliera",
+  "pilone",
+  "ali",
+  "derive",
+  "coda",
+  "gondole",
+  "cofani",
+  "equilibratore",
+  "timone",
+  "alettoni"
+ ],
+ "texture": 4096,
+ "ruvido": 0.62,
+ "livrea": {
+  "nota": "Marina degli Stati Uniti, giugno 1942: blu-grigio sopra e sui fianchi, grigio chiaro sotto, stelle senza centro rosso, niente strisce sul timone",
+  "classi": {
+   "bianco": "#c4c7ca",
+   "grigio": "#8b9096",
+   "arancio": "#e8562f",
+   "rosso": "#a32432",
+   "nero": "#17181a"
+  },
+  "forza": 0.0,
+  "macchie": 0.14,
+  "tieni": [
+   {
+    "classi": [
+     "nero"
+    ],
+    "x": [
+     0,
+     1.6
+    ],
+    "y": [
+     -1,
+     0.2
+    ],
+    "z": [
+     -4.6,
+     -2.3
+    ]
+   },
+   {
+    "classi": [
+     "nero"
+    ],
+    "x": [
+     1.3,
+     1.55
+    ],
+    "y": [
+     -0.7,
+     -0.44
+    ],
+    "z": [
+     2.5,
+     3.0
+    ]
+   },
+   {
+    "classi": [
+     "nero"
+    ],
+    "x": [
+     1.3,
+     1.55
+    ],
+    "y": [
+     -1.6,
+     -0.42
+    ],
+    "z": [
+     -0.42,
+     0.92
+    ]
+   }
+  ],
+  "zone": [
+   {
+    "colore": "#A9AFAF"
+   },
+   {
+    "colore": "#5B7280",
+    "su": [
+     -0.3,
+     2
+    ],
+    "sfuma_su": 0.12
+   },
+   {
+    "nota": "fianchi dello scafo blu fino allo spigolo",
+    "colore": "#5B7280",
+    "x": [
+     0.9,
+     1.6
+    ],
+    "y": [
+     -1.5,
+     0.2
+    ],
+    "z": [
+     -6.5,
+     3
+    ],
+    "su": [
+     -0.5,
+     2
+    ],
+    "sfuma": 0.03
+   },
+   {
+    "nota": "galleggianti: chiusi, il fianco di fuori diventa il sopra dell'ala",
+    "colore": "#5B7280",
+    "x": [
+     13.6,
+     14.3
+    ],
+    "y": [
+     -1,
+     0.05
+    ],
+    "z": [
+     -0.5,
+     2.8
+    ],
+    "sfuma": 0.03
+   },
+   {
+    "colore": "#A9AFAF",
+    "x": [
+     13.0,
+     13.6
+    ],
+    "y": [
+     -1,
+     0.05
+    ],
+    "z": [
+     -0.5,
+     2.8
+    ],
+    "sfuma": 0.03
+   },
+   {
+    "nota": "sotto le cupole di vetro",
+    "colore": "#20282A",
+    "x": [
+     0.5,
+     1.6
+    ],
+    "y": [
+     -0.42,
+     0.4
+    ],
+    "z": [
+     3.5,
+     5.7
+    ],
+    "sfuma": 0.05
+   },
+   {
+    "nota": "punte delle eliche",
+    "colore": "#C9A02E",
+    "raggio": [
+     1.443,
+     1.95,
+     2.1,
+     1.7
+    ],
+    "z": [
+     -3.3,
+     -2.9
+    ],
+    "sfuma": 0.004,
+    "x": [
+     1.62,
+     4.2
+    ]
+   },
+   {
+    "nota": "punte delle eliche",
+    "colore": "#C9A02E",
+    "raggio": [
+     1.443,
+     1.95,
+     2.1,
+     1.7
+    ],
+    "z": [
+     -3.3,
+     -2.9
+    ],
+    "sfuma": 0.004,
+    "y": [
+     0.14,
+     4
+    ]
+   },
+   {
+    "nota": "punte delle eliche",
+    "colore": "#C9A02E",
+    "raggio": [
+     1.443,
+     1.95,
+     -2.1,
+     1.7
+    ],
+    "z": [
+     -3.3,
+     -2.9
+    ],
+    "sfuma": 0.004,
+    "x": [
+     1.62,
+     4.2
+    ]
+   },
+   {
+    "nota": "punte delle eliche",
+    "colore": "#C9A02E",
+    "raggio": [
+     1.443,
+     1.95,
+     -2.1,
+     1.7
+    ],
+    "z": [
+     -3.3,
+     -2.9
+    ],
+    "sfuma": 0.004,
+    "y": [
+     0.14,
+     4
+    ]
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     0,
+     6,
+     15
+    ],
+    "davanti": [
+     -1.314,
+     -1.314,
+     -0.845
+    ],
+    "dietro": [
+     3.198,
+     3.198,
+     2.401
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.1,
+     0.28,
+     0.45,
+     0.62
+    ],
+    "dove": {
+     "x": [
+      0.4,
+      15.8
+     ],
+     "y": [
+      0.7,
+      1.9
+     ],
+     "z": [
+      -1.4,
+      3.3
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.0,
+     3.2,
+     4.4,
+     5.6,
+     6.8,
+     8.0,
+     9.2,
+     10.4,
+     11.6,
+     12.8,
+     14.0,
+     15.2
+    ],
+    "dove": {
+     "x": [
+      0.4,
+      15.8
+     ],
+     "y": [
+      0.7,
+      1.9
+     ],
+     "z": [
+      -1.4,
+      3.3
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -5.6,
+     -4.7,
+     -2.2,
+     -1.2,
+     1.1,
+     2.2,
+     3.2,
+     6.1,
+     7.2,
+     8.3,
+     9.4,
+     10.5
+    ],
+    "dove": {
+     "x": [
+      0,
+      1.6
+     ],
+     "y": [
+      -2.5,
+      0.2
+     ],
+     "z": [
+      -6.4,
+      12
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -1.05,
+     -0.35
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      1.6
+     ],
+     "z": [
+      -6,
+      10.5
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.9,
+     1.8,
+     2.7,
+     3.6
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      4.7
+     ],
+     "y": [
+      1.2,
+      1.7
+     ],
+     "z": [
+      9.9,
+      12.7
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.9,
+     1.7,
+     2.5,
+     3.2
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.35
+     ],
+     "y": [
+      0.3,
+      3.9
+     ],
+     "z": [
+      7.3,
+      12.9
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -1.1,
+     -0.4
+    ],
+    "dove": {
+     "x": [
+      1.3,
+      2.9
+     ],
+     "y": [
+      0.7,
+      2.2
+     ],
+     "z": [
+      -1.8,
+      0.4
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "stella",
+    "lato": "sopra",
+    "centro": [
+     10.5,
+     0.72
+    ],
+    "misura": 1.75,
+    "specchio": true
+   },
+   {
+    "forma": "stella",
+    "lato": "sotto",
+    "centro": [
+     10.5,
+     0.72
+    ],
+    "misura": 1.75,
+    "specchio": true
+   },
+   {
+    "forma": "stella",
+    "lato": "fianchi",
+    "centro": [
+     -1.55,
+     -0.78
+    ],
+    "misura": 1.05
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#9A9D9E",
+  "scaglie": 0.5,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     2.5,
+     0.95,
+     -1.0
+    ],
+    "lungo": 3.2,
+    "largo": 0.22,
+    "forza": 0.55
+   },
+   {
+    "da": [
+     1.7,
+     0.95,
+     -1.0
+    ],
+    "lungo": 3.2,
+    "largo": 0.22,
+    "forza": 0.55
+   }
+  ],
+  "consumo": [
+   {
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.4,
+      15.8
+     ],
+     "z": [
+      -1.4,
+      -0.7
+     ],
+     "y": [
+      0.7,
+      1.9
+     ]
+    },
+    "quanto": 0.2
+   },
+   {
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      0.4,
+      3.4
+     ],
+     "z": [
+      -1.3,
+      3.2
+     ],
+     "y": [
+      0.7,
+      1.9
+     ]
+    },
+    "quanto": 0.17
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      1.6
+     ],
+     "y": [
+      -2.5,
+      -1.1
+     ],
+     "z": [
+      -6.4,
+      2
+     ]
+    },
+    "quanto": 0.18
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      1.6
+     ],
+     "y": [
+      -1.1,
+      0.2
+     ],
+     "z": [
+      -6.4,
+      10
+     ]
+    },
+    "quanto": 0.1
+   }
+  ]
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/3d59b109c8b741ebad48cb9bc346679a «PBY-6A Catalina»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta pby.json: tolti radar, antenne, insegne e numeri danesi e le gambe del carrello, ruote su nei vani, galleggianti che si aprono, parti mobili sui perni, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Finestrini, vetri e motori dall'originale; vernici, giunti, stelle disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1942-05-15",
+  "al": "1945-09-02",
+  "licenza": "cc0",
+  "tettuccio": "opaco",
+  "carrello": "galleggianti: scendono dalle punte delle ali per ammarare; le ruote restano nei vani",
+  "senza_flap": true,
+  "uso": "Idrovolante da ricognizione e soccorso della Marina americana: Midway (operazione 3), Guadalcanal (operazione 4), soccorsi in mare (operazioni 8 e 9).",
+  "lontano_da": 425,
+  "elica_raggio": 1.85,
+  "elica_pale": 3,
+  "punti": {
+   "torrette": [
+    [
+     0,
+     -0.2,
+     -5.9
+    ],
+    [
+     1.4,
+     0.1,
+     4.4
+    ],
+    [
+     -1.4,
+     0.1,
+     4.4
+    ],
+    [
+     0,
+     -1.3,
+     7.2
+    ]
+   ],
+   "scarichi": [
+    [
+     2.5,
+     0.85,
+     -1.0
+    ],
+    [
+     -2.5,
+     0.85,
+     -1.0
+    ]
+   ],
+   "luci": [
+    [
+     15.79,
+     1.58,
+     0.78
+    ],
+    [
+     -15.79,
+     1.58,
+     0.78
+    ],
+    [
+     0,
+     3.7,
+     12.2
+    ]
+   ],
+   "serbatoi": [
+    [
+     1.0,
+     1.3,
+     0.8
+    ],
+    [
+     -1.0,
+     1.3,
+     0.8
+    ]
+   ],
+   "carichi": [
+    [
+     4.9,
+     0.75,
+     0.7
+    ],
+    [
+     -4.9,
+     0.75,
+     0.7
+    ]
+   ],
+   "dorso": [[1.9, 2.95, 1.69]],
+   "ala": [[8.72, 2.6, 2.26]],
+   "muso": [[0.79, 0.98, -2.54]],
+   "coda": [[0.0, 4.3, 12.45]]
+  },
+  "da_rifare": [
+   "La deriva alta è quella del PBY-6A del 1945: il PBY-5A del 1942 l'aveva più bassa e più tonda.",
+   "Ruote sempre su: a terra non può stare, si usa in volo e in acqua.",
+   "Vetri della cabina dipinti."
+  ],
+  "fonti": {
+   "misure": "Apertura 104 piedi (31,70 m); lunghezza dell'originale 19,2 m [DA VERIFICARE col PBY-5A]",
+   "livrea": "Blu-grigio sopra e grigio chiaro sotto, stelle senza rosso dalla metà di maggio 1942, niente strisce sul timone: Eduard 11198 «PBY-5A», NHHC, VP-44 a Midway. Nessun numero di reparto: non trovato con certezza"
+  }
+ }
+}

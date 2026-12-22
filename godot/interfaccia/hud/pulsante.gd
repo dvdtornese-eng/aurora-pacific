@@ -4,12 +4,12 @@ extends "res://interfaccia/hud/pezzo.gd"
 var testo: String = ""          ## chiave inglese, tradotta al disegno
 var colore: Color = CREMA
 var corpo: int = 13
-var icona: StringName = &""     ## "", mirino, pausa, visuale, freni
+var icona: StringName = &""     ## "", mirino, pausa, freni
 ## il carico appeso, una sagoma per ordigno nell'ordine in cui parte: GRANDE, PICCOLA o SILURO
 var sagome: PackedByteArray = []
 var restano: int = 0
 var spento: bool = false        ## carico finito: il tasto resta, non fa niente
-var acceso: bool = false        ## freni di picchiata aperti
+var acceso: bool = false        ## freni di picchiata aperti, o la bomba che adesso andrebbe a segno
 var premuto: bool = false:
 	set(v):
 		if v != premuto:
@@ -40,6 +40,13 @@ func metti_carico(s: PackedByteArray, quanti: int) -> void:
 		sagome = s.duplicate()
 		restano = quanti
 		spento = quanti == 0
+		queue_redraw()
+
+
+## mollando adesso si colpisce: il tasto si accende come quando lo si preme
+func metti_a_segno(si: bool) -> void:
+	if si != acceso:
+		acceso = si
 		queue_redraw()
 
 
@@ -85,8 +92,6 @@ func _draw() -> void:
 			timbro(_freni_figura(r, acceso, chiaro), c)
 		&"pausa":
 			timbro(_icona("pausa", r), c, chiaro)
-		&"visuale":
-			timbro(_icona("visuale", r), c, chiaro)
 	if testo == "":
 		return
 	var dove: Vector2 = c
@@ -116,7 +121,7 @@ func cataloga() -> void:
 	if icona == &"freni":
 		for caso: Array in [[false, CREMA], [false, TemaUI.INCHIOSTRO], [true, TemaUI.INCHIOSTRO]]:
 			_freni_figura(r, caso[0], caso[1])
-	if icona == &"pausa" or icona == &"visuale" or icona == &"mirino":
+	if icona == &"pausa" or icona == &"mirino":
 		_icona(String(icona), r)
 	if testo != "":
 		var massimo: float = r * 1.72
@@ -155,16 +160,6 @@ static func _disegna_icona(p: Control, nome: String, r: float) -> void:
 		"pausa":
 			p.call(&"rett", Rect2(Vector2(-7, -8), Vector2(4.5, 16)), chiaro)
 			p.call(&"rett", Rect2(Vector2(2.5, -8), Vector2(4.5, 16)), chiaro)
-		"visuale":
-			var su: PackedVector2Array = PackedVector2Array()
-			var giu: PackedVector2Array = PackedVector2Array()
-			for i: int in 17:
-				var t: float = i / 16.0
-				su.append(Vector2(lerpf(-12.0, 12.0, t), -7.0 * sin(PI * t)))
-				giu.append(Vector2(lerpf(-12.0, 12.0, t), 7.0 * sin(PI * t)))
-			p.call(&"spezzata", su, chiaro, 2.0)
-			p.call(&"spezzata", giu, chiaro, 2.0)
-			p.call(&"disco", Vector2.ZERO, 3.6, chiaro)
 		"mirino":
 			var m: Vector2 = Vector2(0, -r * 0.30)
 			p.call(&"anello", m, r * 0.19, chiaro, 1.6)
@@ -177,10 +172,10 @@ static func _disegna_icona(p: Control, nome: String, r: float) -> void:
 func _carico(c: Vector2, r: float, chiaro: Color) -> void:
 	var s: float = r / 31.0
 	var figure: Array[TelaHud.Figura] = _ordigni(r)
-	# la prima a partire sta al centro, le altre ai lati
+	# in due stanno alla pari; in tre la prima a partire sta al centro, le altre ai lati
 	var posti: PackedFloat32Array = [0.0]
 	if sagome.size() > 1:
-		posti = [0.0, -15.0, 15.0] if sagome.size() < 4 else [-7.0, 7.0, -19.0, 19.0]
+		posti = [[7.5, -7.5], [0.0, -15.0, 15.0], [-7.0, 7.0, -19.0, 19.0]][mini(sagome.size(), 4) - 2]
 	for i: int in mini(sagome.size(), posti.size()):
 		var appesa: bool = i >= sagome.size() - restano
 		var f: TelaHud.Figura = figure[sagome[i] * 2 + (0 if appesa else 1)]

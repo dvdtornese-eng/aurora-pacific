@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-02-01", "fuso": 12, "lat": 10.55, "lon": 171.88, "ora": 13.58, "livello": 0.45, "foschia": 0.15, "vento": [-6, 0, 0] },
  "area": { "centro": [2500, 0], "raggio_m": 13000, "tetto_m": 3500, "richiamo": "op1-s2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "f4f": "f6f", "enterprise": "yorktown", "northampton": "fletcher", "saltlake": "fletcher", "mccall": "fletcher", "blue": "fletcher" },
+ "ripiego_modelli": { "f4f": "f6f", "g3m": "g4m", "enterprise": "yorktown", "northampton": "minneapolis", "saltlake": "minneapolis", "mccall": "fletcher", "blue": "fletcher" },
 
  "punti": {
   "cresta": [2100, 0, 1900],
@@ -54,18 +54,18 @@
  ],
 
  "obiettivi": [
-  { "id": "nave", "genere": "principale", "testo": "op1-s2.obiettivo.nave",
+  { "id": "nave", "genere": "principale", "testo": "op1-s2.obiettivo.nave", "segna": ["nell", "capofila", {"cosa": "cresta", "dopo": "vai_tu", "fino": "onda"}],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "cariche_b", "secondi": 2 },
     { "tipo": "vivi", "gruppo": "capofila", "al_massimo": 0 },
     { "tipo": "attivi", "gruppo": "nell", "al_massimo": 0 },
     { "tipo": "ordigni", "gruppo": "nell", "al_massimo": 0 } ] },
    "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 3 } },
-  { "id": "scia", "genere": "dinamico", "testo": "op1-s2.obiettivo.scia",
+  { "id": "scia", "genere": "dinamico", "testo": "op1-s2.obiettivo.scia", "segna": ["periscopio"],
    "quando": { "tipo": "dopo", "innesco": "mccall", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "passa_2", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "siluri", "secondi": 0 } },
-  { "id": "seconda", "genere": "dinamico", "testo": "op1-s2.obiettivo.seconda",
+  { "id": "seconda", "genere": "dinamico", "testo": "op1-s2.obiettivo.seconda", "segna": ["ritorno"],
    "quando": { "tipo": "dopo", "innesco": "blue", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "passa_b", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "siluri_b", "secondi": 0 } }
@@ -215,14 +215,14 @@
    { "tipo": "fase", "id": "attesa" },
    { "tipo": "ripresa" },
    { "tipo": "radio", "battuta": "op1-s2.radio.radar", "urgente": true } ] },
-  { "id": "mille_metri", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 6.5 }, "allora": [
+  { "id": "mille_metri", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 5.5 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.mille_metri", "da": "capo" } ] },
-  { "id": "inceppate", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 19 }, "allora": [
+  { "id": "inceppate", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 13 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.inceppate" } ] },
-  { "id": "devono_uscire", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 31 }, "allora": [
+  { "id": "devono_uscire", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 20.5 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.devono_uscire", "da": "capo" } ] },
 
-  { "id": "sbucano", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 45 }, "allora": [
+  { "id": "sbucano", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 28 }, "allora": [
    { "tipo": "fase", "id": "bombardieri" },
    { "tipo": "entra", "gruppo": "nell" },
    { "tipo": "entra", "gruppo": "capofila" },

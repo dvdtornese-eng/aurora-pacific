@@ -31,7 +31,7 @@ export function progetto(nome) {
   const p = IMPOSTAZIONI.progetti[nome] || { via: nome };
   const via = path.resolve(RADICE, p.via);
   if (!fs.existsSync(path.join(via, 'project.godot'))) throw new Error(`${nome}: non c'è un progetto Godot in ${p.via}`);
-  return { nome: IMPOSTAZIONI.progetti[nome] ? nome : path.basename(via), via, prestiti: p.prestiti || [], piano: p.piano || 'collaudo/piano.json' };
+  return { nome: IMPOSTAZIONI.progetti[nome] ? nome : path.basename(via), via, prestiti: p.prestiti || [], piano: p.piano || 'collaudo/piano.json', attesaDi: p.attesa_di || '' };
 }
 
 function copiaSeCambia(da, a) {
@@ -58,7 +58,7 @@ function elenco(cartella, rel = '') {
  * Copia di lavoro del progetto, con i file in prestito. L'importazione (.godot) resta da un giro all'altro.
  * conMotore: aggiunge addons/collaudo; avvio: accende il motore e gli passa il piano.
  */
-export function prepara(p, { conMotore = false, avvio = null } = {}) {
+export function prepara(p, { conMotore = false, avvio = null, ritocca = null } = {}) {
   const dove = path.join(LAVORO, p.nome);
   fs.mkdirSync(dove, { recursive: true });
   // una copia, un collaudo per volta: un altro comando toglierebbe il motore di prova sotto il gioco aperto, che non finirebbe più
@@ -73,7 +73,13 @@ export function prepara(p, { conMotore = false, avvio = null } = {}) {
   const nota = path.join(LAVORO, `${p.nome}.elenco.json`);
   for (const f of fs.existsSync(nota) ? leggiJson(nota) : []) if (!voluti.has(f)) for (const x of [f, `${f}.import`, `${f}.uid`]) fs.rmSync(path.join(dove, x), { force: true });
   fs.writeFileSync(nota, JSON.stringify([...voluti.keys()]));
-  for (const [f, da] of voluti) if (f !== 'project.godot') copiaSeCambia(da, path.join(dove, f));
+  for (const [f, da] of voluti) {
+    if (f === 'project.godot') continue;
+    // ritocca(file, testo) cambia le regole d'importazione solo nella copia (il browser vuole immagini più piccole)
+    const testo = ritocca && f.endsWith('.import') ? fs.readFileSync(da, 'utf8') : null, nuovo = testo && ritocca(f, testo), a = path.join(dove, f);
+    if (!nuovo || nuovo === testo) copiaSeCambia(da, a);
+    else if (!fs.existsSync(a) || fs.readFileSync(a, 'utf8') !== nuovo) { fs.mkdirSync(path.dirname(a), { recursive: true }); fs.writeFileSync(a, nuovo); }
+  }
   let pg = fs.readFileSync(path.join(p.via, 'project.godot'), 'utf8');
   if (avvio) {
     // primo tra i nodi automatici, così la tacca finta c'è già quando si apre il gioco
@@ -108,7 +114,7 @@ export function piano(p, altro = {}, altroPiano = '') {
   if (!fs.existsSync(via)) throw new Error(`${p.nome}: manca ${altroPiano || p.piano} (le tappe da fotografare e misurare)`);
   const f = Object.entries(IMPOSTAZIONI.formati);
   return {
-    ...leggiJson(via), progetto: p.nome,
+    attesa_di: p.attesaDi, ...leggiJson(via), progetto: p.nome,
     profili: Object.fromEntries(f.map(([n, x]) => [n, x.profilo])), tacche: Object.fromEntries(f.map(([n, x]) => [n, x.tacca])), ...altro,
   };
 }
@@ -118,18 +124,21 @@ export const errori = (testo) => testo.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?
   .filter((r) => /^\s*(SCRIPT ERROR|SHADER ERROR|USER ERROR|USER SCRIPT ERROR|ERROR):/.test(r));
 
 /**
- * Importa le risorse. Quando cambiano le lingue (.csv) Godot 4.8, che importa in parallelo, a volte cade (SIGABRT, «double free») o perde di vista
+ * Importa le risorse. Quando cambiano le lingue (.csv) Godot 4.8, che importa in parallelo, a volte cade (SIGABRT «double free», SIGILL) o perde di vista
  * il file che sta importando (22/12, due lavori su nove): solo in quei due casi un secondo giro riprende da dov'era. Ogni altro errore resta un errore.
  */
 export function importa(g, dove) {
   const giro = () => {
-    const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
+    const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 1200000, maxBuffer: 1 << 28 });
     return { r, e: errori(`${r.stdout}\n${r.stderr}`) };
   };
   let { r, e } = giro();
-  const caduto = r.signal === 'SIGABRT' || r.signal === 'SIGSEGV' || r.status > 128, perso = e.length > 0 && e.every((x) => /Can't find file '.*' during file reimport/.test(x));
+  const caduto = ['SIGABRT', 'SIGSEGV', 'SIGILL'].includes(r.signal) || r.status > 128, perso = e.length > 0 && e.every((x) => /Can't find file '.*' during file reimport/.test(x));
   if (caduto || perso) {
     console.log(`Godot è caduto o si è perso mentre importava (${r.signal ?? r.status}${perso ? `, ${e[0]}` : ''}): secondo giro`);
+    // l'elenco dei file rimasto a metà fa sbagliare anche il secondo giro (visto su GitHub il 22/12): si rifà da capo, le importazioni finite restano
+    const editor = path.join(dove, '.godot/editor');
+    for (const f of fs.existsSync(editor) ? fs.readdirSync(editor) : []) if (f.startsWith('filesystem_cache')) fs.rmSync(path.join(editor, f));
     ({ r, e } = giro());
   }
   if (r.status !== 0 || e.length) throw new Error(`importazione non riuscita (uscita ${r.status ?? r.signal})\n${e.slice(0, 10).join('\n')}`);

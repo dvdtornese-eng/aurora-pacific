@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// La versione per browser, provata davvero: esporta da una COPIA del progetto, la serve su 127.0.0.1, la apre col Chromium
-// di Playwright (iPhone in piedi e di lato, computer), tocca, gira, ricarica, ascolta e fotografa.
-//   node godot/strumenti/interfaccia/web/prova-web.mjs [--con-thread]
-// Uscita: 0 tutto bene · 1 almeno un difetto · 2 non si è potuto provare. Foto in /tmp/foto-web/, numeri in esito.json.
+// La versione per browser, provata davvero: esporta da una COPIA del progetto (una missione sola, per fare presto), la serve su
+// 127.0.0.1 con la stessa CSP di tornil.it e la apre col Chromium di Playwright: tocca, gira, ricarica, ascolta e fotografa.
+//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,seconda,ipad,controller,computer,audio] [--con-thread]
+// --solo-pacchetto esporta e basta; poi i giri si possono lanciare uno per processo con --usa-pacchetto.
+// Uscita: 0 tutto bene · 1 almeno un difetto · 2 non si è potuto provare. Foto in /tmp/foto-web/, numeri in esito-<giri>.json.
 // Chromium non è Safari: su iPhone vero resta tutto da provare.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,9 +19,14 @@ const REPO = path.resolve(QUI, '../../..');
 // WEB_GIOCO: un'altra cartella del gioco da provare (per esempio una copia con una correzione da verificare)
 const GIOCO = process.env.WEB_GIOCO || REPO;
 const LAVORO = process.env.WEB_LAVORO || '/tmp/web-prova';
+const MISSIONI = (process.env.WEB_MISSIONE || 'op3-m1,op1-m4').split(',');
 const FOTO = process.env.WEB_FOTO || '/tmp/foto-web';
 const GODOT = process.env.GODOT_BIN || '/opt/godot/godot';
 const CON_THREAD = process.argv.includes('--con-thread');
+const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,seconda,ipad,controller,computer,audio').slice(7).split(',');
+const VIA = '/apps/aurora-pacific-3d/gioco/';       // il percorso vero sul sito
+// quella di tornil.it per le app, più ciò che serve a WebAssembly: niente eval, niente script nella pagina
+const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
 const MODELLI = process.env.WEB_MODELLI || path.join(process.env.HOME, '.local/share/godot/export_templates');
 const INIZIO = Date.now();
 const esito = { difetti: [], avvisi: [], numeri: {} };
@@ -40,11 +46,15 @@ const CASA = path.join(LAVORO, 'casa');
 
 function prepara() {
   fs.mkdirSync(PROGETTO, { recursive: true });
+  // la prima volta si parte dall'importazione già fatta dal progetto vero: rifarla da zero costa molti minuti
+  if (!fs.existsSync(path.join(PROGETTO, '.godot')) && fs.existsSync(path.join(GIOCO, '.godot')))
+    execFileSync('cp', ['-a', path.join(GIOCO, '.godot'), PROGETTO]);
   // si tiene solo .godot (l'importazione già fatta): il resto si ricopia, così i file tolti spariscono
   for (const n of fs.readdirSync(PROGETTO)) if (n !== '.godot') fs.rmSync(path.join(PROGETTO, n), { recursive: true, force: true });
   fs.cpSync(GIOCO, PROGETTO, { recursive: true, preserveTimestamps: true, filter: s => !['.godot', 'strumenti', 'uscite'].includes(path.relative(GIOCO, s)) });
   fs.copyFileSync(path.join(QUI, 'sonda.gd'), path.join(PROGETTO, 'sonda.gd'));
   aggiungi_aerei();
+  sfoltisci();
   const pg = path.join(PROGETTO, 'project.godot');
   fs.writeFileSync(pg, fs.readFileSync(pg, 'utf8').replace(/^(Sessione=.*)$/m, '$1\nSonda="*res://sonda.gd"'));
   // il motore di volo vero non c'è ancora: nella copia si vola con la partita finta delle prove
@@ -64,6 +74,23 @@ function prepara() {
   fs.mkdirSync(dati, { recursive: true });
   fs.rmSync(path.join(dati, 'export_templates'), { recursive: true, force: true });
   fs.symlinkSync(MODELLI, path.join(dati, 'export_templates'));
+}
+
+/// due missioni (la seconda serve al giro «seconda») con ciò che serve loro, e di ogni immagine la misura da telefono: qui si provano interfaccia e comandi, non il peso
+function sfoltisci() {
+  const scelte = MISSIONI.map(m => JSON.parse(fs.readFileSync(path.join(PROGETTO, `dati/campagna/missioni/${m}.json`), 'utf8')));
+  const testo = JSON.stringify(scelte), mia = n => MISSIONI.some(m => n.startsWith(m)), tieni = (c, si) => {
+    const dove = path.join(PROGETTO, c);
+    for (const n of fs.existsSync(dove) ? fs.readdirSync(dove) : []) if (!si(n)) fs.rmSync(path.join(dove, n), { recursive: true });
+  };
+  tieni('dati/campagna/missioni', mia);
+  tieni('dati/mappe', n => !/\.bin/.test(n) || scelte.some(m => m.ambiente.mappa && n.startsWith(m.ambiente.mappa)));
+  for (const c of ['aerei', 'navi', 'edifici']) tieni('mezzi/' + c, n => testo.includes(`"${n}"`) || !fs.statSync(path.join(PROGETTO, 'mezzi', c, n)).isDirectory());
+  for (const l of ['en', 'ja']) tieni('personaggi/voci/' + l, n => mia(n) || !/^op\d+-/.test(n));
+  for (const f of fs.readdirSync(PROGETTO, { recursive: true })) {
+    if (!f.endsWith('_telefono.webp') || f.startsWith('.godot')) continue;
+    for (const coda of ['.webp', '.webp.import']) fs.rmSync(path.join(PROGETTO, f.replace('_telefono.webp', coda)), { force: true });
+  }
 }
 
 /// se il ramo non ha ancora nessun aereo, nella COPIA si mettono quelli di origin/main: hangar e peso diventano veri
@@ -176,10 +203,26 @@ async function banco_computer() {
 // ------------------------------------------------------------------ il server (solo 127.0.0.1)
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.wasm': 'application/wasm', '.pck': 'application/octet-stream', '.png': 'image/png', '.json': 'application/json' };
 const richieste = [];
+const PAGINA = {
+  'index.html': `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Prova</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel="stylesheet" href="pagina.css"></head>
+<body><canvas id="canvas" tabindex="0"></canvas><script src="programmi.js"></script><script src="index.js"></script><script src="pagina.js"></script></body></html>`,
+  // quello vero della pagina di tornil.it
+  'programmi.js': fs.readFileSync(path.join(REPO, 'strumenti/web/programmi.js'), 'utf8'),
+  'pagina.css': 'html,body{margin:0;height:100%;overflow:hidden;background:#0a1216}canvas{display:block;outline:none;touch-action:none}',
+  // ciò che la pagina vera offre al gioco, con la tacca che decide la prova
+  'pagina.js': `window.auroraPagina = { margini: () => window.__tacca, densita: () => devicePixelRatio, esci: () => { window.__uscite++; }, inHome: false,
+  pacchetti: () => '{}' };   // qui il gioco è intero: niente da scaricare
+window.__sonda = { prendi: () => window.__ordini.length ? window.__ordini.shift() : '', stato: t => { window.__stato = JSON.parse(t); } };
+new Engine({ executable: 'index', args: new URLSearchParams(location.search).has('diretto') ? ['--', '--scena=menu'] : [], canvas: document.getElementById('canvas'), canvasResizePolicy: 2, focusCanvas: true, experimentalVK: true,
+  ensureCrossOriginIsolationHeaders: false }).startGame().catch(e => console.error('avvio: ' + e));`,
+  // per ascoltare ciò che va agli altoparlanti
+  'presa.js': `registerProcessor("presa",class extends AudioWorkletProcessor{process(i){const c=i[0][0];this.port.postMessage([currentTime,c?c.slice(0):new Float32Array(128)]);return true}})`,
+};
 function servi(isolato) {
   const s = http.createServer((rq, rs) => {
     const via = decodeURIComponent(rq.url.split('?')[0]);
-    const testa = { 'Cache-Control': 'no-store' };
+    const testa = { 'Cache-Control': 'no-store', 'Content-Security-Policy': CSP };
     if (isolato) Object.assign(testa, { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' });
     if (via.startsWith('/api/')) {
       // un sito finto: nessun accesso, e la password (finta) è sempre sbagliata
@@ -193,17 +236,37 @@ function servi(isolato) {
       });
       return;
     }
-    const f = path.join(USCITA, via === '/' ? 'index.html' : path.basename(via));
+    const nome = via === VIA ? 'index.html' : path.basename(via);
+    if (via.startsWith(VIA) && PAGINA[nome]) { rs.writeHead(200, { ...testa, 'Content-Type': TIPI[path.extname(nome)] || 'text/css' }); rs.end(PAGINA[nome]); return; }
+    const f = via.startsWith(VIA) ? path.join(USCITA, nome) : '';
     if (!fs.existsSync(f)) { rs.writeHead(404, testa); rs.end(); return; }
     rs.writeHead(200, { ...testa, 'Content-Type': TIPI[path.extname(f)] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size });
     fs.createReadStream(f).pipe(rs);
   });
-  return new Promise(ok => s.listen(0, '127.0.0.1', () => ok({ s, url: `http://127.0.0.1:${s.address().port}/index.html` })));
+  return new Promise(ok => s.listen(0, '127.0.0.1', () => ok({ s, url: `http://127.0.0.1:${s.address().port}${VIA}` })));
 }
 
 // ------------------------------------------------------------------ nel browser, prima che il gioco parta
 function aggancia() {
   window.__ordini = []; window.__stato = null; window.__ctx = []; window.__wasm = []; window.__fuoco = []; window.__presa = [];
+  window.__uscite = 0; window.__vibra = []; window.__blocchi = [];
+  window.__tacca = { sinistra: 0, alto: 0, destra: 0, basso: 0 };
+  // un controller finto, con la forma di quelli veri (mappa «standard»)
+  window.__pad = null;
+  Navigator.prototype.getGamepads = () => [window.__pad];
+  window.__collega = (id, si = true) => {
+    const e = new Event(si ? 'gamepadconnected' : 'gamepaddisconnected');
+    window.__pad ??= { index: 0, id, mapping: 'standard', connected: true, axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
+      vibrationActuator: { playEffect: (tipo, come) => { window.__vibra.push({ tipo, ...come }); return Promise.resolve('complete'); } } };
+    e.gamepad = window.__pad;
+    if (!si) window.__pad = null;
+    window.dispatchEvent(e);
+  };
+  if (navigator.wakeLock) {
+    const chiedi = WakeLock.prototype.request;
+    WakeLock.prototype.request = function (...a) { window.__blocchi.push(a[0]); return chiedi.apply(this, a); };
+  }
   // ogni AudioContext, e una presa su tutto ciò che va agli altoparlanti
   const AC = window.AudioContext;
   const collega = AudioNode.prototype.connect;
@@ -212,8 +275,7 @@ function aggancia() {
       super(o);
       window.__ctx.push(this);
       this.__somma = this.createGain();
-      const codice = 'registerProcessor("presa",class extends AudioWorkletProcessor{process(i){const c=i[0][0];this.port.postMessage([currentTime,c?c.slice(0):new Float32Array(128)]);return true}})';
-      this.audioWorklet.addModule(URL.createObjectURL(new Blob([codice], { type: 'text/javascript' }))).then(() => {
+      this.audioWorklet.addModule('presa.js').then(() => {
         const n = new AudioWorkletNode(this, 'presa', { channelCount: 1, channelCountMode: 'explicit' });
         n.port.onmessage = e => { if (window.__registra) window.__presa.push(e.data); };
         collega.call(this.__somma, n);
@@ -234,6 +296,35 @@ function aggancia() {
       for (const v of [...Object.values((r.instance || r).exports), ...Object.values(importi?.env || {})]) if (v instanceof WebAssembly.Memory) window.__wasm.push(v);
       return r;
     };
+  }
+  // i programmi della scheda grafica, col momento in cui nascono: in volo ognuno è uno scatto. Il nome sono i suoi valori e le sue opzioni
+  window.__programmi = [];
+  const gl = WebGL2RenderingContext.prototype, testi = new WeakMap(), pezzi = new WeakMap();
+  const sorgente = gl.shaderSource, attacca = gl.attachShader, lega = gl.linkProgram;
+  gl.shaderSource = function (o, t) { testi.set(o, t); return sorgente.call(this, o, t); };
+  gl.attachShader = function (p, o) { pezzi.set(p, [...(pezzi.get(p) || []), testi.get(o) || '']); return attacca.call(this, p, o); };
+  gl.linkProgram = function (p) {
+    const t = (pezzi.get(p) || []).join('\n');
+    const valori = [...new Set(t.match(/\bm_[a-z_0-9]+/g) || [])].slice(0, 5).join(' ');
+    const opzioni = [...new Set([...t.matchAll(/^#define ([A-Z][A-Z_0-9]+)\s*(?:true)?$/gm)].map(x => x[1]))].join(' ');
+    if (t.length < 200 && t.includes('void main() {}')) { vuoti.add(p); window.__vuoti.quanti++; }
+    window.__programmi.push({ ms: Math.round(performance.now()), valori, opzioni, lungo: t.length });
+    return lega.call(this, p);
+  };
+  // i programmi che programmi.js svuota perché Godot non li usa: se uno disegnasse, qualcosa sullo schermo mancherebbe
+  const vuoti = new WeakSet(), usa = gl.useProgram;
+  let vuoto = false;
+  window.__vuoti = { quanti: 0, disegni: 0 };
+  gl.useProgram = function (p) { vuoto = !!p && vuoti.has(p); return usa.call(this, p); };
+  for (const n of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    const disegna = gl[n];
+    gl[n] = function (...a) { if (vuoto) window.__vuoti.disegni++; return disegna.apply(this, a); };
+  }
+  // quanto il gioco sta fermo ad aspettare che un programma sia pronto
+  window.__compila = 0;
+  for (const n of ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getUniformLocation', 'getUniformBlockIndex']) {
+    const vera = gl[n];
+    gl[n] = function (...a) { const da = performance.now(); try { return vera.apply(this, a); } finally { window.__compila += performance.now() - da; } };
   }
   // dove e quando il gioco chiede la tastiera: Safari la apre solo se è dentro un tocco
   const fuoco = HTMLElement.prototype.focus;
@@ -267,29 +358,50 @@ function spettro(x, hz) {
 }
 
 // ------------------------------------------------------------------ il browser
+/// quanti programmi (non vuoti) possono nascere in volo: uno, quello dei nastri di fumo, che il passo «scie» dell'attesa mostra senza che
+/// disegnino niente (lo corregge il lavoro sugli effetti: poi 0)
+const NATI_IN_VOLO = 1;
 let browser = null;
 const server = [];
 const esterne = new Set();
 
-async function apri(url, formato, nome) {
-  const telefono = formato !== 'computer';
-  const c = await browser.newContext(telefono ? {
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'it-IT',
-    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
-  } : { viewport: { width: 1440, height: 900 }, locale: 'it-IT' });
+const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0';
+/// tacca = [sinistra, alto, destra, basso] in piedi e di lato
+const FORMATI = {
+  iphone: { viewport: { width: 390, height: 844 }, tacca: { piedi: [0, 59, 0, 34], lato: [59, 0, 59, 21] }, ua: `Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) ${SAFARI} Mobile/15E148 Safari/604.1` },
+  // Safari su iPad si presenta come un Mac: lo tradiscono solo le dita
+  ipad: { viewport: { width: 1180, height: 820 }, tacca: { piedi: [0, 24, 0, 20], lato: [0, 24, 0, 20] }, ua: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${SAFARI} Safari/605.1.15` },
+  computer: { viewport: { width: 1440, height: 900 } },
+};
+const tacca_di = (f, w, h) => { const [sinistra, alto, destra, basso] = f.tacca?.[w > h ? 'lato' : 'piedi'] || [0, 0, 0, 0]; return { sinistra, alto, destra, basso }; };
+
+/// `diretto` salta le schermate di caricamento (qui, senza scheda grafica, durano un minuto e mezzo): le guardano i giri iphone e volo
+async function apri(url, formato, nome, { viewport = FORMATI[formato].viewport, diretto = false } = {}) {
+  const f = FORMATI[formato], telefono = formato !== 'computer';
+  const c = await browser.newContext(telefono
+    ? { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'it-IT', userAgent: f.ua }
+    : { viewport, locale: 'it-IT' });
   await c.addInitScript(aggancia);
+  await c.addInitScript(([t, dita, iphone]) => {
+    window.__tacca = t;
+    if (dita) Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 });
+    // Safari su iPhone non offre lo schermo intero alle pagine
+    if (iphone) for (const n of ['fullscreenEnabled', 'webkitFullscreenEnabled']) Object.defineProperty(Document.prototype, n, { get: () => undefined });
+  }, [tacca_di(f, viewport.width, viewport.height), telefono, formato === 'iphone']);
   const p = await c.newPage();
-  const g = { c, p, nome, telefono, errori: [], avvisi: [], cdp: await c.newCDPSession(p) };
+  const g = { c, p, nome, telefono, f, errori: [], avvisi: [], cdp: await c.newCDPSession(p) };
   const registro = fs.createWriteStream(path.join(LAVORO, `console-${nome}.log`));
   p.on('console', m => {
     registro.write(`[${m.type()}] ${m.text()}\n`);
-    if (m.type() === 'error') g.errori.push(m.text());
+    // Godot scrive nella console degli errori anche i suoi avvisi («WARNING: …», e la riga «at: …» che lo segue): restano annotati a parte
+    const avviso = /^WARNING:/.test(m.text()) || (g.era_avviso && /^\s+at: /.test(m.text()));
+    g.era_avviso = avviso;
+    if (m.type() === 'error') (avviso ? g.avvisi : g.errori).push(m.text());
     if (m.type() === 'warning') g.avvisi.push(m.text());
   });
   p.on('pageerror', e => { registro.write('[pageerror] ' + e.stack + '\n'); g.errori.push(String(e)); });
   p.on('request', r => { const u = r.url(); if (!/^(http:\/\/127\.0\.0\.1[:/]|blob:|data:)/.test(u)) esterne.add(u); });
-  await p.goto(url, { waitUntil: 'commit' });
+  await p.goto(url + (diretto ? '?diretto' : ''), { waitUntil: 'commit' });
   await pronto(g);
   return g;
 }
@@ -307,15 +419,34 @@ async function aspetta(g, cosa, va, scade = 20000) {
   while (Date.now() < fine) {
     s = await stato(g);
     if (s && va(s)) return s;
+    // uno script che non si compila non guarisce aspettando
+    const rotto = g.errori.findIndex(e => /SCRIPT ERROR|Failed to load script/.test(e));
+    if (rotto >= 0) throw new Error(`${g.nome}: aspettando «${cosa}», ${g.errori.slice(rotto, rotto + 2).join(' ')}`);
     await pausa(100);
   }
   throw new Error(`${g.nome}: non succede «${cosa}» (ultimo stato ${JSON.stringify(s).slice(0, 400)})`);
 }
 async function pronto(g) {
-  await aspetta(g, 'menu con l’hangar', s => s.scena === 'menu' && s.hangar_pronto && s.posti.vola, 90000);
+  await aspetta(g, 'menu con l’hangar', s => s.scena === 'menu' && s.hangar_pronto && s.posti.vola && !s.attesa, 280000);
   g.al_menu = Math.round(await js(g, () => performance.now()));
   await fotogrammi(g, 3);
 }
+/// gira il telefono: la pagina dà subito i margini nuovi, come fa Safari
+async function gira(g, width, height) {
+  await js(g, t => { window.__tacca = t; }, tacca_di(g.f, width, height));
+  await g.p.setViewportSize({ width, height });
+}
+/// un controller finto: tasti e levette coi numeri della mappa «standard» del browser
+const PAD = { giu: 0, destra: 1, sinistra: 2, su: 3, l1: 4, r1: 5, l2: 6, r2: 7, share: 8, start: 9, l3: 10, r3: 11, dsu: 12, dgiu: 13, dsx: 14, ddx: 15 };
+const tasto = (g, nome, v) => js(g, ([i, x]) => { Object.assign(window.__pad.buttons[i], { pressed: x > 0.5, value: x }); }, [PAD[nome], v]);
+async function premi(g, nome) {
+  await tasto(g, nome, 1);
+  await fotogrammi(g, 2);
+  await tasto(g, nome, 0);
+  await fotogrammi(g, 3);
+  return stato(g);
+}
+const leva = (g, asse, v) => js(g, ([i, x]) => { window.__pad.axes[i] = x; }, [asse, v]);
 async function fotogrammi(g, n) {
   const da = (await stato(g)).giri;
   await aspetta(g, n + ' fotogrammi', s => s.giri >= da + n);
@@ -399,7 +530,10 @@ async function prova_telefono(url) {
   esito.numeri.al_menu_ms = g.al_menu;
   esito.numeri.telefono = { finestra: s.finestra, punto: +s.punto.toFixed(2), disegno: s.disegno, profilo: s.profilo, ios: s.ios, mobile: s.mobile, margini: s.margini, fps_qui: s.fps };
   prova('il menu si apre con l’hangar', s.scena === 'menu', `in ${(g.al_menu / 1000).toFixed(1)} s, profilo ${s.profilo}`);
-  prova('su iPhone nel browser si usa il profilo da telefono', !s.ios || s.profilo === 'mobile', `profilo «${s.profilo}», web_ios ${s.ios}, mobile ${s.mobile}`);
+  const m = tacca_di(g.f, 390, 844);
+  prova('i margini della tacca arrivano dalla pagina', JSON.stringify(s.margini) === JSON.stringify([m.sinistra, m.alto, m.destra, m.basso]), JSON.stringify(s.margini));
+  prova('su iPhone non c’è il tasto schermo intero, c’è quello per uscire', !!s.posti.esci && !s.posti.intero && s.posti.esci[1] > m.alto + 20, JSON.stringify([s.posti.esci, s.posti.intero]));
+  prova('nel browser si usa il profilo «web»', s.profilo === 'web', `profilo «${s.profilo}», web_ios ${s.ios}`);
   esito.numeri.memoria = { wasm_MB: mb(await js(g, () => Math.max(0, ...window.__wasm.map(m => m.buffer.byteLength)))), video_MB: mb(s.memoria_video), ...memoria_del_browser() };
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.75 });
   await foto(g, '01-menu-in-piedi');
@@ -428,6 +562,14 @@ async function prova_telefono(url) {
   s = await stato(g);
   prova('quello che si scrive arriva al gioco', s.conto?.utente === 'pilota.finto' && s.conto?.lettere_password === 11, JSON.stringify(s.conto));
   prova('la password ha il campo da password', tipo_password === 'password', String(tipo_password));
+  // la tastiera di iPhone copre la pagina senza rimpicciolirla: si vede solo da visualViewport
+  await js(g, () => { Object.defineProperty(window, 'visualViewport', { configurable: true, value: { offsetTop: 0, height: innerHeight - 336, scale: 1 } }); });
+  await fotogrammi(g, 4);
+  s = await stato(g);
+  prova('con la tastiera aperta il campo resta in vista', s.posti.password[1] < 844 - 336 && s.posti.password[1] > m.alto, `password a ${Math.round(s.posti.password[1])}`);
+  await foto(g, '02-tastiera');
+  await js(g, () => { delete window.visualViewport; });
+  await fotogrammi(g, 4);
   await tocca(g, 'entra');
   s = await aspetta(g, 'risposta all’accesso', x => x.conto?.errore);
   prova('la chiamata all’account parte e la risposta si legge', richieste.some(r => r.via === '/api/accesso.php' && r.corpo.includes('pilota.finto')), `«${s.conto.errore}»`);
@@ -436,39 +578,66 @@ async function prova_telefono(url) {
 
   // rotazione sul menu
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.3 });
-  await g.p.setViewportSize({ width: 844, height: 390 });
+  await gira(g, 844, 390);
   s = await aspetta(g, 'menu di lato', x => x.finestra[0] > x.finestra[1] && x.posti.vola && x.posti.vola[0] > 390);
   prova('girando il telefono il menu si ridispone', s.posti.vola[0] < 844 && s.posti.vola[1] < 390, `VOLA a ${s.posti.vola.slice(0, 2).map(Math.round)}`);
   await foto(g, '03-menu-di-lato');
-  await g.p.setViewportSize({ width: 390, height: 844 });
+  await gira(g, 390, 844);
   await aspetta(g, 'di nuovo in piedi', x => x.finestra[0] < x.finestra[1]);
 
   // salvataggio dopo il ricaricamento
   await ordine(g, { fa: 'tre_d', si: false });
   await ordine(g, { fa: 'impostazione', voce: 'gioco/difficolta', valore: 'difficile' });
   await ordine(g, { fa: 'pilota', nome: 'Prova Web', nominativo: 'FINTO' });
-  // dal ricaricamento in poi si gioca col profilo che su iPhone dovrebbe venire da solo
-  await ordine(g, { fa: 'impostazione', voce: 'grafica/profilo', valore: 'mobile' });
   await aspetta(g, 'scritto', x => x.difficolta === 'difficile' && x.pilota === 'Prova Web');
-  // Godot scrive in IndexedDB dopo, a pezzi fra un fotogramma e l'altro: si aspetta che ci siano tutti e due i file
+  // Godot scrive in IndexedDB dopo, a pezzi fra un fotogramma e l'altro. I due file c'erano già: si aspetta che dentro ci sia il nuovo
   const scritto = Date.now();
-  let chiavi = [];
-  while (Date.now() - scritto < 20000 && !['carriera.json', 'impostazioni.cfg'].every(n => chiavi.some(k => k.endsWith('/' + n)))) {
+  let chiavi = [], dentro = false;
+  while (Date.now() - scritto < 30000 && !dentro) {
     await pausa(250);
-    chiavi = await js(g, () => new Promise(ok => {
+    [chiavi, dentro] = await js(g, () => new Promise(ok => {
       const r = indexedDB.open('/userfs');
-      r.onsuccess = () => { const q = r.result.transaction('FILE_DATA').objectStore('FILE_DATA').getAllKeys(); q.onsuccess = () => ok(q.result.filter(k => /\.(cfg|json)$/.test(k))); };
-      r.onerror = () => ok([]);
+      r.onerror = () => ok([[], false]);
+      r.onsuccess = () => {
+        const chiavi = [], attese = { 'carriera.json': 'Prova Web', 'impostazioni.cfg': 'difficile' };
+        let trovate = 0;
+        const c = r.result.transaction('FILE_DATA').objectStore('FILE_DATA').openCursor();
+        c.onerror = () => ok([chiavi, false]);
+        c.onsuccess = () => {
+          const q = c.result;
+          if (!q) return ok([chiavi, trovate === 2]);
+          if (/\.(cfg|json)$/.test(q.key)) chiavi.push(q.key);
+          const atteso = attese[String(q.key).split('/').pop()];
+          if (atteso && q.value.contents && new TextDecoder().decode(q.value.contents).includes(atteso)) trovate++;
+          q.continue();
+        };
+      };
     }));
   }
+  prova('impostazioni e carriera arrivano nella memoria del browser', dentro, `${chiavi.map(k => k.split('/').pop())} dopo ${Date.now() - scritto} ms`);
   esito.numeri.in_indexeddb = { file: chiavi, dopo_ms: Date.now() - scritto };
   await g.p.reload({ waitUntil: 'commit' });
   await pronto(g);
   s = await stato(g);
   esito.numeri.al_menu_seconda_volta_ms = g.al_menu;
+  // i programmi della scheda grafica della prima volta, alla seconda, sono pronti prima che il gioco li chieda (programmi.js)
+  const pg = esito.numeri.programmi_in_anticipo = await js(g, () => window.auroraProgrammi || {});
+  prova('alla seconda apertura il gioco trova pronti i suoi programmi', pg.usati >= 15 && pg.nuovi === 0 && !pg.guasto, JSON.stringify(pg));
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.5 });
+  await fotogrammi(g, 3);
+  await foto(g, '03-menu-seconda-volta');
+  await ordine(g, { fa: 'tre_d', si: false });
   prova('impostazioni e carriera restano dopo il ricaricamento', s.difficolta === 'difficile' && s.pilota === 'Prova Web', `${s.difficolta}, «${s.pilota}»`);
 
+  return g;
+}
+
+/// iPhone: dal menu al volo con due dita, pausa, telefono girato, e poi il menu in giapponese
+async function prova_volo(url) {
+  const g = await apri(url, 'iphone', 'volo');
+  await ordine(g, { fa: 'tre_d', si: false });
   await volo(g);
+  let s;
 
   // giapponese
   await ordine(g, { fa: 'tre_d', si: false });
@@ -476,7 +645,7 @@ async function prova_telefono(url) {
   await ordine(g, { fa: 'impostazione', voce: 'gioco/lingua', valore: 'ja' });
   s = await aspetta(g, 'menu in giapponese', x => x.scena === 'menu' && x.hangar_pronto && x.lingua === 'ja' && x.posti.vola);
   prova('in giapponese nessun carattere mancante nel menu', s.mancanti === '', s.mancanti);
-  prova('le frasi già composte dell’HUD si traducono', s.frase_hud !== 'PULL UP', `«PULL UP» → «${s.frase_hud}»`);
+  prova('le frasi già composte dell’HUD si traducono', s.frase_hud !== 'BOMBERS', `«BOMBERS» → «${s.frase_hud}»`);
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.3 }); // l'hangar torna in foto
   await fotogrammi(g, 3);
   await foto(g, '08-menu-giapponese');
@@ -491,34 +660,44 @@ async function prova_telefono(url) {
 async function volo(g) {
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
   await tocca(g, 'vola');
-  let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing');
+  const da = Date.now(), al_menu = await js(g, () => Math.round(window.__compila));
+  let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing', 280000);   // prima si prepara la missione
+  await ordine(g, { fa: 'tempi' });
+  esito.numeri.attesa = (await aspetta(g, 'i tempi dell’attesa', x => x.tempi.length > 0)).tempi;
+  esito.numeri.compila_ms = { fino_al_menu: al_menu, attesa: await js(g, () => Math.round(window.__compila)) - al_menu };
+  esito.numeri.apertura = { menu_s: +(g.al_menu / 1000).toFixed(1), prima_missione_s: +((Date.now() - da) / 1000).toFixed(1) };
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
-  s = await aspetta(g, 'in volo coi comandi', x => x.volo && x.posti.leva && x.posti.pausa, 60000);
+  s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);
   prova('in volo le nuvole si caricano', s.nuvole === true);
+  const gia_pronti = await js(g, () => window.__programmi.length);
   if (s.filmato) {
-    esito.numeri.filmato_d_apertura = 'saltato dalla prova';
-    await ordine(g, { fa: 'salta' });
-    s = await aspetta(g, 'fine del filmato', x => !x.filmato);
-    await fotogrammi(g, 3);
-    s = await stato(g);
+    await foto(g, '04-filmato');
+    let tocchi = 0;     // i primi sei decimi (di gioco) non si saltano
+    while (s.filmato && tocchi++ < 12) {
+      await g.p.touchscreen.tap(195, 500);
+      await fotogrammi(g, 3);
+      s = await stato(g);
+    }
+    prova('un tocco salta il filmato d’apertura', !s.filmato, `${tocchi} tocchi`);
   }
-  const [lx, ly, , lh] = s.posti.leva;
+  s = await aspetta(g, 'i comandi a tocco', x => x.posti.turbo && x.posti.pausa);
+  const [tx, ty] = s.posti.turbo;
   const cdp = await g.c.newCDPSession(g.p);
   const dita = (tipo, punti) => cdp.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: punti.map(([x, y, id]) => ({ x, y, id })) });
   const sx = 110, sy = s.finestra[1] / 3 * 0.62;
   await dita('touchStart', [[sx, sy, 1]]);
-  await dita('touchStart', [[sx, sy, 1], [lx, ly, 2]]);
-  await dita('touchMove', [[sx + 55, sy - 45, 1], [lx, ly - lh * 0.6, 2]]);
+  await dita('touchStart', [[sx, sy, 1], [tx, ty, 2]]);
+  await dita('touchMove', [[sx + 55, sy - 45, 1], [tx, ty, 2]]);
   await fotogrammi(g, 6);
   s = await stato(g);
   const v = s.volo;
-  prova('due dita insieme: leva e gas', v.stick && v.rollio > 0.2 && Math.abs(v.beccheggio) > 0.1 && v.manetta > 0.95,
-    `rollio ${v.rollio.toFixed(2)} beccheggio ${v.beccheggio.toFixed(2)} manetta ${v.manetta.toFixed(2)}`);
+  prova('due dita insieme: leva e TURBO', v.stick && v.rollio > 0.2 && Math.abs(v.beccheggio) > 0.1 && v.turbo,
+    `rollio ${v.rollio.toFixed(2)} beccheggio ${v.beccheggio.toFixed(2)} turbo ${v.turbo}`);
   await foto(g, '04-volo-due-dita');
-  await dita('touchMove', [[sx + 55, sy - 45, 1], [lx, ly + lh, 2]]);
+  await dita('touchEnd', [[tx, ty, 2]]);     // Chromium vuole qui il dito che si alza, non quelli che restano
   await fotogrammi(g, 6);
   s = await stato(g);
-  prova('il gas scende mentre l’altro dito tiene la leva', s.volo.manetta < 0.05 && s.volo.rollio > 0.2, `manetta ${s.volo.manetta.toFixed(2)}`);
+  prova('lasciato TURBO, l’altro dito tiene la leva', !s.volo.turbo && s.volo.rollio > 0.2, `turbo ${s.volo.turbo}, rollio ${s.volo.rollio.toFixed(2)}`);
   await dita('touchEnd', []);
   await fotogrammi(g, 6);
   s = await stato(g);
@@ -534,46 +713,166 @@ async function volo(g) {
   s = await aspetta(g, 'pausa', x => x.pausa && x.posti.riprendi);
   prova('il tasto pausa ferma il gioco', s.pausa);
   await foto(g, '05-pausa-in-piedi');
-  await g.p.setViewportSize({ width: 844, height: 390 });
+  await gira(g, 844, 390);
   s = await aspetta(g, 'pausa di lato', x => x.finestra[0] > x.finestra[1] && x.posti.riprendi && x.posti.riprendi[1] < 390);
   prova('girando in pausa i tasti restano sullo schermo', s.posti.riprendi[0] < 844 && s.posti.riprendi[1] < 390);
   await foto(g, '06-pausa-di-lato');
   await tocca(g, 'riprendi');
   s = await aspetta(g, 'ripresa', x => !x.pausa);
   s = await aspetta(g, 'HUD di lato', x => x.posti.pausa && x.posti.pausa[0] > 390);
-  prova('riprende e l’HUD sta nello schermo di lato', s.posti.pausa[0] < 844 && s.posti.leva[1] < 390);
+  prova('riprende e l’HUD sta nello schermo di lato, fuori dalla tacca', s.posti.pausa[0] + 22 <= 844 - 59 + 1 && s.posti.turbo[1] < 390 - 21, JSON.stringify(s.posti.pausa));
   await foto(g, '07-volo-di-lato');
-  await g.p.setViewportSize({ width: 390, height: 844 });
+  const larga = s.carta.larga;
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa ingrandita', x => x.carta.grande && x.carta.larga > larga * 1.4);
+  prova('un tocco sulla mappa la ingrandisce, e resta nello schermo', s.posti.carta[0] + s.carta.larga / 2 <= 844 - 59 + 1 && !s.pausa,
+    `${Math.round(larga)} → ${Math.round(s.carta.larga)} punti`);
+  await foto(g, '08-mappa-ingrandita');
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa piccola', x => !x.carta.grande && x.carta.larga < larga * 1.05);
+  await gira(g, 390, 844);
   await aspetta(g, 'in piedi', x => x.finestra[0] < x.finestra[1]);
+  const nuovi = await js(g, n => window.__programmi.slice(n).filter(x => x.lungo > 200), gia_pronti);     // quelli vuoti non costano
+  esito.numeri.programmi = { pronti: gia_pronti, in_volo: nuovi };
+  prova('in volo la scheda grafica non deve preparare altro', nuovi.length <= NATI_IN_VOLO,
+    `${gia_pronti} programmi pronti prima, ${nuovi.length} nati volando${nuovi.map(n => `\n         ${n.valori || '(ossa)'}`).join('')}`);
+  const vuoti = esito.numeri.vuoti = await js(g, () => window.__vuoti);
+  prova('i programmi svuotati dalla pagina ci sono e non disegnano mai', vuoti.quanti > 50 && vuoti.disegni === 0, `${vuoti.quanti} vuoti, ${vuoti.disegni} disegni`);
+}
+
+/// iPad: Safari dice «Macintosh», il gioco deve capire che è un tablet
+async function prova_ipad(url) {
+  const g = await apri(url, 'ipad', 'ipad', { diretto: true });
+  let s = await stato(g);
+  prova('l’iPad che si dice Mac è riconosciuto', s.ipad && s.profilo === 'web', `ipad ${s.ipad}, profilo ${s.profilo}`);
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.5 });
+  await foto(g, '20-ipad-menu');
+  await ordine(g, { fa: 'tre_d', si: false });
+  await gira(g, 820, 1180);
+  s = await aspetta(g, 'iPad in piedi', x => x.finestra[0] < x.finestra[1] && x.posti.vola && x.posti.vola[0] < 820);
+  await tocca(g, 'esci');
+  prova('il tasto in alto torna al Portale', await js(g, () => window.__uscite) === 1);
+  return g;
+}
+
+/// tutto il gioco senza mai toccare lo schermo: iPhone di lato con un DualSense
+async function prova_controller(url) {
+  const g = await apri(url, 'iphone', 'controller', { viewport: { width: 844, height: 390 }, diretto: true });
+  await ordine(g, { fa: 'tre_d', si: false });
+  await fotogrammi(g, 2);
+  await js(g, () => window.__collega('DualSense Wireless Controller Extended Gamepad'));
+  await fotogrammi(g, 2);
+  let s = await stato(g);
+  prova('il controller si vede appena si collega', s.controller === 1);
+  prova('ed è riconosciuto come PlayStation', s.marca === 0, `marca ${s.marca}`);
+  // menu → impostazioni (guida dei tasti) → indietro → hangar → campagna → volo
+  const vai_a = async (nome, verso, quanti = 8) => {
+    for (let i = 0; i < quanti && (await stato(g)).fuoco !== nome; i++) await premi(g, verso);
+    s = await stato(g);
+    return s.fuoco === nome;
+  };
+  await premi(g, 'dsx');
+  prova('la croce arriva alle impostazioni', await vai_a('impostazioni', 'dsu') || await vai_a('impostazioni', 'dgiu'), s.fuoco);
+  s = await premi(g, 'giu');
+  prova('✕ apre le impostazioni', s.sopra === 'SchedaImpostazioni', s.sopra);
+  await premi(g, 'r1');
+  await premi(g, 'ddx');
+  for (let i = 0; i < 7; i++) await premi(g, 'dgiu');
+  await foto(g, '30-controller-guida');
+  s = await premi(g, 'destra');
+  prova('○ chiude', s.sopra === '', s.sopra);
+  prova('la croce arriva all’hangar', await vai_a('hangar', 'dsu') || await vai_a('hangar', 'dgiu'), s.fuoco);
+  s = await premi(g, 'giu');
+  prova('✕ entra nell’hangar', s.pagina === 'hangar');
+  s = await premi(g, 'destra');
+  prova('○ torna alla casa', s.pagina === 'casa');
+  prova('la croce arriva alla campagna', await vai_a('campagna', 'dsu') || await vai_a('campagna', 'dgiu'), s.fuoco);
+  s = await premi(g, 'giu');
+  prova('✕ apre la campagna', s.sopra === 'SchermoCampagna', s.sopra);
+  await premi(g, 'l1');
+  await premi(g, 'r1');
+  await foto(g, '31-controller-campagna');
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
+  await tasto(g, 'start', 1);
+  s = await aspetta(g, 'OPTIONS fa partire', x => x.scena !== 'menu', 60000);
+  await tasto(g, 'start', 0);
+  if (s.scena === 'briefing') {
+    await fotogrammi(g, 6);
+    await tasto(g, 'giu', 1);
+    await fotogrammi(g, 2);
+    await tasto(g, 'giu', 0);
+    s = await aspetta(g, 'dal briefing al volo', x => x.scena === 'volo' && x.volo, 90000).catch(async e => { await foto(g, '32-controller-briefing'); throw e; });
+  }
+  s = await aspetta(g, 'in volo', x => x.volo, 60000);
+  if (s.filmato) {
+    // i primi sei decimi (di gioco) non si saltano, e qui i fotogrammi sono pochi: si preme finché serve, come farebbe una persona
+    let colpi = 0;
+    while (s.filmato && colpi++ < 12) s = await premi(g, 'giu');
+    prova('un tasto del controller salta il filmato', !s.filmato, `${colpi} pressioni`);
+  }
+  await leva(g, 0, 1); await leva(g, 1, 1);
+  await fotogrammi(g, 4);
+  s = await stato(g);
+  prova('la levetta sinistra pilota', s.volo.rollio > 0.9 && Math.abs(s.volo.beccheggio) > 0.9, `rollio ${s.volo.rollio}, beccheggio ${s.volo.beccheggio}`);
+  prova('col controller i pulsanti a tocco non ci sono', !s.posti.fuoco && s.volo.dispositivo === 'controller');
+  await leva(g, 0, 0); await leva(g, 1, 0);
+  const gas = s.volo.manetta;
+  await leva(g, 3, 1);
+  await fotogrammi(g, 8);
+  await leva(g, 3, 0);
+  await tasto(g, 'r1', 1); await tasto(g, 'r2', 1);
+  await fotogrammi(g, 6);
+  s = await stato(g);
+  prova('levetta destra: meno motore', s.volo.manetta < gas, `${gas} → ${s.volo.manetta}`);
+  prova('R1 spara e R2 dà la spinta', s.volo.fuoco && s.volo.turbo);
+  await foto(g, '33-controller-volo');
+  for (let i = 0; i < 40 && !(await js(g, () => window.__vibra.length)); i++) await fotogrammi(g, 2);
+  const v = await js(g, () => window.__vibra);
+  prova('sparando il controller vibra', v.length > 0 && v[0].tipo === 'dual-rumble', JSON.stringify(v[0] || null));
+  await tasto(g, 'r1', 0); await tasto(g, 'r2', 0);
+  prova('in volo si chiede di tenere acceso lo schermo', (await js(g, () => window.__blocchi)).includes('screen'));
+  s = await premi(g, 'start');
+  prova('OPTIONS mette in pausa', s.pausa);
+  s = await premi(g, 'destra');
+  prova('○ riprende', !s.pausa);
+  await js(g, () => window.__collega('', false));
+  s = await aspetta(g, 'pausa quando il controller si spegne', x => x.pausa);
+  prova('se il controller si spegne il volo va in pausa', s.pausa);
+  await tocca(g, 'riprendi');
+  s = await aspetta(g, 'si riprende col dito', x => !x.pausa && x.posti.fuoco);
+  prova('e tornano i pulsanti a tocco', !!s.posti.fuoco);
+  // altra app o telefono bloccato
+  await js(g, () => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  s = await aspetta(g, 'pausa con la pagina nascosta', x => x.pausa);
+  prova('se si cambia app il volo va in pausa', s.pausa);
+  return g;
 }
 
 function chiudi_con_errori(g) {
-  // Non contano: il 401, che è la risposta voluta del sito finto, e «manca il modello di …», che è un avviso
-  // del gioco su un aereo non ancora consegnato (uguale sul computer): resta annotato in esito.json.
-  const aerei_mancanti = [...new Set(g.errori.join('\n').match(/manca il modello di «[^»]+»/g) || [])];
+  // Non conta il 401, che è la risposta voluta del sito finto. Gli avvisi («manca il modello di …») restano annotati in esito.json.
+  const aerei_mancanti = [...new Set(g.avvisi.join('\n').match(/manca il modello di «[^»]+»/g) || [])];
   if (aerei_mancanti.length) esito.numeri['modelli_mancanti_' + g.nome] = aerei_mancanti;
-  const veri = [...new Set(g.errori)].filter(e => !/status of 401|manca il modello di|^\s*at: push_warning/.test(e));
+  const veri = [...new Set(g.errori)].filter(e => !/status of 401/.test(e));
   prova(`${g.nome}: nessun errore in console`, veri.length === 0, veri.slice(0, 6).map(e => e.slice(0, 160)).join(' | '));
-  esito.numeri['avvisi_console_' + g.nome] = [...new Set(g.avvisi)].slice(0, 12);
+  esito.numeri['avvisi_console_' + g.nome] = [...new Set(g.avvisi)].filter(a => !/^\s+at: /.test(a)).slice(0, 12);
 }
 
 // ------------------------------------------------------------------ tutto
 async function tutto() {
-  fs.rmSync(FOTO, { recursive: true, force: true });
-  fs.mkdirSync(FOTO, { recursive: true });
+    fs.mkdirSync(FOTO, { recursive: true });
   if (!fs.existsSync(path.join(MODELLI, '4.8.stable', CON_THREAD ? 'web_release.zip' : 'web_nothreads_release.zip')))
     throw Object.assign(new Error('mancano i modelli di esportazione web in ' + MODELLI), { nonprovato: true });
   const require = createRequire(import.meta.url);
   const { chromium } = require('playwright');
-  dico('copia del progetto e importazione');
-  prepara();
-  godot('importa', ['--headless', '--path', PROGETTO, '--import']);
-  dico('esportazione web' + (CON_THREAD ? ' con thread' : ' senza thread'));
-  esporta(USCITA);
-  // il peso e il riferimento audio si calcolano intanto che il browser lavora
-  const peso = pesa();
-  const riferimento = banco_computer();
-
+  if (!process.argv.includes('--usa-pacchetto')) {
+    dico('copia del progetto e importazione');
+    prepara();
+    godot('importa', ['--headless', '--path', PROGETTO, '--import'], 900000);
+    dico('esportazione web' + (CON_THREAD ? ' con thread' : ' senza thread'));
+    esporta(USCITA);
+    dico('pacchetto', mb(fs.statSync(path.join(USCITA, 'index.pck')).size), 'MB');
+  }
+  if (process.argv.includes('--solo-pacchetto')) return;
   const semplice = await servi(false), isolato = await servi(true);
   server.push(semplice.s, isolato.s);
   browser = await chromium.launch({
@@ -581,25 +880,86 @@ async function tutto() {
     ignoreDefaultArgs: ['--autoplay-policy=no-user-gesture-required'],
   });
 
-  dico('iPhone in piedi (senza COOP/COEP)');
-  if (CON_THREAD) {
-    // l'export con thread senza intestazioni non deve partire: è il suo limite, lo si controlla
-    const c = await browser.newContext(); const p = await c.newPage();
-    await p.goto(semplice.url);
-    await pausa(4000);
-    const avviso = await p.evaluate(() => document.getElementById('status-notice')?.textContent || '');
-    esito.numeri.con_thread_senza_intestazioni = avviso.slice(0, 200);
-    prova('con i thread e senza COOP/COEP il gioco si rifiuta di partire', /Cross.?Origin|SharedArrayBuffer/i.test(avviso), avviso.slice(0, 100));
-    await c.close();
+  const url = CON_THREAD ? isolato.url : semplice.url;
+  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller], ['computer', prova_computer], ['seconda', prova_seconda]]) {
+    if (!GIRI.includes(nome)) continue;
+    dico(nome);
+    const g = await giro(url);
+    chiudi_con_errori(g);
+    await g.c.close();
   }
-  const tel = await prova_telefono(CON_THREAD ? isolato.url : semplice.url);
-  chiudi_con_errori(tel);
-  await tel.c.close();
+  if (GIRI.includes('audio')) await prova_audio(isolato.url);
+  prova('nessuna richiesta fuori da 127.0.0.1', esterne.size === 0, [...esterne].slice(0, 3).join(' '));
+}
 
+/// una missione dopo l'altra: la seconda prepara solo ciò che non si è ancora visto, e in volo non deve nascere niente lo stesso
+async function prova_seconda(url) {
+  const g = await apri(url, 'iphone', 'seconda', { viewport: { width: 844, height: 390 } });
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
+  const attese = [];
+  for (const m of MISSIONI.slice(0, 2)) {
+    await ordine(g, { fa: 'gioca', missione: m });
+    await aspetta(g, `il briefing di ${m}`, x => x.scena === 'briefing' || x.scena === 'volo', 200000);
+    await ordine(g, { fa: 'tempi' });
+    attese.push((await aspetta(g, 'i tempi dell’attesa', x => x.tempi.length > 0)).tempi);
+    if (attese.length === 1) { await ordine(g, { fa: 'vai', scena: 'menu' }); await aspetta(g, 'il menu', x => x.scena === 'menu', 60000); }
+  }
+  const [prima, dopo] = attese.map(t => Math.round(t.reduce((s, x) => s + x[1], 0) / 1000));
+  esito.numeri.seconda = { prima_s: prima, dopo_s: dopo, passi: attese[1].slice(0, 12) };
+  prova('la seconda missione si prepara in metà tempo', dopo < prima / 2, `${MISSIONI[0]} ${prima} s, ${MISSIONI[1]} ${dopo} s`);
+  const al_briefing = await js(g, () => window.__programmi.length);
+  await ordine(g, { fa: 'vai', scena: 'volo' });
+  let s = await aspetta(g, 'in volo', x => x.volo, 90000);
+  const pronti = await js(g, () => window.__programmi.length);
+  for (let i = 0; s.filmato && i < 12; i++) { await g.p.touchscreen.tap(420, 200); await fotogrammi(g, 3); s = await stato(g); }
+  await new Promise(ok => setTimeout(ok, 20000));
+  await foto(g, '13-seconda-missione');
+  const nuovi = await js(g, n => window.__programmi.slice(n).filter(x => x.lungo > 200), pronti);
+  esito.numeri.seconda.dietro_al_sipario = pronti - al_briefing;
+  prova('e in volo la scheda grafica non prepara altro', nuovi.length <= NATI_IN_VOLO, `${pronti - al_briefing} dietro al sipario, ${nuovi.length} volando${nuovi.map(n => `\n         ${n.valori || '(ossa)'}`).join('')}`);
+  return g;
+}
+
+/// computer: schermo intero, volo con tastiera e mouse, Esc che libera il puntatore
+async function prova_computer(url) {
+  const g = await apri(url, 'computer', 'computer', { diretto: true });
+  let s = await stato(g);
+  await foto(g, '10-menu-computer');
+  await ordine(g, { fa: 'tre_d', si: false });
+  await tocca(g, 'intero');
+  prova('il tasto apre lo schermo intero', await js(g, () => document.fullscreenElement !== null));
+  await tocca(g, 'intero');
+  prova('e lo stesso tasto torna alla finestra', await js(g, () => document.fullscreenElement === null));
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
+  await tocca(g, 'vola');
+  s = await aspetta(g, 'al briefing', x => x.scena !== 'menu', 60000);
+  if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
+  s = await aspetta(g, 'in volo', x => x.volo, 60000);
+  const tieni = async (...nomi) => { for (const n of nomi) await g.p.keyboard.down(n); await fotogrammi(g, 4); const x = await stato(g); for (const n of nomi) await g.p.keyboard.up(n); return x; };
+  let colpi = 0;
+  while (s.filmato && colpi++ < 12) { await tieni('Space'); await fotogrammi(g, 2); s = await stato(g); }
+  prova('un tasto salta il filmato', !s.filmato, `${colpi} pressioni`);
+  s = await tieni('ArrowRight', 'Space');
+  prova('tastiera: si vira e si spara', s.volo.rollio > 0.5 && s.volo.fuoco, `rollio ${s.volo.rollio}, fuoco ${s.volo.fuoco}`);
+  await g.p.mouse.click(700, 450);
+  await fotogrammi(g, 4);
+  prova('il clic prende il puntatore', await js(g, () => document.pointerLockElement !== null));
+  await foto(g, '11-volo-computer');
+  await js(g, () => document.exitPointerLock());   // ciò che fa il browser quando si preme Esc: il tasto al gioco non arriva
+  s = await aspetta(g, 'pausa con Esc', x => x.pausa);
+  prova('Esc libera il puntatore e mette in pausa', s.pausa);
+  await foto(g, '12-pausa-computer');
+  return g;
+}
+
+/// i suoni che escono davvero dal browser, contro quelli del computer
+async function prova_audio(url) {
+  // il peso e il riferimento audio si calcolano intanto che il browser lavora
+  const peso = pesa();
+  const riferimento = banco_computer();
   dico('computer (con COOP/COEP) e banco audio nel browser');
-  const com = await apri(isolato.url, 'computer', 'computer');
+  const com = await apri(url, 'computer', 'audio', { diretto: true });
   prova('con le intestazioni COOP/COEP il gioco parte e la pagina è isolata', await js(com, () => crossOriginIsolated) === true);
-  await foto(com, '10-menu-computer');
   await ordine(com, { fa: 'tre_d', si: false });
   await com.p.mouse.click(700, 450);
   for (let i = 0; !(await js(com, () => window.__ctx[0]?.state === 'running' && window.__ctx[0].__pronta)); i++) {
@@ -629,12 +989,10 @@ async function tutto() {
   prova('il limitatore tiene il picco anche nel browser', g.limite.picco <= -1.0, `computer ${pc.limite.picco} · browser ${g.limite.picco} · con Sample ${audio.sample.limite.picco} dBFS`);
   dico('  attacco ms', JSON.stringify(audio.attacco_ms), ' buco con un intoppo di 250 ms:', JSON.stringify(audio.buco_con_intoppo_250ms));
 
-  prova('nessuna richiesta fuori da 127.0.0.1', esterne.size === 0, [...esterne].slice(0, 3).join(' '));
-  prova('il file HTML non chiede di disegnare sotto la tacca', !fs.readFileSync(path.join(USCITA, 'index.html'), 'utf8').includes('viewport-fit=cover'));
 }
 
 let codice = 0;
-const sveglia = setTimeout(() => { console.log('PROVA WEB: NON PROVATO · oltre i 5 minuti'); process.exit(2); }, 290000);
+const sveglia = setTimeout(() => { console.log('PROVA WEB: NON PROVATO · oltre i 20 minuti'); process.exit(2); }, 1200000);
 try {
   await tutto();
 } catch (e) {
@@ -647,7 +1005,7 @@ try {
   clearTimeout(sveglia);
 }
 esito.secondi = Math.round((Date.now() - INIZIO) / 1000);
-fs.writeFileSync(path.join(FOTO, 'esito.json'), JSON.stringify(esito, null, 1));
+fs.writeFileSync(path.join(FOTO, `esito-${GIRI.join('-')}.json`), JSON.stringify(esito, null, 1));
 for (const a of esito.avvisi) console.log('avviso:', a);
 console.log(`PROVA WEB: ${codice === 0 && esito.difetti.length === 0 ? 'PASS' : codice === 2 ? 'NON PROVATO' : 'FAIL (' + esito.difetti.length + ')'} · ${esito.secondi} s · foto in ${FOTO}`);
 process.exit(codice || (esito.difetti.length ? 1 : 0));

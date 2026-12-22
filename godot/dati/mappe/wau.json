@@ -1,0 +1,210 @@
+{
+ "id": "wau",
+ "nome": "Valle di Wau e Bulolo, febbraio 1943 (quote abbassate di 790 m)",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -40960.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 3200.0,
+ "file": "wau.bin",
+ "origine": {
+  "lat": -7.345,
+  "lon": 146.718
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "wau",
+   "tipo": "erba",
+   "centro": [
+    67.0,
+    62.0
+   ],
+   "direzione": [
+    0.81915,
+    -0.57358
+   ],
+   "lunghezza": 945.0,
+   "larghezza": 90.0,
+   "quota": 300.0,
+   "pendenza": -0.085,
+   "usura": 0.8
+  },
+  {
+   "nome": "bulolo",
+   "tipo": "erba",
+   "centro": [
+    -7500.0,
+    -14200.0
+   ],
+   "direzione": [
+    0.42262,
+    0.90631
+   ],
+   "lunghezza": 1100.0,
+   "larghezza": 60.0,
+   "quota": 86.0,
+   "usura": 0.8
+  }
+ ],
+ "punti": {
+  "wau": [
+   67.0,
+   300.0,
+   62.0
+  ],
+  "bulolo": [
+   -7500.0,
+   86.0,
+   -14200.0
+  ],
+  "testa_pista": [
+   -300.0,
+   338.6,
+   330.0
+  ],
+  "soglia_pista": [
+   440.0,
+   261.2,
+   -200.0
+  ],
+  "kaindi": [
+   -4300.0,
+   1447.9,
+   1700.0
+  ],
+  "valle_nord": [
+   1500.0,
+   115.0,
+   -4300.0
+  ],
+  "finale": [
+   3000.0,
+   152.2,
+   -2000.0
+  ],
+  "passo_est": [
+   9000.0,
+   914.9,
+   -4500.0
+  ],
+  "crinale_sud": [
+   3000.0,
+   1268.3,
+   9000.0
+  ],
+  "arrivo_nemici": [
+   16000.0,
+   918.1,
+   -16000.0
+  ],
+  "arrivo_trasporti": [
+   4000.0,
+   1176.7,
+   24000.0
+  ],
+  "salamaua": [
+   36500.0,
+   0.0,
+   -31500.0
+  ]
+ },
+ "strade": {
+  "bulolo": [
+   [
+    500,
+    -900
+   ],
+   [
+    900,
+    -2600
+   ],
+   [
+    700,
+    -4300
+   ],
+   [
+    -300,
+    -5800
+   ],
+   [
+    -1900,
+    -7300
+   ],
+   [
+    -3600,
+    -8800
+   ],
+   [
+    -5200,
+    -10600
+   ],
+   [
+    -6300,
+    -12600
+   ],
+   [
+    -7000,
+    -14500
+   ]
+  ],
+  "edie_creek": [
+   [
+    -100,
+    500
+   ],
+   [
+    -900,
+    900
+   ],
+   [
+    -1700,
+    500
+   ],
+   [
+    -2500,
+    1200
+   ],
+   [
+    -3300,
+    700
+   ]
+  ],
+  "paese": [
+   [
+    -450,
+    250
+   ],
+   [
+    -200,
+    -150
+   ],
+   [
+    500,
+    -900
+   ],
+   [
+    1700,
+    -700
+   ],
+   [
+    2900,
+    300
+   ]
+  ]
+ },
+ "da_verificare": [
+  "pendenza della pista: le fonti dicono dal 5 al 12 per cento, le misure del 2000 l'8,5",
+  "verso della pista di Bulolo",
+  "strade, case e prati di kunai disegnati a mano"
+ ]
+}

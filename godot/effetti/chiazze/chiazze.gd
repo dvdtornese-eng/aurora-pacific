@@ -38,7 +38,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.leggero()
 	_posti(mare, MARE_TELEFONO if telefono else MARE_PC)
 	_posti(terra, TERRA_TELEFONO if telefono else TERRA_PC)
 
@@ -103,11 +103,15 @@ func _scrivi(d: Disegno, posa: Transform3D, secondi: float, quanto: float) -> vo
 	var i: int = d.prossima
 	d.prossima = (i + 1) % d.mm.instance_count
 	d.vive[i] = Mondo.tempo + secondi
-	# il caso viene dal posto: nel replay la chiazza è la stessa
-	var seme: float = fposmod(posa.origin.x * 0.0137 + posa.origin.z * 0.0291, 1.0)
 	d.mm.set_instance_transform(i, posa)
-	d.mm.set_instance_custom_data(i, Color(Mondo.tempo, secondi, quanto, seme))
+	d.mm.set_instance_custom_data(i, liberi(Mondo.tempo, secondi, quanto))
 	d.nodo.visible = true
+
+
+## i dati liberi di una chiazza, come li leggono i due shader
+static func liberi(nata: float, secondi: float, quanto: float) -> Color:
+	var ora: Vector2 = SediciBit.ora(nata)
+	return Color(ora.x, ora.y, secondi, quanto)
 
 
 func _process(_delta: float) -> void:
@@ -128,7 +132,7 @@ func _posti(d: Disegno, quanti: int) -> void:
 	d.prossima = 0
 	for i: int in quanti:
 		d.mm.set_instance_transform(i, Traccianti.NIENTE)
-		d.mm.set_instance_custom_data(i, Color(-1.0e6, 0.0, 0.0, 0.0))
+		d.mm.set_instance_custom_data(i, Color(0.0, 0.0, 0.0, 0.0))
 	d.nodo.visible = false
 
 

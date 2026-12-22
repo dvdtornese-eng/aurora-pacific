@@ -20,7 +20,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 f4f | -4200, 800 | 3660 | 206 | 100 | il giocatore |
+| giocatore | 1 f4f | -4730, 1880 | 3660 | 206 | 100 | il giocatore |
 | capo | 2 f4f | +90, -60, +10 da giocatore |  |  |  | picchiata yubari |
 | due | 1 f4f | +30, +70, +4 da giocatore |  |  |  | picchiata kisaragi |
 | tre | 1 f4f | -40, +130, +8 da giocatore |  |  |  | picchiata tenryu |
@@ -34,7 +34,7 @@
 | yubari | incrociatore | -7000, 8700 | 220 | 18 |
 | yayoi | cacciatorpediniere | -9300, 11300 | 220 | 18 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `yubari` usa `fubuki`, `tenryu` usa `fubuki`, `kisaragi` usa `fubuki`, `hayate` usa `fubuki`, `yayoi` usa `fubuki`, `kongomaru` usa `fubuki`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `yubari` usa `nagara`, `tenryu` usa `nagara`, `kisaragi` usa `fubuki`, `hayate` usa `fubuki`, `yayoi` usa `fubuki`, `kongomaru` usa `trasporto`.
 
 ## Come va, secondo per secondo
 
@@ -51,72 +51,72 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:05 | nave colpita hayate (copione) |  |
 | 0:05 | bersaglio perso: hayate |  |
 | 0:06 |  | terra: «È saltata! La batteria ne ha affondata una!» |
-| 0:11 |  | capo: «Niente caccia, niente portaerei. Sono venuti da soli.» |
-| 0:16 |  | capo: «Sono fuori tiro dei nostri cannoni. Restiamo noi. Giù.» |
-| 0:26 |  | capo: «Cento libbre non bucano una corazza. Scegli qualcosa che brucia.» |
-| 0:37 |  | capo: «Il trasporto ha fusti di benzina sul ponte. Cinque, è tuo.» |
-| 0:58 | comincia la fase attacco |  |
-| 0:58 |  | tre: «Eccoli! Sparano con tutto quello che hanno!» |
-| 1:05 |  | capo: «Non buttarti in verticale. Scendi piano, sgancia basso, vattene in fretta.» |
+| 0:10 |  | capo: «Niente caccia, niente portaerei. Sono venuti da soli.» |
+| 0:14 |  | capo: «Sono fuori tiro dei nostri cannoni. Restiamo noi. Giù.» |
+| 0:20 |  | capo: «Cento libbre non bucano una corazza. Scegli qualcosa che brucia.» |
+| 0:27 |  | capo: «Il trasporto ha fusti di benzina sul ponte. Cinque, è tuo.» |
+| 0:47 | comincia la fase attacco |  |
+| 0:47 |  | tre: «Eccoli! Sparano con tutto quello che hanno!» |
+| 0:54 |  | capo: «Non buttarti in verticale. Scendi piano, sgancia basso, vattene in fretta.» |
+| 1:09 | il giocatore sgancia su trasporto |  |
+| 1:19 |  | tre: «In acqua, Cinque. Rifai il giro.» |
 | 1:20 | il giocatore sgancia su trasporto |  |
-| 1:28 |  | tre: «In acqua, Cinque. Rifai il giro.» |
-| 1:30 | il giocatore sgancia su trasporto |  |
-| 1:40 |  | tre: «Brucia! Guarda, ha tutto il ponte in fiamme!» |
-| 1:40 | nave colpita trasporto (giocatore) |  |
-| 1:40 | comincia la fase in_fiamme |  |
-| 1:40 | punto di ripresa |  |
-| 1:46 |  | tre: «Quell'incrociatore non smette. Ha i siluri sul ponte, allo scoperto.» |
-| 1:50 | nave colpita kisaragi (copione) |  |
-| 1:51 |  | due: «Presa! Ho preso il cacciatorpediniere! Fuma!» |
-| 1:59 |  | capo: «Io sono scarico. Vado a prendere altre bombe. Tu non mollarli, Cinque.» |
-| 2:12 |  | due: «Il mio cacciatorpediniere è rimasto indietro. Ti resta qualcosa, Cinque? Finiscilo.» |
-| 2:12 | nuovo obiettivo: finisci |  |
-| 2:20 |  | due: «Galleggia ancora. Si vede una luce, dentro. Come una stufa.» |
-| 2:27 | comincia la fase silenzio |  |
-| 2:27 | nave colpita kisaragi (copione) |  |
-| 2:27 | nave colpita kisaragi (copione) |  |
-| 2:27 | nave colpita kisaragi (copione) |  |
-| 2:27 | nave colpita kisaragi (copione) |  |
-| 2:27 | bersaglio perso: kisaragi |  |
-| 2:27 | nave colpita kisaragi (copione) |  |
-| 2:27 | obiettivo riuscito: finisci |  |
-| 2:29 |  | due: «Non c'è più. Era lì, e non c'è più.» |
-| 2:34 |  | capo: «L'ho vista fin da qui. Chi ha sganciato?» |
-| 2:38 |  | due: «Nessuno. Cinque stava arrivando. Non l'ha nemmeno toccata.» |
-| 2:44 |  | due: «Hanno preso anche me. Ho il vetro pieno d'olio. Non vedo niente.» |
-| 2:44 | comincia la fase rientro |  |
-| 2:44 | punto di ripresa |  |
-| 2:49 | nuovo obiettivo: porta_due |  |
-| 2:50 |  | capo: «Cinque, mettiti davanti a lui e portalo a casa. Piano.» |
-| 2:59 |  | due: «Vedo qualcosa di azzurro. Se sei tu, Cinque, non muoverti.» |
-| 3:19 |  | due: «Lunedì avevamo dodici aerei. Dodici. Ti ricordi?» |
-| 3:24 |  | capo: «Uno per uno.» |
-| 3:30 |  | terra: «Vediamo due aerei, bassi. Avanti così.» |
-| 3:55 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
-| 4:01 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
-| 4:12 |  | due: «Vedo del bianco. È la risacca?» |
-| 4:25 |  | terra: «È la risacca, Due! Dritto davanti a te! Vai giù!» |
-| 4:25 | obiettivo riuscito: porta_due |  |
-| 4:38 |  | terra: «È giù... Si muove. Sta uscendo!» |
-| 4:43 | obiettivo riuscito: trasporto |  |
-| 4:43 | esito: vittoria |  |
-| 4:43 |  | due: «È da buttare. Prendetele i pezzi. Serviranno alle altre.» |
-| 4:43 | comincia la fase casa |  |
+| 1:29 |  | tre: «Brucia! Guarda, ha tutto il ponte in fiamme!» |
+| 1:29 | nave colpita trasporto (giocatore) |  |
+| 1:29 | comincia la fase in_fiamme |  |
+| 1:29 | punto di ripresa |  |
+| 1:35 |  | tre: «Quell'incrociatore non smette. Ha i siluri sul ponte, allo scoperto.» |
+| 1:38 | nave colpita kisaragi (copione) |  |
+| 1:41 |  | due: «Presa! Ho preso il cacciatorpediniere! Fuma!» |
+| 1:47 |  | capo: «Io sono scarico. Vado a prendere altre bombe. Tu non mollarli, Cinque.» |
+| 2:00 |  | due: «Il mio cacciatorpediniere è rimasto indietro. Ti resta qualcosa, Cinque? Finiscilo.» |
+| 2:00 | nuovo obiettivo: finisci |  |
+| 2:08 |  | due: «Galleggia ancora. Si vede una luce, dentro. Come una stufa.» |
+| 2:15 | comincia la fase silenzio |  |
+| 2:15 | nave colpita kisaragi (copione) |  |
+| 2:15 | nave colpita kisaragi (copione) |  |
+| 2:15 | nave colpita kisaragi (copione) |  |
+| 2:15 | nave colpita kisaragi (copione) |  |
+| 2:15 | bersaglio perso: kisaragi |  |
+| 2:15 | nave colpita kisaragi (copione) |  |
+| 2:15 | obiettivo riuscito: finisci |  |
+| 2:18 |  | due: «Non c'è più. Era lì, e non c'è più.» |
+| 2:22 |  | capo: «L'ho vista fin da qui. Chi ha sganciato?» |
+| 2:26 |  | due: «Nessuno. Cinque stava arrivando. Non l'ha nemmeno toccata.» |
+| 2:32 |  | due: «Hanno preso anche me. Ho il vetro pieno d'olio. Non vedo niente.» |
+| 2:32 | comincia la fase rientro |  |
+| 2:32 | punto di ripresa |  |
+| 2:37 | nuovo obiettivo: porta_due |  |
+| 2:38 |  | capo: «Cinque, mettiti davanti a lui e portalo a casa. Piano.» |
+| 2:45 |  | due: «Vedo qualcosa di azzurro. Se sei tu, Cinque, non muoverti.» |
+| 3:05 |  | due: «Lunedì avevamo dodici aerei. Dodici. Ti ricordi?» |
+| 3:10 |  | capo: «Uno per uno.» |
+| 3:16 |  | terra: «Vediamo due aerei, bassi. Avanti così.» |
+| 3:36 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
+| 3:42 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
+| 3:58 |  | due: «Vedo del bianco. È la risacca?» |
+| 4:11 |  | terra: «È la risacca, Due! Dritto davanti a te! Vai giù!» |
+| 4:11 | obiettivo riuscito: porta_due |  |
+| 4:24 |  | terra: «È giù... Si muove. Sta uscendo!» |
+| 4:29 | obiettivo riuscito: trasporto |  |
+| 4:29 | esito: vittoria |  |
+| 4:29 |  | due: «È da buttare. Prendetele i pezzi. Serviranno alle altre.» |
+| 4:29 | comincia la fase casa |  |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 4:44 | 0 | 67% | 0 |
-| scarso | vittoria | 5:41 | 0 | 5% | 1 |
-| medio | vittoria | 4:57 | 0 | 55% | 2 |
-| bravo | vittoria | 4:57 | 0 | 68% | 3 |
-| asso | vittoria | 4:57 | 0 | 87% | 3 |
-| curioso | vittoria | 4:57 | 0 | 72% | 2 |
-| frettoloso | vittoria | 3:46 | 0 | 78% | 1 |
-| perso | vittoria | 6:15 | 0 | 57% | 2 |
-| sprecone | sconfitta | 4:44 | 0 | 51% | 0 |
-| abbattuto | sconfitta | 2:07 | 0 | 0% | 0 |
+| fermo | sconfitta | 4:44 | 0 | 38% | 0 |
+| scarso | vittoria | 5:30 | 0 | 5% | 1 |
+| medio | vittoria | 4:43 | 0 | 55% | 2 |
+| bravo | vittoria | 4:43 | 0 | 68% | 3 |
+| asso | vittoria | 4:43 | 0 | 87% | 3 |
+| curioso | vittoria | 4:43 | 0 | 73% | 2 |
+| frettoloso | vittoria | 3:51 | 0 | 78% | 1 |
+| perso | vittoria | 6:04 | 0 | 57% | 2 |
+| sprecone | sconfitta | 4:44 | 0 | 52% | 0 |
+| abbattuto | sconfitta | 1:55 | 0 | 0% | 0 |
 
 ## Che cosa è storico
 

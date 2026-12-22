@@ -6,6 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
 
@@ -87,7 +88,8 @@ func prova_parti_mobili() -> void:
 		for i: int in 60:
 			v.disegna(1.0, 1.0 / 30.0)
 		var dopo: Dictionary[String, Transform3D] = _pose(v)
-		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Flap_sx", "Flap_dx", "Elica"] + _gemelli(id):
+		var flap: Array = [] if v.scheda.grezza.get("senza_flap", false) else ["Flap_sx", "Flap_dx"]        # il PBY non li aveva
+		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Elica"] + flap + _gemelli(id):
 			verifica(prima.has(nome), "%s: manca la parte «%s»" % [id, nome])
 			if prima.has(nome):
 				verifica(not prima[nome].basis.is_equal_approx(dopo[nome].basis), "%s: «%s» non si muove" % [id, nome])
@@ -97,7 +99,7 @@ func prova_parti_mobili() -> void:
 			verifica(_sale(prima, dopo, "Equilibratore") > 0.05, "%s: l'equilibratore va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_dx") > 0.05, "%s: l'alettone destro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_sx") < -0.05, "%s: l'alettone sinistro va dalla parte sbagliata" % id)
-			verifica(_sale(prima, dopo, "Flap_dx") < -0.2 and _sale(prima, dopo, "Flap_sx") < -0.2, "%s: i flap non scendono" % id)
+			verifica(flap.is_empty() or _sale(prima, dopo, "Flap_dx") < -0.2 and _sale(prima, dopo, "Flap_sx") < -0.2, "%s: i flap non scendono" % id)
 		v.queue_free()
 
 
@@ -112,7 +114,212 @@ func _gemelli(id: String) -> Array[String]:
 	return suoi
 
 
+## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
+func prova_ogiva_resta_intera() -> void:
+	for id: String in _tutti():
+		var mozzo: float = Vestito.mozzo_di(SchedaMezzo.di(StringName(id)))
+		var v: VistaAereo = _monta(id, "mobile")
+		for elica: Node in v.find_children("Elica*", "MeshInstance3D", true, false):
+			var spicchi: int = 0
+			var a: Array = (elica as MeshInstance3D).mesh.surface_get_arrays(0)
+			var punti: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for f: int in indici.size() / 3:
+				var c: Vector3 = (punti[indici[f * 3]] + punti[indici[f * 3 + 1]] + punti[indici[f * 3 + 2]]) / 3.0
+				var r: float = Vector2(c.x, c.y).length()
+				if r > mozzo * 1.05 and r < mozzo * 1.5:
+					spicchi |= 1 << int(fposmod(atan2(c.y, c.x), TAU) / TAU * 36.0)
+			var pieni: int = 0
+			for i: int in 36:
+				pieni += spicchi >> i & 1
+			verifica(pieni < 24, "%s: %s, l'ogiva esce dal mozzo di %.2f m (%d spicchi su 36), scrivere «mozzo» nella scheda" % [id, elica.name, mozzo, pieni])
+		v.queue_free()
+
+
 ## chi ha i freni in picchiata li apre in due: sopra vanno su, sotto (gli stessi del flap) giù. All'atterraggio scende solo la metà di sotto
+## Un pezzo di pala rimasto fuori dal taglio dell'elica resta fermo in aria davanti all'ala (visto sul G4M):
+## ogni isola del corpo deve stare vicina alla pelle dell'aereo.
+func prova_niente_pezzi_in_aria() -> void:
+	for id: String in _tutti():
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		var m: Node = (load(s.scena) as PackedScene).instantiate()
+		var corpo: MeshInstance3D = m.get_node("Vicino").find_child("Corpo", true, false) as MeshInstance3D
+		if corpo == null:
+			nota("%s: nessun nodo «Corpo»" % id)
+			m.free()
+			continue
+		var altri: PackedVector3Array = []                       # il fanalino di coda sta sul timone, non sul corpo
+		for mobile: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			if mobile != corpo and not String(mobile.name).begins_with("Elica"):
+				var posa: Transform3D = _posa(corpo.get_parent(), corpo).affine_inverse() * _posa(corpo.get_parent(), mobile)
+				var f: PackedVector3Array = posa * (mobile as MeshInstance3D).mesh.get_faces()
+				for i: int in range(0, f.size(), 3):
+					altri.append_array(_sul_triangolo(f[i], f[i + 1], f[i + 2], 0.3))
+		for resto: Array in _pezzi_in_aria(corpo.mesh, 0.3, altri):
+			verifica(false, "%s: un pezzo di %d punti sta in aria a %s, a più di 30 cm dall'aereo" % [id, resto.size(), resto[0]])
+		m.free()
+	# il controllo sa trovare il guasto: un corpo con un triangolino a un metro
+	var finto: ArrayMesh = ArrayMesh.new()
+	var a: Array = BoxMesh.new().get_mesh_arrays()
+	var punti: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for p: Vector3 in [Vector3(1.6, 0, 0), Vector3(1.7, 0, 0), Vector3(1.6, 0.1, 0)]:
+		indici.append(punti.size())
+		punti.append(p)
+	var b: Array = []
+	b.resize(Mesh.ARRAY_MAX)
+	b[Mesh.ARRAY_VERTEX] = punti
+	b[Mesh.ARRAY_INDEX] = indici
+	finto.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+	uguale(_pezzi_in_aria(finto, 0.3).size(), 1, "il controllo trova il pezzo in aria messo apposta")
+
+
+## le facce (tre punti di fila) divise in pezzi che non si toccano: per ogni pezzo, dove comincia ognuna delle sue facce
+func _divise(facce: PackedVector3Array) -> Dictionary[int, Array]:
+	var chi: Dictionary[Vector3i, int] = {}
+	var padre: PackedInt32Array = []
+	var di: PackedInt32Array = []
+	for p: Vector3 in facce:
+		var k: Vector3i = Vector3i((p * 1000.0).round())
+		if not chi.has(k):
+			chi[k] = padre.size()
+			padre.append(padre.size())
+		di.append(chi[k])
+	for i: int in range(0, di.size(), 3):
+		var r: int = _capo(padre, di[i])
+		padre[_capo(padre, di[i + 1])] = r
+		padre[_capo(padre, di[i + 2])] = r
+	var isole: Dictionary[int, Array] = {}
+	for i: int in range(0, di.size(), 3):
+		var r: int = _capo(padre, di[i])
+		if not isole.has(r):
+			isole[r] = []
+		isole[r].append(i)
+	return isole
+
+
+## le isole di una mesh che stanno a più di `lontano` dal resto dell'aereo; `altri` = punti della pelle dei pezzi che si muovono
+func _pezzi_in_aria(mesh: Mesh, lontano: float, altri: PackedVector3Array = []) -> Array[Array]:
+	var facce: PackedVector3Array = mesh.get_faces()
+	var isole: Dictionary[int, Array] = {}
+	var divise: Dictionary[int, Array] = _divise(facce)
+	for r: int in divise:
+		isole[r] = []
+		for i: int in divise[r]:
+			isole[r].append_array(_sul_triangolo(facce[i], facce[i + 1], facce[i + 2], lontano))
+	var grande: int = -1
+	for r: int in isole:
+		if grande < 0 or isole[r].size() > isole[grande].size():
+			grande = r
+	# un'isola è dell'aereo se sta vicina alla più grande o a una che lo è già: la deriva del G3M tocca il piano di coda, non la fusoliera
+	var pelle: Dictionary[Vector3i, PackedVector3Array] = {}
+	_stendi(pelle, isole[grande], lontano)
+	_stendi(pelle, altri, lontano)
+	isole.erase(grande)
+	var cresce: bool = true
+	while cresce:
+		cresce = false
+		for r: int in isole.keys():
+			if _vicina(pelle, isole[r], lontano):
+				_stendi(pelle, isole[r], lontano)
+				isole.erase(r)
+				cresce = true
+	var fuori: Array[Array] = []
+	fuori.assign(isole.values())
+	return fuori
+
+
+## i punti di una mesh divisi in pezzi che non si toccano, il più grande per primo
+func _isole(mesh: Mesh) -> Array[Array]:
+	var facce: PackedVector3Array = mesh.get_faces()
+	var elenco: Array[Array] = []
+	for quali: Array in _divise(facce).values():
+		var punti: Array = []
+		for i: int in quali:
+			punti.append_array([facce[i], facce[i + 1], facce[i + 2]])
+		elenco.append(punti)
+	elenco.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	return elenco
+
+
+## 22/12: sull'F4F l'equilibratore si portava via un pezzo del cono di coda e il timone una lama del piano; e la cerniera, misurata a metà
+## fra piano e cono, passava 15 centimetri sotto la pelle. Sull'F6F il timone girava su un asse storto di 10 gradi.
+func prova_cerniere_dentro_la_pelle() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			var tipo: String = String(n.name).get_slice("_", 0)
+			if tipo not in ["Alettone", "Flap", "Equilibratore", "Timone"]:
+				continue
+			var s: MeshInstance3D = n as MeshInstance3D
+			var lungo: int = Vector3.AXIS_Y if tipo == "Timone" else Vector3.AXIS_X
+			var spesso: int = Vector3.AXIS_X if tipo == "Timone" else Vector3.AXIS_Y
+			var isole: Array[Array] = _isole(s.mesh)
+			var tutta: Array = isole.reduce(func(a: Array, b: Array) -> Array: return a + b, [])
+			for i: int in range(1, isole.size()):                    # la punta di bilanciamento dell'equilibratore del G3M è corta ma prende tutta la corda: è sua
+				var corto: bool = _lungo(isole[i], lungo) < _lungo(tutta, lungo) * 0.15
+				verifica(not corto or _lungo(isole[i], Vector3.AXIS_Z) > _lungo(tutta, Vector3.AXIS_Z) * 0.5, "%s: con %s si muove un pezzetto che non è suo, a %s" % [id, s.name, isole[i][0]])
+			if tipo == "Timone":
+				var asse: Vector3 = _posa(m, s).basis.y.normalized()
+				verifica(absf(asse.x) < 0.02, "%s: l'asse di %s pende di lato di %.0f gradi" % [id, s.name, rad_to_deg(asin(absf(asse.x)))])
+			if tipo == "Flap":
+				continue                                          # l'ala a gabbiano dell'F4U: una cerniera dritta sola non può stare tutta nella pelle
+			var vicini: Array = []
+			for isola: Array in isole:
+				vicini += isola.filter(func(p: Vector3) -> bool: return absf(p.z) < 0.05)
+			var largo: Vector2 = _da_a(vicini, spesso)
+			verifica(absf(largo.x + largo.y) * 0.5 < 0.06, "%s: la cerniera di %s passa a %.0f cm dal mezzo della pelle" % [id, s.name, absf(largo.x + largo.y) * 50.0])
+		m.free()
+
+
+func _lungo(punti: Array, asse: int) -> float:
+	var r: Vector2 = _da_a(punti, asse)
+	return r.y - r.x
+
+
+func _da_a(punti: Array, asse: int) -> Vector2:
+	var r: Vector2 = Vector2(INF, -INF)
+	for p: Vector3 in punti:
+		r = Vector2(minf(r.x, p[asse]), maxf(r.y, p[asse]))
+	return r
+
+
+## punti sparsi su un triangolo, mai più lontani di mezzo `passo`: un'ala intera può essere fatta di pochi triangoli lunghi
+func _sul_triangolo(a: Vector3, b: Vector3, c: Vector3, passo: float) -> PackedVector3Array:
+	var n: int = maxi(1, ceili(maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a))) / (passo * 0.5)))
+	var punti: PackedVector3Array = []
+	for i: int in n + 1:
+		for k: int in n + 1 - i:
+			punti.append(a + (b - a) * (float(i) / n) + (c - a) * (float(k) / n))
+	return punti
+
+
+## i punti messi in cubetti di lato `lato`, per trovare in fretta i vicini
+func _stendi(pelle: Dictionary[Vector3i, PackedVector3Array], punti: Array, lato: float) -> void:
+	for p: Vector3 in punti:
+		var c: Vector3i = Vector3i((p / lato).floor())
+		if not pelle.has(c):
+			pelle[c] = PackedVector3Array()
+		pelle[c].append(p)
+
+
+func _vicina(pelle: Dictionary[Vector3i, PackedVector3Array], punti: Array, lontano: float) -> bool:
+	for p: Vector3 in punti:
+		var c: Vector3i = Vector3i((p / lontano).floor())
+		for i: int in 27:
+			for q: Vector3 in pelle.get(c + Vector3i(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1), PackedVector3Array()):
+				if p.distance_squared_to(q) <= lontano * lontano:
+					return true
+	return false
+
+
+func _capo(padre: PackedInt32Array, i: int) -> int:
+	while padre[i] != i:
+		padre[i] = padre[padre[i]]
+		i = padre[i]
+	return i
+
+
 func prova_freni_in_picchiata() -> void:
 	for id: String in _tutti():
 		if not StringName(id) in ComandiGiocatore.CON_FRENI_PICCHIATA:
@@ -157,6 +364,10 @@ func prova_carrello() -> void:
 		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var giu: float = _piu_basso(v, gambe)
+		if v.scheda.grezza.has("carrello"):        # non ruote ma galleggianti (PBY): non arrivano sotto lo scafo, basta che scendano
+			verifica(giu < su - 1.0, "%s: i galleggianti non scendono (%.2f, chiusi %.2f)" % [id, giu, su])
+			v.queue_free()
+			continue
 		verifica(giu < pancia - 0.3, "%s: col carrello giù le ruote non superano la pancia" % id)
 		nota("%s: pancia a %.2f m, ruote a %.2f m" % [id, pancia, giu])
 		v.queue_free()
@@ -280,13 +491,25 @@ func prova_cerniere_senza_fessura() -> void:
 			var s: MeshInstance3D = n as MeshInstance3D
 			var a: Transform3D = _posa(m, corpo).affine_inverse() * _posa(m, s)
 			var largo: AABB = s.mesh.get_aabb()
+			var mobile: TriangleMesh = s.mesh.generate_triangle_mesh()
 			var piene: int = 0
 			for k: int in 20:
 				var x: float = largo.position.x + largo.size.x * (0.05 + 0.9 * k / 19.0)
-				if not pelle.intersect_segment(a * Vector3(x, 0.5, 0.002), a * Vector3(x, -0.5, 0.002)).is_empty():
+				if not pelle.intersect_segment(a * Vector3(x, 0.5, 0.002), a * Vector3(x, -0.5, 0.002)).is_empty() or _senza_luce(pelle, mobile, a, x):
 					piene += 1
 			verifica(piene >= 17, "%s: fra ala e %s c'è una fessura (pelle continua in %d punti su 20)" % [id, s.name, piene])
 		m.free()
+
+
+## Il pezzo col naso tondo davanti al perno (G3M con l'ala doppia Junkers, Ki-21) non sta sotto la pelle dell'ala: lì la fessura non c'è se,
+## da 30 cm davanti al perno a 5 dietro, guardando dall'alto si incontra sempre o l'ala o il pezzo
+func _senza_luce(pelle: TriangleMesh, mobile: TriangleMesh, a: Transform3D, x: float) -> bool:
+	for i: int in 71:
+		var alto: Vector3 = Vector3(x, 0.5, -0.3 + 0.005 * i)
+		var basso: Vector3 = Vector3(x, -0.5, -0.3 + 0.005 * i)
+		if mobile.intersect_segment(alto, basso).is_empty() and pelle.intersect_segment(a * alto, a * basso).is_empty():
+			return false
+	return true
 
 
 ## una livrea in più è completa: da vicino, per il telefono e da lontano
@@ -338,6 +561,31 @@ func prova_si_vede_a_ogni_distanza() -> void:
 			v.queue_free()
 
 
+## Le normali portate dal modello intero a quello ridotto possono finire dalla faccia sbagliata sui bordi sottili: lì la luce dà lame nere
+## (alettoni del P-40, 22/12). Chi esce da monta_pezzi.py le ha tutte dalla parte giusta; per gli altri basta che siano poche
+func prova_normali_dalla_parte_giusta() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		var tutta: float = 0.0
+		var storta: float = 0.0
+		for pezzo: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (pezzo as MeshInstance3D).mesh
+			for s: int in mesh.get_surface_count():
+				var a: Array = mesh.surface_get_arrays(s)
+				var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+				var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+				for i: int in range(0, ind.size(), 3):
+					var faccia: Vector3 = (p[ind[i + 2]] - p[ind[i]]).cross(p[ind[i + 1]] - p[ind[i]])
+					tutta += faccia.length() * 3.0
+					for k: int in 3:
+						if n[ind[i + k]].dot(faccia) < 0.0:
+							storta += faccia.length()
+		m.free()
+		var tetto: float = 0.002 if DA_PEZZI.has(id) else 0.015
+		verifica(storta <= tutta * tetto, "%s: %.2f%% della pelle ha la luce dalla parte sbagliata, il massimo è %.1f%%" % [id, 100.0 * storta / tutta, 100.0 * tetto])
+
+
 func prova_occlusione_chiara() -> void:
 	for id: String in _tutti():
 		var t: Texture2D = load("%s%s/%s_orm.webp" % [CARTELLA, id, id]) as Texture2D
@@ -379,8 +627,8 @@ func _estremo_di(v: VistaAereo, quali: Array[Node], asse: int, verso: float) -> 
 	for n: Node in quali:
 		var m: MeshInstance3D = n as MeshInstance3D
 		var t: Transform3D = v.global_transform.affine_inverse() * m.global_transform
-		for i: int in 8:
-			e = maxf(e, (t * m.get_aabb().get_endpoint(i))[asse] * verso)
+		for p: Vector3 in m.mesh.get_faces():       # i punti veri: gli spigoli della scatola di una gamba ripiegata di sbieco scendono sotto la ruota
+			e = maxf(e, (t * p)[asse] * verso)
 	return e * verso
 
 

@@ -18,18 +18,24 @@ di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in
 2. **Voce**: Kokoro legge le frasi. Il file è asciutto; il filtro radio lo mette il gioco.
 3. **Bocca**: Rhubarb ascolta la voce e scrive quando le labbra si chiudono, si arrotondano, si aprono. `cuoci_battute.gd` ne fa un'animazione.
 4. **In gioco**: `parla(&"op3-m1_briefing")`, e alla fine il segnale `finito`. La bocca insegue l'orologio della voce, quindi resta a tempo anche se il telefono
-   perde un colpo. Quando tace, il personaggio batte le palpebre e muove appena la testa.
+   perde un colpo.
 5. **Occhi**: quelli di Meshy sono dipinti sul volto. `volto.gdshader` ci mette sopra un occhio vero: bianco, iride e pupilla che si girano, riflesso della luce,
    ombra della palpebra. Il contorno delle palpebre è preso dal volto originale (`strumenti/personaggi/occhi.py`). Gli occhi restano su chi gioca anche se la testa si muove,
    ogni tanto vanno altrove, e chi guarda in basso abbassa la palpebra. `personaggio.guarda = nodo` li punta su qualcos'altro.
 6. **Bocca**: denti con le misure vere e lingua, dipinti dallo script; `bocca.gdshader` ci fa arrivare solo la luce che viene da davanti.
+7. **Pelle e luce** (dal 22/12, «un po' più realistico»): la luce del palco è calcolata una volta in Blender sull'originale di Meshy, con ombre morbide e luce che passa sotto la pelle, e sta già
+   nei colori del modello. Il gioco ci aggiunge riflessi, contorno e occhi (`volto.gdshader`, `palco/luce.gdshaderinc`), così il volto è uguale nel browser, sul telefono e sul Mac. Prima il browser
+   sommava le luci due volte e la pelle sembrava plastica bruciata.
+8. **Come si muove**: a ogni frase una posa nuova della testa, che ci arriva con una molla; annuisce sugli accenti, prende fiato prima di parlare, le spalle respirano, le sopracciglia seguono la
+   voce, batte le palpebre quando gira la testa. Dopo una vittoria l'accenno di un sorriso, dopo una sconfitta lo sguardo pesante. La camera è tenuta a mano e si avvicina piano.
+9. **Sfondo**: il ponte della portaerei di chi parla, Yorktown o Akagi, all'alba e sfocato come in un ritratto, fatto con i modelli del gioco (`strumenti/personaggi/ponte.py`).
 
 | Pezzo | Dove |
 |---|---|
 | `Personaggio`: `parla`, `zitto`, segnali `frase(chiave)` e `finito` | `godot/personaggi/personaggio.gd`, `pilota-usa/`, `pilota-giap/` |
 | `Battuta`: voce, movimenti, inizio delle frasi | `godot/personaggi/battuta.gd`, `voci/<lingua>/<chiave>.res` |
 | Occhi e bocca: `volto.gdshader`, `bocca.gdshader`, texture `_occhi` e `_iride` | `godot/personaggi/`, `pilota-usa/`, `pilota-giap/` |
-| `PalcoBriefing`: luci, fondale, inquadratura, `presenta`, `salta` | `godot/personaggi/palco/` |
+| `PalcoBriefing`: fondale, inquadratura, `presenta`, `salta` | `godot/personaggi/palco/` |
 | Catena di lavorazione | `godot/strumenti/personaggi/LEGGIMI.md` |
 | Prove | `godot/prove/personaggi/` |
 
@@ -37,15 +43,16 @@ La stessa `Battuta`, senza volto, serve alla radio in volo: si usa solo `voce`.
 
 ## 3. Quanto pesa
 
-| | Pieno (High, Ultra, Medium) | Leggero (Mobile, Low) |
+Un modello solo per tutti i dispositivi (prima erano due, pieno e leggero).
+
+| | Americano | Giapponese |
 |---|---|---|
-| Triangoli, americano / giapponese | 25.489 / 27.786 | 9.232 / 9.585 |
-| Texture in memoria video | 8,8 MB | 2,3 MB |
-| File | 3,7 / 3,5 MB | 1,5 / 1,4 MB |
+| Triangoli (quelli che si muovono con la bocca) | 35.231 (6.387) | 35.585 (6.798) |
+| Texture in memoria video, telefono e Mac / browser (`LATI_WEB` in `esporta.mjs`) | 14,2 MB / 5,8 MB | 14,2 MB / 5,8 MB |
+| File `.glb` | 4,2 MB | 3,9 MB |
 | Una battuta di 20 secondi | 150 KB in tutto | la stessa |
 
-Affiancati a 780 punti di altezza i due livelli si distinguono appena. Per un telefono è poco: nel briefing c'è solo il volto. **Il tempo di disegno su iPhone non è
-misurato** `[DA VERIFICARE in G2, con Xcode]`.
+Sul palco c'è solo il volto, senza luci né ombre da calcolare. **Il tempo di disegno su un iPhone vero non è misurato** `[DA VERIFICARE]`.
 
 ## 4. Dove usarli
 
@@ -88,8 +95,8 @@ La nostra cottura dà passaggi morbidi senza componenti aggiunti. Non è stato a
 
 ## 7. Prima missione: radio, pilota in cabina, debriefing (aggiunto per G2)
 
-**Radio di «Sopra l'atollo».** Le 32 battute scritte dalla campagna (`dati/campagna/testi/op3-m1.json`), più 8 che servono in ogni missione
-(`radio_in_coda`, `radio_quota`, `radio_fumo`…). In inglese, con i sottotitoli nelle sette lingue. Si caricano dalla chiave dell'evento:
+**Radio di «Sopra l'atollo».** Le 32 battute scritte dalla campagna (`dati/campagna/testi/op3-m1.json`), più 7 che servono in ogni missione
+(`radio_in_coda`, `radio_quota`, `radio_fumo`…). In inglese, e in giapponese quando si vola con i giapponesi, con i sottotitoli nelle sette lingue. Si caricano dalla chiave dell'evento:
 `Battuta.da_evento(evento.nome).voce`. La voce è asciutta: fruscio, banda stretta e tasto li mette chi suona la radio.
 
 | Chi parla | Voce di Kokoro | Perché |
@@ -124,6 +131,15 @@ Lexington am_onyx. `op1-s1_…` (61): capo am_michael, mitragliere am_adam, il p
 giapponese sopra Luzon, è tutta in giapponese con jm_kumo: il capo (`pilota-giap`) più grave, il pilota che parla fra sé a mezza voce. Il riconoscimento capisce
 circa 8 parole inglesi su 10; del giapponese sono controllate la lettura dei segni e il passo (6 sillabe al secondo). Sono in `"provvisorie"` finché Davide non le ascolta.
 
+**Enterprise, Shoho, Lady Lex, Yorktown e Marianne (provvisorie).** Briefing e radio di `op1-s2`, più i debriefing di `op2-m3`, `op2-m4`, `op3-m4` e `op8-m2`: 228
+battute registrate con `missioni.py`, tutte in inglese. Il capo è sempre am_michael. Le navi giovani e svelte sono am_echo (Enterprise a febbraio, Lexington, Pensacola), quelle
+asciutte am_onyx (McCall, Yorktown, Enterprise nel 1944). Il mitragliere del Dauntless è am_adam, lo stesso di «Dieci e ventidue»; il capo dei siluranti am_onyx. Nelle
+Marianne il Due è am_fenrir e il Tre, che dice i debriefing senza volto, am_eric. `op1-s2` non ha i debriefing nei testi della campagna.
+
+**Il tetto della Kaga, Enterprise ad agosto, Saipan (provvisorie).** `op3-g2` (34 battute, senza debriefing) è tutta in giapponese: una voce sola, jm_kumo, con quattro toni
+(il capo 0,92, chi vola 1, il Tre 1,1, lo sconosciuto 1,04); chi vola pensa a mezza voce e rallenta fino alla fine. `op4-m1` (37): controllo am_onyx, il Tre am_fenrir, gli altri
+piloti che occupano la frequenza am_puck. `op8-m1` (33): le stesse persone della battaglia delle Marianne, il Tre am_eric e il Quattro, che poi sarà l'ala, am_fenrir.
+
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
@@ -153,9 +169,9 @@ da lontano diventano trasparenti invece che tratteggiate, e oltre 250 m non si d
 
 ## 8. Che cosa è provato e che cosa no
 
-Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 19 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
+Provato in Godot 4.8 (`strumenti/prova.sh personaggi`): le 12 forme ci sono in tutti e due i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
 si chiudono; nessuna forma supera i limiti; bocca e voce distano meno di 5 millesimi di secondo nel 95% dei fotogrammi, anche dopo un blocco di un terzo di secondo; volto intero e testo
-libero su iPhone e iPad nei due versi e su Mac. Le foto sono fatte col renderer Mobile e una scheda grafica simulata.
+libero su iPhone e iPad nei due versi e su Mac, anche mentre si muove; colori né neri né bruciati; niente filo bianco sulle labbra. Le foto sono fatte col renderer del browser e una scheda grafica simulata.
 
 Non provato o provvisorio:
 
@@ -171,7 +187,7 @@ Non provato o provvisorio:
 - **Occhi**: le forme delle palpebre sono solo due, aperta e chiusa; le ciglia sono dipinte.
 
 **Difetti trovati il 22/12 guardando da vicino.** Nel pilota americano la catena dipingeva le pupille sulla palpebra, un centimetro sopra l'iride: si vede nei filmati di briefing fatti prima di
-allora. E la luce alle spalle attraversava la testa e accendeva l'interno della bocca. Li controllano `prova_occhi` e `prova_luce_da_dietro`, provate mettendo apposta i due guasti.
+allora. E la luce alle spalle attraversava la testa e accendeva l'interno della bocca. Il primo lo controlla `prova_occhi`; il secondo non può più succedere, perché sul palco non ci sono luci (`prova_luce_nei_colori`).
 
 ## 9. Prossimi passi
 

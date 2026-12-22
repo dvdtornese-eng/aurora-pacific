@@ -6,6 +6,7 @@ render_mode unshaded, world_vertex_coords, cull_back;
 #include "res://comune/aria.gdshaderinc"
 #include "res://oceano/onde.gdshaderinc"
 #include "res://oceano/scie.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 uniform sampler2DArray pend0 : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray pend1 : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -54,20 +55,7 @@ const float VICINO_DA = 0.12;
 const float VICINO_A = 0.55;
 const float LATO_MINUTE = 5.3;
 const float MINUTE_FORZA = 0.8;
-
-// l'orizzonte vero: la gonna, oltre MARE_PIEGA, si alza piano fino a finire alla depressione sqrt(2 · quota / raggio)
-// della Terra tonda (2,1 gradi da 4.300 m). Gemella di MagliaMare.depressione_disegnata()
-const float RAGGIO_TERRA = 6360000.0;
-const float MARE_PIEGA = 16000.0;
-const float MARE_FINE = 52000.0;
-
-// x = depressione vera da cui si comincia ad alzare, y = di quanto si stringono le depressioni più piccole
-vec2 mare_piegato(float quota) {
-	float inizio = atan(quota, MARE_PIEGA);
-	float fine = atan(quota, MARE_FINE);
-	float meta = mix(fine, sqrt(2.0 * quota / RAGGIO_TERRA), smoothstep(100.0, 400.0, quota));
-	return vec2(inizio, (inizio - meta) / max(inizio - fine, 1e-6));
-}
+const float LATO_SCHIUMETTE = 9.0;      // m coperti dalla trama che sfrangia la schiuma vista da vicino
 
 // quanto l'aria deve coprire almeno il mare a questa distanza: sull'orizzonte è il cielo
 float mare_coperto(float dist) {
@@ -108,26 +96,32 @@ void vertex() {
 		vec3 da = VERTEX - CAMERA_POSITION_WORLD;
 		float piano = length(da.xz);
 		float quota = CAMERA_POSITION_WORLD.y;
-		if (piano > MARE_PIEGA && quota > 100.0) {
+		if (piano > MARE_PIEGA && quota > QUOTA_PIEGA) {
 			vec2 piega = mare_piegato(quota);
 			float giu = piega.x - (piega.x - atan(quota, piano)) * piega.y;
 			VERTEX = CAMERA_POSITION_WORLD + vec3(da.x / piano * cos(giu), -sin(giu), da.z / piano * cos(giu)) * length(da);
 		}
 	}
-	// Con la profondità a 24 bit, da quota il mare e la terra bassa cadono nello stesso gradino e le isole vengono a
-	// righe. Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) di un margine che cresce col
-	// quadrato della distanza; la terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	// Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) per due motivi: con la profondità a 24 bit,
+	// da quota, mare e terra bassa cadono nello stesso gradino e le isole vengono a righe (margine che cresce col quadrato
+	// della distanza); e sulla gonna piegata i triangoli, lunghi chilometri, passano decine di metri sopra la curva vera e
+	// coprirebbero le pianure. La terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
+	float z = length(lungo);
+	float dietro = 0.0;
 	if (passi_profondita > 0.0) {
 		vec4 vicino_cam = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
-		vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
-		float z = length(lungo);
-		float dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
-		VERTEX += lungo * (dietro / z);
+		dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
 	}
+	if (!morfa && CAMERA_POSITION_WORLD.y > QUOTA_PIEGA) {
+		dietro = max(dietro, z * 0.02 * smoothstep(MARE_PIEGA * 0.6, MARE_PIEGA, z));
+	}
+	VERTEX += lungo * (dietro / max(z, 0.001));
 }
 
-// pendenza media (x, z), varianza nascosta dentro il pixel, schiuma di una cascata
-vec4 leggi_pendenze(sampler2DArray t, vec2 uv, vec2 dx, vec2 dy, float periodo, float sc, float sa, float texel, float impronta) {
+// pendenza media (x, z), varianza nascosta dentro il pixel, schiuma di una cascata. Sono le letture più care del mare (7 decimi del
+// suo costo nel browser): si fanno con texture() e mai con textureGrad(), che a parità di immagine costa quasi il doppio
+vec4 leggi_pendenze(sampler2DArray t, vec2 uv, float periodo, float sc, float sa, float texel, float impronta) {
 	vec3 f = fotogramma(periodo);
 	vec2 media = vec2(0.0);
 	float quadrato = 0.0;
@@ -139,7 +133,7 @@ vec4 leggi_pendenze(sampler2DArray t, vec2 uv, vec2 dx, vec2 dy, float periodo, 
 		}
 		float scala = stato == 0 ? sc : sa;
 		float base = float(stato) * FOTOGRAMMI;
-		vec4 a = mix(textureGrad(t, vec3(uv, f.x + base), dx, dy), textureGrad(t, vec3(uv, f.y + base), dx, dy), f.z);
+		vec4 a = mix(texture(t, vec3(uv, f.x + base)), texture(t, vec3(uv, f.y + base)), f.z);
 		media += (a.xy * 255.0 - 128.0) / 127.0 * scala * peso;
 		quadrato += a.z * 2.0 * scala * scala * peso;
 		schiuma += a.w * peso;
@@ -170,15 +164,12 @@ float luccichio(vec2 p, vec2 dpx, vec2 dpy, vec2 asse, vec2 pendenza, float quan
 	return acceso * max(1.0 - dot(f, f), 0.0) * (0.45 + 1.1 * caso.y) * smoothstep(0.0, 0.03, quanti);
 }
 
-// Passando a pelo d'acqua: scie di schiuma sottili in fila col vento e creste piccole. Sono ciò che dà la velocità.
-// Senza letture (rumore a celle), a parte la grana presa dalle increspature minute
-float schiumette(vec2 nel_vento, float grana, float ventoso) {
-	float stria = rumore2(nel_vento / vec2(19.0, 1.5)).x;
-	float dove = rumore2(nel_vento / vec2(73.0, 26.0) + 5.1).y;
-	float scie = smoothstep(0.64, 0.86, stria) * smoothstep(0.42, 0.72, dove) * smoothstep(0.04, 0.22, grana) * 0.34;
-	float crestina = smoothstep(0.70, 0.92, rumore2(nel_vento / vec2(1.3, 3.1) + 11.0).x)
-			* smoothstep(0.55, 0.85, rumore2(nel_vento / vec2(17.0, 29.0) + 2.3).x) * smoothstep(0.02, 0.16, grana) * 0.8;
-	return max(scie, crestina) * ventoso;
+// Passando a pelo d'acqua: creste piccole che si rompono. Sono ciò che dà la velocità. `nata` è la schiuma delle onde medie (dal
+// ripiegamento, nella cottura) e decide dove: un rumore a celle faceva trattini tutti in fila, come tegole. `filo` le sfrangia
+float schiumette(float filo, float nata) {
+	float copre = smoothstep(0.0, 0.5, nata);
+	float ciuffo = smoothstep(0.90 - copre * 0.66, 1.45 - copre * 0.52, filo) * smoothstep(0.0, 0.3, copre);
+	return ciuffo * ciuffo;
 }
 
 // merletto di schiuma: `quanta` è la parte di superficie coperta; da lontano resta la media
@@ -188,21 +179,28 @@ float merletto(vec2 uv, float quanta, float impronta_uv) {
 	return mix(m, quanta, smoothstep(0.06, 0.30, impronta_uv)) * smoothstep(0.0, 0.06, quanta);
 }
 
-// schiuma marmorizzata dalla trama cotta: filamenti dove è poca, piena dove è tanta; da lontano resta la media
-float velo_schiuma(vec2 uv, vec2 dx, vec2 dy, float q, float lontano) {
-	vec4 t = textureGrad(schiuma_trama, uv, dx, dy);
-	float filo = clamp((t.r * 0.72 + t.g * 0.28 - 0.5) * 1.45 + 0.5, 0.0, 1.0);
-	float morbido = leggero ? 0.08 : 0.0;     // l'immagine a scala ridotta vuole bordi più larghi
-	float velata = smoothstep(0.90 - q - morbido, 1.14 - q + morbido, filo) * smoothstep(0.0, 0.15, q) * mix(0.45, 0.95, q);
-	float piena = smoothstep(0.74, 1.08, q) * (0.28 + 0.72 * filo);
-	return mix(max(velata, piena), q * (0.20 + 0.55 * q), lontano);
+// schiuma marmorizzata dalla trama cotta: filamenti dove è poca, piena dove è tanta; da lontano resta la media. `m` sono metri.
+// La trama si allarga con il pixel (due misure vicine sfumate fra loro): a misura fissa da 150 m di quota i filamenti
+// sparivano nella media e restavano macchie dal bordo netto, come carta ritagliata
+float velo_schiuma(vec2 m, vec2 dx, vec2 dy, float lato, float q, float pixel, float lontano) {
+	float misura = clamp(log2(pixel * 230.0 / lato), 0.0, 2.0);
+	float a = lato * exp2(floor(misura));
+	vec4 t = mix(textureGrad(schiuma_trama, m / a, dx / a, dy / a),
+			textureGrad(schiuma_trama, m / (a * 2.0) + 0.37, dx / (a * 2.0), dy / (a * 2.0)), fract(misura));
+	float filo = clamp((t.r * 0.72 + t.g * 0.28 - 0.5) * 1.25 + 0.5, 0.0, 1.0);
+	// velo largo e trasparente, filamenti più bianchi sopra, piena solo dove l'onda si è appena rotta
+	float velata = smoothstep(0.90 - q, 1.50 - q, filo) * mix(0.60, 0.95, q);
+	float piena = smoothstep(0.70, 1.05, q) * (0.30 + 0.70 * filo);
+	// al quadrato: la schiuma al sole è molto più chiara dell'acqua, e anche mezza trasparente uscirebbe bianca piatta
+	float copre = max(velata, piena) * smoothstep(0.0, 0.2, q);
+	return mix(copre * copre, q * (0.20 + 0.55 * q), lontano);
 }
 
 void fragment() {
 	vec3 camera = CAMERA_POSITION_WORLD;
 	vec3 punto = v_mondo;
 	vec2 piano = v_piano;
-	if (!morfa && camera.y > 100.0) {
+	if (!morfa && camera.y > QUOTA_PIEGA) {
 		// sulla gonna alzata il punto del mare piatto si ricava dallo sguardo (la piega al contrario)
 		vec3 sguardo = normalize((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - camera);
 		float giu = asin(clamp(-sguardo.y, -1.0, 1.0));
@@ -230,16 +228,15 @@ void fragment() {
 	// sul telefono le chiazze medie si ricavano dalla stessa lettura
 	vec4 medio = vec4(macro.g, macro.b, macro.a, macro.r);
 	if (!leggero) {
-		medio = textureGrad(dettagli, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 910.0 + 0.37,
-				mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * dpx / 910.0, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * dpy / 910.0);
+		medio = texture(dettagli, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 910.0 + 0.37);
 	}
 	float raffica = smoothstep(0.30, 0.70, macro.b * 0.6 + medio.b * 0.4);
 	// le tessere delle onde si leggono in punti storti (onde.gdshaderinc): da quota non si ripetono a griglia
 	vec2 p0 = storto0(p);
 	vec2 p1 = storto1(p);
 
-	vec4 s0 = leggi_pendenze(pend0, p0 / onde_lato.x, dpx / onde_lato.x, dpy / onde_lato.x, onde_periodo.x, smax_calmo.x, smax_agitato.x, onde_lato.x / 128.0, impronta);
-	vec4 s1 = leggi_pendenze(pend1, p1 / onde_lato.y, dpx / onde_lato.y, dpy / onde_lato.y, onde_periodo.y, smax_calmo.y, smax_agitato.y, onde_lato.y / 128.0, impronta);
+	vec4 s0 = leggi_pendenze(pend0, p0 / onde_lato.x, onde_periodo.x, smax_calmo.x, smax_agitato.x, onde_lato.x / 128.0, impronta);
+	vec4 s1 = leggi_pendenze(pend1, p1 / onde_lato.y, onde_periodo.y, smax_calmo.y, smax_agitato.y, onde_lato.y / 128.0, impronta);
 	// il fondo si rilegge in ogni pixel dentro la mappa (fuori non si legge niente): i vertici lontani sono troppo radi
 	vec4 con_apertura = leggi_fondale_e_apertura(p);
 	vec3 fondo = con_apertura.xyz;
@@ -249,12 +246,12 @@ void fragment() {
 	float prof = max(-fondo.x, 0.0);
 	vec4 s2 = vec4(0.0, 0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), 0.0);
 	if (tre_cascate && impronta < 0.9) {
-		s2 = leggi_pendenze(pend2, p1 / onde_lato.z, dpx / onde_lato.z, dpy / onde_lato.z, onde_periodo.z, smax_calmo.z, smax_agitato.z, onde_lato.z / 128.0, impronta);
+		s2 = leggi_pendenze(pend2, p1 / onde_lato.z, onde_periodo.z, smax_calmo.z, smax_agitato.z, onde_lato.z / 128.0, impronta);
 		s2 = mix(s2, vec4(0.0, 0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), 0.0), smoothstep(0.35, 0.9, impronta));
 	} else if (!tre_cascate && impronta < 0.9 && prof > 7.0) {
 		// profilo leggero: le increspature sono un solo fotogramma che scorre col vento (una lettura); sul basso si saltano
 		vec2 uv = (p1 - vv * tempo_mondo * 0.9) / onde_lato.z;
-		vec4 a = textureGrad(pend2, vec3(uv, 0.0), dpx / onde_lato.z, dpy / onde_lato.z);
+		vec4 a = texture(pend2, vec3(uv, 0.0));
 		vec2 media = (a.xy * 255.0 - 128.0) / 127.0 * mix(smax_calmo.z, smax_agitato.z, tempesta);
 		float quanto = smoothstep(0.35, 0.9, impronta);
 		s2 = vec4(media * (1.0 - quanto), mix(0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), quanto), 0.0);
@@ -278,7 +275,7 @@ void fragment() {
 	if (presso_q > 0.0) {
 		mat2 giro_m = mat2(vec2(0.78, 0.62), vec2(-0.62, 0.78));
 		vec2 um = giro_m * (p1 - vv * tempo_mondo * 0.55) / LATO_MINUTE;
-		minute = textureGrad(pend2, vec3(um, 0.0), giro_m * dpx / LATO_MINUTE, giro_m * dpy / LATO_MINUTE);
+		minute = texture(pend2, vec3(um, 0.0));
 		vec2 inc = transpose(giro_m) * ((minute.xy * 255.0 - 128.0) / 127.0) * mix(smax_calmo.z, smax_agitato.z, tempesta);
 		g += inc * MINUTE_FORZA * presso_q * vivo * piatto * (1.0 - 0.7 * tempesta);
 	}
@@ -436,6 +433,22 @@ void fragment() {
 		grana = fract(s1.w * 3.7 + s0.w * 2.3 + medio.a);
 		bianca = max(bianca, smoothstep(0.38, 0.85, quanta) * (0.60 + 0.40 * grana));
 	}
+	// a pelo d'acqua il bianco pieno sembrerebbe carta: una lettura della trama (punti storti: non si ripete a griglia) lo buca
+	if (presso_q > 0.0 && schiuma_accesa) {
+		// i filamenti sono lunghi come la cresta (di traverso al vento). Larghi uguali, da 400 m con l'iPhone in piedi ogni ciuffo era un
+		// puntino bianco duro
+		mat2 cresta = mat2(vec2(vv.x, vt.x * 0.4), vec2(vv.y, vt.y * 0.4)) / LATO_SCHIUMETTE;
+		vec4 t = texture(schiuma_trama, cresta * p1);
+		float filo = t.r * 0.6 + t.b * 0.4;
+		bianca *= mix(1.0, 0.25 + 0.75 * smoothstep(0.20, 0.70, filo), presso_q);
+		// col temporale le creste le disegnano già quelle di sopra: qui restano appena
+		float ventoso = smoothstep(4.0, 10.0, length(vento)) * 0.75 * (1.0 - 0.7 * tempesta);
+		float m = schiumette(filo, s1.w) * ventoso * presso_q * riparo;
+		if (m > bianca) {
+			bianca = m;
+			grana = 0.6;
+		}
+	}
 	// strie di schiuma nel vento, col temporale
 	if (tempesta > 0.3) {
 		float stria = texture(dettagli, vec2(nel_vento.x / 620.0 - tempo_mondo * 0.02, nel_vento.y / 88.0)).a;
@@ -477,8 +490,7 @@ void fragment() {
 					* smoothstep(0.56, 0.80, rompe.z * 0.5 + medio.g * 0.5) * 0.62;
 			float q_r = clamp(zona * max(prima_fila * 1.45, seconda), 0.0, 0.96);
 			if (q_r > 0.001) {
-				vec2 ub = (p + fuori * onde.x * 6.0) / 29.0;
-				bianca = max(bianca, velo_schiuma(ub, dpx / 29.0, dpy / 29.0, q_r, lontano));
+				bianca = max(bianca, velo_schiuma(p + fuori * onde.x * 6.0, dpx, dpy, 29.0, q_r, impronta, lontano));
 			}
 		}
 	}
@@ -496,22 +508,12 @@ void fragment() {
 		pezzi *= aperta * mix(0.30, 1.0, tratti_riva);
 		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
-			vec2 uc = p / 21.0 + vec2(0.0, fase * 0.12);
-			bianca = max(bianca, velo_schiuma(uc, dpx / 21.0, dpy / 21.0, q_c, lontano));
+			bianca = max(bianca, velo_schiuma(p + vec2(0.0, fase * 2.5), dpx, dpy, 21.0, q_c, impronta, lontano));
 		}
 		// l'orlo dell'acqua resta una riga continua, sfrangiata
 		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));
 		// l'ultimo palmo d'acqua lascia vedere la sabbia bagnata
 		col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
-	}
-	if (presso_q > 0.0 && schiuma_accesa && tempesta < 0.999) {
-		// col temporale le strie le disegnano già quelle di sopra: qui restano appena
-		float ventoso = smoothstep(4.0, 10.0, length(vento)) * 0.75 * (1.0 - 0.7 * tempesta);
-		float m = schiumette(nel_vento - vec2(tempo_mondo * 0.55, 0.0), minute.z, ventoso) * presso_q * riparo;
-		if (m > bianca) {
-			bianca = m;
-			grana = 0.6;
-		}
 	}
 	// scie delle navi
 	if (scia.schiuma > bianca) {
@@ -526,7 +528,7 @@ void fragment() {
 	vec3 luce_schiuma = sole_bianco * (0.34 + 0.45 * max(dot(n, sole_dir), 0.0)) * (0.35 + 0.65 * giorno) + luce_diffusa * 0.95;
 	col = mix(col, BIANCO_SCHIUMA * luce_schiuma * (0.80 + 0.36 * grana) * (1.0 + 0.45 * tempesta), bianca);
 
-	ALBEDO = col;
+	ALBEDO = al_motore(col);
 	// in fondo il mare sfuma del tutto nel colore del cielo: l'orizzonte non ha righe
 	FOG = leggero ? v_aria : aria_coperta(punto, camera, mare_coperto(dist));
 }

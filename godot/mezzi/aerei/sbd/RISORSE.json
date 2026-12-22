@@ -2,16 +2,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "SBD Dauntless («Dauntless Scout») generato con Meshy sull'account di Davide; copia ridotta «giocatore-sbd.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
-   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta sbd.json: ali e piani di coda portati nella pianta vera, cappottatura riaperta, insegne in rilievo spianate, elica e superfici mobili sui perni, alleggerito, versione da lontano."
+   "origine": "https://sketchfab.com/3d-models/85bce7afc5f04c049f5eed527ca54401 «Douglas SBD Dauntless — 2106»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta sbd.json: messo in linea di volo, flap e tettuccio chiusi, freni in picchiata e carrello separati, via bombe, stelle e cannocchiale, cabina verde, livrea nuova, modello lontano"
   },
   {
    "file": "*.webp",
-   "origine": "Dettaglio della fusoliera dall'originale di Meshy; pannelli, chiodi e fori dei freni delle ali, tinte e stelle della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "origine": "Colori degli interni e dei vetri dall'originale; vernici, giunti, coccarde e codici disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ]
 }

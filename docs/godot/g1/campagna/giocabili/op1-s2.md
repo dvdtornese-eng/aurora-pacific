@@ -35,7 +35,7 @@
 | periscopio | sommergibile | 3400, -1900 | 100 | 5 |
 | ritorno | sommergibile | 6700, 1150 | 80 | 4 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `enterprise` usa `yorktown`, `northampton` usa `fletcher`, `saltlake` usa `fletcher`, `mccall` usa `fletcher`, `blue` usa `fletcher`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `g3m` usa `g4m`, `enterprise` usa `yorktown`, `northampton` usa `minneapolis`, `saltlake` usa `minneapolis`, `mccall` usa `fletcher`, `blue` usa `fletcher`.
 
 ## Come va, secondo per secondo
 
@@ -72,57 +72,57 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:35 | comincia la fase attesa |  |
 | 2:35 | punto di ripresa |  |
 | 2:41 |  | capo: «Due, sali a mille metri, a dritta della nave. Noi li aspettiamo qui.» |
-| 2:54 |  | alto: «Armi inceppate! Tutte! Sono rientrati nelle nubi!» |
-| 3:06 |  | capo: «Per colpirci devono uscire. Tieni d'occhio il bordo delle nubi.» |
-| 3:20 |  | enterprise: «Fuori dalle nubi, a dritta di prua! Cinque, e vengono forte!» |
-| 3:20 | comincia la fase bombardieri |  |
-| 3:20 | entra nell |  |
-| 3:20 | entra capofila |  |
-| 3:32 |  | capo: «Le nostre granate scoppiano dietro di loro. Non stargli in coda!» |
-| 3:44 |  | capo: «Uno in mare! Gli altri non si spostano!» |
-| 3:44 | cade nell (giocatore) |  |
-| 3:56 | cade nell (capo) |  |
-| 3:56 |  | capo: «Non rompono la formazione. Dobbiamo rompergliela noi.» |
-| 4:08 |  | capo: «Tre! Adesso sono sveglio!» |
-| 4:08 | cade nell (giocatore) |  |
-| 4:20 |  | enterprise: «Bombe in aria! Barra tutta a sinistra!» |
-| 4:37 |  | enterprise: «Trenta metri a sinistra. Fuoco a una mitragliera, lo spengono.» |
-| 4:43 |  | enterprise: «Uno torna indietro! Punta il ponte, da poppa!» |
-| 4:43 | comincia la fase tutto_insieme |  |
-| 4:43 | punto di ripresa |  |
-| 4:48 |  | blue: «Blue a tutti! Periscopio davanti a noi! Guardavamo tutti in aria!» |
-| 4:48 | nuovo obiettivo: seconda |  |
-| 4:53 |  | capo: «Il bombardiere è mio. Tu vai sulla scia. Subito!» |
-| 5:12 |  | blue: «Giù! Rasente all'acqua, o non capiamo dov'è!» |
-| 5:13 | cade capofila (copione) |  |
-| 5:18 |  | enterprise: «Ha tagliato la coda a un aereo parcheggiato! È finito in mare!» |
-| 5:23 |  | enterprise: «In quell'aereo c'era un mitragliere. Non ha mai smesso di sparare. È vivo!» |
-| 5:31 | obiettivo riuscito: seconda |  |
-| 5:31 |  | blue: «Segnata! Togliti di lì!» |
-| 5:36 | nave colpita ritorno (copione) |  |
-| 5:36 | bersaglio perso: ritorno |  |
-| 5:38 | obiettivo riuscito: nave |  |
-| 5:38 | esito: vittoria |  |
-| 5:38 | comincia la fase cessato_allarme |  |
-| 5:42 |  | blue: «Sparito. Né nafta né rottami.» |
-| 5:45 |  | capo: «Ma qualcuno l'ha visto, questo sommergibile?» |
-| 5:49 |  | mccall: «Nessuno. Solo la scia.» |
-| 5:52 |  | capo: «Allora chiedete scusa alla vedetta, da parte mia.» |
-| 5:56 |  | enterprise: «Riferito. Dice che ormai vede solo onde.» |
+| 2:48 |  | alto: «Armi inceppate! Tutte! Sono rientrati nelle nubi!» |
+| 2:55 |  | capo: «Per colpirci devono uscire. Tieni d'occhio il bordo delle nubi.» |
+| 3:03 |  | enterprise: «Fuori dalle nubi, a dritta di prua! Cinque, e vengono forte!» |
+| 3:03 | comincia la fase bombardieri |  |
+| 3:03 | entra nell |  |
+| 3:03 | entra capofila |  |
+| 3:15 |  | capo: «Le nostre granate scoppiano dietro di loro. Non stargli in coda!» |
+| 3:30 |  | capo: «Uno in mare! Gli altri non si spostano!» |
+| 3:30 | cade nell (giocatore) |  |
+| 3:39 | cade nell (capo) |  |
+| 3:39 |  | capo: «Non rompono la formazione. Dobbiamo rompergliela noi.» |
+| 3:54 |  | capo: «Tre! Adesso sono sveglio!» |
+| 3:54 | cade nell (giocatore) |  |
+| 4:04 |  | enterprise: «Bombe in aria! Barra tutta a sinistra!» |
+| 4:21 |  | enterprise: «Trenta metri a sinistra. Fuoco a una mitragliera, lo spengono.» |
+| 4:25 | comincia la fase tutto_insieme |  |
+| 4:25 | punto di ripresa |  |
+| 4:26 |  | enterprise: «Uno torna indietro! Punta il ponte, da poppa!» |
+| 4:30 | nuovo obiettivo: seconda |  |
+| 4:31 |  | blue: «Blue a tutti! Periscopio davanti a noi! Guardavamo tutti in aria!» |
+| 4:36 |  | capo: «Il bombardiere è mio. Tu vai sulla scia. Subito!» |
+| 4:53 |  | enterprise: «Ha tagliato la coda a un aereo parcheggiato! È finito in mare!» |
+| 4:53 | cade capofila (copione) |  |
+| 4:59 |  | blue: «Giù! Rasente all'acqua, o non capiamo dov'è!» |
+| 5:04 |  | enterprise: «In quell'aereo c'era un mitragliere. Non ha mai smesso di sparare. È vivo!» |
+| 5:16 | obiettivo riuscito: seconda |  |
+| 5:16 |  | blue: «Segnata! Togliti di lì!» |
+| 5:21 | nave colpita ritorno (copione) |  |
+| 5:21 | bersaglio perso: ritorno |  |
+| 5:23 | obiettivo riuscito: nave |  |
+| 5:23 | esito: vittoria |  |
+| 5:23 | comincia la fase cessato_allarme |  |
+| 5:27 |  | blue: «Sparito. Né nafta né rottami.» |
+| 5:30 |  | capo: «Ma qualcuno l'ha visto, questo sommergibile?» |
+| 5:34 |  | mccall: «Nessuno. Solo la scia.» |
+| 5:37 |  | capo: «Allora chiedete scusa alla vedetta, da parte mia.» |
+| 5:41 |  | enterprise: «Riferito. Dice che ormai vede solo onde.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 7:00 | 0 | 100% | 0 |
-| scarso | vittoria | 6:51 | 1 | 5% | 1 |
-| medio | vittoria | 6:00 | 2 | 85% | 2 |
-| bravo | vittoria | 5:30 | 3 | 91% | 3 |
-| asso | vittoria | 5:26 | 3 | 97% | 3 |
-| distratto | vittoria | 6:47 | 2 | 85% | 2 |
-| cacciatore | vittoria | 6:01 | 4 | 85% | 3 |
-| ostinato | sconfitta | 6:11 | 3 | 85% | 0 |
-| abbattuto | sconfitta | 3:42 | 1 | 0% | 0 |
+| fermo | sconfitta | 6:42 | 0 | 100% | 0 |
+| scarso | vittoria | 6:35 | 1 | 5% | 1 |
+| medio | vittoria | 5:45 | 2 | 85% | 2 |
+| bravo | vittoria | 5:15 | 3 | 91% | 3 |
+| asso | vittoria | 5:11 | 3 | 97% | 3 |
+| distratto | vittoria | 6:30 | 2 | 85% | 2 |
+| cacciatore | vittoria | 5:46 | 4 | 86% | 3 |
+| ostinato | sconfitta | 5:54 | 3 | 86% | 0 |
+| abbattuto | sconfitta | 3:25 | 1 | 0% | 0 |
 
 ## Che cosa è storico
 

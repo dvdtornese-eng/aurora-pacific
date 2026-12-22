@@ -44,6 +44,9 @@ func _ready() -> void:
 	tasto_chiudi.text = "×"
 	tasto_chiudi.pressed.connect(chiudi)
 	get_viewport().size_changed.connect(impagina)
+	Input.joy_connection_changed.connect(func(_quale: int, _si: bool) -> void:   # i tasti hanno i nomi del controller in mano
+		if scheda == &"comandi":
+			impagina())
 	impagina()
 	_primo_fuoco.call_deferred()
 
@@ -257,11 +260,17 @@ func _comandi(c: VBoxContainer, p: float) -> void:
 	c.add_child(_cursore(Traduzioni.t("Sensitivity"), "comandi/sensibilita", 0.5, 1.5, p))
 	c.add_child(_si_no(Traduzioni.t("Invert up/down"), "comandi/inverti_beccheggio", p))
 	c.add_child(_scelte(Traduzioni.t("Touch controls"), "comandi/disposizione_tocco", [[Traduzioni.t("Right-handed"), "destra"], [Traduzioni.t("Left-handed"), "sinistra"]], p))
-	c.add_child(_si_no(Traduzioni.t("Tilt steering"), "comandi/inclinazione", p))
+	c.add_child(_si_no(Traduzioni.t("Automatic fire (touch)"), "comandi/fuoco_automatico", p))
+	if ComandiGiocatore.inclinazione_possibile():
+		c.add_child(_si_no(Traduzioni.t("Tilt steering"), "comandi/inclinazione", p))
 	c.add_child(_si_no(Traduzioni.t("Vibration"), "comandi/vibrazione", p))
+	GuidaPad.aggiungi(c, p)
 
 
 func _grafica(c: VBoxContainer, p: float) -> void:
+	if PaginaWeb.schermo_intero_possibile():
+		c.add_child(RigheMenu.gruppo(Traduzioni.t("Full screen"), [[Traduzioni.t("No"), false], [Traduzioni.t("Yes"), true]],
+			PaginaWeb.a_schermo_intero(), PaginaWeb.schermo_intero, p))
 	c.add_child(_scelte(Traduzioni.t("Graphics quality"), "grafica/profilo", [[Traduzioni.t("Auto"), "auto"], [Traduzioni.t("Ultra"), "ultra"],
 		[Traduzioni.t("High"), "high"], [Traduzioni.t("Medium"), "medium"], [Traduzioni.t("Low"), "low"], [Traduzioni.t("Mobile"), "mobile"]], p))
 	c.add_child(RigheMenu.testo(Traduzioni.t("Some graphics changes apply after you restart the game."), p))

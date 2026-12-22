@@ -159,7 +159,9 @@ def raddrizza(m, r):
         for t in s.get('salvo', []):                             # quello che dentro la scatola resta (i pali di una tettoia)
             tenuto, via = spacca(via, t)
             m = R.unisci([m, tenuto])
-    if o.get('tappa'):                                           # i buchi lasciati da «togli» si chiudono: l'originale era chiuso
+        if o.get('tappa') == 'ogni':                             # un taglio per volta: ogni orlo è piano e si chiude dritto
+            m = tappa(m, True)
+    if o.get('tappa') is True or o.get('tappa') == 1:            # i buchi lasciati da «togli» si chiudono: l'originale era chiuso
         m = tappa(m)
     for s in o.get('copia', []):                                 # nell'ordine: ognuna vede le precedenti
         m = copia(m, s)
@@ -171,6 +173,8 @@ def raddrizza(m, r):
         pezzo, m = spacca(m, s['scatola'])
         pezzo.v = (pezzo.v - s['attorno']) * s['scala'] + s['attorno']
         m = R.unisci([m, pezzo])
+    if o.get('tappa') == 'dopo':                                 # anche i tagli delle copie: per fondere tutto in una pelle serve chiuso
+        m = tappa(m)
     a, b = m.v.min(0), m.v.max(0)
     # «misure» porta l'originale a quelle vere asse per asse; «scala» (metri per unità) lo ingrandisce senza deformarlo
     k = np.full(3, r['scala']) if 'scala' in r else [r['misure'][q] for q in ('larghezza', 'lunghezza', 'altezza')] / (b - a)
@@ -184,7 +188,8 @@ def raddrizza(m, r):
     return m if 'voxel' in r else senza_fondo(m, r)
 
 
-def tappa(m):
+def tappa(m, unita=False):
+    """chiude i buchi con la tinta dell'orlo; «unita»: una tinta sola per tutto il tappo (un tetto piano)"""
     o = m.crea('tappa')
     B.applica(o, 'WELD', merge_threshold=1e-6)
     bm = bmesh.new()
@@ -196,6 +201,10 @@ def tappa(m):
         for q in x.loops:
             vicini = [k for k in q.vert.link_loops if k.face not in f]
             q[uv].uv = vicini[0][uv].uv if vicini else (0, 0)
+        if unita:
+            tinta = x.loops[0][uv].uv.copy()
+            for q in x.loops:
+                q[uv].uv = tinta
     bmesh.ops.triangulate(bm, faces=f)
     bm.to_mesh(o.data)
     bm.free()
@@ -299,7 +308,7 @@ def lontana(m, q):
 
 def composto(r, a, m, em):
     """più originali in un modello solo («unisci»): sacchi di sabbia e casse, una casa e il suo traliccio. Ogni pezzo ha la sua
-    riduzione e i suoi posti, e resta un oggetto a parte finché serve. Torna Vicino, Lontano e la base della rovina, da srotolare"""
+    riduzione e i suoi posti, e resta un oggetto a parte finché serve («gruppi»: da lontano, un guscio solo ogni tanti posti). Torna Vicino, Lontano e la base della rovina, da srotolare"""
     file = dict(x.split('=', 1) for x in a.altri)
     T = r['triangoli']
     lm = posa(lontana(m, {'lontano': T['lontano'], **r}), r.get('posto', []))
@@ -318,9 +327,14 @@ def composto(r, a, m, em):
         v, l = leggera(base, q['vicino']), lontana(h, q)
         for k, posto in enumerate(q['posti']):
             vicino.append(posa(v, posto))
-            lontano.append(posa(l, posto))
+            if 'gruppi' not in q:
+                lontano.append(posa(l, posto))
             alti.append((posa(h, posto), e))
             cadono.append((posto, q['posti_rovina'][k]) if 'posti_rovina' in q else None)
+        da = 0
+        for quanti in q.get('gruppi', []):                       # duecento fusti da lontano sono pochi blocchi: un guscio ogni «quanti» posti
+            lontano.append(leggera(involucro(R.unisci(vicino[len(vicino) - len(q['posti']) + da:][:quanti])), q['lontano']))
+            da += quanti
         B.di(q['nome'], len(q['posti']), 'x', len(v.t), 'triangoli,', np.ptp(p.v, axis=0).round(2))
     tutto = np.concatenate([x.v for x in vicino])
     via = np.array([*(-(tutto.min(0) + tutto.max(0))[:2] / 2), 0])  # il centro della pianta è quello di tutto l'insieme
@@ -340,7 +354,7 @@ def rovina_composta(r, o, di_chi, cadono, via):
     """i pezzi che cadono interi (un traliccio) si stendono dove dice la ricetta; tutto il resto brucia insieme"""
     m = B.leggi(o)
     interi = [k for k, c in enumerate(cadono) if c]
-    q = [R.fai(leggera(m.prendi(~np.isin(di_chi, interi)), r['triangoli']['rovina_base']), r['rovina'])]
+    q = [R.fai(leggera(m.prendi(~np.isin(di_chi, interi)), r['triangoli']['rovina_base']), r['rovina'], spacca)]
     for k in interi:
         x = m.prendi(di_chi == k)
         (px, py, pz, giro, piega, s), fine = [*cadono[k][0], *[0, 0, 0, 0, 0, 1][len(cadono[k][0]):]], cadono[k][1]
@@ -390,8 +404,9 @@ def forma(r, a, lav):
         o, *chi = composto(r, a, m, em)
     elif 'voxel' in r:
         g = r['voxel'].get('gonfia', [0, 0])
-        o = pelle(m, r, r['voxel']['vicino'], T['vicino'], 'Vicino', gonfia=g[0])
-        pelle(m, r, r['voxel']['lontano'], T['lontano'], 'Lontano', gonfia=g[1])
+        br = r['voxel'].get('briciole', [0, 0])
+        o = pelle(m, r, r['voxel']['vicino'], T['vicino'], 'Vicino', br[0], g[0])
+        pelle(m, r, r['voxel']['lontano'], T['lontano'], 'Lontano', br[1], g[1])
     else:
         o = m.crea('Vicino', B.materiale('Vicino'))
         if 'leviga' in r:                                        # un originale troppo squadrato: spigoli arrotondati per suddivisione
@@ -415,7 +430,7 @@ def forma(r, a, lav):
             c.data = o.data.copy()
             bpy.context.scene.collection.objects.link(c)
             B.riduci(c, T.get('rovina_base', T['vicino'] // 2))
-            q = R.fai(B.leggi(c), r['rovina']).crea('Rovina', B.materiale('Rovina'), liscia=False)
+            q = R.fai(B.leggi(c), r['rovina'], spacca).crea('Rovina', B.materiale('Rovina'), liscia=False)
             bpy.data.objects.remove(c)
         B.di('rovina', B.riduci(q, T['rovina'], .004), 'triangoli')
     bpy.ops.file.pack_all()
@@ -442,7 +457,7 @@ def cuoci(r, a, lav):
     q = B.cuoci(o, 'AO', a.lato // 2, campioni=8 if a.prova else 32)[..., 0]
     np.save(f'{lav}/ombra.npy', ndimage.zoom(ndimage.gaussian_filter(q, .8), 2, order=1).astype(np.float16))
     # la normale vera di ogni punto, per sapere che cosa è tetto e che cosa è muro
-    g = bpy.data.materials['Vicino']
+    g = o.data.materials[0]
     nt = g.node_tree
     geo, em, u = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeEmission'), nt.nodes['Material Output']
     m = nt.nodes.new('ShaderNodeVectorMath')
@@ -560,7 +575,7 @@ def brucia(r, col, ruv, p, n, z):
     q = p.reshape(-1, 3)
     f = R.forza(q, d).reshape(z.shape).astype(np.float32)
     alto = np.clip(z / d['tetto_da'], 0, 1.2)
-    nero = np.clip(.30 + f * .75 + alto * .18 + (B.rumore(p, [2.4, 2.4, 3.5], 41) - .5) * .7, 0, 1) * d.get('nero', .93)
+    nero = np.clip(d.get('fuliggine', .30) + f * .75 + alto * .18 + (B.rumore(p, [2.4, 2.4, 3.5], 41) - .5) * .7, 0, 1) * d.get('nero', .93)
     col = col + (B.srgb('#14110E') - col) * nero[..., None]
     # il ferro scoperto arrugginisce, il legno diventa carbone grigio
     rug = np.clip((B.rumore(p, [1.1, 1.1, 1.6], 42) - .5) * 3, 0, 1) * np.clip(f, 0, 1)
@@ -650,7 +665,8 @@ def esporta(r, a, lav):
     vicino = ob['Vicino']
     # la copia lontana prima di spogliare gli altri: i colori li prende dall'edificio appena dipinto
     fatto = 'Lontano' in ob
-    lm = visibili(ob['Lontano'] if fatto else vicino)
+    # «lontano_intero»: gusci con facce grandi, coperte solo a metà: si tengono tutte
+    lm = B.leggi(ob['Lontano']) if r.get('lontano_intero') else visibili(ob['Lontano'] if fatto else vicino)
     if fatto:
         ob.remove(ob['Lontano'])
     for q in r.get('lontano_togli', []):                         # ringhiere e fili: in lontananza diventano solo schegge

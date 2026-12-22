@@ -2,1284 +2,215 @@
  "id": "a6m",
  "nome": "Mitsubishi A6M2 modello 21 «Zero»",
  "origine": {
-  "file": "zero-top-down.glb",
-  "ramo": "claude/meshy-caccia-1812, app-sorgenti/aurora-squadron/pacifico/materiali-meshy-1812/",
-  "muso": "-x",
-  "apertura": 9.8,
-  "beccheggio": 0,
-  "centro": [
-   0,
-   0.2,
-   -1.93
-  ]
+  "file": "mitsubishi-zero-and-nakajima-kate_aperto.glb",
+  "pagina": "https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a",
+  "muso": "-y",
+  "apertura": 10.99,
+  "beccheggio": 11.22,
+  "centro": [0, 1.065, -2.2],
+  "stazioni": [{"asse": "x", "specchio": true, "punti": [[0, 0], [2.4, 2.4], [3.2, 3.25], [4.7, 4.95], [5.2, 5.55], [5.46, 5.975], [5.49, 6.0]], "dove": {"z": [-1.6, 2.4], "sfuma": 0.3}}],
+  "nota": "L'originale è un A6M5 (ala da 11 m): le ali si allungano oltre l'alettone fino ai 12 m dell'A6M2, via gli scarichi separati e la presa d'aria sul cofano"
  },
- "colori": {
-  "taglio": {
-   "colore": [
-    0.36,
-    0.35,
-    0.25
-   ],
-   "ruvido": 0.6
-  },
-  "vano": {
-   "colore": [
-    0.1,
-    0.17,
-    0.16
-   ],
-   "ruvido": 0.6
-  },
-  "sotto": {
-   "colore": [
-    0.36,
-    0.35,
-    0.25
-   ],
-   "ruvido": 0.5
-  }
- },
- "stazioni": [
-  {
-   "asse": "x",
-   "specchio": true,
-   "punti": [
-    [
-     0,
-     0
-    ],
-    [
-     0.6,
-     0.6
-    ],
-    [
-     4.9,
-     6.0
-    ]
-   ],
-   "dove": {
-    "z": [
-     -1.7,
-     9
-    ],
-    "sfuma": 0.2
-   }
-  },
-  {
-   "asse": "z",
-   "punti": [
-    [
-     -2.6,
-     -2.6
-    ],
-    [
-     -2.04,
-     -2.0
-    ],
-    [
-     -0.92,
-     -0.75
-    ],
-    [
-     1.85,
-     2.1
-    ],
-    [
-     4.08,
-     4.35
-    ],
-    [
-     5.47,
-     5.7
-    ],
-    [
-     6.46,
-     6.46
-    ]
-   ]
-  },
-  {
-   "asse": "z",
-   "punti": [
-    [
-     -2,
-     -2
-    ],
-    [
-     -0.8,
-     -0.8
-    ],
-    [
-     2.0,
-     1.72
-    ]
-   ],
-   "dove": {
-    "x": [
-     0.75,
-     9
-    ],
-    "z": [
-     -2.2,
-     2.4
-    ],
-    "sfuma": 0.5
-   }
-  }
+ "misure_vere": {"apertura": 12.0, "lunghezza": 9.06},
+ "vernici": ["paint"],
+ "tinte": {"PaletteMaterial003": {"colore": "#2F3236", "ruvido": 0.45, "metallo": 0.4}},
+ "colori": {"taglio": {"colore": [0.36, 0.35, 0.25], "ruvido": 0.6}, "vano": {"colore": [0.1, 0.17, 0.16], "ruvido": 0.6}, "sotto": {"colore": [0.36, 0.35, 0.25], "ruvido": 0.5}},
+ "pezzi": [
+  {"nodo": "via", "nota": "coccarde appoggiate", "materiale": "Palette.*001", "facce": [1824, 1824], "scatola": [[2.8, 4.9], [-0.2, 0.4], [-0.6, 0.95]], "lati": "dx"},
+  {"nodo": "via", "materiale": "Palette.*001", "facce": [2208, 2208], "scatola": [[0.1, 0.6], [-0.4, 0.8], [2.3, 3.5]], "lati": "dx"},
+  {"nodo": "via", "nota": "numeri sulla deriva", "materiale": "Palette.*001", "facce": [5, 400], "scatola": [[-0.06, 0.06], [0.9, 1.22], [5.0, 5.95]]},
+  {"nodo": "via", "nota": "filo dell'antenna", "materiale": "Palette.*001", "facce": [24, 24], "scatola": [[-0.05, 0.05], [1.5, 1.9], [1.4, 5.6]]},
+  {"nodo": "via", "nota": "presa d'aria e scarichi dell'A6M5", "materiale": "Palette.*001", "facce": [528, 528], "scatola": [[-0.12, 0.12], [0.6, 0.85], [-2.1, -1.5]]},
+  {"nodo": "via", "materiale": "Palette.*001", "facce": [84, 84], "scatola": [[-0.1, 0.1], [0.65, 0.8], [-2.1, -1.95]]},
+  {"nodo": "via", "materiale": "Palette.*001", "facce": [48, 96], "scatola": [[0.45, 0.75], [-0.2, 0.55], [-1.25, -0.9]], "lati": "dx"},
+  {"gruppo": "vetro", "nodo": "Vetro", "materiale": "Palette.*002", "scatola": [[-0.5, 0.5], [0.6, 1.3], [-0.5, 2.2]]},
+  {"gruppo": "elica", "nodo": "Elica", "facce": [3100, 3200], "scatola": [[-1.5, 1.5], [-1.5, 1.8], [-2.3, -2.0]], "colore": "#6B6E70", "ruvido": 0.4, "vernice": true},
+  {"gruppo": "elica", "nodo": "Elica", "facce": [864, 864], "scatola": [[-0.26, 0.26], [-0.1, 0.43], [-2.62, -1.98]]},
+  {"gruppo": "equilibratore", "nodo": "Equilibratore", "materiale": "paint", "facce": [7800, 8000], "scatola": [[-2.4, 2.4], [0.1, 0.5], [4.8, 5.7]]},
+  {"gruppo": "timone", "nodo": "Timone", "materiale": "paint_side", "facce": [6100, 6300], "scatola": [[-0.1, 0.1], [0.2, 1.9], [5.3, 6.4]]},
+  {"gruppo": "alettoni", "nodo": "Alettone", "lati": "dx", "materiale": "paint", "facce": [8000, 9000], "scatola": [[2.2, 5.6], [-0.2, 0.5], [0.3, 1.5]]},
+  {"gruppo": "carrello", "nodo": "Carrello", "lati": "dx", "scatola": [[1.6, 2.0], [-1.7, -0.05], [-1.0, -0.15]]},
+  {"gruppo": "ruotino", "nodo": "Carrello_coda", "scatola": [[-0.07, 0.07], [-0.35, 0.09], [5.75, 6.15]]},
+  {"gruppo": "fusoliera", "materiale": "paint", "facce": [45000, 46500], "scatola": [[-0.7, 0.7], [-0.6, 1.0], [-2.1, 6.6]]},
+  {"gruppo": "ali", "materiale": "paint", "facce": [40000, 42000], "scatola": [[-6.1, 6.1], [-0.6, 0.5], [-1, 1.9]]},
+  {"gruppo": "coda", "materiale": "paint", "facce": [19000, 19500], "scatola": [[-2.5, 2.5], [0.1, 0.5], [3.9, 5.7]]},
+  {"gruppo": "derive", "materiale": "paint_side", "facce": [5600, 5800], "scatola": [[-0.1, 0.1], [0.4, 1.9], [4.2, 5.6]]},
+  {"gruppo": "carenature", "materiale": "paint", "facce": [2000, 2050], "scatola": [[-0.8, 0.8], [-0.5, 0.2], [-1.1, 2.1]]},
+  {"gruppo": "cofano", "materiale": "paint", "facce": [864, 864], "scatola": [[-0.6, 0.6], [-0.5, 0.8], [-2.1, -1.9]]},
+  {"gruppo": "flabelli", "facce": [1344, 1344], "colore": "#1B1E24", "ruvido": 0.55, "scatola": [[-0.7, 0.7], [-0.6, 1.0], [-1.45, -1.0]]},
+  {"gruppo": "presa", "facce": [720, 720], "scatola": [[-0.25, 0.25], [-0.7, -0.3], [-1.4, -0.5]], "colore": "#8F8F76", "ruvido": 0.6, "vernice": true},
+  {"gruppo": "scarichi", "colore": "#4B3A30", "ruvido": 0.65, "facce": [40, 96], "scatola": [[0.3, 0.65], [-0.4, 0.1], [-1.25, -0.5]], "lati": ""},
+  {"gruppo": "motore", "scatola": [[-0.45, 0.45], [-0.5, 0.7], [-2.1, -1.6]]},
+  {"gruppo": "telai", "nota": "montanti del tettuccio", "materiale": "Palette.*001", "colore": "#8B8A74", "ruvido": 0.6, "facce": [40, 328], "scatola": [[-0.4, 0.4], [0.7, 1.25], [-0.4, 2.0]]},
+  {"gruppo": "vasca", "facce": [1088, 1088], "scatola": [[-0.56, 0.56], [-0.5, 1.3], [-0.45, 2.0]], "colore": "#7C8B60", "ruvido": 0.75, "rovescia": true},
+  {"gruppo": "cabina", "scatola": [[-0.56, 0.56], [-0.5, 1.3], [-0.45, 2.0]]},
+  {"gruppo": "particolari", "scatola": [[-6.1, 6.1], [-1.2, 1.9], [-2.3, 6.6]]}
  ],
- "_misure": "Lette sulle viste ortogonali dell'originale raddrizzato e portato alle proporzioni vere (5 mm per punto).",
- "togli": [
-  {
-   "nome": "filo d'antenna (sfarfalla da lontano)",
-   "isole": [
-    [
-     [
-      -0.4,
-      0.4
-     ],
-     [
-      1.0,
-      1.4
-     ],
-     [
-      1.7,
-      3.8
-     ]
-    ],
-    [
-     [
-      -0.4,
-      0.4
-     ],
-     [
-      1.0,
-      1.4
-     ],
-     [
-      4.8,
-      5.9
-     ]
-    ]
-   ]
-  },
-  {
-   "nome": "tubo di Pitot di destra (vero solo a sinistra)",
-   "gruppi": [
-    [
-     [
-      4.82,
-      -0.2,
-      -1.3
-     ],
-     [
-      4.82,
-      0.1,
-      -1.3
-     ],
-     [
-      5.02,
-      -0.2,
-      -1.3
-     ],
-     [
-      5.02,
-      0.1,
-      -1.3
-     ],
-     [
-      4.82,
-      -0.2,
-      -0.665
-     ],
-     [
-      4.82,
-      0.1,
-      -0.665
-     ],
-     [
-      5.02,
-      -0.2,
-      -0.665
-     ],
-     [
-      5.02,
-      0.1,
-      -0.665
-     ]
-    ]
-   ]
-  },
-  {
-   "nome": "serbatoio sotto la pancia",
-   "sotto_la_pelle": {
-    "x": [
-     -0.27,
-     0.27
-    ],
-    "z": [
-     -0.88,
-     1.3
-    ]
-   },
-   "pancia": [
-    0.012,
-    0.042
-   ]
-  }
- ],
- "elica": {
-  "centro": [
-   0,
-   0.17,
-   -2.12
-  ],
-  "raggio": 1.45,
-  "z": -2.012,
-  "mozzo": 0.26,
-  "raggio_vero": 1.45,
-  "pale": 3,
-  "verso": 1
- },
+ "elica": {"centro": [0, 0.17, -2.15], "raggio": 1.53, "pale": 3, "verso": 1},
+ "superfici": {"Flap_dx": {"da": "ali", "tratti": [{"a": [0.72, 0, 1.2], "b": [2.5, 0, 0.95], "a_dietro": [0.72, 0, 1.8], "b_dietro": [2.5, 0, 1.5], "mezza_altezza": 0.2}]}},
  "carrello": {
-  "Carrello_dx": {
-   "x": [
-    1.28,
-    1.8
-   ],
-   "z": [
-    -1.45,
-    -0.28
-   ],
-   "perno": [
-    1.6,
-    -0.34,
-    -0.5
-   ],
-   "chiuso": {
-    "lato": 88
-   },
-   "sparisce": true,
-   "liscia": {
-    "x": [
-     1.0,
-     2.17
-    ],
-    "z": [
-     -0.67,
-     0.72
-    ],
-    "riempi": 0.05
-   },
-   "vano": {
-    "x": [
-     0.62,
-     1.74
-    ],
-    "z": [
-     -0.52,
-     -0.06
-    ],
-    "tetto": -0.23,
-    "cerniera": "fuori",
-    "apre": -92
-   }
-  },
-  "Carrello_coda": {
-   "x": [
-    -0.13,
-    0.13
-   ],
-   "z": [
-    5.55,
-    6.2
-   ],
-   "sopra_max": -0.6,
-   "perno": [
-    0,
-    -0.6,
-    5.72
-   ],
-   "chiuso": {
-    "piega": 75
-   },
-   "sparisce": true
-  }
+  "Carrello_dx": {"perno": [1.88, -0.13, -0.44], "gamba": [-0.11, -1.18, -0.16], "chiuso": {"lato": 83.6, "piega": -19.2, "torsione": -0.9}},
+  "Carrello_coda": {"perno": [0, 0.05, 5.5], "gamba": [0, -0.26, 0.5], "chiuso": {"piega": 70}, "sparisce": true}
  },
- "superfici": {
-  "Alettone_dx": {
-   "tratti": [
-    {
-     "a": [
-      2.3,
-      0,
-      1.1
-     ],
-     "b": [
-      5.25,
-      0,
-      0.55
-     ],
-     "a_dietro": [
-      2.3,
-      0,
-      1.75
-     ],
-     "b_dietro": [
-      5.25,
-      0,
-      1.05
-     ]
-    }
-   ]
-  },
-  "Flap_dx": {
-   "tratti": [
-    {
-     "a": [
-      0.95,
-      0,
-      0.865
-     ],
-     "b": [
-      2.24,
-      0,
-      0.705
-     ],
-     "a_dietro": [
-      0.95,
-      0,
-      1.95
-     ],
-     "b_dietro": [
-      2.24,
-      0,
-      1.65
-     ]
-    }
-   ]
-  },
-  "Equilibratore": {
-   "specchio": true,
-   "tratti": [
-    {
-     "a": [
-      0.335,
-      0,
-      5.44
-     ],
-     "b": [
-      1.88,
-      0,
-      5.455
-     ],
-     "a_dietro": [
-      0.335,
-      0,
-      5.95
-     ],
-     "b_dietro": [
-      2.15,
-      0,
-      5.95
-     ],
-     "mezza_altezza": 0.3
-    }
-   ]
-  },
-  "Timone": {
-   "asse": "y",
-   "tratti": [
-    {
-     "a": [
-      0,
-      -0.01,
-      5.8
-     ],
-     "b": [
-      0,
-      1.06,
-      5.925
-     ],
-     "a_dietro": [
-      0,
-      -0.19,
-      6.42
-     ],
-     "b_dietro": [
-      0,
-      1.06,
-      6.42
-     ],
-     "mezza_altezza": 0.3
-    }
-   ]
-  }
- },
+ "fodera": [
+  {"gruppo": "fusoliera", "scatola": [[0, 0.7], [-0.6, 0.95], [-1.36, 2.1]], "colore": "#7C8B60", "dentro": 0.012, "triangoli": 1500},
+  {"gruppo": "fusoliera", "scatola": [[0, 0.7], [-0.6, 0.95], [-2.0, -1.36]], "colore": "#262B27", "ruvido": 0.8, "dentro": 0.03, "triangoli": 3000}
+ ],
  "triangoli": {
-  "Corpo": 24500,
-  "Elica": 3000,
-  "Alettone_dx": 900,
-  "Flap_dx": 800,
-  "Equilibratore": 1400,
-  "Timone": 1000,
-  "Carrello_dx": 2500,
-  "Portello_dx": 120,
-  "Carrello_coda": 900,
-  "lontano": 1500
+  "fusoliera": 9500,
+  "ali": 8500,
+  "carenature": 800,
+  "cofano": 864,
+  "flabelli": 1000,
+  "coda": 2600,
+  "derive": 1000,
+  "timone": 1200,
+  "equilibratore": 1800,
+  "alettoni": 1400,
+  "Flap": 1000,
+  "elica": 2600,
+  "scarichi": 300,
+  "presa": 500,
+  "motore": 2200,
+  "telai": 2400,
+  "cabina": 1100,
+  "vasca": 500,
+  "particolari": 1000,
+  "ruotino": 700,
+  "carrello": 1700,
+  "vetro": 1500,
+  "lontano": 2700
  },
+ "lontano": ["fusoliera", "ali", "carenature", "coda", "derive", "timone", "equilibratore", "alettoni", "flap", "cofano", "flabelli"],
  "texture": 4096,
+ "ruvido": 0.6,
+ "normali_esatte": true,
+ "nascoste": [{"gruppo": "ali", "tutte": true, "scatola": [[0, 0.5], [-0.3, 0.35], [-0.29, 0.84]]}, {"gruppo": "carenature", "tutte": true, "scatola": [[0, 0.5], [-0.3, 0.35], [-0.29, 0.84]]}],
+ "luce_cabina": {"raggio": 1.5, "minimo": 0.8},
  "livrea": {
   "nome": "Akagi, 4 giugno 1942",
-  "classi": {
-   "verde": "#3f5e4c",
-   "verde_scuro": "#2b4237",
-   "pancia": "#b5b7a8",
-   "ala_sotto": "#76877f",
-   "giallo": "#e8c41e",
-   "rosso": "#c8242b",
-   "bianco": "#e8ebee",
-   "nero": "#1d2128",
-   "bruno": "#5f3a34",
-   "vetro": "#4c5160",
-   "vetro_chiaro": "#8794a2"
-  },
+  "nota": "Portaerei Akagi, giugno 1942: grigio oliva chiaro dappertutto, cofano nero, fascia rossa e codice AI",
+  "classi": {"verde": "#2f4a35", "grigio": "#a9aca6", "giallo": "#d9a92f"},
+  "forza": 0.0,
+  "macchie": 0.12,
   "zone": [
-   {
-    "colore": "#A3A189"
-   },
-   {
-    "colore": "#1b1e24",
-    "x": [
-     0,
-     0.2
-    ],
-    "y": [
-     0.52,
-     1.0
-    ],
-    "z": [
-     -0.8,
-     0.02
-    ],
-    "sfuma": 0.02
-   }
+   {"colore": "#8F8F76"},
+   {"nota": "cofano nero", "colore": "#1B1E24", "x": [-0.1, 0.75], "y": [-0.6, 1.0], "z": [-2.2, -1.36], "sfuma": 0.004},
+   {"nota": "elica di metallo, retro scuro, due righe rosse", "colore": "#8E9190", "x": [-0.1, 1.6], "y": [-1.6, 1.9], "z": [-2.7, -2.0], "sfuma": 0.004},
+   {"colore": "#A8231F", "raggio": [-0.05, 1.7, 0.17, 1.34], "z": [-2.3, -1.95], "sfuma": 0.004},
+   {"colore": "#8E9190", "raggio": [-0.05, 1.7, 0.17, 1.39], "z": [-2.3, -1.95], "sfuma": 0.004},
+   {"colore": "#A8231F", "raggio": [-0.05, 1.7, 0.17, 1.42], "z": [-2.3, -1.95], "sfuma": 0.004},
+   {"colore": "#8E9190", "raggio": [-0.05, 1.7, 0.17, 1.47], "z": [-2.3, -1.95], "sfuma": 0.004}
+  ],
+  "corda": [{"x": [0, 2.5, 5.6], "davanti": [-0.9, -0.75, -0.35], "dietro": [1.77, 1.4, 0.75]}],
+  "linee": [
+   {"asse": "corda", "linee": [0.12, 0.35, 0.6], "dove": {"x": [0.7, 5.7], "y": [-0.6, 0.5], "z": [-0.95, 1.9]}},
+   {"asse": "x", "linee": [0.72, 1.2, 1.7, 2.1, 2.5, 3.1, 3.7, 4.3, 4.9, 5.5], "dove": {"x": [0.65, 5.9], "y": [-0.6, 0.5], "z": [-0.95, 1.9]}},
+   {"asse": "z", "linee": [-1.0, -0.45, 2.0, 2.55, 3.1, 3.7, 4.3, 4.9], "dove": {"x": [0, 0.65], "z": [-1.3, 5.3]}},
+   {"asse": "y", "linee": [-0.25, 0.1, 0.42], "dove": {"x": [0.1, 0.65], "z": [-1.3, 5.3]}},
+   {"asse": "x", "linee": [0.5, 1.0, 1.5, 2.0], "dove": {"x": [0.2, 2.4], "y": [0.1, 0.5], "z": [4.0, 5.7]}},
+   {"asse": "y", "linee": [0.7, 1.05, 1.4], "dove": {"x": [0, 0.11], "y": [0.45, 1.8], "z": [4.3, 6.3]}}
   ],
   "insegne": [
    {
-    "forma": "hinomaru",
-    "lato": "sopra",
-    "centro": [
-     4.05,
-     0.08
-    ],
-    "misura": 1.22,
-    "specchio": true
-   },
-   {
-    "forma": "hinomaru",
+    "forma": "poligono",
+    "nota": "vano della gamba e della ruota: sta tutto sotto la piastra quando il carrello è chiuso",
     "lato": "sotto",
-    "centro": [
-     4.05,
-     0.08
-    ],
-    "misura": 1.22,
-    "specchio": true
-   },
-   {
-    "forma": "hinomaru",
-    "lato": "fianchi",
-    "centro": [
-     2.66,
-     -0.12
-    ],
-    "misura": 0.74,
-    "bordo": 0.0
-   },
-   {
-    "forma": "fascia",
-    "lato": "giro",
-    "z": [
-     3.62,
-     3.86
-    ],
-    "colore": "#A8231F",
-    "x": [
-     0,
-     0.45
+    "centro": [1.25, -0.3],
+    "misura": 1.4,
+    "colore": "#2B3A36",
+    "specchio": true,
+    "punti": [
+     [0.61, -0.22],
+     [0.61, 0.0],
+     [0.2, 0.08],
+     [-0.2, 0.155],
+     [-0.213, 0.273],
+     [-0.266, 0.307],
+     [-0.327, 0.326],
+     [-0.391, 0.329],
+     [-0.454, 0.315],
+     [-0.511, 0.286],
+     [-0.558, 0.242],
+     [-0.592, 0.189],
+     [-0.611, 0.128],
+     [-0.614, 0.064],
+     [-0.6, 0.001],
+     [-0.571, -0.056],
+     [-0.527, -0.103],
+     [-0.474, -0.137],
+     [-0.413, -0.156],
+     [-0.349, -0.159],
+     [-0.286, -0.145],
+     [-0.229, -0.116],
+     [-0.182, -0.072],
+     [-0.2, -0.085],
+     [0.2, -0.155]
     ]
    },
-   {
-    "forma": "testo",
-    "testo": "AI-155",
-    "colore": "#A8231F",
-    "lato": "fianchi",
-    "centro": [
-     5.62,
-     0.42
-    ],
-    "misura": 0.86,
-    "grassetto": 0.05
-   }
-  ],
-  "tieni": [
-   {
-    "classi": [
-     "nero",
-     "verde_scuro"
-    ],
-    "x": [
-     0,
-     0.7
-    ],
-    "z": [
-     -2.05,
-     -0.62
-    ]
-   },
-   {
-    "classi": [
-     "nero"
-    ],
-    "y": [
-     -2.5,
-     -0.95
-    ]
-   },
-   {
-    "classi": [
-     "nero"
-    ],
-    "x": [
-     0,
-     0.7
-    ],
-    "y": [
-     -0.5,
-     0.5
-    ],
-    "z": [
-     -0.75,
-     -0.2
-    ]
-   }
-  ],
-  "sopra": [
-   {
-    "colore": "#8E9190",
-    "classi": [
-     "bruno",
-     "bianco",
-     "rosso"
-    ],
-    "z": [
-     -3,
-     -1.95
-    ]
-   }
-  ],
-  "forza": 0.8,
-  "tagli": {
-   "taglio": "#A3A189",
-   "sotto": "#A3A189",
-   "vano": "#5E8283"
-  },
-  "cancella": [
-   "rosso",
-   "bianco",
-   "giallo"
-  ],
-  "vetri": {
-   "colore": "#1f262d",
-   "poligoni": [
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       0.182,
-       0.615
-      ],
-      [
-       0.267,
-       0.7
-      ],
-      [
-       0.403,
-       0.788
-      ],
-      [
-       0.515,
-       0.8
-      ],
-      [
-       0.497,
-       0.558
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       0.573,
-       0.788
-      ],
-      [
-       0.797,
-       0.785
-      ],
-      [
-       0.555,
-       0.588
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       0.852,
-       0.758
-      ],
-      [
-       0.852,
-       0.521
-      ],
-      [
-       0.542,
-       0.533
-      ],
-      [
-       0.555,
-       0.545
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       0.918,
-       0.782
-      ],
-      [
-       1.064,
-       0.77
-      ],
-      [
-       1.055,
-       0.503
-      ],
-      [
-       0.909,
-       0.515
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       1.124,
-       0.752
-      ],
-      [
-       1.327,
-       0.73
-      ],
-      [
-       1.258,
-       0.47
-      ],
-      [
-       1.094,
-       0.491
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       1.458,
-       0.688
-      ],
-      [
-       1.691,
-       0.633
-      ],
-      [
-       1.652,
-       0.479
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       1.388,
-       0.664
-      ],
-      [
-       1.609,
-       0.452
-      ],
-      [
-       1.373,
-       0.476
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       1.706,
-       0.627
-      ],
-      [
-       1.903,
-       0.561
-      ],
-      [
-       1.876,
-       0.43
-      ],
-      [
-       1.682,
-       0.445
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       1.927,
-       0.552
-      ],
-      [
-       2.082,
-       0.515
-      ],
-      [
-       1.903,
-       0.424
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       0.482,
-       0.788
-      ],
-      [
-       0.397,
-       0.794
-      ],
-      [
-       0.188,
-       0.639
-      ],
-      [
-       0.209,
-       0.612
-      ],
-      [
-       0.488,
-       0.542
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       0.761,
-       0.773
-      ],
-      [
-       0.524,
-       0.782
-      ],
-      [
-       0.53,
-       0.548
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       0.809,
-       0.748
-      ],
-      [
-       0.597,
-       0.524
-      ],
-      [
-       0.803,
-       0.515
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       1.048,
-       0.755
-      ],
-      [
-       0.839,
-       0.77
-      ],
-      [
-       0.833,
-       0.515
-      ],
-      [
-       1.045,
-       0.506
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       1.3,
-       0.73
-      ],
-      [
-       1.094,
-       0.755
-      ],
-      [
-       1.082,
-       0.47
-      ],
-      [
-       1.255,
-       0.464
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       1.573,
-       0.661
-      ],
-      [
-       1.382,
-       0.688
-      ],
-      [
-       1.355,
-       0.458
-      ],
-      [
-       1.558,
-       0.442
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       1.733,
-       0.618
-      ],
-      [
-       1.597,
-       0.652
-      ],
-      [
-       1.579,
-       0.442
-      ],
-      [
-       1.706,
-       0.43
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       1.876,
-       0.576
-      ],
-      [
-       1.755,
-       0.609
-      ],
-      [
-       1.727,
-       0.43
-      ],
-      [
-       1.858,
-       0.427
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       2.042,
-       0.542
-      ],
-      [
-       1.897,
-       0.57
-      ],
-      [
-       1.885,
-       0.427
-      ],
-      [
-       2.006,
-       0.43
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.121,
-       2.042
-      ],
-      [
-       -0.142,
-       1.4
-      ],
-      [
-       -0.015,
-       1.403
-      ],
-      [
-       -0.033,
-       2.042
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       0.018,
-       2.042
-      ],
-      [
-       0.018,
-       1.403
-      ],
-      [
-       0.121,
-       1.403
-      ],
-      [
-       0.109,
-       2.042
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.142,
-       1.282
-      ],
-      [
-       -0.142,
-       1.148
-      ],
-      [
-       -0.021,
-       1.148
-      ],
-      [
-       -0.021,
-       1.233
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.148,
-       1.124
-      ],
-      [
-       -0.148,
-       0.921
-      ],
-      [
-       -0.015,
-       0.921
-      ],
-      [
-       -0.015,
-       1.124
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.155,
-       0.876
-      ],
-      [
-       -0.155,
-       0.609
-      ],
-      [
-       -0.015,
-       0.609
-      ],
-      [
-       -0.015,
-       0.876
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       0.018,
-       1.27
-      ],
-      [
-       0.018,
-       1.148
-      ],
-      [
-       0.13,
-       1.148
-      ],
-      [
-       0.13,
-       1.315
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       0.018,
-       1.124
-      ],
-      [
-       0.018,
-       0.921
-      ],
-      [
-       0.13,
-       0.921
-      ],
-      [
-       0.13,
-       1.124
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       0.018,
-       0.876
-      ],
-      [
-       0.027,
-       0.527
-      ],
-      [
-       0.145,
-       0.527
-      ],
-      [
-       0.118,
-       0.876
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.124,
-       0.37
-      ],
-      [
-       -0.13,
-       0.136
-      ],
-      [
-       -0.015,
-       0.145
-      ],
-      [
-       -0.015,
-       0.379
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       0.018,
-       0.373
-      ],
-      [
-       0.018,
-       0.145
-      ],
-      [
-       0.118,
-       0.136
-      ],
-      [
-       0.118,
-       0.373
-      ]
-     ]
-    }
-   ]
-  }
+   {"forma": "hinomaru", "lato": "sopra", "centro": [4.2, 0.2], "misura": 1.25, "specchio": true},
+   {"forma": "hinomaru", "lato": "sotto", "centro": [4.2, 0.2], "misura": 1.25, "specchio": true},
+   {"forma": "hinomaru", "lato": "fianchi", "centro": [2.75, 0.2], "misura": 0.78, "bordo": 0.0},
+   {"forma": "fascia", "lato": "giro", "z": [3.62, 3.86], "colore": "#A8231F", "x": [0, 0.6]},
+   {"forma": "testo", "testo": "AI-155", "colore": "#A8231F", "lato": "fianchi", "centro": [5.35, 1.0], "misura": 0.86, "grassetto": 0.05}
+  ]
+ },
+ "usura": {
+  "metallo": "#8E918F",
+  "scaglie": 0.4,
+  "metallico": 0.5,
+  "fumo": [{"da": [0.42, -0.29, -1.0], "lungo": 1.9, "largo": 0.12, "forza": 0.55}],
+  "consumo": [
+   {"dove": {"su": [-0.2, 2], "x": [0.7, 5.8], "z": [-0.95, -0.4], "y": [-0.6, 0.5]}, "quanto": 0.14},
+   {"dove": {"su": [0.3, 2], "x": [0.6, 1.6], "z": [-0.8, 1.7], "y": [-0.6, 0.3]}, "quanto": 0.2},
+   {"dove": {"x": [0, 0.65], "y": [-0.45, 0.9], "z": [-2.1, -0.2]}, "quanto": 0.14},
+   {"dove": {"x": [0, 0.6], "y": [-0.45, 0.9], "z": [-0.2, 6]}, "quanto": 0.07}
+  ]
  },
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "Zero fatto con Meshy sull'account di Davide il 18/12/2026; originale «zero-top-down.glb» nel ramo claude/meshy-caccia-1812, 239 mila triangoli",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_aereo.py): proporzioni vere, tagli delle parti mobili, vani e portelli del carrello, tolto il serbatoio, riduzione."
+   "origine": "https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a «Mitsubishi A6M5 Zero — 61-120»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta a6m.json: messo in linea di volo, ali allungate a 12 m come l'A6M2, via scarichi separati, presa d'aria sul cofano, coccarde e numeri appoggiati; parti mobili sui perni, carrello che rientra nell'ala, meno triangoli, versione da lontano."
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli, sporco e usura dell'originale di Meshy; tinte e insegne della Marina giapponese del 1942 date dallo script (strumenti/modelli/livrea.py)",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "origine": "Colori degli interni e dei vetri dall'originale; vernici, giunti, coccarde e codici disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ],
  "scheda": {
-  "versione": 1,
+  "versione": 2,
   "dal": "1940-08-19",
   "al": "1945-08-15",
-  "licenza": "meshy",
-  "tettuccio": "opaco",
-  "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal.",
+  "licenza": "cc0",
+  "tettuccio": "trasparente",
+  "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal. Lo pilota il giocatore nelle missioni giapponesi.",
   "lontano_da": 350,
-  "elica_raggio": 1.45,
+  "elica_raggio": 1.53,
   "elica_pale": 3,
   "punti": {
-   "bocche": [
-    [
-     2.1,
-     -0.21,
-     -0.8
-    ],
-    [
-     -2.1,
-     -0.21,
-     -0.8
-    ],
-    [
-     0.16,
-     0.6,
-     -1.3
-    ],
-    [
-     -0.16,
-     0.6,
-     -1.3
-    ]
-   ],
-   "scarichi": [
-    [
-     0.5,
-     -0.2,
-     -0.62
-    ],
-    [
-     -0.5,
-     -0.2,
-     -0.62
-    ]
-   ],
-   "luci": [
-    [
-     5.96,
-     -0.08,
-     0.05
-    ],
-    [
-     -5.96,
-     -0.08,
-     0.05
-    ],
-    [
-     0,
-     -0.5,
-     6.45
-    ]
-   ],
-   "serbatoi": [
-    [
-     0.9,
-     -0.27,
-     0.0
-    ],
-    [
-     -0.9,
-     -0.27,
-     0.0
-    ],
-    [
-     0,
-     0.2,
-     -0.35
-    ]
-   ],
-   "carichi": [
-    [
-     0,
-     -0.62,
-     0.2
-    ]
-   ]
+   "coda": [[0.0, 1.66, 6.28]],
+   "muso": [[0.3, 1.36, -0.41]],
+   "ala": [[3.3, 0.7, 1.47]],
+   "dorso": [[0.3, 1.67, 2.83]],
+   "bocche": [[2.0, -0.06, -1.35], [-2.0, -0.06, -1.35], [0.16, 0.78, -1.0], [-0.16, 0.78, -1.0]],
+   "scarichi": [[0.42, -0.3, -0.95], [-0.42, -0.3, -0.95]],
+   "luci": [[5.9, 0.34, -0.05], [-5.9, 0.34, -0.05], [0, 0.62, 6.2]],
+   "serbatoi": [[0.9, -0.27, 0.0], [-0.9, -0.27, 0.0], [0, 0.2, -0.35]],
+   "carichi": [[0, -0.62, 0.2]],
+   "occhi": [[0, 0.92, 0.53]]
   },
-  "da_rifare": [
-   "Il tettuccio è opaco: l'originale non ha l'abitacolo. Da lontano sembra vetro; per la cabina del giocatore serve un modello con l'interno.",
-   "Gli scarichi sono singoli come sull'A6M5: l'A6M2 aveva un collettore per lato."
-  ],
+  "da_rifare": ["L'originale è un A6M5: cofano, ogiva e tettuccio sono i suoi; ali portate a 12 m, scarichi e presa d'aria tolti. Il cofano dell'A6M2 aveva la presa d'aria nel labbro di sotto."],
   "fonti": {
    "misure": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero (12,0 x 9,06 m); proporzioni lungo la fusoliera [DA VERIFICARE]",
    "livrea": "https://www.j-aircraft.com (zeroclr.htm e out_of_ameiro.htm: grigio oliva chiaro, cofano nero); fascia rossa singola e codice AI = Akagi; AI-155 a Midway [DA VERIFICARE]"
   }
  },
- "misure_vere": {
-  "apertura": 12.0,
-  "lunghezza": 9.06
- },
- "ruvido": 0.4
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.3, 0.3], [0.5, 0.8], [-0.2, 0.0]], "alto": 0.755, "largo": 0.6}
 }

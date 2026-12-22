@@ -1,7 +1,7 @@
 class_name MenuPrincipale
 extends Node
 ## La prima schermata è l'hangar. Questo nodo tiene la scena 3D, le due pagine (casa e hangar), i cartoncini sopra
-## (campagna, scelta del volo, pilota, dati, impostazioni, account) e fa partire il volo: riempie SceltaVolo e chiede «gioca».
+## (scelta del volo, pilota, dati, impostazioni, account) e fa partire il volo: riempie SceltaVolo e chiede «gioca».
 
 signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (avvio/principale.gd)
 
@@ -32,7 +32,7 @@ func _ready() -> void:
 	Traduzioni.prepara()
 	KitMenu.azioni_controller()
 	_povero_di_prima = OS.low_processor_usage_mode
-	hangar = (load(SCENA_HANGAR) as PackedScene).instantiate() as HangarScena
+	hangar = HangarScena.prendi()
 	add_child(hangar)
 	var strato: CanvasLayer = CanvasLayer.new()
 	strato.name = "Strato"
@@ -75,6 +75,10 @@ func _ready() -> void:
 	_ui.add_child(_velo)
 	SceltaVolo.scegli(SceltaVolo.modalita)
 	hangar.aereo_montato.connect(func(_id: StringName) -> void: _aereo_cambiato())
+	hangar.in_arrivo.connect(func(id: StringName, parte: float) -> void:
+		if parte < 0.0:
+			_aereo_cambiato()                 # torna quello di prima
+		vista.arriva(CatalogoHangar.scheda(id).nome, parte))
 	_profilo()
 	get_viewport().size_changed.connect(impagina)
 	Impostazioni.cambiata.connect(_impostazione)
@@ -181,12 +185,25 @@ func apri_voce(quale: StringName) -> void:
 			else:
 				_apri(PannelloMenu.new("CHOOSE YOUR FLIGHT", _righe_volo))
 		&"campagna":
-			_apri(PannelloMenu.new("CAMPAIGN", _righe_campagna))
+			var campagna: SchermoCampagna = SchermoCampagna.new()
+			campagna.vola.connect(vola)
+			campagna.missione_scelta.connect(_scrivi_casa)
+			_apri(campagna)
 		&"pilota":
 			_apri(PannelloMenu.new("PILOT", _righe_pilota))
+		&"classifica":
+			var classifica: SchermoClassifica = SchermoClassifica.new()
+			classifica.accedi.connect(func() -> void:
+				chiudi_sopra()
+				apri_voce(&"account"))
+			_apri(classifica)
 		&"impostazioni":
 			var s: Control = (load(SCENA_IMPOSTAZIONI) as PackedScene).instantiate() as Control
 			_apri(s)
+		&"esci":
+			PaginaWeb.esci()
+		&"intero":
+			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
 		&"account":
 			_apri((load(scena_conto) as PackedScene).instantiate() as Control)
 
@@ -199,6 +216,7 @@ func _apri(c: Control) -> void:
 	for pag: Control in [casa, vista]:
 		pag.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	_velo.visible = c is PannelloMenu   # le impostazioni hanno il loro
+	hangar.visible = not c is SchermoCampagna   # la carta copre tutto: l'hangar sotto non si disegna
 	casa.visible = false
 	_ui.add_child(c)
 	if c is PannelloMenu:
@@ -219,6 +237,7 @@ func chiudi_sopra() -> void:
 	sopra.queue_free()
 	sopra = null
 	_velo.visible = false
+	hangar.visible = true
 	casa.visible = pagina == &"casa"
 	for pag: Control in [casa, vista]:
 		pag.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
@@ -355,21 +374,15 @@ func _righe_volo(c: VBoxContainer, p: float) -> void:
 		c.add_child(RigheMenu.voce(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), spiega[m], SceltaVolo.modalita == m, func() -> void: _scegli_volo(m), p))
 
 
-## una riga per missione: titolo, luogo e le stelle prese
-func _righe_campagna(c: VBoxContainer, p: float) -> void:
-	for m: Dictionary in SceltaVolo.missioni():
-		var scelta: bool = SceltaVolo.modalita == &"campagna" and SceltaVolo.missione_campagna == m["id"]
-		var riga: Button = RigheMenu.voce(m["nome"], m["luogo"], scelta, func() -> void: _scegli_volo(&"campagna", m["id"]), p)
-		riga.name = String(m["id"])
-		riga.get_child(0).get_child(0).add_child(StellaUI.fila(Archivio.missione(m["id"])["stelle"], 16.0, p))
-		c.add_child(riga)
-
-
 func _scegli_volo(modalita: StringName, missione: StringName = &"") -> void:
 	SceltaVolo.scegli(modalita, missione)
-	casa.aggiorna(hangar.aereo.scheda.nome if hangar.aereo != null else "")
+	_scrivi_casa()
 	KitMenu.suono(&"conferma")
 	chiudi_sopra()
+
+
+func _scrivi_casa() -> void:
+	casa.aggiorna(hangar.aereo.scheda.nome if hangar.aereo != null else "")
 
 
 ## il libretto del pilota, poi le due scelte che riguardano chi vola
@@ -387,12 +400,33 @@ func _righe_pilota(c: VBoxContainer, p: float) -> void:
 	c.add_child(RigheMenu.dato(Traduzioni.t("Missions completed"), str(completate), p))
 	c.add_child(RigheMenu.dato(Traduzioni.t("Enemies down"), str(int(pilota["vittorie"])), p))
 	c.add_child(RigheMenu.dato(Traduzioni.t("MEDALS"), "\n".join(medaglie) if not medaglie.is_empty() else "—", p))
+	c.add_child(RigheMenu.voce(Traduzioni.t("LEADERBOARD"), Traduzioni.t("Career points of the pilots on tornil.it"), false, func() -> void:
+		chiudi_sopra()
+		apri_voce(&"classifica"), p))
+	_righe_squadriglia(c, p)
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("DIFFICULTY"),
 		[[Traduzioni.t("Easy"), "facile"], [Traduzioni.t("Medium"), "medio"], [Traduzioni.t("Hard"), "difficile"]],
 		Impostazioni.leggi("gioco/difficolta"), func(v: String) -> void: Impostazioni.scrivi("gioco/difficolta", v), p))
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("FLIGHT MODEL"),
 		[[Traduzioni.t("Arcade"), "arcade"], [Traduzioni.t("Realistic"), "realistica"]],
 		Impostazioni.leggi("volo/profilo"), func(v: String) -> void: Impostazioni.scrivi("volo/profilo", v), p))
+
+
+## i compagni che volano con lui, da una parte e dall'altra, e quelli che non sono tornati
+func _righe_squadriglia(c: VBoxContainer, p: float) -> void:
+	var caduti: Array = []
+	for parte: String in ["usa", Compagni.GIAPPONE]:
+		var tutti: Dictionary = Archivio.squadriglia(parte)
+		caduti.append_array(tutti["caduti"])
+		if (tutti["vivi"] as Array).is_empty():
+			continue
+		c.add_child(RigheMenu.titoletto(Traduzioni.t("YOUR SQUADRON") if parte == "usa" else "%s · %s" % [Traduzioni.t("YOUR SQUADRON"), Traduzioni.t("JAPANESE SIDE")], p))
+		for chi: Dictionary in tutti["vivi"]:
+			c.add_child(RigheMenu.compagno(chi, p, true))
+	if not caduti.is_empty():
+		c.add_child(RigheMenu.titoletto(Traduzioni.t("IN MEMORIAM"), p))
+		for chi: Dictionary in caduti:
+			c.add_child(RigheMenu.compagno(chi, p))
 
 
 func _righe_dati(c: VBoxContainer, p: float) -> void:

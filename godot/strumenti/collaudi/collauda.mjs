@@ -59,7 +59,8 @@ async function foto(p) {
   if (op.binario) base = [path.resolve(op.binario)];
   else {
     const g = trovaGodot();
-    const avvio = piano(p, {}, op.piano);
+    // --profilo web: la grafica della webapp al posto di quella del formato
+    const avvio = piano(p, op.profilo ? { profili: Object.fromEntries(Object.keys(IMPOSTAZIONI.formati).map((n) => [n, op.profilo])) } : {}, op.piano);
     if (op.tappe) avvio.tappe = avvio.tappe.filter((t) => String(op.tappe).split(',').includes(t.nome));   // solo alcune, per provare in fretta
     const dove = prepara(p, { conMotore: true, avvio });
     importa(g, dove);
@@ -84,7 +85,7 @@ async function foto(p) {
     // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
     const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
-      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, `--profilo=${x.profilo}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : []),
+      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, `--profilo=${op.profilo || x.profilo}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : []),
       ...(op.minuto ? [`--collaudo-minuto=${op.minuto}`] : []), ...(op.scala ? [`--collaudo-scala=${op.scala}`] : [])]);
     const t0 = Date.now();
     // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader

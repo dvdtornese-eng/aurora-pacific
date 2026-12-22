@@ -1,0 +1,178 @@
+{
+ "id": "f4u",
+ "categoria": "aereo",
+ "nome": "Vought F4U-1A Corsair",
+ "versione": 3,
+ "misure": [
+  12.5,
+  3.17,
+  10.2
+ ],
+ "scatola": [
+  [
+   -6.25,
+   -0.849,
+   -3.201
+  ],
+  [
+   6.25,
+   2.321,
+   6.997
+  ]
+ ],
+ "scena": "res://mezzi/aerei/f4u/f4u.tscn",
+ "dal": "1943-02-01",
+ "al": "1945-12-31",
+ "licenza": "cc-by-4.0",
+ "uso": "giocatore e gregari: caccia dei Marines e della Marina, dalle Salomone in poi; livrea del VF-17 per il trailer di Rabaul",
+ "lontano_da": 380,
+ "elica_raggio": 1.99,
+ "elica_pale": 3,
+ "punti": {
+  "bocche": [
+   [
+    -3.05,
+    -0.47,
+    -0.87
+   ],
+   [
+    3.05,
+    -0.47,
+    -0.87
+   ],
+   [
+    -3.45,
+    -0.41,
+    -0.83
+   ],
+   [
+    3.45,
+    -0.41,
+    -0.83
+   ],
+   [
+    -3.85,
+    -0.36,
+    -0.79
+   ],
+   [
+    3.85,
+    -0.36,
+    -0.79
+   ]
+  ],
+  "scarichi": [
+   [
+    0.5,
+    -0.52,
+    -1.3
+   ],
+   [
+    -0.5,
+    -0.52,
+    -1.3
+   ]
+  ],
+  "luci": [
+   [
+    6.2,
+    0,
+    -0.1
+   ],
+   [
+    -6.2,
+    0,
+    -0.1
+   ],
+   [
+    0,
+    0.35,
+    6.95
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -0.65,
+    0.1
+   ],
+   [
+    1.2,
+    -0.78,
+    0.2
+   ],
+   [
+    -1.2,
+    -0.78,
+    0.2
+   ]
+  ],
+  "dorso": [
+   [
+    0.45,
+    1.5,
+    4.0
+   ]
+  ],
+  "ala": [
+   [
+    3.4,
+    0.5,
+    1.9
+   ]
+  ],
+  "muso": [
+   [
+    0.35,
+    1.2,
+    -0.4
+   ]
+  ],
+  "coda": [
+   [
+    0,
+    2.6,
+    7.9
+   ]
+  ],
+  "occhi": [
+   [
+    0,
+    1.03,
+    1.82
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    0.02,
+    -2.77
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
+  "La scheda di volo è quella dell'F4U-1D; la livrea e la fusoliera sono quelle dell'F4U-1A del VF-17."
+ ],
+ "carrello": "non modellato: vola sempre con le ruote dentro",
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "triangoli": {
+  "vicino": 54295,
+  "lontano": 2598
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "29",
+   "centro": [
+    1.96,
+    0.2
+   ],
+   "misura": 0.85
+  }
+ ]
+}

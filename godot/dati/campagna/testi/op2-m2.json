@@ -1,0 +1,372 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op2-m2",
+ "voci": {
+  "capo": {
+   "chi": "Capo della squadriglia di bombardieri in picchiata, l'Uno",
+   "tono": "uomo sui trentacinque anni, scettico, mai entusiasta; fa domande corte",
+   "canale": "radio d'aereo, motore sotto la voce"
+  },
+  "mitragliere": {
+   "chi": "Il mitragliere del giocatore, seduto all'indietro",
+   "tono": "uomo sui trent'anni, calmo; dà del lei al pilota; dice quello che vede",
+   "canale": "interfono: vicino, niente fruscio di radio, vento forte"
+  },
+  "io": {
+   "chi": "Chi vola: il Due",
+   "tono": "uomo di venticinque anni; alla radio è asciutto e preciso, l'ultima battuta è quasi a mezza voce",
+   "canale": "nella cabina se parla fra sé, radio d'aereo quando risponde al capo"
+  },
+  "esploratori": {
+   "nome": {
+    "en": "SCOUT LEADER",
+    "it": "CAPO ESPLORATORI",
+    "es": "LÍDER EXPLORADORES",
+    "fr": "LEADER ÉCLAIREURS",
+    "de": "AUFKLÄRERFÜHRER",
+    "ja": "偵察隊長",
+    "pt": "LÍDER EXPLORADORES"
+   },
+   "chi": "Capo della squadriglia di esploratori, che si è buttata per prima",
+   "tono": "uomo giovane, euforico: ci crede davvero",
+   "canale": "radio d'aereo, molto disturbata"
+  },
+  "silurante": {
+   "nome": {
+    "en": "TORPEDO LEADER",
+    "it": "CAPO SILURANTI",
+    "es": "LÍDER TORPEDEROS",
+    "fr": "LEADER TORPILLEURS",
+    "de": "TORPEDOFÜHRER",
+    "ja": "雷撃隊長",
+    "pt": "LÍDER TORPEDEIROS"
+   },
+   "chi": "Capo degli aerosiluranti",
+   "tono": "uomo sui quarant'anni, voce bassa e piatta: vola lento, dritto, e lo sa",
+   "canale": "radio d'aereo, motore pesante"
+  }
+ },
+ "testi": {
+  "op2-m2.titolo": {
+   "en": "TULAGI STRIKE",
+   "it": "La rada di Tulagi"
+  },
+  "op2-m2.luogo": {
+   "en": "Tulagi harbor, Solomon Islands, May 4, 1942. About 0900 hours",
+   "it": "Rada di Tulagi, isole Salomone, 4 maggio 1942. Verso le 9:00"
+  },
+  "op2-m2.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Yesterday the Japanese landed at Tulagi. This morning their ships are at anchor.",
+     "it": "Ieri i giapponesi sono sbarcati a Tulagi. Stamattina le loro navi sono all'ancora."
+    },
+    {
+     "en": "The scouts dive first, then us. One bomb each.",
+     "it": "Prima si buttano gli esploratori, poi noi. Una bomba a testa."
+    },
+    {
+     "en": "Three ships are tied side by side. Aim for the middle.",
+     "it": "Tre navi sono legate fianco a fianco. Mirate al centro."
+    },
+    {
+     "en": "In a dive everybody sees hits. Then we go home and the ships are still there.",
+     "it": "In picchiata tutti vedono bombe a segno. Poi si torna, e le navi sono ancora lì."
+    },
+    {
+     "en": "So pull out low, turn around, and look. I only want the truth.",
+     "it": "Quindi uscite bassi, girate, e guardate. Voglio solo la verità."
+    }
+   ]
+  },
+  "op2-m2.obiettivo.nave": {
+   "en": "Don't let the destroyer leave the harbor",
+   "it": "Non lasciare uscire il cacciatorpediniere dalla rada"
+  },
+  "op2-m2.obiettivo.guarda": {
+   "en": "Turn back low and see what was really hit",
+   "it": "Torna indietro basso e guarda che cosa è stato colpito davvero"
+  },
+  "op2-m2.obiettivo.cannoni": {
+   "en": "Strafe the destroyer until her guns go quiet",
+   "it": "Mitraglia il cacciatorpediniere finché non spara più"
+  },
+  "op2-m2.stella.1": {
+   "en": "The destroyer never leaves the harbor",
+   "it": "Il cacciatorpediniere non esce dalla rada"
+  },
+  "op2-m2.stella.2": {
+   "en": "Your bomb hits one of the three ships",
+   "it": "La tua bomba colpisce una delle tre navi"
+  },
+  "op2-m2.stella.3": {
+   "en": "No torpedo planes lost",
+   "it": "Nessun aerosilurante perduto"
+  },
+  "op2-m2.radio.la_rada": {
+   "voce": "capo",
+   "en": "There's the harbor. Tulagi on the left, Gavutu on the right.",
+   "it": "Ecco la rada. Tulagi a sinistra, Gavutu a destra."
+  },
+  "op2-m2.radio.prima_loro": {
+   "voce": "capo",
+   "en": "The scouts go first. Then us, with the wind behind us.",
+   "it": "Prima gli esploratori. Poi noi, con il vento alle spalle."
+  },
+  "op2-m2.radio.legate": {
+   "voce": "mitragliere",
+   "en": "Three of them, tied together. They look asleep.",
+   "it": "Tre navi, legate insieme. Sembra che dormano."
+  },
+  "op2-m2.radio.quattro": {
+   "voce": "esploratori",
+   "en": "Hit! Another one! That's four hits on the cruiser!",
+   "it": "A segno! Un'altra! Fanno quattro sull'incrociatore!"
+  },
+  "op2-m2.radio.giu": {
+   "voce": "capo",
+   "en": "Our turn. Brakes open. Follow me down!",
+   "it": "Tocca a noi. Freni aperti. Dietro di me!"
+  },
+  "op2-m2.radio.appanna": {
+   "voce": "io",
+   "en": "The sight's fogging up. Warm air. I can't see a thing.",
+   "it": "Il mirino si appanna. È l'aria calda. Non vedo più niente."
+  },
+  "op2-m2.radio.col_muso": {
+   "voce": "capo",
+   "en": "Forget the sight! Point your nose at them and drop lower!",
+   "it": "Lasciate stare il mirino! Puntate il muso e sganciate più bassi!"
+  },
+  "op2-m2.radio.tira_su": {
+   "voce": "mitragliere",
+   "en": "The water! Pull up, pull up!",
+   "it": "L'acqua! Tira su, tira su!"
+  },
+  "op2-m2.radio.fuori": {
+   "voce": "mitragliere",
+   "en": "Bomb's away! Get her nose up!",
+   "it": "Bomba fuori! Su il muso!"
+  },
+  "op2-m2.radio.presa": {
+   "voce": "mitragliere",
+   "en": "That one hit! I saw it, I swear I saw it!",
+   "it": "Quella è entrata! L'ho vista, giuro che l'ho vista!"
+  },
+  "op2-m2.radio.mancata": {
+   "voce": "mitragliere",
+   "en": "In the water. Close, but in the water.",
+   "it": "In acqua. Vicino, ma in acqua."
+  },
+  "op2-m2.radio.che_vedi": {
+   "voce": "capo",
+   "en": "Scouts call four hits, we call two. Two, go low. What do you see?",
+   "it": "Gli esploratori dicono quattro a segno, noi due. Due, scendi. Che cosa vedi?"
+  },
+  "op2-m2.radio.dietro": {
+   "voce": "mitragliere",
+   "en": "They're behind us, sir. Turn around, I can't see through smoke.",
+   "it": "Sono dietro di noi, signore. Giri: attraverso il fumo non vedo."
+  },
+  "op2-m2.radio.nessuna": {
+   "voce": "io",
+   "via_radio": true,
+   "en": "Two here. All three afloat, no holes. The destroyer's casting off!",
+   "it": "Qui Due. A galla tutte e tre, nemmeno un buco. Il cacciatorpediniere sta salpando!"
+  },
+  "op2-m2.radio.una_sola": {
+   "voce": "io",
+   "via_radio": true,
+   "en": "Two here. One hit, not six. And the destroyer's casting off!",
+   "it": "Qui Due. Una a segno, non sei. E il cacciatorpediniere sta salpando!"
+  },
+  "op2-m2.radio.siluranti_tutti": {
+   "voce": "capo",
+   "en": "Good. Torpedo planes, all six: leave the others, get that destroyer.",
+   "it": "Bene. Siluranti, tutti e sei: lasciate le altre, prendete il cacciatorpediniere."
+  },
+  "op2-m2.radio.non_risponde": {
+   "voce": "capo",
+   "en": "No answer. Then we'll trust the scouts. Torpedo planes, take the cargo ships.",
+   "it": "Non risponde. Allora ci fidiamo. Siluranti, voi sulle navi da carico."
+  },
+  "op2-m2.radio.se_ne_va": {
+   "voce": "mitragliere",
+   "en": "The destroyer's leaving! And only three of ours have seen her.",
+   "it": "Il cacciatorpediniere se ne va! E dei nostri l'hanno visto solo in tre."
+  },
+  "op2-m2.radio.arriviamo": {
+   "voce": "silurante",
+   "en": "Torpedo leader here. We're low and slow, and her guns see us.",
+   "it": "Qui il capo dei siluranti. Siamo bassi e lenti, e i suoi cannoni ci vedono."
+  },
+  "op2-m2.radio.spazzate": {
+   "voce": "capo",
+   "en": "Two, you still have your nose guns. Sweep her deck!",
+   "it": "Due, hai ancora le armi di prua. Spazzale il ponte!"
+  },
+  "op2-m2.radio.si_buttano": {
+   "voce": "mitragliere",
+   "en": "They're taking cover! Again, before they get up!",
+   "it": "Si buttano a terra! Ancora, prima che si rialzino!"
+  },
+  "op2-m2.radio.muti": {
+   "voce": "mitragliere",
+   "en": "Her guns have stopped. Nobody's standing up there.",
+   "it": "Non spara più. Lassù non c'è nessuno in piedi."
+  },
+  "op2-m2.radio.un_minuto": {
+   "voce": "silurante",
+   "en": "One minute to the drop. She's still firing.",
+   "it": "Un minuto al lancio. Spara ancora."
+  },
+  "op2-m2.radio.cosi": {
+   "voce": "silurante",
+   "en": "Keep it like that. We need thirty seconds, straight and level.",
+   "it": "Così va bene. Ci servono trenta secondi, dritti e in linea."
+  },
+  "op2-m2.radio.stretta": {
+   "voce": "capo",
+   "en": "She can't turn, not in here. She's too long for this harbor.",
+   "it": "Qui dentro non può virare. È troppo lunga per questa rada."
+  },
+  "op2-m2.radio.dai": {
+   "voce": "mitragliere",
+   "en": "Come on. Come on!",
+   "it": "Dai. Dai!"
+  },
+  "op2-m2.radio.perso_uno": {
+   "voce": "silurante",
+   "en": "We lost one! There's too much fire. Break off, go around!",
+   "it": "Ne abbiamo perso uno! Troppo fuoco. Via, facciamo il giro!"
+  },
+  "op2-m2.radio.riproviamo": {
+   "voce": "silurante",
+   "en": "She's quiet now. We're going in again.",
+   "it": "Adesso tace. Ci riproviamo."
+  },
+  "op2-m2.radio.ancora_sparano": {
+   "voce": "silurante",
+   "en": "We can't get close until those guns stop.",
+   "it": "Finché quei cannoni sparano non ci possiamo avvicinare."
+  },
+  "op2-m2.radio.lanciati": {
+   "voce": "silurante",
+   "en": "Torpedoes away! Now get out of here!",
+   "it": "Siluri in acqua! Adesso via di qui!"
+  },
+  "op2-m2.radio.non_si_stacca": {
+   "voce": "silurante",
+   "en": "Mine's stuck. It won't drop!",
+   "it": "Il mio non si stacca. Non vuole scendere!"
+  },
+  "op2-m2.radio.a_segno": {
+   "voce": "mitragliere",
+   "en": "Torpedo hit! She's leaning already!",
+   "it": "Un siluro a segno! È già inclinata!"
+  },
+  "op2-m2.radio.si_ferma": {
+   "voce": "mitragliere",
+   "en": "She's stopped. She won't get out of this harbor.",
+   "it": "Si è fermata. Da questa rada non esce più."
+  },
+  "op2-m2.radio.sotto": {
+   "voce": "silurante",
+   "en": "Three of ours fired at the cargo ship. The torpedoes went right under.",
+   "it": "Tre dei nostri hanno lanciato sulla nave da carico. I siluri le sono passati sotto."
+  },
+  "op2-m2.radio.conta": {
+   "voce": "capo",
+   "en": "All squadrons: what did we sink?",
+   "it": "A tutte le squadriglie: che cosa abbiamo affondato?"
+  },
+  "op2-m2.radio.due_e_quattro": {
+   "voce": "esploratori",
+   "en": "One cruiser, two destroyers, at least four others!",
+   "it": "Un incrociatore, due cacciatorpediniere, e almeno altre quattro!"
+  },
+  "op2-m2.radio.e_tu": {
+   "voce": "capo",
+   "en": "And you, Two? What did you see?",
+   "it": "E tu, Due? Tu che cosa hai visto?"
+  },
+  "op2-m2.radio.uno": {
+   "voce": "io",
+   "via_radio": true,
+   "en": "One, sir. Just one.",
+   "it": "Una, signore. Una sola."
+  },
+  "op2-m2.radio.quasi_fuori": {
+   "voce": "capo",
+   "en": "She's picking up speed. A little more and she's in the open sea.",
+   "it": "Sta prendendo velocità. Ancora un poco ed è in mare aperto."
+  },
+  "op2-m2.radio.fuori_rada": {
+   "voce": "mitragliere",
+   "en": "She's out in the open sea. We won't catch her now.",
+   "it": "È in mare aperto. Ormai non la prendiamo più."
+  },
+  "op2-m2.radio.a_vuoto": {
+   "voce": "silurante",
+   "en": "All in the water, and she's still moving. We have nothing left.",
+   "it": "Tutti in acqua, e lei va ancora. Non abbiamo più niente."
+  },
+  "op2-m2.radio.due_giu": {
+   "voce": "capo",
+   "en": "Two is hit. Two is going down!",
+   "it": "Il Due è colpito. Il Due va giù!"
+  },
+  "op2-m2.radio.torna": {
+   "voce": "mitragliere",
+   "en": "The harbor's the other way, sir.",
+   "it": "La rada è dall'altra parte, signore."
+  },
+  "op2-m2.debriefing.vittoria": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "The intelligence officer has a long list. A cruiser, destroyers, cargo ships.",
+     "it": "L'ufficiale ha una lista lunga. Un incrociatore, cacciatorpediniere, navi da carico."
+    },
+    {
+     "en": "Next to your name there's one ship. It's the only line I believe.",
+     "it": "Accanto al tuo nome c'è una nave sola. È l'unica riga a cui credo."
+    },
+    {
+     "en": "Get some coffee. They want us to go back.",
+     "it": "Bevi un caffè. Vogliono che torniamo là."
+    }
+   ]
+  },
+  "op2-m2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "The destroyer got out. We told ourselves she was sunk.",
+     "it": "Il cacciatorpediniere è uscito. Ci eravamo detti che era affondato."
+    },
+    {
+     "en": "Go low after the bomb, and look. Then keep her guns busy until the torpedoes are in.",
+     "it": "Dopo la bomba scendi e guarda. Poi tieni occupati i suoi cannoni finché i siluri non sono in acqua."
+    }
+   ]
+  },
+  "op2-m2.fine.vittoria": {
+   "en": "The destroyer never left Tulagi",
+   "it": "Il cacciatorpediniere non è uscito da Tulagi"
+  },
+  "op2-m2.fine.sconfitta": {
+   "en": "The destroyer got away",
+   "it": "Il cacciatorpediniere è scappato"
+  },
+  "op2-m2.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op2-m2.storia": {
+   "en": "The Yorktown attacked Tulagi three times that day. The pilots reported a long list of sunken ships. In truth almost all the bombs had missed, because the sights fogged up in the dive. One torpedo hit the destroyer Kikuzuki, which was run aground and lost. Three small minesweepers were also sunk. Three American planes did not return, but their crews were saved.",
+   "it": "Quel giorno la Yorktown attaccò Tulagi tre volte. I piloti riferirono una lunga lista di navi affondate. In realtà quasi tutte le bombe avevano mancato, perché in picchiata i mirini si appannavano. Un siluro colpì il cacciatorpediniere Kikuzuki, che fu portato a riva e perduto. Furono affondati anche tre piccoli dragamine. Tre aerei americani non tornarono, ma gli equipaggi si salvarono."
+  }
+ }
+}

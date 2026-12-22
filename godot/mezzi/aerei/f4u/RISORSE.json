@@ -1,0 +1,20 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/posts/01a0bbcb-4e27-774b-93aa-a1184052e274 «Navy Corsair Fighter», Community di Meshy; copia ridotta «giocatore-f4u.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812). Sedile, cruscotto, manetta e cloche da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator», CC BY 4.0, modificati",
+   "autore": "rtbill2770 (Community di Meshy); elica e motore: Davide Tornese, con Meshy; sedile, cruscotto, manetta e cloche: helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta f4u.json: pelle lisciata, ali e coda nella pianta vera, vani del carrello chiusi, elica e superfici mobili sui perni, versione da lontano.",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac. Sedile, cruscotto, manetta e cloche: Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e numeri della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender. Sedile, cruscotto, manetta e cloche da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator», CC BY 4.0, modificati",
+   "autore": "rtbill2770 (Community di Meshy); sedile, cruscotto, manetta e cloche: helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac. Sedile, cruscotto, manetta e cloche: Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: tinte, insegne e pannelli ridipinti"
+  }
+ ]
+}

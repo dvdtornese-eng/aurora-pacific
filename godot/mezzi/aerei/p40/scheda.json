@@ -1,0 +1,176 @@
+{
+ "id": "p40",
+ "categoria": "aereo",
+ "nome": "Curtiss P-40E Warhawk",
+ "versione": 1,
+ "misure": [
+  11.38,
+  2.94,
+  9.63
+ ],
+ "scatola": [
+  [
+   -5.69,
+   -1.314,
+   -3.401
+  ],
+  [
+   5.69,
+   1.623,
+   6.232
+  ]
+ ],
+ "scena": "res://mezzi/aerei/p40/p40.tscn",
+ "dal": "1941-10-01",
+ "al": "1942-05-15",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "uso": "Caccia del giocatore a Clark Field (op1-m1) e avversario di op1-g1.",
+ "lontano_da": 300,
+ "elica_raggio": 1.69,
+ "elica_pale": 3,
+ "mozzo": 0.47,
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    0.45,
+    0.91
+   ]
+  ],
+  "bocche": [
+   [
+    1.74,
+    -0.61,
+    -0.77
+   ],
+   [
+    1.91,
+    -0.6,
+    -0.77
+   ],
+   [
+    2.08,
+    -0.58,
+    -0.77
+   ],
+   [
+    -1.74,
+    -0.61,
+    -0.77
+   ],
+   [
+    -1.91,
+    -0.6,
+    -0.77
+   ],
+   [
+    -2.08,
+    -0.58,
+    -0.77
+   ]
+  ],
+  "scarichi": [
+   [
+    0.58,
+    -0.16,
+    -1.17
+   ],
+   [
+    -0.58,
+    -0.16,
+    -1.17
+   ]
+  ],
+  "luci": [
+   [
+    5.25,
+    -0.2,
+    -0.17
+   ],
+   [
+    -5.25,
+    -0.2,
+    -0.17
+   ],
+   [
+    0,
+    0.61,
+    6.21
+   ]
+  ],
+  "serbatoi": [
+   [
+    0.75,
+    -0.6,
+    0.93
+   ],
+   [
+    -0.75,
+    -0.6,
+    0.93
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -1.3,
+    0.43
+   ]
+  ],
+  "dorso": [
+   [
+    0.46,
+    1.04,
+    2.38
+   ]
+  ],
+  "ala": [
+   [
+    2.56,
+    0.27,
+    0.93
+   ]
+  ],
+  "muso": [
+   [
+    0.0,
+    0.79,
+    -1.09
+   ]
+  ],
+  "coda": [
+   [
+    0.0,
+    2.09,
+    6.04
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    -0.35,
+    -2.97
+   ]
+  ]
+ },
+ "da_rifare": [
+  "È un P-40E; i dati di volo (dati/aerei/p40.json) sono del P-40B. A Clark Field c'erano tutti e due.",
+  "I vani delle ruote sono dipinti, come nell'originale: a carrello giù non sono incavati."
+ ],
+ "fonti": {
+  "misure": "Apertura 11,38 m, lunghezza 9,66 m (P-40E)",
+  "livrea": "Verde oliva 41 e grigio neutro 43, stelle col centro rosso solo su ala sinistra sopra e ala destra sotto: uso dell'aviazione dell'Esercito dal febbraio 1941 [DA VERIFICARE per i singoli aerei delle Filippine]"
+ },
+ "materiali": [
+  "vernice",
+  "vetro",
+  "cruscotto"
+ ],
+ "triangoli": {
+  "vicino": 57709,
+  "lontano": 2599
+ },
+ "texture_px": 4096,
+ "elica_verso": 1
+}

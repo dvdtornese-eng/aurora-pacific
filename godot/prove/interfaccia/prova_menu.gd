@@ -87,18 +87,18 @@ func prova_le_missioni_vengono_dalla_campagna() -> void:
 	uguale(_stelle_piene(m.casa.tasto_volo), 2, "le stelle della missione scelta stanno sulla prima schermata")
 	m.apri_voce(&"campagna")
 	await fotogrammi(3)
-	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
-	var pronte: Array[StringName] = SceltaVolo.campagna()
-	var m1: int = pronte.find(&"op3-m1")
-	var m2: int = pronte.find(&"op3-m2")
-	uguale(voci.size(), pronte.size(), "una voce per missione che il motore sa giocare")
-	verifica(_scritte(voci[m1]).contains("OVER THE ATOLL") and _scritte(voci[m1]).contains("Midway, June 4, 1942"), "titolo e luogo dai testi della missione")
-	uguale(_stelle_piene(voci[m1]), 2, "le stelle prese in op3-m1")
-	uguale(_stelle_piene(voci[m2]), 0, "guasto voluto: in op3-m2 nessuna")
-	(voci[m2] as Button).pressed.emit()
+	var c: SchermoCampagna = m.sopra as SchermoCampagna
+	uguale(c.operazione, 3, "si apre sull'operazione della missione scelta")
+	verifica(_scritte(c.tessere[0]).contains("OVER THE ATOLL") and _scritte(c).contains("Midway, June 4, 1942"), "titolo e luogo dai testi della missione")
+	uguale(_stelle_piene(c.tessere[0]), 2, "le stelle prese in op3-m1")
+	uguale(_stelle_piene(c.tessere[1]), 0, "guasto voluto: in op3-m2 nessuna")
+	verifica(not m.hangar.visible, "la carta copre tutto: l'hangar sotto non si disegna")
+	c.tessere[1].pressed.emit()
 	await fotogrammi(2)
 	uguale(SceltaVolo.missione, &"op3-m2", "missione scelta")
 	verifica(m.casa._riga_volo.text.contains("SIX AVENGERS"), "la prima schermata dice la missione nuova")
+	m.indietro()
+	verifica(m.hangar.visible and m.casa.visible, "chiusa la carta l'hangar torna")
 	m.apri_hangar()
 	verifica(m.vista.tasto_carico != null, "op3-m2 ha il siluro: c'è il carico")
 	m.torna_casa()
@@ -124,7 +124,7 @@ func prova_duello_e_battaglia_nascosti_senza_dati() -> void:
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
-	uguale((m.sopra as PannelloMenu)._fuocabili().size(), SceltaVolo.campagna().size(), "si va dritti alle missioni")
+	verifica(m.sopra is SchermoCampagna, "si va dritti alla campagna")
 	m.indietro()
 	SceltaVolo.cartella_libera = BASE + "/modi/"
 	m.casa.tasto_volo.pressed.emit()
@@ -142,6 +142,65 @@ func prova_il_libretto_del_pilota() -> void:
 	var testo: String = _scritte(m.sopra)
 	for atteso: String in ["PILOT RECORD", "LIEUTENANT (J.G.)", "ASIATIC-PACIFIC CAMPAIGN MEDAL", "\n6\n"]:
 		verifica(testo.contains(atteso), "nel libretto manca %s" % atteso.strip_edges())
+	verifica(not testo.contains("YOUR SQUADRON") and not testo.contains("IN MEMORIAM"), "senza compagni niente titoli vuoti")
+	m.indietro()
+	var c: Dictionary = Archivio.conto().leggi_carriera()
+	c["squadra"] = [{"id": 1, "n": "J. NOVAK", "a": 3, "v": 4, "s": 2, "r": 0}, {"id": 2, "n": "R. WHITLOCK", "a": 1, "v": 1, "s": 1, "r": 2},
+		{"id": 3, "n": "W. SANTORO", "a": 4, "v": 3, "s": 0, "r": 0}]
+	Compagni.registro(c, Compagni.GIAPPONE)["squadra"] = [{"id": 1, "n": "H. ABE", "a": 0, "v": 1, "s": 0, "r": 0}]
+	Archivio.conto().scrivi_carriera(c)
+	m.apri_voce(&"pilota")
+	await fotogrammi(3)
+	testo = _scritte(m.sopra)
+	for atteso: String in ["YOUR SQUADRON\nW. SANTORO\nLIEUTENANT (J.G.)\n4 kills · 3 flights\nR. WHITLOCK\nENSIGN\n1 kill · 1 flight\nWounded: back in 2 flights",
+			"YOUR SQUADRON · JAPANESE SIDE\nH. ABE\nENSIGN\n0 kills · 1 flight", "IN MEMORIAM\nJ. NOVAK\n3 kills · 4 flights"]:
+		verifica(testo.contains(atteso), "nel libretto manca «%s»: %s" % [atteso, testo])
+	dopo(v)
+
+
+## dal libretto alla classifica: chi non è entrato, l'attesa, la linea che cade, la riga che è la mia; dentro lo schermo in ogni formato
+func prova_la_classifica() -> void:
+	var v: Dictionary = prima()
+	var conto: ServizioConto = preload("res://prove/interfaccia/conto_finto.gd").new()
+	Archivio.apri(conto)
+	var m: MenuPrincipale = await menu_in(schermo("844x390"))
+	m.apri_voce(&"pilota")
+	await fotogrammi(3)
+	verifica(_scritte(m.sopra).contains("LEADERBOARD"), "sta nel libretto del pilota")
+	for b: Node in m.sopra.find_children("*", "Button", true, false):
+		if _scritte(b).contains("LEADERBOARD"):
+			(b as Button).pressed.emit()
+			break
+	await fotogrammi(3)
+	verifica(m.sopra is SchermoClassifica and _scritte(m.sopra).contains("SIGN IN"), "chi non è entrato legge come si fa")
+	(m.sopra as SchermoClassifica).accedi.emit()
+	await fotogrammi(3)
+	verifica(m.sopra is SchermataConto, "e arriva all'account")
+	m.chiudi_sopra()
+	conto.lento = true
+	m.apri_voce(&"classifica")
+	await fotogrammi(3)
+	verifica(_scritte(m.sopra).contains("LOADING"), "mentre arriva lo dice")
+	conto.in_classifica = {"codice": 0}
+	conto.rispondi.emit()
+	await fotogrammi(3)
+	verifica(_scritte(m.sopra).contains("No connection") and m.get_viewport().gui_get_focus_owner() != null, "senza linea: riprova, anche dal controller")
+	conto.lento = false
+	var righe: Array[Dictionary] = []
+	for i: int in 10:
+		righe.append({"nome": "Comandante Lunghissimo %d" % i if i == 1 else "Pilota %d" % i, "punti": 123456 - i * 1000})
+	conto.in_classifica = {"codice": 200, "righe": righe, "mio": 122456}
+	(m.sopra as SchermoClassifica).chiedi()
+	await fotogrammi(3)
+	var testo: String = _scritte(m.sopra)
+	verifica(testo.contains("1. Pilota 0\n123456") and testo.contains("10. Pilota 9") and testo.contains("YOUR POINTS: 122456"), "dieci righe e i miei punti: %s" % testo)
+	verifica(_scritte(m.sopra.find_child("Io", true, false)).contains("2. Comandante"), "la mia riga è accesa")
+	conto.in_classifica = {"codice": 200, "righe": [{"nome": "Uno", "punti": 5}, {"nome": "Due", "punti": 5}], "mio": 5}
+	(m.sopra as SchermoClassifica).chiedi()
+	await fotogrammi(3)
+	verifica(m.sopra.find_child("Io", true, false) == null, "a pari punti non si sa qual è la mia: nessuna accesa")
+	m.apri_voce(&"campagna")
+	m.chiudi_sopra()
 	dopo(v)
 
 

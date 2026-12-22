@@ -1,6 +1,6 @@
 {
  "titolo": "AURORA PACIFIC 3D",
- "protagonista": "f6f",
+ "protagonista": "f4u",
  "avversario": "a6m",
  "mappa": "midway",
  "ambiente": { "ora": 6.35, "livello": 0.35, "foschia": 0.0, "tempo": 100.0 },
@@ -17,8 +17,8 @@
     { "id": 3, "tipo": "protagonista", "segue": 1, "posto": [-15, 1.2, 14], "ritardo": 0.3 },
     { "id": 4, "tipo": "protagonista", "segue": 1, "posto": [-29, 2.6, 27], "ritardo": 0.45 }
    ],
-   "camera": { "chi": 1, "da": [[-0.3, [43, 12, 36]], [2.6, [36, 8, -6]]], "guarda": [[-0.3, [-4, 0, 8]], [2.6, [1, 0, 9]]], "campo": 34, "mano": 0.4 },
-   "camera_in_piedi": { "da": [[-0.3, [34, 17, 50]], [2.6, [30, 13, 36]]], "guarda": [[-0.3, [-1, -2, 8]], [2.6, [1, -2, 8]]], "campo": 62 }
+   "camera": { "chi": 1, "da": [[-0.3, [43, 12, 36]], [2.6, [36, 8, -6]]], "guarda": [[-0.3, [-4, 0, 10.5]], [2.6, [1, 0, 12]]], "campo": 36, "mano": 0.4 },
+   "camera_in_piedi": { "da": [[-0.3, [57, 36, -20]], [2.6, [56, 28, -4]]], "guarda": [[-0.3, [-2, 0, 13]], [2.6, [-6, 0, 11.6]]], "campo": 57.2 }
   },
   {
    "nome": "Il pilota", "da": 2.2, "a": 3.96,
@@ -29,18 +29,25 @@
     { "id": 1, "tipo": "protagonista", "prua": 20, "vel": 118, "piega": [[0.5, 0], [1.9, 10]], "passa": [3700, 1520, -3000], "guarda": "sole", "guarda_da": 0.35 },
     { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [-16, 0.5, 12], "ritardo": 0.25 }
    ],
-   "camera": { "chi": 1, "telaio": "aereo", "da": [[0, [1.55, 1.55, -1.35]], [1.8, [1.35, 1.5, -1.05]]], "guarda": [0, 1.12, 0.62], "campo": 22, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },
-   "camera_in_piedi": { "campo": 38 }
+   "camera": { "chi": 1, "telaio": "aereo", "dagli_occhi": true, "da": [[0, [1.92, 0.2, 0.0]], [1.8, [1.72, 0.22, -0.62]]], "guarda": [0, -0.06, -0.1], "campo": 24, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },
+   "camera_in_piedi": { "guarda": [0, 0.06, 0.0], "campo": 34 },
+   "se_opaco": {
+    "si_vede": "Il muso, l'elica e l'ala a gabbiano del nostro caccia, nella luce bassa del sole. Comincia a inclinarsi.",
+    "si_gira": "Agganciata davanti all'ala destra, si inclina con lui e scivola indietro; dietro, il gregario.",
+    "suoni": [ { "suono": "vento", "t": 0, "lungo": 1.76, "forza": 0.3 }, { "suono": "sale", "t": 0.86, "lungo": 0.9, "forza": 0.3 } ],
+    "camera": { "chi": 1, "telaio": "aereo", "da": [[0, [5.6, 0.5, -8.2]], [1.8, [6.6, 0.9, -5.4]]], "guarda": [[0, [-0.4, 0.3, -0.4]], [1.8, [-0.4, 0.3, 0.6]]], "campo": 46, "mano": 0.5, "morbida": 0.08 },
+    "camera_in_piedi": { "da": [[0, [4.4, 0.6, -10.2]], [1.8, [5.2, 1.0, -8.4]]], "guarda": [[0, [-0.2, 0.3, -1.4]], [1.8, [-0.2, 0.3, -0.9]]], "campo": 60 }
+   }
   },
   {
-   "nome": "Dal sole", "da": 3.96, "a": 5.73,
+   "nome": "Dal sole", "da": 3.96, "a": 5.73, "fitta": true,
    "si_vede": "Tre Zero scendono dal sole sparando. I nostri si aprono, due di qua e uno di là; il primo Zero passa sopra la testa.",
    "si_gira": "Dietro la formazione, contro luce. Un colpo di vento al passaggio.",
    "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.9 } ],
    "aerei": [
     { "id": 90, "tipo": "nessuno", "prua": 74, "vel": 112, "passa": [3600, 1700, -3300] },
     { "id": 1, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.35, 0], [1.7, -72]], "carico": [[0.5, 1], [1.7, 4.2]], "passa": [-7, -2.0, -26], "passa_vicino": 90 },
-    { "id": 2, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.55, 0], [1.9, -70]], "carico": [[0.7, 1], [1.9, 3.8]], "passa": [-21, 1.0, -38], "passa_vicino": 90 },
+    { "id": 2, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.55, 0], [1.9, -70]], "carico": [[0.7, 1], [1.9, 3.8]], "passa": [-18.5, 1.6, -45], "passa_vicino": 90 },
     { "id": 3, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.45, 0], [1.8, 72]], "carico": [[0.6, 1], [1.8, 4.0]], "passa": [9, -1.5, -21], "passa_vicino": 90 },
     { "id": 11, "tipo": "avversario", "prua": 256, "vel": 158, "salita": -17, "carico": [[0.6, 1], [1.6, 3]], "piega": [[0.5, 0], [1.6, 28]], "passa": [1, 8.0, -6], "passa_a": 1.66, "passa_vicino": 90,
       "punta": 1, "mira": [[0, [-3, 3, -4]], [0.8, [3, 5, 0]]], "mira_peso": [[0.65, 1], [1.05, 0]] },
@@ -54,7 +61,7 @@
     { "chi": 12, "su": 3, "arma": "tipo99_1", "bocche": [0, 1], "da": 0.12, "a": 0.85 }
    ],
    "camera": { "chi": 90, "da": [[0, [1.5, 1.6, 0]], [1.8, [1, 1.0, 0]]], "guarda": [[0, [0, 8, -60]], [1.8, [0, 11, -60]]], "campo": 48, "mano": 0.7, "scosse": [[1.64, 1.2]] },
-   "camera_in_piedi": { "da": [[0, [0.5, 3.4, 22]], [1.8, [0.5, 2.6, 20]]], "guarda": [[0, [0, 9, -60]], [1.8, [0, 13, -60]]], "campo": 70 }
+   "camera_in_piedi": { "da": [[0, [0.5, 3.4, 22]], [1.8, [0.5, 2.6, 20]]], "guarda": [[0, [0, 9, -60]], [1.8, [0, 13, -60]]], "campo": 78.7 }
   },
   {
    "nome": "In coda", "da": 5.73, "a": 7.49,
@@ -63,12 +70,12 @@
    "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.6 } ],
    "aerei": [
     { "id": 11, "tipo": "avversario", "prua": 318, "vel": 118, "salita": -5, "piega": [[-3, -48], [0.1, -52], [1.7, 48]], "carico": [[-0.2, 1.6], [0.8, 1.0], [1.7, 1.9]], "passa": [3300, 300, -5000] },
-    { "id": 1, "tipo": "protagonista", "segue": 11, "posto": [0, -0.6, 42], "ritardo": 0.36, "giri": 1.0,
+    { "id": 1, "tipo": "protagonista", "segue": 11, "posto": [0, -0.6, 35], "ritardo": 0.3, "giri": 1.0,
       "punta": 11, "mira": [[0, [4, 1.5, 0]], [0.8, [2.6, 0.9, 0]], [1.7, [0.5, 0.5, 0]]] }
    ],
    "spari": [ { "chi": 1, "su": 11, "arma": "m2_50", "da": 0.3, "a": 1.65 } ],
-   "camera": { "chi": 1, "da": [[0, [3.4, 3.8, 16.5]], [1.8, [2.6, 3.4, 15]]], "guarda": [2.2, -1.2, -20], "campo": 40, "mano": 0.6, "scosse": [[0.3, 0.25], [0.6, 0.2], [0.9, 0.22], [1.2, 0.2], [1.5, 0.22]] },
-   "camera_in_piedi": { "da": [[0, [1.5, 5.2, 17]], [1.8, [1.2, 4.8, 15.5]]], "guarda": [0.6, 0.6, -30], "campo": 58 }
+   "camera": { "chi": 1, "da": [[0, [3.2, 4.6, 24.5]], [1.8, [2.4, 4.2, 22.5]]], "guarda": [1.4, -1.4, -20], "campo": 41, "mano": 0.6, "scosse": [[0.3, 0.25], [0.6, 0.2], [0.9, 0.22], [1.2, 0.2], [1.5, 0.22]] },
+   "camera_in_piedi": { "da": [[0, [1.0, 7.5, 30]], [1.8, [0.8, 7.0, 28]]], "guarda": [0.3, 1.5, -30], "campo": 68.1 }
   },
   {
    "nome": "A segno", "da": 7.49, "a": 8.67,
@@ -88,21 +95,7 @@
    "camera_in_piedi": { "da": [[0, [5.5, 3.6, -15]], [1.2, [5.0, 3.0, -12.5]]], "guarda": [0, 1.4, 5], "campo": 58 }
   },
   {
-   "nome": "Sul mare", "da": 8.67, "a": 9.84,
-   "si_vede": "Un cacciatorpediniere vira a tutta forza e spara; il nostro aereo gli passa sopra fra gli scoppi, uno Zero scappa.",
-   "si_gira": "Bassa sull'acqua, nella scia della nave. L'aereo entra da sopra la camera.",
-   "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.6 }, { "suono": "mare", "t": 0, "lungo": 1.2, "forza": 0.5 } ],
-   "navi": [ { "id": 21, "tipo": "fletcher", "pos": [8000, 0, -3600], "prua": 325, "nodi": 33, "virata": 1.8 } ],
-   "aerei": [
-    { "id": 1, "tipo": "protagonista", "prua": 303, "vel": 126, "piega": [[0.2, 4], [1.5, 48]], "carico": [[0.2, 1], [1.4, 2.8]], "salita": 2, "passa": [8105, 22, -3530], "passa_a": 0.14, "giri": 1.0 },
-    { "id": 12, "tipo": "avversario", "prua": 212, "vel": 118, "piega": [[0, -8], [1.4, -52]], "carico": [[0, 1], [1.4, 2.2]], "passa": [7985, 52, -3560], "passa_a": 0.5 }
-   ],
-   "contraerea": [ { "chi": 21, "su": 12, "da": -0.7, "a": 1.1, "colpi": 16, "scoppi": 5, "raggio": 26, "minima": 16, "grandi": [10, 16] } ],
-   "camera": { "chi": 0, "da": [[0, [8109, 13, -3524]], [1.2, [8104, 14, -3528]]], "guarda_chi": 0, "guarda": [[0, [8000, 27, -3600]], [1.2, [7996, 34, -3606]]], "campo": 44, "mano": 0.9, "scosse": [[0.14, 0.9]] },
-   "camera_in_piedi": { "campo": 62 }
-  },
-  {
-   "nome": "In mare", "da": 9.84, "a": 11.61,
+   "nome": "In mare", "da": 8.67, "a": 10.43,
    "si_vede": "Lo Zero in fiamme entra in acqua contro il riflesso del sole: vampa, colonna d'acqua, rottami.",
    "si_gira": "Ferma a cinquanta metri, al pelo dell'onda; trema all'urto.",
    "suoni": [ { "suono": "mare", "t": 0, "lungo": 1.77, "forza": 0.6 } ],
@@ -118,7 +111,105 @@
    "camera_in_piedi": { "guarda": [[0, [7900, 15, -5246]], [0.5, [7901, 10, -5206]], [1.8, [7901, 16, -5198]]], "campo": 66 }
   },
   {
-   "nome": "Dal fumo", "da": 11.61, "a": 12.79,
+   "nome": "La flotta", "da": 10.43, "a": 12.79,
+   "si_vede": "La portaerei taglia l'onda a tutta forza coi suoi cacciatorpediniere; quattro Corsair passano bassi di fianco al ponte e sopra la testa.",
+   "si_gira": "Al pelo dell'acqua davanti alla prua, si alza piano; la nave viene addosso.",
+   "ambiente": { "ora": 7.1, "livello": 0.3 },
+   "suoni": [ { "suono": "colpo", "t": 0.59, "forza": 0.9 }, { "suono": "mare", "t": 0, "lungo": 2.36, "forza": 0.6 } ],
+   "navi": [
+    { "id": 21, "tipo": "yorktown", "classe": "portaerei", "pos": [14000, 0, -9000], "prua": 340, "nodi": 32 },
+    { "id": 22, "tipo": "fletcher", "pos": [14333.7, 0, -8770.3], "prua": 340, "nodi": 32 },
+    { "id": 23, "tipo": "fletcher", "pos": [13861.7, 0, -8502.7], "prua": 340, "nodi": 32 }
+   ],
+   "aerei": [
+    { "id": 1, "tipo": "protagonista", "prua": 340, "vel": 122, "piega": [[1.9, 0], [3.1, 16]], "salita": 1, "passa": [13975.7, 37, -9195.5], "passa_a": 1.85, "giri": 1.0 },
+    { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [17, 2.0, 20], "ritardo": 0.25 },
+    { "id": 3, "tipo": "protagonista", "segue": 1, "posto": [-2, 6.0, 56], "ritardo": 0.4 },
+    { "id": 4, "tipo": "protagonista", "segue": 1, "posto": [16, 8.0, 84], "ritardo": 0.5 }
+   ],
+   "camera": { "chi": 0, "da": [[0, [13971.6, 7, -9218.5]], [2.4, [13977.1, 11, -9215.2]]], "guarda_chi": 0, "guarda": [[0, [13982.7, 25, -9100.2]], [2.4, [13975.6, 30, -9108.2]]], "campo": 44, "mano": 0.7, "scosse": [[1.95, 1.1]] },
+   "camera_in_piedi": { "da": [[0, [13949.5, 7, -9285.0]], [2.4, [13952.5, 11, -9282.9]]], "guarda": [[0, [13981.8, 35, -9099.8]], [2.4, [13977.7, 43, -9111.1]]], "campo": 70.2 }
+  },
+  {
+   "nome": "Il siluro", "da": 12.79, "a": 14.55, "mappa": "rabaul",
+   "si_vede": "Nella baia di Rabaul, sotto i vulcani, un Avenger a pelo d'acqua lascia il siluro contro un incrociatore che gli spara.",
+   "si_gira": "Dietro e di lato, bassa quanto lui; il siluro si stacca e cade in acqua.",
+   "ambiente": { "ora": 7.4, "livello": 0.3, "foschia": 0.05 },
+   "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.5 }, { "suono": "mare", "t": 0, "lungo": 1.76, "forza": 0.3 } ],
+   "navi": [
+    { "id": 51, "tipo": "nagara", "classe": "incrociatore", "squadra": 1, "pos": [3000, 0, 5250], "prua": 98, "nodi": 28, "virata": 0.9 },
+    { "id": 52, "tipo": "fubuki", "squadra": 1, "pos": [2100, 0, 4750], "prua": 80, "nodi": 30 }
+   ],
+   "aerei": [
+    { "id": 41, "tipo": "tbf", "prua": 9, "vel": 86, "piega": [[0, -5], [0.4, 0], [1.2, 0], [1.8, 10]], "salita": [[0.3, 0], [1.8, 3]], "passa": [2820, 15, 6420], "passa_a": 0, "giri": 1.0 },
+    { "id": 42, "tipo": "tbf", "segue": 41, "posto": [24, 7, -75], "ritardo": 0.5, "giri": 1.0 }
+   ],
+   "ordigni": [ { "id": 61, "tipo": "siluro_mk13", "chi": 41, "t": 0.12 } ],
+   "contraerea": [ { "chi": 51, "su": 42, "da": -0.7, "a": 1.8, "colpi": 14, "scoppi": 5, "raggio": 46, "minima": 30, "grandi": [10, 17] } ],
+   "camera": { "chi": 41, "da": [[0, [13, -2.0, 24]], [1.8, [11, -3.5, 21]]], "guarda": [[0, [-1, -3, -30]], [1.8, [-1, -4, -30]]], "campo": 42, "mano": 0.8 },
+   "camera_in_piedi": { "da": [[0, [7, 3, 40]], [1.8, [6.5, 2, 37]]], "guarda": [[0, [1.5, -4, -30]], [1.8, [1.5, -5, -30]]], "campo": 68.1 }
+  },
+  {
+   "nome": "A segno sulla nave", "da": 14.55, "a": 16.9, "mappa": "rabaul",
+   "si_vede": "Il siluro scoppia contro la fiancata: una colonna d'acqua più alta degli alberi, poi il fuoco a poppa. L'Avenger scavalca la nave.",
+   "si_gira": "Dalla baia, bassa sull'acqua, con i vulcani dietro la nave.",
+   "ambiente": { "ora": 7.4, "livello": 0.3, "foschia": 0.05 },
+   "suoni": [ { "suono": "mare", "t": 0, "lungo": 2.35, "forza": 0.5 } ],
+   "navi": [ { "id": 51, "tipo": "nagara", "classe": "incrociatore", "squadra": 1, "pos": [3000, 0, 5250], "prua": 98, "nodi": 26, "virata": 0.9 } ],
+   "aerei": [
+    { "id": 41, "tipo": "tbf", "prua": 12, "vel": 90, "salita": [[0, 3], [1.6, 9]], "piega": [[0.6, 0], [2.2, 38]], "passa": [3057.2, 52, 5288.3], "passa_a": 0.7, "giri": 1.0 }
+   ],
+   "contraerea": [ { "chi": 51, "su": 41, "da": -0.7, "a": 0.55, "colpi": 12, "scoppi": 4, "raggio": 52, "minima": 32, "grandi": [10, 16] } ],
+   "eventi": [
+    { "t": 0.59, "evento": "SILURO_A_SEGNO", "nave": [51, [8.0, 0, 6]], "verso": [0, 0, 1], "forza": 1.4 },
+    { "t": 1.18, "evento": "ESPLOSIONE", "nome": "santabarbara", "nave": [51, [0, 12, 40]], "forza": 1.5 },
+    { "t": 1.2, "evento": "INCENDIO", "chi": 51, "nome": "ponte", "locale": [0, 10, 38], "forza": 1.0 }
+   ],
+   "camera": { "chi": 0, "da": [[0, [3005.1, 8, 5457.7]], [2.4, [3002.4, 10, 5448.3]]], "guarda_chi": 0, "guarda": [[0, [3013.9, 30, 5251.9]], [2.4, [3019.8, 40, 5252.8]]], "campo": 46, "mano": 0.8, "scosse": [[0.66, 2.0], [1.26, 1.3]] },
+   "camera_in_piedi": { "da": [[0, [3068.6, 8, 5451.5]], [2.4, [3065.5, 10, 5445.0]]], "guarda": [[0, [3009.9, 38, 5251.4]], [2.4, [3015.8, 50, 5252.2]]], "campo": 66 }
+  },
+  {
+   "nome": "Il vulcano", "da": 16.9, "a": 18.67, "mappa": "rabaul",
+   "si_vede": "Due Corsair in virata stretta attorno al cratere del Tavurvur; dietro, la baia nel sole basso.",
+   "si_gira": "Dietro e sopra il capo, che si inclina sul cratere.",
+   "ambiente": { "ora": 7.0, "livello": 0.3, "foschia": 0.05 },
+   "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.5 }, { "suono": "vento", "t": 0, "lungo": 1.77, "forza": 0.4 } ],
+   "aerei": [
+    { "id": 1, "tipo": "protagonista", "prua": 300, "vel": 116, "piega": [[-1, 10], [0.9, 62]], "carico": [[-1, 1.1], [0.9, 2.4], [1.8, 3.0]], "passa": [3560, 262, 2480], "passa_a": 0.7, "giri": 1.0 },
+    { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [-17, -2, -27], "ritardo": 0.25, "giri": 1.0 }
+   ],
+   "camera": { "chi": 1, "da": [[0, [-13, 0.5, 33]], [1.8, [-9, 2, 29]]], "guarda": [[0, [3, 1.5, -20]], [1.8, [5, 1, -20]]], "campo": 46, "mano": 0.6 },
+   "camera_in_piedi": { "da": [[0, [-9, 2, 42]], [1.8, [-6, 3, 38]]], "guarda": [[0, [2, 9, -10]], [1.8, [3, 8.5, -10]]], "campo": 60 }
+  },
+  {
+   "nome": "Il temporale", "da": 18.67, "a": 19.85,
+   "si_vede": "Un Corsair nel temporale, sotto un cielo nero; un fulmine lo stacca dalle nuvole.",
+   "si_gira": "Di lato e un poco davanti, scossa dal vento.",
+   "ambiente": { "ora": 17.2, "livello": 2.3, "tempo": 1990.69 },
+   "suoni": [ { "suono": "vento", "t": 0, "lungo": 1.18, "forza": 0.9 }, { "suono": "tuono", "t": 0.26, "forza": 0.9 } ],
+   "aerei": [ { "id": 1, "tipo": "protagonista", "prua": 40, "vel": 108, "piega": [[-0.5, -9], [0.3, 7], [1.2, -5]], "passa": [9000, 420, -7000], "vita": 2.0, "giri": 1.0 } ],
+   "camera": { "chi": 1, "da": [[0, [14, 1.0, -13]], [1.2, [15, 1.5, -10]]], "guarda": [0, 0.4, 1.0], "campo": 42, "mano": 1.6 },
+   "camera_in_piedi": { "da": [[0, [19.8, 2.0, -11]], [1.2, [20, 2.5, -8.5]]], "guarda": [0, 3.2, 1.0], "campo": 65.9 }
+  },
+  {
+   "nome": "Testa a testa", "da": 19.85, "a": 21.61, "fitta": true,
+   "si_vede": "Il Corsair viene addosso alla camera con le sei mitragliatrici accese; lo Zero che gli spara contro passa a un soffio.",
+   "si_gira": "Davanti al muso, che cresce nel quadro.",
+   "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.7 } ],
+   "aerei": [
+    { "id": 1, "tipo": "protagonista", "prua": 250, "vel": 120, "piega": [[1.1, 0], [1.9, -34]], "carico": [[1.1, 1], [1.8, 2.2]], "passa": [3600, 1500, -3600], "giri": 1.0,
+      "punta": 11, "mira": [[0, [1.5, 0.5, 0]], [1.2, [-1, 0.3, 0]]], "mira_peso": [[1.0, 1], [1.35, 0]] },
+    { "id": 11, "tipo": "avversario", "prua": 70, "vel": 128, "piega": [[1.0, 0], [1.9, 40]], "carico": [[1.0, 1], [1.8, 2.4]], "passa": [9, 9, -4], "passa_a": 1.36, "passa_vicino": 1 }
+   ],
+   "spari": [
+    { "chi": 1, "su": 11, "arma": "m2_50", "da": 0.06, "a": 1.05 },
+    { "chi": 11, "su": 1, "arma": "tipo97", "bocche": [2, 3], "da": 0.1, "a": 0.95 }
+   ],
+   "camera": { "chi": 1, "da": [[0, [4.6, 1.2, -25]], [1.8, [3.4, 0.6, -15]]], "guarda": [[0, [0, 0.4, 0]], [1.8, [0, 0.4, 0]]], "campo": 34, "mano": 0.8, "scosse": [[0.1, 0.25], [0.35, 0.22], [0.6, 0.25], [0.85, 0.22], [1.34, 1.6]] },
+   "camera_in_piedi": { "da": [[0, [4.0, 2.6, -31]], [1.8, [3.0, 1.8, -21]]], "guarda": [0, 0.8, 0], "campo": 55 }
+  },
+  {
+   "nome": "Dal fumo", "da": 21.61, "a": 23.38, "fitta": true,
    "si_vede": "Il nostro aereo esce dalla palla di fuoco e passa a pochi metri.",
    "si_gira": "Ferma sopra la barriera, lo segue e resta indietro quando passa.",
    "suoni": [ { "suono": "sale", "t": 0.58, "lungo": 0.6, "forza": 0.25 } ],
@@ -126,23 +217,23 @@
     { "id": 1, "tipo": "protagonista", "prua": 70, "vel": 130, "salita": -1, "piega": [[-0.6, -28], [1.0, 24]], "carico": [[0, 1], [1.2, 2.5]], "passa": [4050, 62, -5600], "passa_a": 0.86, "giri": 1.0 }
    ],
    "eventi": [ { "t": -0.3, "evento": "ESPLOSIONE", "nome": "aereo", "dove": [1, 0.42], "forza": 1.3 } ],
-   "camera": { "chi": 0, "da": [4054, 58.5, -5595], "guarda_chi": 1, "guarda": [0, 0.3, 0], "campo": [[0, 30], [0.8, 52]], "mano": 0.8, "morbida": 0.05, "scosse": [[0.84, 2.2]] },
+   "camera": { "chi": 0, "da": [4057, 56, -5591], "guarda_chi": 1, "guarda": [0, 0.3, 0], "campo": [[0, 30], [0.8, 52]], "mano": 0.8, "morbida": 0.05, "scosse": [[0.84, 2.2]] },
    "camera_in_piedi": { "campo": [[0, 44], [0.8, 70]] }
   },
   {
-   "nome": "Il titolo", "da": 12.79, "a": 15.0,
-   "si_vede": "I quattro si riuniscono verso il sole. Entra il titolo, poi nero.",
+   "nome": "Il titolo", "da": 23.38, "a": 27.0,
+   "si_vede": "I quattro si riuniscono verso il sole. Entra il titolo e resta: è l'ultima immagine finché il gioco non è pronto.",
    "si_gira": "Da dietro, si allontana piano.",
-   "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.6 }, { "suono": "colpo", "t": 0.58, "forza": 1.0 }, { "suono": "vento", "t": 0, "lungo": 2.2, "forza": 0.35 } ],
+   "suoni": [ { "suono": "colpo", "t": 0, "forza": 0.6 }, { "suono": "colpo", "t": 0.58, "forza": 1.0 }, { "suono": "vento", "t": 0, "lungo": 3.6, "forza": 0.35 } ],
    "aerei": [
     { "id": 1, "tipo": "protagonista", "prua": 66, "vel": 118, "piega": [[0, 18], [1.8, 0]], "carico": [[0, 1.05], [2.2, 1.0]], "salita": 3, "passa": [3300, 1400, -4300] },
     { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [15, 0.8, 13], "ritardo": 0.25 },
     { "id": 3, "tipo": "protagonista", "segue": 1, "posto": [-15, 1.0, 14], "ritardo": 0.3 },
     { "id": 4, "tipo": "protagonista", "segue": 1, "posto": [-29, 2.2, 27], "ritardo": 0.45 }
    ],
-   "titolo": { "da": 0.45, "entra": 0.4, "nero": 0.4, "alto": 0.36, "alto_in_piedi": 0.3 },
-   "camera": { "chi": 1, "da": [[0, [-6, 2.5, 66]], [2.2, [-6, 1, 78]]], "guarda": [-7.5, 10, 0], "campo": 40, "mano": 0.4 },
-   "camera_in_piedi": { "da": [[0, [-6, 4, 98]], [2.2, [-6, 3, 112]]], "guarda": [-7, 17, 0], "campo": 62 }
+   "titolo": { "da": 0.45, "entra": 0.4, "nero": 0, "alto": 0.34, "alto_in_piedi": 0.3 },
+   "camera": { "chi": 1, "da": [[0, [-6, 2.5, 66]], [3.6, [-6, 0, 88]]], "guarda": [-9.5, 10, 0], "campo": 42, "mano": 0.4 },
+   "camera_in_piedi": { "da": [[0, [-6, 4, 98]], [3.6, [-6, 2, 124]]], "guarda": [-9.5, 17, 0], "campo": 72.3 }
   }
  ]
 }

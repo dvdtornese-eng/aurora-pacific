@@ -5,7 +5,8 @@ extends SchermataPalco
 ## RIPROVA, PROSSIMA (solo se si è vinto) e MENU.
 ## Che cosa legge dalla partita: esito, secondi(), giocatore.tipo e giocatore.vivo; e
 ##   resoconto() -> Dictionary = {"stelle": [bool, bool, bool], "abbattuti", "bombardieri", "terra", "navi", "portaerei",
-##                            "colpi_a_segno", "sganciate", "a_bersaglio", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi"}   (tutto facoltativo)
+##                            "colpi_a_segno", "sganciate", "a_bersaglio", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi",
+##                            "compagni": [{gruppo, posto, abbattuti, vivo, salvo}]}   (tutto facoltativo)
 ## Le condizioni delle stelle le giudica il motore, che conosce la missione: qui si mostrano e basta.
 
 const RITARDO_STELLE: float = 0.45
@@ -95,10 +96,14 @@ func imposta_esito(p: Partita) -> void:
 	if vinta:   # nelle missioni vincere è riuscire l'obiettivo della prima stella: vale anche se la partita non dice le stelle
 		dati["stelle"] = [true, false, false]
 	dati.merge(_resoconto, true)
+	dati["dati_missione"] = missione
 	rapporto = Archivio.fine_missione(dati)
-	_prossima = SceltaVolo.dopo(StringName(id)) if vinta else &""
+	# con la campagna tutta aperta si va avanti anche senza aver vinto (Davide, 22/12: «in modo che posso scegliere tutti i quadri»)
+	_prossima = StatoCampagna.dopo(StringName(id)) if vinta or not StatoCampagna.graduale else &""
+	if _prossima == StringName(id):
+		_prossima = &""
 	if _abbandono:
-		palco.metti(PILOTI.get("usa"))
+		palco.metti(Scorta.volto(missione))
 	else:
 		var parte: String = "vittoria" if vinta else "sconfitta"
 		var chiave: String = "%s.debriefing.%s" % [id, parte]
@@ -155,7 +160,7 @@ func _aggiorna_testi() -> void:
 	_riempi_carta()
 
 
-## nel cartoncino: i tre numeri, la frase del capo, ciò che la carriera ha dato
+## nel cartoncino: i tre numeri, la frase del capo, chi non è tornato, ciò che la carriera ha dato
 func _riempi_carta() -> void:
 	var c: VBoxContainer = _colonna_nuova()
 	c.add_theme_constant_override("separation", int(5.0 * _p))
@@ -174,6 +179,11 @@ func _riempi_carta() -> void:
 			_frase_detta = RigheMenu.testo(frasi[clampi(frase_ora, 0, frasi.size() - 1)], _p, 17.0 * _corpo, TemaUI.CREMA)
 			_frase_detta.name = "Frase"
 		c.add_child(_frase_detta)
+	var persi: PackedStringArray = _compagni()
+	if not persi.is_empty():
+		var l: Label = RigheMenu.testo("\n".join(persi), _p, 13.0 * _corpo, TemaUI.CREMA)
+		l.name = "Compagni"
+		c.add_child(l)
 	var premi: PackedStringArray = _premi()
 	if not premi.is_empty():
 		var l: Label = RigheMenu.testo(" · ".join(premi), _p, 13.0 * _corpo, TemaUI.AMBRA)
@@ -197,6 +207,8 @@ func _riempi_foglio() -> void:
 		c.add_child(intero)
 	for riga: String in _premi():
 		c.add_child(RigheMenu.testo(riga, _p, 14.0 * _corpo, TemaUI.AMBRA))
+	for riga: String in _compagni():
+		c.add_child(RigheMenu.testo(riga, _p, 14.0 * _corpo, TemaUI.CREMA))
 	for v: Array in _voci():
 		c.add_child(RigheMenu.dato(Traduzioni.t(v[0]).to_upper(), v[1], _p))
 	if int(rapporto.get("punti", 0)) > 0:
@@ -262,6 +274,20 @@ func _premi() -> PackedStringArray:
 	for a: String in rapporto.get("aerei", []):
 		var s: SchedaMezzo = CatalogoHangar.scheda(StringName(a))
 		r.append(Traduzioni.t("{}: unlocked", [s.nome if s != null else a.to_upper()]))
+	for n: Dictionary in rapporto.get("compagni", []):
+		if n["tipo"] == "promosso":
+			r.append("%s: %s" % [n["nome"], Traduzioni.t(RegoleCarriera.NOMI_GRADO[n["grado"]])])
+	return r
+
+
+## chi della squadriglia non è tornato, o è tornato ferito
+func _compagni() -> PackedStringArray:
+	var r: PackedStringArray = []
+	for n: Dictionary in rapporto.get("compagni", []):
+		if n["tipo"] == "caduto":
+			r.append("%s %s" % [n["nome"], Traduzioni.t("was shot down and did not come back.")])
+		elif n["tipo"] == "ferito":
+			r.append("%s %s" % [n["nome"], Traduzioni.t("was shot down, but bailed out and is back wounded.")])
 	return r
 
 
@@ -361,7 +387,7 @@ func impagina() -> void:
 	var peso: float = 1.5     # il principale è più largo degli altri
 	var unita: float = (fila - spazio * (tasti.size() - 1)) / (tasti.size() - 1 + peso)
 	var avanti: float = fila_x
-	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION"}
+	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION" if principale == tasto_avanti else "NEXT"}
 	for b: Button in tasti:
 		b.set_meta(&"genere", "via" if b == principale else "targa")
 		var w: float = unita * (peso if b == principale else 1.0)

@@ -1,0 +1,223 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota sul mare, z sud; la Mikuma comincia a (8500, -10500), in mare aperto a ovest di Midway, perché lì le nuvole lasciano libera la vista dai picchiatori alle navi: spostandole si perde il fumo da riconoscere. Il fumo che si vede da lontano è la nafta che brucia sul mare subito dietro la Mikuma (ambiente.fumi, che sta fermo: per questo le navi vanno piano); quello del ponte, da cinque chilometri, è troppo piccolo. Le quattro navi vanno a ovest-nord-ovest e i picchiatori arrivano da sud, dal lato del sole: la nave ferita è a destra, l'altra a sinistra. La contraerea tace due volte, quando i caccia mitragliano la scorta: è la porta per scendere. Per sapere se il giocatore spara ancora DOPO che la nave si è fermata, gli inneschi «conta_…» tengono il conto dei colpi tirati fino a cinque secondi dopo l'ordine: «infierisce» scatta al primo gradino superato dopo. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "id": "op3-s2",
+ "formato": 4,
+ "durata_prevista_s": [160, 370],
+ "apertura_s": 15,
+ "ambiente": {"mappa": "mare", "data": "1942-06-06", "fuso": -12, "lat": 29.5, "lon": 174.0, "ora": 11.83, "livello": 0.1, "foschia": 0.08, "vento": [1.8, 0, -1.8], "fumi": [{"pos": [8627, -10454], "tipo": "corazzata_in_porto", "brucia": "medio"}]},
+ "area": {"centro": [8500, -9000], "raggio_m": 15000, "tetto_m": 5200, "richiamo": "op3-s2.radio.torna"},
+ "regole": {"attaccanti_sul_giocatore_max": 2},
+ "ripiego_modelli": {"f4f": "f6f", "mikuma": "mogami", "arashio": "fubuki", "asashio": "fubuki"},
+ "punti": {
+  "ritrovo": [13300, 900, -7900],
+  "casa": [17500, 700, -17500]
+ },
+ "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bombe_500_100_100", "pos": [9890, 3050, -4224], "rotta": 341, "velocita": 82, "manetta": 0.7},
+ "gruppi": [
+  {"id": "capo", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "carico": "bomba_1000", "accanto": {"a": "giocatore", "scarto": [75, -50, 8]}, "compito": {"tipo": "picchiata", "bersagli": ["mikuma"], "aerei_per_bersaglio": 1, "separa_a_m": 1650, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 130, "uscita": "ritrovo"}},
+  {"id": "gregari", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "carico": "bomba_1000", "accanto": {"a": "giocatore", "scarto": [-60, 45, -4]}, "compito": {"tipo": "picchiata", "bersagli": ["mikuma"], "aerei_per_bersaglio": 2, "separa_a_m": 1650, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 130, "uscita": "ritrovo"}},
+  {"id": "coda", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "carico": "bomba_1000", "accanto": {"a": "giocatore", "scarto": [-700, 120, 60]}, "compito": {"tipo": "rotta", "punti": [[8800, 2900, -7200], [7000, 2900, -7900], [7200, 2900, -6200], [9200, 2900, -5600]], "poi": "gira"}},
+  {"id": "caccia_a", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano", "pos": [10200, 1500, -4800], "rotta": 338, "velocita": 105, "compito": {"tipo": "rotta", "punti": [[9800, 900, -6600], [9400, 320, -8200]], "poi": "avanti"}, "obbedisce": false},
+  {"id": "caccia_b", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano", "pos": [9820, 1450, -4920], "rotta": 334, "velocita": 105, "compito": {"tipo": "rotta", "punti": [[8700, 900, -6600], [7200, 320, -8800]], "poi": "avanti"}, "obbedisce": false}
+ ],
+ "navi": [
+  {"id": "mikuma", "tipo": "mikuma", "classe": "incrociatore", "parte": "giappone", "pos": [8500, 0, -10500], "rotta": 290, "nodi": 10, "resiste": 11, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "mogami", "tipo": "mogami", "classe": "incrociatore", "parte": "giappone", "pos": [6920, 0, -10540], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "arashio", "tipo": "arashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [9140, 0, -10055], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "asashio", "tipo": "asashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [5900, 0, -11300], "rotta": 290, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}}
+ ],
+ "bersagli": [],
+ "contraerea": [
+  {"id": "fuoco_mikuma", "parte": "giappone", "nave": "mikuma", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.45},
+  {"id": "fuoco_mikuma_25", "parte": "giappone", "nave": "mikuma", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.5},
+  {"id": "fuoco_mogami", "parte": "giappone", "nave": "mogami", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.45},
+  {"id": "fuoco_mogami_25", "parte": "giappone", "nave": "mogami", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.5},
+  {"id": "fuoco_arashio", "parte": "giappone", "nave": "arashio", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.45},
+  {"id": "fuoco_asashio", "parte": "giappone", "nave": "asashio", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.45}
+ ],
+ "obiettivi": [
+  {"id": "ferma", "genere": "principale", "testo": "op3-s2.obiettivo.ferma", "segna": [{"cosa": "mikuma", "dopo": "quella"}, {"cosa": "mikuma", "dopo": "la_indica"}], "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "scatto", "secondi": 9}, {"tipo": "dopo", "innesco": "niente_foto", "secondi": 4}]}]}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 4}},
+  {"id": "quale", "genere": "dinamico", "testo": "op3-s2.obiettivo.quale", "segna": ["mikuma", "mogami"], "quando": {"tipo": "dopo", "innesco": "quale", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "quella", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "la_indica", "secondi": 0}},
+  {"id": "apri", "genere": "dinamico", "testo": "op3-s2.obiettivo.apri", "segna": ["arashio"], "quando": {"tipo": "dopo", "innesco": "apri_tu", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "porta_aperta", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 0}},
+  {"id": "foto", "genere": "dinamico", "testo": "op3-s2.obiettivo.foto", "segna": ["mikuma"], "quando": {"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "infierisce", "secondi": 0}, {"tipo": "dopo", "innesco": "niente_foto", "secondi": 0}]}}
+ ],
+ "esito": {
+  "vittoria": {"se": {"tipo": "obiettivo", "id": "ferma", "stato": "riuscito"}, "attesa_s": 12},
+  "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "ferma", "stato": "fallito"}]}, "attesa_s": 7}
+ },
+ "stelle": [
+  {"testo": "op3-s2.stella.1", "se": {"tipo": "obiettivo", "id": "ferma", "stato": "riuscito"}},
+  {"testo": "op3-s2.stella.2", "se": {"tipo": "dopo", "innesco": "seconda_buona", "secondi": 0}},
+  {"testo": "op3-s2.stella.3", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scatto", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}]}}
+ ],
+ "inneschi": [
+  {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [
+   {"tipo": "fase", "id": "avvicinamento"},
+   {"tipo": "colpisci", "bersaglio": "mikuma", "colpi": 6},
+   {"tipo": "proteggi", "gruppo": "capo", "secondi": 400, "salute_minima": 0.4},
+   {"tipo": "proteggi", "gruppo": "gregari", "secondi": 400, "salute_minima": 0.35},
+   {"tipo": "proteggi", "gruppo": "coda", "secondi": 400, "salute_minima": 0.4},
+   {"tipo": "proteggi", "gruppo": "caccia_a", "secondi": 400, "salute_minima": 0.4},
+   {"tipo": "proteggi", "gruppo": "caccia_b", "secondi": 400, "salute_minima": 0.4} ] },
+  {"id": "quattro", "se": {"tipo": "tempo", "secondi": 1}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.quattro", "da": "capo"} ] },
+  {"id": "corazzata", "se": {"tipo": "tempo", "secondi": 7}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.corazzata", "da": "giocatore"} ] },
+  {"id": "quale", "se": {"tipo": "tempo", "secondi": 15.5}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.quale", "da": "capo"} ] },
+  {"id": "quella", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "quale", "secondi": 5.6}, {"tipo": "punta", "chi": "giocatore", "verso": "mikuma", "entro_gradi": 3.5}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "la_indica", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.quella", "da": "capo"} ] },
+  {"id": "sbagliata", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "quale", "secondi": 5.6}, {"tipo": "punta", "chi": "giocatore", "verso": "mogami", "entro_gradi": 3.5}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "quella", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "la_indica", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.sbagliata", "da": "giocatore"} ] },
+  {"id": "la_indica", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "quale", "secondi": 15}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "quella", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.la_indica", "da": "capo"} ] },
+  {"id": "cielo_vuoto", "se": {"tipo": "tempo", "secondi": 38}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.cielo_vuoto", "da": "giocatore"} ] },
+  {"id": "aprono", "se": {"tipo": "distanza", "a": "giocatore", "b": "mikuma", "sotto_m": 3900}, "allora": [
+   {"tipo": "contraerea", "stato": "fuoco"},
+   {"tipo": "radio", "battuta": "op3-s2.radio.aprono", "da": "giocatore"} ] },
+  {"id": "scendono", "se": {"tipo": "una", "di": [{"tipo": "distanza", "a": "capo", "b": "mikuma", "sotto_m": 3100}, {"tipo": "tempo", "secondi": 60}]}, "allora": [
+   {"tipo": "compito", "gruppo": "caccia_a", "compito": {"tipo": "mitraglia", "bersagli": ["arashio"], "rotta": 300, "giro": "destra", "quota_m": 45, "ogni_s": 24}},
+   {"tipo": "compito", "gruppo": "caccia_b", "compito": {"tipo": "mitraglia", "bersagli": ["asashio"], "rotta": 320, "giro": "sinistra", "quota_m": 45, "ogni_s": 24}},
+   {"tipo": "radio", "battuta": "op3-s2.radio.scendono", "da": "caccia_a"} ] },
+  {"id": "giu", "se": {"tipo": "una", "di": [{"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scendono", "secondi": 10}, {"tipo": "distanza", "a": "caccia_a", "b": "arashio", "sotto_m": 800}, {"tipo": "distanza", "a": "capo", "b": "mikuma", "sotto_m": 2100}]}, {"tipo": "distanza", "a": "capo", "b": "mikuma", "sotto_m": 1660}, {"tipo": "dopo", "innesco": "scendono", "secondi": 40}]}, "allora": [
+   {"tipo": "fase", "id": "picchiata"},
+   {"tipo": "ripresa"},
+   {"tipo": "contraerea", "stato": "ferma"},
+   {"tipo": "radio", "battuta": "op3-s2.radio.giu", "da": "capo", "urgente": true} ] },
+  {"id": "che_aspetti", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 20}, {"tipo": "quota", "chi": "giocatore", "sopra_m": 2000}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "prima_bomba", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.che_aspetti", "da": "giocatore"} ] },
+  {"id": "sgancia_ora", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 0}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 830}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "prima_bomba", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.sgancia_ora", "da": "giocatore", "urgente": true} ] },
+  {"id": "tira_su", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 0}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 420}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "prima_bomba", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.tira_su", "da": "giocatore", "urgente": true} ] },
+  {"id": "prima_bomba", "se": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 1}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.bomba_fuori", "da": "giocatore", "urgente": true} ] },
+  {"id": "presa", "se": {"tipo": "evento", "evento": "NAVE_COLPITA", "chi": "mikuma", "da": "giocatore", "almeno": 1}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.presa", "da": "giocatore", "urgente": true} ] },
+  {"id": "altra", "se": {"tipo": "evento", "evento": "NAVE_COLPITA", "chi": "mogami", "da": "giocatore", "almeno": 1}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.altra", "da": "giocatore", "urgente": true} ] },
+  {"id": "mancata", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "SCOPPIO_BOMBA", "da": "giocatore", "nome": "mare", "almeno": 1}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "presa", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.mancata", "da": "giocatore", "urgente": true} ] },
+  {"id": "spara_prima", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 1}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.spara_prima", "da": "giocatore"} ] },
+  {"id": "risparmia", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 45}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.risparmia", "da": "giocatore"} ] },
+  {"id": "corazza", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 110}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.corazza", "da": "giocatore"} ] },
+  {"id": "conta_1", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 1}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 5}}]}, "allora": [
+   {"tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4} ] },
+  {"id": "conta_20", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 20}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 5}}]}, "allora": [
+   {"tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4} ] },
+  {"id": "conta_45", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 45}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 5}}]}, "allora": [
+   {"tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4} ] },
+  {"id": "conta_75", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 75}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 5}}]}, "allora": [
+   {"tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4} ] },
+  {"id": "conta_110", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 110}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 5}}]}, "allora": [
+   {"tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4} ] },
+  {"id": "conta_150", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 150}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 5}}]}, "allora": [
+   {"tipo": "proteggi", "gruppo": "capo", "secondi": 300, "salute_minima": 0.4} ] },
+  {"id": "richiude", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 54}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "contraerea", "stato": "fuoco"},
+   {"tipo": "radio", "battuta": "op3-s2.radio.richiude", "da": "giocatore", "urgente": true} ] },
+  {"id": "mikuma_zitta", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "presa", "secondi": 0}, {"tipo": "dopo", "innesco": "richiude", "secondi": 1}]}, "allora": [
+   {"tipo": "contraerea", "stato": "ferma", "elenco": ["fuoco_mikuma", "fuoco_mikuma_25"]} ] },
+  {"id": "cammina", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "presa", "secondi": 9}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "seconda_buona", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.cammina", "da": "capo"} ] },
+  {"id": "risali", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "mancata", "secondi": 9}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "presa", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.risali", "da": "capo"} ] },
+  {"id": "prendi_quota", "ripete_ogni_s": 36, "volte": 3, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "richiude", "secondi": 9}, {"tipo": "non", "di": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "seconda", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s2.radio.prendi_quota", "op3-s2.radio.prendi_quota_2"], "da": "caccia_a"} ] },
+  {"id": "seconda", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "richiude", "secondi": 12}, {"tipo": "quota", "chi": "giocatore", "sopra_m": 800}, {"tipo": "distanza", "a": "giocatore", "b": "mikuma", "sotto_m": 5000}, {"tipo": "non", "di": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "ripresa"},
+   {"tipo": "contraerea", "stato": "ferma"},
+   {"tipo": "radio", "battuta": "op3-s2.radio.seconda", "da": "caccia_a", "urgente": true} ] },
+  {"id": "richiude_2", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "seconda", "secondi": 45}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}}]}, "allora": [
+   {"tipo": "contraerea", "stato": "fuoco"},
+   {"tipo": "radio", "battuta": "op3-s2.radio.richiude_2", "da": "giocatore", "urgente": true} ] },
+  {"id": "seconda_buona", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "NAVE_COLPITA", "chi": "mikuma", "da": "giocatore", "almeno": 2}, {"tipo": "dopo", "innesco": "presa", "secondi": 2.5}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.seconda_buona", "da": "giocatore"} ] },
+  {"id": "pende", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "presa", "secondi": 42}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "seconda_buona", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scoppi", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.pende", "da": "giocatore"} ] },
+  {"id": "tempo_stringe", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 152}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "presa", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "finite", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.tempo_stringe", "da": "capo"} ] },
+  {"id": "finite", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3}, {"tipo": "ordigni", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "presa", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.finite", "da": "giocatore", "urgente": true} ] },
+  {"id": "apri_tu", "se": {"tipo": "dopo", "innesco": "finite", "secondi": 5}, "allora": [
+   {"tipo": "ripresa"},
+   {"tipo": "radio", "battuta": "op3-s2.radio.apri_tu", "da": "capo"} ] },
+  {"id": "insisti", "ripete_ogni_s": 34, "volte": 2, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "apri_tu", "secondi": 26}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "porta_aperta", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s2.radio.insisti_1", "op3-s2.radio.insisti_2"], "da": "caccia_a"} ] },
+  {"id": "porta_aperta", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "apri_tu", "secondi": 0}, {"tipo": "evento", "evento": "COLPO_NAVE", "chi": "arashio", "da": "giocatore", "almeno": 40}]}, "allora": [
+   {"tipo": "contraerea", "stato": "ferma"},
+   {"tipo": "compito", "gruppo": "coda", "compito": {"tipo": "picchiata", "bersagli": ["mikuma"], "aerei_per_bersaglio": 2, "separa_a_m": 1650, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 130, "uscita": "ritrovo"}},
+   {"tipo": "radio", "battuta": "op3-s2.radio.porta_aperta", "da": "capo", "urgente": true} ] },
+  {"id": "coda_giu", "se": {"tipo": "dopo", "innesco": "porta_aperta", "secondi": 20}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.coda_giu", "da": "giocatore"} ] },
+  {"id": "coda_sgancia", "se": {"tipo": "una", "di": [{"tipo": "evento", "evento": "SGANCIO", "chi": "coda", "almeno": 1}, {"tipo": "dopo", "innesco": "porta_aperta", "secondi": 60}]}, "allora": [
+   {"tipo": "colpisci", "bersaglio": "mikuma", "colpi": 1},
+   {"tipo": "radio", "battuta": "op3-s2.radio.coda_colpisce", "da": "giocatore"} ] },
+  {"id": "tardi", "se": {"tipo": "una", "di": [{"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 112}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "prima_bomba", "secondi": 0}}]}, {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 190}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "presa", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "finite", "secondi": 0}}]}, {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "apri_tu", "secondi": 110}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "porta_aperta", "secondi": 0}}]}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.tardi", "da": "capo", "urgente": true} ] },
+  {"id": "scoppi", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 48}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "seconda_buona", "secondi": 12}, {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "presa", "secondi": 15}, {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3}, {"tipo": "ordigni", "gruppo": "giocatore", "al_massimo": 0}]}, {"tipo": "dopo", "innesco": "presa", "secondi": 125}, {"tipo": "dopo", "innesco": "coda_sgancia", "secondi": 7}]}]}, "allora": [
+   {"tipo": "colpisci", "bersaglio": "mikuma", "colpi": 1},
+   {"tipo": "radio", "battuta": "op3-s2.radio.scoppi", "da": "giocatore", "urgente": true} ] },
+  {"id": "scoppio_2", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scoppi", "secondi": 1.2}, {"tipo": "non", "di": {"tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "mikuma", "almeno": 1}}]}, "allora": [
+   {"tipo": "colpisci", "bersaglio": "mikuma", "colpi": 1} ] },
+  {"id": "scoppio_3", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scoppi", "secondi": 2.1}, {"tipo": "non", "di": {"tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "mikuma", "almeno": 1}}]}, "allora": [
+   {"tipo": "colpisci", "bersaglio": "mikuma", "colpi": 1} ] },
+  {"id": "scoppio_4", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scoppi", "secondi": 3.4}, {"tipo": "non", "di": {"tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "mikuma", "almeno": 1}}]}, "allora": [
+   {"tipo": "colpisci", "bersaglio": "mikuma", "colpi": 1} ] },
+  {"id": "si_ferma", "se": {"tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "mikuma", "almeno": 1}, "allora": [
+   {"tipo": "fase", "id": "ferma"},
+   {"tipo": "ripresa"},
+   {"tipo": "contraerea", "stato": "ferma"},
+   {"tipo": "compito", "gruppo": "caccia_a", "compito": {"tipo": "rotta", "punti": [[12700, 1500, -7900], [13300, 1500, -9900], [11500, 1500, -11100], [11100, 1500, -8500]], "poi": "gira"}},
+   {"tipo": "compito", "gruppo": "caccia_b", "compito": {"tipo": "rotta", "punti": [[12700, 1500, -7900], [13300, 1500, -9900], [11500, 1500, -11100], [11100, 1500, -8500]], "poi": "gira"}},
+   {"tipo": "compito", "gruppo": "coda", "compito": {"tipo": "rotta", "punti": [[12700, 1500, -7900], [13300, 1500, -9900], [11500, 1500, -11100], [11100, 1500, -8500]], "poi": "gira"}},
+   {"tipo": "compito", "gruppo": "gregari", "compito": {"tipo": "rotta", "punti": [[12700, 1500, -7900], [13300, 1500, -9900], [11500, 1500, -11100], [11100, 1500, -8500]], "poi": "gira"}},
+   {"tipo": "compito", "gruppo": "capo", "compito": {"tipo": "rotta", "punti": [[12700, 1500, -7900], [13300, 1500, -9900], [11500, 1500, -11100], [11100, 1500, -8500]], "poi": "gira"}},
+   {"tipo": "radio", "battuta": "op3-s2.radio.basta", "da": "capo", "urgente": true} ] },
+  {"id": "uomini", "se": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 7}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.uomini", "da": "giocatore"} ] },
+  {"id": "infierisce", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "si_ferma", "secondi": 8}, {"tipo": "una", "di": [{"tipo": "ordigni", "gruppo": "giocatore", "almeno": 1}, {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 1}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "conta_1", "secondi": 0}}]}, {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 20}, {"tipo": "dopo", "innesco": "conta_1", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "conta_20", "secondi": 0}}]}, {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 45}, {"tipo": "dopo", "innesco": "conta_20", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "conta_45", "secondi": 0}}]}, {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 75}, {"tipo": "dopo", "innesco": "conta_45", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "conta_75", "secondi": 0}}]}, {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 110}, {"tipo": "dopo", "innesco": "conta_75", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "conta_110", "secondi": 0}}]}, {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "mikuma", "da": "giocatore", "almeno": 150}, {"tipo": "dopo", "innesco": "conta_110", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "conta_150", "secondi": 0}}]}]}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.infierisce", "da": "giocatore", "urgente": true} ] },
+  {"id": "foto_chiesta", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "si_ferma", "secondi": 14}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}]}, "allora": [
+   {"tipo": "fase", "id": "fotografia"},
+   {"tipo": "colpisci", "bersaglio": "mogami", "colpi": 1},
+   {"tipo": "radio", "battuta": "op3-s2.radio.foto", "da": "capo"} ] },
+  {"id": "macchina", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 9}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.macchina", "da": "giocatore"} ] },
+  {"id": "a_sinistra", "ripete_ogni_s": 15, "volte": 3, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "niente_foto", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}, {"tipo": "distanza", "a": "giocatore", "b": "mikuma", "sopra_m": 900}, {"tipo": "punta", "chi": "giocatore", "verso": "mikuma", "oltre_gradi": 60, "lato": "sinistra"}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s2.radio.a_sinistra_1", "op3-s2.radio.a_sinistra_2"], "da": "giocatore"} ] },
+  {"id": "a_destra", "ripete_ogni_s": 15, "volte": 3, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "niente_foto", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}, {"tipo": "distanza", "a": "giocatore", "b": "mikuma", "sopra_m": 900}, {"tipo": "punta", "chi": "giocatore", "verso": "mikuma", "oltre_gradi": 60, "lato": "destra"}]}, "allora": [
+   {"tipo": "radio", "battuta": ["op3-s2.radio.a_destra_1", "op3-s2.radio.a_destra_2"], "da": "giocatore"} ] },
+  {"id": "troppo_alto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 5}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}, {"tipo": "distanza", "a": "giocatore", "b": "mikuma", "sotto_m": 700}, {"tipo": "quota", "chi": "giocatore", "sopra_m": 330}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.troppo_alto", "da": "giocatore"} ] },
+  {"id": "si_avvicina", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 10}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "niente_foto", "secondi": 0}}, {"tipo": "distanza", "a": "giocatore", "b": "mikuma", "sotto_m": 2000}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 500}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.si_avvicina", "da": "giocatore"} ] },
+  {"id": "scatto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 4}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "niente_foto", "secondi": 0}}, {"tipo": "distanza", "a": "giocatore", "b": "mikuma", "sotto_m": 450}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 330}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.scatto", "da": "giocatore"} ] },
+  {"id": "nessuno_spara", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scatto", "secondi": 5}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "infierisce", "secondi": 0}}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.nessuno_spara", "da": "giocatore"} ] },
+  {"id": "niente_foto", "se": {"tipo": "tutte", "di": [{"tipo": "non", "di": {"tipo": "dopo", "innesco": "scatto", "secondi": 0}}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "infierisce", "secondi": 9}, {"tipo": "dopo", "innesco": "foto_chiesta", "secondi": 75}]}]}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.niente_foto", "da": "capo"} ] },
+  {"id": "vinta", "se": {"tipo": "esito", "stato": "vittoria"}, "allora": [
+   {"tipo": "fase", "id": "casa"},
+   {"tipo": "radio", "battuta": "op3-s2.radio.a_casa", "da": "capo"} ] },
+  {"id": "giocatore_giu", "se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "allora": [
+   {"tipo": "radio", "battuta": "op3-s2.radio.nove_giu", "da": "capo", "urgente": true} ] }
+ ],
+ "storici": [
+  {"campo": "giocatore.carico", "fatto": "I trentuno ricognitori-bombardieri della Enterprise portavano una bomba da mille libbre ciascuno; qui il giocatore ne ha una da cinquecento e due da cento, per poter tornare giù", "fonti": ["F17"]},
+  {"campo": "giocatore.pos", "fatto": "L'attacco vero cominciò da 21.000 piedi, uscendo dal sole; qui si parte da 10.000", "fonti": ["F17"]},
+  {"campo": "ambiente.ora", "fatto": "Il gruppo della Enterprise attaccò fra le 11:50 e le 13:00", "fonti": ["F17"]},
+  {"campo": "ambiente.livello", "fatto": "Mattina serena, pochi cumuli leggeri, mare liscio, visibilità ottima, vento leggero da sud-ovest", "fonti": ["F17"]},
+  {"campo": "navi", "fatto": "Due incrociatori pesanti e due cacciatorpediniere; quasi tutti gli aerei scelsero l'incrociatore pesante, che secondo il racconto della Marina era probabilmente la Mikuma", "fonti": ["F17"]},
+  {"campo": "gruppi.caccia_a.compito", "fatto": "Dodici caccia partirono con i bombardieri per mitragliare, e tirarono circa quattromila colpi da mezzo pollice su ciascun cacciatorpediniere", "fonti": ["F17"]},
+  {"campo": "contraerea", "fatto": "La contraerea fu pesante, ma diminuì dopo la prima bomba a segno; nessun caccia nemico in volo", "fonti": ["F17"]},
+  {"campo": "navi.mikuma.resiste", "fatto": "Cinque bombe a segno e due vicine sull'incrociatore pesante, che rimase fermo e in fiamme", "fonti": ["F17"]},
+  {"campo": "inneschi.uomini", "fatto": "Un cacciatorpediniere, l'Asashio o l'Arashio, cercò di prendere a bordo l'equipaggio della Mikuma ferma e in fiamme", "fonti": ["F35"]},
+  {"campo": "inneschi.foto_chiesta", "fatto": "Alle 15:53 la Enterprise mandò due bombardieri a fotografare la nave danneggiata; la fotografia della Mikuma fu presa da un suo SBD quel pomeriggio", "fonti": ["F17", "F34"]}
+ ]
+}

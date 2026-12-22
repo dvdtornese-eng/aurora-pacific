@@ -49,6 +49,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	BusAudio.prepara()
 	tab = TabellaSuoni.unica()
+	tab.carica()
 	voci = PoolVoci.new()
 	add_child(voci)
 	motori = MotoriAudio.new(tab, voci)
@@ -95,6 +96,13 @@ func imposta_scena(s: ScenaVolo) -> void:
 	scena = s
 
 
+## la radio sa in che missione si è e in che lingua rispondono i gregari
+func _chi_vola(p: Partita) -> void:
+	coda_radio.missione = p.missione
+	if p.giocatore != null:
+		coda_radio.squadra = p.giocatore.squadra
+
+
 func evento(e: Evento) -> void:
 	var p: Partita = Sessione.partita
 	if p == null:
@@ -102,11 +110,14 @@ func evento(e: Evento) -> void:
 	var io: Aereo = p.giocatore
 	var mio: bool = io != null and e.chi == io.id
 	_senti_combattimento(e, io, mio)
-	coda_radio.missione = p.missione
+	_chi_vola(p)
 	sistema.evento(e, p)
 	var riga: Dictionary = tab.eventi.get(StringName(Evento.Tipo.keys()[e.tipo]), {})
 	if riga.is_empty():
 		return
+	# l'ha colpito chi gioca: glielo dice un suono suo, subito e senza distanza, oltre a quello che arriva dal bersaglio
+	if riga.has("da_me") and io != null and e.da == io.id and not mio:
+		_metti_in_coda(riga["da_me"], e, true)
 	match riga.get("speciale", ""):
 		"raffica":
 			var cannone: String = (tab.grezza.get("armi", {}).get("colpi_singoli", {}) as Dictionary).get(String(e.nome), "")
@@ -222,7 +233,7 @@ func fotogramma(delta: float) -> void:
 	raffiche.aggiorna(_ora, qui, p)
 	_consegna(qui)
 	_segui_il_filmato()
-	coda_radio.missione = p.missione
+	_chi_vola(p)
 	sistema.aggiorna(p)
 	coda_radio.aggiorna(vero)
 	parlato.aggiorna(vero)

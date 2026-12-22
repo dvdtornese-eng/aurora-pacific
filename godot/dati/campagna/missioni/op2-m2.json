@@ -1,0 +1,112 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = Lunga, sull'isola di Guadalcanal (mappa guadalcanal): la rada di Tulagi è trenta chilometri a nord. Si arriva da sud-est con il vento alle spalle. Il gesto nuovo: dopo la bomba si torna indietro bassi a guardare che cosa è stato colpito davvero, e da quello dipende dove vanno i siluranti. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "id": "op2-m2",
+ "formato": 5,
+ "durata_prevista_s": [230, 400],
+ "apertura_s": 15,
+ "ambiente": {"mappa": "guadalcanal", "data": "1942-05-04", "fuso": 11, "lat": -9.12, "lon": 160.17, "ora": 9.0, "livello": 0.4, "foschia": 0.2, "vento": [-5.5, 0, -5.5], "rovesci": 3},
+ "area": {"centro": [7600, -16500], "raggio_m": 13500, "tetto_m": 4600, "richiamo": "op2-m2.radio.torna"},
+ "regole": {"attaccanti_sul_giocatore_max": 2},
+ "ripiego_modelli": {"tbd": "tbf", "okinoshima": "fubuki", "kikuzuki": "fubuki", "yuzuki": "fubuki", "azumasan": "fubuki"},
+ "punti": {
+  "ormeggio": [7000, 0, -18400],
+  "a_sud": [4200, 250, -11500],
+  "largo": [8200, 120, -11800],
+  "casa": [2500, 900, -6500]
+ },
+ "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bomba_1000", "pos": [11250, 3050, -14250], "rotta": 314, "velocita": 85, "manetta": 0.7},
+ "gruppi": [
+  {"id": "esploratori", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 4, "formazione": "vic", "esperienza": "veterano", "carico": "bomba_1000", "pos": [9250, 3000, -16250], "rotta": 314, "velocita": 88, "compito": {"tipo": "picchiata", "bersagli": ["okinoshima"], "aerei_per_bersaglio": 4, "separa_a_m": 2300, "sgancio_quota_m": 700, "intervallo_s": 3, "errore_m": 330, "uscita": "a_sud"}},
+  {"id": "capo", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "carico": "bomba_1000", "accanto": {"a": "giocatore", "scarto": [75, -50, 8]}, "compito": {"tipo": "picchiata", "bersagli": ["okinoshima"], "aerei_per_bersaglio": 1, "separa_a_m": 1700, "sgancio_quota_m": 600, "intervallo_s": 3, "errore_m": 260, "uscita": "a_sud"}},
+  {"id": "compagni", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "carico": "bomba_1000", "accanto": {"a": "giocatore", "scarto": [-60, 45, -4]}, "compito": {"tipo": "picchiata", "bersagli": ["okinoshima"], "aerei_per_bersaglio": 2, "separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 3, "errore_m": 260, "uscita": "a_sud"}},
+  {"id": "siluria", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "sezione", "esperienza": "normale", "carico": "siluro_mk13", "in_attesa": true, "pos": [3300, 110, -12600], "rotta": 45, "velocita": 64, "compito": {"tipo": "silura", "bersagli": ["kikuzuki"], "aerei_per_bersaglio": 3, "separa_a_m": 2300, "uscita": "a_sud"}},
+  {"id": "silurib", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "sezione", "esperienza": "normale", "carico": "siluro_mk13", "in_attesa": true, "pos": [13000, 110, -12200], "rotta": 318, "velocita": 64, "compito": {"tipo": "silura", "bersagli": ["kikuzuki"], "aerei_per_bersaglio": 3, "separa_a_m": 2300, "uscita": "a_sud"}}
+ ],
+ "navi": [
+  {"id": "okinoshima", "tipo": "okinoshima", "classe": "incrociatore", "parte": "giappone", "pos": [7000, 0, -18400], "rotta": 140, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "kikuzuki", "tipo": "kikuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [6985, 0, -18387], "rotta": 140, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "yuzuki", "tipo": "yuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [7015, 0, -18413], "rotta": 140, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "azumasan", "tipo": "azumasan", "classe": "trasporto", "parte": "giappone", "pos": [8700, 0, -18500], "rotta": 20, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}}
+ ],
+ "bersagli": [],
+ "contraerea": [
+  {"id": "fuoco_kikuzuki", "parte": "giappone", "nave": "kikuzuki", "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.07},
+  {"id": "fuoco_okinoshima", "parte": "giappone", "nave": "okinoshima", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.06},
+  {"id": "fuoco_yuzuki", "parte": "giappone", "nave": "yuzuki", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08}
+ ],
+ "obiettivi": [
+  {"id": "nave", "genere": "principale", "testo": "op2-m2.obiettivo.nave", "segna": [{"cosa": "okinoshima", "fino": "che_vedi"}, {"cosa": "kikuzuki", "dopo": "che_vedi"}], "riesce": {"tipo": "dopo", "innesco": "uno", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "fuori_rada", "secondi": 3}, {"tipo": "dopo", "innesco": "a_vuoto", "secondi": 3}]}},
+  {"id": "guarda", "genere": "dinamico", "testo": "op2-m2.obiettivo.guarda", "segna": ["kikuzuki"], "quando": {"tipo": "dopo", "innesco": "che_vedi", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "visto", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "non_risponde", "secondi": 0}},
+  {"id": "cannoni", "genere": "dinamico", "testo": "op2-m2.obiettivo.cannoni", "segna": ["kikuzuki"], "quando": {"tipo": "dopo", "innesco": "spazzate", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "muti", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "lanciati", "secondi": 0}, {"tipo": "dopo", "innesco": "fuori_rada", "secondi": 0}]}}
+ ],
+ "esito": {
+  "vittoria": {"se": {"tipo": "obiettivo", "id": "nave", "stato": "riuscito"}, "attesa_s": 7},
+  "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "nave", "stato": "fallito"}]}, "attesa_s": 7}
+ },
+ "stelle": [
+  {"testo": "op2-m2.stella.1", "se": {"tipo": "obiettivo", "id": "nave", "stato": "riuscito"}},
+  {"testo": "op2-m2.stella.2", "se": {"tipo": "dopo", "innesco": "presa", "secondi": 0}},
+  {"testo": "op2-m2.stella.3", "se": {"tipo": "non", "di": {"tipo": "abbattuti", "gruppo": ["siluria", "silurib"], "almeno": 1}}}
+ ],
+ "inneschi": [
+  {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [{"tipo": "fase", "id": "avvicinamento"}, {"tipo": "proteggi", "gruppo": "esploratori", "secondi": 420, "salute_minima": 0.4}, {"tipo": "proteggi", "gruppo": "capo", "secondi": 420, "salute_minima": 0.4}, {"tipo": "proteggi", "gruppo": "compagni", "secondi": 420, "salute_minima": 0.4}, {"tipo": "proteggi", "gruppo": "siluria", "secondi": 420, "salute_minima": 0.4}, {"tipo": "proteggi", "gruppo": "silurib", "secondi": 420, "salute_minima": 0.4}]},
+  {"id": "la_rada", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.la_rada", "da": "capo"}]},
+  {"id": "prima_loro", "se": {"tipo": "tempo", "secondi": 8}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.prima_loro", "da": "capo"}]},
+  {"id": "legate", "se": {"tipo": "tempo", "secondi": 17}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.legate", "da": "giocatore"}]},
+  {"id": "fuoco", "se": {"tipo": "distanza", "a": "esploratori", "b": "okinoshima", "sotto_m": 900}, "allora": [{"tipo": "contraerea", "stato": "fuoco"}]},
+  {"id": "quattro", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "SGANCIO", "chi": "esploratori", "almeno": 1}, {"tipo": "ordigni", "gruppo": "esploratori", "al_massimo": 0}, {"tipo": "dopo", "innesco": "legate", "secondi": 6}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.quattro", "da": "esploratori", "urgente": true}]},
+  {"id": "giu", "se": {"tipo": "distanza", "a": "capo", "b": "okinoshima", "sotto_m": 1650}, "allora": [{"tipo": "fase", "id": "picchiata"}, {"tipo": "ripresa"}, {"tipo": "radio", "battuta": "op2-m2.radio.giu", "da": "capo", "urgente": true}]},
+  {"id": "appanna", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "giu", "secondi": 2}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 2500}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.appanna"}]},
+  {"id": "col_muso", "se": {"tipo": "dopo", "innesco": "appanna", "secondi": 4.5}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.col_muso", "da": "capo", "urgente": true}]},
+  {"id": "troppo_basso", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "appanna", "secondi": 0}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 430}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "prima_bomba", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.tira_su", "da": "giocatore", "urgente": true}]},
+  {"id": "prima_bomba", "se": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 1}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.fuori", "da": "giocatore", "urgente": true}]},
+  {"id": "presa", "se": {"tipo": "una", "di": [{"tipo": "evento", "evento": "NAVE_COLPITA", "chi": "okinoshima", "da": "giocatore", "almeno": 1}, {"tipo": "evento", "evento": "NAVE_COLPITA", "chi": "kikuzuki", "da": "giocatore", "almeno": 1}, {"tipo": "evento", "evento": "NAVE_COLPITA", "chi": "yuzuki", "da": "giocatore", "almeno": 1}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.presa", "da": "giocatore", "urgente": true}]},
+  {"id": "mancata", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "SCOPPIO_BOMBA", "da": "giocatore", "nome": "mare", "almeno": 1}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "presa", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.mancata", "da": "giocatore"}]},
+  {"id": "che_vedi", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "prima_bomba", "secondi": 9}, {"tipo": "dopo", "innesco": "giu", "secondi": 48}]}, "allora": [{"tipo": "fase", "id": "guarda"}, {"tipo": "ripresa"}, {"tipo": "nodi", "nave": "kikuzuki", "nodi": 24}, {"tipo": "radio", "battuta": "op2-m2.radio.che_vedi", "da": "capo", "urgente": true}]},
+  {"id": "dietro", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "che_vedi", "secondi": 9}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "visto", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.dietro", "da": "giocatore"}]},
+  {"id": "visto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "che_vedi", "secondi": 3}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "non_risponde", "secondi": 0}}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 700}, {"tipo": "distanza", "a": "giocatore", "b": "kikuzuki", "sotto_m": 1700}, {"tipo": "punta", "chi": "giocatore", "verso": "kikuzuki", "entro_gradi": 35}]}, "allora": [{"tipo": "fase", "id": "visto"}]},
+  {"id": "nessuna", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "visto", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "presa", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.nessuna", "urgente": true}]},
+  {"id": "una_sola", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "visto", "secondi": 0}, {"tipo": "dopo", "innesco": "presa", "secondi": 0}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.una_sola", "urgente": true}]},
+  {"id": "siluranti_tutti", "se": {"tipo": "dopo", "innesco": "visto", "secondi": 5}, "allora": [{"tipo": "entra", "gruppo": "siluria"}, {"tipo": "entra", "gruppo": "silurib"}, {"tipo": "radio", "battuta": "op2-m2.radio.siluranti_tutti", "da": "capo", "urgente": true}]},
+  {"id": "non_risponde", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "che_vedi", "secondi": 48}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "visto", "secondi": 0}}]}, "allora": [{"tipo": "fase", "id": "non_visto"}, {"tipo": "entra", "gruppo": "siluria"}, {"tipo": "radio", "battuta": "op2-m2.radio.non_risponde", "da": "capo", "urgente": true}]},
+  {"id": "se_ne_va", "se": {"tipo": "dopo", "innesco": "non_risponde", "secondi": 7}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.se_ne_va", "da": "giocatore"}]},
+  {"id": "arrivano", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "siluranti_tutti", "secondi": 7}, {"tipo": "dopo", "innesco": "se_ne_va", "secondi": 7}]}, "allora": [{"tipo": "fase", "id": "cannoni"}, {"tipo": "radio", "battuta": "op2-m2.radio.arriviamo", "da": "siluria"}]},
+  {"id": "spazzate", "se": {"tipo": "dopo", "innesco": "arrivano", "secondi": 6}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.spazzate", "da": "capo", "urgente": true}]},
+  {"id": "si_buttano", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "arrivano", "secondi": 0}, {"tipo": "evento", "evento": "COLPO_NAVE", "chi": "kikuzuki", "da": "giocatore", "almeno": 14}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "muti", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.si_buttano", "da": "giocatore", "urgente": true}]},
+  {"id": "muti", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "arrivano", "secondi": 0}, {"tipo": "evento", "evento": "COLPO_NAVE", "chi": "kikuzuki", "da": "giocatore", "almeno": 45}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "lanciati", "secondi": 0}}]}, "allora": [{"tipo": "contraerea", "stato": "ferma", "elenco": ["fuoco_kikuzuki"]}, {"tipo": "radio", "battuta": "op2-m2.radio.muti", "da": "giocatore", "urgente": true}]},
+  {"id": "un_minuto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "spazzate", "secondi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "muti", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "troppo_fuoco", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.un_minuto", "da": "siluria"}]},
+  {"id": "cosi", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "muti", "secondi": 12}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "lanciati", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.cosi", "da": "siluria"}]},
+  {"id": "stretta", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "lanciati", "secondi": 15}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "colpita", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "fuori_rada", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.stretta", "da": "capo"}]},
+  {"id": "dai", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "lanciati", "secondi": 31}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "colpita", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "fuori_rada", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.dai", "da": "giocatore"}]},
+  {"id": "troppo_fuoco", "se": {"tipo": "tutte", "di": [{"tipo": "una", "di": [{"tipo": "distanza", "a": "siluria", "b": "kikuzuki", "sotto_m": 2500}, {"tipo": "distanza", "a": "silurib", "b": "kikuzuki", "sotto_m": 2500}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "muti", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "lanciati", "secondi": 0}}]}, "allora": [{"tipo": "abbatti", "gruppo": "siluria", "quanti": 1, "paracadute": false}, {"tipo": "proteggi", "gruppo": "siluria", "secondi": 300, "salute_minima": 0.4}, {"tipo": "compito", "gruppo": "siluria", "compito": {"tipo": "pattuglia", "centro": "largo", "raggio_m": 700, "ingaggia_m": 0}}, {"tipo": "radio", "battuta": "op2-m2.radio.perso_uno", "da": "siluria", "urgente": true}]},
+  {"id": "anche_gli_altri", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "troppo_fuoco", "secondi": 0}, {"tipo": "dopo", "innesco": "siluranti_tutti", "secondi": 0}]}, "allora": [{"tipo": "compito", "gruppo": "silurib", "compito": {"tipo": "pattuglia", "centro": "largo", "raggio_m": 700, "ingaggia_m": 0}}]},
+  {"id": "ancora_sparano", "ripete_ogni_s": 30, "volte": 3, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "troppo_fuoco", "secondi": 22}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "muti", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.ancora_sparano", "da": "siluria"}]},
+  {"id": "riproviamo", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "troppo_fuoco", "secondi": 4}, {"tipo": "dopo", "innesco": "muti", "secondi": 0}]}, "allora": [{"tipo": "compito", "gruppo": "siluria", "compito": {"tipo": "silura", "bersagli": ["kikuzuki"], "aerei_per_bersaglio": 3, "separa_a_m": 2300, "uscita": "a_sud"}}, {"tipo": "radio", "battuta": "op2-m2.radio.riproviamo", "da": "siluria", "urgente": true}]},
+  {"id": "riprovano_tutti", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "riproviamo", "secondi": 0}, {"tipo": "dopo", "innesco": "siluranti_tutti", "secondi": 0}]}, "allora": [{"tipo": "compito", "gruppo": "silurib", "compito": {"tipo": "silura", "bersagli": ["kikuzuki"], "aerei_per_bersaglio": 3, "separa_a_m": 2300, "uscita": "a_sud"}}]},
+  {"id": "lanciati", "se": {"tipo": "una", "di": [{"tipo": "evento", "evento": "SGANCIO", "chi": "siluria", "nome": "siluro", "almeno": 1}, {"tipo": "evento", "evento": "SGANCIO", "chi": "silurib", "nome": "siluro", "almeno": 1}]}, "allora": [{"tipo": "fase", "id": "siluri"}, {"tipo": "radio", "battuta": "op2-m2.radio.lanciati", "da": "siluria", "urgente": true}]},
+  {"id": "non_si_stacca", "se": {"tipo": "dopo", "innesco": "lanciati", "secondi": 6}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.non_si_stacca", "da": "siluria"}]},
+  {"id": "colpita", "se": {"tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "kikuzuki", "almeno": 1}, "allora": [{"tipo": "fase", "id": "a_segno"}, {"tipo": "ripresa"}, {"tipo": "nodi", "nave": "kikuzuki", "nodi": 0}, {"tipo": "contraerea", "stato": "ferma"}, {"tipo": "radio", "battuta": "op2-m2.radio.a_segno", "da": "giocatore", "urgente": true}]},
+  {"id": "si_ferma", "se": {"tipo": "dopo", "innesco": "colpita", "secondi": 7}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.si_ferma", "da": "giocatore"}]},
+  {"id": "sotto", "se": {"tipo": "dopo", "innesco": "colpita", "secondi": 14}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.sotto", "da": "siluria"}]},
+  {"id": "conta", "se": {"tipo": "dopo", "innesco": "colpita", "secondi": 22}, "allora": [{"tipo": "fase", "id": "conta"}, {"tipo": "radio", "battuta": "op2-m2.radio.conta", "da": "capo"}]},
+  {"id": "due_e_quattro", "se": {"tipo": "dopo", "innesco": "conta", "secondi": 4}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.due_e_quattro", "da": "esploratori"}]},
+  {"id": "e_tu", "se": {"tipo": "dopo", "innesco": "conta", "secondi": 10}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.e_tu", "da": "capo"}]},
+  {"id": "uno", "se": {"tipo": "dopo", "innesco": "conta", "secondi": 14}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.uno"}]},
+  {"id": "quasi_fuori", "se": {"tipo": "tutte", "di": [{"tipo": "distanza", "a": "kikuzuki", "b": "ormeggio", "sopra_m": 1750}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "lanciati", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "colpita", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.quasi_fuori", "da": "capo"}]},
+  {"id": "fuori_rada", "se": {"tipo": "tutte", "di": [{"tipo": "distanza", "a": "kikuzuki", "b": "ormeggio", "sopra_m": 2300}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "colpita", "secondi": 0}}, {"tipo": "ordigni", "gruppo": ["siluria", "silurib"], "al_massimo": 0}]}, "allora": [{"tipo": "fase", "id": "scappa"}, {"tipo": "radio", "battuta": "op2-m2.radio.fuori_rada", "da": "giocatore", "urgente": true}]},
+  {"id": "a_vuoto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "lanciati", "secondi": 25}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "colpita", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "fuori_rada", "secondi": 0}}, {"tipo": "ordigni", "gruppo": ["siluria", "silurib"], "al_massimo": 0}, {"tipo": "attivi", "gruppo": ["siluria", "silurib"], "al_massimo": 0}]}, "allora": [{"tipo": "fase", "id": "scappa"}, {"tipo": "radio", "battuta": "op2-m2.radio.a_vuoto", "da": "siluria", "urgente": true}]},
+  {"id": "giocatore_giu", "se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "allora": [{"tipo": "radio", "battuta": "op2-m2.radio.due_giu", "da": "capo", "urgente": true}]}
+ ],
+ "storici": [
+  {"campo": "ambiente.ora", "fatto": "Gli esploratori attaccarono alle 8:45, gli aerosiluranti dopo le 8:50, i bombardieri del VB-5 alle 9:00. Qui i siluranti arrivano per ultimi", "fonti": ["F10", "F29"]},
+  {"campo": "ambiente.vento", "fatto": "Le picchiate si facevano con il vento alle spalle, da circa 10.000 piedi (3.050 m), sganciando a 2.500 (760 m)", "fonti": ["F10"]},
+  {"campo": "ambiente.rovesci", "fatto": "Un fronte copriva Guadalcanal e il mare a sud: rovesci al mattino, raffiche da 17 a 35 nodi", "fonti": ["F10"]},
+  {"campo": "giocatore.carico", "fatto": "Tutti gli SBD portavano una bomba da 1.000 libbre", "fonti": ["F10"]},
+  {"campo": "navi", "fatto": "Il posamine Okinoshima era ormeggiato con i cacciatorpediniere Kikuzuki e Yuzuki al fianco; i piloti lo presero per un incrociatore leggero", "fonti": ["F10", "F29"]},
+  {"campo": "inneschi.quattro", "fatto": "Gli esploratori dichiararono quattro bombe a segno: nessuna aveva colpito", "fonti": ["F10", "F29"]},
+  {"campo": "inneschi.appanna", "fatto": "Passando dall'aria fredda a quella calda i mirini a cannocchiale si appannavano. Si rimediava attaccando da quote più basse", "fonti": ["F29"]},
+  {"campo": "inneschi.non_si_stacca", "fatto": "Sette TBD attaccarono le tre navi ormeggiate; uno non riuscì a sganciare. Un siluro colpì il Kikuzuki, che aveva acceso le caldaie e cominciava a muoversi", "fonti": ["F10", "F29"]},
+  {"campo": "inneschi.sotto", "fatto": "Tre TBD attaccarono la nave da carico Azumasan Maru: i siluri passarono sotto la chiglia e scoppiarono sulla spiaggia", "fonti": ["F10", "F29"]},
+  {"campo": "inneschi.due_e_quattro", "fatto": "I piloti riferirono affondati due cacciatorpediniere, una nave da carico e quattro cannoniere, più un incrociatore leggero sul fondo fino al ponte", "fonti": ["F10"]}
+ ]
+}

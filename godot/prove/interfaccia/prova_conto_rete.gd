@@ -44,7 +44,7 @@ func _dispositivo(d: String = "") -> ServizioTornil:
 	s.attesa_s = 0.05
 	s.riprova_s = 0.25
 	s.riguarda_s = 0.0
-	s.chiamate.scadenza_s = 0.6
+	s.chiamate.scadenza_s = 5.0          # il sito finto gira in questo stesso processo: con la macchina carica risponde anche dopo un secondo
 	servizi.append(s)
 	return s
 
@@ -204,6 +204,7 @@ func prova_il_sito_non_risponde_e_il_gioco_va_avanti() -> void:
 	var a: ServizioTornil = _dispositivo()
 	await a.accedi("anna", segreta)
 	await _attendi(a, ServizioConto.Stato.CONNESSO, "connesso")
+	a.chiamate.scadenza_s = 0.6
 	sito.muto = true
 	var t0: int = Time.get_ticks_msec()
 	Comune.vola(a, "op3-m1")
@@ -264,6 +265,7 @@ func prova_uscire_mentre_si_aspetta() -> void:
 	var a: ServizioTornil = _dispositivo()
 	await a.accedi("anna", segreta)
 	await _attendi(a, ServizioConto.Stato.CONNESSO, "connesso")
+	a.chiamate.scadenza_s = 0.6
 	sito.muto = true
 	a.sincronizza()
 	a.esci()
@@ -298,3 +300,37 @@ func prova_indirizzo_del_sito() -> void:
 	uguale(c._biscotti.keys(), ["A"], "solo i cookie di questa origine")
 	c._leggi_biscotti(PackedStringArray(["set-cookie: A=deleted; Max-Age=0; path=/"]))
 	uguale(c._biscotti.size(), 0, "la cancellazione lo toglie")
+
+
+func prova_la_classifica() -> void:
+	_apri()
+	sito.record = {"carlo": 900.0, "<b>dino</b>": 50.0}
+	var s: ServizioTornil = _dispositivo()
+	uguale((await s.classifica())["codice"], 401, "senza accesso bisogna entrare")
+	uguale(sito.richieste.size(), 0, "e il sito non viene chiamato")
+	await s.accedi("anna", segreta)
+	await _attendi(s, ServizioConto.Stato.CONNESSO, "collegata")
+	uguale(sito.quante("giochi.punteggio"), 0, "entrare non mette nessuno in classifica")
+	var vuota: Dictionary = await s.classifica()
+	uguale([vuota["codice"], vuota["mio"], sito.quante("giochi.punteggio")], [200, null, 0], "zero punti non si segnano")
+	Comune.vola(s, "op3-m1")
+	var punti: int = s.leggi_carriera()["punti"]
+	var r: Dictionary = await s.classifica()
+	uguale(r["mio"], punti, "i miei punti di carriera")
+	verifica(r["righe"].any(func(x: Dictionary) -> bool: return x["nome"] == "Anna" and x["punti"] == punti), "ci sono anch'io: %s" % [r["righe"]])
+	verifica(r["righe"].all(func(x: Dictionary) -> bool: return not x["nome"].contains("<")), "nomi ripuliti")
+	await s.classifica()
+	uguale(sito.quante("giochi.punteggio"), 1, "senza punti nuovi non si scrive un'altra volta")
+	for codice: int in [0, 404, 500]:
+		sito.forza("giochi.classifica", codice)
+		var g: Dictionary = await s.classifica()
+		verifica(g["codice"] != 200 and not g.has("righe"), "guasto %d: niente classifica a metà" % codice)
+		verifica(s.collegato(), "guasto %d: si resta collegati" % codice)
+		sito.guarisci()
+	Comune.vola(s, "op3-m2")
+	sito.forza("giochi.punteggio", 419, 1)
+	uguale((await s.classifica())["mio"], s.leggi_carriera()["punti"], "gettone vecchio: se ne prende uno nuovo e si riprova")
+	sito.scadi_sessioni()
+	uguale((await s.classifica())["codice"], 401, "sessione scaduta")
+	uguale(s.stato, ServizioConto.Stato.SCADUTO, "e lo stato lo dice")
+	_chiudi()

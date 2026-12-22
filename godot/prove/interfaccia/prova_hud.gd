@@ -32,6 +32,7 @@ class Piena extends "res://prove/interfaccia/finta_volo.gd":
 		r.tipo = giocatore.tipo
 		r.squadra = giocatore.squadra
 		r.giocatore = true
+		r.modello = VoloFisico.new()   # col volo realistico ci sono anche manetta e flap
 		r.metti(giocatore.pos, Vector3(0, 0, -1), 120.0)
 		aerei[0] = r
 		giocatore = r
@@ -100,7 +101,8 @@ func _difetti(b: Banco, formato: String) -> PackedStringArray:
 		for t: String in a.testi_stretti():
 			male.append("%s: %s" % [a.name, t])
 		for j: int in range(i + 1, tutti.size()):
-			if _si_toccano(a, r, tutti[j], _rettangolo(b, tutti[j])):
+			var attaccati: bool = a in b.strumento() and tutti[j] in b.strumento()      # la ghiera di uno entra sotto quella dell'altra
+			if _si_toccano(a, r.grow(-7.0) if attaccati else r, tutti[j], _rettangolo(b, tutti[j])):
 				male.append("%s sopra %s" % [a.name, tutti[j].name])
 	return male
 
@@ -117,14 +119,62 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 				_accendi(b)
 				await fotogrammi(1)   # disegna davvero: un errore in un _draw si vede solo così
 				# senza tocco restano i fissi e la spia del carico
-				var attesi: int = 19 if Banco.FORMATI[formato][2] == 1 else 11
+				var attesi: int = 13 if Banco.FORMATI[formato][2] == 1 else 10
 				uguale(b.hud.elementi().size(), attesi, "%s %s: elementi accesi" % [formato, lingua])
-				for d: String in _difetti(b, formato):
-					verifica(false, "%s %s %s: %s" % [formato, lingua, lato, d])
-				verifica(true, "")
+				for giro: String in ["", " ingranditi"]:
+					for d: String in _difetti(b, formato):
+						verifica(false, "%s %s %s%s: %s" % [formato, lingua, lato, giro, d])
+					b.hud.ingrandisci()
+					b.passi(20)
+				verifica(not b.hud.grande, "due tocchi e si torna com'era")
 			b.smonta()
 	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
 	Traduzioni.imposta("it")
+
+
+## i pezzi dell'aereo del giocatore (ali, fusoliera, coda, deriva) dove li mette la camera da dietro, in punti dello schermo
+static func _aereo_sullo_schermo(b: Banco, tipo: StringName, vel: float) -> Array[Rect2]:
+	var scheda: SchedaMezzo = SchedaMezzo.di(tipo)
+	var schermo: Vector2 = b.hud.size
+	var fov: float = Regia.FOV[Regia.Vista.INSEGUI]
+	var mezzo_campo: float = tan(deg_to_rad(fov) * 0.5)
+	var quanto: float = Inquadratura.quanto_a(Inquadratura.per_velocita(scheda.misure, fov, schermo / b.hud.k, scheda.centro), vel)
+	var punti: PackedVector3Array = Inquadratura.sagoma(scheda.misure, scheda.centro)
+	var pezzi: Array[Rect2] = []
+	for i: int in range(0, punti.size(), 8):
+		var r: Rect2 = Inquadratura.proietta(punti.slice(i, i + 8), Inquadratura.distanza(vel) * quanto, Inquadratura.SOPRA * quanto,
+				mezzo_campo, schermo.x / schermo.y)
+		pezzi.append(Rect2(r.position * schermo / b.hud.k, r.size * schermo / b.hud.k))
+	return pezzi
+
+
+static func _pulsanti_sull_aereo(b: Banco, tipo: StringName) -> PackedStringArray:
+	var male: PackedStringArray = PackedStringArray()
+	for vel: float in [0.0, 45.0, 60.0, 82.0]:
+		for pezzo: Rect2 in _aereo_sullo_schermo(b, tipo, vel):
+			for nome: StringName in b.hud.pulsanti:
+				var p: Pezzo = b.hud.pulsanti[nome]
+				var r: Rect2 = _rettangolo(b, p)
+				if p.visible and r.get_center().distance_to(r.get_center().clamp(pezzo.position, pezzo.end)) < r.size.x / 2.0:
+					male.append("%s sopra %s a %d m/s" % [nome, tipo, vel])
+	return male
+
+
+## al decollo su iPhone di lato il tasto dei flap stava sulla punta dell'ala: nessun tasto sopra l'aereo, con nessun aereo e formato
+func prova_nessun_pulsante_sull_aereo() -> void:
+	for lato: String in ["destra", "sinistra"]:
+		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+		for formato: String in Banco.FORMATI:
+			var b: Banco = Banco.new(radice, formato, Piena.new())
+			_accendi(b)
+			for tipo: StringName in [&"f4u", &"f6f", &"sbd", &"tbf", &"a6m"]:      # quelli che la campagna fa pilotare
+				uguale(_pulsanti_sull_aereo(b, tipo), PackedStringArray(), "%s %s" % [formato, lato])
+			if formato == "iphone-di-lato" and lato == "destra":
+				# guasto voluto: dove stava prima
+				b.hud._posto(b.hud.pulsanti[&"turbo"], Rect2(505, 235, 54, 54))
+				verifica(not _pulsanti_sull_aereo(b, &"f6f").is_empty(), "il tasto sull'ala si vede")
+			b.smonta()
+	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
 
 
 ## guasti voluti: il controllo della disposizione deve accorgersene
@@ -141,7 +191,7 @@ func prova_il_controllo_vede_i_guasti() -> void:
 	turbo.position = dove
 	turbo.size = Vector2(30, 30) * b.hud.k
 	verifica(str(_difetti(b, "iphone-di-lato")).contains("piccolo"), "non vede un bersaglio piccolo")
-	turbo.size = Vector2(68, 68) * b.hud.k
+	turbo.size = Vector2(72, 72) * b.hud.k
 	b.hud.pulsanti[&"turbo"].metti_testo("Progress in this mission will be lost.")
 	verifica(str(_difetti(b, "iphone-di-lato")).contains("non sta"), "non vede una scritta che non ci sta")
 	b.smonta()
@@ -238,14 +288,23 @@ func prova_allarmi_e_radio() -> void:
 	b.passi()
 	uguale(b.hud.spia.allarme, "STALL", "stallo")
 	b.partita.giocatore.stallo = 0.0
+	var guasti: Danni = Danni.new()
+	guasti.fuoco = 0.3
+	b.partita.giocatore.danni = guasti
+	b.passi()
+	uguale(b.hud.spia.allarme, "FIRE", "l'aereo brucia: la fiamma con le frecce in giù")
+	verifica(b.hud.spia.visible, "e si vede")
+	guasti.fuoco = 0.0
+	b.passi()
+	uguale(b.hud.spia.allarme, "", "spenta la fiamma, spenta la spia")
 	b.partita.giocatore.pos.y = 100.0
 	b.partita.giocatore.vel.y = -30.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "PULL UP", "quota bassa in picchiata")
-	b.comandi.carrello = true
+	b.partita.giocatore.comandi.carrello = true   # col dito lo decide l'aereo, e i comandi lo seguono
 	b.passi()
 	uguale(b.hud.spia.allarme, "", "col carrello giù si sta atterrando: niente allarme")
-	b.comandi.carrello = false
+	b.partita.giocatore.comandi.carrello = false
 	_radio("chiave_interna")
 	verifica(not b.hud.radio.visible, "una chiave senza testo non si mostra")
 	_radio(RADIO[0])

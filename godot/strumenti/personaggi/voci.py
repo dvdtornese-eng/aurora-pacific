@@ -1,5 +1,6 @@
 # Dalle frasi di personaggi/voci/battute.json alla voce (.ogg) e ai tempi della bocca (.json). Gira solo qui, mai nel gioco.
-#   python -I voci.py --kokoro <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> --rhubarb <eseguibile> [chiave ...]
+# Di solito lo chiama missioni.py, che sa quali battute mancano.
+#   python -I voci.py --kokoro <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> --rhubarb <eseguibile> [chiave ... | en/chiave ...]
 #   python -I voci.py --csv lingue/voci.csv      scrive i sottotitoli nel formato delle traduzioni, senza toccare le voci
 # Serve: pip install kokoro-onnx soundfile numpy (per il giapponese anche misaki fugashi jaconv mojimoji unidic-lite), e ffmpeg. Licenze e indirizzi in LEGGIMI.md.
 import argparse, csv, json, pathlib, re, subprocess, sys, tempfile
@@ -12,36 +13,26 @@ ATTESA = 1.3      # s di silenzio dove il testo ha « ... » fra due frasi
 BORDO = 0.05      # s di silenzio lasciati attorno alla frase
 PASSO = 0.02      # s fra due misure del volume
 AL_SECONDO = 2.7  # parole al secondo in radio: è il passo con cui la prova a secco della campagna conta i tempi
+# quanto pesano: il gioco si scarica nel browser. La radio taglia comunque gli acuti sopra i 3 kHz: a 16 kHz pesa un terzo in meno e ascolta.py
+# capisce le stesse parole (82%); a 24 kHz con -q:a 1 pesava lo stesso e ne capiva il 70%
+RADIO, VOLTO = ['-ar', '16000', '-q:a', '2'], ['-q:a', '4']
 SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
 # nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
-DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn'},
-         # il lettore giapponese conta «ichi-ki»: gli aerei e le volte si contano «ikki» e «ikkai», gli uomini in divisa «shichi-nin»
-         'ja': {'一機': 'いっき', '一回': 'いっかい', '七人': 'しちにん', '何も': 'なにも', 'P-40': 'ピーよんじゅう'}}
+DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn', 'Misima': 'Missima'},
+         # il lettore giapponese conta «ichi-ki»: gli aerei e le volte si contano «ikki» e «ikkai», i siluri «nihon», i colpi «ippatsu», gli uomini in divisa «shichi-nin»
+         'ja': {'一機': 'いっき', '一回': 'いっかい', '一隻': 'いっせき', '一発': 'いっぱつ', '三発': 'さんぱつ', '四発': 'よんぱつ', '一本': 'いっぽん', '二本': 'にほん', '三本': 'さんぼん',
+                '一分': 'いっぷん', '三分': 'さんぷん', '七人': 'しちにん', '何も': 'なにも', '空く': 'あく', '二手': 'ふたて', 'P-40': 'ピーよんじゅう',
+                # senza aiuto legge «okonatta», eseguire: nei nostri testi è sempre «itta», andare
+                '行った': 'いった', '行って': 'いって', '兵と米': '兵とこめ', '砂粒': 'すなつぶ', '攻撃隊の下': '攻撃隊のした',
+                '左前': 'ひだりまえ', '何を': 'なにを', '何が': 'なにが', '、数を': '、かずを', '来させ': 'こさせ', '一日、': 'いちにち、', '楓島': 'かえでしま', '一滴': 'いってき', '今日三度目': 'きょう三度目', '降りはじめ': 'おりはじめ'}}
 
 a = argparse.ArgumentParser()
 a.add_argument('--kokoro'); a.add_argument('--rhubarb'); a.add_argument('--csv'); a.add_argument('chiavi', nargs='*')
 a = a.parse_args()
 
 
-def allinea():
-    """inglese e italiano delle battute di missione sono della campagna: se lì cambiano, qui si ricopiano"""
-    grezzo = (VOCI / 'battute.json').read_text()
-    for chiave, d in json.loads(grezzo)['battute'].items():
-        via = QUI / 'dati/campagna/testi' / (d.get('testo', '').split('.')[0] + '.json')
-        if 'testo' not in d or not via.exists():
-            continue
-        suo = json.loads(via.read_text())['testi'][d['testo']]
-        for mia, giusta in zip(d['frasi'], suo.get('frasi', [suo]), strict=True):
-            for l in ('en', 'it'):
-                if mia[l] != giusta[l]:
-                    print('testo nuovo dalla campagna, traduzioni da rivedere:', chiave, l, giusta[l])
-                    x, y = (f'"{l}": ' + json.dumps(t, ensure_ascii=False) for t in (mia[l], giusta[l]))
-                    inizio = grezzo.index(f'"{chiave}": {{'); grezzo = grezzo[:inizio] + grezzo[inizio:].replace(x, y, 1)
-    (VOCI / 'battute.json').write_text(grezzo)
-    return json.loads(grezzo)['battute']
-
-
-battute = allinea()
+# i testi inglesi e italiani arrivano dalla campagna con missioni.py, che dice anche quando lì cambiano
+battute = json.loads((VOCI / 'battute.json').read_text())['battute']
 if a.csv:
     with open(a.csv, 'w', newline='') as f:
         t = csv.writer(f, lineterminator='\n'); t.writerow(['keys', *(c := ['en', 'it', 'es', 'fr', 'de', 'ja', 'pt'])])
@@ -50,8 +41,11 @@ if a.csv:
     sys.exit()
 
 import numpy as np, soundfile as sf
+import onnxruntime
 from kokoro_onnx import Kokoro
-k = Kokoro(f'{a.kokoro}/kokoro-v1.0.onnx', f'{a.kokoro}/voices-v1.0.bin')
+# un filo solo: missioni.py lancia un processo per nucleo, e con più fili a testa si pestano i piedi (tre volte più lento)
+filo = onnxruntime.SessionOptions(); filo.intra_op_num_threads = 1
+k = Kokoro.from_session(onnxruntime.InferenceSession(f'{a.kokoro}/kokoro-v1.0.onnx', filo, providers=['CPUExecutionProvider']), f'{a.kokoro}/voices-v1.0.bin')
 giapponese = None   # il lettore si carica solo se serve
 
 
@@ -106,10 +100,11 @@ def recita(frase, voce, lingua, d):
     return np.concatenate(parti), sr
 
 
-for chiave, d in battute.items():
-    if a.chiavi and chiave not in a.chiavi:
-        continue
-    for lingua, voce in d['voci'].items():
+for chiave, battuta in battute.items():
+    for lingua, voce in battuta['voci'].items():
+        if a.chiavi and chiave not in a.chiavi and f'{lingua}/{chiave}' not in a.chiavi:
+            continue
+        d = battuta | (battuta.get('in_giapponese', {}) if lingua == 'ja' else {})
         pezzi, inizi, n = [], [], 0
         for i, f in enumerate(d['frasi']):
             s, sr = recita(f, voce, lingua, d)
@@ -135,13 +130,14 @@ for chiave, d in battute.items():
             if 'tipo' not in d:   # radio e voce fuori campo: non si vede nessuna bocca
                 r = subprocess.run([a.rhubarb, '-q', '-f', 'json', *come, t / 'voce.wav'], check=True, capture_output=True, text=True)
                 bocca = [[c['start'], c['end'], c['value']] for c in json.loads(r.stdout)['mouthCues']]
-            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'voce.wav', '-c:a', 'libvorbis', '-q:a', '4', '-map_metadata', '-1', '-fflags', '+bitexact',
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'voce.wav', *(RADIO if d.get('tipo') == 'radio' else VOLTO), '-c:a', 'libvorbis', '-map_metadata', '-1', '-fflags', '+bitexact',
                             VOCI / lingua / f'{chiave}.ogg'], check=True)
             w, sr = sf.read(t / 'voce.wav', dtype='float32')
         p = int(sr * PASSO)
         vol = np.sqrt((w[:len(w) // p * p].reshape(-1, p) ** 2).mean(1)); vol /= vol.max()
         uscita = {'chiave': chiave, 'lingua': lingua, 'durata': round(len(w) / sr, 3), 'frasi': inizi, 'testo': [f[lingua] for f in d['frasi']],
                   'bocca': bocca, **({'suoni': [suoni(f[lingua], lingua) for f in d['frasi']]} if lingua == 'ja' else {}),
+                  'recita': {'voci': {lingua: voce}} | {k: d[k] for k in ('sforzo', 'velocita', 'volume', 'tono') if k in d},   # se cambia, missioni.py la fa rifare
                   'passo_volume': PASSO, 'volume': [round(float(v), 2) for v in vol]}
         (MOVIMENTI / lingua / f'{chiave}.json').write_text(json.dumps(uscita, separators=(',', ':')) + '\n')
         print(chiave, lingua, uscita['durata'], 's', len(uscita['bocca']), 'forme', inizi, flush=True)

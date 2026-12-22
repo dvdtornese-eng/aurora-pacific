@@ -52,3 +52,51 @@ func prova_lontano_non_e_metallo() -> void:
 						verifica(c.b < 0.1 and c.g > 0.5, "%s (%s): da lontano è metallo %.2f, ruvido %.2f" % [s.id, profilo, c.b, c.g])
 			n.free()
 	verifica(viste > 0, "nessuna copia da lontano guardata")
+
+
+## con un motore piantato gira solo l'elica dell'altro, e quella ferma mostra le pale
+func prova_elica_di_un_motore_fermo() -> void:
+	var v: VistaAereo = VistaAereo.new()
+	var destra: Node3D = Node3D.new()
+	var sinistra: Node3D = Node3D.new()
+	destra.position.x = 3.25
+	sinistra.position.x = -3.25
+	v._eliche.assign([destra, sinistra])
+	for i: int in 60:
+		v._gira_eliche(120.0, 0.1, 1)
+	uguale(v._giri_di(destra, 120.0, 1), 0.0, "quella del motore fermo si ferma")
+	uguale(v._giri_di(sinistra, 120.0, 1), 120.0, "l'altra gira come prima")
+	uguale(v._giri_di(destra, 120.0, 0), 120.0, "a motori sani girano tutte e due")
+	destra.free()
+	sinistra.free()
+	v.free()
+
+
+## le due eliche del P-38 girano in versi contrari, quelle del B-25 nello stesso
+func prova_verso_delle_eliche() -> void:
+	for prova: Array in [[&"p38", 1, -1], [&"b25", 1, 1], [&"f6f", 1, 1]]:
+		var v: VistaAereo = VistaAereo.new()
+		v.scheda = SchedaMezzo.di(prova[0], &"aereo")
+		var elica: Node3D = Node3D.new()
+		elica.position.x = 2.4
+		uguale(v.verso_di(elica), prova[1], "%s, elica di destra" % prova[0])
+		elica.position.x = -2.4
+		uguale(v.verso_di(elica), prova[2], "%s, elica di sinistra" % prova[0])
+		elica.free()
+		v.free()
+
+
+## Le pale si sciolgono nel disco e basta: a qualunque regime, tenuto fermo, si vedono o le pale o il disco (22/12, F6F e F4U delle
+## scene d'apertura con le pale bucherellate, perché al minimo restavano sciolte a metà).
+func prova_elica_mai_a_meta() -> void:
+	for regime: int in 31:
+		var giri: float = regime * 5.0
+		for prima: float in [0.0, 1.0]:
+			var m: float = prima
+			for _i: int in 60:
+				m = VistaAereo.quanto_mossa(m, giri, 0.016)
+			verifica(m == 0.0 or m == 1.0, "a %.0f rad/s, venendo da %.0f, le pale restano sciolte a metà (%.2f)" % [giri, prima, m])
+	uguale(VistaAereo.quanto_mossa(-1.0, 0.0, 0.016), 0.0, "a motore spento si vedono le pale")
+	# 0,20 è il meno che dà volo_lontano, 0,25 quello di volo_fisico e del rullaggio
+	for minimo: float in [0.20, 0.25]:
+		uguale(VistaAereo.quanto_mossa(-1.0, minimo * VistaAereo.GIRI_MAX, 0.016), 1.0, "al minimo (%.2f) si vede già il disco, dal primo fotogramma" % minimo)

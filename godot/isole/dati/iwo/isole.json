@@ -1,0 +1,39 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_iwo.py: non modificare a mano.",
+ "aree": {
+  "isola": {
+   "x0": -5120.0,
+   "z0": -5120.0,
+   "lati": [
+    2048,
+    2048
+   ],
+   "passo": 5.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   768,
+   768
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16,
+  "unita": 0.1
+ },
+ "orizzonte": {
+  "azimut": 110.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.23,
+  0.195,
+  0.155
+ ],
+ "foresta": [
+  1.45,
+  1.4,
+  0.95
+ ]
+}

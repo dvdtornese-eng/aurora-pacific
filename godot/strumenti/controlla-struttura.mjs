@@ -5,6 +5,7 @@
 // permette la pubblicazione (il repository è pubblico, scelta di Davide del 22/12); un file pesa troppo o contiene una chiave.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fuoriTetto } from './pacchetti/rilievi.mjs';
 
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const RAD = path.resolve(arg('--radice') || path.join(import.meta.dirname, '..'));
@@ -53,6 +54,11 @@ const autoload = [...(leggi('project.godot').match(/\[autoload\]([\s\S]*?)(\n\[|
 for (const [, n] of autoload) if (classi.has(n)) doppie.push(`${n}: è sia un autoload sia la classe di ${classi.get(n)}`);
 controlla('ogni class_name è unica e non copre un autoload', doppie);
 
+// su una copia appena scaricata (GitHub) l'elenco delle classi non c'è: uno strumento lanciato con «godot -s» che le chiama per nome lì
+// non si compila. Deve prenderle per percorso, con preload
+const nomiClassi = new RegExp(`\\b(${[...classi.keys()].join('|')})\\b(?=\\.|\\s*=|\\])`);
+controlla('gli strumenti dei pacchetti, lanciati da soli, prendono le classi per percorso', cerca(gd.filter(f => f.startsWith('strumenti/pacchetti/') && /^extends SceneTree/m.test(leggi(f))), nomiClassi));
+
 const nucleo = gd.filter(f => f.startsWith('nucleo/'));
 controlla('nucleo: solo numeri deterministici (Numeri, Caso), mai la matematica del sistema', cerca(nucleo,
   /(?<![\w.])(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|log|pow|randf|randi|randf_range|randi_range|randfn|randomize|smoothstep|ease)\s*\(|\*\*|\b(Time|OS|Engine|Input)\.|\.(rotated|slerp|slerpni|angle_to|signed_angle_to|looking_at|get_euler|shuffle|pick_random)\(|\bQuaternion\.from_euler|\bBasis\.from_euler/));
@@ -73,6 +79,12 @@ for (const f of file.filter(f => /\.(gd|tscn|tres|gdshader|gdshaderinc|godot)$/.
 }
 for (const [, n, v] of autoload) if (!fs.existsSync(path.join(RAD, v.slice(6)))) via.push(`autoload ${n}: ${v}`);
 controlla('i percorsi res:// scritti nei file esistono', via);
+
+// (22/12) unendo due rami git può tenere due volte la stessa riga: le funzioni risultano doppie e quello shader non si compila più
+controlla('ogni shader include un file una volta sola', file.filter(f => /\.(gdshader|gdshaderinc)$/.test(f) && !terzi(f)).flatMap(f => {
+  const inclusi = [...leggi(f).matchAll(/^\s*#include\s+"([^"]+)"/gm)].map(m => m[1]);
+  return inclusi.filter((v, i) => inclusi.indexOf(v) !== i).map(v => `${f}: ${v}`);
+}));
 
 const json = [], rotti = [];
 for (const f of file.filter(f => f.endsWith('.json') && !terzi(f))) try { json.push([f, JSON.parse(leggi(f))]); } catch (e) { rotti.push(`${f}: ${e.message}`); }
@@ -98,8 +110,13 @@ controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json
 const importa = file.filter(f => /\.(png|jpe?g|webp|tga)\.import$/i.test(f) && /^(mezzi|personaggi|isole|oceano|cielo|nuvole|effetti)\//.test(f) && /importer="texture"/.test(leggi(f)));
 controlla('texture del mondo e dei modelli compresse per la scheda grafica (compress/mode=2)', importa.filter(f => !/^compress\/mode=2$/m.test(leggi(f)) && !senzaCompressione.some(re => re.test(f.replace(/\.import$/, '')))));
 
+// (22/12) nel browser e sul telefono il rilievo di un aereo pesava il doppio del suo colore: ogni .import ha il suo tetto
+controlla('rilievi e materiali dei mezzi entro il tetto del browser (node strumenti/pacchetti/rilievi.mjs --scrivi)', fuoriTetto(RAD).map(([f, t]) => `${path.relative(RAD, f)}: tetto ${t}`));
+
 const MB = f => fs.statSync(path.join(RAD, f)).size / 1048576;
 controlla('nessun file sopra 25 MB (gli originali stanno nelle Release, non in git)', file.filter(f => MB(f) > 25).map(f => `${f}  ${MB(f).toFixed(1)} MB`));
+controlla("nessun segno di conflitto lasciato da un'unione", file.filter(f => /\.(gd|gdshader|gdshaderinc|cfg|csv|json|md|sh|mjs|py|tres|tscn|godot|yml|html)$/.test(f)).flatMap(f =>
+  leggi(f).split('\n').flatMap((r, i) => /^(<{7}|>{7}) /.test(r) ? [`${f}:${i + 1}  ${r.slice(0, 40)}`] : [])));
 controlla('nessuna chiave o password nei file', file.filter(f => /\.(gd|cfg|json|md|sh|mjs|py|tres|tscn|godot|yml)$/.test(f)).filter(f =>
   /-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{24,}|(password|passwd|api_?key|secret|token)\s*[:=]\s*["'][^"'\s]{12,}["']/i.test(leggi(f))));
 

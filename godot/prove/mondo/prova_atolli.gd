@@ -268,8 +268,8 @@ func prova_triangoli_e_pesi() -> void:
 		"wake": [Vector3(-4300, 3660, -5200), Vector3(-1050, 150, -330), Vector3(-640, 130, -2150), Vector3(1500, 60, -200)],
 		"roi": [Vector3(6449, 4270, 1070), Vector3(-850, 200, 650), Vector3(2000, 170, 750), Vector3(1150, 60, 0), Vector3(-1900, 220, 1900)],
 	}
-	# oltre il tetto il telefono soffre; a volo basso sopra Namur le palme pesano (non hanno il cartoncino lontano)
-	var tetti: Dictionary[String, int] = {"high": 900000, "mobile": 420000}
+	# oltre il tetto il telefono soffre
+	var tetti: Dictionary[String, int] = {"high": 900000, "mobile": 420000, "web": 400000}
 	for id: String in posti:
 		var byte: int = FileAccess.get_file_as_bytes(MAPPE + id + ".bin").size() + FileAccess.get_file_as_bytes(MAPPE + id + ".json").size()
 		for f: String in DirAccess.get_files_at("res://isole/dati/%s/" % id):
@@ -309,5 +309,5 @@ func _triangoli_piante(piante: PianteIsole, occhio: Vector3) -> int:
 		if not di_maglia.has(maglia):
 			var a: Array = maglia.surface_get_arrays(0) if maglia is ArrayMesh else (maglia as PrimitiveMesh).get_mesh_arrays()
 			di_maglia[maglia] = (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		tutti += di_maglia[maglia] * n.multimesh.visible_instance_count
+		tutti += di_maglia[maglia] * (n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count)
 	return tutti

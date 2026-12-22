@@ -76,11 +76,29 @@ func prova_caccia_contro_caccia() -> void:
 	_riga("coda   ", coda)
 	verifica(passata.passaggi > passata.passi * 0.8, "chi fa le passate colpisce e scappa")
 	verifica(passata.volte >= 5 and passata.volte <= 30, "in due minuti e mezzo %d passaggi" % passata.volte)
-	verifica(passata.su_e_giu > duello.su_e_giu * 1.5, "scende e risale più di chi duella")
+	# la preda si difende (dal 22/12 il gregario attaccato non rientra più in formazione da solo): su e giù ci va anche chi duella,
+	# la differenza sta nelle virate. Il confronto sulla quota si fa qui sotto, con una preda che tira dritto
+	var gira_p: float = 0.0
+	var gira_d: float = 0.0
+	for seme: int in 4:
+		var p: Conto = passata if seme == 0 else _scontro("passata", "a6m", "f4f", 1 + seme)
+		var d: Conto = duello if seme == 0 else _scontro("duello", "a6m", "f4f", 1 + seme)
+		gira_p += p.girate / maxf(1.0, p.passi)
+		gira_d += d.girate / maxf(1.0, d.passi)
+	verifica(gira_d > gira_p * 1.3, "in quattro battaglie chi duella vira più di chi fa le passate (%.2f volte)" % (gira_d / gira_p))
 	verifica(duello.passaggi == 0 and duello.a_segno > 0, "chi duella resta nella lotta")
 	verifica(duello.dietro > passata.dietro, "chi duella sta più tempo dietro alla preda")
 	uguale(coda.cambi, 0, "chi sta in coda non cambia preda finché è viva")
 	verifica(coda.dietro > coda.passi * 0.25, "e le sta dietro")
+
+
+## contro chi non può scansarsi la differenza è nella quota
+func prova_contro_chi_tira_dritto() -> void:
+	var passata: Conto = _scontro("passata", "a6m", "c47", 1, 60.0)
+	var duello: Conto = _scontro("duello", "a6m", "c47", 1, 60.0)
+	_riga("passata", passata)
+	_riga("duello ", duello)
+	verifica(passata.su_e_giu / passata.passi > duello.su_e_giu / duello.passi * 1.5, "chi fa le passate scende e risale più di chi duella")
 
 
 func prova_contro_chi_ha_un_mitragliere() -> void:
@@ -89,7 +107,15 @@ func prova_contro_chi_ha_un_mitragliere() -> void:
 	_riga("passata", passata)
 	_riga("coda   ", coda)
 	verifica(passata.volte >= 5 and passata.volte <= 25, "%d passaggi veri, non attacchi e fughe a ogni passo" % passata.volte)
-	verifica(coda.dietro > passata.dietro * 1.3, "in coda ci si mette dietro, col rischio che costa")
+	# una battaglia sola non basta: spostare di mezzo metro i cannoni dello Zero la cambia dall'inizio alla fine (22/12)
+	var sta_p: float = 0.0
+	var sta_c: float = 0.0
+	for seme: int in 4:
+		var p: Conto = passata if seme == 0 else _scontro("passata", "a6m", "tbf", 1 + seme)
+		var c: Conto = coda if seme == 0 else _scontro("coda", "a6m", "tbf", 1 + seme)
+		sta_p += p.dietro / maxf(1.0, p.passi)
+		sta_c += c.dietro / maxf(1.0, c.passi)
+	verifica(sta_c > sta_p * 1.3, "in quattro battaglie chi sta in coda si mette dietro, col rischio che costa (%.2f volte)" % (sta_c / sta_p))
 	verifica(passata.a_segno > 10 and coda.a_segno > 10, "colpiscono (%d e %d)" % [passata.a_segno, coda.a_segno])
 
 

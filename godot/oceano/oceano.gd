@@ -9,7 +9,7 @@ const GONNA_FINO_A := MagliaMare.MARE_FINE
 const GONNA_ALTA := 20000.0
 const ALTEZZA_BOX := 24.0
 const SHADER := preload("res://oceano/mare.gdshader")
-const TRAMA_SCHIUMA := preload("res://oceano/dati/schiuma.png")
+const TRAMA_SCHIUMA: String = "res://oceano/dati/schiuma.png"   # si carica col mare: nel browser arriva dopo il menu
 
 ## quante navi hanno la scia insieme (come SCAFI_MAX in scie.gdshaderinc) e quanto è lunga la scia al più
 const SCAFI := 8
@@ -66,7 +66,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		m.set_shader_parameter(&"tre_cascate", p.mare_cascate >= 3)
 		m.set_shader_parameter(&"caustiche_accese", p.mare_caustiche)
 		m.set_shader_parameter(&"schiuma_accesa", p.mare_schiuma)
-		m.set_shader_parameter(&"leggero", p.renderer == &"mobile")
+		m.set_shader_parameter(&"leggero", p.leggero())
 
 
 ## di quanti metri il mare arretra lungo lo sguardo a `distanza` metri dalla camera con piano vicino `vicino`: gemella del
@@ -78,11 +78,15 @@ static func arretramento(distanza: float, vicino: float, passi: float) -> float:
 ## 0 dove la profondità è a 32 bit (computer con Forward+, e gli iPhone, che quella a 24 non l'hanno: niente da
 ## correggere), PASSI_24_BIT sul renderer Mobile quando la scheda la dà a 24 bit (Android, Vulkan su processore)
 static func passi_profondita() -> float:
-	var rd: RenderingDevice = RenderingServer.get_rendering_device()
-	if rd == null or RenderingServer.get_current_rendering_method() != "mobile":
+	# nel browser RenderingDevice non esiste: scritta come tipo impedirebbe allo script di compilarsi, quindi si chiama per nome
+	if RenderingServer.get_current_rendering_method() != "mobile" or not ClassDB.class_exists(&"RenderingDevice"):
 		return 0.0
-	var a_24: bool = rd.texture_is_format_supported_for_usage(RenderingDevice.DATA_FORMAT_D24_UNORM_S8_UINT,
-			RenderingDevice.TEXTURE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)
+	var rd: Object = RenderingServer.call(&"get_rendering_device")
+	if rd == null:
+		return 0.0
+	var a_24: bool = rd.call(&"texture_is_format_supported_for_usage",
+			ClassDB.class_get_integer_constant(&"RenderingDevice", &"DATA_FORMAT_D24_UNORM_S8_UINT"),
+			ClassDB.class_get_integer_constant(&"RenderingDevice", &"TEXTURE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT"))
 	return PASSI_24_BIT if a_24 else 0.0
 
 
@@ -126,7 +130,7 @@ func _materiale(morfa: bool) -> ShaderMaterial:
 		&"smax_calmo": d.smax[0], &"smax_agitato": d.smax[1], &"m2_calmo": d.m2[0], &"m2_agitato": d.m2[1],
 		&"altezza_significativa": d.hs, &"morfa": morfa,
 		&"maglia_passo": _passo, &"maglia_m": float(_m), &"maglia_raggio": _raggio(),
-		&"schiuma_trama": TRAMA_SCHIUMA, &"barriera_mappa": _barriera, &"passi_profondita": passi_profondita(),
+		&"schiuma_trama": load(TRAMA_SCHIUMA), &"barriera_mappa": _barriera, &"passi_profondita": passi_profondita(),
 	}
 	for k: StringName in valori:
 		m.set_shader_parameter(k, valori[k])

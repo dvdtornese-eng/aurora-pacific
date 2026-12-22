@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi, così si sente anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op2-m1",
+ "comandi_fermi": true,
+ "vero": "La Hornet nel mare grosso, sedici B-25 già partiti uno dopo l'altro, il primo alle 8:20.",
+ "inventato": "Il diciassettesimo aereo, il suo equipaggio e le parole.",
+ "inquadrature": [
+  {"dura": 4.2, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [150, 26, -330], "a": [120, 24, -290], "guarda": [0, 14, -60], "fov": [36, 32], "mano": 0.2, "in_piedi": {"da": [190, 60, -420], "a": [160, 54, -370], "guarda": [0, 16, -60], "fov": [50, 46]}, "nota": "La portaerei di prua che sale e scende nel mare grosso; un bombardiere le passa sopra e se ne va. Suono: vento, onde, due motori che si allontanano."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [7.5, 1.6, -11], "a": [6.4, 1.6, -9.6], "guarda": [0, 0.8, 0], "fov": [44, 40], "mano": 0.2, "in_piedi": {"da": [6.5, 2.4, -15], "a": [5.6, 2.2, -13], "guarda": [0, 0.8, 0], "fov": [56, 52]}, "nota": "Il muso di vetro e le due eliche che girano, da vicino. Suono: i motori al minimo, il ponte che scricchiola."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-9, 5, 31], "a": [-8, 4.6, 27], "guarda": [0, 2, -45], "fov": [46, 42], "mano": 0.2, "in_piedi": {"da": [-6, 6, 34], "a": [-5.4, 5.6, 30], "guarda": [0, 1.5, -45], "fov": [58, 54]}, "nota": "Da dietro l'ala: il ponte corto, e in fondo la prua che scende verso l'acqua. Suono: un'onda che batte sotto."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [8, 4.6, 22], "guarda": [0, 1, -40], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [6, 5.6, 27], "guarda": [0, 0.5, -40], "fov": [58, 60]}, "nota": "Dietro all'aereo, il ponte davanti. Suono: una nota tenuta, bassa; poi solo il mare."}
+ ]
+}

@@ -20,17 +20,17 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 a6m | 300, -14800 | 5500 | 180 | 80 | il giocatore |
-| nell | 9 g3m | 0, -14500 | 5000 | 180 | 74 | bombarda fila_1, fila_2, fila_3 |
+| giocatore | 1 a6m | 300, -9400 | 5500 | 180 | 80 | il giocatore |
+| nell | 9 g3m | 0, -9100 | 5000 | 180 | 74 | bombarda fila_1, fila_2, fila_3 |
 | capo | 1 a6m | +70, +45, +8 da giocatore |  |  | 80 | scorta nell |
 | tre | 1 a6m | +20, -45, +5 da giocatore |  |  | 80 | segui giocatore |
 | altri | 3 a6m | -150, +700, +60 da giocatore |  |  | 80 | scorta nell |
-| esercito | 6 ki21 | 3884, -3690 | 4100 | 350 | 80 | rotta |
-| p40a | 3 p40 | -10000, -9500 | 4300 | 80 | 95 | attacca nell |
-| quarto | 1 p40 | -3300, -2100 | 4700 | 345 | 120 | segui tre |
-| p40b | 3 p40 | -11500, -14800 | 5700 | 80 | 105 | attacca nell |
+| esercito | 6 ki21 | 3717, -200 | 4100 | 350 | 80 | rotta |
+| p40a | 3 p40 | -9260, -7770 | 4300 | 80 | 95 | attacca nell |
+| quarto | 1 p40 | -3000, -1300 | 4700 | 345 | 120 | segui tre |
+| p40b | 3 p40 | -10800, -13170 | 5700 | 80 | 105 | attacca nell |
 
-Finché manca il modello giusto: `p40` usa `f6f`.
+Finché manca il modello giusto: `p40` usa `f6f`, `g3m` usa `g4m`, `ki21` usa `g4m`.
 
 ## Come va, secondo per secondo
 
@@ -41,87 +41,88 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:00 | comincia la fase avvicinamento |  |
 | 0:00 | nuovo obiettivo: scorta |  |
 | 0:01 |  | io: «Niente radio. L'abbiamo lasciata a Formosa: diciassette chili in meno.» |
-| 0:08 |  | io: «La nebbia ci ha fatto perdere la mattina. Ormai ci aspettano.» |
-| 0:15 |  | io: «Ci parliamo con le ali. Due colpi, a destra e a sinistra: guardami, Tre.» |
-| 0:20 | batte le ali giocatore |  |
-| 0:20 | fa un segno (rovescio): tre |  |
-| 0:21 |  | io: «Eccolo. Si è messo a testa in giù. E sta mangiando.» |
-| 0:26 |  | io: «Mezza polpetta di riso adesso, mezza al ritorno. Fa sempre così.» |
-| 0:42 | comincia la fase dischi_rossi |  |
-| 0:42 | fa un segno (ali): capo |  |
-| 0:42 |  | io: «Il capo batte le ali: nemici. Bimotori, più bassi, ci vengono incontro.» |
-| 1:04 |  | io: «Il capo è già lontano. Da qui non capisco di chi sono quegli aerei.» |
-| 1:04 | nuovo obiettivo: ferma |  |
-| 1:10 |  | io: «Dischi rossi sulle ali. Sono nostri! Sono dell'Esercito!» |
-| 1:14 | batte le ali giocatore |  |
-| 1:14 | obiettivo riuscito: ferma |  |
-| 1:14 |  | io: «Mi ha visto. Ha tirato su il muso. Un altro secondo e...» |
-| 1:22 |  | io: «Torniamo sui nostri. Adesso so com'è facile.» |
-| 2:01 |  | io: «Clark. Gli aerei sono a terra, in fila. Come a una parata.» |
-| 2:01 | comincia la fase clark |  |
-| 2:10 |  | io: «La guerra è cominciata da dieci ore. Possibile che non lo sappiano?» |
-| 2:23 |  | io: «Poche nuvolette, e tutte molto più sotto. Sparano con quello che hanno.» |
-| 2:44 |  | io: «Le bombe vanno giù tutte insieme. Per mezzo minuto non succede niente.» |
-| 3:16 | bersaglio perso: fila_1 |  |
-| 3:16 | bersaglio perso: fila_2 |  |
-| 3:16 | bersaglio perso: fila_3 |  |
-| 3:16 | comincia la fase ritorno |  |
-| 3:18 |  | io: «Poi la fila degli aerei non c'è più.» |
-| 3:25 |  | io: «Gli altri scendono a mitragliare. Noi tre restiamo coi bombardieri. Ordini.» |
-| 3:34 |  | io: «Il Tre batte le ali e indica giù. Vuole andare anche lui.» |
-| 3:34 | fa un segno (ali): tre |  |
-| 3:41 |  | io: «Le ali, accanto a lui: no, Tre. Resta qui.» |
-| 3:51 |  | io: «È andato. Da solo.» |
-| 3:54 | entra p40a |  |
-| 3:56 | entra quarto |  |
-| 4:07 |  | io: «Tre caccia, da ovest, ancora in salita. Muso lungo: non sono nostri.» |
-| 4:07 | comincia la fase prima_ondata |  |
-| 4:07 | punto di ripresa |  |
-| 4:14 |  | io: «Un P-40 dietro al Tre, laggiù. E non ho modo di dirglielo.» |
-| 4:14 | nuovo obiettivo: tre |  |
-| 4:26 |  | io: «Non girano nemmeno. Ci hanno presi per i loro.» |
-| 4:36 |  | io: «Preso mentre saliva. Adesso subito indietro, dai bombardieri.» |
-| 4:36 | cade p40a (giocatore) |  |
-| 4:41 | cade nell (p40a) |  |
-| 4:41 |  | io: «Un bombardiere in fiamme. Sono sette uomini.» |
-| 4:47 |  | io: «Loro girano larghi. Io giro stretto: questo aereo è nato per farlo.» |
-| 4:58 | cade p40a (giocatore) |  |
-| 5:19 |  | io: «Quelli rimasti tornano indietro. Non hanno più un campo dove tornare.» |
-| 5:26 | entra p40b |  |
-| 5:31 | comincia la fase seconda_ondata |  |
-| 5:31 | punto di ripresa |  |
-| 5:31 |  | io: «Altri tre. Questi sono già in alto.» |
-| 5:42 | cade tre (copione) |  |
-| 5:42 | obiettivo fallito: tre |  |
-| 5:42 |  | io: «Il Tre. Non l'ha nemmeno visto arrivare.» |
-| 5:51 |  | io: «Scendono, sparano e tirano dritto. Devo essere lì prima di loro.» |
-| 5:58 | cade p40b (giocatore) |  |
-| 6:11 | cade nell (p40b) |  |
-| 6:11 |  | io: «Due. Un altro e non è più una formazione.» |
-| 6:16 |  | io: «Risalgono. Ancora un giro, poi la benzina finisce anche a loro.» |
-| 6:20 | cade p40b (giocatore) |  |
-| 6:36 | comincia la fase raduno |  |
-| 6:36 |  | io: «È finita. Batto le ali: chi c'è, venga qui.» |
-| 6:42 | batte le ali giocatore |  |
-| 6:42 | fa un segno (ali): capo |  |
-| 6:42 |  | io: «Il capo mi risponde. Si mette alla mia destra.» |
-| 6:43 | obiettivo riuscito: scorta |  |
-| 6:43 | esito: vittoria |  |
-| 6:48 |  | io: «A sinistra resta il posto vuoto. Ne aveva lasciata metà per il ritorno.» |
+| 0:06 |  | io: «La nebbia ci ha fatto perdere la mattina. Ormai ci aspettano.» |
+| 0:11 |  | io: «Ci parliamo con le ali. Due colpi, a destra e a sinistra: guardami, Tre.» |
+| 0:16 | batte le ali giocatore |  |
+| 0:16 | fa un segno (rovescio): tre |  |
+| 0:17 |  | io: «Eccolo. Si è messo a testa in giù. E sta mangiando.» |
+| 0:22 |  | io: «Mezza polpetta di riso adesso, mezza al ritorno. Fa sempre così.» |
+| 0:30 | comincia la fase dischi_rossi |  |
+| 0:30 | fa un segno (ali): capo |  |
+| 0:30 |  | io: «Il capo batte le ali: nemici. Bimotori, più bassi, ci vengono incontro.» |
+| 0:46 |  | io: «Il capo è già lontano. Da qui non capisco di chi sono quegli aerei.» |
+| 0:53 | nuovo obiettivo: ferma |  |
+| 0:53 |  | io: «Dischi rossi sulle ali. Sono nostri! Sono dell'Esercito!» |
+| 0:59 |  | io: «Le ali. Devo battere le ali vicino a lui, che mi veda.» |
+| 1:02 | batte le ali giocatore |  |
+| 1:02 | obiettivo riuscito: ferma |  |
+| 1:05 |  | io: «Mi ha visto. Ha tirato su il muso. Un altro secondo e...» |
+| 1:10 |  | io: «Torniamo sui nostri. Adesso so com'è facile.» |
+| 1:16 |  | io: «Clark. Gli aerei sono a terra, in fila. Come a una parata.» |
+| 1:17 | comincia la fase clark |  |
+| 1:22 |  | io: «La guerra è cominciata da dieci ore. Possibile che non lo sappiano?» |
+| 1:27 |  | io: «Poche nuvolette, e tutte molto più sotto. Sparano con quello che hanno.» |
+| 1:33 |  | io: «Le bombe vanno giù tutte insieme. Per mezzo minuto non succede niente.» |
+| 2:03 | bersaglio perso: fila_1 |  |
+| 2:03 | bersaglio perso: fila_2 |  |
+| 2:03 | bersaglio perso: fila_3 |  |
+| 2:03 | comincia la fase ritorno |  |
+| 2:05 |  | io: «Poi la fila degli aerei non c'è più.» |
+| 2:09 |  | io: «Gli altri scendono a mitragliare. Noi tre restiamo coi bombardieri. Ordini.» |
+| 2:14 | fa un segno (ali): tre |  |
+| 2:15 |  | io: «Il Tre batte le ali e indica giù. Vuole andare anche lui.» |
+| 2:15 | entra p40a |  |
+| 2:20 |  | io: «Le ali, accanto a lui: no, Tre. Resta qui.» |
+| 2:27 |  | io: «È andato. Da solo.» |
+| 2:29 | comincia la fase prima_ondata |  |
+| 2:29 | punto di ripresa |  |
+| 2:30 |  | io: «Tre caccia, da ovest, ancora in salita. Muso lungo: non sono nostri.» |
+| 2:30 | entra quarto |  |
+| 2:47 |  | io: «Non girano nemmeno. Ci hanno presi per i loro.» |
+| 2:50 | nuovo obiettivo: tre |  |
+| 2:52 |  | io: «Un P-40 dietro al Tre, laggiù. E non ho modo di dirglielo.» |
+| 2:58 |  | io: «Preso mentre saliva. Adesso subito indietro, dai bombardieri.» |
+| 2:58 | cade p40a (giocatore) |  |
+| 3:03 | cade nell (p40a) |  |
+| 3:03 |  | io: «Un bombardiere in fiamme. Sono sette uomini.» |
+| 3:09 |  | io: «Loro girano larghi. Io giro stretto: questo aereo è nato per farlo.» |
+| 3:20 | cade p40a (giocatore) |  |
+| 3:41 |  | io: «Quelli rimasti tornano indietro. Non hanno più un campo dove tornare.» |
+| 3:48 | entra p40b |  |
+| 3:54 |  | io: «Altri tre. Questi sono già in alto.» |
+| 3:54 | comincia la fase seconda_ondata |  |
+| 3:54 | punto di ripresa |  |
+| 4:14 |  | io: «Scendono, sparano e tirano dritto. Devo essere lì prima di loro.» |
+| 4:18 | cade p40b (tre) |  |
+| 4:19 | cade tre (copione) |  |
+| 4:19 | obiettivo fallito: tre |  |
+| 4:20 |  | io: «Il Tre ne ha preso uno. Tranquillo, come se mangiasse.» |
+| 4:21 | cade p40b (giocatore) |  |
+| 4:24 |  | io: «Il Tre. Non l'ha nemmeno visto arrivare.» |
+| 4:37 |  | io: «Risalgono. Ancora un giro, poi la benzina finisce anche a loro.» |
+| 4:43 | cade p40b (giocatore) |  |
+| 4:43 | comincia la fase raduno |  |
+| 4:43 |  | io: «È finita. Batto le ali: chi c'è, venga qui.» |
+| 4:48 |  | io: «Il capo mi risponde. Si mette alla mia destra.» |
+| 4:48 | batte le ali giocatore |  |
+| 4:48 | fa un segno (ali): capo |  |
+| 4:49 | obiettivo riuscito: scorta |  |
+| 4:49 | esito: vittoria |  |
+| 4:54 |  | io: «A sinistra resta il posto vuoto. Ne aveva lasciata metà per il ritorno.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 6:09 | 0 | 100% | 0 |
-| scarso | vittoria | 7:11 | 2 | 33% | 3 |
-| medio | vittoria | 6:57 | 4 | 63% | 2 |
-| bravo | vittoria | 6:17 | 5 | 86% | 3 |
-| asso | vittoria | 6:07 | 5 | 96% | 3 |
-| salvatore | vittoria | 6:32 | 4 | 77% | 3 |
-| distratto | vittoria | 7:11 | 4 | 63% | 1 |
-| disobbediente | sconfitta | 6:09 | 0 | 74% | 0 |
-| abbattuto | sconfitta | 4:55 | 1 | 0% | 0 |
+| fermo | sconfitta | 4:42 | 0 | 100% | 0 |
+| scarso | vittoria | 5:34 | 2 | 33% | 3 |
+| medio | vittoria | 5:03 | 4 | 68% | 2 |
+| bravo | vittoria | 4:40 | 5 | 86% | 3 |
+| asso | vittoria | 4:31 | 5 | 96% | 3 |
+| salvatore | vittoria | 4:56 | 3 | 76% | 3 |
+| distratto | vittoria | 5:18 | 4 | 68% | 1 |
+| disobbediente | sconfitta | 4:42 | 0 | 71% | 0 |
+| abbattuto | sconfitta | 3:17 | 1 | 0% | 0 |
 
 ## Che cosa è storico
 

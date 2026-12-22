@@ -1,0 +1,148 @@
+{
+ "id": "g4m",
+ "categoria": "aereo",
+ "nome": "Mitsubishi G4M1 «Betty»",
+ "versione": 1,
+ "misure": [
+  24.89,
+  4.86,
+  20.57
+ ],
+ "scatola": [
+  [
+   -12.444,
+   -1.778,
+   -7.959
+  ],
+  [
+   12.446,
+   3.079,
+   12.61
+  ]
+ ],
+ "scena": "res://mezzi/aerei/g4m/g4m.tscn",
+ "dal": "1941-12-01",
+ "al": "1945-12-31",
+ "licenza": "cc-by-4.0",
+ "tettuccio": "opaco",
+ "uso": "bombardiere e aerosilurante giapponese: op1-m4 (Lexington a Bougainville) e tutta la campagna",
+ "lontano_da": 425,
+ "elica_raggio": 1.7,
+ "mozzo": 0.42,
+ "elica_pale": 3,
+ "punti": {
+  "torrette": [
+   [
+    0,
+    1.85,
+    1.0
+   ],
+   [
+    0,
+    0.05,
+    -7.9
+   ],
+   [
+    0,
+    -0.45,
+    12.4
+   ],
+   [
+    -2.4,
+    -0.55,
+    3.65
+   ],
+   [
+    2.4,
+    -0.55,
+    3.65
+   ]
+  ],
+  "scarichi": [
+   [
+    4.05,
+    -0.6,
+    -2.3
+   ],
+   [
+    -4.05,
+    -0.6,
+    -2.3
+   ]
+  ],
+  "luci": [
+   [
+    12.3,
+    0.6,
+    0.3
+   ],
+   [
+    -12.3,
+    0.6,
+    0.3
+   ],
+   [
+    0,
+    -0.45,
+    12.0
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -1.6,
+    -0.6
+   ]
+  ],
+  "dorso": [[0.62, 2.18, 0.68]],
+  "ala": [[6.85, 1.12, 1.3]],
+  "muso": [[0.62, 1.86, -3.02]],
+  "coda": [[0.0, 3.81, 10.96]],
+  "eliche": [
+   [
+    3.25,
+    -0.38,
+    -4.1
+   ],
+   [
+    -3.25,
+    -0.38,
+    -4.1
+   ]
+  ]
+ },
+ "da_rifare": [
+  "I vetri sono opachi: l'equipaggio non si vede.",
+  "Il carrello non c'è: per un decollo o un atterraggio serve un'altra versione.",
+  "Il siluro non c'è: si appende a «carichi» 0, sotto la pancia.",
+  "La cupola sul dorso e i due piccoli rigonfiamenti ai fianchi sono quelli dell'originale: sul modello 11 vero erano un po' più bassi [DA VERIFICARE].",
+  "I dischi rossi senza bordo bianco sono la scelta più prudente per l'inizio del 1942 [DA VERIFICARE]; il codice F-331 è di un G4M1 vero del 4° Kokutai (Pacific Wrecks).",
+  "Livrea «capo-1942»: codice F-348 e due strisce bianche orizzontali sulla deriva da Pacific Wrecks (pacificwrecks.com, G4M1 di Ito); l'altezza delle strisce è una stima [DA VERIFICARE]."
+ ],
+ "carrello": "non modellato: vola sempre con le ruote dentro",
+ "materiali": [
+  "vernice"
+ ],
+ "triangoli": {
+  "vicino": 39897,
+  "lontano": 2299
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "F-331",
+   "centro": [
+    9.75,
+    1.42
+   ],
+   "misura": 1.35
+  }
+ ],
+ "livree": [
+  {
+   "id": "capo-1942",
+   "nome": "Il capo della formazione che attaccò la Lexington, 20 febbraio 1942 (F-348, comandante Ito)"
+  }
+ ]
+}

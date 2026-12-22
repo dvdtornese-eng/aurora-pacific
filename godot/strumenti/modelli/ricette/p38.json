@@ -1,0 +1,1036 @@
+{
+ "id": "p38",
+ "nome": "Lockheed P-38J Lightning",
+ "rifinisci": {
+  "posa": {
+   "muso": "+y",
+   "apertura": 15.85
+  },
+  "via": [],
+  "morbido": {
+   "giri": 3,
+   "spigolo": 40,
+   "ombra": 40,
+   "fermo": true
+  },
+  "tesa": {
+   "onda": 0.6,
+   "curva": 13,
+   "fino": 0.02
+  },
+  "tappa": [
+   {
+    "giro": [
+     -0.2,
+     0.6
+    ],
+    "entro": 0.9,
+    "sporge": 0.003,
+    "dritti": true,
+    "attorno": 0.1,
+    "dischi": [
+     [
+      0.28,
+      -4.4,
+      0.12
+     ],
+     [
+      -0.28,
+      -4.4,
+      0.12
+     ],
+     [
+      0.28,
+      -0.72,
+      0.12
+     ],
+     [
+      -0.28,
+      -0.72,
+      0.12
+     ]
+    ],
+    "spesso": 0.12
+   },
+   {
+    "giro": [
+     -0.15,
+     0.6,
+     2.39
+    ],
+    "entro": 1.0,
+    "sporge": 0.003,
+    "dritti": true,
+    "attorno": 0.07,
+    "dischi": [
+     [
+      0.33,
+      -2.2,
+      0.12
+     ],
+     [
+      -0.33,
+      -2.2,
+      0.12
+     ],
+     [
+      0.44,
+      0.8,
+      0.12
+     ],
+     [
+      -0.44,
+      0.8,
+      0.12
+     ]
+    ],
+    "spesso": 0.12
+   }
+  ],
+  "innesti": [
+   {
+    "file": "f6f-hellcat.glb",
+    "origine": {
+     "muso": "-x",
+     "apertura": 13.06,
+     "beccheggio": 9.7,
+     "centro": [
+      0,
+      -0.35,
+      -2.0
+     ]
+    },
+    "pezzi": [
+     {
+      "cilindro": [
+       0.007,
+       0.055,
+       2.2
+      ],
+      "z": [
+       -3.0,
+       -2.6
+      ],
+      "pala": [
+       200,
+       0.3,
+       0.27
+      ],
+      "angoli": [
+       90,
+       210,
+       330
+      ]
+     }
+    ],
+    "facce": 20000,
+    "scala": 0.872,
+    "sposta": [
+     2.383,
+     -0.048,
+     -1.995
+    ]
+   },
+   {
+    "file": "f6f-hellcat.glb",
+    "origine": {
+     "muso": "-x",
+     "apertura": 13.06,
+     "beccheggio": 9.7,
+     "centro": [
+      0,
+      -0.35,
+      -2.0
+     ]
+    },
+    "pezzi": [
+     {
+      "cilindro": [
+       0.007,
+       0.055,
+       2.2
+      ],
+      "z": [
+       -3.0,
+       -2.6
+      ],
+      "pala": [
+       200,
+       0.3,
+       0.27
+      ],
+      "angoli": [
+       90,
+       210,
+       330
+      ]
+     }
+    ],
+    "facce": 20000,
+    "scala": 0.872,
+    "sposta": [
+     2.383,
+     -0.048,
+     -1.995
+    ],
+    "specchio": true
+   }
+  ],
+  "stazioni": [
+   {
+    "asse": "z",
+    "punti": [
+     [
+      -5.97,
+      -5.765
+     ],
+     [
+      5.97,
+      5.765
+     ]
+    ]
+   }
+  ]
+ },
+ "origine": {
+  "file": "giocatore-p38.glb",
+  "ramo": "main, app-sorgenti/aurora-squadron/pacifico/src/modelli/ (passa prima da rifinisci.py)",
+  "muso": "+y",
+  "apertura": 15.85,
+  "beccheggio": 0,
+  "centro": [
+   0,
+   0,
+   -1.555
+  ],
+  "ombra": 40
+ },
+ "misure_vere": {
+  "apertura": 15.85,
+  "lunghezza": 11.53
+ },
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.105,
+    0.1,
+    0.045
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.25,
+    0.28,
+    0.27
+   ],
+   "ruvido": 0.6
+  },
+  "sotto": {
+   "colore": [
+    0.105,
+    0.1,
+    0.045
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "elica": {
+  "opposte": true,
+  "centro": [
+   2.383,
+   0,
+   -2.66
+  ],
+  "raggio": 1.79,
+  "taglio": 1.81,
+  "z": -2.54,
+  "pale": 3,
+  "verso": 1,
+  "specchio": true
+ },
+ "carrello": {},
+ "superfici": {
+  "Alettone_dx": {
+   "tratti": [
+    {
+     "a": [
+      4.962,
+      0,
+      0.585
+     ],
+     "b": [
+      7.15,
+      0,
+      0.47
+     ],
+     "a_dietro": [
+      4.962,
+      0,
+      1.35
+     ],
+     "b_dietro": [
+      7.15,
+      0,
+      1.0
+     ]
+    }
+   ]
+  },
+  "Flap_dx": {
+   "tratti": [
+    {
+     "a": [
+      0.74,
+      0,
+      0.7
+     ],
+     "b": [
+      1.72,
+      0,
+      0.69
+     ],
+     "a_dietro": [
+      0.74,
+      0,
+      1.8
+     ],
+     "b_dietro": [
+      1.72,
+      0,
+      1.75
+     ]
+    },
+    {
+     "a": [
+      3.0,
+      0,
+      0.69
+     ],
+     "b": [
+      4.975,
+      0,
+      0.585
+     ],
+     "a_dietro": [
+      3.0,
+      0,
+      1.65
+     ],
+     "b_dietro": [
+      4.975,
+      0,
+      1.35
+     ]
+    }
+   ]
+  },
+  "Equilibratore": {
+   "tratti": [
+    {
+     "a": [
+      -2.28,
+      0,
+      6.644
+     ],
+     "b": [
+      2.28,
+      0,
+      6.644
+     ],
+     "a_dietro": [
+      -2.28,
+      0,
+      7.4
+     ],
+     "b_dietro": [
+      2.28,
+      0,
+      7.4
+     ],
+     "mezza_altezza": 0.15
+    }
+   ]
+  },
+  "Timone": {
+   "asse": "y",
+   "gemello": true,
+   "tratti": [
+    {
+     "a": [
+      2.43,
+      0.13,
+      6.82
+     ],
+     "b": [
+      2.43,
+      1.18,
+      6.82
+     ],
+     "a_dietro": [
+      2.43,
+      0.13,
+      7.6
+     ],
+     "b_dietro": [
+      2.43,
+      1.18,
+      7.6
+     ],
+     "mezza_altezza": 0.1,
+     "raggio": [
+      0.05,
+      0.04
+     ]
+    },
+    {
+     "a": [
+      2.43,
+      -0.75,
+      6.82
+     ],
+     "b": [
+      2.43,
+      -0.13,
+      6.82
+     ],
+     "a_dietro": [
+      2.43,
+      -0.75,
+      7.6
+     ],
+     "b_dietro": [
+      2.43,
+      -0.13,
+      7.6
+     ],
+     "mezza_altezza": 0.1,
+     "raggio": [
+      0.05,
+      0.04
+     ]
+    }
+   ]
+  }
+ },
+ "triangoli": {
+  "Corpo": 38000,
+  "Elica": 3000,
+  "Alettone_dx": 900,
+  "Flap_dx": 1500,
+  "Equilibratore": 1200,
+  "Timone": 1000,
+  "lontano": 2700
+ },
+ "texture": 4096,
+ "ruvido": 0.55,
+ "normali_esatte": true,
+ "livrea": {
+  "nome": "80° Fighter Squadron «Headhunters», Nuova Guinea 1944",
+  "classi": {
+   "oliva": "#4c534e",
+   "grigio": "#747778",
+   "chiaro": "#8f9290",
+   "scuro": "#2b2f2a",
+   "terra": "#78775d",
+   "giallo": "#c9a640",
+   "verde": "#2f6b45",
+   "bianco": "#d5d8d5",
+   "blu": "#2b3c96",
+   "rosso": "#b03a30"
+  },
+  "cancella": {
+   "classi": [
+    "giallo",
+    "verde",
+    "bianco",
+    "blu",
+    "rosso"
+   ],
+   "zone": [
+    {
+     "x": [
+      0.2,
+      0.75
+     ],
+     "y": [
+      -0.6,
+      0.42
+     ],
+     "z": [
+      -4.15,
+      -2.25
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      1.65,
+      3.1
+     ],
+     "y": [
+      -0.55,
+      0.17
+     ],
+     "z": [
+      1.3,
+      2.56
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      2.25,
+      2.65
+     ],
+     "y": [
+      0.03,
+      1.0
+     ],
+     "z": [
+      6.0,
+      6.95
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      2.0,
+      2.8
+     ],
+     "y": [
+      0.98,
+      1.4
+     ],
+     "z": [
+      5.9,
+      7.4
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      0.7,
+      4.2
+     ],
+     "y": [
+      -1.7,
+      1.9
+     ],
+     "z": [
+      -3.1,
+      -2.5
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      3.1,
+      7.7
+     ],
+     "z": [
+      -0.7,
+      1.4
+     ],
+     "pari": 0.8,
+     "piana": 0.3,
+     "sfuma": 0.1
+    }
+   ]
+  },
+  "zone": [
+   {
+    "colore": "#55513b"
+   },
+   {
+    "colore": "#7f8488",
+    "su": [
+     -1.1,
+     -0.42
+    ],
+    "sfuma_su": 0.16,
+    "onda": 0.03
+   },
+   {
+    "colore": "#7f8488",
+    "x": [
+     0,
+     1.0
+    ],
+    "y": [
+     -1.1,
+     -0.42
+    ],
+    "z": [
+     -4.3,
+     1.8
+    ],
+    "onda": 0.05,
+    "sfuma": 0.07,
+    "su": [
+     -1.1,
+     0.4
+    ]
+   },
+   {
+    "colore": "#7f8488",
+    "x": [
+     1.6,
+     3.2
+    ],
+    "y": [
+     -1.1,
+     -0.4
+    ],
+    "z": [
+     -2.6,
+     6.2
+    ],
+    "onda": 0.05,
+    "sfuma": 0.07,
+    "su": [
+     -1.1,
+     0.4
+    ]
+   },
+   {
+    "colore": "#7f8488",
+    "x": [
+     2.2,
+     2.7
+    ],
+    "y": [
+     -1.0,
+     -0.14
+    ],
+    "z": [
+     5.9,
+     7.5
+    ],
+    "onda": 0.04,
+    "sfuma": 0.05
+   },
+   {
+    "colore": "#D9D8D0",
+    "x": [
+     2.2,
+     2.7
+    ],
+    "y": [
+     0.98,
+     1.4
+    ],
+    "z": [
+     5.9,
+     7.5
+    ]
+   },
+   {
+    "colore": "#2E6A43",
+    "x": [
+     2.2,
+     2.7
+    ],
+    "y": [
+     1.03,
+     1.4
+    ],
+    "z": [
+     5.9,
+     7.5
+    ]
+   },
+   {
+    "colore": "#17191b",
+    "x": [
+     0.64,
+     4.3
+    ],
+    "raggio": [
+     0,
+     2.0,
+     2.383,
+     0.33
+    ],
+    "z": [
+     -2.95,
+     -2.5
+    ]
+   },
+   {
+    "colore": "#D9A520",
+    "x": [
+     0.64,
+     4.3
+    ],
+    "raggio": [
+     0,
+     2.0,
+     2.383,
+     1.62
+    ],
+    "z": [
+     -2.95,
+     -2.4
+    ]
+   },
+   {
+    "colore": "#D9D8D0",
+    "raggio": [
+     0,
+     0.345,
+     2.383
+    ],
+    "z": [
+     -2.9,
+     -2.6
+    ]
+   },
+   {
+    "colore": "#2E6A43",
+    "raggio": [
+     0,
+     0.36,
+     2.383
+    ],
+    "z": [
+     -3.3,
+     -2.71
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "z",
+    "linee": [
+     -3.9,
+     -3.37,
+     -3.03,
+     -2.6
+    ],
+    "dove": {
+     "x": [
+      0.2,
+      0.75
+     ],
+     "y": [
+      -0.6,
+      0.42
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.1
+    ],
+    "dove": {
+     "x": [
+      0.2,
+      0.75
+     ],
+     "z": [
+      -4.1,
+      -2.25
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     1.4,
+     1.9,
+     2.4
+    ],
+    "dove": {
+     "x": [
+      1.65,
+      3.1
+     ],
+     "y": [
+      -0.55,
+      0.17
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.45,
+     0.98
+    ],
+    "dove": {
+     "x": [
+      2.25,
+      2.65
+     ],
+     "z": [
+      6.0,
+      6.8
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     6.35
+    ],
+    "dove": {
+     "x": [
+      2.25,
+      2.65
+     ],
+     "y": [
+      0.05,
+      1.1
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "stella_barre",
+    "lato": "sopra",
+    "centro": [
+     -5.95,
+     0.32
+    ],
+    "misura": 1.7
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "sotto",
+    "centro": [
+     5.95,
+     0.32
+    ],
+    "misura": 1.7
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "fianchi",
+    "centro": [
+     1.93,
+     -0.16
+    ],
+    "misura": 1.15,
+    "solo": {
+     "y": [
+      -0.7,
+      0.3
+     ],
+     "x": [
+      2.3,
+      3.2
+     ]
+    }
+   },
+   {
+    "forma": "testo",
+    "testo": "K",
+    "colore": "#D9B036",
+    "lato": "fianchi",
+    "centro": [
+     -3.72,
+     -0.1
+    ],
+    "misura": 0.46,
+    "grassetto": 0.02
+   },
+   {
+    "forma": "testo",
+    "testo": "K",
+    "colore": "#D9B036",
+    "lato": "fianchi",
+    "centro": [
+     6.42,
+     0.55
+    ],
+    "misura": 0.62,
+    "grassetto": 0.02
+   }
+  ],
+  "tieni": [
+   {
+    "y": [
+     0.44,
+     1.0
+    ],
+    "x": [
+     0,
+     0.52
+    ],
+    "z": [
+     -1.68,
+     0.66
+    ],
+    "sfuma": 0.03
+   }
+  ],
+  "sopra": [
+   {
+    "classi": [
+     "scuro"
+    ],
+    "colore": "#1b252c",
+    "lucido": 0.12,
+    "forza": 0.35,
+    "y": [
+     0.46,
+     1.0
+    ],
+    "x": [
+     0,
+     0.52
+    ],
+    "z": [
+     -1.66,
+     0.64
+    ]
+   },
+   {
+    "colore": "#23262a",
+    "forza": 0.6,
+    "y": [
+     0.05,
+     0.6
+    ],
+    "x": [
+     0,
+     0.35
+    ],
+    "z": [
+     -4.3,
+     -3.55
+    ],
+    "su": [
+     0.2,
+     1.1
+    ]
+   }
+  ],
+  "forza": 0.9,
+  "macchie": 0.12,
+  "tagli": {
+   "taglio": "#55513b",
+   "sotto": "#7f8488",
+   "vano": "#6d7f6a"
+  }
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/posts/01a0bbcc-32b3-73cf-aae4-08d6e99ccc67 «Twin Boom Lightning», Community di Meshy; copia «giocatore-p38.glb» del gioco web. Pale delle eliche dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
+   "autore": "rtbill2770 (Community di Meshy); pale: Davide Tornese, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta p38.json: pelle lisciata, lunghezza vera, vani del carrello chiusi, pale delle eliche, superfici mobili sui perni, versione da lontano.",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e lettere disegnate dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "rtbill2770 (Community di Meshy)",
+   "licenza": "cc0",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1942-11-01",
+  "al": "1945-12-31",
+  "licenza": "cc0",
+  "tettuccio": "opaco",
+  "uso": "giocatore, gregari e nemici: caccia pesante dell'Esercito, Nuova Guinea e Filippine",
+  "lontano_da": 400,
+  "elica_raggio": 1.75,
+  "mozzo": 0.35,
+  "elica_pale": 3,
+  "punti": {
+   "bocche": [
+    [
+     0.06,
+     0,
+     -4.11
+    ],
+    [
+     -0.06,
+     0,
+     -4.11
+    ],
+    [
+     0.13,
+     -0.1,
+     -4.11
+    ],
+    [
+     -0.13,
+     -0.1,
+     -4.11
+    ],
+    [
+     0,
+     -0.18,
+     -4.11
+    ]
+   ],
+   "scarichi": [
+    [
+     2.4,
+     0.4,
+     1.15
+    ],
+    [
+     -2.4,
+     0.4,
+     1.15
+    ]
+   ],
+   "luci": [
+    [
+     7.85,
+     0.49,
+     0.28
+    ],
+    [
+     -7.85,
+     0.49,
+     0.28
+    ],
+    [
+     0,
+     0.08,
+     7.2
+    ]
+   ],
+   "carichi": [
+    [
+     1.2,
+     -0.35,
+     0.2
+    ],
+    [
+     -1.2,
+     -0.35,
+     0.2
+    ]
+   ],
+   "dorso": [[0.4, 2.22, 0.63]],
+   "ala": [[5.15, 1.01, 0.98]],
+   "muso": [
+    [
+     0.3,
+     0.95,
+     -1.9
+    ]
+   ],
+   "coda": [[0.0, 2.07, 7.09]]
+  },
+  "da_rifare": [
+   "Il tettuccio è opaco: il pilota non si vede.",
+   "Il carrello non c'è: per un decollo o un atterraggio serve un modello migliore.",
+   "La lettera K sul muso e sulle derive è di fantasia [DA VERIFICARE]; le ogive e le punte verdi sono quelle dell'80° squadrone.",
+   "Le due eliche hanno le pale contrapposte, ma in volo girano dalla stessa parte: serve un verso per elica in vista_aereo.gd."
+  ],
+  "carrello": "non modellato: vola sempre con le ruote dentro"
+ }
+}

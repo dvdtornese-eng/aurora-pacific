@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "rallentano", "fai": "vai", "dove": "vicino", "quota": 450},
+  {"finche": "zero_vengono", "fai": "caccia", "chi": ["kate1"], "bassa": 40},
+  {"dopo": "zero_vengono", "finche": "seconda", "alt": "bombe", "fai": "caccia", "chi": ["zero"], "bassa": 120},
+  {"finche": "eccoli", "alt": "andati", "fai": "vai", "dove": "destra", "quota": 350},
+  {"finche": "andati", "fai": "caccia", "chi": ["kate3", "kate2"], "bassa": 40},
+  {"fai": "vai", "dove": "vicino", "quota": 450}
+ ]
+}

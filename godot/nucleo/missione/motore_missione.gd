@@ -5,7 +5,7 @@ extends RefCounted
 ## La partita gli arriva come argomento a ogni chiamata: qui dentro resta solo ciò che è già successo.
 
 const OGNI: int = 6
-const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato", "ali"]   ## condizioni che contano i secondi: si misurano sempre
+const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato", "ali", "sentiero"]   ## condizioni che contano i secondi: si misurano sempre
 const FITTA: float = 0.35                         ## nuvola abbastanza fitta da nascondere
 const IN_CODA: float = 0.866                      ## coseno di 30 gradi
 const IN_VISTA: float = 0.64                      ## coseno di 50 gradi: chi guarda fuori dal parabrezza
@@ -26,6 +26,7 @@ var _t: float = 0.0
 var _misurate: Array = []                         ## le condizioni a tempo della missione, prese dai dati
 var _ali: Dictionary[StringName, Gesti] = {}       ## gruppo → i colpi d'ala del suo primo aereo
 var _durate: Dictionary[String, float] = {}       ## condizione → secondi
+var _pallottole: Array = []                       ## le condizioni «evento» che contano i colpi a segno su un aereo
 
 
 ## da chiamare durante il caricamento: le nuvole in cui ci si nasconde costano un quinto di secondo, in volo si sentirebbe
@@ -120,11 +121,104 @@ func stelle(b: Battaglia) -> Array[bool]:
 	return s
 
 
+## ciò che la missione aspetta adesso da chi gioca e che il secondo pilota (Secondo) può fare da sé: `a_terra` = dove lo vuole con le ruote
+## giù, `resta` = è lì e deve stare fermo ancora un po', `ruote` = gliele vuole vedere fuori anche in volo
+func aspetta(b: Battaglia) -> Dictionary:
+	var r: Dictionary = {"a_terra": &"", "resta": false, "ruote": false}
+	if esito != &"":
+		return r
+	var cose: Array = []
+	for o: Dictionary in dati.get("obiettivi", []):
+		if stati.get(o["id"], &"") == &"aperto":
+			cose.append(o["riesce"])
+	var obiettivi: int = cose.size()              # un obiettivo aperto è già una richiesta, anche se non dice quando
+	for i: Dictionary in dati.get("inneschi", []):
+		if not volte.has(i["id"]):
+			cose.append(i["se"])
+	for n: int in cose.size():
+		var c: Dictionary = cose[n]
+		if c["tipo"] != "tutte":
+			continue
+		var quando: int = int(n < obiettivi)      # 0 = non dice quando: vale sempre, e allora non è una richiesta di adesso
+		var secondi: bool = true
+		var vuole: Array[Dictionary] = []
+		var adesso: bool = true
+		for x: Dictionary in c["di"]:
+			match x["tipo"]:
+				"dopo":
+					quando += 1
+					adesso = adesso and scattati.has(x["innesco"])
+					secondi = secondi and vera(x, b)
+				"a_terra", "carrello", "evento":
+					vuole.append(x)
+				"quota", "velocita", "tempo":
+					pass
+				_:
+					quando += int(x["tipo"] == "fase")
+					adesso = adesso and vera(x, b)
+		if not adesso:
+			continue
+		for x: Dictionary in vuole:
+			if x.get("chi", "") != "giocatore":
+				continue
+			if x["tipo"] == "carrello" and quando > 0 and x["giu"]:
+				r["ruote"] = true
+			elif x["tipo"] == "a_terra":
+				if vera(x, b):
+					r["resta"] = r["resta"] or not secondi
+				elif quando > 0:
+					r["a_terra"] = StringName(x["dove"])
+	return r
+
+
+## i gruppi che, ridotti a troppo pochi, fanno perdere la missione: direttamente, o attraverso l'obiettivo o l'innesco che la sconfitta nomina
+func preziosi() -> Array[StringName]:
+	var r: Array[StringName] = []
+	var da_vedere: Array = [((dati["esito"] as Dictionary)["sconfitta"] as Dictionary)["se"]]
+	var visti: Array[String] = []
+	while not da_vedere.is_empty():
+		var c: Dictionary = da_vedere.pop_back()
+		var nome: String = str(c.get("tipo", "")) + str(c.get("id", c.get("innesco", "")))
+		match c.get("tipo", ""):
+			"una", "tutte":
+				da_vedere.append_array(c["di"])
+			"obiettivo", "dopo":
+				if nome in visti:
+					continue
+				visti.append(nome)
+				for o: Dictionary in dati.get("obiettivi", []):
+					if c["tipo"] == "obiettivo" and o["id"] == c["id"]:
+						da_vedere.append(o["fallisce"])
+				for i: Dictionary in dati.get("inneschi", []):
+					if c["tipo"] == "dopo" and i["id"] == c["innesco"]:
+						da_vedere.append(i["se"])
+			"vivi":
+				if c.has("al_massimo"):
+					for g: Variant in _nomi(c["gruppo"]):
+						r.append(StringName(g))
+	return r
+
+
 ## tiene nota di ciò che le condizioni «evento» possono contare
 func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
-			Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE]:
-		successi.append({"tipo": Evento.Tipo.keys()[e.tipo], "chi": b.gruppo_di(e.chi), "da": b.gruppo_di(e.da), "nome": String(e.nome)})
+			Evento.Tipo.RIMBALZO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
+		successi.append(_successo(e, b))
+	elif e.tipo == Evento.Tipo.COLPO_AEREO and not _pallottole.is_empty():
+		# in una mischia sono centinaia: si tiene solo quello che una condizione della missione sta ancora aspettando
+		var s: Dictionary = _successo(e, b)
+		if _pallottole.any(func(c: Dictionary) -> bool: return _corrisponde(s, c) and not vera(c, b)):
+			successi.append(s)
+
+
+static func _successo(e: Evento, b: Battaglia) -> Dictionary:
+	return {"tipo": Evento.Tipo.keys()[e.tipo], "chi": b.gruppo_di(e.chi), "da": b.gruppo_di(e.da), "nome": String(e.nome)}
+
+
+## quel fatto è uno di quelli che la condizione «evento» conta
+static func _corrisponde(s: Dictionary, c: Dictionary) -> bool:
+	return s["tipo"] == c["evento"] and (not c.has("chi") or String(s["chi"]) in _nomi(c["chi"])) \
+			and (not c.has("da") or String(s["da"]) in _nomi(c["da"])) and (not c.has("nome") or s["nome"] == c["nome"])
 
 
 # ---- condizioni a tempo ----
@@ -135,15 +229,18 @@ func _raccogli(x: Variant) -> void:
 			_raccogli(y)
 	elif x is Dictionary:
 		var d: Dictionary = x
+		if d.get("evento", "") is String and d.get("evento", "") == "COLPO_AEREO":
+			_pallottole.append(d)
 		if d.get("tipo", "") is String and d.get("tipo", "") in A_TEMPO:
-			_misurate.append(d)
+			if not _misurate.has(d):              # scritta uguale in due inneschi si conta una volta sola, se no i secondi corrono doppi
+				_misurate.append(d)
 			if d["tipo"] == "ali" and not _ali.has(StringName(d["chi"])):
 				_ali[StringName(d["chi"])] = Gesti.new()
 		for y: Variant in d.values():
 			_raccogli(y)
 
 
-## «inseguito» e «nascosto» contano i secondi di fila, «osservato» quelli in tutto
+## «inseguito», «nascosto» e «sentiero» contano i secondi di fila, «osservato» quelli in tutto
 func _misura(c: Dictionary, b: Battaglia) -> void:
 	if c["tipo"] == "ali":
 		return
@@ -159,6 +256,8 @@ func _misura(c: Dictionary, b: Battaglia) -> void:
 			var io: Aereo = b.giocatore
 			var d: Vector3 = b.luogo(StringName(c["cosa"])) - io.pos
 			si = io.vivo and Vector2(d.x, d.z).length() < float(c["entro_m"]) and io.avanti().dot(d.normalized()) > IN_VISTA
+		"sentiero":
+			si = Portaerei.sul_sentiero(b, c)
 	if si:
 		_durate[k] = _durate.get(k, 0.0) + OGNI * Partita.DT
 	elif c["tipo"] != "osservato":
@@ -245,8 +344,8 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 			var dove: Vector3 = b.luogo(StringName(c["dove"]))
 			var tutti: Array[Aereo] = b.in_scena(StringName(c["chi"]))
 			return not tutti.is_empty() and tutti.all(func(a: Aereo) -> bool:
-				return a.a_terra and a.vel.length() < FERMO and Compiti.piano(a.pos, dove) < POSTO)
-		"inseguito", "nascosto", "osservato":
+				return a.a_terra and Rullaggio.velocita_a_terra(a) < FERMO and Compiti.piano(a.pos, dove) < POSTO)
+		"inseguito", "nascosto", "osservato", "sentiero":
 			return _durate.get(JSON.stringify(c), 0.0) >= float(c["secondi"])
 		"ali":
 			return b.primo_di(StringName(c["chi"])) != null and _ali[StringName(c["chi"])].contati(_t, c["entro_s"]) >= int(c["volte"])
@@ -258,8 +357,7 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 		"evento":
 			var n: int = 0
 			for s: Dictionary in successi:
-				if s["tipo"] == c["evento"] and (not c.has("chi") or String(s["chi"]) in _nomi(c["chi"])) \
-						and (not c.has("da") or String(s["da"]) in _nomi(c["da"])) and (not c.has("nome") or s["nome"] == c["nome"]):
+				if _corrisponde(s, c):
 					n += 1
 			return n >= int(c["almeno"])
 		"tutte":
@@ -316,7 +414,7 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"compito":
 			b.ordina(StringName(a["gruppo"]), a["compito"])
 		"entra":
-			b.entra(StringName(a["gruppo"]))
+			b.entra(StringName(a["gruppo"]), a.get("accanto", {}))
 		"fase":
 			fase = StringName(a["id"])
 			b.evento(Evento.Tipo.FASE, b.giocatore.pos).nome = fase
@@ -326,16 +424,33 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			for x: Batteria in b.batterie:
 				if not a.has("elenco") or String(x.nome) in (a["elenco"] as Array):
 					x.accesa = a["stato"] == "fuoco"
+		"ponte":
+			b.per_nave[StringName(a["nave"])].ponte_chiuso = a["stato"] == "chiuso"
 		"proteggi":
 			b.proteggi(StringName(a["gruppo"]), _t + float(a["secondi"]), a["salute_minima"])
 		"abbatti":
 			b.abbatti(StringName(a["gruppo"]), int(a.get("quanti", 1 << 30)), a["paracadute"])
+		"perde":
+			b.perde(StringName(a["gruppo"]), float(a["al_secondo"]))
+		"pianta":
+			b.pianta(StringName(a["gruppo"]))
 		"colpisci":
 			for i: int in int(a["colpi"]):
 				b.colpisci(StringName(a["bersaglio"]), -1)
+		"carica":
+			for m: Mezzo in b.mezzi_di(StringName(a["gruppo"])):
+				b.carica(m as Aereo, StringName(a["carico"]))
+		"nodi":
+			if not b.per_nave[StringName(a["nave"])].affonda:
+				b.per_nave[StringName(a["nave"])].nodi_ordinati = a["nodi"]
 		"gesto":
 			b.gruppi[StringName(a["gruppo"])].gesto = StringName(a["gesto"])
 			b.gruppi[StringName(a["gruppo"])].gesto_da = _t
+		"riconosci":
+			for m: Mezzo in b.mezzi_di(StringName(a["gruppo"])):
+				m.visto_come = &""
+		"salto":
+			b.salta(a)
 		"strumenti":
 			for x: String in a.get("spegni", []):
 				_strumento(x, 0.0, b)

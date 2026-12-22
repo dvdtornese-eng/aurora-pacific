@@ -4,36 +4,38 @@ extends RefCounted
 ## (piene o a metà misura), così un telefono non apre mai quelle da 4096. Nel profilo High il colore è pieno, rilievo e materiali a metà.
 ##   <cartella>/<id>[_<materiale>][_<livrea>]_colore.webp · <id>[_<materiale>]_orm.webp · <id>[_<materiale>]_normali.webp
 ## e gli stessi con _telefono alla fine. Il nome del materiale nel .glb dice il file: «vernice» resta senza nome, «lontano» ha solo il
-## colore, «vetro» non ha immagini. I materiali si tengono in memoria una volta sola: venti Zero uguali usano lo stesso.
+## colore, «vetro» non ha immagini, «cruscotto» prende gli strumenti comuni a tutti gli aerei (strumenti/modelli/cruscotto.py). I materiali si tengono in memoria una volta sola: venti Zero uguali usano lo stesso.
 
 const VERNICE: Shader = preload("res://mezzi/materiali/vernice.gdshader")
 const VETRO: Shader = preload("res://mezzi/materiali/vetro.gdshader")
 const ELICA: Shader = preload("res://mezzi/materiali/elica.gdshader")
 const DISCO: Shader = preload("res://mezzi/materiali/elica_disco.gdshader")
+const CRUSCOTTO: String = "res://mezzi/materiali/cruscotto"
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
 const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
-const TELEFONO: Array[StringName] = [&"low", &"mobile"]
 
 static var _fatti: Dictionary[String, Material] = {}
 static var _neutra: ImageTexture
+static var _chiusi: Dictionary[String, Shader] = {}
 
 
 ## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano» (e «Rovina» per gli edifici). livrea vuota = quella di serie.
 ## in_mostra: un mezzo solo guardato da vicino (hangar): sui computer prende tutto a misura piena
 static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "", in_mostra: bool = false) -> void:
 	var stacco: float = stacco_di(scheda, profilo)
-	var telefono: bool = profilo.nome in TELEFONO
+	var telefono: bool = profilo.leggero()
 	var rilievo_mezzo: bool = telefono or (profilo.mezzi_rilievo_mezzo and not in_mostra)
+	var al_chiuso: bool = in_mostra and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	for quale: String in ["Vicino", "Lontano"]:
 		var n: Node = radice.get_node_or_null(quale)
 		if n == null:
 			continue
-		_vesti(n, scheda, livrea, telefono, rilievo_mezzo)
+		_vesti(n, scheda, livrea, telefono, rilievo_mezzo, al_chiuso)
 		_distanze(n, 0.0 if quale == "Vicino" else stacco, stacco if quale == "Vicino" else 0.0)
 	if radice.has_node(^"Rovina"):
-		_vesti(radice.get_node(^"Rovina"), scheda, livrea, telefono, rilievo_mezzo)
+		_vesti(radice.get_node(^"Rovina"), scheda, livrea, telefono, rilievo_mezzo, al_chiuso)
 	if not profilo.mezzi_ombre_fini:
 		for n: MeshInstance3D in _maglie(radice):
 			if String(n.name).get_slice("_", 0) in PEZZI_FINI:
@@ -49,8 +51,7 @@ static func stacco_di(scheda: SchedaMezzo, profilo: ProfiloGrafico) -> float:
 	return scheda.grezza.get("lontano_da", 0.0) * parte
 
 
-static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool, rilievo_mezzo: bool) -> void:
-	var base: String = "%s/%s" % [scheda.scena.get_base_dir(), scheda.id]
+static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool, rilievo_mezzo: bool, al_chiuso: bool) -> void:
 	for n: MeshInstance3D in _maglie(radice):
 		for i: int in n.mesh.get_surface_count():
 			var suo: Material = n.mesh.surface_get_material(i)
@@ -59,8 +60,20 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				n.set_surface_override_material(i, _vetro())
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
-				var gira: float = scheda.grezza.get("elica_raggio", 0.0) if String(n.name).begins_with("Elica") else 0.0
-				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira * MOZZO))
+				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
+				n.set_surface_override_material(i, _vernice(_base(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso))
+
+
+## dove stanno le immagini di un materiale: accanto al modello, tranne il cruscotto, che è uno solo per tutti gli aerei
+static func _base(scheda: SchedaMezzo, nome: String) -> String:
+	if nome == "cruscotto":
+		return CRUSCOTTO
+	return "%s/%s%s" % [scheda.scena.get_base_dir(), scheda.id, "" if nome == "vernice" else "_" + nome]
+
+
+## fin dove l'elica resta piena quando le pale spariscono, in metri. Un'ogiva grande (P-38) lo dice nella scheda con «mozzo», se no si sgrana
+static func mozzo_di(scheda: SchedaMezzo) -> float:
+	return scheda.grezza.get("mozzo", float(scheda.grezza.get("elica_raggio", 0.0)) * MOZZO)
 
 
 ## il disco delle pale in movimento, da mettere sul perno di un'elica. null se la scheda non dice quanto è grande
@@ -73,7 +86,7 @@ static func disco(scheda: SchedaMezzo) -> MeshInstance3D:
 		var m: ShaderMaterial = ShaderMaterial.new()
 		m.shader = DISCO
 		m.set_shader_parameter(&"raggio", raggio)
-		m.set_shader_parameter(&"mozzo", raggio * MOZZO)
+		m.set_shader_parameter(&"mozzo", mozzo_di(scheda))
 		m.set_shader_parameter(&"pale", scheda.grezza.get("elica_pale", 3.0))
 		_fatti[chiave] = m
 	var q: QuadMesh = QuadMesh.new()
@@ -123,13 +136,26 @@ static func _vetro() -> Material:
 	return _fatti["vetro"]
 
 
+## Nel browser la vernice si illumina da sé col cielo del mondo (mezzi/materiali/browser.gdshaderinc). In una sala chiusa, con luci e
+## riflessi suoi, quel cielo non c'è: lì lo stesso shader lascia fare a Godot, come sugli altri renderer
+static func _al_chiuso(s: Shader) -> Shader:
+	var chiave: String = s.resource_path
+	if not _chiusi.has(chiave):
+		var c: Shader = Shader.new()
+		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0")
+		_chiusi[chiave] = c
+	return _chiusi[chiave]
+
+
 ## mozzo maggiore di zero = è un'elica: le pale oltre quel raggio possono sparire
-static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo: bool, mozzo: float) -> Material:
-	var chiave: String = "%s|%s|%s|%s|%s" % [base, livrea, telefono, rilievo_mezzo, mozzo]
+static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo: bool, mozzo: float, al_chiuso: bool) -> Material:
+	var chiave: String = "%s|%s|%s|%s|%s|%s" % [base, livrea, telefono, rilievo_mezzo, mozzo, al_chiuso]
 	if _fatti.has(chiave):
 		return _fatti[chiave]
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = ELICA if mozzo > 0.0 else VERNICE
+	if al_chiuso:
+		m.shader = _al_chiuso(m.shader)
 	if mozzo > 0.0:
 		m.set_shader_parameter(&"mozzo", mozzo)
 	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono) if livrea != "" else null
@@ -163,11 +189,11 @@ static func _immagine(via: String, a_meta: bool) -> Texture2D:
 
 ## le immagini che `metti` caricherà per questo mezzo, per chi le vuole pronte prima (Scorta)
 static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "") -> PackedStringArray:
-	var telefono: bool = profilo.nome in TELEFONO
+	var telefono: bool = profilo.leggero()
 	var rilievo_mezzo: bool = telefono or profilo.mezzi_rilievo_mezzo
 	var t: PackedStringArray = []
 	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):
-		var base: String = "%s/%s%s" % [scheda.scena.get_base_dir(), scheda.id, "" if nome == "vernice" else "_" + nome]
+		var base: String = _base(scheda, nome)
 		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono) if livrea != "" else ""
 		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:
 			if f != "" and not f in t:

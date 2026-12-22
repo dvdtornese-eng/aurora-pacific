@@ -88,6 +88,7 @@ func prova_il_tedesco_legge_le_frasi_recitate_in_inglese() -> void:
 
 func prova_missione_senza_voce() -> void:
 	var v: Dictionary = prima()
+	Battuta.finta_muta = "op1-s2"
 	var b: SchermataBriefing = await _briefing(schermo("1180x820"), &"op1-s2")
 	verifica(not b.parlando and b.palco.personaggio != null, "il pilota è in scena, zitto")
 	uguale(_voci_accese(b), 0, "nessuna voce")
@@ -97,6 +98,7 @@ func prova_missione_senza_voce() -> void:
 	verifica(not _testi(b).contains("The periscope is back"), "le sorprese della missione non si dicono prima")
 	var d: SchermataDebriefing = await _debriefing(schermo("844x390"), &"sconfitta", &"op1-s2")
 	verifica(not d.parlando and _testi(d).contains("dead in the water"), "debriefing senza voce: si legge")
+	Battuta.finta_muta = ""
 	dopo(v)
 
 
@@ -138,10 +140,32 @@ func prova_la_carriera_si_conta_una_volta_sola() -> void:
 	dopo(v)
 
 
+## la carriera ricorda i compagni: chi parte si legge nel briefing, chi non torna nel rapporto, e la volta dopo al suo posto c'è un altro
+func prova_i_compagni_dal_briefing_al_rapporto() -> void:
+	var v: Dictionary = prima()
+	var b: SchermataBriefing = await _briefing(schermo("390x844"))
+	b.mostra_scheda(&"ordini")
+	await fotogrammi(2)
+	verifica(b.linguette[&"ordini"].button_pressed and not b.linguette[&"testo"].button_pressed, "una sola linguetta accesa")
+	verifica(_testi(b).contains("FLYING WITH YOU\nJ. NOVAK\nFirst flight\nR. WHITLOCK\nFirst flight"), "nel briefing: %s" % _testi(b))
+	uguale(Archivio.squadriglia("usa")["vivi"].size(), 0, "leggere il briefing non scrive la carriera")
+	var persa: SchermataDebriefing = await _debriefing(schermo("390x844"), &"sconfitta")
+	verifica(persa.find_child("Compagni", true, false) == null, "missione persa: si rigioca, nessuno è caduto")
+	var d: SchermataDebriefing = await _debriefing(schermo("390x844"), &"vittoria")
+	uguale((d.find_child("Compagni", true, false) as Label).text, "J. NOVAK was shot down and did not come back.\nR. WHITLOCK was shot down, but bailed out and is back wounded.", "nel rapporto")
+	b = await _briefing(schermo("1180x820"))
+	verifica(not _testi(b).contains("NOVAK") and not _testi(b).contains("WHITLOCK") and _testi(b).contains("W. SANTORO"), "al loro posto due nuovi: %s" % _testi(b))
+	dopo(v)
+
+
 func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	var v: Dictionary = prima()
 	var d: SchermataDebriefing = await _debriefing(schermo("390x844"), &"sconfitta")
-	verifica(not d.tasto_avanti.visible and d.tasto_riprova.has_focus(), "persa: niente PROSSIMA, il fuoco su RIPROVA")
+	verifica(d.tasto_avanti.visible and d.tasto_riprova.has_focus(), "persa con la campagna tutta aperta: il fuoco su RIPROVA, ma si può andare avanti")
+	StatoCampagna.graduale = true
+	var chiusa: SchermataDebriefing = await _debriefing(schermo("390x844"), &"sconfitta")
+	StatoCampagna.graduale = false
+	verifica(not chiusa.tasto_avanti.visible and chiusa.tasto_riprova.has_focus(), "con l'apertura graduale: niente PROSSIMA, si riprova")
 	verifica(_testi(d).contains("MISSION FAILED") and _testi(d).contains("The bombers got through"), "esito e commento")
 	uguale(d.righe_stelle.filter(func(r: Control) -> bool: return (r.get_child(0) as StellaUI).piena).size(), 0, "nessuna stella")
 	uguale(Archivio.missione("op3-m1")["riuscite"], 0, "non riuscita")
@@ -263,7 +287,9 @@ func _giro(formato: String, lingua: String) -> void:
 	var chi: String = "%s %s " % [formato, lingua]
 	var vista: SubViewport = schermo(formato)
 	for missione: StringName in [&"op3-m1", &"op1-s2"]:
+		Battuta.finta_muta = "op1-s2"   # una con la voce e una senza
 		var b: SchermataBriefing = await _briefing(vista, missione)
+		Battuta.finta_muta = ""
 		if b.parlando:
 			# la frase più lunga, che è il caso peggiore
 			var lunga: int = 0

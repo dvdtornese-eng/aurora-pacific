@@ -1,32 +1,43 @@
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;      // vedi effetti/uscita.gdshaderinc
+#else
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
+#endif
 // Aurora Pacific 3D: traccianti, vampe di bocca e sbuffi di sparo in un disegno solo (vedi traccianti.gd).
 // Ogni istanza è un quadro steso nel piano di vista: un colpo (testa e coda sulla sua traiettoria), una vampa o uno sbuffo.
+// Un colpo ha anche il suo filo di fumo, nella stessa istanza (VERTEX.z = 0): resta nell'aria dove il colpo è passato, si allarga e si
+// scioglie. Senza, e con una luce uguale fino all'ultimo metro, i traccianti sembravano aghi appesi al cielo (Davide, 22/12).
 //
 // Dati di un'istanza (nodo all'identità: MODEL_MATRIX sono numeri grezzi):
-//   colonna 0 = punto di partenza in coordinate VERE, 1 = velocità (o direzione della vampa), 2 = (vita, fermato dopo, tipo + seme),
+//   colonna 0 = punto di partenza in coordinate VERE, 1 = velocità (o direzione della vampa), 2 = (quanto brucia, fermato dopo, tipo + seme),
 //   colonna 3 = (nato, classe 0 colpo / 1 vampa / 2 sbuffo, grandezza della vampa o resistenza dell'aria del colpo in 1/m)
 // Le coordinate vere meno `origine` danno quelle di scena: allo scatto dell'origine mobile non c'è niente da riscrivere.
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
 
 uniform vec4 cuore[8];    // rgb del nucleo, a: metà larghezza dell'alone (m)
 uniform vec4 alone[8];    // rgb dell'alone, a: esposizione della foto (s)
 uniform sampler2D minuti : source_color, repeat_disable, filter_linear_mipmap;
 
 const float G = 9.8;      // come la simulazione (REGOLE.caduta)
+const float FILO = 0.75;  // secondi che il fumo resta visibile dopo il passaggio (Traccianti.FILO)
+const float CEDE = 16.0;  // quanto (m) cala in più mentre finisce di bruciare: vedi Traccianti.CEDE
 
 varying vec4 q;            // colpi: x = metri lungo la scia dalla coda, y = traverso (-1..1), z = lunghezza, w = forza
 varying flat vec4 cosa;    // x: classe, y: tipo, z: seme, w: età (s)
 varying flat vec4 misure;  // raggio coda, raggio testa, -, -
 varying vec4 aria;
+varying flat float sfondo;   // quanto è chiaro il fondo (serve solo nel browser)
 varying vec3 tinta;        // sbuffo: la sua luce; vampa: il livello di dettaglio del foglio
 
 // punto della traiettoria dopo t secondi: resistenza quadratica (la stessa di nucleo/combattimento/balistica.gd) e caduta.
 // Gemella di Traccianti.lungo_volo: se cambia una cambia l'altra
-vec3 lungo_volo(vec3 da, vec3 vel, float k, float t) {
+vec3 lungo_volo(vec3 da, vec3 vel, float k, float t, float brucia) {
 	float kv = k * length(vel);
 	float s = kv > 1e-5 ? log(1.0 + kv * t) / kv : t;
-	return da + vel * s + vec3(0.0, -0.5 * G * t * t, 0.0);
+	float muore = max(t / brucia - 0.55, 0.0) / 0.45;
+	return da + vel * s + vec3(0.0, -0.5 * G * t * t - CEDE * muore * muore, 0.0);
 }
 
 void vertex() {
@@ -37,20 +48,53 @@ void vertex() {
 	float eta = tempo_mondo - nato;
 	float capo = VERTEX.x, lato_v = VERTEX.y;   // capo: 0 = coda (o bocca), 1 = testa; lato: -1, 0, 1
 	float px1 = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);   // metri per pixel a un metro
-	bool vivo = eta >= 0.0 && dati.x > 0.0;
+	bool vivo = eta >= 0.0 && dati.x > 0.0 && (classe < 0.5 || VERTEX.z > 0.5);
 	vec3 posto = vec3(0.0);
 	cosa = vec4(classe, float(tipo), seme, eta);
 	tinta = vec3(1.0);
 	aria = vec4(0.0);
+	sfondo = 1.0;
 
-	if (vivo && classe < 0.5) {
+	if (vivo && classe < 0.5 && VERTEX.z < 0.5) {
+		// il filo di fumo: dal punto più vecchio che si vede ancora fino alla testa. `capo` lo percorre, più fitto dov'è vecchio (e vicino)
+		cosa.x = 3.0;
+		float hi = min(eta, min(dati.x, dati.y)), lo = max(eta - FILO, 0.0);
+		if (hi <= lo) {
+			vivo = false;
+		} else {
+			float kv = max(grande * length(vel), 1e-4);
+			float s0 = log(1.0 + kv * lo) / kv, s1 = log(1.0 + kv * hi) / kv;      // in spazio, non in tempo: la strada è quasi una retta
+			float z0 = (VIEW_MATRIX * vec4(da + vel * s0, 1.0)).z, z1 = (VIEW_MATRIX * vec4(da + vel * s1, 1.0)).z;
+			const float VICINO = -1.0;
+			if (z0 > VICINO && z1 > VICINO) {
+				vivo = false;
+			} else {
+				float a0 = z0 > VICINO ? (z0 - VICINO) / (z0 - z1) : 0.0, a1 = z1 > VICINO ? (z0 - VICINO) / (z0 - z1) : 1.0;
+				float s = mix(s0, s1, mix(a0, a1, capo * capo));
+				float t = (exp(kv * s) - 1.0) / kv, vecchio = max(eta - t, 0.0);
+				vec3 p = lungo_volo(da, vel, grande, t, dati.x) + vec3(vento.x, 0.35, vento.y) * vecchio;
+				vec3 v = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
+				float d = length(v);
+				vec3 lato = cross((VIEW_MATRIX * vec4(vel, 0.0)).xyz, -v);
+				float n = length(lato);
+				lato = n > 1e-3 ? lato / n : vec3(1.0, 0.0, 0.0);
+				float vero = cuore[tipo].a * (0.22 + 1.5 * sqrt(vecchio));      // metà larghezza: da pochi centimetri a una spanna abbondante
+				float r = max(vero, d * px1 * 1.4);
+				posto = v + lato * (r * lato_v);
+				q = vec4(s * length(vel), lato_v, vecchio / FILO, min(vero / r, 1.0));
+				tinta = vec3(0.74, 0.75, 0.78) * (sole_colore * 0.42 + luce_cielo(vec3(0.0, 1.0, 0.0)) * 0.8);
+				aria = aria_verso(p, CAMERA_POSITION_WORLD);
+				sfondo = uscita_dietro((p.y - CAMERA_POSITION_WORLD.y) / max(distance(p, CAMERA_POSITION_WORLD), 0.01));
+			}
+		}
+	} else if (vivo && classe < 0.5) {
 		float fine = min(dati.x, dati.y);
 		float espo = alone[tipo].a * (0.85 + 0.3 * seme) * (1.0 + 0.7 * buio);     // al buio l'occhio la trattiene di più
 		float th = min(eta, fine), tt = eta - espo;
 		if (tt >= fine) {
 			vivo = false;
 		} else {
-			vec3 mt = lungo_volo(da, vel, grande, max(tt, 0.0)), mh = lungo_volo(da, vel, grande, th);
+			vec3 mt = lungo_volo(da, vel, grande, max(tt, 0.0), dati.x), mh = lungo_volo(da, vel, grande, th, dati.x);
 			vec3 t = (VIEW_MATRIX * vec4(mt, 1.0)).xyz, h = (VIEW_MATRIX * vec4(mh, 1.0)).xyz;
 			// taglio al piano vicino: un colpo può passare alle spalle della camera
 			const float VICINO = -0.6;
@@ -61,10 +105,12 @@ void vertex() {
 				if (h.z > VICINO) h = mix(t, h, (VICINO - t.z) / (h.z - t.z));
 				float dt_ = length(t), dh = length(h);
 				float vero = cuore[tipo].a * (1.0 + 0.35 * buio);
-				// mai sotto 1,3 pixel di luce (quadro di 3,4): da lontano più tenue, invece. Da vicino non più grande di una certa parte dello schermo
-				float rt = clamp(vero, dt_ * px1 * 1.7, max(dt_ * px1 * 1.7, dt_ * 0.007));
-				float rh = clamp(vero, dh * px1 * 1.7, max(dh * px1 * 1.7, dh * 0.007));
-				float forza = mix(0.65, 1.0, clamp(vero / max(dh * px1 * 1.7, 1e-4), 0.0, 1.0));
+				// mai sotto 1,3 pixel di luce (quadro di 3,4), né sotto il 4 per mille dello schermo: chi spara li vede da dietro, e su un telefono a
+				// grandezza vera non ne riconosceva uno. Da lontano più tenue, invece. Da vicino non più grande di una certa parte dello schermo
+				float piccolo = px1 * max(1.7, 0.0042 * VIEWPORT_SIZE.y);
+				float rt = clamp(vero, dt_ * piccolo, max(dt_ * piccolo, dt_ * 0.011));
+				float rh = clamp(vero, dh * piccolo, max(dh * piccolo, dh * 0.011));
+				float forza = mix(0.72, 1.0, clamp(vero / max(dh * piccolo, 1e-4), 0.0, 1.0));
 				vec3 asse = h - t;
 				vec3 m = normalize(-(h + t) * 0.5);
 				vec3 lato = cross(asse, m);
@@ -72,17 +118,21 @@ void vertex() {
 				lato = n > 1e-4 ? lato / n : vec3(1.0, 0.0, 0.0);
 				vec3 avanti = normalize(cross(m, lato));
 				float l = max(dot(asse, avanti), 0.0);
-				// lontano la riga diventa più corta che larga e pare una fila di puntini: non scende mai sotto otto pixel, né sotto il 2,2% del
-				// quadro (anche vista da dietro, sparando noi); solo quella che va dritta via dall'occhio resta un punto
+				// lontano la riga diventa più corta che larga e pare una fila di puntini: resta una goccia lunga almeno due volte e mezzo la testa.
+				// Di più no: con un minimo del 2,2% del quadro, visti da dietro, erano aghi tutti uguali
 				float scorcio = smoothstep(0.0, 0.015, l / max(length(asse), 1e-3));
-				float corta = max(dh * px1 * max(8.0, 0.022 * VIEWPORT_SIZE.y) * scorcio - l, 0.0);
+				float corta = max(rh * 2.5 * scorcio - l, 0.0);
 				l += corta;
 				t -= avanti * corta;
 				float r = capo > 0.5 ? rh : rt;
 				posto = (capo > 0.5 ? h + avanti * r : t - avanti * r) + lato * (r * lato_v);
 				q = vec4(capo > 0.5 ? l + r : -r, lato_v, l, forza);
-				misure = vec4(rt, rh, 0.0, 0.0);
+				// brucia come una miccia: si accende appena fuori dalla canna, trema, arrossisce e si spegne
+				float f = eta / dati.x;
+				misure = vec4(rt, rh, smoothstep(0.45, 1.0, f), smoothstep(-0.006, 0.012, eta) * (1.0 - smoothstep(0.62, 1.0, f))
+						* (0.82 + 0.18 * sin(eta * 190.0 + seme * 50.0) * sin(eta * 83.0 + seme * 90.0)));
 				aria = aria_verso(mh, CAMERA_POSITION_WORLD);
+				sfondo = uscita_dietro((mh.y - CAMERA_POSITION_WORLD.y) / max(distance(mh, CAMERA_POSITION_WORLD), 0.01));
 			}
 		}
 	} else if (vivo && classe < 1.5) {
@@ -112,6 +162,7 @@ void vertex() {
 			q = vec4(s, lato_v * raggio, l / max(lunga, 1e-3), 1.0);
 			misure = vec4(lunga * max(l / max(lunga, 1e-3), 0.25), larga, fronte, forma);
 			aria = aria_verso(da, CAMERA_POSITION_WORLD);
+			sfondo = uscita_dietro((da.y - CAMERA_POSITION_WORLD.y) / max(distance(da, CAMERA_POSITION_WORLD), 0.01));
 			// il livello del foglio secondo quanti pixel è grande la vampa (se no da lontano sfarfalla)
 			tinta = vec3(clamp(log2(128.0 * px1 * length(p) / fronte), 0.0, 5.0));
 		}
@@ -133,6 +184,7 @@ void vertex() {
 			q = vec4(capo * 2.0 - 1.0, lato_v, f, a);
 			tinta = vec3(0.48) * (sole_colore * 0.4 + luce_cielo(vec3(0.0, 1.0, 0.0)) * 0.8);
 			aria = aria_verso(centro, CAMERA_POSITION_WORLD);
+			sfondo = uscita_dietro((centro.y - CAMERA_POSITION_WORLD.y) / max(distance(centro, CAMERA_POSITION_WORLD), 0.01));
 		}
 	}
 	// istanze morte: tutti i vertici nello stesso punto, triangoli di area zero
@@ -143,7 +195,8 @@ void vertex() {
 vec4 cella(int n, vec2 uv, float livello) {
 	float dentro = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
 	vec2 c = vec2(float(n % 4), float(n / 4));
-	return textureLod(minuti, (c + clamp(uv, 0.02, 0.98)) * 0.25, livello) * dentro;
+	vec4 p = textureLod(minuti, (c + clamp(uv, 0.02, 0.98)) * 0.25, livello) * dentro;
+	return vec4(da_foto(p.rgb), p.a);
 }
 
 float grana(vec2 p) {
@@ -160,7 +213,16 @@ void fragment() {
 	float seme = cosa.z;
 	vec3 luce;
 	float copre;
-	if (classe < 0.5) {
+	if (classe > 2.5) {
+		// il filo: si attorciglia (il colpo gira su sé stesso), si sfilaccia e si scioglie; addosso alla camera non c'è
+		float va = q.y + 0.38 * sin(q.x * 0.31 + seme * 40.0) * smoothstep(0.05, 0.5, q.z);
+		float n = grana(vec2(q.x * 0.16 + seme * 90.0, va * 0.8 + q.z * 2.0)) * 0.6 + grana(vec2(q.x * 0.55, va * 1.6 + seme * 60.0)) * 0.4;
+		float corpo = exp(-va * va * 5.0) * (1.0 - smoothstep(0.7, 1.0, abs(q.y)));
+		copre = corpo * (1.0 - q.z) * (1.0 - q.z) * smoothstep(0.0, 0.03, q.z) * mix(1.0, clamp(n * 2.4 - 0.55, 0.0, 1.4), smoothstep(0.0, 0.45, q.z))
+				* q.w * 0.5 * smoothstep(8.0, 60.0, length(VERTEX));
+		copre = clamp(copre, 0.0, 1.0);
+		luce = mix(tinta, aria.rgb, aria.a) * copre;
+	} else if (classe < 0.5) {
 		// il colpo: una capsula dalla coda (s = 0) alla testa (s = l), raggio che va da quello della coda a quello della testa
 		float s = q.x, l = q.z;
 		float k = clamp(s / max(l, 1e-4), 0.0, 1.0);
@@ -175,12 +237,13 @@ void fragment() {
 		float nucleo = exp(-ds * ds / 0.05);
 		float bagliore = exp(-ds * ds / 0.36) * (1.0 - smoothstep(0.8, 1.0, d));
 		float palla = exp(-dot(vec2((s - l) / misure.y, q.y), vec2((s - l) / misure.y, q.y)) / 0.11);   // la brace in testa
-		luce = cuore[tipo].rgb * (nucleo * forte * 1.15 + palla * 0.35)
+		vec3 caldo = mix(cuore[tipo].rgb, alone[tipo].rgb * vec3(1.1, 0.75, 0.6), max(misure.z, (1.0 - k) * (1.0 - k) * 0.8 * disteso));     // la coda è già brace
+		luce = caldo * (nucleo * forte * 1.15 + palla * 0.35)
 				+ alone[tipo].rgb * bagliore * (1.0 - nucleo * 0.85) * forte * (1.0 + 0.5 * buio);
 		// di giorno il colore copre un poco il cielo (se no una luce che somma diventa bianca); di notte somma e basta
 		copre = clamp(nucleo * 0.95 + bagliore * 0.8, 0.0, 1.0) * forte * mix(1.0, 0.35, buio);
-		luce *= q.w;
-		copre *= q.w;
+		luce *= q.w * misure.w;
+		copre *= q.w * misure.w;
 		luce = mix(luce, aria.rgb * copre, aria.a * 0.6);
 	} else if (classe < 1.5) {
 		float lunga = misure.x, larga = misure.y, fronte = misure.z;
@@ -218,6 +281,12 @@ void fragment() {
 		copre = corpo * q.w * (0.5 + n);
 		luce = mix(tinta, aria.rgb, aria.a) * copre;
 	}
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(luce, copre, aria.rgb * sfondo);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#else
 	ALBEDO = luce;
 	ALPHA = copre;
+#endif
 }

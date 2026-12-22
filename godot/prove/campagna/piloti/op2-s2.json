@@ -1,0 +1,7 @@
+{ "passi": [
+  { "finche": "riconosciuto", "alt": "sparo_io", "fai": "vai", "dove": "amico", "quota": 440 },
+  { "finche": "un_altro", "fai": "vai", "dove": [3500, -3500], "quota": 700 },
+  { "finche": "quattro_motori", "fai": "vai", "dove": "idro", "quota": 700 },
+  { "finche": "giu", "fai": "fianco", "chi": ["idro"] },
+  { "fai": "vai", "dove": "navi", "quota": 700 }
+] }

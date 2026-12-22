@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: i pensieri li dicono gli inneschi della missione, così si sentono anche se il filmato si salta. Mattina presto: sole basso da est, luce gialla di taglio, ombre lunghe sul ponte, nuvole sparse. Numeri di ripresa da rifinire guardandola.",
+ "id": "op3-g2",
+ "comandi_fermi": true,
+ "vero": "La Kaga con il grande disco rosso sul ponte; gli Zero in tre; nessun radar a bordo, una radio che si capisce poco; le navi di scorta che sparano con i cannoni grossi per indicare ai caccia da che parte arriva il nemico; i siluranti bassi e senza scorta.",
+ "inventato": "I tre piloti e i loro gesti.",
+ "inquadrature": [
+  { "dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [135, 58, -245], "a": [108, 50, -200], "guarda": [0, 14, 20], "fov": [46, 42], "mano": 0.25,
+   "in_piedi": { "da": [96, 84, -330], "a": [78, 74, -280], "guarda": [0, 12, 20], "fov": [58, 54] },
+   "nota": "La Kaga da prua e dall'alto: ponte lungo e nudo, il disco rosso, la torre piccola. È casa. Suono: turbine, vento sul ponte, un fischietto." },
+  { "dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-5.4, 1.5, -5.6], "a": [-4.7, 1.3, -4.9], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [-4.2, 2.0, -8.6], "a": [-3.6, 1.8, -7.4], "fov": [58, 54] },
+   "nota": "Il capo di profilo: si batte due dita sulla cuffia, scuote la testa, indica gli occhi e poi il mare. Suono: motore, e dentro il fruscio della radio una sillaba ogni tanto." },
+  { "dura": 3.2, "camera": "legata", "chi": "nave_5", "assetto": "rotta", "da": [-38, 9, -72], "a": [-31, 8, -60], "guarda": [4, 9, 6], "fov": [48, 44], "mano": 0.45,
+   "in_piedi": { "da": [-30, 14, -104], "a": [-25, 12, -88], "guarda": [2, 10, 4], "fov": [60, 56] },
+   "nota": "Un caccia di scorta, dal pelo dell'acqua, con l'est alle spalle: i cannoni sparano e lontano, bassi, si aprono fiocchi neri. È il segnale. Suono: due colpi secchi, l'eco sull'acqua." },
+  { "dura": 2.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [7, -3.4, -18], "a": [5.6, -2.8, -14.5], "guarda": [0, 0.2, 8], "fov": [46, 42], "vicino": 0.3, "mano": 0.2,
+   "in_piedi": { "da": [4.6, -4.8, -24], "a": [3.6, -4, -19], "guarda": [0, 0.4, 6], "fov": [60, 56] },
+   "nota": "Il primo silurante, da davanti e da sotto: pancia larga, il portello chiuso, il mare vicinissimo. Dietro di lui, più in là, sagome con due motori. Sopra di loro nessuno. Suono: un motore stellare grosso, basso." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 13], "guarda": [0, -2, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4, 3.8, 17], "guarda": [0, -2.5, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: a destra il capo batte le ali e comincia a scendere, in fondo le nuvole nere sul mare. La camera si ferma dove comincia il gioco. Suono: solo il motore, e un respiro." }
+ ]
+}

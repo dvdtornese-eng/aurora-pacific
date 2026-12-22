@@ -2,11 +2,11 @@
  "id": "f6f",
  "categoria": "aereo",
  "nome": "Grumman F6F-3 Hellcat",
- "versione": 2,
+ "versione": 3,
  "misure": [
   13.06,
   3.02,
-  10.28
+  10.3
  ],
  "scatola": [
   [
@@ -17,7 +17,7 @@
   [
    6.53,
    1.991,
-   7.152
+   7.174
   ]
  ],
  "scena": "res://mezzi/aerei/f6f/f6f.tscn",
@@ -139,7 +139,7 @@
   "vetro"
  ],
  "triangoli": {
-  "vicino": 54224,
+  "vicino": 54225,
   "lontano": 2600
  },
  "texture_px": 4096,

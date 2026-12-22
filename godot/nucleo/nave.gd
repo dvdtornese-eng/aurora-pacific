@@ -14,6 +14,7 @@ const MISURE: Dictionary[StringName, Array] = {
 	&"petroliera": [145.0, 19.0, 6.0, 22.0, 420.0],
 	&"trasporto": [125.0, 17.0, 7.0, 24.0, 380.0],
 	&"sommergibile": [90.0, 9.0, 0.5, 1.0, 250.0],     # immerso: sopra il mare c'è solo il periscopio
+	&"idrovolante": [10.3, 11.0, 1.4, 4.6, 45.0],      # un Kingfisher che naviga sul galleggiante: lungo, apertura alare, altezza
 }
 ## le lunghezze fuori tutto delle navi che hanno un nome, m
 const LUNGHE: Dictionary[StringName, float] = {
@@ -21,6 +22,10 @@ const LUNGHE: Dictionary[StringName, float] = {
 	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0,
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
 }
+## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
+## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu. Le gemelle senza modello (Zuikaku, Zuiho) mostrano quello della sorella
+const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18,
+		&"shokaku": 14.057, &"zuikaku": 14.057, &"shoho": 11.36, &"zuiho": 11.36, &"lexington": 16.075, &"essex": 16.874}
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione
@@ -31,6 +36,7 @@ var timone: float = 0.0            ## -1..1, per la scia; + = a dritta
 var integrita: float = 1.0         ## 0..1
 var allagamento: float = 0.0       ## 0..1: quanto è già sott'acqua
 var affonda: bool = false
+var ponte_chiuso: bool = false     ## una portaerei che non può ricevere nessuno: i cavi non fermano (azione «ponte»)
 var torri: PackedFloat32Array = PackedFloat32Array()   ## brandeggio di ogni torre, rad rispetto alla prua
 
 var compito: Dictionary = {}       ## «naviga», con i metri a cui comincia a schivare
@@ -39,6 +45,7 @@ var rotta_voluta: float = 0.0
 var nodi_ordinati: float = 0.0
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
+var esplode: bool = false          ## porta benzina o munizioni: quando affonda salta in aria
 var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)
 var affonda_da: int = 0            ## passo in cui ha cominciato
 var colpita_nel_passo: int = -1    ## l'ultimo passo con una bomba a segno, e quante in quel passo
@@ -55,7 +62,7 @@ func larga() -> float:
 
 ## quanto sta sopra il mare il ponte di coperta (di volo, sulle portaerei)
 func ponte() -> float:
-	return MISURE[classe][2]
+	return PONTI.get(tipo, MISURE[classe][2])
 
 
 func alta() -> float:
@@ -128,5 +135,5 @@ func colpita(quante: int, passo: int) -> bool:
 		return false
 	affonda = true
 	affonda_da = passo
-	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 else (&"di_lato" if id % 2 == 0 else &"di_prua")
+	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 else &"di_prua")
 	return true

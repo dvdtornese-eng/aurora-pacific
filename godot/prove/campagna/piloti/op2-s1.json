@@ -1,0 +1,11 @@
+{ "passi": [
+  { "finche": "vista_aoba", "alt": "basta_benzina", "fai": "vai", "dove": "aoba", "quota": 550 },
+  { "finche": "vista_kako", "alt": "basta_benzina", "fai": "vai", "dove": "kako", "quota": 550 },
+  { "finche": "vista_tatsuta", "alt": "basta_benzina", "fai": "vai", "dove": "tatsuta", "quota": 550 },
+  { "finche": "vista_tenryu", "alt": "basta_benzina", "fai": "vai", "dove": "tenryu", "quota": 550 },
+  { "finche": "cerca_noi", "fai": "vai", "dove": [3000, 4200], "quota": 600 },
+  { "finche": "preso", "alt": "lascialo", "fai": "caccia", "chi": ["idro"] },
+  { "finche": "come_si_fa", "fai": "vai", "dove": "yorktown", "quota": 400 },
+  { "finche": "consegnato", "fai": "vai", "dove": "yorktown", "quota": 75, "piano": true },
+  { "fai": "avanti", "quota": 500 }
+] }

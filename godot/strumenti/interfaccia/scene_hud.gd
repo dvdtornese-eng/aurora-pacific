@@ -3,9 +3,9 @@ extends RefCounted
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 
-const MISURATE: Array[String] = ["volo", "pieno", "radio"]
-const COL_TETTO: Array[String] = ["volo", "pieno", "radio"]
-const FOTOGRAFATE: Array[String] = ["volo", "pieno", "bassa", "rotto", "premuti"]
+const MISURATE: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro"]
+const COL_TETTO: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro"]
+const FOTOGRAFATE: Array[String] = ["volo", "pieno", "radio", "bassa", "rotto", "ingrandita", "premuti", "bomba", "bomba_piano", "siluro"]
 const FRASE: String = "Bomb run, Leader: stay low and level, tap BOMB as the target passes under you."
 
 
@@ -76,8 +76,34 @@ func _init(r: Node, formato: String, scena: String) -> void:
 			p.ricco = true
 			p.tipo_mio = &"sbd"
 			p.quota_mia = 200.0
+		"bomba", "bomba_piano", "siluro":
+			p.ricco = true
+			p.tipo_mio = &"tbd" if scena == "siluro" else &"sbd"
+			p.quota_mia = {"bomba": 900.0, "bomba_piano": 600.0, "siluro": 40.0}[scena]
 	Impostazioni.scrivi("accesso/sottotitoli", scena == "radio")
 	banco = Banco.new(r, formato, p)
+
+
+## con qualcosa appeso e una nave da colpire: in picchiata (a segno), in piano (il punto è sotto il muso), basso col siluro (fuori di poco)
+func _da_sganciare() -> void:
+	var io: Aereo = banco.partita.giocatore
+	var n: Nave = banco.partita.navi[0]
+	n.classe = &"incrociatore"
+	banco.hud._sagome = PackedByteArray([2] if nome == "siluro" else [0, 1])
+	io.appeso = &"siluro_mk13" if nome == "siluro" else &"bomba_500"
+	io.carico_rimasto = 1 if nome == "siluro" else 2
+	if nome == "siluro":
+		io.vel = Vector3(0, 0, -75)
+		n.pos = Vector3(-260, 0, -1300)
+		n.vel = Vector3(6, 0, 0)
+		n.assetto = Quaternion(Vector3.UP, -PI / 2.0)
+	elif nome == "bomba":
+		var giu: Vector3 = Vector3(0.0, -0.85, -0.53)
+		io.metti(Vector3(io.pos.x, 900.0, io.pos.z), giu, 130.0)
+		banco.camera.global_basis = Basis.looking_at(giu, Vector3.UP)
+		n.pos = Vector3(io.pos.x + 4.0, 0.0, io.pos.z - 130.0 * 0.53 * Ordigno.tempo_di_caduta(894.0, -110.0))
+	else:
+		n.pos = Vector3(io.pos.x, 0.0, io.pos.z - 2600.0)
 
 
 func _evento(tipo: Evento.Tipo, chiave: StringName, forza: float = 1.0, chi: int = -1) -> void:
@@ -106,13 +132,18 @@ func accendi() -> void:
 			io.menomazioni.pilota = 0.8
 			for s: StringName in HudVolo.STRUMENTI:
 				_evento(Evento.Tipo.STRUMENTO, s, 0.0)
+		"ingrandita":
+			banco.hud.ingrandisci()
+			for i: int in 20:
+				fotogramma()
+			banco.hud.segni.a_segno(true)
 		"premuti":
 			banco.comandi.freni_aperti = true
 			banco.comandi.carrello = true
 	passo()
 	fotogramma()
 	if nome == "premuti":
-		for b: StringName in [&"fuoco", &"turbo", &"ordine"]:
+		for b: StringName in [&"fuoco", &"turbo"]:
 			banco.hud.pulsanti[b].premuto = true
 		banco.hud.stick.visible = true
 		var punti: Vector2 = Vector2(Banco.FORMATI["iphone-di-lato"][0] as Vector2i)
@@ -128,6 +159,8 @@ func passo() -> void:
 
 func fotogramma() -> void:
 	var io: Aereo = banco.partita.giocatore
+	if nome in ["bomba", "bomba_piano", "siluro"]:
+		_da_sganciare()
 	if nome == "bassa":
 		io.stallo = 0.6
 	banco.ui.fotogramma(1.0 / 60.0)

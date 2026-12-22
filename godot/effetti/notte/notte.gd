@@ -39,7 +39,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.leggero()
 	luci.imposta_posti(64 if telefono else 128)
 	proiettori.massimo = 5 if telefono else 10
 
@@ -87,7 +87,7 @@ func _fasci(occhio: Vector3) -> void:
 		var dritto: float = pow(maxf(f.verso.dot(a_me.normalized()), 0.0), 400.0)
 		luci.alone(f.pos, 7.0 + minf(a_me.length() * 0.10, 260.0) * dritto, (0.9 + 0.8 * dritto) * f.forza, LuciNotte.LAMPADA)
 		if f.preso and f.preda == giocatore and viste.has(giocatore):
-			_abbaglio.visible = true
+			_abbaglio.visible = LuciLampo.vere
 			_abbaglio.light_energy = 2.6 * f.forza * Mondo.buio()
 			_abbaglio.global_position = Mondo.in_scena(viste[giocatore].mezzo.pos - f.verso * 13.0)
 
@@ -108,5 +108,5 @@ func _vampe(dt: float) -> void:
 	var accesa: bool = Mondo.tempo - _sparato < 0.14 and Mondo.tempo >= _sparato
 	_vampa.light_energy = move_toward(_vampa.light_energy, 1.5 if accesa else 0.0, dt * (24.0 if accesa else 9.0))
 	if _vampa.light_energy > 0.02 and viste.has(giocatore) and viste[giocatore].scheda != null:      # un aereo senza modello non ha canne
-		_vampa.visible = true
+		_vampa.visible = LuciLampo.vere
 		_vampa.global_position = viste[giocatore].global_transform * (viste[giocatore].scheda.punto(&"bocche") * Vector3(0.0, 1.0, 1.0) + Vector3(0.0, 1.0, 0.3))

@@ -1,5 +1,9 @@
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;      // vedi effetti/uscita.gdshaderinc
+#else
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
+#endif
 // Aurora Pacific 3D: fuoco, fumo, acqua, terra e scintille degli scoppi. Un effetto intero = un MultiMesh = una chiamata.
 // Una particella è una riga di numeri scritta quando nasce: dov'è, quanto è grande e di che colore è lo calcola questo shader
 // dal solo `tempo_mondo`. Così rallentatore, pausa, replay e foto di prova funzionano da soli e il processore non fa niente.
@@ -7,14 +11,16 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 // Dati di un'istanza (nodo all'identità: MODEL_MATRIX sono numeri grezzi):
 //   colonna 0 = punto di nascita in coordinate VERE (meno `origine` = scena), 1 = velocità alla nascita (forma «asse»: l'asse),
 //   colonna 2 = (raggio alla nascita, raggio a fine vita, vita in secondi), 3 = (nata a, angolo, giro in rad/s)
-//   COLOR = tinta (lineare) e opacità     CUSTOM = (strato + cella dei minuti/100, seme, forza del fuoco, quota vera di mare o terra lì sotto)
+//   COLOR = tinta (lineare) e opacità     CUSTOM = (strato·64 + cella dei minuti, seme, quanto può crescere con la distanza, quota vera di mare o terra lì sotto)
 // Uno strato (fuoco, fumo, scintille…) è una riga delle tabelle qui sotto: le riempie scoppi/ricette.gd.
 //
 // La luce viene da «sei parti»: ogni fotogramma dei fogli dice quanta luce rimanda verso la camera un sole messo a destra, a
 // sinistra, sopra, sotto, davanti o dietro. Pesandole con la direzione vera del sole lo stesso scoppio va bene a ogni ora.
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
 
 const int STRATI = 12;
+const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
 const float CELLA = 341.0 / 2048.0;      // lato di un fotogramma nel foglio (6×6)
 uniform vec4 moto[STRATI];     // forma (0 sfera, 1 asse, 2 scintilla), attrito 1/s, spinta m/s² (+ sale), quanto segue il vento
 uniform vec4 misura[STRATI];   // esponente della crescita, comparsa e inizio della dissolvenza (frazioni di vita), contatto morbido (m)
@@ -41,6 +47,7 @@ varying flat vec3 l_sole;
 varying flat vec3 l_alto;
 varying flat vec3 l_lato;
 varying vec4 aria;
+varying flat float sfondo;   // quanto è chiaro il fondo (serve solo nel browser)
 
 float a_caso(float n) {
 	return fract(sin(n * 91.345) * 47453.5453);
@@ -48,7 +55,7 @@ float a_caso(float n) {
 
 void vertex() {
 	vec3 p0 = MODEL_MATRIX[0].xyz - origine, v0 = MODEL_MATRIX[1].xyz, d2 = MODEL_MATRIX[2].xyz, d3 = MODEL_MATRIX[3].xyz;
-	int s = int(INSTANCE_CUSTOM.x + 0.001);
+	int s = int(INSTANCE_CUSTOM.x + 0.5) >> 6;
 	float seme = INSTANCE_CUSTOM.y, vita = max(d2.z, 1e-3), t = tempo_mondo - d3.x;
 	bool viva = t >= 0.0 && d2.z > 0.0;
 	if (foglio[s].w > 0.5 && viva) {
@@ -83,6 +90,8 @@ void vertex() {
 	vec3 occhio = CAMERA_POSITION_WORLD, n = occhio - centro;
 	float d = max(length(n), 1e-3);
 	n /= d;
+	// lo si decide guardando, non alla nascita: la ripresa di un abbattimento passa in un attimo da trecento metri a dieci
+	r *= clamp(d / SI_VEDE_FINO_A, 1.0, max(INSTANCE_CUSTOM.z, 1.0));
 	float px = 2.0 * d / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);     // metri per pixel lì dov'è
 	if (altro[s].w < 0.0) {
 		r = max(r, px * 2.0);      // il piede di una colonna lontana resta una linea continua, non un tratteggio
@@ -137,7 +146,7 @@ void vertex() {
 		fot = mod(f * 36.0 + seme * 36.0, 36.0);     // la fiamma gira in tondo
 	}
 	float primo = floor(fot);
-	cosa = vec4(float(quale), quale == 2 ? floor(fract(INSTANCE_CUSTOM.x + 0.001) * 100.0 + 0.4) : primo, foglio[s].w > 0.5 && forma == 1 ? mod(primo + 1.0, 36.0) : min(primo + 1.0, 35.0), fract(fot));
+	cosa = vec4(float(quale), quale == 2 ? float(int(INSTANCE_CUSTOM.x + 0.5) & 63) : primo, foglio[s].w > 0.5 && forma == 1 ? mod(primo + 1.0, 36.0) : min(primo + 1.0, 35.0), fract(fot));
 	float lato_px = quale == 2 ? 256.0 : CELLA * float(quale == 1 ? textureSize(foglio_b, 0).x : textureSize(foglio_a, 0).x);
 	q = vec4(m.x * 0.5 + 0.5, 0.5 - m.y * 0.5, posto.y - INSTANCE_CUSTOM.w, clamp(log2(lato_px * px / (2.0 * max(r, 1e-3))), 0.0, 4.5));
 	if (forma == 2) {
@@ -146,7 +155,7 @@ void vertex() {
 	sole_c = vec3(dot(sole_dir, destra), dot(sole_dir, alto), dot(sole_dir, n));
 	su_c = vec3(destra.y, alto.y, n.y);
 	tinta = vec4(COLOR.rgb, a);
-	fuoco = vec4(lume[s].x * INSTANCE_CUSTOM.z * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y * mix(1.0, 0.55, buio)) * mix(1.0, 1.5, buio), lume[s].z);
+	fuoco = vec4(lume[s].x * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y * mix(1.0, 0.55, buio)) * mix(1.0, 1.5, buio), lume[s].z);
 	l_sole = sole_colore * sole_tra_nuvole(centro);
 	// dentro il fumo la luce del cielo rimbalza e perde un po' del suo azzurro
 	l_alto = luce_cielo(vec3(0.0, 1.0, 0.0));
@@ -157,6 +166,7 @@ void vertex() {
 	l_lato = luce_cielo(vec3(0.0, -0.2, 0.0));
 	l_lato = mix(l_lato, vec3(dot(l_lato, vec3(0.3, 0.5, 0.2))), grigio);
 	aria = aria_verso(centro, occhio);
+	sfondo = uscita_dietro((centro.y - occhio.y) / max(distance(centro, occhio), 0.01));
 	if (grande) {
 		aria.a *= 1.0 + altro[s].w;
 		aria.rgb = mix(aria.rgb, vec3(1.0, 0.97, 0.95) * dot(aria.rgb, vec3(0.3, 0.5, 0.2)), 0.6);
@@ -188,6 +198,9 @@ void fragment() {
 		// i pezzi piccoli: già colorati, col colore moltiplicato per la copertura
 		vec2 cella = vec2(mod(cosa.y, 4.0), floor(cosa.y / 4.0));
 		vec4 p = textureLod(minuti, (cella + clamp(q.xy, 0.01, 0.99)) * 0.25, min(q.w, 4.0));
+		p.rgb = da_foto(p.rgb);
+		// i pezzetti di lamiera sono disegnati quasi neri: qui prendono la vernice di chi è colpito, se no da vicino sono puntini
+		p.rgb = cosa.y > 13.5 ? mix(p.rgb, vec3(0.53 * p.a), 0.6) : p.rgb;
 		copre = p.a * tinta.a;
 		vec3 giorno = l_sole * (0.45 + 0.35 * max(sole_c.z, 0.0)) + l_alto * 0.9;
 		c = p.rgb * tinta.rgb * tinta.a * mix(vec3(fuoco.x), giorno, fuoco.w);
@@ -238,6 +251,12 @@ void fragment() {
 	}
 	// dove tocca mare o terra il fumo si sfuma con la quota: niente taglio netto, e niente lettura della profondità dello schermo
 	float tocca = fuoco.y > 0.0 ? smoothstep(-0.25 * fuoco.y, fuoco.y, q.z) : 1.0;
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(c * tocca, copre * tocca, aria.rgb * sfondo);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#else
 	ALBEDO = c * tocca;
 	ALPHA = copre * tocca;
+#endif
 }

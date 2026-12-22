@@ -38,13 +38,14 @@ var nastri: Nastri
 var viste: Dictionary[int, VistaMezzo] = {}
 var giocatore: int = -1
 var massimo: int = 16                     ## aerei che fumano insieme
+var _perdite: Dictionary[int, Vector4] = {}   ## serbatoi bucati: da dove esce (metri nell'aereo) e quanto
 var _camera: Camera3D
 var _stati: Dictionary[int, Stato] = {}
 var _liberi: Array[MultiMeshInstance3D] = []
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	massimo = 8 if p.renderer == &"mobile" else 16
+	massimo = 8 if p.leggero() else 16
 	_stati.clear()
 	_liberi.clear()
 
@@ -57,6 +58,7 @@ func svuota() -> void:
 	for id: int in _stati.keys():
 		_libera(_stati[id])
 	_stati.clear()
+	_perdite.clear()
 
 
 func fumo(id: int, nome: StringName, forza: float, locale: Vector3) -> void:
@@ -76,10 +78,19 @@ func fuoco(id: int, forza: float, locale: Vector3) -> void:
 	s.fuoco = forza
 
 
+## un serbatoio bucato: la riga bianca del carburante, sottile e lunga, dall'ala
+func perdita(id: int, forza: float, locale: Vector3) -> void:
+	if forza <= 0.0:
+		_perdite.erase(id)
+	elif _perdite.has(id) or _perdite.size() < massimo:
+		_perdite[id] = Vector4(locale.x, locale.y, locale.z, forza)
+
+
 ## chi è abbattuto cade in una colonna nera, che bruci già o no
 func abbattuto(id: int) -> void:
 	var s: Stato = _stato(id, true, SulModello.motore(viste[id]) if viste.has(id) else Vector3.ZERO)
 	if s != null:
+		_perdite.erase(id)
 		s.caduta = true
 		s.fumo = 1.0
 		s.strato = 1
@@ -87,6 +98,7 @@ func abbattuto(id: int) -> void:
 
 ## l'aereo non c'è più (esploso, in acqua, a terra): il fumo che ha lasciato resta e finisce da solo
 func via(id: int) -> void:
+	_perdite.erase(id)
 	var s: Stato = _stati.get(id)
 	if s != null:
 		_spegni(s)
@@ -112,6 +124,11 @@ func quanti() -> int:
 func fotogramma() -> void:
 	for id: int in viste:
 		_vapore(viste[id])
+	for id: int in _perdite:
+		if viste.has(id) and is_instance_valid(viste[id]):
+			var q: Vector4 = _perdite[id]
+			nastri.punto(id * 8 + 3, &"carburante", Mondo.in_simulazione(viste[id].global_transform * Vector3(q.x, q.y, q.z)),
+				clampf(q.w * 2.5, 0.8, 1.0) * (0.5 if id == giocatore else 1.0), lerpf(0.8, 1.3, q.w))
 	for id: int in _stati.keys():
 		var s: Stato = _stati[id]
 		if s.finito >= 0.0:

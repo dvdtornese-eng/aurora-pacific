@@ -1,6 +1,6 @@
 extends Node
 ## Solo per la prova nel browser (prova-web.mjs): finisce nella COPIA del progetto, mai nel gioco.
-## Nel browser scrive lo stato in `window.__stato` e prende gli ordini da `window.__ordini`.
+## Nel browser parla con `window.__sonda` (la CSP del sito vieta eval): `prendi()` dà un ordine o "", `stato(json)` riceve lo stato.
 ## Sul computer, con `-- --banco=<cartella>`, registra gli stessi suoni di prova per il confronto.
 
 ## caso -> [bus, ampiezza del rumore, volume del lettore in dB]
@@ -13,8 +13,10 @@ const CASI: Dictionary = {
 ## un tono fisso per vedere se un intoppo del gioco buca il suono
 const TONO: Array = [&"Effetti", 0.3, 0.0]
 
+var _tempi: Array = []
 var _lettore: AudioStreamPlayer = null
 var _scala: float = 0.0        ## > 0: si disegna il 3D a questa misura, per fare presto
+var _pagina: JavaScriptObject = JavaScriptBridge.get_interface("__sonda") if OS.has_feature("web") else null
 
 
 func _ready() -> void:
@@ -22,25 +24,38 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--banco="):
 			_banco_computer.call_deferred(a.get_slice("=", 1))
+		if a == "--scena=menu":
+			_salta_preparazioni.call_deferred()
+
+
+## i giri «diretto» non guardano le attese: né quella dell'apertura né quella della prima missione, che qui durano un minuto l'una
+func _salta_preparazioni() -> void:
+	for id: StringName in SceltaVolo.campagna():
+		(get_tree().current_scene as Principale)._preparate[id] = true
 
 
 func _process(_delta: float) -> void:
-	if not OS.has_feature("web"):
+	if _pagina == null:
 		return
 	if _scala > 0.0:
 		# la scena di volo rimette la sua misura quando nasce: si ripete a ogni fotogramma
 		get_viewport().scaling_3d_scale = _scala
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	while true:
-		var ordine: Variant = JavaScriptBridge.eval("window.__ordini && window.__ordini.length ? window.__ordini.shift() : ''", true)
+		var ordine: Variant = _pagina.prendi()
 		if str(ordine) == "":
 			break
 		_esegui(JSON.parse_string(str(ordine)))
-	JavaScriptBridge.eval("window.__stato=" + JSON.stringify(_stato()), true)
+	_pagina.stato(JSON.stringify(_stato()))
 
 
 func _esegui(o: Dictionary) -> void:
 	match o["fa"]:
+		"tempi":      # quanto è costato ogni passo dell'attesa, ms: [[chiave, ms], …] dal più lungo
+			var t: Dictionary = Preparazione.ultimi_tempi
+			var righe: Array = t.keys().map(func(k: String) -> Array: return [k, roundi(t[k])])
+			righe.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+			_tempi = righe.slice(0, 60)
 		"impostazione":
 			var v: Variant = o["valore"]
 			Impostazioni.scrivi(o["voce"], v)
@@ -55,6 +70,9 @@ func _esegui(o: Dictionary) -> void:
 			volo.regia.salta()
 		"vai":
 			(get_tree().current_scene as Principale).vai(StringName(o["scena"]))
+		"gioca":
+			_tempi = []
+			(get_tree().current_scene as Principale)._chiede(&"gioca", {"missione": String(o["missione"])})
 		"suona":
 			_suona(o["caso"], o["modo"])
 		"zitto":
@@ -171,27 +189,40 @@ func _stato() -> Dictionary:
 	_caratteri_mancanti(get_tree().root, mancanti)
 	var s: Dictionary = {
 		"scena": String(p.scena) if p != null else "", "fotogrammi": Engine.get_frames_drawn(),
-		"fps": Engine.get_frames_per_second(), "giri": Engine.get_process_frames(), "finestra": [fin.x, fin.y],
+		"tempi": _tempi, "fps": Engine.get_frames_per_second(), "giri": Engine.get_process_frames(), "finestra": [fin.x, fin.y],
 		"punto": TemaUI.punto(get_viewport()), "profilo": String(Impostazioni.profilo_grafico().nome),
 		"disegno": RenderingServer.get_current_rendering_method(),
 		"ios": OS.has_feature("web_ios"), "mobile": OS.has_feature("mobile"),
 		"tocco": DisplayServer.is_touchscreen_available(),
 		"margini": [KitMenu.margini().x, KitMenu.margini().y, KitMenu.margini().z, KitMenu.margini().w],
 		"mancanti": "".join(mancanti.keys()), "lingua": Traduzioni.lingua,
-		"frase_hud": Traduzioni.intera("PULL UP"),
+		"frase_hud": Traduzioni.intera("BOMBERS"),
 		"difficolta": Impostazioni.leggi("gioco/difficolta"),
 		"pilota": Archivio.pilota().get("nome", ""),
 		"file_salvati": Array(DirAccess.get_files_at("user://")), "avviso_salvataggio": Archivio.conto().avviso(),
 		"memoria_video": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
-		"posti": {}, "pausa": get_tree().paused,
+		"posti": {}, "pausa": get_tree().paused, "attesa": false, "sopra": "", "pagina": "",
+		"fuoco": "", "controller": Input.get_connected_joypads().size(), "ipad": PaginaWeb.e_ipad(),
+		"marca": TastoPad.marca_in_uso(),
 	}
+	var chi: Control = get_viewport().gui_get_focus_owner()
+	if chi != null:
+		s["fuoco"] = String(chi.name)
 	var posti: Dictionary = s["posti"]
 	var a: Node = p.attuale if p != null else null
+	if p != null and p.has_node(^"Attesa"):
+		var att: Attesa = p.get_node(^"Attesa") as Attesa
+		s["attesa"] = true
+		s["barra"] = att.barra.vera
 	if a is MenuPrincipale:
 		var m: MenuPrincipale = a
 		s["hangar_pronto"] = m.hangar.aereo != null or m.hangar.elenco.is_empty()
 		s["aereo"] = String(m.hangar.aereo.id) if m.hangar.aereo != null else ""
+		s["pagina"] = String(m.pagina)
+		s["sopra"] = String((m.sopra.get_script() as Script).get_global_name()) if m.sopra != null else ""
 		posti["vola"] = _posto(m.casa.tasto_vola)
+		posti["esci"] = _posto(m.casa.angoli.get(&"esci"))
+		posti["intero"] = _posto(m.casa.angoli.get(&"intero"))
 		posti["account"] = _posto(m.casa.tasti.get(&"account"))
 		if m.sopra is SchermataConto:
 			var c: SchermataConto = m.sopra
@@ -208,13 +239,16 @@ func _stato() -> Dictionary:
 		var iv: InterfacciaVolo = (a as ScenaVolo).pezzi.get(&"interfaccia") as InterfacciaVolo
 		if iv != null:
 			posti["pausa"] = _posto(iv.hud.pulsanti[&"pausa"])
-			posti["leva"] = _posto(iv.hud.leva)
+			posti["turbo"] = _posto(iv.hud.pulsanti[&"turbo"])
 			posti["fuoco"] = _posto(iv.hud.pulsanti[&"fuoco"])
+			posti["carta"] = _posto(iv.hud.carta)
+			s["carta"] = {"grande": iv.hud.grande, "larga": iv.hud.carta.get_global_rect().size.x / iv.hud.k}
 			if iv.pausa != null:
 				posti["riprendi"] = _posto(iv.pausa.bottoni.get(&"riprendi"))
 		var g: ComandiGiocatore = Sessione.sorgente as ComandiGiocatore
 		if Sessione.partita != null and g != null:
 			s["volo"] = {"passi": Sessione.partita.passo_n, "rollio": Sessione.comandi.rollio,
 					"beccheggio": Sessione.comandi.beccheggio, "manetta": Sessione.comandi.manetta,
-					"stick": g.stick_visibile, "dispositivo": String(g.dispositivo)}
+					"stick": g.stick_visibile, "dispositivo": String(g.dispositivo), "fuoco": Sessione.comandi.fuoco,
+					"turbo": Sessione.comandi.emergenza, "carrello": Sessione.comandi.carrello}
 	return s

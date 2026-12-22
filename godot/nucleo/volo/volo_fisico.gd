@@ -65,6 +65,13 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	a.giri = 0.25 + 0.65 * man * minf(1.0, a.menomazioni.spinta) + (0.1 if a.comandi.emergenza else 0.0)
 
 
+## l'aereo è stato spostato da fuori (un salto di tempo della missione): il prossimo passo lo rimette in assetto
+func riparte() -> void:
+	_partito = false
+	stallo_sx = 0.0
+	stallo_dx = 0.0
+
+
 ## chi mette in volo l'aereo dà muso e velocità nella stessa direzione: qui il muso sale di quanto serve all'ala per reggere il
 ## peso. Senza, il primo mezzo secondo è una piccola caduta, che a pelo d'acqua finisce male.
 func _assesta(a: Aereo, mondo: MondoSim) -> void:
@@ -272,8 +279,8 @@ func _sottopasso(a: Aereo, h: float, mondo: MondoSim) -> void:
 	a.pos += a.vel * h
 	var suolo: float = mondo.quota_suolo(a.pos.x, a.pos.z)
 	altezza = a.pos.y - suolo
-	a.a_terra = altezza <= 0.0
-	if a.a_terra:
+	a.a_terra = altezza <= 0.0 and a.vel.y > -5.0      # più in fretta di così è uno schianto, e lo decide Danni
+	if altezza <= 0.0:
 		# niente carrello né urti qui: l'aereo non passa sotto il suolo, al resto pensa chi fa gli atterraggi
 		a.pos.y = suolo
 		a.vel.y = maxf(a.vel.y, 0.0)
