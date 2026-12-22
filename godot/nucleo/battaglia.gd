@@ -499,6 +499,7 @@ func passo(c: ComandiVolo) -> void:
 		p.aggiorna()
 	if giocatore.modello is VoloArcade:
 		(giocatore.modello as VoloArcade).accanto = _passo_di_chi_e_davanti()
+		(giocatore.modello as VoloArcade).raddrizza = c.automatico
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)

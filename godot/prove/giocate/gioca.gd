@@ -121,7 +121,7 @@ func _process(delta: float) -> void:
 	if _t() >= _stato_a:
 		_stato_a += 5.0
 		var io: Aereo = b.giocatore
-		_dice("stato", "quota %d m · %d km/h · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), io.salute, _mano.guida,
+		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
 	if b.finita:
 		if _dopo == 0.0:

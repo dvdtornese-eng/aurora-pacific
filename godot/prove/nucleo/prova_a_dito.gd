@@ -420,6 +420,31 @@ func prova_tiene_il_muso_fuori_dall_acqua() -> void:
 
 
 ## il secondo pilota c'è solo se lo si chiede: chi gioca con la tastiera fa da sé
+## op7-g2, 22/12: finita una virata con le ali oltre la verticale, l'orizzonte restava in verticale per tre minuti
+func prova_l_orizzonte_non_resta_in_verticale() -> void:
+	for gradi: float in [95.0, 110.0, -110.0, 150.0]:
+		var b: Battaglia = _apri({"quanti": 0})
+		var io: Aereo = b.giocatore
+		io.pos.y = 1500.0
+		io.assetto = Quaternion(Vector3.FORWARD, deg_to_rad(gradi))
+		(io.modello as VoloArcade).inizia(io)
+		_passa(b, 4.0, _dito(0.2, 0.18))
+		verifica(absf(rad_to_deg(io.bancata)) < 40.0, "ali a %.0f°, poca leva: dopo 4 s sono a %.0f°" % [gradi, rad_to_deg(io.bancata)])
+	# chi tira a fondo fa la sua gran volta, identica
+	var dove: Array[Vector3] = []
+	for automatico: bool in [true, false]:
+		var b: Battaglia = _apri({"quanti": 0})
+		b.giocatore.pos.y = 1500.0
+		(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
+		for i: int in 360:
+			var m: VoloArcade = b.giocatore.modello
+			m.raddrizza = automatico
+			m.passo_grezzo(0, 100, 0)
+		var fine: VoloArcade = b.giocatore.modello
+		dove.append(Vector3(fine.px, fine.py, fine.pz))
+	verifica(dove[0].is_equal_approx(dove[1]), "la gran volta a leva piena non cambia")
+
+
 func prova_senza_automatico_non_tocca_niente() -> void:
 	var b: Battaglia = _in_arrivo("f4f", 1900.0, 0.0, 140.0)
 	_passa(b, 5.0, ComandiVolo.new())
