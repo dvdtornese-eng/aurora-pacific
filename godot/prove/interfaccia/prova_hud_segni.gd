@@ -165,6 +165,9 @@ func prova_chi_non_si_sa_di_chi_e() -> void:
 		_rifai_segni(b, [])
 		var s: RefCounted = _del(b, lui.id)
 		verifica(s != null and s.specie == Segni.Specie.PUNTO and s.colore == Segni.AMBRA, "un puntino ambra, uguale per le due parti")
+		if s != null:
+			var qui: Vector2 = b.hud.segni._schermo(b.camera, Mondo.in_scena(lui.pos))
+			verifica(s.p.y < qui.y - 10.0 and absf(s.p.x - qui.x) < 1.0, "il segno sta sopra e non lo copre: %s, l'aereo %s" % [s.p, qui])
 		uguale(b.hud.segni.bersaglio, -1, "il collimatore non lo prende di mira")
 		verifica(b.hud.obiettivi.quadro(p, {}, false).is_empty(), "e non si conta fra i nemici")
 		b.hud._carta_nautica(p, p.giocatore)

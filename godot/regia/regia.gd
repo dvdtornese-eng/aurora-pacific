@@ -42,7 +42,8 @@ var _voluta: Vector3                         ## dove dovrebbe stare la camera da
 var _pos: Vector3
 var _pronta: bool = false
 var _k: float = 1.0
-var _k_per: Vector3 = Vector3.ZERO           ## schermo e soggetto per cui vale _k
+var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
+var _k_per: Vector3 = Vector3.ZERO
 var _passaggio: Vector3 = Vector3.INF
 var _scossa: float = 0.0
 var _scossa_mira: float = 0.0
@@ -184,8 +185,9 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
 	var per: Vector3 = Vector3(schermo.x, schermo.y, soggetto.get_instance_id())
 	if per != _k_per:
-		_k = Inquadratura.allontana(soggetto.misure(), Inquadratura.CROCIERA, camera.fov, schermo, soggetto.centro())
+		_allontana = Inquadratura.per_velocita(soggetto.misure(), camera.fov, schermo / TemaUI.punto(get_viewport()), soggetto.centro())
 		_k_per = per
+	_k = Inquadratura.quanto_a(_allontana, vel)
 	var lontana: float = Inquadratura.distanza(vel) * _k
 	var su: float = Inquadratura.SOPRA * _k
 	var ritardo: float = vel / Inquadratura.SEGUE

@@ -1,0 +1,94 @@
+{
+ "id": "siluro_mk13",
+ "categoria": "ordigno",
+ "nome": "Siluro d'aereo Mark 13",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Il siluro americano: TBD, TBF e B-26 a Midway. Appeso, in caduta e in corsa.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z"
+ },
+ "misure": {
+  "larghezza": 0.583,
+  "altezza": 0.603,
+  "lunghezza": 4.09
+ },
+ "quota": -0.3035,
+ "triangoli": {
+  "vicino": 1450,
+  "lontano": 156
+ },
+ "texture": {
+  "vicino": 512,
+  "lontano": 64
+ },
+ "fondo": -9,
+ "lontano_da": 150,
+ "lontano_voxel": 0.02,
+ "briciole": 0.15,
+ "lontano_intero": true,
+ "sporge": 0.02,
+ "raggio": 0.08,
+ "ombra_m": 0.5,
+ "lontano_cuoci": [
+  0.1,
+  0.4
+ ],
+ "livrea": {
+  "chiaro": 1,
+  "dettaglio": 0.3,
+  "zone": [
+   {
+    "colore": "#6B6F70",
+    "ruvido": 0.45,
+    "metallo": 0.55
+   },
+   {
+    "colore": "#4A4E50",
+    "y": [
+     1.05,
+     9
+    ],
+    "ruvido": 0.55,
+    "metallo": 0.2
+   },
+   {
+    "colore": "#8A6A3E",
+    "y": [
+     -9,
+     -1.72
+    ],
+    "ruvido": 0.4,
+    "metallo": 0.7
+   }
+  ],
+  "colature": "#3A3A36",
+  "sabbia": "#6B6F70"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Siluro Mark 13 fatto con Meshy sull'account di Davide il 22/12/2026 da una fotografia della Marina USA (NH 84499, dominio pubblico, https://commons.wikimedia.org/wiki/File:US_Navy_Mk_13_and_Mk_14_torpedoes_in_the_1940s.jpg); originale senza texture di 330.458 triangoli, 8 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo dell'originale di Meshy, tinte date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Le due eliche hanno pale più larghe di quelle vere."
+ ],
+ "fonti": {
+  "misure": "4,09 m x 56,9 cm (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "acciaio, testa più scura, eliche di bronzo [DA VERIFICARE]"
+ }
+}

@@ -218,7 +218,10 @@ def materiale_emette(nome, img=None, attributo=None):
 
 
 def immagine_colore(mat):
-    """l'immagine del colore di un originale: alcuni Meshy portano per prima quella, nera, della luce propria"""
+    """l'immagine del colore di un originale: alcuni Meshy portano per prima quella, nera, della luce propria.
+    None se l'originale non ha texture: dà solo la forma, e materiale_emette senza immagine è bianco (le tinte le mette la livrea)"""
+    if not mat or not any(n.type == 'TEX_IMAGE' for n in mat.node_tree.nodes):
+        return None
     for n in mat.node_tree.nodes:
         if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].links:
             q = n.inputs['Base Color'].links[0].from_node

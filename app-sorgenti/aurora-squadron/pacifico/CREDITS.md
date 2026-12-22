@@ -368,3 +368,15 @@ gli originali, uno per riga, sono in `docs/godot/g1/interfaccia/licenze-audio.cs
 | «Heroic Age», «The Escalation», «Five Armies», «For the Fallen» | Kevin MacLeod (https://incompetech.com) — tagliati, volume, anelli | CC BY 4.0, credito nel gioco |
 | «Americana», «Thaxted» | Kevin MacLeod, i file già elencati sopra — tagliati | CC BY 4.0, credito nel gioco |
 | Restano: clic dei menu, squelch e fruscio della radio; la musica hawaiana della radio di Honolulu | Sintetizzati da `prepara_suoni.py` (melodia composta per questo gioco) | Nostri |
+
+## Aerei del gioco nuovo in Godot da originali Sketchfab (22/12, `godot/mezzi/aerei/`)
+
+Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/strumenti/modelli/monta_pezzi.py` con la ricetta dell'aereo.
+
+| Aereo | Originale | Licenza |
+|---|---|---|
+| Mitsubishi G3M «Nell» (`godot/mezzi/aerei/g3m`) | «Mitsubishi G3M2 Model 22 (G-336)» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/0b21f42475414dec925bb934401b24f0 | CC0 1.0 |
+| Mitsubishi Ki-21 «Sally» (`godot/mezzi/aerei/ki21`) | «Mitsubishi Ki-21-IIb (4318)» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/b0077c4141dc4a4fa980c982682cbf40 | CC0 1.0 |
+| Curtiss P-40E Warhawk (`godot/mezzi/aerei/p40`) | «Curtiss P-40E Warhawk (AK875)» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/0fb42a17f7834bfb8b3a679e51e8f0c2 | CC0 1.0 |
+| Nakajima Ki-43 Hayabusa (`godot/mezzi/aerei/ki43`) | «Nakajima Ki-43-II Hayabusa — 6430» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/39680b038f75498d9266ab4016e7e14e | CC0 1.0 |
+| Consolidated PBY Catalina (`godot/mezzi/aerei/pby`) | «PBY-6A Catalina» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/3d59b109c8b741ebad48cb9bc346679a | CC0 1.0 |
