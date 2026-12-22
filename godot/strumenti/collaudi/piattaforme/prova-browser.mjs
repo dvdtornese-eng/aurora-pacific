@@ -56,6 +56,12 @@ function spia() {
   prima('drawArrays', (m, _i, n) => tri(m, n)); prima('drawElements', (m, n) => tri(m, n)); prima('drawRangeElements', (m, _a, _b, n) => tri(m, n));
   prima('drawArraysInstanced', (m, _i, n, c) => tri(m, n, c)); prima('drawElementsInstanced', (m, n, _t, _o, c) => tri(m, n, c));
   prima('linkProgram', () => { s.programmi++; });
+  // quanto il gioco resta fermo ad aspettare che la scheda grafica finisca di compilare: è lì, alla domanda «è pronto?», che si aspetta
+  s.compila = 0;
+  for (const nome of ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getUniformLocation', 'getUniformBlockIndex']) {
+    const vero = P[nome];
+    P[nome] = function (...a) { const da = performance.now(); try { return vero.apply(this, a); } finally { s.compila += performance.now() - da; } };
+  }
   // se la scheda grafica molla il gioco, tutto ciò che viene dopo sembra un errore di shader: si segna il primo momento e perché
   const ora = () => `a ${Math.round(performance.now() / 100) / 10} s, ${s.programmi} programmi, ${s.chiamate} chiamate, texture ${Math.round(s.immagini / 1048576)} MB`;
   addEventListener('webglcontextlost', (e) => s.guasti.push(`il browser ha tolto la scheda grafica al gioco ${ora()} ${e.statusMessage || ''}`), true);
@@ -291,7 +297,11 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       apertura ${nome}: motore acceso a ${a.motore / 1000} s, poi ${a.passi.length} passi in ${Math.round(a.passi.reduce((t, x) => t + x[1], 0) / 1000)} s${a.guasto ? ` (${a.guasto})` : ''}\n         ${a.passi.slice(0, 14).map(([k, ms]) => `${k} ${ms} ms`).join('\n         ')}`);
       esito.attesa = a;
       // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
+      const compila = () => pagina.valuta(() => Math.round(window.__spia.compila)), al_menu = await compila();
       esito.briefing_s = await vola('menu', 'briefing');
+      esito.compila_ms = [al_menu, await compila() - al_menu];
+      console.log(`       ${nome}: fermo ad aspettare gli shader ${esito.compila_ms[0]} ms fino al menu, ${esito.compila_ms[1]} ms dal menu al briefing`);
+      for (const r of (await pagina.valuta(() => window.__spia.righe)).filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       await pausa(8000);
       await foto('briefing');
       esito.decollo_s = await vola('briefing', 'volo');

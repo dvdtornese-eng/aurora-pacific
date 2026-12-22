@@ -276,9 +276,22 @@ func esegui(limite: float = 0.0) -> void:
 	Mondo.imposta(mondo[0], mondo[1], mondo[2], mondo[3])
 	await get_tree().process_frame
 	ultimi_tempi = tempi
+	if OS.has_feature("web"):   # nel registro della pagina: le prove su Safari vero leggono da qui dove se ne va l'attesa
+		print("ATTESA ", riassunto(tempi))
 	frazione = 1.0
 	avanzata.emit(1.0, &"fine")
 	finita.emit()
+
+
+## quanto è durata un'attesa e i passi che sono costati di più, in una riga
+static func riassunto(t: Dictionary, quanti: int = 24) -> String:
+	var chiavi: Array = t.keys()
+	chiavi.sort_custom(func(a: Variant, b: Variant) -> bool: return float(t[a]) > float(t[b]))
+	var totale: float = 0.0
+	for k: Variant in chiavi:
+		totale += float(t[k])
+	return "%d ms in %d passi: %s" % [roundi(totale), chiavi.size(),
+		", ".join(chiavi.slice(0, quanti).map(func(k: Variant) -> String: return "%s %d" % [k, roundi(float(t[k]))]))]
 
 
 ## Ciò che si tiene vivo va lasciato quando il gioco si chiude, prima del motore grafico: se restano materiali e shader
