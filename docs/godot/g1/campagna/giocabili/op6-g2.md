@@ -64,7 +64,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:32 | entra onda_b |  |
 | 1:32 | entra solo |  |
 | 1:35 |  | vecchio: «Non stargli in coda: lì ti vedono i mitraglieri. Vacci di fianco.» |
-| 1:51 |  | tre: «Tre, dal fumo! Vogliono il cacciatorpediniere!» |
+| 1:51 |  | tre: «Due, dal fumo! Vogliono il cacciatorpediniere!» |
 | 1:58 | entra lampi_b |  |
 | 2:02 |  | vecchio: «Uno. Non guardarlo cadere.» |
 | 2:03 | cade onda_a (giocatore) |  |
