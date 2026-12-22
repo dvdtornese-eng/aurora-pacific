@@ -56,6 +56,31 @@ func prova_ogni_ordigno_si_vede_e_ha_la_misura_vera() -> void:
 		v.queue_free()
 
 
+## la bombetta col paracadute (missioni di Wewak): bomba, calotta e funi stanno insieme, la calotta è dietro ed è molto più larga della bomba
+func prova_la_bomba_frenata_ha_la_sua_calotta() -> void:
+	var o: Ordigno = Ordigno.new()
+	o.id = 11
+	o.tipo = &"bomba_par_23"
+	var v: VistaMezzo = ScenaVolo._vista_per(o)
+	radice.add_child(v)
+	v.prepara(o, load("res://profili/mobile.tres") as ProfiloGrafico)
+	verifica(v.scheda != null and v.scheda.id == &"bomba_par_23", "ha il suo modello")
+	var bomba: MeshInstance3D = v.find_child("Bomba", true, false) as MeshInstance3D
+	var cupola: MeshInstance3D = v.find_child("Cupola", true, false) as MeshInstance3D
+	verifica(bomba != null and cupola != null and v.find_child("Funi", true, false) != null, "bomba, calotta e funi")
+	# le funi si chiamavano «Funi_001»: la scena non le vestiva, e da lontano restavano tratteggiate
+	var funi: MeshInstance3D = v.find_child("Funi", true, false) as MeshInstance3D
+	verifica(funi != null and funi.get_active_material(0) is ShaderMaterial, "le funi hanno il loro materiale")
+	if bomba != null and cupola != null:
+		var b: AABB = bomba.global_transform * bomba.get_aabb()
+		var c: AABB = cupola.global_transform * cupola.get_aabb()
+		verifica(c.size.x > 5.0 * b.size.x, "la calotta frena davvero: %.2f m contro %.2f" % [c.size.x, b.size.x])
+		verifica(c.get_center().z > b.end.z, "e sta dietro alla coda")
+	var t: Dictionary = v.scheda.grezza["triangoli"]
+	verifica(int(t["vicino"]) <= 1500 and int(t["lontano"]) <= 160, "sta nel conto dei triangoli")
+	v.queue_free()
+
+
 func prova_chi_cade_o_corre_ha_la_sua_vista() -> void:
 	var o: Ordigno = Ordigno.new()
 	o.id = 9
