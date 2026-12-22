@@ -50,6 +50,7 @@ var compito: Dictionary = {}       ## «naviga», con i metri a cui comincia a s
 var rotta_ordinata: float = 0.0    ## quella della missione: ci torna dopo aver schivato
 var rotta_voluta: float = 0.0
 var nodi_ordinati: float = 0.0
+var urta: StringName = &""        ## la storia vuole che finisca addosso a questa (op5-m3, l'Arashio e la Nojima): fra le due non ci si scansa
 var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
