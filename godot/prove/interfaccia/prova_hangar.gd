@@ -11,6 +11,22 @@ func prova_catalogo_legge_solo_gli_aerei_buoni() -> void:
 	dopo(v)
 
 
+## 22/12: il menu si apriva sul Corsair, che nel modello non ha le ruote: sdraiato sulla pancia, con le ali e l'elica nel pavimento
+func prova_il_primo_aereo_sta_sulle_ruote() -> void:
+	var trovati: Array[StringName] = CatalogoHangar.tutti()   # quelli veri del gioco
+	var primo: SchedaMezzo = CatalogoHangar.scheda(trovati[0])
+	var modello: Node = (load(primo.scena) as PackedScene).instantiate()
+	var con_ruote: bool = modello.find_children("*", "AnimationPlayer", true, false).any(
+		func(n: Node) -> bool: return (n as AnimationPlayer).has_animation(&"carrello"))
+	modello.free()
+	verifica(con_ruote, "%s apre il menu e il suo modello ha il carrello da abbassare" % primo.id)
+	var senza: bool = false
+	for id: StringName in trovati:
+		var ruote: bool = CatalogoHangar.ha_ruote(CatalogoHangar.scheda(id))
+		verifica(not (senza and ruote), "%s ha le ruote e viene prima di chi non le ha" % id)
+		senza = senza or not ruote
+
+
 func _hangar(vista: SubViewport) -> HangarScena:
 	var h: HangarScena = (load("res://interfaccia/hangar/hangar.tscn") as PackedScene).instantiate() as HangarScena
 	vista.add_child(h)

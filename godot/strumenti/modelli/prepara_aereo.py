@@ -17,6 +17,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
                "freno": {"colore", "quota" (y dell'ala)} divide il flap a metà spessore: «Flap_*» sotto, «Freno_*» sopra (freni in picchiata)
   carrello     nome → scatola attorno alla gamba, perno, chiuso (gradi attorno a x e torsione), vano, portello
   vetro        scatola e linea del davanzale: il vetro è la superficie tesa sul telaio del tettuccio
+  vetro_via    scatole: i vetrini staccati che ci stanno dentro se ne vanno (quelli dei vecchi strumenti, che non cadono sui quadranti nuovi)
   stazioni     proporzioni vere: dove deve stare ogni punto dell'originale (vedi forma.py). Facoltativo, prima dei tagli
   livrea       tinte e insegne nuove sull'originale (vedi livrea.py). Facoltativo
   livree       nome → livrea in più sulle stesse UV: escono <id>_<nome>_colore.webp e <id>_lontano_<nome>_colore.webp
@@ -35,6 +36,7 @@ from pathlib import Path
 import bpy, bmesh
 import numpy as np
 from scipy import ndimage
+from scipy.spatial import cKDTree
 from mathutils import Matrix, Vector, Quaternion
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
@@ -871,10 +873,12 @@ def stendi(oggetti, margine):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 
 
-def porta_luce(alto, basso):
+def porta_luce(alto, basso, largo=.03):
     """la luce della pelle vera sui vertici del modello ridotto. La riduzione lascia triangoli lunghi, e le normali medie dei loro vertici fanno
     pieghe che la mappa deve raddrizzare: a 4096 ci riesce, a 1024 (telefono e browser) la fusoliera sembra di stoffa. Così la mappa porta solo
-    pannelli e chiodi. Ogni angolo guarda la pelle un poco dentro la sua faccia, dal lato giusto degli spigoli vivi"""
+    pannelli e chiodi. Ogni angolo guarda la pelle un poco dentro la sua faccia, dal lato giusto degli spigoli vivi, e ne fa la media in un cerchio di
+    raggio «largo» in metri (ricetta, «luce_larga»): guardando un punto solo, sulla lamiera ondulata del TBD un angolo su quattro prendeva la luce
+    del fianco di un'onda, storta di 40 gradi, e l'ala aveva bande scure"""
     a, b = alto.data, basso.data
     a.calc_loop_triangles()
     lista = lambda dove, che, n, tipo=np.float32: (lambda v: (dove.foreach_get(che, v), v.reshape(-1, n))[1])(np.empty(len(dove) * n, tipo))
@@ -882,16 +886,37 @@ def porta_luce(alto, basso):
     tv, tl = lista(a.loop_triangles, 'vertices', 3, np.int32), lista(a.loop_triangles, 'loops', 3, np.int32)
     bvh = BVHTree.FromPolygons(punti.tolist(), tv.tolist())
     prima = lista(b.corner_normals, 'vector', 3).copy(); nuove = prima.copy()
+    giri = np.arange(7) * 2.399963; raggi = np.sqrt(np.arange(7) / 6)
+    dove, versi, cerchio = np.empty((len(b.loops), 3)), np.empty((len(b.loops), 3)), np.empty(len(b.loops))
     for p in b.polygons:
         c, n = p.center, p.normal
+        u = n.orthogonal().normalized(); w = n.cross(u); faccia = 0.5 * math.sqrt(2 * p.area)      # una faccia piccola (un montante, l'elica) guarda solo attorno a sé
         for l in p.loop_indices:
-            q, _, t, _ = bvh.find_nearest(b.vertices[b.loops[l].vertex_index].co.lerp(c, 0.06))
-            if q is None:
-                continue
-            v = punti[tv[t]]; peso = np.abs(np.linalg.norm(np.cross(v[[1, 2, 0]] - np.array(q), v[[2, 0, 1]] - np.array(q)), axis=1)) + 1e-12
-            m = peso @ luci[tl[t]]; m /= np.linalg.norm(m) + 1e-12
-            if m @ np.array(n) > 0.6:                                              # l'altra faccia di una lamiera sottile guarda dall'altra parte
-                nuove[l] = m
+            v = b.vertices[b.loops[l].vertex_index].co; raggio = min(.03, faccia)
+            dove[l] = v.lerp(c, min(0.5, max(0.06, min(largo, faccia) / max((c - v).length, 1e-6)))); versi[l] = n; cerchio[l] = min(largo, faccia)
+            qui, m = v.lerp(c, min(0.5, max(0.06, raggio / max((c - v).length, 1e-6)))), np.zeros(3)      # il cerchio sta dentro la faccia, non a cavallo del bordo
+            for a, r in zip(giri, raggi * raggio):
+                q, _, t, d = bvh.find_nearest(qui + u * (r * math.cos(a)) + w * (r * math.sin(a)))
+                if q is None or r and d > .02 + r * .1:
+                    continue
+                v = punti[tv[t]]; peso = np.abs(np.linalg.norm(np.cross(v[[1, 2, 0]] - np.array(q), v[[2, 0, 1]] - np.array(q)), axis=1)) + 1e-12
+                k = peso @ luci[tl[t]]; k /= np.linalg.norm(k) + 1e-12
+                if k @ np.array(n) > 0.6:                                          # l'altra faccia di una lamiera sottile guarda dall'altra parte
+                    m += k
+            if m.any():
+                nuove[l] = m / np.linalg.norm(m)
+            elif prima[l] @ np.array(n) < 0.3:                                     # né la pelle né la riduzione danno una luce buona: quella della faccia,
+                nuove[l] = n                                                       # se no sotto un flap resta una lama nera (TBD, 22/12)
+    if largo > .03:                                                                # onde più larghe del cerchio piccolo: la media di molti punti sparsi sulla pelle
+        area = np.linalg.norm(np.cross(punti[tv[:, 1]] - punti[tv[:, 0]], punti[tv[:, 2]] - punti[tv[:, 0]]), axis=1); caso = np.random.default_rng(3)
+        t = caso.choice(len(tv), int(area.sum() / 2 * 110 / (math.pi * largo ** 2)), p=area / area.sum()); k = caso.dirichlet((1, 1, 1), len(t)).astype(np.float32)
+        sparsi = np.einsum('ij,ijk->ik', k, punti[tv[t]]); luce = np.einsum('ij,ijk->ik', k, luci[tl[t]]); albero = cKDTree(sparsi)
+        for l in np.array_split(np.flatnonzero(cerchio > .04), 40):
+            if len(l):
+                d, i = albero.query(dove[l], 160); entro = d < cerchio[l, None]; i[~entro] = 0
+                buoni = entro & (np.einsum('ijk,ik->ij', luce[i], versi[l]) > .6) & (np.abs(np.einsum('ijk,ik->ij', sparsi[i] - dove[l, None], versi[l])) < .03)
+                m = (luce[i] * buoni[..., None]).sum(1); bene = buoni.sum(1) > 15
+                nuove[l[bene]] = m[bene] / np.linalg.norm(m[bene], axis=1, keepdims=True)
     attorno = {}
     for l in b.loops:
         attorno.setdefault(l.vertex_index, []).append(l.index)
@@ -1130,6 +1155,8 @@ def main():
     parti.update(fai_superfici(corpo, r['superfici']))
     niente_dietro(corpo)
     vetro = pezzi.get('Vetro') or (fai_vetro(corpo, r['vetro']) if 'vetro' in r else None)
+    if vetro and 'vetro_via' in r:
+        togli_isole(vetro, r['vetro_via'])
     for o in [corpo] + [o for o, _ in parti.values()]:
         togli_briciole(o, 0.04 if o.name.startswith('Elica') else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
     if a.fino == 'tagli':
@@ -1156,11 +1183,11 @@ def main():
         if n.startswith('Portello'):
             p = copia(parti[n][0], 'l'); p.data.transform(parti[n][1]); fondi(intero, p); butta(p)
     togli_briciole(intero)
-    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004); porta_luce(fermo[0], lontano)
+    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004); porta_luce(fermo[0], lontano, r.get('luce_larga', .03))
     lato = 1024 if a.veloce else r.get('texture', 4096)
     dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
     for n, b in bassi.items():
-        porta_luce(parti[n][0], b)
+        porta_luce(parti[n][0], b, r.get('luce_larga', .03))
     trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02), ruvido=r.get('ruvido', 0), esatte=r.get('normali_esatte', False))
 
     trasferisci([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, nome + '_lontano', 0.06, solo_colore=True)

@@ -34,6 +34,12 @@ static func _offre(che: Variant, nome: StringName) -> bool:
 	return (che as Object).get(nome) != null if che is JavaScriptObject else (che as Object).has_method(nome)
 
 
+## a che punto è la preparazione del menu: la pagina la mostra sotto il video di presentazione
+static func preparo(parte: float) -> void:
+	if web and _offre(pagina, &"preparo"):
+		(pagina as Object).call(&"preparo", parte)
+
+
 ## margini dell'area sicura in punti: sinistra, alto, destra, basso
 static func margini(finestra: Vector2i = Vector2i.ZERO) -> Vector4:
 	if not web or not _offre(pagina, &"margini"):

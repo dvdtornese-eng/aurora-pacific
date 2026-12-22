@@ -11,7 +11,9 @@ static var _lette: Dictionary = {}
 
 static func _leggi(via: String) -> Dictionary:
 	if not _lette.has(via):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
+		if not FileAccess.file_exists(via):
+			return {}               # nel browser può arrivare dopo: non ci si ricorda che mancava
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via))
 		_lette[via] = d if d is Dictionary else {}
 	return _lette[via]
 

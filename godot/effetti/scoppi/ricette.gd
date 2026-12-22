@@ -221,6 +221,14 @@ const LUNGHE: Dictionary[StringName, Dictionary] = {
 			"compare": 0.02, "sparisce": 0.55, "tinta": Color("#1d1a17"), "tinta2": Color("#302a26"), "opacita": 0.97, "senza_aria": 0.50, "sotto": 1.5, "cala": 20.0, "contatto": 3.0, "angolo": [-3.1, 3.1], "giro": [-0.03, 0.03], "ripete": true},
 		{"disegno": "a", "forma": "asse", "n": 6, "fisso": true, "ritardo": [0.0, 2.4], "a_passo": true, "vita": [2.4, 2.4], "r0": [16.0, 27.0], "r1": [16.0, 27.0], "posto": 18.0, "schiaccia": 0.0, "asse_piega": 0.1, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#3a2e28"), "contatto": 1.0, "ripete": true},
 	]},
+	# il fumogeno dei mortai: segna un punto a chi sta in volo. Bianco pieno, alto un centinaio di metri, piegato dal vento; nasce in
+	# pochi secondi, perché chi guarda deve poter dire quale è nato per ultimo. Niente fiamma sotto
+	&"fumogeno": {"righe": 32, "fogli": [&"fiamma", &"fumo"], "strati": [
+		{"disegno": "b", "n": 22, "fisso": true, "in_scala": true, "ritardo": [0.0, 22.0], "a_passo": true, "vita": [22.0, 22.0], "r0": [7.0, 9.0], "r1": [30.0, 38.0], "cresce": 0.60, "posto": 3.0, "schiaccia": 0.0, "alzata": 4.0, "vel": [7.0, 8.5], "cono": 5.0, "attrito": 0.10, "spinta": 0.28, "vento": 0.8,
+			"compare": 0.02, "sparisce": 0.50, "tinta": Color("#e9e7e1"), "tinta2": Color("#f6f4ef"), "opacita": 0.93, "senza_aria": 0.30, "contatto": 3.0, "angolo": [-3.1, 3.1], "giro": [-0.05, 0.05], "ripete": true},
+		{"disegno": "b", "n": 10, "fisso": true, "in_scala": true, "ritardo": [0.0, 9.0], "a_passo": true, "vita": [9.0, 9.0], "r0": [6.0, 9.0], "r1": [17.0, 23.0], "cresce": 0.50, "posto": 9.0, "schiaccia": 0.2, "alzata": 4.0, "vel": [1.5, 3.0], "cono": 70.0, "attrito": 0.45, "spinta": 0.10, "vento": 0.7,
+			"compare": 0.06, "sparisce": 0.55, "tinta": Color("#dddad3"), "tinta2": Color("#efede7"), "opacita": 0.85, "senza_aria": 0.30, "contatto": 3.0, "angolo": [-3.1, 3.1], "giro": [-0.08, 0.08], "ripete": true},
+	]},
 	# il cielo sopra un porto attaccato: scoppi neri che si aprono e restano appesi in un velo di fumo, traccianti che salgono da ogni
 	# parte. È scena: chi ferisce è la contraerea della simulazione, e per questo vicino a chi guarda non scoppia niente
 	&"sbarramento": {"righe": 172, "fogli": [&"flak", &"fumo"], "strati": [

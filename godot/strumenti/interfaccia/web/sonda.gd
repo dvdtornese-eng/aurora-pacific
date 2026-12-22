@@ -52,12 +52,10 @@ func _process(_delta: float) -> void:
 func _esegui(o: Dictionary) -> void:
 	match o["fa"]:
 		"tempi":      # quanto è costato ogni passo dell'attesa, ms: [[chiave, ms], …] dal più lungo
-			var f: ConfigFile = ConfigFile.new()
-			f.load(Attesa.FILE)
-			var t: Dictionary = f.get_value("attesa", "tempi", {})
+			var t: Dictionary = Preparazione.ultimi_tempi
 			var righe: Array = t.keys().map(func(k: String) -> Array: return [k, roundi(t[k])])
 			righe.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
-			_tempi = righe.slice(0, 40)
+			_tempi = righe.slice(0, 60)
 		"impostazione":
 			var v: Variant = o["valore"]
 			Impostazioni.scrivi(o["voce"], v)
