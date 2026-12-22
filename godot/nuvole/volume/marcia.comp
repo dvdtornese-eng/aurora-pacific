@@ -38,12 +38,13 @@ const vec3 VOXEL = vec3(80.0, 56.0, 80.0);
 const float SCALA_GOBBE = 920.0, SCALA_FINE = 230.0;
 // quanto si lavora l'orlo: senza rumore fine (luce lontana, cuore già coperto), normale, da vicino
 const int GROSSO = 0, FINE = 1;
-const float FINE_MASSIMO = 53.0;         // m: di quanto il rumore fine può gonfiare la nuvola (46/2 + 26/2 + 34/2)
+const float FINE_MASSIMO = 63.0;         // m: di quanto il rumore fine può gonfiare la nuvola (46/2 + 26/2 + 34/2 + 20/2)
 const float COPERTO = 0.03;              // sotto questa trasparenza dietro non si vede più niente
 
 float g_assaggi = 0.0;         // quante volte si è guardata la densità (la prova del peso li conta)
 float g_fianco = 0.0;          // scritto da densita(): quanto quella parte della nuvola guarda il sole (-1..1)
 
+float g_accanto = 0.0;         // lo scrive chi marcia: 1 a due passi dall'occhio, 0 oltre 900 m
 float g_piega = 1.0;           // scritto da densita(): 0 nelle pieghe fra le bugne, 1 sul colmo
 
 // densità 0..1 nel punto. cielo = quanto cielo vede, alto = quota dentro la nuvola (0..1),
@@ -107,9 +108,15 @@ float densita(vec3 p, float lod, int cura, out float cielo, out float alto, out 
 					vec3 storto = q + (n1 - 0.5) * 90.0;
 					sdf += (textureLod(rumore_fine, storto / 139.0, 0.0).r - 0.5) * 26.0 * vicino;
 					sdf += (textureLod(rumore_base, q / 190.0, lod).r - 0.5) * 34.0 * vicino;
+					// a due passi (l'aereo le attraversa) i bioccoli da 10-40 m: senza, la nuvola è una pennellata liscia
+					if (g_accanto > 0.0) {
+						float m2 = textureLod(rumore_fine, (storto + (f - 0.5) * 60.0) / 53.0, 0.0).r;
+						sdf += (m2 - 0.5) * 20.0 * g_accanto;
+						grana = mix(grana, m2, 0.45 * g_accanto);
+					}
 				}
 			}
-			float morbido = mix(70.0, 28.0, clamp(l.y * 2.5, 0.0, 1.0)) * (1.0 - 0.3 * vicino) * (1.0 + 2.0 * velo);
+			float morbido = mix(70.0, 28.0, clamp(l.y * 2.5, 0.0, 1.0)) * (1.0 - 0.3 * vicino) * (1.0 - 0.35 * g_accanto) * (1.0 + 2.0 * velo);
 			float piede = clamp((p.y - BASE - n1 * 110.0 + 75.0) / 80.0, 0.0, 1.0);
 			float di = clamp(-sdf / morbido, 0.0, 1.0) * piede * piede * (3.0 - 2.0 * piede) * b.w;
 			libero = min(libero, sdf * 0.45);
@@ -216,6 +223,7 @@ void main() {
 			continue;
 		}
 		float lod = clamp(log2(fine / 14.0), 0.0, 4.0);
+		g_accanto = 1.0 - smoothstep(350.0, 900.0, t);
 		float visto, hr, libero;
 		// dietro a metà nuvola il dettaglio fine non si vede più
 		int cura = t < 9000.0 && T > 0.45 ? FINE : GROSSO;
