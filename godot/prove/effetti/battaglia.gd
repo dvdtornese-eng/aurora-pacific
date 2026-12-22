@@ -2,9 +2,9 @@ extends Node
 ## Foto degli effetti DENTRO la missione vera. Un pilota finto la gioca in fretta senza disegnare, per sapere quando succede la cosa
 ## chiesta; poi si rivede la registrazione e da lì si scattano pochi istanti in fila. È la prova che eventi veri e disegni si capiscono.
 ##   SCENA=res://prove/effetti/battaglia.tscn strumenti/effetti/scatta.sh --res 844x390 --profilo=mobile --missione=op3-m1 \
-##       --cosa=ESPLOSIONE --foto=/tmp/b [--seme=7] [--quale=1] [--tempi=0,0.2,0.6,1.5] [--lontano=60] [--dal-giocatore]
+##       --cosa=ESPLOSIONE --foto=/tmp/b [--seme=7] [--quale=1] [--tempi=0,0.2,0.6,1.5] [--lontano=60] [--vista=gioco] [--mio]
 ## cosa = un tipo di Evento (SPARO, COLPO_AEREO, INCENDIO, SCHIANTO_MARE, SCOPPIO_BOMBA, SCOPPIO_FLAK…). Stampa anche quanti eventi di
-## ogni tipo sono passati e, a ogni foto, le chiamate di disegno.
+## ogni tipo sono passati e, a ogni foto, le chiamate di disegno. Con --mio conta solo ciò che fa il giocatore.
 
 const MASSIMO_PASSI: int = 60 * 420
 const TEMPI: String = "0,0.15,0.5,1.2,2.5,4.5"
@@ -17,6 +17,7 @@ var _passo_trovato: int = -1
 var _dati: Dictionary = {}
 var _registrata: Registrazione = Registrazione.new()
 var _camera: Camera3D
+var _mia: bool = true                    ## falso con --vista=gioco: si guarda dalla camera del giocatore
 var _segui: int = -1
 
 
@@ -55,7 +56,8 @@ func _ready() -> void:
 	_camera.far = 60000.0
 	_camera.fov = 60.0
 	volo.add_child(_camera)
-	if not _opzioni.has("dal-giocatore"):
+	_mia = _opzioni.get("vista", "") != "gioco"
+	if _mia:
 		_camera.current = true
 		effetti.imposta_camera(_camera)
 	var foto: Array[Image] = []
@@ -64,10 +66,10 @@ func _ready() -> void:
 		while t < s.to_float() - 1e-6:
 			_un_passo(volo, effetti)
 			t += 1.0 / 60.0
-		_inquadra(volo)
 		for i: int in 3:
+			if _mia:
+				_inquadra(volo)
 			await get_tree().process_frame
-			_inquadra(volo)
 		await RenderingServer.frame_post_draw
 		var im: Image = get_viewport().get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)
@@ -75,7 +77,7 @@ func _ready() -> void:
 		print("MISURA %.2f s: chiamate %d, triangoli %d, scoppi vivi %d, traccianti in volo %d, aerei che fumano %d" % [t,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			effetti.scoppi.vivi(), effetti.traccianti.in_volo(), effetti.aerei.quanti()])
-	var via: String = "%s/%s-%s.jpg" % [_opzioni.get("foto", "/tmp"), _opzioni.get("cosa", "ESPLOSIONE").to_lower(), _opzioni.get("profilo", "high")]
+	var via: String = "%s/%s-%s.jpg" % [_opzioni.get("foto", "/tmp"), _opzioni.get("cosa", "ESPLOSIONE").to_lower() + ("" if _mia else "-gioco"), _opzioni.get("profilo", "high")]
 	print("FOTO ", via, " " if FoglioFoto.salva(foto, via, int(_opzioni.get("colonne", "3")), int(_opzioni.get("larga", "640"))) == OK else " NON SCRITTA")
 	get_tree().quit()
 
@@ -87,6 +89,7 @@ func _un_passo(volo: ScenaVolo, effetti: Effetti) -> void:
 		Mondo.segui(Sessione.partita.giocatore.pos)
 	for v: VistaMezzo in volo.viste.values():
 		v.disegna(1.0, 1.0 / 60.0)
+	volo.regia.aggiorna(1.0 / 60.0)
 	effetti.fotogramma(1.0 / 60.0)
 
 
@@ -112,7 +115,7 @@ func _gioca(seme: int) -> void:
 				break
 			var nome: String = Evento.Tipo.find_key(e.tipo)
 			_conto[nome] = _conto.get(nome, 0) + 1
-			if nome == _opzioni.get("cosa", "ESPLOSIONE"):
+			if nome == _opzioni.get("cosa", "ESPLOSIONE") and (not _opzioni.has("mio") or e.da == b.giocatore.id or e.chi == b.giocatore.id):
 				quale -= 1
 				if quale <= 0:
 					_trovato = e

@@ -89,6 +89,29 @@ func prova_aereo_gia_tolto_esplode_da_aereo() -> void:
 	uguale(e.scoppi._posti[0].nome, &"aereo", "è lo scoppio di un aereo, non di un deposito")
 
 
+## visto nella missione vera: la fiamma del serbatoio e i colpi a segno stavano due metri davanti al muso
+func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
+	var fx: Effetti = _effetti()
+	var sagome: Sagome = Sagome.new()
+	for tipo: StringName in [&"a6m", &"f6f"]:
+		var a: Aereo = _aereo(7, tipo)
+		var v: VistaMezzo = _viste[7]
+		var s: Sagome.Sagoma = sagome.di(tipo)
+		var scatola: AABB = AABB(v.scheda.centro - v.scheda.misure * 0.5, v.scheda.misure).grow(0.45)
+		for i: int in s.quante:
+			var e: Evento = _evento(Evento.Tipo.COLPO_AEREO, 7)
+			e.pos = a.pos + a.assetto * s.centro(i)
+			verifica(scatola.has_point(fx._locale(e)), "%s, parte %d (%s): il colpo cade sul modello, non davanti" % [tipo, i, s.parte[i]])
+		for nome: StringName in [&"serbatoio", &"motore"]:
+			var fuoco: Evento = _evento(Evento.Tipo.INCENDIO, 7, 1.0, nome)
+			fuoco.pos = a.pos + a.assetto * s.centro(s.trova(Sagome.Parte.SERBATOIO if nome == &"serbatoio" else Sagome.Parte.MOTORE))
+			fx.aerei.svuota()
+			fx.evento(fuoco)
+			var da: Vector3 = fx.aerei._stati[7].da
+			verifica(scatola.has_point(da) and da.z > v.scheda.centro.z - v.scheda.misure.z * 0.5 + 0.8, "%s: la fiamma del %s nasce dietro il muso (%s)" % [tipo, nome, da])
+	fx.queue_free()
+
+
 ## la riga di luce deve arrivare dove arriva il colpo della simulazione
 func prova_traccianti_volano_come_i_colpi_veri() -> void:
 	for quota: float in [100.0, 4000.0]:

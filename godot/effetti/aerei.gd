@@ -75,7 +75,7 @@ func fuoco(id: int, forza: float, locale: Vector3) -> void:
 
 ## chi è abbattuto cade in una colonna nera, che bruci già o no
 func abbattuto(id: int) -> void:
-	var s: Stato = _stato(id, true, Vector3.ZERO)
+	var s: Stato = _stato(id, true, SulModello.motore(viste[id]) if viste.has(id) else Vector3.ZERO)
 	if s != null:
 		s.caduta = true
 		s.fumo = 1.0

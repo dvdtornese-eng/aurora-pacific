@@ -123,7 +123,7 @@ func evento(e: Evento) -> void:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"terra", e.pos, 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
 		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
-		Evento.Tipo.FUMO: aerei.fumo(e.chi, e.nome, e.forza, _locale(e))
+		Evento.Tipo.FUMO: aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi)) if _aereo(e.chi) else Vector3.ZERO)
 		Evento.Tipo.MOTORE_FERMO: scoppi.colpetto(&"granata", _sul_mezzo(e), 0.8, Vector3.UP, e.vel)
 		Evento.Tipo.INCENDIO: _incendio(e)
 		Evento.Tipo.ABBATTUTO: aerei.abbattuto(e.chi)
@@ -150,7 +150,7 @@ func evento(e: Evento) -> void:
 func _sparo(e: Evento) -> void:
 	var v: VistaMezzo = _vista(e.chi)
 	var a: ArmiViste.Vista = armi.di(e.nome, v.mezzo.squadra if v != null else Mezzo.USA)
-	var locale: Vector3 = _locale(e)
+	var locale: Vector3 = _locale(e, &"bocche")
 	if v != null:
 		# un colpo della simulazione vale più colpi veri: la canna deve lampeggiare al ritmo vero, non a quello dei conti
 		for i: int in a.veri:
@@ -162,12 +162,12 @@ func _sparo(e: Evento) -> void:
 		_primo_passo = e.passo
 	# due passi di simulazione nello stesso fotogramma: il secondo colpo parte un sessantesimo dopo, non insieme al primo
 	var nato: float = Mondo.tempo + float(e.passo - _primo_passo) * Partita.DT
-	traccianti.spara(_sul_mezzo(e), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, a.resistenza * MondoSim.densita_relativa(e.pos.y), nato)
+	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, a.resistenza * MondoSim.densita_relativa(e.pos.y), nato)
 
 
 func _incendio(e: Evento) -> void:
 	if _aereo(e.chi):
-		aerei.fuoco(e.chi, e.forza, _locale(e))
+		aerei.fuoco(e.chi, e.forza, SulModello.motore(_vista(e.chi)) if e.nome == &"motore" else _locale(e, &"serbatoi"))
 		return
 	var chiave: String = "%d/%s" % [e.chi, e.nome]
 	if e.forza <= 0.0:
@@ -203,16 +203,18 @@ func _aereo(chi: int) -> bool:
 	return _vista(chi) is VistaAereo
 
 
-# il punto dell'evento in metri nel mezzo, con la posa che la simulazione aveva in quel passo
-func _locale(e: Evento) -> Vector3:
+# il punto dell'evento in metri sul modello, con la posa che la simulazione aveva in quel passo
+func _locale(e: Evento, cosa: StringName = &"") -> Vector3:
 	var v: VistaMezzo = _vista(e.chi)
-	return v.mezzo.assetto.inverse() * (e.pos - v.mezzo.pos) if v != null else Vector3.ZERO
+	if v == null:
+		return Vector3.ZERO
+	return SulModello.punto(v, v.mezzo.assetto.inverse() * (e.pos - v.mezzo.pos), cosa)
 
 
 # lo stesso punto sull'aereo come lo si vede: la scena disegna un attimo indietro rispetto alla simulazione, due metri a 400 km/h
-func _sul_mezzo(e: Evento) -> Vector3:
+func _sul_mezzo(e: Evento, cosa: StringName = &"") -> Vector3:
 	var v: VistaMezzo = _vista(e.chi)
-	return Mondo.in_simulazione(v.global_transform * _locale(e)) if v != null else e.pos
+	return Mondo.in_simulazione(v.global_transform * _locale(e, cosa)) if v != null else e.pos
 
 
 func _suolo(pos: Vector3) -> float:
