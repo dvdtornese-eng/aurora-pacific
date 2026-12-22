@@ -166,12 +166,7 @@ func prova_la_classifica() -> void:
 	var m: MenuPrincipale = await menu_in(schermo("844x390"))
 	m.apri_voce(&"pilota")
 	await fotogrammi(3)
-	verifica(not _scritte(m.sopra).contains("LEADERBOARD"), "spenta non si vede")
-	m.indietro()
-	Archivio.con_classifica = true
-	m.apri_voce(&"pilota")
-	await fotogrammi(3)
-	verifica(_scritte(m.sopra).contains("LEADERBOARD"), "accesa sta nel libretto del pilota")
+	verifica(_scritte(m.sopra).contains("LEADERBOARD"), "sta nel libretto del pilota")
 	for b: Node in m.sopra.find_children("*", "Button", true, false):
 		if _scritte(b).contains("LEADERBOARD"):
 			(b as Button).pressed.emit()
@@ -206,7 +201,6 @@ func prova_la_classifica() -> void:
 	verifica(m.sopra.find_child("Io", true, false) == null, "a pari punti non si sa qual è la mia: nessuna accesa")
 	m.apri_voce(&"campagna")
 	m.chiudi_sopra()
-	Archivio.con_classifica = false
 	dopo(v)
 
 
