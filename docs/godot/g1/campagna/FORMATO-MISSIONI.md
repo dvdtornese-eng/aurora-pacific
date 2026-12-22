@@ -50,6 +50,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
 | op7-g2 «Sveglia a Truk» | A6M Zero | 4.25 minuti | [op7-g2.md](giocabili/op7-g2.md) |
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
+| op7-m2 «Caccia nel buio» | F6F Hellcat | 4.5 minuti | [op7-m2.md](giocabili/op7-m2.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
 | op7-m4 «Grandine su Truk» | F6F Hellcat | 5.5 minuti | [op7-m4.md](giocabili/op7-m4.md) |
 | op7-s2 «Bombe al buio» | TBF Avenger | 3.75 minuti | [op7-s2.md](giocabili/op7-s2.md) |
@@ -285,6 +286,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op5-m1` per chi piomba alle spalle: un gruppo che entra accanto a dove si è in quel momento, la fuga dritta come gesto, un compagno da liberare cadendo dall'alto, l'arrivo dei nostri che chiude la caccia
    - `op5-m3` per le bombe che rimbalzano sull'acqua, per far tacere la contraerea a mitragliate prima di sganciare, per una nave colpita che ne sperona un'altra, e per una seconda strada a chi ha finito le bombe (la nave carica di benzina, con `esplode`)
    - `op7-s2` per un bersaglio da riconoscere al buio: l'isolotto è un `bersaglio` di tipo `fumogeno` messo su una secca vera della mappa e segnato come le navi, un'eco per volta (due insieme si tradiscono: il segno piccolo di una nave ha la forma di una barca); il segno si spegne quando la bomba parte e torna dopo 9 secondi, così sul telefono non se ne sganciano due sulla stessa nave, con la minimappa spenta perché mostrerebbe solo le navi e rispenta dopo ogni `ripresa`; le navi ferme stanno in asse con chi arriva, perché di traverso una bomba sganciata in piano le scavalca
+   - `op7-m2` per una caccia di notte senza segni: i gruppi `visto_come: niente` si svelano con `osservato` (il gioco disegna da sé le fiammelle degli scarichi), un indizio `segna` con `nascosto` arriva solo a chi tarda, le luci galleggianti sono bersagli `fumogeno` accesi da `colpisci`, e alla fine due aerei `ignoto` dietro un compagno: uno è amico e si distingue guardandolo da vicino. Una difesa si perde quando tutti hanno lanciato (`SGANCIO` del gruppo intero), non quando la nave è già stata presa: l'attesa del siluro in corsa dura quasi un minuto
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.

@@ -183,6 +183,17 @@ const GUASTI = { 'op1-m1': {
   'uno strumento da spegnere che non c\'è': m => { innesco(m, 'via').allora[1].spegni = ['radar']; },
   'l\'indovinello segna un\'isola che non c\'è': m => { m.obiettivi[1].segna[0].cosa = 'isola'; },
   'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[2].da = [0, 0, 0]; },
+}, 'op7-m2': {
+  'le fiammelle non si vedono mai': m => { innesco(m, 'visti').se.di[0].di[1].entro_m = 5; innesco(m, 'visti').se.di[1].secondi = 900; },
+  'la fila non si rompe': m => { innesco(m, 'rotti').se.di[1].di = [{ tipo: 'dopo', innesco: 'visti', secondi: 900 }]; },
+  'gli altri quattro non arrivano': m => { innesco(m, 'luci').allora = innesco(m, 'luci').allora.filter(a => a.tipo !== 'entra'); },
+  'la Enterprise regge a tutto': m => { innesco(m, 'troppi').se.di[0].almeno = 9; nave(m, 'enterprise').resiste = 90; },
+  'le luci sull\'acqua non ci sono': m => { m.bersagli = []; },
+  'i due dietro l\'Avenger segnati senza dire che non si sa chi sono': m => { m.obiettivi[1].segna.forEach(s => { delete s.nascosto; }); },
+  'nessuno segue l\'Avenger': m => { innesco(m, 'adunata').allora = innesco(m, 'adunata').allora.filter(a => a.gruppo !== 'coda'); },
+  'chi non conta le fiammelle non finisce mai': m => { innesco(m, 'capo_giu').se.di[0].secondi = 9000; },
+  'si ordina a chi non risponde alla radio': m => { gruppo(m, 'quattro').obbedisce = 'sempre'; },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
 }, 'op7-g2': {
   'gli Hellcat non mollano mai': m => { for (let i = 1; i < 6; i++) innesco(m, 'rotti_' + i).se.di[0].secondi = 900; },
   'chi è salvo non lo dice e non si unisce': m => { m.inneschi = m.inneschi.filter(i => !i.id.startsWith('su_')); },

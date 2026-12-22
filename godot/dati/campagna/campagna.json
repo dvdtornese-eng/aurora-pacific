@@ -8592,6 +8592,34 @@
      "ente": "sito della USS Enterprise CV-6",
      "url": "https://www.cv6.us/history/1944/truk",
      "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "What Happened to Butch? (febbraio 1997, Ewing e Lundstrom)",
+     "ente": "U.S. Naval Institute, Proceedings",
+     "url": "https://www.usni.org/magazines/proceedings/1997/february/what-happened-butch",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "USS Fletcher, rapporto sull'azione del 26 novembre 1943",
+     "ente": "sito della USS Fletcher (ussfletcher.org)",
+     "url": "http://ussfletcher.org/history/tarawa.html",
+     "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "Night Air Action, Gilberts, November 1943",
+     "ente": "Battleship North Carolina",
+     "url": "https://battleshipnc.com/night-air-action",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "26 November 1943 (O'Hare)",
+     "ente": "This Day in Aviation",
+     "url": "https://thisdayinaviation.com/26-november-1943/ohare-butch/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -8620,7 +8648,8 @@
     "Salvataggio di Blair: 17 febbraio (DANFS Baltimore, Navy Log, Proceedings 1986), 18 febbraio (H-026-3).",
     "Bombardamento notturno, ora del decollo: 02:07 (Naval History 1994), 04:10 (sito della Enterprise). Due ore di differenza: probabilmente l'ora del posto e quella delle navi, come per lo sweep del mattino prima.",
     "Bombardamento notturno, notte: fra il 17 e il 18 febbraio (Naval History 1994 e 2014, NHHC), fra il 16 e il 17 per il sito della Enterprise.",
-    "Bombardamento notturno, navi: almeno otto distrutte (Naval History 1994); otto affondate e sei danneggiate (sito della Enterprise)."
+    "Bombardamento notturno, navi: almeno otto distrutte (Naval History 1994); otto affondate e sei danneggiate (sito della Enterprise).",
+    "Notte del 26 novembre, tempo: coperta per il Fletcher, limpida ma scura per la North Carolina (la sera prima). Aerei attaccanti: 30-40 per il Fletcher, una decina visti dalla North Carolina."
    ],
    "missioni": [
     {
@@ -8769,8 +8798,8 @@
      "titolo_it": "Caccia nel buio",
      "titolo_en": "NIGHT HUNTERS",
      "data": "1943-11-26",
-     "ora": "decollo verso le 18:00, poi notte",
-     "luogo": "Mare al largo delle Gilbert, attorno al gruppo portaerei nord (TG 50.2)",
+     "ora": "circa le 19:00, notte senza luna",
+     "luogo": "Cinquanta miglia a ovest di Tarawa, attorno alla Enterprise (TG 50.2)",
      "tipo": "intercettazione",
      "tipo2": "difesa_flotta",
      "aereo": "f6f",
@@ -8778,40 +8807,44 @@
      "carico": "nessuno",
      "gesto_unico": "Trovare i bombardieri nel buio dalle sole fiammelle dei loro scarichi.",
      "storicita": "ispirata",
-     "briefing_it": "Stanotte proviamo una cosa mai fatta da una portaerei. I bombardieri arrivano al buio, a bassa quota. Il radar ti porterà vicino, gli occhi devono fare il resto: cerca le fiammelle degli scarichi. Resta col tuo capo e non sparare finché non hai riconosciuto la sagoma.",
-     "obiettivo": "Impedire ai bombardieri di raggiungere le navi",
+     "briefing_it": "Caccia da una portaerei, di notte. Non l'ha mai fatto nessuno. Due Hellcat, e il mio Avenger col radar. Loro arrivano al buio, bassi, coi siluri. Il radar vi porta vicino. Da lì in poi servono gli occhi. Cercate gli scarichi. Fiammelle azzurre, a coppie. Quelli hanno due motori. Una fiammella sola è uno di noi. A quella non si spara.",
+     "obiettivo": "Trova i bombardieri nel buio e fermali prima delle navi",
      "stelle": [
       "Abbattere almeno 3 bombardieri",
-      "Nessun colpo su aerei amici"
+      "Avenger salvo, e nessun colpo su un amico"
      ],
      "svolgimento": [
-      "0:00 già in volo al crepuscolo accanto all'Avenger col radar (il lancio è nel filmato)",
-      "1:00 vettori radio verso il contatto, ricerca",
-      "2:30 primi Betty, si vedono gli scarichi",
-      "4:00 checkpoint: gruppo diretto alle navi",
-      "5:15 ultimo gruppo, sagome amiche vicine da non colpire",
-      "6:30 il controllo richiama tutti: buio e silenzio, fine in volo"
+      "0:00 già in volo nel buio accanto all'Avenger col radar: sei echi davanti, a un miglio",
+      "0:13 niente segni sullo schermo: si cercano le fiammelle azzurre degli scarichi, a coppie",
+      "0:40 trovati: si entra da vicino. Appena uno viene colpito la fila si rompe, due scappano a sinistra, due a destra, due tirano dritto sulle navi",
+      "1:30 punto di ripresa: due luci si accendono sull'acqua davanti alla Enterprise, e altri quattro arrivano da ovest a pelo d'acqua",
+      "3:00 l'Avenger accende le luci e richiama tutti: ma dietro di lui ci sono due aerei, e uno solo è dei nostri",
+      "3:50 lo schermo è pulito, il ponte è buio: si torna seguendo la scia"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:30",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore perde il contatto",
-       "allora": "il controllo dà un nuovo vettore e i bombardieri avanzano"
+       "se": "il giocatore non trova le fiammelle",
+       "allora": "dopo un po' il radar gli mette il segno sul posto, ma i bombardieri intanto avanzano"
       },
       {
-       "se": "il giocatore spara su un amico",
-       "allora": "avviso radio e la seconda stella salta"
+       "se": "la fila si rompe",
+       "allora": "chi insegue quelli che scappano lascia passare i due che vanno sulle navi"
+      },
+      {
+       "se": "dietro l'Avenger ci sono due aerei",
+       "allora": "bisogna contare le fiammelle: una sola è un Hellcat con la radio rotta, due sono un bimotore. Se nessuno lo ferma, l'Avenger cade"
       }
      ],
-     "durata_min": 7,
-     "meteo": "notte scura, nuvole basse sparse, mare quasi invisibile",
+     "durata_min": 4.5,
+     "meteo": "notte senza luna, poche nuvole basse, mare calmo e nero",
      "nemici": [
-      "g3m (G4M)"
+      "11 G4M: sei in fila, quattro a pelo d'acqua, uno nascosto dietro l'Avenger"
      ],
      "alleati": [
-      "tbf col radar",
-      "f6f",
-      "MANCA:portaerei_essex o portaerei USA 1942"
+      "1 TBF col radar",
+      "2 F6F, giocatore escluso",
+      "Enterprise e Belleau Wood (per ora con il modello della Yorktown), due cacciatorpediniere"
      ],
      "documentato": [
       {
@@ -8838,24 +8871,55 @@
        "fonti": [
         "F4"
        ]
+      },
+      {
+       "fatto": "L'uomo del radar contò quattro, cinque, dieci, poi dodici aerei, in due file di sei. Il pilota li vide a circa duecento metri. Il primo esplose e continuò a bruciare sull'acqua.",
+       "fonti": [
+        "F6"
+       ]
+      },
+      {
+       "fatto": "Il gruppo navigava verso 170 gradi a 20 nodi. I ricognitori lanciarono più di venti bengala, poi arrivarono una decina di attacchi da molte direzioni; il primo da nord-ovest, fra 100 e 150 metri d'altezza.",
+       "fonti": [
+        "F25"
+       ]
+      },
+      {
+       "fatto": "Gli aerei giapponesi segnavano la strada con luci galleggianti, che bruciavano sull'acqua per mezz'ora e mostravano la sagoma delle navi.",
+       "fonti": [
+        "F26"
+       ]
+      },
+      {
+       "fatto": "I tre aerei si riunirono con le luci accese, e un bimotore solitario, attirato prima dalle fiammelle degli Hellcat, si trovò dietro di loro.",
+       "fonti": [
+        "F6",
+        "F24"
+       ]
+      },
+      {
+       "fatto": "All'Avenger furono riconosciuti due bimotori.",
+       "fonti": [
+        "F27"
+       ]
       }
      ],
      "inventato": [
-      "La sezione del giocatore è inventata: non prende il posto di O'Hare né di Skon.",
-      "Numero di bombardieri, rotte e tempi.",
-      "La sparizione di O'Hare non si vede e non si gioca: se ne parla solo nel debriefing."
+      "La sezione del giocatore è inventata: è una seconda squadra e non prende il posto di O'Hare né di Skon.",
+      "Quanti sono i bombardieri in ogni gruppo, le rotte e i tempi: quella notte durò tre ore, qui quattro minuti e mezzo.",
+      "L'Hellcat con la radio rotta e il bimotore da distinguere: prendono spunto dalla riunione vera, ma non raccontano la fine di O'Hare, di cui si parla solo nel debriefing.",
+      "Le stelle: la notte vera era coperta."
      ],
-     "debriefing_it": "Quella notte la squadra della Enterprise scompigliò l'attacco: fu il primo successo della caccia notturna imbarcata. Il capitano di corvetta Edward O'Hare non tornò. Fu dichiarato disperso e non venne mai ritrovato. Che cosa lo colpì non è certo; l'ipotesi preferita dalla Marina è il fuoco di un bombardiere.",
+     "debriefing_it": "Quella notte la vera squadra della Enterprise, un Avenger col radar e due Hellcat, scompigliò l'attacco. Il capitano di corvetta Edward O'Hare, che guidava i caccia, non tornò e non fu mai ritrovato. Per anni si parlò di fuoco amico. Gli storici pensano al mitragliere di un bombardiere solitario, che li aveva seguiti nel buio.",
      "riusa": [
-      "incursioni di bombardieri in formazione",
-      "notte",
-      "catapulta",
-      "gregari"
+      "aerosiluranti G4M",
+      "notte e fiammelle degli scarichi",
+      "contraerea delle navi",
+      "aerei da riconoscere"
      ],
      "nuovo": [
-      "vettori radio da radar",
-      "fiammelle di scarico visibili",
-      "riconoscimento amico o nemico"
+      "nemici senza nessun segno finché non si vedono le fiammelle",
+      "la voce del radar che dice dove guardare"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op7-m1"

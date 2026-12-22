@@ -45,3 +45,15 @@ func prova_bombe_al_buio() -> void:
 	verifica(b.in_piedi(&"isolotto") and not b.storia.scattati.has(&"sabbia"), "e nessuna bomba è finita sull'isolotto")
 	verifica(not b.storia.scattati.has(&"b_colpita") or b.storia.scattati[&"e_un_isolotto"] < b.storia.scattati[&"b_colpita"], "l'isolotto viene prima della seconda nave")
 	verifica(b.storia.scattati.has(&"via_d"), "l'ultima bomba è per la petroliera")
+
+
+## chi va a guardare da vicino trova la fila dalle fiammelle, difende la Enterprise e toglie l'intruso di dosso all'Avenger senza colpire il compagno;
+## chi vola dritto lascia partire tutti e quattro i siluri (6 su 6 e 0 su 6 il 22/12)
+func prova_caccia_nel_buio() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op7-m2")
+	verifica(b.storia.scattati.get(&"visti", 999.0) < 60.0, "le fiammelle si trovano entro un minuto")
+	verifica(b.storia.scattati.has(&"vista_d"), "e si trovano anche gli altri quattro")
+	verifica(not b.storia.scattati.has(&"tutti_e_quattro"), "non tutti e quattro sono arrivati a lanciare")
+	verifica(b.storia.scattati.has(&"due_motori") and b.storia.scattati.has(&"salvo"), "l'intruso è stato riconosciuto e abbattuto")
+	verifica(not b.storia.scattati.has(&"colpo_amico") and b.vivi(&"quattro") == 1, "il compagno con la radio rotta è salvo e nessuno gli ha sparato")
+	verifica(b.vivi(&"capo") == 1, "e l'Avenger torna a casa")
