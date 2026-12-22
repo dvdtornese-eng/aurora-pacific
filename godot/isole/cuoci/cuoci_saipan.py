@@ -34,6 +34,7 @@ class Saipan(Alta):
     LAT, LON = 15.119, 145.729
     PASSO = 24.0
     X0, Z0 = -27648.0, -23040.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 500.0
     BORDO, BORDO_SFUMA = 500.0, 1200.0           # qui finiscono da sole prima del bordo
     SEME = 4403

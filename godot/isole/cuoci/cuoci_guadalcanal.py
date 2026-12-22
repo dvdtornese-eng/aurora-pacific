@@ -11,6 +11,7 @@ HENDERSON = (-5230.0, 17862.0)
 
 
 class Guadalcanal(Alta):
+    KUNAI_VIVO = 0.8
     ID, NOME = "guadalcanal", "Guadalcanal, Tulagi e lo stretto, 1942"
     LAT, LON = -9.2665, 160.1024
     X0, Z0 = -48640.0, -32000.0
