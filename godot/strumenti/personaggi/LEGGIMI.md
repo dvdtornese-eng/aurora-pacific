@@ -31,8 +31,10 @@ piloti seduti in `app-sorgenti/aurora-squadron/pacifico/src/modelli/`, già fatt
 ## Rifare un volto
 
 `PYTHON=<python con bpy 5.3, numpy, scipy, pillow> rifai-volto.sh usa <originale di Meshy>` fa, nell'ordine: `estrai.py` (busto, in metri), `volto.py`
-(alleggerisce, taglia la linea delle labbra, aggiunge le 12 forme), `esporta.py` (texture e osso della testa). `foto.py` fotografa le forme.
-Un volto nuovo chiede una riga in `MODELLI` (`volto.py`) e una in `OCCHI` (`esporta.py`): linea delle labbra, centro e larghezza degli occhi, ciglia.
+(alleggerisce, taglia la linea delle labbra, aggiunge le 12 forme), `esporta.py` (texture, mappa degli occhi e osso della testa). `foto.py` fotografa le forme.
+`occhi.py usa` disegna le due texture degli occhi (contorno delle palpebre e iride): non serve l'originale, i punti del contorno sono scritti dentro.
+Un volto nuovo chiede una riga in `MODELLI` (`volto.py`) una riga in `ZOCC` (`esporta.py`), i contorni in `OCCHI` (`occhi.py`) e, nella
+scena `<id>.tscn`, `centri`, `raggio_iride` e `fra_gli_occhi`: linea delle labbra, centro e larghezza degli occhi, ciglia.
 Gli originali sono sul Mac di Davide in `AURORA PACIFIC/MODELLI TRAILER W5/`; non stanno nel repository.
 
 Alla prima importazione Godot lascia le texture **senza compressione**: nei file `.webp.import` serve `compress/mode=2` e, per `_normali`, `compress/normal_map=1`.

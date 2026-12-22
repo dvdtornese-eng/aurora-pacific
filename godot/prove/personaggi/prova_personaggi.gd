@@ -48,6 +48,63 @@ func _mandibola(maglia: ArrayMesh, di_chi: String) -> void:
 	verifica(fuori < 0.0005, "%s: aprendo la bocca si muove anche la fronte (%.1f mm)" % [di_chi, fuori * 1000.0])
 
 
+## l'iride sta in mezzo alle palpebre (una volta la pupilla era finita dipinta sopra la palpebra) e gli occhi seguono chi hanno davanti
+func prova_occhi() -> void:
+	for chi: StringName in CHI:
+		for profilo: String in ["high", "mobile"]:
+			var p: Personaggio = _personaggio(chi, profilo)
+			_iride_al_suo_posto(p, "%s %s" % [chi, profilo])
+			p.set_process(false)
+			p.set(&"_cambia_a", INF)       # niente occhiate altrove mentre si misura
+			p.set(&"_tremito_a", INF)
+			p.guarda = Node3D.new()
+			radice.add_child(p.guarda)
+			var ossa: Skeleton3D = p.get_node(^"Modello/Scheletro/Skeleton3D") as Skeleton3D
+			var testa: int = ossa.find_bone("Testa")
+			var riposo: Quaternion = ossa.get_bone_rest(testa).basis.get_rotation_quaternion()
+			for gradi: Vector2 in [Vector2.ZERO, Vector2(15, 0), Vector2(-15, 0), Vector2(0, 9), Vector2(-10, -9), Vector2(70, 0)]:
+				for girata: float in [0.0, 6.0]:
+					ossa.set_bone_pose_rotation(testa, riposo * Quaternion(Vector3.UP, deg_to_rad(girata)))
+					var verso: Vector3 = Basis.from_euler(Vector3(-deg_to_rad(gradi.y), deg_to_rad(gradi.x), 0.0)) * Vector3.BACK
+					p.guarda.global_position = p.to_global(p.fra_gli_occhi + verso * 40.0)
+					for i: int in 12:
+						p.call(&"_guarda_intorno", 0.03)
+					var atteso: Vector2 = Vector2(minf(gradi.x - girata, rad_to_deg(Personaggio.SGUARDO_LARGO)), gradi.y)
+					var letto: Vector2 = Vector2(rad_to_deg(p.sguardo.x), rad_to_deg(p.sguardo.y))
+					verifica(letto.distance_to(atteso) < 1.0, "%s: guarda a %s con la testa girata di %d gradi, gli occhi stanno a %s" % [chi, gradi, girata, letto])
+			p.guarda.queue_free()
+			p.queue_free()
+
+
+func _iride_al_suo_posto(p: Personaggio, di_chi: String) -> void:
+	var pezzi: Array = _volto(p).mesh.surface_get_arrays(0)
+	var punti: PackedVector3Array = pezzi[Mesh.ARRAY_VERTEX]
+	var riquadro: PackedVector2Array = pezzi[Mesh.ARRAY_TEX_UV2]
+	uguale(riquadro.size(), punti.size(), di_chi + ": il volto ha la mappa degli occhi")
+	var mappa: Image = p.mappa_occhi.get_image()
+	mappa.decompress()
+	for centro: Vector2 in [Vector2(p.centri.x, p.centri.y), Vector2(p.centri.z, p.centri.w)]:
+		var quale: int = 0
+		for i: int in riquadro.size():
+			if (riquadro[i] * Vector2(104, 36)).distance_to(centro) < (riquadro[quale] * Vector2(104, 36)).distance_to(centro):
+				quale = i
+		var v: Vector3 = punti[quale]
+		verifica(absf(v.y - p.fra_gli_occhi.y) < 0.004 and absf(absf(v.x) - 0.0325) < 0.006 and v.z > 0.04, "%s: l'iride cade a %s, non nell'occhio" % [di_chi, v])
+		for spostata: Vector2 in [Vector2.ZERO, Vector2(4, 0), Vector2(-4, 0), Vector2(0, 2), Vector2(0, -2)]:
+			var q: Vector2 = (centro + spostata) / Vector2(104, 36)
+			var dentro: float = mappa.get_pixel(int(q.x * mappa.get_width()), int(q.y * mappa.get_height())).r
+			verifica(dentro > 0.9, "%s: a %s mm dal centro l'occhio è già coperto (%.2f)" % [di_chi, spostata, dentro])
+
+
+## la luce che arriva da dietro la testa deve fare ombra: senza, attraversa il cranio e accende l'interno della bocca
+func prova_luce_da_dietro() -> void:
+	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
+	for l: Node in palco.find_children("*", "Light3D", true, false):
+		var luce: Light3D = l as Light3D
+		verifica(luce.position.z > 0.0 or luce.shadow_enabled, "%s sta dietro la testa e non fa ombra" % luce.name)
+	palco.free()
+
+
 ## ogni battuta dell'elenco esiste nelle sue lingue, è lunga quanto la voce e muove cose che ci sono davvero
 func prova_battute_complete() -> void:
 	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]

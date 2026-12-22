@@ -13,6 +13,7 @@ var partita: Partita = null
 var sorgente: SorgenteComandi = null
 var registrazione: Registrazione = null
 var comandi: ComandiVolo = ComandiVolo.new()   ## quelli dell'ultimo passo: li leggono cloche in cabina e HUD
+var ripresa: Partita = null                    ## il ritratto dell'ultimo punto da cui si può ricominciare
 var comandi_fermi: bool = false                ## durante i filmati l'aereo vola dritto da solo, chi gioca non lo tocca
 var _rivede: bool = false
 var _fine_detta: bool = false
@@ -27,8 +28,21 @@ func inizia(p: Partita, dati_missione: Dictionary, seme: int, chi_comanda: Sorge
 	registrazione = Registrazione.new()
 	registrazione.missione = p.missione
 	registrazione.seme = seme
+	ripresa = null
 	_rivede = false
 	_avvia(p, chi_comanda)
+
+
+## ricomincia dall'ultimo punto di ripresa della partita appena giocata, quante volte si vuole. Falso se non ce n'è uno
+func riprendi(chi_comanda: SorgenteComandi) -> bool:
+	if ripresa == null:
+		return false
+	var p: Partita = ripresa.istantanea()
+	chiudi()
+	registrazione.dati.resize(p.passo_n * Registrazione.BYTE_PASSO)      # i comandi fin lì sono gli stessi: il replay resta intero
+	_rivede = false
+	_avvia(p, chi_comanda)
+	return true
 
 
 ## rifà una partita registrata. Falso se è di un'altra versione delle regole: verrebbe diversa
@@ -90,6 +104,10 @@ func un_passo() -> void:
 	for e: Evento in partita.eventi:
 		e.passo = partita.passo_n
 		evento.emit(e)
+	if partita != null and partita.ripresa_chiesta:
+		partita.ripresa_chiesta = false
+		if not _rivede:
+			ripresa = partita.istantanea()
 	# l'esito si dice una volta sola; la partita va avanti finché la scena non cambia, così l'aereo non si ferma a mezz'aria
 	if partita != null and partita.finita and not _fine_detta:
 		_fine_detta = true
