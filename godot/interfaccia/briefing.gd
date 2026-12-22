@@ -102,7 +102,7 @@ func _aggiorna_testi() -> void:
 		b.visible = _a_schede
 	_testa.visible = _a_schede or parlando
 	if _a_schede and scheda == &"ordini":
-		_riempi_ordini(c, 13.0 * _corpo)
+		_riempi_ordini(c, 14.0 * _corpo)
 	elif parlando:
 		if _a_schede:
 			var t: Tacche = Tacche.new()
@@ -110,10 +110,11 @@ func _aggiorna_testi() -> void:
 			t.fatte = frase_ora + 1
 			t.custom_minimum_size = Vector2(0.0, 4.0 * _p)
 			c.add_child(t)
-		c.add_child(_sottotitolo(17.0 * _corpo))
+		c.add_child(_sottotitolo(18.0 * _corpo))
 	else:
-		var intero: Label = RigheMenu.testo(" ".join(frasi), _p, 14.0 * _corpo, TemaUI.CREMA)
+		var intero: Label = RigheMenu.testo(" ".join(frasi), _p, 16.0 * _corpo, TemaUI.CREMA)
 		intero.name = "Testo"
+		intero.add_theme_constant_override("line_spacing", int(5.0 * _p))
 		c.add_child(intero)
 
 
@@ -183,7 +184,7 @@ func impagina() -> void:
 		_titolo.custom_minimum_size = Vector2(largo_titolo, lato)
 		_titolo.size_flags_horizontal = Control.SIZE_SHRINK_END
 		if not _a_schede:
-			_riempi_ordini(_ordini, 13.0 * _corpo)
+			_riempi_ordini(_ordini, 14.0 * _corpo)
 		_posto.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_posa(_colonna, Rect2(area.position, Vector2(largo, area.size.y)))
 	_ui.move_child(tasto_indietro, -1)

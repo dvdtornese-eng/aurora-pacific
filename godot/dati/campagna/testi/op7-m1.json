@@ -3,8 +3,8 @@
  "missione": "op7-m1",
  "voci": {
   "capo": { "chi": "Capo della sezione, l'Uno", "tono": "uomo sui trentacinque anni, stanco di fine giornata, scherza sul tramonto; quando arriva l'allarme la voce si asciuga di colpo", "canale": "radio d'aereo, motore sotto la voce" },
-  "avenger": { "chi": "Il pilota dell'Avenger in pattuglia antisommergibile", "tono": "uomo sui venticinque anni, da solo da tre ore; la prima frase gli esce quasi gridata, poi parla fitto e preciso. Personaggio inventato, non imita nessuno", "canale": "radio d'aereo lontana, disturbi" },
-  "controllo": { "chi": "Il direttore dei caccia, davanti al radar della Independence", "tono": "uomo sui trent'anni, all'inizio quasi annoiato; non gli piace non vedere niente sullo schermo. Dopo il primo siluro parla più forte per coprire i cannoni", "canale": "radio di bordo, stanza chiusa, ventole; da metà missione i cannoni della nave dietro la voce" }
+  "avenger": { "nome": { "en": "AVENGER", "it": "AVENGER", "es": "AVENGER", "fr": "AVENGER", "de": "AVENGER", "ja": "アベンジャー", "pt": "AVENGER" }, "chi": "Il pilota dell'Avenger in pattuglia antisommergibile", "tono": "uomo sui venticinque anni, da solo da tre ore; la prima frase gli esce quasi gridata, poi parla fitto e preciso. Personaggio inventato, non imita nessuno", "canale": "radio d'aereo lontana, disturbi" },
+  "controllo": { "nome": { "en": "INDEPENDENCE", "it": "INDEPENDENCE", "es": "INDEPENDENCE", "fr": "INDEPENDENCE", "de": "INDEPENDENCE", "ja": "インディペンデンス", "pt": "INDEPENDENCE" }, "chi": "Il direttore dei caccia, davanti al radar della Independence", "tono": "uomo sui trent'anni, all'inizio quasi annoiato; non gli piace non vedere niente sullo schermo. Dopo il primo siluro parla più forte per coprire i cannoni", "canale": "radio di bordo, stanza chiusa, ventole; da metà missione i cannoni della nave dietro la voce" }
  },
 
  "testi": {

@@ -1,0 +1,377 @@
+{
+ "id": "luzon",
+ "nome": "Luzon centrale: Clark Field, dal golfo di Lingayen alla baia di Manila",
+ "tipo": "alta",
+ "rettangolo": [
+  -89088.0,
+  -119808.0,
+  196608.0,
+  196608.0
+ ],
+ "passo": 96.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 2700.0,
+ "file": "luzon.bin",
+ "origine": {
+  "lat": 15.186,
+  "lon": 120.56
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS e, al largo, ETOPO1 della NOAA, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "clark",
+   "tipo": "erba",
+   "centro": [
+    0.0,
+    0.0
+   ],
+   "direzione": [
+    0.34857,
+    -0.93728
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 190.0,
+   "quota": 148.0
+  },
+  {
+   "nome": "clark_piazzale",
+   "tipo": "corallo",
+   "centro": [
+    -330.0,
+    90.0
+   ],
+   "direzione": [
+    0.34857,
+    -0.93728
+   ],
+   "lunghezza": 620.0,
+   "larghezza": 60.0,
+   "quota": 148.0
+  }
+ ],
+ "punti": {
+  "clark": [
+   0.0,
+   148.0,
+   0.0
+  ],
+  "stotsenburg": [
+   -1900.0,
+   167.1,
+   350.0
+  ],
+  "arayat": [
+   19728.0,
+   997.9,
+   -2160.0
+  ],
+  "pinatubo": [
+   -22600.0,
+   1722.7,
+   4800.0
+  ],
+  "angeles": [
+   3008,
+   102.0,
+   4537
+  ],
+  "mabalacat": [
+   1397,
+   108.2,
+   -3983
+  ],
+  "bamban": [
+   752,
+   78.7,
+   -9737
+  ],
+  "tarlac": [
+   3116,
+   51.5,
+   -33195
+  ],
+  "san_fernando": [
+   13966,
+   8.1,
+   17372
+  ],
+  "manila": [
+   45659,
+   9.7,
+   65948
+  ],
+  "dagupan": [
+   -24172,
+   9.0,
+   -94828
+  ],
+  "lingayen": [
+   -33304,
+   0.0,
+   -103348
+  ],
+  "baia_manila": [
+   20412,
+   0.0,
+   53776
+  ]
+ },
+ "strade": {
+  "statale_3": [
+   [
+    45122,
+    62628
+   ],
+   [
+    39750,
+    47137
+   ],
+   [
+    26966,
+    37953
+   ],
+   [
+    21916,
+    29876
+   ],
+   [
+    13966,
+    17372
+   ],
+   [
+    3008,
+    4537
+   ],
+   [
+    1397,
+    -3983
+   ],
+   [
+    752,
+    -9737
+   ],
+   [
+    3223,
+    -16044
+   ],
+   [
+    3116,
+    -33195
+   ],
+   [
+    4297,
+    -46473
+   ],
+   [
+    3008,
+    -53334
+   ],
+   [
+    752,
+    -60526
+   ],
+   [
+    4297,
+    -77898
+   ],
+   [
+    -4297,
+    -92283
+   ]
+  ],
+  "ferrovia": [
+   [
+    44047,
+    62628
+   ],
+   [
+    25784,
+    37179
+   ],
+   [
+    21487,
+    30540
+   ],
+   [
+    13214,
+    16708
+   ],
+   [
+    3653,
+    4869
+   ],
+   [
+    2149,
+    -3651
+   ],
+   [
+    1289,
+    -9959
+   ],
+   [
+    3868,
+    -16266
+   ],
+   [
+    3975,
+    -32974
+   ],
+   [
+    3653,
+    -53112
+   ],
+   [
+    0,
+    -60747
+   ],
+   [
+    -13966,
+    -73472
+   ],
+   [
+    -23635,
+    -94496
+   ]
+  ],
+  "stotsenburg": [
+   [
+    3000,
+    4540
+   ],
+   [
+    1500,
+    2600
+   ],
+   [
+    -700,
+    1500
+   ],
+   [
+    -1900,
+    350
+   ],
+   [
+    -2500,
+    -900
+   ]
+  ],
+  "clark_ovest": [
+   [
+    -1100,
+    1200
+   ],
+   [
+    -560,
+    180
+   ],
+   [
+    -260,
+    -650
+   ],
+   [
+    100,
+    -1500
+   ],
+   [
+    1400,
+    -3980
+   ]
+  ],
+  "magalang": [
+   [
+    3008,
+    4537
+   ],
+   [
+    10958,
+    -3209
+   ],
+   [
+    10206,
+    -15380
+   ],
+   [
+    3223,
+    -16044
+   ]
+  ],
+  "arayat": [
+   [
+    13966,
+    17372
+   ],
+   [
+    17189,
+    13389
+   ],
+   [
+    22453,
+    3983
+   ],
+   [
+    41469,
+    -13499
+   ],
+   [
+    43725,
+    -33195
+   ]
+  ],
+  "olongapo": [
+   [
+    13966,
+    17372
+   ],
+   [
+    7843,
+    24343
+   ],
+   [
+    -3330,
+    23347
+   ],
+   [
+    -9669,
+    32753
+   ]
+  ],
+  "porac": [
+   [
+    3008,
+    4537
+   ],
+   [
+    -1934,
+    12725
+   ],
+   [
+    -3330,
+    23347
+   ]
+  ],
+  "la_paz": [
+   [
+    3116,
+    -33195
+   ],
+   [
+    18156,
+    -28437
+   ],
+   [
+    43725,
+    -33195
+   ]
+  ]
+ },
+ "da_verificare": [
+  "misure e verso del campo in erba di Clark nel 1941 (qui sull'asse delle piste di oggi) e posto degli hangar",
+  "cima del Pinatubo prima del 1991 rifatta a mano a 1.745 m",
+  "risaie, canna e praterie disegnate a mano",
+  "la costa a est di Cabanatuan è anticipata per finire nella mappa"
+ ]
+}

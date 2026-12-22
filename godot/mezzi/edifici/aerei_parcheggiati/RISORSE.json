@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Lo Zero del gioco (mezzi/aerei/a6m), fatto con Meshy sull'account di Davide, fermo a terra col carrello fuori (strumenti/modelli/aereo_a_terra.py)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): quattro copie in fila, riduzione, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Texture dello Zero del gioco; sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

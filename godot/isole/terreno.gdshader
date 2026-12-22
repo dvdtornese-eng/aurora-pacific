@@ -29,6 +29,11 @@ uniform sampler2D t_erba : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_macchia : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_rumore : filter_linear_mipmap;
 
+// sugli atolli dove le piste sono di corallo (Roi, Wake) i rettangoli qui sotto sono corallo rullato, quasi bianco:
+// dall'alto restano righe nette, il riferimento per riconoscere l'isola giusta
+uniform bool piste_di_corallo = false;
+uniform vec4 righe[3];                // come `piste` e `piste_misure`, per il corallo
+uniform vec2 righe_misure[3];
 uniform vec4 piste[3];              // centro x, z, direzione x, z
 uniform vec2 piste_misure[3];       // mezza lunghezza, mezza larghezza
 uniform vec4 piazzale;
@@ -89,6 +94,11 @@ void fragment() {
 	}
 	float dist = length(mondo - CAMERA_POSITION_WORLD);
 	float pix = max(length(fwidth(p)), 0.05);
+	// lontano la terra sott'acqua non si disegna: la copre il mare (e con la profondità a 24 bit, che il mare tiene un
+	// poco indietro, si vedrebbe attraverso)
+	if (h < mix(-4.0, -0.05, smoothstep(150.0, 600.0, dist))) {
+		discard;
+	}
 
 	vec4 m = vec4(1.0, 0.0, 0.0, 0.0);
 	if (!corona) {
@@ -239,15 +249,22 @@ void fragment() {
 		float mezza_w = 1.0;
 		for (int i = 0; i < 3; i++) {
 			vec2 u;
-			float s = rettangolo(p, piste[i], piste_misure[i], u);
+			vec4 quale = piste_di_corallo ? righe[i] : piste[i];
+			vec2 misura = piste_di_corallo ? righe_misure[i] : piste_misure[i];
+			float s = rettangolo(p, quale, misura, u);
 			if (s > s_pista) {
 				s_pista = s;
 				uv_pista = u;
-				mezza_l = piste_misure[i].x;
-				mezza_w = piste_misure[i].y;
+				mezza_l = misura.x;
+				mezza_w = misura.y;
 			}
 		}
-		if (s_pista > -14.0) {
+		if (piste_di_corallo) {
+			// bordo un poco sgretolato; da vicino restano i solchi e le macchie dipinti nella maschera
+			float w_pista = bordo(s_pista + (r2.r - 0.5) * 3.0, pix * 0.6 + 0.3);
+			vec3 rullato = vec3(0.70, 0.66, 0.55) * (0.88 + 0.24 * r2.a) * (0.94 + 0.12 * sab.a);
+			col = mix(col, rullato, w_pista * mix(0.22, 0.94, alta));
+		} else if (s_pista > -14.0) {
 			float lungo = uv_pista.x;
 			float largo = uv_pista.y;
 			// il bordo non è tirato col righello: ondeggia e si sgretola
@@ -316,7 +333,10 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = col * ao;
 	ROUGHNESS = ruvido;
-	EMISSION = col * (v_cielo * 1.35 + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	// la macchia con il sole basso si schiarisce alla luce del cielo (dall'alto no: ci pensa già la foschia)
+	float schiarita = mix(1.0, schiarita_fogliame(aria_sole_vero().y, 3.2), w_macchia * (1.0 - w_spiaggia) * (1.0 - w_strada)
+			* (1.0 - smoothstep(1500.0, 4500.0, dist)));
+	EMISSION = col * (v_cielo * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
 	FOG = v_aria;
 }
 

@@ -13,7 +13,9 @@
   { "nome": "F4F Wildcat", "ids": ["f4f"], "genere": "aereo", "originale": "manca: il più importante da generare", "nota": "oggi al suo posto vola l'Hellcat, che nel 1942 non c'era" },
   { "nome": "D3A Val", "ids": ["d3a"], "genere": "aereo", "originale": "manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab", "nota": "carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N" },
   { "nome": "P-40 Warhawk", "ids": ["p40"], "genere": "aereo", "originale": "manca", "nota": "prima missione della campagna; serve anche come nemico a op1-g1" },
-  { "nome": "Incrociatore pesante USA", "ids": ["northampton", "saltlake", "minneapolis", "indianapolis", "pensacola"], "genere": "nave", "originale": "manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE]", "nota": "uno solo basta per tutti e cinque" },
+   { "nome": "Incrociatore pesante USA", "ids": ["northampton", "saltlake", "minneapolis", "indianapolis", "neworleans", "astoria", "portland", "pensacola"], "genere": "nave", "originale": "manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE]", "nota": "uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino" },
+   { "nome": "Portaerei leggera Shoho", "ids": ["shoho"], "genere": "nave", "originale": "manca; la Soryu può farne le veci", "nota": "bersaglio di op2-m3, guardata da vicino in picchiata: ponte tutto piatto, senza isola, 205 metri; la Soryu ha l'isola e si riconosce" },
+   { "nome": "Incrociatore pesante giapponese", "ids": ["aoba", "kinugasa", "furutaka", "kako"], "genere": "nave", "originale": "manca; il Fubuki può farne le veci solo da lontano", "nota": "quattro intorno alla Shoho in op2-m3: classi Aoba e Furutaka, 185 metri, tre torri doppie, due fumaioli diversi" },
   { "nome": "Incrociatore leggero giapponese", "ids": ["tenryu", "yubari", "nagara"], "genere": "nave", "originale": "manca", "nota": "uno solo basta: il Nagara a tre fumaioli" },
   { "nome": "A5M Claude", "ids": ["a5m"], "genere": "aereo", "originale": "manca", "nota": "la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso" },
   { "nome": "Nave da trasporto", "ids": ["kongomaru"], "genere": "nave", "originale": "manca", "nota": "è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna" },
@@ -22,8 +24,10 @@
   { "nome": "Portaerei classe Essex", "ids": ["essex"], "genere": "nave", "originale": "manca", "nota": "dal 1943 è la portaerei di quasi tutta la campagna; oggi al suo posto c'è la Yorktown, più corta di venti metri [DA VERIFICARE]" },
   { "nome": "Portaerei leggera classe Independence", "ids": ["independence"], "genere": "nave", "originale": "manca", "nota": "ponte stretto su uno scafo da incrociatore e quattro fumaioli piccoli a dritta: accanto alla Essex si vede subito che è un'altra nave" },
   { "nome": "Corazzata classe Kongo", "ids": ["haruna"], "genere": "nave", "originale": "manca; la corazzata Meshy che abbiamo è americana", "nota": "fa da sfondo alle portaerei" },
+  { "nome": "Nakajima B6N2 «Jill»", "ids": ["b6n"], "genere": "aereo", "originale": "manca", "nota": "aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti" },
+  { "nome": "Yokosuka D4Y1 «Judy»", "ids": ["d4y"], "genere": "aereo", "originale": "manca", "nota": "picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più" },
   { "nome": "Portaerei Enterprise", "ids": ["enterprise"], "genere": "nave", "originale": "non serve: è la gemella della Yorktown", "nota": "basta il numero 6 sul ponte" },
-  { "nome": "Cacciatorpediniere USA d'anteguerra", "ids": ["clark", "bagley", "mccall", "blue"], "genere": "nave", "originale": "il Fletcher va bene", "nota": "entrò in servizio a metà 1942: differenza che si nota solo da vicino" },
-  { "nome": "Cacciatorpediniere giapponesi", "ids": ["hayate", "kisaragi", "yayoi", "hagikaze", "maikaze"], "genere": "nave", "originale": "il Fubuki va bene", "nota": "classi diverse, stessa sagoma da lontano" }
+   { "nome": "Cacciatorpediniere USA d'anteguerra", "ids": ["clark", "bagley", "mccall", "blue", "phelps", "morris", "hammann"], "genere": "nave", "originale": "il Fletcher va bene", "nota": "entrò in servizio a metà 1942: differenza che si nota solo da vicino" },
+   { "nome": "Cacciatorpediniere giapponesi", "ids": ["hayate", "kisaragi", "yayoi", "hagikaze", "maikaze", "sazanami"], "genere": "nave", "originale": "il Fubuki va bene", "nota": "classi diverse, stessa sagoma da lontano" }
  ]
 }
