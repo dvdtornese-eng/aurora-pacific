@@ -36,10 +36,10 @@
   {"id": "porto", "parte": "usa", "pos": [8900, 13500], "arma": "mitragliere_127", "portata_m": 3500, "efficacia": 0.12, "spara_a_tutti": true}
  ],
  "obiettivi": [
-  {"id": "arriva", "genere": "principale", "testo": "op1-s1.obiettivo.arriva", "riesce": {"tipo": "dopo", "innesco": "arrivo", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "seconda_ondata", "secondi": 0}, {"tipo": "dopo", "innesco": "insiste", "secondi": 0}]}},
-  {"id": "nome", "genere": "dinamico", "testo": "op1-s1.obiettivo.nome", "quando": {"tipo": "dopo", "innesco": "nave", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "letto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "non_letto", "secondi": 0}, {"tipo": "dopo", "innesco": "sparato", "secondi": 0}]}},
-  {"id": "avvisa", "genere": "dinamico", "testo": "op1-s1.obiettivo.avvisa", "quando": {"tipo": "dopo", "innesco": "sali", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 0}},
-  {"id": "ruote", "genere": "dinamico", "testo": "op1-s1.obiettivo.ruote", "quando": {"tipo": "dopo", "innesco": "ruote", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "riconosciuti", "secondi": 0}, "fallisce": {"tipo": "distanza", "a": "giocatore", "b": "ford", "sotto_m": 2600}}
+  {"id": "arriva", "genere": "principale", "testo": "op1-s1.obiettivo.arriva", "segna": [{"cosa": "ford", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "arrivo", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "seconda_ondata", "secondi": 0}, {"tipo": "dopo", "innesco": "insiste", "secondi": 0}]}},
+  {"id": "nome", "genere": "dinamico", "testo": "op1-s1.obiettivo.nome", "segna": ["cisterna"], "quando": {"tipo": "dopo", "innesco": "nave", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "letto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "non_letto", "secondi": 0}, {"tipo": "dopo", "innesco": "sparato", "secondi": 0}]}},
+  {"id": "avvisa", "genere": "dinamico", "testo": "op1-s1.obiettivo.avvisa", "segna": [], "senza_segno": "è un gesto: salire e volare dritto; Ford Island resta segnata", "quando": {"tipo": "dopo", "innesco": "sali", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tardi", "secondi": 0}},
+  {"id": "ruote", "genere": "dinamico", "testo": "op1-s1.obiettivo.ruote", "segna": [], "senza_segno": "è un gesto: mettere fuori le ruote; Ford Island resta segnata", "quando": {"tipo": "dopo", "innesco": "ruote", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "riconosciuti", "secondi": 0}, "fallisce": {"tipo": "distanza", "a": "giocatore", "b": "ford", "sotto_m": 2600}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "arriva", "stato": "riuscito"}, "attesa_s": 14},

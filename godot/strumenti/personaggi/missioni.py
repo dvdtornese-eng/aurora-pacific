@@ -142,7 +142,10 @@ def fai():
     chiavi = da_registrare()
     godot = [os.environ.get('GODOT_BIN', 'godot'), '--headless', '--path', RADICE]
     if chiavi:
-        subprocess.run([sys.executable, '-I', QUI / 'voci.py', '--kokoro', a.kokoro, '--rhubarb', a.rhubarb, *chiavi], check=True)
+        # un processo per nucleo, ognuno con le sue battute: le lunghe per prime, così finiscono insieme
+        lunghe = sorted(chiavi, key=lambda c: -sum(len(f[c[:2]]) for f in battute[c[3:]]['frasi'])); n = min(os.cpu_count(), len(lunghe))
+        lavori = [subprocess.Popen([sys.executable, '-I', QUI / 'voci.py', '--kokoro', a.kokoro, '--rhubarb', a.rhubarb, *lunghe[i::n]]) for i in range(n)]
+        if any([l.wait() for l in lavori]): sys.exit('una registrazione si è fermata: rilanciare --fai, riparte da dove era')
         inglesi = [c[3:] for c in chiavi if c.startswith('en/')]
         if inglesi: subprocess.run([sys.executable, '-I', QUI / 'ascolta.py', *inglesi])   # dice quali rifare, non ferma
     subprocess.run([sys.executable, '-I', QUI / 'voci.py', '--csv', RADICE / 'lingue/voci.csv'], check=True)

@@ -1,32 +1,13 @@
 extends RefCounted
 ## Gli obiettivi detti dal nucleo (Evento.OBIETTIVO: nome = chiave, forza 0 nuovo, 1 riuscito, -1 fallito), chi va segnato in
-## scena finché sono aperti e che cosa dice il riquadro in alto. Chi riguarda un obiettivo si legge dalle sue condizioni («non
-## resta nessuno di questo gruppo»); dove non lo dicono c'è BERSAGLI, coi nomi della missione. I mezzi li trova la partita
-## (`mezzi_di`): chi non si trova non si segna.
+## scena finché sono aperti e che cosa dice il riquadro in alto. Chi o che posto riguarda un obiettivo lo dice la missione, nel
+## campo `segna` (FORMATO-MISSIONI.md): se manca si legge dalle condizioni («non resta nessuno di questo gruppo»). In volo non ci
+## sono ordini scritti: un obiettivo senza niente da segnare lascia chi gioca senza sapere dove andare, e il controllo della
+## campagna si ferma. I mezzi li trova la partita (`mezzi_di`), i posti anche (`luogo`): chi non si trova non si segna.
 
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const NAVE_VICINA: String = "*nave"
 const A_TERRA: String = "*terra"       ## tutto ciò che il nemico ha a terra
-## missione.obiettivo -> gruppi, navi o cose a terra; anche i compagni da coprire
-const BERSAGLI: Dictionary[String, Array] = {
-	"op1-g1.scorta": ["nell"], "op1-g1.ferma": ["capo"], "op1-g1.tre": ["quarto"],
-	"op1-m1.difendi": ["giro", "solo"],
-	"op1-m2.trasporto": ["trasporto"], "op1-m2.fusti": ["trasporto"], "op1-m2.finisci": ["kisaragi"], "op1-m2.porta_due": ["due"],
-	"op1-m3.roi": [A_TERRA], "op1-m3.segna": ["munizioni"],
-	"op1-m4.torna": ["bettyb"], "op1-m4.ultimo": ["capofila"],
-	"op1-s1.nome": ["cisterna"],
-	"op3-m2.siluro": ["hiryu"], "op3-m2.incrociatore": [NAVE_VICINA],
-	"op3-m3.bomba": ["kaga"], "op3-m3.secondo": ["kaga"], "op3-m3.stringiti": ["compagni"],
-	"op7-m3.campo": ["pronti_nord", "pronti_ovest", "fila_1", "fila_2", "fila_3", "bimotore"], "op7-m3.capo": ["falsi_b"],
-	"op7-m3.pronti": ["pronti_nord", "pronti_ovest"], "op7-m4.pilota": ["kingfisher"], "op7-m4.nave": ["fumizuki"],
-	"op8-m1.quattro": ["quattro"], "op8-g1.virata": ["jill"], "op8-g1.capo": ["capo"],
-	"op9-g2.campo": ["nord", "sud"], "op9-g2.bassi": ["bassi", "altri_bassi"],
-	"op10-m4.navi": ["n1", "n2", "n3", "z1", "h1", "h2", "e4", "h3", "h4", "h5", "h6", "e5"], "op10-m4.fermo": ["evans"],
-}
-## dove si va quando non c'è più niente da colpire
-const METE: Dictionary[String, StringName] = {"op1-s1.arriva": &"ford", "op3-m2.siluro": &"sand", "op9-g2.campo": &"hangar_1", "op10-m4.navi": &"hadley"}
-## qui la nave si prende solo con ciò che si porta: sganciato quello, non si segna più (altrove restano le mitragliatrici)
-const SOLO_COL_CARICO: Array[String] = ["op3-m2.siluro", "op3-m2.incrociatore"]
 
 var stati: Dictionary[String, int] = {}   ## in ordine di comparsa: 0 aperto, 1 riuscito, -1 fallito
 var _detti: Dictionary[String, int] = {}  ## il mezzo indicato dall'evento (`chi`), se il nucleo lo dice
@@ -64,30 +45,46 @@ func segnati(p: Partita, dati: Dictionary, senza_carico: bool) -> PackedInt32Arr
 	var v: PackedInt32Array = []
 	if p.giocatore == null:
 		return v
-	for id: String in stati:
-		if stati[id] == 0:
-			for m: Mezzo in _mezzi(p, dati, id, senza_carico):
-				if not v.has(m.id):
-					v.append(m.id)
+	for elenco: Array in _aperti(p, dati, senza_carico):
+		for m: Mezzo in _mezzi(p, elenco):
+			if not v.has(m.id):
+				v.append(m.id)
+	return v
+
+
+## i posti da segnare adesso (metri del mondo): i punti della missione, e chi è ancora nascosto ma la radio dice dov'è
+func luoghi(p: Partita, dati: Dictionary, senza_carico: bool) -> PackedVector3Array:
+	var v: PackedVector3Array = []
+	if p.giocatore == null:
+		return v
+	for elenco: Array in _aperti(p, dati, senza_carico):
+		for voce: Dictionary in elenco:
+			for posto: Vector3 in _posti(p, dati, voce):
+				if not v.has(posto):
+					v.append(posto)
 	return v
 
 
 ## il riquadro in alto: [scritta da tradurre, valore, è dei nostri]; vuoto se non c'è niente da dire. Parla dell'obiettivo
-## principale: quanti bombardieri restano (o quanti da riportare a casa), la nave o il bersaglio con la distanza, poi la base a
-## cui tornare. Senza un obiettivo che si conti, gli aerei nemici in volo
+## principale: quanti bombardieri restano (o quanti da riportare a casa), la nave o il bersaglio con la distanza, poi il posto a
+## cui andare. Senza un obiettivo che si conti, gli aerei nemici in volo
 func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 	var io: Aereo = p.giocatore
 	if io == null:
 		return []
-	for o: Dictionary in dati.get("obiettivi", []):
-		var id: String = o["id"]
-		if o["genere"] != "principale" or stati.get(id, 1) != 0:
+	# finché il principale non è comparso si parla di quello che c'è (op10-s2: prima le file in vista, che sono finte)
+	var tutti: Array = dati.get("obiettivi", [])
+	var da_venire: bool = tutti.all(func(o: Dictionary) -> bool: return o["genere"] != "principale" or not stati.has(o["id"]))
+	for o: Dictionary in tutti:
+		if stati.get(o["id"], 1) != 0 or (o["genere"] != "principale" and not da_venire):
 			continue
+		var elenco: Array = _voci(p, dati, o, senza_carico)
 		var aerei: Array[Aereo] = []
 		var vicino: Mezzo = null
-		for m: Mezzo in _mezzi(p, dati, id, senza_carico):
+		for m: Mezzo in _mezzi(p, elenco):
 			if m is Aereo:
-				aerei.append(m as Aereo)
+				if aerei.is_empty() or m.squadra == aerei[0].squadra:      # chi si scorta e chi lo attacca non si sommano
+					aerei.append(m as Aereo)
 			elif vicino == null or io.pos.distance_squared_to(m.pos) < io.pos.distance_squared_to(vicino.pos):
 				vicino = m
 		if not aerei.is_empty():
@@ -96,9 +93,10 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 			# le navi che hanno un nome si chiamano per nome
 			var nome: String = String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else "TARGET"
 			return [nome, Segni.distanza(io.pos.distance_to(vicino.pos)), vicino.squadra == io.squadra]
-		var meta: StringName = METE.get("%s.%s" % [p.missione, id], &"")
-		if meta != &"" and p.has_method(&"luogo"):
-			return ["BASE", Segni.distanza(io.pos.distance_to(p.call(&"luogo", meta))), true]
+		for voce: Dictionary in elenco:
+			for posto: Vector3 in _posti(p, dati, voce):
+				var casa: bool = voce.get("casa", false)
+				return ["BASE" if casa else "TARGET", Segni.distanza(io.pos.distance_to(posto)), casa]
 	var nemici: Array[Aereo] = []
 	for a: Aereo in p.aerei:
 		if a.vivo and a.pare_nemico(io):
@@ -118,26 +116,79 @@ static func _nome_degli_aerei(di: Array[Aereo]) -> String:
 	return "ZEROS" if zero else ("ENEMY" if caccia else "BOMBERS")
 
 
-## i mezzi vivi di un obiettivo aperto. Una nave già presa non conta più, e nemmeno una da siluro quando il siluro è partito
-func _mezzi(p: Partita, dati: Dictionary, id: String, senza_carico: bool) -> Array[Mezzo]:
-	var trovati: Array[Mezzo] = []
-	var chiave: String = "%s.%s" % [p.missione, id]
-	if _detti.has(id):
-		var m: Mezzo = p.mezzo(_detti[id])
-		if m != null:
-			trovati.append(m)
-	else:
-		var nomi: Array = []
-		if BERSAGLI.has(chiave):
-			nomi = BERSAGLI[chiave]
-		else:
+## le voci da segnare adesso: quelle della missione (fra un obiettivo e l'altro) e quelle di ogni obiettivo aperto
+func _aperti(p: Partita, dati: Dictionary, senza_carico: bool) -> Array[Array]:
+	var v: Array[Array] = [_valide(p, dati.get("segna", []), senza_carico)]
+	for id: String in stati:
+		if stati[id] == 0:
+			var scritto: Dictionary = {"id": id}
 			for o: Dictionary in dati.get("obiettivi", []):
 				if o["id"] == id:
-					_da_fermare(o.get("riesce", {}), nomi)
-		for nome: String in nomi:
-			trovati.append_array(_cerca(p, nome))
-	return trovati.filter(func(m: Mezzo) -> bool:
-		return m.vivo and m != p.giocatore and m.visto_come == &"" and not (m is Nave and (_colpite.has(m.id) or (senza_carico and chiave in SOLO_COL_CARICO))))
+					scritto = o
+			v.append(_voci(p, dati, scritto, senza_carico))
+	return v
+
+
+## le voci di un obiettivo: il mezzo che ha detto l'evento, se l'ha detto; `segna`; quello che si legge dalle condizioni. Quando
+## lì non è rimasto niente da mostrare, `poi`: dove si va dopo
+func _voci(p: Partita, dati: Dictionary, o: Dictionary, senza_carico: bool) -> Array:
+	if _detti.has(o["id"]):
+		return [{"id": _detti[o["id"]]}]
+	var scritte: Array = []
+	if o.has("segna"):
+		scritte = o["segna"]
+	else:
+		_da_fermare(o.get("riesce", {}), scritte)
+	var v: Array = _valide(p, scritte, senza_carico)
+	if o.has("poi") and _mezzi(p, v).is_empty() and v.all(func(x: Dictionary) -> bool: return _posti(p, dati, x).is_empty()):
+		return _valide(p, o["poi"], senza_carico)
+	return v
+
+
+## da «nome» o { cosa, dopo, attesa_s, fino, col_carico, nascosto, casa } alle voci che valgono in questo momento
+static func _valide(p: Partita, scritte: Array, senza_carico: bool) -> Array:
+	var v: Array = []
+	for x: Variant in scritte:
+		var voce: Dictionary = x if x is Dictionary else {"cosa": x}
+		if voce.has("dopo") and _da_quanto(p, voce["dopo"]) < float(voce.get("attesa_s", 0.0)):
+			continue
+		if (voce.has("fino") and _da_quanto(p, voce["fino"]) >= 0.0) or (senza_carico and voce.get("col_carico", false)):
+			continue
+		v.append(voce)
+	return v
+
+
+## da quanti secondi è scattato un innesco della missione; -1 se non è ancora scattato
+static func _da_quanto(p: Partita, innesco: String) -> float:
+	if not p is Battaglia or not (p as Battaglia).storia.scattati.has(innesco):
+		return -1.0
+	return p.secondi() - (p as Battaglia).storia.scattati[innesco]
+
+
+## i mezzi vivi di quelle voci che l'HUD può mostrare. Fra le navi qualunque, quella già presa non conta più
+func _mezzi(p: Partita, elenco: Array) -> Array[Mezzo]:
+	var trovati: Array[Mezzo] = []
+	for voce: Dictionary in elenco:
+		if voce.has("id"):
+			var m: Mezzo = p.mezzo(voce["id"])
+			if m != null:
+				trovati.append(m)
+		else:
+			trovati.append_array(_cerca(p, voce["cosa"]))
+	return trovati.filter(func(m: Mezzo) -> bool: return m.vivo and m != p.giocatore and m.visto_come == &"")
+
+
+## il posto di una voce: un punto della missione, o il primo di chi è `nascosto`, finché non lo si riconosce
+func _posti(p: Partita, dati: Dictionary, voce: Dictionary) -> PackedVector3Array:
+	if voce.has("id"):
+		return []
+	if (dati.get("punti", {}) as Dictionary).has(voce["cosa"]) and p.has_method(&"luogo"):
+		return [p.call(&"luogo", StringName(voce["cosa"]))]
+	if voce.get("nascosto", false):
+		for m: Mezzo in _cerca(p, voce["cosa"]):
+			if m.vivo and m.visto_come != &"":
+				return [m.pos]
+	return []
 
 
 ## le installazioni proprie che un obiettivo ancora aperto chiede di tenere in piedi: le sole che si segnano
@@ -185,7 +236,7 @@ func _cerca(p: Partita, nome: String) -> Array[Mezzo]:
 	if nome == NAVE_VICINA:
 		var vicina: Nave = null
 		for n: Nave in p.navi:
-			if n.vivo and n.squadra != p.giocatore.squadra and (vicina == null or n.pos.distance_squared_to(p.giocatore.pos) < vicina.pos.distance_squared_to(p.giocatore.pos)):
+			if n.vivo and n.squadra != p.giocatore.squadra and not _colpite.has(n.id) and (vicina == null or n.pos.distance_squared_to(p.giocatore.pos) < vicina.pos.distance_squared_to(p.giocatore.pos)):
 				vicina = n
 		if vicina != null:
 			v.append(vicina)

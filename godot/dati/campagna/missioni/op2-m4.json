@@ -70,7 +70,7 @@
  ],
 
  "obiettivi": [
-  { "id": "siluranti", "genere": "principale", "testo": "op2-m4.obiettivo.siluranti",
+  { "id": "siluranti", "genere": "principale", "testo": "op2-m4.obiettivo.siluranti", "segna": ["kate1", "kate2", "kate3"],
    "riesce": { "tipo": "dopo", "innesco": "finito", "secondi": 2 },
    "fallisce": { "tipo": "vivi", "gruppo": "lexington", "al_massimo": 0 } },
   { "id": "zero", "genere": "dinamico", "testo": "op2-m4.obiettivo.zero",

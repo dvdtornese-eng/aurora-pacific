@@ -1,0 +1,171 @@
+{
+ "id": "ki21",
+ "categoria": "aereo",
+ "nome": "Mitsubishi Ki-21-IIb «Sally»",
+ "versione": 1,
+ "misure": [
+  22.5,
+  4.19,
+  16.25
+ ],
+ "scatola": [
+  [
+   -11.25,
+   -1.66,
+   -5.473
+  ],
+  [
+   11.25,
+   2.527,
+   10.776
+  ]
+ ],
+ "scena": "res://mezzi/aerei/ki21/ki21.tscn",
+ "dal": "1941-12-07",
+ "al": "1944-12-31",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "uso": "Bombardiere dell'Esercito giapponese: Clark Field (op1-g1).",
+ "lontano_da": 425,
+ "elica_raggio": 1.71,
+ "elica_pale": 3,
+ "punti": {
+  "occhi": [
+   [
+    -0.32,
+    0.28,
+    -1.39
+   ]
+  ],
+  "torrette": [
+   [
+    0,
+    0.95,
+    3.81
+   ],
+   [
+    0,
+    -0.7,
+    -5.19
+   ],
+   [
+    -0.75,
+    -0.4,
+    5.71
+   ],
+   [
+    0.75,
+    -0.4,
+    5.71
+   ]
+  ],
+  "scarichi": [
+   [
+    3.33,
+    -1.2,
+    -1.19
+   ],
+   [
+    -3.33,
+    -1.2,
+    -1.19
+   ]
+  ],
+  "luci": [
+   [
+    11.2,
+    0.36,
+    0.42
+   ],
+   [
+    -11.2,
+    0.36,
+    0.42
+   ],
+   [
+    0,
+    -0.31,
+    10.75
+   ]
+  ],
+  "serbatoi": [
+   [
+    4.4,
+    -0.5,
+    0.51
+   ],
+   [
+    -4.4,
+    -0.5,
+    0.51
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -1.6,
+    0.51
+   ]
+  ],
+  "dorso": [
+   [
+    0.5,
+    0.3,
+    2.01
+   ]
+  ],
+  "ala": [
+   [
+    6.0,
+    0.1,
+    0.51
+   ]
+  ],
+  "muso": [
+   [
+    0.4,
+    0.1,
+    -4.09
+   ]
+  ],
+  "coda": [
+   [
+    0.1,
+    1.6,
+    8.91
+   ]
+  ],
+  "eliche": [
+   [
+    2.65,
+    -0.8,
+    -3.21
+   ],
+   [
+    -2.65,
+    -0.8,
+    -3.21
+   ]
+  ]
+ },
+ "da_rifare": [
+  "È la versione IIb, con la torretta conica sul dorso, uscita nel 1942: nel dicembre 1941 volavano le I e le IIa con la lunga vetrata al suo posto.",
+  "Flap solo all'esterno dei motori.",
+  "Manca l'equipaggio oltre al pilota."
+ ],
+ "fonti": {
+  "misure": "Apertura 22,5 m, lunghezza 16,0 m: come in dati/aerei/ki21.json; la mitragliatrice del muso sporge altri 25 cm",
+  "livrea": "Verde scuro sopra, grigio-verde sotto, fascia bianca e stemma del 14° Sentai: aereo 4318 (airmuseums.co.uk, citato dall'autore del modello). Niente coccarda sulla fusoliera fra dicembre 1941 e marzo 1942: J. Lansdale, j-aircraft.com. Lo stemma rosso già nel dicembre 1941 [DA VERIFICARE]"
+ },
+ "mozzo": 0.34,
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "triangoli": {
+  "vicino": 39310,
+  "lontano": 2744
+ },
+ "texture_px": 4096,
+ "elica_verso": 1
+}

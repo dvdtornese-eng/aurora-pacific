@@ -9,6 +9,7 @@ const FUORI_VISTA: float = 7000.0      ## m dal giocatore oltre i quali chi se n
 const SPARISCE_DOPO: float = 90.0      ## s: chi se ne va e il giocatore non lo segue da vicino, esce comunque
 const POSTI: Array[Vector3] = [Vector3(-60, 40, 0), Vector3(-60, -45, 4), Vector3(-115, 85, 8), Vector3(-115, -90, 12)]   ## avanti, destra, su
 const POSTI_SEZIONE: Array[Vector3] = [Vector3.ZERO, Vector3(-24, -21, 2), Vector3(-24, 21, 2), Vector3(-48, 0, 4), Vector3(-48, -42, 6), Vector3(-48, 42, 6)]
+const DISCESA: float = 0.12              ## quanto ripida è la discesa di una formazione in rotta, se il compito non dice altro (seno dell'angolo)
 const CORREGGE_QUOTA: float = 7.0      ## m/s: quanto il puntatore di quota può correggere una bomba
 const CORREGGE_PICCHIATA: float = 14.0
 const QUOTA_SILURO: float = 28.0       ## m sull'acqua: più in alto un siluro del 1942 si rompe
@@ -17,6 +18,7 @@ const CADUTA_SILURO: float = 2.4       ## s da QUOTA_SILURO all'acqua
 const LANCIO: float = 950.0            ## m dalla nave
 const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
 const RAFFICA_DA: float = 750.0        ## m: da qui chi mitraglia a terra apre il fuoco
+const PUNTO_IN_CIELO: float = 300.0     ## m sul terreno: un punto più alto è una quota voluta, non un posto a terra
 
 enum Fase { ARRIVA, GIU, FUORI }
 
@@ -28,11 +30,13 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	sq._togli_caduti()
 	if sq.capo == null or (g.partenza != GruppoMissione.Partenza.IN_VOLO and Portaerei.partenza(b, g, dt)):
 		return
-	match g.compito.get("tipo", ""):
+	var tesse: bool = g.compito.get("tesse", false) and Insieme.tesse(b, g, dt)
+	match g.compito.get("tipo", "") if not tesse else "tesse":
+		"tesse": pass
 		"rotta": _rotta(b, g)
 		"segui": _segui(b, g, dt)
 		"scorta": _scorta(b, g, dt)
-		"attacca": _attacca(b, g)
+		"attacca": _attacca(b, g, dt)
 		"fuggi": _fuggi(b, g)
 		"bombarda": _bombarda(b, g, dt)
 		"picchiata": _picchiata(b, g)
@@ -55,6 +59,8 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			p.tempo += dt                 # bombardieri e scorta stretta: niente da decidere
 		elif sq.comandato[i] == 0:
 			p.decidi(a, b.sit, dt)
+		elif tesse:
+			p.tempo += dt
 	for a: Aereo in sq.membri:
 		Formazione.evita(a, b.aerei, sq.apertura)
 		if g.fase.get(a.id, Fase.ARRIVA) != Fase.GIU:
@@ -105,6 +111,7 @@ static func _rotta(b: Battaglia, g: GruppoMissione) -> void:
 	sq.meta = Campagna.punto(punti[mini(g.tappa, punti.size() - 1)])
 	sq.ha_meta = true
 	sq.vel_crociera = _passo_col_giocatore(b, g, c)
+	sq.discesa = g.compito.get("discesa", DISCESA)
 	if g.tappa >= punti.size() and g.compito["poi"] != "gira":
 		sq.meta = c.pos + _verso(c.vel, Vector3.FORWARD) * 6000.0
 		if g.compito["poi"] == "esci":
@@ -151,7 +158,15 @@ static func _pattuglia_libera(b: Battaglia, g: GruppoMissione) -> void:
 		(g.sq.membri[i].pilota as PilotaIA).casa = b.giocatore.pos + Vector3(0.0, 300.0, 0.0)
 
 
-## gira in tondo, in senso orario, alla quota della partenza; attacca chi entra nella distanza d'ingaggio e poi torna a girare
+## quota di una pattuglia: quella del centro quando è un punto in cielo; se è una nave, un campo o un punto a terra, quella della
+## partenza
+static func quota_pattuglia(b: Battaglia, g: GruppoMissione, centro: Vector3) -> float:
+	if b.punto_di_missione(StringName(g.compito["centro"])) and centro.y - b.mondo.quota_suolo(centro.x, centro.z) >= PUNTO_IN_CIELO:
+		return centro.y
+	return g.inizio.y
+
+
+## gira in tondo, in senso orario, alla sua quota; attacca chi entra nella distanza d'ingaggio e poi torna a girare
 static func _pattuglia(b: Battaglia, g: GruppoMissione) -> void:
 	var sq: Squadriglia = g.sq
 	sq.ordine = Squadriglia.Ordine.COVER
@@ -183,7 +198,7 @@ static func _pattuglia(b: Battaglia, g: GruppoMissione) -> void:
 	var d: Vector3 = _verso(c.pos - centro, Vector3.FORWARD)
 	var avanti: float = clampf(g.velocita * 6.0 / raggio, 0.15, 0.8)
 	var dove: Vector3 = d * Numeri.coseno(avanti) + d.cross(Vector3.UP) * -Numeri.sen(avanti)
-	_vai(c, Vector3(centro.x, g.inizio.y, centro.z) + dove * raggio, g.velocita, false, 0.6)
+	_vai(c, Vector3(centro.x, quota_pattuglia(b, g, centro), centro.z) + dove * raggio, g.velocita, false, 0.6)
 	c.intento.nota = &"in pattuglia"
 
 
@@ -366,8 +381,10 @@ static func _difendi(b: Battaglia, g: GruppoMissione, chi: StringName, entro: fl
 
 # ---- combattere ----
 
-static func _attacca(b: Battaglia, g: GruppoMissione) -> void:
+static func _attacca(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	g.sq.ordine = Squadriglia.Ordine.COVER
+	if not g.sciolti and Insieme.attacca(b, g, _prede_di(b, g), dt):
+		return
 	var fermo: bool = b.passo_n % GUARDA != g.sq.capo.id % GUARDA
 	for i: int in g.sq.membri.size():
 		var o: Aereo = b.aereo_di(g.sq.bersaglio[i])
@@ -375,13 +392,18 @@ static func _attacca(b: Battaglia, g: GruppoMissione) -> void:
 			fermo = false
 	if fermo:
 		return
-	var prede: Array[Aereo] = []
-	for nome: String in g.compito["gruppi"]:
-		prede.append_array(b.in_scena(StringName(nome)))
+	var prede: Array[Aereo] = _prede_di(b, g)
 	if prede.is_empty():
 		_attacco_finito(b, g)
 		return
 	_prede(b, g, prede)
+
+
+static func _prede_di(b: Battaglia, g: GruppoMissione) -> Array[Aereo]:
+	var prede: Array[Aereo] = []
+	for nome: String in g.compito["gruppi"]:
+		prede.append_array(b.in_scena(StringName(nome)))
+	return prede
 
 
 static func _attacco_finito(b: Battaglia, g: GruppoMissione) -> void:
@@ -462,12 +484,17 @@ static func _insieme(b: Battaglia, g: GruppoMissione) -> bool:
 	sq.ordine = Squadriglia.Ordine.FORM_UP
 	sq.vel_crociera = g.velocita
 	var centro: Vector3 = b.luogo(StringName(bersagli[mini(1, bersagli.size() - 1)]))
-	sq.meta = Vector3(centro.x, g.inizio.y, centro.z)
+	sq.meta = Vector3(centro.x, _quota_di_corsa(g), centro.z)
 	sq.ha_meta = true
 	# la corsa dritta sul bersaglio comincia comunque qualche secondo prima del punto di sgancio, anche se non c'è da dividersi
-	var corsa: float = g.velocita * (Ordigno.tempo_di_caduta(g.inizio.y, 0.0) + 15.0) if g.compito["tipo"] == "bombarda" else 0.0
+	var corsa: float = g.velocita * (Ordigno.tempo_di_caduta(_quota_di_corsa(g), 0.0) + 15.0) if g.compito["tipo"] == "bombarda" else 0.0
 	g.separati = piano(sq.capo.pos, centro) < maxf(g.compito["separa_a_m"], corsa)
 	return not g.separati
+
+
+## a che quota si vola la corsa di bombardamento: quella della partenza, o quella che dice il compito a chi prima è sceso
+static func _quota_di_corsa(g: GruppoMissione) -> float:
+	return g.compito.get("quota_m", g.inizio.y)
 
 
 ## il compito è finito quando tutti quelli rimasti hanno sganciato
@@ -504,13 +531,13 @@ static func _bombarda(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		if k == 0:
 			capi[s] = a
 			if g.finito.has(a.id):
-				_vai(a, Vector3(uscita.x, g.inizio.y, uscita.z), g.velocita * 1.12)
+				_vai(a, Vector3(uscita.x, _quota_di_corsa(g), uscita.z), g.velocita * 1.12)
 				continue
 			var volo: float = Ordigno.tempo_di_caduta(a.pos.y, a.vel.y)
 			var meta: Vector3 = b.anticipo(StringName(bersagli[s]), volo)
 			volo = Ordigno.tempo_di_caduta(a.pos.y - meta.y, a.vel.y)
 			var oriz: float = piano(meta, a.pos)
-			_vai(a, Vector3(meta.x, g.inizio.y, meta.z), g.velocita, oriz < 3500.0)
+			_vai(a, Vector3(meta.x, _quota_di_corsa(g), meta.z), g.velocita, oriz < 3500.0)
 			a.intento.nota = &"corsa di bombardamento"
 			if oriz <= Vector2(a.vel.x, a.vel.z).length() * (volo + dt):
 				_sgancia_sezione(b, g, s, a, meta)

@@ -5,6 +5,8 @@ const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
+## chi apre in formazione dietro al capo, prima che la radio dica dove andare: mezzo minuto senza un obiettivo da mostrare
+const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1"]
 
 
 ## un nucleo che dice anche di che gruppo è un aereo
@@ -14,6 +16,7 @@ class DiGruppo extends Aereo:
 
 class Missione extends "res://prove/interfaccia/finta_volo.gd":
 	var aereo: StringName = &"sbd"
+	var dove: Vector3 = Vector3(0, 0, 42000)
 
 	func prepara(dati: Dictionary, s: int) -> void:
 		con_nave = false
@@ -48,7 +51,7 @@ class Missione extends "res://prove/interfaccia/finta_volo.gd":
 		return v
 
 	func luogo(_nome: StringName) -> Vector3:
-		return giocatore.pos + Vector3(0, 0, 42000)
+		return giocatore.pos + dove
 
 	func gruppo(nome: StringName, tipo_aereo: StringName, ruolo_aereo: StringName, quanti: int, squadra: int = Mezzo.GIAPPONE) -> void:
 		for i: int in quanti:
@@ -155,6 +158,15 @@ func prova_strumenti_che_si_rompono() -> void:
 		verifica(pezzo.guasto < 0.0, "missione ricominciata: %s sano" % pezzo.name)
 	verifica(b.hud.carta.ago < 0.0 and not b.hud.radio_rotta.visible, "e la bussola pure")
 	b.smonta()
+
+
+## chi scende a riarmare con un siluro e riparte con le bombe deve vedere le bombe sul tasto (op4-m4)
+func prova_carico_nuovo_dopo_il_riarmo() -> void:
+	var dati: Dictionary = Campagna.missione(&"op4-m4")
+	uguale(HudVolo.carico_adesso(dati, {}), "siluro_mk13", "si parte con il siluro")
+	uguale(HudVolo.carico_adesso(dati, {"via": 0.0, "carica": 240.0}), "bombe_500_100_100", "dopo il primo riarmo le bombe")
+	uguale(HudVolo.carico_adesso(dati, {"carica_ancora": 560.0, "carica": 240.0}), "siluro_mk13", "dopo il secondo di nuovo un siluro")
+	uguale(HudVolo.carico_adesso({}, {}), "", "volo libero: niente di scritto")
 
 
 func prova_carico_senza_parole() -> void:
@@ -289,10 +301,10 @@ func prova_obiettivi() -> void:
 	for nome: StringName in [&"bussola", &"mappa"]:
 		_evento(b, Evento.Tipo.STRUMENTO, nome, 1.0)
 	kaga.pos = prima
-	# colpita: non si segna più, anche se l'obiettivo è ancora aperto
+	# presa, ma non basta ancora: finché l'obiettivo è aperto e c'è qualcosa da sganciare il segno resta su di lei
 	_evento(b, Evento.Tipo.NAVE_COLPITA, &"", 0.6, kaga.id, p.giocatore.id)
 	b.passi()
-	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 0, "presa: via il segno")
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO, kaga.id), 1, "presa ma non affondata: il segno resta")
 	_evento(b, Evento.Tipo.OBIETTIVO, &"bomba", 1.0)
 	_evento(b, Evento.Tipo.OBIETTIVO, &"op3-m3.obiettivo.davanti", 0.0)
 	b.passi()
@@ -337,6 +349,76 @@ func prova_obiettivi() -> void:
 	b.smonta()
 
 
+## una missione di carta: un obiettivo solo, con quello che la missione dice di segnare
+func _dati(obiettivo: Dictionary, segna: Array = []) -> Dictionary:
+	obiettivo.merge({ "id": "vai", "genere": "principale", "riesce": {} })
+	return { "obiettivi": [obiettivo], "segna": segna, "punti": { "isola": [0, 42000] } }
+
+
+## un posto dove andare: un anello ambra se si vede, una freccia al bordo se è alle spalle, e in alto quanto manca
+func prova_segno_sul_posto() -> void:
+	var p: Missione = Missione.new()
+	var b: Banco = _banco("op3-m3", p)
+	b.hud._dati = _dati({ "segna": [{ "cosa": "isola", "casa": true }] })
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI), 0, "obiettivo non ancora dato: niente")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"vai", 0.0)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI), 1, "l'isola è alle spalle: la freccia")
+	uguale(_quanti(b, Segni.Specie.LUOGO), 0, "e nessun anello in mezzo al cielo")
+	uguale(_quadro(b), ["BASE", "42.0 KM", true], "in alto quanto manca a casa")
+	await fotogrammi(2)
+	p.dove = Vector3(0, -300, -9000)
+	for a: Aereo in p.aerei:
+		a.vivo = a == p.giocatore          # i riquadri vicini scrivono la loro distanza, e qui si guarda quella dell'anello
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.LUOGO), 1, "davanti: l'anello")
+	uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI), 0, "e via la freccia")
+	await fotogrammi(2)
+	var anello: RefCounted = null
+	for i: int in b.hud.segni.quanti:
+		if b.hud.segni.segni[i].specie == Segni.Specie.LUOGO:
+			anello = b.hud.segni.segni[i]
+	verifica(absf(anello.dist - 9005.0) < 60.0 and anello.scritta, "con la distanza scritta accanto")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"vai", 1.0)
+	b.passi()
+	uguale(_quanti(b, Segni.Specie.LUOGO), 0, "arrivati: via l'anello")
+	b.smonta()
+
+
+## quando vale ogni voce di `segna`: gli inneschi, il carico, chi è ancora nascosto, e `poi`
+func prova_quando_si_segna() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op7-m1"
+	b.prepara(Campagna.missione(&"op7-m1"), 1)
+	b.passo(ComandiVolo.new())
+	var linea: Mezzo = b.mezzi_di(&"linea")[0]
+	var capo: Mezzo = b.mezzi_di(&"capo")[0]
+	verifica(linea.visto_come != &"", "al buio la linea non si riconosce")
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["vai"] = 0
+	var quanti: Callable = func(voce: Variant, senza_carico: bool = false) -> Array:
+		var d: Dictionary = _dati({ "segna": [voce] })
+		return [o.segnati(b, d, senza_carico).size(), o.luoghi(b, d, senza_carico).size()]
+	uguale(quanti.call("capo"), [1, 0], "un nome solo")
+	uguale(quanti.call("linea")[0], 0, "chi è nascosto non si segna")
+	uguale(quanti.call({ "cosa": "linea", "nascosto": true }), [0, 1], "nascosto: il posto, non gli aerei")
+	uguale(quanti.call({ "cosa": "capo", "dopo": "via" }), [1, 0], "dopo un innesco scattato")
+	uguale(quanti.call({ "cosa": "capo", "dopo": "giu" }), [0, 0], "dopo un innesco che deve ancora scattare")
+	uguale(quanti.call({ "cosa": "capo", "dopo": "via", "attesa_s": 30 }), [0, 0], "prima lo si lascia cercare")
+	uguale(quanti.call({ "cosa": "capo", "fino": "via" }), [0, 0], "fino a un innesco già scattato")
+	uguale(quanti.call({ "cosa": "capo", "col_carico": true }, true), [0, 0], "niente più da sganciare")
+	var d: Dictionary = _dati({ "segna": ["avenger"], "poi": ["capo"] })
+	uguale(Array(o.segnati(b, d, false)), b.mezzi_di(&"avenger").map(func(m: Mezzo) -> int: return m.id), "prima il primo")
+	for m: Mezzo in b.mezzi_di(&"avenger"):
+		m.vivo = false
+	uguale(Array(o.segnati(b, d, false)), [capo.id], "non c'è più: si passa a `poi`")
+	uguale(Array(o.segnati(b, _dati({ "segna": [] }, ["capo"]), false)), [capo.id], "quello che vale tutta la missione")
+	for m: Mezzo in b.mezzi_di(&"linea"):
+		m.visto_come = &""
+	uguale(quanti.call({ "cosa": "linea", "nascosto": true })[1], 0, "riconosciuto: il segno passa sull'aereo")
+
+
 func _quadro(b: Banco) -> Array:
 	b.passi()
 	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]
@@ -379,17 +461,8 @@ func prova_riquadro_in_alto() -> void:
 	b.smonta()
 
 
-## le missioni vere: ogni nome della tabella esiste, e all'apertura dell'obiettivo principale il riquadro ha di che parlare
+## le missioni vere: all'apertura il riquadro ha di che parlare, e ogni obiettivo aperto ha qualcosa a schermo
 func prova_riquadro_nelle_missioni_vere() -> void:
-	for chiave: String in Obiettivi.BERSAGLI:
-		var m: Dictionary = Campagna.missione(StringName(chiave.get_slice(".", 0)))
-		var nomi: Array = [Obiettivi.NAVE_VICINA, Obiettivi.A_TERRA]
-		for lista: String in ["gruppi", "navi", "bersagli"]:
-			for x: Dictionary in m.get(lista, []):
-				nomi.append(x["id"])
-		for nome: String in Obiettivi.BERSAGLI[chiave]:
-			verifica(nomi.has(nome), "%s: nella missione non c'è «%s»" % [chiave, nome])
-		verifica((m["obiettivi"] as Array).any(func(o: Dictionary) -> bool: return o["id"] == chiave.get_slice(".", 1)), "%s: obiettivo che non esiste" % chiave)
 	for id: StringName in Campagna.giocabili():
 		var dati: Dictionary = Campagna.missione(id)
 		var b: Battaglia = Battaglia.new()
@@ -402,8 +475,9 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 		var q: Array = o.quadro(b, dati, false)
 		nota("%s: %s" % [id, " ".join(q.map(func(v: Variant) -> String: return str(v)))])
 		verifica(q.is_empty() or q[0] != "ZEROS" or id == &"op8-m1", "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo
-		if Obiettivi.BERSAGLI.keys().any(func(c: String) -> bool: return c.begins_with(id + ".")):
-			verifica(not q.is_empty() and q[0] != "ENEMY", "%s: il riquadro non parla dell'obiettivo" % id)
+		for d: Dictionary in dati["obiettivi"]:
+			if o.stati.get(d["id"], 1) == 0 and d["genere"] == "principale":
+				verifica(not q.is_empty() and q[0] != "ENEMY" or id in SI_ASPETTA, "%s: il riquadro non parla dell'obiettivo" % id)
 
 
 ## la spia delle ruote segue le ruote vere, non il comando; il tasto degli ordini c'è solo se qualcuno ascolta

@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Bomba giapponese Tipo 99 n. 25 fatta con Meshy sull'account di Davide il 22/12/2026 da una fotografia del manuale «Japanese Explosive Ordnance» della tipografia del governo USA (dominio pubblico, https://commons.wikimedia.org/wiki/File:Type_99_No._25_Ordinary_Bomb_Model_1.jpg); originale senza texture di 582.200 triangoli, 14 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo dell'originale di Meshy, tinte date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}
