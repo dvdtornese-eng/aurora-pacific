@@ -7,6 +7,7 @@ extends RefCounted
 const GUARDA: int = 20                 ## ogni quanti passi si riguarda chi attaccare e chi coprire
 const FUORI_VISTA: float = 7000.0      ## m dal giocatore oltre i quali chi se ne va esce di scena
 const SPARISCE_DOPO: float = 90.0      ## s: chi se ne va e il giocatore non lo segue da vicino, esce comunque
+const ASPETTA_FINO: float = 9000.0     ## m: fin qui i gruppi da scortare rallentano per farsi riprendere
 const POSTI: Array[Vector3] = [Vector3(-60, 40, 0), Vector3(-60, -45, 4), Vector3(-115, 85, 8), Vector3(-115, -90, 12)]   ## avanti, destra, su
 const POSTI_SEZIONE: Array[Vector3] = [Vector3.ZERO, Vector3(-24, -21, 2), Vector3(-24, 21, 2), Vector3(-48, 0, 4), Vector3(-48, -42, 6), Vector3(-48, 42, 6)]
 const DISCESA: float = 0.12              ## quanto ripida è la discesa di una formazione in rotta, se il compito non dice altro (seno dell'angolo)
@@ -131,11 +132,16 @@ static func _passo_col_giocatore(b: Battaglia, g: GruppoMissione, c: Aereo) -> f
 	var io: Aereo = b.giocatore
 	if _un_motore_solo(c):
 		return g.velocita
-	if g.squadra != io.squadra or not io.vivo or (io.pos - c.pos).length_squared() > 3000.0 * 3000.0:
+	if g.squadra != io.squadra or not io.vivo:
 		return g.velocita
 	var f: Vector3 = _verso(c.vel, Vector3.FORWARD)
 	var voluto: float = (g.inizio - b.inizio_giocatore).dot(b.verso_iniziale)
 	var avanti: float = (c.pos - io.pos).dot(f)
+	var lontano: float = (io.pos - c.pos).length()
+	if lontano > 3000.0:
+		# chi si scorta aspetta anche da più lontano: finito il primo duello non li si riprendeva più, e cadevano senza nessuno
+		# accanto (op2-g2, op3-g1, 22/12)
+		return g.velocita * 0.7 if lontano < ASPETTA_FINO and avanti > 0.0 and g.nome in b.si_scortano else g.velocita
 	return clampf(io.vel.dot(f) + clampf((voluto - avanti) * 0.15, -18.0, 22.0), g.velocita * 0.7, g.sq.vel_max)
 
 
