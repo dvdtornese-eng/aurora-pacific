@@ -78,7 +78,9 @@ func passo(t: float, qui: Vector3, vel: Vector3, quota: Callable) -> Array[Dicti
 
 	for i: int in range(voli.size() - 1, -1, -1):
 		var v: Volo = voli[i]
-		if t - v.nato > DURA_VOLO or t < v.nato - 1.0 or v.posto(t).distance_to(qui) > 2600.0:
+		# chi sta cadendo resta finché non arriva giù: un aereo in fiamme che sparisce a mezz'aria si vede
+		var finito: bool = t - v.nato > DURA_VOLO and (v.cade_a == INF or t - v.cade_a > 12.0)
+		if finito or t < v.nato - 1.0 or v.posto(t).distance_to(qui) > 2600.0:
 			voli.remove_at(i)
 
 	var turno: int = floori(t / (OGNI_NUVOLA_TELEFONO if telefono else OGNI_NUVOLA))

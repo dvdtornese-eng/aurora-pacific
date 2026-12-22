@@ -269,6 +269,10 @@ func _bombardato(dove: Vector3) -> void:
 func _abbatti(chiave: String, p: Vector3, v: Vector3, t: float) -> void:
 	_caduti[chiave] = {"t": t, "p": p, "v": v}
 	_colpi.erase(chiave)
+	if bolla != null:
+		for volo: BollaSfondo.Volo in bolla.voli:
+			if volo.chiave == chiave and volo.cade_a == INF:
+				volo.cade_a = t
 	scoppi.colpetto(&"granata", p, 1.4, Vector3.UP, v)
 
 
@@ -490,7 +494,8 @@ func _fa_voli(t: float) -> void:
 		for i: int in (VOLI_USA if squadra == CopioneSfondo.USA else VOLI_GIAPPONE):
 			mm.set_instance_transform(_voli_primo[squadra] + i, _NIENTE)
 	for v: BollaSfondo.Volo in bolla.voli:
-		if not _voli_posto.has(v.chiave):
+		var nuovo: bool = not _voli_posto.has(v.chiave)
+		if nuovo:
 			if v.squadra == CopioneSfondo.USA:
 				_voli_posto[v.chiave] = _voli_dati_usa % VOLI_USA
 				_voli_dati_usa += 1
@@ -499,6 +504,8 @@ func _fa_voli(t: float) -> void:
 				_voli_dati += 1
 		var posto: int = _voli_posto[v.chiave]
 		var numero: int = 1003000 + posto + (100 if v.squadra == CopioneSfondo.USA else 0)
+		if nuovo:      # il posto era di un altro: la sua scia di fumo non continua fin qui
+			nastri.stacca(numero, &"fumo_scuro")
 		if t >= v.cade_a and not _caduti.has(v.chiave):
 			_abbatti(v.chiave, v.posto(v.cade_a), (v.posto(v.cade_a) - v.posto(v.cade_a - 0.1)) * 10.0, v.cade_a)
 			scoppi.lancia(&"incendio", v.posto(v.cade_a), 1.7)
