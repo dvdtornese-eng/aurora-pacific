@@ -53,7 +53,8 @@ function preset() {
 }
 
 function esporta() {
-  const copia = (da, a) => { const r = spawnSync('cp', ['-ru', `${da}/.`, a]); if (r.status) throw new Error(`cp: ${r.stderr}`); };
+  const copia = (da, a) => { const r = spawnSync('cp', ['-r', `${da}/.`, a]); if (r.status) throw new Error(`cp: ${r.stderr}`); };
+  fs.rmSync(COPIA, { recursive: true, force: true });      // si riparte sempre da zero: un file rimasto da un altro ramo, più nuovo di data, vinceva
   fs.mkdirSync(COPIA, { recursive: true });
   if (op.da) copia(path.resolve(op.da), COPIA);
   for (const c of op.da ? ['prove', 'effetti'] : ['.']) { fs.mkdirSync(path.join(COPIA, c), { recursive: true }); copia(path.join(GIOCO, c), path.join(COPIA, c)); }
@@ -94,6 +95,8 @@ async function guarda(motore, nome, porta, dove, scelte) {
   await pagina.vai(`http://127.0.0.1:${porta}/?${args.map((a) => `a=${encodeURIComponent(a)}`).join('&')}`);
   while (!pagina.chiusa && prese.size < scelte.length && Date.now() - t0 < Number(op.attesa || 420) * 1000) {
     await new Promise((f) => { setTimeout(f, 1000); });
+    // uno script che non si carica: la scena resta vuota, e aspettare sette minuti non serve
+    if (await pagina.valuta(() => window.__effetti.righe.some((r) => r.includes('Failed to load script'))).catch(() => false)) break;
     for (const [n, dati] of Object.entries(await pagina.valuta(() => window.foto || {}).catch(() => ({})))) {
       if (!prese.has(n)) { prese.add(n); fs.writeFileSync(path.join(dove, `${nome}-${n}`), Buffer.from(dati, 'base64')); }
     }

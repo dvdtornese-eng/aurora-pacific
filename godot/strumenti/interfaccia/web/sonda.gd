@@ -23,6 +23,14 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--banco="):
 			_banco_computer.call_deferred(a.get_slice("=", 1))
+		if a == "--scena=menu":
+			_salta_preparazioni.call_deferred()
+
+
+## i giri «diretto» non guardano le attese: né quella dell'apertura né quella della prima missione, che qui durano un minuto l'una
+func _salta_preparazioni() -> void:
+	for id: StringName in SceltaVolo.campagna():
+		(get_tree().current_scene as Principale)._preparate[id] = true
 
 
 func _process(_delta: float) -> void:
