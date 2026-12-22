@@ -19,7 +19,7 @@
    { "en": "We are the roof.", "it": "Il tetto siamo noi." } ] },
   "op3-g2.obiettivo.guardia": { "en": "Guard the carriers to the last wave: none of them can take two torpedoes", "it": "Fai la guardia alle portaerei fino all'ultima ondata: nessuna deve prendere due siluri" },
   "op3-g2.obiettivo.bombe": { "en": "No bombs on the Hiryu: get your height back before the bombers arrive", "it": "Nessuna bomba sulla Hiryu: riprendi quota prima che arrivino i bombardieri" },
-  "op3-g2.obiettivo.fianco": { "en": "Stop the three going for the Kaga's flank before they drop", "it": "Ferma i tre che puntano al fianco della Kaga prima che sgancino" },
+  "op3-g2.obiettivo.fianco": { "en": "Stop the two going for the Kaga's flank before they drop", "it": "Ferma i due che puntano al fianco della Kaga prima che sgancino" },
   "op3-g2.stella.1": { "en": "Your watch is done", "it": "La tua guardia è finita" },
   "op3-g2.stella.2": { "en": "Not one torpedo hit on the carriers", "it": "Nemmeno un siluro a segno sulle portaerei" },
   "op3-g2.stella.3": { "en": "Six attackers shot down by you", "it": "Sei attaccanti abbattuti da te" },

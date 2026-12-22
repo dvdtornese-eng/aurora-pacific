@@ -106,7 +106,7 @@ jobs:
   controlli:   # accanto alle prove, non dopo: in fila duravano il doppio
     needs: gia
     if: inputs.solo != 'browser' && inputs.solo != 'safari' && needs.gia.outputs.giro == ''
-    name: Controlli e controprove
+    name: Controlli
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -120,16 +120,22 @@ jobs:
           key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-
       - name: Controlli su script, scene, risorse, modelli e licenze
-        run: |
-          [ ! -d godot-prove/.lavoro/gioco/.godot ] || mv godot-prove/.lavoro/gioco/.godot godot/.godot
-          node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco
+        run: node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco   # la copia sta in godot-prove/.lavoro/gioco, dove è appena tornata l'importazione
         env:
           RIUSA_IMPORTATE: ${{ inputs.solo == 'consegna' && 'si' || '' }}
+
+  controprove:   # in un lavoro a parte: in coda ai controlli il totale passava i 20 minuti del lavoro, che veniva tagliato (22/12)
+    needs: gia
+    if: inputs.solo != 'browser' && inputs.solo != 'safari' && needs.gia.outputs.giro == ''
+    name: Controprove
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/godot-pronto
       - name: Scheda grafica finta (Vulkan sul processore)
-        if: ${{ !cancelled() }}
         run: bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh mesa-vulkan-drivers xvfb imagemagick
       - name: Controprove (ogni controllo sa diventare rosso)
-        if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controprove
 
   importa:   # l'importazione da cui ripartono i candidati: la tiene solo main, così i rami non si riempiono lo spazio a vicenda
@@ -329,7 +335,7 @@ jobs:
 
   # Solo se tutto è verde: la pagina intera, coi programmi raccolti dai due motori. Chi pubblica la ritrova dall'impronta (gia-provato.sh) e la carica
   pronta:
-    needs: [gia, prove, controlli, pacco, missioni, web]
+    needs: [gia, prove, controlli, controprove, pacco, missioni, web]
     name: Pagina pronta da caricare
     runs-on: ubuntu-24.04
     timeout-minutes: 10

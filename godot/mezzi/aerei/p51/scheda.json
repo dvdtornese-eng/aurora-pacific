@@ -5,7 +5,7 @@
  "versione": 2,
  "misure": [
   11.28,
-  2.98,
+  2.97,
   9.78
  ],
  "scatola": [
@@ -16,8 +16,8 @@
   ],
   [
    5.64,
-   1.818,
-   6.172
+   1.813,
+   6.167
   ]
  ],
  "scena": "res://mezzi/aerei/p51/p51.tscn",
@@ -129,7 +129,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 59775,
+  "vicino": 59974,
   "lontano": 2928
  },
  "texture_px": 4096,

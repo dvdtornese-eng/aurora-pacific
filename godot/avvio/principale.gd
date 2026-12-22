@@ -260,3 +260,4 @@ func _partita_finita(_esito: StringName) -> void:
 	await vai(&"debriefing")
 	if attuale.has_method(&"imposta_esito"):
 		attuale.call(&"imposta_esito", p)
+		SceltaVolo.anticipa()                  # il rapporto ha già scelto la missione dopo: intanto scende
