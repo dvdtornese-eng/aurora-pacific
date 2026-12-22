@@ -11,6 +11,7 @@ const FORMATO: float = 844.0 / 390.0         ## iPhone coricato: il campo più l
 var _reti: Array[TriangleMesh] = []
 var _pose: Array[Transform3D] = []
 var _facce: Array[PackedVector3Array] = []
+var _lamiera: Array[bool] = []               ## falso per i dischi delle eliche (nei bimotori il secondo non si chiama «Disco») e per ciò che è nascosto
 
 
 ## la maglia da vicino di un aereo montato, senza le eliche (girano) e senza il pilota (dalla cabina la testa non si disegna)
@@ -25,6 +26,7 @@ func _init(v: VistaAereo, coi_vetri: bool = true) -> void:
 			continue
 		_reti.append(maglia.generate_triangle_mesh())
 		_facce.append(_reti[-1].get_faces())
+		_lamiera.append(m.visible and not m.mesh is QuadMesh)
 		_pose.append((qui * m.global_transform).affine_inverse())
 
 
@@ -63,6 +65,8 @@ func bucato(p: Vector3, dir: Vector3, spessore: float = 0.12, fino: float = 4.0)
 	var rovescio: float = INF
 	var dritto: float = INF
 	for i: int in _reti.size():
+		if not _lamiera[i]:
+			continue
 		var a: Vector3 = _pose[i] * p
 		var b: Vector3 = _pose[i] * (p + dir * fino)
 		var passo: Vector3 = (b - a).normalized()

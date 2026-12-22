@@ -4,9 +4,9 @@ extends Prova
 
 const CARTELLA: String = "res://mezzi/aerei/"
 ## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
-const SENZA_CRUSCOTTO: Array[String] = ["f6f"]
+const SENZA_CRUSCOTTO: Array[String] = []
 ## fessure trovate il 22/12 e non ancora chiuse, coi raggi che passano oggi: non devono crescere, e chi le chiude toglie il nome da qui
-const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "b25": 42, "sbd": 26, "p51": 42 }
+const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "b25": 24, "sbd": 26 }
 const DA_FUORI: Array[Regia.Vista] = [Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]
 
 

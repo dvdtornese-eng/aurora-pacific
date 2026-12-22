@@ -529,8 +529,12 @@ def distacca(o, pianta, lato, nome):
     bmesh.ops.triangulate(bm, faces=bm.faces); bm.faces.ensure_lookup_table(); albero = BVHTree.FromBMesh(bm)
 
     def coperta(c):                                             # la pelle dell'ala guarda in su: il soffitto di un vano che la buca di un pelo non conta
-        n = albero.ray_cast(c + Vector((0, 0, .0015)), Vector((0, 0, 1)))[1]
-        return n is not None and n.z > 0
+        for _ in range(8):                                      # sopra la pelle di sotto ci può essere un secondo foglio: si passa oltre
+            p, n, _, _ = albero.ray_cast(c + Vector((0, 0, .0015)), Vector((0, 0, 1)))
+            if p is None or n.z > 0:
+                return p is not None
+            c = p
+        return False
     suo = {f.index for f in bm.faces if dentro(f.calc_center_median()) and coperta(f.calc_center_median())}
     bm.to_mesh(o.data); bm.free(); flap = P.copia(o, nome)
     for ob, tiene in ((o, False), (flap, True)):
@@ -586,6 +590,24 @@ def riduci(alto, quanti):
     if quanti < n:
         P.scegli([b]); m = b.modifiers.new('r', 'DECIMATE'); m.ratio = quanti / n; m.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='r')
     return b
+
+
+def briciole(o, nodo):
+    """un'ala ridotta lascia in punta scaglie staccate: con flap, alettoni e timoni girerebbero nel vuoto (prova_cerniere_dentro_la_pelle)"""
+    lungo = 2 if nodo == 'Timone' else 0; bm = bmesh.new(); bm.from_mesh(o.data); viste, isole = set(), []
+    for v in bm.verts:
+        if v in viste: continue
+        giro, isola = [v], []
+        while giro:
+            q = giro.pop()
+            if q in viste: continue
+            viste.add(q); isola.append(q); giro += [e.other_vert(q) for e in q.link_edges]
+        isole.append(isola)
+    misura = lambda vv, asse: max(v.co[asse] for v in vv) - min(v.co[asse] for v in vv)
+    tutta = [v for v in bm.verts]; intera = {a: misura(tutta, a) for a in (lungo, 1)}
+    via = [v for i in isole for v in i if misura(i, lungo) < intera[lungo] * .12 and misura(i, 1) < intera[1] * .5]
+    if via and len(via) < len(tutta) / 2: bmesh.ops.delete(bm, geom=via, context='VERTS'); bm.to_mesh(o.data)
+    bm.free()
 
 
 def luci(alto, basso):
@@ -889,6 +911,7 @@ def main():
             if quanti is None:
                 raise SystemExit(f'triangoli: manca il gruppo {k} ({len(ob.data.polygons)} facce)')
             bassi.setdefault(n, {})[k] = riduci(ob, quanti)
+            if n.split('_')[0] in ('Alettone', 'Flap', 'Equilibratore', 'Timone'): briciole(bassi[n][k], n.split('_')[0])
     for g, ob in segni.items():                                 # solo sul modello che si copia, non su quello che si vede
         for k in next(v['sopra'] for v in r['pezzi'] if v.get('nodo') == 'Segni' and v['gruppo'] == g):
             for n in pezzi:
