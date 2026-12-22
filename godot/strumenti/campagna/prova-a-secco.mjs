@@ -28,9 +28,9 @@ export function gioca(m, testi, chi, lingua = 'en') {
   const C = COPIONI[m.id], G = C.giocatori[chi];
   const def = new Map(m.gruppi.map(g => [g.id, g])), gruppi = new Map(), navi = new Map(), caduti = new Map(), scattati = new Map(), ultimi = new Map(), volte = new Map();
   const stati = new Map(), storia = [], radio = [], bombe = [], eventi = [], spenti = new Set();
-  const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0 }]));
+  const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0, raffiche: 0 }]));
   let t = 0, esito, fine, fase = '', ripresa;
-  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined };
+  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined };
   const nota = x => storia.push({ t: +t.toFixed(1), ...x });
   const evento = (tipo, chi_, da, nome) => eventi.push({ tipo, chi: chi_, da, nome });
 
@@ -45,7 +45,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
   /** dà un compito a un gruppo; chi bombarda, picchia o silura si divide in sezioni, una per bersaglio */
   function ordina(g, compito) {
     g.adesso = compito; g.k = 0;
-    if (compito.bersagli) Object.assign(g, { mira: compito, sezioni: compito.bersagli.map(() => compito.aerei_per_bersaglio), t_sgancio: compito.bersagli.map(() => undefined), discesa: [] });
+    if (compito.aerei_per_bersaglio) Object.assign(g, { mira: compito, sezioni: compito.bersagli.map(() => compito.aerei_per_bersaglio), t_sgancio: compito.bersagli.map(() => undefined), discesa: [] });
     if (compito.tipo === 'rientra') g.via = true;
   }
   const vivo = n => n === 'giocatore' ? io.vivo : navi.has(n) ? colpi(n) > 0 : gruppi.get(n).vivi > 0 && gruppi.get(n).in_volo;
@@ -56,7 +56,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
   const s = {
     get t() { return t; }, get esito() { return esito; }, get fase() { return fase; },
     scattato: i => scattati.get(i), obiettivo: i => stati.get(i),
-    in_piedi: b => navi.has(b) ? colpi(b) > 0 : bersagli.get(b).colpi < bersagli.get(b).bombe_per_cadere,
+    in_piedi: b => navi.has(b) ? colpi(b) > 0 : bersagli.get(b).colpi < bersagli.get(b).bombe_per_cadere && !(bersagli.get(b).raffiche >= bersagli.get(b).raffiche_per_cadere),
     vivi: g => g === 'giocatore' ? +io.vivo : navi.has(g) ? +(colpi(g) > 0) : gruppi.get(g).vivi,
     salute: g => g === 'giocatore' ? (io.vivo ? io.salute : 0) : navi.has(g) ? Math.max(0, colpi(g) / (navi.get(g).resiste ?? 1)) : +(gruppi.get(g).vivi > 0),
     attivi: g => { if (g === 'giocatore') return +io.vivo; const x = gruppi.get(g); return x.via ? 0 : x.mira && x.adesso === x.mira ? x.sezioni.reduce((a, n, i) => a + (x.t_sgancio[i] === undefined ? n : 0), 0) : x.vivi; },
@@ -64,6 +64,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     caduti: (g, da) => (caduti.get(g) ?? []).filter(x => !da || x === da).length,
     distanza: (a, b) => { const [p, q] = [luogo(a), luogo(b)]; return p && q ? piano(p, q) : NaN; },
     quota: g => vivo(g) ? quota(chiE(g).p) : NaN,
+    velocita: g => vivo(g) ? g === 'giocatore' ? io.v : chiE(g).velocita : NaN,
     punta: (g, l) => { const q = luogo(l); return vivo(g) && q ? (bussola(chiE(g).p, q) - chiE(g).rotta + 540) % 360 - 180 : NaN; },
     nascosto: (g, secondi) => (C.nuvola ?? []).some(n => n.chi === g && (!n.solo || n.solo(G)) && vera(n.se, s) && t - (n.da ??= t) >= secondi),
     eventi: c => eventi.filter(e => e.tipo === c.evento && (!c.chi || lista(c.chi).includes(e.chi)) && (!c.da || lista(c.da).includes(e.da)) && (!c.nome || c.nome === e.nome)).length,
@@ -104,7 +105,8 @@ export function gioca(m, testi, chi, lingua = 'en') {
 
   function vola(g) {
     const c = g.adesso, v = g.velocita;
-    if (c.bersagli) {
+    if (c.tipo === 'mitraglia') mitraglia(g, c, v);
+    else if (c.bersagli) {
       const meta = luogoFisso(c.bersagli[1] ?? c.bersagli[0]), d = piano(g.p, meta), silura = c.tipo === 'silura', dritto = c.tipo === 'bombarda';
       if (d > 5) muovi(g, [meta[0], silura ? 40 : g.p[1], meta.at(-1)], v);
       c.bersagli.forEach((b, i) => {
@@ -123,6 +125,15 @@ export function gioca(m, testi, chi, lingua = 'en') {
     else if (c.tipo === 'guida') { const x = chiE(c.chi), qui = c.punti[Math.min(g.k, c.punti.length - 1)]; if (piano(g.p, x.p) < c.davanti_m || piano(x.p, qui) < piano(g.p, qui)) { if (muovi(g, qui, v * 1.2) && g.k < c.punti.length - 1) g.k++; } }
     else if (c.tipo === 'fuggi' || c.tipo === 'rientra') muovi(g, [luogo(c.verso)[0], g.p[1], luogo(c.verso).at(-1)], v * 1.1);
   }
+  /** in fila intorno al campo: ogni aereo tira una raffica a giro, tutte sul primo bersaglio ancora in piedi */
+  function mitraglia(g, c, v) {
+    const su = c.bersagli.map(b => bersagli.get(b).pos), r = v * c.ogni_s / (2 * Math.PI), lato = c.giro === 'destra' ? 1 : -1, [a, b] = versoDi(c.rotta + 90 * lato);
+    const o = [su.reduce((n, p) => n + p[0], 0) / su.length + a * r, su.reduce((n, p) => n + p.at(-1), 0) / su.length + b * r], angolo = bussola(o, g.p) + 25 * lato, [x, z] = versoDi(angolo);
+    if (g.vivi > 0) muovi(g, [o[0] + x * r, (m.ambiente.suolo_m ?? 0) + c.quota_m, o[1] + z * r], v);
+    if (piano(g.p, o) > r * 1.5) return;
+    g.raffica = (g.raffica ?? 0) + g.vivi * DT / c.ogni_s;
+    if (g.raffica >= 1) { g.raffica--; const k = c.bersagli.find(s.in_piedi); if (k) { bersagli.get(k).raffiche++; if (!s.in_piedi(k)) nota({ che: 'bersaglio perso', chi: k }); } }
+  }
   const luogoFisso = n => navi.get(n)?.p ?? bersagli.get(n)?.pos ?? luogo(n);
 
   /** il giocatore finto lascia «quante» bombe su «su»; quante vanno a segno lo dice il passo (a_segno) o il giocatore */
@@ -135,7 +146,8 @@ export function gioca(m, testi, chi, lingua = 'en') {
   /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto */
   function giocaPasso() {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
-    const v = x.velocita ?? m.giocatore.velocita;
+    // un aereo appena staccato da terra non ha subito la velocità che vuole: «accelera» nel copione, m/s ogni secondo
+    const chiesta = x.velocita ?? (x.fai === 'caccia' ? 120 : m.giocatore.velocita), v = io.v = C.accelera ? Math.min(chiesta, io.v + C.accelera * DT) : chiesta;
     if (x.finche && vera(x.finche, s)) return avanti();
     if (x.fai === 'dritto') { muovi(io, scarto([io.p[0], x.quota ?? io.p[1], io.p[2]], io.rotta, [1000, 0, 0]), v); if (x.secondi !== undefined && t - io.da_passo >= x.secondi) avanti(); }
     else if (x.fai === 'fermo') { /* resta in zona senza combattere */ }
@@ -153,7 +165,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
       const preda = x.gruppi.map(k => gruppi.get(k)).find(g => g.in_volo && s.attivi(g.id) > 0);
       if (!preda) { if (x.poi_avanti) avanti(); return; }
       const d = piano(io.p, preda.p);
-      if (d > 300) muovi(io, preda.p, Math.min(d / DT, x.velocita ?? 120));
+      if (d > 300) muovi(io, preda.p, Math.min(d / DT, v));
       if (d >= 900 || G.ogni === undefined) return;
       io.prossimo ??= t + 8;
       if (t >= io.prossimo) { cade(preda.id, 'giocatore'); io.prossimo = t + G.ogni; }

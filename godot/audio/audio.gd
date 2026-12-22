@@ -1,0 +1,308 @@
+class_name DirettoreAudio
+extends Node3D
+## Il direttore dell'audio in volo, montato da ScenaVolo. Ascolta gli eventi della simulazione e legge lo stato della
+## partita; non decide nulla. Quale suono per quale cosa: audio/suoni.json.
+##
+## Per gli altri pezzi (DirettoreAudio.attivo): radio(voce, sec) · voce(flusso) · silenzio(si) · interfaccia(nome).
+
+const SUONO: float = 343.0              ## m/s
+const RISERVATE: int = 5                ## voci fuori dal gruppo: musica (2 mentre cambia), voce, interfaccia (2)
+const CODA_MASSIMA: int = 200
+const COMBATTIMENTO: float = 12.0       ## s di musica d'ingaggio dopo l'ultimo colpo
+
+static var attivo: DirettoreAudio
+
+var velocita_suono: float = SUONO:      ## cambiata solo dalle prove
+	set(v):
+		velocita_suono = v
+		motori.velocita_suono = v
+		raffiche.velocita_suono = v
+var tab: TabellaSuoni
+var voci: PoolVoci
+var motori: MotoriAudio
+var ambiente: AmbienteAudio
+var raffiche: RafficheAudio
+var musica: MusicaAudio
+var parlato: RadioAudio
+var camera: Camera3D
+var scena: ScenaVolo
+var tetto: int = 56
+var abbassamento: float = 0.0           ## dB tolti adesso al mondo perché qualcuno parla
+var coda: Array[Dictionary] = []        ## suoni in viaggio: {chiavi, pos, quando, db, scala}
+
+var _ora: float = 0.0                   ## secondi di simulazione sentiti
+var _combattimento: float = -100.0
+var _ascolto_prima: Vector3 = Vector3.INF
+var _vel_ascolto: Vector3 = Vector3.ZERO
+var _mondo_db: float = 0.0
+var _musica_db: float = 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	BusAudio.prepara()
+	tab = TabellaSuoni.unica()
+	voci = PoolVoci.new()
+	add_child(voci)
+	motori = MotoriAudio.new(tab, voci)
+	ambiente = AmbienteAudio.new(tab, voci)
+	raffiche = RafficheAudio.new(tab, voci)
+	musica = MusicaAudio.new(tab, self)
+	parlato = RadioAudio.new(tab, voci, self)
+	_metti_tetto(&"mobile" if OS.has_feature("mobile") else &"")
+	Sessione.partita_iniziata.connect(_partita_iniziata)
+	Sessione.partita_chiusa.connect(azzera)
+	Mondo.origine_spostata.connect(_origine_spostata)
+	attivo = self
+
+
+func _exit_tree() -> void:
+	azzera()
+	Sessione.partita_iniziata.disconnect(_partita_iniziata)
+	Sessione.partita_chiusa.disconnect(azzera)
+	Mondo.origine_spostata.disconnect(_origine_spostata)
+	if attivo == self:
+		attivo = null
+
+
+# ---------------------------------------------------------------- agganci di ScenaVolo
+
+func imposta_profilo(p: ProfiloGrafico) -> void:
+	_metti_tetto(p.nome)
+
+
+func _metti_tetto(profilo: StringName) -> void:
+	var t: Dictionary = tab.grezza.get("tetto_voci", {})
+	tetto = int(t.get(String(profilo), t.get("altri", 56)))
+	voci.tetto = tetto - RISERVATE
+
+
+func imposta_camera(c: Camera3D) -> void:
+	camera = c
+
+
+func imposta_scena(s: ScenaVolo) -> void:
+	scena = s
+
+
+func evento(e: Evento) -> void:
+	var p: Partita = Sessione.partita
+	if p == null:
+		return
+	var io: Aereo = p.giocatore
+	var mio: bool = io != null and e.chi == io.id
+	_senti_combattimento(e, io, mio)
+	var riga: Dictionary = tab.eventi.get(StringName(Evento.Tipo.keys()[e.tipo]), {})
+	if riga.is_empty():
+		return
+	match riga.get("speciale", ""):
+		"raffica":
+			var m: Mezzo = p.mezzo(e.chi)
+			raffiche.sparo(e, mio, m.squadra if m != null else Mezzo.USA, _ora)
+		"fine":
+			musica.chiudi_con(e.nome == &"vittoria")
+		"radio":
+			var chi: Mezzo = p.mezzo(e.chi)
+			if chi == null or io == null or chi.squadra == io.squadra:
+				parlato.radio(null, 0.0)
+		"incendio":
+			if e.forza > 0.0:
+				ambiente.brucia[e.chi] = true
+			else:
+				ambiente.brucia.erase(e.chi)
+		"motore_fermo":
+			if not motori.fermi.has(e.chi):
+				motori.fermi[e.chi] = true
+				_metti_in_coda([&"motore_rotto_mio" if mio else &"motore_rotto"], e, mio)
+		_:
+			_dal_mondo(e, riga, mio)
+
+
+func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
+	var chiavi: Array = riga.get("suoni", [])
+	var per_nome: Dictionary = riga.get("per_nome", {})
+	if per_nome.has(String(e.nome)):
+		chiavi = per_nome[String(e.nome)]
+	var su_di_me: bool = mio and riga.has("su_di_me")
+	if su_di_me:
+		chiavi = riga["su_di_me"]
+	var db: float = 0.0
+	var scala: float = 1.0
+	match e.tipo:
+		Evento.Tipo.ESPLOSIONE:
+			scala = clampf(e.forza, 0.4, 4.0)
+			db = clampf(linear_to_db(scala) * 0.4, -3.0, 4.0)
+		Evento.Tipo.TOCCO:
+			db = clampf(e.forza - 3.0, -4.0, 4.0)
+	_metti_in_coda(chiavi, e, su_di_me, db, scala, riga if not su_di_me else {})
+
+
+func _metti_in_coda(chiavi: Array, e: Evento, subito: bool, db: float = 0.0, scala: float = 1.0, riga: Dictionary = {}) -> void:
+	var voce_in_coda: Dictionary = {"chiavi": chiavi, "pos": e.pos, "quando": _ora, "db": db, "scala": scala, "riga": riga}
+	if subito:
+		_suona(voce_in_coda, false, 0.0)
+	elif coda.size() < CODA_MASSIMA:
+		coda.append(voce_in_coda)
+
+
+func _suona(v: Dictionary, nel_mondo: bool, distanza: float) -> void:
+	var riga: Dictionary = v["riga"]
+	var chiavi: Array = v["chiavi"]
+	if riga.has("lontano") and distanza > float(riga["da_metri"]):
+		chiavi = riga["lontano"]
+	for chiave: String in chiavi:
+		var s: SchedaSuono = tab.scheda(StringName(chiave))
+		if s == null:
+			continue
+		var voce_nuova: VoceAudio = voci.avvia(s, s.db + float(v["db"]), 1.0, nel_mondo, v["pos"])
+		if voce_nuova != null and nel_mondo and v["scala"] != 1.0:
+			(voce_nuova.lettore as AudioStreamPlayer3D).unit_size = s.unit * float(v["scala"])
+
+
+func _senti_combattimento(e: Evento, io: Aereo, mio: bool) -> void:
+	if io == null:
+		return
+	var vicino: bool = e.pos.distance_to(io.pos) < 800.0
+	if e.tipo == Evento.Tipo.SPARO and (mio or vicino) \
+			or e.tipo == Evento.Tipo.COLPO_AEREO and (mio or e.da == io.id) \
+			or e.tipo == Evento.Tipo.SCOPPIO_FLAK and vicino:
+		_combattimento = _ora
+
+
+func fotogramma(delta: float) -> void:
+	var p: Partita = Sessione.partita
+	if p == null:
+		return
+	_ora += delta
+	var vero: float = delta / maxf(Engine.time_scale, 0.05)
+	var io: Aereo = p.giocatore
+	var qui: Vector3 = ascolto()
+	_muovi_ascolto(qui, io, delta)
+	var in_cabina: bool = scena != null and scena.regia.vista == Regia.Vista.CABINA
+	# nel rallentatore i suoni scendono di tono, ma solo a metà strada
+	voci.rallentatore = clampf(lerpf(1.0, Engine.time_scale, 0.5), 0.55, 1.0)
+	voci.nell_abitacolo = in_cabina
+	voci.ascolto = qui
+	if in_cabina != BusAudio.acceso(&"Ambiente", "tettuccio"):
+		BusAudio.tettuccio(in_cabina)
+	voci.aggiorna(delta)
+	if io != null:
+		motori.proprio(io, in_cabina, delta)
+	motori.altri(p.aerei, io, qui, _vel_ascolto, 6 if tetto <= 32 else 12)
+	ambiente.aggiorna(p, qui, motori.dentro)
+	raffiche.aggiorna(_ora, qui, p)
+	_consegna(qui)
+	parlato.aggiorna(vero)
+	_musica(p, io, vero)
+	_abbassa(vero)
+
+
+## i suoni che il fronte d'onda ha portato fin qui
+func _consegna(qui: Vector3) -> void:
+	var i: int = 0
+	while i < coda.size():
+		var v: Dictionary = coda[i]
+		var d: float = qui.distance_to(v["pos"])
+		if (_ora - float(v["quando"])) * velocita_suono >= d:
+			coda.remove_at(i)
+			_suona(v, true, d)
+		else:
+			i += 1
+
+
+func _musica(p: Partita, io: Aereo, delta: float) -> void:
+	if io != null and io.vivo:
+		for a: Aereo in p.aerei:
+			if a.vivo and a.squadra != io.squadra and a.pos.distance_squared_to(io.pos) < 700.0 * 700.0:
+				_combattimento = _ora
+	musica.chiedi(&"ingaggio" if _ora - _combattimento < COMBATTIMENTO else &"calma")
+	musica.aggiorna(delta)
+
+
+## quando parlano le Voci il mondo scende in fretta e risale piano; la kill cam abbassa i rumori
+func _abbassa(delta: float) -> void:
+	var radio_db: float = float(tab.grezza.get("radio_abbassa_db", -10.0)) if parlato.attiva() else 0.0
+	abbassamento = move_toward(abbassamento, radio_db, delta * (120.0 if radio_db < abbassamento else 25.0))
+	var kill_db: float = float(tab.grezza.get("kill_cam_mondo_db", -9.0)) if musica.silenzio else 0.0
+	_mondo_db = move_toward(_mondo_db, kill_db, delta * 30.0)
+	_musica_db = abbassamento
+	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db)
+
+
+# ---------------------------------------------------------------- per gli altri pezzi
+
+## una battuta alla radio. Senza file (voce null) restano squelch e fruscio per `sec` secondi
+func radio(voce_radio: AudioStream = null, sec: float = 0.0) -> void:
+	parlato.radio(voce_radio, sec)
+
+
+## la voce asciutta, di un personaggio che è in scena
+func voce(flusso: AudioStream) -> void:
+	parlato.asciutta(flusso)
+
+
+func interfaccia(nome: StringName = &"clic") -> void:
+	SuoniUI.suona(nome)
+
+
+## la kill cam: la musica tace e i rumori si allontanano
+func silenzio(si: bool) -> void:
+	musica.silenzio = si
+
+
+# ---------------------------------------------------------------- ascolto, origine, fine
+
+## il punto d'ascolto in coordinate vere
+func ascolto() -> Vector3:
+	if camera != null and camera.is_inside_tree():
+		return Mondo.in_simulazione(camera.global_position)
+	var p: Partita = Sessione.partita
+	return p.giocatore.pos if p != null and p.giocatore != null else Mondo.origine
+
+
+## la velocità di chi ascolta, per il Doppler: quella del proprio aereo se la camera gli sta addosso
+func _muovi_ascolto(qui: Vector3, io: Aereo, delta: float) -> void:
+	if io != null and qui.distance_to(io.pos) < 80.0:
+		_vel_ascolto = io.vel
+	elif _ascolto_prima.is_finite() and delta > 0.0:
+		var v: Vector3 = (qui - _ascolto_prima) / delta
+		# uno stacco di camera non è un movimento
+		_vel_ascolto = _vel_ascolto.lerp(v, 0.3) if v.length() < 600.0 else Vector3.ZERO
+	_ascolto_prima = qui
+
+
+func _origine_spostata(_salto: Vector3) -> void:
+	voci.riposiziona()
+
+
+func _partita_iniziata(_p: Partita) -> void:
+	azzera()
+
+
+## niente resta appeso fra una partita e l'altra
+func azzera() -> void:
+	coda.clear()
+	raffiche.ferma()
+	motori.ferma()
+	ambiente.ferma()
+	parlato.ferma()
+	musica.ferma()
+	voci.ferma_tutto()
+	_combattimento = -100.0
+	_ora = 0.0
+	_ascolto_prima = Vector3.INF
+	_vel_ascolto = Vector3.ZERO
+	abbassamento = 0.0
+	_mondo_db = 0.0
+	_musica_db = 0.0
+	BusAudio.tettuccio(false)
+	BusAudio.abbassa(0.0, 0.0)
+
+
+## quanti lettori stanno suonando adesso, contati sull'albero e non sui registri del direttore
+func voci_attive() -> int:
+	var n: int = 0
+	for l: Node in find_children("*", "AudioStreamPlayer", true, false) + find_children("*", "AudioStreamPlayer3D", true, false):
+		if l.get(&"playing"):
+			n += 1
+	return n

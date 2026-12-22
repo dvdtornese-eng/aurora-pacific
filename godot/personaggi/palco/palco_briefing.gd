@@ -14,11 +14,15 @@ const ALZATA: Dictionary[StringName, float] = {&"pilota-usa": 0.0, &"pilota-giap
 var personaggio: Personaggio = null
 var _bordi_di_prima: Viewport.MSAA = Viewport.MSAA_DISABLED
 
+@onready var _voce: VoceFuoriCampo = VoceFuoriCampo.new()
 @onready var _camera: Camera3D = $Camera
 @onready var _velo: CanvasLayer = $Velo
 
 
 func _ready() -> void:
+	add_child(_voce)
+	_voce.frase.connect(frase.emit)
+	_voce.finito.connect(finito.emit)
 	get_viewport().size_changed.connect(inquadra)
 	inquadra()
 
@@ -44,6 +48,11 @@ func presenta(battuta: StringName, lingua: String = "") -> void:
 	if b == null:
 		finito.emit.call_deferred()
 		return
+	salta()
+	if b.movimenti == null:   # chi parla non ha un volto: resta il fondale con la voce fuori campo
+		_senza_volto()
+		_voce.parla(battuta, lingua)
+		return
 	metti(b.chi)
 	personaggio.parla(battuta, lingua)
 
@@ -53,7 +62,7 @@ func metti(chi: StringName) -> void:
 	if personaggio != null:
 		if personaggio.name == String(chi):
 			return
-		personaggio.queue_free()
+		_senza_volto()
 	personaggio = (load("res://personaggi/%s/%s.tscn" % [chi, chi]) as PackedScene).instantiate() as Personaggio
 	personaggio.name = String(chi)
 	personaggio.position.y = ALZATA.get(chi, 0.0)
@@ -65,6 +74,13 @@ func metti(chi: StringName) -> void:
 func salta() -> void:
 	if personaggio != null:
 		personaggio.zitto()
+	_voce.zitto()
+
+
+func _senza_volto() -> void:
+	if personaggio != null:
+		personaggio.queue_free()
+		personaggio = null
 
 
 func inquadra() -> void:

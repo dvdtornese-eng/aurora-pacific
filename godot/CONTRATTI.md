@@ -59,6 +59,8 @@ I numeri della scena hanno precisione singola: lontano dallo zero la cabina trem
 
 Il percorso del giocatore (menu, briefing, volo, debriefing) lo tiene `avvio/principale.gd`. Una schermata dell'interfaccia (`interfaccia/menu.tscn`, `briefing.tscn`, `debriefing.tscn`, `hangar.tscn`) chiede con il segnale `chiede(azione, dati)`: `gioca {missione, difficolta}`, `vola`, `riprova`, `menu`, `vai {scena}`, `esci`; riceve, se ce l'ha, `imposta_missione(dati)` e `imposta_esito(partita)`. Il passaggio al nero e il caricamento li fa il principale. Una missione sono due file: `dati/campagna/missioni/<id>.json` e, se c'è, il filmato d'apertura `dati/campagna/filmati/<id>.json`.
 
+Ciò che gli strumenti a schermo leggono da `Aereo`: `salute` (1 intero, 0 perso), `munizioni` (parte rimasta da 0 a 1, `-1` = infinite: la barra non si mostra), `carico_rimasto` (bombe, razzi o siluri ancora appesi). Li scrive solo il nucleo. `ComandiVolo.freni_picchiata` è un comando come gli altri e finisce nella registrazione. Il menu mostra solo le missioni con un `formato` che il motore sa leggere.
+
 **Un pezzo che manca non rompe niente**: così ognuno consegna quando è pronto.
 
 ## 6. Mondo e nucleo vedono la stessa terra
@@ -111,6 +113,7 @@ L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e 
 
 ## 11. Camera e filmati
 
+- Su Forward+ le nuvole usano `Camera3D.compositor`: chi vuole un altro effetto di compositing lo **aggiunge** all'elenco che c'è già, non lo sostituisce.
 - La camera è una, `Regia`. Dai comandi: `cambia_vista()`, `guarda_dietro(sì)`, `sguardo`, `salta()`. Dagli effetti: `scuoti(forza, pos)`, con forza 0..1 a bruciapelo e `pos` in coordinate vere; la distanza la pesa la regia. Nessun altro sposta la camera.
 - **In virata l'orizzonte resta dritto.** Il modello di volo che inclina l'aereo solo per l'occhio (arcade) scrive `Aereo.assetto_volo`, cioè l'assetto senza quella inclinazione; gli altri lo lasciano a zero e la regia se lo ricava.
 - Un **filmato** è un elenco di inquadrature sopra la partita vera: `dati/campagna/filmati/<id>.json`, formato in testa a `regia/filmato.gd`. Gli aerei li muovono simulazione e autopilota, il filmato muove solo la camera e chiama le battute. Ogni inquadratura ha la sua versione per il telefono in piedi (`in_piedi`). `"arrivo": "gioco"` nell'ultima la fa scivolare nella camera di gioco senza stacco, su ogni schermo; `"comandi_fermi": true` fa volare l'aereo del giocatore dritto da solo finché il filmato dura.

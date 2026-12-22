@@ -1,0 +1,24 @@
+; Prova lingue (Godot 4.8): traduzioni da testi.csv, autoload Lingua, font. Generato a mano; vedi LEGGIMI.md.
+config_version=5
+
+[application]
+config/name="Prova lingue Aurora"
+run/main_scene="res://scena/prova_scena.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+Lingua="*res://lingua.gd"
+
+[debug]
+gdscript/warnings/untyped_declaration=2
+
+[display]
+
+window/size/viewport_width=1000
+window/size/viewport_height=1400
+
+[internationalization]
+locale/fallback="en"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

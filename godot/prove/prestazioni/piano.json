@@ -2,8 +2,7 @@
   "tappe": [
     {
       "nome": "menu",
-      "attesa": 20,
-      "foto": false
+      "attesa": 40
     },
     {
       "nome": "volo",
