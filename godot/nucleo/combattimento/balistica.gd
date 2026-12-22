@@ -28,6 +28,10 @@ var letalita: float = 1.0
 var fattori: Dictionary[int, float] = {}                 ## per chi spara: quanto fanno male i suoi colpi; chi non c'è vale 1
 var chi_gioca: int = -1                                  ## id del giocatore quando ha la presa: solo per i suoi colpi vale `duri`
 var duri: Dictionary[int, float] = {}                    ## per chi è colpito da lui: quanto gli fanno; chi non c'è vale 1
+## Un bimotore è «duro» da dietro e di fianco, dove i colpi trovano solo lamiera. Di muso no: ci sono i vetri, i piloti e i motori, e muso contro
+## muso si spara per due secondi e mezzo [scelta di gioco, op5-s1]. Chi ha un motore solo davanti ha quello: resta com'è (op10-m4)
+const DI_MUSO: float = 1.25
+const QUASI_DI_MUSO: float = 0.88                        ## coseno: fino a 28 gradi dal suo muso
 var urti: int = 0
 var persi: int = 0               ## colpi non lanciati per tabella piena
 ## le pallottole finite su una nave in questo passo: che nave (indice nella lista), chi le ha sparate, dove, da che parte
@@ -185,7 +189,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 			var dn: Danni = colpito.danni as Danni
 			var w: Armi.Arma = armi.elenco[arma[i]]
 			var relativa: float = (v - colpito.vel).length()
-			dn.colpo(colpito, quale, entra, verso, w, relativa, letalita * fattori.get(padrone[i], 1.0) * (duri.get(colpito.id, 1.0) if padrone[i] == chi_gioca else 1.0), padrone[i], eventi, caso)
+			dn.colpo(colpito, quale, entra, verso, w, relativa, letalita * fattori.get(padrone[i], 1.0) * (_quanto_regge(colpito, verso) if padrone[i] == chi_gioca else 1.0), padrone[i], eventi, caso)
 			urti += 1
 			togli = true
 		else:
@@ -243,3 +247,9 @@ func impronta(h: int = 2166136261) -> int:
 	for i: int in quanti:
 		v.append_array(PackedFloat64Array([pos[i].x, pos[i].y, pos[i].z, vel[i].x, vel[i].y, vel[i].z]))
 	return Numeri.impronta(v, h)
+
+
+## quanto gli fanno i colpi di chi gioca, secondo da dove arrivano; `verso` è nei suoi assi: +z va dal muso alla coda
+func _quanto_regge(a: Aereo, verso: Vector3) -> float:
+	var di_muso: bool = duri.has(a.id) and verso.z > QUASI_DI_MUSO and (a.danni as Danni).motori.size() > 1
+	return DI_MUSO if di_muso else duri.get(a.id, 1.0)

@@ -2,18 +2,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://www.meshy.ai/posts/01a0bbcc-32b3-73cf-aae4-08d6e99ccc67 «Twin Boom Lightning», Community di Meshy; copia «giocatore-p38.glb» del gioco web. Pale delle eliche dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "rtbill2770 (Community di Meshy); pale: Davide Tornese, con Meshy",
+   "origine": "https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56 «Lockheed P-38 Lightning — 44-53232»",
+   "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta p38.json: pelle lisciata, lunghezza vera, vani del carrello chiusi, pale delle eliche, superfici mobili sui perni, versione da lontano.",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta p38.json: messo in linea di volo, tolti serbatoi, stelle, lettere, triangoli, occhi e scritte appoggiati, abitacolo aperto nella pelle della gondola, strumenti sul cruscotto, arco del parabrezza raddrizzato, eliche contrapposte, parti mobili sui perni, carrello che ruota, meno triangoli, versione da lontano."
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e lettere disegnate dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "rtbill2770 (Community di Meshy)",
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ]
 }

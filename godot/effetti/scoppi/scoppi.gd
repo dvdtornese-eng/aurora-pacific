@@ -100,7 +100,7 @@ func svuota() -> void:
 		_colpetti.visible_instance_count = 0
 
 
-func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 = Vector3.UP, vel: Vector3 = Vector3.ZERO, suolo: float = 0.0, gia_da: float = 0.0) -> int:
+func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 = Vector3.UP, vel: Vector3 = Vector3.ZERO, suolo: float = 0.0, gia_da: float = 0.0, tinta: Color = Color.WHITE) -> int:
 	if not _materiali.has(nome):
 		push_error("Scoppi: effetto sconosciuto «%s»" % nome)
 		return -1
@@ -122,6 +122,11 @@ func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 =
 	var lontano: float = distanza(pos)
 	for s: Dictionary in _in_ordine(_ricette[nome], RenderingServer.get_current_rendering_method() == "gl_compatibility"):
 		n = _riempi(s, n, pos, scala, verso, vel, suolo, lontano, Mondo.tempo - gia_da, PARTICELLE)
+	if tinta != Color.WHITE:       # l'acqua colorata delle granate navali
+		for i: int in n:
+			_dati[i * NUMERI + 12] *= tinta.r
+			_dati[i * NUMERI + 13] *= tinta.g
+			_dati[i * NUMERI + 14] *= tinta.b
 	RenderingServer.multimesh_set_buffer(p.mm.get_rid(), _dati)
 	p.mm.visible_instance_count = n
 	p.nodo.material_override = _materiali[nome]
@@ -417,7 +422,7 @@ const _BASE: Dictionary = {
 	"n": 1, "ritardo": [0.0, 0.0], "vita": [1.0, 1.0], "r0": [1.0, 1.0], "r1": [1.0, 1.0], "vel": [0.0, 0.0], "angolo": [0.0, 0.0], "giro": [0.0, 0.0],
 	"disegno": "a", "forma": "sfera", "posto": 0.0, "schiaccia": 1.0, "cono": 180.0, "eredita": 0.0, "attrito": 1.0, "spinta": 0.0, "vento": 0.5,
 	"cresce": 0.55, "compare": 0.02, "sparisce": 0.6, "contatto": 0.0, "emissione": 0.0, "spegne": 0.0, "giorno": 1.0, "sotto": 0.0, "cala": 6.0, "primo": 0.0, "posa": 0.02,
-	"ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "pelle": false, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
+	"ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "dirada": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "pelle": false, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
 }
 
 
@@ -460,7 +465,7 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 	for s: Dictionary in strati:
 		moto.append(Vector4(s["forma_n"], s["attrito"], s["spinta"], s["vento"]))
 		misura.append(Vector4(s["cresce"], s["compare"], s["sparisce"], s["contatto"]))
-		foglio.append(Vector4(s["foglio_n"], s["tempo"], s["posa"], 1.0 if s["ripete"] else 0.0))
+		foglio.append(Vector4(s["foglio_n"], s["tempo"], s["posa"] if s["forma"] == "scintilla" else s["dirada"], 1.0 if s["ripete"] else 0.0))
 		luce.append(Vector4(s["emissione"], s["spegne"], s["giorno"], s["sotto"]))
 		altro.append(Vector4(s["primo"], s["cala"], s["sparpaglia"], s["lontano"] if float(s["lontano"]) > 0.0 else -float(s["senza_aria"])))
 	assert(strati.size() <= 12, "Scoppi: troppi strati")

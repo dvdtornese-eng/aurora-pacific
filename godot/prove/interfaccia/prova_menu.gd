@@ -151,15 +151,16 @@ func prova_i_cinque_voli() -> void:
 	dopo(v)
 
 
-## con un volo libero parte l'aereo dell'hangar; chi non ha ancora i dati di volo lascia il posto a un caccia della sua parte
+## con un volo libero parte l'aereo dell'hangar; chi non ha i dati di volo lascia il posto a un caccia
 func prova_che_cosa_si_chiede() -> void:
 	var v: Dictionary = prima()
 	SceltaVolo.scegli(&"dogfight")
 	SceltaVolo.aereo = &"f4u"
 	SceltaVolo.livrea = &"blu"
 	uguale(SceltaVolo.richiesta(), {"missione": "dogfight", "difficolta": Impostazioni.leggi("gioco/difficolta"), "aereo": "f4u", "livrea": "blu", "carico": "pulito"}, "la richiesta di un duello")
-	SceltaVolo.aereo = &"j2m"
-	uguale(SceltaVolo.richiesta()["aereo"], "a6m", "il J2M non ha ancora i dati di volo: si vola con lo Zero")
+	SceltaVolo.aereo = &"ki84"
+	uguale(SceltaVolo.richiesta()["aereo"], Modi.RISERVA, "chi non ha i dati di volo lascia il posto a un caccia che li ha")
+	verifica(FileAccess.file_exists("res://dati/aerei/%s.json" % Modi.RISERVA), "e quel caccia si vola davvero")
 	uguale(SceltaVolo.richiesta()["livrea"], "", "e non con la vernice dell'altro")
 	SceltaVolo.scegli(&"giorno")
 	uguale([SceltaVolo.richiesta()["missione"], SceltaVolo.richiesta()["giorno"], SceltaVolo.richiesta()["carico"]], ["sopravvivenza", ModoSopravvivenza.oggi(), "pulito"], "la sfida del giorno è una sopravvivenza con la data di oggi")

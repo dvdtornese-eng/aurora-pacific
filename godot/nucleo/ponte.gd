@@ -10,7 +10,10 @@ extends RefCounted
 ## scheda (65): col mare mosso anche un pilota perfetto arriva lungo, e così ha cavi davanti e dietro [scelta di gioco, misurata]
 const YORKTOWN: Dictionary = {"quota": 17.18, "prua": -114.43, "poppa": 122.59, "corsia": -1.0, "mezza": 12.8, "contatto": 75.0,
 	"cavi": [98.5, 93.0, 87.5, 82.0, 76.5, 62.0, 56.0, 50.0], "isola": [6.0, 16.0, -30.5, 16.0]}
-const MISURATI: Dictionary[StringName, Dictionary] = {&"yorktown": YORKTOWN, &"enterprise": YORKTOWN, &"hornet": YORKTOWN}
+## Le portaerei di scorta classe Casablanca, dalla scheda e dallo scafo di mezzi/navi/casablanca: ponte corto e stretto, l'isola tutta fuori bordo
+const CASABLANCA: Dictionary = {"quota": 12.243, "prua": -68.5, "poppa": 76.0, "corsia": 0.0, "mezza": 12.0, "contatto": 57.0,
+	"cavi": [68.5, 64.0, 59.5, 55.0, 50.5, 34.0, 29.0, 24.0], "isola": [12.4, 16.0, -30.0, -14.0]}
+const MISURATI: Dictionary[StringName, Dictionary] = {&"yorktown": YORKTOWN, &"enterprise": YORKTOWN, &"hornet": YORKTOWN, &"casablanca": CASABLANCA}
 const PENDENZA: float = 0.0612         ## tangente di 3,5 gradi: la discesa verso il punto di contatto (pista.js)
 ## Le altre usano le misure di Nave, e i cavi del gioco web: 42, 54, 66 e 78 m dalla poppa, con il punto di contatto sul terzo (mondo.js) [DA VERIFICARE]
 const CAVI_DA_POPPA: Array[float] = [42.0, 54.0, 66.0, 78.0]

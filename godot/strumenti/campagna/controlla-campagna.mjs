@@ -14,7 +14,7 @@ const TIPI_ATTACCO = ['attacco_navi', 'attacco_terra', 'bombardamento', 'siluri'
 const RUOLI = { m1: 'principale', m2: 'principale', m3: 'principale', m4: 'finale', s1: 'secondaria', s2: 'secondaria', g1: 'giapponese', g2: 'giapponese' };
 // prima data in cui l'aereo del giocatore è accettato nel Pacifico (dai fatti in mezzi-storici.json e nelle schede)
 const DAL = { p40: '1941-12-07', f4f: '1941-12-08', sbd: '1941-12-07', a6m: '1941-12-07', g3m: '1941-12-07', g4m: '1941-12-08', pby: '1941-12-07', b25: '1942-04-12', tbf: '1942-06-04',
-  p38: '1942-08-04', f4u: '1943-02-13', f5: '1942-12-01', f6f: '1943-08-31', pb4y: '1943-02-14', p47d: '1943-08-16', p51: '1945-01-01' };
+  p38: '1942-08-04', f4u: '1943-02-13', f5: '1942-12-01', f6f: '1943-08-31', pb4y: '1943-02-14', p47d: '1943-08-16', p47: '1943-08-16', p51: '1945-01-01' };
 const AL = { p40: '1945-09-02', f4f: '1943-12-31', b25: '1945-09-02' };
 const GIAPPONESI = ['a6m', 'g3m', 'g4m'];
 const MESI_OK = /^19(41|42|43|44|45)-\d\d-\d\d$/;

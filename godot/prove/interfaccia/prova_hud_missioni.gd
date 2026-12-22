@@ -5,8 +5,9 @@ const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
+const Caduta := preload("res://interfaccia/hud/caduta.gd")
 ## chi apre in formazione dietro al capo, prima che la radio dica dove andare: mezzo minuto senza un obiettivo da mostrare
-const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1"]
+const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1", &"op7-m2"]
 
 
 ## un nucleo che dice anche di che gruppo è un aereo
@@ -173,7 +174,13 @@ func prova_carico_senza_parole() -> void:
 	uguale(HudVolo.sagome_del_carico("siluro_mk13"), PackedByteArray([Pulsante.SILURO]), "un siluro")
 	uguale(HudVolo.sagome_del_carico("bombe_500_100_100"), PackedByteArray([Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]), "una grande e due piccole")
 	uguale(HudVolo.sagome_del_carico("bomba_1000"), PackedByteArray([Pulsante.GRANDE]), "una bomba")
+	uguale(HudVolo.sagome_del_carico("parafrag_x35"), PackedByteArray([Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA]), "bombe a file: una sagoma per tocco")
 	uguale(HudVolo.sagome_del_carico(""), PackedByteArray(), "senza carico")
+	for quattro: String in ["bombe_500_x4", "bombe_500_rit_x4"]:       # ne mostrava due o tre: leggeva il nome del carico, non che cosa c'è dentro
+		uguale(HudVolo.sagome_del_carico(quattro), PackedByteArray([0, 0, 0, 0]), "%s: quattro bombe grandi" % quattro)
+	uguale(HudVolo.sagome_del_carico("razzi_x8"), PackedByteArray([3, 3, 3, 3]), "otto razzi, quattro coppie")
+	for carico: StringName in Ordigno.CARICHI:
+		verifica(not HudVolo.sagome_del_carico(carico).is_empty(), "%s ha la sua sagoma" % carico)
 	# le tre missioni leggono il carico dai loro dati
 	for caso: Array in [["op3-m2", 1, [Pulsante.SILURO]], ["op3-m3", 3, [Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]]]:
 		var p: Missione = Missione.new()
@@ -347,6 +354,35 @@ func _dati(obiettivo: Dictionary, segna: Array = []) -> Dictionary:
 	return { "obiettivi": [obiettivo], "segna": segna, "punti": { "isola": [0, 42000] } }
 
 
+## op7-g1 (22/12, regole 23): seguendo il capo si passa davanti alla nave di guardia. Lì il mirino del siluro non si accende: l'unico siluro
+## serve per l'incrociatore, e chi obbediva al segno perdeva la missione dopo un minuto. Dato l'ordine («larga»), il mirino c'è
+func prova_il_mirino_di_caduta_aspetta_l_ordine() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op7-g1"
+	b.prepara(Campagna.missione(&"op7-g1"), 1)
+	b.passo(ComandiVolo.new())
+	var dati: Dictionary = Campagna.missione(&"op7-g1")
+	var o: Obiettivi = Obiettivi.new()
+	o.aggiorna(b)
+	verifica(o.trattieni(b, dati), "prima dell'ordine il mirino di caduta aspetta")
+	b.storia.scattati[&"larga"] = b.secondi()
+	verifica(not o.trattieni(b, dati), "dato l'ordine, il mirino si accende")
+	verifica(not o.trattieni(b, _dati({"segna": [{"cosa": "incrociatore", "col_carico": true}]})), "un bersaglio segnato da subito non fa aspettare")
+	verifica(not o.trattieni(b, _dati({"segna": ["incrociatore"]})), "senza un bersaglio per il carico non si aspetta niente")
+	var c: Caduta = Caduta.new()
+	c.trattieni = true
+	var camera: Camera3D = Camera3D.new()
+	c.aggiorna(b, camera, Rect2(0.0, 0.0, 844.0, 390.0))
+	verifica(c.ora == null and not c.a_segno, "trattenuto, non si disegna")
+	camera.free()
+	c.free()
+	var banco: Banco = _banco("")
+	Sessione.inizia(Battaglia.new(), Campagna.missione(&"op7-g1"), 1, banco.comandi)
+	banco.passi(2)
+	verifica(banco.hud.caduta.trattieni, "e in volo l'HUD lo dice al mirino")
+	banco.smonta()
+
+
 ## un posto dove andare: un anello ambra se si vede, una freccia al bordo se è alle spalle, e in alto quanto manca
 func prova_segno_sul_posto() -> void:
 	var p: Missione = Missione.new()
@@ -411,6 +447,22 @@ func prova_quando_si_segna() -> void:
 	uguale(quanti.call({ "cosa": "linea", "nascosto": true })[1], 0, "riconosciuto: il segno passa sull'aereo")
 
 
+## la nave si chiama col nome che le dà la missione, non col tipo della gemella che le presta il modello (op8-m4: LEXINGTON, non ESSEX)
+func prova_la_nave_ha_il_suo_nome() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op8-m4"
+	var d: Dictionary = Campagna.missione(&"op8-m4")
+	b.prepara(d, 1)
+	b.passo(ComandiVolo.new())
+	for id: StringName in [&"via", &"ritorno", &"occupato"]:
+		b.storia.scattati[id] = 0
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["casa"] = 0
+	uguale(o.quadro(b, d, true)[0], "LEXINGTON", "la Lexington si legge col suo nome")
+	b.per_nave[&"lexington"].insegna = ""
+	uguale(o.quadro(b, d, true)[0], "ESSEX", "senza un nome suo resta quello del tipo")
+
+
 ## chi si scorta è segnato finché nessuno gli sta addosso, poi il segno passa a chi lo attacca (op1-g1: i bombardieri e i P-40)
 func prova_scorta_si_segna_chi_attacca() -> void:
 	var b: Battaglia = Battaglia.new()
@@ -454,6 +506,29 @@ func prova_scorta_si_segna_chi_attacca() -> void:
 	uguale(Array(o.segnati(b, d, false)), nostri, "chi non è un caccia resta in formazione")
 
 
+## un nemico che se ne va e passa accanto ai compagni non si tiene il segno: in op3-g1 lo aveva per mezzo minuto, chi gioca gli andava dietro
+## e la guida cadeva (22/12, seconda serie di partite)
+func prova_chi_se_ne_va_non_ruba_il_segno_alla_scorta() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g1"
+	var d: Dictionary = Campagna.missione(&"op3-g1")
+	b.prepara(d, 1)
+	b.passo(ComandiVolo.new())
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["scorta"] = 0
+	b.storia.scattati[&"fumo"] = 0.0                        # i primi non sono più fra i segnati della missione
+	var kate: Aereo = b.mezzi_di(&"kate")[0] as Aereo
+	for a: Aereo in b.aerei:
+		if a.squadra != b.giocatore.squadra:
+			a.pos = kate.pos + Vector3(0, 0, 300)
+	var g: GruppoMissione = b.gruppi[&"primi"]
+	var guida: int = (b.mezzi_di(&"guida")[0] as Mezzo).id
+	verifica(not o.segnati(b, d, false).has(guida), "li attaccano: il segno è su chi attacca")
+	g.via = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [guida], "se ne vanno, anche se passano lì accanto: il segno torna sulla guida")
+
+
 ## chi ha finito i colpi e torna a casa non tira più via chi gioca: niente cerchio dell'anticipo oltre 450 m (op3-m2, 22/12)
 func prova_chi_se_ne_va_si_lascia_andare() -> void:
 	var b: Battaglia = Battaglia.new()
@@ -479,6 +554,32 @@ func prova_chi_se_ne_va_si_lascia_andare() -> void:
 		s.aggiorna(b, camera, null, banco.hud.area, 1.0 / 60.0)
 		uguale(s.bersaglio == zero.id, caso[2], "a %.0f m, %s: %s" % [caso[0], "se ne va" if caso[1] else "combatte", "è il bersaglio" if caso[2] else "non lo è"])
 	banco.smonta()
+
+
+## chi ha sganciato e scappa non è più l'obiettivo, anche se il suo gruppo attacca ancora: in op3-g2 un bimotore più veloce portava chi
+## lo seguiva fuori dalla zona, e la missione era persa (22/12). A tiro si può ancora finire
+func prova_chi_ha_sganciato_non_e_piu_l_obiettivo() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g2"
+	b.prepara(Campagna.missione(&"op3-g2"), 1)
+	b.passo(ComandiVolo.new())
+	var g: GruppoMissione = b.gruppi[&"bimotori"]
+	var o: Obiettivi = Obiettivi.new()
+	var d: Dictionary = { "segna": ["bimotori"] }
+	var uno: Aereo = g.membri[0]
+	var due: Aereo = g.membri[1]
+	for a: Aereo in g.membri:
+		a.pos = b.giocatore.pos + Vector3(0, 0, 900)
+	uguale(Array(o.segnati(b, d, false)), [uno.id, due.id], "attaccano: segnati tutti e due")
+	g.finito[uno.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [due.id], "uno ha sganciato: resta segnato l'altro")
+	g.finito[due.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [], "hanno sganciato tutti e due e sono lontani: si lasciano andare")
+	uno.pos = b.giocatore.pos + Vector3(0, 0, 300)
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [uno.id], "è a tiro: lo si può finire")
 
 
 func _quadro(b: Banco) -> Array:
@@ -578,6 +679,14 @@ func prova_col_tocco_pochi_pulsanti() -> void:
 			visti.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
 			uguale(visti, caso[1], "%s, %s" % [formato, caso[0]])
 			b.smonta()
+
+
+## op5-s2: l'F-5 ha le macchine fotografiche al posto delle armi, e un pulsante che non spara non si mostra
+func prova_senza_armi_niente_fuoco() -> void:
+	for x: Array in [[&"op5-s2", false], [&"op5-m1", true]]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(x[0]), 1)
+		uguale(HudVolo.armato(b.giocatore), x[1], "%s: il pulsante del fuoco %s" % [x[0], "c'è" if x[1] else "non c'è"])
 
 
 ## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta, col realistico sì

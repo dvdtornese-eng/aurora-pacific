@@ -51,7 +51,7 @@ static func dottrina_di(tipo: StringName) -> int:
 			return Dottrina.ATTACCO
 		&"tbf", &"b5n", &"b6n", &"tbd":
 			return Dottrina.SILURO
-		&"b25", &"b26", &"b17", &"c47", &"g4m", &"g3m", &"ki21", &"pby":
+		&"b25", &"b26", &"b17", &"pb4y", &"b29", &"c47", &"g4m", &"g3m", &"ki21", &"pby":
 			return Dottrina.ORIZZONTALE
 		_:
 			return Dottrina.ENERGIA

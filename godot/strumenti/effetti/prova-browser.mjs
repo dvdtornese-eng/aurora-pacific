@@ -91,7 +91,7 @@ async function apri(motore, [width, height]) {
 async function guarda(motore, nome, porta, dove, scelte) {
   const difetti = [], prese = new Set(), t0 = Date.now(), pagina = await apri(motore, SCHERMI[nome]);
   let righe = [];
-  const args = ['--profilo=web', op.prepara ? '--prepara' : '--giudica', '--misura', '--foto=user://f', `--larga=${Math.min(SCHERMI[nome][0], 450)}`, `--inquadrature=${scelte.join(',')}`];
+  const args = ['--profilo=web', op.prepara ? '--prepara=tutto' : '--giudica', '--misura', '--foto=user://f', `--larga=${Math.min(SCHERMI[nome][0], 450)}`, `--inquadrature=${scelte.join(',')}`];
   await pagina.vai(`http://127.0.0.1:${porta}/?${args.map((a) => `a=${encodeURIComponent(a)}`).join('&')}`);
   while (!pagina.chiusa && prese.size < scelte.length && Date.now() - t0 < Number(op.attesa || 420) * 1000) {
     await new Promise((f) => { setTimeout(f, 1000); });
@@ -126,7 +126,7 @@ try {
   if (!op.pagina) esporta();
   if (op.esporta) { console.log(`pagina in ${PACCO}`); process.exit(0); }
   if (!fs.existsSync(path.join(PACCO, 'index.html'))) throw new Error(`manca ${PACCO}/index.html`);
-  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,cade,bomba-nave,fuma,spari-finiti')).split(',');
+  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,cade,bomba-nave,fuma,spari-finiti,fuoco-vicino,attraversa,scoppio-in-mare')).split(',');
   fs.rmSync(dove, { recursive: true, force: true }); fs.mkdirSync(dove, { recursive: true });
   const server = await servi(), esiti = [];
   for (const nome of (op.formati || (op.prepara ? 'piccolo' : 'iphone-lato,iphone')).split(',')) {

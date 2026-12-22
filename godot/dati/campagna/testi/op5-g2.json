@@ -1,0 +1,348 @@
+{
+ "_come_si_legge": "Testi e voci di op5-g2. Chiave delle battute op5-g2.radio.<nome>; «voce» dice chi parla: voci anonime, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende). La regola la dice il capo una volta (non seguirli giù, risalgono); poi la dice il mitragliere di coda, che li vede salire; alla terza il Due la pensa da solo.",
+ "missione": "op5-g2",
+ "voci": {
+  "io": {
+   "chi": "Chi vola: il Due",
+   "tono": "uomo di venticinque anni, pensa a voce bassa e conta tutto: le code doppie, le ali, chi manca",
+   "canale": "nessuna radio e nessun filtro: voce vicinissima, quasi a labbra chiuse, con il motore attutito dietro"
+  },
+  "capo": {
+   "chi": "Il capo dei tre Zero, l'Uno",
+   "tono": "uomo sui trent'anni, asciutto; ha già visto molti caccia a doppia coda e li spiega con quattro parole",
+   "canale": "radio d'aereo del 1943, disturbata: fruscio, qualche sillaba salta. Nel briefing nessun filtro: vento e motori che scaldano"
+  },
+  "tre": {
+   "nome": {
+    "en": "NUMBER THREE",
+    "it": "NUMERO TRE",
+    "es": "NÚMERO TRES",
+    "fr": "NUMÉRO TROIS",
+    "de": "NUMMER DREI",
+    "ja": "3番機",
+    "pt": "NÚMERO TRÊS"
+   },
+   "chi": "Il Tre, il più giovane",
+   "tono": "ragazzo di diciannove anni, occhi buoni, parla prima di pensare",
+   "canale": "radio d'aereo del 1943, più lontana di quella del capo"
+  },
+  "guida": {
+   "nome": {
+    "en": "BOMBER LEADER",
+    "it": "GUIDA DEI BOMBARDIERI",
+    "es": "LÍDER DE BOMBARDEROS",
+    "fr": "CHEF DES BOMBARDIERS",
+    "de": "BOMBERFÜHRER",
+    "ja": "攻撃隊長",
+    "pt": "LÍDER DOS BOMBARDEIROS"
+   },
+   "chi": "L'uomo davanti, che guida i bimotori. Personaggio senza nome: nessuna persona reale",
+   "tono": "uomo sui trentacinque anni, piano, senza alzare mai la voce, neanche quando gliene restano due",
+   "canale": "radio di un aereo grosso, più pulita, due motori sotto"
+  },
+  "coda": {
+   "nome": {
+    "en": "TAIL GUNNER",
+    "it": "MITRAGLIERE DI CODA",
+    "es": "ARTILLERO DE COLA",
+    "fr": "MITRAILLEUR DE QUEUE",
+    "de": "HECKSCHÜTZE",
+    "ja": "尾部銃手",
+    "pt": "ARTILHEIRO DE CAUDA"
+   },
+   "chi": "Il mitragliere di coda dell'ultimo bimotore: guarda all'indietro, e per questo vede tutto per primo",
+   "tono": "ragazzo di vent'anni, grida per farsi sentire sopra il vento; quando se ne vanno, quasi ride",
+   "canale": "radio di un aereo grosso, vento forte nel microfono"
+  }
+ },
+ "testi": {
+  "op5-g2.titolo": {
+   "en": "ESCORT TO MORESBY",
+   "it": "Scorta su Port Moresby"
+  },
+  "op5-g2.luogo": {
+   "en": "Over Port Moresby, New Guinea, April 12, 1943. A quarter past ten",
+   "it": "Sopra Port Moresby, Nuova Guinea, 12 aprile 1943. Le dieci e un quarto"
+  },
+  "op5-g2.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Port Moresby, with forty-four bombers. One bullet in the tanks, and they burn.",
+     "it": "Port Moresby, con quarantaquattro bimotori. Un colpo nei serbatoi, e bruciano."
+    },
+    {
+     "en": "The enemy has the fighter with two tails. It dives through, shoots once, and runs.",
+     "it": "Il nemico ha il caccia a doppia coda. Passa in mezzo, spara una volta e va via."
+    },
+    {
+     "en": "Going down, you will never catch it. Don't try.",
+     "it": "In discesa non lo prenderai mai. Non provarci."
+    },
+    {
+     "en": "But it always climbs back beside the bombers, and climbing, it is slow.",
+     "it": "Ma risale sempre di fianco ai bimotori, e quando sale è lento."
+    },
+    {
+     "en": "Be up there before it is.",
+     "it": "Fatti trovare lassù prima di lui."
+    }
+   ]
+  },
+  "op5-g2.debriefing.vittoria": {
+   "voce": "guida",
+   "frasi": [
+    {
+     "en": "Forty-four of us went over the mountains this morning.",
+     "it": "Stamattina abbiamo passato i monti in quarantaquattro."
+    },
+    {
+     "en": "Six didn't come back. One made it as far as Lae, and no farther.",
+     "it": "Sei non sono tornati. Uno è arrivato fino a Lae, e non oltre."
+    },
+    {
+     "en": "The ones you were watching are landing now. Listen.",
+     "it": "Quelli che guardavi tu stanno atterrando adesso. Ascolta."
+    }
+   ]
+  },
+  "op5-g2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "You went down after them. Everybody does, once.",
+     "it": "Sei andato giù dietro a loro. Lo fanno tutti, una volta."
+    },
+    {
+     "en": "Down there they're faster, and up here nobody was left.",
+     "it": "Laggiù sono più veloci, e quassù non c'era più nessuno."
+    },
+    {
+     "en": "Stay high. They come back up by themselves.",
+     "it": "Resta in alto. Su ci tornano da soli."
+    }
+   ]
+  },
+  "op5-g2.obiettivo.scorta": {
+   "en": "Bring at least three bombers back over the mountains",
+   "it": "Riportare oltre i monti almeno tre bimotori."
+  },
+  "op5-g2.obiettivo.te": {
+   "en": "Two are after you: let them pass, hit them as they climb",
+   "it": "Due vogliono te: lasciali passare e colpiscili mentre risalgono"
+  },
+  "op5-g2.stella.1": {
+   "en": "Three bombers over the ridge",
+   "it": "Tre bimotori oltre la cresta"
+  },
+  "op5-g2.stella.2": {
+   "en": "All six over the airfield",
+   "it": "Tutti e sei sopra il campo"
+  },
+  "op5-g2.stella.3": {
+   "en": "Shoot down two P-38s",
+   "it": "Abbattere due P-38"
+  },
+  "op5-g2.radio.monti": {
+   "voce": "capo",
+   "en": "The mountains are behind us. Stay above the bombers, Two.",
+   "it": "I monti sono dietro di noi. Resta sopra i bimotori, Due."
+  },
+  "op5-g2.radio.ali": {
+   "voce": "io",
+   "en": "Their wings are full of gasoline. Nothing around it.",
+   "it": "Hanno le ali piene di benzina. E niente intorno."
+  },
+  "op5-g2.radio.doppia_coda": {
+   "voce": "tre",
+   "en": "In front! Two tails! They're coming straight at us!",
+   "it": "Davanti! Doppia coda! Ci vengono addosso!"
+  },
+  "op5-g2.radio.passeranno": {
+   "voce": "capo",
+   "en": "They'll go straight through. Let them.",
+   "it": "Ci passeranno in mezzo. Lasciali fare."
+  },
+  "op5-g2.radio.passati_1": {
+   "voce": "coda",
+   "en": "Through us! They went right through us!",
+   "it": "In mezzo! Ci sono passati in mezzo!"
+  },
+  "op5-g2.radio.non_giu": {
+   "voce": "capo",
+   "en": "Don't follow them down. You'd never catch them.",
+   "it": "Non seguirli giù. Non li prenderesti mai."
+  },
+  "op5-g2.radio.tornano_1": {
+   "voce": "coda",
+   "en": "They're climbing back, beside us!",
+   "it": "Risalgono, qui di fianco!"
+  },
+  "op5-g2.radio.adesso_1": {
+   "voce": "capo",
+   "en": "There. Climbing, they're slow. Now, Two!",
+   "it": "Ecco. In salita sono lenti. Adesso, Due!"
+  },
+  "op5-g2.radio.presi_1": {
+   "voce": "tre",
+   "en": "You hit him! They're leaving!",
+   "it": "L'hai preso! Se ne vanno!"
+  },
+  "op5-g2.radio.caduto_1": {
+   "voce": "coda",
+   "en": "The sixth plane! It's burning!",
+   "it": "Il sesto aereo! Brucia!"
+  },
+  "op5-g2.radio.campo": {
+   "voce": "guida",
+   "en": "I see the airfield. Nobody moves now, until the bombs are gone.",
+   "it": "Vedo il campo. Adesso nessuno si muove, finché non cadono le bombe."
+  },
+  "op5-g2.radio.fiori": {
+   "voce": "io",
+   "en": "Black flowers. All of them too low.",
+   "it": "Fiori neri. Tutti troppo bassi."
+  },
+  "op5-g2.radio.bombe": {
+   "voce": "guida",
+   "en": "Bombs away.",
+   "it": "Bombe giù."
+  },
+  "op5-g2.radio.si_torna": {
+   "voce": "guida",
+   "en": "We're going home. Close up.",
+   "it": "Si torna a casa. Stringete."
+  },
+  "op5-g2.radio.benzina": {
+   "voce": "io",
+   "en": "Black smoke, near the sea. That was gasoline too.",
+   "it": "Fumo nero, vicino al mare. Anche quella era benzina."
+  },
+  "op5-g2.radio.altri_tre": {
+   "voce": "coda",
+   "en": "Behind us, high up! Three more!",
+   "it": "Dietro di noi, in alto! Altri tre!"
+  },
+  "op5-g2.radio.lascia": {
+   "voce": "io",
+   "en": "Let them go by. Stay up here.",
+   "it": "Lasciali passare. Resta quassù."
+  },
+  "op5-g2.radio.tornano_2": {
+   "voce": "coda",
+   "en": "Here they come again, climbing!",
+   "it": "Eccoli di nuovo, risalgono!"
+  },
+  "op5-g2.radio.adesso_2": {
+   "voce": "capo",
+   "en": "At the top, Two! Now!",
+   "it": "In cima, Due! Adesso!"
+  },
+  "op5-g2.radio.presi_2": {
+   "voce": "coda",
+   "en": "He's smoking! They've let go of us!",
+   "it": "Fuma! Ci hanno lasciati!"
+  },
+  "op5-g2.radio.caduto_2": {
+   "voce": "coda",
+   "en": "Two of ours! Both of them burning!",
+   "it": "Due dei nostri! Bruciano tutti e due!"
+  },
+  "op5-g2.radio.vogliono_te": {
+   "voce": "tre",
+   "en": "Two! Behind you! It's you they want!",
+   "it": "Due! Dietro di te! Vogliono te!"
+  },
+  "op5-g2.radio.come_prima": {
+   "voce": "capo",
+   "en": "Same as before. Let them pass you, then go up with them.",
+   "it": "Come prima. Falli passare, poi sali con loro."
+  },
+  "op5-g2.radio.altro_mio": {
+   "voce": "capo",
+   "en": "The other one is mine!",
+   "it": "L'altro è mio!"
+  },
+  "op5-g2.radio.davanti": {
+   "voce": "io",
+   "en": "He climbed right in front of me.",
+   "it": "Mi è risalito proprio davanti."
+  },
+  "op5-g2.radio.dai_monti": {
+   "voce": "guida",
+   "en": "Fighters ahead of us. They're waiting over the hills.",
+   "it": "Caccia davanti a noi. Ci aspettano sopra le colline."
+  },
+  "op5-g2.radio.sono_tuoi": {
+   "voce": "capo",
+   "en": "We're busy back here. Those are yours, Two.",
+   "it": "Noi qui dietro siamo impegnati. Quelli sono tuoi, Due."
+  },
+  "op5-g2.radio.tornano_3": {
+   "voce": "coda",
+   "en": "Climbing! They're climbing back!",
+   "it": "Su! Tornano su!"
+  },
+  "op5-g2.radio.adesso_3": {
+   "voce": "io",
+   "en": "Slow. Now.",
+   "it": "Lenti. Adesso."
+  },
+  "op5-g2.radio.presi_3": {
+   "voce": "coda",
+   "en": "They've had enough! They're going down!",
+   "it": "Ne hanno abbastanza! Vanno giù!"
+  },
+  "op5-g2.radio.caduto_3": {
+   "voce": "coda",
+   "en": "Two more! There's nobody beside us!",
+   "it": "Altri due! Di fianco non c'è più nessuno!"
+  },
+  "op5-g2.radio.creste": {
+   "voce": "guida",
+   "en": "The ridge is under us. They've turned back.",
+   "it": "La cresta è sotto di noi. Sono tornati indietro."
+  },
+  "op5-g2.radio.conto": {
+   "voce": "io",
+   "en": "I count the wings. Then I count them again.",
+   "it": "Conto le ali. Poi le conto un'altra volta."
+  },
+  "op5-g2.radio.laggiu": {
+   "voce": "capo",
+   "en": "You're alone down there, Two. Come back up.",
+   "it": "Laggiù sei solo, Due. Torna su."
+  },
+  "op5-g2.radio.in_due": {
+   "voce": "guida",
+   "en": "There are two of us left. Two.",
+   "it": "Siamo rimasti in due. Due."
+  },
+  "op5-g2.radio.torna": {
+   "voce": "capo",
+   "en": "Two, the bombers are over here!",
+   "it": "Due, i bimotori sono da questa parte!"
+  },
+  "op5-g2.radio.due_giu": {
+   "voce": "tre",
+   "en": "They got Two! Two is going down!",
+   "it": "Hanno preso il Due! Il Due va giù!"
+  },
+  "op5-g2.fine.vittoria": {
+   "en": "Over the mountains",
+   "it": "Oltre i monti"
+  },
+  "op5-g2.fine.sconfitta": {
+   "en": "Too few left",
+   "it": "Ne restano troppo pochi"
+  },
+  "op5-g2.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op5-g2.storia": {
+   "en": "44 bombers and about 131 fighters flew against Port Moresby that morning. Bombs set fire to a fuel dump at Kila and destroyed aircraft on the ground. Six bombers were lost, one crash-landed at Lae and eleven came back damaged; no Zero was lost. It was the last big daylight raid on the town.",
+   "it": "Quella mattina 44 bombardieri e circa 131 caccia volarono contro Port Moresby. Le bombe incendiarono un deposito di carburante a Kila e distrussero aerei a terra. Sei bombardieri andarono perduti, uno atterrò di fortuna a Lae e undici tornarono danneggiati; nessuno Zero fu perduto. Fu l'ultima grande incursione di giorno sulla città."
+  }
+ }
+}
