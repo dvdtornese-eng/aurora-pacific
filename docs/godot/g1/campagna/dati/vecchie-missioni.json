@@ -1,0 +1,902 @@
+[
+ {
+  "id": "scramble",
+  "nome": "SCRAMBLE",
+  "capitolo": 1,
+  "tipo": "C",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op5-m1"
+ },
+ {
+  "id": "northpatrol",
+  "nome": "NORTH PATROL",
+  "capitolo": 1,
+  "tipo": "C",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op7-m4"
+ },
+ {
+  "id": "bombers",
+  "nome": "BOMBERS INBOUND",
+  "capitolo": 1,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op1-m1"
+ },
+ {
+  "id": "strays",
+  "nome": "STRAY BOMBERS",
+  "capitolo": 1,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op4-m2"
+ },
+ {
+  "id": "dusk",
+  "nome": "DUSK PATROL",
+  "capitolo": 1,
+  "tipo": "C",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op8-m1"
+ },
+ {
+  "id": "fortress",
+  "nome": "FORTRESS ESCORT",
+  "capitolo": 1,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op1-g1"
+ },
+ {
+  "id": "convoy",
+  "nome": "CONVOY STRIKE",
+  "capitolo": 1,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op1-m2"
+ },
+ {
+  "id": "relief",
+  "nome": "RELIEF FLIGHT",
+  "capitolo": 1,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op2-g2"
+ },
+ {
+  "id": "farfield",
+  "nome": "FAR AIRFIELD",
+  "capitolo": 1,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op7-m3"
+ },
+ {
+  "id": "twofronts",
+  "nome": "TWO FRONTS",
+  "capitolo": 1,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op9-s1"
+ },
+ {
+  "id": "sharpshooter",
+  "nome": "SHARPSHOOTER",
+  "capitolo": 2,
+  "tipo": "C",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op2-s2"
+ },
+ {
+  "id": "holdtheline",
+  "nome": "HOLD THE LINE",
+  "capitolo": 2,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-m2"
+ },
+ {
+  "id": "basestrike",
+  "nome": "BASE STRIKE",
+  "capitolo": 2,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op10-s2"
+ },
+ {
+  "id": "carriergroup",
+  "nome": "CARRIER GROUP",
+  "capitolo": 2,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op2-m2"
+ },
+ {
+  "id": "screen",
+  "nome": "THE SCREEN",
+  "capitolo": 2,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op9-g2"
+ },
+ {
+  "id": "hornets",
+  "nome": "HORNETS' NEST",
+  "capitolo": 2,
+  "tipo": "C",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op1-s2"
+ },
+ {
+  "id": "blackhawk",
+  "nome": "BLACK HAWKS",
+  "capitolo": 2,
+  "tipo": "C",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-s2"
+ },
+ {
+  "id": "lastfortress",
+  "nome": "LAST FORTRESS",
+  "capitolo": 2,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op3-g1"
+ },
+ {
+  "id": "defender",
+  "nome": "MIDWAY'S DEFENDER",
+  "capitolo": 2,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op2-g1"
+ },
+ {
+  "id": "ironwall",
+  "nome": "IRON WALL",
+  "capitolo": 2,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op1-m4"
+ },
+ {
+  "id": "op3m1",
+  "nome": "SKY SWEEP",
+  "capitolo": 3,
+  "tipo": "C",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op7-m1"
+ },
+ {
+  "id": "op3m2",
+  "nome": "HULL DOWN",
+  "capitolo": 3,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op3-s2"
+ },
+ {
+  "id": "op3m3",
+  "nome": "BOMBER STREAM",
+  "capitolo": 3,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op7-m2"
+ },
+ {
+  "id": "op3m4",
+  "nome": "TORPEDO ALLEY",
+  "capitolo": 3,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op2-m4"
+ },
+ {
+  "id": "op3m5",
+  "nome": "RAMP RAID",
+  "capitolo": 3,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op2-m1"
+ },
+ {
+  "id": "op3m6",
+  "nome": "FORTRESS SHIELD",
+  "capitolo": 3,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op4-g1"
+ },
+ {
+  "id": "op3m7",
+  "nome": "TWO-FRONT WAR",
+  "capitolo": 3,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op3-m4"
+ },
+ {
+  "id": "op3m8",
+  "nome": "SILENCE THE GUNS",
+  "capitolo": 3,
+  "tipo": "A:cannoni",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op4-s1"
+ },
+ {
+  "id": "op3m9",
+  "nome": "RUNWAY DEFENSE",
+  "capitolo": 3,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op10-g1"
+ },
+ {
+  "id": "op3final",
+  "nome": "KAGE'S FLIGHT",
+  "capitolo": 3,
+  "tipo": "C",
+  "asso": "ACE KAGE",
+  "destino": "missione",
+  "nuova": "op9-s2"
+ },
+ {
+  "id": "op4m1",
+  "nome": "LAGOON CLEARANCE",
+  "capitolo": 4,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op4-g2"
+ },
+ {
+  "id": "op4m2",
+  "nome": "SEA WOLF",
+  "capitolo": 4,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op5-m3"
+ },
+ {
+  "id": "op4m3",
+  "nome": "BREAK THE WAVE",
+  "capitolo": 4,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op3-m1"
+ },
+ {
+  "id": "op4m4",
+  "nome": "FIRST ON THE WATER",
+  "capitolo": 4,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op2-m3"
+ },
+ {
+  "id": "op4m5",
+  "nome": "WINGS OVER WATER",
+  "capitolo": 4,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op5-m2"
+ },
+ {
+  "id": "op4m6",
+  "nome": "BOMBS ON THE BOW",
+  "capitolo": 4,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-m3"
+ },
+ {
+  "id": "op4m7",
+  "nome": "CROSSFIRE",
+  "capitolo": 4,
+  "tipo": "M",
+  "asso": "ACE TAKEDA",
+  "destino": "missione",
+  "nuova": "op3-g2"
+ },
+ {
+  "id": "op4m8",
+  "nome": "SHIELD THE FLATTOP",
+  "capitolo": 4,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op4-m1"
+ },
+ {
+  "id": "op4m9",
+  "nome": "HEAVY LAYER",
+  "capitolo": 4,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op5-s1"
+ },
+ {
+  "id": "op4final",
+  "nome": "THE CONVOY KING",
+  "capitolo": 4,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op4-m4"
+ },
+ {
+  "id": "op5m1",
+  "nome": "GRAY FLIGHT",
+  "capitolo": 5,
+  "tipo": "M",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op9-g1"
+ },
+ {
+  "id": "op5m2",
+  "nome": "LOW SKY",
+  "capitolo": 5,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op5m3",
+  "nome": "FLAT TOPS",
+  "capitolo": 5,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-g2"
+ },
+ {
+  "id": "op5m4",
+  "nome": "RED SUN RISING",
+  "capitolo": 5,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op5m5",
+  "nome": "THE LONG WAY HOME",
+  "capitolo": 5,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op5-g2"
+ },
+ {
+  "id": "op5m6",
+  "nome": "THUNDER AND LIGHTNING",
+  "capitolo": 5,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op5m7",
+  "nome": "LOW AND FAST",
+  "capitolo": 5,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op5-g1"
+ },
+ {
+  "id": "op5m8",
+  "nome": "RAZE THE FIELD",
+  "capitolo": 5,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op1-g2"
+ },
+ {
+  "id": "op5m9",
+  "nome": "DOUBLE TROUBLE",
+  "capitolo": 5,
+  "tipo": "M",
+  "asso": "ACE SORA",
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op5final",
+  "nome": "ACE HOSHI",
+  "capitolo": 5,
+  "tipo": "C",
+  "asso": "ACE HOSHI",
+  "destino": "missione",
+  "nuova": "op10-g2"
+ },
+ {
+  "id": "op6m1",
+  "nome": "WAVE SKIMMERS",
+  "capitolo": 6,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-m4"
+ },
+ {
+  "id": "op6m2",
+  "nome": "GROUND ATTACK",
+  "capitolo": 6,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op6m3",
+  "nome": "SECOND WAVE",
+  "capitolo": 6,
+  "tipo": "I",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op7-g2"
+ },
+ {
+  "id": "op6m4",
+  "nome": "FLAK HUNTERS",
+  "capitolo": 6,
+  "tipo": "A:cannoni",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-s1"
+ },
+ {
+  "id": "op6m5",
+  "nome": "HEAVY LIFT",
+  "capitolo": 6,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-m1"
+ },
+ {
+  "id": "op6m6",
+  "nome": "BURN THE RAMP",
+  "capitolo": 6,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op6m7",
+  "nome": "FULL HOUSE",
+  "capitolo": 6,
+  "tipo": "M",
+  "asso": "ACE MORI",
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op6m8",
+  "nome": "HANGAR ROW",
+  "capitolo": 6,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op6m9",
+  "nome": "THE LONG ROAD",
+  "capitolo": 6,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op6final",
+  "nome": "THE FORTRESS AIRFIELD",
+  "capitolo": 6,
+  "tipo": "A:terra+cannoni",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op5-m4"
+ },
+ {
+  "id": "op7m1",
+  "nome": "FLEET DEFENSE",
+  "capitolo": 7,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op8-m2"
+ },
+ {
+  "id": "op7m2",
+  "nome": "TORCH THE TRANSPORTS",
+  "capitolo": 7,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op7-s2"
+ },
+ {
+  "id": "op7m3",
+  "nome": "STRIKE PACKAGE",
+  "capitolo": 7,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op7m4",
+  "nome": "DEEP WATER",
+  "capitolo": 7,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op9-m3"
+ },
+ {
+  "id": "op7m5",
+  "nome": "PINCER",
+  "capitolo": 7,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op7m6",
+  "nome": "SALT AND STEEL",
+  "capitolo": 7,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op9-m4"
+ },
+ {
+  "id": "op7m7",
+  "nome": "SAFE PASSAGE",
+  "capitolo": 7,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op6-g1"
+ },
+ {
+  "id": "op7m8",
+  "nome": "HORIZON WATCH",
+  "capitolo": 7,
+  "tipo": "M",
+  "asso": "ACE HAYATE",
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op7m9",
+  "nome": "ESCORT KILLER",
+  "capitolo": 7,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op7-g1"
+ },
+ {
+  "id": "op7final",
+  "nome": "SINK THE CARRIER",
+  "capitolo": 7,
+  "tipo": "A:portaerei",
+  "asso": "ACE IWAO",
+  "destino": "missione",
+  "nuova": "op3-m3"
+ },
+ {
+  "id": "op8m1",
+  "nome": "CHAIN REACTION",
+  "capitolo": 8,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op8m2",
+  "nome": "SILVER LINE",
+  "capitolo": 8,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op8m3",
+  "nome": "THE BIG SHIPS",
+  "capitolo": 8,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op9-m2"
+ },
+ {
+  "id": "op8m4",
+  "nome": "TOP COVER",
+  "capitolo": 8,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op8m5",
+  "nome": "TRUCK BUSTERS",
+  "capitolo": 8,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op8m6",
+  "nome": "SKY BRIDGE",
+  "capitolo": 8,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op8-g1"
+ },
+ {
+  "id": "op8m7",
+  "nome": "STORM WARNING",
+  "capitolo": 8,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op8m8",
+  "nome": "GUN LINE",
+  "capitolo": 8,
+  "tipo": "A:cannoni",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op8-s2"
+ },
+ {
+  "id": "op8m9",
+  "nome": "FLAT TOP DEFENSE",
+  "capitolo": 8,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op8-g2"
+ },
+ {
+  "id": "op8final",
+  "nome": "STORM OF STEEL",
+  "capitolo": 8,
+  "tipo": "M",
+  "asso": "ACE SHIRO",
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op9m1",
+  "nome": "NELL ALLEY",
+  "capitolo": 9,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op9m2",
+  "nome": "BLACK WEATHER",
+  "capitolo": 9,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op9m3",
+  "nome": "BLUE ON BLUE",
+  "capitolo": 9,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op9m4",
+  "nome": "GUARDIAN ANGEL",
+  "capitolo": 9,
+  "tipo": "S",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op10-m2"
+ },
+ {
+  "id": "op9m5",
+  "nome": "RAID WARNING",
+  "capitolo": 9,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op9m6",
+  "nome": "STEEL UMBRELLA",
+  "capitolo": 9,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op9-m1"
+ },
+ {
+  "id": "op9m7",
+  "nome": "LONG PATROL",
+  "capitolo": 9,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op9m8",
+  "nome": "GUN SMOKE AT SEA",
+  "capitolo": 9,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op10-m3"
+ },
+ {
+  "id": "op9m9",
+  "nome": "DUST AND FIRE",
+  "capitolo": 9,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op9final",
+  "nome": "ACE RYU AND THE BLACK TAILS",
+  "capitolo": 9,
+  "tipo": "M",
+  "asso": "ACE RYU",
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op10m1",
+  "nome": "MAELSTROM",
+  "capitolo": 10,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op10m2",
+  "nome": "BLACK SMOKE",
+  "capitolo": 10,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op10m3",
+  "nome": "ESCORT DUTY",
+  "capitolo": 10,
+  "tipo": "S",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op10m4",
+  "nome": "CARRIER SHIELD",
+  "capitolo": 10,
+  "tipo": "F",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op10-m4"
+ },
+ {
+  "id": "op10m5",
+  "nome": "SINK OR SWIM",
+  "capitolo": 10,
+  "tipo": "A:navi",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op3-m2"
+ },
+ {
+  "id": "op10m6",
+  "nome": "TARGET CAMP",
+  "capitolo": 10,
+  "tipo": "A:terra",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op10m7",
+  "nome": "IRON FIST",
+  "capitolo": 10,
+  "tipo": "A:cannoni",
+  "asso": null,
+  "destino": "missione",
+  "nuova": "op10-m1"
+ },
+ {
+  "id": "op10m8",
+  "nome": "ALL HANDS",
+  "capitolo": 10,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op10m9",
+  "nome": "COUNTERSTRIKE",
+  "capitolo": 10,
+  "tipo": "M",
+  "asso": null,
+  "destino": "turni di pattuglia",
+  "nuova": null
+ },
+ {
+  "id": "op10final",
+  "nome": "MIDWAY, ONCE MORE",
+  "capitolo": 10,
+  "tipo": "M",
+  "asso": "ADMIRAL'S WINGMAN",
+  "destino": "turni di pattuglia",
+  "nuova": null
+ }
+]

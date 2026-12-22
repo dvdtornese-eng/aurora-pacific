@@ -331,3 +331,21 @@ rifatto il 6/12 (schiocco, corpo basso e coda, quattro varianti calcolate all'av
 | SBD Dauntless, carrello (16/12) | Fatto in codice (`strumenti/carrello-sbd-a-codice.mjs`), forma [DA VERIFICARE]. File: `src/modelli/carrello-sbd.glb` | Nostro |
 | Cabina del SBD Dauntless: `sbd.webp` (16/12) | Fatta da noi in Blender con `strumenti/cabine/cabina.py sbd` (cruscotto con i quadranti di `quadranti.py`, muso, collimatore), stessa tecnica delle altre cabine; strumenti, targhette e colori sono ispirati, non copiati da foto [DA VERIFICARE con Davide: somiglianza alla cabina vera] | Nostro |
 | Font giapponese «Noto Sans JP» ridotto (16/12) | Google / Adobe, pesi 400 e 700, ridotti ai soli caratteri dei dizionari ja con fonttools da `strumenti/crea-font-giapponese.mjs` (sorgente: pacchetto npm @expo-google-fonts/noto-sans-jp). File: `src/font/noto-sans-jp-400.woff2`, `noto-sans-jp-700.woff2`; si scarica solo in giapponese | SIL OFL 1.1 (testo: https://openfontlicense.org) |
+
+## Skill di sviluppo (22/12, `.claude/skills/`, non entrano nel gioco)
+
+| Che cosa | Da dove | Licenza |
+|---|---|---|
+| `gdscript-patterns`, `gdscript-advanced`, `shader-basics`, `particles-vfx`, `3d-essentials`, `godot-testing`, `godot-optimization`, `mobile-development`, `export-pipeline` | GodotPrompter, https://github.com/jame581/godotprompter, commit 27fb5b2, ridotte e corrette da noi | MIT, testo in ogni cartella |
+| `godot-run`, `godot-headless-harness`, `godot-unit-tests`, `godot-screenshot` | godot-claude-kit di Jakub Hübner, https://github.com/hibi/godot-claude-kit, commit 121589b, corrette da noi | MIT, testo in ogni cartella |
+| `ccgs-asset-audit`, `ccgs-balance-check`, `ccgs-perf-profile`, `ccgs-playtest-report`, `ccgs-soak-test`, `ccgs-test-flakiness`, `ccgs-tech-debt`, `ccgs-godot-reference` | Claude Code Game Studios di Donchitos, https://github.com/Donchitos/Claude-Code-Game-Studios, commit abc0de7, ridotte e adattate da noi | MIT, testo in ogni cartella |
+| `ecc-blender-motion-state-inspection`, `ecc-change-impact`, `ecc-godot-patterns`, `ecc-mcp-dependency-review`, `ecc-verification-loop` | Everything Claude Code di Affaan Mustafa, https://github.com/affaan-m/everything-claude-code, commit 2cf567c, adattate da noi | MIT, testo in ogni cartella |
+| `spec-driven-development`, `planning-and-task-breakdown`, `incremental-implementation`, `test-driven-development`, `debugging-and-error-recovery`, `code-review-and-quality`, `source-driven-development`, `deprecation-and-migration` | Agent Skills di Addy Osmani, https://github.com/addyosmani/agent-skills, commit 6d9652e, adattate da noi | MIT, testo in ogni cartella |
+| `ui-ux-pro-max` | UI/UX Pro Max di Next Level Builder, https://github.com/nextlevelbuilder/ui-ux-pro-max-skill, commit 80b938e, ridotta | MIT, testo nella cartella |
+| `design-taste-frontend` | Taste Skill 2.6.0 di Leonxlnx, https://github.com/Leonxlnx/taste-skill, pacchetto compatto (sha256 9b7262eb…e67c02) | MIT; i caratteri inclusi SIL OFL 1.1, testi nella cartella |
+| `archify` | Archify 3.4.0 di tt-a1i, https://github.com/tt-a1i/archify, ridotto e cambiato da noi (elenco in `MODIFICHE.md`) | Apache-2.0; parti MIT, caratteri OFL e marchi di terzi in `NOTICE` e `THIRD_PARTY_NOTICES.md` |
+| `godot-mcp-getting-started`, `godot-mcp-playtest-and-debug` | Godot Editor MCP di Johnny D, https://github.com/hybridindie/godot-mcp, versione 2026.12.11 | MIT, testo in ogni cartella |
+| `rtk` | Guida e script nostri; il programma RTK 0.50.0, https://github.com/rtk-ai/rtk, si scarica al primo uso e non sta nel repository | Apache-2.0, testo nella cartella |
+
+Server MCP configurati in `.mcp.json` (non inclusi nel repository, spiegati in `docs/strumenti-ia.md`): Godot Editor MCP 2026.12.11 (MIT),
+Blender Lab MCP 1.0.3 (GPL-3.0-or-later), GitHub MCP Server ospitato da GitHub (MIT).

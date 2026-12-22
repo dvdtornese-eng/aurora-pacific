@@ -1,0 +1,13 @@
+class_name Intento
+extends RefCounted
+## Quello che un pilota del computer VUOLE in questo passo. Lo scrivono IA e formazioni; lo eseguono l'autopilota (che muove
+## stick e manetta sulla fisica vera) o il modello leggero per gli aerei lontani.
+
+var dir: Vector3 = Vector3.FORWARD  ## dove portare la traiettoria, versore nel mondo
+var vel: float = 92.0               ## velocità voluta, m/s
+var virata_max: float = 1.0         ## quanto tirare: 1 = il massimo sostenibile della scheda, > 1 = si brucia energia
+var ali_livellate: bool = false     ## tiene le ali piatte (bombardieri in formazione, avvicinamento)
+var bancata: float = NAN            ## bancata imposta (virate sincronizzate): NAN = la decide chi esegue
+var fuoco: bool = false
+var bersaglio: int = -1             ## id dell'aereo mirato, -1 nessuno
+var nota: StringName = &""          ## che cosa sta facendo, per radio, prove e debug

@@ -6,7 +6,11 @@ name: Pubblica il gioco
 on:
   push:
     branches: [main]
-    paths-ignore: ['app-sorgenti/aurora-squadron/pacifico/SEMAFORO-LUCCHETTO.json']   # prendere o rilasciare il lucchetto non pubblica
+    paths-ignore:
+      - 'app-sorgenti/aurora-squadron/pacifico/SEMAFORO-LUCCHETTO.json'   # prendere o rilasciare il lucchetto non pubblica
+      - 'godot/**'                                                        # (22/12) il gioco nuovo in Godot non tocca quello online
+      - 'godot-prove/**'
+      - 'docs/godot/**'
   workflow_dispatch:
 
 concurrency:

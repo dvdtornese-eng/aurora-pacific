@@ -1,0 +1,79 @@
+class_name VistaMezzo
+extends Node3D
+## Un mezzo della simulazione visto in scena. Legge lo stato e lo disegna morbido fra un passo e l'altro (gli schermi vanno a
+## 60 o 120, la simulazione sempre a 60). Non scrive mai nella simulazione. Sta sotto il Palcoscenico: qui dentro la posizione è
+## quella della simulazione, lo spostamento dell'origine lo fa il Palcoscenico.
+
+var mezzo: Mezzo
+var scheda: SchedaMezzo
+var profilo: ProfiloGrafico
+var _pos_a: Vector3
+var _pos_b: Vector3
+var _ass_a: Quaternion
+var _ass_b: Quaternion
+
+
+func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
+	mezzo = m
+	profilo = p
+	name = "%s_%d" % [m.tipo, m.id]
+	scheda = SchedaMezzo.di(m.tipo, categoria())
+	if scheda != null and ResourceLoader.exists(scheda.scena):
+		add_child((load(scheda.scena) as PackedScene).instantiate())
+	else:
+		push_warning("manca il modello di «%s»" % m.tipo)
+	_pos_a = m.pos
+	_pos_b = m.pos
+	_ass_a = m.assetto
+	_ass_b = m.assetto
+	_montato()
+
+
+func categoria() -> StringName:
+	return &"terra"
+
+
+## agganci per le viste particolari
+func _montato() -> void:
+	pass
+
+
+func _anima(_delta: float) -> void:
+	pass
+
+
+## dopo ogni passo della simulazione
+func passo_fatto() -> void:
+	_pos_a = _pos_b
+	_ass_a = _ass_b
+	_pos_b = mezzo.pos
+	_ass_b = mezzo.assetto
+
+
+## l'assetto senza la bancata, se il mezzo lo sa (vedi Aereo.assetto_volo); tutto zero se non lo sa
+func assetto_volo() -> Quaternion:
+	return Quaternion(0.0, 0.0, 0.0, 0.0)
+
+
+func misure() -> Vector3:
+	return scheda.misure if scheda != null else Vector3(12.0, 4.0, 10.0)
+
+
+## un punto del mezzo, in metri. Se la scheda non lo dice si usa un punto ragionevole ricavato dalle misure
+func punto(nome_punto: StringName) -> Vector3:
+	if scheda != null and scheda.punti.has(nome_punto):
+		return scheda.punto(nome_punto)
+	var m: Vector3 = misure()
+	match nome_punto:
+		&"occhi": return Vector3(0.0, m.y * 0.28, m.z * 0.02)
+		&"dorso": return Vector3(0.0, m.y * 0.42, m.z * 0.22)
+		&"ala": return Vector3(m.x * 0.30, m.y * 0.10, m.z * 0.05)
+		&"muso": return Vector3(0.0, m.y * 0.10, -m.z * 0.62)
+		&"coda": return Vector3(0.0, m.y * 0.62, m.z * 0.62)
+	return Vector3.ZERO
+
+
+## una volta per fotogramma, prima della camera. f = quanto manca al passo dopo, 0..1
+func disegna(f: float, delta: float) -> void:
+	transform = Transform3D(Basis(_ass_a.slerp(_ass_b, f)), _pos_a.lerp(_pos_b, f))
+	_anima(delta)
