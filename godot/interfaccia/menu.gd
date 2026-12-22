@@ -190,6 +190,10 @@ func apri_voce(quale: StringName) -> void:
 		&"impostazioni":
 			var s: Control = (load(SCENA_IMPOSTAZIONI) as PackedScene).instantiate() as Control
 			_apri(s)
+		&"esci":
+			PaginaWeb.esci()
+		&"intero":
+			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
 		&"account":
 			_apri((load(scena_conto) as PackedScene).instantiate() as Control)
 

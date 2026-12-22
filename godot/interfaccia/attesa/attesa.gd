@@ -8,7 +8,8 @@ signal pronta
 
 const FILE: String = "user://attesa.cfg"
 const FONDI: String = "res://interfaccia/attesa/fondo_%s.webp"
-const NOTTE_AVVIO: Color = Color(0.02, 0.04, 0.07)          ## lo stesso dell'immagine di avvio
+## il fondo di chi viene prima, così non c'è salto: l'immagine di avvio, o nel browser la pagina (#0a1216)
+static var NOTTE_AVVIO: Color = Color8(10, 18, 22) if PaginaWeb.web else Color(0.02, 0.04, 0.07)
 const GRUPPI: Dictionary[StringName, String] = {&"carica": "LOADING", &"hangar": "PREPARING THE HANGAR",
 	&"volo": "PREPARING THE SKY AND THE SEA", &"armi": "PREPARING GUNS AND EXPLOSIONS", &"fine": "READY"}
 
