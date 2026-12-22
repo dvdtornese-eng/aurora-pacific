@@ -232,7 +232,8 @@ func _ferisci_parte(a: Aereo, i: int, punti: float, verso: Vector3, w: Armi.Arma
 		Sagome.Parte.MOTORE:
 			if caso.numero() < 0.07 * n * sconto:
 				var k: int = motori.find(i)
-				perdita_olio[k] = minf(0.08, perdita_olio[k] + caso.tra(0.003, 0.01))
+				# un foro di fucile gocciola, uno da 20 mm svuota: senza, un colpo solo da 7,7 fermava il motore due minuti dopo
+				perdita_olio[k] = minf(0.08, perdita_olio[k] + caso.tra(0.003, 0.01) * sconto * clampf(w.danno / 3.2, 0.35, 1.5))
 			if caso.numero() < 0.5 * w.p_incendio * n * letalita * sconto * (1.0 - frazione(i)):
 				_accendi(a, i, 0.2, eventi)
 		Sagome.Parte.RADIATORE:

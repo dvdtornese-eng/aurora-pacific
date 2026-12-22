@@ -79,7 +79,6 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	match volo.get("profilo", "arcade"):
 		"realistica": volo_fisico = AiutiVolo.realistica()
 		"personalizzata": volo_fisico = AiutiVolo.personalizzata(volo.get("aiuti", {}))
-	storia.dati = _dati
 	_punti = _dati.get("punti", {})
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	var v: Array = (_dati["ambiente"] as Dictionary).get("vento", [0, 0, 0])
@@ -89,6 +88,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	if v[0] != 0 or v[2] != 0:
 		mondo.vento_nuvole = Vector2(v[0], v[2])
 	mare_mosso = 1.0 + 1.2 * mondo.livello
+	storia.prepara(_dati, mondo)
 	sit.mondo = mondo
 	sit.aerei = aerei
 	_max_assalitori = int((_dati.get("regole", {}) as Dictionary).get("attaccanti_sul_giocatore_max", 2))

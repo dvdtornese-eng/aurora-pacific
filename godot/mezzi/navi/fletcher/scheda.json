@@ -1,0 +1,136 @@
+{
+ "id": "fletcher",
+ "categoria": "nave",
+ "nome": "USS Fletcher (DD-445)",
+ "versione": 1,
+ "misure": [
+  12.13,
+  35.23,
+  114.84
+ ],
+ "scatola": [
+  [
+   -6.065,
+   -4.113,
+   -57.429
+  ],
+  [
+   6.062,
+   31.115,
+   57.413
+  ]
+ ],
+ "scena": "res://mezzi/navi/fletcher/fletcher.tscn",
+ "dal": "1942-06-30",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 43200,
+  "lontano": 2947
+ },
+ "texture_px": 2048,
+ "uso": "Cacciatorpediniere americano, scorta nel Pacifico dal 1942.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 900,
+ "pescaggio": 4.1,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    4.95,
+    -38.8
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    8.9,
+    -29.0
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    2.9,
+    31.8
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    2.9,
+    40.2
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    14.0,
+    -21.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    14.0,
+    -11.0
+   ],
+   [
+    0.0,
+    12.0,
+    4.0
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    26.0,
+    -17.0
+   ]
+  ],
+  "bocche": [
+   [
+    -4.0,
+    5.0,
+    -8.0
+   ],
+   [
+    4.0,
+    5.0,
+    -8.0
+   ],
+   [
+    -4.0,
+    5.0,
+    8.0
+   ],
+   [
+    4.0,
+    5.0,
+    8.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "La torre numero 3 (sulla tuga di poppa) è fusa con lo scafo: intorno ha alberi e sartie di Meshy.",
+  "Lanciasiluri, mitragliere, direttore e radar non sono parti mobili.",
+  "Le sartie di Meshy sono grosse e in parte staccate."
+ ],
+ "fonti": {
+  "misure": "https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html (376'3\", larga 39'8\", pescaggio 13'), entrata in servizio il 30/6/1942",
+  "livrea": "https://www.usndazzle.com/Camo.php (ridipinta in Measure 21 nel Pacifico del Sud, dopo la Measure 12 a chiazze del luglio 1942); https://shipcamouflage.com/measure_21.htm (Navy Blue sulle pareti, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte]",
+  "torri": "posizione presa dal modello di Meshy"
+ }
+}

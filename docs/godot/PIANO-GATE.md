@@ -39,18 +39,22 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Sequenza di apertura, 10-15 secondi | regia, campagna | si salta con un tocco, finisce nel gioco senza stacco |
 | Build | build | aperta su iPhone vero e su Mac; fps, memoria e calore misurati per 30 minuti |
 
-**A che punto è (22/12, notte)**
+**A che punto è (22/12, ore 04:20)**
 
 | Pezzo | Stato | Prova |
 |---|---|---|
-| Menu con hangar 3D, impostazioni, account, carriera | 🟡 | 163 prove verdi; foto guardate a 844x390, 390x844, 820x1180, 1180x820 e 1440x900 con l'Hellcat vero, circa 100.000 triangoli e 50 chiamate di disegno; mancano briefing e debriefing |
-| Comandi (tocco, tastiera, controller, inclinazione) e strumenti a schermo | 🟡 | prove automatiche; da provare in volo quando arriva `Battaglia` |
+| Battaglia della missione | ✅ | giocata nove volte dal pilota finto a difficoltà media: mira pulita 3 vittorie su 3, media 2 su 3, scarsa 1 su 3; a mani ferme si perde; cinque minuti, circa 1 ms a passo |
+| Kate, Zero, F6F al posto dell'F4F | ✅ | dagli originali di Meshy; foto guardate; F6F con la livrea dei Marines di Midway; l'F4F vero non c'è ancora |
+| Atollo di Midway, mare, cielo, nuvole | 🟡 | sole all'altezza e nella direzione vere (scarto sotto 0,6 gradi); foto guardate; sul telefono le nuvole sembrano ancora un po' batuffoli |
+| Colpi, danni, esplosioni, contraerea | 🟡 | foto dalla partita vera; mancano schiuma, terra bruciata e relitti |
+| Comandi, strumenti, pausa | 🟡 | prove automatiche; gli strumenti costano circa 360 chiamate di disegno, il tetto è 60: riscrittura in corso |
 | Audio | 🟡 | nessun suono mancante nelle prove; non ascoltato da nessuno |
-| Portaerei Yorktown | ✅ | 100.435 triangoli da vicino, 5.797 da lontano, 246,7 m; foto guardate |
-| Missioni op3-m1, m2, m3 con voci | 🟡 | provate a secco; voci non ascoltate |
-| Aereo del giocatore | 🟡 | F6F al posto dell'F4F finché l'originale non c'è; nell'hangar i portelli del carrello sembrano lastre staccate |
-| Volo, combattimento, IA | ⏳ | sul ramo del thread |
-| Zero, Kate, atollo, effetti, nuvole | ⏳ | sui rami dei thread |
+| Filmato d'apertura | ✅ | si salta con un tocco, senza strumenti a schermo, finisce nella camera di gioco |
+| Punto di ripresa, difficoltà, volti nel briefing | ✅ | prove automatiche e filmato guardato |
+| Mac | 🟡 | 120 fps fermi per 30 minuti senza battaglia; con la battaglia da misurare |
+| iPhone | 🟡 | si apre nel simulatore di iPhone 17 (iOS 26.5) senza errori; **mai su un iPhone vero** |
+
+Oltre alla missione di G2 si giocano già nel motore, senza grafica: `op3-m2` (siluranti) e `op3-m3` (tuffatori), vinte dal pilota finto che sgancia davvero. `op1-m1`, `m2`, `m3`, `m4` e `op1-s2` girano senza errori ma non sono tarate. Restano fuori dal menu finché mancano modelli e aerei.
 
 **Si supera quando** tutto questo gira su un iPhone vero e sul Mac con i numeri scritti qui, e Davide l'ha provata. Le parti che non hanno bisogno di Davide vanno avanti comunque.
 

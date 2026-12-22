@@ -43,5 +43,17 @@ const vuoto = python('LEGGI_TELEFONI', '', file);
 controllo(vuoto === '- - -', 'nessun telefono: vuoto', vuoto);
 fs.rmSync(path.dirname(file), { recursive: true, force: true });
 
+// texture in due misure: quella grande non entra nelle app per telefono, e in quella per computer resta
+const finto = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-peso-'));
+const peso = (...altro) => spawnSync(process.execPath, [path.join(QUI, 'peso-telefono.mjs'), '--progetto', finto, ...altro], { encoding: 'utf8' });
+const filtri = () => [...fs.readFileSync(path.join(finto, 'export_presets.cfg'), 'utf8').matchAll(/exclude_filter="(.*)"/g)].map((m) => m[1]);
+fs.writeFileSync(path.join(finto, 'export_presets.cfg'), ['Mac', 'iPhone e iPad'].map((n, i) => `[preset.${i}]\n\nname="${n}"\nplatform="x"\nexclude_filter="prove/*"\n`).join('\n'));
+for (const n of ['ala.webp', 'ala_telefono.webp', 'sola.webp']) fs.writeFileSync(path.join(finto, n), 'x');
+controllo(peso().status === 1, 'texture da computer nell\'app per telefono → rosso');
+controllo(peso('--scrivi').status === 0 && peso().status === 0 && filtri().join('|') === 'prove/*|prove/*, ala.webp', 'texture da computer tolta solo dal telefono', filtri().join('|'));
+fs.rmSync(path.join(finto, 'ala_telefono.webp'));
+controllo(peso().status === 1, 'texture esclusa senza la misura da telefono → rosso');
+fs.rmSync(finto, { recursive: true, force: true });
+
 console.log(`\nControprove delle piattaforme: ${falliti ? `${falliti} FALLITE` : 'tutte superate'}`);
 process.exitCode = falliti ? 1 : 0;
