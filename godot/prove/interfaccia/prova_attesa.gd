@@ -77,6 +77,12 @@ func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
 	uguale(gruppi, [&"carica", &"hangar", &"volo", &"armi", &"fine"], "le fasi, in ordine")
 	vicino(a.barra.mostrata, 1.0, 0.0001, "la barra mostrata ha raggiunto il lavoro fatto")
 	verifica(Preparazione.tenute.size() > 40, "shader e materiali restano vivi (%d): senza, le pipeline si perdono" % Preparazione.tenute.size())
+	var pesanti: PackedStringArray = []
+	for t: Resource in Preparazione.tenute:
+		if t is PackedScene or t is Mesh or t is Texture or (t is BaseMaterial3D and (t as BaseMaterial3D).albedo_texture != null) \
+				or (t is ShaderMaterial and (t as ShaderMaterial).get_shader_parameter(&"colore") != null):
+			pesanti.append(str(t))
+	verifica(pesanti.is_empty(), "ma niente modelli e immagini, che riempirebbero la memoria del volo: " + ", ".join(pesanti))
 	uguale(a.preparazione.find_children("*", "SubViewport", true, false).size(), 0, "i mondi di prova sono stati tolti")
 	vicino(Mondo.ora, 9.0, 0.001, "l'ora del mondo è quella di prima")
 	vicino(Mondo.livello, 1.0, 0.001, "e il tempo")

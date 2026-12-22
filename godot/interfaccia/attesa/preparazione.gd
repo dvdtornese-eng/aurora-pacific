@@ -15,13 +15,15 @@ const FUORI: Array[String] = ["prove", "strumenti", "cuoci", "addons", "android"
 const ESCLUSE: Dictionary = {
 	"res://avvio/principale.tscn": "è già caricata: è lei che mostra l'attesa",
 	"res://interfaccia/attesa/attesa.tscn": "è la schermata d'attesa stessa",
+	"res://effetti/trailer/trailer.tscn": "il trailer si filma con strumenti/effetti/trailer.sh, nel gioco non compare",
 	"res://interfaccia/conto/conto.tscn": "l'account si apre a richiesta: solo pulsanti e testi",
 	"res://mezzi/edifici/torre_controllo/torre_controllo.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
 }
 ## peso di un passo mai misurato, in millisecondi
 const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"armi": 250.0}
 
-## ciò che deve restare in memoria: una pipeline vive finché vive il suo shader
+## ciò che resta in memoria per tutto il gioco: una pipeline vive finché vive il suo shader. Solo shader e materiali senza immagini:
+## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
 static var tenute: Array[Resource] = []
 static var _sorvegliata: bool = false
 
@@ -29,6 +31,7 @@ var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatt
 var tempi: Dictionary = {}               ## chiave -> ms misurati (l'ultima volta, o in questa)
 var frazione: float = 0.0
 
+var _provvisorie: Array[Resource] = []   ## scene e modelli già letti: servono finché non si vede il menu, poi se ne vanno con l'attesa
 var _profilo: ProfiloGrafico
 var _missione: Dictionary = {}
 var _partita: Partita
@@ -248,10 +251,17 @@ func _caricata(via: String) -> bool:
 		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return false
 		ResourceLoader.THREAD_LOAD_LOADED:
-			tenute.append(ResourceLoader.load_threaded_get(via))
+			_metti_via(ResourceLoader.load_threaded_get(via))
 		_:   # in sottofondo non è andata: si carica qui
-			tenute.append(load(via))
+			_metti_via(load(via))
 	return true
+
+
+func _metti_via(r: Resource) -> void:
+	if r is Shader:
+		tenute.append(r)
+	else:
+		_provvisorie.append(r)
 
 
 ## una vista nascosta con il suo mondo, impostata come lo schermo vero
@@ -400,7 +410,22 @@ func _raccogli_tutto() -> void:
 			for m: Material in materiali_di(n):
 				if m != null and not visti.has(m):
 					visti[m] = true
-					tenute.append(m)
+					var leggera: Resource = _senza_immagini(m)
+					if not tenute.has(leggera):
+						tenute.append(leggera)
+
+
+## di un materiale basta lo shader. Quello di un BaseMaterial3D lo scrive Godot dalle sue opzioni, non dalle immagini: lo tiene vivo una
+## copia con le stesse opzioni e nessuna immagine
+static func _senza_immagini(m: Material) -> Resource:
+	if m is ShaderMaterial:
+		return (m as ShaderMaterial).shader
+	if m is BaseMaterial3D:
+		var c: BaseMaterial3D = m.duplicate() as BaseMaterial3D
+		for i: int in BaseMaterial3D.TEXTURE_MAX:
+			c.set_texture(i, null)
+		return c
+	return m
 
 
 static func materiali_di(n: Node) -> Array[Material]:
