@@ -40,8 +40,8 @@
  "triangoli": {
   "vicino": 8000,
   "lontano": 560,
-  "rovina_base": 4500,
-  "rovina": 7000
+  "rovina_base": 3200,
+  "rovina": 8500
  },
  "texture": {
   "vicino": 1024,
@@ -116,7 +116,8 @@
   "macerie": 0.8,
   "macerie_sparse": 0.4,
   "suolo": 0.03,
-  "cadono": true
+  "cadono": true,
+  "guscio": 0.1
  },
  "risorse": [
   {
