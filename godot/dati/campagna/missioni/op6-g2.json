@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "rabaul", "data": "1943-11-02", "fuso": 10, "lat": -4.22, "lon": 152.18, "ora": 13.5, "livello": 0.25, "foschia": 0.15, "vento": [-3, 0, -2] },
  "area": { "centro": [500, 0], "raggio_m": 15000, "tetto_m": 5000, "richiamo": "op6-g2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "shigure": "fubuki", "haguro": "haruna" },
+ "ripiego_modelli": { "shigure": "fubuki", "haguro": "mogami" },
 
  "punti": {
   "sella": [1300, 240, -2700],

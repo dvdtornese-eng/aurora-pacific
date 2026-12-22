@@ -12,11 +12,11 @@
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
 | SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-g1`, `op2-g2`, `op2-m2`, `op2-m3`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-g2`, `op3-m3`, `op3-s1`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-m3`, `op4-m4`, `op4-s1`, `op4-s2`, `op6-s1` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
 | F4F Wildcat |  | `op1-g2`, `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op2-s2`, `op3-g1`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-g1`, `op4-g2`, `op4-m1`, `op4-m2`, `op4-m4`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
-| Cacciatorpediniere giapponesi |  | `op1-m2`, `op10-g2`, `op10-s1`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
+| Cacciatorpediniere giapponesi |  | `op1-m2`, `op10-g2`, `op10-s1`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op5-m3`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m1`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-g1`, `op4-m1`, `op4-m3`, `op7-m1`, `op9-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | TBF Avenger |  | `op10-s1`, `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op6-s1`, `op7-g2`, `op7-m1`, `op7-m3`, `op8-m3`, `op9-g1`, `op9-g2` | 7 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1`, `op5-m1`, `op6-s2`, `op9-m1`, `op9-s1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
-| Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g1`, `op4-g2`, `op4-m4`, `op4-s1`, `op6-s2`, `op7-m4`, `op9-s2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
+| Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g1`, `op4-g2`, `op4-m4`, `op4-s1`, `op5-m3`, `op6-s2`, `op7-m4`, `op9-s2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | G4M Betty |  | `op1-m4`, `op2-m1`, `op2-s2`, `op4-g1`, `op4-m2`, `op6-m2`, `op7-m1`, `op9-s2` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op10-g2`, `op2-s1`, `op3-m2`, `op3-s1`, `op4-m3`, `op4-s2`, `op9-g1` |  | manca | uno solo basta: il Nagara a tre fumaioli |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s2`, `op3-m4`, `op4-m1`, `op4-m3` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
@@ -52,6 +52,7 @@
 | Posamine Okinoshima |  | `op2-m2` |  | manca; il Fubuki può farne le veci | bersaglio della prima picchiata di op2-m2, legato fra due cacciatorpediniere: 125 metri, i piloti lo presero per un incrociatore leggero |
 | Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
 | Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
+| B-17 Flying Fortress |  | `op5-m3` |  | manca; il B-25 può farne le veci solo da lontano | in op5-m3 sono tre puntini a 2.100 metri sopra il convoglio, visti dal pelo dell'acqua: non serve da vicino. Servirà per le missioni di scorta: 31,6 metri d'apertura, quattro motori, deriva grande |
 
 ## Che cosa ferma ogni missione
 
@@ -95,6 +96,7 @@
 | `op4-s1` | nessuno | guadalcanal |
 | `op4-s2` | nessuno | mare |
 | `op5-m1` | nessuno | buna |
+| `op5-m3` | nessuno | huon |
 | `op6-g2` | nessuno | rabaul |
 | `op6-m2` | nessuno | buin |
 | `op6-s1` | nessuno | munda |

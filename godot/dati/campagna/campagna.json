@@ -6077,6 +6077,41 @@
      "ente": "HistoryNet",
      "url": "https://historynet.com/richard-ira-bong-american-world-war-ii-ace-of-aces",
      "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "A War of Their Own: Bombers over the Southwest Pacific (Rodman)",
+     "ente": "Air University Press",
+     "url": "https://www.airuniversity.af.edu/Portals/10/AUPress/Books/B_0096_RODMAN_WAR_OF_THEIR_OWN.PDF",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Pacific Powerhouse (il B-25 di Chatt e l'Arashio)",
+     "ente": "International Historical Research Associates",
+     "url": "https://irandpcorp.com/products/pacific-powerhouse",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "Battle of the Bismarck Sea",
+     "ente": "Virtual War Memorial Australia",
+     "url": "https://vwma.org.au/explore/campaigns/136",
+     "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "Battle of the Bismarck Sea",
+     "ente": "Combined Fleet (Nihon Kaigun)",
+     "url": "https://www.combinedfleet.com/bismksea.htm",
+     "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "The Official Chronology of the U.S. Navy in World War II, 1943",
+     "ente": "HyperWar",
+     "url": "https://www.ibiblio.org/hyperwar/USN/USN-Chron/USN-Chron-1943.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -6352,51 +6387,53 @@
      "tipo2": null,
      "aereo": "b25",
      "reparto": "90th Bombardment Squadron, 3rd Attack Group",
-     "carico": "bombe",
+     "carico": "4 bombe da 500 libbre con spoletta ritardata",
      "gesto_unico": "Far rimbalzare la bomba sull'acqua contro il fianco della nave, poi saltarne gli alberi.",
      "storicita": "documentata",
-     "briefing_it": "Il convoglio porta una divisione a Lae. Il tuo B-25 ha le mitragliatrici in prua e bombe con spoletta ritardata. Prima passano i Beaufighter australiani sui cannoni. Tu scendi quasi sull'acqua, spazza il ponte, sgancia corto: la bomba rimbalza e colpisce il fianco. Poi scavalca gli alberi.",
+     "briefing_it": "Il convoglio porta una divisione a Lae. Il tuo B-25 ha le mitragliatrici nel muso, e bombe che aspettano prima di scoppiare. Prima passano i Beaufighter australiani, sui cannoni delle navi. Poi tocca a te: quasi sull'acqua, spazza il ponte, sgancia a quattrocento metri. La bomba rimbalza e prende il fianco. Tu salti gli alberi.",
      "obiettivo": "Affondare due trasporti.",
      "stelle": [
       "Due centri a rimbalzo di seguito",
       "Affondare anche un cacciatorpediniere"
      ],
      "svolgimento": [
-      "0:00 in formazione bassa, i bombardieri alti attaccano davanti",
-      "1:00 i Beaufighter passano sulla scorta",
-      "1:45 primo attacco a rimbalzo sul trasporto di testa",
-      "3:30 punto di ripresa, i cacciatorpediniere manovrano",
-      "5:00 secondo trasporto con fumo e contraerea",
-      "6:30 la radio richiama tutti e si rientra"
+      "0:00 bassi in linea di fronte, i Beaufighter escono dalla passata e le Fortezze sganciano dall'alto",
+      "0:25 la contraerea apre il fuoco: raffica sul ponte del mercantile di testa",
+      "0:50 la prima bomba, a 400 metri, poi sopra gli alberi",
+      "1:10 il capo colpisce l'Arashio, che gira senza governo; in alto arrivano gli Zero e i P-38 li impegnano",
+      "1:35 punto di ripresa, lo Shirayuki si mette davanti ai mercantili",
+      "1:45 due Zero passano la copertura e arrivano alle spalle",
+      "2:15 l'Arashio sperona la Nojima, intanto la seconda e la terza passata",
+      "2:55 due trasporti a fondo; con una bomba ancora a bordo resta il cacciatorpediniere",
+      "3:20 a casa, bassi"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:35",
      "obiettivi_dinamici": [
       {
        "se": "un cacciatorpediniere si mette in mezzo",
-       "allora": "si può attaccare quello o girare al largo"
+       "allora": "si può affondare quello (è la terza stella) o girare al largo"
       },
       {
-       "se": "la contraerea della nave scelta è ancora viva",
-       "allora": "il gregario dice di mitragliare prima di sganciare"
+       "se": "le bombe finiscono con un solo trasporto a fondo",
+       "allora": "resta la piccola nave della benzina, che brucia con le armi di prua"
       },
       {
        "se": "arrivano caccia dall'alto",
-       "allora": "i P-38 ne impegnano una parte e il mitragliere avvisa per gli altri"
+       "allora": "i P-38 ne impegnano una parte, il mitragliere avvisa e risponde agli altri due"
       }
      ],
-     "durata_min": 8,
-     "meteo": "mattino, cielo più sereno dopo il maltempo dei giorni prima, mare mosso [stato del mare da verificare]",
+     "durata_min": 3.5,
+     "meteo": "mattino limpido dopo due giorni di maltempo",
      "nemici": [
       "trasporto",
-      "cacciatorpediniere (Fubuki come sostituto)",
-      "a6m",
-      "MANCA:Ki-43"
+      "cacciatorpediniere (Fubuki al posto di Arashio e Shirayuki)",
+      "a6m"
      ],
      "alleati": [
       "b25",
       "p38",
-      "MANCA:Beaufighter",
-      "b17"
+      "b17",
+      "MANCA:Beaufighter (si sente soltanto alla radio)"
      ],
      "documentato": [
       {
