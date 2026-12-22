@@ -5,9 +5,10 @@ extends Prova
 const CASE: Dictionary[String, String] = {"tokyo": "res://mezzi/citta/tokyo/tokyo.glb", "kanoya": "res://mezzi/citta/tokyo/tokyo.glb",
 	"oahu": "res://mezzi/citta/pacifico/pacifico.glb", "luzon": "res://mezzi/citta/pacifico/pacifico.glb",
 	"saipan": "res://mezzi/citta/pacifico/pacifico.glb", "rabaul": "res://mezzi/citta/pacifico/pacifico.glb",
-	"leyte": "res://mezzi/citta/pacifico/pacifico.glb", "buin": "res://mezzi/citta/pacifico/pacifico.glb"}
+	"leyte": "res://mezzi/citta/pacifico/pacifico.glb", "buin": "res://mezzi/citta/pacifico/pacifico.glb",
+	"kwajalein": "res://mezzi/citta/pacifico/pacifico.glb"}
 ## dove le case sono poche si guardano tutte, altrimenti una cella ogni nove
-const POCHE: Array[String] = ["oahu", "luzon", "saipan", "rabaul", "leyte", "buin"]
+const POCHE: Array[String] = ["oahu", "luzon", "saipan", "rabaul", "leyte", "buin", "kwajalein"]
 ## fra i palazzi di Marunouchi, in mezzo alla città bassa, sulle officine di Shiba, sul paese accanto al campo di Mobara; Wahiawa e le caserme Schofield; Angeles
 const POSTI: Dictionary[String, Array] = {
 	"tokyo": [Vector3(-25750, 150, -13900), Vector3(-27900, 130, -13300), Vector3(-22300, 150, -11400), Vector3(22300, 180, 12300)],
@@ -18,6 +19,7 @@ const POSTI: Dictionary[String, Array] = {
 	"rabaul": [Vector3(450, 200, -1500), Vector3(9900, 250, 13850)],
 	"leyte": [Vector3(-21000, 200, -27000), Vector3(-22950, 200, -17480)],
 	"buin": [Vector3(3500, 260, -10800)],
+	"kwajalein": [Vector3(300, 250, -900)],
 }
 ## triangoli di case in tutto il giro attorno alla camera (sullo schermo ne sta circa un terzo) e ordini di disegno: il più è fra i
 ## palazzi di Marunouchi, che hanno quattro forme

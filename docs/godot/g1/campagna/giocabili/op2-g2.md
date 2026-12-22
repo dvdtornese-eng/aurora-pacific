@@ -40,7 +40,7 @@
 | phelps | cacciatorpediniere | 1720, 1205 | 125 | 25 |
 | morris | cacciatorpediniere | -1230, -860 | 125 | 25 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `neworleans` usa `minneapolis`, `phelps` usa `fletcher`, `morris` usa `fletcher`.
+Finché manca il modello giusto: `neworleans` usa `minneapolis`, `phelps` usa `fletcher`, `morris` usa `fletcher`.
 
 ## Come va, secondo per secondo
 

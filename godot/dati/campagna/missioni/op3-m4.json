@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-06-04", "fuso": -12, "lat": 31.0, "lon": -176.0, "ora": 12.1, "livello": 0.3, "foschia": 0.1, "vento": [0, 0, 0] },
  "area": { "centro": [0, 0], "raggio_m": 18000, "tetto_m": 5500, "richiamo": "op3-m4.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "f4f": "f6f", "d3a": "b5n", "astoria": "minneapolis", "portland": "minneapolis", "pensacola": "minneapolis", "hammann": "fletcher" },
+ "ripiego_modelli": { "d3a": "b5n", "astoria": "minneapolis", "portland": "minneapolis", "pensacola": "minneapolis", "hammann": "fletcher" },
 
  "punti": {
   "ovest": [-17000, 600, 6000],
@@ -72,12 +72,12 @@
  ],
 
  "obiettivi": [
-  { "id": "nave", "genere": "principale", "testo": "op3-m4.obiettivo.nave", "segna": ["val", "poppa", "capitano", "prua"],
+  { "id": "nave", "genere": "principale", "testo": "op3-m4.obiettivo.nave", "segna": ["val", "poppa", "capitano", "prua", { "cosa": "zero_due", "dopo": "lanciati" }],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 2 },
     { "tipo": "una", "di": [
      { "tipo": "ordigni", "gruppo": ["poppa", "capitano", "prua"], "al_massimo": 0 },
-     { "tipo": "dopo", "innesco": "lanciati", "secondi": 56 } ] } ] },
+     { "tipo": "dopo", "innesco": "lanciati", "secondi": 46 } ] } ] },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "yorktown", "almeno": 2 },
     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "yorktown", "almeno": 4 } ] } },
@@ -258,7 +258,10 @@
   { "id": "lanciati", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "seconda", "secondi": 5 },
     { "tipo": "attivi", "gruppo": ["poppa", "capitano", "prua"], "al_massimo": 0 } ] }, "allora": [
-   { "tipo": "fase", "id": "scie_in_acqua" } ] },
+   { "tipo": "fase", "id": "scie_in_acqua" },
+   { "tipo": "compito", "gruppo": "zero_due", "compito": { "tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata" } },
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["zero_due"], "stile": "passata" } },
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "attacca", "gruppi": ["zero_due"], "stile": "passata" } } ] },
   { "id": "scie", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "siluri", "secondi": 11 },
     { "tipo": "ordigni", "gruppo": ["poppa", "capitano", "prua"], "almeno": 1 } ] }, "allora": [
@@ -276,7 +279,7 @@
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 0 },
     { "tipo": "una", "di": [
      { "tipo": "ordigni", "gruppo": ["poppa", "capitano", "prua"], "al_massimo": 0 },
-     { "tipo": "dopo", "innesco": "lanciati", "secondi": 56 } ] },
+     { "tipo": "dopo", "innesco": "lanciati", "secondi": 46 } ] },
     { "tipo": "non", "di": { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "yorktown", "almeno": 1 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.schivati" } ] },
 

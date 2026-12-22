@@ -634,6 +634,8 @@ def chiudi_buchi(o, massimo=0.05):
                     raise SystemExit(f'{o.name}: un buco largo il {largo:.0%} del modello non è un forellino: l\'originale va sistemato prima')
                 c = bm.verts.new(sum((v.co for v in g), Vector()) / len(g))
                 chiusi += 1
+                if massimo > 1 and largo * max(o.dimensions) > .3:            # una vela così si vede: dove sta (x, y in alto, z indietro)
+                    dico(f'{o.name}: VELA larga {largo * max(o.dimensions):.2f} m a {[round(q, 2) for q in (c.co.x, c.co.z, -c.co.y)]}, {len(g)} spigoli')
                 for i, v in enumerate(g):
                     w = g[(i + 1) % len(g)]; f = bm.faces.new((v, w, c)); f.smooth = True
                     # sulla texture il triangolo nuovo è una riga lungo il bordo del buco: non copre le isole dei vicini

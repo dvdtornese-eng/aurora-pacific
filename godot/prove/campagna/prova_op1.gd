@@ -48,3 +48,28 @@ func prova_mezzogiorno_su_wake_si_vince_e_si_perde() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op1-g2", 0.5, 1)
 	verifica(b.storia.scattati.has(&"dentro") and b.storia.scattati.has(&"eccolo"), "la prima nuvola è davvero sulla strada, e se ne esce col capo davanti")
 	verifica(b.storia.scattati.has(&"stringi") and b.storia.scattati.has(&"nelle_nuvole"), "si torna fino alle nuvole")
+
+
+## op1-s2: chi gioca col pollice torna sulla scia un minuto dopo la prima passata, e più largo di un pilota finto: deve bastare
+func prova_scia_c_e_tempo_per_tornare() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op1-s2"), 1)
+	var io: Aereo = b.giocatore
+	var prima: float = -1.0
+	while b.secondi() < 200.0 and not b.storia.scattati.has(&"passa_2") and not b.storia.scattati.has(&"siluri"):
+		if b.passo_n % 60 == 0:
+			var scia: Vector3 = b.per_nave[&"periscopio"].pos
+			var dove: Vector3 = Vector3(2100.0, 150.0, 1900.0)                    # l'onda da guardare
+			if b.storia.scattati.has(&"mccall"):
+				dove = scia + Vector3(260.0, 150.0, 0.0)
+				if b.storia.scattati.has(&"passa_1"):
+					prima = b.storia.scattati[&"passa_1"]
+					if b.secondi() < prima + 60.0:
+						dove = scia + Vector3(0.0, 400.0, 3000.0)
+			io.metti(dove, Vector3(0.0, 0.0, -1.0), 80.0)
+			(io.modello as VoloArcade).inizia(io)
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+	verifica(prima > 0.0, "la prima passata conta anche a duecentosessanta metri di lato")
+	verifica(b.storia.scattati.has(&"passa_2"), "tornando dopo un minuto la scia si segna ancora")

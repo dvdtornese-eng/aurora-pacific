@@ -186,6 +186,52 @@ func prova_tarawa() -> void:
 	})
 
 
+func prova_kwajalein() -> void:
+	await _mappa("kwajalein", {
+		"cime": [[520, -6950, 60, 3, 1], [-5200, -3190, 60, 2.5, 1]],
+		"mare": [[-1800, -3200], [900, 2200], [4000, -3000]], "porto": [],
+		"acqua": ["molo", "pontili", "laguna", "oceano"],
+		"piante": {"palma": Vector2(-1200, -60)},
+		"occhi": [Vector3(-1500, 400, -1900), Vector3(300, 350, 1300), Vector3(2100, 400, -900), Vector3(0, 600, -700)],
+	})
+
+
+## Kwajalein il 4 dicembre 1943: una pista sola, corallo chiaro da ovest fino a `pista_pronta`, poi terra smossa più scura. La missione
+## la fotografa di fianco: la differenza si deve leggere nei colori della mappa, e le palme devono arrivare fino a dove gira l'aereo
+func prova_kwajalein_pista_a_meta() -> void:
+	var info: Dictionary = _json("res://isole/dati/kwajalein/isole.json")
+	var m: Dictionary = _json("res://dati/mappe/kwajalein.json")
+	var punti: Dictionary = m["punti"]
+	var capo: Vector2 = _xz(punti["pista_ovest"])
+	var pronta: Vector2 = _xz(punti["pista_pronta"])
+	var fine: Vector2 = _xz(punti["pista_est"])
+	verifica(absf(capo.distance_to(fine) - 1524.0) < 5.0, "la pista è lunga %.0f m e non 1524" % capo.distance_to(fine))
+	var fatta: float = capo.distance_to(pronta) / capo.distance_to(fine)
+	verifica(fatta > 0.5 and fatta < 0.62, "la parte di corallo è il %.0f%% della pista" % (fatta * 100.0))
+	var area: Dictionary = info["aree"]["isola"]
+	var colori: Image = (load("res://isole/dati/kwajalein/albedo_isola.webp") as Texture2D).get_image()
+	if colori.is_compressed():
+		colori.decompress()
+	var chiaro: float = _luce_media(colori, area, capo.lerp(pronta, 0.1), capo.lerp(pronta, 0.9))
+	var scuro: float = _luce_media(colori, area, pronta.lerp(fine, 0.15), pronta.lerp(fine, 0.9))
+	verifica(chiaro > scuro * 1.35, "il corallo (%.2f) non si distingue dalla terra smossa (%.2f)" % [chiaro, scuro])
+	verifica(float(info.get("alberi_almeno", 0.0)) >= 4000.0, "le palme devono vedersi oltre i 2 km a cui gira l'Avenger")
+
+
+func _xz(p: Array) -> Vector2:
+	return Vector2(float(p[0]), float(p[2]))
+
+
+func _luce_media(colori: Image, area: Dictionary, da: Vector2, a: Vector2) -> float:
+	var somma: float = 0.0
+	for i: int in 60:
+		var p: Vector2 = da.lerp(a, i / 59.0)
+		var lati: Array = area["lati"]
+		var u := (p - Vector2(float(area["x0"]), float(area["z0"]))) / float(area["passo"]) / Vector2(float(lati[0]), float(lati[1]))
+		somma += colori.get_pixelv(Vector2i(u * Vector2(colori.get_size()))).get_luminance()
+	return somma / 60.0
+
+
 func _json(via: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(via))
 
