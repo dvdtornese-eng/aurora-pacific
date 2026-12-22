@@ -65,6 +65,7 @@ static func dai(b: Battaglia, ordine: Ordine) -> bool:
 			g.assegna({"tipo": "scorta", "gruppo": "giocatore", "scarto": [s.x, s.y, s.z], "ingaggia_m": 0}, b.passo_n)
 		else:
 			g.assegna(compito, b.passo_n)
+		g.ordinato = ordine
 	return true
 
 

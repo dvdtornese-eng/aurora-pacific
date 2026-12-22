@@ -64,6 +64,12 @@ func decidi(b: Battaglia) -> ComandiVolo:
 			_picchia(b, x)
 		"mitraglia":
 			_mitraglia(b, x)
+		"ordina":
+			var chi: Aereo = b.primo_di(StringName(x.get("contro", "")))
+			var va: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 1500.0
+			_punta(b, chi.pos if chi != null else Vector3(io.pos.x + va.x, quota, io.pos.z + va.z), x)
+			if ordina(b, comandi, x) or (x.has("contro") and chi == null):
+				_avanti(b)
 		_:                           # fermo e ciò che ancora non sa fare: gira in tondo, in quota
 			var v: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 1500.0
 			_punta(b, Vector3(io.pos.x + v.x - v.z * 0.4, quota, io.pos.z + v.z + v.x * 0.4), {})

@@ -4,6 +4,7 @@ extends PilotaFinto
 ## elenco di passi; vale il primo che si può fare adesso. Di un passo:
 ##   dopo, finche   inneschi della missione: il passo comincia col primo e smette col secondo
 ##   fai            vai (dove, quota sul mare, ruote, piano) | caccia (chi, bassa) | fianco (chi) | bombe (su) | mitraglia (su) | guida (chi, dove, quota)
+##                  ordina (quale, contro): punta il muso su quel gruppo e dà l'ordine ai gregari finché non lo eseguono
 ## I copioni stanno in prove/campagna/piloti/<missione>.json: { "passi": [ … ] }, oppure { "nave": "kaga", "poi": "casa" } per chi porta il
 ## carico su quella nave e poi vola a quel punto. Senza file gioca PilotaFinto, che attacca ciò che trova.
 ## Non bara: legge le posizioni che un giocatore vede o si sente dire, e muove gli stessi comandi.
@@ -109,6 +110,11 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 			if m == null:
 				return false
 			_mitraglia(b, io, c, m)
+		"ordina":
+			var chi: Aereo = _vicino(b, _tutti(b, [p["contro"]])) if p.has("contro") else null
+			if (p.has("contro") and chi == null) or ordina(b, c, p):
+				return false
+			_in_piano(b, io, c, chi.pos if chi != null else io.pos + io.avanti() * 2000.0, chi.pos.y if chi != null else io.pos.y)
 		"guida":
 			var chi: Aereo = b.primo_di(StringName(p["chi"]))
 			if chi == null:
