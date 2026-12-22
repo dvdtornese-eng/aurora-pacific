@@ -1,0 +1,21 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Tutto si gioca sulla luce: il sole dietro, la foschia azzurra sotto, mai bianca, e isole che si somigliano. Se il cielo la sa mettere al posto giusto, la luna piena tramonta davanti, a 287 gradi. Numeri di ripresa da rifinire guardandola.",
+ "id": "op1-m3",
+ "comandi_fermi": true,
+ "vero": "I Dauntless della Enterprise a 14.000 piedi, con la punta del sole che sorge alle spalle mentre la luna piena tramonta davanti, e l'orizzonte velato in cui le isole dell'atollo non si distinguono.",
+ "inventato": "La sezione di quattro aerei, le parole e quanto è fitta la foschia.",
+ "inquadrature": [
+  { "dura": 4.2, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-14, 7, 30], "a": [-9, 5, 22], "guarda": [2, 1, -20], "fov": [46, 42], "mano": 0.15,
+   "in_piedi": { "da": [-8, 9, 36], "a": [-5, 7, 27], "guarda": [1, 1, -14], "fov": [60, 56] },
+   "nota": "Da dietro: i Dauntless scuri nell'aria azzurra e, sotto, un anello di isole basse, pallide, tutte uguali. Suono: motori regolari, lontani; la voce del capo che non finge." },
+  { "dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [3.6, 1.9, -5.6], "a": [3.0, 1.7, -4.8], "guarda": [0, 0.9, 1.6], "fov": [44, 40], "vicino": 0.1, "mano": 0.25,
+   "in_piedi": { "da": [4.0, 2.4, -8.2], "a": [3.4, 2.1, -6.8], "guarda": [0, 0.9, 1.0], "fov": [54, 50] },
+   "nota": "Dall'altra parte: il mitragliere seduto all'indietro, di spalle al pilota, e dietro la coda la prima unghia di sole che accende la foschia di arancione. Lui guarda quella. Suono: il vento nel tettuccio aperto, la sua voce vicina." },
+  { "dura": 3.0, "camera": "legata", "chi": "gregario_4", "assetto": "rotta", "da": [16, 34, 20], "a": [12, 27, 16], "guarda": [0, -6, -4], "fov": [48, 44], "mano": 0.15,
+   "in_piedi": { "da": [9, 38, 22], "a": [7, 31, 18], "guarda": [0, -5, -3], "fov": [58, 54] },
+   "nota": "Dall'alto, i tre bombardieri che fra poco andranno a Kwajalein: sotto le ali scorre un'isola, sabbia e palme, poi un'altra identica, poi la laguna. Suono: il motore si allontana, resta il vento." },
+  { "dura": 4.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3.4, 13], "guarda": [0, -1, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4.4, 4.4, 17], "guarda": [0, -1.5, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: i compagni davanti, la fila delle isole che si perde nella foschia. La camera si ferma dove comincia il gioco. Suono: una nota tenuta, fredda." }
+ ]
+}

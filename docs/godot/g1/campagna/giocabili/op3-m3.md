@@ -65,7 +65,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:37 |  | mitragliere: «Quattro. Ferma...» |
 | 1:41 |  | mitragliere: «Sgancia! Adesso!» |
 | 1:42 | il giocatore sgancia su kaga |  |
-| 1:43 |  | mitragliere: «Bomba fuori! Tira!» |
+| 1:43 |  | mitragliere: «Bomba fuori! Tira su!» |
 | 1:47 |  | mitragliere: «Presa! Dritta nel ponte di volo!» |
 | 1:47 | nave colpita kaga (giocatore) |  |
 | 1:47 | comincia la fase uscita |  |

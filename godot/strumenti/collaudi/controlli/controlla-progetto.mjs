@@ -142,7 +142,8 @@ for (const f of visto) {
 
 // Godot mette nell'app solo ciò che riconosce come risorsa: gli altri file letti dagli script vanno nominati nel filtro di esportazione.
 // Nell'editor funziona tutto lo stesso, il difetto si vede solo nell'app (22/12: le nuvole su Windows e Mac).
-const RISORSE_NOTE = new Set(['gd', 'tscn', 'scn', 'tres', 'res', 'gdshader', 'gdshaderinc', 'translation', 'material', 'mesh', 'gdextension']);
+const RISORSE_NOTE = new Set(['gd', 'tscn', 'scn', 'tres', 'res', 'gdshader', 'gdshaderinc', 'translation', 'material', 'mesh', 'gdextension',
+  'wav', 'ogg', 'mp3', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'hdr', 'exr', 'glb', 'gltf', 'ttf', 'otf', 'woff', 'woff2', 'csv']);   // questi li importa Godot
 const modelli = file.includes('export_presets.cfg') ? leggi('export_presets.cfg') : '';
 const filtri = [...modelli.matchAll(/^include_filter="(.*)"$/gm)].map((m) => m[1].split(',').map((x) => x.trim()).filter(Boolean)
   .map((x) => new RegExp(`(^|/)${x.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)));
@@ -168,8 +169,11 @@ function solidi(f, classi) {
   if (v) nota('3D costruito in codice', `ammesso ${f} (${v.perche})`);
   else difetto('3D costruito in codice', `${f} usa ${[...new Set(classi)].join(', ')} e non è in permessi.json`);
 }
+// Le prove usano sagome finte al posto dei modelli: vanno bene finché nessuna app esportata contiene prove/
+const senzaProve = [...modelli.matchAll(/^exclude_filter="(.*)"$/gm)].map((m) => m[1].split(',').some((x) => x.trim() === 'prove/*'));
+const proveFuori = senzaProve.length > 0 && senzaProve.every(Boolean);
 for (const f of visto) {
-  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f))) continue;
+  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f)) || (proveFuori && f.startsWith('prove/'))) continue;
   conta('3D costruito in codice');
   const testo = scomposti.get(f)?.codice ?? leggi(f);
   const trovati = est(f) === 'tscn' || est(f) === 'tres'

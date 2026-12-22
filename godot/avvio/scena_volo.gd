@@ -93,7 +93,7 @@ func _allinea() -> void:
 	for m: Mezzo in _tutti(p):
 		presenti[m.id] = true
 		if not viste.has(m.id):
-			var v: VistaMezzo = VistaAereo.new() if m is Aereo else (VistaNave.new() if m is Nave else VistaMezzo.new())
+			var v: VistaMezzo = VistaAereo.new() if m is Aereo else (VistaNave.new() if m is Nave else VistaTerra.new())
 			palcoscenico.add_child(v)
 			v.prepara(m, profilo)
 			viste[m.id] = v
