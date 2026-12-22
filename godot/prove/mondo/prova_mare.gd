@@ -167,3 +167,79 @@ func prova_la_trama_della_schiuma_ha_istogramma_piatto() -> void:
 	for c: int in 4:
 		vicino(somme[c] / n, 127.5, 1.5, "media del canale %d" % c)
 		vicino(alti[c] / n, 0.25, 0.01, "quota sopra tre quarti del canale %d" % c)
+
+
+## il difetto: da alta quota, sul telefono, si vedeva il bordo del quadrato del mare, sopra il quale una striscia diversa
+func prova_il_mare_finisce_sull_orizzonte_vero() -> void:
+	for quota: float in [500.0, 1500.0, 4300.0, 6500.0]:
+		var vera: float = rad_to_deg(sqrt(2.0 * quota / MagliaMare.RAGGIO_TERRA))
+		var disegnata: float = rad_to_deg(MagliaMare.depressione_disegnata(quota, MagliaMare.MARE_FINE))
+		vicino(disegnata, vera, 0.05, "da %d m il mare finisce %.2f gradi sotto il piano" % [quota, vera])
+		var prima: float = 90.0
+		var scende: bool = true
+		for i: int in 200:
+			var d: float = lerpf(200.0, MagliaMare.MARE_FINE, i / 199.0)
+			var a: float = rad_to_deg(MagliaMare.depressione_disegnata(quota, d))
+			scende = scende and a < prima
+			prima = a
+			if d < MagliaMare.MARE_PIEGA:
+				scende = scende and is_equal_approx(a, rad_to_deg(atan2(quota, d)))
+		verifica(scende, "da %d m più lontano è sempre più in alto, e vicino il mare resta piatto" % quota)
+	vicino(rad_to_deg(MagliaMare.depressione_disegnata(14.0, MagliaMare.MARE_FINE)), rad_to_deg(atan2(14.0, MagliaMare.MARE_FINE)),
+			0.001, "a pelo d'acqua non si piega niente")
+	var codice: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	for costante: String in ["RAGGIO_TERRA = %.1f;" % MagliaMare.RAGGIO_TERRA, "MARE_PIEGA = %.1f;" % MagliaMare.MARE_PIEGA,
+			"MARE_FINE = %.1f;" % MagliaMare.MARE_FINE]:
+		verifica(codice.contains(costante), "nello shader c'è %s" % costante)
+
+
+func prova_il_bordo_del_mare_è_un_cerchio_in_ogni_profilo() -> void:
+	for nome: String in ["ultra", "high", "medium", "low", "mobile"]:
+		var mare: Oceano = _mare(nome)
+		var punti: PackedVector3Array = mare._gonna.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var giro: int = 8 * mare._m
+		var minimo: float = INF
+		var massimo: float = 0.0
+		for k: int in giro:
+			var a: Vector3 = punti[punti.size() - giro + k]
+			var b: Vector3 = punti[punti.size() - giro + (k + 1) % giro]
+			minimo = minf(minimo, ((a + b) * 0.5).length())
+			massimo = maxf(massimo, a.length())
+		vicino(massimo, MagliaMare.MARE_FINE, 1.0, "%s: il raggio del mare" % nome)
+		verifica(massimo - minimo < 15.0, "%s: nessun angolo, il bordo si scosta dal cerchio di %.1f m" % [nome, massimo - minimo])
+		verifica(mare._gonna.custom_aabb.end.y > 6500.0, "%s: il riquadro contiene il mare alzato" % nome)
+		mare.free()
+
+
+## i frangenti stanno sul ciglio anche dove la scarpata è larga: lo zero non è il mare fondo
+func prova_i_frangenti_partono_dal_ciglio() -> void:
+	const LARGO := 6000.0
+	var n: int = 300
+	var img := Image.create_empty(n, n, false, Image.FORMAT_RH)
+	for y: int in n:
+		for x: int in n:
+			var r: float = Vector2((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5).length() * LARGO
+			# mare fondo oltre 1700, scarpata di 200 m da -14 a -5, ciglio a -1 fra 1200 e 1500, laguna a -8
+			var h: float = -60.0 if r > 1700.0 else (lerpf(-5.0, -14.0, (r - 1500.0) / 200.0) if r > 1500.0 else (-1.0 if r > 1200.0 else -8.0))
+			img.set_pixel(x, y, Color((h - QUOTE.x) / (QUOTE.y - QUOTE.x), 0.0, 0.0))
+	var m: Image = MappaBarriera.calcola(img, QUOTE, LARGO)
+	var lato: int = m.get_width()
+	var leggi := func(dal_centro: float) -> float:
+		return m.get_pixel(int((dal_centro / LARGO + 0.5) * lato), lato / 2).r * MappaBarriera.PORTATA_LETTA
+	vicino(leggi.call(1610.0), 0.0, 1.0, "sulla scarpata la distanza è zero")
+	verifica(leggi.call(1470.0) < 60.0, "appena dentro il ciglio si è a pochi metri (%.0f)" % leggi.call(1470.0))
+	verifica(leggi.call(1300.0) > 150.0, "più dentro la distanza cresce (%.0f)" % leggi.call(1300.0))
+	vicino(leggi.call(600.0), MappaBarriera.PORTATA_LETTA, 3.0, "la laguna fonda non è mare aperto")
+
+
+func prova_l_ombra_delle_nuvole_non_annera_la_laguna() -> void:
+	var codice: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var trovato: RegExMatch = RegEx.create_from_string("const float OMBRA_SUL_BASSO = ([0-9.]+);").search(codice)
+	verifica(trovato != null and trovato.get_string(1).to_float() <= 0.40, "sul basso l'ombra toglie al più il 40% del sole")
+	verifica(codice.contains("vec3 sole_mite = sole_colore * mix(1.0 - OMBRA_SUL_BASSO, 1.0, nuvola);") and codice.count("sole_mite") >= 5,
+			"fondo, acqua, sabbia bagnata e schiuma del basso fondale usano quel sole")
+
+
+func prova_i_bordi_della_scia_non_sono_denti_di_sega() -> void:
+	var codice: String = FileAccess.get_file_as_string("res://oceano/scie.gdshaderinc")
+	verifica(not codice.contains("sin(w.x"), "l'orlo della scia viene dalla trama, non da onde regolari")

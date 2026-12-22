@@ -55,6 +55,9 @@ func _enter_tree() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--collaudo-formato="):
 			_formato = a.get_slice("=", 1)
+	# senza, su un computer il gioco non mostra i comandi a tocco e foto e misure da telefono sono di un gioco che nessuno gioca
+	if not OS.has_feature("mobile") and _formato != "mac":
+		Input.emulate_touch_from_mouse = true
 	if not OS.has_feature("mobile") and (_piano.get("tacche", {}) as Dictionary).has(_formato):
 		ProjectSettings.set_setting(Interfaccia.FINTA, _piano["tacche"][_formato])
 
@@ -173,7 +176,10 @@ func _tappa(t: Dictionary, formato: String) -> void:
 	var attesa: int = int(t.get("attesa", 30))
 	var passati: int = 0
 	var passato: float = 0.0
+	var al_buio: int = attesa - int(t.get("disegna", attesa)) if _software else 0
 	while passati < attesa or passato < attesa / 60.0 - 0.001:
+		if not _lento and al_buio > 0:
+			get_viewport().disable_3d = passati < al_buio
 		await get_tree().process_frame
 		passati += 1
 		passato += get_process_delta_time() / maxf(Engine.time_scale, 0.001)
@@ -257,8 +263,15 @@ func _senti() -> float:
 
 ## {"chiama": "." (scena) o un percorso, "metodo": "x", "argomenti": []} · {"comando": "fuoco", "premi": true} · {"aspetta": N fotogrammi}
 ## {"tocco": [0..1, 0..1] della finestra, oppure "su": nome di un comando a schermo con "tocco" dentro il suo riquadro, "dito": 0, "premi": true}
+## {"prova": "res://prove/….gd", "metodo": "x", "argomenti": []}: un aiutante del progetto, per ciò che non si fa con i soli comandi
 func _azione(a: Dictionary) -> void:
-	if a.has("chiama"):
+	if a.has("prova"):
+		var aiuto: Object = (load(a["prova"]) as GDScript).new() if ResourceLoader.exists(a["prova"]) else null
+		if aiuto == null:
+			push_error("collaudo: manca %s" % a["prova"])
+		else:
+			await aiuto.callv(StringName(a["metodo"]), a.get("argomenti", []))
+	elif a.has("chiama"):
 		var nodo: Node = _nodo(a["chiama"])
 		if nodo == null:
 			push_error("collaudo: nodo %s non trovato" % a["chiama"])

@@ -1,0 +1,266 @@
+extends "res://prove/nucleo/base_battaglia.gd"
+## Le navi: tengono la rotta, schivano, si colpiscono, affondano; i siluri corrono in acqua; pattuglia, guida, silura e mitraglia.
+
+
+func _nave(id: String, tipo: String, classe: String, pos: Array, rotta: float, nodi: float, altro: Dictionary = {}) -> Dictionary:
+	var n: Dictionary = {"id": id, "tipo": tipo, "classe": classe, "parte": "giappone", "pos": pos, "rotta": rotta, "nodi": nodi,
+		"compito": {"tipo": "naviga", "schiva_m": 0}}
+	n.merge(altro, true)
+	return n
+
+
+func prova_rotta_e_nodi() -> void:
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "hiryu", "portaerei", [0, 0, 6000], 90, 28)]}))
+	var n: Nave = b.per_nave[&"x"]
+	_vola(b, 20.0)
+	vicino(n.pos.x, 28 * 0.5144 * 20.0, 3.0, "28 nodi verso est per 20 secondi")
+	vicino(n.pos.z, 6000.0, 1.0, "senza deviare")
+	verifica(n.avanti().x > 0.99, "la prua guarda dove va")
+	verifica(absf(n.pos.y) < 1.5 and n.sopra().y > 0.99, "col mare calmo si muove appena")
+	uguale(b.vivi(&"x"), 1, "conta come viva")
+	verifica(b.navi.size() == 1 and b.cerca("nave_1") == n, "i filmati la trovano come nave_1")
+
+
+func prova_schiva() -> void:
+	var c: Dictionary = {"compito": {"tipo": "naviga", "schiva_m": 3500}}
+	var silurante: Dictionary = _gruppo("s", "tbf", "usa", 1, [3000, 40, 6000], 270, {"tipo": "rotta", "punti": [[-9000, 40, 6000]], "poi": "avanti"}, {"carico": "siluro_mk13", "ruolo": "silurante"})
+	var b: Battaglia = _apri(_missione([silurante], {"navi": [_nave("x", "hiryu", "portaerei", [0, 0, 6000], 0, 28, c)]}))
+	var n: Nave = b.per_nave[&"x"]
+	_vola(b, 30.0)
+	var verso: Vector3 = (b.primo_di(&"s").pos - n.pos)
+	verso.y = 0.0
+	verifica(absf(n.rotta) > 0.4, "vira appena il silurante è a tiro (rotta %.0f)" % (n.rotta / Numeri.GRADI))
+	_vola(b, 5.0)
+	verifica(n.timone != 0.0 or absf(n.avanti().dot(verso.normalized())) > 0.9, "gli offre la prua o la poppa")
+	b.primo_di(&"s").carico_rimasto = 0
+	_vola(b, 130.0)
+	vicino(n.rotta, 0.0, 0.06, "passato il pericolo torna in rotta")
+
+
+func prova_bombe_e_affondamento() -> void:
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "hayate", "cacciatorpediniere", [0, 0, 6000], 0, 0, {"resiste": 2}), _nave("y", "akagi", "portaerei", [3000, 0, 6000], 0, 0)]}))
+	var n: Nave = b.per_nave[&"x"]
+	b.giocatore.carico_rimasto = 3
+	b._carichi[b.giocatore.id] = [&"bomba_500", &"bomba_500", &"bomba_500"]
+	b._molla(b.giocatore, &"giocatore", n, Vector3.ZERO)
+	b.ordigni[0].pos = n.pos + Vector3(0.0, 400.0, 20.0)
+	var e: Array[Evento] = _vola(b, 12.0)
+	uguale(_quanti(e, Evento.Tipo.NAVE_COLPITA), 1, "una bomba sul ponte la prende")
+	uguale(_quanti(e, Evento.Tipo.SCOPPIO_BOMBA, &"nave"), 1, "e lo scoppio è sulla nave")
+	vicino(n.integrita, 0.5, 0.001, "ne regge due")
+	b._molla(b.giocatore, &"giocatore", n, Vector3.ZERO)
+	b.ordigni[0].pos = n.pos + Vector3(40.0, 400.0, 0.0)
+	e = _vola(b, 12.0)
+	uguale(_quanti(e, Evento.Tipo.NAVE_COLPITA), 0, "a 40 metri di lato la manca")
+	uguale(_quanti(e, Evento.Tipo.SCOPPIO_BOMBA, &"mare"), 1, "e finisce in mare")
+	b._molla(b.giocatore, &"giocatore", n, Vector3.ZERO)
+	b.ordigni[0].pos = n.pos + Vector3(0.0, 400.0, -10.0)
+	e = _vola(b, 12.0)
+	uguale(_quanti(e, Evento.Tipo.NAVE_AFFONDA), 1, "la seconda l'affonda")
+	uguale(b.vivi(&"x"), 0, "per la missione è persa subito")
+	verifica(n.vivo and n.allagamento > 0.0, "ma in mare si vede ancora")
+	_vola(b, 135.0)
+	verifica(not n.vivo and n.pos.y < -20.0, "due minuti dopo è sotto (%.0f m)" % n.pos.y)
+	# i colpi della storia
+	b.colpisci(&"y", -1)
+	b.colpisci(&"y", -1)
+	verifica(not b.per_nave[&"y"].affonda and b.per_nave[&"y"].integrita < 0.7, "senza «resiste» brucia ma non affonda")
+
+
+func prova_siluro() -> void:
+	for guasto: bool in [false, true]:
+		var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "akagi", "portaerei", [0, 0, 1000], 90, 0)], "regole": {"siluri_difettosi": guasto}}))
+		var io: Aereo = b.giocatore
+		io.carico_rimasto = 1
+		b._carichi[io.id] = [&"siluro_mk13"]
+		b._molla(io, &"giocatore", null, Vector3(0.0, 0.0, 70.0))
+		uguale(b.eventi.back().nome, &"siluro", "lo sgancio dice siluro")
+		b.ordigni[0].pos = Vector3(0.0, 30.0, 0.0)
+		var e: Array[Evento] = _vola(b, 70.0)
+		uguale(_quanti(e, Evento.Tipo.SILURO_IN_ACQUA), 1, "da 30 metri entra in acqua")
+		uguale(_quanti(e, Evento.Tipo.SILURO_A_SEGNO), 1, "e arriva alla nave")
+		uguale(_quanti(e, Evento.Tipo.NAVE_COLPITA), 0 if guasto else 1, "scoppia solo se la missione non dice che sono difettosi")
+	var alto: Battaglia = _apri(_missione([], {"navi": [_nave("x", "akagi", "portaerei", [0, 0, 1000], 90, 0)]}))
+	alto.giocatore.carico_rimasto = 1
+	alto._carichi[alto.giocatore.id] = [&"siluro_mk13"]
+	alto._molla(alto.giocatore, &"giocatore", null, Vector3(0.0, 0.0, 70.0))
+	alto.ordigni[0].pos = Vector3(0.0, 150.0, 0.0)
+	var t: Array[Evento] = _vola(alto, 20.0)
+	uguale(_quanti(t, Evento.Tipo.SILURO_IN_ACQUA), 0, "da 150 metri si rompe")
+	uguale(_quanti(t, Evento.Tipo.SCOPPIO_BOMBA, &"mare"), 1, "e la missione lo sa")
+
+
+func prova_siluranti() -> void:
+	var g: Dictionary = _gruppo("s", "tbf", "usa", 3, [0, 700, 14000], 0, {"tipo": "silura", "bersagli": ["x"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "uscita": "via"},
+			{"carico": "siluro_mk13", "ruolo": "silurante", "velocita": 82})
+	var m: Dictionary = _missione([g], {"punti": {"via": [-9000, 60, -9000]}, "navi": [_nave("x", "akagi", "portaerei", [0, 0, 4000], 90, 20)]})
+	var b: Battaglia = _apri(m)
+	var alti: float = 0.0
+	var sganci: int = 0
+	var in_acqua: int = 0
+	for i: int in 190 * 60:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.SGANCIO:
+				sganci += 1
+				alti = maxf(alti, e.pos.y)
+			in_acqua += int(e.tipo == Evento.Tipo.SILURO_IN_ACQUA)
+	uguale(sganci, 3, "lanciano tutti e tre")
+	verifica(alti < 45.0, "a pelo d'acqua (il più alto a %.0f m)" % alti)
+	uguale(in_acqua, 3, "e nessun siluro si rompe entrando in acqua")
+	uguale(b.vivi(&"s"), 3, "nessuno finisce in mare o contro la nave")
+	uguale(b.attivi(&"s"), 0, "poi hanno finito")
+
+
+func prova_pallottole_sulla_nave() -> void:
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "kisaragi", "cacciatorpediniere", [0, 0, 0], 0, 0), _nave("amica", "clark", "cacciatorpediniere", [500, 0, 0], 0, 0, {"parte": "usa"})]}))
+	var w: Armi.Arma = b.armi.arma(&"m2_50")
+	for k: int in 20:
+		b.colpi.lancia(Vector3(0.0, 80.0, 300.0 + k), Vector3(0.0, -75.0, -300.0).normalized() * 850.0, w.indice, b.giocatore.id, Mezzo.USA, false)
+		b.colpi.lancia(Vector3(500.0, 80.0, 300.0 + k), Vector3(0.0, -75.0, -300.0).normalized() * 850.0, w.indice, b.giocatore.id, Mezzo.USA, false)
+	var e: Array[Evento] = _vola(b, 1.5)
+	var sulla: int = 0
+	for x: Evento in e:
+		if x.tipo == Evento.Tipo.COLPO_NAVE:
+			sulla += 1
+			uguale(b.gruppo_di(x.chi), &"x", "è la nave nemica")
+			uguale(b.gruppo_di(x.da), &"giocatore", "l'ha colpita il giocatore")
+	verifica(sulla >= 15, "le pallottole la prendono (%d su 20)" % sulla)
+	uguale(b.per_nave[&"x"].bombe, 0, "ma non l'affondano")
+
+
+func prova_contro_la_nave() -> void:
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "akagi", "portaerei", [0, 0, 0], 0, 0)]}))
+	b.giocatore.metti(Vector3(0.0, 10.0, 400.0), Vector3.FORWARD, 90.0)
+	b.giocatore.modello = VoloLontano.new()
+	b.giocatore.intento.dir = Vector3.FORWARD
+	b.giocatore.intento.vel = 90.0
+	var e: Array[Evento] = _vola(b, 5.0)
+	verifica(not b.giocatore.vivo and _quanti(e, Evento.Tipo.ESPLOSIONE) >= 1, "chi la centra in pieno esplode")
+
+
+func prova_contraerea_di_bordo() -> void:
+	var m: Dictionary = _missione([], {"navi": [_nave("x", "akagi", "portaerei", [0, 0, -1200], 90, 28)],
+		"contraerea": [{"id": "f", "parte": "giappone", "nave": "x", "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.3}]})
+	m["giocatore"]["pos"] = [0, 40, 0]
+	var b: Battaglia = _apri(m)
+	b.batterie[0].accesa = true
+	var e: Array[Evento] = _vola(b, 6.0)
+	verifica(_quanti(e, Evento.Tipo.SPARO) > 10, "tira anche a chi arriva a 40 metri dall'acqua")
+	verifica((b.batterie[0].pos - b.per_nave[&"x"].pos).length() < 60.0, "e si muove con la nave")
+	verifica(not b.altri.has(b.batterie[0]), "non è un mezzo a parte da disegnare")
+
+
+func prova_pattuglia() -> void:
+	var g: Dictionary = _gruppo("p", "a6m", "giappone", 2, [2500, 1500, 0], 180, {"tipo": "pattuglia", "centro": "qui", "raggio_m": 2500, "ingaggia_m": 0}, {"velocita": 95})
+	var b: Battaglia = _apri(_missione([g], {"punti": {"qui": [0, 0, 0]}}))
+	b.giocatore.metti(Vector3(0.0, 4000.0, 15000.0), Vector3.FORWARD, 80.0)
+	_vola(b, 60.0)
+	var fuori: float = 0.0
+	for i: int in 60:
+		_vola(b, 1.0)
+		var a: Aereo = b.primo_di(&"p")
+		fuori = maxf(fuori, absf(Vector2(a.pos.x, a.pos.z).length() - 2500.0))
+	verifica(fuori < 450.0, "tiene il cerchio (al più %.0f m fuori)" % fuori)
+	vicino(b.primo_di(&"p").pos.y, 1500.0, 120.0, "alla quota della partenza")
+	uguale(b.primo_di(&"p").intento.nota, &"in pattuglia", "senza badare a nessuno")
+	# con una distanza d'ingaggio attacca chi entra
+	g["compito"]["ingaggia_m"] = 4000
+	b = _apri(_missione([g], {"punti": {"qui": [0, 0, 0]}}))
+	b.giocatore.metti(Vector3(0.0, 1800.0, 9000.0), Vector3.FORWARD, 80.0)
+	_vola(b, 15.0)
+	uguale(b.gruppi[&"p"].sq.libero[0], 0, "finché è lontano gira")
+	_vola(b, 65.0)
+	uguale(b.gruppi[&"p"].sq.libero[0], 1, "quando entra lo attacca")
+
+
+func prova_guida() -> void:
+	var g: Dictionary = _gruppo("sei", "tbf", "usa", 1, [150, 3000, 0], 90, {"tipo": "guida", "chi": "giocatore", "punti": [[9000, 3000, 0], [9000, 3000, 9000]], "davanti_m": 250})
+	var m: Dictionary = _missione([g])
+	m["giocatore"]["rotta"] = 90
+	var b: Battaglia = _apri(m)
+	_vola(b, 60.0)
+	var d: Vector3 = b.primo_di(&"sei").pos - b.giocatore.pos
+	verifica(d.x > 100.0 and d.length() < 700.0, "gli sta davanti e non lo semina (%.0f m)" % d.length())
+	b.giocatore.metti(Vector3(-4000.0, 3000.0, 0.0), Vector3.RIGHT, 70.0)
+	_vola(b, 80.0)
+	verifica((b.primo_di(&"sei").pos - b.giocatore.pos).length() < 1600.0, "se resta indietro torna a prenderlo (%.0f m)" % (b.primo_di(&"sei").pos - b.giocatore.pos).length())
+
+
+func prova_mitraglia() -> void:
+	var fila: Dictionary = {"tipo": "caccia_parcheggiati", "parte": "usa", "rotta": 330, "raggio_m": 25, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "medio"}
+	var m: Dictionary = _missione([_gruppo("giro", "d3a", "giappone", 4, [-3074, 250, 2600], 0,
+			{"tipo": "mitraglia", "bersagli": ["a", "b"], "rotta": 0, "giro": "destra", "quota_m": 25, "ogni_s": 45}, {"velocita": 72})],
+			{"bersagli": [fila.merged({"id": "a", "pos": [-3074, 667]}), fila.merged({"id": "b", "pos": [-3010, 640]})]})
+	m["ambiente"] = {"mappa": "midway", "ora": 9.0, "livello": 0.2, "foschia": 0.1, "vento": [0, 0, 0]}
+	var b: Battaglia = _apri(m)
+	b.giocatore.metti(Vector3(-15000.0, 4000.0, 0.0), Vector3.FORWARD, 80.0)
+	verifica(b.installazioni[&"a"].pos.y > 0.5, "il bersaglio sta sulla sabbia")
+	var e: Array[Evento] = _vola(b, 150.0)
+	verifica(_quanti(e, Evento.Tipo.SPARO) > 40, "sparano (%d)" % _quanti(e, Evento.Tipo.SPARO))
+	verifica(b.installazioni[&"a"].raffiche >= 2 and not b.installazioni[&"a"].vivo, "due passate a segno e il primo brucia (%d)" % b.installazioni[&"a"].raffiche)
+	verifica(b.installazioni[&"b"].raffiche >= 1, "poi tocca al secondo")
+	uguale(b.vivi(&"giro"), 4, "e nessuno finisce a terra")
+
+
+func prova_condizioni_a_tempo() -> void:
+	var m: Dictionary = _missione([_gruppo("z", "a6m", "giappone", 1, [0, 3000, 250], 0, {"tipo": "segui", "capo": "giocatore", "scarto": [-250, 0, 0]}, {"velocita": 75})], {
+		"punti": {"davanti": [0, 2000, -3500], "dietro": [0, 0, 4000]},
+		"inneschi": [
+			{"id": "coda", "se": {"tipo": "inseguito", "chi": "giocatore", "da": ["z"], "entro_m": 600, "secondi": 4}, "allora": []},
+			{"id": "visto", "se": {"tipo": "tutte", "di": [{"tipo": "osservato", "cosa": "davanti", "entro_m": 6000, "secondi": 3}]}, "allora": []},
+			{"id": "non_visto", "se": {"tipo": "osservato", "cosa": "dietro", "entro_m": 9000, "secondi": 3}, "allora": []}]})
+	var b: Battaglia = _apri(m)
+	_vola(b, 2.0)
+	verifica(not b.storia.scattati.has("coda"), "due secondi in coda non bastano")
+	_vola(b, 6.0)
+	verifica(b.storia.scattati.has("coda"), "quattro di fila sì")
+	verifica(b.storia.scattati.has("visto"), "ciò che sta davanti è osservato, anche dentro un «tutte»")
+	verifica(not b.storia.scattati.has("non_visto"), "ciò che sta alle spalle no")
+
+
+func prova_nuvole_uguali_a_quelle_viste() -> void:
+	var s: MondoSim = MondoSim.new()
+	s.livello = 0.4
+	var dentro: Vector3 = Vector3.ZERO
+	for k: int in 4000:
+		var p: Vector3 = Vector3(-16000.0 + 500.0 * (k % 64), 1000.0, -16000.0 + 500.0 * (k / 64))
+		if s.nuvola(p, 0.0) > 0.6:
+			dentro = p
+			break
+	verifica(dentro != Vector3.ZERO, "col cielo a cumuli una nuvola a mille metri c'è")
+	uguale(s.nuvola(Vector3(dentro.x, 300.0, dentro.z), 0.0), 0.0, "sotto la base no")
+	var dopo: Vector3 = dentro + Vector3(s.vento_nuvole.x, 0.0, s.vento_nuvole.y) * 60.0
+	vicino(s.nuvola(dopo, 60.0), s.nuvola(dentro, 0.0), 0.02, "un minuto dopo si è spostata col vento")
+	uguale(MondoSim.VENTO_NUVOLE, Mondo.vento, "il vento di partenza è quello della scena")
+
+
+func prova_copia_con_navi() -> void:
+	var c: Dictionary = {"compito": {"tipo": "naviga", "schiva_m": 3500}}
+	var g: Dictionary = _gruppo("s", "tbf", "usa", 2, [0, 200, 9000], 0, {"tipo": "silura", "bersagli": ["x"], "aerei_per_bersaglio": 2, "separa_a_m": 1500, "uscita": "via"}, {"carico": "siluro_mk13", "ruolo": "silurante"})
+	var b: Battaglia = _apri(_missione([g], {"punti": {"via": [-9000, 60, -9000]}, "navi": [_nave("x", "akagi", "portaerei", [0, 0, 4000], 90, 20, c)]}))
+	_vola(b, 62.0)
+	var r: Battaglia = b.istantanea() as Battaglia
+	verifica(r.per_nave[&"x"] == r.navi[0] and r.navi[0] != b.navi[0], "le navi della copia sono sue")
+	_vola(b, 20.0)
+	_vola(r, 20.0)
+	uguale(_impronta(r), _impronta(b), "e da lì vanno avanti identiche")
+	uguale(r.navi[0].pos, b.navi[0].pos, "anche la nave")
+
+
+func prova_bombardieri_su_una_nave() -> void:
+	var g: Dictionary = _gruppo("b", "g4m", "giappone", 9, [9000, 3500, 0], 270, {"tipo": "bombarda", "bersagli": ["x"], "aerei_per_bersaglio": 9, "separa_a_m": 0, "errore_m": 40, "uscita": "via"},
+			{"carico": "bombe_250_250", "ruolo": "bombardiere", "velocita": 90, "formazione": "chutai"})
+	var b: Battaglia = _apri(_missione([g], {"punti": {"via": [-12000, 3500, 0]}, "navi": [_nave("x", "lexington", "portaerei", [0, 0, 0], 0, 14, {"parte": "usa"})]}))
+	var e: Array[Evento] = _vola(b, 125.0)
+	uguale(_quanti(e, Evento.Tipo.SGANCIO), 18, "la formazione sgancia tutta, due bombe ciascuno, anche con «separa_a_m» zero")
+	uguale(b.vivi(&"b"), 9, "senza toccarsi")
+	verifica(_quanti(e, Evento.Tipo.NAVE_COLPITA) >= 1, "e su una nave che non schiva qualcosa arriva (%d)" % _quanti(e, Evento.Tipo.NAVE_COLPITA))
+
+
+func prova_partenza_da_terra() -> void:
+	var b: Battaglia = _apri(_missione([_gruppo("c", "f4f", "usa", 1, [0, 300, 500], 0, {"tipo": "rotta", "punti": [[0, 600, -20000]], "poi": "avanti"}, {"velocita": 48})]))
+	_vola(b, 25.0)
+	verifica(b.primo_di(&"c").tas > 75.0, "chi si è appena staccato da terra poi prende velocità (%.0f m/s)" % b.primo_di(&"c").tas)

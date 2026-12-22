@@ -11,6 +11,12 @@ var brucia: StringName = &""        ## che fuoco fa: grande, medio, nero, piccol
 var colpi: int = 0
 var raffiche: int = 0
 
+const COLPI_A_RAFFICA: int = 4      ## pallottole a segno perché una passata conti
+const PAUSA: int = 180              ## passi di silenzio dopo i quali comincia una passata nuova
+
+var _pallottole: Dictionary[int, int] = {}   ## chi spara → pallottole a segno in questa passata
+var _ultima: Dictionary[int, int] = {}       ## chi spara → passo dell'ultima
+
 
 func in_piedi() -> bool:
 	return vivo
@@ -22,7 +28,16 @@ func colpita() -> bool:
 	return _controlla()
 
 
-func mitragliata() -> bool:
+## una pallottola a segno. Vero se è quella che chiude la passata decisiva: conta la passata, non il numero di colpi
+func mitragliata(da: int, passo: int) -> bool:
+	if raffiche_per_cadere <= 0 or not vivo:
+		return false
+	if passo - _ultima.get(da, -PAUSA) >= PAUSA:
+		_pallottole[da] = 0
+	_ultima[da] = passo
+	_pallottole[da] = _pallottole.get(da, 0) + 1
+	if _pallottole[da] != COLPI_A_RAFFICA:
+		return false
 	raffiche += 1
 	return _controlla()
 

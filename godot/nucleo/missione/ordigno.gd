@@ -1,7 +1,7 @@
 class_name Ordigno
 extends Mezzo
 ## Una bomba in caduta: parabola pura (la resistenza di una bomba in quel poco tempo sposta di pochi metri [scelta di gioco]).
-## Il siluro è un'altra cosa: corre in acqua.
+## Il siluro cade allo stesso modo, poi corre in acqua dritto dove puntava l'aereo.
 
 const PESI: Dictionary[StringName, float] = {     ## kg: le giapponesi portano i chili nel nome, le americane le libbre
 	&"bomba_800": 800.0, &"bomba_250": 250.0, &"bomba_60": 60.0, &"bomba_1000": 454.0, &"bomba_500": 227.0, &"bomba_100": 45.0,
@@ -9,13 +9,48 @@ const PESI: Dictionary[StringName, float] = {     ## kg: le giapponesi portano i
 ## i carichi delle missioni: che cosa si stacca a ogni tocco, in ordine
 const CARICHI: Dictionary[StringName, Array] = {
 	&"bomba_800": [&"bomba_800"], &"bomba_250": [&"bomba_250"], &"bomba_1000": [&"bomba_1000"],
-	&"bombe_500_100_100": [&"bomba_500", &"bomba_100", &"bomba_100"], &"bombe_100_100": [&"bomba_100", &"bomba_100"],
-	&"siluro_mk13": [&"siluro_mk13"],
+	&"bombe_250_250": [&"bomba_250", &"bomba_250"], &"bombe_500_100_100": [&"bomba_500", &"bomba_100", &"bomba_100"], &"bombe_100_100": [&"bomba_100", &"bomba_100"],
+	&"siluro_mk13": [&"siluro_mk13"], &"siluro_91": [&"siluro_91"],
 }
+## i siluri: velocità in acqua (m/s: 33,5 nodi il Mk 13 del 1942, 42 il Tipo 91), corsa in m, massima velocità verticale e in avanti
+## con cui può toccare l'acqua senza rompersi. Prima di ARMA metri la carica non è innescata [DA VERIFICARE con i manuali]
+const SILURI: Dictionary[StringName, Array] = {
+	&"siluro_mk13": [17.2, 5000.0, 31.0, 92.0], &"siluro_91": [21.6, 2000.0, 46.0, 105.0],
+}
+const ARMA: float = 180.0
+const PROFONDITA: float = 3.0
 
 var padrone: int = -1               ## id di chi l'ha sganciata
 var gruppo: StringName = &""        ## il suo gruppo: chi conta gli ordigni in aria guarda qui
 var mirato: Mezzo = null            ## a chi era diretta
+var in_acqua: bool = false          ## un siluro che corre
+var corsa: float = 0.0              ## m già fatti in acqua
+var guasto: bool = false            ## siluro che non scoppia anche se arriva a segno
+
+
+func siluro() -> bool:
+	return SILURI.has(tipo)
+
+
+## il siluro tocca l'acqua. Falso se si è rotto: troppo in alto o troppo veloce
+func entra_in_acqua() -> bool:
+	var s: Array = SILURI[tipo]
+	if -vel.y > float(s[2]) or Vector2(vel.x, vel.z).length() > float(s[3]):
+		return false
+	in_acqua = true
+	var h: Vector3 = Vector3(vel.x, 0.0, vel.z).normalized()
+	vel = h * float(s[0])
+	pos.y = -PROFONDITA
+	var r: Vector3 = Vector3(-h.z, 0.0, h.x)
+	assetto = Basis(r, Vector3.UP, -h).orthonormalized().get_rotation_quaternion()
+	return true
+
+
+## un passo in acqua. Falso quando ha finito la corsa
+func corre(dt: float) -> bool:
+	pos += vel * dt
+	corsa += vel.length() * dt
+	return corsa < float(SILURI[tipo][1])
 
 
 func peso() -> float:

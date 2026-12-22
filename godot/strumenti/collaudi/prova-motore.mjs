@@ -18,11 +18,14 @@ const controllo = (ok, nome, extra = '') => { if (!ok) falliti++; console.log(`$
 const scena = (guasto) => `extends Control
 
 var punti: int = 0
+var aiuti: int = 0
+var a_tocco: bool = false
 var secondi: float = 0.0
 var _voce: AudioStreamPlayer
 
 
 func _ready() -> void:
+	a_tocco = DisplayServer.is_touchscreen_available()
 	var onda: AudioStreamWAV = AudioStreamWAV.new()
 	var dati: PackedByteArray = []
 	for i: int in 8000:
@@ -73,6 +76,8 @@ func _scritta(nome: String, testo: String, r: Rect2) -> void:
 const tappe = (guasto) => [
   { nome: 'apertura', scena: 'res://scena.tscn', attesa: 40, suono: true, verifica: [{ nodo: '.', campo: 'secondi', almeno: 0.6 }] },
   { nome: 'tocco', azioni: [{ su: 'Fuoco', tocco: [0.2, 0.2] }, { su: 'Fuoco', tocco: [0.2, 0.2], premi: false }], attesa: 5, verifica: [{ nodo: '.', campo: 'punti', uguale: guasto ? 7 : 1 }] },
+  { nome: 'aiutante', azioni: [{ prova: guasto ? 'res://sparito.gd' : 'res://aiuto.gd', metodo: 'metti', argomenti: [3] }], attesa: 2,
+    verifica: guasto ? [] : [{ nodo: '.', campo: 'aiuti', uguale: 3 }, { nodo: '.', campo: 'a_tocco', uguale: true }] },
   ...(guasto ? [{ nome: 'manca', azioni: [{ su: 'Inesistente', tocco: [0.5, 0.5] }, { chiama: 'Boh', metodo: 'x' }], attesa: 2 }] : []),
 ];
 
@@ -83,6 +88,7 @@ async function giro(nome, guasto, ...altro) {
   fs.writeFileSync(path.join(c, 'scena.gd'), scena(guasto));
   // come nel gioco: la grafica la decide un nodo automatico, e il progetto guasto ignora quella chiesta
   fs.writeFileSync(path.join(c, 'impostazioni.gd'), `extends Node\n\n\nfunc profilo_grafico() -> Resource:\n\tvar p: Profilo = Profilo.new()\n\tp.nome = &"${guasto ? 'high' : 'mobile'}"\n\treturn p\n\n\nclass Profilo:\n\textends Resource\n\tvar nome: StringName\n`);
+  fs.writeFileSync(path.join(c, 'aiuto.gd'), 'extends RefCounted\n\n\nfunc metti(quanti: int) -> void:\n\tawait (Engine.get_main_loop() as SceneTree).process_frame\n\t(Engine.get_main_loop() as SceneTree).current_scene.set("aiuti", quanti)\n');
   fs.writeFileSync(path.join(c, 'scena.tscn'), '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scena.gd" id="1"]\n\n[node name="Scena" type="Control"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\nscript = ExtResource("1")\n');
   fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto) }));
   const r = await lancia([process.execPath, path.join(QUI, 'collauda.mjs'), 'foto', '--progetto', c, '--formati', 'iphone-lato', ...altro], { limite: 240000 });
@@ -115,6 +121,7 @@ for (const [re, cosa] of [
   [/comando a schermo Inesistente non trovato/, 'comando a schermo sparito'],
   [/vuole la grafica «mobile», il gioco usa «high»/, 'grafica da computer in un formato da telefono'],
   [/nodo Boh non trovato/, 'pezzo di scena sparito'],
+  [/manca res:\/\/sparito\.gd/, 'aiutante di una tappa sparito'],
 ]) controllo(re.test(testi), `${cosa} → rosso`, testi.slice(0, 1200));
 console.log(`\nControprove del motore: ${falliti ? `${falliti} FALLITE` : 'tutte superate'}`);
 process.exitCode = falliti ? 1 : 0;

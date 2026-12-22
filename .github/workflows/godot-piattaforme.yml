@@ -96,6 +96,7 @@ jobs:
     timeout-minutes: 30
     env:
       GODOT_MTL_DISABLE_IMAGE_ATOMICS: '1'   # la nebbia volumetrica si chiude di colpo sui Mac virtuali (issue 126694)
+      GODOT_MTL_SYNC_MODE: none               # e lì ogni attesa della scheda oltre 1 s diventa un errore (issue 124859)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5

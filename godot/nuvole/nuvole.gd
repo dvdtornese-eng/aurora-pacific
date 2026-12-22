@@ -185,7 +185,7 @@ func _disegna_ombra() -> void:
 		var c: Vector2 = (n["centro"] as Vector2) - verso * (MappaNuvole.BASE + float(n["alta"]) * 0.35)
 		var impronta: Array = meteo.forme[int(n["forma"])]["impronta"]
 		var specchio: float = n["specchio"]
-		var forza: float = 0.5 + float(n["alta"]) * 0.0022
+		var forza: float = (0.5 + float(n["alta"]) * 0.0022) * float(n["densa"])
 		for y: int in range(floori((c.y - r) / passo), floori((c.y + r) / passo) + 1):
 			for x: int in range(floori((c.x - r) / passo), floori((c.x + r) / passo) + 1):
 				# quattro assaggi per punto: l'orlo dell'ombra viene morbido
@@ -237,6 +237,8 @@ func nubi_vicine(p: Vector3, raggio: float) -> Array[Vector4]:
 		var rel: Vector2 = MappaNuvole.giro((n["centro"] as Vector2) + s - Vector2(p.x, p.z))
 		if rel.length() > raggio + r:
 			continue
+		if float(n["densa"]) < 0.99:
+			continue        # in uno sbuffo velato non ci si nasconde
 		var forma: Dictionary = meteo.forme[int(n["forma"])]
 		var g: Array = forma["gobbe"][0]
 		# un poco sopra il piede, che è sfrangiato

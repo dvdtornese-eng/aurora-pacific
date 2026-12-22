@@ -1,0 +1,121 @@
+{
+ "n": 128,
+ "n_spost": 64,
+ "fotogrammi": 32,
+ "cascate": [
+  {
+   "lato": 523.0,
+   "periodo": 22.0
+  },
+  {
+   "lato": 89.0,
+   "periodo": 11.0
+  },
+  {
+   "lato": 17.0,
+   "periodo": 7.0
+  }
+ ],
+ "stati": {
+  "calmo": {
+   "hs": 1.05,
+   "cascate": [
+    {
+     "smax": 0.08313089575760046,
+     "m2_medio": 0.0011282850333813937,
+     "raggio": 1.070463826761693,
+     "hs": 0.9874344537037795
+    },
+    {
+     "smax": 0.23721668519879138,
+     "m2_medio": 0.009187225426400405,
+     "raggio": 0.7451315819377926,
+     "hs": 0.6590451477522606
+    },
+    {
+     "smax": 0.2322957825008681,
+     "m2_medio": 0.008810013153908674
+    }
+   ]
+  },
+  "agitato": {
+   "hs": 7.6,
+   "cascate": [
+    {
+     "smax": 0.49653457000214285,
+     "m2_medio": 0.04025250272770823,
+     "raggio": 6.998802773451596,
+     "hs": 7.364192869075343
+    },
+    {
+     "smax": 0.5483417711016888,
+     "m2_medio": 0.04909039966284683,
+     "raggio": 1.7706520897072753,
+     "hs": 1.489764373181932
+    },
+    {
+     "smax": 0.3737523341961815,
+     "m2_medio": 0.022806662419117413
+    }
+   ]
+  }
+ },
+ "voci": {
+  "pend0_calmo": {
+   "inizio": 0,
+   "strati": 32,
+   "lato": 128
+  },
+  "spost0_calmo": {
+   "inizio": 2097152,
+   "strati": 32,
+   "lato": 64
+  },
+  "pend1_calmo": {
+   "inizio": 2621440,
+   "strati": 32,
+   "lato": 128
+  },
+  "spost1_calmo": {
+   "inizio": 4718592,
+   "strati": 32,
+   "lato": 64
+  },
+  "pend2_calmo": {
+   "inizio": 5242880,
+   "strati": 32,
+   "lato": 128
+  },
+  "pend0_agitato": {
+   "inizio": 7340032,
+   "strati": 32,
+   "lato": 128
+  },
+  "spost0_agitato": {
+   "inizio": 9437184,
+   "strati": 32,
+   "lato": 64
+  },
+  "pend1_agitato": {
+   "inizio": 9961472,
+   "strati": 32,
+   "lato": 128
+  },
+  "spost1_agitato": {
+   "inizio": 12058624,
+   "strati": 32,
+   "lato": 64
+  },
+  "pend2_agitato": {
+   "inizio": 12582912,
+   "strati": 32,
+   "lato": 128
+  },
+  "dettagli": {
+   "inizio": 14680064,
+   "strati": 1,
+   "lato": 512
+  }
+ },
+ "byte": 15728640
+}
