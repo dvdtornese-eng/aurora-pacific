@@ -42,3 +42,22 @@ func prova_nel_filmato_resta_in_volo() -> void:
 				b.passo_n += 1
 				storto = maxf(storto, absf(g.bancata))
 			verifica(g.vivo and g.pos.y > da - 10.0 and storto < 0.2, "%s %s: vivo %s, da %.0f a %.0f m, inclinato al più %.2f" % [quale, volo["profilo"], g.vivo, da, g.pos.y, storto])
+
+
+## op2-m1 salta a 32 m sul mare, coi comandi fermi finché lo schermo è nero
+func prova_dopo_un_salto_basso_non_affonda() -> void:
+	var d: Dictionary = Campagna.missione(&"op1-s2").duplicate(true)
+	d["volo"] = {"profilo": "realistica"}
+	d["inneschi"] = [{"id": "via", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "salto", "scritta": "x.scritta", "pos": [-9000, 32, -9000], "rotta": 90, "velocita": 98}]}]
+	var b: Battaglia = Battaglia.new()
+	b.prepara(d, 1)
+	var basso: float = INF
+	while b.secondi() < 14.0:
+		b.eventi.clear()
+		var c: ComandiVolo = ComandiVolo.new()
+		b.tieni_dritto(c)
+		b.passo(c)
+		b.passo_n += 1
+		basso = minf(basso, b.giocatore.pos.y)
+	nota("punto più basso %.2f m" % basso)
+	verifica(b.giocatore.vivo and b.giocatore.pos.x < -7500.0 and basso > 31.0, "vivo %s, mai sotto %.1f m, a %s" % [b.giocatore.vivo, basso, b.giocatore.pos])
