@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "nove", "fai": "vai", "dove": "maya", "quota": 1050},
+  {"finche": "niente_ponte", "alt": "cercano", "fai": "vai", "dove": "suzuya", "quota": 1050},
+  {"finche": "zero_entrano", "fai": "vai", "dove": [-600, 2500], "quota": 1300},
+  {"finche": "buco", "fai": "vai", "dove": [-1100, 3350], "quota": 870},
+  {"finche": "attacco_parla", "fai": "vai", "dove": "maya", "quota": 900},
+  {"finche": "faro", "fai": "vai", "dove": [-1500, 3100], "quota": 870},
+  {"finche": "visti", "fai": "vai", "dove": "maya", "quota": 1700},
+  {"fai": "vai", "dove": "sud", "quota": 1300}
+ ]
+}

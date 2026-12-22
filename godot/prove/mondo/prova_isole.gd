@@ -512,3 +512,28 @@ func prova_nessuna_funzione_doppia_negli_shader() -> void:
 	for q: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://prove/mondo/inquadrature.json")):
 		verifica(not nomi.has(q["nome"]), "inquadratura «%s» scritta due volte" % q["nome"])
 		nomi[q["nome"]] = true
+
+
+## un rumore corto letto fitto faceva una griglia di macchie sul fondale ai lati del canale: si vedeva da mille metri. La
+## pendenza del fondo non deve somigliare a sé stessa spostata di qualche centinaio di metri (prima: 1,0 a 210 m)
+func prova_il_fondale_non_si_ripete() -> void:
+	var isole: Isole = _monta()
+	for x: float in [-950.0, -450.0]:
+		var pendenze := PackedFloat32Array()
+		for i: int in 320:
+			var z: float = -900.0 + i * 8.0
+			pendenze.append(isole.quota(x, z + 16.0) - isole.quota(x, z - 16.0))
+		var peggio := Vector2.ZERO
+		for salto: int in range(10, 90):
+			var insieme: float = 0.0
+			var prima: float = 1e-6
+			var dopo: float = 1e-6
+			for i: int in 320 - salto:
+				insieme += pendenze[i] * pendenze[i + salto]
+				prima += pendenze[i] * pendenze[i]
+				dopo += pendenze[i + salto] * pendenze[i + salto]
+			var quanto: float = insieme / sqrt(prima * dopo)
+			if quanto > peggio.y:
+				peggio = Vector2(salto * 8.0, quanto)
+		verifica(peggio.y < 0.5, "x %d: il fondale si ripete ogni %d m (somiglianza %.2f)" % [x, peggio.x, peggio.y])
+	isole.queue_free()
