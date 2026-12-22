@@ -51,6 +51,7 @@ prova() {   # PROGETTO
   [ -d "$dati" ] && cp -R "$dati/" "$dove/"
   if [ -f "$dati/finito.txt" ]; then echo "ok     $1 $TIPO: finito in $i s"; rm -f "$dove/finito.txt"; esito=0
   else echo "ERRORE $1 $TIPO: l'app non ha finito il collaudo in $i s"; diagnosi "$console" "$dati" "$dove"; esito=1; fi
+  xcrun simctl spawn "$UDID" log show --last "$((i / 60 + 1))m" --style compact --predicate "process == \"$NOME\" AND eventMessage CONTAINS \"COLLAUDO\"" 2>/dev/null | sed -n 's/^.* \([0-9:]*\)\.[0-9]* .*\(COLLAUDO.*\)/       \1 \2/p' | sort -u | head -40   # dove va il tempo
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null; xcrun simctl uninstall "$UDID" "$BUNDLE"
   return $esito
 }
