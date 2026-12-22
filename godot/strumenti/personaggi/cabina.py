@@ -7,6 +7,8 @@
 import bpy, bmesh, sys, os, math
 import numpy as np
 from mathutils import Matrix, Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ridotto import scalda
 
 entrata, uscita, tipo = sys.argv[-3:]
 CALDO = {'usa': (1.10, 0.97, 0.84), 'giap': (1.02, 0.99, 0.97)}[tipo]
@@ -83,30 +85,10 @@ butta = [v for i in isole if len(i) < 40 and np.mean([v[strato].get(bac, 0) for 
 bmesh.ops.delete(bm, geom=butta, context='VERTS'); bm.to_mesh(maglia.data); bm.free(); maglia.data.update()
 print('tagliate a', round(fronte, 3), 'tolti', len(butta), 'punti staccati')
 
-# la pelle: solo i punti dell'immagine dentro i triangoli della testa, non il pelo chiaro del bavero
 mt = maglia.data.materials[0]; nodi = mt.node_tree.nodes
 principale = next(n for n in nodi if n.type == 'BSDF_PRINCIPLED')
 im = principale.inputs['Base Color'].links[0].from_node.image
-L, A = im.size
-px = np.empty(L * A * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(A, L, 4)
-testa = maglia.vertex_groups['Testa'].index
-peso = np.array([next((g.weight for g in v.groups if g.group == testa), 0.0) for v in maglia.data.vertices])
-uv = maglia.data.uv_layers.active.data
-dentro = np.zeros((A, L), bool)
-maglia.data.calc_loop_triangles()
-for t in maglia.data.loop_triangles:
-    if peso[list(t.vertices)].mean() < 0.6: continue
-    p = np.array([uv[l].uv for l in t.loops]) * (L, A)
-    x0, y0 = np.floor(p.min(0)).astype(int) - 1; x1, y1 = np.ceil(p.max(0)).astype(int) + 1
-    X, Y = np.meshgrid(np.arange(max(x0, 0), min(x1, L)), np.arange(max(y0, 0), min(y1, A)))
-    a, b, c = p; d = (b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1])
-    if abs(d) < 1e-9: continue
-    u = ((X-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(Y-a[1])) / d; w = ((b[0]-a[0])*(Y-a[1]) - (X-a[0])*(b[1]-a[1])) / d
-    ok = (u > -0.05) & (w > -0.05) & (u + w < 1.05)
-    dentro[Y[ok], X[ok]] = True
-c = px[dentro, :3]; k = np.clip((0.72 - c.mean(1, keepdims=True)) / 0.1, 0, 1)
-px[dentro, :3] = np.clip(c * (1 + (np.array(CALDO, np.float32) - 1) * k), 0, 1)
-im.pixels.foreach_set(px.ravel()); im.update(); im.pack()
+scalda(maglia, im, 'Testa', CALDO)
 im.name = 'colore'
 for n in nodi:
     if n.type == 'TEX_IMAGE' and n.image is not im: n.image.name = 'normali'

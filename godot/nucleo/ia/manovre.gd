@@ -37,11 +37,11 @@ static func chiudi(p: PilotaIA, motivo: StringName) -> void:
 ## dopo ogni decisione: se non c'è una manovra in corso (o quella in corso non serve più) se ne sceglie una
 static func scegli(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 	# contro chi ha un mitragliere in coda non ci si mette dietro: solo il novellino ci casca
-	if p.profilo.esperienza > 0 and p.bers != null and p.obiettivo in [PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.ENERGIA] and ProfiliIA.difesa_dietro(p.bers.tipo) > 0:
+	if (p.profilo.esperienza > 0 or p.stile == PilotaIA.Stile.PASSATA) and p.bers != null and p.obiettivo in [PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.ENERGIA] and ProfiliIA.difesa_dietro(p.bers.tipo) > 0:
 		avvia(p, a, Tipo.FIANCO)
 		return
 	# chi combatte di energia contro chi vira ha un solo modo di combattere, attacco e difesa insieme
-	if p.contro_virata and p.obiettivo in [PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.DIFESA, PilotaIA.Obiettivo.ENERGIA]:
+	if (p.contro_virata or p.stile == PilotaIA.Stile.PASSATA and p.obiettivo != PilotaIA.Obiettivo.DIFESA) and p.obiettivo in [PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.DIFESA, PilotaIA.Obiettivo.ENERGIA]:
 		avvia(p, a, Tipo.PASSAGGI)
 		return
 	match p.obiettivo:
@@ -87,13 +87,13 @@ static func _scegli_attacco(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 		return
 	if corrente >= Tipo.ANTICIPO and corrente <= Tipo.RITARDO and eta < 1.2:
 		return
-	if asp < -0.6 and ata > 0.7 and dist < 1200.0 and dist > 250.0:
+	if asp < -0.6 and ata > 0.7 and dist < 1200.0 and dist > 250.0 and p.stile != PilotaIA.Stile.CODA:
 		avvia(p, a, Tipo.FRONTALE)
 		return
 	if liv > 0 and dist < 350.0 and chiude > 30.0 and ata > 0.3 and asp > 0.2:
 		avvia(p, a, Tipo.YOYO_ALTO)      # sto per passargli davanti
 		return
-	if p.profilo.dottrina == ProfiliIA.Dottrina.ENERGIA:
+	if p.profilo.dottrina == ProfiliIA.Dottrina.ENERGIA and p.stile <= PilotaIA.Stile.PASSATA:
 		if liv > 0 and s.d_energia > 300.0 and dist > 500.0 and a.pos.y > p.bers.pos.y + 150.0 and asp > -0.3:
 			avvia(p, a, Tipo.BOOM_ZOOM)
 			return
@@ -168,6 +168,7 @@ static func _scegli_difesa(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 ## colpisco e scappo: soglie di gioco, tarate sui duelli di prova [DA VERIFICARE]
 const TE_VANTAGGIO: float = 150.0   ## m di energia in più per attaccare
 const TE_VEL_ATTACCO: float = 100.0 ## m/s sotto i quali non si attacca
+const TE_VELOCE: float = 140.0      ## m/s di velocità massima sotto i quali le soglie scendono in proporzione
 const TE_STACCO: float = 130.0      ## m: fine del passaggio
 const TE_ROMPI: float = 0.87        ## nel frontale si scarta a questa frazione della distanza degli altri
 const TE_TIRATA: float = 1.4        ## quanto si tira nel passaggio (multiplo della virata sostenibile)
@@ -507,6 +508,7 @@ const FI_LATO: Array[float] = [0.0, 430.0, 700.0]     ## m di fianco, secondo qu
 const FI_SOPRA: float = 280.0    ## m sopra
 const FI_AVANTI: Array[float] = [0.0, -420.0, 250.0]  ## m davanti: da lì la virata d'attacco finisce di quarto (1) o al suo traverso (2)
 const FI_STACCO: float = 110.0   ## m: fine del passaggio
+const FI_VIRA: float = 4.0       ## s per girare il muso dentro: prima non si rinuncia (se no attacco e uscita si alternano a ogni passo)
 
 
 ## Passaggio di fianco dall'alto, quello che si insegnava contro i bombardieri: ci si porta di lato, più in alto e un po'
@@ -528,7 +530,8 @@ static func _fianco(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 	var dist: float = r.length() + 0.001
 	var tf: float = p.tempo - p.fase_da
 	var vne: float = VoloLontano.vel_limite(a.tipo)
-	var difesa: int = ProfiliIA.difesa_dietro(o.tipo)
+	# chi ha l'ordine di stargli dietro accetta le sue canne: passaggi stretti, di quarto da dietro
+	var difesa: int = 1 if p.stile == PilotaIA.Stile.CODA else ProfiliIA.difesa_dietro(o.tipo)
 	it.vel = vne
 	match p.fase:
 		0:
@@ -553,7 +556,7 @@ static func _fianco(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 			it.virata_max = 1.6
 			it.nota = NOMI[Tipo.FIANCO]
 			var in_coda: bool = lungo < (-0.9 if difesa == 2 else -0.97) * dist and dist < 600.0
-			if dist < FI_STACCO or in_coda or (f.dot(-r) < 0.35 * dist and dist < 700.0) or tf > 16.0:
+			if dist < FI_STACCO or in_coda or (tf > FI_VIRA and f.dot(-r) < 0.35 * dist and dist < 700.0) or tf > 16.0:
 				_fase(p, 2)
 				p.rotta = _piano(f, p.rotta)
 		_:
@@ -561,7 +564,7 @@ static func _fianco(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 			it.dir = Vector3(p.rotta.x, -0.2 if alto > 700.0 and tf < 2.5 else (0.12 if a.tas > 115.0 else 0.0), p.rotta.z).normalized()
 			it.virata_max = 1.0
 			it.nota = &"passo oltre"
-			if dist > 600.0 or tf > 6.0:
+			if (dist > 600.0 and tf > 2.0) or tf > 6.0:
 				_fase(p, 0)
 
 
@@ -586,6 +589,7 @@ static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 	var vne: float = VoloLontano.vel_limite(a.tipo)
 	var inseguito: bool = suo > 0.8 and mio < -0.3 and dist < 800.0
 	var frontale: bool = suo > 0.7 and mio > 0.85 and dist < 900.0
+	var lento: float = minf(1.0, vmax / TE_VELOCE)     # le soglie di velocità sono per i caccia veloci
 	var tf: float = p.tempo - p.tempo_e_da
 	var nuovo: int = p.tempo_e
 	# la pazienza finisce: dopo un po' di preparazione ci si accontenta di meno, i più aggressivi prima
@@ -595,12 +599,12 @@ static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 	if inseguito:
 		nuovo = 2
 	elif p.tempo_e == 0:
-		if dist < 2200.0 and mio > 0.3 and vantaggio > serve and a.tas > TE_VEL_ATTACCO and (suo < 0.7 or sopra > 250.0 or vantaggio > 500.0):
+		if dist < 2200.0 and mio > 0.3 and vantaggio > serve and a.tas > TE_VEL_ATTACCO * lento and (suo < 0.7 or sopra > 250.0 or vantaggio > 500.0):
 			nuovo = 1
 		elif dist < 700.0 and mio > 0.9 and (suo < 0.3 or frontale) or distratto and vantaggio > -150.0:
 			nuovo = 1
 	elif p.tempo_e == 1:
-		if dist < (TE_ROMPI * (110.0 + 160.0 * p.profilo.prudenza) if suo > 0.8 else TE_STACCO) or (mio < 0.75 and dist < 500.0 and tf > 1.0) or a.tas < 95.0 or alto < 350.0 or sopra < -200.0 or tf > 20.0:
+		if dist < (TE_ROMPI * (110.0 + 160.0 * p.profilo.prudenza) if suo > 0.8 else TE_STACCO) or (mio < 0.75 and dist < 500.0 and tf > 1.0) or a.tas < 95.0 * lento or alto < 350.0 or sopra < -200.0 or tf > 20.0:
 			nuovo = 2
 	elif (dist > TE_USCITA and tf > 2.0) or tf > 25.0:
 		nuovo = 0
@@ -631,7 +635,7 @@ static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 				it.vel = vne
 				it.nota = &"scappo in picchiata"
 			else:
-				var su: float = 0.5 if a.tas > 130.0 else (0.25 if a.tas > 115.0 else 0.0)
+				var su: float = 0.5 if a.tas > 130.0 * lento else (0.25 if a.tas > 115.0 * lento else 0.0)
 				it.dir = Vector3(via.x, su, via.z).normalized()
 				it.vel = vne
 				it.nota = &"risalgo diritto"
@@ -641,13 +645,13 @@ static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 			var su: float = 0.0
 			if dist < TE_SPAZIO and mio < 0.3:
 				h = _piano(f, p.rotta)          # prima lo spazio, diritti e veloci: girarsi davanti a lui è regalargli la coda
-				su = 0.1 if a.tas > 130.0 else 0.0
+				su = 0.1 if a.tas > 130.0 * lento else 0.0
 			elif mio < 0.7:
 				var muso: Vector3 = _piano(f, p.rotta)
 				var fianco: Vector3 = muso.cross(Vector3.UP)    # la sua destra
 				h = _piano(muso * 0.5 + fianco * (1.0 if fianco.dot(verso) >= 0.0 else -1.0), verso)   # virata larga in piano, mai un gran volta
 			else:
-				su = 0.25 if a.tas > 120.0 else (0.1 if a.tas > 110.0 else -0.1)
+				su = 0.25 if a.tas > 120.0 * lento else (0.1 if a.tas > 110.0 * lento else -0.1)
 			if alto < 400.0:
 				su = maxf(su, 0.05)
 			it.dir = Vector3(h.x, su, h.z).normalized()
