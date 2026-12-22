@@ -36,7 +36,8 @@ jobs:
         with: { python-version: '3.12' }
       - run: |
           APT='-o Acquire::Retries=3 -o Acquire::http::Timeout=30'
-          sudo timeout 400 apt-get $APT update -qq; sudo timeout 600 apt-get $APT install -y -qq --no-install-recommends sox ffmpeg >/dev/null
+          for n in 1 2 3; do command -v ffmpeg >/dev/null && command -v sox >/dev/null && break; sudo timeout 200 apt-get $APT update -qq || true; sudo timeout 250 apt-get $APT install -y -qq --no-install-recommends sox ffmpeg >/dev/null || true; done
+          command -v ffmpeg >/dev/null
           $ENV_PIP
           pip install -q qwen-tts soundfile
           python -I godot/strumenti/personaggi/voci_qwen.py rif $RIF '${{ needs.piano.outputs.indici }}' ${{ needs.piano.outputs.totale }}
@@ -60,7 +61,8 @@ jobs:
         with: { name: rif, path: "${{ env.RIF }}" }
       - run: |
           APT='-o Acquire::Retries=3 -o Acquire::http::Timeout=30'
-          sudo timeout 400 apt-get $APT update -qq; sudo timeout 600 apt-get $APT install -y -qq --no-install-recommends sox ffmpeg >/dev/null
+          for n in 1 2 3; do command -v ffmpeg >/dev/null && command -v sox >/dev/null && break; sudo timeout 200 apt-get $APT update -qq || true; sudo timeout 250 apt-get $APT install -y -qq --no-install-recommends sox ffmpeg >/dev/null || true; done
+          command -v ffmpeg >/dev/null
           $ENV_PIP
           pip install -q qwen-tts soundfile faster-whisper pykakasi
           curl -sSfL -o /tmp/rh.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip
