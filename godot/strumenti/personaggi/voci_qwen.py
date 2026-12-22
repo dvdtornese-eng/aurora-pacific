@@ -122,7 +122,7 @@ def fetta(i, n):
 
 
 def parte(cartella, i, n, rhubarb):
-    import numpy as np, soundfile as sf, torch, pykakasi
+    import librosa, numpy as np, soundfile as sf, torch, pykakasi
     from faster_whisper import WhisperModel
     mia = fetta(i, n)
     print('parte', i, 'di', n, ':', len(mia), 'battute', flush=True)
@@ -139,9 +139,8 @@ def parte(cartella, i, n, rhubarb):
         return ' '.join(re.sub(r"[^a-z0-9' ]", ' ', testo.lower().replace('-', ' ')).split())
 
     def voto(w, sr, testo, l):
-        with tempfile.NamedTemporaryFile(suffix='.wav') as t:
-            sf.write(t.name, w, sr)
-            udito = ' '.join(s.text for s in orecchio.transcribe(t.name, language=l, beam_size=1, condition_on_previous_text=False)[0])
+        w16 = librosa.resample(np.asarray(w, np.float32), orig_sr=sr, target_sr=16000)   # a numeri: faster-whisper non deve aprire file
+        udito = ' '.join(s.text for s in orecchio.transcribe(w16, language=l, beam_size=1, condition_on_previous_text=False)[0])
         a, b = pulito(udito, l), pulito(testo, l)
         return (difflib.SequenceMatcher(None, a, b).ratio() if b else 1.0), udito.strip()
 
