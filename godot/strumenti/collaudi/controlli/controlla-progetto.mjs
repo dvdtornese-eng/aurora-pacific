@@ -107,6 +107,7 @@ for (const f of file) {
 }
 const uidUsati = new Map();
 const attesi = new Set();
+const usati = new Set();   // file e cartelle nominati dagli script del gioco
 const forse = new Set(visto.filter((f) => est(f) === 'gd' && /\b(ResourceLoader\.exists|file_exists|dir_exists\w*)\(/.test(leggi(f))));
 function riferimento(da, s, dopo = '', riga = '') {
   if (s.startsWith('uid://')) { if (/^uid:\/\/[a-z0-9]+$/.test(s)) uidUsati.set(s, da); return; }
@@ -120,7 +121,7 @@ function riferimento(da, s, dopo = '', riga = '') {
   if (variabile >= 0) p = p.slice(0, p.lastIndexOf('/', variabile) + 1);
   else if (/^\s*[+%]/.test(dopo) && !esistenti.has(p)) p = p.slice(0, p.lastIndexOf('/') + 1);
   p = p.replace(/\/+$/, '');
-  if (esistenti.has(p)) return;
+  if (esistenti.has(p)) { if (est(da) === 'gd' && !da.startsWith('prove/')) usati.add(p); return; }
   if (/\b(WRITE|save\w*|make_dir\w*)\b/.test(riga)) return; // file o cartella che il programma crea
   const giusto = minuscole.get(p.toLowerCase());
   // pezzi che arrivano dopo: una cartella ancora vuota (git non la tiene) o un file che lo script cerca prima con exists()
@@ -139,6 +140,17 @@ for (const f of visto) {
   for (const t of parti.stringhe) riferimento(f, t.s, est(f) === 'gd' ? t.dopo : '', est(f) === 'gd' ? t.riga : '');
 }
 
+// Godot mette nell'app solo ciò che riconosce come risorsa: gli altri file letti dagli script vanno nominati nel filtro di esportazione.
+// Nell'editor funziona tutto lo stesso, il difetto si vede solo nell'app (22/12: le nuvole su Windows e Mac).
+const RISORSE_NOTE = new Set(['gd', 'tscn', 'scn', 'tres', 'res', 'gdshader', 'gdshaderinc', 'translation', 'material', 'mesh', 'gdextension']);
+const modelli = file.includes('export_presets.cfg') ? leggi('export_presets.cfg') : '';
+const filtri = [...modelli.matchAll(/^include_filter="(.*)"$/gm)].map((m) => m[1].split(',').map((x) => x.trim()).filter(Boolean)
+  .map((x) => new RegExp(`(^|/)${x.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)));
+for (const f of filtri.length ? visto : []) {
+  if (RISORSE_NOTE.has(est(f)) || file.includes(`${f}.import`) || !/\.\w+$/.test(f) || ['uid', 'import', 'md', 'py'].includes(est(f)) || path.posix.basename(f) === 'RISORSE.json' || /^(\.|LICENZA|LICENSE|OFL)/i.test(path.posix.basename(f))) continue;
+  if (![...usati].some((u) => u === f || (u && f.startsWith(`${u}/`)))) continue;
+  if (!filtri.every((e) => e.some((re) => re.test(f)))) difetto('riferimenti', `${f}: gli script lo leggono ma export_presets.cfg non lo mette nell'app (include_filter)`);
+}
 if (attesi.size) nota('riferimenti', `non ancora presenti, cercati con exists() o cartelle vuote: ${[...attesi].join(', ')}`);
 
 // ---------- regola: mai modelli 3D costruiti in codice ----------
