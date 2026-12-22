@@ -118,9 +118,11 @@ func _modi(v: SubViewport, f: String) -> void:
 	await _scatta(v, f, "0-voli", 0.6)
 	m._scegli_volo(&"sopravvivenza")
 	await _scatta(v, f, "0-menu-sopravvivenza", 0.6)
+	m._scegli_volo(&"atollo")
+	await _scatta(v, f, "0-menu-atollo", 0.6)
 	_chiudi(m)
 	SceltaVolo.scegli(&"campagna")
-	for id: StringName in [&"sopravvivenza", &"dogfight"]:
+	for id: StringName in [&"atollo", &"sopravvivenza", &"dogfight"]:
 		var b: Battaglia = Battaglia.new()
 		b.prepara(Modi.missione(id, {"aereo": "f6f", "seme": 5}), 5)
 		b.passo_n = 60 * 372
@@ -128,6 +130,9 @@ func _modi(v: SubViewport, f: String) -> void:
 			b.storia.scattati["fine%d" % (n + 1)] = 40.0
 		b.finita = true
 		b.esito = &"sconfitta" if id == &"sopravvivenza" else &"vittoria"
+		if b.infinita != null:
+			b.infinita.punti = 48250
+			b.infinita.fatti = 9
 		var d: SchermataDebriefing = await _apri(v, "debriefing", 0.1) as SchermataDebriefing
 		d.imposta_missione(Campagna.missione(id))
 		d.imposta_esito(b)

@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-05-08", "fuso": 11, "lat": -14.6, "lon": 154.8, "ora": 11.22, "livello": 0.35, "foschia": 0.1, "vento": [-6.3, 0, -4.4] },
  "area": { "centro": [1500, 1000], "raggio_m": 17000, "tetto_m": 4600, "richiamo": "op2-m4.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 1 },
- "ripiego_modelli": {"neworleans": "minneapolis", "phelps": "fletcher", "morris": "fletcher"},
+ "ripiego_modelli": {"neworleans": "minneapolis", "phelps": "porter", "morris": "sims"},
 
  "punti": {
   "vicino": [1700, 450, -1000],

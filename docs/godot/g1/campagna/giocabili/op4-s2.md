@@ -39,7 +39,7 @@
 | michishio | cacciatorpediniere | 1917, -1531 | 295 | 18 |
 | kazagumo | cacciatorpediniere | 824, 1049 | 295 | 18 |
 
-Finché manca il modello giusto: `chokai` usa `mogami`, `kinugasa` usa `mogami`, `maya` usa `mogami`, `suzuya` usa `mogami`, `isuzu` usa `nagara`, `arashio` usa `fubuki`, `asashio` usa `fubuki`, `michishio` usa `fubuki`, `kazagumo` usa `fubuki`.
+Finché manca il modello giusto: `chokai` usa `takao`, `kinugasa` usa `aoba`, `maya` usa `takao`, `suzuya` usa `mogami`, `isuzu` usa `nagara`, `arashio` usa `fubuki`, `asashio` usa `fubuki`, `michishio` usa `fubuki`, `kazagumo` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

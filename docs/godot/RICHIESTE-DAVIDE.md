@@ -93,10 +93,11 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | La colonna sonora si deve sentire | in corso | «Migliorare suoni» |
 | 22/12 | Volare raso terra, senza «pull up» né rimbalzi | da provare | «Volare raso terra» |
 | 22/12 | Prendere spunto dal vecchio gioco, molto più movimentato | da provare | «Riempire ogni battaglia» |
-| 22/12 | Agenti autonomi veri: tutto ciò che si vede agisce e si può colpire | in corso | «Riempire ogni battaglia» |
-| 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto guidato | in corso | «Guidare il giocatore» |
-| 22/12 | Scuola di volo giocosa: «gira a sinistra» con la freccia | in corso | «Guidare il giocatore» |
-| 22/12 | Battaglia infinita su un atollo, rigenerata da sola, da cambiare per le occasioni (Natale) | in corso | «Creare la battaglia infinita» |
+| 22/12 | Agenti autonomi veri: tutto ciò che si vede agisce e si può colpire | da provare | «Riempire ogni battaglia» |
+| 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto guidato | da provare | «Guidare il giocatore» |
+| 22/12 | Scuola di volo giocosa: «gira a sinistra» con la freccia | da provare | «Guidare il giocatore» |
+| 22/12 | Battaglia infinita su un atollo, rigenerata da sola, da cambiare per le occasioni (Natale) | da provare | «Creare la battaglia infinita» |
 | 22/12 | Compattare, pulire memoria e contesto; dire a che gate si è e quanto manca | in corso | «Riordinare gate, memoria» |
+| 22/12 | Compattare sessione e contesto e consumare meno token (ripetuta): giri pieni, una prova completa, nessun controllo a orario | in corso | tutti (REGOLE-AGENTI 11-15) |
 | 22/12 | G6 solo web app; G7 rimandato ma progetto predisposto per Mac, Windows e Steam | in corso | vedi PIANO-GATE |
 | 22/12 | Nessuna richiesta persa nelle compattazioni | in corso | questo file |

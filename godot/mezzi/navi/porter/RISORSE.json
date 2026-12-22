@@ -1,0 +1,18 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Ricavato da «fletcher»: Cacciatorpediniere americano Fletcher DD-445 fatto con Meshy sull'account di Davide il 18/12/2026 (anteprima 01a2891b-89f8-7247-af3f-dbe7b998e143, rifinitura 01a2891c-b597-725d-a265-69fcd5ff1162); originale «fletcher-dd445.glb», 1,08 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Forma ricavata dalla nave «fletcher» con strumenti/modelli/parente.py: le quattro torri hanno due cannoni."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Ricavato da «fletcher»: Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Colore da lontano preso dalle immagini di «fletcher»."
+  }
+ ]
+}

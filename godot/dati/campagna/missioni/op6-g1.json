@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1943-04-07", "fuso": 11, "lat": -9.12, "lon": 160.14, "ora": 15.05, "livello": 0.35, "foschia": 0.2, "vento": [-3, 0, -2]},
  "area": {"centro": [-3000, -13500], "raggio_m": 15500, "tetto_m": 5500, "richiamo": "op6-g1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {},
+ "ripiego_modelli": {"farenholt": "fletcher", "sterett": "sims"},
  "punti": {"ritrovo": [-14500, 70, -12500], "tulagi": [5200, 300, -16600], "lunga": [-6000, 900, -2500]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [9980, 3460, -16760], "rotta": 240, "velocita": 84, "manetta": 0.8},
  "gruppi": [
@@ -27,8 +27,8 @@
  "navi": [
   {"id": "kanawha", "tipo": "petroliera", "classe": "petroliera", "parte": "usa", "pos": [3000, 0, -12500], "rotta": 250, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 9},
   {"id": "tappahannock", "tipo": "petroliera", "classe": "petroliera", "parte": "usa", "pos": [3800, 0, -11100], "rotta": 230, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 9},
-  {"id": "farenholt", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [2200, 0, -13900], "rotta": 240, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 9},
-  {"id": "sterett", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [4900, 0, -13600], "rotta": 250, "nodi": 14, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 9},
+  {"id": "farenholt", "tipo": "farenholt", "classe": "cacciatorpediniere", "parte": "usa", "pos": [2200, 0, -13900], "rotta": 240, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 9},
+  {"id": "sterett", "tipo": "sterett", "classe": "cacciatorpediniere", "parte": "usa", "pos": [4900, 0, -13600], "rotta": 250, "nodi": 14, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 9},
   {"id": "adhara", "tipo": "trasporto", "classe": "trasporto", "parte": "usa", "pos": [700, 0, -10700], "rotta": 220, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}, "resiste": 9}
  ],
  "bersagli": [],

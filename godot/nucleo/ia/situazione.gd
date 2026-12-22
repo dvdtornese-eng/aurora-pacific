@@ -100,6 +100,8 @@ func percepisci(a: Aereo, p: PilotaIA) -> void:
 			if e2 < aiuto_d and o.avanti().dot(e) > 0.85 * sqrt(e2) and compagno.avanti().dot(e) > 0.0:
 				aiuto_d = e2
 				aiuto = o
+		if o.riservato and a.agente:
+			continue      # è della missione: l'agente si difende da lui ma non va a cercarlo
 		if o.id == p.vietato:
 			continue      # troppi gli stanno già addosso (regola della missione): si difende da lui ma non lo sceglie
 		var voto: float = dist * (1.6 - 0.6 * avanti.dot(u))

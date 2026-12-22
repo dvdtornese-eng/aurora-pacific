@@ -31,7 +31,7 @@
 | d | trasporto | 16300, -760 | 215 | 0 |
 | bruciata | trasporto | 18400, -3380 | 300 | 0 |
 
-Finché manca il modello giusto: `mercantile` usa `trasporto`, `cisterna` usa `trasporto`.
+Finché manca il modello giusto: `mercantile` usa `trasporto`.
 
 ## Come va, secondo per secondo
 

@@ -3,6 +3,7 @@ extends Node
 ##   SCENA=res://prove/foto/vedi.tscn strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 --passo 30 \
 ##     --tocco=1.5 --foto=CARTELLA [--missione=dogfight] [--giorno=2026-12-22] [--aereo=f4u] [--seme=3] [--secondi=12] [--lingua=it] [--filtri=0,2,5]
 ## Con --razzi=METRI (missione libera) si parte in picchiata a tanti metri dalla loro portaerei, e i razzi partono a uno, due e tre secondi.
+## Con --pulita niente strumenti: solo la scena, per le figure del menu.
 ## Con --ripresa gioca la missione fino in fondo e fotografa la giocata migliore, una foto ogni 4 fotogrammi (bastano 10 al secondo: --passo 10).
 
 var _opzioni: Dictionary[String, String] = {}
@@ -64,6 +65,7 @@ func _ready() -> void:
 	Sessione.inizia(b, dati, int(scelte["seme"]), chi)
 	if dati.has("scuola"):
 		s.add_child(SegniScuola.new(s))
+	s.pezzi[&"interfaccia"].set(&"visible", not _opzioni.has("pulita"))
 	for quando: String in _opzioni.get("secondi", "12").split(","):
 		# si corre senza disegnare fino a un attimo prima (come prove/modelli/foto.gd)
 		Sessione.set_block_signals(true)

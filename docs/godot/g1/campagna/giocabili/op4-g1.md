@@ -44,7 +44,7 @@
 | mugford | cacciatorpediniere | -4400, 5100 | 300 | 16 |
 | patterson | cacciatorpediniere | -3200, 8900 | 300 | 16 |
 
-Finché manca il modello giusto: .
+Finché manca il modello giusto: `mugford` usa `sims`, `patterson` usa `sims`.
 
 ## Come va, secondo per secondo
 

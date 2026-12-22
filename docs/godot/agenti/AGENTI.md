@@ -21,7 +21,7 @@ La missione non lo guida passo per passo: gli dà un compito e un punto di contr
 | campo | obbligatorio | valori |
 |---|---|---|
 | `id` | sì | nome della squadra, unico (non quello di un gruppo o di una nave della missione) |
-| `cosa` | sì | `caccia`, `bombardiere`, `nave`, `carro`, `jeep`, `contraerea` |
+| `cosa` | sì | `caccia`, `bombardiere`, `nave`, `carro`, `jeep`, `contraerea`, `sbarco` (mezzi da sbarco: da una nave a una spiaggia, `da` → `punto`, e lì nascono i carri) |
 | `parte` | sì | `usa`, `giappone` |
 | `quanti` | sì | quanti sono |
 | `punto` | sì | punto di controllo: nome in `punti` della missione, oppure `[x, z]` |
@@ -31,8 +31,15 @@ La missione non lo guida passo per passo: gli dà un compito e un punto di contr
 | `da` | no | da dove arriva (e da dove rinasce) |
 | `rinasce_s` | no | dopo quanti secondi chi muore torna da `da`. Senza, muore e basta: è così che una battaglia va avanti all'infinito |
 
+**Già fatti** (22/12): `carro`, `jeep`, `contraerea`, `caccia`, `bombardiere` (solo `pattuglia`; per gli aerei `tipo` è obbligatorio e
+`punto` è un nome in `punti`, la sua quota è quella della pattuglia). **Ancora no**: `nave` rinata, `sbarco`, `colonna`.
+Altri campi: `sparsi_m` (quanto largo nascono), `efficacia` (contraerea, 0–1), `ingaggia_m`, `esperienza`, `quota_m`. Contraerea con
+`"tipo": "flak_76"` = cannone a scoppi invece della mitragliera. A terra un nuovo mezzo aspetta di non essere visto entro 1,2 km,
+in aria entro 3 km.
+
 ## Comandarli durante la partita (innesco della missione)
-`{"tipo": "agenti", "chi": "loro_carri", "compito": "attacca", "punto": "ponte"}` cambia compito e punto.
+`{"tipo": "agenti", "chi": "loro_carri", "compito": "attacca", "punto": "ponte"}` cambia compito e punto; con `"quanti": n` cambia
+quanti devono essere (chi è di troppo non rinasce).
 Nelle condizioni, `{"tipo": "vivi", "gruppo": "<id>", "almeno": n}` e `finiti` valgono anche per le squadre di agenti.
 
 Dal codice: `battaglia.schiera.aggiungi(voce)`, `battaglia.schiera.ordina(id, compito, punto)`, `battaglia.schiera.vivi(id)`.
@@ -40,6 +47,11 @@ Dal codice: `battaglia.schiera.aggiungi(voce)`, `battaglia.schiera.ordina(id, co
 ## Regole che valgono sempre
 - **Non decidono l'esito**: una missione si vince o si perde solo per le condizioni che li nominano. Gli agenti amici non attaccano i
   bersagli della missione e quelli nemici rientrano nel limite di quanti possono stare addosso al giocatore insieme.
+- **Partite senza fine**: chi rinasce è un mezzo nuovo con un id nuovo; il morto esce da ogni elenco per id (mezzi, carichi,
+  fattori dei colpi, viste, scie, fuochi, motore della missione). Una partita di 40 minuti non cresce.
+- **Si rinasce fuori vista**: mai entro 3 km e nel campo visivo di chi gioca; altrimenti si aspetta. Vale anche per le navi.
+- **Chi ha colpito chi** si legge dagli eventi (`ABBATTUTO`, `ESPLOSIONE`, navi colpite): `da` è chi ha sparato, e
+  `battaglia.schiera.cosa(id)` dice che cos'è il colpito.
 - **Deterministici**: stesso seme e stessi comandi, stessa partita (replay e classifiche).
 - **Dettaglio secondo la distanza**: vicino sono completi (volo vero, danni, proiettili veri); lontano sono semplici (si muovono e si
   sparano a probabilità). Il passaggio non sposta niente.

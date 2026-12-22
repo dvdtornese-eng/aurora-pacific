@@ -124,13 +124,13 @@ func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
 	SceltaVolo._pronte = []
 
 
-func prova_i_cinque_voli() -> void:
+func prova_i_voli_da_scegliere() -> void:
 	var v: Dictionary = prima()
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
 	var carte: Array[CartaVolo] = (m.sopra as SchermoBattaglie).carte
-	uguale(carte.size(), 6 if Modi.ha(&"scuola") else 5, "campagna, dogfight, sopravvivenza, battaglia libera, sfida del giorno (e la scuola, quando c'è)")
+	uguale(carte.size(), 7 if Modi.ha(&"scuola") else 6, "campagna, battaglia infinita, dogfight, sopravvivenza, battaglia libera, sfida del giorno (e la scuola, quando c'è)")
 	for formato: String in ["844x390", "667x375"]:
 		var di_lato: MenuPrincipale = await menu_in(schermo(formato))
 		di_lato.apri_voce(&"volo")

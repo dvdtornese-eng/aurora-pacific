@@ -152,7 +152,6 @@ func prova_ponte_e_ascensori() -> void:
 func prova_texture_e_facce_visibili() -> void:
 	for s: SchedaMezzo in _navi():
 		var n: Node3D = _monta(s)
-		var base: String = "%s/%s" % [s.scena.get_base_dir(), s.id]              # l'idrovolante ammarato usa le immagini dell'aereo
 		var nomi: Dictionary[String, bool] = {}
 		for m: MeshInstance3D in _maglie(n):
 			for i: int in m.mesh.get_surface_count():
@@ -163,7 +162,7 @@ func prova_texture_e_facce_visibili() -> void:
 		for nome: String in nomi:
 			if nome == "vetro":                                              # il vetro non ha immagini (vestito.gd)
 				continue
-			var b: String = base + ("" if nome == "vernice" else "_" + nome)
+			var b: String = Vestito.base_immagini(s, nome)                              # una nave ricavata veste le immagini della sua base
 			for mappa: String in (["colore"] if nome == "lontano" else ["colore", "orm", "normali"]):
 				var t: Texture2D = load("%s_%s.webp" % [b, mappa]) as Texture2D
 				if nome == "lontano":

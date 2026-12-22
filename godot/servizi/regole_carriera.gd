@@ -175,6 +175,17 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	return rapporto
 
 
+## una battaglia infinita ({punti, episodi}) nei suoi primati: stanno nel blocco di questo gioco, il web non li conosce. Vero se è il record
+static func infinita(c: Dictionary, esito: Dictionary) -> bool:
+	var s: Dictionary = (c.get_or_add(DocumentoCarriera.CHIAVE, {}) as Dictionary).get_or_add("infinita", {"partite": 0, "record": 0, "episodi": 0})
+	var punti: int = Carriera.intero(esito.get("punti", 0))
+	var primato: bool = punti > s["record"]
+	s["partite"] += 1
+	s["record"] = maxi(s["record"], punti)
+	s["episodi"] = maxi(s["episodi"], Carriera.intero(esito.get("episodi", 0), 999))
+	return primato
+
+
 ## una partita di sopravvivenza nella sua classifica (gli stessi campi del gioco web). Se è la sfida del giorno
 ## (`giorno`, `sfida`) conta anche fra quelle di oggi. Restituisce {record, oggi, meglio_oggi}: primato di sempre, primato di oggi, punti da battere oggi
 static func sopravvivenza(c: Dictionary, esito: Dictionary) -> Dictionary:

@@ -32,6 +32,15 @@ const PUNTO_IN_CIELO: float = 300.0     ## m sul terreno: un punto più alto è 
 enum Fase { ARRIVA, GIU, FUORI }
 
 
+## lontano da chi gioca un agente ragiona un passo ogni AGENTE_OGNI: a quella distanza non si nota, e il telefono respira
+const AGENTE_LONTANO: float = 3000.0
+const AGENTE_OGNI: int = 3
+
+
+static func _di_rado(b: Battaglia, a: Aereo) -> bool:
+	return a.agente and (b.passo_n + a.id) % AGENTE_OGNI != 0 and (a.pos - b.giocatore.pos).length_squared() > AGENTE_LONTANO * AGENTE_LONTANO
+
+
 static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	var sq: Squadriglia = g.sq
 	if sq == null or not g.in_volo:
@@ -68,14 +77,18 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		if sq.ordine == Squadriglia.Ordine.FORM_UP and sq.libero[i] == 0:
 			p.tempo += dt                 # bombardieri e scorta stretta: niente da decidere
 		elif sq.comandato[i] == 0:
-			p.decidi(a, b.sit, dt)
+			if _di_rado(b, a):
+				p.tempo += dt             # agente lontano: tiene la rotta che aveva
+			else:
+				p.decidi(a, b.sit, dt)
 		elif tesse:
 			p.tempo += dt
 	for a: Aereo in sq.membri:
 		# in finale non si scansa: chi gli volava accanto per coprirlo lo spingeva fuori dalla pista (op5-m2, 22/12)
 		if g.compito["tipo"] == "atterra" and g.fase.get(a.id, Fase.ARRIVA) == Fase.GIU:
 			continue
-		Formazione.evita(a, b.aerei, sq.apertura)
+		if not _di_rado(b, a):
+			Formazione.evita(a, b.aerei, sq.apertura)
 		if g.fase.get(a.id, Fase.ARRIVA) != Fase.GIU:
 			sq._suolo(a)
 
@@ -454,7 +467,7 @@ static func _prede(b: Battaglia, g: GruppoMissione, prede: Array[Aereo]) -> void
 		var meglio: Aereo = null
 		var costo: float = INF
 		for o: Aereo in prede:
-			if o.id == p.vietato:
+			if o.id == p.vietato or (o.riservato and a.agente):
 				continue
 			var c: float = (o.pos - a.pos).length() + 900.0 * float(presi.get(o.id, 0))
 			if p.centro != null:             # a parità, chi è più vicino a chi gioca: la mischia sta dove la si vede

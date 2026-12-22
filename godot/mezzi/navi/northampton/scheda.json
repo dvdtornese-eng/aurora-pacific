@@ -1,0 +1,125 @@
+{
+ "id": "northampton",
+ "categoria": "nave",
+ "nome": "Incrociatore classe Northampton",
+ "versione": 1,
+ "veste": "minneapolis",
+ "misure": [
+  20.1,
+  46.92,
+  182.9
+ ],
+ "scatola": [
+  [
+   -10.113,
+   -5.836,
+   -91.474
+  ],
+  [
+   9.987,
+   41.081,
+   91.426
+  ]
+ ],
+ "scena": "res://mezzi/navi/northampton/northampton.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 52152,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Northampton e, per lo stesso profilo, la classe Portland (Portland, Indianapolis).",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1200,
+ "pescaggio": 5.92,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    9.069,
+    -53.675
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    12.092,
+    -38.164
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    5.995,
+    59.593
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    25.191,
+    -28.572
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    25.191,
+    14.286
+   ],
+   [
+    0.0,
+    25.191,
+    -12.245
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    40.305,
+    -15.306
+   ]
+  ],
+  "bocche": [
+   [
+    -7.461,
+    11.084,
+    -14.286
+   ],
+   [
+    7.461,
+    11.084,
+    -14.286
+   ],
+   [
+    -7.461,
+    11.084,
+    2.041
+   ],
+   [
+    7.461,
+    11.084,
+    2.041
+   ]
+  ]
+ },
+ "da_rifare": [
+  "L'albero di prua a treppiede non c'è."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Northampton-class_cruiser",
+  "forma": "ricavata dal modello «minneapolis» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}
