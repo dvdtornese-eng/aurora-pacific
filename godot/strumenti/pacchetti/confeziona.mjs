@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { RADICE, godot } from '../collaudi/comune.mjs';
+import { RADICE, LAVORO, godot } from '../collaudi/comune.mjs';
 import { difettiMotore } from '../web/motore/controlla-motore.mjs';
 
 const op = {};
@@ -26,12 +26,18 @@ const esegui = (che, comando, argomenti) => {
   return tutto;
 };
 
-if (!op.zip) esegui('risorse per il browser', process.execPath, [path.join(GIOCO, 'strumenti/collaudi/piattaforme/esporta.mjs'), ...'--progetto gioco --per web --puro true --zip true --impacchetta false'.split(' ')]);
+if (!op.zip) {
+  esegui('risorse per il browser', process.execPath, [path.join(GIOCO, 'strumenti/collaudi/piattaforme/esporta.mjs'), ...'--progetto gioco --per web --puro true --zip true --impacchetta false'.split(' ')]);
+  console.log(esegui('maglie', GODOT, ['--headless', '--path', path.join(LAVORO, 'gioco-web'), '-s', path.join(GIOCO, 'strumenti/pacchetti/controlla_maglie.gd')]).match(/MAGLIE.*/)?.[0]);
+}
 
 fs.mkdirSync(IN, { recursive: true });
-const righe = esegui('pacchetti', GODOT, ['--headless', '--path', GIOCO, '-s', path.join(GIOCO, 'strumenti/pacchetti/dividi.gd'), '--', ZIP, IN]).split('\n').filter((r) => /^PACCHETTO/.test(r));
+const aperto = fs.mkdtempSync(path.join(os.tmpdir(), 'risorse-web-'));
+esegui('zip aperto', 'unzip', ['-q', ZIP, '-d', aperto]);
+const righe = esegui('pacchetti', GODOT, ['--headless', '--path', GIOCO, '-s', path.join(GIOCO, 'strumenti/pacchetti/dividi.gd'), '--', aperto, IN]).split('\n').filter((r) => /^PACCHETTO/.test(r));
 if (righe.length < 2) { console.error('dividi.gd non ha scritto i pacchetti'); process.exit(1); }
 console.log(righe.join('\n'));
+fs.rmSync(aperto, { recursive: true, force: true });
 
 const vuoto = fs.mkdtempSync(path.join(os.tmpdir(), 'motore-web-'));
 const gioco = fs.readFileSync(path.join(GIOCO, 'project.godot'), 'utf8'), nome = gioco.match(/^config\/name=.*$/m)[0];

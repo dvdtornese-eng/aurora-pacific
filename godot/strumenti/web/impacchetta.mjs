@@ -46,17 +46,19 @@ async function spezza(file, etichetta, anche_br = false) {
   return { byte: intero.length, pezzi: taglia(gz, ''), ...(br && { br: taglia(br, '-br') }) };
 }
 
-const [motore, gioco] = await Promise.all([spezza(path.join(DA, 'index.wasm'), 'motore', true), spezza(path.join(DA, 'index.pck'), 'gioco', true)]);
-const file = { 'index.wasm': motore, 'index.pck': gioco };
 const pacchetti = {};
-const altri = path.join(DA, 'pacchetti');
-if (fs.existsSync(altri)) {
-  for (const f of fs.readdirSync(altri).filter((n) => n.endsWith('.pck')).sort()) {
-    const nome = f.slice(0, -4);
-    if (!/^[a-z0-9_-]+$/.test(nome)) { console.error(`nome di pacchetto non ammesso: ${f}`); process.exit(1); }
-    pacchetti[nome] = await spezza(path.join(altri, f), nome, nome === 'volo');
-  }
-}
+const altri = path.join(DA, 'pacchetti'), nomi = !fs.existsSync(altri) ? []
+  : fs.readdirSync(altri).filter((n) => n.endsWith('.pck')).sort().map((f) => f.slice(0, -4));
+const storto = nomi.find((n) => !/^[a-z0-9_-]+$/.test(n));
+if (storto) { console.error(`nome di pacchetto non ammesso: ${storto}.pck`); process.exit(1); }
+const partono = [spezza(path.join(DA, 'index.wasm'), 'motore', true), spezza(path.join(DA, 'index.pck'), 'gioco', true)];
+if (nomi.includes('volo')) partono.push(spezza(path.join(altri, 'volo.pck'), 'volo', true));   // i lunghi subito, gli altri quattro alla volta
+const fatti = {}, fila = nomi.filter((n) => n !== 'volo');
+await Promise.all([0, 1, 2, 3].map(async () => { for (let n; (n = fila.shift());) fatti[n] = await spezza(path.join(altri, `${n}.pck`), n); }));
+const [motore, gioco, volo] = await Promise.all(partono);
+if (volo) fatti.volo = volo;
+const file = { 'index.wasm': motore, 'index.pck': gioco };
+for (const n of nomi) pacchetti[n] = fatti[n];
 
 // ciò che serve al motore, dalla pagina che ha scritto Godot
 const pagina = fs.readFileSync(path.join(DA, 'index.html'), 'utf8');
