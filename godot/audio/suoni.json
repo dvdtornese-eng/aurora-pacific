@@ -3,11 +3,11 @@
  "cartella": "res://audio/suoni/",
  "tetto_voci": { "mobile": 32, "low": 32, "altri": 56 },
  "kill_cam_mondo_db": -9.0,
- "radio_abbassa_db": -10.0,
+ "radio_abbassa_db": -12.0,
  "voce_db": 2.0,
 
  "radio": {
-  "_come_si_legge": "La radio di battaglia (audio/coda_radio.gd). attesa_massima_s: chi aspetta di più si scarta. respiro_s: pausa fra due battute (respiro_urgente_s per le urgenze). ripeti_dopo_s: la stessa frase non prima di così. stacco_s: quanto si sfuma chi viene interrotto. abbassa_ancora_s: il mondo resta basso tanto dopo l'ultima voce. senza_voce: quanto tiene il canale una battuta non registrata. voci: chi ha un timbro suo, «altre» vale per tutti i piloti. timbri: radio = filtro, squelch e fruscio; alti_hz e bassi_hz = la banda; fruscio_db e voce_db = correzioni; sotto = anelli sotto la voce (righe di «suoni»). nomi: chi parla, nei sottotitoli. sistema: le frasi dette da sé (radio_*), pausa_s fra due richieste.",
+  "_come_si_legge": "La radio di battaglia (audio/coda_radio.gd). attesa_massima_s: chi aspetta di più si scarta. respiro_s: pausa fra due battute (respiro_urgente_s per le urgenze). ripeti_dopo_s: la stessa frase non prima di così. stacco_s: quanto si sfuma chi viene interrotto. abbassa_ancora_s: il mondo resta basso tanto dopo l'ultima voce. senza_voce: quanto tiene il canale una battuta non registrata. voci: chi ha un timbro suo, «altre» vale per tutti i piloti. timbri: radio = filtro, squelch e fruscio; alti_hz e bassi_hz = la banda; fruscio_db e voce_db = correzioni (alla radio +6: il filtro toglie tanto livello; misurato); sotto = anelli sotto la voce (righe di «suoni»). nomi: chi parla, nei sottotitoli. sistema: le frasi dette da sé (radio_*), pausa_s fra due richieste.",
   "attesa_massima_s": 8.0,
   "respiro_s": 0.3,
   "respiro_urgente_s": 0.12,
@@ -20,9 +20,9 @@
   "voci": { "controllo": "terra", "mitragliere": "interfono" },
   "altre": "aereo",
   "timbri": {
-   "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 0 },
-   "aereo": { "radio": true, "alti_hz": 360, "bassi_hz": 3100, "sporco": 0.28, "fruscio_db": 1, "voce_db": 0, "sotto": ["radio_motore"] },
-   "interfono": { "radio": false, "voce_db": 2, "sotto": ["interfono_vento", "interfono_motore"] }
+   "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
+   "aereo": { "radio": true, "alti_hz": 360, "bassi_hz": 3100, "sporco": 0.28, "fruscio_db": 1, "voce_db": 6, "sotto": ["radio_motore"] },
+   "interfono": { "radio": false, "voce_db": -4, "sotto": ["interfono_vento", "interfono_motore"] }
   },
   "nomi": { "controllo": "MIDWAY", "capo": "LEADER", "tre": "RED THREE", "quattro": "RED FOUR", "sei": "SIX", "otto": "EIGHT", "mitragliere": "GUNNER", "gregario": "WINGMAN" },
   "sistema": {

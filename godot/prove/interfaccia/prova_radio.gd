@@ -36,6 +36,8 @@ func _monta() -> void:
 func _avanti(secondi: float) -> void:
 	for i: int in int(ceil(secondi / DT - 0.001)):
 		d.fotogramma(DT)
+		if i % 60 == 59:
+			await fotogrammi(1)
 
 
 func _evento(tipo: Evento.Tipo, nome: StringName = &"", forza: float = 1.0, chi: int = -1, da: int = -1) -> void:
@@ -82,6 +84,9 @@ func prova_la_missione_op3m1_una_voce_per_volta() -> void:
 			n += 1
 		d.fotogramma(PASSO)
 		t += PASSO
+		# un fotogramma vero ogni tanto: il mixer lavora in tempo vero e va lasciato smaltire le voci fermate
+		if int(t / PASSO) % 30 == 0:
+			await fotogrammi(1)
 		if coda.in_corso != prima:
 			if prima != null:
 				turni.back()["a"] = t
@@ -122,6 +127,8 @@ func prova_chi_aspetta_piu_di_otto_secondi_si_scarta() -> void:
 	var sentite: Array[String] = []
 	for i: int in int(20.0 / DT):
 		d.fotogramma(DT)
+		if i % 60 == 0:
+			await fotogrammi(1)
 		if _parla() != "" and not _parla() in sentite:
 			sentite.append(_parla())
 	uguale(sentite, ["fuoco", "seconda"] as Array[String], "la terza, dopo 10 s, non serve più")
@@ -136,6 +143,8 @@ func prova_chi_aspetta_piu_di_otto_secondi_si_scarta() -> void:
 		_dire(b)
 	for i: int in int(20.0 / DT):
 		d.fotogramma(DT)
+		if i % 60 == 0:
+			await fotogrammi(1)
 		if _parla() != "" and not _parla() in sentite:
 			sentite.append(_parla())
 	cfg["attesa_massima_s"] = vera
@@ -145,31 +154,31 @@ func prova_chi_aspetta_piu_di_otto_secondi_si_scarta() -> void:
 func prova_priorita_urgenze_e_ripetizioni() -> void:
 	_monta()
 	_dire("fuoco")
-	_avanti(1.0)
+	await _avanti(1.0)
 	uguale(_parla(), "fuoco", "parla")
 	verifica(not coda.chiama(&"op3-m1.radio.fuoco"), "la stessa frase non entra due volte")
 	coda.chiama(&"radio_in_coda")
 	var pieno: float = d.parlato.lettore.volume_db
-	_avanti(0.06)
+	await _avanti(0.06)
 	uguale(_parla(), "fuoco", "lo stacco non è uno schiocco: un attimo di sfumatura")
 	verifica(d.parlato.lettore.volume_db < pieno - 4.0, "che scende di %.1f dB" % (pieno - d.parlato.lettore.volume_db))
-	_avanti(0.3)
+	await _avanti(0.3)
 	uguale(String(coda.in_corso.chiave), "radio_in_coda", "l'urgenza passa subito")
 	coda.chiama(&"radio_quota")
-	_avanti(0.5)
+	await _avanti(0.5)
 	uguale(String(coda.in_corso.chiave), "radio_in_coda", "un'urgenza non taglia un'altra urgenza")
-	_avanti(1.5)
+	await _avanti(1.5)
 	uguale(String(coda.in_corso.chiave), "radio_quota", "viene subito dopo")
-	_avanti(3.0)
+	await _avanti(3.0)
 	verifica(coda.in_corso == null and coda.attesa.is_empty(), "la frase tagliata non ritorna")
 	# la 1 passa davanti alla 2, anche se arriva dopo
 	d.azzera()
 	d.fotogramma(DT)
 	_dire("ordine")
-	_avanti(0.2)
+	await _avanti(0.2)
 	coda.chiama(&"radio_abbattuto")
 	coda.chiama(&"radio_fumo")
-	_avanti(5.0)
+	await _avanti(5.0)
 	uguale(String(coda.in_corso.chiave), "radio_fumo", "priorità 1 prima della 2")
 	# l'urgenza detta dalla missione: la «picchiata» taglia anche se la voce registrata dice 1 o 0
 	verifica(coda._urgenti.has(&"op3-m1_radio_picchiata"), "gli inneschi urgenti della missione contano")
@@ -177,9 +186,9 @@ func prova_priorita_urgenze_e_ripetizioni() -> void:
 	d.azzera()
 	d.fotogramma(DT)
 	_dire("giu")
-	_avanti(3.0)
+	await _avanti(3.0)
 	verifica(not coda.chiama(&"op3-m1.radio.giu"), "appena detta, no")
-	_avanti(10.0)
+	await _avanti(10.0)
 	verifica(coda.chiama(&"op3-m1.radio.giu"), "dieci secondi dopo, sì")
 
 
@@ -225,21 +234,21 @@ func prova_con_lo_strumento_radio_spento_resta_l_interfono() -> void:
 	_monta()
 	_dire("fuoco")
 	_dire("seconda")
-	_avanti(0.5)
+	await _avanti(0.5)
 	_evento(Evento.Tipo.STRUMENTO, &"radio", 0.0)
-	_avanti(0.3)
+	await _avanti(0.3)
 	verifica(coda.in_corso == null and coda.attesa.is_empty(), "la voce via radio si perde, anche quella in attesa")
 	_dire("ordine")
-	_avanti(0.5)
+	await _avanti(0.5)
 	verifica(coda.in_corso == null and coda.attesa.is_empty() and not d.parlato.aperto, "le nuove non arrivano")
 	_dire("caccia", "op3-m2")
-	_avanti(0.5)
+	await _avanti(0.5)
 	verifica(coda.in_corso != null and coda.in_corso.chi == &"mitragliere" and d.parlato.lettore.playing, "il mitragliere si sente")
 	_evento(Evento.Tipo.STRUMENTO, &"bussola", 0.0)
 	_evento(Evento.Tipo.STRUMENTO, &"radio", 1.0)
-	_avanti(5.0)
+	await _avanti(5.0)
 	_dire("ordine")
-	_avanti(0.5)
+	await _avanti(0.5)
 	uguale(_parla(), "ordine", "riaccesa, si risente")
 
 
@@ -247,16 +256,16 @@ func prova_una_battuta_che_manca_non_rompe_nulla() -> void:
 	_monta()
 	verifica(not ResourceLoader.exists("res://personaggi/voci/en/op3-m3_radio_flotta.res"), "op3-m3 non è registrata (se lo è, cambiare esempio)")
 	_dire("flotta", "op3-m3")
-	_avanti(0.3)
+	await _avanti(0.3)
 	verifica(coda.in_corso != null and coda.in_corso.voce == null, "tiene il canale")
 	verifica(not d.parlato.lettore.playing and d.parlato.trasmette, "si sente solo il canale che si apre")
 	verifica(_squelch() == 1, "lo squelch")
 	uguale(coda.sottotitolo().get("testo", ""), Campagna.testo(&"op3-m3.radio.flotta", StringName(Traduzioni.lingua)), "resta il testo")
-	_avanti(12.0)
+	await _avanti(12.0)
 	verifica(coda.in_corso == null, "e poi libera il canale")
 	_dire("questa_non_esiste")
 	_evento(Evento.Tipo.RADIO, &"frase senza chiave.")
-	_avanti(8.0)
+	await _avanti(8.0)
 	verifica(coda.in_corso == null and coda.attesa.is_empty(), "anche una chiave sconosciuta passa senza danni")
 
 
@@ -268,7 +277,7 @@ func prova_ogni_voce_ha_il_suo_timbro() -> void:
 		d.azzera()
 		d.fotogramma(DT)
 		_evento(Evento.Tipo.RADIO, c[0])
-		_avanti(0.2)
+		await _avanti(0.2)
 		uguale(d.parlato.timbro, c[1], "%s: timbro di %s" % [c[0], coda.in_corso.chi])
 		var sotto: Array = d.parlato._strati.map(func(s: StratoAudio) -> StringName: return s.scheda.chiave)
 		alti[c[1]] = (BusAudio.effetto(&"Voci", "radio_alti") as AudioEffectHighPassFilter).cutoff_hz
@@ -282,7 +291,7 @@ func prova_ogni_voce_ha_il_suo_timbro() -> void:
 						"interfono: niente filtro né squelch, vento dietro %s" % [sotto])
 	verifica(alti[&"terra"] > alti[&"aereo"], "da terra la banda è più stretta che da un aereo")
 	_evento(Evento.Tipo.STRUMENTO, &"radio", 1.0)
-	_avanti(6.0)
+	await _avanti(6.0)
 	verifica(d.parlato._strati.is_empty() and d.voci.voci.all(func(v: VoceAudio) -> bool: return not String(v.scheda.chiave).begins_with("interfono")),
 			"finita la battuta, il sotto si spegne")
 
@@ -322,47 +331,49 @@ func prova_le_frasi_di_sistema() -> void:
 	var ascolta: Callable = func() -> void:
 		for i: int in int(5.0 / DT):
 			d.fotogramma(DT)
+			if i % 60 == 59:
+				await fotogrammi(1)
 			if coda.in_corso != null and not String(coda.in_corso.chiave) in dette:
 				dette.append(String(coda.in_corso.chiave))
 	for i: int in 4:
 		_evento(Evento.Tipo.ABBATTUTO, &"", 1.0, zeri[i].id, io.id)
 		dette.clear()
-		ascolta.call()
+		await ascolta.call()
 		uguale(dette, (["radio_abbattuto"] if i % 3 == 0 else []) as Array[String], "caccia abbattuto n. %d" % (i + 1))
-		_avanti(20.0)
+		await _avanti(20.0)
 	dette.clear()
 	_evento(Evento.Tipo.ABBATTUTO, &"", 1.0, zeri[5].id, p.aerei[1].id)
-	ascolta.call()
+	await ascolta.call()
 	uguale(dette, ["radio_bombardiere_giu"] as Array[String], "un bombardiere giù")
 	# i colpi: da dietro sì, di fronte no
 	dette.clear()
 	zeri[4].pos = io.pos + io.avanti() * 200.0
 	_evento(Evento.Tipo.COLPO_AEREO, &"", 1.0, io.id, zeri[4].id)
-	ascolta.call()
+	await ascolta.call()
 	uguale(dette, [] as Array[String], "di fronte lo vedi da te")
 	zeri[4].pos = io.pos - io.avanti() * 200.0
 	_evento(Evento.Tipo.COLPO_AEREO, &"", 1.0, io.id, zeri[4].id)
-	ascolta.call()
+	await ascolta.call()
 	uguale(dette, ["radio_in_coda"] as Array[String], "in coda")
 	dette.clear()
 	_evento(Evento.Tipo.FUMO, &"nero", 0.8, io.id)
-	ascolta.call()
+	await ascolta.call()
 	uguale(dette, ["radio_fumo"] as Array[String], "fumo dal giocatore")
 	dette.clear()
 	var quota: float = io.pos.y
 	var vel: Vector3 = io.vel
 	io.pos.y = p.mondo.quota_suolo(io.pos.x, io.pos.z) + 60.0
 	io.vel = Vector3(100.0, -30.0, 0.0)
-	ascolta.call()
+	await ascolta.call()
 	uguale(dette, ["radio_quota"] as Array[String], "il mare arriva")
 	io.pos.y = quota
 	io.vel = vel
 	# la missione ha già detto la sua: la notizia di sistema tace
-	_avanti(25.0)
+	await _avanti(25.0)
 	dette.clear()
 	_dire("primo")
 	_evento(Evento.Tipo.ABBATTUTO, &"", 1.0, zeri[5].id, io.id)
-	_avanti(20.0)
+	await _avanti(20.0)
 	verifica(coda.attesa.is_empty(), "niente in attesa")
 	uguale(String(coda._dette.keys().back()), "op3-m1_radio_primo", "una voce sola per lo stesso fatto")
 	# senza gregari nessuno può dirlo
@@ -372,29 +383,31 @@ func prova_le_frasi_di_sistema() -> void:
 		a.vivo = a == io or a.squadra == Mezzo.GIAPPONE
 	_evento(Evento.Tipo.COLPO_AEREO, &"", 1.0, io.id, zeri[4].id)
 	dette.clear()
-	ascolta.call()
+	await ascolta.call()
 	uguale(dette, [] as Array[String], "da solo, silenzio")
 	_evento(Evento.Tipo.ABBATTUTO, &"", 1.0, io.id, zeri[4].id)
-	ascolta.call()
+	await ascolta.call()
 	uguale(dette, ["radio_disperso"] as Array[String], "ma la base ti chiama")
 
 
 func prova_il_mondo_scende_e_non_pompa() -> void:
-	uguale(_buco_fra_due_battute() <= -8.0, true, "fra due battute attaccate il mondo resta giù")
+	uguale((await _buco_fra_due_battute()) <= -8.0, true, "fra due battute attaccate il mondo resta giù")
 	# il guasto apposta: senza la tenuta risale fra l'una e l'altra
 	var cfg: Dictionary = d.tab.grezza["radio"]
 	var vera: float = cfg["abbassa_ancora_s"]
 	cfg["abbassa_ancora_s"] = 0.0
-	verifica(_buco_fra_due_battute() > -8.0, "senza la tenuta la prova se ne accorge")
+	verifica((await _buco_fra_due_battute()) > -8.0, "senza la tenuta la prova se ne accorge")
 	cfg["abbassa_ancora_s"] = vera
-	_avanti(3.0)
+	# il livello del bus lo aggiorna il mixer, in tempo vero: lo squelch di chiusura deve finire davvero
+	await radice.get_tree().create_timer(0.6).timeout
+	await _avanti(3.0)
 	vicino(d.abbassamento, 0.0, 0.01, "poi il mondo torna su")
 	# vale anche per l'interfono e per un'urgenza
 	for nome: StringName in [&"op3-m2.radio.caccia", &"radio_in_coda"]:
 		d.azzera()
 		d.fotogramma(DT)
 		_evento(Evento.Tipo.RADIO, nome)
-		_avanti(0.3)
+		await _avanti(0.3)
 		verifica(d.abbassamento <= -8.0, "%s: il mondo scende di %.1f dB" % [nome, d.abbassamento])
 
 
