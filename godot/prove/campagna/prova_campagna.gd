@@ -93,30 +93,48 @@ func prova_apertura_finisce_dove_comincia_il_gioco() -> void:
 func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op3-m1", [&"f4f", &"f4f", &"b5n", &"a6m", &"f4f"], 27)
 	_soggetti(&"op3-m2", [&"tbf", &"tbf", &"hiryu", &"a6m", &"tbf"], 23)
+	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
+	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
+	uguale(chi.cerca(&"gregario_16").tipo, &"tbd", "op3-m3: gli Zero dell'apertura inseguono i siluranti")
 
 
 func _soggetti(id: StringName, attesi: Array[StringName], in_volo: int) -> void:
-	var m: Dictionary = Campagna.missione(id)
-	var p: PartitaFinta = PartitaFinta.new()
-	var numero: int = 0
-	for g: Dictionary in [m["giocatore"]] + (m["gruppi"] as Array):
-		for i: int in int(g.get("quanti", 1)):
-			var a: Aereo = Aereo.new()
-			a.id = numero
-			a.tipo = StringName(g["tipo"])
-			a.squadra = Mezzo.USA if g["parte"] == "usa" else Mezzo.GIAPPONE
-			p.aerei.append(a)
-			numero += 1
-	p.giocatore = p.aerei[0]
-	uguale(numero, in_volo, "%s: aerei in volo" % id)
-	for n: Dictionary in m.get("navi", []):
-		var nave: Nave = Nave.new()
-		nave.id = numero
-		nave.tipo = StringName(n["tipo"])
-		p.navi.append(nave)
-		numero += 1
+	var p: PartitaFinta = _in_scena(Campagna.missione(id))
+	uguale(p.aerei.size(), in_volo, "%s: aerei in volo all'inizio" % id)
 	var tipi: Array[StringName] = []
 	for q: Dictionary in Campagna.apertura(id).inquadrature:
 		var chi: Mezzo = p.cerca(q["chi"])
 		tipi.append(chi.tipo if chi != null else &"nessuno")
 	uguale(tipi, attesi, "%s: chi si vede in ogni inquadratura" % id)
+
+
+## la missione come la mette in scena il motore: prima gli aerei, nell'ordine dei gruppi, poi le navi. Chi è in attesa non c'è ancora
+func _in_scena(m: Dictionary) -> PartitaFinta:
+	var p: PartitaFinta = PartitaFinta.new()
+	for g: Dictionary in [m["giocatore"]] + (m["gruppi"] as Array):
+		for i: int in (0 if g.get("in_attesa", false) else int(g.get("quanti", 1))):
+			var a: Aereo = Aereo.new()
+			a.id = p.aerei.size()
+			a.tipo = StringName(g["tipo"])
+			a.squadra = Mezzo.USA if g["parte"] == "usa" else Mezzo.GIAPPONE
+			p.aerei.append(a)
+	p.giocatore = p.aerei[0]
+	for n: Dictionary in m.get("navi", []):
+		var nave: Nave = Nave.new()
+		nave.id = p.aerei.size() + p.navi.size()
+		nave.tipo = StringName(n["tipo"])
+		p.navi.append(nave)
+	return p
+
+
+## op3-m3: si comincia a quota di picchiata, con il sole alle spalle, e il bersaglio davanti
+func prova_partenze_della_picchiata() -> void:
+	var m: Dictionary = Campagna.missione(&"op3-m3")
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	var kaga: Vector3 = Campagna.partenza(m, &"kaga")
+	verifica((kaga - io).slide(Vector3.UP).normalized().dot(avanti) > 0.97, "la Kaga è davanti al muso")
+	verifica(io.y > 4500.0, "si parte da più di 4500 metri")
+	verifica(avanti.dot(Campagna.verso(100.0)) < -0.9, "il sole della mattina, a est, resta alle spalle")
+	verifica((Campagna.partenza(m, &"akagi") - io).dot(avanti.cross(Vector3.UP)) > 2000.0, "l'altra portaerei è a destra")
+	verifica(Campagna.partenza(m, &"zero_bassi").y < 400.0, "la caccia giapponese è in basso")

@@ -79,22 +79,22 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 4:07 |  | controllo: «Picchiatori sopra Eastern Island! Fermateli!» |
 | 4:22 |  | quattro: «Si buttano! Vanno giù!» |
 | 4:27 | cade val (giocatore) |  |
-| 4:57 | bersaglio perso: mensa |  |
-| 4:57 | bersaglio perso: comando |  |
-| 4:57 | obiettivo riuscito: difendi |  |
-| 4:57 | esito: vittoria |  |
-| 4:57 |  | controllo: «Se ne vanno. Cessato allarme su Midway.» |
-| 4:57 | comincia la fase cessato_allarme |  |
-| 5:00 |  | capo: «Bel lavoro, Due. Il campo c'è ancora.» |
+| 4:48 | bersaglio perso: mensa |  |
+| 4:48 | bersaglio perso: comando |  |
+| 4:48 | obiettivo riuscito: difendi |  |
+| 4:48 | esito: vittoria |  |
+| 4:48 |  | controllo: «Se ne vanno. Cessato allarme su Midway.» |
+| 4:48 | comincia la fase cessato_allarme |  |
+| 4:51 |  | capo: «Bel lavoro, Due. Il campo c'è ancora.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Bersagli in piedi | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|---|
-| fermo | sconfitta | 5:04 | 0 | 0 su 6 | 100% | 0 |
-| scarso | sconfitta | 5:04 | 4 | 2 su 6 | 9% | 0 |
-| medio | vittoria | 5:13 | 8 | 3 su 6 | 32% | 2 |
-| bravo | vittoria | 5:08 | 14 | 6 su 6 | 70% | 3 |
+| fermo | sconfitta | 4:55 | 0 | 0 su 6 | 100% | 0 |
+| scarso | sconfitta | 4:55 | 3 | 1 su 6 | 13% | 0 |
+| medio | vittoria | 5:04 | 8 | 3 su 6 | 34% | 2 |
+| bravo | vittoria | 4:59 | 14 | 6 su 6 | 71% | 3 |
 | asso | vittoria | 3:20 | 15 | 6 su 6 | 92% | 3 |
 | abbattuto | sconfitta | 2:12 | 2 | 6 su 6 | 0% | 0 |
 
