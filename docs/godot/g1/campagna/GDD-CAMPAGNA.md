@@ -171,7 +171,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Ombre nel tramonto | 20/11/1943 | Difesa della flotta + pattugliamento | F6F Hellcat | Scendere a pelo d'acqua e cercare gli aerosiluranti come ombre nere contro la luce del tramonto; quando arrivano dal lato buio, passare oltre e rimetterli davanti al sole. |
 | m2 · Caccia nel buio | 26/11/1943 | Intercettazione + difesa della flotta | F6F Hellcat | Trovare i bombardieri nel buio dalle sole fiammelle dei loro scarichi. |
 | m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Decidere quando il cielo è abbastanza pulito per scendere: ogni caccia lasciato in volo ti attacca. |
-| m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Tenere il cielo sopra la laguna nemica mentre un idrovolante raccoglie un pilota caduto. |
+| m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua. |
 | s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
 | s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Distinguere al buio una nave da un isolotto con il solo aiuto del radar. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |

@@ -7337,6 +7337,27 @@
      "ente": "Naval Historical Foundation",
      "url": "https://navyhistory.org/2016/08/uss-independence-cvl-22",
      "aperta": true
+    },
+    {
+     "id": "F17",
+     "titolo": "DANFS Baltimore V (CA-68)",
+     "ente": "NHHC",
+     "url": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/b/baltimore-v.html",
+     "aperta": true
+    },
+    {
+     "id": "F18",
+     "titolo": "George M. Blair, pilota della VF-9 (e la scheda di Denver Baxter)",
+     "ente": "Navy Log, United States Navy Memorial",
+     "url": "https://navylog.navymemorial.org/blair-george-6",
+     "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Eyes of the Battle Fleet (Proceedings, supplemento di aprile 1986)",
+     "ente": "U.S. Naval Institute",
+     "url": "https://www.usni.org/magazines/proceedings/1986/april-supplement/eyes-battle-fleet",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -7346,7 +7367,8 @@
     "Reparti giapponesi di G4M del 25-26 novembre e gruppi di Zero a Truk (stato di allerta del mattino del 17 non verificato).",
     "Recupero di aviatori da parte di sommergibili a Truk: H-026-3 cita Searaven con i tre di un Avenger della Yorktown; DANFS parla di tre aviatori nella pattuglia senza legarli a Truk.",
     "Danni precisi all'Intrepid oltre al timone bloccato (tempi di rientro).",
-    "20 novembre 1943: che gli orologi delle navi segnassero +12 è dedotto dal tramonto (alle 18:07 il sole era a poco più di un grado); il reparto giapponese dei G4M è incerto."
+    "20 novembre 1943: che gli orologi delle navi segnassero +12 è dedotto dal tramonto (alle 18:07 il sole era a poco più di un grado); il reparto giapponese dei G4M è incerto.",
+    "17 febbraio 1944: ora e rotta vere del Fumizuki e punto esatto dell'ammaraggio del Kingfisher; nella missione sono scelte di gioco."
    ],
    "discordanze": [
     "Sweep di Truk: 72 Hellcat (NHHC H-026-3, Naval History 2014), 70 (Tillman, Proceedings 1977).",
@@ -7359,7 +7381,8 @@
     "Morte di O'Hare: NHHC preferisce il colpo di un Betty; Pacific Wrecks parla di fuoco incrociato tra Betty e Avenger; il testimone Kernan non decide.",
     "Morti della Liscome Bay: 644 o 702 (H-025-1), 646 (pagina NHHC su Tarawa).",
     "Feriti dell'Independence il 20 novembre: 43 (H-025-1), 23 trasferiti su altre navi (Lambert, F16).",
-    "Aerosiluranti del 20 novembre: 16 (H-025-1 e interrogatori giapponesi), 15 visti dal gruppo (Lambert, F16)."
+    "Aerosiluranti del 20 novembre: 16 (H-025-1 e interrogatori giapponesi), 15 visti dal gruppo (Lambert, F16).",
+    "Salvataggio di Blair: 17 febbraio (DANFS Baltimore, Navy Log, Proceedings 1986), 18 febbraio (H-026-3)."
    ],
    "missioni": [
     {
@@ -7699,61 +7722,53 @@
      "titolo_it": "Grandine su Truk",
      "titolo_en": "OPERATION HAILSTONE",
      "data": "1944-02-17",
-     "ora": "decollo prima dell'alba, sopra Truk verso le 08:00 (vedi discordanze)",
-     "luogo": "Cielo e laguna di Truk: Moen, Eten, Param, Dublon",
+     "ora": "08:36 sugli orologi delle navi, con il sole appena alto (vedi discordanze)",
+     "luogo": "Laguna di Truk: Eten, Uman e il mare aperto a sud di Uman",
      "tipo": "combattimento",
      "tipo2": null,
      "aereo": "f6f",
-     "reparto": "INVENTATO: divisione aggregata allo sweep guidato dai caccia di Enterprise e Intrepid (VF-10, VF-6)",
+     "reparto": "INVENTATO: una divisione aggregata allo sweep del mattino",
      "carico": "nessuno",
-     "gesto_unico": "Tenere il cielo sopra la laguna nemica mentre un idrovolante raccoglie un pilota caduto.",
+     "gesto_unico": "Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua.",
      "storicita": "ispirata",
-     "briefing_it": "Truk è la base che tutti chiamano fortezza. Settantadue Hellcat arrivano per primi, e il nostro compito è prendere il cielo. Sali, resta con la divisione, abbatti chi si alza e passa sui campi. Quando il cielo è nostro toccherà alle navi nella laguna.",
-     "obiettivo": "Tieni libero il cielo sopra la laguna finché l'idrovolante ha raccolto il pilota caduto",
+     "briefing_it": "Truk la chiamano tutti fortezza. Entriamo noi per primi, settantadue Hellcat, e ci prendiamo il cielo. State alti, state veloci. Mai virare con uno Zero. Se vi colpiscono, andate giù in laguna, lontano dalle isole. Dietro di noi arriva un Kingfisher. Si posa sull'acqua, e raccoglie la gente. E lui non lo tocca nessuno. È un ordine.",
+     "obiettivo": "Tieni lontano il nemico finché l'idrovolante ha raccolto il pilota",
      "stelle": [
-      "Abbattere almeno 6 caccia",
-      "Nessun Avenger abbattuto dai caccia nemici"
+      "Abbattere almeno 5 caccia",
+      "Far virare il cacciatorpediniere prima che spari sul pilota"
      ],
      "svolgimento": [
-      "0:00 arrivo alto sull'atollo, caccia in salita",
-      "1:30 duelli sopra Moen ed Eten",
-      "3:30 passaggio basso sui campi con le armi di bordo",
-      "4:30 checkpoint: gli Avenger entrano sulle navi, un Hellcat amico cade in laguna",
-      "5:30 l'idrovolante ammara: tenere lontani i caccia finché riparte",
-      "7:30 la radio annuncia l'esplosione di una nave munizioni, vista da lontano",
-      "8:30 rientro in volo, fine"
+      "0:00 in alto sull'atollo, con il sole alle spalle: quattro Zero salgono da Eten",
+      "0:16 giù dritti, in mezzo a loro, senza mai virare",
+      "1:24 il Nove, colpito dalla contraerea nel radiatore dell'olio, non vede più fuori: va in laguna e si lancia",
+      "1:44 è in acqua a sud di Uman, e un cacciatorpediniere va a prenderlo: si scende a mitragliarlo finché vira",
+      "3:05 punto di ripresa: quattro Zero arrivano da ovest a pelo d'acqua e vogliono il Kingfisher, che naviga piano verso il pilota",
+      "4:20 il Kingfisher rallenta: basta tenerli lontani ancora un poco",
+      "5:00 il pilota è a bordo, in braccio al marconista; a nord esplode una nave intera"
      ],
-     "punto_di_ripresa": "4:30",
+     "punto_di_ripresa": "3:05",
      "obiettivi_dinamici": [
       {
-       "se": "un gregario viene abbattuto in laguna",
-       "allora": "coprire l'idrovolante che lo recupera"
+       "se": "il Nove è in acqua e il cacciatorpediniere va verso di lui",
+       "allora": "mitragliarlo finché vira; se ci mette troppo gli spara addosso, e se arriva lui lo perdiamo"
       },
       {
-       "se": "il cielo è libero presto",
-       "allora": "si passa subito agli aerei a terra"
-      },
-      {
-       "se": "gli Avenger sono sotto contraerea",
-       "allora": "mitragliare le postazioni della nave"
+       "se": "gli Zero arrivano bassi da ovest",
+       "allora": "mettersi in mezzo: l'idrovolante non può schivare e regge pochi colpi"
       }
      ],
-     "durata_min": 9,
-     "meteo": "alba e mattino, nuvole sparse, laguna liscia tra isole verdi e alte",
+     "durata_min": 5.5,
+     "meteo": "primo mattino, poche nuvole, laguna liscia fra isole verdi e alte",
      "nemici": [
-      "a6m",
-      "a6m46",
-      "jfight",
-      "contraerea",
-      "trasporto",
-      "cacciatorpediniere Fubuki"
+      "8 caccia Zero in due gruppi",
+      "cacciatorpediniere Fumizuki (per ora il modello Fubuki)",
+      "contraerea di Eten e del cacciatorpediniere",
+      "trasporti Aikoku Maru e un mercantile, fermi a est di Eten"
      ],
      "alleati": [
-      "f6f",
-      "tbf",
-      "sbd",
-      "MANCA:os2u",
-      "MANCA:portaerei_essex"
+      "4 F6F, giocatore compreso",
+      "un F6F di un'altra portaerei, il Nove",
+      "idrovolante OS2U Kingfisher"
      ],
      "documentato": [
       {
@@ -7761,12 +7776,6 @@
        "fonti": [
         "F7",
         "F9",
-        "F10"
-       ]
-      },
-      {
-       "fatto": "Kane guidava 24 caccia di Enterprise e Intrepid; c'erano anche la VF-18 della Bunker Hill (22), la VF-5 della Yorktown (12) e la VF-9 dell'Essex (11).",
-       "fonti": [
         "F10"
        ]
       },
@@ -7779,42 +7788,59 @@
        ]
       },
       {
-       "fatto": "Seguirono 18 Avenger con bombe incendiarie e a grappolo sui campi; il giorno vide 30 ondate sulle navi, con poca opposizione aerea e soprattutto contraerea.",
+       "fatto": "I primi arrivarono sopra l'atollo a 13.000 piedi, con il sole non ancora sorto; alcuni giurarono di aver visto giapponesi lanciarsi in pigiama.",
+       "fonti": [
+        "F10"
+       ]
+      },
+      {
+       "fatto": "Un Hellcat della VF-9 (Essex) fu colpito dalla contraerea nel radiatore dell'olio; il pilota, George Blair, finì in laguna a meno di 6.000 iarde da Dublon, con il solo giubbotto, e ci restò circa due ore.",
+       "fonti": [
+        "F17",
+        "F18"
+       ]
+      },
+      {
+       "fatto": "Il cacciatorpediniere Fumizuki andò verso di lui e gli sparò sedici colpi da cinque pollici; gli Hellcat lo mitragliarono e lo allontanarono.",
+       "fonti": [
+        "F18"
+       ]
+      },
+      {
+       "fatto": "Lo raccolse un OS2U Kingfisher dell'incrociatore Baltimore, pilotato da Denver Baxter con il marconista Hickman e coperto da due Hellcat. Tornarono in tre: Blair stava in braccio a Hickman e nel serbatoio restava circa mezzo litro.",
        "fonti": [
         "F7",
-        "F9"
+        "F17",
+        "F18",
+        "F19"
        ]
       },
       {
-       "fatto": "Tra le navi perse: la Aikoku Maru in laguna (esplosa, morì anche l'equipaggio dell'Avenger che la colpì), la Hoyo Maru e, al largo a ovest di Truk, l'incrociatore Naka.",
-       "fonti": [
-        "F7"
-       ]
-      },
-      {
-       "fatto": "Il 18 febbraio un idrovolante Kingfisher dell'incrociatore Baltimore recuperò un pilota di Hellcat dell'Essex abbattuto nello sweep del mattino.",
+       "fatto": "La Aikoku Maru esplose in laguna; morì anche l'equipaggio dell'Avenger che la colpì.",
        "fonti": [
         "F7"
        ]
       }
      ],
      "inventato": [
-      "La divisione del giocatore e la successione degli scontri.",
-      "Il recupero del pilota con l'idrovolante avvenne il 18 febbraio: qui è anticipato al 17 e la copertura è affidata al giocatore.",
-      "Il giocatore non porta bombe: le navi le attaccano gli aerei del computer."
+      "Il giocatore, il suo capo, i compagni, il Nove, il pilota dell'idrovolante così come parla e tutte le parole alla radio. Il salvataggio è vero, gli uomini della missione no.",
+      "Che sia la divisione del giocatore a far virare il cacciatorpediniere: quel giorno furono altri Hellcat.",
+      "Gli Zero bassi che attaccano il Kingfisher: le fonti dicono solo che due Hellcat lo coprivano.",
+      "Tutto in cinque minuti: quel giorno passarono circa due ore, il cacciatorpediniere tornò indietro più volte e il Kingfisher arrivò in volo, qui naviga già sull'acqua.",
+      "Il punto esatto dove cade, a sud di Uman: le fonti dicono a meno di 6.000 iarde da Dublon, qui sono di più.",
+      "Che la Aikoku Maru esploda proprio in quel momento, vista da lontano."
      ],
-     "debriefing_it": "In due giorni i giapponesi persero tra 250 e 275 aerei, oltre a incrociatori leggeri, cacciatorpediniere e decine di navi ausiliarie e da carico. Gli americani persero 25 aerei e 40 uomini. La sera del 17 un siluro colpì l'Intrepid: 11 morti. Truk smise di essere una base sicura.",
+     "debriefing_it": "Quella mattina si alzarono circa ottanta caccia giapponesi: più di trenta furono abbattuti, per quattro Hellcat persi. George Blair, della Essex, colpito dalla contraerea, restò in acqua circa due ore. Gli Hellcat mitragliarono il cacciatorpediniere Fumizuki finché virò, e il Kingfisher di Denver Baxter lo raccolse. Tornò con mezzo litro di benzina. Truk non fu più una base sicura.",
      "riusa": [
-      "combattimento con assi",
-      "attacco a navi e contraerea",
-      "checkpoint",
-      "gregari con ordini",
-      "alba"
+      "combattimento con gli Zero",
+      "mitragliare una nave",
+      "gregari",
+      "mattino"
      ],
      "nuovo": [
+      "una nave che cambia rotta quando la mitragli",
+      "idrovolante di salvataggio che naviga sull'acqua",
       "laguna di Truk con isole montuose",
-      "idrovolante di salvataggio",
-      "esplosione della nave munizioni",
       "mercantili giapponesi"
      ],
      "teatro_kit": "truk",
