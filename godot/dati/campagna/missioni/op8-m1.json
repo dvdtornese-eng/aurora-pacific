@@ -53,11 +53,12 @@
 
  "obiettivi": [
   { "id": "cielo", "genere": "principale", "testo": "op8-m1.obiettivo.cielo",
+   "poi": [{ "cosa": "cielo", "fino": "verso_est" }, { "cosa": "quattro", "dopo": "verso_est" }],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "dal_sole", "secondi": 5 },
     { "tipo": "attivi", "gruppo": ["prima", "seconda"], "al_massimo": 0 } ] },
    "fallisce": { "tipo": "tempo", "secondi": 348 } },
-  { "id": "quattro", "genere": "dinamico", "testo": "op8-m1.obiettivo.quattro", "segna": ["quattro"],
+  { "id": "quattro", "genere": "dinamico", "testo": "op8-m1.obiettivo.quattro", "segna": [{ "cosa": "quattro", "fino": "sa_volare" }, { "cosa": "seconda", "dopo": "sa_volare" }],
    "quando": { "tipo": "dopo", "innesco": "dal_sole", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "vedo_il_mare", "secondi": 0 },
    "fallisce": { "tipo": "vivi", "gruppo": "quattro", "al_massimo": 0 } }
@@ -142,6 +143,9 @@
     { "tipo": "dopo", "innesco": "tuffo", "secondi": 8 },
     { "tipo": "una", "di": [
      { "tipo": "quota", "chi": "quattro", "sotto_m": 620 },
+     { "tipo": "tutte", "di": [
+      { "tipo": "dopo", "innesco": "tuffo", "secondi": 18 },
+      { "tipo": "attivi", "gruppo": "prima", "al_massimo": 0 } ] },
      { "tipo": "dopo", "innesco": "tuffo", "secondi": 32 } ] } ] }, "allora": [
    { "tipo": "contraerea", "stato": "fuoco" },
    { "tipo": "radio", "battuta": "op8-m1.radio.colpito", "da": "quattro", "urgente": true } ] },

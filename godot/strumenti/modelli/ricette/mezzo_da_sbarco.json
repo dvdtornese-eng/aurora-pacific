@@ -1,0 +1,74 @@
+{
+ "id": "mezzo_da_sbarco",
+ "categoria": "nave",
+ "nome": "Mezzo da sbarco Higgins con la squadra a bordo",
+ "versione": 1,
+ "dal": "1942-08-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "La prima ondata verso la spiaggia: Iwo Jima (op10-m1) e ogni altro sbarco americano. Leggero: se ne mettono in fila anche trenta.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z"
+ },
+ "misure": {
+  "lunghezza": 11.0,
+  "larghezza": 3.25,
+  "altezza": 2.45
+ },
+ "quota": -0.62,
+ "fondo": -9,
+ "triangoli": {
+  "vicino": 9000,
+  "lontano": 1000
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 256
+ },
+ "lontano_da": 350,
+ "sporge": 0.02,
+ "raggio": 0.4,
+ "ombra_m": 0.8,
+ "lontano_cuoci": [
+  0.25,
+  0.8
+ ],
+ "scheda": {
+  "pescaggio": 0.62
+ },
+ "livrea": {
+  "chiaro": 1.45,
+  "dettaglio": 0.9,
+  "zone": [],
+  "colature": "#3A3A36",
+  "sabbia": "#59605A"
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Higgins LCP(R)» fatto con Meshy sull'account di Davide il 18/12/2026; originale «higgins-lcpr.glb», 14.833 triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, riduzione, texture nuove dai suoi colori."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Colori e dettaglio dell'originale di Meshy, schiariti dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "È il Higgins con la rampa stretta (LCPR, 1942): a Iwo Jima sbarcarono gli LVT cingolati e gli LCVP con la rampa larga; dall'aereo si somigliano.",
+  "I soldati sono fermi e fanno corpo con la barca."
+ ],
+ "fonti": {
+  "misure": "https://www.historyofwar.org/articles/weapons_landing_craft_personnel_ramp.html (35 piedi e 11,75 pollici x 10 piedi e 9,5; pescaggio [DA VERIFICARE])"
+ },
+ "lontano_voxel": 0.12,
+ "lontano_intero": true,
+ "briciole": 0.3
+}

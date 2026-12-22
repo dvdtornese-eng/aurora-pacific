@@ -40,6 +40,9 @@ async function controprove() {
 
 function controlli(p) {
   const dove = prepara(p);
+  // strumenti/ non sta nella copia (Godot non la guarda), ma qualche prova ne usa uno script (prova_maglie_strette)
+  const attrezzi = path.join(p.via, 'strumenti');
+  if (fs.existsSync(attrezzi)) fs.cpSync(attrezzi, path.join(dove, 'strumenti'), { recursive: true, filter: (f) => fs.lstatSync(f).isDirectory() || /\.(gd|gdignore)$/.test(f) });
   const a = nodo('controlli/controlla-progetto.mjs', '--progetto', dove, '--json', path.join(RESOCONTO, 'esito-controlli.json'));
   // le app per telefono non si portano dietro le texture da computer
   const c = fs.existsSync(path.join(p.via, 'export_presets.cfg')) ? nodo('piattaforme/peso-telefono.mjs', '--progetto', p.via) : 0;

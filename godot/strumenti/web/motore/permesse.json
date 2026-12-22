@@ -1,0 +1,38 @@
+{
+  "_perche": "RenderingDevice e le sue classi non esistono in nessun Godot per il browser: questi script lo sanno e nel browser prendono un'altra strada.",
+  "RenderingDevice": [
+    "comune/risoluzione.gd",
+    "oceano/oceano.gd",
+    "nuvole/volume/effetto.gd"
+  ],
+  "RDShaderSource": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "RDShaderSPIRV": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "RDSamplerState": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "RDTextureFormat": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "RDTextureView": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "RenderSceneBuffersRD": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "RenderSceneDataRD": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "RDUniform": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "UniformSetCacheRD": [
+    "nuvole/volume/effetto.gd"
+  ],
+  "Texture2DRD": [
+    "nuvole/volume/effetto.gd"
+  ]
+}
