@@ -427,6 +427,43 @@ func prova_interrompere() -> void:
 	verifica(palco.personaggio.sta_parlando(), "si può ricominciare")
 
 
+## Alle spalle di chi parla c'è il posto da cui si parte: chi decolla da una pista non spiega la missione sul ponte di una nave
+const DA_UNA_PISTA: Array[String] = ["p40", "p38", "b25", "g3m", "g4m", "ki21", "ki43", "j2m"]
+const DAL_PONTE_LO_STESSO: Array[String] = ["op2-m1"]   # i B-25 di Doolittle partono dalla Hornet
+
+
+func prova_sfondo_da_dove_si_parte() -> void:
+	var palco: PalcoBriefing = _palco()
+	var campi: int = 0
+	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		var id: String = file.get_basename()
+		if file.get_extension() != "json" or Battuta.lingua_di(StringName(id + "_briefing")) == "":
+			continue
+		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file)) as Dictionary
+		var tipo: String = (dati["giocatore"] as Dictionary)["tipo"] as String
+		var visti: Dictionary[StringName, bool] = {}
+		for pezzo: String in ["briefing", "debriefing_vittoria", "debriefing_sconfitta"]:
+			var chiave: StringName = StringName("%s_%s" % [id, pezzo])
+			if Battuta.lingua_di(chiave) == "":
+				continue
+			var b: Battuta = Battuta.carica(chiave)
+			visti[b.sfondo] = true
+			for di_chi: String in ["usa", "giap"]:
+				verifica(ResourceLoader.exists(PalcoBriefing.SFONDO % [b.sfondo, di_chi]), "%s: manca l'immagine alle spalle «%s»" % [chiave, b.sfondo])
+		uguale(visti.size(), 1, "%s: prima e dopo la missione alle spalle c'è lo stesso posto" % id)
+		campi += 1 if visti.has(&"campo") else 0
+		if DA_UNA_PISTA.has(tipo) and not DAL_PONTE_LO_STESSO.has(id):
+			verifica(visti.has(&"campo"), "%s: il %s parte da una pista, ma chi parla è sul ponte di una nave" % [id, tipo])
+	verifica(campi >= 19, "missioni con il campo di volo alle spalle: %d" % campi)
+	# e il palco lo mostra davvero
+	var immagini: Dictionary[String, bool] = {}
+	for quale: StringName in [&"op1-m1_briefing", &"op3-m3_briefing"]:
+		palco.presenta(quale)
+		immagini[palco.immagine_alle_spalle()] = true
+	uguale(immagini.size(), 2, "la missione da terra e quella dalla portaerei mostrano due posti diversi: %s" % [immagini.keys()])
+	palco.queue_free()
+
+
 ## chi non ha un volto si sente e basta: il palco resta vuoto, le frasi arrivano in ordine, finisce una volta sola
 func prova_voce_senza_volto() -> void:
 	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
