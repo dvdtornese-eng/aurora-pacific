@@ -1308,11 +1308,10 @@
   {
    "modello": "PB4Y Liberator",
    "missioni": [
-    "op6-m1",
-    "op7-s1"
+    "op6-m1"
    ],
-   "quante": 2,
-   "pilotato_in": 1,
+   "quante": 1,
+   "pilotato_in": 0,
    "serve_dall_atto": 3,
    "nota": "ripiego B-17 dichiarato"
   },

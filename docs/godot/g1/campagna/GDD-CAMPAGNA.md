@@ -172,7 +172,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · Caccia nel buio | 26/11/1943 | Intercettazione + difesa della flotta | F6F Hellcat | Trovare i bombardieri nel buio dalle sole fiammelle dei loro scarichi. |
 | m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Riconoscere: accodarsi ad aerei che il capo crede amici, guardarli due volte e decidere se sparare prima di lui. Poi scegliere a terra chi ha già il motore acceso. |
 | m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua. |
-| s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
+| s1 · La foto di Kwajalein | 4/12/1943 | Ricognizione | TBF Avenger | Girare attorno all'isola tenendola sempre dalla stessa parte, e decidere se un altro scatto da vicino vale il rischio. |
 | s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Capire al buio, dalla sagoma, dall'acqua intorno e da ciò che dice l'uomo del radar, quale eco è una nave e quale un isolotto. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |
 | g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
@@ -442,11 +442,11 @@ Le otto riprese chieste dalla direttiva ci sono tutte: inseguimento, dinamica, r
 | Portaerei leggera USA (Independence, Belleau Wood, Princeton) | 4 |  | 2 |  |
 | P-38 da ricognizione (F-5) | 1 | 1 | 2 | P-38 con muso senza armi: variante, non modello nuovo |
 | Classe Yamato | 3 |  | 3 | due missioni forti: Sibuyan e ultima uscita |
-| PB4Y Liberator | 2 | 1 | 3 | ripiego B-17 dichiarato |
 | D4Y Judy | 2 |  | 3 |  |
 | B6N Jill | 2 |  | 3 |  |
 | Portaerei di scorta (classe Casablanca) | 2 |  | 3 | Samar e catapulta dei P-47 |
 | Zuikaku | 2 |  | 3 | ripiego: portaerei giapponese 1942 dichiarata |
+| PB4Y Liberator | 1 |  | 3 | ripiego B-17 dichiarato |
 | B-29 | 1 |  | 3 | scorta da Iwo Jima ed epilogo |
 | B-26, SB2U, A5M, P1Y, Rufe | 6 |  | alla fine | una o due missioni: comparse, si tolgono o si fanno alla fine |
 | Ki-48, Ki-61 | 3 |  | alla fine | due missioni sole: ripiego G4M e A6M dichiarati, o tagliati |
@@ -468,8 +468,8 @@ Undici ambienti coprono tutta la campagna. Per l'Atto 1 ne servono sei. Tre esis
 | Isole verdi (Salomone, Leyte, Sibuyan) | 12 | 2 | op2-m2, op4-m2, op4-m4, op4-s1, op4-s2, op4-g1, op6-m1, op6-m2, op6-s1, op6-s2, op6-g1, op9-m2 |
 | Atolli (Midway, Wake, Roi, Tarawa) | 6 | 1 | op1-m2, op1-m3, op1-g2, op3-m1, op3-g1, op7-m3 |
 | Nuova Guinea: montagne e piste | 6 | 5 | op5-m1, op5-m2, op5-m4, op5-s1, op5-s2, op5-g2 |
-| Truk: laguna con isole alte | 4 | 7 | op7-m4, op7-s1, op7-s2, op7-g2 |
 | Coste del Giappone | 4 | 2 | op2-m1, op10-m2, op10-s2, op10-g1 |
+| Truk: laguna con isole alte | 3 | 7 | op7-m4, op7-s2, op7-g2 |
 | Marianne: Saipan e Tinian | 3 | 8 | op8-m1, op8-s1, op8-s2 |
 | Rabaul: porto nella caldera | 2 | 6 | op6-m3, op6-g2 |
 | Oahu | 2 | 1 | op1-m1, op1-s1 |
@@ -617,8 +617,8 @@ Missioni nuove costruite su una missione di oggi.
 | Aerei parcheggiati e depositi distruggibili, da colpire o da salvare | 11 | piccolo | I bersagli a terra esistono: serve solo poterli assegnare anche al lato amico. |
 | Nave amica con stato di danno: integra, lenta, ferma | 10 | medio | Tre stati soli, con fumo e velocità diversa. Il timone bloccato di op4-m1 è lo stesso stato lento con rotta in cerchio. |
 | Guida a voce del controllo caccia: rotta, quota, distanza | 8 | medio | Frasi registrate a pezzi: ore dell'orologio, alto o basso, vicino o lontano. Nessuna freccia a schermo. |
-| Nuvole che nascondono: dentro la nube caccia, contraerea e navi perdono il bersaglio | 7 | medio | Sfere invisibili messe sopra le nuvole già disegnate: se sei dentro, chi ti insegue ti perde dopo 2 secondi. Serve già nell'Atto 1. |
 | Osservare un bersaglio: riconoscere, contare, fotografare | 7 | medio | Un solo comando per tutte: bersaglio inquadrato per 2 secondi e il gregario conferma a voce. La foto è lo stesso comando con in più le ali livellate. |
+| Nuvole che nascondono: dentro la nube caccia, contraerea e navi perdono il bersaglio | 6 | medio | Sfere invisibili messe sopra le nuvole già disegnate: se sei dentro, chi ti insegue ti perde dopo 2 secondi. Serve già nell'Atto 1. |
 | Nave che vira per schivare o mostra il fianco | 6 | piccolo | La virata stretta delle navi c'è già nella simulazione: va solo legata alla corsa di lancio del giocatore. |
 | Aerei che rullano e si alzano, da pista o dall'acqua | 6 | medio | Un percorso fisso di 15 secondi: prima di staccarsi è un bersaglio a terra, poi diventa un caccia normale. |
 | Nave nemica che rallenta, sbanda e si ferma | 5 | medio | Stessi tre stati della nave amica più un'inclinazione fissa dello scafo; il capovolgimento si racconta per radio. |

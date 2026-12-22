@@ -194,6 +194,15 @@ const GUASTI = { 'op1-m1': {
   'chi non conta le fiammelle non finisce mai': m => { innesco(m, 'capo_giu').se.di[0].secondi = 9000; },
   'si ordina a chi non risponde alla radio': m => { gruppo(m, 'quattro').obbedisce = 'sempre'; },
   'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
+}, 'op7-s1': {
+  'la terza foto non si può fare': m => { const c = innesco(m, 'foto_3').se; JSON.stringify(c, (k, v) => { if (v?.tipo === 'punta') { v.oltre_gradi = 170; delete v.entro_gradi; } return v; }); },
+  'nessuno dice che manca il lato dell\'oceano': m => { m.inneschi = m.inneschi.filter(i => !['manca_l_oceano', 'dove_sei', 'fretta'].includes(i.id)); },
+  'chi non fotografa vola per sempre': m => { innesco(m, 'tardi').se = { tipo: 'tempo', secondi: 9000 }; },
+  'la quinta foto riesce appena nasce': m => { innesco(m, 'foto_vicina').se = { tipo: 'dopo', innesco: 'sicuro', secondi: 0 }; },
+  'gli Zero di dietro non hanno un gruppo': m => { m.gruppi = m.gruppi.filter(g => g.id !== 'coda'); },
+  'la ripresa a cose fatte': m => { innesco(m, 'arrivo').allora.push({ tipo: 'ripresa' }); },
+  'la pista non è segnata': m => { m.obiettivi.forEach(o => { delete o.segna; }); },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
 }, 'op7-g2': {
   'gli Hellcat non mollano mai': m => { for (let i = 1; i < 6; i++) innesco(m, 'rotti_' + i).se.di[0].secondi = 900; },
   'chi è salvo non lo dice e non si unisce': m => { m.inneschi = m.inneschi.filter(i => !i.id.startsWith('su_')); },

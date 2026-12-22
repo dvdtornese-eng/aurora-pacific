@@ -61,6 +61,32 @@ func prova_caccia_nel_buio() -> void:
 	verifica(b.vivi(&"capo") == 1, "e l'Avenger torna a casa")
 
 
+## chi gira attorno all'isola tenendola a sinistra fa le quattro foto, e può tornare per la quinta; chi le vola addosso non ne fa nessuna,
+## e chi le gira attorno tenendola a destra nemmeno, perché la macchina guarda dal finestrino di sinistra (8 su 8 e 0 su 3 il 22/12)
+func prova_la_foto_di_kwajalein() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op7-s1")
+	for k: int in range(1, 5):
+		verifica(b.storia.scattati.has(StringName("foto_%d" % k)), "foto %d fatta" % k)
+	verifica(b.storia.scattati.has(&"dal_mare") and b.storia.scattati.has(&"coda_su"), "gli Zero arrivano a più riprese")
+	verifica(b.storia.scattati.has(&"foto_vicina"), "e la foto da vicino")
+	verifica(_quante_foto([[&"mira_1", 220.0]]) == 0, "chi vola addosso all'isola non fotografa niente")
+	verifica(_quante_foto([[&"f4", 75.0], [&"f3", 100.0], [&"f2", 125.0], [&"f1", 150.0], [&"f4", 220.0]]) == 0, "con l'isola a destra il finestrino guarda il mare")
+
+
+## `giro`: dove andare e fino a che secondo
+func _quante_foto(giro: Array) -> int:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op7-s1").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op7-s1", 1)
+	while not b.finita and b.secondi() < float(giro[-1][1]):
+		var tratto: Array = giro.filter(func(t: Array) -> bool: return b.secondi() < float(t[1]))[0]
+		chi._copione = [{"fai": "vai", "dove": String(tratto[0]), "quota": 450.0}]
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	return range(1, 5).filter(func(k: int) -> bool: return b.storia.scattati.has(StringName("foto_%d" % k))).size()
+
+
 ## chi è già salvo vola accanto al giocatore: segnato, la mano gli gira dietro invece di andare dove serve (col pollice finto 0 vinte su 2
 ## il 22/12, poi 6 su 6). Fra una coppia e l'altra il segno è la pista, e la coppia dopo aspetta che chi gioca sia tornato
 func prova_a_truk_non_si_segna_chi_e_salvo() -> void:
