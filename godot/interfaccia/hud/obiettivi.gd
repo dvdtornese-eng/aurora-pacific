@@ -17,6 +17,7 @@ const BERSAGLI: Dictionary[String, Array] = {
 	"op1-s1.nome": ["cisterna"],
 	"op3-m2.siluro": ["hiryu"], "op3-m2.incrociatore": [NAVE_VICINA],
 	"op3-m3.bomba": ["kaga"], "op3-m3.secondo": ["kaga"], "op3-m3.stringiti": ["compagni"],
+	"op4-m2.campo": ["betty_a", "betty_b"], "op4-m2.sopra": ["betty_a"], "op4-m2.risali": ["betty_b"], "op4-m2.tre": ["zero_solo"],
 	"op4-m4.convoglio": ["canberra", "nagara", "brisbane", "nako", "hirokawa", "kinugawa", "yamaura", "yamatsuki"],
 	"op7-m3.campo": ["pronti_nord", "pronti_ovest", "fila_1", "fila_2", "fila_3", "bimotore"], "op7-m3.capo": ["falsi_b"],
 	"op7-m3.pronti": ["pronti_nord", "pronti_ovest"], "op7-m4.pilota": ["kingfisher"], "op7-m4.nave": ["fumizuki"],
