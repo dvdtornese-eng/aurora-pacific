@@ -26,6 +26,7 @@ const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"a
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
 static var tenute: Array[Resource] = []
 static var _sorvegliata: bool = false
+static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
 
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
@@ -194,14 +195,25 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	_missione = Campagna.missione(id_missione) if volo else {}
 	_partita = partita_di(_missione)
 	passi.clear()
-	for via: String in (risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)):
+	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi a ogni apertura, aspettano la prima missione
+	var volti: Array[StringName] = personaggi() if volo and (menu or not _volti_pronti) else [] as Array[StringName]
+	var da_caricare: PackedStringArray = risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)
+	for chi: StringName in personaggi():
+		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
+		if volti.is_empty() and da_caricare.has(via):
+			da_caricare.remove_at(da_caricare.find(via))
+		elif not volti.is_empty() and not da_caricare.has(via):
+			da_caricare.append(via)
+	for via: String in da_caricare:
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
 	if menu:
 		_passi_hangar()
 	if volo:
 		_passi_volo(menu or not _armi_pronte)
-	for chi: StringName in (personaggi() if menu else [] as Array[StringName]):
-		_passo("volto:" + chi, &"hangar", func() -> void: _sul_palco(chi))
+	for chi: StringName in volti:
+		_passo("volto:" + chi, &"hangar" if menu else &"volo", func() -> void:
+			_sul_palco(chi)
+			_volti_pronti = true)
 
 
 ## esegue i passi, uno alla volta: il passo conta come fatto solo dopo che il suo fotogramma è stato disegnato.

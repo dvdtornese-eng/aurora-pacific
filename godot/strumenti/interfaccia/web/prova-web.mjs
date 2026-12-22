@@ -206,7 +206,9 @@ const richieste = [];
 const PAGINA = {
   'index.html': `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Prova</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel="stylesheet" href="pagina.css"></head>
-<body><canvas id="canvas" tabindex="0"></canvas><script src="index.js"></script><script src="pagina.js"></script></body></html>`,
+<body><canvas id="canvas" tabindex="0"></canvas><script src="programmi.js"></script><script src="index.js"></script><script src="pagina.js"></script></body></html>`,
+  // quello vero della pagina di tornil.it
+  'programmi.js': fs.readFileSync(path.join(REPO, 'strumenti/web/programmi.js'), 'utf8'),
   'pagina.css': 'html,body{margin:0;height:100%;overflow:hidden;background:#0a1216}canvas{display:block;outline:none;touch-action:none}',
   // ciò che la pagina vera offre al gioco, con la tacca che decide la prova
   'pagina.js': `window.auroraPagina = { margini: () => window.__tacca, densita: () => devicePixelRatio, esci: () => { window.__uscite++; }, inHome: false,
@@ -305,9 +307,19 @@ function aggancia() {
     const t = (pezzi.get(p) || []).join('\n');
     const valori = [...new Set(t.match(/\bm_[a-z_0-9]+/g) || [])].slice(0, 5).join(' ');
     const opzioni = [...new Set([...t.matchAll(/^#define ([A-Z][A-Z_0-9]+)\s*(?:true)?$/gm)].map(x => x[1]))].join(' ');
+    if (t.length < 200 && t.includes('void main() {}')) { vuoti.add(p); window.__vuoti.quanti++; }
     window.__programmi.push({ ms: Math.round(performance.now()), valori, opzioni, lungo: t.length });
     return lega.call(this, p);
   };
+  // i programmi che programmi.js svuota perché Godot non li usa: se uno disegnasse, qualcosa sullo schermo mancherebbe
+  const vuoti = new WeakSet(), usa = gl.useProgram;
+  let vuoto = false;
+  window.__vuoti = { quanti: 0, disegni: 0 };
+  gl.useProgram = function (p) { vuoto = !!p && vuoti.has(p); return usa.call(this, p); };
+  for (const n of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    const disegna = gl[n];
+    gl[n] = function (...a) { if (vuoto) window.__vuoti.disegni++; return disegna.apply(this, a); };
+  }
   // dove e quando il gioco chiede la tastiera: Safari la apre solo se è dentro un tocco
   const fuoco = HTMLElement.prototype.focus;
   HTMLInputElement.prototype.focus = function (...a) { window.__fuoco.push({ tipo: this.type, evento: window.event?.type || '' }); return fuoco.apply(this, a); };
@@ -694,10 +706,12 @@ async function volo(g) {
   await foto(g, '07-volo-di-lato');
   await gira(g, 390, 844);
   await aspetta(g, 'in piedi', x => x.finestra[0] < x.finestra[1]);
-  const nuovi = await js(g, n => window.__programmi.slice(n), gia_pronti);
+  const nuovi = await js(g, n => window.__programmi.slice(n).filter(x => x.lungo > 200), gia_pronti);     // quelli vuoti non costano
   esito.numeri.programmi = { pronti: gia_pronti, in_volo: nuovi };
   prova('in volo la scheda grafica non deve preparare altro', nuovi.length <= NATI_IN_VOLO,
     `${gia_pronti} programmi pronti prima, ${nuovi.length} nati volando${nuovi.map(n => `\n         ${n.valori || '(ossa)'}`).join('')}`);
+  const vuoti = esito.numeri.vuoti = await js(g, () => window.__vuoti);
+  prova('i programmi svuotati dalla pagina ci sono e non disegnano mai', vuoti.quanti > 50 && vuoti.disegni === 0, `${vuoti.quanti} vuoti, ${vuoti.disegni} disegni`);
 }
 
 /// iPad: Safari dice «Macintosh», il gioco deve capire che è un tablet

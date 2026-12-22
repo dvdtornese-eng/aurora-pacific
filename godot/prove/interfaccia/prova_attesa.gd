@@ -72,6 +72,29 @@ func prova_il_pilota_da_vicino_e_da_lontano() -> void:
 	await fotogrammi(1)
 
 
+## nel browser il menu non aspetta i volti di chi parla al briefing (su Safari 6,5 secondi): arrivano con la prima missione, una volta sola
+func prova_i_volti_aspettano_la_prima_missione() -> void:
+	var prima: bool = Preparazione._volti_pronti
+	var a: Attesa = _nuova(radice)
+	var quanti: Callable = func(menu: bool, volo: bool, gia: bool) -> Array[int]:
+		Preparazione._volti_pronti = gia
+		a.preparazione.elenca(&"op3-m1", menu, volo)
+		var n: Array[int] = [0, 0]
+		for p: Dictionary in a.preparazione.passi:
+			n[0] += int((p["chiave"] as String).begins_with("volto:"))
+			n[1] += int((p["chiave"] as String).begins_with("carica:res://personaggi/pilota"))
+		return n
+	var tutti: int = Preparazione.personaggi().size()
+	verifica(tutti >= 2, "i personaggi ci sono (%d)" % tutti)
+	uguale(quanti.call(true, false, false), [0, 0] as Array[int], "browser, apertura: nessun volto")
+	uguale(quanti.call(false, true, false), [tutti, tutti] as Array[int], "browser, prima missione: tutti")
+	uguale(quanti.call(false, true, true), [0, 0] as Array[int], "browser, missioni dopo: già fatti")
+	uguale(quanti.call(true, true, false), [tutti, tutti] as Array[int], "dove il gioco è intero: all'apertura")
+	Preparazione._volti_pronti = prima
+	a.queue_free()
+	await fotogrammi(1)
+
+
 func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
 	DirAccess.remove_absolute(FILE_PROVA)
 	Mondo.imposta(9.0, 1.0, 0.0, NAN)
