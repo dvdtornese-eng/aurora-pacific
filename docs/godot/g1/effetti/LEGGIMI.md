@@ -130,6 +130,12 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
   piano di coda che lo porta. Prima il pezzo partiva da un punto non finito (zero diviso zero).
   Il secondo timone è un nodo a sé (`Timone_2`): sta in `DanniVisibili.PELLE`, se no resta sospeso in aria. Scena `due-derive`.
 
+Visti nei fotogrammi del video (22/12, sera):
+- **La palla di fuoco spenta** restava una zolla nera coi bordi netti per un secondo, soprattutto controsole sul mare. Ora sfuma già mentre si spegne
+  (`sparisce` 0,35) e il posto lo prende il fumo morbido, acceso da sotto (`sotto`, `cala`). Foto: `scoppio-in-mare`, che si giudica col colore «poco nero».
+- **La contraerea appena nata** era una stella: nel filmato `flak` i disegni dal secondo al nono hanno le punte. `primo` negativo vuol dire «prima il
+  lampo, poi salta fin lì». Foto: `flak-nasce`, `porto-contraerea`.
+
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a
 16 bit (`FORMAT_RGBAH`), mai a 32: Godot la converte e il secondo aggiornamento viene rifiutato. A 16 bit gli interi sono esatti fino a 2048.
