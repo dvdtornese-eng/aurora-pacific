@@ -128,6 +128,18 @@ func prova_decollo() -> void:
 		nota("%s carico, 25 nodi: corsa %.0f m" % [tipo, corsa])
 
 
+func prova_sul_ponte_non_si_sgancia() -> void:
+	var d: Dictionary = _dal_ponte("sbd")
+	d["giocatore"]["carico"] = "bomba_1000"
+	var b: Battaglia = _apri(d)
+	var c: ComandiVolo = ComandiVolo.new()
+	for i: int in 60:
+		c.sgancio = i % 20 < 3
+		b.passo(c)
+		b.passo_n += 1
+	uguale([b.giocatore.carico_rimasto, b.ordigni.size()], [1, 0], "la bomba resta attaccata")
+
+
 ## la stessa corsa con la nave ferma: il TBF dal primo posto finisce in mare, dall'ultimo no; e il vento vale quanto la nave
 func prova_decollo_da_nave_ferma() -> void:
 	var b: Battaglia = _apri(_dal_ponte("tbf", 0, 0.0))
@@ -160,6 +172,39 @@ func prova_bordo_e_isola() -> void:
 		e = _tieni(b, 3.0, 0.0, false)
 		uguale(b.giocatore.vivo, corre < 20.0, "contro l'isola a %.0f m/s" % corre)
 		uguale(_quanti(e, Evento.Tipo.ESPLOSIONE), 0 if corre < 20.0 else 1, "a %.0f m/s" % corre)
+
+
+## chi parte prima del suo turno trova un compagno davanti: piano ci si ferma dietro, di corsa sono perduti tutti e due
+func prova_ponte_occupato() -> void:
+	for davanti: int in [4, 0]:
+		var g: Dictionary = {"id": "rossi", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 1, "formazione": "sezione", "esperienza": "normale",
+			"sul_ponte": {"nave": "cv", "posto": davanti}, "compito": {"tipo": "pattuglia", "centro": "cv", "raggio_m": 1500, "ingaggia_m": 0}}
+		var b: Battaglia = _apri(_dal_ponte("f4f", 6, NODI, 1.0, {}, [g]))
+		b.gruppi[&"rossi"].partenza = GruppoMissione.Partenza.IN_VOLO       # un aereo in avaria: sta lì e non parte
+		_tieni(b, 6.0, 0.0)
+		uguale([b.giocatore.vivo, b.vivi(&"rossi")], [true, 1] if davanti == 4 else [false, 0], "con un aereo al posto %d" % davanti)
+
+
+## chi è ancora a bordo quando la nave affonda va giù con lei
+func prova_la_nave_affonda() -> void:
+	var b: Battaglia = _apri(_dal_ponte("sbd", 0, NODI, 1.0, {"navi": [_cv(NODI, {"resiste": 1})],
+		"inneschi": [{"id": "colpita", "se": {"tipo": "tempo", "secondi": 2}, "allora": [{"tipo": "colpisci", "bersaglio": "cv", "colpi": 1}]}]}))
+	var e: Array[Evento] = _tieni(b, 10.0, 0.0, false)
+	verifica(b.giocatore.vivo and b.giocatore.pos.y > 5.0, "all'inizio la nave lo regge ancora")
+	e.append_array(_tieni(b, 150.0, 0.0, false))
+	uguale([b.giocatore.vivo, _quanti(e, Evento.Tipo.SCHIANTO_MARE)], [false, 1], "poi finisce in acqua, una volta sola")
+
+
+## un gruppo in attesa compare sul ponte quando la missione lo chiama, e parte
+func prova_il_gruppo_entra_sul_ponte() -> void:
+	var g: Dictionary = {"id": "rossi", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "in_attesa": true,
+		"sul_ponte": {"nave": "cv", "posto": 0}, "compito": {"tipo": "pattuglia", "centro": "cv", "raggio_m": 1500, "ingaggia_m": 0}}
+	var b: Battaglia = _apri(_missione([g], {"navi": [_cv()], "inneschi": [{"id": "via", "se": {"tipo": "tempo", "secondi": 20}, "allora": [{"tipo": "entra", "gruppo": "rossi"}]}]}))
+	uguale(_quanti(_vola(b, 19.0), Evento.Tipo.DECOLLO), 0, "prima non c'è")
+	var e: Array[Evento] = _vola(b, 3.0)
+	verifica(b.aerei.has(b.primo_di(&"rossi")) and b.primo_di(&"rossi").a_terra, "arriva sul ponte, dove la nave è adesso")
+	e.append_array(_vola(b, 15.0))
+	uguale([_quanti(e, Evento.Tipo.DECOLLO, &"ponte"), b.vivi(&"rossi")], [1, 1], "e decolla")
 
 
 func prova_il_gruppo_parte_e_si_riunisce() -> void:
