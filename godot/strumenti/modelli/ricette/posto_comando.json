@@ -1,0 +1,123 @@
+{
+ "id": "posto_comando",
+ "categoria": "edificio",
+ "nome": "Posto di comando da campo",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op3-m1 a Midway; va bene per ogni base avanzata americana del Pacifico.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z"
+ },
+ "scala": 7.2,
+ "triangoli": {
+  "vicino": 11900,
+  "lontano": 790,
+  "rovina_base": 7000,
+  "rovina": 11900
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 500,
+ "sporge": 0.08,
+ "raggio": 0.4,
+ "ombra_m": 2,
+ "lontano_cuoci": [
+  0.4,
+  1.5
+ ],
+ "lontano_unisci": 0.12,
+ "livrea": {
+  "chiaro": 1.0,
+  "dettaglio": 0.9,
+  "zone": [
+   {
+    "colore": "#C2B28C",
+    "su": [
+     0.6,
+     1.1
+    ],
+    "z": [
+     -1,
+     0.5
+    ],
+    "forza": 0.35,
+    "ruvido": 0.95
+   }
+  ],
+  "colature": "#57432F",
+  "sabbia": "#C9BD9F"
+ },
+ "rovina": {
+  "seme": 42,
+  "colpi": [
+   [
+    0.5,
+    1.5,
+    5.5
+   ],
+   [
+    -4,
+    -4,
+    3
+   ]
+  ],
+  "tetto_da": 2.2,
+  "spessore": 0.12,
+  "celle": [
+   1.1,
+   1.1,
+   0.9
+  ],
+  "soglia": 0.12,
+  "muri": 0.85,
+  "travi": {
+   "asse": 1,
+   "passo": 1.9,
+   "mezza": 0.07,
+   "passo_corto": 1.6,
+   "mezza_corta": 0.05,
+   "alta": 0.14,
+   "tratto": 3
+  },
+  "rompe_trave": 0.8,
+  "rompe_arcareccio": 0.6,
+  "cede": 1.2,
+  "storce": 0.5,
+  "macerie": 0.6,
+  "macerie_sparse": 0.7,
+  "cadono": true
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«WWI fortified field HQ», fatto con Meshy sull'account di Davide il 20/11/2026; originale di 4,42 milioni di triangoli, 154 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure, riduzione, copia da lontano, rovina tagliata dallo stesso modello."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Il vero posto di comando dei Marines a Midway era interrato e mimetizzato: questo è un posto di comando da campo con sacchi di sabbia, tenda e reti, e una torretta d'avvistamento."
+ ],
+ "fonti": {
+  "misure": "scala presa dalla porta della tenda, 2,1 m [DA VERIFICARE]",
+  "danni": "docs/godot/modelli/riferimenti-midway.md, capitolo 5: colpito in pieno alla fine dell'attacco del 4 giugno 1942",
+  "colore": "[DA VERIFICARE]"
+ },
+ "voxel": {
+  "vicino": 0.05,
+  "lontano": 0.2
+ }
+}

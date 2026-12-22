@@ -123,12 +123,14 @@ for (const r of rapporti) {
 
 	const perche = freno(r.dispositivo);
 	assoluto(`${n} · avvio`, [['avvio_ms', x => x.avvio_ms]], r, tetti, perche);
-	assoluto(`${n} · peso`, [['peso_mb', x => x.peso_mb]], r, tetti);
+	// i formati da telefono si provano anche con l'app per computer, che porta texture quattro volte più grandi: il suo peso si giudica nel formato «mac»
+	const altrui = ['macos', 'windows', 'linux'].includes(r.piattaforma) && r.formato !== 'mac';
+	assoluto(`${n} · peso`, [['peso_mb', x => x.peso_mb]], r, tetti, altrui ? 'è l\'app per computer aperta in un formato da telefono' : null);
 	for (const t of tappe) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);
 		assoluto(`${nt} · memoria`, MEMORIA, t, tetti);
-		assoluto(`${nt} · memoria video`, VIDEO, t, tetti, r.dispositivo?.texture_compresse === false ? 'questa scheda non legge le texture compresse e le tiene aperte: un telefono vero ne usa molta meno' : null);
+		assoluto(`${nt} · memoria video`, VIDEO, t, tetti, r.dispositivo?.texture_compresse === false ? 'questa scheda tiene aperte le texture compresse: un telefono vero ne usa molta meno' : null);
 		// disegnando col processore, nel processo finiscono anche le texture e il codice generato da llvmpipe: non dice niente di un telefono
 		if (t.processo_mb !== undefined) assoluto(`${nt} · memoria del processo`, [['processo_mb', x => x.processo_mb]], t, tetti, perche === 'debug' ? null : perche);
 		assoluto(`${nt} · tempi`, TEMPI, t, tetti, perche);

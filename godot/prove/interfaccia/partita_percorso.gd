@@ -4,7 +4,11 @@ extends PartitaFinta
 
 var finisce_a: int = 30
 var come: StringName = &"vittoria"
-var resoconto: Dictionary = {"stelle": [true, true, false], "abbattuti": 9, "bombardieri": 6, "colpi_a_segno": 143}
+var fatto: Dictionary = {"stelle": [true, true, false], "abbattuti": 9, "bombardieri": 6, "colpi_a_segno": 143}
+
+
+func resoconto() -> Dictionary:
+	return fatto
 
 
 func passo(c: ComandiVolo) -> void:

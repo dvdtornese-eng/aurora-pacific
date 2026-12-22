@@ -63,6 +63,9 @@ atteso('software: memoria del processo non giudicata', valuta(r => { r.dispositi
 for (const [aperte, codice] of [[false, 0], [true, 1], [undefined, 1]]) {
 	atteso(`memoria video con texture_compresse ${aperte}`, valuta(r => { r.dispositivo.texture_compresse = aperte; r.tappe[0].memoria_video_mb = sopra('memoria_video_mb'); }).codice === codice);
 }
+for (const [piattaforma, formato, codice] of [['macos', 'iphone-lato', 0], ['macos', 'mac', 1], ['ios', 'iphone-lato', 1]]) {
+	atteso(`peso troppo grande su ${piattaforma} in formato ${formato}`, valuta(r => { Object.assign(r, { piattaforma, formato }); r.peso_mb = sopra('peso_mb'); }).codice === codice);
+}
 const nullo = valuta(r => { r.tappe[0].memoria_video_mb = null; r.tappe[0].gpu_ms = null; });
 atteso('null → non verificato', nullo.codice === 0 && nullo.e.esito === 'non verificato' && nullo.e.righe.some(r => r.esito === 'non verificato' && r.dettaglio.includes('memoria_video_mb')));
 atteso('profilo sconosciuto', valuta(r => { r.profilo = 'boh'; }).e.esito === 'non verificato');

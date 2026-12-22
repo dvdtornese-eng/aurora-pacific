@@ -53,6 +53,7 @@ func _gioca() -> void:
 	while b.storia.esito == &"" and b.secondi() < TETTO:
 		Sessione.un_passo()
 	Sessione.set_block_signals(false)
+	Sessione._fine_detta = false                   # l'esito è uscito a segnali chiusi: al prossimo passo si ridice, e il gioco va al debriefing
 	var presi: PackedStringArray = []
 	for g: GruppoMissione in b.elenco:
 		presi.append("%s %d/%d" % [g.nome, g.vivi(), g.membri.size()])
@@ -65,11 +66,13 @@ func _gioca() -> void:
 	await _scatta("debriefing-pieno")
 
 
-## lascia passare del tempo di gioco senza disegnare
+## lascia passare del tempo di gioco senza disegnare. Si spegne la vista: con render_loop_enabled Godot disegna lo stesso, se c'è qualcosa
+## da aggiornare, e gli ultimi 16 secondi della missione duravano sei minuti
 func _aspetta(secondi: float) -> void:
-	RenderingServer.render_loop_enabled = false
+	var vista: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_active(vista, false)
 	await get_tree().create_timer(secondi).timeout
-	RenderingServer.render_loop_enabled = true
+	RenderingServer.viewport_set_active(vista, true)
 
 
 func _scatta(tappa: String) -> void:

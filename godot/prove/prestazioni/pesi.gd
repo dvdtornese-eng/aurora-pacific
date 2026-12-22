@@ -11,6 +11,9 @@ func pesa(misura: Callable, assesta: int) -> Array[Dictionary]:
 	_assesta = assesta
 	var giro: SceneTree = Engine.get_main_loop() as SceneTree
 	var volo: ScenaVolo = (giro.current_scene as Principale).attuale as ScenaVolo
+	if volo == null:
+		push_error("pesi: non si sta volando, la partita è finita prima della misura")
+		return []
 	giro.paused = true
 	var intero: Dictionary = await _dopo(giro, misura)
 	var esito: Array[Dictionary] = [{"parte": "tutto acceso", "gpu_ms": intero["gpu_ms"], "ms": intero["ms"], "chiamate": intero["chiamate"], "risparmio_ms": 0.0}]
@@ -60,6 +63,8 @@ func _parti(volo: ScenaVolo) -> Array[Array]:
 		["senza effetti", volo.pezzi.get(&"effetti"), &"visible", false],
 		["senza aerei e navi", volo.palcoscenico, &"visible", false],
 		["senza strumenti a schermo", volo.pezzi.get(&"interfaccia"), &"visible", false],
+		["ingrandimento semplice (senza MetalFX o FSR2)", vista, &"scaling_3d_mode", Viewport.SCALING_3D_MODE_BILINEAR],
+		["3D a piena risoluzione", vista, &"scaling_3d_scale", 1.0],
 		["3D a due terzi di risoluzione", vista, &"scaling_3d_scale", 0.67],
 		["3D a metà risoluzione", vista, &"scaling_3d_scale", 0.5],
 	]
