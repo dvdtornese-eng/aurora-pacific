@@ -92,7 +92,7 @@ jobs:
   opengl:
     if: inputs.solo != 'browser'
     name: Telefono con OpenGL
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04   # Mesa 25: con la 26 della 26.04 preparare gli shader in OpenGL durava più di 10 minuti (22/12), qui 24 secondi
     timeout-minutes: 30
     env:
       MESA_EXTENSION_OVERRIDE: -GL_OES_texture_float_linear   # come i telefoni che non sanno sfumare le immagini a 32 bit
