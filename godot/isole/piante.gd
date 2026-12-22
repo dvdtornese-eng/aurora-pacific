@@ -97,7 +97,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for f: Node in get_children():
 		f.queue_free()
 	var r: float = p.piante_raggio
-	var telefono: bool = p.renderer != &"forward_plus"
+	var telefono: bool = p.leggero()
 	var sassi: float = 0.35 if telefono else 0.7
 	# per specie: [maglia, da, a, sfuma (0 = no), parte delle piante, ombre]
 	var livelli: Array[Array] = [

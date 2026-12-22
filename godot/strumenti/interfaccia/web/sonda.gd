@@ -1,6 +1,6 @@
 extends Node
 ## Solo per la prova nel browser (prova-web.mjs): finisce nella COPIA del progetto, mai nel gioco.
-## Nel browser scrive lo stato in `window.__stato` e prende gli ordini da `window.__ordini`.
+## Nel browser parla con `window.__sonda` (la CSP del sito vieta eval): `prendi()` dà un ordine o "", `stato(json)` riceve lo stato.
 ## Sul computer, con `-- --banco=<cartella>`, registra gli stessi suoni di prova per il confronto.
 
 ## caso -> [bus, ampiezza del rumore, volume del lettore in dB]
@@ -15,6 +15,7 @@ const TONO: Array = [&"Effetti", 0.3, 0.0]
 
 var _lettore: AudioStreamPlayer = null
 var _scala: float = 0.0        ## > 0: si disegna il 3D a questa misura, per fare presto
+var _pagina: JavaScriptObject = JavaScriptBridge.get_interface("__sonda") if OS.has_feature("web") else null
 
 
 func _ready() -> void:
@@ -25,18 +26,18 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not OS.has_feature("web"):
+	if _pagina == null:
 		return
 	if _scala > 0.0:
 		# la scena di volo rimette la sua misura quando nasce: si ripete a ogni fotogramma
 		get_viewport().scaling_3d_scale = _scala
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	while true:
-		var ordine: Variant = JavaScriptBridge.eval("window.__ordini && window.__ordini.length ? window.__ordini.shift() : ''", true)
+		var ordine: Variant = _pagina.prendi()
 		if str(ordine) == "":
 			break
 		_esegui(JSON.parse_string(str(ordine)))
-	JavaScriptBridge.eval("window.__stato=" + JSON.stringify(_stato()), true)
+	_pagina.stato(JSON.stringify(_stato()))
 
 
 func _esegui(o: Dictionary) -> void:
@@ -183,15 +184,28 @@ func _stato() -> Dictionary:
 		"pilota": Archivio.pilota().get("nome", ""),
 		"file_salvati": Array(DirAccess.get_files_at("user://")), "avviso_salvataggio": Archivio.conto().avviso(),
 		"memoria_video": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
-		"posti": {}, "pausa": get_tree().paused,
+		"posti": {}, "pausa": get_tree().paused, "attesa": false, "sopra": "", "pagina": "",
+		"fuoco": "", "controller": Input.get_connected_joypads().size(), "ipad": PaginaWeb.e_ipad(),
+		"marca": TastoPad.marca_in_uso(),
 	}
+	var chi: Control = get_viewport().gui_get_focus_owner()
+	if chi != null:
+		s["fuoco"] = String(chi.name)
 	var posti: Dictionary = s["posti"]
 	var a: Node = p.attuale if p != null else null
+	if p != null and p.has_node(^"Attesa"):
+		var att: Attesa = p.get_node(^"Attesa") as Attesa
+		s["attesa"] = true
+		s["barra"] = att.barra.vera
 	if a is MenuPrincipale:
 		var m: MenuPrincipale = a
 		s["hangar_pronto"] = m.hangar.aereo != null or m.hangar.elenco.is_empty()
 		s["aereo"] = String(m.hangar.aereo.id) if m.hangar.aereo != null else ""
+		s["pagina"] = String(m.pagina)
+		s["sopra"] = String((m.sopra.get_script() as Script).get_global_name()) if m.sopra != null else ""
 		posti["vola"] = _posto(m.casa.tasto_vola)
+		posti["esci"] = _posto(m.casa.angoli.get(&"esci"))
+		posti["intero"] = _posto(m.casa.angoli.get(&"intero"))
 		posti["account"] = _posto(m.casa.tasti.get(&"account"))
 		if m.sopra is SchermataConto:
 			var c: SchermataConto = m.sopra
@@ -216,5 +230,6 @@ func _stato() -> Dictionary:
 		if Sessione.partita != null and g != null:
 			s["volo"] = {"passi": Sessione.partita.passo_n, "rollio": Sessione.comandi.rollio,
 					"beccheggio": Sessione.comandi.beccheggio, "manetta": Sessione.comandi.manetta,
-					"stick": g.stick_visibile, "dispositivo": String(g.dispositivo)}
+					"stick": g.stick_visibile, "dispositivo": String(g.dispositivo), "fuoco": Sessione.comandi.fuoco,
+					"turbo": Sessione.comandi.emergenza, "carrello": Sessione.comandi.carrello}
 	return s

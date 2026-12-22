@@ -500,7 +500,7 @@ func prova_il_fondale_non_si_ripete() -> void:
 
 
 ## il profilo «web» non era in nessuna tabella: nel browser dell'iPhone le isole giravano con le misure del Mac (420 ordini di
-## disegno guardando Midway dalla riva, contro 90). Ogni profilo deve avere la sua riga, e «telefono» vuol dire «non forward_plus»
+## disegno guardando Midway dalla riva, contro 90). Ogni profilo deve avere la sua riga, e il telefono si riconosce con p.leggero()
 func prova_il_browser_usa_le_misure_del_telefono() -> void:
 	for f: String in DirAccess.get_files_at("res://profili/"):
 		if f.get_extension() != "tres":
@@ -513,7 +513,7 @@ func prova_il_browser_usa_le_misure_del_telefono() -> void:
 		for f: String in DirAccess.get_files_at("res://%s/" % cartella):
 			if f.get_extension() == "gd":
 				verifica(not FileAccess.get_file_as_string("res://%s/%s" % [cartella, f]).contains('renderer == &"mobile"'),
-						"%s/%s: il telefono si riconosce con renderer != forward_plus" % [cartella, f])
+						"%s/%s: il telefono si riconosce con p.leggero()" % [cartella, f])
 	var isole: Isole = _monta("web")
 	var lontani: int = 0
 	var alberi: int = 0

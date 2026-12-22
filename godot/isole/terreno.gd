@@ -51,8 +51,8 @@ func aggiungi_corona(g: GrigliaQuote, m: ShaderMaterial, affiora: Array) -> void
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_k = VICINANZA[p.nome]
-	var telefono: bool = p.renderer != &"forward_plus"
+	_k = VICINANZA.get(p.nome, VICINANZA[p.come()])
+	var telefono: bool = p.leggero()
 	for s: Strato in _strati:
 		var corona: bool = not s.occupati.is_empty()
 		s.celle = 16 if corona else (24 if telefono else 32)

@@ -128,6 +128,29 @@ func prova_riquadri_solo_a_chi_conta() -> void:
 	b.smonta()
 
 
+## un nemico non ancora riconosciuto ha il segno degli amici, o nessuno, e non si conta; riconosciuto, torna nemico
+func prova_un_nemico_non_riconosciuto() -> void:
+	var b: Banco = _schieramento()
+	var p: Schieramento = b.partita as Schieramento
+	for a: Aereo in p.aerei:
+		a.vivo = a == p.giocatore
+	var finto: Aereo = p.aerei[p.attaccanti[0] - 1]
+	finto.vivo = true
+	finto.visto_come = &"amico"
+	_rifai_segni(b, [])
+	verifica(_del(b, finto.id, Segni.Specie.AMICO) != null, "creduto amico: il segno degli amici")
+	uguale(b.hud.segni.bersaglio, -1, "e il collimatore non lo prende di mira")
+	verifica(b.hud.obiettivi.quadro(p, {}, false).is_empty(), "e non si conta fra i nemici")
+	finto.visto_come = &"niente"
+	_rifai_segni(b, [finto.id])
+	verifica(_del(b, finto.id) == null, "mai visto: nessun segno, nemmeno se è l'obiettivo")
+	finto.visto_come = &""
+	_rifai_segni(b, [])
+	verifica(_del(b, finto.id, Segni.Specie.RIQUADRO) != null, "riconosciuto: il riquadro dei nemici")
+	uguale(b.hud.obiettivi.quadro(p, {}, false)[1], "1", "e adesso si conta")
+	b.smonta()
+
+
 ## guasti voluti: il controllo delle regole deve accorgersene
 func prova_il_controllo_dei_segni_vede_i_guasti() -> void:
 	var b: Banco = _schieramento()

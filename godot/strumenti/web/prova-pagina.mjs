@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// La pagina che ospita il gioco, provata senza Godot (pochi secondi): un motore finto controlla che motore, gioco e pacchetti arrivino
+// interi, con le stesse regole di sicurezza di tornil.it e con una linea che cade.
+//   node godot/strumenti/web/prova-pagina.mjs [--motore webkit]
+// Uscita: 0 tutto bene, 1 almeno un difetto. Playwright: quello del computer, oppure PLAYWRIGHT=<percorso>.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const QUI = path.dirname(fileURLToPath(import.meta.url));
+const richiedi = createRequire(import.meta.url);
+const playwright = richiedi(process.env.PLAYWRIGHT || 'playwright');
+const MOTORE = process.argv.includes('--motore') ? process.argv[process.argv.indexOf('--motore') + 1] : 'chromium';
+const LAVORO = fs.mkdtempSync(path.join(os.tmpdir(), 'pagina-'));
+const ESPORTATO = path.join(LAVORO, 'esportato'), SITO = path.join(LAVORO, 'sito');
+let guai = 0;
+const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  NO '} ${nome}${dettaglio ? ' · ' + dettaglio : ''}`); if (!va) guai++; };
+
+// ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
+fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });
+const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(20e6), 'pacchetti/f4f.pck': crypto.randomBytes(8e6) };
+for (const [f, b] of Object.entries(dati)) fs.writeFileSync(path.join(ESPORTATO, f), b);
+fs.writeFileSync(path.join(ESPORTATO, 'index.html'), '<script>\nconst GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{},"canvasResizePolicy":2};\n</script>');
+fs.writeFileSync(path.join(ESPORTATO, 'index.audio.worklet.js'), '');
+fs.writeFileSync(path.join(ESPORTATO, 'index.js'), `
+class Engine {
+	static getMissingFeatures() { return []; }
+	constructor(c) { this.c = c; window.__config = c; window.__fs = {}; }
+	copyToFS(via, dati) { window.__fs[via] = dati; }
+	async conta(b) { const h = await crypto.subtle.digest('SHA-256', b); return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+	async init(exe) { this.m = await this.conta(await (await fetch(exe + '.wasm')).arrayBuffer()); }
+	async preloadFile(dati, via) { this.via = via; this.g = await this.conta(dati); }
+	async start(c) {
+		window.__argomenti = c.args;
+		window.__arrivati = { 'index.wasm': this.m, [this.via]: this.g };
+		new AudioContext();
+	}
+	copiaVera(path, buffer) { FS.writeFile(path,new Uint8Array(buffer)); }
+}`);
+execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO, '--versione', 'prova'], { stdio: 'inherit' });
+
+// ---------------------------------------------------------------- il sito finto: le regole di sicurezza di gate.php per le app Godot
+const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
+  + "font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+let chiesti = [], guastaLinea = false, senzaAccesso = false;
+const rotti = new Set();
+const servitore = http.createServer((rq, rs) => {
+  const via = decodeURIComponent(rq.url.split('?')[0]);
+  if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
+  if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
+  const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
+  if (!via.startsWith('/gioco/') || !fs.existsSync(f)) { rs.writeHead(404); rs.end(); return; }
+  if (via.includes('/pezzi/')) chiesti.push(path.basename(via));
+  const b = fs.readFileSync(f), testa = { 'Content-Type': TIPI[path.extname(f)] || 'application/octet-stream', 'Content-Length': b.length };
+  if (path.extname(f) === '.html') testa['Content-Security-Policy'] = CSP;
+  // linea che cade: ogni pezzo dispari la prima volta si ferma a metà, il primo del motore risponde con un errore
+  if (guastaLinea && via.includes('/pezzi/') && !rotti.has(via)) {
+    rotti.add(via);
+    if (/motore-.*-00/.test(via)) { rs.writeHead(503); rs.end(); return; }
+    if (/-0[13]\.bin$/.test(via)) { rs.writeHead(200, testa); rs.write(b.subarray(0, b.length >> 1)); setTimeout(() => rs.destroy(), 60); return; }
+  }
+  rs.writeHead(200, testa); rs.end(b);
+});
+await new Promise((r) => servitore.listen(0, '127.0.0.1', r));
+const URL_GIOCO = `http://127.0.0.1:${servitore.address().port}/gioco/`;
+
+// un profilo vero su disco, non una finestra anonima: Safari in anonimo non tiene niente tra una pagina e l'altra
+let quanti = 0;
+const nuovo = (altro = {}) => playwright[MOTORE].launchPersistentContext(path.join(LAVORO, `profilo-${quanti++}`), { viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 3, locale: 'it-IT', ...altro });
+const sha = (b) => b.length + ':' + crypto.createHash('sha256').update(b).digest('hex');
+const interi = (p) => p.evaluate(() => window.__arrivati);
+
+try {
+  const contesto = await nuovo();
+  const p = await contesto.newPage();
+  const diario = [];
+  p.on('console', (m) => { if (m.type() === 'error') diario.push(m.text()); if (/non tenuto/.test(m.text())) console.log('      ' + m.text()); });
+  p.on('pageerror', (e) => diario.push(e.message));
+  guastaLinea = true;
+  await p.goto(URL_GIOCO);
+  await p.waitForFunction(() => window.__arrivati, null, { timeout: 40000 });
+  let a = await interi(p);
+  prova('motore e gioco arrivano interi anche se la linea cade', a['index.wasm'] === sha(dati['index.wasm']) && a['index.pck'] === sha(dati['index.pck']));
+  prova('il gioco parte dal suo file', (await p.evaluate(() => window.__argomenti)).join(' ') === '--main-pack index.pck');
+  prova('la schermata di attesa se ne va', await p.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false));
+  const sopra = await p.evaluate(() => document.elementFromPoint(100, 60).id);
+  prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
+  prova('densità limitata a 2 su uno schermo da 3', await p.evaluate(() => window.devicePixelRatio) === 2);
+  const m = await p.evaluate(() => window.auroraPagina.margini());
+  prova('margini della tacca leggibili', ['sinistra', 'alto', 'destra', 'basso'].every((k) => typeof m[k] === 'number'), JSON.stringify(m));
+  prova('regole di sicurezza rispettate', !diario.some((d) => /Content Security Policy|Refused/i.test(d)), diario.filter((d) => /Content Security|Refused/i.test(d)).join(' | '));
+
+  const elenco = JSON.parse(await p.evaluate(() => window.auroraPagina.pacchetti()));
+  prova('elenco dei pacchetti', elenco.f4f && elenco.f4f.disco === 8e6);
+  await p.evaluate(() => { window.auroraPagina.chiediPacchetto('f4f'); window.auroraPagina.chiediPacchetto('f4f'); });
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === 2, null, { timeout: 20000 });
+  const pacco = await p.evaluate(async () => { const b = window.__fs[window.auroraPagina.viaPacchetto('f4f')]; const h = await crypto.subtle.digest('SHA-256', b);
+    return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); });
+  prova('un pacchetto chiesto dal gioco arriva intero', pacco === sha(dati['pacchetti/f4f.pck']));
+  prova('un pacchetto che non esiste dà -1', await p.evaluate(() => { window.auroraPagina.chiediPacchetto('niente'); return window.auroraPagina.statoPacchetto('niente'); }) === -1);
+
+  guastaLinea = false;
+  const tenuti = () => p.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).length);
+  for (let i = 0; i < 40 && await tenuti() < rotti.size; i++) await p.waitForTimeout(250);   // scrive sul disco mentre si gioca
+  const scritti = await tenuti();
+  chiesti = [];
+  await p.reload();
+  await p.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  a = await interi(p);
+  prova('la seconda volta non si riscarica niente', chiesti.length === 0 && a['index.pck'] === sha(dati['index.pck']), `${scritti} pezzi tenuti, ${chiesti.length} richiesti di nuovo`);
+
+  // iPhone: la grafica tolta da iOS si spiega, con un tasto per ripartire
+  await p.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+  prova('grafica persa: avviso e tasto', await p.isVisible('#riprova') && (await p.textContent('#nota')).length > 10);
+  await contesto.close();
+
+  // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
+  const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15' });
+  await ipad.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5, configurable: true }));
+  const t = await ipad.newPage();
+  await t.goto(URL_GIOCO);
+  await t.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('Godot riconosce l’iPad, che Safari presenta come un Mac', /iPad/.test(await t.evaluate(() => navigator.userAgent)));
+  await ipad.close();
+
+  const altro = await nuovo();
+  const q = await altro.newPage();
+  senzaAccesso = true;
+  await q.goto(URL_GIOCO);
+  await q.waitForSelector('#attesa.guasto', { timeout: 15000 });
+  prova('accesso scaduto: lo dice e offre di entrare', (await q.textContent('#riprova')) === 'Entra', await q.textContent('#nota'));
+  await Promise.all([q.waitForURL(/torna=/), q.click('#riprova')]);
+  prova('il tasto porta all’ingresso e poi di nuovo al gioco', q.url().includes('torna=%2Fgioco%2F'), q.url());
+  await altro.close();
+} catch (e) {
+  prova('la prova è arrivata in fondo', false, e.message.split('\n')[0]);
+}
+servitore.close();
+fs.rmSync(LAVORO, { recursive: true, force: true });
+console.log(guai ? `PAGINA: FAIL (${guai})` : 'PAGINA: PASS');
+process.exit(guai ? 1 : 0);

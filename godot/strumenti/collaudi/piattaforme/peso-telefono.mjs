@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RADICE } from '../comune.mjs';
 
-const TELEFONI = ['iPhone e iPad', 'Android', 'Android emulatore'];
+const TELEFONI = ['iPhone e iPad', 'Android', 'Android emulatore', 'Web'];
 const via = process.argv.indexOf('--progetto');
 const progetto = path.resolve(via > 0 ? process.argv[via + 1] : path.join(RADICE, 'godot'));
 const file = path.join(progetto, 'export_presets.cfg');

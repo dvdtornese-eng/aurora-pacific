@@ -58,7 +58,7 @@ func aggiungi_area(r: Rect2, m: ShaderMaterial) -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var s: Array = SCELTE[p.nome]
+	var s: Array = SCELTE.get(p.nome, SCELTE[p.come()])
 	_celle = s[0]
 	_k = s[1]
 	_errore = s[2]

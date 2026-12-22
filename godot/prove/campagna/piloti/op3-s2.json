@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "quella", "alt": "la_indica", "fai": "mitraglia", "su": "mikuma"},
+  {"finche": "si_ferma", "fai": "bombe", "su": "mikuma"},
+  {"dopo": "apri_tu", "finche": "porta_aperta", "fai": "mitraglia", "su": "arashio"},
+  {"finche": "foto_chiesta", "fai": "vai", "dove": "ritrovo", "quota": 600},
+  {"finche": "scatto", "fai": "vai", "dove": "mikuma", "quota": 140},
+  {"fai": "vai", "dove": "casa", "quota": 400}
+ ]
+}

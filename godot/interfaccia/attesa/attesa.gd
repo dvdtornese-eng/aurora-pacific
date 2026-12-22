@@ -8,11 +8,12 @@ signal pronta
 
 const FILE: String = "user://attesa.cfg"
 const FONDI: String = "res://interfaccia/attesa/fondo_%s.webp"
-const NOTTE_AVVIO: Color = Color(0.02, 0.04, 0.07)          ## lo stesso dell'immagine di avvio
+## il fondo di chi viene prima, così non c'è salto: l'immagine di avvio, o nel browser la pagina (#0a1216)
+static var NOTTE_AVVIO: Color = Color8(10, 18, 22) if PaginaWeb.web else Color(0.02, 0.04, 0.07)
 const GRUPPI: Dictionary[StringName, String] = {&"carica": "LOADING", &"hangar": "PREPARING THE HANGAR",
 	&"volo": "PREPARING THE SKY AND THE SEA", &"armi": "PREPARING GUNS AND EXPLOSIONS", &"fine": "READY"}
 
-const DI_NUOVO: float = 4.0          ## secondi, dalla seconda apertura in poi: poi si apre il menu, il resto è già sul disco
+const DI_NUOVO: float = 4.0          ## secondi, dalla seconda apertura in poi: poi si apre il menu, il resto è già sul disco (non nel browser)
 
 ## le prove lo spengono per comandare loro la partenza
 var parte_da_sola: bool = true
@@ -123,16 +124,20 @@ func avvia(id_missione: StringName = &"") -> void:
 	for i: int in 2:
 		await get_tree().process_frame
 	if id_missione == &"":
-		var pronte: Array[StringName] = SceltaVolo.campagna()
-		id_missione = SceltaVolo.missione_campagna if pronte.has(SceltaVolo.missione_campagna) or pronte.is_empty() else pronte[0]
+		id_missione = SceltaVolo.missione_campagna if StatoCampagna.si_gioca(SceltaVolo.missione_campagna) else StatoCampagna.prossima()
 	preparazione.elenca(id_missione)
-	await preparazione.esegui(0.0 if prima_volta else DI_NUOVO)
+	await preparazione.esegui(tetto())
 	if not is_inside_tree():
 		return
 	_segna()
 	while barra.mostrata < 1.0:
 		await get_tree().process_frame
 	pronta.emit()
+
+
+## quanto può durare la preparazione; 0 = tutto. Nel browser Godot non salva gli shader sul disco: ogni apertura è come la prima
+func tetto() -> float:
+	return 0.0 if prima_volta or PaginaWeb.web else DI_NUOVO
 
 
 ## sfuma e si toglie
@@ -218,7 +223,7 @@ func impagina() -> void:
 	_posa(_percento, Rect2(x, su - riga - 3.0 * p, largo, riga))
 	_percento.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_percento.add_theme_color_override("font_color", TemaUI.AMBRA)
-	_avviso.text = Traduzioni.t("The first start takes longer. After this it is quick.") if prima_volta else ""
+	_avviso.text = Traduzioni.t("The first start takes longer. After this it is quick.") if prima_volta and not PaginaWeb.web else ""
 	KitMenu.carattere(_avviso, TemaUI.testo(), 13.0 * p * g)
 	_avviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_avviso.add_theme_color_override("font_color", TemaUI.SPENTO)
