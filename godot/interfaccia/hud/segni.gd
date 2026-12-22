@@ -37,6 +37,8 @@ const SOTTO_HUD: float = 0.3           ## quanto resta di un segno intero finito
 const SCURO: Color = Color(0.02, 0.04, 0.05)
 const LATO_LUOGO: float = 22.0
 const PRIMO_LUOGO: int = -10           ## i posti non sono mezzi: id sotto zero
+const RISERVA: int = -100              ## il posto della freccia di riserva
+const MUTO_S: float = 2.0              ## s senza un segno da seguire prima che compaia la riserva: un buco fra due segni non la chiama
 
 static var SENZA_ARMI: Armi.Arma = Armi.Arma.new()   ## chi non ha armi fisse ha comunque un mirino
 
@@ -73,6 +75,8 @@ var preso: int = -1                    ## id di chi sta nella presa del mirino (
 var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
 var luoghi: PackedVector3Array = []    ## posti dove andare, in metri del mondo
+var riserva: Dictionary = {}           ## { id, pos } da indicare se da un po' non c'è niente da seguire (Obiettivi.riserva)
+var muto: float = 0.0                  ## s da quando sullo schermo non c'è un segno da seguire
 var difesi: PackedInt32Array = []      ## installazioni da difendere
 var suolo_m: float = 0.0               ## terreno scritto nella missione (vedi `suolo_sotto`)
 var pochi: bool = false                ## schermo a tocco: lo spazio è poco e si guarda il cielo
@@ -153,6 +157,8 @@ func a_segno(abbattuto: bool) -> void:
 
 
 func azzera() -> void:
+	muto = 0.0
+	riserva = {}
 	quanti = 0
 	_colpo = 0.0
 	bersaglio = -1
@@ -335,6 +341,9 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		s.colore = colore_nemico
 		s.lato = 1.25 if angoli.size() == 1 else 1.0
 	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri, principale, ignoti)
+	muto = 0.0 if _c_e_da_seguire(lasciati) else muto + delta
+	if muto > MUTO_S and riserva.has("pos"):
+		_di_riserva(io, camera, dentro, occhio, riquadri)
 	_attenua()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
@@ -433,6 +442,29 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 			riquadri.append(s)
 		else:
 			_fuori_vista(PRIMO_LUOGO - i, d, _verso(occhio, p), dentro, angoli)
+
+
+func _c_e_da_seguire(lasciati: Dictionary[int, bool]) -> bool:
+	for i: int in quanti:
+		if segni[i].specie not in [Specie.AMICO, Specie.MIRA] and not lasciati.has(segni[i].id):
+			return true
+	return false
+
+
+## un segno solo, con la distanza: il posto o l'aereo a cui andare
+func _di_riserva(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, riquadri: Array[Segno]) -> void:
+	var p: Vector3 = Mondo.in_scena(riserva["pos"])
+	var d: float = io.pos.distance_to(riserva["pos"])
+	var s2: Vector2 = _schermo(camera, p) if not camera.is_position_behind(p) else Vector2.INF
+	if s2.is_finite() and dentro.has_point(s2):
+		var s: Segno = _segno(Specie.LUOGO, riserva["id"], s2)
+		s.lato = LATO_LUOGO
+		s.dist = d
+		s.colore = AMBRA
+		s.alta = 14.0
+		riquadri.append(s)
+	else:
+		_fuori_vista(riserva["id"], d, _verso(occhio, p), dentro, PackedFloat32Array())
 
 
 ## in quel posto c'è uno sconosciuto che ha già il suo segno (il posto si rilegge qualche volta al secondo: basta che sia vicino)

@@ -51,7 +51,9 @@ jobs:
       # un lavoro solo, non due in fila: quando GitHub ha la coda piena ogni lavoro aspetta da capo
       - name: Browser per provare la pagina
         if: steps.cerca.outputs.giro == ''
-        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium webkit
+        timeout-minutes: 20
+        # non «--with-deps»: il 22/12 lo scaricamento delle librerie è rimasto fermo più di dieci minuti e il caricamento sul sito con lui
+        run: for m in chromium webkit; do bash godot/strumenti/collaudi/piattaforme/installa-browser.sh $m; done
       - name: La pagina su Chromium e su WebKit (il motore di Safari), con la linea che cade
         if: steps.cerca.outputs.giro == ''
         run: node godot/strumenti/web/prova-pagina.mjs && node godot/strumenti/web/prova-pagina.mjs --motore webkit

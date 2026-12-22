@@ -36,9 +36,7 @@ func impagina(r: Rect2, p: float, dove: Dove = Dove.SU) -> void:
 	_rett = r
 	_p = p
 	_dove = dove
-	var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.93), Color(TemaUI.OTTONE, 0.65), p, 0.0, 14.0 * p)
-	s.border_width_top = int(3.0 * p)
-	_fondo.add_theme_stylebox_override("panel", s)
+	_fondo.add_theme_stylebox_override("panel", KitMenu.carta(p))
 	var alto: float = 48.0 * p
 	KitMenu.carattere(_chiudi, TemaUI.testo(), 20.0 * p)
 	KitMenu.vesti(_chiudi, p)
