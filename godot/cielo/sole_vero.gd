@@ -51,3 +51,31 @@ static func direzione(altezza_gradi: float, azimut_gradi: float) -> Vector3:
 	var h: float = deg_to_rad(altezza_gradi)
 	var a: float = deg_to_rad(azimut_gradi)
 	return Vector3(cos(h) * sin(a), sin(h), -cos(h) * cos(a))
+
+
+## L'ora da dare a Mondo.imposta perché il sole stia alto quanto stava davvero quel giorno in quel luogo. Mondo ha una
+## sola tavola del sole (un giorno d'estate ai tropici): il 4 giugno 1942 a Midway le 6:16 dell'orologio sono le 6,75 della tavola.
+## L'azimut resta quello della tavola: a Midway in giugno sbaglia di meno di 2 gradi, d'inverno anche di 40.
+static func ora_di_tavola(anno: int, mese: int, giorno: int, ora_locale: float, fuso_ore: float, lat: float, lon: float) -> float:
+	var sole: Vector2 = posizione(anno, mese, giorno, ora_locale, fuso_ore, lat, lon)
+	var mattina: bool = sole.y < 180.0
+	var prima: float = altezza_di_tavola(6.0 if mattina else 18.0)
+	if sole.x < prima:      # sotto la tavola il cielo scende di 11,3 gradi all'ora, come aria_sole_vero()
+		var ore: float = (prima - sole.x) / 11.3
+		return 6.0 - ore if mattina else 18.0 + ore
+	var bassa: float = 6.0 if mattina else 18.0
+	var alta: float = 12.0
+	for i: int in 24:
+		var mezzo: float = (bassa + alta) * 0.5
+		if altezza_di_tavola(mezzo) < sole.x:
+			bassa = mezzo
+		else:
+			alta = mezzo
+	return (bassa + alta) * 0.5
+
+
+## altezza del sole (gradi) nella tavola di Mondo, fra le 6 e le 18
+static func altezza_di_tavola(ora: float) -> float:
+	var f: float = (clampf(ora, 6.0, 18.0) - 6.0) * 2.0
+	var i: int = mini(Mondo.TAVOLA_SOLE.size() - 2, int(f))
+	return rad_to_deg(asin(Mondo.TAVOLA_SOLE[i].lerp(Mondo.TAVOLA_SOLE[i + 1], f - float(i)).normalized().y))

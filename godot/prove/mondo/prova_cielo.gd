@@ -43,6 +43,14 @@ func prova_il_sole_vero_per_data_e_luogo() -> void:
 			"un sole a est-nord-est sta verso +x, un poco verso -z, alto quanto deve")
 
 
+func prova_l_ora_della_tavola_da_l_altezza_vera() -> void:
+	for c: Array in SOLI:
+		var ora: float = SoleVero.ora_di_tavola(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		var alto: float = SoleVero.altezza_di_tavola(ora) if ora >= 6.0 and ora <= 18.0 else 8.5 - (6.0 - ora if ora < 12.0 else ora - 18.0) * 11.3
+		vicino(alto, minf(c[8], 85.4), 0.25, "%s: con l'ora %.2f il sole di Mondo sta alto come quello vero" % [c[0], ora])
+	nota("Midway, 6:16 dell'orologio = %.2f della tavola" % SoleVero.ora_di_tavola(1942, 6, 4, 6.27, -12.0, 28.21, -177.37))
+
+
 func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	# con SOFT_LOW o più il renderer Mobile metteva tutto in ombra (modelli quasi neri)
 	verifica(Cielo.filtro_ombre(false) <= RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "nel Mobile il filtro delle ombre fa una lettura sola")
