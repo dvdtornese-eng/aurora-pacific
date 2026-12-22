@@ -1,0 +1,253 @@
+{
+ "id": "buin",
+ "nome": "Sud di Bougainville e isole Shortland, primavera 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -46080.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 2400.0,
+ "file": "buin.bin",
+ "origine": {
+  "lat": -6.83,
+  "lon": 155.65
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "kahili",
+   "tipo": "corallo",
+   "centro": [
+    14670.0,
+    -4778.0
+   ],
+   "direzione": [
+    0.88295,
+    -0.46947
+   ],
+   "lunghezza": 1433.0,
+   "larghezza": 91.0,
+   "quota": 6.0
+  },
+  {
+   "nome": "kahili_piazzale",
+   "tipo": "corallo",
+   "centro": [
+    13870.0,
+    -4238.0
+   ],
+   "direzione": [
+    0.88295,
+    -0.46947
+   ],
+   "lunghezza": 420.0,
+   "larghezza": 220.0,
+   "quota": 6.0
+  },
+  {
+   "nome": "ballale",
+   "tipo": "corallo",
+   "centro": [
+    26180.0,
+    17800.0
+   ],
+   "direzione": [
+    0.70711,
+    -0.70711
+   ],
+   "lunghezza": 1430.0,
+   "larghezza": 70.0,
+   "quota": 5.0
+  }
+ ],
+ "punti": {
+  "kahili": [
+   14670.0,
+   6.0,
+   -4778.0
+  ],
+  "ballale": [
+   26180.0,
+   5.0,
+   17800.0
+  ],
+  "buin": [
+   3500.0,
+   59.0,
+   -10800.0
+  ],
+  "kangu": [
+   10700.0,
+   202.6,
+   -1000.0
+  ],
+  "moila": [
+   6100.0,
+   15.2,
+   4900.0
+  ],
+  "schianto": [
+   -10830.0,
+   29.4,
+   -4975.0
+  ],
+  "tonolei": [
+   28700.0,
+   0.0,
+   -9300.0
+  ],
+  "faisi": [
+   24600.0,
+   0.0,
+   30500.0
+  ],
+  "shortland": [
+   12500.0,
+   118.1,
+   22000.0
+  ],
+  "fauro": [
+   39000.0,
+   10.3,
+   -3300.0
+  ],
+  "taroka": [
+   -3300.0,
+   1607.0,
+   -34000.0
+  ],
+  "erventa": [
+   20600.0,
+   69.4,
+   2400.0
+  ],
+  "rada_buin": [
+   18500.0,
+   0.0,
+   -1000.0
+  ],
+  "rada_faisi": [
+   27500.0,
+   0.0,
+   29300.0
+  ],
+  "canale": [
+   14000.0,
+   0.0,
+   8000.0
+  ],
+  "mare_ovest": [
+   -26000.0,
+   0.0,
+   8000.0
+  ],
+  "imbocco_tonolei": [
+   26500.0,
+   0.0,
+   -3000.0
+  ],
+  "costa_sud_ovest": [
+   -14500.0,
+   13.0,
+   600.0
+  ]
+ },
+ "strade": {
+  "costa": [
+   [
+    9300,
+    -3500
+   ],
+   [
+    10300,
+    -2750
+   ],
+   [
+    11500,
+    -2350
+   ],
+   [
+    12900,
+    -3500
+   ],
+   [
+    14000,
+    -4600
+   ],
+   [
+    15300,
+    -5600
+   ],
+   [
+    16600,
+    -6600
+   ],
+   [
+    18600,
+    -7900
+   ]
+  ],
+  "interno": [
+   [
+    13200,
+    -4900
+   ],
+   [
+    10500,
+    -7300
+   ],
+   [
+    7000,
+    -9400
+   ],
+   [
+    3500,
+    -10800
+   ],
+   [
+    -1500,
+    -11600
+   ],
+   [
+    -8500,
+    -12200
+   ],
+   [
+    -15000,
+    -13500
+   ]
+  ],
+  "kangu": [
+   [
+    9500,
+    700
+   ],
+   [
+    9600,
+    -900
+   ],
+   [
+    9300,
+    -3500
+   ],
+   [
+    7000,
+    -9400
+   ]
+  ]
+ },
+ "da_verificare": [
+  "posto e verso di Kahili (qui parallela alla costa)",
+  "punto in cui cadde l'aereo di Yamamoto",
+  "strade, villaggi, piantagioni e campi",
+  "la costa inventata a nord e a ovest: Torokina ha la sua mappa"
+ ]
+}

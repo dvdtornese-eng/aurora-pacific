@@ -22,6 +22,8 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
 | op3-m3 «Dieci e ventidue» | SBD Dauntless | 5 minuti | [op3-m3.md](giocabili/op3-m3.md) |
 | op3-m4 «Difendere la Yorktown» | F4F Wildcat | 6 minuti | [op3-m4.md](giocabili/op3-m4.md) |
+| op4-m1 «Picchiata sulla Enterprise» | F4F Wildcat | 4.5 minuti | [op4-m1.md](giocabili/op4-m1.md) |
+| op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
 
 <!-- fine:giocabili -->
@@ -140,6 +142,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `abbatti` | `gruppo` gruppo, `paracadute` si_no, `quanti?` numero | l'aereo prende fuoco e cade, come se l'avesse colpito chi gli sta in coda; con il paracadute se richiesto. Senza «quanti» cade tutto il gruppo; con «quanti» cadono gli ultimi della formazione. Non si usa sul giocatore | G2 |
 | `perde` | `gruppo` gruppo, `al_secondo` numero | un serbatoio d'ala bucato: dall'ala esce una riga bianca e il carburante se ne va, tanta parte del pieno al secondo (0,0015 = una riga sottile per tutta la missione, 0,0045 = larga). Da solo non lo fa cadere finché c'è carburante. Ripeterlo con un numero più alto allarga la riga, e la ridisegna dopo il punto di ripresa. Non si usa sul giocatore | op3-g1 |
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
+| `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
+| `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
 | `strumenti` | `spegni?` strumenti, `accendi?` strumenti | spegne o riaccende gli strumenti del giocatore, in cabina e sull'HUD. Non cambia come vola | op3-m2 |
 
@@ -228,6 +232,8 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 
 **Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
 
+**Serbatoi bucati.** `perde` (formato 6) buca un serbatoio d'ala a tutto il gruppo: dietro all'aereo esce una riga bianca sottile che si vede da lontano, e il carburante scende di `al_secondo` (frazione del pieno: 0,0015 vuol dire undici minuti). Chi è in `proteggi` perde ma non resta mai a secco; finita la protezione sì. Serve a dire al giocatore quale aereo conta senza scriverlo sullo schermo, come in `op3-g1`.
+
 ## 12. Aperto
 
 - **Bersagli a terra**: posizioni verosimili ma non storiche. Vanno controllati sulla mappa di Midway quando c'è, perché cadano sulla terra. [DA VERIFICARE]
@@ -249,5 +255,3 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 - **Atterraggio di fortuna**: in `op1-m2` il Due scende sulla spiaggia seguendo una rotta che arriva a cinque metri, poi esce di scena. L'aereo fermo sui sassi oggi non si vede: serve un compito nuovo o una scena della regia. Finché non c'è, la camera non deve inquadrare quel punto da vicino.
 - **Modelli che mancano**: l'elenco, in ordine di quante missioni sbloccano, è in [MODELLI-CHE-SERVONO.md](MODELLI-CHE-SERVONO.md) (generato). Oltre a quelli: la corazzata Arizona affondata e in fiamme, il siluro Mk 13, gli edifici dei bersagli di Midway, e a Roi due hangar, stazione radio, deposito di munizioni sotto i teloni, magazzini, aerei parcheggiati.
 - **Tarature da fare in volo**: distanze di partenza, velocità, abilità degli Zero, efficacia della contraerea, soglie delle stelle.
-
-**Serbatoi bucati.** `perde` (formato 6) buca un serbatoio d'ala a tutto il gruppo: dietro all'aereo esce una riga bianca sottile che si vede da lontano, e il carburante scende di `al_secondo` (frazione del pieno: 0,0015 vuol dire undici minuti). Chi è in `proteggi` perde ma non resta mai a secco; finita la protezione sì. Serve a dire al giocatore quale aereo conta senza scriverlo sullo schermo, come in `op3-g1`.

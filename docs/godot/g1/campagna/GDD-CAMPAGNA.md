@@ -129,7 +129,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Coprire una portaerei col timone bloccato, che gira in cerchio e cambia sempre lato scoperto. |
+| m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Buttarsi in picchiata dietro ai bombardieri, dentro il fuoco delle proprie navi, sopra una portaerei che vira e sposta sempre il lato scoperto. |
 | m2 · Cactus, ora di pranzo | 26/8/1942 | Intercettazione + difesa di una base | F4F Wildcat | Guadagnare quota contro il tempo: chi arriva sopra i bombardieri colpisce per primo. |
 | m3 · Santa Cruz: colpire il ponte | 26/10/1942 | Da portaerei + attacco a navi | SBD Dauntless | Tornare e scoprire che il proprio ponte è fuori uso: si apponta altrove, nella pioggia. |
 | m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due sortite nella stessa missione: prima il siluro, poi le bombe, finché c'è luce. |

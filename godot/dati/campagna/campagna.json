@@ -4351,6 +4351,20 @@
      "ente": "Naval History and Heritage Command",
      "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1942/guadalcanal/naval-battle-of-guadalcanal.html",
      "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "Combat Narrative: The Battle of the Eastern Solomons, 23-25 August 1942",
+     "ente": "HyperWar (Office of Naval Intelligence)",
+     "url": "https://www.ibiblio.org/hyperwar/USN/USN-CN-ESols/USN-CN-ESolomons-4.html",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "USS Enterprise CV-6, Action Report: 24 August 1942",
+     "ente": "CV-6 Association",
+     "url": "http://www.cv6.org/ship/logs/action19420824.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -4371,7 +4385,10 @@
     "Distanza: 565 miglia nautiche (circa 650 terrestri); una fonte AAF scrive 675 miglia.",
     "First Offensive, nella copia digitale, data al 29 agosto l'incursione della Ryujo, che era già affondata il 24: probabile errore di lettura, e il danno 'due giorni dopo' corrisponde al 26 agosto.",
     "Arrivo VMF-223: 20 agosto per le altre fonti, 22 agosto nella cronologia in coda alla storia della squadriglia.",
-    "15 ottobre: la fonte AAF dice un trasporto affondato, due danneggiati e tre arenati in fiamme fra Kokumbona e Doma; la storia dei Marines dice tre bombardati e arenati a Tassafaronga."
+    "15 ottobre: la fonte AAF dice un trasporto affondato, due danneggiati e tre arenati in fiamme fra Kokumbona e Doma; la storia dei Marines dice tre bombardati e arenati a Tassafaronga.",
+    "24 agosto, orari: F1 mette il radar alle 16:02 e la prima bomba alle 16:44; F30 alle 16:32 e alle 17:12. Il sole a 285 gradi annotato dalle navi torna solo con le 17:12 sul fuso +12, usate nel gioco.",
+    "24 agosto, cielo: F1 dice che le nuvole nascosero i bombardieri; F30 dice tempo ottimo e visibilità senza limiti, e che non si vedevano perché scendevano dalla parte del sole. Nel gioco vale F30.",
+    "24 agosto, timone della Enterprise: il rapporto di F30 dice 18:50, altre pagine 18:21; durò 38 minuti per tutti."
    ],
    "missioni": [
     {
@@ -4380,50 +4397,59 @@
      "titolo_it": "Picchiata sulla Enterprise",
      "titolo_en": "DEFEND THE BIG E",
      "data": "1942-08-24",
-     "ora": "16:29 (ora della fonte, fuso da verificare)",
+     "ora": "17:09 (fuso +12, come i rapporti della Marina)",
      "luogo": "A nord-est di Guadalcanal, sopra la Enterprise",
      "tipo": "difesa_flotta",
      "tipo2": null,
      "aereo": "f4f",
      "reparto": "VF-6, imbarcata sulla Enterprise, con un pilota immaginario",
      "carico": "nessuno",
-     "gesto_unico": "Coprire una portaerei col timone bloccato, che gira in cerchio e cambia sempre lato scoperto.",
+     "gesto_unico": "Buttarsi in picchiata dietro ai bombardieri, dentro il fuoco delle proprie navi, sopra una portaerei che vira e sposta sempre il lato scoperto.",
      "storicita": "documentata",
-     "briefing_it": "Ricognitori e radar danno un attacco in arrivo. Sono bombardieri in picchiata con scorta di Zero. Sali in fretta: vanno presi prima che si buttino sulla nave. La radio sarà affollata, ascolta solo il tuo controllore. Se la Enterprise incassa, resta in quota e coprila. Difendi la nave, non la tua vittoria.",
-     "obiettivo": "Impedisci ai bombardieri di mettere fuori combattimento la Enterprise",
+     "briefing_it": "Il radar vede un attacco grosso. Dice quanto è lontano. Non dice quanto è alto. Saranno bombardieri in picchiata, e più in alto di quanto si creda. Se non li prendi prima che si buttino, buttati con loro. Su questa radio grideranno tutti. Tu ascolta la nave e nessun altro. La Enterprise è il ponte su cui dobbiamo atterrare. Tienilo a mente.",
+     "obiettivo": "Tieni la Enterprise in battaglia: con quattro bombe il ponte non serve più",
      "stelle": [
-      "al massimo 1 bomba a segno sulla Enterprise",
-      "abbatti 3 bombardieri prima che sgancino"
+      "Sei bombardieri abbattuti da te",
+      "Non più di una bomba sulla Enterprise"
      ],
      "svolgimento": [
-      "0:00 decollo già avvenuto, salita con vettori radio",
-      "1:00 contatto in quota, scorta di Zero",
-      "2:30 i Val si dividono e si buttano",
-      "3:45 punto di controllo: la nave è colpita o salva",
-      "4:30 ultimi picchiatori e Zero bassi",
-      "6:30 cessato allarme"
+      "0:00 in salita verso il sole: il radar sa quanto sono lontani, non quanto sono alti",
+      "0:25 passano sopra i Wildcat: si colpiscono da sotto; la radio è piena di chiacchiere e il controllo non si sente",
+      "1:35 sono sopra la nave e nessuno li vede: un solo pezzo apre il fuoco e tutti sparano dove spara lui",
+      "1:45 si buttano uno ogni sette secondi, sempre da sinistra verso poppa: giù con loro",
+      "2:20 punto di ripresa: tregua, secondo gruppo da nord, a spirale; aspettarli a metà strada",
+      "2:40 tre si staccano verso la corazzata: vanno lasciati",
+      "3:25 seconda serie di picchiate sulla nave che vira",
+      "4:20 cessato allarme"
      ],
-     "punto_di_ripresa": "3:45",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
+      {
+       "se": "arriva il secondo gruppo",
+       "allora": "nuovo compito: prenderne due dal lato da cui scendono, a sinistra verso poppa"
+      },
       {
        "se": "un gruppo di Val si stacca verso la corazzata",
        "allora": "la radio dice di lasciarlo e restare sulla portaerei"
       },
       {
-       "se": "la nave viene colpita e il timone si blocca",
-       "allora": "nuovo compito: coprire la nave che gira in cerchio"
+       "se": "la nave prende la seconda bomba",
+       "allora": "le sue mitragliere tacciono e resta più scoperta"
       }
      ],
-     "durata_min": 7,
-     "meteo": "pomeriggio, nuvole a torri che nascondono l'avvicinamento, mare mosso",
+     "durata_min": 4.5,
+     "meteo": "Tardo pomeriggio limpido, vento debole, sole basso alle spalle dei bombardieri",
      "nemici": [
-      "D3A Val (d3a)",
+      "Val (d3a)",
       "Zero (a6m)"
      ],
      "alleati": [
-      "F4F",
-      "contraerea della flotta",
-      "corazzata North Carolina"
+      "F4F della VF-6",
+      "portaerei Enterprise",
+      "corazzata North Carolina",
+      "incrociatori Portland e Atlanta",
+      "cacciatorpediniere Grayson e Balch",
+      "un SBD di pattuglia"
      ],
      "documentato": [
       {
@@ -4433,39 +4459,70 @@
        ]
       },
       {
-       "fatto": "Il radar della Enterprise rilevò l'attacco alle 16:02 a 88 miglia; alle 16:30 erano in volo 53 Wildcat. I Val arrivavano a circa 16.000 piedi e solo una decina di caccia li raggiunse prima della picchiata.",
+       "fatto": "Il radar della Enterprise rilevò l'attacco a 88 miglia, lo perse e lo ritrovò a 44; in volo c'erano 53 Wildcat. Solo una decina di caccia raggiunse i bombardieri prima della picchiata.",
+       "fonti": [
+        "F1",
+        "F30"
+       ]
+      },
+      {
+       "fatto": "La radio dei caccia si riempì di chiacchiere e il direttore non riuscì a guidare nessuno; ordinò a tutti di pensare ai bombardieri e non agli Zero.",
+       "fonti": [
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Gli aerei erano già sopra la nave e nessuno li vedeva; l'ufficiale di una mitragliera da 20 mm aprì il fuoco da solo e mostrò a tutti dove guardare.",
+       "fonti": [
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Si buttarono uno ogni sette secondi circa per quattro minuti, con due pause di 20-30 secondi, quasi tutti dal giardinetto di sinistra, anche se la nave virava in fretta a dritta.",
+       "fonti": [
+        "F30",
+        "F31"
+       ]
+      },
+      {
+       "fatto": "Una sezione della VF-6 si buttò in picchiata insieme ai Val; un pilota ne abbatté due.",
        "fonti": [
         "F1"
        ]
       },
       {
-       "fatto": "La Enterprise prese tre bombe e perse per un periodo il governo del timone.",
+       "fatto": "La North Carolina fu attaccata e non fu colpita; sparava tanto che dal Grayson sembrava in fiamme.",
        "fonti": [
-        "F1"
+        "F30"
        ]
       },
       {
-       "fatto": "La VF-6 volava dalla Enterprise con gli F4F in quella giornata.",
+       "fatto": "La Enterprise prese tre bombe; un'ora dopo faceva 24 nodi e riprendeva gli aerei. Più tardi il timone si bloccò tutto a dritta e per 38 minuti la nave girò in cerchio, mentre un secondo gruppo giapponese passava a 50 miglia.",
        "fonti": [
-        "F1"
+        "F1",
+        "F30",
+        "F31"
        ]
       }
      ],
      "inventato": [
-      "Il pilota del giocatore è immaginario.",
-      "Il numero di Val e Zero è ridotto.",
-      "Il colpo alla nave dipende da quanti bombardieri passano."
+      "Il pilota del giocatore è immaginario, come le parole alla radio, tranne le due frasi di chiacchiere citate nel rapporto.",
+      "Bombardieri, Zero e navi sono circa la metà di quelli veri, e partono più vicini.",
+      "Le picchiate cominciano un po' più in basso; la seconda serie parte da quota ancora più bassa perché il giocatore la possa raggiungere.",
+      "Quante bombe colpiscono la nave dipende dal gioco: il limite di quattro è una scelta."
      ],
-     "debriefing_it": "Tre bombe colpirono la Enterprise, che rimase in mare e riprese il controllo del timone. Il Giappone perse 18 bombardieri in picchiata su 27 e la Ryujo. La seconda ondata giapponese non trovò le portaerei americane. Guadalcanal restò in mano ai Marines.",
+     "debriefing_it": "Quel giorno la Enterprise prese tre bombe, che uccisero circa settanta uomini. Un'ora dopo filava a 24 nodi e faceva atterrare gli aerei. Poi il timone si bloccò: girò in tondo per 38 minuti, mentre un secondo attacco giapponese passava a 50 miglia senza vederla. Il Giappone perse la portaerei leggera Ryujo e 18 dei 27 bombardieri del primo attacco.",
      "riusa": [
-      "aerosiluranti e bombardieri in picchiata contro la portaerei amica",
+      "bombardieri in picchiata contro la portaerei amica",
       "difesa flotta",
       "radio di controllo"
      ],
      "nuovo": [
       "MANCA:F4F",
-      "d3a oggi solo del computer",
-      "timone bloccato con nave che gira"
+      "MANCA:D3A Val",
+      "MANCA:North Carolina",
+      "seguire i bombardieri in picchiata",
+      "secondo gruppo che scende a spirale"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op3-m4"
@@ -8453,10 +8510,31 @@
      "ente": "warhistory.org",
      "url": "https://warhistory.org/article/hellcats-apogee-i",
      "aperta": true
+    },
+    {
+     "id": "F18",
+     "titolo": "Campaign in the Marianas, cap. 5",
+     "ente": "US Army su ibiblio",
+     "url": "https://www.ibiblio.org/hyperwar/USA/USA-P-Marianas/USA-P-Marianas-5.html",
+     "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Saipan: The Beginning of the End, cap. 1",
+     "ente": "USMC su ibiblio",
+     "url": "https://www.ibiblio.org/hyperwar/USMC/USMC-M-Saipan/USMC-M-Saipan-1.html",
+     "aperta": true
+    },
+    {
+     "id": "F20",
+     "titolo": "The Battle of Saipan",
+     "ente": "Pacific Maritime Heritage Trail",
+     "url": "https://pacificmaritimeheritagetrail.com/history-of-the-battle",
+     "aperta": true
     }
    ],
    "da_verificare": [
-    "Ora dello sweep dell'11 giugno (la tradizione lo mette nel pomeriggio: non confermato dalle pagine aperte)",
+    "Ora d'arrivo dello sweep dell'11 giugno su Saipan: il lancio alle 13:00 è confermato (F18), l'arrivo è dedotto dai 98 minuti di volo della Enterprise (F20)",
     "Meteo e scie di condensazione del 19 giugno; meteo dell'11, 22 giugno",
     "Ore di volo dei piloti giapponesi nel 1944: nessuna fonte aperta dà un numero, non scriverne nel gioco",
     "Ora dei lanci con catapulta del 22-24 giugno e reparti (19th, 73rd, 333rd) assegnati a ciascuna nave; Pacific Wrecks mette il 73rd su Manila Bay il 23",
@@ -8484,7 +8562,7 @@
      "titolo_it": "Spazzare il cielo",
      "titolo_en": "FIRST SWEEP",
      "data": "1944-06-11",
-     "ora": "pomeriggio (ora esatta da verificare)",
+     "ora": "14:40 locali circa (lancio alle 13:00)",
      "luogo": "Cielo di Saipan, campo di Aslito",
      "tipo": "combattimento",
      "tipo2": "pattugliamento",
@@ -8497,17 +8575,17 @@
      "obiettivo": "Abbattere i caccia in difesa sopra Aslito",
      "stelle": [
       "Non perdere nessun gregario",
-      "Non subire colpi dalla contraerea"
+      "Restare sempre sopra i 600 metri sul campo"
      ],
      "svolgimento": [
-      "0:00 in quota sul mare, Saipan in vista, radio di controllo",
-      "1:00 prima ondata di caccia che salgono da Aslito",
-      "3:00 seconda ondata dall'alto, con il sole alle spalle",
-      "4:00 checkpoint: riordino della sezione",
-      "4:30 arriva un asso con due gregari",
-      "7:00 cielo libero, rotta verso la flotta"
+      "0:00 in quota sul mare, Saipan davanti: il capo sezione detta la regola dei 600 metri",
+      "0:35 quattro Zero salgono da Aslito",
+      "1:20 gli Zero si buttano sul campo per farsi seguire: chi resta su li aspetta",
+      "2:00 il Quattro segue uno Zero che decolla e finisce nella contraerea",
+      "2:20 tre Zero dal sole vanno sul Quattro. Checkpoint: va coperto fino al mare",
+      "3:45 cielo libero, si conta e si torna alla flotta"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
       {
        "se": "il giocatore scende sotto 600 m sul campo",
@@ -8518,7 +8596,7 @@
        "allora": "la radio chiede aiuto e salvarlo vale come prova"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 4,
      "meteo": "pomeriggio, cumuli sparsi, mare mosso (da verificare)",
      "nemici": [
       "a6m",
