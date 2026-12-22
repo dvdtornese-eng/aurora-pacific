@@ -1,0 +1,135 @@
+{
+ "id": "sdakota",
+ "categoria": "nave",
+ "nome": "Corazzata classe South Dakota",
+ "versione": 1,
+ "veste": "ncarolina",
+ "misure": [
+  33.0,
+  50.09,
+  207.3
+ ],
+ "scatola": [
+  [
+   -16.494,
+   -9.994,
+   -103.655
+  ],
+  [
+   16.506,
+   40.098,
+   103.645
+  ]
+ ],
+ "scena": "res://mezzi/navi/sdakota/sdakota.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 79152,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "South Dakota: più corta della North Carolina, un fumaiolo solo.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1500,
+ "pescaggio": 10.0,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    7.152,
+    -33.595
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    10.242,
+    -11.665
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    6.375,
+    70.457
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    19.425,
+    2.8
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    25.605,
+    25.663
+   ],
+   [
+    0.0,
+    25.164,
+    45.26
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    35.318,
+    15.864
+   ]
+  ],
+  "bocche": [
+   [
+    -12.49,
+    9.712,
+    4.666
+   ],
+   [
+    -12.49,
+    9.712,
+    18.664
+   ],
+   [
+    -12.49,
+    9.712,
+    42.927
+   ],
+   [
+    12.49,
+    9.712,
+    4.666
+   ],
+   [
+    12.49,
+    9.712,
+    18.664
+   ],
+   [
+    12.49,
+    9.712,
+    42.927
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Sovrastrutture della North Carolina."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/South_Dakota-class_battleship_(1939) [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «ncarolina» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

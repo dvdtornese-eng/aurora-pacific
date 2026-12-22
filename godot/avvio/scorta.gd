@@ -74,7 +74,11 @@ static func livree(missione: Dictionary) -> PackedStringArray:
 static func _mezzo(t: PackedStringArray, s: SchedaMezzo, livrea: String, profilo: ProfiloGrafico) -> void:
 	if s == null:
 		return
-	for via: String in [s.scena] + (Array(Vestito.immagini(s, profilo, livrea)) if profilo != null else []):
+	var immagini: Array = Array(Vestito.immagini(s, profilo, livrea)) if profilo != null else []
+	# nel browser chi chiede i pacchetti di una missione non passa un profilo: a una nave ricavata serve anche quello della sua base
+	if profilo == null and s.grezza.has("veste"):
+		immagini = [Vestito.base_immagini(s, "vernice") + "_colore.webp"]
+	for via: String in [s.scena] + immagini:
 		if not via in t:
 			t.append(via)
 

@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "rabaul", "data": "1943-11-05", "fuso": 11, "lat": -4.22, "lon": 152.18, "ora": 10.83, "livello": 0.06, "foschia": 0.08, "vento": [-3, 0, -2]},
  "area": {"centro": [1000, 1500], "raggio_m": 13000, "tetto_m": 4200, "richiamo": "op6-m3.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"maya": "mogami", "takao": "mogami", "atago": "mogami", "chikuma": "mogami", "noshiro": "nagara"},
+ "ripiego_modelli": {"maya": "takao", "atago": "takao", "chikuma": "tone", "noshiro": "nagara"},
  "punti": {"baia": [3600, 130, 6000], "praed": [5200, 900, 2600]},
  "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bombe_500_100_100", "pos": [3700, 1650, -1500], "rotta": 249, "velocita": 82, "manetta": 0.75},
  "gruppi": [

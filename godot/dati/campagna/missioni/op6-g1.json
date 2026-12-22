@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1943-04-07", "fuso": 11, "lat": -9.12, "lon": 160.14, "ora": 15.05, "livello": 0.35, "foschia": 0.2, "vento": [-3, 0, -2]},
  "area": {"centro": [-3000, -13500], "raggio_m": 15500, "tetto_m": 5500, "richiamo": "op6-g1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"farenholt": "fletcher", "sterett": "fletcher"},
+ "ripiego_modelli": {"farenholt": "fletcher", "sterett": "sims"},
  "punti": {"ritrovo": [-14500, 70, -12500], "tulagi": [5200, 300, -16600], "lunga": [-6000, 900, -2500]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [9980, 3460, -16760], "rotta": 240, "velocita": 84, "manetta": 0.8},
  "gruppi": [

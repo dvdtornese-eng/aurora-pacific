@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1942-05-04", "fuso": 11, "lat": -9.12, "lon": 160.17, "ora": 9.0, "livello": 0.4, "foschia": 0.2, "vento": [-5.5, 0, -5.5], "rovesci": 3},
  "area": {"centro": [7600, -16500], "raggio_m": 13500, "tetto_m": 4600, "richiamo": "op2-m2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"okinoshima": "fubuki", "kikuzuki": "fubuki", "yuzuki": "fubuki"},
+ "ripiego_modelli": {"okinoshima": "yubari", "kikuzuki": "mutsuki", "yuzuki": "mutsuki"},
  "punti": {
   "ormeggio": [7000, 0, -18400],
   "a_sud": [4200, 250, -11500],

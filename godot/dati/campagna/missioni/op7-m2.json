@@ -1,7 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Enterprise all'inizio della missione, circa 1,5 N 172,2 E. È notte fonda senza luna: i bimotori non hanno nessun segno sull'HUD («visto_come»: niente) finché il giocatore non li ha tenuti davanti agli occhi da vicino, e l'unica cosa che si vede sono le fiammelle dei loro scarichi. L'uomo del radar dice dove guardare; se uno non li trova, dopo un po' arriva il segno. Quando si apre il fuoco la fila si rompe: due tirano dritto sulle navi, gli altri scappano a zig zag. Poi si accendono due luci sull'acqua e ne arrivano altri quattro da ovest, rasenti. Alla fine si torna dall'Avenger e dietro di lui ci sono due aerei: uno è dei nostri. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
  "id": "op7-m2",
- "formato": 11,
+ "formato": 20,
  "durata_prevista_s": [200, 380],
  "apertura_s": 13,
  "ambiente": { "mappa": "mare", "data": "1943-11-26", "fuso": 12, "lat": 1.5, "lon": 172.2, "ora": 19.0, "livello": 0.25, "foschia": 0.1, "vento": [0, 0, 0] },

@@ -1,0 +1,18 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Ricavato da «mogami»: «Grey Dreadnought at Sea», dalla Community di Meshy (https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), scaricato da Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Forma ricavata dalla nave «mogami» con strumenti/modelli/parente.py: tre torri invece di cinque, scafo più corto e stretto."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Ricavato da «mogami»: Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Colore da lontano preso dalle immagini di «mogami»."
+  }
+ ]
+}

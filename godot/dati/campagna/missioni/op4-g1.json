@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1942-08-07", "fuso": 11, "lat": -9.3, "lon": 160.05, "ora": 12.33, "livello": 0.25, "foschia": 0.25, "vento": [1, 0, -1]},
  "area": {"centro": [-7000, -500], "raggio_m": 20000, "tetto_m": 6000, "richiamo": "op4-g1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"mugford": "fletcher", "patterson": "fletcher"},
+ "ripiego_modelli": {"mugford": "sims", "patterson": "sims"},
  "punti": {"varco": [-14500, 2800, -12000], "navi": [-3500, 0, 7000], "basso": [-11182, 900, 7723]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [-15554, 3755, -1995], "rotta": 127, "velocita": 80, "manetta": 0.8},
  "gruppi": [
