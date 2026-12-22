@@ -104,6 +104,7 @@ func prova_i_razzi_stanno_sotto_le_ali() -> void:
 		for i: int in x.size():
 			# Battaglia._molla: dopo lo sgancio ne restano pari = destra, dispari = sinistra
 			verifica(signf(x[i]) == (1.0 if (x.size() - i - 1) % 2 == 0 else -1.0) and absf(x[i]) > 2.0, "%s: il razzo %d è dalla sua parte (%s)" % [id, i, x])
+		verifica(absf(absf(x[0]) + absf(x[-1]) - 2.0 * Ordigno.SOTTO_L_ALA) < 0.6, "%s: la scia nasce in mezzo ai suoi razzi, non lontano (%s)" % [id, x])
 		_stacca(v)
 		_stacca(v)
 		uguale(_appesi(v), x.slice(2), "%s: ne partono due, gli altri non si muovono" % id)

@@ -33,7 +33,7 @@ const SILURI: Dictionary[StringName, Array] = {
 ## i razzi: spinta in m/s² e per quanti secondi. Quello americano da 5 pollici (HVAR, dal luglio 1944) aggiunge 1375 piedi al secondo,
 ## 419 m/s, alla velocità dell'aereo (U.S. Rocket Ordnance: Development and Use in World War II, 1946)
 const RAZZI: Dictionary[StringName, Array] = {&"razzo_127": [350.0, 1.2]}
-const SOTTO_L_ALA: float = 2.6         ## m dalla mezzeria: metà a sinistra e metà a destra
+const SOTTO_L_ALA: float = 3.9         ## m dalla mezzeria, a metà dei loro attacchi (punti.razzi): metà a sinistra e metà a destra
 ## i carichi con la spoletta ritardata: 3 marzo 1943, bombe da 500 libbre con cinque secondi di ritardo (Rodman, A War of Their Own)
 const RITARDATI: Array[StringName] = [&"bombe_500_rit_x4"]
 ## il rimbalzo [scelta di gioco, attorno a ciò che facevano: sgancio fra 10 e 60 m di quota, 400 m prima della nave]
