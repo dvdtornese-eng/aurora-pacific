@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -26,6 +26,13 @@ export const siVede = (id, genere) => existsSync(new URL(`${id}/scheda.json`, CA
 export const mezziDi = m => new Map([...[m.giocatore, ...m.gruppi].map(g => [g.tipo, 'aereo']), ...(m.navi ?? []).map(n => [n.tipo, 'nave'])]);
 /** i mezzi di una missione che non si vedrebbero: né il modello giusto né quello di riserva */
 export const invisibili = m => [...mezziDi(m)].filter(([id, genere]) => !siVede(id, genere) && !(m.ripiego_modelli?.[id] && siVede(m.ripiego_modelli[id], genere))).map(([id]) => id);
+
+/** La missione come la vede chi ragiona a distanze: chi parte dal ponte (`sul_ponte`) sta dov'è la nave, sulla sua rotta. `fermo`: va anche piano come lei */
+export function alPosto(m, fermo = false) {
+  const su = g => { const n = g.sul_ponte && (m.navi ?? []).find(x => x.id === g.sul_ponte.nave); return n ? { ...g, pos: [n.pos[0], 20, n.pos[2]], rotta: n.rotta, velocita: fermo ? n.nodi * 0.5144 : g.velocita ?? 70 } : g; };
+  return { ...m, giocatore: su(m.giocatore), gruppi: m.gruppi.map(su) };
+}
+const POSTI = +readFileSync(new URL('godot/nucleo/missione/portaerei.gd', RADICE), 'utf8').match(/const POSTI: int = (\d+)/)[1];   // quanti aerei stanno in fila sul ponte
 
 const numero = v => typeof v === 'number' && Number.isFinite(v);
 const piano = (a, b) => Math.hypot(a[0] - b[0], a.at(-1) - b.at(-1));
@@ -52,6 +59,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), carico: v => CARICHI.includes(v),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
     luogo: v => v === 'partenza' || [punti, gruppi, bersagli, navi].some(x => esiste(x, v)),   // «partenza»: dove il giocatore ha cominciato
+    portaerei: v => navi.get(v)?.classe === 'portaerei',
     soggetto: v => [gruppi, bersagli, navi].some(x => esiste(x, v)),
     strumenti: v => Array.isArray(v) && v.length > 0 && v.every(x => FORMATO.strumenti.includes(x)), numeri: v => Array.isArray(v) && v.every(numero),
     battuta: v => lista(v).length > 0 && lista(v).every(x => esiste(new Set(Object.keys(testi.testi)), x)), soglia: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => ['almeno', 'al_massimo'].includes(k) && numero(x)),
@@ -90,14 +98,24 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (Math.max(Math.abs(p[0]), Math.abs(p.at(-1))) > 30000) no(dove, 'fuori dal quadrato di 60 km');
     if (p.length === 3 && (p[1] < 0 || p[1] > m.area.tetto_m)) no(dove, `quota ${p[1]} impossibile`);
   };
+  const io = alPosto(m).giocatore, occupati = new Set();
   for (const [id, g] of gruppi) {
     const dove = `gruppo ${id}`;
     if (!/^[a-z0-9]{2,8}$/.test(g.tipo)) no(dove, `tipo «${g.tipo}»`);
     if (g.carico && !CARICHI.includes(g.carico)) no(dove, `carico «${g.carico}» che il motore non conosce`);
     if (!PARTI.includes(g.parte) || !RUOLI.includes(g.ruolo)) no(dove, 'parte o ruolo sconosciuti');
     if (g.pos) { if (!terna(g.pos)) no(dove, 'posizione'); else dentro(g.pos, dove); if (!numero(g.rotta) || g.rotta < 0 || g.rotta >= 360 || !(g.velocita > 30 && g.velocita < 200)) no(dove, 'rotta o velocità'); }
+    else if (g.sul_ponte) {
+      const { nave, posto } = g.sul_ponte, quanti = g.quanti ?? 1;
+      if (m.formato < 6) no(dove, '«sul_ponte» c\'è dal formato 6');
+      if (!TIPI.portaerei(nave)) no(dove, `«${nave}» non è una portaerei di questa missione`);
+      else if (navi.get(nave).parte !== g.parte) no(dove, 'parte da una portaerei dell\'altra parte');
+      if (g.accanto || g.rotta !== undefined) no(dove, 'chi parte dal ponte non ha «accanto» né «rotta»: è in fila sulla nave');
+      if (!Number.isInteger(posto) || posto < 0 || posto + quanti > POSTI) no(dove, `sul ponte ci sono i posti da 0 a ${POSTI - 1}`);
+      for (let i = 0; i < quanti; i++) { const k = `${nave} ${posto + i}`; if (occupati.has(k)) no(dove, `il posto ${posto + i} è già preso`); occupati.add(k); }
+    }
     else if (!g.accanto || !gruppi.get(g.accanto.a)?.pos || !terna(g.accanto.scarto)) no(dove, 'manca il punto di partenza');
-    if (g.pos && piano(g.pos, m.giocatore.pos) < 3000 && g.pos[1] < (m.ambiente.suolo_m ?? 0) + 3) no(dove, 'parte sotto terra');
+    if (g.pos && io.pos && piano(g.pos, io.pos) < 3000 && g.pos[1] < (m.ambiente.suolo_m ?? 0) + 3) no(dove, 'parte sotto terra');
     if (id === 'giocatore') { if (g.armi_cariche !== undefined && !['tutte', 'ali', 'muso'].includes(g.armi_cariche)) no(dove, 'armi_cariche: tutte, ali o muso'); continue; }
     if (!FORMAZIONI.includes(g.formazione) || !ESPERIENZE.includes(g.esperienza) || !(g.quanti >= 1)) no(dove, 'formazione, esperienza o numero');
     voce('compiti', g.compito, dove, false);
@@ -220,7 +238,8 @@ export function nelQuadro(camera, mira, punto, fov, aspetto) {
 }
 
 /** La sequenza d'apertura (formato di regia/filmato.gd): al massimo 15 secondi, i primi della missione; ogni soggetto esiste e sta nel quadro. */
-export function controllaApertura(m, f) {
+export function controllaApertura(missione, f) {
+  const m = alPosto(missione, true);
   const guai = [], no = t => guai.push(`${m.id}, apertura: ${t}`), q = f.inquadrature, durata = q.reduce((n, x) => n + x.dura, 0);
   const campi = [...readFileSync(new URL('godot/regia/filmato.gd', RADICE), 'utf8').split('const CAMPI')[1].split('= [')[1].split(']')[0].matchAll(/"([^"]+)"/g)].map(x => x[1]);
   if (f.id !== m.id) no('id diverso dalla missione');
