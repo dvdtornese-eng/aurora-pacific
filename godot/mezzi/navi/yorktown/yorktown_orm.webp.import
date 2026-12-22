@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvm6pioxy8nn2"
-path.s3tc="res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.s3tc.ctex"
-path.etc2="res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.etc2.ctex"
+path.bptc="res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.bptc.ctex"
+path.astc="res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,12 +13,12 @@ metadata={
 [deps]
 
 source_file="res://mezzi/navi/yorktown/yorktown_orm.webp"
-dest_files=["res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.s3tc.ctex", "res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.etc2.ctex"]
+dest_files=["res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.bptc.ctex", "res://.godot/imported/yorktown_orm.webp-21b61ba22cf310fae870b03b6cd73f60.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

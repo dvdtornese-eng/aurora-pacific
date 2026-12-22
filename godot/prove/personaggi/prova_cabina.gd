@@ -176,3 +176,83 @@ func _giro_testa(p: PilotaInCabina) -> float:
 	var ossa: Skeleton3D = p.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var naso: Vector3 = ossa.get_bone_global_pose(ossa.find_bone(&"Testa")).basis.orthonormalized() * Vector3.FORWARD
 	return atan2(-naso.x, -naso.z)
+
+
+## in ogni aereo che c'è, comunque si giri, la testa resta sotto il vetro e fuori dallo schienale: dal centro della testa a ogni punto
+## del casco niente in mezzo. Nel poggiatesta imbottito può affondare di un paio di centimetri, nel vetro no.
+func prova_testa_sotto_il_vetro() -> void:
+	var pose: Dictionary[String, Array] = {   # rollio, beccheggio, g, dove guarda negli assi dell'aereo (0 = da solo)
+		"fermo": [0.0, 0.0, 1.0, Vector3.ZERO], "vira a destra": [1.0, 1.0, 6.0, Vector3.ZERO], "vira a sinistra": [-1.0, 1.0, 6.0, Vector3.ZERO],
+		"spinge": [0.0, -1.0, -1.0, Vector3.ZERO], "dietro a destra": [0.0, 0.0, 1.0, Vector3(40, 15, 60)],
+		"dietro a sinistra": [0.0, 0.0, 1.0, Vector3(-40, 15, 60)], "in alto": [0.0, 0.0, 1.0, Vector3(0, 60, -20)],
+	}
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei/"):
+		var scheda: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		if scheda == null or not scheda.punti.has(&"occhi"):
+			continue
+		var aereo: Node3D = (load(scheda.scena) as PackedScene).instantiate() as Node3D
+		radice.add_child(aereo)
+		var peggio: Vector2 = Vector2.ZERO
+		var gusci: Array[MeshInstance3D] = []
+		for n: Node in aereo.get_node(^"Vicino").find_children("*", "MeshInstance3D", true, false):
+			if not String(n.name).begins_with("Elica"):
+				gusci.append(n as MeshInstance3D)
+		for squadra: int in SQUADRE:
+			var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
+			radice.add_child(p)
+			p.siedi(scheda.punto(&"occhi"))
+			for nome: String in pose:
+				var a: Aereo = _aereo(squadra)
+				a.comandi.rollio = pose[nome][0]
+				a.comandi.beccheggio = pose[nome][1]
+				a.carico = pose[nome][2]
+				p.bersaglio = a.pos + a.assetto * (pose[nome][3] as Vector3) if pose[nome][3] != Vector3.ZERO else Vector3.INF
+				_vola(p, a, 90)
+				var affonda: Vector2 = _affonda(p, gusci)
+				var dove: String = "%s, squadra %d, %s: la testa " % [id, squadra, nome]
+				verifica(affonda.x <= 0.0, dove + "esce dal vetro di %.1f cm: abbassare «occhi» nella scheda" % (affonda.x * 100.0))
+				verifica(affonda.y <= 0.025, dove + "entra nello schienale o nella lamiera di %.1f cm: spostare «occhi» nella scheda" % (affonda.y * 100.0))
+				peggio = peggio.max(affonda)
+			p.queue_free()
+		nota("%s: la testa affonda al massimo di %.1f cm nel poggiatesta e di %.1f nel vetro" % [id, peggio.y * 100.0, peggio.x * 100.0])
+		aereo.queue_free()
+
+
+## di quanti metri la testa passa il vetro (x) e il resto dell'aereo (y)
+func _affonda(p: PilotaInCabina, gusci: Array[MeshInstance3D]) -> Vector2:
+	var ossa: Skeleton3D = p.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var maglia: MeshInstance3D = ossa.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var dati: Array = maglia.mesh.surface_get_arrays(0)
+	var punti: PackedVector3Array = dati[Mesh.ARRAY_VERTEX]
+	var chi: PackedInt32Array = dati[Mesh.ARRAY_BONES]
+	var quanto: PackedFloat32Array = dati[Mesh.ARRAY_WEIGHTS]
+	var per_punto: int = chi.size() / punti.size()
+	var testa: int = ossa.find_bone(&"Testa")
+	var posa: Transform3D = ossa.global_transform * ossa.get_bone_global_pose(testa)
+	var somma: Vector3 = Vector3.ZERO
+	var casco: PackedVector3Array = []
+	for i: int in punti.size():
+		for k: int in per_punto:
+			var osso: int = maglia.skin.get_bind_bone(chi[i * per_punto + k])
+			if osso < 0:
+				osso = ossa.find_bone(maglia.skin.get_bind_name(chi[i * per_punto + k]))
+			if osso == testa and quanto[i * per_punto + k] > 0.8:
+				casco.append(posa * (maglia.skin.get_bind_pose(chi[i * per_punto + k]) * punti[i]))
+				somma += casco[-1]
+				break
+	verifica(casco.size() > 200, "la testa ha %d punti" % casco.size())
+	var centro: Vector3 = somma / casco.size()
+	var quanto_fuori: Vector2 = Vector2.ZERO
+	for g: MeshInstance3D in gusci:
+		var inverso: Transform3D = g.global_transform.affine_inverse()
+		for i: int in g.mesh.get_surface_count():
+			var materiale: Material = g.mesh.surface_get_material(i)
+			var asse: int = Vector2.AXIS_X if materiale != null and materiale.resource_name == "vetro" else Vector2.AXIS_Y
+			var solo_questa: ArrayMesh = ArrayMesh.new()
+			solo_questa.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, g.mesh.surface_get_arrays(i))
+			var rete: TriangleMesh = solo_questa.generate_triangle_mesh()
+			for v: Vector3 in casco:
+				var urto: Dictionary = rete.intersect_segment(inverso * centro, inverso * v)
+				if not urto.is_empty():
+					quanto_fuori[asse] = maxf(quanto_fuori[asse], (g.global_transform * (urto["position"] as Vector3)).distance_to(v))
+	return quanto_fuori

@@ -1,0 +1,133 @@
+{
+ "id": "a6m",
+ "categoria": "aereo",
+ "nome": "Mitsubishi A6M2 modello 21 «Zero»",
+ "versione": 1,
+ "misure": [
+  12.0,
+  2.17,
+  9.06
+ ],
+ "scatola": [
+  [
+   -6.0,
+   -0.779,
+   -2.602
+  ],
+  [
+   6.0,
+   1.393,
+   6.457
+  ]
+ ],
+ "scena": "res://mezzi/aerei/a6m/a6m.tscn",
+ "dal": "1940-08-19",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal.",
+ "lontano_da": 350,
+ "elica_raggio": 1.45,
+ "elica_pale": 3,
+ "punti": {
+  "bocche": [
+   [
+    2.1,
+    -0.21,
+    -0.8
+   ],
+   [
+    -2.1,
+    -0.21,
+    -0.8
+   ],
+   [
+    0.16,
+    0.6,
+    -1.3
+   ],
+   [
+    -0.16,
+    0.6,
+    -1.3
+   ]
+  ],
+  "scarichi": [
+   [
+    0.5,
+    -0.2,
+    -0.62
+   ],
+   [
+    -0.5,
+    -0.2,
+    -0.62
+   ]
+  ],
+  "luci": [
+   [
+    5.96,
+    -0.08,
+    0.05
+   ],
+   [
+    -5.96,
+    -0.08,
+    0.05
+   ],
+   [
+    0,
+    -0.5,
+    6.45
+   ]
+  ],
+  "serbatoi": [
+   [
+    0.9,
+    -0.27,
+    0.0
+   ],
+   [
+    -0.9,
+    -0.27,
+    0.0
+   ],
+   [
+    0,
+    0.2,
+    -0.35
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -0.62,
+    0.2
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    0.17,
+    -2.12
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il tettuccio è opaco: l'originale non ha l'abitacolo. Da lontano sembra vetro; per la cabina del giocatore serve un modello con l'interno.",
+  "Gli scarichi sono singoli come sull'A6M5: l'A6M2 aveva un collettore per lato."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero (12,0 x 9,06 m); proporzioni lungo la fusoliera [DA VERIFICARE]",
+  "livrea": "https://www.j-aircraft.com (zeroclr.htm e out_of_ameiro.htm: grigio oliva chiaro, cofano nero); fascia rossa singola e codice AI = Akagi; AI-155 a Midway [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice"
+ ],
+ "triangoli": {
+  "vicino": 39384,
+  "lontano": 1498
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "tettuccio": "opaco"
+}

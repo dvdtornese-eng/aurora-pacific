@@ -10,7 +10,9 @@ Tutto quello che sta qui gira solo in lavorazione. Nel gioco restano `personaggi
 2. `"tipo": "radio"` per ciò che si sente e basta: niente movimenti della bocca, e la voce accelera se supera 2,7 parole al secondo (il passo
    con cui la campagna conta i tempi). La voce resta asciutta: il filtro della radio lo mette il gioco. `"tipo": "voce"` è lo stesso senza
    fretta, per un debriefing detto da chi non ha un volto: `PalcoBriefing` lascia il fondale e fa sentire la voce.
-   Per recitare: ` ... ` con gli spazi ai lati vale 1,3 secondi di silenzio vero, `"velocita"` il passo, `"volume"` i decibel in più o in meno.
+   Per recitare: ` ... ` con gli spazi ai lati vale 1,3 secondi di silenzio vero, `"velocita"` il passo, `"volume"` i decibel in più o in meno,
+   `"sforzo"` da 1 (grida) a -1 (a mezza voce): Kokoro ha un tono solo, quindi la voce si tende o si chiude dopo, con ffmpeg (serve `rubberband`).
+   I nomi che legge male (Haleiwa, Ewa, Midway in italiano) hanno la pronuncia in `DETTO`, dentro `voci.py`; il sottotitolo resta giusto.
 3. Voce e tempi della bocca (mezzo minuto per una battuta in faccia, due secondi per una radio):
    `python -I godot/strumenti/personaggi/voci.py --kokoro <cartella> --rhubarb <eseguibile> <chiave>`
 4. `python -I godot/strumenti/personaggi/ascolta.py <chiave>`: un programma che non conosce il testo prova a riconoscerlo. Se non ci riesce,
