@@ -120,6 +120,12 @@ func prova_clic_dei_menu_fuori_dal_volo() -> void:
 	await albero.create_timer(0.3).timeout
 
 
+## nel browser il suono si prepara fra un fotogramma e l'altro. Misurato in Chromium: con la scorta di serie (50 ms) un gioco che lavora
+## 33 ms a fotogramma tace per il 36% del tempo, con 100 ms mai
+func prova_nel_browser_il_suono_ha_una_scorta() -> void:
+	verifica(int(ProjectSettings.get_setting("audio/driver/output_latency.web", 50)) >= 100, "almeno 100 ms, o a 30 fotogrammi il suono si spezza")
+
+
 func prova_cambiare_un_suono_e_una_riga() -> void:
 	var t: TabellaSuoni = TabellaSuoni.unica()
 	var d: Dictionary = t.grezza.duplicate(true)

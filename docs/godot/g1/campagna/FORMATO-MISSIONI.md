@@ -14,6 +14,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-m4 «I bimotori sulla Lexington» | F4F Wildcat | 6 minuti | [op1-m4.md](giocabili/op1-m4.md) |
 | op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
+| op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op2-g1 «Ultima pattuglia sulla Shoho» | A6M Zero | 5 minuti | [op2-g1.md](giocabili/op2-g1.md) |
 | op2-g2 «La scorta del mattino» | A6M Zero | 4 minuti | [op2-g2.md](giocabili/op2-g2.md) |
 | op2-m2 «La rada di Tulagi» | SBD Dauntless | 5 minuti | [op2-m2.md](giocabili/op2-m2.md) |
@@ -28,6 +29,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op3-m4 «Difendere la Yorktown» | F4F Wildcat | 6 minuti | [op3-m4.md](giocabili/op3-m4.md) |
 | op3-s1 «La quarta portaerei» | SBD Dauntless | 4.5 minuti | [op3-s1.md](giocabili/op3-s1.md) |
 | op3-s2 «Gli incrociatori in fuga» | SBD Dauntless | 4 minuti | [op3-s2.md](giocabili/op3-s2.md) |
+| op4-g2 «Fino al tramonto» | A6M Zero | 6 minuti | [op4-g2.md](giocabili/op4-g2.md) |
 | op4-m1 «Picchiata sulla Enterprise» | F4F Wildcat | 4.5 minuti | [op4-m1.md](giocabili/op4-m1.md) |
 | op4-s1 «La spiaggia di Tassafaronga» | SBD Dauntless | 5 minuti | [op4-s1.md](giocabili/op4-s1.md) |
 | op4-s2 «Occhi sulla Slot» | SBD Dauntless | 6 minuti | [op4-s2.md](giocabili/op4-s2.md) |
@@ -231,6 +233,8 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op2-m2` per tornare a guardare che cosa è stato colpito davvero: ciò che si riferisce decide quanti compagni attaccano
    - `op2-m3` per la picchiata su una nave che vira, anticipandola, e per i siluranti amici da difendere con le bombe ormai finite
    - `op2-m4` per aspettare i siluranti dove devono rallentare invece di inseguirli, e per una nave che si salva solo se il giocatore copre il suo lato
+   - `op2-g1` per una nave che si perde comunque: si vince obbedendo all'ordine di andarsene, e i compagni si portano via battendo le ali
+   - `op2-g2` per la scorta agli aerosiluranti: chi attacca lascia la preda e insegue il giocatore appena lo tocca, e chi resta a duellare perde chi doveva proteggere
    - `op3-m1` per il combattimento aereo
    - `op3-m2` per navi, siluri e strumenti rotti
    - `op3-m3` per bombe in picchiata
@@ -251,8 +255,6 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 
 **Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
 
-**Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`.
-
 ## 12. Portaerei
 
 Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suolo che si muove con lei: ci si sta fermi, si corre, si frena, ci si stacca, ci si posa. Una pista della mappa funziona allo stesso modo, ma senza cavi. Lo provano `prove/nucleo/prova_ponte.gd` e il suo pilota finto.
@@ -265,6 +267,7 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 ```
 
 - I posti sono sette, da 0 (il primo a partire) a 6 (a poppa), 14 metri l'uno dall'altro; un gruppo occupa quello scritto e i successivi. Il controllo rifiuta due aerei nello stesso posto.
+- `"lato": -5` in `sul_ponte` sposta la fila di tanti metri a dritta (o a sinistra, col meno): serve a chi ha le ali larghe. L'isola comincia a 6 metri dalla mezzeria e l'ala di un B-25 arriva a 10,3. Al massimo 6.
 - Davanti al posto 0 ci sono 145 metri. A pieno carico, con la nave a 25 nodi, un F4F ne usa circa 100, SBD e TBF tra 134 e 139: **la nave deve correre**. Ferma, un TBF dal posto 0 finisce in mare.
 - I gruppi del computer partono uno alla volta, circa uno ogni 10 secondi, poi vanno dritti e piano sulla rotta della nave finché sono in formazione: cinque SBD dietro al giocatore sono riuniti dopo un minuto e tre quarti. Solo allora cominciano il loro `compito`; una seconda azione `compito` nel frattempo vale da quel momento. Il giocatore parte quando vuole, ma chi sta dietro aspetta lui.
 - `velocita` è quella di crociera dopo la riunione. Per il giocatore non serve.

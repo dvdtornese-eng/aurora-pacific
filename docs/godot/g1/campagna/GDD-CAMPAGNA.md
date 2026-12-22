@@ -136,7 +136,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti. |
 | s2 · Occhi sulla Slot | 14/11/1942 | Ricognizione | SBD Dauntless | Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti. |
 | g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore. |
-| g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + pattugliamento | A6M Zero | Scegliere quale trasporto coprire, mentre le navi si fermano una dopo l'altra fino al tramonto. |
+| g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + intercettazione | A6M Zero | Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua. |
 
 **5. Nuova Guinea e il Mare di Bismarck** (dicembre 1942 - agosto 1943)
 
@@ -225,13 +225,13 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Tipo di missione | Oggi | Nuova campagna | Anche come secondo tipo |
 |---|---|---|---|
 | Combattimento aereo | 9, più 34 miste | 3 | 16 |
-| Intercettazione | 8 | 5 | 11 |
+| Intercettazione | 8 | 5 | 12 |
 | Scorta | 11 | 10 | 1 |
 | Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |
 | Ricognizione | 0 | 8 | 0 |
-| Pattugliamento | 0 | 4 | 5 |
+| Pattugliamento | 0 | 4 | 4 |
 | Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |

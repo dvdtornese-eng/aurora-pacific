@@ -4561,6 +4561,20 @@
      "ente": "US Army Center of Military History, copia HyperWar",
      "url": "https://www.ibiblio.org/hyperwar/USA/USA-P-Guadalcanal/USA-P-Guadalcanal-6.html",
      "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "Raizo Tanaka, Japan's Losing Struggle for Guadalcanal, parte II (Proceedings, agosto 1956)",
+     "ente": "USNI",
+     "url": "https://www.usni.org/magazines/proceedings/1956/august/japans-losing-struggle-guadalcanal",
+     "aperta": true
+    },
+    {
+     "id": "F36",
+     "titolo": "IJA Transport Shinanogawa Maru, Tabular Record of Movement (con le pagine gemelle di Nako e Hirokawa Maru)",
+     "ente": "CombinedFleet",
+     "url": "https://www.combinedfleet.com/Shinanogawa_t.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -4585,7 +4599,9 @@
     "24 agosto, cielo: F1 dice che le nuvole nascosero i bombardieri; F30 dice tempo ottimo e visibilità senza limiti, e che non si vedevano perché scendevano dalla parte del sole. Nel gioco vale F30.",
     "24 agosto, timone della Enterprise: il rapporto di F30 dice 18:50, altre pagine 18:21; durò 38 minuti per tutti.",
     "14 novembre, primo avvistamento degli incrociatori: F3 dice 8:15, F14 e F23 dicono 8:50. Nel gioco vale F14.",
-    "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32."
+    "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32.",
+    "14 novembre, l'ultimo trasporto affondato: la pagina CombinedFleet del Nako Maru lo mette nel gruppo veloce e lo dà affondato dopo le 16:10; le pagine di Shinanogawa e Hirokawa nello stesso passo scrivono Naka Maru. Nel gioco vale Nako.",
+    "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC."
    ],
    "missioni": [
     {
@@ -5361,46 +5377,51 @@
      "titolo_it": "Fino al tramonto",
      "titolo_en": "UNTIL SUNSET",
      "data": "1942-11-14",
-     "ora": "12:50 locali",
+     "ora": "15:30-17:41 locali, strette in sei minuti: gli ultimi attacchi e poi l'ordine di proseguire",
      "luogo": "La Slot, fra New Georgia e Santa Isabel, diretti a Guadalcanal",
      "tipo": "difesa_flotta",
-     "tipo2": "pattugliamento",
+     "tipo2": "intercettazione",
      "aereo": "a6m",
      "reparto": "Distaccamento a Buin del gruppo aereo della Hiyo (reparto vero), con un pilota immaginario",
      "carico": "nessuno",
-     "gesto_unico": "Scegliere quale trasporto coprire, mentre le navi si fermano una dopo l'altra fino al tramonto.",
+     "gesto_unico": "Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua.",
      "storicita": "ispirata",
-     "briefing_it": "Il convoglio porta uomini e viveri a chi sta a Guadalcanal. Siamo lontani dalla base e in pochi. Copri le navi dai bombardieri in picchiata e dai siluranti. Non potrai fermarli tutti: scegli chi sta per sganciare. Quando il cambio tarda, resta sopra le navi. Il viaggio di ritorno è ancora lungo.",
-     "obiettivo": "Salva almeno quattro trasporti fino al tramonto",
+     "briefing_it": "Sono partite undici navi. Sette si muovono ancora. Portano uomini e riso a Guadalcanal. Noi siamo in tre. Il cambio arriva prima del buio, dicono. Non li fermerai tutti. Scegli quello che ha ancora la bomba. Quello che l'ha già sganciata, lascialo andare. Anche se ce l'hai davanti.",
+     "obiettivo": "Fa' arrivare al tramonto almeno quattro trasporti",
      "stelle": [
-      "abbatti 3 attaccanti prima dello sgancio",
-      "il gregario resta in volo fino al tramonto"
+      "Ne restano almeno sei",
+      "Il Tre torna a casa, e nessuno ha colpito gli uomini in acqua"
      ],
      "svolgimento": [
-      "0:00 arrivo sul convoglio, mare calmo",
-      "0:40 SBD dall'alto",
-      "2:00 TBF bassi sul mare",
-      "3:30 punto di controllo: navi ferme e in fumo",
-      "4:00 seconda ondata, il cambio non arriva",
-      "6:30 tramonto, il gruppo di testa prosegue"
+      "0:00 sopra il convoglio: sette navi in moto, una ferma che brucia",
+      "0:27 picchiatori da sud-ovest, con la scorta",
+      "1:45 siluranti bassi da due lati: tre sulle navi in moto, due sul relitto",
+      "3:05 il cambio non arriva",
+      "3:20 altri picchiatori, dal sole, uno per nave",
+      "5:20 uno solo, sulla prima nave della fila",
+      "5:50 il caccia di testa lampeggia: avanti"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "3:20",
      "obiettivi_dinamici": [
       {
-       "se": "un trasporto resta fermo",
-       "allora": "i cacciatorpediniere si fermano a raccogliere gli uomini e vanno coperti"
+       "se": "due siluranti vanno sulla nave ferma",
+       "allora": "il capo prende quelli davanti e lascia decidere al giocatore"
       },
       {
-       "se": "il giocatore insegue un bombardiere in ritirata",
-       "allora": "la radio lo richiama sul convoglio"
+       "se": "resta un solo bombardiere",
+       "allora": "va fermato prima che sganci sulla nave di testa"
+      },
+      {
+       "se": "il giocatore insegue chi ha già sganciato",
+       "allora": "il capo lo richiama sulle navi"
       }
      ],
-     "durata_min": 8,
-     "meteo": "primo pomeriggio fino al tramonto, mare calmo, poche nubi",
+     "durata_min": 6,
+     "meteo": "tardo pomeriggio, sole basso, mare calmo, poche nubi",
      "nemici": [
       "SBD",
       "TBF",
-      "F4F (MANCA:F4F)"
+      "F4F"
      ],
      "alleati": [
       "trasporti",
@@ -5415,24 +5436,46 @@
        ]
       },
       {
-       "fatto": "Verso le 12:50 SBD dei Marines e TBF della Enterprise attaccarono il convoglio da Henderson, e gli attacchi continuarono fino al tramonto.",
+       "fatto": "Undici trasporti partirono in quattro colonne a undici nodi; fra le 12:50 e le 17:30 furono attaccati più volte da aerei che riarmavano a Henderson.",
        "fonti": [
+        "F35",
+        "F14",
         "F3"
        ]
       },
       {
-       "fatto": "Circa sei Zero tentarono di intercettare i TBF.",
+       "fatto": "Shinanogawa e Arizona furono colpiti insieme verso le 15:30, il Nako dopo le 16:10; i cacciatorpediniere raccolsero gli uomini uno per uno.",
        "fonti": [
-        "F14"
+        "F36"
+       ]
+      },
+      {
+       "fatto": "Quattro siluranti trovarono Arizona e Shinanogawa fermi in mare.",
+       "fonti": [
+        "F36"
+       ]
+      },
+      {
+       "fatto": "Alle 17:41 arrivò l'ordine di proseguire con ciò che restava: Hirokawa, Kinugawa, Yamatsuki e Yamaura.",
+       "fonti": [
+        "F36"
+       ]
+      },
+      {
+       "fatto": "I cacciatorpediniere salvarono circa cinquemila uomini.",
+       "fonti": [
+        "F35",
+        "F3"
        ]
       }
      ],
      "inventato": [
-      "Il pilota è immaginario.",
-      "La durata del turno di copertura e il passaggio di consegne sono nostri.",
-      "Ondate compresse."
+      "I tre piloti sono immaginari, e anche il fratello del Tre.",
+      "Che gli Zero fossero tre e che il cambio non arrivi: è una scena nostra, ispirata agli attacchi in cui sopra le navi c'erano pochi caccia o nessuno.",
+      "Le ondate sono compresse e più piccole. I siluri sulla nave ferma sono nostri: i siluranti veri trovarono altre due navi ferme.",
+      "Una bomba basta a fermare un trasporto."
      ],
-     "debriefing_it": "La copertura fu troppo debole. Sei trasporti su undici andarono perduti e uno tornò indietro; quattro proseguirono e si arenarono a Guadalcanal. I cacciatorpediniere salvarono migliaia di uomini, ma quasi tutto il materiale non arrivò. Per i soldati sull'isola la fame continuò.",
+     "debriefing_it": "Di undici trasporti, quel giorno sei andarono perduti e uno tornò indietro. I cacciatorpediniere salvarono circa cinquemila uomini, ma quasi niente di ciò che le navi portavano. Le ultime quattro si arenarono a Guadalcanal e furono distrutte al mattino. A terra scesero circa duemila soldati. Per chi era già lì, la fame continuò.",
      "riusa": [
       "difesa flotta",
       "aerosiluranti",
@@ -5440,8 +5483,8 @@
       "ondate"
      ],
      "nuovo": [
-      "gruppo di trasporti che rallenta e si ferma",
-      "passaggio di luce fino al tramonto"
+      "navi che si fermano, bruciano e si piegano",
+      "scegliere chi coprire"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op4-m4"
@@ -10924,14 +10967,42 @@
      "ente": "Smithsonian",
      "url": "https://www.si.edu/object/nasm_A19600333000",
      "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Battle Experience: Radar Pickets, cap. 81 (rapporti dei comandanti di Hadley ed Evans)",
+     "ente": "Naval History and Heritage Command",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/b/battle-experience-radar-pickets.html",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "USS Hugh W. Hadley (DD-774), First Person: Capt. Doug Aitken",
+     "ente": "Destroyer History Foundation",
+     "url": "https://destroyerhistory.org/sumner-gearingclass/usshughwhadley/index.asp?pid=77404&r=77400",
+     "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "Radar and the Fighter Directors, cap. 13: Fighter Directors Against the Kamikazes",
+     "ente": "Engineering and Technology History Wiki (dal rapporto dell'ufficiale guida caccia della Hadley)",
+     "url": "https://ethw.org/Fighter_Directors_Against_the_Kamikazes_-_Chapter_13_of_Radar_and_the_Fighter_Directors",
+     "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "A History of Marine Fighter Attack Squadron 323",
+     "ente": "US Marine Corps",
+     "url": "https://www.marines.mil/portals/1/Publications/A%20History%20of%20Marine%20Fighter%20Attack%20Squadron%20323%20%20PCN%2019000309900.pdf",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Orario del combattimento sopra Tokyo il 7 aprile e tipi di caccia giapponesi presenti (quanti Zero)",
     "Reparti veri degli Zero di copertura alla Yamato e dei caccia sopra Chiba il 16 febbraio; che a Chiba ci fossero Zero",
     "VT-9: numero di Avenger, profondità dei siluri e orario hanno una sola fonte (sito di veterani): cercare il rapporto d'azione",
-    "Meteo del mattino a Iwo Jima il 19 febbraio e a Okinawa l'11 maggio; meteo su Kanoya il 13 maggio",
-    "Tipi di aerei attaccanti contro Hadley ed Evans l'11 maggio (la fonte aperta cita solo un E13A abbattuto)",
+    "Meteo del mattino a Iwo Jima il 19 febbraio; meteo su Kanoya il 13 maggio",
+    "Hadley ed Evans, 11 maggio: posizione esatta della stazione 15 (qui circa 27,2 N 127,7 E) e aereo per aereo i tipi degli attaccanti; i rapporti letti citano Kate, Zeke, un Betty e un idrovolante; il Val qui è una scelta di gioco",
     "Salvataggio del pilota W. Delaney (Belleau Wood) accanto alla Yamato: trovato solo in pagine non valide, non usato",
     "Totale navi picchetto affondate e danneggiate a Okinawa",
     "Versione esatta del Corsair del VMF-124 (il gioco ha l'F4U-1)"
@@ -10944,7 +11015,8 @@
     "Sfilata del 2 settembre: 450 imbarcati e 600 B-29 (NHHC); 349 (o 450) e 462 (NASM); previsti 349 e circa 465 (Air & Space)",
     "Stazioni picchetto: 16 nel testo, 15 in una didascalia (NPS)",
     "Superstiti Yamato: 3.332 uomini e 3.055 morti (NHHC, con nota su Morison che conta 269 superstiti)",
-    "Aviatori salvati il 7 aprile: USNI parla di diversi aviatori americani, NHHC cita superstiti giapponesi raccolti da un Mariner"
+    "Aviatori salvati il 7 aprile: USNI parla di diversi aviatori americani, NHHC cita superstiti giapponesi raccolti da un Mariner",
+    "Evans, 11 maggio 1945: 30 morti e 29 feriti (NHHC, H-Gram 46), 32 morti e 27 feriti (NHHC, DANFS)"
    ],
    "epilogo": {
     "titolo_it": "Tutti in cielo",
@@ -11286,7 +11358,7 @@
      "titolo_it": "Il picchetto numero 15",
      "titolo_en": "PICKET LINE",
      "data": "1945-05-11",
-     "ora": "08:00 - 09:20 locali",
+     "ora": "verso le 8:30, durante il combattimento delle 7:50 - 9:25",
      "luogo": "Stazione radar picchetto 15, circa 40 miglia nautiche a nord-ovest della zona dei trasporti di Okinawa",
      "tipo": "difesa_flotta",
      "tipo2": null,
@@ -11302,17 +11374,20 @@
       "Ferma 6 attaccanti entro 2 km dalle navi"
      ],
      "svolgimento": [
-      "0:00 allarme dal Hadley",
-      "1:00 prime formazioni intercettate al largo",
-      "3:00 attacchi bassi da più lati",
-      "4:30 checkpoint: Evans colpito e fermo",
-      "5:00 difesa ravvicinata",
-      "7:30 arrivano le unità di soccorso"
+      "0:00 due Corsair soli sopra due navi: gli altri caccia sono tutti impegnati",
+      "0:22 tre aerei bassi da nord, verso l'Evans",
+      "1:00 una formazione grossa passa alta verso sud: si lascia andare",
+      "1:20 il gruppo si apre a ventaglio, attacchi da più lati",
+      "2:15 altri due, da ovest e da sud",
+      "3:20 checkpoint: Ruby Uno ha finito i colpi e resta",
+      "3:40 gli ultimi quattro, da ogni parte; difesa ravvicinata",
+      "4:15 arrivano altri caccia da Okinawa",
+      "5:00 lo schermo è vuoto"
      ],
-     "punto_di_ripresa": "4:30",
+     "punto_di_ripresa": "3:20",
      "obiettivi_dinamici": [
       {
-       "se": "Evans si ferma",
+       "se": "l'Evans viene colpito due volte e si ferma",
        "allora": "la radio sposta la difesa su di lui"
       },
       {
@@ -11320,8 +11395,8 @@
        "allora": "la radio ti chiede di restare basso vicino alle navi"
       }
      ],
-     "durata_min": 8,
-     "meteo": "mattino, nuvole sparse [da verificare]",
+     "durata_min": 5.3,
+     "meteo": "mattino, mare calmo, vento leggero, cielo coperto per sette decimi a 1.500 metri, foschia",
      "nemici": [
       "a6m",
       "d3a",
@@ -11357,10 +11432,32 @@
         "F13",
         "F14"
        ]
+      },
+      {
+       "fatto": "Finiti i colpi, uno dei due Corsair costrinse per due volte un attaccante a uscire dalla picchiata e la terza volta gli fece mancare la nave: cadde in mare accanto, dopo aver urtato le antenne. Il gregario restò all'altezza degli alberi, in mezzo alla contraerea della nave.",
+       "fonti": [
+        "F29",
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Alle 8:30 tre aerei bassi arrivarono sull'Evans da 350 gradi; verso le 9:00, dopo quattro colpi in rapida successione, l'Evans era fermo, senza luce né radio. L'equipaggio spense gli incendi con catene di secchi, aiutato dalla LCS 84.",
+       "fonti": [
+        "F27"
+       ]
+      },
+      {
+       "fatto": "Con i due cacciatorpediniere c'erano quattro navi piccole di appoggio, che i marinai chiamavano per scherzo «pall-bearers», quelli che portano la bara.",
+       "fonti": [
+        "F27",
+        "F28"
+       ]
       }
      ],
      "inventato": [
-      "Il pilota, il numero di ondate e di aerei sullo schermo, i colpi infiniti (i due Corsair veri finirono le munizioni)",
+      "I due piloti, l'ufficiale guida caccia, il marinaio dell'Evans e tutte le loro parole",
+      "Il numero di ondate e di aerei sullo schermo, quante botte regge una nave, i colpi infiniti di chi gioca (quelli veri finirono le munizioni: qui li finisce Ruby Uno)",
+      "Le navi piccole si sentono nominare ma non si vedono: manca il modello",
       "Gli aerei attaccanti non mostrano il pilota e l'impatto non viene spettacolarizzato"
      ],
      "debriefing_it": "L'attacco durò circa un'ora e mezza. Le due navi restarono a galla ma con danni gravissimi: 60 marinai morti e quasi cento feriti. I caccia della Marina e dei Marines abbatterono molti aerei. A Okinawa la Marina ebbe oltre 4.900 morti: fu la linea dei picchetti a dare l'allarme alla flotta.",

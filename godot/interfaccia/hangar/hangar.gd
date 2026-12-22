@@ -5,6 +5,8 @@ extends Node3D
 ## esce mai dalla sala. Cambiando aereo, quello di prima esce di lato e il nuovo entra.
 
 signal aereo_montato(id: StringName)
+## nel browser: l'aereo scelto si sta scaricando (parte da 0 a 1), o non è arrivato (-1)
+signal in_arrivo(id: StringName, parte: float)
 
 const GIRO_EROE: float = PI - 1.08    ## da dove guarda la camera: dal fondo verso il portone
 const MUSO: float = -0.42              ## imbardata dell'aereo: muso verso il fondo, di tre quarti
@@ -24,6 +26,7 @@ var aereo: AereoHangar = null
 var elenco: Array[StringName] = []
 var indice: int = -1
 var voluto: int = -1
+var _chiesti: Dictionary[StringName, bool] = {}   ## in arrivo
 var fase: int = 0                      ## 0 fermo, 1 esce, 2 entra
 var giro: float = 0.0                  ## spostamento scelto dal giocatore rispetto all'inquadratura di partenza
 var beccheggio: float = 0.13
@@ -57,7 +60,7 @@ func _ready() -> void:
 	camera.far = 1500.0
 	add_child(camera)
 	camera.current = true
-	elenco = CatalogoHangar.aerei()
+	elenco = CatalogoHangar.tutti()
 	_riq_largo = riquadro_largo
 	_riq_vicino = riquadro_vicino
 	get_viewport().size_changed.connect(_sveglia)
@@ -78,6 +81,11 @@ func mostra(id: StringName) -> void:
 		inquadra()
 		return
 	var i: int = maxi(0, elenco.find(id))
+	if not _pronto(i):                       # il primo si mostra subito: gli altri arrivano quando li si sceglie
+		i = range(elenco.size()).find_custom(_pronto)
+		if i < 0:
+			inquadra()
+			return
 	voluto = i
 	fase = 0
 	_scarto = 0.0
@@ -158,6 +166,28 @@ func _sveglia() -> void:
 	set_process(true)
 
 
+func _pronto(i: int) -> bool:
+	return Pacchetti.mancano(CatalogoHangar.pacchetto(CatalogoHangar.scheda(elenco[i]))).is_empty()
+
+
+## fa arrivare l'aereo scelto. Intanto la sala resta vuota; se la linea cade rientra quello di prima
+func _fai_arrivare(i: int) -> void:
+	var id: StringName = elenco[i]
+	if _chiesti.has(id):
+		return
+	_chiesti[id] = true
+	in_arrivo.emit(id, 0.0)
+	var bene: bool = await Pacchetti.prendi(CatalogoHangar.pacchetto(CatalogoHangar.scheda(id)), func(x: float) -> void:
+		if is_inside_tree() and elenco[voluto] == id:
+			in_arrivo.emit(id, x))
+	_chiesti.erase(id)
+	if not is_inside_tree() or bene or elenco[voluto] != id:
+		return
+	voluto = indice
+	in_arrivo.emit(id, -1.0)
+	_sveglia()
+
+
 func _scena_di(s: SchedaMezzo) -> PackedScene:
 	if _richiesti.erase(s.scena):
 		return ResourceLoader.load_threaded_get(s.scena) as PackedScene
@@ -185,7 +215,7 @@ func _monta(i: int) -> void:
 	# i vicini si caricano dietro le quinte, così il cambio non si ferma
 	for d: int in [-1, 1]:
 		var v: SchedaMezzo = CatalogoHangar.scheda(elenco[posmod(i + d, elenco.size())])
-		if v != null and not _richiesti.has(v.scena) and not ResourceLoader.has_cached(v.scena):
+		if v != null and ResourceLoader.exists(v.scena) and not _richiesti.has(v.scena) and not ResourceLoader.has_cached(v.scena):
 			if ResourceLoader.load_threaded_request(v.scena) == OK:
 				_richiesti[v.scena] = true
 	aereo_montato.emit(aereo.id)
@@ -438,10 +468,13 @@ func avanza(dt: float) -> void:
 		var u: float = minf(1.0, _t / ESCE)
 		_scarto = -_verso * _fuori * u * u * u
 		if u >= 1.0:
-			if voluto != indice:
-				_monta(voluto)
-			fase = 2
-			_t = 0.0
+			if voluto != indice and not _pronto(voluto):
+				_fai_arrivare(voluto)
+			else:
+				if voluto != indice:
+					_monta(voluto)
+				fase = 2
+				_t = 0.0
 	elif fase == 2:
 		_t += dt
 		var u: float = minf(1.0, _t / ENTRA)

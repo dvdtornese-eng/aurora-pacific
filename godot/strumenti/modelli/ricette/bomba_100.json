@@ -1,0 +1,90 @@
+{
+ "id": "bomba_100",
+ "categoria": "ordigno",
+ "nome": "Bomba AN-M30 da 100 libbre",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "uso": "Bomba americana da 100 libbre: sotto le ali dell'SBD.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z"
+ },
+ "misure": {
+  "larghezza": 0.22,
+  "altezza": 0.22,
+  "lunghezza": 0.977
+ },
+ "quota": -0.11,
+ "triangoli": {
+  "vicino": 1300,
+  "lontano": 150
+ },
+ "texture": {
+  "vicino": 512,
+  "lontano": 64
+ },
+ "lontano_da": 120,
+ "sporge": 0.02,
+ "raggio": 0.06,
+ "ombra_m": 0.4,
+ "lontano_cuoci": [
+  0.1,
+  0.3
+ ],
+ "livrea": {
+  "chiaro": 0.9,
+  "dettaglio": 0.35,
+  "zone": [
+   {
+    "colore": "#4C4E36",
+    "ruvido": 0.6,
+    "metallo": 0.15
+   },
+   {
+    "colore": "#B8923A",
+    "y": [
+     0.352,
+     0.376
+    ],
+    "ruvido": 0.6,
+    "metallo": 0.1
+   },
+   {
+    "colore": "#B8923A",
+    "y": [
+     -0.225,
+     -0.2
+    ],
+    "ruvido": 0.6,
+    "metallo": 0.1
+   }
+  ],
+  "colature": "#2E2F22",
+  "sabbia": "#4C4E36"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376 «Depth Charge»: 135.530 triangoli, come il file scaricato il 22/12/2026",
+   "autore": "theanh75, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, fasce gialle, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "theanh75, con Meshy",
+   "licenza": "cc0"
+  }
+ ],
+ "da_rifare": [
+  "Le alette dell'originale sono poco più larghe del corpo: quelle vere sporgono di più."
+ ],
+ "fonti": {
+  "misure": "AN-M30: 0,977 m x 20,8 cm (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "verde oliva con due fasce gialle, in uso dal 1942 [DA VERIFICARE]"
+ }
+}
