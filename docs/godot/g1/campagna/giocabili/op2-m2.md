@@ -34,7 +34,7 @@
 | yuzuki | cacciatorpediniere | 7015, -18413 | 140 | 0 |
 | azumasan | trasporto | 8700, -18500 | 20 | 0 |
 
-Finché manca il modello giusto: `tbd` usa `tbf`, `okinoshima` usa `fubuki`, `kikuzuki` usa `fubuki`, `yuzuki` usa `fubuki`, `azumasan` usa `fubuki`.
+Finché manca il modello giusto: `okinoshima` usa `fubuki`, `kikuzuki` usa `fubuki`, `yuzuki` usa `fubuki`, `azumasan` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

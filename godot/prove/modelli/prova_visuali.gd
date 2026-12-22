@@ -4,7 +4,7 @@ extends Prova
 
 const CARTELLA: String = "res://mezzi/aerei/"
 ## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
-const SENZA_CRUSCOTTO: Array[String] = ["f4u", "f6f"]
+const SENZA_CRUSCOTTO: Array[String] = ["f6f"]
 const DA_FUORI: Array[Regia.Vista] = [Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]
 
 

@@ -37,6 +37,11 @@ func prova_vola_riempie_la_scelta_e_chiede_di_giocare() -> void:
 func _scegli_dal_pannello(m: MenuPrincipale, voce: int) -> void:
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
+	verifica(m.sopra is PannelloMenu, "si aprono dal riquadro sopra VOLA")
+	m.chiudi_sopra()
+	await fotogrammi(2)
+	m.casa.tasti[&"volo"].pressed.emit()        # e dalle voci: il riquadro da solo non lo trovava nessuno
+	await fotogrammi(3)
 	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
 	(voci[voce] as Button).pressed.emit()
 	await fotogrammi(2)
@@ -48,12 +53,11 @@ func prova_regola_del_carico() -> void:
 	m.apri_hangar()
 	verifica(m.vista.tasto_carico == null, "missione di campagna non d'attacco: niente carico")
 	m.torna_casa()
-	await _scegli_dal_pannello(m, 2)
+	await _scegli_dal_pannello(m, 3)
 	uguale(SceltaVolo.modalita, &"libera", "battaglia libera")
 	uguale(SceltaVolo.missione, &"libera", "il volo libero carica i suoi dati")
 	m.apri_hangar()
 	verifica(m.vista.tasto_carico != null, "battaglia libera: c'è il carico")
-	m.vista.tasto_carico.pressed.emit()
 	m.vista.tasto_carico.pressed.emit()
 	uguale(SceltaVolo.carico, &"bombe", "il tasto gira fra i carichi")
 	m.torna_casa()
@@ -118,21 +122,48 @@ func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
 	SceltaVolo._pronte = []
 
 
-func prova_duello_e_battaglia_nascosti_senza_dati() -> void:
+func prova_i_cinque_voli() -> void:
 	var v: Dictionary = prima()
-	SceltaVolo.cartella_libera = Campagna.CARTELLA + "missioni/"
-	uguale(SceltaVolo.modi(), [&"campagna"] as Array[StringName], "oggi c'è solo la campagna")
-	SceltaVolo.scegli(&"libera")
-	uguale(SceltaVolo.modalita, &"campagna", "guasto voluto: un modo senza dati non si sceglie")
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
-	verifica(m.sopra is SchermoCampagna, "si va dritti alla campagna")
-	m.indietro()
-	SceltaVolo.cartella_libera = BASE + "/modi/"
-	m.casa.tasto_volo.pressed.emit()
+	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
+	uguale(voci.size(), 5, "campagna, dogfight, sopravvivenza, battaglia libera, sfida del giorno")
+	for formato: String in ["844x390", "667x375"]:
+		var di_lato: MenuPrincipale = await menu_in(schermo(formato))
+		di_lato.apri_voce(&"volo")
+		await fotogrammi(3)
+		var ultima: Control = (di_lato.sopra as PannelloMenu)._fuocabili()[4]
+		var finestra: ScrollContainer = _scorrevole_di(ultima)
+		verifica(finestra.get_global_rect().grow(1.0).encloses(ultima.get_global_rect()), "%s: i cinque voli si vedono senza scorrere (%s dentro %s)" % [formato, ultima.get_global_rect(), finestra.get_global_rect()])
+	uguale(_scritte(m.sopra).count("ROCKET"), 0, "guasto voluto: non si promettono razzi che il motore non ha")
+	(voci[0] as Button).pressed.emit()
 	await fotogrammi(3)
-	uguale((m.sopra as PannelloMenu)._fuocabili().size(), 3, "con i dati tornano tre modi")
+	verifica(m.sopra is SchermoCampagna, "campagna: manca la missione, si va alla carta")
+	m.indietro()
+	await _scegli_dal_pannello(m, 2)
+	uguale(SceltaVolo.modalita, &"sopravvivenza", "sopravvivenza")
+	verifica(m.sopra == null, "un volo libero è già scelto: si torna alla prima schermata")
+	uguale(m.casa._sotto.text, SceltaVolo.SPIEGA[&"sopravvivenza"], "che dice che cosa si fa")
+	verifica(m.casa._riga_aereo.visible, "e con quale aereo")
+	dopo(v)
+
+
+## con un volo libero parte l'aereo dell'hangar; chi non ha ancora i dati di volo lascia il posto a un caccia della sua parte
+func prova_che_cosa_si_chiede() -> void:
+	var v: Dictionary = prima()
+	SceltaVolo.scegli(&"dogfight")
+	SceltaVolo.aereo = &"f4u"
+	SceltaVolo.livrea = &"blu"
+	uguale(SceltaVolo.richiesta(), {"missione": "dogfight", "difficolta": Impostazioni.leggi("gioco/difficolta"), "aereo": "f4u", "livrea": "blu", "carico": "pulito"}, "la richiesta di un duello")
+	SceltaVolo.aereo = &"j2m"
+	uguale(SceltaVolo.richiesta()["aereo"], "a6m", "il J2M non ha ancora i dati di volo: si vola con lo Zero")
+	uguale(SceltaVolo.richiesta()["livrea"], "", "e non con la vernice dell'altro")
+	SceltaVolo.scegli(&"giorno")
+	uguale([SceltaVolo.richiesta()["missione"], SceltaVolo.richiesta()["giorno"], SceltaVolo.richiesta()["carico"]], ["sopravvivenza", ModoSopravvivenza.oggi(), "pulito"], "la sfida del giorno è una sopravvivenza con la data di oggi")
+	verifica(SceltaVolo.SPIEGA_GIORNO.values().has(SceltaVolo.spiega(&"giorno")), "e dice che cosa aspettarsi oggi")
+	SceltaVolo.scegli(&"campagna")
+	verifica(not SceltaVolo.richiesta().has("aereo"), "in campagna l'aereo lo dà la missione")
 	dopo(v)
 
 

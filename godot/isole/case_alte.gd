@@ -5,13 +5,14 @@ extends Node3D
 ## dal posto, quindi sono sempre le stesse. Tre misure: vicino il modello intero, poi la copia leggera casa per casa, e nei quartieri
 ## più lontani un tetto solo per ogni fila di quattro case; oltre resta la città dipinta sul terreno. Coordinate vere.
 
-enum Tipo { CITTA, PAESE, OFFICINE }
+enum Tipo { CITTA, PAESE, OFFICINE, VILLAGGIO, CASERME, PALAZZI }
 const CELLA := 128.0                      ## la stessa di case.py
 const QUARTIERE := 4                      ## celle per lato di un quartiere, che si apre in celle quando ci si avvicina
 const LATO := CELLA * QUARTIERE
 const SPORGE := 70.0                      ## le case di un isolato sporgono dalla cella del suo centro
 ## come case.py: colonne, righe, passo fra le case
-const POSTI: Dictionary[Tipo, Array] = {Tipo.CITTA: [8, 5, 13.6, 11.7], Tipo.PAESE: [4, 6, 24.0, 19.0], Tipo.OFFICINE: [4, 1, 33.0, 40.0]}
+const POSTI: Dictionary[Tipo, Array] = {Tipo.CITTA: [8, 5, 13.6, 11.7], Tipo.PAESE: [4, 6, 24.0, 19.0], Tipo.OFFICINE: [4, 1, 33.0, 40.0],
+	Tipo.VILLAGGIO: [8, 6, 17.0, 22.0], Tipo.CASERME: [4, 4, 34.0, 27.0], Tipo.PALAZZI: [2, 2, 37.0, 25.0]}
 const FILA := 4                           ## quante case diventano un tetto solo nei quartieri lontani
 const TESTA := 8                          ## byte prima dell'indice (quante celle, quanti isolati)
 const RIGA := 20                          ## byte per isolato
@@ -20,18 +21,24 @@ const SCELTE: Dictionary[StringName, Array] = {
 	&"ultra": [5000.0, 900.0, 420.0], &"high": [3800.0, 600.0, 300.0], &"medium": [3000.0, 420.0, 200.0],
 	&"low": [1200.0, 150.0, 0.0], &"mobile": [1700.0, 240.0, 130.0], &"web": [1500.0, 220.0, 120.0],
 }
+const PIU_IN_LA := 1.7                    ## dove non ci sono città ma solo paesi e baracche, che pesano poco, si vedono da più lontano: di quanto
 const TEMPO := 1500                       ## microsecondi al più per fotogramma, dopo il primo giro (sempre almeno un pezzo)…
 const TEMPO_TAGLIO := 7000                ## … e quando la camera salta altrove, finché non ha finito
 const SALTO := 400.0                      ## metri in un colpo solo: è un'altra inquadratura
 ## i tetti della fotografia sono più scuri della città dipinta: schiariti e scaldati finché da lontano le due si confondono
 const TONO := Color(1.52, 1.46, 1.38)
-## la casa piccola da lontano è la grande rimpicciolita: un ordine di disegno in meno per cella
-const PICCOLA := Vector3(0.46, 0.71, 0.75)
+const TONO_PALAZZI := 0.8                 ## i muri di pietra e mattoni sono già chiari: di quel tono ne basta una parte
+const PALAZZI: Array[StringName] = [&"palazzo_mattoni", &"palazzo_pietra", &"palazzo_lungo", &"palazzo_alto"]
+## la casa piccola: di solito da lontano è la grande rimpicciolita (un ordine di disegno in meno per cella). A Clark è una capanna col
+## tetto di foglie e resta sé stessa; a Oahu capanne non ce n'erano, ed è sempre la grande rimpicciolita
+enum Piccole { VICINO, SEMPRE, MAI }
 
 ## un quartiere: il nodo da lontano e, se è aperto, le sue celle
 class Quartiere:
 	extends RefCounted
 	var lontano: Node3D
+	var palazzi: Node3D                   ## le copie leggere dei palazzi restano a quartieri anche da vicino: quattro forme per cella sarebbero troppi ordini
+	var ombre: Node3D                     ## le ombre a terra, sempre a quartieri
 	var celle: Dictionary[Vector2i, Node3D] = {}
 	var intere: Dictionary[Vector2i, Node3D] = {}
 	var aperto: bool = false              ## lo si vuole casa per casa (finché le celle non ci sono tutte si vede quello da lontano)
@@ -43,6 +50,7 @@ var _per_quartiere: Dictionary[Vector2i, Array] = {}     ## quartiere -> le sue 
 var _inizio: int = 0                      ## dove cominciano le righe
 var _quota: Callable
 var _scelta: Array = SCELTE[&"high"]
+var _fin_dove: float = 3800.0             ## fin dove si vedono, con questo profilo e questa mappa
 var _ombre: bool = true
 var _vivi: Dictionary[Vector2i, Quartiere] = {}
 var _da_fare: Array[Array] = []           ## [distanza, quartiere, cella o null, modello intero]
@@ -50,12 +58,17 @@ var _ultima := Vector3(1e9, 0, 0)
 var _primo_giro: bool = true
 var _taglio: bool = false
 var _maglie: Dictionary[StringName, Mesh] = {}
-var _materiale: ShaderMaterial
+var _materiali: Dictionary[StringName, ShaderMaterial] = {}      ## maglia -> il materiale del suo file
+var _palazzi_lontani: ShaderMaterial
+var _ombre_a_terra: ShaderMaterial        ## nel browser (null = le fa il sole)
+var _piccole: Piccole = Piccole.VICINO
+var _rimpicciolita := Vector3.ONE         ## quanto si stringe la grande per fare la piccola
 
 
 ## `modelli`: il .glb con casa_grande, casa_piccola, capannone, ciminiera e, se ci sono, le copie leggere «_lontana» o «_lontano»
-func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray) -> void:
+func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray, piccole: Piccole = Piccole.VICINO) -> void:
 	_quota = quota
+	_piccole = piccole
 	_byte = byte
 	var quante: int = byte.decode_s32(0)
 	_inizio = TESTA + quante * 16
@@ -67,19 +80,43 @@ func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray) -> vo
 		if not _per_quartiere.has(q):
 			_per_quartiere[q] = []
 		_per_quartiere[q].append(c)
+	aggiungi_modelli(modelli)
+	_rimpicciolita = _maglie[&"casa_piccola"].get_aabb().size / _maglie[&"casa_grande"].get_aabb().size
+
+
+func _solo_paesi() -> bool:
+	for i: int in range(_inizio + 9, _byte.size(), RIGA):          # il tipo sta al nono byte (RIGA in case.py)
+		if _byte[i] != Tipo.VILLAGGIO and _byte[i] != Tipo.CASERME and _byte[i] != Tipo.OFFICINE:
+			return false
+	return true
+
+
+## un altro file di modelli con la sua fotografia (i palazzi del centro); prima di `imposta_profilo`
+func aggiungi_modelli(modelli: PackedScene) -> void:
+	var materiale := ShaderMaterial.new()
+	materiale.shader = load("res://isole/casa.gdshader")
+	materiale.set_shader_parameter(&"foto", load(modelli.resource_path.get_basename() + "_colore.webp"))
 	var radice: Node = modelli.instantiate()
 	for f: Node in radice.find_children("*", "MeshInstance3D", true, false):
 		_maglie[StringName(f.name)] = (f as MeshInstance3D).mesh
+		_materiali[StringName(f.name)] = materiale
 	radice.free()
-	_materiale = ShaderMaterial.new()
-	_materiale.shader = load("res://isole/casa.gdshader")
-	_materiale.set_shader_parameter(&"foto", load(modelli.resource_path.get_basename() + "_colore.webp"))
+
+
+## le ombre a terra, dove il sole non ne fa: `terreno` è un materiale del terreno
+func fai_ombre(terreno: ShaderMaterial) -> void:
+	_ombre_a_terra = OmbreTerra.materiale(terreno, false)
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_scelta = SCELTE.get(p.nome, SCELTE[p.come()])
+	_fin_dove = float(_scelta[0]) * (PIU_IN_LA if _solo_paesi() else 1.0)
 	_ombre = not p.leggero()
-	_materiale.set_shader_parameter(&"sfuma", float(_scelta[0]))
+	for m: ShaderMaterial in _materiali.values():
+		m.set_shader_parameter(&"sfuma", _fin_dove)
+	if _maglie.has(PALAZZI[0]):
+		_palazzi_lontani = _materiali[PALAZZI[0]].duplicate() as ShaderMaterial
+		_palazzi_lontani.set_shader_parameter(&"celle_da", _fin_dove_intere())
 	for f: Node in get_children():
 		f.queue_free()
 	_vivi.clear()
@@ -113,17 +150,17 @@ static func _distanza(occhio: Vector3, alto: float, c: Vector2i, lato: float) ->
 ## quali quartieri tenere, quali aprire, che cosa resta da costruire
 func _scegli(occhio: Vector3) -> void:
 	var alto: float = maxf(occhio.y - maxf(float(_quota.call(occhio.x, occhio.z)), 0.0), 0.0)
-	var fin_dove: float = _scelta[0]
 	var apri: float = _scelta[1]
 	var intero: float = _fin_dove_intere()
 	var mio := Vector2i(floori(occhio.x / LATO), floori(occhio.z / LATO))
-	var giro: int = ceili(fin_dove / LATO)
+	var giro: int = ceili(_fin_dove / LATO)
 	_da_fare.clear()
 	for q: Vector2i in _vivi.keys():
-		if _distanza(occhio, alto, q, LATO) > fin_dove + SPORGE * 2.0:
+		if _distanza(occhio, alto, q, LATO) > _fin_dove + SPORGE * 2.0:
 			_chiudi(_vivi[q])
-			if _vivi[q].lontano != null:
-				_vivi[q].lontano.queue_free()
+			for n: Node3D in [_vivi[q].lontano, _vivi[q].palazzi, _vivi[q].ombre]:
+				if n != null:
+					n.queue_free()
 			_vivi.erase(q)
 	for z: int in range(mio.y - giro, mio.y + giro + 1):
 		for x: int in range(mio.x - giro, mio.x + giro + 1):
@@ -131,7 +168,7 @@ func _scegli(occhio: Vector3) -> void:
 			if not _per_quartiere.has(q):
 				continue
 			var d: float = _distanza(occhio, alto, q, LATO)
-			if d > fin_dove:
+			if d > _fin_dove:
 				continue
 			if not _vivi.has(q):
 				_vivi[q] = Quartiere.new()
@@ -172,7 +209,7 @@ func _costruisci(che: Array) -> void:
 	var q: Vector2i = che[1]
 	var v: Quartiere = _vivi[q]
 	if che[2] == null:
-		v.lontano = _fai_quartiere(q)
+		_fai_quartiere(q, v)
 	elif che[3]:
 		v.intere[che[2]] = _fai_cella(che[2], true)
 	else:
@@ -197,6 +234,7 @@ func case_della_cella(c: Vector2i, mezzo: Vector2, a_file: bool = false) -> Dict
 	var piccole: PackedFloat32Array = []
 	var capannoni: PackedFloat32Array = []
 	var ciminiere: PackedFloat32Array = []
+	var palazzi: Dictionary[StringName, PackedFloat32Array] = {}
 	var caso := RandomNumberGenerator.new()
 	var quali: Vector2i = _celle.get(c, Vector2i.ZERO)
 	for i: int in range(quali.x, quali.x + quali.y):
@@ -252,7 +290,22 @@ func case_della_cella(c: Vector2i, mezzo: Vector2, a_file: bool = false) -> Dict
 						_metti(ciminiere, mezzo, centro + p.rotated(giro), giro, caso, tono)
 					else:
 						_metti(capannoni, mezzo, centro + p.rotated(giro), giro + (PI if sorte < 0.56 else 0.0), caso, tono)
-	return {&"casa_grande": grandi, &"casa_piccola": piccole, &"capannone": capannoni, &"ciminiera": ciminiere}
+				Tipo.VILLAGGIO:
+					# le case dei lavoratori delle piantagioni: in fila lungo la via, tutte girate uguali, ogni tanto una casetta dietro
+					p += Vector2(caso.randf_range(-1.2, 1.2), caso.randf_range(-1.0, 1.0))
+					_metti(grandi if sorte < 0.6 else piccole, mezzo, centro + p.rotated(giro), giro, caso, tono)
+					if sorte < 0.2:
+						_metti(piccole, mezzo, centro + (p + Vector2(caso.randf_range(-3.0, 3.0), 10.0)).rotated(giro), giro + PI * 0.5, caso, tono * 0.9)
+				Tipo.PALAZZI:
+					# uffici, banche e grandi magazzini: ognuno il suo, con la facciata su una delle due vie
+					var quale: StringName = PALAZZI[0 if sorte < 0.34 else 1 if sorte < 0.62 else 2 if sorte < 0.84 else 3]
+					if not palazzi.has(quale):
+						palazzi[quale] = PackedFloat32Array()
+					_metti(palazzi[quale], mezzo, centro + p.rotated(giro), giro + (PI if k < colonne else 0.0), caso, tono * TONO_PALAZZI, 0.86 if quale == &"palazzo_lungo" else 1.0)
+				Tipo.CASERME:
+					_metti(capannoni, mezzo, centro + p.rotated(giro), giro, caso, lerpf(1.0, tono, 0.4))
+	palazzi.merge({&"casa_grande": grandi, &"casa_piccola": piccole, &"capannone": capannoni, &"ciminiera": ciminiere})
+	return palazzi
 
 
 ## `giro` in senso orario visto dall'alto, come le piste e gli isolati (x est, z sud); `lunga`: quante volte più lunga lungo il colmo,
@@ -272,14 +325,17 @@ func _fai_cella(c: Vector2i, intere: bool) -> Node3D:
 	var case: Dictionary[StringName, PackedFloat32Array] = case_della_cella(c, mezzo)
 	var fino: float = _fin_dove_intere()
 	if not intere:
+		_solo_palazzi(case)
 		return _nodo(mezzo, CELLA, _alleggerisci(case), fino, 0.0, false)
 	var nodo: Node3D = _nodo(mezzo, CELLA, {}, 0.0, 0.0, false)
+	if _piccole == Piccole.MAI:
+		case = _unisci(case)
 	for nome: StringName in case:
-		_gruppo(nodo, _maglie[nome], case[nome], CELLA, 0.0, fino, _ombre)
+		_gruppo(nodo, nome, case[nome], CELLA, 0.0, fino, _ombre)
 	return nodo
 
 
-func _fai_quartiere(q: Vector2i) -> Node3D:
+func _fai_quartiere(q: Vector2i, v: Quartiere) -> void:
 	var mezzo: Vector2 = (Vector2(q) + Vector2(0.5, 0.5)) * LATO
 	var tutte: Dictionary[StringName, PackedFloat32Array] = {}
 	for c: Vector2i in _per_quartiere[q]:
@@ -288,20 +344,62 @@ func _fai_quartiere(q: Vector2i) -> Node3D:
 			if not tutte.has(nome):
 				tutte[nome] = PackedFloat32Array()
 			tutte[nome].append_array(case[nome])
-	return _nodo(mezzo, LATO, tutte, 0.0, 0.0, false)
+	var ombre: PackedFloat32Array = _ombre_di(tutte)
+	var palazzi: Dictionary[StringName, PackedFloat32Array] = _solo_palazzi(tutte)
+	v.lontano = _nodo(mezzo, LATO, tutte, 0.0, 0.0, false)
+	if not palazzi.is_empty():
+		v.palazzi = _nodo(mezzo, LATO, palazzi, 0.0, 0.0, false)
+		for m: MultiMeshInstance3D in v.palazzi.get_children():
+			m.material_override = _palazzi_lontani
+	if not ombre.is_empty():
+		v.ombre = Node3D.new()
+		v.ombre.position = Vector3(mezzo.x, 0.0, mezzo.y)
+		v.ombre.add_child(OmbreTerra.nodo(ombre, _ombre_a_terra))
+		add_child(v.ombre)
 
 
-## da lontano le casette sono la casa grande rimpicciolita, e ogni maglia è la sua copia leggera
+## le ombre di un quartiere: ogni casa la sua, tranne in città, dove i tetti a file si toccano
+func _ombre_di(case: Dictionary[StringName, PackedFloat32Array]) -> PackedFloat32Array:
+	var ombre: PackedFloat32Array = []
+	if _ombre_a_terra == null:
+		return ombre
+	for nome: StringName in case:
+		var misura: Vector3 = _maglie[nome].get_aabb().size * Vector3(0.5, 1.0, 0.5)
+		var righe: PackedFloat32Array = case[nome]
+		for i: int in range(0, righe.size(), 16):
+			if righe[i + 15] < 1.5:
+				OmbreTerra.riga(ombre, righe, i, misura)
+	return ombre
+
+
+## toglie i palazzi dall'elenco e li ritorna
+static func _solo_palazzi(case: Dictionary[StringName, PackedFloat32Array]) -> Dictionary[StringName, PackedFloat32Array]:
+	var suoi: Dictionary[StringName, PackedFloat32Array] = {}
+	for nome: StringName in PALAZZI:
+		if case.has(nome):
+			suoi[nome] = case[nome]
+			case.erase(nome)
+	return suoi
+
+
 func _alleggerisci(case: Dictionary[StringName, PackedFloat32Array]) -> Dictionary[StringName, PackedFloat32Array]:
+	return case if _piccole == Piccole.SEMPRE else _unisci(case)
+
+
+## le casette diventano la casa grande rimpicciolita
+func _unisci(case: Dictionary[StringName, PackedFloat32Array]) -> Dictionary[StringName, PackedFloat32Array]:
 	var tutte: PackedFloat32Array = case[&"casa_grande"]
 	var piccole: PackedFloat32Array = case[&"casa_piccola"]
 	for i: int in range(0, piccole.size(), 16):
 		for r: int in 3:
-			piccole[i + r * 4] *= PICCOLA.x
-			piccole[i + r * 4 + 1] *= PICCOLA.y
-			piccole[i + r * 4 + 2] *= PICCOLA.z
+			piccole[i + r * 4] *= _rimpicciolita.x
+			piccole[i + r * 4 + 1] *= _rimpicciolita.y
+			piccole[i + r * 4 + 2] *= _rimpicciolita.z
 	tutte.append_array(piccole)
-	return {&"casa_grande": tutte, &"capannone": case[&"capannone"], &"ciminiera": case[&"ciminiera"]}
+	var unite: Dictionary[StringName, PackedFloat32Array] = case.duplicate()
+	unite.erase(&"casa_piccola")
+	unite[&"casa_grande"] = tutte
+	return unite
 
 
 func _nodo(mezzo: Vector2, lato: float, case: Dictionary[StringName, PackedFloat32Array], da: float, a: float, ombre: bool) -> Node3D:
@@ -314,22 +412,25 @@ func _nodo(mezzo: Vector2, lato: float, case: Dictionary[StringName, PackedFloat
 
 
 ## la copia leggera, se il file dei modelli ce l'ha
-func _lontana(nome: StringName) -> Mesh:
-	return _maglie.get(StringName(nome + "_lontana"), _maglie.get(StringName(nome + "_lontano"), _maglie[nome]))
+func _lontana(nome: StringName) -> StringName:
+	for fine: String in ["_lontana", "_lontano"]:
+		if _maglie.has(StringName(nome + fine)):
+			return StringName(nome + fine)
+	return nome
 
 
-func _gruppo(nodo: Node3D, maglia: Mesh, righe: PackedFloat32Array, lato: float, da: float, a: float, ombre: bool) -> void:
+func _gruppo(nodo: Node3D, nome: StringName, righe: PackedFloat32Array, lato: float, da: float, a: float, ombre: bool) -> void:
 	if righe.is_empty():
 		return
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = maglia
+	mm.mesh = _maglie[nome]
 	mm.instance_count = righe.size() / 16
 	mm.buffer = righe
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm
-	m.material_override = _materiale
+	m.material_override = _materiali[nome]
 	# la stessa scatola per il modello intero e per quello leggero: il motore misura la distanza dal suo centro, così il cambio è insieme
 	var largo: float = lato * 0.5 + SPORGE
 	m.custom_aabb = AABB(Vector3(-largo, float(_quota.call(nodo.position.x, nodo.position.z)) - 60.0, -largo), Vector3(largo * 2.0, 180.0, largo * 2.0))

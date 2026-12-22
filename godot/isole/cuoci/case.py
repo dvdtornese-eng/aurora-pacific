@@ -11,10 +11,11 @@ import numpy as np
 
 MISSIONI = Path(__file__).resolve().parents[2] / "dati" / "campagna" / "missioni"
 CELLA = 128.0                                    # la stessa di case_alte.gd
-CITTA, PAESE, OFFICINE = 0, 1, 2
+CITTA, PAESE, OFFICINE, VILLAGGIO_FILE, CASERME, PALAZZI = 0, 1, 2, 3, 4, 5      # villaggi in fila e caserme li usa solo paesi.py
 # scacchiera degli isolati (metri) e posti dentro ognuno: colonne, righe, passo fra le case
-ISOLATO, OFFICINA, VILLAGGIO = (118.0, 66.0), (150.0, 74.0), (24.0 * 5, 19.0 * 7)
-POSTI = {CITTA: (8, 5, 13.6, 11.7), PAESE: (4, 6, 24.0, 19.0), OFFICINE: (4, 1, 33.0, 40.0)}
+ISOLATO, OFFICINA, VILLAGGIO, UFFICIO = (118.0, 66.0), (150.0, 74.0), (24.0 * 5, 19.0 * 7), (88.0, 62.0)
+POSTI = {CITTA: (8, 5, 13.6, 11.7), PAESE: (4, 6, 24.0, 19.0), OFFICINE: (4, 1, 33.0, 40.0),
+         VILLAGGIO_FILE: (8, 6, 17.0, 22.0), CASERME: (4, 4, 34.0, 27.0), PALAZZI: (2, 2, 37.0, 25.0)}
 RIGA = np.dtype([("x", "<f4"), ("z", "<f4"), ("giro", "u1"), ("tipo", "u1"), ("quante", "<u2"), ("posti", "<u8")])
 
 
@@ -104,6 +105,16 @@ def semina(m):
         i, j, x, z = _scacchiera(m, OFFICINA, _riquadri(m, "officine", 80.0), gradi, 5.0)
         qui = (m.giro_citta(x, z) == gradi) & (sorte(i, j, 733)[..., 1] < 0.7)
         tutte.append(_righe(m, OFFICINE, gradi, x[qui], z[qui], lambda s, px, pz: libero(s) & (s["officine"] > 0.8) & (s["d"] > 30.0) & np.all([m.giro_citta(px + a, pz + b) == gradi for a, b in ((28.0, 0.0), (-28.0, 0.0), (0.0, 28.0), (0.0, -28.0))], axis=0)))
+        # il centro di pietra e mattoni, sugli stessi isolati grandi dipinti da giappone.py: quattro palazzi l'uno
+        if getattr(m, "CENTRO", ""):
+            i, j, x, z = _scacchiera(m, UFFICIO, _riquadri(m, "uffici", 160.0), gradi, 5.0)
+            qui = m.giro_citta(x, z) == gradi
+
+            def palazzo(s, px, pz):
+                suo = np.all([m.giro_citta(px + a, pz + b) == gradi for a, b in ((20.0, 0.0), (-20.0, 0.0), (0.0, 20.0), (0.0, -20.0))], axis=0)
+                vuoto = sorte(np.floor(px / 20.0), np.floor(pz / 20.0), 91)[..., 2] < 0.06
+                return libero(s) & (s["d"] > 32.0) & (s["parco"] < 0.02) & (s["centro"] > 0.75) & suo & ~vuoto
+            tutte.append(_righe(m, PALAZZI, gradi, x[qui], z[qui], palazzo))
     gradi = float(np.degrees(np.arctan2(0.34, 0.94)))
     cerchi = [(x - r * 1.3, z - r * 1.3, x + r * 1.3, z + r * 1.3) for x, z, r, _p in m.PAESI]
     if cerchi:
@@ -121,18 +132,23 @@ def semina(m):
 
 
 def cuoci(m):
+    centro = {"centro": m.CENTRO} if getattr(m, "CENTRO", "") else {}
+    return {"cella": CELLA, "file": "case.bin", "modelli": m.CASE, **centro, **scrivi_case(m.dati, semina(m))}
+
+
+def scrivi_case(dati, r):
+    """Gli isolati, ordinati per cella e con l'indice davanti, in `case.bin`. Ritorna quante case per tipo."""
     from alta import scrivi
-    r = semina(m)
     cx, cz = np.floor(r["x"] / CELLA).astype(np.int32), np.floor(r["z"] / CELLA).astype(np.int32)
     ordine = np.lexsort((r["x"], cx, cz))
     r, cx, cz = r[ordine], cx[ordine], cz[ordine]
     celle, primo, quanti = np.unique(np.stack([cz, cx], 1), axis=0, return_index=True, return_counts=True)
     indice = np.stack([celle[:, 1], celle[:, 0], primo, quanti], 1).astype("<i4")
     testa = np.array([len(celle), len(r)], "<i4")
-    scrivi(m.dati / "case.bin", np.frombuffer(testa.tobytes() + indice.tobytes() + r.tobytes(), np.uint8))
-    conti = {n: int(r["quante"][r["tipo"] == t].sum()) for n, t in (("citta", CITTA), ("paesi", PAESE), ("officine", OFFICINE))}
-    print("case:", conti, "isolati", len(r), "celle", len(celle), "KB", (m.dati / "case.bin").stat().st_size // 1024)
-    return {"cella": CELLA, "file": "case.bin", "modelli": m.CASE, **conti}
+    scrivi(dati / "case.bin", np.frombuffer(testa.tobytes() + indice.tobytes() + r.tobytes(), np.uint8))
+    conti = {n: int(r["quante"][r["tipo"] == t].sum()) for n, t in (("citta", CITTA), ("paesi", PAESE), ("officine", OFFICINE), ("villaggi", VILLAGGIO_FILE), ("caserme", CASERME), ("palazzi", PALAZZI)) if t < 3 or (r["tipo"] == t).any()}
+    print("case:", conti, "isolati", len(r), "celle", len(celle), "KB", (dati / "case.bin").stat().st_size // 1024)
+    return conti
 
 
 if __name__ == "__main__":
@@ -149,5 +165,5 @@ if __name__ == "__main__":
     via.write_text(json.dumps(info, indent=1) + "\n")
     via = MAPPE / (m.ID + ".json")
     mappa = json.loads(via.read_text())
-    mappa["case"] = m.CASE
+    mappa["case"] = [m.CASE] + ([m.CENTRO] if getattr(m, "CENTRO", "") else [])
     via.write_text(json.dumps(mappa, indent=1, ensure_ascii=False) + "\n")

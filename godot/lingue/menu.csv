@@ -2,7 +2,6 @@ keys,en,it,es,fr,de,ja,pt
 ACCOUNT,ACCOUNT,ACCOUNT,CUENTA,COMPTE,KONTO,アカウント,CONTA
 CHOOSE YOUR FLIGHT,CHOOSE YOUR FLIGHT,SCEGLI IL VOLO,ELIGE TU VUELO,CHOISIS TON VOL,WÄHLE DEINEN FLUG,飛行を選ぶ,ESCOLHA SEU VOO
 A mission of the campaign.,A mission of the campaign.,Una missione della campagna.,Una misión de la campaña.,Une mission de la campagne.,Eine Mission der Kampagne.,戦役の任務。,Uma missão da campanha.
-Open battle: bombs and rockets allowed.,Open battle: bombs and rockets allowed.,Battaglia libera: bombe e razzi ammessi.,Batalla libre: con bombas y cohetes.,Bataille libre : bombes et roquettes permises.,Freie Schlacht: Bomben und Raketen erlaubt.,自由戦闘：爆弾とロケット使用可。,Batalha livre: com bombas e foguetes.
 The hangar is empty: no aircraft yet.,The hangar is empty: no aircraft yet.,L'hangar è vuoto: ancora nessun aereo.,El hangar está vacío: aún no hay aviones.,Le hangar est vide : pas encore d’avion.,Der Hangar ist leer: noch kein Flugzeug.,格納庫は空です。機体はまだありません。,O hangar está vazio: ainda sem aviões.
 Top speed,Top speed,Velocità massima,Velocidad máxima,Vitesse maximale,Höchstgeschwindigkeit,最高速度,Velocidade máxima
 Guns,Guns,Armi,Armas,Armes,Bewaffnung,武装,Armas
@@ -86,3 +85,13 @@ YOUR POINTS: {},YOUR POINTS: {0},I TUOI PUNTI: {0},TUS PUNTOS: {0},TES POINTS : 
 A friendly board: you are on it from the first time you open this page.,A friendly board: you are on it from the first time you open this page.,È una classifica fra amici: ci sei da quando apri questa pagina la prima volta.,Es una clasificación entre amigos: estás en ella desde la primera vez que abres esta página.,Un classement entre amis : tu y es dès la première fois que tu ouvres cette page.,"Eine Rangliste unter Freunden: Du stehst darin, sobald du diese Seite zum ersten Mal öffnest.",仲間うちのランキングです。このページを初めて開いた時から載ります。,Uma classificação entre amigos: você entra nela na primeira vez que abre esta página.
 Automatic fire (touch),Automatic fire (touch),Sparo automatico (col tocco),Disparo automático (táctil),Tir automatique (tactile),Automatisches Feuer (Touch),自動射撃（タッチ操作）,Tiro automático (toque)
 Enlarge the map and the instruments,Enlarge the map and the instruments,Ingrandisci la mappa e gli strumenti,Amplía el mapa y los instrumentos,Agrandir la carte et les instruments,Karte und Instrumente vergrößern,地図と計器を拡大,Ampliar o mapa e os instrumentos
+NEW RECORD,NEW RECORD,NUOVO RECORD,NUEVO RÉCORD,NOUVEAU RECORD,NEUER REKORD,新記録,NOVO RECORDE
+Three waves and an ace.,Three waves and an ace.,Tre ondate e un asso.,Tres oleadas y un as.,Trois vagues et un as.,Drei Wellen und ein Ass.,三つの波とエース一人。,Três ondas e um ás.
+Keep your carrier afloat.,Keep your carrier afloat.,Tieni a galla la portaerei.,Mantén a flote tu portaaviones.,Garde ton porte-avions à flot.,Halte deinen Träger über Wasser.,味方の空母を守り抜け。,Mantenha seu porta-aviões à tona.
+Sink the enemy carrier.,Sink the enemy carrier.,Affonda la portaerei nemica.,Hunde el portaaviones enemigo.,Coule le porte-avions ennemi.,Versenke den feindlichen Träger.,敵の空母を沈めろ。,Afunde o porta-aviões inimigo.
+WAVES,WAVES,ONDATE,OLEADAS,VAGUES,WELLEN,ウェーブ,ONDAS
+BEST TODAY,BEST TODAY,MIGLIORE DI OGGI,MEJOR DE HOY,MEILLEUR DU JOUR,BESTE LEISTUNG HEUTE,本日の最高,MELHOR DE HOJE
+Today: survive the night.,Today: survive the night.,Oggi: resisti di notte.,Hoy: resiste de noche.,Aujourd'hui : tiens la nuit.,Heute: überlebe die Nacht.,今日：夜を生き残れ。,Hoje: resista à noite.
+Today: survive the storm.,Today: survive the storm.,Oggi: resisti nella tempesta.,Hoy: resiste en la tormenta.,Aujourd'hui : tiens dans la tempête.,Heute: überlebe den Sturm.,今日：嵐を生き残れ。,Hoje: resista à tempestade.
+Today: survive the aces.,Today: survive the aces.,Oggi: resisti contro gli assi.,Hoy: resiste contra los ases.,Aujourd'hui : tiens face aux as.,Heute: überlebe die Asse.,今日：エースたちを生き残れ。,Hoje: resista contra os ases.
+BATTLES,BATTLES,BATTAGLIE,BATALLAS,BATAILLES,GEFECHTE,空戦,BATALHAS

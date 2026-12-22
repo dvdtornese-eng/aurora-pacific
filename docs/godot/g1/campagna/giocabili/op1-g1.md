@@ -30,7 +30,7 @@
 | quarto | 1 p40 | -3000, -1300 | 4700 | 345 | 120 | segui tre |
 | p40b | 3 p40 | -10800, -13170 | 5700 | 80 | 105 | attacca nell |
 
-Finché manca il modello giusto: `p40` usa `f6f`, `g3m` usa `g4m`, `ki21` usa `g4m`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 
