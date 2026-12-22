@@ -914,6 +914,74 @@ def una_texture(o, lato, base, nome, tinta=None):
     o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
 
 
+def tutto_triangoli(o, corto=1e-4):
+    """dopo tante unioni restano facce con decine di lati e spigoli di un millesimo di millimetro: chi le divide in triangoli usa due volte
+    lo stesso spigolo e il solido si apre. Qui si dividono subito, e dove si pestano i piedi si toglie e si ricuce"""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    if any(e.is_boundary for e in bm.edges):                      # un guscio aperto non è un solido da ricucire
+        bm.free()
+        return
+    prima = bm.calc_volume()
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=corto)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    for giro in range(12):
+        uguali = {}
+        for f in bm.faces:
+            uguali.setdefault(frozenset(f.verts), []).append(f)
+        male = {f for k in uguali.values() if len(k) > 1 for f in k} | {f for e in bm.edges if len(e.link_faces) > 2 for f in e.link_faces}
+        aperti = [e for e in bm.edges if e.is_boundary]
+        if not male and not aperti:
+            break
+        if not male and giro > 1:                                 # il giro non si chiude: si allarga di una fila e si riprova
+            male = {f for e in aperti for v in e.verts for f in v.link_faces}
+        bmesh.ops.delete(bm, geom=list(male), context='FACES')
+        bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context='EDGES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_edges], context='VERTS')
+        componi.cuci(bm)
+    else:
+        raise SystemExit(f'{o.name}: restano {len(aperti)} spigoli aperti')
+    dopo = bm.calc_volume()
+    if abs(dopo - prima) > .01 * prima:
+        raise SystemExit(f'{o.name}: ricucendo il volume passa da {prima:.3f} a {dopo:.3f}')
+    bm.to_mesh(o.data)
+    bm.free()
+    B.di('in triangoli:', len(o.data.polygons), f'giri {giro}, volume {prima:.4f} → {dopo:.4f}')
+
+
+def scosta(o, passo=5e-5):
+    """due solidi che si toccano su uno spigolo hanno vertici diversi nello stesso punto. Il .glb non sa distinguerli e chi lo riapre li
+    unisce in uno: facce in quattro sullo stesso spigolo, e buchi a toglierle. Ognuno rientra di un soffio nel suo solido"""
+    vicino = 1.5e-6 * max(o.dimensions)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    mossi, caso = 0, np.random.default_rng(1)
+    for giro in range(12):
+        bm.normal_update()
+        bm.verts.ensure_lookup_table()
+        muovi = {}
+        for coppia in cKDTree(np.array([v.co for v in bm.verts])).query_pairs(vicino):
+            for i, j in (coppia, coppia[::-1]):
+                v, altro = bm.verts[i], bm.verts[j]
+                lato = (v.co - altro.co) if any(e.other_vert(v) is altro for e in v.link_edges) else -v.normal
+                if giro > 3:                                       # chi continua a inseguirsi prende una strada sua
+                    lato = Vector(caso.normal(size=3))
+                elif lato.length < 1e-9:
+                    lato = sum((e.other_vert(v).co - v.co for e in v.link_edges), Vector())
+                muovi[v] = lato.normalized() * passo * (1 + giro / 4)
+        if not muovi:
+            break
+        for v, d in muovi.items():
+            v.co += d
+        mossi = max(mossi, len(muovi))
+    else:
+        raise SystemExit(f'{o.name}: {len(muovi)} vertici restano nello stesso punto')
+    if mossi:
+        bm.to_mesh(o.data)
+        B.di('vertici nello stesso punto, scostati:', mossi)
+    bm.free()
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('ricetta')
@@ -975,6 +1043,9 @@ def main():
         pezzi = (*pezzi, arredo(r['arredo'], cartella, 0 if a.fino else 2048, vasca))
     if veri:
         pezzi = (*pezzi, veri)
+    if 'componi' in r:
+        tutto_triangoli(o)
+    scosta(o)
     for x in (*pezzi, o):
         B.solo(x)
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(r['morbido'].get('ombra', 40)))

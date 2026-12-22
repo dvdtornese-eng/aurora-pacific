@@ -142,13 +142,26 @@ def albero(o):
 
 # ------------------------------------------------------------------------------------------------ cerniere
 def spessore(bvh, p, asse):
-    """dove sono le due facce della superficie nel punto p: (alto, basso) lungo l'asse dello spessore (Blender)"""
-    lontano = 4.0
-    a = bvh.ray_cast(p + asse * lontano, -asse)[0]
-    b = bvh.ray_cast(p - asse * lontano, asse)[0]
-    if a is None or b is None:
+    """dove sono le due facce della superficie nel punto p: (alto, basso) lungo l'asse dello spessore (Blender).
+    Se sulla stessa linea c'è anche altro (il cono di coda sotto l'equilibratore, il piano di coda accanto al timone) vale la pelle più vicina
+    alla quota scritta nella ricetta; senza una quota ci si ferma: la media delle due cose metterebbe la cerniera nel vuoto"""
+    alto, facce = 4.0, []
+    base = p - asse * p.dot(asse)
+    while len(facce) < 40:
+        c = bvh.ray_cast(base + asse * alto, -asse)[0]
+        if c is None:
+            break
+        alto = c.dot(asse) - 1e-4; facce.append(c.dot(asse))
+    if len(facce) < 2:
         raise SystemExit(f'la cerniera passa fuori dal modello in {G(p)}')
-    return a.dot(asse), b.dot(asse)
+    strati = [[facce[0], facce[0]]]
+    for i, q in enumerate(facce[1:], 1):
+        if i % 2 == 0 and strati[-1][1] - q > 0.05:                                    # dopo un numero pari di facce si è all'aperto
+            strati.append([q, q])
+        strati[-1][1] = q
+    if len(strati) > 1 and asse.z > 0.5 and abs(p.z) < 1e-6:
+        raise SystemExit(f'cerniera in {G(p)}: sulla stessa linea ci sono più superfici {[[round(v, 3) for v in s] for s in strati]}: scrivere nella ricetta la quota di quella giusta')
+    return tuple(min(strati, key=lambda s: abs((s[0] + s[1]) / 2 - p.dot(asse))))
 
 
 def cerniera(bvh, tratto, asse, lato):
@@ -277,7 +290,9 @@ def fai_superfici(corpo, ricetta):
             if s.get('specchio'):
                 centro = sum(perni, Vector()) / len(perni); dir_asse = Vector((1, 0, 0))
             else:
-                centro = (perni[0] + perni[-1]) / 2; dir_asse = (perni[-1] - perni[0]).normalized()
+                # con più tratti i capi della cerniera sono i due punti più lontani, in qualunque ordine li scriva la ricetta
+                capi = max(((p, q) for p in perni for q in perni), key=lambda c: (c[1] - c[0]).length)
+                centro = (capi[0] + capi[1]) / 2; dir_asse = (capi[1] - capi[0]).normalized()
             if asse == 'x':
                 x = dir_asse if dir_asse.x > 0 else -dir_asse
                 z = (Vector((0, 0, 1)) - x * x.z).normalized(); y = z.cross(x)
