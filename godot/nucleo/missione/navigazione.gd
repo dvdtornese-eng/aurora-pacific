@@ -69,13 +69,14 @@ static func _rotta(b: Battaglia, n: Nave) -> float:
 	return prua if absf(_giro(prua - n.rotta)) < absf(_giro(poppa - n.rotta)) else poppa
 
 
-## rollio, beccheggio e sussulto: più la nave è corta, più balla. In virata si inclina verso l'esterno
+## rollio, beccheggio e sussulto: più la nave è corta, più balla, fino a un tetto: senza, l'idrovolante di dieci metri (op7-m4) si
+## rovesciava e saltava di cinque metri. Lui l'onda lunga la segue: sale e scende poco rispetto al mare che si vede. In virata ci si inclina verso l'esterno
 static func posa(n: Nave, t: float, mosso: float) -> void:
-	var piccola: float = 110.0 / n.lunga()
+	var piccola: float = minf(110.0 / n.lunga(), 1.6)
 	var f: float = float(n.id % 17) * 0.7
 	var rollio: float = (Numeri.sen(t * 0.52 + f) + 0.5 * Numeri.sen(t * 0.83 + f * 2.0)) * 0.018 * piccola * piccola * mosso
 	var becco: float = (Numeri.sen(t * 0.71 + f * 1.7) + 0.4 * Numeri.sen(t * 0.44 + f)) * 0.0075 * piccola * mosso
-	n.pos.y = Numeri.sen(t * 0.6 + f * 1.3) * 0.45 * piccola * mosso
+	n.pos.y = Numeri.sen(t * 0.6 + f * 1.3) * (0.45 * piccola if n.lunga() > 30.0 else 0.12) * mosso
 	if n.classe == &"sommergibile":                  # immerso: le onde non lo muovono, e il periscopio va giù dritto
 		rollio = 0.0
 		becco = 0.0

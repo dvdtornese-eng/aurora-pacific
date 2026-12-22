@@ -44,7 +44,7 @@ const TERRA: Dictionary[StringName, Array] = {
 	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [2.06, 0.188, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [2.43, 0.186, 0.0, 0.12],
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
-const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21"]   ## aerei di terra
+const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
 
 var ponte: Ponte = null
 var volo: ModelloVolo = null           ## chi lo fa volare quando si stacca

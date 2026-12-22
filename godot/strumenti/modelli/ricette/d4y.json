@@ -1,0 +1,1399 @@
+{
+ "id": "d4y",
+ "nome": "Yokosuka D4Y1 «Judy»",
+ "origine": {
+  "file": "yokosuka-d4y-suisei.glb",
+  "pagina": "https://sketchfab.com/3d-models/395813c2bbea4b5c9ae0b4c9e2cc01f6",
+  "muso": "-y",
+  "apertura": 11.5,
+  "beccheggio": 10.93,
+  "centro": [
+   0,
+   1.45,
+   -2.11
+  ]
+ },
+ "misure_vere": {
+  "apertura": 11.5,
+  "lunghezza": 10.22
+ },
+ "vernici": [
+  "paint"
+ ],
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.035,
+    0.05,
+    0.03
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.05,
+    0.06,
+    0.05
+   ],
+   "ruvido": 0.7
+  },
+  "sotto": {
+   "colore": [
+    0.28,
+    0.3,
+    0.28
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "pezzi": [
+  {
+   "nodo": "via",
+   "nota": "coccarde, codice e numeri appoggiati",
+   "materiale": "Palette.*001",
+   "facce": [
+    2208,
+    2208
+   ],
+   "scatola": [
+    [
+     3.5,
+     4.8
+    ],
+    [
+     -0.25,
+     0.15
+    ],
+    [
+     -0.35,
+     0.9
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    2208,
+    2208
+   ],
+   "scatola": [
+    [
+     0.15,
+     0.4
+    ],
+    [
+     -0.55,
+     0.6
+    ],
+    [
+     3.4,
+     4.55
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    20,
+    860
+   ],
+   "scatola": [
+    [
+     -0.07,
+     0.07
+    ],
+    [
+     0.84,
+     1.12
+    ],
+    [
+     5.55,
+     6.4
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    60,
+    280
+   ],
+   "scatola": [
+    [
+     2.46,
+     2.52
+    ],
+    [
+     -1.6,
+     -1.4
+    ],
+    [
+     -0.5,
+     -0.3
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "serbatoi sotto le ali e attacchi: l'aereo è senza carichi",
+   "materiale": "Palette.*001",
+   "scatola": [
+    [
+     2.365,
+     3.0
+    ],
+    [
+     -0.95,
+     -0.25
+    ],
+    [
+     -1.25,
+     1.7
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "filo dell'antenna",
+   "materiale": "Palette.*001",
+   "facce": [
+    24,
+    24
+   ],
+   "scatola": [
+    [
+     -0.1,
+     0.1
+    ],
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.4,
+     6.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "Palette.*002",
+   "scatola": [
+    [
+     -1,
+     1
+    ],
+    [
+     0.3,
+     1.3
+    ],
+    [
+     -1,
+     3.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "elica",
+   "nodo": "Elica",
+   "colore": "#4A3024",
+   "ruvido": 0.5,
+   "vernice": true,
+   "facce": [
+    3380,
+    3410
+   ],
+   "scatola": [
+    [
+     -1.65,
+     1.65
+    ],
+    [
+     -1.55,
+     1.7
+    ],
+    [
+     -3.1,
+     -2.75
+    ]
+   ]
+  },
+  {
+   "gruppo": "elica",
+   "nodo": "Elica",
+   "nota": "ogiva",
+   "colore": "#343E33",
+   "ruvido": 0.5,
+   "vernice": true,
+   "facce": [
+    768,
+    768
+   ],
+   "scatola": [
+    [
+     -0.32,
+     0.32
+    ],
+    [
+     -0.22,
+     0.45
+    ],
+    [
+     -3.4,
+     -2.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "materiale": "paint",
+   "facce": [
+    2500,
+    2800
+   ],
+   "scatola": [
+    [
+     -2.6,
+     2.6
+    ],
+    [
+     0.15,
+     0.45
+    ],
+    [
+     5.8,
+     6.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "derive",
+   "materiale": "paint_side",
+   "facce": [
+    8400,
+    8800
+   ],
+   "scatola": [
+    [
+     -0.1,
+     0.1
+    ],
+    [
+     -0.2,
+     1.9
+    ],
+    [
+     4.9,
+     7.0
+    ]
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    5800,
+    6000
+   ],
+   "scatola": [
+    [
+     3.4,
+     5.5
+    ],
+    [
+     -0.25,
+     0.15
+    ],
+    [
+     0.35,
+     1.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nota": "puntone di lato: chiuso, sparisce nel vano",
+   "nodo": "Portello",
+   "lati": "dx",
+   "facce": [
+    40,
+    40
+   ],
+   "scatola": [
+    [
+     1.5,
+     2.32
+    ],
+    [
+     -1.0,
+     -0.25
+    ],
+    [
+     -0.55,
+     -0.25
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nota": "lembo di portello che chiuso fa il bordo d'entrata",
+   "nodo": "Portello",
+   "lati": "dx",
+   "facce": [
+    20,
+    20
+   ],
+   "scatola": [
+    [
+     2.4,
+     2.52
+    ],
+    [
+     -0.9,
+     -0.2
+    ],
+    [
+     -0.95,
+     -0.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "sportelli",
+   "nota": "coperchio della gamba: chiuso sporgeva davanti all'ala, sparisce (la pelle sotto è intera)",
+   "nodo": "Portello",
+   "lati": "dx",
+   "facce": [
+    44,
+    44
+   ],
+   "scatola": [
+    [
+     2.4,
+     2.52
+    ],
+    [
+     -1.8,
+     -0.18
+    ],
+    [
+     -0.95,
+     -0.05
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "scatola": [
+    [
+     1.9,
+     2.52
+    ],
+    [
+     -2.0,
+     -0.18
+    ],
+    [
+     -1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "gruppo": "ruotino",
+   "scatola": [
+    [
+     -0.08,
+     0.08
+    ],
+    [
+     -0.7,
+     -0.2
+    ],
+    [
+     6.0,
+     6.45
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "materiale": "paint",
+   "facce": [
+    40000,
+    46000
+   ],
+   "scatola": [
+    [
+     -0.5,
+     0.5
+    ],
+    [
+     -0.9,
+     0.8
+    ],
+    [
+     -3,
+     7
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "materiale": "paint",
+   "facce": [
+    31000,
+    36000
+   ],
+   "scatola": [
+    [
+     -5.9,
+     5.9
+    ],
+    [
+     -0.6,
+     0.2
+    ],
+    [
+     -0.9,
+     2.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "materiale": "paint",
+   "facce": [
+    7000,
+    7800
+   ],
+   "scatola": [
+    [
+     -2.8,
+     2.8
+    ],
+    [
+     0.1,
+     0.5
+    ],
+    [
+     4.9,
+     6.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "cofano",
+   "materiale": "paint",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -0.8,
+     0.9
+    ],
+    [
+     -3,
+     0.1
+    ]
+   ]
+  },
+  {
+   "gruppo": "scarichi",
+   "nota": "condotto lungo sopra gli scarichi, del colore dell'aereo",
+   "materiale": "Palette.*001",
+   "colore": "#343E33",
+   "ruvido": 0.6,
+   "facce": [
+    64,
+    200
+   ],
+   "scatola": [
+    [
+     -0.55,
+     -0.33
+    ],
+    [
+     0.1,
+     0.28
+    ],
+    [
+     -2.5,
+     -0.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "scarichi",
+   "materiale": "Palette.*001",
+   "facce": [
+    108,
+    768
+   ],
+   "scatola": [
+    [
+     -0.56,
+     0.56
+    ],
+    [
+     -0.12,
+     0.13
+    ],
+    [
+     -2.7,
+     -0.8
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "nota": "montanti del tettuccio",
+   "materiale": "Palette.*001",
+   "colore": "#343E33",
+   "ruvido": 0.6,
+   "facce": [
+    224,
+    448
+   ],
+   "scatola": [
+    [
+     -0.33,
+     0.33
+    ],
+    [
+     0.53,
+     1.22
+    ],
+    [
+     -0.35,
+     3.35
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "nota": "asta dell'antenna e regoli del parabrezza",
+   "materiale": "Palette.*001",
+   "colore": "#343E33",
+   "ruvido": 0.6,
+   "facce": [
+    40,
+    40
+   ],
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     0.72,
+     1.8
+    ],
+    [
+     -0.3,
+     3.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "vasca",
+   "nota": "i fianchi della cabina",
+   "facce": [
+    1844,
+    1844
+   ],
+   "scala": [
+    0.94,
+    0.95,
+    0.99
+   ],
+   "scatola": [
+    [
+     -0.45,
+     0.45
+    ],
+    [
+     -0.5,
+     0.8
+    ],
+    [
+     -0.1,
+     3.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -0.42,
+     0.42
+    ],
+    [
+     -0.4,
+     1.15
+    ],
+    [
+     -0.35,
+     3.3
+    ]
+   ]
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -5.9,
+     5.9
+    ],
+    [
+     -0.9,
+     1.85
+    ],
+    [
+     -3,
+     7.6
+    ]
+   ]
+  }
+ ],
+ "elica": {
+  "centro": [
+   0,
+   0.12,
+   -2.9
+  ],
+  "raggio": 1.606,
+  "pale": 3,
+  "verso": 1
+ },
+ "superfici": {
+  "Flap_dx": {
+   "da": "ali",
+   "tratti": [
+    {
+     "a": [
+      1.0,
+      0,
+      1.08
+     ],
+     "b": [
+      3.4,
+      0,
+      0.86
+     ],
+     "a_dietro": [
+      1.0,
+      0,
+      1.8
+     ],
+     "b_dietro": [
+      3.4,
+      0,
+      1.39
+     ],
+     "mezza_altezza": 0.3
+    }
+   ]
+  },
+  "Timone": {
+   "da": "derive",
+   "asse": "y",
+   "tratti": [
+    {
+     "a": [
+      0,
+      -0.12,
+      6.21
+     ],
+     "b": [
+      0,
+      1.79,
+      6.21
+     ],
+     "a_dietro": [
+      0,
+      -0.12,
+      6.93
+     ],
+     "b_dietro": [
+      0,
+      1.79,
+      6.7
+     ],
+     "mezza_altezza": 0.2
+    }
+   ]
+  }
+ },
+ "carrello": {
+  "Carrello_dx": {
+   "perno": [
+    2.26,
+    -0.07,
+    -0.47
+   ],
+   "gamba": [
+    0.1,
+    -1.565,
+    -0.02
+   ],
+   "chiuso": {
+    "lato": 85.6,
+    "piega": -8,
+    "torsione": 0
+   }
+  },
+  "Portello_dx": {
+   "perno": [
+    2.26,
+    -0.07,
+    -0.47
+   ],
+   "gamba": [
+    0.1,
+    -1.565,
+    -0.02
+   ],
+   "chiuso": {
+    "lato": 85.6,
+    "piega": -8,
+    "torsione": 0
+   },
+   "sparisce": true
+  }
+ },
+ "fodera": [
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.5
+    ],
+    [
+     -0.85,
+     0.8
+    ],
+    [
+     -0.4,
+     3.4
+    ]
+   ],
+   "colore": "#55603F",
+   "dentro": 0.012,
+   "triangoli": 2000
+  }
+ ],
+ "triangoli": {
+  "Flap": 700,
+  "Timone": 900,
+  "fusoliera": 6000,
+  "cofano": 1300,
+  "ali": 6000,
+  "coda": 1300,
+  "derive": 1300,
+  "equilibratore": 900,
+  "alettoni": 900,
+  "elica": 2300,
+  "scarichi": 1500,
+  "telai": 2200,
+  "cabina": 900,
+  "vasca": 500,
+  "particolari": 1500,
+  "ruotino": 500,
+  "carrello": 1700,
+  "sportelli": 120,
+  "vetro": 1500,
+  "lontano": 2700
+ },
+ "lontano": [
+  "fusoliera",
+  "cofano",
+  "ali",
+  "coda",
+  "derive",
+  "equilibratore",
+  "alettoni",
+  "Flap",
+  "Timone"
+ ],
+ "texture": 4096,
+ "ruvido": 0.6,
+ "normali_esatte": true,
+ "livrea": {
+  "nota": "Gruppo 601, Mar delle Filippine, giugno 1944: verde scuro della marina sopra, grigio sotto, bordo d'entrata giallo, coccarde col bordo bianco",
+  "classi": {
+   "verde": "#343e33",
+   "grigio": "#8f958b"
+  },
+  "forza": 0.0,
+  "macchie": 0.15,
+  "zone": [
+   {
+    "colore": "#8F958B"
+   },
+   {
+    "colore": "#343E33",
+    "su": [
+     -0.45,
+     2
+    ],
+    "sfuma_su": 0.12,
+    "y": [
+     -0.36,
+     9
+    ],
+    "sfuma": 0.05,
+    "onda": 0.05
+   },
+   {
+    "colore": "#8F958B",
+    "su": [
+     -2,
+     -0.45
+    ],
+    "sfuma_su": 0.12
+   },
+   {
+    "nota": "deriva e timone verdi fino in fondo",
+    "colore": "#343E33",
+    "x": [
+     -0.1,
+     0.1
+    ],
+    "y": [
+     0.05,
+     2
+    ],
+    "z": [
+     4.9,
+     7.0
+    ],
+    "sfuma": 0.04
+   },
+   {
+    "nota": "raccordi dell'ala",
+    "colore": "#343E33",
+    "su": [
+     0.25,
+     2
+    ],
+    "sfuma_su": 0.2,
+    "z": [
+     -0.7,
+     2.2
+    ],
+    "sfuma": 0.05
+   },
+   {
+    "nota": "bordo d'entrata giallo, per riconoscersi",
+    "colore": "#C08A2C",
+    "x": [
+     0.5,
+     2.9
+    ],
+    "z": [
+     -1.0,
+     -0.42
+    ],
+    "y": [
+     -0.6,
+     0.1
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "antiriflesso davanti al parabrezza",
+    "colore": "#1F2226",
+    "su": [
+     0.6,
+     2
+    ],
+    "sfuma_su": 0.08,
+    "x": [
+     -0.24,
+     0.24
+    ],
+    "y": [
+     0.3,
+     0.95
+    ],
+    "z": [
+     -2.75,
+     -0.3
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "nota": "elica marrone, punte gialle",
+    "colore": "#4A3024",
+    "raggio": [
+     0.12,
+     1.75,
+     0,
+     0.3
+    ],
+    "z": [
+     -3.1,
+     -2.76
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#C08A2C",
+    "raggio": [
+     0.12,
+     1.75,
+     0,
+     1.48
+    ],
+    "z": [
+     -3.1,
+     -2.76
+    ],
+    "sfuma": 0.004
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     0.5,
+     5.5
+    ],
+    "davanti": [
+     -0.695,
+     -0.445
+    ],
+    "dietro": [
+     1.907,
+     1.007
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.13,
+     0.36,
+     0.56
+    ],
+    "dove": {
+     "x": [
+      0.5,
+      5.5
+     ],
+     "y": [
+      -0.6,
+      0.15
+     ],
+     "z": [
+      -0.8,
+      1.9
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.97,
+     1.55,
+     2.15,
+     2.75,
+     3.45,
+     4.1,
+     4.75,
+     5.3
+    ],
+    "dove": {
+     "x": [
+      0.6,
+      5.6
+     ],
+     "y": [
+      -0.6,
+      0.15
+     ],
+     "z": [
+      -0.7,
+      1.7
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -2.1,
+     -1.3,
+     -0.6,
+     3.4,
+     3.95,
+     4.6,
+     5.2
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.5
+     ],
+     "z": [
+      -2.7,
+      5.6
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.35,
+     0.05,
+     0.35
+    ],
+    "dove": {
+     "x": [
+      0.1,
+      0.5
+     ],
+     "z": [
+      -2.6,
+      5.6
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.6,
+     1.1,
+     1.6,
+     2.1
+    ],
+    "dove": {
+     "x": [
+      0.2,
+      2.6
+     ],
+     "y": [
+      0.15,
+      0.45
+     ],
+     "z": [
+      5.0,
+      6.7
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.55,
+     0.9,
+     1.3
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.11
+     ],
+     "y": [
+      0.4,
+      1.8
+     ],
+     "z": [
+      5.0,
+      6.95
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "hinomaru",
+    "nota": "vano della ruota: dipinto",
+    "lato": "sotto",
+    "centro": [
+     0.9,
+     -0.28
+    ],
+    "misura": 0.68,
+    "colore": "#1A1D18",
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "sopra",
+    "centro": [
+     4.15,
+     0.28
+    ],
+    "misura": 0.96,
+    "bordo": 0.05,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "sotto",
+    "centro": [
+     4.15,
+     0.28
+    ],
+    "misura": 0.96,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "fianchi",
+    "centro": [
+     3.98,
+     0.1
+    ],
+    "misura": 0.72,
+    "bordo": 0.04
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#8E918F",
+  "scaglie": 0.5,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     0.45,
+     0.0,
+     -1.1
+    ],
+    "lungo": 2.4,
+    "largo": 0.13,
+    "forza": 0.6
+   }
+  ],
+  "consumo": [
+   {
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.5,
+      5.6
+     ],
+     "z": [
+      -0.8,
+      -0.2
+     ],
+     "y": [
+      -0.6,
+      0.15
+     ]
+    },
+    "quanto": 0.22
+   },
+   {
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      0.5,
+      1.8
+     ],
+     "z": [
+      -0.7,
+      1.9
+     ],
+     "y": [
+      -0.6,
+      0.1
+     ]
+    },
+    "quanto": 0.26
+   },
+   {
+    "dove": {
+     "su": [
+      0.2,
+      2
+     ],
+     "x": [
+      1.8,
+      5.6
+     ],
+     "z": [
+      -0.7,
+      1.6
+     ],
+     "y": [
+      -0.6,
+      0.2
+     ]
+    },
+    "quanto": 0.14
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.5
+     ],
+     "y": [
+      -0.4,
+      0.9
+     ],
+     "z": [
+      -2.8,
+      0
+     ]
+    },
+    "quanto": 0.2
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.5
+     ],
+     "y": [
+      -0.4,
+      0.9
+     ],
+     "z": [
+      0,
+      6
+     ]
+    },
+    "quanto": 0.13
+   }
+  ]
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/395813c2bbea4b5c9ae0b4c9e2cc01f6 «Yokosuka D4Y1 Suisei — c/n 4316»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta d4y.json: messo in linea di volo, tolti i due serbatoi, coccarde, codice e numeri appoggiati, parti mobili sui perni, flap e timone ritagliati lungo le linee dell'originale, carrello che rientra nell'ala, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1943-07-01",
+  "al": "1945-08-15",
+  "licenza": "cc0",
+  "tettuccio": "trasparente",
+  "uso": "Bombardiere in picchiata delle portaerei giapponesi: Mar delle Filippine (op8-m2).",
+  "lontano_da": 300,
+  "mozzo": 0.33,
+  "elica_raggio": 1.606,
+  "elica_pale": 3,
+  "punti": {
+   "occhi": [
+    [
+     0,
+     0.92,
+     0.4
+    ]
+   ],
+   "bocche": [
+    [
+     0.12,
+     0.665,
+     -2.35
+    ],
+    [
+     -0.12,
+     0.665,
+     -2.35
+    ]
+   ],
+   "scarichi": [
+    [
+     0.48,
+     0.0,
+     -1.2
+    ],
+    [
+     -0.48,
+     0.0,
+     -1.2
+    ]
+   ],
+   "luci": [
+    [
+     5.7,
+     0.05,
+     -0.04
+    ],
+    [
+     -5.7,
+     0.05,
+     -0.04
+    ],
+    [
+     0,
+     0.07,
+     6.93
+    ]
+   ],
+   "serbatoi": [
+    [
+     1.25,
+     -0.25,
+     0.3
+    ],
+    [
+     -1.25,
+     -0.25,
+     0.3
+    ]
+   ],
+   "carichi": [
+    [
+     0,
+     -0.9,
+     0.3
+    ]
+   ],
+   "dorso": [[0.29, 1.53, 2.84]],
+   "ala": [[2.59, 0.79, 1.3]],
+   "muso": [[0.0, 1.45, -0.86]],
+   "coda": [[0.0, 2.59, 6.74]]
+  },
+  "da_rifare": [
+   "Sulla deriva manca la sigla del reparto: quelle del gruppo 601 nel giugno 1944 non sono verificate (l'originale aveva 鷹-13, del gruppo 523, basato a terra).",
+   "I vani delle ruote sono dipinti e il vano bombe non si apre.",
+   "A bordo c'è solo il pilota: manca l'osservatore."
+  ],
+  "fonti": {
+   "misure": "Apertura 11,50 m, lunghezza 10,22 m (D4Y1)",
+   "livrea": "Verde scuro sopra, grigio sotto, bordi d'entrata gialli: schema della marina dal 1943. Tinte esatte [DA VERIFICARE]"
+  }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.27, 0.27], [0.5, 0.83], [-0.06, 0.12]], "alto": 0.795, "largo": 0.5}
+}
