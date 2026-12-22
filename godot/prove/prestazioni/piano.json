@@ -61,6 +61,21 @@
       ],
       "attesa": 30,
       "disegna": 8
+    },
+    {
+      "nome": "cambio_scala",
+      "formati": [
+        "mac"
+      ],
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/cambio_scala.gd",
+          "metodo": "percorri"
+        }
+      ],
+      "attesa": 2,
+      "foto": false,
+      "interfaccia": false
     }
   ]
 }

@@ -60,18 +60,19 @@ func _gioca() -> void:
 	print("ESITO %s a %.0f s · salute %.2f · %s" % [b.storia.esito, b.secondi(), b.giocatore.salute, " ".join(presi)])
 	while _principale.scena != &"debriefing" and b.secondi() < TETTO + 60.0:
 		await _aspetta(1.0)
-		print("ASPETTO %s %.1f s · passo %d · tempo %.2f · finita %s detta %s · ferma %s · fotogrammi %d" % [_principale.scena, b.secondi(), Sessione.partita.passo_n if Sessione.partita != null else -1, Engine.time_scale, b.finita, Sessione._fine_detta, get_tree().paused, Engine.get_process_frames()])
 	await _aspetta(1.0)
 	await _scatta("debriefing")
 	await _aspetta(6.0)
 	await _scatta("debriefing-pieno")
 
 
-## lascia passare del tempo di gioco senza disegnare
+## lascia passare del tempo di gioco senza disegnare. Si spegne la vista: con render_loop_enabled Godot disegna lo stesso, se c'è qualcosa
+## da aggiornare, e gli ultimi 16 secondi della missione duravano sei minuti
 func _aspetta(secondi: float) -> void:
-	RenderingServer.render_loop_enabled = false
+	var vista: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_active(vista, false)
 	await get_tree().create_timer(secondi).timeout
-	RenderingServer.render_loop_enabled = true
+	RenderingServer.viewport_set_active(vista, true)
 
 
 func _scatta(tappa: String) -> void:

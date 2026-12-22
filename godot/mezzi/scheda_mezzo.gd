@@ -5,6 +5,7 @@ extends RefCounted
 
 const CARTELLE: Dictionary[StringName, String] = {
 	&"aereo": "res://mezzi/aerei/", &"nave": "res://mezzi/navi/", &"terra": "res://mezzi/terra/", &"edificio": "res://mezzi/edifici/",
+	&"ordigno": "res://mezzi/ordigni/",
 }
 
 var id: StringName = &""

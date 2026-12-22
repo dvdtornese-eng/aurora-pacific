@@ -2,8 +2,8 @@ class_name SchermataDebriefing
 extends SchermataPalco
 ## Il debriefing: esito, stelle che entrano una a una, conteggi, ciò che la carriera ha dato, il capo che commenta;
 ## RIPROVA, PROSSIMA (solo se si è vinto) e MENU.
-## Che cosa legge dalla partita: esito, secondi(), giocatore.tipo e giocatore.vivo; e, se c'è, la proprietà
-##   resoconto: Dictionary = {"stelle": [bool, bool, bool], "abbattuti", "bombardieri", "terra", "navi", "portaerei",
+## Che cosa legge dalla partita: esito, secondi(), giocatore.tipo e giocatore.vivo; e
+##   resoconto() -> Dictionary = {"stelle": [bool, bool, bool], "abbattuti", "bombardieri", "terra", "navi", "portaerei",
 ##                            "colpi_a_segno", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi"}   (tutto facoltativo)
 ## Le condizioni delle stelle le giudica il motore, che conosce la missione: qui si mostrano e basta.
 
@@ -56,8 +56,7 @@ func imposta_esito(p: Partita) -> void:
 	if _letto:
 		return
 	_letto = true
-	var r: Variant = p.get(&"resoconto")
-	_resoconto = r if r is Dictionary else {}
+	_resoconto = p.resoconto()
 	vinta = p.esito == &"vittoria"
 	_abbandono = p.esito == &"abbandono"
 	_abbattuto = p.giocatore != null and not p.giocatore.vivo
