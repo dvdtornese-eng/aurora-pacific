@@ -1,0 +1,210 @@
+{
+ "id": "fubuki",
+ "categoria": "nave",
+ "nome": "Cacciatorpediniere classe Fubuki",
+ "versione": 1,
+ "dal": "1928-08-10",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Scorta delle portaerei giapponesi a Midway e nel Pacifico 1941-43.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.945,
+  "quote": {
+   "chiglia": -0.2296,
+   "galleggiamento": -0.159,
+   "ponte": -0.149,
+   "sopra": 1.0
+  }
+ },
+ "misure": {
+  "lunghezza": 119.98,
+  "pescaggio": 3.2,
+  "quota_ponte": 0.622
+ },
+ "torri": [
+  {
+   "x": [
+    -3.0,
+    3.0
+   ],
+   "y": [
+    34.6,
+    43.9
+   ],
+   "z": [
+    6.55,
+    11.5
+   ],
+   "perno": [
+    0.0,
+    38.0
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -2.9,
+    2.9
+   ],
+   "y": [
+    -28.3,
+    -20.6
+   ],
+   "z": [
+    5.45,
+    10.0
+   ],
+   "perno": [
+    0.0,
+    -25.2
+   ],
+   "guarda": "poppa",
+   "gira": 180
+  },
+  {
+   "x": [
+    -2.9,
+    2.9
+   ],
+   "y": [
+    -43.8,
+    -34.8
+   ],
+   "z": [
+    3.95,
+    8.0
+   ],
+   "perno": [
+    0.0,
+    -37.8
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "livrea": {
+  "nome": "Grigio d'arsenale, 1942",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.25,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.35,
+    "colore": "#565C62"
+   }
+  ],
+  "coperta": {
+   "dove": "bruno",
+   "sopra": 2.0,
+   "colore": "#6B4630"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    27.0,
+    13.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    12.0,
+    13.0
+   ],
+   [
+    0.0,
+    -4.0,
+    12.0
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    19.0,
+    22.0
+   ]
+  ],
+  "bocche": [
+   [
+    -4.0,
+    20.0,
+    4.0
+   ],
+   [
+    4.0,
+    20.0,
+    4.0
+   ],
+   [
+    -4.0,
+    -12.0,
+    4.0
+   ],
+   [
+    4.0,
+    -12.0,
+    4.0
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 38000,
+  "torre": 1300,
+  "lontano": 3000
+ },
+ "lontano_da": 900,
+ "lontano_unisci": 0.8,
+ "lontano_togli_sotto": 6.0,
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Cacciatorpediniere giapponese classe Fubuki fatto con Meshy sull'account e sul Mac di Davide il 10/12/2026 (anteprima 01a261b5-7b40-7517-94cc-c2908e4bbe22, texture 01a261b8-2825-726a-925e-78aaa5c25c89); originale «fubuki-1942-meshy.glb» nella cartella MODELLI NAVI 1942, 813 mila triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, tre torri staccate con un taglio e rese mobili, quella centrale di poppa girata verso poppa, tolta la bandiera con scritte inventate, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "La torre numero 2 di Meshy ha tre canne: quelle vere erano tutte doppie.",
+  "Lanciasiluri, mitragliere e alberi sono fusi con lo scafo: non si muovono.",
+  "La bandiera di guerra a poppa non c'è.",
+  "I nomi e i numeri dei singoli cacciatorpediniere (caratteri sullo scafo) non ci sono."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Fubuki-class_destroyer (118,41 m, larga 10,4, pescaggio 3,2, tre torri doppie da 127 mm)",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (ogni arsenale aveva il suo grigio); tinte esatte e colore del linoleum della coperta [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy"
+ },
+ "togli": [
+  {
+   "x": [
+    -3.0,
+    3.0
+   ],
+   "y": [
+    -63.0,
+    -56.4
+   ],
+   "z": [
+    4.9,
+    13.0
+   ]
+  }
+ ]
+}

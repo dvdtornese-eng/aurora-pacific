@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "wake", "data": "1941-12-11", "fuso": 11, "lat": 19.2825, "lon": 166.6367, "ora": 7.0, "livello": 0.4, "foschia": 0.2, "vento": [-4, 0, 3] },
  "area": { "centro": [-5000, 5500], "raggio_m": 14000, "tetto_m": 4500, "richiamo": "op1-m2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 0 },
- "ripiego_modelli": { "f4f": "f6f", "yubari": "trento", "tenryu": "trento", "kisaragi": "fubuki", "hayate": "fubuki", "yayoi": "fubuki", "kongomaru": "aki" },
+ "ripiego_modelli": { "f4f": "f6f", "yubari": "fubuki", "tenryu": "fubuki", "kisaragi": "fubuki", "hayate": "fubuki", "yayoi": "fubuki", "kongomaru": "fubuki" },
 
  "punti": {
   "pista": [0, 300, 0],

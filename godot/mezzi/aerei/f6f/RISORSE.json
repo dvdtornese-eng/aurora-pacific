@@ -9,7 +9,7 @@
   },
   {
    "file": "*.webp",
-   "origine": "Le texture dell'originale di Meshy, trasferite sul modello alleggerito; occlusione calcolata in Blender",
+   "origine": "Pannelli, sporco e usura dell'originale di Meshy; tinte, stelle e numeri della Marina e dei Marines dati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy"
   }

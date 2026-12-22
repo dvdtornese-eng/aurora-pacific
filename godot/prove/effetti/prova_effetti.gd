@@ -255,3 +255,12 @@ func prova_le_ricette_stanno_nei_posti() -> void:
 		verifica(quante <= Scoppi.PARTICELLE, "%s: %d particelle, posto per %d" % [nome, quante, Scoppi.PARTICELLE])
 		if float(r["durata"]) > 0.0:
 			verifica(float(r["durata"]) >= lunga * 0.9, "%s: il posto si libera (%.1f s) solo quando il fumo è svanito (%.1f s)" % [nome, r["durata"], lunga])
+
+
+## l'app per iPhone e iPad non contiene i fogli interi, qualunque profilo si scelga
+func prova_fogli_con_una_misura_sola() -> void:
+	var tutte: Callable = func(_v: String) -> bool: return true
+	var solo_piccole: Callable = func(v: String) -> bool: return v.ends_with("_telefono.webp")
+	verifica(Scoppi.via_foglio("fumo", true, tutte).ends_with("fumo_telefono.webp"), "telefono: la copia piccola")
+	verifica(Scoppi.via_foglio("fumo", false, tutte).ends_with("fumo.webp"), "computer: il foglio intero")
+	verifica(Scoppi.via_foglio("fumo", false, solo_piccole).ends_with("fumo_telefono.webp"), "iPad a dettagli alti: la copia piccola, che è l'unica")
