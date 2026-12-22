@@ -101,7 +101,8 @@ func _difetti(b: Banco, formato: String) -> PackedStringArray:
 		for t: String in a.testi_stretti():
 			male.append("%s: %s" % [a.name, t])
 		for j: int in range(i + 1, tutti.size()):
-			if _si_toccano(a, r, tutti[j], _rettangolo(b, tutti[j])):
+			var attaccati: bool = a in b.strumento() and tutti[j] in b.strumento()      # la ghiera di uno entra sotto quella dell'altra
+			if _si_toccano(a, r.grow(-7.0) if attaccati else r, tutti[j], _rettangolo(b, tutti[j])):
 				male.append("%s sopra %s" % [a.name, tutti[j].name])
 	return male
 
@@ -118,11 +119,14 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 				_accendi(b)
 				await fotogrammi(1)   # disegna davvero: un errore in un _draw si vede solo così
 				# senza tocco restano i fissi e la spia del carico
-				var attesi: int = 19 if Banco.FORMATI[formato][2] == 1 else 11
+				var attesi: int = 13 if Banco.FORMATI[formato][2] == 1 else 10
 				uguale(b.hud.elementi().size(), attesi, "%s %s: elementi accesi" % [formato, lingua])
-				for d: String in _difetti(b, formato):
-					verifica(false, "%s %s %s: %s" % [formato, lingua, lato, d])
-				verifica(true, "")
+				for giro: String in ["", " ingranditi"]:
+					for d: String in _difetti(b, formato):
+						verifica(false, "%s %s %s%s: %s" % [formato, lingua, lato, giro, d])
+					b.hud.ingrandisci()
+					b.passi(20)
+				verifica(not b.hud.grande, "due tocchi e si torna com'era")
 			b.smonta()
 	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
 	Traduzioni.imposta("it")
@@ -163,13 +167,11 @@ func prova_nessun_pulsante_sull_aereo() -> void:
 		for formato: String in Banco.FORMATI:
 			var b: Banco = Banco.new(radice, formato, Piena.new())
 			_accendi(b)
-			if Banco.FORMATI[formato][2] == 1:
-				verifica(b.hud.pulsanti[&"flap"].visible and b.hud.pulsanti[&"carrello"].visible, "%s: flap e carrello accesi" % formato)
 			for tipo: StringName in [&"f4u", &"f6f", &"sbd", &"tbf", &"a6m"]:      # quelli che la campagna fa pilotare
 				uguale(_pulsanti_sull_aereo(b, tipo), PackedStringArray(), "%s %s" % [formato, lato])
 			if formato == "iphone-di-lato" and lato == "destra":
 				# guasto voluto: dove stava prima
-				b.hud._posto(b.hud.pulsanti[&"flap"], Rect2(505, 235, 54, 54))
+				b.hud._posto(b.hud.pulsanti[&"turbo"], Rect2(505, 235, 54, 54))
 				verifica(not _pulsanti_sull_aereo(b, &"f6f").is_empty(), "il tasto sull'ala si vede")
 			b.smonta()
 	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
@@ -189,7 +191,7 @@ func prova_il_controllo_vede_i_guasti() -> void:
 	turbo.position = dove
 	turbo.size = Vector2(30, 30) * b.hud.k
 	verifica(str(_difetti(b, "iphone-di-lato")).contains("piccolo"), "non vede un bersaglio piccolo")
-	turbo.size = Vector2(68, 68) * b.hud.k
+	turbo.size = Vector2(72, 72) * b.hud.k
 	b.hud.pulsanti[&"turbo"].metti_testo("Progress in this mission will be lost.")
 	verifica(str(_difetti(b, "iphone-di-lato")).contains("non sta"), "non vede una scritta che non ci sta")
 	b.smonta()
@@ -299,10 +301,10 @@ func prova_allarmi_e_radio() -> void:
 	b.partita.giocatore.vel.y = -30.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "PULL UP", "quota bassa in picchiata")
-	b.comandi.carrello = true
+	b.partita.giocatore.comandi.carrello = true   # col dito lo decide l'aereo, e i comandi lo seguono
 	b.passi()
 	uguale(b.hud.spia.allarme, "", "col carrello giù si sta atterrando: niente allarme")
-	b.comandi.carrello = false
+	b.partita.giocatore.comandi.carrello = false
 	_radio("chiave_interna")
 	verifica(not b.hud.radio.visible, "una chiave senza testo non si mostra")
 	_radio(RADIO[0])

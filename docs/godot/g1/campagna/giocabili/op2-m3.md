@@ -123,13 +123,13 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 5:30 | 0 | 83% | 0 |
+| fermo | sconfitta | 5:29 | 0 | 83% | 0 |
 | scarso | vittoria | 6:07 | 0 | 61% | 1 |
 | medio | vittoria | 6:07 | 2 | 67% | 2 |
 | bravo | vittoria | 6:02 | 5 | 83% | 3 |
 | sprecone | sconfitta | 4:34 | 2 | 72% | 0 |
 | solo_la_grossa | vittoria | 6:07 | 0 | 78% | 1 |
-| lento | sconfitta | 5:30 | 0 | 89% | 0 |
+| lento | sconfitta | 5:29 | 0 | 89% | 0 |
 | abbattuto | sconfitta | 2:11 | 0 | 0% | 0 |
 
 ## Che cosa è storico

@@ -1,13 +1,13 @@
 {
  "id": "ki43",
- "nome": "Nakajima Ki-43-II Hayabusa",
+ "nome": "Nakajima Ki-43-II «Oscar»",
  "nazione": "Giappone",
  "volo": {
+  "nota": "prestazioni da «storico» (la seconda versione, come il modello); maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con a6m [DA VERIFICARE]",
   "carrello_s": 10,
-  "nota": "maneggio senza fonte: stime di gioco per analogia con a6m [DA VERIFICARE]; i dati di «storico» vincono",
   "motori": 1,
-  "massa_combattimento_kg": 2590,
-  "superficie_alare_m2": 21.4,
+  "massa_combattimento_kg": 2495,
+  "superficie_alare_m2": 21.55,
   "apertura_m": 10.84,
   "potenza_emergenza_kw": 869,
   "potenza_militare_kw": 809,
@@ -15,19 +15,18 @@
   "vmax_quota_ms": 155.1,
   "quota_vmax_m": 6096,
   "salita_iniziale_ms": 16.7,
-  "stallo_pulito_ms": 36.0,
-  "cd0": 0.023,
+  "stallo_pulito_ms": 35.2,
+  "cd0": 0.024,
   "mach_critico": 0.68,
-  "v_duro_ms": 120,
-  "giratore_rollio": 0.122,
+  "v_duro_ms": 118,
+  "giratore_rollio": 0.12,
   "wn_beccheggio": 3.7,
-  "wn_imbardata": 2.4,
-  "coppia": 0.09,
+  "wn_imbardata": 2.3,
+  "coppia": 0.08,
   "cd_freno": 0.02,
-  "rollio_kmh_gradi": [[200, 62], [300, 90], [370, 80], [450, 48], [550, 26]]
+  "rollio_kmh_gradi": [[200, 62], [300, 90], [370, 78], [450, 45], [550, 24]]
  },
  "armamento": {
-  "nota": "due mitragliatrici da 12,7 mm nel muso, 250 colpi per arma",
   "gruppi": [{"arma": "ho103", "comando": "fuoco", "colpi": 500, "bocche": [[-0.13, 0.56, -1.95], [0.13, 0.56, -1.95]]}]
  },
  "sagoma": {
@@ -44,7 +43,7 @@
    "munizioni": [{"x": 0, "y": 0.3, "z": -0.7, "meta": [0.28, 0.12, 0.2]}]
   },
   "struttura": {
-   "robustezza": 0.65,
+   "robustezza": 0.6,
    "autosigillanti": true,
    "corazza_pilota": 12.0,
    "parabrezza": 0.0,
@@ -160,33 +159,32 @@
   "misure": {"apertura": 10.84, "lunghezza": 8.92, "altezza": 3.27}
  },
  "storico": {
-  "variante": "Ki-43-II (Oscar), motore Ha-115",
-  "massa_combattimento_kg": {"v": 2590, "fonte": "NASM_KI43", "note": "TAIC 152A: 2495 kg da caccia normale, 2830 in sovraccarico"},
-  "massa_vuoto_kg": {"v": 1910, "fonte": "NASM_KI43", "note": "TAIC 152A: 1891"},
-  "superficie_alare_m2": {"v": 21.4, "fonte": "BAUGHER_KI43"},
-  "apertura_m": {"v": 10.84, "fonte": "BAUGHER_KI43"},
-  "lunghezza_m": {"v": 8.92, "fonte": "BAUGHER_KI43"},
-  "potenza_decollo_kw": {"v": 824, "fonte": "TAIC152A"},
-  "potenza_militare_kw": {"v": 809, "fonte": "TAIC152A", "quota_m": 2804},
-  "potenza_emergenza_kw": {"v": 869, "fonte": "TAIC152A", "quota_m": 2438},
-  "vmax_livello_mare_ms": {"v": 131.9, "fonte": "TAIC152A", "note": "valore calcolato dagli americani, con la potenza di emergenza"},
-  "vmax_quota_ms": {"v": 155.1, "fonte": "TAIC152A", "quota_m": 6096, "note": "valore calcolato, con la potenza di emergenza; BAUGHER_KI43 scrive 147,1 m/s a 4000 m"},
-  "salita_iniziale_ms": {"v": 16.7, "fonte": "TAIC152A"},
-  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
-  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
-  "vne_ms": {"v": 166.3, "fonte": "TAIC152A", "note": "limite in picchiata, IAS"},
+  "variante": "Ki-43-II ad ala corta, motore Ha-115 (Tipo 2). Sopra Buna, a dicembre 1942, l'11° Sentai volava ancora la prima versione: 2048 kg, 495 km/h a 4000 m, senza corazza (AEROPEDIA_KI43)",
+  "massa_combattimento_kg": {"v": 2495, "fonte": "TAIC152A", "note": "5500 libbre; altre fonti 2590 kg"},
+  "massa_vuoto_kg": {"v": 1891, "fonte": "TAIC152A", "note": "4170 libbre"},
+  "superficie_alare_m2": {"v": 21.55, "fonte": "TAIC152A", "note": "232 piedi quadrati; altre fonti 21,4"},
+  "apertura_m": {"v": 10.84, "fonte": "TAIC152A", "note": "35,6 piedi"},
+  "lunghezza_m": {"v": 8.92, "fonte": "TAIC152A", "note": "29,2 piedi"},
+  "potenza_decollo_kw": {"v": 824, "fonte": "TAIC152A", "note": "1105 hp"},
+  "potenza_militare_kw": {"v": 809, "fonte": "TAIC152A", "quota_m": 2804, "note": "1085 hp a 9200 piedi"},
+  "potenza_emergenza_kw": {"v": 869, "fonte": "TAIC152A", "quota_m": 2438, "note": "1165 hp a 8000 piedi"},
+  "vmax_livello_mare_ms": {"v": 131.9, "fonte": "TAIC152A", "note": "295 miglia all'ora, potenza d'emergenza; calcolo americano"},
+  "vmax_quota_ms": {"v": 155.1, "fonte": "TAIC152A", "quota_m": 6096, "note": "347 miglia all'ora, potenza d'emergenza; le tabelle giapponesi danno 515-548 km/h"},
+  "salita_iniziale_ms": {"v": 16.7, "fonte": "TAIC152A", "note": "3290 piedi al minuto"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "in «volo» ricavato con CL massimo 1,5 [DA VERIFICARE]"},
+  "vne_ms": {"v": 166.3, "fonte": "TAIC152A", "note": "limite in picchiata 372 miglia all'ora"},
   "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
   "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
-  "tangenza_m": {"v": 11308, "fonte": "TAIC152A"},
+  "tangenza_m": {"v": 11308, "fonte": "TAIC152A", "note": "37100 piedi"},
   "armi": [
    {
-    "arma": "mitragliatrice Ho-103 da 12,7 mm",
+    "arma": "Ho-103 12,7 mm",
     "quante": {"v": 2, "fonte": "TAIC152A"},
-    "colpi_totali": {"v": 500, "fonte": "TAIC152A", "note": "PACW_KI43 scrive 270 colpi per arma"},
-    "note": "sincronizzate con l'elica"
+    "colpi_totali": {"v": 500, "fonte": "TAIC152A"},
+    "note": "250 colpi per arma, sopra il motore"
    }
   ],
-  "serbatoi_autosigillanti": {"v": true, "fonte": "TAIC152A", "note": "protezione di gomma, leggera"},
-  "corazza": {"v": true, "fonte": "TAIC152A", "note": "12 mm dietro al pilota"}
+  "serbatoi_autosigillanti": {"v": true, "fonte": "TAIC152A", "note": "rivestimento di gomma"},
+  "corazza": {"v": true, "fonte": "TAIC152A", "note": "piastra da 12 mm dietro al pilota"}
  }
 }

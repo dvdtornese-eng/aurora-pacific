@@ -1173,34 +1173,10 @@
      0.2
     ]
    ],
-   "dorso": [
-    [
-     0.2,
-     0.45,
-     2.0
-    ]
-   ],
-   "ala": [
-    [
-     2.8,
-     -0.2,
-     0.2
-    ]
-   ],
-   "muso": [
-    [
-     0.3,
-     0.4,
-     -0.9
-    ]
-   ],
-   "coda": [
-    [
-     0.05,
-     0.7,
-     4.5
-    ]
-   ]
+   "dorso": [[0.28, 1.36, 2.6]],
+   "ala": [[3.03, 0.74, 1.47]],
+   "muso": [[0.28, 1.2, -0.12]],
+   "coda": [[0.0, 1.76, 5.48]]
   },
   "da_rifare": [
    "È una controfigura: un Ki-27 dell'esercito al posto dell'A5M4, che non si trova con una licenza usabile. L'A5M4 aveva le ali ellittiche e l'elica a tre pale; qui le ali finiscono dritte e le pale sono due.",
@@ -1210,5 +1186,6 @@
    "misure": "Apertura 11,00 m, lunghezza 7,565 m (A5M4); il Ki-27 è 11,31 x 7,53 m",
    "livrea": "Cofano nero, coda rossa tolta nella primavera del 1942, sigla S-123 del gruppo Chitose nel febbraio 1942: j-aircraft.com/faq/A5M.htm. Tinta del grigio [DA VERIFICARE]"
   }
- }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.28, 0.28], [0.22, 0.53], [0.08, 0.24]], "alto": 0.505, "largo": 0.54}
 }

@@ -385,6 +385,20 @@
    "indirizzo": "http://pwencycl.kgbudge.com/A/5/A5M_Claude.htm",
    "tipo": "ripiego"
   },
+  "TAIC152A": {
+   "titolo": "TAIC Manual 1, Oscar 2 (152A)",
+   "ente": "Technical Air Intelligence Center, Marina USA",
+   "anno": "1944-45",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/japan/Ki-43-152A.pdf",
+   "tipo": "primaria"
+  },
+  "AEROPEDIA_KI43": {
+   "titolo": "Nakajima Ki.43 Hayabusa «Oscar»",
+   "ente": "Aeropedia, David C. Eyre",
+   "anno": "2019",
+   "indirizzo": "https://aeropedia.com.au/content/nakajima-ki-43-hayabusa",
+   "tipo": "secondaria"
+  },
   "HOW_A5M": {
    "titolo": "Mitsubishi A5M Claude",
    "ente": "historyofwar.org",
@@ -439,34 +453,6 @@
    "ente": "320th Bomb Group",
    "anno": "",
    "indirizzo": "https://320thbg.org/b-26_models.html",
-   "tipo": "ripiego"
-  },
-  "TAIC152A": {
-   "titolo": "TAIC Manual, pagina 152A: Oscar 2 (Ki-43-II), prestazioni calcolate",
-   "ente": "Technical Air Intelligence Center",
-   "anno": "1944-1945",
-   "indirizzo": "https://www.wwiiaircraftperformance.org/japan/Ki-43-152A.pdf",
-   "tipo": "primaria"
-  },
-  "BAUGHER_KI43": {
-   "titolo": "Nakajima Ki-43 Hayabusa (testo di Joe Baugher)",
-   "ente": "Warbird Forum",
-   "anno": "2026",
-   "indirizzo": "https://warbirdforum.com/hayabusa.htm",
-   "tipo": "ripiego"
-  },
-  "PACW_KI43": {
-   "titolo": "Ki-43 Hayabusa (Oscar), scheda tecnica",
-   "ente": "Pacific Wrecks",
-   "anno": "2026",
-   "indirizzo": "https://pacificwrecks.com/aircraft/ki-43/tech.html",
-   "tipo": "ripiego"
-  },
-  "NASM_KI43": {
-   "titolo": "Nakajima Ki-43-IIb Hayabusa OSCAR",
-   "ente": "National Air and Space Museum",
-   "anno": "2026",
-   "indirizzo": "https://airandspace.si.edu/collection-objects/nakajima-ki-43-iib-hayabusa-peregrine-falcon-oscar/nasm_A19600333000",
    "tipo": "ripiego"
   },
   "PROC_PBY": {

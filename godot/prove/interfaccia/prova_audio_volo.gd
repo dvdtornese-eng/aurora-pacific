@@ -111,6 +111,22 @@ func prova_tetto_delle_voci_e_priorita() -> void:
 	verifica(d.voci_attive() > 32, "il conto vede i lettori veri: %d senza tetto" % d.voci_attive())
 
 
+## chi spara sente subito di aver preso qualcuno, anche a 400 m; se il colpo è di un altro, o l'ha preso lui, no
+func prova_il_colpo_a_segno_ha_un_suono_suo() -> void:
+	_monta()
+	var io: int = p.giocatore.id
+	for caso: Array in [[Evento.Tipo.COLPO_AEREO, 100, io, &"a_segno", 1], [Evento.Tipo.COLPO_AEREO, 100, 101, &"a_segno", 0],
+			[Evento.Tipo.COLPO_AEREO, io, 100, &"a_segno", 0], [Evento.Tipo.ABBATTUTO, 100, io, &"abbattuto", 1],
+			[Evento.Tipo.ABBATTUTO, 100, 101, &"abbattuto", 0]]:
+		d.azzera()
+		var e: Evento = Evento.new(caso[0])
+		e.chi = caso[1]
+		e.da = caso[2]
+		e.pos = p.giocatore.pos + Vector3(0, 0, -400.0)
+		d.evento(e)
+		uguale(_quante(caso[3]), caso[4], "%s: chi %d, da %d" % [Evento.Tipo.keys()[caso[0]], caso[1], caso[2]])
+
+
 func prova_il_suono_viaggia_a_343() -> void:
 	_monta()
 	var arriva: Callable = func(distanza: float, chiave: StringName) -> float:

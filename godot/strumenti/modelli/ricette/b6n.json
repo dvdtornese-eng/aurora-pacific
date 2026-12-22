@@ -1314,34 +1314,10 @@
      0.2
     ]
    ],
-   "dorso": [
-    [
-     0.2,
-     0.75,
-     3.6
-    ]
-   ],
-   "ala": [
-    [
-     3.6,
-     -0.05,
-     0.4
-    ]
-   ],
-   "muso": [
-    [
-     0.35,
-     0.55,
-     -1.8
-    ]
-   ],
-   "coda": [
-    [
-     0.05,
-     0.9,
-     6.2
-    ]
-   ]
+   "dorso": [[0.37, 1.72, 3.05]],
+   "ala": [[4.09, 0.92, 1.42]],
+   "muso": [[0.0, 1.41, -1.3]],
+   "coda": [[0.0, 1.99, 7.17]]
   },
   "da_rifare": [
    "Sulla deriva manca la sigla del reparto: quelle del gruppo 601 nel giugno 1944 non sono verificate.",
@@ -1352,5 +1328,6 @@
    "misure": "Apertura 14,89 m, lunghezza 10,865 m (B6N2)",
    "livrea": "Verde scuro sopra, grigio sotto, bordi d'entrata gialli: schema della marina dal 1943. 44 B6N del gruppo 601 su Taiho, Shokaku e Zuikaku: j-aircraft.com/faq/Naval_Units.htm. Tinte esatte [DA VERIFICARE]"
   }
- }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.34, 0.34], [0.42, 0.8], [-0.15, -0.01]], "alto": 0.775, "largo": 0.66}
 }

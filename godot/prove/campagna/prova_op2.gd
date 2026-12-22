@@ -9,6 +9,22 @@ func prova_la_shoho() -> void:
 	_si_vince_e_si_perde(&"op2-m3")
 
 
+## 22/12: una portaerei già affondata non riceve le bombe della Yorktown, e la missione le aspettava per sempre
+func prova_la_shoho_affondata_prima_finisce_lo_stesso() -> void:
+	var dati: Dictionary = Campagna.missione(&"op2-m3").duplicate(true)
+	dati["navi"][0]["resiste"] = 4
+	var b: Battaglia = Battaglia.new()
+	b.prepara(dati, 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op2-m3", 1)
+	chi.bravura = 0.6
+	while not b.finita and b.secondi() < 420.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(not b.storia.scattati.has(&"yorktown_uno"), "la nave era affondata prima degli aerei della Yorktown")
+	verifica(b.esito == &"vittoria", "e la missione finisce, vinta (%s a %.0f s)" % [b.esito, b.secondi()])
+
+
 ## i siluranti si prendono bassi, dove rallentano: a chi li aspetta altrove la nave affonda
 func prova_la_lady_lex() -> void:
 	_si_vince_e_si_perde(&"op2-m4")

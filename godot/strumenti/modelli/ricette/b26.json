@@ -927,6 +927,7 @@
       3.4,
       8.8
      ],
+     "raggio": [0.138, 0.035],
      "mezza_altezza": 0.3
     }
    ]
@@ -1625,34 +1626,10 @@
      0.4
     ]
    ],
-   "dorso": [
-    [
-     0.3,
-     1.05,
-     2.5
-    ]
-   ],
-   "ala": [
-    [
-     5.0,
-     0.3,
-     0.5
-    ]
-   ],
-   "muso": [
-    [
-     0.4,
-     0.6,
-     -5.2
-    ]
-   ],
-   "coda": [
-    [
-     0.1,
-     2.0,
-     7.0
-    ]
-   ]
+   "dorso": [[0.5, 2.64, -0.04]],
+   "ala": [[4.46, 1.31, 0.51]],
+   "muso": [[0.0, 1.6, -3.34]],
+   "coda": [[0.0, 3.54, 9.1]]
   },
   "da_rifare": [
    "L'originale è una G del 1944, riportata alla prima serie: restano il muso di vetro e la torretta di coda più tardi, e la presa d'aria sui motori più grande.",
@@ -1663,5 +1640,6 @@
    "misure": "Apertura 65 piedi (19,81 m), lunghezza 58 piedi e 3 pollici con la mitragliatrice (17,75 m), altezza 6,05 m: B-26 e B-26B prima serie",
    "livrea": "Sei stelle e matricola gialla sulla fusoliera: Susie-Q, 40-1391, 408ª squadriglia, pacificwrecks.com/aircraft/b-26/40-1391.html. Misura e posto esatti della matricola [DA VERIFICARE]"
   }
- }
+ },
+ "cerniere": {"Equilibratore": {"asse": "x", "a": [-3.9, 1.112, 8.396], "b": [3.9, 1.112, 8.396]}}
 }
