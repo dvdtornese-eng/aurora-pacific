@@ -5,6 +5,8 @@ extends RefCounted
 
 ## i nemici lo colpiscono e si sente, ma il suo aereo non si rompe e non va perduto nemmeno contro il mare: così si arriva in fondo a ogni missione
 const SENZA_DANNI: bool = true
+## tutta la campagna si può scegliere, in qualunque ordine e anche dopo una sconfitta. Spento, le missioni si aprono una dopo l'altra (GDD, capitolo 8)
+const CAMPAGNA_APERTA: bool = true
 
 
 ## ciò che la fase di prova aggiunge ai dati di una missione, prima di Partita.prepara

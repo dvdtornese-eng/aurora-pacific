@@ -66,6 +66,7 @@ var occupati: Array[Rect2] = []        ## gli elementi dell'HUD, in punti: nient
 var occupati_tondi: Array[bool] = []   ## quali di quelli sono cerchi
 var striscia: Rect2 = Rect2()          ## la frase della radio adesso a schermo: le frecce non ci vanno sotto
 var bersaglio: int = -1                ## id del nemico principale
+var preso: int = -1                    ## id di chi sta nella presa del mirino (`Presa`), -1 = nessuno
 var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
 var luoghi: PackedVector3Array = []    ## posti dove andare, in metri del mondo
@@ -193,6 +194,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var colore_nemico: Color = TemaUI.nemico()     # una lettura delle impostazioni, non una a mezzo
 	var colore_amico: Color = TemaUI.amico()
 	var tutti: Array = []          # [distanza, mezzo, posizione in scena]
+	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui e il cerchio si accende
+	preso = (partita as Battaglia).presa.chi if partita is Battaglia and io.vivo else -1
 	var assalitori: Array = []
 	var di_missione: Array = []
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
@@ -214,8 +217,9 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				continue
 			if d < PORTATA_MIRA and d > 1.0:
 				var a: float = muso.angle_to(v / d)
-				if a < CONO and a + d / 4000.0 < migliore and io.vivo:
-					migliore = a + d / 4000.0
+				var voto: float = -1.0 if m.id == preso else a + d / 4000.0
+				if a < CONO and voto < migliore and io.vivo:
+					migliore = voto
 					principale = m
 			if mi_attacca(m as Aereo, io):
 				assalitori.append(voce)
@@ -345,6 +349,12 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 		principale: Mezzo) -> void:
 	var angoli: PackedFloat32Array = PackedFloat32Array()
 	var amici: int = 0
+	# col tocco, se uno da colpire (o da proteggere) si vede già, la freccia per gli altri della stessa specie è di troppo
+	var si_vede: Dictionary[bool, bool] = {}
+	if pochi:
+		for voce: Array in di_missione:
+			if not camera.is_position_behind(voce[2]) and dentro.has_point(_schermo(camera, voce[2])):
+				si_vede[(voce[1] as Mezzo).pare_nemico(io)] = true
 	for voce: Array in di_missione:
 		var m: Mezzo = voce[1]
 		var p: Vector3 = voce[2]
@@ -360,7 +370,7 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 			var s: Segno = _segno(Specie.OBIETTIVO, m.id, s2)
 			s.lato = _lato(camera, p, s2, m)
 			s.dist = voce[0]
-		else:
+		elif not si_vede.has(m.pare_nemico(io)):
 			_fuori_vista(m.id, voce[0], _verso(occhio, p), dentro, angoli)
 	for i: int in luoghi.size():
 		var p: Vector3 = Mondo.in_scena(luoghi[i])
@@ -565,7 +575,7 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 		voluta = qui.distance_to(p)
 		anticipo = punto_di_tiro(io, qui, p, principale.vel)
 		var lungo: float = (anticipo - qui).dot(muso)
-		dentro = lungo > 0.0 and ((anticipo - qui) - muso * lungo).length() < RAGGIO_MIRA
+		dentro = principale.id == preso or lungo > 0.0 and ((anticipo - qui) - muso * lungo).length() < RAGGIO_MIRA
 	_dist_mira += (clampf(voluta, 100.0, PORTATA_MIRA) - _dist_mira) * (1.0 - exp(-delta * 6.0))
 	var centro: Vector3 = qui + muso * _dist_mira
 	if camera.is_position_behind(centro):
