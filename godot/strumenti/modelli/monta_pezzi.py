@@ -758,6 +758,9 @@ def main():
     ap.add_argument('--veloce', action='store_true', help='texture a 1024, per provare'); ap.add_argument('--fino', default='', choices=['', 'elenco', 'pezzi', 'forma'])
     ap.add_argument('--innesti', default='', help='cartella degli altri originali (se manca, quella del primo)'); ap.add_argument('--lavoro', default='/tmp/modelli'); a = ap.parse_args(); Path(a.lavoro).mkdir(parents=True, exist_ok=True)
     r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']; lato = 1024 if a.veloce else r.get('texture', 4096)
+    # i finestrini dipinti («vetri» della livrea) servono ai modelli pieni: sopra un tettuccio vero sono riquadri scuri sui montanti (Avenger, 22/12)
+    if any('vetri' in d for d in [r['livrea'], *r.get('livree', {}).values()]) and any(q.get('nodo') == 'Vetro' or q.get('gruppo') == 'vetro' for q in r['pezzi']):
+        raise SystemExit('la livrea ha «vetri» ma il modello ha i vetri veri: togliere la voce')
     o = apri(a.originale, r)
     for e in r.get('innesti', []):
         o = innesta(o, Path(a.innesti or Path(a.originale).parent), e)
