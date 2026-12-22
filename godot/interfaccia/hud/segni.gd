@@ -227,8 +227,10 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				di_missione.append(voce)
 			if not m.pare_nemico(io) or not m is Aereo:
 				continue
-			if d > VIA_DA and not mio_obiettivo and m.id != preso and se_ne_va(partita, m as Aereo):
+			if d > VIA_DA and not mio_obiettivo and se_ne_va(partita, m as Aereo):
 				lasciati[m.id] = true
+				if m.id == preso:
+					preso = -1
 				continue
 			if d < PORTATA_MIRA and d > 1.0:
 				var a: float = muso.angle_to(v / d)
