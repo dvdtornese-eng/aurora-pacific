@@ -156,5 +156,10 @@ func colpita(quante: int, passo: int) -> bool:
 		return false
 	affonda = true
 	affonda_da = passo
-	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 or absf(sbanda) > 0.1 else &"di_prua")
+	if classe == &"sommergibile":
+		affonda_come = &"sotto"
+	elif absf(sbanda) > Navigazione.PENDE:
+		affonda_come = &"di_lato"
+	else:
+		affonda_come = &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 else &"di_prua")
 	return true

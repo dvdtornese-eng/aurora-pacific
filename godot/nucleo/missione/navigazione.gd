@@ -9,6 +9,7 @@ const GUARDA: int = 30                  ## ogni quanti passi si riguarda da che 
 const TIMONE_S: float = 7.0             ## secondi per portare il timone tutto da una parte
 const FRENA_VIRANDO: float = 0.3        ## quanta velocità costa una virata stretta
 const ACQUA_CHE_ENTRA: float = 0.0044   ## rad/s: un quarto di grado al secondo, quanto è svelta una nave ferita a inclinarsi [scelta di gioco]
+const PENDE: float = 0.1                ## rad: da qui in su una nave che affonda si rovescia dalla parte dove pendeva [scelta di gioco]
 const DURA: Dictionary[StringName, float] = {&"di_lato": 130.0, &"di_prua": 110.0, &"esplosa": 32.0, &"sotto": 5.0}   ## s per sparire [scelta di gioco]
 
 
@@ -96,7 +97,11 @@ static func posa(n: Nave, t: float, mosso: float) -> void:
 		var k: float = n.allagamento
 		n.pos.y -= k * k * (n.alta() + 0.12 * n.lunga())
 		match n.affonda_come:
-			&"di_lato": rollio += 1.25 * k * (-1.0 if n.sbanda > 0.0 else 1.0)       # dalla parte dove pendeva già
+			&"di_lato":
+				if absf(n.sbanda) > PENDE:       # pendeva già: si corica del tutto da quella parte, in un quarto del tempo
+					rollio -= (signf(n.sbanda) * PI * 0.5 - n.sbanda) * minf(k * 4.0, 1.0)
+				else:
+					rollio += 1.25 * k
 			&"di_prua": becco -= 0.42 * k
 			&"sotto": pass
 			_:
