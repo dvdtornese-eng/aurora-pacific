@@ -5,7 +5,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 
 #include "res://comune/aria.gdshaderinc"
 
-uniform vec4 base[8];              // x, z, mezza larghezza, acceso (0..1)
+uniform vec4 base[12];             // x, z, mezza larghezza, acceso (0..1)
 uniform float alto = 1150.0;
 
 varying vec3 vq;                   // x -1..1 di traverso, y 0..1 in altezza, z seme
@@ -21,7 +21,7 @@ void vertex() {
 	float x = VERTEX.x * b.z;
 	vec3 w = vec3(b.x + lato.x * x, VERTEX.y * alto, b.y + lato.y * x);
 	vq = vec3(VERTEX.x, VERTEX.y, float(i) * 7.13);
-	va = b.w * smoothstep(600.0, 1700.0, d) * (1.0 - smoothstep(4800.0, 5900.0, d));
+	va = b.w * smoothstep(500.0, 1400.0, d) * (1.0 - smoothstep(4600.0, 5900.0, d));
 	vmondo = w;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(w, 1.0);
 }
@@ -38,14 +38,16 @@ float onda(float x) {
 void fragment() {
 	float u = vq.x, v = vq.y, seme = vq.z;
 	// il telo si inclina col vento: in alto è spostato
-	float x = u * 0.5 + 0.5 + v * 0.10;
-	float fili = onda(x * 70.0 + seme) * 0.6 + onda(x * 173.0 + seme * 3.0) * 0.4;
-	float scende = onda(v * 5.0 + tempo_mondo * 0.55 + onda(x * 70.0 + seme) * 9.0);
+	float x = u * 0.5 + 0.5 + v * 0.22 + 0.05 * onda(v * 3.0 + seme);
+	float fili = onda(x * 17.0 + seme) * 0.55 + onda(x * 43.0 + seme * 3.0 + v * 2.0) * 0.30 + onda(x * 97.0 + seme) * 0.15;
+	float scende = onda(v * 3.0 + tempo_mondo * 0.45 + onda(x * 30.0 + seme) * 7.0);
 	float massa = 0.45 + 0.75 * onda(x * 5.0 + seme + tempo_mondo * 0.03) * (0.6 + 0.4 * onda(v * 2.5 - tempo_mondo * 0.09 + x * 3.0));
-	float bordo = smoothstep(1.0, 0.25, abs(u)) * smoothstep(0.0, 0.05, v) * (1.0 - smoothstep(0.55, 1.0, v));
-	float a = massa * (0.72 + 0.55 * fili * scende) * bordo * va;
+	// si allarga e si sfrangia verso il mare, dove il rovescio batte e si perde in spruzzi
+	float largo = mix(1.0, 0.62, smoothstep(0.0, 0.8, v));
+	float bordo = smoothstep(1.0, 0.20, abs(u) / largo) * smoothstep(0.0, 0.03, v) * (1.0 - smoothstep(0.50, 1.0, v));
+	float a = massa * (0.80 + 0.50 * fili * (0.5 + scende)) * bordo * va;
 	vec4 aria = aria_verso(vmondo, CAMERA_POSITION_WORLD);
-	vec3 c = cielo_colore(normalize(vec3(vmondo.x - CAMERA_POSITION_WORLD.x, 120.0, vmondo.z - CAMERA_POSITION_WORLD.z))) * 0.42;
-	ALBEDO = mix(c, aria.rgb, aria.a * 0.5) * (0.9 + 0.25 * fili * scende);
-	ALPHA = clamp(a * 0.72, 0.0, 0.8);
+	vec3 c = cielo_colore(normalize(vec3(vmondo.x - CAMERA_POSITION_WORLD.x, 120.0, vmondo.z - CAMERA_POSITION_WORLD.z))) * 0.30;
+	ALBEDO = mix(c, aria.rgb, aria.a * 0.45) * (0.92 + 0.16 * fili * scende);
+	ALPHA = clamp(a * 0.88, 0.0, 0.85);
 }
