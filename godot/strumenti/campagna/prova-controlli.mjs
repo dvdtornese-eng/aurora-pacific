@@ -269,7 +269,7 @@ const GUASTI = { 'op1-m1': {
   'camera dentro il bimotore': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
 }, 'op5-m4': {
   'bombe col paracadutino in una missione del formato 13': m => { m.formato = 13; },
-  'un aereo al posto della bomba col paracadutino': m => { m.ripiego_modelli.parafrag = 'g4m'; },
+  'un aereo al posto della bomba col paracadutino': m => { m.ripiego_modelli = { bomba_par_23: 'g4m' }; },
   'il giocatore con le bombe senza paracadute': m => { m.giocatore.carico = 'bombe_500_x4'; },
   'un bombardiere senza paracadutini che sgancia da 42 metri': m => { gruppo(m, 'capo').carico = 'bombe_500_x4'; },
   'aerei a terra che le bombe non distruggono': m => { for (const b of m.bersagli) if (/^[abde]/.test(b.id)) b.bombe_per_cadere = 12; },
