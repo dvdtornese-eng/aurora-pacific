@@ -62,6 +62,10 @@ func _scritte() -> void:
 
 
 func impagina(area: Rect2, p: float) -> void:
+	# la misura minima segue il carattere di prima: senza rimpicciolirlo, girando il telefono i riquadri restano alti
+	# com'erano e si montano uno sull'altro (il carattere giusto torna più sotto, con `adatta`)
+	for c: Control in [tasto_volo, tasto_vola, _riga_volo, _riga_aereo] + tasti.values():
+		c.add_theme_font_size_override("font_size", 1)
 	position = Vector2.ZERO
 	var vista: Vector2 = get_viewport().get_visible_rect().size
 	size = vista
@@ -149,7 +153,7 @@ func impagina(area: Rect2, p: float) -> void:
 		riga.size = Vector2(h_volo, h_volo * 0.45)
 		riga.size.x = tasto_volo.size.x - 16.0 * p
 	_riga_volo.position = Vector2(8.0 * p, 5.0 * p)
-	_riga_aereo.position = Vector2(8.0 * p, h_volo - 5.0 * p - _riga_aereo.size.y)
+	_riga_aereo.position = Vector2(8.0 * p, h_volo - 5.0 * p - h_volo * 0.45)   # non size.y: può essere ancora quella del carattere di prima
 	_scritte()
 
 

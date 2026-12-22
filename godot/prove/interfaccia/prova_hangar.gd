@@ -60,6 +60,53 @@ func prova_carrello_giu_e_ruote_a_terra() -> void:
 	dopo(v)
 
 
+## i .glb non portano immagini: l'hangar deve vestirli come il volo, se no l'aereo è bianco e il modello da lontano resta acceso
+func prova_l_aereo_dell_hangar_e_vestito() -> void:
+	var radice: Node3D = Node3D.new()
+	for quale: String in ["Vicino", "Lontano"]:
+		var gruppo: Node3D = Node3D.new()
+		gruppo.name = quale
+		radice.add_child(gruppo)
+		gruppo.owner = radice
+		var m: MeshInstance3D = MeshInstance3D.new()
+		var scatola: BoxMesh = BoxMesh.new()
+		var vetro: StandardMaterial3D = StandardMaterial3D.new()
+		vetro.resource_name = "vetro"   # l'unico materiale che non cerca immagini su disco
+		scatola.material = vetro
+		m.mesh = scatola
+		gruppo.add_child(m)
+		m.owner = radice
+	var scena: PackedScene = PackedScene.new()
+	scena.pack(radice)
+	radice.free()
+	var a: AereoHangar = AereoHangar.new()
+	a.prepara(SchedaMezzo.da_dizionario({"id": "finto", "categoria": "aereo", "nome": "Finto", "misure": [1.0, 1.0, 1.0],
+		"scena": "res://finto/finto.tscn", "lontano_da": 100.0}), scena, 0.0)
+	var vicina: MeshInstance3D = a.find_child("Vicino", true, false).get_child(0) as MeshInstance3D
+	var lontana: MeshInstance3D = a.find_child("Lontano", true, false).get_child(0) as MeshInstance3D
+	verifica(vicina.get_surface_override_material(0) is ShaderMaterial, "ha il materiale del gioco")
+	verifica(vicina.visible and not lontana.visible, "il modello da lontano non si disegna sopra quello vicino")
+	a.free()
+
+
+## nel browser il punto cambia tra in piedi e di lato: i riquadri della prima schermata devono rimpicciolirsi, non solo crescere
+func prova_girando_il_telefono_la_prima_schermata_torna_in_misura() -> void:
+	var v: Dictionary = prima()
+	KitMenu.punto_finto = 3.0
+	var vista: SubViewport = schermo("390x844")
+	vista.size = Vector2i(1170, 2532)
+	var m: MenuPrincipale = await menu_in(vista)
+	await fotogrammi(2)
+	KitMenu.punto_finto = 1.5
+	vista.size = Vector2i(1266, 585)   # una disposizione sola, come nel browser: rifarla a mano nasconderebbe il difetto
+	await fotogrammi(3)
+	var casa: PaginaCasa = m.casa
+	vicino(casa.tasti[&"hangar"].size.y, 46.0 * 1.5, 1.0, "le voci tornano basse")
+	var alto: float = 52.0 * 1.5
+	vicino(casa._riga_aereo.position.y, alto - 5.0 * 1.5 - alto * 0.45, 1.0, "il nome dell'aereo resta sotto il nome del volo")
+	dopo(v)
+
+
 ## quante volte, girando ovunque, la camera esce dalla sala o entra nell'aereo
 func _fuori(h: HangarScena) -> Array:
 	var fuori: int = 0
