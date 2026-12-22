@@ -30,6 +30,7 @@ uniform vec4 taglio1;
 uniform vec4 taglio2;
 
 #ifdef NEL_BROWSER
+const float GRANA_FINO_A = 6.0;                                          // metri per pixel (le mattonelle sono di 5, 8 e 9 m)
 // sabbia, detriti ed erba sono grana quasi uniforme: senza anisotropia a occhio non cambia e il terreno degli atolli
 // costa circa il 10% in meno (misurato in Chromium, non su un iPhone). La macchia la tiene, come le maschere: senza,
 // i bordi visti radenti si impastano
@@ -136,10 +137,23 @@ void fragment() {
 	vec4 r1 = texture(t_rumore, p / 233.0);
 	vec4 r2 = texture(t_rumore, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / 29.0);
 	vec2 p_sabbia = p / 5.3;
-	vec4 sab = texture(t_sabbia, p_sabbia);
-	sab.rgb = da_foto(sab.rgb);
-	vec3 det = da_foto(texture(t_detriti, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 7.7).rgb);
-	vec3 erb = da_foto(texture(t_erba, p / 9.3 + (r2.ba - 0.5) * 0.12).rgb);
+#ifdef NEL_BROWSER
+	// quando un pixel copre una mattonella intera la grana è una tinta sola: tre letture e tre conversioni in meno (la media delle foto)
+	vec4 sab = vec4(0.6853, 0.5804, 0.3964, 0.3756);
+	vec3 det = vec3(0.3483, 0.2734, 0.1694);
+	vec3 erb = vec3(0.3108, 0.2384, 0.1070);
+	if (pix < GRANA_FINO_A) {
+#else
+	vec4 sab;
+	vec3 det;
+	vec3 erb;
+	{
+#endif
+		sab = texture(t_sabbia, p_sabbia);
+		sab.rgb = da_foto(sab.rgb);
+		det = da_foto(texture(t_detriti, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 7.7).rgb);
+		erb = da_foto(texture(t_erba, p / 9.3 + (r2.ba - 0.5) * 0.12).rgb);
+	}
 	vec4 mac = texture(t_macchia, mat2(vec2(0.28, 0.96), vec2(-0.96, 0.28)) * p / 21.0 + (r2.rg - 0.5) * 0.1);
 	mac.rgb = da_foto(mac.rgb);
 

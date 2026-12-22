@@ -326,6 +326,35 @@ async function apriSafari(nome) {
   };
 }
 
+/** la pagina sa fare un video di ciò che si vede (la giocata migliore)? Lo registra davvero, lo riapre e guarda che non sia nero o tutto uguale */
+async function provaVideo(pagina) {
+  const p = await pagina.valuta(() => typeof window.auroraPagina?.gira === 'function' && (window.auroraPagina.buttaVideo(), window.auroraPagina.gira(true), true));
+  if (!p) return { testo: 'questa pagina non fa video' };
+  await pausa(5000);
+  await pagina.valuta(() => { window.auroraPagina.gira(false); });
+  for (let i = 0; i < 20 && !await pagina.valuta(() => window.auroraPagina.haVideo()); i++) await pausa(250);
+  if (!await pagina.valuta(() => window.auroraPagina.haVideo())) return { testo: 'questo browser non sa registrare: il tasto VIDEO non compare' };
+  await pagina.valuta(() => {
+    const crea = URL.createObjectURL, clic = HTMLAnchorElement.prototype.click, puo = navigator.canShare;
+    let file = null;
+    navigator.canShare = () => false; HTMLAnchorElement.prototype.click = () => {}; URL.createObjectURL = (f) => { file = f; return crea.call(URL, f); };
+    window.auroraPagina.condividiVideo('prova');
+    navigator.canShare = puo; HTMLAnchorElement.prototype.click = clic; URL.createObjectURL = crea;
+    const v = window.__spia.film = document.createElement('video');
+    v.muted = v.playsInline = true; v.src = crea.call(URL, file); v.file = file; v.play().catch(() => {});
+  });
+  // con la macchina carica aprirlo può voler più di qualche secondo: si aspetta il primo fotogramma, non un tempo fisso
+  for (let i = 0; i < 60 && !await pagina.valuta(() => { const v = window.__spia.film; return !!v.error || (v.readyState >= 2 && v.currentTime > 0.5); }); i++) await pausa(500);
+  return pagina.valuta(() => {
+    const v = window.__spia.film, t = document.createElement('canvas'), largo = t.width = t.height = 16, d = t.getContext('2d');
+    d.drawImage(v, 0, 0, largo, largo);
+    const p = d.getImageData(0, 0, largo, largo).data, luce = [...Array(largo * largo).keys()].map((i) => p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2]);
+    const chiaro = Math.round(Math.max(...luce) / 3), scuro = Math.round(Math.min(...luce) / 3), r = { testo: `video ${v.videoWidth}x${v.videoHeight}, ${v.file.type}, ${Math.round(v.file.size / 1024)} KB, dal più scuro ${scuro} al più chiaro ${chiaro}` };
+    if (v.error || !v.videoWidth || chiaro < 40 || chiaro - scuro < 15) r.difetto = `il video della giocata non si vede: ${r.testo}${v.error ? `, ${v.error.message}` : ''}`;
+    return r;
+  });
+}
+
 async function tappa(motore, server, quale, nome, dove) {
   const difetti = [], pagina = await apri(motore, nome, server), t0 = Date.now(), secondi = () => Math.round((Date.now() - t0) / 100) / 10;
   let righe = [];
@@ -375,6 +404,11 @@ async function tappa(motore, server, quale, nome, dove) {
     await pausa(Number(op.secondi || 40) * 1000);
     if (corre) { esito.ritmo = await pagina.valuta(leggiRitmo); console.log(`       ${nome} ${quale}: ${esito.ritmo.testo}`); }
     await foto(quale);
+    if (quale === 'volo') {
+      const v = await provaVideo(pagina);
+      console.log(`       ${nome}: ${v.testo}`);
+      if (v.difetto) difetti.push(v.difetto);
+    }
     if (quale === 'menu') {
       const a = await pagina.valuta(leggiAttesa).catch((e) => ({ passi: [], guasto: e.message }));
       a.passi.sort((x, y) => y[1] - x[1]);

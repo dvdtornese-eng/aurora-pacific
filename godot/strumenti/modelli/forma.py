@@ -178,23 +178,27 @@ def pianta(v, triangoli, e):
     dice il disegno. v (n,3) nel sistema del gioco. e = {"dove": {"y": [a, b], "z": [a, b]}, "radice": [x0, x1] dove comincia e dove è piena,
     "x": [[modello, vero], …], "davanti": [[x vero, z], …], "dietro": […], "mezzo": [[x vero, y], …] facoltativo (diedro),
     "sottile": [x vero, quanto] facoltativo: da lì in fuori il bordo dietro si assottiglia, "tacca": [x0, x1] del modello: l'alettone finisce in x1,
-    prima della punta, con un gradino; da x0 il bordo dietro va dritto fin lì}"""
+    prima della punta, con un gradino; da x0 il bordo dietro va dritto fin lì, "sporge": [x0, x1] del modello: lì davanti all'ala c'è qualcosa
+    (il tubo di Pitot) che non è il bordo: il bordo si legge ai due lati e ciò che sporge resta davanti com'è}"""
     ax = np.abs(v[:, 0])
     r0, r1 = e['radice']
     dentro = _zona(v, e, r0)
     q = _fitti(v, triangoli, dentro)
     c = _contorno(q[q[:, 0] > r0], e.get('passo', .05))
     _tacca(c, e)
+    if 'sporge' in e:
+        c = c[(c[:, 0] < e['sporge'][0]) | (c[:, 0] > e['sporge'][1])]
     x = ax[dentro]
     da, a, mezzo = (np.interp(x, c[:, 0], c[:, i]) for i in (1, 2, 3))
     X = curva(e['x'])(x)
     t = np.clip((v[dentro, 2] - da) / np.maximum(a - da, 1e-4), 0, 1)
     n = lambda k: np.interp(X, *np.array(e[k], float).T)
     y = v[dentro, 1]
+    avanti = np.minimum(v[dentro, 2] - da, 0) * (x > e['sporge'][0]) * (x < e['sporge'][1]) if 'sporge' in e else 0
     if 'sottile' in e:
         s = np.clip((X - e['sottile'][0]) / .15, 0, 1) * np.clip((t - .45) / .55, 0, 1) ** 1.5
         y = y + (mezzo - y) * s * (1 - e['sottile'][1])
-    nuovo = np.stack([np.sign(v[dentro, 0]) * X, y + (n('mezzo') - mezzo if 'mezzo' in e else 0), n('davanti') + t * (n('dietro') - n('davanti'))], -1)
+    nuovo = np.stack([np.sign(v[dentro, 0]) * X, y + (n('mezzo') - mezzo if 'mezzo' in e else 0), n('davanti') + t * (n('dietro') - n('davanti')) + avanti], -1)
     w = np.clip((x - r0) / (r1 - r0), 0, 1)
     w = (w * w * (3 - 2 * w))[:, None]
     fuori = v.copy()
