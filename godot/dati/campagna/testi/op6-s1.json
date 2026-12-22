@@ -40,6 +40,7 @@
   "op6-s1.radio.adesso": {"voce": "capo", "en": "The Avengers are almost there! Take out that gun, now!", "it": "Gli Avenger sono quasi arrivati! Quel cannone, adesso!"},
   "op6-s1.radio.rifai_il_giro": {"voce": "talpa", "en": "The one on the crest is still firing. Go around again.", "it": "Quello in cima spara ancora. Rifai il giro."},
   "op6-s1.radio.due_zero": {"voce": "mitragliere", "en": "Two Zeros behind us! Fly straight and leave them to me!", "it": "Due Zero dietro! Tu vola dritto, a loro ci penso io!"},
+  "op6-s1.radio.altri_zero": {"voce": "mitragliere", "en": "Two more Zeros on our tail! Stick with that gun, leave them to me!", "it": "Altri due Zero in coda! Tu pensa al cannone, a loro ci penso io!"},
   "op6-s1.radio.si_respira": {"voce": "mitragliere", "en": "One less! I can breathe back here!", "it": "Uno in meno! Qui dietro si respira!"},
   "op6-s1.radio.ne_resta_uno": {"voce": "talpa", "en": "One left, the closest to me. It just started firing. Smoke on the way.", "it": "Ne resta uno, il più vicino a me. Ha cominciato adesso. Il fumo arriva."},
   "op6-s1.radio.scendo_io": {"voce": "due", "en": "White smoke, to the east! I see it! Going down!", "it": "Fumo bianco, a est! Lo vedo! Scendo io!"},
