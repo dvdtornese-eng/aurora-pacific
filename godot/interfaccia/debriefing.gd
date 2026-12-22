@@ -103,7 +103,7 @@ func imposta_esito(p: Partita) -> void:
 	if _prossima == StringName(id):
 		_prossima = &""
 	if _abbandono:
-		palco.metti(PILOTI.get("usa"))
+		palco.accogli(missione)
 	else:
 		var parte: String = "vittoria" if vinta else "sconfitta"
 		var chiave: String = "%s.debriefing.%s" % [id, parte]

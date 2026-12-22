@@ -27,7 +27,7 @@ const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"a
 static var tenute: Array[Resource] = []
 static var ultimi_tempi: Dictionary = {}  ## `tempi` dell'ultima preparazione finita: li legge la prova nel browser
 static var _sorvegliata: bool = false
-static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
+static var _volti_pronti: Dictionary[StringName, bool] = {}  ## chi parla al briefing: di ognuno basta uno sguardo per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
 
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
@@ -206,17 +206,19 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	_missione = Campagna.missione(id_missione) if volo else {}
 	_partita = partita_di(_missione)
 	passi.clear()
-	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi a ogni apertura, aspettano la prima missione
+	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi a ogni apertura, ognuno aspetta la prima missione in cui parla
 	var volti: Array[StringName] = []
-	if volo and (menu or not _volti_pronti):
+	if menu and volo:
 		volti = personaggi()
+	elif volo and not _volti_pronti.has(PalcoBriefing.pilota_di(_missione)):
+		volti = [PalcoBriefing.pilota_di(_missione)]
 	var da_caricare: PackedStringArray = Scorta.elenco(_missione, _profilo) if not menu else (risorse(_missione, _partita) if volo else del_menu())
 	_solo_menu = menu and not volo
 	for chi: StringName in personaggi():
 		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
-		if volti.is_empty() and da_caricare.has(via):
+		if not chi in volti and da_caricare.has(via):
 			da_caricare.remove_at(da_caricare.find(via))
-		elif not volti.is_empty() and not da_caricare.has(via):
+		elif chi in volti and not da_caricare.has(via):
 			da_caricare.append(via)
 	for via: String in da_caricare:
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
@@ -227,7 +229,7 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	for chi: StringName in volti:
 		_passo("volto:" + chi, &"hangar" if menu else &"volo", func() -> void:
 			_sul_palco(chi)
-			_volti_pronti = true)
+			_volti_pronti[chi] = true)
 
 
 ## esegue i passi, uno alla volta: il passo conta come fatto solo dopo che il suo fotogramma è stato disegnato.

@@ -56,7 +56,9 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://mezzi/citta/tokyo/tokyo.glb"), &"citta-tokyo", "le case vere")
 	uguale(Taglio.di("res://personaggi/voci/en/op3-m1_briefing.res"), &"voci-op3-m1", "le voci di una missione")
 	uguale(Taglio.di("res://effetti/rottami/maglie/a6m.res"), Taglio.MAI, "i rottami pieni sono dei computer")
-	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), Taglio.VOLO, "il volto è uno solo e serve, dopo il menu")
+	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), &"volto-usa", "il volto di chi parla ha il suo pacchetto")
+	uguale(Taglio.di("res://personaggi/pilota-cabina/usa_colore.webp"), Taglio.VOLO, "i piloti in cabina ci sono in ogni missione")
+	uguale(Taglio.di("res://personaggi/palco/ponte-usa.webp"), Taglio.VOLO, "e ciò che sta alle spalle di chi parla")
 	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.VOLO, "le voci di tutte le missioni")
 	uguale(Taglio.di("res://oceano/dati/onde.bin"), Taglio.VOLO, "il mare")
 	uguale(Taglio.di("res://oceano/mare.gdshader"), Taglio.PARTENZA, "script e shader si citano dappertutto")
@@ -74,7 +76,7 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 	var tutto: PackedStringArray = []
 	for est: String in [".tscn", ".gdshader", ".tres"]:
 		tutto.append_array(Preparazione.file_del_gioco(est))
-	_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO], "partenza e volo", true)
+	_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO, &"volto-usa", &"volto-giap"], "partenza, volo e volti", true)
 	# il menu si apre con la partenza sola: né le sue scene né gli script che nominano possono pretendere qualcosa del volo
 	_dentro(Preparazione.del_menu() + Preparazione.file_del_gioco(".tscn", "res://interfaccia"), [Taglio.PARTENZA], "menu", true)
 	_dentro(Preparazione.file_del_gioco(".gd"), [Taglio.PARTENZA], "script", true)

@@ -72,13 +72,13 @@ func prova_il_pilota_da_vicino_e_da_lontano() -> void:
 	await fotogrammi(1)
 
 
-## nel browser il menu non aspetta i volti di chi parla al briefing (su Safari 6,5 secondi): arrivano con la prima missione, una volta sola
+## nel browser il menu non aspetta i volti di chi parla al briefing (su Safari 6,5 secondi): ognuno arriva con la prima missione in cui parla
 func prova_i_volti_aspettano_la_prima_missione() -> void:
-	var prima: bool = Preparazione._volti_pronti
+	var prima: Dictionary[StringName, bool] = Preparazione._volti_pronti
 	var a: Attesa = _nuova(radice)
-	var quanti: Callable = func(menu: bool, volo: bool, gia: bool) -> Array[int]:
+	var quanti: Callable = func(menu: bool, volo: bool, gia: Dictionary[StringName, bool], missione: StringName = &"op3-m1") -> Array[int]:
 		Preparazione._volti_pronti = gia
-		a.preparazione.elenca(&"op3-m1", menu, volo)
+		a.preparazione.elenca(missione, menu, volo)
 		var n: Array[int] = [0, 0]
 		for p: Dictionary in a.preparazione.passi:
 			n[0] += int((p["chiave"] as String).begins_with("volto:"))
@@ -87,10 +87,13 @@ func prova_i_volti_aspettano_la_prima_missione() -> void:
 		return n
 	var tutti: int = Preparazione.personaggi().size()
 	verifica(tutti >= 2, "i personaggi ci sono (%d)" % tutti)
-	uguale(quanti.call(true, false, false), [0, 0] as Array[int], "browser, apertura: nessun volto")
-	uguale(quanti.call(false, true, false), [tutti, tutti] as Array[int], "browser, prima missione: tutti")
-	uguale(quanti.call(false, true, true), [0, 0] as Array[int], "browser, missioni dopo: già fatti")
-	uguale(quanti.call(true, true, false), [tutti, tutti] as Array[int], "dove il gioco è intero: all'apertura")
+	var nessuno: Dictionary[StringName, bool] = {}
+	var americano: Dictionary[StringName, bool] = {&"pilota-usa": true}
+	uguale(quanti.call(true, false, nessuno), [0, 0] as Array[int], "browser, apertura: nessun volto")
+	uguale(quanti.call(false, true, nessuno), [1, 1] as Array[int], "browser, prima missione: solo chi ci parla")
+	uguale(quanti.call(false, true, americano), [0, 0] as Array[int], "browser, missioni dopo: già fatto")
+	uguale(quanti.call(false, true, americano, &"op3-g1"), [1, 1] as Array[int], "browser, prima missione dall'altra parte: l'altro volto")
+	uguale(quanti.call(true, true, nessuno), [tutti, tutti] as Array[int], "dove il gioco è intero: all'apertura")
 	Preparazione._volti_pronti = prima
 	a.queue_free()
 	await fotogrammi(1)

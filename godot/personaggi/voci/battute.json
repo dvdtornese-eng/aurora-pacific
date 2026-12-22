@@ -5278,7 +5278,7 @@
      "it": "La regola la sai. L'ala non lascia mai il suo capo.",
      "es": "Ya conoces la regla. Un compañero de ala nunca deja a su líder.",
      "fr": "Tu connais la règle. Un ailier ne quitte jamais son chef.",
-     "de": "Du kennst die Regel. Ein Flügelmann verlässt nie seinen Führer.",
+     "de": "Du kennst die Regel. Ein Flügelmann verlässt nie seinen Vordermann.",
      "ja": "規則は知っているな。僚機は決して隊長から離れない。",
      "pt": "Você conhece a regra. O ala nunca abandona o seu líder."},
     {"en": "I wrote it on the blackboard myself.",
@@ -5848,7 +5848,7 @@
      "it": "Il mio capo lavora a destra. Tu prendi il lato sinistro!",
      "es": "Mi líder se ocupa de la derecha. ¡Tú toma la izquierda!",
      "fr": "Mon chef s’occupe de la droite. Toi, prends la gauche !",
-     "de": "Mein Führer hat die rechte Seite. Nimm du die linke!",
+     "de": "Mein Vordermann hat die rechte Seite. Nimm du die linke!",
      "ja": "右は隊長がやる。お前は左だ！",
      "pt": "Meu líder cuida da direita. Você pega a esquerda!"}
    ]
@@ -7466,7 +7466,7 @@
      "it": "Il capo batte le ali: nemici. Bimotori, più bassi, ci vengono incontro.",
      "es": "El jefe mueve las alas: enemigo. Bimotores, más abajo, vienen directo hacia nosotros.",
      "fr": "Le chef bat des ailes : ennemis. Des bimoteurs, plus bas, droit sur nous.",
-     "de": "Der Führer wackelt mit den Flügeln: Feind. Zweimotorige, tiefer, direkt auf uns zu.",
+     "de": "Der Chef wackelt mit den Flügeln: Feind. Zweimotorige, tiefer, direkt auf uns zu.",
      "ja": "隊長が翼を振った。敵だ。双発機、低い、まっすぐ来る。",
      "pt": "O líder balança as asas: inimigos. Bimotores, mais baixos, vindo direto para nós."}
    ]
@@ -7891,7 +7891,7 @@
      "it": "Il capo è già lontano. Da qui non capisco di chi sono quegli aerei.",
      "es": "El jefe va muy adelante. Desde aquí no distingo de quién son esos aviones.",
      "fr": "Le chef est loin devant. D’ici, je ne vois pas à qui sont ces avions.",
-     "de": "Der Führer ist weit voraus. Von hier erkenne ich nicht, wem die Flugzeuge gehören.",
+     "de": "Der Chef ist weit voraus. Von hier erkenne ich nicht, wem die Flugzeuge gehören.",
      "ja": "隊長はもうずっと先だ。ここからでは、どこの飛行機かわからない。",
      "pt": "O líder já está longe. Daqui não consigo ver de quem são aqueles aviões."}
    ]
@@ -8053,7 +8053,7 @@
      "it": "Il capo mi risponde. Si mette alla mia destra.",
      "es": "El jefe me responde. Se pone a mi derecha.",
      "fr": "Le chef me répond. Il se place à ma droite.",
-     "de": "Der Führer antwortet mir. Er setzt sich rechts neben mich.",
+     "de": "Der Chef antwortet mir. Er setzt sich rechts neben mich.",
      "ja": "隊長が応えた。右側についてくれた。",
      "pt": "O líder me responde. Coloca-se à minha direita."}
    ]
@@ -8734,7 +8734,7 @@
      "it": "Quattro! Manca il loro capofila!",
      "es": "¡Cuatro! ¡Solo queda su líder!",
      "fr": "Quatre ! Il ne reste que leur chef !",
-     "de": "Vier! Fehlt nur noch ihr Führer!",
+     "de": "Vier! Fehlt nur noch ihr Anführer!",
      "ja": "四機！残るは隊長機だ！",
      "pt": "Quatro! Só falta o líder deles!"}
    ]
@@ -9845,7 +9845,7 @@
      "it": "Capo esploratori a Lexington. Una portaerei di meno! Ripeto: una portaerei di meno!",
      "es": "Líder de exploradores a Lexington. ¡Un portaaviones menos! Repito: ¡un portaaviones menos!",
      "fr": "Chef des éclaireurs à Lexington. Un porte-avions de moins ! Je répète : un porte-avions de moins !",
-     "de": "Führer der Aufklärer an Lexington. Ein Träger weniger! Ich wiederhole: ein Träger weniger!",
+     "de": "Chef der Aufklärer an Lexington. Ein Träger weniger! Ich wiederhole: ein Träger weniger!",
      "ja": "索敵隊長よりレキシントンへ。敵空母一隻撃沈！繰り返す、敵空母一隻撃沈！",
      "pt": "Líder dos exploradores para Lexington. Um porta-aviões a menos! Repito: um porta-aviões a menos!"}
    ]
@@ -11193,7 +11193,7 @@
      "it": "Il loro capo è in fiamme. Non vira. Brucia, e non vira!",
      "es": "Su líder está en llamas. No vira. ¡Está ardiendo y no vira!",
      "fr": "Leur chef est en feu. Il ne vire pas. Il brûle, et il ne vire pas !",
-     "de": "Ihr Führer brennt. Er dreht nicht ab. Er brennt, und er dreht nicht ab!",
+     "de": "Ihr Anführer brennt. Er dreht nicht ab. Er brennt, und er dreht nicht ab!",
      "ja": "敵の隊長機が燃えている。逃げない。燃えているのに、逃げないぞ！",
      "pt": "O líder deles está em chamas. Não vira. Está queimando e não vira!"}
    ]
@@ -15846,7 +15846,7 @@
      "it": "Resta attaccato al tuo capo e guarda i suoi movimenti.",
      "es": "Quédate pegado a tu jefe y mira cómo se mueve.",
      "fr": "Reste collé à ton chef et regarde comment il bouge.",
-     "de": "Bleib dicht bei deinem Führer und sieh dir an, wie er fliegt.",
+     "de": "Bleib dicht bei deinem Vordermann und sieh dir an, wie er fliegt.",
      "ja": "長機から離れるな。動きをよく見ろ。",
      "pt": "Fique colado no seu líder e veja como ele se move."},
     {"en": "You are there to protect the planes that carry the bombs and the torpedoes.",
@@ -16511,7 +16511,7 @@
      "it": "Resta attaccato al capo, mi avevano detto. L'ho fatto, finché c'era.",
      "es": "Quédate pegado a tu jefe, me habían dicho. Lo hice, mientras hubo uno.",
      "fr": "Reste collé à ton chef, m’avait-on dit. Je l’ai fait, tant qu’il y en avait un.",
-     "de": "Bleib dicht beim Führer, hatten sie gesagt. Das tat ich, solange es einen gab.",
+     "de": "Bleib dicht beim Chef, hatten sie gesagt. Das tat ich, solange es einen gab.",
      "ja": "長機から離れるな、と言われていた。そうした。長機がいるあいだは。",
      "pt": "Fique colado no líder, tinham me dito. Eu fiquei, enquanto havia um."},
     {"en": "Then I didn't know where to look.",
@@ -17658,7 +17658,7 @@
      "it": "Dall'altra parte cade uno di quelli del capo. Gliene restano due.",
      "es": "Al otro lado cae uno de los del jefe. Le quedan dos.",
      "fr": "De l’autre côté, l’un de ceux du chef tombe. Il lui en reste deux.",
-     "de": "Drüben fällt einer von denen des Führers. Er hat noch zwei.",
+     "de": "Drüben fällt einer von denen des Chefs. Er hat noch zwei.",
      "ja": "向こうで、長機の組の一機が落ちる。残りは二機だ。",
      "pt": "Do outro lado cai um dos do líder. Restam dois para ele."}
    ]
@@ -23016,7 +23016,7 @@
      "it": "Hellcat, qui il capo degli Avenger. Due minuti, siamo in quattro. Dorme, quel campo?",
      "es": "Hellcats, aquí el jefe de los Avengers. Dos minutos, somos cuatro. ¿Duerme ese campo?",
      "fr": "Hellcat, ici le chef des Avenger. Dans deux minutes, on est quatre. Il dort, ce terrain ?",
-     "de": "Hellcats, hier Avenger-Führer. Zwei Minuten noch, wir sind vier. Schläft der Platz?",
+     "de": "Hellcats, hier Avenger-Leader. Zwei Minuten noch, wir sind vier. Schläft der Platz?",
      "ja": "ヘルキャット、こちらアベンジャー隊長。四機、あと二分で着く。飛行場は眠っているか？",
      "pt": "Hellcats, aqui o líder dos Avengers. Dois minutos, somos quatro. Esse campo está dormindo?"}
    ]
@@ -23048,7 +23048,7 @@
      "it": "Capo Avenger, venite pure. Dorme.",
      "es": "Jefe de los Avengers, adelante. Está dormido.",
      "fr": "Chef des Avenger, venez. Il dort.",
-     "de": "Avenger-Führer, kommt rein. Er schläft.",
+     "de": "Avenger-Leader, kommt rein. Er schläft.",
      "ja": "アベンジャー隊長、来てくれ。眠っている。",
      "pt": "Líder dos Avengers, podem vir. Está dormindo."}
    ]
@@ -25245,7 +25245,7 @@
      "it": "Capo, ho la benzina per tornare. Non una goccia di più.",
      "es": "Jefe, tengo combustible para volver. Ni una gota más.",
      "fr": "Chef, j’ai juste de quoi rentrer. Pas une goutte de plus.",
-     "de": "Führer, mein Sprit reicht für den Heimweg. Keinen Tropfen mehr.",
+     "de": "Chef, mein Sprit reicht für den Heimweg. Keinen Tropfen mehr.",
      "ja": "隊長、燃料は帰る分だけです。一滴も余りません。",
      "pt": "Chefe, tenho combustível para voltar. Nem uma gota a mais."}
    ]
@@ -26403,7 +26403,7 @@
      "it": "La guida perde benzina! Guarda, la riga bianca!",
      "es": "¡El guía pierde gasolina! ¡Mira, la raya blanca!",
      "fr": "Le guide perd de l’essence ! Regarde, la ligne blanche !",
-     "de": "Der Führer verliert Benzin! Sieh nur, der weiße Strich!",
+     "de": "Der Chef verliert Benzin! Sieh nur, der weiße Strich!",
      "ja": "隊長機、燃料が漏れています！見てください、白い筋！",
      "pt": "O guia está a perder gasolina! Olha, a linha branca!"}
    ]
@@ -26557,7 +26557,7 @@
      "it": "La guida non si è spostata di un metro. Vola come se niente fosse.",
      "es": "El guía no se ha movido ni un metro. Vuela como si nada.",
      "fr": "Le guide n’a pas dévié d’un mètre. Il vole comme si de rien n’était.",
-     "de": "Der Führer ist keinen Meter abgewichen. Er fliegt, als wäre nichts gewesen.",
+     "de": "Der Chef ist keinen Meter abgewichen. Er fliegt, als wäre nichts gewesen.",
      "ja": "隊長機は少しも動かない。何事もなかったように飛んでいる。",
      "pt": "O guia não se desviou um metro. Voa como se nada fosse."}
    ]
@@ -26814,7 +26814,7 @@
      "it": "La guida alle portaerei. Serve un secondo attacco. Ripeto: un secondo attacco.",
      "es": "Guía a portaaviones. Hace falta un segundo ataque. Repito: un segundo ataque.",
      "fr": "Guide aux porte-avions. Une deuxième attaque est nécessaire. Je répète : une deuxième attaque.",
-     "de": "Führer an Träger. Ein zweiter Angriff ist nötig. Ich wiederhole: ein zweiter Angriff.",
+     "de": "Staffelkapitän an Träger. Ein zweiter Angriff ist nötig. Ich wiederhole: ein zweiter Angriff.",
      "ja": "隊長より機動部隊へ。第二次攻撃の要あり。くり返す。第二次攻撃の要あり。",
      "pt": "Guia para porta-aviões. É preciso um segundo ataque. Repito: um segundo ataque."}
    ]
@@ -26974,7 +26974,7 @@
      "it": "Guardo il capo, davanti a sinistra. Quello che fa lui, lo faccio io.",
      "es": "Miro al jefe, delante a la izquierda. Lo que haga él, lo hago yo.",
      "fr": "Je regarde le chef, devant à gauche. Ce qu’il fait, je le fais.",
-     "de": "Ich sehe auf den Führer, vorn links. Was er tut, tue ich auch.",
+     "de": "Ich sehe auf den Chef, vorn links. Was er tut, tue ich auch.",
      "ja": "左前の隊長機を見る。隊長がすることを、俺もする。",
      "pt": "Olho para o chefe, à frente, à esquerda. O que ele fizer, eu faço."}
    ]
@@ -27008,7 +27008,7 @@
      "it": "Nessuno spari. Il capo non si muove, noi nemmeno.",
      "es": "Que nadie dispare. El jefe no se mueve, y nosotros tampoco.",
      "fr": "Personne ne tire. Le chef ne bouge pas, nous non plus.",
-     "de": "Keiner schießt. Der Führer rührt sich nicht, wir auch nicht.",
+     "de": "Keiner schießt. Der Chef rührt sich nicht, wir auch nicht.",
      "ja": "誰も撃つな。隊長は動かない。俺たちも動かない。",
      "pt": "Ninguém dispara. O chefe não se mexe, nós também não."}
    ]
@@ -27059,7 +27059,7 @@
      "it": "Il capo abbassa il muso. Motori al minimo. Giù con lui.",
      "es": "El jefe baja el morro. Motores al mínimo. Abajo con él.",
      "fr": "Le chef baisse le nez. Moteurs au ralenti. On descend avec lui.",
-     "de": "Der Führer senkt die Nase. Motoren in den Leerlauf. Mit ihm runter.",
+     "de": "Der Chef senkt die Nase. Motoren in den Leerlauf. Mit ihm runter.",
      "ja": "隊長が機首を下げた。エンジンを絞る。一緒に降りるぞ。",
      "pt": "O chefe baixa o nariz. Motores no mínimo. Para baixo com ele."}
    ]
@@ -27126,7 +27126,7 @@
      "it": "Non lo vedo più! Il capo non c'è più!",
      "es": "¡Ya no lo veo! ¡El jefe no está!",
      "fr": "Je ne le vois plus ! Le chef a disparu !",
-     "de": "Ich sehe ihn nicht mehr! Der Führer ist weg!",
+     "de": "Ich sehe ihn nicht mehr! Der Chef ist weg!",
      "ja": "見えません！隊長機が、消えました！",
      "pt": "Já não o vejo! O chefe desapareceu!"}
    ]
@@ -27335,7 +27335,7 @@
      "it": "Adesso sparano. Via, dietro al capo.",
      "es": "Ahora disparan. Fuera de aquí, detrás del jefe.",
      "fr": "Maintenant, ils tirent. On file, derrière le chef.",
-     "de": "Jetzt schießen sie. Weg hier, hinter dem Führer her.",
+     "de": "Jetzt schießen sie. Weg hier, hinter dem Chef her.",
      "ja": "撃ってきたな。離れるぞ。隊長の後ろだ。",
      "pt": "Agora disparam. Vamos embora, atrás do chefe."}
    ]
@@ -27369,7 +27369,7 @@
      "it": "Stretti al capo. Da soli non ne usciamo.",
      "es": "Pegados al jefe. Solos no salimos de esta.",
      "fr": "Serrés contre le chef. Seuls, on ne s’en sort pas.",
-     "de": "Dicht an den Führer. Allein kommen wir hier nicht raus.",
+     "de": "Dicht an den Chef. Allein kommen wir hier nicht raus.",
      "ja": "隊長に寄せろ。一機では、帰れない。",
      "pt": "Colados ao chefe. Sozinhos não saímos desta."}
    ]
@@ -27544,7 +27544,7 @@
      "it": "Siamo troppo alti! Il capo è già molto più giù!",
      "es": "¡Estamos demasiado altos! ¡El jefe va mucho más abajo!",
      "fr": "On est trop haut ! Le chef est déjà bien plus bas !",
-     "de": "Wir sind zu hoch! Der Führer ist schon viel tiefer!",
+     "de": "Wir sind zu hoch! Der Chef ist schon viel tiefer!",
      "ja": "高すぎます！隊長は、もうずっと下です！",
      "pt": "Estamos demasiado altos! O chefe já vai muito mais abaixo!"}
    ]
@@ -27578,7 +27578,7 @@
      "it": "Il capo è troppo lontano! Torniamo da lui!",
      "es": "¡El jefe está demasiado lejos! ¡Volvamos con él!",
      "fr": "Le chef est trop loin ! Retournons près de lui !",
-     "de": "Der Führer ist zu weit weg! Zurück zu ihm!",
+     "de": "Der Chef ist zu weit weg! Zurück zu ihm!",
      "ja": "隊長機が遠すぎます！戻りましょう！",
      "pt": "O chefe está longe demais! Voltemos para junto dele!"}
    ]
@@ -27612,7 +27612,7 @@
      "it": "È presto! Il capo non ha ancora sganciato!",
      "es": "¡Es pronto! ¡El jefe aún no ha soltado!",
      "fr": "C’est trop tôt ! Le chef n’a pas encore largué !",
-     "de": "Zu früh! Der Führer hat noch nicht abgeworfen!",
+     "de": "Zu früh! Der Chef hat noch nicht abgeworfen!",
      "ja": "まだです！隊長は、まだ落としていません！",
      "pt": "É cedo! O chefe ainda não largou!"}
    ]
@@ -27663,7 +27663,7 @@
      "it": "Il capo è già lontano. Siamo soli, ed è tardi.",
      "es": "El jefe ya está lejos. Estamos solos, y es tarde.",
      "fr": "Le chef est déjà loin. On est seuls, et c’est trop tard.",
-     "de": "Der Führer ist längst fort. Wir sind allein, und es ist zu spät.",
+     "de": "Der Chef ist längst fort. Wir sind allein, und es ist zu spät.",
      "ja": "隊長はもう遠い。こっちは一機だけ。遅すぎた。",
      "pt": "O chefe já vai longe. Estamos sozinhos, e é tarde."}
    ]
@@ -29570,7 +29570,7 @@
      "it": "Cinque, parto. Capo, il motore gliel'ho acceso io. Venga via.",
      "es": "Cinco, despego. Jefe, el motor se lo he arrancado yo. Venga con nosotros.",
      "fr": "Cinq, je décolle. Chef, j’ai lancé votre moteur. Venez.",
-     "de": "Fünf, rolle an. Führer, Ihren Motor habe ich angelassen. Kommen Sie.",
+     "de": "Fünf, rolle an. Chef, Ihren Motor habe ich angelassen. Kommen Sie.",
      "ja": "五番機、出ます。隊長、エンジンはかけておきました。早く来てください。",
      "pt": "Cinco, a descolar. Chefe, o seu motor já eu o liguei. Venha embora."}
    ]
@@ -29689,7 +29689,7 @@
      "it": "Sono su! Capo, si sbrighi!",
      "es": "¡Estoy arriba! ¡Jefe, dese prisa!",
      "fr": "Je suis en l’air ! Chef, dépêchez-vous !",
-     "de": "Ich bin oben! Führer, beeilen Sie sich!",
+     "de": "Ich bin oben! Chef, beeilen Sie sich!",
      "ja": "上がりました！隊長、早く！",
      "pt": "Estou no ar! Chefe, depressa!"}
    ]
@@ -29722,7 +29722,7 @@
      "it": "Il capo! Ce li ha dietro!",
      "es": "¡El jefe! ¡Los tiene detrás!",
      "fr": "Le chef ! Ils sont juste derrière lui !",
-     "de": "Der Führer! Sie sind direkt hinter ihm!",
+     "de": "Der Chef! Sie sind direkt hinter ihm!",
      "ja": "隊長！後ろにつかれてる！",
      "pt": "O chefe! Tem-nos atrás dele!"}
    ]
@@ -29738,7 +29738,7 @@
      "it": "Si staccano dal capo!",
      "es": "¡Se apartan del jefe!",
      "fr": "Ils décrochent du chef !",
-     "de": "Sie lassen vom Führer ab!",
+     "de": "Sie lassen vom Chef ab!",
      "ja": "隊長から離れた！",
      "pt": "Estão a afastar-se do chefe!"}
    ]
@@ -29755,7 +29755,7 @@
      "it": "Capo? Capo, risponda.",
      "es": "¿Jefe? Jefe, responda.",
      "fr": "Chef ? Chef, répondez.",
-     "de": "Führer? Führer, bitte melden.",
+     "de": "Chef? Chef, bitte melden.",
      "ja": "隊長？隊長、返事をしてください。",
      "pt": "Chefe? Chefe, responda."}
    ]

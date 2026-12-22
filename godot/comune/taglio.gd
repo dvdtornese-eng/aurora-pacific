@@ -5,12 +5,14 @@ extends RefCounted
 ## qui non si nomina nessun'altra classe.
 
 const PARTENZA: StringName = &""
-## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti. Arriva mentre si guarda
+## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti in cabina. Arriva mentre si guarda
 ## il menu (Pacchetti.anticipa): chi apre il gioco aspetta solo ciò che vede
 const VOLO: StringName = &"volo"
 const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/"]
 ## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
 const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg", "wav"]
+## chi parla al briefing pesa da solo quanto metà del cielo e del mare, e in una missione è sempre lo stesso: ognuno ha il suo pacchetto
+const VOLTI: Dictionary[String, StringName] = {"pilota-usa": &"volto-usa", "pilota-giap": &"volto-giap"}
 ## i suoni del menu
 const SUONI_DEL_MENU: Array[String] = ["musica_menu", "ui_"]
 ## ciò che nel browser non serve mai: gli strumenti che filmano il trailer e quelli che cuociono i dati, e le versioni piene di ciò
@@ -60,6 +62,8 @@ static func _di(v: String) -> StringName:
 			if p[1] == "dati" and p.size() > 3:
 				return StringName("mappa-" + p[2])
 		"personaggi":
+			if VOLTI.has(p[1]) and v.get_extension() in PESANTI:
+				return VOLTI[p[1]]
 			if p[1] == "voci" and p.size() > 3 and p[3].begins_with("op"):
 				return StringName("voci-" + p[3].get_slice("_", 0))
 	return PARTENZA

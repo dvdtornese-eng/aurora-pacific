@@ -47,7 +47,7 @@ func _mandibola(maglia: ArrayMesh, di_chi: String) -> void:
 	verifica(fuori < 0.0005, "%s: aprendo la bocca si muove anche la fronte (%.1f mm)" % [di_chi, fuori * 1000.0])
 
 
-## il volto è uno solo per tutti: deve stare nel pacchetto di partenza del browser, con tutte le sue immagini
+## nel browser ogni volto ha il suo pacchetto: ci devono stare il modello e tutte le sue immagini, e lo chiede ogni missione in cui parla
 func prova_il_volto_arriva_dappertutto() -> void:
 	for chi: StringName in CHI:
 		var p: Personaggio = _personaggio(chi)
@@ -55,11 +55,24 @@ func prova_il_volto_arriva_dappertutto() -> void:
 		for da: String in ResourceLoader.get_dependencies(p.modello):
 			var via: String = da.get_slice("::", 2) if "::" in da else da
 			verifica(ResourceLoader.exists(via), "%s: manca %s" % [chi, via])
-			verifica(Taglio.di(via) in [Taglio.PARTENZA, Taglio.VOLO], "%s arriva prima di ogni missione" % via)
+			verifica(Taglio.di(via) in [Taglio.PARTENZA, Taglio.VOLO, Taglio.VOLTI[String(chi)]], "%s arriva col suo volto" % via)
 			immagini += int(via.ends_with(".webp"))
 		uguale(immagini, 8, "%s: immagini del modello" % chi)
-		verifica(Taglio.di(p.modello) in [Taglio.PARTENZA, Taglio.VOLO], "%s arriva prima di ogni missione" % p.modello)
+		uguale(Taglio.di(p.modello), Taglio.VOLTI[String(chi)], "%s: il pacchetto del modello" % chi)
 		p.queue_free()
+	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		if file.get_extension() != "json":
+			continue
+		var id: String = file.get_basename()
+		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file)) as Dictionary
+		var suoi: Array[StringName] = Pacchetti.della_missione(dati.merged({"id": id}))
+		for pezzo: String in ["briefing", "debriefing_vittoria", "debriefing_sconfitta"]:
+			var chiave: StringName = StringName("%s_%s" % [id, pezzo])
+			if Battuta.lingua_di(chiave) == "":
+				continue
+			var b: Battuta = Battuta.carica(chiave)
+			if b.movimenti != null:
+				verifica(Taglio.VOLTI[String(b.chi)] in suoi, "%s: parla %s, ma il suo pacchetto non lo chiede nessuno" % [chiave, b.chi])
 
 
 ## la luce è già nei colori: niente luci sul palco (nel browser una luce con l'ombra si somma due volte e brucia la pelle), shader che non ne
@@ -293,12 +306,15 @@ func prova_ognuno_parla_la_sua_lingua() -> void:
 func prova_testi_e_voci_uguali() -> void:
 	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
 	var con_la_voce: Dictionary[String, String] = {}   # chiave della campagna → battuta
+	var capo_sbagliato: RegEx = RegEx.create_from_string("\\bFührers?\\b")
 	for chiave: String in elenco:
 		var scheda: Dictionary = elenco[chiave]
 		var frasi: Array = scheda["frasi"]
 		for f: Dictionary in frasi:
 			for l: String in LINGUE:
 				verifica((f.get(l, "") as String).strip_edges() != "", "%s: manca il testo in «%s»" % [chiave, l])
+			# il capopattuglia in tedesco è «Chef», «Vordermann» o «Leader»: quell'altra parola, nel 1942, vuol dire una persona sola
+			verifica(capo_sbagliato.search(f.get("de", "") as String) == null, "%s: in tedesco il capopattuglia non si chiama «Führer»" % chiave)
 		for l: String in (scheda["voci"] as Dictionary):
 			var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/personaggi/movimenti/%s/%s.json" % [l, chiave])) as Dictionary
 			uguale(dati["testo"], frasi.map(func(f: Dictionary) -> String: return f[l]), "%s %s: la voce dice un testo vecchio, va rifatta con missioni.py --fai" % [chiave, l])

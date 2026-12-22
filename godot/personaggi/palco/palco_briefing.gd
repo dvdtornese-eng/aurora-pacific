@@ -11,6 +11,9 @@ signal finito
 ## altezza degli occhi dei modelli sotto la cima del casco: chi l'ha più bassa si alza, così l'inquadratura è una sola
 const ALZATA: Dictionary[StringName, float] = {&"pilota-usa": 0.0, &"pilota-giap": 0.022}
 
+## chi parla quando si vola per una parte (`giocatore.parte` della missione)
+const PILOTI: Dictionary[String, StringName] = {"usa": &"pilota-usa", "giappone": &"pilota-giap"}
+
 ## dietro a chi parla c'è il posto da cui si parte: il ponte della sua portaerei o il suo campo di volo. Lo dice la battuta
 const SFONDO: String = "res://personaggi/palco/%s-%s.webp"
 const AVVICINA: float = 0.045     ## m: di quanto la camera si fa avanti durante la battuta
@@ -96,8 +99,23 @@ func metti(chi: StringName) -> void:
 	personaggio.finito.connect(finito.emit)
 
 
+## In scena senza niente da dire (missione interrotta, o ancora senza voce): il pilota di quella missione, nel posto da cui si parte.
+func accogli(missione: Dictionary) -> void:
+	var sua: StringName = StringName("%s_briefing" % missione.get("id", ""))
+	_dietro = Battuta.carica(sua).sfondo if Battuta.lingua_di(sua) != "" else &"ponte"
+	var chi: StringName = pilota_di(missione)
+	metti(chi)
+	_metti_sfondo(&"giap" if String(chi).ends_with("giap") else &"usa")
+
+
 func _metti_sfondo(di_chi: StringName) -> void:
 	((_fondale.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"foto", load(SFONDO % [_dietro, di_chi]) as Texture2D)
+
+
+## il pilota della parte per cui si vola: è l'unico che può comparire al briefing e al debriefing, e nel browser l'unico che arriva
+static func pilota_di(missione: Dictionary) -> StringName:
+	var chi: Dictionary = missione.get("giocatore", {})
+	return PILOTI.get(str(chi.get("parte", "usa")), &"pilota-usa")
 
 
 func immagine_alle_spalle() -> String:
