@@ -1,5 +1,6 @@
-# Il ponte della portaerei dietro a chi parla, sfocato come in un ritratto: le navi e gli aerei del gioco, con il sole dove sta per il volto (pelle.SOLE).
-# uso: python -I ponte.py <usa|giap> <ponte.webp> [lato] [campioni]      (1024 e 96: qualche minuto)
+# Il posto dietro a chi parla, sfocato come in un ritratto: il ponte della portaerei o il campo di volo, con le navi, gli aerei, gli edifici e le
+# palme del gioco e il sole dove sta per il volto (pelle.SOLE).
+# uso: python -I ponte.py <usa|giap|campo-usa|campo-giap> <uscita.webp> [lato] [campioni]      (1024 e 96: qualche minuto)
 import math, os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
@@ -19,6 +20,15 @@ SCENA = {
     'giap': dict(nave='navi/akagi/akagi', ponte=19.94, occhio=(2.5, -58, 1.62), mira=(1.5, 0, 1.9), aerei=[
         ('aerei/a6m/a6m', 9.0, -42, 155), ('aerei/a6m/a6m', 9.4, -30, 155), ('aerei/a6m/a6m', -6.6, -37, 208),
         ('aerei/a6m/a6m', -6.8, -24, 208), ('aerei/a6m/a6m', 9.4, -15, 155)]),
+    # a terra non c'è nave: edifici (modello, x, y, gradi), terra battuta e una fila di palme
+    'campo-usa': dict(ponte=0, occhio=(0, -62, 1.62), mira=(3.5, 0, 2.6), aerei=[
+        ('aerei/p40/p40', -8.4, -42, 205), ('aerei/p40/p40', -9.4, -27, 205), ('aerei/p40/p40', 13.5, -40, 150), ('aerei/p40/p40', -10.2, -10, 205)],
+        edifici=[('edifici/torre_controllo/torre_controllo', 6.5, -24, 20), ('edifici/baracca_grande/baracca_grande', -26, 6, 12),
+                 ('edifici/magazzini/magazzini', 30, 14, -30)]),
+    'campo-giap': dict(ponte=0, occhio=(0, -62, 1.62), mira=(3.5, 0, 2.6), aerei=[
+        ('aerei/a6m/a6m', 9.0, -42, 155), ('aerei/a6m/a6m', 9.8, -28, 155), ('aerei/a6m/a6m', -13.5, -40, 208), ('aerei/a6m/a6m', 10.6, -12, 155)],
+        edifici=[('edifici/magazzini/magazzini', -28, 8, 24), ('edifici/torre_controllo/torre_controllo', -4.5, -20, 0),
+                 ('edifici/baracca_grande/baracca_grande', 34, 30, -25)]),
 }[CHI]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -58,24 +68,60 @@ def nodo(nt, tipo, **valori):
     return q
 
 
-porta(SCENA['nave'])[0].location = (0, 0, -SCENA['ponte'])
+if 'nave' in SCENA:
+    porta(SCENA['nave'])[0].location = (0, 0, -SCENA['ponte'])
+for modello, x, y, giro in SCENA.get('edifici', []):
+    v = porta(modello)[0]
+    v.location, v.rotation_euler = (x, y, 0), (0, 0, math.radians(giro))
 for modello, x, y, giro in SCENA['aerei']:
     v, pezzi = porta(modello)
     bpy.context.view_layer.update()
     basso = min((p.matrix_world @ Vector(c)).z for p in pezzi if p.type == 'MESH' and 'Elica' not in p.name for c in p.bound_box)
     v.rotation_mode = 'ZXY'
     v.rotation_euler = (math.radians(9), 0, math.radians(giro))     # muso in su: poggiano sul ruotino di coda
-    v.location = (x, y, -basso + .55)
-# il mare fino all'orizzonte
-m = bpy.data.materials.new('Mare')
+    v.location = (x, y, -basso + (.55 if 'nave' in SCENA else .40))
+
+
+def palme():
+    """la fila di palme in fondo al campo: il disegno che il gioco usa da lontano, sempre rivolto alla camera"""
+    m = bpy.data.materials.new('Palme')
+    nt = m.node_tree
+    b, t = nt.nodes['Principled BSDF'], nt.nodes.new('ShaderNodeTexImage')
+    t.image = bpy.data.images.load(os.path.abspath(os.path.join(MEZZI, '..', 'isole', 'texture', 'palma_lontana.png')))
+    nt.links.new(t.outputs[0], b.inputs['Base Color'])
+    nt.links.new(t.outputs[1], b.inputs['Alpha'])
+    b.inputs['Roughness'].default_value = .7
+    caso = np.random.default_rng(42)
+    vicine = [(-13, -14, 15), (-17.5, -6, 17), (17, -10, 16), (22, -16, 14), (13.5, 2, 17), (1.5, 6, 15)]
+    for x, y, alta in vicine + [(caso.uniform(-150, 150), caso.uniform(70, 125), caso.uniform(11, 17)) for _ in range(150)]:
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(x, y, alta * .49), rotation=(math.pi / 2, 0, math.atan2(-x, y + 62)))
+        o = bpy.context.object
+        o.scale = (alta * caso.choice((-1, 1)), alta, 1)
+        for q, l in zip(o.data.uv_layers[0].data, ((0, 0), (.5, 0), (.5, 1), (0, 1))):     # a sinistra del foglio c'è la palma di lato
+            q.uv = l
+        o.data.materials.append(m)
+
+
+# il mare fino all'orizzonte, oppure la terra battuta del campo
+m = bpy.data.materials.new('Mare' if 'nave' in SCENA else 'Terra')
 nt = m.node_tree
 b = nt.nodes['Principled BSDF']
-b.inputs['Base Color'].default_value, b.inputs['Roughness'].default_value = (.012, .035, .06, 1), .25
-onde, rilievo = nodo(nt, 'ShaderNodeTexNoise', Scale=.12, Detail=6), nodo(nt, 'ShaderNodeBump', Distance=2.0)
-nt.links.new(nt.nodes.new('ShaderNodeTexCoord').outputs['Object'], onde.inputs['Vector'])
-nt.links.new(onde.outputs[0], rilievo.inputs['Height'])
-nt.links.new(rilievo.outputs[0], b.inputs['Normal'])
-bpy.ops.mesh.primitive_plane_add(size=60000, location=(0, 0, -SCENA['ponte'] - .2))
+if 'nave' not in SCENA:
+    palme()
+    macchie, tinte = nodo(nt, 'ShaderNodeTexNoise', Scale=.09, Detail=8), nt.nodes.new('ShaderNodeValToRGB')
+    tinte.color_ramp.elements[0].position, tinte.color_ramp.elements[1].position = .42, .60
+    tinte.color_ramp.elements[0].color, tinte.color_ramp.elements[1].color = (.055, .075, .025, 1), (.34, .27, .18, 1)
+    nt.links.new(nt.nodes.new('ShaderNodeTexCoord').outputs['Object'], macchie.inputs['Vector'])
+    nt.links.new(macchie.outputs[0], tinte.inputs[0])
+    nt.links.new(tinte.outputs[0], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = .95
+else:
+    b.inputs['Base Color'].default_value, b.inputs['Roughness'].default_value = (.012, .035, .06, 1), .25
+    onde, rilievo = nodo(nt, 'ShaderNodeTexNoise', Scale=.12, Detail=6), nodo(nt, 'ShaderNodeBump', Distance=2.0)
+    nt.links.new(nt.nodes.new('ShaderNodeTexCoord').outputs['Object'], onde.inputs['Vector'])
+    nt.links.new(onde.outputs[0], rilievo.inputs['Height'])
+    nt.links.new(rilievo.outputs[0], b.inputs['Normal'])
+bpy.ops.mesh.primitive_plane_add(size=60000, location=(0, 0, -SCENA['ponte'] - .2 * ('nave' in SCENA)))
 bpy.context.object.data.materials.append(m)
 # il sole e il cielo dell'alba, con nuvole basse appena accennate: sfocate, bastano due rumori
 sole = bpy.data.lights.new('Sole', 'SUN')

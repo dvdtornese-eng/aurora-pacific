@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "tokyo", "data": "1942-04-18", "fuso": 9, "lat": 35.55, "lon": 140.05, "ora": 9.33, "livello": 2.0, "foschia": 0.85, "vento": [1.3, 0, 0.75], "rovesci": 3},
  "area": {"centro": [54000, 28500], "raggio_m": 10000, "tetto_m": 2500, "richiamo": "op2-m1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 1},
- "ripiego_modelli": {"hornet": "yorktown", "enterprise": "yorktown", "northampton": "minneapolis", "a5m": "a6m"},
+ "ripiego_modelli": {"hornet": "yorktown", "enterprise": "yorktown", "northampton": "minneapolis"},
  "punti": {
   "fabbrica": [-28945, 5, 3800],
   "campo": [-25750, 300, -620],

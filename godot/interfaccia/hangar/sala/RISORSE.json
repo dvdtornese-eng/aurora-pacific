@@ -1,5 +1,6 @@
 {
  "risorse": [
-  { "file": "edificio-hangar*", "origine": "modello Meshy del gioco «Industrial Hangar at Dawn» (app-sorgenti/aurora-squadron/pacifico/src/modelli/edificio-hangar.glb, strumenti/origine-modelli.json), convertito con strumenti/interfaccia/prepara-hangar.sh", "autore": "Aurora Pacific, con Meshy", "licenza": "meshy" }
+  { "file": "edificio-hangar*", "origine": "modello Meshy del gioco «Industrial Hangar at Dawn» (app-sorgenti/aurora-squadron/pacifico/src/modelli/edificio-hangar.glb, strumenti/origine-modelli.json), convertito con strumenti/interfaccia/prepara-hangar.sh", "autore": "Aurora Pacific, con Meshy", "licenza": "meshy" },
+  { "file": "alba.webp", "origine": "cielo, nuvole e mare del gioco fotografati con strumenti/interfaccia/alba (cuoci.gd: --ora=5.85 --livello=0.6 --tempo=400, profilo ultra; poi unisci.py)", "autore": "Aurora Pacific", "licenza": "propria" }
  ]
 }
