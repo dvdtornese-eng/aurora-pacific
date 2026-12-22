@@ -6,7 +6,7 @@ Come risana.py non inventa la forma. A differenza di quello tiene il dettaglio e
 quelli dei pezzi presi da altri originali nostri. Quando arriva un modello migliore questo passo si salta.
 
 ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al centro, y e z del file)
-  posa      {"muso": "+y", "apertura": m}: l'apertura che dà la misura giusta alla FUSOLIERA; le ali si sistemano con «pianta»
+  posa      {"muso": "+y", "apertura": m, "beccheggio": gradi di muso alto, se il file è seduto sul ruotino}: l'apertura che dà la misura giusta alla FUSOLIERA; le ali si sistemano con «pianta»
   via       [{"cilindro": [x, y, raggio], "z": [a, b], "verso": "dentro"} | {"scatola": [[x0, x1], [y0, y1], [z0, z1]]}]: facce rotte da cancellare; il buco
             si chiude piano. Con "tocca": true vanno via anche le facce che nella scatola hanno un vertice solo (spine). «dentro»: dal bordo del cilindro («orlo», m) solo le facce che guardano l'asse, cioè la fodera di una cappottatura
   specchio  "sx" | "dx": la metà buona dell'aereo si copia dall'altra parte (un'ala staccata, scritte alla rovescia): si taglia a x = 0
@@ -14,12 +14,19 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
   tappa     [{"dischi": [[x, z, raggio], …], "spesso": m}]: vani aperti sotto l'ala (carrello), richiusi con pelle nuova tirata fra i bordi.
             Con "raccorda": true tiene buoni tutti i punti del bordo: per spianare uno scalino fra due pelli a quote diverse. Con "punti":
             [[x, z, y], …] la pelle passa di lì invece che per il bordo (vano del ruotino: i portelli aperti nascondono il fianco)
+  bordo     [{"x": [a, b], "centro": [[y, z], [y, z]], "angoli": [-60, 100]}]: bordo d'attacco bucato dal carrello, rifatto fra due sezioni buone
   spiana    [{"centro": [z, y], "raggio": m, "x|y|z": [a, b] facoltativi}]: insegne in rilievo sui fianchi, la pelle torna tesa.
             Con "sotto": true centro = [x, z] e vale per la pelle che guarda in giù (vani del carrello richiusi); "sopra": true per quella in su
   morbido   {"giri": 1, "spigolo": 40}: suddivisioni, e angolo oltre il quale uno spigolo resta vivo. Con "fermo": true il disegno
             non scivola sulla pelle (pannelli dritti): da usare quando la texture dell'originale è buona
+            «giri» 0 = la maglia dell'originale è già fitta, non si tocca. Allora di solito va anche "texture_sue": true accanto a «rifinisci»:
+            si tengono le texture del file (8192) invece di ricopiarle; pezze e vetri prendono un punto di tinta e li ridipinge la livrea
   tesa      {"onda": 0.5}: via le ammaccature più corte di «onda» metri (vengono dai triangoli grandi e storti degli originali poveri).
             I punti si muovono al massimo di «fino» (0.02 m); spigoli, bordi d'attacco e dettagli stretti restano fermi
+  cabina    {"z": [a, b], "davanzale": [[z, y], …], "fondo": [[z, y], …], "vasca": mezza larghezza, "spesso": 0.015,
+             "vetri": [{"lato": "lati|dx|sx|sopra|davanti", "punti": […], "y"|"z": [a, b] fin dove arriva il taglio}],
+             "da": {"file", "origine", "tieni": [scatole con sedile, cruscotto, fianchi], "sposta", "tinta": [punti dell'interno], "facce"}}
+            tettuccio pieno che si apre: vetri tagliati nel telaio, cabina presa da un altro nostro originale. Escono «Vetro» e «Cabina» a parte
   stazioni, pianta   vedi forma.py
   innesti   [{"file", "origine": come in prepara_aereo, "pezzi": [{"cilindro": [x, y, raggio], "z": [a, b]}], "facce", "scala", "sposta": [x, y, z]}]
 """
@@ -56,6 +63,11 @@ def leggi_punti(m):
 def scrivi_punti(m, v):
     m.vertices.foreach_set('co', (v @ BL.T).astype(np.float32).ravel())
     m.update()
+
+
+def nel_gioco(x, y, z):
+    """un punto del sistema del gioco in quello di Blender"""
+    return Vector((x, -z, y))
 
 
 def cilindro(posto, z, lati=96):
@@ -423,6 +435,72 @@ def tappa(o, d):
         B.di(f'vano chiuso, lato {lato:+d}: {len(prove)} punti di pelle buona, scarto {np.abs(f(prove[:, :2]) - prove[:, 2]).max() * 1000:.0f} mm')
 
 
+def bordo(o, d):
+    """bordo d'attacco bucato (la gamba del carrello che esce da lì): fra due sezioni buone, x[0] e x[1], la pelle si rifà passando dall'una all'altra.
+    «centro»: [y, z] di un punto dentro l'ala a ognuna delle due sezioni; «angoli»: da dove a dove si rifà, 0 = in avanti, 90 = verso il basso.
+    Tutto ciò che in quello spicchio sta fuori dalla pelle nuova (gamba, ruota, portello) si taglia"""
+    ang = np.radians(np.linspace(*d['angoli'], 96))
+    versi = np.stack([-np.sin(ang), -np.cos(ang)], 1)             # (y, z) di ogni raggio
+    passi = np.linspace(0, 1, 25)
+    for lato in (1, -1):
+        bvh = P.albero(o)
+        raggi, buoni = [], []
+        for x, c in zip(d['x'], np.array(d['centro'], float)):
+            r = []
+            for v in versi:
+                da, a = (nel_gioco(lato * x, *(c + v * k)) for k in (d.get('entro', .9), 0))
+                h = bvh.ray_cast(da, a - da)[0]
+                if h is None:
+                    raise SystemExit(f'bordo: alla sezione x {x} un raggio non trova la pelle')
+                r.append((h - a).length)
+                buoni.append(h)
+            raggi.append(np.array(r))
+        tinta = pelle_buona(o, bvh, buoni[::4])
+
+        def spicchio(dentro, fuori):
+            """solido fra due distanze dalla pelle nuova (negativa = dentro l'ala)"""
+            bm = bmesh.new()
+            fogli = []
+            for piu in (dentro, fuori):
+                fogli.append([[bm.verts.new(nel_gioco(lato * (d['x'][0] * (1 - k) + d['x'][1] * k), *(np.array(d['centro'][0]) * (1 - k) + np.array(d['centro'][1]) * k
+                                                                                                       + v * (raggi[0][i] * (1 - k) + raggi[1][i] * k + piu)))) for i, v in enumerate(versi)] for k in passi])
+            n, m = len(passi), len(versi)
+            for f in fogli:
+                for i in range(n - 1):
+                    for j in range(m - 1):
+                        bm.faces.new((f[i][j], f[i + 1][j], f[i + 1][j + 1], f[i][j + 1]))
+            a, b = fogli
+            for i in range(n - 1):
+                for j in (0, m - 1):
+                    bm.faces.new((a[i][j], a[i + 1][j], b[i + 1][j], b[i][j]))
+            for j in range(m - 1):
+                for i in (0, n - 1):
+                    bm.faces.new((a[i][j], a[i][j + 1], b[i][j + 1], b[i][j]))
+            bmesh.ops.triangulate(bm, faces=bm.faces)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            if bm.calc_volume(signed=True) < 0:
+                bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            strato = bm.loops.layers.uv.new(o.data.uv_layers.active.name)
+            for g in bm.faces:
+                g.smooth = True
+                for l in g.loops:
+                    l[strato].uv = tinta
+            me = bpy.data.meshes.new('bordo')
+            bm.to_mesh(me)
+            bm.free()
+            for q in o.data.materials:
+                me.materials.append(q)
+            s = bpy.data.objects.new('bordo', me)
+            bpy.context.scene.collection.objects.link(s)
+            return s
+        su = d.get('sporge', .002)
+        for che, s in (('DIFFERENCE', spicchio(0, d.get('entro', .9))), ('UNION', spicchio(-d.get('spesso', .1), su))):
+            opera(o, s, che)
+            bpy.data.objects.remove(s)
+        senza_vuoti(o)
+        B.di(f'bordo d\'attacco rifatto, lato {lato:+d}, da x {d["x"][0]} a {d["x"][1]}')
+
+
 def riempi(o, d):
     """vetri che nell'originale mancano (telai vuoti): un solido scuro appena dentro i telai, che restano in rilievo. «sezioni»: [z, [[x, y]…]]
     dalla mezzeria in alto al fianco in basso, metà destra; «cupola»: centro e raggi. «tinta»: punti di vetro dell'originale, da cui si prende il colore"""
@@ -536,16 +614,7 @@ def opera(a, b, che):
 
 def innesta(corpo, g, cartella):
     """un pezzo preso da un altro originale nostro (elica, motore), alla misura di questo aereo"""
-    prima = set(bpy.context.scene.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(cartella, g['file']), merge_vertices=True)
-    nuovi = [o for o in bpy.context.scene.objects if o not in prima]
-    altro = next(o for o in nuovi if o.type == 'MESH')
-    raddrizza(altro, g['origine'])
-    for o in nuovi:
-        if o != altro:
-            bpy.data.objects.remove(o)
-    if P.chiudi_buchi(altro):
-        raise SystemExit(f'{g["file"]}: non è un solido chiuso')
+    altro = apri(cartella, g)
     presi = []
     for p in g['pezzi']:
         k = P.copia(altro, 'innesto')
@@ -589,6 +658,166 @@ def innesta(corpo, g, cartella):
     k.data.polygons.foreach_set('material_index', np.full(len(k.data.polygons), i, np.int32))
     B.di(f'innesto da {g["file"]}: {len(k.data.polygons)} facce')
     return k
+
+
+def apri(cartella, g):
+    """un altro originale nostro, raddrizzato e chiuso, da cui prendere un pezzo"""
+    prima = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(cartella, g['file']), merge_vertices=True)
+    nuovi = [o for o in bpy.context.scene.objects if o not in prima]
+    altro = next(o for o in nuovi if o.type == 'MESH')
+    raddrizza(altro, g['origine'])
+    for o in nuovi:
+        if o != altro:
+            bpy.data.objects.remove(o)
+    if P.chiudi_buchi(altro):
+        raise SystemExit(f'{g["file"]}: non è un solido chiuso')
+    return altro
+
+
+def cabina(o, d, cartella):
+    """apre un tettuccio pieno: dentro si svuota, i vetri si tagliano nel telaio e la cabina è quella di un altro aereo nostro.
+    Torna (Vetro, Cabina): due oggetti a parte, che prepara_aereo.py monta dopo la livrea"""
+    intero, bvh = P.copia(o, 'intero'), P.albero(o)
+    altro = apri(cartella, d['da'])
+    tenuti = None                                                 # dell'altro si tengono sedile, cruscotto e fianchi: non il telaio del suo tettuccio
+    for q in d['da']['tieni']:
+        s = scatola(q)
+        if tenuti:
+            opera(tenuti, s, 'UNION')
+            bpy.data.objects.remove(s)
+        else:
+            tenuti = s
+    for x in (altro, tenuti):
+        x.data.transform(Matrix.Translation(nel_gioco(*d['da']['sposta'])))
+    alla = P.albero(altro)
+    tinta = pelle_buona(altro, alla, [nel_gioco(*q) for q in d['da']['tinta']])
+    zs = np.linspace(*d['z'], 90)
+    soglia = np.interp(zs, *np.array(d['davanzale'], float).T)
+    fondo = np.interp(zs, *np.array(d['fondo'], float).T)
+    ang = np.radians(np.linspace(0, 180, 73))
+    raggi = []
+    for z, y in zip(zs, soglia):
+        r = []
+        for a in ang:
+            v = Vector((math.cos(a), 0, math.sin(a)))
+            c = nel_gioco(0, y, z)
+            h = bvh.ray_cast(c + v * d.get('entro', .75), -v)[0]
+            r.append((h - c).length if h else 0)
+        raggi.append(np.array(r))
+    raggi = np.array(raggi)
+
+    def dentro(piu, sotto=None):
+        """il vuoto del tettuccio, più la vasca sotto il davanzale; «piu» lo allarga"""
+        bm = bmesh.new()
+        file = []
+        for i, z in enumerate(zs):
+            r = np.maximum(raggi[i] - d.get('spesso', .015) + piu, .01)
+            q = [(x * k, soglia[i] + max(y * k, 0)) for x, y, k in zip(np.cos(ang), np.sin(ang), r)]
+            m, giu = min(d['vasca'], r[0], r[-1]) + 0, min(fondo[i], soglia[i] - .02) - piu
+            q = [(m, giu), (m, soglia[i] - .015)] + q + [(-m, soglia[i] - .015), (-m, giu)]
+            zz = z + (-piu if i == 0 else piu if i == len(zs) - 1 else 0)
+            file.append([bm.verts.new(nel_gioco(x, y, zz)) for x, y in q])
+        n = len(file[0])
+        for a, b in zip(file, file[1:]):
+            for j in range(n):
+                bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]))
+        for f in (file[0], file[-1]):
+            c = bm.verts.new(sum((v.co for v in f), Vector()) / n)
+            for j in range(n):
+                bm.faces.new((f[j], f[(j + 1) % n], c))
+        return in_scena(bm)
+
+    def in_scena(bm, uv=None, materiali=None):
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if bm.calc_volume(signed=True) < 0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        me = bpy.data.meshes.new('cabina')
+        bm.to_mesh(me)
+        bm.free()
+        s = bpy.data.objects.new('cabina', me)
+        bpy.context.scene.collection.objects.link(s)
+        return s
+
+    def tinteggia(s, uv, di):
+        """facce di un attrezzo: un punto solo della texture di chi lo subisce"""
+        for m in di.data.materials:
+            s.data.materials.append(m)
+        strato = s.data.uv_layers.new(name=di.data.uv_layers.active.name)
+        for l in strato.data:
+            l.uv = uv
+        return s
+
+    def vetro(g, piu=0.0):
+        """il prisma di un vetro: di lato (z, y), dall'alto (x, z) o davanti (x, y)"""
+        q = np.array(g['punti'], float)
+        c = q.mean(0)
+        q = c + (q - c) * (1 + piu / np.abs(q - c).max(0))
+        s = -1 if g['lato'] == 'sx' else 1
+        if g['lato'] == 'sopra':
+            a, b = ([nel_gioco(x, y, z) for x, z in q] for y in g['y'])
+        elif g['lato'] == 'davanti':
+            a, b = ([nel_gioco(x, y, z) for x, y in q] for z in g['z'])
+        else:
+            a, b = ([nel_gioco(s * x, y, z) for z, y in q] for x in g.get('x', [.02, 1.0]))
+        bm = bmesh.new()
+        a, b = [bm.verts.new(v) for v in a], [bm.verts.new(v) for v in b]
+        bm.faces.new(a)
+        bm.faces.new(b)
+        for j in range(len(a)):
+            k = (j + 1) % len(a)
+            bm.faces.new((a[j], a[k], b[k], b[j]))
+        return in_scena(bm)
+
+    mio = pelle_buona(o, bvh, [nel_gioco(s * .3, y, z) for s in (1, -1) for z, y in d['davanzale']])
+    vuoto = tinteggia(dentro(0), mio, o)
+    opera(o, vuoto, 'DIFFERENCE')
+    lastre = []
+    for g in [h for g in d['vetri'] for h in ([g] if g['lato'] != 'lati' else [{**g, 'lato': 'dx'}, {**g, 'lato': 'sx'}])]:
+        k = P.copia(intero, 'lastra')
+        t = tinteggia(vetro(g, .008), mio, o)
+        opera(k, t, 'INTERSECT')
+        bpy.data.objects.remove(t)
+        bm = bmesh.new()
+        bm.from_mesh(k.data)
+        fuori = lambda p: (lambda h: h[0] is None or h[3] > 3e-4)(bvh.find_nearest(p))
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if fuori(f.calc_center_median()) or any(fuori(v.co) for v in f.verts)], context='FACES')
+        bm.normal_update()
+        for v in bm.verts:
+            v.co -= v.normal * d.get('vetro_dentro', .006)
+        bm.to_mesh(k.data)
+        bm.free()
+        if not len(k.data.polygons):
+            raise SystemExit(f'cabina: il vetro {g} non trova la pelle')
+        lastre.append(k)
+        t = tinteggia(vetro(g), mio, o)
+        opera(o, t, 'DIFFERENCE')
+        bpy.data.objects.remove(t)
+    B.solo(lastre[0])
+    for k in lastre[1:]:
+        k.select_set(True)
+    bpy.ops.object.join()
+    lastre[0].name = lastre[0].data.name = 'Vetro'
+    lastre[0].data.materials.clear()
+    B.riduci(lastre[0], d.get('facce_vetro', 900), 1e-6)
+    # la cabina: ciò che l'altro aereo ha in quel vuoto, più una fodera di 4 mm sulla vasca, dove il suo abitacolo è più largo del nostro
+    fodera, posto = tinteggia(dentro(.004), tinta, altro), dentro(0)
+    k = P.copia(fodera, 'Cabina')
+    alto = [[-1, 1], [0, 0], [d['z'][0] - .5, d['z'][1] + .5]]
+    alto[1] = [float(soglia.min()) - .01, 5]
+    alto = tinteggia(scatola(alto), tinta, altro)
+    opera(k, tinteggia(posto, tinta, altro), 'DIFFERENCE')
+    opera(k, alto, 'DIFFERENCE')
+    opera(altro, tinteggia(tenuti, tinta, altro), 'INTERSECT')
+    opera(altro, fodera, 'INTERSECT')
+    B.riduci(altro, d['da'].get('facce', 60000), 1e-6)
+    opera(k, altro, 'UNION')
+    for x in (altro, tenuti, fodera, posto, alto, vuoto, intero):
+        bpy.data.objects.remove(x)
+    k.name = k.data.name = 'Cabina'
+    B.di(f'cabina aperta: {len(k.data.polygons)} facce dentro, {len(lastre[0].data.polygons)} di vetro')
+    return lastre[0], k
 
 
 def ricopia(o, lato):
@@ -660,11 +889,14 @@ def main():
         if x != o:
             bpy.data.objects.remove(x)
     togli_rotti(o, r)
-    ammorbidisci(o, r['morbido'])
+    if r['morbido']['giri']:
+        ammorbidisci(o, r['morbido'])
     if r.get('tesa'):
         tesa(o, r['tesa'])
     if r.get('spiana'):
         spiana(o, r['spiana'])
+    for d in r.get('bordo', []):
+        bordo(o, d)
     for d in r.get('tappa', []):
         tappa(o, d)
     for d in r.get('riempi', []):
@@ -686,11 +918,16 @@ def main():
         k = innesta(o, g, a.innesti or os.path.dirname(a.originale))
         opera(o, k, 'UNION')
         bpy.data.objects.remove(k)
-    B.solo(o)
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(r['morbido'].get('ombra', 40)))
+    pezzi = cabina(o, r['cabina'], a.innesti or os.path.dirname(a.originale)) if 'cabina' in r else ()
+    for x in (*pezzi, o):
+        B.solo(x)
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(r['morbido'].get('ombra', 40)))
     B.di('misure', (leggi_punti(o.data).max(0) - leggi_punti(o.data).min(0)).round(3).tolist(), len(o.data.polygons), 'facce')
     if a.fino == 'forma':
         bpy.ops.wm.save_as_mainfile(filepath=a.uscita[:-4] + '.blend')
+        return
+    if r.get('texture_sue'):
+        B.esporta([o, *pezzi], a.uscita)
         return
     col, orm, nor = ricopia(o, a.lato)
     base = a.uscita[:-4]
@@ -698,7 +935,7 @@ def main():
     o.data.materials.clear()
     o.data.materials.append(B.materiale_gioco('Rifinito', *f))
     o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
-    B.esporta([o], a.uscita)
+    B.esporta([o, *pezzi], a.uscita)
 
 
 if __name__ == '__main__':
