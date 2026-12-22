@@ -89,13 +89,13 @@ func scegli(id_missione: StringName, scelte: Dictionary = {}) -> bool:
 	return d is Dictionary
 
 
-## nel browser ciò che serve alla missione scelta arriva adesso, prima del briefing. Falso se chi gioca ci rinuncia; dove il gioco è
-## intero non aspetta niente. Prima si lascia ciò che serviva a quella di prima
+## nel browser ciò che serve alla missione scelta arriva adesso, prima del briefing, e il volo si prepara la prima volta che la si
+## sceglie. Falso se chi gioca ci rinuncia; dove il gioco è intero non aspetta niente. Prima si lascia ciò che serviva a quella di prima
 func _fai_arrivare() -> bool:
 	if _scarico != null:                    # ne sta già arrivando una
 		return false
 	var servono: Array[StringName] = Pacchetti.della_missione(missione)
-	if Pacchetti.mancano(servono).is_empty():
+	if Pacchetti.mancano(servono).is_empty() and (_preparate.has(StringName(missione["id"])) or not Attesa.solo_menu()):
 		return true
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
