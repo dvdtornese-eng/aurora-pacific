@@ -76,9 +76,13 @@ Ora, tempo e vento li stabilisce la missione e li scrive `Mondo.imposta(ora, liv
 - **Nomi delle parti** (perno già sulla cerniera, asse x del perno verso destra): `Elica`, `Elica_2`… · `Alettone_sx`, `Alettone_dx` · `Equilibratore` · `Timone` · `Flap_sx`, `Flap_dx` · `Tettuccio` · `Vetro` · `Cabina` · `Torretta_1`… Navi: `Torre_1`…, `Radar`, `Ascensore_1`…
 - **Meccanismi** come animazioni nel file: `carrello` (inizio = su, fine = giù), `gancio`, `ali_piegate`, `tettuccio`.
 - **Pezzi che si staccano**: `Pezzo_ala_sx`, `Pezzo_ala_dx`, `Pezzo_coda`; gli stessi nomi che usa `Evento.PEZZO_PERSO`, senza `Pezzo_`.
-- `scheda.json`, obbligatori: `id, categoria, nome, versione, misure [larghezza, altezza, lunghezza], scena, dal, al, licenza, triangoli {vicino, lontano}, texture_px, uso`; `punti` in metri: `occhi, bocche, eliche, scarichi, luci, carichi, serbatoi`; `elica_verso` 1 = oraria vista dalla cabina. I numeri di volo stanno in `dati/aerei/<id>.json`, non qui.
+- **I `.glb` non contengono immagini**: solo geometria, nomi, animazioni e materiali col loro nome. Le texture stanno accanto e le mette `mezzi/viste/vestito.gd`, piene o a metà misura secondo il dispositivo. Il nome del materiale dice il file: «vernice» → `<id>_colore|_orm|_normali.webp`; qualunque altro nome → `<id>_<materiale>_<mappa>.webp`; «vetro» non ha immagini; «lontano» ha solo `<id>_lontano_colore.webp`. Con `_telefono` in fondo la versione a metà misura; con `<id>_<livrea>_colore.webp` un'altra livrea. `orm` = occlusione, ruvidità, metallo.
+- `<id>.tscn`: un `Node3D` con due figli, `Vicino` e `Lontano`. La distanza del cambio è `lontano_da` nella scheda.
+- `scheda.json`, obbligatori: `id, categoria, nome, versione, misure [larghezza, altezza, lunghezza], scena, dal, al, licenza, triangoli {vicino, lontano}, texture_px, uso`; `scatola` [angolo minimo, angolo massimo] rispetto allo zero del modello; `punti` in metri: `occhi` (ci siede il pilota), `bocche, eliche, scarichi, luci, carichi, serbatoi`; `elica_verso` 1 = oraria vista dalla cabina. I numeri di volo stanno in `dati/aerei/<id>.json`, non qui.
 
 - **Texture compresse per la scheda grafica**: nel file `.import` `compress/mode=2`, per le normali anche `compress/normal_map=1`. Quelle estratte da un `.glb` nascono senza, e pesano cinque volte tanto: il controllo le ferma. Chi ha una ragione la scrive nel suo `RISORSE.json`, campo `senza_compressione`.
+
+Un aereo dall'originale di Meshy: `strumenti/modelli/prepara_aereo.py` con una ricetta in `strumenti/modelli/ricette/` (tagli, cerniere, vani, texture, versione da lontano, scheda). Il file vicino è uno solo e rispetta il tetto del telefono: ai passaggi intermedi pensa Godot da sé.
 
 | Tetto di triangoli | Vicino, computer | Vicino, telefono | Lontano |
 |---|---|---|---|
@@ -90,7 +94,7 @@ Valori di partenza: li conferma o li corregge la misura su iPhone in G2.
 
 ## 8. Eventi
 
-L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme.
+L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme. `STRUMENTO` spegne (forza 0) o riaccende (1) bussola, mappa, velocita, quota o radio del giocatore: HUD e cabina lo ascoltano, il volo non cambia.
 
 ## 9. Dati
 

@@ -36,6 +36,7 @@ enum Tipo {
 	OBIETTIVO,          ## nome = chiave, forza: 0 = nuovo, 1 = riuscito, -1 = fallito
 	FASE,               ## la missione cambia fase: nome = chiave della fase
 	FINE,               ## nome = vittoria, sconfitta, abbandono
+	STRUMENTO,          ## uno strumento del giocatore: nome = bussola, mappa, velocita, quota, radio; forza 0 = spento, 1 = acceso
 }
 
 var tipo: Tipo

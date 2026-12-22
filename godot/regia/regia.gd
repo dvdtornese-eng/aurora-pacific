@@ -184,7 +184,7 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
 	var per: Vector3 = Vector3(schermo.x, schermo.y, soggetto.get_instance_id())
 	if per != _k_per:
-		_k = Inquadratura.allontana(soggetto.misure(), Inquadratura.CROCIERA, camera.fov, schermo)
+		_k = Inquadratura.allontana(soggetto.misure(), Inquadratura.CROCIERA, camera.fov, schermo, soggetto.centro())
 		_k_per = per
 	var lontana: float = Inquadratura.distanza(vel) * _k
 	var su: float = Inquadratura.SOPRA * _k
