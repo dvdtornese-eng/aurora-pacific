@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: i pensieri li dicono gli inneschi della missione, così si sentono anche se il filmato si salta. Mezzogiorno: sole quasi a picco, mare vuoto, nuvole bianche tutte uguali molto più in basso. Nessuno parla alla radio: tutto passa dagli occhi. Il filmato insegna una cosa sola: guardare il capo. Numeri di ripresa da rifinire guardandola.",
+ "id": "op1-g2",
+ "comandi_fermi": true,
+ "vero": "I bimotori della Marina giapponese in volo stretto a tremila metri, partiti al mattino dalle Marshall; il tempo rotto, con le nuvole e la pioggia più basse.",
+ "inventato": "Questo equipaggio e il suo posto nella formazione; il numero sulle code.",
+ "inquadrature": [
+  { "dura": 3.2, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-46, -7, -58], "a": [-38, -6, -47], "guarda": [10, 1, 26], "fov": [46, 42], "mano": 0.25,
+   "in_piedi": { "da": [-40, -9, -84], "a": [-34, -8, -72], "guarda": [4, 1, 16], "fov": [58, 54] },
+   "nota": "Davanti al capo, un po' più in basso: due bimotori e il Tre, uno dietro l'altro, le ali quasi si toccano. Vengono verso di noi, piccoli contro tutto quel cielo. Suono: tanti motori insieme, bassi e regolari, da ore." },
+  { "dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [-7.5, 1.6, -17], "a": [-6.2, 1.2, -14.5], "guarda": [0, -0.1, -6], "fov": [44, 39], "vicino": 0.2, "mano": 0.2,
+   "in_piedi": { "da": [-6.5, 2.2, -23], "a": [-5.4, 1.8, -20], "guarda": [0, 0, -4], "fov": [54, 48] },
+   "nota": "Il muso di vetro del Tre, da vicino: lì dentro c'è un uomo sdraiato che vede solo mare. Suono: il vento sul vetro, un ronzio che trema." },
+  { "dura": 2.8, "camera": "legata", "chi": "gregario_3", "assetto": "rotta", "da": [30, 52, 88], "a": [24, 45, 74], "guarda": [0, -10, -24], "fov": [50, 46], "mano": 0.2,
+   "in_piedi": { "da": [18, 66, 112], "a": [14, 58, 96], "guarda": [0, -10, -14], "fov": [58, 54] },
+   "nota": "Dall'alto, dietro la formazione: le croci verdi degli aerei e, molto più sotto, le nuvole bianche. Da qualche parte là sotto c'è un'isola. Suono: i motori più lontani." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [13, 3.2, 17], "a": [11, 2.8, 14.5], "guarda_chi": "gregario_1", "fov": [48, 42], "vicino": 0.2, "mano": 0.25,
+   "in_piedi": { "da": [7, 4.6, 24], "a": [6, 4.2, 21], "fov": [56, 48] },
+   "nota": "Sopra la spalla del Tre, verso il capo: l'obiettivo stringe su di lui e tutto il resto esce. È lui che bisogna guardare, sempre. Suono: i motori calano piano, resta un respiro." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [9, 6, 34], "guarda": [0, 1.5, -40], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [6, 7.5, 42], "guarda": [0, 1.5, -40], "fov": [58, 60] },
+   "nota": "Dietro al Tre: davanti a sinistra il capo, più avanti gli altri sei. La camera si ferma dove comincia il gioco. Suono: solo i motori." }
+ ]
+}

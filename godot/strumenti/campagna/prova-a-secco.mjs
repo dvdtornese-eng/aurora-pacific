@@ -133,7 +133,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     if (c.tipo === 'mitraglia') mitraglia(g, c, v);
     else if (c.bersagli) {
       const meta = luogoFisso(c.bersagli[1] ?? c.bersagli[0]), d = piano(g.p, meta), silura = c.tipo === 'silura', dritto = c.tipo === 'bombarda';
-      if (d > 5) muovi(g, [meta[0], silura ? 40 : g.p[1], meta.at(-1)], v);
+      if (d > 5) muovi(g, [meta[0], silura ? 40 : c.quota_m ?? g.p[1], meta.at(-1)], v);
       c.bersagli.forEach((b, i) => {
         if (g.t_sgancio[i] !== undefined || g.sezioni[i] <= 0) return;
         const viaggio = silura ? Math.max(0, piano(g.p, luogoFisso(b))) / (g.carico === 'siluro_91' ? SILURO_91 : SILURO) : dritto ? cadutaBomba(g.p[1]) : cadutaBomba(c.sgancio_quota_m, PICCHIATA * Math.sin(RIPIDA));
