@@ -1,0 +1,48 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_luzon.py: non modificare a mano.",
+ "aree": {
+  "piana": {
+   "x0": -24576.0,
+   "z0": -30720.0,
+   "lati": [
+    2048,
+    2048
+   ],
+   "passo": 24.0,
+   "piante": false
+  },
+  "clark": {
+   "x0": -6144.0,
+   "z0": -6144.0,
+   "lati": [
+    1536,
+    1536
+   ],
+   "passo": 8.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 150.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.3,
+  0.225,
+  0.14
+ ],
+ "foresta": [
+  1.45,
+  1.55,
+  1.0
+ ]
+}

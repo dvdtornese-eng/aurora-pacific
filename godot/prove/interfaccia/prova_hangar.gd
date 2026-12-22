@@ -213,6 +213,33 @@ func prova_cambio_rapido_senza_doppioni() -> void:
 	dopo(v)
 
 
+## Mostrare un aereo la prima volta fermava tutto per 0,6-0,75 secondi. Qui il tempo si misura sul processore, senza scheda grafica;
+## il tetto è largo perché le macchine delle prove sono lente e fanno altro: conta il migliore di cinque.
+func prova_montare_un_aereo_non_ferma_il_gioco() -> void:
+	for id: StringName in CatalogoHangar.aerei():
+		var s: SchedaMezzo = CatalogoHangar.scheda(id)
+		var scena: PackedScene = load(s.scena) as PackedScene
+		var chiave: String = AereoHangar._chiave(s, HangarScena.MUSO)
+		var meglio: float = INF
+		var a: AereoHangar = null
+		for i: int in 5:
+			AereoHangar._pose.erase(chiave)
+			if a != null:
+				a.free()
+			a = AereoHangar.new()
+			radice.add_child(a)
+			var t: int = Time.get_ticks_usec()
+			a.prepara(s, scena, HangarScena.MUSO)
+			meglio = minf(meglio, (Time.get_ticks_usec() - t) / 1000.0)
+		verifica(meglio < 300.0, "%s si monta in %.0f ms (tetto 300)" % [id, meglio])
+		# gli estremi toccano davvero i bordi dell'ingombro
+		var scatola: AABB = AABB(a.punti[0], Vector3.ZERO)
+		for q: Vector3 in a.punti:
+			scatola = scatola.expand(q)
+		vicino(scatola.position.distance_to(a.ingombro.position) + scatola.end.distance_to(a.ingombro.end), 0.0, 0.02, "%s: i punti estremi arrivano ai bordi" % id)
+		a.free()
+
+
 func prova_sui_telefoni_la_scena_si_ferma() -> void:
 	var v: Dictionary = prima()
 	var h: HangarScena = _hangar(schermo("390x844"))

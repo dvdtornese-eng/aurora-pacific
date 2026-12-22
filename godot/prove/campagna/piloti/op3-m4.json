@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"dopo": "sotto", "fai": "caccia", "chi": ["prua"], "bassa": 25},
+  {"dopo": "sotto", "fai": "caccia", "chi": ["capitano", "poppa"], "bassa": 25},
+  {"dopo": "seconda", "fai": "vai", "dove": "alto_nord", "quota": 2400},
+  {"dopo": "finiti", "fai": "vai", "dove": [1500, -2500], "quota": 2400},
+  {"fai": "caccia", "chi": ["val"]}
+ ]
+}
