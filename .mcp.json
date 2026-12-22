@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "godot": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--exclude-newer", "2026-12-20T00:00:00Z",
+        "--from", "godot-editor-mcp==2026.12.11",
+        "godot-editor-mcp"
+      ],
+      "env": {
+        "GODOT_MCP_TRANSPORT": "stdio",
+        "GODOT_MCP_BRIDGE_URL": "ws://127.0.0.1:9080",
+        "GODOT_MCP_APPROVAL_MODE": "default",
+        "GODOT_MCP_CHECK_UPDATES": "false",
+        "FASTMCP_CHECK_FOR_UPDATES": "off",
+        "FASTMCP_SHOW_SERVER_BANNER": "false",
+        "GODOT_MCP_GODOT_BIN": "${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
+      }
+    },
+    "blender": {
+      "type": "stdio",
+      "command": "bash",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/strumenti-ia/avvia-blender-mcp.sh"],
+      "env": {
+        "BLENDER_MCP_HOST": "127.0.0.1",
+        "BLENDER_MCP_PORT": "9876",
+        "BLENDER_PATH": "${BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
+      }
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${AURORA_GITHUB_TOKEN:-}",
+        "X-MCP-Readonly": "true",
+        "X-MCP-Toolsets": "context,repos,issues,pull_requests,actions",
+        "X-MCP-Lockdown": "true"
+      }
+    }
+  }
+}
