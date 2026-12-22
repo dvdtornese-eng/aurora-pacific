@@ -235,3 +235,82 @@ func prova_op9_g1_chi_lo_abbatte() -> void:
 	verifica(not b.storia.scattati.has(&"racconta"), "op9-g1: chi è caduto non racconta")
 	uguale(dopo_il_silenzio, 0, "op9-g1: dopo il silenzio la nave non parla più")
 	verifica(senza_segno > 0, "op9-g1: chi arriva basso non ha segno finché non lo si vede")
+
+
+## op9-m3, il gesto: finché l'Akizuki spara non si passa. Con le mitragliatrici la si fa tacere, e da lì alla Zuiho non spara più nessuno
+func prova_op9_m3_la_porta() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-m3", 0.5, 1)
+	for id: StringName in [&"prima_lui", &"varco", &"bomba_via", &"fuori_uso", &"salta", &"dal_sole", &"colpita", &"vanno_via"]:
+		verifica(b.storia.scattati.has(id), "op9-m3: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"il_terzo"), "op9-m3: se la scorta tace gli Avenger passano tutti e tre")
+	var tace: Battaglia = _op9_m3_fino_a(&"varco", [])
+	var accese: Array = tace.batterie.filter(func(x: Batteria) -> bool: return x.accesa and String(x.nome).begins_with("akizuki"))
+	verifica(tace.storia.scattati.has(&"varco") and accese.is_empty(), "op9-m3: dopo il varco l'Akizuki tace (ancora accese: %d)" % accese.size())
+	verifica(tace.storia.scattati.get(&"varco", 999.0) - tace.storia.scattati.get(&"prima_lui", 0.0) >= 3.0, "op9-m3: farla tacere è un lavoro, non un lampo")
+
+
+## chi va dritto alla portaerei con l'Akizuki sveglia: il fuoco raddoppia, gli Avenger aspettano, partono lo stesso e uno non torna
+func prova_op9_m3_chi_salta_la_scorta() -> void:
+	var b: Battaglia = _op9_m3_fino_a(&"", [1])
+	nota("senza passare dalla scorta: %s a %.0f s, salute %.2f" % [b.esito, b.secondi(), b.giocatore.salute])
+	for id: StringName in [&"punisce", &"senza_varco", &"il_terzo"]:
+		verifica(b.storia.scattati.has(id), "op9-m3: chi salta la scorta passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"varco"), "op9-m3: l'Akizuki non ha mai taciuto")
+	var giu: int = b.gruppi[&"avenger"].membri.filter(func(a: Aereo) -> bool: return not a.vivo).size()
+	verifica(giu >= 1, "op9-m3: un Avenger almeno non torna (giù %d)" % giu)
+
+
+## la seconda occasione: le bombe buttate prima del tempo non chiudono la missione. Si tengono giù i serventi e colpisce l'altra coppia
+func prova_op9_m3_bombe_buttate() -> void:
+	var b: Battaglia = _op9_m3_fino_a(&"", [], 30.0)
+	nota("bombe in mare a 30 s: %s a %.0f s" % [b.esito, b.secondi()])
+	for id: StringName in [&"finite", &"apri_tu", &"aperta", &"presa_da_loro"]:
+		verifica(b.storia.scattati.has(id), "op9-m3: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"sul_ponte"), "op9-m3: la bomba non è sua")
+	verifica(b.storia.scattati.get(&"aperta", 0.0) - b.storia.scattati.get(&"apri_tu", 0.0) >= 3.0, "op9-m3: «apri» non riesce appena compare")
+	uguale(b.esito, &"vittoria", "op9-m3: senza bombe si vince ancora")
+
+
+## le nuvole stanno ferme sulla mappa: chi sposta le navi rischia di metterle sotto un banco e nessuno vede più il bersaglio
+func prova_op9_m3_si_vedono_le_navi() -> void:
+	var m: Dictionary = Campagna.missione(&"op9-m3")
+	var ambiente: Dictionary = m["ambiente"]
+	var vento: Vector3 = _vettore(ambiente["vento"])
+	var meteo: Object = (load("res://nuvole/meteo.gd") as GDScript).new()
+	meteo.call(&"genera", ambiente["livello"], Vector2(vento.x, vento.z))
+	for nave: Dictionary in m["navi"]:
+		if nave["id"] not in ["zuiho", "akizuki"]:
+			continue
+		var va: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(nave["rotta"])) * float(nave["nodi"]) * 0.5144
+		for t: float in [50.0, 80.0, 110.0, 140.0, 170.0]:
+			var ponte: Vector3 = _vettore(nave["pos"]) + Vector3.UP * 30.0 + (va - vento) * t
+			for da: Vector3 in [Vector3(-1900, 1300, 1900), Vector3(-1500, 900, 2300), Vector3(-2300, 1100, 300), Vector3(0, 1500, 0)]:
+				var nuvola: float = 0.0
+				for k: int in 40:
+					var p: Vector3 = ponte + da * (k / 40.0)
+					nuvola = maxf(nuvola, float(meteo.call(&"densita_meteo", p.x, p.y, p.z)))
+				verifica(nuvola < 0.3, "op9-m3: a %.0f s niente nuvole fra la %s e chi arriva da %s (%.2f)" % [t, nave["id"], da, nuvola])
+
+
+static func _vettore(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+## op9-m3 giocata con la mano di prova: senza i passi del copione indicati, e se si vuole con le bombe buttate via a `butta` secondi
+func _op9_m3_fino_a(innesco: StringName, senza: Array[int], butta: float = INF) -> Battaglia:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-m3").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op9-m3", 1) as PilotaMissione
+	chi.bravura = 0.5
+	var tolti: int = 0
+	for i: int in senza:
+		chi._copione.remove_at(i - tolti)
+		tolti += 1
+	while not b.finita and b.secondi() < 600.0 and not (innesco != &"" and b.storia.scattati.has(innesco)):
+		var c: ComandiVolo = chi.decidi(b)
+		if b.secondi() >= butta and b.giocatore.carico_rimasto > 0:
+			c.sgancio = b.passo_n % 60 < 10
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+	return b

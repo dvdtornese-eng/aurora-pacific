@@ -58,6 +58,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op9-g1 «Venti Zero per l'esca» | A6M Zero | 6.5 minuti | [op9-g1.md](giocabili/op9-g1.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
 | op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
+| op9-m3 «Capo Engaño» | F6F Hellcat | 4.5 minuti | [op9-m3.md](giocabili/op9-m3.md) |
 | op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
 | op9-s2 «Guardia sul golfo» | P-38 Lightning | 5 minuti | [op9-s2.md](giocabili/op9-s2.md) |
 
@@ -182,8 +183,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 |---|---|---|---|
 | `radio` | `battuta` battuta, `da?` gruppo, `urgente?` si_no | Evento RADIO con la chiave in «nome». «battuta» può essere un elenco: se l'innesco si ripete, se ne dice una per volta, in ordine. Con «da» parla solo se quel gruppo ha ancora qualcuno vivo. Urgente passa davanti alle altre in coda; una battuta che aspetta da più di 8 secondi si butta | G2 |
 | `compito` | `gruppo` gruppo, `compito` compito | cambia il compito del gruppo; quello di prima finisce lì | G2 |
-| `entra` | `gruppo` gruppo, `accanto?` vicino_a, `arriva?` arrivo | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista. Comincia alla partenza scritta nel gruppo; con «accanto» (dal formato 11), { a, scarto }, comincia invece vicino a dove è in quel momento quell'aereo, sulla sua rotta: serve a chi piomba alle spalle del giocatore, dovunque sia arrivato. Con «arriva» (dal formato 11) il punto non è quello del gruppo ma si calcola in quel momento: {a, m, gradi, su} = a m metri da a, a gradi dal suo muso (+ = destra), su metri più in alto, rivolto verso di lui | atto 1 |
-| `ripara` | `chi` soggetto | l'aereo torna com'era alla partenza e una nave perde i segni delle bombe già prese, incendi compresi. Chi sta cadendo o affonda non si ripara. Serve alle ondate | modi |
+| `entra` | `gruppo` gruppo, `accanto?` vicino_a | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista. Comincia alla partenza scritta nel gruppo; con «accanto» (dal formato 11), { a, scarto }, comincia invece vicino a dove è in quel momento quell'aereo, sulla sua rotta: serve a chi piomba alle spalle del giocatore, dovunque sia arrivato | atto 1 |
 | `fase` | `id` testo | Evento FASE: lo ascoltano musica e regia | G2 |
 | `ripresa` | nessuno | salva il punto di ripresa: l'intero stato della partita in quel passo | G2 |
 | `contraerea` | `stato` fuoco o ferma, `elenco?` contraeree | accende o spegne le batterie, tutte o solo quelle in elenco | G2 |
@@ -284,6 +284,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op4-m3` per appontare: la voce che legge le palette (`sentiero`), la nave chiusa e quella aperta, gli aerei parcheggiati, il secondo tentativo, e per due parti della stessa missione unite da un taglio in nero
    - `op5-m1` per chi piomba alle spalle: un gruppo che entra accanto a dove si è in quel momento, la fuga dritta come gesto, un compagno da liberare cadendo dall'alto, l'arrivo dei nostri che chiude la caccia
    - `op5-m3` per le bombe che rimbalzano sull'acqua, per far tacere la contraerea a mitragliate prima di sganciare, per una nave colpita che ne sperona un'altra, e per una seconda strada a chi ha finito le bombe (la nave carica di benzina, con `esplode`)
+   - `op9-m3` per una scorta da far tacere prima della picchiata (i colpi delle mitragliatrici del giocatore su una nave, contati con `COLPO_NAVE`, spengono le sue batterie e fanno entrare i siluranti; chi la salta accende altre quattro batterie), e per una nave che salta in aria senza che nessuno sappia chi l'ha colpita
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.

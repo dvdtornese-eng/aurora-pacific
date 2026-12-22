@@ -19,7 +19,7 @@ const COLPO_D_ALA = 0.75;               // secondi fra un colpo d'ala e l'altro
 const VIRA = 2.2;                        // gradi al secondo: quanto vira una nave a cui la missione dà una rotta nuova, come il Fubuki nel motore vero
 const FRENA = 0.2 / 0.5144, PRENDE = 0.12 / 0.5144;   // nodi al secondo: come nucleo/missione/navigazione.gd
 const RESTA_INDIETRO = 0.55;             // chi insegue un giocatore che corre dritto in picchiata («semina» in un passo): scelta di gioco
-const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
+const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco («colpi_a_passata» nel copione se nel motore vero sono altri)
 const LAMPO = 3;                       // secondi: un obiettivo riuscito prima di così non l'ha giocato nessuno (la stessa soglia di prove/giocate/gioca.gd)
 const SPARISCE = 110;                  // secondi: una nave che affonda è ancora lì, ferma, finché l'acqua non la copre (nucleo/missione/navigazione.gd)
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
@@ -191,7 +191,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
 
   /** una passata a segno: su una nave sono colpi, su un bersaglio a terra è una raffica */
   function raffica(su) {
-    if (navi.has(su)) { for (let k = 0; k < A_SEGNO; k++) evento('COLPO_NAVE', su, 'giocatore'); return; }
+    if (navi.has(su)) { for (let k = 0; k < (C.colpi_a_passata ?? A_SEGNO); k++) evento('COLPO_NAVE', su, 'giocatore'); return; }
     const prima = s.in_piedi(su);
     bersagli.get(su).raffiche++;
     if (prima && !s.in_piedi(su)) nota({ che: 'bersaglio perso', chi: su, da: 'giocatore' });

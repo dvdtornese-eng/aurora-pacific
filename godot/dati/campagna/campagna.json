@@ -10734,24 +10734,66 @@
      "ente": "warhistory.org (secondaria)",
      "url": "https://warhistory.org/2020/10/17/battle-off-cape-engano-i/",
      "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "IJN Zuiho: Tabular Record of Movement",
+     "ente": "Combinedfleet.com, Imperial Flattops",
+     "url": "http://www.combinedfleet.com/Zuiho.htm",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "IJN Akizuki: Tabular Record of Movement",
+     "ente": "Combinedfleet.com, Long Lancers",
+     "url": "https://www.combinedfleet.com/akizuk_t.htm",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "IJN Zuikaku: Tabular Record of Movement",
+     "ente": "Combinedfleet.com, Imperial Flattops",
+     "url": "http://www.combinedfleet.com/Zuikak.htm",
+     "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "\"Calmness, Courage, and Efficiency\": Remembering the Battle of Leyte Gulf",
+     "ente": "Naval History and Heritage Command",
+     "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/battle-of-leyte-gulf/calmness-courage-and-efficiency.html",
+     "aperta": true
+    },
+    {
+     "id": "F34",
+     "titolo": "IJN Oyodo: Tabular Record of Movement",
+     "ente": "Combinedfleet.com, Imperial Cruisers",
+     "url": "http://www.combinedfleet.com/oyodo_t.htm",
+     "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "Standard Aircraft Characteristics F6F-5 Hellcat (NAVAER 1335A)",
+     "ente": "US Navy, copia NHHC",
+     "url": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/naval-aircraft/pdfs/f6f-5.pdf",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Ordine delle missioni: Samar (dalle 07:00 circa) si sovrappone a Capo Engaño (dalle 08:00) e in gioco viene dopo. Il finale resta Samar per il racconto: la radio deve dire che intanto, a sud, Taffy 3 è già sotto attacco; la scheda non deve far credere che sia successo dopo",
     "Ora esatta degli attacchi di Essex contro la Musashi e del siluro del Torpedo 15; i quattro colpi sono attribuiti da una sola fonte secondaria (F6)",
-    "Ora di affondamento della Zuikaku (spesso indicata 14:14) e tabella di combinedfleet non aperta",
+    "Ora di affondamento della Zuikaku: 14:14 secondo la scheda di combinedfleet (F34), da confrontare con un'altra fonte",
     "Quanti caccia Ozawa avesse ancora il 25: l'interrogatorio parla dei circa venti trattenuti il 24",
     "Il numero di 75 aerei lanciati all'alba del 25 nella H-038-2 non è chiaro a quale parte si riferisca: non usato",
     "Meteo, piovaschi, fumo e colonne d'acqua colorate a Samar",
     "Squadriglia e portaerei reali delle finte di Samar (VC-10 sulla Gambier Bay): non confermate nelle pagine aperte, per questo reparto inventato",
     "Clark, 5 novembre: con quale ora sono scritte le 7:30 dell'intercettazione (qui si è presa l'ora di Tokyo, +9), e dove stavano di preciso hangar e aerei dispersi",
-    "Che la Zuiho sia il bersaglio adatto alla prima ondata: scelta di gioco",
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
     "Unità kamikaze e nomi dei piloti: non usati",
     "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
     "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva",
     "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)",
-    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa"
+    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa",
+    "Capo Engaño, prima ondata: rotta della flotta, tempo che faceva, se i caccia del VF-15 portassero bombe e contro quali navi, e chi colpì l'Akizuki (una bomba, un siluro o, per alcuni, il sommergibile Halibut)"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -11002,53 +11044,58 @@
      "titolo_it": "Capo Engaño",
      "titolo_en": "THE LAST CARRIERS",
      "data": "1944-10-25",
-     "ora": "08:00 locali",
+     "ora": "08:20 locali",
      "luogo": "A est di Capo Engaño, nord di Luzon",
      "tipo": "attacco_navi",
      "tipo2": "bombardamento",
      "aereo": "f6f",
      "reparto": "VF-15, Essex (pilota immaginario)",
-     "carico": "bombe",
-     "gesto_unico": "Zittire prima un cacciatorpediniere di scorta, per aprire il varco alla picchiata sulla portaerei.",
+     "carico": "una bomba da 500 libbre e due da 100",
+     "gesto_unico": "Zittire prima un cacciatorpediniere di scorta con le mitragliatrici, per aprire il varco alla picchiata sulla portaerei e ai siluranti.",
      "storicita": "ispirata",
-     "briefing_it": "A nord abbiamo trovato le portaerei giapponesi. Hanno pochi caccia, ma molta contraerea. Portate una bomba sulla portaerei leggera mentre i siluranti si occupano della grande. Prima pensate alla bomba, poi ai caccia. Se la scorta vi taglia la strada, passate e proseguite.",
-     "obiettivo": "Colpire il ponte della portaerei leggera con la bomba",
+     "briefing_it": "Le abbiamo trovate. Quattro portaerei giapponesi, a nord. La più piccola è vostra. Basta una bomba sul ponte. Accanto ha un cacciatorpediniere che non la lascia mai. Prima fate tacere lui, con le mitragliatrici. Poi restate con gli Avenger: escono bassi, ed escono lenti.",
+     "obiettivo": "Metti una bomba sul ponte della portaerei piccola",
      "stelle": [
       "Bomba a segno al primo passaggio",
       "Nessun Avenger alleato perso"
      ],
      "svolgimento": [
-      "0:00 contatto radio con il coordinatore dell'attacco",
-      "1:00 pochi Zero in quota tentano di fermare la formazione",
-      "2:30 soppressione della contraerea di un cacciatorpediniere con le armi",
-      "3:30 picchiata sulla portaerei (checkpoint)",
-      "5:00 copertura dei siluranti in uscita",
-      "6:30 rientro"
+      "0:00 il capo dell'attacco divide i bersagli: la portaerei piccola agli Hellcat, la grande agli Avenger",
+      "0:15 quattro Zero dall'alto: sono tutti quelli che ci sono, e i ponti sotto sono vuoti",
+      "0:50 la contraerea apre; un cacciatorpediniere spara più di tutti gli altri: due passate con le mitragliatrici",
+      "1:55 checkpoint: tace, gli Avenger entrano, gli Hellcat risalgono",
+      "2:15 picchiata sulla portaerei piccola; poco dopo il cacciatorpediniere salta in aria e nessuno sa chi l'ha colpito",
+      "2:45 cinque Zero dal sole sugli Avenger che escono bassi e lenti",
+      "4:05 gli Zero tornano indietro, verso ponti che non ci sono più"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:55",
      "obiettivi_dinamici": [
       {
-       "se": "la bomba manca",
-       "allora": "una seconda sezione apre la strada e il giocatore riceve un nuovo passaggio"
+       "se": "il cacciatorpediniere non tace in tempo",
+       "allora": "gli Avenger vanno lo stesso e perdono un aereo; chi sgancia intanto lo fa sotto il suo fuoco"
+      },
+      {
+       "se": "le bombe finiscono in mare",
+       "allora": "si mitragliano i serventi della portaerei e scende l'altra coppia"
       },
       {
        "se": "gli Zero attaccano gli Avenger",
-       "allora": "la radio chiede copertura"
+       "allora": "la radio chiede copertura finché tornano indietro"
       }
      ],
-     "durata_min": 8,
-     "meteo": "mattina, visibilità buona [da verificare], mare aperto",
+     "durata_min": 4.5,
+     "meteo": "mattina, visibilità buona, poche nuvole [da verificare], mare aperto",
      "nemici": [
       "a6m",
-      "MANCA:portaerei Zuiho",
-      "MANCA:portaerei Zuikaku (provvisoria: portaerei giapponese 1942)",
-      "cacciatorpediniere",
-      "MANCA:corazzate portaerei Ise e Hyuga"
+      "MANCA:portaerei leggera Zuiho (provvisoria: Soryu)",
+      "MANCA:portaerei Zuikaku (provvisoria: Soryu)",
+      "MANCA:cacciatorpediniere classe Akizuki (provvisorio: Fubuki)",
+      "MANCA:incrociatore leggero Oyodo (provvisorio: Nagara)",
+      "MANCA:corazzata portaerei Ise (provvisoria: Haruna)"
      ],
      "alleati": [
       "f6f",
-      "tbf",
-      "MANCA:SB2C Helldiver"
+      "tbf"
      ],
      "documentato": [
       {
@@ -11067,15 +11114,48 @@
       {
        "fatto": "La Zuikaku era l'ultima portaerei superstite dell'attacco di Pearl Harbor",
        "fonti": [
-        "F2"
+        "F2",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Alle 08:35 la Zuiho prese una bomba sulla parte dietro del ponte di volo, dopo tre cadute vicino alla poppa",
+       "fonti": [
+        "F30"
+       ]
+      },
+      {
+       "fatto": "L'Akizuki, di scorta a Zuikaku e Zuiho con Ise, Oyodo e Wakatsuki, prese fuoco alle 08:42 durante un attacco alla Zuiho, esplose alle 08:50 e affondò alle 08:56",
+       "fonti": [
+        "F31"
+       ]
+      },
+      {
+       "fatto": "I piloti americani si stupirono di non vedere aerei né in volo né sui ponti: circa quindici difendevano la flotta",
+       "fonti": [
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Nove caccia di pattuglia finirono in mare, perché non c'era più un ponte su cui scendere",
+       "fonti": [
+        "F32"
+       ]
+      },
+      {
+       "fatto": "Quel giorno due razzi di Hellcat cacciabombardieri colpirono l'incrociatore Oyodo, già preso da una bomba alle 08:48",
+       "fonti": [
+        "F34"
        ]
       }
      ],
      "inventato": [
-      "L'attacco in picchiata del giocatore contro la Zuiho con una bomba",
-      "Difese e posizioni delle navi"
+      "La picchiata di questo Hellcat contro la Zuiho e il suo carico: una bomba da 500 libbre e due da 100",
+      "Il mitragliamento dell'Akizuki che apre il varco: le fonti non dicono chi la colpì, e nel gioco resta senza risposta",
+      "Posizioni, rotta e contraerea delle navi; i nove Zero e il loro arrivo sugli Avenger in uscita",
+      "Tutte le voci"
      ],
-     "debriefing_it": "La Zuikaku, l'ultima portaerei di Pearl Harbor ancora a galla, affondò nel pomeriggio dopo la terza ondata, con 843 uomini. Affondarono anche Zuiho e Chitose; la Chiyoda fu finita dagli incrociatori. L'esca di Ozawa aveva però attirato a nord la flotta di Halsey.",
+     "debriefing_it": "La Zuikaku, l'ultima portaerei di Pearl Harbor ancora a galla, affondò nel pomeriggio dopo la terza ondata, con 843 uomini. Affondarono anche Zuiho e Chitose; la Chiyoda la finirono gli incrociatori. Le quattro portaerei di Ozawa non avevano quasi più aerei: erano un'esca, e avevano attirato a nord la flotta di Halsey.",
      "riusa": [
       "attacco a navi con bombe",
       "contraerea",
