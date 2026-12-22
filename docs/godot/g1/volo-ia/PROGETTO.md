@@ -1,6 +1,6 @@
 # Volo, IA, formazioni, combattimento e danni: progetto tecnico
 
-22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 13), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
+22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 14), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
 
 ## 1. In breve
 
@@ -90,7 +90,7 @@ Le prove stanno in `godot/prove/nucleo/` (28 file) e `godot/prove/campagna/`; gi
 3. **Un guasto, una prova**: `prova_guasti.gd` e `prova_guasti_ia.gd` tengono fermi i 19 difetti trovati da due revisori indipendenti, più quelli trovati giocando. Controprova: 14 guasti rimessi a mano nel codice, trovati tutti e 14.
 4. **Uguale nel browser**: `godot-prove/volo-ia/browser/prova-nucleo-browser.mjs` gioca le stesse battaglie sul computer e nel browser e confronta l'impronta di tutti gli aerei a ogni passo (workflow «Nucleo Godot nel browser»).
 
-**Mira** (regole 13). Il computer anticipava ogni bersaglio come se tutte le armi tirassero a 800 m/s: i cannoni dello Zero, che partono a 600, passavano a 16 m da un aereo a 300 m che tagliava la strada. Ora usa il tempo di volo vero delle armi che ha. Per non rendere gli Zero più forti di quanto le missioni siano state tarate, l'errore del pilota cresce con quel tempo: danno al secondo di fuoco contro Wildcat che duellano, 12 battaglie:
+**Mira** (regole 14). Il computer anticipava ogni bersaglio come se tutte le armi tirassero a 800 m/s: i cannoni dello Zero, che partono a 600, passavano a 16 m da un aereo a 300 m che tagliava la strada. Ora usa il tempo di volo vero delle armi che ha. Per non rendere gli Zero più forti di quanto le missioni siano state tarate, l'errore del pilota cresce con quel tempo: danno al secondo di fuoco contro Wildcat che duellano, 12 battaglie:
 
 | Zero | Prima | Solo anticipo giusto | Anticipo ed errore |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Contro chi vola dritto (SBD in formazione) resta più alto: 15,0 prima, 26,7 ora
 | Wildcat contro Zero | 89 : 26 | 61 : 81 | 3 : 92 |
 | Zero contro Wildcat | 13 : 160 | 65 : 132 | 37 : 45 |
 
-Stare insieme serve a chi combatte di energia e danneggia chi vira. «Successione» è troppo forte: gli Zero del computer salgono incontro a chi sta sopra fino a restare quasi fermi. Un limite alla salita di chi è già lento è stato provato (criterio scritto prima, 24 battaglie) e non è entrato: gli Zero persi restano 48 su 48, quindi la causa è un'altra.
+Stare insieme serve a chi combatte di energia e danneggia chi vira. «Successione» è troppo forte: gli Zero del computer salgono incontro a chi sta sopra e, quando lui passa sopra la testa, provano a puntarlo col giro della morte a 75 m/s: verticali, fermi, bersagli facili. Tre correzioni provate con il criterio scritto prima, nessuna entrata: due non toccavano la causa; la terza (sotto due volte la velocità minima si vira di lato) salva qualche Zero dai passaggi in successione (48 persi → 42 e 48 → 47) ma nei duelli normali ne fa perdere di più (30 → 47).
 
 **Tessitura di Thach** (4 Wildcat veterani sorpresi da 4 Zero, 12 battaglie): senza 20 : 18, con 20 : 33. Chi può andarsene in picchiata perde meno aerei (2 : 3).
 
@@ -143,7 +143,7 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 
 1. **Mai misurato su un telefono**: né costo né piacere di guida.
 2. **L'asso vale poco più del veterano.** Una correzione è stata provata con il criterio scritto prima; sui semi nuovi non lo ha superato (33-31 com'è, 35-28 corretto, ma peggio con lo Zero) e non è entrata.
-3. **Gli Zero del computer salgono fin quasi allo stallo** dietro a chi sta più in alto. Un giocatore attento se ne accorge.
+3. **Gli Zero del computer restano appesi, quasi fermi, quando il nemico passa sopra di loro.** La causa si conosce, la correzione buona no (capitolo 7). Un giocatore attento se ne accorge.
 4. **Un motore fermo su due non fa deviare l'aereo**, e perdere bombe o benzina non lo alleggerisce: `Menomazioni` non ha né asimmetria né peso.
 5. **I compagni decollano dalla portaerei ma non ci tornano.**
 6. **Stesso risultato su dispositivi diversi: provato su tre missioni, Intel e Apple M1** (capitolo 7). Resta un punto fragile: `nuvole/meteo.gd` usa il coseno di sistema, che un altro processore può arrotondare diversamente.
@@ -162,7 +162,7 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 ## 11. Che cosa viene dopo
 
 1. Misurare il costo su un iPhone vero, nel browser, con la missione da 31 aerei (`op3-g2`).
-2. Trovare perché gli Zero si lasciano prendere dai passaggi in successione, poi rimisurare tutte le missioni con caccia nemici.
+2. Dare agli Zero una risposta a chi passa sopra di loro che non li indebolisca nei duelli (una vera scalata a spirale, non solo la virata), poi rimisurare tutte le missioni con caccia nemici.
 3. Asimmetria e peso in `Menomazioni`.
 4. Rientro dei compagni sulla portaerei.
 5. Far provare a Davide il profilo realistico prima di metterlo nelle impostazioni.
