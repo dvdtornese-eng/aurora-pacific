@@ -14,6 +14,7 @@ const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "
 const ENTRA_SOPRA: float = 150.0               ## m: chi entra accanto a qualcuno sta almeno così sopra il terreno
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
 const DURO_BOMBARDIERE: float = 0.6           ## con la presa, chi non schiva cadeva in quattro secondi (op1-m4): i suoi colpi gli fanno meno
+const REGGONO: float = 0.33                   ## fase di prova: quanto male si fa a chi, perduto lui, fa perdere la missione
 const COLPI_BOTTO: float = 1.0
 const RISPARMIA_SU: float = 25.0              ## m: fase di prova, di quanto riparte più su chi avrebbe toccato
 const RISPARMIA_NAVE: float = 40.0            ## m: l'altezza di una nave, ciminiere e alberi compresi [stima]
@@ -44,6 +45,7 @@ var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
 var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
@@ -120,6 +122,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
+	_preziosi = storia.preziosi() if _dati.get("senza_danni", false) else ([] as Array[StringName])
 	sit.mondo = mondo
 	sit.aerei = aerei
 	_max_assalitori = int((_dati.get("regole", {}) as Dictionary).get("attaccanti_sul_giocatore_max", 2))
@@ -256,6 +259,8 @@ func _metti_gruppo(d: Dictionary) -> void:
 		carica(a, StringName(d.get("carico", "")))
 		if g.squadra == giocatore.squadra:
 			colpi.fattori[a.id] = COMPAGNI
+			if g.nome in _preziosi:
+				(a.danni as Danni).sconto = REGGONO
 		elif g.ruolo != &"caccia":
 			colpi.duri[a.id] = DURO_BOMBARDIERE
 		g.membri.append(a)
@@ -338,6 +343,7 @@ func carica(a: Aereo, carico: StringName) -> void:
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
 	a.carico_rimasto = _carichi[a.id].size()
 	a.appeso = StringName(_carichi[a.id][0])
+	a.ritardate = Ordigno.RITARDATI.has(carico)
 
 
 func _a_terra(m: Mezzo, d: Dictionary) -> void:
@@ -382,6 +388,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi = d["nodi"]
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
+	n.esplode = d.get("esplode", false)
 	n.compito = d["compito"]
 	Navigazione.posa(n, 0.0, mare_mosso)
 	_gruppo_di[n.id] = n.nome
@@ -598,6 +605,8 @@ func _aiuta_la_bomba() -> Vector3:
 	var v: Vector3 = giocatore.vel
 	if Ordigno.SILURI.has(StringName(_carichi[giocatore.id][0])):
 		return v
+	if giocatore.ritardate and Ordigno.archi(giocatore.pos, v).size() > 2:
+		return _aiuta_il_rimbalzo(v)
 	var meglio: float = 80.0
 	var dove: Vector3 = Vector3(INF, 0.0, 0.0)
 	var possibili: Array[Mezzo] = []
@@ -613,6 +622,24 @@ func _aiuta_la_bomba() -> Vector3:
 			meglio = manca
 			dove = li
 	return Ordigno.mira(giocatore.pos, v, dove, AIUTO_BOMBA[difficolta]) if is_finite(dove.x) else v
+
+
+## una bomba che rimbalza si corregge solo di lato, verso la nave più vicina alla sua strada
+func _aiuta_il_rimbalzo(v: Vector3) -> Vector3:
+	var h: Vector3 = Vector3(v.x, 0.0, v.z)
+	var meglio: float = 60.0
+	var r: Vector3 = v
+	for n: Nave in navi:
+		if n.squadra == giocatore.squadra or not n.vivo:
+			continue
+		var li: Vector3 = n.pos + n.vel * (Compiti.piano(giocatore.pos, n.pos) / maxf(h.length(), 1.0))
+		var d: Vector3 = Vector3(li.x - giocatore.pos.x, 0.0, li.z - giocatore.pos.z)
+		var avanti: float = d.dot(h.normalized())
+		var lato: float = (d - h.normalized() * avanti).length()
+		if avanti > 0.0 and avanti < 800.0 and lato < meglio:
+			meglio = lato
+			r = Ordigno.mira_di_lato(giocatore.pos, v, li, AIUTO_BOMBA[difficolta])
+	return r
 
 
 ## chi può attaccare il giocatore in questo momento: solo i più vicini, tanti quanti dice la missione. Gli altri cercano altro
@@ -703,6 +730,7 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	o.gruppo = gruppo
 	o.mirato = bersaglio_scelto
 	# nel 1942 i siluri americani scoppiavano di rado: la missione dice quando nemmeno uno buono lo fa
+	o.ritardata = a.ritardate
 	o.guasto = o.siluro() and o.squadra == Mezzo.USA and (_dati.get("regole", {}) as Dictionary).get("siluri_difettosi", false)
 	o.pos = a.pos - a.sopra() * 1.6
 	o.assetto = a.assetto
@@ -771,6 +799,8 @@ func _bombe() -> void:
 
 ## un passo di caduta. Falso quando la bomba è finita
 func _in_aria(o: Ordigno) -> bool:
+	if o.contro != null:
+		return _contro_la_nave(o)
 	var prima: Vector3 = o.pos
 	o.cade(DT)
 	for n: Nave in navi:
@@ -783,6 +813,11 @@ func _in_aria(o: Ordigno) -> bool:
 		o.pos = prima.lerp(o.pos, t)
 		if o.siluro():
 			_scoppio(o, &"nave", 0.0).chi = n.id        # un siluro caduto sul ponte non scoppia
+		elif o.ritardata:
+			o.contro = n
+			o.attesa = Ordigno.RITARDO
+			_rimbalzo(o, &"nave" if o.tocchi > 0 else &"diretta", n.id)
+			return true
 		else:
 			_scoppio(o, &"nave", o.scala()).chi = n.id
 			_nave_presa(n, 1, o.pos, o.padrone)
@@ -797,6 +832,9 @@ func _in_aria(o: Ordigno) -> bool:
 			return true
 		_scoppio(o, &"mare" if suolo <= 0.3 else &"terra", 0.0)
 		return false
+	if suolo <= 0.3 and o.rimbalza():
+		_rimbalzo(o, &"mare", -1)
+		return true
 	var e: Evento = _scoppio(o, &"mare" if suolo <= 0.3 else &"terra", o.scala())
 	for x: Installazione in installazioni.values():
 		if Compiti.piano(x.pos, o.pos) <= x.raggio:
@@ -804,6 +842,28 @@ func _in_aria(o: Ordigno) -> bool:
 			if x.colpita():
 				_cade(x, o.padrone)
 	return false
+
+
+## una bomba ritardata sta contro la nave, o sul suo ponte, finché non scoppia. Arrivata rimbalzando è alla linea d'acqua, e lì una bomba
+## vale per due [scelta di gioco]
+func _contro_la_nave(o: Ordigno) -> bool:
+	o.vel = o.contro.vel
+	o.pos += o.vel * DT
+	if o.tocchi > 0:
+		o.pos.y = maxf(o.pos.y - 4.0 * DT, -2.5)
+	o.attesa -= DT
+	if o.attesa > 0.0:
+		return true
+	_scoppio(o, &"nave", o.scala()).chi = o.contro.id
+	_nave_presa(o.contro, 2 if o.tocchi > 0 else 1, o.pos, o.padrone)
+	return false
+
+
+func _rimbalzo(o: Ordigno, dove: StringName, chi: int) -> void:
+	var e: Evento = evento(Evento.Tipo.RIMBALZO, o.pos, chi, o.padrone)
+	e.nome = dove
+	e.vel = o.vel
+	e.verso = Vector3.UP
 
 
 ## un passo di corsa in acqua. Un siluro che non prende niente affonda in silenzio: SCOPPIO_BOMBA con forza 0
@@ -1040,6 +1100,10 @@ func tieni_dritto(c: ComandiVolo) -> void:
 
 func gregari_in_ascolto() -> int:
 	return Ordini.gregari(self).size()
+
+
+func basso_apposta() -> bool:
+	return giocatore.comandi.automatico and secondo.basso_apposta()
 
 
 func velocita_di_sgancio() -> Vector3:

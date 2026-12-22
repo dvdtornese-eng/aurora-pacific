@@ -4,7 +4,7 @@ extends Node
 ## La carriera è usa e getta (user://foto_carriera): i salvataggi veri non si toccano.
 
 ## formato -> pixel per punto nella foto
-const SCALE: Dictionary = {"375x667": 2.0, "667x375": 2.0, "390x844": 2.0, "844x390": 2.0, "820x1180": 1.0, "1180x820": 1.0, "1440x900": 1.0}
+const SCALE: Dictionary = {"375x667": 2.0, "667x375": 2.0, "390x844": 2.0, "844x390": 2.0, "820x1180": 1.0, "1180x820": 1.0, "1440x900": 1.0, "899x925": 1.0, "960x925": 1.0}
 
 var _cartella: String = "/tmp/foto-percorso"
 var _solo_modi: bool = false     ## --solo=modi: soltanto le schermate dei voli liberi

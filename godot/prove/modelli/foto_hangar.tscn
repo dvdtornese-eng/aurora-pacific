@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prove/modelli/foto_hangar.gd" id="1"]
+
+[node name="FotoHangar" type="Node3D"]
+script = ExtResource("1")

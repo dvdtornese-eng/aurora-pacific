@@ -114,7 +114,7 @@ func imposta_esito(p: Partita) -> void:
 	if _prossima == StringName(id) or _libero:
 		_prossima = &""
 	if _abbandono or _libero:                # nessuno racconta un volo che non è mai successo prima: il pilota c'è, e tace
-		palco.metti(PILOTI.get(str((missione.get("giocatore", {}) as Dictionary).get("parte", "usa")), PILOTI["usa"]))
+		palco.metti(Scorta.volto(missione))
 	else:
 		var parte: String = "vittoria" if vinta else "sconfitta"
 		var chiave: String = "%s.debriefing.%s" % [id, parte]

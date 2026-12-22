@@ -235,7 +235,7 @@
     { "tipo": "vivi", "gruppo": "tre", "almeno": 1 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-g1.radio.dietro_al_tre", "urgente": true } ] },
   { "id": "tre_salvo", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "dietro_al_tre", "secondi": 1 },
+    { "tipo": "dopo", "innesco": "dietro_al_tre", "secondi": 4 },
     { "tipo": "vivi", "gruppo": "quarto", "al_massimo": 0 },
     { "tipo": "vivi", "gruppo": "tre", "almeno": 1 } ] }, "allora": [
    { "tipo": "gesto", "gruppo": "tre", "gesto": "ali" },

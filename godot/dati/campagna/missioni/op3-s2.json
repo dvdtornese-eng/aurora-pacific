@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1942-06-06", "fuso": -12, "lat": 29.5, "lon": 174.0, "ora": 11.83, "livello": 0.1, "foschia": 0.08, "vento": [1.8, 0, -1.8], "fumi": [{"pos": [8627, -10454], "tipo": "corazzata_in_porto", "brucia": "medio"}]},
  "area": {"centro": [8500, -9000], "raggio_m": 15000, "tetto_m": 5200, "richiamo": "op3-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"f4f": "f6f", "mikuma": "haruna", "mogami": "haruna", "arashio": "fubuki", "asashio": "fubuki"},
+ "ripiego_modelli": {"f4f": "f6f", "mikuma": "mogami", "arashio": "fubuki", "asashio": "fubuki"},
  "punti": {
   "ritrovo": [13300, 900, -7900],
   "casa": [17500, 700, -17500]

@@ -9,7 +9,6 @@ extends Node
 signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (avvio/principale.gd)
 
 const PALCO: String = "res://personaggi/palco/palco.tscn"
-const PILOTI: Dictionary[String, StringName] = {"usa": &"pilota-usa", "giappone": &"pilota-giap"}
 const MENTO: float = 0.59    ## in piedi: da questa altezza in giù si può scrivere senza coprire il volto né toccare il mento
 
 
@@ -125,8 +124,7 @@ func recita(battute: Array[StringName], chiave: String) -> void:
 	if parlando:
 		palco.presenta(quale)
 	else:
-		var chi: Variant = missione.get("giocatore", {})
-		palco.metti(PILOTI.get(str((chi as Dictionary).get("parte", "usa")), &"pilota-usa"))
+		palco.metti(Scorta.volto(missione))
 
 
 func salta() -> void:

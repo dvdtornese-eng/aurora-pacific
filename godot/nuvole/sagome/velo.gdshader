@@ -12,15 +12,22 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_d
 uniform sampler2D rumore : filter_linear_mipmap, repeat_enable;
 uniform float strato = 0.0;
 
+// luce del cielo e aria cambiano piano: si calcolano ai punti della ruota (sagome.gd), non a ogni punto dello schermo.
+// Erano tre colori del cielo per punto su mezzo schermo, il pezzo più caro del temporale nel browser
 varying vec3 punto;
+varying float dist;
+varying flat vec3 ventre;       // da sotto: la luce del cielo in alto; da sopra: quella che la riempie
+varying vec4 aria;
 
 void vertex() {
 	punto = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	dist = distance(punto.xz, CAMERA_POSITION_WORLD.xz);
+	ventre = luce_cielo(vec3(0.0, 1.0, 0.0)) * (CAMERA_POSITION_WORLD.y < punto.y ? 1.0 : 0.8);
+	aria = aria_verso(punto, CAMERA_POSITION_WORLD);
 }
 
 void fragment() {
 	vec2 p = punto.xz + origine.xz - vento * tempo_mondo;
-	float dist = distance(punto.xz, CAMERA_POSITION_WORLD.xz);
 	float lod = clamp(log2(dist / 2200.0), 0.0, 5.0);
 	float n = textureLod(rumore, p / 9100.0, lod).r * 0.62 + textureLod(rumore, p.yx / 2700.0 + vec2(0.37, 0.11), lod).r * 0.38;
 	// lontano il disegno si spegne nel valore medio
@@ -29,12 +36,9 @@ void fragment() {
 	float d = max(smoothstep(0.72 - strato * 0.55, 0.98 - strato * 0.45, n), smoothstep(0.55, 1.0, strato) * 0.97);
 	float alfa = d * (1.0 - smoothstep(38000.0, 52000.0, dist));
 	bool sotto = CAMERA_POSITION_WORLD.y < punto.y;
-	vec3 cielo = luce_cielo(vec3(0.0, sotto ? -1.0 : 1.0, 0.0));
 	// da sotto il ventre grigio-azzurro, più scuro dove è spesso; da sopra il mare di nuvole al sole
-	vec3 col = sotto ? luce_cielo(vec3(0.0, 1.0, 0.0)) * mix(1.0, 0.62, strato * smoothstep(0.25, 0.75, n))
-			: cielo * 0.8 + sole_colore * (0.35 + 0.6 * n);
-	vec4 a = aria_verso(punto, CAMERA_POSITION_WORLD);
-	col = mix(col, a.rgb, sotto ? smoothstep(2500.0, 24000.0, dist) : a.a);
+	vec3 col = sotto ? ventre * mix(1.0, 0.62, strato * smoothstep(0.25, 0.75, n)) : ventre + sole_colore * (0.35 + 0.6 * n);
+	col = mix(col, aria.rgb, sotto ? smoothstep(2500.0, 24000.0, dist) : aria.a);
 #ifdef NEL_BROWSER
 	ALBEDO = al_motore(col);
 #else
