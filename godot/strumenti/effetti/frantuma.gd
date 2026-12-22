@@ -96,14 +96,14 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-1.3, 0.5, 6.0)], ["piano_dx", "piano_dx", Vector3(1.3, 0.5, 6.0)],
 		["radice_sx", "ala_sx", Vector3(-1.9, -0.6, 0.4)], ["ala_sx", "ala_sx", Vector3(-4.5, -0.3, 0.2)], ["punta_sx", "ala_sx", Vector3(-5.7, 0.0, 0.1)],
 		["radice_dx", "ala_dx", Vector3(1.9, -0.6, 0.4)], ["ala_dx", "ala_dx", Vector3(4.5, -0.3, 0.2)], ["punta_dx", "ala_dx", Vector3(5.7, 0.0, 0.1)]]},
-	"j2m": {"leggeri": 12000, "motore_z": -1.0, "ala_x": 0.74, "ala_z": 1.9, "coda_z": 4.5, "stab_x": 0.3, "deriva_y": 0.3, "semi": [
-		["motore_sx", "motore", Vector3(-0.4, -0.45, -1.8)], ["motore_dx", "motore", Vector3(0.4, -0.45, -1.8)],
-		["muso", "fusoliera", Vector3(0.0, -0.2, -0.3)], ["abitacolo", "fusoliera", Vector3(0.0, 0.5, 1.6)],
-		["ventre", "fusoliera", Vector3(0.0, -0.9, 0.8)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, -0.4, 3.4)],
-		["tronco_di_coda", "coda", Vector3(0.0, -0.3, 5.5)], ["deriva", "deriva", Vector3(0.0, 0.8, 5.6)],
-		["piano_sx", "piano_sx", Vector3(-1.2, -0.2, 5.3)], ["piano_dx", "piano_dx", Vector3(1.2, -0.2, 5.3)],
-		["radice_sx", "ala_sx", Vector3(-1.7, -1.0, 0.3)], ["ala_sx", "ala_sx", Vector3(-3.9, -0.85, 0.3)], ["punta_sx", "ala_sx", Vector3(-5.0, -0.75, 0.3)],
-		["radice_dx", "ala_dx", Vector3(1.7, -1.0, 0.3)], ["ala_dx", "ala_dx", Vector3(3.9, -0.85, 0.3)], ["punta_dx", "ala_dx", Vector3(5.0, -0.75, 0.3)]]},
+	"j2m": {"leggeri": 12000, "motore_z": -0.75, "ala_x": 0.85, "ala_z": 2.4, "coda_z": 4.3, "stab_x": 0.3, "deriva_y": 0.5, "semi": [
+		["motore_sx", "motore", Vector3(-0.4, -0.2, -1.5)], ["motore_dx", "motore", Vector3(0.4, -0.2, -1.5)],
+		["muso", "fusoliera", Vector3(0.0, 0.0, -0.1)], ["abitacolo", "fusoliera", Vector3(0.0, 0.7, 1.7)],
+		["ventre", "fusoliera", Vector3(0.0, -0.6, 1.0)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.05, 3.4)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.0, 5.3)], ["deriva", "deriva", Vector3(0.0, 1.1, 5.7)],
+		["piano_sx", "piano_sx", Vector3(-1.2, 0.24, 5.3)], ["piano_dx", "piano_dx", Vector3(1.2, 0.24, 5.3)],
+		["radice_sx", "ala_sx", Vector3(-1.7, -0.4, 0.5)], ["ala_sx", "ala_sx", Vector3(-3.6, -0.1, 0.4)], ["punta_sx", "ala_sx", Vector3(-4.8, 0.08, 0.4)],
+		["radice_dx", "ala_dx", Vector3(1.7, -0.4, 0.5)], ["ala_dx", "ala_dx", Vector3(3.6, -0.1, 0.4)], ["punta_dx", "ala_dx", Vector3(4.8, 0.08, 0.4)]]},
 	"b25": {"motore_z": -99.0, "gondola": [2.87, 0.95, -0.85], "ala_x": 0.85, "ala_z": 3.3, "coda_z": 6.5, "stab_x": 0.6, "deriva_y": 0.35,
 		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx"}, "semi": [
 		["motore_sx", "motore", Vector3(-2.87, 0.0, -1.8)], ["motore_dx", "motore", Vector3(2.87, 0.0, -1.8)],

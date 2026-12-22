@@ -45,9 +45,10 @@ const TERRA: Dictionary[StringName, Array] = {
 	&"p40": [2.18, 0.248, 0.0, 0.1], &"b25": [2.18, 0.002, 0.06, 0.08], &"g3m": [2.58, 0.161, 0.0, 0.08], &"ki21": [2.74, 0.144, 0.0, 0.08], &"ki43": [1.79, 0.221, 0.0, 0.1],
 	&"p38": [2.04, 0.0, 0.0, 0.1],                      ## triciclo: fermo e in corsa sta dritto
 	&"g4m": [2.59, 0.1, 0.0, 0.08],                     ## misurato sul modello del 22/12
+	&"j2m": [1.92, 0.2, 0.0, 0.1],
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
-const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
+const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"j2m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
 
 var ponte: Ponte = null
 var volo: ModelloVolo = null           ## chi lo fa volare quando si stacca

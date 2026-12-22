@@ -385,6 +385,27 @@
    "indirizzo": "http://pwencycl.kgbudge.com/A/5/A5M_Claude.htm",
    "tipo": "ripiego"
   },
+  "WIKI_J2M": {
+   "titolo": "Mitsubishi J2M Raiden, dati del J2M3 presi da Francillon, Japanese Aircraft of the Pacific War",
+   "ente": "Wikipedia",
+   "anno": "2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Mitsubishi_J2M_Raiden",
+   "tipo": "ripiego"
+  },
+  "TAIC105A": {
+   "titolo": "TAIC Manual 1, Jack 11 (105A): foglio scansionato, cifre lette dalla trascrizione su ww2aircraft.net/forum/threads/j2m-raiden-performance.51874",
+   "ente": "Technical Air Intelligence Center, Marina USA",
+   "anno": "1945",
+   "indirizzo": "http://www.wwiiaircraftperformance.org/japan/Jack-11-105A.pdf",
+   "tipo": "ripiego"
+  },
+  "VALKA_J2M": {
+   "titolo": "Mitsubishi J2M3 modello 21 Raiden",
+   "ente": "armedconflicts.com",
+   "anno": "2026",
+   "indirizzo": "https://www.armedconflicts.com/topic/view/1286",
+   "tipo": "ripiego"
+  },
   "TAIC152A": {
    "titolo": "TAIC Manual 1, Oscar 2 (152A)",
    "ente": "Technical Air Intelligence Center, Marina USA",
