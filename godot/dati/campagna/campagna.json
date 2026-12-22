@@ -8144,6 +8144,20 @@
      "ente": "HistoryNet",
      "url": "https://www.historynet.com/let-there-be-light-admiral-mitchers-decision/",
      "aperta": true
+    },
+    {
+     "id": "F16",
+     "titolo": "The Great Marianas Turkey Shoot, con il racconto di Don Gordon (VF-10, Enterprise)",
+     "ente": "CV6.us, sito dedicato alla USS Enterprise",
+     "url": "https://www.cv6.us/history/1944/marianas",
+     "aperta": true
+    },
+    {
+     "id": "F17",
+     "titolo": "Hellcat's Apogee",
+     "ente": "warhistory.org",
+     "url": "https://warhistory.org/article/hellcats-apogee-i",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -8272,18 +8286,18 @@
       "Abbattere 6 bombardieri o siluranti"
      ],
      "svolgimento": [
-      "0:00 decollo già avvenuto, salita su rotta data dalla radio",
-      "1:00 intercettazione della prima formazione lontano dalle navi",
-      "3:00 seconda ondata: Judy alti e Jill bassi",
-      "5:00 checkpoint, la radio riassegna il settore",
-      "5:30 gruppo che sfugge al radar e punta le navi",
-      "8:00 ultimo nemico, la flotta è salva"
+      "0:00 già in quota, 7 km a ovest delle navi: la prima formazione gira in tondo per riordinarsi",
+      "0:35 gli Zero con la bomba puntano le navi: si prendono prima della scorta",
+      "1:55 seconda ondata, due gruppi insieme: Judy in alto, Jill a pelo d'acqua. Checkpoint",
+      "2:15 il Tre chiede a chi andare: muso su un gruppo e ordine «MY TARGET», l'altro è del giocatore",
+      "3:45 chi non è stato fermato arriva sulle navi e la contraerea apre il fuoco",
+      "5:00 gli ultimi siluri finiscono la corsa, lo schermo è vuoto"
      ],
-     "punto_di_ripresa": "5:00",
+     "punto_di_ripresa": "1:55",
      "obiettivi_dinamici": [
       {
        "se": "arrivano insieme Judy alti e Jill bassi",
-       "allora": "la radio chiede chi prendi tu: l'altro gruppo lo affidi ai gregari con un ordine"
+       "allora": "il Tre chiede chi prendi tu: l'altro gruppo lo affidi a lui con un ordine"
       },
       {
        "se": "il gruppo affidato ai gregari sfonda",
@@ -8291,10 +8305,10 @@
       },
       {
        "se": "un Judy arriva sulla verticale delle navi",
-       "allora": "diventa bersaglio unico e la contraerea apre il fuoco: va preso prima che entri nel suo raggio"
+       "allora": "la nave spara con tutti i pezzi dritto in su: va preso prima che si butti"
       }
      ],
-     "durata_min": 9,
+     "durata_min": 6,
      "meteo": "mattino, cielo per lo più sereno, vento da est, mare moderato (visibilità da verificare)",
      "nemici": [
       "a6m",
