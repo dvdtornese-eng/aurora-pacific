@@ -95,7 +95,7 @@ Sei cose lì sono diverse, e ognuna ha già rotto qualcosa. Le prove stanno in `
 I limiti sono quelli del telefono (`ProfiloGrafico.leggero()`). Foto col renderer del browser senza browser: `apt-get install libegl1 libgles2`, poi
 `xvfb-run godot --rendering-method gl_compatibility --rendering-driver opengl3_es` su `prove/effetti/foto.tscn` con `--profilo=web`. In un browser
 vero: `node godot/strumenti/effetti/prova-browser.mjs --motore chromium|webkit --formati iphone-lato,iphone,ipad` (2 minuti): esporta le inquadrature,
-fa scoppiare e bruciare, conta fuoco vivo, arancio e fumo scuro (`vede` in `inquadrature.json`). Con le esplosioni nere rimesse apposta segna 4 errori.
+fa scoppiare e bruciare, conta fuoco vivo, arancio e fumo scuro (`vede` in `inquadrature.json`; «niente X» e «poco X» mettono un massimo). Con le esplosioni nere rimesse apposta segna 4 errori.
 Con `--prepara si` conta invece gli shader nati combattendo, in 16 scene, dopo la preparazione vera del gioco: il 22/12 erano 57 (in 12 scene), ora 0.
 `--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
 Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
@@ -115,6 +115,17 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
   abbattimento saltava accanto all'aereo i pezzetti restavano larghi due metri (scena `stacco`). I pezzetti hanno la vernice di chi è colpito
   (`RicetteScoppi.PELLE`: un aereo nuovo che non c'è prende il colore della sua parte) e non si disegnano a meno di 6 metri dalla camera.
 - Scene `insegue` e `spari-finiti`: due secondi dopo la raffica nel cielo non deve restare «luce calda». Con lo shader vecchio la prova fallisce.
+
+## Fuoco e fumo da vicino (22/12, terzo giro giocato online)
+- **La fiamma lungo la fusoliera** è nel nastro (`nastri.gdshader`, stili col `fuoco`), non negli sbuffi. Ha un rumore suo, letto sfocato e **mai piegato su
+  di sé**: piegare il rumore con un altro rumore va bene per il fumo, ma con colori accesi da dieci metri sembra marmo. Dove c'è fiamma il fumo nero non
+  si disegna. Scena `fuoco-vicino`: almeno 4 millesimi di «cuore di fiamma», al massimo 25 di «marrone» (prima: 0 e 42).
+- **Il fumo che si attraversa** si dirada in proporzione a quanto riempie lo schermo (raggio diviso distanza), non a una distanza fissa: così chi cade lontano
+  tiene la sua colonna nera e quello che la insegue ci vola dentro vedendo. Negli sbuffi è `dirada` (0..1) nelle ricette, nel nastro è scritto nello shader e
+  risparmia il fumo appena uscito. Scena `attraversa`: al massimo 4 millesimi di fumo scuro (prima: 24).
+- **Due derive** (B-25, P-38, G3M): il pezzo «timone» delle maglie è vuoto. `Rottami.Tipo.pieni` tiene fuori i pezzi vuoti, e chi perde il timone perde il mezzo
+  piano di coda che lo porta. Prima il pezzo partiva da un punto non finito (zero diviso zero).
+  Il secondo timone è un nodo a sé (`Timone_2`): sta in `DanniVisibili.PELLE`, se no resta sospeso in aria. Scena `due-derive`.
 
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a

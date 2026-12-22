@@ -424,16 +424,17 @@ func _pezzo_perso(e: Evento) -> void:
 	var t: Rottami.Tipo = _tipo(e.chi)
 	if v == null or t == null:
 		return
-	var via: int = danni.perdi(v, t, pezzi_di(e.nome, _locale(e), t.apertura))
+	var via: int = danni.perdi(v, t, pezzi_di(e.nome, _locale(e), t.apertura, t.due_derive()))
 	if via == 0:
 		return
 	_interi[e.chi] = danni.restano(e.chi, t)
 	_seguono(rottami.stacca(t, _posa(e), e.vel, hash([e.chi, e.passo, via]), via), e.pos)
 
 
-## i pezzi del modello che se ne vanno con quello che nomina l'evento. `locale` dice quanto dell'ala, e quale metà della coda
-static func pezzi_di(nome: StringName, locale: Vector3, apertura: float) -> PackedStringArray:
-	var lato: String = "_sx" if String(nome).ends_with("_sx") or (nome == &"coda" and locale.x < 0.0) else "_dx"
+## i pezzi del modello che se ne vanno con quello che nomina l'evento. `locale` dice quanto dell'ala, e quale metà della coda.
+## Con due derive (B-25, P-38, G3M) ogni timone sta sul suo mezzo piano di coda: se ne va con quello
+static func pezzi_di(nome: StringName, locale: Vector3, apertura: float, due_derive: bool = false) -> PackedStringArray:
+	var lato: String = "_sx" if String(nome).ends_with("_sx") or (nome in [&"coda", &"timone"] and locale.x < 0.0) else "_dx"
 	match String(nome).get_slice("_", 0):
 		"ala":
 			var suoi: PackedStringArray = ["ala" + lato, "punta" + lato, "alettone" + lato]
@@ -441,6 +442,7 @@ static func pezzi_di(nome: StringName, locale: Vector3, apertura: float) -> Pack
 				suoi.append_array(["radice" + lato, "motore" + lato])     # nei bimotori il motore se ne va con la radice, non resta per aria
 			return suoi
 		"coda": return ["deriva", "timone"] if absf(locale.x) < 0.3 else ["piano" + lato, "equilibratore" + lato]
+		"timone": return ["piano" + lato, "equilibratore" + lato] if due_derive else ["timone"]
 	return [String(nome)]
 
 

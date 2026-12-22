@@ -317,6 +317,20 @@ func prova_lo_stesso_scoppio_e_identico() -> void:
 	verifica(e.scoppi._dati == uno, "stessa posizione e stessa ora, stesse particelle")
 
 
+## Davide, 22/12: meno fumo. Quello di chi cade davanti si attraversa volando: chi riempirebbe lo schermo si dirada, la fiamma no.
+## Quanto si vede davvero lo contano le foto (inquadrature «attraversa» e «fuoco-vicino», --giudica)
+func prova_il_fumo_che_si_attraversa_si_dirada() -> void:
+	var e: Effetti = _effetti()
+	var m: ShaderMaterial = e.scoppi._materiali[&"_aerei"]
+	var foglio: PackedVector4Array = m.get_shader_parameter(&"foglio")
+	for s: int in 3:
+		verifica(foglio[s].z >= 0.8, "fumo %d degli aerei: si dirada da vicino (%.2f)" % [s, foglio[s].z])
+	uguale(foglio[3].z, 0.0, "la fiamma attaccata all'aereo resta piena")
+	for nome: StringName in RicetteScoppi.TUTTE:
+		for strato: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			verifica(not (strato.has("dirada") and strato.get("forma", "") == "scintilla"), "%s: nelle scintille quel posto è l'esposizione" % nome)
+
+
 ## Davide, 16/12: niente puntini né nuvolette in fila. Gli sbuffi dietro un aereo compaiono solo quando si toccano fra loro
 func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	var strati: Array = RicetteScoppi.AEREI["strati"]
