@@ -1,0 +1,182 @@
+{
+ "id": "tbf",
+ "nome": "Grumman TBF-1C Avenger",
+ "nazione": "USA",
+ "volo": {
+  "motori": 1,
+  "massa_combattimento_kg": 7200,
+  "superficie_alare_m2": 45.52,
+  "apertura_m": 16.51,
+  "potenza_emergenza_kw": 1268,
+  "potenza_militare_kw": 1190,
+  "vmax_livello_mare_ms": 113,
+  "vmax_quota_ms": 121,
+  "quota_vmax_m": 3660,
+  "salita_iniziale_ms": 7.3,
+  "stallo_pulito_ms": 36.0,
+  "cd0": 0.025,
+  "mach_critico": 0.63,
+  "v_duro_ms": 135,
+  "giratore_rollio": 0.135,
+  "wn_beccheggio": 2.1,
+  "wn_imbardata": 1.7,
+  "coppia": 0.08,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 30], [300, 42], [450, 28]]
+ },
+ "armamento": {
+  "gruppi": [{"arma": "m2_50", "comando": "fuoco", "colpi": 600, "bocche": [[-2.3, -0.33, -3.5], [2.3, -0.33, -3.5]]}],
+  "torrette": [
+   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.75, 1.1], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 1, "colpi": 400, "portata": 480},
+   {"nome": "VENTRAL GUN", "arma": "an_30_dif", "pos": [0, -1.75, 2.9], "asse": [0, -1, 0.7], "cos": 0.5, "canne": 1, "colpi": 500, "portata": 480}
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 16.51, "lunghezza": 12.19, "altezza": 5.0},
+  "struttura": {
+   "robustezza": 1.4,
+   "autosigillanti": true,
+   "corazza_pilota": 9.0,
+   "parabrezza": 20.0,
+   "corazza_motore": 4.0,
+   "liquido": false,
+   "g_rottura": 12.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -5.8], "p1": [0, 0.0, -4.3], "r": 0.8},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 1.1, -3.1], "p1": [0, 1.1, -2.2], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.4], "p1": [0, 0.0, -1.4], "r": 0.85},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -1.4], "p1": [0, 0.18, 4.695], "r": 0.527},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.627, -0.176, -2.386],
+    "meta": [1.777, 0.17, 1.36],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-6.33, 0.083, -2.469],
+    "meta": [1.925, 0.11, 0.852],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-6.368, 0.086, -1.348],
+    "meta": [1.502, 0.07, 0.269],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.627, -0.176, -2.386],
+    "meta": [1.777, 0.17, 1.36],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [6.33, 0.083, -2.469],
+    "meta": [1.925, 0.11, 0.852],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [6.368, 0.086, -1.348],
+    "meta": [1.502, 0.07, 0.269],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.7, -0.241, -2.55],
+    "meta": [0.8, 0.15, 0.75],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.7, -0.241, -2.55],
+    "meta": [0.8, 0.15, 0.75],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 4.44], "meta": [1.45, 0.08, 0.54]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 5.34], "meta": [1.45, 0.06, 0.36]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 4.44], "meta": [1.45, 0.08, 0.54]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 5.34], "meta": [1.45, 0.06, 0.36]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 4.4], "meta": [0.07, 1.05, 0.6]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 5.4], "meta": [0.06, 1.05, 0.4]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.0, -0.15, -2.725],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.0, -0.15, -2.725],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   }
+  ]
+ },
+ "storico": {
+  "variante": "TBF-1C, con siluro Mk 13 (vale in parte per TBM-1C; il TBM-3 ha motore più potente [DA VERIFICARE])",
+  "massa_combattimento_kg": {"v": 7444, "fonte": "ACP_TBF1"},
+  "massa_vuoto_kg": {"v": 4788, "fonte": "ACP_TBF1"},
+  "superficie_alare_m2": {"v": 45.52, "fonte": "ACP_TBF1"},
+  "apertura_m": {"v": 16.51, "fonte": "ACP_TBF1"},
+  "lunghezza_m": {"v": 12.48, "fonte": "ACP_TBF1"},
+  "potenza_decollo_kw": {"v": 1268, "fonte": "ACP_TBF1", "quota_m": 0},
+  "potenza_militare_kw": {"v": 1268, "fonte": "ACP_TBF1", "quota_m": 914, "altre_quote": [{"kw": 1081, "quota_m": 3658}]},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": 111.3, "fonte": "ACP_TBF1", "note": "potenza militare; lettura OCR di una tabella sfalsata [DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 114.9, "fonte": "ACP_TBF1", "quota_m": 3658, "note": "lettura OCR [DA VERIFICARE]"},
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_pulito_ms": {"v": 34.4, "fonte": "ACP_TBF1", "massa_kg": 7444, "note": "senza potenza; configurazione flap non scritta [DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": 146.6, "fonte": "TBF_MAN", "note": "IAS a 16000 lb; 315 kn fino a 14500 lb"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 6523, "fonte": "ACP_TBF1"},
+  "armi": [
+   {"arma": "Browning 12,7 mm alari", "quante": {"v": 2, "fonte": "ACP_TBF1"}, "colpi_totali": {"v": 600, "fonte": "ACP_TBF1"}},
+   {
+    "arma": "Browning 12,7 mm in torretta",
+    "quante": {"v": 1, "fonte": "ACP_TBF1"},
+    "colpi_totali": {"v": 400, "fonte": "ACP_TBF1"},
+    "note": "la scheda dà 200 o 400 secondo il carico"
+   },
+   {"arma": "Browning 7,62 mm ventrale", "quante": {"v": 1, "fonte": "ACP_TBF1"}, "colpi_totali": {"v": 500, "fonte": "ACP_TBF1"}}
+  ],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "ACP_TBF1", "note": "335 gal protetti"},
+  "corazza": {"v": true, "fonte": "ACP_TBF1", "note": "pilota dietro, torretta, postazione ventrale"}
+ }
+}

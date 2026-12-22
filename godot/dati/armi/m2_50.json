@@ -1,0 +1,19 @@
+{
+ "id": "m2_50",
+ "nome": "Browning AN/M2 .50",
+ "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
+ "velocita": 890.0,
+ "massa": 0.046,
+ "cadenza_vera": 800,
+ "veri_per_colpo": 4,
+ "cadenza_simulata": 200.0,
+ "dispersione": 0.004,
+ "energia": 18218,
+ "danno": 3.2,
+ "p_incendio": 0.05,
+ "penetrazione": 20.0,
+ "resistenza": 0.00058,
+ "raggio_scoppio": 0.0,
+ "vita": 2.2,
+ "tracciante_ogni": 2
+}

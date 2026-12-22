@@ -1,0 +1,206 @@
+{
+ "id": "b25",
+ "nome": "North American B-25J Mitchell",
+ "nazione": "USA",
+ "volo": {
+  "motori": 2,
+  "massa_combattimento_kg": 13000,
+  "superficie_alare_m2": 56.67,
+  "apertura_m": 20.6,
+  "potenza_emergenza_kw": 2536,
+  "potenza_militare_kw": 2360,
+  "vmax_livello_mare_ms": 118,
+  "vmax_quota_ms": 122,
+  "quota_vmax_m": 4000,
+  "salita_iniziale_ms": 7.0,
+  "stallo_pulito_ms": 46.0,
+  "cd0": 0.026,
+  "mach_critico": 0.63,
+  "v_duro_ms": 135,
+  "giratore_rollio": 0.17,
+  "wn_beccheggio": 1.8,
+  "wn_imbardata": 1.5,
+  "coppia": 0.03,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 20], [300, 30], [450, 24]]
+ },
+ "armamento": {
+  "gruppi": [],
+  "torrette": [
+   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.9, -0.5], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480},
+   {"nome": "TAIL GUN", "arma": "m2_50_dif", "pos": [0, 1.0, 8.2], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 2, "colpi": 600, "portata": 480},
+   {
+    "nome": "LEFT WAIST GUN",
+    "arma": "m2_50_dif",
+    "pos": [-1.0, 0.55, 3.2],
+    "asse": [-1, -0.1, 0.55],
+    "cos": 0.5,
+    "canne": 1,
+    "colpi": 300,
+    "portata": 480
+   },
+   {
+    "nome": "RIGHT WAIST GUN",
+    "arma": "m2_50_dif",
+    "pos": [1.0, 0.55, 3.2],
+    "asse": [1, -0.1, 0.55],
+    "cos": 0.5,
+    "canne": 1,
+    "colpi": 300,
+    "portata": 480
+   }
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 20.6, "lunghezza": 16.13, "altezza": 4.98},
+  "struttura": {
+   "robustezza": 2.3,
+   "autosigillanti": true,
+   "corazza_pilota": 9.0,
+   "parabrezza": 10.0,
+   "corazza_motore": 4.0,
+   "liquido": false,
+   "g_rottura": 7.0,
+   "piloti": 2,
+   "estintore": true
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-2.87, -0.1, -4.0], "p1": [-2.87, -0.1, -2.5], "r": 0.75},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [2.87, -0.1, -4.0], "p1": [2.87, -0.1, -2.5], "r": 0.75},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.9, -5.2], "p1": [0, 0.9, -4.3], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -7.265], "p1": [0, 0.0, -3.5], "r": 0.85},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.5], "p1": [0, 0.18, 6.665], "r": 0.527},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.118, 0.419, -1.789],
+    "meta": [2.268, 0.17, 1.383],
+    "x": [0.999, -0.052, 0.0],
+    "y": [0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-7.843, 0.666, -1.863],
+    "meta": [2.457, 0.11, 0.834],
+    "x": [0.999, -0.052, 0.0],
+    "y": [0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-7.892, 0.669, -0.766],
+    "meta": [1.916, 0.07, 0.263],
+    "x": [0.999, -0.052, 0.0],
+    "y": [0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.118, 0.419, -1.789],
+    "meta": [2.268, 0.17, 1.383],
+    "x": [0.999, 0.052, 0.0],
+    "y": [-0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [7.843, 0.666, -1.863],
+    "meta": [2.457, 0.11, 0.834],
+    "x": [0.999, 0.052, 0.0],
+    "y": [-0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [7.892, 0.669, -0.766],
+    "meta": [1.916, 0.07, 0.263],
+    "x": [0.999, 0.052, 0.0],
+    "y": [-0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.9, 0.355, -1.96],
+    "meta": [0.8, 0.15, 0.8],
+    "x": [0.999, -0.052, 0.0],
+    "y": [0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.9, 0.355, -1.96],
+    "meta": [0.8, 0.15, 0.8],
+    "x": [0.999, 0.052, 0.0],
+    "y": [-0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.6, 0.497, -1.96],
+    "meta": [0.9, 0.15, 0.7],
+    "x": [0.999, -0.052, 0.0],
+    "y": [0.052, 0.999, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.6, 0.497, -1.96],
+    "meta": [0.9, 0.15, 0.7],
+    "x": [0.999, 0.052, 0.0],
+    "y": [-0.052, 0.999, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.75, 0.3, 6.22], "meta": [1.65, 0.08, 0.57]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.75, 0.3, 7.17], "meta": [1.65, 0.06, 0.38]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.75, 0.3, 6.22], "meta": [1.65, 0.08, 0.57]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.75, 0.3, 7.17], "meta": [1.65, 0.06, 0.38]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-3.3, 1.3, 6.24], "meta": [0.07, 1.0, 0.54]},
+   {"parte": "timone", "lato": -1, "forma": "scatola", "c": [-3.3, 1.3, 7.14], "meta": [0.06, 1.0, 0.36]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [3.3, 1.3, 6.24], "meta": [0.07, 1.0, 0.54]},
+   {"parte": "timone", "lato": 1, "forma": "scatola", "c": [3.3, 1.3, 7.14], "meta": [0.06, 1.0, 0.36]}
+  ]
+ },
+ "storico": {
+  "variante": "B-25J, motori R-2600-29, 12 mitragliatrici",
+  "massa_combattimento_kg": {"v": 12428, "fonte": "B25J_CS"},
+  "massa_vuoto_kg": {"v": 8859, "fonte": "B25J_CS"},
+  "superficie_alare_m2": {"v": 56.67, "fonte": "NNAM_B25"},
+  "apertura_m": {"v": 20.6, "fonte": "NNAM_B25"},
+  "lunghezza_m": {"v": 16.31, "fonte": "B25J_CS"},
+  "potenza_decollo_kw": {"v": 2536, "fonte": "B25J_CS", "quota_m": 0, "note": "totale due motori"},
+  "potenza_militare_kw": {"v": 2536, "fonte": "B25J_CS", "quota_m": 1372, "note": "totale due motori"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {
+   "v": 131.2,
+   "fonte": "B25J_CS",
+   "quota_m": 4572,
+   "note": "potenza normale; il museo scrive 275 mph (239 kn). La stessa scheda dà 245 kn 'combat speed' a 10000 ft"
+  },
+  "salita_iniziale_ms": {"v": 9.6, "fonte": "B25J_CS"},
+  "stallo_pulito_ms": {"v": 45.2, "fonte": "B25_MAN", "massa_kg": 11544, "note": "IAS, dato del B-25C/D"},
+  "stallo_flap_ms": {
+   "v": 49.9,
+   "fonte": "B25J_CS",
+   "massa_kg": 15876,
+   "note": "flap giù al peso di decollo; il B-25C/D scende di 20 mph con i flap (81 mph a 25450 lb)"
+  },
+  "vne_ms": {"v": 152.0, "fonte": "B25_MAN", "note": "IAS, dato del B-25C/D"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 7376, "fonte": "B25J_CS", "note": "quota con 500 ft/min"},
+  "armi": [{"arma": "Browning M2 12,7 mm", "quante": {"v": 12, "fonte": "B25J_CS"}, "colpi_totali": {"v": 4600, "fonte": "B25J_CS"}}],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "B25J_CS", "note": "1137 gal protetti"},
+  "corazza": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+ }
+}

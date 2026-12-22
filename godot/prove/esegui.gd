@@ -1,5 +1,6 @@
 extends Node
 ## Tutte le prove, con un comando solo:  strumenti/prova.sh [parte del percorso]
+## --parte=1/4 esegue una prova ogni quattro a partire dalla prima: strumenti/prova.sh ne lancia quattro insieme
 ## 1) compila ogni script e ogni shader del progetto (Godot, da solo, non lo fa: con un errore di sintassi esce «senza errori»)
 ## 2) esegue i metodi `prova_*` dei file prove/**/prova_*.gd
 ## L'ultima riga è il verdetto: PROVE: PASS … oppure PROVE: FAIL …
@@ -10,6 +11,9 @@ var _ascolto: AscoltoErrori = AscoltoErrori.new()
 var _falliti: int = 0
 var _totale: int = 0
 var _controlli: int = 0
+var _parte: int = 0
+var _parti: int = 1
+var _viste: int = 0
 
 
 func _ready() -> void:
@@ -19,6 +23,9 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--filtro="):
 			filtro = a.get_slice("=", 1)
+		if a.begins_with("--parte="):
+			_parte = a.get_slice("=", 1).get_slice("/", 0).to_int() - 1
+			_parti = a.get_slice("/", 1).to_int()
 	var tutti: PackedStringArray = _file("res://")
 	_compila(tutti)
 	for i: int in 3:                       # il fotogramma lunghissimo della compilazione non deve far scadere i timer della prima prova
@@ -27,7 +34,7 @@ func _ready() -> void:
 		if via.begins_with("res://prove/") and via.get_file().begins_with("prova_") and via.ends_with(".gd") and (filtro == "" or via.contains(filtro)):
 			await _esegui(via)
 	OS.remove_logger(_ascolto)
-	if _totale == 0:
+	if _viste == 0:
 		_falliti += 1
 		print("  FAIL  nessuna prova trovata per «%s»" % filtro)
 	print("PROVE: %s · %d prove, %d controlli, %d fallite" % ["FAIL" if _falliti > 0 else "PASS", _totale, _controlli, _falliti])
@@ -84,6 +91,9 @@ func _esegui(via: String) -> void:
 	for m: Dictionary in copione.get_script_method_list():
 		var metodo: String = m["name"]
 		if not metodo.begins_with("prova_"):
+			continue
+		_viste += 1
+		if (_viste - 1) % _parti != _parte:
 			continue
 		var p: Prova = copione.new() as Prova
 		p.radice = Node.new()
