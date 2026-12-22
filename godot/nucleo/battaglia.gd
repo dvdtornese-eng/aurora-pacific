@@ -13,6 +13,7 @@ const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.2
 const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
 const DURO_BOMBARDIERE: float = 0.6           ## con la presa, chi non schiva cadeva in quattro secondi (op1-m4): i suoi colpi gli fanno meno
+const REGGONO: float = 0.33                   ## fase di prova: quanto male si fa a chi, perduto lui, fa perdere la missione
 const COLPI_BOTTO: float = 1.0
 const RISPARMIA_SU: float = 25.0              ## m: fase di prova, di quanto riparte più su chi avrebbe toccato
 const RISPARMIA_NAVE: float = 40.0            ## m: l'altezza di una nave, ciminiere e alberi compresi [stima]
@@ -43,6 +44,7 @@ var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
 var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
@@ -119,6 +121,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
+	_preziosi = storia.preziosi() if _dati.get("senza_danni", false) else ([] as Array[StringName])
 	sit.mondo = mondo
 	sit.aerei = aerei
 	_max_assalitori = int((_dati.get("regole", {}) as Dictionary).get("attaccanti_sul_giocatore_max", 2))
@@ -252,6 +255,8 @@ func _metti_gruppo(d: Dictionary) -> void:
 		carica(a, StringName(d.get("carico", "")))
 		if g.squadra == giocatore.squadra:
 			colpi.fattori[a.id] = COMPAGNI
+			if g.nome in _preziosi:
+				(a.danni as Danni).sconto = REGGONO
 		elif g.ruolo != &"caccia":
 			colpi.duri[a.id] = DURO_BOMBARDIERE
 		g.membri.append(a)
@@ -994,6 +999,10 @@ func tieni_dritto(c: ComandiVolo) -> void:
 
 func gregari_in_ascolto() -> int:
 	return Ordini.gregari(self).size()
+
+
+func basso_apposta() -> bool:
+	return giocatore.comandi.automatico and secondo.basso_apposta()
 
 
 func velocita_di_sgancio() -> Vector3:

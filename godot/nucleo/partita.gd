@@ -53,6 +53,11 @@ func velocita_di_sgancio() -> Vector3:
 	return giocatore.vel
 
 
+## vero mentre il secondo pilota tiene l'aereo basso apposta (atterraggio, siluro): l'HUD e la radio non gridano di tirare su
+func basso_apposta() -> bool:
+	return false
+
+
 ## ciò che il giocatore ha fatto, per il debriefing e la carriera: stelle, abbattuti, navi… Vuoto = la partita non lo sa
 func resoconto() -> Dictionary:
 	return {}

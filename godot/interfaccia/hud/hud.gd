@@ -467,7 +467,7 @@ func aggiorna(delta: float) -> void:
 	kmh.metti_radente(radente and kmh.guasto < 0.0)
 	quota.metti_radente(radente and quota.guasto < 0.0)
 	if vola and not io.a_terra:
-		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello)
+		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello) and not p.basso_apposta()
 		if basso:
 			allarme = "PULL UP"
 		elif io.danni is Danni and (io.danni as Danni).fuoco > 0.0:
