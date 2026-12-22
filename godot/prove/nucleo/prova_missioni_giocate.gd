@@ -31,8 +31,14 @@ func prova_midway_chi_gioca_bene_vince() -> void:
 	verifica(b.abbattuti(&"kate", &"giocatore") >= 2, "gli abbattimenti sono del giocatore")
 
 
+## i compagni sanno mirare e una volta su otto se la cavano da soli (misurato su 8 semi): conta la maggioranza di tre
 func prova_midway_chi_non_fa_niente_perde() -> void:
-	var b: Battaglia = _gioca(&"op3-m1", 0.0, 1)
-	uguale(b.esito, &"sconfitta", "esito")
-	verifica(b.storia.stati["difendi"] == &"fallito", "le bombe arrivano sulla base")
-	verifica(b.secondi() > 200.0, "la base cade dopo %.0f s, non prima" % b.secondi())
+	var perse: int = 0
+	for seme: int in [1, 2, 3]:
+		var b: Battaglia = _gioca(&"op3-m1", 0.0, seme)
+		if b.esito != &"sconfitta":
+			continue
+		perse += 1
+		verifica(b.storia.stati["difendi"] == &"fallito", "le bombe arrivano sulla base")
+		verifica(b.secondi() > 200.0, "la base cade dopo %.0f s, non prima" % b.secondi())
+	verifica(perse >= 2, "chi non fa niente perde: %d volte su 3" % perse)
