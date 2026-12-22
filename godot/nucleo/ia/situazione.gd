@@ -101,6 +101,12 @@ func percepisci(a: Aereo, p: PilotaIA) -> void:
 				aiuto_d = e2
 				aiuto = o
 		var voto: float = dist * (1.6 - 0.6 * avanti.dot(u))
+		# chi scappa più veloce di me non si insegue all'infinito: ce n'è sempre un altro che non sta guardando
+		var si_avvicina: float = -(o.vel - a.vel).dot(u)
+		if dist > 700.0 and suo_muso < 0.0 and si_avvicina < 4.0:
+			voto *= 1.7
+		elif suo_muso < 0.3 and o.pilota != null and o.intento.bersaglio != a.id and dist < 1500.0:
+			voto *= 0.8
 		if o.id == p.bersaglio_assegnato:
 			voto *= 0.15
 		elif o.id == p.bersaglio_corrente:

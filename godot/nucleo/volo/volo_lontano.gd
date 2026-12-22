@@ -51,6 +51,9 @@ var _tipo: StringName = &""
 var _s: Array = []
 
 
+static var _freni: Dictionary[StringName, float] = {}
+
+
 static func scheda(tipo: StringName) -> Array:
 	return SCHEDE.get(tipo, SCHEDE[&"f6f"])
 
@@ -65,6 +68,13 @@ static func vel_massima(tipo: StringName) -> float:
 
 static func vel_limite(tipo: StringName) -> float:
 	return scheda(tipo)[6]
+
+
+## m/s a cui si ferma una picchiata ripida coi freni aperti; 0 = quel tipo non li ha
+static func picchiata_freni(tipo: StringName) -> float:
+	if not _freni.has(tipo):
+		_freni[tipo] = float(DatiAerei.parte(tipo, "volo").get("picchiata_freni_ms", 0.0))
+	return _freni[tipo]
 
 
 ## raggio di virata sostenibile a una velocità, m (serve alle prove e a chi decide)
@@ -225,11 +235,14 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var vmax: float = float(_s[4]) * (0.55 + 0.45 * m.spinta)
 	if fy < -0.1:
 		vmax = float(_s[6])
+	var limite: float = _s[6]
+	if it.freni_picchiata and fy < -0.6 and picchiata_freni(a.tipo) > 0.0:
+		limite = maxf(picchiata_freni(a.tipo), v - 25.0 * dt)    # chi arriva più veloce rallenta, non salta
 	var acc: float = float(_s[7]) * m.spinta
 	var dec: float = 4.0 if v_voluta < v - 15.0 else 1.2
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
-	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), float(_s[6]), attrito)
+	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
 	var suolo: float = mondo.quota_suolo(x, z)
 	if y <= suolo + 1.0:
 		y = suolo + 1.0

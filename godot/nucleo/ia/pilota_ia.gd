@@ -159,6 +159,8 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 	it.bancata = NAN
 	it.virata_max = 1.0
 	it.vel = VoloLontano.vel_crociera(a.tipo)
+	it.quota_minima = 90.0
+	it.freni_picchiata = false
 	it.bersaglio = -1
 	if bers != null and not bers.vivo:
 		bers = null
@@ -295,6 +297,17 @@ func _salva_dal_suolo(a: Aereo, mondo: MondoSim) -> void:
 	var suolo: float = maxf(mondo.quota_suolo(a.pos.x, a.pos.z), mondo.quota_suolo(a.pos.x + v.x * 2.5, a.pos.z + v.z * 2.5))
 	var libero_m: float = a.pos.y - suolo
 	var margine: float = 110.0 + maxf(0.0, -v.y) * 4.0
+	if manovra >= Manovre.Tipo.ANTICIPO and manovra <= Manovre.Tipo.RIENTRO or manovra == Manovre.Tipo.PASSAGGI:
+		# combattendo vicino all'acqua non si molla il nemico: si toglie solo la parte dell'ordine che porta troppo in basso
+		var fondo: float = 70.0 + 30.0 * profilo.prudenza
+		var piu_giu: float = -clampf((libero_m - fondo) / maxf(v.length() * 3.5, 200.0), -0.12, 1.0)
+		var d: Vector3 = a.intento.dir
+		if d.y < piu_giu:
+			var piano_l: float = sqrt(d.x * d.x + d.z * d.z)
+			var lungo: float = sqrt(1.0 - piu_giu * piu_giu)
+			if piano_l > 0.05:
+				a.intento.dir = Vector3(d.x / piano_l * lungo, piu_giu, d.z / piano_l * lungo)
+		margine = 60.0 + maxf(0.0, -v.y) * 3.0
 	if manovra == Manovre.Tipo.SILURO:
 		margine = 15.0 + maxf(0.0, -v.y) * 4.0
 	elif manovra == Manovre.Tipo.PICCHIATA_BOMBA:

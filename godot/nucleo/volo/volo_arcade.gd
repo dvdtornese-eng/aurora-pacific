@@ -62,6 +62,8 @@ const CARB_TURBO: float = 1.8
 const CARB_FRENO: float = 0.7
 const CARB_RISERVA: float = 0.25
 const CARB_SECCO_VEL: float = 0.62
+const PICCHIATA_PULITA: float = 190.0  ## m/s: dove finisce la picchiata di un picchiatore senza freni [DA VERIFICARE]
+const FRENI_IN_PIANO: float = 0.78     ## freni aperti in volo livellato: quanto resta della velocità voluta [DA VERIFICARE]
 const SENZA_MOTORE: float = 4.0    ## m/s di quota persi planando col motore fermo [scelta di gioco: oggi il motore non si guasta]
 
 ## per aereo: fattori vel, beccheggio, virata (sim/aerei-dati.js, numeri di gioco); chi non c'è vola come il P-51D
@@ -126,6 +128,8 @@ var raggio_area: float = 0.0     ## m, senza muri: oltre, l'aereo resta sul bord
 var centro_x: float = 0.0
 var centro_z: float = 0.0
 var tetto: float = TETTO         ## m, senza muri
+var picchiata_freni: float = 0.0 ## m/s a cui si ferma la picchiata coi freni aperti (dati: picchiata_freni_ms); 0 = l'aereo non ne ha
+var freni_aperti: bool = false   ## ComandiVolo.freni_picchiata
 var vento_x: float = 0.0         ## dove soffia, m/s (passo() lo prende dal mondo)
 var vento_z: float = 0.0
 var manovra_chiesta: bool = false  ## il pulsante delle manovre (ComandiVolo non lo ha): vale la pressione
@@ -187,6 +191,7 @@ func inizia_in_rotta(x: float, y: float, z: float, rotta: float) -> void:
 ## parte dallo stato di un Aereo (posizione, assetto, velocità)
 func inizia(a: Aereo, peso: float = 1.0) -> void:
 	imposta_aereo(a.tipo, peso)
+	picchiata_freni = DatiAerei.parte(a.tipo, "volo").get("picchiata_freni_ms", 0.0)
 	var q: Quaternion = a.assetto
 	_metti(a.pos.x, a.pos.y, a.pos.z, q.w, q.x, q.y, q.z, a.tas)
 
@@ -261,6 +266,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var ay: float = dy * vel
 	var az: float = dz * vel
 	_spinta = clampf(m.spinta, 0.0, 1.0)
+	freni_aperti = c.freni_picchiata
 	passo_grezzo(sx, sy, tasti, dt)
 	if _spinta <= 0.02:
 		py -= SENZA_MOTORE * dt    # col motore fermo si plana: la quota se ne va da sola
@@ -377,14 +383,27 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	voluta = _consuma(tasti, voluta)
 	if _spinta < 1.0:
 		voluta *= CARB_SECCO_VEL + (1.0 - CARB_SECCO_VEL) * _spinta
+	if freni_aperti and picchiata_freni > 0.0:
+		voluta *= FRENI_IN_PIANO
 	_voluta = voluta
 	_ruota(qw, qx, qy, qz, 0.0, 0.0, -1.0)
 	var tx: float = _ox
 	var ty: float = _oy
 	var tz: float = _oz
 	var sforzo: float = 0.0 if manovra != 0 else wp * wp + wy * wy
-	vel += ((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo) * dt
-	vel = clampf(vel, VEL_MIN, _vmax)
+	var ripido: float = clampf((-dy - 0.5) * 4.0, 0.0, 1.0) if picchiata_freni > 0.0 else 0.0
+	if ripido > 0.0:
+		# solo per i picchiatori: oltre i 30° in giù la velocità la fanno il peso e l'aria, non la manetta
+		var limite: float = picchiata_freni if freni_aperti else PICCHIATA_PULITA
+		var vera: float = -9.8 * dy * (1.0 - vel * vel / (limite * limite)) - ATTRITO * sforzo
+		vel += lerpf((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo, vera, ripido) * dt
+		vel = clampf(vel, VEL_MIN, lerpf(_vmax, PICCHIATA_PULITA, ripido))
+	else:
+		vel += ((voluta - vel) * SPINTA - 9.8 * dy * GRAVITA - ATTRITO * sforzo) * dt
+		if picchiata_freni <= 0.0 or vel <= _vmax:
+			vel = clampf(vel, VEL_MIN, _vmax)
+		else:
+			vel -= (vel - _vmax) * 1.5 * dt    # uscendo dalla picchiata il di più si perde in un paio di secondi, senza scatti
 	# la traiettoria segue il muso con un filo di ritardo
 	var ad: float = minf(1.0, ADERENZA * dt)
 	dx += (tx - dx) * ad

@@ -437,7 +437,10 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 				var punto: Vector3 = verso + p.bersaglio_vel * t_cad
 				var ph: Vector3 = _piano(punto, h)
 				it.dir = Vector3(ph.x * 0.342, -0.94, ph.z * 0.342)
-				it.vel = vcr + 30.0
+				var freni: float = VoloLontano.picchiata_freni(a.tipo)
+				it.quota_minima = 60.0
+				it.vel = freni if freni > 0.0 else vcr + 30.0
+				it.freni_picchiata = freni > 0.0
 				it.virata_max = 1.4
 				if h_sopra < 550.0 or tf > 25.0:
 					p.sgancio = true
@@ -451,6 +454,7 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 				if tf > 8.0:
 					chiudi(p, &"bombe sganciate")
 		Tipo.SILURO:
+			it.quota_minima = 20.0
 			var verso: Vector3 = p.bersaglio_a_terra - a.pos
 			var oriz: float = sqrt(verso.x * verso.x + verso.z * verso.z)
 			if p.fase == 0:
@@ -516,12 +520,16 @@ static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 	var frontale: bool = suo > 0.7 and mio > 0.85 and dist < 900.0
 	var tf: float = p.tempo - p.tempo_e_da
 	var nuovo: int = p.tempo_e
+	# la pazienza finisce: dopo un po' di preparazione ci si accontenta di meno, i più aggressivi prima
+	var serve: float = TE_VANTAGGIO - 250.0 * clampf((tf - 6.0) / (22.0 - 14.0 * p.profilo.aggressivita), 0.0, 1.0)
+	# chi sta guardando un altro è il bersaglio migliore che ci sia
+	var distratto: bool = suo < 0.3 and dist < 1600.0 and mio > 0.5 and o.pilota != null and o.intento.bersaglio != a.id
 	if inseguito:
 		nuovo = 2
 	elif p.tempo_e == 0:
-		if dist < 2200.0 and mio > 0.3 and vantaggio > TE_VANTAGGIO and a.tas > TE_VEL_ATTACCO and (suo < 0.7 or sopra > 250.0 or vantaggio > 500.0):
+		if dist < 2200.0 and mio > 0.3 and vantaggio > serve and a.tas > TE_VEL_ATTACCO and (suo < 0.7 or sopra > 250.0 or vantaggio > 500.0):
 			nuovo = 1
-		elif dist < 700.0 and mio > 0.9 and (suo < 0.3 or frontale):
+		elif dist < 700.0 and mio > 0.9 and (suo < 0.3 or frontale) or distratto and vantaggio > -150.0:
 			nuovo = 1
 	elif p.tempo_e == 1:
 		if dist < (TE_ROMPI * (110.0 + 160.0 * p.profilo.prudenza) if suo > 0.8 else TE_STACCO) or (mio < 0.75 and dist < 500.0 and tf > 1.0) or a.tas < 95.0 or alto < 350.0 or sopra < -200.0 or tf > 20.0:
