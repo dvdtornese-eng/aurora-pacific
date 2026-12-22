@@ -207,16 +207,20 @@ for k,dv in D.items():
 # materiali: interno scuro sfumato, denti dipinti
 def tex(nome,arr):
     h,w=arr.shape[:2]; i=bpy.data.images.new(nome,w,h); b=np.ones((h,w,4),np.float32); b[:,:,:3]=arr[::-1]; i.pixels.foreach_set(b.ravel()); i.pack(); return i
-yy=np.linspace(0,1,64)[:,None,None]; g=(1-yy)**1.6; inn=np.array([.30,.10,.085])*g+np.array([.02,.006,.006])*(1-g); inn=np.repeat(inn,64,1); lingua=np.exp(-((np.linspace(0,1,64)-0.75)/0.13)**2)[None,:,None]*np.clip((yy-0.40)/0.15,0,1)*np.clip((1.02-yy)/0.35,0,1); inn=(inn*(1-lingua)+np.array([.42,.16,.14])*lingua)[::-1]
+yy=np.linspace(0,1,64)[:,None,None]; g=(1-yy)**1.6; inn=np.array([.40,.20,.18])*g+np.array([.035,.014,.013])*(1-g); inn=np.repeat(inn,64,1); xl=(np.linspace(0,1,64)-0.75)/0.15; lingua=(np.exp(-xl**4)*(1-0.30*np.exp(-(xl/0.10)**2)))[None,:,None]*np.clip((yy-0.40)/0.15,0,1)*np.clip((1.02-yy)/0.35,0,1); inn=(inn*(1-lingua)+np.array([.60,.385,.36])*lingua)[::-1]
 H,Wd=256,1024; D2=np.zeros((H,Wd,3)); uu=np.linspace(-1,1,Wd)
-smalto=np.array([.78,.71,.58]); geng=np.array([.36,.13,.12])
+# larghezze vere dei denti (mm) viste di fronte: davanti incisivi larghi, di lato canini e premolari di scorcio
+smalto=np.array([.80,.745,.65]); colletto=np.array([.72,.60,.46]); geng=np.array([.42,.17,.155]); buio=np.array([.035,.012,.010])
 for meta in (0,1):
-    larg=np.array([.17,.14,.15,.15,.16,.16]) if meta==0 else np.array([.11,.12,.15,.16,.18,.18]); b=np.cumsum(larg); b=b/b[-1]
+    larg=np.array([8.4,6.3,4.6,2.5,1.7]) if meta==0 else np.array([5.3,5.6,4.8,3.4,2.4]); b=np.cumsum(larg)/larg.sum()
+    q=(np.arange(128)+.5)/128; q=q if meta==0 else 1-q                                                  # 0 alla gengiva, 1 al bordo che taglia
     for i,u in enumerate(np.abs(uu)):
-        k=min(np.searchsorted(b,u),5); a=0 if k==0 else b[k-1]; t=(u-a)/(b[k]-a); lu=1-0.34*np.exp(-min(t,1-t)/0.030); lu*=(1-0.45*u**1.5)
-        fil=int((0.33+0.12*(2*t-1)**2)*128)
-        c=np.tile(smalto*lu,(128,1)); q=np.arange(128); 
-        gz=q<fil if meta==0 else q>127-fil; c[gz]=geng*(1-0.45*u**1.5); D2[meta*128:(meta+1)*128,i]=c
+        k=min(np.searchsorted(b,u),4); a=0 if k==0 else b[k-1]; t=(u-a)/(b[k]-a); l=np.abs(2*t-1); mm=min(t,1-t)*larg[k]
+        orlo=0.34+0.09*l**2; taglio=0.975-(0.05 if k!=2 else 0.10)*l**3-(0.02 if k==1 else 0)                  # gengiva ad arco, bordo arrotondato
+        c=colletto+(smalto-colletto)*ss(0,0.30,q-orlo)[:,None]; c=c*(1-0.10*ss(0.80,1.0,q))[:,None]
+        c=c*(0.90+0.10*(1-l**2)); fessura=0.10+0.16*ss(0.62,1.0,q); c=c*(1-0.80*np.exp(-(mm/fessura)**2))[:,None]      # fra un dente e l'altro
+        c=geng+(c-geng)*ss(-0.02,0.02,q-orlo)[:,None]; c=buio+(c-buio)*(1-ss(-0.02,0.015,q-taglio))[:,None]
+        D2[meta*128:(meta+1)*128,i]=c*(1-0.55*u**1.6)
 for ma,im2,ro in ((m,tex('bocca',inn),0.35),(m2,tex('denti',D2[::-1]),0.25)):
     ma.use_nodes=True; nt=ma.node_tree; t=nt.nodes.new('ShaderNodeTexImage'); t.image=im2; p=nt.nodes['Principled BSDF']; nt.links.new(t.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=ro; ma.use_backface_culling=False
 bpy.ops.wm.save_as_mainfile(filepath=USCITA,compress=False)

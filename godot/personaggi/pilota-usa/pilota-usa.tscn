@@ -1,11 +1,18 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://personaggi/personaggio.gd" id="1"]
+[ext_resource type="Texture2D" path="res://personaggi/pilota-usa/pilota-usa_occhi.webp" id="2"]
+[ext_resource type="Texture2D" path="res://personaggi/pilota-usa/pilota-usa_iride.webp" id="3"]
 
 [node name="Personaggio" type="Node3D"]
 script = ExtResource("1")
 modello_pieno = "res://personaggi/pilota-usa/pilota-usa.glb"
 modello_leggero = "res://personaggi/pilota-usa/pilota-usa_leggero.glb"
+mappa_occhi = ExtResource("2")
+iride = ExtResource("3")
+centri = Vector4(20.5, 17.8, 83.2, 17.8)
+raggio_iride = 5.5
+fra_gli_occhi = Vector3(0, -0.129, 0.07)
 
 [node name="Voce" type="AudioStreamPlayer" parent="."]
 bus = &"Voci"

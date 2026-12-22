@@ -5,7 +5,13 @@
    "origine": "Pilota americano fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2db1-7711-9723-81ed724ccd0b); originale «pilota-usa-a.glb» sul Mac, 1,4 milioni di triangoli",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy",
-   "modifiche": "Ritagliato al busto, alleggerito, tagliata la linea delle labbra, 12 forme del volto e osso della testa in Blender 5.3 (strumenti/personaggi). L'interno della bocca e i denti non sono di Meshy: sono superfici aggiunte dallo script, provvisorie."
+   "modifiche": "Ritagliato al busto, alleggerito, tagliata la linea delle labbra, 12 forme del volto e osso della testa in Blender 5.3 (strumenti/personaggi). L'interno della bocca e i denti non sono di Meshy: sono superfici aggiunte dallo script, con denti e lingua dipinti."
+  },
+  {
+   "file": "pilota-*/pilota-*_occhi.webp",
+   "origine": "Disegnata da strumenti/personaggi/occhi.py: contorno e ombra delle palpebre, misurati sul volto di Meshy",
+   "autore": "Progetto Aurora Pacific",
+   "licenza": "propria"
   },
   {
    "file": "pilota-usa/*.webp",
@@ -19,6 +25,12 @@
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy",
    "modifiche": "Come il pilota americano."
+  },
+  {
+   "file": "pilota-*/pilota-*_iride.webp",
+   "origine": "Disegnata da strumenti/personaggi/occhi.py: iride e pupilla, calcolate",
+   "autore": "Progetto Aurora Pacific",
+   "licenza": "propria"
   },
   {
    "file": "pilota-giap/*.webp",
