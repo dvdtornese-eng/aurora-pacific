@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FERMI = 10;   // da questo formato un gruppo può restare parcheggiato sul ponte («fermi»), anche verso prua
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
@@ -70,6 +70,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     // il salto dentro una missione: dove si riapre, con che tempo, che cosa si legge sul nero (un testo senza voce)
     area: v => v && terna([...(v.centro ?? []), v.raggio_m]) && numero(v.tetto_m) && Object.keys(v).length === 3, scritta: v => /\.scritta\./.test(v) && esiste(new Set(Object.keys(testi.testi)), v) && !testi.testi[v].voce,
     tempo: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => k === 'vento' ? terna(x) : k === 'rovesci' ? Number.isInteger(x) && x > 0 && x <= 6 : k === 'fumi' ? Array.isArray(x) && x.every(f => FUMI.includes(f.brucia) && f.pos?.length === 2 && f.pos.every(numero)) : ['ora', 'livello', 'foschia'].includes(k) && numero(x) && x >= 0),
+    arrivo: v => m.formato >= 11 && v && (esiste(gruppi, v.a) || esiste(navi, v.a)) && numero(v.m) && v.m >= 1000 && Object.keys(v).every(k => ['a', 'm', 'gradi', 'su'].includes(k)),
     aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), carico: v => CARICHI.includes(v),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
     luogo: v => v === 'partenza' || [punti, gruppi, bersagli, navi].some(x => esiste(x, v)),   // «partenza»: dove il giocatore ha cominciato

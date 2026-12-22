@@ -1,0 +1,84 @@
+class_name ModoDogfight
+extends RefCounted
+## Il duello aereo: niente carichi, niente atterraggio, tre ondate sempre più grosse e un asso nell'ultima. Si è già in mezzo alla
+## battaglia al primo secondo; posto, ora, nemici e modo d'incontrarsi cambiano a ogni volo.
+
+const ONDATE: Dictionary[String, Array] = {"facile": [2, 2, 3], "medio": [2, 3, 4], "difficile": [3, 4, 5]}
+const INCONTRI: Array[String] = ["testa", "alto", "sotto", "coda"]
+const SVEGLI_A: float = 520.0        ## m: chi ci dava le spalle si accorge di noi
+const PAUSA: float = 5.0             ## s fra l'ultimo nemico che cade e i prossimi in arrivo
+const TROPPO: float = 100.0          ## s: se un'ondata non finisce, la prossima arriva lo stesso
+const SVELTO: float = 270.0          ## s: la terza stella
+
+
+static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
+	var t: Dictionary = ScritturaModi.uno(ScritturaModi.TEATRI, caso)
+	var parte: String = ScritturaModi.parte_di(s["aereo"])
+	var loro: String = ScritturaModi.contro(parte)
+	var quanti: Array = ONDATE.get(s.get("difficolta", "medio"), ONDATE["medio"])
+	var rotta: float = roundf(caso.tra(0.0, 359.0))
+	var qui: Array = [t["centro"][0], t["quota"], t["centro"][1]]
+	var incontro: String = ScritturaModi.uno(INCONTRI, caso)
+	var nemico: String = ScritturaModi.uno(ScritturaModi.CACCIA[loro], caso)
+	var attacca: Dictionary = {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}
+	var prima: Dictionary = {}
+	match incontro:
+		"testa": prima = {"pos": ScritturaModi.punto(qui, rotta, 3600.0, 120.0), "rotta": ScritturaModi.giro(rotta + 178.0)}
+		"alto": prima = {"pos": ScritturaModi.punto(qui, rotta + 12.0, 2300.0, -600.0), "rotta": ScritturaModi.giro(rotta + 80.0)}
+		"sotto": prima = {"pos": ScritturaModi.punto(qui, rotta + 35.0, 3000.0, 700.0), "rotta": ScritturaModi.giro(rotta + 215.0)}
+		"coda": prima = {"pos": ScritturaModi.punto(qui, rotta, 1500.0, -60.0), "rotta": rotta}
+	prima["velocita"] = 88
+	var sveglia: Array = []
+	if incontro in ["coda", "alto"]:       # non ci hanno visti: volano dritto finché non siamo addosso
+		var dritto: Array = ScritturaModi.punto(prima["pos"], prima["rotta"], 9000.0)
+		prima["compito"] = {"tipo": "rotta", "punti": [dritto], "poi": "gira"}
+		sveglia = [ScritturaModi.innesco("visti", ScritturaModi.una([{"tipo": "distanza", "a": "giocatore", "b": "ondata1", "sotto_m": SVEGLI_A},
+			{"tipo": "abbattuti", "gruppo": "ondata1", "almeno": 1}, {"tipo": "tempo", "secondi": 25}]),
+			[{"tipo": "compito", "gruppo": "ondata1", "compito": attacca}])]
+	var gruppi: Array = [
+		ScritturaModi.gruppo("gregario", s["aereo"], parte, 1, {"tipo": "segui", "capo": "giocatore"}, {"livrea": s.get("livrea", ""),
+			"esperienza": "veterano", "accanto": {"a": "giocatore", "scarto": [-60, 45, 6]}}),
+		ScritturaModi.gruppo("ondata1", nemico, loro, quanti[0], attacca, prima),
+		ScritturaModi.gruppo("ondata2", nemico, loro, quanti[1], attacca, ScritturaModi.dopo({}, t["centro"], 95)),
+		ScritturaModi.gruppo("ondata3", nemico, loro, quanti[2] - 1, attacca, ScritturaModi.dopo({"esperienza": "veterano"}, t["centro"], 95)),
+		ScritturaModi.gruppo("asso", nemico, loro, 1, attacca, ScritturaModi.dopo({"esperienza": "asso"}, t["centro"], 100)),
+	]
+	var lato: float = 1.0 if caso.numero() < 0.5 else -1.0
+	var da_dove: Array[String] = ["destra", "sinistra"] if lato > 0.0 else ["sinistra", "destra"]
+	var inneschi: Array = [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [ScritturaModi.radio("dogfight", "via_" + incontro, "gregario")])]
+	inneschi.append_array(sveglia)
+	inneschi.append_array([
+		ScritturaModi.innesco("libero1", _finita(["ondata1"], TROPPO, "via"), []),
+		ScritturaModi.innesco("arriva2", ScritturaModi.passati("libero1", PAUSA), [ScritturaModi.radio("dogfight", "arrivano_" + da_dove[0], "gregario", true),
+			ScritturaModi.entra("ondata2", "giocatore", 3300.0, lato * caso.tra(35.0, 65.0), caso.tra(150.0, 450.0))]),
+		ScritturaModi.innesco("libero2", _finita(["ondata1", "ondata2"], TROPPO, "arriva2"), []),
+		ScritturaModi.innesco("arriva3", ScritturaModi.passati("libero2", PAUSA), [ScritturaModi.radio("dogfight", "ultimi_" + da_dove[1], "gregario", true),
+			ScritturaModi.entra("ondata3", "giocatore", 3400.0, -lato * caso.tra(25.0, 55.0), caso.tra(-200.0, 300.0)),
+			ScritturaModi.entra("asso", "giocatore", 3900.0, -lato * caso.tra(60.0, 80.0), 600.0)]),
+		ScritturaModi.innesco("asso_solo", ScritturaModi.tutte([ScritturaModi.passati("arriva3", 0.0), ScritturaModi.finiti(["ondata3"]), {"tipo": "vivi", "gruppo": "asso", "almeno": 1}]),
+			[ScritturaModi.radio("dogfight", "asso", "gregario")]),
+		ScritturaModi.innesco("tardi", ScritturaModi.tutte([{"tipo": "tempo", "secondi": SVELTO}, ScritturaModi.non(ScritturaModi.passati("pulito", 0.0))]), []),
+		ScritturaModi.innesco("pulito", {"tipo": "obiettivo", "id": "cielo", "stato": "riuscito"}, [ScritturaModi.radio("dogfight", "pulito", "gregario")]),
+	])
+	var tutti: Array = ["ondata1", "ondata2", "ondata3", "asso"]
+	return {
+		"teatro": t["id"], "ambiente": ScritturaModi.ambiente(t["da"]), "durata_prevista_s": [150, 330],
+		"area": {"centro": t["centro"], "raggio_m": 12000, "tetto_m": 5000, "richiamo": "dogfight.radio.torna"},
+		"regole": {"attaccanti_sul_giocatore_max": 2}, "punti": {},
+		"giocatore": ScritturaModi.giocatore(s, qui, rotta),
+		"gruppi": gruppi, "navi": [], "bersagli": [], "contraerea": [],
+		"obiettivi": [{"id": "cielo", "genere": "principale", "testo": "dogfight.obiettivo.cielo", "segna": tutti,
+			"riesce": ScritturaModi.tutte([ScritturaModi.passati("arriva3", 0.0), ScritturaModi.finiti(tutti)]), "fallisce": ScritturaModi.caduto("giocatore")}],
+		"esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "cielo", "stato": "riuscito"}, "attesa_s": 7},
+			"sconfitta": {"se": ScritturaModi.caduto("giocatore"), "attesa_s": 6}},
+		"stelle": [
+			{"testo": "dogfight.stella.1", "se": {"tipo": "obiettivo", "id": "cielo", "stato": "riuscito"}},
+			{"testo": "dogfight.stella.2", "se": {"tipo": "vivi", "gruppo": "gregario", "almeno": 1}},
+			{"testo": "dogfight.stella.3", "se": ScritturaModi.non(ScritturaModi.passati("tardi", 0.0))}],
+		"inneschi": inneschi,
+	}
+
+
+## l'ondata è finita: non ne resta nessuno, oppure è passato troppo tempo da quando è arrivata
+static func _finita(gruppi: Array, troppo: float, da: String) -> Dictionary:
+	return ScritturaModi.una([ScritturaModi.finiti(gruppi), ScritturaModi.passati(da, troppo)])

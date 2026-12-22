@@ -77,8 +77,12 @@ static func esiste(nome: StringName) -> bool:
 	return SCENE.has(nome) and ResourceLoader.exists(SCENE[nome])
 
 
-## carica i dati della missione. Falso se non c'è
-func scegli(id_missione: StringName) -> bool:
+## carica i dati della missione, o fa scrivere un volo libero nuovo con le scelte del menu (Modi). Falso se non c'è
+func scegli(id_missione: StringName, scelte: Dictionary = {}) -> bool:
+	if Modi.ha(id_missione):
+		missione = Modi.missione(id_missione, scelte)
+		_preparate.erase(id_missione)       # aerei e posto cambiano a ogni volo
+		return true
 	var via: String = MISSIONI % id_missione
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
 	missione = d if d is Dictionary else { "id": String(id_missione) }
@@ -162,13 +166,15 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 	match azione:
 		&"gioca":
 			var prima: Dictionary = missione
-			scegli(StringName(dati.get("missione", "")))
+			scegli(StringName(dati.get("missione", "")), dati)
 			missione.merge(dati, true)
 			if not await _fai_arrivare():
 				missione = prima            # dal rapporto finale si può ancora riprovare quella
 				return
-			vai(&"briefing" if esiste(&"briefing") else &"volo")
+			vai(&"briefing" if esiste(&"briefing") and not Modi.ha(StringName(missione["id"])) else &"volo")
 		&"vola", &"riprova":
+			if azione == &"riprova" and Modi.ha(StringName(missione.get("id", ""))):
+				_un_altro()
 			if await _fai_arrivare():       # di solito c'è già tutto; non se nel frattempo se n'era scelta un'altra
 				vai(&"volo")
 		&"riprendi":
@@ -184,6 +190,13 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 			get_tree().quit()
 		_:
 			push_error("azione sconosciuta: " + azione)
+
+
+## «riprova» in un volo libero: stesse scelte, un'altra battaglia
+func _un_altro() -> void:
+	var scelte: Dictionary = (missione["scelte"] as Dictionary).duplicate()
+	scelte.erase("seme")
+	scegli(StringName(missione["id"]), scelte)
 
 
 func _comincia_il_volo() -> void:

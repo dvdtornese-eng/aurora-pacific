@@ -1,0 +1,540 @@
+{
+ "_come_si_legge": "I testi dei voli liberi, in sette lingue. «comune» vale per tutti i modi; i nomi dei luoghi sono in «luoghi». Le chiavi «radio» si sentono o si leggono nei sottotitoli: in volo non compare nessun'altra scritta. Modi (modi.gd) mette davanti il nome del modo.",
+ "voci": {},
+ "luoghi": {
+  "mare": {
+   "en": "Open ocean",
+   "it": "Mare aperto",
+   "es": "Mar abierto",
+   "fr": "Haute mer",
+   "de": "Offene See",
+   "ja": "外洋",
+   "pt": "Mar aberto"
+  },
+  "midway": {
+   "en": "Midway",
+   "it": "Midway",
+   "es": "Midway",
+   "fr": "Midway",
+   "de": "Midway",
+   "ja": "ミッドウェー",
+   "pt": "Midway"
+  },
+  "guadalcanal": {
+   "en": "Guadalcanal",
+   "it": "Guadalcanal",
+   "es": "Guadalcanal",
+   "fr": "Guadalcanal",
+   "de": "Guadalcanal",
+   "ja": "ガダルカナル",
+   "pt": "Guadalcanal"
+  },
+  "rabaul": {
+   "en": "Rabaul",
+   "it": "Rabaul",
+   "es": "Rabaul",
+   "fr": "Rabaul",
+   "de": "Rabaul",
+   "ja": "ラバウル",
+   "pt": "Rabaul"
+  },
+  "truk": {
+   "en": "Truk",
+   "it": "Truk",
+   "es": "Truk",
+   "fr": "Truk",
+   "de": "Truk",
+   "ja": "トラック",
+   "pt": "Truk"
+  },
+  "saipan": {
+   "en": "Saipan",
+   "it": "Saipan",
+   "es": "Saipan",
+   "fr": "Saipan",
+   "de": "Saipan",
+   "ja": "サイパン",
+   "pt": "Saipan"
+  },
+  "leyte": {
+   "en": "Leyte",
+   "it": "Leyte",
+   "es": "Leyte",
+   "fr": "Leyte",
+   "de": "Leyte",
+   "ja": "レイテ",
+   "pt": "Leyte"
+  },
+  "roi": {
+   "en": "Roi-Namur",
+   "it": "Roi-Namur",
+   "es": "Roi-Namur",
+   "fr": "Roi-Namur",
+   "de": "Roi-Namur",
+   "ja": "ロイ・ナムル",
+   "pt": "Roi-Namur"
+  }
+ },
+ "comune": {
+  "radio.torna": {
+   "voce": "gregario",
+   "en": "You're drifting off. The fight is the other way.",
+   "it": "Ti stai allontanando. La battaglia è dall'altra parte.",
+   "es": "Te estás alejando. La pelea está al otro lado.",
+   "fr": "Tu t'éloignes. Le combat est de l'autre côté.",
+   "de": "Du fliegst weg. Der Kampf ist auf der anderen Seite.",
+   "ja": "離れすぎだ。敵は反対側だぞ。",
+   "pt": "Você está se afastando. A luta é do outro lado."
+  }
+ },
+ "dogfight": {
+  "titolo": {
+   "en": "DOGFIGHT",
+   "it": "Duello aereo",
+   "es": "Combate aéreo",
+   "fr": "Combat aérien",
+   "de": "Luftkampf",
+   "ja": "空中戦",
+   "pt": "Combate aéreo"
+  },
+  "obiettivo.cielo": {
+   "en": "Clear the sky",
+   "it": "Ripulisci il cielo",
+   "es": "Limpia el cielo",
+   "fr": "Nettoie le ciel",
+   "de": "Räum den Himmel frei",
+   "ja": "空の敵を一掃する",
+   "pt": "Limpe o céu"
+  },
+  "stella.1": {
+   "en": "Shoot them all down",
+   "it": "Abbattili tutti",
+   "es": "Derríbalos a todos",
+   "fr": "Abats-les tous",
+   "de": "Schieß sie alle ab",
+   "ja": "全機を撃墜する",
+   "pt": "Abata todos"
+  },
+  "stella.2": {
+   "en": "Your wingman makes it back",
+   "it": "Il tuo compagno torna a casa",
+   "es": "Tu compañero vuelve a casa",
+   "fr": "Ton équipier rentre",
+   "de": "Dein Flügelmann kommt heim",
+   "ja": "僚機が生還する",
+   "pt": "Seu ala volta para casa"
+  },
+  "stella.3": {
+   "en": "Finish in four and a half minutes",
+   "it": "Finisci in quattro minuti e mezzo",
+   "es": "Termina en cuatro minutos y medio",
+   "fr": "Termine en quatre minutes et demie",
+   "de": "Schaff es in viereinhalb Minuten",
+   "ja": "四分半以内に終える",
+   "pt": "Termine em quatro minutos e meio"
+  },
+  "radio.via_testa": {
+   "voce": "gregario",
+   "en": "There they are, dead ahead. Pick one and don't let go.",
+   "it": "Eccoli, dritti davanti. Scegline uno e non mollarlo.",
+   "es": "Ahí están, justo enfrente. Elige uno y no lo sueltes.",
+   "fr": "Les voilà, droit devant. Choisis-en un et ne le lâche pas.",
+   "de": "Da sind sie, genau voraus. Nimm dir einen und lass nicht locker.",
+   "ja": "いたぞ、正面だ。一機選んで離すな。",
+   "pt": "Lá estão, bem à frente. Escolha um e não largue."
+  },
+  "radio.via_alto": {
+   "voce": "gregario",
+   "en": "Below us. They haven't looked up yet. Down we go.",
+   "it": "Sotto di noi. Non hanno ancora guardato in su. Scendiamo.",
+   "es": "Debajo. Aún no han mirado arriba. Bajamos.",
+   "fr": "En dessous. Ils n'ont pas encore levé la tête. On y va.",
+   "de": "Unter uns. Sie haben noch nicht hochgesehen. Runter.",
+   "ja": "下だ。まだ上を見ていない。降りるぞ。",
+   "pt": "Abaixo de nós. Ainda não olharam para cima. Descendo."
+  },
+  "radio.via_sotto": {
+   "voce": "gregario",
+   "en": "Above us, on the right! Turn into them!",
+   "it": "Sopra di noi, a destra! Vira verso di loro!",
+   "es": "¡Arriba, a la derecha! ¡Vira hacia ellos!",
+   "fr": "Au-dessus, à droite ! Vire vers eux !",
+   "de": "Über uns, rechts! Dreh in sie hinein!",
+   "ja": "右上だ！敵に向かって旋回しろ！",
+   "pt": "Acima, à direita! Vire para cima deles!"
+  },
+  "radio.via_coda": {
+   "voce": "gregario",
+   "en": "We're right behind them and nobody has seen us. Get closer.",
+   "it": "Siamo dietro di loro e nessuno ci ha visti. Avvicinati.",
+   "es": "Estamos detrás y nadie nos ha visto. Acércate.",
+   "fr": "On est derrière eux et personne ne nous a vus. Approche.",
+   "de": "Wir sind hinter ihnen und keiner hat uns gesehen. Geh näher ran.",
+   "ja": "真後ろについた。気づかれていない。もっと寄れ。",
+   "pt": "Estamos atrás deles e ninguém nos viu. Chegue mais perto."
+  },
+  "radio.arrivano_destra": {
+   "voce": "gregario",
+   "en": "More of them, coming from the right!",
+   "it": "Ne arrivano altri, da destra!",
+   "es": "¡Vienen más, por la derecha!",
+   "fr": "D'autres arrivent, par la droite !",
+   "de": "Da kommen noch welche, von rechts!",
+   "ja": "新手だ、右から来る！",
+   "pt": "Vêm mais, pela direita!"
+  },
+  "radio.arrivano_sinistra": {
+   "voce": "gregario",
+   "en": "More of them, coming from the left!",
+   "it": "Ne arrivano altri, da sinistra!",
+   "es": "¡Vienen más, por la izquierda!",
+   "fr": "D'autres arrivent, par la gauche !",
+   "de": "Da kommen noch welche, von links!",
+   "ja": "新手だ、左から来る！",
+   "pt": "Vêm mais, pela esquerda!"
+  },
+  "radio.ultimi_destra": {
+   "voce": "gregario",
+   "en": "Last bunch, from the right. One is up high, watching.",
+   "it": "Gli ultimi, da destra. Uno è in alto e sta a guardare.",
+   "es": "Los últimos, por la derecha. Hay uno arriba, mirando.",
+   "fr": "Les derniers, par la droite. Il y en a un là-haut qui regarde.",
+   "de": "Die letzten, von rechts. Einer ist weit oben und schaut zu.",
+   "ja": "最後の一団だ、右から。一機は上で見ているぞ。",
+   "pt": "Os últimos, pela direita. Um está lá no alto, olhando."
+  },
+  "radio.ultimi_sinistra": {
+   "voce": "gregario",
+   "en": "Last bunch, from the left. One is up high, watching.",
+   "it": "Gli ultimi, da sinistra. Uno è in alto e sta a guardare.",
+   "es": "Los últimos, por la izquierda. Hay uno arriba, mirando.",
+   "fr": "Les derniers, par la gauche. Il y en a un là-haut qui regarde.",
+   "de": "Die letzten, von links. Einer ist weit oben und schaut zu.",
+   "ja": "最後の一団だ、左から。一機は上で見ているぞ。",
+   "pt": "Os últimos, pela esquerda. Um está lá no alto, olhando."
+  },
+  "radio.asso": {
+   "voce": "gregario",
+   "en": "Only the good one left. Careful, he can fly.",
+   "it": "È rimasto quello bravo. Attento, sa volare.",
+   "es": "Solo queda el bueno. Cuidado, sabe volar.",
+   "fr": "Il ne reste que le bon. Attention, il sait voler.",
+   "de": "Nur der Gute ist noch da. Vorsicht, der kann fliegen.",
+   "ja": "残ったのは腕の立つやつだ。気をつけろ。",
+   "pt": "Só sobrou o bom. Cuidado, ele sabe voar."
+  },
+  "radio.pulito": {
+   "voce": "gregario",
+   "en": "That's all of them. Look at that sky.",
+   "it": "Erano tutti. Guarda che cielo.",
+   "es": "Eran todos. Mira qué cielo.",
+   "fr": "C'était tous. Regarde-moi ce ciel.",
+   "de": "Das waren alle. Sieh dir den Himmel an.",
+   "ja": "全部やったな。見ろ、いい空だ。",
+   "pt": "Eram todos. Olha só esse céu."
+  }
+ },
+ "libera": {
+  "titolo": {
+   "en": "OPEN BATTLE",
+   "it": "Battaglia libera",
+   "es": "Batalla libre",
+   "fr": "Bataille libre",
+   "de": "Freie Schlacht",
+   "ja": "自由戦闘",
+   "pt": "Batalha livre"
+  },
+  "obiettivo.affonda": {
+   "en": "Sink their carrier",
+   "it": "Affonda la loro portaerei",
+   "es": "Hunde su portaaviones",
+   "fr": "Coule leur porte-avions",
+   "de": "Versenk ihren Träger",
+   "ja": "敵空母を沈める",
+   "pt": "Afunde o porta-aviões deles"
+  },
+  "obiettivo.difendi": {
+   "en": "Stop the torpedo planes",
+   "it": "Ferma gli aerosiluranti",
+   "es": "Detén a los torpederos",
+   "fr": "Arrête les avions torpilleurs",
+   "de": "Halt die Torpedoflieger auf",
+   "ja": "雷撃機を止める",
+   "pt": "Detenha os torpedeiros"
+  },
+  "stella.1": {
+   "en": "Their carrier goes down",
+   "it": "La loro portaerei affonda",
+   "es": "Su portaaviones se hunde",
+   "fr": "Leur porte-avions coule",
+   "de": "Ihr Träger sinkt",
+   "ja": "敵空母が沈む",
+   "pt": "O porta-aviões deles afunda"
+  },
+  "stella.2": {
+   "en": "Nobody touches ours",
+   "it": "Nessuno tocca la nostra",
+   "es": "Nadie toca el nuestro",
+   "fr": "Personne ne touche le nôtre",
+   "de": "Unserer bekommt keinen Treffer",
+   "ja": "味方空母は無傷",
+   "pt": "Ninguém toca no nosso"
+  },
+  "stella.3": {
+   "en": "Your wingman makes it back",
+   "it": "Il tuo compagno torna a casa",
+   "es": "Tu compañero vuelve a casa",
+   "fr": "Ton équipier rentre",
+   "de": "Dein Flügelmann kommt heim",
+   "ja": "僚機が生還する",
+   "pt": "Seu ala volta para casa"
+  },
+  "radio.via": {
+   "voce": "gregario",
+   "en": "Their carrier is out there. Clear the way for our bombers.",
+   "it": "La loro portaerei è laggiù. Apriamo la strada ai nostri bombardieri.",
+   "es": "Su portaaviones está allí. Abramos paso a nuestros bombarderos.",
+   "fr": "Leur porte-avions est là-bas. Ouvrons la route à nos bombardiers.",
+   "de": "Da draußen ist ihr Träger. Machen wir den Weg für unsere Bomber frei.",
+   "ja": "敵空母はあの先だ。爆撃隊の道を開くぞ。",
+   "pt": "O porta-aviões deles está lá. Vamos abrir caminho para os bombardeiros."
+  },
+  "radio.via_carico": {
+   "voce": "gregario",
+   "en": "You're heavy, so fly straight at her. I'll keep them off you.",
+   "it": "Sei carico: vai dritto sulla nave. Ai caccia ci penso io.",
+   "es": "Vas cargado: directo al barco. Yo te cubro.",
+   "fr": "Tu es chargé : va droit sur le navire. Je m'occupe des chasseurs.",
+   "de": "Du bist schwer beladen: flieg gerade auf das Schiff zu. Ich halte sie dir vom Leib.",
+   "ja": "荷が重いんだ、まっすぐ空母へ行け。戦闘機は任せろ。",
+   "pt": "Você está carregado: vá direto ao navio. Eu cuido dos caças."
+  },
+  "radio.nostri_1": {
+   "voce": "gregario",
+   "en": "Our bombers are on their way. Get ahead of them.",
+   "it": "I nostri bombardieri sono partiti. Portiamoci davanti.",
+   "es": "Nuestros bombarderos ya van. Pongámonos delante.",
+   "fr": "Nos bombardiers sont en route. Passons devant.",
+   "de": "Unsere Bomber sind unterwegs. Setzen wir uns davor.",
+   "ja": "味方の爆撃隊が出た。前に出るぞ。",
+   "pt": "Nossos bombardeiros estão a caminho. Vamos à frente."
+  },
+  "radio.nostri_2": {
+   "voce": "gregario",
+   "en": "Another strike is going in. Stay with them.",
+   "it": "Parte un altro attacco. Restiamo con loro.",
+   "es": "Sale otro ataque. Quédate con ellos.",
+   "fr": "Une autre vague part. Reste avec eux.",
+   "de": "Der nächste Angriff läuft. Bleib bei ihnen.",
+   "ja": "次の攻撃隊だ。一緒に行け。",
+   "pt": "Outro ataque saindo. Fique com eles."
+  },
+  "radio.siluranti": {
+   "voce": "gregario",
+   "en": "Torpedo planes, low, going for our carrier!",
+   "it": "Aerosiluranti, bassi, puntano la nostra portaerei!",
+   "es": "¡Torpederos, bajos, van a por nuestro portaaviones!",
+   "fr": "Des torpilleurs, bas, sur notre porte-avions !",
+   "de": "Torpedoflieger, tief, auf unseren Träger zu!",
+   "ja": "雷撃機、低空、味方空母に向かってる！",
+   "pt": "Torpedeiros, baixos, indo para o nosso porta-aviões!"
+  },
+  "radio.in_fiamme": {
+   "voce": "gregario",
+   "en": "She's burning! One more push.",
+   "it": "Brucia! Ancora uno sforzo.",
+   "es": "¡Está ardiendo! Un empujón más.",
+   "fr": "Il brûle ! Encore un effort.",
+   "de": "Er brennt! Noch einmal nachsetzen.",
+   "ja": "燃えてるぞ！あと一押しだ。",
+   "pt": "Está em chamas! Só mais um esforço."
+  },
+  "radio.nostra_presa": {
+   "voce": "gregario",
+   "en": "Our carrier's been hit!",
+   "it": "Hanno colpito la nostra portaerei!",
+   "es": "¡Le han dado a nuestro portaaviones!",
+   "fr": "Notre porte-avions est touché !",
+   "de": "Unser Träger ist getroffen!",
+   "ja": "味方空母がやられた！",
+   "pt": "Acertaram o nosso porta-aviões!"
+  },
+  "radio.affonda": {
+   "voce": "gregario",
+   "en": "She's going down! We did it. Let's go home.",
+   "it": "Sta affondando! Ce l'abbiamo fatta. Si torna a casa.",
+   "es": "¡Se hunde! Lo logramos. A casa.",
+   "fr": "Il coule ! On a réussi. On rentre.",
+   "de": "Er sinkt! Geschafft. Ab nach Hause.",
+   "ja": "沈んでいくぞ！やったな。帰ろう。",
+   "pt": "Está afundando! Conseguimos. Vamos para casa."
+  }
+ },
+ "sopravvivenza": {
+  "titolo": {
+   "en": "SURVIVAL",
+   "it": "Sopravvivenza",
+   "es": "Supervivencia",
+   "fr": "Survie",
+   "de": "Überleben",
+   "ja": "サバイバル",
+   "pt": "Sobrevivência"
+  },
+  "obiettivo.resisti": {
+   "en": "Keep the carrier afloat",
+   "it": "Tieni a galla la portaerei",
+   "es": "Mantén a flote el portaaviones",
+   "fr": "Garde le porte-avions à flot",
+   "de": "Halt den Träger über Wasser",
+   "ja": "空母を守り抜く",
+   "pt": "Mantenha o porta-aviões flutuando"
+  },
+  "stella.1": {
+   "en": "Hold for 5 waves",
+   "it": "Resisti 5 ondate",
+   "es": "Aguanta 5 oleadas",
+   "fr": "Tiens 5 vagues",
+   "de": "Halt 5 Wellen aus",
+   "ja": "第5波まで耐える",
+   "pt": "Resista a 5 ondas"
+  },
+  "stella.2": {
+   "en": "Hold for 10 waves",
+   "it": "Resisti 10 ondate",
+   "es": "Aguanta 10 oleadas",
+   "fr": "Tiens 10 vagues",
+   "de": "Halt 10 Wellen aus",
+   "ja": "第10波まで耐える",
+   "pt": "Resista a 10 ondas"
+  },
+  "stella.3": {
+   "en": "Hold for all 20 waves",
+   "it": "Resisti tutte e 20 le ondate",
+   "es": "Aguanta las 20 oleadas",
+   "fr": "Tiens les 20 vagues",
+   "de": "Halt alle 20 Wellen aus",
+   "ja": "全20波を耐え抜く",
+   "pt": "Resista às 20 ondas"
+  },
+  "radio.via": {
+   "voce": "gregario",
+   "en": "They know where our carrier is. They'll keep coming. So will we.",
+   "it": "Sanno dov'è la nostra portaerei. Continueranno a venire. Anche noi.",
+   "es": "Saben dónde está el portaaviones. Seguirán viniendo. Nosotros también.",
+   "fr": "Ils savent où est notre porte-avions. Ils reviendront. Nous aussi.",
+   "de": "Sie wissen, wo unser Träger ist. Sie kommen immer wieder. Wir auch.",
+   "ja": "空母の位置はばれている。敵は何度でも来る。こっちも同じだ。",
+   "pt": "Eles sabem onde está o porta-aviões. Vão continuar vindo. Nós também."
+  },
+  "radio.caccia": {
+   "voce": "gregario",
+   "en": "Fighters, coming for us!",
+   "it": "Caccia, vengono per noi!",
+   "es": "¡Cazas, vienen a por nosotros!",
+   "fr": "Des chasseurs, pour nous !",
+   "de": "Jäger, die wollen uns!",
+   "ja": "戦闘機だ、こっちに来る！",
+   "pt": "Caças, vêm para nós!"
+  },
+  "radio.siluranti": {
+   "voce": "gregario",
+   "en": "Torpedo planes, low on the water. Get down there!",
+   "it": "Aerosiluranti, bassi sull'acqua. Scendi!",
+   "es": "Torpederos, rozando el agua. ¡Baja!",
+   "fr": "Des torpilleurs, au ras de l'eau. Descends !",
+   "de": "Torpedoflieger, dicht über dem Wasser. Geh runter!",
+   "ja": "雷撃機だ、海面すれすれ。降りろ！",
+   "pt": "Torpedeiros, rente à água. Desça!"
+  },
+  "radio.bombardieri": {
+   "voce": "gregario",
+   "en": "Bombers, up high, heading for the carrier. Climb!",
+   "it": "Bombardieri, in alto, vanno sulla portaerei. Sali!",
+   "es": "Bombarderos, arriba, van al portaaviones. ¡Sube!",
+   "fr": "Des bombardiers, en altitude, vers le porte-avions. Monte !",
+   "de": "Bomber, weit oben, auf den Träger zu. Steig!",
+   "ja": "爆撃機だ、高度が高い、空母に向かう。上がれ！",
+   "pt": "Bombardeiros, no alto, indo para o porta-aviões. Suba!"
+  },
+  "radio.assi": {
+   "voce": "gregario",
+   "en": "Not many this time. But look how they fly.",
+   "it": "Stavolta sono pochi. Ma guarda come volano.",
+   "es": "Esta vez son pocos. Pero mira cómo vuelan.",
+   "fr": "Pas nombreux, cette fois. Mais regarde-les voler.",
+   "de": "Diesmal sind es wenige. Aber sieh, wie die fliegen.",
+   "ja": "今度は少ない。だが飛び方を見ろ。",
+   "pt": "Desta vez são poucos. Mas veja como voam."
+  },
+  "radio.capo": {
+   "voce": "gregario",
+   "en": "This is the big one. Everything they've got!",
+   "it": "Questa è quella grossa. Ci mandano tutto quello che hanno!",
+   "es": "Esta es la gorda. ¡Mandan todo lo que tienen!",
+   "fr": "C'est la grosse. Ils envoient tout ce qu'ils ont !",
+   "de": "Das ist die große. Die schicken alles, was sie haben!",
+   "ja": "こいつは本隊だ。全部出してきたぞ！",
+   "pt": "Esta é a grande. Mandaram tudo o que têm!"
+  },
+  "radio.respiro_1": {
+   "voce": "gregario",
+   "en": "That's the lot. Breathe, they're not done.",
+   "it": "Finiti. Respira, non è l'ultima.",
+   "es": "Ya está. Respira, no han terminado.",
+   "fr": "C'est bon. Respire, ce n'est pas fini.",
+   "de": "Das waren sie. Atme durch, da kommt noch was.",
+   "ja": "片づいた。息を整えろ、まだ来るぞ。",
+   "pt": "Acabou. Respire, ainda tem mais."
+  },
+  "radio.respiro_2": {
+   "voce": "gregario",
+   "en": "Good work. Your plane's still in one piece.",
+   "it": "Bel lavoro. Il tuo aereo è ancora intero.",
+   "es": "Buen trabajo. Tu avión sigue entero.",
+   "fr": "Beau travail. Ton avion est encore entier.",
+   "de": "Gute Arbeit. Deine Maschine ist noch ganz.",
+   "ja": "よくやった。機体は無事だ。",
+   "pt": "Bom trabalho. Seu avião ainda está inteiro."
+  },
+  "radio.respiro_3": {
+   "voce": "gregario",
+   "en": "Stay over the carrier. They'll be back.",
+   "it": "Resta sopra la portaerei. Torneranno.",
+   "es": "Quédate sobre el portaaviones. Volverán.",
+   "fr": "Reste au-dessus du porte-avions. Ils vont revenir.",
+   "de": "Bleib über dem Träger. Die kommen wieder.",
+   "ja": "空母の上にいろ。また来る。",
+   "pt": "Fique sobre o porta-aviões. Eles vão voltar."
+  },
+  "radio.riparata": {
+   "voce": "gregario",
+   "en": "The deck crews put the fires out. She's ready again.",
+   "it": "A bordo hanno spento gli incendi. La nave è di nuovo pronta.",
+   "es": "A bordo apagaron los incendios. El barco está listo otra vez.",
+   "fr": "À bord, ils ont éteint les incendies. Le navire est prêt.",
+   "de": "An Bord sind die Brände gelöscht. Das Schiff ist wieder bereit.",
+   "ja": "艦の火災は消えた。もう一度戦えるぞ。",
+   "pt": "A bordo apagaram os incêndios. O navio está pronto de novo."
+  },
+  "radio.nave_presa": {
+   "voce": "gregario",
+   "en": "They hit the carrier!",
+   "it": "Hanno colpito la portaerei!",
+   "es": "¡Le han dado al portaaviones!",
+   "fr": "Le porte-avions est touché !",
+   "de": "Der Träger ist getroffen!",
+   "ja": "空母がやられた！",
+   "pt": "Acertaram o porta-aviões!"
+  },
+  "radio.nave_male": {
+   "voce": "gregario",
+   "en": "She can't take much more. Nobody gets through now.",
+   "it": "Non ne regge ancora molte. Adesso non deve passare nessuno.",
+   "es": "No aguantará mucho más. Que no pase nadie.",
+   "fr": "Il n'en supportera plus beaucoup. Personne ne passe.",
+   "de": "Viel hält er nicht mehr aus. Jetzt kommt keiner durch.",
+   "ja": "空母はもう長くもたない。一機も通すな。",
+   "pt": "Ele não aguenta muito mais. Ninguém passa agora."
+  }
+ }
+}
