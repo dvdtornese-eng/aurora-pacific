@@ -37,6 +37,8 @@ func decidi(b: Battaglia) -> ComandiVolo:
 		return c
 	if io.modello is Rullaggio:
 		return _sul_ponte(io.modello as Rullaggio, c)
+	if _spegne(b, io, c):
+		return c
 	if nave != &"" and io.carico_rimasto > 0 and b.luogo(nave) != Vector3.INF:
 		return _attacca_nave(b, io, c)
 	if poi != &"":
@@ -45,6 +47,14 @@ func decidi(b: Battaglia) -> ComandiVolo:
 	if ponte != &"":
 		return _apponta(b, io, c, Portaerei.di(b, ponte))
 	return _a_caccia(b, io, c, 220.0)
+
+
+## l'aereo brucia, e la spia mostra la fiamma con le frecce in giù: chi gioca picchia finché non si spegne, se c'è posto sotto
+static func _spegne(b: Battaglia, io: Aereo, c: ComandiVolo) -> bool:
+	if not io.modello is VoloArcade or (io.danni as Danni).fuoco <= 0.0 or io.pos.y - _suolo_davanti(b, io) < 170.0 - io.vel.y * 2.5:
+		return false
+	c.beccheggio = -1.0 if io.vel.y > -40.0 else 0.0
+	return true
 
 
 ## dietro al nemico, senza scendere sotto `libera` metri dal suolo
