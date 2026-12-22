@@ -26,12 +26,16 @@ static func anello(m: int, buco: bool, scarto: Vector2i) -> ArrayMesh:
 	return _mesh(punti, indici)
 
 
-## la gonna piatta: dal bordo dell'ultimo anello (mezzo lato `da`) fino a `a` metri, per arrivare all'orizzonte
+## La gonna: dal bordo quadrato dell'ultimo anello (mezzo lato `da`) a un cerchio di raggio `a`, per arrivare
+## all'orizzonte. Il cerchio non ha angoli che si vedano; gli anelli sono fitti perché il colore dell'aria si calcola
+## nei vertici e perché oltre MARE_PIEGA lo shader la alza fino all'orizzonte vero.
+const CRESCITA := 1.4
+
 static func gonna(da: float, a: float, spicchi: int) -> ArrayMesh:
 	var raggi: PackedFloat32Array = [da]
 	var r: float = da
 	while r < a:
-		r = minf(a, r * 2.1)
+		r = minf(a, r * CRESCITA)
 		raggi.append(r)
 	var giro: PackedVector2Array = []
 	for lato: int in 4:
@@ -43,8 +47,10 @@ static func gonna(da: float, a: float, spicchi: int) -> ArrayMesh:
 			giro.append(p)
 	var punti := PackedVector3Array()
 	for q: float in raggi:
+		var tondo: float = smoothstep(da, minf(a, da * 8.0), q)
 		for p: Vector2 in giro:
-			punti.append(Vector3(p.x * q, 0.0, p.y * q))
+			var v: Vector2 = p.lerp(p.normalized(), tondo) * q
+			punti.append(Vector3(v.x, 0.0, v.y))
 	var n: int = giro.size()
 	var indici := PackedInt32Array()
 	for j: int in raggi.size() - 1:
@@ -53,6 +59,23 @@ static func gonna(da: float, a: float, spicchi: int) -> ArrayMesh:
 			var a1: int = j * n + (i + 1) % n
 			indici.append_array([a0, a0 + n, a1, a1, a0 + n, a1 + n])
 	return _mesh(punti, indici)
+
+
+## La depressione (radianti) a cui lo shader disegna un punto del mare piatto lontano `distanza`, visto da `quota`
+## metri: gemella di `mare_piegato()` in mare.gdshader. Oltre MARE_PIEGA il mare si alza piano, così che il suo bordo
+## (MARE_FINE) cada esattamente sull'orizzonte vero della Terra, sqrt(2 · quota / raggio)
+const RAGGIO_TERRA := 6360000.0
+const MARE_PIEGA := 16000.0
+const MARE_FINE := 52000.0
+
+static func depressione_disegnata(quota: float, distanza: float) -> float:
+	var vera: float = atan2(quota, distanza)
+	var inizio: float = atan2(quota, MARE_PIEGA)
+	if vera >= inizio:
+		return vera
+	var fine: float = atan2(quota, MARE_FINE)
+	var meta: float = lerpf(fine, sqrt(2.0 * maxf(quota, 0.0) / RAGGIO_TERRA), smoothstep(100.0, 400.0, quota))
+	return inizio - (inizio - vera) * (inizio - meta) / (inizio - fine)
 
 
 static func _mesh(punti: PackedVector3Array, indici: PackedInt32Array) -> ArrayMesh:

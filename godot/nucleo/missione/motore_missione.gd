@@ -5,6 +5,10 @@ extends RefCounted
 ## La partita gli arriva come argomento a ogni chiamata: qui dentro resta solo ciò che è già successo.
 
 const OGNI: int = 6
+const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato"]   ## condizioni che contano i secondi: si misurano sempre
+const FITTA: float = 0.35                         ## nuvola abbastanza fitta da nascondere
+const IN_CODA: float = 0.866                      ## coseno di 30 gradi
+const IN_VISTA: float = 0.64                      ## coseno di 50 gradi: chi guarda fuori dal parabrezza
 
 var dati: Dictionary = {}
 var fase: StringName = &""
@@ -17,12 +21,20 @@ var successi: Array[Dictionary] = []              ## gli eventi che una condizio
 
 var _fine: float = INF
 var _t: float = 0.0
+var _misurate: Array = []                         ## le condizioni a tempo della missione, prese dai dati
+var _cercate: bool = false
+var _durate: Dictionary[String, float] = {}       ## condizione → secondi
 
 
 func passo(b: Battaglia) -> void:
 	if b.passo_n % OGNI != 0 or b.finita:
 		return
 	_t = b.secondi()
+	if not _cercate:
+		_cercate = true
+		_raccogli(dati)
+	for c: Dictionary in _misurate:
+		_misura(c, b)
 	for i: Dictionary in dati["inneschi"]:
 		var id: String = i["id"]
 		var giro: int = volte.get(id, 0)
@@ -89,6 +101,51 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 		successi.append({"tipo": Evento.Tipo.keys()[e.tipo], "chi": b.gruppo_di(e.chi), "da": b.gruppo_di(e.da), "nome": String(e.nome)})
 
 
+# ---- condizioni a tempo ----
+
+func _raccogli(x: Variant) -> void:
+	if x is Array:
+		for y: Variant in x as Array:
+			_raccogli(y)
+	elif x is Dictionary:
+		var d: Dictionary = x
+		if d.get("tipo", "") is String and d.get("tipo", "") in A_TEMPO:
+			_misurate.append(d)
+		for y: Variant in d.values():
+			_raccogli(y)
+
+
+## «inseguito» e «nascosto» contano i secondi di fila, «osservato» quelli in tutto
+func _misura(c: Dictionary, b: Battaglia) -> void:
+	var k: String = JSON.stringify(c)
+	var si: bool = false
+	match c["tipo"]:
+		"inseguito":
+			si = _inseguito(c, b)
+		"nascosto":
+			var tutti: Array[Mezzo] = b.mezzi_di(StringName(c["chi"]))
+			si = not tutti.is_empty() and b.mondo.nuvola(tutti[0].pos, _t) > FITTA
+		"osservato":
+			var io: Aereo = b.giocatore
+			var d: Vector3 = b.luogo(StringName(c["cosa"])) - io.pos
+			si = io.vivo and Vector2(d.x, d.z).length() < float(c["entro_m"]) and io.avanti().dot(d.normalized()) > IN_VISTA
+	if si:
+		_durate[k] = _durate.get(k, 0.0) + OGNI * Partita.DT
+	elif c["tipo"] != "osservato":
+		_durate[k] = 0.0
+
+
+static func _inseguito(c: Dictionary, b: Battaglia) -> bool:
+	for preda: Aereo in b.in_scena(StringName(c["chi"])):
+		for g: String in _nomi(c["da"]):
+			for o: Aereo in b.in_scena(StringName(g)):
+				var d: Vector3 = o.pos - preda.pos
+				var l: float = d.length()
+				if l < float(c["entro_m"]) and l > 1.0 and -preda.avanti().dot(d) > IN_CODA * l and -o.avanti().dot(d) > IN_CODA * l:
+					return true
+	return false
+
+
 # ---- condizioni ----
 
 static func _soglia(n: float, c: Dictionary) -> bool:
@@ -151,6 +208,8 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 			return _estremi(b, StringName(c["chi"]), func(m: Mezzo) -> float: return m.vel.length(), c, "al_massimo", "almeno")
 		"punta":
 			return _punta(b, c)
+		"inseguito", "nascosto", "osservato":
+			return _durate.get(JSON.stringify(c), 0.0) >= float(c["secondi"])
 		"evento":
 			var n: int = 0
 			for s: Dictionary in successi:

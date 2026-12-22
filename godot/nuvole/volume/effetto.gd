@@ -193,7 +193,7 @@ func _render_callback(_tipo: int, dati: RenderData) -> void:
 	var mondo := Projection(camera)
 	_matrice(v, mondo)
 	v.append_array([sole.x, sole.y, sole.z, 0.0, spostamento.x, spostamento.y, strato, cima,
-		pieno.x, pieno.y, ridotto.x, ridotto.y, passi * 4.0, passi_luce, 42000.0, sqrt(56.0 / maxf(passi, 16.0)),
+		pieno.x, pieno.y, ridotto.x, ridotto.y, passi * 4.0, passi_luce, 50000.0, sqrt(56.0 / maxf(passi, 16.0)),
 		scarto.x, scarto.y, fposmod(_accumulati * 0.618034, 1.0), 0.0])
 	var byte: PackedByteArray = v.to_byte_array()
 	_rd.buffer_update(_ubo, 0, byte.size(), byte)

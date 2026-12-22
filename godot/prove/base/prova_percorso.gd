@@ -63,6 +63,48 @@ func prova_comandi_fermi_nei_filmati() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
+## durante l'apertura si guarda: niente strumenti, un tocco salta e gli strumenti tornano
+func prova_strumenti_nascosti_nei_filmati() -> void:
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	Sessione.inizia(PartitaFinta.new(), {}, 7, ComandiFinti.new())
+	var ui: InterfacciaVolo = s.find_children("*", "InterfacciaVolo", true, false)[0] as InterfacciaVolo
+	s.regia.proietta(Filmato.da_dizionario({ "id": "x", "comandi_fermi": true, "inquadrature": [{ "dura": 5.0, "camera": "legata", "chi": "giocatore", "da": [14, 2, -6] }] }))
+	ui.fotogramma(0.1)
+	verifica(not ui.hud.visible, "durante il filmato gli strumenti non ci sono")
+	var tocco: InputEventScreenTouch = InputEventScreenTouch.new()
+	tocco.pressed = true
+	tocco.position = Vector2(50, 50)
+	ui._unhandled_input(tocco)
+	verifica(ui.in_filmato(), "il tocco che ha fatto partire la missione non salta l'apertura")
+	ui.fotogramma(1.0)
+	ui._unhandled_input(tocco)
+	verifica(not ui.in_filmato(), "dopo, un tocco la salta")
+	ui.fotogramma(0.5)
+	verifica(ui.hud.visible and is_equal_approx(ui.hud.modulate.a, 1.0), "e gli strumenti tornano")
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## nuvole, onde e fumi seguono l'orologio della partita; finita, il mondo torna ad andare da solo
+func prova_il_mondo_va_con_la_partita() -> void:
+	var prima: bool = Mondo.scorre
+	Mondo.scorre = true
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	Sessione.inizia(PartitaFinta.new(), {}, 7, ComandiFinti.new())
+	uguale(Mondo.tempo, 0.0, "all'inizio il mondo riparte da zero")
+	for i: int in 120:
+		Sessione.un_passo()
+	s._process(1.0)                        # un fotogramma lunghissimo: conta la partita, non l'orologio del telefono
+	verifica(Mondo.tempo > 118.0 * Partita.DT and Mondo.tempo <= 120.0 * Partita.DT, "dopo 120 passi sono 2 secondi (%.3f)" % Mondo.tempo)
+	verifica(not Mondo.scorre, "il mondo non va anche da solo")
+	Sessione.chiudi()
+	verifica(Mondo.scorre, "senza partita riprende da solo")
+	Mondo.scorre = prima
+	Mondo.metti_origine(Vector3.ZERO)
+
+
 func prova_schermate() -> void:
 	var g: Principale = _principale()
 	radice.add_child(g)
