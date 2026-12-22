@@ -30,6 +30,7 @@ var caso: Caso
 # campi per il coordinamento
 var ordine: StringName = &""
 var capo: int = -1
+var chi_guida: Aereo = null       ## il capo, dovunque sia: serve a ritrovarlo
 var compagno: int = -1
 var bersaglio_assegnato: int = -1
 var vietato: int = -1             ## id di un aereo che questo pilota non può scegliere come bersaglio
@@ -140,7 +141,7 @@ func colpito(da_id: int) -> void:
 	paura = minf(1.0, paura + 0.35)
 	if da_id >= 0:
 		_cresci(da_id)
-		_visto[da_id] = tempo - 10.0
+		_visto[da_id] = maxf(tempo - 10.0, 0.0)      # sotto zero vorrebbe dire «mai visto»
 		_ultimo[da_id] = tempo
 
 
@@ -157,11 +158,12 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		minac = sit.minaccia
 		minaccia_corrente = minac.id if minac != null else -1
 		rifugio = sit.amico_vicino
+		chi_guida = sit.capo
 		var altro: Aereo = minac if minac != null else bers
 		contro_virata = stile <= Stile.PASSATA and profilo.dottrina == ProfiliIA.Dottrina.ENERGIA and profilo.esperienza > 0 and altro != null and ProfiliIA.dottrina_di(altro.tipo) == ProfiliIA.Dottrina.VIRATA
 		if minac != null:
 			paura = minf(1.0, paura + 0.04)
-		chiede_sgancio = formato and (minac != null or sit.salute < 0.6 or sit.munizioni < 0.05)
+		chiede_sgancio = minac != null or sit.salute < 0.6 or sit.munizioni < 0.05     # anche da fuori: se no rientra subito
 		if not formato:
 			_scegli_obiettivo(a, sit)
 			Manovre.scegli(self, a, sit)

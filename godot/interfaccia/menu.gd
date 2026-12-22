@@ -191,6 +191,12 @@ func apri_voce(quale: StringName) -> void:
 			_apri(campagna)
 		&"pilota":
 			_apri(PannelloMenu.new("PILOT", _righe_pilota))
+		&"classifica":
+			var classifica: SchermoClassifica = SchermoClassifica.new()
+			classifica.accedi.connect(func() -> void:
+				chiudi_sopra()
+				apri_voce(&"account"))
+			_apri(classifica)
 		&"impostazioni":
 			var s: Control = (load(SCENA_IMPOSTAZIONI) as PackedScene).instantiate() as Control
 			_apri(s)
@@ -394,12 +400,33 @@ func _righe_pilota(c: VBoxContainer, p: float) -> void:
 	c.add_child(RigheMenu.dato(Traduzioni.t("Missions completed"), str(completate), p))
 	c.add_child(RigheMenu.dato(Traduzioni.t("Enemies down"), str(int(pilota["vittorie"])), p))
 	c.add_child(RigheMenu.dato(Traduzioni.t("MEDALS"), "\n".join(medaglie) if not medaglie.is_empty() else "—", p))
+	c.add_child(RigheMenu.voce(Traduzioni.t("LEADERBOARD"), Traduzioni.t("Career points of the pilots on tornil.it"), false, func() -> void:
+		chiudi_sopra()
+		apri_voce(&"classifica"), p))
+	_righe_squadriglia(c, p)
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("DIFFICULTY"),
 		[[Traduzioni.t("Easy"), "facile"], [Traduzioni.t("Medium"), "medio"], [Traduzioni.t("Hard"), "difficile"]],
 		Impostazioni.leggi("gioco/difficolta"), func(v: String) -> void: Impostazioni.scrivi("gioco/difficolta", v), p))
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("FLIGHT MODEL"),
 		[[Traduzioni.t("Arcade"), "arcade"], [Traduzioni.t("Realistic"), "realistica"]],
 		Impostazioni.leggi("volo/profilo"), func(v: String) -> void: Impostazioni.scrivi("volo/profilo", v), p))
+
+
+## i compagni che volano con lui, da una parte e dall'altra, e quelli che non sono tornati
+func _righe_squadriglia(c: VBoxContainer, p: float) -> void:
+	var caduti: Array = []
+	for parte: String in ["usa", Compagni.GIAPPONE]:
+		var tutti: Dictionary = Archivio.squadriglia(parte)
+		caduti.append_array(tutti["caduti"])
+		if (tutti["vivi"] as Array).is_empty():
+			continue
+		c.add_child(RigheMenu.titoletto(Traduzioni.t("YOUR SQUADRON") if parte == "usa" else "%s · %s" % [Traduzioni.t("YOUR SQUADRON"), Traduzioni.t("JAPANESE SIDE")], p))
+		for chi: Dictionary in tutti["vivi"]:
+			c.add_child(RigheMenu.compagno(chi, p, true))
+	if not caduti.is_empty():
+		c.add_child(RigheMenu.titoletto(Traduzioni.t("IN MEMORIAM"), p))
+		for chi: Dictionary in caduti:
+			c.add_child(RigheMenu.compagno(chi, p))
 
 
 func _righe_dati(c: VBoxContainer, p: float) -> void:

@@ -66,7 +66,8 @@ func imposta_missione(dati: Dictionary) -> void:
 
 func mostra_scheda(quale: StringName) -> void:
 	scheda = quale
-	linguette[quale].set_pressed_no_signal(true)
+	for k: StringName in linguette:
+		linguette[k].set_pressed_no_signal(k == quale)
 	_aggiorna_testi()
 
 
@@ -92,6 +93,11 @@ func _riempi_ordini(c: VBoxContainer, corpo: float) -> void:
 		var testo: String = TestiMissione.testo(str((stelle[i] as Dictionary).get("testo", "")))
 		if not testo.is_empty():
 			c.add_child(StellaUI.riga(testo, i < prese.size() and int(prese[i]) > 0, corpo, _p))
+	var compagni: Array[Dictionary] = Archivio.compagni(missione)
+	if not compagni.is_empty():
+		c.add_child(RigheMenu.titoletto(Traduzioni.t("FLYING WITH YOU"), _p))
+	for chi: Dictionary in compagni:
+		c.add_child(RigheMenu.compagno(chi, _p))
 
 
 func _aggiorna_testi() -> void:

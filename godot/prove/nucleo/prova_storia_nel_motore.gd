@@ -14,6 +14,24 @@ func prova_cio_che_fa_la_storia_conta_per_la_storia() -> void:
 	uguale(_quanti(_vola(b, 3.0), Evento.Tipo.FASE, &"contati"), 1, "tre colpi della storia sono tre colpi")
 
 
+## op2-s2: sparare a un ricognitore amico non costava la stella finché non cadeva. Il formato dice che «evento» conta gli spari su amici, ma la
+## storia i colpi sugli aerei non li sentiva. Di quelli che nessuna condizione aspetta più non si tiene niente: in una mischia sono centinaia
+func prova_i_colpi_su_un_aereo_si_contano() -> void:
+	var conta: Callable = func(chi: String, n: int) -> Dictionary: return {"tipo": "evento", "evento": "COLPO_AEREO", "chi": chi, "da": "giocatore", "almeno": n}
+	var b: Battaglia = _apri(_missione([_gruppo("amico", "sbd", "usa", 1, [0, 3000, -4000], 0, {"tipo": "rotta", "punti": [[0, 3000, -9000]], "poi": "avanti"})], {"inneschi": [
+		{"id": "uno", "se": conta.call("amico", 1), "allora": []}, {"id": "tre", "se": conta.call("amico", 3), "allora": []},
+		{"id": "nessuno", "se": conta.call("giocatore", 1), "allora": []}]}))
+	for i: int in 40:
+		if i in [6, 20]:
+			verifica(b.storia.scattati.has("uno") == (i == 20) and not b.storia.scattati.has("tre"), "prima dei colpi niente, al primo il primo")
+		if i > 6 and i < 12 or i > 20:
+			var e: Evento = b.evento(Evento.Tipo.COLPO_AEREO, Vector3.ZERO, b.primo_di(&"amico").id, b.giocatore.id if i < 8 or i > 20 else -1)
+			b.storia.ascolta(e, b)
+		_vola(b, 0.1)
+	verifica(b.storia.scattati.has("tre") and not b.storia.scattati.has("nessuno"), "al terzo il secondo; un colpo su un altro non conta")
+	uguale(b.storia.successi.size(), 3, "e poi non se ne tiene più nota")
+
+
 ## op1-s2: il bombardiere che punta il ponte restava a girare in tondo, poi finiva in mare
 func prova_segui_una_nave() -> void:
 	# di spalle, e poi (op1-m4) già accanto alla nave e di fianco: le girava intorno per sempre senza mai puntarla
@@ -104,3 +122,26 @@ func prova_chi_tocca_il_mare_cade() -> void:
 	var e: Array[Evento] = _vola(b, 1.0)
 	uguale(b.vivi(&"basso"), 0, "non è più vivo")
 	uguale(_quanti(e, Evento.Tipo.SCHIANTO_MARE), 1, "e lo schianto si vede")
+
+
+## op1-g2: una formazione in planata scendeva di 12 metri ogni 100 qualunque cosa dicesse la missione, e per bombardare risaliva alla quota di partenza
+func prova_scende_in_planata_e_bombarda_da_basso() -> void:
+	var quote: Array[float] = []
+	for in_piu: Dictionary in [{}, {"discesa": 0.3}]:
+		var va: Dictionary = {"tipo": "rotta", "punti": [[0, 1000, 4000]], "poi": "avanti"}
+		va.merge(in_piu)
+		var b: Battaglia = _apri(_missione([_gruppo("betty", "g4m", "giappone", 3, [3000, 3000, 9000], 0, va, {"ruolo": "bombardiere"})]))
+		_vola(b, 50.0)
+		quote.append(b.primo_di(&"betty").pos.y)
+	verifica(quote[0] > 2350.0, "senza «discesa» scende piano come prima (%.0f m)" % quote[0])
+	verifica(quote[1] < 2100.0, "con «discesa» scende in planata (%.0f m)" % quote[1])
+	for quota: float in [0.0, 500.0]:
+		var bomba: Dictionary = {"tipo": "bombarda", "bersagli": ["cv"], "aerei_per_bersaglio": 3, "separa_a_m": 2500, "errore_m": 20, "uscita": "via"}
+		if quota > 0.0:
+			bomba["quota_m"] = quota
+		var g: Dictionary = _gruppo("betty", "g4m", "giappone", 3, [0, 800, 7000], 0, bomba, {"ruolo": "bombardiere", "carico": "bomba_250"})
+		var b: Battaglia = _apri(_missione([g], {"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 0], 90, 0)], "punti": {"via": [0, 500, -9000]}}))
+		var lasciate: Array[Evento] = _vola(b, 100.0).filter(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.SGANCIO)
+		verifica(lasciate.size() == 3, "sganciano tutti e tre (%d)" % lasciate.size())
+		for e: Evento in lasciate:
+			vicino(e.pos.y, quota if quota > 0.0 else 800.0, 90.0, "a che quota sganciano")

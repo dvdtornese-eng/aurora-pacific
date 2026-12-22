@@ -1,0 +1,378 @@
+{
+ "_come_si_legge": "Testi e voci di op1-g2. Chiave delle battute op1-g2.radio.<nome>; «voce» dice chi parla. A bordo la radio è spenta fino alle bombe: il puntatore, il mitragliere e chi pilota si parlano da vicino, sopra i motori. Nessuna frase più lunga di sedici parole. Le voci giapponesi si registrano in giapponese, con i sottotitoli nella lingua di chi gioca.",
+ "missione": "op1-g2",
+ "voci": {
+  "io": {
+   "chi": "Chi pilota: comanda il Tre, sulla destra del capo",
+   "tono": "uomo di ventotto anni, calmo per mestiere; parla piano e poco. Fino alle bombe è solo attento; dopo, le frasi restano corte ma pesano di più",
+   "canale": "nessuna radio e nessun filtro: voce vicinissima, i due motori dietro; durante la discesa i motori quasi spariscono e resta il vento"
+  },
+  "capo": {
+   "chi": "Il capo della sezione, nell'aereo davanti. In volo non parla mai: si guarda",
+   "tono": "uomo sui trentotto anni, asciutto; spiega tre gesti a persone che li faranno davvero. Alla fine, se serve, una frase sola gridata nella radio",
+   "canale": "nel briefing nessun filtro, all'aperto, motori che scaldano lontano. Alla radio disturbata del 1941 solo per «caduto»"
+  },
+  "puntatore": {
+   "nome": {
+    "en": "BOMBARDIER",
+    "it": "PUNTATORE",
+    "es": "BOMBARDERO",
+    "fr": "BOMBARDIER",
+    "de": "BOMBENSCHÜTZE",
+    "ja": "爆撃手",
+    "pt": "BOMBARDEIRO"
+   },
+   "chi": "Il puntatore, sdraiato nel muso di vetro: vede tutto per primo, davanti e sotto",
+   "tono": "uomo di ventiquattro anni, svelto, voce tesa ma pulita; quando grida è perché ha visto qualcosa",
+   "canale": "tubo acustico: voce un poco metallica e chiusa, con il vento sul vetro"
+  },
+  "coda": {
+   "nome": {
+    "en": "GUNNER",
+    "it": "MITRAGLIERE",
+    "es": "ARTILLERO",
+    "fr": "MITRAILLEUR",
+    "de": "BORDSCHÜTZE",
+    "ja": "銃手",
+    "pt": "ARTILHEIRO"
+   },
+   "chi": "Il mitragliere sul dorso: guarda indietro e in alto",
+   "tono": "ragazzo di vent'anni, la voce più giovane; ha paura e non la nasconde, poi si esalta, poi vede la gente che corre",
+   "canale": "grida da dietro, lontano dal microfono, con l'aria della torretta aperta"
+  }
+ },
+ "testi": {
+  "op1-g2.titolo": {
+   "en": "RAID ON WAKE",
+   "it": "Mezzogiorno su Wake"
+  },
+  "op1-g2.luogo": {
+   "en": "Southeast of Wake Island, December 8, 1941. 1154 hours",
+   "it": "A sud-est di Wake, 8 dicembre 1941. Ore 11:54"
+  },
+  "op1-g2.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "No radio. Watch me, and do what I do, at the same moment.",
+     "it": "Niente radio: guardate me, e fate quello che faccio io, nello stesso momento."
+    },
+    {
+     "en": "When my nose drops, throttles back and down with me, into the rain.",
+     "it": "Quando abbasso il muso, motori al minimo e giù con me, dentro la pioggia."
+    },
+    {
+     "en": "When my bombs fall, yours fall too. Your target is the fighters parked beside the runway.",
+     "it": "Quando cadono le mie bombe, cadono le vostre. Il bersaglio sono i caccia fermi accanto alla pista."
+    },
+    {
+     "en": "Then we go home together. Nobody alone.",
+     "it": "Poi si torna insieme. Nessuno da solo."
+    }
+   ]
+  },
+  "op1-g2.obiettivo.sgancia": {
+   "en": "Drop with the leader on the parked fighters, then get back into the clouds",
+   "it": "Sgancia insieme al capo sui caccia fermi, poi torna nelle nuvole"
+  },
+  "op1-g2.obiettivo.zitti": {
+   "en": "Go down with the leader and stay off the power",
+   "it": "Scendi con il capo senza dare motore"
+  },
+  "op1-g2.obiettivo.stretti": {
+   "en": "Stay close to the leader all the way to the clouds",
+   "it": "Resta vicino al capo fino alle nuvole"
+  },
+  "op1-g2.stella.1": {
+   "en": "Bombs on target, and back in the clouds",
+   "it": "Bombe a segno, e di nuovo nelle nuvole"
+  },
+  "op1-g2.stella.2": {
+   "en": "Four bombs, four targets",
+   "it": "Quattro bombe, quattro bersagli"
+  },
+  "op1-g2.stella.3": {
+   "en": "Nobody heard you coming",
+   "it": "Nessuno vi ha sentiti arrivare"
+  },
+  "op1-g2.radio.solo_mare": {
+   "voce": "io",
+   "en": "Almost five hours of sea. Not one word on the radio.",
+   "it": "Quasi cinque ore di mare. Alla radio nemmeno una parola."
+  },
+  "op1-g2.radio.guardo_lui": {
+   "voce": "io",
+   "en": "I watch the leader, ahead on the left. Whatever he does, I do.",
+   "it": "Guardo il capo, davanti a sinistra. Quello che fa lui, lo faccio io."
+  },
+  "op1-g2.radio.quattro": {
+   "voce": "coda",
+   "en": "Fighters! Four! Up high, ahead of us!",
+   "it": "Caccia! Quattro! In alto, davanti!"
+  },
+  "op1-g2.radio.nessuno_spari": {
+   "voce": "io",
+   "en": "Nobody shoots. The leader isn't moving, so neither are we.",
+   "it": "Nessuno spari. Il capo non si muove, noi nemmeno."
+  },
+  "op1-g2.radio.sopra": {
+   "voce": "puntatore",
+   "en": "They're right over us. Don't even breathe.",
+   "it": "Ci passano sopra. Non respirate nemmeno."
+  },
+  "op1-g2.radio.andati": {
+   "voce": "coda",
+   "en": "They're going away. They never saw us.",
+   "it": "Se ne vanno. Non ci hanno visti."
+  },
+  "op1-g2.radio.giu": {
+   "voce": "io",
+   "en": "The leader's nose is going down. Throttles back. Down with him.",
+   "it": "Il capo abbassa il muso. Motori al minimo. Giù con lui."
+  },
+  "op1-g2.radio.vento": {
+   "voce": "puntatore",
+   "en": "With the engines down I can hear the wind on the glass.",
+   "it": "Senza motori si sente il vento sul vetro."
+  },
+  "op1-g2.radio.duemila": {
+   "voce": "puntatore",
+   "en": "Two thousand meters. Nothing yet. Only clouds down there.",
+   "it": "Duemila metri. Ancora niente. Là sotto solo nuvole."
+  },
+  "op1-g2.radio.nuvole": {
+   "voce": "io",
+   "en": "Clouds now. If I lose him, I hold the same course.",
+   "it": "Adesso le nuvole. Se lo perdo, tengo la stessa rotta."
+  },
+  "op1-g2.radio.non_lo_vedo": {
+   "voce": "puntatore",
+   "en": "I can't see him! The leader's gone!",
+   "it": "Non lo vedo più! Il capo non c'è più!"
+  },
+  "op1-g2.radio.e_li": {
+   "voce": "io",
+   "en": "He's right there in front of us. Don't touch anything.",
+   "it": "È lì davanti. Non toccate niente."
+  },
+  "op1-g2.radio.eccolo": {
+   "voce": "puntatore",
+   "en": "There he is! Right where we left him!",
+   "it": "Eccolo! Dove l'avevamo lasciato!"
+  },
+  "op1-g2.radio.tenda": {
+   "voce": "puntatore",
+   "en": "Rain ahead, all the way down to the water. He's heading right into it.",
+   "it": "Davanti piove, fino all'acqua. Lui ci va dritto dentro."
+  },
+  "op1-g2.radio.piove": {
+   "voce": "coda",
+   "en": "Rain. It's coming in here too.",
+   "it": "Piove. Piove anche qui dentro."
+  },
+  "op1-g2.radio.pista": {
+   "voce": "puntatore",
+   "en": "Land! The runway! It's right in front of us!",
+   "it": "Terra! La pista! È qui, proprio davanti!"
+  },
+  "op1-g2.radio.in_fila": {
+   "voce": "puntatore",
+   "en": "Fighters on the ground! All in a row, to the right of the runway!",
+   "it": "Caccia a terra! Tutti in fila, a destra della pista!"
+  },
+  "op1-g2.radio.aspetto": {
+   "voce": "io",
+   "en": "I wait for his bombs. Not before.",
+   "it": "Aspetto le sue bombe. Non prima."
+  },
+  "op1-g2.radio.adesso": {
+   "voce": "puntatore",
+   "en": "He's dropped! Now! One after another!",
+   "it": "Ha sganciato! Adesso! Una dopo l'altra!"
+  },
+  "op1-g2.radio.presi": {
+   "voce": "puntatore",
+   "en": "Got them! Next one!",
+   "it": "Presi! La prossima!"
+  },
+  "op1-g2.radio.scoppia": {
+   "voce": "coda",
+   "en": "The fuel tank's gone! There's nothing but smoke!",
+   "it": "È scoppiato il serbatoio! Si vede solo fumo!"
+  },
+  "op1-g2.radio.corrono": {
+   "voce": "coda",
+   "en": "People running between the tents. They didn't know a thing.",
+   "it": "C'è gente che corre fra le tende. Non sapevano niente."
+  },
+  "op1-g2.radio.sparano": {
+   "voce": "io",
+   "en": "Now they're shooting. Out of here, behind the leader.",
+   "it": "Adesso sparano. Via, dietro al capo."
+  },
+  "op1-g2.radio.due_caccia": {
+   "voce": "coda",
+   "en": "Two fighters behind us! Coming down out of the clouds!",
+   "it": "Due caccia dietro! Scendono dalle nuvole!"
+  },
+  "op1-g2.radio.stringi": {
+   "voce": "io",
+   "en": "In close to the leader. Alone, we don't get out of this.",
+   "it": "Stretti al capo. Da soli non ne usciamo."
+  },
+  "op1-g2.radio.poco": {
+   "voce": "puntatore",
+   "en": "Not far to the clouds now. I can see the rain.",
+   "it": "Manca poco alle nuvole. Vedo già la pioggia."
+  },
+  "op1-g2.radio.soli": {
+   "voce": "coda",
+   "en": "We're all alone back here! Where are the others?",
+   "it": "Siamo rimasti soli! Dove sono gli altri?"
+  },
+  "op1-g2.radio.addosso": {
+   "voce": "coda",
+   "en": "They're on us! I'm firing!",
+   "it": "Ci sono addosso! Sparo!"
+  },
+  "op1-g2.radio.bianco": {
+   "voce": "coda",
+   "en": "White. All white. I can't see them anymore.",
+   "it": "Bianco. Tutto bianco. Non li vedo più."
+  },
+  "op1-g2.radio.ali": {
+   "voce": "coda",
+   "en": "They're all rocking their wings! All of them!",
+   "it": "Battono tutti le ali! Tutti!"
+  },
+  "op1-g2.radio.tende": {
+   "voce": "io",
+   "en": "I rock mine too. I'm thinking of those people by the tents.",
+   "it": "Le muovo anch'io. Penso a quella gente fra le tende."
+  },
+  "op1-g2.radio.visti": {
+   "voce": "coda",
+   "en": "They're turning! They've seen us! They're coming down!",
+   "it": "Girano! Ci hanno visti! Vengono giù!"
+  },
+  "op1-g2.radio.sentiti": {
+   "voce": "puntatore",
+   "en": "Too much power! They'll hear us down there!",
+   "it": "Troppo motore! Laggiù ci sentono!"
+  },
+  "op1-g2.radio.svegli": {
+   "voce": "coda",
+   "en": "They're shooting already! They heard us coming!",
+   "it": "Sparano già! Ci hanno sentiti arrivare!"
+  },
+  "op1-g2.radio.troppo_alti": {
+   "voce": "puntatore",
+   "en": "We're too high! The leader's already far below us!",
+   "it": "Siamo troppo alti! Il capo è già molto più giù!"
+  },
+  "op1-g2.radio.rimasti_su": {
+   "voce": "io",
+   "en": "They went down into the rain. We stayed up here.",
+   "it": "Loro sono scesi nella pioggia. Noi siamo rimasti quassù."
+  },
+  "op1-g2.radio.lontano": {
+   "voce": "puntatore",
+   "en": "The leader's too far away! Get back to him!",
+   "it": "Il capo è troppo lontano! Torniamo da lui!"
+  },
+  "op1-g2.radio.persa": {
+   "voce": "io",
+   "en": "I lost him. And without him I don't know where to come out.",
+   "it": "L'ho perso. E senza di lui non so dove uscire."
+  },
+  "op1-g2.radio.presto": {
+   "voce": "puntatore",
+   "en": "Too soon! The leader hasn't dropped yet!",
+   "it": "È presto! Il capo non ha ancora sganciato!"
+  },
+  "op1-g2.radio.ancora_bombe": {
+   "voce": "puntatore",
+   "en": "We still have bombs! Go around, one more pass!",
+   "it": "Abbiamo ancora bombe! Giriamo, un altro passaggio!"
+  },
+  "op1-g2.radio.finite": {
+   "voce": "puntatore",
+   "en": "Those were the last ones. All of them wide.",
+   "it": "Erano le ultime. Tutte fuori."
+  },
+  "op1-g2.radio.tardi": {
+   "voce": "io",
+   "en": "The leader's long gone. We're alone, and it's too late.",
+   "it": "Il capo è già lontano. Siamo soli, ed è tardi."
+  },
+  "op1-g2.radio.caduto": {
+   "voce": "capo",
+   "en": "Three is going down! Three is on fire!",
+   "it": "Il Tre cade! Il Tre è in fiamme!",
+   "via_radio": true
+  },
+  "op1-g2.radio.torna": {
+   "voce": "puntatore",
+   "en": "Wrong way! Wake is behind us!",
+   "it": "Rotta sbagliata! Wake è dietro di noi!"
+  },
+  "op1-g2.debriefing.vittoria": {
+   "voce": "coda",
+   "frasi": [
+    {
+     "en": "I sit facing backward. I saw everything after we passed.",
+     "it": "Io sto seduto all'indietro. Ho visto tutto quello che lasciavamo."
+    },
+    {
+     "en": "They only started shooting when we were already leaving.",
+     "it": "Hanno cominciato a sparare quando ce ne stavamo già andando."
+    },
+    {
+     "en": "We all came back. The others are laughing and slapping each other on the back.",
+     "it": "Siamo tornati tutti. Gli altri ridono e si danno pacche sulle spalle."
+    },
+    {
+     "en": "Nobody has asked me what I saw.",
+     "it": "A me nessuno ha chiesto che cosa ho visto."
+    }
+   ]
+  },
+  "op1-g2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "One formation is one blow. Today a piece of it was missing.",
+     "it": "Una formazione è un colpo solo. Oggi ne mancava un pezzo."
+    },
+    {
+     "en": "Watch my nose. When I go down, you're already going down.",
+     "it": "Guardate il mio muso. Quando scendo io, voi state già scendendo."
+    },
+    {
+     "en": "And count my bombs. When they fall, it's your turn.",
+     "it": "E guardate le mie bombe. Quando cadono, tocca a voi."
+    },
+    {
+     "en": "Tomorrow we fly again.",
+     "it": "Domani si riparte."
+    }
+   ]
+  },
+  "op1-g2.fine.vittoria": {
+   "en": "Back in the clouds, all together",
+   "it": "Di nuovo nelle nuvole, tutti insieme"
+  },
+  "op1-g2.fine.sconfitta": {
+   "en": "The attack is over, and you weren't part of it",
+   "it": "L'attacco è finito senza di voi"
+  },
+  "op1-g2.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Siete stati abbattuti"
+  },
+  "op1-g2.storia": {
+   "en": "Seven of the eight fighters on the ground burned, and the fuel tank with them. Of the fifty-five men of the air unit at the field, twenty-three were killed. Nine Pan American employees died too. The attackers lost no aircraft: the pilots were smiling. The four fighters left in the air were enough, three days later, to help drive off the first landing.",
+   "it": "Sette degli otto caccia a terra bruciarono, e il serbatoio con loro. Dei cinquantacinque uomini del reparto aereo al campo, ventitré morirono. Morirono anche nove dipendenti della Pan American. Gli attaccanti non persero aerei: i piloti sorridevano. I quattro caccia rimasti in volo bastarono, tre giorni dopo, ad aiutare a respingere il primo sbarco."
+  }
+ }
+}
