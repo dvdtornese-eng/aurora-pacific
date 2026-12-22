@@ -1,0 +1,225 @@
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
+// Aurora Pacific 3D: fuoco, fumo, acqua, terra e scintille degli scoppi. Un effetto intero = un MultiMesh = una chiamata.
+// Una particella è una riga di numeri scritta quando nasce: dov'è, quanto è grande e di che colore è lo calcola questo shader
+// dal solo `tempo_mondo`. Così rallentatore, pausa, replay e foto di prova funzionano da soli e il processore non fa niente.
+//
+// Dati di un'istanza (nodo all'identità: MODEL_MATRIX sono numeri grezzi):
+//   colonna 0 = punto di nascita in coordinate VERE (meno `origine` = scena), 1 = velocità alla nascita (forma «asse»: l'asse),
+//   colonna 2 = (raggio alla nascita, raggio a fine vita, vita in secondi), 3 = (nata a, angolo, giro in rad/s)
+//   COLOR = tinta (lineare) e opacità     CUSTOM = (strato + cella dei minuti/100, seme, forza del fuoco, quota vera di mare o terra lì sotto)
+// Uno strato (fuoco, fumo, scintille…) è una riga delle tabelle qui sotto: le riempie scoppi/ricette.gd.
+//
+// La luce viene da «sei parti»: ogni fotogramma dei fogli dice quanta luce rimanda verso la camera un sole messo a destra, a
+// sinistra, sopra, sotto, davanti o dietro. Pesandole con la direzione vera del sole lo stesso scoppio va bene a ogni ora.
+#include "res://comune/aria.gdshaderinc"
+
+const int STRATI = 12;
+const float CELLA = 341.0 / 2048.0;      // lato di un fotogramma nel foglio (6×6)
+uniform vec4 moto[STRATI];     // forma (0 sfera, 1 asse, 2 scintilla), attrito 1/s, spinta m/s² (+ sale), quanto segue il vento
+uniform vec4 misura[STRATI];   // esponente della crescita, comparsa e inizio della dissolvenza (frazioni di vita), contatto morbido (m)
+uniform vec4 foglio[STRATI];   // quale (0 = a, 1 = b, 2 = minuti), esponente del tempo, esposizione (s) delle scintille, ripete (0/1)
+uniform vec4 lume[STRATI];     // forza del fuoco, quanto in fretta si spegne, quanto prende la luce del giorno, bagliore dal basso
+uniform vec4 altro[STRATI];    // da quale punto del filmato si parte (0..1), quanto in fretta si spegne il bagliore dal basso
+uniform sampler2DArray foglio_a : repeat_disable, filter_linear_mipmap;
+uniform sampler2DArray foglio_b : repeat_disable, filter_linear_mipmap;
+uniform sampler2D moto_a : repeat_disable, filter_linear;       // spostamento da un fotogramma al successivo
+uniform sampler2D moto_b : repeat_disable, filter_linear;
+uniform sampler2D minuti : source_color, repeat_disable, filter_linear_mipmap;
+uniform vec4 perno = vec4(0.5);          // punto della cella che sta sul centro: foglio a (xy), foglio b (zw)
+uniform vec2 moto_max = vec2(0.0);
+instance uniform float spento = 1.0e9;   // da quest'ora in poi chi ripete non rinasce più
+instance uniform vec3 deriva = vec3(0.0); // velocità di chi porta l'effetto (una nave che brucia)
+
+varying flat vec4 cosa;        // quale foglio, cella o fotogramma, fotogramma dopo, quanto è passato fra i due
+varying vec4 q;                // uv nella cella, quota sopra il suolo, livello di dettaglio del foglio
+varying flat vec3 sole_c;      // il sole visto dalla particella: destra, alto, verso la camera
+varying flat vec3 su_c;        // l'alto vero, visto uguale
+varying flat vec4 tinta;       // colore e opacità finale
+varying flat vec4 fuoco;       // forza del fuoco, contatto morbido, bagliore dal basso, luce del giorno
+varying flat vec3 l_sole;
+varying flat vec3 l_alto;
+varying flat vec3 l_lato;
+varying vec4 aria;
+
+float a_caso(float n) {
+	return fract(sin(n * 91.345) * 47453.5453);
+}
+
+void vertex() {
+	vec3 p0 = MODEL_MATRIX[0].xyz - origine, v0 = MODEL_MATRIX[1].xyz, d2 = MODEL_MATRIX[2].xyz, d3 = MODEL_MATRIX[3].xyz;
+	int s = int(INSTANCE_CUSTOM.x + 0.001);
+	float seme = INSTANCE_CUSTOM.y, vita = max(d2.z, 1e-3), t = tempo_mondo - d3.x;
+	bool viva = t >= 0.0 && d2.z > 0.0;
+	if (foglio[s].w > 0.5 && viva) {
+		// chi ripete rinasce ogni `vita` secondi, un po' diversa ogni volta
+		float giro_n = floor(t / vita);
+		float nata = d3.x + giro_n * vita;
+		viva = nata < spento;
+		t -= giro_n * vita;
+		seme = fract(seme + giro_n * 0.6180340);
+		p0 += deriva * (nata - d3.x);
+	} else {
+		viva = viva && t < vita;
+	}
+	float f = t / vita;
+	int forma = int(moto[s].x + 0.5), quale = int(foglio[s].x + 0.5);
+
+	// dov'è: attrito dell'aria, spinta (il caldo sale, le schegge cadono) e vento, in una formula sola
+	float k = max(moto[s].y, 0.02);
+	vec3 arrivo = vec3(vento.x, 0.0, vento.y) * moto[s].w + vec3(0.0, moto[s].z / k, 0.0);
+	vec3 parte = forma == 1 ? vec3(0.0) : v0;
+	float e = exp(-k * t);
+	vec3 centro = p0 + arrivo * t + (parte - arrivo) * ((1.0 - e) / k);
+	vec3 vel = arrivo + (parte - arrivo) * e;
+	float r = mix(d2.x, d2.y, pow(f, misura[s].x));
+
+	vec3 occhio = CAMERA_POSITION_WORLD, n = occhio - centro;
+	float d = max(length(n), 1e-3);
+	n /= d;
+	float px = 2.0 * d / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);     // metri per pixel lì dov'è
+	float a = COLOR.a * smoothstep(0.0, max(misura[s].y, 1e-3), f) * (1.0 - smoothstep(misura[s].z, 1.0, f));
+	vec3 destra, alto, posto;
+	vec2 m = VERTEX.xy;      // -1..1, y in alto
+	if (forma == 2) {
+		// scintilla: la striscia che lascia in una posa della foto, mai più sottile di un pixel e mezzo
+		vec3 dietro = centro - vel * foglio[s].z;
+		vec3 asse = centro - dietro;
+		destra = cross(asse, n);
+		float ld = length(destra);
+		destra = ld > 1e-4 ? destra / ld : vec3(1.0, 0.0, 0.0);
+		alto = normalize(cross(n, destra));
+		float lunga = max(abs(dot(asse, alto)), r * 2.0);
+		float largo = max(r, px * 1.5);
+		a *= clamp(r / (px * 0.6), 0.25, 1.0);
+		posto = centro - alto * lunga * 0.5 + destra * (m.x * largo * 3.0) + alto * (m.y * (lunga * 0.5 + largo));
+	} else {
+		// il «su» del disegno è quello vero, finché non si guarda dall'alto: lì si passa piano a quello della camera
+		vec3 su = forma == 1 ? normalize(v0) : normalize(mix(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[1].xyz, smoothstep(0.75, 0.97, abs(n.y))));
+		float lungo = dot(su, n);
+		// la colonna d'acqua resta in piedi, ma di punta si gira verso chi guarda invece di diventare una riga
+		float quanto = forma == 1 ? smoothstep(0.25, 0.85, abs(lungo)) : 1.0;
+		alto = normalize(su - n * (lungo * quanto) + vec3(1e-5, 0.0, 0.0));
+		destra = normalize(cross(alto, n));
+		vec2 pe = quale == 1 ? perno.zw : perno.xy;
+		if (quale == 2) {
+			pe = forma == 1 ? vec2(0.5, 0.92) : vec2(0.5);
+		}
+		float ang = d3.y + d3.z * t;
+		vec2 c = vec2(cos(ang), sin(ang));
+		// si gira la terna: così il sole resta dov'è mentre il disegno ruota
+		vec3 dd = destra * c.x + alto * c.y, aa = alto * c.x - destra * c.y;
+		destra = dd;
+		alto = aa;
+		vec2 mm = m - vec2(pe.x * 2.0 - 1.0, 1.0 - pe.y * 2.0);
+		posto = centro + (destra * mm.x + alto * mm.y) * r;
+		// attraversando uno scoppio lo schermo non si copre tutto: chi è addosso alla camera sfuma
+		a *= smoothstep(0.12, 0.75, d / max(r, 1e-3));
+		// e da molto lontano non sfarfalla: più tenue invece che più piccolo di un pixel
+		a *= clamp(r / px, 0.0, 1.0);
+	}
+	viva = viva && a > 0.003;
+	VERTEX = viva ? (VIEW_MATRIX * vec4(posto, 1.0)).xyz : vec3(0.0);
+
+	float fot = 35.0 * mix(altro[s].x, 1.0, pow(clamp(f, 0.0, 1.0), 1.0 / max(foglio[s].y, 0.01)));
+	if (foglio[s].w > 0.5 && forma == 1) {
+		fot = mod(f * 36.0 + seme * 36.0, 36.0);     // la fiamma gira in tondo
+	}
+	float primo = floor(fot);
+	cosa = vec4(float(quale), quale == 2 ? floor(fract(INSTANCE_CUSTOM.x + 0.001) * 100.0 + 0.4) : primo, foglio[s].w > 0.5 && forma == 1 ? mod(primo + 1.0, 36.0) : min(primo + 1.0, 35.0), fract(fot));
+	float lato_px = quale == 2 ? 256.0 : CELLA * float(quale == 1 ? textureSize(foglio_b, 0).x : textureSize(foglio_a, 0).x);
+	q = vec4(m.x * 0.5 + 0.5, 0.5 - m.y * 0.5, posto.y - INSTANCE_CUSTOM.w, clamp(log2(lato_px * px / (2.0 * max(r, 1e-3))), 0.0, 4.5));
+	if (forma == 2) {
+		q.w = 1.0;
+	}
+	sole_c = vec3(dot(sole_dir, destra), dot(sole_dir, alto), dot(sole_dir, n));
+	su_c = vec3(destra.y, alto.y, n.y);
+	tinta = vec4(COLOR.rgb, a);
+	fuoco = vec4(lume[s].x * INSTANCE_CUSTOM.z * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y), lume[s].z);
+	l_sole = sole_colore * sole_tra_nuvole(centro);
+	// dentro il fumo la luce del cielo rimbalza e perde un po' del suo azzurro
+	l_alto = luce_cielo(vec3(0.0, 1.0, 0.0));
+	l_alto = mix(l_alto, vec3(dot(l_alto, vec3(0.3, 0.5, 0.2))), 0.45);
+	l_lato = luce_cielo(vec3(0.0, -0.2, 0.0));
+	l_lato = mix(l_lato, vec3(dot(l_lato, vec3(0.3, 0.5, 0.2))), 0.45);
+	aria = aria_verso(centro, occhio);
+}
+
+vec2 nella_cella(float i, vec2 uv) {
+	return (vec2(mod(i, 6.0), floor(i / 6.0)) + clamp(uv, 0.012, 0.988)) * CELLA;
+}
+
+// il calore diventa colore: brace, arancio, giallo, quasi bianco. Mai oltre 2,0: di più lo schermo del telefono taglia
+vec3 brace(float c) {
+	// brace scura, arancio pieno, giallo caldo, quasi bianco (i colori della fotografia, resi lineari)
+	vec3 x = mix(vec3(0.10, 0.008, 0.001), vec3(0.72, 0.085, 0.008), smoothstep(0.10, 0.36, c));
+	x = mix(x, vec3(1.45, 0.42, 0.045), smoothstep(0.36, 0.60, c));
+	x = mix(x, vec3(1.95, 0.98, 0.24), smoothstep(0.60, 0.80, c));
+	x = mix(x, vec3(2.0, 1.75, 1.10), smoothstep(0.82, 1.0, c));
+	return x * smoothstep(0.0, 0.16, c);
+}
+
+vec3 quadro(vec3 v) {
+	return max(v, vec3(0.0)) * max(v, vec3(0.0));
+}
+
+void fragment() {
+	vec3 c;
+	float copre;
+	if (cosa.x > 1.5) {
+		// i pezzi piccoli: già colorati, col colore moltiplicato per la copertura
+		vec2 cella = vec2(mod(cosa.y, 4.0), floor(cosa.y / 4.0));
+		vec4 p = textureLod(minuti, (cella + clamp(q.xy, 0.01, 0.99)) * 0.25, min(q.w, 4.0));
+		copre = p.a * tinta.a;
+		vec3 giorno = l_sole * (0.45 + 0.35 * max(sole_c.z, 0.0)) + l_alto * 0.9;
+		c = p.rgb * tinta.rgb * tinta.a * mix(vec3(fuoco.x), giorno, fuoco.w);
+		c = mix(c, aria.rgb * copre, aria.a);
+		// la luce pura somma, non copre: quanto più è fuoco tanto meno nasconde quello che ha dietro
+		copre *= mix(0.35, 1.0, fuoco.w);
+	} else {
+		vec2 uv = q.xy;
+		vec2 ua = nella_cella(cosa.y, uv), ub = nella_cella(cosa.z, uv);
+		vec4 a0, b0, a1, b1;
+		// fra un fotogramma e l'altro ogni punto si sposta lungo il suo moto: 36 disegni sembrano un filmato
+		if (cosa.x < 0.5) {
+			vec2 va = (textureLod(moto_a, ua, 0.0).rg * 2.0 - 1.0) * moto_max.x, vb = (textureLod(moto_a, ub, 0.0).rg * 2.0 - 1.0) * moto_max.x;
+			ua = nella_cella(cosa.y, uv - va * cosa.w);
+			ub = nella_cella(cosa.z, uv + vb * (1.0 - cosa.w));
+			a0 = textureLod(foglio_a, vec3(ua, 0.0), q.w); b0 = textureLod(foglio_a, vec3(ua, 1.0), q.w);
+			a1 = textureLod(foglio_a, vec3(ub, 0.0), q.w); b1 = textureLod(foglio_a, vec3(ub, 1.0), q.w);
+		} else {
+			vec2 va = (textureLod(moto_b, ua, 0.0).rg * 2.0 - 1.0) * moto_max.y, vb = (textureLod(moto_b, ub, 0.0).rg * 2.0 - 1.0) * moto_max.y;
+			ua = nella_cella(cosa.y, uv - va * cosa.w);
+			ub = nella_cella(cosa.z, uv + vb * (1.0 - cosa.w));
+			a0 = textureLod(foglio_b, vec3(ua, 0.0), q.w); b0 = textureLod(foglio_b, vec3(ua, 1.0), q.w);
+			a1 = textureLod(foglio_b, vec3(ub, 0.0), q.w); b1 = textureLod(foglio_b, vec3(ub, 1.0), q.w);
+		}
+		vec4 la = mix(a0, a1, cosa.w), lb = mix(b0, b1, cosa.w);
+		// le sei luci sono salvate con la radice quadrata e già moltiplicate per la copertura
+		vec3 davanti = vec3(la.r, la.b, lb.b), contro = vec3(la.g, lb.r, lb.g);      // destra, alto, davanti / sinistra, basso, dietro
+		davanti *= davanti;
+		contro *= contro;
+		float sole = dot(quadro(sole_c), davanti) + dot(quadro(-sole_c), contro);
+		float su = dot(quadro(su_c), davanti) + dot(quadro(-su_c), contro);
+		float giu = dot(quadro(-su_c), davanti) + dot(quadro(su_c), contro);
+		float tutte = dot(davanti + contro, vec3(1.0));
+		float lati = max(tutte - su - giu, 0.0);
+		copre = la.a;
+		vec3 giorno = l_sole * sole * 2.1 + l_alto * (su * 0.75 + lati * 0.13) + l_lato * (giu * 0.6 + lati * 0.2);
+		c = tinta.rgb * giorno * fuoco.w;
+		// dove il fumo è sottile la luce lo attraversa: senza questo, contro il cielo, sembra un buco blu
+		c += (l_sole * 0.09 + l_alto * 0.28) * la.a * (1.0 - la.a) * fuoco.w;
+		// il fumo sopra le fiamme è acceso da sotto
+		c += tinta.rgb * vec3(1.6, 0.42, 0.06) * (giu + lati * 0.3) * fuoco.z;
+		c = mix(c, aria.rgb * copre, aria.a);
+		// anche il fuoco ha le sue pieghe: dove la palla fa ombra a sé stessa è più scuro
+		float pieghe = mix(0.55, 1.25, clamp(davanti.z / max(la.a, 0.05) * 1.7, 0.0, 1.0));
+		c += brace(clamp(lb.a * min(fuoco.x, 1.15) * mix(0.9, 1.04, pieghe), 0.0, 1.0)) * pieghe * (1.0 - aria.a * 0.8) * step(0.001, fuoco.x);
+		c *= tinta.a;
+		copre *= tinta.a;
+	}
+	// dove tocca mare o terra il fumo si sfuma con la quota: niente taglio netto, e niente lettura della profondità dello schermo
+	float tocca = fuoco.y > 0.0 ? smoothstep(-0.25 * fuoco.y, fuoco.y, q.z) : 1.0;
+	ALBEDO = c * tocca;
+	ALPHA = copre * tocca;
+}
