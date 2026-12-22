@@ -154,6 +154,8 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 		acc -= FRENO * peso
 	elif gas <= 0.0 and v > 2.0 and v < 0.86 * _porta_a:
 		acc -= FRENO_AUTO * peso
+	if ponte.pendenza != 0.0 and v > 0.0:
+		acc -= Numeri.G * ponte.pendenza * Numeri.coseno(muso)      # in salita ci si ferma prima, in discesa dopo
 	if cavo > 0:
 		acc = -_frena                       # il cavo decide tutto, anche col motore al massimo
 	v = clampf(v + acc * dt, 0.0, VEL_MAX)
@@ -287,6 +289,8 @@ func _scrivi(a: Aereo, aria: float) -> void:
 	else:
 		var rotta: float = ponte.rotta + muso
 		a.vel = ponte.velocita(x, z) + Vector3(Numeri.sen(rotta) * v, sale, -Numeri.coseno(rotta) * v)
+		if ponte.pendenza != 0.0:
+			a.vel.y += ponte.pendenza * Numeri.coseno(muso) * v
 		a.pos = ponte.punto(x, z, sopra + _ruote)
 		a.assetto = (ponte.assetto() * Ponte.verso(muso) * _alza()).normalized()
 	a.assetto_volo = a.assetto

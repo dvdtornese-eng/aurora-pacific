@@ -577,14 +577,8 @@ static func carico_adesso(dati: Dictionary, scattati: Dictionary) -> String:
 ## dal carico della missione («siluro_mk13», «bombe_500_100_100») alle sagome del tasto, nell'ordine in cui partono
 static func sagome_del_carico(carico: String) -> PackedByteArray:
 	var v: PackedByteArray = []
-	var parti: PackedStringArray = carico.split("_", false)
-	if parti.is_empty():
-		return v
-	if parti[0] == "siluro":
-		v.append(Pulsante.SILURO)
-	elif parti[0] in ["bomba", "bombe"]:
-		for i: int in range(1, parti.size()):
-			v.append(Pulsante.GRANDE if parti[i].to_int() >= 250 else Pulsante.PICCOLA)
+	for tipo: StringName in Ordigno.CARICHI.get(StringName(carico), []):
+		v.append(Pulsante.SILURO if Ordigno.SILURI.has(tipo) else (Pulsante.GRANDE if Ordigno.PESI[tipo] >= 200.0 else Pulsante.PICCOLA))
 	return v
 
 

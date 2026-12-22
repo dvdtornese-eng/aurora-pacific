@@ -23,6 +23,7 @@ var poppa: float = 0.0
 var corsia: float = 0.0                ## x della mezzeria dipinta: l'isola toglie spazio a dritta
 var mezza: float = 0.0                 ## mezza larghezza
 var contatto: float = 0.0              ## z a cui mira chi atterra
+var pendenza: float = 0.0             ## metri che si salgono per ogni metro verso la prua: solo le piste in salita, come Wau
 var cavi: PackedFloat64Array = PackedFloat64Array()   ## z di ogni cavo, dal primo che si incontra
 var isola: Rect2 = Rect2()             ## x, z
 
@@ -58,7 +59,7 @@ static func di_nave(n: Nave) -> Ponte:
 	return p
 
 
-## una pista della mappa: {nome, centro [x, z], direzione [dx, dz], lunghezza, larghezza, quota}
+## una pista della mappa: {nome, centro [x, z], direzione [dx, dz], lunghezza, larghezza, quota, pendenza}. La quota è quella del centro
 static func di_pista(m: Dictionary) -> Ponte:
 	var p: Ponte = Ponte.new()
 	p.nome = StringName(m["nome"])
@@ -70,6 +71,10 @@ static func di_pista(m: Dictionary) -> Ponte:
 	p.rotta = Numeri.arcotan2(m["direzione"][0], -float(m["direzione"][1]))
 	p._centro = Vector3(m["centro"][0], 0.0, m["centro"][1])
 	p._giro = verso(p.rotta)
+	p.pendenza = m.get("pendenza", 0.0)
+	if p.pendenza != 0.0:                 # il piano gira attorno al centro della pista, non attorno al mare che le sta sotto
+		p._giro = p._giro * Quaternion(Vector3.RIGHT, Numeri.arcotan2(p.pendenza, 1.0))
+		p._centro = Vector3(p._centro.x, p.quota, p._centro.z) - p._giro * Vector3(0.0, p.quota, 0.0)
 	p._rotta_prima = p.rotta
 	p._centro_prima = p._centro
 	p._giro_prima = p._giro
@@ -126,6 +131,8 @@ func sopra(x: float, z: float, testa: float = 0.0, lato: float = 0.0) -> bool:
 ## poppa. Si misura in piano: col rollio e il beccheggio della nave, a un chilometro, la linea ballerebbe di dieci metri
 func sentiero(p: Vector3) -> Vector3:
 	var d: Vector3 = p - _centro
+	if pendenza != 0.0:                   # il centro vero della pista, e la quota del punto di contatto
+		d = p - punto(0.0, 0.0) + Vector3(0.0, quota + pendenza * contatto, 0.0)
 	var fx: float = Numeri.sen(rotta)
 	var fz: float = -Numeri.coseno(rotta)
 	var dietro: float = -(d.x * fx + d.z * fz)
