@@ -58,10 +58,12 @@ class Sagoma:
 
 	## la prima parte toccata: ritorna t*1 e scrive l'indice in ultima; -1 se nessuna
 	var ultima: int = -1
-	func primo(q0: Vector3, q1: Vector3) -> float:
+	func primo(q0: Vector3, q1: Vector3, mancanti: int = 0) -> float:
 		var meglio: float = 2.0
 		ultima = -1
 		for i: int in quante:
+			if (mancanti & (1 << i)) != 0:
+				continue              # dove la parte non c'è più, il colpo passa
 			var t: float = taglia(i, q0, q1)
 			if t >= 0.0 and t < meglio:
 				meglio = t
@@ -149,10 +151,10 @@ class Sagoma:
 			var sy: float = absf(o.y) - h.y
 			var sz: float = absf(o.z) - h.z
 			if sx >= sy and sx >= sz:
-				return basi[i].x * signf(o.x)
+				return basi[i].x * (1.0 if o.x >= 0.0 else -1.0)
 			if sy >= sz:
-				return basi[i].y * signf(o.y)
-			return basi[i].z * signf(o.z)
+				return basi[i].y * (1.0 if o.y >= 0.0 else -1.0)
+			return basi[i].z * (1.0 if o.z >= 0.0 else -1.0)
 		var ba: Vector3 = b[i] - a[i]
 		var s: float = clampf((p - a[i]).dot(ba) / ba.dot(ba), 0.0, 1.0)
 		return (p - a[i] - ba * s).normalized()

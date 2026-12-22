@@ -348,7 +348,11 @@ func _missioni(id: String, isole: Isole) -> void:
 				verifica(isole.quota(n["pos"][0], n["pos"][2]) < -5.0, "%s: la nave «%s» sta in acqua" % [g["id"], n["id"]])
 		var suolo: float = (g["ambiente"] as Dictionary).get("suolo_m", NAN)
 		if not is_nan(suolo):
-			vicino(isole.quota(0.0, 0.0), suolo, 1.5, "%s: il suolo della missione è quello della mappa" % g["id"])
+			# il campo della missione sta allo zero della mappa; a Tokyo lo zero è mare e il campo è dove stanno i suoi bersagli
+			var campo: Vector2 = Vector2.ZERO
+			if isole.quota(0.0, 0.0) < 0.0 and not (g.get("bersagli", []) as Array).is_empty():
+				campo = Vector2(g["bersagli"][0]["pos"][0], g["bersagli"][0]["pos"][1])
+			vicino(isole.quota(campo.x, campo.y), suolo, 1.5, "%s: il suolo della missione è quello della mappa" % g["id"])
 
 
 func _aree(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:

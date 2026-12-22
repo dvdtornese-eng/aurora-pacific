@@ -90,8 +90,10 @@ Cinque cose lì sono diverse, e ognuna ha già rotto qualcosa. Le prove stanno i
 5. **Una luce con le ombre si disegna in un secondo giro**, sommato dopo la curva: per questo lì il sole non fa ombre (`Cielo.sole_con_ombre`).
 
 I limiti sono quelli del telefono (`ProfiloGrafico.leggero()`). Foto col renderer del browser senza browser: `apt-get install libegl1 libgles2`, poi
-`xvfb-run godot --rendering-method gl_compatibility --rendering-driver opengl3_es` su `prove/effetti/foto.tscn` con `--profilo=web`. Nel pacchetto web
-le stesse foto finiscono in `window.foto`.
+`xvfb-run godot --rendering-method gl_compatibility --rendering-driver opengl3_es` su `prove/effetti/foto.tscn` con `--profilo=web`. In un browser
+vero: `node godot/strumenti/effetti/prova-browser.mjs --motore chromium|webkit --formati iphone-lato,iphone,ipad` (2 minuti): esporta le inquadrature,
+fa scoppiare e bruciare, conta fuoco vivo, arancio e fumo scuro (`vede` in `inquadrature.json`). Con le esplosioni nere rimesse apposta segna 4 errori.
+Misurato il 22/12 in Chrome: al massimo 21 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
 
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a

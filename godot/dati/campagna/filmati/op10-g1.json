@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: il Vecchio parla a 1,5 secondi e chi vola lo presenta col pensiero a 9,5 (inneschi della missione), così si sentono anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op10-g1",
+ "comandi_fermi": true,
+ "vero": "Gli Zero del campo di Mobara che si allontanano verso ovest appena staccati da terra, sotto nubi basse, con acqua e neve, la mattina del 16 febbraio 1945.",
+ "inventato": "Questa coppia, il Vecchio, il posto degli hangar e degli aerei fermi.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [16, 11, 36], "a": [13, 9, 30], "guarda": [-6, -10, -60], "fov": [52, 48], "mano": 0.35, "in_piedi": {"da": [9, 13, 44], "a": [7, 11, 38], "guarda": [-3, -10, -50], "fov": [62, 58]}, "nota": "Da dietro e dall'alto: due Zero bassi sopra le risaie grigie, il soffitto di nuvole appena sopra le ali. Suono: motore al massimo, vento, pioggia gelata sulla capottina."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-6.4, 1.4, -9.5], "a": [-5.6, 1.2, -8.3], "guarda": [0, 0.3, 0], "fov": [42, 38], "vicino": 0.2, "mano": 0.35, "in_piedi": {"da": [-4.6, 1.8, -12.5], "a": [-4.0, 1.6, -11], "guarda": [0, 0.3, 0], "fov": [56, 52]}, "nota": "Il Vecchio di faccia: vola come uno che non ha fretta. Suono: la radio, la sua voce."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.4, 1.4, -4.4], "a": [3.8, 1.2, -3.8], "guarda": [0, 0.6, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.35, "in_piedi": {"da": [3.6, 1.8, -7.0], "a": [3.1, 1.6, -6.0], "guarda": [0, 0.5, 0], "fov": [58, 54]}, "nota": "Chi vola: si gira a guardare dietro, una volta di troppo. Suono: il respiro."},
+  {"dura": 2.6, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [22, 9, 46], "a": [18, 8, 39], "guarda": [-6, 10, -40], "fov": [52, 48], "mano": 0.3, "in_piedi": {"da": [12, 12, 60], "a": [10, 10, 52], "guarda": [-3, 10, -30], "fov": [60, 56]}, "nota": "Dietro ai due: davanti, più in alto, la nuvola grande e grigia dove stanno andando. Suono: i motori si allontanano, resta il vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.5, 2.6, 13], "guarda": [0, 0, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4, 3.6, 17], "guarda": [0, -1, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore. La camera si ferma dove comincia il gioco. Suono: solo il motore."}
+ ]
+}
