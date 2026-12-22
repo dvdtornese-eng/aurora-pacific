@@ -5981,7 +5981,7 @@
       "Non perdere nessun gregario"
      ],
      "svolgimento": [
-      "0:00 quattro P-38 a 4.600 metri; più in basso sei bombardieri e gli Zero di scorta",
+      "0:00 quattro P-38 a 3.850 metri; più in basso sei bombardieri e gli Zero di scorta",
       "0:20 primo tuffo sui bombardieri, attraverso la scorta",
       "0:55 tre Zero alle spalle: dritti in picchiata finché restano indietro, poi su",
       "1:40 il Quattro gira stretto e ne ha uno in coda: si piomba dall'alto",
@@ -6006,11 +6006,14 @@
      "durata_min": 4.5,
      "meteo": "mezzogiorno, cumuli sparsi, mare calmo [meteo di quel giorno da verificare]",
      "nemici": [
-      "d3a",
-      "a6m"
+      "6 bombardieri in picchiata D3A Val",
+      "3 Zero di scorta",
+      "8 Ki-43 «Oscar» dell'11 Sentai, che arrivano in tre momenti"
      ],
      "alleati": [
-      "P-38 del 39th FS"
+      "il capo, il Tre e il Quattro, su P-38",
+      "due P-38 della Sezione Bianca",
+      "due depositi vicino ai cannoni da salvare"
      ],
      "documentato": [
       {
@@ -6072,7 +6075,8 @@
       "Il giocatore è un tredicesimo pilota immaginario aggregato al reparto; vola nella prima sezione.",
       "Sei bombardieri invece di dodici, e undici caccia in tutto invece di una quarantina.",
       "L'ordine dei fatti, le parole, il Quattro che gira stretto e il passaggio sotto la Sezione Bianca.",
-      "I Ki-43 volano con il modello dello Zero, e alla radio li chiamano Zero, come fecero alcuni piloti nei rapporti.",
+      "La scorta dei bombardieri sono Zero, tutti gli altri Ki-43 con il fulmine dell'11 Sentai. Alla radio sono tutti Zero, come in alcuni rapporti dei piloti.",
+      "I Ki-43 sono la seconda versione, con l'elica a tre pale: lì arrivò nel 1943, a Buna volava ancora la prima.",
       "Le due posizioni dei depositi vicino ai cannoni."
      ],
      "debriefing_it": "Fu il primo grande combattimento dei P-38 nel Pacifico sud-occidentale. Il reparto dichiarò tredici abbattimenti; i giapponesi persero due caccia, forse altri tre finirono rottamati. I bombardieri mancarono i cannoni ma uccisero tre uomini a terra. Gran parte degli «Zero» erano in realtà Ki-43 dell'esercito. Per Richard Bong furono le prime due di quaranta vittorie.",

@@ -256,6 +256,11 @@
    "en": "Don't look at the Zeros, Two. Only the ones with bombs.",
    "it": "Non guardare gli Zero, Due. Solo quelli con le bombe."
   },
+  "op5-m1.radio.costa": {
+   "voce": "tre",
+   "en": "They're heading for the coast. The guns are right there.",
+   "it": "Vanno verso la costa. I cannoni sono proprio lì."
+  },
   "op5-m1.radio.tuffo": {
    "voce": "cannoni",
    "en": "Lightnings! They're diving on us! They're right on top of us!",

@@ -14,8 +14,8 @@
 | Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-m1`, `op4-m3`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op7-g2`, `op7-m1`, `op7-m3`, `op9-g2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
+| D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1`, `op5-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s2`, `op3-m4`, `op4-m1`, `op4-m3` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
-| D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | TBD Devastator |  | `op2-g1`, `op2-m2`, `op2-m3`, `op2-s1`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op2-s1`, `op3-m2`, `op3-s1`, `op4-m3`, `op4-s2` |  | manca | uno solo basta: il Nagara a tre fumaioli |
 | Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g2`, `op4-m4`, `op4-s1`, `op7-m4` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
@@ -23,16 +23,16 @@
 | Portaerei classe Lexington |  | `op1-m4`, `op2-g2`, `op2-m4`, `op2-s2` |  | manca | il suo fumaiolo enorme si riconosce da lontano |
 | Portaerei Enterprise e Hornet |  | `op1-s2`, `op4-m1`, `op4-m3`, `op8-m2` |  | non serve: è la gemella della Yorktown | basta il numero sul ponte: 6 per la Enterprise, 8 per la Hornet. In op4-m3 si vedono tutte e due, e il giocatore deve capire che non sono la stessa nave |
 | G4M Betty |  | `op1-m4`, `op2-s2`, `op7-m1` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
-| G3M Nell |  | `op1-g1`, `op1-g2`, `op1-s2` | 1 | manca; il G4M può farne le veci | in op1-g1 se ne scortano nove, da vicino; in op1-g2 si pilota |
+| G3M Nell |  | `op1-g1`, `op1-g2`, `op1-s2` | 1 | fatto: `godot/mezzi/aerei/g3m` (22/12) | in op1-g1 se ne scortano nove, da vicino; in op1-g2 si pilota |
 | Portaerei leggera Shoho |  | `op2-g1`, `op2-m3`, `op4-m3` |  | manca; la Soryu può farne le veci | la Zuiho è la gemella, in op4-m3 fuma lontano. Bersaglio di op2-m3, guardata da vicino in picchiata: ponte tutto piatto, senza isola, 205 metri; la Soryu ha l'isola e si riconosce |
 | A5M Claude |  | `op1-m3`, `op2-g1`, `op2-m3` |  | manca | la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso |
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
-| P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | manca | prima missione della campagna; serve anche come nemico a op1-g1 |
+| P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | fatto: `godot/mezzi/aerei/p40` (22/12) | prima missione della campagna; serve anche come nemico a op1-g1 |
 | B-26 Marauder |  | `op3-g2`, `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
 | Nakajima B6N2 «Jill» |  | `op8-g1`, `op8-m2` |  | manca | aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti |
 | Corazzata North Carolina |  | `op4-m1`, `op4-m3` |  | da controllare: la corazzata Meshy americana che abbiamo può andare bene | vale anche per la South Dakota di op4-m3, vista da due chilometri; in op4-m1 sta a due chilometri dalla Enterprise e la radio ne parla: oggi al suo posto c'è la Haruna, che è giapponese |
 | Periscopio con la scia |  | `op1-s2` |  | si taglia da `sommergibile-i15-b1.glb` (Meshy) | un palo alto un metro e venti metri di scia: conta più la scia, che è un effetto |
-| Ki-21 Sally |  | `op1-g1` |  | manca; il G4M può farne le veci | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
+| Ki-21 Sally |  | `op1-g1` |  | fatto: `godot/mezzi/aerei/ki21` (22/12) | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
 | Portaerei classe Shokaku |  | `op4-m3` |  | manca; la Soryu può farne le veci | bersaglio di op4-m3, guardata da vicino in picchiata: 257 metri, trenta più della Soryu, isola piccola a dritta e due fumaioli piegati verso l'acqua [DA VERIFICARE le misure] |
 | Incrociatore pesante classe Tone |  | `op3-s1` |  | manca; la Haruna può farne le veci solo da lontano | due in op3-s1, contate da tre chilometri: 201 metri, quattro torri tutte a prua e la poppa libera per gli idrovolanti, si riconosce subito |
 | Incrociatore pesante classe Mogami |  | `op3-s2` |  | manca; la Haruna può farne le veci solo da lontano | è il bersaglio di op3-s2, guardato da vicino in picchiata e poi fotografato a bassa quota: 201 metri, cinque torri doppie, un solo grande fumaiolo inclinato |
@@ -81,6 +81,7 @@
 | `op4-m4` | nessuno | guadalcanal |
 | `op4-s1` | nessuno | guadalcanal |
 | `op4-s2` | nessuno | mare |
+| `op5-m1` | nessuno | buna |
 | `op6-g2` | nessuno | rabaul |
 | `op7-g2` | nessuno | truk |
 | `op7-m1` | nessuno | mare |
