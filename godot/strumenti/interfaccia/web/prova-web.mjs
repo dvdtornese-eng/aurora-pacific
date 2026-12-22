@@ -709,6 +709,17 @@ async function volo(g) {
   const suono = spettro(...await registra(g, 800).then(r => [r.x, r.hz]));
   esito.numeri.suono_in_volo = suono;
   prova('in volo si sente qualcosa', suono.tutto > -60, `${suono.tutto} dB`);
+  // la colonna sonora parte davvero anche nel browser (pacchetto scaricato, audio sbloccato) e alla radio non sparisce
+  let picco = -200, piu_giu = 0;
+  for (let i = 0; i < 6; i++) {
+    const musica = (await stato(g)).musica || {};
+    if (musica.suona && !musica.muto) picco = Math.max(picco, musica.picco);
+    piu_giu = Math.min(piu_giu, musica.abbassa_db || 0);
+    await pausa(500);
+  }
+  esito.numeri.musica_in_volo = { picco_dB: +picco.toFixed(1), abbassa_dB: +piu_giu.toFixed(1) };
+  prova('in volo suona la colonna sonora', picco > -32, `picco del bus musica ${picco.toFixed(1)} dB`);
+  prova('sotto le voci la musica resta', piu_giu >= -12.5, `scende di ${piu_giu.toFixed(1)} dB`);
   await tocca(g, 'pausa');
   s = await aspetta(g, 'pausa', x => x.pausa && x.posti.riprendi);
   prova('il tasto pausa ferma il gioco', s.pausa);

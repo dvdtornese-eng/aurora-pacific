@@ -143,7 +143,7 @@ func _scritte() -> void:
 	KitMenu.adatta(_sotto, _dove(), TemaUI.note(), 14.0, dentro, p)
 	_sotto.position = Vector2(0.0, 29.0 * p)
 	_sotto.size = Vector2(dentro, 20.0 * p)
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.titoli(), 34.0, tasto_vola.size.x - 24.0 * p, p)
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 34.0, tasto_vola.size.x - 24.0 * p, p)
 
 
 func _che_cosa() -> String:

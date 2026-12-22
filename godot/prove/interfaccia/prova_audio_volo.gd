@@ -333,6 +333,8 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	uguale(_quante(&"squelch_apri") + _quante(&"fruscio"), 2, "squelch d'apertura e fruscio")
 	verifica(d.abbassamento <= -8.0, "il mondo scende di %.1f dB" % d.abbassamento)
 	vicino((BusAudio.effetto(&"Motori", "abbassa") as AudioEffectAmplify).volume_db, d.abbassamento, 0.01, "davvero sul bus Motori")
+	var sotto: float = (BusAudio.effetto(&"Musica", "abbassa") as AudioEffectAmplify).volume_db
+	verifica(sotto >= -7.0 and sotto <= -3.0, "sotto le voci la musica si fa da parte ma resta: %.1f dB" % sotto)
 	_avanti(1.5)
 	verifica(not d.parlato.trasmette and not BusAudio.acceso(&"Voci", "radio_alti"), "chiuso il canale, filtro spento")
 	for i: int in 30:                       # lo squelch di chiusura suona in tempo vero: su una macchina occupata ci mette di più

@@ -97,9 +97,11 @@ func _guasta() -> void:
 			audio.tab.grezza["voce_db"] = -14.0
 		"lineare":
 			BusAudio.accendi(&"Master", "limite", false)
-		"musica_forte", "solo_musica", "senza_musica":
+		"musica_forte", "musica_bassa", "solo_musica", "senza_musica":
 			if rompi == "musica_forte":
 				audio.musica._db += 9.0
+			if rompi == "musica_bassa":
+				audio.musica._db -= 8.0
 			for bus: StringName in BusAudio.MONDO:
 				if (bus == &"Musica") == (rompi == "senza_musica"):
 					AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), true)

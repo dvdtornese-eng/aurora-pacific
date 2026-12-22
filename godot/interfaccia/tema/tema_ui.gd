@@ -152,10 +152,10 @@ static func tema() -> Theme:
 		return _tema
 	_prepara()
 	var t: Theme = Theme.new()
-	t.default_font = _testo
+	t.default_font = _note
 	t.default_font_size = 20
 	for classe: String in ["Button", "CheckButton", "OptionButton"]:
-		t.set_font("font", classe, _titoli)
+		t.set_font("font", classe, _voci)
 		t.set_font_size("font_size", classe, 24)
 		t.set_color("font_color", classe, CREMA)
 		t.set_color("font_hover_color", classe, Color.WHITE)

@@ -8,10 +8,10 @@ uniform vec4 gradi = vec4(100.0, 222.0, -36.0, 61.0); // ovest, est, sud e nord 
 uniform float punti_per_grado = 8.0;                // punti dello schermo in un grado: decide spessore e passo delle linee
 uniform float pixel = 1.0;                          // pixel veri in un punto: il bordo delle linee è sempre di un pixel
 
-const vec3 SECCA = vec3(0.545, 0.640, 0.585);
-const vec3 FONDO = vec3(0.150, 0.245, 0.285);
-const vec3 PIANA = vec3(0.780, 0.700, 0.520);
-const vec3 MONTE = vec3(0.545, 0.430, 0.290);
+const vec3 SECCA = vec3(0.270, 0.490, 0.520);
+const vec3 FONDO = vec3(0.055, 0.125, 0.190);
+const vec3 PIANA = vec3(0.740, 0.630, 0.420);
+const vec3 MONTE = vec3(0.420, 0.340, 0.220);
 const vec3 CHINA = vec3(0.110, 0.115, 0.110);
 
 float linea(float distanza, float spessa) {
@@ -46,6 +46,8 @@ void fragment() {
 	resto.y /= max(cos(radians(lat)), 0.2);
 	c = mix(c, vec3(0.93, 0.88, 0.74), max(linea(resto.x, 0.4), linea(resto.y, 0.4)) * 0.17);
 	c *= 0.965 + 0.07 * grana(FRAGCOORD.xy * 0.75);
+	// la luce dell'alba arriva da in alto a destra
+	c += vec3(0.16, 0.08, 0.01) * (1.0 - smoothstep(0.0, 0.85, length(UV - vec2(0.92, 0.04))));
 	// i bordi vanno in ombra: le scritte sopra si leggono
 	vec2 d = (UV - 0.5) * vec2(1.0, 1.06);
 	c *= 1.0 - 0.62 * smoothstep(0.34, 0.78, length(d));

@@ -30,6 +30,7 @@ var _taglio: SpotLight3D
 var _controluce: SpotLight3D      ## dall'alba: accende il bordo delle ali e della schiena
 var _polvere: MultiMeshInstance3D
 var _fasci: Array[MeshInstance3D] = []
+var _alone: MeshInstance3D
 var _mat_cielo: ShaderMaterial
 var _specchio: SpecchioHangar = null
 var _luci: Dictionary[Light3D, float] = {}     # ogni luce e la sua forza piena
@@ -65,8 +66,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	if _polvere != null:
 		_polvere.queue_free()
 		_polvere = null
-	if not leggera and p.particelle_densita > 0.0:
-		_crea_polvere(int(240.0 * p.particelle_densita))
+	if p.particelle_densita > 0.0:         # anche nel browser, ma meno granelli: è un solo disegno di quadratini
+		_crea_polvere(int((110.0 if leggera else 240.0) * p.particelle_densita))
 		_posa_polvere()
 
 
@@ -281,7 +282,7 @@ func _crea_luci() -> void:
 	add_child(riempi)
 	_chiave = _faro("Chiave", Color("ffe3bd"), 4.2, 40.0)
 	_taglio = _faro("Taglio", Color("bcd4ff"), 5.0, 34.0)
-	_controluce = _faro("Controluce", Color("ff9a4a"), 13.0, 38.0)
+	_controluce = _faro("Controluce", Color("ff9a4a"), 19.0, 38.0)
 	# Forward+ e Mobile (computer e telefono) rendono le luci più morbide di Compatibility: con la stessa forza l'aereo
 	# resterebbe spento
 	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
@@ -297,13 +298,23 @@ func _crea_luci() -> void:
 		q.size = Vector2(3.4 + i * 1.3, 26.0)
 		var m: ShaderMaterial = ShaderMaterial.new()
 		m.shader = load(QUI + "fascio.gdshader") as Shader
-		m.set_shader_parameter("forza", 0.055 - i * 0.008)
+		m.set_shader_parameter("forza", 0.095 - i * 0.012)
 		var f: MeshInstance3D = MeshInstance3D.new()
 		f.mesh = q
 		f.material_override = m
 		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(f)
 		_fasci.append(f)
+	var a: QuadMesh = QuadMesh.new()
+	a.size = Vector2.ONE
+	var ma: ShaderMaterial = ShaderMaterial.new()
+	ma.shader = load(QUI + "alone.gdshader") as Shader
+	_alone = MeshInstance3D.new()
+	_alone.name = "Alone"
+	_alone.mesh = a
+	_alone.material_override = ma
+	_alone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_alone)
 
 
 func _faro(nome: String, colore: Color, energia: float, angolo: float) -> SpotLight3D:
@@ -333,6 +344,12 @@ func _posa_luci() -> void:
 		var cima: Vector3 = Vector3(-11.0 + i * 9.5, dimensioni.y * scala * 0.66, porta_z() - 1.0 - i * 1.5)
 		var lato: Vector3 = verso.cross(Vector3.UP).normalized()
 		_fasci[i].transform = Transform3D(Basis(lato, -verso, lato.cross(-verso)), cima + verso * 12.0)
+	# l'alone sta lontano, sull'orizzonte, dalla parte del sole
+	var al_sole: Vector3 = -verso
+	var lontano: float = porta_z() + 90.0
+	var piano: Vector3 = Vector3(al_sole.x, 0.0, al_sole.z).normalized()
+	_alone.position = piano * lontano + Vector3(0.0, 2.6, 0.0)
+	_alone.scale = Vector3(150.0, 62.0, 1.0)
 
 
 func _posa_polvere() -> void:

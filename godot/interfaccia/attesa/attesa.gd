@@ -204,9 +204,9 @@ func _scritte() -> void:
 	var largo: float = barra.size.x
 	if largo <= 0.0:
 		return
-	KitMenu.adatta(_percento, "%d%%" % floori(barra.vera * 100.0), TemaUI.titoli(), 17.0 * _grande(), largo * 0.2, p)
+	KitMenu.adatta(_percento, "%d%%" % floori(barra.vera * 100.0), TemaUI.voci(), 17.0 * _grande(), largo * 0.2, p)
 	_percento.size.x = largo
-	KitMenu.adatta(_fase, Traduzioni.t(GRUPPI[_gruppo]), TemaUI.testo(), 14.0 * _grande(), largo * 0.8, p)
+	KitMenu.adatta(_fase, Traduzioni.t(GRUPPI[_gruppo]), TemaUI.note(), 14.0 * _grande(), largo * 0.8, p)
 
 
 func impagina() -> void:
@@ -222,7 +222,7 @@ func impagina() -> void:
 	var centro: float = area.get_center().x
 	var corpo: float = clampf(minf(area.size.x / p * 0.092, area.size.y / p * 0.11), 26.0, 64.0)
 	KitMenu.adatta(_titolo, "AURORA PACIFIC", TemaUI.titoli(), corpo, area.size.x - 8.0 * p, p)
-	KitMenu.adatta(_sotto, Traduzioni.t("MIDWAY ATOLL · JUNE 1942"), TemaUI.testo(), clampf(corpo * 0.4, 13.0, 19.0), area.size.x - 8.0 * p, p)
+	KitMenu.adatta(_sotto, Traduzioni.t("MIDWAY ATOLL · JUNE 1942"), TemaUI.note(), clampf(corpo * 0.4, 13.0, 19.0), area.size.x - 8.0 * p, p)
 	var alto_titolo: float = corpo * 1.3 * p
 	var y: float = area.position.y + area.size.y * 0.05
 	_posa(_titolo, Rect2(area.position.x, y, area.size.x, alto_titolo))
@@ -239,14 +239,14 @@ func impagina() -> void:
 	var su: float = area.end.y - alto_avviso - 8.0 * p - alto_barra
 	_posa(barra, Rect2(x, su, largo, alto_barra))
 	# prima il carattere, poi il posto: senza, vale il corpo del tema, che è di tutti e può essere enorme, e la riga non rimpicciolisce più
-	KitMenu.carattere(_fase, TemaUI.testo(), 14.0 * g * p)
-	KitMenu.carattere(_percento, TemaUI.titoli(), 17.0 * g * p)
+	KitMenu.carattere(_fase, TemaUI.note(), 14.0 * g * p)
+	KitMenu.carattere(_percento, TemaUI.voci(), 17.0 * g * p)
 	_posa(_fase, Rect2(x, su - riga - 3.0 * p, largo * 0.8, riga))
 	_posa(_percento, Rect2(x, su - riga - 3.0 * p, largo, riga))
 	_percento.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_percento.add_theme_color_override("font_color", TemaUI.AMBRA)
 	_avviso.text = Traduzioni.t("The first start takes longer. After this it is quick.") if prima_volta and not PaginaWeb.web else ""
-	KitMenu.carattere(_avviso, TemaUI.testo(), 13.0 * p * g)
+	KitMenu.carattere(_avviso, TemaUI.note(), 13.0 * p * g)
 	_avviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_avviso.add_theme_color_override("font_color", TemaUI.SPENTO)
 	_posa(_avviso, Rect2(x, su + alto_barra + 8.0 * p, largo, alto_avviso))
