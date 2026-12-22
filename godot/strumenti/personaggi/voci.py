@@ -13,6 +13,9 @@ ATTESA = 1.3      # s di silenzio dove il testo ha « ... » fra due frasi
 BORDO = 0.05      # s di silenzio lasciati attorno alla frase
 PASSO = 0.02      # s fra due misure del volume
 AL_SECONDO = 2.7  # parole al secondo in radio: è il passo con cui la prova a secco della campagna conta i tempi
+# quanto pesano: il gioco si scarica nel browser. La radio taglia comunque gli acuti sopra i 3 kHz: a 16 kHz pesa un terzo in meno e ascolta.py
+# capisce le stesse parole (82%); a 24 kHz con -q:a 1 pesava lo stesso e ne capiva il 70%
+RADIO, VOLTO = ['-ar', '16000', '-q:a', '2'], ['-q:a', '4']
 SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
 # nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
 DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn', 'Misima': 'Missima'},
@@ -119,7 +122,7 @@ for chiave, d in battute.items():
             if 'tipo' not in d:   # radio e voce fuori campo: non si vede nessuna bocca
                 r = subprocess.run([a.rhubarb, '-q', '-f', 'json', *come, t / 'voce.wav'], check=True, capture_output=True, text=True)
                 bocca = [[c['start'], c['end'], c['value']] for c in json.loads(r.stdout)['mouthCues']]
-            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'voce.wav', '-c:a', 'libvorbis', '-q:a', '4', '-map_metadata', '-1', '-fflags', '+bitexact',
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'voce.wav', *(RADIO if d.get('tipo') == 'radio' else VOLTO), '-c:a', 'libvorbis', '-map_metadata', '-1', '-fflags', '+bitexact',
                             VOCI / lingua / f'{chiave}.ogg'], check=True)
             w, sr = sf.read(t / 'voce.wav', dtype='float32')
         p = int(sr * PASSO)
