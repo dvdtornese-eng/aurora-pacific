@@ -5,6 +5,7 @@ extends Partita
 ## contraerea → danni e urti → eventi → storia della missione. Le missioni sono dati (dati/campagna/missioni/); senza missione è volo libero.
 
 const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo che non si passa
+const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "difficile": 1.5}   ## m/s di correzione alla bomba lasciata nel posto quasi giusto
 const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}   ## quanto fanno male i suoi colpi
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
@@ -44,6 +45,7 @@ var _richiamato: float = -100.0
 var _max_assalitori: int = 2
 var _carichi: Dictionary[int, Array] = {}     ## id → bombe ancora appese
 var _sgancio_prima: bool = false
+var _ordini_dati: int = 0             ## quante risposte alla radio: servono ad alternare le due frasi
 var _lancio: Dictionary[int, int] = {}        ## id → passo in cui si aprirà il paracadute
 var _fumo_detto: Dictionary[int, int] = {}
 
@@ -124,6 +126,7 @@ func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso:
 	a.tipo = tipo_aereo
 	a.squadra = squadra_aereo
 	a.metti(p, verso, velocita)
+	a.secondi_carrello = SchedeVolo.scheda(tipo_aereo).carrello_s
 	Danni.prepara(a, sagome, armi)
 	_per_id[a.id] = a
 	_gruppo_di[a.id] = di
@@ -305,7 +308,7 @@ func passo(c: ComandiVolo) -> void:
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
-			a.carrello = move_toward(a.carrello, 1.0 if a.comandi.carrello else 0.0, DT / Aereo.SECONDI_CARRELLO)
+			a.muovi_carrello(DT)
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
 	for a: Aereo in aerei:
@@ -316,7 +319,10 @@ func passo(c: ComandiVolo) -> void:
 		x.passo(DT, self)
 	_danni()
 	_traduci()
+	var gia: int = eventi.size()
 	storia.passo(self)
+	for i: int in range(gia, eventi.size()):          # anche ciò che la storia fa succedere (bombe di «colpisci») conta per le sue condizioni
+		storia.ascolta(eventi[i], self)
 	_togli_relitti()
 
 
@@ -338,10 +344,10 @@ func _comandi(c: ComandiVolo) -> void:
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0:
-		_molla(giocatore, &"giocatore", null, giocatore.vel)
+		_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
 	if c.ordine > 0:
-		Ordini.dai(self, c.ordine as Ordini.Ordine)
+		_ordina(c.ordine as Ordini.Ordine)
 	for g: Armi.Gruppo in (giocatore.danni as Danni).armamento.gruppi:
 		g.colpi = 100000                 # i colpi del giocatore non finiscono (DECISIONI: niente gestione delle munizioni)
 	giocatore.munizioni = -1.0
@@ -352,6 +358,46 @@ func _comandi(c: ComandiVolo) -> void:
 		var e: Evento = evento(Evento.Tipo.RADIO, giocatore.pos)
 		e.nome = _richiamo
 		e.forza = 2.0
+
+
+## l'ordine ai gregari e la risposta alla radio: risponde il più vicino, con due frasi a turno. Se non sente nessuno se ne accorge il pilota
+func _ordina(o: Ordini.Ordine) -> void:
+	var chi: Array[GruppoMissione] = Ordini.gregari(self)
+	var e: Evento = evento(Evento.Tipo.ORDINE, giocatore.pos, giocatore.id)
+	e.nome = Ordini.NOMI[o]
+	var frase: String = "nessuno_risponde"
+	var parla: Aereo = giocatore
+	if not chi.is_empty():
+		if not Ordini.dai(self, o):
+			return                       # hanno sentito, ma non c'è niente da attaccare
+		frase = "ordine_%d" % o
+		parla = Ordini.vicino(self, chi)
+	_ordini_dati += 1
+	e = evento(Evento.Tipo.RADIO, parla.pos, parla.id)
+	e.nome = StringName("comune.radio." + frase + ("" if _ordini_dati % 2 == 1 else "_b"))
+
+
+## la bomba del giocatore: se cadrebbe vicino a una nave o a un bersaglio nemico la si porta un poco verso di lui, come per i compagni.
+## Un siluro no: quello va dove punta l'aereo
+func _aiuta_la_bomba() -> Vector3:
+	var v: Vector3 = giocatore.vel
+	if Ordigno.SILURI.has(StringName(_carichi[giocatore.id][0])):
+		return v
+	var meglio: float = 80.0
+	var dove: Vector3 = Vector3(INF, 0.0, 0.0)
+	var possibili: Array[Mezzo] = []
+	possibili.append_array(navi)
+	possibili.append_array(installazioni.values())
+	for m: Mezzo in possibili:
+		if m.squadra == giocatore.squadra or not m.vivo:
+			continue
+		var t: float = Ordigno.tempo_di_caduta(giocatore.pos.y - m.pos.y, v.y)
+		var li: Vector3 = m.pos + m.vel * t
+		var manca: float = Compiti.piano(giocatore.pos + v * t, li)
+		if manca < meglio:
+			meglio = manca
+			dove = li
+	return Ordigno.mira(giocatore.pos, v, dove, AIUTO_BOMBA[difficolta]) if is_finite(dove.x) else v
 
 
 ## chi può attaccare il giocatore in questo momento: solo i più vicini, tanti quanti dice la missione. Gli altri cercano altro
@@ -413,8 +459,9 @@ func sgancia(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, punto: Vecto
 		return
 	var r: float = errore * sqrt(caso.numero())
 	var ang: float = caso.tra(-Numeri.PIG, Numeri.PIG)
-	var dove: Vector3 = punto + Vector3(Numeri.sen(ang), 0.0, Numeri.coseno(ang)) * r
-	_molla(a, gruppo, bersaglio_scelto, Ordigno.mira(a.pos, a.vel, dove, corregge))
+	# l'errore si aggiunge dopo la correzione: dentro, chi doveva sbagliare di 900 metri finiva comunque sulla nave
+	var sbaglia: Vector3 = Vector3(Numeri.sen(ang), 0.0, Numeri.coseno(ang)) * r / maxf(Ordigno.tempo_di_caduta(a.pos.y - punto.y, a.vel.y), 0.1)
+	_molla(a, gruppo, bersaglio_scelto, Ordigno.mira(a.pos, a.vel, punto, corregge) + sbaglia)
 
 
 ## un siluro parte dove punta l'aereo, con l'errore di chi mira (rad, al massimo)

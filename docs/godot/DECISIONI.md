@@ -24,6 +24,10 @@
 | Camera da dietro più bassa: orizzonte a due quinti, aereo poco sotto il centro | nel gioco web l'orizzonte stava a un quarto e si vedeva soprattutto mare; così il nemico ha il cielo dietro | quando Davide prova G2 |
 | Voce inglese per gli americani e giapponese per i giapponesi, sottotitoli in sette lingue | più credibile, e le voci libere in altre lingue sono poche | quando Davide ascolta |
 | Denti e interno della bocca aggiunti in Blender, non da Meshy | Meshy fa solo la superficie esterna; si vedono per istanti | se a Davide non bastano |
+| La risoluzione del 3D si adatta da sola in volo per tenere 60 fotogrammi (`comune/risoluzione.gd`); gli strumenti restano sempre nitidi | sul Mac di Davide a schermo intero la battaglia girava a 40-51 e a 20 vicino alle nuvole grandi; a due terzi con MetalFX o FSR2 l'immagine è quasi uguale | quando ci sono i numeri del «dopo» |
+| In High rilievo e materiali dei mezzi a 2048, colore a 4096; tutto pieno in Ultra e nell'hangar | memoria video del Mac a 1,2-1,5 GB contro un tetto di 700 MB | insieme alla misura |
+| Carrello: ogni aereo col suo tempo, dai manuali dove ci sono | uno solo per tutti era finto; Val e Claude lo avevano fisso | i valori segnati [DA VERIFICARE] nelle schede |
+| Una battuta senza voce si pubblica solo se è scritta in `da_registrare` (battute.json) | le missioni crescono prima delle voci; così nessuna manca di nascosto | no |
 | Musica: brani nuovi con licenza che permette di ripubblicarli | il repository è pubblico | G4 |
 
 ## Da chiedere a Davide

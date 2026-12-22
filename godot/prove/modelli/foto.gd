@@ -4,6 +4,7 @@ extends Node3D
 ##   SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh --res 1440x900 --profilo=high --tipo=f6f --pose=a,b --foto=CARTELLA
 ## Con --gioco si fotografa la partita vera (ScenaVolo, Battaglia, camera della Regia) ai secondi scelti, giocata da PilotaFinto:
 ##   … --gioco --missione=op3-m1 --secondi=20,60,120 --bravura=0.6 [--seme=1] [--tocco=2] [--lingua=it] [--vista=N] [--nome=…]
+##   --scala=0.67 cambia la risoluzione del 3D a volo cominciato, come fa Risoluzione quando la scheda grafica non ce la fa
 ## Altre opzioni: --livrea=… --solo=cielo (senza mare) --attesa=N fotogrammi.
 
 const PEZZI: Array[StringName] = [&"cielo", &"oceano", &"nuvole"]
@@ -20,6 +21,7 @@ func _ready() -> void:
 		_opzioni[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var profilo: ProfiloGrafico = load("res://profili/%s.tres" % _opzioni.get("profilo", "high")) as ProfiloGrafico
 	Mondo.scorre = false
+	Risoluzione.viva = false                                                 # qui i fotogrammi sono lenti perché manca la scheda grafica
 	ScenaVolo.applica_profilo(get_viewport(), profilo)
 	if _opzioni.has("gioco"):
 		await _in_gioco(profilo)
@@ -66,6 +68,9 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 	Sessione.inizia(battaglia, dati, int(_opzioni.get("seme", "1")), chi)
 	if _opzioni.has("vista"):
 		scena.regia.metti_vista(int(_opzioni["vista"]) as Regia.Vista)
+	if _opzioni.has("scala"):
+		await get_tree().process_frame
+		Risoluzione.metti(get_viewport(), profilo, float(_opzioni["scala"]))
 	for quando: String in _opzioni.get("secondi", "20").split(","):
 		Sessione.set_block_signals(true)
 		var costo: int = Time.get_ticks_usec()

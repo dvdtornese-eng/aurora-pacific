@@ -142,7 +142,7 @@ func prova_carrello() -> void:
 		var pancia: float = _piu_basso(v, v.find_children("Corpo", "MeshInstance3D", true, false))
 		verifica(su > pancia - 0.05, "%s: col carrello su qualcosa sporge sotto la pancia (%.2f contro %.2f)" % [id, su, pancia])
 		(v.mezzo as Aereo).comandi.carrello = true
-		for i: int in 240:
+		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var giu: float = _piu_basso(v, gambe)
 		verifica(giu < pancia - 0.3, "%s: col carrello giù le ruote non superano la pancia" % id)
@@ -158,7 +158,7 @@ func prova_portelli_non_pendono() -> void:
 		v.disegna(1.0, 0.03)
 		var chiusi: Dictionary[String, Transform3D] = _pose(v)
 		(v.mezzo as Aereo).comandi.carrello = true
-		for i: int in 240:
+		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var aperti: Dictionary[String, Transform3D] = _pose(v)
 		for nome: String in aperti:
@@ -207,6 +207,30 @@ func prova_solo_texture_da_telefono() -> void:
 			uguale(m.get_shader_parameter(&"orm"), in_memoria[1], "%s: l'orm da telefono" % profilo)
 			uguale(m.get_shader_parameter(&"normali"), in_memoria[2], "%s: le normali da telefono" % profilo)
 			radice.free()
+
+
+## High: colore pieno, rilievo e materiali a metà misura (sul Mac di Davide le texture prendevano 781 MB); nell'hangar tutto pieno
+func prova_rilievo_a_meta_in_high() -> void:
+	var cartella: String = "res://prove/modelli/misure/"
+	var in_memoria: Dictionary[String, Texture2D] = {}
+	for n: String in ["colore", "orm", "normali"]:
+		for coda: String in ["", "_telefono"]:
+			var t: PlaceholderTexture2D = PlaceholderTexture2D.new()
+			t.take_over_path(cartella + "misure_" + n + coda + ".webp")
+			in_memoria[n + coda] = t
+	var s: SchedaMezzo = SchedaMezzo.da_dizionario({"id": "misure", "categoria": "aereo", "nome": "misure", "misure": [1, 1, 1], "scena": cartella + "misure.tscn"})
+	for caso: Array in [["mobile", false, "_telefono", "_telefono"], ["high", false, "", "_telefono"], ["high", true, "", ""], ["ultra", false, "", ""]]:
+		var radice: Node3D = Node3D.new()
+		var vicino: MeshInstance3D = MeshInstance3D.new()
+		vicino.name = "Vicino"
+		vicino.mesh = BoxMesh.new()
+		radice.add_child(vicino)
+		Vestito.metti(radice, s, load("res://profili/%s.tres" % caso[0]) as ProfiloGrafico, "", caso[1])
+		var m: ShaderMaterial = vicino.get_surface_override_material(0) as ShaderMaterial
+		uguale(m.get_shader_parameter(&"colore"), in_memoria["colore" + caso[2]], "%s: colore" % [caso])
+		uguale(m.get_shader_parameter(&"orm"), in_memoria["orm" + caso[3]], "%s: materiali" % [caso])
+		uguale(m.get_shader_parameter(&"normali"), in_memoria["normali" + caso[3]], "%s: rilievo" % [caso])
+		radice.free()
 
 
 ## 22/12, F6F: il numero sul muso a destra si leggeva allo specchio, perché Meshy riflette un fianco sull'altro. Si guarda il colore

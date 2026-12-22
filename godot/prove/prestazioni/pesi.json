@@ -1,0 +1,68 @@
+{
+  "lunga": "res://prove/prestazioni/battaglia_continua.gd",
+  "tappe": [
+    {
+      "nome": "volo",
+      "azioni": [
+        {
+          "chiama": ".",
+          "metodo": "set",
+          "argomenti": [
+            "seme",
+            7
+          ]
+        },
+        {
+          "chiama": ".",
+          "metodo": "scegli",
+          "argomenti": [
+            "op3-m1"
+          ]
+        },
+        {
+          "chiama": ".",
+          "metodo": "vai",
+          "argomenti": [
+            "volo"
+          ]
+        },
+        {
+          "chiama": "ScenaVolo/Regia",
+          "metodo": "salta"
+        }
+      ],
+      "attesa": 30,
+      "disegna": 8
+    },
+    {
+      "nome": "folla",
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/folla.gd",
+          "metodo": "avanti",
+          "argomenti": [
+            50
+          ]
+        }
+      ],
+      "attesa": 30,
+      "disegna": 8,
+      "pesi": "res://prove/prestazioni/pesi.gd"
+    },
+    {
+      "nome": "fine",
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/folla.gd",
+          "metodo": "avanti",
+          "argomenti": [
+            190
+          ]
+        }
+      ],
+      "attesa": 30,
+      "disegna": 8,
+      "pesi": "res://prove/prestazioni/pesi.gd"
+    }
+  ]
+}

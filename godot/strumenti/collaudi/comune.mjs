@@ -95,9 +95,9 @@ export function imposta(testo, sezione, chiave, valore) {
 }
 
 /** Il piano del progetto più ciò che serve al motore. */
-export function piano(p, altro = {}) {
-  const via = path.join(p.via, p.piano);
-  if (!fs.existsSync(via)) throw new Error(`${p.nome}: manca ${p.piano} (le tappe da fotografare e misurare)`);
+export function piano(p, altro = {}, altroPiano = '') {
+  const via = path.join(p.via, altroPiano || p.piano);
+  if (!fs.existsSync(via)) throw new Error(`${p.nome}: manca ${altroPiano || p.piano} (le tappe da fotografare e misurare)`);
   const f = Object.entries(IMPOSTAZIONI.formati);
   return {
     ...leggiJson(via), progetto: p.nome,

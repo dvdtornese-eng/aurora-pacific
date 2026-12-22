@@ -144,7 +144,9 @@ func prova_battute_complete() -> void:
 
 ## le voci dicono il testo di adesso, il testo c'è in tutte le lingue, e quello delle missioni è quello della campagna
 func prova_testi_e_voci_uguali() -> void:
-	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary
+	var elenco: Dictionary = file["battute"]
+	var aspettano: Array = file.get("da_registrare", [])
 	var campagna: Dictionary[String, Dictionary] = {}
 	for chiave: String in elenco:
 		var scheda: Dictionary = elenco[chiave]
@@ -178,7 +180,11 @@ func prova_testi_e_voci_uguali() -> void:
 	for missione: String in campagna:
 		for chiave: String in campagna[missione]:
 			if ".radio." in chiave or ".debriefing." in chiave or chiave.ends_with(".briefing"):
-				verifica(elenco.has(chiave.replace(".", "_")), chiave + ": battuta senza voce")
+				verifica(elenco.has(chiave.replace(".", "_")) or chiave in aspettano, chiave + ": battuta senza voce")
+	for chiave: String in aspettano:
+		verifica(not elenco.has(chiave.replace(".", "_")), chiave + ": la voce c'è, va tolta da «da_registrare»")
+	if not aspettano.is_empty():
+		nota("%d battute aspettano la voce (in volo si leggono solo coi sottotitoli)" % aspettano.size())
 
 
 ## M, B e P chiudono le labbra; nelle pause e alla fine la bocca è chiusa; nessuna forma esce dai limiti

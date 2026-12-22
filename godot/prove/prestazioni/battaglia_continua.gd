@@ -27,6 +27,15 @@ func comincia(principale: Principale = null) -> void:
 	_un_altra()
 
 
+## per la traccia al secondo: a che punto è la partita e dove si trova la camera
+func stato() -> Dictionary:
+	if Sessione.partita == null:
+		return {}
+	var c: Camera3D = _principale.get_viewport().get_camera_3d()
+	return {"partita": partite, "partita_s": snappedf(Sessione.partita.passo_n / float(Engine.physics_ticks_per_second), 0.1),
+		"quota": snappedf(c.global_position.y + Mondo.origine.y, 1.0) if c != null else null}
+
+
 func _un_altra() -> void:
 	in_gioco = false
 	await _principale.vai(&"volo")

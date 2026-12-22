@@ -31,6 +31,7 @@ export default {
     distratto: chi({ danno: 0.6, prima: true, su: 'akagi', sbanda: [-9000, 60, -2500] }),
     solitario: chi({ danno: 0.5, prima: true, sbanda: [-9000, 60, 12000], solitario: true }),
     sprecone: chi({ danno: 0.6 }),
+    indeciso: { danno: 0.2, piano: [...scendi({}, { a_segno: 0 }), { fai: 'vai', a: [-6000, 1200, 6000], velocita: 85, entro_m: 200 }, { fai: 'fermo' }] },
     lento: { danno: 0.5, piano: [...scendi({}, { quante: 0 }), { fai: 'vai', a: [-6000, 800, 6000], velocita: 85, entro_m: 200 }, { fai: 'fermo' }] },
     abbattuto: { ...chi({ danno: 0.9, prima: true }), muore: dopo('zeri', 12) },
   },
