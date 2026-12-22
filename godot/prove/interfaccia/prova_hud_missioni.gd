@@ -499,9 +499,12 @@ func prova_chi_ha_sganciato_non_e_piu_l_obiettivo() -> void:
 	g.finito[uno.id] = true
 	b.passo_n += 60
 	uguale(Array(o.segnati(b, d, false)), [due.id], "uno ha sganciato: resta segnato l'altro")
+	g.finito[due.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [], "hanno sganciato tutti e due e sono lontani: si lasciano andare")
 	uno.pos = b.giocatore.pos + Vector3(0, 0, 300)
 	b.passo_n += 60
-	uguale(Array(o.segnati(b, d, false)), [uno.id, due.id], "è a tiro: lo si può finire")
+	uguale(Array(o.segnati(b, d, false)), [uno.id], "è a tiro: lo si può finire")
 
 
 func _quadro(b: Banco) -> Array:
