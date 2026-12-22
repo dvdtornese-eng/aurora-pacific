@@ -870,10 +870,12 @@ def stendi(oggetti, margine):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 
 
-def porta_luce(alto, basso):
+def porta_luce(alto, basso, largo=.03):
     """la luce della pelle vera sui vertici del modello ridotto. La riduzione lascia triangoli lunghi, e le normali medie dei loro vertici fanno
     pieghe che la mappa deve raddrizzare: a 4096 ci riesce, a 1024 (telefono e browser) la fusoliera sembra di stoffa. Così la mappa porta solo
-    pannelli e chiodi. Ogni angolo guarda la pelle un poco dentro la sua faccia, dal lato giusto degli spigoli vivi"""
+    pannelli e chiodi. Ogni angolo guarda la pelle un poco dentro la sua faccia, dal lato giusto degli spigoli vivi, e ne fa la media in un cerchio di
+    raggio «largo» in metri (ricetta, «luce_larga»): guardando un punto solo, sulla lamiera ondulata del TBD un angolo su quattro prendeva la luce
+    del fianco di un'onda, storta di 40 gradi, e l'ala aveva bande scure"""
     a, b = alto.data, basso.data
     a.calc_loop_triangles()
     lista = lambda dove, che, n, tipo=np.float32: (lambda v: (dove.foreach_get(che, v), v.reshape(-1, n))[1])(np.empty(len(dove) * n, tipo))
@@ -881,16 +883,24 @@ def porta_luce(alto, basso):
     tv, tl = lista(a.loop_triangles, 'vertices', 3, np.int32), lista(a.loop_triangles, 'loops', 3, np.int32)
     bvh = BVHTree.FromPolygons(punti.tolist(), tv.tolist())
     prima = lista(b.corner_normals, 'vector', 3).copy(); nuove = prima.copy()
+    quanti = 7 if largo < .05 else 24; giri = np.arange(quanti) * 2.399963; raggi = largo * np.sqrt(np.arange(quanti) / (quanti - 1))
     for p in b.polygons:
         c, n = p.center, p.normal
+        u = n.orthogonal().normalized(); w = n.cross(u)
         for l in p.loop_indices:
-            q, _, t, _ = bvh.find_nearest(b.vertices[b.loops[l].vertex_index].co.lerp(c, 0.06))
-            if q is None:
-                continue
-            v = punti[tv[t]]; peso = np.abs(np.linalg.norm(np.cross(v[[1, 2, 0]] - np.array(q), v[[2, 0, 1]] - np.array(q)), axis=1)) + 1e-12
-            m = peso @ luci[tl[t]]; m /= np.linalg.norm(m) + 1e-12
-            if m @ np.array(n) > 0.6:                                              # l'altra faccia di una lamiera sottile guarda dall'altra parte
-                nuove[l] = m
+            qui, m = b.vertices[b.loops[l].vertex_index].co.lerp(c, 0.06), np.zeros(3)
+            for a, r in zip(giri, raggi):
+                q, _, t, d = bvh.find_nearest(qui + u * (r * math.cos(a)) + w * (r * math.sin(a)))
+                if q is None or d > largo + .05:
+                    continue
+                v = punti[tv[t]]; peso = np.abs(np.linalg.norm(np.cross(v[[1, 2, 0]] - np.array(q), v[[2, 0, 1]] - np.array(q)), axis=1)) + 1e-12
+                k = peso @ luci[tl[t]]; k /= np.linalg.norm(k) + 1e-12
+                if k @ np.array(n) > 0.6:                                          # l'altra faccia di una lamiera sottile guarda dall'altra parte
+                    m += k
+            if m.any():
+                nuove[l] = m / np.linalg.norm(m)
+            elif prima[l] @ np.array(n) < 0.3:                                     # né la pelle né la riduzione danno una luce buona: quella della faccia,
+                nuove[l] = n                                                       # se no sotto un flap resta una lama nera (TBD, 22/12)
     attorno = {}
     for l in b.loops:
         attorno.setdefault(l.vertex_index, []).append(l.index)
@@ -1155,11 +1165,11 @@ def main():
         if n.startswith('Portello'):
             p = copia(parti[n][0], 'l'); p.data.transform(parti[n][1]); fondi(intero, p); butta(p)
     togli_briciole(intero)
-    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004); porta_luce(fermo[0], lontano)
+    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004); porta_luce(fermo[0], lontano, r.get('luce_larga', .03))
     lato = 1024 if a.veloce else r.get('texture', 4096)
     dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
     for n, b in bassi.items():
-        porta_luce(parti[n][0], b)
+        porta_luce(parti[n][0], b, r.get('luce_larga', .03))
     trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02), ruvido=r.get('ruvido', 0), esatte=r.get('normali_esatte', False))
 
     trasferisci([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, nome + '_lontano', 0.06, solo_colore=True)
