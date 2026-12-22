@@ -64,6 +64,7 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MondoSim.MAPPE % [mappa, "json"]))
 		if dati.has("case"):
 			vie.append(dati["case"])
+	vie.append(Scorta.VOLTO % [Scorta.volto(missione), Scorta.volto(missione)])
 	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)

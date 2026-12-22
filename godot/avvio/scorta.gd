@@ -4,6 +4,9 @@ extends Node
 ## il volto che parla non vada a scatti. Ciò che ha preso resta in memoria finché la scorta vive: Principale la butta tornando al menu.
 
 const INSIEME: int = 2
+## chi spiega la missione e la commenta alla fine: uno della parte di chi gioca
+const VOLTI: Dictionary[String, StringName] = {"usa": &"pilota-usa", "giappone": &"pilota-giap"}
+const VOLTO: String = "res://personaggi/%s/%s.tscn"
 
 var pronte: Dictionary[String, Resource] = {}
 
@@ -25,6 +28,11 @@ static func elenco(missione: Dictionary, profilo: ProfiloGrafico) -> PackedStrin
 	t.append(Paracadutista.CALOTTA)                             # si apre a metà battaglia: non deve arrivare dal disco lì
 	t.append_array(modelli(missione, profilo))
 	return t
+
+
+## chi parla in questa missione. Nel browser arriva solo il suo volto: l'altro non c'è
+static func volto(missione: Dictionary) -> StringName:
+	return VOLTI.get(str((missione.get("giocatore", {}) as Dictionary).get("parte", "usa")), &"pilota-usa")
 
 
 ## i modelli degli aerei, delle navi, dei bersagli e dei cannoni a terra della missione (o di chi ne fa le veci); con il profilo, anche le loro immagini
