@@ -417,7 +417,8 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	_componi()
 
 	# velocità
-	var crociera: float = _croc if accanto <= 0.0 else clampf(accanto, _croc * ACCANTO_MIN, _turbo * ACCANTO_MAX)
+	# salendo non si rallenta mai sotto la crociera: servirebbe tutta per richiamare
+	var crociera: float = _croc if accanto <= 0.0 else clampf(accanto, _croc * (ACCANTO_MIN if dy < 0.1 else 1.0), _turbo * ACCANTO_MAX)
 	var voluta: float = _turbo if ((tasti & TURBO) != 0 or manovra == 2) else (_freno if (tasti & FRENO) != 0 else crociera)
 	voluta = _consuma(tasti, voluta)
 	if _spinta < 1.0:

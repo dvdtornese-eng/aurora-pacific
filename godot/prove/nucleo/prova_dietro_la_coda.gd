@@ -36,8 +36,9 @@ func prova_boost_e_freno_restano_del_giocatore() -> void:
 
 
 func prova_chi_non_c_entra_non_conta() -> void:
-	var solo: float = _insegui("giappone", 9000.0, 95.0, 12.0)[1]
+	var solo: float = _insegui("giappone", 9000.0, 95.0, 3.0)[1]
 	uguale(roundi(_insegui("giappone", 1200.0, 95.0, 3.0, ComandiVolo.new(), 180.0, {"tipo": "rotta", "punti": [[0, 3000, 30000]]})[1]), roundi(solo), "chi viene incontro non si insegue")
+	solo = _insegui("giappone", 9000.0, 95.0, 12.0)[1]
 	var gregario: Array = _insegui("usa", 60.0, 95.0, 12.0, ComandiVolo.new(), 0.0, {"tipo": "segui", "capo": "giocatore"})
 	uguale(roundi(gregario[1]), roundi(solo), "il gregario segue noi: non ci si rincorre a vicenda")
 	var capo: Array = _insegui("usa", 200.0, 85.0, 25.0)

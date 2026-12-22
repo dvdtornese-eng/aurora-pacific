@@ -394,17 +394,15 @@ const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
 var _davanti: int = -1                 ## chi si sta seguendo: lo si lascia andare un po' più tardi di come lo si è preso
 
 func _segue_me(a: Aereo) -> bool:
-	for g: GruppoMissione in elenco:
-		if g.membri.has(a):
-			return g.compito.get("capo", "") == "giocatore"
-	return false
+	return gruppi[_gruppo_di[a.id]].compito.get("capo", "") == "giocatore"
 
 
 ## la velocità (m/s) per restare dietro a chi si ha davanti al muso e va dalla stessa parte: prima i nemici, poi i compagni in
 ## formazione. 0 = nessuno
 func _passo_di_chi_e_davanti() -> float:
 	var io: Aereo = giocatore
-	if not io.vivo or io.a_terra:
+	# all'atterraggio e sul ponte la velocità la decide chi gioca
+	if not io.vivo or io.a_terra or io.comandi.carrello:
 		return 0.0
 	var muso: Vector3 = io.avanti()
 	var meglio: Aereo = null
@@ -431,7 +429,8 @@ func _passo_di_chi_e_davanti() -> float:
 	if meglio == null:
 		return 0.0
 	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
-	return maxf(1.0, meglio.vel.dot(muso) + clampf((io.pos.distance_to(meglio.pos) - giusta) * CODA_FRETTA, -8.0, 24.0))
+	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
+	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
 
 
 # ---- un passo ----
