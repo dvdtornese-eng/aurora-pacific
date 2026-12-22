@@ -1,0 +1,292 @@
+extends Prova
+## Notte e brutto tempo (effetti/notte/, effetti/pioggia/): di giorno e all'asciutto non si paga niente, i proiettori cercano e trovano
+## come farebbero due uomini, il rovescio cambia il tempo solo a chi ci sta dentro e lo rimette com'era.
+
+const POSTO: Vector3 = Vector3(9000.0, 0.0, -7000.0)
+
+
+## una sola nuvola grossa e una piccola, ferme: così si sa dove piove
+class Nubi:
+	extends Node
+	class Mappa:
+		extends RefCounted
+		var nuvole: Array[Dictionary] = [{"centro": Vector2(9000.0, -7000.0), "raggio": 1300.0, "alta": 2400.0, "densa": 1.0},
+			{"centro": Vector2(15000.0, -7000.0), "raggio": 1000.0, "alta": 1500.0, "densa": 1.0},
+			{"centro": Vector2(9000.0, -3000.0), "raggio": 300.0, "alta": 200.0, "densa": 0.5}]
+	var meteo: Mappa = Mappa.new()
+	var fitta: float = 0.0
+	func densita(_p: Vector3) -> float:
+		return fitta
+
+
+class CieloFinto:
+	extends Node
+	var rifatto: int = 0
+	var livello: float = 0.0
+	func aggiorna() -> void:
+		rifatto += 1
+		livello = Mondo.livello
+
+
+var _palco: Node3D
+var _viste: Dictionary[int, VistaMezzo] = {}
+var _camera: Camera3D
+
+
+func _effetti(ora: float, profilo: String = "mobile") -> Effetti:
+	Mondo.metti_origine(POSTO)
+	Mondo.scorre = false
+	Mondo.tempo = 1000.0
+	Mondo.imposta(ora, 0.4)
+	_viste.clear()
+	_palco = Node3D.new()
+	_palco.position = -Mondo.origine
+	radice.add_child(_palco)
+	var e: Effetti = (load("res://effetti/effetti.tscn") as PackedScene).instantiate() as Effetti
+	radice.add_child(e)
+	_camera = Camera3D.new()
+	radice.add_child(_camera)
+	_camera.position = Vector3(0.0, 60.0, 900.0)
+	e.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
+	e.imposta_camera(_camera)
+	e.metti_viste(_viste)
+	return e
+
+
+func _mezzo(m: Mezzo, v: VistaMezzo, id: int, tipo: StringName, squadra: int, dove: Vector3) -> VistaMezzo:
+	m.id = id
+	m.tipo = tipo
+	m.squadra = squadra
+	m.pos = POSTO + dove
+	_palco.add_child(v)
+	v.prepara(m, load("res://profili/mobile.tres") as ProfiloGrafico)
+	v.position = m.pos
+	_viste[id] = v
+	return v
+
+
+func _nave(id: int, squadra: int, dove: Vector3, classe: StringName = &"cacciatorpediniere") -> Nave:
+	var n := Nave.new()
+	n.classe = classe
+	_mezzo(n, VistaNave.new(), id, &"fubuki", squadra, dove)
+	return n
+
+
+func _aereo(id: int, squadra: int, dove: Vector3, tipo: StringName = &"f6f") -> Aereo:
+	var a := Aereo.new()
+	a.vel = Vector3(0.0, 0.0, -120.0)
+	_mezzo(a, VistaAereo.new(), id, tipo, squadra, dove)
+	return a
+
+
+func _passa(e: Effetti, secondi: float) -> void:
+	for i: int in maxi(1, roundi(secondi * 20.0)):
+		Mondo.tempo += 0.05
+		e.fotogramma(0.05)
+
+
+# ------------------------------------------------------------------ la notte
+
+func prova_di_giorno_la_notte_non_costa() -> void:
+	var e: Effetti = _effetti(11.0)
+	var n: Nave = _nave(2, Mezzo.GIAPPONE, Vector3.ZERO)
+	_aereo(1, Mezzo.USA, Vector3(0.0, 900.0, 3000.0))
+	e.navi.brucia(_viste[2], Vector3(0.0, 8.0, 0.0), 1.0)
+	_passa(e, 1.0)
+	verifica(n.vivo and not e.notte.luci.visible, "di giorno nessun disegno in più")
+	verifica(e.notte.proiettori.fasci.is_empty(), "di giorno i proiettori sono spenti")
+
+
+func prova_di_notte_un_disegno_solo() -> void:
+	for profilo: String in ["mobile", "high"]:
+		var e: Effetti = _effetti(21.5, profilo)
+		for i: int in 14:
+			_nave(10 + i, Mezzo.GIAPPONE, Vector3(i * 300.0, 0.0, -1500.0))
+			e.navi.brucia(_viste[10 + i], Vector3(0.0, 8.0, 0.0), 1.0)
+		for i: int in 40:
+			_aereo(100 + i, Mezzo.USA, Vector3(i * 20.0, 700.0, 500.0))
+		_passa(e, 1.0)
+		verifica(e.notte.luci.visible, "%s: di notte incendi, scarichi e proiettori si vedono" % profilo)
+		verifica(e.notte.luci.quante() <= e.notte.luci.posti, "%s: %d luci in %d posti" % [profilo, e.notte.luci.quante(), e.notte.luci.posti])
+		uguale(e.notte.find_children("*", "GeometryInstance3D", true, false).size(), 1, "%s: tutte in una chiamata" % profilo)
+		verifica(e.notte.proiettori.fasci.size() <= e.notte.proiettori.massimo, "%s: mai più fasci del dovuto" % profilo)
+
+
+func prova_il_proiettore_cerca_trova_e_lascia() -> void:
+	var e: Effetti = _effetti(21.5)
+	var n: Nave = _nave(2, Mezzo.GIAPPONE, Vector3.ZERO)
+	var amico: Aereo = _aereo(3, Mezzo.GIAPPONE, Vector3(300.0, 800.0, 0.0), &"a6m")
+	_passa(e, 0.5)
+	verifica(e.notte.proiettori.fasci.is_empty(), "un aereo amico non accende niente")
+	amico.pos = POSTO + Vector3(0.0, 900.0, 60000.0)
+	var a: Aereo = _aereo(1, Mezzo.USA, Vector3(1500.0, 900.0, 3200.0))
+	_passa(e, 0.1)
+	uguale(e.notte.proiettori.fasci.size(), 1, "un nemico a tre chilometri accende il proiettore")
+	var f: Proiettori.Fascio = e.notte.proiettori.fasci[2]
+	var trovato: float = -1.0
+	var peggio: float = 0.0
+	for i: int in 400:
+		var prima: Vector3 = f.verso
+		_passa(e, 0.05)
+		peggio = maxf(peggio, prima.angle_to(f.verso) / 0.05)
+		if f.preso and trovato < 0.0:
+			trovato = i * 0.05
+	verifica(trovato > 1.0 and trovato < 16.0, "lo trova dopo %.1f s: né subito né mai" % trovato)
+	verifica(peggio <= Proiettori.GIRO * 1.02, "gira al massimo a %.2f rad/s (fatto %.2f)" % [Proiettori.GIRO, peggio])
+	a.pos = POSTO + Vector3(0.0, 900.0, Proiettori.SPEGNE + 500.0)
+	_passa(e, 2.0)
+	vicino(f.forza, 0.0, 0.001, "se il nemico va via si spegne")
+	a.pos = POSTO + Vector3(0.0, 900.0, 3000.0)
+	_passa(e, 1.0)
+	n.affonda = true
+	_passa(e, 2.0)
+	verifica(e.notte.proiettori.fasci.is_empty(), "la nave che affonda non illumina più")
+
+
+## a dieci colpi al secondo una luce per colpo sarebbe uno stroboscopio in faccia a chi gioca
+func prova_chi_spara_di_notte_non_lampeggia() -> void:
+	var e: Effetti = _effetti(21.5)
+	_aereo(1, Mezzo.USA, Vector3(0.0, 900.0, 0.0))
+	e.aerei.giocatore = 1
+	var luce: OmniLight3D = e.notte._vampa
+	var minimo: float = INF
+	var massimo: float = 0.0
+	for i: int in 40:
+		if i % 2 == 0:
+			e.notte.sparato()
+		_passa(e, 0.05)
+		if i > 6:
+			minimo = minf(minimo, luce.light_energy)
+			massimo = maxf(massimo, luce.light_energy)
+	verifica(massimo > 0.5, "le vampe illuminano l'ala (%.2f)" % massimo)
+	verifica(minimo > massimo * 0.9, "luce ferma finché spara: %.2f - %.2f" % [minimo, massimo])
+	_passa(e, 0.6)
+	verifica(not luce.visible, "e si spegne quando smette")
+	# un aereo che non ha ancora il suo modello (il TBF di op3-m2) non deve fermare gli effetti
+	_viste[1].scheda = null
+	e.notte.sparato()
+	_passa(e, 0.2)
+	verifica(not luce.visible, "senza modello niente luce e niente errori")
+
+
+# ------------------------------------------------------------------ la pioggia
+
+func _con_nubi(e: Effetti, rovesci: Variant) -> CieloFinto:
+	var nubi := Nubi.new()
+	var c := CieloFinto.new()
+	radice.add_child(nubi)
+	radice.add_child(c)
+	e.rovesci.nuvole = nubi
+	e.rovesci.cielo = c
+	e.rovesci.prepara({"rovesci": rovesci} if rovesci != null else {})
+	return c
+
+
+func prova_quanti_rovesci() -> void:
+	uguale(Rovesci.per_livello(0.4), 0, "col sereno non piove")
+	verifica(Rovesci.per_livello(1.2) >= 3, "col nuvoloso qualche rovescio c'è")
+	uguale(Rovesci.per_livello(2.0), 0, "quando piove dovunque ci pensa il cielo")
+	var e: Effetti = _effetti(11.0)
+	_con_nubi(e, null)
+	uguale(e.rovesci.quanti(), 0, "la missione non ne chiede e il tempo è bello: nessuno")
+	_passa(e, 0.1)
+	verifica(not e.rovesci._disegno.visible, "e nessun disegno")
+	e.rovesci.prepara({"rovesci": 9})
+	uguale(e.rovesci.quanti(), 2, "solo sotto le nuvole grosse")
+	e.rovesci.prepara({"rovesci": [[14000, -6000], [14500, -7500]]})
+	uguale(e.rovesci.quanti(), 1, "due punti sotto la stessa nuvola: un rovescio")
+
+
+func prova_si_entra_e_si_esce_dal_rovescio() -> void:
+	var e: Effetti = _effetti(11.0)
+	Mondo.foschia = 0.15
+	Mondo.tempo = 0.0
+	var c: CieloFinto = _con_nubi(e, [[9000, -7000]])
+	var mondo := WorldEnvironment.new()
+	mondo.environment = Environment.new()
+	mondo.environment.tonemap_exposure = 1.0
+	radice.add_child(mondo)
+	var cambi: Array[int] = [0]
+	var conta: Callable = func() -> void: cambi[0] += 1
+	Mondo.cambiato.connect(conta)
+	var battono: Vector3 = e.rovesci.dove()[0]
+	var qui := Vector3(battono.x, 300.0, battono.y)
+	verifica(e.rovesci.quanto(qui) > 0.85, "nel cuore piove forte (%.2f)" % e.rovesci.quanto(qui))
+	uguale(e.rovesci.quanto(qui + Vector3(battono.z * 1.2, 0.0, 0.0)), 0.0, "fuori è asciutto")
+	uguale(e.rovesci.quanto(qui + Vector3.UP * 900.0), 0.0, "sopra la base della nuvola anche")
+	# si vola a 120 m/s da tre chilometri prima a tre chilometri dopo
+	var massimo: float = 0.0
+	var salto: float = 0.0
+	var prima: float = 0.0
+	for i: int in 1000:
+		_camera.position = qui - Mondo.origine + Vector3(-3000.0 + i * 6.0, 0.0, 0.0)
+		Mondo.tempo += 0.05
+		e.fotogramma(0.05)
+		massimo = maxf(massimo, e.rovesci.dentro)
+		salto = maxf(salto, absf(e.rovesci.dentro - prima))
+		prima = e.rovesci.dentro
+		if e.rovesci.dentro > 0.9:
+			verifica(Mondo.livello > 1.8, "nel cuore il cielo disegna la pioggia")
+			verifica(mondo.environment.tonemap_exposure < 0.75, "e c'è meno luce")
+		e.rovesci._process(0.05)                      # il cielo ha già letto: Mondo torna quello vero a ogni fotogramma
+		if not is_equal_approx(Mondo.livello, 0.4) or not is_equal_approx(Mondo.foschia, 0.15):
+			verifica(false, "al passo %d Mondo è rimasto cambiato: %s %s" % [i, Mondo.livello, Mondo.foschia])
+			break
+	verifica(massimo > 0.95, "attraversandolo ci si sta dentro del tutto (%.2f)" % massimo)
+	verifica(salto < 0.05, "il tempo cambia un po' alla volta (%.3f a fotogramma)" % salto)
+	uguale(e.rovesci.dentro, 0.0, "usciti, è finito")
+	vicino(mondo.environment.tonemap_exposure, 1.0, 0.001, "la luce è tornata")
+	vicino(c.livello, 0.4, 0.001, "e il cielo ha rifatto i conti col tempo vero")
+	verifica(c.rifatto >= 10 and c.rifatto < 60, "il cielo si rifà a gradini, non a ogni fotogramma (%d volte)" % c.rifatto)
+	uguale(cambi[0], 0, "le nuvole non si rifanno mai")
+	Mondo.cambiato.disconnect(conta)
+
+
+func prova_uscendo_dalla_missione_il_tempo_torna() -> void:
+	var e: Effetti = _effetti(11.0)
+	Mondo.tempo = 0.0
+	_con_nubi(e, [[9000, -7000]])
+	var battono: Vector3 = e.rovesci.dove()[0]
+	_camera.position = Vector3(battono.x, 200.0, battono.y) - Mondo.origine
+	_passa(e, 0.1)
+	verifica(Mondo.livello > 1.5, "una camera messa dentro è subito sotto la pioggia")
+	e.svuota()
+	vicino(Mondo.livello, 0.4, 0.0001, "svuotando gli effetti il livello è quello vero")
+	vicino(Mondo.foschia, 0.0, 0.0001, "e la foschia anche")
+
+
+func prova_gocce_solo_sul_vetro_della_cabina() -> void:
+	var e: Effetti = _effetti(11.0)
+	_aereo(1, Mezzo.USA, Vector3(0.0, 500.0, 0.0))
+	_aereo(4, Mezzo.USA, Vector3(0.0, 500.0, 90.0), &"sbd")
+	var g: GocceVetro = e.vetro
+	var bagna: Callable = func(v: VistaMezzo, cabina: bool, piove: float, secondi: float) -> void:
+		for i: int in roundi(secondi * 20.0):
+			Mondo.tempo += 0.05
+			g.fotogramma(v, cabina, piove)
+	bagna.call(_viste[1], true, 0.0, 1.0)
+	uguale(g.quanti(), 0, "all'asciutto niente gocce")
+	bagna.call(_viste[1], true, 1.0, 1.5)
+	uguale(g.quanti(), 1, "sotto la pioggia il vetro si bagna")
+	verifica(g.umido > 0.6, "in un secondo e mezzo (%.2f)" % g.umido)
+	bagna.call(_viste[1], false, 1.0, 0.1)
+	uguale(g.quanti(), 0, "da fuori non si disegnano")
+	bagna.call(_viste[4], true, 1.0, 0.1)
+	uguale(g.quanti(), 0, "un modello senza vetro non dà errori")
+	bagna.call(_viste[1], true, 0.0, 8.0)
+	uguale(g.quanti(), 0, "e in pochi secondi si asciuga")
+	g.schizza(3.0)
+	vicino(g.umido, 1.0, 0.001, "uno spruzzo vicino lo bagna tutto")
+
+
+## ciò che le missioni scrivono deve potersi leggere
+func prova_i_rovesci_delle_missioni() -> void:
+	for via: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		if not via.ends_with(".json"):
+			continue
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + via))
+		var r: Variant = (d.get("ambiente", {}) as Dictionary).get("rovesci", 0)
+		var giusto: bool = r is float or r is int
+		if r is Array:
+			giusto = (r as Array).size() <= Rovesci.MASSIMO and (r as Array).all(func(p: Variant) -> bool: return p is Array and (p as Array).size() == 2)
+		verifica(giusto, "%s: «rovesci» è un numero o un elenco di punti [x, z]" % via)
