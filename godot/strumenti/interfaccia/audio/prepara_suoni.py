@@ -521,6 +521,25 @@ def sintetici():
     colpo('ui_errore', metti(0.24, (0.0, scatto(230, 40, 0.1)), (0.11, scatto(190, 35, 0.12))), -8, 0.001, 0.02)
 
 
+def a_segno():
+    """i segni per chi spara: un colpo arrivato (secco e corto, sta sopra le mitragliatrici) e un aereo abbattuto (pieno, scende)"""
+    g = np.random.default_rng(1225)
+
+    def metallo(durata, voci, smorza, sbuffo, botta):
+        u = np.arange(int(durata * SR)) / SR
+        y = sum(f * np.sin(2 * np.pi * hz * u + i) * np.exp(-u * smorza * (1 + i * 0.5)) for i, (hz, f) in enumerate(voci))
+        y += sbuffo * filtro(g.normal(0, 1, len(u)), alti=1800, bassi=9000) * np.exp(-u * 260)
+        da, a, quanto, cala = botta
+        giro = np.cumsum(a + (da - a) * np.exp(-u * 30)) / SR
+        return y + quanto * np.sin(2 * np.pi * giro) * np.exp(-u * cala)
+
+    for i, giu in enumerate((1.0, 0.94)):
+        voci = ((1180 * giu, 0.5), (2730 * giu, 0.42), (4390 * giu, 0.2))
+        colpo(f'a_segno{i + 1}', metallo(0.13, voci, 48, 0.5, (320, 150, 0.7, 45)), -3, 0.0003, 0.03)
+    voci = ((410, 0.45), (933, 0.4), (1570, 0.22), (2480, 0.1))
+    colpo('abbattuto', metallo(0.75, voci, 7.5, 0.6, (190, 62, 1.0, 8)), -2, 0.0005, 0.2)
+
+
 # ---------------------------------------------------------------- la radio di Honolulu: chitarra hawaiana sintetizzata
 
 def midi(n):
@@ -655,7 +674,7 @@ def main():
     if os.path.exists(elenco):
         with open(elenco, encoding='utf-8') as f:
             prima = json.load(f)['risorse']
-    for passo in (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, musica):
+    for passo in (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica):
         usate.clear()
         passo()
     fatti = {r['file'] for r in risorse}

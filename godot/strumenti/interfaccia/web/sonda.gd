@@ -13,6 +13,7 @@ const CASI: Dictionary = {
 ## un tono fisso per vedere se un intoppo del gioco buca il suono
 const TONO: Array = [&"Effetti", 0.3, 0.0]
 
+var _tempi: Array = []
 var _lettore: AudioStreamPlayer = null
 var _scala: float = 0.0        ## > 0: si disegna il 3D a questa misura, per fare presto
 var _pagina: JavaScriptObject = JavaScriptBridge.get_interface("__sonda") if OS.has_feature("web") else null
@@ -50,6 +51,13 @@ func _process(_delta: float) -> void:
 
 func _esegui(o: Dictionary) -> void:
 	match o["fa"]:
+		"tempi":      # quanto è costato ogni passo dell'attesa, ms: [[chiave, ms], …] dal più lungo
+			var f: ConfigFile = ConfigFile.new()
+			f.load(Attesa.FILE)
+			var t: Dictionary = f.get_value("attesa", "tempi", {})
+			var righe: Array = t.keys().map(func(k: String) -> Array: return [k, roundi(t[k])])
+			righe.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+			_tempi = righe.slice(0, 40)
 		"impostazione":
 			var v: Variant = o["valore"]
 			Impostazioni.scrivi(o["voce"], v)
@@ -180,7 +188,7 @@ func _stato() -> Dictionary:
 	_caratteri_mancanti(get_tree().root, mancanti)
 	var s: Dictionary = {
 		"scena": String(p.scena) if p != null else "", "fotogrammi": Engine.get_frames_drawn(),
-		"fps": Engine.get_frames_per_second(), "giri": Engine.get_process_frames(), "finestra": [fin.x, fin.y],
+		"tempi": _tempi, "fps": Engine.get_frames_per_second(), "giri": Engine.get_process_frames(), "finestra": [fin.x, fin.y],
 		"punto": TemaUI.punto(get_viewport()), "profilo": String(Impostazioni.profilo_grafico().nome),
 		"disegno": RenderingServer.get_current_rendering_method(),
 		"ios": OS.has_feature("web_ios"), "mobile": OS.has_feature("mobile"),
@@ -232,6 +240,8 @@ func _stato() -> Dictionary:
 			posti["pausa"] = _posto(iv.hud.pulsanti[&"pausa"])
 			posti["turbo"] = _posto(iv.hud.pulsanti[&"turbo"])
 			posti["fuoco"] = _posto(iv.hud.pulsanti[&"fuoco"])
+			posti["carta"] = _posto(iv.hud.carta)
+			s["carta"] = {"grande": iv.hud.grande, "larga": iv.hud.carta.get_global_rect().size.x / iv.hud.k}
 			if iv.pausa != null:
 				posti["riprendi"] = _posto(iv.pausa.bottoni.get(&"riprendi"))
 		var g: ComandiGiocatore = Sessione.sorgente as ComandiGiocatore

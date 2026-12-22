@@ -6021,10 +6021,38 @@
      "ente": "U.S. Air Force",
      "url": "https://www.af.mil/Medal-of-Honor/Cheli/",
      "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Lockheed P-38 Lightning: Icon of the Pacific Air War",
+     "ente": "R. L. Dunn, storico (rapporti del 39th e registri giapponesi)",
+     "url": "https://rldunn.com/lockheed-p-38-lightning",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "11th Hiko Sentai",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/unit/jaaf/11.html",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "History buff researches career of Valley's World War II ace",
+     "ente": "The Morning Call, 4 marzo 1984",
+     "url": "https://www.mcall.com/1984/03/04/history-buff-researches-career-of-valleys-world-war-ii-ace",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "The Spectacular Combat Career of America's Ace of Aces: Richard Ira Bong",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/richard-ira-bong-american-world-war-ii-ace-of-aces",
+     "aperta": true
     }
    ],
    "da_verificare": [
-    "Perdite giapponesi reali del 27 dicembre 1942 e meteo di quel giorno.",
+    "Meteo del 27 dicembre 1942 su Buna; posto esatto dei cannoni alleati quel giorno.",
     "Il 90th Bomb Squadron al Mare di Bismarck: confermato da Pacific Wrecks, non da una seconda fonte ufficiale aperta. In quella data il reparto madre era il 3rd Attack (Bombardment Light) Group: controllare il nome esatto di gruppo e squadrone.",
     "Il termine mast-height: nessuna pagina aperta lo definisce. Di norma indica lo sgancio diretto contro la nave all'altezza degli alberi, senza rimbalzo, ma va confermato su una fonte.",
     "Numero del 30 Squadron RAAF e dei Beaufighter (13): 30 Squadron da DVA e RAAF, 13 da AWM e A&SF.",
@@ -6040,7 +6068,7 @@
     "Bismarck, convoglio: DVA e HistoryOfWar 8 trasporti e 8 cacciatorpediniere; A&SF descrive avvistamenti diversi (7 mercantili e 8 navi da guerra il 3 marzo).",
     "Bismarck, quota dei B-25: Pacific Wrecks 500-200 piedi per il 90th; DVA skip bombing tra 30 e 60 m; AWM scrive B-25 tra 2.000 e 3.000 piedi (probabilmente i B-25 non modificati del 38th BG).",
     "Bismarck, perdite giapponesi: circa 2.890 morti (DVA, AWM), circa 3.000 (HistoryOfWar), 15.000 stimati all'epoca (A&SF).",
-    "27 dicembre 1942: la stessa pagina di Pacific Wrecks porta a 11 oppure 13 abbattimenti dichiarati.",
+    "27 dicembre 1942: abbattimenti dichiarati 13 (rapporto del 39th in F22), 12 (F25), 11 o 13 (F1), 10 (5th Air Force), 15 (New York Times del 28). Usati 13. I P-38 sono 12 o 10 (F3).",
     "6 febbraio 1943: RAAF parla di 9 bombardieri e circa 20 caccia con 4 bombardieri e 17 caccia persi; Pacific Wrecks 9 Ki-48 e 29 Ki-43 con perdite reali di 4 Ki-43 e 3 Ki-48. Usata la seconda.",
     "Wau, 29 gennaio: RAAF scrive circa 60 voli, Air University 59 atterraggi.",
     "12 aprile 1943: Pacific Wrecks 131 Zero e 44 G4M; HistoryOfWar 131 caccia e 43 bombardieri medi, 5 aerei giapponesi persi contro i 6 bombardieri abbattuti di Pacific Wrecks.",
@@ -6060,87 +6088,122 @@
      "aereo": "p38",
      "reparto": "39th Fighter Squadron, 35th Fighter Group",
      "carico": "nessuno",
-     "gesto_unico": "Vincere solo tuffandosi e risalendo: chi gira stretto con gli Zero perde.",
+     "gesto_unico": "Uscire con la velocità: con uno Zero alle spalle non si vira, si corre dritti in picchiata, poi si ridà tutto alla quota.",
      "storicita": "documentata",
-     "briefing_it": "Oggi il tuo P-38 vola con il 39th sopra Buna. I giapponesi mandano bombardieri in picchiata e caccia contro le nostre truppe e le piste di Dobodura. Il tuo caccia è veloce e sale bene: attacca dall'alto, passa, risali. Non metterti a girare stretto con gli Zero.",
-     "obiettivo": "Abbatti almeno due bombardieri in picchiata prima che colpiscano le piste",
+     "briefing_it": "Arrivano bombardieri in picchiata sui nostri cannoni, vicino alla pista di Buna. Sopra di loro, gli Zero. Oggi si vola con l'aereo nuovo: due motori e tutte le armi nel muso. È più veloce di uno Zero e non sa girare come lui. Quindi non giriamo. Giù, spari, via dritto, e di nuovo su.",
+     "obiettivo": "Abbatti almeno due bombardieri in picchiata",
      "stelle": [
-      "Abbattere tutti i D3A prima che sgancino",
-      "Finire senza perdere gregari"
+      "Nessuna bomba sui cannoni",
+      "Non perdere nessun gregario"
      ],
      "svolgimento": [
-      "0:00 in quota su Buna, la radio avvisa dei contatti",
-      "1:00 primo passaggio dall'alto sui D3A",
-      "2:30 entrano gli Zero a difesa dei bombardieri",
-      "4:00 punto di ripresa, arrivano i Ki-43 da un'altra quota",
-      "5:30 asso nemico, poi i superstiti fuggono sul mare"
+      "0:00 quattro P-38 a 3.850 metri; più in basso sei bombardieri e gli Zero di scorta",
+      "0:20 primo tuffo sui bombardieri, attraverso la scorta",
+      "0:55 tre Zero alle spalle: dritti in picchiata finché restano indietro, poi su",
+      "1:40 il Quattro gira stretto e ne ha uno in coda: si piomba dall'alto",
+      "2:30 punto di ripresa: i bombardieri si buttano sui cannoni, si inseguono fino agli alberi",
+      "3:15 altri quattro Zero dall'alto: si corre bassi e dritti finché la Sezione Bianca passa sopra"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:30",
      "obiettivi_dinamici": [
       {
-       "se": "un D3A inizia la picchiata sulla pista",
-       "allora": "la radio lo segnala e va fermato entro pochi secondi"
+       "se": "il Quattro si mette a girare con uno Zero e non se lo toglie di dosso",
+       "allora": "bisogna piombare dall'alto su quello Zero prima che lo abbatta"
       },
       {
-       "se": "un gregario ha un caccia in coda",
-       "allora": "chiede aiuto; liberarlo conta come prova superata"
+       "se": "si è bassi e quattro Zero arrivano dall'alto",
+       "allora": "si corre dritti verso sud finché la Sezione Bianca è sopra"
       },
       {
-       "se": "il giocatore gira stretto troppo a lungo con uno Zero",
-       "allora": "il gregario consiglia di tuffarsi e risalire"
+       "se": "il giocatore gira stretto con gli Zero dietro",
+       "allora": "il capo gli dice di livellare le ali e correre"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 4.5,
      "meteo": "mezzogiorno, cumuli sparsi, mare calmo [meteo di quel giorno da verificare]",
      "nemici": [
-      "d3a",
-      "a6m",
-      "MANCA:Ki-43"
+      "6 bombardieri in picchiata D3A Val",
+      "3 Zero di scorta",
+      "8 Ki-43 «Oscar» dell'11 Sentai, che arrivano in tre momenti"
      ],
      "alleati": [
-      "P-38 del 39th FS"
+      "il capo, il Tre e il Quattro, su P-38",
+      "due P-38 della Sezione Bianca",
+      "due depositi vicino ai cannoni da salvare"
      ],
      "documentato": [
       {
-       "fatto": "Il 27 dicembre 1942 i P-38 del 39th FS (dodici secondo la cronologia del giorno, dieci secondo la scheda di Bong) affrontarono circa 24 aerei giapponesi su Buna e Dobodura: fu la prima azione importante dei P-38 nel Pacifico sud-occidentale.",
+       "fatto": "Il 27 dicembre 1942 dodici P-38 del 39th Fighter Squadron, in tre sezioni di quattro, affrontarono sopra Buna e Dobodura una formazione giapponese: fu il primo grande combattimento dei P-38 nel Pacifico sud-occidentale.",
        "fonti": [
         "F1",
-        "F2"
+        "F2",
+        "F22"
        ]
       },
       {
-       "fatto": "Erano in volo da 14 Mile Drome, presso Port Moresby; l'intercettazione avvenne verso mezzogiorno e durò circa 15 minuti.",
+       "fatto": "Erano in volo da 14 Mile Drome, presso Port Moresby; il combattimento cominciò verso mezzogiorno e durò circa 15 minuti.",
        "fonti": [
+        "F3",
+        "F22"
+       ]
+      },
+      {
+       "fatto": "I giapponesi avevano mandato dodici bombardieri in picchiata D3A e undici o dodici Zero del 582 Kokutai, più trentuno Ki-43 dell'11 Sentai dell'esercito, contro l'artiglieria alleata vicino al campo di Buna.",
+       "fonti": [
+        "F22",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "I bombardieri mancarono i cannoni; a terra ci furono tre morti e otto feriti.",
+       "fonti": [
+        "F1",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "I P-40, più in basso, avvertirono che gli Zero erano troppo alti per loro, e il capo dei P-38 rispose che li avrebbe portati giù lui.",
+       "fonti": [
+        "F24"
+       ]
+      },
+      {
+       "fatto": "Quasi tutti i piloti del 39th cominciarono l'attacco dall'alto; dichiararono tredici abbattimenti. I giapponesi persero due caccia, e forse altri tre aerei finirono rottamati.",
+       "fonti": [
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Bong, con tre Zero addosso, scappò in picchiata fino agli alberi e lì prese un bombardiere che si raddrizzava: furono le sue prime due vittorie.",
+       "fonti": [
+        "F25",
         "F3"
        ]
       },
       {
-       "fatto": "I giapponesi erano bombardieri in picchiata D3A e caccia Zero della Marina (582 Kokutai) e caccia Ki-43 dell'Esercito (11 Sentai).",
+       "fatto": "I P-40 raccontarono che alcuni P-38 li avevano attaccati per sbaglio.",
        "fonti": [
-        "F3"
-       ]
-      },
-      {
-       "fatto": "Richard Bong ottenne quel giorno le sue prime due vittorie; tra gli altri piloti c'erano Thomas Lynch e Kenneth Sparks.",
-       "fonti": [
-        "F1"
+        "F22"
        ]
       }
      ],
      "inventato": [
-      "Il giocatore è un tredicesimo pilota immaginario aggregato al reparto.",
-      "Ondate, asso nemico e richieste della radio sono composte per il gioco.",
-      "Tutti i nemici si abbattono con armi di bordo a colpi infiniti."
+      "Il giocatore è un tredicesimo pilota immaginario aggregato al reparto; vola nella prima sezione.",
+      "Sei bombardieri invece di dodici, e undici caccia in tutto invece di una quarantina.",
+      "L'ordine dei fatti, le parole, il Quattro che gira stretto e il passaggio sotto la Sezione Bianca.",
+      "La scorta dei bombardieri sono Zero, tutti gli altri Ki-43 con il fulmine dell'11 Sentai. Alla radio sono tutti Zero, come in alcuni rapporti dei piloti.",
+      "I Ki-43 sono la seconda versione, con l'elica a tre pale: lì arrivò nel 1943, a Buna volava ancora la prima.",
+      "Le due posizioni dei depositi vicino ai cannoni."
      ],
-     "debriefing_it": "Il 39th dichiarò almeno undici aerei abbattuti; il conto delle fonti non è coerente e le perdite giapponesi vere restano da controllare. Un P-38 fu danneggiato in atterraggio e il pilota si salvò. Bong segnò le sue prime due vittorie, l'inizio di una lunga serie.",
+     "debriefing_it": "Fu il primo grande combattimento dei P-38 nel Pacifico sud-occidentale. Il reparto dichiarò tredici abbattimenti; i giapponesi persero due caccia, forse altri tre finirono rottamati. I bombardieri mancarono i cannoni ma uccisero tre uomini a terra. Gran parte degli «Zero» erano in realtà Ki-43 dell'esercito. Per Richard Bong furono le prime due di quaranta vittorie.",
      "riusa": [
-      "ondate di caccia con assi",
       "bombardieri in picchiata nemici",
-      "gregari con ordini"
+      "un compagno con un nemico in coda",
+      "contatto con una seconda sezione"
      ],
      "nuovo": [
-      "modello Ki-43",
-      "consigli radio sulla tattica tuffo e risalita"
+      "chi entra accanto a dove si è in quel momento (formato 11)",
+      "fuga dritta in picchiata come gesto"
      ],
      "teatro_kit": "guinea",
      "si_apre_dopo": "op4-m4"
