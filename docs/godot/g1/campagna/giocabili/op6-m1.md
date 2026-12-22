@@ -20,8 +20,8 @@
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
 | giocatore | 1 f4u | 21285, 5139 | 1610 | 311 | 95 | il giocatore |
-| liberator | 8 b17 | 21400, 4550 | 1500 | 311 | 78 | bombarda hitachi, kisaragi |
-| ultimo | 1 b17 | 21604, 4635 | 1470 | 311 | 78 | segui liberator |
+| liberator | 8 pb4y | 21400, 4550 | 1500 | 311 | 78 | bombarda hitachi, kisaragi |
+| ultimo | 1 pb4y | 21604, 4635 | 1470 | 311 | 78 | segui liberator |
 | capo | 1 f4u | +90, -60, +12 da giocatore |  |  |  | segui giocatore |
 | due | 1 f4u | -45, +55, +6 da giocatore |  |  |  | segui giocatore |
 | lampi | 2 p38 | 21457, 4255 | 1920 | 311 | 95 | scorta liberator |
@@ -36,8 +36,6 @@
 | hitachi | trasporto | 15000, -900 | 40 | 0 |
 | kisaragi | trasporto | 16100, -1500 | 55 | 0 |
 | scorta | cacciatorpediniere | 15900, 300 | 70 | 6 |
-
-Finché manca il modello giusto: `b17` usa `b25`.
 
 ## Come va, secondo per secondo
 

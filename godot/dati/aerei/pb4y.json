@@ -28,7 +28,7 @@
   "rollio_kmh_gradi": [[200, 12], [300, 17], [450, 11]]
  },
  "armamento": {
-  "nota": "otto Browning da 12,7 mm e 3.770 colpi in tutto (ACP_PB4Y1); come erano divisi fra le postazioni [DA VERIFICARE]. A Truk il 4/2/1944 volavano con le macchine fotografiche, senza bombe",
+  "nota": "otto Browning da 12,7 mm e 3.770 colpi in tutto (ACP_PB4Y1); come erano divisi fra le postazioni [DA VERIFICARE].",
   "gruppi": [],
   "torrette": [
    {"nome": "NOSE TURRET", "arma": "m2_50_dif", "pos": [0, 0.2, -7.77], "asse": [0, 0, -1], "cos": 0.45, "canne": 2, "colpi": 900, "portata": 480},
