@@ -14,7 +14,6 @@ const DISCO: Shader = preload("res://mezzi/materiali/elica_disco.gdshader")
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
 const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
-const TELEFONO: Array[StringName] = [&"low", &"mobile", &"web"]
 
 static var _fatti: Dictionary[String, Material] = {}
 static var _neutra: ImageTexture
@@ -24,7 +23,7 @@ static var _neutra: ImageTexture
 ## in_mostra: un mezzo solo guardato da vicino (hangar): sui computer prende tutto a misura piena
 static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "", in_mostra: bool = false) -> void:
 	var stacco: float = stacco_di(scheda, profilo)
-	var telefono: bool = profilo.nome in TELEFONO
+	var telefono: bool = profilo.leggero()
 	var rilievo_mezzo: bool = telefono or (profilo.mezzi_rilievo_mezzo and not in_mostra)
 	for quale: String in ["Vicino", "Lontano"]:
 		var n: Node = radice.get_node_or_null(quale)
@@ -168,7 +167,7 @@ static func _immagine(via: String, a_meta: bool) -> Texture2D:
 
 ## le immagini che `metti` caricherà per questo mezzo, per chi le vuole pronte prima (Scorta)
 static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "") -> PackedStringArray:
-	var telefono: bool = profilo.nome in TELEFONO
+	var telefono: bool = profilo.leggero()
 	var rilievo_mezzo: bool = telefono or profilo.mezzi_rilievo_mezzo
 	var t: PackedStringArray = []
 	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):

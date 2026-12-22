@@ -66,7 +66,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		m.set_shader_parameter(&"tre_cascate", p.mare_cascate >= 3)
 		m.set_shader_parameter(&"caustiche_accese", p.mare_caustiche)
 		m.set_shader_parameter(&"schiuma_accesa", p.mare_schiuma)
-		m.set_shader_parameter(&"leggero", p.renderer != &"forward_plus")
+		m.set_shader_parameter(&"leggero", p.leggero())
 
 
 ## di quanti metri il mare arretra lungo lo sguardo a `distanza` metri dalla camera con piano vicino `vicino`: gemella del

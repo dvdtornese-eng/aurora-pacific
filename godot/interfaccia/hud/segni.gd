@@ -79,7 +79,7 @@ static func suolo_sotto(p: Partita, pos: Vector3, della_missione: float) -> floa
 
 ## bombe, siluri e batterie non si segnano mai; le installazioni solo se la missione dice di difenderle o di colpirle
 func segnabile(m: Mezzo) -> bool:
-	if m is Ordigno or m is Batteria:
+	if m is Ordigno or m is Batteria or m.visto_come == &"niente":
 		return false
 	return not m is Installazione or difesi.has(m.id) or obiettivi.has(m.id)
 
@@ -180,7 +180,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			tutti.append(voce)
 			if mio_obiettivo:
 				di_missione.append(voce)
-			if m.squadra == io.squadra or not m is Aereo:
+			if not m.pare_nemico(io) or not m is Aereo:
 				continue
 			if d < PORTATA_MIRA and d > 1.0:
 				var a: float = muso.angle_to(v / d)
@@ -201,7 +201,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var fermo: int = -1            # la nave o il bersaglio a terra più vicino fra quelli da colpire: uno solo
 	for voce: Array in di_missione:
 		var m: Mezzo = voce[1]
-		if interi.size() >= INTERI or m.squadra == io.squadra or interi.has(m.id):
+		if interi.size() >= INTERI or not m.pare_nemico(io) or interi.has(m.id):
 			continue
 		if not m is Aereo:
 			if fermo >= 0:
@@ -215,7 +215,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		var d: float = voce[0]
 		var m: Mezzo = voce[1]
 		var p: Vector3 = voce[2]
-		var nemico: bool = m.squadra != io.squadra
+		var nemico: bool = m.pare_nemico(io)
 		var intero: bool = interi.has(m.id)
 		var mio_obiettivo: bool = obiettivi.has(m.id)
 		if d > PORTATA_SEGNI and not intero and not mio_obiettivo:
@@ -303,7 +303,7 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 		var davanti: bool = not camera.is_position_behind(p)
 		var s2: Vector2 = _schermo(camera, p) if davanti else Vector2.ZERO
 		if davanti and dentro.has_point(s2):
-			if m.squadra == io.squadra:
+			if not m.pare_nemico(io):
 				amici += 1
 				if amici > 2:
 					continue

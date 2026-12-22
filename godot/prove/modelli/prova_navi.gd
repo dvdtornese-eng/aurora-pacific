@@ -169,7 +169,10 @@ func prova_texture_e_facce_visibili() -> void:
 					continue
 				var f: Texture2D = load("%s_%s_telefono.webp" % [b, mappa]) as Texture2D
 				verifica(f.get_width() <= 2048 and f.get_height() <= 2048, "%s: texture del telefono troppo grande" % s.id)
-				uguale(f.get_width() * 2, t.get_width(), "%s: %s del telefono a metà misura" % [s.id, mappa])
+				# il colore a metà; rilievi e materiali al massimo di 1024 di lato (strumenti/pacchetti/rilievi.mjs): nel browser si scaricano
+				var lato: int = maxi(t.get_width(), t.get_height())
+				var scala: float = 0.5 if mappa == "colore" else minf(0.5, 1024.0 / lato)
+				uguale(f.get_width(), int(t.get_width() * scala), "%s: %s del telefono alla misura giusta" % [s.id, mappa])
 
 
 func prova_torri() -> void:

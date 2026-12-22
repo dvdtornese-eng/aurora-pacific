@@ -44,7 +44,7 @@ var _liberi: Array[MultiMeshInstance3D] = []
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	massimo = 8 if p.renderer != &"forward_plus" else 16
+	massimo = 8 if p.leggero() else 16
 	_stati.clear()
 	_liberi.clear()
 

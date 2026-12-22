@@ -42,6 +42,8 @@ def posa(o, r):
     g = Matrix.Rotation(math.pi, 4, 'Z') if r['muso'] == '-y' else Vector(v).rotation_difference(Vector((0, 1, 0))).to_matrix().to_4x4()
     o.data.transform(g @ o.matrix_world)
     o.parent, o.matrix_world = None, Matrix.Identity(4)
+    if r.get('beccheggio'):                                       # gradi di muso alto del file (un aereo seduto sul ruotino): si raddrizza
+        o.data.transform(Matrix.Rotation(-math.radians(r['beccheggio']), 4, 'X'))
     x = np.array([v.co.x for v in o.data.vertices])
     s = r['apertura'] / np.ptp(x)
     o.data.transform(Matrix.Translation((-(x.min() + x.max()) / 2 * s, 0, 0)) @ Matrix.Scale(s, 4))

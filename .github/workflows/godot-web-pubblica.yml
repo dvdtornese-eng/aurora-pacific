@@ -5,7 +5,7 @@ name: Pubblica il gioco Godot nel browser
 
 on:
   push:
-    branches: [main, 'claude/project-thread-fdde3a']   # il ramo di chi cura la versione web: serve a metterla online senza aspettare main
+    branches: [main]   # solo da qui: due rami che pubblicano nella stessa cartella si coprono a vicenda
     paths:
       - 'godot/**'
       - '.github/workflows/godot-web-pubblica.yml'
@@ -20,7 +20,6 @@ permissions:
 
 env:
   CARTELLA_SITO: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/gioco/
-  MISSIONE: op3-m1   # per ora una missione sola: si scarica tutto prima di giocare. Poi arrivano i pacchetti
 
 jobs:
   pubblica:
@@ -45,15 +44,15 @@ jobs:
           key: godot-4.8-stable-linux-web
       - name: Godot 4.8 ufficiale e modello per il browser, con impronta controllata
         run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip web_nothreads_debug.zip
-      - uses: actions/cache/restore@v5   # la salva il lavoro «Foto gioco» di godot-prove.yml
+      - uses: actions/cache@v5   # la stessa del lavoro «Browser» di godot-prove.yml: senza, l'importazione dura diversi minuti
         with:
-          path: godot-prove/.lavoro/gioco/.godot
-          key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
-          restore-keys: importati-gioco-
-      - name: Esporta per il browser
-        run: node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto gioco --per web --puro true --rilascio true --missione "$MISSIONE" --impacchetta false
+          path: godot-prove/.lavoro/gioco-web/.godot
+          key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-gioco-web-
+      - name: Esporta e taglia in pacchetti (la partenza, poi ciò che serve a ogni missione)
+        run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
       - name: Prepara la pagina (pezzi compressi, impronte, niente script nell'HTML)
-        run: node godot/strumenti/web/impacchetta.mjs --da "godot-prove/pacchi/gioco-web-app-$MISSIONE" --in uscita-web --versione "${GITHUB_SHA::8}"
+        run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in uscita-web --versione "${GITHUB_SHA::8}"
       - name: Carica su Aruba via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

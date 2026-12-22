@@ -31,14 +31,16 @@ fs.writeFileSync(path.join(ESPORTATO, 'index.js'), `
 class Engine {
 	static getMissingFeatures() { return []; }
 	constructor(c) { this.c = c; window.__config = c; window.__fs = {}; }
-	copyToFS(via, dati) { window.__fs[via] = dati; }
-	async startGame() {
-		const lungo = async (f) => { const b = await (await fetch(f)).arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', b);
-			return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); };
-		const [m, g] = await Promise.all([lungo(this.c.executable + '.wasm'), lungo(this.c.mainPack)]);
-		window.__arrivati = { 'index.wasm': m, 'index.pck': g };
+	copyToFS(via, dati) { if (dati) window.__fs[via] = dati; else delete window.__fs[via]; }
+	async conta(b) { const h = await crypto.subtle.digest('SHA-256', b); return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+	async init(exe) { this.m = await this.conta(await (await fetch(exe + '.wasm')).arrayBuffer()); }
+	async preloadFile(dati, via) { this.via = via; this.g = await this.conta(dati); }
+	async start(c) {
+		window.__argomenti = c.args;
+		window.__arrivati = { 'index.wasm': this.m, [this.via]: this.g };
 		new AudioContext();
 	}
+	copiaVera(path, buffer) { FS.writeFile(path,new Uint8Array(buffer)); }
 }`);
 execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO, '--versione', 'prova'], { stdio: 'inherit' });
 
@@ -46,12 +48,13 @@ execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPOR
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
   + "font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-let chiesti = [], guastaLinea = false, senzaAccesso = false;
+let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false;
 const rotti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
   if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
+  if (spariti && via.includes('/pezzi/f4f')) { rs.writeHead(404); rs.end(); return; }
   const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
   if (!via.startsWith('/gioco/') || !fs.existsSync(f)) { rs.writeHead(404); rs.end(); return; }
   if (via.includes('/pezzi/')) chiesti.push(path.basename(via));
@@ -68,8 +71,9 @@ const servitore = http.createServer((rq, rs) => {
 await new Promise((r) => servitore.listen(0, '127.0.0.1', r));
 const URL_GIOCO = `http://127.0.0.1:${servitore.address().port}/gioco/`;
 
-const naviga = await playwright[MOTORE].launch();
-const nuovo = (altro = {}) => naviga.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 3, locale: 'it-IT', ...altro });
+// un profilo vero su disco, non una finestra anonima: Safari in anonimo non tiene niente tra una pagina e l'altra
+let quanti = 0;
+const nuovo = (altro = {}) => playwright[MOTORE].launchPersistentContext(path.join(LAVORO, `profilo-${quanti++}`), { viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 3, locale: 'it-IT', ...altro });
 const sha = (b) => b.length + ':' + crypto.createHash('sha256').update(b).digest('hex');
 const interi = (p) => p.evaluate(() => window.__arrivati);
 
@@ -77,13 +81,14 @@ try {
   const contesto = await nuovo();
   const p = await contesto.newPage();
   const diario = [];
-  p.on('console', (m) => { if (m.type() === 'error') diario.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error') diario.push(m.text()); if (/non tenuto/.test(m.text())) console.log('      ' + m.text()); });
   p.on('pageerror', (e) => diario.push(e.message));
   guastaLinea = true;
   await p.goto(URL_GIOCO);
   await p.waitForFunction(() => window.__arrivati, null, { timeout: 40000 });
   let a = await interi(p);
   prova('motore e gioco arrivano interi anche se la linea cade', a['index.wasm'] === sha(dati['index.wasm']) && a['index.pck'] === sha(dati['index.pck']));
+  prova('il gioco parte dal suo file', (await p.evaluate(() => window.__argomenti)).join(' ') === '--main-pack index.pck');
   prova('la schermata di attesa se ne va', await p.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false));
   const sopra = await p.evaluate(() => document.elementFromPoint(100, 60).id);
   prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
@@ -101,18 +106,47 @@ try {
   prova('un pacchetto chiesto dal gioco arriva intero', pacco === sha(dati['pacchetti/f4f.pck']));
   prova('un pacchetto che non esiste dà -1', await p.evaluate(() => { window.auroraPagina.chiediPacchetto('niente'); return window.auroraPagina.statoPacchetto('niente'); }) === -1);
 
+  prova('un pacchetto lasciato libera la memoria', await p.evaluate(() => { const a = window.auroraPagina; a.lasciaPacchetto('f4f'); return !(a.viaPacchetto('f4f') in window.__fs) && a.statoPacchetto('f4f') < 1; }));
+  chiesti = [];
+  await p.evaluate(() => window.auroraPagina.chiediPacchetto('f4f'));
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === 2, null, { timeout: 20000 });
+  prova('e richiesto torna dal disco, intero', await p.evaluate(() => window.__fs[window.auroraPagina.viaPacchetto('f4f')].byteLength) === 8e6, `${chiesti.length} pezzi riscaricati`);
+
   guastaLinea = false;
-  await p.waitForTimeout(500);
+  const tenuti = () => p.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).length);
+  for (let i = 0; i < 40 && await tenuti() < rotti.size; i++) await p.waitForTimeout(250);   // scrive sul disco mentre si gioca
+  const scritti = await tenuti();
   chiesti = [];
   await p.reload();
   await p.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   a = await interi(p);
-  prova('la seconda volta non si riscarica niente', chiesti.length === 0 && a['index.pck'] === sha(dati['index.pck']), `${chiesti.length} pezzi richiesti`);
+  prova('la seconda volta non si riscarica niente', chiesti.length === 0 && a['index.pck'] === sha(dati['index.pck']), `${scritti} pezzi tenuti, ${chiesti.length} richiesti di nuovo`);
+
+  // esce una versione nuova mentre il gioco è aperto: i pezzi vecchi non ci sono più
+  await p.evaluate(async () => { for (const r of await (await caches.open('aurora-pacific-3d')).keys()) if (r.url.includes('f4f')) await (await caches.open('aurora-pacific-3d')).delete(r); window.__vecchia = true; });
+  spariti = true;
+  await p.evaluate(() => window.auroraPagina.chiediPacchetto('f4f'));
+  prova('versione nuova sul server: la pagina si riapre da sola', await p.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 15000 }).then(() => true, () => false));
+  await p.evaluate(() => { window.__vecchia = true; window.auroraPagina.chiediPacchetto('f4f'); });
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === -1, null, { timeout: 10000 });
+  await p.waitForTimeout(2000);
+  prova('ma non gira a vuoto se il pezzo manca davvero', await p.evaluate(() => window.__vecchia === true));
+  spariti = false;
 
   // iPhone: la grafica tolta da iOS si spiega, con un tasto per ripartire
   await p.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
   prova('grafica persa: avviso e tasto', await p.isVisible('#riprova') && (await p.textContent('#nota')).length > 10);
   await contesto.close();
+
+  // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
+  const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15' });
+  await ipad.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5, configurable: true }));
+  const t = await ipad.newPage();
+  await t.goto(URL_GIOCO);
+  await t.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('Godot riconosce l’iPad, che Safari presenta come un Mac', /iPad/.test(await t.evaluate(() => navigator.userAgent)));
+  await ipad.close();
 
   const altro = await nuovo();
   const q = await altro.newPage();
@@ -126,7 +160,6 @@ try {
 } catch (e) {
   prova('la prova è arrivata in fondo', false, e.message.split('\n')[0]);
 }
-await naviga.close();
 servitore.close();
 fs.rmSync(LAVORO, { recursive: true, force: true });
 console.log(guai ? `PAGINA: FAIL (${guai})` : 'PAGINA: PASS');

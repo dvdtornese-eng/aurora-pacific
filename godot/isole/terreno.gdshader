@@ -4,13 +4,18 @@
 // I bordi netti (riva, strade, piste) vengono da distanze con segno, non da maschere a quadretti.
 // Letture di texture per pixel: 7 sul telefono, 8 col rilievo fine (più le ombre del motore).
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_disabled, ambient_light_disabled, fog_disabled;      // l'aria la mette light(): vedi luce_tutta in aria.gdshaderinc
+#else
 render_mode cull_disabled, ambient_light_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
 #include "res://isole/centro.gdshaderinc"
+#include "res://isole/quote.gdshaderinc"
 
-uniform sampler2D quote : repeat_disable, filter_linear;                 // R: quota (16 bit)
+uniform sampler2D quote : repeat_disable, filter_linear;                 // quota (16 bit): si legge con quota_di()
 uniform sampler2D maschere : repeat_disable, filter_linear_mipmap_anisotropic;       // R costa, G macchia, B strade, A erba/terra
 uniform vec4 area;                                                       // x0, z0, largo, lungo
 uniform vec2 scala_quote;                                                // quota di R = 0, escursione
@@ -47,9 +52,12 @@ varying flat vec3 v_normale_ferma;
 varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float ombra_nubi;
+#ifdef NEL_BROWSER
+varying vec3 v_riempie;             // da fragment() a light(): la luce del cielo
+#endif
 
 float leggi_quota(vec2 p) {
-	return textureLod(quote, (p - area.xy) / area.zw, 0.0).r * scala_quote.y + scala_quote.x;
+	return quota_di(quote, (p - area.xy) / area.zw) * scala_quote.y + scala_quote.x;
 }
 
 void vertex() {
@@ -348,8 +356,13 @@ void fragment() {
 	// la macchia con il sole basso si schiarisce alla luce del cielo (dall'alto no: ci pensa già la foschia)
 	float schiarita = mix(1.0, schiarita_fogliame(aria_sole_vero().y, 3.2), w_macchia * (1.0 - w_spiaggia) * (1.0 - w_strada)
 			* (1.0 - smoothstep(1500.0, 4500.0, dist)));
-	EMISSION = al_motore(col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao);
+	vec3 riempie = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+#ifdef NEL_BROWSER
+	v_riempie = riempie;
+#else
+	EMISSION = riempie;
 	FOG = v_aria;
+#endif
 }
 
 void light() {
@@ -358,9 +371,15 @@ void light() {
 	float diffusa = clamp(nl * 0.85 + 0.17 * smoothstep(0.0, 0.25, nl), 0.0, 1.0);
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
 	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) : 1.0;
-	DIFFUSE_LIGHT += diffusa * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	vec3 arriva = ATTENUATION * LIGHT_COLOR / PI * ombra;
+	float lucido = 0.0;
 	if (ROUGHNESS < 0.5) {
-		float lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0);
-		SPECULAR_LIGHT += lucido * (0.5 - ROUGHNESS) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+		lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0) * (0.5 - ROUGHNESS);
 	}
+#ifdef NEL_BROWSER
+	SPECULAR_LIGHT += luce_tutta(arriva * (ALBEDO * diffusa + lucido), LIGHT, VIEW_MATRIX, v_riempie, v_aria);
+#else
+	DIFFUSE_LIGHT += arriva * diffusa;
+	SPECULAR_LIGHT += arriva * lucido;
+#endif
 }
