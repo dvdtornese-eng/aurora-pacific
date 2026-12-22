@@ -66,7 +66,7 @@ function spia() {
   }
   // quanto lavora il processore a ogni fotogramma (script, fisica, preparare i disegni): qui è vero, la scheda grafica finta sta in un altro processo
   const chiede = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; f(x); if (s.chiamate > prima) { s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
+  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; f(x); if (s.chiamate > prima) { if (s.scatta) { s.scatta = false; s.scatto = document.querySelector('canvas').toDataURL('image/png'); } s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
   let c = 0, t = 0;
   const giro = () => {
     if (s.chiamate > c) { s.quadri++; s.giri.push([s.chiamate - c, s.triangoli - t]); if (s.giri.length > 40) s.giri.shift(); }
@@ -127,7 +127,12 @@ async function apriSafari(nome) {
   const valuta = (f) => chiedi('POST', `${s}/execute/sync`, { script: `return (${f})()`, args: [] });
   return {
     chiusa: false, valuta, lati: () => valuta(() => [innerWidth, innerHeight]), vai: (u) => chiedi('POST', `${s}/url`, { url: u }),
-    foto: async () => Buffer.from(await chiedi('GET', `${s}/screenshot`), 'base64'),
+    // nella foto di safaridriver il disegno di WebGL manca (Mac di GitHub, 22/12): si prende il fotogramma appena disegnato dal gioco
+    foto: async () => {
+      await valuta(() => { window.__spia.scatto = ''; window.__spia.scatta = true; });
+      for (let i = 0; i < 120; i++) { const d = await valuta(() => window.__spia.scatto); if (d) return Buffer.from(d.split(',')[1], 'base64'); await pausa(500); }
+      throw new Error('il gioco non disegna più: nessun fotogramma in un minuto');
+    },
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome === 'mac' ? 'mouse' : 'touch' },
       actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 100 }, { type: 'pointerUp', button: 0 }] }] }),
     chiudi: async () => { await chiedi('DELETE', s).catch(() => {}); autista.kill(); },
