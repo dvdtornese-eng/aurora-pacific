@@ -32,3 +32,6 @@ particelle_max = 1500
 particelle_densita = 0.75
 luci_lampo_max = 2
 distorsione_calore = false
+mezzi_dettaglio = 0.35
+mezzi_ombre_fini = false
+mezzi_errore_px = 2.0

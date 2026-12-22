@@ -26,3 +26,5 @@ ssao = false
 particelle_max = 4000
 luci_lampo_max = 4
 distorsione_calore = false
+mezzi_dettaglio = 0.5
+mezzi_ombre_fini = false

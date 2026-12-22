@@ -11,6 +11,17 @@ static func mappa(missione: Dictionary) -> String:
 	return id if FileAccess.file_exists(MondoSim.MAPPE % [id, "json"]) else ""
 
 
+## le missioni che si possono giocare davvero: il motore sa leggerne il formato e la loro terra c'è. Il menu mostra solo queste
+static func giocabili() -> Array[StringName]:
+	var pronte: Array[StringName] = []
+	for id: StringName in Campagna.giocabili():
+		var m: Dictionary = Campagna.missione(id)
+		var chiesta: String = (m["ambiente"] as Dictionary)["mappa"]
+		if int(m["formato"]) in Partita.FORMATI and (chiesta == "mare" or mappa(m) != ""):
+			pronte.append(id)
+	return pronte
+
+
 static func applica(missione: Dictionary) -> void:
 	var a: Dictionary = missione.get("ambiente", {})
 	if a.is_empty():

@@ -47,7 +47,7 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 ## i modelli della catena (Vicino e Lontano, texture fuori dal .glb) si vestono come in volo; gli altri tengono i loro materiali
 func _veste(livrea: String) -> void:
 	if _modello.has_node("Vicino"):
-		Vestito.metti(_modello, scheda, Impostazioni.profilo_grafico().nome, livrea)
+		Vestito.metti(_modello, scheda, Impostazioni.profilo_grafico(), livrea)
 
 
 func _carrello_giu(modello: Node) -> void:

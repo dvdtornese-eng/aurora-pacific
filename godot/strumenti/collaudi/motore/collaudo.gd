@@ -7,6 +7,7 @@ extends Node
 const PIANO: String = "res://addons/collaudo/piano.json"
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
 const FOTOGRAMMI_SOFTWARE: int = 12
+const FOTOGRAMMI_LENTI: int = 2       ## nei simulatori: un fotogramma 3D può costare decine di secondi
 
 var _piano: Dictionary = {}
 var _formato: String = "mac"
@@ -17,6 +18,7 @@ var _ascolto: Ascolto
 var _rapporto: Dictionary = {}
 var _software: bool = false
 var _telefono: bool = false
+var _lento: bool = false               ## simulatore Apple: OpenGL disegnato dal processore a schermo pieno, decine di secondi a fotogramma
 var _orecchio: AudioEffectCapture
 var _inizio_script: int = 0
 var _tempi_script: PackedFloat64Array = []
@@ -64,6 +66,8 @@ func _ready() -> void:
 			_secondi = float(a.get_slice("=", 1))
 		elif a.begins_with("--collaudo-lunga="):
 			_lunga = int(a.get_slice("=", 1))
+		elif a == "--collaudo-lento":     # per provare qui il percorso dei simulatori
+			_lento = true
 	var scheda: String = RenderingServer.get_video_adapter_name().to_lower()
 	for s: String in SCHEDE_FINTE:
 		_software = _software or scheda.contains(s)
@@ -75,13 +79,16 @@ func _ready() -> void:
 	_telefono = OS.has_feature("mobile")
 	RenderingServer.frame_pre_draw.connect(_script_finiti)
 	print("COLLAUDO AVVIO %s, %s, %s, finestra %s" % [OS.get_name(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), get_window().size])
-	if _software and _telefono:
-		# simulatori ed emulatori disegnano piano: qui si guarda che tutto funzioni, non la nitidezza
-		get_viewport().scaling_3d_scale = 0.5
+	_lento = _lento or OS.has_feature("simulator")
+	if _software and _telefono and not _lento:
+		get_viewport().scaling_3d_scale = 0.5   # emulatori Android: circa 0,2 secondi a fotogramma, si può guardare tutto
+	if _lento:
+		# qui si guarda che tutto funzioni, non la nitidezza: il 3D si accende solo per la foto e la misura, e piccolo
+		get_viewport().disable_3d = true
 	var partenza: int = Time.get_ticks_msec()
-	for i: int in 10:
+	for i: int in 3 if _lento else 10:
 		await get_tree().process_frame
-	print("COLLAUDO 10 fotogrammi in %d ms" % (Time.get_ticks_msec() - partenza))
+	print("COLLAUDO primi fotogrammi in %d ms" % (Time.get_ticks_msec() - partenza))
 	if not _telefono:
 		await _giro(_formato)
 	else:
@@ -112,6 +119,18 @@ func _ready() -> void:
 	get_tree().quit(0)
 
 
+## Il gioco sceglie la grafica dal sistema: su un computer che fa finta di essere un telefono prenderebbe quella da computer,
+## e foto, memoria e conteggi non direbbero niente del telefono (22/12: 279 MB invece di 120).
+func _controlla_profilo(formato: String) -> void:
+	var impostazioni: Node = get_node_or_null(^"/root/Impostazioni")
+	if impostazioni == null or not impostazioni.has_method(&"profilo_grafico"):
+		return
+	var usato: Resource = impostazioni.call(&"profilo_grafico")
+	_rapporto["profilo_gioco"] = String(usato.get(&"nome")) if usato != null else ""
+	if _rapporto["profilo_gioco"] != _rapporto["profilo"]:
+		push_error("collaudo: il formato %s vuole la grafica «%s», il gioco usa «%s»" % [formato, _rapporto["profilo"], _rapporto["profilo_gioco"]])
+
+
 func _giro(formato: String) -> void:
 	_rapporto = {
 		"versione": 1, "progetto": _piano["progetto"], "piattaforma": OS.get_name().to_lower().replace("os x", "macos"), "formato": formato,
@@ -124,12 +143,14 @@ func _giro(formato: String) -> void:
 			continue
 		await _tappa(t, formato)
 		_salva(formato)
+	_controlla_profilo(formato)
 	_rapporto["finito"] = true
 	_salva(formato)
 
 
 func _tappa(t: Dictionary, formato: String) -> void:
 	print("COLLAUDO %s: %s" % [formato, t["nome"]])
+	var orologio: PackedInt64Array = [Time.get_ticks_msec()]
 	if t.has("scena"):
 		seed(1942)
 		var vecchia: int = get_tree().current_scene.get_instance_id() if get_tree().current_scene != null else 0
@@ -146,6 +167,13 @@ func _tappa(t: Dictionary, formato: String) -> void:
 		await _azione(a)
 	for i: int in int(t.get("attesa", 30)):
 		await get_tree().process_frame
+	orologio.append(Time.get_ticks_msec())
+	if _lento:
+		get_viewport().scaling_3d_scale = 0.15   # qui e non all'avvio: il gioco sceglie la sua quando apre una scena
+		get_viewport().disable_3d = false
+		for i: int in FOTOGRAMMI_LENTI:
+			await get_tree().process_frame
+	orologio.append(Time.get_ticks_msec())
 	# "suono": true = si deve sentire qualcosa; un numero = il picco minimo in decibel (per distinguere gli spari dal mare)
 	var soglia: float = -60.0 if t.get("suono", false) is bool else float(t["suono"])
 	var picco: float = _senti()
@@ -171,7 +199,13 @@ func _tappa(t: Dictionary, formato: String) -> void:
 		var guai: Array[String] = Interfaccia.controlla(get_viewport(), Interfaccia.area_sicura(get_window()), _telefono or formato != "mac")
 		for g: String in guai:
 			_ascolto.errori.append({"tipo": "interfaccia", "testo": g, "dove": "%s/%s" % [formato, t["nome"]]})
+	orologio.append(Time.get_ticks_msec())
 	esito.merge(await _misura())
+	orologio.append(Time.get_ticks_msec())
+	if _lento:
+		print("COLLAUDO   attesa %d ms, 3D acceso %d, foto %d, misura %d" % [orologio[1] - orologio[0], orologio[2] - orologio[1], orologio[3] - orologio[2], orologio[4] - orologio[3]])
+	if _lento:
+		get_viewport().disable_3d = true
 	esito["audio_db"] = snappedf(picco, 0.1)
 	if t.has("suono") and picco < soglia:
 		var suonano: PackedStringArray = []
@@ -253,7 +287,7 @@ func _script_finiti() -> void:
 func _misura() -> Dictionary:
 	var vista: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vista, true)
-	for i: int in 4:
+	for i: int in 1 if _lento else 4:
 		await get_tree().process_frame
 	var compilati: int = _pipeline()
 	var giri: PackedFloat64Array = []
@@ -266,7 +300,7 @@ func _misura() -> Dictionary:
 	_tempi_script.clear()
 	var inizio: int = Time.get_ticks_usec()
 	var prima: int = inizio
-	while (giri.size() < FOTOGRAMMI_SOFTWARE) if _software else (Time.get_ticks_usec() - inizio < int(_secondi * 1e6)):
+	while (giri.size() < (FOTOGRAMMI_LENTI if _lento else FOTOGRAMMI_SOFTWARE)) if _software or _lento else (Time.get_ticks_usec() - inizio < int(_secondi * 1e6)):
 		await get_tree().process_frame
 		var ora: int = Time.get_ticks_usec()
 		giri.append((ora - prima) / 1000.0)
@@ -298,6 +332,7 @@ func _misura() -> Dictionary:
 		"memoria_mb": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1) if debug else null,
 		"processo_mb": _memoria_processo(),
 		"memoria_video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
+		"memoria_buffer_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, 0.1),
 		"memoria_texture_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"shader_compilati": (_pipeline() - compilati) if RenderingServer.get_current_rendering_method() != "gl_compatibility" else null,
 	}
