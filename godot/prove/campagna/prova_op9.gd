@@ -136,6 +136,7 @@ func prova_op9_s1_chi_non_ascolta() -> void:
 	chi._copione = [{"dopo": "due_posti", "finche": "davanti_al_fuoco", "fai": "vai", "dove": "nord", "quota": 900.0}] + dopo
 	chi.bravura = 0.5
 	while not b.finita and b.secondi() < 600.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	nota("al largo: %s a %.0f s" % [b.esito, b.secondi()])
@@ -189,6 +190,7 @@ func _nel_cerchio(passi: Array) -> Battaglia:
 	chi._copione = chi._copione.slice(0, 1) + passi
 	chi.bravura = 0.5
 	while not b.finita and not b.storia.scattati.has(&"rompe") and b.secondi() < 300.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b
@@ -222,6 +224,7 @@ func prova_op9_g1_chi_lo_abbatte() -> void:
 		b.eventi.clear()
 		if b.storia.scattati.has(&"male") and not b.storia.scattati.has(&"chi_glielo_dice"):
 			b.abbatti(&"ricognitore", 1, true)
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 		if b.storia.scattati.has(&"silenzio"):
@@ -235,6 +238,35 @@ func prova_op9_g1_chi_lo_abbatte() -> void:
 	verifica(not b.storia.scattati.has(&"racconta"), "op9-g1: chi è caduto non racconta")
 	uguale(dopo_il_silenzio, 0, "op9-g1: dopo il silenzio la nave non parla più")
 	verifica(senza_segno > 0, "op9-g1: chi arriva basso non ha segno finché non lo si vede")
+
+
+## op9-m2: due corse contro la stessa nave. Lei gira verso uno, l'altro la prende sul lato lungo; alla seconda la prua è bassa
+func prova_op9_m2_la_tenaglia() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-m2", 0.5, 1)
+	for id: StringName in [&"io_a_destra", &"sganciato_1", &"due_ore_dopo", &"eccola", &"sganciato_2", &"mia_2", &"non_spara_piu"]:
+		verifica(b.storia.scattati.has(id), "op9-m2: si passa da «%s»" % id)
+	verifica(b.storia.scattati[&"due_ore_dopo"] < 150.0, "op9-m2: la prima corsa non si trascina")
+	var lei: Nave = b.per_nave[&"musashi_b"]
+	verifica(lei.vivo and not lei.affonda, "op9-m2: in scena non affonda")
+	verifica(absf(lei.appruata - lei.appruata_voluta) < 0.01 and lei.appruata > 0.04, "op9-m2: la prua è scesa (%.3f rad)" % lei.appruata)
+	verifica((lei.assetto * Vector3(0.0, 0.0, -100.0)).y < -3.0, "op9-m2: e si vede")
+	verifica(lei.nodi < 7.0, "op9-m2: va piano (%.1f nodi)" % lei.nodi)
+
+
+## op9-m2: chi non sgancia mai ha comunque la seconda corsa, e perde solo alla fine
+func prova_op9_m2_chi_non_si_decide() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-m2").duplicate(true), 2)
+	var chi: PilotaMissione = PilotaMissione.per(&"op9-m2", 2) as PilotaMissione
+	chi.bravura = 0.5
+	chi._copione = chi._copione.filter(func(p: Dictionary) -> bool: return p.get("su") != ["musashi"])
+	chi._copione.push_front({"finche": "due_ore_dopo", "fai": "vai", "dove": "alto_1", "quota": 900.0})
+	while not b.finita and b.secondi() < 500.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	uguale(b.esito, &"vittoria", "op9-m2: la seconda corsa basta")
+	verifica(b.storia.scattati.has(&"mai_1") and not b.storia.scattati.has(&"mancata_1"), "op9-m2: la radio sa che non ha sganciato")
 
 
 ## op9-m3, il gesto: finché l'Akizuki spara non si passa. Con le mitragliatrici la si fa tacere, e da lì alla Zuiho non spara più nessuno

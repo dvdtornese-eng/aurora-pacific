@@ -17,7 +17,9 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 5.5 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
 | op10-g2 «Fino alle dieci» | A6M Zero | 6 minuti | [op10-g2.md](giocabili/op10-g2.md) |
+| op10-m1 «La spiaggia nera» | F4U Corsair | 4.3 minuti | [op10-m1.md](giocabili/op10-m1.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
+| op10-s1 «Uomini in mare» | F6F Hellcat | 4.2 minuti | [op10-s1.md](giocabili/op10-s1.md) |
 | op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5 minuti | [op10-s2.md](giocabili/op10-s2.md) |
 | op2-g1 «Ultima pattuglia sulla Shoho» | A6M Zero | 5 minuti | [op2-g1.md](giocabili/op2-g1.md) |
 | op2-g2 «La scorta del mattino» | A6M Zero | 4 minuti | [op2-g2.md](giocabili/op2-g2.md) |
@@ -47,6 +49,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-m3 «Il Mare di Bismarck» | B-25 Mitchell | 3.5 minuti | [op5-m3.md](giocabili/op5-m3.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 3.6 minuti | [op6-m2.md](giocabili/op6-m2.md) |
+| op6-m3 «Il porto di Rabaul» | SBD Dauntless | 4.1 minuti | [op6-m3.md](giocabili/op6-m3.md) |
 | op6-m4 «Armistice Day» | F4U Corsair | 5 minuti | [op6-m4.md](giocabili/op6-m4.md) |
 | op6-s1 «Le batterie di Bibilo Hill» | SBD Dauntless | 4.3 minuti | [op6-s1.md](giocabili/op6-s1.md) |
 | op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
@@ -54,6 +57,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
 | op7-m4 «Grandine su Truk» | F6F Hellcat | 5.5 minuti | [op7-m4.md](giocabili/op7-m4.md) |
+| op7-s2 «Bombe al buio» | TBF Avenger | 3.75 minuti | [op7-s2.md](giocabili/op7-s2.md) |
 | op8-g1 «La prima ondata» | A6M Zero | 5 minuti | [op8-g1.md](giocabili/op8-g1.md) |
 | op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
@@ -61,6 +65,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op9-g1 «Venti Zero per l'esca» | A6M Zero | 6.5 minuti | [op9-g1.md](giocabili/op9-g1.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
 | op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
+| op9-m2 «La Musashi nel Sibuyan» | TBF Avenger | 4.5 minuti | [op9-m2.md](giocabili/op9-m2.md) |
 | op9-m3 «Capo Engaño» | F6F Hellcat | 4.5 minuti | [op9-m3.md](giocabili/op9-m3.md) |
 | op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
 | op9-s2 «Guardia sul golfo» | P-38 Lightning | 5 minuti | [op9-s2.md](giocabili/op9-s2.md) |
@@ -170,6 +175,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `ali` | `chi` gruppo, `volte` numero, `entro_s` numero | ha battuto le ali almeno tante volte negli ultimi «entro_s» secondi. Un colpo d'ala è un'inclinazione oltre 38 gradi da una parte; si contano di fila, una parte e poi l'altra, a meno di 1,8 secondi l'uno dall'altro: chi vira resta piegato e non sta salutando | op1-g1 |
 | `a_terra` | `chi` gruppo, `dove` luogo | è fermo a terra entro 500 metri da quel punto della pista, o dal centro di quel ponte. Mai nelle missioni d'aria | op1-s1 |
 | `sentiero` | `chi` gruppo, `nave` ponte_o_pista, `errore` alto o basso o destra o sinistra o lento o veloce o buono, `da_m` numero, `a_m` numero, `secondi` numero | sta arrivando sul ponte di quella nave, o su quella pista della mappa (dal capo da cui parte la sua direzione), gli mancano fra «da_m» e «a_m» metri alla poppa, e da tanti secondi di fila ha quell'errore: è la voce dell'ufficiale di segnalazione. Un errore solo alla volta, il più grave; «destra» e «sinistra» sono da che parte sta l'aereo. A ruote su non è mai vera | op4-m3 |
+| `comando` | `quale` turbo o schivata o su o giu, `da` innesco, `secondi` numero | chi gioca lo ha fatto per tanti secondi in tutto, contati da quando è scattato l'innesco «da»: tutta potenza, la schivata, il muso su o giù di almeno 17 gradi. La usa la scuola di volo (modi/scuola.gd) | scuola |
 | `ordine` | `chi?` gruppi, `quale?` COVER o ATTACK o FORM UP o MY TARGET o BREAK o GO HOME, `contro?` gruppi | sta eseguendo un ordine del giocatore: «chi» quali gregari (se manca, uno qualunque), «quale» che ordine, «contro» il gruppo che stanno attaccando. Finisce quando la missione gli dà un altro compito o il bersaglio non c'è più | op8-m2 |
 
 <!-- fine:condizioni -->
@@ -198,6 +204,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
 | `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
 | `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
+| `sbanda` | `nave` nave, `gradi?` numero, `prua_gradi?` numero | una nave ferita che resta a galla si inclina piano fino a lì, un quarto di grado al secondo, e ci resta: «gradi» di lato (+ a dritta, − a sinistra, fino a 25), «prua_gradi» la prua che scende (fino a 6). Si vede e basta: non affonda e non rallenta (per quello c'è «nodi»). Chi manca resta com'è | op9-m2 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
 | `riconosci` | `gruppo` gruppo | da qui in poi l'HUD segna quel gruppo (o, dal formato 15, quella nave) per quello che è. Prima, con «visto_come» nel gruppo, un nemico aveva il segno degli amici oppure nessun segno, e chiunque poteva averne uno ambra che non dice di chi è; non era contato fra i nemici, ma i colpi lo prendevano lo stesso | op7-m3 |
 | `ponte` | `nave` portaerei, `stato` aperto o chiuso | chiude o riapre un ponte di volo agli appontaggi. Chiuso = nessun cavo ferma nessuno: chi tocca deve ridare motore e andare altrove. Chi è già sul ponte può partire | op4-m3 |
@@ -212,7 +219,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 
 | Tipo | Campi | Quando finisce | Serve da |
 |---|---|---|---|
-| `rotta` | `punti` rotta, `poi` gira o esci o avanti, `tesse?` si_no, `discesa?` numero | all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto. «tesse»: vedi scorta. Una formazione scende di 12 metri ogni 100; con «discesa» (dal formato 9) anche di più: 0,3 = 30 metri ogni 100, una planata a motori al minimo | G2 |
+| `rotta` | `punti` rotta, `poi` gira o esci o avanti, `tesse?` si_no, `discesa?` numero, `docile?` si_no | all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto. «tesse»: vedi scorta. Una formazione scende di 12 metri ogni 100; con «discesa» (dal formato 9) anche di più: 0,3 = 30 metri ogni 100, una planata a motori al minimo; con «docile» (dal formato 14) chi è colpito tira dritto invece di picchiare e scappare | G2 |
 | `segui` | `capo` gruppo, `scarto?` scarto | mai. Se il capo cade segue il giocatore, se è della stessa parte. Se il capo è un nemico gli resta in coda e gli spara, e non si cura di chi arriva: serve a mettere un inseguitore dietro a qualcuno («scarto» indietro di 200-300 metri) | G2 |
 | `scorta` | `gruppo` gruppo, `scarto` scarto, `ingaggia_m` numero, `tesse?` si_no | mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto. «tesse»: vero = chi si trova un nemico in coda non scappa, incrocia la rotta con il compagno finché il nemico c'è (tessitura di Thach) | G2 |
 | `attacca` | `gruppi` gruppi, `stile` passata o duello o coda, `insieme?` tenaglia o successione, `tesse?` si_no | quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo. «insieme» = prima di attaccare il gruppo prende posto sopra il bersaglio (tenaglia: dai due lati, tutti a un segnale; successione: in fila dall'alto, uno ogni 4 secondi), poi ognuno combatte il suo. Misurato: rende ai Wildcat che partono più in alto, agli Zero fa male: capitolo 13. «tesse»: vedi scorta | G2 |
@@ -288,6 +295,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op4-m3` per appontare: la voce che legge le palette (`sentiero`), la nave chiusa e quella aperta, gli aerei parcheggiati, il secondo tentativo, e per due parti della stessa missione unite da un taglio in nero
    - `op5-m1` per chi piomba alle spalle: un gruppo che entra accanto a dove si è in quel momento, la fuga dritta come gesto, un compagno da liberare cadendo dall'alto, l'arrivo dei nostri che chiude la caccia
    - `op5-m3` per le bombe che rimbalzano sull'acqua, per far tacere la contraerea a mitragliate prima di sganciare, per una nave colpita che ne sperona un'altra, e per una seconda strada a chi ha finito le bombe (la nave carica di benzina, con `esplode`)
+   - `op7-s2` per un bersaglio da riconoscere al buio: l'isolotto è un `bersaglio` di tipo `fumogeno` messo su una secca vera della mappa e segnato come le navi, un'eco per volta (due insieme si tradiscono: il segno piccolo di una nave ha la forma di una barca); il segno si spegne quando la bomba parte e torna dopo 9 secondi, così sul telefono non se ne sganciano due sulla stessa nave, con la minimappa spenta perché mostrerebbe solo le navi e rispenta dopo ogni `ripresa`; le navi ferme stanno in asse con chi arriva, perché di traverso una bomba sganciata in piano le scavalca
    - `op6-m4` per una scelta fatta col muso dell'aereo: tre gruppi, uno per nave, e prende quello a cui il giocatore va addosso (`distanza` e `punta`, un innesco per scelta che esclude gli altri due); agli altri due gruppi si ridà la stessa `picchiata` con un `errore_m` più largo, così la scelta conta senza condannare nessuno; la nave salvata rende un favore diverso nella seconda metà. E per un aereo che parte dal ponte a missione cominciata: `sul_ponte` insieme a `in_attesa`, poi `entra`. Una nave presa da due lati schiva solo quando un lato è libero (`naviga` con `schiva_m` più alto): è quello che rende utile fermare il primo gruppo
    - `op9-m3` per una scorta da far tacere prima della picchiata (i colpi delle mitragliatrici del giocatore su una nave, contati con `COLPO_NAVE`, spengono le sue batterie e fanno entrare i siluranti; chi la salta accende altre quattro batterie), e per una nave che salta in aria senza che nessuno sappia chi l'ha colpita
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.

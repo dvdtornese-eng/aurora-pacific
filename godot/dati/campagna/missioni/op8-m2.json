@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1944-06-19", "fuso": 10, "lat": 14.7, "lon": 143.5, "ora": 10.45, "livello": 0.25, "foschia": 0.1, "vento": [-6, 0, -1] },
  "area": { "centro": [-4000, 0], "raggio_m": 18000, "tetto_m": 7000, "richiamo": "op8-m2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "b6n": "b5n", "d4y": "b5n", "enterprise": "yorktown" },
+ "ripiego_modelli": {"enterprise": "yorktown"},
 
  "punti": {
   "raduno": [-12500, 5500, 1200],
@@ -69,6 +69,7 @@
 
  "obiettivi": [
   { "id": "flotta", "genere": "principale", "testo": "op8-m2.obiettivo.flotta",
+   "poi": ["enterprise"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "seconda", "secondi": 20 },
     { "tipo": "attivi", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 },

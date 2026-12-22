@@ -22,6 +22,7 @@ const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in
 const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
 const PORTATA_FIANCO: float = 520.0
 const MIRA_SU_CHI_VA_DRITTO: float = 0.5   ## chi vola diritto è un bersaglio facile per tutti: quota dell'errore che resta
+const LASCIA_IL_TAGLIO: float = 350.0     ## m
 const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo di chi non ha armi in caccia; e il metro con cui si misura l'errore di mira
 
 var profilo: ProfiliIA
@@ -37,6 +38,8 @@ var vietato: int = -1             ## id di un aereo che questo pilota non può s
 var libero: bool = true
 var stile: int = Stile.LIBERO
 var inseguibile: bool = false      ## chi gioca col volo semplice deve poterlo inseguire: davanti a lui serpeggia (Manovre.DANZA)
+var centro: Aereo = null           ## chi gioca, se la battaglia deve stargli attorno (Mischia); null = ognuno per conto suo
+var taglio_dopo: float = 0.0       ## s: prima di allora non tocca a lui tagliargli la strada
 var chiede_sgancio: bool = false
 
 # missione (aerei da attacco, siluranti, bombardieri) e casa
@@ -165,7 +168,8 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		if minac != null:
 			paura = minf(1.0, paura + 0.04)
 		chiede_sgancio = minac != null or sit.salute < 0.6 or sit.munizioni < 0.05     # anche da fuori: se no rientra subito
-		if not formato:
+		# chi sta tagliando la strada finisce il passaggio, a meno che non gli stiano addosso
+		if not formato and (manovra != Manovre.Tipo.TAGLIO or minac != null and sit.minaccia_dist < LASCIA_IL_TAGLIO or sit.salute < 0.5):
 			_scegli_obiettivo(a, sit)
 			Manovre.scegli(self, a, sit)
 	if formato:
@@ -189,6 +193,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		minac = null
 		minaccia_corrente = -1
 	Manovre.passo(self, a, sit.mondo, dt)
+	Manovre.resta(self, a)
 	_fuoco(a, dt)
 	_salva_la_velocita(a)
 	_salva_dal_suolo(a, sit.mondo)

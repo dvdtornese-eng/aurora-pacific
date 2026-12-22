@@ -82,7 +82,11 @@ def main():
     liscia = ndimage.gaussian_filter(np.clip(q, 0, None), 0.8)
     pendenza = ndimage.sobel(liscia, 1) + ndimage.sobel(liscia, 0)          # luce da nord-ovest
     blu = np.clip(128 + ridotta(np.arctan(pendenza / 900.0), misura) * 80, 0, 255)
-    Image.fromarray(np.dstack([rosso, verde, blu]).round().astype(np.uint8)).save(QUI / "carta.png")
+    # le coste restano esatte; profondità e rilievo a gradini che non si vedono, il rilievo solo a terra: nel gioco pesa 0,67 MB invece di 1,08.
+    # Non va compressa con perdita: la costa è scritta in un colore solo e si sposterebbe di due punti
+    verde = np.clip(np.round(verde / 4) * 4, 0, 255)
+    blu = np.where(rosso < 100, 128, np.clip(np.round(blu / 8) * 8, 0, 255))
+    Image.fromarray(np.dstack([rosso, verde, blu]).round().astype(np.uint8)).save(QUI / "carta.png", optimize=True)
     print(misura, (QUI / "carta.png").stat().st_size)
 
 

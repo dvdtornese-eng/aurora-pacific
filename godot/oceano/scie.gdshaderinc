@@ -123,7 +123,7 @@ Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
 		if (x < lungo * 1.05) {
 			float nasce = smoothstep(-5.0, 1.0, x);
 			float asse = semi + 0.8 + max(x - lungo * 0.06, 0.0) * 0.085;
-			float spesso = 1.4 + 3.8 * smoothstep(0.0, lungo * 0.22, x) + 0.4 * impronta;
+			float spesso = 1.4 + 3.8 * min(lungo / 60.0, 1.0) * smoothstep(0.0, lungo * 0.22, x) + 0.4 * impronta;
 			float dal = (al - asse + sfr * spesso * 1.7) / spesso;
 			float baffo = exp(-dal * dal) * nasce;
 			densa = baffo * (1.35 - 1.05 * smoothstep(lungo * 0.04, lungo * 0.38, x));
@@ -131,6 +131,10 @@ Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
 			float orlo = exp(-max(al - semi, 0.0) / (1.8 + 3.0 * t + 4.0 * max(sfr, 0.0))) * smoothstep(-2.0, 4.0, x);
 			densa = max(densa, exp(-max(al - semi, 0.0) / 1.3) * nasce * 0.75);
 			q = max(q, orlo * (0.45 + 0.20 * t));
+			// dietro la poppa sfuma nella scia: tagliata di netto lasciava una riga dritta sull'acqua attorno agli scafi piccoli
+			float resta = 1.0 - smoothstep(0.88, 1.05, x / lungo);
+			densa *= resta;
+			q *= resta;
 		}
 
 		// ---- acqua battuta dalle eliche: piena a poppa, poi merletto, poi solo liscia e chiara ----

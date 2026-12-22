@@ -3,6 +3,8 @@ extends Node3D
 ## Tutte le voci del volo passano di qui: un tetto unico con le priorità. Le voci nel mondo tengono la posizione vera e
 ## si rimettono in scena a ogni fotogramma (e allo scatto dell'origine).
 
+const DA_VICINO_DB: float = 3.0
+
 var tetto: int = 51
 var rubate: int = 0
 var rifiutate: int = 0
@@ -81,7 +83,6 @@ func _lettore(posizionale: bool) -> Node:
 		if not _liberi_3d.is_empty():
 			return _liberi_3d.pop_back()
 		var tre: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
-		tre.max_db = 0.0
 		tre.area_mask = 0
 		BusAudio.adatta(tre)
 		add_child(tre)
@@ -108,6 +109,9 @@ func applica(v: VoceAudio) -> void:
 	l.position = Mondo.in_scena(v.pos)
 	# da dentro, il mondo arriva più piano e più scuro; lontano, l'aria si mangia gli acuti
 	l.volume_db = v.db - (5.0 if nell_abitacolo else 0.0)
+	# più vicino di `unit` cresce ancora un poco e basta: senza, uno scoppio a 20 metri usciva a tutto volume qualunque
+	# fosse il suo db, e copriva motore e spari
+	l.max_db = minf(l.volume_db + DA_VICINO_DB, 0.0)
 	l.pitch_scale = altezza
 	l.attenuation_filter_cutoff_hz = (650.0 + 15000.0 * exp(-d / 700.0)) * (0.35 if nell_abitacolo else 1.0)
 	l.attenuation_filter_db = -30.0
