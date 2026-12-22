@@ -34,3 +34,19 @@ func prova_op8_m2_il_giorno_del_tiro_al_bersaglio() -> void:
 ## chi non la gioca perde la portaerei: nessuno la vince al posto suo
 func prova_op8_m2_senza_giocatore_la_flotta_perde() -> void:
 	uguale(_gioca(&"op8-m2", 0.0, 7, "medio", true).esito, &"sconfitta", "op8-m2: chi vola dritto e basta")
+
+
+## op8-g1: si copia il capo finché c'è. Chi lo segue lo sente dire «bene», e dopo sa scartare da solo
+func prova_op8_g1_la_prima_ondata() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-g1", 0.5, 3)
+	for id: StringName in [&"bravo", &"passati", &"scartati"]:
+		verifica(b.storia.scattati.has(id), "op8-g1: chi resta col capo passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"perso"), "op8-g1: chi resta col capo non lo perde")
+
+
+## chi tira dritto perde il capo di vista, sente che ha tardato, e i siluranti non arrivano alla virata
+func prova_op8_g1_chi_non_copia_il_capo() -> void:
+	var b: Battaglia = _gioca(&"op8-g1", 0.0, 7, "medio", true)
+	uguale(b.esito, &"sconfitta", "op8-g1: chi vola dritto e basta")
+	for id: StringName in [&"tardi", &"perso", &"in_ritardo"]:
+		verifica(b.storia.scattati.has(id), "op8-g1: chi non copia il capo passa da «%s»" % id)

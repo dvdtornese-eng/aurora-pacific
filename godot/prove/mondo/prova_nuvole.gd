@@ -924,3 +924,13 @@ func prova_al_crepuscolo_le_nuvole_non_sono_mai_nere() -> void:
 
 func _tinta(v: Vector3) -> Vector3:
 	return v / v.dot(Vector3(0.2126, 0.7152, 0.0722))
+
+
+## sul telefono la nuvola a due passi è un disegno ingrandito cinque volte: senza una lettura fitta del rumore tornava una
+## macchia sfocata con l'orlo da ritaglio. Lontano quella lettura non si paga
+func prova_le_nuvole_vicine_del_telefono_hanno_il_minuto() -> void:
+	var s: String = FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").get_slice("void fragment()", 1)
+	var vicino: String = s.get_slice("if (accanto > 0.0) {", 1).get_slice("\n\t}\n", 0)
+	uguale(vicino.count("texture("), 1, "una lettura in più, e solo da vicino")
+	verifica(vicino.contains("grana.xy * 5.3") and vicino.contains("roso"), "il rumore fitto fa i bozzi e rode l'orlo")
+	verifica(s.count("texture(") <= 7, "al più 7 letture per punto (%d)" % s.count("texture("))

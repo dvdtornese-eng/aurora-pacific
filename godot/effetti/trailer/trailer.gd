@@ -5,6 +5,7 @@ extends Node3D
 ## Opzioni (dopo `--`):
 ##   --profilo=high            --riprese=1,4        solo quelle
 ##   --fotogrammi=CARTELLA     salva ogni fotogramma (f0000.jpg, contati sul trailer intero); quelli che ci sono già non si rifanno
+##   --ritaglio=1280x720       si disegna un quadro più grande e se ne tiene il centro: ai bordi le nuvole appena entrate hanno la grana
 ##   --istanti=0.5,4.2         niente filmato: una foto a quei secondi del trailer, in --foto=CARTELLA
 ##   --ogni=0.1                una foto ogni tot secondi di ogni ripresa scelta
 ##   --dati=FILE.json          un altro copione
@@ -57,6 +58,7 @@ var _viste: Dictionary[int, VistaMezzo] = {}
 var _da_fare: Array[Dictionary] = []
 var _t: float = 0.0
 var _passo: int = 0
+var _quadro: Vector2i = Vector2i.ZERO     ## il pezzo di immagine che si tiene, al centro; zero = tutta
 var _riscaldo: Riscaldo = Riscaldo.new()
 var _titolo: TitoloFilm = TitoloFilm.new()
 
@@ -80,6 +82,8 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	_profilo = load("res://profili/%s.tres" % _opzioni["profilo"]) as ProfiloGrafico if _opzioni.has("profilo") else Impostazioni.profilo_grafico()
+	if _opzioni.has("ritaglio"):
+		_quadro = Vector2i(_opzioni["ritaglio"].get_slice("x", 0).to_int(), _opzioni["ritaglio"].get_slice("x", 1).to_int())
 	Mondo.scorre = false
 	Mondo.origine_spostata.connect(func(_s: Vector3) -> void: _palco.position = -Mondo.origine)
 	_palco.position = -Mondo.origine
@@ -135,11 +139,18 @@ func _gira(scelte: Array[int]) -> void:
 		var pronta: bool = false
 		for i: int in range(primo, roundi(float(q["a"]) * FPS)):
 			var via: String = "%s/f%04d.jpg" % [_opzioni.get("fotogrammi", ""), i]
-			if _opzioni.has("fotogrammi") and not pronta and FileAccess.file_exists(via):
+			if _opzioni.has("fotogrammi") and FileAccess.file_exists(via):
+				pronta = false                       # si disegna solo ciò che manca: dopo un salto si rimonta la ripresa e la si scalda da capo
 				continue
 			await get_tree().process_frame           # si tocca la scena solo dopo l'attesa: se no l'ultimo fotogramma di prima si rovina
 			if not pronta:
-				_prepara(n)
+				# il primo disegno dopo uno stacco si butta: le nuvole non hanno ancora la loro storia ed escono piene di grana
+				for volta: int in 2:
+					_prepara(n)
+					_avanza(float(i) * DT - float(q["da"]))
+					if volta == 0:
+						await RenderingServer.frame_post_draw
+						await get_tree().process_frame
 				pronta = true
 				print("RIPRESA %d «%s» dal fotogramma %d" % [n, ripresa.nome, i])
 			_avanza(float(i) * DT - float(q["da"]))
@@ -178,6 +189,8 @@ func _fotografa(scelte: Array[int]) -> void:
 func _salva(via: String, buona: float) -> void:
 	var im: Image = get_viewport().get_texture().get_image()
 	im.convert(Image.FORMAT_RGB8)
+	if _quadro != Vector2i.ZERO:
+		im = im.get_region(Rect2i((im.get_size() - _quadro) / 2, _quadro))
 	im.save_jpg(via, buona)
 
 
@@ -218,7 +231,9 @@ func _prepara(n: int) -> void:
 	_da_fare = ripresa.eventi.duplicate()
 	_passo = 0
 	_t = -VoloFilm.PRIMA
-	_titolo.testo(film["titolo"], ripresa.dati.get("titolo", {}))
+	_titolo.testo(film["titolo"], ripresa.dati.get("titolo", {}), Vector2(_quadro) / Vector2(get_tree().root.size))
+	# la camera va al suo posto prima di volare fino all'inizio: il pilota decide da lì se è vicino, se no la sua testa dipende dalla ripresa di prima
+	_camera.global_transform = Transform3D(ripresa.camera(0.0).basis, Mondo.in_scena(ripresa.camera(0.0).origin))
 	_avanza(0.0)
 	_riscaldo.quanti = RISCALDO                  # si scalda sul primo fotogramma che si vede, dovunque si cominci
 
@@ -244,6 +259,8 @@ func _avanza(t: float) -> void:
 		_effetti.fotogramma(dt)
 	var c: Transform3D = ripresa.camera(_t)
 	_camera.fov = ripresa.campo(_t)
+	if _quadro != Vector2i.ZERO:
+		_camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(_camera.fov) * 0.5) * float(get_tree().root.size.y) / _quadro.y))
 	_camera.near = ripresa.vicino()
 	_camera.global_transform = Transform3D(c.basis, Mondo.in_scena(c.origin))
 	_titolo.mostra(_t, ripresa.durata)
