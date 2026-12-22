@@ -51,7 +51,7 @@ I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.js
 
 La terra che nella realtà continua oltre la mappa finisce in una costa inventata, lontano dalla zona di gioco: è scritto in `da_verificare`.
 
-## Le case vere (Tokyo e Kanoya)
+## Le case vere (Tokyo, Kanoya, Oahu, Clark)
 
 `isole/case_alte.gd` (`CaseAlte`) mette attorno alla camera i modelli di `mezzi/citta/tokyo` (Meshy, CC0): Tokyo e Yokohama 949 mila case,
 paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltre il raggio resta la città dipinta sul terreno.
@@ -64,7 +64,11 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
   lontani un tetto solo per ogni fila di quattro. Distanze per profilo in `SCELTE` (browser: 120 m, 220 m, 1.500 m).
 - **Peso nel browser**: al peggio 529 mila triangoli e 71 ordini di disegno tutto attorno alla camera, circa un terzo sullo schermo; i tetti stanno in
   `prove/mondo/prova_case_alte.gd`. Primo giro 29 ms, in volo 0,1 ms a fotogramma. Nel browser le case non fanno ombra.
-- **Scarico**: pacchetto `citta-tokyo`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
+- **Oahu e Clark** (`isole/cuoci/paesi.py oahu luzon`, pochi secondi, sempre dopo `filari.py`): 13 fra paesi e campi di caserme a Oahu, 7 a Clark,
+  scritti a mano in cima al file; modelli `mezzi/citta/pacifico`. Toglie gli alberi da sotto le case. Sotto i 200 isolati una mappa ha solo
+  paesi e si vedono 1,7 volte più lontano (`PIU_IN_LA`). Le case piccole: capanne di foglie a Clark, la casa grande rimpicciolita a Oahu
+  (`piccole` in `isole.json`). La pianta delle vie è ricostruita [DA VERIFICARE].
+- **Scarico**: pacchetto `citta-tokyo` o `citta-pacifico`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
 - **Non ci sono ancora**: i palazzi in muratura del centro, attorno al palazzo imperiale, che restano dipinti.
 
 ## Alberi lontani, savana e bordi netti (22/12)
