@@ -43,7 +43,7 @@
 | kawakaze | cacciatorpediniere | -3438, -1814 | 118 | 0 |
 | hayashio | cacciatorpediniere | 1762, 1478 | 130 | 11 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `hayashio` usa `fubuki`, `kawakaze` usa `fubuki`.
+Finché manca il modello giusto: `hayashio` usa `fubuki`, `kawakaze` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

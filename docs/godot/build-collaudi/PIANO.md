@@ -8,7 +8,9 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 | Quando | Che cosa | Dove |
 |---|---|---|
 | ogni modifica a `godot/` su main; dai rami a mano | struttura, compilazione, prove della logica, **partita coi pollici con le soglie**, script, scene, licenze, segreti, controprove, un telefono con OpenGL; **il gioco nel browser**: la pagina di tornil.it coi suoi pacchetti, aperta e giocata in Chromium, WebKit e Safari vero | `godot-prove.yml` (a mano si può scegliere «solo: browser») |
-| ogni notte | foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac) | `godot-prove.yml` |
+| **prima di andare online**, dal ramo di chi unisce o consegna: `godot/strumenti/collaudi/candidato.sh` | tutto ciò che serve per pubblicare, su una dozzina di macchine insieme: prove in cinque parti, controlli, pesi dei pacchetti, ogni missione coi soli suoi file, partita coi pollici, sei browser. Se è verde resta la pagina pronta; quando gli stessi file arrivano su main le prove non si rifanno | `godot-prove.yml`, solo = consegna |
+| ogni notte | le stesse prove di main da capo, importazione da zero compresa | `godot-prove.yml` |
+| a mano, solo = tutto (ferme finché Davide non richiede le app) | foto e misure coi disegni delle app in 5 schermi (iPhone e iPad dritti e di lato, Mac) | `godot-prove.yml` |
 | **in pausa dal 22/12** (prima la webapp, decisione di Davide) | esportazione da Linux e avvio vero su Mac, Windows, simulatori di iPhone e iPad, emulatori Android | `godot-piattaforme.yml`, solo a mano |
 
 Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.

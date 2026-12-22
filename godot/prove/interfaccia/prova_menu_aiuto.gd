@@ -29,12 +29,9 @@ static func prima() -> Dictionary:
 	aerei_finti()
 	CatalogoHangar.cartella_aerei = BASE + "/aerei/"
 	CatalogoHangar.cartella_dati = BASE + "/dati/"
-	# carriera usa e getta, e i dati del volo libero (finti) così i tre modi si vedono
+	# carriera usa e getta
 	ComuneConto.svuota(BASE + "/carriera")
 	Archivio.apri(ServizioLocale.new(BASE + "/carriera"))
-	for modo: String in ["dogfight", "libera"]:
-		scrivi_json(BASE + "/modi/%s.json" % modo, {"id": modo})
-	SceltaVolo.cartella_libera = BASE + "/modi/"
 	SceltaVolo.missione_campagna = &"op3-m1"
 	SceltaVolo.aereo = &""
 	SceltaVolo.livrea = &""
@@ -52,7 +49,6 @@ static func dopo(valori: Dictionary) -> void:
 		Impostazioni.scrivi(voce, valori[voce])
 	CatalogoHangar.cartella_aerei = "res://mezzi/aerei/"
 	CatalogoHangar.cartella_dati = "res://dati/aerei/"
-	SceltaVolo.cartella_libera = Campagna.CARTELLA + "missioni/"
 	Archivio.chiudi()
 	MenuPrincipale.scena_conto = "res://interfaccia/conto/conto.tscn"
 	KitMenu.punto_finto = 0.0

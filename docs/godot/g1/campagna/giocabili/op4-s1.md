@@ -39,7 +39,7 @@
 | harusame | cacciatorpediniere | -22600, 10400 | 140 | 12 |
 | murasame | cacciatorpediniere | -25000, 8300 | 320 | 15 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `samidare` usa `fubuki`, `harusame` usa `fubuki`, `murasame` usa `fubuki`.
+Finché manca il modello giusto: `samidare` usa `fubuki`, `harusame` usa `fubuki`, `murasame` usa `fubuki`.
 
 ## Come va, secondo per secondo
 
