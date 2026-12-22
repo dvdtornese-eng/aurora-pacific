@@ -35,6 +35,20 @@ func _arriva_sul_ponte(come: String, da: Array, rotta: float) -> void:
 	verifica(vicini < 150.0, "arriva sul ponte partendo %s (%.0f m)" % [come, vicini])
 
 
+## op4-s2: la stessa condizione a tempo scritta in due inneschi si contava due volte, e tre secondi ne duravano uno e mezzo
+func prova_una_condizione_scritta_due_volte_conta_una_volta() -> void:
+	var vista: Dictionary = {"tipo": "osservato", "cosa": "cv", "entro_m": 20000, "secondi": 4}
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 9000], 0, 0)],
+		"inneschi": [{"id": "uno", "se": vista, "allora": []}, {"id": "due", "se": vista.duplicate(true), "allora": []}]}))
+	b.giocatore.pos = b.luogo(&"cv") + Vector3(0.0, 300.0, 6000.0)
+	b.giocatore.assetto = Quaternion.IDENTITY
+	b.giocatore.vel = Vector3(0.0, 0.0, -110.0)
+	_vola(b, 3.0)
+	verifica(not b.storia.scattati.has("uno"), "a tre secondi non è ancora scattata")
+	_vola(b, 3.0)
+	vicino(b.storia.scattati.get("uno", 0.0), 4.0, 0.6, "scatta a quattro")
+
+
 ## op1-m2: chi è già tornato a casa vivo doveva parlare e taceva; tace solo chi è caduto
 func prova_parla_chi_e_uscito_vivo() -> void:
 	var va: Dictionary = {"tipo": "rotta", "punti": [[0, 3000, 11600]], "poi": "esci"}

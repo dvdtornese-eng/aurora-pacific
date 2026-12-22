@@ -31,7 +31,7 @@ export function progetto(nome) {
   const p = IMPOSTAZIONI.progetti[nome] || { via: nome };
   const via = path.resolve(RADICE, p.via);
   if (!fs.existsSync(path.join(via, 'project.godot'))) throw new Error(`${nome}: non c'è un progetto Godot in ${p.via}`);
-  return { nome: IMPOSTAZIONI.progetti[nome] ? nome : path.basename(via), via, prestiti: p.prestiti || [], piano: p.piano || 'collaudo/piano.json' };
+  return { nome: IMPOSTAZIONI.progetti[nome] ? nome : path.basename(via), via, prestiti: p.prestiti || [], piano: p.piano || 'collaudo/piano.json', attesaDi: p.attesa_di || '' };
 }
 
 function copiaSeCambia(da, a) {
@@ -108,7 +108,7 @@ export function piano(p, altro = {}, altroPiano = '') {
   if (!fs.existsSync(via)) throw new Error(`${p.nome}: manca ${altroPiano || p.piano} (le tappe da fotografare e misurare)`);
   const f = Object.entries(IMPOSTAZIONI.formati);
   return {
-    ...leggiJson(via), progetto: p.nome,
+    attesa_di: p.attesaDi, ...leggiJson(via), progetto: p.nome,
     profili: Object.fromEntries(f.map(([n, x]) => [n, x.profilo])), tacche: Object.fromEntries(f.map(([n, x]) => [n, x.tacca])), ...altro,
   };
 }
@@ -130,6 +130,9 @@ export function importa(g, dove) {
   const caduto = r.signal === 'SIGABRT' || r.signal === 'SIGSEGV' || r.status > 128, perso = e.length > 0 && e.every((x) => /Can't find file '.*' during file reimport/.test(x));
   if (caduto || perso) {
     console.log(`Godot è caduto o si è perso mentre importava (${r.signal ?? r.status}${perso ? `, ${e[0]}` : ''}): secondo giro`);
+    // l'elenco dei file rimasto a metà fa sbagliare anche il secondo giro (visto su GitHub il 22/12): si rifà da capo, le importazioni finite restano
+    const editor = path.join(dove, '.godot/editor');
+    for (const f of fs.existsSync(editor) ? fs.readdirSync(editor) : []) if (f.startsWith('filesystem_cache')) fs.rmSync(path.join(editor, f));
     ({ r, e } = giro());
   }
   if (r.status !== 0 || e.length) throw new Error(`importazione non riuscita (uscita ${r.status ?? r.signal})\n${e.slice(0, 10).join('\n')}`);
