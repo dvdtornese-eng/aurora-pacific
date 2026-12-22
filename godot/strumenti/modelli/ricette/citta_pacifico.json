@@ -1,0 +1,1042 @@
+{
+ "id": "pacifico",
+ "nome": "Villaggi e piantagioni delle isole, 1942: casa con veranda, capanna, magazzino di lamiera, ciminiera",
+ "uso": "Oahu (op1-m1) e i villaggi delle altre isole: tante copie, un materiale solo",
+ "riquadro": 512,
+ "edifici": [
+  {
+   "id": "casa_grande",
+   "nome": "Casa di legno a un piano con veranda e tetto di lamiera",
+   "originale": "depot.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "pezzi": 1,
+    "togli": [
+     {
+      "x": [
+       -2,
+       -0.062
+      ],
+      "y": [
+       -0.45,
+       1
+      ]
+     },
+     {
+      "y": [
+       -0.147,
+       1
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "x": [
+       0.779,
+       2
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "y": [
+       -2,
+       -0.882
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "x": [
+       -0.04,
+       0.758
+      ],
+      "y": [
+       -0.855,
+       -0.235
+      ],
+      "z": [
+       -0.19,
+       -0.03
+      ]
+     },
+     {
+      "x": [
+       -2,
+       -0.062
+      ],
+      "z": [
+       -1,
+       -0.04
+      ],
+      "salvo": [
+       {
+        "x": [
+         -0.104,
+         -0.076
+        ],
+        "y": [
+         -0.514,
+         -0.486
+        ]
+       },
+       {
+        "x": [
+         -0.249,
+         -0.221
+        ],
+        "y": [
+         -0.514,
+         -0.486
+        ]
+       },
+       {
+        "x": [
+         -0.384,
+         -0.356
+        ],
+        "y": [
+         -0.514,
+         -0.486
+        ]
+       },
+       {
+        "x": [
+         -0.104,
+         -0.076
+        ],
+        "y": [
+         -0.869,
+         -0.841
+        ]
+       },
+       {
+        "x": [
+         -0.249,
+         -0.221
+        ],
+        "y": [
+         -0.869,
+         -0.841
+        ]
+       },
+       {
+        "x": [
+         -0.384,
+         -0.356
+        ],
+        "y": [
+         -0.869,
+         -0.841
+        ]
+       }
+      ]
+     }
+    ],
+    "copia": [
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.72
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "giro": 90,
+      "porta": [
+       0.41,
+       0.355,
+       0
+      ],
+      "via": {
+       "x": [
+        0.745,
+        0.8
+       ],
+       "y": [
+        -0.87,
+        -0.16
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      }
+     },
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.72
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "giro": -90,
+      "porta": [
+       -0.41,
+       0.355,
+       0
+      ],
+      "via": {
+       "x": [
+        -0.085,
+        -0.03
+       ],
+       "y": [
+        -0.87,
+        -0.16
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      }
+     },
+     {
+      "scatola": {
+       "x": [
+        -0.055,
+        0.2
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.12
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.46,
+        0.775
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.12
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.7,
+        0.78
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.19
+       ],
+       "y": [
+        -0.185,
+        -0.135
+       ],
+       "z": [
+        -0.12,
+        -0.035
+       ]
+      },
+      "specchio": [
+       "x",
+       0.345
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        -0.055,
+        0.19
+       ],
+       "y": [
+        -0.19,
+        -0.135
+       ],
+       "z": [
+        -1,
+        -0.03
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.47,
+        0.775
+       ],
+       "y": [
+        -0.19,
+        -0.135
+       ],
+       "z": [
+        -1,
+        -0.03
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.42,
+        2
+       ]
+      },
+      "specchio": [
+       "x",
+       0.42
+      ],
+      "via": {
+       "x": [
+        -0.0615,
+        0.42
+       ]
+      }
+     },
+     {
+      "scatola": {
+       "x": [
+        -0.45,
+        -0.0615
+       ]
+      },
+      "porta": [
+       0.115,
+       0,
+       0
+      ],
+      "via": {
+       "x": [
+        -2,
+        0.049
+       ]
+      }
+     }
+    ]
+   },
+   "scala": 10.5,
+   "passo": 0.17,
+   "gonfia": 0.06,
+   "briciole": 2,
+   "triangoli": 300,
+   "tinte": {
+    "muri": {
+     "colore": "#B4B09C",
+     "forza": 0.7
+    },
+    "tetto": {
+     "colore": "#86695A",
+     "forza": 0.8
+    }
+   },
+   "lontana": {
+    "nome": "casa_grande_lontana",
+    "passo": 0.3,
+    "triangoli": 56,
+    "gonfia": 0.2
+   }
+  },
+  {
+   "id": "casa_piccola",
+   "nome": "Capanna di legno col tetto di foglie",
+   "originale": "depot.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "pezzi": 1,
+    "togli": [
+     {
+      "x": [
+       -2,
+       -0.062
+      ]
+     },
+     {
+      "y": [
+       -0.147,
+       1
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "x": [
+       0.779,
+       2
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "y": [
+       -2,
+       -0.882
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "x": [
+       -0.04,
+       0.758
+      ],
+      "y": [
+       -0.855,
+       -0.235
+      ],
+      "z": [
+       -0.19,
+       -0.03
+      ]
+     }
+    ],
+    "copia": [
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.72
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "giro": 90,
+      "porta": [
+       0.41,
+       0.355,
+       0
+      ],
+      "via": {
+       "x": [
+        0.745,
+        0.8
+       ],
+       "y": [
+        -0.87,
+        -0.16
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      }
+     },
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.72
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "giro": -90,
+      "porta": [
+       -0.41,
+       0.355,
+       0
+      ],
+      "via": {
+       "x": [
+        -0.085,
+        -0.03
+       ],
+       "y": [
+        -0.87,
+        -0.16
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      }
+     },
+     {
+      "scatola": {
+       "x": [
+        -0.055,
+        0.2
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.12
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.46,
+        0.775
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.12
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.7,
+        0.78
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.19
+       ],
+       "y": [
+        -0.185,
+        -0.135
+       ],
+       "z": [
+        -0.12,
+        -0.035
+       ]
+      },
+      "specchio": [
+       "x",
+       0.345
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        -0.055,
+        0.19
+       ],
+       "y": [
+        -0.19,
+        -0.135
+       ],
+       "z": [
+        -1,
+        -0.03
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.47,
+        0.775
+       ],
+       "y": [
+        -0.19,
+        -0.135
+       ],
+       "z": [
+        -1,
+        -0.03
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.42,
+        2
+       ]
+      },
+      "specchio": [
+       "x",
+       0.42
+      ],
+      "via": {
+       "x": [
+        -2,
+        0.42
+       ]
+      }
+     }
+    ]
+   },
+   "scala": 8.5,
+   "passo": 0.15,
+   "briciole": 2,
+   "triangoli": 240,
+   "tinte": {
+    "muri": {
+     "colore": "#7C6348",
+     "forza": 0.8
+    },
+    "tetto": {
+     "colore": "#8A7856",
+     "forza": 0.9
+    }
+   },
+   "lontana": {
+    "nome": "casa_piccola_lontana",
+    "passo": 0.3,
+    "triangoli": 36
+   }
+  },
+  {
+   "id": "capannone",
+   "nome": "Magazzino di lamiera ondulata",
+   "originale": "depot.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "pezzi": 1,
+    "togli": [
+     {
+      "x": [
+       -2,
+       -0.062
+      ]
+     },
+     {
+      "y": [
+       -0.147,
+       1
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "x": [
+       0.779,
+       2
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "y": [
+       -2,
+       -0.882
+      ],
+      "z": [
+       -1,
+       -0.025
+      ]
+     },
+     {
+      "x": [
+       -0.04,
+       0.758
+      ],
+      "y": [
+       -0.855,
+       -0.235
+      ],
+      "z": [
+       -0.19,
+       -0.03
+      ]
+     }
+    ],
+    "copia": [
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.72
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "giro": 90,
+      "porta": [
+       0.41,
+       0.355,
+       0
+      ],
+      "via": {
+       "x": [
+        0.745,
+        0.8
+       ],
+       "y": [
+        -0.87,
+        -0.16
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      }
+     },
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.72
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "giro": -90,
+      "porta": [
+       -0.41,
+       0.355,
+       0
+      ],
+      "via": {
+       "x": [
+        -0.085,
+        -0.03
+       ],
+       "y": [
+        -0.87,
+        -0.16
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      }
+     },
+     {
+      "scatola": {
+       "x": [
+        -0.055,
+        0.2
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.12
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.46,
+        0.775
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.12
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.7,
+        0.78
+       ],
+       "y": [
+        -0.885,
+        -0.855
+       ],
+       "z": [
+        -1,
+        -0.035
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.0,
+        0.19
+       ],
+       "y": [
+        -0.185,
+        -0.135
+       ],
+       "z": [
+        -0.12,
+        -0.035
+       ]
+      },
+      "specchio": [
+       "x",
+       0.345
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        -0.055,
+        0.19
+       ],
+       "y": [
+        -0.19,
+        -0.135
+       ],
+       "z": [
+        -1,
+        -0.03
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.47,
+        0.775
+       ],
+       "y": [
+        -0.19,
+        -0.135
+       ],
+       "z": [
+        -1,
+        -0.03
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.515
+      ]
+     },
+     {
+      "scatola": {
+       "x": [
+        0.42,
+        2
+       ]
+      },
+      "specchio": [
+       "x",
+       0.42
+      ],
+      "via": {
+       "x": [
+        -2,
+        0.42
+       ]
+      }
+     }
+    ],
+    "ripeti": [
+     {
+      "asse": "x",
+      "da": 0.5,
+      "a": 0.7,
+      "volte": 2
+     }
+    ]
+   },
+   "scala": 17,
+   "passo": 0.3,
+   "briciole": 3,
+   "triangoli": 280,
+   "tinte": {
+    "muri": {
+     "colore": "#8E938E",
+     "forza": 0.85
+    },
+    "tetto": {
+     "colore": "#9A9A96",
+     "forza": 0.7
+    }
+   },
+   "lontana": {
+    "nome": "capannone_lontano",
+    "passo": 0.6,
+    "triangoli": 44
+   }
+  },
+  {
+   "id": "ciminiera",
+   "nome": "Ciminiera di mattoni",
+   "originale": "fabbrica.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "togli": [
+     {
+      "x": [
+       -2,
+       0.389
+      ]
+     }
+    ],
+    "tappa": true
+   },
+   "scala": 28,
+   "passo": 0.5,
+   "briciole": 6,
+   "triangoli": 190,
+   "lontana": {
+    "nome": "ciminiera_lontana",
+    "passo": 1.4,
+    "triangoli": 40
+   }
+  }
+ ],
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "case e magazzino: «Frontier Supply Depot», dalla Community di Meshy (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), file del Mac di Davide del 20/10/2026 (data nel nome del file); originale di circa 230.000 triangoli, fuori dal repository; ciminiera: https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8 «Industrial Brick Factory Building»",
+   "autore": "rg6166328 (case e magazzino) e SonicBadger796 [DA VERIFICARE] (ciminiera), Community di Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/citta.py): dallo stesso edificio di legno e lamiera una casa con veranda, una capanna e un magazzino; via merci, bandiera e scritta; riduzione a meno di 300 triangoli, colori cotti in una texture sola."
+  },
+  {
+   "file": "*.webp",
+   "origine": "colori degli stessi due originali, con le ombre degli angoli; pareti e tetti ridipinti",
+   "autore": "rg6166328 e SonicBadger796 [DA VERIFICARE], Community di Meshy",
+   "licenza": "cc0",
+   "modifiche": "cotta in Blender"
+  }
+ ],
+ "da_rifare": [
+  "La capanna di foglie è una casetta di legno col tetto color paglia: un originale di nipa con licenza buona non l'ho trovato."
+ ]
+}

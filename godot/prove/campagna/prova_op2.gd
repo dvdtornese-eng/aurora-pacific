@@ -111,6 +111,31 @@ func prova_un_colpo_e_ti_inseguono() -> void:
 	uguale(fermo.vivi(&"kate2"), 2, "e un aerosilurante brucia")
 
 
+## il segno ambra sta su chi va fermato adesso, e torna sui compagni solo quando la radio dice di tornare da loro. Se resta sui
+## compagni, chi gioca col pollice li segue da vicino mentre glieli abbattono (22/12: 5 vittorie su 8, poi 12 su 12)
+func prova_il_segno_e_su_chi_va_fermato() -> void:
+	var b: Battaglia = Battaglia.new()
+	var dati: Dictionary = Campagna.missione(&"op2-g2").duplicate(true)
+	b.prepara(dati, 1)
+	b.passo(ComandiVolo.new())
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["scorta"] = 0
+	for nome: StringName in [&"bassi", &"stretti"]:
+		b.entra(nome)
+	for passo: Array in [["", ["kate1", "kate2"]], ["due_alti", []], ["mi_guardano", ["kate1"]], ["bassi", ["bassi"]], ["contro_di_me", ["kate1"]],
+			["altri_due", ["stretti"]], ["anche_questi", ["kate1"]], ["due_dietro", []], ["lasciateli", ["kate1"]]]:
+		if passo[0] != "":
+			b.storia.scattati[passo[0]] = b.secondi()
+		var attesi: Array = []
+		for nome: String in passo[1]:
+			for m: Mezzo in b.mezzi_di(StringName(nome)):
+				attesi.append(m.id)
+		var visti: Array = Array(o.segnati(b, dati, false))
+		attesi.sort()
+		visti.sort()
+		uguale(visti, attesi, "da «%s» si segna %s" % [passo[0], passo[1]])
+
+
 ## il cacciatorpediniere resta nella rada solo se i siluranti ci arrivano tutti e con i cannoni fermi
 func prova_la_rada_di_tulagi() -> void:
 	_si_vince_e_si_perde(&"op2-m2")

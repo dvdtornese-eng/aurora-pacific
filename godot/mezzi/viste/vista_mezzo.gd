@@ -6,9 +6,11 @@ extends Node3D
 
 const SI_FERMA_IN: float = 5.0           ## s che ci mette l'elica di un motore piantato [stima]
 const GIRI_MAX: float = 150.0            ## rad/s dell'elica a tutta manetta (circa 1.430 giri al minuto)
-## fra questi due regimi (rad/s) le pale lasciano il posto al disco
-const PALE_FINO_A: float = 22.0
-const DISCO_DA: float = 55.0
+## Sotto il primo regime (rad/s) si vedono le pale, sopra il secondo il disco; in mezzo resta quello che c'era. Il motore al minimo
+## fa 30-37 rad/s, dove l'occhio vede già il disco: a metà strada non ci si ferma mai, se no le pale restano bucherellate.
+const PALE_FINO_A: float = 20.0
+const DISCO_DA: float = 27.0
+const SCAMBIO: float = 0.35              ## s: quanto dura il passaggio dalle pale al disco
 
 static var _avvisati: Dictionary[StringName, bool] = {}   ## tipi senza modello già detti
 var mezzo: Mezzo
@@ -16,6 +18,7 @@ var scheda: SchedaMezzo
 var profilo: ProfiloGrafico
 var _eliche: Array[Node3D] = []           ## gli aerei, e l'idrovolante che naviga come una nave
 var _dischi: Array[MeshInstance3D] = []
+var _mosse: PackedFloat32Array = []       ## una per elica: 0 = pale, 1 = disco; −1 = ancora da decidere
 var _spento: float = 0.0                  ## quanto ha già rallentato l'elica del motore fermo: 1 = ferma
 var _fase: float = 0.0
 var _pos_a: Vector3
@@ -67,29 +70,38 @@ func _monta_eliche() -> void:
 			d.position = (n as Node3D).position
 			d.visibility_range_end = Vestito.stacco_di(scheda, profilo)
 			_dischi.append(d)
+			_mosse.append(-1.0)
 
 
 ## `fermo`: il lato del motore che non gira più. La sua elica rallenta fino a mostrare le pale, ferme
 func _gira_eliche(giri: float, delta: float, fermo: int = 0) -> void:
 	_spento = move_toward(_spento, 1.0, delta / SI_FERMA_IN) if fermo != 0 else 0.0
-	for e: Node3D in _eliche:
-		var suoi: float = _giri_di(e, giri, fermo)
-		e.rotate_object_local(Vector3.BACK, -suoi * delta * verso_di(e))
-		if e is GeometryInstance3D and not _dischi.is_empty():
-			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", smoothstep(PALE_FINO_A, DISCO_DA, suoi))
 	# le strisce scorrono piano nel verso dell'elica, come le vede l'occhio
 	_fase = fposmod(_fase - 5.0 * delta, TAU)
-	for i: int in _dischi.size():
+	for i: int in _eliche.size():
+		var e: Node3D = _eliche[i]
+		var suoi: float = _giri_di(e, giri, fermo)
+		e.rotate_object_local(Vector3.BACK, -suoi * delta * verso_di(e))
+		if i >= _dischi.size():
+			continue
+		_mosse[i] = quanto_mossa(_mosse[i], suoi, delta)
+		if e is GeometryInstance3D:
+			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", _mosse[i])
 		var d: MeshInstance3D = _dischi[i]
-		var mosso: float = smoothstep(PALE_FINO_A, DISCO_DA, _giri_di(_eliche[i], giri, fermo))
-		d.visible = mosso > 0.0
+		d.visible = _mosse[i] > 0.0
 		if d.visible:
-			d.set_instance_shader_parameter(&"forza", mosso)
-			d.set_instance_shader_parameter(&"fase", _fase * verso_di(_eliche[i]))
+			d.set_instance_shader_parameter(&"forza", _mosse[i])
+			d.set_instance_shader_parameter(&"fase", _fase * verso_di(e))
 
 
 func _giri_di(elica: Node3D, giri: float, fermo: int) -> float:
 	return giri * (1.0 - _spento) if fermo != 0 and elica.position.x * fermo > 0.0 else giri
+
+
+## quanto le pale hanno lasciato il posto al disco, da `prima`: 0 o 1, e in mezzo solo per il tempo dello scambio
+static func quanto_mossa(prima: float, giri: float, delta: float) -> float:
+	var arrivo: float = 1.0 if giri > DISCO_DA or (giri > PALE_FINO_A and prima > 0.5) else 0.0
+	return arrivo if prima < 0.0 else move_toward(prima, arrivo, delta / SCAMBIO)
 
 
 ## 1 = oraria vista dalla cabina. Sul P-38 l'elica di sinistra gira al contrario, così le due coppie si annullano

@@ -1,0 +1,140 @@
+{
+ "id": "mogami",
+ "categoria": "nave",
+ "nome": "Incrociatore pesante Mogami",
+ "versione": 1,
+ "misure": [
+  20.47,
+  36.75,
+  200.57
+ ],
+ "scatola": [
+  [
+   -10.23,
+   -5.894,
+   -100.303
+  ],
+  [
+   10.242,
+   30.857,
+   100.263
+  ]
+ ],
+ "scena": "res://mezzi/navi/mogami/mogami.tscn",
+ "dal": "1940-04-01",
+ "al": "1944-10-25",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 53984,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Incrociatore pesante giapponese: con la gemella Mikuma è il bersaglio della picchiata del 6 giugno 1942 (op3-s2). Va bene, da lontano, per gli altri incrociatori pesanti giapponesi.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1500,
+ "pescaggio": 5.9,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    6.9,
+    -61.5
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    6.76,
+    -44.7
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    8.77,
+    -29.1
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    8.13,
+    43.2
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_5",
+   "centro": [
+    0.0,
+    5.48,
+    59.2
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    20.0,
+    -7.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    17.0,
+    9.0
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    30.0,
+    26.0
+   ]
+  ],
+  "bocche": [
+   [
+    -7.6,
+    8.0,
+    2.0
+   ],
+   [
+    7.6,
+    8.0,
+    2.0
+   ],
+   [
+    -7.6,
+    8.0,
+    16.0
+   ],
+   [
+    7.6,
+    8.0,
+    16.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Haruna, una corazzata. Plancia, albero e pezzi laterali sono i suoi, rimpiccioliti.",
+  "Il fumaiolo vero era uno solo, ma largo e inclinato all'indietro.",
+  "Mancano le catapulte, gli idrovolanti a poppavia dell'albero e i tubi lanciasiluri.",
+  "Posizione delle torri lungo la nave [DA VERIFICARE]; sulla vera le canne della seconda stavano alzate perché non c'era posto."
+ ],
+ "fonti": {
+  "misure": "https://www.navypedia.org/ships/japan/jap_cr_mogami.htm (200,6 m, larga 19-20,2, pescaggio 5,5-5,9, cinque torri doppie da 203 dal 1939-40) e http://midway1942.ru/ships/ijn_ca_mogami.shtml (201,6 x 20,6 m)",
+  "livrea": "grigio d'arsenale e linoleum bruno sui ponti [DA VERIFICARE]"
+ }
+}

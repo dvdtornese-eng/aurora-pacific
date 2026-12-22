@@ -114,6 +114,7 @@ Bombe, siluri e navi:
 | `SGANCIO` | si stacca il carico | `nome` = `bomba` o `siluro`, `forza` = scala dello scoppio (1 = 227 kg) |
 | `SILURO_IN_ACQUA` | corre a 3 m di profondità | `chi` = id del siluro, che sta in `Partita.altri` |
 | `SCOPPIO_BOMBA` | tocca mare, terra o nave (`nome`) | `forza` 0 = siluro rotto entrando in acqua: uno spruzzo, nessuno scoppio |
+| `RIMBALZO` | una bomba ritardata tocca e non scoppia ancora | `nome` = `mare` (salta via), `nave` (è arrivata alla fiancata rimbalzando, `chi` = la nave) o `diretta` (l'ha presa senza toccare l'acqua: vale la metà); lo scoppio arriva dopo, con `SCOPPIO_BOMBA` |
 | `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
 | `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
 | `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |
@@ -151,6 +152,7 @@ I tetti stanno in `strumenti/web/impacchetta.mjs` (`TETTI`) e fermano la pubblic
 |---|---|---|---|
 | Partenza, motore compreso | 26 MB (24) | 60 MB (56) | |
 | Volo | 40 MB (38) | 58 MB (56) | |
+| Il volto di chi parla (uno a missione) | 6 MB | 8,5 MB | |
 | Una mappa | 14,5 MB (2-14) | 21,5 MB (6-21) | |
 | Un aereo | 7,5 MB (4-7) | 11,5 MB (8-11) | 6 MB, aperto 9 |
 | Una nave grande | 7,6 MB (4-7,5) | 9 MB (5-9) | 7 MB, aperto 8 |
