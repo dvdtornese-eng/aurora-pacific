@@ -253,7 +253,7 @@ func _disponi() -> void:
 	_colonna.custom_minimum_size.x = largo
 	for l: Label in [_spiega, _avviso, _errore, _chi, _stato, _elimina]:
 		l.add_theme_font_size_override("font_size", int(ceilf(14.0 * p)))
-	_titolo.add_theme_font_override("font", TemaUI.titoli())
+	_titolo.add_theme_font_override("font", TemaUI.voci())
 	_titolo.add_theme_font_size_override("font_size", int(ceilf(24.0 * p)))
 	for b: Button in [_entra, _riprova, _esci, _sito, _piede]:
 		b.add_theme_font_size_override("font_size", int(ceilf(16.0 * p)))

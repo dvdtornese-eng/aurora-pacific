@@ -236,8 +236,11 @@ qualcun altro in arrivo (`prova_la_musica_segue_le_ondate` lo controlla).
 
 **Motore e spari in primo piano.** Non sono più alti di picco: `in_primo_piano()` li satura un poco, così i bassi hanno le
 armoniche che anche l'altoparlante di un telefono sa suonare. Chi gioca ha le sue raffiche (`mg50_mia`, `mg77_mia`,
-`cannone20_mia`) e mentre spara la musica scende di 4 dB. Misurati come da un telefono: motore 5-8 dB sopra la musica, spari
-14-17 dB, voci dei piloti 9-11 dB sopra il mondo. Oltre `k = 2,5` i colpi della raffica si impastano (misura `cadenza`).
+`cannone20_mia`) e mentre spara la musica scende di 6 dB.
+**La musica si deve sentire** (Davide, 22/12: «non si sente la colonna sonora»): stava 10-15 dB sotto il resto e a ogni frase
+alla radio scendeva di 16 dB. Ora parte a −1 dB e sotto le voci scende solo di 6 (`radio_abbassa_db`). Come da un telefono: motore
+0-9 dB sopra la musica, spari almeno 8; la musica al massimo 10 dB sotto il resto in volo calmo e 14 in battaglia
+(`analizza.py`, `primo_piano`; guasto `musica_bassa`; nel browser lo guarda `prova-web.mjs`). Oltre `k = 2,5` i colpi della raffica si impastano (misura `cadenza`).
 
 **Da vicino resta il suo volume.** `max_db` di Godot è un tetto assoluto: a 0, uno scoppio a 20 metri usciva a tutto volume
 qualunque fosse il suo `db`. Ora cresce al massimo di 3 dB dentro `unit` (`prova_da_vicino_resta_il_suo_volume`), e le varianti

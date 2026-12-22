@@ -84,7 +84,10 @@ static func testo(frase: String, p: float, corpo: float = 13.0, colore: Color = 
 
 
 static func titoletto(frase: String, p: float) -> Label:
-	return _testo(frase, TemaUI.voci(), 16.0, TemaUI.OTTONE, p)
+	var l: Label = _testo(frase, TemaUI.voci(), 17.0, TemaUI.AMBRA, p)
+	# una stanghetta d'ambra sotto il titolo segna dove comincia un gruppo
+	l.draw.connect(func() -> void: l.draw_rect(Rect2(0.0, l.size.y + 1.0 * p, 28.0 * p, 2.0 * p), TemaUI.AMBRA))
+	return l
 
 
 ## un dato: nome a sinistra, valore a destra
@@ -97,6 +100,8 @@ static func dato(nome: String, valore: String, p: float) -> HBoxContainer:
 	var v: Label = _testo(valore, TemaUI.note(), 15.0, TemaUI.CREMA, p)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(v)
+	# un filo sotto ogni riga: l'occhio segue il nome fino al numero
+	h.draw.connect(func() -> void: h.draw_line(Vector2(0.0, h.size.y + 3.0 * p), Vector2(h.size.x, h.size.y + 3.0 * p), Color(TemaUI.CARTA, 0.09), maxf(1.0, p * 0.8)))
 	return h
 
 

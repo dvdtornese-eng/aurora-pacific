@@ -74,7 +74,7 @@ func _draw() -> void:
 	else:
 		draw_style_box(KitMenu.stile(Color(TemaUI.NOTTE, 0.9), TemaUI.OTTONE, tratto), Rect2(Vector2(_p, 3.0 * _p), size - Vector2(2.0, 6.0) * _p))
 	if nome != "":
-		var f: Font = TemaUI.titoli()
+		var f: Font = TemaUI.voci()
 		var corpo: int = int(15.0 * _p)
 		var m: Vector2 = f.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo)
 		draw_string(f, Vector2(c.x - m.x * 0.5, c.y + f.get_ascent(corpo) * 0.5 - f.get_descent(corpo) * 0.5), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, TemaUI.CREMA)

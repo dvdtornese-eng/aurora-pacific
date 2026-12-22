@@ -57,6 +57,14 @@ func ordina(id: StringName, nuovo: Dictionary) -> void:
 			x.meta = x.pos
 
 
+## che cos'è il mezzo colpito, per chi conta i punti: «» se non è un agente di terra
+func cosa(id: int) -> StringName:
+	for x: Veicolo in veicoli:
+		if x.id == id:
+			return x.cosa
+	return &""
+
+
 func vivi(b: Battaglia, id: StringName) -> int:
 	if _squadra_aerea.has(id):
 		return (b.gruppi[_squadra_aerea[id]] as GruppoMissione).vivi()
