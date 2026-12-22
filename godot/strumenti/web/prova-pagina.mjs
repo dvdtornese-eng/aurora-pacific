@@ -95,6 +95,9 @@ try {
   prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
   prova('densità limitata a 2 su uno schermo da 3', await p.evaluate(() => window.devicePixelRatio) === 2);
   const m = await p.evaluate(() => window.auroraPagina.margini());
+  // 0x8E4F PROVOKING_VERTEX, 0x8E4D il primo; -1 = questo browser non ha l'estensione
+  const primo = await p.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2'); return !g ? 'niente webgl2' : (g.getExtension('WEBGL_provoking_vertex') ? g.getParameter(0x8E4F) : -1); });
+  prova('gli shader «flat» leggono il primo vertice, come le schede Apple', primo === 0x8E4D || primo === -1 || primo === 'niente webgl2', String(primo));
   prova('margini della tacca leggibili', ['sinistra', 'alto', 'destra', 'basso'].every((k) => typeof m[k] === 'number'), JSON.stringify(m));
   prova('regole di sicurezza rispettate', !diario.some((d) => /Content Security Policy|Refused/i.test(d)), diario.filter((d) => /Content Security|Refused/i.test(d)).join(' | '));
 

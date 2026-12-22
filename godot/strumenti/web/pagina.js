@@ -94,6 +94,16 @@
 	const entra = () => location.assign('/?torna=' + encodeURIComponent(location.pathname));
 
 	for (const gesto of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(gesto, (e) => e.preventDefault());
+	// Le schede Apple prendono i valori «flat» degli shader dal primo vertice, WebGL li vuole dall'ultimo: Safari allora riscrive gli indici di
+	// ogni disegno, che costa, e su iOS 18 fino al 18.4 gli iPhone con A12-A14 ci perdevano la grafica (WebKit 286297). Nei nostri shader quei
+	// valori sono uguali su tutto il triangolo, quindi l'immagine non cambia
+	const contestoVero = tela.getContext;
+	tela.getContext = function (...a) {
+		const gl = contestoVero.apply(this, a);
+		const v = gl && a[0] === 'webgl2' ? gl.getExtension('WEBGL_provoking_vertex') : null;
+		if (v) v.provokingVertexWEBGL(v.FIRST_VERTEX_CONVENTION_WEBGL);
+		return gl;
+	};
 	// iOS toglie la grafica alle pagine che pesano troppo o restano a lungo dietro: si spiega e si riparte con un tocco
 	tela.addEventListener('webglcontextlost', (e) => {
 		e.preventDefault();

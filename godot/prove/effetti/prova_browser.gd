@@ -219,3 +219,50 @@ func prova_tanti_strati_non_cambiano_tinta() -> void:
 						var tinta: float = (visto.z - visto.x) - (_curva(vero).z - _curva(vero).x)
 						verifica(absf(tinta) < 0.15, "%s contro %s, %d strati coperti %.2f: la tinta è spostata di %+.2f" % [k, f, strato + 1, a, tinta])
 	verifica(somma / quanti < 0.025, "errore medio %.4f" % (somma / quanti))
+
+
+## Un materiale va compilato la prima volta che si disegna, e nel browser il gioco intanto è fermo. Il 22/12 in 12 scene di combattimento ne
+## nascevano 57 mentre si sparava. Qui girano i passi veri dell'attesa: ogni shader di effetti/ deve essersi visto. Contati davvero, nel
+## browser, li conta strumenti/effetti/prova-browser.mjs --prepara si
+func prova_in_battaglia_non_nasce_nessuno_shader() -> void:
+	var p := Preparazione.new()
+	radice.add_child(p)
+	p.elenca(&"op3-m1", true, true)
+	var visti: Dictionary[String, String] = {}
+	var aerei: int = 0
+	for passo: Dictionary in p.passi:
+		var chiave: String = passo["chiave"]
+		if chiave.begins_with("mezzo:"):
+			aerei += 1
+		if not (passo["gruppo"] == &"armi" or chiave in ["volo:partita", "volo:effetti"] or (chiave.begins_with("mezzo:") and aerei <= 2)):
+			continue
+		var da: int = Time.get_ticks_msec()
+		(passo["fai"] as Callable).call()
+		if chiave.begins_with("effetto:"):
+			verifica(Time.get_ticks_msec() - da < 1000, "«%s» è un passo corto (%d ms)" % [chiave, Time.get_ticks_msec() - da])
+		await fotogrammi(2)
+		for n: Node in p.find_children("*", "GeometryInstance3D", true, false):
+			var mm: MultiMesh = (n as MultiMeshInstance3D).multimesh if n is MultiMeshInstance3D else null
+			if (n as Node3D).is_visible_in_tree() and (mm == null or (mm.instance_count > 0 and mm.visible_instance_count != 0)):
+				for m: Material in Preparazione.materiali_di(n):
+					if m is ShaderMaterial and not visti.has((m as ShaderMaterial).shader.resource_path):
+						visti[(m as ShaderMaterial).shader.resource_path] = chiave
+	for via: String in _shader():
+		verifica(visti.has(via), "%s si vede la prima volta in battaglia: va aggiunto a Effetti.DA_MOSTRARE" % via)
+	nota("chi li mostra: %s" % ", ".join(Array(_shader()).map(func(v: String) -> String: return "%s %s" % [v.get_file().get_basename(), visti.get(v, "NESSUNO")])))
+	p.queue_free()
+
+
+func prova_nel_browser_nessuna_luce_vera() -> void:
+	verifica(LuciLampo.vere, "qui non è il browser: le luci si accendono")
+	LuciLampo.vere = false
+	var luci := LuciLampo.new()
+	radice.add_child(luci)
+	luci.imposta_profilo(load("res://profili/web.tres") as ProfiloGrafico)
+	luci.accendi(Vector3(0.0, 50.0, 0.0), Color.ORANGE, 9.0, 130.0, 1.0)
+	luci.fotogramma()
+	uguale(luci.accesi_ora(), 1, "il lampo c'è, e il mare lo specchia")
+	for l: Node in luci.get_children():
+		verifica(not (l as OmniLight3D).visible, "ma nessuna luce vera, che farebbe ricompilare ciò che tocca")
+	LuciLampo.vere = true
+	luci.queue_free()

@@ -52,6 +52,50 @@ func prova_l_elenco_viene_dai_dati_e_non_lascia_fuori_scene() -> void:
 		verifica(ResourceLoader.exists(via) and not str(Preparazione.ESCLUSE[via]).is_empty(), "un'esclusione ha il suo perché ed esiste ancora: " + via)
 
 
+## il pilota da vicino si compilava alla prima occhiata da vicino, in volo: ora c'è un passo per squadra, che ne mostra uno di qua e uno
+## di là dallo stacco. (Che in volo non nasca più niente lo conta la scheda grafica: giro «volo» di prova-web.mjs)
+func prova_il_pilota_da_vicino_e_da_lontano() -> void:
+	var a: Attesa = _nuova(radice)
+	a.preparazione.elenca(&"op3-m1", false, true)
+	var chiavi: Array = a.preparazione.passi.map(func(x: Dictionary) -> String: return x["chiave"])
+	verifica(chiavi.has("pilota:%d" % Mezzo.USA), "c'è il passo del pilota americano")
+	a.preparazione._pilota(Mezzo.USA)
+	var vicini: int = 0
+	var lontani: int = 0
+	for m: MeshInstance3D in a.preparazione.find_children("*", "MeshInstance3D", true, false):
+		var d: float = m.global_position.distance_to(Vector3(0.0, 60.0, 0.0))
+		if m.is_visible_in_tree() and d >= m.visibility_range_begin and d <= m.visibility_range_end:
+			vicini += int(m.skin != null)
+			lontani += int(m.skin == null)
+	verifica(vicini > 0 and lontani > 0, "si vedono la versione con le ossa (%d) e quella da lontano (%d)" % [vicini, lontani])
+	a.queue_free()
+	await fotogrammi(1)
+
+
+## nel browser il menu non aspetta i volti di chi parla al briefing (su Safari 6,5 secondi): arrivano con la prima missione, una volta sola
+func prova_i_volti_aspettano_la_prima_missione() -> void:
+	var prima: bool = Preparazione._volti_pronti
+	var a: Attesa = _nuova(radice)
+	var quanti: Callable = func(menu: bool, volo: bool, gia: bool) -> Array[int]:
+		Preparazione._volti_pronti = gia
+		a.preparazione.elenca(&"op3-m1", menu, volo)
+		var n: Array[int] = [0, 0]
+		for p: Dictionary in a.preparazione.passi:
+			n[0] += int((p["chiave"] as String).begins_with("volto:"))
+			for chi: StringName in Preparazione.personaggi():
+				n[1] += int(p["chiave"] == "carica:res://personaggi/%s/%s.tscn" % [chi, chi])
+		return n
+	var tutti: int = Preparazione.personaggi().size()
+	verifica(tutti >= 2, "i personaggi ci sono (%d)" % tutti)
+	uguale(quanti.call(true, false, false), [0, 0] as Array[int], "browser, apertura: nessun volto")
+	uguale(quanti.call(false, true, false), [tutti, tutti] as Array[int], "browser, prima missione: tutti")
+	uguale(quanti.call(false, true, true), [0, 0] as Array[int], "browser, missioni dopo: già fatti")
+	uguale(quanti.call(true, true, false), [tutti, tutti] as Array[int], "dove il gioco è intero: all'apertura")
+	Preparazione._volti_pronti = prima
+	a.queue_free()
+	await fotogrammi(1)
+
+
 func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
 	DirAccess.remove_absolute(FILE_PROVA)
 	Mondo.imposta(9.0, 1.0, 0.0, NAN)

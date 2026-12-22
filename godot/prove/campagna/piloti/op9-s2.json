@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "due_voli", "fai": "caccia", "chi": ["senza_biglietto"], "bassa": 60},
+  {"dopo": "due_voli", "finche": "i_rossi", "fai": "caccia", "chi": ["zitto"], "bassa": 60},
+  {"dopo": "da_est", "finche": "al_suo_posto", "fai": "caccia", "chi": ["est_a", "est_b"], "bassa": 60},
+  {"dopo": "al_suo_posto", "finche": "due_dietro", "fai": "caccia", "chi": ["posto_vuoto"], "bassa": 60},
+  {"dopo": "due_dietro", "finche": "finito", "fai": "caccia", "chi": ["dietro_al_quarto", "posto_vuoto", "est_a", "est_b"], "bassa": 60},
+  {"fai": "vai", "dove": "banjo", "quota": 800}
+ ]
+}
