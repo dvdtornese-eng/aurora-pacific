@@ -5,6 +5,7 @@ const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
+const Caduta := preload("res://interfaccia/hud/caduta.gd")
 ## chi apre in formazione dietro al capo, prima che la radio dica dove andare: mezzo minuto senza un obiettivo da mostrare
 const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1", &"op7-m2"]
 
@@ -351,6 +352,35 @@ func prova_obiettivi() -> void:
 func _dati(obiettivo: Dictionary, segna: Array = []) -> Dictionary:
 	obiettivo.merge({ "id": "vai", "genere": "principale", "riesce": {} })
 	return { "obiettivi": [obiettivo], "segna": segna, "punti": { "isola": [0, 42000] } }
+
+
+## op7-g1 (22/12, regole 23): seguendo il capo si passa davanti alla nave di guardia. Lì il mirino del siluro non si accende: l'unico siluro
+## serve per l'incrociatore, e chi obbediva al segno perdeva la missione dopo un minuto. Dato l'ordine («larga»), il mirino c'è
+func prova_il_mirino_di_caduta_aspetta_l_ordine() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op7-g1"
+	b.prepara(Campagna.missione(&"op7-g1"), 1)
+	b.passo(ComandiVolo.new())
+	var dati: Dictionary = Campagna.missione(&"op7-g1")
+	var o: Obiettivi = Obiettivi.new()
+	o.aggiorna(b)
+	verifica(o.trattieni(b, dati), "prima dell'ordine il mirino di caduta aspetta")
+	b.storia.scattati[&"larga"] = b.secondi()
+	verifica(not o.trattieni(b, dati), "dato l'ordine, il mirino si accende")
+	verifica(not o.trattieni(b, _dati({"segna": [{"cosa": "incrociatore", "col_carico": true}]})), "un bersaglio segnato da subito non fa aspettare")
+	verifica(not o.trattieni(b, _dati({"segna": ["incrociatore"]})), "senza un bersaglio per il carico non si aspetta niente")
+	var c: Caduta = Caduta.new()
+	c.trattieni = true
+	var camera: Camera3D = Camera3D.new()
+	c.aggiorna(b, camera, Rect2(0.0, 0.0, 844.0, 390.0))
+	verifica(c.ora == null and not c.a_segno, "trattenuto, non si disegna")
+	camera.free()
+	c.free()
+	var banco: Banco = _banco("")
+	Sessione.inizia(Battaglia.new(), Campagna.missione(&"op7-g1"), 1, banco.comandi)
+	banco.passi(2)
+	verifica(banco.hud.caduta.trattieni, "e in volo l'HUD lo dice al mirino")
+	banco.smonta()
 
 
 ## un posto dove andare: un anello ambra se si vede, una freccia al bordo se è alle spalle, e in alto quanto manca

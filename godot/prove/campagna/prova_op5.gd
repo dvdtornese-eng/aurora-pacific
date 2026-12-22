@@ -117,6 +117,29 @@ func prova_op5_s2_di_traverso_la_foto_non_viene() -> void:
 		uguale(b.storia.scattati.has(&"foto_w2"), not di_traverso, "op5-s2: foto %s" % ("di traverso" if di_traverso else "lungo la pista"))
 
 
+## i segni della foto stanno in fila sopra la pista, a quota di volo: chi li segue uno dopo l'altro porta via tre foto. Segnati gli aerei a terra
+## si puntava il muso in basso e di sbieco, e col pollice finto si perdeva 3 volte su 3 (22/12)
+func prova_op5_s2_chi_segue_i_segni_fa_le_foto() -> void:
+	var dati: Dictionary = Campagna.missione(&"op5-s2")
+	var segnati: Array = (dati["obiettivi"][0]["segna"] as Array).map(func(v: Dictionary) -> String: return v["cosa"])
+	for pista: String in ["w", "b", "p"]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(dati, 1)
+		var posti: Array[Vector3] = []
+		for n: int in [1, 2, 3]:
+			verifica(segnati.has("sopra_%s%d" % [pista, n]), "op5-s2: il segno sulla pista «%s», foto %d" % [pista, n])
+			posti.append(b.luogo("sopra_%s%d" % [pista, n]))
+		var rotta: Vector3 = (posti[2] - posti[0]).normalized()
+		b.storia.scattati[&"nascosti"] = 0.0
+		b.giocatore.metti(posti[0] - rotta * 250.0, rotta, 135.0)
+		var c: ComandiVolo = ComandiVolo.new()
+		for i: int in 60 * 11:
+			b.passo(c)
+			b.passo_n += 1
+		for n: int in [1, 2, 3]:
+			verifica(b.storia.scattati.has(StringName("foto_%s%d" % [pista, n])), "op5-s2: dritto da un segno all'altro viene la foto %d della pista «%s»" % [n, pista])
+
+
 ## op5-g1: i quadrimotori in alto sono un trucco. Il gesto: lasciarli perdere e buttarsi sui bimotori a pelo d'acqua
 func prova_op5_g1_l_inganno_dei_quadrimotori() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op5-g1", 0.5, 3)
