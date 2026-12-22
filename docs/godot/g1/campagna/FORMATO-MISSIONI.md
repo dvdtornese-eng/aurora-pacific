@@ -7,14 +7,14 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 
 | Missione | Aereo | Durata | Pagina |
 |---|---|---|---|
-| op1-g1 «La scorta sopra Luzon» | A6M Zero | 7 minuti | [op1-g1.md](giocabili/op1-g1.md) |
+| op1-g1 «La scorta sopra Luzon» | A6M Zero | 5 minuti | [op1-g1.md](giocabili/op1-g1.md) |
 | op1-g2 «Mezzogiorno su Wake» | G3M Nell | 5 minuti | [op1-g2.md](giocabili/op1-g2.md) |
 | op1-m1 «Decollo sotto le bombe» | P-40 | 5 minuti | [op1-m1.md](giocabili/op1-m1.md) |
-| op1-m2 «Wake non si arrende» | F4F Wildcat | 5 minuti | [op1-m2.md](giocabili/op1-m2.md) |
-| op1-m3 «Il primo colpo di ritorno» | SBD Dauntless | 5.5 minuti | [op1-m3.md](giocabili/op1-m3.md) |
+| op1-m2 «Wake non si arrende» | F4F Wildcat | 4.75 minuti | [op1-m2.md](giocabili/op1-m2.md) |
+| op1-m3 «Il primo colpo di ritorno» | SBD Dauntless | 4.75 minuti | [op1-m3.md](giocabili/op1-m3.md) |
 | op1-m4 «I bimotori sulla Lexington» | F4F Wildcat | 6 minuti | [op1-m4.md](giocabili/op1-m4.md) |
-| op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
-| op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
+| op1-s1 «Musica da Honolulu» | SBD Dauntless | 6.25 minuti | [op1-s1.md](giocabili/op1-s1.md) |
+| op1-s2 «La scia del periscopio» | F4F Wildcat | 5.75 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5.5 minuti | [op10-s2.md](giocabili/op10-s2.md) |
@@ -34,6 +34,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op3-m4 «Difendere la Yorktown» | F4F Wildcat | 6 minuti | [op3-m4.md](giocabili/op3-m4.md) |
 | op3-s1 «La quarta portaerei» | SBD Dauntless | 4.5 minuti | [op3-s1.md](giocabili/op3-s1.md) |
 | op3-s2 «Gli incrociatori in fuga» | SBD Dauntless | 4 minuti | [op3-s2.md](giocabili/op3-s2.md) |
+| op4-g1 «La rotta lunga» | A6M Zero | 6 minuti | [op4-g1.md](giocabili/op4-g1.md) |
 | op4-g2 «Fino al tramonto» | A6M Zero | 6 minuti | [op4-g2.md](giocabili/op4-g2.md) |
 | op4-m1 «Picchiata sulla Enterprise» | F4F Wildcat | 4.5 minuti | [op4-m1.md](giocabili/op4-m1.md) |
 | op4-m2 «Cactus, ora di pranzo» | F4F Wildcat | 7 minuti | [op4-m2.md](giocabili/op4-m2.md) |
@@ -44,6 +45,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-m1 «Fulmini sopra Buna» | P-38 Lightning | 4.5 minuti | [op5-m1.md](giocabili/op5-m1.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 5.4 minuti | [op6-m2.md](giocabili/op6-m2.md) |
+| op6-s1 «Le batterie di Bibilo Hill» | SBD Dauntless | 4.3 minuti | [op6-s1.md](giocabili/op6-s1.md) |
 | op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
 | op7-g2 «Sveglia a Truk» | A6M Zero | 4.25 minuti | [op7-g2.md](giocabili/op7-g2.md) |
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
@@ -53,6 +55,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
+| op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
 | op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
 | op9-s2 «Guardia sul golfo» | P-38 Lightning | 5 minuti | [op9-s2.md](giocabili/op9-s2.md) |
 
@@ -83,7 +86,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 
 | Campo | Significato |
 |---|---|
-| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`, 10 per `op4-m3`, 11 per `op5-m1`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
+| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`, 10 per `op4-m3`, 11 per `op5-m1`, 12 per `op4-g1`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s. `ora` è quella dell'orologio del posto. `data`, `fuso` (ore rispetto a Greenwich), `lat` e `lon` dicono dove e quando: da lì `SoleVero` calcola il sole di quel giorno |
@@ -99,7 +102,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `punti` | luoghi con un nome. `partenza` c'è sempre, senza scriverlo: è dove il giocatore ha cominciato |
 | `giocatore`, `gruppi` | chi vola: `tipo`, `parte`, `ruolo`, `quanti`, `formazione` (i nomi di `Formazione.crea`), `esperienza` (i nomi di `ProfiliIA`), partenza (`pos` e `rotta`, oppure `accanto` a un altro), `velocita`, `carico`, `compito`. Con `in_attesa`: vero entra solo con l'azione `entra`. Un nemico con `visto_come`: `amico` ha sull'HUD il segno dei nostri, con `niente` non ha nessun segno (nessuno l'ha ancora visto); con `ignoto`, che vale anche per uno dei nostri, ha un segno ambra che non dice di chi è (bisogna andare a guardarlo). Dura finché l'azione `riconosci` non lo svela. I caccia dalla parte del giocatore ascoltano i suoi ordini (`COVER`, `ATTACK`, `FORM UP`, `MY TARGET`, `BREAK`, `GO HOME`); chi fa strada o recita una scena ha `obbedisce`: falso, e il controllo lo pretende per chi segue una rotta, pattuglia, scappa o cade per la storia |
 | `navi` | chi naviga: `id`, `tipo`, `classe`, `parte`, `pos` (y zero), `rotta`, `nodi`, `compito` `naviga`, e se serve `resiste`: quante bombe regge prima di affondare (senza, non affonda). Se i colpi che la fanno cadere arrivano nello stesso passo, `NAVE_AFFONDA` dice `esplosa`. Un idrovolante che naviga sul galleggiante è una nave di classe `idrovolante`, e un innesco può dare a una nave un `naviga` con una `rotta` nuova: ci arriva con il suo timone (dal formato 6). Il loro `id` vale ovunque i campi dicono «gruppo», «luogo» o «bersaglio» |
-| `bersagli` | cose a terra: posto, raggio, quante bombe servono (`bombe_per_cadere`), che fumo fanno. Chi può essere mitragliato dice anche `raffiche_per_cadere`: quante passate a segno regge. Con `gia_in_fiamme`: vero brucia dall'inizio e fa da punto di riferimento |
+| `bersagli` | cose a terra: posto, raggio, quante bombe servono (`bombe_per_cadere`), che fumo fanno. `brucia` è `grande`, `medio`, `nero`, `piccolo` o `bianco`: bianco è il fumogeno che segna un punto, solo fumo senza fuoco. Va con `"tipo": "fumogeno"`, un bersaglio senza modello e senza scoppio che la storia accende con l'azione `colpisci` (`op6-s1`). Chi può essere mitragliato dice anche `raffiche_per_cadere`: quante passate a segno regge. Con `gia_in_fiamme`: vero brucia dall'inizio e fa da punto di riferimento |
 | `contraerea` | batterie: ferme finché un innesco non le accende. Hanno `pos` se stanno a terra, `nave` se stanno a bordo: allora si muovono con lei e tacciono se affonda. Con `spara_a_tutti`: vero mirano a chiunque voli nella loro portata, compreso il giocatore: è la contraerea nel panico |
 | `obiettivi` | `quando` compare (se manca, subito), `riesce`, `fallisce`: tre condizioni. Uno solo è `principale`. `segna` dice che cosa ha il segno ambra a schermo finché è aperto, `poi` che cosa si segna quando lì non è rimasto niente (vedi «Che cosa si segna») |
 | `segna` | come quello degli obiettivi, ma vale tutta la missione: per i tratti fra un obiettivo e l'altro in cui la radio dice «va' a vedere» |
@@ -184,6 +187,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `proteggi` | `gruppo` gruppo, `secondi` numero, `salute_minima` numero | per quel tempo i colpi non lo portano sotto quella salute: tiene viva una scena, non rende invincibile il giocatore | G2 |
 | `abbatti` | `gruppo` gruppo, `paracadute` si_no, `quanti?` numero | l'aereo prende fuoco e cade, come se l'avesse colpito chi gli sta in coda; con il paracadute se richiesto. Senza «quanti» cade tutto il gruppo; con «quanti» cadono gli ultimi della formazione. Non si usa sul giocatore | G2 |
 | `perde` | `gruppo` gruppo, `al_secondo` numero | un serbatoio d'ala bucato: dall'ala esce una riga bianca e il carburante se ne va, tanta parte del pieno al secondo (0,0015 = una riga sottile per tutta la missione, 0,0045 = larga). Da solo non lo fa cadere finché c'è carburante. Ripeterlo con un numero più alto allarga la riga, e la ridisegna dopo il punto di ripresa. Non si usa sul giocatore | op3-g1 |
+| `pianta` | `gruppo` aerei | a un bimotore si ferma il motore di destra: l'elica rallenta fino a fermarsi, dal motore esce un filo di fumo grigio e la spinta è la metà. Non lo fa cadere, e non torna indietro: chi deve anche volare piano ha bisogno di una «velocita» sua. Con un motore solo non succede niente. Non si usa sul giocatore | op4-g1 |
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
 | `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
 | `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
@@ -206,7 +210,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `scorta` | `gruppo` gruppo, `scarto` scarto, `ingaggia_m` numero, `tesse?` si_no | mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto. «tesse»: vero = chi si trova un nemico in coda non scappa, incrocia la rotta con il compagno finché il nemico c'è (tessitura di Thach) | G2 |
 | `attacca` | `gruppi` gruppi, `stile` passata o duello o coda, `insieme?` tenaglia o successione, `tesse?` si_no | quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo. «insieme» = prima di attaccare il gruppo prende posto sopra il bersaglio (tenaglia: dai due lati, tutti a un segnale; successione: in fila dall'alto, uno ogni 4 secondi), poi ognuno combatte il suo. Misurato: rende ai Wildcat che partono più in alto, agli Zero fa male: capitolo 13. «tesse»: vedi scorta | G2 |
 | `fuggi` | `da` gruppo, `verso` luogo | mai: scappa a zig zag, senza mai uscire dall'area | G2 |
-| `bombarda` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `errore_m` numero, `quota_m?` numero, `uscita` punto | allo sgancio, poi va all'uscita. In quota e in formazione, alla quota della partenza oppure a «quota_m» (dal formato 9): serve a chi prima è sceso; a quella distanza le sezioni si dividono, i primi aerei sul primo bersaglio e così via | G2 |
+| `bombarda` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `errore_m` numero, `quota_m?` numero, `corte_m?` numero, `uscita` punto | allo sgancio, poi va all'uscita. In quota e in formazione, alla quota della partenza oppure a «quota_m» (dal formato 9): serve a chi prima è sceso; con «corte_m» (dal formato 11) tutta la rosa cade prima del bersaglio di tanti metri: serve quando la storia dice che non fu colpita nessuna nave; a quella distanza le sezioni si dividono, i primi aerei sul primo bersaglio e così via | G2 |
 | `picchiata` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `sgancio_quota_m` numero, `intervallo_s` numero, `errore_m` numero, `uscita` punto | allo sgancio, poi va all'uscita rasente al mare. Le sezioni attaccano insieme, dentro la sezione uno ogni «intervallo_s» | G2 |
 | `rientra` | `verso` luogo | quando è fuori vista e viene tolto; non attacca più | G2 |
 | `silura` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `uscita` punto | allo sgancio, poi va all'uscita rasente al mare. Scende a pelo d'acqua prima di separarsi | op3-m2 |

@@ -55,6 +55,7 @@ var fumo: float = 0.0
 var colore_fumo: Fumo = Fumo.NESSUNO
 var fiamma: float = 0.0
 var perdita: float = 0.0         ## scia di carburante 0..1
+var motore_fermo: int = 0        ## su chi ne ha più d'uno, il lato del motore che non gira più: -1 sinistra, 1 destra, 0 nessuno
 var parti_mancanti: int = 0      ## bit i = la parte i della sagoma è staccata
 
 var _tempo_critico: float = 0.0
@@ -561,6 +562,14 @@ func buca(al_secondo: float) -> void:
 			return
 
 
+## la missione ferma un motore a chi ne ha due, quello di destra: è da lì che esce il fumo dei bimotori
+func pianta() -> void:
+	if motori.size() < 2:
+		return
+	integ[motori[_motore_di(1)]] = 0.0
+	colpi_presi = maxi(colpi_presi, 1)       # da qui i suoi danni si contano a ogni passo
+
+
 ## la contraerea: schegge su poche parti a caso
 func schegge(a: Aereo, punti: float, eventi: Eventi, caso: Caso) -> void:
 	if not presente():
@@ -637,6 +646,8 @@ func aggiorna(a: Aereo, eventi: Eventi) -> void:
 		spinta += r
 		if r > 0.0:
 			motori_vivi += 1
+		elif motori.size() > 1:
+			motore_fermo = sagoma.lato[motori[k]]
 	spinta /= float(maxi(1, motori.size()))
 	if carburante <= 0.0:
 		spinta = 0.0

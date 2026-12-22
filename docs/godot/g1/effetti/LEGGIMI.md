@@ -107,7 +107,10 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 - Chi gioca vede i suoi colpi due volte più fitti: ogni colpo del nucleo sono quattro colpi veri, e da qui ne parte un secondo a metà dell'intervallo
   (`gemello`). È solo disegno: si ferma dove si ferma il colpo del nucleo.
 - Un centro (`_centro`) è lampo, scintille, lamiere e fumo che resta indietro. Oltre 60 m cresce con la distanza, fino a 5,5 volte per chi gioca e 2,4 per
-  gli altri: a 300 m, su un iPhone di lato, il lampo è largo 14 punti su 390. Sull'aereo di chi gioca è ridotto, per non coprirgli la vista.
+  gli altri: a 300 m, su un iPhone di lato, il lampo è largo 11-14 punti su 390. Sull'aereo di chi gioca è ridotto, per non coprirgli la vista.
+  **Quanto cresce lo decide lo shader a ogni fotogramma** (`cresce`, `SI_VEDE_FINO_A`), non la nascita: deciso alla nascita, quando la ripresa di un
+  abbattimento saltava accanto all'aereo i pezzetti restavano larghi due metri (scena `stacco`). I pezzetti hanno la vernice di chi è colpito
+  (`RicetteScoppi.PELLE`: un aereo nuovo che non c'è prende il colore della sua parte) e non si disegnano a meno di 6 metri dalla camera.
 - Scene `insegue` e `spari-finiti`: due secondi dopo la raffica nel cielo non deve restare «luce calda». Con lo shader vecchio la prova fallisce.
 
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)

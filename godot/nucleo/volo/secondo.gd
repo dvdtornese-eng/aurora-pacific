@@ -2,7 +2,8 @@ class_name Secondo
 extends RefCounted
 ## Il secondo pilota di chi gioca a dito (ComandiVolo.automatico): carrello, flap, freno, decollo, avvicinamento, atterraggio e ripartenza li
 ## fa lui; a chi gioca restano la barra e il fuoco. Muove gli stessi comandi di una mano, nessun trucco: vicino alla pista rallenta, mette giù
-## le ruote e porta l'aereo sul sentiero; una spinta decisa sulla barra se lo riprende. Tiene anche il muso fuori dall'acqua, e questo vale
+## le ruote e porta l'aereo sul sentiero; una spinta decisa sulla barra se lo riprende. Se però è la missione a volere quell'atterraggio la
+## barra corregge e basta: chi segue la freccia con la barra piena non deve toglierselo da solo (op4-m3), e per rinunciare c'è TURBO. Tiene anche il muso fuori dall'acqua, e questo vale
 ## pure per chi vola con la tastiera nella fase di prova. Guida nel volo arcade; col volo fisico pensa a carrello, flap e corsa.
 
 enum Fase { VOLO, GIRO, FINALE, A_TERRA, CORSA, SALITA }
@@ -12,6 +13,8 @@ const DECISA: float = 0.75             ## barra: tenuta per TOGLIE secondi, si r
 const TOGLIE: float = 0.6
 const LASCIA_PER: float = 8.0          ## s senza riprovare, dopo che se l'è ripreso
 const AIUTO: float = 0.35              ## quanto conta la barra mentre l'aereo scende da solo
+const AIUTO_DA: float = 1200.0         ## m dal bordo: da qui la barra conta sempre meno,
+const AIUTO_FINO: float = 400.0        ## e da qui niente: se no si arriva storti e si riattacca
 
 ## dove comincia a pensare alla pista
 const GIRO_DA: float = 3500.0          ## m: la missione lo aspetta lì, e lui lascia la barra
@@ -19,6 +22,8 @@ const NEMICI_A: float = 2500.0         ## m: con un nemico più vicino di così 
 const DAVANTI: float = 1700.0          ## m a poppa: di qui comincia la discesa
 const ALLA_DISCESA: float = 900.0      ## m: più vicino di così è tardi per mettersi in fila, si rifà il giro
 const QUOTA_GIRO: float = 110.0
+const PASSO: float = 75.0              ## m/s nel giro e all'inizio della discesa: più piano non si arriva mai
+const FRENA_DA: float = 700.0          ## m dal bordo: di qui in giù tutto il freno
 const VEDE_A: float = 2200.0           ## m: chi arriva già in fila verso una pista amica
 const DRITTO: float = 0.86             ## coseno fra la rotta e l'asse
 const FUORI_POSTO: Vector3 = Vector3(9.0, -5.0, 9.0)   ## m di lato, sotto e sopra: a 150 m dal bordo, chi è più fuori riattacca
@@ -43,6 +48,7 @@ var fase: Fase = Fase.VOLO
 var pista: Ponte = null                ## dove sta andando, o dove sta
 var verso: float = 1.0                 ## −1 = la pista si prende dall'altro capo
 var richiama: bool = false             ## sta tirando su lui, adesso: lo può leggere chi avvisa
+var passo: float = 0.0                 ## m/s che vuole tenere avvicinandosi, 0 = lascia fare al motore (Battaglia lo dà a VoloArcade.accanto)
 var _corsia: float = 0.0               ## x che tiene nella corsa
 var _da: float = 0.0                   ## s, da quando è in questa fase
 var _forte: float = 0.0                ## s di barra decisa
@@ -56,6 +62,7 @@ func guida(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo) -> void:
 	var t: float = b.secondi()
 	if b.passo_n % 15 == 0 or _aspetta.is_empty():
 		_aspetta = b.storia.aspetta(b)
+	passo = 0.0
 	m.flap = 0.0
 	m.freno = c.freno and fase == Fase.VOLO
 	m.carrello = false
@@ -94,9 +101,14 @@ func _barra(c: ComandiVolo, t: float) -> void:
 	if fase != Fase.GIRO and fase != Fase.FINALE:
 		return
 	_forte = _forte + Partita.DT if maxf(absf(c.rollio), absf(c.beccheggio)) > DECISA else maxf(0.0, _forte - Partita.DT)
-	if _forte > TOGLIE or c.emergenza:
+	if (_forte > TOGLIE and not _voluta(pista)) or c.emergenza:
 		_niente_fino = t + LASCIA_PER
 		_passa(Fase.VOLO, t)
+
+
+## la missione aspetta proprio che scenda qui
+func _voluta(p: Ponte) -> bool:
+	return p != null and p.nome == _aspetta.get("a_terra", &"")
 
 
 static func _ferma(c: ComandiVolo) -> bool:
@@ -124,7 +136,7 @@ func _cerca(b: Battaglia, io: Aereo, c: ComandiVolo, t: float, arcade: bool) -> 
 			if piano.dot(_asse(p, v)) > DRITTO and s.z > 150.0 and s.z < VEDE_A and absf(s.x) < 60.0 + s.z * 0.3 and s.y > -60.0 and s.y < 80.0 + s.z * 0.15:
 				_prende(p, v, Fase.FINALE if s.z > 350.0 or absf(s.x) < 15.0 else Fase.GIRO, t, arcade)
 				return
-		if p.nome == vuole and _ferma(c):
+		if p.nome == vuole:
 			_prende(p, 1.0 if p.nave != null else _capo(p, io), Fase.GIRO, t, arcade)
 			return
 
@@ -191,7 +203,10 @@ func _in_giro(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float)
 		_passa(Fase.FINALE, t)
 		_scende(b, io, c, m, t)
 		return
-	if not _ferma(c):
+	m.carrello = true
+	passo = PASSO
+	m.emergenza = false
+	if not _ferma(c) and not _voluta(pista):
 		return
 	var lato: Vector3 = Vector3(-asse.z, 0.0, asse.x)
 	var meta: Vector3 = pista.punto(0.0, 0.0) - asse * (pista.poppa + DAVANTI)
@@ -199,6 +214,7 @@ func _in_giro(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float)
 		meta -= lato * (450.0 if s.x < 0.0 or pista.nave != null else -450.0)
 	var quota: float = maxf(QUOTA_GIRO + pista.quota, _terreno(b, io) + 90.0)
 	_punta(io, m, meta, quota)
+	m.rollio = clampf(m.rollio + c.rollio * AIUTO, -1.0, 1.0)
 
 
 func _vale(b: Battaglia, io: Aereo, t: float) -> bool:
@@ -225,14 +241,16 @@ func _scende(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float) 
 	if s.z < 160.0 and s.z > 110.0 and (absf(s.x) > FUORI_POSTO.x or s.y < FUORI_POSTO.y or s.y > FUORI_POSTO.z) or s.z < -pista.poppa * 1.2:
 		_passa(Fase.SALITA, t)                             # non è venuta: motore, e si rifà il giro
 		return
-	m.freno = true
+	m.freno = s.z < FRENA_DA
+	passo = clampf(PASSO * (s.z - 200.0) / 1000.0, 1.0, PASSO)
 	m.emergenza = false
 	m.carrello = true
 	m.flap = 1.0
 	m.fuoco = false
 	var storto: float = Navigazione._giro(Numeri.arcotan2(io.vel.x, -io.vel.z) - Numeri.arcotan2(_asse(pista, verso).x, -_asse(pista, verso).z))
 	var voluto: float = Numeri.arcotan2(-s.x, clampf(absf(s.x) * 2.0, 90.0, 600.0))
-	m.rollio = clampf(clampf(1.5 * Navigazione._giro(voluto - storto), -0.6, 0.6) + c.rollio * AIUTO, -1.0, 1.0)
+	var aiuto: float = AIUTO * clampf((s.z - AIUTO_FINO) / (AIUTO_DA - AIUTO_FINO), 0.0, 1.0)
+	m.rollio = clampf(clampf(1.5 * Navigazione._giro(voluto - storto), -0.6, 0.6) + c.rollio * aiuto, -1.0, 1.0)
 	# vicino si guarda dove sarà il ponte, che col mare sale e scende
 	var chiude: float = maxf(io.tas - pista.velocita(0.0, 0.0).length(), 10.0)
 	var tocco: float = (s.z + pista.poppa - pista.contatto) / chiude
@@ -240,7 +258,7 @@ func _scende(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float) 
 	if tocco < 10.0 and pista.nave != null:
 		alto -= pista.punto(pista.corsia, pista.contatto).y - pista.quota + pista.velocita(pista.corsia, pista.contatto).y * clampf(tocco, 0.0, 2.5)
 	var giu: float = -Ponte.PENDENZA * chiude - (alto * 0.35 if tocco > 0.0 else 0.0)
-	m.beccheggio = clampf(clampf(giu / io.tas, -0.14, 0.06) - io.vel.y / io.tas + c.beccheggio * AIUTO * 0.4, -1.0, 1.0)
+	m.beccheggio = clampf(clampf(giu / io.tas, -0.14, 0.06) - io.vel.y / io.tas + c.beccheggio * aiuto * 0.4, -1.0, 1.0)
 
 
 # ---- sulle ruote ----

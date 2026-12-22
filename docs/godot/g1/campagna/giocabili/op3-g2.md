@@ -29,8 +29,8 @@
 | planata | 5 sbd | 5700, -7000 | 1500 | 278 | 78 | picchiata hiryu |
 | da_sud | 3 tbd | -3300, 2900 | 260 | 15 | 62 | silura kaga |
 | sul_fianco | 3 tbd | 3240, -300 | 260 | 280 | 62 | silura kaga |
-| ultimi | 3 tbd | 6600, 3800 | 500 | 305 | 60 | silura hiryu |
-| scorta | 3 f4f | -300, +200, +700 da ultimi |  | 305 | 90 | scorta ultimi |
+| ultimi | 3 tbd | 800, 700 | 500 | 340 | 60 | silura hiryu |
+| scorta | 3 f4f | -300, +200, +700 da ultimi |  | 340 | 90 | scorta ultimi |
 | dall_alto | 5 sbd | -7200, 1900 | 4400 | 45 | 88 | picchiata kaga |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
@@ -99,15 +99,16 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 4:41 |  | capo: «Ancora! A sud-est! Hanno i caccia! Tutti con me!» |
 | 4:54 |  | io: «Tutti dalla stessa parte. Come i bambini dietro a un pallone.» |
 | 4:54 | entra dall_alto |  |
+| 5:08 | cade ultimi (giocatore) |  |
 | 5:08 |  | io: «Aspetta. Sopra la Kaga… chi è rimasto, sopra la Kaga?» |
 | 5:35 | nave colpita kaga (sul_fianco) |  |
 | 5:35 | comincia la fase silenzio |  |
 | 5:35 |  | io: «No. Una colonna bianca contro la Kaga. Si piega… tiene. Tiene ancora.» |
 | 5:37 | comincia la fase allarme |  |
+| 5:38 | cade ultimi (giocatore) |  |
 | 5:39 | obiettivo riuscito: guardia |  |
 | 5:39 | esito: vittoria |  |
 | 5:41 |  | altro: «In alto! Guardate in alto! Vengono giù sulla Kaga!» |
-| 5:42 | cade ultimi (giocatore) |  |
 | 5:52 | nave colpita kaga (copione) |  |
 | 5:52 | nave colpita kaga (copione) |  |
 | 5:52 | nave colpita kaga (copione) |  |
@@ -115,6 +116,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 5:56 |  | io: «Una. Due. Tre. Quattro. Da qui non si sente niente.» |
 | 6:01 | nave colpita akagi (copione) |  |
 | 6:05 |  | io: «Da qualche parte devo atterrare. È rimasto un ponte solo.» |
+| 6:08 | cade ultimi (giocatore) |  |
 
 ## Come finisce, a seconda di chi gioca
 
@@ -122,10 +124,10 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 |---|---|---|---|---|---|
 | fermo | sconfitta | 5:46 | 0 | 100% | 0 |
 | scarso | sconfitta | 5:46 | 4 | 57% | 0 |
-| medio | vittoria | 6:12 | 6 | 73% | 2 |
-| bravo | vittoria | 5:35 | 11 | 87% | 3 |
-| asso | vittoria | 5:16 | 14 | 96% | 3 |
-| basso | vittoria | 6:14 | 6 | 78% | 2 |
+| medio | vittoria | 6:12 | 8 | 73% | 2 |
+| bravo | vittoria | 5:35 | 12 | 87% | 3 |
+| asso | vittoria | 5:16 | 16 | 96% | 3 |
+| basso | vittoria | 6:14 | 7 | 78% | 2 |
 | in_alto | sconfitta | 5:46 | 0 | 89% | 0 |
 | altro_lato | sconfitta | 5:46 | 4 | 79% | 0 |
 | abbattuto | sconfitta | 3:54 | 2 | 0% | 0 |
