@@ -27,6 +27,8 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
              "vetri": [{"lato": "lati|dx|sx|sopra|davanti", "punti": […], "y"|"z": [a, b] fin dove arriva il taglio}],
              "da": {"file", "origine", "tieni": [scatole con sedile, cruscotto, fianchi], "sposta", "tinta": [punti dell'interno], "facce"}}
             tettuccio pieno che si apre: vetri tagliati nel telaio, cabina presa da un altro nostro originale. Escono «Vetro» e «Cabina» a parte
+  componi   originale fatto di tanti pezzi aperti: vedi componi.py. Allora «posa» sta lì dentro
+  arredo    {"da": come in «cabina», "vasca": [[z, mezza larghezza, y giù, y su], …]}: la vasca dell'abitacolo c'è già ma è vuota
   stazioni, pianta   vedi forma.py
   innesti   [{"file", "origine": come in prepara_aereo, "pezzi": [{"cilindro": [x, y, raggio], "z": [a, b]}], "facce", "scala", "sposta": [x, y, z]}]
 """
@@ -46,6 +48,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B  # noqa: E402
+import componi  # noqa: E402
 import forma  # noqa: E402
 import livrea  # noqa: E402
 import prepara_aereo as P  # noqa: E402
@@ -597,7 +600,7 @@ def rimetti(corpo, g, e):
 
 def raddrizza(o, og):
     """la stessa posa di prepara_aereo.py: muso, scala, beccheggio, centro"""
-    risana.posa(o, og)
+    risana.posa(o, {**og, 'beccheggio': 0})                       # il beccheggio si toglie qui sotto, una volta sola
     o.data.transform(Matrix.Translation(-Vector((og['centro'][0], -og['centro'][2], og['centro'][1]))) @ Matrix.Rotation(-math.radians(og.get('beccheggio', 0)), 4, 'X'))
 
 
@@ -675,13 +678,33 @@ def apri(cartella, g):
     return altro
 
 
-def cabina(o, d, cartella):
-    """apre un tettuccio pieno: dentro si svuota, i vetri si tagliano nel telaio e la cabina è quella di un altro aereo nostro.
-    Torna (Vetro, Cabina): due oggetti a parte, che prepara_aereo.py monta dopo la livrea"""
-    intero, bvh = P.copia(o, 'intero'), P.albero(o)
-    altro = apri(cartella, d['da'])
-    tenuti = None                                                 # dell'altro si tengono sedile, cruscotto e fianchi: non il telaio del suo tettuccio
-    for q in d['da']['tieni']:
+def in_scena(bm):
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('cabina')
+    bm.to_mesh(me)
+    bm.free()
+    s = bpy.data.objects.new('cabina', me)
+    bpy.context.scene.collection.objects.link(s)
+    return s
+
+
+def tinteggia(s, uv, di):
+    """facce di un attrezzo: un punto solo della texture di chi lo subisce"""
+    for m in di.data.materials:
+        s.data.materials.append(m)
+    strato = s.data.uv_layers.new(name=di.data.uv_layers.active.name)
+    for l in strato.data:
+        l.uv = uv
+    return s
+
+
+def dell_altro(cartella, d):
+    """l'altro aereo e le scatole di ciò che si tiene (sedile, cruscotto, fianchi: non il telaio del suo tettuccio), portati al loro posto nel nostro"""
+    altro, tenuti = apri(cartella, d), None
+    for q in d['tieni']:
         s = scatola(q)
         if tenuti:
             opera(tenuti, s, 'UNION')
@@ -689,9 +712,36 @@ def cabina(o, d, cartella):
         else:
             tenuti = s
     for x in (altro, tenuti):
-        x.data.transform(Matrix.Translation(nel_gioco(*d['da']['sposta'])))
-    alla = P.albero(altro)
-    tinta = pelle_buona(altro, alla, [nel_gioco(*q) for q in d['da']['tinta']])
+        x.data.transform(Matrix.Translation(nel_gioco(*d['sposta'])))
+    return altro, tenuti, pelle_buona(altro, P.albero(altro), [nel_gioco(*q) for q in d['tinta']])
+
+
+def arredo(d, cartella):
+    """la vasca dell'abitacolo c'è già, ma è vuota: sedile, cruscotto e il resto vengono da un altro aereo nostro. Torna «Cabina»"""
+    altro, tenuti, tinta = dell_altro(cartella, d['da'])
+    bm = bmesh.new()
+    file = [[bm.verts.new(nel_gioco(x, y, z)) for x, y in ((m, giu), (m, su), (-m, su), (-m, giu))] for z, m, giu, su in d['vasca']]
+    for a, b in zip(file, file[1:]):
+        for j in range(4):
+            bm.faces.new((a[j], a[(j + 1) % 4], b[(j + 1) % 4], b[j]))
+    bm.faces.new(file[0])
+    bm.faces.new(file[-1])
+    for t in (tenuti, in_scena(bm)):
+        opera(altro, tinteggia(t, tinta, altro), 'INTERSECT')
+        bpy.data.objects.remove(t)
+    B.riduci(altro, d['da'].get('facce', 40000), 1e-6)
+    if P.chiudi_buchi(altro, 9):
+        raise SystemExit('arredo: i pezzi presi non sono chiusi')
+    altro.name = altro.data.name = 'Cabina'
+    B.di(f'arredo: {len(altro.data.polygons)} facce da {d["da"]["file"]}')
+    return altro
+
+
+def cabina(o, d, cartella):
+    """apre un tettuccio pieno: dentro si svuota, i vetri si tagliano nel telaio e la cabina è quella di un altro aereo nostro.
+    Torna (Vetro, Cabina): due oggetti a parte, che prepara_aereo.py monta dopo la livrea"""
+    intero, bvh = P.copia(o, 'intero'), P.albero(o)
+    altro, tenuti, tinta = dell_altro(cartella, d['da'])
     zs = np.linspace(*d['z'], 90)
     soglia = np.interp(zs, *np.array(d['davanzale'], float).T)
     fondo = np.interp(zs, *np.array(d['fondo'], float).T)
@@ -727,27 +777,6 @@ def cabina(o, d, cartella):
             for j in range(n):
                 bm.faces.new((f[j], f[(j + 1) % n], c))
         return in_scena(bm)
-
-    def in_scena(bm, uv=None, materiali=None):
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        if bm.calc_volume(signed=True) < 0:
-            bmesh.ops.reverse_faces(bm, faces=bm.faces)
-        me = bpy.data.meshes.new('cabina')
-        bm.to_mesh(me)
-        bm.free()
-        s = bpy.data.objects.new('cabina', me)
-        bpy.context.scene.collection.objects.link(s)
-        return s
-
-    def tinteggia(s, uv, di):
-        """facce di un attrezzo: un punto solo della texture di chi lo subisce"""
-        for m in di.data.materials:
-            s.data.materials.append(m)
-        strato = s.data.uv_layers.new(name=di.data.uv_layers.active.name)
-        for l in strato.data:
-            l.uv = uv
-        return s
 
     def vetro(g, piu=0.0):
         """il prisma di un vetro: di lato (z, y), dall'alto (x, z) o davanti (x, y)"""
@@ -883,12 +912,17 @@ def main():
     r = json.load(open(a.ricetta, encoding='utf-8'))['rifinisci']
     B.vuota()
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
-    o = next(x for x in bpy.context.scene.objects if x.type == 'MESH' and not x.name.startswith('lod'))
-    risana.posa(o, r['posa'])
+    veri = None
+    if 'componi' in r:
+        o, veri = componi.componi(r['componi'], r['morbido'])
+    else:
+        o = next(x for x in bpy.context.scene.objects if x.type == 'MESH' and not x.name.startswith('lod'))
+        risana.posa(o, r['posa'])
     for x in list(bpy.context.scene.objects):
-        if x != o:
+        if x not in (o, veri):
             bpy.data.objects.remove(x)
-    togli_rotti(o, r)
+    if 'componi' not in r or 'via' in r or 'svuota' in r:         # «componi» consegna già un solido chiuso, e può avere pezzi che non si toccano
+        togli_rotti(o, r)
     if r['morbido']['giri']:
         ammorbidisci(o, r['morbido'])
     if r.get('tesa'):
@@ -918,7 +952,12 @@ def main():
         k = innesta(o, g, a.innesti or os.path.dirname(a.originale))
         opera(o, k, 'UNION')
         bpy.data.objects.remove(k)
-    pezzi = cabina(o, r['cabina'], a.innesti or os.path.dirname(a.originale)) if 'cabina' in r else ()
+    cartella = a.innesti or os.path.dirname(a.originale)
+    pezzi = cabina(o, r['cabina'], cartella) if 'cabina' in r else ()
+    if 'arredo' in r:
+        pezzi = (*pezzi, arredo(r['arredo'], cartella))
+    if veri:
+        pezzi = (*pezzi, veri)
     for x in (*pezzi, o):
         B.solo(x)
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(r['morbido'].get('ombra', 40)))

@@ -102,7 +102,7 @@ func prova_ogni_aereo_col_modello_sa_andare_in_pezzi() -> void:
 
 func prova_quali_pezzi_se_ne_vanno() -> void:
 	uguale(Effetti.pezzi_di(&"ala_sx", Vector3(-4.5, 0.0, 0.0), 12.0), PackedStringArray(["ala_sx", "punta_sx", "alettone_sx"]), "mezza ala")
-	uguale(Effetti.pezzi_di(&"ala_dx", Vector3(2.0, 0.0, 0.0), 12.0), PackedStringArray(["ala_dx", "punta_dx", "alettone_dx", "radice_dx"]), "tutta l'ala, dalla radice")
+	uguale(Effetti.pezzi_di(&"ala_dx", Vector3(2.0, 0.0, 0.0), 12.0), PackedStringArray(["ala_dx", "punta_dx", "alettone_dx", "radice_dx", "motore_dx"]), "tutta l'ala, dalla radice; nei bimotori col motore")
 	uguale(Effetti.pezzi_di(&"coda", Vector3(0.05, 1.0, 5.0), 12.0), PackedStringArray(["deriva", "timone"]), "la deriva")
 	uguale(Effetti.pezzi_di(&"coda", Vector3(-1.2, 0.2, 5.0), 12.0), PackedStringArray(["piano_sx", "equilibratore_sx"]), "mezzo piano di coda")
 	uguale(Effetti.pezzi_di(&"timone", Vector3(0.0, 1.0, 5.5), 12.0), PackedStringArray(["timone"]), "un comando da solo")
