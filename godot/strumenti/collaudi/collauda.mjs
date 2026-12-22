@@ -59,7 +59,8 @@ async function foto(p) {
   if (op.binario) base = [path.resolve(op.binario)];
   else {
     const g = trovaGodot();
-    const avvio = piano(p, {}, op.piano);
+    // --profilo web: la grafica della webapp al posto di quella del formato
+    const avvio = piano(p, op.profilo ? { profili: Object.fromEntries(Object.keys(IMPOSTAZIONI.formati).map((n) => [n, op.profilo])) } : {}, op.piano);
     if (op.tappe) avvio.tappe = avvio.tappe.filter((t) => String(op.tappe).split(',').includes(t.nome));   // solo alcune, per provare in fretta
     const dove = prepara(p, { conMotore: true, avvio });
     importa(g, dove);

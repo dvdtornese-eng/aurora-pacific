@@ -269,3 +269,36 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 ## la riga che la prova su Safari vero legge dal registro della pagina
 func prova_il_riassunto_mette_prima_i_passi_piu_lenti() -> void:
 	uguale(Preparazione.riassunto({"a": 10.4, "volo:oceano": 3000.2, "c": 500.0}, 2), "3511 ms in 3 passi: volo:oceano 3000, c 500", "totale, quanti, i più lenti")
+
+
+## 22/12: fra «Vola» e il briefing passavano 41 secondi in Safari; l'hangar dietro alla barra e i pezzi già visti si ridisegnavano a ogni passo
+func prova_aspettando_non_si_disegna_quel_che_non_si_vede() -> void:
+	var v: SubViewport = SubViewport.new()
+	v.size = Vector2i(844, 390)
+	radice.add_child(v)
+	var s: Scarico = Scarico.new("Prova")
+	v.add_child(s)
+	verifica(v.disable_3d, "la barra copre tutto: dietro il 3D è fermo")
+	v.remove_child(s)
+	verifica(not v.disable_3d, "e poi torna")
+	s.free()
+	v.disable_3d = true
+	s = Scarico.new("Prova")
+	v.add_child(s)
+	v.remove_child(s)
+	verifica(v.disable_3d, "se era già fermo resta fermo")
+	s.free()
+	v.queue_free()
+	var p: Preparazione = Preparazione.new()
+	radice.add_child(p)
+	Preparazione._armi_pronte = false
+	p.elenca(&"op3-m1", false)
+	var peggio: Array[int] = [0]
+	var ultimi: Array[int] = [0]
+	p.avanzata.connect(func(_f: float, g: StringName) -> void:
+		if g == &"armi" and p._viste.has(&"volo"):   # mentre si provano gli scoppi, mare isole e mezzi sono già stati visti
+			ultimi[0] += 1
+			peggio[0] = maxi(peggio[0], p._viste[&"volo"].get_children().filter(func(n: Node) -> bool: return n is Node3D and (n as Node3D).visible).size()))
+	await p.esegui()
+	verifica(ultimi[0] > 10 and peggio[0] <= 3, "negli scoppi restano camera, cielo ed effetti: %d cose accese al massimo, in %d passi" % [peggio[0], ultimi[0]])
+	p.queue_free()

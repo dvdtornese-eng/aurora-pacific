@@ -252,12 +252,13 @@ func esegui(limite: float = 0.0) -> void:
 		var pronto: Callable = p["fatto"]
 		while pronto.is_valid() and not pronto.call():
 			await get_tree().process_frame
-		for i: int in (0 if p["gruppo"] == &"carica" else 2):   # disegnato: qui si compila
+		for i: int in _fotogrammi(p):   # disegnato: qui si compila
 			await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		if p["gruppo"] != &"carica":   # a ogni passo: aerei dell'hangar e volti si danno il cambio, alla fine ne resterebbe uno solo
+		if p["gruppo"] == &"hangar" or p["chiave"].begins_with("volto:"):   # aerei dell'hangar e volti si danno il cambio: alla fine ne resterebbe uno solo
 			_raccogli_tutto()
+		_togli_di_mezzo()
 		tempi[p["chiave"]] = (Time.get_ticks_usec() - da) / 1000.0
 		fatto += peso
 		frazione = fatto / totale
@@ -266,6 +267,7 @@ func esegui(limite: float = 0.0) -> void:
 		_hangar.get_parent().remove_child(_hangar)
 		HangarScena.pronto = _hangar
 		_hangar = null
+	_raccogli_tutto()
 	for v: SubViewport in _viste.values():
 		v.queue_free()
 	_viste.clear()
@@ -281,6 +283,13 @@ func esegui(limite: float = 0.0) -> void:
 	frazione = 1.0
 	avanzata.emit(1.0, &"fine")
 	finita.emit()
+
+
+## un modello si vede nel fotogramma stesso in cui lo si aggiunge; particelle, mare e nuvole si muovono solo da quello dopo
+static func _fotogrammi(p: Dictionary) -> int:
+	if p["gruppo"] == &"carica":
+		return 0
+	return 1 if ["mezzo:", "ordigno:", "pilota:"].any(func(c: String) -> bool: return (p["chiave"] as String).begins_with(c)) else 2
 
 
 ## quanto è durata un'attesa e i passi che sono costati di più, in una riga
@@ -404,6 +413,7 @@ func _passi_volo(armi: bool) -> void:
 			n.position = _davanti(0.0, 20.0)
 			_vista(&"volo").add_child(n))
 	if not armi:
+		_passo("volo:insieme", &"volo", _tutto_insieme)
 		return
 	if ResourceLoader.exists("res://effetti/effetti.tscn"):
 		for tipo: StringName in RicetteScoppi.TUTTE:
@@ -417,6 +427,7 @@ func _passi_volo(armi: bool) -> void:
 	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
 	_passo("volo:pioggia", &"volo", func() -> void:
 		Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
+		_tutto_insieme()
 		_armi_pronte = true)
 
 
@@ -436,6 +447,24 @@ func _monta(nome: StringName) -> void:
 	for m: StringName in [&"imposta_profilo", &"imposta_camera"]:
 		if n.has_method(m):
 			n.call(m, _profilo if m == &"imposta_profilo" else camera)
+
+
+## ciò che è già stato disegnato si nasconde: se no ogni passo ridisegna mare, isole e mezzi di tutti quelli prima, e aspetta loro.
+## Restano la luce e il cielo, da cui dipendono gli shader degli altri, e gli effetti
+func _togli_di_mezzo() -> void:
+	if _viste.has(&"volo"):
+		for n: Node in _viste[&"volo"].get_children():
+			if n is Node3D and not n is Camera3D and n != _effetti and n.name != &"Cielo":
+				(n as Node3D).visible = false
+
+
+## alla fine tutto insieme, come in battaglia: uno scoppio accanto a un aereo, sopra il mare
+func _tutto_insieme() -> void:
+	for n: Node in _viste[&"volo"].get_children():
+		if n is Node3D:
+			(n as Node3D).visible = true
+	if _effetti != null:
+		_effetti.lancia(&"aereo", _davanti(0.0, 45.0), Vector3.UP, 0.5)
 
 
 func _davanti(x: float, lontano: float, su: float = 0.0) -> Vector3:
@@ -461,6 +490,7 @@ func _pilota(squadra: int) -> void:
 
 
 func _scoppio(tipo: StringName) -> void:
+	_effetti.scoppi.svuota()   # quello di prima è già stato visto
 	_effetti.lancia(tipo, _davanti(0.0, 90.0), Vector3.UP, 0.5)
 
 
