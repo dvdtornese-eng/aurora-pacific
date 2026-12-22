@@ -19,7 +19,7 @@ for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--
 const SCHERMI = { piccolo: [420, 194], iphone: [390, 844], 'iphone-lato': [844, 390], ipad: [820, 1180], 'ipad-lato': [1180, 820], mac: [1440, 900] };
 const GIOCO = path.join(RADICE, 'godot'), COPIA = path.join(RADICE, 'godot-prove/.lavoro/effetti-web');
 const PACCO = path.resolve(op.pagina || op.esporta || path.join(RADICE, 'godot-prove/pacchi/effetti-web'));
-const AEREI = ['a6m', 'f6f'];         // quelli delle inquadrature che si guardano nel browser
+const AEREI = ['a6m', 'f6f', 'g4m'];         // quelli delle inquadrature che si guardano nel browser
 const BATTAGLIA = 'scoppia,cade,fuma,colpi,ala,flak,tuffo,bomba-mare,bomba-terra,bomba-nave,incendio,resta-terra,siluro-corre,sotto,notte-porto,rovescio-3km';
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 
