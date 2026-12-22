@@ -172,10 +172,10 @@ static func _disegna_icona(p: Control, nome: String, r: float) -> void:
 func _carico(c: Vector2, r: float, chiaro: Color) -> void:
 	var s: float = r / 31.0
 	var figure: Array[TelaHud.Figura] = _ordigni(r)
-	# la prima a partire sta al centro, le altre ai lati
+	# in due stanno alla pari; in tre la prima a partire sta al centro, le altre ai lati
 	var posti: PackedFloat32Array = [0.0]
 	if sagome.size() > 1:
-		posti = [0.0, -15.0, 15.0] if sagome.size() < 4 else [-7.0, 7.0, -19.0, 19.0]
+		posti = [[7.5, -7.5], [0.0, -15.0, 15.0], [-7.0, 7.0, -19.0, 19.0]][mini(sagome.size(), 4) - 2]
 	for i: int in mini(sagome.size(), posti.size()):
 		var appesa: bool = i >= sagome.size() - restano
 		var f: TelaHud.Figura = figure[sagome[i] * 2 + (0 if appesa else 1)]

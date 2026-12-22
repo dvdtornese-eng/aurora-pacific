@@ -486,6 +486,7 @@ func aggiorna(delta: float) -> void:
 			if e != radio and e != spia:
 				segni.occupati.append(Rect2(e.position / k, e.size / k))
 				segni.occupati_tondi.append(e.tondo)
+	segni.striscia = Rect2(radio.position / k + radio.riquadro.position + Vector2(0, radio.sposta), radio.riquadro.size) if radio.visible else Rect2()
 	segni.cloche = Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.aggiorna(p, camera, scena, area, delta)
 	caduta.aggiorna(p, camera, area)

@@ -195,6 +195,20 @@ func prova_il_segno_del_colpo() -> void:
 
 
 ## un nemico non ancora riconosciuto ha il segno degli amici, o nessuno, e non si conta; riconosciuto, torna nemico
+## le frecce non finiscono sotto la frase della radio, da qualunque parte venga il nemico
+func prova_le_frecce_scansano_la_radio() -> void:
+	for formato: String in ["iphone-in-piedi", "iphone-di-lato", "ipad-in-piedi"]:
+		var b: Banco = _schieramento(formato)
+		b.hud.radio.di("Zeros diving out of the sun, break left, break left, they are right behind you!")
+		b.passi()
+		var segni: Node = b.hud.segni
+		verifica(segni.striscia.has_area(), "%s: la frase si vede" % formato)
+		for i: int in 36:
+			var p: Vector2 = segni._sul_bordo(i * TAU / 36.0, b.hud.area)
+			verifica(not segni.striscia.grow(12.0).has_point(p), "%s: freccia a %d gradi sotto la radio" % [formato, i * 10])
+		b.smonta()
+
+
 func prova_un_nemico_non_riconosciuto() -> void:
 	var b: Banco = _schieramento()
 	var p: Schieramento = b.partita as Schieramento

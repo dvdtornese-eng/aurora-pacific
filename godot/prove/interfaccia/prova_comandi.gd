@@ -95,6 +95,24 @@ func prova_parita_col_gioco_web() -> void:
 	Impostazioni.scrivi("comandi/sensibilita", 1.0)
 
 
+## su iPhone e iPad carrello, flap e freno li decide l'aereo, e spara da sé se non lo si è spento; col controller, il mouse e la tastiera no
+func prova_col_dito_l_aereo_fa_da_se() -> void:
+	var c: ComandiGiocatore = _nuovo()
+	var v: ComandiVolo = _leggi(c)
+	verifica(not v.automatico and not v.fuoco_automatico, "senza schermo a tocco decide chi gioca")
+	c.tocco_presente = true
+	v = _leggi(c)
+	verifica(v.automatico and v.fuoco_automatico, "col tocco fa da sé anche prima che si appoggi il dito")
+	Impostazioni.scrivi("comandi/fuoco_automatico", false)
+	v = _leggi(c)
+	verifica(v.automatico and not v.fuoco_automatico, "lo sparo da solo si può spegnere")
+	Impostazioni.scrivi("comandi/fuoco_automatico", true)
+	for d: StringName in [&"controller", &"tastiera", &"mouse"]:
+		c.dispositivo = d
+		v = _leggi(c)
+		verifica(not v.automatico and not v.fuoco_automatico, "%s: decide chi gioca" % d)
+
+
 ## dal dito fino all'aereo: destra = ala destra giù, su = muso su; l'inversione tocca solo il beccheggio
 func prova_segni() -> void:
 	var c: ComandiGiocatore = _nuovo()

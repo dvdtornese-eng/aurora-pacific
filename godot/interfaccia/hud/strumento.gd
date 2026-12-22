@@ -1,6 +1,8 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## Strumenti tondi di bordo: anemometro (km/h), manetta del motore e altimetro (metri, due lancette).
 
+const PICCOLO: float = 26.0     ## sotto questo raggio (telefono, attaccato alla carta) restano lancetta e numero
+
 var tipo: StringName = &"kmh"   ## kmh, motore, alt
 var valore: int = -1            ## km/h, percento o metri: si ridisegna solo quando cambia
 var rosso: bool = false         ## potenza d'emergenza
@@ -95,7 +97,7 @@ func _faccia(r: float) -> TelaHud.Figura:
 				var v: Vector2 = Vector2.UP.rotated(i * TAU / 3.0)
 				p.call(&"poli", PackedVector2Array([e, e + v * r * 0.24 + v.orthogonal() * r * 0.07, e + v * r * 0.27, e + v * r * 0.22 - v.orthogonal() * r * 0.03]), Color(CREMA, 0.75))
 			p.call(&"disco", e, r * 0.05, OTTONE)
-		else:
+		elif r >= PICCOLO:   # attaccato alla carta la lancetta coprirebbe l'unità: la si legge ingrandendo
 			p.call(&"scritta", "KM/H" if tp == &"kmh" else "M", c + Vector2(0, -r * (0.34 if tp == &"kmh" else 0.24)), 11, Color(CREMA, 0.75), r * 1.4, null, false)
 		# i numeri sul giro solo negli strumenti grandi, e solo dove non coprono l'unità e la finestrella
 		if r >= 40.0 and tp != &"motore":
@@ -124,7 +126,7 @@ func _misure_lancette() -> Array:
 
 func _corpo_numero(in_grande: bool) -> int:
 	var r: float = _raggio()
-	if r < 26.0:      # attaccato alla carta, sul telefono
+	if r < PICCOLO:   # attaccato alla carta, sul telefono
 		return 15 if in_grande else 11
 	return (20 if r < 34.0 else 24) if in_grande else (13 if r < 34.0 else 15)
 

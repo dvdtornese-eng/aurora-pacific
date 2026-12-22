@@ -56,6 +56,7 @@ static var inclinazione_scelta: bool:
 var dispositivo: StringName = &""           ## "", tocco, controller, tastiera, mouse
 var schermo: Vector2 = Vector2(1280.0, 720.0)   ## in unità dell'interfaccia (lo scrive l'HUD)
 var punto: float = 1.0                      ## unità per punto
+var _automatico: bool = false               ## nel passo prima carrello, flap e freno li ha decisi l'aereo
 var tocco_presente: bool = false            ## c'è uno schermo a tocco
 var manetta: float = 0.7
 var flap: float = 0.0
@@ -407,12 +408,18 @@ func _ha(azione: StringName) -> bool:
 	return _tenute.values().has(azione)
 
 
+## si vola col dito: chi prende tastiera, mouse o controller torna a decidere tutto lui
+func a_dito() -> bool:
+	return dispositivo == &"tocco" or (dispositivo == &"" and tocco_presente)
+
+
 func leggi(c: ComandiVolo, passo: int) -> void:
 	_passo = passo
+	var col_dito: bool = a_dito()
+	var aereo: Aereo = Sessione.partita.giocatore if Sessione.partita != null else null
 	if not _avviato:
 		_avviato = true
-		var io: Aereo = Sessione.partita.giocatore if Sessione.partita != null else null
-		if io != null and io.a_terra:
+		if aereo != null and aereo.a_terra:
 			manetta = 0.0
 			carrello = true
 	var sens: float = Impostazioni.leggi("comandi/sensibilita")
@@ -430,7 +437,7 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		manetta = clampf(manetta - curva(_asse[JOY_AXIS_RIGHT_Y]) * PASSO_MANETTA, 0.0, 1.0)
 		turbo = turbo or _asse[JOY_AXIS_TRIGGER_RIGHT] > 0.4
 		freno = freno or _asse[JOY_AXIS_TRIGGER_LEFT] > 0.4
-	elif dispositivo == &"tocco" or (dispositivo == &"" and tocco_presente):
+	elif col_dito:
 		if stick_visibile:
 			var pieno: float = RAGGIO_STICK * punto
 			sx = curva(clampf((_tocco_x - stick_origine.x) / pieno * sens, -1.0, 1.0))
@@ -445,7 +452,7 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		sy = m.y
 
 	# coi freni di picchiata il comando resta inserito (aperto o chiuso); il turbo li richiude
-	if ha_freni_picchiata(Sessione.partita.giocatore if Sessione.partita != null else null):
+	if ha_freni_picchiata(aereo):
 		if turbo:
 			freni_aperti = false
 		freno = freni_aperti   # quando ComandiVolo avrà il campo: c.freni_picchiata = freni_aperti
@@ -475,6 +482,15 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		if da >= SCHIVATA_TIRA:
 			sy = 1.0
 		turbo = true
+
+	# col dito l'aereo fa da sé: carrello, flap e freno li decide il nucleo, e se si vuole spara lui quando il nemico è nel mirino.
+	# Si tiene il conto di com'è messo, così chi prende in mano un controller a metà volo non se lo ritrova col carrello giù
+	if _automatico and aereo != null:
+		carrello = aereo.comandi.carrello
+		flap = aereo.comandi.flap
+	_automatico = col_dito
+	c.set(&"automatico", col_dito)
+	c.set(&"fuoco_automatico", col_dito and Impostazioni.leggi("comandi/fuoco_automatico"))
 
 	c.rollio = sx
 	c.beccheggio = sy
@@ -548,7 +564,7 @@ func vibra(forte: float, ms: int) -> void:
 			PaginaWeb.vibra_controller(_pad, debole, forte, ms)   # nel browser «strong» è il motore grosso: in Godot è il secondo numero
 		else:
 			Input.start_joy_vibration(_pad, forte, debole, ms / 1000.0)
-	elif (dispositivo == &"tocco" or (dispositivo == &"" and tocco_presente)) and PaginaWeb.vibra_telefono():
+	elif a_dito() and PaginaWeb.vibra_telefono():
 		vibrazioni += 1
 		Input.vibrate_handheld(ms, forte)
 

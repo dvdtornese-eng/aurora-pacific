@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Quale file fa quale suono. Per cambiare un suono: file nuovo in suoni/ con un nome suo (OGG, oppure nome.wav) e la sua riga in suoni/RISORSE.json, poi il nome qui; lo script prepara_suoni.py tocca solo i file che ha fatto lui. db = guadagno, db_var e tono_var = variazione a caso, unit = distanza di riferimento in metri (oltre si dimezza ogni raddoppio), max = oltre non si sente, priorita = chi resta quando le voci finiscono (0..100), insieme = quante copie al massimo, pausa = secondi minimi fra due partenze, anello = si ripete.",
+ "_come_si_legge": "Quale file fa quale suono. Per cambiare un suono: file nuovo in suoni/ con un nome suo (OGG, oppure nome.wav) e la sua riga in suoni/RISORSE.json, poi il nome qui; lo script prepara_suoni.py tocca solo i file che ha fatto lui. db = guadagno, db_var e tono_var = variazione a caso, unit = distanza di riferimento in metri (oltre si dimezza ogni raddoppio), max = oltre non si sente, priorita = chi resta quando le voci finiscono (0..100), insieme = quante copie al massimo, pausa = secondi minimi fra due partenze, anello = si ripete. Negli eventi: su_di_me = quando il colpito è chi gioca (al posto di «suoni»), da_me = quando il colpo è partito da chi gioca (in più, subito e senza distanza).",
  "cartella": "res://audio/suoni/",
  "tetto_voci": { "mobile": 32, "low": 32, "web": 32, "altri": 56 },
  "kill_cam_mondo_db": -9.0,
@@ -99,6 +99,8 @@
   "interfono_vento": { "file": ["vento"], "bus": "Voci", "db": -15, "priorita": 100, "anello": true },
   "interfono_motore": { "file": ["motore_radiale_basso_dentro"], "bus": "Voci", "db": -27, "priorita": 100, "anello": true },
 
+  "a_segno": { "file": ["a_segno1", "a_segno2"], "bus": "Effetti", "db": -7, "db_var": 1, "tono_var": 0.05, "priorita": 90, "insieme": 2, "pausa": 0.09 },
+  "abbattuto": { "file": ["abbattuto"], "bus": "Effetti", "db": -4, "tono_var": 0.03, "priorita": 92, "insieme": 2, "pausa": 0.2 },
   "ui_clic": { "file": ["ui_clic"], "bus": "Interfaccia", "db": -4, "tono_var": 0.04 },
   "ui_conferma": { "file": ["ui_conferma"], "bus": "Interfaccia", "db": -4 },
   "ui_indietro": { "file": ["ui_indietro"], "bus": "Interfaccia", "db": -4 },
@@ -108,14 +110,14 @@
  "eventi": {
   "SPARO": { "speciale": "raffica" },
   "SCOPPIO_FLAK": { "suoni": ["flak"], "lontano": ["flak_lontana"], "da_metri": 700 },
-  "COLPO_AEREO": { "suoni": ["lamiera"], "su_di_me": ["lamiera_mia"] },
-  "COLPO_NAVE": { "suoni": ["lamiera"] },
+  "COLPO_AEREO": { "suoni": ["lamiera"], "su_di_me": ["lamiera_mia"], "da_me": ["a_segno"] },
+  "COLPO_NAVE": { "suoni": ["lamiera"], "da_me": ["a_segno"] },
   "COLPO_MARE": { "suoni": ["acqua"] },
   "COLPO_TERRA": { "suoni": ["terra"] },
   "PEZZO_PERSO": { "suoni": ["strappo"], "su_di_me": ["strappo_mio"] },
   "INCENDIO": { "speciale": "incendio" },
   "MOTORE_FERMO": { "speciale": "motore_fermo" },
-  "ABBATTUTO": { "speciale": "motore_fermo" },
+  "ABBATTUTO": { "da_me": ["abbattuto"], "speciale": "motore_fermo" },
   "ESPLOSIONE": { "suoni": ["esplosione"], "lontano": ["esplosione_lontana"], "da_metri": 600, "su_di_me": ["esplosione_mia"] },
   "SCHIANTO_MARE": { "suoni": ["tuffo", "strappo"], "su_di_me": ["schianto_mio", "strappo_mio"] },
   "SCHIANTO_TERRA": { "suoni": ["esplosione", "schianto_terra"], "lontano": ["esplosione_lontana"], "da_metri": 600, "su_di_me": ["esplosione_mia", "schianto_terra_mio"] },

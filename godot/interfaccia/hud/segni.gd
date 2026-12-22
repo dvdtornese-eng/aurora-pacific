@@ -64,6 +64,7 @@ var segni: Array[Segno] = []           ## riusati di fotogramma in fotogramma
 var quanti: int = 0
 var occupati: Array[Rect2] = []        ## gli elementi dell'HUD, in punti: niente scritte sopra
 var occupati_tondi: Array[bool] = []   ## quali di quelli sono cerchi
+var striscia: Rect2 = Rect2()          ## la frase della radio adesso a schermo: le frecce non ci vanno sotto
 var bersaglio: int = -1                ## id del nemico principale
 var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
@@ -509,7 +510,8 @@ func _sul_bordo(angolo: float, dentro: Rect2) -> Vector2:
 	var p: Vector2 = c
 	while t > 0.3:
 		p = c + Vector2(cos(angolo), sin(angolo)) * raggi * t
-		if not coperto(Rect2(p, Vector2.ZERO).grow(SPAZIO_FRECCIA)):
+		var q: Rect2 = Rect2(p, Vector2.ZERO).grow(SPAZIO_FRECCIA)
+		if not coperto(q) and not striscia.intersects(q):
 			break
 		t -= 0.05
 	return p
