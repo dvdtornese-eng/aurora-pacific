@@ -1,4 +1,11 @@
 {
- "battute": 150,
- "dubbie": []
+ "battute": 56,
+ "dubbie": [
+  {
+   "battuta": "en/op8-m1_radio_giu_troppo_2",
+   "voto": 0.78,
+   "scritto": "Two thousand feet, Two! Get back up here!",
+   "udito": "2,000 feet!  Two!  Get back up here!"
+  }
+ ]
 }

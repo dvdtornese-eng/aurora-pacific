@@ -1,17 +1,4 @@
 {
- "battute": 140,
- "dubbie": [
-  {
-   "battuta": "en/op6-m2_radio_avvistati",
-   "voto": 0.79,
-   "scritto": "Bogeys! Eleven o'clock, high!",
-   "udito": "Bogies 11 o'clock high"
-  },
-  {
-   "battuta": "en/op8-m1_radio_dodici",
-   "voto": 0.69,
-   "scritto": "Ten! No, twelve! It must have been twelve!",
-   "udito": "10! No, 12! It must have been 12!"
-  }
- ]
+ "battute": 62,
+ "dubbie": []
 }
