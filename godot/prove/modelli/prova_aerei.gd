@@ -6,7 +6,8 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b25", "pb4y", "b29"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "pb4y", "b29"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const APPESI_ALLA_PANCIA: Array[String] = ["p47"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
@@ -259,6 +260,8 @@ func prova_cerniere_dentro_la_pelle() -> void:
 			var tutta: Array = isole.reduce(func(a: Array, b: Array) -> Array: return a + b, [])
 			for i: int in range(1, isole.size()):                    # la punta di bilanciamento dell'equilibratore del G3M è corta ma prende tutta la corda: è sua
 				var corto: bool = _lungo(isole[i], lungo) < _lungo(tutta, lungo) * 0.12    # il naso del D3A, fra cono e prima cerniera, è il 13%
+				if _da_a(isole[i], Vector3.AXIS_Z).x > _da_a(tutta, Vector3.AXIS_Z).y * 0.5:
+					continue                                  # nella metà di dietro c'è solo la superficie mobile: il fanale sul timone del P-47 è suo
 				verifica(not corto or _lungo(isole[i], Vector3.AXIS_Z) > _lungo(tutta, Vector3.AXIS_Z) * 0.5, "%s: con %s si muove un pezzetto che non è suo, a %s" % [id, s.name, isole[i][0]])
 			if tipo == "Timone":
 				var asse: Vector3 = _posa(m, s).basis.y.normalized()
@@ -374,6 +377,29 @@ func prova_carrello() -> void:
 		v.queue_free()
 
 
+## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
+func prova_carrello_chiuso_dentro_la_pianta() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		v.disegna(1.0, 0.03)
+		if not v.scheda.grezza.has("carrello"):
+			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
+			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
+				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
+				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
+				for i: int in range(0, facce.size(), 3):
+					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
+					var dentro: bool = [Vector3.ZERO, Vector3(0.0, 0.0, 0.025), Vector3(0.0, 0.0, -0.025), Vector3(0.025, 0.0, 0.0), Vector3(-0.025, 0.0, 0.0)].any(       # due dita di guancia non sono un difetto (SBD)
+							func(d: Vector3) -> bool: return not pianta.intersect_segment(Vector3(m.x + d.x, -10.0, m.z + d.z), Vector3(m.x + d.x, 10.0, m.z + d.z)).is_empty())
+					if not dentro:
+						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
+			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
+			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
+		v.queue_free()
+
+
 ## 22/12: ogni modello nuovo ha gambe sue, e Rullaggio.TERRA (quanto stanno sotto le ruote, assetto da fermo) restava quella di prima: sul
 ## ponte lo Zero galleggiava e lo SBD affondava. Qui si misura il modello col carrello giù: la retta su cui poggia, sotto il baricentro
 func prova_ruote_a_terra() -> void:
@@ -425,6 +451,20 @@ func prova_portelli_non_pendono() -> void:
 			if nome.begins_with("Portello_"):
 				var tornato: bool = chiusi[nome].basis.is_equal_approx(aperti[nome].basis)
 				var gamba: String = nome.replace("Portello", "Carrello")
+				if id in APPESI_ALLA_PANCIA:
+					var alto: Vector3 = Vector3(0.0, -INF, 0.0)        # il bordo della cerniera
+					var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+					var porta: MeshInstance3D = v.find_children(nome, "MeshInstance3D", true, false)[0] as MeshInstance3D
+					for q: Vector3 in porta.mesh.get_faces():
+						var w: Vector3 = corpo.global_transform.affine_inverse() * porta.global_transform * q
+						if w.y > alto.y:
+							alto = w
+					var lontano: float = INF
+					var facce: PackedVector3Array = corpo.mesh.get_faces()
+					for k: int in range(0, facce.size(), 3):
+						lontano = minf(lontano, Geometry3D.get_closest_point_to_segment(alto, facce[k], facce[k + 1]).distance_to(alto))
+					verifica(lontano < 0.06, "%s: a carrello giù «%s» è staccato dalla pancia di %.0f cm" % [id, nome, lontano * 100.0])
+					continue
 				if v.find_children(gamba, "MeshInstance3D", true, false).is_empty():
 					gamba = gamba.trim_suffix("_dx").trim_suffix("_sx")          # il ruotino del B-29: due portelli per una gamba sola
 				verifica(tornato or _scatola(v, nome).grow(0.06).intersects(_scatola(v, gamba)), "%s: a carrello giù «%s» pende lontano dalla gamba" % [id, nome])

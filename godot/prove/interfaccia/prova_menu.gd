@@ -115,7 +115,10 @@ func prova_le_missioni_vengono_dalla_campagna() -> void:
 func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
 	SceltaVolo._pronte = []
 	uguale(SceltaVolo.campagna(), AmbienteMissione.giocabili(), "si mostrano quelle con formato, terra e modelli pronti")
-	verifica(SceltaVolo.campagna().has(&"op3-m1") and SceltaVolo.campagna().size() < Campagna.giocabili().size(), "op3-m1 c'è, le altre aspettano i loro modelli")
+	verifica(SceltaVolo.campagna().has(&"op3-m1"), "op3-m1 c'è")
+	var finta: Dictionary = Campagna.missione(&"op3-m1").duplicate(true)       # dal 22/12 i modelli delle missioni scritte ci sono tutti
+	finta["giocatore"]["tipo"] = "aereo_che_non_esiste"
+	verifica("aereo_che_non_esiste" in AmbienteMissione.manca(finta), "guasto voluto: chi aspetta il suo modello resta fuori")
 	SceltaVolo._pronte = []
 
 

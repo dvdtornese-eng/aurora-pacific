@@ -328,12 +328,12 @@
      { "tipo": "non", "di": { "tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "shoho", "almeno": 1 } } ] } ] }, "allora": [
    { "tipo": "colpisci", "bersaglio": "shoho", "colpi": 1 } ] },
   { "id": "tardi", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "yorktown_uno", "secondi": 9 },
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "yorktown_uno", "secondi": 9 }, { "tipo": "dopo", "innesco": "via_tutti", "secondi": 50 } ] },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op2-m3.radio.tardi", "da": "capo", "urgente": true } ] },
 
   { "id": "va_giu", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "yorktown_uno", "secondi": 14 },
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "yorktown_uno", "secondi": 14 }, { "tipo": "dopo", "innesco": "via_tutti", "secondi": 50 } ] },
     { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
     { "tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "shoho", "almeno": 1 } ] }, "allora": [
    { "tipo": "fase", "id": "affonda" },

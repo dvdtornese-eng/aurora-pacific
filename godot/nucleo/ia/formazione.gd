@@ -10,7 +10,7 @@ extends RefCounted
 const APERTURE: Dictionary[StringName, float] = {
 	&"f4u": 12.5, &"f6f": 13.1, &"f4f": 11.6, &"p38": 15.85, &"p40": 11.4, &"p47": 12.4, &"p51": 11.3, &"sbd": 12.65,
 	&"tbf": 16.5, &"tbd": 15.2, &"b17": 31.6, &"pb4y": 33.5, &"b29": 43.1, &"b25": 20.6, &"b26": 19.8, &"a6m": 12.0, &"a5m": 11.0, &"ki43": 10.8, &"ki61": 12.0, &"d3a": 14.4,
-	&"b5n": 15.5, &"b6n": 14.9, &"d4y": 11.5, &"g4m": 25.0, &"g3m": 25.0, &"ki21": 22.5, &"h8k": 38.0,
+	&"b5n": 15.5, &"b6n": 14.9, &"d4y": 11.5, &"g4m": 25.0, &"g3m": 25.0, &"ki21": 22.5, &"h8k": 38.0, &"pby": 31.7,
 }
 
 ## lo stato di chi tiene un posto: lo scarto voluto in questo istante (si sposta dolcemente verso quello della formazione)

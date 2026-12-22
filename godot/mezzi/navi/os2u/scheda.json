@@ -1,0 +1,114 @@
+{
+ "id": "os2u",
+ "categoria": "nave",
+ "nome": "Vought OS2U-3 Kingfisher",
+ "versione": 1,
+ "misure": [
+  10.95,
+  4.39,
+  10.33
+ ],
+ "scatola": [
+  [
+   -5.475,
+   -0.58,
+   -5.165
+  ],
+  [
+   5.475,
+   3.813,
+   5.165
+  ]
+ ],
+ "scena": "res://mezzi/navi/os2u/os2u.tscn",
+ "dal": "1942-06-01",
+ "al": "1945-09-02",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "uso": "Idrovolante degli incrociatori e delle corazzate americane, sull'acqua: raccoglie il pilota caduto a Truk (op7-m4). Naviga come una nave, non vola.",
+ "lontano_da": 260,
+ "pescaggio": 0.58,
+ "torri": [],
+ "elica_raggio": 1.39,
+ "elica_pale": 2,
+ "punti": {
+  "occhi": [
+   [
+    0,
+    2.45,
+    -1.02
+   ]
+  ],
+  "mitragliere": [
+   [
+    0,
+    2.42,
+    1.0
+   ]
+  ],
+  "scarichi": [
+   [
+    0.45,
+    1.25,
+    -2.55
+   ],
+   [
+    -0.45,
+    1.25,
+    -2.55
+   ]
+  ],
+  "luci": [
+   [
+    5.45,
+    2.16,
+    -1.02
+   ],
+   [
+    -5.45,
+    2.16,
+    -1.02
+   ],
+   [
+    0,
+    1.98,
+    5.15
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    1.732,
+    -3.91
+   ]
+  ]
+ },
+ "da_rifare": [
+  "È fermo sull'acqua a pelo dritto: quando corre non si alza sul redan.",
+  "Il pilota raccolto non sale a bordo."
+ ],
+ "fonti": {
+  "misure": "Apertura 35 piedi e 11 pollici (10,95 m); immersione 0,58 m calcolata da 2.720 kg e dalla forma del galleggiante [DA VERIFICARE]",
+  "livrea": "Tre toni e numero 3 sulla fusoliera: OS2U-3 dell'incrociatore Baltimore, febbraio 1944, dalle decalcomanie Aeromaster (hangar47.com/vought-os2u-kingfisher). Foto del salvataggio: 80-G-218123. Posto e misura del numero [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "triangoli": {
+  "vicino": 30977,
+  "lontano": 2590
+ },
+ "texture_px": 2048,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "3",
+   "centro": [
+    1.72,
+    1.82
+   ],
+   "misura": 0.4
+  }
+ ]
+}
