@@ -230,7 +230,7 @@ func _parte_a(quando: float, volo: String = "arcade") -> float:
 		c.manetta = float(c.emergenza)
 		if volo == "arcade":
 			c.beccheggio = 0.7 if fuori and b.giocatore.vel.y < 6.0 else 0.0
-		else:                                         # il volo fisico non perdona chi tira troppo: undici gradi di muso, non di più
+		else:                                         # col peso vero del B-25 servono undici gradi di muso: con otto si sfiora l'acqua
 			c.beccheggio = 0.5 * float(c.emergenza) if r != null else clampf((0.2 - b.giocatore.avanti().y) * 8.0, -1.0, 1.0)
 		b.eventi.clear()
 		b.passo(c)

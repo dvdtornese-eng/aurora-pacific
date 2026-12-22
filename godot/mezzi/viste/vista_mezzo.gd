@@ -4,6 +4,7 @@ extends Node3D
 ## 60 o 120, la simulazione sempre a 60). Non scrive mai nella simulazione. Sta sotto il Palcoscenico: qui dentro la posizione è
 ## quella della simulazione, lo spostamento dell'origine lo fa il Palcoscenico.
 
+const SI_FERMA_IN: float = 5.0           ## s che ci mette l'elica di un motore piantato [stima]
 const GIRI_MAX: float = 150.0            ## rad/s dell'elica a tutta manetta (circa 1.430 giri al minuto)
 ## fra questi due regimi (rad/s) le pale lasciano il posto al disco
 const PALE_FINO_A: float = 22.0
@@ -15,6 +16,7 @@ var scheda: SchedaMezzo
 var profilo: ProfiloGrafico
 var _eliche: Array[Node3D] = []           ## gli aerei, e l'idrovolante che naviga come una nave
 var _dischi: Array[MeshInstance3D] = []
+var _spento: float = 0.0                  ## quanto ha già rallentato l'elica del motore fermo: 1 = ferma
 var _fase: float = 0.0
 var _pos_a: Vector3
 var _pos_b: Vector3
@@ -67,20 +69,27 @@ func _monta_eliche() -> void:
 			_dischi.append(d)
 
 
-func _gira_eliche(giri: float, delta: float) -> void:
-	var mosso: float = smoothstep(PALE_FINO_A, DISCO_DA, giri)
+## `fermo`: il lato del motore che non gira più. La sua elica rallenta fino a mostrare le pale, ferme
+func _gira_eliche(giri: float, delta: float, fermo: int = 0) -> void:
+	_spento = move_toward(_spento, 1.0, delta / SI_FERMA_IN) if fermo != 0 else 0.0
 	for e: Node3D in _eliche:
-		e.rotate_object_local(Vector3.BACK, -giri * delta * verso_di(e))
+		var suoi: float = _giri_di(e, giri, fermo)
+		e.rotate_object_local(Vector3.BACK, -suoi * delta * verso_di(e))
 		if e is GeometryInstance3D and not _dischi.is_empty():
-			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", mosso)
+			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", smoothstep(PALE_FINO_A, DISCO_DA, suoi))
 	# le strisce scorrono piano nel verso dell'elica, come le vede l'occhio
 	_fase = fposmod(_fase - 5.0 * delta, TAU)
 	for i: int in _dischi.size():
 		var d: MeshInstance3D = _dischi[i]
+		var mosso: float = smoothstep(PALE_FINO_A, DISCO_DA, _giri_di(_eliche[i], giri, fermo))
 		d.visible = mosso > 0.0
 		if d.visible:
 			d.set_instance_shader_parameter(&"forza", mosso)
 			d.set_instance_shader_parameter(&"fase", _fase * verso_di(_eliche[i]))
+
+
+func _giri_di(elica: Node3D, giri: float, fermo: int) -> float:
+	return giri * (1.0 - _spento) if fermo != 0 and elica.position.x * fermo > 0.0 else giri
 
 
 ## 1 = oraria vista dalla cabina. Sul P-38 l'elica di sinistra gira al contrario, così le due coppie si annullano

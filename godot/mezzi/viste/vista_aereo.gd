@@ -89,7 +89,7 @@ func assetto_volo() -> Quaternion:
 
 func _anima(delta: float) -> void:
 	var a: Aereo = mezzo as Aereo
-	_gira_eliche(a.giri * GIRI_MAX, delta)
+	_gira_eliche(a.giri * GIRI_MAX, delta, (a.danni as Danni).motore_fermo if a.danni is Danni else 0)
 	var voluti: Vector4 = Vector4(a.comandi.rollio, a.comandi.beccheggio, a.comandi.imbardata, a.comandi.flap)
 	_angoli = _angoli.lerp(voluti, 1.0 - exp(-12.0 * delta))
 	# x del perno verso destra, bordo d'uscita verso +z: un angolo positivo abbassa il bordo d'uscita

@@ -321,3 +321,14 @@ func _scrivi(a: Aereo, f_prima: Vector3, phi_prima: float, dt: float, manetta: f
 	a.giri = manetta
 	var giro: Vector3 = f_prima.cross(f) / dt
 	a.omega = Vector3(giro.dot(destra), giro.dot(sopra), -_avvolgi(phi - phi_prima) / dt)
+
+
+func sposta(a: Aereo, di: Vector3) -> void:
+	if a.pos != _scritta_pos:                # non ha ancora volato con questo modello: rileggerà lui la posizione
+		a.pos += di
+		return
+	x += di.x
+	y += di.y
+	z += di.z
+	a.pos = Vector3(x, y, z)
+	_scritta_pos = a.pos

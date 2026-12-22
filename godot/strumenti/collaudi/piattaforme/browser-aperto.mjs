@@ -72,7 +72,7 @@ const tocco = (x, y, dito) => `() => {
 }`;
 
 export function apriAperto(nome, server, attrezzi) {
-  const mac = nome === 'mac', p = server.posta, udid = mac ? '' : attrezzi.accendi(nome.startsWith('ipad') ? 'iPad' : 'iPhone');
+  const mac = nome.startsWith('mac'), p = server.posta, udid = mac ? '' : attrezzi.accendi(nome.startsWith('ipad') ? 'iPad' : 'iPhone');
   const apri = (u) => {
     // `BROWSER_APERTO` serve a provare questo file dove Safari non c'è
     const [cosa, ...con] = process.env.BROWSER_APERTO ? [process.env.BROWSER_APERTO, u] : mac ? ['open', '-a', 'Safari', u] : ['xcrun', 'simctl', 'openurl', udid, u];
