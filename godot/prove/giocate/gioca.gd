@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 	elif _scatta_ora != &"":
 		_scatta(_scatta_ora)
 		_scatta_ora = &""
-	if _dopo > 4.0 or _t() > _tetto:
+	if _dopo > 2.0 or _t() > _tetto:
 		_chiudi(b)
 
 

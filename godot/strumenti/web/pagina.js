@@ -210,7 +210,7 @@
 		const fotogramma = window.requestAnimationFrame.bind(window);
 		window.requestAnimationFrame = (f) => fotogramma((ora) => { f(ora); if (ripresa) ripresa.copia(ora); });
 	}
-	const comincia = () => {
+	const giraVideo = () => {
 		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
 		const piccola = document.createElement('canvas');
 		piccola.width = pari(tela.width);
@@ -286,7 +286,7 @@
 			ripresa = null;
 			if (!si || !tipoVideo) return;
 			filmato = null;
-			try { ripresa = comincia(); } catch (e) { console.warn('niente video: ' + e.message); }
+			try { ripresa = giraVideo(); } catch (e) { console.warn('niente video: ' + e.message); }
 		},
 		haVideo: () => filmato !== null,
 		condividiVideo(nome) { if (filmato) consegna(new File([filmato], nome + (filmato.type === 'video/mp4' ? '.mp4' : '.webm'), { type: filmato.type })); },
