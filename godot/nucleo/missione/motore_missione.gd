@@ -333,6 +333,12 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"colpisci":
 			for i: int in int(a["colpi"]):
 				b.colpisci(StringName(a["bersaglio"]), -1)
+		"carica":
+			for m: Mezzo in b.mezzi_di(StringName(a["gruppo"])):
+				b.carica(m as Aereo, StringName(a["carico"]))
+		"nodi":
+			if not b.per_nave[StringName(a["nave"])].affonda:
+				b.per_nave[StringName(a["nave"])].nodi_ordinati = a["nodi"]
 		"gesto":
 			b.gruppi[StringName(a["gruppo"])].gesto = StringName(a["gesto"])
 			b.gruppi[StringName(a["gruppo"])].gesto_da = _t
