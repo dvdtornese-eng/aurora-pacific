@@ -1,0 +1,180 @@
+{
+ "id": "tbd",
+ "nome": "Douglas TBD-1 Devastator",
+ "nazione": "USA",
+ "volo": {
+  "nota": "prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con tbf e b5n [DA VERIFICARE]",
+  "motori": 1,
+  "massa_combattimento_kg": 4213,
+  "superficie_alare_m2": 39.2,
+  "apertura_m": 15.24,
+  "potenza_emergenza_kw": 671,
+  "potenza_militare_kw": 634,
+  "vmax_livello_mare_ms": 85.8,
+  "vmax_quota_ms": 92.1,
+  "quota_vmax_m": 2438,
+  "salita_iniziale_ms": 3.66,
+  "stallo_pulito_ms": 34.0,
+  "cd0": 0.031,
+  "mach_critico": 0.6,
+  "v_duro_ms": 110,
+  "giratore_rollio": 0.135,
+  "wn_beccheggio": 2.1,
+  "wn_imbardata": 1.7,
+  "coppia": 0.07,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 32], [300, 38], [400, 24]]
+ },
+ "armamento": {
+  "gruppi": [{"arma": "an_30", "comando": "fuoco", "colpi": 500, "bocche": [[0.35, 0.65, -2.3]]}],
+  "torrette": [{"nome": "REAR GUN", "arma": "an_30_dif", "pos": [0, 1.25, 2.9], "asse": [0, 0.35, 1], "cos": 0.25, "canne": 1, "colpi": 600, "portata": 480}]
+ },
+ "sagoma": {
+  "geometria": {
+   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 31% della lunghezza [DA VERIFICARE]",
+   "misure": {"apertura": 15.24, "lunghezza": 10.67, "altezza": 4.6},
+   "motori": [{"x": 0, "y": 0.0, "z": [-2.75, -1.6], "r": 0.65}],
+   "abitacolo": {"y": 0.95, "z": [-0.75, 0.05]},
+   "fusoliera": [{"y": [0.0, 0.0], "z": [-1.7, 2.6], "r": 0.72}, {"y": [0.0, 0.2], "z": [2.6, 6.7], "r": 0.42}],
+   "ala": {"y": -0.5, "da_x": 0.65, "bordo_radice_z": -1.05, "corda_radice": 3.5, "bordo_punta_z": -0.35, "corda_punta": 1.55, "diedro": 5.0},
+   "serbatoi": [{"x": 1.5, "z": 0.1, "meta": [0.7, 0.15, 0.6]}],
+   "quota_coda": {"y": 0.4, "z": 5.7, "semi": 2.6, "corda": 1.6},
+   "deriva": {"y": 1.2, "z": 5.75, "corda": 1.6, "mezza_altezza": 0.85},
+   "munizioni": [{"x": 0, "y": 0.5, "z": -1.3, "meta": [0.25, 0.15, 0.2]}]
+  },
+  "struttura": {
+   "robustezza": 1.1,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 9.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -2.75], "p1": [0.0, 0.0, -1.6], "r": 0.65},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.95, -0.75], "p1": [0.0, 0.95, 0.05], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.7], "p1": [0.0, 0.0, 2.6], "r": 0.72},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 2.6], "p1": [0.0, 0.2, 6.7], "r": 0.42},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.323, -0.354, 0.634],
+    "meta": [1.673, 0.17, 1.516],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.808, -0.049, 0.27],
+    "meta": [1.812, 0.11, 0.802],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.808, -0.049, 1.299],
+    "meta": [1.414, 0.07, 0.226],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.323, -0.354, 0.634],
+    "meta": [1.673, 0.17, 1.516],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.808, -0.049, 0.27],
+    "meta": [1.812, 0.11, 0.802],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.808, -0.049, 1.299],
+    "meta": [1.414, 0.07, 0.226],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.5, -0.426, 0.1],
+    "meta": [0.7, 0.15, 0.6],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.5, -0.426, 0.1],
+    "meta": [0.7, 0.15, 0.6],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.4, 0.4, 6.18], "meta": [1.3, 0.08, 0.48]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.4, 0.4, 6.98], "meta": [1.3, 0.06, 0.32]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.4, 0.4, 6.18], "meta": [1.3, 0.08, 0.48]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.4, 0.4, 6.98], "meta": [1.3, 0.06, 0.32]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.2, 6.23], "meta": [0.07, 0.85, 0.48]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.2, 7.03], "meta": [0.06, 0.85, 0.32]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.5, -1.3], "meta": [0.25, 0.15, 0.2]}
+  ],
+  "misure": {"apertura": 15.24, "lunghezza": 10.67, "altezza": 4.6}
+ },
+ "storico": {
+  "variante": "TBD-1 con siluro Mk 13, Midway, giugno 1942",
+  "massa_combattimento_kg": {"v": 4213, "fonte": "PROFILE_171", "note": "9289 lb; la Marina riporta 9444 lb col siluro"},
+  "massa_vuoto_kg": {"v": 2540, "fonte": "PROFILE_171", "note": "5600 lb"},
+  "superficie_alare_m2": {"v": 39.2, "fonte": "PROFILE_171", "note": "422 ft2"},
+  "apertura_m": {"v": 15.24, "fonte": "PROFILE_171", "note": "50 ft"},
+  "lunghezza_m": {"v": 10.67, "fonte": "PROFILE_171", "note": "35 ft"},
+  "potenza_decollo_kw": {"v": 671, "fonte": "PROFILE_171", "note": "900 hp; il Profile la dà a 8000 ft, altre fonti al decollo [DA VERIFICARE]"},
+  "vmax_quota_ms": {
+   "v": 92.1,
+   "fonte": "PROFILE_171",
+   "quota_m": 2438,
+   "note": "206 mph a 8000 ft; il dizionario della Marina (NHHC_NAVAIR) dà 221 mph, forse senza siluro [DA VERIFICARE]"
+  },
+  "vmax_livello_mare_ms": {"v": 85.8, "fonte": "PWE_TBD", "note": "192 mph"},
+  "salita_iniziale_ms": {"v": 3.66, "fonte": "PROFILE_171", "note": "720 ft/min"},
+  "stallo_pulito_ms": {
+   "v": null,
+   "fonte": null,
+   "note": "in «volo» ricavato con CL massimo 1,5; velocità minima 66 mph (PROFILE_171), senza la posizione dei flap [DA VERIFICARE]"
+  },
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 5944, "fonte": "PROFILE_171", "note": "19500 ft"},
+  "armi": [
+   {"arma": "Browning 7,62 mm fissa", "quante": {"v": 1, "fonte": "NHHC_NAVAIR"}, "colpi_totali": {"v": 500, "fonte": "NHHC_NAVAIR"}},
+   {
+    "arma": "Browning 7,62 mm brandeggiata",
+    "quante": {"v": 1, "fonte": "NHHC_NAVAIR"},
+    "colpi_totali": {"v": 600, "fonte": "NHHC_NAVAIR"},
+    "note": "il Profile scrive 12,7 mm; a Midway alcuni avevano la doppia canna [DA VERIFICARE]"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": null, "fonte": null, "note": "in gioco no [DA VERIFICARE]"},
+  "corazza": {"v": null, "fonte": null, "note": "in gioco nessuna [DA VERIFICARE]"}
+ }
+}

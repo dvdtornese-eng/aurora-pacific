@@ -22,17 +22,21 @@ var successi: Array[Dictionary] = []              ## gli eventi che una condizio
 var _fine: float = INF
 var _t: float = 0.0
 var _misurate: Array = []                         ## le condizioni a tempo della missione, prese dai dati
-var _cercate: bool = false
 var _durate: Dictionary[String, float] = {}       ## condizione → secondi
+
+
+## da chiamare durante il caricamento: le nuvole in cui ci si nasconde costano un quinto di secondo, in volo si sentirebbe
+func prepara(d: Dictionary, mondo: MondoSim) -> void:
+	dati = d
+	_raccogli(dati)
+	if _misurate.any(func(c: Dictionary) -> bool: return c["tipo"] == "nascosto"):
+		mondo.nuvola(Vector3.ZERO, 0.0)
 
 
 func passo(b: Battaglia) -> void:
 	if b.passo_n % OGNI != 0 or b.finita:
 		return
 	_t = b.secondi()
-	if not _cercate:
-		_cercate = true
-		_raccogli(dati)
 	for c: Dictionary in _misurate:
 		_misura(c, b)
 	for i: Dictionary in dati["inneschi"]:

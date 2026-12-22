@@ -1,0 +1,240 @@
+{
+ "id": "fletcher",
+ "categoria": "nave",
+ "nome": "USS Fletcher (DD-445)",
+ "versione": 1,
+ "dal": "1942-06-30",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Cacciatorpediniere americano, scorta nel Pacifico dal 1942.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 1.0
+ },
+ "misure": {
+  "lunghezza": 114.8,
+  "pescaggio": 4.1
+ },
+ "torri": [
+  {
+   "x": [
+    -2.7,
+    2.7
+   ],
+   "y": [
+    36.0,
+    43.8
+   ],
+   "z": [
+    4.95,
+    9.5
+   ],
+   "perno": [
+    0.0,
+    38.8
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -2.5,
+    2.5
+   ],
+   "y": [
+    26.4,
+    33.7
+   ],
+   "z": [
+    8.9,
+    12.5
+   ],
+   "perno": [
+    0.0,
+    29.0
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -2.8,
+    2.8
+   ],
+   "y": [
+    -35.2,
+    -27.4
+   ],
+   "z": [
+    2.9,
+    7.0
+   ],
+   "perno": [
+    0.0,
+    -31.8
+   ],
+   "guarda": "poppa",
+   "gira": 180
+  },
+  {
+   "x": [
+    -2.8,
+    2.8
+   ],
+   "y": [
+    -44.9,
+    -35.2
+   ],
+   "z": [
+    2.9,
+    7.0
+   ],
+   "perno": [
+    0.0,
+    -40.2
+   ],
+   "guarda": "poppa",
+   "taglia": [
+    {
+     "x": [
+      -1.5,
+      1.5
+     ],
+     "y": [
+      -38.0,
+      -34.0
+     ],
+     "z": [
+      4.4,
+      7.5
+     ]
+    }
+   ]
+  }
+ ],
+ "livrea": {
+  "nome": "Measure 21, 1942",
+  "sotto_acqua": "#4A2420",
+  "fasce": [
+   {
+    "da": -0.3,
+    "colore": "#161718"
+   },
+   {
+    "da": 0.4,
+    "colore": "#3A4656"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 2.0,
+   "sotto": 9.5,
+   "colore": "#2C3542"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    21.0,
+    14.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    11.0,
+    14.0
+   ],
+   [
+    0.0,
+    -4.0,
+    12.0
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    17.0,
+    26.0
+   ]
+  ],
+  "bocche": [
+   [
+    -4.0,
+    8.0,
+    5.0
+   ],
+   [
+    4.0,
+    8.0,
+    5.0
+   ],
+   [
+    -4.0,
+    -8.0,
+    5.0
+   ],
+   [
+    4.0,
+    -8.0,
+    5.0
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 38000,
+  "torre": 1300,
+  "lontano": 3000
+ },
+ "lontano_da": 900,
+ "lontano_unisci": 0.8,
+ "lontano_togli_sotto": 6.0,
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Cacciatorpediniere americano Fletcher DD-445 fatto con Meshy sull'account di Davide il 18/12/2026 (anteprima 01a2891b-89f8-7247-af3f-dbe7b998e143, rifinitura 01a2891c-b597-725d-a265-69fcd5ff1162); originale «fletcher-dd445.glb», 1,08 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, quattro torri staccate con un taglio e rese mobili, quelle di poppa girate verso poppa e tolta una canna doppia, livrea ridipinta, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "La torre numero 3 (sulla tuga di poppa) è fusa con lo scafo: intorno ha alberi e sartie di Meshy.",
+  "Lanciasiluri, mitragliere, direttore e radar non sono parti mobili.",
+  "Le sartie di Meshy sono grosse e in parte staccate."
+ ],
+ "fonti": {
+  "misure": "https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html (376'3\", larga 39'8\", pescaggio 13'), entrata in servizio il 30/6/1942",
+  "livrea": "https://www.usndazzle.com/Camo.php (ridipinta in Measure 21 nel Pacifico del Sud, dopo la Measure 12 a chiazze del luglio 1942); https://shipcamouflage.com/measure_21.htm (Navy Blue sulle pareti, Deck Blue sui ponti) [DA VERIFICARE le tinte esatte]",
+  "torri": "posizione presa dal modello di Meshy"
+ },
+ "chiari": [
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    45.0,
+    54.0
+   ],
+   "z": [
+    0.8,
+    3.8
+   ],
+   "soglia": 0.5,
+   "colore": "#B9BEC2"
+  }
+ ]
+}
