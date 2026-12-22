@@ -1,62 +1,133 @@
 #version 450
-// Fonde le nuvole di questo fotogramma con quelle di prima, riportate dove stanno adesso (il punto si ricalcola dalla
-// distanza, tenendo conto di camera, vento e scatti dell'origine). La storia si stringe attorno ai colori dei vicini di
-// adesso: niente scie dietro agli aerei. Dopo un salto della camera si ricomincia da capo (nuvole/volume/effetto.gd).
+// Rimette insieme i punti calcolati in questo fotogramma (uno sì e uno no, a scacchiera) e li fonde con i fotogrammi di
+// prima, riportati dove stanno adesso (il punto si ricalcola dalla distanza, tenendo conto di camera, vento e scatti
+// dell'origine). La storia si stringe attorno ai colori dei vicini di adesso, e non vale dove allora c'era davanti un
+// oggetto: niente macchie dietro agli aerei. Dove la storia manca (il bordo verso cui gira la camera) si fa la media dei
+// vicini. Dopo un salto della camera si ricomincia da capo (nuvole/volume/effetto.gd).
 layout(local_size_x = 8, local_size_y = 8) in;
 
 layout(set = 0, binding = 0, std140) uniform Parametri {
 	mat4 inv_proiezione;
 	mat4 camera;
 	mat4 prima;        // dal mondo di allora allo schermo di allora
-	vec4 misure;       // ridotto.xy, peso del fotogramma nuovo, -
+	vec4 misure;       // ridotto.xy, peso del fotogramma nuovo, quale metà della scacchiera
 	vec4 vento;        // xy spostamento di adesso, zw di allora
+	vec4 pieno;        // xy misura della profondità della scena
 } u;
-layout(set = 0, binding = 1) uniform sampler2D grezzo;
+layout(set = 0, binding = 1) uniform sampler2D grezzo;            // larghi la metà
 layout(set = 0, binding = 2) uniform sampler2D grezzo_dist;
 layout(set = 0, binding = 3) uniform sampler2D storia;
 layout(set = 0, binding = 4, rgba16f) uniform writeonly image2D fuori;
+layout(set = 0, binding = 5) uniform sampler2D storia_dist;
+layout(set = 0, binding = 6, rgba16f) uniform writeonly image2D fuori_dist;
+layout(set = 0, binding = 7) uniform sampler2D profondita;
+
+const float SIMILE = 0.15;
+const float NIENTE = 49000.0;      // da qui in su la marcia non ha trovato nuvole
+
+ivec2 misura;
+int fase;
+
+bool calcolato(ivec2 p) {
+	return ((p.x + p.y + fase) & 1) == 0;
+}
 
 void main() {
 	ivec2 px = ivec2(gl_GlobalInvocationID.xy);
-	ivec2 misura = ivec2(u.misure.xy);
+	misura = ivec2(u.misure.xy);
+	fase = int(u.misure.w);
 	if (any(greaterThanEqual(px, misura))) return;
-	vec4 ora = texelFetch(grezzo, px, 0);
+
+	// la scena in questo punto, in questo fotogramma
+	vec2 uv = (vec2(px) + 0.5) / u.misure.xy;
+	float z = texelFetch(profondita, clamp(ivec2(uv * u.pieno.xy), ivec2(0), ivec2(u.pieno.xy) - 1), 0).r;
+	vec4 v = u.inv_proiezione * vec4(uv * 2.0 - 1.0, z <= 0.0 ? 0.5 : z, 1.0);
+	v.xyz /= v.w;
+	float fin_qui = z <= 0.0 ? 65000.0 : min(length(v.xyz), 65000.0);
+	vec3 dir = normalize(mat3(u.camera) * normalize(v.xyz));
+
+	vec4 ora = vec4(0.0);
+	vec4 ora_dist = vec4(fin_qui, 0.0, 0.0, 0.0);
+	bool mio = calcolato(px);
+	if (mio) {
+		ivec2 m = ivec2(px.x >> 1, px.y);
+		ora = texelFetch(grezzo, m, 0);
+		ora_dist = texelFetch(grezzo_dist, m, 0);
+		fin_qui = ora_dist.r;
+	}
+	// i vicini calcolati adesso. Valgono solo quelli che si sono fermati più o meno alla stessa distanza: chi ha toccato un
+	// aereo o un albero non sa cosa c'è dietro, e chi ha visto oltre metterebbe qui nuvole che stanno dietro l'oggetto
 	vec4 media = vec4(0.0), quadri = vec4(0.0);
-	float vicina = 65000.0, quanti = 0.0;
-	float fin_qui = texelFetch(grezzo_dist, px, 0).r;      // fin dove si è marciato in questo punto
+	float quanti = 0.0, vicina = 65000.0, prima_vicina = 65000.0;
+	float scarto_min = 1e9;
+	vec4 ripiego = vec4(0.0), ripiego_dist = vec4(fin_qui, 65000.0, 65000.0, 0.0);
 	for (int j = -1; j <= 1; j++) {
 		for (int i = -1; i <= 1; i++) {
-			ivec2 p = clamp(px + ivec2(i, j), ivec2(0), misura - 1);
-			vec2 d = texelFetch(grezzo_dist, p, 0).rg;
-			// valgono solo i vicini che si sono fermati più o meno alla stessa distanza: chi ha toccato un aereo o un albero
-			// non sa cosa c'è dietro, e chi ha visto oltre mette nella storia nuvole che qui stanno dietro l'oggetto
-			if (abs(d.x - fin_qui) > fin_qui * 0.15) continue;
-			vec4 c = texelFetch(grezzo, p, 0);
+			ivec2 p = px + ivec2(i, j);
+			if (!calcolato(p) || any(lessThan(p, ivec2(0))) || any(greaterThanEqual(p, misura))) continue;
+			ivec2 m = ivec2(p.x >> 1, p.y);
+			vec4 d = texelFetch(grezzo_dist, m, 0);
+			float diverso = abs(d.r - fin_qui);
+			if (diverso > fin_qui * SIMILE) {
+				if (diverso < scarto_min) {
+					scarto_min = diverso;
+					ripiego = texelFetch(grezzo, m, 0);
+					ripiego_dist = d;
+				}
+				continue;
+			}
+			vec4 c = texelFetch(grezzo, m, 0);
 			media += c;
 			quadri += c * c;
 			quanti += 1.0;
-			if (c.a > 0.02) vicina = min(vicina, d.y);
+			if (c.a > 0.02) {
+				vicina = min(vicina, d.g);
+				prima_vicina = min(prima_vicina, d.b);
+			}
 		}
+	}
+	if (quanti < 0.5) {
+		// un filo sottile fra punti che hanno visto altro: si prende il più simile, e si dice fin dove aveva marciato
+		imageStore(fuori, px, ripiego);
+		imageStore(fuori_dist, px, vec4(ripiego_dist.rgb, 0.0));
+		return;
 	}
 	media /= quanti;
 	vec4 scarto = sqrt(max(quadri / quanti - media * media, vec4(0.0))) * 1.25 + 0.004;
+	if (!mio) {
+		ora = media;
+		ora_dist = vec4(fin_qui, vicina < NIENTE ? vicina : 50000.0, prima_vicina < NIENTE ? prima_vicina : 50000.0, 0.0);
+	}
 
+	vec4 esce = media;         // senza storia: la media dei vicini, che non ha la grana di un punto solo
 	float peso = u.misure.z;
-	vec4 esce = ora;
 	if (peso < 1.0) {
 		float dist = vicina < 65000.0 ? vicina : 20000.0;
-		vec2 uv = (vec2(px) + 0.5) / u.misure.xy;
-		vec4 v = u.inv_proiezione * vec4(uv * 2.0 - 1.0, 0.5, 1.0);
-		vec3 dir = normalize(mat3(u.camera) * normalize(v.xyz / v.w));
 		vec3 p = u.camera[3].xyz + dir * dist;
 		p.xz += u.vento.zw - u.vento.xy;
 		vec4 q = u.prima * vec4(p, 1.0);
-		vec2 uvp = q.xy / q.w * 0.5 + 0.5;
-		if (q.w > 0.0 && all(greaterThan(uvp, vec2(0.0))) && all(lessThan(uvp, vec2(1.0)))) {
-			vec4 h = textureLod(storia, uvp, 0.0);
-			h = clamp(h, media - scarto, media + scarto);
-			esce = mix(h, ora, peso);
+		vec2 dove = (q.xy / q.w * 0.5 + 0.5) * u.misure.xy - 0.5;
+		if (q.w > 0.0 && all(greaterThan(dove, vec2(-0.5))) && all(lessThan(dove, u.misure.xy - 0.5))) {
+			vec2 b = floor(dove), f = dove - b;
+			vec4 h = vec4(0.0);
+			float w = 0.0;
+			for (int k = 0; k < 4; k++) {
+				ivec2 o = ivec2(k & 1, k >> 1);
+				ivec2 a = clamp(ivec2(b) + o, ivec2(0), misura - 1);
+				float g = mix(1.0 - f.x, f.x, float(o.x)) * mix(1.0 - f.y, f.y, float(o.y));
+				// allora quel punto vedeva almeno fino alla nuvola (o fin dove vede questo)? se no c'era davanti un oggetto
+				float vedeva = texelFetch(storia_dist, a, 0).r;
+				g *= step(min(dist, fin_qui) * 0.95, vedeva);
+				h += texelFetch(storia, a, 0) * g;
+				w += g;
+			}
+			if (w > 0.1) {
+				h = clamp(h / w, media - scarto, media + scarto);
+				// un punto calcolato adesso pesa di più di uno indovinato dai vicini
+				esce = mix(h, ora, max(peso, mio ? 0.16 : 0.05));
+			}
 		}
 	}
 	imageStore(fuori, px, esce);
+	imageStore(fuori_dist, px, vec4(ora_dist.rgb, 0.0));
 }

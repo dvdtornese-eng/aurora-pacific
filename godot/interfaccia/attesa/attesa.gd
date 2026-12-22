@@ -211,6 +211,9 @@ func impagina() -> void:
 	var alto_avviso: float = 46.0 * p * g
 	var su: float = area.end.y - alto_avviso - 8.0 * p - alto_barra
 	_posa(barra, Rect2(x, su, largo, alto_barra))
+	# prima il carattere, poi il posto: senza, vale il corpo del tema, che è di tutti e può essere enorme, e la riga non rimpicciolisce più
+	KitMenu.carattere(_fase, TemaUI.testo(), 14.0 * g * p)
+	KitMenu.carattere(_percento, TemaUI.titoli(), 17.0 * g * p)
 	_posa(_fase, Rect2(x, su - riga - 3.0 * p, largo * 0.8, riga))
 	_posa(_percento, Rect2(x, su - riga - 3.0 * p, largo, riga))
 	_percento.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

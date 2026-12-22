@@ -1,0 +1,56 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_truk.py: non modificare a mano.",
+ "aree": {
+  "moen": {
+   "x0": 3840.0,
+   "z0": -6400.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "dublon": {
+   "x0": 3840.0,
+   "z0": 3840.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "param": {
+   "x0": -6400.0,
+   "z0": 2560.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 10.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 105.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.215,
+  0.15,
+  0.092
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}

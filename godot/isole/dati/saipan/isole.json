@@ -1,0 +1,65 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_saipan.py: non modificare a mano.",
+ "aree": {
+  "aslito": {
+   "x0": -4608.0,
+   "z0": -6144.0,
+   "lati": [
+    1536,
+    1536
+   ],
+   "passo": 6.0
+  },
+  "marpi": {
+   "x0": 6144.0,
+   "z0": -21504.0,
+   "lati": [
+    768,
+    768
+   ],
+   "passo": 8.0
+  },
+  "ushi": {
+   "x0": -15360.0,
+   "z0": 1536.0,
+   "lati": [
+    1152,
+    1152
+   ],
+   "passo": 8.0
+  },
+  "gurguan": {
+   "x0": -16896.0,
+   "z0": 10752.0,
+   "lati": [
+    896,
+    896
+   ],
+   "passo": 12.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 72.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.33,
+  0.25,
+  0.165
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}

@@ -4,7 +4,7 @@
  "voci": {
   "capo": { "chi": "Capo della squadriglia di esploratori, lo stesso della Shoho", "tono": "uomo sui trentacinque anni, stanco e lucidissimo, dà ordini brevi; oggi con un filo di ironia", "canale": "radio d'aereo, motore sotto la voce" },
   "mitragliere": { "chi": "Il mitragliere del giocatore, seduto all'indietro", "tono": "uomo sui trent'anni, calmo, asciutto; vede per primo ciò che arriva da dietro", "canale": "interfono: vicino, niente fruscio di radio, vento forte" },
-  "nave": { "chi": "L'ufficiale di guida caccia della Lexington", "tono": "uomo giovane, voce ferma che si incrina solo quando la nave è colpita", "canale": "radio di bordo, dietro si sentono i cannoni" }
+  "nave": { "nome": { "en": "LEXINGTON", "it": "LEXINGTON", "es": "LEXINGTON", "fr": "LEXINGTON", "de": "LEXINGTON", "ja": "レキシントン", "pt": "LEXINGTON" }, "chi": "L'ufficiale di guida caccia della Lexington", "tono": "uomo giovane, voce ferma che si incrina solo quando la nave è colpita", "canale": "radio di bordo, dietro si sentono i cannoni" }
  },
  "testi": {
   "op2-m4.titolo": { "en": "LADY LEX LOW GUARD", "it": "Difendete la Lady Lex" },

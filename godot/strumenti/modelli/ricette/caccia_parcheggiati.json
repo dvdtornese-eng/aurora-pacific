@@ -5,7 +5,7 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1942-12-31",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Bersaglio di op1-m1 (Wheeler) e op1-s1 (Ewa): quattro caccia ala contro ala, a 12,6 m l'uno dall'altro. Rovina: bruciati e accasciati.",
  "origine": {
   "avanti": "-x",
@@ -342,16 +342,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Rustwing Relic», fatto con Meshy sull'account di Davide il 25/10/2026; originale di 541 mila triangoli, 25 MB, fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
+   "origine": "«Rustwing Relic», dalla Community di Meshy (https://www.meshy.ai/posts/01a10816-b093-7755-8498-f73f6b284040, CC0 per le condizioni di Meshy; riconosciuto da titolo e data, immagini non confrontate), scaricato da Davide il 25/10/2026; originale di 541 mila triangoli, 25 MB, fuori dal repository",
+   "autore": "dana.filippo7 (Community di Meshy)",
+   "licenza": "cc0",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure del P-36, seduto sulla coda, quattro copie in fila, riduzione, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale; tinte, insegne, sporco e bruciature dati dallo script",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "autore": "dana.filippo7 (Community di Meshy)",
+   "licenza": "cc0"
   }
  ],
  "da_rifare": [

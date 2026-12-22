@@ -110,6 +110,13 @@ class Zona:
                                        order=1, mode="constant", cval=-self.orlo)
 
 
+def fascia(centro, rotta, lungo, largo):
+    """Il rettangolo attorno a una pista (metà lunghezza e metà larghezza): la terra riempita fino al mare."""
+    d = verso(rotta)
+    n = np.array([-d[1], d[0]])
+    return [tuple(float(v) for v in np.array(centro) + d * a * lungo + n * b * largo) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
 def ovale(cx, cz, rx, rz, giro=0.0, n=28):
     """I punti di un ovale girato di `giro` gradi (senso orario): comodo per una macchia, un paese, una radura."""
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)
@@ -249,6 +256,7 @@ class Alta:
 
     N, PASSO, LIVELLI = 2048, 40.0, 8
     QUOTA_MIN = -60.0
+    COSTA_LISCIA = 1.0                           # quanto si leviga la riva, in punti da LATO / 4096
     ZOOM = 13                                    # tessere da circa 19 m all'equatore: le quote vere (SRTM) sono a 30 m
     SOGLIA = 1.5                                 # sotto questa quota le tessere non distinguono la terra dal mare
     FONDALE_N, NORMALI_N, MASCHERA_N = 768, 1536, 1024
@@ -263,6 +271,9 @@ class Alta:
     AREE, PISTE, SPIANATE, PUNTI = {}, [], [], {}
     ACQUE, TERRE, PORTI, TOGLI = [], [], [], []  # poligoni: acqua, terra, acqua calma senza risacca, isole da togliere
     ISOLETTE = []                                # (x, z, raggio x, raggio z, giro, altezza): scogli e isole che le quote non hanno
+    SAGOME = []                                  # coste disegnate a mano, a ±SAGOMA_ORLO: le tessere dicono dove passa la riva vera
+    SAGOMA_ORLO = 260.0
+    LAGUNE = []                                  # (poligono, profondità): acqua bassa fra la riva e la scogliera
     BARRIERE = []                                # scogliere al largo: (mezza larghezza, [punti], [(x, z, mezza larghezza del passaggio)])
     FIUMI_DA, FIUMI_LARGHI = 18.0, 3.4           # km² raccolti da cui un fiume si vede; mezza larghezza = LARGHI * radice(km²) / 2
     GALLERIA = 0.0                               # larghezza degli alberi lungo i corsi d'acqua dove il resto è coltivato, metri
@@ -301,15 +312,30 @@ class Alta:
         return np.array(im)
 
     # ---- terra e mare ----
+    def _dentro_le_sagome(self, quote, terra, n, passo):
+        """Dove il radar non ha misure, le tessere riempiono il mare con quote larghe e tonde (ETOPO1) che fingono terra attaccata
+        alla costa. Fra le due resta un solco basso, che è la riva vera: lo si trova allagando dai due lati di una sagoma a mano."""
+        a_mano = np.zeros((n, n), bool)
+        for p in self.SAGOME:
+            a_mano |= self._poligono(p, n, passo)
+        k = self.SAGOMA_ORLO / passo
+        semi = np.zeros((n, n), np.int8)
+        semi[ndimage.distance_transform_edt(a_mano) > k] = 1
+        semi[ndimage.distance_transform_edt(~a_mano) > k] = 2
+        costo = np.clip(4000.0 - 20.0 * ndimage.gaussian_filter(quote, 0.6), 0.0, 60000.0).astype(np.uint16)
+        costo[~terra] = 65000
+        return terra & (ndimage.watershed_ift(costo, semi) == 1)
+
     def prepara(self):
         """Costa, quote e fondale di tutta la mappa."""
         n16, p16 = 4096, self.LATO / 4096
         self.nr = {k: Campo(self.SEME + s, m) for k, s, m in (("largo", 1, 4300), ("riva", 2, 420), ("sasso", 3, 160), ("bordo", 4, 47000))}
         self.zone = {k: [Zona(p) for p in v] for k, v in self.ZONE.items()}
+        self.lagune = [(Zona(p), fonda) for p, fonda in self.LAGUNE]
         dem = Quote(self, self.ZOOM)
         x, z = self.centri(self.X0, self.Z0, p16, n16)
         d16 = dem(x, z)
-        terra = d16 > self.SOGLIA
+        terra = self._dentro_le_sagome(d16, d16 > self.SOGLIA, n16, p16) if self.SAGOME else d16 > self.SOGLIA
         for p in self.TOGLI:
             terra &= ~self._poligono(p, n16, p16)
         terra = ndimage.binary_opening(ndimage.binary_closing(terra, np.ones((3, 3))), np.ones((2, 2)))
@@ -329,7 +355,7 @@ class Alta:
         terra &= bordo > 0.0
         d = (ndimage.distance_transform_edt(terra) - ndimage.distance_transform_edt(~terra)).astype(np.float32) * p16
         d -= np.sign(d) * p16 / 2
-        d = ndimage.gaussian_filter(d, 1.0)          # la riva non segue i quadretti dei punti
+        d = ndimage.gaussian_filter(d, self.COSTA_LISCIA)          # la riva non segue i quadretti dei punti
         self.costa = Griglia(d, self.X0, self.Z0, p16)
         del x, z, d16, terra, bordo, pezzi
         x, z = self.centri(self.X0, self.Z0, self.PASSO, self.N)
@@ -385,6 +411,10 @@ class Alta:
         mare = np.where(p > 3.6, -60.0, np.minimum(mare, -0.1))
         if self.BARRIERE:
             mare = np.maximum(mare, -np.interp(self.barriera(x, z), [0.0, 0.5, 1.0, 1.3, 2.0, 3.2], [0.45, 0.7, 2.2, 10.0, 30.0, 60.0]))
+        for zona, fonda in self.lagune:
+            w = liscio(-90.0, 60.0, zona(x, z) + 60.0 * self.nr["riva"](x, z))
+            bassa = -np.minimum(0.3 + fuori * 0.02, fonda * (1.0 + 0.35 * self.nr["largo"](x * 1.7, z * 1.7)) + 0.4 * self.nr["sasso"](x, z))
+            mare = np.maximum(mare, bassa * w - 60.0 * (1.0 - w))
         porto = self.in_porto(x, z)
         return mare * (1.0 - porto) - np.interp(fuori, [0, 16, 60, 220, 600], [0.8, 3.0, 9.0, 18.0, 30.0]) * porto
 
@@ -395,6 +425,9 @@ class Alta:
         c = np.interp(p, [0.0, 0.08, 0.35, 1.0, 1.5, 2.2], [0.05, 0.12, 0.55, 0.8, 0.45, 0.0]) * (0.55 + 0.45 * macchie)
         if self.BARRIERE:
             c = np.maximum(c, np.interp(self.barriera(x, z), [0.0, 0.7, 1.1, 1.6], [0.75, 0.85, 0.5, 0.0]) * (0.6 + 0.4 * macchie))
+        for zona, fonda in self.lagune:              # sabbia chiara con teste di corallo: più è basso, più è chiaro
+            w = liscio(-90.0, 60.0, zona(x, z) + 60.0 * self.nr["riva"](x, z))
+            c = np.maximum(c, w * np.interp(fonda, [1.0, 4.0, 15.0], [0.85, 0.65, 0.25]) * (0.45 + 0.55 * macchie))
         return c * (1.0 - self.in_porto(x, z)) * (fuori > 0.0)
 
     def _quote(self, x, z, h):
@@ -552,6 +585,7 @@ class Alta:
     CAMPI_COLTURA = 1.0                          # 1 = canna (file e cartoncini), 0 = risaie e orti senza file
     CAMPI_PENDENZA, CAMPI_QUOTA = 0.12, 320.0
     BOSCHETTI = 9.0                              # da questo valore del rumore in su, un boschetto fra i campi (9 = mai)
+    FRANGIVENTO = 0.0                            # quanta parte dei campi ha attorno una fila d'alberi (0..1)
     CAMPI_VIOTTOLI = 2.8                         # mezza larghezza delle stradine fra i campi; 0 = argini d'erba (risaie)
 
     def riquadri(self, x, z):
@@ -590,6 +624,11 @@ class Alta:
         s.chiome *= 1.0 - w
         s.bosco = s.bosco * (1.0 - w)
         s.erbalta *= 1.0 - w
+        if self.FRANGIVENTO > 0.0:                   # file d'alberi sui confini di certi campi
+            w2 = liscio(11.0, 5.0, bordo) * (self.sorte[cella, 1] < self.FRANGIVENTO) * w
+            s.c = sopra(s.c, self.tinta(s, "foresta", "chiara", liscio(-0.6, 1.0, s.minuto)), w2 * 0.9)
+            s.chiome = np.maximum(s.chiome, w2 * 0.9)
+            w = w * (1.0 - w2)
         if self.BOSCHETTI < 9.0:                     # villaggi e macchie d'alberi sparsi fra i campi
             b = liscio(self.BOSCHETTI, self.BOSCHETTI + 0.5, self.n["cespi"](s.x * 0.7, s.z * 0.7) + 0.35 * s.fine) * w
             s.c = sopra(s.c, self.tinta(s, "foresta", "chiara", liscio(-0.6, 1.0, s.minuto)), b * 0.85)

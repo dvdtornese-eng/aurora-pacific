@@ -1,0 +1,296 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Lexington quando la missione comincia, circa 14,6 S 154,8 E. La nave va verso 125 gradi: a sinistra ha il nord-est, da dove arriva la prima ondata; la seconda arriva da due parti. Gli aerosiluranti passano alti e veloci, poi devono scendere sull'acqua e rallentare: è lì che un Dauntless li prende. Un siluro a segno vale tre bombe. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "id": "op2-m4",
+ "formato": 3,
+ "durata_prevista_s": [270, 400],
+ "apertura_s": 15,
+ "ambiente": { "mappa": "mare", "data": "1942-05-08", "fuso": 11, "lat": -14.6, "lon": 154.8, "ora": 11.22, "livello": 0.35, "foschia": 0.1, "vento": [-6.3, 0, -4.4] },
+ "area": { "centro": [1500, 1000], "raggio_m": 17000, "tetto_m": 4600, "richiamo": "op2-m4.radio.torna" },
+ "regole": { "attaccanti_sul_giocatore_max": 1 },
+ "ripiego_modelli": { "d3a": "b5n", "lexington": "yorktown", "minneapolis": "fletcher", "neworleans": "fletcher", "phelps": "fletcher", "morris": "fletcher" },
+
+ "punti": {
+  "vicino": [1700, 450, -1000],
+  "sinistra": [3900, 450, 600],
+  "destra": [2100, 350, 4600],
+  "nord": [2500, 900, -12500],
+  "alto_nord": [1500, 2600, -5200]
+ },
+
+ "giocatore": {
+  "tipo": "sbd", "parte": "usa", "ruolo": "caccia",
+  "pos": [2300, 520, -3700], "rotta": 255, "velocita": 85, "manetta": 0.8
+ },
+
+ "gruppi": [
+  { "id": "capo", "tipo": "sbd", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
+   "accanto": { "a": "giocatore", "scarto": [70, -45, 6] },
+   "compito": { "tipo": "rotta", "punti": [[-1500, 520, -2700]], "poi": "gira" } },
+  { "id": "ala", "tipo": "sbd", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale",
+   "accanto": { "a": "giocatore", "scarto": [-60, 50, -4] },
+   "compito": { "tipo": "segui", "capo": "capo", "scarto": [-90, -70, 4] } },
+
+  { "id": "kate1", "tipo": "b5n", "parte": "giappone", "ruolo": "silurante", "quanti": 5, "formazione": "vic", "esperienza": "veterano", "carico": "siluro_91",
+   "pos": [2420, 860, -7683], "rotta": 183, "velocita": 98,
+   "compito": { "tipo": "rotta", "punti": [[2200, 840, -3500], [800, 840, -500]], "poi": "avanti" } },
+  { "id": "zero", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "shotai", "esperienza": "normale", "in_attesa": true,
+   "pos": [1800, 1500, -4300], "rotta": 190, "velocita": 110,
+   "compito": { "tipo": "attacca", "gruppi": ["giocatore", "ala"], "stile": "passata" } },
+  { "id": "val", "tipo": "d3a", "parte": "giappone", "ruolo": "picchiatore", "quanti": 6, "formazione": "vic", "esperienza": "veterano", "carico": "bomba_250", "in_attesa": true,
+   "pos": [600, 4200, -4300], "rotta": 165, "velocita": 100,
+   "compito": { "tipo": "picchiata", "bersagli": ["lexington"], "aerei_per_bersaglio": 6, "separa_a_m": 2000, "sgancio_quota_m": 550, "intervallo_s": 2, "errore_m": 320, "uscita": "nord" } },
+  { "id": "kate2", "tipo": "b5n", "parte": "giappone", "ruolo": "silurante", "quanti": 3, "formazione": "vic", "esperienza": "veterano", "carico": "siluro_91", "in_attesa": true,
+   "pos": [10600, 700, -500], "rotta": 255, "velocita": 96,
+   "compito": { "tipo": "silura", "bersagli": ["lexington"], "aerei_per_bersaglio": 3, "separa_a_m": 2000, "uscita": "nord" } },
+  { "id": "kate3", "tipo": "b5n", "parte": "giappone", "ruolo": "silurante", "quanti": 5, "formazione": "vic", "esperienza": "veterano", "carico": "siluro_91", "in_attesa": true,
+   "pos": [3560, 560, 10100], "rotta": 355, "velocita": 70,
+   "compito": { "tipo": "silura", "bersagli": ["lexington"], "aerei_per_bersaglio": 5, "separa_a_m": 2000, "uscita": "nord" } },
+  { "id": "alti", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "shotai", "esperienza": "veterano", "in_attesa": true,
+   "accanto": { "a": "giocatore", "scarto": [-1600, 200, 900] },
+   "compito": { "tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata" } }
+ ],
+
+ "navi": [
+  { "id": "lexington", "tipo": "lexington", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 125, "nodi": 25, "resiste": 21, "compito": { "tipo": "naviga", "schiva_m": 700 } },
+  { "id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [-3240, 0, 2010], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "minneapolis", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [1700, 0, -155], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "neworleans", "tipo": "neworleans", "classe": "incrociatore", "parte": "usa", "pos": [435, 0, 1650], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "phelps", "tipo": "phelps", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1720, 0, 1205], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "morris", "tipo": "morris", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1230, 0, -860], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+ ],
+
+ "bersagli": [],
+
+ "contraerea": [
+  { "id": "fuoco_lexington", "parte": "usa", "nave": "lexington", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05, "spara_a_tutti": true },
+  { "id": "mitragliere_lexington", "parte": "usa", "nave": "lexington", "arma": "mitragliere_127", "portata_m": 1200, "efficacia": 0.08, "spara_a_tutti": true },
+  { "id": "fuoco_minneapolis", "parte": "usa", "nave": "minneapolis", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "fuoco_neworleans", "parte": "usa", "nave": "neworleans", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "fuoco_phelps", "parte": "usa", "nave": "phelps", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.05 }
+ ],
+
+ "obiettivi": [
+  { "id": "siluranti", "genere": "principale", "testo": "op2-m4.obiettivo.siluranti",
+   "riesce": { "tipo": "dopo", "innesco": "finito", "secondi": 2 },
+   "fallisce": { "tipo": "vivi", "gruppo": "lexington", "al_massimo": 0 } },
+  { "id": "zero", "genere": "dinamico", "testo": "op2-m4.obiettivo.zero",
+   "quando": { "tipo": "dopo", "innesco": "di_fronte", "secondi": 0 },
+   "riesce": { "tipo": "abbattuti", "gruppo": "zero", "almeno": 1 },
+   "fallisce": { "tipo": "dopo", "innesco": "seconda", "secondi": 0 } },
+  { "id": "destra", "genere": "dinamico", "testo": "op2-m4.obiettivo.destra",
+   "quando": { "tipo": "dopo", "innesco": "dividiamoci", "secondi": 0 },
+   "riesce": { "tipo": "attivi", "gruppo": "kate3", "al_massimo": 0 },
+   "fallisce": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "kate3", "nome": "siluro", "almeno": 1 },
+    { "tipo": "vivi", "gruppo": "kate3", "almeno": 4 } ] } }
+ ],
+
+ "esito": {
+  "vittoria": { "se": { "tipo": "obiettivo", "id": "siluranti", "stato": "riuscito" }, "attesa_s": 20 },
+  "sconfitta": { "se": { "tipo": "una", "di": [
+    { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 },
+    { "tipo": "obiettivo", "id": "siluranti", "stato": "fallito" } ] }, "attesa_s": 9 }
+ },
+
+ "stelle": [
+  { "testo": "op2-m4.stella.1", "se": { "tipo": "obiettivo", "id": "siluranti", "stato": "riuscito" } },
+  { "testo": "op2-m4.stella.2", "se": { "tipo": "abbattuti", "gruppo": ["kate1", "kate2", "kate3"], "da": "giocatore", "almeno": 4 } },
+  { "testo": "op2-m4.stella.3", "se": { "tipo": "salute", "chi": "giocatore", "almeno": 0.6 } }
+ ],
+
+ "inneschi": [
+  { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
+   { "tipo": "fase", "id": "attesa" },
+   { "tipo": "contraerea", "stato": "ferma" },
+   { "tipo": "proteggi", "gruppo": "capo", "secondi": 420, "salute_minima": 0.4 },
+   { "tipo": "proteggi", "gruppo": "kate1", "secondi": 55, "salute_minima": 0.5 } ] },
+  { "id": "radar", "se": { "tipo": "tempo", "secondi": 0.8 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.radar" } ] },
+  { "id": "pochi_caccia", "se": { "tipo": "tempo", "secondi": 8 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.pochi_caccia", "da": "capo" } ] },
+  { "id": "rientra", "se": { "tipo": "tempo", "secondi": 15.5 }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "pattuglia", "centro": "vicino", "raggio_m": 900, "ingaggia_m": 0 } },
+   { "tipo": "radio", "battuta": "op2-m4.radio.rientra", "da": "capo" } ] },
+  { "id": "perche", "se": { "tipo": "tempo", "secondi": 24 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.perche", "da": "capo" } ] },
+
+  { "id": "a_tiro", "se": { "tipo": "distanza", "a": "kate1", "b": "lexington", "sotto_m": 5200 }, "allora": [
+   { "tipo": "contraerea", "stato": "fuoco" } ] },
+  { "id": "sopra", "se": { "tipo": "distanza", "a": "kate1", "b": "lexington", "sotto_m": 4400 }, "allora": [
+   { "tipo": "fase", "id": "prima_ondata" },
+   { "tipo": "compito", "gruppo": "kate1", "compito": { "tipo": "silura", "bersagli": ["lexington"], "aerei_per_bersaglio": 5, "separa_a_m": 1900, "uscita": "nord" } },
+   { "tipo": "radio", "battuta": "op2-m4.radio.sopra", "da": "giocatore" } ] },
+  { "id": "lasciali", "se": { "tipo": "dopo", "innesco": "sopra", "secondi": 4.5 }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "segui", "capo": "kate1", "scarto": [-260, 60, 30] } },
+   { "tipo": "compito", "gruppo": "ala", "compito": { "tipo": "segui", "capo": "kate1", "scarto": [-300, -90, 40] } },
+   { "tipo": "radio", "battuta": "op2-m4.radio.lasciali", "da": "capo", "urgente": true } ] },
+  { "id": "capo_sotto", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "lasciali", "secondi": 8 },
+    { "tipo": "distanza", "a": "capo", "b": "kate1", "sotto_m": 450 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["kate1"], "stile": "coda" } },
+   { "tipo": "compito", "gruppo": "ala", "compito": { "tipo": "attacca", "gruppi": ["kate1"], "stile": "coda" } } ] },
+  { "id": "rallentano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "distanza", "a": "kate1", "b": "lexington", "sotto_m": 2100 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "lanciati1", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.rallentano", "da": "giocatore", "urgente": true } ] },
+  { "id": "primo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "abbattuti", "gruppo": "kate1", "da": "giocatore", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "lanciati1", "secondi": 3 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.primo", "da": "giocatore" } ] },
+  { "id": "lanciati1", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "kate1", "nome": "siluro", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.lanciati1", "urgente": true } ] },
+  { "id": "non_sopra", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "lanciati1", "secondi": 5 },
+    { "tipo": "distanza", "a": "giocatore", "b": "lexington", "sotto_m": 1400 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.non_sopra", "da": "capo" } ] },
+  { "id": "scampata", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "lanciati1", "secondi": 52 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "siluro1", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.scampata", "da": "giocatore" } ] },
+
+  { "id": "zero_vengono", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "lanciati1", "secondi": 9 },
+    { "tipo": "vivi", "gruppo": "kate1", "al_massimo": 0 },
+    { "tipo": "tempo", "secondi": 115 } ] }, "allora": [
+   { "tipo": "fase", "id": "zero" },
+   { "tipo": "entra", "gruppo": "zero" },
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "pattuglia", "centro": "vicino", "raggio_m": 1200, "ingaggia_m": 2500 } },
+   { "tipo": "compito", "gruppo": "ala", "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [-90, 80, 10] } },
+   { "tipo": "radio", "battuta": "op2-m4.radio.zero_vengono", "da": "giocatore" } ] },
+  { "id": "di_fronte", "se": { "tipo": "dopo", "innesco": "zero_vengono", "secondi": 5 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.di_fronte", "da": "capo" } ] },
+  { "id": "uno_zero", "se": { "tipo": "abbattuti", "gruppo": "zero", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.uno_zero", "da": "giocatore" } ] },
+
+  { "id": "bombardieri", "se": { "tipo": "dopo", "innesco": "zero_vengono", "secondi": 9 }, "allora": [
+   { "tipo": "fase", "id": "bombe" },
+   { "tipo": "entra", "gruppo": "val" } ] },
+  { "id": "guarda_su", "se": { "tipo": "distanza", "a": "val", "b": "lexington", "sotto_m": 1500 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.guarda_su", "da": "giocatore" } ] },
+  { "id": "non_nostri", "se": { "tipo": "dopo", "innesco": "guarda_su", "secondi": 5 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.non_nostri", "da": "capo" } ] },
+  { "id": "bombe", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "guarda_su", "secondi": 40 },
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "val", "almeno": 1 } ] }, "allora": [
+   { "tipo": "entra", "gruppo": "kate2" },
+   { "tipo": "entra", "gruppo": "kate3" } ] },
+  { "id": "bomba_uno", "se": { "tipo": "dopo", "innesco": "bombe", "secondi": 5 }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "lexington", "colpi": 1 },
+   { "tipo": "radio", "battuta": "op2-m4.radio.bomba", "urgente": true } ] },
+  { "id": "bomba_due", "se": { "tipo": "dopo", "innesco": "bombe", "secondi": 9 }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "lexington", "colpi": 1 } ] },
+
+  { "id": "sali", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "lanciati1", "secondi": 8 },
+    { "tipo": "quota", "chi": "giocatore", "sopra_m": 850 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.scendi", "da": "capo", "urgente": true } ] },
+  { "id": "troppo_alto", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "sali", "secondi": 14 },
+    { "tipo": "quota", "chi": "giocatore", "sopra_m": 850 } ] }, "allora": [
+   { "tipo": "entra", "gruppo": "alti" },
+   { "tipo": "radio", "battuta": "op2-m4.radio.troppo_alto", "da": "giocatore", "urgente": true } ] },
+
+  { "id": "seconda", "se": { "tipo": "dopo", "innesco": "bomba_due", "secondi": 4 }, "allora": [
+   { "tipo": "fase", "id": "seconda_ondata" },
+   { "tipo": "compito", "gruppo": "zero", "compito": { "tipo": "rientra", "verso": "nord" } },
+   { "tipo": "ripresa" },
+   { "tipo": "radio", "battuta": "op2-m4.radio.seconda", "urgente": true } ] },
+  { "id": "dividiamoci", "se": { "tipo": "dopo", "innesco": "seconda", "secondi": 6 }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "pattuglia", "centro": "sinistra", "raggio_m": 900, "ingaggia_m": 0 } },
+   { "tipo": "compito", "gruppo": "ala", "compito": { "tipo": "segui", "capo": "capo", "scarto": [-90, -70, 4] } },
+   { "tipo": "radio", "battuta": "op2-m4.radio.dividiamoci", "da": "capo" } ] },
+  { "id": "aspettali", "se": { "tipo": "dopo", "innesco": "dividiamoci", "secondi": 9 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.aspettali", "da": "giocatore" } ] },
+  { "id": "a_sinistra", "se": { "tipo": "distanza", "a": "kate2", "b": "lexington", "sotto_m": 4200 }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "segui", "capo": "kate2", "scarto": [-260, 60, 30] } },
+   { "tipo": "compito", "gruppo": "ala", "compito": { "tipo": "segui", "capo": "kate2", "scarto": [-300, -90, 40] } } ] },
+  { "id": "capo_ancora", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "a_sinistra", "secondi": 6 },
+    { "tipo": "distanza", "a": "capo", "b": "kate2", "sotto_m": 450 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["kate2"], "stile": "coda" } },
+   { "tipo": "compito", "gruppo": "ala", "compito": { "tipo": "attacca", "gruppi": ["kate2"], "stile": "coda" } } ] },
+  { "id": "uno_a_sinistra", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "a_sinistra", "secondi": 20 },
+    { "tipo": "vivi", "gruppo": "kate2", "almeno": 3 },
+    { "tipo": "vivi", "gruppo": "capo", "almeno": 1 } ] }, "allora": [
+   { "tipo": "abbatti", "gruppo": "kate2", "quanti": 1, "paracadute": false } ] },
+  { "id": "due_passano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "dividiamoci", "secondi": 0 },
+    { "tipo": "vivi", "gruppo": "kate2", "al_massimo": 2 } ] }, "allora": [
+   { "tipo": "proteggi", "gruppo": "kate2", "secondi": 45, "salute_minima": 0.3 } ] },
+  { "id": "scoperta", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "dividiamoci", "secondi": 32 },
+    { "tipo": "distanza", "a": "giocatore", "b": "kate3", "sopra_m": 3800 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.scoperta" } ] },
+  { "id": "eccoli", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "dividiamoci", "secondi": 14 },
+    { "tipo": "distanza", "a": "giocatore", "b": "kate3", "sotto_m": 2600 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.eccoli", "da": "giocatore" } ] },
+  { "id": "uno_meno", "se": { "tipo": "abbattuti", "gruppo": "kate3", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.uno_meno", "da": "giocatore", "urgente": true } ] },
+  { "id": "lanciati2", "se": { "tipo": "una", "di": [
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "kate2", "nome": "siluro", "almeno": 1 },
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "kate3", "nome": "siluro", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.lanciati2", "urgente": true } ] },
+  { "id": "libera", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "dividiamoci", "secondi": 0 },
+    { "tipo": "vivi", "gruppo": "kate3", "al_massimo": 0 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.libera" } ] },
+  { "id": "siluro1", "se": { "tipo": "una", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "da": "kate1", "almeno": 1 },
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "da": "kate2", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.siluro1", "urgente": true } ] },
+  { "id": "siluro2", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "siluro1", "secondi": 4 },
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "da": "kate2", "almeno": 2 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.siluro2", "urgente": true } ] },
+  { "id": "siluro3", "se": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "da": "kate3", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.siluro3", "urgente": true } ] },
+  { "id": "destra_scoperta", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "siluro3", "secondi": 3 },
+    { "tipo": "non", "di": { "tipo": "abbattuti", "gruppo": "kate3", "da": "giocatore", "almeno": 1 } } ] }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "lexington", "colpi": 8 } ] },
+  { "id": "andati", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "dividiamoci", "secondi": 0 },
+    { "tipo": "attivi", "gruppo": ["kate2", "kate3"], "al_massimo": 0 } ] }, "allora": [
+   { "tipo": "fase", "id": "scie" },
+   { "tipo": "compito", "gruppo": "ala", "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [-90, 80, 10] } } ] },
+  { "id": "scie", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "andati", "secondi": 12 },
+    { "tipo": "ordigni", "gruppo": ["kate2", "kate3"], "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.scie", "da": "giocatore" } ] },
+  { "id": "finito", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "andati", "secondi": 45 },
+    { "tipo": "tutte", "di": [
+     { "tipo": "dopo", "innesco": "andati", "secondi": 2 },
+     { "tipo": "ordigni", "gruppo": ["kate1", "kate2", "kate3"], "al_massimo": 0 } ] } ] }, "allora": [ { "tipo": "contraerea", "stato": "ferma" } ] },
+
+  { "id": "vinta", "se": { "tipo": "esito", "stato": "vittoria" }, "allora": [
+   { "tipo": "fase", "id": "cessate_il_fuoco" },
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [60, -60, 8] } },
+   { "tipo": "radio", "battuta": "op2-m4.radio.finito" } ] },
+  { "id": "fuma", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 4.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.fuma", "da": "giocatore" } ] },
+  { "id": "nodi", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 9 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.nodi" } ] },
+  { "id": "caffe", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 15.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.caffe", "da": "capo" } ] },
+  { "id": "persa", "se": { "tipo": "vivi", "gruppo": "lexington", "al_massimo": 0 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.persa", "urgente": true } ] },
+  { "id": "nove_giu", "se": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 }, "allora": [
+   { "tipo": "radio", "battuta": "op2-m4.radio.nove_giu", "da": "capo", "urgente": true } ] }
+ ],
+
+ "storici": [
+  { "campo": "ambiente.ora", "fatto": "Il radar vide la grossa formazione alle 10:55, a 68 miglia per 020 gradi; il nemico fu in vista alle 11:13 e i siluri presero la Lexington alle 11:20 e 11:21", "fonti": ["F12", "F23"] },
+  { "campo": "ambiente.vento", "fatto": "Vento da 125 gradi, 15 nodi; circa quattro decimi di nubi, visibilità senza limiti", "fonti": ["F18"] },
+  { "campo": "navi", "fatto": "Task Force 17: Lexington e Yorktown con gli incrociatori, fra cui Minneapolis e New Orleans, e i cacciatorpediniere, fra cui Phelps e Morris. Qui sei navi, in posti scelti per il gioco", "fonti": ["F12", "F23"] },
+  { "campo": "giocatore.pos[1]", "fatto": "Gli SBD della pattuglia antisiluranti volavano a 2.000 piedi (600 m), a circa 6.000 iarde (5,5 km) dalla portaerei", "fonti": ["F23"] },
+  { "campo": "inneschi.rientra", "fatto": "Il rapporto della nave dice che la pattuglia tende sempre ad allontanarsi troppo, e che deve restare vicina al punto dove i siluranti sganciano", "fonti": ["F23"] },
+  { "campo": "inneschi.sopra", "fatto": "Gli aerosiluranti passarono sopra la pattuglia a 6-7.000 piedi, in planata veloce, si divisero sui due lati della prua e sganciarono fra 500 e 1.200 iarde. Qui la quota è più bassa, perché si vedano", "fonti": ["F23"] },
+  { "campo": "inneschi.zero_vengono", "fatto": "Gli SBD della Yorktown furono attaccati dagli Zero: quattro perduti. Un pilota rispose virando contro di loro e sparando con le armi di prua", "fonti": ["F24", "F25"] },
+  { "campo": "inneschi.siluro2", "fatto": "Due siluri a segno sulla Lexington, tutti e due a sinistra", "fonti": ["F12", "F23"] },
+  { "campo": "inneschi.bomba_uno", "fatto": "Subito dopo i siluri arrivarono i bombardieri in picchiata: due bombe a segno sulla Lexington", "fonti": ["F12", "F23"] },
+  { "campo": "inneschi.nodi", "fatto": "Dopo l'attacco gli incendi sembravano domati, la nave era tornata dritta e faceva ancora 25 nodi; alle 12:47 esplosero i vapori di benzina", "fonti": ["F12", "F23"] }
+ ]
+}
