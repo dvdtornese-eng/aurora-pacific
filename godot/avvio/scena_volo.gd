@@ -7,8 +7,10 @@ extends Node3D
 ##   imposta_profilo(p: ProfiloGrafico)   imposta_camera(c: Camera3D)   imposta_scena(s: ScenaVolo)
 ##   evento(e: Evento)                    ogni evento della simulazione, in ordine
 ##   fotogramma(delta: float)             dopo mezzi e regia
+##   stacco(p: Partita)                   il giocatore è saltato altrove (azione «salto»): via ciò che è rimasto in aria dell'altro posto
 
 const PEZZI_MONDO: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
+const NERO_DEL_SALTO: float = 2.6       ## s: il tempo di leggere dove e quando, e di rifare cielo e nuvole senza che si veda
 const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia", &"personaggi"]
 
 var profilo: ProfiloGrafico
@@ -17,6 +19,7 @@ var viste: Dictionary[int, VistaMezzo] = {}
 var pezzi: Dictionary[StringName, Node] = {}
 
 var _scorreva: bool = true           ## se il mondo andava da solo prima della partita
+var _nero: Sipario = null            ## il sipario dei tagli dentro una missione: nasce quando serve
 
 @onready var palcoscenico: Node3D = $Palcoscenico   ## tutto ciò che ha coordinate della simulazione
 @onready var regia: Regia = $Regia
@@ -99,6 +102,7 @@ func _partita_iniziata(p: Partita) -> void:
 	_svuota()
 	_scorreva = Mondo.scorre
 	Mondo.scorre = false
+	_tempo_che_fa(p)
 	_orologio(p, 0.0)
 	if p.giocatore != null:
 		Mondo.metti_origine(p.giocatore.pos)
@@ -161,8 +165,46 @@ func _passo_fatto() -> void:
 		v.passo_fatto()
 
 
+## ora, tempo e sole della partita: dopo un salto, o riprendendo da un punto dopo il salto, non sono più quelli della partenza
+func _tempo_che_fa(p: Partita) -> void:
+	if not p.ambiente.is_empty():
+		AmbienteMissione.applica({"ambiente": p.ambiente})
+
+
+## Il taglio dentro una missione: nero con la scritta che dice dove e quando, poi si riapre dall'altra parte. La simulazione non si ferma:
+## annuncia il salto, lo fa quando qui è già buio, e fino alla riapertura l'aereo vola dritto da solo.
+func _taglio(e: Evento) -> void:
+	if _nero == null:
+		_nero = Sipario.new()
+		_nero.layer = 90                      # sopra strumenti e comandi, sotto il sipario fra una schermata e l'altra
+		add_child(_nero)
+	if e.forza < 0.5:
+		regia.salta()
+		Sessione.comandi_fermi = true
+		_nero.chiudi(TestiMissione.testo(e.nome))
+		return
+	var p: Partita = Sessione.partita
+	regia.salta()
+	Sessione.comandi_fermi = true
+	_nero.copri()
+	_tempo_che_fa(p)
+	Mondo.metti_origine(p.giocatore.pos)
+	for v: VistaMezzo in viste.values():
+		v.stacca()
+	regia.inquadra(viste[p.giocatore.id])
+	for n: Node in pezzi.values():
+		_chiama(n, &"stacco", p)
+	await get_tree().create_timer(NERO_DEL_SALTO, false).timeout
+	if not is_inside_tree() or Sessione.partita != p:      # intanto si è usciti: i comandi li ha già ridati Sessione
+		return
+	Sessione.comandi_fermi = false
+	_nero.apri()
+
+
 func _evento(e: Evento) -> void:
 	regia.evento(e)
+	if e.tipo == Evento.Tipo.SALTO:
+		_taglio(e)
 	for n: Node in pezzi.values():
 		_chiama(n, &"evento", e)
 

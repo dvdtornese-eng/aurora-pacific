@@ -84,6 +84,15 @@
   "op1-s2.radio.torna": { "voce": "capo", "en": "Two, where are you going? The ship's back here.", "it": "Due, dove vai? La nave è da questa parte." },
   "op1-s2.radio.due_giu": { "voce": "capo", "en": "Two's in the water! Mark the spot, somebody mark the spot!", "it": "Il Due è in mare! Segnate il punto, qualcuno segni il punto!" },
 
+  "op1-s2.debriefing.vittoria": { "voce": "capo", "frasi": [
+   {"en": "We have a deck to land on. That was the job.", "it": "Abbiamo un ponte su cui atterrare. Era questo il lavoro."},
+   {"en": "You saw a line on the water, and that was enough.", "it": "Hai visto una riga sull'acqua, ed è bastata."},
+   {"en": "One bomb fell thirty yards away. It took one of our men.", "it": "Una bomba è caduta a trenta metri. Ci ha portato via un uomo."},
+   {"en": "And down there a mechanic was firing from a parked plane. Go shake his hand.", "it": "E là sotto un meccanico sparava da un aereo fermo. Vai a stringergli la mano."} ] },
+  "op1-s2.debriefing.sconfitta": { "voce": "capo", "frasi": [
+   {"en": "That line on the water is the only warning you get.", "it": "Quella riga sull'acqua è l'unico avviso che ti danno."},
+   {"en": "Low and slow, right over it. If the destroyers can't see you, they don't know where to look.", "it": "Basso e piano, proprio sopra. Se i cacciatorpediniere non ti vedono, non sanno dove cercare."},
+   {"en": "Then up, right away. The bombers come out of the clouds while you're looking down.", "it": "Poi in alto, subito. I bombardieri escono dalle nuvole mentre guardi giù."} ] },
   "op1-s2.fine.vittoria": { "en": "The Enterprise is going home", "it": "La Enterprise torna a casa" },
   "op1-s2.fine.sconfitta": { "en": "The Enterprise is dead in the water", "it": "La Enterprise è ferma in mezzo al mare" },
   "op1-s2.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },

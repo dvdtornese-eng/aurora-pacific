@@ -1,6 +1,6 @@
 {
  "titolo": "AURORA PACIFIC 3D",
- "protagonista": "f6f",
+ "protagonista": "f4u",
  "avversario": "a6m",
  "mappa": "midway",
  "ambiente": { "ora": 6.35, "livello": 0.35, "foschia": 0.0, "tempo": 100.0 },
@@ -17,8 +17,8 @@
     { "id": 3, "tipo": "protagonista", "segue": 1, "posto": [-15, 1.2, 14], "ritardo": 0.3 },
     { "id": 4, "tipo": "protagonista", "segue": 1, "posto": [-29, 2.6, 27], "ritardo": 0.45 }
    ],
-   "camera": { "chi": 1, "da": [[-0.3, [43, 12, 36]], [2.6, [36, 8, -6]]], "guarda": [[-0.3, [-4, 0, 8]], [2.6, [1, 0, 9]]], "campo": 34, "mano": 0.4 },
-   "camera_in_piedi": { "da": [[-0.3, [57, 36, -20]], [2.6, [56, 28, -4]]], "guarda": [[-0.3, [-2, 0, 12]], [2.6, [-6, 0, 10]]], "campo": 50 }
+   "camera": { "chi": 1, "da": [[-0.3, [43, 12, 36]], [2.6, [36, 8, -6]]], "guarda": [[-0.3, [-4, 0, 10.5]], [2.6, [1, 0, 12]]], "campo": 36, "mano": 0.4 },
+   "camera_in_piedi": { "da": [[-0.3, [57, 36, -20]], [2.6, [56, 28, -4]]], "guarda": [[-0.3, [-2, 0, 13]], [2.6, [-6, 0, 11.6]]], "campo": 50 }
   },
   {
    "nome": "Il pilota", "da": 2.2, "a": 3.96,
@@ -29,8 +29,15 @@
     { "id": 1, "tipo": "protagonista", "prua": 20, "vel": 118, "piega": [[0.5, 0], [1.9, 10]], "passa": [3700, 1520, -3000], "guarda": "sole", "guarda_da": 0.35 },
     { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [-16, 0.5, 12], "ritardo": 0.25 }
    ],
-   "camera": { "chi": 1, "telaio": "aereo", "da": [[0, [1.55, 1.55, -1.35]], [1.8, [1.35, 1.5, -1.05]]], "guarda": [0, 1.12, 0.62], "campo": 22, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },
-   "camera_in_piedi": { "campo": 38 }
+   "camera": { "chi": 1, "telaio": "aereo", "dagli_occhi": true, "da": [[0, [1.55, 0.35, -2.05]], [1.8, [1.35, 0.3, -1.75]]], "guarda": [0, -0.08, -0.08], "campo": 22, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },
+   "camera_in_piedi": { "campo": 38 },
+   "se_opaco": {
+    "si_vede": "Il muso, l'elica e l'ala a gabbiano del nostro caccia, nella luce bassa del sole. Comincia a inclinarsi.",
+    "si_gira": "Agganciata davanti all'ala destra, si inclina con lui e scivola indietro; dietro, il gregario.",
+    "suoni": [ { "suono": "vento", "t": 0, "lungo": 1.76, "forza": 0.3 }, { "suono": "sale", "t": 0.86, "lungo": 0.9, "forza": 0.3 } ],
+    "camera": { "chi": 1, "telaio": "aereo", "da": [[0, [5.6, 0.5, -8.2]], [1.8, [6.6, 0.9, -5.4]]], "guarda": [[0, [-0.4, 0.3, -0.4]], [1.8, [-0.4, 0.3, 0.6]]], "campo": 46, "mano": 0.5, "morbida": 0.08 },
+    "camera_in_piedi": { "da": [[0, [4.4, 0.6, -10.2]], [1.8, [5.2, 1.0, -8.4]]], "guarda": [[0, [-0.2, 0.3, -1.4]], [1.8, [-0.2, 0.3, -0.9]]], "campo": 60 }
+   }
   },
   {
    "nome": "Dal sole", "da": 3.96, "a": 5.73,
@@ -40,7 +47,7 @@
    "aerei": [
     { "id": 90, "tipo": "nessuno", "prua": 74, "vel": 112, "passa": [3600, 1700, -3300] },
     { "id": 1, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.35, 0], [1.7, -72]], "carico": [[0.5, 1], [1.7, 4.2]], "passa": [-7, -2.0, -26], "passa_vicino": 90 },
-    { "id": 2, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.55, 0], [1.9, -70]], "carico": [[0.7, 1], [1.9, 3.8]], "passa": [-21, 1.0, -38], "passa_vicino": 90 },
+    { "id": 2, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.55, 0], [1.9, -70]], "carico": [[0.7, 1], [1.9, 3.8]], "passa": [-18.5, 1.6, -45], "passa_vicino": 90 },
     { "id": 3, "tipo": "protagonista", "prua": 74, "vel": 114, "piega": [[0.45, 0], [1.8, 72]], "carico": [[0.6, 1], [1.8, 4.0]], "passa": [9, -1.5, -21], "passa_vicino": 90 },
     { "id": 11, "tipo": "avversario", "prua": 256, "vel": 158, "salita": -17, "carico": [[0.6, 1], [1.6, 3]], "piega": [[0.5, 0], [1.6, 28]], "passa": [1, 8.0, -6], "passa_a": 1.66, "passa_vicino": 90,
       "punta": 1, "mira": [[0, [-3, 3, -4]], [0.8, [3, 5, 0]]], "mira_peso": [[0.65, 1], [1.05, 0]] },
@@ -141,8 +148,8 @@
     { "id": 4, "tipo": "protagonista", "segue": 1, "posto": [-29, 2.2, 27], "ritardo": 0.45 }
    ],
    "titolo": { "da": 0.45, "entra": 0.4, "nero": 0.4, "alto": 0.36, "alto_in_piedi": 0.3 },
-   "camera": { "chi": 1, "da": [[0, [-6, 2.5, 66]], [2.2, [-6, 1, 78]]], "guarda": [-7.5, 10, 0], "campo": 40, "mano": 0.4 },
-   "camera_in_piedi": { "da": [[0, [-6, 4, 98]], [2.2, [-6, 3, 112]]], "guarda": [-7, 17, 0], "campo": 62 }
+   "camera": { "chi": 1, "da": [[0, [-6, 2.5, 66]], [2.2, [-6, 1, 78]]], "guarda": [-9.5, 10, 0], "campo": 42, "mano": 0.4 },
+   "camera_in_piedi": { "da": [[0, [-6, 4, 98]], [2.2, [-6, 3, 112]]], "guarda": [-9.5, 17, 0], "campo": 64 }
   }
  ]
 }

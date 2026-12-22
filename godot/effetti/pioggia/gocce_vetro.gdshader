@@ -85,6 +85,6 @@ void fragment() {
 	vec3 colore = mix(su, giu, smoothstep(-0.70, 0.80, -g.y)) * (1.0 - 0.45 * orlo);
 	colore += su * 0.9 * (1.0 - smoothstep(0.0, 0.12, length(g.xy - vec2(-0.30, 0.38))));
 	float copre = g.z * 0.66 + umido * 0.03;
-	ALBEDO = min(mix(su * 0.9, colore, step(0.01, g.z)), vec3(2.0));
+	ALBEDO = al_motore(min(mix(su * 0.9, colore, step(0.01, g.z)), vec3(2.0)));
 	ALPHA = clamp(copre, 0.0, 0.9);
 }

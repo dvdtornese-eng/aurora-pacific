@@ -6,6 +6,7 @@ extends Node3D
 ##   --scatto            ogni istante due volte, con l'origine della scena in due posti: le immagini devono coincidere
 ##   --ora=21            un'altra ora del giorno             --tipo=b5n  un altro aereo al posto di quello scritto
 ##   --moto              i pezzi degli aerei stanno dove dicono i conti in GDScript (moto.gd)? Se no, gli spruzzi nascono altrove
+##   --crudo             senza la correzione dei colori del cielo: per confrontare due renderer sugli effetti e basta
 ##   --solo=effetti      senza cielo, mare e nuvole (più svelto) --misura    scrive chiamate, triangoli e memoria per ogni istante
 ## Il tempo del mondo lo muove questa scena a passi di 1/60: fra un istante e l'altro non si disegna niente.
 
@@ -41,6 +42,8 @@ func _ready() -> void:
 	if _opzioni.get("solo", "") != "effetti":
 		for nome: StringName in PEZZI:
 			_monta(nome)
+	if _opzioni.has("crudo") and has_node(^"Cielo"):
+		(get_node(^"Cielo").get(&"_ambiente") as Environment).adjustment_enabled = false
 	_effetti = _monta(&"effetti") as Effetti
 	_effetti.metti_viste(_viste)
 	_effetti.chiazze.metti_oceano(get_node_or_null(^"Oceano"))

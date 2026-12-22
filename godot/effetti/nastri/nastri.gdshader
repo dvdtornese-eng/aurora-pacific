@@ -1,5 +1,9 @@
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;      // vedi effetti/uscita.gdshaderinc
+#else
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
+#endif
 // Aurora Pacific 3D: le scie continue (vedi nastri.gd). Ogni istanza è un TRATTO tra due punti della scia, scritto una volta.
 // Il vertex shader calcola dall'età di ciascun capo dove sono finiti i due punti (vento, salita, serpeggio), ci passa in mezzo
 // con una curva (niente spigoli), gira il nastro verso la camera e decide larghezza e forza. Due tratti vicini usano gli
@@ -7,12 +11,15 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 //
 // Dati di un'istanza (il nodo sta all'identità, quindi MODEL_MATRIX sono i numeri grezzi):
 //   (posizioni in coordinate VERE: meno `origine` sono quelle di scena)
-//   colonna 0 = posizione del capo vecchio, 1 = sua velocità, 2 = posizione del capo nuovo, 3 = sua velocità
-//   COLOR     = (nato capo vecchio, nato capo nuovo, forza+largo vecchio, forza+largo nuovo)
-//   CUSTOM    = (metri di scia al capo nuovo, curva al capo vecchio, stile + 16·capi + seme, curva al capo nuovo)
+//   colonna 0 = posizione del capo vecchio, 2 = posizione del capo nuovo
+//   colonna 1 = (nato capo vecchio, metri di scia al capo nuovo, curva al capo vecchio)
+//   colonna 3 = (forza+largo nuovo, forza+largo vecchio + 2^22·capi, curva al capo nuovo)
+//   COLOR     = (velocità del capo vecchio, secondi fra i due capi)      CUSTOM = (velocità del capo nuovo, stile + seme)
 //               capi: 1 = la scia comincia qui, 2 = finisce qui. Curva: quanto e verso dove gira la scia in quel punto (1/m).
+//   COLOR e CUSTOM nel browser arrivano a 16 bit (vedi sedici_bit.gd): lì vanno solo numeri a cui undici cifre bastano.
 // I metri al capo vecchio si rifanno qui: metri nuovi meno la lunghezza del tratto (nastri.gd li conta allo stesso modo).
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
 
 uniform sampler2D rumore : repeat_enable, filter_linear_mipmap;
 // una riga per stile (la tabella sta in nastri.gd)
@@ -28,6 +35,7 @@ varying vec4 sole;    // sole lungo il lato, verso la camera, lungo la scia; w: 
 varying vec3 ambiente;
 varying vec3 albedo;
 varying vec4 aria;
+varying float sfondo;  // quanto è chiaro il fondo (serve solo nel browser)
 varying vec3 stile;   // x: strappo, y: fuoco, z: seme
 varying float quota;
 varying float punta;   // 0 sul taglio di un capo della scia, 1 dentro
@@ -60,13 +68,14 @@ vec3 curva_di(float n) {
 }
 
 void vertex() {
-	vec3 P0 = MODEL_MATRIX[0].xyz - origine, V0 = MODEL_MATRIX[1].xyz, P1 = MODEL_MATRIX[2].xyz - origine, V1 = MODEL_MATRIX[3].xyz;
-	float t0 = COLOR.r, t1 = COLOR.g;
-	float l0 = floor(COLOR.b / 1024.0), f0 = (COLOR.b - l0 * 1024.0) / 1023.0;
-	float l1 = floor(COLOR.a / 1024.0), f1 = (COLOR.a - l1 * 1024.0) / 1023.0;
-	int codice = int(floor(INSTANCE_CUSTOM.z));
-	int st = codice & 15, capi = codice >> 4;
-	float seme = fract(INSTANCE_CUSTOM.z);
+	vec3 P0 = MODEL_MATRIX[0].xyz - origine, V0 = COLOR.rgb, P1 = MODEL_MATRIX[2].xyz - origine, V1 = INSTANCE_CUSTOM.xyz;
+	vec3 ore = MODEL_MATRIX[1].xyz, altro = MODEL_MATRIX[3].xyz;
+	float t0 = ore.x, t1 = ore.x + COLOR.a;
+	int nuovo = int(altro.x + 0.5), vecchio = int(altro.y + 0.5), capi = vecchio >> 22;
+	float f0 = float(vecchio & 1023) / 1023.0, l0 = float((vecchio >> 10) & 4095);
+	float f1 = float(nuovo & 1023) / 1023.0, l1 = float(nuovo >> 10);
+	int st = int(INSTANCE_CUSTOM.w);
+	float seme = fract(INSTANCE_CUSTOM.w);
 	float vita = misure[st].z;
 	float u_in = VERTEX.x, lato_v = VERTEX.y * MARGINE;
 	if (f0 + f1 <= 0.0 || tempo_mondo - t1 > vita || tempo_mondo < t0) {
@@ -74,7 +83,7 @@ void vertex() {
 		VERTEX = vec3(0.0);
 	} else {
 		float dt = max(t1 - t0, 1e-4);
-		float s1 = INSTANCE_CUSTOM.x;
+		float s1 = ore.y;
 		float s0 = s1 - length(P1 - P0) - moto[st].x * (t1 - t0) * 0.6;
 		// all'indietro nel tempo il tratto si accorcia dalla parte nuova
 		float u = min(u_in, clamp((tempo_mondo - t0) / dt, 0.0, 1.0));
@@ -124,7 +133,7 @@ void vertex() {
 		// dalla parte interna di una curva il lato non può andare oltre il centro della curva (vista così com'è sullo
 		// schermo), se no il nastro si accartoccia: lì si stringe. La curva è un dato del punto, uguale per i due tratti
 		float largo = r * lato_v;
-		float ks = dot(mix(curva_di(INSTANCE_CUSTOM.y) + h0, curva_di(INSTANCE_CUSTOM.w) + h1, u), c / max(sn, 1e-4));
+		float ks = dot(mix(curva_di(ore.z) + h0, curva_di(altro.z) + h1, u), c / max(sn, 1e-4));
 		if (largo * ks > 0.0) {
 			float tetto = max(0.8 * sn * sn / max(abs(ks), 1e-5), r * 0.15);
 			// quel lato stretto si fa anche più tenue: dove il nastro si piega su di sé gli strati si sommerebbero in lame scure
@@ -152,6 +161,7 @@ void vertex() {
 		ambiente = mix(ambiente, vec3(dot(ambiente, vec3(0.3, 0.5, 0.2))), 0.65);
 		albedo = mix(colore_da[st].rgb, colore_a[st].rgb, clamp(f * mix(1.6, 0.9, moto[st].w), 0.0, 1.0));
 		aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+		sfondo = uscita_dietro(-verso.y);
 		stile = vec3(colore_da[st].a, moto[st].w, seme);
 	}
 }
@@ -207,6 +217,12 @@ void fragment() {
 	// il fumo che tocca il mare si sfuma con la quota (niente profondità dello schermo)
 	float terra = smoothstep(-0.3, 1.6, quota);
 	a *= terra;
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(c * a + fuoco * terra, a, aria.rgb * sfondo);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#else
 	ALBEDO = c * a + fuoco * terra;
 	ALPHA = a;
+#endif
 }

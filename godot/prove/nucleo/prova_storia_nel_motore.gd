@@ -14,6 +14,24 @@ func prova_cio_che_fa_la_storia_conta_per_la_storia() -> void:
 	uguale(_quanti(_vola(b, 3.0), Evento.Tipo.FASE, &"contati"), 1, "tre colpi della storia sono tre colpi")
 
 
+## op2-s2: sparare a un ricognitore amico non costava la stella finché non cadeva. Il formato dice che «evento» conta gli spari su amici, ma la
+## storia i colpi sugli aerei non li sentiva. Di quelli che nessuna condizione aspetta più non si tiene niente: in una mischia sono centinaia
+func prova_i_colpi_su_un_aereo_si_contano() -> void:
+	var conta: Callable = func(chi: String, n: int) -> Dictionary: return {"tipo": "evento", "evento": "COLPO_AEREO", "chi": chi, "da": "giocatore", "almeno": n}
+	var b: Battaglia = _apri(_missione([_gruppo("amico", "sbd", "usa", 1, [0, 3000, -4000], 0, {"tipo": "rotta", "punti": [[0, 3000, -9000]], "poi": "avanti"})], {"inneschi": [
+		{"id": "uno", "se": conta.call("amico", 1), "allora": []}, {"id": "tre", "se": conta.call("amico", 3), "allora": []},
+		{"id": "nessuno", "se": conta.call("giocatore", 1), "allora": []}]}))
+	for i: int in 40:
+		if i in [6, 20]:
+			verifica(b.storia.scattati.has("uno") == (i == 20) and not b.storia.scattati.has("tre"), "prima dei colpi niente, al primo il primo")
+		if i > 6 and i < 12 or i > 20:
+			var e: Evento = b.evento(Evento.Tipo.COLPO_AEREO, Vector3.ZERO, b.primo_di(&"amico").id, b.giocatore.id if i < 8 or i > 20 else -1)
+			b.storia.ascolta(e, b)
+		_vola(b, 0.1)
+	verifica(b.storia.scattati.has("tre") and not b.storia.scattati.has("nessuno"), "al terzo il secondo; un colpo su un altro non conta")
+	uguale(b.storia.successi.size(), 3, "e poi non se ne tiene più nota")
+
+
 ## op1-s2: il bombardiere che punta il ponte restava a girare in tondo, poi finiva in mare
 func prova_segui_una_nave() -> void:
 	# di spalle, e poi (op1-m4) già accanto alla nave e di fianco: le girava intorno per sempre senza mai puntarla

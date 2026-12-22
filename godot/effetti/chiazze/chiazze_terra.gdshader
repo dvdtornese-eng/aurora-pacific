@@ -2,8 +2,10 @@ shader_type spatial;
 render_mode unshaded, world_vertex_coords, cull_disabled, depth_draw_never, shadows_disabled;
 // Aurora Pacific 3D: la terra bruciata intorno a uno scoppio (vedi chiazze.gd). La maglia è appoggiata sul terreno da chiazze.gd.
 // Trasparenza normale e non «blend_mul»: il renderer del telefono dimezza i colori che scrive, e moltiplicando si vedrebbe il riquadro.
-// L'istanza porta la posa in coordinate VERE; CUSTOM = (nata, durata, forza, seme).
+// L'istanza porta la posa in coordinate VERE; CUSTOM = (nata in due numeri, durata, forza).
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
+#include "res://effetti/sedici_bit.gdshaderinc"
 
 uniform sampler2D trama : filter_linear_mipmap_anisotropic, repeat_enable;
 
@@ -13,10 +15,10 @@ varying vec3 v_luce;
 varying vec4 v_aria;
 
 void vertex() {
-	float eta = tempo_mondo - INSTANCE_CUSTOM.x;
+	float eta = tempo_mondo - ora_di(INSTANCE_CUSTOM.xy);
 	float raggio = length(MODEL_MATRIX[0].xyz);
 	v_lato = UV * 2.0 - 1.0;
-	if (eta < 0.0 || eta >= INSTANCE_CUSTOM.y || raggio <= 0.0) {
+	if (eta < 0.0 || eta >= INSTANCE_CUSTOM.z || raggio <= 0.0) {
 		VERTEX = vec3(0.0, -1.0e6, 0.0);
 	} else {
 		VERTEX -= origine;
@@ -25,7 +27,7 @@ void vertex() {
 	}
 	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
 	v_luce = sole_colore * sole_tra_nuvole(VERTEX) * max(sole_dir.y, 0.0) + cielo_colore(vec3(0.0, 1.0, 0.0));
-	v_dati = vec3(INSTANCE_CUSTOM.z * smoothstep(0.0, 0.25, eta) * (1.0 - smoothstep(0.8, 1.0, eta / INSTANCE_CUSTOM.y)), INSTANCE_CUSTOM.w, raggio);
+	v_dati = vec3(INSTANCE_CUSTOM.w * smoothstep(0.0, 0.25, eta) * (1.0 - smoothstep(0.8, 1.0, eta / INSTANCE_CUSTOM.z)), fract(dot(MODEL_MATRIX[3].xz, vec2(0.0137, 0.0291))), raggio);
 }
 
 void fragment() {
@@ -50,4 +52,9 @@ void fragment() {
 	ALBEDO = col * v_luce;
 	ALPHA = clamp(max(bruciato * 0.86, max(cratere, orlo) * 0.92), 0.0, 1.0) * v_dati.x;
 	FOG = v_aria;
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(ALBEDO * ALPHA, ALPHA, v_luce * 0.10);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#endif
 }
