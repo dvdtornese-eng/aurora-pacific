@@ -36,7 +36,7 @@ fra i gratuiti di Meshy. Si genera un aereo solo se non arriva da lì; le misure
 
 | # | id | Mezzo | Misure vere (m) | Costo | Perché |
 |---|---|---|---|---|---|
-| 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | **fatto, 35** | `op1-m4`, `op1-s2`. Lo scafo dell'originale è circa un quarto troppo largo: si stringe nella ricetta |
+| 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | **fatto, 35** | `op1-m4`, `op1-s2`. Preparato in Blender e nel gioco (`mezzi/navi/minneapolis`) |
 | 2 | `nagara` | Incrociatore leggero classe Nagara, tre fumaioli, uno per tutti | lungo 162,1; largo 14,2; pesca 4,8 | 35 | `op1-m2`, `op3-m2` |
 | 3 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | 0: gratis nella Community, [«Depth Charge» di theanh75](https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376), da scaricare con un accesso | da lei si ricavano anche 100, 250 e 1000 libbre: stessa forma |
 | 4 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | 15 | lo portano TBF e TBD |

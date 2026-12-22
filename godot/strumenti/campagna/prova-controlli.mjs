@@ -183,8 +183,29 @@ const COMUNI = {
   'una risposta lunga come un discorso': c => { c.testi['comune.radio.ordine_6'].it = 'Va bene, allora io adesso rientro alla base e tu resta pure qui finché vuoi.'; },
   'una risposta a un ordine che non c\'è': c => { c.testi['comune.radio.ordine_7'] = c.testi['comune.radio.ordine_1']; },
 };
+// le operazioni da portaerei (formato 6): finché nessuna missione le usa si provano su op1-m4 fatta partire dalla Lexington
+const PONTE = {
+  'sul ponte con il formato di ieri': m => { m.formato = 5; },
+  'in fila su un incrociatore': m => { m.giocatore.sul_ponte.nave = 'minneapolis'; },
+  'un posto oltre la poppa': m => { gruppo(m, 'altri').sul_ponte.posto = 6; },
+  'due aerei nello stesso posto': m => { gruppo(m, 'tre').sul_ponte.posto = 1; },
+  'un giapponese sul ponte della Lexington': m => { gruppo(m, 'bettya').sul_ponte = { nave: 'lexington', posto: 5 }; delete gruppo(m, 'bettya').pos; },
+  'in volo accanto a chi è sul ponte': m => { delete gruppo(m, 'tre').sul_ponte; gruppo(m, 'tre').accanto = { a: 'giocatore', scarto: [-30, 60, 6] }; },
+  'un errore che nessuno dice': m => { innesco(m, 'prova_lso').se.errore = 'storto'; },
+  'l\'ufficiale di segnalazione di un incrociatore': m => { innesco(m, 'prova_lso').se.nave = 'minneapolis'; },
+  'un ponte socchiuso': m => { innesco(m, 'prova_lso').allora[0].stato = 'socchiuso'; },
+};
+const ponte = rompi => {
+  const m = leggi('missioni/op1-m4.json'), operazione = operazioni.find(o => o.missioni.some(x => x.id === m.id));
+  m.formato = 6;
+  m.storici = [];
+  [m.giocatore, ...['capo', 'tre', 'altri'].map(id => gruppo(m, id))].forEach((g, i) => { for (const k of ['pos', 'rotta', 'accanto']) delete g[k]; g.sul_ponte = { nave: 'lexington', posto: i }; });
+  m.inneschi.push({ id: 'prova_lso', se: { tipo: 'sentiero', chi: 'giocatore', nave: 'lexington', errore: 'alto', da_m: 1200, a_m: 200, secondi: 2 }, allora: [{ tipo: 'ponte', nave: 'lexington', stato: 'chiuso' }] });
+  rompi(m);
+  return controllaMissione(m, leggi('testi/op1-m4.json'), operazione.missioni.find(x => x.id === m.id), operazione);
+};
 const comuni = rompi => { const c = leggi('testi/comune.json'); rompi(c); return controllaComuni(c); };
 const sani = Object.keys(GUASTI).flatMap(id => guai(id, () => {})), sfuggiti = prove.filter(([id, , rompi]) => !guai(id, rompi).length).map(([id, nome]) => `${id}: ${nome}`);
-sani.push(...comuni(() => {})); sfuggiti.push(...Object.entries(COMUNI).filter(([, rompi]) => !comuni(rompi).length).map(([nome]) => `testi comuni: ${nome}`));
+sani.push(...comuni(() => {}), ...ponte(() => {})); sfuggiti.push(...Object.entries(PONTE).filter(([, rompi]) => !ponte(rompi).length).map(([nome]) => `ponte: ${nome}`), ...Object.entries(COMUNI).filter(([, rompi]) => !comuni(rompi).length).map(([nome]) => `testi comuni: ${nome}`));
 if (sani.length || sfuggiti.length) { console.error('MISSIONI, controlli: FAIL', sani, sfuggiti); process.exit(1); }
-console.log(`MISSIONI, controlli: PASS · ${prove.length + Object.keys(COMUNI).length} guasti messi apposta, tutti trovati`);
+console.log(`MISSIONI, controlli: PASS · ${prove.length + Object.keys(COMUNI).length + Object.keys(PONTE).length} guasti messi apposta, tutti trovati`);
