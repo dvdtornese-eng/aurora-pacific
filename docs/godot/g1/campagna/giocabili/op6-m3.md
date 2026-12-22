@@ -94,7 +94,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:20 | comincia la fase zero |  |
 | 2:27 |  | mitragliere: «Stringiti a lui! In due spariamo il doppio!» |
 | 2:32 |  | due: «Vi vedo. Siete così vicini che vi leggo il numero.» |
-| 2:38 |  | mitragliere: «Uno fuma! Così, insieme!» |
+| 2:38 |  | mitragliere: «Lo lasciano andare! Così, insieme!» |
 | 2:38 | cade altri (copione) |  |
 | 2:38 | obiettivo riuscito: accanto |  |
 | 2:40 | cade altri (giocatore) |  |
@@ -104,14 +104,14 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:10 |  | caccia: «Qui Hellcat. Voi andate a casa. A questi pensiamo noi.» |
 | 3:10 | cade altri (giocatore) |  |
 | 3:10 | entra caccia |  |
-| 3:38 |  | comandante: «Facciamo i conti. Quanti ne avete affondati?» |
-| 3:38 | comincia la fase fuori |  |
-| 3:39 | obiettivo riuscito: zoppi |  |
-| 3:39 | esito: vittoria |  |
-| 3:42 |  | mitragliere: «Nessuno, signore. Ho le foto.» |
-| 3:46 |  | comandante: «Perfetto.» |
-| 3:51 |  | due: «E io? Come sono venuto?» |
-| 3:55 |  | mitragliere: «Mosso.» |
+| 3:40 |  | comandante: «Facciamo i conti. Quanti ne avete affondati?» |
+| 3:40 | comincia la fase fuori |  |
+| 3:42 | obiettivo riuscito: zoppi |  |
+| 3:42 | esito: vittoria |  |
+| 3:45 |  | mitragliere: «Nessuno, signore. Ho le foto.» |
+| 3:49 |  | comandante: «Perfetto.» |
+| 3:53 |  | due: «E io? Come sono venuto?» |
+| 3:57 |  | mitragliere: «Mosso.» |
 
 ## Come finisce, a seconda di chi gioca
 
@@ -119,9 +119,9 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 |---|---|---|---|---|---|
 | fermo | sconfitta | 2:51 | 0 | 88% | 0 |
 | scarso | vittoria | 4:07 | 0 | 50% | 2 |
-| medio | vittoria | 4:03 | 2 | 71% | 3 |
+| medio | vittoria | 4:06 | 2 | 71% | 3 |
 | bravo | vittoria | 3:10 | 2 | 87% | 3 |
-| insistente | vittoria | 3:20 | 2 | 81% | 1 |
+| insistente | vittoria | 3:42 | 2 | 81% | 1 |
 | con_le_bombe | sconfitta | 2:51 | 0 | 88% | 0 |
 | solitario | sconfitta | 3:41 | 0 | 86% | 0 |
 | abbattuto | sconfitta | 3:22 | 1 | 0% | 0 |

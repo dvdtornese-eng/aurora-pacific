@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "fusti: https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8 «Industrial Brick Factory Building», 1.478.156 triangoli, file del Mac di Davide; originale fuori dal repository; sacchi: «Sandbag Fortress Set», creato con Meshy, file del Mac di Davide del 16/11/2026; originali fuori dal repository; autore dei sacchi non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "SonicBadger796 [DA VERIFICARE] (fusti); autore dei sacchi non trovato; con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): un tratto del serbatoio con i suoi cerchi diventa un fusto da 55 galloni, ripetuto; tre piazzole di sacchi; riduzione, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio degli stessi originali; tinte, sporco e bruciature date dallo script",
+   "autore": "SonicBadger796 [DA VERIFICARE] e autore non trovato, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

@@ -200,7 +200,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m4 · Samar: tenerli occupati (finale) | 25/10/1944 | Attacco a navi + da portaerei | TBF Avenger | Fingere un attacco col siluro che non hai più, per far virare le navi nemiche. |
 | s1 · Il campo di Tacloban | 27/10/1944 | Difesa di una base + intercettazione | P-38 Lightning | Trovare nel crepuscolo chi arriva raso terra, guidati solo dalla voce della torre: acqua, fuochino, fuoco. |
 | s2 · Guardia sul golfo | 1/11/1944 | Pattugliamento + difesa della flotta | P-38 Lightning | Contare gli amici che rientrano: il nemico si accoda a loro, e chi è di troppo va guardato da vicino. |
-| g1 · Venti Zero per l'esca | 25/10/1944 | Difesa della flotta + intercettazione | A6M Zero | Difendere una flotta che fa da esca e scegliere quando ripiegare verso Luzon. |
+| g1 · Venti Zero per l'esca | 25/10/1944 | Difesa della flotta + intercettazione | A6M Zero | Inseguire male: stare in coda al ricognitore che vi conta senza mai colpirlo, perché l'esca serve solo se lui la racconta. |
 | g2 · Cielo sopra Luzon | 5/11/1944 | Difesa di una base + intercettazione | A6M Zero | Decidere quale metà del campo salvare, gli hangar o i parcheggi: entrambe è quasi impossibile. |
 
 **10. L'ultima rotta: Iwo Jima e Okinawa** (febbraio - settembre 1945)

@@ -26,10 +26,10 @@
 | gialli | 4 p38 | -21300, -15600 | 1589 | 106 | 106 | segui banjo |
 | verdi | 3 b25 | -15300, -4000 | 1626 | 17 | 98 | segui banjo |
 | zitto | 1 g4m | -15484, -3262 | 1586 | 17 | 98 | segui verdi |
-| rossi | 3 p38 | -23200, -10700 | 1854 | 78 | 104 | segui banjo |
-| posto_vuoto | 1 a6m | -23279, -10537 | 1857 | 78 | 104 | segui rossi |
-| est_a | 1 a6m | -3400, -15200 | 900 | 256 | 94 | segui banjo |
-| est_b | 1 a6m | -800, -13300 | 1150 | 269 | 94 | segui dulcie |
+| rossi | 3 p38 | -24765, -10367 | 1854 | 78 | 104 | segui banjo |
+| posto_vuoto | 1 a6m | -24844, -10204 | 1857 | 78 | 104 | segui rossi |
+| est_a | 1 a6m | -2040, -15540 | 900 | 256 | 94 | segui banjo |
+| est_b | 1 a6m | 1800, -13345 | 1150 | 269 | 94 | segui dulcie |
 | quarto | 1 p38 | -19300, -14500 | 1257 | 102 | 80 | segui banjo |
 | dietro_al_quarto | 2 a6m | -20800, -14800 | 1507 | 102 | 115 | attacca quarto |
 
@@ -83,30 +83,30 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:20 | entra est_b |  |
 | 2:35 |  | io: «Rosso Quattro è là dietro. Allora chi vola al suo posto?» |
 | 2:40 |  | due: «Ai due di est ci penso io! Tu vai dai Rossi, vai!» |
-| 3:04 |  | due: «Si è seduto al posto vuoto!» |
-| 3:05 | riconosciuto posto_vuoto |  |
 | 3:10 | cade est_a (due) |  |
-| 3:11 |  | due: «Quel posto è di nuovo libero.» |
-| 3:11 | cade posto_vuoto (giocatore) |  |
-| 3:15 |  | quarto: «Vedo la baia. Banjo, ne ho due dietro, e non sono Rossi.» |
-| 3:15 | comincia la fase quarto |  |
-| 3:15 | entra quarto |  |
-| 3:15 | entra dietro_al_quarto |  |
-| 3:15 | perde carburante quarto |  |
-| 3:18 | nuovo obiettivo: quarto |  |
-| 3:21 |  | banjo: «Tutti da Rosso Quattro! Portatelo qui sopra!» |
+| 3:11 |  | due: «Si è seduto al posto vuoto!» |
+| 3:11 | riconosciuto posto_vuoto |  |
+| 3:17 |  | due: «Quel posto è di nuovo libero.» |
+| 3:17 | cade posto_vuoto (giocatore) |  |
+| 3:21 |  | quarto: «Vedo la baia. Banjo, ne ho due dietro, e non sono Rossi.» |
+| 3:21 | comincia la fase quarto |  |
+| 3:21 | entra quarto |  |
+| 3:21 | entra dietro_al_quarto |  |
+| 3:21 | perde carburante quarto |  |
+| 3:24 | nuovo obiettivo: quarto |  |
 | 3:28 | cade est_b (due) |  |
-| 3:41 | cade dietro_al_quarto (giocatore) |  |
-| 3:45 |  | quarto: «Ci sono ancora. Per poco.» |
-| 4:01 |  | quarto: «Dietro non ho più nessuno. Che bella sensazione.» |
-| 4:01 | cade dietro_al_quarto (giocatore) |  |
-| 4:10 |  | banjo: «Rosso Quattro, ti vedo. Con te fanno quattro.» |
-| 4:10 | obiettivo riuscito: quarto |  |
-| 4:15 | comincia la fase pomeriggio |  |
-| 4:16 |  | due: «Biglietto timbrato. Vai a casa, ragazzo.» |
-| 4:16 | obiettivo riuscito: navi |  |
-| 4:16 | esito: vittoria |  |
-| 4:21 |  | io: «Quattro piatti.» |
+| 3:28 |  | banjo: «Tutti da Rosso Quattro! Portatelo qui sopra!» |
+| 3:45 | cade dietro_al_quarto (giocatore) |  |
+| 3:51 |  | quarto: «Ci sono ancora. Per poco.» |
+| 4:05 |  | quarto: «Dietro non ho più nessuno. Che bella sensazione.» |
+| 4:06 | cade dietro_al_quarto (giocatore) |  |
+| 4:16 |  | banjo: «Rosso Quattro, ti vedo. Con te fanno quattro.» |
+| 4:17 | obiettivo riuscito: quarto |  |
+| 4:22 | comincia la fase pomeriggio |  |
+| 4:22 |  | due: «Biglietto timbrato. Vai a casa, ragazzo.» |
+| 4:23 | obiettivo riuscito: navi |  |
+| 4:23 | esito: vittoria |  |
+| 4:27 |  | io: «Quattro piatti.» |
 
 ## Come finisce, a seconda di chi gioca
 
@@ -114,13 +114,13 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 |---|---|---|---|---|---|
 | fermo | sconfitta | 2:53 | 0 | 100% | 0 |
 | se_ne_va | sconfitta | 2:53 | 0 | 100% | 0 |
-| medio | vittoria | 4:32 | 5 | 99% | 3 |
-| bravo | vittoria | 4:32 | 5 | 100% | 3 |
-| asso | vittoria | 4:32 | 5 | 100% | 3 |
-| aspetta | vittoria | 5:18 | 4 | 100% | 2 |
-| abbocca | vittoria | 4:51 | 4 | 99% | 2 |
-| lascia_il_quarto | vittoria | 4:17 | 3 | 99% | 2 |
-| senza_il_due | sconfitta | 4:10 | 5 | 99% | 0 |
+| medio | vittoria | 4:38 | 5 | 99% | 3 |
+| bravo | vittoria | 4:38 | 5 | 100% | 3 |
+| asso | vittoria | 4:38 | 5 | 100% | 3 |
+| aspetta | vittoria | 5:31 | 4 | 100% | 2 |
+| abbocca | vittoria | 5:03 | 3 | 99% | 2 |
+| lascia_il_quarto | vittoria | 4:23 | 3 | 99% | 2 |
+| senza_il_due | sconfitta | 4:32 | 5 | 99% | 0 |
 | abbattuto | sconfitta | 2:49 | 2 | 0% | 0 |
 
 ## Che cosa è storico

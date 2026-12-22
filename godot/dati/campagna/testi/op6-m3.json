@@ -48,7 +48,7 @@
   "op6-m3.radio.vicini": {"voce": "due", "en": "I see you. You're so close I can read your number.", "it": "Vi vedo. Siete così vicini che vi leggo il numero."},
   "op6-m3.radio.dove_siete": {"voce": "due", "en": "I'm low, over the water, headed for the bay. Are you there?", "it": "Sono basso sull'acqua, verso la baia. Ci siete?"},
   "op6-m3.radio.da_solo": {"voce": "capo", "en": "Come around! He's low over the bay, all by himself!", "it": "Torna indietro! È basso sulla baia, tutto solo!"},
-  "op6-m3.radio.liberi": {"voce": "mitragliere", "en": "One's smoking! That's the way, together!", "it": "Uno fuma! Così, insieme!"},
+  "op6-m3.radio.liberi": {"voce": "mitragliere", "en": "They're letting him go! That's the way, together!", "it": "Lo lasciano andare! Così, insieme!"},
   "op6-m3.radio.altri_due": {"voce": "mitragliere", "en": "Two more, from the volcano! These ones want us!", "it": "Altri due, dal vulcano! Questi vogliono noi!"},
   "op6-m3.radio.a_casa": {"voce": "caccia", "en": "Hellcats here. Go on home. We'll take these.", "it": "Qui Hellcat. Voi andate a casa. A questi pensiamo noi."},
   "op6-m3.radio.preso": {"voce": "due", "en": "She won't hold. I'm going into the water.", "it": "Non tiene più. Vado in acqua."},

@@ -9,6 +9,8 @@ const CADUTA := 34.0            # m/s: più della pioggia vera, si legge meglio
 const SCIA := 0.036             # secondi di «otturatore»: in volo la riga deve leggersi anche da dietro l'aereo
 const TENDE := 12
 const COLONNE := 4                 # le tende stanno su una griglia 4x3 con uno scarto: ce n'è in ogni direzione
+const STRISCE := 10                # ogni tenda è divisa così: colore e aria si calcolano a questi punti (tende.gdshader)
+const FILE := 5
 const GIRO := 8000.0            # le tende si ripetono ogni 8 km
 
 var camera: Camera3D
@@ -98,9 +100,15 @@ func _maglia_tende() -> ArrayMesh:
 	var v: PackedVector3Array = []
 	var indici: PackedInt32Array = []
 	for i: int in TENDE:
-		v.append_array([Vector3(-1, 0, i), Vector3(1, 0, i), Vector3(-1, 1, i), Vector3(1, 1, i)])
-		for k: int in [0, 1, 2, 1, 3, 2]:
-			indici.append(i * 4 + k)
+		var primo: int = v.size()
+		for r: int in FILE + 1:
+			for k: int in STRISCE + 1:
+				v.append(Vector3(2.0 * k / STRISCE - 1.0, float(r) / FILE, i))
+		for r: int in FILE:
+			for k: int in STRISCE:
+				var qui: int = primo + r * (STRISCE + 1) + k
+				var su: int = qui + STRISCE + 1
+				indici.append_array([qui, qui + 1, su, qui + 1, su + 1, su])
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v
