@@ -2,6 +2,7 @@ extends Prova
 ## Le frasi del gioco nelle sette lingue: dizionario, buchi, cambio in corsa, caratteri.
 
 const CAMPAGNA: String = "res://dati/campagna/testi/"
+const SENZA_NOME: Array[String] = ["io"]     ## i pensieri di chi vola: nei sottotitoli non serve dire chi è
 
 
 func prova_frasi_e_buchi() -> void:
@@ -101,13 +102,29 @@ func prova_le_voci_sono_complete_in_sette_lingue() -> void:
 	verifica(frasi > 80 and mancate.is_empty(), "%d frasi registrate; diverse dal json: %s" % [frasi, mancate.slice(0, 5)])
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/suoni.json"))["radio"]
 	var nomi: Array = (cfg["nomi"] as Dictionary).values()
-	for m: Dictionary in (cfg["missioni"] as Dictionary).values():
-		nomi.append_array((m["nomi"] as Dictionary).values())
 	for nome: String in nomi:
 		for l: String in Traduzioni.LINGUE:
 			Traduzioni.imposta(l)
 			verifica(_nome_tradotto(nome), "%s: manca il nome «%s»" % [l, nome])
 	Traduzioni.imposta("en")
+
+
+## chi parla in una missione ha un nome nei sottotitoli: il suo («nome» fra le voci dei testi, sette lingue) o quello di sempre
+func prova_chi_parla_ha_un_nome_in_ogni_missione() -> void:
+	var soliti: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/suoni.json"))["radio"]["nomi"]
+	var suoi: int = 0
+	for id: StringName in Campagna.giocabili():
+		var voci: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/testi/%s.json" % id))["voci"]
+		for chi: String in voci:
+			if not (voci[chi] as Dictionary).has("nome"):
+				verifica(chi in soliti or chi in SENZA_NOME, "%s: «%s» parla senza un nome" % [id, chi])
+				continue
+			suoi += 1
+			for l: String in Traduzioni.LINGUE:
+				verifica(not String(voci[chi]["nome"].get(l, "")).is_empty(), "%s: il nome di «%s» manca in %s" % [id, chi, l])
+	uguale(Campagna.nome_alla_radio(&"op2-m3", &"silurante", &"it"), "CAPO SILURANTI", "nome di missione")
+	uguale(Campagna.nome_alla_radio(&"op3-m1", &"capo", &"it"), "", "senza un nome suo vale quello di sempre")
+	verifica(suoi >= 9, "%d nomi di missione" % suoi)
 
 
 ## il nome sta in una delle tabelle del gioco, nella lingua attiva

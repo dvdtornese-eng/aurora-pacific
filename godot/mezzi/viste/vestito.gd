@@ -59,8 +59,13 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				n.set_surface_override_material(i, _vetro())
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
-				var gira: float = scheda.grezza.get("elica_raggio", 0.0) if String(n.name).begins_with("Elica") else 0.0
-				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira * MOZZO))
+				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
+				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira))
+
+
+## fin dove l'elica resta piena quando le pale spariscono, in metri. Un'ogiva grande (P-38) lo dice nella scheda con «mozzo», se no si sgrana
+static func mozzo_di(scheda: SchedaMezzo) -> float:
+	return scheda.grezza.get("mozzo", float(scheda.grezza.get("elica_raggio", 0.0)) * MOZZO)
 
 
 ## il disco delle pale in movimento, da mettere sul perno di un'elica. null se la scheda non dice quanto è grande
@@ -73,7 +78,7 @@ static func disco(scheda: SchedaMezzo) -> MeshInstance3D:
 		var m: ShaderMaterial = ShaderMaterial.new()
 		m.shader = DISCO
 		m.set_shader_parameter(&"raggio", raggio)
-		m.set_shader_parameter(&"mozzo", raggio * MOZZO)
+		m.set_shader_parameter(&"mozzo", mozzo_di(scheda))
 		m.set_shader_parameter(&"pale", scheda.grezza.get("elica_pale", 3.0))
 		_fatti[chiave] = m
 	var q: QuadMesh = QuadMesh.new()
@@ -146,10 +151,36 @@ static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo
 
 
 ## prima quella giusta per il dispositivo, poi l'altra: l'app per iPhone porta con sé solo quelle da telefono (147 MB in meno), e le
-## immagini piccole esistono in una misura sola. null se non c'è: lo shader ha un suo valore neutro
-static func _immagine(via: String, a_meta: bool) -> Texture2D:
+## immagini piccole esistono in una misura sola. Vuota se non c'è
+static func _quale(via: String, a_meta: bool) -> String:
 	for piccola: bool in [a_meta, not a_meta]:
 		var f: String = via + ("_telefono.webp" if piccola else ".webp")
 		if ResourceLoader.exists(f):
-			return load(f) as Texture2D
-	return null
+			return f
+	return ""
+
+
+## null se non c'è: lo shader ha un suo valore neutro
+static func _immagine(via: String, a_meta: bool) -> Texture2D:
+	var f: String = _quale(via, a_meta)
+	return load(f) as Texture2D if f != "" else null
+
+
+## le immagini che `metti` caricherà per questo mezzo, per chi le vuole pronte prima (Scorta)
+static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "") -> PackedStringArray:
+	var telefono: bool = profilo.nome in TELEFONO
+	var rilievo_mezzo: bool = telefono or profilo.mezzi_rilievo_mezzo
+	var t: PackedStringArray = []
+	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):
+		var base: String = "%s/%s%s" % [scheda.scena.get_base_dir(), scheda.id, "" if nome == "vernice" else "_" + nome]
+		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono) if livrea != "" else ""
+		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:
+			if f != "" and not f in t:
+				t.append(f)
+	return t
+
+
+## i materiali tengono in memoria le immagini di ogni mezzo mai visto: cambiando schermata si dimenticano, e quelle che nessuno mostra
+## più se ne vanno (20 MB ad aereo). Chi è ancora in scena tiene i suoi
+static func dimentica() -> void:
+	_fatti.clear()

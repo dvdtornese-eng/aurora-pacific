@@ -26,17 +26,28 @@ void fragment() {
 	ivec2 misura = textureSize(nuvole, 0);
 	vec2 st = SCREEN_UV * vec2(misura) - 0.5;
 	vec2 base = floor(st + 0.5);
+	// i nove punti piccoli attorno: si leggono una volta sola
+	vec4 qui[9];
+	vec4 lontani[9];
 	// la nuvola più vicina qui intorno: vale per i punti che in questo fotogramma la marcia non ha toccato (la media fra i
 	// fotogrammi però li può avere coperti)
 	float prima_vicina = 65000.0;
 	float media_vicina = 65000.0;
-	for (int j = -1; j <= 1; j++) {
-		for (int i = -1; i <= 1; i++) {
-			vec4 g = texelFetch(distanze, clamp(ivec2(base) + ivec2(i, j), ivec2(0), misura - 1), 0);
-			if (g.b < NIENTE) {
-				prima_vicina = min(prima_vicina, g.b);
-				media_vicina = min(media_vicina, g.g);
-			}
+	float coperto = 0.0;
+	for (int k = 0; k < 9; k++) {
+		ivec2 p = clamp(ivec2(base) + ivec2(k % 3 - 1, k / 3 - 1), ivec2(0), misura - 1);
+		qui[k] = texelFetch(nuvole, p, 0);
+		coperto = max(coperto, qui[k].a);
+	}
+	if (coperto < 0.004) {
+		discard;
+	}
+	for (int k = 0; k < 9; k++) {
+		ivec2 p = clamp(ivec2(base) + ivec2(k % 3 - 1, k / 3 - 1), ivec2(0), misura - 1);
+		lontani[k] = texelFetch(distanze, p, 0);
+		if (lontani[k].b < NIENTE) {
+			prima_vicina = min(prima_vicina, lontani[k].b);
+			media_vicina = min(media_vicina, lontani[k].g);
 		}
 	}
 	// due filtri a campana sugli stessi 3 x 3 punti piccoli: quello stretto toglie la grana, la differenza con quello largo
@@ -48,31 +59,28 @@ void fragment() {
 	vec4 massimo = vec4(0.0);
 	float lontana = 0.0;
 	float quanta = 0.0;
-	for (int j = -1; j <= 1; j++) {
-		for (int i = -1; i <= 1; i++) {
-			ivec2 p = clamp(ivec2(base) + ivec2(i, j), ivec2(0), misura - 1);
-			vec2 d = (base + vec2(float(i), float(j)) - st);
-			vec4 g = texelFetch(distanze, p, 0);
-			float inizio = g.b < NIENTE ? g.b : prima_vicina;
-			float mezzo = g.b < NIENTE ? g.g : media_vicina;
-			// di questa nuvola si tiene solo la parte davanti a ciò che si vede in questo pixel: un aereo davanti resta
-			// intero, uno dentro sparisce per gradi
-			// (chi ha marciato fino alla stessa distanza l'ha già tagliata da sé: non si taglia due volte)
-			float davanti = clamp((scena - inizio) / max(2.0 * (mezzo - inizio), 60.0), 0.0, 1.0);
-			float oltre = smoothstep(0.005, 0.04, (g.r - scena) / max(scena, 1.0));
-			vec4 c = texelFetch(nuvole, p, 0) * mix(1.0, davanti, oltre);
-			// chi si è fermato prima (la marcia ha toccato un oggetto più vicino) non sa cosa c'è oltre: quasi non conta
-			float sa = 1.0 - smoothstep(0.05, 0.2, (scena - g.r) / max(scena, 1.0));
-			vec2 w = exp(-dot(d, d) * vec2(3.2, 0.9)) * (sa + 1e-5);
-			stretta += c * w.x;
-			larga += c * w.y;
-			pesi += w;
-			lontana += mezzo * c.a * w.x;
-			quanta += c.a * w.x;
-			if (dot(d, d) < 2.0 && sa > 0.5) {
-				minimo = min(minimo, c);
-				massimo = max(massimo, c);
-			}
+	for (int k = 0; k < 9; k++) {
+		vec2 d = base + vec2(float(k % 3 - 1), float(k / 3 - 1)) - st;
+		vec4 g = lontani[k];
+		float inizio = g.b < NIENTE ? g.b : prima_vicina;
+		float mezzo = g.b < NIENTE ? g.g : media_vicina;
+		// di questa nuvola si tiene solo la parte davanti a ciò che si vede in questo pixel: un aereo davanti resta
+		// intero, uno dentro sparisce per gradi
+		// (chi ha marciato fino alla stessa distanza l'ha già tagliata da sé: non si taglia due volte)
+		float davanti = clamp((scena - inizio) / max(2.0 * (mezzo - inizio), 60.0), 0.0, 1.0);
+		float oltre = smoothstep(0.005, 0.04, (g.r - scena) / max(scena, 1.0));
+		vec4 c = qui[k] * mix(1.0, davanti, oltre);
+		// chi si è fermato prima (la marcia ha toccato un oggetto più vicino) non sa cosa c'è oltre: quasi non conta
+		float sa = 1.0 - smoothstep(0.05, 0.2, (scena - g.r) / max(scena, 1.0));
+		vec2 w = exp(-dot(d, d) * vec2(3.2, 0.9)) * (sa + 1e-5);
+		stretta += c * w.x;
+		larga += c * w.y;
+		pesi += w;
+		lontana += mezzo * c.a * w.x;
+		quanta += c.a * w.x;
+		if (dot(d, d) < 2.0 && sa > 0.5) {
+			minimo = min(minimo, c);
+			massimo = max(massimo, c);
 		}
 	}
 	stretta /= max(pesi.x, 1e-9);

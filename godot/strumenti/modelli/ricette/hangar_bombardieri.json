@@ -1,0 +1,199 @@
+{
+ "id": "hangar_bombardieri",
+ "categoria": "edificio",
+ "nome": "Hangar dei bombardieri di Roi",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1944-02-01",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op1-m3 (Roi): capannone di lamiera ad arco basso, aperto davanti, ci stanno due G4M affiancati. Rovina: bruciato.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z",
+  "togli": [
+   {
+    "y": [
+     0.592,
+     2
+    ]
+   },
+   {
+    "x": [
+     -0.832,
+     -0.32
+    ],
+    "y": [
+     -0.912,
+     -0.74
+    ],
+    "z": [
+     -0.3,
+     0.17
+    ]
+   },
+   {
+    "x": [
+     0.33,
+     0.546
+    ],
+    "y": [
+     -0.912,
+     -0.7
+    ],
+    "z": [
+     -0.3,
+     0.17
+    ]
+   }
+  ],
+  "tappa": true
+ },
+ "misure": {
+  "larghezza": 55,
+  "lunghezza": 48,
+  "altezza": 14
+ },
+ "triangoli": {
+  "vicino": 11600,
+  "lontano": 780,
+  "rovina_base": 6000,
+  "rovina": 11900
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 1000,
+ "sporge": 0.2,
+ "raggio": 0.7,
+ "ombra_m": 5,
+ "livrea": {
+  "chiaro": 0.8,
+  "dettaglio": 0.9,
+  "zone": [
+   {
+    "colore": "#7E837B",
+    "luce": [
+     0.08,
+     2
+    ]
+   },
+   {
+    "colore": "#66665A",
+    "su": [
+     0.6,
+     1.1
+    ],
+    "z": [
+     8,
+     20
+    ],
+    "forza": 0.9,
+    "ruvido": 0.85
+   },
+   {
+    "colore": "#3E423E",
+    "luce": [
+     0,
+     0.16
+    ],
+    "forza": 0.6
+   }
+  ],
+  "macchie": [
+   {
+    "colore": "#6B4A33",
+    "passo": [
+     7,
+     7,
+     5
+    ],
+    "soglia": 0.62,
+    "forza": 0.55
+   }
+  ],
+  "fogli": {
+   "largo": 0.95,
+   "alto": 2.4,
+   "scarto": 0.2
+  },
+  "colature": "#5A3A24",
+  "sabbia": "#CFC4A8"
+ },
+ "rovina": {
+  "seme": 201,
+  "colpi": [
+   [
+    -6,
+    4,
+    20
+   ],
+   [
+    15,
+    -10,
+    14
+   ],
+   [
+    -18,
+    -14,
+    9
+   ]
+  ],
+  "tetto_da": 10.6,
+  "spessore": 0.35,
+  "celle": [
+   4.4,
+   4.4,
+   3.8
+  ],
+  "soglia": 0.12,
+  "muri": 0.75,
+  "travi": {
+   "asse": 1,
+   "passo": 6,
+   "mezza": 0.3,
+   "passo_corto": 3.8,
+   "mezza_corta": 0.14,
+   "alta": 0.6,
+   "tratto": 6.5
+  },
+  "rompe_trave": 0.95,
+  "rompe_arcareccio": 0.7,
+  "cede": 3,
+  "macerie": 0.75
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Industrial Hangar at Dawn», creato con Meshy, file del Mac di Davide del 15/11/2026; originale di 1,7 milioni di triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via la porta a ribalta, gli scaffali e la scala moderni; misure, riduzione, copia da lontano. La rovina è lo stesso modello tagliato e piegato."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Le misure sono scelte perché ci stiano due G4M: quelle vere di Roi non le ho trovate."
+ ],
+ "fonti": {
+  "misure": "[DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]",
+  "danni": "due hangar distrutti il 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
+ },
+ "voxel": {
+  "vicino": 0.16,
+  "lontano": 0.32,
+  "gonfia": [
+   0.09,
+   0.18
+  ]
+ },
+ "spigoli": 35
+}

@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(); per la radio è la chiave dell'evento RADIO con _ al posto dei punti. Ogni frase è un sottotitolo e la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. `voci` dice in quali lingue è recitata e con quale voce di Kokoro. `testo`: inglese e italiano appartengono alla campagna (dati/campagna/testi) e voci.py li ricopia da lì. `priorita` solo per le battute radio di tutte le missioni: 0 subito, 1 obiettivi e pericoli, 2 notizie. Traduzioni non ancora riviste da chi parla la lingua. `provvisorie`: missioni con la sola voce inglese, da rifare se Davide, ascoltandole, sceglie altro. Dopo una modifica: strumenti/personaggi/LEGGIMI.md, «Aggiungere una battuta».",
+ "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(); per la radio è la chiave dell'evento RADIO con _ al posto dei punti. Ogni frase è un sottotitolo e la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. `voci` dice in che lingua è recitata e con quale voce di Kokoro: una sola, quella di chi parla (inglese gli americani, giapponese i giapponesi); gli altri leggono i sottotitoli. `testo`: inglese e italiano appartengono alla campagna (dati/campagna/testi) e voci.py li ricopia da lì. `priorita` solo per le battute radio di tutte le missioni: 0 subito, 1 obiettivi e pericoli, 2 notizie. Traduzioni non ancora riviste da chi parla la lingua. `provvisorie`: missioni che Davide non ha ancora ascoltato. Dopo una modifica: strumenti/personaggi/LEGGIMI.md, «Aggiungere una battuta».",
  "da_registrare": [],
  "provvisorie": ["comune", "op1-g1", "op1-m4", "op1-s1"],
  "battute": {
@@ -7,7 +7,7 @@
    "testo": "op3-m1.briefing",
    "chi": "pilota-usa",
    "dove": "Briefing di «Sopra l'atollo» (docs/godot/g1/campagna, op3-m1)",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "Radar has picked up a large formation to the northwest.",
      "it": "Il radar ha preso molti aerei a nord-ovest.",
@@ -56,7 +56,7 @@
   "op3-m1_debriefing_vittoria": {
    "chi": "pilota-usa",
    "testo": "op3-m1.debriefing.vittoria",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "Good work up there. You broke up their attack.",
      "it": "Ottimo lavoro lassù. Avete spezzato il loro attacco.",
@@ -98,7 +98,7 @@
   "op3-m1_debriefing_sconfitta": {
    "chi": "pilota-usa",
    "testo": "op3-m1.debriefing.sconfitta",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "The bombers got through, and the base paid for it.",
      "it": "I bombardieri sono passati, e la base l'ha pagata cara.",
@@ -749,7 +749,7 @@
   "op3-m2_briefing": {
    "testo": "op3-m2.briefing",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "The Japanese carriers have been sighted.",
      "it": "Le portaerei giapponesi sono state avvistate.",
@@ -1459,7 +1459,7 @@
    "tipo": "voce",
    "testo": "op3-m2.debriefing.vittoria",
    "chi": "mitragliere",
-   "voci": {"en": "am_puck", "it": "im_nicola"},
+   "voci": {"en": "am_puck"},
    "frasi": [
     {"en": "We're down. I kissed the runway, and I don't care who saw me.",
      "it": "Siamo a terra. Ho baciato la pista, e non m'importa chi mi ha visto.",
@@ -1495,7 +1495,7 @@
    "tipo": "voce",
    "testo": "op3-m2.debriefing.sconfitta",
    "chi": "controllo",
-   "voci": {"en": "am_onyx", "it": "im_nicola"},
+   "voci": {"en": "am_onyx"},
    "frasi": [
     {"en": "Midway to all stations. The torpedo planes are overdue.",
      "it": "Midway a tutti. I siluranti non sono rientrati.",
@@ -1530,7 +1530,7 @@
   "op3-m3_briefing": {
    "testo": "op3-m3.briefing",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "We've been looking for the carriers for hours, and fuel is short.",
      "it": "Cerchiamo le portaerei da ore e il carburante è contato.",
@@ -1572,7 +1572,7 @@
   "op3-m3_debriefing_vittoria": {
    "testo": "op3-m3.debriefing.vittoria",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "Three carriers on fire, and it took us a few minutes.",
      "it": "Tre portaerei in fiamme, e ci abbiamo messo pochi minuti.",
@@ -1607,7 +1607,7 @@
   "op3-m3_debriefing_sconfitta": {
    "testo": "op3-m3.debriefing.sconfitta",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "The Kaga is burning, but that was the others.",
      "it": "La Kaga brucia, ma sono stati gli altri.",
@@ -2401,7 +2401,7 @@
   "op1-m1_briefing": {
    "testo": "op1-m1.briefing",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "We only landed at Wheeler to reload, and they're coming back.",
      "it": "Siamo scesi a Wheeler solo per ricaricare, e stanno tornando.",
@@ -2451,7 +2451,7 @@
    "tipo": "voce",
    "testo": "op1-m1.debriefing.vittoria",
    "chi": "due",
-   "voci": {"en": "am_liam", "it": "im_nicola"},
+   "voci": {"en": "am_liam"},
    "frasi": [
     {"en": "We put down at Haleiwa. They never touched that strip.",
      "it": "Siamo scesi a Haleiwa. Quella pista non l'hanno mai toccata.",
@@ -2487,7 +2487,7 @@
    "tipo": "voce",
    "testo": "op1-m1.debriefing.sconfitta",
    "chi": "torre",
-   "voci": {"en": "am_echo", "it": "im_nicola"},
+   "voci": {"en": "am_echo"},
    "sforzo": -0.3,
    "velocita": 0.95,
    "frasi": [
@@ -3101,7 +3101,7 @@
   "op1-m2_briefing": {
    "testo": "op1-m2.briefing",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "velocita": 0.92,
    "frasi": [
     {"en": "They tried to land, and our guns threw them back. Now they're running.",
@@ -3144,7 +3144,7 @@
   "op1-m2_debriefing_vittoria": {
    "testo": "op1-m2.debriefing.vittoria",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "They came to take the island, and they went home with two ships less.",
      "it": "Erano venuti a prendersi l'isola e sono tornati a casa con due navi di meno.",
@@ -3179,7 +3179,7 @@
   "op1-m2_debriefing_sconfitta": {
    "testo": "op1-m2.debriefing.sconfitta",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "The transport got away. The men on board will be back.",
      "it": "Il trasporto se n'è andato. Gli uomini che ha a bordo torneranno.",
@@ -4023,7 +4023,7 @@
   "op1-m3_briefing": {
    "testo": "op1-m3.briefing",
    "chi": "pilota-usa",
-   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "voci": {"en": "am_michael"},
    "frasi": [
     {"en": "For two months we've been taking it. Today we hand some back.",
      "it": "Da due mesi le prendiamo. Oggi ne restituiamo qualcuna.",
@@ -4066,7 +4066,7 @@
    "tipo": "voce",
    "testo": "op1-m3.debriefing.vittoria",
    "chi": "due",
-   "voci": {"en": "am_onyx", "it": "im_nicola"},
+   "voci": {"en": "am_onyx"},
    "velocita": 0.95,
    "frasi": [
     {"en": "It isn't much. An ammunition dump, a few planes, an island nobody had heard of.",
@@ -4103,7 +4103,7 @@
    "tipo": "voce",
    "testo": "op1-m3.debriefing.sconfitta",
    "chi": "due",
-   "voci": {"en": "am_onyx", "it": "im_nicola"},
+   "voci": {"en": "am_onyx"},
    "velocita": 0.95,
    "frasi": [
     {"en": "We found the island and left it almost as it was.",
@@ -7225,9 +7225,9 @@
   "op1-g1_briefing": {
    "testo": "op1-g1.briefing",
    "chi": "pilota-giap",
-   "voci": {"en": "am_onyx"},
+   "voci": {"ja": "jm_kumo"}, "tono": 0.92,
    "sforzo": -0.15,
-   "velocita": 0.95,
+   "velocita": 1.08,
    "frasi": [
     {"en": "The fog cost us the whole morning. By now they're expecting us.",
      "it": "La nebbia ci ha rubato la mattina. A quest'ora ci aspettano.",
@@ -7276,9 +7276,9 @@
   "op1-g1_debriefing_vittoria": {
    "testo": "op1-g1.debriefing.vittoria",
    "chi": "pilota-giap",
-   "voci": {"en": "am_onyx"},
+   "voci": {"ja": "jm_kumo"}, "tono": 0.92,
    "sforzo": -0.2,
-   "velocita": 0.92,
+   "velocita": 1.02,
    "frasi": [
     {"en": "The bombers are home. That's all I asked for.",
      "it": "I bombardieri sono tornati. Era tutto quello che chiedevo.",
@@ -7313,9 +7313,9 @@
   "op1-g1_debriefing_sconfitta": {
    "testo": "op1-g1.debriefing.sconfitta",
    "chi": "pilota-giap",
-   "voci": {"en": "am_onyx"},
+   "voci": {"ja": "jm_kumo"}, "tono": 0.92,
    "sforzo": -0.2,
-   "velocita": 0.92,
+   "velocita": 1.02,
    "frasi": [
     {"en": "They have seven men each, and no armor.",
      "it": "Sono sette uomini l'uno, e non hanno corazza.",
@@ -7351,9 +7351,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.niente_radio",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
-   "velocita": 0.95,
    "frasi": [
     {"en": "No radio. We left them on Formosa. Thirty-eight pounds lighter.",
      "it": "Niente radio. L'abbiamo lasciata a Formosa: diciassette chili in meno.",
@@ -7368,7 +7367,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.nebbia",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
    "velocita": 0.95,
    "frasi": [
@@ -7385,7 +7384,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.con_le_ali",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
    "velocita": 0.95,
    "frasi": [
@@ -7402,7 +7401,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.a_testa_in_giu",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.3,
    "velocita": 0.92,
    "frasi": [
@@ -7419,7 +7418,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.mezza_polpetta",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
    "velocita": 0.93,
    "frasi": [
@@ -7436,7 +7435,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.nemici",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.15,
    "frasi": [
     {"en": "Leader's rocking his wings: enemy. Twin engines, lower, coming right at us.",
@@ -7452,9 +7451,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.dischi_rossi",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": 0.1,
-   "velocita": 1.03,
    "frasi": [
     {"en": "Red circles on the wings. They're ours! That's the Army!",
      "it": "Dischi rossi sulle ali. Sono nostri! Sono dell'Esercito!",
@@ -7469,7 +7467,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.devo_battere",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.1,
    "velocita": 1.03,
    "frasi": [
@@ -7486,7 +7484,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.mi_ha_visto",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.15,
    "velocita": 0.98,
    "frasi": [
@@ -7503,7 +7501,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.da_solo",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.35,
    "velocita": 0.93,
    "frasi": [
@@ -7520,9 +7518,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.sui_nostri",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.45,
-   "velocita": 0.9,
    "frasi": [
     {"en": "Back to our own. Now I know how easy it is.",
      "it": "Torniamo sui nostri. Adesso so com'è facile.",
@@ -7537,7 +7534,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.clark",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.35,
    "velocita": 0.93,
    "frasi": [
@@ -7554,7 +7551,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.dieci_ore",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.45,
    "velocita": 0.9,
    "frasi": [
@@ -7571,9 +7568,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.nuvolette",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.35,
-   "velocita": 0.9,
    "frasi": [
     {"en": "A few puffs, all way below us. They're firing what they've got.",
      "it": "Poche nuvolette, e tutte molto più sotto. Sparano con quello che hanno.",
@@ -7588,9 +7584,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.bombe",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.45,
-   "velocita": 0.9,
    "frasi": [
     {"en": "The bombs go down all together. For half a minute, nothing happens.",
      "it": "Le bombe vanno giù tutte insieme. Per mezzo minuto non succede niente.",
@@ -7605,7 +7600,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.la_fila",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.5,
    "velocita": 0.86,
    "frasi": [
@@ -7622,9 +7617,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.gli_altri",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
-   "velocita": 0.96,
    "frasi": [
     {"en": "The others go down to strafe. We three stay with the bombers. Orders.",
      "it": "Gli altri scendono a mitragliare. Noi tre restiamo coi bombardieri. Ordini.",
@@ -7639,9 +7633,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.vuole_andare",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.35,
-   "velocita": 0.95,
    "frasi": [
     {"en": "Three rocks his wings and points down. He wants to go too.",
      "it": "Il Tre batte le ali e indica giù. Vuole andare anche lui.",
@@ -7656,9 +7649,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.digli_no",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.2,
-   "velocita": 0.95,
    "frasi": [
     {"en": "My wings, right next to him: no, Three. Stay here.",
      "it": "Le ali, accanto a lui: no, Tre. Resta qui.",
@@ -7673,7 +7665,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.resta",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
    "velocita": 0.9,
    "frasi": [
@@ -7690,9 +7682,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.e_andato",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
-   "velocita": 0.85,
    "frasi": [
     {"en": "He's gone. By himself.",
      "it": "È andato. Da solo.",
@@ -7707,7 +7698,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.muso_lungo",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.15,
    "frasi": [
     {"en": "Three fighters, from the west, still climbing. Long noses. Not ours.",
@@ -7723,7 +7714,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.non_girano",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.3,
    "velocita": 0.96,
    "frasi": [
@@ -7740,7 +7731,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.primo_giu",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.2,
    "frasi": [
     {"en": "Caught him in the climb. Now straight back to the bombers.",
@@ -7756,9 +7747,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.troppo_lontano",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.35,
-   "velocita": 0.93,
    "frasi": [
     {"en": "Too far. The bombers are all alone.",
      "it": "Troppo lontano. I bombardieri sono soli.",
@@ -7773,9 +7763,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.sette_uomini",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.5,
-   "velocita": 0.85,
    "frasi": [
     {"en": "A bomber on fire. That's seven men.",
      "it": "Un bombardiere in fiamme. Sono sette uomini.",
@@ -7790,9 +7779,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.due",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.45,
-   "velocita": 0.9,
    "frasi": [
     {"en": "Two. One more and it's not a formation anymore.",
      "it": "Due. Un altro e non è più una formazione.",
@@ -7807,7 +7795,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.dietro_al_tre",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.1,
    "frasi": [
     {"en": "A P-40 behind Three, down there. And I can't tell him.",
@@ -7823,7 +7811,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.tre_salvo",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.3,
    "velocita": 0.95,
    "frasi": [
@@ -7840,9 +7828,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.tre_perso",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.55,
-   "velocita": 0.84,
    "frasi": [
     {"en": "Three. He never even saw him coming.",
      "it": "Il Tre. Non l'ha nemmeno visto arrivare.",
@@ -7857,9 +7844,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.mi_ha_preso",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": 0.1,
-   "velocita": 0.96,
    "frasi": [
     {"en": "I'm hit. This plane has no armor. Break, hard.",
      "it": "Mi ha preso. Questo aereo non ha corazza: via, stretto.",
@@ -7874,9 +7860,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.gia_lontano",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.35,
-   "velocita": 0.96,
    "frasi": [
     {"en": "The leader is far ahead. From here I can't tell whose planes those are.",
      "it": "Il capo è già lontano. Da qui non capisco di chi sono quegli aerei.",
@@ -7891,9 +7876,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.sono_qui",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.05,
-   "velocita": 0.95,
    "frasi": [
     {"en": "They are on our bombers, and I am way out here. Full power.",
      "it": "Sono addosso ai nostri bombardieri, e io sono qui. Motore al massimo.",
@@ -7908,7 +7892,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.ancora_un_giro",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.2,
    "velocita": 0.93,
    "frasi": [
@@ -7925,9 +7909,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.giro_stretto",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.25,
-   "velocita": 0.9,
    "frasi": [
     {"en": "They turn wide. I turn tight. That is what this plane is for.",
      "it": "Loro girano larghi. Io giro stretto: questo aereo è nato per farlo.",
@@ -7942,9 +7925,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.passano",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.2,
-   "velocita": 0.92,
    "frasi": [
     {"en": "They dive, shoot, and keep going. I have to be there first.",
      "it": "Scendono, sparano e tirano dritto. Devo essere lì prima di loro.",
@@ -7959,9 +7941,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.erano_lenti",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.45,
-   "velocita": 0.9,
    "frasi": [
     {"en": "They were climbing, slow. That wasn't much of a fight.",
      "it": "Erano in salita, lenti. Non è stato un bel combattimento.",
@@ -7976,7 +7957,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.senza_campo",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.45,
    "velocita": 0.9,
    "frasi": [
@@ -7993,9 +7974,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.altri_tre",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.15,
-   "velocita": 0.97,
    "frasi": [
     {"en": "Three more. These are already up high.",
      "it": "Altri tre. Questi sono già in alto.",
@@ -8010,9 +7990,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.tre_ne_ha_uno",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.3,
-   "velocita": 0.93,
    "frasi": [
     {"en": "Three got one. Easy, like he was having lunch.",
      "it": "Il Tre ne ha preso uno. Tranquillo, come se mangiasse.",
@@ -8027,9 +8006,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.e_finita",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
-   "velocita": 0.9,
    "frasi": [
     {"en": "It's over. I'll rock my wings. Whoever's left, come here.",
      "it": "È finita. Batto le ali: chi c'è, venga qui.",
@@ -8044,9 +8022,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.mi_risponde",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.4,
-   "velocita": 0.92,
    "frasi": [
     {"en": "Leader answers me. He slides in on my right.",
      "it": "Il capo mi risponde. Si mette alla mia destra.",
@@ -8061,7 +8038,7 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.altra_meta",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.3,
    "velocita": 0.9,
    "frasi": [
@@ -8078,9 +8055,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.posto_vuoto",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.55,
-   "velocita": 0.84,
    "frasi": [
     {"en": "On my left, an empty space. He'd saved half for the way home.",
      "it": "A sinistra resta il posto vuoto. Ne aveva lasciata metà per il ritorno.",
@@ -8095,9 +8071,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.sparpagliati",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.5,
-   "velocita": 0.88,
    "frasi": [
     {"en": "The ones left are scattering. All we had to do was stay.",
      "it": "Quelli che restano si sparpagliano. Dovevamo solo restare lì.",
@@ -8112,9 +8087,8 @@
    "tipo": "radio",
    "testo": "op1-g1.radio.dove_vado",
    "chi": "io",
-   "voci": {"en": "am_puck"},
+   "voci": {"ja": "jm_kumo"},
    "sforzo": -0.35,
-   "velocita": 0.95,
    "frasi": [
     {"en": "Where am I going? Home is north, with them.",
      "it": "Dove vado? La strada di casa è a nord, con loro.",

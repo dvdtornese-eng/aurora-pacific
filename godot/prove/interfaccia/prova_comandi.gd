@@ -362,6 +362,7 @@ func prova_inclinazione() -> void:
 	verifica(absf(_leggi(c).beccheggio) < 0.001, "un tocco breve e fermo ricentra")
 	ComandiGiocatore.inclinazione_scelta = false
 	vicino(_leggi(c).rollio, 0.0, 0.001, "spenta, il sensore non conta")
+	verifica(ComandiGiocatore.inclinazione_possibile(false) and not ComandiGiocatore.inclinazione_possibile(true), "nel browser non si offre: Godot lì non legge i sensori")
 
 
 func _evento(tipo: Evento.Tipo, chi: int, passo: int, forza: float = 1.0) -> Evento:

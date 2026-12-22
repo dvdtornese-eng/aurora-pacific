@@ -5,7 +5,7 @@ extends Node
 ## Stampa anche triangoli e chiamate di disegno di ogni foto.
 
 ## formato -> margini dell'area sicura in punti (sinistra, sopra, destra, sotto): valori tipici
-const FORMATI: Dictionary = {"390x844": Vector4(0, 47, 0, 34), "844x390": Vector4(47, 0, 47, 21), "820x1180": Vector4(0, 24, 0, 20),
+const FORMATI: Dictionary = {"375x667": Vector4(0, 20, 0, 0), "667x375": Vector4(0, 0, 0, 0), "390x844": Vector4(0, 47, 0, 34), "844x390": Vector4(47, 0, 47, 21), "820x1180": Vector4(0, 24, 0, 20),
 	"1180x820": Vector4(0, 24, 0, 20), "1440x900": Vector4(0, 0, 0, 0)}
 
 var _o: Dictionary = {"uscita": "/tmp/foto-menu", "formati": ",".join(FORMATI.keys()), "casi": "casa,hangar,impostazioni", "lingua": "it",

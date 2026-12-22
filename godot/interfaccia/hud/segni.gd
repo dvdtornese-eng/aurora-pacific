@@ -2,9 +2,11 @@ extends "res://interfaccia/hud/pezzo.gd"
 ## I segni sulla scena: collimatore, punto d'anticipo, riquadri dei nemici con distanza e quota, segnetti, amici, frecce ai
 ## bordi per chi è fuori vista, e il segno ambra su chi è l'obiettivo. Si ricalcolano a ogni fotogramma dalla partita: di un
 ## mezzo che sparisce non resta niente. Pochi segni:
-## - riquadro intero, con distanza e quota, solo al bersaglio scelto, a chi ti attacca e all'obiettivo: mai più di quattro;
-## - agli altri un segnetto che sfuma con la distanza (la distanza si scrive solo sui riquadri interi);
-## - oltre tre chilometri niente, salvo bersaglio e obiettivo; bombe e batterie mai, le installazioni solo se vanno difese;
+## - riquadro intero solo al bersaglio scelto, a chi ti attacca e all'obiettivo: mai più di quattro;
+## - distanza e quota accanto ai riquadri, su una targhetta scura (si legge sulle nuvole come sul mare); dove i riquadri sono
+##   vicini la scrive solo il più importante: la nave da colpire, il bersaglio, poi chi è più vicino;
+## - agli altri un segnetto che sfuma con la distanza;
+## - oltre tre chilometri niente, salvo bersaglio e obiettivo; bombe e batterie mai, le installazioni solo se vanno difese o colpite;
 ## - un riquadro che finisce sotto gli strumenti si attenua, un segno piccolo sparisce.
 
 const VEL_COLPO: float = 870.0         ## m/s, .50 Browning come nel gioco di oggi [DA VERIFICARE con dati/armi]
@@ -18,6 +20,9 @@ const INTERI: int = 4                  ## riquadri interi insieme
 const ASSALITORI: int = 2
 const DIST_ATTACCO: float = 1200.0
 const FRECCE_OBIETTIVO: int = 2
+const VICINE: float = 80.0             ## punti: più vicini di così, scrive uno solo
+const LARGA_SCRITTA: float = 64.0
+const SPAZIO_FRECCIA: float = 30.0     ## punti fra il centro di una freccia e ciò che non deve toccare
 const SOTTO_HUD: float = 0.3           ## quanto resta di un segno intero finito sotto uno strumento
 const SCURO: Color = Color(0.02, 0.04, 0.05)
 
@@ -35,7 +40,8 @@ class Segno extends RefCounted:
 	var scarto: float = 0.0            ## quota sua meno la mia
 	var scritta: bool = false
 	var dove: Vector2 = Vector2.ZERO   ## dove sta la scritta rispetto al segno
-	var nave: bool = false             ## di una nave la quota non si scrive
+	var nave: bool = false
+	var alta: float = 27.0             ## della scritta: distanza e quota, o solo la distanza per ciò che sta fermo sul mare o a terra
 	var colore: Color = Color.WHITE
 	var acceso: bool = false           ## anticipo: mira giusta
 	var alfa: float = 1.0              ## sfuma con la distanza e sotto gli strumenti
@@ -71,11 +77,11 @@ static func suolo_sotto(p: Partita, pos: Vector3, della_missione: float) -> floa
 	return p.mondo.quota_suolo(pos.x, pos.z)
 
 
-## bombe, siluri e batterie non si segnano mai; le installazioni solo se la missione dice di difenderle
+## bombe, siluri e batterie non si segnano mai; le installazioni solo se la missione dice di difenderle o di colpirle
 func segnabile(m: Mezzo) -> bool:
 	if m is Ordigno or m is Batteria:
 		return false
-	return not m is Installazione or difesi.has(m.id)
+	return not m is Installazione or difesi.has(m.id) or obiettivi.has(m.id)
 
 
 ## un caccia o un mitragliere nemico che ha preso di mira il giocatore, gli è vicino e gli punta il muso addosso
@@ -129,7 +135,7 @@ func _schermo(camera: Camera3D, p: Vector3) -> Vector2:
 
 ## il lato del riquadro segue la grandezza vera sullo schermo, fra 18 e 72 punti
 func _lato(camera: Camera3D, p: Vector3, s2: Vector2, m: Mezzo) -> float:
-	var raggio: float = 90.0 if m is Nave else 7.0
+	var raggio: float = 90.0 if m is Nave else (40.0 if m is Installazione else 7.0)
 	return clampf(_schermo(camera, p + camera.global_basis.x * raggio).distance_to(s2) * 2.0 + 8.0, 18.0, 72.0)
 
 
@@ -192,10 +198,16 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		if not interi.has((assalitori[i][1] as Mezzo).id):
 			interi.append((assalitori[i][1] as Mezzo).id)
 	di_missione.sort_custom(_piu_vicino)
+	var fermo: int = -1            # la nave o il bersaglio a terra più vicino fra quelli da colpire: uno solo
 	for voce: Array in di_missione:
 		var m: Mezzo = voce[1]
-		if interi.size() < INTERI and m.squadra != io.squadra and not interi.has(m.id):
-			interi.append(m.id)
+		if interi.size() >= INTERI or m.squadra == io.squadra or interi.has(m.id):
+			continue
+		if not m is Aereo:
+			if fermo >= 0:
+				continue
+			fermo = m.id
+		interi.append(m.id)
 
 	var riquadri: Array[Segno] = []
 	var fuori: Array = []
@@ -230,6 +242,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.colore = colore_amico
 				s.alfa = sfuma(d)
 			s.nave = m is Nave
+			s.alta = 27.0 if m is Aereo else 14.0
 			s.dist = d
 		elif nemico and not senza_frecce and not mio_obiettivo:
 			fuori.append([d, m.id, _verso(occhio, p)])
@@ -255,7 +268,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var reticolo: Rect2 = Rect2()
 	if io.vivo and not io.a_terra:
 		reticolo = _mira(partita, io, principale, camera, scena, qui, muso, delta)
-	_scrivi_accanto(riquadri, dentro, reticolo)
+	_scrivi_accanto(riquadri, dentro, reticolo, fermo)
 	_dimentica()
 	_vuoto = quanti == 0
 	queue_redraw()
@@ -362,21 +375,32 @@ func _attenua() -> void:
 		s.alfa = s.alfa * SOTTO_HUD if s.specie == Specie.RIQUADRO or s.specie == Specie.OBIETTIVO else 0.0
 
 
-## accanto a ogni riquadro intero la sua distanza, sempre: sotto; se lì c'è altro, sopra, a destra o a sinistra
-func _scrivi_accanto(riquadri: Array[Segno], dentro: Rect2, reticolo: Rect2) -> void:
-	riquadri.sort_custom(func(a: Segno, b: Segno) -> bool: return a.dist < b.dist)
+## la distanza accanto ai riquadri interi: sotto; se lì c'è altro, sopra, a destra o a sinistra. Fra riquadri vicini la scrive
+## solo il più importante: `fermo` (la nave o la cosa a terra da colpire), il bersaglio, poi il più vicino
+func _scrivi_accanto(riquadri: Array[Segno], dentro: Rect2, reticolo: Rect2, fermo: int) -> void:
+	riquadri.sort_custom(func(a: Segno, b: Segno) -> bool:
+		var ra: int = 0 if a.id == fermo else (1 if a.id == bersaglio else 2)
+		var rb: int = 0 if b.id == fermo else (1 if b.id == bersaglio else 2)
+		return ra < rb or (ra == rb and a.dist < b.dist))
 	_messe.clear()
-	for s: Segno in riquadri:
-		_messe.append(ingombro(s))
+	for i: int in quanti:
+		if segni[i].specie == Specie.RIQUADRO or segni[i].specie == Specie.OBIETTIVO:
+			_messe.append(ingombro(segni[i]))
 	# gli ostacoli «morbidi», da scansare se si può: il collimatore e i segnetti
 	_molli.clear()
 	_molli.append(reticolo)
 	for i: int in quanti:
 		if segni[i].specie == Specie.PUNTO:
 			_molli.append(Rect2(segni[i].p - Vector2(5, 5), Vector2(10, 10)))
-	for s: Segno in riquadri:
+	for n: int in riquadri.size():
+		var s: Segno = riquadri[n]
+		var da_solo: bool = true
+		for prima: int in n:
+			da_solo = da_solo and not (riquadri[prima].scritta and riquadri[prima].p.distance_to(s.p) < VICINE)
+		if not da_solo:
+			continue
 		var sotto: float = s.lato / 2.0 + 3.0
-		var alta: float = 14.0 if s.nave else 27.0
+		var alta: float = s.alta
 		var posti: Array[Vector2] = [Vector2(0, sotto), Vector2(0, -sotto - alta), Vector2(sotto + 36.0, -alta / 2.0), Vector2(-sotto - 36.0, -alta / 2.0)]
 		# chi sta dentro il collimatore scrive sopra o sotto l'anello, non attraverso
 		if reticolo.has_point(s.p):
@@ -384,11 +408,11 @@ func _scrivi_accanto(riquadri: Array[Segno], dentro: Rect2, reticolo: Rect2) -> 
 			posti.append(Vector2(0, reticolo.end.y - s.p.y + 2.0))
 		s.scritta = true
 		s.dove = posti[0]
-		s.alfa_scritta = SOTTO_HUD
+		s.alfa_scritta = 0.0           # se non c'è un posto libero non si scrive: mezza targhetta sotto uno strumento non si legge
 		# due giri: il primo fuori anche dagli ostacoli morbidi, il secondo si accontenta
 		for giro: int in posti.size() * 2:
 			var q: Vector2 = posti[giro % posti.size()]
-			var r: Rect2 = Rect2(s.p.x + q.x - 34.0, s.p.y + q.y, 68.0, alta)
+			var r: Rect2 = Rect2(s.p.x + q.x - LARGA_SCRITTA / 2.0, s.p.y + q.y, LARGA_SCRITTA, alta)
 			if (giro >= posti.size() or _sgombro(r)) and _libero(r, dentro):
 				s.dove = q
 				s.alfa_scritta = 1.0
@@ -420,7 +444,7 @@ func _sul_bordo(angolo: float, dentro: Rect2) -> Vector2:
 	var p: Vector2 = c
 	while t > 0.3:
 		p = c + Vector2(cos(angolo), sin(angolo)) * raggi * t
-		if not coperto(Rect2(p - Vector2(18, 18), Vector2(36, 36))):
+		if not coperto(Rect2(p, Vector2.ZERO).grow(SPAZIO_FRECCIA)):
 			break
 		t -= 0.05
 	return p
@@ -560,7 +584,8 @@ func cataloga() -> void:
 	cifre(11, "0123456789-")
 
 
-## due scritte accanto al riquadro: distanza, e quota con il triangolo (su = più alto di me, giù = più basso)
+## la targhetta accanto al riquadro: distanza, e quota con il triangolo (su = più alto di me, giù = più basso). Il filo a
+## sinistra ha il colore del segno; i numeri sono sempre chiari su scuro
 func _etichetta(s: Segno, centro: Vector2, alfa: float) -> void:
 	var c: Array = _scritte.get_or_add(s.id, [-1, -1, "", ""])
 	var d: int = roundi(s.dist / 10.0)
@@ -571,12 +596,16 @@ func _etichetta(s: Segno, centro: Vector2, alfa: float) -> void:
 	if c[1] != q:
 		c[1] = q
 		c[3] = str(q * 10)
-	numero(c[2], centro + Vector2(0, 7), 13, Color(s.colore, alfa))
-	if s.nave:
+	var due: bool = s.alta > 20.0
+	var l: float = tela.largo_cifre(c[3], cifre(11)) / k if due else 0.0
+	var larga: float = maxf(tela.largo_cifre(c[2], cifre(13)) / k, l + 14.0) + 12.0
+	barra(Rect2(centro.x - larga / 2.0, centro.y, larga, s.alta), Color(NOTTE, 0.66 * alfa))
+	barra(Rect2(centro.x - larga / 2.0, centro.y, 2.0, s.alta), Color(s.colore, alfa))
+	numero(c[2], centro + Vector2(1, 7), 13, Color(CREMA, alfa), false)
+	if not due:
 		return
-	var l: float = tela.largo_cifre(c[3], cifre(11)) / k
-	numero(c[3], centro + Vector2(5, 20), 11, Color(CREMA, alfa))
-	var t: Vector2 = centro + Vector2(5 - l / 2.0 - 7.0, 20)
+	numero(c[3], centro + Vector2(6, 20), 11, Color(CREMA, alfa), false)
+	var t: Vector2 = centro + Vector2(6 - l / 2.0 - 7.0, 20)
 	if absf(s.scarto) < 50.0:
 		barra(Rect2(t - Vector2(3, 1), Vector2(6, 2)), Color(CREMA, alfa))
 	else:
@@ -605,7 +634,7 @@ func _draw() -> void:
 					var a: Vector2 = p + v * h
 					_doppio(a, a - Vector2(v.x * l, 0), tinta, forte)
 					_doppio(a, a - Vector2(0, v.y * l), tinta, forte)
-				if s.scritta:
+				if s.scritta and s.alfa_scritta > 0.0:
 					_etichetta(s, p + s.dove, s.alfa_scritta)
 			Specie.PUNTO:
 				timbro(_figura(&"scafo" if s.nave else &"segnetto"), p, tinta)

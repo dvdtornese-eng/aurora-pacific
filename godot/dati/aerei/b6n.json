@@ -1,0 +1,192 @@
+{
+ "id": "b6n",
+ "nome": "Nakajima B6N2",
+ "nazione": "Giappone",
+ "volo": {
+  "nota": "misure, pesi, potenza e velocità in quota dalla fonte in «storico»; il resto stime di gioco per analogia con b5n [DA VERIFICARE]",
+  "carrello_s": 10,
+  "motori": 1,
+  "massa_combattimento_kg": 5200,
+  "superficie_alare_m2": 37.2,
+  "apertura_m": 14.89,
+  "potenza_emergenza_kw": 1380,
+  "potenza_militare_kw": 1253,
+  "vmax_livello_mare_ms": 118,
+  "vmax_quota_ms": 133.9,
+  "quota_vmax_m": 4900,
+  "salita_iniziale_ms": 9.0,
+  "stallo_pulito_ms": 38.0,
+  "cd0": 0.025,
+  "mach_critico": 0.63,
+  "v_duro_ms": 122,
+  "giratore_rollio": 0.13,
+  "wn_beccheggio": 2.3,
+  "wn_imbardata": 1.8,
+  "coppia": 0.09,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 38], [300, 46], [450, 27]]
+ },
+ "armamento": {
+  "gruppi": [],
+  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 1.35, 2.2], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
+ },
+ "sagoma": {
+  "misure": {"apertura": 14.89, "lunghezza": 10.87, "altezza": 3.8},
+  "struttura": {
+   "robustezza": 0.85,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 8.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "geometria": {
+   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 31% della lunghezza [DA VERIFICARE]",
+   "misure": {"apertura": 14.89, "lunghezza": 10.87, "altezza": 3.8},
+   "motori": [{"x": 0, "y": 0.0, "z": [-2.85, -1.6], "r": 0.68}],
+   "abitacolo": {"y": 0.8, "z": [-0.4, 0.5]},
+   "fusoliera": [{"y": [0.0, 0.0], "z": [-1.6, 2.6], "r": 0.66}, {"y": [0.0, 0.15], "z": [2.6, 7.0], "r": 0.42}],
+   "ala": {"y": -0.45, "da_x": 0.65, "bordo_radice_z": -1.05, "corda_radice": 3.45, "bordo_punta_z": -0.3, "corda_punta": 1.5, "diedro": 6.0},
+   "serbatoi": [{"x": 1.4, "z": 0.1, "meta": [0.7, 0.15, 0.75]}, {"x": 3.0, "z": 0.1, "meta": [0.8, 0.14, 0.65]}],
+   "quota_coda": {"y": 0.3, "z": 5.9, "semi": 2.6, "corda": 1.4},
+   "deriva": {"y": 1.0, "z": 5.7, "corda": 1.6, "mezza_altezza": 0.8},
+   "munizioni": []
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -2.85], "p1": [0.0, 0.0, -1.6], "r": 0.68},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.8, -0.4], "p1": [0.0, 0.8, 0.5], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.6], "p1": [0.0, 0.0, 2.6], "r": 0.66},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 2.6], "p1": [0.0, 0.15, 7.0], "r": 0.42},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.281, -0.279, 0.621],
+    "meta": [1.631, 0.17, 1.491],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.678, 0.078, 0.288],
+    "meta": [1.767, 0.11, 0.783],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.678, 0.078, 1.291],
+    "meta": [1.378, 0.07, 0.221],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.281, -0.279, 0.621],
+    "meta": [1.631, 0.17, 1.491],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.678, 0.078, 0.288],
+    "meta": [1.767, 0.11, 0.783],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.678, 0.078, 1.291],
+    "meta": [1.378, 0.07, 0.221],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.4, -0.371, 0.1],
+    "meta": [0.7, 0.15, 0.75],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.4, -0.371, 0.1],
+    "meta": [0.7, 0.15, 0.75],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.0, -0.203, 0.1],
+    "meta": [0.8, 0.14, 0.65],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.0, -0.203, 0.1],
+    "meta": [0.8, 0.14, 0.65],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.4, 0.3, 6.32], "meta": [1.3, 0.08, 0.42]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.4, 0.3, 7.02], "meta": [1.3, 0.06, 0.28]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.4, 0.3, 6.32], "meta": [1.3, 0.08, 0.42]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.4, 0.3, 7.02], "meta": [1.3, 0.06, 0.28]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 6.18], "meta": [0.07, 0.8, 0.48]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 6.98], "meta": [0.06, 0.8, 0.32]}
+  ],
+  "origine": {"muso_z": -3.37, "da": "stima [DA VERIFICARE]"}
+ },
+ "storico": {
+  "variante": "B6N2 Tenzan modello 12 (Jill), motore Kasei 25",
+  "massa_combattimento_kg": {"v": 5200, "fonte": "WIKI_B6N"},
+  "massa_vuoto_kg": {"v": 3010, "fonte": "WIKI_B6N"},
+  "superficie_alare_m2": {"v": 37.2, "fonte": "WIKI_B6N"},
+  "apertura_m": {"v": 14.89, "fonte": "WIKI_B6N"},
+  "lunghezza_m": {"v": 10.87, "fonte": "WIKI_B6N"},
+  "potenza_decollo_kw": {"v": 1380, "fonte": "WIKI_B6N"},
+  "potenza_militare_kw": {"v": 1253, "fonte": "WIKI_B6N", "note": "a 2.100 m"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 133.9, "fonte": "WIKI_B6N", "quota_m": 4900},
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 9040, "fonte": "WIKI_B6N"},
+  "armi": [
+   {
+    "arma": "mitragliatrice Tipo 92 da 7,7 mm posteriore",
+    "quante": {"v": 1, "fonte": "WIKI_B6N"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+    "note": "una seconda sotto la fusoliera: nel gioco non c'è"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": false, "fonte": "WIKI_B6N", "note": "la protezione fu rifiutata perché costava il 30% del carburante"},
+  "corazza": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+ }
+}

@@ -23,7 +23,7 @@
  "scena": "res://mezzi/navi/haruna/haruna.tscn",
  "dal": "1941-12-07",
  "al": "1945-07-28",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
   "vicino": 61585,
   "lontano": 5800

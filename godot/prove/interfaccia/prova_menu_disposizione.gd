@@ -174,3 +174,11 @@ func prova_controller_senza_vicoli_ciechi() -> void:
 		vista.queue_free()
 		await fotogrammi(2)
 	dopo(v)
+
+
+## un tasto da 44 punti su un Pixel 7 (420 punti per pollice, Godot dice scala 1,8) deve prendere 115 pixel veri
+func prova_tasti_grandi_uguale_su_ogni_telefono() -> void:
+	verifica(44.0 * TemaUI.densita("Android", 1.8, 420) >= 115.0, "Android: la densità vera, non la scala abbassata")
+	uguale(TemaUI.densita("iOS", 3.0, 460), 3.0, "iPhone: la scala dello schermo")
+	uguale(TemaUI.densita("macOS", 2.0, 220), 2.0, "Mac Retina")
+	uguale(TemaUI.densita("Android", 1.0, 120), 1.0, "mai sotto uno")

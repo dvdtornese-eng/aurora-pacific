@@ -4,7 +4,8 @@ extends Node3D
 ## deve sparire per gradi; dietro non si deve vedere.
 ##   SCENA=res://prove/mondo/nuvole/davanti.tscn SCADE=500 strumenti/mondo/scatta.sh --res 480x270 --profilo=high \
 ##     --modelli=CARTELLA [--foto=CARTELLA]
-## Si aggiunge --profilo=mobile per i telefoni. Finisce con «DAVANTI: PASS» o «DAVANTI: FAIL».
+## Si aggiunge --profilo=mobile per i telefoni; a pezzi, per fare prima: --solo-aerei (senza la nave), --solo-dentro (senza gli aerei
+## davanti), --a=600 (una distanza sola). Finisce con «DAVANTI: PASS» o «DAVANTI: FAIL».
 
 const PEZZI: Array[String] = ["cielo", "oceano", "nuvole"]
 const ORA := 10.0
@@ -88,7 +89,7 @@ func _nuvola_al_sole(occhio_a: float) -> Array:
 				libera = false
 				break
 			d += 60.0
-		# e nemmeno il cartello di un'altra (i telefoni disegnano la nuvola intera, piatta, al suo centro)
+		# e nemmeno un'altra nuvola attorno all'occhio o alla strada, neanche con i suoi veli (i telefoni disegnano la nuvola intera, piatta, al suo centro)
 		var dritta: Vector3 = (centro - occhio).normalized()
 		for m: Dictionary in _nuvole.meteo.nuvole:
 			if m["centro"] == n["centro"]:
@@ -96,7 +97,7 @@ func _nuvola_al_sole(occhio_a: float) -> Array:
 			var rel: Vector2 = MappaNuvole.giro((m["centro"] as Vector2) + spinta - Vector2(occhio.x, occhio.z))
 			var verso_m := Vector3(rel.x, MappaNuvole.BASE + float(m["alta"]) * 0.5 - occhio.y, rel.y)
 			var lungo: float = verso_m.dot(dritta)
-			if lungo > 0.0 and lungo < occhio_a - float(n["raggio"]) and (verso_m - dritta * lungo).length() < float(m["raggio"]) * 1.1:
+			if lungo > -1.1 * float(m["raggio"]) and lungo < occhio_a - float(n["raggio"]) and (verso_m - dritta * lungo).length() < float(m["raggio"]) * 1.1:
 				libera = false
 				break
 		if libera:
@@ -121,7 +122,7 @@ func _davanti_dentro_dietro() -> void:
 	if aereo == null:
 		return
 	for d: float in DISTANZE:
-		if _opzioni.has("a") and float(_opzioni["a"]) != d:
+		if _opzioni.has("solo-dentro") or (_opzioni.has("a") and float(_opzioni["a"]) != d):
 			continue
 		_posa_aereo(aereo, d)
 		var libera: float = await _conta(aereo, false, "libero-%d" % int(d))
@@ -141,7 +142,7 @@ func _davanti_dentro_dietro() -> void:
 		faccia += 10.0
 	var prima: float = 2.0
 	var quote := PackedFloat32Array()
-	var posti: Array[float] = [VICINA - raggio, faccia + 60.0, faccia + 90.0, faccia + 100.0, faccia + 110.0, faccia + 125.0, VICINA - raggio * 0.3, VICINA + raggio * 1.2]
+	var posti: Array[float] = [VICINA - raggio, faccia - 20.0, faccia, faccia + 20.0, faccia + 40.0, faccia + 60.0, faccia + 90.0, faccia + 100.0, faccia + 110.0, faccia + 125.0, VICINA - raggio * 0.3, VICINA + raggio * 1.2]
 	posti.sort()
 	for d: float in posti:
 		_posa_aereo(aereo, d)

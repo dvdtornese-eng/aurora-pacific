@@ -57,6 +57,38 @@ jobs:
         if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controprove
 
+  opengl:   # molti telefoni Android e i simulatori usano OpenGL: lì si scoprono errori che Vulkan non dà, ma dopo ore. Qui in pochi minuti
+    name: Telefono con OpenGL
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      MESA_EXTENSION_OVERRIDE: -GL_OES_texture_float_linear   # come i telefoni che non sanno sfumare le immagini a 32 bit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/cache@v5
+        with:
+          path: ~/godot
+          key: godot-4.8-stable-linux
+      - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
+      - name: Scheda grafica finta (OpenGL sul processore)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgles2 libgl1-mesa-dri xvfb
+      - uses: actions/cache/restore@v5   # la salva il lavoro «Foto gioco»
+        with:
+          path: godot-prove/.lavoro/gioco/.godot
+          key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-gioco-
+      - name: Menu, volo e battaglia senza errori
+        run: "node godot/strumenti/collaudi/collauda.mjs foto --progetto gioco --formati iphone-lato '--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'"
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: opengl-gioco   # non «foto-»: non si mescola con quelle da confrontare
+          path: godot-prove/uscite/
+          retention-days: 7
+
   foto:
     name: Foto ${{ matrix.progetto }} ${{ matrix.schermo }}
     runs-on: ubuntu-26.04   # Mesa 26: con la 25 della 24.04 l'aereo usciva senza le sue texture

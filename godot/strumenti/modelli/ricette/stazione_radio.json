@@ -1,0 +1,652 @@
+{
+ "id": "stazione_radio",
+ "categoria": "edificio",
+ "nome": "Stazione radio di Roi",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1944-02-01",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op1-m3 (Roi): la casa degli apparati fra due tralicci alti 30 m. Rovina: casa sventrata, un traliccio a terra e uno piegato.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z",
+  "pezzi": 1,
+  "togli": [
+   {
+    "x": [
+     -2,
+     -0.062
+    ],
+    "y": [
+     -0.45,
+     1
+    ]
+   },
+   {
+    "y": [
+     -0.147,
+     1
+    ],
+    "z": [
+     -1,
+     -0.025
+    ]
+   },
+   {
+    "x": [
+     0.779,
+     2
+    ],
+    "z": [
+     -1,
+     -0.025
+    ]
+   },
+   {
+    "y": [
+     -2,
+     -0.882
+    ],
+    "z": [
+     -1,
+     -0.025
+    ]
+   },
+   {
+    "x": [
+     -0.04,
+     0.758
+    ],
+    "y": [
+     -0.855,
+     -0.235
+    ],
+    "z": [
+     -0.19,
+     -0.03
+    ]
+   },
+   {
+    "x": [
+     -2,
+     -0.062
+    ],
+    "z": [
+     -1,
+     -0.04
+    ],
+    "salvo": [
+     {
+      "x": [
+       -0.104,
+       -0.076
+      ],
+      "y": [
+       -0.514,
+       -0.486
+      ]
+     },
+     {
+      "x": [
+       -0.249,
+       -0.221
+      ],
+      "y": [
+       -0.514,
+       -0.486
+      ]
+     },
+     {
+      "x": [
+       -0.384,
+       -0.356
+      ],
+      "y": [
+       -0.514,
+       -0.486
+      ]
+     },
+     {
+      "x": [
+       -0.104,
+       -0.076
+      ],
+      "y": [
+       -0.869,
+       -0.841
+      ]
+     },
+     {
+      "x": [
+       -0.249,
+       -0.221
+      ],
+      "y": [
+       -0.869,
+       -0.841
+      ]
+     },
+     {
+      "x": [
+       -0.384,
+       -0.356
+      ],
+      "y": [
+       -0.869,
+       -0.841
+      ]
+     }
+    ]
+   }
+  ],
+  "copia": [
+   {
+    "scatola": {
+     "x": [
+      0.0,
+      0.72
+     ],
+     "y": [
+      -0.885,
+      -0.855
+     ],
+     "z": [
+      -1,
+      -0.035
+     ]
+    },
+    "giro": 90,
+    "porta": [
+     0.41,
+     0.355,
+     0
+    ],
+    "via": {
+     "x": [
+      0.745,
+      0.8
+     ],
+     "y": [
+      -0.87,
+      -0.16
+     ],
+     "z": [
+      -1,
+      -0.035
+     ]
+    }
+   },
+   {
+    "scatola": {
+     "x": [
+      0.0,
+      0.72
+     ],
+     "y": [
+      -0.885,
+      -0.855
+     ],
+     "z": [
+      -1,
+      -0.035
+     ]
+    },
+    "giro": -90,
+    "porta": [
+     -0.41,
+     0.355,
+     0
+    ],
+    "via": {
+     "x": [
+      -0.085,
+      -0.03
+     ],
+     "y": [
+      -0.87,
+      -0.16
+     ],
+     "z": [
+      -1,
+      -0.035
+     ]
+    }
+   },
+   {
+    "scatola": {
+     "x": [
+      -0.055,
+      0.2
+     ],
+     "y": [
+      -0.885,
+      -0.855
+     ],
+     "z": [
+      -1,
+      -0.12
+     ]
+    },
+    "specchio": [
+     "y",
+     -0.515
+    ]
+   },
+   {
+    "scatola": {
+     "x": [
+      0.46,
+      0.775
+     ],
+     "y": [
+      -0.885,
+      -0.855
+     ],
+     "z": [
+      -1,
+      -0.12
+     ]
+    },
+    "specchio": [
+     "y",
+     -0.515
+    ]
+   },
+   {
+    "scatola": {
+     "x": [
+      0.7,
+      0.78
+     ],
+     "y": [
+      -0.885,
+      -0.855
+     ],
+     "z": [
+      -1,
+      -0.035
+     ]
+    },
+    "specchio": [
+     "y",
+     -0.515
+    ]
+   },
+   {
+    "scatola": {
+     "x": [
+      0.0,
+      0.19
+     ],
+     "y": [
+      -0.185,
+      -0.135
+     ],
+     "z": [
+      -0.12,
+      -0.035
+     ]
+    },
+    "specchio": [
+     "x",
+     0.345
+    ]
+   },
+   {
+    "scatola": {
+     "x": [
+      -0.055,
+      0.19
+     ],
+     "y": [
+      -0.19,
+      -0.135
+     ],
+     "z": [
+      -1,
+      -0.03
+     ]
+    },
+    "specchio": [
+     "y",
+     -0.515
+    ]
+   },
+   {
+    "scatola": {
+     "x": [
+      0.47,
+      0.775
+     ],
+     "y": [
+      -0.19,
+      -0.135
+     ],
+     "z": [
+      -1,
+      -0.03
+     ]
+    },
+    "specchio": [
+     "y",
+     -0.515
+    ]
+   }
+  ]
+ },
+ "scala": 15.7,
+ "triangoli": {
+  "vicino": 6000,
+  "lontano": 330,
+  "rovina_base": 3800,
+  "rovina": 11900
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 900,
+ "spigoli": 35,
+ "sporge": 0.25,
+ "raggio": 0.7,
+ "ombra_m": 4,
+ "livrea": {
+  "chiaro": 0.85,
+  "dettaglio": 0.8,
+  "zone": [
+   {
+    "colore": "#A9A491",
+    "luce": [
+     0.07,
+     2
+    ],
+    "x": [
+     -10.5,
+     10.5
+    ],
+    "y": [
+     -14,
+     2
+    ],
+    "ruvido": 0.86,
+    "liscio": true
+   },
+   {
+    "colore": "#5C5A52",
+    "su": [
+     0.25,
+     1.1
+    ],
+    "z": [
+     2.4,
+     9
+    ],
+    "x": [
+     -10.5,
+     10.5
+    ],
+    "y": [
+     -14,
+     2
+    ],
+    "forza": 0.85,
+    "ruvido": 0.9
+   },
+   {
+    "colore": "#A9A491",
+    "su": [
+     -0.45,
+     0.45
+    ],
+    "x": [
+     0.9,
+     4.8
+    ],
+    "y": [
+     -1.8,
+     0.9
+    ],
+    "z": [
+     2.6,
+     4.0
+    ],
+    "liscio": true,
+    "ruvido": 0.86
+   },
+   {
+    "colore": "#6C6F6B",
+    "rosso": [
+     0.12,
+     1
+    ],
+    "forza": 0.95
+   }
+  ],
+  "colature": "#4A3B2C",
+  "sabbia": "#CFC4A8"
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Frontier Supply Depot» (20/10/2026) e il traliccio in cima a «la torre dell'aeroporto» (1/12/2026), creato con Meshy, file del Mac di Davide; originali fuori dal repository. La baracca viene dalla Community di Meshy (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli)",
+   "autore": "rg6166328 (Community di Meshy) la baracca; Davide Tornese, con Meshy, il traliccio",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): il solo edificio con la tettoia, muri puliti, più due copie del traliccio ingrandito; riduzione, tinte, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, tavole, sporco e bruciature dati dallo script",
+   "autore": "rg6166328 (Community di Meshy) la baracca; Davide Tornese, con Meshy, il traliccio",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Forma, misure e colore della vera stazione di Roi non li ho trovati: casa e tralicci sono verosimili.",
+  "Il traliccio viene da una torre dell'aeroporto moderna: ha quattro antenne a stilo in cima che nel 1942 sarebbero fili tesi."
+ ],
+ "fonti": {
+  "misure": "[DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]",
+  "danni": "«radio building demolished», 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
+ },
+ "rovina": {
+  "seme": 11,
+  "colpi": [
+   [
+    -1,
+    -6,
+    9
+   ],
+   [
+    4,
+    -8,
+    7
+   ]
+  ],
+  "tetto_da": 2.9,
+  "spessore": 0.16,
+  "celle": [
+   2.6,
+   2.6,
+   1.9
+  ],
+  "soglia": 0.16,
+  "muri": 0.72,
+  "muro_minimo": 0.3,
+  "travi": {
+   "asse": 0,
+   "passo": 2.2,
+   "mezza": 0.11,
+   "passo_corto": 2.3,
+   "mezza_corta": 0.08,
+   "alta": 0.18,
+   "tratto": 5
+  },
+  "rompe_trave": 0.9,
+  "rompe_arcareccio": 0.8,
+  "cede": 1.8,
+  "storce": 0.7,
+  "macerie": 0.6,
+  "macerie_sparse": 1.0,
+  "nero": 0.86,
+  "scoperto": "#6B5849",
+  "storte": 0.35,
+  "macerie_misura": 0.7,
+  "suolo": 0.08,
+  "cadono": true
+ },
+ "posto": [
+  0,
+  -6,
+  0
+ ],
+ "unisci": [
+  {
+   "nome": "torre",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "togli": [
+     {
+      "z": [
+       -2,
+       0.6
+      ]
+     },
+     {
+      "x": [
+       0.135,
+       2
+      ]
+     },
+     {
+      "x": [
+       -2,
+       -0.135
+      ]
+     }
+    ],
+    "tappa": true
+   },
+   "misure": {
+    "larghezza": 15,
+    "lunghezza": 15,
+    "altezza": 30
+   },
+   "vicino": 2700,
+   "posti": [
+    [
+     -17,
+     5,
+     0,
+     10
+    ],
+    [
+     17,
+     5,
+     0,
+     55
+    ]
+   ],
+   "posti_rovina": [
+    [
+     -17,
+     5,
+     -0.5,
+     10,
+     14
+    ],
+    [
+     14,
+     2,
+     1.0,
+     -60,
+     84
+    ]
+   ],
+   "involucri_lontano": [
+    {
+     "raggio": [
+      0,
+      1.25
+     ],
+     "z": [
+      0,
+      17.6
+     ],
+     "triangoli": 12
+    },
+    {
+     "raggio": [
+      0,
+      0.9
+     ],
+     "z": [
+      17.4,
+      31
+     ],
+     "triangoli": 24
+    },
+    {
+     "raggio": [
+      1.4,
+      99
+     ],
+     "z": [
+      0,
+      16.5
+     ],
+     "pezzi": 40,
+     "triangoli": 8
+    },
+    {
+     "raggio": [
+      0.9,
+      99
+     ],
+     "z": [
+      17,
+      18.95
+     ],
+     "pezzi": 40,
+     "triangoli": 12
+    },
+    {
+     "raggio": [
+      3,
+      99
+     ],
+     "z": [
+      18.95,
+      40
+     ],
+     "pezzi": 10,
+     "triangoli": 8
+    }
+   ]
+  }
+ ],
+ "involucri_lontano": [
+  {
+   "x": [
+    -3.95,
+    10
+   ],
+   "triangoli": 90
+  },
+  {
+   "x": [
+    -10,
+    -3.8
+   ],
+   "triangoli": 60
+  }
+ ],
+ "lontano_cuoci": [
+  1.0,
+  14
+ ]
+}

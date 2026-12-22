@@ -37,6 +37,10 @@ func aggiungi(tipo: StringName, squadra: int, p: Vector3, velocita: float) -> Ae
 	return a
 
 
+func gregari_in_ascolto() -> int:
+	return gregari
+
+
 func passo(c: ComandiVolo) -> void:
 	giocatore.comandi.carrello = c.carrello
 	for a: Aereo in aerei:

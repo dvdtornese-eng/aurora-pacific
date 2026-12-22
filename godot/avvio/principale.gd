@@ -20,6 +20,7 @@ const COMANDI: String = "res://comandi/comandi_giocatore.gd"
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
 
 var scena: StringName = &""
 var attuale: Node = null
@@ -29,6 +30,7 @@ var seme: int = 0
 var nuova_partita: Callable = func() -> Partita: return _crea(PARTITA_VERA) as Partita
 var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) as SorgenteComandi
 
+var _scorta: Scorta = null                 ## dal briefing in poi, finché si resta su quella missione
 var _da_ripresa: bool = false
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
@@ -46,7 +48,17 @@ func _ready() -> void:
 	seme = opzioni.get("seme", "0").to_int()
 	if opzioni.has("missione"):
 		scegli(StringName(opzioni["missione"]))
-	vai(StringName(opzioni.get("scena", "menu" if esiste(&"menu") else "volo")))
+	var prima: StringName = StringName(opzioni.get("scena", "menu" if esiste(&"menu") else "volo"))
+	# all'avvio del gioco vero la schermata d'attesa sta sopra tutto finché risorse e shader non sono pronti.
+	# Prove (senza schermo), foto e misure che chiedono una scena o una missione vanno dritte.
+	var attesa: Attesa = null
+	if not opzioni.has("scena") and not opzioni.has("missione") and Attesa.serve():
+		attesa = (load(ATTESA) as PackedScene).instantiate() as Attesa
+		add_child(attesa)
+		await attesa.pronta
+	await vai(prima)
+	if attesa != null:
+		attesa.congeda()
 
 
 ## un oggetto di un'altra area, o niente se quell'area non ha ancora consegnato
@@ -73,7 +85,8 @@ func scegli(id_missione: StringName) -> bool:
 func vai(nome: StringName) -> void:
 	_chiesta = nome
 	if attuale != null:
-		await sipario.chiudi()
+		# costruire il mondo del volo tiene fermo il gioco per un attimo: sul nero lo si dice
+		await sipario.chiudi(Traduzioni.t("LOADING") if nome == &"volo" else "")
 	if _chiesta != nome or not is_inside_tree():
 		return
 	Sessione.chiudi()
@@ -81,6 +94,9 @@ func vai(nome: StringName) -> void:
 		remove_child(attuale)
 		attuale.queue_free()
 		attuale = null
+	if nome != scena:
+		Vestito.dimentica()
+	_provvedi(nome)
 	attuale = (load(SCENE[nome]) as PackedScene).instantiate()
 	scena = nome
 	if nome == &"volo":
@@ -101,6 +117,18 @@ func vai(nome: StringName) -> void:
 		if not is_inside_tree():            # il gioco si sta chiudendo
 			return
 	sipario.apri()
+
+
+## al briefing si comincia a caricare il volo; in volo e al rapporto finale si tiene, per chi riprova; altrove si butta
+func _provvedi(nome: StringName) -> void:
+	if _scorta != null and nome == &"volo":
+		_scorta.smetti()
+	elif _scorta != null and nome != &"debriefing":
+		_scorta.butta()
+		_scorta = null
+	if nome == &"briefing":
+		_scorta = Scorta.new(missione, Impostazioni.profilo_grafico())
+		add_child(_scorta)
 
 
 func _chiede(azione: StringName, dati: Dictionary = {}) -> void:

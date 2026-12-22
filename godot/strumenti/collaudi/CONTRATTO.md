@@ -80,6 +80,13 @@ I formati sono in punti: su un Mac Retina il motore raddoppia finestra e tacca. 
 `--tappe volo,cambio_scala` esegue solo quelle tappe del piano. `cambio_scala` percorre la risoluzione del 3D in volo: chi rifà le sue texture a ogni cambio e le toglie
 mentre il fotogramma le usa ancora lascia un errore del motore, e il collaudo è rosso.
 
+Altri piani: `memoria.json` pesa immagini, maglie e tele dello schermo (righe `COLLAUDO MEMORIA` del diario); `tremolio.json` misura quanto lampeggia l'immagine in movimento
+con ogni ingrandimento; `missioni.json --lunga 14` gioca le missioni del menu una dopo l'altra a risoluzione ferma. `nodi.json` da dove vengono i nodi; `vola.json` i secondi da «Vola» al volo e gli scatti nel briefing. `prestazioni/avvio.mjs` apre il gioco senza shader pronti
+e poi con, e mostra i vuoti più lunghi.
+
+`'--grafica=--rendering-method gl_compatibility --rendering-driver opengl3_es'` con `MESA_EXTENSION_OVERRIDE=-GL_OES_texture_float_linear` fa da telefono Android con OpenGL
+in tre minuti (servono libegl1 e libgles2). La tappa `danni` colpisce di proposito l'aereo di chi gioca: se i segni non si aggiornano è rossa.
+
 ## Tappe senza foto
 
 `"foto": false` nel piano scrive `senza_foto: true` nel rapporto: il confronto lo accetta. Una foto che manca senza questa scelta non è mai verde.

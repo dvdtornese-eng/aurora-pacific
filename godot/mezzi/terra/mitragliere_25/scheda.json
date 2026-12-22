@@ -1,0 +1,48 @@
+{
+ "id": "mitragliere_25",
+ "categoria": "terra",
+ "nome": "Mitragliera binata Tipo 96 da 25 mm in piazzola",
+ "versione": 1,
+ "misure": [
+  2.36,
+  2.06,
+  2.8
+ ],
+ "scatola": [
+  [
+   -1.181,
+   0.0,
+   -1.402
+  ],
+  [
+   1.177,
+   2.062,
+   1.399
+  ]
+ ],
+ "scena": "res://mezzi/terra/mitragliere_25/mitragliere_25.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 9799,
+  "lontano": 364,
+  "rovina": 7525
+ },
+ "texture_px": 2048,
+ "uso": "Difesa vicina delle basi giapponesi: Roi e Namur (op1-m3) e le altre isole. Il modello è fisso: non gira e non alza le canne.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 350,
+ "punti": {},
+ "da_rifare": [
+  "Arma fissa: non gira. Mancano i caricatori curvi sopra le armi; i tre piedi del basamento vanno bene per una postazione di terra [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "arma lunga 2,296 m, canna 1,5 m: http://www.navweaps.com/Weapons/WNJAP_25mm-60_mg.php",
+  "uso": "montature doppie e triple fisse attorno alle piste: TM-E 30-480, 1/10/1944, http://www.lonesentry.com/manuals/handbook-japanese-military/japanese-antiaircraft.html",
+  "colore": "[DA VERIFICARE]"
+ }
+}

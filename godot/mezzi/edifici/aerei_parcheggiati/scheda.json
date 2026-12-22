@@ -1,0 +1,47 @@
+{
+ "id": "aerei_parcheggiati",
+ "categoria": "edificio",
+ "nome": "Fila di Zero parcheggiati",
+ "versione": 1,
+ "misure": [
+  52.15,
+  3.38,
+  9.15
+ ],
+ "scatola": [
+  [
+   -26.077,
+   -0.005,
+   -4.576
+  ],
+  [
+   26.077,
+   3.373,
+   4.576
+  ]
+ ],
+ "scena": "res://mezzi/edifici/aerei_parcheggiati/aerei_parcheggiati.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 11956,
+  "lontano": 756,
+  "rovina": 11796
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di op1-m3 (Roi): quattro caccia ala contro ala, a 13,4 m l'uno dall'altro. Rovina: bruciati e accasciati.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 500,
+ "punti": {},
+ "da_rifare": [
+  "A Roi il 1º febbraio 1942 c'erano A5M a carrello fisso: finché manca il suo modello ci stanno gli Zero, come nella missione."
+ ],
+ "fonti": {
+  "misure": "quelle dell'A6M2 del gioco",
+  "fila": "[DA VERIFICARE]"
+ }
+}

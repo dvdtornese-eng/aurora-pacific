@@ -4,6 +4,7 @@ extends Prova
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
+const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
 
 ## un nucleo che dice anche di che gruppo è un aereo
@@ -34,6 +35,31 @@ class Missione extends "res://prove/interfaccia/finta_volo.gd":
 		n.pos = p
 		navi.append(n)
 		return n
+
+	## come Battaglia: le navi e i gruppi coi nomi della missione
+	func mezzi_di(nome: StringName) -> Array[Mezzo]:
+		var v: Array[Mezzo] = []
+		for n: Nave in navi:
+			if n.tipo == nome:
+				v.append(n)
+		for a: Aereo in aerei:
+			if a is DiGruppo and (a as DiGruppo).gruppo == nome:
+				v.append(a)
+		return v
+
+	func luogo(_nome: StringName) -> Vector3:
+		return giocatore.pos + Vector3(0, 0, 42000)
+
+	func gruppo(nome: StringName, tipo_aereo: StringName, ruolo_aereo: StringName, quanti: int, squadra: int = Mezzo.GIAPPONE) -> void:
+		for i: int in quanti:
+			var a: DiGruppo = DiGruppo.new()
+			a.id = 400 + aerei.size()
+			a.tipo = tipo_aereo
+			a.ruolo = ruolo_aereo
+			a.squadra = squadra
+			a.gruppo = nome
+			a.metti(giocatore.pos + Vector3(i * 40.0, 0, -900), Vector3(0, 0, 1), 90.0)
+			aerei.append(a)
 
 
 ## un banco con la partita di una missione (vuota = volo libero)
@@ -308,6 +334,97 @@ func prova_obiettivi() -> void:
 	_evento(b, Evento.Tipo.OBIETTIVO, &"copri_sei", 0.0, 4)
 	b.passi()
 	uguale(_quanti(b, Segni.Specie.OBIETTIVO, 4), 1, "`chi` nell'evento vale più della tabella")
+	b.smonta()
+
+
+func _quadro(b: Banco) -> Array:
+	b.passi()
+	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]
+
+
+## il riquadro in alto parla dell'obiettivo principale: gli Zero in volo non c'entrano, se l'obiettivo non sono loro
+func prova_riquadro_in_alto() -> void:
+	var p: Missione = Missione.new()
+	p.aereo = &"tbf"
+	var b: Banco = _banco("op3-m2", p)
+	p.giocatore.carico_rimasto = 1
+	uguale(_quadro(b), ["ENEMY", "4", false], "prima degli ordini: i nemici in volo")
+	var hiryu: Nave = p.nave(&"hiryu", p.giocatore.pos + Vector3(0, 0, -4200))
+	_evento(b, Evento.Tipo.OBIETTIVO, &"siluro", 0.0)
+	uguale(_quadro(b), ["HIRYU", "4.2 KM", false], "siluro a bordo: la nave e quanto è lontana")
+	await fotogrammi(2)
+	p.giocatore.carico_rimasto = 0
+	uguale(_quadro(b), ["BASE", "42.0 KM", true], "sganciato: la strada di casa")
+	_evento(b, Evento.Tipo.OBIETTIVO, &"siluro", 1.0)
+	uguale(_quadro(b), ["ENEMY", "4", false], "a obiettivo riuscito: i nemici in volo")
+	for a: Aereo in p.aerei:
+		a.vivo = a.squadra == Mezzo.USA
+	uguale(_quadro(b), ["", "", false], "nessun nemico: niente «0», resta il tempo")
+	await fotogrammi(2)
+	verifica(hiryu.vivo, "")
+	b.smonta()
+	# i bombardieri da fermare, letti dalle condizioni dell'obiettivo; nel volo libero gli Zero
+	p = Missione.new()
+	p.aereo = &"f4f"
+	b = _banco("op3-m1", p)
+	p.gruppo(&"kate", &"b5n", &"bombardiere", 3)
+	p.gruppo(&"val", &"d3a", &"picchiatore", 2)
+	_evento(b, Evento.Tipo.OBIETTIVO, &"difendi", 0.0)
+	uguale(_quadro(b), ["BOMBERS", "5", false], "i bombardieri rimasti, non gli Zero")
+	p.aerei[-1].vivo = false
+	uguale(_quadro(b), ["BOMBERS", "4", false], "uno di meno")
+	b.smonta()
+	b = _banco("")
+	uguale(_quadro(b), ["ZEROS", "4", false], "volo libero")
+	b.smonta()
+
+
+## le missioni vere: ogni nome della tabella esiste, e all'apertura dell'obiettivo principale il riquadro ha di che parlare
+func prova_riquadro_nelle_missioni_vere() -> void:
+	for chiave: String in Obiettivi.BERSAGLI:
+		var m: Dictionary = Campagna.missione(StringName(chiave.get_slice(".", 0)))
+		var nomi: Array = [Obiettivi.NAVE_VICINA, Obiettivi.A_TERRA]
+		for lista: String in ["gruppi", "navi", "bersagli"]:
+			for x: Dictionary in m.get(lista, []):
+				nomi.append(x["id"])
+		for nome: String in Obiettivi.BERSAGLI[chiave]:
+			verifica(nomi.has(nome), "%s: nella missione non c'è «%s»" % [chiave, nome])
+		verifica((m["obiettivi"] as Array).any(func(o: Dictionary) -> bool: return o["id"] == chiave.get_slice(".", 1)), "%s: obiettivo che non esiste" % chiave)
+	for id: StringName in Campagna.giocabili():
+		var dati: Dictionary = Campagna.missione(id)
+		var b: Battaglia = Battaglia.new()
+		b.missione = id
+		b.prepara(dati, 1)
+		var o: Obiettivi = Obiettivi.new()
+		for i: int in 12:
+			b.passo(ComandiVolo.new())
+		o.aggiorna(b)       # senza eventi, come quando si riprende da metà
+		var q: Array = o.quadro(b, dati, false)
+		nota("%s: %s" % [id, " ".join(q.map(func(v: Variant) -> String: return str(v)))])
+		verifica(q.is_empty() or q[0] != "ZEROS" or id == &"op8-m1", "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo
+		if Obiettivi.BERSAGLI.keys().any(func(c: String) -> bool: return c.begins_with(id + ".")):
+			verifica(not q.is_empty() and q[0] != "ENEMY", "%s: il riquadro non parla dell'obiettivo" % id)
+
+
+## la spia delle ruote segue le ruote vere, non il comando; il tasto degli ordini c'è solo se qualcuno ascolta
+func prova_ruote_e_ordini() -> void:
+	var p: Missione = Missione.new()
+	var b: Banco = _banco("op3-m3", p)
+	b.comandi.carrello = true
+	var ruote: Pulsante = b.hud.pulsanti[&"carrello"]
+	for passo: Array in [[0.0, TemaUI.CREMA, "dentro"], [0.4, TemaUI.AMBRA, "in moto"], [1.0, TemaUI.VERDE, "fuori e bloccate"]]:
+		p.giocatore.carrello = passo[0]
+		b.hud.aggiorna(1.0 / 60.0)
+		verifica(ruote.visible and ruote.colore == passo[1], "ruote %s" % passo[2])
+	p.giocatore.secondi_carrello = 0.0
+	b.hud.aggiorna(1.0 / 60.0)
+	verifica(not ruote.visible, "ruote fisse: niente tasto")
+	p.gregari = 0
+	b.hud.aggiorna(1.0 / 60.0)
+	verifica(not b.hud.pulsanti[&"ordine"].visible, "nessuno ascolta: niente tasto degli ordini")
+	p.gregari = 1
+	b.hud.aggiorna(1.0 / 60.0)
+	verifica(b.hud.pulsanti[&"ordine"].visible, "un gruppo ascolta: il tasto c'è")
 	b.smonta()
 
 

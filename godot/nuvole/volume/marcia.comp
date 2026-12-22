@@ -15,7 +15,7 @@ layout(set = 0, binding = 0, std140) uniform Parametri {
 	vec4 meteo;        // xy spostamento del vento (m), z strato coperto, w cima più alta
 	vec4 misure;       // pieno.xy, ridotto.xy
 	vec4 passi;        // x passi massimi, y passi verso il sole, z distanza massima, w grandezza dei passi
-	vec4 caso;         // xy scarto dentro il punto (pixel pieni), z fase della grana
+	vec4 caso;         // xy scarto dentro il punto (pixel pieni), z fase della grana, w quale metà della scacchiera
 } u;
 layout(set = 0, binding = 1) uniform sampler2D profondita;
 layout(set = 0, binding = 2) uniform sampler2D mappa;         // fino a due numeri di nuvola (due byte l'uno)
@@ -24,8 +24,9 @@ layout(set = 0, binding = 4) uniform sampler3D forme;         // R distanza dall
 layout(set = 0, binding = 5) uniform sampler3D rumore_base;
 layout(set = 0, binding = 6) uniform sampler3D rumore_fine;
 layout(set = 0, binding = 7) uniform sampler2D rumore_blu;
+// larghe la metà: a ogni fotogramma si calcola un punto sì e uno no, a scacchiera; accumula.comp rimette insieme
 layout(set = 0, binding = 8, rgba16f) uniform writeonly image2D fuori;     // sole, cielo alto, cielo basso, copertura
-layout(set = 0, binding = 9, rgba16f) uniform writeonly image2D fuori_dist;  // scena, distanza media e prima distanza della nuvola
+layout(set = 0, binding = 9, rgba16f) uniform writeonly image2D fuori_dist;  // scena, distanza media e prima distanza della nuvola, assaggi
 layout(set = 0, binding = 10, std430) readonly buffer Nuvole {
 	vec4 n[];          // due a nuvola: (x, z, raggio, altezza) (forma, specchio, seme, densità)
 } nuvole;
@@ -35,14 +36,20 @@ const int LATO = 256;
 const float ESTINZIONE = 0.05;           // per metro, a densità piena
 const vec3 VOXEL = vec3(80.0, 56.0, 80.0);
 const float SCALA_GOBBE = 920.0, SCALA_FINE = 230.0;
+// quanto si lavora l'orlo: senza rumore fine (luce lontana, cuore già coperto), normale, da vicino
+const int GROSSO = 0, FINE = 1;
+const float FINE_MASSIMO = 53.0;         // m: di quanto il rumore fine può gonfiare la nuvola (46/2 + 26/2 + 34/2)
+const float COPERTO = 0.03;              // sotto questa trasparenza dietro non si vede più niente
 
+float g_assaggi = 0.0;         // quante volte si è guardata la densità (la prova del peso li conta)
 float g_fianco = 0.0;          // scritto da densita(): quanto quella parte della nuvola guarda il sole (-1..1)
 
 float g_piega = 1.0;           // scritto da densita(): 0 nelle pieghe fra le bugne, 1 sul colmo
 
 // densità 0..1 nel punto. cielo = quanto cielo vede, alto = quota dentro la nuvola (0..1),
 // libero = di quanto si può avanzare senza trovare niente (per le nuvole di questo punto della mappa)
-float densita(vec3 p, float lod, bool fine, out float cielo, out float alto, out float libero) {
+float densita(vec3 p, float lod, int cura, out float cielo, out float alto, out float libero) {
+	g_assaggi += 1.0;
 	float d = 0.0;
 	cielo = 1.0;
 	alto = 0.5;
@@ -73,16 +80,24 @@ float densita(vec3 p, float lod, bool fine, out float cielo, out float alto, out
 			}
 			float sdf = (0.5 - s.r) * 0.4 * raggio;
 			float velo = 1.0 - b.w;          // le piccole sono velate e sfilacciate
-			libero = min(libero, sdf - 100.0 - 130.0 * velo);
-			if (sdf > 125.0 + 130.0 * velo) continue;
+			if (sdf > 125.0 + 130.0 * velo) {
+				libero = min(libero, sdf - 100.0 - 130.0 * velo);
+				continue;
+			}
 			vec3 q = vec3(rel.x, p.y, rel.y) + vec3(37.0, 11.0, 53.0) * b.z;
 			float n1 = textureLod(rumore_base, q / SCALA_GOBBE, lod).r;
 			sdf += (0.52 - n1) * min(170.0, 0.23 * raggio);
 			float grana = 0.5;
 			if (velo > 0.01) sdf += (textureLod(rumore_base, q / 520.0, lod).r - 0.44) * 220.0 * velo;
+			// dopo il rumore grande si sa già se qui può esserci qualcosa: se no si dice quanto si può avanzare (il rumore
+			// rende la superficie ripida: della distanza ci si fida per metà)
+			if (sdf > FINE_MASSIMO) {
+				libero = min(libero, (sdf - FINE_MASSIMO * 0.5) * 0.55);
+				continue;
+			}
 			// entro 3 km l'orlo si lavora: più stretto, con due scale fini in più
 			float vicino = 1.0 - smoothstep(0.5, 1.6, lod);
-			if (fine) {
+			if (cura == FINE) {
 				// in alto bolle tonde, in basso sfilacci
 				float f = textureLod(rumore_fine, q / SCALA_FINE, 0.0).r;
 				grana = f;
@@ -97,6 +112,7 @@ float densita(vec3 p, float lod, bool fine, out float cielo, out float alto, out
 			float morbido = mix(70.0, 28.0, clamp(l.y * 2.5, 0.0, 1.0)) * (1.0 - 0.3 * vicino) * (1.0 + 2.0 * velo);
 			float piede = clamp((p.y - BASE - n1 * 110.0 + 75.0) / 80.0, 0.0, 1.0);
 			float di = clamp(-sdf / morbido, 0.0, 1.0) * piede * piede * (3.0 - 2.0 * piede) * b.w;
+			libero = min(libero, sdf * 0.45);
 			if (di > d) {
 				d = di;
 				cielo = s.g;
@@ -133,14 +149,15 @@ const float NUV_ROVESCIO = 0.24;
 const float NUV_PIEGA = 0.62;
 
 // luce del sole che arriva nel punto e riparte verso l'occhio
-float luce_sole(vec3 p, float c, float qui, float lod) {
+float luce_sole(vec3 p, float c, float qui, float lod, int cura) {
 	float od = 0.0, t = 0.0, passo = 26.0 * 6.0 / max(u.passi.y, 3.0);
 	int n = int(u.passi.y);
 	float a1, a2, a3;
 	for (int i = 0; i < n; i++) {
 		vec3 s = p + u.sole.xyz * (t + passo * 0.5);
 		if (s.y > u.meteo.w) break;
-		od += densita(s, lod + float(i) * 0.4, i < 2, a1, a2, a3) * passo;
+		od += densita(s, lod + float(i) * 0.4, i < 1 ? cura : GROSSO, a1, a2, a3) * passo;
+		if (od * ESTINZIONE > 12.0) break;      // più buio di così non cambia
 		t += passo;
 		passo *= 1.8;
 	}
@@ -155,9 +172,10 @@ float luce_sole(vec3 p, float c, float qui, float lod) {
 }
 
 void main() {
-	ivec2 px = ivec2(gl_GlobalInvocationID.xy);
+	ivec2 meta = ivec2(gl_GlobalInvocationID.xy);
 	ivec2 ridotto = ivec2(u.misure.zw);
-	if (any(greaterThanEqual(px, ridotto))) return;
+	if (meta.x * 2 >= ridotto.x || meta.y >= ridotto.y) return;
+	ivec2 px = ivec2(meta.x * 2 + ((meta.y + int(u.caso.w)) & 1), meta.y);
 	// il punto dentro il pixel cambia a ogni fotogramma: accumulato, toglie scalini e righe
 	vec2 dove = (vec2(px) + 0.5) * u.misure.xy / u.misure.zw + u.caso.xy;
 	ivec2 pieno = clamp(ivec2(dove), ivec2(0), ivec2(u.misure.xy) - 1);
@@ -184,6 +202,8 @@ void main() {
 	t += primo * blu;
 	int massimo = int(u.passi.x);
 	bool in_nuvola = false;
+	float luce_qui = 0.0;
+	int in_fila = 0;              // passi di fila dentro la nuvola
 	float prima = u.passi.z;      // dove comincia la nuvola: componi.gdshader la confronta con la scena
 	for (int i = 0; i < massimo && t < t1; i++) {
 		float fine = clamp(9.0 + t * 0.008, 9.0, 220.0) * u.passi.w;
@@ -197,7 +217,9 @@ void main() {
 		}
 		float lod = clamp(log2(fine / 14.0), 0.0, 4.0);
 		float visto, hr, libero;
-		float d = densita(p, lod, t < 9000.0, visto, hr, libero);
+		// dietro a metà nuvola il dettaglio fine non si vede più
+		int cura = t < 9000.0 && T > 0.45 ? FINE : GROSSO;
+		float d = densita(p, lod, cura, visto, hr, libero);
 		// il lato della grande massa: si prende adesso, la marcia verso il sole lo riscrive
 		float fianco = smoothstep(-0.55, 0.6, g_fianco);
 		// le bugne si fanno ombra: nelle pieghe arriva meno sole e meno cielo
@@ -209,15 +231,16 @@ void main() {
 			if (t1 >= scena - 0.5 && t + salto >= t1 && t < t1 - fine) salto = t1 - 0.5 * fine - t;
 			t += salto;
 			in_nuvola = false;
+			in_fila = 0;
 			continue;
 		}
 		if (!in_nuvola) {
 			// trovato l'orlo: si cerca per bisezione, poi passi corti
 			float fuoriT = max(t - (120.0 + t * 0.012), t0), dentroT = t;
-			for (int k = 0; k < 4; k++) {
+			for (int k = 0; k < 3; k++) {
 				float mz = 0.5 * (fuoriT + dentroT);
 				float a1, a2, a3;
-				if (densita(o + dir * mz, lod, t < 9000.0, a1, a2, a3) > 0.001) dentroT = mz;
+				if (densita(o + dir * mz, lod, cura, a1, a2, a3) > 0.001) dentroT = mz;
 				else fuoriT = mz;
 			}
 			in_nuvola = true;
@@ -225,28 +248,32 @@ void main() {
 			continue;
 		}
 		if (peso == 0.0) prima = t;
-		float passo = min(fine, t1 - t);
+		// più la vista è già coperta, più il passo si allunga: quello che sta dietro pesa poco
+		float passo = min(fine * (1.0 + 2.0 * (1.0 - T)), t1 - t);
 		float Tp = exp(-d * ESTINZIONE * passo);
 		float q = (1.0 - Tp) * T;
 		float su = clamp(hr, 0.0, 1.0);
 		float aperto = (0.48 + 0.55 * visto);
 		aperto *= 1.0 - 0.45 * clamp(u.meteo.z, 0.0, 1.0) * (1.0 - smoothstep(900.0, 1700.0, p.y));
 		// il piede della nuvola è in ombra: grigio-azzurro, mai nero
-		sole += q * luce_sole(p, c, d, lod) * mix(NUV_ROVESCIO, 1.0, fianco) * mix(0.6, 1.0, smoothstep(0.0, 0.45, su)) * piega;
+		// il sole che arriva cambia piano: dopo i primi passi si calcola una volta sì e una no
+		if (in_fila < 2 || (in_fila & 1) == 0) luce_qui = luce_sole(p, c, d, lod, cura);
+		in_fila++;
+		sole += q * luce_qui * mix(NUV_ROVESCIO, 1.0, fianco) * mix(0.6, 1.0, smoothstep(0.0, 0.45, su)) * piega;
 		aperto *= mix(1.0, piega, 0.6);
 		cielo_alto += q * aperto * su;
 		cielo_basso += q * aperto * (1.0 - su);
 		dist += q * t;
 		peso += q;
 		T *= Tp;
-		if (T < 0.015) { T = 0.0; break; }
-		t += fine;
+		if (T < COPERTO) { T = 0.0; break; }
+		t += passo;
 	}
 	float a = 1.0 - T;
 	float lontano = peso > 0.0 ? dist / peso : u.passi.z;
 	float scala = peso > 0.0 ? a / peso : 0.0;
 	// all'orlo della distanza massima le nuvole svaniscono
 	float svanisce = 1.0 - smoothstep(u.passi.z * 0.75, u.passi.z, lontano);
-	imageStore(fuori, px, vec4(sole, cielo_alto, cielo_basso, a / max(scala, 1e-6)) * scala * svanisce);
-	imageStore(fuori_dist, px, vec4(scena, lontano, prima, 0.0));
+	imageStore(fuori, meta, vec4(sole, cielo_alto, cielo_basso, a / max(scala, 1e-6)) * scala * svanisce);
+	imageStore(fuori_dist, meta, vec4(scena, lontano, prima, g_assaggi));
 }
