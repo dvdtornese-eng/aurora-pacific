@@ -57,3 +57,38 @@ static func _ha(font: Font, codice: int) -> bool:
 		if _ha(f, codice):
 			return true
 	return false
+
+
+## lingue/voci.csv si genera dalle battute (strumenti/personaggi/voci.py --csv); i nomi di chi parla sono righe
+## aggiunte in fondo: rigenerandolo vanno rimesse
+func prova_le_voci_sono_complete_in_sette_lingue() -> void:
+	var battute: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://personaggi/voci/battute.json"))["battute"]
+	var t: Dictionary[String, Translation] = {}
+	for l: String in Traduzioni.LINGUE:
+		t[l] = load("res://lingue/voci.%s.translation" % l) as Translation
+	var mancate: PackedStringArray = PackedStringArray()
+	var frasi: int = 0
+	for nome: String in battute:
+		var righe: Array = battute[nome].get("frasi", [])
+		for i: int in righe.size():
+			frasi += 1
+			var chiave: String = "%s_%d" % [nome.replace(".", "_"), i + 1]
+			for l: String in Traduzioni.LINGUE:
+				if String(t[l].get_message(chiave)) != righe[i].get(l, ""):
+					mancate.append("%s/%s" % [chiave, l])
+	verifica(frasi > 80 and mancate.is_empty(), "%d frasi registrate; diverse dal json: %s" % [frasi, mancate.slice(0, 5)])
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/suoni.json"))["radio"]
+	for nome: String in (cfg["nomi"] as Dictionary).values():
+		for l: String in Traduzioni.LINGUE:
+			Traduzioni.imposta(l)
+			verifica(_nome_tradotto(nome), "%s: manca il nome «%s»" % [l, nome])
+	Traduzioni.imposta("en")
+
+
+## il nome sta in una delle tabelle del gioco, nella lingua attiva
+static func _nome_tradotto(nome: String) -> bool:
+	for g: String in Traduzioni.GRUPPI:
+		var t: Translation = load("res://lingue/%s.%s.translation" % [g, Traduzioni.lingua]) as Translation
+		if t != null and not String(t.get_message(nome)).is_empty():
+			return true
+	return false
