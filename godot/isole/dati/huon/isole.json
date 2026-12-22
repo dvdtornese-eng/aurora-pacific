@@ -19,7 +19,8 @@
  },
  "albero": {
   "livelli": 8,
-  "celle": 16
+  "celle": 16,
+  "unita": 0.1
  },
  "orizzonte": {
   "azimut": 92.0,
@@ -34,5 +35,6 @@
   1.35,
   1.7,
   1.05
- ]
+ ],
+ "piante_largo": 2048
 }

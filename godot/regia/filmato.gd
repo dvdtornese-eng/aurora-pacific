@@ -17,13 +17,15 @@ extends RefCounted
 ##   fov       [inizio, fine] in gradi verticali      vicino  piano vicino in metri
 ##   mano      0..1, quanto si sente la mano dell'operatore      tempo  1 = velocità vera, 0.35 = rallentatore
 ##   arrivo    "gioco": l'inquadratura scivola da sola nella camera di gioco e finisce esattamente lì, su qualunque schermo
+##   resta     se il soggetto sparisce (un aereo che esplode in volo) la camera resta lì a guardare, invece di passare alla prossima
 ##   in_piedi  gli stessi campi, da usare sul telefono in piedi: ogni inquadratura ha la SUA versione verticale
 
 signal inquadratura(n: int)
 signal battuta(frase: StringName)
 
-const CAMPI: Array[String] = ["dura", "camera", "chi", "assetto", "da", "a", "guarda", "guarda_chi", "davanti", "lato", "su", "fov", "vicino", "mano", "tempo", "arrivo", "in_piedi", "nota"]
+const CAMPI: Array[String] = ["dura", "camera", "chi", "assetto", "da", "a", "guarda", "guarda_chi", "davanti", "lato", "su", "fov", "vicino", "mano", "tempo", "arrivo", "resta", "in_piedi", "nota"]
 const MINIMA: float = 1.0
+const SOPRA_TERRA: float = 0.6
 
 var id: StringName = &""
 var inquadrature: Array = []
@@ -36,6 +38,7 @@ var _totale: float = 0.0
 var _ora: Dictionary = {}
 var _ferma: Vector3 = Vector3.ZERO
 var _detta: int = 0
+var _ultimo: Transform3D = Transform3D.IDENTITY   ## dove stava la camera, in coordinate della simulazione
 
 
 static func da_file(via: String) -> Filmato:
@@ -120,7 +123,7 @@ func aggiorna(delta: float, camera: Camera3D) -> bool:
 	var vero: float = delta / maxf(0.01, Engine.time_scale)
 	_t += vero
 	_totale += vero
-	while _n < 0 or _t >= float(_ora["dura"]) or _vista(_ora["chi"]) == null:
+	while _n < 0 or _t >= float(_ora["dura"]) or (_vista(_ora["chi"]) == null and not (_ora.get("resta", false) and _t > vero)):
 		if _n >= 0:
 			_t = maxf(0.0, _t - float(_ora["dura"]))
 		_n += 1
@@ -171,6 +174,9 @@ func _riferimento(v: VistaMezzo, assetto: String) -> Basis:
 
 func _disegna(camera: Camera3D, delta: float) -> void:
 	var v: VistaMezzo = _vista(_ora["chi"])
+	if v == null:
+		camera.global_transform = Transform3D(_ultimo.basis, Mondo.in_scena(_ultimo.origin))
+		return
 	var gioco: Transform3D
 	var campo_gioco: float = 0.0
 	if arriva_al_gioco():
@@ -184,6 +190,9 @@ func _disegna(camera: Camera3D, delta: float) -> void:
 	if _ora["camera"] == "legata":
 		var da: Vector3 = _punto(_ora["da"])
 		p = v.global_position + b * da.lerp(_punto(_ora.get("a", _ora["da"])), liscio)
+		if Sessione.partita != null:                     # mai dentro una collina o sott'acqua
+			var vero: Vector3 = Mondo.in_simulazione(p)
+			p.y += maxf(Sessione.partita.mondo.quota_suolo(vero.x, vero.z) + SOPRA_TERRA - vero.y, 0.0)
 	var altro: VistaMezzo = _vista(_ora["guarda_chi"]) if _ora.has("guarda_chi") else v
 	if altro == null:
 		altro = v
@@ -202,6 +211,7 @@ func _disegna(camera: Camera3D, delta: float) -> void:
 	var mano: float = float(_ora.get("mano", 0.25)) * (1.0 - liscio if arriva_al_gioco() else 1.0) * deg_to_rad(0.45) * camera.fov / 45.0
 	camera.rotate_object_local(Vector3.RIGHT, mano * (sin(_totale * 1.9) + 0.6 * sin(_totale * 3.7 + 1.0)))
 	camera.rotate_object_local(Vector3.UP, mano * (sin(_totale * 1.5 + 2.0) + 0.6 * sin(_totale * 4.1)))
+	_ultimo = Transform3D(camera.global_basis, Mondo.in_simulazione(camera.global_position))
 
 
 static func _punto(a: Array) -> Vector3:

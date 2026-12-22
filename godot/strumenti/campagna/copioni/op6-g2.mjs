@@ -30,6 +30,8 @@ export default {
   danni: [{ da: dopo('onda_a', 5), finche: dopo('vinta'), al_secondo: 1 / 300 }],
   feriti: storto,
   a_segno: Object.fromEntries(ONDE.map(x => ['onda_' + x, (n, g) => (g.disturba ?? '').includes(x) ? (g.lascia === false && x === 'a' ? 1 : 0) : n])),   // chi viene disturbato manca
+  bombe_per_aereo: { onda_b: 2, onda_c: 2 },   // nel motore vero chi non è disturbato ne mette a segno una o due per aereo
+  solo_vero: ['cede_a', 'cede_b', 'cede_c'],   // chi ha sganciato ed è ferito cade: qui non si sa quanto è ferito
   attesi: { fermo: { porto: 'fallito' }, medio: { porto: 'riuscito' }, bravo: { porto: 'riuscito' }, ostinato: { porto: 'riuscito' } },
   tacciono: { bravo: ['erano_i_nostri', 'affonda'], medio: ['erano_i_nostri', 'affonda'], fermo: ['lascialo_a', 'lascialo_b', 'lascialo_c', 'vinta'] },
 };

@@ -644,5 +644,8 @@
   "contorni di città, officine e parchi disegnati a mano: non segna i quartieri bruciati nel marzo 1945",
   "fiumi di pianura, laghi, strade e ferrovie disegnati a mano"
  ],
- "case": "res://mezzi/citta/tokyo/tokyo.glb"
+ "case": [
+  "res://mezzi/citta/tokyo/tokyo.glb",
+  "res://mezzi/citta/tokyo_centro/tokyo_centro.glb"
+ ]
 }
