@@ -7,7 +7,8 @@ extends Node3D
 ##   --attesa=N           fotogrammi prima della foto (predefinito 6)
 ##   --modelli=CARTELLA   dove stanno i .glb di prova (f4u, zero, fletcher, portaerei): solo per dare la scala
 ##   --scatto             ogni inquadratura due volte, con l'origine della scena in due posti: le immagini devono coincidere
-## Nell'inquadratura, facoltativi: "mappa" (quale teatro caricare, di partenza midway) e "azimut" (azimut vero del sole).
+## Nell'inquadratura, facoltativi: "mappa" (quale teatro caricare, di partenza midway) e "azimut" (azimut vero del sole),
+## "qui" (0..1: quanto si è dentro un rovescio), "corre" (m/s: la camera vola in avanti con i suoi oggetti, serve alla pioggia).
 
 const PEZZI: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
 ## dove guarda il file (`prua`), misura vera e pescaggio in metri
@@ -108,12 +109,17 @@ func _inquadra(q: Dictionary, centro: Vector3) -> void:
 		(_pezzi[&"isole"] as Isole).imposta_mappa(mappa)
 	Mondo.tempo = q.get("tempo", 30.0)
 	Mondo.imposta(q.get("ora", 11.0), q.get("livello", 0.0), q.get("foschia", 0.0), q.get("azimut", NAN))
+	Mondo.tempo_qui(q.get("qui", 0.0), 2.0, 20.0)
 	_camera.fov = q.get("fov", 60.0)
 	_camera.look_at_from_position(Mondo.in_scena(_v(q["da"])), Mondo.in_scena(_v(q["guarda"])), Vector3.UP)
 	_camera.rotate_object_local(Vector3.BACK, deg_to_rad(q.get("rollio", 0.0)))
 	for o: Dictionary in q.get("oggetti", []):
 		_posa_oggetto(o)
 	for i: int in int(_opzioni.get("attesa", "6")):
+		var passo: Vector3 = -_camera.global_basis.z * float(q.get("corre", 0.0)) * get_process_delta_time()
+		_camera.global_position += passo
+		for o: Node3D in _oggetti:
+			o.global_position += passo
 		await get_tree().process_frame
 
 

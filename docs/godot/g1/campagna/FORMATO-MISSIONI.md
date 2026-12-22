@@ -15,6 +15,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op2-m3 «La Shoho» | SBD Dauntless | 6 minuti | [op2-m3.md](giocabili/op2-m3.md) |
+| op2-m4 «Difendete la Lady Lex» | SBD Dauntless | 5.5 minuti | [op2-m4.md](giocabili/op2-m4.md) |
 | op3-g2 «Il cielo lasciato scoperto» | A6M Zero | 6 minuti | [op3-g2.md](giocabili/op3-g2.md) |
 | op3-m1 «Sopra l'atollo» | F4F Wildcat | 5.5 minuti | [op3-m1.md](giocabili/op3-m1.md) |
 | op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
@@ -205,6 +206,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op1-s1` per la ricognizione, il volo radente e il carrello come segno di riconoscimento
    - `op1-s2` per ciò che si indica volandoci sopra senza sparare, per il falso allarme e per due pericoli nello stesso momento
    - `op2-m3` per la picchiata su una nave che vira, anticipandola, e per i siluranti amici da difendere con le bombe ormai finite
+   - `op2-m4` per aspettare i siluranti dove devono rallentare invece di inseguirli
    - `op3-m1` per il combattimento aereo
    - `op3-m2` per navi, siluri e strumenti rotti
    - `op3-m3` per bombe in picchiata
@@ -222,6 +224,8 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 **Mitraglieri.** Chi sta fermo in coda a un bombardiere o a un silurante viene preso, e uno Zero regge pochissimo. Conta l'`esperienza` del gruppo (`novellino` sbaglia il doppio di `asso`) e quanto in fretta si attraversa. Se la missione mette il giocatore contro mitraglieri veri, glielo dice la radio e il copione del pilota di prova usa `fianco`; dietro ad aerei lenti e rasenti al mare il pilota di prova riesce solo con `caccia`.
 
 **Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
+
+**Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`.
 
 ## 12. Aperto
 

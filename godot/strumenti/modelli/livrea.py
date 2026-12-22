@@ -86,14 +86,20 @@ def _dove(d, p, n):
             a = np.abs(p[..., 0]) if k == 'x' and d.get('specchio', True) else p[..., i]
             if onda:
                 a = a + (B.rumore(p, [.55, .55, .55], 40 + i) - .5) * 2 * onda
-            w *= np.clip((a - d[k][0]) / s + .5, 0, 1) * np.clip((d[k][1] - a) / s + .5, 0, 1)
+            basso = np.clip((a - d[k][0]) / s + .5, 0, 1)
+            if k == 'x' and d.get('specchio', True) and d[k][0] <= 0:      # da zero vuol dire «compresa la mezzeria»: niente striscia sfumata sotto la pancia
+                basso = 1
+            w *= basso * np.clip((d[k][1] - a) / s + .5, 0, 1)
     if 'su' in d:
         sn = max(d.get('sfuma_su', .15), 1e-3)
         a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
         w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
     if 'raggio' in d:                                             # [y dell'asse, raggio] o [y, raggio, x] nei bimotori: dentro il cofano, non il suo labbro
         lato = np.abs(p[..., 0]) - (d['raggio'][2] if len(d['raggio']) > 2 else 0)
-        w *= np.clip((d['raggio'][1] - np.hypot(lato, p[..., 1] - d['raggio'][0])) / s + .5, 0, 1)
+        r = np.hypot(lato, p[..., 1] - d['raggio'][0])
+        w *= np.clip((d['raggio'][1] - r) / s + .5, 0, 1)
+        if len(d['raggio']) > 3:                                  # quarto numero: da dove comincia (le punte gialle delle pale)
+            w *= np.clip((r - d['raggio'][3]) / s + .5, 0, 1)
     return w
 
 
@@ -294,7 +300,15 @@ def dettaglio(c, quale, quante, pieno, raggio=48):
     return np.clip(det, .45, 1.7).astype(np.float32)
 
 
+def _mezzeria_intera():
+    """una zona che parte da x 0 deve coprire anche la mezzeria: prima lasciava una striscia a mezza tinta lungo la pancia (F4U, 22/12)"""
+    peso = _dove({'x': [0, .5], 'sfuma': .1}, np.zeros((1, 1, 4), np.float32), np.zeros((1, 1, 4), np.float32))
+    if abs(float(peso[0, 0]) - 1) > 1e-6:
+        raise SystemExit(f'livrea: sulla mezzeria una zona vale {float(peso[0, 0]):.2f} invece di 1')
+
+
 def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
+    _mezzeria_intera()
     o = oggetto or _oggetto_di(materiale)
     img = _texture_colore(materiale)
     lato = lato or max(4096, img.size[0] if img else 0)

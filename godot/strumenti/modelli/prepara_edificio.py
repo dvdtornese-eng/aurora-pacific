@@ -159,7 +159,7 @@ def raddrizza(m, r):
         for t in s.get('salvo', []):                             # quello che dentro la scatola resta (i pali di una tettoia)
             tenuto, via = spacca(via, t)
             m = R.unisci([m, tenuto])
-    if o.get('tappa'):                                           # i buchi lasciati da «togli» si chiudono: l'originale era chiuso
+    if o.get('tappa') is True or o.get('tappa') == 1:            # i buchi lasciati da «togli» si chiudono: l'originale era chiuso
         m = tappa(m)
     for s in o.get('copia', []):                                 # nell'ordine: ognuna vede le precedenti
         m = copia(m, s)
@@ -171,6 +171,8 @@ def raddrizza(m, r):
         pezzo, m = spacca(m, s['scatola'])
         pezzo.v = (pezzo.v - s['attorno']) * s['scala'] + s['attorno']
         m = R.unisci([m, pezzo])
+    if o.get('tappa') == 'dopo':                                 # anche i tagli delle copie: per fondere tutto in una pelle serve chiuso
+        m = tappa(m)
     a, b = m.v.min(0), m.v.max(0)
     # «misure» porta l'originale a quelle vere asse per asse; «scala» (metri per unità) lo ingrandisce senza deformarlo
     k = np.full(3, r['scala']) if 'scala' in r else [r['misure'][q] for q in ('larghezza', 'lunghezza', 'altezza')] / (b - a)
@@ -340,7 +342,7 @@ def rovina_composta(r, o, di_chi, cadono, via):
     """i pezzi che cadono interi (un traliccio) si stendono dove dice la ricetta; tutto il resto brucia insieme"""
     m = B.leggi(o)
     interi = [k for k, c in enumerate(cadono) if c]
-    q = [R.fai(leggera(m.prendi(~np.isin(di_chi, interi)), r['triangoli']['rovina_base']), r['rovina'])]
+    q = [R.fai(leggera(m.prendi(~np.isin(di_chi, interi)), r['triangoli']['rovina_base']), r['rovina'], spacca)]
     for k in interi:
         x = m.prendi(di_chi == k)
         (px, py, pz, giro, piega, s), fine = [*cadono[k][0], *[0, 0, 0, 0, 0, 1][len(cadono[k][0]):]], cadono[k][1]
@@ -390,8 +392,9 @@ def forma(r, a, lav):
         o, *chi = composto(r, a, m, em)
     elif 'voxel' in r:
         g = r['voxel'].get('gonfia', [0, 0])
-        o = pelle(m, r, r['voxel']['vicino'], T['vicino'], 'Vicino', gonfia=g[0])
-        pelle(m, r, r['voxel']['lontano'], T['lontano'], 'Lontano', gonfia=g[1])
+        br = r['voxel'].get('briciole', [0, 0])
+        o = pelle(m, r, r['voxel']['vicino'], T['vicino'], 'Vicino', br[0], g[0])
+        pelle(m, r, r['voxel']['lontano'], T['lontano'], 'Lontano', br[1], g[1])
     else:
         o = m.crea('Vicino', B.materiale('Vicino'))
         if 'leviga' in r:                                        # un originale troppo squadrato: spigoli arrotondati per suddivisione
@@ -415,7 +418,7 @@ def forma(r, a, lav):
             c.data = o.data.copy()
             bpy.context.scene.collection.objects.link(c)
             B.riduci(c, T.get('rovina_base', T['vicino'] // 2))
-            q = R.fai(B.leggi(c), r['rovina']).crea('Rovina', B.materiale('Rovina'), liscia=False)
+            q = R.fai(B.leggi(c), r['rovina'], spacca).crea('Rovina', B.materiale('Rovina'), liscia=False)
             bpy.data.objects.remove(c)
         B.di('rovina', B.riduci(q, T['rovina'], .004), 'triangoli')
     bpy.ops.file.pack_all()
@@ -442,7 +445,7 @@ def cuoci(r, a, lav):
     q = B.cuoci(o, 'AO', a.lato // 2, campioni=8 if a.prova else 32)[..., 0]
     np.save(f'{lav}/ombra.npy', ndimage.zoom(ndimage.gaussian_filter(q, .8), 2, order=1).astype(np.float16))
     # la normale vera di ogni punto, per sapere che cosa è tetto e che cosa è muro
-    g = bpy.data.materials['Vicino']
+    g = o.data.materials[0]
     nt = g.node_tree
     geo, em, u = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeEmission'), nt.nodes['Material Output']
     m = nt.nodes.new('ShaderNodeVectorMath')
@@ -560,7 +563,7 @@ def brucia(r, col, ruv, p, n, z):
     q = p.reshape(-1, 3)
     f = R.forza(q, d).reshape(z.shape).astype(np.float32)
     alto = np.clip(z / d['tetto_da'], 0, 1.2)
-    nero = np.clip(.30 + f * .75 + alto * .18 + (B.rumore(p, [2.4, 2.4, 3.5], 41) - .5) * .7, 0, 1) * d.get('nero', .93)
+    nero = np.clip(d.get('fuliggine', .30) + f * .75 + alto * .18 + (B.rumore(p, [2.4, 2.4, 3.5], 41) - .5) * .7, 0, 1) * d.get('nero', .93)
     col = col + (B.srgb('#14110E') - col) * nero[..., None]
     # il ferro scoperto arrugginisce, il legno diventa carbone grigio
     rug = np.clip((B.rumore(p, [1.1, 1.1, 1.6], 42) - .5) * 3, 0, 1) * np.clip(f, 0, 1)
@@ -650,7 +653,8 @@ def esporta(r, a, lav):
     vicino = ob['Vicino']
     # la copia lontana prima di spogliare gli altri: i colori li prende dall'edificio appena dipinto
     fatto = 'Lontano' in ob
-    lm = visibili(ob['Lontano'] if fatto else vicino)
+    # «lontano_intero»: gusci con facce grandi, coperte solo a metà: si tengono tutte
+    lm = B.leggi(ob['Lontano']) if r.get('lontano_intero') else visibili(ob['Lontano'] if fatto else vicino)
     if fatto:
         ob.remove(ob['Lontano'])
     for q in r.get('lontano_togli', []):                         # ringhiere e fili: in lontananza diventano solo schegge
