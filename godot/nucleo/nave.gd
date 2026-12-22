@@ -45,6 +45,7 @@ var rotta_voluta: float = 0.0
 var nodi_ordinati: float = 0.0
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
+var razzi: int = 0                 ## razzi presi finora: pochi alla volta non bastano (Battaglia.RAZZI_PER_BOMBA)
 var esplode: bool = false          ## porta benzina o munizioni: quando affonda salta in aria
 var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)
 var affonda_da: int = 0            ## passo in cui ha cominciato

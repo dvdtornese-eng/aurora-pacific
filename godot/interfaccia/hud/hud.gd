@@ -557,7 +557,7 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	var appeso: bool = vola and comandi != null and not sagome.is_empty() and rimasto >= 0
 	_mostra(pulsanti[&"sgancio"], appeso)
 	if appeso:
-		pulsanti[&"sgancio"].metti_carico(sagome, rimasto)
+		pulsanti[&"sgancio"].metti_carico(sagome, ceili(rimasto / 2.0) if sagome.has(Pulsante.RAZZO) else rimasto)
 
 
 ## il carico del giocatore: quello con cui parte, o l'ultimo che gli hanno appeso a terra o sul ponte (azione «carica»)
@@ -574,18 +574,22 @@ static func carico_adesso(dati: Dictionary, scattati: Dictionary) -> String:
 	return carico
 
 
-## dal carico della missione («siluro_mk13», «bombe_500_100_100») alle sagome del tasto, nell'ordine in cui partono
+## dal carico della missione («siluro_mk13», «bombe_500_x4») alle sagome del tasto, nell'ordine in cui partono. I razzi partono a coppie:
+## una sagoma ogni due
 static func sagome_del_carico(carico: String) -> PackedByteArray:
 	var v: PackedByteArray = []
-	var parti: PackedStringArray = carico.split("_", false)
-	if parti.is_empty():
-		return v
-	if parti[0] == "siluro":
-		v.append(Pulsante.SILURO)
-	elif parti[0] in ["bomba", "bombe"]:
-		for i: int in range(1, parti.size()):
-			v.append(Pulsante.GRANDE if parti[i].to_int() >= 250 else Pulsante.PICCOLA)
+	var razzi: int = 0
+	for t: StringName in Ordigno.CARICHI.get(StringName(carico), []):
+		if Ordigno.RAZZI.has(t):
+			razzi += 1
+			if razzi % 2 == 1:
+				v.append(Pulsante.RAZZO)
+		elif Ordigno.SILURI.has(t):
+			v.append(Pulsante.SILURO)
+		else:
+			v.append(Pulsante.GRANDE if float(Ordigno.PESI.get(t, 0.0)) >= 200.0 else Pulsante.PICCOLA)
 	return v
+
 
 
 ## si sta andando giù in fretta e il suolo è a meno di cinque secondi (o sotto i 60 m): col carrello giù si atterra

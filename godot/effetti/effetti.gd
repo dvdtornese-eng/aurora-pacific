@@ -45,6 +45,7 @@ var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogn
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
 var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
 var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
+var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
 var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
 var _in_canna: Array[Array] = []                   ## i traccianti del giocatore che partono fra poco: [ora, il colpo di cui sono parte, chi, bocca, verso sull'aereo, arma, resistenza]
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
@@ -146,6 +147,7 @@ func svuota() -> void:
 	chiazze.svuota()
 	scie.svuota()
 	_siluri.clear()
+	_fumano.clear()
 	danni.svuota()
 	rottami.svuota()
 	_tipi.clear()
@@ -192,6 +194,7 @@ func fotogramma(_delta: float) -> void:
 	navi.fotogramma()
 	terra.fotogramma()
 	_in_acqua()
+	_razzi()
 	luci.fotogramma()
 	notte.giocatore = aerei.giocatore
 	notte.fotogramma()
@@ -342,6 +345,20 @@ func _siluro(e: Evento) -> void:
 		scoppi.colpetto(&"mare", fuori, 2.2, Vector3.UP, Vector3.ZERO, 0.0)
 	else:
 		lancia(&"siluro", fuori, Vector3.UP, clampf(e.forza, 0.7, 1.4))
+
+
+# il fumo dei razzi: esce finché il motore spinge, poi resta dov'è e si disfa
+func _razzi() -> void:
+	for chi: int in _fumano.keys():
+		var suo: Ordigno = (viste[chi] as VistaMezzo).mezzo as Ordigno if viste.has(chi) else null
+		if suo == null or suo.spinta <= 0.0:
+			nastri.stacca(chi * 8 + 5, &"razzo")
+			_fumano.erase(chi)
+	for chi: int in viste:
+		var o: Ordigno = viste[chi].mezzo as Ordigno
+		if o != null and o.spinta > 0.0:
+			nastri.punto(chi * 8 + 5, &"razzo", o.pos - o.avanti())
+			_fumano[chi] = true
 
 
 # le scie dei siluri finiscono quando il siluro non c'è più; i periscopi tagliano l'acqua finché la nave è viva e sotto

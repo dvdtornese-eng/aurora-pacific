@@ -52,6 +52,8 @@ static func prevedi(p: Partita) -> Previsione:
 	if io.pos.y - p.mondo.quota_suolo(io.pos.x, io.pos.z) < QUOTA_MINIMA or not _ce_un_bersaglio(p, io):
 		return null
 	var da: Vector3 = io.pos - io.sopra() * 1.6     # come si stacca in Battaglia
+	if Ordigno.RAZZI.has(io.appeso):
+		return null                       # vanno dove guarda il muso: basta il mirino
 	return _siluro(p, io, da) if Ordigno.SILURI.has(io.appeso) else _bomba(p, io, da)
 
 
