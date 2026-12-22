@@ -15,11 +15,12 @@ const RIMBALZI: float = 0.1              ## quanti colpi a segno schizzano via d
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
+const GRANATE: Array[Color] = [Color(1.0, 0.36, 0.54), Color(0.34, 0.68, 0.40), Color(1.0, 0.74, 0.22), Color(0.88, 0.24, 0.18), Color(0.58, 0.36, 0.90)]   ## il colorante delle granate giapponesi, uno per nave [tinte da tarare a occhio]
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
 ## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -163,12 +164,15 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 	var sul_mare := Vector3(dove.x, 0.0, dove.z * 3.0)
 	match cosa:
 		&"scie": nastri.mostra(dove)
-		&"rottami", &"monconi":
+		&"feriti", &"rottami", &"monconi":
 			for chi: int in viste:
 				var t: Rottami.Tipo = _tipo(chi)
 				if t == null:
 					continue
-				if cosa == &"rottami":
+				viste[chi].visible = true          # l'attesa nasconde chi ha già disegnato
+				if cosa == &"feriti":
+					danni.brucia(viste[chi], t, &"fusoliera", 0.6)
+				elif cosa == &"rottami":
 					rottami.esplodi(t, Transform3D(Basis.IDENTITY, dove), Vector3.ZERO, chi, t.tutti(), 0.2)
 				else:
 					danni.perdi(viste[chi], t, pezzi_di(&"ala_sx", Vector3.LEFT, t.apertura))
@@ -229,11 +233,11 @@ func _bagna() -> void:
 	vetro.fotogramma(vista, in_cabina, piove)
 
 
-func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: float = 1.0, vel: Vector3 = Vector3.ZERO) -> int:
+func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: float = 1.0, vel: Vector3 = Vector3.ZERO, tinta: Color = Color.WHITE) -> int:
 	if RicetteScoppi.COLPETTI.has(tipo):
 		scoppi.colpetto(tipo, pos, scala, verso, vel, _suolo(pos))
 		return -1
-	var id: int = scoppi.lancia(tipo, pos, scala, verso, vel, _suolo(pos))
+	var id: int = scoppi.lancia(tipo, pos, scala, verso, vel, _suolo(pos), 0.0, tinta)
 	if id < 0:
 		return id
 	_lascia(tipo, pos, scala)
@@ -334,7 +338,15 @@ func _bomba(e: Evento) -> void:
 			_: scoppi.colpetto(&"lamiera", e.pos, 3.0, Vector3.UP, e.vel)
 		return
 	var tipo: StringName = {&"mare": &"bomba_mare", &"terra": &"bomba_terra"}.get(e.nome, &"bomba_nave")
-	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2))
+	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2),
+		Vector3.ZERO, colore_granata(e.da) if tipo == &"bomba_mare" else Color.WHITE)
+
+
+## le granate delle navi giapponesi portavano un colorante, uno per nave, per riconoscere i propri tiri: la colonna d'acqua è rosa, verde,
+## gialla, rossa o viola. Quale nave avesse quale colore non è documentato: qui decide il suo numero
+func colore_granata(chi: int) -> Color:
+	var m: Mezzo = viste[chi].mezzo if viste.has(chi) else null
+	return GRANATE[chi % GRANATE.size()] if m is Nave and m.squadra == Mezzo.GIAPPONE else Color.WHITE
 
 
 # un siluro è arrivato allo scafo. forza 0 = un tonfo e basta: quelli del 1942 spesso non scoppiavano
@@ -441,16 +453,17 @@ func _pezzo_perso(e: Evento) -> void:
 	var t: Rottami.Tipo = _tipo(e.chi)
 	if v == null or t == null:
 		return
-	var via: int = danni.perdi(v, t, pezzi_di(e.nome, _locale(e), t.apertura))
+	var via: int = danni.perdi(v, t, pezzi_di(e.nome, _locale(e), t.apertura, t.due_derive()))
 	if via == 0:
 		return
 	_interi[e.chi] = danni.restano(e.chi, t)
 	_seguono(rottami.stacca(t, _posa(e), e.vel, hash([e.chi, e.passo, via]), via), e.pos)
 
 
-## i pezzi del modello che se ne vanno con quello che nomina l'evento. `locale` dice quanto dell'ala, e quale metà della coda
-static func pezzi_di(nome: StringName, locale: Vector3, apertura: float) -> PackedStringArray:
-	var lato: String = "_sx" if String(nome).ends_with("_sx") or (nome == &"coda" and locale.x < 0.0) else "_dx"
+## i pezzi del modello che se ne vanno con quello che nomina l'evento. `locale` dice quanto dell'ala, e quale metà della coda.
+## Con due derive (B-25, P-38, G3M) ogni timone sta sul suo mezzo piano di coda: se ne va con quello
+static func pezzi_di(nome: StringName, locale: Vector3, apertura: float, due_derive: bool = false) -> PackedStringArray:
+	var lato: String = "_sx" if String(nome).ends_with("_sx") or (nome in [&"coda", &"timone"] and locale.x < 0.0) else "_dx"
 	match String(nome).get_slice("_", 0):
 		"ala":
 			var suoi: PackedStringArray = ["ala" + lato, "punta" + lato, "alettone" + lato]
@@ -458,6 +471,7 @@ static func pezzi_di(nome: StringName, locale: Vector3, apertura: float) -> Pack
 				suoi.append_array(["radice" + lato, "motore" + lato])     # nei bimotori il motore se ne va con la radice, non resta per aria
 			return suoi
 		"coda": return ["deriva", "timone"] if absf(locale.x) < 0.3 else ["piano" + lato, "equilibratore" + lato]
+		"timone": return ["piano" + lato, "equilibratore" + lato] if due_derive else ["timone"]
 	return [String(nome)]
 
 

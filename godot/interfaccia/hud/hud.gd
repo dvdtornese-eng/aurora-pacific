@@ -530,11 +530,18 @@ func _strumenti(p: Partita, io: Aereo) -> void:
 	motore.metti(roundi(manetta * 100.0), c.emergenza and p.passo_n > 0)
 
 
+## ha qualcosa con cui sparare: chi non ha ancora un `Danni` (le prove con un nucleo finto) si considera armato
+static func armato(io: Aereo) -> bool:
+	var d: Danni = io.danni as Danni
+	return d == null or d.armamento == null or not d.armamento.gruppi.is_empty()
+
+
 func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	var p: Partita = _partita
 	var si: bool = vola and con_tocco
-	for nome: StringName in [&"fuoco", &"turbo"]:
-		_mostra(pulsanti[nome], si)
+	_mostra(pulsanti[&"turbo"], si)
+	# un aereo da ricognizione senza armi non ha niente da premere (op5-s2)
+	_mostra(pulsanti[&"fuoco"], si and armato(io))
 	if si:
 		pulsanti[&"fuoco"].metti_a_segno(io.comandi.fuoco)      # si accende anche quando spara da sé
 	# i freni di picchiata hanno uno stato: chi vola con tastiera o controller deve vederlo
@@ -558,7 +565,7 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	var appeso: bool = vola and comandi != null and not sagome.is_empty() and rimasto >= 0
 	_mostra(pulsanti[&"sgancio"], appeso)
 	if appeso:
-		pulsanti[&"sgancio"].metti_carico(sagome, ceili(rimasto / 2.0) if sagome.has(Pulsante.RAZZO) else rimasto)
+		pulsanti[&"sgancio"].metti_carico(sagome, ceili(float(rimasto) / Ordigno.A_FILA) if io.frenate else (ceili(rimasto / 2.0) if sagome.has(Pulsante.RAZZO) else rimasto))
 
 
 ## il carico del giocatore: quello con cui parte, o l'ultimo che gli hanno appeso a terra o sul ponte (azione «carica»)
@@ -579,6 +586,10 @@ static func carico_adesso(dati: Dictionary, scattati: Dictionary) -> String:
 ## una sagoma ogni due
 static func sagome_del_carico(carico: String) -> PackedByteArray:
 	var v: PackedByteArray = []
+	if Ordigno.FRENATE.has(StringName(carico)):       # una sagoma per fila: un tocco, una fila
+		v.resize(ceili(float(Ordigno.TANTE[StringName(carico)]) / Ordigno.A_FILA))
+		v.fill(Pulsante.PICCOLA)
+		return v
 	var razzi: int = 0
 	for t: StringName in Ordigno.CARICHI.get(StringName(carico), []):
 		if Ordigno.RAZZI.has(t):

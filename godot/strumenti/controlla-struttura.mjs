@@ -5,6 +5,8 @@
 // permette la pubblicazione (il repository è pubblico, scelta di Davide del 22/12); un file pesa troppo o contiene una chiave.
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
 import { fuoriTetto } from './pacchetti/rilievi.mjs';
 import { difettiMotore } from './web/motore/controlla-motore.mjs';
 
@@ -104,6 +106,14 @@ for (const [f, d] of json.filter(([f]) => path.basename(f) === 'RISORSE.json')) 
   else { dichiarate.push(glob(base + r.file)); if (r.senza_compressione) senzaCompressione.push(glob(base + r.file)); }
 }
 controlla('RISORSE.json: origine, autore e licenza pubblicabile', maldette);
+// 22/12: due rami avevano dato lo stesso nome a due cose diverse in pagina.js: uniti, il gioco nel browser non partiva
+controlla('gli script della pagina web si leggono', file.filter(f => /^strumenti\/web\/.*\.js$/.test(f)).flatMap(f => { try { new vm.Script(leggi(f)); return []; } catch (e) { return [`${f}: ${e.message}`]; } }));
+// 22/12: nelle unioni CREDITS.md restava indietro e il Wildcat e il Devastator uscivano senza il nome di chi li ha fatti
+const CREDITI = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../app-sorgenti/aurora-squadron/pacifico/CREDITS.md');
+const crediti = fs.existsSync(CREDITI) ? fs.readFileSync(CREDITI, 'utf8') : '';
+const senzaNome = new Set(json.filter(([f]) => path.basename(f) === 'RISORSE.json').flatMap(([f, d]) => (d.risorse || []).flatMap(r =>
+  (String(r.origine).match(/https:\/\/(sketchfab\.com\/3d-models|www\.meshy\.ai)\/[^\s",)»;]+/g) || []).map(u => u.replace(/\.$/, '')).filter(u => !crediti.includes(u)).map(u => `${f}: ${u}`))));
+controlla(crediti ? 'CREDITS.md nomina ogni modello preso da altri' : 'CREDITS.md non è qui accanto: gli autori dei modelli NON sono verificati', crediti ? [...senzaNome] : []);
 controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json', file.filter(f => /\.(glb|gltf|blend|png|jpe?g|webp|exr|hdr|ktx2?|dds|wav|ogg|mp3|ttf|otf|woff2?|efkefc)$/i.test(f) && !terzi(f) && !dichiarate.some(re => re.test(f))));
 
 // (22/12, trovato dal thread dei personaggi) le texture tirate fuori da un .glb nascono senza compressione per la scheda grafica:

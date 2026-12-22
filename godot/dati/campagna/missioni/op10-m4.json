@@ -10,7 +10,7 @@
  "ambiente": {"mappa": "mare", "data": "1945-05-11", "fuso": 9, "lat": 27.2, "lon": 127.7, "ora": 8.6, "livello": 0.55, "foschia": 0.3, "vento": [0, 0, 0]},
  "area": {"centro": [6500, 15500], "raggio_m": 17000, "tetto_m": 5500, "richiamo": "op10-m4.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"d3a": "b5n", "hadley": "fletcher", "evans": "fletcher"},
+ "ripiego_modelli": {"hadley": "fletcher", "evans": "fletcher"},
  "punti": {"sud": [-100, 2900, 29500]},
  "giocatore": {"tipo": "f4u", "parte": "usa", "ruolo": "caccia", "pos": [4800, 1000, 16200], "rotta": 60, "velocita": 115, "manetta": 0.85},
  "gruppi": [

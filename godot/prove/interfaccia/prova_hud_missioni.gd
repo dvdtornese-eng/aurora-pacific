@@ -6,7 +6,7 @@ const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 ## chi apre in formazione dietro al capo, prima che la radio dica dove andare: mezzo minuto senza un obiettivo da mostrare
-const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1"]
+const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1", &"op7-m2"]
 
 
 ## un nucleo che dice anche di che gruppo è un aereo
@@ -173,10 +173,12 @@ func prova_carico_senza_parole() -> void:
 	uguale(HudVolo.sagome_del_carico("siluro_mk13"), PackedByteArray([Pulsante.SILURO]), "un siluro")
 	uguale(HudVolo.sagome_del_carico("bombe_500_100_100"), PackedByteArray([Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]), "una grande e due piccole")
 	uguale(HudVolo.sagome_del_carico("bomba_1000"), PackedByteArray([Pulsante.GRANDE]), "una bomba")
+	uguale(HudVolo.sagome_del_carico("parafrag_x35"), PackedByteArray([Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA]), "bombe a file: una sagoma per tocco")
 	uguale(HudVolo.sagome_del_carico(""), PackedByteArray(), "senza carico")
 	for quattro: String in ["bombe_500_x4", "bombe_500_rit_x4"]:       # ne mostrava due o tre: leggeva il nome del carico, non che cosa c'è dentro
 		uguale(HudVolo.sagome_del_carico(quattro), PackedByteArray([0, 0, 0, 0]), "%s: quattro bombe grandi" % quattro)
 	uguale(HudVolo.sagome_del_carico("razzi_x8"), PackedByteArray([3, 3, 3, 3]), "otto razzi, quattro coppie")
+	uguale(HudVolo.sagome_del_carico("razzi_x6"), PackedByteArray([3, 3, 3]), "sei razzi, tre coppie")
 	for carico: StringName in Ordigno.CARICHI:
 		verifica(not HudVolo.sagome_del_carico(carico).is_empty(), "%s ha la sua sagoma" % carico)
 	# le tre missioni leggono il carico dai loro dati
@@ -609,6 +611,14 @@ func prova_col_tocco_pochi_pulsanti() -> void:
 			visti.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
 			uguale(visti, caso[1], "%s, %s" % [formato, caso[0]])
 			b.smonta()
+
+
+## op5-s2: l'F-5 ha le macchine fotografiche al posto delle armi, e un pulsante che non spara non si mostra
+func prova_senza_armi_niente_fuoco() -> void:
+	for x: Array in [[&"op5-s2", false], [&"op5-m1", true]]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(x[0]), 1)
+		uguale(HudVolo.armato(b.giocatore), x[1], "%s: il pulsante del fuoco %s" % [x[0], "c'è" if x[1] else "non c'è"])
 
 
 ## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta, col realistico sì

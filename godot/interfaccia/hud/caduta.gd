@@ -2,6 +2,7 @@ extends "res://interfaccia/hud/pezzo.gd"
 ## Il mirino di caduta: dove finirebbe adesso l'ordigno appeso, con gli stessi conti della simulazione. Niente parole.
 ## - Bomba: un cerchietto sul punto in cui cadrebbe. Se il punto è fuori vista sta sul bordo, dalla sua parte.
 ## - Bomba ritardata, bassi sull'acqua: un puntino a ogni rimbalzo, e il cerchietto sulla nave che prende o dove va a fondo.
+## - Bombe col paracadutino: il cerchietto dove cade la prima, un puntino per ognuna delle altre della fila.
 ## - Siluro: la linea che correrebbe in acqua, e una porta larga quanto la nave dove la nave sarà quando il siluro arriva: la
 ##   linea va messa dentro la porta. Se la nave sa schivare si accende solo da vicino (CERTO).
 ## Crema = cade qui e non prende niente; pieno e del colore dei nemici = mollando adesso va a segno; una croce = il siluro si
@@ -30,7 +31,7 @@ class Previsione extends RefCounted:
 	var fine: Vector3 = Vector3.ZERO       ## fin dove si disegna la corsa
 	var incontro: Vector3 = Vector3.INF    ## dove sarà la nave quando il siluro ci arriva
 	var mezza_nave: Vector3 = Vector3.ZERO ## dal suo centro alla prua, sul mare
-	var tocchi: PackedVector3Array = []    ## bomba ritardata: dove rimbalza prima di arrivare
+	var tocchi: PackedVector3Array = []    ## bomba ritardata: dove rimbalza prima di arrivare; bombe frenate: dove cadono le altre
 
 
 var segni: Segni = null                ## per sapere che cosa è coperto dagli strumenti
@@ -74,6 +75,8 @@ static func _dove(da: Vector3, v: Vector3, t: float) -> Vector3:
 static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	var r: Previsione = Previsione.new()
 	var v: Vector3 = p.velocita_di_sgancio()
+	if io.frenate:
+		return _fila(p, io, da, v, r)
 	if io.ritardate:
 		var archi: Array[Array] = Ordigno.archi(da, v)
 		if archi.size() > 2 and p.mondo.quota_suolo((archi[1][1] as Vector3).x, (archi[1][1] as Vector3).z) <= 0.3:
@@ -94,6 +97,25 @@ static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 		if m is Installazione and m.vivo and m.pare_nemico(io) and Vector2(m.pos.x - r.punto.x, m.pos.z - r.punto.z).length() <= (m as Installazione).raggio:
 			r.preso = m
 			return r
+	return r
+
+
+## una fila di bombe col paracadutino, tirando dritto: basta che una vada a segno
+static func _fila(p: Partita, io: Aereo, da: Vector3, v: Vector3, r: Previsione) -> Previsione:
+	var suolo: float = p.mondo.quota_suolo(da.x, da.z)
+	for i: int in mini(Ordigno.A_FILA, io.carico_rimasto):
+		var qui: Vector3 = da + v * (i * Ordigno.OGNI * Partita.DT)
+		var li: Vector3 = Ordigno.dove_frenata(qui, v, p.deriva_di_sgancio(qui, v), suolo)
+		suolo = p.mondo.quota_suolo(li.x, li.z)
+		li.y = suolo
+		if i == 0:
+			r.punto = li
+		else:
+			r.tocchi.append(li)
+		for m: Mezzo in p.altri:
+			if r.preso == null and m is Installazione and m.vivo and m.pare_nemico(io) \
+					and Vector2(m.pos.x - li.x, m.pos.z - li.z).length() <= minf((m as Installazione).raggio, Ordigno.SCHEGGE):
+				r.preso = m
 	return r
 
 

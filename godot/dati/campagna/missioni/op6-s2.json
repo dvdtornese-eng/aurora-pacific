@@ -4,7 +4,7 @@
  "formato": 8,
  "durata_prevista_s": [230, 350],
  "apertura_s": 14,
- "ripiego_modelli": {"d3a": "b5n"},
+ "ripiego_modelli": {},
  "ambiente": {"mappa": "torokina", "data": "1943-11-01", "fuso": 11, "lat": -6.25, "lon": 155.04, "ora": 8.0, "livello": 0.05, "foschia": 0.2, "vento": [0, 0, 0]},
  "area": {"centro": [-2000, 1000], "raggio_m": 15000, "tetto_m": 5000, "richiamo": "op6-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},

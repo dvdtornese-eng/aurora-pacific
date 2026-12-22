@@ -19,6 +19,7 @@ var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 ape
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
+var _equipaggio: Array[PilotaInCabina] = []
 var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attaccati
 var _quanti_appesi: int = 0
 var _quale_appeso: StringName = &""
@@ -52,6 +53,14 @@ func _montato() -> void:
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
 		add_child(_pilota)
 		_pilota.siedi(punto(&"occhi"), Vestito.stacco_di(scheda, profilo))
+	for posto: StringName in [&"equipaggio", &"mitragliere"]:
+		for occhi: Vector3 in (scheda.punti.get(posto, []) if scheda != null else []):
+			var p: PilotaInCabina = PilotaInCabina.per_squadra(mezzo.squadra)
+			add_child(p)
+			p.mani_ferme = true
+			p.siedi(occhi, Vestito.stacco_di(scheda, profilo))
+			p.rotation.y = PI if posto == &"mitragliere" else 0.0
+			_equipaggio.append(p)
 
 
 ## chi siede ai comandi: la regia gli dice dove guardare, null se il modello non ha un posto per lui
@@ -131,6 +140,8 @@ func _anima(delta: float) -> void:
 		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)
+	for p: PilotaInCabina in _equipaggio:
+		p.segui(a, delta)
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:

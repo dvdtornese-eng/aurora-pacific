@@ -106,16 +106,22 @@ func prova_contro_chi_ha_un_mitragliere() -> void:
 	var coda: Conto = _scontro("coda", "a6m", "tbf", 1)
 	_riga("passata", passata)
 	_riga("coda   ", coda)
-	verifica(passata.volte >= 5 and passata.volte <= 25, "%d passaggi veri, non attacchi e fughe a ogni passo" % passata.volte)
-	# una battaglia sola non basta: spostare di mezzo metro i cannoni dello Zero la cambia dall'inizio alla fine (22/12)
-	var sta_p: float = 0.0
-	var sta_c: float = 0.0
+	# una battaglia sola non basta: spostare di mezzo metro i cannoni dello Zero o la torretta dell'Avenger la cambia dall'inizio alla fine
+	# (22/12). Si contano quattro battaglie; il tempo in coda balla da solo, i colpi a segno no (su otto semi 546 contro 186)
+	var volte: int = 0
+	var sta: Array[float] = [0.0, 0.0]
+	var segno: Array[int] = [0, 0]
 	for seme: int in 4:
 		var p: Conto = passata if seme == 0 else _scontro("passata", "a6m", "tbf", 1 + seme)
 		var c: Conto = coda if seme == 0 else _scontro("coda", "a6m", "tbf", 1 + seme)
-		sta_p += p.dietro / maxf(1.0, p.passi)
-		sta_c += c.dietro / maxf(1.0, c.passi)
-	verifica(sta_c > sta_p * 1.3, "in quattro battaglie chi sta in coda si mette dietro, col rischio che costa (%.2f volte)" % (sta_c / sta_p))
+		volte += p.volte
+		sta[0] += p.dietro / maxf(1.0, p.passi)
+		sta[1] += c.dietro / maxf(1.0, c.passi)
+		segno[0] += p.a_segno
+		segno[1] += c.a_segno
+	verifica(volte >= 20 and volte <= 100, "%d passaggi veri in quattro battaglie, non attacchi e fughe a ogni passo" % volte)
+	verifica(sta[1] > sta[0], "chi sta in coda si mette dietro più di chi passa (%.2f volte)" % (sta[1] / sta[0]))
+	verifica(segno[1] > segno[0] * 3 / 2, "e col rischio che costa colpisce molto di più (%d contro %d)" % [segno[1], segno[0]])
 	verifica(passata.a_segno > 10 and coda.a_segno > 10, "colpiscono (%d e %d)" % [passata.a_segno, coda.a_segno])
 
 

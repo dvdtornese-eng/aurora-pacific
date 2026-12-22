@@ -1,0 +1,152 @@
+{
+ "id": "d3a",
+ "categoria": "aereo",
+ "nome": "Aichi D3A1 «Val»",
+ "versione": 1,
+ "misure": [
+  14.37,
+  3.85,
+  10.18
+ ],
+ "scatola": [
+  [
+   -7.185,
+   -1.919,
+   -2.998
+  ],
+  [
+   7.185,
+   1.928,
+   7.185
+  ]
+ ],
+ "scena": "res://mezzi/aerei/d3a/d3a.tscn",
+ "dal": "1941-12-07",
+ "al": "1943-12-31",
+ "licenza": "cc-by-4.0",
+ "uso": "bombardiere in picchiata delle portaerei giapponesi: da Pearl Harbor alle Salomone",
+ "lontano_da": 400,
+ "elica_raggio": 1.6,
+ "elica_pale": 3,
+ "punti": {
+  "occhi": [
+   [
+    0,
+    0.62,
+    0.15
+   ]
+  ],
+  "bocche": [
+   [
+    0.14,
+    0.47,
+    -1.08
+   ],
+   [
+    -0.14,
+    0.47,
+    -1.08
+   ],
+   [
+    0,
+    0.75,
+    2.75
+   ]
+  ],
+  "scarichi": [
+   [
+    0.36,
+    -0.62,
+    -1.45
+   ],
+   [
+    -0.36,
+    -0.62,
+    -1.45
+   ]
+  ],
+  "luci": [
+   [
+    7.1,
+    0.12,
+    0.35
+   ],
+   [
+    -7.1,
+    0.12,
+    0.35
+   ],
+   [
+    0,
+    0.1,
+    7.1
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -0.72,
+    -0.1
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    -0.07,
+    -2.6
+   ]
+  ]
+ },
+ "da_rifare": [
+  "I freni in picchiata sotto le ali ci sono ma restano chiusi: per aprirli serve un pezzo mobile nuovo.",
+  "L'antenna a filo non c'è.",
+  "Le righe bianche sul timone del capo squadriglia BII-201 e il numero AI-214 [DA VERIFICARE] con una foto."
+ ],
+ "fonti": {
+  "livrea": "M. Chihaya e altri in Osprey «Aichi 99 Kanbaku 'Val' Units 1937-42» (verde scuro sopra dal gennaio-marzo 1942, codici rossi bordati di bianco, EI-208 al Mar dei Coralli; grigio oliva chiaro dall'estate 1941, AII-252 della Kaga); fasce e codici delle portaerei: inchhighguy.wordpress.com e pacific.valka.cz; BII-201 di Kobayashi: j-aircraft.com"
+ },
+ "carrello": "fisso, con le carenature",
+ "materiali": [
+  "vernice",
+  "vetro",
+  "cruscotto"
+ ],
+ "triangoli": {
+  "vicino": 38795,
+  "lontano": 2404
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "BII-201",
+   "centro": [
+    6.24,
+    0.97
+   ],
+   "misura": 1.16
+  },
+  {
+   "testo": "BII-201",
+   "centro": [
+    6.24,
+    0.97
+   ],
+   "misura": 1.14
+  }
+ ],
+ "livree": [
+  {
+   "id": "akagi-1942",
+   "nome": "Akagi, Midway 4 giugno 1942"
+  },
+  {
+   "id": "shokaku-1942",
+   "nome": "Shokaku, Mar dei Coralli e Salomone orientali 1942"
+  },
+  {
+   "id": "kaga-1941",
+   "nome": "Kaga, Pearl Harbor 7 dicembre 1941"
+  }
+ ]
+}
