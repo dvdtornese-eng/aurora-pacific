@@ -17,6 +17,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op2-g1 «Ultima pattuglia sulla Shoho» | A6M Zero | 5 minuti | [op2-g1.md](giocabili/op2-g1.md) |
 | op2-g2 «La scorta del mattino» | A6M Zero | 4 minuti | [op2-g2.md](giocabili/op2-g2.md) |
+| op2-m1 «Partenza prima del previsto» | B-25 Mitchell | 4 minuti | [op2-m1.md](giocabili/op2-m1.md) |
 | op2-m2 «La rada di Tulagi» | SBD Dauntless | 5 minuti | [op2-m2.md](giocabili/op2-m2.md) |
 | op2-m3 «La Shoho» | SBD Dauntless | 6 minuti | [op2-m3.md](giocabili/op2-m3.md) |
 | op2-m4 «Difendete la Lady Lex» | SBD Dauntless | 5.5 minuti | [op2-m4.md](giocabili/op2-m4.md) |
@@ -233,6 +234,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op1-m4` per i bombardieri in quota contro una flotta amica, per chi insegue e deve tornare indietro e per il cannone di coda
    - `op1-s1` per la ricognizione, il volo radente e il carrello come segno di riconoscimento
    - `op1-s2` per ciò che si indica volandoci sopra senza sparare, per il falso allarme e per due pericoli nello stesso momento
+   - `op2-m1` per tre luoghi in una missione sola, uniti dal taglio in nero (`salto`), per la partenza da un ponte che beccheggia e per un nemico che ci crede dei suoi finché non gli si va addosso
    - `op2-s1` per la ricognizione in cui si contano le navi una per una, e per il messaggio lasciato cadere sul ponte
    - `op2-s2` per il contatto da riconoscere prima di sparare, con il compagno che spara da solo se si esita
    - `op2-m2` per tornare a guardare che cosa è stato colpito davvero: ciò che si riferisce decide quanti compagni attaccano

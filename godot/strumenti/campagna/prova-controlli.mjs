@@ -188,6 +188,15 @@ const GUASTI = { 'op1-m1': {
   'camera dentro la portaerei': (m, t, f) => { f.inquadrature[2].da = [-8, 12, -30]; },
   'l\'apertura non finisce nel gioco': (m, t, f) => { delete f.inquadrature.at(-1).arrivo; f.inquadrature.at(-1).a = [0, 3, 14]; },
   'lo Zero guarda dalla parte sbagliata': m => { gruppo(m, 'zero_a').rotta = 323; },
+}, 'op2-m1': {
+  'un\'arma finta che l\'aereo non ha': m => { m.giocatore.armi_finte = ['NOSE GUN']; },
+  'un\'ala contro l\'isola della nave': m => { m.giocatore.sul_ponte.lato = 9; },
+  'nessuno dice «adesso»': m => { for (const i of m.inneschi) if (i.id.startsWith('sale_')) i.se.di[0].secondi = 900; },
+  'si salta fuori dal mondo': m => { innesco(m, 'salto_baia').allora[0].pos = [-70000, 32, 3800]; },
+  'il salto senza la sua scritta': (m, t) => { delete t.testi['op2-m1.scritta.baia']; },
+  'il bimotore scopre anche chi vola dritto': m => { gruppo(m, 'bimotore').compito.scarto = [120, 60, 10]; },
+  'il bimotore che nessuno riconosce': m => { gruppo(m, 'bimotore').visto_come = undefined; },
+  'una fabbrica che quattro bombe non bastano a colpire': m => { for (const b of m.bersagli) b.bombe_per_cadere = 3; },
 }, 'op3-m3': {
   'gruppo che entra ma non era in attesa': m => { delete gruppo(m, 'zero_fronte').in_attesa; },
   'colpi della storia su una nave che non c\'è': m => { innesco(m, 'soryu_presa').allora[0].bersaglio = 'hiryu'; },

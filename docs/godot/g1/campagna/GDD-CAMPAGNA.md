@@ -103,7 +103,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante scegliendo l'attimo in cui la prua della nave sale. |
+| m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante nell'attimo in cui la prua della nave ricomincia a salire. |
 | m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Tornare indietro bassi, dopo la bomba, a guardare che cosa è stato colpito davvero: da quello che si riferisce dipende dove vanno i siluranti. |
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
 | m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
