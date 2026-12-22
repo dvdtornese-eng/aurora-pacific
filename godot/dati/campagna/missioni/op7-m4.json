@@ -55,12 +55,12 @@
  ],
 
  "obiettivi": [
-  { "id": "pilota", "genere": "principale", "testo": "op7-m4.obiettivo.pilota",
+  { "id": "pilota", "genere": "principale", "testo": "op7-m4.obiettivo.pilota", "segna": ["kingfisher"],
    "riesce": { "tipo": "distanza", "a": "kingfisher", "b": "uomo", "sotto_m": 40 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "preso_da_loro", "secondi": 0 },
     { "tipo": "dopo", "innesco": "kf_perso", "secondi": 0 } ] } },
-  { "id": "nave", "genere": "dinamico", "testo": "op7-m4.obiettivo.nave",
+  { "id": "nave", "genere": "dinamico", "testo": "op7-m4.obiettivo.nave", "segna": ["fumizuki"],
    "quando": { "tipo": "dopo", "innesco": "in_acqua", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "vira", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "preso_da_loro", "secondi": 0 } },
