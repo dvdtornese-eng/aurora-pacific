@@ -196,6 +196,8 @@ func _metti_giocatore(d: Dictionary) -> void:
 		_metti_muri(m)
 		giocatore.modello = m
 	carica(giocatore, StringName(d.get("carico", "")))
+	for torretta: String in d.get("armi_finte", []):
+		dn.armamento.ammutolisci(torretta)
 	aerei.append(giocatore)
 	var g: GruppoMissione = GruppoMissione.new()
 	g.nome = &"giocatore"
