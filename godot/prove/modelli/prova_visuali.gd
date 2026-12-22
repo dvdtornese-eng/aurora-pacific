@@ -5,6 +5,8 @@ extends Prova
 const CARTELLA: String = "res://mezzi/aerei/"
 ## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
 const SENZA_CRUSCOTTO: Array[String] = ["f6f"]
+## fessure trovate il 22/12 e non ancora chiuse, coi raggi che passano oggi: non devono crescere, e chi le chiude toglie il nome da qui
+const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "b25": 42, "sbd": 26, "p51": 42 }
 const DA_FUORI: Array[Regia.Vista] = [Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]
 
 
@@ -48,6 +50,30 @@ func prova_cabina_chiusa() -> void:
 		verifica(buchi <= raggi * 0.04, "%s, cabina: in basso si vede fuori attraverso l'aereo (%d raggi su %d)" % [id, buchi, raggi])
 		verifica(aria >= 0.12, "%s, cabina: qualcosa a %.2f m dagli occhi" % [id, aria])
 		verifica(q[&"sopra"] <= 0.6, "%s, cabina: davanti non si vede fuori (%d%% coperto)" % [id, roundi(q[&"sopra"] * 100)])
+		v.free()
+
+
+## Da fuori, accanto al pilota (l'inquadratura del filmato e dell'hangar), oltre il vetro si vede l'altra fiancata da dentro, mai il cielo
+## attraverso la lamiera: il 22/12 all'F4U mancava una striscia fra la fiancata e la rotaia del tettuccio
+func prova_fiancate_chiuse_da_fuori() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi"):
+			continue
+		var v: VistaAereo = _monta(id)
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var occhi: Vector3 = v.punto(&"occhi")
+		var bucati: int = 0
+		var raggi: int = 0
+		for lato: float in [-1.0, 1.0]:
+			var da: Vector3 = Vector3(occhi.x + lato * 1.9, occhi.y + 0.25, occhi.z)
+			for iz: int in 25:
+				for iy: int in 17:
+					var a: Vector3 = Vector3(occhi.x, occhi.y - 0.5 + iy * 0.04, occhi.z - 0.72 + iz * 0.06)
+					raggi += 1
+					if campo.bucato(da, (a - da).normalized()):
+						bucati += 1
+		nota("%s fiancate: %d raggi su %d passano la lamiera" % [id, bucati, raggi])
+		verifica(bucati <= FIANCATE_DA_CHIUDERE.get(id, raggi / 100), "%s: da fuori, accanto alla cabina, si guarda attraverso la fiancata (%d raggi su %d)" % [id, bucati, raggi])
 		v.free()
 
 
