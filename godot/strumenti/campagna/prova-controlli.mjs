@@ -7,6 +7,8 @@ const operazioni = leggi('campagna.json').operazioni;
 const innesco = (m, id) => m.inneschi.find(x => x.id === id), gruppo = (m, id) => m.gruppi.find(x => x.id === id), nave = (m, id) => m.navi.find(x => x.id === id);
 const GUASTI = { 'op1-m1': {
   'giocatore sotto terra': m => { m.giocatore.pos[1] = 200; },
+  'fumo di un colore che non c\'è': m => { m.ambiente.fumi[0].brucia = 'bianco'; },
+  'pioggia senza posto': m => { m.ambiente.rovesci = [[1000]]; },
   'camera sotto terra': (m, t, f) => { f.inquadrature[1].da[1] = -9; },
   'file che non dicono quante raffiche reggono': m => { delete m.bersagli.find(b => b.id === 'fila_3').raffiche_per_cadere; },
   'giro dalla parte che non c\'è': m => { gruppo(m, 'giro').compito.giro = 'avanti'; },
