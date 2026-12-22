@@ -33,6 +33,7 @@ var ordinato: Ordini.Ordine = Ordini.Ordine.NESSUNO   ## l'ordine del giocatore 
 var obbedisce: bool = true                      ## falso: la missione non lascia che il giocatore gli dia ordini (Ordini)
 enum Partenza { IN_VOLO, SUL_PONTE, FATTA }
 var partenza: Partenza = Partenza.IN_VOLO       ## SUL_PONTE finché non sono tutti in volo e riuniti (Portaerei); FATTA = è decollato da lì
+var fermi: bool = false                         ## parcheggiati sul ponte: non partono mai
 var staccato: float = 0.0                       ## s: quando si è staccato l'ultimo
 
 var sciolti: bool = false                       ## l'attacco coordinato è finito, o non è mai stato chiesto: ognuno per sé (Insieme)

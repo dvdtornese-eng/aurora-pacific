@@ -205,7 +205,7 @@ func _draw() -> void:
 	var tutte: Array[Array] = _misura()
 	var x: float = riquadro.position.x
 	draw_set_transform(Vector2(0.0, sposta * k))
-	targa(riquadro, 8.0, 0.5 * _alfa)
+	targa(riquadro, 8.0, 0.5, _alfa)
 	disco(Vector2(x + 12.0, 13.0), 3.5, Color(AMBRA, _alfa))
 	anello(Vector2(x + 12.0, 13.0), 6.0, Color(AMBRA, 0.45 * _alfa), 1.0)
 	var y: float = 4.0

@@ -38,13 +38,19 @@ static func punto(v: VistaMezzo, locale: Vector3, cosa: StringName = &"") -> Vec
 	return scelto
 
 
-## da dove esce il fumo del motore: appena dietro l'elica (la prima, se sono più d'una)
-static func motore(v: VistaMezzo) -> Vector3:
+## da dove esce il fumo del motore: appena dietro l'elica. Se le eliche sono più d'una, quella dalla parte di `qui` (metri nell'aereo)
+static func motore(v: VistaMezzo, qui: Vector3 = Vector3.ZERO) -> Vector3:
 	if v.scheda == null:
 		return Vector3.ZERO
 	if v.scheda.punti.has(&"scarichi"):
 		var s: Vector3 = v.scheda.punto(&"scarichi")
-		return Vector3(s.x if v.scheda.punti.get(&"eliche", []).size() > 1 else 0.0, s.y, s.z)
+		if v.scheda.punti.get(&"eliche", []).size() < 2:
+			return Vector3(0.0, s.y, s.z)
+		for i: int in range(1, v.scheda.punti[&"scarichi"].size()):
+			var altro: Vector3 = v.scheda.punto(&"scarichi", i)
+			if absf(altro.x - qui.x) < absf(s.x - qui.x):
+				s = altro
+		return s
 	return Vector3(0.0, v.scheda.centro.y * 0.5, v.scheda.centro.z - v.scheda.misure.z * 0.5 + 1.8)
 
 
