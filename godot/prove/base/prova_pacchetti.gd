@@ -49,6 +49,7 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://dati/mappe/midway.bin"), &"mappa-midway", "le quote")
 	uguale(Taglio.di("res://dati/mappe/midway.json"), Taglio.PARTENZA, "che la mappa c'è lo si sa subito")
 	uguale(Taglio.di("res://isole/dati/midway/normali_largo.webp"), &"mappa-midway", "le immagini dell'isola con le sue quote")
+	uguale(Taglio.di("res://mezzi/citta/tokyo/tokyo.glb"), &"citta-tokyo", "le case vere")
 	uguale(Taglio.di("res://personaggi/voci/en/op3-m1_briefing.res"), &"voci-op3-m1", "le voci di una missione")
 	uguale(Taglio.di("res://effetti/rottami/maglie/a6m.res"), Taglio.MAI, "i rottami pieni sono dei computer")
 	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), Taglio.MAI, "il volto pieno anche")
@@ -82,6 +83,10 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 		SchedaMezzo.ripieghi = prima
 		var mappa: String = AmbienteMissione.mappa(m)
 		verifica(mappa == "" or StringName("mappa-" + mappa) in suoi, "%s: chiede la mappa %s" % [id, mappa])
+	# e le mappe con le case vere le fanno arrivare: senza, la città resterebbe dipinta
+	for mappa: String in ["tokyo", "kanoya"]:
+		var suoi: Array[StringName] = Pacchetti.della_missione({"id": "finta", "ambiente": {"mappa": mappa}})
+		verifica(&"citta-tokyo" in suoi, "%s: chiede le sue case" % mappa)
 
 
 ## `solo_suoi`: si parte solo dai file di quei pacchetti (nell'elenco ci sono anche quelli degli altri)
@@ -239,6 +244,25 @@ func prova_il_volo_si_prepara_quando_e_arrivato() -> void:
 	Pacchetti.usa(null)
 
 
+## una missione che non ha niente da scaricare (i suoi pacchetti sono già qui per un'altra) va preparata lo stesso: l'apertura nel
+## browser prepara solo il menu, e terreno e navi si compilerebbero in battaglia
+func prova_nel_browser_si_prepara_anche_chi_non_ha_niente_da_scaricare() -> void:
+	var g: Principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
+	radice.add_child(g)
+	await fotogrammi(2)
+	g.scegli(&"op3-m1")
+	verifica(await g._fai_arrivare() and g._preparate.is_empty(), "dove il gioco è intero ci ha già pensato l'apertura")
+	PaginaWeb.web = true
+	var esito: Array[bool] = []
+	(func() -> void: esito.append(await g._fai_arrivare())).call()
+	verifica(g._scarico != null and is_zero_approx(g._scarico.arrivo), "nel browser si prepara adesso, e la barra è tutta della preparazione")
+	await _finche(func() -> bool: return not esito.is_empty(), 60)
+	verifica(esito == [true] and g._preparate.has(&"op3-m1") and g._scarico == null, "fatto: ci si ricorda che è pronta")
+	verifica(await g._fai_arrivare() and g._scarico == null, "e la seconda volta non si aspetta niente")
+	PaginaWeb.web = false
+	g.queue_free()
+
+
 func _fasi(p: Preparazione, fai: Callable) -> Array:
 	var viste: Array = []
 	p.avanzata.connect(func(_f: float, g: StringName) -> void:
@@ -297,8 +321,8 @@ func prova_scelta_un_altra_missione_si_lascia_quella_di_prima() -> void:
 	DirAccess.remove_absolute(via)
 
 
-func _finche(vero: Callable) -> void:
-	var fine: int = Time.get_ticks_msec() + 8000
+func _finche(vero: Callable, secondi: int = 8) -> void:
+	var fine: int = Time.get_ticks_msec() + secondi * 1000
 	while not vero.call() and Time.get_ticks_msec() < fine:
 		await fotogrammi(1)
-	verifica(vero.call(), "succede entro 8 secondi")
+	verifica(vero.call(), "succede entro %d secondi" % secondi)

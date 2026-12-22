@@ -13,6 +13,7 @@ const GUASTI = { 'op1-m1': {
   'file che non dicono quante raffiche reggono': m => { delete m.bersagli.find(b => b.id === 'fila_3').raffiche_per_cadere; },
   'giro dalla parte che non c\'è': m => { gruppo(m, 'giro').compito.giro = 'avanti'; },
   'armi che non esistono': m => { m.giocatore.armi_cariche = 'coda'; },
+  'armi che quell\'aereo non ha da sole': m => { m.giocatore.armi_cariche = 'muso'; },
   'velocità che un P-40 non raggiunge': m => { innesco(m, 'veloce').se.di[0].almeno = 250; },
   'chi non fa niente vince a tempo': m => { innesco(m, 'rompono').se.di[0] = { tipo: 'dopo', innesco: 'veloce', secondi: 60 }; },
   'nessuno risponde alla torre': m => { innesco(m, 'siamo_tre').se.di[1].stato = 'fallito'; },
@@ -37,6 +38,7 @@ const GUASTI = { 'op1-m1': {
   'un obiettivo che non dice dove andare': m => { delete m.obiettivi[0].segna; },
   'un segno che aspetta un innesco che non c\'è': m => { m.obiettivi[0].segna = [{ cosa: 'trasporto', dopo: 'mai' }]; },
 }, 'op1-m3': {
+  'si vince andando via, ma non si vede la strada': m => { delete m.obiettivi[0].poi; },
   'bombe che il motore non conosce': m => { m.giocatore.carico = 'bombe_60'; },
   'chi va dritto senza fare niente trova l\'isola': m => { m.giocatore.pos = [5822, 4270, -1452]; },
   'il Tre non trova mai l\'isola': m => { innesco(m, 'trovata_tre').se.di[0].secondi = 900; },
@@ -224,6 +226,7 @@ const GUASTI = { 'op1-m1': {
   'il bimotore che nessuno riconosce': m => { gruppo(m, 'bimotore').visto_come = undefined; },
   'una fabbrica che quattro bombe non bastano a colpire': m => { for (const b of m.bersagli) b.bombe_per_cadere = 3; },
 }, 'op3-m3': {
+  'la portaerei resta segnata quando bisogna andarsene': m => { m.obiettivi[0].segna = ['kaga']; },
   'gruppo che entra ma non era in attesa': m => { delete gruppo(m, 'zero_fronte').in_attesa; },
   'colpi della storia su una nave che non c\'è': m => { innesco(m, 'soryu_presa').allora[0].bersaglio = 'hiryu'; },
   'picchiatori che non si dividono': m => { gruppo(m, 'coda').quanti = 4; },
@@ -236,6 +239,10 @@ const GUASTI = { 'op1-m1': {
   'la voce di una pista che non c\'è': m => { innesco(m, 'sentiero_alto').se.nave = 'carney'; },
   'la torre aspetta una voce che non esiste': m => { innesco(m, 'pista_ancora_libera').se.di[1].innesco = 'sentiero_buonissimo'; },
   'nessuno torna a terra a prendere le bombe': m => { innesco(m, 'a_terra').se.di[1].dove = 'largo'; },
+}, 'op4-m2': {
+  'otto bombardieri su tre bersagli': m => { gruppo(m, 'betty_b').compito.bersagli.pop(); },
+  'il campo si perde quando ha già vinto': m => { m.obiettivi[0].fallisce.in_piedi.al_massimo = 0; },
+  'la seconda ondata non arriva': m => { innesco(m, 'altri_otto').se.di[0].secondi = 900; },
 } };
 
 function guai(id, rompi) {
