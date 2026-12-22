@@ -89,6 +89,22 @@ func prova_aereo_gia_tolto_esplode_da_aereo() -> void:
 	uguale(e.scoppi._posti[0].nome, &"aereo", "è lo scoppio di un aereo, non di un deposito")
 
 
+## visto nelle foto: quando il fumo diventa fuoco la scia di prima si chiudeva di colpo e restava un vuoto
+func prova_il_fuoco_comincia_dentro_il_fumo() -> void:
+	var fx: Effetti = _effetti()
+	_aereo(7)
+	fx.evento(_evento(Evento.Tipo.FUMO, 7, 1.0, &"nero"))
+	_passa(fx, 1.0)
+	fx.evento(_evento(Evento.Tipo.INCENDIO, 7, 1.0, &"serbatoio"))
+	_passa(fx, 0.04)
+	var s: EffettiAerei.Stato = fx.aerei._stati[7]
+	uguale(s.stile, &"brucia", "la scia nuova è il fuoco")
+	uguale(s.prima, &"fumo_scuro", "quella di prima esce ancora un attimo: le due punte si accavallano")
+	_passa(fx, 0.1)
+	uguale(s.prima, &"", "poi resta solo il fuoco")
+	fx.queue_free()
+
+
 ## visto nella missione vera: la fiamma del serbatoio e i colpi a segno stavano due metri davanti al muso
 func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 	var fx: Effetti = _effetti()
@@ -190,8 +206,8 @@ func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	_passa(e, 1.0)
 	uguale(e.nastri.vive(), 1, "il fumo che esce è un nastro continuo")
 	e.evento(_evento(Evento.Tipo.INCENDIO, 1, 1.0, &"serbatoio"))
-	_passa(e, 0.05)
-	uguale(e.nastri.vive(), 1, "quando prende fuoco la scia di prima si chiude subito, senza tagli")
+	_passa(e, 0.2)
+	uguale(e.nastri.vive(), 1, "quando prende fuoco la scia di prima si chiude dopo un attimo")
 
 
 func prova_gli_incendi_si_accendono_e_si_spengono() -> void:

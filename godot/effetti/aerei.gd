@@ -9,6 +9,7 @@ extends Node3D
 const FIAMME: int = 3                    ## posti in fondo al disegno, riscritti a ogni fotogramma per restare sull'aereo
 const RITMO: float = 21.0                ## sbuffi al secondo al massimo
 const PASSO: float = 4.5                 ## metri fra uno sbuffo e l'altro, se il ritmo lo permette
+const PASSAGGIO: float = 0.08            ## s in cui la scia di prima continua sotto quella nuova
 const LONTANO: float = 6000.0            ## oltre, niente sbuffi: resta il nastro
 const CARICO_VAPORE: float = 4.2         ## g a cui il vapore comincia a vedersi
 const FUMI: Dictionary[StringName, int] = {&"bianco": 0, &"vapore": 0, &"olio": 1, &"nero": 1}
@@ -19,6 +20,8 @@ class Stato:
 	var fumo: float = 0.0
 	var strato: int = 0
 	var stile: StringName = &""           ## il nastro che sta scrivendo
+	var prima: StringName = &""           ## quello di prima, che si assottiglia mentre comincia il nuovo
+	var prima_fino: float = 0.0
 	var fuoco: float = 0.0
 	var caduta: bool = false
 	var da: Vector3                       ## dove nasce, in metri nell'aereo
@@ -168,8 +171,19 @@ func _esce(s: Stato) -> void:
 	# uno stile diverso quando prende fuoco: è un'altra scia, che comincia da un altro punto dell'aereo
 	var stile: StringName = &"brucia" if s.fuoco > 0.0 or s.caduta else (&"fumo_scuro" if s.strato == 1 else &"fumo_chiaro")
 	if s.stile != stile and s.stile != &"":
-		nastri.stacca(s.id * 8 + 2, s.stile)      # la scia di prima si chiude subito, con la punta sfumata
+		if s.prima != &"":
+			nastri.stacca(s.id * 8 + 2, s.prima)
+		s.prima = s.stile
+		s.prima_fino = ora + PASSAGGIO
 	s.stile = stile
+	if s.prima != &"":
+		# le due punte sfumate si accavallano: chiudere la prima di colpo lasciava un vuoto di dieci metri nel fumo. Solo le punte,
+		# perché due nastri pieni uno sull'altro si disegnano a strisce (chi sta davanti cambia da un tratto all'altro)
+		if ora < s.prima_fino:
+			nastri.punto(s.id * 8 + 2, s.prima, pos, clampf(forza * (0.5 if mia else 1.0), 0.15, 1.0), lerpf(0.75, 1.0, forza))
+		else:
+			nastri.stacca(s.id * 8 + 2, s.prima)
+			s.prima = &""
 	nastri.punto(s.id * 8 + 2, stile, pos, clampf(forza * (0.5 if mia else 1.0), 0.15, 1.0), lerpf(0.75, 1.0, forza))
 	var vel: Vector3 = s.vista.mezzo.vel
 	var strada: float = s.pos.distance_to(pos)

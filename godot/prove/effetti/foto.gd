@@ -140,7 +140,8 @@ func _fai(e: Dictionary, centro: Vector3) -> void:
 	ev.vel = _v(e.get("vel", [0, 0, 0]))
 	if _viste.has(ev.chi):
 		var m: Mezzo = _viste[ev.chi].mezzo
-		ev.pos = m.pos + m.assetto * _v(e.get("locale", [0, 0, 0]))
+		# «locale» è un punto del modello; gli eventi veri parlano in metri dalla sagoma dei conti
+		ev.pos = m.pos + m.assetto * (_v(e.get("locale", [0, 0, 0])) - SulModello.scarto(_viste[ev.chi]))
 		ev.vel = m.vel
 	_effetti.evento(ev)
 	if e.get("sparisce", false) and _viste.has(ev.chi):
@@ -195,7 +196,7 @@ func _spara(r: Dictionary, a: Aereo, d: Dictionary, dt: float) -> void:
 		r["conto"] = float(r["conto"]) - 1.0
 		r["colpo"] = int(r["colpo"]) + 1
 		var bocca: Vector3 = bocche[int(r["colpo"]) % bocche.size()]
-		var e := Evento.new(Evento.Tipo.SPARO, a.pos + a.assetto * bocca)
+		var e := Evento.new(Evento.Tipo.SPARO, a.pos + a.assetto * (bocca - SulModello.scarto(_viste[a.id])))
 		e.passo = _passo
 		e.chi = a.id
 		e.nome = StringName(d["spara"])
