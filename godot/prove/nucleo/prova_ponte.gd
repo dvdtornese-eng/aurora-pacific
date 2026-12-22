@@ -103,6 +103,17 @@ func prova_fermo_sul_ponte() -> void:
 	nota("deriva %.4f m" % deriva)
 
 
+## l'isola comincia a 6 m dalla mezzeria e l'ala del B-25 arriva a 10,3: «lato» lo mette in fila più a sinistra
+func prova_spostato_di_lato() -> void:
+	var m: Dictionary = _dal_ponte("b25")
+	m["giocatore"]["sul_ponte"]["lato"] = -5
+	var b: Battaglia = _apri(m)
+	vicino(_da_bordo(b).x, Ponte.YORKTOWN["corsia"] - 5.0, 0.05, "sta cinque metri a sinistra della mezzeria")
+	verifica(_da_bordo(b).x + 10.3 < 6.0, "e l'ala non entra nell'isola")
+	_vola(b, 3.0)
+	vicino(_da_bordo(b).x, Ponte.YORKTOWN["corsia"] - 5.0, 0.05, "e lì resta")
+
+
 # ---- partire ----
 
 func prova_decollo() -> void:

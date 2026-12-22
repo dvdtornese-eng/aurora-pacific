@@ -24,3 +24,11 @@ func prova_tassafaronga() -> void:
 	verifica(b.storia.scattati.has(&"nessuno_difende"), "le mitragliere sotto le palme si fanno sentire")
 	verifica(b.storia.scattati.has(&"due_bruciano"), "due mucchi di casse bruciano")
 	verifica(b.per_nave[&"sasako"].bombe > 0, "il primo trasporto è colpito dagli altri")
+
+
+## quattro ondate, dodici aerei e un convoglio lento: chi sta a guardare perde quattro navi, il capo e il Tre arrivano vivi al dialogo della fine
+func prova_fino_al_tramonto() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-g2", 0.5, 2)
+	verifica(b.abbattuti(&"picchia", &"giocatore") + b.abbattuti(&"dal_sole", &"giocatore") >= 3, "i picchiatori li ferma lui")
+	verifica(b.storia.scattati.has(&"decidi_tu") and b.storia.scattati.has(&"uno_solo"), "la scelta fra le navi e il relitto, poi l'ultimo bombardiere")
+	verifica(b.storia.scattati.has(&"gli_dico"), "il Tre è vivo e fa la sua domanda")

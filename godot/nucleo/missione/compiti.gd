@@ -258,6 +258,8 @@ static func _su_una_nave(b: Battaglia, g: GruppoMissione, n: Nave) -> void:
 	var s: Vector3 = Campagna.punto(g.compito.get("scarto", [0, 0, 60]))
 	var dove: Vector3 = n.pos + n.avanti() * s.x + n.destra() * s.y + Vector3(0.0, s.z, 0.0)
 	var lontano: float = piano(dove, g.sq.capo.pos)
+	if s.z < 0.0:                                        # sotto il ponte: ci si butta contro, e il mare non lo ferma
+		g.sq.quota_minima = s.z
 	# troppo vicino e fuori dal muso: a girarle intorno stretto non ci arriva mai. Si allontana dritto e poi torna, più basso
 	var ora: Vector3 = _verso(g.sq.capo.vel, Vector3.FORWARD)
 	g.tappa = 1 if lontano < (3000.0 if g.tappa == 1 else 2200.0) and (g.tappa == 1 or _verso(dove - g.sq.capo.pos, ora).dot(ora) < 0.7) else 0
