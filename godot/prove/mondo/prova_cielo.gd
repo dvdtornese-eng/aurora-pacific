@@ -77,6 +77,15 @@ func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	verifica(Cielo.soglia_bagliore(false) < 2.0, "nel Mobile la soglia del bagliore sta sotto il massimo dell'immagine (2,0)")
 
 
+func prova_nel_browser_il_sole_non_fa_ombre() -> void:
+	# il renderer del browser somma il sole con le ombre ai colori già pronti per lo schermo: aerei e navi uscivano slavati
+	verifica(not Cielo.sole_con_ombre("gl_compatibility"), "nel browser il sole si disegna insieme al resto, senza secondo giro")
+	for metodo: String in ["forward_plus", "mobile"]:
+		verifica(Cielo.sole_con_ombre(metodo), "%s: il sole fa ombra" % metodo)
+	verifica(FileAccess.get_file_as_string("res://cielo/cielo.gd").contains("_sole.shadow_enabled = sole_con_ombre("),
+			"il profilo applica la scelta alla luce del sole")
+
+
 func prova_shader_e_processore_usano_gli_stessi_numeri() -> void:
 	var testo: String = FileAccess.get_file_as_string(INCLUSO)
 	verifica(testo.contains("const float ARIA_DENSITA = %s;" % "4.5e-5") and is_equal_approx(Cielo.ARIA_DENSITA, 4.5e-5),
@@ -352,14 +361,17 @@ func prova_i_colori_sono_gli_stessi_nel_browser() -> void:
 			if testo.contains("shader_type canvas_item"):
 				continue
 			visti += 1
-			var luce: bool = not testo.contains("#ifdef NEL_BROWSER")
-			var nel_browser: bool = false
+			var ramo: String = ""
 			for riga: String in testo.split("\n"):
-				if riga.begins_with("#"):
-					nel_browser = riga.contains("NEL_BROWSER")
+				if riga.begins_with("#ifdef NEL_BROWSER"):
+					ramo = "browser"
+				elif riga.begins_with("#else") and ramo == "browser":
+					ramo = "computer"
+				elif riga.begins_with("#endif"):
+					ramo = ""
 				var r: String = riga.strip_edges()
 				var scrive: bool = r.begins_with("ALBEDO") or r.begins_with("EMISSION") or (r.begins_with("COLOR") and testo.contains("shader_type sky"))
-				if scrive and (luce or nel_browser):
+				if scrive and ramo != "computer":
 					verifica(r.contains("= al_motore("), "%s/%s passa il colore da al_motore(): %s" % [cartella, file, r])
 				if r.contains("source_color"):
 					var nome: String = r.get_slice(" : ", 0).get_slice(" ", 2)
@@ -367,4 +379,21 @@ func prova_i_colori_sono_gli_stessi_nel_browser() -> void:
 							or testo.contains(" = texture(%s, " % nome) and testo.contains(".rgb = da_foto("), "%s/%s legge %s con da_foto()" % [cartella, file, nome])
 			if testo.contains("blend_premul_alpha"):
 				verifica(testo.contains("#if CURRENT_RENDERER == RENDERER_COMPATIBILITY\nrender_mode unshaded, blend_mix"), file + " nel browser si fonde con blend_mix")
+			# col sole che fa ombra quel renderer somma male luce e riempimento: vedi luce_tutta in comune/aria.gdshaderinc
+			if testo.contains("void light()"):
+				verifica(testo.contains("SPECULAR_LIGHT += luce_tutta(") and testo.contains("fog_disabled"), file + " nel browser mette tutto nella luce del sole")
+			verifica(not testo.contains("(quote,") or testo.count("(quote,") == testo.count("quota_di(quote,"), file + " legge le quote con quota_di()")
 	verifica(visti >= 9, "shader del mondo controllati: %d" % visti)
+
+
+## i due byte nei canali R e G devono dare la stessa quota della mappa a 16 bit
+func prova_le_quote_nel_browser_sono_esatte() -> void:
+	var valori: Array[int] = [0, 1, 255, 256, 4660, 40000, 65279, 65535]
+	var byte := PackedByteArray()
+	byte.resize(16)
+	for i: int in valori.size():
+		byte.encode_u16(i * 2, valori[i])
+	var img: Image = GrigliaQuote.in_due_canali(Image.create_from_data(4, 2, false, Image.FORMAT_R16, byte))
+	for i: int in valori.size():
+		var c: Color = img.get_pixel(i % 4, i / 4)
+		verifica(int(round(c.r * 255.0) + round(c.g * 255.0) * 256.0) == valori[i], "quota %d in due canali" % valori[i])

@@ -19,6 +19,7 @@ var _vista_da: float = 0.0
 var _dietro: bool = false            ## l'ultima cosa detta a `guarda_dietro`
 var _sguardo: bool = false           ## lo sguardo della regia l'ha spostato il dito
 var _nel_filmato: float = -1.0       ## da quanti secondi c'è un filmato; -1 = nessuno
+var _puntatore_preso: bool = false   ## nel browser: il mouse è nostro finché Esc non lo libera
 @onready var hud: HudVolo = $Hud
 
 
@@ -31,6 +32,9 @@ func _ready() -> void:
 	Sessione.partita_finita.connect(_partita_finita)
 	Sessione.partita_chiusa.connect(_partita_chiusa)
 	get_viewport().size_changed.connect(_schermo_cambiato)
+	Input.joy_connection_changed.connect(_controller_cambiato)
+	PaginaWeb.ascolta(_pagina_cambiata)
+	PaginaWeb.schermo_acceso(true)
 	hud.visible = Sessione.partita != null
 
 
@@ -58,6 +62,7 @@ func fotogramma(delta: float) -> void:
 	var a: float = 0.0 if hud.filmato else minf(hud.modulate.a + delta / COMPARE, 1.0)
 	hud.modulate = Color(a, a, a, a)
 	_camera(delta)
+	_puntatore_perso()
 	hud.aggiorna(delta)
 
 
@@ -179,9 +184,34 @@ func cambia_visuale() -> void:
 		regia.cambia_vista()
 
 
+## nel browser Esc libera il puntatore e il tasto non arriva al gioco: chi l'ha premuto voleva la pausa
+func _puntatore_perso() -> void:
+	if not PaginaWeb.web:
+		return
+	var preso: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if _puntatore_preso and not preso:
+		apri_pausa()
+	else:
+		_puntatore_preso = preso
+
+
+## il controller si è spento o è fuori portata: l'aereo non resta senza pilota
+func _controller_cambiato(quale: int, collegato: bool) -> void:
+	var c: ComandiGiocatore = _comandi()
+	if not collegato and c != null and c.controller_perso(quale):
+		apri_pausa()
+
+
+## nel browser: altra app, altra scheda, telefono bloccato
+func _pagina_cambiata(in_vista: bool) -> void:
+	if not in_vista:
+		apri_pausa()
+
+
 ## lascia tutti i comandi e il puntatore
 func _rilascia() -> void:
 	_vista_dito = -1
+	_puntatore_preso = false
 	_guarda_dietro(false)
 	if _sguardo:
 		regia.sguardo = Vector2.ZERO
@@ -259,5 +289,7 @@ func _notification(cosa: int) -> void:
 
 
 func _exit_tree() -> void:
+	PaginaWeb.non_ascoltare(_pagina_cambiata)
+	PaginaWeb.schermo_acceso(false)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

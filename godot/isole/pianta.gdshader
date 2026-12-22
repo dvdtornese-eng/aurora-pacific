@@ -2,7 +2,11 @@
 // grigiastri, mai verde prato), vento leggero, normali gonfiate perché la chioma prenda luce come un volume. Vicino al
 // limite di distanza la pianta si rimpicciolisce fino a sparire, così non salta. Una lettura di texture per pixel.
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_disabled, ambient_light_disabled, fog_disabled;      // l'aria la mette light(): vedi luce_tutta in aria.gdshaderinc
+#else
 render_mode cull_disabled, ambient_light_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
@@ -18,6 +22,9 @@ uniform bool piena = false;          // senza ritaglio (blocchi di corallo)
 uniform bool cartoncino = false;     // la casuarina lontana: la fotografia dell'albero vero, di lato o dall'alto, girata verso la camera
 uniform bool canna = false;          // canna da zucchero: cartoncini chiari come il campo
 uniform bool casuarina = false;      // chioma a pennacchi, rada, verde grigio su tronco chiaro
+uniform float cella = 128.0;         // solo `cartoncino`: lato delle celle, e fra quali distanze (celle, albero) c'è la fotografia
+uniform float celle_da = 0.0;
+uniform float celle_a = 1e6;
 uniform float sfuma = 0.0;           // distanza alla quale sparisce (0 = mai)
 
 varying vec3 mondo;
@@ -26,6 +33,9 @@ varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float alto;
 varying float ombra_nubi;
+#ifdef NEL_BROWSER
+varying vec3 v_riempie;             // da fragment() a light(): la luce del cielo
+#endif
 
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
@@ -66,7 +76,11 @@ void vertex() {
 		bool sopra = verso.y > 0.64;
 		vec3 destra = normalize(cross(vec3(0.0, 1.0, 0.0), verso) + vec3(1e-5, 0.0, 0.0));
 		vec3 su = sopra ? cross(verso, destra) : vec3(0.0, 1.0, 0.0);
+		// la cella di questo albero è vicina: lì c'è il modello vero, la fotografia si chiude in un punto
+		vec2 mia = (floor((base.xz + origine.xz) / cella) + 0.5) * cella - origine.xz;
+		bool vero = celle_da > 0.0 && distance(vec3(mia.x, -origine.y, mia.y), CAMERA_POSITION_WORLD) < celle_da;
 		vec2 grande = sopra ? vec2(largo) * FOTO_LATO.x : vec2(largo * FOTO_LATO.x, lungo * FOTO_LATO.y);
+		grande *= vero ? 0.0 : 1.0 - smoothstep(celle_a * 0.85, celle_a, distance(base, CAMERA_POSITION_WORLD));
 		mondo = mezzo + (destra * q.x * grande.x + su * q.y * grande.y) * 0.5;
 		// la chioma prende luce come un volume: normale che gira dai bordi verso la camera
 		n_mondo = normalize(destra * q.x * 0.9 + su * q.y * 0.7 + verso * 0.6 + vec3(0.0, 0.35, 0.0));
@@ -84,7 +98,7 @@ void fragment() {
 	t.rgb = da_foto(t.rgb);
 	vec3 verde_suo = da_foto(tinta);
 	float lum = dot(t.rgb, vec3(0.3, 0.6, 0.1));
-	float verde = smoothstep(0.96, 1.12, t.g / max(t.r, 0.004));
+	float verde = quanto_foglia(t.rgb);
 	vec3 foglie = verde_suo * clamp(lum * 9.0, 0.45, 1.9);
 	vec3 col;
 	if (piena) {
@@ -104,7 +118,7 @@ void fragment() {
 			legno = CASUARINA_LEGNO * lum;
 			ALPHA *= verde > 0.5 ? casuarina_aghi(UV) : 1.0;
 		}
-		col = mix(legno, mix(t.rgb, foglie, quanto_tinta), verde);
+		col = mix(legno, mix(FOGLIA_VERA * lum, foglie, quanto_tinta), verde);
 	}
 	col *= COLOR.rgb;
 	// la chioma rada lascia passare il cielo: meno ombra verso il basso
@@ -123,8 +137,12 @@ void fragment() {
 		// controluce l'ombra propria e quelle degli altri rami la farebbero nera: il cielo passa fra gli aghi
 		riempie *= 1.9;
 	}
-	EMISSION = al_motore(riempie);
+#ifdef NEL_BROWSER
+	v_riempie = riempie;
+#else
+	EMISSION = riempie;
 	FOG = v_aria;
+#endif
 }
 
 void light() {
@@ -138,5 +156,10 @@ void light() {
 	}
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
 	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;
-	DIFFUSE_LIGHT += (diffusa + attraverso) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	vec3 arriva = (diffusa + attraverso) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+#ifdef NEL_BROWSER
+	SPECULAR_LIGHT += luce_tutta(arriva * ALBEDO, LIGHT, VIEW_MATRIX, v_riempie, v_aria);
+#else
+	DIFFUSE_LIGHT += arriva;
+#endif
 }

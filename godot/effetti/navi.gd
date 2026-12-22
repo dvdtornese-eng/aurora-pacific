@@ -59,7 +59,7 @@ var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var telefono: bool = p.renderer != &"forward_plus"
+	var telefono: bool = p.leggero()
 	massimo = 5 if telefono else 10
 	focolai = 2 if telefono else 3
 	_passo_schiuma = 6.0 if telefono else 3.5

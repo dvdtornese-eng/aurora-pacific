@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio e i pensieri li dicono gli inneschi della missione, così si sentono anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op2-g1",
+ "comandi_fermi": true,
+ "vero": "La Shoho fra quattro incrociatori, sotto un cielo quasi aperto; in volo sopra di lei pochi caccia, due con il carrello fisso; tre bombardieri in picchiata davanti a tutti gli altri.",
+ "inventato": "Il pilota, le distanze e il posto esatto di ogni nave.",
+ "inquadrature": [
+  { "dura": 3.8, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-150, 46, 250], "a": [-120, 58, 200], "guarda": [0, 12, -20], "fov": [46, 42], "mano": 0.15,
+   "in_piedi": { "da": [-190, 70, 340], "a": [-160, 84, 290], "guarda": [0, 12, -20], "fov": [56, 52] },
+   "nota": "La portaerei da poppa, bassa, senza torre: la scia bianca comincia a piegare. Suono: turbine, vento, una campana d'allarme sotto coperta." },
+  { "dura": 3.0, "camera": "legata", "chi": "gregario_2", "assetto": "rotta", "da": [9, 1.2, -11], "a": [7, 0.4, -8.5], "guarda": [0, 0, 1], "fov": [44, 40], "vicino": 0.2, "mano": 0.35,
+   "in_piedi": { "da": [7.5, 2.0, -15], "a": [6, 1.0, -12], "guarda": [0, 0, 1], "fov": [54, 50] },
+   "nota": "Un vecchio A5M con il carrello fisso, da davanti: sale. Suono: un motore più roco, il vento nelle gambe del carrello." },
+  { "dura": 2.8, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-13, 5, -30], "a": [-9, 3.5, -22], "guarda": [2, 0, 8], "fov": [44, 40], "mano": 0.25,
+   "in_piedi": { "da": [-9, 7, -38], "a": [-7, 5, -29], "guarda": [1, 0, 6], "fov": [56, 52] },
+   "nota": "I tre bombardieri davanti, che vengono verso di noi; dietro, piccoli, tutti gli altri. Suono: motori regolari, sempre più forti." },
+  { "dura": 2.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [3.6, 2.0, -5.2], "a": [3.2, 1.8, -4.5], "guarda": [0, 0.7, 0.4], "fov": [36, 32], "vicino": 0.1, "mano": 0.25,
+   "in_piedi": { "da": [2.4, 2.0, -5.6], "a": [2.0, 1.8, -4.8], "guarda": [0, 0.7, 0.4], "fov": [48, 44] },
+   "nota": "Chi vola, da vicino, dietro il tettuccio. Suono: il motore attutito e il respiro." },
+  { "dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.4, 3.0, 11.5], "guarda": [0, -1.5, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4.2, 4.2, 16], "guarda": [0, -2, -30], "fov": [58, 60] },
+   "nota": "Dalla coda del giocatore la camera si ferma dove comincia il gioco: il capo a destra, i tre bombardieri che passano davanti. Suono: una nota tenuta, bassa." }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+ "id": "tarawa",
+ "nome": "Tarawa e Betio, 20 novembre 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -10240.0,
+  -34560.0,
+  40960.0,
+  40960.0
+ ],
+ "passo": 20.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 40.0,
+ "file": "tarawa.bin",
+ "origine": {
+  "lat": 1.3562,
+  "lon": 172.93
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "betio",
+   "tipo": "corallo",
+   "centro": [
+    -100.0,
+    70.0
+   ],
+   "direzione": [
+    0.99452,
+    0.10453
+   ],
+   "lunghezza": 1340.0,
+   "larghezza": 56.0,
+   "quota": 3.0
+  }
+ ],
+ "punti": {
+  "betio": [
+   -100.0,
+   3.0,
+   70.0
+  ],
+  "molo": [
+   150.0,
+   0.7,
+   -420.0
+  ],
+  "spiaggia_rossa_1": [
+   -800.0,
+   4.1,
+   -200.0
+  ],
+  "spiaggia_rossa_2": [
+   -200.0,
+   3.4,
+   -230.0
+  ],
+  "spiaggia_rossa_3": [
+   420.0,
+   4.0,
+   -215.0
+  ],
+  "spiaggia_verde": [
+   -1290.0,
+   2.9,
+   0.0
+  ],
+  "bairiki": [
+   6010.0,
+   4.4,
+   2960.0
+  ],
+  "bonriki": [
+   24600.0,
+   3.4,
+   -1600.0
+  ],
+  "buariki": [
+   3500.0,
+   4.6,
+   -28500.0
+  ],
+  "laguna": [
+   6500.0,
+   0.0,
+   -9000.0
+  ],
+  "passo": [
+   -3500.0,
+   0.0,
+   -6500.0
+  ],
+  "trasporti": [
+   -9000.0,
+   0.0,
+   -9500.0
+  ],
+  "largo_ovest": [
+   -9800.0,
+   0.0,
+   2500.0
+  ],
+  "largo_sud": [
+   1000.0,
+   0.0,
+   6000.0
+  ]
+ },
+ "strade": {
+  "giro_nord": [
+   [
+    -740,
+    -10
+   ],
+   [
+    -560,
+    -110
+   ],
+   [
+    -150,
+    -150
+   ],
+   [
+    280,
+    -60
+   ],
+   [
+    560,
+    130
+   ]
+  ],
+  "giro_sud": [
+   [
+    -740,
+    -10
+   ],
+   [
+    -480,
+    130
+   ],
+   [
+    -60,
+    200
+   ],
+   [
+    330,
+    220
+   ],
+   [
+    560,
+    130
+   ]
+  ],
+  "coda": [
+   [
+    560,
+    130
+   ],
+   [
+    1100,
+    330
+   ],
+   [
+    1650,
+    650
+   ],
+   [
+    2200,
+    960
+   ]
+  ],
+  "molo": [
+   [
+    148,
+    -320
+   ],
+   [
+    100,
+    -240
+   ],
+   [
+    20,
+    -140
+   ]
+  ],
+  "sud": [
+   [
+    5000,
+    2900
+   ],
+   [
+    8000,
+    2700
+   ],
+   [
+    11500,
+    900
+   ],
+   [
+    14500,
+    -200
+   ],
+   [
+    20000,
+    -900
+   ],
+   [
+    25200,
+    -900
+   ]
+  ]
+ },
+ "da_verificare": [
+  "riva di Betio nel 1943 disegnata a mano",
+  "posto e verso esatti della pista e dei raccordi",
+  "scogliera a ovest, passaggio e fondali della laguna disegnati a mano",
+  "larghezza del molo (qui un argine)"
+ ]
+}

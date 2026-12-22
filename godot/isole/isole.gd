@@ -111,6 +111,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 	_alto = TerrenoAlto.new()
 	_alto.prepara(_globale.x0, _globale.z0, _globale.nx * _globale.passo, int(info["albero"]["livelli"]),
 			GrigliaQuote.apri_gz(cartella + "albero.bin"), largo)
+	_alto.unita = info["albero"].get("unita", 0.1)
 	for nome: String in info["aree"]:
 		var a: Dictionary = info["aree"][nome]
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
@@ -190,10 +191,10 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		return
 	_terreno.imposta_profilo(p)
 	_piante.imposta_profilo(p)
-	if (p.renderer == &"mobile") != _ridotte:
-		_vesti(p.renderer == &"mobile")
+	if p.leggero() != _ridotte:
+		_vesti(p.leggero())
 	for m: ShaderMaterial in _materiali:
-		m.set_shader_parameter(&"rilievo_fine", p.renderer != &"mobile")
+		m.set_shader_parameter(&"rilievo_fine", not p.leggero())
 		m.set_shader_parameter(&"chiome_da", p.piante_raggio * PianteIsole.FINE_CESPUGLI)
 
 

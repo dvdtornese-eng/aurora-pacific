@@ -7,6 +7,9 @@ extends Node3D
 enum { CASUARINA, CESPUGLIO, ERBA, PALMA, ROCCIA }
 ## altezza massima ammessa dell'erba, in metri (la controlla la prova)
 const ERBA_MASSIMA := 0.9
+## quante celle di fila stanno in un nodo solo, per le specie che si spengono pianta per pianta (lo fa lo shader con
+## `sfuma`): l'erba e i sassi sono pochi per cella e riempivano la scena di nodi quasi vuoti
+const CELLE_UNITE: Dictionary[int, int] = {ERBA: 2, ROCCIA: 4}
 ## i cespugli si vedono fino a questa parte del raggio delle piante; oltre li disegna il terreno
 const FINE_CESPUGLI := 0.16
 ## allargamento e altezza del modello per specie, sopra la scala cotta
@@ -97,7 +100,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for f: Node in get_children():
 		f.queue_free()
 	var r: float = p.piante_raggio
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.leggero()
+	var sassi: float = 0.35 if telefono else 0.7
 	# per specie: [maglia, da, a, sfuma (0 = no), parte delle piante, ombre]
 	var livelli: Array[Array] = [
 		[["albero", 0.0, r * 0.07, 0.0, 1.0, true], ["albero-media", r * 0.07, r * 0.22, 0.0, 1.0, not telefono],
@@ -105,7 +109,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		[["cesp", 0.0, r * 0.035, 0.0, 1.0, true], ["cesp-media", r * 0.035, r * FINE_CESPUGLI, r * FINE_CESPUGLI, 1.0, false]],
 		[["ciuffo", 0.0, p.erba_raggio, p.erba_raggio, 1.0, false]],
 		[["palma", 0.0, r * 0.08, 0.0, 1.0, true], ["palma-media", r * 0.08, r, r, 1.0, false]],
-		[["roccia-media", 0.0, r * 0.7, r * 0.7, 1.0, false]],
+		[["roccia-media", 0.0, r * sassi, r * sassi, 1.0, false]],
 	]
 	for specie: int in livelli.size():
 		for l: Array in livelli[specie]:
@@ -113,14 +117,47 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 			if fino <= 0.0:
 				continue
 			var materiale: ShaderMaterial = _materiale(specie, l[0], l[3])
+			if l[0] == "lontano":
+				_tutte_insieme(specie, materiale, l[1], fino)
+				continue
+			var densita: float = (1.0 if specie == ROCCIA or specie == CASUARINA else p.piante_densita) * float(l[4])
+			var unite: int = CELLE_UNITE.get(specie, 1)
+			if unite > 1:
+				for g: Dictionary in _unisci(specie, unite, densita):
+					_gruppo(g, g["n"], _maglie[l[0]], materiale, l[1], fino + _cella * unite * 0.75, l[5])
+				continue
 			for g: Dictionary in _gruppi:
 				if int(g["specie"]) != specie:
 					continue
-				var densita: float = 1.0 if specie == ROCCIA or specie == CASUARINA else p.piante_densita
-				var n: int = maxi(1, int(int(g["n"]) * densita * float(l[4])))
+				var n: int = maxi(1, int(int(g["n"]) * densita))
 				# il nodo si spegne a distanza misurata dal centro della cella: con lo sfumare si allarga di mezza cella
 				var margine: float = _cella * 0.75 if float(l[3]) > 0.0 else 0.0
 				_gruppo(g, n, _maglie[l[0]], materiale, l[1], fino + margine, l[5])
+
+
+## le celle di una specie messe insieme a quadrati di `lato` celle: di ognuna restano solo le piante volute dalla densità
+func _unisci(specie: int, lato: int, densita: float) -> Array[Dictionary]:
+	var insieme: Dictionary[Vector2i, Dictionary] = {}
+	for g: Dictionary in _gruppi:
+		if int(g["specie"]) != specie:
+			continue
+		var cella := Vector2i(g["cx"], g["cz"])
+		var quadrato := Vector2i(floori(cella.x / float(lato)), floori(cella.y / float(lato)))
+		# il centro del quadrato, in celle (con la mezza cella di `_gruppo`)
+		var centro: Vector2 = Vector2(quadrato * lato) + Vector2.ONE * (lato - 1) * 0.5
+		var sposta: Vector2 = (Vector2(cella) - centro) * _cella
+		if not insieme.has(quadrato):
+			insieme[quadrato] = {"cx": centro.x, "cz": centro.y, "lato": lato, "n": 0, "righe": PackedFloat32Array()}
+		var n: int = maxi(1, int(int(g["n"]) * densita))
+		var righe: PackedFloat32Array = (g["righe"] as PackedFloat32Array).slice(0, n * 16)
+		for i: int in n:
+			righe[i * 16 + 3] += sposta.x
+			righe[i * 16 + 11] += sposta.y
+		var tutte: PackedFloat32Array = insieme[quadrato]["righe"]
+		tutte.append_array(righe)
+		insieme[quadrato]["righe"] = tutte
+		insieme[quadrato]["n"] = int(insieme[quadrato]["n"]) + n
+	return insieme.values()
 
 
 func _gruppo(g: Dictionary, n: int, maglia: Mesh, materiale: ShaderMaterial, da: float, a: float, ombre: bool) -> void:
@@ -134,10 +171,44 @@ func _gruppo(g: Dictionary, n: int, maglia: Mesh, materiale: ShaderMaterial, da:
 	var i := MultiMeshInstance3D.new()
 	i.multimesh = mm
 	i.material_override = materiale
-	i.position = Vector3((int(g["cx"]) + 0.5) * _cella, 0.0, (int(g["cz"]) + 0.5) * _cella)
+	i.position = Vector3((float(g["cx"]) + 0.5) * _cella, 0.0, (float(g["cz"]) + 0.5) * _cella)
 	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	i.visibility_range_begin = da
 	i.visibility_range_end = a
+	# il centro è quello della cella: da lì il motore misura la distanza, e lo shader degli alberi lontani fa lo stesso conto
+	var mezzo := Vector3(_cella * float(g.get("lato", 1)) * 0.5 + 8.0, 40.0, _cella * float(g.get("lato", 1)) * 0.5 + 8.0)
+	i.custom_aabb = AABB(-mezzo, mezzo * 2.0)
+	add_child(i)
+
+
+## gli alberi lontani di tutta l'isola in un ordine solo alla scheda (erano uno per cella: 150 ordini per duemila triangoli, e
+## nel browser gli ordini costano più dei triangoli). Le celle vicine, che hanno l'albero vero, le salta lo shader
+func _tutte_insieme(specie: int, materiale: ShaderMaterial, da: float, a: float) -> void:
+	var righe := PackedFloat32Array()
+	for g: Dictionary in _gruppi:
+		if int(g["specie"]) != specie:
+			continue
+		var r: PackedFloat32Array = (g["righe"] as PackedFloat32Array).duplicate()
+		for i: int in int(g["n"]):
+			r[i * 16 + 3] += (int(g["cx"]) + 0.5) * _cella
+			r[i * 16 + 11] += (int(g["cz"]) + 0.5) * _cella
+		righe.append_array(r)
+	if righe.is_empty():
+		return
+	materiale.set_shader_parameter(&"cella", _cella)
+	materiale.set_shader_parameter(&"celle_da", da)
+	materiale.set_shader_parameter(&"celle_a", a)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _maglie["lontano"]
+	mm.instance_count = righe.size() / 16
+	mm.buffer = righe
+	var i := MultiMeshInstance3D.new()
+	i.multimesh = mm
+	i.material_override = materiale
+	i.visibility_range_end = a + mm.get_aabb().size.length() * 0.5
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(i)
 
 

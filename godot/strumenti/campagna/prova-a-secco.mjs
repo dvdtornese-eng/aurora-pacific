@@ -3,7 +3,7 @@
 // né se i duelli durano così: quello lo dice il gioco. Che cosa fanno i giocatori finti sta in copioni/<id>.mjs, uno per missione.
 // Uso: node godot/strumenti/campagna/prova-a-secco.mjs [id] [--racconta[=giocatore]]
 import { pathToFileURL } from 'node:url';
-import { elencoMissioni, leggi, vera } from './missione.mjs';
+import { alPosto, elencoMissioni, leggi, vera } from './missione.mjs';
 
 const DT = 0.1;                         // il motore valuta gli inneschi ogni 6 passi da 1/60
 const NODO = 0.5144;                    // m/s
@@ -16,6 +16,7 @@ const COLPO_D_ALA = 0.75;               // secondi fra un colpo d'ala e l'altro
 const VIRA = 2.2;                        // gradi al secondo: quanto vira una nave a cui la missione dà una rotta nuova, come il Fubuki nel motore vero
 const FRENA = 0.2 / 0.5144, PRENDE = 0.12 / 0.5144;   // nodi al secondo: come nucleo/missione/navigazione.gd
 const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
+const SPARISCE = 110;                  // secondi: una nave che affonda è ancora lì, ferma, finché l'acqua non la copre (nucleo/missione/navigazione.gd)
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
 const primaDiPicchiare = (da, a) => (da - a) / Math.tan(RIPIDA);   // metri sul piano che servono per scendere fin lì
 export const durataBattuta = t => 0.6 + t.trim().split(/\s+/).length / 2.7;   // secondi: parlato radio svelto
@@ -29,7 +30,8 @@ const bussola = (a, b) => (Math.atan2(b[0] - a[0], a.at(-1) - b.at(-1)) * 180 / 
 const versoDi = r => [Math.sin(r * Math.PI / 180), -Math.cos(r * Math.PI / 180)];
 const scarto = (p, r, [avanti, destra, su]) => { const [x, z] = versoDi(r); return [p[0] + x * avanti - z * destra, p[1] + su, p[2] + z * avanti + x * destra]; };
 
-export function gioca(m, testi, chi, lingua = 'en') {
+export function gioca(missione, testi, chi, lingua = 'en') {
+  const m = alPosto(missione);
   const C = COPIONI[m.id], G = C.giocatori[chi];
   const def = new Map(m.gruppi.map(g => [g.id, g])), gruppi = new Map(), navi = new Map(), caduti = new Map(), scattati = new Map(), ultimi = new Map(), volte = new Map();
   const stati = new Map(), storia = [], radio = [], bombe = [], eventi = [], spenti = new Set(), feriti = new Map();
@@ -54,7 +56,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     if (compito.aerei_per_bersaglio) Object.assign(g, { mira: compito, sezioni: compito.bersagli.map(() => compito.aerei_per_bersaglio), t_sgancio: compito.bersagli.map(() => undefined), discesa: [] });
     if (compito.tipo === 'rientra') g.via = true;
   }
-  const vivo = n => n === 'giocatore' ? io.vivo : navi.has(n) ? colpi(n) > 0 : gruppi.get(n).vivi > 0 && gruppi.get(n).in_volo;
+  const vivo = n => n === 'giocatore' ? io.vivo : navi.has(n) ? colpi(n) > 0 || t - navi.get(n).affonda_da < SPARISCE : gruppi.get(n).vivi > 0 && gruppi.get(n).in_volo;
   const colpi = n => (navi.get(n).resiste ?? Infinity) - navi.get(n).colpi;      // quanti ne regge ancora una nave
   const chiE = n => n === 'giocatore' ? io : gruppi.get(n) ?? navi.get(n);
   const luogo = n => chiE(n) ? (vivo(n) ? chiE(n).p : null) : m.punti[n] ? [m.punti[n][0], m.punti[n][1], m.punti[n][2]] : bersagli.get(n)?.pos;
@@ -99,7 +101,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     const prima = s.in_piedi(b);
     (navi.get(b) ?? bersagli.get(b)).colpi += quanti;
     if (navi.has(b)) { evento('NAVE_COLPITA', b, da); nota({ che: 'nave colpita', chi: b, da }); }
-    if (prima && !s.in_piedi(b)) { if (navi.has(b)) evento('NAVE_AFFONDA', b, da); nota({ che: 'bersaglio perso', chi: b }); }
+    if (prima && !s.in_piedi(b)) { if (navi.has(b)) { navi.get(b).affonda_da = t; evento('NAVE_AFFONDA', b, da); } nota({ che: 'bersaglio perso', chi: b }); }
   }
   const azione = (a, giro) => {
     if (a.tipo === 'radio') { if (a.da && !vivo(a.da)) return; const k = lista(a.battuta)[giro % lista(a.battuta).length]; radio.push({ t, chiave: k, urgente: !!a.urgente, dura: durataBattuta(testi.testi[k][lingua]) }); nota({ che: 'radio', chi: k }); }
@@ -111,6 +113,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     else if (a.tipo === 'colpisci') for (let i = 0; i < a.colpi; i++) colpito(a.bersaglio, 'copione');
     else if (a.tipo === 'carica') { if (vivo(a.gruppo)) nota({ che: `si carica (${a.carico}):`, chi: a.gruppo }); }
     else if (a.tipo === 'nodi') navi.get(a.nave).vuole_nodi = a.nodi;
+    else if (a.tipo === 'riconosci') nota({ che: 'riconosciuto', chi: a.gruppo });
     else if (a.tipo === 'gesto') { if (vivo(a.gruppo)) nota({ che: `fa un segno (${a.gesto}):`, chi: a.gruppo }); }
     else if (a.tipo === 'strumenti') { for (const x of a.spegni ?? []) spenti.add(x); for (const x of a.accendi ?? []) spenti.delete(x); nota({ che: 'strumenti spenti:', chi: [...spenti].join(', ') || 'nessuno' }); }
   };
@@ -146,7 +149,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     else if (c.tipo === 'guida') { const x = chiE(c.chi), qui = c.punti[Math.min(g.k, c.punti.length - 1)]; if (piano(g.p, x.p) < c.davanti_m || piano(x.p, qui) < piano(g.p, qui)) { if (muovi(g, qui, v * 1.2) && g.k < c.punti.length - 1) g.k++; } }
     else if (c.tipo === 'fuggi' || c.tipo === 'rientra') muovi(g, [luogo(c.verso)[0], g.p[1], luogo(c.verso).at(-1)], v * 1.1);
   }
-  /** in fila intorno al campo: ogni aereo tira una raffica a giro, tutte sul primo bersaglio ancora in piedi */
+  /** in fila intorno al campo: ogni aereo tira una raffica a giro, tutte sul primo bersaglio ancora in piedi. Una nave mitragliata resta a galla */
   function mitraglia(g, c, v) {
     const su = c.bersagli.map(luogoFisso), r = v * c.ogni_s / (2 * Math.PI), lato = c.giro === 'destra' ? 1 : -1, [a, b] = versoDi(c.rotta + 90 * lato);
     const o = [su.reduce((n, p) => n + p[0], 0) / su.length + a * r, su.reduce((n, p) => n + p.at(-1), 0) / su.length + b * r], angolo = bussola(o, g.p) + 25 * lato, [x, z] = versoDi(angolo);
@@ -162,6 +165,14 @@ export function gioca(m, testi, chi, lingua = 'en') {
     const giuste = x.a_segno ?? G.a_segno ?? 0;
     for (let k = 0; k < (x.quante ?? 1); k++) { evento('SGANCIO', 'giocatore', undefined, x.cosa); bombe.push({ t: t + dopo_s, b: x.su, di: 'giocatore', colpisce: giuste > k, nome: x.cosa }); }
     nota({ che: 'il giocatore sgancia su', chi: x.su });
+  }
+
+  /** una passata a segno: su una nave sono colpi, su un bersaglio a terra è una raffica */
+  function raffica(su) {
+    if (navi.has(su)) { for (let k = 0; k < A_SEGNO; k++) evento('COLPO_NAVE', su, 'giocatore'); return; }
+    const prima = s.in_piedi(su);
+    bersagli.get(su).raffiche++;
+    if (prima && !s.in_piedi(su)) nota({ che: 'bersaglio perso', chi: su, da: 'giocatore' });
   }
 
   /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali, ordina */
@@ -189,10 +200,10 @@ export function gioca(m, testi, chi, lingua = 'en') {
       const passo = Math.min(d, PICCHIATA * Math.cos(RIPIDA) * DT), [a, b] = versoDi(io.rotta);
       io.p = [io.p[0] + a * passo, io.p[1] - giu * DT, io.p[2] + b * passo];
       if (io.p[1] <= x.sgancio_m) { lascia(x, cadutaBomba(io.p[1], giu)); avanti(); } }
-    else if (x.fai === 'mitraglia') {   // passate con le armi di bordo su una nave: arriva, tira una raffica, si allontana, torna
+    else if (x.fai === 'mitraglia') {   // passate con le armi di bordo su una nave o su un bersaglio a terra: arriva, tira una raffica, si allontana, torna
       const n = luogoFisso(x.su); muovi(io, [n[0], x.quota ?? 120, n.at(-1)], v);
       if (piano(io.p, n) < 350) io.prossimo ??= { t, passate: 0 };
-      if (io.prossimo && t >= io.prossimo.t) { for (let k = 0; k < A_SEGNO; k++) evento('COLPO_NAVE', x.su, 'giocatore'); nota({ che: 'il giocatore mitraglia', chi: x.su }); io.prossimo.t = t + (G.ogni ?? 18); if (++io.prossimo.passate >= x.passate) avanti(); } }
+      if (io.prossimo && t >= io.prossimo.t) { raffica(x.su); nota({ che: 'il giocatore mitraglia', chi: x.su }); io.prossimo.t = t + (G.ogni ?? 18); if (++io.prossimo.passate >= x.passate) avanti(); } }
     else if (x.fai === 'caccia') {
       const preda = x.gruppi.map(k => gruppi.get(k)).find(g => g.in_volo && s.attivi(g.id) > 0);
       if (!preda) { if (x.poi_avanti) avanti(); return; }
