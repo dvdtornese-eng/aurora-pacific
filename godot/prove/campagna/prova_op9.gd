@@ -149,6 +149,10 @@ func prova_op9_m1_una_sigaretta() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op9-m1", 0.5, 1)
 	verifica(not b.storia.scattati.has(&"dentro"), "op9-m1: il pilota di prova resta sopra")
 	uguale(_gioca(&"op9-m1", 0.0, 1, "medio", true).esito, &"sconfitta", "op9-m1: senza di lui i tre arrivano sulla nave")
+
+
+## la stessa attesa da sopra e da dentro: chi entra allunga il cerchio, e il cerchio è un cerchio
+func prova_op9_m1_il_cerchio() -> void:
 	var sopra: Battaglia = _nel_cerchio([{"dopo": "cerchio", "fai": "vai", "dove": "attesa", "quota": 3700}])
 	var dentro: Battaglia = _nel_cerchio([{"dopo": "cerchio", "fai": "caccia", "chi": ["cer_a", "cer_b", "cer_c"]}])
 	nota("si rompe a %.0f s dopo se si aspetta (salute %.2f), a %.0f s se si entra (salute %.2f)" % [

@@ -107,7 +107,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | medio | vittoria | 4:12 | 7 | 100% | 3 |
 | bravo | vittoria | 4:04 | 8 | 100% | 3 |
 | asso | vittoria | 3:44 | 9 | 100% | 3 |
-| entra_nel_cerchio | vittoria | 4:49 | 7 | 100% | 2 |
+| entra_nel_cerchio | vittoria | 4:50 | 7 | 100% | 2 |
 | insegue_chi_scappa | sconfitta | 6:12 | 4 | 100% | 0 |
 | abbattuto | sconfitta | 1:17 | 1 | 0% | 0 |
 

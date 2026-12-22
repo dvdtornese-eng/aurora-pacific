@@ -24,6 +24,6 @@ export default {
     insegue_chi_scappa: chi({ ogni: 12, danno: 0.2, insegue: true }),
     abbattuto: { ...chi({ ogni: 30, danno: 0.9 }), muore: dopo('cerchio', 25) },
   },
-  solo_vero: ['di_nuovo_sopra', 'schermi_quasi'],
+  solo_vero: ['di_nuovo_sopra', 'schermi_quasi', 'b_davanti', 'b_dietro'],
   attesi: { medio: { flotta: 'riuscito', sopra: 'riuscito' }, bravo: { flotta: 'riuscito' }, asso: { flotta: 'riuscito' }, insegue_chi_scappa: { flotta: 'fallito' } },
 };
