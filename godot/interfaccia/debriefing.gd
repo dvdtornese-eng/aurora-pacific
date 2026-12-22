@@ -98,7 +98,10 @@ func imposta_esito(p: Partita) -> void:
 	dati.merge(_resoconto, true)
 	dati["dati_missione"] = missione
 	rapporto = Archivio.fine_missione(dati)
-	_prossima = StatoCampagna.dopo(StringName(id)) if vinta else &""
+	# con la campagna tutta aperta si va avanti anche senza aver vinto (Davide, 22/12: «in modo che posso scegliere tutti i quadri»)
+	_prossima = StatoCampagna.dopo(StringName(id)) if vinta or not StatoCampagna.graduale else &""
+	if _prossima == StringName(id):
+		_prossima = &""
 	if _abbandono:
 		palco.metti(PILOTI.get("usa"))
 	else:
@@ -384,7 +387,7 @@ func impagina() -> void:
 	var peso: float = 1.5     # il principale è più largo degli altri
 	var unita: float = (fila - spazio * (tasti.size() - 1)) / (tasti.size() - 1 + peso)
 	var avanti: float = fila_x
-	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION"}
+	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION" if principale == tasto_avanti else "NEXT"}
 	for b: Button in tasti:
 		b.set_meta(&"genere", "via" if b == principale else "targa")
 		var w: float = unita * (peso if b == principale else 1.0)
