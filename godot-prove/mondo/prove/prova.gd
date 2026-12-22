@@ -7,6 +7,7 @@ extends Node3D
 ##   --misura=SECONDI     misura ogni inquadratura   --rapporto=FILE   scrive le misure in JSON
 ##   --attesa=N           fotogrammi prima della foto (predefinito 6)
 ##   --striscia=t1,t2,…   più foto della stessa inquadratura a questi secondi dopo il via degli effetti
+##   --filmato            il filmato di prove/filmato.gd (con strumenti/scatta.sh --uscita FILE.avi)
 ##   --pilota             volo libero col mouse e WASD per guardare a mano (senza foto)
 
 const COMPONENTI: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole", &"effetti"]
@@ -37,7 +38,12 @@ func _ready() -> void:
 		$Camera.set_script(load("res://prove/camera_libera.gd"))
 		Mondo.imposta(float(_opzioni.get("ora", "10")), float(_opzioni.get("livello", "0")))
 		return
-	await _giro()
+	if _opzioni.has("filmato"):
+		var f := Filmato.new()
+		add_child(f)
+		await f.gira(self, _camera)
+	else:
+		await _giro()
 	get_tree().quit()
 
 
