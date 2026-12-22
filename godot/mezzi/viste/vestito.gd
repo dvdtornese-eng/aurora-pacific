@@ -61,7 +61,9 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
 				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
-				n.set_surface_override_material(i, _vernice(base_immagini(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso))
+				var pelle: ShaderMaterial = _vernice(base_immagini(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso) as ShaderMaterial
+				pelle.set_shader_parameter(&"lustro", 1.0 if scheda.categoria == &"aereo" else 0.0)
+				n.set_surface_override_material(i, pelle)
 
 
 ## dove stanno le immagini di un materiale: accanto al modello, tranne il cruscotto, che è uno solo per tutti gli aerei, e le navi
