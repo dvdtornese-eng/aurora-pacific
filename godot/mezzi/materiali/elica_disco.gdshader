@@ -1,7 +1,11 @@
 shader_type spatial;
 // Le pale mosse, come le fissa una macchina da presa: in ogni punto copre quanto la pala è larga rispetto al giro intero (di più
 // vicino al mozzo), con le strisce delle pale appena visibili e il cerchio giallo delle punte. Un quadrato solo, niente texture.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_disabled, depth_draw_never, shadows_disabled, unshaded;     // nel browser sole e cielo si sommano male (vedi browser.gdshaderinc)
+#else
 render_mode cull_disabled, depth_draw_never, shadows_disabled, diffuse_lambert, specular_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 
@@ -16,10 +20,17 @@ instance uniform float fase = 0.0;      // rad: le strisce girano piano, come le
 
 varying vec4 v_aria;
 varying vec2 v_posto;
+#ifdef NEL_BROWSER
+varying vec3 v_luce;                // sole e cielo insieme: il disco è un velo, basta una luce sola
+#endif
 
 void vertex() {
 	v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
 	v_posto = VERTEX.xy;
+#ifdef NEL_BROWSER
+	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	v_luce = sole_colore * abs(dot(n, sole_dir)) / PI + luce_cielo(vec3(0.0, 0.3, 0.0)) * 1.6;
+#endif
 }
 
 void fragment() {
@@ -32,7 +43,11 @@ void fragment() {
 	float punta = smoothstep(raggio - 0.115, raggio - 0.095, r);
 	// di taglio il disco è più denso: lo sguardo lo attraversa per un tratto più lungo
 	float taglio = clamp(0.35 / max(abs(dot(NORMAL, VIEW)), 0.18), 1.0, 1.8);
+#ifdef NEL_BROWSER
+	ALBEDO = al_motore(da_foto(mix(tinta, punte, punta * 0.8)) * v_luce);
+#else
 	ALBEDO = mix(tinta, punte, punta * 0.8);
+#endif
 	ROUGHNESS = 0.7;
 	ALPHA = clamp(copre * strisce * taglio * dentro * forza, 0.0, 0.9);
 	FOG = v_aria;

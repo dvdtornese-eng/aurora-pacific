@@ -26,9 +26,18 @@ void fragment() {
 	float sole = pow(max(dot(riflesso, sole_dir), 0.0), 900.0) * lampo;
 	float copre = clamp(velo + taglio, 0.0, 0.85);
 	// il colore si divide per quanto copre: l'alfa di Godot lo rimoltiplica
-	vec3 luce = tinta * sole_colore * velo * 0.35 + cielo_colore(vec3(riflesso.x, abs(riflesso.y), riflesso.z)) * taglio + sole_colore * sole;
+#ifdef NEL_BROWSER
+	vec3 vero = da_foto(tinta);
+#else
+	vec3 vero = tinta;
+#endif
+	vec3 luce = vero * sole_colore * velo * 0.35 + cielo_colore(vec3(riflesso.x, abs(riflesso.y), riflesso.z)) * taglio + sole_colore * sole;
 	float a = clamp(max(copre, sole * 0.5), 0.0, 0.95);
+#ifdef NEL_BROWSER
+	ALBEDO = al_motore(luce / max(a, 0.02));
+#else
 	ALBEDO = luce / max(a, 0.02);
+#endif
 	ALPHA = a;
 	FOG = v_aria;
 }
