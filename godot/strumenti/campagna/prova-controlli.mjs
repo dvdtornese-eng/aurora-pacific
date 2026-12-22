@@ -114,6 +114,15 @@ const GUASTI = { 'op1-m1': {
   'la ripresa arriva a nave già persa': m => { innesco(m, 'impatto').allora.push({ tipo: 'ripresa' }); },
   'bombe in una missione di pattuglia': m => { m.giocatore.carico = 'bomba_250'; },
   'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[3].da = [0, 4, -20]; },
+}, 'op7-m4': {
+  'una rotta nuova con il formato vecchio': m => { m.formato = 5; },
+  'la nave vira verso una rotta impossibile': m => { innesco(m, 'vira').allora[0].compito.rotta = 400; },
+  'la nave mitragliata non vira': m => { delete innesco(m, 'vira').allora[0].compito.rotta; nave(m, 'fumizuki').rotta = 215; m.inneschi = m.inneschi.filter(i => i.id !== 'gli_spara'); },
+  'il cacciatorpediniere non fa in tempo ad arrivare': m => { nave(m, 'fumizuki').nodi = 12; },
+  'l\'idrovolante non rallenta e passa oltre': m => { innesco(m, 'lo_vedo').se.di[1].sotto_m = 5; },
+  'l\'idrovolante regge tutto': m => { innesco(m, 'kf_perso').se.di[0].almeno = 9000; },
+  'gli Zero non arrivano mai': m => { innesco(m, 'arrivano').se.di[1].secondi = 900; },
+  'camera dentro l\'idrovolante': (m, t, f) => { f.inquadrature[1].da = [2, 1, -3]; },
 }, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },

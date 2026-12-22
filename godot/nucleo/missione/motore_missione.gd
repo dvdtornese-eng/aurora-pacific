@@ -136,7 +136,8 @@ func _raccogli(x: Variant) -> void:
 	elif x is Dictionary:
 		var d: Dictionary = x
 		if d.get("tipo", "") is String and d.get("tipo", "") in A_TEMPO:
-			_misurate.append(d)
+			if not _misurate.has(d):              # scritta uguale in due inneschi si conta una volta sola, se no i secondi corrono doppi
+				_misurate.append(d)
 			if d["tipo"] == "ali" and not _ali.has(StringName(d["chi"])):
 				_ali[StringName(d["chi"])] = Gesti.new()
 		for y: Variant in d.values():

@@ -77,6 +77,55 @@ func prova_torokina() -> void:
 	})
 
 
+func prova_wewak() -> void:
+	await _mappa("wewak", {
+		"cime": [[12300, -19940, 500, 725, 40], [21340, 11060, 500, 480, 60], [24333, 7058, 40, 5, 1], [-11420, 10500, 500, 1179, 60]],
+		"mare": [[31000, 2000], [-16000, -20000], [0, -25000]], "porto": [], "bosco": Rect2(-30000, 2000, 30000, 8000),
+		"acqua": ["rada_wewak", "mare_boram", "mare_dagua", "mare_nord", "uscita_est"],
+		"piante": {"albero": Vector2(27776, 3712), "palma": Vector2(19584, 4224), "kunai": Vector2(23168, 9088)},
+		"occhi": [Vector3(26300, 360, 5200), Vector3(14000, 2600, -9000), Vector3(-13800, 420, -14700), Vector3(25700, 90, 7396)],
+	})
+
+
+func prova_buna() -> void:
+	await _mappa("buna", {
+		"cime": [[-2980, 28660, 600, 1743, 60], [1900, 33980, 500, 1549, 60], [4150, -4380, 40, 5, 1], [-1700, 4980, 20, 41, 1]],
+		"mare": [[5000, -20000], [20000, -4000], [14000, -24000]], "porto": [], "bosco": Rect2(-20000, 20000, 24000, 9000),
+		"acqua": ["oro_bay", "rada_buna", "mare_nord", "mare_est", "arrivo_nemici", "fuga"],
+		"piante": {"albero": Vector2(-9856, 128), "palma": Vector2(3200, -5248), "kunai": Vector2(-1920, 7040)},
+		"occhi": [Vector3(7000, 420, -5700), Vector3(-700, 480, 6900), Vector3(9500, 520, -9500), Vector3(2000, 3000, -9000)],
+	})
+
+
+func prova_huon() -> void:
+	await _mappa("huon", {
+		"cime": [[-71400, -75320, 1500, 2240, 80], [-44120, -41000, 800, 373, 40]],
+		"mare": [[7400, -7400], [15000, 4000], [2000, 26000], [-28000, -4000]], "porto": [], "bosco": Rect2(-70000, -70000, 24000, 20000),
+		"acqua": ["convoglio", "cacciatorpediniere", "arrivo_bassi", "arrivo_alti", "rotta_lae", "tami", "rientro_rabaul"],
+		"piante": {"albero": Vector2(-45955, -48515), "palma": Vector2(-38205, -45015), "kunai": Vector2(-40455, -43765)},
+		"occhi": [Vector3(14000, 40, 4000), Vector3(-20000, 560, -22000), Vector3(-37500, 400, -43000)],
+	})
+
+
+func prova_moresby() -> void:
+	await _mappa("moresby", {
+		"cime": [[-8300, -6220, 500, 404, 30], [19860, 5060, 600, 1084, 60], [2251, 164, 40, 37, 1], [-720, 5620, 40, 18, 1]],
+		"mare": [[-8000, 20000], [-25000, 18000], [-6600, 10800]], "porto": [[-7700, 3300], [-8800, 700]], "bosco": Rect2(12000, -32000, 20000, 14000),
+		"acqua": ["rada", "fairfax", "bootless", "passo_basilisk", "largo"],
+		"piante": {"albero": Vector2(3712, -12672), "palma": Vector2(-3200, 4736), "kunai": Vector2(3712, 3200)},
+		"occhi": [Vector3(4700, 420, 3000), Vector3(-3000, 3400, -9500), Vector3(-9800, 480, 7600), Vector3(-4200, 260, 8400)],
+	})
+
+
+func prova_wau() -> void:
+	await _mappa("wau", {
+		"cime": [[-4380, 1220, 500, 1574, 60], [8980, -11780, 500, 1675, 60], [67, 62, 10, 300, 1.5], [-7500, -14200, 40, 86, 1]],
+		"mare": [], "porto": [], "bosco": Rect2(-30000, 10000, 40000, 20000), "acqua": ["salamaua"],
+		"piante": {"albero": Vector2(-4736, -4992), "kunai": Vector2(1152, 128)},
+		"occhi": [Vector3(2700, 520, -1900), Vector3(1800, 560, -5600), Vector3(-350, 370, 370), Vector3(7500, 1900, 6500)],
+	})
+
+
 func _json(via: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(via))
 
@@ -97,6 +146,7 @@ func _mappa(id: String, attese: Dictionary) -> void:
 	_contratto(id, m, isole)
 	_quote(id, m, attese, isole)
 	_piste(id, isole)
+	_guglie(id, m)
 	_missioni(id, isole)
 	_aree(id, dati, m, info)
 	if attese.has("bosco"):
@@ -164,15 +214,42 @@ func _piste(id: String, isole: Isole) -> void:
 		while u <= float(p["lunghezza"]) / 2.0:
 			for v: float in [-0.5, 0.0, 0.5]:
 				var q: Vector2 = c + d * u + Vector2(-d.y, d.x) * v * float(p["larghezza"])
-				peggio = maxf(peggio, absf(isole.quota(q.x, q.y) - float(p["quota"])))
+				peggio = maxf(peggio, absf(isole.quota(q.x, q.y) - float(p["quota"]) - float(p.get("pendenza", 0.0)) * u))
 			u += 20.0
-		verifica(peggio < 0.8, "%s: «%s» è piatta a %.0f m (scarto massimo %.2f m)" % [id, p["nome"], p["quota"], peggio])
+		verifica(peggio < 0.8, "%s: «%s» è spianata a %.0f m (scarto massimo %.2f m)" % [id, p["nome"], p["quota"], peggio])
 	# il difetto: con meno di dieci piste i posti vuoti valevano zero e lo shader vedeva terra battuta in tutto il rettangolo attorno
 	for mat: ShaderMaterial in isole._materiali:
 		var dove: PackedVector4Array = mat.get_shader_parameter(&"piste")
 		uguale(dove.size(), Isole.PISTE_ALTE, "%s: posti per le piste" % id)
 		for v: Vector4 in dove:
 			vicino(Vector2(v.z, v.w).length(), 1.0, 0.01, "%s: ogni posto ha un verso, anche se è vuoto" % id)
+		# l'erba consumata viaggia nella parte decimale del tipo: senza, da lontano una pista d'erba non si trova
+		var misure: PackedVector3Array = mat.get_shader_parameter(&"piste_misure")
+		for i: int in piste.size():
+			vicino(fposmod(misure[i].z, 1.0), piste[i].get("usura", 0.0), 0.01, "%s: usura di «%s»" % [id, piste[i]["nome"]])
+
+
+## il difetto: a Wewak una torre falsa di 200 metri (un buco del radar riempito male) spuntava dietro la pista. Nessuna cima sta
+## più di 110 metri sopra tutto ciò che la circonda a 160 metri
+func _guglie(id: String, m: Dictionary) -> void:
+	var n: int = int(m["lati"][0])
+	var valori: PackedByteArray = FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"]))
+	var scala: float = (float(m["quota_max"]) - float(m["quota_min"])) / 65535.0
+	var k: int = maxi(1, roundi(160.0 / float(m["passo"])))
+	var salto: int = roundi(110.0 / scala)
+	var terra: int = ceili((110.0 - float(m["quota_min"])) / scala)
+	var trovate: int = 0
+	for j: int in range(k, n - k):
+		for i: int in range(k, n - k):
+			var c: int = (j * n + i) * 2
+			var q: int = valori.decode_u16(c)
+			if q < terra or valori.decode_u16(c - k * 2) > q - salto or valori.decode_u16(c + k * 2) > q - salto:
+				continue
+			var piu_alto: int = 0
+			for v: Vector2i in [Vector2i(-k, -k), Vector2i(0, -k), Vector2i(k, -k), Vector2i(-k, k), Vector2i(0, k), Vector2i(k, k)]:
+				piu_alto = maxi(piu_alto, valori.decode_u16(c + (v.y * n + v.x) * 2))
+			trovate += 1 if piu_alto <= q - salto else 0
+	uguale(trovate, 0, "%s: nessuna torre falsa fra i monti" % id)
 
 
 ## ciò che le missioni mettono a terra o in mare sta davvero a terra o in mare
