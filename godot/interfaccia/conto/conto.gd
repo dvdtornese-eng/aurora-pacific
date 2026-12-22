@@ -94,13 +94,21 @@ static func _tasti_del_controller() -> void:
 
 func _process(_delta: float) -> void:
 	var t: float = _altezza_tastiera()
-	if not is_equal_approx(t, _tastiera):
+	# toccando un pulsante la tastiera si chiude: la pagina si sposta solo a dito alzato, o il pulsante scapperebbe da sotto
+	if not is_equal_approx(t, _tastiera) and not _pulsante_giu():
 		_disponi()
 	if _da_mostrare > 0:
 		_da_mostrare -= 1
 		var chi: Control = get_viewport().gui_get_focus_owner()
 		if _da_mostrare == 0 and chi != null and _scorri.is_ancestor_of(chi):
 			_scorri.ensure_control_visible(chi)
+
+
+func _pulsante_giu() -> bool:
+	for b: Node in find_children("*", "BaseButton", true, false):
+		if not (b as BaseButton).toggle_mode and (b as BaseButton).is_pressed():
+			return true
+	return false
 
 
 func _unhandled_input(evento: InputEvent) -> void:

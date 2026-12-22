@@ -577,7 +577,7 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 			if m == io or not m.vivo or m.visto_come == &"niente":
 				continue
 			var v: Vector2 = Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z) / Minimappa.PORTATA
-			var specie: int = (0 if m.pare_nemico(io) else 1) + (2 if m is Nave else 0)
+			var specie: int = 4 if m.visto_come == &"ignoto" else (0 if m.pare_nemico(io) else 1) + (2 if m is Nave else 0)
 			contatti.append(Vector3(v.dot(d), v.dot(f), specie))
 	# il nord (-z) rispetto al muso
 	carta.metti(contatti, atan2(Vector2(0, -1).dot(d), Vector2(0, -1).dot(f)))

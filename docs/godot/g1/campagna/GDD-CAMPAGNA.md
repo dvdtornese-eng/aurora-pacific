@@ -122,7 +122,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: prima in quota, poi a pelo d'acqua, dove i siluranti ti passano sotto. I danni del primo attacco la rendono più lenta nel secondo. |
 | s1 · La quarta portaerei | 4/6/1942 | Ricognizione | SBD Dauntless | Contare le navi nemiche dal bordo delle nuvole senza farsi vedere, poi tenere il muso verso casa mentre il mitragliere trasmette, anche con uno Zero che arriva di fronte. |
 | s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dal fumo, scendere solo quando la contraerea tace, e smettere di colpire quando si ferma: l'ultimo passaggio è una fotografia. |
-| g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Mettersi sulla traiettoria di caccia che scendono dall'alto, sparano una volta e spariscono. |
+| g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Farsi trovare in mezzo: i caccia scendono dall'alto, sparano una volta e tirano dritto. Non serve abbatterli, serve salire prima e stare sulla loro strada. |
 | g2 · Il cielo lasciato scoperto | 4/6/1942 | Difesa della flotta + pattugliamento | A6M Zero | Difendere senza che nessuno ti guidi: sono le nuvole nere dei cannoni di scorta a dire da che parte arrivano. E ogni volta che scendi, il cielo sopra le portaerei resta vuoto. |
 
 **4. Guadalcanal** (7 agosto - 15 novembre 1942)

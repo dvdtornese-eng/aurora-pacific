@@ -130,6 +130,8 @@ const GUASTI = { 'op1-m1': {
   'gli Zero hanno il segno rosso prima che qualcuno li riconosca': m => { delete gruppo(m, 'falsi').visto_come; },
   'nessuno li riconosce mai': m => { for (const i of m.inneschi) i.allora = i.allora.filter(a => a.tipo !== 'riconosci'); },
   'il capo visto come un amico': m => { gruppo(m, 'capo').visto_come = 'amico'; },
+  'il capo che nessuno riconosce': m => { gruppo(m, 'capo').visto_come = 'ignoto'; },
+  'un modo di vederlo che non esiste': m => { gruppo(m, 'falsi').visto_come = 'neutro'; },
   'gli amici finti con il formato vecchio': m => { m.formato = 6; },
   'il motore del capo non si ferma': m => { innesco(m, 'motore').se.secondi = 900; },
   'il capo riparte anche con gli Zero in coda': m => { innesco(m, 'ripartito').se.di = innesco(m, 'ripartito').se.di.filter(c => c.tipo !== 'vivi'); },

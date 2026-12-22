@@ -1,11 +1,12 @@
 class_name Scarico
 extends CanvasLayer
 ## Nel browser una missione arriva da fuori la prima volta che la si gioca: qui si vede quanto manca, e se la rete cade si sceglie se
-## riprovare o tornare indietro. Sta sopra il sipario e sotto la schermata d'attesa dell'avvio.
+## riprovare o tornare indietro. Arrivata, se ne prepara il volo: all'apertura del gioco non si poteva. Sta sopra il sipario e sotto la schermata d'attesa dell'avvio.
 
 signal _scelta(riprova: bool)
 
 const NOTTE: Color = Color(0.02, 0.04, 0.07)
+const ARRIVO: float = 0.6                  ## la parte di barra che spetta allo scaricamento; il resto è la preparazione del volo
 
 var barra: Attesa.Barra = Attesa.Barra.new()
 var riprova: Button = KitMenu.pulsante("via")
@@ -18,6 +19,7 @@ var _percento: Label = KitMenu.etichetta()
 var _nome: String = ""
 var _mega: float = 0.0
 var _caduta: bool = false
+var _prepara: StringName = &""             ## che cosa si sta preparando (Attesa.GRUPPI); vuoto = si scarica ancora
 
 
 func _init(titolo: String = "") -> void:
@@ -67,8 +69,23 @@ func porta(nomi: Array[StringName]) -> bool:
 
 
 func _avanza(parte: float) -> void:
-	barra.vera = parte
-	_percento.text = "%d%%" % floori(parte * 100.0)
+	barra.vera = parte * ARRIVO
+	_percento.text = "%d%%" % floori(barra.vera * 100.0)
+
+
+## terreno, mezzi ed effetti della missione appena arrivata: gli shader si compilano qui, non in mezzo alla battaglia
+func prepara(id_missione: StringName) -> void:
+	var p: Preparazione = Preparazione.new()
+	add_child(p)
+	p.avanzata.connect(func(parte: float, gruppo: StringName) -> void:
+		barra.vera = lerpf(ARRIVO, 1.0, parte)
+		_percento.text = "%d%%" % floori(barra.vera * 100.0)
+		if gruppo != _prepara:
+			_prepara = gruppo
+			impagina())
+	p.elenca(id_missione, false)
+	await p.esegui()
+	p.queue_free()
 
 
 func impagina() -> void:
@@ -86,6 +103,8 @@ func impagina() -> void:
 	if _caduta:
 		KitMenu.carattere(_fase, TemaUI.testo(), 15.0 * p)
 		_fase.text = Traduzioni.t("The download stopped. Check the connection and try again.")
+	elif _prepara != &"":
+		KitMenu.adatta(_fase, Traduzioni.t(Attesa.GRUPPI[_prepara]), TemaUI.testo(), 15.0, largo * 0.8, p)
 	else:
 		KitMenu.adatta(_fase, "%s · %d MB" % [Traduzioni.t("DOWNLOADING THE MISSION"), ceili(_mega)], TemaUI.testo(), 15.0, largo * 0.8, p)
 	_fase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _caduta else TextServer.AUTOWRAP_OFF

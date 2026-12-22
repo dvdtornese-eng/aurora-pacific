@@ -335,6 +335,8 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			b.proteggi(StringName(a["gruppo"]), _t + float(a["secondi"]), a["salute_minima"])
 		"abbatti":
 			b.abbatti(StringName(a["gruppo"]), int(a.get("quanti", 1 << 30)), a["paracadute"])
+		"perde":
+			b.perde(StringName(a["gruppo"]), float(a["al_secondo"]))
 		"colpisci":
 			for i: int in int(a["colpi"]):
 				b.colpisci(StringName(a["bersaglio"]), -1)
@@ -350,6 +352,8 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"riconosci":
 			for m: Mezzo in b.mezzi_di(StringName(a["gruppo"])):
 				m.visto_come = &""
+		"salto":
+			b.salta(a)
 		"strumenti":
 			for x: String in a.get("spegni", []):
 				_strumento(x, 0.0, b)
