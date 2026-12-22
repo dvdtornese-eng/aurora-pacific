@@ -4,6 +4,8 @@ extends Node3D
 ## tutte accese un lampo nuovo prende il posto del più debole. Posizioni in coordinate vere.
 ## Chi soffre di epilessia fotosensibile non deve vedere più di tre lampi grandi al secondo (WCAG 2.3.1): dal quarto che illumina anche
 ## chi guarda, lo scoppio si vede lo stesso ma non accende la scena.
+## Nel browser nessuna luce si accende davvero: le foto con e senza sono uguali, e ogni materiale che una luce tocca per la prima volta va
+## compilato di nuovo in quell'istante, col gioco fermo proprio mentre scoppia. I riflessi sul mare restano: sono un disegno, non una luce.
 
 const LAMPI_AL_SECONDO: int = 3
 
@@ -15,6 +17,7 @@ class Lampo:
 	var durata: float = 0.1
 	var forza: float = 0.0
 
+static var vere: bool = RenderingServer.get_current_rendering_method() != "gl_compatibility"
 var camera: Camera3D
 var _lampi: Array[Lampo] = []
 var _grandi: PackedFloat64Array = []      ## ora degli ultimi lampi che hanno illuminato chi guarda
@@ -83,7 +86,7 @@ func svuota() -> void:
 func fotogramma() -> void:
 	for l: Lampo in _lampi:
 		var f: float = _forza(l)
-		l.luce.visible = f > 0.01
+		l.luce.visible = vere and f > 0.01
 		if l.luce.visible:
 			l.luce.light_energy = f
 			l.luce.global_position = Mondo.in_scena(l.pos + l.vel * (Mondo.tempo - l.nato))

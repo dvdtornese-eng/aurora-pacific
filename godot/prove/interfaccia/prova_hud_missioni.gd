@@ -480,6 +480,26 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 				verifica(not q.is_empty() and q[0] != "ENEMY" or id in SI_ASPETTA, "%s: il riquadro non parla dell'obiettivo" % id)
 
 
+## chi appontando guarda la nave vede la nave: gli aerei parcheggiati non hanno un segno loro. Prima del salto la casa non si segna: è troppo lontana
+func prova_segni_sul_ponte() -> void:
+	var dati: Dictionary = Campagna.missione(&"op4-m3")
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op4-m3"
+	b.prepara(dati, 1)
+	for i: int in 12:
+		b.passo(ComandiVolo.new())
+	var segni: Segni = Segni.new()
+	uguale([segni.segnabile(b.primo_di(&"ponte_a")), segni.segnabile(b.primo_di(&"due")), segni.segnabile(b.per_nave[&"enterprise"])], [false, true, true], "parcheggiato, in volo, la nave")
+	segni.free()
+	var o: Obiettivi = Obiettivi.new()
+	o.aggiorna(b)
+	uguale([o.quadro(b, dati, false)[0], o.quadro(b, dati, true)[0]], ["TARGET", "ENEMY"], "la portaerei da colpire; sganciata la bomba non la base, a 40 km")
+	b.storia.scattati["ritorno"] = b.secondi()
+	uguale([o.quadro(b, dati, true)[0], o.segnati(b, dati, true)], ["BASE", PackedInt32Array([b.per_nave[&"hornet"].id])], "di là dal salto si va a casa")
+	b.storia.scattati["lampeggia"] = b.secondi()
+	uguale(o.segnati(b, dati, true), PackedInt32Array([b.per_nave[&"enterprise"].id]), "casa brucia: si va sull'altra")
+
+
 ## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta e niente flap, col realistico sì
 func prova_niente_comandi_finti() -> void:
 	var p: Missione = Missione.new()

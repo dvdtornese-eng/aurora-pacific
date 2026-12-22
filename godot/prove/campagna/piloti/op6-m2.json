@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "avvistati", "fai": "guida", "chi": "capo", "dove": "capo", "quota": 26},
+  {"finche": "polvere", "fai": "caccia", "chi": ["scorta_a"], "bassa": 120},
+  {"finche": "polvere", "fai": "caccia", "chi": ["scorta_b"], "bassa": 120},
+  {"dopo": "polvere", "finche": "mollano", "fai": "caccia", "chi": ["kahili"], "bassa": 100},
+  {"finche": "finito", "fai": "vai", "dove": "quattro", "quota": 200},
+  {"fai": "vai", "dove": "costa", "quota": 200}
+ ]
+}

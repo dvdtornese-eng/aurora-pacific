@@ -34,6 +34,15 @@ func prova_fino_al_tramonto() -> void:
 	verifica(b.storia.scattati.has(&"gli_dico"), "il Tre è vivo e fa la sua domanda")
 
 
+## due parti in una: la bomba sulla Shokaku, poi il taglio in nero e l'appontaggio sulla nave degli altri. Chi non scende non torna
+func prova_santa_cruz() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-m3", 0.5, 1)
+	verifica(b.per_nave[&"shokaku"].bombe > 0, "la portaerei è colpita")
+	verifica(b.storia.scattati.has(&"lampeggia") and b.storia.scattati.has(&"cessate"), "la nave di casa è ferma, e gli amici smettono di sparare")
+	verifica(b.giocatore.a_terra and b.giocatore.pos.distance_to(b.per_nave[&"enterprise"].pos) < 150.0, "è fermo sul ponte della Enterprise")
+	uguale(b.vivi(&"ponte_a") + b.vivi(&"ponte_b"), 5, "gli aerei parcheggiati sono interi")
+
+
 ## tre voli in uno: il siluro, l'atterraggio a Henderson per riarmare, le bombe. Chi non torna sulla pista non vince
 func prova_la_notte_non_li_salvera() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op4-m4", 0.5, 1)

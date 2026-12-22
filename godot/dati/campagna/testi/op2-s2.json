@@ -189,8 +189,8 @@
   },
   "op2-s2.radio.quattro_motori": {
    "voce": "io",
-   "en": "Four engines, wing up high like a roof. That's nobody we know.",
-   "it": "Quattro motori, l'ala alta come un tetto. Questo non è dei nostri."
+   "en": "Big. Really big. And red circles on the wings. That's nobody we know.",
+   "it": "Grosso. Grosso davvero. E tondi rossi sulle ali. Questo non è dei nostri."
   },
   "op2-s2.radio.conta": {
    "voce": "nave",
@@ -214,8 +214,8 @@
   },
   "op2-s2.radio.fuoco": {
    "voce": "due",
-   "en": "One engine's burning! He has three more!",
-   "it": "Un motore brucia! Gliene restano tre!"
+   "en": "One engine's burning! And he keeps right on flying!",
+   "it": "Un motore brucia! E lui continua a volare!"
   },
   "op2-s2.radio.dalla_nave": {
    "voce": "nave",

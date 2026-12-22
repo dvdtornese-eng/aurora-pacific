@@ -166,3 +166,75 @@ func prova_chi_non_guarda_perde_un_amico() -> void:
 		uguale(b.storia.scattati.has(&"era_nostro"), not guarda, "a chi esita il compagno non dà tempo")
 		var amico: Aereo = b.primo_di(&"amico")
 		uguale(amico != null and amico.vivo, guarda, "il ricognitore resta in volo")
+
+
+## si parte da una nave che beccheggia, si salta due volte sul nero, e la fabbrica cade a chi sgancia una bomba per edificio
+func prova_partenza_prima_del_previsto() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op2-m1")
+	uguale(b.storia.stelle(b)[1], true, "partito quando glielo hanno detto: la prua saliva")
+	verifica(b.storia.scattati.has("scopa") and b.storia.volte.get("adesso", 0) >= 1, "il puntatore chiama lo sgancio, e il mitragliere racconta dei manici di scopa")
+
+
+## i tempi scritti nella missione sono misurati sul beccheggio di quella nave. Se cambiano nave, mare o numero degli aerei la voce direbbe
+## «adesso» al momento sbagliato: chi parte un secondo e mezzo dopo ogni «adesso» resta alto, chi parte quattro secondi dopo sfiora l'acqua
+func prova_doolittle_la_prua() -> void:
+	var voci: Array[float] = []
+	for i: Dictionary in Campagna.missione(&"op2-m1")["inneschi"]:
+		if (i["id"] as String).begins_with("sale_"):
+			voci.append(i["se"]["di"][0]["secondi"])
+	uguale(voci.size(), 6, "sei volte «adesso»")
+	for v: float in voci:
+		var bene: float = _parte_a(v + 1.5)
+		var male: float = _parte_a(v + 5.5)
+		nota("«adesso» a %.1f s: resta a %.1f m; quattro secondi più tardi scende a %.1f m" % [v, bene, male])
+		verifica(bene > 12.5, "a %.1f s l'«adesso» è quello giusto (%.1f m)" % [v, bene])
+		verifica(male < 11.2 and male > 0.0, "quattro secondi dopo si sfiora l'acqua, ma si resta in volo (%.1f m)" % male)
+	for v: float in [voci[0], voci[3], voci[5]]:       # col volo realistico servono i flap giù del tutto, come dice il secondo pilota
+		var vero: float = _parte_a(v + 1.5, "realistica")
+		verifica(vero > 5.0, "col volo realistico e i flap giù si parte (%.1f m)" % vero)
+
+
+## quanto resta alto sull'acqua, nei nove secondi dopo il ponte, chi dà motore in quel momento e tira solo quando è fuori: il meno bravo
+func _parte_a(quando: float, volo: String = "arcade") -> float:
+	var b: Battaglia = Battaglia.new()
+	var dati: Dictionary = Campagna.missione(&"op2-m1").duplicate(true)
+	dati["volo"] = {"profilo": volo}
+	b.prepara(dati, 1)
+	var c: ComandiVolo = ComandiVolo.new()
+	c.carrello = true
+	c.flap = 1.0
+	var basso: float = INF
+	var da: float = INF
+	while b.secondi() < minf(quando + 25.0, da + 9.0) and b.giocatore.vivo:
+		var r: Rullaggio = b.giocatore.modello as Rullaggio
+		var fuori: bool = r == null or r.in_aria
+		c.emergenza = b.secondi() >= quando
+		c.manetta = float(c.emergenza)
+		if volo == "arcade":
+			c.beccheggio = 0.7 if fuori and b.giocatore.vel.y < 6.0 else 0.0
+		else:                                         # il volo fisico non perdona chi tira troppo: otto gradi di muso, non di più
+			c.beccheggio = 0.5 * float(c.emergenza) if r != null else clampf((0.14 - b.giocatore.avanti().y) * 8.0, -1.0, 1.0)
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+		if fuori:
+			da = minf(da, b.secondi())
+			basso = minf(basso, b.giocatore.pos.y)
+	return basso if b.giocatore.vivo else 0.0
+
+
+## il bimotore che saluta: chi gli va addosso si fa riconoscere, sveglia la baia prima del tempo e trova sei caccia invece di tre
+func prova_chi_si_fa_riconoscere() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op2-m1").duplicate(true), 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op2-m1", 1)
+	chi.bravura = 0.6
+	while not b.finita and not b.storia.scattati.has("su") and b.secondi() < 400.0:
+		b.eventi.clear()
+		var c: ComandiVolo = chi.decidi(b)
+		if b.storia.scattati.has("bimotore_visto") and not b.storia.scattati.has("cessa"):
+			b.primo_di(&"bimotore").pos = b.giocatore.pos + Vector3(-300.0, 10.0, 0.0)     # lì davanti: si prova che cosa succede, non la rincorsa
+		b.passo(c)
+		b.passo_n += 1
+	verifica(b.storia.scattati.has("cessa") and b.storia.scattati.has("gia_sveglia"), "lo sanno tutti")
+	uguale([b.storia.stati.get("basso", &""), b.vivi(&"altri") > 0 and b.primo_di(&"altri") != null], [&"fallito", true], "e sono già in volo")
