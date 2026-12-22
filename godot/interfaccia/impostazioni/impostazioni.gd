@@ -260,6 +260,7 @@ func _comandi(c: VBoxContainer, p: float) -> void:
 	c.add_child(_cursore(Traduzioni.t("Sensitivity"), "comandi/sensibilita", 0.5, 1.5, p))
 	c.add_child(_si_no(Traduzioni.t("Invert up/down"), "comandi/inverti_beccheggio", p))
 	c.add_child(_scelte(Traduzioni.t("Touch controls"), "comandi/disposizione_tocco", [[Traduzioni.t("Right-handed"), "destra"], [Traduzioni.t("Left-handed"), "sinistra"]], p))
+	c.add_child(_si_no(Traduzioni.t("Automatic fire (touch)"), "comandi/fuoco_automatico", p))
 	if ComandiGiocatore.inclinazione_possibile():
 		c.add_child(_si_no(Traduzioni.t("Tilt steering"), "comandi/inclinazione", p))
 	c.add_child(_si_no(Traduzioni.t("Vibration"), "comandi/vibrazione", p))

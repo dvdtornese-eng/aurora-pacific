@@ -27,7 +27,7 @@
 | rullano | 2 a6m | 120, -240 | 25 | 31 | 50 | attacca giocatore |
 | decolla_1 | 2 a6m | -60, -390 | 25 | 98 | 50 | attacca giocatore |
 | decolla_2 | 2 a6m | -400, 60 | 25 | 346 | 50 | attacca giocatore |
-| avenger | 4 tbf | 9000, -1450 | 600 | 261 | 78 | rotta |
+| avenger | 4 tbf | 9150, -1475 | 600 | 261 | 78 | rotta |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -83,30 +83,28 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:40 | il giocatore mitraglia fila_2 |  |
 | 2:50 | bersaglio perso: fila_2 (giocatore) |  |
 | 2:50 | il giocatore mitraglia fila_2 |  |
+| 2:58 | bersaglio perso: fila_3 (giocatore) |  |
 | 2:58 | il giocatore mitraglia fila_3 |  |
-| 3:07 |  | avenger: «Vedo il vostro fumo. Qualcuno mi dica che è fumo buono.» |
-| 3:09 | bersaglio perso: fila_3 (giocatore) |  |
+| 2:58 | obiettivo riuscito: campo |  |
+| 2:58 | esito: vittoria |  |
+| 2:58 |  | capo: «Capo Avenger, venite pure. Dorme.» |
+| 2:58 | comincia la fase dorme |  |
+| 3:02 |  | avenger: «Grazie, capo. Ho sentito dei tuoi Dauntless. Begli amici.» |
+| 3:08 |  | capo: «Chi altro ha sentito?» |
 | 3:09 | il giocatore mitraglia fila_3 |  |
-| 3:09 | obiettivo riuscito: campo |  |
-| 3:09 | esito: vittoria |  |
-| 3:09 | comincia la fase dorme |  |
-| 3:12 |  | capo: «Capo Avenger, venite pure. Dorme.» |
-| 3:15 |  | avenger: «Grazie, capo. Ho sentito dei tuoi Dauntless. Begli amici.» |
-| 3:19 |  | capo: «Chi altro ha sentito?» |
-| 3:21 | il giocatore mitraglia bimotore |  |
-| 3:22 |  | tre: «Il canale era aperto, signore.» |
+| 3:11 |  | tre: «Il canale era aperto, signore.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 4:22 | 0 | 100% | 0 |
+| fermo | sconfitta | 4:23 | 0 | 100% | 0 |
 | scarso | vittoria | 4:24 | 1 | 50% | 1 |
-| medio | vittoria | 3:28 | 2 | 82% | 3 |
-| bravo | vittoria | 3:10 | 2 | 90% | 3 |
-| asso | vittoria | 2:41 | 2 | 97% | 3 |
-| si_fida | vittoria | 3:20 | 2 | 83% | 2 |
-| lascia_il_capo | vittoria | 3:20 | 0 | 83% | 3 |
+| medio | vittoria | 3:17 | 2 | 83% | 3 |
+| bravo | vittoria | 3:01 | 2 | 91% | 3 |
+| asso | vittoria | 2:37 | 2 | 97% | 3 |
+| si_fida | vittoria | 3:10 | 2 | 84% | 2 |
+| lascia_il_capo | vittoria | 3:10 | 0 | 84% | 3 |
 | abbattuto | sconfitta | 2:04 | 2 | 0% | 0 |
 
 ## Che cosa è storico

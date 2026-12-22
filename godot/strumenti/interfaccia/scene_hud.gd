@@ -5,7 +5,7 @@ const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 
 const MISURATE: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro"]
 const COL_TETTO: Array[String] = ["volo", "pieno", "radio", "bomba", "siluro"]
-const FOTOGRAFATE: Array[String] = ["volo", "pieno", "bassa", "rotto", "premuti", "bomba", "bomba_piano", "siluro"]
+const FOTOGRAFATE: Array[String] = ["volo", "pieno", "radio", "bassa", "rotto", "ingrandita", "premuti", "bomba", "bomba_piano", "siluro"]
 const FRASE: String = "Bomb run, Leader: stay low and level, tap BOMB as the target passes under you."
 
 
@@ -132,13 +132,18 @@ func accendi() -> void:
 			io.menomazioni.pilota = 0.8
 			for s: StringName in HudVolo.STRUMENTI:
 				_evento(Evento.Tipo.STRUMENTO, s, 0.0)
+		"ingrandita":
+			banco.hud.ingrandisci()
+			for i: int in 20:
+				fotogramma()
+			banco.hud.segni.a_segno(true)
 		"premuti":
 			banco.comandi.freni_aperti = true
 			banco.comandi.carrello = true
 	passo()
 	fotogramma()
 	if nome == "premuti":
-		for b: StringName in [&"fuoco", &"turbo", &"ordine"]:
+		for b: StringName in [&"fuoco", &"turbo"]:
 			banco.hud.pulsanti[b].premuto = true
 		banco.hud.stick.visible = true
 		var punti: Vector2 = Vector2(Banco.FORMATI["iphone-di-lato"][0] as Vector2i)

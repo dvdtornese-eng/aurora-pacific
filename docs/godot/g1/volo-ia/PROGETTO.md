@@ -1,6 +1,6 @@
 # Volo, IA, formazioni, combattimento e danni: progetto tecnico
 
-22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 14), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
+22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 15), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
 
 ## 1. In breve
 
@@ -91,7 +91,7 @@ Le prove stanno in `godot/prove/nucleo/` (29 file) e `godot/prove/campagna/`; gi
 3. **Un guasto, una prova**: `prova_guasti.gd` e `prova_guasti_ia.gd` tengono fermi i 19 difetti trovati da due revisori indipendenti, più quelli trovati giocando. Controprova: 14 guasti rimessi a mano nel codice, trovati tutti e 14.
 4. **Uguale nel browser**: `godot-prove/volo-ia/browser/prova-nucleo-browser.mjs` gioca le stesse battaglie sul computer e nel browser e confronta l'impronta di tutti gli aerei a ogni passo (workflow «Nucleo Godot nel browser»).
 
-**Mira** (regole 14). Il computer anticipava ogni bersaglio come se tutte le armi tirassero a 800 m/s: i cannoni dello Zero, che partono a 600, passavano a 16 m da un aereo a 300 m che tagliava la strada. Ora usa il tempo di volo vero delle armi che ha. Per non rendere gli Zero più forti di quanto le missioni siano state tarate, l'errore del pilota cresce con quel tempo: danno al secondo di fuoco contro Wildcat che duellano, 12 battaglie:
+**Mira** (regole 15). Il computer anticipava ogni bersaglio come se tutte le armi tirassero a 800 m/s: i cannoni dello Zero, che partono a 600, passavano a 16 m da un aereo a 300 m che tagliava la strada. Ora usa il tempo di volo vero delle armi che ha. Per non rendere gli Zero più forti di quanto le missioni siano state tarate, l'errore del pilota cresce con quel tempo: danno al secondo di fuoco contro Wildcat che duellano, 12 battaglie:
 
 | Zero | Prima | Solo anticipo giusto | Anticipo ed errore |
 |---|---|---|---|

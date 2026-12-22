@@ -16,6 +16,7 @@ dati (parte «livrea» della ricetta o file ricette/livree/<nome>.json):
               oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" (0..1) in un dove si toglie lì il rilievo,
                                                              con "liscia" anche il disegno dei pannelli (poi si rifanno con «linee»);
                                                              "pari": 0..1 toglie le chiazze di tinta e lascia il rilievo
+              "rilievo": true accanto a «classi»: i segni vecchi erano solo tinta, e sotto la lamiera ondulata resta ondulata
 Senza «zone» restano le tinte dell'originale: si cancellano i segni vecchi (sotto si allarga la vernice attorno) e si stendono le insegne
 nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro e da una parte le scritte si leggono allo specchio. Un
 «testo» con lato «fianchi» esce dritto su tutti e due.
@@ -349,7 +350,7 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
                 det = det + (1 - det) * _dove(z, p, n) * z['pari']
         if lisce:                                                 # via rilievo e disegno: la pelle torna nuda, ci pensano le «linee»
             det = det + (1 - det) * np.max(lisce, 0)
-        _spiana(materiale, np.max([segni, *piana, *lisce], 0))
+        _spiana(materiale, np.max([segni * (not via.get('rilievo')), *piana, *lisce], 0))
         if not dati.get('zone'):
             c = _allarga(c, segni, qui)
     buchi = None
