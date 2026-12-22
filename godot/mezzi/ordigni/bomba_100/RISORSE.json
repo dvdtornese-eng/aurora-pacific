@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376 «Depth Charge»: 135.530 triangoli, come il file scaricato il 22/12/2026",
+   "autore": "theanh75, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, fasce gialle, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "theanh75, con Meshy",
+   "licenza": "cc0"
+  }
+ ]
+}

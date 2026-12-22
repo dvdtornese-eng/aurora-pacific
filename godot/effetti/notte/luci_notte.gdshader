@@ -1,10 +1,15 @@
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;      // vedi effetti/uscita.gdshaderinc
+#else
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
+#endif
 // Aurora Pacific 3D: ciò che di notte fa luce nell'aria e sull'acqua, tutto in un disegno solo (vedi luci_notte.gd).
 // Ogni istanza è un quadro. MODEL_MATRIX sono numeri grezzi, in coordinate VERE:
 //   colonna 0 = dove, 1 = direzione × lunghezza (fascio, scarico), 2 = (tipo, raggio, forza), 3 = colore
 // Tipi: 0 alone attorno a un fuoco o a una lampada · 1 riflesso sul mare · 2 fiammella di uno scarico · 3 fascio di un proiettore
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
 
 const float FASCIO = 0.0115;      // quanto si apre un proiettore, per parte (rad)
 
@@ -14,6 +19,7 @@ varying flat vec3 colore;
 varying flat vec3 lume;       // 1: dov'è la luce (scena) · 3: dov'è la lampada (davanti alla camera)
 varying flat vec3 asse;       // 3: da che parte va il fascio (davanti alla camera)
 varying float limpida;        // quanto ne passa l'aria fino a chi guarda
+varying vec3 sfondo;          // il colore che c'è dietro (serve solo nel browser)
 
 float caso(float n) {
 	return fract(sin(n * 78.233) * 43758.5453);
@@ -78,7 +84,9 @@ void vertex() {
 	}
 	cosa = vec4(float(tipo), raggio, forza, seme);
 	colore = MODEL_MATRIX[3].xyz;
-	limpida = 1.0 - aria_verso(lontano, occhio).a;
+	vec4 aria = aria_verso(lontano, occhio);
+	limpida = 1.0 - aria.a;
+	sfondo = aria.rgb * (tipo == 1 ? 0.08 : uscita_dietro(normalize(lontano - occhio).y));
 	bool viva = forza > 0.002 && raggio > 0.0;
 	VERTEX = viva ? posto : vec3(0.0);
 	vec4 clip = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
@@ -144,5 +152,12 @@ void fragment() {
 		luce *= exp(-2.2 * lontano * lontano / (r * r)) * pow(raggio / r, 0.72) / max(length(n), 0.25) * polvere;
 		luce *= smoothstep(-1.0, 1.0, s) * (1.0 - smoothstep(0.55, 1.0, s / lunga)) * smoothstep(-r, r, t);
 	}
-	ALBEDO = min(luce, vec3(2.0));
+	luce = min(luce, vec3(2.0));
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(luce, 0.0, sfondo);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#else
+	ALBEDO = luce;
+#endif
 }

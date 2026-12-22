@@ -1,0 +1,196 @@
+{
+ "id": "trasporto",
+ "categoria": "nave",
+ "nome": "Nave da carico",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "uso": "Trasporto giapponese (op1-m2: era a Wake la Kinryu Maru); va bene per ogni nave da carico da 9.000 tonnellate.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.862,
+  "quote": {
+   "chiglia": -0.289,
+   "galleggiamento": -0.172,
+   "ponte": -0.08,
+   "sopra": 0.86
+  }
+ },
+ "misure": {
+  "lunghezza": 146.0,
+  "pescaggio": 8.2,
+  "quota_ponte": 5.2
+ },
+ "torri": [],
+ "livrea": {
+  "nome": "Grigio da requisita, 1941",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.4,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.5,
+    "colore": "#6A6E6C"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 4.0,
+   "sotto": 8.25,
+   "colore": "#6F6452"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    -10,
+    15
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    2,
+    19
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    37,
+    28
+   ],
+   [
+    0,
+    -36,
+    28
+   ]
+  ],
+  "bocche": [
+   [
+    0,
+    65,
+    9.5
+   ],
+   [
+    0,
+    -65,
+    9.5
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 40000,
+  "torre": 1500,
+  "lontano": 5000
+ },
+ "lontano_da": 1100,
+ "lontano_togli_sotto": 8.0,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9 «Second World War cargo ship»: 940.350 triangoli, come il file scaricato il 22/12/2026",
+   "autore": "dom111, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "dom111, con Meshy",
+   "licenza": "cc0"
+  }
+ ],
+ "da_rifare": [
+  "È una nave da carico generica della seconda guerra mondiale, con le linee di un Liberty: non riproduce la Kinryu Maru.",
+  "I cannoni di prua e di poppa sono fusi con lo scafo.",
+  "Bandiera e nome non ci sono."
+ ],
+ "fonti": {
+  "misure": "docs/godot/MODELLI-DA-GENERARE.md: 145-147 x 19 m; pescaggio e altezza del ponte [DA VERIFICARE]",
+  "livrea": "grigio dei mercantili requisiti; tinte [DA VERIFICARE]"
+ },
+ "togli": [
+  {
+   "x": [
+    -4.0,
+    4.0
+   ],
+   "y": [
+    45.9,
+    48.2
+   ],
+   "z": [
+    7.6,
+    18.2
+   ]
+  },
+  {
+   "x": [
+    -4.0,
+    4.0
+   ],
+   "y": [
+    21.0,
+    24.6
+   ],
+   "z": [
+    11.0,
+    18.2
+   ]
+  },
+  {
+   "x": [
+    -4.0,
+    4.0
+   ],
+   "y": [
+    -24.8,
+    -22.8
+   ],
+   "z": [
+    7.6,
+    18.2
+   ]
+  },
+  {
+   "x": [
+    -4.0,
+    4.0
+   ],
+   "y": [
+    -48.4,
+    -46.2
+   ],
+   "z": [
+    7.6,
+    18.2
+   ]
+  },
+  {
+   "x": [
+    -4.0,
+    4.0
+   ],
+   "y": [
+    31.0,
+    34.3
+   ],
+   "z": [
+    21.9,
+    28.4
+   ]
+  }
+ ],
+ "chiudi": true
+}
