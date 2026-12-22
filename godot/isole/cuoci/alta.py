@@ -505,7 +505,11 @@ class Alta:
         w = np.zeros(s.x.shape, np.float32)
         sfuma, mosso = sfuma * self.SFUMA_ZONE, mosso * self.SFUMA_ZONE
         for zona in self.zone.get(nome, []):
-            w = np.maximum(w, liscio(-sfuma, sfuma, zona(s.x, s.z) + mosso * s.fine + 0.6 * mosso * s.medio))
+            d = zona(s.x, s.z)
+            rumore = mosso * s.fine + 0.6 * mosso * s.medio
+            if sfuma + 1.6 * mosso > 0.5 * zona.orlo:            # un orlo molto mosso non deve far nascere macchie lontano dalla zona
+                rumore = rumore * liscio(-0.95 * zona.orlo, -0.5 * zona.orlo, d)
+            w = np.maximum(w, liscio(-sfuma, sfuma, d + rumore))
         return w
 
     def suolo(self, x, z):
