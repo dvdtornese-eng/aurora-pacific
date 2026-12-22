@@ -55,6 +55,7 @@ var _toni_fetta: int = -1                    # prossima fetta da mescolare, -1 =
 var _cielo_di: Array[float] = []             # com'era il mondo quando si è rifatta la radianza
 var _fulmini := Fulmini.new()
 var _pioggia := Pioggia.new()
+var _ombre_aerei: OmbreAerei                  ## solo dove il sole non fa ombre (il browser)
 var _camera: Camera3D
 var _profilo: ProfiloGrafico
 var _attributi := CameraAttributesPractical.new()
@@ -143,6 +144,24 @@ func imposta_camera(c: Camera3D) -> void:
 	_camera = c
 	_fulmini.camera = c
 	_pioggia.camera = c
+
+
+func imposta_scena(s: ScenaVolo) -> void:
+	prepara_ombre_aerei(RenderingServer.get_current_rendering_method())
+	if _ombre_aerei != null:
+		_ombre_aerei.imposta_scena(s)
+
+
+## dove il sole non fa ombre, quelle degli aerei si rifanno a poco prezzo; negli altri renderer non nasce niente
+func prepara_ombre_aerei(metodo: String) -> void:
+	if not sole_con_ombre(metodo) and _ombre_aerei == null:
+		_ombre_aerei = OmbreAerei.new()
+		add_child(_ombre_aerei)
+
+
+func fotogramma(_delta: float) -> void:
+	if _ombre_aerei != null:
+		_ombre_aerei.fotogramma(_camera)
 
 
 ## accende solo quello che il profilo chiede e il renderer sa fare

@@ -166,8 +166,9 @@ float luccichio(vec2 p, vec2 dpx, vec2 dpy, vec2 asse, vec2 pendenza, float quan
 // Passando a pelo d'acqua: creste piccole che si rompono. Sono ciò che dà la velocità. `nata` è la schiuma delle onde medie (dal
 // ripiegamento, nella cottura) e decide dove: un rumore a celle faceva trattini tutti in fila, come tegole. `filo` le sfrangia
 float schiumette(float filo, float nata) {
-	float copre = smoothstep(0.0, 0.55, nata);
-	return smoothstep(0.98 - copre * 0.8, 1.30 - copre * 0.8, filo) * smoothstep(0.02, 0.35, copre) + copre * copre * 0.30;
+	float copre = smoothstep(0.0, 0.5, nata);
+	float ciuffo = smoothstep(0.90 - copre * 0.66, 1.45 - copre * 0.52, filo) * smoothstep(0.0, 0.3, copre);
+	return ciuffo * ciuffo;
 }
 
 // merletto di schiuma: `quanta` è la parte di superficie coperta; da lontano resta la media
@@ -434,7 +435,10 @@ void fragment() {
 	}
 	// a pelo d'acqua il bianco pieno sembrerebbe carta: una lettura della trama (punti storti: non si ripete a griglia) lo buca
 	if (presso_q > 0.0 && schiuma_accesa) {
-		vec4 t = textureGrad(schiuma_trama, p1 / LATO_SCHIUMETTE, dpx / LATO_SCHIUMETTE, dpy / LATO_SCHIUMETTE);
+		// i filamenti sono lunghi come la cresta (di traverso al vento). Larghi uguali, da 400 m con l'iPhone in piedi ogni ciuffo era un
+		// puntino bianco duro
+		mat2 cresta = mat2(vec2(vv.x, vt.x * 0.4), vec2(vv.y, vt.y * 0.4)) / LATO_SCHIUMETTE;
+		vec4 t = textureGrad(schiuma_trama, cresta * p1, cresta * dpx, cresta * dpy);
 		float filo = t.r * 0.6 + t.b * 0.4;
 		bianca *= mix(1.0, 0.25 + 0.75 * smoothstep(0.20, 0.70, filo), presso_q);
 		// col temporale le creste le disegnano già quelle di sopra: qui restano appena
