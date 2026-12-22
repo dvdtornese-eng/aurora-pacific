@@ -54,6 +54,11 @@ func formato_schermo(formato: String) -> void:
 	finestra.size = f[0]
 
 
+## la carta coi suoi quadranti: un pezzo solo
+func strumento() -> Array[Control]:
+	return [hud.carta, hud.kmh, hud.motore, hud.quota]
+
+
 ## dopo un «ricomincia» o un «menu»: la partita si è chiusa, se ne comincia un'altra
 func riparti() -> void:
 	partita = FintaVolo.new()

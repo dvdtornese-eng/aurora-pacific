@@ -31,6 +31,10 @@
  "elica_pale": 3,
  "carrello": "non modellato: vola sempre con le ruote dentro",
  "punti": {
+  "coda": [[0.0, 1.83, 6.96]],
+  "muso": [[0.0, 1.64, -0.68]],
+  "ala": [[4.27, 0.98, 1.49]],
+  "dorso": [[0.39, 1.98, 3.04]],
   "bocche": [
    [
     0,

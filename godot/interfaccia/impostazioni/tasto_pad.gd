@@ -9,7 +9,7 @@ enum Marca {PLAYSTATION, XBOX, NINTENDO}
 const NOMI: Dictionary[StringName, Array] = {
 	&"giu": ["", "A", "B"], &"destra": ["", "B", "A"], &"sinistra": ["", "X", "Y"], &"su": ["", "Y", "X"],
 	&"l1": ["L1", "LB", "L"], &"r1": ["R1", "RB", "R"], &"l2": ["L2", "LT", "ZL"], &"r2": ["R2", "RT", "ZR"],
-	&"l3": ["L3", "LS", "LS"], &"r3": ["R3", "RS", "RS"], &"start": ["OPTIONS", "MENU", "+"],
+	&"l3": ["L3", "LS", "LS"], &"r3": ["R3", "RS", "RS"], &"start": ["OPTIONS", "MENU", "+"], &"indietro": ["CREATE", "VIEW", "-"],
 	&"levetta_sx": ["L", "L", "L"], &"levetta_dx": ["R", "R", "R"], &"croce_su": ["", "", ""], &"croce_giu": ["", "", ""], &"croce": ["", "", ""],
 }
 const LATO: float = 30.0              ## punti
