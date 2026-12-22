@@ -2,7 +2,7 @@ extends Node
 ## Gioca una missione senza grafica e la racconta: serve a tararla.
 ##   godot --headless --path godot res://prove/nucleo/racconta.tscn -- --missione=op3-m1 --bravura=1 --seme=3 [--prima=zero_a,kate] [--difficolta=medio]
 ## Con --nave=hiryu --poi=sand il pilota finto porta il suo carico su quella nave e poi vola a quel punto.
-## Le missioni che hanno un copione (pilota_copione.gd) lo usano da sole.
+## Le missioni che hanno un copione (prove/campagna/piloti/) lo usano da sole.
 ## Con --cambia=tbd:tbf si prova una missione prima che ci siano tutti i suoi aerei.
 
 var passo_copione: int = -1
@@ -24,12 +24,12 @@ func _ready() -> void:
 	var b: Battaglia = Battaglia.new()
 	b.prepara(dati, (o.get("seme", "1") as String).to_int())
 	var id: StringName = StringName(o.get("missione", ""))
-	var chi: PilotaFinto = PilotaMissione.per(id, (o.get("seme", "1") as String).to_int()) if PilotaMissione.COPIONI.has(id) else PilotaFinto.new()
+	var chi: PilotaFinto = PilotaMissione.per(id, (o.get("seme", "1") as String).to_int())
 	chi.bravura = (o.get("bravura", "1") as String).to_float()
 	for g: String in (o.get("prima", "") as String).split(",", false):
 		chi.preferiti.append(StringName(g))
-	chi.nave = StringName(o.get("nave", ""))
-	chi.poi = StringName(o.get("poi", ""))
+	chi.nave = StringName(o.get("nave", chi.nave))
+	chi.poi = StringName(o.get("poi", chi.poi))
 	# chi guarda il filmato d'apertura vola dritto finché non finisce; --fermo=0 è chi lo salta subito
 	var fermo: float = (o.get("fermo", str(dati.get("apertura_s", 0))) as String).to_float()
 	var massimo: int = int((o.get("fino", "480") as String).to_float() * 60.0)

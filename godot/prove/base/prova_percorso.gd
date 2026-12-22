@@ -45,6 +45,10 @@ func prova_riprova_una_missione_vera() -> void:
 		g.vai(&"volo")
 		await g.scena_cambiata
 		uguale(g.scena, &"volo", "volo numero %d" % (i + 1))
+		uguale(g.get_viewport().positional_shadow_atlas_size, 0, "in volo niente memoria per le ombre dei fari, neanche riprovando")
+	g.attuale.free()
+	uguale(g.get_viewport().positional_shadow_atlas_size, ScenaVolo.ombre_dei_fari(), "a terra le ombre dei fari tornano")
+	verifica(ScenaVolo.ombre_dei_fari() > 0, "e hanno una misura")
 	Mondo.imposta(12.0, 0.0, 0.0)
 	Sessione.chiudi()
 

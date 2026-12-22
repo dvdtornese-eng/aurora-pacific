@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "letto", "alt": "non_letto", "fai": "vai", "dove": "cisterna", "quota": 250},
+  {"finche": "verdi", "fai": "vai", "dove": "barbers", "quota": 250},
+  {"finche": "salvi", "fai": "vai", "dove": "barbers", "quota": 38},
+  {"finche": "sali", "alt": "trasmittente", "fai": "vai", "dove": [-14000, 12000], "quota": 60},
+  {"finche": "ricevuto", "alt": "trasmittente", "fai": "vai", "dove": "nord", "quota": 480},
+  {"finche": "ci_sparano", "fai": "vai", "dove": "ford", "quota": 200},
+  {"finche": "riconosciuti", "fai": "vai", "dove": "ford", "quota": 200, "ruote": true, "piano": true},
+  {"fai": "vai", "dove": "ford", "quota": 150}
+ ]
+}

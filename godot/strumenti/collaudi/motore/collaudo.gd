@@ -238,7 +238,7 @@ func _tappa(t: Dictionary, formato: String) -> void:
 		var guai: Array[String] = Interfaccia.controlla(get_viewport(), Interfaccia.area_sicura(get_window()), _telefono or formato != "mac", _pixel_per_punto())
 		for g: String in guai:
 			_ascolto.errori.append({"tipo": "interfaccia", "testo": g, "dove": "%s/%s" % [formato, t["nome"]]})
-	if t.has("pesi"):      # prima della misura: lì il tempo scorre e la scena non è più quella della foto
+	if t.has("pesi") and (t.get("pesi_formati", [formato]) as Array).has(formato):      # prima della misura: lì il tempo scorre e la scena non è più quella della foto
 		var aiuto: Object = (load(t["pesi"]) as GDScript).new()
 		aiuto.set(&"foto", _uscita.path_join(formato).path_join(t["nome"]))      # chi fa anche foto: l'inizio del loro nome
 		esito["pesi"] = await aiuto.call(&"pesa", _misura_breve, 2 if _software else 30)
@@ -443,7 +443,7 @@ func _misura_breve() -> Dictionary:
 ## fotogrammi non contano),  partite  e  stato()  (che cosa succede in questo secondo: finisce in traccia.json). Senza, una battaglia finisce in pochi minuti e il resto misurerebbe il menu.
 func _prova_lunga() -> void:
 	DisplayServer.screen_set_keep_on(true)
-	_risoluzione_viva(true)
+	_risoluzione_viva(_piano.get("risoluzione_viva", true))
 	var vista: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vista, true)
 	var aiuto: Object = null
