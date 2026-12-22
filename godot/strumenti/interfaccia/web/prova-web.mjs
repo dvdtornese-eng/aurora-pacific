@@ -369,7 +369,7 @@ const FORMATI = {
 };
 const tacca_di = (f, w, h) => { const [sinistra, alto, destra, basso] = f.tacca?.[w > h ? 'lato' : 'piedi'] || [0, 0, 0, 0]; return { sinistra, alto, destra, basso }; };
 
-/// `diretto` salta la schermata di caricamento (qui, senza scheda grafica, dura un minuto e mezzo): la guardano i giri iphone e volo
+/// `diretto` salta le schermate di caricamento (qui, senza scheda grafica, durano un minuto e mezzo): le guardano i giri iphone e volo
 async function apri(url, formato, nome, { viewport = FORMATI[formato].viewport, diretto = false } = {}) {
   const f = FORMATI[formato], telefono = formato !== 'computer';
   const c = await browser.newContext(telefono
@@ -647,7 +647,9 @@ async function prova_volo(url) {
 async function volo(g) {
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
   await tocca(g, 'vola');
-  let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing');
+  const da = Date.now();
+  let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing', 280000);   // prima si prepara la missione
+  esito.numeri.apertura = { menu_s: +(g.al_menu / 1000).toFixed(1), prima_missione_s: +((Date.now() - da) / 1000).toFixed(1) };
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
   s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);
   prova('in volo le nuvole si caricano', s.nuvole === true);

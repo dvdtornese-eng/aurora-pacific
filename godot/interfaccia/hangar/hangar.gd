@@ -20,6 +20,9 @@ const BECCHEGGIO_MIN: float = 0.02
 const BECCHEGGIO_MAX: float = 0.52
 const FINTO: Vector3 = Vector3(12.5, 3.6, 10.0)   ## l'ingombro che si inquadra a sala vuota
 
+## quello che l'attesa ha già costruito per il menu, aereo compreso; chi lo prende lo toglie da qui
+static var pronto: HangarScena = null
+
 var sala: SalaHangar
 var camera: Camera3D
 var aereo: AereoHangar = null
@@ -50,6 +53,17 @@ var _riq_vicino: Rect2
 var _richiesti: Dictionary[String, bool] = {}
 
 
+## l'hangar già pronto se c'è, altrimenti uno nuovo
+static func prendi() -> HangarScena:
+	var h: HangarScena = pronto if is_instance_valid(pronto) else null
+	pronto = null
+	return h if h != null else (load(MenuPrincipale.SCENA_HANGAR) as PackedScene).instantiate() as HangarScena
+
+
+func _enter_tree() -> void:
+	get_viewport().size_changed.connect(_sveglia)
+
+
 func _ready() -> void:
 	sala = SalaHangar.new()
 	sala.name = "Sala"
@@ -63,7 +77,6 @@ func _ready() -> void:
 	elenco = CatalogoHangar.tutti()
 	_riq_largo = riquadro_largo
 	_riq_vicino = riquadro_vicino
-	get_viewport().size_changed.connect(_sveglia)
 	sala.posa_aereo(null)
 	_scegli_scala()
 
@@ -223,6 +236,7 @@ func _monta(i: int) -> void:
 
 
 func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_sveglia)
 	for via: String in _richiesti:   # ciò che è stato chiesto va ritirato, altrimenti resta in memoria
 		ResourceLoader.load_threaded_get(via)
 	_richiesti.clear()

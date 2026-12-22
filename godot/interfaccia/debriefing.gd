@@ -98,7 +98,10 @@ func imposta_esito(p: Partita) -> void:
 	dati.merge(_resoconto, true)
 	dati["dati_missione"] = missione
 	rapporto = Archivio.fine_missione(dati)
-	_prossima = StatoCampagna.dopo(StringName(id)) if vinta else &""
+	# con la campagna tutta aperta si va avanti anche senza aver vinto (Davide, 22/12: «in modo che posso scegliere tutti i quadri»)
+	_prossima = StatoCampagna.dopo(StringName(id)) if vinta or not StatoCampagna.graduale else &""
+	if _prossima == StringName(id):
+		_prossima = &""
 	if _abbandono:
 		palco.metti(PILOTI.get("usa"))
 	else:
