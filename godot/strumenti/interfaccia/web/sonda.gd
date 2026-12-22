@@ -223,7 +223,9 @@ func _stato() -> Dictionary:
 		posti["vola"] = _posto(m.casa.tasto_vola)
 		posti["esci"] = _posto(m.casa.angoli.get(&"esci"))
 		posti["intero"] = _posto(m.casa.angoli.get(&"intero"))
-		posti["account"] = _posto(m.casa.tasti.get(&"account"))
+		posti["pilota"] = _posto(m.casa.tasti.get(&"pilota")) if m.sopra == null else null
+		if m.sopra is PannelloMenu:
+			posti["account"] = _posto(m.sopra.find_child("Account", true, false) as Control)
 		if m.sopra is SchermataConto:
 			var c: SchermataConto = m.sopra
 			posti["utente"] = _posto(c._utente)

@@ -1,0 +1,5 @@
+{
+ "risorse": [
+  { "file": "*.svg", "origine": "https://github.com/tabler/tabler-icons (pacchetto @iconify-json/tabler): map-2, crosshair, building-warehouse, military-rank, settings, logout, maximize, chevron-right, arrow-left, user-circle, propeller", "autore": "Paweł Kuna", "licenza": "MIT" }
+ ]
+}

@@ -57,7 +57,7 @@ def scena(res, i, con_rovina):
 def consegna(cartella, ricetta):
     i = ricetta['id']
     dove = os.path.abspath(cartella)
-    res = 'res://mezzi/' + dove.split('/mezzi/')[-1] if '/mezzi/' in dove else f'res://mezzi/aerei/{i}'
+    res = 'res://mezzi/' + dove.split('/mezzi/')[-1] if '/mezzi/' in dove else f"res://mezzi/{'navi' if ricetta.get('categoria') == 'nave' else 'aerei'}/{i}"
     with open(f'{dove}/{i}.tscn', 'w', encoding='utf-8') as f:
         f.write(scena(res, i, os.path.exists(f'{dove}/{i}_rovina.glb')))
     for n in sorted(os.listdir(dove)):
