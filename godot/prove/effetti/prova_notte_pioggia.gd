@@ -103,6 +103,19 @@ func prova_di_notte_un_disegno_solo() -> void:
 		verifica(e.notte.proiettori.fasci.size() <= e.notte.proiettori.massimo, "%s: mai più fasci del dovuto" % profilo)
 
 
+## 22/12, op7-m2: viste da dietro le fiammelle erano di taglio, cioè niente, proprio mentre la missione chiede di cercarle
+func prova_le_fiammelle_si_vedono_anche_da_dietro() -> void:
+	var e: Effetti = _effetti(21.5)
+	_passa(e, 0.1)
+	var prima: int = e.notte.luci.quante()
+	_aereo(5, Mezzo.GIAPPONE, Vector3(0.0, 60.0, 0.0), &"g4m")
+	_passa(e, 0.1)
+	uguale(e.notte.luci.quante() - prima, 2, "un Betty a 900 metri ha due fiammelle, una per motore")
+	var disegno: String = (load("res://effetti/notte/luci_notte.gdshader") as Shader).code
+	verifica(disegno.contains("posto += cross(lato, normalize(-qui)) * (m.y * r * di_punta)"), "vista di punta la fiammella è un tondo rivolto a chi guarda, non un quadro di taglio")
+	verifica(disegno.contains("clamp(r / minimo, 0.12 + 0.55 * vicina, 1.0)"), "e sotto il chilometro resta chiara anche se è più piccola di un pixel")
+
+
 func prova_il_proiettore_cerca_trova_e_lascia() -> void:
 	var e: Effetti = _effetti(21.5)
 	var n: Nave = _nave(2, Mezzo.GIAPPONE, Vector3.ZERO)
