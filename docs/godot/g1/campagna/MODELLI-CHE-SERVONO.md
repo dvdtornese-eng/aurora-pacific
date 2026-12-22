@@ -19,7 +19,7 @@
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
 | Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
-| TBF Avenger |  | `op3-g2`, `op3-m2`, `op7-m1` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
+| TBF Avenger |  | `op3-g2`, `op3-m2`, `op7-m1`, `op7-m3` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | TBD Devastator |  | `op2-m3`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
 | Portaerei Enterprise |  | `op1-s2`, `op4-m1`, `op8-m2` |  | non serve: è la gemella della Yorktown | basta il numero 6 sul ponte |
 | P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | manca | prima missione della campagna; serve anche come nemico a op1-g1 |
@@ -59,6 +59,7 @@
 | `op3-m4` | nessuno | mare |
 | `op4-m1` | nessuno | mare |
 | `op7-m1` | g4m | mare |
+| `op7-m3` | nessuno | roi |
 | `op7-m4` | os2u, aikokumaru, mercantile | truk |
 | `op8-m1` | nessuno | saipan |
 | `op8-m2` | nessuno | mare |

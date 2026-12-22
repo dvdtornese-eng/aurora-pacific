@@ -7494,17 +7494,32 @@
      "ente": "U.S. Naval Institute",
      "url": "https://www.usni.org/magazines/proceedings/1986/april-supplement/eyes-battle-fleet",
      "aperta": true
+    },
+    {
+     "id": "F20",
+     "titolo": "Kwajalein Atoll, January 29, 1944 (storia della VF-31, gruppo aereo della Cabot)",
+     "ente": "vf31.com",
+     "url": "https://www.vf31.com/sorties/kwajalein_atoll.html",
+     "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "Battle of Roi, 1 February 1944",
+     "ente": "History of War",
+     "url": "https://www.historyofwar.org/articles/battles_roi.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
-    "Squadriglie di caccia imbarcate a Tarawa e il 29 gennaio su Roi (numeri VF non verificati).",
+    "Squadriglie di caccia imbarcate a Tarawa (numeri VF non verificati); il 29 gennaio su Roi è verificata solo la VF-31 della Cabot.",
     "Carico di bombe degli Hellcat su Roi e a Truk; forma della pista di Roi.",
     "Ora del bombardamento notturno della VT-10 e fase lunare delle notti citate.",
     "Reparti giapponesi di G4M del 25-26 novembre e gruppi di Zero a Truk (stato di allerta del mattino del 17 non verificato).",
     "Recupero di aviatori da parte di sommergibili a Truk: H-026-3 cita Searaven con i tre di un Avenger della Yorktown; DANFS parla di tre aviatori nella pattuglia senza legarli a Truk.",
     "Danni precisi all'Intrepid oltre al timone bloccato (tempi di rientro).",
     "20 novembre 1943: che gli orologi delle navi segnassero +12 è dedotto dal tramonto (alle 18:07 il sole era a poco più di un grado); il reparto giapponese dei G4M è incerto.",
-    "17 febbraio 1944: ora e rotta vere del Fumizuki e punto esatto dell'ammaraggio del Kingfisher; nella missione sono scelte di gioco."
+    "17 febbraio 1944: ora e rotta vere del Fumizuki e punto esatto dell'ammaraggio del Kingfisher; nella missione sono scelte di gioco.",
+    "29 gennaio 1944: ora esatta dell'incontro della VF-31 con gli Zero, orologi delle navi (nella missione fuso +11) e quota vera delle nuvole."
    ],
    "discordanze": [
     "Sweep di Truk: 72 Hellcat (NHHC H-026-3, Naval History 2014), 70 (Tillman, Proceedings 1977).",
@@ -7764,50 +7779,53 @@
      "titolo_it": "L'alba su Roi",
      "titolo_en": "ROI DAWN SWEEP",
      "data": "1944-01-29",
-     "ora": "alba",
+     "ora": "06:30 circa, prima luce",
      "luogo": "Roi-Namur, atollo di Kwajalein",
      "tipo": "attacco_terra",
      "tipo2": "combattimento",
      "aereo": "f6f",
-     "reparto": "INVENTATO: sezione aggregata ai caccia del gruppo dell'ammiraglio Montgomery (Essex, Intrepid, Cabot)",
-     "carico": "bombe",
-     "gesto_unico": "Decidere quando il cielo è abbastanza pulito per scendere: ogni caccia lasciato in volo ti attacca.",
+     "reparto": "INVENTATO: una divisione della squadriglia di caccia della Cabot; il fatto vero è della VF-31",
+     "carico": "nessuno",
+     "gesto_unico": "Riconoscere: accodarsi ad aerei che il capo crede amici, guardarli due volte e decidere se sparare prima di lui. Poi scegliere a terra chi ha già il motore acceso.",
      "storicita": "ispirata",
-     "briefing_it": "Roi ha il campo d'aviazione che può dar fastidio allo sbarco. Arriviamo con la prima luce. Prima i caccia che si alzano, poi gli aerei fermi, poi hangar e depositi. La contraerea è sveglia: un passaggio solo per bersaglio, e via bassi verso il mare.",
-     "obiettivo": "Mettere fuori uso il campo di Roi",
+     "briefing_it": "Gli ultimi caccia giapponesi di queste isole sono a Roi. Arriviamo con la prima luce. Nuvole basse. Gli altri stanno sopra. Noi andiamo sotto. Guardate due volte prima di sparare. E due volte prima di non sparare. Poi bruciate quello che c'è a terra. Prima chi ha il motore acceso. Dietro di noi arrivano gli Avenger.",
+     "obiettivo": "Metti fuori uso il campo prima che arrivino gli Avenger",
      "stelle": [
-      "Distruggere almeno 10 aerei a terra",
-      "Finire con meno del 40% di danni"
+      "Guardare due volte: aprire il fuoco prima del capo",
+      "Nessun altro caccia decolla da Roi"
      ],
      "svolgimento": [
-      "0:00 arrivo sulla laguna all'alba",
-      "1:00 caccia in salita",
-      "2:30 mitragliamento degli aerei parcheggiati",
-      "4:00 checkpoint: hangar e depositi",
-      "5:30 batteria costiera e contraerea",
-      "7:00 rientro"
+      "0:00 da est, bassi sotto le nuvole: cinque aerei volano tranquilli davanti, il capo li crede Dauntless",
+      "0:28 il Tre se li ricordava più grossi: chi guarda bene vede i cerchi rossi e può sparare per primo",
+      "0:47 se nessuno spara li riconosce il capo, a poche decine di metri; gli Zero rompono la formazione",
+      "0:55 al capo si ferma il motore: ha sganciato il serbatoio senza cambiarlo, plana e ha due Zero in coda",
+      "1:40 punto di ripresa: ecco Roi, con due file di caccia in testa alle piste e le eliche in moto",
+      "1:55 due Zero sono già in aria; gli altri decollano se le loro file non bruciano",
+      "2:10 gli Avenger sono a due minuti: devono trovare il campo che dorme",
+      "3:50 gli Avenger passano, e alla radio hanno sentito tutto"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:40",
      "obiettivi_dinamici": [
       {
-       "se": "restano caccia in aria",
-       "allora": "attaccano il giocatore durante i passaggi a terra"
+       "se": "il capo resta senza motore",
+       "allora": "togliergli due Zero dalla coda entro 45 secondi; se no ci pensa un compagno, e lui torna pieno di buchi"
       },
       {
-       "se": "il deposito esplode",
-       "allora": "il fumo copre parte del campo"
+       "se": "i caccia in testa alle piste hanno il motore acceso",
+       "allora": "bruciarli prima degli altri: ogni fila rimasta in piedi fa decollare altri due Zero"
       }
      ],
-     "durata_min": 8,
-     "meteo": "alba, poche nuvole, laguna chiara e oceano mosso oltre la barriera",
+     "durata_min": 4,
+     "meteo": "prima luce con il sole appena sopra l'orizzonte, nuvole basse, laguna chiara",
      "nemici": [
-      "a6m",
-      "contraerea",
-      "aerei parcheggiati"
+      "5 caccia Zero in volo",
+      "da 2 a 6 caccia Zero che decollano",
+      "caccia e un bimotore parcheggiati",
+      "una batteria e due mitragliere"
      ],
      "alleati": [
-      "f6f",
-      "tbf"
+      "4 F6F, giocatore compreso",
+      "4 TBF Avenger"
      ],
      "documentato": [
       {
@@ -7817,15 +7835,39 @@
        ]
       },
       {
+       "fatto": "Con nuvole basse sul bersaglio, una divisione della VF-31 volò sotto, a 5.000 piedi, e le altre sopra.",
+       "fonti": [
+        "F20"
+       ]
+      },
+      {
+       "fatto": "Il comandante della VF-31, Robert Winston, si unì a un gruppo di Zero credendoli Dauntless e vide i cerchi rossi a circa cento iarde.",
+       "fonti": [
+        "F20"
+       ]
+      },
+      {
+       "fatto": "Sganciò il serbatoio di pancia senza passare a uno interno: il motore si fermò e credette di essere stato colpito. Il gregario Cornelius Nooy gli tolse gli Zero di dosso.",
+       "fonti": [
+        "F20"
+       ]
+      },
+      {
        "fatto": "Il gruppo aereo giapponese 281 fece decollare i suoi ultimi 20 caccia contro lo sweep dell'alba; circa 11 furono abbattuti e fu l'ultima opposizione di caccia su Roi.",
        "fonti": [
         "F11"
        ]
       },
       {
-       "fatto": "Attaccati anche aerei a terra, hangar, comunicazioni, depositi e la batteria da 127 mm di Roi.",
+       "fatto": "Dopo le 08:00 non c'erano più aerei giapponesi in volo; alla fine si contarono 92 aerei distrutti.",
        "fonti": [
-        "F11"
+        "F21"
+       ]
+      },
+      {
+       "fatto": "Difese di Roi: due cannoni da 127 mm all'angolo di nord-ovest e pezzi da 37 mm alle due punte sud.",
+       "fonti": [
+        "F21"
        ]
       },
       {
@@ -7836,18 +7878,24 @@
       }
      ],
      "inventato": [
-      "Il passaggio preciso del giocatore, il numero di aerei a terra e le postazioni.",
-      "La bomba sotto l'Hellcat."
+      "Il giocatore, il suo capo, i compagni, gli Avenger e tutte le parole alla radio. L'errore, il motore fermo e il salvataggio sono veri, gli uomini della missione no.",
+      "Che gli Zero fossero proprio cinque: la fonte non dice quanti.",
+      "Che il giocatore possa sparare prima del capo.",
+      "Le file di caccia con il motore acceso, dove stanno gli aerei fermi, chi decolla e quando.",
+      "I due minuti degli Avenger e che cosa trovano.",
+      "La quota: la divisione vera volò a 5.000 piedi, qui si sta sotto i 650 metri, dove nel gioco comincia la base delle nuvole."
      ],
-     "debriefing_it": "Lo sweep incontrò gli ultimi venti caccia del campo e ne abbatté circa undici. In pochi giorni le portaerei tolsero ai giapponesi l'aria sopra le Marshall: durante l'operazione nessuna nave americana fu attaccata da aerei. Roi-Namur fu presa entro il 2 febbraio.",
+     "debriefing_it": "Quella mattina Robert Winston, capo dei caccia della Cabot, si accodò davvero a degli Zero credendoli Dauntless. Vide i cerchi rossi a cento metri. Poi gli si fermò il motore: aveva sganciato il serbatoio senza cambiarlo, e il gregario Cornelius Nooy gli salvò la vita. Roi fece decollare i suoi ultimi venti caccia. Dopo le otto non ne volava più nessuno.",
      "riusa": [
-      "attacco a base e contraerea con bombe",
-      "ondate di caccia",
-      "alba"
+      "combattimento con gli Zero",
+      "mitragliare aerei a terra",
+      "gregari",
+      "alba",
+      "mappa di Roi"
      ],
      "nuovo": [
-      "isola di Roi con pista a triangolo (forma da verificare)",
-      "laguna"
+      "aerei nemici che si credono amici e volano tranquilli",
+      "caccia nemici che decollano dalla pista se nessuno li brucia prima"
      ],
      "teatro_kit": "atollo",
      "si_apre_dopo": "op7-m2"

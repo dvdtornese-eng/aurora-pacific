@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "motore", "fai": "caccia", "chi": ["falsi", "falsi_b"]},
+  {"dopo": "motore", "finche": "ecco_roi", "fai": "caccia", "chi": ["falsi_b"], "bassa": 120},
+  {"dopo": "ecco_roi", "finche": "vinta", "fai": "mitraglia", "su": ["pronti_nord", "pronti_ovest", "fila_1", "fila_2", "fila_3", "bimotore"]},
+  {"fai": "caccia", "chi": ["falsi", "falsi_b", "decolla_1", "decolla_2"]},
+  {"fai": "vai", "dove": "laguna", "quota": 500}
+ ]
+}

@@ -164,6 +164,14 @@ export function gioca(m, testi, chi, lingua = 'en') {
     nota({ che: 'il giocatore sgancia su', chi: x.su });
   }
 
+  /** una passata a segno: su una nave sono colpi, su un bersaglio a terra è una raffica */
+  function raffica(su) {
+    if (navi.has(su)) { for (let k = 0; k < A_SEGNO; k++) evento('COLPO_NAVE', su, 'giocatore'); return; }
+    const prima = s.in_piedi(su);
+    bersagli.get(su).raffiche++;
+    if (prima && !s.in_piedi(su)) nota({ che: 'bersaglio perso', chi: su, da: 'giocatore' });
+  }
+
   /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali, ordina */
   function giocaPasso() {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
@@ -189,10 +197,10 @@ export function gioca(m, testi, chi, lingua = 'en') {
       const passo = Math.min(d, PICCHIATA * Math.cos(RIPIDA) * DT), [a, b] = versoDi(io.rotta);
       io.p = [io.p[0] + a * passo, io.p[1] - giu * DT, io.p[2] + b * passo];
       if (io.p[1] <= x.sgancio_m) { lascia(x, cadutaBomba(io.p[1], giu)); avanti(); } }
-    else if (x.fai === 'mitraglia') {   // passate con le armi di bordo su una nave: arriva, tira una raffica, si allontana, torna
+    else if (x.fai === 'mitraglia') {   // passate con le armi di bordo su una nave o su un bersaglio a terra: arriva, tira una raffica, si allontana, torna
       const n = luogoFisso(x.su); muovi(io, [n[0], x.quota ?? 120, n.at(-1)], v);
       if (piano(io.p, n) < 350) io.prossimo ??= { t, passate: 0 };
-      if (io.prossimo && t >= io.prossimo.t) { for (let k = 0; k < A_SEGNO; k++) evento('COLPO_NAVE', x.su, 'giocatore'); nota({ che: 'il giocatore mitraglia', chi: x.su }); io.prossimo.t = t + (G.ogni ?? 18); if (++io.prossimo.passate >= x.passate) avanti(); } }
+      if (io.prossimo && t >= io.prossimo.t) { raffica(x.su); nota({ che: 'il giocatore mitraglia', chi: x.su }); io.prossimo.t = t + (G.ogni ?? 18); if (++io.prossimo.passate >= x.passate) avanti(); } }
     else if (x.fai === 'caccia') {
       const preda = x.gruppi.map(k => gruppi.get(k)).find(g => g.in_volo && s.attivi(g.id) > 0);
       if (!preda) { if (x.poi_avanti) avanti(); return; }
