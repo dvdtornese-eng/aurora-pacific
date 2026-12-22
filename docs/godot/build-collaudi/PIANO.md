@@ -20,14 +20,15 @@ tocca ancora «Vola», vola. Diventa rossa se c'è un errore nella console, una 
 
 | Misura del 22/12 | Chromium e WebKit (senza scheda grafica) | Safari 27.2, Mac virtuale di GitHub |
 |---|---|---|
-| Percorso intero | senza errori: iPhone, iPad e Mac in Chromium, iPhone e iPad di lato in WebKit | menu, briefing e Midway senza errori sulla versione delle 9:02 |
-| Da scaricare | 65 MB per il menu, 90-93 con la prima missione (prima 153) | uguale |
-| Apertura fino al menu | 13-17 s (prima 43-51) | 80 s sulla versione delle 9:02, prima dell'attesa accorciata |
-| Memoria | WebAssembly 227-272 MB, texture 66-145 MB | WebAssembly 227 MB, texture 84-141 MB |
-| Shader nati in volo | 0 | non ancora misurato |
-| Triangoli | Midway 133-208 mila; **rosso** Pearl Harbor, 451-574 mila su 450 | Midway 208 mila |
+| Percorso intero | senza errori: iPhone, iPad e Mac in Chromium, iPhone e iPad di lato in WebKit | menu e Midway aperti; briefing visto solo sulla versione delle 9:02; foto **non verificate** (la macchina non rilegge le tele 2D) |
+| Da scaricare | 65 MB per il menu, 90-94 con la prima missione (prima 153) | uguale |
+| Apertura fino al menu | 13-17 s (prima 43-51) | 37-39 s (80 la mattina) |
+| Memoria | WebAssembly 227-328 MB, texture 66-145 MB | WebAssembly 190-228 MB, texture 108-112 MB |
+| Shader nati in volo | 0; due volte 6 su iPhone in piedi, causa **da trovare** | non ancora misurato |
+| Triangoli | Midway 21-74 mila, Pearl Harbor 88-230 mila (la mattina fino a un milione: ombre e doppio passaggio) | Midway 74 mila |
 
 I tempi per fotogramma di queste macchine non valgono: iPhone e iPad veri sono ancora **da provare**.
+Nei simulatori di iPhone e iPad (iOS 26.5) il gioco **non arriva al menu**: se sia il simulatore o il gioco è **da stabilire**.
 
 ## Risultati veri delle app (22/12)
 
