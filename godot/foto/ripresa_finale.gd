@@ -22,7 +22,8 @@ class Momento extends RefCounted:
 	var passo: int = -1
 	var valore: float = 0.0
 	var lunga: float = 0.0           ## di una nave o di un bersaglio a terra, in metri; 0 = è un aereo
-	var lato: Vector2 = Vector2.RIGHT      ## di una nave: da che parte sta chi l'ha colpita (x destra, y poppa)
+	var punto: Vector3 = Vector3.ZERO      ## dove l'ha presa, nel suo riferimento (x destra, y alto, z poppa)
+	var lato: Vector2 = Vector2.RIGHT      ## e da che parte di lì sta chi l'ha colpita (x destra, y poppa)
 
 	func dopo() -> int:
 		return DOPO_NAVE if lunga > 0.0 else DOPO
@@ -110,9 +111,14 @@ func _segna(b: Battaglia, e: Evento) -> void:
 	n.valore = valore(m, insieme, b.giocatore.pos.distance_to(e.pos), b.giocatore.pos.y, m is Aereo and _nemici(b) == 0) - (1.0 if e.tipo == Evento.Tipo.NAVE_COLPITA else 0.0)
 	if m is Nave or m is Installazione:
 		n.lunga = (m as Nave).lunga() if m is Nave else A_TERRA
-		var da_li: Vector3 = Basis.looking_at(Vector3((m.assetto * Vector3.FORWARD).x, 0.0, (m.assetto * Vector3.FORWARD).z)).inverse() * (b.giocatore.pos - m.pos)
-		if Vector2(da_li.x, da_li.z).length() > 1.0:
-			n.lato = Vector2(da_li.x, da_li.z).normalized()
+		var avanti: Vector3 = m.assetto * Vector3.FORWARD
+		var suo: Basis = Basis.looking_at(Vector3(avanti.x, 0.0, avanti.z)).inverse()
+		n.punto = suo * (e.pos - m.pos)
+		if e.tipo == Evento.Tipo.NAVE_AFFONDA and migliore != null and migliore.preda == m.id and migliore.passo == n.passo:
+			n.punto = migliore.punto                # l'affondamento non dice dove: è la bomba di un attimo fa
+		var via: Vector3 = suo * (b.giocatore.pos - m.pos) - n.punto
+		# mai dritto lungo lo scafo: la camera finirebbe sul ponte
+		n.lato = Vector2((1.0 if via.x >= 0.0 else -1.0) * maxf(absf(via.x), 0.7 * absf(via.z) + 1.0), via.z).normalized()
 	if migliore == null or n.valore >= migliore.valore:     # a pari merito l'ultimo
 		migliore = n
 
@@ -195,14 +201,16 @@ static func filmato(preda: int, secondi_prima: float) -> Filmato:
 static func filmato_bersaglio(m: Momento, secondi_prima: float) -> Filmato:
 	var l: float = clampf(m.lunga, 40.0, 260.0)
 	var dove: Callable = func(quanto: float, giro: float, alto: float) -> Array:
-		var v: Vector2 = m.lato.rotated(giro) * l * quanto
-		return [v.x, alto * l + 3.0, v.y]
+		var v: Vector2 = m.lato.rotated(giro * signf(m.lato.x * m.lato.y)) * (50.0 + 0.3 * l) * quanto      # girando si allontana dall'asse dello scafo
+		return [m.punto.x + v.x, 5.0 + alto * l, m.punto.z + v.y]
+	var guarda: Callable = func(su: float) -> Array:
+		return [m.punto.x, m.punto.y + su * (50.0 + 0.3 * l), m.punto.z]
 	return Filmato.da_dizionario({"id": "ripresa_finale", "inquadrature": [
 		{"dura": maxf(Filmato.MINIMA, secondi_prima - 0.5), "camera": "legata", "chi": "giocatore", "assetto": "volo", "mano": 0.6, "fov": [44.0, 38.0], "guarda": [0.0, 0.6, 6.0],
 			"da": [8.0, 2.5, -17.0], "a": [-5.0, 1.5, -15.0], "in_piedi": {"da": [6.0, 4.5, -24.0], "a": [-3.5, 3.5, -20.0], "fov": [50.0, 46.0]}},
-		{"dura": 5.4, "camera": "legata", "chi": "id:%d" % m.preda, "assetto": "rotta", "tempo": 0.5, "mano": 0.5, "fov": [46.0, 52.0], "guarda": [0.0, 0.16 * l, 0.0],
-			"da": dove.call(1.05, 0.2, 0.07), "a": dove.call(1.3, 0.65, 0.18),
-			"in_piedi": {"da": dove.call(1.55, 0.2, 0.12), "a": dove.call(1.8, 0.65, 0.26), "fov": [60.0, 64.0], "guarda": [0.0, 0.36 * l, 0.0]}}]})
+		{"dura": 5.4, "camera": "legata", "chi": "id:%d" % m.preda, "assetto": "rotta", "tempo": 0.5, "mano": 0.5, "fov": [48.0, 54.0], "guarda": guarda.call(0.10),
+			"da": dove.call(1.0, -0.1, 0.03), "a": dove.call(1.15, -0.4, 0.10),
+			"in_piedi": {"da": dove.call(1.4, -0.1, 0.06), "a": dove.call(1.6, -0.4, 0.14), "fov": [60.0, 64.0], "guarda": guarda.call(0.35)}}]})
 
 
 ## la fa vedere e torna quando è finita o l'hanno saltata. Restituisce falso se la partita rifatta non è venuta uguale

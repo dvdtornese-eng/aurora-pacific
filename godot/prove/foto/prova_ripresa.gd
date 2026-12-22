@@ -179,17 +179,22 @@ func prova_una_nave() -> void:
 	Sessione.evento.emit(b.eventi[0])
 	verifica(r.migliore != null and r.migliore.preda == nemica.id and r.migliore.lunga == nemica.lunga(), "la nave è il momento migliore")
 	verifica(is_equal_approx(r.migliore.lato.length(), 1.0), "si sa da che parte sta chi l'ha colpita")
-	var f: Filmato = RipresaFinale.filmato_bersaglio(r.migliore, 3.2)
-	verifica(f != null and f.inquadrature.size() == 2 and f.durata() < 9.0, "due inquadrature, meno di nove secondi")
-	uguale(f.inquadrature[0]["chi"], "giocatore", "prima chi l'ha colpita")
-	for q: Dictionary in f.inquadrature.slice(1):
-		for dove: Array in [q["da"], q["a"], (q["in_piedi"] as Dictionary)["da"], (q["in_piedi"] as Dictionary)["a"]]:
-			var lontano: float = Vector2(dove[0], dove[2]).length()
-			verifica(lontano > nemica.lunga() * 0.9 and float(dove[1]) > 3.0, "la camera sta fuori dallo scafo e sopra il mare: %.0f m, alta %.0f" % [lontano, dove[1]])
+	for via: Vector2 in [r.migliore.lato, Vector2(0.0, 1.0), Vector2(0.0, -1.0)]:
+		r.migliore.lato = Vector2(maxf(absf(via.x), 0.7 * absf(via.y)), via.y).normalized()
+		_fuori_dallo_scafo(RipresaFinale.filmato_bersaglio(r.migliore, 3.2), nemica)
 	r._evento(Evento.new(Evento.Tipo.SALTO))
 	verifica(r.migliore == null and r._ritratti.is_empty(), "guasto voluto: un momento tagliato dal salto in un altro posto non si rivede")
 	Sessione.chiudi()
 	r.queue_free()
+
+
+func _fuori_dallo_scafo(f: Filmato, nemica: Nave) -> void:
+	verifica(f != null and f.inquadrature.size() == 2 and f.durata() < 9.0, "due inquadrature, meno di nove secondi")
+	uguale(f.inquadrature[0]["chi"], "giocatore", "prima chi l'ha colpita")
+	for q: Dictionary in f.inquadrature.slice(1):
+		for dove: Array in [q["da"], q["a"], (q["in_piedi"] as Dictionary)["da"], (q["in_piedi"] as Dictionary)["a"]]:
+			verifica((absf(dove[0]) > nemica.larga() * 0.5 + 8.0 or absf(dove[2]) > nemica.lunga() * 0.5 + 8.0) and float(dove[1]) > 3.0,
+				"la camera sta fuori dallo scafo e sopra il mare: %s, scafo %.0f × %.0f" % [dove, nemica.larga(), nemica.lunga()])
 
 
 ## chi le riprese le ha spente e chi perde va dritto al risultato
