@@ -17,7 +17,7 @@
   "sistema_aspetta_s": 0.5,
   "gia_detto_s": 1.5,
   "senza_voce": { "minimo_s": 1.6, "base_s": 0.6, "parole_al_secondo": 2.7 },
-  "voci": { "controllo": "terra", "torre": "terra", "terra": "terra", "mitragliere": "interfono" },
+  "voci": { "controllo": "terra", "torre": "terra", "terra": "terra", "mitragliere": "interfono", "io": "interfono" },
   "altre": "aereo",
   "timbri": {
    "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
@@ -141,7 +141,7 @@
   "_come_si_legge": "Due strati per famiglia (giri bassi e alti), con la versione da dentro l'abitacolo. tono = altezza al minimo e al massimo. I radiali sono timbri DERIVATI dalle registrazioni, in attesa di registrazioni vere.",
   "famiglie": {
    "radiale": { "file": "motore_radiale", "tono_basso": [0.8, 1.3], "tono_alto": [0.75, 1.12], "db": -8, "db_altri": -5, "unit": 45, "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "sbd", "b25", "b17", "b29", "t28", "sb2c"] },
-   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.8, 1.25], "tono_alto": [0.78, 1.15], "db": -11, "db_altri": -7, "unit": 45, "aerei": ["a6m", "zero", "b5n", "d3a", "g3m", "g4m", "j2m", "n1k", "ki43", "jfight", "shinden"] },
+   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.8, 1.25], "tono_alto": [0.78, 1.15], "db": -11, "db_altri": -7, "unit": 45, "aerei": ["a6m", "zero", "b5n", "d3a", "g3m", "ki21", "g4m", "j2m", "n1k", "ki43", "jfight", "shinden"] },
    "linea": { "file": "motore_linea", "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -8, "db_altri": -5, "unit": 45, "aerei": ["p51", "p40", "p38", "spitfire", "ki61"] }
   },
   "per_squadra": ["radiale_giapponese", "radiale"]

@@ -21,8 +21,9 @@ var _modello: Node3D
 var _posa: Node3D = Node3D.new()
 var _dipinte: Array[Dictionary] = []                   # {mesh, superficie, originale, copie}
 var _faccette: PackedVector3Array = PackedVector3Array()
+var _guscio: PackedVector3Array = PackedVector3Array()   # i soli vertici esterni: quelli che possono essere estremi
 
-## La posa (assetto, ingombro, punti, ombra) di un modello si calcola una volta sola: costa più di un secondo per aereo.
+## La posa (assetto, ingombro, punti, ombra) di un modello si calcola una volta sola.
 static var _pose: Dictionary[String, Posa] = {}
 static var _lavori: Dictionary[String, int] = {}       # chiave -> lavoro in un altro filo
 static var _in_arrivo: Dictionary[String, Posa] = {}   # la posa che quel lavoro sta riempiendo
@@ -55,8 +56,9 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 	_leggi_maglie(modello, not _pose.has(chiave))
 	if not _pose.has(chiave):
 		_pose[chiave] = Posa.new()
-		_appoggia(_faccette, imbardata, _pose[chiave])
+		_appoggia(_faccette, _guscio, imbardata, _pose[chiave])
 	_faccette = PackedVector3Array()
+	_guscio = PackedVector3Array()
 	_metti_in_posa(_pose[chiave])
 	for v: Variant in s.grezza.get("livree", []):
 		if v is Dictionary and (v as Dictionary).has("id"):
@@ -68,7 +70,7 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 ## i modelli della catena (Vicino e Lontano, texture fuori dal .glb) si vestono come in volo; gli altri tengono i loro materiali
 func _veste(livrea: String) -> void:
 	if _modello.has_node("Vicino"):
-		Vestito.metti(_modello, scheda, Impostazioni.profilo_grafico(), livrea)
+		Vestito.metti(_modello, scheda, Impostazioni.profilo_grafico(), livrea, true)
 
 
 func _carrello_giu(modello: Node) -> void:
@@ -103,6 +105,8 @@ func _leggi_maglie(modello: Node3D, vertici_servono: bool) -> void:
 			elica = elica or String(su.name).begins_with("Elica")
 			su = su.get_parent()
 		var t: Transform3D = _rispetto_a(m, _posa)
+		if vertici_servono and not elica:   # l'involucro lo calcola il motore: provare ogni vertice qui fermava il gioco 0,7 secondi
+			_guscio.append_array(t * m.mesh.create_convex_shape(true, false).points)
 		for i: int in m.mesh.get_surface_count():
 			superfici += 1
 			# quanti indici, senza leggere i vertici (lo sanno le maglie importate; per le altre si leggono)
@@ -112,11 +116,12 @@ func _leggi_maglie(modello: Node3D, vertici_servono: bool) -> void:
 				var vertici: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				var indici: Variant = arrays[Mesh.ARRAY_INDEX]
 				var lista: PackedInt32Array = indici if indici != null else PackedInt32Array()
+				vertici = t * vertici
 				var quanti: int = lista.size() if not lista.is_empty() else vertici.size()
 				indici_n = quanti
 				if vertici_servono and not elica:   # l'elica in moto non tocca terra: non conta per l'appoggio
 					for k: int in quanti:
-						_faccette.append(t * vertici[lista[k] if not lista.is_empty() else k])
+						_faccette.append(vertici[lista[k]] if not lista.is_empty() else vertici[k])
 			triangoli += indici_n / 3
 			var mat: BaseMaterial3D = m.get_active_material(i) as BaseMaterial3D
 			if mat != null and mat.albedo_texture != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
@@ -195,34 +200,27 @@ static func prepara_posa(dove: Node, s: SchedaMezzo, scena: PackedScene, imbarda
 	a._carrello_giu(modello)
 	a._leggi_maglie(modello, true)
 	var faccette: PackedVector3Array = a._faccette
+	var guscio: PackedVector3Array = a._guscio
 	a.free()
 	var p: Posa = Posa.new()
 	_in_arrivo[chiave] = p
-	_lavori[chiave] = WorkerThreadPool.add_task(func() -> void: _appoggia(faccette, imbardata, p))
+	_lavori[chiave] = WorkerThreadPool.add_task(func() -> void: _appoggia(faccette, guscio, imbardata, p))
 
 
-static func _appoggia(faccette: PackedVector3Array, imbardata: float, posa: Posa) -> void:
-	posa.assetto = assetto_di_terra(faccette)
+static func _appoggia(faccette: PackedVector3Array, guscio: PackedVector3Array, imbardata: float, posa: Posa) -> void:
+	# assetto, ingombro ed estremi stanno tutti sull'involucro: qualche centinaio di punti invece di 150 mila
+	posa.assetto = assetto_di_terra(guscio)
 	var giro: Basis = Basis(Vector3.UP, imbardata) * Basis(Vector3.RIGHT, posa.assetto)
-	var basso: float = INF
-	var vertici: PackedVector3Array = PackedVector3Array()
-	vertici.resize(faccette.size())
-	var scatola: AABB
-	for i: int in faccette.size():
-		var v: Vector3 = giro * faccette[i]
-		vertici[i] = v
-		basso = minf(basso, v.y)
-		if i == 0:
-			scatola = AABB(v, Vector3.ZERO)
+	var girato: PackedVector3Array = Transform3D(giro, Vector3.ZERO) * guscio
+	var scatola: AABB = AABB(girato[0], Vector3.ZERO) if not girato.is_empty() else AABB()
+	for v: Vector3 in girato:
 		scatola = scatola.expand(v)
 	# il centro della sagoma va sul centro della pedana, le ruote sul pavimento
-	var sposta: Vector3 = -Vector3(scatola.get_center().x, basso, scatola.get_center().z)
+	var sposta: Vector3 = -Vector3(scatola.get_center().x, scatola.position.y, scatola.get_center().z)
 	posa.trasformata = Transform3D(giro, sposta)
-	for i: int in vertici.size():
-		vertici[i] += sposta
 	posa.ingombro = AABB(scatola.position + sposta, scatola.size)
-	posa.punti = _cerca_estremi(vertici)
-	_cuoci_ombra(vertici, posa)
+	posa.punti = _cerca_estremi(posa.trasformata * guscio)
+	_cuoci_ombra(posa.trasformata * faccette, posa)
 
 
 func _metti_in_posa(p: Posa) -> void:
@@ -267,27 +265,33 @@ static func _cuoci_ombra(faccette: PackedVector3Array, posa: Posa) -> void:
 	buio.resize(n * n)
 	var scala: Vector2 = Vector2(n, n) / (meta * 2.0)
 	var origine: Vector2 = centro - meta
-	for t: int in faccette.size() / 3:
-		var a: Vector3 = faccette[t * 3]
-		var b: Vector3 = faccette[t * 3 + 1]
-		var c: Vector3 = faccette[t * 3 + 2]
-		var pa: Vector2 = (Vector2(a.x, a.z) - origine) * scala
-		var pb: Vector2 = (Vector2(b.x, b.z) - origine) * scala
-		var pc: Vector2 = (Vector2(c.x, c.z) - origine) * scala
-		var forza: float = 1.0 / (1.0 + maxf(0.0, (a.y + b.y + c.y) / 3.0) * 0.45)
-		var det: float = (pb - pa).cross(pc - pa)
-		var x0: int = clampi(int(minf(pa.x, minf(pb.x, pc.x))), 0, n - 1)
-		var x1: int = clampi(int(maxf(pa.x, maxf(pb.x, pc.x))), 0, n - 1)
-		var y0: int = clampi(int(minf(pa.y, minf(pb.y, pc.y))), 0, n - 1)
-		var y1: int = clampi(int(maxf(pa.y, maxf(pb.y, pc.y))), 0, n - 1)
+	# tutti i vertici in pixel dell'ombra in un colpo solo (x e z sul foglio, y resta la quota)
+	var f: PackedVector3Array = Transform3D(Basis.from_scale(Vector3(scala.x, 1.0, scala.y)), Vector3(-origine.x * scala.x, 0.0, -origine.y * scala.y)) * faccette
+	for t: int in range(0, f.size() - 2, 3):
+		var a: Vector3 = f[t]
+		var b: Vector3 = f[t + 1]
+		var c: Vector3 = f[t + 2]
+		var x0: int = clampi(int(minf(a.x, minf(b.x, c.x))), 0, n - 1)
+		var x1: int = clampi(int(maxf(a.x, maxf(b.x, c.x))), 0, n - 1)
+		var y0: int = clampi(int(minf(a.z, minf(b.z, c.z))), 0, n - 1)
+		var y1: int = clampi(int(maxf(a.z, maxf(b.z, c.z))), 0, n - 1)
+		var forza: float = 1.0 / (1.0 + maxf(0.0, a.y + b.y + c.y) * 0.15)
+		if x0 == x1 and y0 == y1:   # quasi tutti i triangoli stanno in un pixel
+			if buio[y0 * n + x0] < forza:
+				buio[y0 * n + x0] = forza
+			continue
+		var pa: Vector2 = Vector2(a.x, a.z)
+		var ab: Vector2 = Vector2(b.x, b.z) - pa
+		var ac: Vector2 = Vector2(c.x, c.z) - pa
+		var det: float = ab.cross(ac)
 		for y: int in range(y0, y1 + 1):
 			for x: int in range(x0, x1 + 1):
 				if buio[y * n + x] >= forza:
 					continue
 				if absf(det) > 1.5:
 					var q: Vector2 = Vector2(x + 0.5, y + 0.5) - pa
-					var u: float = q.cross(pc - pa) / det
-					var w: float = (pb - pa).cross(q) / det
+					var u: float = q.cross(ac) / det
+					var w: float = ab.cross(q) / det
 					if u < -0.05 or w < -0.05 or u + w > 1.05:
 						continue
 				buio[y * n + x] = forza

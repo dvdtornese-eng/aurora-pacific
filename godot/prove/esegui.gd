@@ -105,6 +105,7 @@ func _esegui(via: String) -> void:
 		var ms: int = Time.get_ticks_msec() - t0
 		Sessione.chiudi()
 		p.radice.queue_free()
+		Mondo.metti_origine(Vector3.ZERO)      # chi vola la sposta: la prova dopo troverebbe il mare a chilometri dalla camera
 		await get_tree().process_frame
 		for e: String in _ascolto.trovati:
 			p.errori.append("errore di Godot: " + e)

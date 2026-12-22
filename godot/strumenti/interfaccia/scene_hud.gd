@@ -1,0 +1,165 @@
+extends RefCounted
+## Le situazioni di volo su cui si misura e si fotografa l'HUD (per `misura_hud.gd`): una partita finta, l'interfaccia vera.
+
+const Banco := preload("res://prove/interfaccia/banco_volo.gd")
+
+const MISURATE: Array[String] = ["volo", "pieno", "radio"]
+const COL_TETTO: Array[String] = ["volo", "pieno", "radio"]
+const FOTOGRAFATE: Array[String] = ["volo", "pieno", "bassa", "rotto", "premuti"]
+const FRASE: String = "Bomb run, Leader: stay low and level, tap BOMB as the target passes under you."
+
+
+## un aereo che dice anche salute, munizioni e carico
+class Ricco extends Aereo:
+	func _init() -> void:
+		super()
+		salute = 0.6
+		munizioni = 0.2
+		carico_rimasto = 2
+
+
+class Semplice extends "res://prove/interfaccia/finta_volo.gd":
+	var quota_mia: float = 1200.0
+	var ricco: bool = false
+	var folla: bool = false
+	var tipo_mio: StringName = &"f4f"
+
+	func prepara(dati: Dictionary, s: int) -> void:
+		quota_partenza = quota_mia
+		if folla:
+			for i: int in 34:
+				zeri.append(Vector3((i % 9) * 150.0 - 600.0, (i % 5) * 60.0 - 120.0, (i % 7) * 520.0 - 500.0))
+		super.prepara(dati, s)
+		if ricco:
+			var r: Ricco = Ricco.new()
+			r.id = giocatore.id
+			r.tipo = tipo_mio
+			r.squadra = giocatore.squadra
+			r.giocatore = true
+			r.metti(giocatore.pos, Vector3(0, 0, -1), 120.0)
+			aerei[0] = r
+			giocatore = r
+		if folla:
+			# cose che stanno in `altri`: bombe in caduta (mai segnate) e una installazione
+			for i: int in 4:
+				var o: Ordigno = Ordigno.new()
+				o.id = 200 + i
+				o.squadra = Mezzo.GIAPPONE
+				o.tipo = &"bomba_250"
+				o.pos = giocatore.pos + Vector3(-200.0 + i * 130.0, -80.0, -700.0)
+				altri.append(o)
+			var x: Installazione = Installazione.new()
+			x.id = 300
+			x.squadra = Mezzo.GIAPPONE
+			x.pos = giocatore.pos + Vector3(350.0, -400.0, -1400.0)
+			altri.append(x)
+
+
+var banco: Banco
+var nome: String
+var radice: Node
+
+
+func _init(r: Node, formato: String, scena: String) -> void:
+	radice = r
+	nome = scena
+	var p: Semplice = Semplice.new()
+	match scena:
+		"pieno", "radio":
+			p.folla = true
+			p.ricco = true
+			p.quota_mia = 250.0
+		"bassa":
+			p.ricco = true
+			p.quota_mia = 45.0
+		"premuti":
+			p.ricco = true
+			p.tipo_mio = &"sbd"
+			p.quota_mia = 200.0
+	Impostazioni.scrivi("accesso/sottotitoli", scena == "radio")
+	banco = Banco.new(r, formato, p)
+
+
+func _evento(tipo: Evento.Tipo, chiave: StringName, forza: float = 1.0, chi: int = -1) -> void:
+	var e: Evento = Evento.new(tipo)
+	e.nome = chiave
+	e.forza = forza
+	e.chi = chi
+	banco.ui.evento(e)
+
+
+func accendi() -> void:
+	var io: Aereo = banco.partita.giocatore
+	match nome:
+		"pieno", "radio":
+			io.menomazioni.portanza_dx = 0.4
+			io.menomazioni.spinta = 0.7
+			_evento(Evento.Tipo.OBIETTIVO, &"difendi", 1.0)
+			_evento(Evento.Tipo.OBIETTIVO, &"salva_tre", 0.0, 7)
+			if nome == "radio":
+				_evento(Evento.Tipo.RADIO, &"Zeros diving out of the sun! Break left!")
+				_evento(Evento.Tipo.RADIO, StringName(FRASE))
+		"bassa":
+			io.stallo = 0.6
+		"rotto":
+			io.menomazioni.portanza_sx = 0.2
+			io.menomazioni.pilota = 0.8
+			for s: StringName in HudVolo.STRUMENTI:
+				_evento(Evento.Tipo.STRUMENTO, s, 0.0)
+		"premuti":
+			banco.comandi.freni_aperti = true
+			banco.comandi.carrello = true
+	passo()
+	fotogramma()
+	if nome == "premuti":
+		for b: StringName in [&"fuoco", &"turbo", &"ordine"]:
+			banco.hud.pulsanti[b].premuto = true
+		banco.hud.stick.visible = true
+		var punti: Vector2 = Vector2(Banco.FORMATI["iphone-di-lato"][0] as Vector2i)
+		banco.hud.stick.position = Vector2(punti.x * 0.2, punti.y * 0.35) * banco.hud.k
+		banco.hud.stick.pomello = Vector2(20, -14)
+		banco.hud.stick.queue_redraw()
+
+
+func passo() -> void:
+	Sessione.un_passo()
+	banco.inquadra()
+
+
+func fotogramma() -> void:
+	var io: Aereo = banco.partita.giocatore
+	if nome == "bassa":
+		io.stallo = 0.6
+	banco.ui.fotogramma(1.0 / 60.0)
+
+
+## cielo e mare sotto l'HUD, per giudicare se si legge
+func sfondo() -> void:
+	var strato: CanvasLayer = CanvasLayer.new()
+	strato.layer = -1
+	banco.ui.add_child(strato)
+	var g: Gradient = Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.48, 0.52, 1.0])
+	g.colors = PackedColorArray([Color("5f8fc4"), Color("dbe4e4"), Color("4f7f8c"), Color("123744")])
+	var t: GradientTexture2D = GradientTexture2D.new()
+	t.gradient = g
+	t.fill_to = Vector2(0, 1)
+	var r: TextureRect = TextureRect.new()
+	r.texture = t
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	strato.add_child(r)
+
+
+## guasto voluto: un pezzo che torna a disegnare a poligoni, uno per uno
+func guasta() -> void:
+	var c: Control = Control.new()
+	c.draw.connect(func() -> void:
+		for i: int in 60:
+			c.draw_circle(Vector2(200.0 + i * 8.0, 200.0), 3.0, Color.WHITE, true, -1.0, true))
+	banco.hud.add_child(c)
+
+
+func smonta() -> void:
+	Impostazioni.scrivi("accesso/sottotitoli", false)
+	banco.smonta()

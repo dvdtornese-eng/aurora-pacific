@@ -1,0 +1,319 @@
+{
+ "id": "torre_controllo",
+ "categoria": "edificio",
+ "nome": "Torre di controllo di aeroporto",
+ "versione": 1,
+ "dal": "1941-01-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Torre di un aeroporto o base americana degli Stati Uniti continentali e delle Hawaii, 1941-45 [DA VERIFICARE]. NON va su Eastern Island (Midway): lì nel 1942 una torre di controllo non è documentata.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z",
+  "togli": [
+   {
+    "z": [
+     0.795,
+     2
+    ]
+   },
+   {
+    "x": [
+     -0.3,
+     -0.15
+    ],
+    "y": [
+     -0.08,
+     0.08
+    ],
+    "z": [
+     0.445,
+     0.73
+    ]
+   },
+   {
+    "x": [
+     0.185,
+     0.3
+    ],
+    "y": [
+     -0.09,
+     0.09
+    ],
+    "z": [
+     0.445,
+     0.7
+    ]
+   }
+  ],
+  "ritaglia": [
+   {
+    "x": [
+     -0.142,
+     0.142
+    ],
+    "y": [
+     0.2645,
+     0.3
+    ],
+    "z": [
+     0.05,
+     0.2
+    ],
+    "sopra": 0.097,
+    "orlo": 0.255
+   },
+   {
+    "x": [
+     -0.142,
+     0.142
+    ],
+    "y": [
+     -0.3,
+     -0.2645
+    ],
+    "z": [
+     0.05,
+     0.2
+    ],
+    "sopra": 0.097,
+    "orlo": 0.255
+   }
+  ]
+ },
+ "misure": {
+  "larghezza": 6.03,
+  "lunghezza": 6.03,
+  "altezza": 19.22
+ },
+ "accorcia": [
+  {
+   "da": 3.87,
+   "a": 9.65
+  }
+ ],
+ "triangoli": {
+  "vicino": 11800,
+  "lontano": 780,
+  "rovina_base": 6000,
+  "rovina": 10000
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 700,
+ "lontano_unisci": 0.2,
+ "lontano_togli": [
+  {
+   "z": [
+    5.9,
+    6.9
+   ],
+   "raggio": [
+    2.75,
+    9
+   ]
+  },
+  {
+   "z": [
+    9.0,
+    30
+   ],
+   "raggio": [
+    0.35,
+    9
+   ]
+  }
+ ],
+ "sporge": 0.07,
+ "raggio": 0.25,
+ "ombra_m": 2.5,
+ "livrea": {
+  "chiaro": 0.9,
+  "dettaglio": 0.8,
+  "zone": [
+   {
+    "colore": "#B7B3A2",
+    "luce": [
+     0.16,
+     2
+    ],
+    "rosso": [
+     -1,
+     0.2
+    ],
+    "ruvido": 0.9
+   },
+   {
+    "colore": "#67705A",
+    "rosso": [
+     0.3,
+     1
+    ],
+    "ruvido": 0.75
+   },
+   {
+    "colore": "#67705A",
+    "z": [
+     8.87,
+     30
+    ],
+    "liscio": true,
+    "forza": 0.9,
+    "ruvido": 0.7
+   },
+   {
+    "colore": "#18222A",
+    "luce": [
+     0,
+     0.06
+    ],
+    "rosso": [
+     -1,
+     0.2
+    ],
+    "z": [
+     6.58,
+     8.38
+    ],
+    "liscio": true,
+    "ruvido": 0.12,
+    "metallo": 0.0
+   },
+   {
+    "colore": "#67705A",
+    "x": [
+     -1.6,
+     1.6
+    ],
+    "z": [
+     5.76,
+     6.58
+    ],
+    "y": [
+     2.6,
+     3.2
+    ],
+    "liscio": true
+   },
+   {
+    "colore": "#67705A",
+    "x": [
+     -1.6,
+     1.6
+    ],
+    "z": [
+     5.76,
+     6.58
+    ],
+    "y": [
+     -3.2,
+     -2.6
+    ],
+    "liscio": true
+   },
+   {
+    "colore": "#B7B3A2",
+    "x": [
+     -1.6,
+     1.6
+    ],
+    "z": [
+     5.3,
+     5.76
+    ],
+    "y": [
+     2.6,
+     3.2
+    ],
+    "liscio": true
+   },
+   {
+    "colore": "#B7B3A2",
+    "x": [
+     -1.6,
+     1.6
+    ],
+    "z": [
+     5.3,
+     5.76
+    ],
+    "y": [
+     -3.2,
+     -2.6
+    ],
+    "liscio": true
+   }
+  ],
+  "colature": "#6A5A45",
+  "sabbia": "#B0A084"
+ },
+ "rovina": {
+  "seme": 1941,
+  "colpi": [
+   [
+    1.0,
+    0.6,
+    9
+   ]
+  ],
+  "tetto_da": 5.4,
+  "pendenza": 0.8,
+  "spessore": 0.3,
+  "guscio": 0.22,
+  "celle": [
+   1.5,
+   1.5,
+   1.2
+  ],
+  "soglia": 0.05,
+  "muri": 0.85,
+  "muro_minimo": 0.2,
+  "travi": {
+   "asse": 1,
+   "passo": 1.6,
+   "mezza": 0.12,
+   "passo_corto": 1.3,
+   "mezza_corta": 0.07,
+   "alta": 0.2,
+   "tratto": 2
+  },
+  "rompe_trave": -1,
+  "rompe_arcareccio": -1,
+  "cede": 0.25,
+  "storce": 0.2,
+  "macerie": 0.55,
+  "macerie_sparse": 0.3,
+  "macerie_misura": 0.75,
+  "macerie_fuori": -0.6,
+  "caso": 0.55,
+  "caso_muri": 0.12
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«la torre dell'aeroporto», fatto con Meshy sull'account di Davide il 1/12/2026; originale di 92 mila triangoli, 17,4 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): tolti cartelli, scritte, parabole e antenne, fusto accorciato, tinte d'epoca, copia da lontano. La rovina è lo stesso modello spezzato."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "È una torre di aspetto moderno (ottagonale, cabina a vetri inclinati) accorciata e ridipinta: le torri americane del 1941-42 erano spesso cabine quadrate sul tetto di un hangar o di un edificio [DA VERIFICARE].",
+  "Non ha porta né scala esterna."
+ ],
+ "fonti": {
+  "misure": "circa 13,5 m con l'albero, cabina larga circa 6 m: scala scelta a occhio su porte e ringhiere [DA VERIFICARE]",
+  "danni": "rovina di fantasia per il gioco [DA VERIFICARE]",
+  "colore": "bianco sporco e grigio-verde [DA VERIFICARE]"
+ }
+}

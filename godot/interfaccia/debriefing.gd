@@ -3,12 +3,13 @@ extends SchermataPalco
 ## Il debriefing, in quest'ordine: esito, stelle che entrano una a una, tre numeri, la frase del capo (e ciò che la carriera
 ## ha dato). Il resto — tutto il commento, i punti voce per voce — sta nel foglio che apre DETTAGLI.
 ## RIPROVA, PROSSIMA (solo se si è vinto) e MENU.
-## Che cosa legge dalla partita: esito, secondi(), giocatore.tipo e giocatore.vivo; e, se c'è, la proprietà
-##   resoconto: Dictionary = {"stelle": [bool, bool, bool], "abbattuti", "bombardieri", "terra", "navi", "portaerei",
-##                            "colpi_a_segno", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi"}   (tutto facoltativo)
+## Che cosa legge dalla partita: esito, secondi(), giocatore.tipo e giocatore.vivo; e
+##   resoconto() -> Dictionary = {"stelle": [bool, bool, bool], "abbattuti", "bombardieri", "terra", "navi", "portaerei",
+##                            "colpi_a_segno", "sganciate", "a_bersaglio", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi"}   (tutto facoltativo)
 ## Le condizioni delle stelle le giudica il motore, che conosce la missione: qui si mostrano e basta.
 
 const RITARDO_STELLE: float = 0.45
+const FRONTE: float = 0.225  ## in piedi: da questa altezza in giù comincia il casco (di quanto è alto lo schermo)
 
 var rapporto: Dictionary = {}      ## ciò che ha detto Archivio.fine_missione
 var vinta: bool = false
@@ -80,8 +81,7 @@ func imposta_esito(p: Partita) -> void:
 	if _letto:
 		return
 	_letto = true
-	var r: Variant = p.get(&"resoconto")
-	_resoconto = r if r is Dictionary else {}
+	_resoconto = p.resoconto()
 	vinta = p.esito == &"vittoria"
 	_abbandono = p.esito == &"abbandono"
 	_abbattuto = p.giocatore != null and not p.giocatore.vivo
@@ -210,28 +210,33 @@ func _riempi_foglio() -> void:
 			c.add_child(RigheMenu.dato(Traduzioni.t(r[0], r[1]), "+%d" % r[2], _p))
 
 
-## i numeri del volo che la partita conosce (il tempo c'è sempre), come coppie [nome, valore]
+## i numeri del volo che la partita conosce (il tempo c'è sempre), come coppie [nome, valore]. Chi ha portato bombe o siluri legge
+## prima quanti sono andati a segno; gli zeri del duello aereo non gli dicono niente e non ci sono
 func _voci() -> Array[Array]:
 	var voci: Array[Array] = []
-	if _resoconto.has("abbattuti"):
+	var sganciate: int = int(_resoconto.get("sganciate", 0))
+	if sganciate > 0:
+		voci.append(["ON TARGET", "%d / %d" % [int(_resoconto.get("a_bersaglio", 0)), sganciate]])
+	if int(_resoconto.get("abbattuti", -1)) >= int(sganciate > 0):
 		voci.append(["ENEMIES DOWN", str(int(_resoconto["abbattuti"]))])   # «Abbattuti»: sta in una riga
 	if int(_resoconto.get("navi", 0)) > 0:
 		voci.append(["SHIPS SUNK", str(int(_resoconto["navi"]))])
-	if _resoconto.has("colpi_a_segno"):
+	if int(_resoconto.get("colpi_a_segno", -1)) >= int(sganciate > 0):
 		voci.append(["HITS", str(int(_resoconto["colpi_a_segno"]))])
 	var s: int = roundi(_secondi)
 	voci.append(["TIME", "%d:%02d" % [s / 60, s % 60]])
 	return voci
 
 
-## tre riquadri soltanto: se si sono affondate navi, quelle prendono il posto dei colpi a segno (che restano nel foglio)
+## tre riquadri soltanto: se ce ne sono di più escono i colpi a segno, poi gli abbattuti (restano nel foglio)
 func _conteggi() -> HBoxContainer:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.name = "Conteggi"
 	h.add_theme_constant_override("separation", int(6.0 * _p))
 	var voci: Array[Array] = _voci()
-	if voci.size() > 3:
-		voci = voci.filter(func(v: Array) -> bool: return v[0] != "HITS")
+	for via: String in ["HITS", "ENEMIES DOWN"]:
+		if voci.size() > 3:
+			voci = voci.filter(func(v: Array) -> bool: return v[0] != via)
 	for v: Array in voci:
 		var pila: VBoxContainer = VBoxContainer.new()
 		pila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -274,7 +279,9 @@ func _riempi_cima(largo: float) -> void:
 	var id: String = id_missione()
 	var scritta: String = "MISSION COMPLETE" if vinta else ("MISSION ABORTED" if _abbandono else "MISSION FAILED")
 	var colore: Color = TemaUI.AMBRA if vinta else (TemaUI.SPENTO if _abbandono else TemaUI.ROSSO)
-	_titolo_adatto(_titolo, Traduzioni.t(scritta), 30.0 * _corpo, largo)
+	# su un telefono corto in piedi le tre stelle su due righe arriverebbero al casco: il titolo si fa più piccolo
+	var corto: bool = _piedi and get_viewport().get_visible_rect().size.y < 700.0 * _p
+	_titolo_adatto(_titolo, Traduzioni.t(scritta), 24.0 if corto else 30.0 * _corpo, largo)
 	_titolo.add_theme_color_override("font_color", colore)
 	var fine: String = TestiMissione.testo("%s.fine.%s" % [id, "vittoria" if vinta else ("abbattuto" if _abbattuto else "sconfitta")])
 	_sotto.text = TestiMissione.testo(id + ".titolo") if _abbandono or fine.is_empty() else fine
@@ -354,7 +361,7 @@ func impagina() -> void:
 	var peso: float = 1.5     # il principale è più largo degli altri
 	var unita: float = (fila - spazio * (tasti.size() - 1)) / (tasti.size() - 1 + peso)
 	var avanti: float = fila_x
-	var nomi: Dictionary = {tasto_menu: "MAIN MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION"}
+	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION"}
 	for b: Button in tasti:
 		b.set_meta(&"genere", "via" if b == principale else "targa")
 		var w: float = unita * (peso if b == principale else 1.0)
@@ -376,10 +383,17 @@ func impagina() -> void:
 		_ui.add_child(_cima)
 		_ui.add_child(_posto)
 		_riempi_cima(largo)
+		# su un telefono piccolo titolo, frase e stelle arriverebbero sul volto: la frase (che è anche nel foglio) lascia il posto
+		_sotto.visible = false
+		var senza: float = area.position.y + _cima.get_combined_minimum_size().y
+		var frase: float = _sotto.get_theme_font(&"font").get_multiline_string_size(_sotto.text, HORIZONTAL_ALIGNMENT_CENTER, largo,
+			_sotto.get_theme_font_size(&"font_size")).y + _cima.get_theme_constant(&"separation")
+		_sotto.visible = solo or senza + frase < schermo.y * FRONTE
 		_posa(_cima, Rect2(x, area.position.y + (area.size.y * 0.14 if solo else 0.0), largo, 0.0))
 		var su: float = area.position.y + area.size.y * 0.44 if solo else maxf(schermo.y * MENTO, area.position.y)
 		_posa(_posto, Rect2(x, su, largo, area.end.y - alto - spazio * 1.5 - su))
 	else:
+		_sotto.visible = true
 		_colonna.add_child(_cima)
 		_colonna.add_child(_posto)
 		_riempi_cima(largo)
@@ -402,9 +416,11 @@ func _sistema_testa(area: Rect2) -> void:
 			ordine[i].get_parent().remove_child(ordine[i])
 			dove.add_child(ordine[i])
 		dove.move_child(ordine[i], i)
-	var largo: float = 106.0 * _p
-	_vesti_tasto(tasto_dettagli, Traduzioni.t("DETAILS"), 15.0, Vector2(largo if _basso else 130.0 * _p, 44.0 * _p))
-	_vesti_tasto(tasto_salta, Traduzioni.t("SKIP"), 15.0, Vector2(largo if _basso else 100.0 * _p, 44.0 * _p))
+	# su un telefono piccolo di lato due parole finirebbero sul volto: bastano due segni
+	var segni: bool = _basso and area.size.x < 700.0 * _p
+	var largo: float = (46.0 if segni else 106.0) * _p
+	_vesti_tasto(tasto_dettagli, "…" if segni else Traduzioni.t("DETAILS"), 22.0 if segni else 15.0, Vector2(largo if _basso else 130.0 * _p, 44.0 * _p))
+	_vesti_tasto(tasto_salta, "»" if segni else Traduzioni.t("SKIP"), 22.0 if segni else 15.0, Vector2(largo if _basso else 100.0 * _p, 44.0 * _p))
 	if _basso:   # stanno sopra la scena: fondo quasi pieno
 		for b: Button in [tasto_dettagli, tasto_salta]:
 			var fondo: StyleBoxFlat = b.get_theme_stylebox("normal").duplicate() as StyleBoxFlat

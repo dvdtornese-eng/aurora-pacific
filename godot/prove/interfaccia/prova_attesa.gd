@@ -81,6 +81,16 @@ func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
 	a.queue_free()
 	var b: Attesa = _nuova(radice, FILE_PROVA)
 	verifica(not b.prima_volta and b.preparazione.tempi.size() > 40, "la seconda volta si sa già quanto pesa ogni passo")
+	# dalla seconda apertura in poi c'è un tempo massimo: il menu si prepara sempre, volo e armi solo se ci stanno
+	var fatti: Array[StringName] = []
+	b.preparazione.avanzata.connect(func(_f: float, g: StringName) -> void:
+		if not fatti.has(g):
+			fatti.append(g))
+	b.preparazione.elenca(&"op3-m1")
+	await b.preparazione.esegui(0.001)
+	uguale(fatti, [&"carica", &"hangar", &"fine"], "a tempo scaduto si apre il menu")
+	vicino(b.preparazione.frazione, 1.0, 0.0001, "con la barra in fondo")
+	vicino(Mondo.ora, 9.0, 0.001, "e il mondo com'era")
 	b.queue_free()
 	var f: ConfigFile = ConfigFile.new()
 	f.load(FILE_PROVA)

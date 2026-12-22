@@ -169,8 +169,11 @@ func elenca(id_missione: StringName) -> void:
 		_passo("volto:" + chi, &"hangar", func() -> void: _sul_palco(chi))
 
 
-## esegue i passi, uno alla volta: il passo conta come fatto solo dopo che il suo fotogramma è stato disegnato
-func esegui() -> void:
+## esegue i passi, uno alla volta: il passo conta come fatto solo dopo che il suo fotogramma è stato disegnato.
+## `limite` in secondi, 0 = nessuno: passato quello si saltano volo e armi. Vale dalla seconda apertura, quando ciò che la prima ha
+## compilato sta già sul disco e rifare tutto a ogni avvio farebbe solo aspettare
+func esegui(limite: float = 0.0) -> void:
+	var inizio: int = Time.get_ticks_msec()
 	_lascia_all_uscita(get_tree())
 	var mondo: Array = [Mondo.ora, Mondo.livello, Mondo.foschia, Mondo.azimut, Mondo.vento]
 	var ripieghi: Dictionary = SchedaMezzo.ripieghi
@@ -180,6 +183,9 @@ func esegui() -> void:
 	var fatto: float = 0.0
 	for p: Dictionary in passi:
 		var peso: float = _peso(p)
+		if limite > 0.0 and p["gruppo"] in [&"volo", &"armi"] and Time.get_ticks_msec() - inizio > limite * 1000.0:
+			fatto += peso
+			continue
 		var da: int = Time.get_ticks_usec()
 		(p["fai"] as Callable).call()
 		var pronto: Callable = p["fatto"]

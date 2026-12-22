@@ -7,6 +7,7 @@ signal cambiata(gruppo: StringName, chiave: StringName)
 const FILE: String = "user://impostazioni.cfg"
 const PARTENZA: Dictionary[String, Variant] = {
 	"grafica/profilo": "auto",          ## auto, ultra, high, medium, low, mobile
+	"grafica/pixel_3d_trovati": {},     ## per profilo: quanti pixel del 3D regge questo dispositivo (Risoluzione); non è una scelta di chi gioca
 	"volo/profilo": "arcade",           ## arcade, realistica, personalizzata
 	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
@@ -65,5 +66,5 @@ func scrivi(voce: String, valore: Variant) -> void:
 func profilo_grafico() -> ProfiloGrafico:
 	var nome: String = leggi("grafica/profilo")
 	if nome == "auto":
-		nome = "mobile" if OS.has_feature("mobile") else "high"
+		nome = "mobile" if Schermo.e_telefono() else "high"
 	return load("res://profili/%s.tres" % nome) as ProfiloGrafico

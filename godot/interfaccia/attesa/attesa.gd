@@ -12,6 +12,8 @@ const NOTTE_AVVIO: Color = Color(0.02, 0.04, 0.07)          ## lo stesso dell'im
 const GRUPPI: Dictionary[StringName, String] = {&"carica": "LOADING", &"hangar": "PREPARING THE HANGAR",
 	&"volo": "PREPARING THE SKY AND THE SEA", &"armi": "PREPARING GUNS AND EXPLOSIONS", &"fine": "READY"}
 
+const DI_NUOVO: float = 4.0          ## secondi, dalla seconda apertura in poi: poi si apre il menu, il resto è già sul disco
+
 ## le prove lo spengono per comandare loro la partenza
 var parte_da_sola: bool = true
 var file: String = FILE
@@ -124,7 +126,7 @@ func avvia(id_missione: StringName = &"") -> void:
 		var pronte: Array[StringName] = SceltaVolo.campagna()
 		id_missione = SceltaVolo.missione_campagna if pronte.has(SceltaVolo.missione_campagna) or pronte.is_empty() else pronte[0]
 	preparazione.elenca(id_missione)
-	await preparazione.esegui()
+	await preparazione.esegui(0.0 if prima_volta else DI_NUOVO)
 	if not is_inside_tree():
 		return
 	_segna()

@@ -6,7 +6,7 @@ extends Node3D
 ## In più, per il gioco: ombra delle nuvole (nuvole_ombra), densita(punto) e nubi_vicine(punto, raggio).
 
 const MappaNuvole := preload("res://nuvole/meteo.gd")
-const MarciaNuvole := preload("res://nuvole/volume/effetto.gd")
+const MARCIA := "res://nuvole/volume/effetto.gd"      # si carica solo se serve: nel browser le sue classi non esistono
 const RISORSE := "res://nuvole/risorse/"
 const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
 
@@ -16,7 +16,7 @@ const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
 var meteo := MappaNuvole.new()
 var _profilo: ProfiloGrafico
 var _camera: Camera3D
-var _effetto: MarciaNuvole
+var _effetto: CompositorEffect       # MARCIA
 var _componi: MeshInstance3D
 var _sagome: Node3D
 var _texture: Array[Texture] = []    # tiene vive le texture passate alla scheda video
@@ -61,7 +61,7 @@ func _attacca() -> void:
 
 
 func _monta_volume() -> void:
-	_effetto = MarciaNuvole.new()
+	_effetto = (load(MARCIA) as GDScript).new()
 	_effetto.scala = _profilo.nuvole_scala
 	_effetto.passi = _profilo.nuvole_passi
 	_effetto.passi_luce = _profilo.nuvole_passi_luce
@@ -116,9 +116,10 @@ func _texture_forme() -> ImageTexture3D:
 	var largo: int = MappaNuvole.NX * MappaNuvole.COLONNE
 	var alto: int = MappaNuvole.NY
 	var fondo: int = MappaNuvole.NZ * MappaNuvole.RIGHE
+	var volume: PackedByteArray = MappaNuvole.forme_intere()
 	var fette: Array[Image] = []
 	for z: int in fondo:
-		fette.append(Image.create_from_data(largo, alto, false, Image.FORMAT_RG8, meteo.volume.slice(z * largo * alto * 2, (z + 1) * largo * alto * 2)))
+		fette.append(Image.create_from_data(largo, alto, false, Image.FORMAT_RG8, volume.slice(z * largo * alto * 2, (z + 1) * largo * alto * 2)))
 	var t := ImageTexture3D.new()
 	t.create(Image.FORMAT_RG8, largo, alto, fondo, false, fette)
 	return t

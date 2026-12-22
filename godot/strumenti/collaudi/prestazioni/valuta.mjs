@@ -9,7 +9,7 @@ import { VERDE, ROSSO, NV, TETTI, numero, leggiJson, argomenti, impossibile, con
 
 // Per ogni gruppo: [chiave del tetto, come si legge dalla tappa]
 const CONTEGGI = ['chiamate', 'chiamate_scena', 'chiamate_ombre', 'chiamate_schermo', 'triangoli', 'oggetti', 'nodi', 'nodi_orfani', 'particelle', 'shader_compilati'].map(k => [k, t => t[k]]);
-const MEMORIA = ['memoria_mb', 'memoria_video_mb', 'memoria_texture_mb'].map(k => [k, t => t[k]]);
+const MEMORIA = [['memoria_mb', t => t.memoria_mb]], VIDEO = ['memoria_video_mb', 'memoria_texture_mb'].map(k => [k, t => t[k]]);
 const TEMPI = [
 	...['mediano', 'p95', 'p99', 'peggiore'].map(k => [`ms_${k}`, t => t.ms?.[k]]),
 	['cpu_mediano_ms', t => t.cpu_ms?.mediano], ['cpu_p95_ms', t => t.cpu_ms?.p95],
@@ -117,17 +117,23 @@ for (const r of rapporti) {
 	else if (!tappe.length) riga(`${n} · giro`, ROSSO, 'nessuna tappa misurata');
 	else riga(`${n} · giro`, VERDE, `finito, ${tappe.length} tappe`);
 	if (!errori) riga(`${n} · errori`, NV, 'non verificato: elenco errori assente');
-	else if (errori.length) riga(`${n} · errori`, ROSSO, `${errori.length} errori, il primo: ${errori[0]?.testo ?? errori[0]}`);
+	else if (errori.length) {
+		const diversi = [...new Set(errori.map(e => e?.testo ?? String(e)))];
+		riga(`${n} · errori`, ROSSO, `${errori.length} errori, il primo: ${diversi.slice(0, 5).join(' | ')}${diversi.length > 5 ? ` | e altri ${diversi.length - 5}` : ''}`);
+	}
 	else riga(`${n} · errori`, VERDE, 'nessuno');
 	if (!tetti) { riga(`${n} · tetti`, NV, `non verificato: profilo «${profilo}» senza tetti`); continue; }
 
 	const perche = freno(r.dispositivo);
 	assoluto(`${n} · avvio`, [['avvio_ms', x => x.avvio_ms]], r, tetti, perche);
-	assoluto(`${n} · peso`, [['peso_mb', x => x.peso_mb]], r, tetti);
+	// i formati da telefono si provano anche con l'app per computer, che porta texture quattro volte più grandi: il suo peso si giudica nel formato «mac»
+	const altrui = ['macos', 'windows', 'linux'].includes(r.piattaforma) && r.formato !== 'mac';
+	assoluto(`${n} · peso`, [['peso_mb', x => x.peso_mb]], r, tetti, altrui ? 'è l\'app per computer aperta in un formato da telefono' : null);
 	for (const t of tappe) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);
 		assoluto(`${nt} · memoria`, MEMORIA, t, tetti);
+		assoluto(`${nt} · memoria video`, VIDEO, t, tetti, r.dispositivo?.texture_compresse === false ? 'questa scheda tiene aperte le texture compresse: un telefono vero ne usa molta meno' : null);
 		// disegnando col processore, nel processo finiscono anche le texture e il codice generato da llvmpipe: non dice niente di un telefono
 		if (t.processo_mb !== undefined) assoluto(`${nt} · memoria del processo`, [['processo_mb', x => x.processo_mb]], t, tetti, perche === 'debug' ? null : perche);
 		assoluto(`${nt} · tempi`, TEMPI, t, tetti, perche);
@@ -153,7 +159,7 @@ for (const r of rapporti) {
 		const p = (b.tappe ?? []).find(x => x.nome === t.nome), nt = `${n} · ${t.nome}`;
 		if (!p) { riga(`${nt} · base`, NV, 'non verificato: tappa nuova'); continue; }
 		relativo(`${nt} · conteggi contro base`, CONTEGGI, t, p);
-		relativo(`${nt} · memoria contro base`, t.processo_mb === undefined ? MEMORIA : [...MEMORIA, ['processo_mb', x => x.processo_mb]], t, p);
+		relativo(`${nt} · memoria contro base`, [...MEMORIA, ...VIDEO, ...(t.processo_mb === undefined ? [] : [['processo_mb', x => x.processo_mb]])], t, p);
 		relativo(`${nt} · tempi contro base`, TEMPI, t, p, diverso);
 	}
 	for (const p of b.tappe ?? []) if (!tappe.some(t => t.nome === p.nome)) riga(`${n} · ${p.nome} · base`, ROSSO, 'tappa presente nella base e sparita');

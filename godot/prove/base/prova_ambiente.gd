@@ -26,12 +26,21 @@ func prova_solo_missioni_pronte() -> void:
 	var pronte: Array[StringName] = AmbienteMissione.giocabili()
 	verifica(pronte.has(&"op3-m1"), "c'è Midway")
 	for id: StringName in Campagna.giocabili():
-		var m: Dictionary = Campagna.missione(id)
-		var terra: String = (m["ambiente"] as Dictionary)["mappa"]
-		var c_e: bool = terra == "mare" or FileAccess.file_exists(MondoSim.MAPPE % [terra, "json"])
-		verifica(not pronte.has(id) or (c_e and int(m["formato"]) in Partita.FORMATI), "%s nel menu solo se pronta" % id)
-	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [{"tipo": "non-esiste"}]}), false, "un nemico senza modello tiene la missione fuori dal menu")
-	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [{"tipo": "non-esiste"}], "ripiego_modelli": {"non-esiste": "a6m"}}), true, "a meno che un altro ne faccia le veci")
+		var manca: PackedStringArray = AmbienteMissione.manca(Campagna.missione(id))
+		uguale(pronte.has(id), manca.is_empty(), "%s nel menu solo se pronta" % id)
+		if not manca.is_empty():
+			nota("%s aspetta: %s" % [id, ", ".join(manca)])
+	uguale(_manca({"gruppi": [{"tipo": "non-esiste"}]}), ["non-esiste"], "un nemico senza modello tiene la missione fuori dal menu")
+	uguale(_manca({"gruppi": [{"tipo": "non-esiste"}], "ripiego_modelli": {"non-esiste": "a6m"}}), [], "a meno che un altro ne faccia le veci")
+	uguale(_manca({"bersagli": [{"tipo": "non-esiste"}]}), ["non-esiste"], "niente bersagli invisibili")
+	uguale(_manca({"bersagli": [{"tipo": "posto_comando"}, {"tipo": "flak_76"}]}), [], "edifici e armi a terra che ci sono")
+	uguale(_manca({"formato": 99, "ambiente": {"mappa": "non-esiste"}}), ["formato 99", "mappa non-esiste"], "formato e mappa")
+
+
+func _manca(pezzo: Dictionary) -> Array:
+	var m: Dictionary = {"formato": 5, "ambiente": {"mappa": "mare"}, "giocatore": {"tipo": "f6f"}, "gruppi": []}
+	m.merge(pezzo, true)
+	return Array(AmbienteMissione.manca(m))
 
 
 func prova_la_stessa_terra() -> void:

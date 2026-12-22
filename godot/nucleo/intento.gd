@@ -8,6 +8,7 @@ var vel: float = 92.0               ## velocità voluta, m/s
 var virata_max: float = 1.0         ## quanto tirare: 1 = il massimo sostenibile della scheda, > 1 = si brucia energia
 var ali_livellate: bool = false     ## tiene le ali piatte (bombardieri in formazione, avvicinamento)
 var bancata: float = NAN            ## bancata imposta (virate sincronizzate): NAN = la decide chi esegue
+var segno: bool = false            ## la bancata imposta è un saluto: si inclina senza virare, anche a testa in giù
 var quota_minima: float = 90.0      ## m sul suolo sotto cui chi esegue non scende: siluranti, mitragliamenti e picchiate la abbassano
 var freni_picchiata: bool = false   ## freni da picchiata aperti (solo gli aerei che li hanno)
 var fuoco: bool = false

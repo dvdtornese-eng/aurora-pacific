@@ -61,6 +61,10 @@ function elenco(cartella, rel = '') {
 export function prepara(p, { conMotore = false, avvio = null } = {}) {
   const dove = path.join(LAVORO, p.nome);
   fs.mkdirSync(dove, { recursive: true });
+  // una copia, un collaudo per volta: un altro comando toglierebbe il motore di prova sotto il gioco aperto, che non finirebbe più
+  const occupata = path.join(LAVORO, `${p.nome}.occupata`), altro = fs.existsSync(occupata) ? Number(fs.readFileSync(occupata, 'utf8')) : 0;
+  if (altro && ![process.pid, process.ppid].includes(altro) && vivo(altro)) throw new Error(`«${p.nome}» è già in prova (processo ${altro}): aspetta che finisca`);
+  fs.writeFileSync(occupata, String(process.pid));
   const voluti = new Map(elenco(p.via).map((f) => [f, path.join(p.via, f)]));
   if (!voluti.has('export_presets.cfg')) voluti.set('export_presets.cfg', path.join(RADICE, 'godot/export_presets.cfg'));
   for (const x of p.prestiti) voluti.set(path.normalize(x.a), path.join(RADICE, x.da));
@@ -83,6 +87,10 @@ export function prepara(p, { conMotore = false, avvio = null } = {}) {
   return dove;
 }
 
+function vivo(pid) {
+  try { process.kill(pid, 0); return true; } catch { return false; }
+}
+
 /** Scrive un'impostazione in project.godot, sostituendo quella che c'è. */
 export function imposta(testo, sezione, chiave, valore) {
   const riga = `${chiave}=${valore}`;
@@ -95,9 +103,9 @@ export function imposta(testo, sezione, chiave, valore) {
 }
 
 /** Il piano del progetto più ciò che serve al motore. */
-export function piano(p, altro = {}) {
-  const via = path.join(p.via, p.piano);
-  if (!fs.existsSync(via)) throw new Error(`${p.nome}: manca ${p.piano} (le tappe da fotografare e misurare)`);
+export function piano(p, altro = {}, altroPiano = '') {
+  const via = path.join(p.via, altroPiano || p.piano);
+  if (!fs.existsSync(via)) throw new Error(`${p.nome}: manca ${altroPiano || p.piano} (le tappe da fotografare e misurare)`);
   const f = Object.entries(IMPOSTAZIONI.formati);
   return {
     ...leggiJson(via), progetto: p.nome,

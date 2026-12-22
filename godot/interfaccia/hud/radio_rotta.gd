@@ -7,14 +7,24 @@ func _init() -> void:
 	tondo = true
 
 
-func _draw() -> void:
-	var c: Vector2 = dim() / 2.0
+func _faccia(acceso: bool) -> TelaHud.Figura:
 	var r: float = dim().x / 2.0 - 2.0
-	disco(c, r + 2.0, Color(OTTONE, 0.9))
-	disco(c, r, TemaUI.QUADRANTE)
-	var col: Color = Color(CREMA, 0.9 if lampo() else 0.35)
-	poli(PackedVector2Array([c + Vector2(-10, -4), c + Vector2(-5, -4), c + Vector2(2, -10), c + Vector2(2, 10),
-			c + Vector2(-5, 4), c + Vector2(-10, 4)]), col)
-	for i: int in [1, 2]:
-		arco(c + Vector2(2, 0), 4.0 * i + 1.0, -0.8, 0.8, col, 1.6)
-	incrinature(c, r)
+	return figura("radio_rotta|%.2f|%d" % [r, int(acceso)], Rect2(-r - 4.0, -r - 4.0, r * 2.0 + 8.0, r * 2.0 + 8.0), func(p: Control) -> void:
+		var c: Vector2 = Vector2.ZERO
+		p.call(&"disco", c, r + 2.0, Color(OTTONE, 0.9))
+		p.call(&"disco", c, r, TemaUI.QUADRANTE)
+		var col: Color = Color(CREMA, 0.9 if acceso else 0.35)
+		p.call(&"poli", PackedVector2Array([c + Vector2(-10, -4), c + Vector2(-5, -4), c + Vector2(2, -10), c + Vector2(2, 10),
+				c + Vector2(-5, 4), c + Vector2(-10, 4)]), col)
+		for i: int in [1, 2]:
+			p.call(&"arco", c + Vector2(2, 0), 4.0 * i + 1.0, -0.8, 0.8, col, 1.6)
+		p.call(&"incrinature", c, r))
+
+
+func cataloga() -> void:
+	for acceso: bool in [false, true]:
+		_faccia(acceso)
+
+
+func _draw() -> void:
+	timbro(_faccia(lampo()), dim() / 2.0)

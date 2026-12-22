@@ -3,6 +3,7 @@
  "nome": "Aichi D3A1",
  "nazione": "Giappone",
  "volo": {
+  "carrello_fisso": true,
   "motori": 1,
   "massa_combattimento_kg": 3650,
   "superficie_alare_m2": 34.9,
@@ -26,8 +27,8 @@
   "rollio_kmh_gradi": [[200, 55], [300, 68], [450, 42]]
  },
  "armamento": {
-  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.2, 0.8, -3.6], [0.2, 0.8, -3.6]]}],
-  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.9, 1.0], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
+  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.2, 0.8, -1.56], [0.2, 0.8, -1.56]]}],
+  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.9, 3.04], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
  },
  "sagoma": {
   "misure": {"apertura": 14.37, "lunghezza": 10.2, "altezza": 3.85},
@@ -43,16 +44,16 @@
    "estintore": false
   },
   "parti": [
-   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.8], "p1": [0, 0.0, -3.3], "r": 0.65},
-   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.75, -1.9], "p1": [0, 0.75, -1.0], "r": 0.42},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.4], "p1": [0, 0.0, -0.2], "r": 0.62},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -0.2], "p1": [0, 0.18, 3.7], "r": 0.384},
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -2.407], "p1": [0.0, 0.0, -0.907], "r": 0.65},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.75, 0.379], "p1": [0.0, 0.75, 1.279], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.328], "p1": [0.0, 0.0, 2.327], "r": 0.62},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 2.346], "p1": [0.0, 0.18, 6.155], "r": 0.384},
    {
     "parte": "ala_radice",
     "lato": -1,
     "forma": "scatola",
-    "c": [-2.196, -0.434, -1.752],
-    "meta": [1.576, 0.17, 1.118],
+    "c": [-2.196, -0.434, 0.429],
+    "meta": [1.576, 0.17, 1.479],
     "x": [0.995, -0.105, 0.0],
     "y": [0.105, 0.995, 0.0]
    },
@@ -60,8 +61,8 @@
     "parte": "ala_esterna",
     "lato": -1,
     "forma": "scatola",
-    "c": [-5.478, -0.089, -1.815],
-    "meta": [1.707, 0.11, 0.68],
+    "c": [-5.478, -0.089, 0.255],
+    "meta": [1.707, 0.11, 0.798],
     "x": [0.995, -0.105, 0.0],
     "y": [0.105, 0.995, 0.0]
    },
@@ -69,8 +70,8 @@
     "parte": "alettone",
     "lato": -1,
     "forma": "scatola",
-    "c": [-5.512, -0.086, -0.92],
-    "meta": [1.331, 0.07, 0.215],
+    "c": [-5.512, -0.086, 1.274],
+    "meta": [1.331, 0.07, 0.224],
     "x": [0.995, -0.105, 0.0],
     "y": [0.105, 0.995, 0.0]
    },
@@ -78,8 +79,8 @@
     "parte": "ala_radice",
     "lato": 1,
     "forma": "scatola",
-    "c": [2.196, -0.434, -1.752],
-    "meta": [1.576, 0.17, 1.118],
+    "c": [2.196, -0.434, 0.429],
+    "meta": [1.576, 0.17, 1.479],
     "x": [0.995, 0.105, 0.0],
     "y": [-0.105, 0.995, 0.0]
    },
@@ -87,8 +88,8 @@
     "parte": "ala_esterna",
     "lato": 1,
     "forma": "scatola",
-    "c": [5.478, -0.089, -1.815],
-    "meta": [1.707, 0.11, 0.68],
+    "c": [5.478, -0.089, 0.255],
+    "meta": [1.707, 0.11, 0.798],
     "x": [0.995, 0.105, 0.0],
     "y": [-0.105, 0.995, 0.0]
    },
@@ -96,8 +97,8 @@
     "parte": "alettone",
     "lato": 1,
     "forma": "scatola",
-    "c": [5.512, -0.086, -0.92],
-    "meta": [1.331, 0.07, 0.215],
+    "c": [5.512, -0.086, 1.274],
+    "meta": [1.331, 0.07, 0.224],
     "x": [0.995, 0.105, 0.0],
     "y": [-0.105, 0.995, 0.0]
    },
@@ -105,8 +106,8 @@
     "parte": "serbatoio",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.3, -0.529, -1.89],
-    "meta": [0.6, 0.15, 0.65],
+    "c": [-1.3, -0.529, 0.284],
+    "meta": [0.6, 0.15, 0.747],
     "x": [0.995, -0.105, 0.0],
     "y": [0.105, 0.995, 0.0]
    },
@@ -114,24 +115,24 @@
     "parte": "serbatoio",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.3, -0.529, -1.89],
-    "meta": [0.6, 0.15, 0.65],
+    "c": [1.3, -0.529, 0.284],
+    "meta": [0.6, 0.15, 0.747],
     "x": [0.995, 0.105, 0.0],
     "y": [-0.105, 0.995, 0.0]
    },
-   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -2.9], "p1": [0, 0.0, -2.2], "r": 0.4},
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 3.6], "meta": [1.25, 0.08, 0.45]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 4.35], "meta": [1.25, 0.06, 0.3]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 3.6], "meta": [1.25, 0.08, 0.45]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 4.35], "meta": [1.25, 0.06, 0.3]},
-   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 3.58], "meta": [0.07, 0.8, 0.48]},
-   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 4.38], "meta": [0.06, 0.8, 0.32]},
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -0.982], "p1": [0.0, 0.0, -0.282], "r": 0.4},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 6.083], "meta": [1.25, 0.08, 0.39]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 6.733], "meta": [1.25, 0.06, 0.26]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 6.083], "meta": [1.25, 0.08, 0.39]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 6.733], "meta": [1.25, 0.06, 0.26]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 5.793], "meta": [0.07, 0.8, 0.45]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 6.543], "meta": [0.06, 0.8, 0.3]},
    {
     "parte": "munizioni",
     "lato": -1,
     "forma": "scatola",
-    "c": [-2.2, -0.434, -2.035],
-    "meta": [0.35, 0.09, 0.3],
+    "c": [-2.2, -0.434, 0.054],
+    "meta": [0.35, 0.09, 0.345],
     "x": [0.995, -0.105, 0.0],
     "y": [0.105, 0.995, 0.0]
    },
@@ -139,12 +140,13 @@
     "parte": "munizioni",
     "lato": 1,
     "forma": "scatola",
-    "c": [2.2, -0.434, -2.035],
-    "meta": [0.35, 0.09, 0.3],
+    "c": [2.2, -0.434, 0.054],
+    "meta": [0.35, 0.09, 0.345],
     "x": [0.995, 0.105, 0.0],
     "y": [-0.105, 0.995, 0.0]
    }
-  ]
+  ],
+  "origine": {"muso_z": -3.06, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
  "storico": {
   "variante": "D3A1 modello 11 (Val)",

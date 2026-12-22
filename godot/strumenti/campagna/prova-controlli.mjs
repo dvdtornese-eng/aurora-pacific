@@ -1,12 +1,14 @@
 // Il controllo delle missioni si controlla così: si rompe una copia della missione in un modo solo e si guarda se se ne accorge.
 // Uso: node godot/strumenti/campagna/prova-controlli.mjs   (esce con 1 se un guasto passa inosservato)
-import { controllaApertura, controllaMissione, leggi } from './missione.mjs';
+import { controllaApertura, controllaComuni, controllaMissione, leggi } from './missione.mjs';
 import { verifica } from './prova-a-secco.mjs';
 
 const operazioni = leggi('campagna.json').operazioni;
 const innesco = (m, id) => m.inneschi.find(x => x.id === id), gruppo = (m, id) => m.gruppi.find(x => x.id === id), nave = (m, id) => m.navi.find(x => x.id === id);
 const GUASTI = { 'op1-m1': {
   'giocatore sotto terra': m => { m.giocatore.pos[1] = 200; },
+  'fumo di un colore che non c\'è': m => { m.ambiente.fumi[0].brucia = 'bianco'; },
+  'pioggia senza posto': m => { m.ambiente.rovesci = [[1000]]; },
   'camera sotto terra': (m, t, f) => { f.inquadrature[1].da[1] = -9; },
   'file che non dicono quante raffiche reggono': m => { delete m.bersagli.find(b => b.id === 'fila_3').raffiche_per_cadere; },
   'giro dalla parte che non c\'è': m => { gruppo(m, 'giro').compito.giro = 'avanti'; },
@@ -15,6 +17,9 @@ const GUASTI = { 'op1-m1': {
   'chi non fa niente vince a tempo': m => { innesco(m, 'rompono').se.di[0] = { tipo: 'dopo', innesco: 'veloce', secondi: 60 }; },
   'nessuno risponde alla torre': m => { innesco(m, 'siamo_tre').se.di[1].stato = 'fallito'; },
   'file troppo fragili': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 2; },
+  'chi fa strada ascolta gli ordini': m => { delete gruppo(m, 'capo').obbedisce; },
+  'un nemico che non obbedisce': m => { m.gruppi.find(g => g.parte === 'giappone').obbedisce = false; },
+  'un punto con il nome della partenza': m => { m.punti.partenza = [0, 0]; },
 }, 'op1-m2': {
   'cosa del formato 3 in una missione del formato 2': m => { m.contraerea[0].spara_a_tutti = true; },
   'velocità chiesta in una missione del formato 2': m => { innesco(m, 'dove_sei').se.di[1] = { tipo: 'velocita', chi: 'giocatore', almeno: 90 }; },
@@ -29,6 +34,7 @@ const GUASTI = { 'op1-m1': {
   'il Due perso non si butta mai': m => { innesco(m, 'due_salta').se.di[2].di = [{ tipo: 'distanza', a: 'giocatore', b: 'due', sopra_m: 40000 }]; },
   'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[1].da = [20, 12, -10]; },
 }, 'op1-m3': {
+  'bombe che il motore non conosce': m => { m.giocatore.carico = 'bombe_60'; },
   'chi va dritto senza fare niente trova l\'isola': m => { m.giocatore.pos = [5822, 4270, -1452]; },
   'il Tre non trova mai l\'isola': m => { innesco(m, 'trovata_tre').se.di[0].secondi = 900; },
   'il deposito non porta via i magazzini': m => { innesco(m, 'deposito_salta').allora.shift(); },
@@ -74,6 +80,23 @@ const GUASTI = { 'op1-m1': {
   'si può arrivare quando si vuole': m => { innesco(m, 'seconda_ondata').se.di[0].secondi = 900; },
   'un silenzio lungo per chi vola piano': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'trattore'); },
   'camera dentro la petroliera': (m, t, f) => { f.inquadrature[2].a = [-20, 12, -15]; },
+}, 'op1-g1': {
+  'le ali in una missione del formato 4': m => { m.formato = 4; },
+  'un gesto che nessuno sa fare': m => { innesco(m, 'risponde').allora[0].gesto = 'inchino'; },
+  'il capo si ferma anche se nessuno batte le ali': m => { innesco(m, 'fermato').se.di = innesco(m, 'fermato').se.di.filter(c => c.tipo !== 'ali'); },
+  'le ali si vedono anche da dieci chilometri': m => { innesco(m, 'fermato').se.di.find(c => c.tipo === 'distanza').sotto_m = 10; },
+  'per farsi vedere servono venti colpi d\'ala': m => { innesco(m, 'fermato').se.di.find(c => c.tipo === 'ali').volte = 20; },
+  'il Tre resta anche se nessuno glielo dice': m => { innesco(m, 'tre_resta').se.di = innesco(m, 'tre_resta').se.di.filter(c => c.tipo !== 'ali'); },
+  'il Tre si salva da solo': m => { innesco(m, 'tre_salvo').se.di = innesco(m, 'tre_salvo').se.di.filter(c => c.gruppo !== 'quarto'); },
+  'nessuno insegue il Tre': m => { innesco(m, 'arriva_il_quarto').allora = []; },
+  'il Tre non cade mai': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'tre_cade'); },
+  'chi lascia soli i bombardieri vince lo stesso': m => { m.obiettivi[0].fallisce.al_massimo = 0; },
+  'basta perderne uno e la missione è persa': m => { m.obiettivi[0].fallisce.al_massimo = 8; },
+  'il capo attacca chi non c\'è': m => { innesco(m, 'muso_lungo').allora.find(a => a.tipo === 'compito').compito.gruppi = ['p39']; },
+  'la seconda ondata non arriva': m => { innesco(m, 'iba').allora = []; },
+  'una bomba sotto lo Zero di scorta': m => { m.giocatore.carico = 'bomba_250'; },
+  'in fondo nessuno risponde al saluto': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'altra_meta'); },
+  'camera dentro il motore del bombardiere': (m, t, f) => { f.inquadrature[0].da = [2, 0, -2]; },
 }, 'op1-s2': {
   'due passate sulla scia, ma da qualsiasi quota': m => { for (const id of ['passa_1', 'passa_2']) innesco(m, id).se.di.find(c => c.tipo === 'quota').sotto_m = 3000; },
   'la scia si segna anche da lontano': m => { for (const id of ['passa_1', 'passa_2']) innesco(m, id).se.di.find(c => c.tipo === 'distanza').sotto_m = 9000; },
@@ -143,6 +166,14 @@ function guai(id, rompi) {
   return fermi.length ? fermi : verifica(m, t, scheda).guai;
 }
 const prove = Object.entries(GUASTI).flatMap(([id, guasti]) => Object.entries(guasti).map(([nome, rompi]) => [id, nome, rompi]));
+const COMUNI = {
+  'un ordine senza seconda variante': c => { delete c.testi['comune.radio.ordine_4_b']; },
+  'una risposta senza portoghese': c => { delete c.testi['comune.radio.ordine_2'].pt; },
+  'una risposta lunga come un discorso': c => { c.testi['comune.radio.ordine_6'].it = 'Va bene, allora io adesso rientro alla base e tu resta pure qui finché vuoi.'; },
+  'una risposta a un ordine che non c\'è': c => { c.testi['comune.radio.ordine_7'] = c.testi['comune.radio.ordine_1']; },
+};
+const comuni = rompi => { const c = leggi('testi/comune.json'); rompi(c); return controllaComuni(c); };
 const sani = Object.keys(GUASTI).flatMap(id => guai(id, () => {})), sfuggiti = prove.filter(([id, , rompi]) => !guai(id, rompi).length).map(([id, nome]) => `${id}: ${nome}`);
+sani.push(...comuni(() => {})); sfuggiti.push(...Object.entries(COMUNI).filter(([, rompi]) => !comuni(rompi).length).map(([nome]) => `testi comuni: ${nome}`));
 if (sani.length || sfuggiti.length) { console.error('MISSIONI, controlli: FAIL', sani, sfuggiti); process.exit(1); }
-console.log(`MISSIONI, controlli: PASS · ${prove.length} guasti messi apposta, tutti trovati`);
+console.log(`MISSIONI, controlli: PASS · ${prove.length + Object.keys(COMUNI).length} guasti messi apposta, tutti trovati`);

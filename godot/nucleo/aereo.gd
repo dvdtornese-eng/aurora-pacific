@@ -20,12 +20,15 @@ var beta: float = 0.0                ## derapata, rad
 var carico: float = 1.0              ## fattore di carico, g
 var stallo: float = 0.0              ## 0 = flusso attaccato, 1 = stallo pieno
 var bancata: float = 0.0             ## rad, + = ala destra giù
+var carrello: float = 0.0            ## 0 = dentro, 1 = fuori e bloccato
+var secondi_carrello: float = 10.0   ## per uscire o rientrare del tutto, dalla scheda del tipo; 0 = ruote fisse, sempre fuori
 var giri: float = 0.6                ## 0..1, per elica e audio
 
 ## riassunti per chi guarda (strumenti, audio, regia): li scrive Danni e chi spara, la simulazione non li legge
 var salute: float = 1.0              ## 0..1
 var munizioni: float = -1.0          ## 0..1; −1 = senza limite, e non c'è niente da mostrare
 var carico_rimasto: int = 0          ## bombe, razzi o siluri ancora da sganciare
+var appeso: StringName = &""         ## il prossimo a staccarsi (un tipo di Ordigno): è quello che si vede sotto l'aereo
 
 var comandi: ComandiVolo = ComandiVolo.new()
 var intento: Intento = Intento.new()
@@ -43,6 +46,14 @@ func _init() -> void:
 ## energia specifica in metri: quota + v²/2g. È la moneta del combattimento aereo
 func energia() -> float:
 	return pos.y + vel.length_squared() / (2.0 * Numeri.G)
+
+
+## le ruote seguono il comando col loro tempo
+func muovi_carrello(dt: float) -> void:
+	if secondi_carrello <= 0.0:
+		carrello = 1.0
+	else:
+		carrello = move_toward(carrello, 1.0 if comandi.carrello else 0.0, dt / secondi_carrello)
 
 
 ## mette l'aereo in volo dritto: posizione, direzione (non verticale) e velocità

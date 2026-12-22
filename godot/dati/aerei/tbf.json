@@ -1,8 +1,9 @@
 {
  "id": "tbf",
- "nome": "Grumman TBF-1C Avenger",
+ "nome": "Grumman TBF-1 Avenger",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 10,
   "motori": 1,
   "massa_combattimento_kg": 7200,
   "superficie_alare_m2": 45.52,
@@ -25,14 +26,14 @@
   "rollio_kmh_gradi": [[200, 30], [300, 42], [450, 28]]
  },
  "armamento": {
-  "gruppi": [{"arma": "m2_50", "comando": "fuoco", "colpi": 600, "bocche": [[-2.3, -0.33, -3.5], [2.3, -0.33, -3.5]]}],
+  "gruppi": [{"arma": "an_30", "comando": "fuoco", "colpi": 300, "bocche": [[0.33, 0.73, -3.35]]}],
   "torrette": [
-   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.75, 1.1], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 1, "colpi": 400, "portata": 480},
-   {"nome": "VENTRAL GUN", "arma": "an_30_dif", "pos": [0, -1.75, 2.9], "asse": [0, -1, 0.7], "cos": 0.5, "canne": 1, "colpi": 500, "portata": 480}
+   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.75, 3.03], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 1, "colpi": 400, "portata": 480},
+   {"nome": "VENTRAL GUN", "arma": "an_30_dif", "pos": [0, -1.75, 4.83], "asse": [0, -1, 0.7], "cos": 0.5, "canne": 1, "colpi": 500, "portata": 480}
   ]
  },
  "sagoma": {
-  "misure": {"apertura": 16.51, "lunghezza": 12.19, "altezza": 5.0},
+  "misure": {"apertura": 16.51, "lunghezza": 12.48, "altezza": 5.0},
   "struttura": {
    "robustezza": 1.4,
    "autosigillanti": true,
@@ -45,16 +46,16 @@
    "estintore": false
   },
   "parti": [
-   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -5.8], "p1": [0, 0.0, -4.3], "r": 0.8},
-   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 1.1, -3.1], "p1": [0, 1.1, -2.2], "r": 0.42},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.4], "p1": [0, 0.0, -1.4], "r": 0.85},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -1.4], "p1": [0, 0.18, 4.695], "r": 0.527},
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -3.366], "p1": [0.0, 0.0, -1.866], "r": 0.8},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 1.1, -0.186], "p1": [0.0, 1.1, 0.714], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.83], "p1": [0.0, 0.0, 1.732], "r": 0.85},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 1.641], "p1": [0.0, 0.18, 7.4], "r": 0.527},
    {
     "parte": "ala_radice",
     "lato": -1,
     "forma": "scatola",
-    "c": [-2.627, -0.176, -2.386],
-    "meta": [1.777, 0.17, 1.36],
+    "c": [-2.627, -0.176, 0.563],
+    "meta": [1.777, 0.17, 1.58],
     "x": [0.998, -0.07, 0.0],
     "y": [0.07, 0.998, 0.0]
    },
@@ -62,8 +63,8 @@
     "parte": "ala_esterna",
     "lato": -1,
     "forma": "scatola",
-    "c": [-6.33, 0.083, -2.469],
-    "meta": [1.925, 0.11, 0.852],
+    "c": [-6.33, 0.083, 0.036],
+    "meta": [1.925, 0.11, 0.843],
     "x": [0.998, -0.07, 0.0],
     "y": [0.07, 0.998, 0.0]
    },
@@ -71,8 +72,8 @@
     "parte": "alettone",
     "lato": -1,
     "forma": "scatola",
-    "c": [-6.368, 0.086, -1.348],
-    "meta": [1.502, 0.07, 0.269],
+    "c": [-6.368, 0.086, 1.11],
+    "meta": [1.502, 0.07, 0.237],
     "x": [0.998, -0.07, 0.0],
     "y": [0.07, 0.998, 0.0]
    },
@@ -80,8 +81,8 @@
     "parte": "ala_radice",
     "lato": 1,
     "forma": "scatola",
-    "c": [2.627, -0.176, -2.386],
-    "meta": [1.777, 0.17, 1.36],
+    "c": [2.627, -0.176, 0.563],
+    "meta": [1.777, 0.17, 1.58],
     "x": [0.998, 0.07, 0.0],
     "y": [-0.07, 0.998, 0.0]
    },
@@ -89,8 +90,8 @@
     "parte": "ala_esterna",
     "lato": 1,
     "forma": "scatola",
-    "c": [6.33, 0.083, -2.469],
-    "meta": [1.925, 0.11, 0.852],
+    "c": [6.33, 0.083, 0.036],
+    "meta": [1.925, 0.11, 0.843],
     "x": [0.998, 0.07, 0.0],
     "y": [-0.07, 0.998, 0.0]
    },
@@ -98,8 +99,8 @@
     "parte": "alettone",
     "lato": 1,
     "forma": "scatola",
-    "c": [6.368, 0.086, -1.348],
-    "meta": [1.502, 0.07, 0.269],
+    "c": [6.368, 0.086, 1.11],
+    "meta": [1.502, 0.07, 0.237],
     "x": [0.998, 0.07, 0.0],
     "y": [-0.07, 0.998, 0.0]
    },
@@ -107,8 +108,8 @@
     "parte": "serbatoio",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.7, -0.241, -2.55],
-    "meta": [0.8, 0.15, 0.75],
+    "c": [-1.7, -0.241, 0.494],
+    "meta": [0.8, 0.15, 0.862],
     "x": [0.998, -0.07, 0.0],
     "y": [0.07, 0.998, 0.0]
    },
@@ -116,23 +117,23 @@
     "parte": "serbatoio",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.7, -0.241, -2.55],
-    "meta": [0.8, 0.15, 0.75],
+    "c": [1.7, -0.241, 0.494],
+    "meta": [0.8, 0.15, 0.862],
     "x": [0.998, 0.07, 0.0],
     "y": [-0.07, 0.998, 0.0]
    },
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 4.44], "meta": [1.45, 0.08, 0.54]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 5.34], "meta": [1.45, 0.06, 0.36]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 4.44], "meta": [1.45, 0.08, 0.54]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 5.34], "meta": [1.45, 0.06, 0.36]},
-   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 4.4], "meta": [0.07, 1.05, 0.6]},
-   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 5.4], "meta": [0.06, 1.05, 0.4]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 6.93], "meta": [1.45, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 7.84], "meta": [1.45, 0.06, 0.46]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 6.93], "meta": [1.45, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 7.84], "meta": [1.45, 0.06, 0.46]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 6.92], "meta": [0.07, 1.05, 0.46]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 7.8], "meta": [0.06, 1.05, 0.42]},
    {
     "parte": "munizioni",
     "lato": -1,
     "forma": "scatola",
-    "c": [-3.0, -0.15, -2.725],
-    "meta": [0.35, 0.09, 0.3],
+    "c": [-3.0, -0.15, 0.124],
+    "meta": [0.35, 0.09, 0.343],
     "x": [0.998, -0.07, 0.0],
     "y": [0.07, 0.998, 0.0]
    },
@@ -140,15 +141,16 @@
     "parte": "munizioni",
     "lato": 1,
     "forma": "scatola",
-    "c": [3.0, -0.15, -2.725],
-    "meta": [0.35, 0.09, 0.3],
+    "c": [3.0, -0.15, 0.124],
+    "meta": [0.35, 0.09, 0.343],
     "x": [0.998, 0.07, 0.0],
     "y": [-0.07, 0.998, 0.0]
    }
-  ]
+  ],
+  "origine": {"muso_z": -4.17, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
  "storico": {
-  "variante": "TBF-1C, con siluro Mk 13 (vale in parte per TBM-1C; il TBM-3 ha motore più potente [DA VERIFICARE])",
+  "variante": "TBF-1 di Midway: davanti una sola 7,62 nel cofano (NHHC H-Gram 072, Smithsonian A19610117000); i 300 colpi sono una stima [DA VERIFICARE]. Pesi, velocità e le armi alari qui sotto vengono dalla scheda del TBF-1C del 1943, stesso motore",
   "massa_combattimento_kg": {"v": 7444, "fonte": "ACP_TBF1"},
   "massa_vuoto_kg": {"v": 4788, "fonte": "ACP_TBF1"},
   "superficie_alare_m2": {"v": 45.52, "fonte": "ACP_TBF1"},

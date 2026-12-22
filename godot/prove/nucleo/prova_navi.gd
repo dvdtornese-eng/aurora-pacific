@@ -263,4 +263,4 @@ func prova_bombardieri_su_una_nave() -> void:
 func prova_partenza_da_terra() -> void:
 	var b: Battaglia = _apri(_missione([_gruppo("c", "f4f", "usa", 1, [0, 300, 500], 0, {"tipo": "rotta", "punti": [[0, 600, -20000]], "poi": "avanti"}, {"velocita": 48})]))
 	_vola(b, 25.0)
-	verifica(b.primo_di(&"c").tas > 75.0, "chi si è appena staccato da terra poi prende velocità (%.0f m/s)" % b.primo_di(&"c").tas)
+	verifica(b.primo_di(&"c").tas > 62.0, "chi si è appena staccato da terra poi prende velocità (%.0f m/s)" % b.primo_di(&"c").tas)

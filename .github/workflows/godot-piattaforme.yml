@@ -193,7 +193,7 @@ jobs:
     needs: [serve, esporta, motore-ios]
     if: ${{ !cancelled() && needs.motore-ios.result == 'success' && needs.esporta.result != 'skipped' }}
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -244,6 +244,7 @@ jobs:
           xcodebuild -project AuroraPacific3D.xcodeproj -scheme AuroraPacific3D -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO -derivedDataPath dd build > xcodebuild.log 2>&1 || { grep -E 'error:|Undefined|ld:' xcodebuild.log | sort -u | head -30; tail -15 xcodebuild.log; exit 1; }
           app="$(ls -d dd/Build/Products/Release-iphoneos/*.app)"; du -sh "$app"; lipo -archs "$app/AuroraPacific3D"
+          ditto -c -k --keepParent "$app" scarico.zip; echo "da scaricare (compressa): $(du -m scarico.zip | cut -f1) MB"
           /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' -c 'Print :UIDeviceFamily' "$app/Info.plist"
 
   android:
@@ -314,7 +315,7 @@ jobs:
       - name: Foglio delle foto (piccolo, anche nel diario)
         if: ${{ !cancelled() }}
         run: |
-          sudo apt-get install -y -qq imagemagick > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null
           $STRUMENTI/immagini/foglio.sh tutte
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}

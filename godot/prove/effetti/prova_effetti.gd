@@ -4,6 +4,7 @@ extends Prova
 
 const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
 const TETTO_TELEFONO_MB: float = 12.0
+const TETTO_COMPUTER_MB: float = 38.0
 
 var _palco: Node3D
 var _viste: Dictionary[int, VistaMezzo] = {}
@@ -210,34 +211,53 @@ func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	uguale(e.nastri.vive(), 1, "quando prende fuoco la scia di prima si chiude dopo un attimo")
 
 
+func prova_schiuma_e_terra_bruciata_restano_e_finiscono() -> void:
+	var fx: Effetti = _effetti()
+	fx.lancia(&"bomba_mare", Vector3(POSTO.x, 0.0, POSTO.z))
+	fx.lancia(&"bomba_terra", Vector3(POSTO.x, 3.0, POSTO.z))
+	uguale(fx.chiazze.quante(), 2, "una chiazza sul mare e una per terra")
+	Mondo.tempo += 60.0
+	uguale(fx.chiazze.quante(), 1, "la schiuma è svanita, la terra è ancora bruciata")
+	for i: int in 200:
+		fx.lancia(&"bomba_mare", Vector3(POSTO.x + i * 40.0, 0.0, POSTO.z))
+	uguale(fx.chiazze.quante(), Chiazze.MARE_TELEFONO + 1, "le chiazze hanno un tetto")
+	fx.svuota()
+	uguale(fx.chiazze.quante(), 0, "svuota pulisce mare e terra")
+	fx.queue_free()
+
+
 func prova_gli_incendi_si_accendono_e_si_spengono() -> void:
 	var e: Effetti = _effetti()
 	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 1.0, &"grande"))
 	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 1.0, &"grande"))
-	uguale(e.scoppi.vivi(), 1, "lo stesso incendio non si accende due volte")
 	_passa(e, 1.0)
+	uguale(e.scoppi.vivi(), 1, "lo stesso incendio non si accende due volte")
+	uguale(e.terra.colonne.quanti(), 1, "e ha una colonna sola")
 	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 0.0, &"grande"))
 	verifica(e.scoppi._posti[0].libero_da < INF, "spento: il fumo finisce la sua vita e il posto torna libero")
-	Mondo.tempo += 60.0
-	uguale(e.scoppi.vivi(), 0, "dopo un minuto non c'è più niente")
+	Mondo.tempo += 400.0
+	_passa(e, 0.1)
+	uguale(e.scoppi.vivi() + e.terra.colonne.quanti(), 0, "dopo un po' non c'è più niente")
 
 
-## tetto deciso il 22/12: tutti i disegni degli effetti sotto 12 MB sul telefono (compressi, un byte per punto, con i livelli)
-func prova_i_disegni_pesano_poco_sul_telefono() -> void:
-	var peso: float = 0.0
-	for nome: String in RicetteScoppi.FOGLI:
-		for coda: String in ["_telefono", "_moto_telefono"]:
-			var via: String = Scoppi.VIA_FOGLI + nome + coda + ".webp"
-			verifica(ResourceLoader.exists(via), "%s: c'è la copia per il telefono" % nome)
-			var t: Resource = load(via)
-			var a: TextureLayered = t as TextureLayered
-			if a != null:
-				peso += a.get_width() * a.get_height() * a.get_layers() * 4.0 / 3.0
-			else:
-				peso += _peso_piana(t as Texture2D)
-	peso += _peso_piana(load(Scoppi.VIA_FOGLI + "minuti.webp") as Texture2D)
-	verifica(peso / 1048576.0 < TETTO_TELEFONO_MB, "disegni degli effetti sul telefono: %.1f MB, tetto %.0f" % [peso / 1048576.0, TETTO_TELEFONO_MB])
-	nota("disegni degli effetti sul telefono: %.1f MB" % (peso / 1048576.0))
+## tetti decisi il 22/12: tutti i disegni degli effetti sotto 12 MB sul telefono e 38 sul computer (compressi, un byte per punto, con i
+## livelli). Il computer era a 66 su un tetto di 700 per tutto il gioco
+func prova_i_disegni_pesano_poco() -> void:
+	for caso: Array in [["telefono", ["_telefono", "_moto_telefono"], TETTO_TELEFONO_MB], ["computer", ["", "_moto"], TETTO_COMPUTER_MB]]:
+		var peso: float = 0.0
+		for nome: String in RicetteScoppi.FOGLI:
+			for coda: String in caso[1]:
+				var via: String = Scoppi.VIA_FOGLI + nome + coda + ".webp"
+				verifica(ResourceLoader.exists(via), "%s: c'è la copia per il %s" % [nome, caso[0]])
+				var t: Resource = load(via)
+				var a: TextureLayered = t as TextureLayered
+				if a != null:
+					peso += a.get_width() * a.get_height() * a.get_layers() * 4.0 / 3.0
+				else:
+					peso += _peso_piana(t as Texture2D)
+		peso += _peso_piana(load(Scoppi.VIA_FOGLI + "minuti.webp") as Texture2D)
+		verifica(peso / 1048576.0 < float(caso[2]), "disegni degli effetti sul %s: %.1f MB, tetto %.0f" % [caso[0], peso / 1048576.0, caso[2]])
+		nota("disegni degli effetti sul %s: %.1f MB" % [caso[0], peso / 1048576.0])
 
 
 func _peso_piana(t: Texture2D) -> float:
@@ -264,3 +284,31 @@ func prova_fogli_con_una_misura_sola() -> void:
 	verifica(Scoppi.via_foglio("fumo", true, tutte).ends_with("fumo_telefono.webp"), "telefono: la copia piccola")
 	verifica(Scoppi.via_foglio("fumo", false, tutte).ends_with("fumo.webp"), "computer: il foglio intero")
 	verifica(Scoppi.via_foglio("fumo", false, solo_piccole).ends_with("fumo_telefono.webp"), "iPad a dettagli alti: la copia piccola, che è l'unica")
+
+
+## epilessia fotosensibile: mai più di tre lampi grandi in un secondo addosso a chi guarda, quante che siano le bombe
+func prova_mai_piu_di_tre_lampi_al_secondo() -> void:
+	var occhio := Camera3D.new()
+	radice.add_child(occhio)
+	occhio.global_position = Mondo.in_scena(POSTO)
+	var luci := LuciLampo.new()
+	radice.add_child(luci)
+	luci.imposta_profilo(load("res://profili/ultra.tres") as ProfiloGrafico)
+	luci.camera = occhio
+	var prima: float = Mondo.tempo
+	var accesi: PackedFloat64Array = []
+	for i: int in 60:                                 # tre secondi, venti scoppi al secondo
+		Mondo.tempo = prima + i * 0.05
+		luci.accendi(POSTO + Vector3(40.0, 0.0, 0.0), Color.WHITE, 8.0, 300.0, 0.03)
+		if luci.accesi_ora() > 0:
+			accesi.append(Mondo.tempo)
+	verifica(accesi.size() >= 8, "gli altri si vedono: %d in tre secondi" % accesi.size())
+	for i: int in accesi.size() - 3:
+		verifica(accesi[i + 3] - accesi[i] > 0.99, "quattro lampi in %.2f s" % (accesi[i + 3] - accesi[i]))
+	luci.svuota()
+	for i: int in 4:
+		luci.accendi(POSTO + Vector3(5000.0 + i, 0.0, 0.0), Color.WHITE, 8.0, 300.0, 1.0)
+	uguale(luci.accesi_ora(), mini(4, (load("res://profili/ultra.tres") as ProfiloGrafico).luci_lampo_max), "quelli lontani non illuminano chi guarda e non si contano")
+	Mondo.tempo = prima
+	luci.queue_free()
+	occhio.queue_free()

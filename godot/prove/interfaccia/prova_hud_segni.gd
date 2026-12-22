@@ -1,0 +1,243 @@
+extends Prova
+## I segni con molti nemici (riquadri solo a chi conta, niente oltre la portata, niente sotto i pulsanti), l'immagine
+## unica dell'HUD (in volo non si ridisegna), la quota sul suolo. Le chiamate di disegno si contano solo in una finestra
+## vera: strumenti/interfaccia/misura_hud.tscn -- --prova.
+
+const Banco := preload("res://prove/interfaccia/banco_volo.gd")
+const Segni := preload("res://interfaccia/hud/segni.gd")
+const Pezzo := preload("res://interfaccia/hud/pezzo.gd")
+
+const BOMBA: int = 200
+const BATTERIA: int = 201
+const INSTALLAZIONE: int = 300
+const LONTANO: int = 302
+const NAVE: int = 100
+
+
+## molti nemici davanti, due che attaccano, e le cose di `altri` che non vanno segnate come aerei
+class Schieramento extends "res://prove/interfaccia/finta_volo.gd":
+	var attaccanti: PackedInt32Array = []
+
+	func prepara(dati: Dictionary, s: int) -> void:
+		for i: int in 30:
+			zeri.append(Vector3((i % 6) * 130.0 - 320.0, (i % 5) * 50.0 - 100.0, 500.0 + (i % 7) * 320.0))
+		super.prepara(dati, s)
+		for dove: Vector3 in [Vector3(90, 20, -700), Vector3(-120, -10, -900)]:
+			var a: Aereo = aggiungi(&"a6m", Mezzo.GIAPPONE, giocatore.pos + dove, 110.0)
+			a.metti(a.pos, Vector3(-dove.x, -dove.y, -dove.z).normalized(), 110.0)
+			a.intento.bersaglio = giocatore.id
+			attaccanti.append(a.id)
+		_altro(Ordigno.new(), 200, Vector3(40, -60, -600))
+		_altro(Batteria.new(), 201, Vector3(-60, -200, -900))
+		_altro(Installazione.new(), 300, Vector3(150, -300, -1500))
+		var l: Aereo = aggiungi(&"a6m", Mezzo.GIAPPONE, giocatore.pos + Vector3(-300, 100, -4200), 110.0)
+		l.id = 302
+
+	func _altro(m: Mezzo, id: int, dove: Vector3) -> void:
+		m.id = id
+		m.squadra = Mezzo.GIAPPONE
+		m.pos = giocatore.pos + dove
+		altri.append(m)
+
+
+## nemici sparsi su tutto lo schermo: i segni devono capitare anche dove stanno gli strumenti
+class Tappeto extends "res://prove/interfaccia/finta_volo.gd":
+	func prepara(dati: Dictionary, s: int) -> void:
+		zeri.clear()
+		for i: int in 17:
+			for j: int in 13:
+				zeri.append(Vector3((i - 8) * 75.0, (j - 6) * 60.0, 500.0))
+		super.prepara(dati, s)
+
+
+func _rifai_segni(b: Banco, obiettivi: PackedInt32Array, difesi: PackedInt32Array = []) -> void:
+	b.hud.segni.obiettivi = obiettivi
+	b.hud.segni.difesi = difesi
+	b.hud.segni.aggiorna(b.partita, b.camera, null, b.hud.area, 1.0 / 60.0)
+
+
+static func _del(b: Banco, id: int, specie: int = -1) -> RefCounted:
+	for i: int in b.hud.segni.quanti:
+		var s: RefCounted = b.hud.segni.segni[i]
+		if s.id == id and (specie < 0 or s.specie == specie):
+			return s
+	return null
+
+
+## che cosa non va nei segni rispetto alle regole
+static func _violazioni(b: Banco) -> PackedStringArray:
+	var male: PackedStringArray = []
+	var interi: int = 0
+	var segni: Node = b.hud.segni
+	for i: int in segni.quanti:
+		var s: RefCounted = segni.segni[i]
+		if s.specie == Segni.Specie.MIRA:
+			continue
+		if s.specie == Segni.Specie.RIQUADRO:
+			interi += 1
+			# la distanza manca solo se la scrive un riquadro lì accanto, e due scritte non stanno mai vicine
+			var accanto: bool = false
+			for j: int in segni.quanti:
+				var t: RefCounted = segni.segni[j]
+				accanto = accanto or (j != i and t.specie == Segni.Specie.RIQUADRO and t.scritta and t.p.distance_to(s.p) < Segni.VICINE)
+			if s.scritta == accanto:
+				male.append("riquadro %d %s" % [s.id, "con la distanza addosso a un'altra" if accanto else "senza distanza"])
+		elif s.scritta:
+			male.append("il segno piccolo %d ha la distanza" % s.id)
+		if s.id == BOMBA or s.id == BATTERIA:
+			male.append("segnata una bomba o una batteria (%d)" % s.id)
+		if s.id == INSTALLAZIONE and not segni.difesi.has(s.id):
+			male.append("segnata un'installazione che non si difende")
+		var piccolo: bool = s.specie == Segni.Specie.PUNTO or s.specie == Segni.Specie.AMICO
+		if piccolo and s.dist > Segni.PORTATA_SEGNI and not segni.obiettivi.has(s.id):
+			male.append("segno %d a %.0f m" % [s.id, s.dist])
+	if interi > Segni.INTERI:
+		male.append("%d riquadri interi" % interi)
+	return male
+
+
+func _schieramento() -> Banco:
+	var b: Banco = Banco.new(radice, "iphone-di-lato", Schieramento.new())
+	b.passi()
+	return b
+
+
+func prova_riquadri_solo_a_chi_conta() -> void:
+	var b: Banco = _schieramento()
+	_rifai_segni(b, [NAVE])
+	var p: Schieramento = b.partita as Schieramento
+	for d: String in _violazioni(b):
+		verifica(false, d)
+	for id: int in p.attaccanti:
+		verifica(_del(b, id, Segni.Specie.RIQUADRO) != null, "chi attacca ha il riquadro (%d)" % id)
+	verifica(b.hud.segni.bersaglio >= 0 and _del(b, b.hud.segni.bersaglio, Segni.Specie.RIQUADRO) != null, "il bersaglio ha il riquadro")
+	verifica(_del(b, NAVE, Segni.Specie.RIQUADRO) != null, "la nave obiettivo ha il riquadro anche a 5 km")
+	verifica(_del(b, LONTANO) == null, "un nemico qualunque a 4 km non si segna")
+	verifica(_del(b, BOMBA) == null and _del(b, BATTERIA) == null and _del(b, INSTALLAZIONE) == null, "cose di `altri` non segnate")
+	var piccoli: int = 0
+	for i: int in b.hud.segni.quanti:
+		piccoli += 1 if b.hud.segni.segni[i].specie == Segni.Specie.PUNTO else 0
+	verifica(piccoli >= 10, "gli altri nemici hanno il segnetto (%d)" % piccoli)
+	_rifai_segni(b, [], [INSTALLAZIONE])
+	verifica(_del(b, INSTALLAZIONE) != null, "un'installazione da difendere si segna")
+	verifica(_del(b, NAVE) == null, "nave oltre la portata, non più obiettivo: niente")
+	# chi smette di puntare addosso perde il riquadro
+	var via: Aereo = p.aerei[p.attaccanti[1] - 1]
+	via.metti(via.pos, Vector3(0, 0, -1), 110.0)
+	verifica(not Segni.mi_attacca(via, p.giocatore), "chi si allontana non sta attaccando")
+	b.smonta()
+
+
+## guasti voluti: il controllo delle regole deve accorgersene
+func prova_il_controllo_dei_segni_vede_i_guasti() -> void:
+	var b: Banco = _schieramento()
+	_rifai_segni(b, [NAVE])
+	uguale(_violazioni(b).size(), 0, "di partenza è a posto")
+	var cambiati: int = 0
+	for i: int in b.hud.segni.quanti:
+		var s: RefCounted = b.hud.segni.segni[i]
+		if s.specie == Segni.Specie.PUNTO and cambiati < 4:
+			s.specie = Segni.Specie.RIQUADRO
+			s.scritta = false
+			cambiati += 1
+	verifica(str(_violazioni(b)).contains("riquadri interi"), "riquadri di troppo: visti")
+	for i: int in b.hud.segni.quanti:
+		b.hud.segni.segni[i].scritta = b.hud.segni.segni[i].specie == Segni.Specie.RIQUADRO
+	verifica(str(_violazioni(b)).contains("addosso"), "due distanze una sull'altra: viste")
+	for i: int in b.hud.segni.quanti:
+		b.hud.segni.segni[i].scritta = false
+	verifica(str(_violazioni(b)).contains("senza distanza"), "un riquadro senza distanza: visto")
+	_rifai_segni(b, [NAVE])
+	b.hud.segni.segni[0].id = BOMBA
+	uguale(_violazioni(b).size(), 1, "una bomba segnata: vista")
+	b.smonta()
+
+
+## un riquadro finito sotto uno strumento si attenua, un segnetto sparisce, le frecce lo scansano, la distanza non ci va
+func prova_niente_segni_sotto_i_pulsanti() -> void:
+	for formato: String in Banco.FORMATI:
+		var b: Banco = Banco.new(radice, formato, Tappeto.new())
+		b.passi(2)
+		var segni: Node = b.hud.segni
+		var sotto: int = 0
+		for i: int in segni.quanti:
+			var s: RefCounted = segni.segni[i]
+			if s.specie == Segni.Specie.MIRA or s.specie == Segni.Specie.ANTICIPO:
+				continue
+			var r: Rect2 = Segni.ingombro(s)
+			if s.specie == Segni.Specie.FRECCIA or s.specie == Segni.Specie.OBIETTIVO_FUORI:
+				r = Rect2(s.p, Vector2.ZERO).grow(26.0)      # la freccia più grande è di 20 punti: ne restano 6 dal tasto
+				verifica(not segni.coperto(r), "%s: una freccia tocca uno strumento" % formato)
+			elif segni.coperto(r):
+				sotto += 1
+				verifica(s.alfa <= Segni.SOTTO_HUD + 0.001, "%s: segno pieno sotto uno strumento (%.2f)" % [formato, s.alfa])
+			if s.specie == Segni.Specie.RIQUADRO and s.alfa_scritta == 1.0:
+				var t: Rect2 = Rect2(s.p.x + s.dove.x - Segni.LARGA_SCRITTA / 2.0, s.p.y + s.dove.y, Segni.LARGA_SCRITTA, s.alta)
+				verifica(not segni.coperto(t), "%s: distanza sopra uno strumento" % formato)
+		verifica(sotto > 0, "%s: il tappeto di nemici arriva sotto gli strumenti (%d)" % [formato, sotto])
+		b.smonta()
+
+
+## in volo l'immagine dell'HUD non si rifà, i pulsanti fermi non si ridisegnano e nessun pezzo si disegna due volte
+func prova_immagine_fatta_una_volta_e_pochi_ridisegni() -> void:
+	var b: Banco = _schieramento()
+	await fotogrammi(3)
+	var disegni: Dictionary = {}
+	for c: Node in b.hud.get_children():
+		if c is CanvasItem:
+			(c as CanvasItem).draw.connect(func() -> void: disegni[c] = int(disegni.get(c, 0)) + 1)
+	var cotture: int = b.hud.tela.cotture
+	var figure: int = b.hud.tela._figure.size()
+	const GIRI: int = 40
+	for i: int in GIRI:
+		b.passi()
+		await fotogrammi(1)
+	var somma: int = 0
+	for c: Node in disegni:
+		somma += int(disegni[c])
+		verifica(int(disegni[c]) <= GIRI + 1, "%s si disegna più di una volta a fotogramma" % c.name)
+	for nome: StringName in b.hud.pulsanti:
+		verifica(int(disegni.get(b.hud.pulsanti[nome], 0)) <= 1, "il pulsante fermo %s si ridisegna" % nome)
+	nota("ridisegni per fotogramma: %.1f; pezzi dell'HUD: %d; figure nell'immagine: %d (%d×%d)" % [float(somma) / GIRI,
+			b.hud.elementi().size(), figure, b.hud.tela.size.x, b.hud.tela.size.y])
+	verifica(somma <= GIRI * 8, "troppi ridisegni per fotogramma: %.1f" % (float(somma) / GIRI))
+	# quello che cambia in volo è già tutto nell'immagine: tasti premuti, carico che parte, strumenti rotti, allarmi
+	var io: Aereo = b.partita.giocatore
+	io.menomazioni.portanza_dx = 0.4
+	io.vel.y = -40.0
+	for nome: StringName in b.hud.pulsanti:
+		b.hud.pulsanti[nome].premuto = true
+	for s: StringName in HudVolo.STRUMENTI:
+		var e: Evento = Evento.new(Evento.Tipo.STRUMENTO)
+		e.nome = s
+		e.forza = 0.0
+		b.ui.evento(e)
+	for i: int in 10:
+		b.passi()
+		await fotogrammi(1)
+	uguale(b.hud.tela.cotture, cotture, "l'immagine non si rifà in volo (figure da %d a %d)" % [figure, b.hud.tela._figure.size()])
+	# un cambio di lingua sì
+	Traduzioni.imposta("de")
+	b.passi()
+	await fotogrammi(2)
+	verifica(b.hud.tela.cotture > cotture, "con un'altra lingua l'immagine si rifà")
+	Traduzioni.imposta("it")
+	b.smonta()
+
+
+func prova_quota_sul_suolo_e_numeri_grandi_a_volo_radente() -> void:
+	var b: Banco = Banco.new(radice, "iphone-di-lato")
+	b.passi()
+	uguale(b.hud.quota.valore, 1200, "sul mare: quota sul mare")
+	verifica(not b.hud.radente and not b.hud.quota.radente, "in alto i numeri sono normali")
+	b.hud._suolo_m = 1150.0       # sopra terra: la missione dice a che quota sta il suolo
+	b.passi()
+	uguale(b.hud.quota.valore, 50, "sopra terra: altezza dal suolo")
+	verifica(b.hud.radente and b.hud.quota.radente and b.hud.kmh.radente, "a volo radente velocità e quota grandi")
+	b.hud._suolo_m = 1085.0
+	b.passi()
+	verifica(b.hud.radente, "a 115 m restano grandi (non sfarfallano)")
+	b.hud._suolo_m = 1000.0
+	b.passi()
+	verifica(not b.hud.radente and not b.hud.kmh.radente, "a 200 m tornano normali")
+	b.smonta()

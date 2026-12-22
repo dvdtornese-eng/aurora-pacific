@@ -209,7 +209,7 @@ func _azione(e: InputEvent, chiave: String, giu: bool) -> bool:
 func _mouse(e: InputEventMouse) -> void:
 	if e is InputEventMouseMotion:
 		var m: InputEventMouseMotion = e
-		var mosso: Vector2 = m.screen_relative / maxf(1.0, DisplayServer.screen_get_scale())
+		var mosso: Vector2 = m.screen_relative / TemaUI.pixel_per_punto()
 		if dispositivo != &"controller" or absf(mosso.x) + absf(mosso.y) > 4.0:
 			if puntatore_bloccato or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 				dispositivo = &"mouse"

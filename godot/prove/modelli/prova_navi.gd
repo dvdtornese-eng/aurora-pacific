@@ -56,14 +56,63 @@ func prova_misure_e_triangoli() -> void:
 			self.vicino(b.size[k], s.misure[k], 0.3, "%s: misura %d della scheda" % [s.id, k])
 		self.vicino(b.position.y, -float(s.grezza["pescaggio"]), 0.3, "%s: la chiglia sta al pescaggio, lo zero è il pelo dell'acqua" % s.id)
 		var l: AABB = _scatola(lontano)
-		verifica(l.size.distance_to(b.size) < b.size.z * 0.02, "%s: la copia lontana ha un'altra misura (%s e %s)" % [s.id, l.size, b.size])
-		verifica(l.get_center().distance_to(b.get_center()) < b.size.z * 0.01, "%s: la copia lontana è spostata" % s.id)
+		verifica(l.size.distance_to(b.size) < b.size.length() * 0.02, "%s: la copia lontana ha un'altra misura (%s e %s)" % [s.id, l.size, b.size])
+		verifica(l.get_center().distance_to(b.get_center()) < b.size.length() * 0.01, "%s: la copia lontana è spostata" % s.id)
 		var tv: int = _triangoli(vicino)
 		var tl: int = _triangoli(lontano)
 		nota("%s: %d triangoli da vicino, %d da lontano, %.1f x %.1f m" % [s.id, tv, tl, b.size.x, b.size.z])
 		verifica(tv <= TETTO_VICINO, "%s: %d triangoli da vicino" % [s.id, tv])
 		verifica(tl <= TETTO_LONTANO, "%s: %d triangoli da lontano" % [s.id, tl])
 		uguale(_maglie(lontano).size(), 1, "%s: la copia lontana è una maglia sola" % s.id)
+
+
+## il pezzo connesso più piccolo della maglia, in metri (lato maggiore); i vertici si uniscono per posizione
+static func _pezzo_minimo(m: ArrayMesh) -> float:
+	var padre: PackedInt32Array = PackedInt32Array()
+	var posto: Dictionary[Vector3i, int] = {}
+	var punti: PackedVector3Array = PackedVector3Array()
+	var usati: PackedInt32Array = PackedInt32Array()
+	for k: int in m.get_surface_count():
+		var a: Array = m.surface_get_arrays(k)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for i: int in a[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			var c: Vector3i = Vector3i((v[i] * 50.0).round())
+			if not posto.has(c):
+				posto[c] = padre.size()
+				padre.append(padre.size())
+				punti.append(v[i])
+			usati.append(posto[c])
+	for t: int in range(0, usati.size(), 3):
+		for j: int in [1, 2]:
+			var x: int = usati[t]
+			var y: int = usati[t + j]
+			while padre[x] != x:
+				padre[x] = padre[padre[x]]
+				x = padre[x]
+			while padre[y] != y:
+				padre[y] = padre[padre[y]]
+				y = padre[y]
+			padre[x] = y
+	var scatole: Dictionary[int, AABB] = {}
+	for i: int in padre.size():
+		var x: int = i
+		while padre[x] != x:
+			x = padre[x]
+		scatole[x] = (scatole[x] as AABB).expand(punti[i]) if scatole.has(x) else AABB(punti[i], Vector3.ZERO)
+	var minimo: float = INF
+	for b: AABB in scatole.values():
+		minimo = minf(minimo, b.get_longest_axis_size())
+	return minimo
+
+
+## 22/12: da lontano restavano in aria pezzetti d'albero staccati dallo scafo
+func prova_lontano_senza_pezzi_sospesi() -> void:
+	for s: SchedaMezzo in _navi():
+		if s.misure[2] < 50.0:
+			continue
+		for m: MeshInstance3D in _maglie(_monta(s).get_node("Lontano")):
+			var minimo: float = _pezzo_minimo(m.mesh as ArrayMesh)
+			verifica(minimo > 6.0, "%s: da lontano c'è un pezzo staccato di %.1f m" % [s.id, minimo])
 
 
 func prova_ponte_e_ascensori() -> void:

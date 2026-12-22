@@ -3,7 +3,7 @@ extends RefCounted
 ## Controlli dell'interfaccia uguali su ogni schermo: niente fuori dall'area sicura, niente pulsanti sovrapposti o troppo piccoli, niente testi tagliati.
 ## Vengono dai difetti veri del gioco web (HUD dell'iPhone sotto la tacca, tasti uno sull'altro, scritte tagliate in altre lingue).
 
-## area sicura finta per provare la tacca su un computer: [sinistra, alto, destra, basso] in punti della finestra. La legge anche il gioco.
+## area sicura finta per provare la tacca su un computer: [sinistra, alto, destra, basso] in pixel della finestra. La legge anche il gioco.
 const FINTA: String = "aurora/collaudo/tacca"
 const DITO_PUNTI: float = 44.0
 const TOLLERANZA: float = 1.5
@@ -21,13 +21,11 @@ static func area_sicura(finestra: Window) -> Rect2i:
 	return tutta
 
 
-static func controlla(vista: Viewport, sicura: Rect2i, a_tocco: bool) -> Array[String]:
+## `scala`: pixel per punto
+static func controlla(vista: Viewport, sicura: Rect2i, a_tocco: bool, scala: float) -> Array[String]:
 	var guai: Array[String] = []
 	var visti: Array[Control] = []
 	var riquadri: Array[Rect2] = []
-	var scala: float = DisplayServer.screen_get_scale() if OS.get_name() == "iOS" else 1.0
-	if OS.get_name() == "Android":
-		scala = DisplayServer.screen_get_dpi() / 160.0
 	for n: Node in vista.get_tree().root.find_children("*", "Control", true, false):
 		var c: Control = n as Control
 		if not c.is_visible_in_tree() or c.get_global_transform_with_canvas().get_scale().x <= 0.0 or c.modulate.a < 0.05:

@@ -24,7 +24,7 @@
 | capo | 1 f4f | +40, -32, +4 da giocatore |  |  |  | rotta |
 | tre | 1 f4f | -30, +60, +6 da giocatore |  |  |  | segui capo |
 | altri | 2 f4f | -90, -190, +30 da giocatore |  |  |  | segui capo |
-| solo | 1 f4f | 1200, -900 | 3900 | 324 | 95 | pattuglia lexington |
+| solo | 1 f4f | 3900, -2300 | 3900 | 324 | 95 | pattuglia nord_est |
 | riserva | 1 f4f | -50, +40, +5 da solo |  |  |  | segui solo |
 | bettya | 9 g4m | -15165, 4063 | 3500 | 75 | 87 | bombarda lexington |
 | bettyb | 7 g4m | 8744, -9157 | 3450 | 225 | 98 | bombarda lexington |
@@ -84,6 +84,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:02 |  | controllo: «Un Wildcat torna indietro. Chiunque tu sia: tremilatrecento metri, dritto sopra di noi.» |
 | 3:08 |  | riserva: «Li vediamo. Otto, serrati come mattoni. Contro noi due.» |
 | 3:13 |  | controllo: «Non sparate! È un Wildcat! È dei nostri!» |
+| 3:39 |  | riserva: «Wildcat da ovest, fa' presto. Questi non rallentano per noi.» |
 | 3:49 |  | riserva: «Mi si sono inceppate le armi. Resto lo stesso. Loro non lo sanno.» |
 | 3:49 | obiettivo riuscito: torna |  |
 | 3:55 |  | riserva: «Il mio capo lavora a destra. Tu prendi il lato sinistro!» |

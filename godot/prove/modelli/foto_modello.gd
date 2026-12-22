@@ -1,6 +1,6 @@
 extends Node3D
 ## Banco fotografico dei modelli: un mezzo vestito come nel gioco (Vestito, profilo, cielo vero), fotografato da più parti.
-##   --mezzo=aereo/a6m   --foto=CARTELLA   --profilo=high|mobile   --livrea=…   --carrello=0..1   --lontano   --ora=11
+##   --mezzo=aereo/a6m   --foto=CARTELLA   --profilo=high|mobile   --livrea=…   --carrello=0..1   --appeso=siluro_91   --lontano   --rovina   --ora=11
 ##   --viste=nome:azimut:alzata:distanza[:x:y:z];…   azimut 0 = da davanti, 90 = da destra; distanza in lunghezze del mezzo
 ## Si usa con strumenti/modelli/fotografa.sh
 
@@ -33,14 +33,21 @@ func _ready() -> void:
 	var modello: Node3D = (load(scheda.scena) as PackedScene).instantiate() as Node3D
 	Vestito.metti(modello, scheda, profilo, o.get("livrea", ""))
 	add_child(modello)
+	if pezzi[0] in ["edificio", "terra"]:
+		_a_terra()
 	var zero: Vector3 = Mondo.in_scena(Vector3.ZERO) if nave else Vector3.ZERO
 	modello.position = zero
-	for quale: String in ["Vicino", "Lontano"]:
-		var n: Node3D = modello.get_node(quale) as Node3D
-		n.visible = (quale == "Lontano") == o.has("lontano")
+	var scelto: String = "Rovina" if o.has("rovina") else "Lontano" if o.has("lontano") else "Vicino"
+	for n: Node3D in modello.get_children():
+		n.visible = n.name == scelto
 		for m: Node in n.find_children("*", "GeometryInstance3D", true, false) + ([n] if n is GeometryInstance3D else []):
 			(m as GeometryInstance3D).visibility_range_begin = 0.0
 			(m as GeometryInstance3D).visibility_range_end = 0.0
+	if o.has("appeso"):
+		var sotto: Node3D = VistaOrdigno.sotto(scheda, StringName(o["appeso"]), profilo)
+		if sotto != null:
+			sotto.position += zero
+			add_child(sotto)
 	var anima: AnimationPlayer = modello.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anima != null and anima.has_animation(&"carrello"):
 		anima.play(&"carrello")
@@ -60,3 +67,15 @@ func _ready() -> void:
 		get_viewport().get_texture().get_image().save_png(via)
 		print("FOTO ", via)
 	get_tree().quit()
+
+
+## un piano di sabbia sotto a ciò che sta a terra: senza, le ombre non cadono su niente e i muri si vedono da sotto
+func _a_terra() -> void:
+	var suolo: MeshInstance3D = MeshInstance3D.new()
+	var piano: PlaneMesh = PlaneMesh.new()
+	piano.size = Vector2(2000.0, 2000.0)
+	var sabbia: StandardMaterial3D = StandardMaterial3D.new()
+	sabbia.albedo_color = Color(0.62, 0.57, 0.46)
+	piano.material = sabbia
+	suolo.mesh = piano
+	add_child(suolo)
