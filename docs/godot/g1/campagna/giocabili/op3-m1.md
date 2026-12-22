@@ -30,7 +30,7 @@
 | zero_b | 2 a6m | -1100, -350, -500 da kate |  | 148 | 80 | scorta kate |
 | zero_c | 2 a6m | -300, +150, +350 da val |  | 144 | 82 | scorta val |
 
-Finché manca il modello giusto: `d3a` usa `b5n`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 

@@ -109,7 +109,7 @@
   {"id": "quanto_dura", "se": {"tipo": "dopo", "innesco": "finito", "secondi": 12}, "allora": [{"tipo": "radio", "battuta": "op9-m1.radio.quanto_dura", "da": "due"}]},
   {"id": "lontano", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 30}, {"tipo": "distanza", "a": "giocatore", "b": "cerchio", "sopra_m": 11000}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "rompe", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op9-m1.radio.lontano", "da": "due", "urgente": true}]}
  ],
- "ripiego_modelli": {"d3a": "b5n"},
+ "ripiego_modelli": {},
  "storici": [
   {"campo": "ambiente.data", "fatto": "Il 24 ottobre 1944 verso le 07:50 il radar vide una grossa formazione; la Essex fece decollare in fretta i caccia rimasti", "fonti": ["F1"]},
   {"campo": "giocatore", "fatto": "McCampbell e Rushing restarono soli contro i caccia nemici: gli altri cinque erano scesi sui bombardieri", "fonti": ["F21"]},

@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Quasi mezzogiorno, sole alto; si vola verso nord-ovest, la costa di Bougainville davanti.",
+ "id": "op6-m1",
+ "comandi_fermi": true,
+ "vero": "Il 14 febbraio 1943 dodici Corsair, arrivati due giorni prima, scortarono nove Liberator della Marina contro le navi davanti a Buin.",
+ "inventato": "La sezione del giocatore, il comandante dei Liberator e il mitragliere di coda.",
+ "inquadrature": [
+  {"dura": 3.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [70, 16, 52], "a": [54, 12, 30], "guarda": [-14, -4, -30], "fov": [50, 44], "mano": 0.2, "in_piedi": {"da": [60, 20, 70], "a": [46, 16, 46], "guarda": [-10, -6, -30], "fov": [62, 56]}, "nota": "Di fianco ai bombardieri in formazione, uno dopo l'altro. Suono: decine di motori insieme."},
+  {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-8.6, 2.2, -7.4], "a": [-7.2, 1.9, -6.0], "guarda": [0, 0.3, 0.6], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [-8.2, 3.0, -10.4], "a": [-7.0, 2.6, -8.8], "guarda": [0, 0.4, 0.4], "fov": [56, 52]}, "nota": "Il Corsair di tre quarti dal muso: si vedono le ali piegate a gabbiano. Suono: un motore solo, grosso."},
+  {"dura": 3.2, "camera": "legata", "chi": "gregario_2", "assetto": "volo", "da": [7, 3.4, 24], "a": [5.4, 2.6, 19], "guarda": [0, 0.8, 4], "fov": [44, 40], "vicino": 0.3, "mano": 0.25, "in_piedi": {"da": [6, 4.4, 30], "a": [4.6, 3.4, 24], "guarda": [0, 0.8, 4], "fov": [58, 54]}, "nota": "La coda dell'ultimo bombardiere: laggiù in fondo c'è il mitragliere. Suono: vento."},
+  {"dura": 3.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 13], "guarda": [0, -0.6, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.2, 3.8, 18], "guarda": [0, -1.0, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: la formazione a destra, la costa davanti. La camera si ferma dove comincia il gioco."}
+ ]
+}

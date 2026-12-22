@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 ## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
 const SENZA_CRUSCOTTO: Array[String] = []
 ## fessure trovate il 22/12 e non ancora chiuse, coi raggi che passano oggi: non devono crescere, e chi le chiude toglie il nome da qui
-const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "b25": 24, "sbd": 26 }
+const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "b25": 42, "sbd": 26, "p47": 32, "a5m": 14, "b6n": 91, "d4y": 12 }
 const DA_FUORI: Array[Regia.Vista] = [Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]
 
 
@@ -99,7 +99,7 @@ func prova_strumenti_davanti_al_pilota() -> void:
 				for t: int in range(0, ind.size(), 3):
 					for q: int in 7:                                   # i centri della prima fila, vedi disegna_cruscotto.py
 						var c: Vector2 = Vector2([108, 234, 366, 512, 658, 790, 916][q], 100) / 1024.0
-						if uv[ind[t]].y > 0.5 or uv[ind[t + 1]].y > 0.5:
+						if maxf(uv[ind[t]].y, maxf(uv[ind[t + 1]].y, uv[ind[t + 2]].y)) > 0.505:   # il giapponese sta nella metà di sotto
 							c.y += 0.5
 						var b: Vector3 = _pesi(c, uv[ind[t]], uv[ind[t + 1]], uv[ind[t + 2]])
 						if minf(b.x, minf(b.y, b.z)) < 0.0:

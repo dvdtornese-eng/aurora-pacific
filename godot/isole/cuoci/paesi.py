@@ -22,7 +22,7 @@ DATI = Path(__file__).resolve().parents[1] / "dati"
 MAPPE = Path(__file__).resolve().parents[2] / "dati" / "mappe"
 MODELLI = "res://mezzi/citta/pacifico/pacifico.glb"
 # le capanne col tetto di foglie: a Clark sì, anche da lontano; a Oahu i lavoratori delle piantagioni stavano in case di legno e lamiera
-PICCOLE = {"oahu": "MAI", "luzon": "SEMPRE", "saipan": "MAI", "rabaul": "VICINO", "leyte": "SEMPRE", "buin": "SEMPRE"}
+PICCOLE = {"oahu": "MAI", "luzon": "SEMPRE", "saipan": "MAI", "rabaul": "VICINO", "leyte": "SEMPRE", "buin": "SEMPRE", "kwajalein": "MAI"}
 # mappe dove ogni paese dipinto ha le sue case, girate come la strada più vicina; a meno di CAMPO metri da una pista sono baracche
 DIPINTI = ("saipan", "rabaul", "leyte", "buin")
 CAMPO = 1500.0
@@ -42,6 +42,12 @@ PAESI = {
     "luzon": [
         (C, (-1900, 300), 45, 4, 3, 480), (C, (-690, 640), 20, 2, 1, 200), (V, (3000, 4540), 38, 6, 6, 720), (V, (1400, -3980), 12, 4, 4, 380),
         (V, (2350, 900), -8, 2, 1, 170), (V, (700, 2900), 27, 2, 1, 170), (O, (3350, 3650), 38, 2, 1, 160),
+    ],
+    # Kwajalein: più di cento edifici fra i pontili e la punta nord, il comando in mezzo alla curva; a Ebeye le rimesse degli idrovolanti
+    "kwajalein": [
+        (O, (110, -345), -20, 1, 1, 120), (C, (330, -440), -45, 2, 1, 150), (C, (545, -700), -62, 2, 1, 150), (C, (815, -880), -72, 2, 2, 190),
+        (C, (690, -1080), -78, 2, 1, 130), (O, (760, -1240), -82, 1, 1, 100), (C, (795, -1480), 88, 2, 1, 150), (C, (780, -1750), 86, 2, 1, 150), (C, (755, -1990), 84, 1, 1, 100),
+        (O, (510, -7080), 74, 1, 1, 90), (C, (430, -7380), 72, 2, 1, 130), (C, (600, -6700), 74, 3, 1, 170), (C, (-5000, -3040), 36, 2, 1, 110),
     ],
 }
 
