@@ -16,7 +16,7 @@ const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "de
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
 ## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"rottami", &"ferite", &"monconi", &"chiazze", &"siluri", &"notte", &"rovescio", &"gocce"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -146,25 +146,23 @@ func svuota() -> void:
 	_da_spegnere.clear()
 
 
-## i nomi sono in DA_MOSTRARE, uno per fotogramma; servono gli aerei della partita in `viste`. Poi si butta via tutto, o svuota()
+## i nomi sono in DA_MOSTRARE, uno per fotogramma; serve un aereo in `viste`, uno solo: lo shader è lo stesso per tutti. Poi si butta via tutto
 func mostra(cosa: StringName, dove: Vector3) -> void:
 	var sul_mare := Vector3(dove.x, 0.0, dove.z * 3.0)
 	match cosa:
 		&"scie": nastri.mostra(dove)
-		&"rottami", &"ferite", &"monconi":
+		&"rottami", &"monconi":
 			for chi: int in viste:
 				var t: Rottami.Tipo = _tipo(chi)
 				if t == null:
 					continue
-				match cosa:
-					&"rottami": rottami.esplodi(t, Transform3D(Basis.IDENTITY, dove), Vector3.ZERO, chi, t.tutti(), 0.2)
-					&"ferite": danni.olio(viste[chi], t)
-					&"monconi": danni.perdi(viste[chi], t, pezzi_di(&"ala_sx", Vector3.LEFT, t.apertura))
+				if cosa == &"rottami":
+					rottami.esplodi(t, Transform3D(Basis.IDENTITY, dove), Vector3.ZERO, chi, t.tutti(), 0.2)
+				else:
+					danni.perdi(viste[chi], t, pezzi_di(&"ala_sx", Vector3.LEFT, t.apertura))
+				break
 			rottami.fotogramma()
 			danni.fotogramma()
-		&"chiazze":
-			chiazze.sul_mare(sul_mare, 20.0, 30.0)
-			chiazze.sulla_terra(sul_mare, 20.0, 1.0)
 		&"siluri":
 			chiazze.prendi_onde(scie.materiale)
 			scie.corre(-1, sul_mare, Vector3.RIGHT * 20.0)

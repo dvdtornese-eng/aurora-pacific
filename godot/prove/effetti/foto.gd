@@ -82,11 +82,8 @@ func _prepara_tutto() -> void:
 			var s: SchedaMezzo = SchedaMezzo.di(StringName(cosa[1].get_slice("|", 0)), &"aereo")
 			return s != null and ResourceLoader.exists(s.scena)
 		return not cosa[0] in ["carica", "ordigno"] and cosa[1] != "isole"))
-	if not p.passi.any(func(x: Dictionary) -> bool: return (x["chiave"] as String).begins_with("effetto:")):
-		for cosa: StringName in Effetti.DA_MOSTRARE:
-			p._passo("effetto:" + cosa, &"armi", func() -> void: p._effetti.mostra(cosa, p._davanti(0.0, 60.0)))
-	print("PREPARATI ", p.passi.map(func(x: Dictionary) -> String: return x["chiave"]))
 	await p.esegui()
+	print("PREPARATI ", ", ".join(p.passi.map(func(x: Dictionary) -> String: return "%s %d ms" % [x["chiave"], p.tempi.get(x["chiave"], 0)])))
 	p.queue_free()
 	for i: int in 3:                    # cielo, mare e nuvole di questa scena: ci sono già prima di ogni effetto
 		await RenderingServer.frame_post_draw
