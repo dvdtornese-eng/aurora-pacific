@@ -375,8 +375,9 @@ func _passi_volo(armi: bool) -> void:
 		_passo("colpetti", &"armi", func() -> void:
 			for tipo: StringName in RicetteScoppi.COLPETTI:
 				_effetti.lancia(tipo, _davanti(0.0, 60.0), Vector3.UP, 1.0))
-		_passo("scie", &"armi", _scie)
 		_passo("fumo", &"armi", _fumo_e_traccianti)
+		for cosa: StringName in Effetti.DA_MOSTRARE:
+			_passo("effetto:" + cosa, &"armi", func() -> void: _effetti.mostra(cosa, _davanti(0.0, 60.0)))
 	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
 	_passo("volo:pioggia", &"volo", func() -> void:
 		Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
@@ -425,14 +426,6 @@ func _pilota(squadra: int) -> void:
 
 func _scoppio(tipo: StringName) -> void:
 	_effetti.lancia(tipo, _davanti(0.0, 90.0), Vector3.UP, 0.5)
-
-
-func _scie() -> void:
-	var i: int = 0
-	for stile: Dictionary in Nastri.STILI:
-		for k: int in 4:
-			_effetti.nastri.punto(900 + i, stile["nome"], _davanti(k * 6.0 - 9.0, 70.0, i))
-		i += 1
 
 
 func _fumo_e_traccianti() -> void:

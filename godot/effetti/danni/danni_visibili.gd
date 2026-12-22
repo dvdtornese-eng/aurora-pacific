@@ -111,13 +111,19 @@ func colpo(v: VistaMezzo, t: Rottami.Tipo, locale: Vector3, verso: Vector3, gros
 
 
 ## l'olio che esce dal cofano e il vento stende all'indietro, sui due fianchi
-func olio(v: VistaMezzo, t: Rottami.Tipo) -> void:
+func olio(v: VistaMezzo, t: Rottami.Tipo, qui: Vector3 = Vector3.ZERO) -> void:
 	var f: Ferito = _ferito(v, t)
 	if f == null or f.colpi.any(func(c: Dictionary) -> bool: return c["tipo"] == Segno.OLIO):
 		return
-	var motore: Vector3 = SulModello.motore(v)
-	for lato: float in [-1.0, 1.0]:
-		var preso: Dictionary = trova_pelle(t, Vector3(lato * 0.7, motore.y + 0.35, motore.z + 0.25), Vector3(-lato, -0.35, 0.0).normalized())
+	var motore: Vector3 = SulModello.motore(v, qui)
+	var gondola: float = 0.0
+	for i: int in v.scheda.punti.get(&"eliche", []).size():
+		var elica: float = v.scheda.punto(&"eliche", i).x
+		if absf(elica - motore.x) < absf(gondola - motore.x):
+			gondola = elica
+	var su: bool = absf(gondola) > 1.0          # un bimotore: si sporca la gondola, da sopra
+	for lato: float in [0.0] if su else [-1.0, 1.0]:
+		var preso: Dictionary = trova_pelle(t, Vector3(gondola + lato * 0.7, motore.y + 0.35, motore.z + 0.25), Vector3(-lato, -1.0 if su else -0.35, 0.0).normalized())
 		if not preso.is_empty():
 			_segna(f, preso["punto"], preso["normale"], 0.11, Segno.OLIO)
 	_scrivi_colpi(f)

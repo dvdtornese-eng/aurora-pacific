@@ -61,7 +61,14 @@
     "colpi": 600,
     "portata": 480
    }
-  ]
+  ],
+  "versioni": {
+   "disarmato": {
+    "nota": "nessuno ai posti di tiro: per chi vola sopra casa propria e non si aspetta niente (op2-m1)",
+    "gruppi": [],
+    "torrette": []
+   }
+  }
  },
  "sagoma": {
   "misure": {"apertura": 24.89, "lunghezza": 19.97, "altezza": 6.0},

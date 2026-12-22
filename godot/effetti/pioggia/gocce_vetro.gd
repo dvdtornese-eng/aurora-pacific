@@ -46,12 +46,27 @@ func fotogramma(vista: VistaMezzo, in_cabina: bool, piove: float) -> void:
 	_materiale.set_shader_parameter(&"svelto", clampf(v / 160.0, 0.0, 1.0))
 
 
-func _metti(vista: VistaMezzo) -> void:
-	_togli()
+## su un vetro finto, prima di volare (Effetti.mostra)
+func mostra(casa: Node3D, dove: Vector3) -> void:
+	var finto := MeshInstance3D.new()
+	finto.mesh = QuadMesh.new()
+	finto.material_override = _il_materiale()
+	casa.add_child(finto)
+	finto.global_position = Mondo.in_scena(dove)
+	_materiale.set_shader_parameter(&"umido", 1.0)
+
+
+func _il_materiale() -> ShaderMaterial:
 	if _materiale == null:
 		_materiale = ShaderMaterial.new()
 		_materiale.shader = load("res://effetti/pioggia/gocce_vetro.gdshader")
 		_materiale.render_priority = 3   # sopra fumo, fuoco e traccianti: è a mezzo metro dagli occhi
+	return _materiale
+
+
+func _metti(vista: VistaMezzo) -> void:
+	_togli()
+	_il_materiale()
 	_di = vista
 	for n: Node in vista.find_children(VETRO, "MeshInstance3D", true, false):
 		(n as MeshInstance3D).material_overlay = _materiale

@@ -388,6 +388,54 @@ func _metti_batteria(d: Dictionary) -> void:
 	_gruppo_di[x.id] = x.a_bordo.nome
 
 
+# ---- stare dietro a qualcuno ----
+
+const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
+const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
+const CODA_AMICO: float = 140.0
+const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
+var _davanti: int = -1                 ## chi si sta seguendo: lo si lascia andare un po' più tardi di come lo si è preso
+
+func _segue_me(a: Aereo) -> bool:
+	return gruppi[_gruppo_di[a.id]].compito.get("capo", "") == "giocatore"
+
+
+## la velocità (m/s) per restare dietro a chi si ha davanti al muso e va dalla stessa parte: prima i nemici, poi i compagni in
+## formazione. 0 = nessuno
+func _passo_di_chi_e_davanti() -> float:
+	var io: Aereo = giocatore
+	# all'atterraggio e sul ponte la velocità la decide chi gioca
+	if not io.vivo or io.a_terra or io.comandi.carrello:
+		return 0.0
+	var muso: Vector3 = io.avanti()
+	var meglio: Aereo = null
+	var voto: float = 0.0
+	for a: Aereo in aerei:
+		if a == io or not a.vivo or a.a_terra:
+			continue
+		var r: Vector3 = a.pos - io.pos
+		var d: float = r.length()
+		var nemico: bool = a.pare_nemico(io)
+		if not nemico and _segue_me(a):          # chi si regola su di noi non può farci da riferimento
+			continue
+		if d > CODA_LONTANO * (1.0 if nemico else 0.6) or d < 1.0:
+			continue
+		var c: float = r.dot(muso) / d
+		var stretto: float = (0.88 if nemico else 0.94) - (0.06 if a.id == _davanti else 0.0)
+		if c < stretto or a.vel.dot(muso) < 0.35 * a.tas:
+			continue
+		var v: float = (2.0 if nemico else 1.0) + c - d / CODA_LONTANO * 0.5 + (0.2 if a.id == _davanti else 0.0)
+		if v > voto:
+			voto = v
+			meglio = a
+	_davanti = meglio.id if meglio != null else -1
+	if meglio == null:
+		return 0.0
+	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
+	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
+	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
+
+
 # ---- un passo ----
 
 func passo(c: ComandiVolo) -> void:
@@ -407,6 +455,8 @@ func passo(c: ComandiVolo) -> void:
 		Navigazione.passo(self, n, DT)
 	for p: Ponte in ponti:
 		p.aggiorna()
+	if giocatore.modello is VoloArcade:
+		(giocatore.modello as VoloArcade).accanto = _passo_di_chi_e_davanti()
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)

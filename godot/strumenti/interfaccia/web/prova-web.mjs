@@ -662,24 +662,24 @@ async function volo(g) {
     }
     prova('un tocco salta il filmato d’apertura', !s.filmato, `${tocchi} tocchi`);
   }
-  s = await aspetta(g, 'i comandi a tocco', x => x.posti.leva && x.posti.pausa);
-  const [lx, ly, , lh] = s.posti.leva;
+  s = await aspetta(g, 'i comandi a tocco', x => x.posti.turbo && x.posti.pausa);
+  const [tx, ty] = s.posti.turbo;
   const cdp = await g.c.newCDPSession(g.p);
   const dita = (tipo, punti) => cdp.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: punti.map(([x, y, id]) => ({ x, y, id })) });
   const sx = 110, sy = s.finestra[1] / 3 * 0.62;
   await dita('touchStart', [[sx, sy, 1]]);
-  await dita('touchStart', [[sx, sy, 1], [lx, ly, 2]]);
-  await dita('touchMove', [[sx + 55, sy - 45, 1], [lx, ly - lh * 0.6, 2]]);
+  await dita('touchStart', [[sx, sy, 1], [tx, ty, 2]]);
+  await dita('touchMove', [[sx + 55, sy - 45, 1], [tx, ty, 2]]);
   await fotogrammi(g, 6);
   s = await stato(g);
   const v = s.volo;
-  prova('due dita insieme: leva e gas', v.stick && v.rollio > 0.2 && Math.abs(v.beccheggio) > 0.1 && v.manetta > 0.95,
-    `rollio ${v.rollio.toFixed(2)} beccheggio ${v.beccheggio.toFixed(2)} manetta ${v.manetta.toFixed(2)}`);
+  prova('due dita insieme: leva e TURBO', v.stick && v.rollio > 0.2 && Math.abs(v.beccheggio) > 0.1 && v.turbo,
+    `rollio ${v.rollio.toFixed(2)} beccheggio ${v.beccheggio.toFixed(2)} turbo ${v.turbo}`);
   await foto(g, '04-volo-due-dita');
-  await dita('touchMove', [[sx + 55, sy - 45, 1], [lx, ly + lh, 2]]);
+  await dita('touchEnd', [[tx, ty, 2]]);     // Chromium vuole qui il dito che si alza, non quelli che restano
   await fotogrammi(g, 6);
   s = await stato(g);
-  prova('il gas scende mentre l’altro dito tiene la leva', s.volo.manetta < 0.05 && s.volo.rollio > 0.2, `manetta ${s.volo.manetta.toFixed(2)}`);
+  prova('lasciato TURBO, l’altro dito tiene la leva', !s.volo.turbo && s.volo.rollio > 0.2, `turbo ${s.volo.turbo}, rollio ${s.volo.rollio.toFixed(2)}`);
   await dita('touchEnd', []);
   await fotogrammi(g, 6);
   s = await stato(g);
@@ -702,7 +702,7 @@ async function volo(g) {
   await tocca(g, 'riprendi');
   s = await aspetta(g, 'ripresa', x => !x.pausa);
   s = await aspetta(g, 'HUD di lato', x => x.posti.pausa && x.posti.pausa[0] > 390);
-  prova('riprende e l’HUD sta nello schermo di lato, fuori dalla tacca', s.posti.pausa[0] + 22 <= 844 - 59 + 1 && s.posti.leva[1] < 390 - 21, JSON.stringify(s.posti.pausa));
+  prova('riprende e l’HUD sta nello schermo di lato, fuori dalla tacca', s.posti.pausa[0] + 22 <= 844 - 59 + 1 && s.posti.turbo[1] < 390 - 21, JSON.stringify(s.posti.pausa));
   await foto(g, '07-volo-di-lato');
   await gira(g, 390, 844);
   await aspetta(g, 'in piedi', x => x.finestra[0] < x.finestra[1]);

@@ -25,5 +25,5 @@ export default {
   danni: [{ da: dopo('conta', 4), finche: dopo('giu'), al_secondo: 1 / 110 }],
   attesi: { scarso: { amico: 'fallito', idro: 'riuscito' }, medio: { amico: 'riuscito' }, bravo: { amico: 'riuscito' }, spettatore: { idro: 'fallito' } },
   tacciono: { bravo: ['sparo_io', 'era_nostro', 'cessa', 'trasmette', 'perso'], scarso: ['riconosciuto', 'saluta'], fermo: ['riconosciuto', 'quattro_motori'] },
-  solo_vero: ['cessa', 'fuoco', 'nuvola', 'radar'],                 // chi spara per sbaglio a un amico, e i motori che bruciano uno per volta, le nuvole: a secco non succede
+  solo_vero: ['cessa', 'fuoco', 'due_aiuta', 'nuvola', 'radar'],              // chi spara per sbaglio a un amico, e i motori che bruciano uno per volta, le nuvole: a secco non succede
 };
