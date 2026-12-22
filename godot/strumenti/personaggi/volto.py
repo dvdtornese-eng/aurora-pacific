@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 import scipy.sparse as sp, scipy.sparse.linalg as spl
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
-USCITA=sys.argv[2]; TRI=int(sys.argv[3])
+USCITA=sys.argv[2]; TRI=int(sys.argv[3]); PANNI=0.54
 MODELLI={
  'usa':dict(largh=0.0265, z0=-0.1900, occhi=[(-0.0315,0.0145),(0.0325,0.0145)], zu=0.0043, zl=-0.0040, zocc=-0.1287, ciglia=-0.115),
  'giap':dict(largh=0.0275, z0=-0.2160, occhi=[(-0.0340,0.0150),(0.0333,0.0155)], zu=0.0050, zl=-0.0040, zocc=-0.1420, ciglia=-0.1235)}
@@ -27,8 +27,9 @@ bocca=np.exp(-((co[:,0]/0.034)**2+((co[:,2]-OZ+0.192)/0.016)**2)**2)
 occ=sum(np.exp(-(((co[:,0]-x)/0.020)**2+((co[:,2]-CFG['zocc'])/0.012)**2)**2) for x,_ in CFG['occhi'])
 viso=ss(0.066,0.05,np.abs(co[:,0]))*ss(-0.25,-0.235,co[:,2]-OZ)*ss(-0.085,-0.098,co[:,2]-OE)
 davanti=ss(-0.030,-0.050,co[:,1]-OY)
-gola=0.55*ss(0.085,0.06,np.abs(co[:,0]))*ss(-0.40,-0.37,co[:,2])*ss(-0.225,-0.25,co[:,2]-OZ)
-prot=np.maximum(np.clip(np.maximum(np.maximum(bocca,occ)*1.0,viso*0.80),0,1)*davanti,gola*ss(0.0,-0.02,co[:,1]-OY))
+gola=PANNI*ss(0.085,0.06,np.abs(co[:,0]))*ss(-0.40,-0.37,co[:,2])*ss(-0.225,-0.25,co[:,2]-OZ)
+prot=np.maximum(np.clip(np.maximum(bocca,np.maximum(occ,viso*0.78)),0,1)*davanti,gola*ss(0.0,-0.02,co[:,1]-OY))
+prot=np.maximum(prot,PANNI*ss(0.13,0.05,co[:,1]))      # casco, cuffie e colletto: i bordi contro lo sfondo devono essere tondi; dietro non si vede mai
 g=o.vertex_groups.new(name='riduci')
 liv=np.round((1-prot)*40).astype(int)
 for l in np.unique(liv): g.add(np.nonzero(liv==l)[0].tolist(),float(l)/40,'REPLACE')

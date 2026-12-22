@@ -291,7 +291,7 @@ func prova_un_centro_si_vede_da_lontano() -> void:
 		if caso[2] == 1:
 			verifica(punti > 0.0 and punti < 60.0, "un colpo preso si vede e non copre lo schermo (%.0f punti)" % punti)
 		elif caso[1] == 2:
-			verifica(punti >= 6.0, "a %d m un centro del giocatore si vede (%.0f punti)" % [caso[0], punti])
+			verifica(punti >= (4.0 if caso[0] > 300.0 else 6.0), "a %d m un centro del giocatore si vede (%.0f punti)" % [caso[0], punti])
 
 
 ## l'origine mobile salta ogni chilometro: i numeri scritti sono coordinate vere e non si toccano, si spostano solo le scatole.
@@ -463,14 +463,12 @@ func _cresce(e: Effetti, i: int, metri: float) -> float:
 ## pezzetti sembravano fogli di carta larghi mezza coda. Da vicino un pezzetto è un pezzetto, e ha la vernice del suo aereo
 func prova_da_vicino_i_pezzetti_sono_piccoli_e_dipinti() -> void:
 	for tipo: StringName in [&"g4m", &"f6f"]:
-		for forza: float in [0.4, 0.5]:
+		for quale: StringName in [&"strappo", &"granata"]:
 			var e: Effetti = _effetti()
 			_aereo(1, tipo)
 			e.aerei.giocatore = 2
 			e.scoppi._camera.global_position = Mondo.in_scena(POSTO + Vector3(0.0, 0.0, 300.0))
-			var colpo: Evento = _evento(Evento.Tipo.COLPO_AEREO, 1, forza, &"ala")
-			colpo.da = 2
-			e.evento(colpo)
+			e.scoppi.colpetto(quale, POSTO, 1.0, Vector3.UP, Vector3.ZERO, -1.0e6, Effetti.PIU_GRANDE.x, e._pelle(1))
 			var pezzi: int = 0
 			for i: int in e.scoppi._colpetto_n:
 				var o: int = i * Scoppi.NUMERI
@@ -481,3 +479,26 @@ func prova_da_vicino_i_pezzetti_sono_piccoli_e_dipinti() -> void:
 				verifica(largo < 0.55, "%s: da vicino un pezzetto è largo %.2f m" % [tipo, largo])
 				verifica(e.scoppi._dati[o + 13] < 0.45, "%s: non è bianco come la carta (%.2f)" % [tipo, e.scoppi._dati[o + 13]])
 			verifica(pezzi > 0, "%s: qualche pezzetto salta" % tipo)
+
+
+## Davide, 22/12: «mi piace molto l'esperienza di sparo … però meno fumi, meno cose». Una raffica buona sono venti centri al secondo: a ognuno il
+## suo lampo, ma fumo e pezzetti solo ogni tanto, se no l'aereo inseguito sparisce
+func prova_una_raffica_a_segno_non_copre_il_bersaglio() -> void:
+	for forza: float in [0.4, 0.5]:
+		var e: Effetti = _effetti()
+		_aereo(1, &"a6m")
+		e.aerei.giocatore = 2
+		e.scoppi._camera.global_position = Mondo.in_scena(POSTO + Vector3(0.0, 0.0, 110.0))
+		for i: int in 20:
+			var colpo: Evento = _evento(Evento.Tipo.COLPO_AEREO, 1, forza, &"ala")
+			colpo.da = 2
+			e.evento(colpo)
+			_passa(e, 0.05)
+		# un lampo e quattro scintille a colpo: il resto è ciò che si vede ogni tanto
+		var resto: int = e.scoppi._colpetto_n - 20 * 5
+		nota("venti centri in un secondo, forza %.1f: %d particelle, di cui %d di fumo, pezzetti e granate" % [forza, e.scoppi._colpetto_n, resto])
+		verifica(resto > 0, "ogni tanto si vede la lamiera strapparsi")
+		verifica(resto <= 24, "ma non a ogni colpo (%d particelle in più)" % resto)
+	for s: Dictionary in RicetteScoppi.COLPETTI[&"lamiera"]["strati"]:
+		var d: Variant = s["disegno"]
+		verifica(not (d is String or (d is Array and d == RicetteScoppi.SCHEGGE)), "il colpo comune non fa né fumo né pezzetti")

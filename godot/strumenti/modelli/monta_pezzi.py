@@ -13,8 +13,10 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
               nodo «Segni» con "sopra": [gruppi] = insegne appoggiate sulla pelle: non diventano geometria, si cuociono nella texture di quei gruppi
               "colore", "ruvido": il pezzo cambia tinta (i finestrini del P-40); con "vernice" la livrea ci dipinge sopra. "scala": [x, y, z]: una cabina che bucava la fusoliera.
               "sposta": [x, y, z] in metri: le ruote del PBY, su nei loro vani
+              "gira": {"a", "b", "gradi"}: ruota attorno alla linea ab (a sinistra allo specchio): i flap che l'originale ha aperti
               "raddrizza": le facce che l'originale ha al rovescio tornano dritte
               "specchio": "dx"|"sx": la metà buona si copia dall'altra parte (il pannello del motore aperto a sinistra dell'F4U)
+              "rovescia": le facce si girano tutte: la vasca della cabina è una scatola chiusa che guarda fuori, e chi ci sta dentro non la vedrebbe
               lati: la scatola vale per |x| e il nodo diventa due: "dx" → Nome_dx e Nome_sx, "2" → Nome e Nome_2, "" → un nodo solo
   dividi      [{"nodo", "in": {"nodo nuovo": [x0, x1], …}}]: un pezzo lungo che nella realtà sono due (flap e alettone), tagliato lungo x
   superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare
@@ -22,7 +24,9 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   carrello    nodo → {"perno", "chiuso": {"piega", "lato", "torsione"} in gradi, "gamba": direzione, "tempi", "sparisce"}
   elica       centro, raggio, pale, verso, specchio; «gruppo» di partenza si chiama Elica
   fodera      [{"gruppo", "scatola", "colore", "dentro": m, "triangoli"}]: il guscio visto da dentro (cabina, cofani, vani): nel gioco le facce hanno un lato solo
-  nascoste    [{"gruppo", "scatola"}]: lì dentro si buttano le facce che guardano solo l'interno del pezzo (manicotti doppi che bucano la pelle di nero) e non si calcola l'ombra
+  nascoste    [{"gruppo", "scatola"}]: lì dentro si buttano le facce che guardano solo l'interno del pezzo (manicotti doppi che bucano la pelle di nero) e non si calcola l'ombra.
+              Con "tutte": true si taglia lungo la scatola e si butta tutto quello che c'è dentro: l'ala che passava in mezzo alla vasca del pilota.
+              "pianta": [[x, z], …] convesso, al posto dei fianchi della scatola: il vano tondo della ruota
   triangoli   gruppo → quanti ne restano; "lontano"
   nascosti    false = tiene anche la pelle che non si vede da nessuna parte (vedi nascosti.py)
   lontano     gruppi che si vedono anche da lontano
@@ -376,6 +380,29 @@ def togli_nascoste(o, scatola):
     bmesh.ops.delete(bm, geom=via, context='FACES'); bm.to_mesh(m); bm.free(); B.di(f'{o.name}: via {len(via)} facce nascoste')
 
 
+def svuota(o, scatola, pianta=None):
+    """taglia il pezzo lungo la scatola (che vale per |x| se parte da zero o più) e butta quello che resta dentro. «pianta»: contorno [[x, z], …]
+    convesso al posto dei fianchi della scatola, per un vano tondo"""
+    m = o.data; s = np.array(scatola, float); bm = bmesh.new(); bm.from_mesh(m); prima = len(bm.faces)
+    lati = [(1, s[0])] if s[0, 0] < 0 else [(1, np.array([-s[0, 1], s[0, 1]]))] if s[0, 0] == 0 else [(1, s[0]), (-1, -s[0][::-1])]
+    for verso, sx in lati:
+        if pianta:
+            q = [(x * verso, z) for x, z in pianta]; c = np.mean(q, 0)
+            tagli = [((a[0], -a[1], 0), (b[1] - a[1], b[0] - a[0], 0)) for a, b in zip(q, q[1:] + q[:1])]
+        else:
+            tagli = [((x, 0, 0), (1, 0, 0)) for x in sx] + [((0, -z, 0), (0, 1, 0)) for z in s[2]]; c = (sx.mean(), s[2].mean())
+        tagli += [((0, 0, y), (0, 0, 1)) for y in s[1]]
+        tagli = [(Vector(p), Vector(n) * (1 if Vector(n).dot(Vector((c[0], -c[1], s[1].mean())) - Vector(p)) > 0 else -1)) for p, n in tagli]
+        def dentro(p, agio=0):
+            return all((p - a).dot(n) >= -agio * n.length for a, n in tagli)
+        for a, n in tagli:
+            vicine = [f for f in bm.faces if any(dentro(v.co, .15) for v in f.verts) or dentro(f.calc_center_median(), .3)]
+            tutto = list({*vicine, *(e for f in vicine for e in f.edges), *(v for f in vicine for v in f.verts)})
+            bmesh.ops.bisect_plane(bm, geom=tutto, plane_co=a, plane_no=n)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if dentro(f.calc_center_median())], context='FACES')
+    B.di(f'{o.name}: svuotata la scatola, facce {prima} -> {len(bm.faces)}'); bm.to_mesh(m); bm.free()
+
+
 def riduci(alto, quanti):
     b = P.copia(alto, alto.name + '_b'); n = len(b.data.polygons)
     if quanti < n:
@@ -593,7 +620,7 @@ def main():
     for (n, g), isole in chiavi.items():
         pezzi.setdefault(n, {})[g] = z.oggetto(f'{n}|{g}', np.isin(z.isola, isole))
     for q in r['pezzi']:
-        for g in [g for g in pezzi.values() if q.get('gruppo') in g and any(k in q for k in ('colore', 'raddrizza', 'scala', 'sposta', 'specchio'))]:
+        for n, g in [(n, g) for n, g in pezzi.items() if q.get('gruppo') in g and any(k in q for k in ('colore', 'gira', 'raddrizza', 'rovescia', 'scala', 'sposta', 'specchio'))]:
             m = g[q['gruppo']].data
             if 'colore' in q:
                 tinta_unita(m, q['colore'], q.get('ruvido', .7), q.get('vernice', False))
@@ -604,8 +631,13 @@ def main():
                 m.transform(Matrix.Translation(P.B(q['sposta'])))
             if 'specchio' in q:
                 specchia(m, 1 if q['specchio'] == 'dx' else -1)
+            if 'gira' in q:
+                s = -1 if n.endswith('_sx') else 1; da, fino_a = (P.B((s * q['gira'][k][0], *q['gira'][k][1:])) for k in 'ab')
+                m.transform(Matrix.Translation(da) @ Matrix.Rotation(math.radians(q['gira']['gradi']), 4, (fino_a - da) * s) @ Matrix.Translation(-da))
             if 'raddrizza' in q:
                 bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(m); bm.free()
+            if 'rovescia' in q:
+                m.flip_normals()
     for d in r.get('dividi', []):
         for lato_, s in (('dx', 1), ('sx', -1)):
             (intero,) = pezzi.pop(f"{d['nodo']}_{lato_}").values()
@@ -621,7 +653,7 @@ def main():
             P.togli_briciole(ob, .3); pezzi.setdefault(q, {})[n.replace('_dx', '')] = ob; dai_tagli[q] = m
         P.togli_briciole(ala, .3)
     for d in r.get('nascoste', []):
-        togli_nascoste(pezzi['Corpo'][d['gruppo']], d['scatola'])
+        (lambda o: svuota(o, d['scatola'], d.get('pianta')) if d.get('tutte') else togli_nascoste(o, d['scatola']))(pezzi['Corpo'][d['gruppo']])
     vetro = [ob for ob in pezzi.pop('Vetro', {}).values()]
     for n, g in pezzi.items():
         B.di(n, {k: len(ob.data.polygons) for k, ob in g.items()})
@@ -672,7 +704,7 @@ def main():
     intero = unisci(ob_bassi, 'intero'); dipinti = {}
     if r.get('nascoste'):                                        # gli strati rimasti si fanno ombra da soli: fuori il pezzo è convesso, lì l'ombra non c'è
         q = B.cuoci(intero, 'POSITION', lato // 4, margine=4); q = np.stack([np.abs(q[..., 0]), q[..., 2], -q[..., 1]], -1)
-        for d in r['nascoste']:
+        for d in (d for d in r['nascoste'] if not d.get('tutte')):
             s = np.array(d['scatola'], np.float32); ao[((q >= s[:, 0] - .02) & (q <= s[:, 1] + .02)).all(-1)] = 1
     ao = np.kron(ao, np.ones((4, 4), np.float32)); ao = L.ndimage.uniform_filter(ao, 5)
     for livrea, dati in [('', r['livrea']), *r.get('livree', {}).items()]:

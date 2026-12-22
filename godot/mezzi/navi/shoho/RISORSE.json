@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei giapponese del 1942 fatta con Meshy sull'account e sul Mac di Davide il 13/12/2026 (modello 3D 01a26ec3-1023-7506-b423-ae8a3e6c85c0); originale «nave-multi.glb» nella cartella MODELLI TRAILER W5, 1,84 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure della Shoho, tolta l'isola e la ciminiera sopra il ponte, ponte rifatto piatto e più corto (la prua resta scoperta), due ascensori mobili, riduzione. Il piano del ponte e le pareti dei pozzi sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

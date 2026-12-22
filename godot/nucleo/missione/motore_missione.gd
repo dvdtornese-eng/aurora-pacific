@@ -202,7 +202,7 @@ func preziosi() -> Array[StringName]:
 ## tiene nota di ciò che le condizioni «evento» possono contare
 func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
-			Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
+			Evento.Tipo.RIMBALZO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
 		successi.append(_successo(e, b))
 	elif e.tipo == Evento.Tipo.COLPO_AEREO and not _pallottole.is_empty():
 		# in una mischia sono centinaia: si tiene solo quello che una condizione della missione sta ancora aspettando
