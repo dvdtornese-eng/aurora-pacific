@@ -404,3 +404,4 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | `godot/personaggi` | lucasmedeirosanjo, https://www.meshy.ai/posts/019c0aa9-b388-71e6-ae13-ca7f2a34760c — modificato | CC0 |
 | Lockheed P-38J Lightning (`godot/mezzi/aerei/p38`) | «Lockheed P-38 Lightning — 44-53232» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56 | CC0 1.0 |
 | Mitsubishi G4M1 «Betty» (`godot/mezzi/aerei/g4m`) | «Mitsubishi G4M1 Model 11 «Betty»» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/52df65347ae54a028586dbf90e2492a3 | CC0 1.0 |
+| Mitsubishi J2M3 Raiden «Jack» (`godot/mezzi/aerei/j2m`) | «Mitsubishi J2M3 Raiden «Jack»» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513 | CC0 1.0 |
