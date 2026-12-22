@@ -105,6 +105,11 @@ func _process(delta: float) -> void:
 	if not _opzioni.has("fermo") and not b.finita:
 		_mano.muovi(delta)
 	_annota(b, delta)
+	if _opzioni.has("brucia") and _t() >= _opzioni["brucia"].to_float():      # per provare: a quel secondo si accende un serbatoio
+		_opzioni.erase("brucia")
+		var dn: Danni = b.giocatore.danni as Danni
+		dn.colpi_presi += 1
+		dn._accendi(b.giocatore, dn.sagoma.trova(Sagome.Parte.SERBATOIO, 1), 0.3, b._ev)
 	if _t() >= _stato_a:
 		_stato_a += 5.0
 		var io: Aereo = b.giocatore
@@ -176,8 +181,8 @@ func _guarda_morte(b: Battaglia) -> void:
 	for i: int in dn.sagoma.quante:
 		if dn.integ[i] <= 0.0:
 			perse.append(Sagome.NOMI_PARTI[dn.sagoma.parte[i]])
-	_dice("MORTE", "%s · salute 2, 4, 6, 10 s prima: %s · sotto tiro da %.1f s con %d colpi · pilota %.2f · fuoco %.2f · perse: %s · da %s" % [
-		Danni.Stato.keys()[dn.stato], " ".join(prima), _t() - raffica, colpi, dn.salute_pilota, dn.fuoco, ", ".join(perse), String(b.gruppo_di(dn.ultimo_attaccante))])
+	_dice("MORTE", "%s · salute 2, 4, 6, 10 s prima: %s · sotto tiro da %.1f s con %d colpi · pilota %.2f · fuoco %.2f · benzina %.2f · calore %.2f · perse: %s · da %s" % [
+		Danni.Stato.keys()[dn.stato], " ".join(prima), _t() - raffica, colpi, dn.salute_pilota, dn.fuoco, dn.carburante, dn.calore_massimo(), ", ".join(perse), String(b.gruppo_di(dn.ultimo_attaccante))])
 
 
 func _nemico_vicino(b: Battaglia) -> float:

@@ -1,6 +1,7 @@
 extends Node
 ## Tutte le prove, con un comando solo:  strumenti/prova.sh [parte del percorso]
 ## --salta=PARTE,PARTE: queste no. Serve a chi ha già provato lo stesso file con gli stessi dati e lo stesso motore: una partita con lo stesso seme non cambia
+## --solo=PARTE: dei file scelti con --filtro, solo le prove con questa parte nel nome (per chi ne corregge una)
 ## --coda=CARTELLA: più processi si dividono le prove, ognuno prende la prossima ancora libera (strumenti/prova.sh ne lancia quattro)
 ## --parte=1/4 una prova ogni quattro a partire dalla prima, per chi le lancia su computer diversi
 ## 1) compila ogni script e ogni shader del progetto (Godot, da solo, non lo fa: con un errore di sintassi esce «senza errori»)
@@ -17,6 +18,7 @@ var _parte: int = 0
 var _parti: int = 1
 var _viste: int = 0
 var _coda: String = ""
+var _solo: String = ""
 
 
 func _ready() -> void:
@@ -32,6 +34,8 @@ func _ready() -> void:
 		if a.begins_with("--parte="):
 			_parte = a.get_slice("=", 1).get_slice("/", 0).to_int() - 1
 			_parti = a.get_slice("/", 1).to_int()
+		if a.begins_with("--solo="):
+			_solo = a.trim_prefix("--solo=")
 		if a.begins_with("--coda="):
 			_coda = a.trim_prefix("--coda=")
 	var tutti: PackedStringArray = _file("res://")
@@ -107,7 +111,7 @@ func _esegui(via: String) -> void:
 		return
 	for m: Dictionary in copione.get_script_method_list():
 		var metodo: String = m["name"]
-		if not metodo.begins_with("prova_"):
+		if not metodo.begins_with("prova_") or not (_solo == "" or metodo.contains(_solo)):
 			continue
 		_viste += 1
 		if (_viste - 1) % _parti != _parte or not _tocca_a_me(_viste):

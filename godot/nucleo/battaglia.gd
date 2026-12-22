@@ -182,7 +182,10 @@ static func _parte(nome: String) -> int:
 func _metti_giocatore(d: Dictionary) -> void:
 	verso_iniziale = Campagna.verso(Campagna.rotta(_dati, &"giocatore"))
 	inizio_giocatore = Campagna.partenza(_dati, &"giocatore")
-	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(d.get("versione", "")))
+	# le sole armi che hanno fatto in tempo a caricare sono una versione dell'aereo come le altre
+	var cariche: String = d.get("armi_cariche", "tutte")
+	var versione: String = d.get("versione", "" if cariche == "tutte" else cariche)
+	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(versione))
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
 	giocatore.ruolo = StringName(d["ruolo"])
@@ -429,10 +432,12 @@ func _passo_di_chi_e_davanti() -> float:
 			voto = v
 			meglio = a
 	_davanti = meglio.id if meglio != null else -1
+	(io.modello as VoloArcade).serrato = 0.0
 	if meglio == null:
 		return 0.0
 	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
+	(io.modello as VoloArcade).serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
 	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
 
 
