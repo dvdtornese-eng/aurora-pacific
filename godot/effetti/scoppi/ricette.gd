@@ -51,7 +51,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"scossa": 0.9, "raggio_scossa": 450.0,
 		"strati": [
 			{"disegno": "b", "primo": 0.3, "n": 9, "ritardo": [0.25, 0.9], "vita": [6.5, 10.5], "r0": [3.5, 5.5], "r1": [9.0, 14.0], "posto": 5.0, "vel": [3.0, 9.0], "eredita": 0.42,
-				"attrito": 1.1, "spinta": 1.3, "vento": 0.9, "compare": 0.07, "sparisce": 0.35, "tinta": Color("#3a3532"), "tinta2": Color("#5a544f"), "opacita": 0.85, "dirada": 0.85, "sotto": 0.9, "cala": 9.0, "giro": [-0.08, 0.08], "angolo": [-3.1, 3.1]},
+				"attrito": 1.1, "spinta": 1.3, "vento": 0.9, "compare": 0.07, "sparisce": 0.35, "tinta": Color("#302b29"), "tinta2": Color("#4f4a45"), "opacita": 0.85, "dirada": 0.85, "sotto": 0.9, "cala": 9.0, "giro": [-0.08, 0.08], "angolo": [-3.1, 3.1]},
 			# spento il fuoco, la palla lascia il posto al fumo morbido prima di diventare una zolla nera ritagliata
 			{"disegno": "a", "n": 1, "vita": [2.1, 2.3], "r0": [10.7, 11.5], "r1": [12.0, 13.0], "eredita": 0.42, "attrito": 1.1, "spinta": 1.2, "vento": 0.6,
 				"compare": 0.0, "sparisce": 0.36, "tinta": Color("#4c4642"), "tempo": 1.05, "sotto": 1.3, "cala": 2.4, "emissione": 1.05, "angolo": [-0.5, 0.5]},
