@@ -67,7 +67,7 @@ jobs:
         run: node godot/strumenti/collaudi/collauda.mjs foto --progetto ${{ matrix.progetto }} --formati ${{ matrix.schermo == 'mac' && 'mac' || format('{0}-dritto,{0}-lato', matrix.schermo) }}
       - name: Giudizio
         if: ${{ !cancelled() }}
-        run: node godot/strumenti/collaudi/collauda.mjs giudica
+        run: node godot/strumenti/collaudi/collauda.mjs giudica --formati ${{ matrix.schermo == 'mac' && 'mac' || format('{0}-dritto,{0}-lato', matrix.schermo) }}
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:

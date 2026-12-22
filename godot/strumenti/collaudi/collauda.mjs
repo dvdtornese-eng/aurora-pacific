@@ -4,7 +4,7 @@
 //   controprove   i controlli sanno diventare rossi?
 //   controlli     script, scene, risorse, modelli, licenze, registro dei difetti (le prove della logica le esegue godot/strumenti/prova.sh)
 //   foto          apre il gioco in ogni formato di schermo: foto, misure, errori (con --binario prova l'app esportata)
-//   giudica       confronta foto e misure già raccolte in uscite/ e scrive godot-prove/resoconto/index.html
+//   giudica       confronta foto e misure già raccolte in uscite/ e scrive godot-prove/resoconto/index.html (--formati: solo quelli)
 //   tutto         controlli, foto, giudica
 // Esce con 0 se è tutto verde, 1 se c'è un difetto, 2 se non ha potuto lavorare.
 import fs from 'node:fs';
@@ -111,7 +111,7 @@ function riassunto() {
 function giudica() {
   riassunto();
   const a = nodo('prestazioni/valuta.mjs', '--uscite', USCITE, '--json', path.join(RESOCONTO, 'esito-prestazioni.json'));
-  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(QUI, 'riferimenti'), '--rapporto', RESOCONTO, ...(op.approva ? ['--approva'] : []));
+  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(QUI, 'riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva'] : []));
   console.log(`\nResoconto: ${path.relative(process.cwd(), path.join(RESOCONTO, 'index.html'))}`);
   return peggio(a, b);
 }
