@@ -22,7 +22,7 @@ const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in
 const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
 const PORTATA_FIANCO: float = 520.0
 const MIRA_SU_CHI_VA_DRITTO: float = 0.5   ## chi vola diritto è un bersaglio facile per tutti: quota dell'errore che resta
-const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo [DA VERIFICARE]: la balistica vera è di un altro pezzo
+const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo di chi non ha armi in caccia
 
 var profilo: ProfiliIA
 var caso: Caso
@@ -254,14 +254,20 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 func mira(a: Aereo, o: Aereo, con_errore: bool) -> Vector3:
 	var d: Vector3 = o.pos - a.pos
 	var vr: Vector3 = o.vel - a.vel
-	var t: float = d.length() / VEL_COLPO
-	t = (d + vr * t).length() / VEL_COLPO
+	var t: float = _volo_del_colpo(a, d.length())
+	t = _volo_del_colpo(a, (d + vr * t).length())
 	var p: Vector3 = d + vr * t
 	p.y += 0.5 * Numeri.G * t * t
 	var u: Vector3 = p.normalized()
 	if con_errore:
 		u = (u + a.destra() * _err_x + a.sopra() * _err_y).normalized()
 	return u
+
+
+static func _volo_del_colpo(a: Aereo, d: float) -> float:
+	var dn: Danni = a.danni as Danni
+	var t: float = dn.armamento.tempo_di_volo(d, MondoSim.densita_relativa(a.pos.y)) if dn != null and dn.armamento != null else 0.0
+	return t if t > 0.0 else d / VEL_COLPO
 
 
 ## il muso segue il punto con ritardo: chi sa volare punta un po' oltre, di quanto il punto si sta spostando

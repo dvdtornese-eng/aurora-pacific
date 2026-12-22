@@ -38,6 +38,9 @@ var pilota_tenace: bool = false  ## il pilota regge più ferite e non perde mano
 var cede_sotto: float = 0.999    ## un'ala con meno di questa integrità può cedere tirando troppo; 0 = mai (il volo arcade tira sempre 8 g)
 var minimo: float = 0.0          ## > 0: nessuna parte scende sotto questa frazione, niente incendi né piloti persi
 var ultimo_attaccante: int = -1
+const DURA_URTO: int = 30           ## passi: finché due aerei restano a contatto è lo stesso urto
+var urtato: Dictionary[int, int] = {}   ## id dell'altro aereo → passi prima che toccarlo ancora sia un urto nuovo
+var ammaccate: int = 0           ## bit = parti già prese in questo urto: una botta sola, non una ogni passo
 var colpi_presi: int = 0
 
 # riassunto per la grafica
@@ -366,7 +369,7 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 			if sagoma.autosigillanti:
 				perdite[i] = maxf(0.0, perdite[i] - 0.0004 * dt)
 	# chi è protetto dalla storia perde carburante ma non resta a secco: se no cade lo stesso, un minuto dopo
-	carburante = maxf(minf(carburante, 0.15) if minimo > 0.0 else 0.0, carburante - scia * dt)
+	carburante = maxf(minf(carburante, 0.2) if minimo > 0.0 else 0.0, carburante - scia * dt)
 	perdita = clampf(scia / 0.012, 0.0, 1.0) if carburante > 0.0 else 0.0
 	var livello: int = 0 if perdita <= 0.08 else 1 + mini(2, int(perdita * 3.0))
 	if livello != _livello_perdita:
@@ -673,6 +676,8 @@ static func collisioni(aerei: Array[Aereo], dt: float, eventi: Eventi) -> void:
 		fila[i] = (int(floorf(aerei[i].pos.x * 16.0)) + 0x10000000) << 12 | i
 		var di: Danni = aerei[i].danni as Danni
 		if di != null:
+			if not di.urtato.is_empty():
+				di._passa_urto()
 			raggio_max = maxf(raggio_max, di.sagoma.raggio)
 	fila.sort()
 	for s: int in n - 1:
@@ -732,7 +737,8 @@ static func _tocca(a: Aereo, b: Aereo, scarto: Vector3, velocita: float, eventi:
 			var p: Vector3 = origine + q * e0.lerp(e1, float(k) * 0.5)
 			for i: int in sa.quante:
 				var pi: int = sa.parte[i]
-				if pi == Sagome.Parte.MUNIZIONI or pi == Sagome.Parte.SERBATOIO or (da.parti_mancanti & (1 << i)) != 0:
+				if pi == Sagome.Parte.MUNIZIONI or pi == Sagome.Parte.SERBATOIO or (da.parti_mancanti & (1 << i)) != 0 \
+						or (da.ammaccate & (1 << i)) != 0 and (db.ammaccate & (1 << j)) != 0:
 					continue
 				if sa.distanza(i, p) <= raggio_b:
 					_urto(a, b, i, j, velocita, a.pos + a.assetto * p, eventi)
@@ -744,12 +750,28 @@ static func _urto(a: Aereo, b: Aereo, i: int, j: int, velocita: float, dove: Vec
 	var da: Danni = a.danni as Danni
 	var db: Danni = b.danni as Danni
 	var punti: float = velocita * velocita * 0.12 + 30.0
-	eventi.aggiungi(Eventi.Tipo.COLLISIONE, dove, (b.pos - a.pos).normalized(), (a.vel + b.vel) * 0.5, a.id,
-			clampf(velocita / 150.0, 0.1, 1.0), da.sagoma.parte[i], da.sagoma.lato[i], Eventi.Materiale.METALLO, b.id)
+	if not da.urtato.has(b.id):
+		eventi.aggiungi(Eventi.Tipo.COLLISIONE, dove, (b.pos - a.pos).normalized(), (a.vel + b.vel) * 0.5, a.id,
+				clampf(velocita / 150.0, 0.1, 1.0), da.sagoma.parte[i], da.sagoma.lato[i], Eventi.Materiale.METALLO, b.id)
+		da.urtato[b.id] = DURA_URTO
+		db.urtato[a.id] = DURA_URTO
 	da.ultimo_attaccante = b.id
 	db.ultimo_attaccante = a.id
-	da._botta(a, i, punti, eventi)
-	db._botta(b, j, punti, eventi)
+	if (da.ammaccate & (1 << i)) == 0:
+		da.ammaccate |= 1 << i
+		da._botta(a, i, punti, eventi)
+	if (db.ammaccate & (1 << j)) == 0:
+		db.ammaccate |= 1 << j
+		db._botta(b, j, punti, eventi)
+
+
+func _passa_urto() -> void:
+	for id: int in urtato.keys():
+		urtato[id] -= 1
+		if urtato[id] <= 0:
+			urtato.erase(id)
+	if urtato.is_empty():
+		ammaccate = 0
 
 
 func _botta(a: Aereo, i: int, punti: float, eventi: Eventi) -> void:
