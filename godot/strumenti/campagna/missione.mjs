@@ -15,6 +15,8 @@ const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna',
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
 const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
 const PARTI = ['usa', 'giappone'];
+/** le piste disegnate sulla mappa della missione: il motore le conosce per nome */
+const pisteDi = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')).piste ?? []).map(p => p.nome) : []; };
 const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile', 'idrovolante'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
@@ -60,6 +62,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
     luogo: v => v === 'partenza' || [punti, gruppi, bersagli, navi].some(x => esiste(x, v)),   // «partenza»: dove il giocatore ha cominciato
     portaerei: v => navi.get(v)?.classe === 'portaerei',
+    ponte_o_pista: v => TIPI.portaerei(v) || pisteDi(m.ambiente?.mappa).includes(v),   // sul sentiero di discesa sono la stessa cosa
     soggetto: v => [gruppi, bersagli, navi].some(x => esiste(x, v)),
     strumenti: v => Array.isArray(v) && v.length > 0 && v.every(x => FORMATO.strumenti.includes(x)), numeri: v => Array.isArray(v) && v.every(numero),
     battuta: v => lista(v).length > 0 && lista(v).every(x => esiste(new Set(Object.keys(testi.testi)), x)), soglia: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => ['almeno', 'al_massimo'].includes(k) && numero(x)),
@@ -302,6 +305,8 @@ export function vera(c, s) {
     case 'nascosto': return s.nascosto(c.chi, c.secondi);
     case 'ali': return s.ali(c.chi, c.entro_s) >= c.volte;
     case 'carrello': return s.carrello(c.chi) === c.giu;
+    case 'a_terra': return s.a_terra(c.chi, c.dove);
+    case 'sentiero': return s.sentiero(c);
     case 'osservato': return s.osservato(c.cosa, c.entro_m) >= c.secondi;
     case 'inseguito': return s.inseguito(c.chi, c.da, c.secondi);
     case 'ordine': return s.ordine(c);
