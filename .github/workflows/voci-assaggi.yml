@@ -1,25 +1,26 @@
 name: Assaggi di voci
-# provvisorio, solo per il ramo delle voci: scarica il modello aperto Qwen3-TTS e fa pochi assaggi da ascoltare
+# provvisorio, da togliere: copia sul ramo delle voci gli assaggi già generati (il cloud di lavoro non scarica gli artefatti)
 on:
   push:
     branches: ['claude/project-thread-nh4zch']
-    paths: ['godot/strumenti/personaggi/assaggi_voci.py', '.github/workflows/voci-assaggi.yml']
+    paths: ['.github/workflows/voci-assaggi.yml']
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  assaggi:
+  porta:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: godot/strumenti/personaggi }
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
+        with: { sparse-checkout: docs/godot/g1/personaggi }
+      - uses: actions/download-artifact@v4
+        with: { name: assaggi-voci, path: /tmp/assaggi, run-id: 51138415315, github-token: '${{ github.token }}' }
       - run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          sudo apt-get update -qq && sudo apt-get install -y -qq sox >/dev/null
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts soundfile
-          python -I godot/strumenti/personaggi/assaggi_voci.py
-      - uses: actions/upload-artifact@v4
-        with: { name: assaggi-voci, path: assaggi/, retention-days: 7 }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p docs/godot/g1/personaggi/assaggi
+          for f in /tmp/assaggi/*.wav; do ffmpeg -loglevel error -i "$f" -ac 1 -q:a 2 "docs/godot/g1/personaggi/assaggi/$(basename "${f%.wav}").mp3"; done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/godot/g1/personaggi/assaggi
+          git commit -qm 'Assaggi di voce provvisori (da togliere)'
+          git push
