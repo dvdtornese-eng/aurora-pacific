@@ -62,7 +62,7 @@ var _prossimo: int = 1
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	telefono = p.renderer == &"mobile"
+	telefono = p.leggero()
 	posti = POSTI_TELEFONO if telefono else POSTI_PC
 	for t: Tipo in _tipi.values():
 		t.nodo.queue_free()

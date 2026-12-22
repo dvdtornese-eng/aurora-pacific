@@ -56,6 +56,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:28 | nuovo obiettivo: trova |  |
 | 0:29 |  | capo: «Da quassù l'acqua è nera. Scendi fin laggiù, e guarda dentro la luce.» |
 | 0:43 |  | capo: «Ancora troppo alto, Due. Giù, finché dietro hanno il cielo.» |
+| 0:55 | riconosciuto linea |  |
+| 0:55 | riconosciuto giro |  |
 | 0:55 | comincia la fase prima_ondata |  |
 | 0:55 | obiettivo riuscito: trova |  |
 | 0:55 |  | capo: «Eccoli. Come denti neri sulla luce. Addosso!» |
@@ -85,7 +87,9 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:37 |  | avenger: «Altri tre! Ci hanno girato intorno, arrivano da est!» |
 | 3:42 |  | capo: «Dietro a quelli è buio. Passa oltre, poi girati e mettili sul tramonto.» |
 | 4:03 |  | controllo: «Tutti i cannoni a est! Li sento, ma non li vedo!» |
+| 4:03 | riconosciuto davanti |  |
 | 4:13 |  | capo: «Adesso li hai. Neri sul rosso.» |
+| 4:13 | riconosciuto davanti |  |
 | 4:13 | cade davanti (giocatore) |  |
 | 4:20 |  | controllo: «Siamo colpiti! La sala macchine si allaga. Stiamo rallentando.» |
 | 4:20 | nave colpita independence (giro) |  |

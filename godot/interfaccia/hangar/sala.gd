@@ -42,7 +42,7 @@ func _ready() -> void:
 
 ## ombre, bagliore, pulviscolo: quanto il dispositivo può permettersi
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	leggera = p.nome == &"mobile" or p.nome == &"low"
+	leggera = p.leggero()
 	ambiente.ssao_enabled = p.ssao
 	ambiente.ssao_radius = 1.2
 	ambiente.ssao_intensity = 2.4
@@ -50,7 +50,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_sole.shadow_enabled = p.ombre_cascate > 0
 	_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if p.ombre_cascate < 3 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	_chiave.shadow_enabled = not leggera
-	_taglio.visible = not leggera or p.nome == &"mobile"
+	_taglio.visible = not leggera or p.come() == &"mobile"
 	if _polvere != null:
 		_polvere.queue_free()
 		_polvere = null

@@ -52,15 +52,14 @@ func _mandibola(maglia: ArrayMesh, di_chi: String) -> void:
 func prova_modello_giusto() -> void:
 	for chi: StringName in CHI:
 		var p: Personaggio = _personaggio(chi, "high")
-		for profilo: StringName in [&"low", &"mobile", &"web"]:
-			uguale(p.modello_per(profilo), p.modello_leggero, "%s in %s" % [chi, profilo])
-		uguale(p.modello_per(&"high"), p.modello_pieno, "%s in high" % chi)
+		uguale(p.modello_adatto(true), p.modello_leggero, "%s sul telefono e nel browser" % chi)
+		uguale(p.modello_adatto(false), p.modello_pieno, "%s sul Mac" % chi)
 		var pieno: String = p.modello_pieno
 		p.modello_pieno = "res://personaggi/non_nel_pacchetto.glb"
-		uguale(p.modello_per(&"high"), p.modello_leggero, "%s: senza il modello pieno si usa il leggero" % chi)
+		uguale(p.modello_adatto(false), p.modello_leggero, "%s: senza il modello pieno si usa il leggero" % chi)
 		p.modello_leggero = p.modello_pieno
 		p.modello_pieno = pieno
-		uguale(p.modello_per(&"web"), pieno, "%s: senza il leggero si usa il pieno" % chi)
+		uguale(p.modello_adatto(true), pieno, "%s: senza il leggero si usa il pieno" % chi)
 		# chi toglie dal pacchetto il modello pieno toglie anche le sue immagini: il leggero non deve usarne nessuna
 		for da: String in ResourceLoader.get_dependencies(p.scene_file_path.replace(".tscn", "_leggero.glb")):
 			var via: String = da.get_slice("::", 2) if "::" in da else da

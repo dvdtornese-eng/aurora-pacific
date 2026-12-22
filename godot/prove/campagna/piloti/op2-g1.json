@@ -1,0 +1,7 @@
+{ "passi": [
+  { "finche": "quasi_sopra", "fai": "fianco", "chi": ["vs2"] },
+  { "finche": "si_decolla", "fai": "caccia", "chi": ["vs2"] },
+  { "dopo": "si_decolla", "finche": "due_in_meno", "alt": "lanciati", "fai": "caccia", "chi": ["siluria", "silurib"], "bassa": 25 },
+  { "dopo": "si_decolla", "finche": "ordine", "fai": "vai", "dove": [-1500, -3500], "quota": 700 },
+  { "dopo": "ordine", "fai": "vai", "dove": "deboyne", "quota": 900 }
+] }

@@ -934,3 +934,12 @@ func prova_le_nuvole_vicine_del_telefono_hanno_il_minuto() -> void:
 	uguale(vicino.count("texture("), 1, "una lettura in più, e solo da vicino")
 	verifica(vicino.contains("grana.xy * 5.3") and vicino.contains("roso"), "il rumore fitto fa i bozzi e rode l'orlo")
 	verifica(s.count("texture(") <= 7, "al più 7 letture per punto (%d)" % s.count("texture("))
+
+
+## attraversandole (Mac) le nuvole erano pennellate lisce: entro 900 m l'orlo ha anche i bioccoli piccoli, più lontano non si pagano
+func prova_le_nuvole_a_volume_da_vicinissimo_hanno_i_bioccoli() -> void:
+	var s: String = FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp")
+	var pezzo: String = s.get_slice("if (g_accanto > 0.0) {", 1).get_slice("}", 0)
+	verifica(pezzo.count("textureLod(") == 1 and pezzo.contains("20.0 * g_accanto"), "una lettura sola, solo da vicino")
+	verifica(s.contains("g_accanto = 1.0 - smoothstep(350.0, 900.0, t);"), "e sfuma: nessuno scatto avvicinandosi")
+	verifica(s.contains("FINE_MASSIMO = 63.0"), "il salto nel vuoto tiene conto di quanto gonfia")

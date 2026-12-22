@@ -62,9 +62,10 @@ func scrivi(voce: String, valore: Variant) -> void:
 	cambiata.emit(StringName(voce.get_slice("/", 0)), StringName(voce.get_slice("/", 1)))
 
 
-## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer
+## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer. Nel browser è sempre Web: lì c'è un
+## renderer solo e gli altri profili chiederebbero cose che non ha
 func profilo_grafico() -> ProfiloGrafico:
-	var nome: String = leggi("grafica/profilo")
+	var nome: String = "web" if OS.has_feature("web") else leggi("grafica/profilo")
 	if nome == "auto":
 		nome = "mobile" if Schermo.e_telefono() else "high"
 	return load("res://profili/%s.tres" % nome) as ProfiloGrafico

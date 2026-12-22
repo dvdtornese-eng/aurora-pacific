@@ -1,11 +1,10 @@
 # Build del progetto Godot per ogni piattaforma, AVVIATE davvero: Mac, Windows, simulatori di iPhone e iPad, emulatori Android.
-# Non pubblica niente, non usa chiavi né account. Gira a ogni modifica di godot/ su main; sugli altri rami solo se cambia
-# qualcosa che tocca le build (esportazione, avvio, project.godot, questi strumenti).
+# Non pubblica niente, non usa chiavi né account. IN PAUSA dal 22/12: Davide vuole prima la webapp («ti dirò io quando fare le altre
+# applicazioni»), quindi parte solo a mano. Per riaccenderlo si rimette «push: paths: ['godot/**', 'godot-prove/banco/**',
+# '.github/workflows/godot-piattaforme.yml']»: su main gira sempre, sui rami solo se cambia qualcosa che tocca le build.
 name: Build Godot per piattaforma
 
 on:
-  push:
-    paths: ['godot/**', 'godot-prove/banco/**', '.github/workflows/godot-piattaforme.yml']
   workflow_dispatch:
 
 concurrency:
