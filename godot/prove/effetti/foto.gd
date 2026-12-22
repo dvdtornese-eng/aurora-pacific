@@ -77,7 +77,11 @@ func _monta(nome: StringName) -> Node:
 func _giro() -> void:
 	var tutte: Array = JSON.parse_string(FileAccess.get_file_as_string("res://prove/effetti/inquadrature.json"))
 	var scelte: PackedStringArray = _opzioni.get("inquadrature", "").split(",", false)
+	var note: Dictionary[String, Dictionary] = {}
 	for q: Dictionary in tutte:
+		note[q["nome"]] = q
+		if q.has("come"):                 # stessa scena, un altro punto di vista
+			q.merge(note[q["come"]])
 		if not scelte.is_empty() and not scelte.has(q["nome"]):
 			continue
 		if _opzioni.has("ora"):
@@ -105,6 +109,7 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 	_effetti.svuota()
 	_prepara_aerei(q)
 	_prepara_navi(q)
+	_prepara_terra(q)
 	_guarda(q)
 	var eventi: Array = (q.get("eventi", []) as Array).duplicate()
 	var t: float = 0.0
@@ -162,6 +167,8 @@ func _fai(e: Dictionary, centro: Vector3) -> void:
 		# «locale» è un punto del modello; gli eventi veri parlano in metri dalla sagoma dei conti
 		ev.pos = m.pos + m.assetto * (_v(e.get("locale", [0, 0, 0])) - SulModello.scarto(_viste[ev.chi]))
 		ev.vel = m.vel
+		if ev.tipo == Evento.Tipo.ESPLOSIONE and m is Installazione:
+			m.vivo = false
 		if ev.tipo == Evento.Tipo.NAVE_AFFONDA:
 			(m as Nave).affonda = true
 			(m as Nave).affonda_da = _passo
@@ -218,6 +225,29 @@ func _prepara_navi(q: Dictionary) -> void:
 		var oceano: Node = get_node_or_null(^"Oceano")
 		if oceano != null:
 			oceano.call(&"aggiungi_scafo", v, n.lunga(), n.larga(), n.nodi)
+
+
+# bersagli a terra e batterie contraeree: gli stessi oggetti della simulazione, fermi
+func _prepara_terra(q: Dictionary) -> void:
+	for d: Dictionary in q.get("terra", []):
+		var m: Mezzo
+		if d.has("arma"):
+			m = Batteria.new()
+			(m as Batteria).arma = StringName(d["arma"])
+			(m as Batteria).a_tutti = true
+			(m as Batteria).accesa = d.get("accesa", false)
+		else:
+			m = Installazione.new()
+			m.tipo = StringName(d["tipo"])
+			m.vivo = d.get("in_piedi", false)
+			(m as Installazione).brucia = StringName(d.get("brucia", "nero"))
+		m.id = int(d["id"])
+		m.pos = _v(q.get("centro", [0, 0, 0])) + _v(d["pos"])
+		m.assetto = Quaternion(Vector3.UP, -deg_to_rad(d.get("rotta", 0.0)))
+		var v := VistaTerra.new()
+		_palco.add_child(v)
+		v.prepara(m, _profilo)
+		_viste[m.id] = v
 
 
 func _muovi(dt: float, t: float) -> void:

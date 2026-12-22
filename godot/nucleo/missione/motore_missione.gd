@@ -92,6 +92,14 @@ func _annuncia(o: Dictionary, come: float, b: Battaglia) -> void:
 	e.forza = come
 
 
+## quanti obiettivi di un genere (principale, dinamico) sono riusciti
+func riusciti(genere: String) -> int:
+	var n: int = 0
+	for o: Dictionary in dati.get("obiettivi", []):
+		n += int(o["genere"] == genere and stati.get(o["id"], &"") == &"riuscito")
+	return n
+
+
 ## le tre stelle: contano solo con la vittoria
 func stelle(b: Battaglia) -> Array[bool]:
 	var s: Array[bool] = []

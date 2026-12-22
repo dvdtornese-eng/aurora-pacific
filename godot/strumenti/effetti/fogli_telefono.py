@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Le copie da telefono dei fogli animati degli effetti (godot/effetti/fogli/<nome>_telefono.webp) e i file .import di tutti.
-I fogli interi li cuoce godot-prove/effetti-combattimento/forno (simulazione nostra, seme fisso); qui si rimpiccioliscono e basta.
+"""I fogli animati degli effetti nelle due misure del gioco: computer (<nome>.webp) e telefono (<nome>_telefono.webp), più i file .import.
+I fogli interi li cuoce godot-prove/effetti-combattimento/forno (simulazione nostra, seme fisso) e restano lì, 4096×2048: qui si
+rimpiccioliscono e basta. Il tetto della memoria è in prove/effetti/prova_effetti.gd.
 Uso: python3 strumenti/effetti/fogli_telefono.py      (serve Pillow e numpy)"""
 import pathlib
 import numpy as np
 from PIL import Image
 
-CARTELLA = pathlib.Path(__file__).resolve().parents[2] / "effetti" / "fogli"
-LATO = {"scoppio": 1024, "fumo": 1024, "acqua": 1024, "terra": 512, "flak": 512, "fiamma": 512}   # lato di uno strato: tutto insieme sotto 12 MB
+GODOT = pathlib.Path(__file__).resolve().parents[2]
+CARTELLA = GODOT / "effetti" / "fogli"
+INTERI = GODOT.parent / "godot-prove" / "effetti-combattimento" / "effetti" / "fogli"
+# lato di uno strato: computer, telefono. Un fotogramma è un sesto. 1536 a occhio è uguale al foglio intero (foto affiancate, 22/12);
+# a 1024 le zolle e le gocce si impastano, gli scoppi della contraerea no
+LATO = {"scoppio": (1536, 1024), "fumo": (1536, 1024), "fiamma": (1536, 512), "acqua": (1536, 1024), "terra": (1536, 512), "flak": (1024, 512)}
 MOTO, MOTO_TELEFONO = 252, 126   # multipli di 6: un fotogramma resta un numero intero di punti
 
 def media(im: Image.Image, misura: tuple[int, int]) -> Image.Image:
@@ -26,17 +31,14 @@ def importa(via: pathlib.Path, strati: bool, compressa: bool) -> None:
     if not dove.exists():
         dove.write_text(f"[remap]\n\n{tipo}\n\n[params]\n\n" + "\n".join(righe) + "\n")
 
-for nome, lato in LATO.items():
-    intero = CARTELLA / f"{nome}.webp"
-    piccolo = CARTELLA / f"{nome}_telefono.webp"
-    media(Image.open(intero).convert("RGBA"), (lato * 2, lato)).save(piccolo, lossless=True, method=6, exact=True)
-    moto = Image.open(CARTELLA / f"{nome}_moto.webp").convert("RGB")
-    if moto.width != MOTO:
-        moto = media(moto, (MOTO, MOTO))
-        moto.save(CARTELLA / f"{nome}_moto.webp", lossless=True, method=6, exact=True)
-    media(moto, (MOTO_TELEFONO, MOTO_TELEFONO)).save(CARTELLA / f"{nome}_moto_telefono.webp", lossless=True, method=6, exact=True)
-    for v in (intero, piccolo):
-        importa(v, True, True)
-    for v in (f"{nome}_moto.webp", f"{nome}_moto_telefono.webp"):
-        importa(CARTELLA / v, False, False)
+for nome, (computer, telefono) in LATO.items():
+    grande, piccolo = CARTELLA / f"{nome}.webp", CARTELLA / f"{nome}_telefono.webp"
+    intero = Image.open(INTERI / f"{nome}.webp").convert("RGBA")
+    for via, lato in ((grande, computer), (piccolo, telefono)):
+        media(intero, (lato * 2, lato)).save(via, lossless=True, method=6, exact=True)
+        importa(via, True, True)
+    moto = Image.open(INTERI / f"{nome}_moto.webp").convert("RGB")
+    for via, lato in ((CARTELLA / f"{nome}_moto.webp", MOTO), (CARTELLA / f"{nome}_moto_telefono.webp", MOTO_TELEFONO)):
+        media(moto, (lato, lato)).save(via, lossless=True, method=6, exact=True)
+        importa(via, False, False)
 importa(CARTELLA / "minuti.webp", False, True)

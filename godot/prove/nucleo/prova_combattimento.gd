@@ -332,6 +332,21 @@ func prova_armi_e_mitraglieri() -> void:
 	verifica(armi.in_mira(z, lista) > 0.0 and armi.bersaglio_in_mira == b17.id, "mira assistita: non vede chi ha davanti")
 
 
+## ogni bombardiere armato si difende da chi gli sta in coda (il Nell non aveva armi nei dati: nessuno se ne era accorto)
+func prova_i_bombardieri_si_difendono() -> void:
+	var eventi: Eventi = Eventi.new()
+	for tipo: StringName in [&"b17", &"b25", &"b26", &"g3m", &"g4m", &"tbf", &"tbd", &"sbd", &"b5n", &"d3a"]:
+		var caso: Caso = Caso.new(5)
+		var bal: Balistica = Balistica.new(armi)
+		var a: Aereo = _aereo(1, tipo, Aereo.USA, Vector3(0.0, 2000.0, 0.0))
+		var z: Aereo = _aereo(2, &"a6m", Aereo.GIAPPONE, Vector3(0.0, 2030.0, 280.0))
+		var lista: Array[Aereo] = [a, z]
+		for k: int in 240:
+			armi.difesa(a, lista, bal, eventi, DT, caso)
+		eventi.svuota()
+		verifica(bal.quanti > 3, "%s: chi gli sta in coda non riceve colpi (%d)" % [tipo, bal.quanti])
+
+
 ## colpi del gioco a segno (da dietro e di quartiere, a caso sulla sagoma) per mettere fuori combattimento
 func _colpi_per_abbattere(tipo: StringName, chiave: StringName, prove: int, seme: int) -> float:
 	var caso: Caso = Caso.new(seme)

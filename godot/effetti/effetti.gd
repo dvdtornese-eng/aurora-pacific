@@ -7,7 +7,6 @@ extends Node3D
 ##   svuota()
 ## Posizioni in coordinate vere, sempre. Documento: docs/godot/g1/effetti/LEGGIMI.md
 
-const INCENDI: Dictionary[StringName, float] = {&"grande": 1.7, &"medio": 1.1, &"nero": 1.2, &"piccolo": 0.6}
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
@@ -22,12 +21,12 @@ var luci: LuciLampo = LuciLampo.new()
 var chiazze: Chiazze = Chiazze.new()
 var scie: ScieMare = ScieMare.new()
 var navi: EffettiNavi = EffettiNavi.new()
+var terra: EffettiTerra = EffettiTerra.new()
 var rottami: Rottami = Rottami.new()
 var danni: DanniVisibili = DanniVisibili.new()
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
-var _incendi: Dictionary[String, int] = {}         ## «chi/nome» -> id dello scoppio continuo
 var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
 var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogni aereo visto: resta anche quando l'aereo non c'è più
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
@@ -37,13 +36,17 @@ var _primo_passo: int = -1                         ## il primo passo di simulazi
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, scie, nastri, scoppi, aerei, navi, traccianti, rottami, luci]:
+	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci]:
 		add_child(n)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
 	navi.scoppi = scoppi
 	navi.chiazze = chiazze
 	navi.lancia = lancia
+	terra.metti_scoppi(scoppi)
+	terra.chiazze = chiazze
+	terra.lancia = lancia
+	terra.suolo = _suolo
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
@@ -53,6 +56,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	nastri.imposta_profilo(p)
 	luci.imposta_profilo(p)
 	navi.imposta_profilo(p)
+	terra.imposta_profilo(p)
 	chiazze.imposta_profilo(p)
 	scie.imposta_profilo(p)
 	danni.imposta_profilo(p)
@@ -65,6 +69,7 @@ func imposta_camera(c: Camera3D) -> void:
 	luci.camera = c
 	aerei.imposta_camera(c)
 	navi.imposta_camera(c)
+	terra.imposta_camera(c)
 
 
 func imposta_scena(s: ScenaVolo) -> void:
@@ -81,11 +86,13 @@ func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
 	viste = v
 	aerei.viste = v
 	navi.viste = v
+	terra.viste = v
 
 
 func _partita_iniziata(p: Partita) -> void:
 	svuota()
 	aerei.giocatore = p.giocatore.id if p.giocatore != null else -1
+	terra.sfondo((_scena.missione.get("ambiente", {}) as Dictionary).get("fumi", []) if _scena != null else [])
 
 
 func svuota() -> void:
@@ -94,6 +101,7 @@ func svuota() -> void:
 	nastri.svuota()
 	aerei.svuota()
 	navi.svuota()
+	terra.svuota()
 	luci.svuota()
 	chiazze.svuota()
 	scie.svuota()
@@ -103,7 +111,6 @@ func svuota() -> void:
 	_tipi.clear()
 	_interi.clear()
 	_arrivi.clear()
-	_incendi.clear()
 	_da_spegnere.clear()
 
 
@@ -111,6 +118,7 @@ func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
 	aerei.fotogramma()
 	navi.fotogramma()
+	terra.fotogramma()
 	_in_acqua()
 	luci.fotogramma()
 	rottami.fotogramma()
@@ -196,7 +204,7 @@ func evento(e: Evento) -> void:
 			if e.nome == &"aereo" or _aereo(e.chi):
 				lancia(&"aereo", _sul_mezzo(e), Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
 				_in_pezzi(e, e.vel)
-			else:
+			elif not terra.salta(e):
 				lancia(&"bomba_nave", e.pos, Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
 		Evento.Tipo.COLLISIONE:
 			lancia(&"aereo", _sul_mezzo(e), Vector3.UP, 0.45, e.vel)
@@ -342,12 +350,10 @@ func _incendio(e: Evento) -> void:
 		else:
 			navi.spegni(e.chi)
 		return
-	var chiave: String = "%d/%s" % [e.chi, e.nome]
 	if e.forza <= 0.0:
-		scoppi.spegni(_incendi.get(chiave, -1))
-		_incendi.erase(chiave)
-	elif not _incendi.has(chiave) or not scoppi.acceso(_incendi[chiave]):
-		_incendi[chiave] = lancia(&"incendio", e.pos, Vector3.UP, INCENDI.get(e.nome, 1.0) * lerpf(0.7, 1.0, clampf(e.forza, 0.0, 1.0)), e.vel)
+		terra.spegni(e.chi)
+	elif not (_vista(e.chi) is VistaTerra):               # i bersagli in scena li guarda lei
+		terra.brucia(e.chi, e.pos, e.nome)
 
 
 func _annerisce(e: Evento) -> void:

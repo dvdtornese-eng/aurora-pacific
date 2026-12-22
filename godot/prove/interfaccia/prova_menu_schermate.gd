@@ -141,7 +141,7 @@ func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	var u: SchermataDebriefing = await _debriefing(schermo("844x390"), &"vittoria", &"op3-m3")
 	verifica(not u.tasto_avanti.visible and u.tasto_menu.has_focus(), "dopo l'ultima missione il principale è MENU")
 	var senza: PartitaPercorso = PartitaPercorso.finita_cosi(&"vittoria")
-	senza.resoconto = {}
+	senza.fatto = {}
 	var s: SchermataDebriefing = _schermata("debriefing", schermo("844x390"), &"op3-m2", Ascolto.new()) as SchermataDebriefing
 	s.imposta_esito(senza)
 	await fotogrammi(3)
