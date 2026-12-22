@@ -117,7 +117,10 @@ for (const r of rapporti) {
 	else if (!tappe.length) riga(`${n} · giro`, ROSSO, 'nessuna tappa misurata');
 	else riga(`${n} · giro`, VERDE, `finito, ${tappe.length} tappe`);
 	if (!errori) riga(`${n} · errori`, NV, 'non verificato: elenco errori assente');
-	else if (errori.length) riga(`${n} · errori`, ROSSO, `${errori.length} errori, il primo: ${errori[0]?.testo ?? errori[0]}`);
+	else if (errori.length) {
+		const diversi = [...new Set(errori.map(e => e?.testo ?? String(e)))];
+		riga(`${n} · errori`, ROSSO, `${errori.length} errori, il primo: ${diversi.slice(0, 5).join(' | ')}${diversi.length > 5 ? ` | e altri ${diversi.length - 5}` : ''}`);
+	}
 	else riga(`${n} · errori`, VERDE, 'nessuno');
 	if (!tetti) { riga(`${n} · tetti`, NV, `non verificato: profilo «${profilo}» senza tetti`); continue; }
 

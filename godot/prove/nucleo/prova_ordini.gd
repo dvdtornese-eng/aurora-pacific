@@ -74,4 +74,5 @@ func prova_senza_bersaglio_davanti_non_risponde_a_vanvera() -> void:
 		for a: Mezzo in b.mezzi_di(id):
 			a.pos = Vector3(0.0, 3000.0, 3000.0)
 	_ordina(b, Ordini.Ordine.IL_MIO_BERSAGLIO)
-	verifica(not b.eventi.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.RADIO), "nessuna frase se davanti non c'è nessuno")
+	verifica(b.eventi.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.RADIO and e.nome == &"comune.radio.niente_bersaglio"), "chi ha sentito dice che non vede nessuno")
+	verifica(not b.eventi.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.RADIO and String(e.nome).begins_with("comune.radio.ordine")), "e non finge di obbedire")

@@ -97,6 +97,14 @@ func brucia(id: int) -> bool:
 	return s != null and s.fuoco > 0.0
 
 
+## di notte: un aereo in fiamme si vede da lontano, e vicino all'acqua ci si specchia (EffettiNotte)
+func luci(l: LuciNotte) -> void:
+	for s: Stato in _stati.values():
+		if s.fuoco > 0.0 and s.finito < 0.0 and is_instance_valid(s.vista):
+			var p: Vector3 = Mondo.in_simulazione(s.vista.global_transform * s.da)
+			l.fuoco(p, 3.2, clampf(s.fuoco + 0.3, 0.4, 1.0), p.y < 700.0)
+
+
 func quanti() -> int:
 	return _stati.size()
 

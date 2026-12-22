@@ -228,8 +228,8 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		return
 	var sq: Squadriglia = g.sq
 	sq.ordine = Squadriglia.Ordine.COVER
-	# un nemico in coda a chi si segue: prima quello
-	if b.passo_n % GUARDA == g.sq.capo.id % GUARDA:
+	# un nemico in coda a chi si segue: prima quello. Chi segue un nemico invece gli sta dietro e basta: è lui che ce l'ha in coda
+	if rif.squadra == g.squadra and b.passo_n % GUARDA == g.sq.capo.id % GUARDA:
 		var minaccia: int = -1
 		for o: Aereo in b.aerei:
 			if o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):
@@ -257,9 +257,19 @@ static func _su_una_nave(b: Battaglia, g: GruppoMissione, n: Nave) -> void:
 	var s: Vector3 = Campagna.punto(g.compito.get("scarto", [0, 0, 60]))
 	var dove: Vector3 = n.pos + n.avanti() * s.x + n.destra() * s.y + Vector3(0.0, s.z, 0.0)
 	var lontano: float = piano(dove, g.sq.capo.pos)
+	# troppo vicino e fuori dal muso: a girarle intorno stretto non ci arriva mai. Si allontana dritto e poi torna, più basso
+	var ora: Vector3 = _verso(g.sq.capo.vel, Vector3.FORWARD)
+	g.tappa = 1 if lontano < (3000.0 if g.tappa == 1 else 2200.0) and (g.tappa == 1 or _verso(dove - g.sq.capo.pos, ora).dot(ora) < 0.7) else 0
+	if g.tappa == 1:
+		_vai(g.sq.capo, g.sq.capo.pos + ora * 2000.0 + Vector3(0.0, dove.y + 200.0 - g.sq.capo.pos.y, 0.0), g.velocita)
+		g.sq.capo.intento.nota = &"mi allargo e torno"
+		return
 	dove += n.vel * (lontano / maxf(g.velocita, 30.0))
+	var sotto: Vector3 = dove - g.sq.capo.pos            # in linea retta fino al ponte
 	dove.y += maxf(lontano - 250.0, 0.0) * 0.15          # si scende arrivando: chi scende mentre vira finisce in mare
-	_vai(g.sq.capo, dove, g.velocita)
+	_vai(g.sq.capo, dove, g.velocita, false, 0.7)        # a tirare tutto un bimotore si impenna, e poi è troppo alto per scendere
+	if _verso(sotto, ora).dot(ora) > 0.95 and sotto.y < -0.15 * lontano:
+		g.sq.capo.intento.dir = Vector3(sotto.x, maxf(sotto.y, -0.4 * lontano), sotto.z).normalized()   # è alto e ce l'ha davanti: si butta
 	g.sq.capo.intento.nota = &"sulla nave"
 
 

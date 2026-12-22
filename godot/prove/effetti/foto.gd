@@ -45,6 +45,8 @@ func _ready() -> void:
 	_effetti.metti_viste(_viste)
 	_effetti.chiazze.metti_oceano(get_node_or_null(^"Oceano"))
 	_effetti._isole = _isole
+	_effetti.rovesci.cielo = get_node_or_null(^"Cielo")
+	_effetti.rovesci.nuvole = get_node_or_null(^"Nuvole")
 	if _opzioni.has("moto"):
 		await _prova_moto()
 		print("MOTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
@@ -72,6 +74,12 @@ func _monta(nome: StringName) -> Node:
 	if n.has_method(&"imposta_camera"):
 		n.call(&"imposta_camera", _camera)
 	return n
+
+
+## in volo il tempo di chi sta dentro un rovescio si rifà a ogni fotogramma disegnato
+func _process(_delta: float) -> void:
+	if _effetti != null:
+		_effetti.rovesci.fotogramma()
 
 
 func _giro() -> void:
@@ -107,9 +115,11 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 	Mondo.tempo = q.get("tempo", 100.0)
 	Mondo.imposta(q.get("ora", 10.0), q.get("livello", 0.3), q.get("foschia", 0.0))
 	_effetti.svuota()
+	_effetti.rovesci.prepara({"rovesci": q.get("rovesci", 0)})
 	_prepara_aerei(q)
 	_prepara_navi(q)
 	_prepara_terra(q)
+	_effetti.aerei.giocatore = int(q.get("giocatore", -1))
 	_guarda(q)
 	var eventi: Array = (q.get("eventi", []) as Array).duplicate()
 	var t: float = 0.0
@@ -209,6 +219,7 @@ func _prepara_navi(q: Dictionary) -> void:
 		var n := Nave.new()
 		n.id = int(d["id"])
 		n.tipo = StringName(d["tipo"])
+		n.squadra = int(d.get("squadra", Mezzo.USA))
 		n.classe = StringName(d.get("classe", "portaerei"))
 		n.rotta = deg_to_rad(d.get("rotta", 0.0))
 		n.rotta_ordinata = n.rotta

@@ -3,7 +3,7 @@ extends Prova
 ## la pelle ferita è la stessa vernice di prima. Com'è bello lo dicono le foto (inquadrature «scoppia», «ala», «ferito»).
 
 const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
-const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf"]
+const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25"]
 const PEZZI: PackedStringArray = ["motore_sx", "motore_dx", "muso", "abitacolo", "ventre", "fusoliera_dietro", "tronco_di_coda", "deriva", "piano_sx", "piano_dx",
 	"radice_sx", "ala_sx", "punta_sx", "radice_dx", "ala_dx", "punta_dx", "alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"]
 const TETTO_TRIANGOLI_TELEFONO: int = 20000
@@ -67,11 +67,30 @@ func prova_i_pezzi_sono_dei_modelli_di_oggi() -> void:
 			var perni: PackedVector3Array = m.get_meta(&"perni")
 			verifica(perni[PEZZI.find("ala_sx")].x < -1.0 and perni[PEZZI.find("ala_dx")].x > 1.0, "%s%s: sinistra e destra al loro posto" % [id, quale])
 			verifica(perni[PEZZI.find("deriva")].z > 3.0 and perni[PEZZI.find("motore_sx")].z < -1.0, "%s%s: motore davanti, coda dietro" % [id, quale])
+			var pelle: Vector2 = _pelle_ai_lati(m)
+			verifica(absf(pelle.x / pelle.y - 1.0) < 0.06, "%s%s: %.1f m² a sinistra e %.1f a destra, manca un pezzo (una deriva gemella?)" % [id, quale, pelle.x, pelle.y])
 			if quale != "":
 				var triangoli: int = m.surface_get_array_index_len(0) / 3
 				verifica(triangoli <= TETTO_TRIANGOLI_TELEFONO, "%s: %d triangoli sul telefono" % [id, triangoli])
 				var pieni: int = (load(Rottami.MAGLIE % [id, ""]) as ArrayMesh).surface_get_array_index_len(0) / 3
 				verifica(triangoli >= pieni * 0.22, "%s: %d triangoli contro %d, troppo pochi: perso un pezzo, l'aereo cambierebbe riflessi" % [id, triangoli, pieni])
+
+
+## quanta pelle c'è a sinistra e a destra della fusoliera, in m²
+func _pelle_ai_lati(m: ArrayMesh) -> Vector2:
+	var a: Array = m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var area: Vector2 = Vector2.ZERO
+	for f: int in ind.size() / 3:
+		var p: Vector3 = v[ind[f * 3]]
+		var q: Vector3 = v[ind[f * 3 + 1]]
+		var r: Vector3 = v[ind[f * 3 + 2]]
+		var x: float = (p.x + q.x + r.x) / 3.0
+		if absf(x) > 1.0:
+			var quanta: float = (q - p).cross(r - p).length() * 0.5
+			area += Vector2(quanta, 0.0) if x < 0.0 else Vector2(0.0, quanta)
+	return area
 
 
 ## ogni aereo della simulazione che ha un modello suo deve saper andare in pezzi
@@ -187,6 +206,57 @@ func prova_un_colpo_lascia_il_segno_e_basta() -> void:
 	verifica(e.danni._feriti[1].colpi.size() <= DanniVisibili.COLPI_MAX, "i fori hanno un tetto")
 	e.svuota()
 	verifica(corpo.get_surface_override_material(0) == prima, "partita nuova: torna la vernice di prima")
+
+
+## Difetto del 22/12 (giro sui simulatori): con un'immagine a virgola mobile lunga, sui telefoni con OpenGL i danni si fermavano al primo aggiornamento.
+## Ora l'immagine è a 16 bit e tutto quello che ci si scrive deve sopravvivere a 16 bit: maschere dei colpi, tipo dei colpi, tempi del fuoco.
+func prova_i_numeri_dei_danni_stanno_in_sedici_bit() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1)
+	Mondo.tempo = 5003.25
+	e.evento(_evento(Evento.Tipo.INCENDIO, v, Vector3(1.6, 0.0, 0.4), &"serbatoio", 1.0))
+	for i: int in 40:
+		var colpo: Evento = _evento(Evento.Tipo.COLPO_AEREO, v, Vector3(1.4 + 0.05 * float(i), 0.0, 0.4), &"ala_radice", 0.3 if i % 3 > 0 else 0.9)
+		colpo.verso = Vector3(0.0, -0.8, -0.6)
+		e.evento(colpo)
+	e.danni.fotogramma()
+	var f: DanniVisibili.Ferito = e.danni._feriti[1]
+	uguale(e.danni._immagine.get_format(), Image.FORMAT_RGBAH, "l'immagine dei danni è a 16 bit")
+	uguale(e.danni._tessitura.get_format(), Image.FORMAT_RGBAH, "e la tessitura pure")
+	uguale(f.colpi.size(), DanniVisibili.COLPI_MAX, "la prova riempie tutti i posti dei colpi")
+	var toccati: int = 0
+	for cella: int in 32:
+		var c: Color = e.danni._immagine.get_pixel(DanniVisibili.CELLE + cella, f.riga)
+		for pezzo: float in [c.r, c.g, c.b]:
+			verifica(pezzo >= 0.0 and pezzo <= 255.0 and is_equal_approx(pezzo, roundf(pezzo)), "cella %d: pezzo di maschera intero (%f)" % [cella, pezzo])
+		toccati |= int(c.r) | int(c.g) << 8 | int(c.b) << 16
+	uguale(toccati, (1 << DanniVisibili.COLPI_MAX) - 1, "ogni colpo sta in almeno una cella, anche l'ultimo")
+	for i: int in f.colpi.size():
+		uguale(int(e.danni._immagine.get_pixel(i * 2 + 1, f.riga).a), int(f.colpi[i]["tipo"]), "colpo %d: il tipo resta quello" % i)
+	var zona: int = DanniVisibili.ZONE.find(&"ala_dx")
+	var letto: float = e.danni._immagine.get_pixel(DanniVisibili.ZONE_DA + 2, f.riga)[zona] * DanniVisibili.GIRO + e.danni._immagine.get_pixel(DanniVisibili.ZONE_DA + 4, f.riga)[zona]
+	vicino(letto, 5003.25, 0.02, "dopo un'ora e mezza il fuoco parte ancora dal secondo giusto")
+	var guscio: String = FileAccess.get_file_as_string("res://effetti/danni/danni.gdshaderinc")
+	verifica(guscio.contains("const float GIRO = %.1f;" % DanniVisibili.GIRO) and guscio.contains("ivec2(%d + cz * 8 + cx" % DanniVisibili.CELLE)
+		and guscio.contains("ivec2(%d, riga_dati)" % (DanniVisibili.ZONE_DA + 7)) and DanniVisibili.ZONE_DA + 8 == DanniVisibili.LARGO, "lo shader legge negli stessi posti")
+
+
+## nessun effetto riscrive immagini a virgola mobile lunga: vedi sopra
+func prova_niente_immagini_a_trentadue_bit() -> void:
+	for via: String in _sorgenti("res://effetti"):
+		var testo: String = FileAccess.get_file_as_string(via)
+		for formato: String in ["FORMAT_RF", "FORMAT_RGF", "FORMAT_RGBF", "FORMAT_RGBAF"]:
+			verifica(not testo.contains(formato), "%s: %s si blocca su OpenGL, usare il formato corto" % [via, formato])
+
+
+func _sorgenti(cartella: String) -> PackedStringArray:
+	var via: PackedStringArray = []
+	for nome: String in DirAccess.get_files_at(cartella):
+		if nome.ends_with(".gd"):
+			via.append(cartella.path_join(nome))
+	for sotto: String in DirAccess.get_directories_at(cartella):
+		via.append_array(_sorgenti(cartella.path_join(sotto)))
+	return via
 
 
 func prova_la_bruciatura_cresce_e_si_ferma() -> void:

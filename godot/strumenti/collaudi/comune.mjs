@@ -61,6 +61,10 @@ function elenco(cartella, rel = '') {
 export function prepara(p, { conMotore = false, avvio = null } = {}) {
   const dove = path.join(LAVORO, p.nome);
   fs.mkdirSync(dove, { recursive: true });
+  // una copia, un collaudo per volta: un altro comando toglierebbe il motore di prova sotto il gioco aperto, che non finirebbe più
+  const occupata = path.join(LAVORO, `${p.nome}.occupata`), altro = fs.existsSync(occupata) ? Number(fs.readFileSync(occupata, 'utf8')) : 0;
+  if (altro && ![process.pid, process.ppid].includes(altro) && vivo(altro)) throw new Error(`«${p.nome}» è già in prova (processo ${altro}): aspetta che finisca`);
+  fs.writeFileSync(occupata, String(process.pid));
   const voluti = new Map(elenco(p.via).map((f) => [f, path.join(p.via, f)]));
   if (!voluti.has('export_presets.cfg')) voluti.set('export_presets.cfg', path.join(RADICE, 'godot/export_presets.cfg'));
   for (const x of p.prestiti) voluti.set(path.normalize(x.a), path.join(RADICE, x.da));
@@ -81,6 +85,10 @@ export function prepara(p, { conMotore = false, avvio = null } = {}) {
   const file = path.join(dove, 'project.godot');
   if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== pg) fs.writeFileSync(file, pg);
   return dove;
+}
+
+function vivo(pid) {
+  try { process.kill(pid, 0); return true; } catch { return false; }
 }
 
 /** Scrive un'impostazione in project.godot, sostituendo quella che c'è. */

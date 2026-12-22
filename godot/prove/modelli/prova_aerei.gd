@@ -36,7 +36,8 @@ func prova_schede() -> void:
 		verifica(s.misure.x > 6.0 and s.misure.x < 45.0 and s.misure.z > 5.0 and s.misure.z < 32.0, "%s: misure da rivedere %s" % [id, s.misure])
 		if s.grezza.has("scatola"):              # muso, coda, ali e pancia dove la scheda dice
 			var v: VistaAereo = _monta(id, "mobile")
-			verifica(absf(_estremo(v, "Elica*", 2, -1.0) - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta dell'elica" % id)
+			var davanti: float = minf(_estremo(v, "Elica*", 2, -1.0), _estremo(v, "Corpo", 2, -1.0))      # nei bimotori il muso sta davanti alle eliche
+			verifica(absf(davanti - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta del muso o dell'elica" % id)
 			verifica(absf(_estremo(v, "Corpo", 1, -1.0) - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
 			v.queue_free()
 		var scatola: AABB = AABB(s.centro - s.misure * 0.5, s.misure).grow(0.35)
@@ -86,7 +87,7 @@ func prova_parti_mobili() -> void:
 		for i: int in 60:
 			v.disegna(1.0, 1.0 / 30.0)
 		var dopo: Dictionary[String, Transform3D] = _pose(v)
-		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Flap_sx", "Flap_dx", "Elica"]:
+		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Flap_sx", "Flap_dx", "Elica"] + _gemelli(id):
 			verifica(prima.has(nome), "%s: manca la parte «%s»" % [id, nome])
 			if prima.has(nome):
 				verifica(not prima[nome].basis.is_equal_approx(dopo[nome].basis), "%s: «%s» non si muove" % [id, nome])
@@ -98,6 +99,17 @@ func prova_parti_mobili() -> void:
 			verifica(_sale(prima, dopo, "Alettone_sx") < -0.05, "%s: l'alettone sinistro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Flap_dx") < -0.2 and _sale(prima, dopo, "Flap_sx") < -0.2, "%s: i flap non scendono" % id)
 		v.queue_free()
+
+
+## bimotori e aerei con due derive: anche il secondo pezzo c'è e si muove
+func _gemelli(id: String) -> Array[String]:
+	var suoi: Array[String] = []
+	var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+	if (s.punti.get(&"eliche", []) as Array).size() > 1:
+		suoi.append("Elica_2")
+	if s.grezza.get("due_derive", false):
+		suoi.append("Timone_2")
+	return suoi
 
 
 ## chi ha i freni in picchiata li apre in due: sopra vanno su, sotto (gli stessi del flap) giù. All'atterraggio scende solo la metà di sotto

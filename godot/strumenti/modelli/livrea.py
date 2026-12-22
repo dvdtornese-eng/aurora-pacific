@@ -91,8 +91,9 @@ def _dove(d, p, n):
         sn = max(d.get('sfuma_su', .15), 1e-3)
         a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
         w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
-    if 'raggio' in d:                                             # [y dell'asse, raggio]: dentro il cofano, non il suo labbro
-        w *= np.clip((d['raggio'][1] - np.hypot(p[..., 0], p[..., 1] - d['raggio'][0])) / s + .5, 0, 1)
+    if 'raggio' in d:                                             # [y dell'asse, raggio] o [y, raggio, x] nei bimotori: dentro il cofano, non il suo labbro
+        lato = np.abs(p[..., 0]) - (d['raggio'][2] if len(d['raggio']) > 2 else 0)
+        w *= np.clip((d['raggio'][1] - np.hypot(lato, p[..., 1] - d['raggio'][0])) / s + .5, 0, 1)
     return w
 
 
@@ -133,6 +134,9 @@ def disegna(e, px=1024):
     elif f == 'stella':                                          # USA, dal maggio 1942: niente disco rosso, niente barre
         d.ellipse([1, 1, px - 1, px - 1], fill=e.get('colore', BLU_USA))
         _stella(d, c, c - 2, e.get('colore_stella', BIANCO))
+        if 'centro_rosso' in e:                                  # fino al maggio 1942 (raid di Doolittle): in parti del raggio
+            k = (c - 2) * e['centro_rosso']
+            d.ellipse([c - k, c - k, c + k, c + k], fill=ROSSO_GIAP)
     elif f == 'stella_barre':                                    # USA, da settembre 1943: disco e barre con il bordo blu
         r = px / 4.25                                            # la misura è la larghezza intera, bordi compresi
         im = im.crop((0, 0, px, int(r * 2.25) + 1))
