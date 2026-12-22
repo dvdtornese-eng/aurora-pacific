@@ -16,7 +16,8 @@ class Rete extends Node:
 	var chiamate: WeakRef
 
 	func _notification(cosa: int) -> void:
-		var c: ChiamateTornil = chiamate.get_ref() as ChiamateTornil
+		# la notifica di nascita arriva prima di sapere di chi è il nodo
+		var c: ChiamateTornil = chiamate.get_ref() as ChiamateTornil if chiamate != null else null
 		if c == null:
 			return
 		if cosa == NOTIFICATION_APPLICATION_RESUMED or cosa == NOTIFICATION_APPLICATION_FOCUS_IN:
