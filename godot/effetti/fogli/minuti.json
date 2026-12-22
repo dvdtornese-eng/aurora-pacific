@@ -1,0 +1,88 @@
+{
+ "colonne": 4,
+ "righe": 4,
+ "cella": 256,
+ "premoltiplicato": true,
+ "celle": [
+  {
+   "indice": 0,
+   "nome": "punto",
+   "descrizione": "Punto luminoso morbido (bianco, da tingere)."
+  },
+  {
+   "indice": 1,
+   "nome": "scintilla",
+   "descrizione": "Scintilla allungata in verticale: testa netta in alto, coda sfumata in basso."
+  },
+  {
+   "indice": 2,
+   "nome": "lampo_a",
+   "descrizione": "Lampo di scoppio compatto a lobi corti e larghi (colorato, cuore bianco)."
+  },
+  {
+   "indice": 3,
+   "nome": "lampo_b",
+   "descrizione": "Lampo di scoppio sbilanciato da un lato."
+  },
+  {
+   "indice": 4,
+   "nome": "lampo_c",
+   "descrizione": "Lampo di scoppio lacerato, con buchi e fiocchi staccati."
+  },
+  {
+   "indice": 5,
+   "nome": "vampa_lato",
+   "descrizione": "Vampa di bocca vista di lato, verticale: la bocca è in basso al centro (perno 0.5, 0.92)."
+  },
+  {
+   "indice": 6,
+   "nome": "vampa_fronte",
+   "descrizione": "Vampa di bocca vista di fronte, cinque petali larghi."
+  },
+  {
+   "indice": 7,
+   "nome": "anello_urto",
+   "descrizione": "Anello d'urto sottile e irregolare (bianco)."
+  },
+  {
+   "indice": 8,
+   "nome": "bagliore",
+   "descrizione": "Bagliore largo gaussiano (bianco)."
+  },
+  {
+   "indice": 9,
+   "nome": "spruzzo_a",
+   "descrizione": "Goccioline sparse a raggiera dal centro."
+  },
+  {
+   "indice": 10,
+   "nome": "spruzzo_b",
+   "descrizione": "Getto di goccioline a fili verso l'alto che ricade (base in basso, perno 0.5, 0.86)."
+  },
+  {
+   "indice": 11,
+   "nome": "schiuma_chiazza",
+   "descrizione": "Macchia di schiuma vista dall'alto, traforata."
+  },
+  {
+   "indice": 12,
+   "nome": "schiuma_anello",
+   "descrizione": "Anello di schiuma visto dall'alto."
+  },
+  {
+   "indice": 13,
+   "nome": "bruciatura",
+   "descrizione": "Bruciatura a terra vista dall'alto, con piccolo cratere."
+  },
+  {
+   "indice": 14,
+   "nome": "scaglie_a",
+   "descrizione": "Sei scaglie di lamiera d'alluminio viste da angoli diversi."
+  },
+  {
+   "indice": 15,
+   "nome": "scaglie_b",
+   "descrizione": "Sette scaglie di lamiera d'alluminio viste da angoli diversi."
+  }
+ ]
+}

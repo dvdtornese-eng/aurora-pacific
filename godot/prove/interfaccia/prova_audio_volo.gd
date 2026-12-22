@@ -361,7 +361,8 @@ func prova_pausa_rallentatore_e_fine() -> void:
 	for l: Node in d.find_children("*", "AudioStreamPlayer", true, false):
 		fermi = fermi and not l.get(&"playing")
 	verifica(fermi, "in pausa è tutto fermo")
-	verifica(clic.playing, "tranne l'interfaccia")
+	# su una macchina lenta il clic può essere già finito, e finito vuol dire suonato: fermo in pausa non finirebbe mai
+	verifica(not is_instance_valid(clic) or clic.playing, "tranne l'interfaccia")
 	albero.paused = false
 	await fotogrammi(2)
 	d.fotogramma(DT)
