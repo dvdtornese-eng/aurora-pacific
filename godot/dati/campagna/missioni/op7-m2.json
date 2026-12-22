@@ -41,7 +41,7 @@
    "compito": { "tipo": "rotta", "punti": [[-2400, 130, -2830]], "poi": "avanti" } },
 
   { "id": "assalto", "tipo": "g4m", "parte": "giappone", "visto_come": "niente", "ruolo": "silurante", "quanti": 4, "formazione": "siluranti_linea", "esperienza": "normale", "in_attesa": true,
-   "pos": [-8900, 60, 1300], "rotta": 90, "velocita": 92, "carico": "siluro_91",
+   "pos": [-9900, 60, -2400], "rotta": 100, "velocita": 92, "carico": "siluro_91",
    "compito": { "tipo": "silura", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 3000, "uscita": "nord" } },
   { "id": "coda", "tipo": "g4m", "parte": "giappone", "visto_come": "ignoto", "ruolo": "silurante", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "in_attesa": true,
    "pos": [-2600, 480, -3900], "rotta": 180, "velocita": 100,
@@ -82,9 +82,9 @@
      { "tipo": "dopo", "innesco": "adunata", "secondi": 50 } ] } ] },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "troppi", "secondi": 0 },
-    { "tipo": "dopo", "innesco": "tutti_e_quattro", "secondi": 1 } ] } },
+    { "tipo": "dopo", "innesco": "troppi_siluri", "secondi": 1 } ] } },
   { "id": "quale", "genere": "dinamico", "testo": "op7-m2.obiettivo.quale",
-   "segna": [ { "cosa": "coda", "nascosto": true }, { "cosa": "quattro", "nascosto": true } ],
+   "segna": [ { "cosa": "coda", "nascosto": true }, { "cosa": "quattro", "fino": "capito", "nascosto": true } ],
    "quando": { "tipo": "dopo", "innesco": "due_dietro", "secondi": 0 },
    "riesce": { "tipo": "vivi", "gruppo": "coda", "al_massimo": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "capo_giu", "secondi": 0 } }
@@ -207,6 +207,10 @@
     { "tipo": "dopo", "innesco": "altri_quattro", "secondi": 7 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "vista_d", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op7-m2.radio.dall_alto", "da": "capo" } ] },
+  { "id": "si_avvicinano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "luci", "secondi": 45 },
+    { "tipo": "vivi", "gruppo": "assalto", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m2.radio.si_avvicinano", "da": "capo" } ] },
   { "id": "vista_d", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "luci", "secondi": 2 },
     { "tipo": "osservato", "cosa": "assalto", "entro_m": 1100, "secondi": 1 } ] }, "allora": [
@@ -218,6 +222,8 @@
     { "tipo": "distanza", "a": "fila_a", "b": "enterprise", "sotto_m": 4300 } ] }, "allora": [
    { "tipo": "contraerea", "stato": "fuoco" },
    { "tipo": "radio", "battuta": "op7-m2.radio.a_tiro" } ] },
+  { "id": "quasi", "se": { "tipo": "distanza", "a": "assalto", "b": "enterprise", "sotto_m": 2600 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m2.radio.quasi" } ] },
   { "id": "siluri", "se": { "tipo": "una", "di": [
     { "tipo": "evento", "evento": "SGANCIO", "chi": "assalto", "almeno": 1 },
     { "tipo": "evento", "evento": "SGANCIO", "chi": "fila_a", "almeno": 1 } ] }, "allora": [
@@ -226,8 +232,8 @@
     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 3 },
     { "tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "enterprise", "almeno": 1 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op7-m2.radio.troppi", "urgente": true } ] },
-  { "id": "tutti_e_quattro", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "assalto", "almeno": 4 }, "allora": [
-   { "tipo": "radio", "battuta": "op7-m2.radio.tutti_e_quattro", "urgente": true } ] },
+  { "id": "troppi_siluri", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "assalto", "almeno": 3 }, "allora": [
+   { "tipo": "radio", "battuta": "op7-m2.radio.troppi_siluri", "urgente": true } ] },
   { "id": "colpita", "se": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 1 }, "allora": [
    { "tipo": "radio", "battuta": "op7-m2.radio.colpita", "urgente": true } ] },
   { "id": "tre_giu", "se": { "tipo": "abbattuti", "gruppo": ["fila_a", "fila_b", "fila_c", "assalto"], "da": "giocatore", "almeno": 3 }, "allora": [
@@ -237,7 +243,7 @@
     { "tipo": "dopo", "innesco": "luci", "secondi": 8 },
     { "tipo": "attivi", "gruppo": ["fila_a", "assalto"], "al_massimo": 0 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "troppi", "secondi": 0 } },
-    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "tutti_e_quattro", "secondi": 0 } } ] }, "allora": [
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "troppi_siluri", "secondi": 0 } } ] }, "allora": [
    { "tipo": "fase", "id": "quale" },
    { "tipo": "contraerea", "stato": "ferma" },
    { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "segui", "capo": "giocatore" } },
@@ -262,6 +268,10 @@
      { "tipo": "dopo", "innesco": "mi_spara", "secondi": 2 } ] } ] }, "allora": [
    { "tipo": "riconosci", "gruppo": "coda" },
    { "tipo": "radio", "battuta": "op7-m2.radio.due_motori", "da": "tre", "urgente": true } ] },
+  { "id": "capito", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "una_sola", "secondi": 0 },
+    { "tipo": "dopo", "innesco": "due_motori", "secondi": 0 } ] }, "allora": [
+   { "tipo": "fase", "id": "uno_solo" } ] },
   { "id": "mi_spara", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "due_dietro", "secondi": 34 },
     { "tipo": "vivi", "gruppo": "coda", "almeno": 1 } ] }, "allora": [

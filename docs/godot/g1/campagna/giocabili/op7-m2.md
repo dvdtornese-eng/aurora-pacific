@@ -26,7 +26,7 @@
 | fila_c | 2 g4m | -9000, -10700 | 130 | 140 | 90 | rotta |
 | fila_b | 2 g4m | -8890, -10570 | 135 | 140 | 90 | rotta |
 | fila_a | 2 g4m | -8780, -10440 | 130 | 140 | 90 | rotta |
-| assalto | 4 g4m | -8900, 1300 | 60 | 90 | 92 | silura enterprise |
+| assalto | 4 g4m | -9900, -2400 | 60 | 100 | 92 | silura enterprise |
 | coda | 1 g4m | -2600, -3900 | 480 | 180 | 100 | segui capo |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
@@ -74,47 +74,47 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:21 |  | capo: «Tre, Due! E dicevano che di notte non si poteva.» |
 | 1:26 |  | radar: «Altri quattro, da ovest! A pelo d'acqua!» |
 | 1:31 |  | capo: «Restagli sopra. Dall'alto le fiammelle si vedono, sull'acqua nera.» |
-| 2:00 |  | tre: «Eccoli! Tutti in fila, come lampioni!» |
-| 2:00 | riconosciuto assalto |  |
-| 2:08 |  | controllo: «A tutte le navi, fuoco! Hellcat, attenti alle traccianti!» |
-| 2:10 | cade assalto (giocatore) |  |
-| 2:33 | cade assalto (giocatore) |  |
-| 2:45 |  | controllo: «Siluro in acqua! Tutta a dritta, tutta a dritta!» |
-| 2:45 | comincia la fase quale |  |
-| 2:45 | entra quattro |  |
-| 2:45 | entra coda |  |
-| 2:49 |  | capo: «Basta così. Accendo le luci. Venite da me.» |
-| 2:53 | nuovo obiettivo: quale |  |
-| 2:54 |  | radar: «Dietro di noi ne ho due. Uno è il Quattro, ha la radio rotta. E l'altro?» |
-| 3:01 |  | capo: «Conta le fiammelle prima di sparare, Due. Un motore solo, è nostro.» |
-| 3:03 | riconosciuto quattro |  |
-| 3:04 | riconosciuto coda |  |
-| 3:06 |  | tre: «Due motori! Quello non è nostro!» |
-| 3:09 |  | tre: «Una sola. È il Quattro. Lascialo stare.» |
-| 3:13 | cade coda (giocatore) |  |
-| 3:13 | riconosciuto quattro |  |
-| 3:13 | comincia la fase a_casa |  |
-| 3:13 | obiettivo riuscito: quale |  |
-| 3:13 |  | capo: «Era lì da un pezzo. E noi guardavamo avanti.» |
-| 3:31 |  | controllo: «Siamo colpiti! Andiamo ancora! Fermate gli altri!» |
-| 3:31 | nave colpita enterprise (assalto) |  |
-| 3:31 | obiettivo riuscito: navi |  |
-| 3:31 | esito: vittoria |  |
-| 3:35 |  | controllo: «Lo schermo è pulito. Lo ripeto, perché non ci credo. Pulito.» |
-| 3:41 |  | controllo: «Tornate a casa. Luci non ve ne possiamo dare. Seguite la scia.» |
-| 3:47 |  | tre: «Ah. Adesso viene il difficile.» |
+| 1:44 |  | tre: «Eccoli! Tutti in fila, come lampioni!» |
+| 1:45 | riconosciuto assalto |  |
+| 1:53 | cade assalto (giocatore) |  |
+| 2:01 |  | capo: «Vanno ancora dentro. Dritti, bassi, affiancati. Due, mettiti fra loro e la nave!» |
+| 2:16 | cade assalto (giocatore) |  |
+| 2:27 |  | controllo: «A tutte le navi, fuoco! Hellcat, attenti alle traccianti!» |
+| 2:40 | cade assalto (giocatore) |  |
+| 2:47 |  | controllo: «Duemilacinquecento metri! Sono quasi a tiro di siluro!» |
+| 3:03 |  | capo: «Basta così. Accendo le luci. Venite da me.» |
+| 3:03 | cade assalto (giocatore) |  |
+| 3:03 | comincia la fase quale |  |
+| 3:03 | entra quattro |  |
+| 3:03 | entra coda |  |
+| 3:03 | obiettivo riuscito: navi |  |
+| 3:10 |  | radar: «Dietro di noi ne ho due. Uno è il Quattro, ha la radio rotta. E l'altro?» |
+| 3:10 | nuovo obiettivo: quale |  |
+| 3:11 | riconosciuto coda |  |
+| 3:11 | comincia la fase uno_solo |  |
+| 3:16 |  | tre: «Due motori! Quello non è nostro!» |
+| 3:20 |  | capo: «Conta le fiammelle prima di sparare, Due. Un motore solo, è nostro.» |
+| 3:20 | cade coda (giocatore) |  |
+| 3:20 | riconosciuto quattro |  |
+| 3:20 | comincia la fase a_casa |  |
+| 3:20 | obiettivo riuscito: quale |  |
+| 3:22 | esito: vittoria |  |
+| 3:25 |  | capo: «Era lì da un pezzo. E noi guardavamo avanti.» |
+| 3:30 |  | controllo: «Lo schermo è pulito. Lo ripeto, perché non ci credo. Pulito.» |
+| 3:37 |  | controllo: «Tornate a casa. Luci non ve ne possiamo dare. Seguite la scia.» |
+| 3:42 |  | tre: «Ah. Adesso viene il difficile.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 5:02 | 0 | 100% | 0 |
-| scarso | vittoria | 3:56 | 6 | 66% | 3 |
-| medio | vittoria | 3:53 | 6 | 85% | 3 |
-| bravo | vittoria | 3:50 | 4 | 90% | 3 |
-| non_cerca | vittoria | 4:03 | 7 | 89% | 3 |
-| solo_i_primi | sconfitta | 4:07 | 3 | 84% | 0 |
-| non_conta | vittoria | 4:27 | 6 | 84% | 2 |
+| fermo | sconfitta | 5:26 | 0 | 100% | 0 |
+| scarso | vittoria | 4:17 | 7 | 64% | 3 |
+| medio | vittoria | 3:44 | 8 | 84% | 3 |
+| bravo | vittoria | 4:12 | 4 | 89% | 3 |
+| non_cerca | vittoria | 3:37 | 8 | 89% | 3 |
+| solo_i_primi | sconfitta | 4:28 | 3 | 83% | 0 |
+| non_conta | vittoria | 4:20 | 7 | 85% | 2 |
 | abbattuto | sconfitta | 1:53 | 3 | 0% | 0 |
 
 ## Che cosa è storico

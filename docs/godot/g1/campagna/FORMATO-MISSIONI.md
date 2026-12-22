@@ -51,7 +51,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
 | op7-g2 «Sveglia a Truk» | A6M Zero | 4.9 minuti | [op7-g2.md](giocabili/op7-g2.md) |
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
-| op7-m2 «Caccia nel buio» | F6F Hellcat | 4.5 minuti | [op7-m2.md](giocabili/op7-m2.md) |
+| op7-m2 «Caccia nel buio» | F6F Hellcat | 4.25 minuti | [op7-m2.md](giocabili/op7-m2.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
 | op7-m4 «Grandine su Truk» | F6F Hellcat | 5.5 minuti | [op7-m4.md](giocabili/op7-m4.md) |
 | op7-s2 «Bombe al buio» | TBF Avenger | 3.75 minuti | [op7-s2.md](giocabili/op7-s2.md) |

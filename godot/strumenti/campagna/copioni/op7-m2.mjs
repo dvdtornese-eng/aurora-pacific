@@ -29,7 +29,7 @@ export default {
   danni: [{ da: dopo('rotti'), finche: dopo('risolto'), al_secondo: 1 / 500 }],
   // chi sta a guardare li fa arrivare tutti insieme e due siluri vanno a segno; chi li disturba ne lascia passare uno al massimo
   a_segno: { fila_a: (n, G) => (!G.danno || G.navi === false ? n : 0), assalto: (n, G) => (!G.danno || G.navi === false ? n : 1) },
-  solo_vero: ['colpo_amico', 'tutti_e_quattro'],
+  solo_vero: ['colpo_amico', 'troppi_siluri'],
   attesi: {
     medio: { navi: 'riuscito', quale: 'riuscito' }, bravo: { navi: 'riuscito', quale: 'riuscito' }, solo_i_primi: { navi: 'fallito' },
     non_conta: { quale: 'fallito' }, fermo: { navi: 'fallito' },
