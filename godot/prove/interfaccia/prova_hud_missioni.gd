@@ -471,6 +471,25 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 				verifica(not q.is_empty() and q[0] != "ENEMY" or id in SI_ASPETTA, "%s: il riquadro non parla dell'obiettivo" % id)
 
 
+## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta e niente flap, col realistico sì
+func prova_niente_comandi_finti() -> void:
+	var p: Missione = Missione.new()
+	var b: Banco = _banco("op3-m3", p)
+	var io: Aereo = p.giocatore
+	io.pos.y = 100.0
+	io.giri = 0.64
+	for fisico: bool in [false, true]:
+		io.modello = VoloFisico.new() if fisico else VoloArcade.new()
+		b.inquadra()
+		b.passi()
+		uguale([b.hud.leva.visible, b.hud.pulsanti[&"flap"].visible], [fisico, fisico], "manetta e flap, volo %s" % ("realistico" if fisico else "arcade"))
+		verifica(b.hud.pulsanti[&"turbo"].visible and b.hud.pulsanti[&"fuoco"].visible, "gli altri restano")
+	io.modello = VoloArcade.new()
+	b.passi()
+	uguale(b.hud.motore.valore, 64, "il quadrante dice quanto spinge il motore")
+	b.smonta()
+
+
 ## la spia delle ruote segue le ruote vere, non il comando; il tasto degli ordini c'è solo se qualcuno ascolta
 func prova_ruote_e_ordini() -> void:
 	var p: Missione = Missione.new()

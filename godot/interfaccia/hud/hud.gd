@@ -497,7 +497,8 @@ func _strumenti(p: Partita, io: Aereo) -> void:
 	kmh.metti(roundi(io.tas * 3.6))
 	# sopra terra si legge l'altezza dal suolo, sul mare quella sul mare
 	quota.metti(maxi(0, roundi(io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m))))
-	var manetta: float = comandi.manetta if comandi != null else c.manetta
+	# col volo arcade la manetta non c'è: il quadrante dice quanto spinge il motore, che si regola da sé
+	var manetta: float = io.giri if not io.modello is VoloFisico else (comandi.manetta if comandi != null else c.manetta)
 	motore.metti(roundi(manetta * 100.0), c.emergenza and p.passo_n > 0)
 
 
@@ -510,12 +511,14 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	_mostra(pulsanti[&"freno"], si or freni)
 	pulsanti[&"freno"].metti_testo("" if freni else "BRAKE")
 	pulsanti[&"freno"].metti_icona(&"freni" if freni else &"", freni and comandi.freni_aperti)
-	_mostra(leva, si)
-	if si:
+	# manetta e flap li sente solo il volo realistico: nell'arcade erano comandi che non facevano niente (22/12)
+	var fisico: bool = si and io.modello is VoloFisico
+	_mostra(leva, fisico)
+	if fisico:
 		leva.metti(comandi.manetta, comandi.tenuto(&"turbo"))
 	var basso: bool = si and (io.a_terra or io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m) < QUOTA_CARRELLO)
 	_mostra(pulsanti[&"carrello"], si and io.secondi_carrello > 0.0 and (basso or comandi.carrello))
-	_mostra(pulsanti[&"flap"], si and (basso or comandi.flap > 0.0))
+	_mostra(pulsanti[&"flap"], fisico and (basso or comandi.flap > 0.0))
 	var gregari: bool = si and p.gregari_in_ascolto() > 0
 	_mostra(pulsanti[&"ordine"], gregari)
 	if gregari:
