@@ -131,16 +131,16 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 ## Che cosa è storico
 
-- `ambiente.ora`: Verso le 11:24 la formazione era sopra Henderson; i Wildcat erano decollati circa mezz'ora prima. [F38](http://angelof.web.fc2.com/sub52.htm)
-- `gruppi.betty_a`: Diciassette G4M arrivarono dalle montagne a sud e sganciarono prima di essere attaccati. Qui le due ondate, nove e poi otto da nord-ovest, sono una scelta del gioco: quel giorno era una formazione sola. [F38](http://angelof.web.fc2.com/sub52.htm)
-- `gruppi.zero_a`: Nove Zero di scorta. Qui sono cinque, tre e uno. [F38](http://angelof.web.fc2.com/sub52.htm)
-- `gruppi.altri`: I Wildcat erano fra dodici e quattordici: quattro andarono sui bombardieri, circa dieci sugli Zero. Qui sono sette in tutto. [F38](http://angelof.web.fc2.com/sub52.htm)
+- `ambiente.ora`: Verso le 11:24 la formazione era sopra Henderson; i Wildcat erano decollati circa mezz'ora prima. [F42](http://angelof.web.fc2.com/sub52.htm)
+- `gruppi.betty_a`: Diciassette G4M arrivarono dalle montagne a sud e sganciarono prima di essere attaccati. Qui le due ondate, nove e poi otto da nord-ovest, sono una scelta del gioco: quel giorno era una formazione sola. [F42](http://angelof.web.fc2.com/sub52.htm)
+- `gruppi.zero_a`: Nove Zero di scorta. Qui sono cinque, tre e uno. [F42](http://angelof.web.fc2.com/sub52.htm)
+- `gruppi.altri`: I Wildcat erano fra dodici e quattordici: quattro andarono sui bombardieri, circa dieci sugli Zero. Qui sono sette in tutto. [F42](http://angelof.web.fc2.com/sub52.htm)
 - `inneschi.bandiera`: Alla Pagoda una bandiera bianca voleva dire bombardieri in arrivo, una nera nemico sopra il campo o a due minuti, nessuna bandiera niente in vista. [F18](https://www.usni.org/magazines/naval-history/2017/august/flying-eye-guadalcanal-storm)
-- `inneschi.muso_giu`: Dall'avviso degli avvistatori all'arrivo passavano circa quaranta minuti, e il Wildcat ne impiegava quasi altrettanti a salire a trentamila piedi. Le quote del gioco sono molto più basse. [F40](https://www.usni.org/magazines/naval-history/1992/september/oral-history-first-marine-ace) [F10](https://gutenberg.org/cache/epub/48807/pg48807-images.html)
-- `inneschi.sopra_a`: La regola della squadriglia: attaccare i bombardieri dall'alto o di lato dall'alto, lontano dal cannone di coda, e con gli Zero una raffica o due e via. [F39](https://www.usni.org/magazines/naval-history/2012/july/no-ordinary-john-smith) [F20](https://www.usmcu.edu/Portals/218/A%20History%20of%20Marine%20Attack%20Squadron%20223%20PCN%2019000413900.pdf)
+- `inneschi.muso_giu`: Dall'avviso degli avvistatori all'arrivo passavano circa quaranta minuti, e il Wildcat ne impiegava quasi altrettanti a salire a trentamila piedi. Le quote del gioco sono molto più basse. [F44](https://www.usni.org/magazines/naval-history/1992/september/oral-history-first-marine-ace) [F10](https://gutenberg.org/cache/epub/48807/pg48807-images.html)
+- `inneschi.sopra_a`: La regola della squadriglia: attaccare i bombardieri dall'alto o di lato dall'alto, lontano dal cannone di coda, e con gli Zero una raffica o due e via. [F43](https://www.usni.org/magazines/naval-history/2012/july/no-ordinary-john-smith) [F20](https://www.usmcu.edu/Portals/218/A%20History%20of%20Marine%20Attack%20Squadron%20223%20PCN%2019000413900.pdf)
 - `inneschi.la_benzina`: Una bomba diede fuoco al carburante e agli aerei a terra. [F20](https://www.usmcu.edu/Portals/218/A%20History%20of%20Marine%20Attack%20Squadron%20223%20PCN%2019000413900.pdf) [F10](https://gutenberg.org/cache/epub/48807/pg48807-images.html)
-- `inneschi.uno_dietro`: Un capitano dei Marines fu attaccato da uno Zero mentre entrava nel circuito di atterraggio: la contraerea lo coprì, lui diede motore, tirò su le ruote a mano e andò a prenderlo sopra Lunga. [F37](https://historynet.com/the-natural-marion-carl/) [F38](http://angelof.web.fc2.com/sub52.htm)
-- `esito`: Dei bombardieri due caddero, uno finì in mare e uno scese a Buka; non tornarono tre Zero; i Marines persero un Wildcat. [F38](http://angelof.web.fc2.com/sub52.htm)
+- `inneschi.uno_dietro`: Un capitano dei Marines fu attaccato da uno Zero mentre entrava nel circuito di atterraggio: la contraerea lo coprì, lui diede motore, tirò su le ruote a mano e andò a prenderlo sopra Lunga. [F41](https://historynet.com/the-natural-marion-carl/) [F42](http://angelof.web.fc2.com/sub52.htm)
+- `esito`: Dei bombardieri due caddero, uno finì in mare e uno scese a Buka; non tornarono tre Zero; i Marines persero un Wildcat. [F42](http://angelof.web.fc2.com/sub52.htm)
 
 **Inventato per il gioco:**
 

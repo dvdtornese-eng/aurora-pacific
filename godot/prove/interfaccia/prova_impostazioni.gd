@@ -78,6 +78,24 @@ func prova_ogni_voce_si_scrive_e_si_rilegge() -> void:
 	dopo(v)
 
 
+## i sottotitoli della radio sono accesi di partenza (scelta di Davide, 22/12), anche per chi aveva già un file con quelli spenti;
+## chi li spegne adesso li ritrova spenti
+func prova_un_valore_di_partenza_cambiato_arriva_a_tutti() -> void:
+	verifica(Impostazioni.PARTENZA["accesso/sottotitoli"], "accesi di partenza")
+	var prima: Dictionary = Impostazioni._valori.duplicate(true)
+	var vecchio: ConfigFile = ConfigFile.new()
+	vecchio.set_value("accesso", "sottotitoli", false)
+	vecchio.set_value("audio", "musica", 0.3)
+	Impostazioni._valori = Impostazioni.PARTENZA.duplicate(true)
+	Impostazioni._prendi(vecchio)
+	uguale(Impostazioni.leggi("accesso/sottotitoli"), true, "un file di prima non li tiene spenti")
+	uguale(Impostazioni.leggi("audio/musica"), 0.3, "le altre scelte restano")
+	vecchio.set_value("file", "versione", Impostazioni.VERSIONE)
+	Impostazioni._prendi(vecchio)
+	uguale(Impostazioni.leggi("accesso/sottotitoli"), false, "spenti adesso, restano spenti")
+	Impostazioni._valori.assign(prima)
+
+
 func prova_le_scelte_si_vedono_accese() -> void:
 	var v: Dictionary = prima()
 	Impostazioni.scrivi("gioco/difficolta", "difficile")

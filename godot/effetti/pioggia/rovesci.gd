@@ -5,20 +5,18 @@ extends Node3D
 ##   prepara(ambiente)   dalla missione: «rovesci» = quanti, oppure un elenco di punti [x, z] (prende la nuvola grossa più vicina a ognuno).
 ##                       Senza, li decide il livello del tempo: nessuno col sereno, qualcuno col nuvoloso; con la pioggia piove già dovunque
 ##   quanto(p)           quanta pioggia c'è in quel punto vero (0..1): lo può chiedere anche chi cerca un bersaglio
-## Una chiamata per tutti, zero se non ce ne sono. Il tempo di Mondo si cambia solo mentre si disegna il fotogramma: chi lo legge dopo
-## (nuvole, simulazione, missione) trova sempre quello vero.
+## Una chiamata per tutti, zero se non ce ne sono. Il tempo di chi ci sta dentro lo dice Mondo.tempo_qui: aria, luce, cielo e pioggia lo
+## seguono da soli; nuvole, simulazione e missione leggono sempre quello vero.
 
 const MASSIMO: int = 12
 const ALTO: float = 800.0                ## m: entra un po' nella base delle nuvole (650)
 const PIOVE: float = 2.0                 ## livello del tempo nel cuore
 const FOSCHIA: float = 20.0              ## in unità di Mondo.foschia: si vede a un chilometro scarso
-const OMBRA: float = 0.48                ## quanta luce in meno per chi ci sta dentro
 const DAL_NUVOLOSO: float = 0.9
 const GIA_PIOVE: float = 1.7
 const PERIODO: float = 32000.0           ## il quadrato di nuvole si ripete
 const LATI: int = 28
 
-var cielo: Node
 var nuvole: Node
 var camera: Camera3D
 var dentro: float = 0.0                  ## quanto ci sta dentro chi guarda, adesso
@@ -26,16 +24,11 @@ var _quali: Array[Dictionary] = []       ## centro (coordinate delle nuvole), ra
 var _disegno: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _materiale: ShaderMaterial = ShaderMaterial.new()
 var _dati: PackedFloat32Array = []
-var _vero: Vector2 = Vector2(-1.0, 0.0)  ## livello e foschia di Mondo messi da parte (x < 0 = niente)
-var _dato_al_cielo: float = 0.0
 var _ora: float = 0.0
 var _dov_era: Vector3 = Vector3.INF
-var _tende: int = -1                     ## quante tende lontane aveva il cielo (-1 = non toccate)
-var _luce: Vector2 = Vector2.ONE         ## l'esposizione voluta dal cielo e quella messa qui
 
 
 func _init() -> void:
-	process_priority = 1000              # dopo il cielo: vedi _process
 	_materiale.shader = load("res://effetti/pioggia/rovescio.gdshader")
 	_materiale.render_priority = -50     # dopo le nuvole (-100), prima di fumi e fuochi
 	var mm := MultiMesh.new()
@@ -82,8 +75,7 @@ func svuota() -> void:
 	_disegno.visible = false
 	dentro = 0.0
 	_dov_era = Vector3.INF
-	_rimetti()
-	_al_cielo(0.0)
+	Mondo.tempo_qui(0.0)
 
 
 func quanti() -> int:
@@ -167,12 +159,19 @@ func quanto(p: Vector3) -> float:
 	return piu * (1.0 - smoothstep(ALTO * 0.8, ALTO, p.y))
 
 
+## uno solo, lì, senza nuvole né cambio di tempo (Effetti.mostra)
+func mostra(centro: Vector3) -> void:
+	_quali = [{"centro": Vector2(centro.x, centro.z), "raggio": 300.0, "della_nuvola": 1.0, "fitta": 1.0, "seme": 0.0}]
+	_disegna(centro)
+	_quali.clear()
+
+
 func fotogramma() -> void:
-	_rimetti()
 	var dt: float = clampf(Mondo.tempo - _ora, 0.0, 0.1)
 	_ora = Mondo.tempo
 	if _quali.is_empty() or camera == null or not camera.is_inside_tree():
 		_disegno.visible = false
+		Mondo.tempo_qui(0.0)
 		return
 	var occhio: Vector3 = Mondo.in_simulazione(camera.global_position)
 	var ora_qui: float = smoothstep(0.03, 0.55, quanto(occhio))
@@ -180,12 +179,7 @@ func fotogramma() -> void:
 	dentro = ora_qui if occhio.distance_to(_dov_era) > 60.0 else move_toward(dentro, ora_qui, dt * 0.7)
 	_dov_era = occhio
 	_disegna(occhio)
-	_al_cielo(dentro)
-	if dentro > 0.0:
-		_vero = Vector2(Mondo.livello, Mondo.foschia)
-		Mondo.livello = lerpf(Mondo.livello, maxf(Mondo.livello, PIOVE), dentro)
-		Mondo.foschia += FOSCHIA * dentro
-		_aria()
+	Mondo.tempo_qui(dentro, PIOVE, FOSCHIA)
 
 
 func _disegna(occhio: Vector3) -> void:
@@ -211,57 +205,6 @@ func _disegna(occhio: Vector3) -> void:
 	_disegno.multimesh.visible_instance_count = n
 	RenderingServer.multimesh_set_buffer(_disegno.multimesh.get_rid(), _dati)
 	_materiale.set_shader_parameter(&"dentro", dentro)
-
-
-## Le due cose che gli shader leggono dalle variabili globali e che dipendono da livello e foschia. Le scrive Mondo.aggiorna(), che però
-## avvisa tutti (e le nuvole si rifarebbero): qui cambiano a ogni fotogramma e solo per chi guarda, con le stesse formule.
-func _aria() -> void:
-	RenderingServer.global_shader_parameter_set(&"copertura", lerpf(Mondo.copertura(), 1.0, dentro))      # sotto la nuvola il cielo è tutto grigio
-	RenderingServer.global_shader_parameter_set(&"nebbia_densita", 1.0 + 0.45 * Mondo.livello + 3.0 * Mondo.foschia)
-	if camera == null or not camera.is_inside_tree() or camera.get_world_3d().environment == null:
-		return
-	var a: Environment = camera.get_world_3d().environment
-	if not is_equal_approx(a.tonemap_exposure, _luce.y):
-		_luce.x = a.tonemap_exposure     # l'ha appena scritta il cielo
-	_luce.y = _luce.x * (1.0 - OMBRA * dentro * (1.0 - Mondo.buio()))
-	a.tonemap_exposure = _luce.y
-
-
-## sole, luce d'ambiente e toni: li rifà il cielo, a gradini, perché costano
-func _al_cielo(quanto_dentro: float) -> void:
-	_le_tende(quanto_dentro > 0.0)
-	if quanto_dentro == _dato_al_cielo or (absf(quanto_dentro - _dato_al_cielo) < 0.07 and quanto_dentro > 0.0 and quanto_dentro < 1.0):
-		return
-	_dato_al_cielo = quanto_dentro
-	var livello: float = Mondo.livello
-	Mondo.livello = lerpf(livello, maxf(livello, PIOVE), quanto_dentro)
-	if cielo != null:
-		cielo.call(&"aggiorna")
-	Mondo.livello = livello
-	_aria()
-
-
-## le tende di pioggia lontane del cielo sono fatte per quando piove dovunque: da dentro un rovescio non si vedrebbero
-func _le_tende(via: bool) -> void:
-	if via == (_tende >= 0) or cielo == null:
-		return
-	for p: Node in cielo.get_children():
-		if p is Pioggia:
-			var c: int = (p as Pioggia).tende_max
-			(p as Pioggia).tende_max = 0 if via else _tende
-			_tende = c if via else -1
-
-
-func _rimetti() -> void:
-	if _vero.x >= 0.0:
-		Mondo.livello = _vero.x
-		Mondo.foschia = _vero.y
-		_vero.x = -1.0
-
-
-## il cielo ha già disegnato la sua pioggia e la sua foschia: Mondo torna com'era
-func _process(_delta: float) -> void:
-	_rimetti()
 
 
 func _exit_tree() -> void:

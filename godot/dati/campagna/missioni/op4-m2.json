@@ -108,15 +108,15 @@
   {"id": "giocatore_giu", "se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "allora": [{"tipo": "radio", "battuta": "op4-m2.radio.giocatore_giu", "da": "capo", "urgente": true}]}
  ],
  "storici": [
-  {"campo": "ambiente.ora", "fatto": "Verso le 11:24 la formazione era sopra Henderson; i Wildcat erano decollati circa mezz'ora prima", "fonti": ["F38"]},
-  {"campo": "gruppi.betty_a", "fatto": "Diciassette G4M arrivarono dalle montagne a sud e sganciarono prima di essere attaccati. Qui le due ondate, nove e poi otto da nord-ovest, sono una scelta del gioco: quel giorno era una formazione sola", "fonti": ["F38"]},
-  {"campo": "gruppi.zero_a", "fatto": "Nove Zero di scorta. Qui sono cinque, tre e uno", "fonti": ["F38"]},
-  {"campo": "gruppi.altri", "fatto": "I Wildcat erano fra dodici e quattordici: quattro andarono sui bombardieri, circa dieci sugli Zero. Qui sono sette in tutto", "fonti": ["F38"]},
+  {"campo": "ambiente.ora", "fatto": "Verso le 11:24 la formazione era sopra Henderson; i Wildcat erano decollati circa mezz'ora prima", "fonti": ["F42"]},
+  {"campo": "gruppi.betty_a", "fatto": "Diciassette G4M arrivarono dalle montagne a sud e sganciarono prima di essere attaccati. Qui le due ondate, nove e poi otto da nord-ovest, sono una scelta del gioco: quel giorno era una formazione sola", "fonti": ["F42"]},
+  {"campo": "gruppi.zero_a", "fatto": "Nove Zero di scorta. Qui sono cinque, tre e uno", "fonti": ["F42"]},
+  {"campo": "gruppi.altri", "fatto": "I Wildcat erano fra dodici e quattordici: quattro andarono sui bombardieri, circa dieci sugli Zero. Qui sono sette in tutto", "fonti": ["F42"]},
   {"campo": "inneschi.bandiera", "fatto": "Alla Pagoda una bandiera bianca voleva dire bombardieri in arrivo, una nera nemico sopra il campo o a due minuti, nessuna bandiera niente in vista", "fonti": ["F18"]},
-  {"campo": "inneschi.muso_giu", "fatto": "Dall'avviso degli avvistatori all'arrivo passavano circa quaranta minuti, e il Wildcat ne impiegava quasi altrettanti a salire a trentamila piedi. Le quote del gioco sono molto più basse", "fonti": ["F40", "F10"]},
-  {"campo": "inneschi.sopra_a", "fatto": "La regola della squadriglia: attaccare i bombardieri dall'alto o di lato dall'alto, lontano dal cannone di coda, e con gli Zero una raffica o due e via", "fonti": ["F39", "F20"]},
+  {"campo": "inneschi.muso_giu", "fatto": "Dall'avviso degli avvistatori all'arrivo passavano circa quaranta minuti, e il Wildcat ne impiegava quasi altrettanti a salire a trentamila piedi. Le quote del gioco sono molto più basse", "fonti": ["F44", "F10"]},
+  {"campo": "inneschi.sopra_a", "fatto": "La regola della squadriglia: attaccare i bombardieri dall'alto o di lato dall'alto, lontano dal cannone di coda, e con gli Zero una raffica o due e via", "fonti": ["F43", "F20"]},
   {"campo": "inneschi.la_benzina", "fatto": "Una bomba diede fuoco al carburante e agli aerei a terra", "fonti": ["F20", "F10"]},
-  {"campo": "inneschi.uno_dietro", "fatto": "Un capitano dei Marines fu attaccato da uno Zero mentre entrava nel circuito di atterraggio: la contraerea lo coprì, lui diede motore, tirò su le ruote a mano e andò a prenderlo sopra Lunga", "fonti": ["F37", "F38"]},
-  {"campo": "esito", "fatto": "Dei bombardieri due caddero, uno finì in mare e uno scese a Buka; non tornarono tre Zero; i Marines persero un Wildcat", "fonti": ["F38"]}
+  {"campo": "inneschi.uno_dietro", "fatto": "Un capitano dei Marines fu attaccato da uno Zero mentre entrava nel circuito di atterraggio: la contraerea lo coprì, lui diede motore, tirò su le ruote a mano e andò a prenderlo sopra Lunga", "fonti": ["F41", "F42"]},
+  {"campo": "esito", "fatto": "Dei bombardieri due caddero, uno finì in mare e uno scese a Buka; non tornarono tre Zero; i Marines persero un Wildcat", "fonti": ["F42"]}
  ]
 }

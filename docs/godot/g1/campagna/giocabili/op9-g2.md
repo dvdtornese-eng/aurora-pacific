@@ -24,8 +24,8 @@
 | due | 1 a6m | -60, +55, +4 da giocatore |  |  | 72 | segui giocatore |
 | tre | 1 a6m | -70, -60, +6 da giocatore |  |  | 72 | segui giocatore |
 | testa | 2 f6f | 9500, 1500 | 4200 | 280 | 130 | attacca giocatore, due, tre |
-| nord | 4 tbf | 11700, -8800 | 2100 | 235 | 77 | bombarda hangar_1, hangar_2, hangar_3, hangar_4 |
-| sud | 4 tbf | 11700, 8800 | 2100 | 306 | 77 | bombarda fila_1, fila_2, fila_3, fila_4 |
+| nord | 3 tbf | 11700, -8800 | 2100 | 235 | 77 | bombarda hangar_1, hangar_2, hangar_3 |
+| sud | 3 tbf | 11700, 8800 | 2100 | 306 | 77 | bombarda fila_1, fila_2, fila_3 |
 | bassi | 2 f6f | 5200, -4200 | 900 | 231 | 115 | mitraglia hangar_1, hangar_2, hangar_3, hangar_4 |
 | altri_bassi | 2 f6f | 6200, -4600 | 1000 | 233 | 115 | mitraglia hangar_1, hangar_2, hangar_3, hangar_4 |
 
@@ -59,13 +59,11 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:20 | cade nord (giocatore) |  |
 | 2:44 | cade nord (giocatore) |  |
 | 2:52 |  | ragazzo: «Li sento! Tutti a terra! Giù, giù!» |
-| 3:08 | cade nord (giocatore) |  |
 | 3:22 |  | io: «Cadono le bombe. Da quassù non fanno rumore.» |
 | 3:28 | entra bassi |  |
 | 3:43 | bersaglio perso: fila_1 |  |
 | 3:43 | bersaglio perso: fila_2 |  |
 | 3:43 | bersaglio perso: fila_3 |  |
-| 3:43 | bersaglio perso: fila_4 |  |
 | 3:43 | comincia la fase dopo_le_bombe |  |
 | 3:43 | punto di ripresa |  |
 | 3:44 |  | meccanico: «Gli hangar sono in piedi! Non c'è più un vetro, ma sono in piedi!» |
@@ -87,12 +85,12 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Bersagli in piedi | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|---|
-| fermo | sconfitta | 3:53 | 0 | 0 su 8 | 100% | 0 |
-| medio | vittoria | 5:05 | 5 | 4 su 8 | 94% | 3 |
-| bravo | vittoria | 4:53 | 7 | 5 su 8 | 97% | 3 |
-| ragazzi | vittoria | 5:06 | 5 | 4 su 8 | 94% | 3 |
-| asso | vittoria | 4:48 | 8 | 6 su 8 | 99% | 3 |
-| indeciso | vittoria | 5:47 | 3 | 3 su 8 | 84% | 1 |
+| fermo | sconfitta | 3:53 | 0 | 2 su 8 | 100% | 0 |
+| medio | vittoria | 5:05 | 4 | 5 su 8 | 94% | 3 |
+| bravo | vittoria | 4:53 | 7 | 7 su 8 | 97% | 3 |
+| ragazzi | vittoria | 5:06 | 4 | 5 su 8 | 94% | 3 |
+| asso | vittoria | 5:00 | 8 | 8 su 8 | 99% | 3 |
+| indeciso | vittoria | 5:47 | 3 | 5 su 8 | 84% | 2 |
 | abbattuto | sconfitta | 1:25 | 0 | 8 su 8 | 0% | 0 |
 
 ## Che cosa è storico

@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "sganciata", "fai": "bombe", "su": ["shokaku"]},
+  {"finche": "ritorno", "fai": "vai", "dove": "fuga", "quota": 60},
+  {"finche": "ferma", "fai": "vai", "dove": "hornet", "quota": 420},
+  {"finche": "ruote", "fai": "vai", "dove": "enterprise", "quota": 260},
+  {"fai": "atterra", "su": "enterprise"}
+ ]
+}

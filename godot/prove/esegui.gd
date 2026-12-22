@@ -1,5 +1,6 @@
 extends Node
 ## Tutte le prove, con un comando solo:  strumenti/prova.sh [parte del percorso]
+## --salta=PARTE,PARTE: queste no. Serve a chi ha già provato lo stesso file con gli stessi dati e lo stesso motore: una partita con lo stesso seme non cambia
 ## --coda=CARTELLA: più processi si dividono le prove, ognuno prende la prossima ancora libera (strumenti/prova.sh ne lancia quattro)
 ## --parte=1/4 una prova ogni quattro a partire dalla prima, per chi le lancia su computer diversi
 ## 1) compila ogni script e ogni shader del progetto (Godot, da solo, non lo fa: con un errore di sintassi esce «senza errori»)
@@ -22,7 +23,10 @@ func _ready() -> void:
 	Impostazioni.salva_su_disco = false
 	OS.add_logger(_ascolto)
 	var filtro: String = ""
+	var salta: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--salta="):
+			salta = a.trim_prefix("--salta=").split(",", false)
 		if a.begins_with("--filtro="):
 			filtro = a.get_slice("=", 1)
 		if a.begins_with("--parte="):
@@ -36,6 +40,10 @@ func _ready() -> void:
 		await get_tree().process_frame
 	for via: String in tutti:
 		if via.begins_with("res://prove/") and via.get_file().begins_with("prova_") and via.ends_with(".gd") and (filtro == "" or via.contains(filtro)):
+			if Array(salta).any(func(s: String) -> bool: return via.contains(s)):
+				_viste += 1
+				print("  saltata ", via.trim_prefix("res://prove/"))
+				continue
 			await _esegui(via)
 	OS.remove_logger(_ascolto)
 	if _viste == 0:

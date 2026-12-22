@@ -5,6 +5,7 @@ extends Node3D
 ##   lancia(tipo, pos, verso, scala) -> id  un effetto a mano, per filmati e prove; i tipi sono in scoppi/ricette.gd
 ##   spegni(id)                             un incendio smette di bruciare
 ##   svuota()
+##   mostra(cosa, dove)                     prima di volare, in una vista nascosta: disegna una volta ciò che comparirà solo in battaglia
 ## Posizioni in coordinate vere, sempre. Documento: docs/godot/g1/effetti/LEGGIMI.md
 
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
@@ -12,6 +13,10 @@ const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo u
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
+
+## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
+## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -31,6 +36,7 @@ var danni: DanniVisibili = DanniVisibili.new()
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
+var _cielo: Node
 var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
 var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogni aereo visto: resta anche quando l'aereo non c'è più
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
@@ -86,7 +92,7 @@ func imposta_scena(s: ScenaVolo) -> void:
 	metti_viste(s.viste)
 	_isole = s.pezzi.get(&"isole")
 	chiazze.metti_oceano(s.pezzi.get(&"oceano"))
-	rovesci.cielo = s.pezzi.get(&"cielo")
+	_cielo = s.pezzi.get(&"cielo")
 	rovesci.nuvole = s.pezzi.get(&"nuvole")
 	if not Sessione.partita_iniziata.is_connected(_partita_iniziata):
 		Sessione.partita_iniziata.connect(_partita_iniziata)
@@ -141,6 +147,35 @@ func svuota() -> void:
 	_da_spegnere.clear()
 
 
+## i nomi sono in DA_MOSTRARE, uno per fotogramma; serve un aereo in `viste`, uno solo: lo shader è lo stesso per tutti. Poi si butta via tutto
+func mostra(cosa: StringName, dove: Vector3) -> void:
+	var sul_mare := Vector3(dove.x, 0.0, dove.z * 3.0)
+	match cosa:
+		&"scie": nastri.mostra(dove)
+		&"rottami", &"monconi":
+			for chi: int in viste:
+				var t: Rottami.Tipo = _tipo(chi)
+				if t == null:
+					continue
+				if cosa == &"rottami":
+					rottami.esplodi(t, Transform3D(Basis.IDENTITY, dove), Vector3.ZERO, chi, t.tutti(), 0.2)
+				else:
+					danni.perdi(viste[chi], t, pezzi_di(&"ala_sx", Vector3.LEFT, t.apertura))
+				break
+			rottami.fotogramma()
+			danni.fotogramma()
+		&"siluri":
+			chiazze.prendi_onde(scie.materiale)
+			scie.corre(-1, sul_mare, Vector3.RIGHT * 20.0)
+			scie.fotogramma()
+		&"notte":
+			notte.luci.comincia()
+			notte.luci.alone(dove, 6.0, 1.0, LuciNotte.LAMPADA)
+			notte.luci.finisci()
+		&"rovescio": rovesci.mostra(sul_mare)
+		&"gocce": vetro.mostra(self, dove)
+
+
 func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
 	aerei.fotogramma()
@@ -171,7 +206,11 @@ func fotogramma(_delta: float) -> void:
 func _bagna() -> void:
 	var vista: VistaMezzo = viste.get(aerei.giocatore)
 	var in_cabina: bool = _scena != null and _scena.regia.vista == Regia.Vista.CABINA and vista != null and _scena.regia.soggetto == vista
-	var piove: float = smoothstep(1.35, 2.0, Mondo.livello)
+	if _cielo != null:
+		_cielo.set(&"in_cabina", in_cabina)       # lì l'acqua sta sul vetro: le righe del cielo passerebbero davanti al cruscotto
+	var piove: float = smoothstep(1.35, 2.0, Mondo.livello_qui())
+	if vista != null:
+		piove *= 1.0 - smoothstep(Pioggia.FINE_PIOGGIA.x, Pioggia.FINE_PIOGGIA.y, vista.mezzo.pos.y)      # sopra le nuvole non piove
 	if in_cabina and piove < 0.6 and rovesci.nuvole != null:
 		piove = maxf(piove, 0.6 * smoothstep(0.1, 0.5, rovesci.nuvole.call(&"densita", vista.mezzo.pos)))
 	vetro.fotogramma(vista, in_cabina, piove)
@@ -236,9 +275,9 @@ func evento(e: Evento) -> void:
 			if _aereo(e.chi):
 				aerei.perdita(e.chi, e.forza, SulModello.punto(_vista(e.chi), _vista(e.chi).global_transform.affine_inverse() * Mondo.in_scena(e.pos)))
 		Evento.Tipo.FUMO:
-			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi)) if _aereo(e.chi) else Vector3.ZERO)
+			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi), _locale(e)) if _aereo(e.chi) else Vector3.ZERO)
 			if _aereo(e.chi) and e.nome == &"olio":
-				danni.olio(_vista(e.chi), _tipo(e.chi))
+				danni.olio(_vista(e.chi), _tipo(e.chi), _locale(e))
 			elif _aereo(e.chi) and e.nome == &"nero":
 				danni.brucia(_vista(e.chi), _tipo(e.chi), &"motore", 0.55 * e.forza)
 		Evento.Tipo.MOTORE_FERMO: scoppi.colpetto(&"granata", _sul_mezzo(e), 0.8, Vector3.UP, e.vel)
@@ -390,7 +429,7 @@ func _tipo(chi: int) -> Rottami.Tipo:
 func _incendio(e: Evento) -> void:
 	if _aereo(e.chi):
 		_annerisce(e)
-		aerei.fuoco(e.chi, e.forza, SulModello.motore(_vista(e.chi)) if e.nome == &"motore" else _locale(e, &"serbatoi"))
+		aerei.fuoco(e.chi, e.forza, SulModello.motore(_vista(e.chi), _locale(e)) if e.nome == &"motore" else _locale(e, &"serbatoi"))
 		return
 	if _vista(e.chi) is VistaNave:
 		if e.forza > 0.0:
