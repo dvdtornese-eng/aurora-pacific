@@ -62,6 +62,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
 | op8-m3 «Dove sono le portaerei» | F6F Hellcat | 4.5 minuti | [op8-m3.md](giocabili/op8-m3.md) |
+| op8-s1 «Catapultati su Saipan» | P-47D Thunderbolt | 5.5 minuti | [op8-s1.md](giocabili/op8-s1.md) |
 | op9-g1 «Venti Zero per l'esca» | A6M Zero | 6.5 minuti | [op9-g1.md](giocabili/op9-g1.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
 | op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
@@ -332,6 +333,7 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 - I posti sono sette, da 0 (il primo a partire) a 6 (a poppa), 14 metri l'uno dall'altro; un gruppo occupa quello scritto e i successivi. Il controllo rifiuta due aerei nello stesso posto.
 - Dal formato 8 `"lato": -5` in `sul_ponte` sposta la fila di tanti metri a dritta (o a sinistra, col meno): serve a chi ha le ali larghe. L'isola comincia a 6 metri dalla mezzeria e l'ala di un B-25 arriva a 10,3. Al massimo 6.
 - Dal **formato 10** `"fermi": true` lascia il gruppo parcheggiato: la nave se lo porta dietro, nessuno parte e nessun `compito` comincia. Solo per loro i posti continuano verso prua, da -1 a -9 (il -9 è a 42 metri dalla prua). Sono ostacoli veri: chi li prende correndo è perduto, chi manca i cavi ha circa ottanta metri per staccarsi e passarci sopra. Le ali dell'SBD non si piegano: due aerei affiancati allo stesso posto si toccano, quindi si sfalsano (`op4-m3`: posti da -9 a -7 con `lato` -4, -6 e -5 con `lato` 4).
+- Dal **formato 14** `"sul_ponte": { "nave": "manila_bay", "catapulta": true }`, senza `posto`: un aereo solo comincia agganciato alla catapulta di prua. Resta fermo finché non dà motore; dopo 1,2 secondi a tutto motore parte da solo, 22 metri fino a 36 m/s rispetto alla nave, e il muso non si comanda finché non lascia il ponte. Serve a chi di corsa non ce la farebbe: un P-47 da una portaerei di scorta a 15 nodi. Esce un po' sotto la velocità di volo e affonda di qualche metro prima di salire. Un compagno `in_attesa` può entrare sulla catapulta quando chi c'era è già lontano. L'evento resta `DECOLLO` `ponte`.
 - Davanti al posto 0 ci sono 145 metri. A pieno carico, con la nave a 25 nodi, un F4F ne usa circa 100, SBD e TBF tra 134 e 139: **la nave deve correre**. Ferma, un TBF dal posto 0 finisce in mare.
 - I gruppi del computer partono uno alla volta, circa uno ogni 10 secondi, poi vanno dritti e piano sulla rotta della nave finché sono in formazione: cinque SBD dietro al giocatore sono riuniti dopo un minuto e tre quarti. Solo allora cominciano il loro `compito`; una seconda azione `compito` nel frattempo vale da quel momento. Il giocatore parte quando vuole, ma chi sta dietro aspetta lui.
 - `velocita` è quella di crociera dopo la riunione. Per il giocatore non serve.
@@ -356,7 +358,7 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 - Giocatori finti (`copioni/<id>.mjs`): `{ fai: 'atterra', su: 'henderson', velocita: 55 }`, poi `{ fai: 'fermo', velocita: 0, finche: … }`, poi `{ fai: 'parti' }`.
 - Pilota di prova (`piloti/<id>.json`): `{"fai": "atterra", "su": "henderson"}` o una portaerei, `{"fai": "parti"}`, e per i siluri `{"fai": "silura", "su": ["brisbane"]}`.
 
-**Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. Niente catapulta: i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE]. La prova a secco conosce l'atterraggio (`a_terra`) ma non il `sentiero`, che è sempre falso: i suoi inneschi vanno in `solo_vero`.
+**Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. La catapulta c'è solo dal formato 14: nel 1942 i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE]. La prova a secco conosce l'atterraggio (`a_terra`) ma non il `sentiero`, che è sempre falso: i suoi inneschi vanno in `solo_vero`.
 
 **A secco.** Il giocatore finto ha il passo `apponta` (`nave`, `errori: [[da_m, a_m, 'alto'], …]` = che cosa gli dicono le palette e dove, `manca` = quante volte tocca senza cavo, `ruote_a_m` = quando si ricorda del carrello): fa scattare `sentiero`, `a_terra`, `TOCCO` e `AGGANCIO`. Nel motore vero il copione del pilota di prova usa `atterra` con `su` la portaerei.
 

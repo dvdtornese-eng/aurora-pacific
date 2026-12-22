@@ -19,6 +19,7 @@ const MISURE: Dictionary[StringName, Array] = {
 ## le lunghezze fuori tutto delle navi che hanno un nome, m
 const LUNGHE: Dictionary[StringName, float] = {
 	&"hiryu": 227.0, &"soryu": 227.0, &"akagi": 260.0, &"kaga": 247.0, &"lexington": 270.0, &"yorktown": 246.0, &"haruna": 222.0,
+	&"casablanca": 156.0,
 	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0,
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
 	&"pbm": 19.2, &"lvt": 11.0,                       # sull'acqua: finché si vedono il Catalina e l'Higgins valgono le loro misure

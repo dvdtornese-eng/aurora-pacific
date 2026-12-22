@@ -23,6 +23,9 @@ const QUOTA_VOLO: float = 2.4          ## m sopra le ruote a riposo: oltre si vo
 const VEL_MAX: float = 70.0
 const VEL_FUORI: float = 20.0          ## m/s: oltre, chi esce di pista o prende un ostacolo è perduto (velSchianto)
 const OLTRE_PISTA: Vector2 = Vector2(14.0, 25.0)   ## m d'erba oltre il lato e oltre i capi in cui si può ancora rullare
+const CAT_CORSA: float = 22.0          ## m di corsa della catapulta idraulica di prua (H 2-1 delle portaerei di scorta: 73 piedi)
+const CAT_VEL: float = 36.0            ## m/s rispetto alla nave alla fine della corsa: circa 70 nodi [DA VERIFICARE per un P-47]
+const CAT_MOTORE: float = 1.2          ## s a tutto motore, poi l'ufficiale fa scattare
 const GANCIO: float = 5.0              ## m dietro le ruote principali
 const BOLTER_DOPO: float = 6.0         ## m oltre l'ultimo cavo: mancato
 const FERMA_IN: float = 60.0           ## m: il gioco web dice 55, 60, 66 e 72 secondo il cavo; qui uno per tutti
@@ -60,6 +63,9 @@ var assetto: float = 0.0               ## rad, muso su
 var cavo: int = 0                      ## quello che lo tiene, dal primo da poppa; 0 = nessuno
 var atterra: bool = false              ## è sceso dal cielo: il gancio cerca un cavo. Chi parte ha i cavi abbassati
 var successo: StringName = &""         ## che cosa è successo in questo passo: cavo, mancato, vola, urto, fuori. Lo legge Portaerei
+
+var catapulta: float = 0.0             ## m di corsa che restano sulla catapulta; 0 = non c'è, o ha già lasciato
+var _al_massimo: float = 0.0           ## s da quando chi è sulla catapulta ha dato tutto motore
 
 var in_aria: bool = false              ## oltre il bordo, ma ancora troppo lento per volare
 var px: float = 0.0
@@ -130,7 +136,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 
 func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt: float) -> void:
 	var posate: bool = sopra <= 0.02
-	if v > 0.3:                             # da fermo non gira su sé stesso
+	if v > 0.3 and catapulta <= 0.0:                             # da fermo non gira su sé stesso
 		muso += destra * 0.8 * clampf(v / 10.0, 0.3, 1.0) / (1.0 + v / 40.0) * (1.0 if posate else 0.4) * dt
 	var rotta: float = ponte.rotta + muso
 	var fx: float = Numeri.sen(rotta)
@@ -159,6 +165,8 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 	if cavo > 0:
 		acc = -_frena                       # il cavo decide tutto, anche col motore al massimo
 	v = clampf(v + acc * dt, 0.0, VEL_MAX)
+	if catapulta > 0.0:
+		_tira(gas, dt)
 	if cavo > 0 and v < 1.0:
 		v = 0.0
 		cavo = 0
@@ -176,6 +184,18 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 		_lascia_il_ponte(fx, fz)
 	_scrivi(a, aria)
 	a.giri = 0.25 + 0.75 * gas
+
+
+## sulla catapulta: fermo finché il motore non è al massimo da CAT_MOTORE secondi, poi una spinta sola fino alla fine della corsa
+func _tira(gas: float, dt: float) -> void:
+	muso = 0.0
+	if catapulta >= CAT_CORSA:
+		v = 0.0
+		_al_massimo = _al_massimo + dt if gas > 0.0 else 0.0
+		if _al_massimo < CAT_MOTORE:
+			return
+	v = CAT_VEL * sqrt(maxf(0.002, 1.0 - catapulta / CAT_CORSA))      # spinta costante: circa tre volte il peso
+	catapulta = maxf(0.0, catapulta - v * dt)
 
 
 ## contro l'isola, un altro aereo o fuori pista: piano ci si ferma lì, di corsa è finita
