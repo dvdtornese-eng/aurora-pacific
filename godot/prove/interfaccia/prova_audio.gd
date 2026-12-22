@@ -150,3 +150,16 @@ func prova_cambiare_un_suono_e_una_riga() -> void:
 	uguale(nuova.scheda(&"flak").flussi[0].resource_path, "res://audio/suoni/sirena.ogg", "e suona il file nuovo")
 	(d["suoni"]["flak"] as Dictionary)["file"] = ["che_non_ce"]
 	verifica(not TabellaSuoni.da_dizionario(d).errori.is_empty(), "un file che manca si vede")
+
+
+## 22/12: le voci alla radio uscivano distorte. La saturazione non si accende e la banda resta larga abbastanza da capire le parole
+func prova_radio_senza_distorsione() -> void:
+	BusAudio.prepara()
+	BusAudio.radio(true)
+	verifica(BusAudio.acceso(&"Voci", "radio_alti") and BusAudio.acceso(&"Voci", "radio_bassi"), "la banda della radio si sente")
+	verifica(not BusAudio.acceso(&"Voci", "radio_sporco"), "niente OVERDRIVE sulle voci")
+	BusAudio.radio(false)
+	var timbri: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/suoni.json"))["radio"]["timbri"]
+	for chi: String in timbri:
+		if timbri[chi]["radio"]:
+			verifica(float(timbri[chi]["alti_hz"]) <= 250.0 and float(timbri[chi]["bassi_hz"]) >= 3600.0, "%s: banda %s-%s Hz" % [chi, timbri[chi]["alti_hz"], timbri[chi]["bassi_hz"]])

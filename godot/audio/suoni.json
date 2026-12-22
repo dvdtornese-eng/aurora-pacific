@@ -20,8 +20,8 @@
   "voci": { "controllo": "terra", "torre": "terra", "terra": "terra", "mitragliere": "interfono", "io": "interfono", "secondo": "interfono", "puntatore": "interfono" },
   "altre": "aereo",
   "timbri": {
-   "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
-   "aereo": { "radio": true, "alti_hz": 360, "bassi_hz": 3100, "sporco": 0.28, "fruscio_db": 0, "voce_db": 7, "sotto": ["radio_motore"] },
+   "terra": { "radio": true, "alti_hz": 220, "bassi_hz": 3800, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
+   "aereo": { "radio": true, "alti_hz": 220, "bassi_hz": 3800, "sporco": 0.28, "fruscio_db": 0, "voce_db": 7, "sotto": ["radio_motore"] },
    "interfono": { "radio": false, "voce_db": -4, "sotto": ["interfono_vento", "interfono_motore"] }
   },
   "nomi": { "controllo": "MIDWAY", "capo": "LEADER", "tre": "RED THREE", "quattro": "RED FOUR", "sei": "SIX", "otto": "EIGHT", "mitragliere": "GUNNER", "gregario": "WINGMAN", "due": "TWO", "torre": "TOWER", "terra": "BASE", "pilota-usa": "LEADER" },
