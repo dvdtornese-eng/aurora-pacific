@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Tramonto: tutto controluce, il mare di rame.",
+ "id": "op8-m4",
+ "comandi_fermi": true,
+ "vero": "L'attacco al tramonto del 20 giugno 1944; gli Avenger della Belleau Wood contro la Hiyo.",
+ "inventato": "Gli equipaggi e le parole; le distanze, molto accorciate.",
+ "inquadrature": [
+  {"dura": 4.0, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [330, 12, -120], "a": [300, 11, -96], "guarda": [0, 18, 0], "fov": [42, 39], "mano": 0.3, "in_piedi": {"da": [430, 18, -150], "a": [396, 16, -124], "guarda": [0, 30, 0], "fov": [50, 47]}, "nota": "La Hiyo di fianco contro il sole che scende: una sagoma nera sul mare di rame. Suono: solo il mare, poi motori lontani."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [9, 1.6, -15], "a": [7.6, 1.4, -12.6], "guarda": [-4, 0, 10], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [7, 2.6, -20], "a": [6, 2.2, -17], "guarda": [-2, 0, 6], "fov": [56, 52]}, "nota": "L'Avenger da davanti, illuminato in faccia dal tramonto; dietro il cielo è già blu scuro. Suono: il motore."},
+  {"dura": 2.6, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-14, 2.6, 15], "a": [-12, 2.2, 12.6], "guarda": [2, 0, -14], "fov": [44, 40], "mano": 0.25, "in_piedi": {"da": [-9, 4, 20], "a": [-8, 3.6, 17], "guarda": [1, -1, -14], "fov": [56, 52]}, "nota": "Dietro al Due: davanti a lui, piccole, le navi nel riflesso del sole. Suono: due motori."},
+  {"dura": 2.0, "camera": "legata", "chi": "nave_3", "assetto": "rotta", "da": [190, 14, -150], "a": [172, 13, -132], "guarda": [0, 20, 0], "fov": [40, 37], "mano": 0.35, "in_piedi": {"da": [230, 18, -190], "a": [208, 16, -168], "guarda": [0, 28, 0], "fov": [50, 47]}, "nota": "L'incrociatore di scorta, controluce. Suono: un allarme a bordo, lontano."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3, 14], "guarda": [0, -1.6, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.6, 4, 18.5], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore, dritti dentro il tramonto. La camera si ferma dove comincia il gioco. Suono: il vento."}
+ ]
+}

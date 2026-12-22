@@ -7,9 +7,18 @@ Voce «ritocchi_pelle» della ricetta (metri, sistema del gioco; valgono anche p
   verso     [x, y, z] facoltativo: solo le facce che guardano da quella parte
   fai       "spiana"   toglie dalla mappa delle normali l'ammaccatura larga e tiene righe e chiodi
             "copia"    ridipinge in tutte le livree col colore preso «da» [dx, dy, dz] più in là
+            "vernicia" dà in tutte le livree un «colore» opaco («ruvido», 0,8) al metallo che da dentro la cabina non si deve vedere
+            "liscia"   rifà le normali dei «nodi» (senza scatola): curve morbide, spigoli vivi oltre «angolo» gradi (35). Dove un alettone è
+                       stato tagliato dall'ala la luce faceva una conca finta
+            "cuci"     nei «nodi» salda i bordi aperti che combaciano a meno di «presa» metri (0,0025), anche dove a un lato lungo ne
+                       corrispondono tanti corti: da lontano Godot semplifica i due lati ognuno a modo suo e si apre una fessura
+            "fondo"    chiude di nero un muso cavo che si vede dalla presa d'aria: tubo fra le due «sezioni» z della fusoliera, tappo dietro
+            "tappo"    mette un pezzo di pelle liscia dietro un buco tagliato male sotto l'ala («dentro» metri all'interno, colore preso lì intorno)
+  affusola  {"z": […], "k": […]} facoltativo: stringe la scatola in x lungo z (k = 1 larga intera), come nei pezzi
   sfuma     metri di passaggio al bordo della scatola (0,03)
 Si può rilanciare: «spiana» su una pelle già piana non cambia niente, «copia» rimette lo stesso colore."""
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -39,7 +48,7 @@ def triangoli(glb):
     return np.concatenate(pos), np.concatenate(uv)
 
 
-def punti(pos, uv, lato, scatola, verso=None):
+def punti(pos, uv, lato, scatola, verso=None, affusola=None):
     """i punti della texture che cadono nella scatola: righe, colonne, posizione nello spazio"""
     s = np.array(scatola, float)
     n = np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
@@ -55,6 +64,7 @@ def punti(pos, uv, lato, scatola, verso=None):
         b = np.linalg.solve(m, np.stack([x + .5 - q[0, 0], y + .5 - q[0, 1]]))
         w = np.stack([1 - b[0] - b[1], b[0], b[1]], 1); d = (w > -.02).all(1)
         p = w[d] @ pos[t]; e = ((p >= s[:, 0]) & (p <= s[:, 1])).all(1)
+        if affusola: e &= np.abs(p[:, 0]) <= np.abs(s[0]).max() * np.interp(p[:, 2], affusola['z'], affusola['k'])
         righe.append(y[d][e] % lato); colonne.append(x[d][e] % lato); dove.append(p[e])
     return (np.concatenate(righe), np.concatenate(colonne), np.concatenate(dove)) if righe else (np.zeros(0, int), np.zeros(0, int), np.zeros((0, 3)))
 
@@ -77,6 +87,18 @@ def spiana(img, pos, uv, voce):
     return Image.fromarray(np.clip(np.round(a), 0, 255).astype(np.uint8)), len(r)
 
 
+def allarga(a, r, c, uv, passi=12):
+    """il colore nuovo esce anche nei vuoti attorno alla pelle: da lontano la texture si rimpicciolisce e lì tornava il colore di prima"""
+    from PIL import ImageDraw
+    from scipy.ndimage import distance_transform_edt
+    y0, y1, x0, x1 = max(r.min() - passi, 0), min(r.max() + passi + 1, len(a)), max(c.min() - passi, 0), min(c.max() + passi + 1, a.shape[1])
+    pelle = Image.new('1', (x1 - x0, y1 - y0)); penna = ImageDraw.Draw(pelle)
+    for t in uv.astype(float) * a.shape[1] - (x0, y0):
+        if (t.max(0) >= 0).all() and (t.min(0) <= (x1 - x0, y1 - y0)).all(): penna.polygon([tuple(q) for q in t], fill=1, outline=1)
+    nuovo = np.ones((y1 - y0, x1 - x0), bool); nuovo[r - y0, c - x0] = False; lontano, (i, j) = distance_transform_edt(nuovo, return_indices=True)
+    vuoto = nuovo & ~np.array(pelle) & (lontano <= passi); a[y0:y1, x0:x1][vuoto] = a[y0:y1, x0:x1][i[vuoto], j[vuoto]]
+
+
 def copia(img, pos, uv, voce):
     from scipy.spatial import cKDTree
     a = np.asarray(img).astype(np.float32).copy(); da = np.array(voce['da'], float); s = np.array(voce['scatola'], float)
@@ -84,8 +106,154 @@ def copia(img, pos, uv, voce):
     fr, fc, fonte = punti(pos, uv, img.width, (s + da[:, None] + np.array([[-.03, .03]])).tolist(), voce.get('verso'))
     if not len(r) or not len(fr): raise SystemExit(f'ritocca: niente da copiare per {voce["scatola"]}')
     vicino = cKDTree(fonte).query(dove + da)[1]; p = peso(dove, voce['scatola'], voce.get('sfuma', .03))[:, None]
-    a[r, c] = a[r, c] * (1 - p) + a[fr[vicino], fc[vicino]] * p
+    a[r, c] = a[r, c] * (1 - p) + a[fr[vicino], fc[vicino]] * p; allarga(a, r, c, uv)
     return Image.fromarray(np.clip(np.round(a), 0, 255).astype(np.uint8)), len(r)
+
+
+def vernicia(img, pos, uv, voce, tinta):
+    a = np.asarray(img).copy()
+    r, c, _ = punti(pos, uv, img.width, voce['scatola'], voce.get('verso'), voce.get('affusola'))
+    if not len(r): raise SystemExit(f'ritocca: nessun punto nella scatola {voce["scatola"]}')
+    a[r, c] = np.where(np.array(tinta) < 0, a[r, c], tinta)          # -1 = lascia com'è (l'ombra nella mappa orm)
+    allarga(a, r, c, uv)
+    return Image.fromarray(a.astype(np.uint8)), len(r)
+
+
+def tinta_di(voce, file):
+    """il colore della voce nelle livree; nella mappa orm (ombra, ruvido, metallo) ruvido e niente metallo"""
+    if file.stem.endswith('_orm'): return [-1, round(voce.get('ruvido', .8) * 255), 0]
+    return [int(voce['colore'][i:i + 2], 16) for i in (1, 3, 5)]
+
+
+def liscia(via, nodi, angolo=35.0):
+    """normali nuove per i nodi: ogni spigolo di faccia prende la media delle facce vicine che piegano meno di «angolo»"""
+    from cruscotto import Glb
+    g = Glb(via); fatti = 0
+    for n in g.j['nodes']:
+        if 'mesh' not in n or n['name'].split('_')[0] not in nodi: continue
+        for p in g.j['meshes'][n['mesh']]['primitives']:
+            a = p['attributes']; quali = g.dati[p['indices']].ravel().astype(int); P, U = g.dati[a['POSITION']][quali], g.dati[a['TEXCOORD_0']][quali]
+            f = np.cross(P[1::3] - P[::3], P[2::3] - P[::3]); piena = np.linalg.norm(f, axis=1)[:, None]; verso = f / (piena + 1e-12)
+            _, punto = np.unique(np.round(P, 4), axis=0, return_inverse=True); punto = punto.ravel(); ordine = np.argsort(punto, kind='stable')
+            N = np.empty_like(P)
+            for gruppo in np.split(ordine, np.flatnonzero(np.diff(punto[ordine])) + 1):
+                t = gruppo // 3; vicine = verso[t] @ verso[t].T > np.cos(np.radians(angolo)); N[gruppo] = vicine @ f[t]
+            storte = np.linalg.norm(N, axis=1) < 1e-12; N[storte] = verso[np.flatnonzero(storte) // 3]
+            N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
+            tutto, indici = np.unique(np.concatenate([P, np.round(N, 4), U], 1).astype(np.float32), axis=0, return_inverse=True)
+            a['POSITION'], a['NORMAL'], a['TEXCOORD_0'] = g.nuovo(tutto[:, :3], 'VEC3'), g.nuovo(tutto[:, 3:6], 'VEC3'), g.nuovo(tutto[:, 6:], 'VEC2')
+            p['indices'] = g.nuovo(indici.ravel().astype(np.uint32 if len(tutto) > 65535 else np.uint16), 'SCALAR'); fatti += len(indici) // 3
+    g.scrivi(via); return fatti
+
+
+def bordi(t):
+    e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1); u, quante = np.unique(e, axis=0, return_counts=True)
+    return u[quante == 1]
+
+
+def ventaglio(giro, q):
+    """triangoli di un poligono quasi piatto con punti in fila sui lati: si taglia ogni volta l'orecchio meno sottile"""
+    giro = list(giro); fuori = []
+    n = sum(np.cross(q[giro[i]] - q[giro[0]], q[giro[(i + 1) % len(giro)]] - q[giro[0]]) for i in range(len(giro))); n = n / (np.linalg.norm(n) + 1e-15)
+
+    def bonta(i):
+        a, b, c = (q[giro[(i + k) % len(giro)]] for k in (-1, 0, 1)); area = np.cross(b - a, c - a) @ n
+        return area / (max(np.linalg.norm(b - a), np.linalg.norm(c - b), np.linalg.norm(a - c)) ** 2 + 1e-15)
+    while len(giro) > 3:
+        i = max(range(len(giro)), key=bonta); fuori.append((giro[i - 1], giro[i], giro[(i + 1) % len(giro)])); giro.pop(i)
+    return fuori + [tuple(giro)]
+
+
+def cuci(via, nodi, presa=.0025):
+    from cruscotto import Glb
+    from scipy.spatial import cKDTree
+    g = Glb(via); fatti = 0
+    for nodo in g.j['nodes']:
+        if 'mesh' not in nodo or nodo['name'].split('_')[0] not in nodi: continue
+        p = g.j['meshes'][nodo['mesh']]['primitives'][0]; a = p['attributes']; quali = [a[k] for k in ('POSITION', 'NORMAL', 'TEXCOORD_0')]
+        P, N, U = (g.dati[k].astype(float) for k in quali); I = g.dati[p['indices']].reshape(-1, 3).astype(int)
+        _, primo, di = np.unique(np.round(P, 4), axis=0, return_index=True, return_inverse=True); di = di.ravel(); q = P[primo]; t = di[I]; b = bordi(t)
+        # 1. i punti di bordo quasi uguali diventano lo stesso punto (non due punti della stessa faccia)
+        orlo = np.unique(b); vicini = cKDTree(q[orlo]).query_pairs(presa, output_type='ndarray'); insieme = {tuple(sorted(x)) for f in t for x in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0]))}
+        capo = np.arange(len(q))
+        for x, y in vicini:
+            x, y = orlo[x], orlo[y]
+            if capo[x] == x and capo[y] == y and (min(x, y), max(x, y)) not in insieme: capo[max(x, y)] = min(x, y)
+        t = capo[t]; di = capo[di]; P = q[di]; b = bordi(t); orlo = np.unique(b); albero = cKDTree(q[orlo])
+        # 2. un punto che cade sul lato di un altro triangolo entra in quel lato
+        su = {}
+        for x, y in b:
+            lungo = np.linalg.norm(q[y] - q[x])
+            if lungo < .004: continue
+            w = orlo[albero.query_ball_point((q[x] + q[y]) / 2, lungo / 2)]; d = (q[y] - q[x]) / lungo; s = (q[w] - q[x]) @ d
+            ok = (np.linalg.norm(q[w] - q[x] - s[:, None] * d, axis=1) < presa) & (s > .0015) & (s < lungo - .0015); ordine = np.argsort(s[ok])
+            if ok.any(): su[(x, y)] = [(w[ok][k], s[ok][k] / lungo) for k in ordine]
+        nuovi, nI = [], []; base = len(P)
+        for f in range(len(I)):
+            giro, luogo = [], []
+            for k in range(3):
+                i, j = I[f, k], I[f, (k + 1) % 3]; x, y = di[i], di[j]; giro.append(i); luogo.append(q[x])
+                dritto = (x, y) in su; lista = su.get((x, y)) or [(w, 1 - h) for w, h in reversed(su.get((y, x), []))]
+                for w, h in lista:
+                    if w in di[I[f]]: continue
+                    giro.append(base + len(nuovi)); luogo.append(q[w]); nuovi.append((q[w], N[i] * (1 - h) + N[j] * h, U[i] * (1 - h) + U[j] * h))
+            if len(giro) == 3: nI.append(giro); continue
+            fatti += 1; nI += [[giro[x] for x in tri] for tri in ventaglio(range(len(giro)), np.array(luogo))]
+        if nuovi: P, N, U = (np.concatenate([x, np.array([z[k] for z in nuovi])]) for k, x in enumerate((P, N, U)))
+        N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; nI = np.array(nI); w = np.concatenate([di, np.arange(len(P) - base) + len(q)])[nI]
+        nI = nI[(w[:, 0] != w[:, 1]) & (w[:, 1] != w[:, 2]) & (w[:, 2] != w[:, 0])]
+        a['POSITION'], a['NORMAL'], a['TEXCOORD_0'] = (g.nuovo(x.astype(np.float32), t_) for x, t_ in ((P, 'VEC3'), (N, 'VEC3'), (U, 'VEC2')))
+        p['indices'] = g.nuovo(nI.ravel().astype(np.uint32 if len(P) > 65535 else np.uint16), 'SCALAR')
+        print(f"  {nodo['name']}: bordi aperti {np.linalg.norm(q[b[:, 0]] - q[b[:, 1]], axis=1).sum():.1f} m, facce {len(I)} -> {len(nI)}")
+    g.scrivi(via); return fatti
+
+
+def fondo(via, voce, nero):
+    """nero: il punto della texture (u, v) da cui prendere il colore"""
+    from cruscotto import Glb
+    g = Glb(via); nodo = next(n for n in g.j['nodes'] if n['name'] == 'Corpo'); p = g.j['meshes'][nodo['mesh']]['primitives'][0]; a = p['attributes']
+    P = g.dati[a['POSITION']]; I = g.dati[p['indices']].reshape(-1, 3); quanti = voce.get('spicchi', 16); cx, cy = voce['centro']; giri = []
+    for z in voce['sezioni']:
+        lama = P[np.abs(P[:, 2] - z) < .12]; ang = np.arctan2(lama[:, 1] - cy, lama[:, 0] - cx); r = np.hypot(lama[:, 0] - cx, lama[:, 1] - cy); via_ = []
+        for k in range(quanti):
+            t = 2 * np.pi * k / quanti; d = np.abs((ang - t + np.pi) % (2 * np.pi) - np.pi) < np.pi / quanti; raggio = np.percentile(r[d], voce.get('quale', 80)) - voce.get('dentro', .015)
+            via_.append((cx + raggio * np.cos(t), cy + raggio * np.sin(t), z))
+        giri.append(via_)
+    V = np.array(giri[0] + giri[1] + [(cx, cy, voce['sezioni'][1])], np.float32); F = []
+    if (np.linalg.norm(P - V[-1], axis=1) < 1e-4).any(): return 0          # c'è già
+    for k in range(quanti):
+        l = (k + 1) % quanti; F += [(k, l, quanti + l), (k, quanti + l, quanti + k), (2 * quanti, quanti + k, quanti + l)]
+    F = np.array(F); c = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); dentro = np.array([cx, cy, voce['sezioni'][0]]) - c
+    F[(n * dentro).sum(1) < 0] = F[(n * dentro).sum(1) < 0][:, ::-1]; n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); n /= np.linalg.norm(n, axis=1)[:, None]
+    aggiungi(g, p, V[F], np.repeat(n, 3, 0), nero); g.scrivi(via); return len(F)
+
+
+def aggiungi(g, p, tri, n, dove):
+    """facce nuove in fondo a un pezzo, tutte del colore che la texture ha nel punto «dove»"""
+    a = p['attributes']; P = g.dati[a['POSITION']]; I = g.dati[p['indices']].ravel(); q = len(tri) * 3; angoli = np.tile([[0, 0], [2e-4, 0], [0, 2e-4]], (len(tri), 1))
+    for nome, x, tipo in (('POSITION', tri.reshape(-1, 3), 'VEC3'), ('NORMAL', n, 'VEC3'), ('TEXCOORD_0', np.asarray(dove) + angoli, 'VEC2')):
+        a[nome] = g.nuovo(np.concatenate([g.dati[a[nome]], x]).astype(np.float32), tipo)
+    p['indices'] = g.nuovo(np.concatenate([I.astype(np.uint32), len(P) + np.arange(q)]).astype(np.uint32 if len(P) + q > 65535 else np.uint16), 'SCALAR')
+
+
+def tappo(via, voce, img):
+    """img: il colore della livrea di partenza, per prendere il punto della pelle più simile a quella intorno al buco"""
+    from cruscotto import Glb
+    g = Glb(via); nodo = next(n for n in g.j['nodes'] if n['name'] == 'Corpo'); p = g.j['meshes'][nodo['mesh']]['primitives'][0]; a = p['attributes']
+    T = g.dati[p['indices']].reshape(-1, 3).astype(int); P = g.dati[a['POSITION']][T].astype(float); UV = g.dati[a['TEXCOORD_0']][T].mean(1); c = P.mean(1)
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); area = np.linalg.norm(n, axis=1); n /= area[:, None] + 1e-12
+    (x0, x1), (y0, y1), (z0, z1) = voce['scatola']; m = voce.get('margine', .12)
+    vicino = (c[:, 0] > x0 - m) & (c[:, 0] < x1 + m) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0 - m) & (c[:, 2] < z1 + m) & (n[:, 1] < -.7)
+    q = P[vicino].reshape(-1, 3); base = lambda x, z: np.stack([np.ones_like(x), x, z, x * x, x * z, z * z], -1)
+    for _ in range(4):
+        k = np.linalg.lstsq(base(q[:, 0], q[:, 2]), q[:, 1], rcond=None)[0]; q = q[np.abs(base(q[:, 0], q[:, 2]) @ k - q[:, 1]) < .012]      # solo la pelle: via il fondo del vano
+    X, Z = np.meshgrid(np.linspace(x0, x1, 7), np.linspace(z0, z1, 7)); V = np.stack([X.ravel(), base(X.ravel(), Z.ravel()) @ k + voce.get('dentro', .004), Z.ravel()], 1)
+    if (np.abs(P.reshape(-1, 3) - V[24]) < (1e-4, .01, 1e-4)).all(1).any(): return 0          # c'è già
+    N = -np.stack([-(k[1] + 2 * k[3] * V[:, 0] + k[4] * V[:, 2]), np.ones(len(V)), -(k[2] + k[4] * V[:, 0] + 2 * k[5] * V[:, 2])], 1); N /= np.linalg.norm(N, axis=1)[:, None]
+    F = np.array([f for r in range(6) for s in range(6) for i in [r * 7 + s] for f in ((i, i + 1, i + 8), (i, i + 8, i + 7))])
+    gira = (np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])[:, 1] > 0); F[gira] = F[gira][:, ::-1]
+    s = np.flatnonzero(vicino & (np.abs(base(c[:, 0], c[:, 2]) @ k - c[:, 1]) < .012)); px = np.asarray(img)[(UV[s, 1] * img.height).astype(int) % img.height, (UV[s, 0] * img.width).astype(int) % img.width].astype(float)
+    aggiungi(g, p, V[F], N[F].reshape(-1, 3), UV[s[np.abs(px - np.median(px, 0)).sum(1).argmin()]]); g.scrivi(via); return len(F)
 
 
 def voci(ricetta, fai):
@@ -93,7 +261,8 @@ def voci(ricetta, fai):
         if v['fai'] != fai: continue
         yield v
         if v.get('specchio'):
-            (x0, x1), y, z = v['scatola']; yield {**v, 'scatola': [[-x1, -x0], y, z]}
+            (x0, x1), y, z = v['scatola']; dx, dy, dz = v.get('verso') or [0, 0, 0]
+            yield {**v, 'scatola': [[-x1, -x0], y, z], 'verso': [-dx, dy, dz] if v.get('verso') else None}
 
 
 def salva(img, file, esatta):
@@ -105,11 +274,28 @@ def salva(img, file, esatta):
         lato = Image.open(piccola).width; img.resize((lato, lato), Image.LANCZOS).save(piccola, quality=q, method=4)
 
 
+def conta(glb, scheda):
+    """i triangoli da vicino scritti nella scheda seguono le facce aggiunte qui"""
+    from cruscotto import Glb
+    g = Glb(glb); n = sum(len(g.dati[p['indices']]) for nodo in g.j['nodes'] if 'mesh' in nodo for p in g.j['meshes'][nodo['mesh']]['primitives']) // 3
+    t = scheda.read_text(); scheda.write_text(re.sub(r'("vicino": )\d+', rf'\g<1>{n}', t, count=1)); print(f'{scheda.name}: {n} triangoli')
+
+
 if __name__ == '__main__':
     cartella, ricetta = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
     nome = ricetta['id']; pos, uv = triangoli(cartella / f'{nome}.glb')
-    for fai, file in [('spiana', [cartella / f'{nome}_normali.webp']), ('copia', [f for f in sorted(cartella.glob(f'{nome}*_colore.webp')) if 'lontano' not in f.name])]:
+    for v in ricetta.get('ritocchi_pelle', []):
+        glb = cartella / f'{nome}.glb'
+        if v['fai'] == 'liscia': print(f"{nome}.glb: liscia {liscia(glb, v['nodi'], v.get('angolo', 35))} facce")
+        if v['fai'] == 'cuci': print(f"{nome}.glb: cucite {cuci(glb, v['nodi'], v.get('presa', .0025))} facce")
+        for w in voci({'ritocchi_pelle': [v]}, 'tappo'): print(f"{nome}.glb: tappo, {tappo(glb, w, Image.open(cartella / f'{nome}_colore.webp').convert('RGB'))} facce")
+        if v['fai'] == 'fondo': print(f"{nome}.glb: fondo, {fondo(glb, v, v['nero'])} facce")
+    conta(cartella / f'{nome}.glb', cartella / 'scheda.json')
+    livree = [f for f in sorted(cartella.glob(f'{nome}*_colore.webp')) if 'lontano' not in f.name]
+    for fai, file in [('spiana', [cartella / f'{nome}_normali.webp']), ('copia', livree), ('vernicia', [*livree, cartella / f'{nome}_orm.webp'])]:
         for f in file if any(True for _ in voci(ricetta, fai)) else []:
             img = Image.open(f).convert('RGB')
-            for v in voci(ricetta, fai): img, n = (spiana if fai == 'spiana' else copia)(img, pos, uv, v); print(f'{f.name}: {fai} {n} punti')
+            for v in voci(ricetta, fai):
+                img, n = vernicia(img, pos, uv, v, tinta_di(v, f)) if fai == 'vernicia' else (spiana if fai == 'spiana' else copia)(img, pos, uv, v)
+                print(f'{f.name}: {fai} {n} punti')
             salva(img, f, fai == 'spiana' and ricetta.get('normali_esatte'))
