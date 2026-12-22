@@ -3,6 +3,7 @@ extends Partita
 ## Serve solo alle prove della base: aerei che volano dritti e un evento ogni tanto. La partita vera è Battaglia.
 
 var partenza: Vector3 = Vector3(20000.0, 500.0, -15000.0)
+var tipo_aerei: StringName = &""        ## vuoto = quello di Aereo
 var _caso: Caso
 
 
@@ -11,6 +12,8 @@ func prepara(_dati: Dictionary, seme_partita: int) -> void:
 	for i: int in 3:
 		var a: Aereo = Aereo.new()
 		a.id = i + 1
+		if tipo_aerei != &"":
+			a.tipo = tipo_aerei
 		a.metti(partenza + Vector3(20.0 * i, 0.0, 10.0 * i), Vector3(1.0, 0.0, 0.0), 180.0)
 		aerei.append(a)
 	giocatore = aerei[0]
