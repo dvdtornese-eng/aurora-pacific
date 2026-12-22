@@ -39,12 +39,96 @@ def argomenti():
 # ------------------------------------------------------------------ 1. forma
 
 def in_scatola(p, s):
-    """i punti dentro una scatola {"x": [a, b], "y": …, "z": …}; un asse che manca vale tutto"""
+    """i punti dentro una scatola {"x": [a, b], "y": …, "z": …, "raggio": dal centro in pianta}; un asse che manca vale tutto"""
     dentro = np.ones(len(p), bool)
     for k, asse in enumerate('xyz'):
         if asse in s:
             dentro &= (p[:, k] >= s[asse][0]) & (p[:, k] <= s[asse][1])
+    if 'raggio' in s:
+        q = np.hypot(p[:, 0], p[:, 1])
+        dentro &= (q >= s['raggio'][0]) & (q <= s['raggio'][1])
     return dentro
+
+
+def spacca(m, s):
+    """la maglia divisa da una scatola (dentro, fuori): i triangoli a cavallo si tagliano netti sulle sue facce"""
+    lati = [(k, verso, verso * s[asse][verso > 0]) for k, asse in enumerate('xyz') if asse in s for verso in (-1, 1)]
+    q = m.v[m.t]
+    dentro, fuori = np.ones(len(m.t), bool), np.zeros(len(m.t), bool)
+    for k, verso, d in lati:
+        dentro &= (q[:, :, k] * verso).max(1) <= d
+        fuori |= (q[:, :, k] * verso).min(1) >= d
+    pd, pf = R.Pezzi(), R.Pezzi()
+    for i in np.where(~dentro & ~fuori)[0]:
+        p = [[*m.v[m.t[i, j]], *m.uv[i, j]] for j in range(3)]
+        for k, verso, d in lati:
+            v = np.eye(3)[k] * verso
+            oltre, seg = R.taglia(p, [None] * len(p), -v, -d, None)
+            if oltre:
+                pf.metti(oltre, seg, v, 0, lambda s: False)
+            p, _ = R.taglia(p, [None] * len(p), v, d, None)
+            if not p:
+                break
+        if p:
+            pd.metti(p, [None] * len(p), v, 0, lambda s: False)
+
+    def con(maschera, pz):
+        intere = m.prendi(maschera)
+        return R.unisci([intere, pz.maglia()]) if pz.t else intere
+    return con(dentro, pd), con(fuori & ~dentro, pf)
+
+
+def copia(m, s):
+    """un tratto dell'originale messo dove serve, al posto di ciò che c'era: un muro pulito sopra uno rovinato dagli oggetti fusi.
+    «specchio»: [asse, piano] lo riflette; «giro» lo ruota in pianta (gradi) attorno al suo centro e «porta» lo sposta"""
+    nuovo = spacca(m, s['scatola'])[0]
+
+    def muovi(p):
+        p = p.copy()
+        if 'specchio' in s:
+            k = 'xyz'.index(s['specchio'][0])
+            p[:, k] = 2 * s['specchio'][1] - p[:, k]
+        else:
+            g = np.radians(s.get('giro', 0))
+            o = np.array([np.mean(s['scatola'][q]) if q in s['scatola'] else 0 for q in 'xy'])
+            p[:, :2] = (p[:, :2] - o) @ np.array([[np.cos(g), np.sin(g)], [-np.sin(g), np.cos(g)]]) + o
+            p += s.get('porta', [0, 0, 0])
+        return p
+    nuovo.v = muovi(nuovo.v)
+    if 'specchio' in s:                                          # riflesso: i triangoli si rigirano
+        nuovo.t, nuovo.uv = nuovo.t[:, ::-1], nuovo.uv[:, ::-1]
+    # se non è detto altro, via quello che sta dove arriva la copia: la scatola di partenza mossa allo stesso modo
+    q = muovi(np.array([[x, y, 0] for x in s['scatola'].get('x', [-1e9, 1e9]) for y in s['scatola'].get('y', [-1e9, 1e9])], float))
+    arrivo = dict(s['scatola'], x=[q[:, 0].min(), q[:, 0].max()], y=[q[:, 1].min(), q[:, 1].max()])
+    return R.unisci([spacca(m, s.get('via', arrivo))[1], nuovo])
+
+
+def ripeti(m, s):
+    """allunga l'edificio senza stirarlo: il tratto da «da» ad «a» (muri e tetto veri) si ripete «volte» volte in più"""
+    k = 'xyz'.index(s['asse'])
+    lungo = s['a'] - s['da']
+    prima, coda = spacca(m, {s['asse']: [-1e9, s['a']]})
+    parti = [prima]
+    for n in range(1, s['volte'] + 1):
+        c = spacca(m, {s['asse']: [s['da'] - .001, s['a'] + .001]})[0]   # un filo di sovrapposizione: niente fessure
+        c.v[:, k] += n * lungo
+        parti.append(c)
+    coda.v[:, k] += s['volte'] * lungo
+    return R.unisci(parti + [coda])
+
+
+def ritaglia(m, s):
+    """taglia alla quota s["sopra"] i triangoli che hanno il centro nella scatola: un cartello se ne va senza mordere il muro sotto"""
+    qui = in_scatola(m.centri(), s)
+    su = R.Pezzi()
+    for t, uv in zip(m.t[qui], m.uv[qui]):
+        p, segni = R.taglia([[*m.v[k], *w] for k, w in zip(t, uv)], [None] * 3, (0, 0, 1), s['sopra'], None)
+        if p:
+            if 'orlo' in s:                                      # il bordo del taglio rientra, così non resta una fessura
+                p = [[v[0], np.sign(v[1]) * s['orlo'], *v[2:]] if abs(v[2] - s['sopra']) < 1e-6 else v for v in p]
+            su.metti(p, segni, (0, 0, 1), 0, lambda q: False)
+    resto = m.prendi(~qui)
+    return R.unisci([resto, su.maglia()]) if su.t else resto
 
 
 def raddrizza(m, r):
@@ -59,9 +143,20 @@ def raddrizza(m, r):
         p = m.pezzi()
         m = m.prendi(np.isin(p, np.argsort(-np.bincount(p))[:o['pezzi']]))
     for s in o.get('togli', []):                                 # misure dell'originale, già girato
-        m = m.prendi(~in_scatola(m.centri(), s))
+        via, m = spacca(m, s)
+        for t in s.get('salvo', []):                             # quello che dentro la scatola resta (i pali di una tettoia)
+            tenuto, via = spacca(via, t)
+            m = R.unisci([m, tenuto])
+    for s in o.get('copia', []):                                 # nell'ordine: ognuna vede le precedenti
+        m = copia(m, s)
+    for s in o.get('ripeti', []):
+        m = ripeti(m, s)
+    for s in o.get('ritaglia', []):                              # via tutto ciò che nella scatola sta sopra «sopra», con un taglio netto
+        m = ritaglia(m, s)
     a, b = m.v.min(0), m.v.max(0)
-    m.v = (m.v - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]) * ([r['misure'][k] for k in ('larghezza', 'lunghezza', 'altezza')] / (b - a))
+    # «misure» porta l'originale a quelle vere asse per asse; «scala» (metri per unità) lo ingrandisce senza deformarlo
+    k = np.full(3, r['scala']) if 'scala' in r else [r['misure'][q] for q in ('larghezza', 'lunghezza', 'altezza')] / (b - a)
+    m.v = (m.v - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]) * k
     for s in r.get('accorcia', []):                              # toglie un tratto in altezza: una torre troppo alta
         z = m.v[:, 2]
         m.v[:, 2] = np.where(z > s['a'], z - (s['a'] - s['da']), np.minimum(z, s['da']))
@@ -103,6 +198,8 @@ def forma(r, a, lav):
     m.crea('Vicino_alto', em)
     o = m.crea('Vicino', B.materiale('Vicino'))
     B.di('vicino', B.riduci(o, T['vicino']), 'triangoli')
+    if 'spigoli' in r:                                           # gradi: oltre questi lo spigolo resta vivo (falde e gronde piatte)
+        o.data.set_sharp_from_angle(angle=np.radians(r['spigoli']))
     B.srotola(o, a.lato, 60, 4)
     if 'rovina' in r:
         # la rovina parte dalla forma leggera e ne tiene le coordinate di texture
@@ -171,6 +268,9 @@ def dipingi(r, a, lav):
             k *= (n[..., 2] >= q['su'][0]) & (n[..., 2] <= q['su'][1])
         if 'luce' in q:                                          # solo dove l'originale è chiaro o scuro così
             k *= np.clip((lum - q['luce'][0]) / .01 + .5, 0, 1) * np.clip((q['luce'][1] - lum) / .01 + .5, 0, 1)
+        if 'rosso' in q:                                         # solo dove l'originale è (o non è) rosso: [da, a] di quanto
+            rosso = (c[..., 0] - c[..., 1]) / (c.sum(-1) + 1e-3)
+            k *= (rosso >= q['rosso'][0]) & (rosso <= q['rosso'][1])
         for asse, v in (('x', p[..., 0]), ('y', p[..., 1])):
             if asse in q:
                 k *= (v >= q[asse][0]) & (v <= q[asse][1])
@@ -189,6 +289,10 @@ def dipingi(r, a, lav):
         tono = (np.sin(np.floor(i) * 127.1 + np.floor(j + (np.floor(i) % 2) * .5) * 311.7) * 43758.5453) % 1.0
         fuga = np.minimum(abs(i - np.round(i)) * f['largo'], abs(j + (np.floor(i) % 2) * .5 - np.round(j + (np.floor(i) % 2) * .5)) * f['alto'])
         col *= (1 + (tono - .5) * f.get('scarto', .16))[..., None] * (1 - .25 * np.clip(1 - fuga / .05, 0, 1))[..., None]
+    # mimetica: chiazze larghe di un'altra tinta, date a mano libera su muri e tetto
+    for k, q in enumerate(L.get('macchie', [])):
+        m = np.clip((B.rumore(p, q['passo'], 60 + k) * .75 + B.rumore(p, [x / 3 for x in q['passo']], 70 + k) * .25 - q['soglia']) * 25, 0, 1)
+        col += (B.srgb(q['colore']) * dett[..., None] - col) * (m * q.get('forza', 1.0))[..., None]
     # sole, sale e pioggia: macchie larghe, colature in verticale, sabbia ai piedi dei muri
     grana = B.rumore(p, [6, 6, 4], 3) * .6 + B.rumore(p, [1.4, 1.4, 1.1], 4) * .4
     col *= (.84 + .32 * grana)[..., None]
@@ -230,6 +334,37 @@ def brucia(r, col, ruv, p, n, z):
 
 # ------------------------------------------------------------------ 4. uscita
 
+def raggruppa(m, quanti, alto):
+    """riduce a «quanti» triangoli fondendo i vertici che cadono nella stessa casella (alta «alto» volte il lato): nessun punto
+    nuovo fuori dall'originale, e le sagome sottili restano dove la riduzione normale le sbriciola"""
+    n, area = m.normali()
+    peso = np.zeros(len(m.v))
+    for k in range(3):
+        np.add.at(peso, m.t[:, k], area + 1e-9)
+
+    def con(lato):
+        _, idx = np.unique(np.floor(m.v / (lato, lato, lato * alto)).astype(np.int64), axis=0, return_inverse=True)
+        idx = idx.reshape(-1)
+        v, p = np.zeros((idx.max() + 1, 3)), np.zeros(idx.max() + 1)
+        np.add.at(v, idx, m.v * peso[:, None])
+        np.add.at(p, idx, peso)
+        t = idx[m.t]
+        buoni = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])
+        t = t[buoni]
+        _, soli, quale = np.unique(np.sort(t, axis=1), axis=0, return_index=True, return_inverse=True)
+        fuori = np.zeros((len(soli), 3))                          # da che parte guardavano, insieme, i triangoli fusi in uno
+        np.add.at(fuori, quale.reshape(-1), (n * area[:, None])[buoni])
+        r = B.Maglia(v / p[:, None], t[soli])
+        giro = (r.normali()[0] * fuori).sum(1) < 0
+        r.t[giro] = r.t[giro][:, ::-1]
+        return r.prendi(slice(None))
+    lo, hi = .01, float(np.ptp(m.v, axis=0).max())
+    for _ in range(30):
+        meta = (lo + hi) / 2
+        lo, hi = (meta, hi) if len(con(meta).t) > quanti else (lo, meta)
+    return con(hi)
+
+
 def spoglio(nome):
     """materiale senza immagini: le texture le mette il gioco (mezzi/viste/vestito.gd), a misura di dispositivo"""
     m = bpy.data.materials.get(nome) or bpy.data.materials.new(nome)
@@ -248,16 +383,27 @@ def esporta(r, a, lav):
     tri = {}
     vicino = ob['Vicino']
     # la copia lontana prima di spogliare gli altri: i colori li prende dall'edificio appena dipinto
-    lont = visibili(vicino).crea('Lontano', liscia=False)
-    B.applica(lont, 'WELD', merge_threshold=.06)
-    B.applica(lont, 'DECIMATE', decimate_type='DISSOLVE', angle_limit=np.radians(r.get('spiana', 9)))
-    B.riduci(lont, r['triangoli']['lontano'], .06)
+    lm = visibili(vicino)
+    for q in r.get('lontano_togli', []):                         # ringhiere e fili: in lontananza diventano solo schegge
+        lm = lm.prendi(~in_scatola(lm.centri(), q))
+    lont = lm.crea('Lontano', liscia=False)
+    if 'lontano_griglia' in r:                                   # oggetti piccoli e frastagliati: vertici raggruppati su una griglia
+        bpy.data.objects.remove(lont)
+        intero = B.leggi(vicino)
+        rado = raggruppa(intero, r['triangoli']['lontano'], r['lontano_griglia'])
+        lo, hi = rado.v.min(0), rado.v.max(0)                    # raggruppando le punte rientrano: si ridà la misura dell'intero
+        rado.v = intero.v.min(0) + (rado.v - lo) * (np.ptp(intero.v, axis=0) / (hi - lo))
+        lont = rado.crea('Lontano', liscia=False)
+    else:
+        B.applica(lont, 'WELD', merge_threshold=r.get('lontano_unisci', .06))
+        B.applica(lont, 'DECIMATE', decimate_type='DISSOLVE', angle_limit=np.radians(r.get('spiana', 9)))
+        B.riduci(lont, r['triangoli']['lontano'], r.get('lontano_unisci', .06))
     lato = r['texture']['lontano']
     lont.data.materials.clear()
     lont.data.materials.append(spoglio('lontano'))
     B.srotola(lont, lato, 66, 3)
     vicino.data.materials[0] = B.materiale_emette('e', img=B.immagine(f'{lav}/tex/colore.webp'))
-    c = B.cuoci(lont, 'EMIT', lato, [vicino], 1.5, 5.0, 4, 4)
+    c = B.cuoci(lont, 'EMIT', lato, [vicino], *r.get('lontano_cuoci', (1.5, 5.0)), 4, 4)
     B.salva(c[..., :3], f'{lav}/tex/lontano_colore.webp')
     lont.data.validate(clean_customdata=False)
     for nome, file, mat in (('Vicino', '', 'vernice'), ('Lontano', '_lontano', 'lontano'), ('Rovina', '_rovina', 'rovina')):
