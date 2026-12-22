@@ -284,7 +284,7 @@ def portello(ys, q, vx, vy, m, spesso=0.012):
 def fai_vetro(corpo, r):
     """la superficie tesa sul telaio del tettuccio, un centimetro più dentro: dove il telaio è aperto si vede il vetro"""
     n = len(corpo.data.vertices); co = np.empty(n * 3, np.float64); corpo.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
-    dav = np.array(sorted([(-z, y) for y, z in r['davanzale']]))
+    dav = np.array(sorted([(-z, y) for z, y in r['davanzale']]))
     bordo = np.interp(co[:, 1], dav[:, 0], dav[:, 1])
     dentro = (co[:, 1] > dav[0, 0]) & (co[:, 1] < dav[-1, 0]) & (np.abs(co[:, 0]) < r['mezza_larghezza']) & (co[:, 2] > bordo) & (co[:, 2] < r['alto_max'])
     p = co[dentro]
@@ -425,13 +425,22 @@ def stendi(oggetti, margine):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 
 
+def importa_compressa(via):
+    """Godot la importa per la scheda grafica, non come immagine da menu: i valori che mancano li mette lui"""
+    normale = '_normali' in via.name
+    Path(f'{via}.import').write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\n'
+        + f'compress/normal_map={1 if normale else 0}\nmipmaps/generate=true\ndetect_3d/compress_to=0\n')
+
+
 def salva(px, via, anche_telefono):
     from PIL import Image
     img = Image.fromarray((np.clip(px[::-1, :, :3], 0, 1) * 255 + 0.5).astype(np.uint8))
     q = 95 if via.name.endswith('normali') else 92
     img.save(f'{via}.webp', quality=q, method=4)
+    importa_compressa(Path(f'{via}.webp'))
     if anche_telefono:
         img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(f'{via}_telefono.webp', quality=q, method=4)
+        importa_compressa(Path(f'{via}_telefono.webp'))
 
 
 def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
@@ -452,6 +461,10 @@ def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
         else:
             sc.cycles.samples = 1 if quale != 'colore' else 4
             per_trasferire(quale)
+        if quale == 'occlusione':    # si guardano solo i pezzi finiti: gli originali, sovrapposti, li metterebbero al buio
+            bassi = {b for _, b in coppie}; visti = [o for o in bpy.data.objects if o not in bassi and not o.hide_render]
+            for o in visti:
+                o.hide_render = True
         for alto, basso in coppie:
             if quale == 'occlusione':
                 scegli([basso], basso)
@@ -459,6 +472,9 @@ def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
                 continue
             scegli([alto, basso], basso)
             bpy.ops.object.bake(type='NORMAL' if quale == 'normali' else 'EMIT', use_clear=False, use_selected_to_active=True, cage_extrusion=distanza, max_ray_distance=distanza * 3)
+        if quale == 'occlusione':
+            for o in visti:
+                o.hide_render = False
         fatte[quale] = im
         dico(f'texture {quale} {l}')
     px = {k: np.empty(im.size[0] * im.size[1] * 4, np.float32) for k, im in fatte.items()}

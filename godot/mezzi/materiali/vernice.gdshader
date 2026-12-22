@@ -9,7 +9,7 @@ uniform sampler2D colore : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;   // R occlusione, G ruvidità, B metallo
 uniform sampler2D normali : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float rilievo : hint_range(0.0, 2.0) = 1.0;
-uniform float ruvidita_minima : hint_range(0.0, 1.0) = 0.28;   // vernice opaca di guerra: mai uno specchio
+uniform float ruvidita_minima : hint_range(0.0, 1.0) = 0.44;   // vernice opaca di guerra: mai uno specchio
 
 varying vec4 v_aria;
 

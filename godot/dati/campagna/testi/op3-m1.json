@@ -55,8 +55,8 @@
   "op3-m1.radio.cessato": { "voce": "controllo", "en": "They're turning away. All clear over Midway.", "it": "Se ne vanno. Cessato allarme su Midway." },
   "op3-m1.radio.bravo": { "voce": "capo", "en": "Good flying, Two. Our field is still there.", "it": "Bel lavoro, Due. Il campo c'è ancora." },
   "op3-m1.radio.base_persa": { "voce": "controllo", "en": "We've lost too much down here. All fighters, break off.", "it": "Qui abbiamo perso troppo. A tutti i caccia, sganciatevi." },
-  "op3-m1.radio.due_giu": { "voce": "quattro", "en": "Two is hit! Two is going down!", "it": "Hanno preso il Due! Il Due va giù!" },
-  "op3-m1.radio.torna": { "voce": "capo", "en": "Two, you're too far out. Come back to the atoll.", "it": "Due, sei troppo lontano. Torna verso l'atollo." },
+  "op3-m1.radio.due_giu": { "voce": "quattro", "en": "Red Two is hit! Red Two is going down!", "it": "Hanno preso il Due! Il Due va giù!" },
+  "op3-m1.radio.torna": { "voce": "capo", "en": "Red Two, you're too far out. Come back to the atoll.", "it": "Due, sei troppo lontano. Torna verso l'atollo." },
 
   "op3-m1.fine.vittoria": { "en": "Midway held", "it": "Midway ha resistito" },
   "op3-m1.fine.sconfitta": { "en": "The base is out of action", "it": "La base è fuori combattimento" },
