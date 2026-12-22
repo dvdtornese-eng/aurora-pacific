@@ -31,6 +31,36 @@
    "licenza": "propria"
   },
   {
+   "file": "dati/wau/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_wau.py e cuoci/alta.py (anche dati/mappe/wau.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; strade, case e prati di kunai disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/moresby/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_moresby.py e cuoci/alta.py (anche dati/mappe/moresby.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; barriera corallina, strade, città e savana disegnate a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/huon/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_huon.py e cuoci/alta.py (anche dati/mappe/huon.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; palmeti e paesi disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/buna/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_buna.py e cuoci/alta.py (anche dati/mappe/buna.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; sentieri, paludi, palmeti ed erba kunai disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/wewak/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_wewak.py e cuoci/alta.py (anche dati/mappe/wewak.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; piste, strade, palmeti ed erba kunai disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
    "file": "dati/torokina/**",
    "origine": "Calcolate da noi con cuoci/cuoci_torokina.py e cuoci/alta.py (anche dati/mappe/torokina.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; paludi, sentieri e palmeto di capo Torokina disegnati a mano [DA VERIFICARE]",
    "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",

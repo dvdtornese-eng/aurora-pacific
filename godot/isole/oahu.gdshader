@@ -27,7 +27,7 @@ uniform vec3 orizzonte;             // verso il sole per cui è cotto (x, z) e a
 uniform vec3 terra_strade = vec3(0.285, 0.112, 0.052);   // strade e terra smossa: rossa a Oahu, bruna o grigia altrove
 uniform vec3 tinta_monti = vec3(0.74, 0.86, 0.66);      // quanto si scurisce la foresta sopra i 320-650 m
 uniform vec4 piste[PISTE];          // centro x, z, direzione x, z
-uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo
+uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo (la parte decimale è l'usura dell'erba)
 uniform vec4 attorno_piste;         // il rettangolo (x0, z0, x1, z1) che le contiene quasi tutte, per saltare i conti
 
 varying vec3 mondo;                 // nella scena
@@ -180,7 +180,8 @@ void fragment() {
 		if (s > -12.0) {
 			float lungo = u_migliore.x;
 			float largo = u_migliore.y;
-			float tipo = misura.z;
+			float tipo = floor(misura.z);
+			float usura = fract(misura.z);           // quanto l'erba è consumata al centro dalle ruote (0 = prato intatto)
 			float storto = tipo == ERBA ? (r.b - 0.5) * 9.0 : (det.g - 0.5) * 1.6;
 			float dentro = smoothstep(-pix * 0.7 - 0.15, pix * 0.7 + 0.15, s + storto);
 			vec3 c;
@@ -192,6 +193,8 @@ void fragment() {
 				float ruote = riga(abs(largo - (r.a - 0.5) * 14.0) - 16.0, 0.7, 0.4 + pix) + 0.7 * riga(abs(largo + (r.r - 0.5) * 30.0) - 52.0, 0.6, 0.4 + pix);
 				float tocco = smoothstep(misura.x - 450.0, misura.x - 150.0, abs(lungo)) * (1.0 - smoothstep(misura.y * 0.2, misura.y * 0.6, abs(largo)));
 				c = mix(c, vec3(0.200, 0.140, 0.072), clamp(ruote * 0.45 + tocco * smoothstep(0.55, 0.85, r.g) * 0.45, 0.0, 0.55));
+				float usata = 1.0 - smoothstep(misura.y * 0.20, misura.y * 0.62, abs(largo) + (r.a - 0.5) * misura.y * 0.7 + (r.g - 0.5) * 7.0);
+				c = mix(c, vec3(0.270, 0.205, 0.120) * (0.86 + 0.28 * r.r) * (1.0 + grana * 0.3), usata * usura);
 				quanto = 0.92;
 			} else if (tipo == CEMENTO) {
 				vec2 lastra = floor(vec2(lungo, largo) / 7.5);

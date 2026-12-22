@@ -160,7 +160,7 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 		var c := Vector2(p["centro"][0], p["centro"][1])
 		piste.append(Vector4(c.x, c.y, p["direzione"][0], p["direzione"][1]))
 		var tipo: int = ["erba", "cemento", "asfalto", "corallo"].find(p.get("tipo", "erba"))
-		misure.append(Vector3(float(p["lunghezza"]) / 2.0, float(p["larghezza"]) / 2.0, tipo))
+		misure.append(Vector3(float(p["lunghezza"]) / 2.0, float(p["larghezza"]) / 2.0, tipo + clampf(p.get("usura", 0.0), 0.0, 0.95)))
 		var giro := Rect2(c, Vector2.ZERO).grow(float(p["lunghezza"]) / 2.0 + float(p["larghezza"]) / 2.0 + 20.0)
 		# solo le piste che cadono in quest'area: nelle altre piastrelle il conto si salta
 		if Rect2(area.x, area.y, area.z, area.w).intersects(giro):

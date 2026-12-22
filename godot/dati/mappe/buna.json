@@ -1,0 +1,302 @@
+{
+ "id": "buna",
+ "nome": "Buna, Sanananda, Gona e Dobodura, dicembre 1942",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -40960.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 2200.0,
+ "file": "buna.bin",
+ "origine": {
+  "lat": -8.72,
+  "lon": 148.38
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "buna_vecchia",
+   "tipo": "erba",
+   "centro": [
+    4150.0,
+    -4380.0
+   ],
+   "direzione": [
+    0.81915,
+    0.57358
+   ],
+   "lunghezza": 1189.0,
+   "larghezza": 82.0,
+   "quota": 5.0,
+   "usura": 0.45
+  },
+  {
+   "nome": "buna_nuova",
+   "tipo": "erba",
+   "centro": [
+    5350.0,
+    -3330.0
+   ],
+   "direzione": [
+    0.96593,
+    0.25882
+   ],
+   "lunghezza": 1000.0,
+   "larghezza": 80.0,
+   "quota": 7.0,
+   "usura": 0.7
+  },
+  {
+   "nome": "dobodura",
+   "tipo": "erba",
+   "centro": [
+    -1700.0,
+    4980.0
+   ],
+   "direzione": [
+    0.64279,
+    -0.76604
+   ],
+   "lunghezza": 1280.0,
+   "larghezza": 45.0,
+   "quota": 41.0,
+   "usura": 0.9
+  },
+  {
+   "nome": "dobodura_2",
+   "tipo": "erba",
+   "centro": [
+    -3100.0,
+    5100.0
+   ],
+   "direzione": [
+    0.64279,
+    -0.76604
+   ],
+   "lunghezza": 1100.0,
+   "larghezza": 45.0,
+   "quota": 44.0,
+   "usura": 0.9
+  },
+  {
+   "nome": "popondetta",
+   "tipo": "erba",
+   "centro": [
+    -16065.0,
+    5198.0
+   ],
+   "direzione": [
+    0.08716,
+    -0.99619
+   ],
+   "lunghezza": 1000.0,
+   "larghezza": 45.0,
+   "quota": 106.0,
+   "usura": 0.6
+  }
+ ],
+ "punti": {
+  "buna_vecchia": [
+   4150.0,
+   5.0,
+   -4380.0
+  ],
+  "buna_nuova": [
+   5350.0,
+   7.0,
+   -3330.0
+  ],
+  "dobodura": [
+   -1700.0,
+   41.0,
+   4980.0
+  ],
+  "dobodura_2": [
+   -3100.0,
+   44.0,
+   5100.0
+  ],
+  "popondetta": [
+   -16065.0,
+   106.0,
+   5198.0
+  ],
+  "buna": [
+   1900.0,
+   13.8,
+   -5700.0
+  ],
+  "giropa": [
+   3000.0,
+   9.8,
+   -5450.0
+  ],
+  "endaiadere": [
+   6050.0,
+   11.0,
+   -4300.0
+  ],
+  "sanananda": [
+   -3300.0,
+   11.9,
+   -10150.0
+  ],
+  "gona": [
+   -10700.0,
+   7.2,
+   -10500.0
+  ],
+  "oro_bay": [
+   12400.0,
+   0.0,
+   18900.0
+  ],
+  "monti_idrografi": [
+   2000.0,
+   791.6,
+   27000.0
+  ],
+  "rada_buna": [
+   4500.0,
+   0.0,
+   -8500.0
+  ],
+  "mare_nord": [
+   5000.0,
+   0.0,
+   -20000.0
+  ],
+  "mare_est": [
+   20000.0,
+   0.0,
+   -4000.0
+  ],
+  "arrivo_nemici": [
+   14000.0,
+   0.0,
+   -24000.0
+  ],
+  "fuga": [
+   24000.0,
+   0.0,
+   -18000.0
+  ]
+ },
+ "strade": {
+  "buna_dobodura": [
+   [
+    1900,
+    -5500
+   ],
+   [
+    700,
+    -3600
+   ],
+   [
+    -300,
+    -1000
+   ],
+   [
+    -800,
+    1500
+   ],
+   [
+    -1300,
+    4200
+   ]
+  ],
+  "capo": [
+   [
+    6200,
+    -4100
+   ],
+   [
+    6000,
+    -3200
+   ],
+   [
+    6900,
+    -1700
+   ],
+   [
+    8300,
+    500
+   ]
+  ],
+  "sanananda": [
+   [
+    -3300,
+    -10150
+   ],
+   [
+    -4600,
+    -7500
+   ],
+   [
+    -6500,
+    -4200
+   ],
+   [
+    -9500,
+    -500
+   ],
+   [
+    -12500,
+    2500
+   ],
+   [
+    -15700,
+    4300
+   ]
+  ],
+  "popondetta": [
+   [
+    -1900,
+    5700
+   ],
+   [
+    -5500,
+    6600
+   ],
+   [
+    -10500,
+    6200
+   ],
+   [
+    -15900,
+    5900
+   ]
+  ],
+  "simemi": [
+   [
+    4900,
+    -3700
+   ],
+   [
+    3500,
+    -1500
+   ],
+   [
+    1500,
+    1200
+   ],
+   [
+    -600,
+    4300
+   ]
+  ]
+ },
+ "da_verificare": [
+  "posto e verso delle due piste di Buna, disegnati dalle descrizioni",
+  "numero, posto e verso delle strisce di Dobodura a dicembre 1942",
+  "sentieri, paludi, palmeti ed erba kunai disegnati a mano"
+ ]
+}
