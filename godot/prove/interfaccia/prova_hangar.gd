@@ -129,10 +129,16 @@ func prova_girando_il_telefono_la_prima_schermata_torna_in_misura() -> void:
 	KitMenu.punto_finto = 1.5
 	vista.size = Vector2i(1266, 585)   # una disposizione sola, come nel browser: rifarla a mano nasconderebbe il difetto
 	await fotogrammi(3)
-	var casa: PaginaCasa = m.casa
-	vicino(casa.tasti[&"hangar"].size.y, 45.0 * 1.5, 1.6, "le voci tornano basse: fra 44 e 46 punti")
-	var alto: float = 52.0 * 1.5
-	vicino(casa._riga_aereo.position.y, alto - 5.0 * 1.5 - alto * 0.45, 1.0, "il nome dell'aereo resta sotto il nome del volo")
+	# come se il menu fosse nato già di lato
+	var altra: SubViewport = schermo("390x844")
+	altra.size = vista.size
+	var nuovo: MenuPrincipale = await menu_in(altra)
+	await fotogrammi(3)
+	for coppia: Array in [[m.casa.tasti[&"hangar"], nuovo.casa.tasti[&"hangar"], "le voci"], [m.casa.tasto_vola, nuovo.casa.tasto_vola, "VOLA"],
+			[m.casa._riga_volo, nuovo.casa._riga_volo, "il nome del volo"], [m.casa._sotto, nuovo.casa._sotto, "la riga sotto"]]:
+		var girato: Rect2 = (coppia[0] as Control).get_global_rect()
+		var atteso: Rect2 = (coppia[1] as Control).get_global_rect()
+		vicino(girato.position.distance_to(atteso.position) + girato.size.distance_to(atteso.size), 0.0, 1.5, "%s come appena aperto: %s, atteso %s" % [coppia[2], girato, atteso])
 	dopo(v)
 
 
@@ -264,12 +270,21 @@ func prova_sui_telefoni_la_scena_si_ferma() -> void:
 		h.avanza(0.1)
 	verifica(h.in_moto(), "sul computer la scena resta viva")
 	h.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
-	for i: int in 120:
+	var ritmo: int = Engine.max_fps
+	for i: int in int((HangarScena.CALMA + 1.0) * 10.0):
+		h.avanza(0.1)
+	verifica(h.in_moto(), "sul telefono la scena resta viva anche se nessuno tocca")
+	uguale(Engine.max_fps, 30, "ma dopo qualche secondo lavora la metà")
+	for i: int in int(HangarScena.RIPOSO * 10.0):
 		if h.in_moto():
 			h.avanza(0.1)
 	verifica(not h.in_moto(), "sul telefono, a menu fermo, smette di lavorare")
 	h.orbita(0.2, 0.0)
+	h.avanza(0.1)
 	verifica(h.in_moto(), "un tocco la risveglia")
+	uguale(Engine.max_fps, ritmo, "e torna al ritmo pieno")
+	h.free()
+	uguale(Engine.max_fps, ritmo, "andando in volo il ritmo resta quello pieno")
 	dopo(v)
 
 

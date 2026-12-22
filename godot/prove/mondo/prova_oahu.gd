@@ -206,7 +206,7 @@ func prova_il_terreno_sta_nei_triangoli() -> void:
 		verifica(peggio < tetto, "terreno %s: %d triangoli tutto attorno, tetto %d" % [profilo, peggio, tetto])
 		verifica(piastrelle < 700, "terreno %s: %d piastrelle (chiamate di disegno)" % [profilo, piastrelle])
 		nota("Oahu, terreno %s: al massimo %d triangoli e %d piastrelle tutto attorno" % [profilo, peggio, piastrelle])
-		isole.queue_free()
+		isole.free()
 		await fotogrammi(2)
 	Mondo.metti_origine(Vector3.ZERO)
 
@@ -288,7 +288,7 @@ func prova_la_riva_lontana_ha_la_maglia_fitta() -> void:
 			fitte += int(m.mesh == terreno._maglia_costa)
 			rade += int(m.mesh != terreno._maglia_costa)
 	verifica(fitte > 10 and rade == 0, "le piastrelle di costa larghe hanno la maglia fitta (%d sì, %d no)" % [fitte, rade])
-	isole.queue_free()
+	isole.free()
 	Mondo.metti_origine(Vector3.ZERO)
 
 

@@ -138,6 +138,13 @@ def senza_note(x, db=3.0, ottave=0.7):
     return np.fft.irfft(X * np.minimum(1, tetto / (np.abs(X) + 1e-12)), m)[:n]
 
 
+def in_primo_piano(x, k, picchi, alti=75):
+    """porta un suono davanti agli altri senza alzarne i picchi: la saturazione dà ai bassi le armoniche che anche
+    l'altoparlante di un telefono sa suonare, poi si alza la fascia dove l'orecchio è più attento. Niente memoria e
+    filtri circolari: un anello resta chiuso. `k` è quanto satura"""
+    return filtro(np.tanh(filtro(x, alti=alti, ordine=2) * k), alti=alti, ordine=2, picchi=picchi)
+
+
 def battito(x, hz, fondo, sr=SR):
     """modulazione d'ampiezza con un numero intero di cicli nell'anello"""
     n = len(x)
@@ -180,6 +187,13 @@ def limita(x, db=-2.0):
     y = x.copy()
     y[alto] = np.sign(x[alto]) * (g + (s - g) * np.tanh((np.abs(x[alto]) - g) / (s - g)))
     return y
+
+
+def alla_pari(x, db):
+    """porta a `db` i 4 decimi più forti: due varianti dello stesso suono con lo stesso picco possono distare 6 dB all'orecchio"""
+    n = min(len(x), int(SR * 0.4))
+    forza = np.convolve(x ** 2, np.ones(n) / n, 'valid')[::200].max()
+    return x * 10 ** ((db - 10 * np.log10(forza + 1e-20)) / 20)
 
 
 def scrivi(nome, x, sr=SR, qualita=2, nota='', gira=False):
@@ -324,11 +338,12 @@ def motori():
         usate.clear()
         x = ricetta()
         sorgenti = list(usate)
-        scrivi(f'motore_{famiglia}_{strato}', rms(x, -18), gira=True)
+        x = in_primo_piano(rms(x, -18), 3, ((650, 5, 2.4), (1600, 3, 1.4)))
+        scrivi(f'motore_{famiglia}_{strato}', rms(x, -13), gira=True)
         usate[:] = sorgenti
         # da dentro: cofano e tettuccio tolgono l'aria e lasciano il corpo, anche dove l'altoparlante del telefono arriva
         dentro = filtro(x, bassi=1500, ordine=2, picchi=[(110, 4, 1.0), (420, 4, 1.3)])
-        scrivi(f'motore_{famiglia}_{strato}_dentro', rms(dentro, -18), gira=True)
+        scrivi(f'motore_{famiglia}_{strato}_dentro', rms(dentro, -13), gira=True)
 
 
 # ---------------------------------------------------------------- armi
@@ -409,6 +424,10 @@ def armi():
         scrivi(nome, picco(raffica(colpi, al_secondo, quanti, peso, seme), -3), gira=True)
         usate[:] = sorgenti
         scrivi(nome + '_coda', picco(coda(sfuma(fine, 0.004, 0.15)), -5))
+        # la stessa raffica, dal posto di chi spara: più densa e più avanti. Oltre 2,5 i colpi si impastano fra loro
+        usate[:] = sorgenti
+        mie = in_primo_piano(picco(raffica(colpi, al_secondo, quanti, peso, seme), 0), 2.5, ((900, 3, 2.5), (2500, 2, 1.5)), 70)
+        scrivi(nome + '_mia', picco(mie, -1.6), gira=True)
 
 
 # ---------------------------------------------------------------- colpi a segno e scoppi
@@ -453,9 +472,8 @@ def scoppi():
     grandi = 'impatti/esplosione_vicina__explreal'
     r01, r06 = 'impatti/esplosione_vicina__r30-01', 'impatti/esplosione_vicina__r30-06'
     g32, r07 = 'impatti/esplosione_lontana__g33-32', 'impatti/esplosione_lontana__r30-07'
-    colpo('esplosione1', orig(grandi, 0.0, 3.4), -2, 0.001, 0.9)
-    colpo('esplosione2', orig(r01, 7.68, 11.0), -5, 0.001, 0.9)
-    colpo('esplosione3', orig(r06, 3.15, 6.5), -2, 0.001, 0.9)
+    for i, x in enumerate((orig(grandi, 0.0, 3.4), orig(r01, 7.68, 11.0), orig(r06, 3.15, 6.5))):
+        scrivi(f'esplosione{i + 1}', sfuma(limita(alla_pari(x, -10), -2), 0.001, 0.9))
     colpo('esplosione_mia', strati_insieme((orig(r06, 9.75, 12.9), -3), (orig(grandi, 0.0, 3.4), -5)), -1.5, 0.001, 0.9)
     colpo('lontana1', filtro(orig(g32, 2.8, 7.3), bassi=1600, ordine=2), -2, 0.004, 1.5)
     colpo('lontana2', filtro(orig(r07, 20.0, 24.6), bassi=1600, ordine=2), -2, 0.004, 1.5)
@@ -471,6 +489,9 @@ def scoppi():
     colpo('tuffo_grande', orig('impatti/schianto_mare_sostituto__', 4.05, 7.0), -2, 0.002, 0.7)
     colpo('siluro', orig('impatti/esplosione_acqua__g45-14', 10.1, 13.7), -2, 0.002, 0.9)
     colpo('cannone_navale', orig('armi/cannone_navale__', 0.2, 3.3), -2, 0.001, 0.7)
+    # la partenza di un razzo: secca, poi il soffio si allontana. Registrata bassa: senza le armoniche un telefono non la suona
+    for i, da in enumerate((1.325, 11.015)):
+        colpo(f'razzo{i + 1}', in_primo_piano(picco(orig('armi/razzo__gunartl', da, da + 1.5), 0), 1.5, ((800, 5, 2.2), (2200, 4, 1.5)), 110), -2, 0.002, 0.6)
 
 
 # ---------------------------------------------------------------- aerei e navi
@@ -667,29 +688,43 @@ def honolulu():
 
 # ---------------------------------------------------------------- musica
 
-def brano(nome, voce, da, bpm=0.0, battute=0, a=0.0, sfuma_fine=1.5):
+def pari_al_telefono(x, db=-19):
+    """porta un brano al volume degli altri, a metà fra ciò che si sente in cuffia e ciò che resta sull'altoparlante di un
+    telefono (sopra i 300 Hz): un brano tutto bassi, uguale in cuffia, dal telefono spariva"""
+    forza = lambda y: 10 * np.log10(np.mean(y ** 2) + 1e-20)
+    alto = np.stack([filtro(x[:, c], alti=300, ordine=2) for c in range(x.shape[1])], axis=1)
+    return x * 10 ** ((db - 0.5 * forza(x) - 0.5 * (forza(alto) + 6)) / 20)
+
+
+def brano(nome, voce, da, bpm=0.0, battute=0, misura=4, a=0.0, sfuma_fine=1.5):
     """con bpm e battute è un anello di battute intere (incrocio di 1,2 s al giro); senza, un finale che finisce.
     voce: un originale scaricato, oppure un brano già nel gioco web (src/…)"""
     x = sorgente(voce, SR, 2) if voce.startswith('src/') else orig(voce, canali=2)
     if battute:
-        n = int(round(battute * 4 * 60 / bpm * SR))
+        n = int(round(battute * misura * 60 / bpm * SR))
         xf = int(1.2 * SR)
         d = x[int(da * SR):int(da * SR) + n + xf]
         y = anello(d, 1.2)
         assert len(y) == n, nome
     else:
         y = sfuma(pezzo(x, da, a), 0.05, sfuma_fine)
-    scrivi(nome, rms(y, -19), SR, 1, nota='modifiche: tagliato, volume, ' + ('anello' if battute else 'dissolvenze'),
+    scrivi(nome, pari_al_telefono(y), SR, 1, nota='modifiche: tagliato, volume, ' + ('anello' if battute else 'dissolvenze'),
            gira=bool(battute))
 
 
 def musica():
     web = 'src/musica/kevin-macleod-{}.mp3'
-    # tempi e primo battito stimati dagli attacchi [DA VERIFICARE a orecchio]; battute: multipli di 4
-    brano('musica_menu', 'musica/menu_eroico__', 48.93, bpm=129, battute=16)
+    # tempi e primo battito misurati dagli attacchi, e ogni anello provato sulla giunta (ritmo e armonia che combaciano);
+    # che la prima battuta sia quella giusta resta [DA VERIFICARE a orecchio]
+    brano('musica_menu', 'musica/menu_eroico__', 50.98, bpm=130.0, battute=16)
     brano('musica_calma', web.format('americana'), 8.0, bpm=103, battute=16)
-    brano('musica_tensione', 'musica/attesa_volo__', 72.31, bpm=122, battute=16)
+    brano('musica_tensione', 'musica/attesa_volo__', 281.676, bpm=153.5, battute=16)      # arrivano i nemici
     brano('musica_ingaggio', 'musica/combattimento__five-armies', 25.28, bpm=114, battute=16)
+    brano('musica_ingaggio2', 'musica/combattimento__exciting-trailer', 33.05, bpm=180.1, battute=24, misura=3)
+    # l'ondata è finita: ogni battaglia si chiude col finale del suo stesso brano, preso da un inizio di battuta
+    brano('musica_respiro', 'musica/combattimento__five-armies', 141.08, a=151.6, sfuma_fine=2.0)
+    brano('musica_respiro2', 'musica/combattimento__exciting-trailer', 62.03, a=72.0, sfuma_fine=1.0)
+    brano('musica_ripresa', 'musica/missione_navale__at-launch', 9.95, bpm=102, battute=16)      # e si riparte
     brano('musica_vittoria', web.format('thaxted'), 99.0, a=139.0, sfuma_fine=3.0)
     brano('musica_sconfitta', 'musica/sconfitta_lutto__for-the', 40.0, a=74.0, sfuma_fine=6.0)
     usate.clear()

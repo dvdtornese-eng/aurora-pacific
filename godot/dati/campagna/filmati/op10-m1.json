@@ -1,0 +1,237 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mattino sereno, mare quasi fermo, fumo delle granate sulla riva.",
+ "id": "op10-m1",
+ "comandi_fermi": true,
+ "vero": "La prima ondata verso la spiaggia di Iwo Jima alle 08:57, il Suribachi a sinistra, i Corsair dei Marines che passano bassi lungo la riva.",
+ "inventato": "Chi vola e Barca Sei, le distanze. I mezzi sono Higgins: a Iwo Jima la prima ondata era sui cingolati LVT, che per ora non abbiamo.",
+ "inquadrature": [
+  {
+   "dura": 3.8,
+   "camera": "legata",
+   "chi": "nave_6",
+   "assetto": "rotta",
+   "da": [
+    5.5,
+    4.4,
+    19
+   ],
+   "a": [
+    4.2,
+    3.6,
+    13.5
+   ],
+   "guarda": [
+    -2,
+    2.2,
+    -40
+   ],
+   "fov": [
+    54,
+    50
+   ],
+   "mano": 0.5,
+   "in_piedi": {
+    "da": [
+     3.4,
+     5.4,
+     25
+    ],
+    "a": [
+     2.6,
+     4.6,
+     19
+    ],
+    "guarda": [
+     -1,
+     3,
+     -30
+    ],
+    "fov": [
+     62,
+     58
+    ]
+   },
+   "nota": "Dietro la spalla dei Marines in piedi nel mezzo: la fila dei mezzi, la striscia nera, il monte. Suono: un motore che batte, acqua contro la rampa."
+  },
+  {
+   "dura": 3.4,
+   "camera": "legata",
+   "chi": "gregario_2",
+   "assetto": "rotta",
+   "da": [
+    16,
+    6,
+    24
+   ],
+   "a": [
+    13,
+    5,
+    18
+   ],
+   "guarda": [
+    -4,
+    -4,
+    -24
+   ],
+   "fov": [
+    54,
+    50
+   ],
+   "mano": 0.35,
+   "in_piedi": {
+    "da": [
+     9,
+     8,
+     32
+    ],
+    "a": [
+     7,
+     7,
+     25
+    ],
+    "guarda": [
+     -2,
+     -4,
+     -20
+    ],
+    "fov": [
+     64,
+     60
+    ]
+   },
+   "nota": "I Corsair in fila, bassi, che scendono sulla riva. Suono: tre motori insieme, il fischio nelle ali."
+  },
+  {
+   "dura": 2.8,
+   "camera": "legata",
+   "chi": "nave_9",
+   "assetto": "rotta",
+   "da": [
+    -26,
+    7,
+    -34
+   ],
+   "a": [
+    -20,
+    6,
+    -27
+   ],
+   "guarda": [
+    0,
+    1.5,
+    0
+   ],
+   "fov": [
+    46,
+    42
+   ],
+   "mano": 0.45,
+   "in_piedi": {
+    "da": [
+     -15,
+     9,
+     -44
+    ],
+    "a": [
+     -12,
+     8,
+     -36
+    ],
+    "guarda": [
+     0,
+     1.8,
+     0
+    ],
+    "fov": [
+     54,
+     50
+    ]
+   },
+   "nota": "Un mezzo di fronte, pieno di elmetti. Nessuno parla. Suono: solo il motore."
+  },
+  {
+   "dura": 1.8,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "volo",
+   "da": [
+    -5.8,
+    1.4,
+    -6.2
+   ],
+   "a": [
+    -5.0,
+    1.3,
+    -5.3
+   ],
+   "guarda": [
+    0,
+    0.5,
+    0
+   ],
+   "fov": [
+    44,
+    40
+   ],
+   "vicino": 0.1,
+   "mano": 0.3,
+   "in_piedi": {
+    "da": [
+     -4.4,
+     1.9,
+     -9.2
+    ],
+    "a": [
+     -3.8,
+     1.7,
+     -7.8
+    ],
+    "fov": [
+     58,
+     54
+    ]
+   },
+   "nota": "Chi vola, di profilo. Suono: il motore vicino, un respiro."
+  },
+  {
+   "dura": 3.2,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "volo",
+   "da": [
+    -5.5,
+    2.6,
+    13
+   ],
+   "guarda": [
+    0,
+    -1.5,
+    -30
+   ],
+   "fov": [
+    52,
+    58
+   ],
+   "vicino": 0.5,
+   "mano": 0,
+   "arrivo": "gioco",
+   "in_piedi": {
+    "da": [
+     -4,
+     3.6,
+     17
+    ],
+    "guarda": [
+     0,
+     -2,
+     -30
+    ],
+    "fov": [
+     58,
+     60
+    ]
+   },
+   "nota": "Dietro al giocatore: il monte a sinistra, la spiaggia davanti. La camera si ferma dove comincia il gioco."
+  }
+ ]
+}

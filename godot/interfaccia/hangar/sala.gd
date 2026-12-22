@@ -10,8 +10,9 @@ const LARGO_GIOCO: float = 31.4   ## larghezza del capannone Meshy nel gioco (gr
 const FONDO: float = -0.06        ## il centro della sala sta un po' dietro l'aereo (frazione della profondità)
 const MARGINE: float = 0.68       ## la camera resta entro questa frazione della mezza sala
 const SCALA_MIN: float = 1.55
-const SOLE_ALTO: float = 21.0     ## gradi
-const SOLE_LATO: float = 24.0
+const SOLE_ALTO: float = 13.0     ## gradi: l'alba, ombre lunghe verso la camera
+const SOLE_LATO: float = -9.0     ## gradi dal mezzo del portone: nella prima schermata il sole sta dietro l'aereo, a sinistra
+const ACCENSIONE: float = 2.2     ## secondi perché le lampade arrivino alla luce piena, all'apertura
 
 var scala: float = 0.0
 var dimensioni: Vector3 = Vector3(31.4, 9.4, 34.0)   ## a scala 1, misurate dal modello
@@ -26,8 +27,13 @@ var _mat_capannone: ShaderMaterial
 var _sole: DirectionalLight3D
 var _chiave: SpotLight3D
 var _taglio: SpotLight3D
+var _controluce: SpotLight3D      ## dall'alba: accende il bordo delle ali e della schiena
 var _polvere: MultiMeshInstance3D
 var _fasci: Array[MeshInstance3D] = []
+var _mat_cielo: ShaderMaterial
+var _specchio: SpecchioHangar = null
+var _luci: Dictionary[Light3D, float] = {}     # ogni luce e la sua forza piena
+var _acceso: float = 1.0
 
 
 func _ready() -> void:
@@ -51,14 +57,49 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if p.ombre_cascate < 3 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	_chiave.shadow_enabled = not leggera
 	_taglio.visible = not leggera or p.come() == &"mobile"
+	if _specchio == null:
+		_specchio = SpecchioHangar.new()
+		add_child(_specchio)
+		_mat_pavimento.set_shader_parameter("specchio", _specchio.get_texture())
+		_mat_pavimento.set_shader_parameter("specchio_forza", 1.0)
 	if _polvere != null:
 		_polvere.queue_free()
 		_polvere = null
-	for f: MeshInstance3D in _fasci:
-		f.visible = not leggera
 	if not leggera and p.particelle_densita > 0.0:
 		_crea_polvere(int(240.0 * p.particelle_densita))
 		_posa_polvere()
+
+
+## 0 = la sala ancora buia, poi si accende da sola in ACCENSIONE secondi (ci pensa `avanza`)
+func accendi(quanto: float) -> void:
+	_acceso = clampf(quanto, 0.0, 1.0)
+	_luce()
+
+
+func avanza(dt: float) -> void:
+	if _acceso < 1.0:
+		_acceso = minf(1.0, _acceso + dt / ACCENSIONE)
+		_luce()
+
+
+## l'aereo riflesso nel pavimento, visto da questa camera
+func rifletti(camera: Camera3D) -> void:
+	if _specchio != null and is_visible_in_tree():
+		_specchio.segui(camera)
+
+
+## prima l'alba, poi le lampade, che prendono con un tremolio
+func _luce() -> void:
+	var alba: float = lerpf(0.35, 1.0, smoothstep(0.0, 0.6, _acceso))
+	var lampade: float = smoothstep(0.35, 0.95, _acceso)
+	if _acceso > 0.35 and _acceso < 0.8:
+		lampade *= 0.72 + 0.28 * sin(_acceso * 95.0)
+	for l: Light3D in _luci:
+		l.light_energy = _luci[l] * (alba if l == _sole or l == _controluce else lampade)
+	_mat_cielo.set_shader_parameter("acceso", alba)
+	if _mat_capannone != null:
+		_mat_capannone.set_shader_parameter("acceso", lampade)
+	_mat_pavimento.set_shader_parameter("acceso", alba)
 
 
 ## mezze misure dello spazio in cui può stare la camera (x, z), centro in z e altezza massima
@@ -93,9 +134,11 @@ func imposta_scala(k: float) -> void:
 		_mat_capannone.set_shader_parameter("largo", largo)
 	_mat_pavimento.set_shader_parameter("porta_z", porta_z())
 	_mat_pavimento.set_shader_parameter("largo", largo)
+	_mat_pavimento.set_shader_parameter("porta_larga", largo * 0.72)
+	_mat_pavimento.set_shader_parameter("porta_alta", alto * 0.78)
 	# il piazzale finisce poco oltre il portone: più in là c'è il mare del cielo
 	var dietro: float = centro_z() - dimensioni.z * 0.5 * k - 4.0
-	var davanti: float = porta_z() + 60.0
+	var davanti: float = porta_z() + 11.0
 	(pavimento.mesh as PlaneMesh).size = Vector2(maxf(160.0, largo * 6.0), davanti - dietro)
 	pavimento.position = Vector3(0.0, 0.0, (davanti + dietro) * 0.5)
 	_posa_luci()
@@ -122,8 +165,10 @@ func _crea_ambiente() -> void:
 	var cielo: Sky = Sky.new()
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = load(QUI + "cielo.gdshader") as Shader
+	_mat_cielo = m
+	m.set_shader_parameter("alba", load(QUI + "alba.webp"))
 	m.set_shader_parameter("rumore", _rumore(3, 0.02))
-	m.set_shader_parameter("sole_verso", Basis.from_euler(Vector3(deg_to_rad(-SOLE_ALTO), deg_to_rad(SOLE_LATO), 0.0)).z)   # lo stesso del faro Sole
+	m.set_shader_parameter("sole_verso", _verso_sole())
 	cielo.sky_material = m
 	cielo.radiance_size = Sky.RADIANCE_SIZE_128
 	ambiente = Environment.new()
@@ -142,6 +187,11 @@ func _crea_ambiente() -> void:
 	var we: WorldEnvironment = WorldEnvironment.new()
 	we.environment = ambiente
 	add_child(we)
+
+
+## verso il sole: lo stesso del faro Sole
+static func _verso_sole() -> Vector3:
+	return Basis.from_euler(Vector3(deg_to_rad(-SOLE_ALTO), deg_to_rad(SOLE_LATO), 0.0)).z
 
 
 static func _rumore(seme: int, frequenza: float) -> ImageTexture:
@@ -197,6 +247,8 @@ static func _ingombro(radice: Node3D) -> AABB:
 func _crea_pavimento() -> void:
 	_mat_pavimento.shader = load(QUI + "pavimento.gdshader") as Shader
 	_mat_pavimento.set_shader_parameter("rumore", _rumore(11, 0.035))
+	_mat_pavimento.set_shader_parameter("alba", load(QUI + "alba.webp"))
+	_mat_pavimento.set_shader_parameter("sole_verso", _verso_sole())
 	pavimento = MeshInstance3D.new()
 	pavimento.name = "Pavimento"
 	var piano: PlaneMesh = PlaneMesh.new()
@@ -212,8 +264,8 @@ func _crea_luci() -> void:
 	_sole = DirectionalLight3D.new()   # il sole basso che entra dal portone
 	_sole.name = "Sole"
 	_sole.rotation = Vector3(deg_to_rad(-SOLE_ALTO), deg_to_rad(SOLE_LATO), 0.0)
-	_sole.light_color = Color("ffdcae")
-	_sole.light_energy = 1.55
+	_sole.light_color = Color("ffb877")
+	_sole.light_energy = 2.1
 	_sole.directional_shadow_max_distance = 75.0
 	_sole.shadow_normal_bias = 2.0
 	_sole.shadow_blur = 1.4
@@ -229,6 +281,7 @@ func _crea_luci() -> void:
 	add_child(riempi)
 	_chiave = _faro("Chiave", Color("ffe3bd"), 4.2, 40.0)
 	_taglio = _faro("Taglio", Color("bcd4ff"), 5.0, 34.0)
+	_controluce = _faro("Controluce", Color("ff9a4a"), 13.0, 38.0)
 	# Forward+ e Mobile (computer e telefono) rendono le luci più morbide di Compatibility: con la stessa forza l'aereo
 	# resterebbe spento
 	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
@@ -236,6 +289,9 @@ func _crea_luci() -> void:
 		riempi.light_energy *= 1.6
 		_chiave.light_energy *= 2.2
 		_taglio.light_energy *= 2.0
+		_controluce.light_energy *= 1.6
+	for l: Light3D in [_sole, riempi, _chiave, _taglio, _controluce]:
+		_luci[l] = l.light_energy
 	for i: int in 3:
 		var q: QuadMesh = QuadMesh.new()
 		q.size = Vector2(3.4 + i * 1.3, 26.0)
@@ -269,6 +325,8 @@ func _posa_luci() -> void:
 	_chiave.spot_range = alto * 3.0
 	_taglio.transform = Transform3D(Basis.IDENTITY, Vector3(9.0, alto * 0.95, 9.0)).looking_at(Vector3(0.0, 1.5, 0.0))
 	_taglio.spot_range = alto * 3.0
+	_controluce.transform = Transform3D(Basis.IDENTITY, Vector3(-13.0, 6.5, 15.0)).looking_at(Vector3(0.0, 1.8, 0.0))
+	_controluce.spot_range = 46.0
 	# i fasci scendono dall'alto del portone seguendo il sole
 	var verso: Vector3 = _sole.basis * Vector3.FORWARD
 	for i: int in _fasci.size():

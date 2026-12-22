@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "roi", "data": "1942-02-01", "fuso": 12, "lat": 9.3969, "lon": 167.4708, "ora": 7.6, "livello": 0.2, "foschia": 0.8, "vento": [-5, 0, 1] },
  "area": { "centro": [2500, 1500], "raggio_m": 17000, "tetto_m": 5000, "richiamo": "op1-m3.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "a5m": "a6m" },
+ "ripiego_modelli": {},
 
  "punti": {
   "pista": [0, 4, 0],
