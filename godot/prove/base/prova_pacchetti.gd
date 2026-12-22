@@ -44,6 +44,7 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://dati/mappe/midway.bin"), &"mappa-midway", "le quote")
 	uguale(Taglio.di("res://dati/mappe/midway.json"), Taglio.PARTENZA, "che la mappa c'è lo si sa subito")
 	uguale(Taglio.di("res://isole/dati/midway/normali_largo.webp"), &"mappa-midway", "le immagini dell'isola con le sue quote")
+	uguale(Taglio.di("res://mezzi/citta/tokyo/tokyo.glb"), &"citta-tokyo", "le case vere")
 	uguale(Taglio.di("res://personaggi/voci/en/op3-m1_briefing.res"), &"voci-op3-m1", "le voci di una missione")
 	uguale(Taglio.di("res://effetti/rottami/maglie/a6m.res"), Taglio.MAI, "i rottami pieni sono dei computer")
 	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), Taglio.MAI, "il volto pieno anche")
@@ -77,6 +78,10 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 		SchedaMezzo.ripieghi = prima
 		var mappa: String = AmbienteMissione.mappa(m)
 		verifica(mappa == "" or StringName("mappa-" + mappa) in suoi, "%s: chiede la mappa %s" % [id, mappa])
+	# e le mappe con le case vere le fanno arrivare: senza, la città resterebbe dipinta
+	for mappa: String in ["tokyo", "kanoya"]:
+		var suoi: Array[StringName] = Pacchetti.della_missione({"id": "finta", "ambiente": {"mappa": mappa}})
+		verifica(&"citta-tokyo" in suoi, "%s: chiede le sue case" % mappa)
 
 
 ## `solo_suoi`: si parte solo dai file di quei pacchetti (nell'elenco ci sono anche quelli degli altri)

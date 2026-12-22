@@ -1,0 +1,18 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "case: https://www.meshy.ai/it/posts/traditional-wooden-townhouse-building-01a1f8dc-c677-7637-a695-4034a9e319e3 «Traditional Wooden Townhouse Building», 3.386.826 triangoli come il file scaricato il 22/12/2026; fabbrica e ciminiera: https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8 «Industrial Brick Factory Building»",
+   "autore": "brave_thistle598 (case) e SonicBadger796 (fabbrica, [DA VERIFICARE] dal numero di triangoli), con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/citta.py): divise in quattro edifici, misure plausibili, riduzione a meno di 300 triangoli, colori cotti in una texture sola."
+  },
+  {
+   "file": "*.webp",
+   "origine": "colori degli stessi due originali, con le ombre degli angoli",
+   "autore": "brave_thistle598 e SonicBadger796, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "cotta in Blender; spente le insegne moderne"
+  }
+ ]
+}

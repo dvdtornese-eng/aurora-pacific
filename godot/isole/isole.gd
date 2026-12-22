@@ -30,6 +30,7 @@ var _terreno: TerrenoIsole
 var _piante: PianteIsole
 var _alto: TerrenoAlto                    ## solo per le mappe di tipo «alta» (isole grandi e montuose, come Oahu)
 var _vegetazione: VegetazioneAlta         ## idem: canna e alberi attorno alla camera
+var _case: CaseAlte                       ## idem: le case vere, nelle mappe che ne hanno (Giappone)
 var _camera: Camera3D
 var _profilo: ProfiloGrafico
 
@@ -67,6 +68,7 @@ func imposta_mappa(id: String) -> void:
 	_piante = null
 	_alto = null
 	_vegetazione = null
+	_case = null
 	if alta:
 		_monta_alta(cartella, info)
 		if _profilo != null:
@@ -137,6 +139,13 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
 		_vegetazione.aggiungi_area(r, a["passo"], GrigliaQuote.apri_gz(cartella + "piante_" + nome + ".bin"))
 	_suolo.add_child(_vegetazione)
+	if info.has("case"):
+		if ResourceLoader.exists(info["case"]["modelli"]):
+			_case = CaseAlte.new()
+			_case.prepara(quota, info["case"]["modelli"], GrigliaQuote.apri_gz(cartella + String(info["case"]["file"])))
+			_suolo.add_child(_case)
+		else:
+			push_warning("Isole: mancano le case di " + String(mappa["id"]))
 
 
 func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome: String, area: Vector4, sole: Dictionary) -> ShaderMaterial:
@@ -186,6 +195,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	if _alto != null:
 		_alto.imposta_profilo(p)
 		_vegetazione.imposta_profilo(p)
+		if _case != null:
+			_case.imposta_profilo(p)
 		return
 	if _terreno == null:
 		return
@@ -216,6 +227,8 @@ func _process(_delta: float) -> void:
 	elif _alto != null:
 		_alto.aggiorna(vero)
 		_vegetazione.aggiorna(vero)
+		if _case != null:
+			_case.aggiorna(vero)
 
 
 func _segui_origine(_salto: Vector3) -> void:
