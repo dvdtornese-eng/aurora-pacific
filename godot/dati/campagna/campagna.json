@@ -7483,7 +7483,7 @@
      "aereo": "p38",
      "reparto": "339th Fighter Squadron, USAAF (gruppo di copertura)",
      "carico": "nessuno",
-     "gesto_unico": "Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata.",
+     "gesto_unico": "Volare sotto i sessanta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata.",
      "storicita": "documentata",
      "briefing_it": "Stamattina un ammiraglio atterra a Ballale. Sappiamo il minuto. Facciamo il giro largo, a pelo d'acqua, radio muta. Quando batto le ali, viri con me. Quattro dei nostri vanno sul suo bombardiere. Io e te gli leviamo di dosso gli Zero. E nessuno mi chieda come lo sappiamo.",
      "obiettivo": "Riporta a casa almeno tre dei quattro aerei d'attacco",
@@ -7493,16 +7493,16 @@
      ],
      "svolgimento": [
       "0:00 a pelo d'acqua dietro al capo, in silenzio radio: si contano gli squali",
-      "0:23 il capo batte le ali e vira; si vira con lui",
-      "0:51 ancora le ali: si gira verso la costa",
-      "1:40 avvistati alle ore undici, in alto; via i serbatoi, la sezione d'attacco va, a due aerei il serbatoio non si stacca",
-      "1:50 gli Zero di scorta scendono sui due d'attacco: si sale incontro a loro",
-      "2:45 il primo bombardiere cade nella giungla",
-      "3:15 il secondo cade in mare",
-      "3:20 punto di ripresa: polvere su Kahili, tutti a casa; tre Zero inseguono i due rimasti indietro",
-      "4:50 al largo, a decidere che cosa raccontare"
+      "0:17 il capo batte le ali e vira; si vira con lui",
+      "0:31 ancora le ali: si gira verso la costa",
+      "0:50 avvistati alle ore undici, in alto; via i serbatoi, la sezione d'attacco va, a due aerei il serbatoio non si stacca",
+      "1:00 gli Zero di scorta scendono sui due d'attacco: si sale incontro a loro",
+      "1:51 il primo bombardiere cade nella giungla",
+      "2:06 il secondo cade in mare",
+      "2:12 punto di ripresa: polvere su Kahili, tutti a casa; tre Zero inseguono i due rimasti indietro",
+      "3:18 al largo, a decidere che cosa raccontare"
      ],
-     "punto_di_ripresa": "3:25",
+     "punto_di_ripresa": "2:12",
      "obiettivi_dinamici": [
       {
        "se": "gli Zero di scorta scendono sui due P-38 d'attacco",
@@ -7513,7 +7513,7 @@
        "allora": "scortarli fino al mare aperto mentre salgono tre Zero da Kahili"
       }
      ],
-     "durata_min": 5.4,
+     "durata_min": 3.6,
      "meteo": "mattino limpido, mare calmo [non verificato]",
      "nemici": [
       "6 A6M di scorta",
@@ -7591,7 +7591,7 @@
      "inventato": [
       "Il giocatore è un pilota immaginario della copertura: non spara ai bombardieri.",
       "Il combattimento della copertura con la scorta e con gli Zero in salita da Kahili: nella realtà la copertura salì in alto e quasi non combatté.",
-      "Le rotte sono quelle vere solo nel disegno: l'ultimo tratto dura un minuto e mezzo invece di mezz'ora, e il capo gira a destra per la costa.",
+      "Le rotte sono quelle vere solo nel disegno: l'ultimo tratto dura meno di un minuto invece di mezz'ora, e il capo gira a destra per la costa.",
       "I nomi in codice, le parole dei piloti e la battuta finale.",
       "Il secondo bombardiere cade in mare davanti a Bougainville, più vicino di dov'è davvero."
      ],
@@ -8183,7 +8183,7 @@
      "obiettivi_dinamici": [
       {
        "se": "il giocatore colpisce una coppia prima dello sgancio",
-       "allora": "le sue bombe cadono larghe: non serve abbatterla"
+       "allora": "le sue bombe cadono larghe: non serve abbatterla, e le coppie dopo mirano peggio"
       },
       {
        "se": "il giocatore segue i B-25 sopra le navi",
@@ -9306,19 +9306,19 @@
      "svolgimento": [
       "0:00 già staccato da terra, basso e lento, con gli aerei in fiamme dietro (il decollo è nel filmato)",
       "0:22 con un po' di velocità si torna sopra la pista",
-      "0:31 due Hellcat da ovest; parte il Due, in pigiama",
-      "1:07 due da nord, sopra la collina di Dublon; parte il Tre nel fumo",
-      "1:44 due da sud, bassi; parte il Quattro con l'aereo di un altro",
-      "2:26 punto di ripresa: quattro Avenger in arrivo da est, fra un minuto la pista non c'è più",
-      "2:37 partono in due, il Cinque e il capo, con una coppia di Hellcat ciascuno: con almeno due compagni già salvi, al Cinque ci pensano loro",
-      "3:35 le bombe chiudono la pista",
-      "3:45 in volo, a contarsi: anche gli altri campi bruciano"
+      "0:33 due Hellcat da ovest; parte il Due, in pigiama",
+      "1:25 quando si è di nuovo sopra la pista, due da nord, sopra la collina di Dublon; parte il Tre nel fumo",
+      "2:40 due da sud, bassi; parte il Quattro con l'aereo di un altro",
+      "3:31 punto di ripresa: quattro Avenger in arrivo da est, fra un minuto la pista non c'è più",
+      "3:42 partono in due, il Cinque e il capo, con una coppia di Hellcat ciascuno: con almeno due compagni già salvi, al Cinque ci pensano loro",
+      "4:24 le bombe chiudono la pista",
+      "4:34 in volo, a contarsi: anche gli altri campi bruciano"
      ],
-     "punto_di_ripresa": "2:26",
+     "punto_di_ripresa": "3:31",
      "obiettivi_dinamici": [
       {
        "se": "una coppia di Hellcat scende su chi decolla",
-       "allora": "arrivarle addosso e sparare finché molla; dopo otto secondi in coda il compagno cade"
+       "allora": "arrivarle addosso e sparare finché molla; dopo diciotto secondi in coda il compagno cade"
       },
       {
        "se": "almeno due dei primi tre compagni sono salvi",
@@ -9326,10 +9326,10 @@
       },
       {
        "se": "gli Hellcat mollano la presa",
-       "allora": "per un quarto di minuto se la prendono con il giocatore"
+       "allora": "si battono girando con il giocatore, dove uno Zero vince; se nessuno li insegue se ne vanno"
       }
      ],
-     "durata_min": 4.25,
+     "durata_min": 4.9,
      "meteo": "mattino, nuvole sparse, fumo sui campi [non verificato]",
      "nemici": [
       "12 F6F, a coppie",

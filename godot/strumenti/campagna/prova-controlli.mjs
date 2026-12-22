@@ -130,7 +130,7 @@ const GUASTI = { 'op1-m1': {
   'camera dentro l\'idrovolante': (m, t, f) => { f.inquadrature[1].da = [2, 1, -3]; },
 }, 'op6-m2': {
   'nessuno segue il capo, e la terza stella arriva lo stesso': m => { m.obiettivi.find(o => o.id === 'basso').riesce.di.pop(); },
-  'si può volare alti senza che nessuno lo dica': m => { innesco(m, 'troppo_alto').se.di[1].sopra_m = 900; },
+  'si può volare alti senza che nessuno lo dica': m => { innesco(m, 'troppo_alto').se.di[2].sopra_m = 900; },
   'il capo vira senza battere le ali': m => { innesco(m, 'ali_1').allora[0].gesto = 'saluto'; },
   'chi guarda e basta non perde nessuno': m => { innesco(m, 'uno_preso').se.di[0].secondi = 900; innesco(m, 'due_presi').se.di[0].secondi = 900; },
   'gli Zero non mollano mai': m => { innesco(m, 'liberi').se.di[0].secondi = 900; },
