@@ -3,7 +3,7 @@
 // Prima si prepara la pagina vera, con i pacchetti tagliati:
 //   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
 //   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
-// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina, senza e con i programmi in anticipo.
+// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina tre volte, senza e con i programmi in anticipo.
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
@@ -16,6 +16,7 @@
 // Scrive foto e resoconto.json in godot-prove/uscite/browser-<motore>/. Uscite: 0 bene, 1 difetto, 2 non verificato. Tetti: prestazioni/tetti.json, «web».
 import fs from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -214,16 +215,21 @@ const leggiAttesa = async () => {
 };
 
 function servi(cartella) {
-  const s = http.createServer((q, r) => {
+  const rispondi = (q, r) => {
     const u = new URL(q.url, 'http://x');
     if (s.posta?.rispondi(q, r, u)) return undefined;
     const f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
     if (!fs.existsSync(f)) { r.writeHead(u.pathname === '/favicon.ico' ? 204 : 404); return r.end(); }
     s.dati = (s.dati || 0) + fs.statSync(f).size;
-    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream' });
+    // le stesse regole di tornil.it (server/gate.php): la pagina mai tenuta, i pezzi con l'impronta nel nome per sempre
+    const tieni = path.basename(f) === 'index.html' ? 'private, no-store' : f.includes(`${path.sep}pezzi${path.sep}`) ? 'private, max-age=31536000, immutable' : 'private, max-age=3600';
+    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni });
     if (path.basename(f) !== 'index.html') return fs.createReadStream(f).pipe(r);
     return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()${s.posta ? `;(${ubbidisci})()` : ''}</script>`));
-  });
+  };
+  // --https CARTELLA: col certificato di certificato-prova.sh. Safari butta la pagina «no-store» solo in https, e la memoria di chi riapre si misura così
+  const s = op.https ? https.createServer({ key: fs.readFileSync(path.join(op.https, 'chiave.pem')), cert: fs.readFileSync(path.join(op.https, 'certificato.pem')) }, rispondi) : http.createServer(rispondi);
+  s.via = () => `http${op.https ? 's' : ''}://127.0.0.1:${s.address().port}/`;
   return new Promise((fatto) => { s.listen(0, '127.0.0.1', () => fatto(s)); });
 }
 
@@ -399,7 +405,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
-    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
+    await pagina.vai(`${server.via()}${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
     const tela = await pagina.valuta(leggiTela);
@@ -448,11 +454,11 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
       if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
-      for (const come of op.ritorno ? ['?anticipo=0', ''] : []) {
+      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', '', ''] : []).entries()) {
         const da = secondi();
-        await pagina.vai(`http://127.0.0.1:${server.address().port}/${come}`);
+        await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();
-        await foto(come ? 'ritorno-senza' : 'ritorno');
+        await foto(`ritorno-${volta + 1}`);
         const tocco = secondi(), briefing = await vola('menu', 'briefing') - tocco;
         (esito.ritorni ||= []).push({ come, menu_s: menu, briefing_s: briefing, compila_ms: [al_menu, await compila() - al_menu] });
         console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
