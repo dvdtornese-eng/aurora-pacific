@@ -7087,6 +7087,34 @@
      "ente": "This Day in Aviation",
      "url": "https://www.thisdayinaviation.com/3-february-1944",
      "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "Up the Slot: Marines in the Central Solomons",
+     "ente": "US Marine Corps (National Park Service)",
+     "url": "https://npshistory.com/publications/wapa/npswapa/extContent/usmc/pcn-190-003121-00/sec3.htm",
+     "aperta": true
+    },
+    {
+     "id": "F36",
+     "titolo": "July 25, 1943",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/date/1943/07/25.html",
+     "aperta": true
+    },
+    {
+     "id": "F37",
+     "titolo": "Isolation of Rabaul, parte III, cap. 6",
+     "ente": "US Marine Corps (HyperWar)",
+     "url": "http://www.ibiblio.org/hyperwar//USMC/II/USMC-II-III-6.html",
+     "aperta": true
+    },
+    {
+     "id": "F38",
+     "titolo": "Solomon Islands Campaign X: Operations in the New Georgia Area",
+     "ente": "NHHC (Combat Narrative)",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/solomon-islands-campaign-x-operations-in-the-new-georgia-area-21-june--august-1943.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -7099,7 +7127,8 @@
     "Zero del 1943: scegliere fra modello a6m e a6m46 (verde) in base alla livrea.",
     "Livrea, insegne e versione dei Corsair del VF-17 (vedi trailer_base).",
     "Presenza di Judy l'11 novembre: nessuna fonte aperta la cita.",
-    "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina."
+    "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina.",
+    "op6-s1: tempo atmosferico del 25 luglio 1943; dove e quando i giapponesi usarono il fumo bianco sulle linee americane; presenza di caccia giapponesi sopra Munda quel pomeriggio."
    ],
    "discordanze": [
     "Base del VF-17 l'11 novembre: ONI dice Munda, AcePilots Ondonga (Pacific Wrecks conferma il trasferimento a Ondonga il 27 ottobre). Sono vicine, in Nuova Georgia.",
@@ -7689,39 +7718,51 @@
      "aereo": "sbd",
      "reparto": "INVENTATO: sezione di SBD dei Marine aggregata ad AirSols",
      "carico": "bombe",
-     "gesto_unico": "Picchiare su una collina contesa senza sganciare oltre la linea dei fumogeni amici.",
+     "gesto_unico": "Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri.",
      "storicita": "ispirata",
-     "briefing_it": "La fanteria è ferma nella giungla davanti a Munda. Sulla collina di Bibilo le contraeree coprono il campo. Picchia sulle postazioni, una alla volta, e tieni d'occhio i fumogeni che segnano le nostre linee: oltre quel segno non si sgancia nulla. Poi mitraglia ciò che resta.",
-     "obiettivo": "Distruggi le tre postazioni contraeree sulla collina.",
+     "briefing_it": "Il campo di Munda è dietro quella collina. La fanteria ci prova da tre settimane. Lassù ci sono tre cannoni contraerei. Li togliamo prima che arrivino gli Avenger. Da terra ci guida uno dei nostri. È un pilota. Lo chiamano Talpa.",
+     "obiettivo": "Distruggi i tre cannoni sulla collina prima che arrivino gli Avenger",
      "stelle": [
-      "Tre postazioni con al massimo due passaggi ciascuna",
-      "Nessun colpo oltre la linea dei fumogeni"
+      "Al massimo due bombe sganciate",
+      "Nessuna bomba sulle nostre linee, e l'aereo ancora in buono stato"
      ],
      "svolgimento": [
-      "0:00 arrivo dal mare, Rendova sulla destra",
-      "1:00 prima postazione",
-      "2:30 seconda postazione",
-      "3:30 checkpoint: caccia giapponesi in arrivo",
-      "4:30 terza postazione",
-      "6:00 uscita sul mare"
+      "0:00 dal mare, sotto le nuvole; Talpa parla dalla sua buca",
+      "0:31 le prime nuvolette nere",
+      "0:39 primo fumo bianco: il maggiore picchia sul cannone a ovest",
+      "0:50 secondo fumo bianco, in cima: tocca al giocatore",
+      "1:44 due Zero alle spalle; il mitragliere spara se si vola dritto",
+      "2:18 un fumo bianco nasce a est, ma è addosso a Talpa",
+      "2:36 punto di ripresa: Talpa conta fino a tre, il cannone è l'ultimo fumo che nasce",
+      "3:46 il terzo cannone tace",
+      "3:52 Talpa agita le braccia; gli Avenger passano sulla pista"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "2:36",
      "obiettivi_dinamici": [
       {
-       "se": "compare un fumogeno vicino a una postazione",
-       "allora": "attaccare solo con le armi di bordo dal lato mare"
+       "se": "il secondo fumo bianco nasce in cima alla collina",
+       "allora": "picchiare e sganciare sul bianco"
+      },
+      {
+       "se": "i giapponesi sparano fumo bianco addosso a Talpa",
+       "allora": "non sganciare e aspettare il fumo che nasce per ultimo"
+      },
+      {
+       "se": "i tre cannoni tacciono",
+       "allora": "passare bassi sopra Talpa, che saluta"
       }
      ],
-     "durata_min": 7,
-     "meteo": "caldo, cumuli sull'isola [non verificato]",
+     "durata_min": 4.3,
+     "meteo": "caldo, poche nuvole sull'isola [non verificato]",
      "nemici": [
-      "contraerea",
-      "a6m"
+      "3 cannoni contraerei da 76 mm",
+      "2 A6M"
      ],
      "alleati": [
-      "sbd",
-      "tbf",
-      "f4u"
+      "2 SBD: il maggiore e il gregario",
+      "2 F4U di scorta",
+      "6 TBF diretti alla pista",
+      "Talpa, a terra con la fanteria"
      ],
      "documentato": [
       {
@@ -7735,19 +7776,48 @@
        "fonti": [
         "F14"
        ]
+      },
+      {
+       "fatto": "Nel pomeriggio, oltre ai B-24 su Bibilo Hill, SBD e TBF colpirono in picchiata le postazioni dei cannoni.",
+       "fonti": [
+        "F36"
+       ]
+      },
+      {
+       "fatto": "Gli attacchi su Munda li facevano soprattutto SBD con bombe da 1.000 libbre e TBF con bombe da 2.000 libbre.",
+       "fonti": [
+        "F38"
+       ]
+      },
+      {
+       "fatto": "Gli aerei prendevano contatto con una squadra a terra che li guidava con radio, luci, fumo o teli. Il generale Mulcahy giudicò poco pratico l'appoggio vicino alle linee.",
+       "fonti": [
+        "F35"
+       ]
+      },
+      {
+       "fatto": "I giapponesi sparavano fumo bianco sulle linee dei Marine per farle bombardare dai loro stessi aerei; a Bougainville le linee furono poi segnate con fumi colorati e i bersagli con il bianco.",
+       "fonti": [
+        "F37"
+       ]
       }
      ],
      "inventato": [
-      "La fonte non dice quali tipi volarono quel pomeriggio: la presenza del giocatore su SBD è nostra.",
-      "Numero e posizione delle postazioni."
+      "Talpa, il maggiore, il gregario e il mitragliere, con tutto ciò che si dicono.",
+      "Il trucco del fumo bianco è documentato nelle Salomone, ma la fonte non dice che successe proprio quel giorno a Bibilo Hill.",
+      "Numero e posizione dei cannoni, e il posto esatto delle linee americane.",
+      "Il giocatore porta una bomba da 500 libbre e due da 100, invece di una sola da 1.000, per poter sbagliare.",
+      "I due Zero: quel giorno le fonti lette non dicono di caccia giapponesi sopra Munda.",
+      "Il fumo dei mortai è più alto del vero, perché si veda da lontano."
      ],
-     "debriefing_it": "Il campo di Munda fu preso il 5 agosto 1943, dopo settimane di combattimenti nella giungla. Fra il 30 giugno e quel giorno l'aviazione alleata aveva volato oltre milleottocento sortite programmate, contro Munda e altri obiettivi. Rimesso in funzione, il campo ospitò poi i caccia alleati.",
+     "debriefing_it": "Talpa è inventato, il trucco no: nelle Salomone i giapponesi sparavano fumo bianco sulle linee americane, per farle bombardare dagli aerei americani. Il 25 luglio 1943 più di ottanta bombardieri colpirono i cannoni di Bibilo Hill. Il campo di Munda cadde il 5 agosto. Più tardi, a Bougainville, le linee si segnarono con fumi colorati, i bersagli con il bianco.",
      "riusa": [
-      "attacco a base e contraerea con bombe"
+      "attacco a contraerea con bombe",
+      "mitragliere che spara se si vola dritto"
      ],
      "nuovo": [
-      "isola con collina e pista di corallo",
-      "fumogeni di linea"
+      "fumogeni bianchi che segnano i bersagli",
+      "un fumogeno falso sulle linee amiche"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op6-m2"

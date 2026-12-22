@@ -7,7 +7,7 @@ const operazioni = leggi('campagna.json').operazioni;
 const innesco = (m, id) => m.inneschi.find(x => x.id === id), gruppo = (m, id) => m.gruppi.find(x => x.id === id), nave = (m, id) => m.navi.find(x => x.id === id);
 const GUASTI = { 'op1-m1': {
   'giocatore sotto terra': m => { m.giocatore.pos[1] = 200; },
-  'fumo di un colore che non c\'è': m => { m.ambiente.fumi[0].brucia = 'bianco'; },
+  'fumo di un colore che non c\'è': m => { m.ambiente.fumi[0].brucia = 'viola'; },
   'pioggia senza posto': m => { m.ambiente.rovesci = [[1000]]; },
   'camera sotto terra': (m, t, f) => { f.inquadrature[1].da[1] = -9; },
   'file che non dicono quante raffiche reggono': m => { delete m.bersagli.find(b => b.id === 'fila_3').raffiche_per_cadere; },
@@ -138,6 +138,17 @@ const GUASTI = { 'op1-m1': {
   'si ordina a chi attacca': m => { delete gruppo(m, 'attacco').obbedisce; },
   'gesto in una missione del formato 4': m => { m.formato = 4; },
   'camera sott\'acqua': (m, t, f) => { f.inquadrature[0].da = [34, -40, -60]; },
+}, 'op6-s1': {
+  'il fumo falso non nasce mai': m => { innesco(m, 'fumo_falso').allora = []; m.inneschi = m.inneschi.filter(i => i.id !== 'scendo_io'); },
+  'nessuno si accorge delle bombe sui nostri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'erano_nostri'); },
+  'i cannoni non cadono': m => { for (const b of m.bersagli.filter(b => b.id.startsWith('cannone'))) b.bombe_per_cadere = 99; },
+  'gli Avenger non arrivano, e chi non fa niente non perde mai': m => { innesco(m, 'avenger_entrano').allora = []; innesco(m, 'ci_prendono').se = { tipo: 'tempo', secondi: 9000 }; },
+  'nessuno dice che quel fumo sono i nostri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'sono_io'); },
+  'fumo di un colore che non c\'è': m => { m.bersagli.find(b => b.id === 'fumo_1').brucia = 'viola'; },
+  'il cannone giusto segnato con un nome sbagliato': m => { m.obiettivi[1].segna = ['cannone_9']; },
+  'si torna a casa in anticipo': m => { m.esito.vittoria.attesa_s = 0; innesco(m, 'silenzio').se = { tipo: 'dopo', innesco: 'due_giu', secondi: 1 }; },
+  'punto di ripresa prima del fumo falso': m => { innesco(m, 'sei_intero').allora.shift(); innesco(m, 'uno_giu').allora.push({ tipo: 'ripresa' }); },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
 }, 'op6-s2': {
   'gli Zero non arrivano mai sulla spiaggia': m => { innesco(m, 'entra_zero').allora = []; },
   'cataste che non bruciano mai': m => { for (const b of m.bersagli) b.raffiche_per_cadere = 99; },
