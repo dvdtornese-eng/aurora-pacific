@@ -158,6 +158,7 @@
 	function fermato(errore) {
 		if (motoreAcceso) return;
 		console.error(errore);
+		if (attesa.classList.contains('guasto')) return;   // vale il primo: quelli che seguono sono la sua eco nel motore
 		if (errore instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 		else guasto(t('fallito'), t('riprova'), ricarica);
 	}
