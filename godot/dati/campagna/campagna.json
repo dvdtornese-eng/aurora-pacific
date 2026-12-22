@@ -10734,6 +10734,27 @@
      "ente": "warhistory.org (secondaria)",
      "url": "https://warhistory.org/2020/10/17/battle-off-cape-engano-i/",
      "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "IJN Musashi: Tabular Record of Movement",
+     "ente": "Imperial Japanese Navy Page (combinedfleet.com)",
+     "url": "http://www.combinedfleet.com/musashi.htm",
+     "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "IJN Kiyoshimo: Tabular Record of Movement",
+     "ente": "Imperial Japanese Navy Page (combinedfleet.com)",
+     "url": "http://www.combinedfleet.com/kiyosh_t.htm",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Sound and Fury Over Sibuyan Sea",
+     "ente": "Naval History, U.S. Naval Institute, ottobre 2024",
+     "url": "https://www.usni.org/magazines/naval-history/2024/october/sound-and-fury-over-sibuyan-sea",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10751,7 +10772,8 @@
     "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
     "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva",
     "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)",
-    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa"
+    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa",
+    "Musashi, siluri a segno: circa 19 per la marina americana (F1), 11 nel rapporto dei danni giapponese riportato da F25; la missione dice «circa diciannove»"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10910,7 +10932,7 @@
      "titolo_it": "La Musashi nel Sibuyan",
      "titolo_en": "STEEL IN SIBUYAN",
      "data": "1944-10-24",
-     "ora": "13:30 locali [ora esatta da verificare]",
+     "ora": "13:40 e poi 15:25 locali: due momenti veri della stessa giornata, uno dopo l'altro",
      "luogo": "Mare di Sibuyan",
      "tipo": "siluri",
      "tipo2": "attacco_navi",
@@ -10919,33 +10941,39 @@
      "carico": "siluri",
      "gesto_unico": "Lanciare a tenaglia con un gregario, da due lati insieme, contro la stessa corazzata.",
      "storicita": "ispirata",
-     "briefing_it": "La forza da battaglia giapponese attraversa il Sibuyan, diretta allo stretto di San Bernardino. Il bersaglio è la corazzata più grande, già ferita. Scendete bassi, ali livellate, e lanciate solo alla distanza giusta. La contraerea sarà fittissima. Niente eroismi: lanciate e uscite. Tornate tutti insieme.",
-     "obiettivo": "Mettere a segno il siluro sulla Musashi",
+     "briefing_it": "Cinque corazzate attraversano il Sibuyan. La più grande si chiama Musashi. A un siluro può voltare la prua. A due no. Quindi il tuo gregario va da una parte, e tu dall'altra. Bassi, piano, ali pari. Sganciate da vicino, poi via.",
+     "obiettivo": "Metti a segno un siluro sulla Musashi",
      "stelle": [
-      "Due siluri a segno nella missione",
-      "Tenaglia: tu e il gregario a segno da lati opposti nello stesso passaggio"
+      "Due corse, due siluri a segno",
+      "Tenaglia: tu e il gregario a segno da lati opposti"
      ],
      "svolgimento": [
-      "0:00 avvicinamento in formazione, la radio conta le navi",
-      "1:30 caccia e Helldiver attaccano per primi, la contraerea si divide",
-      "2:30 prima corsa a bassa quota",
-      "4:00 disimpegno e riarmo simbolico: secondo passaggio con un gregario (checkpoint)",
-      "6:00 ultimo lancio e uscita",
-      "7:00 la radio riferisce che la nave rallenta"
+      "0:00 la squadra intera davanti, la contraerea spara già",
+      "0:16 il gregario va a destra, il giocatore a sinistra",
+      "1:00 prima corsa: lei gira verso uno dei due",
+      "1:20 siluro, e via bassi sul mare",
+      "2:10 taglio: due ore dopo",
+      "2:25 la Musashi è rimasta indietro, con la prua bassa",
+      "2:50 seconda corsa, con due navi sole a difenderla",
+      "3:40 basta così: si torna"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:15",
      "obiettivi_dinamici": [
       {
        "se": "il primo siluro colpisce",
-       "allora": "la nave rallenta e sbanda, il secondo passaggio diventa più facile"
+       "allora": "la nave rallenta e si inclina, e la radio lo dice"
       },
       {
-       "se": "il primo siluro manca",
-       "allora": "un gregario apre un varco e il giocatore riprova dall'altro lato"
+       "se": "il primo siluro manca, o non parte",
+       "allora": "si torna due ore dopo, e una seconda corsa può ancora bastare"
+      },
+      {
+       "se": "il giocatore e il gregario colpiscono da lati opposti nella stessa corsa",
+       "allora": "è una tenaglia: la terza stella"
       }
      ],
-     "durata_min": 8,
-     "meteo": "primo pomeriggio, nuvole sparse [da verificare], mare interno calmo tra isole",
+     "durata_min": 4.5,
+     "meteo": "primo pomeriggio, nuvole sparse [da verificare], mare interno quasi calmo; alla seconda corsa sole più basso e più foschia (scelta di gioco)",
      "nemici": [
       "MANCA:corazzata classe Yamato (provvisoria: corazzata)",
       "incrociatori",
@@ -10975,23 +11003,44 @@
         "F1",
         "F7"
        ]
+      },
+      {
+       "fatto": "Fra le 13:31 e le 13:55 sei Avenger attaccarono a coppie da lati opposti: quattro siluri a segno, due per fianco; dopo, la nave restò indietro con la prua più bassa di quattro metri",
+       "fonti": [
+        "F25"
+       ]
+      },
+      {
+       "fatto": "Agli ultimi attacchi, dopo le 15:15, la Musashi andava piano e con la prua bassa; la Tone e il Kiyoshimo ebbero l'ordine di restare con lei",
+       "fonti": [
+        "F25",
+        "F26"
+       ]
+      },
+      {
+       "fatto": "Contro gli attacchi non arrivò quasi nessun caccia giapponese: la difesa era la contraerea delle navi",
+       "fonti": [
+        "F27"
+       ]
       }
      ],
      "inventato": [
-      "La corsa del giocatore e la sua posizione nell'ondata",
-      "Durata compressa: nella realtà gli attacchi durarono ore",
-      "Il contributo del giocatore non decide da solo l'affondamento"
+      "La corsa del giocatore e la sua posizione nell'ondata, il gregario, il mitragliere e le parole",
+      "Il secondo volo: gli ultimi attacchi del pomeriggio furono soprattutto di altre portaerei, e nessun equipaggio della Essex risulta sulla Musashi due volte [da verificare]",
+      "Le due ore fra una corsa e l'altra passano in un taglio; nella realtà gli attacchi durarono dalla mattina alle 15:30 passate",
+      "La posizione delle altre navi attorno alla Musashi, e quali aerei arrivano insieme al giocatore alla seconda corsa",
+      "Il contributo del giocatore non decide da solo l'affondamento: in scena la nave non affonda"
      ],
-     "debriefing_it": "La Musashi incassò circa diciannove siluri e diciassette bombe. Si capovolse e affondò verso le 19:30, con 1.023 uomini. Gli americani persero 18 aerei. Kurita invertì la rotta nel pomeriggio, poi tornò verso lo stretto. Le ondate vennero da sei portaerei.",
+     "debriefing_it": "Ci vollero circa diciannove siluri e diciassette bombe. Alle 19:36 di quella sera la Musashi si rovesciò e affondò. Dei 2.399 uomini a bordo, 1.023 morirono. Gli americani persero diciotto aerei. Mentre tutti guardavano lei, Kurita riportò le altre corazzate verso lo stretto.",
      "riusa": [
       "siluro",
       "contraerea",
-      "gregari con ordini",
-      "attacco a navi"
+      "taglio dentro la missione",
+      "secondo carico"
      ],
      "nuovo": [
-      "modello Musashi",
-      "danni progressivi: sbandamento e rallentamento"
+      "tenaglia: la nave gira verso uno e mostra il fianco all'altro",
+      "danni che si vedono: prua bassa, nave inclinata, che rallenta"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op9-m1"

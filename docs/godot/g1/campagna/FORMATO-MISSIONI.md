@@ -58,6 +58,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op9-g1 «Venti Zero per l'esca» | A6M Zero | 6.5 minuti | [op9-g1.md](giocabili/op9-g1.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
 | op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
+| op9-m2 «La Musashi nel Sibuyan» | TBF Avenger | 4.5 minuti | [op9-m2.md](giocabili/op9-m2.md) |
 | op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
 | op9-s2 «Guardia sul golfo» | P-38 Lightning | 5 minuti | [op9-s2.md](giocabili/op9-s2.md) |
 
@@ -182,8 +183,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 |---|---|---|---|
 | `radio` | `battuta` battuta, `da?` gruppo, `urgente?` si_no | Evento RADIO con la chiave in «nome». «battuta» può essere un elenco: se l'innesco si ripete, se ne dice una per volta, in ordine. Con «da» parla solo se quel gruppo ha ancora qualcuno vivo. Urgente passa davanti alle altre in coda; una battuta che aspetta da più di 8 secondi si butta | G2 |
 | `compito` | `gruppo` gruppo, `compito` compito | cambia il compito del gruppo; quello di prima finisce lì | G2 |
-| `entra` | `gruppo` gruppo, `accanto?` vicino_a, `arriva?` arrivo | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista. Comincia alla partenza scritta nel gruppo; con «accanto» (dal formato 11), { a, scarto }, comincia invece vicino a dove è in quel momento quell'aereo, sulla sua rotta: serve a chi piomba alle spalle del giocatore, dovunque sia arrivato. Con «arriva» (dal formato 11) il punto non è quello del gruppo ma si calcola in quel momento: {a, m, gradi, su} = a m metri da a, a gradi dal suo muso (+ = destra), su metri più in alto, rivolto verso di lui | atto 1 |
-| `ripara` | `chi` soggetto | l'aereo torna com'era alla partenza e una nave perde i segni delle bombe già prese, incendi compresi. Chi sta cadendo o affonda non si ripara. Serve alle ondate | modi |
+| `entra` | `gruppo` gruppo, `accanto?` vicino_a | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista. Comincia alla partenza scritta nel gruppo; con «accanto» (dal formato 11), { a, scarto }, comincia invece vicino a dove è in quel momento quell'aereo, sulla sua rotta: serve a chi piomba alle spalle del giocatore, dovunque sia arrivato | atto 1 |
 | `fase` | `id` testo | Evento FASE: lo ascoltano musica e regia | G2 |
 | `ripresa` | nessuno | salva il punto di ripresa: l'intero stato della partita in quel passo | G2 |
 | `contraerea` | `stato` fuoco o ferma, `elenco?` contraeree | accende o spegne le batterie, tutte o solo quelle in elenco | G2 |
@@ -194,6 +194,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
 | `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
 | `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
+| `sbanda` | `nave` nave, `gradi?` numero, `prua_gradi?` numero | una nave ferita che resta a galla si inclina piano fino a lì, un quarto di grado al secondo, e ci resta: «gradi» di lato (+ a dritta, − a sinistra, fino a 25), «prua_gradi» la prua che scende (fino a 6). Si vede e basta: non affonda e non rallenta (per quello c'è «nodi»). Chi manca resta com'è | op9-m2 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
 | `riconosci` | `gruppo` aerei | da qui in poi l'HUD segna quel gruppo per quello che è. Prima, con «visto_come» nel gruppo, un nemico aveva il segno degli amici oppure nessun segno, e chiunque poteva averne uno ambra che non dice di chi è; non era contato fra i nemici, ma i colpi lo prendevano lo stesso | op7-m3 |
 | `ponte` | `nave` portaerei, `stato` aperto o chiuso | chiude o riapre un ponte di volo agli appontaggi. Chiuso = nessun cavo ferma nessuno: chi tocca deve ridare motore e andare altrove. Chi è già sul ponte può partire | op4-m3 |

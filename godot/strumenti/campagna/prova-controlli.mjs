@@ -233,6 +233,7 @@ const GUASTI = { 'op1-m1': {
   'ordine a una nave che non c\'è': m => { innesco(m, 'portaerei').allora.push({ tipo: 'nodi', nave: 'soryu', nodi: 0 }); },
   'carico che il motore non conosce': m => { innesco(m, 'portaerei').allora.push({ tipo: 'carica', gruppo: 'giocatore', carico: 'siluro_mk99' }); },
   'contraerea su una nave che non c\'è': m => { m.contraerea[0].nave = 'yamato'; },
+  'batteria che nessuno accende': m => { for (const i of m.inneschi) i.allora = i.allora.filter(a => a.tipo !== 'contraerea'); },
   'siluranti senza siluro': m => { delete m.giocatore.carico; },
   'gruppo in attesa che nessuno fa entrare': m => { gruppo(m, 'zero_coda').in_attesa = true; },
   'strumento inventato': m => { innesco(m, 'fuori').allora.find(a => a.tipo === 'strumenti').spegni = ['radar']; },
@@ -283,6 +284,11 @@ const GUASTI = { 'op1-m1': {
   'bombe corte di cinquanta metri': m => { gruppo(m, 'betty').compito.corte_m = 50; },
   'chi ha un motore solo se ne va per conto suo': m => { m.stelle[1].se.almeno = 2; },
   'il Tre non si addormenta mai': m => { innesco(m, 'tre_scende').se = { tipo: 'tempo', secondi: 900 }; },
+}, 'op9-m2': {
+  'una nave sbandata oltre il capovolgimento': m => { innesco(m, 'prima_di_tutto').allora[0].gradi = 40; },
+  'una nave che si inclina senza dire di quanto': m => { const a = innesco(m, 'prima_di_tutto').allora[0]; delete a.gradi; delete a.prua_gradi; },
+  'inclinare una nave con il formato vecchio': m => { m.formato = 13; },
+  'una batteria su due resta muta': m => { const a = innesco(m, 'cannoni_grossi').allora.find(x => x.tipo === 'contraerea'); a.elenco = a.elenco.slice(1); },
 } };
 
 function guai(id, rompi) {
