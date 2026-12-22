@@ -17,6 +17,8 @@ const SCENE: Dictionary[StringName, String] = {
 }
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
+const RIPRESA: String = "res://foto/ripresa_finale.gd"           ## anche questi due per percorso: nominano la battaglia,
+const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## e all'apertura del gioco si leggerebbe mezza battaglia prima della barra
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
@@ -35,7 +37,7 @@ var _scorta: Scorta = null                 ## dal briefing in poi, finché si re
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
-var _finale: RipresaFinale = RipresaFinale.new()    ## la giocata migliore, rivista prima del risultato
+var _finale: Node = null                   ## la giocata migliore, rivista prima del risultato: arriva col primo volo
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -43,7 +45,6 @@ var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richi
 
 func _ready() -> void:
 	Sessione.partita_finita.connect(_partita_finita)
-	add_child(_finale)
 	var opzioni: Dictionary[String, String] = {}
 	for a: String in OS.get_cmdline_user_args():
 		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
@@ -205,6 +206,9 @@ func _un_altro() -> void:
 
 
 func _comincia_il_volo() -> void:
+	if _finale == null:
+		_finale = (load(RIPRESA) as GDScript).new() as Node
+		add_child(_finale)
 	var comandi: SorgenteComandi = nuovi_comandi.call() as SorgenteComandi
 	if _da_ripresa:                         # niente apertura: si è già in volo
 		_da_ripresa = false
@@ -219,7 +223,7 @@ func _comincia_il_volo() -> void:
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
 	if missione.has("scuola"):
-		attuale.add_child(SegniScuola.new(attuale as ScenaVolo))
+		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
 	var via: String = FILMATI % missione.get("id", "")
 	if FileAccess.file_exists(via):
 		var f: Filmato = Filmato.da_file(via)
@@ -231,7 +235,7 @@ func _partita_finita(_esito: StringName) -> void:
 	if scena != &"volo" or Sessione.in_ripresa():
 		return
 	var p: Partita = Sessione.partita
-	if _finale.pronta():
+	if _finale != null and _finale.pronta():
 		_finale.prepara()
 		var fine: int = p.passo_n
 		var almeno: int = 0 if Modi.ha(p.missione) else int(PRIMA_DELLA_RIPRESA / Partita.DT)

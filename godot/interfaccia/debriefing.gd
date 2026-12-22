@@ -23,6 +23,7 @@ var tasto_chiudi: Button = KitMenu.pulsante("targa")
 var tasto_video: Button = KitMenu.pulsante("targa")   ## la giocata migliore da condividere: c'è solo nel browser, se la pagina l'ha registrata
 var foglio: PanelContainer = PanelContainer.new()   ## i dettagli, sopra tutto
 var righe_stelle: Array[Control] = []
+var _in_sala: bool = false                           ## si sta guardando il cinegiornale
 
 var _letto: bool = false
 var _abbandono: bool = false
@@ -71,6 +72,11 @@ func _costruisci() -> void:
 	tasto_menu.pressed.connect(indietro)
 	tasto_riprova.pressed.connect(func() -> void: chiede.emit(&"riprova", {}))
 	tasto_avanti.pressed.connect(func() -> void:
+		if _in_sala:
+			return
+		await _cinegiornale()
+		if not is_inside_tree():
+			return
 		SceltaVolo.scegli(&"campagna", _prossima)   # tornando al menu si è già sulla missione giusta
 		chiede.emit(&"gioca", {"missione": String(_prossima), "difficolta": Impostazioni.leggi("gioco/difficolta")}))
 	foglio.name = "Foglio"
@@ -183,7 +189,24 @@ func indietro() -> void:
 	if foglio.visible:
 		chiudi_dettagli()
 		return
-	super()
+	if _in_sala:
+		return                  # il cinegiornale si salta con un tocco: chi l'ha aperto sta già aspettando di andare avanti
+	await _cinegiornale()
+	if is_inside_tree():
+		super()
+
+
+## finita un'operazione, prima di andare avanti si guarda il suo cinegiornale: una volta sola, e un tocco lo salta
+func _cinegiornale() -> void:
+	var n: int = StatoCampagna.operazione_di(StringName(id_missione()))
+	if not vinta or not Cinegiornale.pronto(n) or Cinegiornale.visto(n):
+		return
+	_in_sala = true
+	salta()
+	var c: Cinegiornale = Cinegiornale.new(n)
+	add_child(c)
+	await c.finito
+	_in_sala = false
 
 
 func _aggiorna_testi() -> void:
