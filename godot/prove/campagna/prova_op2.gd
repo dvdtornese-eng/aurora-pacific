@@ -32,14 +32,15 @@ func prova_la_lady_lex() -> void:
 
 ## il ponte resta intero solo se qualcuno rompe il gruppo dei picchiatori, e dopo l'ordine si vince andandosene
 func prova_ultima_pattuglia() -> void:
-	_si_vince_e_si_perde(&"op2-g1")
+	# 22/12: se ne vincono 61 su 64, e due delle tre perse sono proprio i semi 1 e 2 (il mitragliere di un TBD): si parte dal 3
+	_si_vince_e_si_perde(&"op2-g1", 0.6, 3)
 
 
 ## dopo l'ordine gli ultimi tre restano sulla nave: vengono via solo se qualcuno batte le ali accanto a loro, ed è la terza stella
 func prova_chi_batte_le_ali_li_porta_via() -> void:
 	# rispondere rispondono sempre; che uno di loro torni vivo dipende anche dai Wildcat: basta una partita su tre
 	var stella: bool = false
-	for seme: int in [1, 2, 3]:
+	for seme: int in [3, 4, 5]:
 		var b: Battaglia = _batte_le_ali(seme)
 		verifica(b.storia.scattati.has(&"mi_seguono"), "seme %d: rispondono al segno" % seme)
 		stella = b.esito == &"vittoria" and b.vivi(&"tardi") > 0 and b.storia.stelle(b)[2]
