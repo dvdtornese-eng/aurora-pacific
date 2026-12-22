@@ -33,6 +33,7 @@ var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) a
 var _scorta: Scorta = null                 ## dal briefing in poi, finché si resta su quella missione
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
+var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -85,19 +86,23 @@ func scegli(id_missione: StringName) -> bool:
 
 
 ## nel browser ciò che serve alla missione scelta arriva adesso, prima del briefing. Falso se chi gioca ci rinuncia; dove il gioco è
-## intero non aspetta niente
+## intero non aspetta niente. Prima si lascia ciò che serviva a quella di prima
 func _fai_arrivare() -> bool:
 	if _scarico != null:                    # ne sta già arrivando una
 		return false
 	var servono: Array[StringName] = Pacchetti.della_missione(missione)
 	if Pacchetti.mancano(servono).is_empty():
 		return true
+	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
+	var id: StringName = StringName(missione["id"])
 	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
+	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)
-	if arrivati:
-		await _scarico.prepara(StringName(missione["id"]))
+	if arrivati and not _preparate.has(id):
+		await _scarico.prepara(id)
+		_preparate[id] = true
 	_scarico.queue_free()
 	_scarico = null
 	return arrivati
@@ -156,14 +161,19 @@ func _provvedi(nome: StringName) -> void:
 func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 	match azione:
 		&"gioca":
+			var prima: Dictionary = missione
 			scegli(StringName(dati.get("missione", "")))
 			missione.merge(dati, true)
 			if not await _fai_arrivare():
+				missione = prima            # dal rapporto finale si può ancora riprovare quella
 				return
 			vai(&"briefing" if esiste(&"briefing") else &"volo")
 		&"vola", &"riprova":
-			vai(&"volo")
+			if await _fai_arrivare():       # di solito c'è già tutto; non se nel frattempo se n'era scelta un'altra
+				vai(&"volo")
 		&"riprendi":
+			if not await _fai_arrivare():
+				return
 			_da_ripresa = Sessione.ripresa != null
 			vai(&"volo")
 		&"vai":

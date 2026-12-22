@@ -58,6 +58,7 @@
 | `op1-s2` | nessuno | mare |
 | `op10-g1` | nessuno | tokyo |
 | `op10-m4` | nessuno | mare |
+| `op10-s2` | nessuno | kanoya |
 | `op2-g1` | nessuno | mare |
 | `op2-g2` | nessuno | mare |
 | `op2-m2` | nessuno | guadalcanal |

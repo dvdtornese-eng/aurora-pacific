@@ -72,7 +72,7 @@
  ],
 
  "obiettivi": [
-  { "id": "nave", "genere": "principale", "testo": "op3-m4.obiettivo.nave",
+  { "id": "nave", "genere": "principale", "testo": "op3-m4.obiettivo.nave", "segna": ["val", "poppa", "capitano", "prua"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 2 },
     { "tipo": "una", "di": [
@@ -81,7 +81,7 @@
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "yorktown", "almeno": 2 },
     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "yorktown", "almeno": 4 } ] } },
-  { "id": "bombe", "genere": "dinamico", "testo": "op3-m4.obiettivo.bombe",
+  { "id": "bombe", "genere": "dinamico", "testo": "op3-m4.obiettivo.bombe", "segna": ["val"],
    "quando": { "tipo": "dopo", "innesco": "giu", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "finiti", "secondi": 0 },
    "fallisce": { "tipo": "tutte", "di": [

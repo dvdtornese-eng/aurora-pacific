@@ -31,7 +31,7 @@ static func _trova(da_scaricare: bool) -> Array[StringName]:
 	for nome: String in DirAccess.get_directories_at(cartella_aerei):
 		var id: StringName = StringName(nome)
 		var s: SchedaMezzo = scheda(id)
-		if s != null and (ResourceLoader.exists(s.scena) or da_scaricare and not Pacchetti.mancano(pacchetto(s)).is_empty()) and dati(id).get("giocabile", true) != false:
+		if s != null and (ResourceLoader.exists(s.scena) if Pacchetti.mancano(pacchetto(s)).is_empty() else da_scaricare) and dati(id).get("giocabile", true) != false:
 			trovati.append(id)
 	trovati.sort_custom(func(a: StringName, b: StringName) -> bool:
 		var pa: int = PRIMI.find(a) if PRIMI.has(a) else PRIMI.size()

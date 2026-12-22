@@ -77,7 +77,7 @@
      { "tipo": "ordigni", "gruppo": "davanti", "al_massimo": 0 },
      { "tipo": "dopo", "innesco": "siluri_c", "secondi": 48 } ] } ] },
    "fallisce": { "tipo": "evento", "evento": "NAVE_AFFONDA", "chi": "independence", "almeno": 1 } },
-  { "id": "trova", "genere": "dinamico", "testo": "op7-m1.obiettivo.trova",
+  { "id": "trova", "genere": "dinamico", "testo": "op7-m1.obiettivo.trova", "segna": [{"cosa": "linea", "dopo": "giu", "attesa_s": 12, "nascosto": true}],
    "quando": { "tipo": "dopo", "innesco": "giu", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "visti", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "in_ritardo", "secondi": 0 } },
