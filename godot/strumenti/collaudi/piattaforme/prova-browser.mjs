@@ -65,7 +65,7 @@ function spia() {
   prima('linkProgram', () => { s.programmi++; });
   // se la scheda grafica molla il gioco, tutto ciò che viene dopo sembra un errore di shader: si segna il primo momento e perché
   const ora = () => `a ${Math.round(performance.now() / 100) / 10} s, ${s.programmi} programmi, ${s.chiamate} chiamate, texture ${Math.round(s.immagini / 1048576)} MB`;
-  addEventListener('webglcontextlost', (e) => s.guasti.push(`il browser ha tolto la scheda grafica al gioco ${ora()} ${e.statusMessage || ''}`), true);
+  addEventListener('webglcontextlost', (e) => s.guasti.push(`il browser ha tolto la scheda grafica al gioco ${ora()} ${e.statusMessage || ''}; prima di cadere: ${ultime.join(' · ')}`), true);
   const stato = P.getShaderParameter;
   P.getShaderParameter = function (sh, q) {
     const bene = stato.call(this, sh, q);
@@ -78,6 +78,13 @@ function spia() {
     return bene;
   };
   prima('activeTexture', (u) => { unita = u; });
+  // le ultime cose chieste alla scheda grafica: se si arrende, il colpevole di solito è fra queste
+  const ultime = [], annota = (nome, come) => prima(nome, (...a) => { ultime.push(`${Math.round(performance.now() / 100) / 10} ${nome.replace('compressed', 'c.')} ${come ? come(...a) : ''}`); if (ultime.length > 14) ultime.shift(); });
+  const esa = (n) => (typeof n === 'number' ? n.toString(16) : '?');
+  for (const n of ['texImage2D', 'texStorage2D', 'compressedTexImage2D']) annota(n, (_b, l, f, w, h) => `${esa(f)} liv ${l} ${w}x${h}`);
+  for (const n of ['texImage3D', 'texStorage3D', 'compressedTexImage3D']) annota(n, (_b, l, f, w, h, d) => `${esa(f)} liv ${l} ${w}x${h}x${d}`);
+  annota('renderbufferStorageMultisample', (_b, n, f, w, h) => `${esa(f)} x${n} ${w}x${h}`); annota('blitFramebuffer'); annota('generateMipmap'); annota('linkProgram'); annota('clear'); annota('readPixels');
+  annota('bufferData', (_b, d, _u, _o, n) => `${n || (typeof d === 'number' ? d : d?.byteLength)} byte`);
   const genere = (b) => (b >= 0x8515 && b <= 0x851a ? 0x8513 : b);   // le sei facce di un cubo
   prima('bindTexture', (b, t) => legata.set(`${unita}:${b}`, t));
   const pesa = (b, pezzo, byte) => {
@@ -248,15 +255,23 @@ async function apriSafari(nome) {
     },
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome === 'mac' ? 'mouse' : 'touch' },
       actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 100 }, { type: 'pointerUp', button: 0 }] }] }),
+    // quanta memoria tengono la pagina e la scheda grafica, come le conta il sistema (quella per cui un iPhone chiude la pagina)
+    pesi: () => { try { return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,command'], { encoding: 'utf8', timeout: 30000 }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x)).map((x) => x.trim().replace(/\s+/g, ' ')).join(', '); } catch (e) { return String(e.message).slice(0, 80); } },
     // solo nei simulatori: che cosa si vedeva, che cosa ha scritto WebKit e quali programmi si sono arresi
     indaga: async (dove, etichetta) => {
       if (nome === 'mac') return;
       const u = vuole['safari:deviceUDID'], prova = (f) => { try { return f(); } catch (e) { return String(e.message).slice(0, 200); } };
       prova(() => execFileSync('xcrun', ['simctl', 'io', u, 'screenshot', path.join(dove, `${etichetta}-schermo.png`)], { timeout: 60000 }));
       const cartella = path.join(process.env.HOME, 'Library/Logs/DiagnosticReports');
-      for (const f of prova(() => fs.readdirSync(cartella).filter((x) => x.endsWith('.ips') && fs.statSync(path.join(cartella, x)).mtimeMs > inizio)) || []) console.log(`         arresto ${f}: ${prova(() => fs.readFileSync(path.join(cartella, f), 'utf8').match(/"(termination|exception|asi)"\s*:\s*\{[^}]*\}/g)?.join(' ').slice(0, 500))}`);
-      const diario = prova(() => execFileSync('xcrun', ['simctl', 'spawn', u, 'log', 'show', '--last', '15m', '--style', 'compact', '--predicate', '(process CONTAINS "WebKit" OR process CONTAINS "Safari" OR process == "kernel" OR process == "runningboardd") AND (eventMessage CONTAINS[c] "context lost" OR eventMessage CONTAINS[c] "GPU process" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "memory limit" OR eventMessage CONTAINS[c] "Metal")'], { encoding: 'utf8', timeout: 180000, maxBuffer: 1 << 28 }));
-      console.log(String(diario).split('\n').slice(-30).map((x) => `         : ${x.slice(0, 260)}`).join('\n'));
+      // dal più vecchio: il primo arresto è la causa, gli altri gli vanno dietro. Del programma che fa da scheda grafica si legge anche dove si è fermato
+      const arresti = (prova(() => fs.readdirSync(cartella).filter((x) => x.endsWith('.ips')).map((x) => [fs.statSync(path.join(cartella, x)).mtimeMs, x]).filter(([t]) => t > inizio).sort((x, y) => x[0] - y[0])) || []);
+      for (const [, f] of arresti.slice(0, 8)) console.log(prova(() => {
+        const testo = fs.readFileSync(path.join(cartella, f), 'utf8'), j = JSON.parse(testo.slice(testo.indexOf('\n'))), filo = j.threads?.[j.faultingThread ?? 0];
+        const dove = f.startsWith('SimMetalHost') || f.includes('WebKit') ? `\n           ${(filo?.frames || []).slice(0, 16).map((q) => q.symbol || `${j.usedImages?.[q.imageIndex]?.name}+${q.imageOffset}`).join(' < ').slice(0, 1200)}` : '';
+        return `         arresto ${f}, acceso ${j.procLaunch}, caduto ${j.captureTime}: ${j.exception?.signal} ${JSON.stringify(j.asi || j.termination || '').slice(0, 700)}${dove}`;
+      }));
+      const diario = prova(() => execFileSync('xcrun', ['simctl', 'spawn', u, 'log', 'show', '--last', '15m', '--style', 'compact', '--predicate', '(process CONTAINS "WebKit" OR process CONTAINS "Safari" OR process CONTAINS "Metal") AND (eventMessage CONTAINS[c] "context lost" OR eventMessage CONTAINS[c] "GPU process" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "memory limit" OR eventMessage CONTAINS[c] "XPC" OR eventMessage CONTAINS[c] "assert" OR eventMessage CONTAINS[c] "allocat")'], { encoding: 'utf8', timeout: 180000, maxBuffer: 1 << 28 }));
+      console.log(String(diario).split('\n').filter((x) => x.trim() && !/BackgroundTask/.test(x)).slice(0, 25).map((x) => `         : ${x.slice(0, 260)}`).join('\n'));
     },
     chiudi: async () => { await chiedi('DELETE', s).catch(() => {}); autista.kill(); },
   };
@@ -280,6 +295,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const foto = async (cosa) => {
     const dati = await pagina.foto(), [w, h] = await pagina.lati();
+    if (pagina.pesi) console.log(`       ${nome} ${cosa}, memoria: ${pagina.pesi()}`);
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
   };
@@ -328,7 +344,7 @@ async function tappa(motore, server, quale, nome, dove) {
   } catch (e) { difetti.push(e.message.split('\n')[0]); }
   if (!pagina.chiusa) {
     const s = await pagina.valuta(leggiSpia).catch(() => null);
-    if (s) ({ righe } = s, difetti.push(...s.guasti.map((g) => `errore della pagina: ${g.slice(0, 300)}`)));
+    if (s) ({ righe } = s, difetti.push(...s.guasti.map((g) => `errore della pagina: ${g.slice(0, 900)}`)));
     if (s) Object.assign(esito, { wasm_mb: Math.round(s.memoria / MB), immagini_mb: Math.round(s.immagini / MB), chiamate: s.chiamate, triangoli: Math.round(s.triangoli), programmi: s.programmi, quadri: s.quadri, processore_ms: Math.round(s.conti * 10) / 10 });
   }
   esito.scaricati_mb = Math.round(server.dati / MB);
