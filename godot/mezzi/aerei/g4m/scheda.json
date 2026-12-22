@@ -2,130 +2,164 @@
  "id": "g4m",
  "categoria": "aereo",
  "nome": "Mitsubishi G4M1 «Betty»",
- "versione": 1,
+ "versione": 2,
  "misure": [
   24.89,
-  4.86,
-  20.57
+  5.11,
+  20.59
  ],
  "scatola": [
   [
-   -12.444,
-   -1.778,
-   -7.959
+   -12.445,
+   -1.636,
+   -6.993
   ],
   [
-   12.446,
-   3.079,
-   12.61
+   12.445,
+   3.476,
+   13.599
   ]
  ],
  "scena": "res://mezzi/aerei/g4m/g4m.tscn",
  "dal": "1941-12-01",
  "al": "1945-12-31",
- "licenza": "cc-by-4.0",
- "tettuccio": "opaco",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
  "uso": "bombardiere e aerosilurante giapponese: op1-m4 (Lexington a Bougainville) e tutta la campagna",
  "lontano_da": 425,
- "elica_raggio": 1.7,
+ "elica_raggio": 1.72,
  "mozzo": 0.42,
  "elica_pale": 3,
  "punti": {
+  "occhi": [
+   [
+    -0.38,
+    1.18,
+    -2.46
+   ]
+  ],
   "torrette": [
    [
     0,
-    1.85,
-    1.0
+    1.5,
+    0.42
    ],
    [
     0,
-    0.05,
-    -7.9
+    0.0,
+    -6.58
    ],
    [
     0,
-    -0.45,
-    12.4
+    -0.15,
+    13.12
    ],
    [
-    -2.4,
-    -0.55,
-    3.65
+    -1.2,
+    0.13,
+    4.04
    ],
    [
-    2.4,
-    -0.55,
-    3.65
+    1.2,
+    0.13,
+    4.04
    ]
   ],
   "scarichi": [
    [
-    4.05,
-    -0.6,
-    -2.3
+    3.75,
+    -0.65,
+    -1.68
    ],
    [
-    -4.05,
-    -0.6,
-    -2.3
+    -3.75,
+    -0.65,
+    -1.68
    ]
   ],
   "luci": [
    [
-    12.3,
-    0.6,
-    0.3
+    12.38,
+    0.93,
+    0.42
    ],
    [
-    -12.3,
-    0.6,
-    0.3
+    -12.38,
+    0.93,
+    0.42
    ],
    [
     0,
-    -0.45,
-    12.0
+    -0.18,
+    13.22
    ]
   ],
   "carichi": [
    [
     0,
-    -1.6,
-    -0.6
+    -1.48,
+    -0.08
    ]
   ],
-  "dorso": [[0.62, 2.18, 0.68]],
-  "ala": [[6.85, 1.12, 1.3]],
-  "muso": [[0.62, 1.86, -3.02]],
-  "coda": [[0.0, 3.81, 10.96]],
+  "dorso": [
+   [
+    0.62,
+    2.76,
+    2.89
+   ]
+  ],
+  "ala": [
+   [
+    6.84,
+    1.81,
+    2.27
+   ]
+  ],
+  "muso": [
+   [
+    0.0,
+    2.42,
+    -2.05
+   ]
+  ],
+  "coda": [
+   [
+    0.0,
+    3.97,
+    11.95
+   ]
+  ],
   "eliche": [
    [
-    3.25,
-    -0.38,
-    -4.1
+    2.935,
+    -0.23,
+    -3.7
    ],
    [
-    -3.25,
-    -0.38,
-    -4.1
+    -2.935,
+    -0.23,
+    -3.7
    ]
   ]
  },
  "da_rifare": [
-  "I vetri sono opachi: l'equipaggio non si vede.",
-  "Il carrello non c'è: per un decollo o un atterraggio serve un'altra versione.",
   "Il siluro non c'è: si appende a «carichi» 0, sotto la pancia.",
-  "La cupola sul dorso e i due piccoli rigonfiamenti ai fianchi sono quelli dell'originale: sul modello 11 vero erano un po' più bassi [DA VERIFICARE].",
   "I dischi rossi senza bordo bianco sono la scelta più prudente per l'inizio del 1942 [DA VERIFICARE]; il codice F-331 è di un G4M1 vero del 4° Kokutai (Pacific Wrecks).",
-  "Livrea «capo-1942»: codice F-348 e due strisce bianche orizzontali sulla deriva da Pacific Wrecks (pacificwrecks.com, G4M1 di Ito); l'altezza delle strisce è una stima [DA VERIFICARE]."
+  "Livrea «capo-1942»: codice F-348 e due strisce bianche orizzontali sulla deriva da Pacific Wrecks (pacificwrecks.com, G4M1 di Ito); l'altezza delle strisce è una stima [DA VERIFICARE].",
+  "Livrea «yamamoto-1943»: numero 323 come nell'originale di mgg8; il bordo bianco delle insegne e il giallo sulle ali sono quelli in uso nel 1943 [DA VERIFICARE su questo aereo].",
+  "I vani delle ruote non sono scavati: a carrello giù si vede il fondo scuro fra i portelli."
  ],
- "carrello": "non modellato: vola sempre con le ruote dentro",
+ "fonti": {
+  "misure": "Apertura 24,89 m, lunghezza 19,97 m (G4M1 modello 11)"
+ },
  "materiali": [
-  "vernice"
+  "vernice",
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39897,
-  "lontano": 2299
+  "vicino": 38694,
+  "lontano": 2800
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -133,16 +167,20 @@
   {
    "testo": "F-331",
    "centro": [
-    9.75,
-    1.42
+    10.95,
+    2.12
    ],
-   "misura": 1.35
+   "misura": 1.25
   }
  ],
  "livree": [
   {
    "id": "capo-1942",
    "nome": "Il capo della formazione che attaccò la Lexington, 20 febbraio 1942 (F-348, comandante Ito)"
+  },
+  {
+   "id": "yamamoto-1943",
+   "nome": "705° Kokutai, numero 323: l'aereo dell'ammiraglio Yamamoto, 18 aprile 1943"
   }
  ]
 }
