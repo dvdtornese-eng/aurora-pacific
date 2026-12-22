@@ -33,7 +33,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   cerniere    nodo → {"asse": "x"|"y", "a", "b"} se la misura automatica (naso tondo del pezzo) non va
   carrello    nodo → {"perno", "chiuso": {"piega", "lato", "torsione"} in gradi, "gamba": direzione, "sposta": metri quando è chiuso, "tempi", "sparisce",
               "figlio_di": nodo da cui pende e con cui si muove, stesso perno (la gamba della ruota, che chiusa sparisce)}
-  elica       centro, raggio, pale, verso, specchio; «gruppo» di partenza si chiama Elica
+  elica       centro, raggio, pale, verso, specchio; «opposte»: quella di sinistra gira al contrario (P-38); «gruppo» di partenza si chiama Elica
   fodera      [{"gruppo", "scatola", "colore", "dentro": m, "triangoli", "fino_a": [gruppi], "liscia": giri, "salto": m}]: il guscio visto da dentro (cabina, cofani, vani):
               nel gioco le facce hanno un lato solo. «fino_a»: il bordo dell'apertura si liscia e sale a toccare il primo di quei gruppi che trova entro «salto» (rotaia del tettuccio)
   nascoste    [{"gruppo", "scatola"}]: lì dentro si buttano le facce che guardano solo l'interno del pezzo (manicotti doppi che bucano la pelle di nero) e non si calcola l'ombra.
@@ -341,7 +341,7 @@ def perni(pezzi, r):
             for g, o in gruppi.items():
                 if np.ptp(punti_gioco([o])[:, 1]) < r['elica']['raggio']:           # solo le pale: un mozzo a parte non ha verso
                     continue
-                if verso_elica(o, c) != r['elica'].get('verso', 1):
+                if verso_elica(o, c) != r['elica'].get('verso', 1) * (-1 if r['elica'].get('opposte') and nodo.endswith('_2') else 1):
                     raise SystemExit(f'{nodo}, {g}: le pale sono svergolate per girare dalla parte opposta a «verso»')
             continue
         if nodo.startswith(('Carrello', 'Portello')):
@@ -752,7 +752,7 @@ def anima(nodi, ricetta, secondi=2.0, fps=30):
 
 def scrivi_scheda(fuori, r, finali, lont, lato):
     e = r['elica']; nome = r['id']
-    angoli = lambda via: [o.matrix_world @ Vector(v) for o in finali if not o.name.startswith(via) for v in o.bound_box]
+    angoli = lambda via: [o.matrix_world @ v.co for o in finali if not o.name.startswith(via) for v in o.data.vertices]      # i punti veri: la scatola di un timone girato sul perno è più grande di lui
     pt = angoli(('Elica', 'Carrello', 'Portello', 'Ruotino')); giu = [min(p[i] for p in pt) for i in range(3)]; su = [max(p[i] for p in pt) for i in range(3)]
     su[1] = max(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
     scatola = [[round(v, 3) for v in P.G(Vector((giu[0], su[1], giu[2])))], [round(v, 3) for v in P.G(Vector((su[0], giu[1], su[2])))]]
