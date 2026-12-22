@@ -11,12 +11,17 @@ func prova_una_missione_giocata_ha_il_suo_resoconto() -> void:
 	var a_segno: int = 0
 	var persi: int = 0
 	var loro: int = 0
+	var visti: Dictionary[int, Mezzo] = {}          # chi cade in mare può sparire nello stesso passo in cui è dato per abbattuto
 	while not b.finita and b.passo_n < 60 * 600:
 		b.eventi.clear()
+		for a: Aereo in b.aerei:
+			visti[a.id] = a
 		b.passo(pilota.decidi(b))
 		b.passo_n += 1
 		for e: Evento in b.eventi:
 			var m: Mezzo = b.mezzo(e.chi)
+			if m == null:
+				m = visti.get(e.chi)
 			if e.tipo == Evento.Tipo.ABBATTUTO and m.squadra == Mezzo.USA and e.chi != b.giocatore.id:
 				persi += 1
 			if e.tipo == Evento.Tipo.ABBATTUTO and m.squadra != Mezzo.USA and e.da >= 0 and e.da != b.giocatore.id:

@@ -41,6 +41,7 @@ var deriva: int = 0              ## lato dove scivola un aereo senza pilota (-1,
 var sconto: float = 1.0          ## quanta parte del danno arriva (difficoltà): 1 = tutto
 var pilota_tenace: bool = false  ## il pilota regge più ferite e non perde mano: il giocatore, e chi una scena protegge
 var cede_sotto: float = 0.999    ## un'ala con meno di questa integrità può cedere tirando troppo; 0 = mai (il volo arcade tira sempre 8 g)
+var intoccabile: bool = false    ## fase di prova: i colpi arrivano, si vedono e si sentono, ma non fanno niente
 var minimo: float = 0.0          ## > 0: nessuna parte scende sotto questa frazione, niente incendi né piloti persi
 var ultimo_attaccante: int = -1
 const URTO_PIANO: float = 45.0      ## m/s: sotto, tamponare un nemico non è la fine per chi gioca col volo semplice
@@ -160,6 +161,8 @@ func colpo(a: Aereo, prima: int, entra: Vector3, verso: Vector3, w: Armi.Arma, r
 	if materiale == Eventi.Materiale.METALLO:
 		eventi.aggiungi(Eventi.Tipo.SCINTILLE, mondo_punto, mondo_verso.bounce(mondo_normale), a.vel, a.id, w.energia / 45000.0,
 				p_prima, sagoma.lato[prima], materiale, attaccante, mondo_normale)
+	if intoccabile:
+		return
 
 	if w.raggio_scoppio > 0.0:
 		var centro: Vector3 = entra + verso * 0.25
@@ -563,6 +566,8 @@ func schegge(a: Aereo, punti: float, eventi: Eventi, caso: Caso) -> void:
 	if not presente():
 		return
 	colpi_presi += 1                    # chi l'aveva già colpito resta l'ultimo: una scheggia non gli toglie l'abbattimento
+	if intoccabile:
+		return
 	for k: int in 3:
 		var i: int = mini(sagoma.quante - 1, int(caso.numero() * float(sagoma.quante)))
 		if sagoma.parte[i] == Sagome.Parte.ABITACOLO:
@@ -821,6 +826,8 @@ func _passa_urto() -> void:
 
 func _botta(a: Aereo, i: int, punti: float, eventi: Eventi, piano: bool = false) -> void:
 	colpi_presi += 1
+	if intoccabile:
+		return
 	var prima: float = integ[i]
 	if sagoma.parte[i] == Sagome.Parte.ABITACOLO:
 		if punti > 200.0 and minimo <= 0.0:

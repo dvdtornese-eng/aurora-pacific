@@ -121,6 +121,56 @@ func stelle(b: Battaglia) -> Array[bool]:
 	return s
 
 
+## ciò che la missione aspetta adesso da chi gioca e che il secondo pilota (Secondo) può fare da sé: `a_terra` = dove lo vuole con le ruote
+## giù, `resta` = è lì e deve stare fermo ancora un po', `ruote` = gliele vuole vedere fuori anche in volo
+func aspetta(b: Battaglia) -> Dictionary:
+	var r: Dictionary = {"a_terra": &"", "resta": false, "ruote": false}
+	if esito != &"":
+		return r
+	var cose: Array = []
+	for o: Dictionary in dati.get("obiettivi", []):
+		if stati.get(o["id"], &"") == &"aperto":
+			cose.append(o["riesce"])
+	var obiettivi: int = cose.size()              # un obiettivo aperto è già una richiesta, anche se non dice quando
+	for i: Dictionary in dati.get("inneschi", []):
+		if not volte.has(i["id"]):
+			cose.append(i["se"])
+	for n: int in cose.size():
+		var c: Dictionary = cose[n]
+		if c["tipo"] != "tutte":
+			continue
+		var quando: int = int(n < obiettivi)      # 0 = non dice quando: vale sempre, e allora non è una richiesta di adesso
+		var secondi: bool = true
+		var vuole: Array[Dictionary] = []
+		var adesso: bool = true
+		for x: Dictionary in c["di"]:
+			match x["tipo"]:
+				"dopo":
+					quando += 1
+					adesso = adesso and scattati.has(x["innesco"])
+					secondi = secondi and vera(x, b)
+				"a_terra", "carrello", "evento":
+					vuole.append(x)
+				"quota", "velocita", "tempo":
+					pass
+				_:
+					quando += int(x["tipo"] == "fase")
+					adesso = adesso and vera(x, b)
+		if not adesso:
+			continue
+		for x: Dictionary in vuole:
+			if x.get("chi", "") != "giocatore":
+				continue
+			if x["tipo"] == "carrello" and quando > 0 and x["giu"]:
+				r["ruote"] = true
+			elif x["tipo"] == "a_terra":
+				if vera(x, b):
+					r["resta"] = r["resta"] or not secondi
+				elif quando > 0:
+					r["a_terra"] = StringName(x["dove"])
+	return r
+
+
 ## tiene nota di ciò che le condizioni «evento» possono contare
 func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
@@ -336,7 +386,7 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"compito":
 			b.ordina(StringName(a["gruppo"]), a["compito"])
 		"entra":
-			b.entra(StringName(a["gruppo"]))
+			b.entra(StringName(a["gruppo"]), a.get("accanto", {}))
 		"fase":
 			fase = StringName(a["id"])
 			b.evento(Evento.Tipo.FASE, b.giocatore.pos).nome = fase

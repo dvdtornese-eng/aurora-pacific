@@ -44,6 +44,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-m1 «Fulmini sopra Buna» | P-38 Lightning | 4.5 minuti | [op5-m1.md](giocabili/op5-m1.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 5.4 minuti | [op6-m2.md](giocabili/op6-m2.md) |
+| op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
 | op7-g2 «Sveglia a Truk» | A6M Zero | 4.25 minuti | [op7-g2.md](giocabili/op7-g2.md) |
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
@@ -114,6 +115,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 - Una voce può essere `{ "cosa": "ford" }` con: `dopo` e `fino` (da quando e fino a quale innesco), `attesa_s` (quanti secondi dopo `dopo`: per lasciar cercare da soli e poi aiutare), `col_carico` (solo finché c'è qualcosa da sganciare), `casa` (il riquadro in alto scrive BASE e non TARGET), `nascosto` (segna il posto di un gruppo con `visto_come` prima che lo si riconosca).
 - Un mezzo ha due frecce ambra sopra, un posto un anello con la distanza; fuori vista, una freccia al bordo. Mai più di due frecce ambra.
 - Se non c'è davvero niente da indicare (un gesto, come mettere fuori le ruote): `"segna": []` e `"senza_segno": "il motivo"`. Mai per l'obiettivo principale.
+- Se si vince **allontanandosi** da un posto (condizione `distanza` del giocatore con `sopra_m`), quel posto non deve restare segnato e `poi` indica la strada di casa. Il 22/12 in op1-m3 e op3-m3 il segno restava sul bersaglio: chi giocava gli girava intorno finché lo abbattevano. Il controllo lo rifiuta.
 - Un indovinello resta un indovinello: si segnano tutte le risposte possibili (`op3-s2`, le due navi), non quella giusta.
 
 ## 4. Come si esegue

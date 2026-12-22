@@ -16,6 +16,9 @@ var fuoco: bool = false       ## mitragliatrici
 var fuoco_cannone: bool = false
 var sgancio: bool = false     ## bomba, razzi o siluro: quale, lo dice il carico scelto
 var ordine: int = 0           ## ordine ai gregari dato in questo passo, 0 = nessuno (Ordini.Ordine)
+## per chi gioca a dito: accesi, il nucleo fa da sé e non guarda carrello, flap e freno scritti qui (nucleo/volo/secondo.gd)
+var automatico: bool = false        ## carrello, flap, freno, decollo, avvicinamento e atterraggio
+var fuoco_automatico: bool = false  ## spara quando un nemico è nella presa del mirino e a tiro; `fuoco` vale in più
 
 
 func azzera() -> void:
@@ -32,3 +35,5 @@ func azzera() -> void:
 	fuoco_cannone = false
 	sgancio = false
 	ordine = 0
+	automatico = false
+	fuoco_automatico = false

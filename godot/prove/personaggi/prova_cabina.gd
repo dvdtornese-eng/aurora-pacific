@@ -204,7 +204,13 @@ func prova_perso_e_soggettiva() -> void:
 	p.in_soggettiva = true
 	_vola(p, a, 1)
 	verifica(ossa.get_bone_pose_scale(ossa.find_bone(&"Testa")).x < 0.01, "dalla cabina la sua testa non si vede")
+	var maglie: Array[Node] = p.find_children("*", "Skeleton3D", true, false)[0].find_children("*", "MeshInstance3D", true, false)
+	for m: Node in maglie:
+		var mt: BaseMaterial3D = (m as MeshInstance3D).get_active_material(0) as BaseMaterial3D
+		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.25, "dalla cabina colletto e cinghie non passano davanti agli occhi")
 	p.in_soggettiva = false
+	for m: Node in maglie:
+		verifica(((m as MeshInstance3D).get_active_material(0) as BaseMaterial3D).distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED, "da fuori il pilota si vede intero")
 	a.menomazioni.pilota = 0.0
 	_vola(p, a, 120)
 	verifica(p.posto(&"Testa").y < in_piedi - 0.02, "chi ha perso i sensi si accascia (%.3f m)" % (in_piedi - p.posto(&"Testa").y))

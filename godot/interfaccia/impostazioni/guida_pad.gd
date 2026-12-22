@@ -9,7 +9,7 @@ const IN_VOLO: Array[Array] = [
 	[[&"giu", &"r1"], "Fire (hold)"], [[&"r2"], "Engine boost (hold)"], [[&"l2"], "Brake"], [[&"sinistra"], "Evade: a roll, an Immelmann or a jink"],
 	[[&"croce_su"], "Bomb, cluster bomb, rockets"], [[&"l1"], "Wingmen order: cover, attack, form up"],
 	[[&"r3", &"croce_giu"], "Next camera view"], [[&"destra"], "Look back at your tail, while you hold it"],
-	[[&"su"], "Landing gear, up or down"], [[&"l3"], "Flaps"], [[&"start"], "Pause"],
+	[[&"su"], "Landing gear, up or down"], [[&"l3"], "Flaps"], [[&"indietro"], "Enlarge the map and the instruments"], [[&"start"], "Pause"],
 ]
 const NEI_MENU: Array[Array] = [
 	[[&"levetta_sx", &"croce"], "Move the selection; left and right change a setting"], [[&"giu"], "Select"],
