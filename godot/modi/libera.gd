@@ -24,7 +24,7 @@ const AEREI: Dictionary[String, Dictionary] = {
 }
 ## il carico di chi gioca, se l'ha chiesto: quello del suo aereo, o quello di tutti
 const CARICHI: Dictionary[String, String] = {"sbd": "bomba_1000", "tbf": "siluro_mk13", "b25": "bombe_500_x4", "b5n": "siluro_91", "g4m": "siluro_91",
-	"a6m": "bomba_250", "": "bombe_500_100_100"}
+	"a6m": "bomba_250", "f4u": "razzi_x8", "f6f": "razzi_x8", "p47": "razzi_x8", "": "bombe_500_100_100"}
 
 
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
@@ -45,8 +45,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var verdi: String = "novellino" if noi == "giappone" else "normale"
 	var gruppi: Array = [
 		ScritturaModi.compagno(s, noi),
-		ScritturaModi.gruppo("nostri_caccia", na["caccia"], noi, 2, {"tipo": "pattuglia", "centro": "sopra_noi", "raggio_m": 1600, "ingaggia_m": 5000},
-			{"pos": ScritturaModi.punto(qui, verso - 100.0, 1500.0, 1500.0), "rotta": verso, "velocita": 95, "obbedisce": false}),
+		ScritturaModi.gruppo("nostri_caccia", na["caccia"], noi, 2, {"tipo": "scorta", "gruppo": "giocatore", "scarto": [-140, -70, 60], "ingaggia_m": 3000},
+			{"accanto": {"a": "giocatore", "scarto": [-140, -70, 60]}, "obbedisce": false}),
 		ScritturaModi.gruppo("loro_caccia", la_loro["caccia"], loro, in_guardia, {"tipo": "pattuglia", "centro": "sopra_loro", "raggio_m": 1600, "ingaggia_m": 5200},
 			{"esperienza": verdi, "pos": ScritturaModi.punto(la, verso, 800.0, 2500.0), "rotta": ScritturaModi.giro(verso + 180.0), "velocita": 95}),
 	]

@@ -27,6 +27,13 @@
    "senza_compressione": "cielo e legno sfocati sono sfumature lente: la compressione a blocchi le riduce a quadretti. 1024 punti, 3 MB di memoria, uno solo per volta"
   },
   {
+   "file": "palco/campo-*.webp",
+   "origine": "Un campo di volo all'alba, sfocato: foto fatte in Blender 5.3 (strumenti/personaggi/ponte.py) con ciò che c'è nel gioco: mezzi/edifici/torre_controllo (Meshy, di Davide), baracca_grande e magazzini (Community di Meshy, CC0), mezzi/aerei/p40 (Sketchfab, CC0) e a6m (Community di Meshy, CC0), isole/texture/palma_lontana.png (nostra)",
+   "autore": "Davide Tornese, con Meshy; rg6166328 e quyngaihotran (Community di Meshy); mgg8 (Sketchfab)",
+   "licenza": "meshy",
+   "senza_compressione": "cielo e terra sfocati sono sfumature lente: la compressione a blocchi le riduce a quadretti. 1024 punti, 3 MB di memoria, uno solo per volta"
+  },
+  {
    "file": "palco/luce.gdshaderinc",
    "origine": "La curva della pellicola è l'approssimazione di AgX di Benjamin Wrensch, https://iolite-engine.com/blog_posts/minimal_agx_implementation (MIT); il resto è del progetto",
    "autore": "Benjamin Wrensch (curva AgX); Progetto Aurora Pacific",

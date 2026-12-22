@@ -115,7 +115,7 @@ static func _rotta(b: Battaglia, g: GruppoMissione) -> void:
 	sq.ha_meta = true
 	sq.vel_crociera = _passo_col_giocatore(b, g, c)
 	sq.discesa = g.compito.get("discesa", DISCESA)
-	if _un_motore_solo(c):
+	if _un_motore_solo(c) or g.compito.get("docile", false):
 		sq.ordine = Squadriglia.Ordine.FORM_UP      # tira dritto: se no il pilota ferito picchia e se ne va per conto suo
 	if g.tappa >= punti.size() and g.compito["poi"] != "gira":
 		sq.meta = c.pos + _verso(c.vel, Vector3.FORWARD) * 6000.0
@@ -268,12 +268,14 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			if o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):
 				minaccia = o.id
 				break
+		if minaccia < 0 and rif.giocatore:
+			minaccia = b.mischia.preda_del_compagno(b, g.sq.capo)
 		for i: int in sq.membri.size():
 			if minaccia >= 0:
 				g.libera(i, 1, minaccia)
 			elif sq.libero[i] == 1:
 				var preda: Mezzo = b.aereo_di(sq.bersaglio[i])
-				if preda == null or not preda.vivo or (preda.pos - rif.pos).length_squared() > 2000.0 * 2000.0:
+				if preda == null or not preda.vivo or (preda.pos - rif.pos).length_squared() > 2000.0 * 2000.0 or Mischia.troppo_lontano(rif, sq.membri[i]):
 					g.libera(i, 0)
 	if sq.libero[0] == 1:
 		return
@@ -445,6 +447,8 @@ static func _prede(b: Battaglia, g: GruppoMissione, prede: Array[Aereo]) -> void
 			if o.id == p.vietato:
 				continue
 			var c: float = (o.pos - a.pos).length() + 900.0 * float(presi.get(o.id, 0))
+			if p.centro != null:             # a parità, chi è più vicino a chi gioca: la mischia sta dove la si vede
+				c += Mischia.PREDA_LONTANA * (clampf((o.pos - p.centro.pos).length(), Mischia.VICINO, Mischia.LONTANO) - Mischia.VICINO)
 			if sq.bersaglio[i] == o.id:
 				c -= 20000.0 if p.stile == PilotaIA.Stile.CODA else 700.0      # in coda si resta finché non cade
 			if Squadriglia.in_coda(o, a, 700.0):
@@ -557,6 +561,8 @@ static func _bombarda(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			var oriz: float = piano(meta, a.pos)
 			_vai(a, Vector3(meta.x, _quota_di_corsa(g), meta.z), g.velocita, oriz < 3500.0)
 			a.intento.nota = &"corsa di bombardamento"
+			if a.frenate:                                # la calotta le ferma subito: si lasciano quasi sopra
+				volo = Ordigno.APRE + Ordigno.FRENA
 			if oriz <= Vector2(a.vel.x, a.vel.z).length() * (volo + dt):
 				_sgancia_sezione(b, g, s, a, meta)
 		else:
@@ -582,7 +588,9 @@ static func _sgancia_sezione(b: Battaglia, g: GruppoMissione, s: int, guida: Aer
 		if not a.vivo or g.finito.has(a.id) or _sezione(g, a) != s:
 			continue
 		var d: Vector3 = a.pos - guida.pos
-		if d.length_squared() < 500.0 * 500.0:
+		if d.length_squared() < 500.0 * 500.0 and a.frenate:
+			b.semina(a, g.nome, a.carico_rimasto, bersaglio, g.compito["errore_m"])      # ognuno la sua fila, lungo la sua strada
+		elif d.length_squared() < 500.0 * 500.0:
 			for k: int in a.carico_rimasto:              # tutto il carico, una bomba dietro l'altra
 				b.sgancia(a, g.nome, bersaglio, meta + Vector3(d.x, 0.0, d.z) * 0.6 + _verso(a.vel, Vector3.FORWARD) * (45.0 * k),
 						g.compito["errore_m"], CORREGGE_QUOTA)

@@ -11,6 +11,7 @@ uniform float alto = 15.0;       // altezza della sala
 uniform float porta_z = 30.0;    // dove si apre il portone
 uniform float lungo = 54.0;      // profondità della sala
 uniform float largo = 25.0;      // mezza larghezza
+uniform float acceso = 1.0;      // le lampade, da spente a piene
 
 varying vec3 pos;
 
@@ -32,8 +33,8 @@ void fragment() {
 	float h = clamp(pos.y / alto, 0.0, 1.0);
 	float giorno = smoothstep(porta_z - lungo * 0.85, porta_z, pos.z);
 	vec3 luce = mix(vec3(0.30, 0.27, 0.225), vec3(0.032, 0.038, 0.050), smoothstep(0.05, 0.85, h));
-	luce += vec3(0.56, 0.50, 0.40) * giorno * giorno * (1.0 - h * 0.75);
-	luce += vec3(1.0, 0.68, 0.36) * (pozza(lampada_1) + pozza(lampada_2) + pozza(lampada_3)) * 0.85;
+	luce += vec3(0.74, 0.44, 0.27) * giorno * giorno * (1.0 - h * 0.75);
+	luce += vec3(1.0, 0.68, 0.36) * (pozza(lampada_1) + pozza(lampada_2) + pozza(lampada_3)) * 0.85 * acceso;
 	// ombra negli angoli a terra e lungo le pareti
 	luce *= mix(0.55, 1.0, smoothstep(0.0, 0.14, h));
 	luce *= mix(1.0, 0.7, smoothstep(largo * 0.75, largo, abs(pos.x)) * (1.0 - giorno));

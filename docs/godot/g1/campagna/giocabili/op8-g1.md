@@ -31,7 +31,7 @@
 | dietro | 2 f6f | -5200, -1500 | 7000 | 95 | 135 | attacca giocatore |
 | altri | 2 f6f | 3200, 5500 | 7500 | 0 | 130 | attacca jill |
 
-Finché manca il modello giusto: `b6n` usa `b5n`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 
@@ -57,6 +57,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:46 |  | io: «Fumo, là davanti. Uno. Due. Smetto di contare.» |
 | 1:46 | cade bombe (copione) |  |
 | 2:06 |  | capo: «Arrivano! Adesso! A destra, con me!» |
+| 2:10 | cade bombe (primi) |  |
+| 2:10 | cade bombe (primi) |  |
 | 2:14 |  | io: «Ci sono passati accanto. A uno ho visto la faccia.» |
 | 2:26 |  | capo: «Di nuovo! Dall'altra parte! Stammi vicino!» |
 | 2:39 |  | capo: «Due, vai dai siluranti. Io ti raggiungo. Non voltarti.» |

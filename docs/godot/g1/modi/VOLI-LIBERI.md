@@ -27,5 +27,28 @@ Finita bene una missione si rivede il colpo più bello di chi ha giocato, al ral
 
 **Ogni comando nuovo di `ComandiVolo` deve entrare in `Registrazione`**, altrimenti la ripresa mostra un'altra battaglia: `prova_registrazione_conserva_i_comandi` e `prova_si_rivede_lo_stesso_abbattimento` se ne accorgono. Per guardarla: `prove/foto/vedi.tscn -- --missione=op2-m3 --ripresa`.
 
+## Scuola di volo (`modi/scuola.gd`, `modi/segni_scuola.gd`)
+Dieci passi in tre minuti su Guadalcanal, dalla prima virata all'atterraggio a Henderson. È una missione generata come gli altri voli liberi (id `scuola`, formato 14).
+- **Un passo è fatto quando chi gioca fa quella cosa**: condizione `comando` (turbo, schivata, su, giu). Su e giù si misurano dal muso, non dalla quota: con lo stick tenuto si fa un giro della morte e la quota torna uguale.
+- **Le frecce** stanno 60 m oltre l'aereo, rosse e poi verdi mentre lo si fa. La targa dice come si fa con ciò che si ha in mano: dito, tasti o controller.
+- **Il bersaglio facile** ha `docile` nel compito `rotta`: ferito non scappa.
+- **Quota 1750 m**: fra 700 e 1500 ci sono le nuvole e non si vede niente.
+
+## Cinegiornale (`foto/cinegiornale.gd`)
+Finita l'ultima missione principale di un'operazione, prima di andare avanti parte un film d'epoca: titolo, fino a cinque foto con la didascalia, fine. Un tocco lo salta; da solo parte una volta sola.
+- **Le foto** le scatta la giocata migliore, 20 passi dopo il colpo. Di ogni missione resta la più bella, in `user://cinegiornale/`: stanno sul dispositivo, non nel conto online.
+- **Riguardarlo**: `Cinegiornale.pronto(op)` dice se c'è, poi `Cinegiornale.new(op)` e si aspetta `finito`.
+- Nel browser il tasto VIDEO, dopo, condivide il cinegiornale.
+- `prove/foto/vedi_cinegiornale.tscn` lo fotografa con foto qualsiasi (opzioni in testa al file).
+
+**All'apertura non si legge la battaglia**: `avvio/principale.gd` chiama `RipresaFinale` e `SegniScuola` per percorso, mai per nome (`prova_all_apertura_non_si_legge_la_battaglia`).
+
+## Razzi (`nucleo/missione/ordigno.gd`, regole 21)
+Nella Battaglia libera F4U, F6F e P-47 col carico portano otto razzi invece delle bombe (`razzi_x8`): un tocco dello sgancio, due razzi, uno per ala.
+- **Vanno dove guarda il muso**: nessun mirino di caduta. Se una nave o un bersaglio a terra sta entro pochi gradi dal mirino (`AIUTO_RAZZO`) vanno su quello.
+- **Tre a segno su una nave valgono una bomba** (`RAZZI_PER_BOMBA`); a terra ognuno vale un colpo.
+- Spingono dritti per 1,2 secondi, poi cadono: così il conto di dove arrivano è esatto. La velocità aggiunta (420 m/s) è [DA VERIFICARE con i manuali].
+- Fumo: stile `razzo` dei nastri. Suono: evento `SGANCIO`, nome `razzo`. Per guardarli: `vedi.tscn --missione=libera --aereo=f4u --razzi=1500`.
+
 ## Foto delle schermate
 `prove/foto/vedi.tscn` con `strumenti/mondo/scatta.sh` (opzioni in testa a `vedi.gd`): in volo, pausa, modo foto, sfida di un giorno qualsiasi (`--giorno=2026-12-25`) e la ripresa finale (`--ripresa --passo 10`).

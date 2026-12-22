@@ -1,0 +1,151 @@
+{
+ "id": "yamato",
+ "categoria": "nave",
+ "nome": "Corazzata Yamato",
+ "versione": 1,
+ "misure": [
+  38.89,
+  58.56,
+  262.97
+ ],
+ "scatola": [
+  [
+   -19.433,
+   -10.391,
+   -131.508
+  ],
+  [
+   19.461,
+   48.167,
+   131.463
+  ]
+ ],
+ "scena": "res://mezzi/navi/yamato/yamato.tscn",
+ "dal": "1941-12-16",
+ "al": "1945-04-07",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 65483,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Corazzata giapponese: è anche la gemella Musashi. Bersaglio visto da vicino nel Sibuyan (op9-m2) e nell'ultima uscita (op10-m3), nemica a Samar (op9-m4).",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1700,
+ "pescaggio": 10.4,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    9.24,
+    -58.6
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    12.48,
+    -38.2
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    7.39,
+    77.6
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    19.3,
+    -20.6
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_5",
+   "centro": [
+    0.0,
+    11.46,
+    56.7
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    41.0,
+    -8.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    31.0,
+    16.0
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    46.0,
+    35.0
+   ]
+  ],
+  "bocche": [
+   [
+    -15.0,
+    12.0,
+    6.0
+   ],
+   [
+    15.0,
+    12.0,
+    6.0
+   ],
+   [
+    -15.0,
+    12.0,
+    20.0
+   ],
+   [
+    15.0,
+    12.0,
+    20.0
+   ],
+   [
+    -15.0,
+    12.0,
+    34.0
+   ],
+   [
+    15.0,
+    12.0,
+    34.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Haruna. La torre di comando vera era un blocco liscio, non una pagoda.",
+  "Il ponte vero aveva un'onda fra prua e torri; qui è dritto.",
+  "La selva di mitragliere del 1944 non c'è.",
+  "Posizione delle torri [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "classe Kongo dopo il secondo rifacimento: 222,65 m, larga 31, pescaggio 9,72 [DA VERIFICARE]",
+  "livrea": "grigio d'arsenale e coperta di teak; tinte [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy"
+ }
+}

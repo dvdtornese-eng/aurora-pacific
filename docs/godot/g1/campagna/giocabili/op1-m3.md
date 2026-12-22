@@ -29,7 +29,7 @@
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
 
-Finché manca il modello giusto: `a5m` usa `a6m`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 

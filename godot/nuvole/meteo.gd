@@ -82,7 +82,7 @@ const RICORDATI := 3
 
 
 func _init() -> void:
-	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(128 * 128 * 128, 128 * 128 * 128 + 64 * 64 * 64)
+	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_piccolo.bin").slice(128 * 128)
 	var testo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RISORSE + "forme.json"))
 	forme = testo["forme"]
 	_sdf = FileAccess.get_file_as_bytes(RISORSE + "forme_densita.bin").decompress(COLONNE * RIGHE * NX * NY * NZ / 8, FileAccess.COMPRESSION_GZIP)

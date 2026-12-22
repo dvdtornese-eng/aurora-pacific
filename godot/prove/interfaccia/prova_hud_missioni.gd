@@ -6,7 +6,7 @@ const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 ## chi apre in formazione dietro al capo, prima che la radio dica dove andare: mezzo minuto senza un obiettivo da mostrare
-const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1"]
+const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1", &"op7-m2"]
 
 
 ## un nucleo che dice anche di che gruppo è un aereo
@@ -173,7 +173,13 @@ func prova_carico_senza_parole() -> void:
 	uguale(HudVolo.sagome_del_carico("siluro_mk13"), PackedByteArray([Pulsante.SILURO]), "un siluro")
 	uguale(HudVolo.sagome_del_carico("bombe_500_100_100"), PackedByteArray([Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]), "una grande e due piccole")
 	uguale(HudVolo.sagome_del_carico("bomba_1000"), PackedByteArray([Pulsante.GRANDE]), "una bomba")
+	uguale(HudVolo.sagome_del_carico("parafrag_x35"), PackedByteArray([Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA]), "bombe a file: una sagoma per tocco")
 	uguale(HudVolo.sagome_del_carico(""), PackedByteArray(), "senza carico")
+	for quattro: String in ["bombe_500_x4", "bombe_500_rit_x4"]:       # ne mostrava due o tre: leggeva il nome del carico, non che cosa c'è dentro
+		uguale(HudVolo.sagome_del_carico(quattro), PackedByteArray([0, 0, 0, 0]), "%s: quattro bombe grandi" % quattro)
+	uguale(HudVolo.sagome_del_carico("razzi_x8"), PackedByteArray([3, 3, 3, 3]), "otto razzi, quattro coppie")
+	for carico: StringName in Ordigno.CARICHI:
+		verifica(not HudVolo.sagome_del_carico(carico).is_empty(), "%s ha la sua sagoma" % carico)
 	# le tre missioni leggono il carico dai loro dati
 	for caso: Array in [["op3-m2", 1, [Pulsante.SILURO]], ["op3-m3", 3, [Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]]]:
 		var p: Missione = Missione.new()
@@ -481,6 +487,32 @@ func prova_chi_se_ne_va_si_lascia_andare() -> void:
 	banco.smonta()
 
 
+## chi ha sganciato e scappa non è più l'obiettivo, anche se il suo gruppo attacca ancora: in op3-g2 un bimotore più veloce portava chi
+## lo seguiva fuori dalla zona, e la missione era persa (22/12). A tiro si può ancora finire
+func prova_chi_ha_sganciato_non_e_piu_l_obiettivo() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g2"
+	b.prepara(Campagna.missione(&"op3-g2"), 1)
+	b.passo(ComandiVolo.new())
+	var g: GruppoMissione = b.gruppi[&"bimotori"]
+	var o: Obiettivi = Obiettivi.new()
+	var d: Dictionary = { "segna": ["bimotori"] }
+	var uno: Aereo = g.membri[0]
+	var due: Aereo = g.membri[1]
+	for a: Aereo in g.membri:
+		a.pos = b.giocatore.pos + Vector3(0, 0, 900)
+	uguale(Array(o.segnati(b, d, false)), [uno.id, due.id], "attaccano: segnati tutti e due")
+	g.finito[uno.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [due.id], "uno ha sganciato: resta segnato l'altro")
+	g.finito[due.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [], "hanno sganciato tutti e due e sono lontani: si lasciano andare")
+	uno.pos = b.giocatore.pos + Vector3(0, 0, 300)
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [uno.id], "è a tiro: lo si può finire")
+
+
 func _quadro(b: Banco) -> Array:
 	b.passi()
 	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]
@@ -580,6 +612,14 @@ func prova_col_tocco_pochi_pulsanti() -> void:
 			b.smonta()
 
 
+## op5-s2: l'F-5 ha le macchine fotografiche al posto delle armi, e un pulsante che non spara non si mostra
+func prova_senza_armi_niente_fuoco() -> void:
+	for x: Array in [[&"op5-s2", false], [&"op5-m1", true]]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(x[0]), 1)
+		uguale(HudVolo.armato(b.giocatore), x[1], "%s: il pulsante del fuoco %s" % [x[0], "c'è" if x[1] else "non c'è"])
+
+
 ## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta, col realistico sì
 func prova_niente_comandi_finti() -> void:
 	var p: Missione = Missione.new()
@@ -633,6 +673,67 @@ func prova_la_leva_non_copre_la_carta() -> void:
 	g.hud.carta.position = Vector2(47, 249) * g.hud.k
 	verifica(_leva_sulla_carta(g, false, 0.0) > 0, "il controllo non vede la carta sotto la leva")
 	g.smonta()
+
+
+## Un tratto senza segni non deve lasciare chi gioca senza sapere dove andare: dopo due secondi una freccia sola, che sparisce appena c'è altro
+func prova_c_e_sempre_dove_andare() -> void:
+	var seguibili: Array = [Segni.Specie.RIQUADRO, Segni.Specie.PUNTO, Segni.Specie.OBIETTIVO, Segni.Specie.OBIETTIVO_FUORI, Segni.Specie.LUOGO,
+			Segni.Specie.FRECCIA, Segni.Specie.ANTICIPO]
+	var conta: Callable = func(b: Banco) -> int:
+		return seguibili.reduce(func(n: int, specie: int) -> int: return n + _quanti(b, specie), 0)
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
+		var p: Missione = Missione.new()
+		p.zeri = []
+		p.gregari = 0
+		p.aereo = &"f4f"
+		var b: Banco = _banco("", p, formato)
+		var io: Aereo = p.giocatore
+		var lontano: Aereo = p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(300, 0, 4800), 110.0)     # alle spalle, oltre la portata dei segni
+		b.passi(60)
+		uguale(conta.call(b), 0, "%s: un buco di un secondo resta un buco" % formato)
+		b.passi(120)
+		uguale(conta.call(b), 1, "%s: poi un segno solo" % formato)
+		uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI, lontano.id), 1, "%s: la freccia verso chi c'è, anche lontano" % formato)
+		lontano.pos = io.pos + Vector3(0, 0, -4800)
+		b.passi(3)
+		uguale(_quanti(b, Segni.Specie.LUOGO, lontano.id), 1, "%s: davanti al muso, il segno sta su di lui" % formato)
+		lontano.visto_come = &"ignoto"
+		b.passi(3)
+		uguale(conta.call(b), 0, "%s: chi non si sa chi sia non lo indica nessuno" % formato)
+		lontano.visto_come = &""
+		p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(0, 0, 1500), 110.0)
+		b.passi(3)
+		uguale(_quanti(b, Segni.Specie.LUOGO, lontano.id) + _quanti(b, Segni.Specie.OBIETTIVO_FUORI, lontano.id), 0, "%s: con un nemico vero la riserva sparisce" % formato)
+		verifica(conta.call(b) > 0, "%s: e resta quella vera" % formato)
+		b.smonta()
+
+
+## nelle missioni vere la riserva indica solo chi si può indicare: chi se ne va e chi non si sa ancora chi è non li nomina nessuno
+func prova_la_riserva_nelle_missioni_vere() -> void:
+	for id: StringName in [&"op1-s2", &"op2-s2", &"op3-s2", &"op8-m1"]:
+		var dati: Dictionary = Campagna.missione(id)
+		var b: Battaglia = Battaglia.new()
+		b.prepara(dati, 1)
+		var o: Obiettivi = Obiettivi.new()
+		var c: ComandiVolo = ComandiVolo.new()
+		c.automatico = true
+		var dice: int = 0
+		for i: int in 40 * 60:
+			b.eventi.clear()
+			b.passo(c)
+			b.passo_n += 1
+			if i % 60 != 0:
+				continue
+			o.aggiorna(b)
+			var r: Dictionary = o.riserva(b, dati)
+			dice += int(not r.is_empty())
+			if r.get("id", -1) >= 0:
+				var a: Aereo = b.mezzo(r["id"]) as Aereo
+				verifica(a != null and a.vivo and a.visto_come == &"" and not Segni.se_ne_va(b, a), "%s, %d s: indica %s" % [id, i / 60, b.gruppo_di(r["id"])])
+		if id == &"op2-s2":            # lì nessuno sa ancora chi c'è in giro: indicarlo rovinerebbe l'indovinello
+			uguale(dice, 0, "%s: la riserva non rivela niente" % id)
+		else:
+			verifica(dice >= 30, "%s: ha qualcosa da indicare (%d s su 40)" % [id, dice])
 
 
 class FollaDiMissione extends Missione:

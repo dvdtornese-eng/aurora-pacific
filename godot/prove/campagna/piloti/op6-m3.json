@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "primo_colpo", "fai": "bombe", "su": "takao"},
+  {"finche": "due_colpito", "fai": "bombe", "su": "mogami"},
+  {"finche": "due_colpito", "fai": "vai", "dove": "baia", "quota": 320},
+  {"finche": "fuori", "fai": "posto", "chi": "due", "scarto": [-90, 110, 20]},
+  {"fai": "vai", "dove": "baia", "quota": 200}
+ ]
+}

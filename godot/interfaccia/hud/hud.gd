@@ -449,6 +449,7 @@ func aggiorna(delta: float) -> void:
 	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
 	segni.luoghi = obiettivi.luoghi(p, _dati, rimasto == 0)
 	segni.difesi = obiettivi.difesi(p, _dati)
+	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
 	_contatori(p, io, rimasto)
@@ -529,11 +530,18 @@ func _strumenti(p: Partita, io: Aereo) -> void:
 	motore.metti(roundi(manetta * 100.0), c.emergenza and p.passo_n > 0)
 
 
+## ha qualcosa con cui sparare: chi non ha ancora un `Danni` (le prove con un nucleo finto) si considera armato
+static func armato(io: Aereo) -> bool:
+	var d: Danni = io.danni as Danni
+	return d == null or d.armamento == null or not d.armamento.gruppi.is_empty()
+
+
 func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	var p: Partita = _partita
 	var si: bool = vola and con_tocco
-	for nome: StringName in [&"fuoco", &"turbo"]:
-		_mostra(pulsanti[nome], si)
+	_mostra(pulsanti[&"turbo"], si)
+	# un aereo da ricognizione senza armi non ha niente da premere (op5-s2)
+	_mostra(pulsanti[&"fuoco"], si and armato(io))
 	if si:
 		pulsanti[&"fuoco"].metti_a_segno(io.comandi.fuoco)      # si accende anche quando spara da sé
 	# i freni di picchiata hanno uno stato: chi vola con tastiera o controller deve vederlo
@@ -557,7 +565,7 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	var appeso: bool = vola and comandi != null and not sagome.is_empty() and rimasto >= 0
 	_mostra(pulsanti[&"sgancio"], appeso)
 	if appeso:
-		pulsanti[&"sgancio"].metti_carico(sagome, rimasto)
+		pulsanti[&"sgancio"].metti_carico(sagome, ceili(float(rimasto) / Ordigno.A_FILA) if io.frenate else (ceili(rimasto / 2.0) if sagome.has(Pulsante.RAZZO) else rimasto))
 
 
 ## il carico del giocatore: quello con cui parte, o l'ultimo che gli hanno appeso a terra o sul ponte (azione «carica»)
@@ -574,18 +582,26 @@ static func carico_adesso(dati: Dictionary, scattati: Dictionary) -> String:
 	return carico
 
 
-## dal carico della missione («siluro_mk13», «bombe_500_100_100») alle sagome del tasto, nell'ordine in cui partono
+## dal carico della missione («siluro_mk13», «bombe_500_x4») alle sagome del tasto, nell'ordine in cui partono. I razzi partono a coppie:
+## una sagoma ogni due
 static func sagome_del_carico(carico: String) -> PackedByteArray:
 	var v: PackedByteArray = []
-	var parti: PackedStringArray = carico.split("_", false)
-	if parti.is_empty():
+	if Ordigno.FRENATE.has(StringName(carico)):       # una sagoma per fila: un tocco, una fila
+		v.resize(ceili(float(Ordigno.TANTE[StringName(carico)]) / Ordigno.A_FILA))
+		v.fill(Pulsante.PICCOLA)
 		return v
-	if parti[0] == "siluro":
-		v.append(Pulsante.SILURO)
-	elif parti[0] in ["bomba", "bombe"]:
-		for i: int in range(1, parti.size()):
-			v.append(Pulsante.GRANDE if parti[i].to_int() >= 250 else Pulsante.PICCOLA)
+	var razzi: int = 0
+	for t: StringName in Ordigno.CARICHI.get(StringName(carico), []):
+		if Ordigno.RAZZI.has(t):
+			razzi += 1
+			if razzi % 2 == 1:
+				v.append(Pulsante.RAZZO)
+		elif Ordigno.SILURI.has(t):
+			v.append(Pulsante.SILURO)
+		else:
+			v.append(Pulsante.GRANDE if float(Ordigno.PESI.get(t, 0.0)) >= 200.0 else Pulsante.PICCOLA)
 	return v
+
 
 
 ## si sta andando giù in fretta e il suolo è a meno di cinque secondi (o sotto i 60 m): col carrello giù si atterra

@@ -358,6 +358,9 @@ func prova_l_ombra_delle_nuvole_non_annera_la_laguna() -> void:
 func prova_i_bordi_della_scia_non_sono_denti_di_sega() -> void:
 	var codice: String = FileAccess.get_file_as_string("res://oceano/scie.gdshaderinc")
 	verifica(not codice.contains("sin(w.x"), "l'orlo della scia viene dalla trama, non da onde regolari")
+	# la schiuma dei fianchi finisce al 105% dello scafo: se non sfuma prima, dietro un idrovolante resta una riga dritta
+	verifica(codice.contains("resta = 1.0 - smoothstep(0.88, 1.05, x / lungo)") and codice.contains("densa *= resta;") and codice.contains("q *= resta;"),
+			"la schiuma dei fianchi sfuma prima di finire")
 
 
 ## la schiuma delle creste (canale A delle pendenze) di un fotogramma calmo, a mipmap 2 come la si vede da 300 m
@@ -618,3 +621,25 @@ func _contrasto(i: Image) -> float:
 		somma += v
 		quadrati += v * v
 	return sqrt(maxf(quadrati / quanti - pow(somma / quanti, 2.0), 0.0))
+
+
+## onde.bin è impacchettato in WebP senza perdita: ciò che se ne tira fuori deve essere, byte per byte, ciò che cuoci_onde.py ha cotto
+func prova_le_onde_aperte_sono_quelle_cotte() -> void:
+	var d: DatiOnde = DatiOnde.new()
+	d.info = JSON.parse_string(FileAccess.get_file_as_string(DatiOnde.VIA_INFO))
+	var h: HashingContext = HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	for nome: String in d.info["voci"]:
+		var n: int = int(d.info["voci"][nome]["lato"])
+		for im: Image in d._immagini(FileAccess.get_file_as_bytes(DatiOnde.VIA_DATI), [nome]):
+			h.update(im.get_data().slice(0, n * n * 4))
+	uguale(h.finish().hex_encode(), String(d.info["impronta"]), "le onde aperte sono quelle cotte")
+
+
+## il browser riceve solo le parti del rumore che meteo e sagome usano davvero
+func prova_il_rumore_piccolo_e_un_pezzo_di_quello_intero() -> void:
+	var intero: PackedByteArray = FileAccess.get_file_as_bytes("res://nuvole/risorse/rumore_base.bin")
+	var piccolo: PackedByteArray = FileAccess.get_file_as_bytes("res://nuvole/risorse/rumore_piccolo.bin")
+	uguale(piccolo.size(), 128 * 128 + 64 * 64 * 64, "una fetta e il livello da 64")
+	verifica(piccolo.slice(0, 128 * 128) == intero.slice(0, 128 * 128), "la fetta")
+	verifica(piccolo.slice(128 * 128) == intero.slice(128 * 128 * 128, 128 * 128 * 128 + 64 * 64 * 64), "il livello da 64")

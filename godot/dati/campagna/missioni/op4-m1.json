@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-08-24", "fuso": 12, "lat": -8.63, "lon": 163.5, "ora": 17.12, "livello": 0.15, "foschia": 0.08, "vento": [0, 0, 0] },
  "area": { "centro": [1500, 0], "raggio_m": 18000, "tetto_m": 6500, "richiamo": "op4-m1.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "d3a": "b5n", "enterprise": "yorktown", "ncarolina": "haruna", "portland": "minneapolis", "atlanta": "fletcher", "grayson": "fletcher", "balch": "fletcher" },
+ "ripiego_modelli": {"enterprise": "yorktown", "portland": "minneapolis", "atlanta": "fletcher", "grayson": "fletcher", "balch": "fletcher"},
 
  "punti": {
   "nordovest": [-17000, 600, -9000],

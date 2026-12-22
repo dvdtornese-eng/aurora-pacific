@@ -7,7 +7,7 @@ const CARTELLA: String = "res://dati/armi/"
 ## id dell'arma (o come comincia) -> tipo di tracciante
 const ASPETTO: Dictionary[StringName, StringName] = {
 	&"m2": &"usa_50", &"an_30": &"usa_30", &"hispano": &"usa_20", &"oerlikon": &"usa_20", &"tipo97": &"giappone_77", &"tipo92": &"giappone_77",
-	&"tipo99": &"giappone_20", &"type97": &"giappone_77", &"type99": &"giappone_20", &"bofors": &"contraerea_40", &"contraerea_40": &"contraerea_40",
+	&"tipo99": &"giappone_20", &"ho103": &"giappone_77", &"type97": &"giappone_77", &"type99": &"giappone_20", &"bofors": &"contraerea_40", &"contraerea_40": &"contraerea_40",
 	&"tipo96": &"contraerea_25", &"contraerea_25": &"contraerea_25",
 }
 const DI_BORDO: Dictionary[int, StringName] = {Mezzo.USA: &"usa_50", Mezzo.GIAPPONE: &"giappone_77"}
