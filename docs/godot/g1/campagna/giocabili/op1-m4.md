@@ -24,7 +24,7 @@
 | capo | 1 f4f | +40, -32, +4 da giocatore |  |  |  | rotta |
 | tre | 1 f4f | -30, +60, +6 da giocatore |  |  |  | segui capo |
 | altri | 2 f4f | -90, -190, +30 da giocatore |  |  |  | segui capo |
-| solo | 1 f4f | 1200, -900 | 3900 | 324 | 95 | pattuglia lexington |
+| solo | 1 f4f | 3900, -2300 | 3900 | 324 | 95 | pattuglia nord_est |
 | riserva | 1 f4f | -50, +40, +5 da solo |  |  |  | segui solo |
 | bettya | 9 g4m | -15165, 4063 | 3500 | 75 | 87 | bombarda lexington |
 | bettyb | 7 g4m | 8744, -9157 | 3450 | 225 | 98 | bombarda lexington |

@@ -49,6 +49,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s. `ora` è quella dell'orologio del posto. `data`, `fuso` (ore rispetto a Greenwich), `lat` e `lon` dicono dove e quando: da lì `SoleVero` calcola il sole di quel giorno |
+| `ambiente.fumi` | colonne di fumo di scena, per ciò che brucia senza essere un bersaglio: `[{ "pos": [x, z], "tipo": "corazzata_in_porto", "brucia": "nero" }]`. Si vedono da 20 km. Servono dove la radio dice «vedi il fumo?» |
+| `ambiente.rovesci` | pioggia sotto le nuvole grosse: un numero (le tre più grosse) oppure `[[x, z]]` (la nuvola grossa più vicina a quel punto). Di notte proiettori, vampe e incendi si accendono da soli |
 | `ambiente.suolo_m` | quota del terreno sotto la partenza del giocatore, quando non è al livello del mare (Wheeler: 255). `y` e le quote delle condizioni restano sempre sul mare |
 | `giocatore.armi_cariche` | quali armi di bordo hanno colpi: `tutte` (se manca), `ali` o `muso`. I colpi restano infiniti: cambia solo quanto fa male e da quanto vicino bisogna sparare |
 | `giocatore.carico` | solo nelle missioni d'attacco: `siluro_mk13`, `bombe_500_100_100` (una bomba da 500 libbre e due da 100: ogni tocco ne lascia una, prima la grossa), `bomba_1000`, `bombe_100_100` (due da 100 libbre, una sotto ogni ala, una per tocco) |

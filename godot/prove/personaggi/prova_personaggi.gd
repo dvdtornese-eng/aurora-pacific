@@ -199,7 +199,10 @@ func _bocca_chiusa(b: Battuta, dove: String) -> void:
 		chiusure += 1
 		var q: float = ((c[0] as float) + (c[1] as float)) * 0.5 - 0.045
 		verifica(b.movimenti.blend_shape_track_interpolate(labbra, q) > 0.6 and b.movimenti.blend_shape_track_interpolate(mandibola, q) < 0.12, "%s: a %.2f s le labbra dovevano chiudersi" % [dove, q])
-	verifica(chiusure >= 5, "%s: solo %d chiusure di labbra riconosciute" % [dove, chiusure])
+	# Quante ne servono lo dice il testo: cinque, o tutte se la battuta ha meno di cinque M, B e P («ph» suona F)
+	var suoni: RegEx = RegEx.create_from_string("(?i)(m|b|p(?!h))+")
+	var attese: int = mini(5, suoni.search_all(" ".join(dati["testo"] as Array)).size())
+	verifica(attese > 0 and chiusure >= attese, "%s: %d chiusure di labbra riconosciute, dovevano essere almeno %d" % [dove, chiusure, attese])
 	for t: int in b.movimenti.get_track_count():
 		if b.movimenti.track_get_type(t) != Animation.TYPE_BLEND_SHAPE:
 			continue

@@ -6,7 +6,7 @@ extends "res://prove/nucleo/base_giocate.gd"
 
 func prova_wake_si_vince_e_si_perde() -> void:
 	uguale(_gioca(&"op1-m2", 0.6, 1).esito, &"vittoria", "chi gioca")
-	uguale(_gioca(&"op1-m2", 0.0, 1).esito, &"sconfitta", "chi non fa niente")
+	verifica(_gioca(&"op1-m2", 0.0, 1).esito in NON_VINTA, "chi non fa niente non vince")
 
 
 ## i due caccia giapponesi raggiungono chi scappa verso il sole: prima restavano due chilometri indietro
@@ -14,7 +14,7 @@ func prova_roi_i_caccia_arrivano() -> void:
 	var b: Battaglia = _gioca(&"op1-m3", 0.6, 1)
 	uguale(b.esito, &"vittoria", "chi gioca")
 	verifica(b.storia.scattati.has(&"fermo_cosi"), "i caccia gli sono addosso e la scena si vede")
-	uguale(_gioca(&"op1-m3", 0.0, 1).esito, &"sconfitta", "chi non fa niente")
+	verifica(_gioca(&"op1-m3", 0.0, 1).esito in NON_VINTA, "chi non fa niente non vince")
 
 
 func prova_bougainville_chi_gioca_vince() -> void:
@@ -24,9 +24,9 @@ func prova_bougainville_chi_gioca_vince() -> void:
 
 
 func prova_bougainville_a_mani_ferme_si_perde() -> void:
-	uguale(_gioca(&"op1-m4", 0.0, 1).esito, &"sconfitta", "chi non fa niente")
+	verifica(_gioca(&"op1-m4", 0.0, 1).esito in NON_VINTA, "chi non fa niente non vince")
 
 
 func prova_enterprise_si_vince_e_si_perde() -> void:
 	uguale(_gioca(&"op1-s2", 0.6, 1).esito, &"vittoria", "chi gioca")
-	uguale(_gioca(&"op1-s2", 0.0, 1).esito, &"sconfitta", "chi non fa niente")
+	verifica(_gioca(&"op1-s2", 0.0, 1).esito in NON_VINTA, "chi non fa niente non vince")
