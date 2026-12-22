@@ -17,7 +17,7 @@ const BERSAGLI: Dictionary[String, Array] = {
 	"op1-s1.nome": ["cisterna"],
 	"op3-m2.siluro": ["hiryu"], "op3-m2.incrociatore": [NAVE_VICINA],
 	"op3-m3.bomba": ["kaga"], "op3-m3.secondo": ["kaga"], "op3-m3.stringiti": ["compagni"],
-	"op8-m1.quattro": ["quattro"],
+	"op8-m1.quattro": ["quattro"], "op8-g1.virata": ["jill"], "op8-g1.capo": ["capo"],
 }
 ## dove si va quando non c'è più niente da colpire
 const METE: Dictionary[String, StringName] = {"op1-s1.arriva": &"ford", "op3-m2.siluro": &"sand"}

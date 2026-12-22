@@ -3,7 +3,8 @@
   "progetti": {
     "gioco": {
       "via": "godot",
-      "piano": "prove/prestazioni/piano.json"
+      "piano": "prove/prestazioni/piano.json",
+      "attesa_di": "Attesa"
     },
     "banco": {
       "via": "godot-prove/banco",
