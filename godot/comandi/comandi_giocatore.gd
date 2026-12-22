@@ -40,7 +40,7 @@ const TASTI: Dictionary[StringName, Array] = {
 	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT],
 	&"vola_schivata": [KEY_E, KEY_R], &"vola_carrello": [KEY_G], &"vola_flap": [KEY_F], &"vola_ordine": [KEY_T],
 	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3],
-	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_mappa": [KEY_M], &"vola_pausa": [KEY_ESCAPE, KEY_P],
+	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_mappa": [KEY_M, KEY_N], &"vola_pausa": [KEY_ESCAPE, KEY_P],
 }
 const PULSANTI_PAD: Dictionary[StringName, Array] = {
 	&"vola_fuoco": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], &"vola_schivata": [JOY_BUTTON_X], &"vola_carrello": [JOY_BUTTON_Y],

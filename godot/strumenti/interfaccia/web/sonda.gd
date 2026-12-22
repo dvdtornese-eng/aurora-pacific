@@ -232,6 +232,8 @@ func _stato() -> Dictionary:
 			posti["pausa"] = _posto(iv.hud.pulsanti[&"pausa"])
 			posti["turbo"] = _posto(iv.hud.pulsanti[&"turbo"])
 			posti["fuoco"] = _posto(iv.hud.pulsanti[&"fuoco"])
+			posti["carta"] = _posto(iv.hud.carta)
+			s["carta"] = {"grande": iv.hud.grande, "larga": iv.hud.carta.get_global_rect().size.x / iv.hud.k}
 			if iv.pausa != null:
 				posti["riprendi"] = _posto(iv.pausa.bottoni.get(&"riprendi"))
 		var g: ComandiGiocatore = Sessione.sorgente as ComandiGiocatore
