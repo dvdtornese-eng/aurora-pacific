@@ -11,6 +11,7 @@ const RISOLUZIONE: String = "res://comune/risoluzione.gd"
 const FORMATI_TEXTURE: Dictionary = {"telefono": {"etc2": Image.FORMAT_ETC2_RGBA8, "astc": Image.FORMAT_ASTC_4x4}, "computer": {"s3tc": Image.FORMAT_DXT5, "bptc": Image.FORMAT_BPTC_RGBA}}
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
 const FOTOGRAMMI_SOFTWARE: int = 6
+const BLOCCO: float = 100.0             ## ms: un fotogramma così si vede come uno scatto
 const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
 const FOTOGRAMMI_LENTI: int = 1       ## nei simulatori: un fotogramma 3D può costare decine di secondi
 
@@ -239,6 +240,7 @@ func _tappa(t: Dictionary, formato: String) -> void:
 			_ascolto.errori.append({"tipo": "interfaccia", "testo": g, "dove": "%s/%s" % [formato, t["nome"]]})
 	if t.has("pesi"):      # prima della misura: lì il tempo scorre e la scena non è più quella della foto
 		var aiuto: Object = (load(t["pesi"]) as GDScript).new()
+		aiuto.set(&"foto", _uscita.path_join(formato).path_join(t["nome"]))      # chi fa anche foto: l'inizio del loro nome
 		esito["pesi"] = await aiuto.call(&"pesa", _misura_breve, 2 if _software else 30)
 		for v: Dictionary in esito["pesi"]:
 			print("COLLAUDO PESO %s: %s ms (risparmio %s), %d chiamate" % [v["parte"], v["gpu_ms"], v["risparmio_ms"], v["chiamate"]])
@@ -485,7 +487,7 @@ func _prova_lunga() -> void:
 		serie.append({
 			"minuto": minuto, "fps_mediani": snappedf(1000.0 / maxf(_quantile(giri, 0.5), 0.001), 0.1) if misurato else null,
 			"ms_p95": _quantile(giri, 0.95) if misurato else null, "ms_p99": _quantile(giri, 0.99) if misurato else null,
-			"gpu_ms": _quantile(gpu, 0.5) if _quantile(gpu, 0.5) > 0.0 else null, "scala_3d": _quantile(scale_viste, 0.5), "scala_minima": _quantile(scale_viste, 0.0), "fotogrammi": giri.size(), "partite": aiuto.get(&"partite") if aiuto != null else null,
+			"gpu_ms": _quantile(gpu, 0.5) if _quantile(gpu, 0.5) > 0.0 else null, "scala_3d": _quantile(scale_viste, 0.5), "scala_minima": _quantile(scale_viste, 0.0), "fotogrammi": giri.size(), "blocchi": Array(giri).filter(func(ms: float) -> bool: return ms > BLOCCO).size(), "partite": aiuto.get(&"partite") if aiuto != null else null,
 			"memoria_mb": memoria, "memoria_video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
 			"batteria": null, "stato_termico": null,   # Godot 4.8 non li dà: il calore si vede dal calo dei fotogrammi
 		})
@@ -493,7 +495,7 @@ func _prova_lunga() -> void:
 		_scrivi_testo("traccia.json", "[\n%s\n]" % ",\n".join(traccia))
 		secondo = 0
 		da = 0
-		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, 3D a %s, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["scala_3d"], serie[-1]["partite"]])
+		print("COLLAUDO LUNGO minuto %d: %s fps, scheda %s ms, 3D a %s, blocchi %d, partita %s" % [minuto, serie[-1]["fps_mediani"], serie[-1]["gpu_ms"], serie[-1]["scala_3d"], serie[-1]["blocchi"], serie[-1]["partite"]])
 
 
 func _pipeline() -> int:

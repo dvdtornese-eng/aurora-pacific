@@ -146,7 +146,7 @@ void vertex() {
 	sole_c = vec3(dot(sole_dir, destra), dot(sole_dir, alto), dot(sole_dir, n));
 	su_c = vec3(destra.y, alto.y, n.y);
 	tinta = vec4(COLOR.rgb, a);
-	fuoco = vec4(lume[s].x * INSTANCE_CUSTOM.z * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y), lume[s].z);
+	fuoco = vec4(lume[s].x * INSTANCE_CUSTOM.z * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y * mix(1.0, 0.55, buio)) * mix(1.0, 1.5, buio), lume[s].z);
 	l_sole = sole_colore * sole_tra_nuvole(centro);
 	// dentro il fumo la luce del cielo rimbalza e perde un po' del suo azzurro
 	l_alto = luce_cielo(vec3(0.0, 1.0, 0.0));

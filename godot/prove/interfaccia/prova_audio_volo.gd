@@ -319,8 +319,11 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	vicino((BusAudio.effetto(&"Motori", "abbassa") as AudioEffectAmplify).volume_db, d.abbassamento, 0.01, "davvero sul bus Motori")
 	_avanti(1.5)
 	verifica(not d.parlato.trasmette and not BusAudio.acceso(&"Voci", "radio_alti"), "chiuso il canale, filtro spento")
-	await radice.get_tree().create_timer(0.3).timeout
-	_avanti(1.0)
+	for i: int in 30:                       # lo squelch di chiusura suona in tempo vero: su una macchina occupata ci mette di più
+		await radice.get_tree().create_timer(0.1).timeout
+		_avanti(1.0)
+		if absf(d.abbassamento) < 0.01:
+			break
 	vicino(d.abbassamento, 0.0, 0.01, "il mondo risale")
 	# una voce data da fuori passa dalla stessa coda (le battute vere: prova_radio.gd)
 	d.azzera()

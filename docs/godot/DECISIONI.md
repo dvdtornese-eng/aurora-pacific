@@ -28,6 +28,12 @@
 | In High rilievo e materiali dei mezzi a 2048, colore a 4096; tutto pieno in Ultra e nell'hangar | memoria video del Mac a 1,2-1,5 GB contro un tetto di 700 MB | insieme alla misura |
 | Carrello: ogni aereo col suo tempo, dai manuali dove ci sono | uno solo per tutti era finto; Val e Claude lo avevano fisso | i valori segnati [DA VERIFICARE] nelle schede |
 | Una battuta senza voce si pubblica solo se è scritta in `da_registrare` (battute.json) | le missioni crescono prima delle voci; così nessuna manca di nascosto | no |
+| In volo la risoluzione del 3D scende soltanto; quella trovata si ricorda e il volo dopo parte da lì | ogni cambio ferma il gioco 130 ms (Mac, 14 volte su 14) | con la misura dei cinque modi di ingrandire |
+| Una missione con bersagli a terra senza modello resta fuori dal menu (tranne i serbatoi di Midway, che si riconoscono dal fuoco) | un bersaglio invisibile è peggio di una missione che manca | quando arrivano i modelli |
+| Il TBF fa le veci del TBD nella missione della picchiata; il Tipo 91 quelle del siluro Mk 13 | si vedono da lontano, e i modelli giusti mancano | scelta dei modelli al mattino |
+| Chi resta fuori dall'area più di un minuto dopo il richiamo perde la missione | prima non succedeva niente | no |
+| Ingrandimento del 3D: MetalFX semplice su Apple, FSR 1 altrove, sopra il TAA del motore | cinque modi misurati sul Mac: i modi «nel tempo» costano 3-4 ms in più e MetalFX nel tempo ferma il gioco 115 ms a ogni cambio | se in movimento sfarfalla |
+| Il B-25 fa le veci del B-26 nella missione dei siluranti di Midway | stesso ruolo e stessa mole, i quattro B-26 passano lontani | quando arriva il B-26 |
 | Musica: brani nuovi con licenza che permette di ripubblicarli | il repository è pubblico | G4 |
 
 ## Da chiedere a Davide

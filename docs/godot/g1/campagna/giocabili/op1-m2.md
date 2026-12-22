@@ -88,32 +88,32 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:44 | punto di ripresa |  |
 | 2:49 | nuovo obiettivo: porta_due |  |
 | 2:50 |  | capo: «Cinque, mettiti davanti a lui e portalo a casa. Piano.» |
-| 2:58 |  | due: «Vedo qualcosa di azzurro. Se sei tu, Cinque, non muoverti.» |
+| 2:59 |  | due: «Vedo qualcosa di azzurro. Se sei tu, Cinque, non muoverti.» |
 | 3:19 |  | due: «Lunedì avevamo dodici aerei. Dodici. Ti ricordi?» |
 | 3:24 |  | capo: «Uno per uno.» |
-| 3:29 |  | terra: «Vediamo due aerei, bassi. Avanti così.» |
-| 3:54 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
-| 4:00 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
-| 4:11 |  | due: «Vedo del bianco. È la risacca?» |
-| 4:24 |  | terra: «È la risacca, Due! Dritto davanti a te! Vai giù!» |
-| 4:24 | obiettivo riuscito: porta_due |  |
-| 4:37 |  | terra: «È giù... Si muove. Sta uscendo!» |
-| 4:42 | obiettivo riuscito: trasporto |  |
-| 4:42 | esito: vittoria |  |
-| 4:42 |  | due: «È da buttare. Prendetele i pezzi. Serviranno alle altre.» |
-| 4:42 | comincia la fase casa |  |
+| 3:30 |  | terra: «Vediamo due aerei, bassi. Avanti così.» |
+| 3:55 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
+| 4:01 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
+| 4:12 |  | due: «Vedo del bianco. È la risacca?» |
+| 4:25 |  | terra: «È la risacca, Due! Dritto davanti a te! Vai giù!» |
+| 4:25 | obiettivo riuscito: porta_due |  |
+| 4:38 |  | terra: «È giù... Si muove. Sta uscendo!» |
+| 4:43 | obiettivo riuscito: trasporto |  |
+| 4:43 | esito: vittoria |  |
+| 4:43 |  | due: «È da buttare. Prendetele i pezzi. Serviranno alle altre.» |
+| 4:43 | comincia la fase casa |  |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 4:44 | 0 | 67% | 0 |
-| scarso | vittoria | 5:39 | 0 | 5% | 1 |
-| medio | vittoria | 4:56 | 0 | 55% | 2 |
-| bravo | vittoria | 4:56 | 0 | 68% | 3 |
-| asso | vittoria | 4:56 | 0 | 87% | 3 |
-| curioso | vittoria | 4:56 | 0 | 72% | 2 |
-| frettoloso | vittoria | 3:47 | 0 | 78% | 1 |
+| scarso | vittoria | 5:41 | 0 | 5% | 1 |
+| medio | vittoria | 4:57 | 0 | 55% | 2 |
+| bravo | vittoria | 4:57 | 0 | 68% | 3 |
+| asso | vittoria | 4:57 | 0 | 87% | 3 |
+| curioso | vittoria | 4:57 | 0 | 72% | 2 |
+| frettoloso | vittoria | 3:46 | 0 | 78% | 1 |
 | perso | vittoria | 6:15 | 0 | 57% | 2 |
 | sprecone | sconfitta | 4:44 | 0 | 51% | 0 |
 | abbattuto | sconfitta | 2:07 | 0 | 0% | 0 |

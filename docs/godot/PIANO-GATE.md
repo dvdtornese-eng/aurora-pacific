@@ -39,7 +39,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Sequenza di apertura, 10-15 secondi | regia, campagna | si salta con un tocco, finisce nel gioco senza stacco |
 | Build | build | aperta su iPhone vero e su Mac; fps, memoria e calore misurati per 30 minuti |
 
-**A che punto è (22/12, ore 05:30)**
+**A che punto è (22/12, ore 06:45)**
 
 | Pezzo | Stato | Prova |
 |---|---|---|
@@ -51,10 +51,22 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Audio | 🟡 | nessun suono mancante nelle prove; non ascoltato da nessuno |
 | Filmato d'apertura | ✅ | si salta con un tocco, senza strumenti a schermo, finisce nella camera di gioco |
 | Punto di ripresa, difficoltà, volti nel briefing | ✅ | prove automatiche e filmato guardato |
-| Mac | 🟡 | M3 Pro, 2880x1800, High, battaglia vera (bb2807c): 40-51 fps nei primi 3 minuti, circa 20 vicino alle nuvole grandi, 1,2-1,5 GB di memoria video, primo avvio 9 s; in finestra piccola 109-115 fps. Corretto con la risoluzione che si adatta e le texture più leggere, **da rimisurare** |
+| Mac | 🟡 | M3 Pro, 2880x1800, High, 16 minuti di battaglie: **58-63 fps in ogni minuto** (0e327c5; prima 40-51 con cali a 20). Lo scatto di 115-130 ms a ogni cambio di risoluzione veniva da MetalFX «nel tempo»: misurati cinque modi, ora si usa MetalFX semplice (FSR 1 dove non c'è), che costa anche 4 ms in meno, **da rimisurare per 16 minuti**. Nel momento più pieno (0:55) la scheda chiede ancora 20-26 ms: servono nuvole più leggere. Memoria video 1,4 GB, primo avvio 8-9 s: rossi |
 | iPhone e iPad | 🟡 | nei simulatori (iPhone 17 e iPad, iOS 26.5) si apre, vola e combatte senza errori, 169-173 MB di memoria video su 320; **mai su un iPhone vero** |
 
-Oltre alla missione di G2 si giocano già nel motore, senza grafica: `op3-m2` (siluranti) e `op3-m3` (tuffatori), vinte dal pilota finto che sgancia davvero. `op1-m1`, `m2`, `m3`, `m4` e `op1-s2` girano senza errori ma non sono tarate. Restano fuori dal menu finché mancano modelli e aerei.
+**Le altre missioni** (la regola è in `avvio/ambiente.gd`, l'elenco lo stampa `prova_ambiente`: una missione entra nel menu da sola quando non le manca più niente)
+
+| Missione | Nel menu | Manca |
+|---|---|---|
+| `op1-m2` Wake | ✅ foto dal telefono | |
+| `op3-m3` «Dieci e ventidue», picchiata sulle portaerei | ✅ giocata dal menu al rapporto finale sul telefono | |
+| `op3-m2` siluranti di Midway | ✅ B-25 al posto del B-26 | il B-26 vero |
+| `op1-m4` | | G4M |
+| `op1-s2` | | G3M |
+| `op1-m1` Oahu | | hangar e file di caccia a terra; equilibrio da provare sulla terra vera |
+| `op1-m3` Roi | | hangar, aerei a terra, radio, depositi; nuvole nere del telefono all'alba |
+| `op1-s1` Oahu | | corazzata in porto, caccia a terra, hangar |
+| `op1-g1` Luzon | | mappa di Luzon, G3M, Ki-21, aerei e hangar a terra |
 
 **Si supera quando** tutto questo gira su un iPhone vero e sul Mac con i numeri scritti qui, e Davide l'ha provata. Le parti che non hanno bisogno di Davide vanno avanti comunque.
 
