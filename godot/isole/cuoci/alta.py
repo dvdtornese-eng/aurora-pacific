@@ -305,6 +305,9 @@ class Alta:
     FIUMI_DA, FIUMI_LARGHI = 18.0, 3.4           # km² raccolti da cui un fiume si vede; mezza larghezza = LARGHI * radice(km²) / 2
     GALLERIA = 0.0                               # larghezza degli alberi lungo i corsi d'acqua dove il resto è coltivato, metri
     FIUMI_MASSIMO = 60.0                         # mezza larghezza più grande, metri
+    CORSI = []                                   # fiumi disegnati a mano, dove le quote non li guidano: (mezza larghezza, punti)
+    RIPIDO = 0.8                                 # metri di quota al massimo per ogni metro dalla riva: oltre sono scogliere a picco
+    FIUMI_SOPRA = -100.0                         # sotto questa quota i fiumi trovati dalle quote non si disegnano (pianure con i fiumi a mano)
     STRADE = {}                                  # nome: (mezza larghezza, punti)
     ZONE = {}                                    # nome: [poligoni]; i nomi li leggono gli strati di `Suolo`
     PAESI = []                                   # (x, z, raggio, quanto pieno)
@@ -473,7 +476,7 @@ class Alta:
             v = (-(x - cx) * np.sin(g) + (z - cz) * np.cos(g)) / rz
             h = np.maximum(h, alta * np.sqrt(np.clip(1.0 - u * u - v * v, 0.0, 1.0)))
         # la riva sale piano (mai sotto il mare), poi le quote vere
-        su = np.minimum(np.maximum(h, 0.3 + np.minimum(np.maximum(d, 0.0), 30.0) * 0.05), 0.6 + np.maximum(d, 0.0) * 0.8)
+        su = np.minimum(np.maximum(h, 0.3 + np.minimum(np.maximum(d, 0.0), 30.0) * 0.05), 0.6 + np.maximum(d, 0.0) * self.RIPIDO)
         h = np.where(d > 0.0, su, self.fondo(x, z, np.maximum(-d, 0.0), h))
         # sulla riva la quota va con la distanza, da tutte e due le parti: la linea dell'acqua segue la costa vera e non fa la scala
         riva = liscio(1.75 * self.PASSO, 0.75 * self.PASSO, np.abs(d))
@@ -524,10 +527,18 @@ class Alta:
                 anse = [230.0 * self.nr["largo"](p[:, 0] * 1.3 + g, p[:, 1] * 1.3 - g) + 45.0 * self.nr["riva"](p[:, 0] + g, p[:, 1]) for g in (0.0, 9100.0)]
                 p = p + np.stack(anse, 1) * piano_qui[:, None]
             for (a, b, ka) in zip(p[:-1], p[1:], km2):
+                if self.q(a[:1], a[1:])[0] < self.FIUMI_SOPRA:
+                    continue
                 m = max(int(np.hypot(*(b - a)) / 5.0), 1)
                 t = np.arange(m)[:, None] / m
                 punti.append(a + (b - a) * t)
                 mezze.append(np.full(m, min(self.FIUMI_LARGHI * math.sqrt(ka) / 2.0, self.FIUMI_MASSIMO)))
+        for mezza, corso in self.CORSI:
+            corso = np.asarray(corso, float)
+            p = np.concatenate([a + (b - a) * np.linspace(0.0, 1.0, max(int(np.hypot(*(b - a)) / 4.0), 2))[:, None] for a, b in zip(corso[:-1], corso[1:])])
+            anse = [240.0 * self.nr["largo"](p[:, 0] * 1.2 + g, p[:, 1] * 1.2 - g) + 60.0 * self.nr["riva"](p[:, 0] + g, p[:, 1]) for g in (0.0, 9100.0)]
+            punti.append(p + np.stack(anse, 1) * liscio(300.0, 3500.0, self.costa(p[:, 0], p[:, 1]))[:, None])      # alla foce arriva dove deve
+            mezze.append(np.full(len(p), mezza))
         self.fiumi = (cKDTree(np.concatenate(punti)), np.concatenate(mezze)) if punti else None
 
     def tinta(self, s, a, b, w):
@@ -578,7 +589,7 @@ class Alta:
         return (np.clip(s.c, 0, 255).astype(np.float32), np.clip(s.chiome, 0, 1).astype(np.float32), s.coltura.astype(np.float32),
                 s.orient.astype(np.float32), s.strada, s.boscaglia, s.paese, s.palmeto, s.erbalta)
 
-    STRATI = ("bosco", "kunai", "nuda", "parete", "campi", "palmeto", "mangrovia", "fiumi", "strade", "paesi", "prati", "rive")
+    STRATI = ("bosco", "kunai", "nuda", "parete", "campi", "palmeto", "mangrovia", "fiumi", "strade", "paesi", "prati", "crateri", "rive")
 
     def copertura(self, s):
         """Quanto è foresta un punto (0..1): i pendii sempre, il resto secondo MONTE e i rumori."""
@@ -662,6 +673,10 @@ class Alta:
         bordo = np.minimum(bordo, (0.5 - np.abs(v / alta - riga - 0.5)) * alta)
         return np.mod(col * 3571 + riga * 7127, 4096), bordo.astype(np.float32), angolo
 
+    def tono_dei_campi(self, s, scelta, toni):
+        """Per chi ha campi diversi in posti diversi (risaie in basso, grano sull'altopiano)."""
+        return toni[scelta]
+
     def strato_campi(self, s):
         w = self.dentro(s, "campi", 150.0, 120.0)
         if not w.any():
@@ -675,7 +690,7 @@ class Alta:
         toni = np.array(self.CAMPI_TONI, np.float32)
         quale = np.clip(0.55 + 0.22 * self.n["gruppi"](s.x, s.z) + (r[..., 0] - 0.5) * 0.85, 0.0, 0.999)
         scelta = (quale * len(toni)).astype(int)
-        campo = toni[scelta] * (0.90 + 0.20 * r[..., 2])[..., None] * (1.0 + 0.055 * s.minuto + 0.035 * s.fine)[..., None]
+        campo = self.tono_dei_campi(s, scelta, toni) * (0.90 + 0.20 * r[..., 2])[..., None] * (1.0 + 0.055 * s.minuto + 0.035 * s.fine)[..., None]
         s.c = sopra(s.c, campo, w)
         s.chiome *= 1.0 - w
         s.bosco = s.bosco * (1.0 - w)
@@ -794,6 +809,30 @@ class Alta:
         s.strada = np.where(prati > 0.6, np.minimum(s.strada, 3.0), s.strada).astype(np.float32)
         s.prati = prati
 
+    CRATERI = 0.55                               # quante celle di 34 metri hanno un cratere, dentro le zone «crateri»
+
+    def strato_crateri(self, s):
+        """Terreno battuto da settimane di bombe: buche con l'orlo chiaro e il fondo scuro. La pista resta riparata."""
+        w = self.dentro(s, "crateri", 60.0, 60.0)
+        if not w.any():
+            return
+        libera = np.ones(s.x.shape, np.float32)
+        for p in self.PISTE:
+            libera *= liscio(2.0, 10.0, -rettangolo(s.x, s.z, p["centro"], p["direzione"], p["lunghezza"] / 2, p["larghezza"] / 2))
+        orlo = max((s.x[0, 1] - s.x[0, 0]) * 0.5, 1.0)
+        s.c = sopra(s.c, self.tinta(s, "terra", "terra2", liscio(-0.6, 0.8, s.minuto)), w * libera * liscio(-0.6, 0.9, s.fine + 0.6 * s.minuto) * 0.6)
+        i, j = np.floor(s.x / 34.0).astype(np.int64), np.floor(s.z / 34.0).astype(np.int64)
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                r = self.sorte[np.mod((i + di) * 7919 + (j + dj) * 104729 + 57, 4096)]
+                raggio = 3.5 + 9.0 * r[..., 2] ** 3
+                q = np.hypot(s.x - (i + di + r[..., 0]) * 34.0, s.z - (j + dj + r[..., 1]) * 34.0)
+                c = w * libera * (r[..., 3] < self.CRATERI) * min(4.0 / orlo, 1.0)
+                s.c = sopra(s.c, colore(*self.t["terra"]) * 1.12, c * liscio(raggio * 1.7 + orlo, raggio * 1.1, q) * 0.8)
+                s.c = sopra(s.c, colore(*self.t["terra2"]) * 0.62, c * liscio(raggio + 0.5 * orlo, raggio * 0.45, q) * 0.85)
+        for nome in ("chiome", "palmeto", "erbalta", "bosco", "paese"):
+            setattr(s, nome, getattr(s, nome) * (1.0 - 0.75 * w))
+
     SPIAGGIA = 26.0                              # larghezza media della sabbia, metri
 
     def strato_rive(self, s):
@@ -876,7 +915,7 @@ class Alta:
         scrivi(self.dati / "fondale.bin", self._fondale())
         scrivi(self.dati / "albero.bin", self._albero())
         info = {"nota": f"Scritto da isole/cuoci/cuoci_{self.ID}.py: non modificare a mano.", "aree": aree,
-                "fondale": {"lati": [self.FONDALE_N, self.FONDALE_N]}, "albero": {"livelli": self.LIVELLI, "celle": CELLE},
+                "fondale": {"lati": [self.FONDALE_N, self.FONDALE_N]}, "albero": {"livelli": self.LIVELLI, "celle": CELLE, "unita": self.unita_albero()},
                 "orizzonte": {"azimut": self.SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO}, "terra": list(self.TERRA_STRADE), "foresta": list(self.TONO_FORESTA)}
         (self.dati / "isole.json").write_text(json.dumps(info, indent=1) + "\n")
         self._json()
@@ -943,10 +982,15 @@ class Alta:
         ombra = Griglia(self._orizzonte(), self.X0, self.Z0, self.PASSO)(x, z) / ORIZZONTE_MASSIMO
         return np.stack([byte(0.5 - hx / lun * 0.5), byte(0.5 - hz / lun * 0.5), byte(ombra)], -1)
 
+    def unita_albero(self):
+        """I numeri dell'albero stanno in 16 bit: in decimetri arrivano a 3.276 m, un monte più alto li fa diventare negativi."""
+        return 0.1 if self.h.max() < 3270.0 else 0.2
+
     def _albero(self):
         """Per ogni riquadro: quota minima, massima ed errore (quanto il riquadro disegnato con CELLE celle si allontana
-        dalle quote vere). In decimetri, livello per livello, righe da nord."""
+        dalle quote vere). In `unita_albero` metri, livello per livello, righe da nord."""
         uscita = []
+        volte = 1.0 / self.unita_albero()
         for liv in range(self.LIVELLI):
             quanti = 1 << liv
             campioni = self.N // quanti
@@ -956,8 +1000,8 @@ class Alta:
             u = (np.arange(self.N) + 0.5) * self.PASSO / cella
             ricostruita = ndimage.map_coordinates(vertici, np.meshgrid(u, u, indexing="ij"), order=1)
             a_nodi = lambda m: m.reshape(quanti, campioni, quanti, campioni)
-            uscita.append(np.stack([np.floor(a_nodi(self.h).min(axis=(1, 3)) * 10), np.ceil(a_nodi(self.h).max(axis=(1, 3)) * 10),
-                                    np.ceil(a_nodi(np.abs(self.h - ricostruita)).max(axis=(1, 3)) * 10)], -1).astype("<i2").ravel())
+            uscita.append(np.stack([np.floor(a_nodi(self.h).min(axis=(1, 3)) * volte), np.ceil(a_nodi(self.h).max(axis=(1, 3)) * volte),
+                                    np.ceil(a_nodi(np.abs(self.h - ricostruita)).max(axis=(1, 3)) * volte)], -1).astype("<i2").ravel())
         return np.concatenate(uscita)
 
     def _fondale(self):

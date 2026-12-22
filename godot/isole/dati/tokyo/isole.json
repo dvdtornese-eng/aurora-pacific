@@ -1,0 +1,57 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_tokyo.py: non modificare a mano.",
+ "aree": {
+  "tokyo": {
+   "x0": -38400.0,
+   "z0": -19200.0,
+   "lati": [
+    2048,
+    2048
+   ],
+   "passo": 10.0
+  },
+  "mobara": {
+   "x0": 17920.0,
+   "z0": 2560.0,
+   "lati": [
+    2048,
+    2048
+   ],
+   "passo": 7.5
+  },
+  "shiba": {
+   "x0": -29440.0,
+   "z0": -12800.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 4.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16,
+  "unita": 0.2
+ },
+ "orizzonte": {
+  "azimut": 165.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.27,
+  0.225,
+  0.165
+ ],
+ "foresta": [
+  1.35,
+  1.35,
+  1.05
+ ]
+}

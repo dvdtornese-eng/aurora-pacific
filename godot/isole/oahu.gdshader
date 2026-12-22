@@ -8,6 +8,7 @@ render_mode cull_disabled, ambient_light_disabled;
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
 #include "res://isole/centro.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 #define PISTE 10
 const float ERBA = 0.0;
@@ -61,9 +62,11 @@ void vertex() {
 	v_cella = cella_di(w, h, length(MODEL_MATRIX[0].xyz) / celle * (n.y > 0.995 ? 1.0 : -1.0), CAMERA_POSITION_WORLD);
 	v_cielo = luce_cielo(n);
 	v_cielo_fermo = vec4(v_cielo, h);
-	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+	v_aria = aria_coperta(mondo, CAMERA_POSITION_WORLD, terra_coperta(mondo, CAMERA_POSITION_WORLD));
 	ombra_nubi = sole_tra_nuvole(mondo);
 	NORMAL = vec3(0.0, 1.0, 0.0);
+	// da alta quota il mare lontano è alzato fino all'orizzonte vero: la terra lo segue, se no finisce sott'acqua
+	VERTEX.y = terra_alzata(vec3(w.x, VERTEX.y, w.z), CAMERA_POSITION_WORLD);
 }
 
 float riga(float x, float mezza, float morbido) {

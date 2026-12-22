@@ -111,6 +111,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 	_alto = TerrenoAlto.new()
 	_alto.prepara(_globale.x0, _globale.z0, _globale.nx * _globale.passo, int(info["albero"]["livelli"]),
 			GrigliaQuote.apri_gz(cartella + "albero.bin"), largo)
+	_alto.unita = info["albero"].get("unita", 0.1)
 	for nome: String in info["aree"]:
 		var a: Dictionary = info["aree"][nome]
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))

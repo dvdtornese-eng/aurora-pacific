@@ -1,0 +1,399 @@
+{
+ "id": "kanoya",
+ "nome": "Kanoya e la baia di Kagoshima, maggio 1945",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -35840.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 1300.0,
+ "file": "kanoya.bin",
+ "origine": {
+  "lat": 31.3667,
+  "lon": 130.845
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS e, al largo, ETOPO1 della NOAA, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "kanoya",
+   "tipo": "cemento",
+   "centro": [
+    -560.0,
+    -10.0
+   ],
+   "direzione": [
+    0.98163,
+    -0.19081
+   ],
+   "lunghezza": 1760.0,
+   "larghezza": 50.0,
+   "quota": 62.0
+  },
+  {
+   "nome": "kanoya_2",
+   "tipo": "cemento",
+   "centro": [
+    -640.0,
+    -430.0
+   ],
+   "direzione": [
+    0.99452,
+    -0.10453
+   ],
+   "lunghezza": 1700.0,
+   "larghezza": 50.0,
+   "quota": 62.0
+  },
+  {
+   "nome": "kasanohara",
+   "tipo": "erba",
+   "centro": [
+    4277.0,
+    -2029.0
+   ],
+   "direzione": [
+    1.0,
+    -0.0
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 60.0,
+   "quota": 53.0,
+   "usura": 0.8
+  },
+  {
+   "nome": "kasanohara_2",
+   "tipo": "erba",
+   "centro": [
+    4400.0,
+    -2050.0
+   ],
+   "direzione": [
+    0.0,
+    -1.0
+   ],
+   "lunghezza": 1300.0,
+   "larghezza": 60.0,
+   "quota": 53.0,
+   "usura": 0.8
+  },
+  {
+   "nome": "kushira",
+   "tipo": "cemento",
+   "centro": [
+    8000.0,
+    -3450.0
+   ],
+   "direzione": [
+    0.99939,
+    -0.0349
+   ],
+   "lunghezza": 1300.0,
+   "larghezza": 50.0,
+   "quota": 52.0
+  },
+  {
+   "nome": "kushira_2",
+   "tipo": "cemento",
+   "centro": [
+    7900.0,
+    -3900.0
+   ],
+   "direzione": [
+    0.86603,
+    -0.5
+   ],
+   "lunghezza": 1200.0,
+   "larghezza": 50.0,
+   "quota": 52.0
+  }
+ ],
+ "punti": {
+  "kanoya": [
+   -560.0,
+   62.0,
+   -10.0
+  ],
+  "hangar": [
+   -700.0,
+   63.2,
+   -780.0
+  ],
+  "kasanohara": [
+   4277.0,
+   53.0,
+   -2029.0
+  ],
+  "kushira": [
+   8000.0,
+   52.0,
+   -3450.0
+  ],
+  "citta": [
+   800.0,
+   22.7,
+   -1900.0
+  ],
+  "sakurajima": [
+   -17870.0,
+   1066.0,
+   -25092.0
+  ],
+  "kagoshima": [
+   -27300.0,
+   11.4,
+   -25000.0
+  ],
+  "kaimon": [
+   -30131.0,
+   912.9,
+   20701.0
+  ],
+  "sata": [
+   -17500.0,
+   120.9,
+   40500.0
+  ],
+  "baia": [
+   -12000.0,
+   0.0,
+   4000.0
+  ],
+  "shibushi": [
+   23000.0,
+   0.0,
+   -4000.0
+  ],
+  "costa_est": [
+   17000.0,
+   0.0,
+   -2500.0
+  ],
+  "arrivo_est": [
+   34000.0,
+   0.0,
+   9000.0
+  ],
+  "largo_sud": [
+   14000.0,
+   0.0,
+   38000.0
+  ],
+  "uscita": [
+   30000.0,
+   0.0,
+   16000.0
+  ],
+  "monti_takakuma": [
+   -3500.0,
+   740.7,
+   -13000.0
+  ],
+  "monti_kimotsuki": [
+   9000.0,
+   726.9,
+   14000.0
+  ]
+ },
+ "strade": {
+  "kanoya": [
+   [
+    -4700,
+    2600
+   ],
+   [
+    -2600,
+    1500
+   ],
+   [
+    -900,
+    900
+   ],
+   [
+    500,
+    -900
+   ],
+   [
+    1100,
+    -1900
+   ],
+   [
+    3200,
+    -3100
+   ],
+   [
+    6200,
+    -4300
+   ],
+   [
+    9500,
+    -4600
+   ],
+   [
+    14500,
+    -3800
+   ],
+   [
+    17000,
+    -7500
+   ],
+   [
+    20500,
+    -11000
+   ],
+   [
+    26000,
+    -13500
+   ]
+  ],
+  "baia": [
+   [
+    -4700,
+    2600
+   ],
+   [
+    -6000,
+    -3500
+   ],
+   [
+    -9500,
+    -9000
+   ],
+   [
+    -14000,
+    -11500
+   ],
+   [
+    -13500,
+    -18500
+   ]
+  ],
+  "sud": [
+   [
+    -4700,
+    2600
+   ],
+   [
+    -5500,
+    9500
+   ],
+   [
+    -6800,
+    15000
+   ],
+   [
+    -8300,
+    21000
+   ],
+   [
+    -10500,
+    27500
+   ],
+   [
+    -15500,
+    32000
+   ]
+  ],
+  "kagoshima": [
+   [
+    -27000,
+    -28000
+   ],
+   [
+    -26800,
+    -22500
+   ],
+   [
+    -29500,
+    -16000
+   ],
+   [
+    -30800,
+    -10000
+   ],
+   [
+    -29800,
+    -2500
+   ],
+   [
+    -27000,
+    5500
+   ],
+   [
+    -21500,
+    10500
+   ],
+   [
+    -20000,
+    14500
+   ]
+  ],
+  "campo": [
+   [
+    1100,
+    -1900
+   ],
+   [
+    400,
+    -1150
+   ],
+   [
+    -700,
+    -900
+   ],
+   [
+    -1900,
+    -650
+   ]
+  ],
+  "tarumizu": [
+   [
+    1100,
+    -1900
+   ],
+   [
+    2500,
+    -7000
+   ],
+   [
+    4000,
+    -14000
+   ]
+  ],
+  "kimotsuki": [
+   [
+    3200,
+    -3100
+   ],
+   [
+    5200,
+    -300
+   ],
+   [
+    8500,
+    1300
+   ],
+   [
+    12500,
+    1200
+   ],
+   [
+    15200,
+    500
+   ]
+  ]
+ },
+ "da_verificare": [
+  "posto, verso e misure delle due piste di Kanoya, di Kasanohara e di Kushira",
+  "posto degli hangar",
+  "la costa di Kagoshima è quella di oggi, con qualche terrapieno venuto dopo",
+  "campi, paesi e strade disegnati a mano"
+ ]
+}

@@ -6,6 +6,7 @@ render_mode unshaded, world_vertex_coords, cull_back;
 #include "res://comune/aria.gdshaderinc"
 #include "res://oceano/onde.gdshaderinc"
 #include "res://oceano/scie.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 uniform sampler2DArray pend0 : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray pend1 : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -55,20 +56,6 @@ const float VICINO_A = 0.55;
 const float LATO_MINUTE = 5.3;
 const float MINUTE_FORZA = 0.8;
 
-// l'orizzonte vero: la gonna, oltre MARE_PIEGA, si alza piano fino a finire alla depressione sqrt(2 · quota / raggio)
-// della Terra tonda (2,1 gradi da 4.300 m). Gemella di MagliaMare.depressione_disegnata()
-const float RAGGIO_TERRA = 6360000.0;
-const float MARE_PIEGA = 16000.0;
-const float MARE_FINE = 52000.0;
-
-// x = depressione vera da cui si comincia ad alzare, y = di quanto si stringono le depressioni più piccole
-vec2 mare_piegato(float quota) {
-	float inizio = atan(quota, MARE_PIEGA);
-	float fine = atan(quota, MARE_FINE);
-	float meta = mix(fine, sqrt(2.0 * quota / RAGGIO_TERRA), smoothstep(100.0, 400.0, quota));
-	return vec2(inizio, (inizio - meta) / max(inizio - fine, 1e-6));
-}
-
 // quanto l'aria deve coprire almeno il mare a questa distanza: sull'orizzonte è il cielo
 float mare_coperto(float dist) {
 	return smoothstep(9000.0, 50000.0, dist);
@@ -108,22 +95,27 @@ void vertex() {
 		vec3 da = VERTEX - CAMERA_POSITION_WORLD;
 		float piano = length(da.xz);
 		float quota = CAMERA_POSITION_WORLD.y;
-		if (piano > MARE_PIEGA && quota > 100.0) {
+		if (piano > MARE_PIEGA && quota > QUOTA_PIEGA) {
 			vec2 piega = mare_piegato(quota);
 			float giu = piega.x - (piega.x - atan(quota, piano)) * piega.y;
 			VERTEX = CAMERA_POSITION_WORLD + vec3(da.x / piano * cos(giu), -sin(giu), da.z / piano * cos(giu)) * length(da);
 		}
 	}
-	// Con la profondità a 24 bit, da quota il mare e la terra bassa cadono nello stesso gradino e le isole vengono a
-	// righe. Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) di un margine che cresce col
-	// quadrato della distanza; la terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	// Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) per due motivi: con la profondità a 24 bit,
+	// da quota, mare e terra bassa cadono nello stesso gradino e le isole vengono a righe (margine che cresce col quadrato
+	// della distanza); e sulla gonna piegata i triangoli, lunghi chilometri, passano decine di metri sopra la curva vera e
+	// coprirebbero le pianure. La terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
+	float z = length(lungo);
+	float dietro = 0.0;
 	if (passi_profondita > 0.0) {
 		vec4 vicino_cam = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
-		vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
-		float z = length(lungo);
-		float dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
-		VERTEX += lungo * (dietro / z);
+		dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
 	}
+	if (!morfa && CAMERA_POSITION_WORLD.y > QUOTA_PIEGA) {
+		dietro = max(dietro, z * 0.02 * smoothstep(MARE_PIEGA * 0.6, MARE_PIEGA, z));
+	}
+	VERTEX += lungo * (dietro / max(z, 0.001));
 }
 
 // pendenza media (x, z), varianza nascosta dentro il pixel, schiuma di una cascata
@@ -202,7 +194,7 @@ void fragment() {
 	vec3 camera = CAMERA_POSITION_WORLD;
 	vec3 punto = v_mondo;
 	vec2 piano = v_piano;
-	if (!morfa && camera.y > 100.0) {
+	if (!morfa && camera.y > QUOTA_PIEGA) {
 		// sulla gonna alzata il punto del mare piatto si ricava dallo sguardo (la piega al contrario)
 		vec3 sguardo = normalize((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - camera);
 		float giu = asin(clamp(-sguardo.y, -1.0, 1.0));

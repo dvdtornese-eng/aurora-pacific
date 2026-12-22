@@ -9,6 +9,7 @@ render_mode cull_disabled, ambient_light_disabled;
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
 #include "res://isole/centro.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 uniform sampler2D quote : repeat_disable, filter_linear;                 // R: quota (16 bit)
 uniform sampler2D maschere : repeat_disable, filter_linear_mipmap_anisotropic;       // R costa, G macchia, B strade, A erba/terra
@@ -65,9 +66,11 @@ void vertex() {
 	v_cielo = luce_cielo(v_normale);
 	v_normale_ferma = v_normale;
 	v_cielo_fermo = vec4(v_cielo, h);
-	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+	v_aria = aria_coperta(mondo, CAMERA_POSITION_WORLD, terra_coperta(mondo, CAMERA_POSITION_WORLD));
 	ombra_nubi = sole_tra_nuvole(mondo);
 	NORMAL = vec3(0.0, 1.0, 0.0);
+	// da alta quota il mare lontano è alzato fino all'orizzonte vero: la terra lo segue, se no finisce sott'acqua
+	VERTEX.y = terra_alzata(vec3(w.x, VERTEX.y, w.z), CAMERA_POSITION_WORLD);
 }
 
 bool dentro(vec2 p, vec4 r) {
