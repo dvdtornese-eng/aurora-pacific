@@ -4187,6 +4187,13 @@
      "ente": "CV-6 Association",
      "url": "http://www.cv6.org/ship/logs/action19420824.htm",
      "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "IJN Kinugasa, Tabular Record of Movement",
+     "ente": "CombinedFleet",
+     "url": "http://www.combinedfleet.com/kinugasa_t.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -4210,7 +4217,9 @@
     "15 ottobre: la fonte AAF dice un trasporto affondato, due danneggiati e tre arenati in fiamme fra Kokumbona e Doma; la storia dei Marines dice tre bombardati e arenati a Tassafaronga.",
     "24 agosto, orari: F1 mette il radar alle 16:02 e la prima bomba alle 16:44; F30 alle 16:32 e alle 17:12. Il sole a 285 gradi annotato dalle navi torna solo con le 17:12 sul fuso +12, usate nel gioco.",
     "24 agosto, cielo: F1 dice che le nuvole nascosero i bombardieri; F30 dice tempo ottimo e visibilità senza limiti, e che non si vedevano perché scendevano dalla parte del sole. Nel gioco vale F30.",
-    "24 agosto, timone della Enterprise: il rapporto di F30 dice 18:50, altre pagine 18:21; durò 38 minuti per tutti."
+    "24 agosto, timone della Enterprise: il rapporto di F30 dice 18:50, altre pagine 18:21; durò 38 minuti per tutti.",
+    "14 novembre, primo avvistamento degli incrociatori: F3 dice 8:15, F14 e F23 dicono 8:50. Nel gioco vale F14.",
+    "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32."
    ],
    "missioni": [
     {
@@ -4754,8 +4763,8 @@
      "titolo_it": "Occhi sulla Slot",
      "titolo_en": "EYES ON THE SLOT",
      "data": "1942-11-14",
-     "ora": "08:15 locali",
-     "luogo": "Acque delle Salomone centrali, a ovest di Guadalcanal",
+     "ora": "09:00 circa (avvistamento alle 08:50, primo rapporto alle 09:15)",
+     "luogo": "A sud di Rendova, isole Salomone centrali",
      "tipo": "ricognizione",
      "tipo2": null,
      "aereo": "sbd",
@@ -4763,32 +4772,34 @@
      "carico": "nessuno",
      "gesto_unico": "Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti.",
      "storicita": "ispirata",
-     "briefing_it": "Stanotte incrociatori nemici hanno bombardato il campo. Devono essere ancora sulla via del ritorno. Cercali, contali e resta in contatto abbastanza da guidare i nostri. Non sei lì per attaccare. Tieni le nubi come riparo e riferisci rotta e numero appena li vedi. Il rapporto vale più di una vittoria.",
-     "obiettivo": "Trova la squadra di incrociatori e mantieni il contatto fino all'arrivo degli attaccanti",
+     "briefing_it": "Stanotte i loro incrociatori hanno bombardato il campo di Guadalcanal. Devono essere ancora sulla via del ritorno. Trovateli. Contateli. Diteci che navi sono e dove vanno. Oggi niente bombe. Siete lì per guardare, non per colpire. State vicini alle nuvole. Vicini, non dentro: da lì non le vedete neanche voi. I nostri bombardieri andranno dove dite voi. Non mandateli nel posto sbagliato.",
+     "obiettivo": "Trova gli incrociatori e non perderli finché arrivano i nostri bombardieri",
      "stelle": [
-      "identifica tutte le navi",
-      "contatto mai perso per più di 30 secondi"
+      "Hai detto che nave era davvero l'ultima",
+      "Mai persi di vista per più di trenta secondi"
      ],
      "svolgimento": [
-      "0:00 ricerca su un settore, mare vuoto",
-      "1:30 scie all'orizzonte",
-      "2:30 identifica le navi",
-      "3:30 punto di controllo: rapporto trasmesso",
-      "4:00 gioco a nascondino fra le nubi con Zero e contraerea",
-      "6:00 arrivano gli attaccanti, rientro"
+      "0:00 mare vuoto, fumo all'orizzonte",
+      "0:55 le scie, i primi scoppi neri",
+      "1:30 nove navi: rapporto trasmesso, primo punto di ripresa",
+      "1:45 l'ultima della fila è una portaerei? Bisogna andare a vedere",
+      "2:35 tre Zero: di nuvola in nuvola, mai più di trenta secondi dentro",
+      "3:55 gli attaccanti sono sopra e non vedono niente: fuori dalle nuvole, gli scoppi fanno da faro",
+      "4:20 i bombardieri scendono",
+      "5:20 il Kinugasa si rovescia, si va a Guadalcanal"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "3:55",
      "obiettivi_dinamici": [
       {
-       "se": "esci troppo dalle nubi",
-       "allora": "la contraerea ti inquadra e arrivano Zero"
+       "se": "l'ultima nave sembra una portaerei",
+       "allora": "va guardata da vicino: chi non lo fa manda i bombardieri a cercare una nave che non esiste, e deve reggere più a lungo"
       },
       {
-       "se": "perdi il contatto",
-       "allora": "la radio chiede di ritrovare le scie entro 60 secondi"
+       "se": "resti in una nuvola più di trenta secondi",
+       "allora": "le navi si perdono e vanno ritrovate entro un minuto"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 6,
      "meteo": "mattino, nubi a banchi, piovaschi",
      "nemici": [
       "incrociatori (Trento usato come giapponese)",
@@ -4800,30 +4811,47 @@
      ],
      "documentato": [
       {
-       "fatto": "Alle 08:15 due SBD della Enterprise trovarono gli incrociatori giapponesi in ritirata e li seguirono per oltre 90 minuti, chiamando altri aerei.",
+       "fatto": "Alle 8:50 due SBD della Enterprise trovarono gli incrociatori giapponesi in ritirata, li seguirono per oltre 90 minuti da 17.000 piedi e trasmisero rapporti dalle 9:15.",
        "fonti": [
-        "F3"
+        "F3",
+        "F14"
        ]
       },
       {
-       "fatto": "Zero giapponesi attaccarono gli aerei da ricerca della Enterprise quella mattina.",
+       "fatto": "I rapporti parlavano di nove navi e di una possibile portaerei convertita, che non c'era; il gruppo d'attacco la cercò prima di buttarsi sugli incrociatori.",
        "fonti": [
         "F14"
        ]
       },
       {
-       "fatto": "Il Kinugasa fu bombardato dai ricognitori e poi affondato dal gruppo d'attacco della Enterprise; il convoglio fu avvistato al mattino.",
+       "fatto": "Il Kinugasa era già in fiamme per una bomba dei Marines; affondò alle 11:22 con 511 uomini. Chokai, Maya e Isuzu furono danneggiati.",
        "fonti": [
-        "F23"
+        "F3",
+        "F23",
+        "F32"
+       ]
+      },
+      {
+       "fatto": "I due ricognitori non avevano benzina per tornare alla nave e atterrarono a Henderson Field.",
+       "fonti": [
+        "F14"
+       ]
+      },
+      {
+       "fatto": "Zero giapponesi attaccarono quella mattina un'altra coppia di ricognitori della Enterprise, quella che trovò il convoglio.",
+       "fonti": [
+        "F14"
        ]
       }
      ],
      "inventato": [
       "La coppia del giocatore è immaginaria e non sostituisce i piloti veri.",
-      "Il settore di ricerca e i punti di passaggio sono nostri.",
-      "Solo armi di bordo, senza bombe."
+      "I ricognitori veri avevano una bomba da 500 libbre e la usarono: qui hanno solo le armi di bordo.",
+      "Volavano a 5.000 metri; nel gioco si vola fra le nuvole, a mille.",
+      "Gli Zero sopra gli incrociatori, e gli scoppi della contraerea che fanno da segnale agli attaccanti.",
+      "Le nuvole sono più fitte di quelle di quel giorno."
      ],
-     "debriefing_it": "Le segnalazioni dei ricognitori della Enterprise permisero di colpire gli incrociatori: il Kinugasa fu affondato e altre navi danneggiate. Nelle stesse ore fu avvistato anche il convoglio di trasporti in discesa lungo la Slot. La ricognizione contò quanto i colpi a segno.",
+     "debriefing_it": "Due Dauntless della Enterprise seguirono gli incrociatori per più di novanta minuti. Avevano segnalato una portaerei che non esisteva, e i bombardieri persero tempo a cercarla. Poi il Kinugasa si rovesciò e affondò con 511 uomini; altri tre furono danneggiati. I due ricognitori, senza benzina per tornare alla nave, atterrarono a Guadalcanal. Nel pomeriggio uno dei due volava di nuovo.",
      "riusa": [
       "ricognizione",
       "contraerea",
