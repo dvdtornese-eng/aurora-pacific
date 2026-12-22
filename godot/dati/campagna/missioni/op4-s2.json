@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1942-11-14", "fuso": 11, "lat": -8.75, "lon": 157.17, "ora": 9.0, "livello": 0.6, "foschia": 0.12, "vento": [-5, 0, -2.5]},
  "area": {"centro": [-500, 500], "raggio_m": 17000, "tetto_m": 5500, "richiamo": "op4-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 3},
- "ripiego_modelli": {"f4f": "f6f", "chokai": "mogami", "kinugasa": "mogami", "maya": "mogami", "suzuya": "mogami", "isuzu": "nagara", "arashio": "fubuki", "asashio": "fubuki", "michishio": "fubuki", "kazagumo": "fubuki"},
+ "ripiego_modelli": {"chokai": "mogami", "kinugasa": "mogami", "maya": "mogami", "suzuya": "mogami", "isuzu": "nagara", "arashio": "fubuki", "asashio": "fubuki", "michishio": "fubuki", "kazagumo": "fubuki"},
  "punti": {"nord": [-3000, 1500, -12500], "attesa": [400, 3600, 400], "sud": [5000, 1500, 13000]},
  "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "ricognitore", "pos": [4700, 1350, 9900], "rotta": 339, "velocita": 85, "manetta": 0.8},
  "gruppi": [

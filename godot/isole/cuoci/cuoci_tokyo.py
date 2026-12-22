@@ -57,6 +57,7 @@ class Tokyo(Giappone):
         [(8500, -23500), (13500, -21000), (18500, -20800), (19500, -28500), (17000, -29500), (17600, -22500), (13500, -22400), (9500, -24800)],
         [(-4500, -35300), (5500, -33500), (5700, -34600), (-4300, -36200)],
     ]
+    CENTRO = "res://mezzi/citta/tokyo_centro/tokyo_centro.glb"    # Marunouchi, Ginza e Nihonbashi: la zona «uffici»
     TERRE = [striscia(KISARAZU, 13.0, 1420.0, 340.0)]            # il campo sul bordo della baia
     TOGLI = [[(-88000, 41000), (-82500, 41000), (-82500, 82000), (-88000, 82000)]]
     ZONE = {

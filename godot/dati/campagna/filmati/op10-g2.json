@@ -1,0 +1,194 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi, così si sente anche se il filmato si salta.",
+ "id": "op10-g2",
+ "comandi_fermi": true,
+ "vero": "Poche navi in cerchio intorno alla Yamato, sotto un cielo basso, e pochi Zero che le girano intorno rasenti alle nuvole.",
+ "inventato": "Chi vola e la posizione esatta delle navi in quel minuto.",
+ "inquadrature": [
+  {
+   "dura": 4.6,
+   "camera": "legata",
+   "chi": "nave_1",
+   "assetto": "rotta",
+   "da": [
+    170,
+    52,
+    260
+   ],
+   "a": [
+    140,
+    64,
+    205
+   ],
+   "guarda": [
+    0,
+    12,
+    -30
+   ],
+   "fov": [
+    46,
+    42
+   ],
+   "mano": 0.15,
+   "in_piedi": {
+    "da": [
+     200,
+     80,
+     350
+    ],
+    "a": [
+     170,
+     92,
+     300
+    ],
+    "guarda": [
+     0,
+     14,
+     -30
+    ],
+    "fov": [
+     56,
+     52
+    ]
+   },
+   "nota": "La Yamato da poppa, a tre quarti, con la scia larga. Suono: turbine, vento, nessuna voce."
+  },
+  {
+   "dura": 3.6,
+   "camera": "legata",
+   "chi": "nave_1",
+   "assetto": "rotta",
+   "da": [
+    -420,
+    150,
+    420
+   ],
+   "a": [
+    -330,
+    170,
+    420
+   ],
+   "guarda": [
+    0,
+    0,
+    -420
+   ],
+   "fov": [
+    44,
+    48
+   ],
+   "mano": 0.1,
+   "in_piedi": {
+    "da": [
+     -300,
+     240,
+     620
+    ],
+    "a": [
+     -230,
+     260,
+     600
+    ],
+    "guarda": [
+     0,
+     0,
+     -300
+    ],
+    "fov": [
+     58,
+     60
+    ]
+   },
+   "nota": "Più in alto: le altre navi in cerchio, tutte con la prua a ovest, e sopra le nuvole basse. Suono: il vento."
+  },
+  {
+   "dura": 3.4,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "volo",
+   "da": [
+    3.6,
+    2.0,
+    -5.2
+   ],
+   "a": [
+    3.2,
+    1.8,
+    -4.5
+   ],
+   "guarda": [
+    0,
+    0.7,
+    0.4
+   ],
+   "fov": [
+    36,
+    32
+   ],
+   "vicino": 0.1,
+   "mano": 0.25,
+   "in_piedi": {
+    "da": [
+     2.4,
+     2.0,
+     -5.6
+    ],
+    "a": [
+     2.0,
+     1.8,
+     -4.8
+    ],
+    "guarda": [
+     0,
+     0.7,
+     0.4
+    ],
+    "fov": [
+     48,
+     44
+    ]
+   },
+   "nota": "Chi vola, da vicino, dietro il tettuccio. Suono: il motore attutito e il respiro."
+  },
+  {
+   "dura": 3.4,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "volo",
+   "da": [
+    5.4,
+    3.0,
+    11.5
+   ],
+   "guarda": [
+    0,
+    -1.5,
+    -30
+   ],
+   "fov": [
+    50,
+    58
+   ],
+   "vicino": 0.5,
+   "mano": 0,
+   "arrivo": "gioco",
+   "in_piedi": {
+    "da": [
+     4.2,
+     4.2,
+     16
+    ],
+    "guarda": [
+     0,
+     -2,
+     -30
+    ],
+    "fov": [
+     58,
+     60
+    ]
+   },
+   "nota": "Dalla coda del giocatore la camera si ferma dove comincia il gioco: il Due sull'ala, la Yamato davanti. Suono: una nota tenuta, bassa."
+  }
+ ]
+}

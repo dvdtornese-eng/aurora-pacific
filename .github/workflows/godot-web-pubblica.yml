@@ -17,6 +17,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read   # per prendere la pagina già provata dalle prove
 
 env:
   CARTELLA_SITO: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/gioco/
@@ -31,33 +32,58 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Le prove del candidato (godot-prove.yml, solo=consegna) lasciano la pagina già esportata, provata e coi programmi dentro: se l'impronta dei
+      # file è la stessa si carica quella, e l'uscita dura pochi minuti. Se non c'è si rifà tutto qui sotto, come sempre
+      - name: Questa pagina è già stata provata?
+        id: cerca
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash godot/strumenti/collaudi/gia-provato.sh || echo 'giro=' >> "$GITHUB_OUTPUT"   # se non si riesce a sapere, si rifà tutto
+      - name: Prende la pagina già provata
+        if: steps.cerca.outputs.giro != ''
+        uses: actions/download-artifact@v6
+        with:
+          name: pagina-${{ steps.cerca.outputs.impronta }}
+          path: uscita-web
+          run-id: ${{ steps.cerca.outputs.giro }}
+          github-token: ${{ github.token }}
       # un lavoro solo, non due in fila: quando GitHub ha la coda piena ogni lavoro aspetta da capo
       - name: Browser per provare la pagina
+        if: steps.cerca.outputs.giro == ''
         run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium webkit
       - name: La pagina su Chromium e su WebKit (il motore di Safari), con la linea che cade
+        if: steps.cerca.outputs.giro == ''
         run: node godot/strumenti/web/prova-pagina.mjs && node godot/strumenti/web/prova-pagina.mjs --motore webkit
       - uses: actions/cache@v5
+        if: steps.cerca.outputs.giro == ''
         with:
           path: |
             ~/godot
             ~/.local/share/godot/export_templates
           key: godot-4.8-stable-linux-web
       - name: Godot 4.8 ufficiale e modello per il browser, con impronta controllata
+        if: steps.cerca.outputs.giro == ''
         run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip web_nothreads_debug.zip
       - uses: actions/cache@v5   # la stessa del lavoro «Browser» di godot-prove.yml: senza, l'importazione dura diversi minuti
+        if: steps.cerca.outputs.giro == ''
         with:
           path: godot-prove/.lavoro/gioco-web/.godot
           key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-web-
       - name: Esporta e taglia in pacchetti (la partenza, poi ciò che serve a ogni missione)
+        if: steps.cerca.outputs.giro == ''
         run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
       - name: Ogni missione si apre coi soli file che scarica
+        if: steps.cerca.outputs.giro == ''
         run: node godot/strumenti/pacchetti/prova-missioni.mjs godot-prove/pacchi/web
       - name: Prepara la pagina (pezzi compressi, impronte, niente script nell'HTML)
+        if: steps.cerca.outputs.giro == ''
         run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in uscita-web --versione "${GITHUB_SHA::8}"
       # si gioca una volta la pagina che sta per andare online, fino al volo, e le si aggiungono i programmi della scheda grafica che il gioco ha chiesto:
       # chi la apre per la prima volta li prepara mentre scarica. Se questo giro non riesce la pagina va online com'era
       - name: Programmi della scheda grafica, per chi apre la prima volta
+        if: steps.cerca.outputs.giro == ''
         continue-on-error: true
         timeout-minutes: 8
         run: |

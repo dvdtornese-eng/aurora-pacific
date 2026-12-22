@@ -45,5 +45,17 @@
   1.45,
   1.55,
   1.0
- ]
+ ],
+ "piante_largo": 2048,
+ "case": {
+  "cella": 128.0,
+  "file": "case.bin",
+  "modelli": "res://mezzi/citta/pacifico/pacifico.glb",
+  "piccole": "SEMPRE",
+  "citta": 0,
+  "paesi": 0,
+  "officine": 5,
+  "villaggi": 2149,
+  "caserme": 166
+ }
 }

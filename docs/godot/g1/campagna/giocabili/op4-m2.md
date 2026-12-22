@@ -33,7 +33,7 @@
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
 
-Finché manca il modello giusto: `f4f` usa `f6f`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 
