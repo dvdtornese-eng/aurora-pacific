@@ -42,8 +42,8 @@
   {"id": "mitragliere_evans", "parte": "usa", "nave": "evans", "arma": "mitragliere_127", "portata_m": 800, "efficacia": 0}
  ],
  "obiettivi": [
-  {"id": "navi", "genere": "principale", "testo": "op10-m4.obiettivo.navi", "riesce": {"tipo": "dopo", "innesco": "cessato", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "affonda", "secondi": 0}},
-  {"id": "fermo", "genere": "dinamico", "testo": "op10-m4.obiettivo.fermo", "quando": {"tipo": "dopo", "innesco": "evans_fermo", "secondi": 2}, "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cessato", "secondi": 0}, {"tipo": "vivi", "gruppo": "evans", "almeno": 1}]}, "fallisce": {"tipo": "vivi", "gruppo": "evans", "al_massimo": 0}}
+  {"id": "navi", "genere": "principale", "testo": "op10-m4.obiettivo.navi", "segna": ["n1", "n2", "n3", "z1", "h1", "h2", "e4", "h3", "h4", "h5", "h6", "e5"], "poi": ["hadley"], "riesce": {"tipo": "dopo", "innesco": "cessato", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "affonda", "secondi": 0}},
+  {"id": "fermo", "genere": "dinamico", "testo": "op10-m4.obiettivo.fermo", "segna": ["evans"], "quando": {"tipo": "dopo", "innesco": "evans_fermo", "secondi": 2}, "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cessato", "secondi": 0}, {"tipo": "vivi", "gruppo": "evans", "almeno": 1}]}, "fallisce": {"tipo": "vivi", "gruppo": "evans", "al_massimo": 0}}
  ],
  "esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "navi", "stato": "riuscito"}, "attesa_s": 21}, "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "navi", "stato": "fallito"}]}, "attesa_s": 9}},
  "stelle": [

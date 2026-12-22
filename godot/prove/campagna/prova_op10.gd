@@ -66,3 +66,49 @@ func prova_op10_g1_la_nuvola_c_e() -> void:
 	for id: StringName in [&"sparito", &"nel_bianco", &"fuori_ora"]:
 		verifica(dentro.get(id, false), "op10-g1: a «%s» si è dentro una nuvola" % id)
 	verifica(vicini_m < 600.0, "op10-g1: quando si esce i Corsair sono vicini (%.0f m)" % vicini_m)
+
+
+## op10-s2: gli aerei in bella vista sono finti e non bruciano mai; quelli veri si trovano nel bosco, e si vince bruciandone tre file
+func prova_op10_s2_gli_spaventapasseri() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-s2", 0.5, 1)
+	for id: StringName in [&"non_brucia", &"alberi", &"brucia_uno", &"decollano", &"basta", &"fuori"]:
+		verifica(b.storia.scattati.has(id), "op10-s2: si passa da «%s»" % id)
+	for i: int in range(1, 6):
+		verifica(b.in_piedi(StringName("finti_%d" % i)), "op10-s2: la fila finta %d non è bruciata" % i)
+
+
+## il gesto: chi rientra da un lato nuovo trova la contraerea che tace, chi torna da quello di prima la trova sveglia e si sente dire perché
+func prova_op10_s2_cambiare_lato() -> void:
+	var nuovo: Dictionary = _entra_due_volte([-6300, 0])
+	var stesso: Dictionary = _entra_due_volte([5200, 0])
+	nota("batterie sveglie rientrando: da un lato nuovo %d, dallo stesso %d" % [nuovo["sveglie"], stesso["sveglie"]])
+	uguale(nuovo["sveglie"], 0, "op10-s2: da un lato nuovo tacciono tutte")
+	verifica(int(stesso["sveglie"]) >= 3, "op10-s2: dal lato di prima sono già sveglie (%d)" % stesso["sveglie"])
+	verifica(not nuovo["detto"] and stesso["detto"], "op10-s2: il Due lo dice solo a chi torna dallo stesso lato")
+
+
+## passa sulle file finte da est, va fino a `da` e rientra: quante batterie leggere sono sveglie quando è di nuovo sul campo
+func _entra_due_volte(da: Array) -> Dictionary:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-s2").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-s2", 1) as PilotaMissione
+	chi.bravura = 0.5
+	var volta: int = 0            # 0 la prima passata, 1 fuori dal lato scelto, 2 rientra
+	while b.secondi() < 260.0:
+		var d: float = Vector2(b.giocatore.pos.x + 560.0, b.giocatore.pos.z + 200.0).length()
+		if volta == 0 and b.storia.scattati.has(&"passati"):
+			volta = 1
+			chi._copione = [{"fai": "vai", "dove": da, "quota": 420.0}]
+		elif volta == 1 and d > 4200.0:
+			volta = 2
+			chi._copione = [{"fai": "vai", "dove": [-560, -200], "quota": 420.0}]
+		elif volta == 2 and d < 2300.0:
+			var sveglie: int = b.batterie.filter(func(x: Batteria) -> bool: return x.accesa and String(x.nome).begins_with("lato_")).size()
+			for i: int in 120:
+				b.passo(chi.decidi(b))
+				b.passo_n += 1
+			return {"sveglie": sveglie, "detto": b.storia.scattati.keys().any(func(id: String) -> bool: return id.begins_with("stesso_"))}
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	return {"sveglie": -1, "detto": false}

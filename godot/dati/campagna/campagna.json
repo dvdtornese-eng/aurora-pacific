@@ -11254,6 +11254,34 @@
      "ente": "NHHC, storia dei reparti dei Marines imbarcati",
      "url": "https://history.navy.mil/content/history/museums/nnam/education/articles/history-up-close/leathernecks-on-essex.html",
      "aperta": true
+    },
+    {
+     "id": "F34",
+     "titolo": "Naval Aviation News, 15 agosto 1945 (gli attacchi ai campi del Kyushu)",
+     "ente": "US Navy, rivista ufficiale",
+     "url": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/Naval%20Aviation%20News/1940/pdf/15aug45.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "Air Group 87 Combat Information Center (USS Ticonderoga)",
+     "ente": "Sito dei veterani della Ticonderoga",
+     "url": "http://cv14.com/cic_vb87.html",
+     "aperta": true
+    },
+    {
+     "id": "F36",
+     "titolo": "Kamikazes and the Okinawa Campaign",
+     "ente": "USNI Proceedings, maggio 1954",
+     "url": "https://www.usni.org/magazines/proceedings/1954/may/kamikazes-and-okinawa-campaign",
+     "aperta": true
+    },
+    {
+     "id": "F37",
+     "titolo": "Aircraft Action Reports, indice dei rapporti dei reparti imbarcati",
+     "ente": "US Strategic Bombing Survey, copia della Biblioteca nazionale giapponese",
+     "url": "https://ndlsearch.ndl.go.jp/file/rnavi/occupation/USB_6/USB_6.pdf",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -11265,7 +11293,8 @@
     "Salvataggio del pilota W. Delaney (Belleau Wood) accanto alla Yamato: trovato solo in pagine non valide, non usato",
     "Totale navi picchetto affondate e danneggiate a Okinawa",
     "Versione esatta del Corsair del VMF-124 (il gioco ha l'F4U-1)",
-    "Mobara, 16 febbraio: di quale portaerei fossero i Corsair che mitragliarono il campo, l'ora di quel passaggio e dove stavano hangar e aerei fermi (qui l'ora è le 8)"
+    "Mobara, 16 febbraio: di quale portaerei fossero i Corsair che mitragliarono il campo, l'ora di quel passaggio e dove stavano hangar e aerei fermi (qui l'ora è le 8)",
+    "Kanoya, 13 maggio: dove stavano davvero gli aerei nascosti, quelli finti e la contraerea, e che tempo faceva quella mattina"
    ],
    "discordanze": [
     "P-51 del 7 aprile: 91 (HistoryNet), 91 di 108 (Pacific Wrecks), 96 (pagina 506th Iwo), 119 (pagina 506th VLR)",
@@ -11832,38 +11861,39 @@
      "tipo2": null,
      "aereo": "f6f",
      "reparto": "INVENTATO: sezione imbarcata nel Task Group 58.3",
-     "carico": "razzi e bombe",
-     "gesto_unico": "Cambiare direzione a ogni passaggio: la contraerea aspetta chi torna dallo stesso lato.",
+     "carico": "nessuno, solo mitragliatrici",
+     "gesto_unico": "Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte.",
      "storicita": "ispirata",
-     "briefing_it": "Gli attacchi contro la flotta partono anche da queste piste. Colpiamo aerei a terra, hangar e contraerea. Un passaggio veloce, mai due dalla stessa direzione. Le case attorno al campo non sono bersagli. Quando la radio dice di uscire, esci subito e torna sul mare.",
-     "obiettivo": "Distruggi gli aerei parcheggiati a Kanoya",
+     "briefing_it": "Gli attacchi contro la flotta partono anche da queste piste. Il campo è pieno di aerei parcheggiati: bruciateli con le mitragliatrici. Passate basse e veloci, e mai due volte di fila dallo stesso lato. Le case attorno al campo non sono bersagli. Quando la radio dice basta, uscite verso il mare.",
+     "obiettivo": "Trova gli aerei veri e distruggine almeno tre file su quattro",
      "stelle": [
-      "Distruggi 10 aerei a terra",
-      "Mai due passaggi di fila dalla stessa direzione (almeno 45 gradi di differenza)"
+      "Distruggi tutte e quattro le file nascoste",
+      "Mai due passate di fila dallo stesso lato del campo"
      ],
      "svolgimento": [
-      "0:00 costa del Kyushu",
-      "1:00 soppressione della contraerea",
-      "2:30 passaggio sugli aerei a terra",
-      "4:00 checkpoint: decollano i difensori",
-      "5:00 ultimo passaggio sugli hangar",
-      "6:30 uscita sul mare"
+      "0:00 da est, con il sole alle spalle: le file di aerei sul campo sono in piena vista",
+      "0:50 prima passata: nessuno spara, e niente brucia",
+      "1:20 sono aerei finti; quelli veri stanno ai margini del bosco, su quattro lati",
+      "1:40 passate ogni volta da una parte diversa, la contraerea aspetta sull'ultima",
+      "2:40 checkpoint: due Zero corrono sulla pista",
+      "4:30 basta: si esce a est, sul mare"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:40",
      "obiettivi_dinamici": [
       {
-       "se": "la contraerea resta attiva",
-       "allora": "la radio consiglia di colpirla prima"
+       "se": "torni dal lato da cui sei appena passato",
+       "allora": "la contraerea ti aspetta, e i compagni te lo dicono"
       },
       {
-       "se": "un caccia decolla",
-       "allora": "abbatterlo in salita vale come bersaglio"
+       "se": "due Zero decollano",
+       "allora": "abbatterne uno in salita vale come una prova in più"
       }
      ],
-     "durata_min": 7,
-     "meteo": "variabile [da verificare]",
+     "durata_min": 5.5,
+     "meteo": "sereno con nubi sparse [da verificare]",
      "nemici": [
       "a6m a terra e in volo",
+      "aerei finti",
       "contraerea"
      ],
      "alleati": [
@@ -11887,18 +11917,45 @@
        "fonti": [
         "F21"
        ]
+      },
+      {
+       "fatto": "In una ricognizione fotografica del 1° aprile, sul campo di Kanoya si contano almeno 99 aerei finti.",
+       "fonti": [
+        "F34"
+       ]
+      },
+      {
+       "fatto": "I giapponesi mettono aerei veri e finti negli stessi ripari, coperti da reti, e tolgono la benzina a quelli fermi: colpiti, spesso non bruciano.",
+       "fonti": [
+        "F34"
+       ]
+      },
+      {
+       "fatto": "Anche per il gruppo aereo della Ticonderoga, a giugno, gli aerei coperti e mescolati a quelli finti rendono quasi impossibile trovare a Kanoya bersagli che valgano la passata.",
+       "fonti": [
+        "F35"
+       ]
+      },
+      {
+       "fatto": "I rapporti d'azione dei caccia imbarcati confermano più attacchi al campo di Kanoya il 13 maggio 1945.",
+       "fonti": [
+        "F37"
+       ]
       }
      ],
      "inventato": [
-      "La sezione, la disposizione di hangar, aerei e contraerea, il numero di bersagli"
+      "La sezione, i suoi piloti e tutte le parole alla radio",
+      "Dove stanno gli aerei finti, quelli veri e la contraerea, e quanti sono",
+      "Le quattro file nascoste nelle radure del bosco",
+      "La contraerea che copre un lato per volta"
      ],
      "debriefing_it": "Due giorni di attacchi distrussero decine di aerei a terra e in volo, ma non fermarono tutto: la mattina del 14 un aereo in attacco suicida colpì la Enterprise e la mise fuori combattimento. Gli americani persero 14 aerei, 10 piloti e 7 avieri.",
      "riusa": [
-      "attacco a base e contraerea",
-      "razzi e bombe"
+      "attacco a base e contraerea"
      ],
      "nuovo": [
-      "aeroporto con aerei parcheggiati"
+      "aerei finti in vista e aerei veri nel bosco",
+      "contraerea che si sveglia sul lato da cui sei passato"
      ],
      "teatro_kit": "giappone",
      "si_apre_dopo": "op10-m3"

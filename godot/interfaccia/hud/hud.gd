@@ -427,6 +427,7 @@ func aggiorna(delta: float) -> void:
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
 	obiettivi.aggiorna(p)
 	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
+	segni.luoghi = obiettivi.luoghi(p, _dati, rimasto == 0)
 	segni.difesi = obiettivi.difesi(p, _dati)
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0

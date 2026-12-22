@@ -6,6 +6,7 @@ extends Prova
 class PaginaFinta:
 	extends RefCounted
 	var chiesti: Array[String] = []
+	var lasciati: Array[String] = []
 	var difettoso: String = ""
 	var _a_che_punto: Dictionary[String, float] = {}
 	var _via: String = ""
@@ -30,6 +31,10 @@ class PaginaFinta:
 			return -1.0
 		_a_che_punto[nome] += 0.4
 		return 2.0 if _a_che_punto[nome] > 1.0 else _a_che_punto[nome]
+
+	func lasciaPacchetto(nome: String) -> void:
+		lasciati.append(nome)
+		_a_che_punto[nome] = 0.0
 
 	func viaPacchetto(_nome: String) -> String:
 		return _via
@@ -206,6 +211,8 @@ func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
 	vista.queue_free()
 	Pacchetti.usa(null)
 	DirAccess.remove_absolute(via)
+
+
 ## a pacchetti l'apertura prepara solo il menu, e il volo di una missione si prepara quando la sua mappa e i suoi mezzi ci sono
 ## (22/12: si preparava prima, senza quote né modelli, e terreno e navi si compilavano in battaglia)
 func prova_il_volo_si_prepara_quando_e_arrivato() -> void:
@@ -239,3 +246,59 @@ func _fasi(p: Preparazione, fai: Callable) -> Array:
 			viste.append(g))
 	await fai.call()
 	return viste
+
+
+## una missione dopo l'altra la memoria del telefono non deve riempirsi: ciò che non serve più si lascia, e se serve di nuovo ritorna
+func prova_scelta_un_altra_missione_si_lascia_quella_di_prima() -> void:
+	var via: String = "user://prova_pacchetto4.pck"
+	var k: PCKPacker = PCKPacker.new()
+	k.pck_start(via)
+	k.add_file_from_buffer("res://prova_pacchetto_finto4.txt", "quattro".to_utf8_buffer())
+	k.flush()
+	var a: Array[StringName] = Pacchetti.della_missione(Campagna.missione(&"op3-m1"))
+	var b: Array[StringName] = Pacchetti.della_missione(Campagna.missione(&"op1-m1"))
+	var comuni: Array = a.filter(func(n: StringName) -> bool: return n in b)
+	var solo_a: Array = a.filter(func(n: StringName) -> bool: return not n in b)
+	var solo_b: Array = b.filter(func(n: StringName) -> bool: return not n in a)
+	verifica(not comuni.is_empty() and not solo_a.is_empty(), "le due missioni hanno qualcosa in comune e qualcosa no")
+	var pagina: PaginaFinta = PaginaFinta.new(a + (solo_b as Array[StringName]), via)
+	Pacchetti.usa(pagina)
+	var g: Principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
+	g.nuova_partita = func() -> Partita: return PartitaFinta.new()
+	g.nuovi_comandi = func() -> SorgenteComandi: return ComandiFinti.new()
+	g._preparate = {&"op3-m1": true, &"op1-m1": true}      # la preparazione del volo ha la sua prova
+	radice.add_child(g)
+	await fotogrammi(2)
+	g.scegli(&"op3-m1")
+	verifica(await g._fai_arrivare(), "la prima arriva")
+	uguale(pagina.lasciati, [] as Array[String], "e non c'è niente da lasciare")
+	g.scegli(&"op1-m1")
+	verifica(await g._fai_arrivare(), "la seconda anche")
+	var lasciati: Array = pagina.lasciati.map(func(n: String) -> StringName: return StringName(n))
+	lasciati.sort()
+	solo_a.sort()
+	uguale(lasciati, solo_a, "si lascia ciò che serviva solo alla prima")
+	uguale(Pacchetti.montati.size(), b.size(), "in memoria resta solo ciò che serve")
+	# scelta la prima di nuovo cade la linea e si torna indietro: la missione di adesso resta la seconda, e per riprovarla si rifà arrivare
+	pagina.difettoso = String(solo_a[0])
+	g._chiede(&"gioca", {"missione": "op3-m1"})
+	await _finche(func() -> bool: return g._scarico != null and g._scarico.indietro.visible)
+	g._scarico.indietro.pressed.emit()
+	await _finche(func() -> bool: return g._scarico == null)
+	uguale(g.missione.get("id"), "op1-m1", "chi ci ripensa resta sulla missione di prima")
+	verifica(not Pacchetti.mancano(b).is_empty(), "i cui pacchetti intanto erano andati via")
+	g._chiede(&"riprova")
+	await _finche(func() -> bool: return Pacchetti.mancano(b).is_empty() and g._scarico == null)
+	verifica(Pacchetti.mancano(b).is_empty(), "riprovando ritornano prima di decollare")
+	await _finche(func() -> bool: return g.scena == &"volo")
+	Sessione.chiudi()
+	g.queue_free()
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)
+
+
+func _finche(vero: Callable) -> void:
+	var fine: int = Time.get_ticks_msec() + 8000
+	while not vero.call() and Time.get_ticks_msec() < fine:
+		await fotogrammi(1)
+	verifica(vero.call(), "succede entro 8 secondi")

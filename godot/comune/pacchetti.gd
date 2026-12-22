@@ -8,7 +8,7 @@ extends RefCounted
 ## La prova prova_pacchetti controlla che a nessuna missione manchi un file.
 ##
 ## Chi li porta è `fonte`: nel browser la pagina (window.auroraPagina, strumenti/web/), fuori dal browser una cartella, per provare
-## (--pacchetti=CARTELLA). Un pacchetto arrivato resta montato finché il gioco è aperto.
+## (--pacchetti=CARTELLA). Un pacchetto arrivato occupa memoria: scelta una missione si lasciano quelli che non le servono (`lascia`).
 
 const RESPIRO: float = 0.1                 ## secondi fra una domanda e l'altra alla fonte
 
@@ -39,6 +39,9 @@ class Cartella:
 
 	func statoPacchetto(nome: String) -> float:
 		return 2.0 if FileAccess.file_exists(viaPacchetto(nome)) else -1.0
+
+	func lasciaPacchetto(_nome: String) -> void:
+		pass
 
 	func viaPacchetto(nome: String) -> String:
 		return dove.path_join(nome + ".pck")
@@ -103,6 +106,15 @@ static func prendi(nomi: Array[StringName], avanza: Callable = Callable()) -> bo
 		if not da_fare.is_empty():
 			await (Engine.get_main_loop() as SceneTree).create_timer(RESPIRO, true, false, true).timeout
 	return true
+
+
+## toglie dalla memoria tutto ciò che non sta in `tranne`: sull'iPhone è lei che finisce per prima. Un pacchetto lasciato torna fra
+## quelli che mancano; Godot ne ricorda ancora i file ma non li può più leggere, quindi prima di usarli si chiede `mancano`
+static func lascia(tranne: Array[StringName]) -> void:
+	for n: StringName in montati.keys():
+		if not n in tranne:
+			fonte.call(&"lasciaPacchetto", String(n))
+			montati.erase(n)
 
 
 static func _cerca() -> void:

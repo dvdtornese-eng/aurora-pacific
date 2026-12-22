@@ -35,9 +35,9 @@
   {"id": "fuoco_yuzuki", "parte": "giappone", "nave": "yuzuki", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08}
  ],
  "obiettivi": [
-  {"id": "nave", "genere": "principale", "testo": "op2-m2.obiettivo.nave", "riesce": {"tipo": "dopo", "innesco": "uno", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "fuori_rada", "secondi": 3}, {"tipo": "dopo", "innesco": "a_vuoto", "secondi": 3}]}},
-  {"id": "guarda", "genere": "dinamico", "testo": "op2-m2.obiettivo.guarda", "quando": {"tipo": "dopo", "innesco": "che_vedi", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "visto", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "non_risponde", "secondi": 0}},
-  {"id": "cannoni", "genere": "dinamico", "testo": "op2-m2.obiettivo.cannoni", "quando": {"tipo": "dopo", "innesco": "spazzate", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "muti", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "lanciati", "secondi": 0}, {"tipo": "dopo", "innesco": "fuori_rada", "secondi": 0}]}}
+  {"id": "nave", "genere": "principale", "testo": "op2-m2.obiettivo.nave", "segna": [{"cosa": "okinoshima", "fino": "che_vedi"}, {"cosa": "kikuzuki", "dopo": "che_vedi"}], "riesce": {"tipo": "dopo", "innesco": "uno", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "fuori_rada", "secondi": 3}, {"tipo": "dopo", "innesco": "a_vuoto", "secondi": 3}]}},
+  {"id": "guarda", "genere": "dinamico", "testo": "op2-m2.obiettivo.guarda", "segna": ["kikuzuki"], "quando": {"tipo": "dopo", "innesco": "che_vedi", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "visto", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "non_risponde", "secondi": 0}},
+  {"id": "cannoni", "genere": "dinamico", "testo": "op2-m2.obiettivo.cannoni", "segna": ["kikuzuki"], "quando": {"tipo": "dopo", "innesco": "spazzate", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "muti", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "lanciati", "secondi": 0}, {"tipo": "dopo", "innesco": "fuori_rada", "secondi": 0}]}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "nave", "stato": "riuscito"}, "attesa_s": 7},

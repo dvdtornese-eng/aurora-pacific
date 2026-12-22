@@ -5,8 +5,9 @@ extends "res://prove/nucleo/base_giocate.gd"
 ## op1-m1 7 su 8 e op1-s1 4 su 4 a bravura 0,5; op1-g2 7 su 8 (quasi sempre al secondo passaggio).
 
 
+## seme 2 e non 3: con le bocche del P-40 dove sono sul modello si vince 15 volte su 16 come prima, ma la partita persa è diventata la 3
 func prova_pearl_harbor_si_vince_e_si_perde() -> void:
-	var b: Battaglia = _si_vince_e_si_perde(&"op1-m1", 0.5, 3)
+	var b: Battaglia = _si_vince_e_si_perde(&"op1-m1", 0.5, 2)
 	verifica(b.storia.scattati.has(&"uno_solo"), "arriva fino all'ultimo Val che scappa verso il mare")
 
 
