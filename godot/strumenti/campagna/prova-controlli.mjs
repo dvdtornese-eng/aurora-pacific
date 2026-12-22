@@ -142,7 +142,7 @@ const GUASTI = { 'op1-m1': {
   'gli Zero non arrivano mai sulla spiaggia': m => { innesco(m, 'entra_zero').allora = []; },
   'cataste che non bruciano mai': m => { for (const b of m.bersagli) b.raffiche_per_cadere = 99; },
   'restare in quota non costa niente': m => { m.obiettivi[0].fallisce.di.pop(); m.obiettivi[0].riesce.di.splice(1, 1); },
-  'un trasporto colpito non conta': m => { m.obiettivi[0].fallisce.di.shift(); m.obiettivi[0].riesce.di.pop(); m.stelle[1].se.di.pop(); },
+  'due trasporti colpiti, e chi sta fermo ferma i bombardieri lo stesso': m => { innesco(m, 'trasporto_colpito').se.di = innesco(m, 'trasporto_colpito').se.di.slice(3); },
   'i secondi sei non arrivano': m => { innesco(m, 'altri_sei').allora = innesco(m, 'altri_sei').allora.filter(a => a.tipo !== 'entra'); },
   'Quattro non smette mai di cantare': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'bucato'); },
   'nessuno dice di scendere': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'vai_tu'); },
