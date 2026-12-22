@@ -196,8 +196,8 @@
 	// ---------------------------------------------------------------- il video della giocata migliore
 	// La tela del gioco si ricopia su una più piccola (LARGO sul lato lungo) e si registra quella: sul telefono pesa meno, e il file si manda
 	// anche con poca rete. La copia si fa appena il gioco ha disegnato: più tardi WebGL può averla già svuotata. Il suono si prende dagli
-	// stessi nodi che vanno all'altoparlante
-	const LARGO = 1280, TIPI_VIDEO = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+	// stessi nodi che vanno all'altoparlante. H.264 a livello 4 (E028): il 3.1 si ferma a 1280x720, meno di un iPad o della finestra di un Mac
+	const LARGO = 1280, TIPI_VIDEO = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 	const tipoVideo = typeof MediaRecorder === 'function' && HTMLCanvasElement.prototype.captureStream ? TIPI_VIDEO.find((x) => MediaRecorder.isTypeSupported(x)) : undefined;
 	const alloSpeaker = new Set();
 	let ripresa = null, filmato = null;
@@ -210,7 +210,7 @@
 		const fotogramma = window.requestAnimationFrame.bind(window);
 		window.requestAnimationFrame = (f) => fotogramma((ora) => { f(ora); if (ripresa) ripresa.copia(ora); });
 	}
-	const riprendi = () => {
+	const giraVideo = () => {
 		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
 		const piccola = document.createElement('canvas');
 		piccola.width = pari(tela.width);
@@ -286,7 +286,7 @@
 			ripresa = null;
 			if (!si || !tipoVideo) return;
 			filmato = null;
-			try { ripresa = riprendi(); } catch (e) { console.warn('niente video: ' + e.message); }
+			try { ripresa = giraVideo(); } catch (e) { console.warn('niente video: ' + e.message); }
 		},
 		haVideo: () => filmato !== null,
 		condividiVideo(nome) { if (filmato) consegna(new File([filmato], nome + (filmato.type === 'video/mp4' ? '.mp4' : '.webm'), { type: filmato.type })); },

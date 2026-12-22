@@ -358,6 +358,9 @@ func prova_l_ombra_delle_nuvole_non_annera_la_laguna() -> void:
 func prova_i_bordi_della_scia_non_sono_denti_di_sega() -> void:
 	var codice: String = FileAccess.get_file_as_string("res://oceano/scie.gdshaderinc")
 	verifica(not codice.contains("sin(w.x"), "l'orlo della scia viene dalla trama, non da onde regolari")
+	# la schiuma dei fianchi finisce al 105% dello scafo: se non sfuma prima, dietro un idrovolante resta una riga dritta
+	verifica(codice.contains("resta = 1.0 - smoothstep(0.88, 1.05, x / lungo)") and codice.contains("densa *= resta;") and codice.contains("q *= resta;"),
+			"la schiuma dei fianchi sfuma prima di finire")
 
 
 ## la schiuma delle creste (canale A delle pendenze) di un fotogramma calmo, a mipmap 2 come la si vede da 300 m

@@ -31,6 +31,8 @@ static var _testo: FontFile
 static var _piccolo: FontFile
 static var _titoli_ja: FontFile
 static var _testo_ja: FontFile
+static var _voci: FontFile
+static var _note: FontFile
 static var _tema: Theme
 
 
@@ -50,7 +52,11 @@ static func _prepara() -> void:
 	_piccolo.fallbacks = [simboli, _titoli_ja]
 	_titoli_ja.fallbacks = [simboli]
 	_testo_ja.fallbacks = [simboli]
-	for f: FontFile in [_titoli, _testo, _piccolo, _titoli_ja, _testo_ja, simboli]:
+	_voci = load(_FONT + "barlow-condensed-latin-600-normal.woff2") as FontFile
+	_note = load(_FONT + "barlow-condensed-latin-500-normal.woff2") as FontFile
+	_voci.fallbacks = [simboli, _titoli_ja]
+	_note.fallbacks = [simboli, _testo_ja]
+	for f: FontFile in [_titoli, _testo, _piccolo, _titoli_ja, _testo_ja, _voci, _note, simboli]:
 		f.allow_system_fallback = false
 
 
@@ -70,6 +76,18 @@ static func testo() -> Font:
 static func piccolo() -> Font:
 	_prepara()
 	return _titoli_ja if Traduzioni.lingua == "ja" else _piccolo
+
+
+## stretto e pieno: le voci dei menu. Si legge anche piccolo sopra la scena, dove lo stencil si impasta
+static func voci() -> Font:
+	_prepara()
+	return _titoli_ja if Traduzioni.lingua == "ja" else _voci
+
+
+## lo stesso, più leggero: la riga di spiegazione sotto una voce
+static func note() -> Font:
+	_prepara()
+	return _testo_ja if Traduzioni.lingua == "ja" else _note
 
 
 static func nemico() -> Color:

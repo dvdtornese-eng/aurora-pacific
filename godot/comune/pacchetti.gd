@@ -1,7 +1,7 @@
 class_name Pacchetti
 extends RefCounted
 ## Nel browser il gioco arriva a pezzi: il pacchetto di partenza (menu, hangar, dati e schede di tutto) e, prima di ogni missione, solo
-## ciò che le serve: il volo (mare, cielo, scoppi, suoni), la mappa, i suoi aerei con le loro livree, navi, edifici e voci. Mentre si
+## ciò che le serve: il volo (mare, cielo, scoppi, suoni), il volto di chi parla, la mappa, i suoi aerei con le loro livree, navi, edifici e voci. Mentre si
 ## guarda il menu ciò che servirà alla prossima scende già sul dispositivo (`anticipa`). Dove il gioco è intero (app, editor, prove)
 ## qui non succede niente.
 ##

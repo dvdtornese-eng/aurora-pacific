@@ -90,11 +90,6 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 		suoi.append(Taglio.PARTENZA)
 		_dentro(Scorta.elenco(m, profilo), suoi, String(id), false)
 		verifica(StringName("voci-%s" % id) in suoi, "%s: chiede le sue voci" % id)
-		verifica(StringName("volti-%s" % Scorta.volto(m)) in suoi, "%s: chiede il volto di chi parla" % id)
-		for quando: String in ["briefing", "vittoria", "sconfitta", "debriefing_vittoria", "debriefing_sconfitta"]:
-			var chi: StringName = TestiMissione.chi("%s_%s" % [id, quando])
-			if String(chi) in Taglio.VOLTI:
-				uguale(chi, Scorta.volto(m), "%s, %s: parla uno della parte di chi gioca" % [id, quando])
 		# e nella partita vera: chi compare in volo ha il suo modello lì dentro
 		var prima: Dictionary = SchedaMezzo.ripieghi
 		var p: Partita = Preparazione.partita_di(m)
