@@ -21,6 +21,7 @@ const ESCLUSE: Dictionary = {
 }
 ## peso di un passo mai misurato, in millisecondi
 const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"armi": 250.0}
+const INSIEME: int = 4       ## esplosioni preparate in un colpo solo
 
 ## ciò che resta in memoria per tutto il gioco: una pipeline vive finché vive il suo shader. Solo shader e materiali senza immagini:
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
@@ -427,8 +428,9 @@ func _passi_volo(armi: bool) -> void:
 		_passo("volo:insieme", &"volo", _tutto_insieme)
 		return
 	if ResourceLoader.exists("res://effetti/effetti.tscn"):
-		for tipo: StringName in RicetteScoppi.TUTTE:
-			_passo("scoppio:" + tipo, &"armi", _scoppio.bind(tipo))
+		var scoppi: Array = RicetteScoppi.TUTTE.keys()
+		for i: int in range(0, scoppi.size(), INSIEME):
+			_passo("scoppio:" + scoppi[i], &"armi", _scoppi.bind(scoppi.slice(i, i + INSIEME)))
 		_passo("colpetti", &"armi", func() -> void:
 			for tipo: StringName in RicetteScoppi.COLPETTI:
 				_effetti.lancia(tipo, _davanti(0.0, 60.0), Vector3.UP, 1.0))
@@ -500,9 +502,11 @@ func _pilota(squadra: int) -> void:
 		p.siedi(_davanti(0.0, lontano))
 
 
-func _scoppio(tipo: StringName) -> void:
-	_effetti.scoppi.svuota()   # quello di prima è già stato visto
-	_effetti.lancia(tipo, _davanti(0.0, 90.0), Vector3.UP, 0.5)
+## scoppi diversi nello stesso fotogramma: lo shader è uno solo, e ogni fotogramma in più è attesa
+func _scoppi(tipi: Array) -> void:
+	_effetti.scoppi.svuota()   # quelli di prima sono già stati visti
+	for i: int in tipi.size():
+		_effetti.lancia(tipi[i], _davanti((i - 1.5) * 12.0, 90.0), Vector3.UP, 0.4)
 
 
 func _fumo_e_traccianti() -> void:

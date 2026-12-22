@@ -943,3 +943,25 @@ func prova_le_nuvole_a_volume_da_vicinissimo_hanno_i_bioccoli() -> void:
 	verifica(pezzo.count("textureLod(") == 1 and pezzo.contains("20.0 * g_accanto"), "una lettura sola, solo da vicino")
 	verifica(s.contains("g_accanto = 1.0 - smoothstep(350.0, 900.0, t);"), "e sfuma: nessuno scatto avvicinandosi")
 	verifica(s.contains("FINE_MASSIMO = 63.0"), "il salto nel vuoto tiene conto di quanto gonfia")
+
+
+## chi gioca aspettava tre volte lo stesso conto: preparando la missione, entrando in volo e quando un pilota cercava riparo
+func prova_lo_stesso_cielo_si_calcola_una_volta() -> void:
+	var primo: RefCounted = Meteo.new()
+	Meteo._fatti.clear()
+	primo.genera(0.6, Vector2(4.0, 1.5))
+	var secondo: RefCounted = Meteo.new()
+	secondo.genera(0.6, Vector2(4.0, 1.5))
+	verifica(is_same(primo.nuvole, secondo.nuvole) and is_same(primo.indici, secondo.indici), "stesso tempo e stesso vento: il cielo già fatto")
+	uguale([secondo.copertura, secondo.cima_massima, secondo.strato], [primo.copertura, primo.cima_massima, primo.strato], "con gli stessi numeri")
+	var quante: int = primo.nuvole.size()
+	var occupati: int = primo.indici.count(0)
+	secondo.genera(2.6, Vector2(4.0, 1.5))
+	verifica(secondo.nuvole.size() != quante and secondo.cima_massima > primo.cima_massima, "se il tempo cambia si ricalcola")
+	uguale([primo.nuvole.size(), primo.indici.count(0)], [quante, occupati], "e il cielo di prima non si tocca")
+	secondo.genera(0.6, Vector2(-4.0, 1.5))
+	verifica(secondo.nuvole[0]["centro"] != primo.nuvole[0]["centro"] or not is_same(primo.nuvole, secondo.nuvole), "con un altro vento anche")
+	for l: float in [0.0, 0.3, 0.9, 1.3]:
+		secondo.genera(l, Vector2.ONE)
+	verifica(Meteo._fatti.size() <= Meteo.RICORDATI, "se ne tengono pochi")
+	uguale(secondo.texture, null, "le texture delle volumetriche solo a chi le disegna")

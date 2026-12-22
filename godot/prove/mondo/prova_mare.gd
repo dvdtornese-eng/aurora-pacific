@@ -115,6 +115,74 @@ func prova_i_frangenti_stanno_sul_lato_del_mare_aperto() -> void:
 	vicino((leggi.call(Vector2(1100.0, 0.0)) as Color).r, 1.0, 0.01, "dal lato laguna, oltre la portata, niente frangenti")
 
 
+## il conto veloce, che percorre il mare a tratti di riga, contro quello fatto punto per punto: isole a caso, una laguna, terra sul bordo
+func prova_la_barriera_a_tratti_e_quella_punto_per_punto() -> void:
+	const N := 128
+	const LARGO := N * MappaBarriera.METRI_PER_PUNTO
+	var img := Image.create_empty(N, N, false, Image.FORMAT_RF)
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 7
+	var isole: Array[Vector3] = [Vector3(0.0, 64.0, 14.0)]            # (x, y, raggio): la prima sta sul bordo della mappa
+	for k: int in 6:
+		isole.append(Vector3(caso.randf() * N, caso.randf() * N, caso.randf_range(4.0, 18.0)))
+	var quota: Callable = func(x: int, y: int) -> float:
+		var h: float = -40.0
+		for k: int in isole.size():
+			var d: float = Vector2(x - isole[k].x, y - isole[k].y).length()
+			h = maxf(h, 6.0 - absf(d - isole[k].z) * 4.0 if k % 2 == 1 else 10.0 - maxf(d - isole[k].z, 0.0) * 5.0)   # una sì e una no è un anello: dentro è laguna
+		return h
+	for y: int in N:
+		for x: int in N:
+			img.set_pixel(x, y, Color((maxf(quota.call(x, y), QUOTE.x) - QUOTE.x) / (QUOTE.y - QUOTE.x), 0.0, 0.0))
+	var m: Image = MappaBarriera.calcola(img, QUOTE, LARGO)
+	uguale(m.get_width(), N, "un punto per punto")
+	var mare: Dictionary[Vector2i, bool] = {}
+	var coda: Array[Vector2i] = []
+	for k: int in N:
+		for p: Vector2i in [Vector2i(k, 0), Vector2i(k, N - 1), Vector2i(0, k), Vector2i(N - 1, k)]:
+			if not mare.has(p) and quota.call(p.x, p.y) < MappaBarriera.FONDO_APERTO:
+				mare[p] = true
+				coda.append(p)
+	var i: int = 0
+	while i < coda.size():
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var p: Vector2i = coda[i] + d
+			if Rect2i(0, 0, N, N).has_point(p) and not mare.has(p) and quota.call(p.x, p.y) < MappaBarriera.FONDO_APERTO:
+				mare[p] = true
+				coda.append(p)
+		i += 1
+	var fronte: Array[Vector2i] = coda.duplicate()
+	for giro: int in int(MappaBarriera.SCARPATA / MappaBarriera.METRI_PER_PUNTO):
+		var dopo: Array[Vector2i] = []
+		for t: Vector2i in fronte:
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var p: Vector2i = t + d
+				if Rect2i(0, 0, N, N).has_point(p) and not mare.has(p) and quota.call(p.x, p.y) < MappaBarriera.FONDO_CIGLIO:
+					mare[p] = true
+					dopo.append(p)
+		fronte = dopo
+	var sbagliati: int = 0
+	var lontani: float = 0.0
+	var a_terra: int = 0
+	for y: int in N:
+		for x: int in N:
+			var letto: float = m.get_pixel(x, y).r * MappaBarriera.PORTATA_LETTA
+			if mare.has(Vector2i(x, y)):
+				sbagliati += int(letto != 0.0)
+			else:
+				a_terra += 1
+				sbagliati += int(letto == 0.0)
+				if (x * 7 + y * 13) % 29 == 0:
+					var vero: float = INF
+					for p: Vector2i in mare:
+						vero = minf(vero, Vector2(p - Vector2i(x, y)).length() * MappaBarriera.METRI_PER_PUNTO)
+					if vero <= MappaBarriera.PORTATA - MappaBarriera.METRI_PER_PUNTO:
+						lontani = maxf(lontani, absf(vero - letto))
+	verifica(a_terra > 1500 and mare.size() > 3000, "terra e mare ci sono tutti e due (%d, %d)" % [a_terra, mare.size()])
+	uguale(sbagliati, 0, "il mare aperto è lo stesso, punto per punto")
+	verifica(lontani <= 6.0, "e le distanze dal largo anche (al più %.1f m)" % lontani)
+
+
 func prova_il_mare_segue_la_mappa_delle_isole() -> void:
 	var isole := IsoleFinte.new()
 	radice.add_child(isole)

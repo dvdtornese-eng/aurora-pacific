@@ -150,7 +150,7 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
       - name: Programmi della scheda grafica, per chi apre la prima volta   # come in godot-web-pubblica.yml
         continue-on-error: true
-        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --formati iphone,mac --tappe menu --secondi 2 --registra true
+        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --formati iphone --tappe menu --secondi 2 --registra true
       - run: node godot/strumenti/effetti/prova-browser.mjs --da godot-prove/.lavoro/gioco-web --esporta godot-prove/pacchi/pagina-effetti
       - uses: actions/upload-artifact@v5
         with:

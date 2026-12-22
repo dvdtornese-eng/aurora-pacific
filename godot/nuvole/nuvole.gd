@@ -24,6 +24,7 @@ var _componi: MeshInstance3D
 var _sagome: Node3D
 var _texture: Array[Texture] = []    # tiene vive le texture passate alla scheda video
 var _ombra_chiave := ""
+static var _ombre: Array[Array] = []  # le ultime ombre disegnate, [chiave, immagine]: come MappaNuvole._fatti
 
 
 func _ready() -> void:
@@ -136,6 +137,7 @@ func _aggiorna() -> void:
 	var nuova: bool = meteo.genera(Mondo.livello, Mondo.vento)
 	if _effetto != null:
 		if nuova:
+			meteo.prepara_scheda()
 			_effetto.rid_mappa = RenderingServer.texture_get_rd_texture(meteo.texture.get_rid())
 			_effetto.rid_distanze = RenderingServer.texture_get_rd_texture(meteo.distanze.get_rid())
 			_effetto.metti_nuvole(meteo.dati.to_byte_array(), meteo.cima_massima)
@@ -144,7 +146,7 @@ func _aggiorna() -> void:
 	var chiave: String = "%d %s" % [int(Mondo.livello * 20.0), Mondo.direzione_sole().snapped(Vector3.ONE * 0.02)]
 	if _profilo.ombra_nuvole and (nuova or chiave != _ombra_chiave):
 		_ombra_chiave = chiave
-		_disegna_ombra()
+		_metti_ombra("%s %s %s" % [chiave, Mondo.vento, scenografia])
 	if _sagome != null:
 		_sagome.call(&"rigenera", nuova)
 	_segui()
@@ -177,8 +179,16 @@ func rettangolo_ombra() -> Vector4:
 	return Vector4(centro.x - 0.75 * p, centro.y - 0.75 * p, 1.5 * p, 1.5 * p)
 
 
+func _metti_ombra(chiave: String) -> void:
+	var i: int = _ombre.find_custom(func(o: Array) -> bool: return o[0] == chiave)
+	var questa: Array = _ombre.pop_at(i) if i >= 0 else [chiave, _disegna_ombra()]
+	_ombre.push_front(questa)
+	_ombre.resize(mini(_ombre.size(), MappaNuvole.RICORDATI))
+	Mondo.mappa(&"nuvole_ombra", ImageTexture.create_from_image(questa[1]))
+
+
 ## ogni nuvola lascia a terra la sua impronta, spostata dalla parte opposta al sole
-func _disegna_ombra() -> void:
+func _disegna_ombra() -> Image:
 	var sole: Vector3 = Mondo.direzione_sole()
 	var verso := Vector2(sole.x, sole.z) / maxf(sole.y, 0.18)
 	var passo: float = MappaNuvole.PERIODO / OMBRA_LATO
@@ -214,7 +224,7 @@ func _disegna_ombra() -> void:
 	for y: int in [-OMBRA_LATO / 4, OMBRA_LATO * 3 / 4]:
 		for x: int in [-OMBRA_LATO / 4, OMBRA_LATO * 3 / 4]:
 			tutto.blit_rect(uno, Rect2i(0, 0, OMBRA_LATO, OMBRA_LATO), Vector2i(x, y))
-	Mondo.mappa(&"nuvole_ombra", ImageTexture.create_from_image(tutto))
+	return tutto
 
 
 ## densità delle nuvole in un punto vero (0 fuori, 1 nel cuore): per scuotere l'aereo, il velo in cabina e l'IA.
