@@ -18,7 +18,7 @@ var _ascolto: Ascolto
 var _rapporto: Dictionary = {}
 var _software: bool = false
 var _telefono: bool = false
-var _lento: bool = false               ## simulatore o emulatore: tutto disegnato dal processore, a schermo pieno
+var _lento: bool = false               ## simulatore Apple: OpenGL disegnato dal processore a schermo pieno, decine di secondi a fotogramma
 var _orecchio: AudioEffectCapture
 var _inizio_script: int = 0
 var _tempi_script: PackedFloat64Array = []
@@ -79,7 +79,9 @@ func _ready() -> void:
 	_telefono = OS.has_feature("mobile")
 	RenderingServer.frame_pre_draw.connect(_script_finiti)
 	print("COLLAUDO AVVIO %s, %s, %s, finestra %s" % [OS.get_name(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), get_window().size])
-	_lento = _lento or (_software and _telefono)
+	_lento = _lento or OS.has_feature("simulator")
+	if _software and _telefono and not _lento:
+		get_viewport().scaling_3d_scale = 0.5   # emulatori Android: circa 0,2 secondi a fotogramma, si può guardare tutto
 	if _lento:
 		# qui si guarda che tutto funzioni, non la nitidezza: il 3D si accende solo per la foto e la misura, e piccolo
 		get_viewport().disable_3d = true
