@@ -68,6 +68,8 @@ func imposta_esito(p: Partita) -> void:
 		"volte_abbattuto": 1 if _abbattuto else 0}
 	if p.giocatore != null:
 		dati["aereo"] = String(p.giocatore.tipo)
+	if vinta:   # nelle missioni vincere è riuscire l'obiettivo della prima stella: vale anche se la partita non dice le stelle
+		dati["stelle"] = [true, false, false]
 	dati.merge(_resoconto, true)
 	rapporto = Archivio.fine_missione(dati)
 	_prossima = SceltaVolo.dopo(StringName(id)) if vinta else &""

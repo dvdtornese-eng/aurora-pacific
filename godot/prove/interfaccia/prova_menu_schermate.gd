@@ -146,6 +146,7 @@ func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	s.imposta_esito(senza)
 	await fotogrammi(3)
 	verifica(not _testi(s).contains("ENEMIES DOWN") and not _testi(s).contains("HITS") and _testi(s).contains("TIME"), "senza resoconto niente conteggi inventati")
+	uguale(s.rapporto["stelle"], [1, 0, 0], "ma chi ha vinto ha la prima stella: la missione risulta fatta")
 	dopo(v)
 
 
