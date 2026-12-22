@@ -491,6 +491,24 @@ func prova_serbatoio_bucato_dalla_missione() -> void:
 	uguale(eventi.conta(Eventi.Tipo.PERDITA), 3, "si allarga, poi finisce")
 
 
+## la missione pianta un motore: un bimotore resta in volo con metà spinta e il fumo, chi ne ha uno solo non se ne accorge
+func prova_motore_piantato_dalla_missione() -> void:
+	var eventi: Eventi = Eventi.new()
+	var caso: Caso = Caso.new(5)
+	var a: Aereo = _aereo(1, &"g4m", Aereo.GIAPPONE, Vector3(0.0, 3000.0, 0.0))
+	_danni(a).pianta()
+	_lungo_passo(a, 120.0, eventi, caso)
+	verifica(_danni(a).presente() and _danni(a).fuoco == 0.0, "vola ancora e non brucia")
+	uguale(_danni(a).motore_fermo, 1, "si ferma quello di destra, da dove esce il fumo")
+	verifica(absf(a.menomazioni.spinta - 0.5) < 0.02, "spinge la metà (%.2f)" % a.menomazioni.spinta)
+	verifica(_danni(a).fumo > 0.3 and eventi.conta(Eventi.Tipo.FUMO) == 1, "un filo di fumo, detto una volta sola")
+	var solo: Aereo = _aereo(2, &"a6m", Aereo.GIAPPONE, Vector3(500.0, 3000.0, 0.0))
+	_danni(solo).pianta()
+	_lungo_passo(solo, 5.0, eventi, caso)
+	uguale(_danni(solo).motore_fermo, 0, "con un motore solo non si pianta niente")
+	uguale(_danni(solo).salute(), 1.0, "e resta intero")
+
+
 ## 22/12: chi la storia protegge cadeva lo stesso, senza benzina, un minuto dopo una raffica nei serbatoi
 func prova_chi_e_protetto_non_resta_a_secco() -> void:
 	var eventi: Eventi = Eventi.new()

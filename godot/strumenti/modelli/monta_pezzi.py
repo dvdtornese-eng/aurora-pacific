@@ -7,13 +7,14 @@ Sketchfab) sono invece centinaia di gusci aperti, uno per pezzo. Qui NON si cost
 riconoscono da dove stanno, si mettono sui loro perni, si riducono e si dipingono con le stesse livree degli altri aerei.
 
 Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), con lo zero già nel baricentro.
-  origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni (vedi forma.py)
+  origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni e pianta (vedi forma.py)
   pezzi       elenco, vince la prima voce che contiene per intero l'isola: {"gruppo", "nodo", "scatola": [[x0,x1],[y0,y1],[z0,z1]], "materiale":
               parte del nome, "facce": [min, max], "lati"}. nodo = come si chiama nel .glb (se manca «Corpo»; «via» = si butta; «Vetro»).
               nodo «Segni» con "sopra": [gruppi] = insegne appoggiate sulla pelle: non diventano geometria, si cuociono nella texture di quei gruppi
               "colore", "ruvido": il pezzo cambia tinta (i finestrini del P-40); con "vernice" la livrea ci dipinge sopra. "scala": [x, y, z]: una cabina che bucava la fusoliera.
               "sposta": [x, y, z] in metri: le ruote del PBY, su nei loro vani
               "raddrizza": le facce che l'originale ha al rovescio tornano dritte
+              "specchio": "dx"|"sx": la metà buona si copia dall'altra parte (il pannello del motore aperto a sinistra dell'F4U)
               lati: la scatola vale per |x| e il nodo diventa due: "dx" → Nome_dx e Nome_sx, "2" → Nome e Nome_2, "" → un nodo solo
   dividi      [{"nodo", "in": {"nodo nuovo": [x0, x1], …}}]: un pezzo lungo che nella realtà sono due (flap e alettone), tagliato lungo x
   superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare
@@ -23,6 +24,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   fodera      [{"gruppo", "scatola", "colore", "dentro": m, "triangoli"}]: il guscio visto da dentro (cabina, cofani, vani): nel gioco le facce hanno un lato solo
   nascoste    [{"gruppo", "scatola"}]: lì dentro si buttano le facce che guardano solo l'interno del pezzo (manicotti doppi che bucano la pelle di nero) e non si calcola l'ombra
   triangoli   gruppo → quanti ne restano; "lontano"
+  nascosti    false = tiene anche la pelle che non si vede da nessuna parte (vedi nascosti.py)
   lontano     gruppi che si vedono anche da lontano
   livrea, livree   vedi livrea.py. Si dipinge solo dove l'originale è vernice («vernici»: parte del nome dei materiali); il resto tiene il suo colore
   usura       {"consumo": […], "fumo": […], "metallo", "scaglie", "metallico"}: vernice scrostata e nero degli scarichi, come in risana.py
@@ -51,6 +53,7 @@ import forma  # noqa: E402
 import livrea as L  # noqa: E402
 import prepara_aereo as P  # noqa: E402
 from consegna import consegna  # noqa: E402
+from nascosti import togli_nascosti  # noqa: E402
 
 FINTI = ('taglio', 'vano', 'sotto', 'interno')          # materiali aggiunti, agli stessi posti che usa prepara_aereo.py (1-4)
 MOBILI = P.MOBILI
@@ -81,6 +84,12 @@ def apri(file, r):
     o.data.transform(Matrix.Translation(-P.B(og['centro'])) @ Matrix.Rotation(math.radians(-og.get('beccheggio', 0)), 4, 'X') @ Matrix.Translation((-mezzo, 0, 0)) @ Matrix.Scale(scala, 4))
     if 'stazioni' in og:
         forma.stazioni(o, og['stazioni'])
+    if 'pianta' in og:                                          # la punta dell'ala vera, dove l'originale ce l'ha tagliata
+        o.data.calc_loop_triangles(); t = np.array([q.vertices[:] for q in o.data.loop_triangles])
+        v = np.array([q.co[:] for q in o.data.vertices]) @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
+        for e in og['pianta']:
+            v = forma.pianta(v, t, e)
+        o.data.vertices.foreach_set('co', (v @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])).ravel()); o.data.update()
     bm = bmesh.new(); bm.from_mesh(o.data)
     prima = len(bm.verts); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=5e-5); bmesh.ops.triangulate(bm, faces=bm.faces)
     bm.to_mesh(o.data); bm.free()
@@ -208,6 +217,23 @@ def riconosci(z, r, nomi):
             print(f"  ? {z.quante[i]:6d} facce  x[{z.giu[i][0]:.2f} {z.su[i][0]:.2f}] y[{z.giu[i][1]:.2f} {z.su[i][1]:.2f}] z[{z.giu[i][2]:.2f} {z.su[i][2]:.2f}] {sorted(mat[i])}")
         raise SystemExit(f'{len(ignote)} pezzi non sono in nessuna scatola: ognuno va messo in un gruppo o buttato')
     return preso
+
+
+def specchia(maglia, lato):
+    """la metà buona vale per tutte e due: di qua c'è un pannello aperto, una scritta. I vertici a cavallo della mezzeria ci vanno sopra"""
+    bm = bmesh.new(); bm.from_mesh(maglia)
+    for v in bm.verts:
+        if abs(v.co.x) < 1.5e-3:
+            v.co.x = 0
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=1e-5, plane_co=(0, 0, 0), plane_no=(-lato, 0, 0), clear_outer=True)
+    piatte = [f for f in bm.faces if all(abs(v.co.x) < 1e-5 for v in f.verts)]          # stanno tutte sulla mezzeria: dopo sarebbero doppie
+    bmesh.ops.delete(bm, geom=piatte, context='FACES')
+    altra = [x for x in bmesh.ops.duplicate(bm, geom=[*bm.verts, *bm.edges, *bm.faces])['geom']]
+    for v in (x for x in altra if isinstance(x, bmesh.types.BMVert)):
+        v.co.x = -v.co.x
+    bmesh.ops.reverse_faces(bm, faces=[x for x in altra if isinstance(x, bmesh.types.BMFace)])
+    bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if abs(v.co.x) < 1e-5], dist=2e-5)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.to_mesh(maglia); bm.free()
 
 
 def fetta(o, x0, x1):
@@ -567,7 +593,7 @@ def main():
     for (n, g), isole in chiavi.items():
         pezzi.setdefault(n, {})[g] = z.oggetto(f'{n}|{g}', np.isin(z.isola, isole))
     for q in r['pezzi']:
-        for g in [g for g in pezzi.values() if q.get('gruppo') in g and any(k in q for k in ('colore', 'raddrizza', 'scala', 'sposta'))]:
+        for g in [g for g in pezzi.values() if q.get('gruppo') in g and any(k in q for k in ('colore', 'raddrizza', 'scala', 'sposta', 'specchio'))]:
             m = g[q['gruppo']].data
             if 'colore' in q:
                 tinta_unita(m, q['colore'], q.get('ruvido', .7), q.get('vernice', False))
@@ -576,6 +602,8 @@ def main():
                 m.transform(Matrix.Translation(c) @ Matrix.Diagonal((k[0], k[2], k[1], 1)) @ Matrix.Translation(-c))
             if 'sposta' in q:
                 m.transform(Matrix.Translation(P.B(q['sposta'])))
+            if 'specchio' in q:
+                specchia(m, 1 if q['specchio'] == 'dx' else -1)
             if 'raddrizza' in q:
                 bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(m); bm.free()
     for d in r.get('dividi', []):
@@ -601,6 +629,10 @@ def main():
     if a.fino == 'pezzi':
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(a.lavoro) / f'{nome}-pezzi.blend')); return
 
+    if r.get('nascosti', True):                                  # ali dentro la fusoliera, fondi del motore: niente triangoli né texture per ciò che non si vede
+        occhi = [P.B(p) for p in r['scheda'].get('punti', {}).get('occhi', [])]
+        for n, g in pezzi.items():
+            B.di(f'{n}: pelle nascosta tolta', '%d di %d' % togli_nascosti(list(g.values()), occhi if n == 'Corpo' else ()))
     # riduzione, gruppo per gruppo: i particolari piccoli non pagano per la fusoliera
     tri = r['triangoli']; bassi = {}
     for n, g in pezzi.items():

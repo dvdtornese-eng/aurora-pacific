@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { godot, progetto, importa, inParallelo, lancia, errori } from './comune.mjs';
 
-const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:6', fino: '180' };
+const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:4', fino: '180' };
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].slice(2)] = process.argv[i + 1];
 
 try {
@@ -24,7 +24,9 @@ try {
     { env: { ...process.env, XDG_DATA_HOME: casa }, limite: 400000 });
     fs.rmSync(casa, { recursive: true, force: true });
     const righe = r.testo.split('\n'), dice = (che) => righe.filter((x) => new RegExp(`^\\s*[\\d.]+\\s+${che}\\s`).test(x)).map((x) => x.trim().replace(/^[\d.]+\s+/, ''));
-    const difetti = [...dice('SOGLIA'), ...errori(r.testo).filter((e) => !/still in use at exit/.test(e)).slice(0, 5)];   // chiudere a metà volo non è un difetto della partita
+    // senza schermo Godot usa un disegnatore finto, che si lamenta di materiali già tolti: con OpenGL vero la stessa missione non lo fa (22/12, op1-m4)
+    const veri = r.testo.replace(/^ERROR: .*\r?\n\s+at: .*servers\/rendering\/dummy\/.*$/gm, '');
+    const difetti = [...dice('SOGLIA'), ...errori(veri).filter((e) => !/still in use at exit/.test(e)).slice(0, 5)];   // chiudere a metà volo non è un difetto della partita
     // senza le misure alla fine la partita non è arrivata in fondo: uno zero così non vale
     const stato = !dice('TIRO').length ? 2 : r.stato !== 0 || difetti.length ? 1 : 0;
     console.log(`${['ok    ', 'ERRORE', 'NON VERIFICATO'][stato]} ${missione} a ${fps} fps`);

@@ -215,14 +215,14 @@
    { "tipo": "fase", "id": "attesa" },
    { "tipo": "ripresa" },
    { "tipo": "radio", "battuta": "op1-s2.radio.radar", "urgente": true } ] },
-  { "id": "mille_metri", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 6.5 }, "allora": [
+  { "id": "mille_metri", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 5.5 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.mille_metri", "da": "capo" } ] },
-  { "id": "inceppate", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 19 }, "allora": [
+  { "id": "inceppate", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 13 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.inceppate" } ] },
-  { "id": "devono_uscire", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 31 }, "allora": [
+  { "id": "devono_uscire", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 20.5 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.devono_uscire", "da": "capo" } ] },
 
-  { "id": "sbucano", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 45 }, "allora": [
+  { "id": "sbucano", "se": { "tipo": "dopo", "innesco": "radar", "secondi": 28 }, "allora": [
    { "tipo": "fase", "id": "bombardieri" },
    { "tipo": "entra", "gruppo": "nell" },
    { "tipo": "entra", "gruppo": "capofila" },
