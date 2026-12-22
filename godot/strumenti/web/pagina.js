@@ -210,7 +210,7 @@
 		const fotogramma = window.requestAnimationFrame.bind(window);
 		window.requestAnimationFrame = (f) => fotogramma((ora) => { f(ora); if (ripresa) ripresa.copia(ora); });
 	}
-	const cominciaRipresa = () => {
+	const giraVideo = () => {
 		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
 		const piccola = document.createElement('canvas');
 		piccola.width = pari(tela.width);
@@ -286,7 +286,7 @@
 			ripresa = null;
 			if (!si || !tipoVideo) return;
 			filmato = null;
-			try { ripresa = cominciaRipresa(); } catch (e) { console.warn('niente video: ' + e.message); }
+			try { ripresa = giraVideo(); } catch (e) { console.warn('niente video: ' + e.message); }
 		},
 		haVideo: () => filmato !== null,
 		condividiVideo(nome) { if (filmato) consegna(new File([filmato], nome + (filmato.type === 'video/mp4' ? '.mp4' : '.webm'), { type: filmato.type })); },
@@ -544,7 +544,7 @@
 		guasto(t('vecchio'));
 		return;
 	}
-	// per le prove: ?scena=volo&missione=op3-m1&seme=7&profilo=mobile diventano gli argomenti di Godot. In un volo libero anche aereo e carico
+	// per le prove: ?scena=volo&missione=op3-m1&seme=7&profilo=mobile diventano gli argomenti di Godot
 	const argomenti = ['scena', 'missione', 'seme', 'profilo', 'prepara', 'aereo', 'carico'].filter((k) => /^[a-z0-9_-]{1,40}$/i.test(domanda.get(k) || '')).map((k) => '--' + k + '=' + domanda.get(k));
 	motore = new Engine({
 		...config.godot,

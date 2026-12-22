@@ -295,8 +295,8 @@ func prova_la_musica_cambia_a_battuta() -> void:
 	var quando: float = await misura.call()
 	vicino(quando, battuta, 0.3, "il cambio aspetta la fine della battuta")
 	nota("ingaggio chiesto a 0,5 s, partito a %.2f s (battuta %.2f s)" % [quando, battuta])
-	_avanti(DirettoreAudio.COMBATTIMENTO + 1.0)
-	uguale(d.musica.stato, &"calma", "finito il combattimento torna calma")
+	_avanti(float(d.tab.grezza["musica"]["regia"]["battaglia_s"]) + 1.0)
+	uguale(d.musica.stato, &"ripresa", "finito il combattimento si riparte con un'altra musica")
 	var fine: Evento = Evento.new(Evento.Tipo.FINE)
 	fine.nome = &"sconfitta"
 	d.evento(fine)

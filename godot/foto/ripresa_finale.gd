@@ -63,7 +63,7 @@ func dimentica() -> void:
 
 func _evento(e: Evento) -> void:
 	var b: Battaglia = Sessione.partita as Battaglia
-	if _mia or b == null or b.giocatore == null or b.finita:
+	if _mia or Sessione.in_ripresa() or b == null or b.giocatore == null or b.finita:     # finito il filmato la ripresa vola ancora, dietro il sipario
 		return
 	var io: int = b.giocatore.id
 	match e.tipo:
@@ -84,7 +84,7 @@ func _evento(e: Evento) -> void:
 
 func _physics_process(_delta: float) -> void:
 	var p: Partita = Sessione.partita
-	if _mia or p == null or p.finita or not (_chiesto or p.passo_n <= _ordigni_fino):
+	if _mia or Sessione.in_ripresa() or p == null or p.finita or not (_chiesto or p.passo_n <= _ordigni_fino):
 		return
 	_chiesto = false
 	if not _ritratti.is_empty() and p.passo_n - _ritratti[-1].passo_n < OGNI:

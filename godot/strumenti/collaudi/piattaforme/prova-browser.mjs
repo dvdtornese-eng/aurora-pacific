@@ -329,11 +329,15 @@ async function apriSafari(nome) {
 
 /** la pagina sa fare un video di ciò che si vede (la giocata migliore)? Lo registra davvero, lo riapre e guarda che non sia nero o tutto uguale */
 async function provaVideo(pagina) {
+  // sul Mac virtuale di GitHub Safari non regge le tele 2D nemmeno senza il gioco (vedi leggiScheda), e copiarci il gioco gli fa perdere la scheda grafica: lì il video non si può provare
+  if (/tela 2D non si rilegge/.test(await pagina.valuta(leggiScheda))) return { testo: 'video NON VERIFICATO: su questo computer le tele 2D sono rotte anche senza il gioco. Si prova su un Mac vero' };
   const p = await pagina.valuta(() => typeof window.auroraPagina?.gira === 'function' && (window.auroraPagina.buttaVideo(), window.auroraPagina.gira(true), true));
   if (!p) return { testo: 'questa pagina non fa video' };
-  await pausa(5000);
+  // con la scheda grafica finta di GitHub un fotogramma dura più di un secondo, e di tre fotogrammi non esce un video: se ne aspettano 15, al massimo un minuto
+  await pagina.valuta(() => { const s = window.__spia, conta = () => { s.ripresi++; requestAnimationFrame(conta); }; s.ripresi = 0; requestAnimationFrame(conta); });
+  for (let i = 0; i < 120 && (i < 10 || await pagina.valuta(() => window.__spia.ripresi) < 15); i++) await pausa(500);
   await pagina.valuta(() => { window.auroraPagina.gira(false); });
-  for (let i = 0; i < 20 && !await pagina.valuta(() => window.auroraPagina.haVideo()); i++) await pausa(250);
+  for (let i = 0; i < 60 && !await pagina.valuta(() => window.auroraPagina.haVideo()); i++) await pausa(250);
   if (!await pagina.valuta(() => window.auroraPagina.haVideo())) return { testo: 'questo browser non sa registrare: il tasto VIDEO non compare' };
   await pagina.valuta(() => {
     const crea = URL.createObjectURL, clic = HTMLAnchorElement.prototype.click, puo = navigator.canShare;
@@ -350,7 +354,7 @@ async function provaVideo(pagina) {
     const v = window.__spia.film, t = document.createElement('canvas'), largo = t.width = t.height = 16, d = t.getContext('2d');
     d.drawImage(v, 0, 0, largo, largo);
     const p = d.getImageData(0, 0, largo, largo).data, luce = [...Array(largo * largo).keys()].map((i) => p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2]);
-    const chiaro = Math.round(Math.max(...luce) / 3), scuro = Math.round(Math.min(...luce) / 3), r = { testo: `video ${v.videoWidth}x${v.videoHeight}, ${v.file.type}, ${Math.round(v.file.size / 1024)} KB, dal più scuro ${scuro} al più chiaro ${chiaro}` };
+    const chiaro = Math.round(Math.max(...luce) / 3), scuro = Math.round(Math.min(...luce) / 3), r = { testo: `video ${v.videoWidth}x${v.videoHeight}, ${window.__spia.ripresi} fotogrammi, ${v.file.type}, ${Math.round(v.file.size / 1024)} KB, dal più scuro ${scuro} al più chiaro ${chiaro}` };
     if (v.error || !v.videoWidth || chiaro < 40 || chiaro - scuro < 15) r.difetto = `il video della giocata non si vede: ${r.testo}${v.error ? `, ${v.error.message}` : ''}`;
     return r;
   });
