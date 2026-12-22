@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 11,
+ "versione": 12,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
