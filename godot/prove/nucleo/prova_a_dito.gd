@@ -294,6 +294,7 @@ func prova_l_atterraggio_della_missione_non_si_toglie() -> void:
 			var la: Vector3 = io.assetto.inverse() * (b.per_nave[&"cv"].pos - io.pos)
 			c.rollio = 1.0 if la.x > 0.0 else -1.0            # il pollice tutto da una parte, sempre verso la nave
 			c.beccheggio = 0.5 if la.y > 0.0 else -0.5
+			c.emergenza = la.length() > 1500.0                 # e il TURBO tenuto finché la nave non è vicina
 			giu += _quanti(_passa(b, 0.1, c), Evento.Tipo.AGGANCIO)
 			if ruote_a < 0.0 and io.carrello > 0.95:
 				ruote_a = Compiti.piano(io.pos, b.per_nave[&"cv"].pos)
@@ -302,11 +303,10 @@ func prova_l_atterraggio_della_missione_non_si_toglie() -> void:
 		nota("da %s: sul ponte dopo %.0f s, ruote fuori a %.0f m" % [x, b.secondi(), ruote_a])
 		verifica(giu == 1 and io.vivo, "da %s: è sul ponte dopo %.0f s" % [x, b.secondi()])
 		verifica(ruote_a > 1500.0, "con le ruote già fuori a %.0f m" % ruote_a)
-	# TURBO se lo riprende comunque
-	var via: Dictionary = _missione([], {"navi": [CV], "obiettivi": [casa]})
-	via["giocatore"].merge({"tipo": "f4f", "pos": [-1900, 140, 0], "rotta": 90}, true)
-	var b2: Battaglia = _apri(via)
+	# se invece la missione non lo chiede, col TURBO si tira dritto
+	var b2: Battaglia = _in_arrivo("f4f", 1900.0, 0.0, 140.0)
 	_passa(b2, 3.0, _dito())
+	uguale(b2.secondo.fase, Secondo.Fase.FINALE, "sta scendendo")
 	var turbo: ComandiVolo = _dito()
 	turbo.emergenza = true
 	_passa(b2, 1.0, turbo)

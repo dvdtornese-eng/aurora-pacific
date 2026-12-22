@@ -111,12 +111,13 @@ func _passa(f: Fase, t: float) -> void:
 	_forte = 0.0
 
 
-## una spinta decisa: si riprende l'aereo e per un po' nessuno ci riprova
+## una spinta decisa, o il TURBO: si riprende l'aereo e per un po' nessuno ci riprova. Non se è la missione a volerlo giù lì: la
+## freccia chiama verso la pista, chi gioca la segue col TURBO, e girava sopra il campo per cinque minuti (op4-m4, 22/12)
 func _barra(c: ComandiVolo, t: float) -> void:
 	if fase != Fase.GIRO and fase != Fase.FINALE:
 		return
 	_forte = _forte + Partita.DT if maxf(absf(c.rollio), absf(c.beccheggio)) > DECISA else maxf(0.0, _forte - Partita.DT)
-	if (_forte > TOGLIE and not _voluta(pista)) or c.emergenza:
+	if (_forte > TOGLIE or c.emergenza) and not _voluta(pista):
 		_niente_fino = t + LASCIA_PER
 		_passa(Fase.VOLO, t)
 
@@ -134,12 +135,13 @@ static func _ferma(c: ComandiVolo) -> bool:
 
 func _cerca(b: Battaglia, io: Aereo, c: ComandiVolo, t: float, arcade: bool) -> void:
 	pista = null
-	if t < _niente_fino or c.fuoco or c.emergenza or b.passo_n % 6 != 0 and arcade:
-		return
 	var vuole: StringName = _aspetta["a_terra"]
+	# chi torna a casa col TURBO tenuto non deve passarci sopra: se la missione vuole che scenda, il TURBO non conta più
+	if t < _niente_fino or c.fuoco or (c.emergenza and vuole == &"") or b.passo_n % 6 != 0 and arcade:
+		return
 	var piano: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
 	for p: Ponte in b.ponti:
-		if not (p.nome == vuole or amica(b, p)) or (p.nave != null and (not p.nave.vivo or not p.aperto() or io.tipo in Rullaggio.SENZA_GANCIO)):
+		if not (p.nome == vuole or (amica(b, p) and not c.emergenza)) or (p.nave != null and (not p.nave.vivo or not p.aperto() or io.tipo in Rullaggio.SENZA_GANCIO)):
 			continue
 		var lontano: float = Compiti.piano(io.pos, p.punto(0.0, 0.0))
 		if lontano > GIRO_DA or (p.nome != vuole and lontano > VEDE_A + p.poppa) or _nemici_vicini(b, io):
