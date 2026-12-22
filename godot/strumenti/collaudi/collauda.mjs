@@ -53,6 +53,14 @@ function schermo(comandi) {
   return { comandi: ['xvfb-run', '-a', '-s', '-screen 0 1600x1300x24', ...comandi], env };
 }
 
+/** Peso dell'app esportata: tutta la cartella dell'eseguibile, o tutto il pacchetto .app sul Mac. */
+function pesoApp(file) {
+  const i = file.indexOf('.app/');
+  const cartella = i > 0 ? file.slice(0, i + 4) : path.dirname(file);
+  const byte = fs.readdirSync(cartella, { recursive: true, withFileTypes: true }).filter((v) => v.isFile()).reduce((s, v) => s + fs.statSync(path.join(v.parentPath, v.name)).size, 0);
+  return Math.round(byte / 1e5) / 10;
+}
+
 async function foto(p) {
   let base;
   if (op.binario) base = [path.resolve(op.binario)];
@@ -89,6 +97,7 @@ async function foto(p) {
     fs.writeFileSync(path.join(uscita, f, 'diario.txt'), diario);
     const via = path.join(uscita, f, 'rapporto.json');
     const rap = fs.existsSync(via) ? leggiJson(via) : null;
+    if (rap && op.binario) { rap.peso_mb = pesoApp(path.resolve(op.binario)); fs.writeFileSync(via, JSON.stringify(rap, null, 2)); }
     const guai = [...new Set([...(rap?.errori || []).map((e) => `${e.testo} (${e.dove})`), ...errori(diario)])];
     const bene = rap?.finito && !guai.length;
     console.log(`${bene ? 'ok    ' : 'ERRORE'} ${p.nome} ${PIATTAFORMA} ${f}: ${rap ? `${rap.tappe.length} tappe, ${rap.dispositivo.scheda}, ${rap.dispositivo.renderer}` : `non è partito (uscita ${r.stato ?? r.segnale})`}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
