@@ -48,8 +48,8 @@ I numeri della scena hanno precisione singola: lontano dallo zero la cabina trem
 | volo-ia | `nucleo/`, `dati/{aerei,armi,volo,ia}/` | `Battaglia extends Partita` | stato di `Aereo` e `Nave`, `Evento` |
 | mondo | `cielo/ oceano/ nuvole/ isole/`, `dati/mappe/` | `<cartella>/<cartella>.tscn` | `oceano.altezza(x, z)`, `oceano.aggiungi_scafo(…)`, `isole.quota(x, z)` in coordinate vere |
 | modelli | `mezzi/{aerei,navi,terra,edifici}/<id>/` | `<id>.tscn` e `scheda.json` | nomi delle parti e punti, sotto |
-| effetti | `effetti/` | `effetti/effetti.tscn` | `evento(e)`, `lancia(tipo, pos, verso, scala)`; scrive `Regia.scossa` |
-| personaggi | `personaggi/<id>/` | `<id>.tscn` | `parla(battuta: StringName)`, segnale `finito` |
+| effetti | `effetti/` | `effetti/effetti.tscn` | `evento(e)`, `lancia(tipo, pos, verso, scala)`; per la scossa chiama `regia.scuoti(forza, pos)` |
+| personaggi | `personaggi/<id>/` | `<id>.tscn`, `personaggi/palco/palco.tscn` | `parla(battuta)`, `zitto()`, segnali `frase(chiave)` e `finito`; il palco del briefing: `presenta(battuta)`, `salta()` |
 | campagna | `dati/campagna/` | `campagna.json`, `filmati.json` | missioni con chiave `opN-mN` |
 | interfaccia | `interfaccia/ comandi/ audio/ servizi/ lingue/` | `interfaccia/interfaccia.tscn` (in volo), `interfaccia/menu.tscn`, `audio/audio.tscn` | `ComandiGiocatore extends SorgenteComandi`, account e salvataggi |
 | build | `export_presets.cfg`, `strumenti/`, `prove/{immagini,prestazioni}/` | `strumenti/*.sh` | build, confronto foto, misure |
@@ -76,6 +76,8 @@ Ora, tempo e vento li stabilisce la missione e li scrive `Mondo.imposta(ora, liv
 - **Pezzi che si staccano**: `Pezzo_ala_sx`, `Pezzo_ala_dx`, `Pezzo_coda`; gli stessi nomi che usa `Evento.PEZZO_PERSO`, senza `Pezzo_`.
 - `scheda.json`, obbligatori: `id, categoria, nome, versione, misure [larghezza, altezza, lunghezza], scena, dal, al, licenza, triangoli {vicino, lontano}, texture_px, uso`; `punti` in metri: `occhi, bocche, eliche, scarichi, luci, carichi, serbatoi`; `elica_verso` 1 = oraria vista dalla cabina. I numeri di volo stanno in `dati/aerei/<id>.json`, non qui.
 
+- **Texture compresse per la scheda grafica**: nel file `.import` `compress/mode=2`, per le normali anche `compress/normal_map=1`. Quelle estratte da un `.glb` nascono senza, e pesano cinque volte tanto: il controllo le ferma. Chi ha una ragione la scrive nel suo `RISORSE.json`, campo `senza_compressione`.
+
 | Tetto di triangoli | Vicino, computer | Vicino, telefono | Lontano |
 |---|---|---|---|
 | Aereo del giocatore | 120.000 | 60.000 | 3.000 |
@@ -101,6 +103,13 @@ L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e 
 - `Impostazioni.leggi("gruppo/chiave")` e `scrivi`; l'elenco delle chiavi è in `comune/impostazioni.gd`.
 - Audio, bus con questi nomi: `Master`, `Musica`, `Motori`, `Armi`, `Effetti`, `Ambiente`, `Voci`, `Interfaccia`.
 
-## 11. Prove
+## 11. Camera e filmati
+
+- La camera è una, `Regia`. Dai comandi: `cambia_vista()`, `guarda_dietro(sì)`, `sguardo`, `salta()`. Dagli effetti: `scuoti(forza, pos)`, con forza 0..1 a bruciapelo e `pos` in coordinate vere; la distanza la pesa la regia. Nessun altro sposta la camera.
+- **In virata l'orizzonte resta dritto.** Il modello di volo che inclina l'aereo solo per l'occhio (arcade) scrive `Aereo.assetto_volo`, cioè l'assetto senza quella inclinazione; gli altri lo lasciano a zero e la regia se lo ricava.
+- Un **filmato** è un elenco di inquadrature sopra la partita vera: `dati/campagna/filmati/<id>.json`, formato in testa a `regia/filmato.gd`. Gli aerei li muovono simulazione e autopilota, il filmato muove solo la camera e chiama le battute. Ogni inquadratura ha la sua versione per il telefono in piedi (`in_piedi`).
+- I mezzi si chiamano per nome con `Partita.cerca`: `giocatore`, `gregario_1`, `nemico_1`, `nave_1`, `id:12`.
+
+## 12. Prove
 
 `strumenti/prova.sh` esegue tutto (struttura, importazione, compilazione di script e shader, prove); `strumenti/prova.sh nucleo` solo una parte. Il verdetto è l'ultima riga, `PROVE: PASS`. Un errore di Godot durante una prova la fa fallire.

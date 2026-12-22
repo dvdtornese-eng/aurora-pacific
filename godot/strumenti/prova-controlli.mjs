@@ -35,6 +35,7 @@ const guasti = [
   ['RISORSE.json: origine', 'audio/RISORSE.json', risorsa({ file: 'a.ogg', origine: 'pixabay.com', licenza: 'Pixabay Content License' })],
   ['RISORSE.json: origine', 'audio/RISORSE.json', risorsa({ file: 'a.ogg', origine: 'freesound.org', licenza: 'CC-BY-4.0' })],
   ['ogni modello, immagine', 'effetti/senza-licenza.png', 'x'],
+  ['texture del mondo', 'mezzi/grezza.png.import', '[remap]\nimporter="texture"\n[params]\ncompress/mode=0\n'],
   ['nessuna chiave', 'servizi/guasto.gd', `extends Node\nconst C: String = "x"\n# to${'ken'} = "abcdefghijklmnop1234"\n`],
 ];
 

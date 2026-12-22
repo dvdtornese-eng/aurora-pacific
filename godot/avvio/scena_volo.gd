@@ -21,6 +21,7 @@ var pezzi: Dictionary[StringName, Node] = {}
 
 func _ready() -> void:
 	profilo = Impostazioni.profilo_grafico()
+	regia.viste = viste
 	applica_profilo(get_viewport(), profilo)
 	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
 		_monta(nome)

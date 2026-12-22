@@ -21,6 +21,9 @@
 | Il primo aereo della catena è l'F4U, ma in missione si vola con l'F4F | l'F4U ha già l'originale migliore; a Midway nel 1942 non c'era | no |
 | Nessuna versione Godot per browser | verrebbe più povera del gioco di oggi | dopo G9 |
 | Niente multigiocatore nella prima versione | raddoppia lavoro e rischi | dopo G9 |
+| Camera da dietro più bassa: orizzonte a due quinti, aereo poco sotto il centro | nel gioco web l'orizzonte stava a un quarto e si vedeva soprattutto mare; così il nemico ha il cielo dietro | quando Davide prova G2 |
+| Voce inglese per gli americani e giapponese per i giapponesi, sottotitoli in sette lingue | più credibile, e le voci libere in altre lingue sono poche | quando Davide ascolta |
+| Denti e interno della bocca aggiunti in Blender, non da Meshy | Meshy fa solo la superficie esterna; si vedono per istanti | se a Davide non bastano |
 | Musica: brani nuovi con licenza che permette di ripubblicarli | il repository è pubblico | G4 |
 
 ## Da chiedere a Davide

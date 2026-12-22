@@ -50,6 +50,29 @@ func passo_fatto() -> void:
 	_ass_b = mezzo.assetto
 
 
+## l'assetto senza la bancata, se il mezzo lo sa (vedi Aereo.assetto_volo); tutto zero se non lo sa
+func assetto_volo() -> Quaternion:
+	return Quaternion(0.0, 0.0, 0.0, 0.0)
+
+
+func misure() -> Vector3:
+	return scheda.misure if scheda != null else Vector3(12.0, 4.0, 10.0)
+
+
+## un punto del mezzo, in metri. Se la scheda non lo dice si usa un punto ragionevole ricavato dalle misure
+func punto(nome_punto: StringName) -> Vector3:
+	if scheda != null and scheda.punti.has(nome_punto):
+		return scheda.punto(nome_punto)
+	var m: Vector3 = misure()
+	match nome_punto:
+		&"occhi": return Vector3(0.0, m.y * 0.28, m.z * 0.02)
+		&"dorso": return Vector3(0.0, m.y * 0.42, m.z * 0.22)
+		&"ala": return Vector3(m.x * 0.30, m.y * 0.10, m.z * 0.05)
+		&"muso": return Vector3(0.0, m.y * 0.10, -m.z * 0.62)
+		&"coda": return Vector3(0.0, m.y * 0.62, m.z * 0.62)
+	return Vector3.ZERO
+
+
 ## una volta per fotogramma, prima della camera. f = quanto manca al passo dopo, 0..1
 func disegna(f: float, delta: float) -> void:
 	transform = Transform3D(Basis(_ass_a.slerp(_ass_b, f)), _pos_a.lerp(_pos_b, f))

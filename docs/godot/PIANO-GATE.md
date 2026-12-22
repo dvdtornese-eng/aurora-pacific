@@ -8,11 +8,13 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 
 | Voce | Stato | Prova |
 |---|---|---|
-| Progetto Godot 4.8 con cartelle, proprietari e contratti | ✅ | `godot/strumenti/prova.sh`: 31 script compilati, 9 prove, 287 controlli, 0 falliti (22/12) |
+| Progetto Godot 4.8 con cartelle, proprietari e contratti | ✅ | `godot/strumenti/prova.sh`: 39 script compilati, 21 prove, 736 controlli, 0 falliti (22/12) |
 | Il gioco web non cambia | ✅ | `npm run build` verde dopo la modifica (22/12) |
 | Architettura | ✅ | [G1-ARCHITETTURA](G1-ARCHITETTURA.md) |
 | Game Design Document | ✅ | [GAME-DESIGN](GAME-DESIGN.md), [campagna](g1/campagna/GDD-CAMPAGNA.md) con controllo automatico delle date e delle fonti |
 | Art Bible | ✅ | [ART-BIBLE](ART-BIBLE.md) |
+| Camere e filmati sulla partita vera | ✅ | `prova_regia.gd`: aereo intero su sei schermi, orizzonte dritto in virata, origine che si sposta senza scatti; foto guardate |
+| Personaggi che parlano | 🟡 | [VOLTI-PARLANTI](g1/personaggi/VOLTI-PARLANTI.md): bocca a tempo entro 5 ms, foto guardate; mancano iPhone vero e ascolto |
 | Percorso dei modelli | ⏳ | [PIPELINE-MODELLI](PIPELINE-MODELLI.md) scritto; manca l'F4U arrivato in Godot |
 | Volo e IA progettati | ⏳ | prove isolate del thread volo |
 | Piano piattaforme | ✅ | [PIANO-PIATTAFORME](PIANO-PIATTAFORME.md) |

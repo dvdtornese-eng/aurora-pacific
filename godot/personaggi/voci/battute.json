@@ -1,0 +1,18 @@
+{
+ "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(). Ogni frase è un sottotitolo: la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. Dopo una modifica: strumenti/personaggi/LEGGIMI.md, «Aggiungere una battuta».",
+ "battute": {
+  "op3-m1_briefing": {
+   "chi": "pilota-usa",
+   "dove": "Briefing di «Sopra l'atollo» (docs/godot/g1/campagna, op3-m1)",
+   "voci": {"en": "am_michael", "it": "im_nicola"},
+   "frasi": [
+    {"en": "Radar has picked up a large formation to the northwest.", "it": "Il radar ha preso molti aerei a nord-ovest."},
+    {"en": "Take off right away, and climb.", "it": "Decollate subito e salite."},
+    {"en": "Find the bombers before they reach the atoll. They are your target.", "it": "Cercate i bombardieri prima che arrivino sull'atollo: sono loro il bersaglio."},
+    {"en": "Their escort is strong, and more agile than you are.", "it": "La scorta è numerosa e più agile di voi."},
+    {"en": "Don't get drawn into a turning fight. One fast pass, then get out.", "it": "Non fatevi trascinare nel duello stretto: un passaggio veloce, poi via."},
+    {"en": "Stay with your section leader.", "it": "Restate con il vostro capo sezione."}
+   ]
+  }
+ }
+}
