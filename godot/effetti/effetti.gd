@@ -11,6 +11,7 @@ const INCENDI: Dictionary[StringName, float] = {&"grande": 1.7, &"medio": 1.1, &
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
+const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -19,16 +20,21 @@ var nastri: Nastri = Nastri.new()
 var aerei: EffettiAerei = EffettiAerei.new()
 var luci: LuciLampo = LuciLampo.new()
 var chiazze: Chiazze = Chiazze.new()
+var rottami: Rottami = Rottami.new()
+var danni: DanniVisibili = DanniVisibili.new()
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
 var _incendi: Dictionary[String, int] = {}         ## «chi/nome» -> id dello scoppio continuo
 var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
+var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogni aereo visto: resta anche quando l'aereo non c'è più
+var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
+var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, nastri, scoppi, aerei, traccianti, luci]:
+	for n: Node3D in [chiazze, nastri, scoppi, aerei, traccianti, rottami, luci]:
 		add_child(n)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
@@ -41,6 +47,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	nastri.imposta_profilo(p)
 	luci.imposta_profilo(p)
 	chiazze.imposta_profilo(p)
+	danni.imposta_profilo(p)
+	rottami.imposta_profilo(p)
+	_tipi.clear()
 
 
 func imposta_camera(c: Camera3D) -> void:
@@ -75,6 +84,11 @@ func svuota() -> void:
 	aerei.svuota()
 	luci.svuota()
 	chiazze.svuota()
+	danni.svuota()
+	rottami.svuota()
+	_tipi.clear()
+	_interi.clear()
+	_arrivi.clear()
 	_incendi.clear()
 	_da_spegnere.clear()
 
@@ -83,6 +97,15 @@ func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
 	aerei.fotogramma()
 	luci.fotogramma()
+	rottami.fotogramma()
+	for chi: int in viste:
+		if not _tipi.has(chi):
+			danni.conosci(_tipo(chi))
+	danni.fotogramma()
+	for a: Array in _arrivi.duplicate():
+		if Mondo.tempo >= a[0]:
+			_arrivi.erase(a)
+			scoppi.colpetto(&"terra" if a[3] else &"mare", a[1], clampf(1.2 + a[2], 1.4, 3.2), Vector3.UP, Vector3.ZERO, (a[1] as Vector3).y)
 	for id: int in _da_spegnere.keys():
 		if Mondo.tempo >= _da_spegnere[id]:
 			scoppi.spegni(id)
@@ -128,6 +151,8 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.COLPO_AEREO:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"granata" if e.forza >= COLPO_GROSSO else &"lamiera", _sul_mezzo(e), 1.0, -e.verso, e.vel)
+			if _aereo(e.chi):
+				danni.colpo(_vista(e.chi), _tipo(e.chi), _locale(e), (_vista(e.chi).mezzo.assetto.inverse() * e.verso).normalized(), e.forza >= COLPO_GROSSO)
 			if e.chi == aerei.giocatore and _scena != null:
 				_scena.regia.scuoti(clampf(0.12 + 0.45 * e.forza, 0.12, 0.6))
 		Evento.Tipo.COLPO_NAVE:
@@ -140,15 +165,21 @@ func evento(e: Evento) -> void:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"terra", e.pos, 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
 		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
-		Evento.Tipo.FUMO: aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi)) if _aereo(e.chi) else Vector3.ZERO)
+		Evento.Tipo.FUMO:
+			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi)) if _aereo(e.chi) else Vector3.ZERO)
+			if _aereo(e.chi) and e.nome == &"olio":
+				danni.olio(_vista(e.chi), _tipo(e.chi))
+			elif _aereo(e.chi) and e.nome == &"nero":
+				danni.brucia(_vista(e.chi), _tipo(e.chi), &"motore", 0.55 * e.forza)
 		Evento.Tipo.MOTORE_FERMO: scoppi.colpetto(&"granata", _sul_mezzo(e), 0.8, Vector3.UP, e.vel)
 		Evento.Tipo.INCENDIO: _incendio(e)
 		Evento.Tipo.ABBATTUTO: aerei.abbattuto(e.chi)
-		Evento.Tipo.PEZZO_PERSO: scoppi.colpetto(&"granata", _sul_mezzo(e), 1.8, e.verso, e.vel)
+		Evento.Tipo.PEZZO_PERSO: _pezzo_perso(e)
 		Evento.Tipo.ESPLOSIONE:
 			# un aereo che esplode esce subito dalla simulazione: la sua vista può non esserci già più
 			if e.nome == &"aereo" or _aereo(e.chi):
 				lancia(&"aereo", _sul_mezzo(e), Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
+				_in_pezzi(e, e.vel)
 			else:
 				lancia(&"bomba_nave", e.pos, Vector3.UP, clampf(e.forza, 0.5, 2.5), e.vel)
 		Evento.Tipo.COLLISIONE:
@@ -182,8 +213,68 @@ func _sparo(e: Evento) -> void:
 	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, a.resistenza * MondoSim.densita_relativa(e.pos.y), nato)
 
 
+# un'ala, un piano di coda, il timone: il pezzo vero vola via e l'aereo resta senza
+func _pezzo_perso(e: Evento) -> void:
+	scoppi.colpetto(&"granata", _sul_mezzo(e), 1.8, e.verso, e.vel)
+	var v: VistaMezzo = _vista(e.chi)
+	var t: Rottami.Tipo = _tipo(e.chi)
+	if v == null or t == null:
+		return
+	var via: int = danni.perdi(v, t, pezzi_di(e.nome, _locale(e), t.apertura))
+	if via == 0:
+		return
+	_interi[e.chi] = danni.restano(e.chi, t)
+	_seguono(rottami.stacca(t, _posa(e), e.vel, hash([e.chi, e.passo, via]), via), e.pos)
+
+
+## i pezzi del modello che se ne vanno con quello che nomina l'evento. `locale` dice quanto dell'ala, e quale metà della coda
+static func pezzi_di(nome: StringName, locale: Vector3, apertura: float) -> PackedStringArray:
+	var lato: String = "_sx" if String(nome).ends_with("_sx") or (nome == &"coda" and locale.x < 0.0) else "_dx"
+	match String(nome).get_slice("_", 0):
+		"ala":
+			var suoi: PackedStringArray = ["ala" + lato, "punta" + lato, "alettone" + lato]
+			if absf(locale.x) < apertura * 0.27:
+				suoi.append("radice" + lato)
+			return suoi
+		"coda": return ["deriva", "timone"] if absf(locale.x) < 0.3 else ["piano" + lato, "equilibratore" + lato]
+	return [String(nome)]
+
+
+# tutto l'aereo (o i pezzi scelti) per aria
+func _in_pezzi(e: Evento, vel: Vector3, quali: PackedStringArray = [], spinta: float = 1.0) -> void:
+	var t: Rottami.Tipo = _tipo(e.chi)
+	if t == null:
+		return
+	var pezzi: int = t.maschera(quali) if not quali.is_empty() else t.tutti()
+	if _interi.has(e.chi):
+		pezzi &= _interi[e.chi] | t.maschera(["elica"])
+	_seguono(rottami.esplodi(t, _posa(e), vel, hash([e.chi, e.passo]), pezzi, spinta), e.pos)
+
+
+# dove i pezzi più grossi toccheranno l'acqua o la terra, ognuno alza il suo spruzzo
+func _seguono(id: int, pos: Vector3) -> void:
+	for a: Array in rottami.arrivi(id, _suolo(pos)):
+		_arrivi.append([a[0], a[1], a[2], _suolo(pos) > 0.05])
+
+
+# la posa dell'aereo come lo si vede; se è già sparito, quella che gli dava la velocità
+func _posa(e: Evento) -> Transform3D:
+	var v: VistaMezzo = _vista(e.chi)
+	if v != null:
+		return Transform3D(v.global_basis, Mondo.in_simulazione(v.global_position))
+	var piano: Vector3 = e.vel if absf(e.vel.normalized().y) < 0.98 and e.vel.length() > 1.0 else Vector3.FORWARD
+	return Transform3D(Basis.looking_at(piano), e.pos)
+
+
+func _tipo(chi: int) -> Rottami.Tipo:
+	if not _tipi.has(chi) and viste.has(chi):
+		_tipi[chi] = rottami.tipo_di(viste[chi])
+	return _tipi.get(chi)
+
+
 func _incendio(e: Evento) -> void:
 	if _aereo(e.chi):
+		_annerisce(e)
 		aerei.fuoco(e.chi, e.forza, SulModello.motore(_vista(e.chi)) if e.nome == &"motore" else _locale(e, &"serbatoi"))
 		return
 	var chiave: String = "%d/%s" % [e.chi, e.nome]
@@ -194,12 +285,25 @@ func _incendio(e: Evento) -> void:
 		_incendi[chiave] = lancia(&"incendio", e.pos, Vector3.UP, INCENDI.get(e.nome, 1.0) * lerpf(0.7, 1.0, clampf(e.forza, 0.0, 1.0)), e.vel)
 
 
+func _annerisce(e: Evento) -> void:
+	var v: VistaMezzo = _vista(e.chi)
+	var t: Rottami.Tipo = _tipo(e.chi)
+	if e.forza <= 0.0:
+		danni.non_brucia(v)
+		return
+	var x: float = _locale(e, &"serbatoi").x
+	var dove: StringName = &"motore" if e.nome == &"motore" else (&"fusoliera" if absf(x) < 0.7 else (&"ala_sx" if x < 0.0 else &"ala_dx"))
+	danni.brucia(v, t, dove, 0.95)
+	danni.brucia(v, t, &"fusoliera", 0.6)
+
+
 func _tuffo(e: Evento) -> void:
 	var dove: Vector3 = Vector3(e.pos.x, 0.0, e.pos.z)
 	var bruciava: bool = aerei.brucia(e.chi)
 	aerei.via(e.chi)
 	var forza: float = clampf(e.vel.length() / 110.0, 0.55, 1.25)
 	lancia(&"tuffo", dove, Vector3.UP, forza)
+	_in_pezzi(e, Vector3(e.vel.x * 0.4, 11.0 * forza, e.vel.z * 0.4), FUORI_DAL_MARE, 0.8)
 	if bruciava:
 		lancia(&"aereo", dove + Vector3.UP * 4.0, Vector3.UP, 0.6)
 		_da_spegnere[scoppi.lancia(&"fuoco_mare", dove, 0.8)] = Mondo.tempo + FUOCO_SUL_MARE
@@ -208,6 +312,7 @@ func _tuffo(e: Evento) -> void:
 func _schianto(e: Evento) -> void:
 	aerei.via(e.chi)
 	lancia(&"bomba_terra", e.pos, Vector3.UP, 0.55)
+	_in_pezzi(e, Vector3(e.vel.x * 0.35, 14.0, e.vel.z * 0.35))
 	lancia(&"aereo", e.pos + Vector3.UP * 5.0, Vector3.UP, 0.9, Vector3(e.vel.x, 0.0, e.vel.z) * 0.3)
 	_da_spegnere[scoppi.lancia(&"incendio", e.pos, 0.75, Vector3.UP, Vector3.ZERO, e.pos.y)] = Mondo.tempo + FUOCO_A_TERRA
 
