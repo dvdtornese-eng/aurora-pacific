@@ -1,0 +1,136 @@
+{
+ "id": "ncarolina",
+ "categoria": "nave",
+ "nome": "Corazzata North Carolina (BB-55)",
+ "versione": 1,
+ "misure": [
+  39.63,
+  55.41,
+  222.14
+ ],
+ "scatola": [
+  [
+   -19.808,
+   -9.994,
+   -111.074
+  ],
+  [
+   19.823,
+   45.414,
+   111.064
+  ]
+ ],
+ "scena": "res://mezzi/navi/ncarolina/ncarolina.tscn",
+ "dal": "1941-04-09",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 80398,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Corazzata veloce americana: scorta la Enterprise alle Salomone orientali (op4-m1); fa anche la South Dakota a Santa Cruz (op4-m3).",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1500,
+ "pescaggio": 10.0,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    8.1,
+    -36.0
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    11.6,
+    -12.5
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    7.22,
+    75.5
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    22.0,
+    3.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    29.0,
+    27.5
+   ],
+   [
+    0.0,
+    28.5,
+    48.5
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    40.0,
+    17.0
+   ]
+  ],
+  "bocche": [
+   [
+    -15.0,
+    11.0,
+    5.0
+   ],
+   [
+    -15.0,
+    11.0,
+    20.0
+   ],
+   [
+    -15.0,
+    11.0,
+    46.0
+   ],
+   [
+    15.0,
+    11.0,
+    5.0
+   ],
+   [
+    15.0,
+    11.0,
+    20.0
+   ],
+   [
+    15.0,
+    11.0,
+    46.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: la torre di comando vera era un blocco unico, qui è un traliccio con le coffe; i cannoni da 127 sono in torri singole.",
+  "Mancano le catapulte e la gru a poppa.",
+  "Posizione delle torri e tinte [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/USS_North_Carolina_(BB-55) (222,12 m, larga 33,02, pescaggio 10,05, tre torri triple da 406 mm); altezza del ponte [DA VERIFICARE]",
+  "livrea": "Measure 21 come gli incrociatori americani del 1942 nel gioco; quella vera dell'agosto 1942 [DA VERIFICARE]"
+ }
+}

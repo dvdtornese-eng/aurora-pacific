@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mattina, sole alto a nord-est, alle spalle di chi arriva; sotto il vulcano Madre, davanti il porto con le navi. Numeri di ripresa da rifinire guardandola.",
+ "id": "op6-m3",
+ "comandi_fermi": true,
+ "vero": "Il 5 novembre 1943 i picchiatori della Saratoga arrivarono su Rabaul alle 10:50, con il cielo quasi sereno, e trovarono gli incrociatori in porto.",
+ "inventato": "La sezione del giocatore, il comandante e il mitragliere fotografo.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-26, 12, 44], "a": [-18, 9, 34], "guarda": [6, -6, -60], "fov": [52, 46], "mano": 0.2, "in_piedi": {"da": [-16, 14, 52], "a": [-11, 11, 41], "guarda": [4, -8, -60], "fov": [62, 56]}, "nota": "Da dietro la formazione: i Dauntless scavalcano l'orlo del vulcano e il porto si apre. Suono: molti motori insieme."},
+  {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.6, 2.0, 6.2], "a": [-4.7, 1.8, 5.0], "guarda": [0, 0.6, -0.4], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [-4.6, 2.6, 8.4], "a": [-3.9, 2.3, 7.0], "guarda": [0, 0.6, -0.3], "fov": [56, 52]}, "nota": "Il Dauntless di fianco, il mitragliere seduto all'indietro: è lui che parla dei matrimoni. Suono: vento nella cabina aperta."},
+  {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [3.2, -2.6, -9.0], "a": [2.6, -2.2, -7.4], "guarda": [0, 0.2, 1], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [2.4, -3.2, -12.4], "a": [2.0, -2.8, -10.4], "guarda": [0, 0.3, 1], "fov": [58, 54]}, "nota": "Da sotto il muso: la bomba appesa. Suono: la voce del comandante, calma."},
+  {"dura": 4.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 12.5], "guarda": [0, -1.4, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.2, 3.8, 17], "guarda": [0, -1.8, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: tutto il porto, le scie bianche delle navi che si muovono. La camera si ferma dove comincia il gioco."}
+ ]
+}

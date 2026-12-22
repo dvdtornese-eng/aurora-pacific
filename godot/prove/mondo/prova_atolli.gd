@@ -69,7 +69,7 @@ func prova_le_piste_sono_piatte_e_dipinte() -> void:
 				u += 20.0
 			verifica(peggio < 0.12, "%s: pista «%s» piatta, per la simulazione e per il disegno (scarto %.2f m)" % [id, p["nome"], peggio])
 			uguale(scoperta, 0, "%s: pista «%s» dipinta di corallo per tutta la lunghezza" % [id, p["nome"]])
-		isole.queue_free()
+		isole.free()
 
 
 var _maschere: Dictionary[String, PackedByteArray] = {}
@@ -108,7 +108,7 @@ func prova_il_disegno_non_stende_asfalto_sul_corallo() -> void:
 					su_corallo += 1
 		uguale(vuoti_qui, 0, "%s: posti d'asfalto vuoti sopra l'isola (isole.gd deve riempirli lontano: piste.resize(3) non basta)" % id)
 		uguale(su_corallo, 0, "%s: piste di corallo disegnate come asfalto (isole.gd deve saltare «tipo» diverso da «asfalto»)" % id)
-		isole.queue_free()
+		isole.free()
 
 
 func prova_punti_e_bersagli_delle_missioni_su_terra_spianata() -> void:
@@ -146,7 +146,7 @@ func prova_punti_e_bersagli_delle_missioni_su_terra_spianata() -> void:
 			vicino(isole.quota(v[0], v[2]), v[1], 0.2, "%s: quota scritta del punto «%s»" % [id, nome])
 		for n: Dictionary in missione.get("navi", []):
 			verifica(sim.quota(n["pos"][0], n["pos"][2]) < -30.0, "%s: la nave «%s» parte in mare aperto" % [id, n["id"]])
-		isole.queue_free()
+		isole.free()
 
 
 func prova_wake_e_fatta_come_wake() -> void:
@@ -259,7 +259,7 @@ func prova_piante_solo_dove_possono_stare() -> void:
 			uguale(palme[2], 3, "sull'isolotto «sabbia e tre palme»")
 			verifica(palme[1] > 500, "Namur coperta di palme (%d)" % palme[1])
 		nota("%s: scaevola %d, ciuffi %d, palme %d, sassi %d" % [id, quante[1], quante[2], quante[3], quante[4]])
-		isole.queue_free()
+		isole.free()
 
 
 ## triangoli di terreno e piante che il profilo tiene accesi TUTTO ATTORNO alla camera (il disegno ne vede una parte)
@@ -291,7 +291,7 @@ func prova_triangoli_e_pesi() -> void:
 				righe.append("%d+%d" % [t / 1000, p / 1000])
 			verifica(peggio < tetti[profilo], "%s %s: %d triangoli tutto attorno, tetto %d" % [id, profilo, peggio, tetti[profilo]])
 			nota("%s %s, migliaia di triangoli terreno+piante tutto attorno: %s" % [id, profilo, ", ".join(righe)])
-			isole.queue_free()
+			isole.free()
 	Mondo.metti_origine(Vector3.ZERO)
 
 

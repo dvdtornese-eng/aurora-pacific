@@ -151,7 +151,7 @@
   "_come_si_legge": "Il nome dell'arma (evento SPARO) è riconosciuto dal primo pezzo di testo che contiene; altrimenti conta la squadra di chi spara (0 Giappone, 1 USA). tenuta = secondi senza SPARO dopo i quali la raffica finisce. colpi_singoli = i cannoni delle batterie: un colpo per ogni SPARO, non una raffica.",
   "colpi_singoli": { "cannone_navale_127": "cannone_navale", "flak_76": "cannone_contraereo" },
   "tenuta": 0.16,
-  "riconosci": [["hispano", "cannone20"], ["an_30", "mg77"], ["20", "cannone20"], ["99", "cannone20"], ["cannon", "cannone20"], ["77", "mg77"], ["97", "mg77"], ["127", "mg50"], ["50", "mg50"], ["m2", "mg50"]],
+  "riconosci": [["hispano", "cannone20"], ["ho103", "mg50"], ["an_30", "mg77"], ["20", "cannone20"], ["99", "cannone20"], ["cannon", "cannone20"], ["77", "mg77"], ["97", "mg77"], ["127", "mg50"], ["50", "mg50"], ["m2", "mg50"]],
   "per_squadra": ["mg77", "mg50"]
  },
 
@@ -160,10 +160,10 @@
   "passaggio": { "entro_m": 70, "almeno_ms": 70, "anticipo_s": 0.9, "di_nuovo_oltre_m": 300 },
   "famiglie": {
    "radiale": { "file": "motore_radiale", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.14], "tono_alto": [0.82, 1.1], "db": -11, "db_altri": -7, "unit": 45, "passaggio": "passaggio", "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "sbd", "t28", "sb2c"] },
-   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -13, "db_altri": -9, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "jfight", "shinden"] },
-   "bimotore": { "file": "motore_bimotore", "tono_basso": [0.88, 1.2], "tono_crociera": [0.85, 1.12], "tono_alto": [0.85, 1.08], "db": -11, "db_altri": -7, "unit": 60, "passaggio": "passaggio", "aerei": ["b25", "g3m", "ki21", "g4m"] },
+   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -13, "db_altri": -9, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "a5m", "b6n", "jfight", "shinden"] },
+   "bimotore": { "file": "motore_bimotore", "tono_basso": [0.88, 1.2], "tono_crociera": [0.85, 1.12], "tono_alto": [0.85, 1.08], "db": -11, "db_altri": -7, "unit": 60, "passaggio": "passaggio", "aerei": ["b25", "b26", "g3m", "ki21", "g4m", "pby"] },
    "quadrimotore": { "file": "motore_quadrimotore", "tono_basso": [0.9, 1.15], "tono_crociera": [0.88, 1.1], "tono_alto": [0.88, 1.08], "db": -8, "db_altri": -5, "unit": 80, "passaggio": "passaggio", "aerei": ["b17", "b29"] },
-   "linea": { "file": "motore_linea", "strati": ["basso", "alto"], "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -9, "db_altri": -6, "unit": 45, "passaggio": "passaggio", "aerei": ["p51", "p40", "p38", "spitfire", "ki61"] }
+   "linea": { "file": "motore_linea", "strati": ["basso", "alto"], "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -9, "db_altri": -6, "unit": 45, "passaggio": "passaggio", "aerei": ["p51", "p40", "p38", "spitfire", "ki61", "d4y"] }
   },
   "per_squadra": ["radiale_giapponese", "radiale"]
  },

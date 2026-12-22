@@ -14,7 +14,7 @@
  },
  "regole": [
   ["integratore", ["project.godot", "CONTRATTI.md", "PROPRIETA.json", "icona.*", "RISORSE.json", "avvio/**", "comune/**", "profili/**", "regia/**", "prove/*", "prove/base/**", "mezzi/scheda_mezzo.gd*", "mezzi/viste/**", "strumenti/pacchetti/**", "strumenti/controlla-struttura.mjs", "strumenti/prova-controlli.mjs", "strumenti/prova.sh"]],
-  ["modi", ["modi/**", "dati/modi/**", "prove/modi/**", "foto/**", "prove/foto/**"]],
+  ["modi", ["modi/**", "dati/modi/**", "prove/modi/**", "foto/**", "dati/foto/**", "prove/foto/**"]],
   ["volo-ia", ["nucleo/**", "dati/aerei/**", "dati/armi/**", "dati/volo/**", "dati/ia/**", "prove/nucleo/**", "strumenti/oro/**"]],
   ["mondo", ["cielo/**", "oceano/**", "nuvole/**", "isole/**", "dati/mappe/**", "prove/mondo/**", "strumenti/mondo/**"]],
   ["modelli", ["mezzi/**", "prove/modelli/**", "strumenti/modelli/**"]],
