@@ -20,6 +20,6 @@
   ["personaggi", ["personaggi/**", "prove/personaggi/**", "strumenti/personaggi/**"]],
   ["campagna", ["dati/campagna/**", "prove/campagna/**", "strumenti/campagna/**"]],
   ["interfaccia", ["interfaccia/**", "comandi/**", "audio/**", "servizi/**", "lingue/**", "prove/interfaccia/**", "strumenti/interfaccia/**"]],
-  ["build", ["export_presets.cfg", ".gitignore", ".gitattributes", "addons/**", "prove/immagini/**", "prove/prestazioni/**", "strumenti/**"]]
+  ["build", ["export_presets.cfg", ".gitignore", ".gitattributes", "addons/**", "prove/immagini/**", "prove/giocate/**", "prove/prestazioni/**", "strumenti/**"]]
  ]
 }

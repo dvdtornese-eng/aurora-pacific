@@ -68,14 +68,14 @@
  ],
 
  "obiettivi": [
-  { "id": "campo", "genere": "principale", "testo": "op7-m3.obiettivo.campo",
+  { "id": "campo", "genere": "principale", "testo": "op7-m3.obiettivo.campo", "segna": ["pronti_nord", "pronti_ovest", "fila_1", "fila_2", "fila_3", "bimotore"],
    "riesce": { "tipo": "bersagli", "elenco": ["pronti_nord", "pronti_ovest", "fila_1", "fila_2", "fila_3", "bimotore"], "in_piedi": { "al_massimo": 1 } },
    "fallisce": { "tipo": "dopo", "innesco": "addosso", "secondi": 0 } },
-  { "id": "capo", "genere": "dinamico", "testo": "op7-m3.obiettivo.capo",
+  { "id": "capo", "genere": "dinamico", "testo": "op7-m3.obiettivo.capo", "segna": ["falsi_b"],
    "quando": { "tipo": "dopo", "innesco": "in_coda", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "ripartito", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "bucato", "secondi": 0 } },
-  { "id": "pronti", "genere": "dinamico", "testo": "op7-m3.obiettivo.pronti",
+  { "id": "pronti", "genere": "dinamico", "testo": "op7-m3.obiettivo.pronti", "segna": ["pronti_nord", "pronti_ovest"],
    "quando": { "tipo": "dopo", "innesco": "eliche", "secondi": 0 },
    "riesce": { "tipo": "bersagli", "elenco": ["pronti_nord", "pronti_ovest"], "in_piedi": { "al_massimo": 0 } },
    "fallisce": { "tipo": "una", "di": [

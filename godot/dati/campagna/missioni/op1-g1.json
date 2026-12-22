@@ -60,14 +60,14 @@
  ],
 
  "obiettivi": [
-  { "id": "scorta", "genere": "principale", "testo": "op1-g1.obiettivo.scorta",
+  { "id": "scorta", "genere": "principale", "testo": "op1-g1.obiettivo.scorta", "segna": ["nell"],
    "riesce": { "tipo": "dopo", "innesco": "mi_risponde", "secondi": 1 },
    "fallisce": { "tipo": "vivi", "gruppo": "nell", "al_massimo": 6 } },
-  { "id": "ferma", "genere": "dinamico", "testo": "op1-g1.obiettivo.ferma",
+  { "id": "ferma", "genere": "dinamico", "testo": "op1-g1.obiettivo.ferma", "segna": ["capo"],
    "quando": { "tipo": "dopo", "innesco": "dischi", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "fermato", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "da_solo", "secondi": 0 } },
-  { "id": "tre", "genere": "dinamico", "testo": "op1-g1.obiettivo.tre",
+  { "id": "tre", "genere": "dinamico", "testo": "op1-g1.obiettivo.tre", "segna": ["quarto"],
    "quando": { "tipo": "dopo", "innesco": "dietro_al_tre", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "tre_salvo", "secondi": 0 },
    "fallisce": { "tipo": "vivi", "gruppo": "tre", "al_massimo": 0 } }

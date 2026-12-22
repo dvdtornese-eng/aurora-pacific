@@ -78,17 +78,17 @@
  ],
 
  "obiettivi": [
-  { "id": "ponte", "genere": "principale", "testo": "op2-g1.obiettivo.ponte",
+  { "id": "ponte", "genere": "principale", "testo": "op2-g1.obiettivo.ponte", "segna": ["vs2", {"cosa": "siluria", "fino": "ordine"}, {"cosa": "silurib", "fino": "ordine"}, {"cosa": "bomba2", "fino": "ordine"}, {"cosa": "casa", "dopo": "vivi", "casa": true}],
    "riesce": { "tipo": "dopo", "innesco": "fuori", "secondi": 1 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "bruciano", "secondi": 2 },
     { "tipo": "dopo", "innesco": "lasciata", "secondi": 1 },
     { "tipo": "dopo", "innesco": "troppo_tardi", "secondi": 1 } ] } },
-  { "id": "siluri", "genere": "dinamico", "testo": "op2-g1.obiettivo.siluri",
+  { "id": "siluri", "genere": "dinamico", "testo": "op2-g1.obiettivo.siluri", "segna": ["siluria", "silurib"],
    "quando": { "tipo": "dopo", "innesco": "siluranti", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "due_in_meno", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "lanciati", "secondi": 0 } },
-  { "id": "raduno", "genere": "dinamico", "testo": "op2-g1.obiettivo.raduno",
+  { "id": "raduno", "genere": "dinamico", "testo": "op2-g1.obiettivo.raduno", "segna": ["tardi"],
    "quando": { "tipo": "dopo", "innesco": "girano_ancora", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "mi_seguono", "secondi": 0 },
    "fallisce": { "tipo": "vivi", "gruppo": "tardi", "al_massimo": 0 } }
