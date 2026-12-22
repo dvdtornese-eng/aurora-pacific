@@ -127,6 +127,12 @@ jobs:
           restore-keys: importati-gioco-web-
       - run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web   # gli stessi passi di godot-web-pubblica.yml
       - run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
+      - run: node godot/strumenti/effetti/prova-browser.mjs --da godot-prove/.lavoro/gioco-web --esporta godot-prove/pacchi/pagina-effetti
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pacco-effetti
+          path: godot-prove/pacchi/pagina-effetti/
+          retention-days: 3
       - uses: actions/upload-artifact@v5
         with:
           name: pacco-web
@@ -161,6 +167,14 @@ jobs:
         run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('npm ci && npx playwright install --with-deps {0}', matrix.motore) }}
       - name: Menu, tocco su «Vola», briefing, volo
         run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1
+      - uses: actions/download-artifact@v6
+        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        with:
+          name: pacco-effetti
+          path: godot-prove/pacchi/pagina-effetti
+      - name: Fuoco e fumo coi colori giusti
+        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
       - name: Foto nel diario
         if: ${{ !cancelled() }}
         run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
