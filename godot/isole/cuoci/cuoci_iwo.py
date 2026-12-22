@@ -26,7 +26,7 @@ class Iwo(Alta):
                 ((-330.0, 100.0), 95.0, 640.0, 70.0, 94.0, 180.0), (CAMPO_3, 92.0, 620.0, 90.0, 108.0, 180.0)]
     PUNTI = {
         "suribachi": SURIBACHI, "campo_1": CAMPO_1, "campo_2": CAMPO_2, "campo_3": CAMPO_3, "spiaggia_verde": (-2480.0, 2780.0), "spiaggia_rossa": (-1980.0, 2480.0), "spiaggia_gialla": (-1230.0, 2040.0), "spiaggia_blu": (-420.0, 1570.0),
-        "cava": (330.0, 830.0), "quota_382": (1050.0, -650.0), "kitano": (450.0, -3350.0), "motoyama": (300.0, -900.0), "batteria_nord": (900.0, 500.0), "batteria_suribachi": (-2850.0, 2950.0),
+        "cava": (330.0, 830.0), "quota_382": (915.0, -325.0), "kitano": (450.0, -3350.0), "motoyama": (300.0, -900.0), "batteria_nord": (900.0, 500.0), "batteria_suribachi": (-2850.0, 2950.0),
         "linea_di_partenza": (-300.0, 5200.0), "mezzi_da_sbarco": (-900.0, 3900.0), "navi": (2500.0, 7500.0), "largo_ovest": (-7000.0, 0.0), "arrivo": (5000.0, 9000.0),
     }
     TERRE = [[(-2980, 3400), (-2700, 3370), (-2715, 3450), (-2790, 3500), (-2860, 3550), (-2960, 3570)]]      # il porticciolo di oggi non c'era
@@ -38,6 +38,7 @@ class Iwo(Alta):
     CRATERI = 0.72
     MONTE = 0.42
     SPIAGGIA = 75.0
+    BORDO, BORDO_SFUMA = 500.0, 1200.0           # l'isola finisce da sola: con la sfumatura larga i monti si abbassavano
     RIPIDO = 1.5                                 # il Suribachi cade in mare quasi a picco
     STRADE = {"tomba": (2.6, [(-2750, 2650), (-2250, 2000), (-1700, 1250), (-1100, 600), (-600, -150), (0, -700), (350, -1000), (500, -2000), (450, -3000)]), "est": (2.4, [(0, -700), (900, -500), (1700, -300), (2200, 0)]),
               "ovest": (2.2, [(-1700, 1250), (-2100, 500), (-1700, -400), (-900, -1300), (-250, -2000), (450, -2700)]), "spiaggia": (2.0, [(-1500, 2000), (-1350, 1700), (-900, 1000), (330, 760), (900, 420)])}
@@ -56,7 +57,7 @@ class Iwo(Alta):
     def ritocca_quote(self, x, z, h):
         # il Suribachi misurato dal radar perde la cresta: torna a 169 m, con il cratere aperto
         r = np.hypot(x - SURIBACHI[0], z - SURIBACHI[1])
-        h = h * (1.0 + 0.10 * liscio(620.0, 240.0, r))
+        h = h * (0.86 + 0.24 * liscio(620.0, 240.0, r))              # dal 1945 l'altopiano si è alzato: quota 382 era a 116 m
         fianco = 164.0 - (r - 125.0) * 0.62                                          # dall'orlo in giù, fino al terreno vero
         return np.where(r < 125.0, np.minimum(np.maximum(h, 108.0), 169.0 - (125.0 - r) * 0.5), np.maximum(h, fianco))
 

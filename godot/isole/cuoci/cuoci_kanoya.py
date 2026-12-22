@@ -19,14 +19,14 @@ class Kanoya(Giappone):
     SEME = 4421
     SOLE_AZIMUT = 105.0                          # metà mattina di maggio
     FONDALE_N = 1024
-    AREE = {"terrazza": (-6400.0, -8960.0, 2048, 10.0), "kanoya": (-3840.0, -2560.0, 1280, 4.0)}
+    AREE = {"terrazza": (-6400.0, -8960.0, 1920, 10.0), "kanoya": (-3840.0, -2560.0, 1280, 4.0)}
     PISTE = [pista("kanoya", "cemento", KANOYA, 79.0, 1760.0, 50.0, 62.0), pista("kanoya_2", "cemento", (-640.0, -430.0), 84.0, 1700.0, 50.0, 62.0),
              pista("kasanohara", "erba", KASANOHARA, 90.0, 1500.0, 60.0, 53.0, usura=0.8), pista("kasanohara_2", "erba", (4400.0, -2050.0), 0.0, 1300.0, 60.0, 53.0, usura=0.8),
              pista("kushira", "cemento", KUSHIRA, 88.0, 1300.0, 50.0, 52.0), pista("kushira_2", "cemento", (7900.0, -3900.0), 60.0, 1200.0, 50.0, 52.0)]
     SPIANATE = [((-600.0, -220.0), 81.0, 1060.0, 420.0, 62.0, 420.0), ((4330.0, -2040.0), 90.0, 860.0, 720.0, 53.0, 380.0), ((7950.0, -3650.0), 78.0, 780.0, 480.0, 52.0, 300.0)]
     PUNTI = {
         "kanoya": KANOYA, "hangar": (-700.0, -780.0), "kasanohara": KASANOHARA, "kushira": KUSHIRA, "citta": (800.0, -1900.0), "sakurajima": SAKURAJIMA, "kagoshima": (-27300.0, -25000.0), "kaimon": (-30131.0, 20701.0),
-        "sata": (-17500.0, 40500.0), "baia": (-12000.0, 4000.0), "shibushi": (23000.0, -4000.0), "costa_est": (17000.0, -2500.0), "arrivo_est": (34000.0, 9000.0), "largo_sud": (14000.0, 38000.0), "uscita": (30000.0, 16000.0),
+        "sata": (-17500.0, 40500.0), "baia": (-12000.0, 4000.0), "shibushi": (23000.0, -4000.0), "costa_est": (16450.0, -2900.0), "arrivo_est": (34000.0, 9000.0), "largo_sud": (14000.0, 38000.0), "uscita": (30000.0, 16000.0),
         "monti_takakuma": (-3500.0, -13000.0), "monti_kimotsuki": (9000.0, 14000.0),
     }
     ZONE = {

@@ -1,7 +1,7 @@
 """Cuoce il golfo di Leyte com'era fra ottobre e novembre 1944: la pista di Tacloban sulla penisola di Cataisan, i campi di Dulag
 e Burauen nella piana di risaie, Samar a nord, Homonhon e Dinagat che chiudono il golfo. La parte comune è in alta.py.
 Uso:  /opt/venv-mondo/bin/python isole/cuoci/cuoci_leyte.py"""
-from alta import Alta, ovale, pista
+from alta import Alta, ovale, pista, striscia
 
 TACLOBAN, DULAG = (-18930.0, -25050.0), (-20741.0, 5069.0)
 SAN_PABLO, BURI, BAYUG = (-30043.0, 1827.0), (-32521.0, 919.0), (-31972.0, 2168.0)
@@ -18,16 +18,17 @@ class Leyte(Alta):
     SENZA_RIPETERE = True
     SOLE_AZIMUT = 215.0                          # il primo pomeriggio di novembre (op9-s2)
     FONDALE_N = 1024
-    AREE = {"piana": (-37120.0, -5120.0, 2048, 10.0), "tacloban": (-23040.0, -30720.0, 1280, 8.0)}
+    AREE = {"piana": (-37120.0, -5120.0, 1920, 10.0), "tacloban": (-23040.0, -30720.0, 1280, 8.0)}
     PISTE = [pista("tacloban", "corallo", TACLOBAN, 3.0, 1500.0, 45.0, 3.0), pista("dulag", "erba", DULAG, 92.0, 1500.0, 50.0, 8.0, usura=0.85), pista("san_pablo", "erba", SAN_PABLO, 90.0, 1500.0, 50.0, 36.0, usura=0.75),
              pista("buri", "erba", BURI, 90.0, 1520.0, 45.0, 57.0, usura=0.75), pista("bayug", "erba", BAYUG, 90.0, 1500.0, 45.0, 45.0, usura=0.75)]
     SPIANATE = [((-18950.0, -25050.0), 3.0, 800.0, 150.0, 3.0, 120.0), (DULAG, 92.0, 800.0, 130.0, 8.0, 300.0), (SAN_PABLO, 90.0, 800.0, 110.0, 36.0, 300.0), (BURI, 90.0, 800.0, 100.0, 57.0, 300.0),
                 (BAYUG, 90.0, 790.0, 100.0, 45.0, 260.0)]
     PUNTI = {
         "tacloban": TACLOBAN, "dulag": DULAG, "san_pablo": SAN_PABLO, "buri": BURI, "bayug": BAYUG, "citta": (-21000.0, -27000.0), "palo": (-22950.0, -17480.0), "burauen": (-33660.0, 2770.0),
-        "rada": (-14500.0, -23500.0), "spiaggia_rossa": (-19900.0, -19300.0), "golfo": (10000.0, 14000.0), "golfo_sud": (20000.0, 30000.0), "convoglio": (12000.0, 26000.0), "homonhon": (55500.0, 28500.0),
+        "rada": (-14500.0, -23500.0), "spiaggia_rossa": (-20320.0, -19420.0), "golfo": (10000.0, 14000.0), "golfo_sud": (20000.0, 30000.0), "convoglio": (12000.0, 26000.0), "homonhon": (55500.0, 28500.0),
         "hibuson": (31000.0, 61500.0), "dinagat": (48000.0, 66000.0), "arrivo_ovest": (-42000.0, -22000.0), "arrivo_nord": (-13000.0, -46000.0), "arrivo_sud": (6000.0, 62000.0), "monti_ovest": (-48000.0, -2000.0),
     }
+    TERRE = [striscia(TACLOBAN, 3.0, 1700.0, 260.0)]        # allora la pista stava tutta su terra: oggi ci passano due calette
     ZONE = {
         "campi": [[(-52000, -34000), (-38500, -34000), (-29000, -21000), (-25500, -13500), (-20500, -14500), (-18500, -5000), (-19000, 7000), (-22000, 17000), (-22000, 28500), (-25500, 28500), (-28500, 15000),
                    (-34500, 6500), (-38500, -4500), (-41500, -14500), (-51500, -25500)],

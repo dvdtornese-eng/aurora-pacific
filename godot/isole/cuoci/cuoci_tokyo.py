@@ -3,7 +3,7 @@ bassa di case di legno e tegole grigie, le officine sul mare, le risaie nude d'i
 La parte comune è in alta.py.   Uso:  /opt/venv-mondo/bin/python isole/cuoci/cuoci_tokyo.py"""
 import numpy as np
 
-from alta import Zona, colore, ovale, pista, sopra
+from alta import Zona, colore, ovale, pista, sopra, striscia
 from giappone import Giappone
 from rumore import liscio
 
@@ -26,7 +26,7 @@ class Tokyo(Giappone):
     SEME = 4418
     SOLE_AZIMUT = 165.0                          # aprile, fra le 11 e mezzogiorno
     FONDALE_N = 1024
-    AREE = {"tokyo": (-38400.0, -19200.0, 2048, 10.0), "mobara": (17920.0, 2560.0, 2048, 7.5), "shiba": (-29440.0, -12800.0, 1280, 4.0)}
+    AREE = {"tokyo": (-38400.0, -17920.0, 1536, 12.5), "mobara": (20480.0, 5120.0, 1280, 10.0), "shiba": (-29440.0, -12800.0, 1280, 4.0)}
     PISTE = [
         pista("haneda", "cemento", HANEDA, 90.0, 800.0, 80.0, 2.6), pista("haneda_2", "cemento", (-25620.0, -640.0), 0.0, 800.0, 80.0, 2.6),
         pista("kisarazu", "cemento", KISARAZU, 13.0, 1200.0, 80.0, 3.4), pista("mobara", "cemento", MOBARA, 8.0, 1200.0, 80.0, 9.0),
@@ -57,6 +57,7 @@ class Tokyo(Giappone):
         [(8500, -23500), (13500, -21000), (18500, -20800), (19500, -28500), (17000, -29500), (17600, -22500), (13500, -22400), (9500, -24800)],
         [(-4500, -35300), (5500, -33500), (5700, -34600), (-4300, -36200)],
     ]
+    TERRE = [striscia(KISARAZU, 13.0, 1420.0, 340.0)]            # il campo sul bordo della baia
     TOGLI = [[(-88000, 41000), (-82500, 41000), (-82500, 82000), (-88000, 82000)]]
     ZONE = {
         "campi": [[(-90000, -83000), (80000, -83000), (80000, 80000), (-90000, 80000)]],

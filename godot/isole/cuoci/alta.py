@@ -128,6 +128,14 @@ def ovale(cx, cz, rx, rz, giro=0.0, n=28):
     return [(cx + p * np.cos(g) - q * np.sin(g), cz + p * np.sin(g) + q * np.cos(g)) for p, q in zip(u, v)]
 
 
+def striscia(centro, rotta, lungo, largo):
+    """Il terreno sotto una pista che corre sulla riva (da mettere in TERRE): un rettangolo con le testate smussate."""
+    r = verso(rotta)
+    t = np.array([-r[1], r[0]])
+    c = np.array(centro)
+    return [tuple(c + r * u * lungo / 2 + t * v * largo / 2) for u, v in ((-1, -0.45), (-0.93, -1), (0.93, -1), (1, -0.45), (1, 0.45), (0.93, 1), (-0.93, 1), (-1, 0.45))]
+
+
 # ---------------------------------------------------------------- le quote pubbliche
 def _scarica(z, x, y):
     via = TESSERE / f"{z}_{x}_{y}.png"
@@ -810,6 +818,8 @@ class Alta:
         s.prati = prati
 
     CRATERI = 0.55                               # quante celle di 34 metri hanno un cratere, dentro le zone «crateri»
+    ORLO = 0.05                                  # parte del lato di un'area fitta che sfuma nei colori attorno
+    CRATERI_SPOGLIANO = 0.75                     # quanta vegetazione tolgono i bombardamenti dove ci sono i crateri
 
     def strato_crateri(self, s):
         """Terreno battuto da settimane di bombe: buche con l'orlo chiaro e il fondo scuro. La pista resta riparata."""
@@ -831,7 +841,7 @@ class Alta:
                 s.c = sopra(s.c, colore(*self.t["terra"]) * 1.12, c * liscio(raggio * 1.7 + orlo, raggio * 1.1, q) * 0.8)
                 s.c = sopra(s.c, colore(*self.t["terra2"]) * 0.62, c * liscio(raggio + 0.5 * orlo, raggio * 0.45, q) * 0.85)
         for nome in ("chiome", "palmeto", "erbalta", "bosco", "paese"):
-            setattr(s, nome, getattr(s, nome) * (1.0 - 0.75 * w))
+            setattr(s, nome, getattr(s, nome) * (1.0 - self.CRATERI_SPOGLIANO * w))
 
     SPIAGGIA = 26.0                              # larghezza media della sabbia, metri
 
@@ -891,10 +901,12 @@ class Alta:
         m_largo = maschera(_media(chiome, k), _media(coltura, k), orient[k // 2::k, k // 2::k],
                            np.full((self.MASCHERA_N, self.MASCHERA_N), -50.0))
         del c, chiome, coltura, orient
-        aree = {}
+        aree, fatte = {}, []
         for nome, (x0, z0, n, passo, *larga) in self.AREE.items():       # una quinta voce = area larga: solo colori, maschera a metà
             c, chiome, coltura, orient, strada, boscaglia, paese, palmeto, erbalta = self._a_fasce(x0, z0, passo, n)
-            self._salva("albedo_" + nome, np.round(c).astype(np.uint8), perdita=True)
+            c = self._sfuma_orlo(c, x0, z0, n, passo, largo, fatte)
+            fatte.append((x0, z0, n * passo, c))
+            self._salva("albedo_" + nome, c, perdita=True)
             if larga:
                 strada = np.minimum(strada, 8.0)
                 self._salva("maschera_" + nome, maschera(_media(chiome, 2), _media(coltura, 2), orient[::2, ::2], _media(strada, 2)))
@@ -902,7 +914,7 @@ class Alta:
                 self._salva("maschera_" + nome, maschera(chiome, coltura, orient, strada))
             lato = int(round(n * passo / self.PASSO))
             i, j = int(round((x0 - self.X0) / self.PASSO)), int(round((z0 - self.Z0) / self.PASSO))
-            largo[j:j + lato, i:i + lato] = np.asarray(Image.fromarray(np.round(c).astype(np.uint8)).resize((lato, lato), Image.BOX))
+            largo[j:j + lato, i:i + lato] = np.asarray(Image.fromarray(c).resize((lato, lato), Image.BOX))
             aree[nome] = {"x0": x0, "z0": z0, "lati": [n, n], "passo": passo}
             if larga:
                 aree[nome]["piante"] = False
@@ -919,6 +931,25 @@ class Alta:
                 "orizzonte": {"azimut": self.SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO}, "terra": list(self.TERRA_STRADE), "foresta": list(self.TONO_FORESTA)}
         (self.dati / "isole.json").write_text(json.dumps(info, indent=1) + "\n")
         self._json()
+
+    def _sfuma_orlo(self, c, x0, z0, n, passo, largo, fatte):
+        """Un'area fitta finiva con un taglio dritto (la città di Tokyo): verso l'orlo prende i colori di ciò che ha attorno."""
+        lato, tela, tx, tz, tp = n * passo, np.round(largo).astype(np.uint8), self.X0, self.Z0, self.PASSO
+        for ax, az, al, ac in fatte:                 # se sta dentro un'area già fatta, attorno ha quella e non il largo
+            if ax <= x0 and az <= z0 and ax + al >= x0 + lato and az + al >= z0 + lato:
+                tela, tx, tz, tp = ac, ax, az, al / ac.shape[0]
+        i, j = (x0 - tx) / tp, (z0 - tz) / tp
+        fuori = np.asarray(Image.fromarray(tela).resize((n, n), Image.BILINEAR, box=(i, j, i + lato / tp, j + lato / tp)), np.float32)
+        x, z = self.centri(x0, z0, passo, n)
+        orlo = np.minimum(np.minimum(x - x0, x0 + lato - x), np.minimum(z - z0, z0 + lato - z))
+        quanto = self.ORLO * lato
+        for p in self.PISTE:
+            px, pz = p["centro"]
+            dentro = min(px - x0, x0 + lato - px, pz - z0, z0 + lato - pz) - p["lunghezza"] / 2
+            if -p["lunghezza"] / 2 < dentro < quanto:
+                print(f"ATTENZIONE: la pista {p['nome']} è a {dentro:.0f} m dall'orlo dell'area, sfumato per {quanto:.0f}")
+        w = np.maximum(liscio(quanto, 0.2 * quanto, orlo + 0.3 * quanto * np.clip(self.nr["riva"](x, z), -1.5, 1.5)), liscio(0.15 * quanto, 0.0, orlo))
+        return np.round(sopra(c, fuori, w)).astype(np.uint8)
 
     def _json(self):
         q = lambda x, z: round(float(max(self.q(np.array([x], float), np.array([z], float))[0], 0.0)), 1)

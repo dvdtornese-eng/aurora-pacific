@@ -130,7 +130,7 @@ func prova_leyte() -> void:
 	await _mappa("leyte", {
 		"cime": [[-42440, -1480, 800, 1302, 60], [15080, -39000, 800, 716, 50], [-18930, -25050, 40, 3, 1], [-32521, 919, 40, 57, 1]],
 		"mare": [[10000, 14000], [20000, 30000], [60000, 50000]], "porto": [], "bosco": Rect2(-50000, -6000, 10000, 10000),
-		"acqua": ["golfo", "golfo_sud", "convoglio", "arrivo_sud"],
+		"acqua": ["rada", "golfo", "golfo_sud", "convoglio", "arrivo_sud"],
 		"piante": {"albero": Vector2(-36995, -4995), "palma": Vector2(-22745, -4995), "kunai": Vector2(-36245, -1995)},
 		"occhi": [Vector3(-16500, 330, -22800), Vector3(-17600, 480, 6800), Vector3(-30000, 260, 1000), Vector3(38000, 2600, 36000)],
 	})
@@ -140,7 +140,7 @@ func prova_munda() -> void:
 	await _mappa("munda", {
 		"cime": [[-24580, -41820, 600, 1768, 60], [5780, 15340, 600, 1045, 50], [-3300, -1500, 300, 84, 10], [-4100, -220, 40, 4.5, 1]],
 		"mare": [[-6000, 5500], [-14000, 12000], [-30000, -8000]], "porto": [], "bosco": Rect2(-4000, -22000, 12000, 12000),
-		"acqua": ["largo_munda", "arrivo_mare", "arrivo_nemici", "uscita"],
+		"acqua": ["porto_rendova", "largo_munda", "arrivo_mare", "arrivo_nemici", "uscita"],
 		"piante": {"albero": Vector2(-6272, -3712), "palma": Vector2(-5248, -640)},
 		"occhi": [Vector3(-8800, 520, 2600), Vector3(-3500, 430, 350), Vector3(2500, 2900, 6500), Vector3(-2750, 120, -900)],
 	})
@@ -149,7 +149,7 @@ func prova_munda() -> void:
 func prova_kanoya() -> void:
 	await _mappa("kanoya", {
 		"cime": [[-17780, -24660, 700, 1092, 50], [-30140, 20740, 500, 917, 50], [-2420, -13260, 600, 1216, 60], [-560, -10, 40, 62, 1]],
-		"mare": [[14000, 38000], [30000, 16000], [34000, 9000]], "porto": [[-12000, 4000]], "bosco": Rect2(-6000, 18000, 12000, 7000),
+		"mare": [[14000, 38000], [30000, 16000], [34000, 9000], [-12000, 4000]], "porto": [], "bosco": Rect2(-4160, -14240, 5000, 5000),
 		"acqua": ["baia", "arrivo_est", "largo_sud", "uscita", "shibushi"],
 		"piante": {"albero": Vector2(-6275, -8835)},
 		"occhi": [Vector3(2100, 430, 900), Vector3(23500, 560, 1500), Vector3(-9500, 600, -9500), Vector3(5000, 200, -2500)],
@@ -159,17 +159,17 @@ func prova_kanoya() -> void:
 func prova_tokyo() -> void:
 	await _mappa("tokyo", {
 		"cime": [[-74520, 5240, 1200, 3756, 80], [-5720, 48360, 800, 378, 40], [-25750, -620, 60, 2.6, 1], [23600, 11300, 60, 9, 1]],
-		"mare": [[-15000, 3000], [-10000, -4000], [50000, 20000], [-20000, 12000]], "porto": [[-24000, -9000]], "bosco": Rect2(-10000, 44000, 8000, 8000),
+		"mare": [[50000, 20000], [60000, 2000], [-26000, 60000]], "porto": [[-15000, 3000], [-10000, -4000], [-20000, 12000]], "bosco": Rect2(-82400, -58560, 5000, 5000),
 		"acqua": ["baia", "uraga", "sagami", "largo_chiba", "arrivo_est", "largo_choshi", "uscita_sud"],
-		"piante": {"albero": Vector2(19832, 2688)},
+		"piante": {"albero": Vector2(22355, 5245)},
 		"occhi": [Vector3(-26000, 330, -7000), Vector3(-30000, 520, -12500), Vector3(24500, 300, 9500), Vector3(-40000, 5200, -15000)],
 	})
 
 
 func prova_iwo() -> void:
 	await _mappa("iwo", {
-		"cime": [[-3015, 3215, 300, 167, 8], [1050, -650, 60, 114, 6], [-1500, 1430, 30, 80, 1], [-250, -1350, 30, 108, 1]],
-		"mare": [[-300, 5200], [-7000, 0], [4000, 3000]], "porto": [], "bosco": Rect2(600, -3600, 1600, 1400),
+		"cime": [[-3015, 3215, 300, 167, 8], [915, -325, 60, 116, 5], [-1500, 1430, 30, 80, 1], [-250, -1350, 30, 108, 1]],
+		"mare": [[-300, 5200], [-7000, 0], [4000, 3000]], "porto": [],
 		"acqua": ["linea_di_partenza", "mezzi_da_sbarco", "navi", "largo_ovest", "arrivo"],
 		"piante": {"albero": Vector2(-3462, -2442)},
 		"occhi": [Vector3(-1700, 300, 4300), Vector3(-3100, 260, 2400), Vector3(700, 330, 900), Vector3(3500, 2600, 5200)],
@@ -179,9 +179,9 @@ func prova_iwo() -> void:
 func prova_tarawa() -> void:
 	await _mappa("tarawa", {
 		"cime": [[-100, 70, 30, 3, 0.5], [24600, -1600, 60, 2.9, 1.5]],
-		"mare": [[6500, -9000], [-9000, -9500], [1000, 6000]], "porto": [], "bosco": Rect2(23000, -3000, 3000, 3000),
+		"mare": [[-9800, 2500], [-9000, -9500], [1000, 6000]], "porto": [],
 		"acqua": ["laguna", "passo", "trasporti", "largo_ovest", "largo_sud"],
-		"piante": {"palma": Vector2(2176, 896)},
+		"piante": {"palma": Vector2(-900, 64)},
 		"occhi": [Vector3(-1500, 220, -900), Vector3(300, 160, 500), Vector3(1700, 420, 1800), Vector3(9000, 2800, -4000)],
 	})
 
@@ -362,6 +362,9 @@ func _aree(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:
 		vicino(fposmod(float(a["lati"][0]) * float(a["passo"]), maglia), 0.0, 0.1, "%s: «%s» larga un numero intero di piastrelle" % [id, nome])
 		var area := Image.new()
 		area.load_webp_from_buffer(FileAccess.get_file_as_bytes(dati + "albedo_%s.webp" % nome))
+		var orlo_e_dentro: Vector2 = _dettaglio(area)
+		verifica(orlo_e_dentro.y < 4.5 or orlo_e_dentro.x < orlo_e_dentro.y * 0.85,
+				"%s: «%s» sfuma verso l'orlo, senza un taglio dritto (dettaglio %.1f all'orlo, %.1f dentro)" % [id, nome, orlo_e_dentro.x, orlo_e_dentro.y])
 		var lato: int = roundi(float(a["lati"][0]) * float(a["passo"]) / float(m["passo"]))
 		area.resize(lato, lato, Image.INTERPOLATE_LANCZOS)
 		var i0: int = roundi((float(a["x0"]) - float(m["rettangolo"][0])) / float(m["passo"]))
@@ -377,6 +380,21 @@ func _aree(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:
 				conta += 1
 		var scarto: float = absf(somma / conta) * 255.0
 		verifica(scarto < 5.0, "%s: ai bordi di «%s» la luce è quella della mappa larga (scarto %.1f su 255)" % [id, nome, scarto])
+
+
+## Quanto cambia la luce da un punto al vicino, su 255: all'orlo (x) e in mezzo (y). La città e i campi fitti di Tokyo finivano
+## tutti insieme contro la mappa larga, che è sfocata: in volo si vedeva una riga dritta
+func _dettaglio(area: Image) -> Vector2:
+	var n: int = area.get_width()
+	var salto := func(p: Vector2i) -> float: return absf(area.get_pixelv(p).get_luminance() - area.get_pixelv(p + Vector2i.ONE).get_luminance()) * 255.0
+	var orlo: float = 0.0
+	var dentro: float = 0.0
+	for k: int in n - 1:
+		var i: int = 1 + k % 4
+		orlo += salto.call(Vector2i(k, i)) + salto.call(Vector2i(k, n - 2 - i)) + salto.call(Vector2i(i, k)) + salto.call(Vector2i(n - 2 - i, k))
+		for riga: int in [3, 4, 5, 6]:
+			dentro += salto.call(Vector2i(k, n * riga / 10)) * 0.5 + salto.call(Vector2i(n * riga / 10, k)) * 0.5
+	return Vector2(orlo, dentro) / (4.0 * (n - 1))
 
 
 ## Dove nessuna zona dice altro la foresta è intera: i rumori che muovono gli orli delle radure non ne fanno nascere altre lontano.

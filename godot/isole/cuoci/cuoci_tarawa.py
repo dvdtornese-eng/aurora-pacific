@@ -39,7 +39,7 @@ class Tarawa(Alta):
     PISTE = [pista("betio", "corallo", BETIO, 96.0, 1340.0, 56.0, 3.0)]
     SPIANATE = [(BETIO, 96.0, 700.0, 60.0, 3.0, 90.0)]
     PUNTI = {
-        "betio": BETIO, "molo": (150.0, -420.0), "spiaggia_rossa_1": (-800.0, -200.0), "spiaggia_rossa_2": (-200.0, -230.0), "spiaggia_rossa_3": (420.0, -215.0), "spiaggia_verde": (-1290.0, 0.0), "bairiki": (5700.0, 2950.0),
+        "betio": BETIO, "molo": (150.0, -420.0), "spiaggia_rossa_1": (-800.0, -200.0), "spiaggia_rossa_2": (-200.0, -230.0), "spiaggia_rossa_3": (420.0, -215.0), "spiaggia_verde": (-1290.0, 0.0), "bairiki": (6010.0, 2960.0),
         "bonriki": (24600.0, -1600.0), "buariki": (3500.0, -28500.0), "laguna": (6500.0, -9000.0), "passo": (-3500.0, -6500.0), "trasporti": (-9000.0, -9500.0), "largo_ovest": (-9800.0, 2500.0), "largo_sud": (1000.0, 6000.0),
     }
     TOGLI = [ovale(500, 0, 2600, 1700, 25)]
@@ -48,21 +48,26 @@ class Tarawa(Alta):
               ([(-2100, -300), (-1700, -1050), (-300, -1000), (800, -950), (1900, -250), (2900, 700), (4300, 1900), (4900, 3000), (3000, 1900), (1900, 1050), (600, 640), (-1300, 620), (-1900, 300)], 1.1)]
     BARRIERE = [(260.0, [(-1700, -500), (-3100, -3500), (-3700, -8000), (-2900, -13000), (-400, -19500), (1700, -26500), (2300, -30000)], [(-3550.0, -6500.0, 420.0)])]
     ZONE = {
-        "palmeto": [[(1500, -31800), (6000, -31800), (9000, -21000), (14000, -14000), (27500, -3500), (27500, 600), (13000, 1000), (9500, 3600), (4600, 3600), (4600, 2300), (12500, -900), (22000, -1500), (12000, -10500), (6000, -21000)]],
-        "palmeto_riva": [ovale(300, 300, 2600, 1500, 20)],
+        "palmeto": [[(1500, -31800), (6000, -31800), (9000, -21000), (14000, -14000), (27500, -3500), (27500, 600), (13000, 1000), (9500, 3600), (4600, 3600), (4600, 2300), (12500, -900), (22000, -1500), (12000, -10500), (6000, -21000)], ovale(300, 300, 2600, 1500, 20)],
         "radura": [ovale(-80, 80, 1250, 240, 6)],
         "crateri": [ovale(200, 130, 2500, 900, 20)],
     }
     CRATERI = 0.8
+    CRATERI_SPOGLIANO = 0.25                     # le palme di Betio restarono in piedi, spezzate ma tante
     STRADE = {"giro_nord": (4.0, [(-740, -10), (-560, -110), (-150, -150), (280, -60), (560, 130)]), "giro_sud": (4.0, [(-740, -10), (-480, 130), (-60, 200), (330, 220), (560, 130)]),
               "coda": (2.4, [(560, 130), (1100, 330), (1650, 650), (2200, 960)]), "molo": (4.0, [(148, -320), (100, -240), (20, -140)]), "sud": (2.2, [(5000, 2900), (8000, 2700), (11500, 900), (14500, -200), (20000, -900), (25200, -900)])}
-    PAESI = [(5600.0, 2950.0, 160.0, 0.5), (25300.0, -1500.0, 260.0, 0.45), (3700.0, -28600.0, 240.0, 0.5)]
+    PAESI = [(6010.0, 2960.0, 160.0, 0.5), (25300.0, -1500.0, 260.0, 0.45), (3700.0, -28600.0, 240.0, 0.5)]
     MONTE = 0.35
     SPIAGGIA = 22.0
+    BORDO, BORDO_SFUMA = 500.0, 1200.0
     TINTE = {"terra": (206, 192, 158), "terra2": (164, 148, 116), "sabbia": (222, 212, 184), "sabbia2": (190, 176, 144), "erba": (128, 134, 78), "erba2": (158, 154, 104)}
     TERRA_STRADE = (0.540, 0.480, 0.360)
     FONTI = "Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio)"
     DA_VERIFICARE = ["riva di Betio nel 1943 disegnata a mano", "posto e verso esatti della pista e dei raccordi", "scogliera a ovest, passaggio e fondali della laguna disegnati a mano", "larghezza del molo (qui un argine)"]
+
+    def ritocca_quote(self, x, z, h):
+        """Il radar misura le chiome delle palme: un atollo vero sta a tre o quattro metri."""
+        return np.minimum(h, 3.0 + 0.2 * np.maximum(h - 3.0, 0.0))
 
 
 if __name__ == "__main__":
