@@ -19,7 +19,7 @@ if (!op.da || !op.in) { console.error('uso: impacchetta.mjs --da <esportazione> 
 const DA = path.resolve(op.da), IN = path.resolve(op.in);
 // Tetti in MB [da scaricare, aperto in memoria], per la partenza e per tipo di pacchetto: Davide gioca dall'iPhone, col telefono in rete e
 // poca memoria. Sopra il tetto non si pubblica: si alleggerisce la risorsa, il tetto non si alza per farla passare.
-const TETTI = { partenza: [26, 60], volo: [40, 58], mappa: [14.5, 21.5], aerei: [7.5, 11.5], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], voci: [1.6, 2],
+const TETTI = { partenza: [26, 60], volo: [40, 58], mappa: [14.5, 21.5], aerei: [7.5, 11.5], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], citta: [1, 1], voci: [1.6, 2],
   'edifici-corazzata_in_porto': [7.6, 9] };   // questa è una nave
 const gzip = promisify(zlib.gzip);
 const impronta = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);

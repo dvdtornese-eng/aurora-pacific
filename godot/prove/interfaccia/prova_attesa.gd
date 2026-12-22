@@ -96,6 +96,46 @@ func prova_i_volti_aspettano_la_prima_missione() -> void:
 	await fotogrammi(1)
 
 
+## nel browser mare, cielo, isole e mezzi arrivano con la missione: l'apertura non li carica, e l'hangar che costruisce è quello che il
+## menu mostra (prima se ne costruivano due uguali, uno dopo l'altro)
+func prova_nel_browser_l_apertura_prepara_solo_il_menu() -> void:
+	var v: Dictionary = prima()
+	var a: Attesa = _nuova(radice, FILE_PROVA)
+	PaginaWeb.web = true
+	await a.avvia()
+	PaginaWeb.web = false
+	var estranei: Array = []
+	var aerei: Array = CatalogoHangar.aerei().map(func(id: StringName) -> String: return CatalogoHangar.scheda(id).scena)
+	for p: Dictionary in a.preparazione.passi:
+		var via: String = (p["chiave"] as String).trim_prefix("carica:")
+		if not (p["chiave"] as String).begins_with("hangar:") and not via.begins_with("res://interfaccia/") and not via in aerei:
+			estranei.append(p["chiave"])
+	verifica(estranei.is_empty(), "all'apertura niente che serva solo in volo: " + ", ".join(estranei))
+	verifica(a.preparazione.passi.size() > aerei.size(), "i passi ci sono (%d)" % a.preparazione.passi.size())
+	var suo: HangarScena = HangarScena.pronto
+	verifica(is_instance_valid(suo) and suo.aereo != null and suo.get_parent() == null, "l'hangar è pronto, con l'aereo dentro, e aspetta il menu")
+	if not is_instance_valid(suo):
+		return
+	SceltaVolo.aereo = suo.aereo.id
+	var vestito: AereoHangar = suo.aereo
+	var m: MenuPrincipale = (load(Principale.SCENE[&"menu"]) as PackedScene).instantiate() as MenuPrincipale
+	radice.add_child(m)
+	await fotogrammi(3)
+	verifica(m.hangar == suo and m.hangar.aereo == vestito and HangarScena.pronto == null, "il menu mostra quello, con lo stesso aereo")
+	verifica(m.hangar.camera.current and m.hangar.get_viewport() == radice.get_viewport(), "nella finestra vera, con la sua camera")
+	uguale(radice.find_children("*", "HangarScena", true, false).size(), 1, "e non ce n'è un altro")
+	m.queue_free()
+	a.congeda()
+	for chiave: String in ["avvio", "schermata", "menu"]:
+		verifica(a.preparazione.tempi.has(chiave), "si annota quanto è durata la parte «%s»" % chiave)
+	a.queue_free()
+	await fotogrammi(1)
+	var altro: HangarScena = HangarScena.prendi()
+	verifica(altro != suo and altro.aereo == null, "la volta dopo il menu se ne costruisce uno nuovo")
+	altro.free()
+	dopo(v)
+
+
 func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
 	DirAccess.remove_absolute(FILE_PROVA)
 	Mondo.imposta(9.0, 1.0, 0.0, NAN)

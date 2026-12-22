@@ -57,6 +57,10 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 	var mappa: String = AmbienteMissione.mappa(missione)
 	if mappa != "":
 		vie.append(MondoSim.MAPPE % [mappa, "bin"])
+		# le città del Giappone sono fatte di case vere, che stanno in un pacchetto loro (lo usano più mappe)
+		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MondoSim.MAPPE % [mappa, "json"]))
+		if dati.has("case"):
+			vie.append(dati["case"])
 	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)
@@ -131,6 +135,12 @@ static func lascia(tranne: Array[StringName]) -> void:
 		if not n in tranne:
 			fonte.call(&"lasciaPacchetto", String(n))
 			montati.erase(n)
+
+
+## vero dove il gioco non è intero: una parte arriva mentre si gioca
+static func a_pezzi() -> bool:
+	_cerca()
+	return not elenco.is_empty()
 
 
 static func _cerca() -> void:

@@ -137,6 +137,20 @@ func _altri_difetti(c: SchermoCampagna) -> Array[String]:
 	return male
 
 
+## finché si prova il gioco tutte le missioni pronte si scelgono, e la testata lo dice (Davide, 22/12: «tutta la campagna è sbloccata»)
+func prova_la_testata_dice_che_e_tutto_aperto() -> void:
+	var v: Dictionary = prima()
+	SceltaVolo._pronte = _tutte()
+	for formato: String in ["390x844", "844x390"]:
+		var c: SchermoCampagna = await _campagna(schermo(formato))
+		verifica(c._titolo.text.contains(Traduzioni.t("ALL OPEN")), "%s: «%s»" % [formato, c._titolo.text])
+		StatoCampagna.graduale = true
+		c.impagina(true)
+		verifica(not c._titolo.text.contains(Traduzioni.t("ALL OPEN")), "%s, apertura graduale: «%s»" % [formato, c._titolo.text])
+		StatoCampagna.graduale = false
+	dopo(v)
+
+
 func prova_ottanta_missioni_in_ogni_formato_e_lingua() -> void:
 	var v: Dictionary = prima()
 	var male: Dictionary[String, String] = {}

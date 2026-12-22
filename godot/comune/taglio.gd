@@ -47,8 +47,6 @@ static func _di(v: String) -> StringName:
 	match p[0]:
 		"mezzi":
 			# schede e licenze restano in partenza: menu e nucleo leggono quelle di tutti
-			if p[1] == "citta" and p.size() > 3:      # le case di una città stanno con la sua mappa
-				return StringName("mappa-" + p[2])
 			if p.size() > 3 and not p[3].ends_with(".json") and p[1] != "ordigni":
 				return _mezzo(p[1], StringName(p[2]))
 		"effetti":

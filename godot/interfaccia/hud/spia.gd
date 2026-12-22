@@ -1,8 +1,11 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## La spia degli allarmi sopra gli strumenti, niente cartelli: lo stallo è una lampada con la sua parola; la quota
-## bassa è un segno senza scritte, tre frecce rosse che salgono.
+## bassa è un segno senza scritte, tre frecce rosse che salgono; l'aereo in fiamme, una fiamma con le frecce che scendono:
+## è picchiando che si spegne.
 
-var allarme: String = ""      ## "", STALL, PULL UP
+const FUOCO: Color = Color(1.0, 0.5, 0.16)
+
+var allarme: String = ""      ## "", STALL, PULL UP, FIRE
 var _fase: int = -1
 
 
@@ -35,8 +38,19 @@ func _frecce() -> TelaHud.Figura:
 				p.call(&"spezzata", PackedVector2Array([Vector2(x - 10, y + 3), Vector2(x, y - 5), Vector2(x + 10, y + 3)]), Color.WHITE, 3.4))
 
 
+## una fiamma fra due coppie di frecce in giù
+func _fiamma() -> TelaHud.Figura:
+	return figura("brucia", Rect2(-42, -14, 84, 28), func(p: Control) -> void:
+		p.call(&"poli", PackedVector2Array([Vector2(1, -12), Vector2(5, -5), Vector2(8, 2), Vector2(7, 8), Vector2(3, 12), Vector2(-3, 12),
+			Vector2(-7, 8), Vector2(-8, 2), Vector2(-5, -3), Vector2(-2, 1), Vector2(-1, -5)]), Color.WHITE)
+		for x: float in [-27.0, 27.0]:
+			for y: float in [-3.0, 5.0]:
+				p.call(&"spezzata", PackedVector2Array([Vector2(x - 10, y - 5), Vector2(x, y + 3), Vector2(x + 10, y - 5)]), Color.WHITE, 3.4))
+
+
 func cataloga() -> void:
 	var h: float = dim().y
+	_fiamma()
 	targa_figura(h / 2.0, 0.6)
 	targa_figura(h / 2.0, 0.7)
 	_frecce()
@@ -54,6 +68,10 @@ func _draw() -> void:
 		var rosso: Color = TemaUI.ROSSO if _fase == 0 else Color(TemaUI.ROSSO, 0.45)
 		lastra(Rect2(d.x / 2.0 - 48.0, 0, 96.0, d.y), d.y / 2.0, 0.7)
 		timbro(_frecce(), d / 2.0, rosso)
+		return
+	if allarme == "FIRE":
+		lastra(Rect2(d.x / 2.0 - 48.0, 0, 96.0, d.y), d.y / 2.0, 0.7)
+		timbro(_fiamma(), d / 2.0, FUOCO if _fase == 0 else Color(FUOCO, 0.45))
 		return
 	var col: Color = AMBRA
 	var t: String = Traduzioni.t(allarme)
