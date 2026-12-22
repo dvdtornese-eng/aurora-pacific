@@ -75,8 +75,13 @@ static func _violazioni(b: Banco) -> PackedStringArray:
 			continue
 		if s.specie == Segni.Specie.RIQUADRO:
 			interi += 1
-			if not s.scritta:
-				male.append("riquadro %d senza distanza" % s.id)
+			# la distanza manca solo se la scrive un riquadro lì accanto, e due scritte non stanno mai vicine
+			var accanto: bool = false
+			for j: int in segni.quanti:
+				var t: RefCounted = segni.segni[j]
+				accanto = accanto or (j != i and t.specie == Segni.Specie.RIQUADRO and t.scritta and t.p.distance_to(s.p) < Segni.VICINE)
+			if s.scritta == accanto:
+				male.append("riquadro %d %s" % [s.id, "con la distanza addosso a un'altra" if accanto else "senza distanza"])
 		elif s.scritta:
 			male.append("il segno piccolo %d ha la distanza" % s.id)
 		if s.id == BOMBA or s.id == BATTERIA:
@@ -135,7 +140,13 @@ func prova_il_controllo_dei_segni_vede_i_guasti() -> void:
 			s.specie = Segni.Specie.RIQUADRO
 			s.scritta = false
 			cambiati += 1
-	verifica(_violazioni(b).size() >= 5, "riquadri di troppo e senza distanza: visti")
+	verifica(str(_violazioni(b)).contains("riquadri interi"), "riquadri di troppo: visti")
+	for i: int in b.hud.segni.quanti:
+		b.hud.segni.segni[i].scritta = b.hud.segni.segni[i].specie == Segni.Specie.RIQUADRO
+	verifica(str(_violazioni(b)).contains("addosso"), "due distanze una sull'altra: viste")
+	for i: int in b.hud.segni.quanti:
+		b.hud.segni.segni[i].scritta = false
+	verifica(str(_violazioni(b)).contains("senza distanza"), "un riquadro senza distanza: visto")
 	_rifai_segni(b, [NAVE])
 	b.hud.segni.segni[0].id = BOMBA
 	uguale(_violazioni(b).size(), 1, "una bomba segnata: vista")
@@ -155,14 +166,13 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 				continue
 			var r: Rect2 = Segni.ingombro(s)
 			if s.specie == Segni.Specie.FRECCIA or s.specie == Segni.Specie.OBIETTIVO_FUORI:
-				r = Rect2(s.p - Vector2(8, 8), Vector2(16, 16))
-				verifica(not segni.coperto(r), "%s: freccia sotto uno strumento" % formato)
+				r = Rect2(s.p, Vector2.ZERO).grow(26.0)      # la freccia più grande è di 20 punti: ne restano 6 dal tasto
+				verifica(not segni.coperto(r), "%s: una freccia tocca uno strumento" % formato)
 			elif segni.coperto(r):
 				sotto += 1
 				verifica(s.alfa <= Segni.SOTTO_HUD + 0.001, "%s: segno pieno sotto uno strumento (%.2f)" % [formato, s.alfa])
 			if s.specie == Segni.Specie.RIQUADRO and s.alfa_scritta == 1.0:
-				var alta: float = 14.0 if s.nave else 27.0
-				var t: Rect2 = Rect2(s.p.x + s.dove.x - 34.0, s.p.y + s.dove.y, 68.0, alta)
+				var t: Rect2 = Rect2(s.p.x + s.dove.x - Segni.LARGA_SCRITTA / 2.0, s.p.y + s.dove.y, Segni.LARGA_SCRITTA, s.alta)
 				verifica(not segni.coperto(t), "%s: distanza sopra uno strumento" % formato)
 		verifica(sotto > 0, "%s: il tappeto di nemici arriva sotto gli strumenti (%d)" % [formato, sotto])
 		b.smonta()
