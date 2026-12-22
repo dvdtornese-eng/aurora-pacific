@@ -123,8 +123,7 @@ func avvia(id_missione: StringName = &"") -> void:
 	for i: int in 2:
 		await get_tree().process_frame
 	if id_missione == &"":
-		var pronte: Array[StringName] = SceltaVolo.campagna()
-		id_missione = SceltaVolo.missione_campagna if pronte.has(SceltaVolo.missione_campagna) or pronte.is_empty() else pronte[0]
+		id_missione = SceltaVolo.missione_campagna if StatoCampagna.si_gioca(SceltaVolo.missione_campagna) else StatoCampagna.prossima()
 	preparazione.elenca(id_missione)
 	await preparazione.esegui(0.0 if prima_volta else DI_NUOVO)
 	if not is_inside_tree():
