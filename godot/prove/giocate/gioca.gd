@@ -5,7 +5,8 @@ extends Node
 ##   SCENA=res://prove/giocate/gioca.tscn SCADE=900 strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 \
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
 ##       [--pretendi=segno:20,primo:60] (soglie, misure.gd: se una salta esce con 1)
-##       [--filmato] (disegna sempre: con «--uscita FILE.avi» di scatta.sh si registra la partita, suono compreso)
+##       [--filmato=SECONDO] (da lì in poi disegna sempre: con «--uscita FILE.avi» di scatta.sh si registra la partita, suono compreso; il
+##       diario dice da che fotogramma tagliare)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
 ##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
 
@@ -62,6 +63,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":        # senza schermo la finestra non ha misura: --misura la decide
 		var m: PackedStringArray = _opzioni.get("misura", "1266x585").split("x")
 		get_window().size = Vector2i(m[0].to_int(), m[1].to_int())
+	get_window().content_scale_size = Vector2i(1280, 720)      # per registrare, scatta.sh cambia la misura del progetto: senza questo i comandi escono più grandi del vero
 	var punti: Vector2 = Vector2(get_window().size) / _opzioni.get("tocco", "1.5").to_float()
 	var computer: bool = _opzioni.has("computer")
 	HudVolo.tocco_prova = 0 if computer else 1
@@ -94,8 +96,7 @@ func _ready() -> void:
 
 
 func _disegna(si: bool) -> void:
-	if not _opzioni.has("filmato"):
-		RenderingServer.viewport_set_active(get_viewport().get_viewport_rid(), si)
+	RenderingServer.viewport_set_active(get_viewport().get_viewport_rid(), si)
 
 
 func _t() -> float:
@@ -113,6 +114,10 @@ func _process(delta: float) -> void:
 	if b == null or _principale.scena != &"volo":
 		return
 	_ultima = b
+	if _opzioni.has("filmato") and _t() >= _opzioni["filmato"].to_float():
+		_opzioni.erase("filmato")
+		_dice("filmato", "dal fotogramma %d" % Engine.get_process_frames())
+		_disegna(true)
 	var volo: ScenaVolo = _principale.attuale as ScenaVolo
 	var ui: InterfacciaVolo = volo.pezzi[&"interfaccia"] as InterfacciaVolo
 	_mano.hud = ui.hud

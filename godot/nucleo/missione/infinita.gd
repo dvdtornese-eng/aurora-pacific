@@ -181,7 +181,10 @@ func _nessun_vuoto(b: Battaglia, t: float) -> void:
 		var nome: StringName = StringName(x)
 		if b.gruppi[nome].in_volo:                 # ci sono ma si sono persi per strada: si richiamano da un'altra parte
 			Riserve.congeda(b, nome)
-		if Riserve.pronto(b, nome) and _manda(b, c.merged({"gruppo": x})):
+		var come: Dictionary = c.merged({"gruppo": x})
+		if t <= 1.0:                               # il volo si apre adesso: davanti c'è già chi affrontare, senza dieci secondi di mare
+			come.merge(c.get("subito", {}), true)
+		if Riserve.pronto(b, nome) and _manda(b, come):
 			_visto = t
 			if t > 1.0:
 				parla(b, c.get("radio", []), t)

@@ -90,7 +90,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
 		"stelle": range(1, 4).map(func(n: int) -> Dictionary: return {"testo": "atollo.stella.%d" % n, "se": {"tipo": "tempo", "secondi": MAI}}),
 		"inneschi": [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [{"tipo": "contraerea", "stato": "fuoco"}, ScritturaModi.radio("atollo", "via", "gregario")])],
-		"infinita": {"piste": {"difesa": 12.0, "attacco": 26.0}, "strati": _strati(), "cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori"], "quanti": [2, 0.3, 4], "attorno": "giocatore", "m": 3700, "su": 250, "largo": 65,
+		"infinita": {"piste": {"difesa": 12.0, "attacco": 26.0}, "strati": _strati(), "cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori"], "quanti": [2, 0.3, 4], "attorno": "giocatore", "m": 3700, "su": 250, "largo": 65, "subito": {"m": 1700, "su": 90, "largo": 18},
 				"radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
 			"navi": rotte, "terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"]},
 	}
