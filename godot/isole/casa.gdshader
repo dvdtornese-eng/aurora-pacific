@@ -13,6 +13,8 @@ render_mode ambient_light_disabled;
 uniform sampler2D foto : source_color, filter_linear_mipmap;
 const float STACCO = 0.065;          // mezza distanza fra due case, in case
 uniform float sfuma = 1000.0;        // distanza alla quale la casa è sparita
+uniform float cella = 128.0;         // solo le copie leggere dei palazzi, che stanno a quartieri interi: nelle celle più vicine di così
+uniform float celle_da = 0.0;        // (dal centro, che il motore mette 30 m sopra il suolo) c'è già il modello vero
 
 varying vec3 n_mondo;
 varying vec3 v_cielo;
@@ -27,6 +29,10 @@ varying vec3 v_riempie;             // da fragment() a light(): la luce del ciel
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
 	float resta = 1.0 - smoothstep(sfuma * 0.78, sfuma, distance(base, CAMERA_POSITION_WORLD));
+	if (celle_da > 0.0) {
+		vec2 mia = (floor((base.xz + origine.xz) / cella) + 0.5) * cella - origine.xz;
+		resta *= step(celle_da, distance(vec3(mia.x, base.y + 30.35, mia.y), CAMERA_POSITION_WORLD));
+	}
 	VERTEX = resta > 0.0 ? VERTEX * vec3(1.0, resta, 1.0) : vec3(0.0);
 	n_mondo = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	v_cielo = luce_cielo(n_mondo);

@@ -162,8 +162,8 @@
    "contraerea": [ { "chi": 51, "su": 41, "da": -0.7, "a": 0.55, "colpi": 12, "scoppi": 4, "raggio": 52, "minima": 32, "grandi": [10, 16] } ],
    "eventi": [
     { "t": 0.59, "evento": "SILURO_A_SEGNO", "nave": [51, [8.0, 0, 6]], "verso": [0, 0, 1], "forza": 1.4 },
-    { "t": 1.18, "evento": "ESPLOSIONE", "nome": "santabarbara", "nave": [51, [0, 12, 40]], "forza": 1.5 },
-    { "t": 1.2, "evento": "INCENDIO", "chi": 51, "nome": "ponte", "locale": [0, 10, 38], "forza": 1.0 }
+    { "t": 1.18, "evento": "ESPLOSIONE", "nome": "santabarbara", "nave": [51, [0, 5, 42]], "forza": 2.2 },
+    { "t": 1.2, "evento": "INCENDIO", "chi": 51, "nome": "ponte", "locale": [0, 5, 40], "forza": 1.0 }
    ],
    "camera": { "chi": 0, "da": [[0, [3005.1, 8, 5457.7]], [2.4, [3002.4, 10, 5448.3]]], "guarda_chi": 0, "guarda": [[0, [3013.9, 30, 5251.9]], [2.4, [3019.8, 40, 5252.8]]], "campo": 46, "mano": 0.8, "scosse": [[0.66, 2.0], [1.26, 1.3]] },
    "camera_in_piedi": { "da": [[0, [3068.6, 8, 5451.5]], [2.4, [3065.5, 10, 5445.0]]], "guarda": [[0, [3009.9, 38, 5251.4]], [2.4, [3015.8, 50, 5252.2]]], "campo": 66 }
@@ -185,11 +185,11 @@
    "nome": "Il temporale", "da": 18.67, "a": 19.85,
    "si_vede": "Un Corsair nel temporale, sotto un cielo nero; un fulmine lo stacca dalle nuvole.",
    "si_gira": "Di lato e un poco davanti, scossa dal vento.",
-   "ambiente": { "ora": 17.2, "livello": 2.3, "tempo": 1990.69 },
+   "ambiente": { "ora": 17.2, "livello": 2.15, "tempo": 7149.96 },
    "suoni": [ { "suono": "vento", "t": 0, "lungo": 1.18, "forza": 0.9 }, { "suono": "tuono", "t": 0.26, "forza": 0.9 } ],
    "aerei": [ { "id": 1, "tipo": "protagonista", "prua": 40, "vel": 108, "piega": [[-0.5, -9], [0.3, 7], [1.2, -5]], "passa": [9000, 420, -7000], "vita": 2.0, "giri": 1.0 } ],
-   "camera": { "chi": 1, "da": [[0, [14, 1.0, -13]], [1.2, [15, 1.5, -10]]], "guarda": [0, 0.4, 1.0], "campo": 42, "mano": 1.6 },
-   "camera_in_piedi": { "da": [[0, [19.8, 2.0, -11]], [1.2, [20, 2.5, -8.5]]], "guarda": [0, 3.2, 1.0], "campo": 65.9 }
+   "camera": { "chi": 1, "da": [[0, [14, 1.0, -13]], [1.2, [15, 1.5, -10]]], "guarda": [0, 1.3, 1.0], "campo": 42, "mano": 1.6 },
+   "camera_in_piedi": { "da": [[0, [17.6, 2.0, -19.2]], [1.2, [17.8, 2.5, -18.4]]], "guarda": [0, 6.0, 1.0], "campo": 65.9 }
   },
   {
    "nome": "Testa a testa", "da": 19.85, "a": 21.61, "fitta": true,

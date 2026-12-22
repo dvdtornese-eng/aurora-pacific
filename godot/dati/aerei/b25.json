@@ -30,25 +30,25 @@
  "armamento": {
   "gruppi": [],
   "torrette": [
-   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.3, 3.65], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480},
-   {"nome": "TAIL GUN", "arma": "m2_50_dif", "pos": [0, 0.12, 9.35], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 2, "colpi": 600, "portata": 480}
+   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.55, 3.65], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480},
+   {"nome": "TAIL GUN", "arma": "m2_50_dif", "pos": [0, 1.08, 9.85], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 2, "colpi": 600, "portata": 480}
   ],
   "versioni": {
    "doolittle": {
     "nota": "B-25B del 18 aprile 1942: una 7,62 mobile nel muso, due 12,7 nella torretta sul dorso, in coda due manici di scopa dipinti di nero (DOOLITTLE_DOD). Colpi e settore del muso [DA VERIFICARE]",
     "gruppi": [],
     "torrette": [
-     {"nome": "NOSE GUN", "arma": "an_30_dif", "pos": [0, 0.03, -7.05], "asse": [0, -0.05, -1], "cos": 0.8, "canne": 1, "colpi": 500, "portata": 480},
-     {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.3, 3.65], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480}
+     {"nome": "NOSE GUN", "arma": "an_30_dif", "pos": [0, -0.12, -7.1], "asse": [0, -0.05, -1], "cos": 0.8, "canne": 1, "colpi": 500, "portata": 480},
+     {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.55, 3.65], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480}
     ]
    },
    "assalto_1943": {
     "nota": "B-25C/D per volo radente, 1943: quattro 12,7 fisse ai lati e una nel muso, dai punti «bocche» del modello. Quante canne aveva il muso, colpi e coda [DA VERIFICARE]",
     "gruppi": [
-     {"arma": "m2_50", "comando": "fuoco", "colpi": 2000, "bocche": [[0.86, -0.08, -3.2], [-0.86, -0.08, -3.2], [0.84, -0.52, -3.2], [-0.84, -0.52, -3.2], [0, 0.03, -7.05]]}
+     {"arma": "m2_50", "comando": "fuoco", "colpi": 2000, "bocche": [[0.74, -0.08, -3.85], [-0.74, -0.08, -3.85], [0.735, -0.45, -3.85], [-0.735, -0.45, -3.85], [0, -0.12, -7.1]]}
     ],
     "torrette": [
-     {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.3, 3.65], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480}
+     {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.55, 3.65], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480}
     ]
    }
   }

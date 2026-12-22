@@ -1,0 +1,15 @@
+{
+ "passi": [
+  {"finche": "petroliera", "fai": "vai", "dove": "cisterna", "quota": 640, "piano": true},
+  {"dopo": "petroliera", "finche": "va_via", "fai": "vai", "dove": "cisterna", "quota": 640, "piano": true},
+  {"dopo": "va_via", "finche": "vista", "alt": "si_accorge", "fai": "posto", "chi": "kate", "scarto": [-650, 0, 40]},
+  {"dopo": "si_accorge", "finche": "vista", "fai": "caccia", "chi": ["kate"]},
+  {"dopo": "vista", "finche": "prima", "fai": "vai", "dove": "zuikaku", "quota": 850},
+  {"dopo": "prima", "finche": "seconda", "fai": "vai", "dove": "junyo", "quota": 900},
+  {"dopo": "seconda", "finche": "tre", "fai": "vai", "dove": "hiyo", "quota": 900},
+  {"dopo": "zero_a", "finche": "a_casa", "fai": "caccia", "chi": ["a1", "b1", "c1", "a2", "b2", "c2"]},
+  {"dopo": "a_casa", "fai": "vai", "dove": "casa", "quota": 800},
+  {"dopo": "vista", "fai": "vai", "dove": "capo", "quota": 1000},
+  {"fai": "vai", "dove": "flotta", "quota": 700}
+ ]
+}

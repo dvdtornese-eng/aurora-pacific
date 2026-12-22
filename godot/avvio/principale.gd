@@ -18,8 +18,10 @@ const SCENE: Dictionary[StringName, String] = {
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
+const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
 const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
 
 var scena: StringName = &""
@@ -34,6 +36,7 @@ var _scorta: Scorta = null                 ## dal briefing in poi, finché si re
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
+var _finale: Node = null                   ## la giocata migliore, rivista prima del risultato (RipresaFinale: nasce col primo volo)
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -79,8 +82,12 @@ static func esiste(nome: StringName) -> bool:
 	return SCENE.has(nome) and ResourceLoader.exists(SCENE[nome])
 
 
-## carica i dati della missione. Falso se non c'è
-func scegli(id_missione: StringName) -> bool:
+## carica i dati della missione, o fa scrivere un volo libero nuovo con le scelte del menu (Modi). Falso se non c'è
+func scegli(id_missione: StringName, scelte: Dictionary = {}) -> bool:
+	if Modi.ha(id_missione):
+		missione = Modi.missione(id_missione, scelte)
+		_preparate.erase(id_missione)       # aerei e posto cambiano a ogni volo
+		return true
 	var via: String = MISSIONI % id_missione
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
 	missione = d if d is Dictionary else { "id": String(id_missione) }
@@ -94,6 +101,7 @@ func _fai_arrivare() -> bool:
 		return false
 	var servono: Array[StringName] = Pacchetti.della_missione(missione)
 	if Pacchetti.mancano(servono).is_empty() and (_preparate.has(StringName(missione["id"])) or not Attesa.solo_menu()):
+		missione = Modi.col_cielo(missione)
 		return true
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
@@ -102,6 +110,8 @@ func _fai_arrivare() -> bool:
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)
+	if arrivati:
+		missione = Modi.col_cielo(missione)
 	if arrivati and not _preparate.has(id):
 		await _scarico.prepara(id)
 		_preparate[id] = true
@@ -164,13 +174,15 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 	match azione:
 		&"gioca":
 			var prima: Dictionary = missione
-			scegli(StringName(dati.get("missione", "")))
+			scegli(StringName(dati.get("missione", "")), dati)
 			missione.merge(dati, true)
 			if not await _fai_arrivare():
 				missione = prima            # dal rapporto finale si può ancora riprovare quella
 				return
-			vai(&"briefing" if esiste(&"briefing") else &"volo")
+			vai(&"briefing" if esiste(&"briefing") and not Modi.ha(StringName(missione["id"])) else &"volo")
 		&"vola", &"riprova":
+			if azione == &"riprova" and Modi.ha(StringName(missione.get("id", ""))):
+				_un_altro()
 			if await _fai_arrivare():       # di solito c'è già tutto; non se nel frattempo se n'era scelta un'altra
 				vai(&"volo")
 		&"riprendi":
@@ -188,7 +200,17 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 			push_error("azione sconosciuta: " + azione)
 
 
+## «riprova» in un volo libero: stesse scelte, un'altra battaglia
+func _un_altro() -> void:
+	var scelte: Dictionary = (missione["scelte"] as Dictionary).duplicate()
+	scelte.erase("seme")
+	scegli(StringName(missione["id"]), scelte)
+
+
 func _comincia_il_volo() -> void:
+	if _finale == null:                     # col suo nome il menu si porterebbe dietro la battaglia intera (prova_attesa)
+		_finale = (load(FINALE) as GDScript).new() as Node
+		add_child(_finale)
 	var comandi: SorgenteComandi = nuovi_comandi.call() as SorgenteComandi
 	if _da_ripresa:                         # niente apertura: si è già in volo
 		_da_ripresa = false
@@ -210,12 +232,24 @@ func _comincia_il_volo() -> void:
 
 
 func _partita_finita(_esito: StringName) -> void:
-	if scena != &"volo":
+	if scena != &"volo" or Sessione.in_ripresa():
 		return
 	var p: Partita = Sessione.partita
-	await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
-	if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
-		return
+	if _finale != null and _finale.call(&"pronta"):
+		_finale.call(&"prepara")
+		var fine: int = p.passo_n
+		var almeno: int = 0 if Modi.ha(p.missione) else int(PRIMA_DELLA_RIPRESA / Partita.DT)
+		while get_tree().paused or p.passo_n < fine + almeno or (not _finale.call(&"arrivata") and p.passo_n < fine + int(DOPO_LA_FINE / Partita.DT)):
+			await get_tree().process_frame
+			if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
+				return
+		await _finale.call(&"mostra", attuale, sipario)
+		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
+			return                             # se n'è andato dalla pausa
+	else:
+		await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
+		if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
+			return
 	if not esiste(&"debriefing"):
 		_chiede(&"menu")
 		return

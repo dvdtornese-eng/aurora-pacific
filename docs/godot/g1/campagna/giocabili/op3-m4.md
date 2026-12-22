@@ -39,7 +39,7 @@
 | hammann | cacciatorpediniere | 1515, -1061 | 100 | 30 |
 | pensacola | incrociatore | -900, -2300 | 100 | 30 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `d3a` usa `b5n`, `astoria` usa `minneapolis`, `portland` usa `minneapolis`, `pensacola` usa `minneapolis`, `hammann` usa `fletcher`.
+Finché manca il modello giusto: `d3a` usa `b5n`, `astoria` usa `minneapolis`, `portland` usa `minneapolis`, `pensacola` usa `minneapolis`, `hammann` usa `fletcher`.
 
 ## Come va, secondo per secondo
 

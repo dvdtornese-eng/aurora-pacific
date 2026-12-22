@@ -225,11 +225,23 @@ static func _ruota() -> ArrayMesh:
 func _monta_dentro() -> void:
 	var materiale := ShaderMaterial.new()
 	materiale.shader = load("res://nuvole/sagome/dentro.gdshader")
+	materiale.set_shader_parameter(&"rumore", (_velo.material_override as ShaderMaterial).get_shader_parameter(&"rumore"))
 	materiale.render_priority = 100          # sopra tutto: si è dentro la nuvola
-	var quadro := QuadMesh.new()
-	quadro.size = Vector2(2, 2)
+	# quattro fogli grandi quanto lo schermo, dal più vicino: in z il numero del foglio
+	var v: PackedVector3Array = []
+	var indici: PackedInt32Array = []
+	for k: int in 4:
+		v.append_array([Vector3(-1, -1, k), Vector3(1, -1, k), Vector3(-1, 1, k), Vector3(1, 1, k)])
+		for i: int in [0, 1, 2, 1, 3, 2]:
+			indici.append(k * 4 + i)
+	var d: Array = []
+	d.resize(Mesh.ARRAY_MAX)
+	d[Mesh.ARRAY_VERTEX] = v
+	d[Mesh.ARRAY_INDEX] = indici
+	var fogli := ArrayMesh.new()
+	fogli.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d)
 	_dentro = MeshInstance3D.new()
-	_dentro.mesh = quadro
+	_dentro.mesh = fogli
 	_dentro.material_override = materiale
 	_dentro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_dentro.custom_aabb = AABB(Vector3(-1e6, -1e6, -1e6), Vector3(2e6, 2e6, 2e6))
@@ -315,7 +327,7 @@ func _aggiorna() -> void:
 	_bianco_dentro(qui, vero.y, avanti)
 
 
-## dentro una nuvola: tutto diventa bianco
+## dentro una nuvola: tutto diventa bianco, meno il proprio aereo
 func _bianco_dentro(qui: Vector2, quota: float, avanti: Vector3) -> void:
 	# anche quella subito davanti, così ci si entra per gradi
 	var fitta: float = 0.0
@@ -324,7 +336,15 @@ func _bianco_dentro(qui: Vector2, quota: float, avanti: Vector3) -> void:
 		fitta = maxf(fitta, meteo.densita_meteo(qui.x + avanti.x * avanzo, quota + avanti.y * avanzo, qui.y + avanti.z * avanzo) * (1.0 - 0.3 * k))
 	_dentro.visible = fitta > 0.01
 	if _dentro.visible:
-		(_dentro.material_override as ShaderMaterial).set_shader_parameter(&"quanto", smoothstep(0.0, 0.9, fitta))
+		var m := _dentro.material_override as ShaderMaterial
+		m.set_shader_parameter(&"quanto", smoothstep(0.0, 0.9, fitta))
+		m.set_shader_parameter(&"vicino", fin_dove_si_vede(get_viewport().get_visible_rect().size.aspect()))
+
+
+## metri entro cui dentro una nuvola ci si vede ancora: ci deve stare il proprio aereo. Con lo schermo in piedi la camera della
+## Regia si allontana (regia/inquadratura.gd)
+static func fin_dove_si_vede(aspetto: float) -> float:
+	return 48.0 * maxf(1.0, 1.15 / aspetto)
 
 
 func _comincia(qui: Vector2, quota: float, avanti: Vector3, tan_mezzo: float) -> void:

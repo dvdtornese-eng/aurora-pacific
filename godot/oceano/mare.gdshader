@@ -455,6 +455,17 @@ void fragment() {
 		float stria2 = texture(dettagli, vec2(nel_vento.x / 290.0 - tempo_mondo * 0.035, nel_vento.y / 34.0) + 0.5).a;
 		float s = smoothstep(0.55, 0.78, stria * 0.55 + stria2 * 0.45) * smoothstep(0.3, 0.9, tempesta) * riparo;
 		bianca = max(bianca, s * (0.20 + 0.45 * merletto(uv_sch * 1.7 + 0.3, 0.55, impronta_20 * 1.7)) * (0.6 + 0.4 * medio.b));
+		// dall'alto una cresta rotta non è una lastra bianca, che sembra ghiaccio: è un ciuffo di filamenti tirati nel vento, coi
+		// buchi fra l'uno e l'altro, e fra le creste corrono righe lunghe e sottili (a pelo d'acqua bastano le onde e la trama vicina)
+		if (camera.y > 90.0) {
+			float dall_alto = smoothstep(90.0, 300.0, camera.y) * smoothstep(0.3, 0.7, tempesta) * riparo;
+			vec2 storta = (medio.ba - 0.5) * 0.14;
+			float ciuffi = texture(schiuma_trama, vec2(nel_vento.x / 105.0, nel_vento.y / 36.0) + storta).g;
+			float righe = texture(schiuma_trama, vec2(nel_vento.x / 430.0 - tempo_mondo * 0.004, nel_vento.y / 120.0) + storta * 0.5).g;
+			float tiene = smoothstep(0.82 - 0.55 * bianca, 1.16 - 0.55 * bianca, ciuffi);
+			float riga = smoothstep(0.62, 0.98, righe) * (0.16 + 0.34 * smoothstep(0.40, 0.65, stria));
+			bianca = mix(bianca, max(bianca * (0.12 + 0.88 * tiene), riga), dall_alto);
+		}
 		// spuma sottile sospesa: l'acqua agitata schiarisce a chiazze
 		col = mix(col, (sole * 0.35 + luce_diffusa) * vec3(0.20, 0.33, 0.33), smoothstep(0.45, 0.9, stria) * 0.25 * tempesta * riparo);
 	}
