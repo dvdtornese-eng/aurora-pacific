@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "oahu", "data": "1941-12-07", "fuso": -10.5, "lat": 21.4836, "lon": -158.0397, "ora": 8.2, "livello": 0.4, "foschia": 0.2, "vento": [0, 0, 0]},
  "area": {"centro": [-7000, 18000], "raggio_m": 19000, "tetto_m": 3000, "richiamo": "op1-s1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"patdoheny": "aki"},
+ "ripiego_modelli": { "d3a": "b5n", "patdoheny": "fletcher" },
  "punti": {
   "barbers": [-6870, 3, 20860],
   "ewa": [-1066, 15, 17010],

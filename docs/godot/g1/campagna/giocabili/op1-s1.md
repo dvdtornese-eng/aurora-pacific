@@ -29,7 +29,7 @@
 |---|---|---|---|---|
 | cisterna | petroliera | -17600, 21200 | 70 | 10 |
 
-Finché manca il modello giusto: `patdoheny` usa `aki`.
+Finché manca il modello giusto: `d3a` usa `b5n`, `patdoheny` usa `fletcher`.
 
 ## Come va, secondo per secondo
 
