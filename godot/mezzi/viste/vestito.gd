@@ -146,10 +146,36 @@ static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo
 
 
 ## prima quella giusta per il dispositivo, poi l'altra: l'app per iPhone porta con sé solo quelle da telefono (147 MB in meno), e le
-## immagini piccole esistono in una misura sola. null se non c'è: lo shader ha un suo valore neutro
-static func _immagine(via: String, a_meta: bool) -> Texture2D:
+## immagini piccole esistono in una misura sola. Vuota se non c'è
+static func _quale(via: String, a_meta: bool) -> String:
 	for piccola: bool in [a_meta, not a_meta]:
 		var f: String = via + ("_telefono.webp" if piccola else ".webp")
 		if ResourceLoader.exists(f):
-			return load(f) as Texture2D
-	return null
+			return f
+	return ""
+
+
+## null se non c'è: lo shader ha un suo valore neutro
+static func _immagine(via: String, a_meta: bool) -> Texture2D:
+	var f: String = _quale(via, a_meta)
+	return load(f) as Texture2D if f != "" else null
+
+
+## le immagini che `metti` caricherà per questo mezzo, per chi le vuole pronte prima (Scorta)
+static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "") -> PackedStringArray:
+	var telefono: bool = profilo.nome in TELEFONO
+	var rilievo_mezzo: bool = telefono or profilo.mezzi_rilievo_mezzo
+	var t: PackedStringArray = []
+	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):
+		var base: String = "%s/%s%s" % [scheda.scena.get_base_dir(), scheda.id, "" if nome == "vernice" else "_" + nome]
+		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono) if livrea != "" else ""
+		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:
+			if f != "" and not f in t:
+				t.append(f)
+	return t
+
+
+## i materiali tengono in memoria le immagini di ogni mezzo mai visto: cambiando schermata si dimenticano, e quelle che nessuno mostra
+## più se ne vanno (20 MB ad aereo). Chi è ancora in scena tiene i suoi
+static func dimentica() -> void:
+	_fatti.clear()

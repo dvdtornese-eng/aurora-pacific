@@ -92,6 +92,9 @@ Notte e rovescio visti anche nei formati iPad 1180×820 e 820×1180.
 - Dalla cabina le righe della pioggia vicina (del cielo, in 2D) passano sopra i montanti: segnalato all'area mondo.
 - Mancano i modelli del siluro in corsa e del tubo del periscopio: si vede solo l'acqua.
 
+## Trailer
+La macchina che gira il trailer da 15 secondi, come usarla e come cambiare aereo: [TRAILER.md](TRAILER.md).
+
 ## Scoperto provando in missione
 La sagoma che riceve i colpi sta 2,6-2,8 m davanti al modello visibile (a6m, f6f). `effetti/sul_modello.gd` riporta il disegno sul
 modello e una prova lo controlla. I dati sono dell'area volo, che è avvisata: quando li corregge, lo spostamento diventa zero da solo.
