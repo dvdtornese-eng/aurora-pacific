@@ -17,6 +17,7 @@ const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Equilibratore", "Timone"
 const TELEFONO: Array[StringName] = [&"low", &"mobile"]
 
 static var _fatti: Dictionary[String, Material] = {}
+static var _neutra: ImageTexture
 
 
 ## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano» (e «Rovina» per gli edifici). livrea vuota = quella di serie
@@ -100,6 +101,15 @@ static func _distanze(radice: Node, da: float, a: float) -> void:
 		n.visibility_range_end_margin = a * 0.06
 
 
+## le copie da lontano hanno solo il colore: senza questa lo shader leggerebbe bianco, cioè metallo pieno, e verrebbero quasi nere
+static func _opaca() -> Texture2D:
+	if _neutra == null:
+		var i: Image = Image.create_empty(4, 4, false, Image.FORMAT_RGB8)
+		i.fill(Color(1.0, 0.85, 0.0))                                   # luce piena, ruvida, niente metallo
+		_neutra = ImageTexture.create_from_image(i)
+	return _neutra
+
+
 static func _vetro() -> Material:
 	if not _fatti.has("vetro"):
 		var m: ShaderMaterial = ShaderMaterial.new()
@@ -123,7 +133,8 @@ static func _vernice(base: String, livrea: String, telefono: bool, mozzo: float)
 	if tinta == null:
 		push_error("manca la texture " + base + "_colore.webp")
 	m.set_shader_parameter(&"colore", tinta)
-	m.set_shader_parameter(&"orm", _immagine(base + "_orm", telefono))
+	var orm: Texture2D = _immagine(base + "_orm", telefono)
+	m.set_shader_parameter(&"orm", orm if orm != null else _opaca())
 	m.set_shader_parameter(&"normali", _immagine(base + "_normali", telefono))
 	_fatti[chiave] = m
 	return m
