@@ -10,6 +10,7 @@ const FORMATO: float = 844.0 / 390.0         ## iPhone coricato: il campo più l
 
 var _reti: Array[TriangleMesh] = []
 var _pose: Array[Transform3D] = []
+var _facce: Array[PackedVector3Array] = []
 
 
 ## la maglia da vicino di un aereo montato, senza le eliche (girano) e senza il pilota (dalla cabina la testa non si disegna)
@@ -23,6 +24,7 @@ func _init(v: VistaAereo, coi_vetri: bool = true) -> void:
 		if maglia == null:
 			continue
 		_reti.append(maglia.generate_triangle_mesh())
+		_facce.append(_reti[-1].get_faces())
 		_pose.append((qui * m.global_transform).affine_inverse())
 
 
@@ -53,6 +55,31 @@ func distanza(p: Vector3, dir: Vector3, fino: float = 40.0) -> float:
 		if not u.is_empty():
 			meglio = minf(meglio, p.distance_to(_pose[i].affine_inverse() * (u["position"] as Vector3)))
 	return meglio
+
+
+## Da `p` verso `dir` si guarda attraverso una lamiera? Nel gioco le facce hanno un lato solo: una fiancata senza il suo guscio interno,
+## vista da dietro, non c'è. Vero se la prima cosa incontrata è un rovescio e la faccia buona non arriva entro `spessore`
+func bucato(p: Vector3, dir: Vector3, spessore: float = 0.12, fino: float = 4.0) -> bool:
+	var rovescio: float = INF
+	var dritto: float = INF
+	for i: int in _reti.size():
+		var a: Vector3 = _pose[i] * p
+		var b: Vector3 = _pose[i] * (p + dir * fino)
+		var passo: Vector3 = (b - a).normalized()
+		var facce: PackedVector3Array = _facce[i]
+		for giro: int in 12:
+			var u: Dictionary = _reti[i].intersect_segment(a, b)
+			if u.is_empty():
+				break
+			var qui: Vector3 = u["position"]
+			var d: float = p.distance_to(_pose[i].affine_inverse() * qui)
+			var k: int = int(u["face_index"]) * 3
+			if (facce[k + 2] - facce[k]).cross(facce[k + 1] - facce[k]).dot(passo) < 0.0:
+				dritto = minf(dritto, d)
+				break
+			rovescio = minf(rovescio, d)
+			a = qui + passo * 0.0005
+	return rovescio < dritto - spessore
 
 
 ## la più vicina in assoluto, provando tutt'intorno

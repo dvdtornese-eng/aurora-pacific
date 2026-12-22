@@ -1,21 +1,14 @@
 #!/usr/bin/env bash
-# Programmi di Ubuntu per le prove su GitHub, senza restare fermi:  installa-pacchetti.sh xvfb imagemagick
-# Oppure un comando che li installa da sé:                          installa-pacchetti.sh --comando npx playwright install-deps webkit
-# Il 22/12 il server vicino di GitHub si è fermato quattro volte (17 pacchetti in tre minuti, poi 8 e 10 minuti senza dire niente).
-set -uo pipefail
-if [ "${1:-}" = --comando ]; then shift; else
-  dpkg -s "$@" > /dev/null 2>&1 && exit 0      # ci sono già tutti
-  set -- bash -c 'apt-get update -qq && apt-get install -y -qq "$@"' apt "$@"
-fi
-# un server che non risponde si lascia dopo 20 secondi, e se un'altra installazione è in corso si aspetta
+# Pacchetti di Ubuntu per le prove su GitHub:  installa-pacchetti.sh mesa-vulkan-drivers xvfb
+# Il server vicino alle macchine di GitHub a volte resta muto: il 22/12 «apt-get update» senza limiti ha tenuto fermo il lavoro venti minuti,
+# fino all'annullamento (mail rossa). Qui ogni giro ha un tempo massimo e dal secondo si usa il server di Ubuntu.
+set -euo pipefail
 printf 'Acquire::http::Timeout "20";\nAcquire::Retries "4";\nDPkg::Lock::Timeout "120";\n' | sudo tee /etc/apt/apt.conf.d/99-prove > /dev/null
-REGISTRO="$(mktemp)"
-for limite in 120 240 240; do
-  # «timeout» dentro sudo: da fuori chiude solo il primo comando, e apt resta vivo col suo lucchetto
-  sudo env "PATH=$PATH" DEBIAN_FRONTEND=noninteractive timeout -k 10 "$limite" "$@" > "$REGISTRO" 2>&1 && exit 0
-  echo "non installati in $limite secondi:"; tail -3 "$REGISTRO"
+for giro in 1 2 3; do
+  # «timeout» dentro sudo: da fuori apt resterebbe vivo col suo lucchetto
+  if sudo timeout -k 10 90 apt-get update -qq > /tmp/pacchetti.log 2>&1 && sudo timeout -k 10 240 apt-get install -y -qq "$@" >> /tmp/pacchetti.log 2>&1; then exit 0; fi
+  echo "pacchetti non installati, giro $giro"; tail -3 /tmp/pacchetti.log
   sudo dpkg --configure -a || true
-  # dal secondo giro il server di Ubuntu al posto di quello vicino
   [ ! -f /etc/apt/apt-mirrors.txt ] || sudo sed -i '/azure\./d' /etc/apt/apt-mirrors.txt
 done
 exit 1

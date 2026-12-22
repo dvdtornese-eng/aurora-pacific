@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "visti", "fai": "vai", "dove": "fila_c", "quota": 170},
+  {"finche": "rotti", "fai": "caccia", "chi": ["fila_c"]},
+  {"dopo": "rotti", "finche": "luci", "fai": "caccia", "chi": ["fila_a", "fila_c", "fila_b"], "bassa": 25},
+  {"dopo": "luci", "finche": "adunata", "fai": "caccia", "chi": ["assalto", "fila_a"], "bassa": 25},
+  {"dopo": "adunata", "finche": "due_motori", "fai": "vai", "dove": "coda", "quota": 480},
+  {"dopo": "due_motori", "finche": "salvo", "fai": "caccia", "chi": ["coda"]},
+  {"fai": "vai", "dove": "enterprise", "quota": 400}
+ ]
+}

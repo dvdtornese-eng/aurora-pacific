@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Notte senza luna: le uniche luci sono le fiammelle degli scarichi e le stelle. Numeri di ripresa da rifinire guardandola.",
+ "id": "op7-m2",
+ "comandi_fermi": true,
+ "vero": "Un Avenger col radar e due Hellcat che volano di notte verso i bimotori, a poche centinaia di metri sull'acqua; le fiammelle azzurre degli scarichi, che si vedono da lontano; la Enterprise senza luci.",
+ "inventato": "La sezione del giocatore: è una seconda squadra, accanto a quella vera. Le parole.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [150, 24, -250], "a": [126, 22, -214], "guarda": [0, 20, 0], "fov": [40, 43], "mano": 0.3, "in_piedi": {"da": [200, 34, -330], "a": [174, 30, -290], "guarda": [0, 28, 0], "fov": [54, 57]}, "nota": "La portaerei senza una luce: una sagoma nera e la schiuma della prua. Suono: l'acqua tagliata, e nient'altro."},
+  {"dura": 3.2, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [9, 2.6, 19], "a": [7, 2.2, 15.5], "guarda": [-1, 0.2, -18], "fov": [48, 44], "mano": 0.2, "in_piedi": {"da": [6, 4, 25], "a": [4.6, 3.4, 20.5], "guarda": [-1, 0.4, -14], "fov": [62, 58]}, "nota": "Dietro all'Avenger: due fiammelle azzurre sotto il muso e il resto è nero. Suono: un motore pesante, il ronzio dello schermo."},
+  {"dura": 3.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [13, 2.4, 30], "a": [10, 2, 25], "guarda": [-6, 0.4, -16], "fov": [46, 42], "vicino": 0.3, "mano": 0.25, "in_piedi": {"da": [7, 3.4, 38], "a": [5.6, 2.8, 32], "guarda": [-2, 0.6, -10], "fov": [60, 56]}, "nota": "Da dietro ai bimotori: coppie di fiammelle ben larghe, una fila davanti all'altra. È quello che si dovrà cercare. Suono: tanti motori bassi, lontani."},
+  {"dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5, 2.6, 13], "guarda": [0, -0.8, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4, 3.6, 17.5], "guarda": [0, -1.2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore, e davanti non c'è niente da vedere. La camera si ferma dove comincia il gioco."}
+ ]
+}
