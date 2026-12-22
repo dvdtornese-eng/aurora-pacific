@@ -28,6 +28,7 @@
   "op10-g1.radio.regola": {"voce": "capo", "en": "The cloud, kid! You can be brave later!", "it": "La nuvola, ragazzo! Il coraggio, dopo!"},
   "op10-g1.radio.conta": {"voce": "capo", "en": "Good. Hold it straight. Count to ten with me. One. Two.", "it": "Bravo. Tieni dritto. Conta con me fino a dieci. Uno. Due."},
   "op10-g1.radio.nel_bianco": {"voce": "io", "en": "Nothing outside the glass. Just his voice, counting.", "it": "Fuori dal vetro, niente. Solo la sua voce che conta."},
+  "op10-g1.radio.non_ancora": {"voce": "capo", "en": "Too soon. There's another one ahead. Get in there!", "it": "Troppo presto. Ce n'è un'altra lì davanti. Dentro!"},
   "op10-g1.radio.fuori_ora": {"voce": "capo", "en": "Ten. Now come out and look ahead. They went right past us.", "it": "Dieci. Adesso esci e guarda davanti. Ci sono passati oltre."},
   "op10-g1.radio.davanti": {"voce": "io", "en": "There they are. They're looking for me in front of them.", "it": "Eccoli. Mi stanno cercando davanti a loro."},
   "op10-g1.radio.cosi": {"voce": "capo", "en": "That's how you get to twenty-eight.", "it": "È così che si arriva a ventotto anni."},
