@@ -19,6 +19,9 @@ const ASPETTO: Array[Array] = [
 	[Color("#56623f"), 0.9, 6.0, 1.0], [Color("#6a7a4c"), 0.85, 0.6, 0.35], [Color("#a8976a"), 0.92, 0.3, 0.8],
 	[Color("#55682f"), 0.6, 8.0, 1.0], [Color("#9b927f"), 0.55, 1.0, 0.0]]
 
+## le piante che da lontano sono una fotografia su due triangoli (cuoci/foto_albero.gd)
+const LONTANE: Array[Array] = [["albero-lontano", "res://isole/texture/casuarina_lontana.png"], ["palma-lontana", "res://isole/texture/palma_lontana.png"]]
+
 var _cella: float = 128.0
 var _gruppi: Array[Dictionary] = []       ## specie, cella (x, z), numero, righe del MultiMesh
 var _maglie: Dictionary[String, Mesh] = {}
@@ -32,8 +35,9 @@ func _ready() -> void:
 		_maglie[String(f.name)] = m
 		_foto[String(f.name)] = (m.surface_get_material(0) as BaseMaterial3D).albedo_texture
 	radice.free()
-	_maglie["lontano"] = _cartoncino_lontano()
-	_foto["lontano"] = load("res://isole/texture/casuarina_lontana.png")
+	for l: Array in LONTANE:
+		_maglie[l[0]] = cartoncino_lontano()
+		_foto[l[0]] = load(l[1])
 	_maglie["ciuffo"] = cartoncini(3, 1.1)
 	_foto["ciuffo"] = load("res://isole/texture/ciuffo.png")
 
@@ -105,10 +109,11 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	# per specie: [maglia, da, a, sfuma (0 = no), parte delle piante, ombre]
 	var livelli: Array[Array] = [
 		[["albero", 0.0, r * 0.07, 0.0, 1.0, true], ["albero-media", r * 0.07, r * 0.22, 0.0, 1.0, not telefono],
-				["lontano", r * 0.22, r * 3.0, 0.0, 1.0, false]],
+				["albero-lontano", r * 0.22, r * 3.0, 0.0, 1.0, false]],
 		[["cesp", 0.0, r * 0.035, 0.0, 1.0, true], ["cesp-media", r * 0.035, r * FINE_CESPUGLI, r * FINE_CESPUGLI, 1.0, false]],
 		[["ciuffo", 0.0, p.erba_raggio, p.erba_raggio, 1.0, false]],
-		[["palma", 0.0, r * 0.08, 0.0, 1.0, true], ["palma-media", r * 0.08, r, r, 1.0, false]],
+		[["palma", 0.0, r * 0.08, 0.0, 1.0, true], ["palma-media", r * 0.08, r * 0.2, 0.0, 1.0, false],
+				["palma-lontana", r * 0.2, r * 1.6, 0.0, 1.0, false]],
 		[["roccia-media", 0.0, r * sassi, r * sassi, 1.0, false]],
 	]
 	# il cespuglio da vicino si accende entro 31 m dal centro di una cella larga 128: in volo non lo vede nessuno, e a Wake erano
@@ -121,8 +126,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 			if fino <= 0.0:
 				continue
 			var materiale: ShaderMaterial = _materiale(specie, l[0], l[3])
-			if l[0] == "lontano":
-				_tutte_insieme(specie, materiale, l[1], fino)
+			if l[0] in ["albero-lontano", "palma-lontana"]:
+				_tutte_insieme(specie, l[0], materiale, l[1], fino)
 				continue
 			var densita: float = (1.0 if specie == ROCCIA or specie == CASUARINA else p.piante_densita) * float(l[4])
 			var unite: int = CELLE_UNITE.get(specie, 1)
@@ -187,7 +192,7 @@ func _gruppo(g: Dictionary, n: int, maglia: Mesh, materiale: ShaderMaterial, da:
 
 ## gli alberi lontani di tutta l'isola in un ordine solo alla scheda (erano uno per cella: 150 ordini per duemila triangoli, e
 ## nel browser gli ordini costano più dei triangoli). Le celle vicine, che hanno l'albero vero, le salta lo shader
-func _tutte_insieme(specie: int, materiale: ShaderMaterial, da: float, a: float) -> void:
+func _tutte_insieme(specie: int, maglia: String, materiale: ShaderMaterial, da: float, a: float) -> void:
 	var righe := PackedFloat32Array()
 	for g: Dictionary in _gruppi:
 		if int(g["specie"]) != specie:
@@ -205,7 +210,7 @@ func _tutte_insieme(specie: int, materiale: ShaderMaterial, da: float, a: float)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = _maglie["lontano"]
+	mm.mesh = _maglie[maglia]
 	mm.instance_count = righe.size() / 16
 	mm.buffer = righe
 	var i := MultiMeshInstance3D.new()
@@ -220,7 +225,7 @@ func _materiale(specie: int, maglia: String, sfuma: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://isole/pianta.gdshader")
 	var a: Array = ASPETTO[specie]
-	var lontano: bool = maglia == "lontano"
+	var lontano: bool = maglia in ["albero-lontano", "palma-lontana"]
 	m.set_shader_parameter(&"foto", _foto[maglia])
 	m.set_shader_parameter(&"tinta", a[0])
 	m.set_shader_parameter(&"quanto_tinta", a[1])
@@ -228,7 +233,7 @@ func _materiale(specie: int, maglia: String, sfuma: float) -> ShaderMaterial:
 	m.set_shader_parameter(&"vento_forza", 0.0 if lontano else a[3])
 	m.set_shader_parameter(&"piena", specie == ROCCIA)
 	m.set_shader_parameter(&"cartoncino", lontano)
-	m.set_shader_parameter(&"casuarina", specie == CASUARINA and not lontano)
+	m.set_shader_parameter(&"casuarina", specie == CASUARINA)
 	m.set_shader_parameter(&"ciuffo", specie == ERBA)
 	m.set_shader_parameter(&"sfuma", sfuma)
 	return m
@@ -260,9 +265,9 @@ static func cartoncini(quanti: int, mezzo: float) -> ArrayMesh:
 	return am
 
 
-## la casuarina lontana: un cartoncino solo, che lo shader gira verso la camera, con la fotografia dell'albero vero di lato o
-## dall'alto (cuoci/foto_albero.gd)
-func _cartoncino_lontano() -> QuadMesh:
+## la pianta lontana: un cartoncino solo, che lo shader gira verso la camera, con la fotografia di quella vera di lato o dall'alto
+## (cuoci/foto_albero.gd). Serve anche a VegetazioneAlta
+static func cartoncino_lontano() -> QuadMesh:
 	var q := QuadMesh.new()
 	q.size = Vector2(2.0, 2.0)
 	q.custom_aabb = AABB(Vector3(-7.0, 0.0, -7.0), Vector3(14.0, 13.0, 14.0))
