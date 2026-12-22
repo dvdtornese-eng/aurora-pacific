@@ -12,15 +12,13 @@ func leggi(c: ComandiVolo, _passo: int) -> void:
 	_pilota.decidi(Sessione.partita as Battaglia)
 
 
-## vola per `secondi` di partita senza disegnare il mondo, poi restituisce i comandi a chi gioca (così l'HUD li mostra).
+## vola per `secondi` di partita (il collaudo intanto non disegna), poi restituisce i comandi a chi gioca (così l'HUD li mostra).
 ## Chi gioca non può cadere: la foto ha sempre lo stesso aereo. I filmati si saltano: tengono fermi i comandi
 func avanti(secondi: float) -> void:
 	(Sessione.partita as Battaglia).proteggi(&"giocatore", INF, 0.6)
 	var vera: SorgenteComandi = Sessione.sorgente
 	Sessione.sorgente = self
 	var giro: SceneTree = Engine.get_main_loop() as SceneTree
-	var spento: bool = giro.root.disable_3d
-	giro.root.disable_3d = true
 	var regia: Regia = (giro.current_scene as Principale).attuale.get_node(^"Regia") as Regia
 	for i: int in int(secondi * Engine.physics_ticks_per_second):
 		regia.salta()
@@ -29,4 +27,3 @@ func avanti(secondi: float) -> void:
 			await giro.process_frame
 	regia.salta()
 	Sessione.sorgente = vera
-	giro.root.disable_3d = spento

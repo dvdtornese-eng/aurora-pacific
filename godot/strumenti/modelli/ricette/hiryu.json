@@ -1,0 +1,334 @@
+{
+ "id": "hiryu",
+ "categoria": "nave",
+ "nome": "Portaerei Hiryu",
+ "versione": 1,
+ "dal": "1939-07-05",
+ "al": "1942-06-05",
+ "licenza": "meshy",
+ "uso": "Portaerei giapponese di Midway (giugno 1942): isola a sinistra, fumaiolo a dritta. Si atterra sul ponte.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 1.0,
+  "x": 1.15,
+  "quote": {
+   "chiglia": -0.1867,
+   "galleggiamento": -0.127,
+   "ponte": 0.0405,
+   "sopra": 0.85
+  }
+ },
+ "misure": {
+  "lunghezza": 227.4,
+  "pescaggio": 7.8,
+  "quota_ponte": 12.8
+ },
+ "isola": {
+  "x": [
+   -24.0,
+   -8.0
+  ],
+  "y": [
+   -24.0,
+   4.0
+  ],
+  "sposta": [
+   0.0,
+   0.0
+  ],
+  "base_dritta": 0.45
+ },
+ "togli": [
+  {
+   "x": [
+    7.0,
+    30.0
+   ],
+   "y": [
+    -5.0,
+    17.0
+   ],
+   "z": [
+    12.450000000000001,
+    60.0
+   ]
+  }
+ ],
+ "ponte_mezza_max": 13.4,
+ "lamiere_sotto": 9.3,
+ "ascensori": [
+  {
+   "x": 0.0,
+   "y": 14.0,
+   "largo": 16.0,
+   "lungo": 13.0
+  },
+  {
+   "x": 1.5,
+   "y": -27.0,
+   "largo": 13.0,
+   "lungo": 12.0
+  },
+  {
+   "x": 1.5,
+   "y": -68.0,
+   "largo": 13.0,
+   "lungo": 11.8
+  }
+ ],
+ "spessori": {
+  "pozzo": 6.0,
+  "piatto": 0.35,
+  "gioco": 0.0
+ },
+ "ponte": {
+  "quota_circa": 12.8,
+  "tavole": "lungo",
+  "ferri": 0.45,
+  "corsia_x": 0.0,
+  "cavi_mezza": 9.5,
+  "cavi": [
+   58,
+   50,
+   42,
+   -35,
+   -43,
+   -51,
+   -59,
+   -76,
+   -84
+  ],
+  "strisce": [
+   {
+    "x": -4.2,
+    "mezza": 0.3,
+    "da": 106,
+    "a": 24,
+    "colore": "#D9D6CB"
+   },
+   {
+    "x": 4.2,
+    "mezza": 0.3,
+    "da": 106,
+    "a": 24,
+    "colore": "#D9D6CB"
+   },
+   {
+    "x": 0.0,
+    "mezza": 0.22,
+    "da": 24,
+    "a": -95,
+    "colore": "#D9D6CB",
+    "sopra": false
+   }
+  ],
+  "hinomaru": {
+   "y": 74,
+   "raggio": 8.0,
+   "bordo": 0.9
+  },
+  "segno": {
+   "tratti": [
+    [
+     [
+      0.16,
+      0.95
+     ],
+     [
+      0.16,
+      0.14
+     ],
+     [
+      0.3,
+      0.04
+     ],
+     [
+      0.93,
+      0.04
+     ]
+    ],
+    [
+     [
+      0.86,
+      0.7
+     ],
+     [
+      0.16,
+      0.48
+     ]
+    ]
+   ],
+   "x": -6.0,
+   "y": -90,
+   "alto": 9.0,
+   "largo": 7.0,
+   "spessore": 1.1,
+   "colore": "#D9D6CB"
+  },
+  "acciaio": -99.0,
+  "zebra": {
+   "a": -101.0,
+   "passo": 1.8,
+   "colori": [
+    "#9C1C22",
+    "#D9D6CB"
+   ]
+  }
+ },
+ "livrea": {
+  "nome": "Grigio di Sasebo, giugno 1942",
+  "sotto_acqua": "#5C2D25",
+  "fasce": [
+   {
+    "da": -0.6,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.6,
+    "colore": "#646A6E"
+   }
+  ],
+  "ponte": "#94754B",
+  "legno": "#B39768",
+  "acciaio": "#55595B",
+  "ascensori": "#7E6C4D",
+  "rosso": "#9C1C22",
+  "bianco": "#D9D6CB"
+ },
+ "punti": {
+  "occhi": [
+   [
+    -13.0,
+    -7.0,
+    7.5
+   ]
+  ],
+  "fumaiolo": [
+   [
+    15.5,
+    6.0,
+    -2.0
+   ]
+  ],
+  "albero": [
+   [
+    -15.0,
+    -13.0,
+    15.0
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    10.0,
+    0.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    -60.0,
+    0.0
+   ]
+  ],
+  "bocche": [
+   [
+    -16.5,
+    52,
+    -2.0
+   ],
+   [
+    -16.5,
+    38,
+    -2.0
+   ],
+   [
+    -16.5,
+    -38,
+    -2.0
+   ],
+   [
+    -16.5,
+    -52,
+    -2.0
+   ],
+   [
+    16.5,
+    52,
+    -2.0
+   ],
+   [
+    16.5,
+    38,
+    -2.0
+   ],
+   [
+    16.5,
+    -38,
+    -2.0
+   ],
+   [
+    16.5,
+    -52,
+    -2.0
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 76000,
+  "isola": 14000,
+  "lontano": 5800
+ },
+ "lontano_unisci": 1.3,
+ "lontano_togli_sotto": 9.0,
+ "lontano_da": 1400,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei giapponese del 1942 fatta con Meshy sull'account e sul Mac di Davide il 13/12/2026 (modello 3D 01a26ec3-1023-7506-b423-ae8a3e6c85c0); originale «nave-multi.glb» nella cartella MODELLI TRAILER W5, 1,84 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure vere, tolta la ciminiera che saliva sopra il ponte (resta il condotto curvo), ponte rifatto piatto, tre ascensori mobili, riduzione. Il piano del ponte e le pareti dei tre pozzi sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "La vera Hiryu aveva due fumaioli curvi affiancati a dritta: il modello di Meshy ne ha uno.",
+  "Cannoni, mitragliere e antenne sono quelli generici di Meshy: la vera aveva sei impianti doppi da 127 mm, 7 tripli e 5 doppi da 25 mm.",
+  "I cannoni non sono parti mobili: sull'originale sono fusi con le piazzole.",
+  "Segni del ponte (misure e posizione del disco rosso, del carattere ヒ, delle strisce e della zebratura di poppa) ricostruiti da descrizioni, non da disegni."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Hiry%C5%AB (227,4 m, pescaggio 7,8, ponte 216,9 x 27 a 12,8 m sull'acqua, isola a sinistra, fumaioli curvi a dritta, ascensori 16x13, 13x12, 11,8x13, nove cavi di cui tre a prua)",
+  "ascensori": "stessa pagina (quello di prora accanto all'isola, gli altri spostati a dritta); posizioni lungo il ponte e verso dei lati [DA VERIFICARE]",
+  "segni": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/midway/USAF-75712.html (carattere ヒ a poppa, 4/6/1942); https://j-aircraft.com/faq/aircraft_carrier_pt2.htm (disco rosso con bordo bianco tondo attraversato da due strisce, zebratura di poppa); che il disco fosse rosso è discusso [DA VERIFICARE]",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, di Sasebo o di Kure: incerto); tinte esatte [DA VERIFICARE]",
+  "cavi": "posizione [DA VERIFICARE]"
+ },
+ "tinte": [
+  {
+   "centro": [
+    18.2,
+    -5.8,
+    5.0
+   ],
+   "raggi": [
+    3.6,
+    3.0,
+    1.9
+   ],
+   "colore": "#141414"
+  }
+ ]
+}

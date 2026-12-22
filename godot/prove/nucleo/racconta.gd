@@ -1,6 +1,8 @@
 extends Node
 ## Gioca una missione senza grafica e la racconta: serve a tararla.
 ##   godot --headless --path godot res://prove/nucleo/racconta.tscn -- --missione=op3-m1 --bravura=1 --seme=3 [--prima=zero_a,kate] [--difficolta=medio]
+## Con --nave=hiryu --poi=sand il pilota finto porta il suo carico su quella nave e poi vola a quel punto.
+## Con --cambia=tbd:tbf si prova una missione prima che ci siano tutti i suoi aerei.
 
 func _ready() -> void:
 	var o: Dictionary = {}
@@ -8,12 +10,18 @@ func _ready() -> void:
 		o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	var dati: Dictionary = Campagna.missione(StringName(o["missione"])).duplicate(true) if o.has("missione") else {}
 	dati["difficolta"] = o.get("difficolta", "medio")
+	for x: String in (o.get("cambia", "") as String).split(",", false):
+		for g: Dictionary in ([dati["giocatore"]] + (dati["gruppi"] as Array)):
+			if g["tipo"] == x.get_slice(":", 0):
+				g["tipo"] = x.get_slice(":", 1)
 	var b: Battaglia = Battaglia.new()
 	b.prepara(dati, (o.get("seme", "1") as String).to_int())
 	var chi: PilotaFinto = PilotaFinto.new()
 	chi.bravura = (o.get("bravura", "1") as String).to_float()
 	for g: String in (o.get("prima", "") as String).split(",", false):
 		chi.preferiti.append(StringName(g))
+	chi.nave = StringName(o.get("nave", ""))
+	chi.poi = StringName(o.get("poi", ""))
 	var massimo: int = int((o.get("fino", "480") as String).to_float() * 60.0)
 	var zitto: bool = o.has("riassunto")
 	var addosso: Dictionary[String, int] = {}
@@ -37,7 +45,7 @@ func _ready() -> void:
 		if zitto:
 			continue
 		for e: Evento in b.eventi:
-			if e.tipo in [Evento.Tipo.SPARO, Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_MARE, Evento.Tipo.COLPO_TERRA, Evento.Tipo.FUMO, Evento.Tipo.SCOPPIO_FLAK, Evento.Tipo.PEZZO_PERSO, Evento.Tipo.SCHIANTO_MARE, Evento.Tipo.SCHIANTO_TERRA, Evento.Tipo.PARACADUTE, Evento.Tipo.INCENDIO]:
+			if e.tipo == Evento.Tipo.COLPO_NAVE or e.tipo == Evento.Tipo.COLLISIONE or e.tipo in [Evento.Tipo.SPARO, Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_MARE, Evento.Tipo.COLPO_TERRA, Evento.Tipo.FUMO, Evento.Tipo.SCOPPIO_FLAK, Evento.Tipo.PEZZO_PERSO, Evento.Tipo.SCHIANTO_MARE, Evento.Tipo.SCHIANTO_TERRA, Evento.Tipo.PARACADUTE, Evento.Tipo.INCENDIO]:
 				continue
 			print("%6.1f  %-14s chi %-14s da %-14s %s %s" % [b.secondi(), Evento.Tipo.keys()[e.tipo], b.gruppo_di(e.chi), b.gruppo_di(e.da), e.nome, "" if e.forza == 0.0 else "%.1f" % e.forza])
 		if o.has("ogni") and b.passo_n % int((o["ogni"] as String).to_float() * 60.0) == 0:
@@ -61,4 +69,6 @@ func _stato(b: Battaglia) -> void:
 			r.append("%s –" % g.nome)
 			continue
 		r.append("%s×%d [%d %d %d] %.0f d%.0f %s" % [g.nome, b.in_scena(g.nome).size(), a.pos.x, a.pos.y, a.pos.z, a.tas, (a.pos - b.giocatore.pos).length(), a.intento.nota])
+	for n: Nave in b.navi:
+		r.append("%s [%d %d] %.0f nodi rotta %.0f bombe %d" % [n.nome, n.pos.x, n.pos.z, n.nodi, n.rotta / Numeri.GRADI, n.bombe])
 	print(" | ".join(r))

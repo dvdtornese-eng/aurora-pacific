@@ -5,13 +5,15 @@ extends Prova
 const COSTO_MASSIMO: float = 4.0     ## ms a passo in media sulla macchina delle prove (qui 1,2): oltre, qualcosa si è rotto
 
 
-func _gioca(id: StringName, bravura: float, seme: int, difficolta: String = "medio") -> Battaglia:
+func _gioca(id: StringName, bravura: float, seme: int, difficolta: String = "medio", nave: StringName = &"", poi: StringName = &"") -> Battaglia:
 	var dati: Dictionary = Campagna.missione(id).duplicate(true)
 	dati["difficolta"] = difficolta
 	var b: Battaglia = Battaglia.new()
 	b.prepara(dati, seme)
 	var chi: PilotaFinto = PilotaFinto.new()
 	chi.bravura = bravura
+	chi.nave = nave
+	chi.poi = poi
 	var inizio: int = Time.get_ticks_usec()
 	while not b.finita and b.secondi() < 600.0:
 		b.eventi.clear()
@@ -42,3 +44,23 @@ func prova_midway_chi_non_fa_niente_perde() -> void:
 		verifica(b.storia.stati["difendi"] == &"fallito", "le bombe arrivano sulla base")
 		verifica(b.secondi() > 200.0, "la base cade dopo %.0f s, non prima" % b.secondi())
 	verifica(perse >= 2, "chi non fa niente perde: %d volte su 3" % perse)
+
+
+func prova_siluranti_il_siluro_poi_a_casa() -> void:
+	var b: Battaglia = _gioca(&"op3-m2", 1.0, 1, "medio", &"hiryu", &"sand")
+	uguale(b.esito, &"vittoria", "esito")
+	verifica(b.secondi() > 200.0 and b.secondi() < 420.0, "dura %.0f s" % b.secondi())
+
+
+func prova_siluranti_a_mani_ferme_si_perde() -> void:
+	uguale(_gioca(&"op3-m2", 0.0, 1).esito, &"sconfitta", "esito")
+
+
+func prova_tuffatori_la_kaga() -> void:
+	var b: Battaglia = _gioca(&"op3-m3", 1.0, 1, "medio", &"kaga", &"casa")
+	uguale(b.esito, &"vittoria", "esito")
+	verifica(b.per_nave[&"kaga"].bombe >= 4, "la Kaga è stata colpita (%d bombe)" % b.per_nave[&"kaga"].bombe)
+
+
+func prova_tuffatori_a_mani_ferme_si_perde() -> void:
+	uguale(_gioca(&"op3-m3", 0.0, 1).esito, &"sconfitta", "esito")

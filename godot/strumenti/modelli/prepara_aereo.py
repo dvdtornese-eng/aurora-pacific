@@ -40,6 +40,7 @@ from consegna import consegna  # noqa: E402
 
 T0 = time.time()
 SORMONTO = 0.004       # la sede di una superficie mobile entra di tanto sotto la sua pelle, m: con una fessura, da dietro si vede una riga nera tratteggiata
+SOLO_FORMA = False
 MOBILI = ('Alettone', 'Flap', 'Equilibratore', 'Timone')
 TAGLIO, VANO, SOTTO = 1, 2, 3    # materiali aggiunti: faccia tagliata, interno dei vani, portelli
 
@@ -186,28 +187,35 @@ CERNIERE = []           # (a, b, verso della pelle, raggio) di ogni tratto, nell
 
 def vesti_cerniere(o, intero):
     """le pareti tagliate lungo le cerniere guardano avanti o indietro: in ombra, quando l'alettone si muove, da lontano sono una riga di
-    puntini neri. Ogni parete prende il punto di texture e la luce della pelle che le sta accanto, sopra o sotto. Si fa sul modello
-    ridotto, a texture finite; `intero` è lo stesso pezzo prima della riduzione, che sa ancora quali facce sono tagliate"""
+    puntini neri. Ogni parete prende un punto di texture e la luce della pelle accanto: di sopra se si vede da sopra, di sotto se si vede da
+    sotto. Si fa sul modello ridotto, a texture finite; `intero` è lo stesso pezzo prima della riduzione, che sa quali facce sono tagliate"""
     alto = BVHTree.FromPolygons([v.co for v in intero.data.vertices], [p.vertices for p in intero.data.polygons]); tagliata = [p.material_index == TAGLIO for p in intero.data.polygons]
     me = o.data; m = o.matrix_world; dritto = m.to_3x3(); torna = dritto.inverted(); uv = me.uv_layers.active.data
     pareti = []; pelle = []
     for p in me.polygons:
+        if not tagliata[alto.find_nearest(p.center)[2]]:
+            pelle.append(p); continue
         c = m @ p.center; verso = dritto @ p.normal
         for a, b, n, r in CERNIERE:
             asse = (b - a).normalized(); d = c - a
-            if -0.02 < d.dot(asse) < (b - a).length + 0.02 and abs(d.dot(asse.cross(n))) < r * 1.25 + 0.01 and abs(d.dot(n)) < 0.4 and abs(verso.dot(asse)) < 0.7 and tagliata[alto.find_nearest(p.center)[2]]:
-                pareti.append(p.index); break
-        else:
-            if not tagliata[alto.find_nearest(p.center)[2]]:
-                pelle.append(p.index)
+            if -0.02 < d.dot(asse) < (b - a).length + 0.02 and abs(d.dot(asse.cross(n))) < r * 1.25 + 0.01 and abs(d.dot(n)) < 0.4 and abs(verso.dot(asse)) < 0.7:
+                pareti.append((p, verso.dot(n), torna @ n)); break
     if not pareti:
         return
-    bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [me.polygons[i].vertices for i in pelle])
+    punti = [v.co for v in me.vertices]; lati = {}
+    for n in {tuple(round(x, 3) for x in n) for _, _, n in pareti}:                       # la pelle di sopra e quella di sotto, per ogni verso di cerniera
+        for segno in (1, -1):
+            facce = [p for p in pelle if p.normal.dot(Vector(n)) * segno > 0.3]
+            lati[n, segno] = facce, BVHTree.FromPolygons(punti, [p.vertices for p in facce])
     luci = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', luci); luci = luci.reshape(-1, 3); nuovi = []
-    for i in pareti:
-        p = me.polygons[i]; mezzo = sum((uv[l].uv for l in p.loop_indices), Vector((0, 0))) / len(p.loop_indices)
-        q, _, k, _ = bvh.find_nearest(p.center - p.normal * 0.02)    # due centimetri dentro la pelle: sul bordo la texture è già mista
-        f = me.polygons[pelle[k]]; giro = list(f.loop_indices)[:3]
+    for p, su, n in pareti:
+        n = tuple(round(x, 3) for x in n); dentro = p.center - p.normal * 0.02                # due centimetri dentro la pelle: sul bordo la texture è già mista
+        trovati = {segno: lati[n, segno][1].find_nearest(dentro) for segno in (1, -1)}
+        segno = (1 if su > 0 else -1) if abs(su) > 0.15 else min(trovati, key=lambda k: trovati[k][3] if trovati[k][3] is not None else 9)
+        q, _, k, _ = trovati[segno]
+        if q is None:
+            continue
+        f = lati[n, segno][0][k]; giro = list(f.loop_indices)[:3]; mezzo = sum((uv[l].uv for l in p.loop_indices), Vector((0, 0))) / len(p.loop_indices)
         t = barycentric_transform(q, *[me.vertices[me.loops[j].vertex_index].co for j in giro], *[Vector((*uv[j].uv, 0)) for j in giro])
         # un punto solo per tutta la parete (gli angoli possono stare su isole diverse), ma non proprio un punto: senza area non ci sono tangenti e viene nero
         nuovi += [(l, t.xy + (uv[l].uv - mezzo) * 0.02, f.normal.copy()) for l in p.loop_indices]
@@ -694,6 +702,8 @@ def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False, ruvid
     nodo = mat.node_tree.nodes.new('ShaderNodeTexImage'); mat.node_tree.nodes.active = nodo
     for _, b in coppie:
         b.data.materials.clear(); b.data.materials.append(mat)
+    if SOLO_FORMA:
+        return mat
     fatte = {}
     for quale, l in (('colore', lato), ('orm', lato // 2), ('normali', lato), ('tagli', lato // 4), ('occlusione', lato // 4))[:1 if solo_colore else 5]:
         im = bpy.data.images.new(quale, l, l, float_buffer=False, is_data=quale != 'colore'); nodo.image = im
@@ -794,8 +804,9 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('ricetta'); ap.add_argument('--originale', required=True); ap.add_argument('--uscita', required=True)
     ap.add_argument('--veloce', action='store_true', help='texture piccole, per provare i tagli'); ap.add_argument('--fino', default='', help='posa = solo raddrizzato e in scala, per misurare; livrea = dipinta ma intera; tagli = si ferma dopo i tagli. Salva un .blend')
     ap.add_argument('--lavoro', default='/tmp/modelli', help='cartella per le immagini di passaggio')
+    ap.add_argument('--solo-forma', action='store_true', help='rifà i .glb e la scheda, non le texture (che devono venire dalla stessa ricetta)')
     ap.add_argument('--livrea', default='', help='con --fino livrea: quale guardare')
-    a = ap.parse_args(); Path(a.lavoro).mkdir(parents=True, exist_ok=True)
+    a = ap.parse_args(); global SOLO_FORMA; SOLO_FORMA = a.solo_forma; Path(a.lavoro).mkdir(parents=True, exist_ok=True)
     r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
@@ -819,7 +830,7 @@ def main():
     if aperti:
         raise SystemExit('l\'originale non è un solido chiuso: i tagli esatti non si possono fare')
 
-    livree = prepara_livree(corpo, r, a) if a.fino in ('', 'livrea') else {}
+    livree = prepara_livree(corpo, r, a) if a.fino in ('', 'livrea') and not a.solo_forma else {}
     if a.fino == 'livrea':
         guarda_livrea(corpo, livree, a, fuori / f'{nome}-livrea.blend'); return
     if a.fino == 'posa':
@@ -870,7 +881,7 @@ def main():
     togli_briciole(intero)
     lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004)
     trasferisci([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, nome + '_lontano', 0.06, solo_colore=True)
-    for n in r.get('livree', {}):
+    for n in r.get('livree', {}) if not SOLO_FORMA else ():
         metti_livrea(*livree[n])
         altra_livrea([(parti[q][0], b) for q, b in bassi.items()], lato, fuori, f'{nome}_{n}', r.get('distanza_trasferimento', 0.02))
         altra_livrea([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, f'{nome}_lontano_{n}', 0.06)
