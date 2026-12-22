@@ -24,8 +24,15 @@ const LINGUE: Array[String] = ["en", "ja"]
 @export var frasi: PackedFloat32Array = PackedFloat32Array()
 
 
+## Solo per le prove: le battute che cominciano così fanno finta di non essere registrate. Una missione vera non può fare da esempio:
+## prima o poi riceve la voce.
+static var finta_muta: String = ""
+
+
 ## in che lingua è recitata; "" se non è ancora registrata
 static func lingua_di(quale: StringName) -> String:
+	if finta_muta != "" and String(quale).begins_with(finta_muta):
+		return ""
 	for l: String in LINGUE:
 		if ResourceLoader.exists("%s/%s/%s.res" % [CARTELLA, l, quale]):
 			return l
