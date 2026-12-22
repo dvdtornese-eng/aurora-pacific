@@ -172,6 +172,14 @@ const GUASTI = { 'op1-m1': {
   'nessuno conta i bombardieri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'dodici'); },
   'la contraerea nel panico con il formato vecchio': m => { m.formato = 2; },
   'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[0].da = [2, 6, 3]; },
+}, 'op6-g1': {
+  'gli Wildcat dall\'alto non arrivano mai': m => { for (const x of ['due_sopra', 'wildcat']) innesco(m, x).allora = []; },
+  'chi viene lasciato solo non cade': m => { for (const i of m.inneschi) i.allora = i.allora.filter(a => a.tipo !== 'abbatti'); },
+  'i Val non si tuffano mai': m => { innesco(m, 'si_tuffano').se = { tipo: 'tempo', secondi: 9000 }; },
+  'gli ultimi tre non mollano mai Sette': m => { innesco(m, 'molla_ultimi').se = { tipo: 'tempo', secondi: 9000 }; },
+  'nessuno dice che Sette perde benzina': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'riga_bianca'); },
+  'quello solo non fuma mai': m => { innesco(m, 'fuma').se = { tipo: 'tempo', secondi: 9000 }; },
+  'camera dentro il Val': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
 }, 'op7-g2': {
   'gli Hellcat non mollano mai': m => { for (let i = 1; i < 6; i++) innesco(m, 'rotti_' + i).se.di[0].secondi = 900; },
   'chi è salvo non lo dice e non si unisce': m => { m.inneschi = m.inneschi.filter(i => !i.id.startsWith('su_')); },

@@ -53,3 +53,16 @@ func prova_chi_bombarda_il_fumo_sbagliato_perde() -> void:
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"erano_nostri"), "la bomba cade su Talpa")
 	uguale(String(b.storia.esito), "sconfitta", "e la missione è persa")
+
+
+## si scende accanto ai Val, il comandante non torna mai, e chi si volta contro gli ultimi tre riporta a casa Sette
+func prova_operazione_i() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-g1")
+	verifica(b.storia.scattati.has(&"si_tuffano") and b.storia.scattati.has(&"centrata"), "i Val si tuffano e la petroliera viene colpita")
+	verifica(b.storia.scattati.has(&"accanto_giu"), "ci si tuffa insieme a loro")
+	uguale(b.vivi(&"comandante"), 0, "il comandante non torna mai")
+	verifica(b.storia.scattati.has(&"molla_ultimi") and b.vivi(&"sette") == 1, "gli ultimi tre mollano Sette, che torna")
+	var tornati: int = 0
+	for g: StringName in [&"sette", &"prima", &"seconda", &"terza"]:
+		tornati += b.vivi(g)
+	verifica(tornati >= 6, "tornano almeno in sei")
