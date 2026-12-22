@@ -117,7 +117,7 @@ static func _scegli_difesa(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 	var alto: float = s.quota_libera
 	var dist: float = (p.minac.pos - a.pos).length()
 	var energia: bool = p.profilo.dottrina == ProfiliIA.Dottrina.ENERGIA
-	var zero: bool = p.minac.tipo == &"a6m"
+	var zero: bool = ProfiliIA.dottrina_di(p.minac.tipo) == ProfiliIA.Dottrina.VIRATA
 	var sole: Vector3 = s.mondo.sole
 	# pesi delle mosse possibili (zero = non si può o il pilota non la conosce)
 	var rottura: float = 1.0
