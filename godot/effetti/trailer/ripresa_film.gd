@@ -18,6 +18,7 @@ class Attore:
 	var id: int
 	var tipo: StringName
 	var squadra: int
+	var livrea: StringName = &""          ## dal copione, voce "livree": numero dell'aereo → livrea; vuota = quella di serie
 	var volo: VoloFilm
 	var posto: Vector3 = Vector3.ZERO     ## destra, su, indietro (m) rispetto a chi segue
 	var ritardo: float = 0.0              ## s: quanto dopo il capo comincia la manovra
@@ -191,6 +192,8 @@ func _aereo(d: Dictionary, film: Dictionary) -> void:
 	var chi: String = d["tipo"]
 	a.tipo = StringName(film.get(chi, chi))             # "protagonista" e "avversario" stanno in cima al file: si cambiano in un posto solo
 	a.squadra = int(d.get("squadra", Mezzo.GIAPPONE if chi == "avversario" else Mezzo.USA))
+	if chi == "protagonista":
+		a.livrea = StringName((film.get("livree", {}) as Dictionary).get(str(a.id), ""))
 	a.giri = d.get("giri", 0.85)
 	a.vita = d.get("vita", 1.0)
 	a.guarda = d.get("guarda")

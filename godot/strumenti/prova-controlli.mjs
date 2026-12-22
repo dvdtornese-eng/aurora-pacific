@@ -37,8 +37,12 @@ const guasti = [
   ['RISORSE.json: origine', 'audio/RISORSE.json', risorsa({ file: 'a.ogg', origine: 'freesound.org', licenza: 'CC-BY-4.0' })],
   ['ogni modello, immagine', 'effetti/senza-licenza.png', 'x'],
   ['texture del mondo', 'mezzi/grezza.png.import', '[remap]\nimporter="texture"\n[params]\ncompress/mode=0\n'],
+  ['le immagini che portano misure', 'interfaccia/campagna/carta.png.import', '[remap]\nimporter="texture"\n[params]\ncompress/mode=1\n'],
   ['gli strumenti dei pacchetti', 'strumenti/pacchetti/guasto.gd', 'extends SceneTree\nfunc _initialize() -> void:\n\tprint(Taglio.di("a"))\n'],
   ['rilievi e materiali', 'mezzi/aerei/a6m/a6m_normali_telefono.webp.import', '[remap]\nimporter="texture"\n[params]\ncompress/mode=2\ncompress/normal_map=1\nprocess/size_limit=0\n'],
+  ['il gioco usa solo classi', 'effetti/guasto.gd', 'extends Node\nvar a: Area3D\n'],
+  ['il gioco usa solo classi', 'effetti/guasto.tscn', '[gd_scene format=3]\n\n[node name="A" type="RigidBody3D"]\n'],
+  ['il gioco usa solo classi', 'strumenti/web/motore/ricetta.py', 'platform = "web"\n'],
   ["nessun segno di conflitto", 'strumenti/guasto.sh', `echo prima\n${'<'.repeat(7)} HEAD\necho mia\n${'='.repeat(7)}\n${'>'.repeat(7)} loro\n`],
   ['nessuna chiave', 'servizi/guasto.gd', `extends Node\nconst C: String = "x"\n# to${'ken'} = "abcdefghijklmnop1234"\n`],
 ];

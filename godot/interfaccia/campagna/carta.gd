@@ -30,6 +30,7 @@ var rotta: Array[Vector2] = []                ## i punti della guerra, in ordine
 var rotta_fatta: int = 0                      ## fin dove la linea è piena
 var occupati: Array[Rect2] = []               ## dove stanno le targhe: lì i nomi dei luoghi non si scrivono
 var punto: float = 1.0
+var cerchiato: Vector2 = Vector2.INF          ## il luogo che qualcuno ha segnato con un tondo: il suo nome si scrive più in là
 
 var _fondo: ColorRect = ColorRect.new()
 var _segni: Control = Control.new()
@@ -65,7 +66,7 @@ func dove(luogo: Vector2, alla_meta: bool = false) -> Vector2:
 
 
 ## porta i punti dentro `posto` (in unità del controllo), larghi il più possibile, senza mai uscire dall'immagine
-func inquadra(punti: Array[Vector2], posto: Rect2, subito: bool = false) -> void:
+func inquadra(punti: Array[Vector2], posto: Rect2, subito: bool = false, secondi: float = PASSAGGIO) -> void:
 	var r: Rect2 = Rect2(Vector2(punti[0].x, mercatore(punti[0].y)), Vector2.ZERO)
 	for l: Vector2 in punti:
 		r = r.expand(Vector2(l.x, mercatore(l.y)))
@@ -84,7 +85,7 @@ func inquadra(punti: Array[Vector2], posto: Rect2, subito: bool = false) -> void
 		_porta(1.0, meta_centro, meta_scala)
 		return
 	_moto = create_tween()
-	_moto.tween_method(_porta.bind(centro, scala), 0.0, 1.0, PASSAGGIO).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_moto.tween_method(_porta.bind(centro, scala), 0.0, 1.0, secondi).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 
 func _porta(quanto: float, da_centro: Vector2, da_scala: float) -> void:
@@ -123,8 +124,9 @@ func _disegna_segni() -> void:
 	for l: Array in LUOGHI:
 		var qui: Vector2 = dove(l[1])
 		var largo: float = font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
+		var stacco: float = (26.0 if cerchiato.is_finite() and dove(cerchiato).distance_to(qui) < 14.0 * punto else 6.0) * punto
 		for lato: float in [1.0, -1.0]:   # a destra del punto, o a sinistra se lì è occupato
-			var x: float = qui.x + 6.0 * punto if lato > 0.0 else qui.x - 6.0 * punto - largo
+			var x: float = qui.x + stacco if lato > 0.0 else qui.x - stacco - largo
 			var r: Rect2 = Rect2(x, qui.y - corpo * 0.65, largo, corpo * 1.3)
 			if not bordo.encloses(r) or presi.any(func(o: Rect2) -> bool: return o.intersects(r)):
 				continue

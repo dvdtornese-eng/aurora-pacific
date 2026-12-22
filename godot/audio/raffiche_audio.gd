@@ -74,6 +74,14 @@ func aggiorna(ora: float, ascolto: Vector3, partita: Partita) -> void:
 			r.strato.regola(pool, 1.0, r.tono, r.pos)
 
 
+## chi gioca sta sparando adesso
+func sparo_io() -> bool:
+	for r: Raffica in in_corso.values():
+		if r.mia:
+			return true
+	return false
+
+
 func ferma() -> void:
 	for r: Raffica in in_corso.values():
 		r.strato.ferma(pool)

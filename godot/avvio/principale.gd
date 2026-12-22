@@ -17,6 +17,7 @@ const SCENE: Dictionary[StringName, String] = {
 }
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
+const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso, come FINALE: nominano la battaglia, e all’apertura si leggerebbe tutta
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
@@ -106,7 +107,7 @@ func _fai_arrivare() -> bool:
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
 	var id: StringName = StringName(missione["id"])
-	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
+	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]), id)
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)
@@ -224,6 +225,8 @@ func _comincia_il_volo() -> void:
 		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
+	if missione.has("scuola"):
+		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
 	var via: String = FILMATI % missione.get("id", "")
 	if FileAccess.file_exists(via):
 		var f: Filmato = Filmato.da_file(via)

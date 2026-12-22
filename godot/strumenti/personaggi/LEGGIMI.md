@@ -10,7 +10,7 @@ giapponesi. Il gioco trova la voce da solo (`Battuta.lingua_di`). Una missione s
 
 1. **`missioni.py`** dice, missione per missione, quante battute sono senza voce, hanno il testo cambiato o sono state tolte dalla campagna. Non tocca niente.
 2. **`missioni.py --copione <id> > <id>.txt`** scrive il copione da completare: in testa chi ha quale voce (il capo è sempre `am_michael`, il volto del
-   briefing; due persone della stessa missione non possono avere la stessa voce), poi per ogni battuta chi parla, il testo inglese e italiano, e la riga da riempire:
+   briefing; due persone della stessa missione non possono avere la stessa voce) e che cosa c'è alle spalle (`sfondo=ponte` di una portaerei o `campo` di volo: controllare da dove si parte), poi per ogni battuta chi parla, il testo inglese e italiano, e la riga da riempire:
    `chiave | come si recita | es | fr | de | ja | pt`, con ` // ` fra una frase e l'altra. Se il testo è solo cambiato, la riga è già piena con le traduzioni vecchie.
 3. **`missioni.py --scrivi <id>.txt`** controlla il copione e lo mette in `personaggi/voci/battute.json`. Inglese e italiano li prende dalla campagna: qui non si scrivono mai.
    Segna la missione come `provvisorie`: si toglie quando Davide l'ha ascoltata e dice che va bene.
@@ -66,7 +66,8 @@ e mezzo. Seta, funi e ombre spente stanno in `personaggi/paracadute/calotta.tscn
 
 **La luce sta nei colori.** Sul palco non ci sono luci: `volto.gdshader` prende il colore già illuminato e ci aggiunge ciò che cambia muovendosi (riflessi, contorno, occhi, un ritocco quando la testa
 gira). Così la pelle è la stessa nel browser, sul telefono e sul Mac, e al telefono costa poco. Le direzioni delle luci sono scritte in due posti che devono restare uguali: `pelle.luci()` e
-`personaggi/palco/luce.gdshaderinc`. Chi cambia una luce ricuoce i volti e rifà i ponti: `ponte.py usa godot/personaggi/palco/ponte-usa.webp` (e `giap`), lo sfondo sfocato fatto con le navi e gli aerei del gioco.
+`personaggi/palco/luce.gdshaderinc`. Chi cambia una luce ricuoce i volti e rifà gli sfondi sfocati, fatti con ciò che c'è nel gioco:
+`ponte.py usa godot/personaggi/palco/ponte-usa.webp` (e `giap`) e `ponte.py campo-usa godot/personaggi/palco/campo-usa.webp` (e `campo-giap`).
 
 Trappole: Blender 5.3 crea le forme già accese, e la luce si cuoceva su una smorfia; Meshy ha i punti doppi lungo i tagli della mappa, e la pelle veniva a toppe; senza riflessi Blender scrive
 ruvidezza 1 dappertutto; Godot non riprende le immagini da un `.glb` rifatto se accanto ci sono quelle di prima (le scrive `esporta.py`).

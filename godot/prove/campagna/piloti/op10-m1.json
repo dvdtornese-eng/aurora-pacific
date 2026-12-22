@@ -1,0 +1,79 @@
+{
+ "passi": [
+  {
+   "finche": "ordine",
+   "fai": "mitraglia",
+   "su": [
+    "riva_1",
+    "riva_2",
+    "riva_3",
+    "riva_4",
+    "riva_5",
+    "riva_6",
+    "riva_7",
+    "riva_8"
+   ],
+   "quota": 90
+  },
+  {
+   "dopo": "salgono",
+   "fai": "mitraglia",
+   "su": [
+    "monte",
+    "cava",
+    "mortaio_1",
+    "mortaio_2",
+    "mortaio_3",
+    "mortaio_4",
+    "campo_1",
+    "campo_2",
+    "campo_3"
+   ],
+   "quota": 150
+  },
+  {
+   "dopo": "apre_cava",
+   "finche": "salgono",
+   "fai": "mitraglia",
+   "su": [
+    "cava",
+    "monte",
+    "mortaio_1",
+    "mortaio_2",
+    "mortaio_3",
+    "mortaio_4"
+   ],
+   "quota": 150
+  },
+  {
+   "dopo": "apre_monte",
+   "finche": "salgono",
+   "fai": "mitraglia",
+   "su": [
+    "monte",
+    "mortaio_1",
+    "mortaio_2",
+    "mortaio_3",
+    "mortaio_4"
+   ],
+   "quota": 150
+  },
+  {
+   "dopo": "ordine",
+   "finche": "salgono",
+   "fai": "mitraglia",
+   "su": [
+    "mortaio_1",
+    "mortaio_2",
+    "mortaio_3",
+    "mortaio_4"
+   ],
+   "quota": 150
+  },
+  {
+   "fai": "vai",
+   "dove": "mare",
+   "quota": 600
+  }
+ ]
+}

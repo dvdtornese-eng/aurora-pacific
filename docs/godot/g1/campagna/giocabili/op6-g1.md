@@ -29,8 +29,8 @@
 | tre | 1 a6m | -65, +60, +8 da giocatore |  | 240 | 84 | segui giocatore |
 | altri | 3 a6m | -250, -420, +260 da comandante |  | 240 | 84 | scorta comandante |
 | primi | 4 f4f | 4900, -13300 | 4200 | 64 | 125 | attacca seconda, terza |
-| tuffo | 2 f4f | 11500, -17500 | 4100 | 240 | 140 | attacca seconda |
-| asso | 1 f4f | 6500, -15600 | 1300 | 250 | 135 | attacca terza |
+| tuffo | 2 f4f | 11500, -17500 | 4100 | 240 | 170 | attacca seconda |
+| asso | 1 f4f | 6500, -15600 | 1300 | 250 | 160 | attacca terza |
 | ultimi | 3 f4u | -6500, -7000 | 1300 | 335 | 130 | attacca sette |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
@@ -61,60 +61,62 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:49 | entra tuffo |  |
 | 0:49 |  | coda: «Altri due dietro di noi, scendono! Non li tiene nessuno!» |
 | 0:58 | cade tuffo (giocatore) |  |
-| 0:58 |  | capo: «Hanno mollato. Continua a scendere!» |
-| 1:01 |  | capo: «Le navi sparano. Passateci in mezzo, non virate.» |
+| 0:58 |  | capo: «Hanno mollato i bombardieri. Adesso raggiungili!» |
+| 1:03 |  | capo: «Le navi sparano. Passateci in mezzo, non virate.» |
 | 1:20 |  | capo: «Si tuffano! Giù con loro, accanto a loro!» |
 | 1:20 | comincia la fase picchiata |  |
 | 1:20 | comincia la fase picchiata |  |
 | 1:20 | nuovo obiettivo: giu |  |
+| 1:45 |  | coda: «Ti vedo! In picchiata io guardo il cielo. E ci sei tu!» |
+| 1:45 | obiettivo riuscito: giu |  |
 | 1:50 | cade comandante (copione) |  |
-| 1:55 |  | coda: «Ti vedo! In picchiata io guardo il cielo. E ci sei tu!» |
+| 1:55 |  | coda: «La petroliera brucia! Il comandante... non l'ho visto risalire.» |
 | 1:55 | nave colpita kanawha (copione) |  |
 | 1:55 | nave colpita kanawha (copione) |  |
 | 1:55 | nave colpita kanawha (copione) |  |
-| 1:55 | obiettivo riuscito: giu |  |
+| 2:01 |  | capo: «Adesso sono bassi e lenti, tutti verso ovest. Il nostro lavoro è questo.» |
 | 2:01 | comincia la fase uscita |  |
-| 2:02 |  | coda: «La petroliera brucia! Il comandante... non l'ho visto risalire.» |
-| 2:07 |  | capo: «Adesso sono bassi e lenti, tutti verso ovest. Il nostro lavoro è questo.» |
+| 2:07 |  | coda: «C'è una riga bianca dietro di noi. È benzina. Bella, però.» |
 | 2:07 | punto di ripresa |  |
 | 2:07 | perde carburante sette |  |
 | 2:07 | nuovo obiettivo: sette |  |
 | 2:09 | entra asso |  |
-| 2:12 |  | coda: «C'è una riga bianca dietro di noi. È benzina. Bella, però.» |
+| 2:15 |  | coda: «Dietro, a destra! È uno solo. Uno contro tutti noi!» |
 | 2:16 | comincia la fase asso |  |
-| 2:17 |  | coda: «Dietro, a destra! È uno solo. Uno contro tutti noi!» |
-| 2:23 |  | capo: «Si gira contro di te. Questo sa volare.» |
-| 2:31 |  | coda: «Non molla. Quasi mi piace.» |
-| 2:34 | perde carburante asso |  |
-| 2:34 | entra ultimi |  |
-| 2:35 |  | capo: «Fuma. Se ne torna verso Tulagi. Lascialo andare.» |
-| 2:44 |  | capo: «Corsair, da sinistra, bassi! Tre!» |
-| 2:44 | comincia la fase ultimi |  |
-| 2:51 |  | coda: «Ho finito i colpi. Li miro lo stesso, così non lo sanno.» |
-| 3:09 |  | coda: «Tre puntini, in fila. Hanno imparato ad aspettare.» |
-| 3:22 |  | coda: «Sono qui dietro! Gli vedo la faccia!» |
-| 3:38 |  | capo: «Sette. Sette, rispondi.» |
-| 3:38 | cade sette (copione) |  |
-| 3:38 | obiettivo fallito: sette |  |
-| 4:02 |  | capo: «Uno dei primi è giù. In acqua.» |
-| 4:02 | cade prima (copione) |  |
+| 2:21 |  | capo: «Si gira contro di te. Questo sa volare.» |
+| 2:29 |  | coda: «Non molla. Quasi mi piace.» |
+| 2:33 | perde carburante asso |  |
+| 2:33 | entra ultimi |  |
+| 2:33 |  | capo: «Fuma. Se ne torna verso Tulagi.» |
+| 2:38 |  | capo: «È finito in acqua. Agita un braccio, è vivo. Lascialo stare.» |
+| 2:38 | cade asso (copione) |  |
+| 2:43 | comincia la fase ultimi |  |
+| 2:43 |  | capo: «Corsair, da sinistra, bassi! Tre!» |
+| 2:50 |  | coda: «Ho finito i colpi. Li miro lo stesso, così non lo sanno.» |
+| 3:08 |  | coda: «Tre puntini, in fila. Hanno imparato ad aspettare.» |
+| 3:20 |  | coda: «Sono qui dietro! Gli vedo la faccia!» |
+| 3:36 |  | capo: «Sette. Sette, rispondi.» |
+| 3:36 | cade sette (copione) |  |
+| 3:36 | obiettivo fallito: sette |  |
+| 4:00 |  | capo: «Uno dei primi è giù. In acqua.» |
+| 4:00 | cade prima (copione) |  |
 | 4:07 |  | io: «Mi hanno preso. Vola ancora. Niente strappi, adesso.» |
-| 4:14 |  | capo: «Tornano indietro. È finita. Rallentate, restate con loro.» |
-| 4:14 | comincia la fase silenzio |  |
-| 4:20 |  | io: «Il muso adesso non me lo guarda più nessuno.» |
-| 4:28 |  | capo: «Contate i bombardieri.» |
-| 4:29 | obiettivo riuscito: scorta |  |
-| 4:29 | esito: vittoria |  |
-| 4:32 |  | capo: «Ricontateli.» |
+| 4:13 |  | capo: «Tornano indietro. È finita. Rallentate, restate con loro.» |
+| 4:13 | comincia la fase silenzio |  |
+| 4:19 |  | io: «Il muso adesso non me lo guarda più nessuno.» |
+| 4:27 |  | capo: «Contate i bombardieri.» |
+| 4:28 | obiettivo riuscito: scorta |  |
+| 4:28 | esito: vittoria |  |
+| 4:31 |  | capo: «Ricontateli.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 2:47 | 0 | 100% | 0 |
+| fermo | sconfitta | 3:15 | 0 | 100% | 0 |
 | scarso | sconfitta | 4:24 | 2 | 34% | 0 |
-| medio | vittoria | 4:38 | 2 | 59% | 2 |
-| bravo | vittoria | 3:58 | 7 | 81% | 3 |
+| medio | vittoria | 4:37 | 2 | 59% | 2 |
+| bravo | vittoria | 3:55 | 7 | 81% | 3 |
 | abbattuto | sconfitta | 2:45 | 3 | 0% | 0 |
 
 ## Che cosa è storico
