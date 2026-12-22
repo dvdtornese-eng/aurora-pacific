@@ -137,12 +137,13 @@ func prova_op10_g2_le_nuvole_e_l_asashimo() -> void:
 		b.passo_n += 1
 		for g: StringName in uscite:
 			var suo: Aereo = b.primo_di(g)
-			if suo != null and suo.pos.y > 660.0 and suo.pos.y < 900.0 and not b.storia.scattati.has(uscite[g]) and b.passo_n % 6 == 0:
+			if suo != null and suo.pos.y > 660.0 and suo.pos.y < 820.0 and not b.storia.scattati.has(uscite[g]) and b.passo_n % 6 == 0:
 				var conti: Array = dentro.get_or_add(g, [0, 0])
 				conti[0] += int(b.mondo.nuvola(suo.pos, b.secondi()) > 0.1)
 				conti[1] += 1
 	for g: StringName in uscite:
 		var conti: Array = dentro.get(g, [0, 1])
-		verifica(conti[0] > conti[1] * 0.6, "op10-g2: «%s» scende da dentro una nuvola (%d su %d)" % [g, conti[0], conti[1]])
+		# un decimo di secondo l'uno; il resto del tempo è lui che scarta, se chi gioca gli è già addosso
+		verifica(conti[0] >= 25, "op10-g2: «%s» prima di uscire sta dentro una nuvola almeno due secondi e mezzo (%d decimi su %d)" % [g, conti[0], conti[1]])
 	uguale(b.esito, &"vittoria", "op10-g2: chi tira dritto verso casa ha finito il suo turno")
 	verifica(b.storia.scattati.has(&"oltre") and not b.storia.scattati.has(&"via_f"), "op10-g2: l'Asashimo resta indietro")
