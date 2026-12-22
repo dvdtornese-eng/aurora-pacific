@@ -1,0 +1,292 @@
+{
+ "nota_volo": [
+  "Valori di riserva scritti a memoria, senza fonte consultata [DA VERIFICARE]: valgono solo dove dati/storici.json non ha il numero.",
+  "Maneggio (cd0, mach_critico, v_duro_ms, giratore_rollio, frequenze, coppia, curva di rollio IAS km/h -> gradi/s): stime di lavoro tratte a memoria da rapporti NACA e da Loftin (NASA SP-468), non ricontrollate [DA VERIFICARE].",
+  "motori = numero di motori; le potenze di riserva sono la somma. storico = nomi con cui cercare l'aereo in storici.json. L'id g3m del gioco è il G4M (in storici.json «G3M» è il Nell, un altro aereo).",
+  "Dove storici.json ha lo stallo senza posizione dei flap, il CLmax ricavato può risultare alto (tbf, f6f, p38, sbd): [DA VERIFICARE]."
+ ],
+ "nota_sagome": "Volumi di collisione (non modelli) in assi dell aereo: x destra, y alto, -z avanti, metri, origine sull asse delle eliche a metà lunghezza. parti: capsula (p0,p1,r) o scatola (c, meta = mezze misure, x/y = assi se inclinata). g3m = G4M. Misure: controlla-forma.mjs del commit 962fff2 per f4u f6f(da scheda) p51 p38 p47 sbd tbf a6m; b25 g3m da prova-regressioni.mjs; b17 b5n d3a e la posizione interna delle parti [DA VERIFICARE]. struttura: robustezza (moltiplica i punti di ogni parte), corazze in mm di acciaio equivalente [DA VERIFICARE], autosigillanti (A6M, G4M, B5N, D3A no).",
+ "meta": {
+  "unita": "SI: kg, m, m2, kW, m/s, gradi/s. 'v' null = non trovato [DA VERIFICARE].",
+  "conversioni": "Dalle unità della fonte: 1 lb=0,45359237 kg; 1 hp=0,745699872 kW; 1 mph=0,44704 m/s; 1 kn=0,514444 m/s; 1 ft/min=0,00508 m/s; 1 ft2=0,09290304 m2.",
+  "velocita": "Vmax sono velocità vere (TAS); stallo, vne e rollio sono indicate (IAS/CAS) se non scritto altrimenti.",
+  "campi": "rollio_gradi_s: lista di punti {v, ias_ms}; virata: raggio in m (se documentato); potenze dei plurimotori: totale dei motori; i conteggi delle armi sono in quante e colpi_totali.",
+  "tipo_fonte": "primaria = documento del tempo (rapporto, scheda o manuale); ripiego = museo, sito o enciclopedia di oggi."
+ },
+ "fonti": {
+  "SAC_F6F5": {
+   "titolo": "Standard Aircraft Characteristics F6F-5 Hellcat (NAVAER 1335)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1949-1950",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/f6f/f6f-5.pdf",
+   "tipo": "primaria"
+  },
+  "ACP_F4U1D": {
+   "titolo": "Airplane Characteristics & Performance F4U-1D/-1C (NAVAER 1519A)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1945",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/f4u/f4u-1d-acp.pdf",
+   "tipo": "primaria"
+  },
+  "T15342": {
+   "titolo": "Flight Tests on the North American P-51D, AAF 44-15342 (Memo TSCEP5E-1908)",
+   "ente": "USAAF, Wright Field",
+   "anno": "1945",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/mustang/p51d-15342.html",
+   "tipo": "primaria"
+  },
+  "IIS85": {
+   "titolo": "Informational Intelligence Summary No. 85, Flight Characteristics of the Japanese Zero Fighter",
+   "ente": "USAAF Intelligence Service",
+   "anno": "1942",
+   "indirizzo": "https://en.wikisource.org/wiki/Informational_Intelligence_Summary_No._85",
+   "tipo": "primaria"
+  },
+  "WIKI_P51": {
+   "titolo": "North American P-51 Mustang (ripiego dichiarato)",
+   "ente": "Wikipedia",
+   "anno": "2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang",
+   "tipo": "ripiego"
+  },
+  "F4U_MAN": {
+   "titolo": "F4U Pilot's Handbook AN 01-45HA-1",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944-1945",
+   "indirizzo": "https://www.vmfa251.org/pdffiles/Corsair%20Manual.pdf",
+   "tipo": "primaria"
+  },
+  "HELLCAT_MAN": {
+   "titolo": "Pilot's Handbook F6F Hellcat, AN 01-85FB-1 (copia non ufficiale)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944-1945",
+   "indirizzo": "https://macos.retro-os.live/jdownloads/MacOS%20Files/Games/h/Hellcats_Handbook.pdf",
+   "tipo": "primaria"
+  },
+  "NACA868": {
+   "titolo": "NACA Report 868, Summary of Lateral-Control Research (T. Toll), figura 47",
+   "ente": "NACA",
+   "anno": "1947",
+   "indirizzo": "https://ntrs.nasa.gov/api/citations/19930090943/downloads/19930090943.pdf",
+   "tipo": "primaria"
+  },
+  "AAF_PERF44": {
+   "titolo": "Performance Data on Fighter Aircraft",
+   "ente": "USAAF Materiel Command",
+   "anno": "1944",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/mustang/Performance_Data_on_Fighter_Aircraft.pdf",
+   "tipo": "primaria"
+  },
+  "PROF129": {
+   "titolo": "Profile Publications 129, Mitsubishi A6M2 Zero-Sen",
+   "ente": "Profile Publications",
+   "anno": "1966 circa",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-129---Mitsubishi-A6M2-Zero-Sen.pdf",
+   "tipo": "ripiego"
+  },
+  "AEROPEDIA_A6M": {
+   "titolo": "Mitsubishi A6M Zero-Sen",
+   "ente": "aeropedia.com.au (D. C. Eyre)",
+   "anno": "2019",
+   "indirizzo": "https://aeropedia.com.au/content/mitsubishi-a6m-zero-sen",
+   "tipo": "ripiego"
+  },
+  "ACP_SBD5": {
+   "titolo": "Airplane Characteristics & Performance SBD-5 (NAVAER 1335A)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944",
+   "indirizzo": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/naval-aircraft/pdfs/sbd-5.pdf",
+   "tipo": "primaria"
+  },
+  "P38J_WF": {
+   "titolo": "Flight test P-38J 42-67869, Memorandum Report Eng-47-1706-A",
+   "ente": "USAAF, Wright Field",
+   "anno": "1944",
+   "indirizzo": "https://wwiiaircraftperformance.com/org/p-38/p-38-67869.html",
+   "tipo": "primaria"
+  },
+  "MOF_P38L": {
+   "titolo": "Lockheed P-38L Lightning",
+   "ente": "Museum of Flight",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.museumofflight.org/Exhibits-and-Events/Aircraft/lockheed-p-38l-lightning",
+   "tipo": "ripiego"
+  },
+  "P47_MAN": {
+   "titolo": "Pilot's manual Republic P-47, T.O. 01-65BC-1",
+   "ente": "USAAF",
+   "anno": "1943-1945",
+   "indirizzo": "https://mildepot.wordpress.com/wp-content/uploads/2010/12/pilot__s_manual_for_republic_p-47_thunderbolt.pdf",
+   "tipo": "primaria"
+  },
+  "NMUSAF_P47": {
+   "titolo": "Republic P-47D (Razorback) fact sheet",
+   "ente": "National Museum of the US Air Force",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version",
+   "tipo": "ripiego"
+  },
+  "ACP_TBF1": {
+   "titolo": "Airplane Characteristics & Performance TBF-1 / TBF-1C",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1943",
+   "indirizzo": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/naval-aircraft/pdfs/tbf-1.pdf",
+   "tipo": "primaria"
+  },
+  "TBF_MAN": {
+   "titolo": "Pilot's Handbook TBF-1 / TBM-1",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1943",
+   "indirizzo": "https://www.docdroid.net/ZK8E2iA/grumman-tbf-1tbm-1-pilots-handbook-pdf",
+   "tipo": "primaria"
+  },
+  "B25J_CS": {
+   "titolo": "B-25J Characteristics Summary",
+   "ente": "US Air Force",
+   "anno": "1950",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/B-25/B-25J_Characteristics_Summary.pdf",
+   "tipo": "primaria"
+  },
+  "B25_MAN": {
+   "titolo": "Pilot's Flight Operating Instructions B-25C/D, T.O. 01-60GB-1",
+   "ente": "USAAF",
+   "anno": "1942-1943",
+   "indirizzo": "http://www.airwar.ru/other/manuals/[aviation]%20-%20[manuals]%20-%20B-25%20Pilots%20Manual.pdf",
+   "tipo": "primaria"
+  },
+  "NNAM_B25": {
+   "titolo": "B-25J Mitchell",
+   "ente": "National Naval Aviation Museum / NHHC",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/b/b-25j-mitchell.html",
+   "tipo": "ripiego"
+  },
+  "B17E_WF": {
+   "titolo": "Prove di accettazione B-17E 41-2399 (PHQ-M-19-1315-A)",
+   "ente": "USAAF, Wright Field",
+   "anno": "1941",
+   "indirizzo": "https://wwiiaircraftperformance.com/org/B-17/B-17.html",
+   "tipo": "primaria"
+  },
+  "B17_PTM": {
+   "titolo": "Pilot Training Manual for the B-17 Flying Fortress",
+   "ente": "USAAF",
+   "anno": "1943-1945",
+   "indirizzo": "https://archive.org/stream/50-13/Pilot%20Training%20Manual%20for%20the%20B-17%20Flying%20Fortress_djvu.txt",
+   "tipo": "primaria"
+  },
+  "PROF77": {
+   "titolo": "Profile Publications 77, Boeing B-17E & F",
+   "ente": "Profile Publications",
+   "anno": "1966 circa",
+   "indirizzo": "http://www.jets-are-for-kids.ch/pdf/boeing_b17e-f_ProfilePublications_77.pdf",
+   "tipo": "ripiego"
+  },
+  "PROF210": {
+   "titolo": "Profile Publications 210, Mitsubishi G4M",
+   "ente": "Profile Publications",
+   "anno": "1971 circa",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-210---Mitsubishi-G4M-Betty.pdf",
+   "tipo": "ripiego"
+  },
+  "PACW_G4M": {
+   "titolo": "G4M Betty, technical information",
+   "ente": "Pacific Wrecks",
+   "anno": "[senza data]",
+   "indirizzo": "http://pacificwrecks.com/aircraft/g4m/tech.html",
+   "tipo": "ripiego"
+  },
+  "AIRPAGES_G4M": {"titolo": "Mitsubishi G4M", "ente": "airpages.ru", "anno": "[senza data]", "indirizzo": "http://airpages.ru/eng/jp/g4m.shtml", "tipo": "ripiego"},
+  "TAIC": {
+   "titolo": "TAIC Manual No.1, Japanese Aircraft Performance & Characteristics (dati calcolati, testo letto con OCR)",
+   "ente": "Technical Air Intelligence Center",
+   "anno": "1944-1945",
+   "indirizzo": "https://archive.org/details/japanese-aircraft-performance-characteristics-taic-manual",
+   "tipo": "primaria"
+  },
+  "PHAM_B5N": {
+   "titolo": "Nakajima B5N2 Kate",
+   "ente": "Pearl Harbor Aviation Museum",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.pearlharboraviationmuseum.org/news/blog-archives/nakajima-b5n2-kate-type-97-3-carrier-attack-aircraft-at-pearl-harbor",
+   "tipo": "ripiego"
+  },
+  "PROF241": {
+   "titolo": "Profile Publications 241, Aichi D3A / Yokosuka D4Y",
+   "ente": "Profile Publications",
+   "anno": "1971 circa",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-241---Aichi-D3A-Yokosuka-D4Y.pdf",
+   "tipo": "ripiego"
+  },
+  "TOW_D3A": {
+   "titolo": "Aichi D3A Val",
+   "ente": "TracesOfWar",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.tracesofwar.com/articles/7913/Aichi-D3A-Val.htm",
+   "tipo": "ripiego"
+  },
+  "KGB_G3M": {
+   "titolo": "G3M Nell",
+   "ente": "Pacific War Online Encyclopedia (K. Budge)",
+   "anno": "[senza data]",
+   "indirizzo": "http://pwencycl.kgbudge.com/G/3/G3M_Nell.htm",
+   "tipo": "ripiego"
+  },
+  "NMUSAF_C47": {
+   "titolo": "Douglas C-47D Skytrain fact sheet",
+   "ente": "National Museum of the US Air Force",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196271/douglas-c-47d-skytrain",
+   "tipo": "ripiego"
+  },
+  "HURL_AC47": {
+   "titolo": "AC-47 Spooky fact sheet (cellula C-47)",
+   "ente": "US Air Force, Hurlburt Field",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.hurlburt.af.mil/About-Us/Fact-Sheets/Fact-Sheets/Article/204592/ac-47-spooky",
+   "tipo": "ripiego"
+  },
+  "C47_MAN": {
+   "titolo": "Flight Operating Instructions C-47 / C-47A, AN 01-40NC-1",
+   "ente": "US Air Force",
+   "anno": "1951",
+   "indirizzo": "http://www.usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/41-c-47?download=169:an-01-40nc-1-handbook-flight-operating-instructions-c-47-c-47a-02-11-1951",
+   "tipo": "primaria"
+  },
+  "P51_MAN": {
+   "titolo": "Pilot Training Manual for the P-51 Mustang, AAF Manual 51-127-5",
+   "ente": "USAAF",
+   "anno": "1945",
+   "indirizzo": "http://www.armyaircorpsmuseum.org/docs/p51-training-manual.pdf",
+   "tipo": "primaria"
+  },
+  "NHHC_A6M": {
+   "titolo": "A6M2 Zero (scheda)",
+   "ente": "National Naval Aviation Museum / NHHC",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/a/a6m2-zero0.html",
+   "tipo": "ripiego"
+  },
+  "SKYT_P47": {
+   "titolo": "Republic P-47D (scheda)",
+   "ente": "skytamer.com",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.skytamer.com/Republic_F-047D-25.html",
+   "tipo": "ripiego"
+  },
+  "NASM_F4U": {
+   "titolo": "Vought F4U-1D Corsair (scheda dell'oggetto)",
+   "ente": "Smithsonian National Air and Space Museum",
+   "anno": "[senza data]",
+   "indirizzo": "https://airandspace.si.edu/collection-objects/vought-f4u-1d-corsair/nasm_A19610124000",
+   "tipo": "ripiego"
+  },
+  "NASM_G4M": {
+   "titolo": "Mitsubishi G4M3 Betty (scheda, con storia della G4M)",
+   "ente": "Smithsonian National Air and Space Museum",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.si.edu/object/mitsubishi-g4m3-model-34-betty:nasm_A19600336000",
+   "tipo": "ripiego"
+  }
+ }
+}

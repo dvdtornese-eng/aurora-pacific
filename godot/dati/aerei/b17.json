@@ -1,0 +1,218 @@
+{
+ "id": "b17",
+ "nome": "Boeing B-17E Flying Fortress",
+ "nazione": "USA",
+ "volo": {
+  "nota": "maneggio e valori senza fonte: stime di gioco per analogia con b25 e g4m [DA VERIFICARE]; i dati di «storico» vincono",
+  "motori": 4,
+  "massa_combattimento_kg": 18262,
+  "superficie_alare_m2": 131.92,
+  "apertura_m": 31.63,
+  "potenza_emergenza_kw": 3580,
+  "potenza_militare_kw": 3400,
+  "vmax_livello_mare_ms": 112,
+  "vmax_quota_ms": 141.7,
+  "quota_vmax_m": 7600,
+  "salita_iniziale_ms": 7.3,
+  "stallo_pulito_ms": 47.4,
+  "cd0": 0.027,
+  "mach_critico": 0.62,
+  "v_duro_ms": 125,
+  "giratore_rollio": 0.16,
+  "wn_beccheggio": 1.4,
+  "wn_imbardata": 1.2,
+  "coppia": 0.0,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 14], [300, 20], [450, 14]]
+ },
+ "armamento": {
+  "gruppi": [],
+  "torrette": [
+   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.9, -3.5], "asse": [0, 1, 0.2], "cos": 0.1, "canne": 2, "colpi": 800, "portata": 480},
+   {"nome": "BALL TURRET", "arma": "m2_50_dif", "pos": [0, -1.4, 0.5], "asse": [0, -1, 0.3], "cos": 0.1, "canne": 2, "colpi": 500, "portata": 480},
+   {"nome": "TAIL GUN", "arma": "m2_50_dif", "pos": [0, 0.9, 10.5], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 2, "colpi": 600, "portata": 480},
+   {
+    "nome": "LEFT WAIST GUN",
+    "arma": "m2_50_dif",
+    "pos": [-1.2, 0.3, 3.5],
+    "asse": [-1, 0, 0.4],
+    "cos": 0.5,
+    "canne": 1,
+    "colpi": 300,
+    "portata": 480
+   },
+   {"nome": "RIGHT WAIST GUN", "arma": "m2_50_dif", "pos": [1.2, 0.3, 3.5], "asse": [1, 0, 0.4], "cos": 0.5, "canne": 1, "colpi": 300, "portata": 480}
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 31.62, "lunghezza": 22.66, "altezza": 5.82},
+  "struttura": {
+   "robustezza": 3.6,
+   "autosigillanti": true,
+   "corazza_pilota": 12.0,
+   "parabrezza": 20.0,
+   "corazza_motore": 6.0,
+   "liquido": false,
+   "g_rottura": 6.0,
+   "piloti": 2,
+   "estintore": true
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-7.4, 0.0, -4.8], "p1": [-7.4, 0.0, -3.3], "r": 0.75},
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-3.4, 0.0, -4.8], "p1": [-3.4, 0.0, -3.3], "r": 0.75},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [3.4, 0.0, -4.8], "p1": [3.4, 0.0, -3.3], "r": 0.75},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [7.4, 0.0, -4.8], "p1": [7.4, 0.0, -3.3], "r": 0.75},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 1.0, -7.0], "p1": [0, 1.0, -5.6], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -10.53], "p1": [0, 0.0, -4.8], "r": 1.15},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.8], "p1": [0, 0.18, 9.93], "r": 0.713},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.668, 0.046, -2.07],
+    "meta": [3.518, 0.17, 1.982],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-11.998, 0.559, -2.166],
+    "meta": [3.812, 0.11, 1.161],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-12.075, 0.564, -0.639],
+    "meta": [2.973, 0.07, 0.366],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.668, 0.046, -2.07],
+    "meta": [3.518, 0.17, 1.982],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [11.998, 0.559, -2.166],
+    "meta": [3.812, 0.11, 1.161],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [12.075, 0.564, -0.639],
+    "meta": [2.973, 0.07, 0.366],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.4, -0.113, -2.32],
+    "meta": [1.0, 0.15, 1.1],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.4, -0.113, -2.32],
+    "meta": [1.0, 0.15, 1.1],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.4, 0.097, -2.32],
+    "meta": [1.0, 0.15, 1.0],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.4, 0.097, -2.32],
+    "meta": [1.0, 0.15, 1.0],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-10.0, 0.419, -2.32],
+    "meta": [1.4, 0.15, 0.8],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [10.0, 0.419, -2.32],
+    "meta": [1.4, 0.15, 0.8],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-3.3, 0.3, 8.46], "meta": [3.2, 0.08, 0.81]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-3.3, 0.3, 9.81], "meta": [3.2, 0.06, 0.54]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [3.3, 0.3, 8.46], "meta": [3.2, 0.08, 0.81]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [3.3, 0.3, 9.81], "meta": [3.2, 0.06, 0.54]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 2.1, 8.28], "meta": [0.07, 1.8, 1.08]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 2.1, 10.08], "meta": [0.06, 1.8, 0.72]}
+  ]
+ },
+ "storico": {
+  "variante": "B-17E (le note indicano dove il dato è del B-17F)",
+  "massa_combattimento_kg": {"v": 18262, "fonte": "B17E_WF", "note": "peso di progetto della prova; massimo di progetto del B-17F 48726 lb"},
+  "massa_vuoto_kg": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "superficie_alare_m2": {"v": 131.92, "fonte": "PROF77"},
+  "apertura_m": {"v": 31.63, "fonte": "PROF77"},
+  "lunghezza_m": {"v": 22.5, "fonte": "PROF77", "note": "OCR incerto; B-17F 74 ft 9 in"},
+  "potenza_decollo_kw": {"v": 3580, "fonte": "B17E_WF", "quota_m": 0, "note": "totale quattro motori R-1820-65"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 141.7, "fonte": "B17E_WF", "quota_m": 7681, "note": "1200 hp per motore; 289 mph a 15000 ft"},
+  "salita_iniziale_ms": {"v": 7.3, "fonte": "B17E_WF", "note": "1000 hp per motore"},
+  "stallo_pulito_ms": {"v": 47.4, "fonte": "B17_PTM", "massa_kg": 20412, "note": "IAS, senza potenza, B-17F (il suo anemometro legge alto; sul B-17G 95 mph)"},
+  "stallo_flap_ms": {"v": 40.7, "fonte": "B17_PTM", "massa_kg": 20412, "note": "IAS, flap tutti giù, carrello su, B-17F (B-17G 84)"},
+  "vne_ms": {
+   "v": 120.7,
+   "fonte": "B17_PTM",
+   "note": "IAS, B-17F con equilibratori modificati; 305 mph con anche lo stabilizzatore rinforzato; 220 mph senza modifiche"
+  },
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 10973, "fonte": "B17E_WF", "note": "circa, quota con 100 ft/min"},
+  "armi": [
+   {
+    "arma": "Browning M2 12,7 mm (torrette, fianchi e coda)",
+    "quante": {"v": 8, "fonte": "PROF77"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+    "note": "colpi per arma: torrette superiore e ventrale 500, fianchi 400, coda 500; numero delle armi [DA VERIFICARE] (c'è anche l'armamento di prua)"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "B17_PTM", "note": "introdotti con il B-17D"},
+  "corazza": {"v": true, "fonte": "B17_PTM", "note": "B-17F/G, nelle postazioni dell'equipaggio"}
+ }
+}

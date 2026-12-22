@@ -1,0 +1,186 @@
+{
+ "id": "p38",
+ "nome": "Lockheed P-38J Lightning",
+ "nazione": "USA",
+ "volo": {
+  "motori": 2,
+  "massa_combattimento_kg": 7940,
+  "superficie_alare_m2": 30.47,
+  "apertura_m": 15.85,
+  "potenza_emergenza_kw": 2386,
+  "potenza_militare_kw": 2126,
+  "vmax_livello_mare_ms": 154,
+  "vmax_quota_ms": 185,
+  "quota_vmax_m": 7620,
+  "salita_iniziale_ms": 23.0,
+  "stallo_pulito_ms": 47.0,
+  "cd0": 0.026,
+  "mach_critico": 0.66,
+  "v_duro_ms": 160,
+  "giratore_rollio": 0.17,
+  "wn_beccheggio": 2.7,
+  "wn_imbardata": 2.0,
+  "coppia": 0.0,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[250, 45], [370, 65], [470, 75], [600, 75]]
+ },
+ "armamento": {
+  "gruppi": [
+   {"arma": "m2_50", "comando": "fuoco", "colpi": 2000, "bocche": [[0.06, 0.0, -5.9], [-0.06, 0.0, -5.9], [0.13, -0.1, -5.88], [-0.13, -0.1, -5.88]]},
+   {"arma": "hispano", "comando": "cannone", "colpi": 150, "bocche": [[0.0, -0.18, -5.9]]}
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 15.85, "lunghezza": 11.53, "altezza": 3.0},
+  "struttura": {
+   "robustezza": 1.15,
+   "autosigillanti": true,
+   "corazza_pilota": 11.0,
+   "parabrezza": 32.0,
+   "corazza_motore": 5.0,
+   "liquido": true,
+   "g_rottura": 12.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-2.39, 0.0, -4.0], "p1": [-2.39, 0.0, -2.5], "r": 0.55},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [2.39, 0.0, -4.0], "p1": [2.39, 0.0, -2.5], "r": 0.55},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.35, -2.3], "p1": [0, 0.35, -1.4], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0, -5.165], "p1": [0, 0, -0.6], "r": 0.5},
+   {"parte": "fusoliera", "lato": -1, "forma": "capsula", "p0": [-2.39, 0, -2.4], "p1": [-2.39, 0, 4.565], "r": 0.4},
+   {"parte": "fusoliera", "lato": 1, "forma": "capsula", "p0": [2.39, 0, -2.4], "p1": [2.39, 0, 4.565], "r": 0.4},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.282, 0.025, -1.551],
+    "meta": [1.782, 0.17, 1.107],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.995, 0.284, -1.606],
+    "meta": [1.93, 0.11, 0.652],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-6.033, 0.287, -0.748],
+    "meta": [1.506, 0.07, 0.206],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.282, 0.025, -1.551],
+    "meta": [1.782, 0.17, 1.107],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.995, 0.284, -1.606],
+    "meta": [1.93, 0.11, 0.652],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [6.033, 0.287, -0.748],
+    "meta": [1.506, 0.07, 0.206],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.4, -0.037, -1.69],
+    "meta": [0.7, 0.15, 0.6],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.4, -0.037, -1.69],
+    "meta": [0.7, 0.15, 0.6],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.55, 0.15, 4.74], "meta": [1.45, 0.08, 0.39]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.55, 0.15, 5.39], "meta": [1.45, 0.06, 0.26]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.55, 0.15, 4.74], "meta": [1.45, 0.08, 0.39]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.55, 0.15, 5.39], "meta": [1.45, 0.06, 0.26]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-2.39, 0.85, 4.74], "meta": [0.07, 0.7, 0.39]},
+   {"parte": "timone", "lato": -1, "forma": "scatola", "c": [-2.39, 0.85, 5.39], "meta": [0.06, 0.7, 0.26]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [2.39, 0.85, 4.74], "meta": [0.07, 0.7, 0.39]},
+   {"parte": "timone", "lato": 1, "forma": "scatola", "c": [2.39, 0.85, 5.39], "meta": [0.06, 0.7, 0.26]},
+   {"parte": "radiatore", "lato": -1, "forma": "scatola", "c": [-2.75, 0, 1.6], "meta": [0.25, 0.25, 0.7]},
+   {"parte": "radiatore", "lato": 1, "forma": "scatola", "c": [2.75, 0, 1.6], "meta": [0.25, 0.25, 0.7]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-0.45, -0.103, -1.835],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [0.45, -0.103, -1.835],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   }
+  ]
+ },
+ "storico": {
+  "variante": "P-38J-10 (42-67869 provato a Wright Field), senza serbatoi esterni",
+  "massa_combattimento_kg": {"v": 7528, "fonte": "P38J_WF"},
+  "massa_vuoto_kg": {"v": 5797, "fonte": "MOF_P38L", "note": "dato del P-38L"},
+  "superficie_alare_m2": {"v": 30.47, "fonte": "P38J_WF"},
+  "apertura_m": {"v": 15.85, "fonte": "P38J_WF"},
+  "lunghezza_m": {"v": 11.53, "fonte": "P38J_WF"},
+  "potenza_decollo_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": 2312, "fonte": "P38J_WF", "quota_m": 0, "note": "totale dei due motori (circa 1550 hp ciascuno), WER 60 inHg"},
+  "vmax_livello_mare_ms": {"v": 154.2, "fonte": "P38J_WF", "note": "WER"},
+  "vmax_quota_ms": {"v": 188.4, "fonte": "P38J_WF", "quota_m": 7864, "note": "WER"},
+  "salita_iniziale_ms": {"v": 20.3, "fonte": "P38J_WF"},
+  "stallo_pulito_ms": {"v": 44.3, "fonte": "P38J_WF", "massa_kg": 7528, "note": "IAS senza potenza"},
+  "stallo_flap_ms": {"v": 34.9, "fonte": "P38J_WF", "massa_kg": 7528, "note": "IAS, carrello e flap giù"},
+  "vne_ms": {"v": 187.8, "fonte": "AAF_PERF44", "note": "IAS, a 10000 ft"},
+  "rollio_gradi_s": [{"v": 39, "fonte": "AAF_PERF44", "ias_ms": 178.8, "note": "senza servocomando; con servocomando 120 stimati (dal P-38J-25)"}],
+  "virata": {"v": 255, "fonte": "AAF_PERF44", "tipo": "raggio di virata a 4 g, 10000 ft (m)", "note": "peso 15000 lb"},
+  "tangenza_m": {"v": 12192, "fonte": "P38J_WF"},
+  "armi": [
+   {
+    "arma": "Browning M2 12,7 mm",
+    "quante": {"v": 4, "fonte": "P38J_WF"},
+    "colpi_totali": {"v": 1200, "fonte": "P38J_WF"},
+    "note": "colpi ricavati dalla zavorra della prova"
+   },
+   {"arma": "cannone 20 mm", "quante": {"v": 1, "fonte": "P38J_WF"}, "colpi_totali": {"v": 150, "fonte": "P38J_WF"}}
+  ],
+  "serbatoi_autosigillanti": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "corazza": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+ }
+}
