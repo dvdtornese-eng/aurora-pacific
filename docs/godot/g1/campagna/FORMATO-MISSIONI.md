@@ -47,6 +47,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-m1 «Fulmini sopra Buna» | P-38 Lightning | 4.5 minuti | [op5-m1.md](giocabili/op5-m1.md) |
 | op5-m3 «Il Mare di Bismarck» | B-25 Mitchell | 3.5 minuti | [op5-m3.md](giocabili/op5-m3.md) |
 | op5-m4 «Pioggia di paracadute su Wewak» | B-25 Mitchell | 3 minuti | [op5-m4.md](giocabili/op5-m4.md) |
+| op5-s1 «Allarme su Port Moresby» | P-38 Lightning | 3 minuti | [op5-s1.md](giocabili/op5-s1.md) |
 | op5-s2 «Gli occhi su Wewak» | P-38 Lightning | 3.5 minuti | [op5-s2.md](giocabili/op5-s2.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 3.6 minuti | [op6-m2.md](giocabili/op6-m2.md) |
@@ -292,6 +293,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op5-g2` per una scorta in cui non si insegue: nemici che passano in mezzo, scendono e risalgono, con la stessa fila di inneschi ripetuta per ogni ondata (`passati`, `giu`, `tornano`, `in_cima`, poi `presi` oppure `caduto`), e la seconda passata che costa un aereo solo se nessuno li ha fermati in cima; dopo ogni `abbatti` la protezione del gruppo (`proteggi`) va rimessa, perché cade con lui
    - `op5-m4` per le bombe col paracadutino seminate lungo una fila, per un campo d'aviazione percorso a file, per il fuoco che passa da un aereo all'altro (`colpisci`) e per la quota da non superare
    - `op5-s2` per un aereo senza armi (`versione` «disarmato») e per le fotografie: ogni foto è un innesco con distanza, quota e `punta` verso un capo o l'altro della pista, così viene solo a chi la percorre dritto; ne bastano due su tre e si può ripassare
+   - `op5-s1` per un attacco di muso ripetuto: stormi in fila che vengono incontro a tempo (uno ogni venti secondi, così non serve inseguire), la voce del capo che dice quando sparare solo per i primi due, e un gruppo che dopo l'incrocio cambia compito e va raggiunto
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.

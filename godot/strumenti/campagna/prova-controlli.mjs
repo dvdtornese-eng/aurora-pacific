@@ -215,6 +215,13 @@ const GUASTI = { 'op1-m1': {
   'i due che cercano il giocatore non arrivano mai': m => { innesco(m, 'vogliono_te').allora = innesco(m, 'vogliono_te').allora.filter(a => a.tipo !== 'entra'); },
   'nessuno dice che vogliono il giocatore': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'dietro'); },
   'camera dentro il bimotore': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
+}, 'op5-s1': {
+  'l\'ultimo stormo non gira mai verso la benzina': m => { innesco(m, 'quarta_passata').allora = [{ tipo: 'fase', id: 'la_corsa' }]; },
+  'la benzina che brucia con una bomba sola': m => { m.bersagli.find(b => b.id === 'fusti').bombe_per_cadere = 1; },
+  'ne basta uno': m => { m.obiettivi[0].riesce.di[0].almeno = 1; },
+  'gli Zero di rincalzo che spuntano davanti al muso': m => { innesco(m, 'rincalzo').allora[0].accanto.scarto = [600, 0, 0]; },
+  'nessuno dice che l\'ultimo stormo ha girato': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'tre_soli'); },
+  'camera dentro il bimotore': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
 }, 'op5-m4': {
   'bombe col paracadutino in una missione del formato 13': m => { m.formato = 13; },
   'un aereo al posto della bomba col paracadutino': m => { m.ripiego_modelli.parafrag = 'g4m'; },

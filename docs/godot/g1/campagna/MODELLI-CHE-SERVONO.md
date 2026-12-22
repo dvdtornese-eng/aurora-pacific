@@ -15,8 +15,8 @@
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m1`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-g1`, `op4-m1`, `op4-m3`, `op7-m1`, `op9-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op6-s1`, `op7-g2`, `op7-m1`, `op7-m3`, `op8-m3`, `op9-g1`, `op9-g2` | 7 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1`, `op5-m1`, `op6-s2`, `op9-m1`, `op9-s1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
+| G4M Betty |  | `op1-m4`, `op2-m1`, `op2-s2`, `op4-g1`, `op4-m2`, `op5-g2`, `op5-s1`, `op6-m2`, `op7-m1`, `op9-s2` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g1`, `op4-g2`, `op4-m4`, `op4-s1`, `op5-m3`, `op6-s2`, `op7-m4`, `op9-s2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
-| G4M Betty |  | `op1-m4`, `op2-m1`, `op2-s2`, `op4-g1`, `op4-m2`, `op5-g2`, `op6-m2`, `op7-m1`, `op9-s2` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op10-g2`, `op2-s1`, `op3-m2`, `op3-s1`, `op4-m3`, `op4-s2`, `op9-g1` |  | manca | uno solo basta: il Nagara a tre fumaioli |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s2`, `op3-m4`, `op4-m1`, `op4-m3` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
 | TBD Devastator |  | `op2-g1`, `op2-m2`, `op2-m3`, `op2-s1`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
@@ -99,6 +99,7 @@
 | `op5-m1` | nessuno | buna |
 | `op5-m3` | nessuno | huon |
 | `op5-m4` | nessuno | wewak |
+| `op5-s1` | nessuno | moresby |
 | `op5-s2` | nessuno | wewak |
 | `op6-g2` | nessuno | rabaul |
 | `op6-m2` | nessuno | buin |

@@ -6651,43 +6651,43 @@
      "carico": "nessuno",
      "gesto_unico": "Attaccare i bimotori di muso, tutta la formazione davanti, e rompere un attimo prima dell'urto.",
      "storicita": "documentata",
-     "briefing_it": "Allarme: una grossa formazione viene da Rabaul. Bimotori in quota, tanti Zero intorno. Sei già in salita con il 39th. Punta i bombardieri, di fronte o di fianco, e tira dritto: la coda dei bimotori morde. La contraerea spara dal basso. Sotto di noi ci sono piste, aerei e depositi.",
-     "obiettivo": "Abbattere cinque bombardieri.",
+     "briefing_it": "Una grossa incursione scavalca le montagne. Bimotori, decine, e Zero tutto intorno. Quei bimotori hanno un cannone in coda. Se li segui, ti fanno a pezzi. Davanti non hanno quasi niente. Quindi gli andiamo incontro, muso contro muso. Spara finché riempie il mirino. Poi rompi, o ci finisci addosso.",
+     "obiettivo": "Abbattere tre bombardieri.",
      "stelle": [
-      "Abbatterne tre prima dello sgancio",
-      "Salvare il deposito di carburante"
+      "Abbatterne cinque",
+      "Salvare la benzina di Kila Kila"
      ],
      "svolgimento": [
-      "0:00 già in salita sopra la rada",
-      "1:00 formazione in vista, scorta davanti",
-      "2:00 primo passaggio sui G4M",
-      "3:30 punto di ripresa, sganci sulle piste",
-      "5:00 inseguimento sui monti dei bombardieri in ritirata"
+      "0:00 in salita con altri tre P-38, i bimotori proprio davanti",
+      "0:28 primo stormo, muso contro muso; il secondo venti secondi dopo",
+      "0:50 la scorta si getta sugli altri P-38: chi gioca va avanti da solo",
+      "1:08 terzo e quarto stormo, sempre di muso",
+      "1:30 punto di ripresa: l'ultimo stormo gira verso la benzina di Kila Kila",
+      "2:00 raggiungerlo e attaccarlo di fianco, mai da dietro"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:30",
      "obiettivi_dinamici": [
       {
-       "se": "una sezione di bombardieri punta 14 Mile",
-       "allora": "diventa la priorità e la radio lo dice"
+       "se": "l'ultimo stormo gira verso Kila Kila",
+       "allora": "la radio lo dice e il deposito di benzina diventa la cosa da salvare"
       },
       {
-       "se": "un bombardiere fuma e lascia la formazione",
-       "allora": "il gregario chiede di finirlo o di lasciarlo agli altri"
+       "se": "il giocatore si mette in coda a un bimotore",
+       "allora": "il capo gli grida di togliersi: in coda hanno un cannone"
       },
       {
-       "se": "la scorta si stacca per inseguire",
-       "allora": "si apre un varco sui bombardieri"
+       "se": "la scorta si getta sugli altri P-38",
+       "allora": "chi gioca resta solo contro i bimotori, senza più nessuno che gli dice quando sparare"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 3,
      "meteo": "mattina, visibilità buona in quota [da verificare]",
      "nemici": [
-      "g3m",
+      "g4m",
       "a6m"
      ],
      "alleati": [
       "p38",
-      "MANCA:P-39",
       "contraerea"
      ],
      "documentato": [
@@ -6712,10 +6712,11 @@
      ],
      "inventato": [
       "Il giocatore è un pilota immaginario del 39th.",
-      "La quota è abbassata e il tempo compresso per il gioco.",
-      "I danni alle piste dipendono da quanti bombardieri passano."
+      "La quota è abbassata da circa 7.600 a 3.300 metri e il tempo è compresso per il gioco.",
+      "I P-39, che combatterono davvero quel giorno, qui non si vedono: manca ancora il modello.",
+      "Se il deposito brucia dipende da chi gioca: quel giorno bruciò."
      ],
-     "debriefing_it": "I danni furono seri su piste, carburante e aerei a terra. I giapponesi persero sei bombardieri, con un altro atterrato di fortuna a Lae e undici danneggiati. Gli Alleati persero quattro P-39, ma tutti e quattro i piloti si salvarono e tornarono ai reparti.",
+     "debriefing_it": "Fu l'ultimo grande attacco di giorno su Port Moresby. Cinque aeroporti furono colpiti e a Kila Kila bruciarono 125.000 galloni di benzina. I giapponesi persero sei bombardieri, un settimo atterrò di fortuna a Lae. Gli Alleati persero quattro P-39, ma i piloti si salvarono tutti. Quella sera gli americani dichiararono 28 vittorie: nella mischia ognuno conta ciò che crede di aver visto.",
      "riusa": [
       "incursioni di bombardieri in formazione",
       "difesa base",

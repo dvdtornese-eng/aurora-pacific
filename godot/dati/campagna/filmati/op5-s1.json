@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Metà mattina, sole alto da nord-est; sotto, le piste di Port Moresby. Numeri di ripresa da rifinire guardandola.",
+ "id": "op5-s1",
+ "comandi_fermi": true,
+ "vero": "I P-38 del 39th salgono da Port Moresby incontro ai bimotori che scavalcano gli Owen Stanley, il 12 aprile 1943.",
+ "inventato": "Chi vola accanto a chi, quanti aerei si vedono insieme, la quota più bassa del vero, e le parole.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [26, 14, 40], "a": [18, 10, 31], "guarda": [0, -8, -60], "fov": [54, 58], "mano": 0.25, "in_piedi": {"da": [15, 17, 50], "a": [11, 13, 40], "guarda": [0, -10, -60], "fov": [62, 66]}, "nota": "Dall'alto, dietro ai quattro P-38: sotto le ali le piste di Seven Mile, davanti le montagne. Suono: otto motori, una voce al radar."},
+  {"dura": 3.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-26, 5, -46], "a": [-21, 4, -37], "guarda": [4, 0, 10], "fov": [50, 46], "mano": 0.2, "in_piedi": {"da": [-20, 8, -60], "a": [-16, 6, -50], "guarda": [2, 0, 6], "fov": [62, 58]}, "nota": "Il capofila dei bimotori da davanti: il muso di vetro, le eliche, dietro di lui altri tre e sopra gli Zero. Suono: motori bassi, tanti."},
+  {"dura": 2.6, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [7, 3.4, 19], "a": [7.6, 3.6, 21], "guarda": [0, 1, -30], "fov": [52, 54], "vicino": 0.2, "mano": 0.25, "in_piedi": {"da": [5, 5, 27], "a": [5.5, 5.4, 30], "guarda": [0, 0.5, -20], "fov": [60, 62]}, "nota": "Dietro la coda dello stesso bimotore, dalla parte del cannone: davanti a lui, lontani, quattro punti che crescono. Suono: vento."},
+  {"dura": 2.2, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-6.5, 1.8, -11], "a": [-5.6, 1.6, -9.4], "guarda": [0, 0.4, 0], "fov": [46, 42], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [-6, 2.6, -15], "a": [-5.2, 2.3, -13], "guarda": [0, 0.3, 0], "fov": [58, 54]}, "nota": "Il capo di tre quarti: le armi tutte nel muso. Suono: respiro nella maschera."},
+  {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-6, 3.6, 20], "guarda": [0, -0.5, -40], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4.2, 4.8, 26], "guarda": [0, -1, -40], "fov": [58, 60]}, "nota": "Dietro al giocatore: davanti, in fila, i bimotori. La camera si ferma dove comincia il gioco. Suono: i motori che salgono."}
+ ]
+}

@@ -115,3 +115,27 @@ func prova_op5_s2_di_traverso_la_foto_non_viene() -> void:
 			b.passo(c)
 			b.passo_n += 1
 		uguale(b.storia.scattati.has(&"foto_w2"), not di_traverso, "op5-s2: foto %s" % ("di traverso" if di_traverso else "lungo la pista"))
+
+
+## op5-s1: quattro stormi di fila, muso contro muso, poi l'ultimo da raggiungere prima della benzina
+func prova_op5_s1_allarme_su_port_moresby() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-s1", 0.5, 3)
+	for id: StringName in [&"seconda_passata", &"zeri", &"quarta_passata", &"tre_soli", &"uno", &"tre_giu", &"deciso"]:
+		verifica(b.storia.scattati.has(id), "op5-s1: chi la vince passa da «%s»" % id)
+	uguale(_gioca(&"op5-s1", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-s1: i compagni non la vincono da soli")
+
+
+## il gesto deve pagare: in otto passaggi di muso (due partite) ne cadono almeno tre, prima di girarsi a inseguire
+func prova_op5_s1_di_muso_cadono() -> void:
+	var giu: int = 0
+	for seme: int in [3, 5]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op5-s1"), seme)
+		var chi: PilotaFinto = PilotaMissione.per(&"op5-s1", seme)
+		while not b.finita and not b.storia.scattati.has(&"tre_soli"):
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+			for e: Evento in b.eventi:
+				giu += int(e.tipo == Evento.Tipo.ABBATTUTO and e.da == b.giocatore.id)
+	verifica(giu >= 3, "op5-s1: di muso ne cadono (%d in otto passaggi)" % giu)
