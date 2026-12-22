@@ -78,7 +78,11 @@ static func virata(a: Aereo) -> float:
 static func _vai(a: Aereo, meta: Vector3, vel: float, livellate: bool = false, virata_max: float = 1.0) -> void:
 	var it: Intento = a.intento
 	var d: Vector3 = meta - a.pos
-	var h: Vector3 = _verso(d, _verso(a.vel, Vector3.FORWARD))
+	var ora: Vector3 = _verso(a.vel, Vector3.FORWARD)
+	var h: Vector3 = _verso(d, ora)
+	if h.dot(ora) < -0.2:                # alle spalle: si vira in piano da quel lato, non ci si rovescia verso terra
+		var lato: Vector3 = Vector3(-ora.z, 0.0, ora.x)
+		h = lato if h.dot(lato) > 0.0 else -lato
 	it.dir = Vector3(h.x, clampf(d.y / 700.0, -0.18, 0.15), h.z).normalized()
 	it.vel = vel
 	it.virata_max = virata_max
