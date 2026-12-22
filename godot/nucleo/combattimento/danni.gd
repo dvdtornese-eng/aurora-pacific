@@ -573,15 +573,32 @@ func aggiorna(a: Aereo, eventi: Eventi) -> void:
 
 ## urti fra aerei: sfere larghe, poi le parti come segmenti con un raggio, in 4 istanti del passo (moto relativo)
 static func collisioni(aerei: Array[Aereo], dt: float, eventi: Eventi) -> void:
-	for i: int in aerei.size():
-		var a: Aereo = aerei[i]
-		var da: Danni = a.danni as Danni
-		if da == null or not da.presente() or a.a_terra:
+	# si guardano solo le coppie vicine lungo x: con 80 aerei il confronto di tutti con tutti costava 3 ms per passo
+	var n: int = aerei.size()
+	var fila: PackedInt64Array = PackedInt64Array()
+	fila.resize(n)
+	var raggio_max: float = 0.0
+	for i: int in n:
+		fila[i] = (int(floorf(aerei[i].pos.x * 16.0)) + 0x10000000) << 12 | i
+		var di: Danni = aerei[i].danni as Danni
+		if di != null:
+			raggio_max = maxf(raggio_max, di.sagoma.raggio)
+	fila.sort()
+	for s: int in n - 1:
+		var p: int = fila[s] & 0xFFF
+		var dp: Danni = aerei[p].danni as Danni
+		if dp == null or not dp.presente() or aerei[p].a_terra:
 			continue
-		for j: int in range(i + 1, aerei.size()):
-			var b: Aereo = aerei[j]
+		var fin_qui: float = aerei[p].pos.x + dp.sagoma.raggio + raggio_max + 900.0 * dt
+		for k: int in range(s + 1, n):
+			var q: int = fila[k] & 0xFFF
+			if aerei[q].pos.x > fin_qui:
+				break
+			var a: Aereo = aerei[mini(p, q)]
+			var b: Aereo = aerei[maxi(p, q)]
+			var da: Danni = a.danni as Danni
 			var db: Danni = b.danni as Danni
-			if db == null or not db.presente() or b.a_terra or not da.presente():
+			if da == null or db == null or a.a_terra or b.a_terra or not da.presente() or not db.presente():
 				continue
 			var somma: float = da.sagoma.raggio + db.sagoma.raggio
 			var r: Vector3 = b.pos - a.pos

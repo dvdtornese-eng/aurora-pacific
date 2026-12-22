@@ -28,6 +28,11 @@ var azioni: Array[Azione] = []
 var eventi: Array[StringName] = []
 var automatico: bool = true          ## copertura della coda e disimpegno decisi da sé
 var _passi: int = 0
+const RAGGIO_VICINI: float = 600.0
+const RIFA_VICINI: int = 12
+var _vicini: Dictionary[int, Array] = {}
+var _da_quanto: int = 0
+var _quanti_erano: int = -1
 
 
 func azione_di(sq: Squadriglia) -> Azione:
@@ -128,9 +133,50 @@ func aggiorna(squadre: Array[Squadriglia], tutti: Array[Aereo], dt: float) -> vo
 				_valuta_disimpegno(sq, tutti)
 
 
+## la separazione di tutte le squadriglie. Ognuno guarda solo chi gli sta entro 600 m: l'elenco si rifà ogni 12 passi, e in
+## 0,2 s nessuno arriva da oltre 600 m ai 500 che contano per Formazione.evita, quindi il risultato è lo stesso
 func anticollisione(squadre: Array[Squadriglia], tutti: Array[Aereo]) -> void:
+	if _da_quanto <= 0 or _quanti_erano != tutti.size():
+		_trova_vicini(tutti)
+		_da_quanto = RIFA_VICINI
+		_quanti_erano = tutti.size()
+	_da_quanto -= 1
 	for sq: Squadriglia in squadre:
-		sq.anticollisione(tutti)
+		for a: Aereo in sq.membri:
+			if a.vivo and not a.giocatore:
+				var chi: Array[Aereo] = _vicini.get(a.id, tutti)
+				if not chi.is_empty():
+					Formazione.evita(a, chi, sq.apertura)
+				sq._suolo(a)
+
+
+func _trova_vicini(tutti: Array[Aereo]) -> void:
+	var n: int = tutti.size()
+	var fila: PackedInt64Array = PackedInt64Array()
+	fila.resize(n)
+	var liste: Array[PackedInt32Array] = []
+	liste.resize(n)
+	for i: int in n:
+		fila[i] = (int(floorf(tutti[i].pos.x * 16.0)) + 0x10000000) << 12 | i
+	fila.sort()
+	for s: int in n:
+		var i: int = fila[s] & 0xFFF
+		var p: Vector3 = tutti[i].pos
+		for k: int in range(s + 1, n):
+			var j: int = fila[k] & 0xFFF
+			var r: Vector3 = tutti[j].pos - p
+			if r.x > RAGGIO_VICINI:
+				break
+			if r.length_squared() < RAGGIO_VICINI * RAGGIO_VICINI:
+				liste[i].append(j)
+				liste[j].append(i)
+	_vicini.clear()
+	for i: int in n:
+		liste[i].sort()    # stesso ordine di `tutti`: le somme vengono uguali
+		var chi: Array[Aereo] = []
+		for j: int in liste[i]:
+			chi.append(tutti[j])
+		_vicini[tutti[i].id] = chi
 
 
 func _conduci(z: Azione, tutti: Array[Aereo], dt: float) -> void:
@@ -433,16 +479,22 @@ func colpito(sq: Squadriglia, id: int, da: int) -> void:
 		sq.eventi.append(&"compagno_colpito")
 
 
-# squadra in svantaggio (ne restano meno di metà, o ha addosso più del doppio dei nemici): segnale e via verso casa
+# squadra in svantaggio (ne restano meno di metà, o i nemici lì attorno sono più del doppio dei NOSTRI lì attorno, non della sola
+# squadriglia: in una battaglia grande altrimenti scappavano tutti e due gli schieramenti): segnale e via verso casa
 func _valuta_disimpegno(sq: Squadriglia, tutti: Array[Aereo]) -> void:
 	if sq.del_giocatore or sq.stato == Squadriglia.Stato.RIENTRO:
 		return
 	var vicini: int = 0
+	var nostri: int = 0
 	for o: Aereo in tutti:
-		if o.vivo and o.squadra != sq.capo.squadra and o.ruolo == &"caccia" and (o.pos - sq.capo.pos).length() < 1500.0:
-			vicini += 1
+		if o.vivo and o.ruolo == &"caccia" and (o.pos - sq.capo.pos).length_squared() < 1500.0 * 1500.0:
+			if o.squadra == sq.capo.squadra:
+				nostri += 1
+			else:
+				vicini += 1
+	nostri = maxi(nostri, sq.membri.size())
 	var perse: bool = sq.iniziali >= 3 and sq.membri.size() * 2 <= sq.iniziali
-	if vicini == 0 or not (perse or vicini > sq.membri.size() * 2):
+	if vicini == 0 or not (perse or vicini > nostri * 2):
 		return
 	azione_di(sq).piano = Piano.DISIMPEGNO
 	sq.ordina(Squadriglia.Ordine.GO_HOME, tutti)
