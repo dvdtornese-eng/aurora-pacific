@@ -58,7 +58,7 @@ function elenco(cartella, rel = '') {
  * Copia di lavoro del progetto, con i file in prestito. L'importazione (.godot) resta da un giro all'altro.
  * conMotore: aggiunge addons/collaudo; avvio: accende il motore e gli passa il piano.
  */
-export function prepara(p, { conMotore = false, avvio = null } = {}) {
+export function prepara(p, { conMotore = false, avvio = null, ritocca = null } = {}) {
   const dove = path.join(LAVORO, p.nome);
   fs.mkdirSync(dove, { recursive: true });
   // una copia, un collaudo per volta: un altro comando toglierebbe il motore di prova sotto il gioco aperto, che non finirebbe più
@@ -73,7 +73,13 @@ export function prepara(p, { conMotore = false, avvio = null } = {}) {
   const nota = path.join(LAVORO, `${p.nome}.elenco.json`);
   for (const f of fs.existsSync(nota) ? leggiJson(nota) : []) if (!voluti.has(f)) for (const x of [f, `${f}.import`, `${f}.uid`]) fs.rmSync(path.join(dove, x), { force: true });
   fs.writeFileSync(nota, JSON.stringify([...voluti.keys()]));
-  for (const [f, da] of voluti) if (f !== 'project.godot') copiaSeCambia(da, path.join(dove, f));
+  for (const [f, da] of voluti) {
+    if (f === 'project.godot') continue;
+    // ritocca(file, testo) cambia le regole d'importazione solo nella copia (il browser vuole immagini più piccole)
+    const testo = ritocca && f.endsWith('.import') ? fs.readFileSync(da, 'utf8') : null, nuovo = testo && ritocca(f, testo), a = path.join(dove, f);
+    if (!nuovo || nuovo === testo) copiaSeCambia(da, a);
+    else if (!fs.existsSync(a) || fs.readFileSync(a, 'utf8') !== nuovo) { fs.mkdirSync(path.dirname(a), { recursive: true }); fs.writeFileSync(a, nuovo); }
+  }
   let pg = fs.readFileSync(path.join(p.via, 'project.godot'), 'utf8');
   if (avvio) {
     // primo tra i nodi automatici, così la tacca finta c'è già quando si apre il gioco
