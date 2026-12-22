@@ -123,6 +123,22 @@ const GUASTI = { 'op1-m1': {
   'l\'idrovolante regge tutto': m => { innesco(m, 'kf_perso').se.di[0].almeno = 9000; },
   'gli Zero non arrivano mai': m => { innesco(m, 'arrivano').se.di[1].secondi = 900; },
   'camera dentro l\'idrovolante': (m, t, f) => { f.inquadrature[1].da = [2, 1, -3]; },
+}, 'op7-m3': {
+  'una fila di aerei che regge a tutto': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 9; },
+  'il capo non vede mai i cerchi rossi': m => { const c = innesco(m, 'cerchi').se.di[1].di; c[0].sotto_m = 5; c[1].secondi = 900; },
+  'chi spara per primo non cambia niente': m => { innesco(m, 'impazzito').se.di[1].di.forEach(c => { c.al_massimo = 0.1; }); },
+  'gli Zero hanno il segno rosso prima che qualcuno li riconosca': m => { delete gruppo(m, 'falsi').visto_come; },
+  'nessuno li riconosce mai': m => { for (const i of m.inneschi) i.allora = i.allora.filter(a => a.tipo !== 'riconosci'); },
+  'il capo visto come un amico': m => { gruppo(m, 'capo').visto_come = 'amico'; },
+  'gli amici finti con il formato vecchio': m => { m.formato = 6; },
+  'il motore del capo non si ferma': m => { innesco(m, 'motore').se.secondi = 900; },
+  'il capo riparte anche con gli Zero in coda': m => { innesco(m, 'ripartito').se.di = innesco(m, 'ripartito').se.di.filter(c => c.tipo !== 'vivi'); },
+  'gli Zero in testa alla pista decollano anche bruciati': m => { innesco(m, 'in_volo_1').se.di.pop(); },
+  'gli Avenger non arrivano mai': m => { innesco(m, 'addosso').se.di[0].secondi = 900; },
+  'basta bruciare una fila': m => { m.obiettivi[0].riesce.in_piedi.al_massimo = 6; },
+  'nessuno parla mentre si mitraglia': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'a_meta'); },
+  'bombe che nella scheda non ci sono': m => { m.giocatore.carico = 'bomba_250'; },
+  'camera dentro lo Zero': (m, t, f) => { f.inquadrature[2].da = [2, 1, 3]; },
 }, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },
@@ -183,8 +199,30 @@ const COMUNI = {
   'una risposta lunga come un discorso': c => { c.testi['comune.radio.ordine_6'].it = 'Va bene, allora io adesso rientro alla base e tu resta pure qui finché vuoi.'; },
   'una risposta a un ordine che non c\'è': c => { c.testi['comune.radio.ordine_7'] = c.testi['comune.radio.ordine_1']; },
 };
+// le operazioni da portaerei (formato 6): finché nessuna missione le usa si provano su op1-m4 fatta partire dalla Lexington
+const PONTE = {
+  'sul ponte con il formato di ieri': m => { m.formato = 5; },
+  'in fila su un incrociatore': m => { m.giocatore.sul_ponte.nave = 'minneapolis'; },
+  'un posto oltre la poppa': m => { gruppo(m, 'altri').sul_ponte.posto = 6; },
+  'fuori dal ponte, di lato': m => { m.giocatore.sul_ponte.lato = -9; },
+  'due aerei nello stesso posto': m => { gruppo(m, 'tre').sul_ponte.posto = 1; },
+  'un giapponese sul ponte della Lexington': m => { gruppo(m, 'bettya').sul_ponte = { nave: 'lexington', posto: 5 }; delete gruppo(m, 'bettya').pos; },
+  'in volo accanto a chi è sul ponte': m => { delete gruppo(m, 'tre').sul_ponte; gruppo(m, 'tre').accanto = { a: 'giocatore', scarto: [-30, 60, 6] }; },
+  'un errore che nessuno dice': m => { innesco(m, 'prova_lso').se.errore = 'storto'; },
+  'l\'ufficiale di segnalazione di un incrociatore': m => { innesco(m, 'prova_lso').se.nave = 'minneapolis'; },
+  'un ponte socchiuso': m => { innesco(m, 'prova_lso').allora[0].stato = 'socchiuso'; },
+};
+const ponte = rompi => {
+  const m = leggi('missioni/op1-m4.json'), operazione = operazioni.find(o => o.missioni.some(x => x.id === m.id));
+  m.formato = 6;
+  m.storici = [];
+  [m.giocatore, ...['capo', 'tre', 'altri'].map(id => gruppo(m, id))].forEach((g, i) => { for (const k of ['pos', 'rotta', 'accanto']) delete g[k]; g.sul_ponte = { nave: 'lexington', posto: i }; });
+  m.inneschi.push({ id: 'prova_lso', se: { tipo: 'sentiero', chi: 'giocatore', nave: 'lexington', errore: 'alto', da_m: 1200, a_m: 200, secondi: 2 }, allora: [{ tipo: 'ponte', nave: 'lexington', stato: 'chiuso' }] });
+  rompi(m);
+  return controllaMissione(m, leggi('testi/op1-m4.json'), operazione.missioni.find(x => x.id === m.id), operazione);
+};
 const comuni = rompi => { const c = leggi('testi/comune.json'); rompi(c); return controllaComuni(c); };
 const sani = Object.keys(GUASTI).flatMap(id => guai(id, () => {})), sfuggiti = prove.filter(([id, , rompi]) => !guai(id, rompi).length).map(([id, nome]) => `${id}: ${nome}`);
-sani.push(...comuni(() => {})); sfuggiti.push(...Object.entries(COMUNI).filter(([, rompi]) => !comuni(rompi).length).map(([nome]) => `testi comuni: ${nome}`));
+sani.push(...comuni(() => {}), ...ponte(() => {})); sfuggiti.push(...Object.entries(PONTE).filter(([, rompi]) => !ponte(rompi).length).map(([nome]) => `ponte: ${nome}`), ...Object.entries(COMUNI).filter(([, rompi]) => !comuni(rompi).length).map(([nome]) => `testi comuni: ${nome}`));
 if (sani.length || sfuggiti.length) { console.error('MISSIONI, controlli: FAIL', sani, sfuggiti); process.exit(1); }
-console.log(`MISSIONI, controlli: PASS · ${prove.length + Object.keys(COMUNI).length} guasti messi apposta, tutti trovati`);
+console.log(`MISSIONI, controlli: PASS · ${prove.length + Object.keys(COMUNI).length + Object.keys(PONTE).length} guasti messi apposta, tutti trovati`);

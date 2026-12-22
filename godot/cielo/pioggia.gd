@@ -4,6 +4,7 @@ extends Node3D
 ## teli). Tutto dipende da `Mondo.tempo`; il solo stato è la caduta in più presa volando veloce (zero a camera ferma).
 
 const LATO := 60.0
+const FINE_PIOGGIA := Vector2(750.0, 1500.0)   # quote fra cui la pioggia vicina sparisce: la base delle nuvole è a 650 m
 const CADUTA := 34.0            # m/s: più della pioggia vera, si legge meglio
 const SCIA := 0.036             # secondi di «otturatore»: in volo la riga deve leggersi anche da dietro l'aereo
 const TENDE := 12
@@ -110,9 +111,12 @@ func _maglia_tende() -> ArrayMesh:
 
 
 func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta: Color) -> void:
+	# sopra le nuvole non piove: le righe si diradano salendo dentro lo strato
+	var quota: float = Mondo.in_simulazione(camera.global_position).y if camera != null else 0.0
 	var forza: float = smoothstep(1.35, 2.0, livello)
+	var vicina: float = forza * (1.0 - smoothstep(FINE_PIOGGIA.x, FINE_PIOGGIA.y, quota))
 	var piove: bool = forza > 0.01 and camera != null
-	_strato.visible = piove and gocce
+	_strato.visible = piove and gocce and vicina > 0.01
 	# da dentro un rovescio le tende lontane, fatte per quando piove dovunque, disegnerebbero altra pioggia dietro la parete
 	_tende.visible = piove and Mondo.qui == 0.0
 	if not piove:
@@ -135,7 +139,7 @@ func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta:
 	_mat.set_shader_parameter(&"ancora", Vector3(fposmod(ancora.x, 1.0), fposmod(ancora.y, 1.0), fposmod(ancora.z, 1.0)))
 	_mat.set_shader_parameter(&"davanti", -camera.global_basis.z * LATO * 0.34)
 	_mat.set_shader_parameter(&"scia", (_vel - caduta) * SCIA)
-	_mat.set_shader_parameter(&"quanta", forza * (0.55 + 0.45 * smoothstep(2.0, 3.0, livello)))
+	_mat.set_shader_parameter(&"quanta", vicina * (0.55 + 0.45 * smoothstep(2.0, 3.0, livello)))
 	_posa_tende(c, tempo, forza, livello, vento)
 
 

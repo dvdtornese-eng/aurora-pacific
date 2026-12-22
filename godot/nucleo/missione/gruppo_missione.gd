@@ -31,6 +31,10 @@ var gesto_da: float = 0.0
 
 var ordinato: Ordini.Ordine = Ordini.Ordine.NESSUNO   ## l'ordine del giocatore che sta eseguendo, finché non riceve un altro compito
 var obbedisce: bool = true                      ## falso: la missione non lascia che il giocatore gli dia ordini (Ordini)
+enum Partenza { IN_VOLO, SUL_PONTE, FATTA }
+var partenza: Partenza = Partenza.IN_VOLO       ## SUL_PONTE finché non sono tutti in volo e riuniti (Portaerei); FATTA = è decollato da lì
+var staccato: float = 0.0                       ## s: quando si è staccato l'ultimo
+
 var protetto_fino: float = -1.0
 var salute_minima: float = 0.0
 
@@ -98,6 +102,7 @@ func assegna(nuovo: Dictionary, passo: int) -> void:
 	if sq != null:
 		sq.stato = Squadriglia.Stato.CROCIERA
 		sq.ha_meta = false
+		sq.quota_minima = 30.0
 		for i: int in sq.membri.size():
 			libera(i, 0)
 

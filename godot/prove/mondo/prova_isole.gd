@@ -193,6 +193,46 @@ func prova_piante_solo_dove_possono_stare() -> void:
 	nota("casuarine %d, scaevola %d, ciuffi %d, palme %d, blocchi %d" % Array(quante))
 
 
+## erba e sassi stanno a quadrati di più celle (un nodo costa quanto cento piante): pochi nodi, e ogni pianta al suo posto
+func prova_piante_in_pochi_nodi() -> void:
+	var tetti: Dictionary[String, int] = {"high": 1400, "mobile": 1300}
+	for profilo: String in tetti:
+		var piante := _monta(profilo).find_children("*", "PianteIsole", true, false)[0] as PianteIsole
+		var nodi: int = 0
+		for f: Node in piante.get_children():
+			nodi += 0 if f.is_queued_for_deletion() else 1
+		verifica(nodi < tetti[profilo], "%s: le piante di Midway stanno in %d nodi (tetto %d)" % [profilo, nodi, tetti[profilo]])
+		nota("Midway %s: piante in %d nodi" % [profilo, nodi])
+	# i posti dopo aver unito le celle (senza finestra il MultiMesh non restituisce i suoi dati: si guardano le righe)
+	var piante := _monta().find_children("*", "PianteIsole", true, false)[0] as PianteIsole
+	for specie: int in PianteIsole.CELLE_UNITE:
+		var vere: Dictionary[Vector2i, bool] = {}
+		var conta: PackedInt32Array = [0, 0, 0]
+		piante.ogni_pianta(func(s: int, p: Vector3, _scala: float) -> void:
+			if s == specie:
+				vere[Vector2i((Vector2(p.x, p.z) * 10.0).round())] = true
+				conta[0] += 1)
+		for g: Dictionary in piante._unisci(specie, PianteIsole.CELLE_UNITE[specie], 1.0):
+			var righe: PackedFloat32Array = g["righe"]
+			uguale(righe.size(), int(g["n"]) * 16, "righe quante le piante")
+			for i: int in int(g["n"]):
+				var p := Vector2(righe[i * 16 + 3], righe[i * 16 + 11]) + (Vector2(g["cx"], g["cz"]) + Vector2.ONE * 0.5) * piante._cella
+				conta[1] += 1
+				conta[2] += 1 if _vicina(vere, p) else 0
+		uguale(conta[1], conta[0], "specie %d: le piante ci sono tutte anche a quadrati" % specie)
+		uguale(conta[2], conta[0], "specie %d: ogni pianta è rimasta al suo posto" % specie)
+
+
+## c'è una pianta vera entro 20 cm? (le posizioni sono arrotondate a 10 cm)
+func _vicina(vere: Dictionary[Vector2i, bool], p: Vector2) -> bool:
+	var q := Vector2i((p * 10.0).round())
+	for x: int in [-1, 0, 1]:
+		for y: int in [-1, 0, 1]:
+			if vere.has(q + Vector2i(x, y)):
+				return true
+	return false
+
+
 func prova_origine_mobile_e_triangoli() -> void:
 	for profilo: String in ["high", "mobile"]:
 		var isole: Isole = _monta(profilo)

@@ -1,0 +1,461 @@
+{
+ "id": "minneapolis",
+ "categoria": "nave",
+ "nome": "Incrociatore classe New Orleans",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Incrociatore pesante americano di scorta alle portaerei (op1-m4, op1-s2): vale per tutti i New Orleans del 1942, come Minneapolis, Astoria e San Francisco.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.935,
+  "quote": {
+   "chiglia": -0.2511,
+   "galleggiamento": -0.234,
+   "ponte": -0.142,
+   "sopra": 0.935
+  }
+ },
+ "misure": {
+  "lunghezza": 179.27,
+  "pescaggio": 5.92,
+  "quota_ponte": 7.8
+ },
+ "togli": [
+  {
+   "x": [
+    -13.0,
+    -9.46
+   ],
+   "y": [
+    -12.2,
+    -9.9
+   ],
+   "z": [
+    -4.6,
+    3.9
+   ]
+  },
+  {
+   "x": [
+    9.46,
+    13.0
+   ],
+   "y": [
+    -12.2,
+    -9.9
+   ],
+   "z": [
+    -4.6,
+    3.9
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -8.93
+   ],
+   "y": [
+    -46.4,
+    -44.4
+   ],
+   "z": [
+    -2.2,
+    4.2
+   ]
+  },
+  {
+   "x": [
+    8.93,
+    13.0
+   ],
+   "y": [
+    -46.4,
+    -44.4
+   ],
+   "z": [
+    -2.2,
+    4.2
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -8.2
+   ],
+   "y": [
+    -66.6,
+    -65.1
+   ],
+   "z": [
+    -1.2,
+    3.6
+   ]
+  },
+  {
+   "x": [
+    8.2,
+    13.0
+   ],
+   "y": [
+    -66.6,
+    -65.1
+   ],
+   "z": [
+    -1.2,
+    3.6
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -8.4
+   ],
+   "y": [
+    -64.3,
+    -62.7
+   ],
+   "z": [
+    -0.4,
+    4.2
+   ]
+  },
+  {
+   "x": [
+    8.4,
+    13.0
+   ],
+   "y": [
+    -64.3,
+    -62.7
+   ],
+   "z": [
+    -0.4,
+    4.2
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -6.85
+   ],
+   "y": [
+    32.8,
+    34.1
+   ],
+   "z": [
+    -4.6,
+    0.0
+   ]
+  },
+  {
+   "x": [
+    6.85,
+    13.0
+   ],
+   "y": [
+    32.8,
+    34.1
+   ],
+   "z": [
+    -4.6,
+    0.0
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -7.5
+   ],
+   "y": [
+    32.8,
+    34.1
+   ],
+   "z": [
+    0.02,
+    2.2
+   ]
+  },
+  {
+   "x": [
+    7.5,
+    13.0
+   ],
+   "y": [
+    32.8,
+    34.1
+   ],
+   "z": [
+    0.02,
+    2.2
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -6.4
+   ],
+   "y": [
+    36.7,
+    38.0
+   ],
+   "z": [
+    -4.6,
+    0.0
+   ]
+  },
+  {
+   "x": [
+    6.4,
+    13.0
+   ],
+   "y": [
+    36.7,
+    38.0
+   ],
+   "z": [
+    -4.6,
+    0.0
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -7.05
+   ],
+   "y": [
+    36.7,
+    38.0
+   ],
+   "z": [
+    0.02,
+    2.2
+   ]
+  },
+  {
+   "x": [
+    7.05,
+    13.0
+   ],
+   "y": [
+    36.7,
+    38.0
+   ],
+   "z": [
+    0.02,
+    2.2
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -7.62
+   ],
+   "y": [
+    36.7,
+    38.0
+   ],
+   "z": [
+    2.22,
+    4.0
+   ]
+  },
+  {
+   "x": [
+    7.62,
+    13.0
+   ],
+   "y": [
+    36.7,
+    38.0
+   ],
+   "z": [
+    2.22,
+    4.0
+   ]
+  }
+ ],
+ "torri": [
+  {
+   "x": [
+    -4.8,
+    4.8
+   ],
+   "y": [
+    46.15,
+    66.6
+   ],
+   "z": [
+    9.0,
+    13.0
+   ],
+   "perno": [
+    0,
+    52.6
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -4.8,
+    4.8
+   ],
+   "y": [
+    31.15,
+    50.9
+   ],
+   "z": [
+    12.0,
+    16.4
+   ],
+   "perno": [
+    0,
+    37.4
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -4.4,
+    4.4
+   ],
+   "y": [
+    -69.9,
+    -53.5
+   ],
+   "z": [
+    5.95,
+    9.9
+   ],
+   "perno": [
+    0,
+    -58.4
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "livrea": {
+  "nome": "Measure 21, 1942",
+  "sotto_acqua": "#4A2420",
+  "fasce": [
+   {
+    "da": -0.3,
+    "colore": "#161718"
+   },
+   {
+    "da": 0.4,
+    "colore": "#3A4656"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 2.0,
+   "sotto": 9.5,
+   "colore": "#2C3542"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    28,
+    25
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    10,
+    25
+   ],
+   [
+    0,
+    -7,
+    24
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    15,
+    40
+   ]
+  ],
+  "bocche": [
+   [
+    -7.5,
+    14,
+    11
+   ],
+   [
+    7.5,
+    14,
+    11
+   ],
+   [
+    -7.5,
+    -2,
+    11
+   ],
+   [
+    7.5,
+    -2,
+    11
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 43000,
+  "torre": 2100,
+  "lontano": 5800
+ },
+ "lontano_da": 1200,
+ "lontano_togli_sotto": 8.0,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Incrociatore classe New Orleans fatto con Meshy sull'account di Davide il 22/12/2026 da una fotografia della USS Astoria (NH 97682, US Navy, pubblico dominio); anteprima 01a29c99-d437-741c-89f2-6938d18012fe, rifinitura 01a29c9c-0bd2-7523-be70-0043df10bd97; originale di 2,11 milioni di triangoli, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, tolti dai fianchi gli spruzzi diventati aste e i cordoni dell'onda di prua, tre torri staccate con un taglio e rese mobili, livrea ridipinta, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "L'opera viva è solo accennata: l'originale finisce alla linea d'acqua.",
+  "I cannoni da 127 e le mitragliere sono fusi con lo scafo: non si muovono.",
+  "Gli idrovolanti sulle catapulte non ci sono.",
+  "Il nome e il numero sulla prua non ci sono."
+ ],
+ "fonti": {
+  "misure": "docs/godot/modelli/misure-vere.json, nave-new-orleans: https://en.wikipedia.org/wiki/New_Orleans-class_cruiser (588 ft 2 in, larga 61 ft 9 in, pescaggio 19 ft 5 in)",
+  "livrea": "https://shipcamouflage.com/measure_21.htm (Navy Blue sulle pareti, Deck Blue sui ponti), la stessa del Fletcher; data del passaggio a Measure 21 per ogni nave [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy, tre torri trinate da 203 mm: due a prua e una a poppa",
+  "quota_ponte": "7,8 m al ponte principale, presa dalle proporzioni del modello [DA VERIFICARE]"
+ },
+ "chiudi": true,
+ "spiana": [
+  {
+   "y": [
+    -6.0,
+    64.0
+   ],
+   "z": [
+    -2.0,
+    8.0
+   ]
+  }
+ ]
+}

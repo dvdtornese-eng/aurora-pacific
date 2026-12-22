@@ -14,9 +14,9 @@ altri mezzi: `docs/godot/modelli/misure-vere.json`. Licenze: `docs/godot/modelli
 
 | | |
 |---|---|
-| Saldo | 179 dopo il New Orleans (erano 214 il 22/12 alle 07:00 UTC) |
+| Saldo | 89 il 22/12 alle 08:51 UTC (erano 214 alle 07:00). Spesi 125: New Orleans 35, Nagara 50 (due prove da 25), bomba Tipo 99 20, siluro Mark 13 20 |
 | Da lasciare | 30 |
-| Spesa prevista ancora | 80: Nagara 35, Mark 13, n. 25 e n. 80 a 15 l'uno. Il sì di Davide alla spesa (scheda del 22/12) arriva a circa 160 in tutto |
+| Spesa prevista ancora | 0 per questo elenco. Il sì di Davide alla spesa (scheda del 22/12) arrivava a circa 160 in tutto |
 
 Prezzi letti il 22/12 ([listino Meshy](https://docs.meshy.ai/en/api/pricing), [guida](https://help.meshy.ai/en/articles/16815622-how-many-credits-does-each-meshy-api-task-cost)):
 Meshy 7.5 da una o più foto con texture 2K o 4K = 30, con geometria Ultra = 35; Smart Topology o Meshy 6 Lite con texture = 15.
@@ -36,13 +36,13 @@ fra i gratuiti di Meshy. Si genera un aereo solo se non arriva da lì; le misure
 
 | # | id | Mezzo | Misure vere (m) | Costo | Perché |
 |---|---|---|---|---|---|
-| 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | **fatto, 35** | `op1-m4`, `op1-s2`. Lo scafo dell'originale è circa un quarto troppo largo: si stringe nella ricetta |
-| 2 | `nagara` | Incrociatore leggero classe Nagara, tre fumaioli, uno per tutti | lungo 162,1; largo 14,2; pesca 4,8 | 35 | `op1-m2`, `op3-m2` |
-| 3 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | 0: gratis nella Community, [«Depth Charge» di theanh75](https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376), da scaricare con un accesso | da lei si ricavano anche 100, 250 e 1000 libbre: stessa forma |
-| 4 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | 15 | lo portano TBF e TBD |
-| 5 | `bomba_250` | Bomba giapponese Tipo 99 n. 25 | lunga 1,727; diametro 0,292; alette 0,413 | 15 | la stessa forma fa la n. 6 da 60 kg: lunga 1,073; diametro 0,225 |
-| 6 | `bomba_800` | Bomba perforante giapponese Tipo 99 n. 80 Mk 5 | lunga 2,426; diametro 0,410; corpo 1,324 | 15 | si deve distinguere dalla 250 |
-| 7 | `trasporto` | Nave da carico tipo Kinryu Maru (era davvero a Wake) | lunga 145-147; larga 19,0; pesca [DA VERIFICARE] | 0: gratis nella Community, [«Second World War cargo ship» di dom111](https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9), generico; da scaricare con un accesso | `op1-m2` |
+| 1 | `minneapolis` | Incrociatore pesante classe New Orleans, uno per tutti | lungo 179,27; largo 18,82; pesca 5,92 | **fatto, 35** | `op1-m4`, `op1-s2`. Preparato in Blender e nel gioco (`mezzi/navi/minneapolis`) |
+| 2 | `nagara` | Incrociatore leggero classe Nagara, tre fumaioli, uno per tutti | lungo 162,1; largo 14,2; pesca 4,8 | **fatto, 50** | `op1-m2`, `op3-m2`. Dalla foto dell'Abukuma del 1941; la prova dall'Isuzu del 1944 aveva un elicottero inventato. Nel gioco (`mezzi/navi/nagara`) |
+| 3 | `bomba_500` | Bomba AN-M64 da 500 libbre | lunga 1,503; diametro 0,360; alette 0,481 | **fatta, 0** | [«Depth Charge» di theanh75](https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376), CC0. La stessa forma fa `bomba_1000` (AN-M65) e `bomba_100` (AN-M30) |
+| 4 | `siluro_mk13` | Siluro d'aereo Mark 13 | lungo 4,09; diametro 0,569 | **generato, 20**; da scaricare | lo portano TBF e TBD |
+| 5 | `bomba_250` | Bomba giapponese Tipo 99 n. 25 | lunga 1,727; diametro 0,292; alette 0,413 | **generata, 20**; da scaricare | la stessa forma fa la n. 6 da 60 kg: lunga 1,073; diametro 0,225 |
+| 6 | `bomba_800` | Bomba perforante giapponese Tipo 99 n. 80 Mk 5 | lunga 2,426; diametro 0,410; corpo 1,324 | 0: la forma della n. 25 | lunghezza e diametro stanno nello stesso rapporto (5,9): si distingue per misura e colori |
+| 7 | `trasporto` | Nave da carico tipo Kinryu Maru (era davvero a Wake) | lunga 146; larga 19,0; pesca 8,2 [DA VERIFICARE] | **fatta, 0** | `op1-m2`. [«Second World War cargo ship» di dom111](https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9), CC0, generica. Nel gioco (`mezzi/navi/trasporto`) |
 
 Se la community ha già uno di questi con la licenza giusta, il suo costo passa al primo della lista qui sotto.
 
@@ -74,9 +74,10 @@ altri mezzi o didascalie. Meglio una foto sola buona che tre diverse; più foto 
 | `f4f` | [in volo, febbraio 1942, 2494 × 1860](https://commons.wikimedia.org/wiki/File:Grumman_F4F_Wildcat_in_flight,_February_1942.jpg); [80-G-7026, F4F-4 in volo](https://commons.wikimedia.org/wiki/File:Grumman_F4F-4_Wildcat_of_VF-41_in_flight,_in_early_1942_(80-G-7026).jpg); [NH 97483, di fronte](https://commons.wikimedia.org/wiki/File:Grumman_F4F-3_Wildcat_front_view,_in_1942-1943_(NH_97483).jpg) | dominio pubblico (US Navy) |
 | `p40` | [P-40E in volo, US Air Force](https://www.af.mil/News/Photos/igphoto/2000595313); foto Smithsonian dello stesso P-40E da più lati, su Commons «Curtiss P-40E Warhawk (Kittyhawk IA) - DPLA» | dominio pubblico; CC0 |
 | `minneapolis` | [80-G-10115, New Orleans in mare, 8/7/1942](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nara-series/nara--80-g-01-29-999/80-g-7001-12000/80-g-10115-uss-new-orleans--ca-32-.html); [NH 97682, Astoria, 8/7/1942](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/sh-usn/usnsh-a/ca34.htm) | dominio pubblico (US Navy) |
-| `nagara` | [NH 77698, Yura, 1937](https://commons.wikimedia.org/wiki/File:Yura_NH_77698.jpg); [Kinu, 1931](https://commons.wikimedia.org/wiki/File:Japanese_cruiser_Kinu_in_1931.jpg) | [DA VERIFICARE sulla pagina: NHHC, dono privato]; dominio pubblico in Giappone |
+| `nagara` | **usata**: Abukuma nel 1941, [Abukuma cl1941](https://commons.wikimedia.org/wiki/File:Abukuma_cl1941.jpg), dominio pubblico [DA VERIFICARE che sia lo stesso scatto]; [NH 77698, Yura, 1937](https://commons.wikimedia.org/wiki/File:Yura_NH_77698.jpg); [Kinu, 1931](https://commons.wikimedia.org/wiki/File:Japanese_cruiser_Kinu_in_1931.jpg) | [DA VERIFICARE sulla pagina: NHHC, dono privato]; dominio pubblico in Giappone |
 | `bomba_500` | da cercare fra le foto US Navy del 1942 col carico degli SBD; la foto IWM (FRE 10195) e quelle Smithsonian della AN-M57 **non** si possono usare: non sono libere | [DA VERIFICARE] |
-| `siluro_mk13` | [NH 84499, metà di sotto](https://commons.wikimedia.org/wiki/File:US_Navy_Mk_13_and_Mk_14_torpedoes_in_the_1940s.jpg); [Mark 13 al museo dell'Aeronautica USA](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195866/mk-xiii-aerial-torpedo) | dominio pubblico |
+| `bomba_250`, `bomba_800` | **usata**: [Type 99 No. 25 Ordinary Bomb Model 1](https://commons.wikimedia.org/wiki/File:Type_99_No._25_Ordinary_Bomb_Model_1.jpg), dal manuale «Japanese Explosive Ordnance» della tipografia del governo USA, metà di sinistra scontornata. La foto a colori delle repliche al Pacific Aviation Museum è CC BY-SA: non si usa | dominio pubblico |
+| `siluro_mk13` | **usata**: [NH 84499, metà di sotto, scontornata](https://commons.wikimedia.org/wiki/File:US_Navy_Mk_13_and_Mk_14_torpedoes_in_the_1940s.jpg); [Mark 13 al museo dell'Aeronautica USA](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195866/mk-xiii-aerial-torpedo) | dominio pubblico |
 | `d3a` | [D3A2 in volo](https://commons.wikimedia.org/wiki/File:Aichi_D3A2_bombers_in_flight.jpeg); [decollo dall'Akagi](https://commons.wikimedia.org/wiki/File:Akagi_Aichi_D3A_Indian_Ocean_raid.jpg) | dominio pubblico |
 | `trasporto` | [China Maru, Australian War Memorial 303099](https://www.awm.gov.au/collection/C303099) [DA VERIFICARE il collegamento]; 80-G-K-1467 (Kinugawa Maru) solo se la nave è intera e a galla | dominio pubblico |
 | `lexington` | [80-G-416362, dall'alto, 14/10/1941](https://en.wikipedia.org/wiki/File:USS_Lexington_(CV-2)_leaving_San_Diego_on_14_October_1941_(80-G-416362).jpg) | dominio pubblico (US Navy) |

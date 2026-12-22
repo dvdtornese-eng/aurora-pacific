@@ -1,0 +1,113 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la prima nave giapponese (mappa mare), le portaerei americane a sud-est. Si vola soli, senza bomba e senza capo. Il gesto nuovo: il rapporto si porta a mano, passando bassi e lenti sul ponte della propria portaerei per farci cadere un foglio. Prima si contano quattro navi passando vicino a ciascuna; il messaggio in codice dice un'altra cosa, e chi gioca lo capisce solo alla fine.",
+ "id": "op2-s1",
+ "formato": 5,
+ "durata_prevista_s": [220, 400],
+ "apertura_s": 14,
+ "ambiente": {"mappa": "mare", "data": "1942-05-07", "fuso": 11, "lat": -10.05, "lon": 152.45, "ora": 8.25, "livello": 0.25, "foschia": 0.15, "vento": [-5.8, 0, -2.1]},
+ "area": {"centro": [4700, 5500], "raggio_m": 13000, "tetto_m": 3500, "richiamo": "op2-s1.radio.torna"},
+ "regole": {"attaccanti_sul_giocatore_max": 1},
+ "ripiego_modelli": {"tbd": "tbf", "f4f": "f6f", "aoba": "haruna", "kako": "haruna", "tenryu": "nagara", "portland": "minneapolis"},
+ "punti": {
+  "nostre": [9500, 0, 11300]
+ },
+ "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "pos": [6200, 560, 2200], "rotta": 310, "velocita": 82, "manetta": 0.7},
+ "gruppi": [
+  {"id": "idro", "tipo": "b5n", "parte": "giappone", "ruolo": "ricognitore", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "pos": [5600, 420, 900], "rotta": 230, "velocita": 80, "compito": {"tipo": "rotta", "punti": [[2600, 380, 3500], [4200, 380, 5600], [9300, 380, 11000]], "poi": "avanti"}},
+  {"id": "bombardieri", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 6, "formazione": "vic", "esperienza": "normale", "in_attesa": true, "pos": [9600, 1150, 9900], "rotta": 322, "velocita": 78, "compito": {"tipo": "rotta", "punti": [[3400, 1300, 3400]], "poi": "esci"}, "carico": "bomba_1000"},
+  {"id": "siluranti", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "pos": [10200, 850, 10200], "rotta": 322, "velocita": 78, "compito": {"tipo": "rotta", "punti": [[3400, 1300, 3400]], "poi": "esci"}, "carico": "siluro_mk13"},
+  {"id": "caccia", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 3, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "pos": [9200, 1500, 10300], "rotta": 322, "velocita": 78, "compito": {"tipo": "rotta", "punti": [[3400, 1300, 3400]], "poi": "esci"}, "obbedisce": false}
+ ],
+ "navi": [
+  {"id": "aoba", "tipo": "aoba", "classe": "incrociatore", "parte": "giappone", "pos": [0, 0, 0], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "kako", "tipo": "kako", "classe": "incrociatore", "parte": "giappone", "pos": [-707, 0, -843], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "tenryu", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-1992, 0, 1672], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "tatsuta", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-2699, 0, 829], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [9500, 0, 11300], "rotta": 140, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "portland", "tipo": "portland", "classe": "incrociatore", "parte": "usa", "pos": [10700, 0, 10900], "rotta": 140, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}}
+ ],
+ "bersagli": [],
+ "contraerea": [
+  {"id": "grossi_aoba", "parte": "giappone", "nave": "aoba", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.12},
+  {"id": "grossi_kako", "parte": "giappone", "nave": "kako", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.12},
+  {"id": "mitra_aoba", "parte": "giappone", "nave": "aoba", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22},
+  {"id": "mitra_kako", "parte": "giappone", "nave": "kako", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22},
+  {"id": "mitra_tenryu", "parte": "giappone", "nave": "tenryu", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22},
+  {"id": "mitra_tatsuta", "parte": "giappone", "nave": "tatsuta", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22}
+ ],
+ "obiettivi": [
+  {"id": "rapporto", "genere": "principale", "testo": "op2-s1.obiettivo.rapporto", "riesce": {"tipo": "dopo", "innesco": "riga", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "niente", "secondi": 3}, {"tipo": "dopo", "innesco": "senza_benzina", "secondi": 3}]}},
+  {"id": "conta", "genere": "dinamico", "testo": "op2-s1.obiettivo.conta", "quando": {"tipo": "dopo", "innesco": "una_per_una", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}},
+  {"id": "idro", "genere": "dinamico", "testo": "op2-s1.obiettivo.idro", "quando": {"tipo": "dopo", "innesco": "cerca_noi", "secondi": 0}, "riesce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "preso", "secondi": 0}, {"tipo": "dopo", "innesco": "scappa", "secondi": 0}]}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "trasmette", "secondi": 0}, {"tipo": "dopo", "innesco": "consegnato", "secondi": 0}]}}
+ ],
+ "esito": {
+  "vittoria": {"se": {"tipo": "obiettivo", "id": "rapporto", "stato": "riuscito"}, "attesa_s": 7},
+  "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "rapporto", "stato": "fallito"}]}, "attesa_s": 7}
+ },
+ "stelle": [
+  {"testo": "op2-s1.stella.1", "se": {"tipo": "obiettivo", "id": "rapporto", "stato": "riuscito"}},
+  {"testo": "op2-s1.stella.2", "se": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}},
+  {"testo": "op2-s1.stella.3", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "preso", "secondi": 0}, {"tipo": "dopo", "innesco": "scappa", "secondi": 0}]}}
+ ],
+ "inneschi": [
+  {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [{"tipo": "fase", "id": "ricerca"}]},
+  {"id": "mare", "se": {"tipo": "tempo", "secondi": 2}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.mare", "da": "giocatore"}]},
+  {"id": "silenzio", "se": {"tipo": "tempo", "secondi": 9}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.silenzio", "da": "giocatore"}]},
+  {"id": "scie", "se": {"tipo": "tempo", "secondi": 16}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.scie", "da": "giocatore"}]},
+  {"id": "quante", "se": {"tipo": "dopo", "innesco": "scie", "secondi": 4}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.quante", "da": "giocatore"}]},
+  {"id": "una_per_una", "se": {"tipo": "dopo", "innesco": "quante", "secondi": 3}, "allora": [{"tipo": "fase", "id": "conta"}, {"tipo": "radio", "battuta": "op2-s1.radio.una_per_una", "da": "giocatore"}]},
+  {"id": "lampeggia", "se": {"tipo": "una", "di": [{"tipo": "distanza", "a": "giocatore", "b": "aoba", "sotto_m": 3900}, {"tipo": "distanza", "a": "giocatore", "b": "kako", "sotto_m": 3900}, {"tipo": "distanza", "a": "giocatore", "b": "tenryu", "sotto_m": 3900}, {"tipo": "distanza", "a": "giocatore", "b": "tatsuta", "sotto_m": 3900}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.lampeggia", "da": "giocatore"}]},
+  {"id": "zitti", "se": {"tipo": "dopo", "innesco": "lampeggia", "secondi": 5}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.zitti", "da": "giocatore"}]},
+  {"id": "sparano", "se": {"tipo": "dopo", "innesco": "lampeggia", "secondi": 11}, "allora": [{"tipo": "contraerea", "stato": "fuoco"}, {"tipo": "radio", "battuta": "op2-s1.radio.sparano", "da": "giocatore", "urgente": true}]},
+  {"id": "vista_aoba", "se": {"tipo": "tutte", "di": [{"tipo": "osservato", "cosa": "aoba", "entro_m": 1100, "secondi": 2}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.nave_aoba", "da": "giocatore", "urgente": true}]},
+  {"id": "vista_kako", "se": {"tipo": "tutte", "di": [{"tipo": "osservato", "cosa": "kako", "entro_m": 1100, "secondi": 2}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.nave_kako", "da": "giocatore", "urgente": true}]},
+  {"id": "vista_tenryu", "se": {"tipo": "tutte", "di": [{"tipo": "osservato", "cosa": "tenryu", "entro_m": 1100, "secondi": 2}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.nave_tenryu", "da": "giocatore", "urgente": true}]},
+  {"id": "vista_tatsuta", "se": {"tipo": "tutte", "di": [{"tipo": "osservato", "cosa": "tatsuta", "entro_m": 1100, "secondi": 2}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.nave_tatsuta", "da": "giocatore", "urgente": true}]},
+  {"id": "ne_mancano", "se": {"tipo": "tutte", "di": [{"tipo": "una", "di": [{"tipo": "dopo", "innesco": "vista_aoba", "secondi": 9}, {"tipo": "dopo", "innesco": "vista_kako", "secondi": 9}, {"tipo": "dopo", "innesco": "vista_tenryu", "secondi": 9}, {"tipo": "dopo", "innesco": "vista_tatsuta", "secondi": 9}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.ne_mancano", "da": "giocatore"}]},
+  {"id": "tutte", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "vista_aoba", "secondi": 0}, {"tipo": "dopo", "innesco": "vista_kako", "secondi": 0}, {"tipo": "dopo", "innesco": "vista_tenryu", "secondi": 0}, {"tipo": "dopo", "innesco": "vista_tatsuta", "secondi": 0}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "vista_aoba", "secondi": 2}, {"tipo": "dopo", "innesco": "vista_kako", "secondi": 2}, {"tipo": "dopo", "innesco": "vista_tenryu", "secondi": 2}, {"tipo": "dopo", "innesco": "vista_tatsuta", "secondi": 2}]}]}, "allora": [{"tipo": "fase", "id": "rapporto"}, {"tipo": "radio", "battuta": "op2-s1.radio.tutte", "da": "giocatore", "urgente": true}]},
+  {"id": "mi_allontano", "se": {"tipo": "dopo", "innesco": "tutte", "secondi": 5}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.via", "da": "giocatore", "urgente": true}]},
+  {"id": "basta_benzina", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 128}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}}]}, "allora": [{"tipo": "fase", "id": "rapporto"}]},
+  {"id": "poche", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "vista_aoba", "secondi": 0}, {"tipo": "dopo", "innesco": "vista_kako", "secondi": 0}, {"tipo": "dopo", "innesco": "vista_tenryu", "secondi": 0}, {"tipo": "dopo", "innesco": "vista_tatsuta", "secondi": 0}]}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.poche", "da": "giocatore", "urgente": true}]},
+  {"id": "niente", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "basta_benzina", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista_aoba", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista_kako", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista_tenryu", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista_tatsuta", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.niente", "da": "giocatore", "urgente": true}]},
+  {"id": "codice", "se": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mi_allontano", "secondi": 6}, {"tipo": "dopo", "innesco": "poche", "secondi": 7}]}, "allora": [{"tipo": "ripresa"}, {"tipo": "radio", "battuta": "op2-s1.radio.codice", "da": "giocatore"}]},
+  {"id": "ricevuto", "se": {"tipo": "dopo", "innesco": "codice", "secondi": 8}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.ricevuto"}]},
+  {"id": "contenti", "se": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 5}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.contenti", "da": "giocatore"}]},
+  {"id": "aereo", "se": {"tipo": "dopo", "innesco": "contenti", "secondi": 5}, "allora": [{"tipo": "entra", "gruppo": "idro"}, {"tipo": "fase", "id": "idro"}, {"tipo": "radio", "battuta": "op2-s1.radio.aereo", "da": "giocatore", "urgente": true}]},
+  {"id": "cerca_noi", "se": {"tipo": "dopo", "innesco": "aereo", "secondi": 5}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.cerca_noi", "da": "giocatore"}]},
+  {"id": "non_ci_vede", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerca_noi", "secondi": 15}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "fuma", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "preso", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scappa", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.non_ci_vede", "da": "giocatore"}]},
+  {"id": "quasi", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerca_noi", "secondi": 40}, {"tipo": "distanza", "a": "idro", "b": "yorktown", "sotto_m": 8200}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "preso", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scappa", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.quasi", "da": "giocatore"}]},
+  {"id": "sbrigati", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 80}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "tutte", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.sbrigati", "da": "giocatore"}]},
+  {"id": "fuma", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_AEREO", "chi": "idro", "da": "giocatore", "almeno": 4}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "preso", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.fuma", "da": "giocatore"}]},
+  {"id": "preso", "se": {"tipo": "tutte", "di": [{"tipo": "vivi", "gruppo": "idro", "al_massimo": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.preso", "da": "giocatore", "urgente": true}]},
+  {"id": "trasmette", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "aereo", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scappa", "secondi": 0}}, {"tipo": "distanza", "a": "idro", "b": "yorktown", "sotto_m": 5200}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "preso", "secondi": 0}}]}, "allora": [{"tipo": "compito", "gruppo": "idro", "compito": {"tipo": "rotta", "punti": [[14000, 500, -2500]], "poi": "esci"}}, {"tipo": "radio", "battuta": "op2-s1.radio.trasmette", "da": "giocatore", "urgente": true}]},
+  {"id": "scappa", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "aereo", "secondi": 5}, {"tipo": "attivi", "gruppo": "idro", "al_massimo": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "preso", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.scappa", "da": "giocatore", "urgente": true}]},
+  {"id": "lascialo", "se": {"tipo": "tutte", "di": [{"tipo": "una", "di": [{"tipo": "dopo", "innesco": "trasmette", "secondi": 6}, {"tipo": "dopo", "innesco": "cerca_noi", "secondi": 95}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "preso", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "scappa", "secondi": 0}}, {"tipo": "distanza", "a": "giocatore", "b": "idro", "sotto_m": 1500}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.lascialo", "da": "giocatore"}]},
+  {"id": "partono", "se": {"tipo": "dopo", "innesco": "aereo", "secondi": 14}, "allora": [{"tipo": "entra", "gruppo": "bombardieri"}, {"tipo": "entra", "gruppo": "siluranti"}, {"tipo": "entra", "gruppo": "caccia"}, {"tipo": "fase", "id": "stormo"}]},
+  {"id": "stormo", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "partono", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "bombardieri", "sotto_m": 3000}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.stormo", "da": "giocatore"}]},
+  {"id": "tutto_questo", "se": {"tipo": "dopo", "innesco": "stormo", "secondi": 6}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.tutto_questo", "da": "giocatore"}]},
+  {"id": "salutano", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "stormo", "secondi": 0}, {"tipo": "ali", "chi": "giocatore", "volte": 2, "entro_s": 5}, {"tipo": "distanza", "a": "giocatore", "b": "bombardieri", "sotto_m": 1500}]}, "allora": [{"tipo": "gesto", "gruppo": "bombardieri", "gesto": "ali"}, {"tipo": "radio", "battuta": "op2-s1.radio.salutano", "da": "giocatore"}]},
+  {"id": "ancora", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "tutto_questo", "secondi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "casa", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.ancora", "da": "giocatore"}]},
+  {"id": "casa", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cerca_noi", "secondi": 15}, {"tipo": "distanza", "a": "giocatore", "b": "yorktown", "sotto_m": 5200}]}, "allora": [{"tipo": "fase", "id": "consegna"}, {"tipo": "ripresa"}, {"tipo": "radio", "battuta": "op2-s1.radio.casa", "da": "giocatore"}]},
+  {"id": "via_libera", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "come_si_fa", "secondi": 11}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "consegnato", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.via_libera", "da": "giocatore"}]},
+  {"id": "come_si_fa", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "casa", "secondi": 5}, {"tipo": "distanza", "a": "giocatore", "b": "yorktown", "sotto_m": 3000}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.come_si_fa", "da": "giocatore"}]},
+  {"id": "piu_basso", "ripete_ogni_s": 14, "volte": 4, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "casa", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "yorktown", "sotto_m": 450}, {"tipo": "quota", "chi": "giocatore", "sopra_m": 170}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "consegnato", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.piu_basso", "da": "giocatore", "urgente": true}]},
+  {"id": "troppo_veloce", "ripete_ogni_s": 12, "volte": 4, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "casa", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "yorktown", "sotto_m": 130}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 110}, {"tipo": "velocita", "chi": "giocatore", "almeno": 89}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "consegnato", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.troppo_veloce", "da": "giocatore", "urgente": true}]},
+  {"id": "consegnato", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "casa", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "yorktown", "sotto_m": 150}, {"tipo": "quota", "chi": "giocatore", "sotto_m": 110}, {"tipo": "velocita", "chi": "giocatore", "al_massimo": 88}]}, "allora": [{"tipo": "fase", "id": "domanda"}, {"tipo": "radio", "battuta": "op2-s1.radio.consegnato", "da": "giocatore", "urgente": true}]},
+  {"id": "dove", "se": {"tipo": "dopo", "innesco": "consegnato", "secondi": 7}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.dove"}]},
+  {"id": "quali", "se": {"tipo": "dopo", "innesco": "dove", "secondi": 6}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.quali", "da": "giocatore"}]},
+  {"id": "novanta", "se": {"tipo": "dopo", "innesco": "quali", "secondi": 4}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.novanta"}]},
+  {"id": "riga", "se": {"tipo": "dopo", "innesco": "novanta", "secondi": 6}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.riga", "da": "giocatore"}]},
+  {"id": "senza_benzina", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 430}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "consegnato", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.niente_benzina", "da": "giocatore", "urgente": true}]},
+  {"id": "giocatore_giu", "se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "allora": [{"tipo": "radio", "battuta": "op2-s1.radio.rispondi", "urgente": true}]}
+ ],
+ "storici": [
+  {"campo": "ambiente.ora", "fatto": "Alle 8:15 (8:45 nel racconto ufficiale) un ricognitore della Yorktown segnalò due portaerei e quattro incrociatori pesanti a 10°03' S, 152°27' E, rotta 140, da 18 a 20 nodi", "fonti": ["F11", "F17", "F30"]},
+  {"campo": "ambiente.livello", "fatto": "Il brutto tempo era sulle portaerei americane; più a nord, dove stava il nemico, cielo aperto e visibilità di venti miglia e più", "fonti": ["F11"]},
+  {"campo": "navi", "fatto": "Il pilota aveva visto due incrociatori pesanti e due leggeri. Le fonti non concordano sul conto: altre dicono due pesanti e due cacciatorpediniere, o quattro leggeri e due cacciatorpediniere", "fonti": ["F11", "F17", "F30"]},
+  {"campo": "inneschi.lampeggia", "fatto": "A un altro ricognitore della Yorktown, quella mattina, due incrociatori fecero segnali con il proiettore per farsi riconoscere", "fonti": ["F11", "F30"]},
+  {"campo": "gruppi.idro", "fatto": "Due ricognitori della Yorktown abbatterono ciascuno un idrovolante giapponese a due galleggianti", "fonti": ["F11"]},
+  {"campo": "gruppi.bombardieri", "fatto": "Partirono novantatré aerei: cinquanta dalla Lexington e quarantatré dalla Yorktown. L'errore si scoprì al ritorno dei ricognitori, e l'attacco non fu richiamato", "fonti": ["F8", "F11"]},
+  {"campo": "inneschi.consegnato", "fatto": "Il pilota lasciò cadere un messaggio sul ponte della Yorktown. Quando gli chiesero delle due portaerei rispose in sostanza: «Quali portaerei?»", "fonti": ["F17"]},
+  {"campo": "inneschi.codice", "fatto": "Il dispositivo per il codice era disposto male e cifrò la cosa sbagliata; poi quel sistema fu abbandonato", "fonti": ["F11", "F17"]}
+ ]
+}

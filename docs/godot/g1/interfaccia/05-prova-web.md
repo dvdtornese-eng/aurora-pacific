@@ -1,34 +1,36 @@
 # 05 — Prova del gioco Godot nel browser (22/12/2026)
 
-## Raccomandazione
+## A che punto siamo (22/12, mattina)
 
-**La via del browser funziona, ma non è ancora pronta per l'iPhone.** Prima servono, in ordine:
-1. **Tre difetti** (sotto): profilo da computer sull'iPhone, nuvole che non si caricano, frasi dell'HUD non tradotte.
-2. **Peso**: oggi 141 MB compressi; con i tagli per il telefono circa 50 (stima).
-3. **Esportare con i thread**, se il server può mandare `Cross-Origin-Opener-Policy: same-origin` e `Cross-Origin-Embedder-Policy: require-corp`
-   sulla cartella del gioco `[DA VERIFICARE sul server]`. Senza thread l'audio si interrompe quando il gioco scatta (provato con 250 ms).
-4. **Audio in «Stream»** (lo fa già `BusAudio.adatta`). «Sample» no: ignora gli effetti e il limitatore.
-5. Una prova su un **iPhone vero** prima di prometterlo: qui c'era solo Chromium con i dati di un iPhone.
+Il gioco nel browser si gioca dal menu al volo, col dito, col solo controller e con mouse e tastiera. **Mai provato: un iPhone o un iPad
+veri, Safari, un controller vero.** Qui c'era solo Chromium senza scheda grafica, con le misure e il nome di quei dispositivi: i fotogrammi
+al secondo e la memoria visti qui non dicono niente dell'iPhone.
 
-Rifare la prova: `node godot/strumenti/interfaccia/web/prova-web.mjs [--con-thread]` (circa 2,5–3 minuti, foto in `/tmp/foto-web/`).
-Il volo usa il **motore di volo finto** se quello vero manca, e il modello F6F preso da `origin/main`: la prova misura interfaccia, comandi e audio, non il volo.
+Rifare la prova: `node godot/strumenti/interfaccia/web/prova-web.mjs --solo-pacchetto`, poi un processo per giro con
+`--usa-pacchetto --giro=iphone|volo|ipad|controller|computer|audio` (1–4 minuti l'uno, due alla volta su 4 processori). Foto e numeri in `/tmp/foto-web/`.
+Serve il gioco sotto `/apps/aurora-pacific-3d/gioco/` con una CSP come quella di tornil.it (niente eval) e una `auroraPagina` finta.
 
-## Provato qui (Chromium, profili iPhone 390×844 e computer)
-
-| Cosa | Esito |
+| Provato (Chromium) | |
 |---|---|
-| Menu con hangar, rotazione, giapponese senza caratteri mancanti | sì |
-| Audio fermo fino al primo tocco, poi acceso | sì |
-| Modulo account: campo vero del browser chiesto dentro il tocco, password nascosta, risposta del server finto | sì |
-| Impostazioni e carriera restano dopo il ricaricamento (IndexedDB) | sì |
-| Due dita (leva + gas), rilascio, pausa, pausa e volo girati di lato | sì |
-| Area sicura | la pagina non chiede `viewport-fit=cover`: il gioco legge margini zero e Safari tiene lui lo spazio della tacca `[DA VERIFICARE]` |
-| Nessuna richiesta fuori dal sito | sì |
-| Profilo grafico da telefono | **no**: `OS.has_feature("mobile")` è falso nel browser |
-| Nuvole in volo | **no**: `nuvole/volume/effetto.gd` usa classi che nel browser non esistono, `nuvole.gd` non si carica |
-| «PULL UP» e frasi dell'account tradotte | **no**, su tutte le piattaforme (`compress=1` in `hud.csv.import` e `conto.csv.import`) |
+| Tacca detta dalla pagina, in piedi e di lato, in menu, volo e account; iPad riconosciuto anche se Safari dice «Macintosh» | sì |
+| Audio fermo fino al primo tocco; modulo account con campi veri, sopra la tastiera (`visualViewport`); sito finto | sì |
+| Impostazioni e carriera dopo il ricaricamento; giapponese senza caratteri mancanti | sì |
+| Volo con due dita; pausa; telefono girato in pausa e in volo | sì |
+| Solo controller (DualSense finto, mappa «standard»): menu, opzioni, hangar, campagna, briefing, volo, pausa, vibrazione | sì |
+| Pausa se il controller si spegne, se si cambia app, se Esc libera il puntatore; schermo intero sul computer | sì |
 
-Con le tre correzioni, provate su una copia, la prova passa.
+Cose del motore da ricordare: `RenderingDevice` e le classi `RD…` nel browser non esistono (uno script che le nomina non si compila: lo controlla
+`prova_pagina_web`); i controller si chiamano tutti «Standard Gamepad Mapping», il nome vero è in `navigator.getGamepads()`; Godot non li fa
+vibrare, lo fa `PaginaWeb`; su iPhone Safari non fa vibrare né telefono né controller `[DA VERIFICARE]`; gli shader non restano sul disco.
+
+**Scorta audio** (`audio/driver/output_latency.web`). Senza thread il suono si prepara fra un fotogramma e l'altro. Quanto tace un tono fisso
+se ogni fotogramma tiene occupato il gioco per tanti ms:
+
+| Scorta | 15 ms | 25 ms | 33 ms | 45 ms | 60 ms |
+|---|---|---|---|---|---|
+| 50 (di serie, vera 46) | 1% | 20% | 36% | 51% | 62% |
+| **100 (scelta, vera 93)** | 0% | 0% | 0% | 7% | 26% |
+| 150 (vera 186) | 0% | 0% | 0% | 0% | 0% |
 
 **Audio misurato** (differenza in dB rispetto al suono senza effetto; la prova di Stream senza thread varia di qualche dB sugli acuti)
 

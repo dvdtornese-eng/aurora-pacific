@@ -52,25 +52,26 @@ def stato(missione):
     return nuove, cambiate, tolte
 
 
-def recita(d):
+def recita(d, lingua):
+    d = d | {'voci': {lingua: d['voci'][lingua]}} | (d.get('in_giapponese', {}) if lingua == 'ja' else {})
     return {k: d[k] for k in ('voci', *RECITA.values()) if k in d and k != 'priorita'}
 
 
 def da_registrare():
-    """le battute scritte la cui voce non c'è, dice un altro testo o è recitata in un altro modo"""
+    """le battute scritte la cui voce non c'è, dice un altro testo o è recitata in un altro modo: «lingua/battuta»"""
     r = []
     for chiave, d in battute.items():
-        l = next(iter(d['voci'])); via = MOVIMENTI / l / f'{chiave}.json'
-        if not via.exists() or not (VOCI / l / f'{chiave}.ogg').exists():
-            r.append(chiave); continue
-        fatta = leggi(via)
-        if fatta['testo'] != [f[l] for f in d['frasi']] or fatta.get('recita', recita(d)) != recita(d):
-            r.append(chiave)
+        for l in d['voci']:
+            via = MOVIMENTI / l / f'{chiave}.json'
+            if via.exists() and (VOCI / l / f'{chiave}.ogg').exists():
+                fatta = leggi(via)
+                if fatta['testo'] == [f[l] for f in d['frasi']] and fatta.get('recita', recita(d, l)) == recita(d, l): continue
+            r.append(f'{l}/{chiave}')
     return r
 
 
 def riepilogo():
-    aspettano = collections.Counter(battute[c].get('testo', c).split('.')[0] for c in da_registrare())
+    aspettano = collections.Counter(battute[c].get('testo', c).split('.')[0] for c in (x.split('/')[1] for x in da_registrare()))
     mute = 0
     for m in campagna:
         nuove, cambiate, tolte = stato(m)
@@ -87,12 +88,11 @@ def copione(missione):
     dati = MISSIONI / f'{missione}.json'
     lingua = 'ja' if dati.exists() and leggi(dati)['giocatore']['parte'] == 'giappone' else 'en'
     nuove, cambiate, _ = stato(missione)
-    cast = {battute[k.replace('.', '_')]['chi' if 'tipo' in battute[k.replace('.', '_')] else 'testo']: next(iter(battute[k.replace('.', '_')]['voci'].values()))
-            for k in testi if k not in nuove}
-    cast = {testi[k]['voce'] if k in testi else k: v for k, v in cast.items()}
+    dette = {testi[k]['voce']: battute[k.replace('.', '_')] for k in testi if k not in nuove}
+    cast = {c: ':'.join([*d['voci'].values(), *([str(d['tono'])] if 'tono' in d else [])]) for c, d in dette.items()}
     libere = [v for v in AMERICANE if v not in cast.values()]
     for c in dict.fromkeys(t['voce'] for k, t in testi.items() if k in nuove):
-        if c not in cast: cast[c] = 'jm_kumo' if lingua == 'ja' else 'am_michael' if c == 'capo' else libere.pop(0)
+        if c not in cast: cast[c] = ('jm_kumo:0.92' if c == 'capo' else 'jm_kumo') if lingua == 'ja' else 'am_michael' if c == 'capo' else libere.pop(0)
     print(f"# {missione} {lingua} {' '.join(f'{c}={v}' for c, v in cast.items())}")
     for c in cast: print(f"#   {c}: {chi.get(c, {}).get('chi', '')}; {chi.get(c, {}).get('tono', '')}")
     print('# chiave | come si recita | es | fr | de | ja | pt     (più frasi: « // »)')
@@ -122,7 +122,8 @@ def scrivi(via):
         d = {} if '.radio.' in chiave else {'tipo': 'voce'}
         if '.radio.' in chiave: d['tipo'] = 'radio'
         elif testo['voce'] == 'capo': d = {}   # ha un volto: niente «tipo», la bocca si muove
-        d |= {'testo': chiave, 'chi': testo['voce'] if 'tipo' in d else VOLTO[parte], 'voci': {lingua: cast[testo['voce']]}}
+        voce, _, tono = cast[testo['voce']].partition(':')   # jm_kumo:0.92 = la stessa voce, più grande
+        d |= {'testo': chiave, 'chi': testo['voce'] if 'tipo' in d else VOLTO[parte], 'voci': {lingua: voce}, **({'tono': float(tono)} if tono else {})}
         for x in come.split():
             m = re.fullmatch(r'([a-z]+)(-?[\d.]+)', x); d[RECITA[m[1]]] = float(m[2]) if '.' in m[2] else int(m[2])
         d['frasi'] = [{'en': f['en'], 'it': f['it'], **{l: t[i] for l, t in zip(TRADUZIONI, tradotte)}} for i, f in enumerate(suoi)]
@@ -132,8 +133,8 @@ def scrivi(via):
 
 
 def togli(chiave):
-    l = next(iter(battute.pop(chiave)['voci']))
-    for f in (*(VOCI / l).glob(f'{chiave}.*'), MOVIMENTI / l / f'{chiave}.json'): f.unlink(missing_ok=True)
+    for l in battute.pop(chiave)['voci']:
+        for f in (*(VOCI / l).glob(f'{chiave}.*'), MOVIMENTI / l / f'{chiave}.json'): f.unlink(missing_ok=True)
     print('tolta', chiave)
 
 
@@ -142,13 +143,13 @@ def fai():
     godot = [os.environ.get('GODOT_BIN', 'godot'), '--headless', '--path', RADICE]
     if chiavi:
         subprocess.run([sys.executable, '-I', QUI / 'voci.py', '--kokoro', a.kokoro, '--rhubarb', a.rhubarb, *chiavi], check=True)
-        inglesi = [c for c in chiavi if 'en' in battute[c]['voci']]
+        inglesi = [c[3:] for c in chiavi if c.startswith('en/')]
         if inglesi: subprocess.run([sys.executable, '-I', QUI / 'ascolta.py', *inglesi])   # dice quali rifare, non ferma
     subprocess.run([sys.executable, '-I', QUI / 'voci.py', '--csv', RADICE / 'lingue/voci.csv'], check=True)
     if a.caratteri: subprocess.run([sys.executable, '-I', RADICE / 'strumenti/interfaccia/font_giapponese.py', a.caratteri], check=True)
     subprocess.run([*godot, '--import'], check=True, capture_output=True)
-    if chiavi: subprocess.run([*godot, '-s', 'res://strumenti/personaggi/cuoci_battute.gd', '--', *chiavi], check=True)
-    print(f'{len(chiavi)} registrate. Restano: prova.sh personaggi e lingue, e ascoltarle.')
+    if chiavi: subprocess.run([*godot, '-s', 'res://strumenti/personaggi/cuoci_battute.gd', '--', *{c[3:] for c in chiavi}], check=True)
+    print(f'{len(chiavi)} registrate. Restano: prova.sh personaggi, prova.sh lingue, prova.sh sottotitoli, e ascoltarle.')
 
 
 if a.copione: [copione(m) for m in a.copione]
