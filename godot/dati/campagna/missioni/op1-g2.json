@@ -27,13 +27,13 @@
  ],
  "contraerea": [
   {"id": "punta_sud", "parte": "usa", "pos": [1900, 1215], "arma": "flak_76", "portata_m": 5500, "efficacia": 0.3},
-  {"id": "campo", "parte": "usa", "pos": [-85, 180], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.35},
+  {"id": "campo", "parte": "usa", "pos": [-85, 180], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.18},
   {"id": "wilkes", "parte": "usa", "pos": [-3850, -2035], "arma": "flak_76", "portata_m": 4500, "efficacia": 0.3}
  ],
  "obiettivi": [
-  {"id": "sgancia", "genere": "principale", "testo": "op1-g2.obiettivo.sgancia", "riesce": {"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "rimasti_su", "secondi": 3}, {"tipo": "dopo", "innesco": "persa", "secondi": 4}, {"tipo": "dopo", "innesco": "finite", "secondi": 4}, {"tipo": "dopo", "innesco": "tardi", "secondi": 4}]}},
-  {"id": "zitti", "genere": "dinamico", "testo": "op1-g2.obiettivo.zitti", "quando": {"tipo": "dopo", "innesco": "giu", "secondi": 0}, "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "fuori", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "sentiti", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "visti", "secondi": 0}}]}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "sentiti", "secondi": 0}, {"tipo": "dopo", "innesco": "visti", "secondi": 0}]}},
-  {"id": "stretti", "genere": "dinamico", "testo": "op1-g2.obiettivo.stretti", "quando": {"tipo": "dopo", "innesco": "due_caccia", "secondi": 0}, "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "guida", "sotto_m": 600}]}, "fallisce": {"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 1}}
+  {"id": "sgancia", "genere": "principale", "testo": "op1-g2.obiettivo.sgancia", "segna": ["guida"], "riesce": {"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "rimasti_su", "secondi": 3}, {"tipo": "dopo", "innesco": "persa", "secondi": 4}, {"tipo": "dopo", "innesco": "finite", "secondi": 4}, {"tipo": "dopo", "innesco": "tardi", "secondi": 4}]}},
+  {"id": "zitti", "genere": "dinamico", "testo": "op1-g2.obiettivo.zitti", "segna": [], "senza_segno": "è un gesto: motori al minimo; il capo da seguire resta segnato", "quando": {"tipo": "dopo", "innesco": "giu", "secondi": 0}, "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "fuori", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "sentiti", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "visti", "secondi": 0}}]}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "sentiti", "secondi": 0}, {"tipo": "dopo", "innesco": "visti", "secondi": 0}]}},
+  {"id": "stretti", "genere": "dinamico", "testo": "op1-g2.obiettivo.stretti", "segna": ["guida"], "quando": {"tipo": "dopo", "innesco": "due_caccia", "secondi": 0}, "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "guida", "sotto_m": 600}]}, "fallisce": {"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 1}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "sgancia", "stato": "riuscito"}, "attesa_s": 15},
