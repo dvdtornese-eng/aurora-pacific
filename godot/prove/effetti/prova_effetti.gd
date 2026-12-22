@@ -279,3 +279,31 @@ func prova_fogli_con_una_misura_sola() -> void:
 	verifica(Scoppi.via_foglio("fumo", true, tutte).ends_with("fumo_telefono.webp"), "telefono: la copia piccola")
 	verifica(Scoppi.via_foglio("fumo", false, tutte).ends_with("fumo.webp"), "computer: il foglio intero")
 	verifica(Scoppi.via_foglio("fumo", false, solo_piccole).ends_with("fumo_telefono.webp"), "iPad a dettagli alti: la copia piccola, che è l'unica")
+
+
+## epilessia fotosensibile: mai più di tre lampi grandi in un secondo addosso a chi guarda, quante che siano le bombe
+func prova_mai_piu_di_tre_lampi_al_secondo() -> void:
+	var occhio := Camera3D.new()
+	radice.add_child(occhio)
+	occhio.global_position = Mondo.in_scena(POSTO)
+	var luci := LuciLampo.new()
+	radice.add_child(luci)
+	luci.imposta_profilo(load("res://profili/ultra.tres") as ProfiloGrafico)
+	luci.camera = occhio
+	var prima: float = Mondo.tempo
+	var accesi: PackedFloat64Array = []
+	for i: int in 60:                                 # tre secondi, venti scoppi al secondo
+		Mondo.tempo = prima + i * 0.05
+		luci.accendi(POSTO + Vector3(40.0, 0.0, 0.0), Color.WHITE, 8.0, 300.0, 0.03)
+		if luci.accesi_ora() > 0:
+			accesi.append(Mondo.tempo)
+	verifica(accesi.size() >= 8, "gli altri si vedono: %d in tre secondi" % accesi.size())
+	for i: int in accesi.size() - 3:
+		verifica(accesi[i + 3] - accesi[i] > 0.99, "quattro lampi in %.2f s" % (accesi[i + 3] - accesi[i]))
+	luci.svuota()
+	for i: int in 4:
+		luci.accendi(POSTO + Vector3(5000.0 + i, 0.0, 0.0), Color.WHITE, 8.0, 300.0, 1.0)
+	uguale(luci.accesi_ora(), mini(4, (load("res://profili/ultra.tres") as ProfiloGrafico).luci_lampo_max), "quelli lontani non illuminano chi guarda e non si contano")
+	Mondo.tempo = prima
+	luci.queue_free()
+	occhio.queue_free()

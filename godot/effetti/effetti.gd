@@ -62,6 +62,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 
 func imposta_camera(c: Camera3D) -> void:
 	scoppi.imposta_camera(c)
+	luci.camera = c
 	aerei.imposta_camera(c)
 	navi.imposta_camera(c)
 
