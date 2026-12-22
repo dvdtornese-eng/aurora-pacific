@@ -6,6 +6,7 @@ extends RefCounted
 
 const INDIRIZZO: String = "https://www.tornil.it"
 const APP: String = "aurora-pacifico"
+const NOME_IN_CLASSIFICA: int = 24
 
 ## l'app è tornata in primo piano / sta per andare sotto
 signal sveglia
@@ -113,20 +114,32 @@ func scarica() -> Dictionary:
 
 
 ## → { codice, salvato, dati, giro }. salvato falso = nel frattempo ha scritto un altro: arrivano i suoi dati
-func manda(carriera: Dictionary, giro: int, rifatto: bool = false) -> Dictionary:
-	var r: Dictionary = await _chiama("/api/gestione.php?azione=giochi.salva",
-		Carriera.testo_json({"app": APP, "dati": carriera, "giro": giro}), PackedStringArray(["X-CSRF-Token: " + _csrf]))
-	if r["codice"] == 419 and not rifatto:
-		var prima: String = utente
-		var s: Dictionary = await sessione()
-		if s["codice"] != 200:
-			return {"codice": s["codice"]}
-		if s["utente"] != prima:
-			return {"codice": 401}
-		return await manda(carriera, giro, true)
+func manda(carriera: Dictionary, giro: int) -> Dictionary:
+	var r: Dictionary = await _scrivi("giochi.salva", {"app": APP, "dati": carriera, "giro": giro})
 	if r["codice"] != 200 or not r["json"].has("giro"):
 		return {"codice": _strana(r["codice"])}
 	return {"codice": 200, "salvato": Carriera.vero(r["json"].get("salvato")), "dati": r["json"].get("dati"), "giro": int(r["json"]["giro"])}
+
+
+## i primi dieci e il mio numero → { codice, righe: [{ nome, punti }], mio (null se non ci sono ancora) }
+func classifica() -> Dictionary:
+	var r: Dictionary = await _chiama("/api/gestione.php?azione=giochi.classifica&app=" + APP)
+	var elenco: Variant = r["json"].get("righe")
+	if r["codice"] != 200 or not elenco is Array:
+		return {"codice": _strana(r["codice"])}
+	var righe: Array[Dictionary] = []
+	for x: Variant in elenco as Array:
+		var nome: String = Carriera.pulisci_testo(Carriera.voce(x, "nome"), NOME_IN_CLASSIFICA)
+		if nome != "":
+			righe.append({"nome": nome, "punti": Carriera.intero(Carriera.voce(x, "punti"), 1e12)})
+	var mio: Variant = r["json"].get("mio")
+	return {"codice": 200, "righe": righe, "mio": null if mio == null else Carriera.intero(mio, 1e12)}
+
+
+## segna i miei punti in classifica: il sito tiene il numero più alto → { codice }
+func segna(punti: int) -> Dictionary:
+	var r: Dictionary = await _scrivi("giochi.punteggio", {"app": APP, "punti": punti})
+	return {"codice": 200 if r["codice"] == 200 and r["json"].has("record") else _strana(r["codice"])}
 
 
 func chiudi() -> void:
@@ -149,6 +162,21 @@ func _intestazioni(corpo: String) -> PackedStringArray:
 			coppie.append(n + "=" + String(_biscotti[n]))
 		h.append("Cookie: " + "; ".join(coppie))
 	return h
+
+
+# una scrittura col gettone. Se il sito dice che è vecchio (419) se ne prende uno nuovo e si ripete, una volta e solo se a essere
+# collegata è ancora la stessa persona
+func _scrivi(azione: String, corpo: Dictionary, rifatto: bool = false) -> Dictionary:
+	var r: Dictionary = await _chiama("/api/gestione.php?azione=" + azione, Carriera.testo_json(corpo), PackedStringArray(["X-CSRF-Token: " + _csrf]))
+	if r["codice"] != 419 or rifatto:
+		return r
+	var prima: String = utente
+	var s: Dictionary = await sessione()
+	if s["codice"] != 200:
+		return {"codice": s["codice"], "json": {}}
+	if s["utente"] != prima:
+		return {"codice": 401, "json": {}}
+	return await _scrivi(azione, corpo, true)
 
 
 func _chiama(percorso: String, corpo: String = "", altre: PackedStringArray = PackedStringArray()) -> Dictionary:

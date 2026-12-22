@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: '17 2 * * *'   # le foto con la scheda da computer e da telefono: una volta per notte, su main
   workflow_dispatch:
+    inputs:
+      solo:
+        description: Che cosa provare
+        type: choice
+        options: [tutto, browser]
 
 concurrency:
   group: godot-prove-${{ github.ref }}
@@ -20,6 +25,7 @@ permissions:
 
 jobs:
   prove:
+    if: inputs.solo != 'browser'
     name: Struttura, compilazione, prove
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -38,6 +44,7 @@ jobs:
         run: godot/strumenti/prova.sh
 
   controlli:   # accanto alle prove, non dopo: ognuno importa il gioco da zero e in fila duravano il doppio
+    if: inputs.solo != 'browser'
     name: Controlli e controprove
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -62,6 +69,7 @@ jobs:
         run: node godot/strumenti/collaudi/collauda.mjs controprove
 
   opengl:   # molti telefoni Android e i simulatori usano OpenGL: lì si scoprono errori che Vulkan non dà, ma dopo ore. Qui in pochi minuti
+    if: inputs.solo != 'browser'
     name: Telefono con OpenGL
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -162,7 +170,7 @@ jobs:
           retention-days: 7
 
   foto:   # in pausa a ogni push dal 22/12 (prima la webapp, e la coda era piena): di notte su main, o a mano
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' && inputs.solo != 'browser'
     name: Foto ${{ matrix.progetto }} ${{ matrix.schermo }}
     runs-on: ubuntu-26.04   # Mesa 26: con la 25 della 24.04 l'aereo usciva senza le sue texture
     timeout-minutes: 30

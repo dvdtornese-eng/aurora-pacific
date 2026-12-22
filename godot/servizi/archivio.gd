@@ -3,6 +3,9 @@ extends RefCounted
 ## L'unica porta del gioco verso carriera e conto. Niente autoload: nasce alla prima richiesta e non aspetta mai la rete.
 ## Chi mostra il conto o la carriera ascolta Archivio.conto().stato_cambiato e .carriera_cambiata.
 
+## la classifica in rete si vede solo se è accesa: metterci i giocatori veri lo decide Davide
+static var con_classifica: bool = false
+
 static var _conto: ServizioConto = null
 static var _contata: WeakRef = null
 

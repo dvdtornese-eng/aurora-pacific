@@ -46,6 +46,11 @@ func riprendi() -> void:
 	pass
 
 
+## i punti di carriera fra chi ha un account → { codice (401 = bisogna entrare), righe: [{ nome, punti }], mio }
+func classifica() -> Dictionary:
+	return {"codice": 401}
+
+
 func chiudi() -> void:
 	pass
 
