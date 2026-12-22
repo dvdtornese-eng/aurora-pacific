@@ -1,0 +1,33 @@
+# La battaglia nel browser è la stessa del computer? E quanto costa un passo col motore di Safari? Solo nucleo, niente grafica.
+# Parte a mano o quando cambia lo strumento, mai a ogni modifica del gioco (la coda di GitHub serve a pubblicare). Non pubblica niente.
+name: Nucleo Godot nel browser
+
+on:
+  push:
+    paths: ['godot-prove/volo-ia/browser/**', '.github/workflows/godot-nucleo-browser.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: godot-nucleo-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  nucleo:
+    name: ${{ matrix.macchina }}
+    runs-on: ${{ matrix.macchina }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        macchina: [ubuntu-24.04, macos-26]     # sul Mac WebKit è quasi quello di un iPhone: stesso motore, stessa famiglia di processori
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip
+      - run: npm ci && npx playwright install --with-deps webkit chromium
+      - run: node godot-prove/volo-ia/browser/prova-nucleo-browser.mjs --motore webkit,chromium --missioni op3-m1:3,op1-m1:5,op4-m1:2 --costo 27,40,80

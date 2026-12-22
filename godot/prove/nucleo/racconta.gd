@@ -3,6 +3,7 @@ extends Node
 ##   godot --headless --path godot res://prove/nucleo/racconta.tscn -- --missione=op3-m1 --bravura=1 --seme=3 [--prima=zero_a,kate] [--difficolta=medio]
 ## Con --nave=hiryu --poi=sand il pilota finto porta il suo carico su quella nave e poi vola a quel punto.
 ## Le missioni che hanno un copione (prove/campagna/piloti/) lo usano da sole.
+## Con --volo=realistica il giocatore vola col modello a forze, come chi lo sceglie nel menu.
 ## Con --cambia=tbd:tbf si prova una missione prima che ci siano tutti i suoi aerei.
 
 var passo_copione: int = -1
@@ -14,6 +15,8 @@ func _ready() -> void:
 		o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	var dati: Dictionary = Campagna.missione(StringName(o["missione"])).duplicate(true) if o.has("missione") else {}
 	dati["difficolta"] = o.get("difficolta", "medio")
+	if o.has("volo"):                                          # --volo=realistica: il profilo che si sceglie nel menu
+		dati["volo"] = {"profilo": o["volo"]}
 	for x: String in (o.get("cambia", "") as String).split(",", false):
 		for g: Dictionary in ([dati["giocatore"]] + (dati["gruppi"] as Array)):
 			if g["tipo"] == x.get_slice(":", 0):
@@ -41,7 +44,11 @@ func _ready() -> void:
 	var peggio: int = 0
 	while b.passo_n < massimo and not b.finita:
 		b.eventi.clear()
-		var c: ComandiVolo = chi.decidi(b) if b.secondi() >= fermo else ComandiVolo.new()
+		var c: ComandiVolo = ComandiVolo.new()
+		if b.secondi() >= fermo:
+			c = chi.decidi(b)
+		else:
+			b.tieni_dritto(c)
 		var t0: int = Time.get_ticks_usec()
 		b.passo(c)
 		var t: int = Time.get_ticks_usec() - t0
