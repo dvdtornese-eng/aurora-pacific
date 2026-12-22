@@ -185,7 +185,7 @@ jobs:
         # Si provano su un Mac fisico: prova-browser.mjs --motore aperto --formati iphone
         motore: [webkit]
         schermo: [iphone-lato, ipad-lato]
-        include: ${{ fromJSON(inputs.simulatori && '[{"motore":"chromium","schermo":"iphone,mac"},{"motore":"safari","schermo":"mac"},{"motore":"safari","schermo":"iphone"},{"motore":"safari","schermo":"ipad"}]' || '[{"motore":"chromium","schermo":"iphone,mac"},{"motore":"safari","schermo":"mac"}]') }}
+        include: ${{ fromJSON(inputs.simulatori && '[{"motore":"chromium","schermo":"iphone,mac,mac-quadro"},{"motore":"safari","schermo":"mac"},{"motore":"safari","schermo":"iphone"},{"motore":"safari","schermo":"ipad"}]' || '[{"motore":"chromium","schermo":"iphone,mac,mac-quadro"},{"motore":"safari","schermo":"mac"}]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
