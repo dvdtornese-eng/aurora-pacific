@@ -77,6 +77,15 @@ func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	verifica(Cielo.soglia_bagliore(false) < 2.0, "nel Mobile la soglia del bagliore sta sotto il massimo dell'immagine (2,0)")
 
 
+func prova_nel_browser_il_sole_non_fa_ombre() -> void:
+	# il renderer del browser somma il sole con le ombre ai colori già pronti per lo schermo: aerei e navi uscivano slavati
+	verifica(not Cielo.sole_con_ombre("gl_compatibility"), "nel browser il sole si disegna insieme al resto, senza secondo giro")
+	for metodo: String in ["forward_plus", "mobile"]:
+		verifica(Cielo.sole_con_ombre(metodo), "%s: il sole fa ombra" % metodo)
+	verifica(FileAccess.get_file_as_string("res://cielo/cielo.gd").contains("_sole.shadow_enabled = sole_con_ombre("),
+			"il profilo applica la scelta alla luce del sole")
+
+
 func prova_shader_e_processore_usano_gli_stessi_numeri() -> void:
 	var testo: String = FileAccess.get_file_as_string(INCLUSO)
 	verifica(testo.contains("const float ARIA_DENSITA = %s;" % "4.5e-5") and is_equal_approx(Cielo.ARIA_DENSITA, 4.5e-5),

@@ -449,3 +449,40 @@ func prova_la_schiuma_da_vicino_sta_sulle_creste() -> void:
 	verifica(s.contains("schiumette(filo, s1.w)"), "stanno dove le onde medie si ripiegano")
 	var vicino: String = s.get_slice("vec4 t = textureGrad(schiuma_trama, p1 / LATO_SCHIUMETTE", 1).get_slice("\n\t}\n", 0)
 	verifica(vicino.contains("bianca *= mix(1.0,") and vicino.contains("presso_q);"), "la trama buca anche il bianco delle onde lunghe")
+
+
+## Risacca e frangenti: la trama della schiuma deve tenere i suoi filamenti a ogni distanza. Con una misura fissa (21 m) da
+## 150 m di quota restava la media sfocata, e la soglia la ritagliava in macchie bianche dal bordo netto
+func prova_la_schiuma_di_riva_resta_a_filamenti() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var cerca := RegEx.create_from_string("clamp\\(log2\\(pixel \\* ([0-9.]+) / lato\\), 0\\.0, ([0-9.]+)\\)")
+	var trovato: RegExMatch = cerca.search(testo)
+	verifica(trovato != null, "la misura della trama segue il pixel")
+	if trovato == null:
+		return
+	var trama: Image = (load("res://oceano/dati/schiuma.png") as Texture2D).get_image()
+	trama.decompress()
+	trama.convert(Image.FORMAT_RGBA8)
+	var livelli: Array[float] = []        # quanto sono staccati i filamenti dal fondo, a ogni livello di riduzione
+	while trama.get_width() >= 8:
+		livelli.append(_contrasto(trama))
+		trama.shrink_x2()
+	for pixel: float in [0.1, 0.2, 0.4, 0.6, 0.8]:
+		var misura: float = clampf(log(pixel * trovato.get_string(1).to_float() / 21.0) / log(2.0), 0.0, trovato.get_string(2).to_float())
+		var lato: float = 21.0 * pow(2.0, floorf(misura))
+		var livello: int = clampi(roundi(log(maxf(1.0, pixel * 512.0 / lato)) / log(2.0)), 0, livelli.size() - 1)
+		var resta: float = livelli[livello] / livelli[0]
+		nota("pixel di %.1f m: trama larga %d m, contrasto rimasto %d%%" % [pixel, int(lato), int(resta * 100.0)])
+		verifica(resta > 0.85, "pixel di %.1f m: i filamenti si vedono ancora (%d%%)" % [pixel, int(resta * 100.0)])
+
+
+func _contrasto(i: Image) -> float:
+	var somma: float = 0.0
+	var quadrati: float = 0.0
+	var punti: PackedByteArray = i.get_data()
+	var quanti: int = i.get_width() * i.get_height()
+	for k: int in quanti:
+		var v: float = punti[k * 4] / 255.0
+		somma += v
+		quadrati += v * v
+	return sqrt(maxf(quadrati / quanti - pow(somma / quanti, 2.0), 0.0))
