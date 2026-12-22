@@ -12,6 +12,8 @@ const LINGUE: Array[String] = ["en", "ja"]
 @export var lingua: String = ""
 ## chi la dice: la cartella in personaggi/, oppure una voce radio (controllo, capo, tre, quattro, gregario)
 @export var chi: StringName = &""
+## che cosa c'è alle spalle di chi parla: &"ponte" della portaerei o &"campo" di volo
+@export var sfondo: StringName = &"ponte"
 ## secondi, movimenti finali compresi
 @export var durata: float = 0.0
 ## voce asciutta, mono, senza filtro radio

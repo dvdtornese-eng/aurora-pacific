@@ -171,6 +171,10 @@ func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	uguale(Archivio.missione("op3-m1")["riuscite"], 0, "non riuscita")
 	var a: SchermataDebriefing = await _debriefing(schermo("390x844"), &"abbandono", &"op3-m2")
 	verifica(_testi(a).contains("MISSION ABORTED") and not a.parlando and a.frasi.is_empty(), "abbandono: nessun commento")
+	# e in scena c'è il pilota di quella missione, nel posto da cui si parte: dalla parte giapponese compariva l'americano sulla portaerei
+	for caso: Array in [[&"op3-m3", "pilota-usa", "ponte-usa"], [&"op1-m1", "pilota-usa", "campo-usa"], [&"op1-g1", "pilota-giap", "campo-giap"], [&"op3-g1", "pilota-giap", "ponte-giap"]]:
+		var via: SchermataDebriefing = await _debriefing(schermo("390x844"), &"abbandono", caso[0])
+		uguale([String(via.palco.personaggio.name), via.palco.immagine_alle_spalle().get_file().get_basename()], [caso[1], caso[2]], "%s interrotta: chi c'è in scena e dove" % caso[0])
 	var u: SchermataDebriefing = await _debriefing(schermo("844x390"), &"vittoria", &"op3-m3")
 	verifica(not u.tasto_avanti.visible and u.tasto_menu.has_focus(), "dopo l'ultima missione il principale è MENU")
 	var bombe: PartitaPercorso = PartitaPercorso.finita_cosi(&"vittoria")

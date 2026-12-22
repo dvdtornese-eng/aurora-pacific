@@ -59,6 +59,10 @@ func prova_un_posto_solo_per_gli_aerei_e_per_le_scritte() -> void:
 	for chi: String in ["protagonista", "avversario"]:
 		var s: SchedaMezzo = SchedaMezzo.di(StringName(_film[chi]))
 		verifica(s != null and ResourceLoader.exists(s.scena), "l'aereo %s non ha un modello" % _film[chi])
+	# una livrea che manca non dà errore: l'aereo esce con quella di serie, e il capo formazione torna uguale ai gregari
+	var base: String = SchedaMezzo.di(StringName(_film["protagonista"])).scena.trim_suffix(".tscn")
+	for chi: String in _film.get("livree", {}):
+		verifica(ResourceLoader.exists("%s_%s_colore.webp" % [base, _film["livree"][chi]]), "l'aereo %s: manca la livrea %s" % [chi, _film["livree"][chi]])
 
 
 ## regola 2 di Davide: virate vere, niente aerei che ruotano come giocattoli

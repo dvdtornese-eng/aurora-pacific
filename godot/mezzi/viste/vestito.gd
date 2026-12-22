@@ -158,7 +158,7 @@ static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo
 		m.shader = _al_chiuso(m.shader)
 	if mozzo > 0.0:
 		m.set_shader_parameter(&"mozzo", mozzo)
-	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono) if livrea != "" else null
+	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono) if _ha(base, livrea) else null
 	if tinta == null:                                                  # una livrea che questo modello non ha: si vede quella di serie
 		tinta = _immagine(base + "_colore", telefono)
 	if tinta == null:
@@ -173,6 +173,11 @@ static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo
 
 ## prima quella giusta per il dispositivo, poi l'altra: l'app per iPhone porta con sé solo quelle da telefono (147 MB in meno), e le
 ## immagini piccole esistono in una misura sola. Vuota se non c'è
+## nel browser una livrea è un pacchetto a parte: se non è arrivata, o è stata lasciata per far posto, si veste quella di serie
+static func _ha(base: String, livrea: String) -> bool:
+	return livrea != "" and not Pacchetti.deve_arrivare("%s_%s_colore.webp" % [base, livrea])
+
+
 static func _quale(via: String, a_meta: bool) -> String:
 	for piccola: bool in [a_meta, not a_meta]:
 		var f: String = via + ("_telefono.webp" if piccola else ".webp")
@@ -194,7 +199,7 @@ static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: Strin
 	var t: PackedStringArray = []
 	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):
 		var base: String = _base(scheda, nome)
-		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono) if livrea != "" else ""
+		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono) if _ha(base, livrea) else ""
 		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:
 			if f != "" and not f in t:
 				t.append(f)

@@ -13,6 +13,7 @@ VOCI, TESTI, MISSIONI = RADICE / 'personaggi/voci', RADICE / 'dati/campagna/test
 MOVIMENTI = QUI / 'movimenti'
 TRADUZIONI = ['es', 'fr', 'de', 'ja', 'pt']
 VOLTO = {'usa': 'pilota-usa', 'giappone': 'pilota-giap'}   # il volto del briefing è sempre il capo di chi gioca
+A_TERRA = {'p40', 'p38', 'b25', 'g3m', 'g4m', 'ki21', 'ki43', 'j2m'}   # partono da una pista: alle spalle di chi parla c'è il campo e non il ponte
 AMERICANE = ['am_onyx', 'am_fenrir', 'am_echo', 'am_eric', 'am_adam', 'am_puck', 'am_liam']   # am_michael è il capo; le ultime due sono già in «comune»
 RECITA = {'sf': 'sforzo', 'v': 'velocita', 'db': 'volume', 't': 'tono', 'p': 'priorita'}   # come si scrivono nel copione: sf0.5 v0.9 db1
 
@@ -93,7 +94,10 @@ def copione(missione):
     libere = [v for v in AMERICANE if v not in cast.values()]
     for c in dict.fromkeys(t['voce'] for k, t in testi.items() if k in nuove):
         if c not in cast: cast[c] = ('jm_kumo:0.92' if c == 'capo' else 'jm_kumo') if lingua == 'ja' else 'am_michael' if c == 'capo' else libere.pop(0)
-    print(f"# {missione} {lingua} {' '.join(f'{c}={v}' for c, v in cast.items())}")
+    gia = [d['sfondo'] for d in dette.values() if 'sfondo' in d]
+    sfondo = gia[0] if gia else 'campo' if dati.exists() and leggi(dati)['giocatore']['tipo'] in A_TERRA else 'ponte'
+    print(f"# {missione} {lingua} sfondo={sfondo} {' '.join(f'{c}={v}' for c, v in cast.items())}")
+    print('#   sfondo: ponte (portaerei) o campo (pista a terra), che cosa si vede dietro a chi parla: controllare da dove si parte')
     for c in cast: print(f"#   {c}: {chi.get(c, {}).get('chi', '')}; {chi.get(c, {}).get('tono', '')}")
     print('# chiave | come si recita | es | fr | de | ja | pt     (più frasi: « // »)')
     for k in (*nuove, *cambiate):
@@ -108,6 +112,8 @@ def scrivi(via):
     for riga in via.read_text().splitlines():
         if m := re.match(r'# (\S+) (en|ja) (\S+=.*)', riga):
             missione, lingua, cast = m[1], m[2], dict(x.split('=') for x in m[3].split())
+            sfondo = cast.pop('sfondo', 'ponte')
+            assert sfondo in ('ponte', 'campo'), f'{missione}: sfondo «{sfondo}»'
             doppie = [v for v, n in collections.Counter(cast.values()).items() if n > 1 and lingua == 'en']
             assert not doppie, f'{missione}: due persone con la stessa voce {doppie}'
             parte = leggi(MISSIONI / f'{missione}.json')['giocatore']['parte'] if (MISSIONI / f'{missione}.json').exists() else 'usa'
@@ -121,12 +127,14 @@ def scrivi(via):
         for l, t in zip(TRADUZIONI, tradotte): assert len(t) == len(suoi) and all(t), f'{chiave} {l}: {len(t)} frasi, dovevano essere {len(suoi)}'
         d = {} if '.radio.' in chiave else {'tipo': 'voce'}
         if '.radio.' in chiave: d['tipo'] = 'radio'
-        elif testo['voce'] == 'capo': d = {}   # ha un volto: niente «tipo», la bocca si muove
+        # ha un volto il capo e, dove non c'è, chi spiega la missione: niente «tipo», la bocca si muove
+        elif testo['voce'] in ('capo', campagna[missione].get(f'{missione}.briefing', {}).get('voce')): d = {}
         voce, _, tono = cast[testo['voce']].partition(':')   # jm_kumo:0.92 = la stessa voce, più grande
         d |= {'testo': chiave, 'chi': testo['voce'] if 'tipo' in d else VOLTO[parte], 'voci': {lingua: voce}, **({'tono': float(tono)} if tono else {})}
         for x in come.split():
             m = re.fullmatch(r'([a-z]+)(-?[\d.]+)', x); d[RECITA[m[1]]] = float(m[2]) if '.' in m[2] else int(m[2])
         d['frasi'] = [{'en': f['en'], 'it': f['it'], **{l: t[i] for l, t in zip(TRADUZIONI, tradotte)}} for i, f in enumerate(suoi)]
+        if '.radio.' not in chiave and sfondo != 'ponte': d['sfondo'] = sfondo
         battute[chiave.replace('.', '_')] = d
     resta = [k for k in (*stato(missione)[0], *stato(missione)[1])]
     print(f'{missione}: ' + (f'mancano ancora {len(resta)}: {resta[:5]}' if resta else 'completa'))

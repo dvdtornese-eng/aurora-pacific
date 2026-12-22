@@ -1,0 +1,119 @@
+{
+ "_come_si_legge": "Le scritte del cinegiornale di fine operazione, in sette lingue: il titolo, una didascalia per ogni specie di giocata (a rotazione) e la chiusa.",
+ "testata": {
+  "en": "NEWS FROM THE PACIFIC",
+  "it": "NOTIZIE DAL PACIFICO",
+  "es": "NOTICIAS DEL PACÍFICO",
+  "fr": "NOUVELLES DU PACIFIQUE",
+  "de": "NACHRICHTEN VOM PAZIFIK",
+  "ja": "太平洋だより",
+  "pt": "NOTÍCIAS DO PACÍFICO"
+ },
+ "fine": {
+  "en": "THE END",
+  "it": "FINE",
+  "es": "FIN",
+  "fr": "FIN",
+  "de": "ENDE",
+  "ja": "終",
+  "pt": "FIM"
+ },
+ "salta": {
+  "en": "Tap to skip",
+  "it": "Tocca per saltare",
+  "es": "Toca para saltar",
+  "fr": "Touche pour passer",
+  "de": "Tippen zum Überspringen",
+  "ja": "タップでスキップ",
+  "pt": "Toque para pular"
+ },
+ "chiusa": {
+  "en": "The operation is over. The pilots rest one night, then the war moves on.",
+  "it": "L'operazione è finita. I piloti riposano una notte, poi la guerra va avanti.",
+  "es": "La operación ha terminado. Los pilotos descansan una noche y la guerra sigue.",
+  "fr": "L'opération est finie. Les pilotes dorment une nuit, puis la guerre continue.",
+  "de": "Die Operation ist vorbei. Eine Nacht Ruhe für die Piloten, dann geht der Krieg weiter.",
+  "ja": "作戦は終わった。搭乗員は一夜だけ休み、戦いは続く。",
+  "pt": "A operação acabou. Os pilotos descansam uma noite e a guerra continua."
+ },
+ "aereo": [
+  {
+   "en": "Another enemy fighter goes down in flames.",
+   "it": "Un altro caccia nemico cade in fiamme.",
+   "es": "Otro caza enemigo cae en llamas.",
+   "fr": "Un autre chasseur ennemi tombe en flammes.",
+   "de": "Noch ein feindlicher Jäger stürzt brennend ab.",
+   "ja": "敵戦闘機、また一機が炎に包まれる。",
+   "pt": "Mais um caça inimigo cai em chamas."
+  },
+  {
+   "en": "He never saw who was behind him.",
+   "it": "Non ha mai visto chi aveva alle spalle.",
+   "es": "Nunca vio a quién tenía detrás.",
+   "fr": "Il n'a jamais vu qui était derrière lui.",
+   "de": "Er sah nie, wer hinter ihm war.",
+   "ja": "背後の敵に、最後まで気づかなかった。",
+   "pt": "Ele nunca viu quem estava atrás."
+  },
+  {
+   "en": "A short burst, and the sky is ours.",
+   "it": "Una raffica breve, e il cielo è nostro.",
+   "es": "Una ráfaga corta, y el cielo es nuestro.",
+   "fr": "Une courte rafale, et le ciel est à nous.",
+   "de": "Ein kurzer Feuerstoß, und der Himmel gehört uns.",
+   "ja": "短い一連射。空はわれらのものだ。",
+   "pt": "Uma rajada curta, e o céu é nosso."
+  }
+ ],
+ "nave": [
+  {
+   "en": "Her guns fall silent. The sea takes her.",
+   "it": "I suoi cannoni tacciono. Se la prende il mare.",
+   "es": "Sus cañones callan. El mar se la lleva.",
+   "fr": "Ses canons se taisent. La mer la prend.",
+   "de": "Ihre Geschütze schweigen. Das Meer nimmt sie.",
+   "ja": "砲声はやみ、海がその艦をのみ込む。",
+   "pt": "Seus canhões se calam. O mar a leva."
+  },
+  {
+   "en": "One hit, right where it counts.",
+   "it": "Un colpo solo, proprio dove conta.",
+   "es": "Un solo impacto, justo donde cuenta.",
+   "fr": "Un seul coup, là où il faut.",
+   "de": "Ein Treffer, genau an der richtigen Stelle.",
+   "ja": "ただ一発、急所をとらえた。",
+   "pt": "Um só acerto, bem onde importa."
+  }
+ ],
+ "portaerei": [
+  {
+   "en": "The carrier is burning. Her planes have nowhere left to land.",
+   "it": "La portaerei brucia. I suoi aerei non hanno più dove atterrare.",
+   "es": "El portaaviones arde. Sus aviones ya no tienen dónde aterrizar.",
+   "fr": "Le porte-avions brûle. Ses avions n'ont plus où se poser.",
+   "de": "Der Träger brennt. Seine Flugzeuge haben keinen Platz mehr zum Landen.",
+   "ja": "空母が燃えている。艦載機に、もう帰る甲板はない。",
+   "pt": "O porta-aviões arde. Seus aviões já não têm onde pousar."
+  }
+ ],
+ "terra": [
+  {
+   "en": "On the ground, what fed their war goes up in smoke.",
+   "it": "A terra, ciò che nutriva la loro guerra va in fumo.",
+   "es": "En tierra, lo que alimentaba su guerra se vuelve humo.",
+   "fr": "Au sol, ce qui nourrissait leur guerre part en fumée.",
+   "de": "Am Boden geht in Rauch auf, was ihren Krieg nährte.",
+   "ja": "地上では、敵の戦いを支えたものが煙と消える。",
+   "pt": "Em terra, o que alimentava a guerra deles vira fumaça."
+  },
+  {
+   "en": "Low, fast, and straight to the target.",
+   "it": "Basso, veloce e dritto sul bersaglio.",
+   "es": "Bajo, rápido y directo al blanco.",
+   "fr": "Bas, vite, et droit sur la cible.",
+   "de": "Tief, schnell und geradewegs ins Ziel.",
+   "ja": "低く、速く、まっすぐ目標へ。",
+   "pt": "Baixo, rápido e direto no alvo."
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Higgins LCP(R)» fatto con Meshy sull'account di Davide il 18/12/2026; originale «higgins-lcpr.glb», 14.833 triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, riduzione, texture nuove dai suoi colori."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Colori e dettaglio dell'originale di Meshy, schiariti dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

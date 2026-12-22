@@ -3,6 +3,7 @@
   { "file": "font/barlow-semi-condensed-*.woff2", "origine": "https://fonts.google.com/specimen/Barlow+Semi+Condensed (pacchetto @fontsource/barlow-semi-condensed)", "autore": "The Barlow Project Authors", "licenza": "OFL-1.1" },
   { "file": "font/courier-prime-*.woff2", "origine": "https://fonts.google.com/specimen/Courier+Prime (pacchetto @fontsource/courier-prime)", "autore": "The Courier Prime Project Authors", "licenza": "OFL-1.1" },
   { "file": "font/stardos-stencil-*.woff2", "origine": "https://fonts.google.com/specimen/Stardos+Stencil (pacchetto @fontsource/stardos-stencil)", "autore": "Vernon Adams", "licenza": "OFL-1.1" },
+  { "file": "font/barlow-condensed-*.woff2", "origine": "https://fonts.google.com/specimen/Barlow+Condensed (pacchetto @fontsource/barlow-condensed)", "autore": "The Barlow Project Authors", "licenza": "OFL-1.1" },
   { "file": "font/noto-sans-jp-*.woff2", "origine": "https://fonts.google.com/noto/specimen/Noto+Sans+JP, ridotto ai caratteri del gioco", "autore": "The Noto Project Authors", "licenza": "OFL-1.1" },
   { "file": "font/simboli-inter-subset.woff2", "origine": "https://rsms.me/inter, ridotto ai simboli usati", "autore": "The Inter Project Authors", "licenza": "OFL-1.1" }
  ]
