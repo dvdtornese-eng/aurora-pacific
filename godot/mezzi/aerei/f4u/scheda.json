@@ -23,7 +23,7 @@
  "scena": "res://mezzi/aerei/f4u/f4u.tscn",
  "dal": "1943-02-01",
  "al": "1945-12-31",
- "licenza": "meshy",
+ "licenza": "cc0",
  "tettuccio": "opaco",
  "uso": "giocatore e gregari: caccia dei Marines e della Marina, dalle Salomone in poi; livrea del VF-17 per il trailer di Rabaul",
  "lontano_da": 380,

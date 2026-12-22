@@ -23,7 +23,7 @@
  "scena": "res://mezzi/aerei/p38/p38.tscn",
  "dal": "1942-11-01",
  "al": "1945-12-31",
- "licenza": "meshy",
+ "licenza": "cc0",
  "tettuccio": "opaco",
  "uso": "giocatore, gregari e nemici: caccia pesante dell'Esercito, Nuova Guinea e Filippine",
  "lontano_da": 400,

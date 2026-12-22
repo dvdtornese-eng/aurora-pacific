@@ -1942,16 +1942,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "TBF Avenger («Grumman TBF Avenger Technical») generato con Meshy sull'account di Davide; copia ridotta «giocatore-tbf.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
-   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta tbf.json: ali e fusoliera nelle proporzioni vere, cappottatura riaperta, vani del carrello chiusi, elica e superfici mobili sui perni, versione da lontano."
+   "origine": "https://www.meshy.ai «Grumman TBF Avenger Technical», Model created with Meshy, CC BY 4.0; copia ridotta «giocatore-tbf.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
+   "autore": "autore ignoto su Meshy (Model created with Meshy); elica e motore: Davide Tornese, con Meshy",
+   "licenza": "cc-by-4.0",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta tbf.json: ali e fusoliera nelle proporzioni vere, cappottatura riaperta, vani del carrello chiusi, elica e superfici mobili sui perni, versione da lontano.",
+   "prova_licenza": "Autore non trovato: se il modello viene dalla Community di Meshy è CC0, se è nato con un piano gratuito è CC BY 4.0 (Condizioni d'uso di Meshy, 4/12/2026, punti 3.2 e 3.3); si dà il credito della seconda"
   },
   {
    "file": "*.webp",
    "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e codice della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "autore": "autore ignoto su Meshy (Model created with Meshy)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Autore non trovato: se il modello viene dalla Community di Meshy è CC0, se è nato con un piano gratuito è CC BY 4.0 (Condizioni d'uso di Meshy, 4/12/2026, punti 3.2 e 3.3); si dà il credito della seconda"
   }
  ],
  "scheda": {
@@ -1959,7 +1961,7 @@
   "versione": 1,
   "dal": "1942-06-01",
   "al": "1945-12-31",
-  "licenza": "meshy",
+  "licenza": "cc-by-4.0",
   "tettuccio": "opaco",
   "uso": "giocatore e gregari: silurante della Marina, da Midway in poi",
   "lontano_da": 425,
