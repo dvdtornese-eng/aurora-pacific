@@ -3,6 +3,7 @@
  "nome": "Lockheed P-38J Lightning",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 15,
   "motori": 2,
   "massa_combattimento_kg": 7940,
   "superficie_alare_m2": 30.47,
@@ -159,6 +160,7 @@
   "origine": {"muso_z": -4.21, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
  "storico": {
+  "carrello_s": {"v": 15, "fonte": "PTM_P38", "note": "con una pompa sola «il tempo raddoppia, circa 30 secondi»"},
   "variante": "P-38J-10 (42-67869 provato a Wright Field), senza serbatoi esterni",
   "massa_combattimento_kg": {"v": 7528, "fonte": "P38J_WF"},
   "massa_vuoto_kg": {"v": 5797, "fonte": "MOF_P38L", "note": "dato del P-38L"},

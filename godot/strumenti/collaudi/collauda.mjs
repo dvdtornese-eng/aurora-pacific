@@ -59,7 +59,7 @@ async function foto(p) {
   if (op.binario) base = [path.resolve(op.binario)];
   else {
     const g = trovaGodot();
-    const dove = prepara(p, { conMotore: true, avvio: piano(p) });
+    const dove = prepara(p, { conMotore: true, avvio: piano(p, {}, op.piano) });
     importa(g, dove);
     base = [g, '--path', dove];
   }
@@ -75,6 +75,7 @@ async function foto(p) {
     const grafica = op.grafica ? String(op.grafica).split(' ') : ['--rendering-method', x.renderer];
     // passo fisso: stessa foto a ogni giro. Con --misura il tempo scorre davvero, senza aspettare lo schermo.
     // --passo 120: finge uno schermo da 120 fotogrammi al secondo.
+    // --piano FILE: altre tappe, per esempio prove/prestazioni/pesi.json (quanto costa ogni parte dell'immagine).
     // --lunga MINUTI: come gioca una persona, con lo schermo che detta il ritmo.
     const lunga = Number(op.lunga || 0);
     const tempo = lunga ? [] : op.misura ? ['--disable-vsync'] : ['--fixed-fps', String(op.passo || 60)];
@@ -100,6 +101,7 @@ async function foto(p) {
     if (lunga && fs.existsSync(path.join(uscita, 'serie.json'))) {
       const serie = path.join(uscita, '../..', `../serie-${p.nome}-${f}.json`);
       fs.renameSync(path.join(uscita, 'serie.json'), serie);
+      fs.renameSync(path.join(uscita, 'traccia.json'), serie.replace('serie-', 'traccia-'));
       if (nodo('prestazioni/calore.mjs', serie)) return 1;
     }
     if (!rap) console.log(diario.trim().split('\n').slice(-12).join('\n'));
@@ -113,7 +115,7 @@ function riassunto() {
   const righe = fs.readdirSync(USCITE, { recursive: true }).filter((f) => path.basename(f) === 'rapporto.json').sort().flatMap((f) => {
     const r = leggiJson(path.join(USCITE, f));
     const d = r.dispositivo;
-    return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
+    return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · texture ${(d.texture_lette || []).join(' ') || '?'} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
       ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate (scena ${t.chiamate_scena ?? '—'}, ombre ${t.chiamate_ombre ?? '—'}, schermo ${t.chiamate_schermo ?? '—'}) · ${t.triangoli} triangoli · oggetti ${t.oggetti} · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
   });
   if (righe.length) console.log(`\nMisure\n${righe.join('\n')}\n`);

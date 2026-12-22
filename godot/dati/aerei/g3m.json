@@ -3,6 +3,7 @@
  "nome": "Mitsubishi G3M",
  "nazione": "Giappone",
  "volo": {
+  "carrello_s": 15,
   "nota": "maneggio e valori senza fonte: stime di gioco per analogia con b25 e g4m [DA VERIFICARE]; i dati di «storico» vincono",
   "motori": 2,
   "massa_combattimento_kg": 8000,

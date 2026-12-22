@@ -82,6 +82,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:44 |  | capo: «Uno in mare! Gli altri non si spostano!» |
 | 3:44 | cade nell (giocatore) |  |
 | 3:56 | cade nell (capo) |  |
+| 3:56 |  | capo: «Non rompono la formazione. Dobbiamo rompergliela noi.» |
 | 4:08 |  | capo: «Tre! Adesso sono sveglio!» |
 | 4:08 | cade nell (giocatore) |  |
 | 4:20 |  | enterprise: «Bombe in aria! Barra tutta a sinistra!» |
@@ -114,12 +115,12 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 6:47 | 0 | 100% | 0 |
-| scarso | vittoria | 6:53 | 1 | 5% | 1 |
+| fermo | sconfitta | 6:44 | 0 | 100% | 0 |
+| scarso | vittoria | 6:50 | 1 | 5% | 1 |
 | medio | vittoria | 6:01 | 2 | 85% | 2 |
 | bravo | vittoria | 5:30 | 3 | 91% | 3 |
 | asso | vittoria | 5:26 | 3 | 97% | 3 |
-| distratto | vittoria | 6:50 | 2 | 85% | 2 |
+| distratto | vittoria | 6:47 | 2 | 85% | 2 |
 | cacciatore | vittoria | 6:01 | 4 | 85% | 3 |
 | ostinato | sconfitta | 5:55 | 3 | 85% | 0 |
 | abbattuto | sconfitta | 3:42 | 1 | 0% | 0 |

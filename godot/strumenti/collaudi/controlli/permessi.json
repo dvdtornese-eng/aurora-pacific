@@ -36,6 +36,10 @@
     {
       "percorso": "res://isole/piante.gd",
       "perche": "cartoncini piatti: ciuffi d'erba e fotografia della casuarina vera vista da lontano; gli alberi vicini sono il modello piante.glb"
+    },
+    {
+      "percorso": "res://effetti/rottami/maglie/",
+      "perche": "pezzi ritagliati dai modelli veri di Zero, Hellcat e Kate (strumenti/effetti/frantuma.gd): stessi triangoli e stesse immagini, nessuna forma nuova; prova_rottami.gd controlla che vengano dal .glb di oggi"
     }
   ],
   "plugin": []
