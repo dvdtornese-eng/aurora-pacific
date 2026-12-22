@@ -69,6 +69,7 @@
 
  "obiettivi": [
   { "id": "flotta", "genere": "principale", "testo": "op8-m2.obiettivo.flotta",
+   "poi": ["enterprise"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "seconda", "secondi": 20 },
     { "tipo": "attivi", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 },
