@@ -352,9 +352,9 @@ function spettro(x, hz) {
 }
 
 // ------------------------------------------------------------------ il browser
-/// quanti programmi possono nascere in volo: i cinque dei nastri di fumo, che il passo «scie» dell'attesa mostra senza che disegnino niente
-/// (lo corregge il lavoro sugli effetti: poi 0)
-const NATI_IN_VOLO = 5;
+/// quanti programmi (non vuoti) possono nascere in volo: uno, quello dei nastri di fumo, che il passo «scie» dell'attesa mostra senza che
+/// disegnino niente (lo corregge il lavoro sugli effetti: poi 0)
+const NATI_IN_VOLO = 1;
 let browser = null;
 const server = [];
 const esterne = new Set();

@@ -196,7 +196,9 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	_partita = partita_di(_missione)
 	passi.clear()
 	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi a ogni apertura, aspettano la prima missione
-	var volti: Array[StringName] = personaggi() if volo and (menu or not _volti_pronti) else [] as Array[StringName]
+	var volti: Array[StringName] = []
+	if volo and (menu or not _volti_pronti):
+		volti = personaggi()
 	var da_caricare: PackedStringArray = risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)
 	for chi: StringName in personaggi():
 		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]

@@ -82,7 +82,8 @@ func prova_i_volti_aspettano_la_prima_missione() -> void:
 		var n: Array[int] = [0, 0]
 		for p: Dictionary in a.preparazione.passi:
 			n[0] += int((p["chiave"] as String).begins_with("volto:"))
-			n[1] += int((p["chiave"] as String).begins_with("carica:res://personaggi/pilota"))
+			for chi: StringName in Preparazione.personaggi():
+				n[1] += int(p["chiave"] == "carica:res://personaggi/%s/%s.tscn" % [chi, chi])
 		return n
 	var tutti: int = Preparazione.personaggi().size()
 	verifica(tutti >= 2, "i personaggi ci sono (%d)" % tutti)
