@@ -45,13 +45,13 @@ void vertex() {
 		vec3 occhio = CAMERA_POSITION_WORLD;
 		float dist = length(asse - origine.xz - occhio.xz);
 		float larga = mix(MODEL_MATRIX[1].y, MODEL_MATRIX[1].z, pow(eta, 0.45)) * 0.5 * smoothstep(0.0, MODEL_MATRIX[1].y * 3.0, testa - s + 0.3);
-		// mai più sottile di un pixel e mezzo (il bordo sfuma, quindi se ne disegnano quasi tre): da lontano resta un filo, più tenue
+		// mai più sottile di due pixel (il bordo sfuma, quindi se ne disegnano quattro): da lontano resta un filo, più tenue
 		float px = 2.0 * length(vec2(dist, occhio.y)) / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 		// (guardata di taglio una striscia di traverso si schiaccia: conta quanto è alta sullo schermo, non sull'acqua)
 		vec2 sguardo = (asse - origine.xz - occhio.xz) / max(dist, 1e-3);
 		float punta = dot(fianco, sguardo), radente = occhio.y / max(length(vec2(dist, occhio.y)), 1e-3);
 		float schiaccia = sqrt(max(1.0 - punta * punta, 0.0) + punta * punta * radente * radente);
-		float disegnata = max(larga, min(px * 1.4 / max(schiaccia, 0.02), larga * 8.0 + px * 1.4));
+		float disegnata = max(larga, min(px * 2.1 / max(schiaccia, 0.02), larga * 8.0 + px * 2.1));
 		vec2 vero = asse + fianco * lato * disegnata;
 		v_piano = vero - origine.xz;
 		vec3 su = vec3(0.0);
@@ -63,10 +63,10 @@ void vertex() {
 		VERTEX = p + n * clamp(0.004 + 0.35 / max(length(n), 1.0), 0.0, 0.08);
 		v_lungo = vec3(lato, eta, testa - s);
 		v_dati = vec3(MODEL_MATRIX[2].y, seme, 1.0);
-		v_dati.z = clamp(larga / disegnata * 2.0, 0.45, 1.0);
+		v_dati.z = clamp(larga / disegnata * 2.4, 0.62, 1.0);
 	}
 	v_cielo = (cielo_colore(vec3(0.0, 1.0, 0.0)) + cielo_colore(normalize(vec3(0.3, 0.25, 0.3)))) * 0.5;
-	v_sole = sole_colore * sole_tra_nuvole(VERTEX);
+	v_sole = sole_colore * mix(0.62, 1.0, sole_tra_nuvole(VERTEX));      // come nel mare: all'ombra di una nuvola la schiuma resta bianca
 	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
 }
 
@@ -79,15 +79,15 @@ void fragment() {
 	vec4 fine = textureGrad(schiuma_trama, p / 7.0, dx / 7.0, dy / 7.0);
 	// il bordo lo mangia la trama; invecchiando la striscia si apre in chiazze e poi in filamenti
 	float dentro = 1.0 - smoothstep(0.25, 1.0, x + (larga.r - 0.5) * 0.7);
-	float quanta = dentro * v_dati.x * mix(1.0, 0.42, smoothstep(0.0, 0.5, f)) * (1.0 - smoothstep(0.35, 1.0, f));
+	float quanta = dentro * v_dati.x * mix(1.0, 0.62, smoothstep(0.0, 0.5, f)) * (1.0 - smoothstep(0.45, 1.0, f));
 	float filo = clamp((fine.r * 0.60 + fine.g * 0.22 + larga.g * 0.18 - 0.5) * 1.5 + 0.5, 0.0, 1.0);
 	float bianca = smoothstep(0.98 - quanta, 1.48 - quanta * 0.75, filo + 0.10) * smoothstep(0.0, 0.25, quanta);
-	bianca = max(bianca, smoothstep(0.55, 1.0, quanta) * (0.40 + 0.55 * filo));
-	bianca = mix(bianca, quanta * (0.22 + 0.45 * quanta), smoothstep(1.0, 6.0, impronta)) * 0.92;
+	bianca = max(bianca, smoothstep(0.40, 0.90, quanta) * (0.45 + 0.55 * filo));
+	bianca = mix(bianca, quanta * (0.42 + 0.55 * quanta), smoothstep(1.0, 6.0, impronta)) * 0.92;
 	// sotto, l'acqua piena di bolle: un chiarore verde azzurro che dura più della schiuma
 	float bolle = dentro * v_dati.x * (1.0 - smoothstep(0.30, 1.0, f)) * 0.55 * (0.7 + 0.6 * larga.r);
 	float giorno = 1.0 - smoothstep(0.55, 0.95, copertura);
-	vec3 sole_bianco = mix(vec3(dot(v_sole, vec3(0.2126, 0.7152, 0.0722))), v_sole, 0.55);
+	vec3 sole_bianco = mix(v_sole, vec3(dot(v_sole, vec3(0.3, 0.55, 0.15))), 0.45);
 	vec3 schiuma = BIANCO * (sole_bianco * (0.34 + 0.45 * max(sole_dir.y, 0.0)) * (0.35 + 0.65 * giorno) + v_cielo * 0.95) * (0.80 + 0.36 * filo);
 	vec3 sotto = vec3(0.060, 0.265, 0.285) * (v_sole * (0.25 + 0.35 * max(sole_dir.y, 0.0)) + v_cielo * 0.8);
 	float a = bianca + bolle * (1.0 - bianca);

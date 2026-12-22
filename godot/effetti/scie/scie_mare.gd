@@ -15,7 +15,7 @@ const TRATTI_TELEFONO: int = 160
 ## le bolle partono da tre metri sotto e ci mettono qualche secondo ad arrivare su: il siluro è già cinquanta metri più avanti
 const RITARDO: float = 3.0               ## s [DA VERIFICARE con le fotografie dell'epoca]
 const RESTA: float = 55.0                ## s che la scia di un siluro si vede
-const LARGA: Vector2 = Vector2(1.7, 6.0) ## m, alla nascita e alla fine
+const LARGA: Vector2 = Vector2(2.2, 7.5) ## m, alla nascita e alla fine
 const TAGLIO: float = 20.0               ## m di scia dietro un periscopio
 const LARGO_TAGLIO: Vector2 = Vector2(0.45, 1.8)
 const FERMO: float = 0.4                 ## m/s: sotto, un periscopio non taglia niente

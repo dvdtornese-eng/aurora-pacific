@@ -45,7 +45,7 @@ void vertex() {
 	// il carburante resta minuti, la schiuma no
 	v_dati = vec4(clamp(eta / min(max(INSTANCE_CUSTOM.y, 0.01), 45.0), 0.0, 1.0), INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w, clamp(f, 0.0, 1.0));
 	v_cielo = (cielo_colore(vec3(0.0, 1.0, 0.0)) + cielo_colore(normalize(vec3(0.3, 0.25, 0.3)))) * 0.5;
-	v_sole = sole_colore * sole_tra_nuvole(VERTEX);
+	v_sole = sole_colore * mix(0.62, 1.0, sole_tra_nuvole(VERTEX));      // come nel mare: all'ombra di una nuvola la schiuma resta bianca
 	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
 }
 
@@ -72,7 +72,7 @@ void fragment() {
 	// sotto la schiuma l'acqua è piena di bolle: un chiarore verde azzurro, morbido, che dura di più
 	float bolle = disco * (1.0 - smoothstep(0.35, 1.0, f)) * 0.50 * (0.75 + 0.5 * larga.r) * (1.0 - 0.8 * v_dati.y);
 	float giorno = 1.0 - smoothstep(0.55, 0.95, copertura);
-	vec3 sole_bianco = mix(vec3(dot(v_sole, vec3(0.2126, 0.7152, 0.0722))), v_sole, 0.55);
+	vec3 sole_bianco = mix(v_sole, vec3(dot(v_sole, vec3(0.3, 0.55, 0.15))), 0.45);
 	vec3 schiuma = BIANCO * (sole_bianco * (0.34 + 0.45 * max(sole_dir.y, 0.0)) * (0.35 + 0.65 * giorno) + v_cielo * 0.95) * (0.80 + 0.36 * filo);
 	// il carburante: una pellicola scura che spegne le onde piccole, con un'ombra di colori sul bordo
 	float olio = v_dati.y * disco * (1.0 - smoothstep(0.75, 1.0, v_dati.w)) * smoothstep(0.0, 0.10, v_dati.w) * 0.62;
