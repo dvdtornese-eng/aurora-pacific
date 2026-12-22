@@ -24,6 +24,8 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
               "specchio": "dx"|"sx": la metà buona si copia dall'altra parte (il pannello del motore aperto a sinistra dell'F4U)
               lati: la scatola vale per |x| e il nodo diventa due: "dx" → Nome_dx e Nome_sx, "2" → Nome e Nome_2, "" → un nodo solo
   dividi      [{"nodo", "in": {"nodo nuovo": [x0, x1], …}}]: un pezzo lungo che nella realtà sono due (flap e alettone), tagliato lungo x
+  prestiti    [{"file" accanto all'originale, già nel sistema del gioco, "centro", "arriva", "scala"}]: un pezzo di un altro modello (il motore dell'F4U,
+              lo stesso R-2800, al posto di uno da 330.000 triangoli che ridotto era un mucchio di schegge)
   superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare e "oltre": z, se si taglia solo la coda di una
               fusoliera (dietro quella quota il pezzo si chiude, si taglia e si ricuce)
   distacca    nome → {"da": gruppo, "pianta": [[x, z], …] convesso}: un flap già disegnato ma cucito all'ala; diventa Nome_dx e Nome_sx
@@ -110,6 +112,19 @@ def apri(file, r):
         for e in og['pianta']:
             v = forma.pianta(v, t, e)
         o.data.vertices.foreach_set('co', (v @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])).ravel()); o.data.update()
+    for q in r.get('prestiti', []):
+        prima = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=str(Path(file).parent / q['file'])); nuovi = [x for x in bpy.data.objects if x not in prima]
+        for x in nuovi:
+            if x.type == 'MESH':
+                m = x.matrix_world.copy(); x.parent = None; x.matrix_world = Matrix.Identity(4)
+                x.data.transform(Matrix.Translation(P.B(q['arriva'])) @ Matrix.Scale(q.get('scala', 1), 4) @ Matrix.Translation(-P.B(q['centro'])) @ m)
+                if x.data.has_custom_normals:
+                    x.data.attributes.remove(x.data.attributes['custom_normal'])
+                x.data.uv_layers.active.name = o.data.uv_layers.active.name
+        o = B.fondi([o, *(x for x in nuovi if x.type == 'MESH')], 'Originale'); B.di(f"in prestito {q['file']}")
+        for x in list(bpy.context.scene.objects):
+            if x != o:
+                bpy.data.objects.remove(x)
     bm = bmesh.new(); bm.from_mesh(o.data)
     prima = len(bm.verts); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=5e-5); bmesh.ops.triangulate(bm, faces=bm.faces)
     visti = set(); doppie = []                                  # facce disegnate due volte, davanti e dietro: ne resta una (poi «raddrizza»)

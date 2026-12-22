@@ -384,3 +384,4 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Douglas TBD Devastator (`godot/mezzi/aerei/tbd`) | «Douglas TBD Devastator» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 — modificato | CC BY 4.0 |
 | Vought F4U Corsair (`godot/mezzi/aerei/f4u`) | «Vought Corsair IV / FG-1A (KD431)» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/2ef3b38bdaad481295c7ef05910188f2 | CC0 1.0 |
 | North American P-51D Mustang (`godot/mezzi/aerei/p51`) | «P-51D Mustang — North American» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/71c8215f3295450992867ce3df5ea008 | CC0 1.0 |
+| Douglas C-47 Skytrain (`godot/mezzi/aerei/c47`) | «Douglas C-47B Dakota IV — KN645» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762 | CC0 1.0 |
