@@ -17,6 +17,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
                "freno": {"colore", "quota" (y dell'ala)} divide il flap a metà spessore: «Flap_*» sotto, «Freno_*» sopra (freni in picchiata)
   carrello     nome → scatola attorno alla gamba, perno, chiuso (gradi attorno a x e torsione), vano, portello
   vetro        scatola e linea del davanzale: il vetro è la superficie tesa sul telaio del tettuccio
+  vetro_via    scatole: i vetrini staccati che ci stanno dentro se ne vanno (quelli dei vecchi strumenti, che non cadono sui quadranti nuovi)
   stazioni     proporzioni vere: dove deve stare ogni punto dell'originale (vedi forma.py). Facoltativo, prima dei tagli
   livrea       tinte e insegne nuove sull'originale (vedi livrea.py). Facoltativo
   livree       nome → livrea in più sulle stesse UV: escono <id>_<nome>_colore.webp e <id>_lontano_<nome>_colore.webp
@@ -35,6 +36,7 @@ from pathlib import Path
 import bpy, bmesh
 import numpy as np
 from scipy import ndimage
+from scipy.spatial import cKDTree
 from mathutils import Matrix, Vector, Quaternion
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
@@ -884,15 +886,18 @@ def porta_luce(alto, basso, largo=.03):
     tv, tl = lista(a.loop_triangles, 'vertices', 3, np.int32), lista(a.loop_triangles, 'loops', 3, np.int32)
     bvh = BVHTree.FromPolygons(punti.tolist(), tv.tolist())
     prima = lista(b.corner_normals, 'vector', 3).copy(); nuove = prima.copy()
-    quanti = 7 if largo < .05 else 24; giri = np.arange(quanti) * 2.399963; raggi = largo * np.sqrt(np.arange(quanti) / (quanti - 1))
+    giri = np.arange(7) * 2.399963; raggi = np.sqrt(np.arange(7) / 6)
+    dove, versi, cerchio = np.empty((len(b.loops), 3)), np.empty((len(b.loops), 3)), np.empty(len(b.loops))
     for p in b.polygons:
         c, n = p.center, p.normal
-        u = n.orthogonal().normalized(); w = n.cross(u)
+        u = n.orthogonal().normalized(); w = n.cross(u); faccia = 0.5 * math.sqrt(2 * p.area)      # una faccia piccola (un montante, l'elica) guarda solo attorno a sé
         for l in p.loop_indices:
-            qui, m = b.vertices[b.loops[l].vertex_index].co.lerp(c, 0.06), np.zeros(3)
-            for a, r in zip(giri, raggi):
+            v = b.vertices[b.loops[l].vertex_index].co; raggio = min(.03, faccia)
+            dove[l] = v.lerp(c, min(0.5, max(0.06, min(largo, faccia) / max((c - v).length, 1e-6)))); versi[l] = n; cerchio[l] = min(largo, faccia)
+            qui, m = v.lerp(c, min(0.5, max(0.06, raggio / max((c - v).length, 1e-6)))), np.zeros(3)      # il cerchio sta dentro la faccia, non a cavallo del bordo
+            for a, r in zip(giri, raggi * raggio):
                 q, _, t, d = bvh.find_nearest(qui + u * (r * math.cos(a)) + w * (r * math.sin(a)))
-                if q is None or d > largo + .05:
+                if q is None or r and d > .02 + r * .1:
                     continue
                 v = punti[tv[t]]; peso = np.abs(np.linalg.norm(np.cross(v[[1, 2, 0]] - np.array(q), v[[2, 0, 1]] - np.array(q)), axis=1)) + 1e-12
                 k = peso @ luci[tl[t]]; k /= np.linalg.norm(k) + 1e-12
@@ -902,6 +907,16 @@ def porta_luce(alto, basso, largo=.03):
                 nuove[l] = m / np.linalg.norm(m)
             elif prima[l] @ np.array(n) < 0.3:                                     # né la pelle né la riduzione danno una luce buona: quella della faccia,
                 nuove[l] = n                                                       # se no sotto un flap resta una lama nera (TBD, 22/12)
+    if largo > .03:                                                                # onde più larghe del cerchio piccolo: la media di molti punti sparsi sulla pelle
+        area = np.linalg.norm(np.cross(punti[tv[:, 1]] - punti[tv[:, 0]], punti[tv[:, 2]] - punti[tv[:, 0]]), axis=1); caso = np.random.default_rng(3)
+        t = caso.choice(len(tv), int(area.sum() / 2 * 110 / (math.pi * largo ** 2)), p=area / area.sum()); k = caso.dirichlet((1, 1, 1), len(t)).astype(np.float32)
+        sparsi = np.einsum('ij,ijk->ik', k, punti[tv[t]]); luce = np.einsum('ij,ijk->ik', k, luci[tl[t]]); albero = cKDTree(sparsi)
+        for l in np.array_split(np.flatnonzero(cerchio > .04), 40):
+            if len(l):
+                d, i = albero.query(dove[l], 160); entro = d < cerchio[l, None]; i[~entro] = 0
+                buoni = entro & (np.einsum('ijk,ik->ij', luce[i], versi[l]) > .6) & (np.abs(np.einsum('ijk,ik->ij', sparsi[i] - dove[l, None], versi[l])) < .03)
+                m = (luce[i] * buoni[..., None]).sum(1); bene = buoni.sum(1) > 15
+                nuove[l[bene]] = m[bene] / np.linalg.norm(m[bene], axis=1, keepdims=True)
     attorno = {}
     for l in b.loops:
         attorno.setdefault(l.vertex_index, []).append(l.index)
@@ -1140,6 +1155,8 @@ def main():
     parti.update(fai_superfici(corpo, r['superfici']))
     niente_dietro(corpo)
     vetro = pezzi.get('Vetro') or (fai_vetro(corpo, r['vetro']) if 'vetro' in r else None)
+    if vetro and 'vetro_via' in r:
+        togli_isole(vetro, r['vetro_via'])
     for o in [corpo] + [o for o, _ in parti.values()]:
         togli_briciole(o, 0.04 if o.name.startswith('Elica') else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
     if a.fino == 'tagli':
