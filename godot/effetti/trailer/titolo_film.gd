@@ -23,6 +23,7 @@ func testo(t: String, d: Dictionary, quadro: Vector2 = Vector2.ZERO) -> void:
 	_d = d
 	_scritta.visible = not d.is_empty()
 	_velo.visible = not d.is_empty()
+	get_viewport().gui_snap_controls_to_pixels = d.is_empty()     # se no la scritta che cresce piano salta di un punto alla volta
 	if d.is_empty():
 		return
 	var tutto: Vector2 = get_viewport().get_visible_rect().size

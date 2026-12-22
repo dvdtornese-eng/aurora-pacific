@@ -75,6 +75,10 @@ var _base := PackedByteArray()        # rumore base 64^3 (il primo livello ridot
 var _coperti := PackedByteArray()
 var _quanti_coperti: int = 0
 var _chiave: int = -1
+## gli ultimi cieli calcolati: disporre duemila nuvole ferma un telefono per mezzo secondo, e lo stesso cielo lo chiedono la
+## preparazione della missione, il volo e chi si nasconde nelle nuvole (nucleo/mondo_sim.gd), a battaglia cominciata
+static var _fatti: Array[Dictionary] = []
+const RICORDATI := 3
 
 
 func _init() -> void:
@@ -96,15 +100,26 @@ func genera(livello: float, vento: Vector2) -> bool:
 	_chiave = chiave
 	var l: float = float(int(roundf(livello * 20.0))) / 20.0
 	strato = clampf((l - 1.7) / 1.1, 0.0, 1.0)
+	for i: int in _fatti.size():
+		var c: Dictionary = _fatti[i]
+		if c["chiave"] == chiave and c["vento"] == vento:
+			nuvole = c["nuvole"]
+			indici = c["indici"]
+			copertura = c["copertura"]
+			cima_massima = c["cima"]
+			_fatti.push_front(_fatti.pop_at(i))
+			return true
 	_elenco(l, vento)
-	_prepara_scheda()
+	_fatti.push_front({"chiave": chiave, "vento": vento, "nuvole": nuvole, "indici": indici, "copertura": copertura, "cima": cima_massima})
+	if _fatti.size() > RICORDATI:
+		_fatti.pop_back()
 	return true
 
 
 func _elenco(l: float, vento: Vector2) -> void:
-	nuvole.clear()
+	nuvole = []                        # mai svuotare quelli di prima: possono stare in _fatti
+	indici = PackedInt32Array()
 	indici.resize(LATO * LATO * 2)
-	indici.fill(0)
 	_coperti.resize(LATO * LATO)
 	_coperti.fill(0)
 	_quanti_coperti = 0
@@ -149,6 +164,8 @@ func _elenco(l: float, vento: Vector2) -> void:
 		# quando i gruppi sono pieni (tempo brutto) si allargano fino a riempire i vuoti
 		var largo: float = 1.0 + 2.5 * smoothstep(0.4, 1.0, float(i) / CANDIDATI)
 		var p: Vector2 = cuore + (lungo * avanti + lungo.orthogonal() * fianco) * largo
+		if _pieno(p):
+			continue
 		var caso := RandomNumberGenerator.new()
 		caso.seed = seme
 		# le medie non sono tutte uguali: quasi tutte piccine, qualcuna quasi quanto una grande
@@ -156,6 +173,9 @@ func _elenco(l: float, vento: Vector2) -> void:
 		if _cumulo(p, raggio, MEDIOCRIS, caso):
 			_attorno(p, raggio, 2 + caso.randi() % 5, vento, caso)
 	copertura = float(_quanti_coperti) / (LATO * LATO)
+	cima_massima = BASE + 100.0
+	for n: Dictionary in nuvole:
+		cima_massima = maxf(cima_massima, BASE + float(n["alta"]))
 
 
 ## quanto un punto sta dentro un gruppo (più alto, più al centro)
@@ -210,6 +230,12 @@ func _cumulo(p: Vector2, raggio: float, quali: Vector2i, caso: RandomNumberGener
 	return _prova(p, raggio, alta, forma, specchio, seme, 0, densa)
 
 
+## quasi tutti i posti provati hanno già due nuvole proprio in mezzo: lì _prova direbbe di no con qualunque forma (tutte coprono il
+## loro centro: prova_nuvole), quindi non serve nemmeno sceglierla
+func _pieno(p: Vector2) -> bool:
+	return indici[(posmod(floori(p.y / TEXEL), LATO) * LATO + posmod(floori(p.x / TEXEL), LATO)) * 2 + 1] != 0
+
+
 ## aggiunge la nuvola se in nessun punto ce ne sarebbero più di due
 func _prova(p: Vector2, raggio: float, alta: float, forma: int, specchio: float, seme: int, tipo: int, densa: float) -> bool:
 	p = Vector2(fposmod(p.x, PERIODO), fposmod(p.y, PERIODO))
@@ -217,6 +243,17 @@ func _prova(p: Vector2, raggio: float, alta: float, forma: int, specchio: float,
 	var vera: Array = forme[forma]["impronta"]
 	var posti := PackedInt32Array()
 	var sopra := PackedInt32Array()
+	# le colonne della forma toccate da ogni colonna della mappa, con un po' di margine, e quella esatta: le stesse per ogni riga
+	var x0: int = floori((p.x - raggio) / TEXEL)
+	var tocca := PackedInt32Array()
+	var esatta := PackedInt32Array()
+	for x: int in range(x0, floori((p.x + raggio) / TEXEL) + 1):
+		var cx: float = ((x + 0.5) * TEXEL - p.x) * specchio
+		var i0: int = clampi(floori(((cx - TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
+		var i1: int = clampi(floori(((cx + TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
+		tocca.append(((1 << (i1 - i0 + 1)) - 1) << i0)
+		var ic: int = floori((cx / raggio * 0.5 + 0.5) * 20.0)
+		esatta.append(1 << ic if ic >= 0 and ic < 20 else 0)
 	for y: int in range(floori((p.y - raggio) / TEXEL), floori((p.y + raggio) / TEXEL) + 1):
 		var cz: float = (y + 0.5) * TEXEL - p.y
 		# righe della forma (20 x 20) toccate da questo punto della mappa, con un po' di margine
@@ -228,18 +265,16 @@ func _prova(p: Vector2, raggio: float, alta: float, forma: int, specchio: float,
 			riga |= int(larga[j])
 		if riga == 0:
 			continue
-		for x: int in range(floori((p.x - raggio) / TEXEL), floori((p.x + raggio) / TEXEL) + 1):
-			var cx: float = ((x + 0.5) * TEXEL - p.x) * specchio
-			var i0: int = clampi(floori(((cx - TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
-			var i1: int = clampi(floori(((cx + TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
-			if riga & (((1 << (i1 - i0 + 1)) - 1) << i0) == 0:
+		var vera_qui: int = int(vera[jc]) if jc >= 0 and jc < 20 else 0
+		var inizio: int = posmod(y, LATO) * LATO
+		for x: int in tocca.size():
+			if riga & tocca[x] == 0:
 				continue
-			var k: int = posmod(y, LATO) * LATO + posmod(x, LATO)
+			var k: int = inizio + posmod(x0 + x, LATO)
 			if indici[k * 2 + 1] != 0:
 				return false
 			posti.append(k)
-			var ic: int = floori((cx / raggio * 0.5 + 0.5) * 20.0)
-			if ic >= 0 and ic < 20 and jc >= 0 and jc < 20 and int(vera[jc]) & (1 << ic) != 0:
+			if vera_qui & esatta[x] != 0:
 				sopra.append(k)
 	nuvole.append({"centro": p, "raggio": raggio, "alta": alta, "cima": BASE + alta * float(forme[forma]["cima"]),
 		"forma": forma, "specchio": specchio, "seme": seme, "tipo": tipo, "densa": densa})
@@ -253,10 +288,9 @@ func _prova(p: Vector2, raggio: float, alta: float, forma: int, specchio: float,
 	return true
 
 
-## le texture e i numeri che servono alla marcia (solo Forward+, ma costano poco)
-func _prepara_scheda() -> void:
+## le texture e i numeri che servono alla marcia: li chiede solo chi disegna le volumetriche
+func prepara_scheda() -> void:
 	dati.resize(maxi(nuvole.size(), 1) * 8)
-	cima_massima = BASE + 100.0
 	for i: int in nuvole.size():
 		var n: Dictionary = nuvole[i]
 		var c: Vector2 = n["centro"]
@@ -269,7 +303,6 @@ func _prepara_scheda() -> void:
 		dati[k + 5] = n["specchio"]
 		dati[k + 6] = n["seme"]
 		dati[k + 7] = n["densa"]
-		cima_massima = maxf(cima_massima, BASE + float(n["alta"]))
 	var byte := PackedByteArray()
 	byte.resize(LATO * LATO * 4)
 	for i: int in LATO * LATO:

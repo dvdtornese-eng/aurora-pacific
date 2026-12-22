@@ -23,3 +23,32 @@ func prova_op5_m1_gli_zero_arrivano_alle_spalle() -> void:
 		for a: Aereo in z:
 			verifica((a.pos - z[0].pos).length() < 250.0, "op5-m1: i compagni gli stanno vicino")
 			verifica(a.vel.x > 100.0, "op5-m1: volano dalla stessa parte del giocatore")
+
+
+## op5-m3: si spazza il ponte, la bomba salta sull'acqua, e il cacciatorpediniere colpito dal capo finisce addosso a uno dei suoi
+func prova_op5_m3_il_mare_di_bismarck() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-m3", 0.5, 3)
+	for id: StringName in [&"tacciono", &"prima_giu", &"due_giu", &"arashio_presa", &"urto"]:
+		verifica(b.storia.scattati.has(id), "op5-m3: chi la vince passa da «%s»" % id)
+	uguale(_gioca(&"op5-m3", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-m3: i compagni non la vincono da soli")
+
+
+## chi gioca a dito ha l'aereo che si tiene fuori dall'acqua da solo: deve poter scendere lo stesso abbastanza da far rimbalzare la bomba
+func prova_op5_m3_col_dito_si_scende_abbastanza() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op5-m3"), 2)
+	var chi: PilotaFinto = PilotaMissione.per(&"op5-m3", 2)
+	chi.bravura = 0.6
+	var dove: Dictionary[StringName, int] = {}
+	while not b.finita and b.secondi() < 100.0:
+		b.eventi.clear()
+		var c: ComandiVolo = chi.decidi(b)
+		c.automatico = true
+		c.fuoco_automatico = true
+		b.passo(c)
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.RIMBALZO and e.da == b.giocatore.id:
+				dove[e.nome] = dove.get(e.nome, 0) + 1
+	verifica(dove.has(&"mare") and dove.has(&"nave"), "op5-m3: la bomba salta e arriva (%s)" % dove)
+	verifica(b.storia.scattati.has(&"tacciono"), "op5-m3: lo sparo automatico fa tacere la contraerea della nave")
