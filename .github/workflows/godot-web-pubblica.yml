@@ -60,7 +60,9 @@ jobs:
       - name: Programmi della scheda grafica, per chi apre la prima volta
         continue-on-error: true
         timeout-minutes: 8
-        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --cartella uscita-web --formati iphone --tappe menu --secondi 2 --registra true
+        run: |
+          node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --cartella uscita-web --motore webkit --formati iphone --tappe menu --secondi 2 --registra true
+          node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --cartella uscita-web --motore chromium --formati iphone --tappe menu --secondi 2 --registra true
       - name: Carica su Aruba via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

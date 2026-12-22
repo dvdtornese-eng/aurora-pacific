@@ -24,7 +24,8 @@
 // farne tanti insieme, e mentre scarica e accende il motore non ha altro da fare. Perciò la pagina si ricorda i testi che il gioco ha
 // chiesto le altre volte (stanno su questo dispositivo, in IndexedDB) e all'apertura li fa compilare subito, nella tela vera. Quando Godot
 // chiede un programma con lo stesso testo, parola per parola, riceve quello già pronto; un testo mai visto fa la strada di sempre.
-// Alla prima visita i testi arrivano col gioco: li raccoglie registra-programmi.mjs, aprendo la pagina prima di pubblicarla.
+// Alla prima visita i testi arrivano col gioco: li raccoglie registra-programmi.mjs, aprendo la pagina prima di pubblicarla. Sono due elenchi,
+// uno per Safari (su iPhone lo sono tutti i browser) e uno per gli altri: Godot non scrive agli uni e agli altri gli stessi testi (22/12: 0 su 197).
 // Misura del 22/12 su Safari 27.2: menu da 19,5 a 5,8 secondi, briefing da 27 a 13 dopo il tocco su «Vola». Con ?anticipo=0 si spegne.
 // Qualunque cosa vada storta (memoria piena, browser vecchio) si torna alla strada di sempre: qui dentro non si ferma mai il gioco.
 (function () {
@@ -37,7 +38,7 @@
 	const vere = {};
 	for (const n of ['createProgram', 'createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'attachShader', 'transformFeedbackVaryings', 'linkProgram',
 		'getProgramParameter', 'deleteShader']) vere[n] = tipo[n];
-	const conto = window.auroraProgrammi = { noti: 0, avviati: 0, usati: 0, nuovi: 0, falliti: 0, guasto: '' };
+	const conto = window.auroraProgrammi = { noti: 0, avviati: 0, usati: 0, nuovi: 0, falliti: 0, righe: [], guasto: '' };
 	Object.defineProperty(conto, 'esporta', { value: async () => [...new Uint8Array(await chiudi())] });   // per registra-programmi.mjs
 
 	// ---------------------------------------------------------------- i testi: quasi tutte le righe si ripetono da un programma all'altro
@@ -46,7 +47,11 @@
 		const tratti = [];
 		for (const r of testo.split('\n')) {
 			let i = posto.get(r);
-			if (i === undefined) { i = righe.push(r) - 1; posto.set(r, i); }
+			if (i === undefined) {
+				i = righe.push(r) - 1;
+				posto.set(r, i);
+				if (conto.noti && conto.righe.length < 12) conto.righe.push(r.slice(0, 120));   // se un elenco non va bene per questo browser, qui si legge perché
+			}
 			const u = tratti.length;
 			if (u && tratti[u - 2] + tratti[u - 1] === i) tratti[u - 1]++; else tratti.push(i, 1);
 		}
@@ -81,14 +86,15 @@
 	}
 	// quelli arrivati col gioco: si leggono una volta per versione, poi vale ciò che questo dispositivo ha chiesto davvero
 	const configurazione = document.getElementById('configurazione');
-	const elenco = configurazione ? JSON.parse(configurazione.textContent).programmi || '' : '';
+	const elenco = ((configurazione && JSON.parse(configurazione.textContent).programmi) || {})[/^Apple/.test(navigator.vendor) ? 'webkit' : 'chromium'] || '';
 	async function scarica() {
 		const r = await fetch(elenco);
 		return r.ok ? apriTesti(await r.arrayBuffer()) : null;
 	}
 	let modi = null, daScrivere = 0;
 	const chiudi = async () => {
-		const usati = [...noti].filter(([, x]) => x.assenze === 0), altri = [...noti].filter(([, x]) => x.assenze > 0 && x.assenze < ASSENZE);
+		const usati = [...noti].filter(([, x]) => x.assenze === 0), estranei = conto.avviati && !conto.usati;   // un elenco che non è per questo browser
+		const altri = estranei ? [] : [...noti].filter(([, x]) => x.assenze > 0 && x.assenze < ASSENZE);
 		return passa(JSON.stringify({ righe, modi, elenco, programmi: [...usati, ...altri].slice(0, QUANTI) }), new CompressionStream('gzip')).arrayBuffer();
 	};
 	async function scrivi() {

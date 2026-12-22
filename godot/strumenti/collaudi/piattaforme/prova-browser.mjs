@@ -402,7 +402,7 @@ async function tappa(motore, server, quale, nome, dove) {
       }
       const conto = () => pagina.valuta(() => JSON.stringify(window.auroraProgrammi || {}));
       console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
-      if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
+      if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
       for (const come of op.ritorno ? ['?anticipo=0', ''] : []) {
         const da = secondi();
