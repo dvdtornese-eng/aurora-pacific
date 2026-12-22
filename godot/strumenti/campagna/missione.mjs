@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12, 'op9-m2': 16 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12, 'op9-m2': 16, 'op10-m3': 16 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
 const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
@@ -109,7 +109,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (v.tipo === 'salto') { scritte.add(v.scritta); if (!(v.rotta >= 0 && v.rotta < 360) || !(v.velocita > 30 && v.velocita < 200)) no(dove, 'salto: rotta o velocità impossibili'); else if (terna(v.pos)) dentro(v.pos, `${dove}, salto`, 0, [v.area ?? m.area]); }
     if (v.tipo === 'radio') lista(v.battuta).forEach(b => battute.add(b));
     if (v.tipo === 'nodi' && !(v.nodi >= 0 && v.nodi <= 40)) no(dove, `nodi: ${v.nodi} non è una velocità da nave`);
-    if (v.tipo === 'sbanda' && ((v.gradi === undefined && v.prua_gradi === undefined) || !(Math.abs(v.gradi ?? 0) <= 25) || !((v.prua_gradi ?? 0) >= 0 && (v.prua_gradi ?? 0) <= 6))) no(dove, 'sbanda: servono «gradi» (da -25 a 25) o «prua_gradi» (da 0 a 6)');
+    if (v.tipo === 'sbanda' && ((v.gradi === undefined && v.prua_gradi === undefined) || !(Math.abs(v.gradi ?? 0) <= 35) || !((v.prua_gradi ?? 0) >= 0 && (v.prua_gradi ?? 0) <= 6))) no(dove, 'sbanda: servono «gradi» (da -35 a 35) o «prua_gradi» (da 0 a 6)');
     if (v.tipo === 'entra') entrati.add(v.gruppo);
     if (v.tipo === 'pianta' && !DUE_MOTORI.includes(m.gruppi.find(g => g.id === v.gruppo)?.tipo)) no(dove, `pianta: «${v.gruppo}» non è un gruppo di bimotori`);
     if (v.tipo === 'entra' && v.accanto) {

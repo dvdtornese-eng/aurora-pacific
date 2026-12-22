@@ -16,6 +16,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-s1 «Musica da Honolulu» | SBD Dauntless | 6.25 minuti | [op1-s1.md](giocabili/op1-s1.md) |
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 5.75 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
+| op10-m3 «L'ultima uscita della Yamato» | TBF Avenger | 4.5 minuti | [op10-m3.md](giocabili/op10-m3.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5 minuti | [op10-s2.md](giocabili/op10-s2.md) |
 | op2-g1 «Ultima pattuglia sulla Shoho» | A6M Zero | 5 minuti | [op2-g1.md](giocabili/op2-g1.md) |
@@ -194,7 +195,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
 | `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
 | `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
-| `sbanda` | `nave` nave, `gradi?` numero, `prua_gradi?` numero | una nave ferita che resta a galla si inclina piano fino a lì, un quarto di grado al secondo, e ci resta: «gradi» di lato (+ a dritta, − a sinistra, fino a 25), «prua_gradi» la prua che scende (fino a 6). Si vede e basta: non affonda e non rallenta (per quello c'è «nodi»). Chi manca resta com'è | op9-m2 |
+| `sbanda` | `nave` nave, `gradi?` numero, `prua_gradi?` numero, `subito?` si_no | una nave ferita che resta a galla si inclina piano fino a lì, un quarto di grado al secondo, e ci resta: «gradi» di lato (+ a dritta, − a sinistra, fino a 35), «prua_gradi» la prua che scende (fino a 6). Con «subito» ci sta già: è la nave che comincia la scena ferita. Se poi affonda, si corica da quella parte. Si vede e basta: non affonda e non rallenta (per quello c'è «nodi»). Chi manca resta com'è | op9-m2 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
 | `riconosci` | `gruppo` aerei | da qui in poi l'HUD segna quel gruppo per quello che è. Prima, con «visto_come» nel gruppo, un nemico aveva il segno degli amici oppure nessun segno, e chiunque poteva averne uno ambra che non dice di chi è; non era contato fra i nemici, ma i colpi lo prendevano lo stesso | op7-m3 |
 | `ponte` | `nave` portaerei, `stato` aperto o chiuso | chiude o riapre un ponte di volo agli appontaggi. Chiuso = nessun cavo ferma nessuno: chi tocca deve ridare motore e andare altrove. Chi è già sul ponte può partire | op4-m3 |

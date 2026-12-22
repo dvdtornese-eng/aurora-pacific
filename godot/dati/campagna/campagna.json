@@ -12031,6 +12031,13 @@
      "ente": "US Strategic Bombing Survey, copia della Biblioteca nazionale giapponese",
      "url": "https://ndlsearch.ndl.go.jp/file/rnavi/occupation/USB_6/USB_6.pdf",
      "aperta": true
+    },
+    {
+     "id": "F38",
+     "titolo": "IJN Yamato: Tabular Record of Movement",
+     "ente": "Imperial Japanese Navy Page (combinedfleet.com)",
+     "url": "http://www.combinedfleet.com/yamato.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -12043,7 +12050,8 @@
     "Totale navi picchetto affondate e danneggiate a Okinawa",
     "Versione esatta del Corsair del VMF-124 (il gioco ha l'F4U-1)",
     "Mobara, 16 febbraio: di quale portaerei fossero i Corsair che mitragliarono il campo, l'ora di quel passaggio e dove stavano hangar e aerei fermi (qui l'ora è le 8)",
-    "Kanoya, 13 maggio: dove stavano davvero gli aerei nascosti, quelli finti e la contraerea, e che tempo faceva quella mattina"
+    "Kanoya, 13 maggio: dove stavano davvero gli aerei nascosti, quelli finti e la contraerea, e che tempo faceva quella mattina",
+    "Yamato, ultimo attacco: l'ora dell'ultimo siluro e quella in cui si rovesciò cambiano da una fonte all'altra (fra le 14:05 e le 14:30)"
    ],
    "discordanze": [
     "P-51 del 7 aprile: 91 (HistoryNet), 91 di 108 (Pacific Wrecks), 96 (pagina 506th Iwo), 119 (pagina 506th VLR)",
@@ -12294,51 +12302,52 @@
      "titolo_it": "L'ultima uscita della Yamato",
      "titolo_en": "LAST SORTIE",
      "data": "1945-04-07",
-     "ora": "13:30 - 14:30 locali (lancio dalla Yorktown dalle 10:38)",
-     "luogo": "Mar Cinese Orientale, oltre 300 miglia nautiche da Okinawa",
+     "ora": "14:03 e poi 14:13 locali: l'ultimo attacco, in due momenti",
+     "luogo": "Mar Cinese Orientale, a sud-ovest del Kyushu",
      "tipo": "siluri",
      "tipo2": "attacco_navi",
      "aereo": "tbf",
      "reparto": "VT-9, portaerei Yorktown (Task Group 58.4); l'equipaggio del giocatore è immaginario",
      "carico": "siluro",
-     "gesto_unico": "Cercare il fianco scoperto di una corazzata sbandata, che cambia lato a ogni virata.",
+     "gesto_unico": "Cercare il fianco scoperto di una corazzata sbandata, che si sposta a ogni virata.",
      "storicita": "documentata",
-     "briefing_it": "La corazzata più grande del mondo punta su Okinawa senza caccia a coprirla. Le prime ondate l'hanno già colpita e sbanda. Noi portiamo i siluri dal lato dove lo scafo si scopre. Vola basso, tieni la corsa ferma e sgancia. Poi esci basso, senza voltarti, e torna in formazione.",
-     "obiettivo": "Metti il tuo siluro a segno sul fianco scoperto della Yamato",
+     "briefing_it": "La corazzata più grande del mondo punta su Okinawa. Senza un caccia sopra. Le prime ondate l'hanno colpita. Pende a sinistra. Da quella parte ci sono quaranta centimetri d'acciaio. Dall'altra le esce la pancia dall'acqua. Cercate il fianco che si alza. Lei virerà, e il fianco si sposterà. Seguitelo.",
+     "obiettivo": "Colpisci la Yamato sul fianco scoperto",
      "stelle": [
-      "Siluro a segno al primo passaggio",
-      "Chiudi con la salute dell'aereo oltre il 60%"
+      "A segno alla prima corsa",
+      "Aereo ancora sopra il 60%"
      ],
      "svolgimento": [
-      "0:00 sotto le nuvole, radio dalle ondate precedenti",
-      "1:30 si vedono la Yamato e la scorta",
-      "2:30 primo passaggio tra la contraerea",
-      "4:00 checkpoint: la nave vira e sbanda",
-      "4:30 corsa di lancio dal lato scoperto",
-      "7:00 allontanamento; la radio annuncia che la nave si capovolge"
+      "0:00 la Yamato sotto le nuvole, già inclinata; la radio chiede di dividere la squadriglia",
+      "0:16 si passa dietro la poppa, sotto la contraerea; intanto lei vira",
+      "0:50 l'incrociatore Yahagi affonda davanti a lei",
+      "1:15 il fianco scoperto: corsa di lancio da dritta",
+      "2:30 siluro; se prende la corazza o manca, si passa sul sesto Avenger",
+      "2:40 la nave si rovescia; nessuno esulta"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:35",
      "obiettivi_dinamici": [
       {
        "se": "la corazzata vira",
-       "allora": "la radio indica il nuovo lato di attacco"
+       "allora": "la radio dice dove si sposta il fianco scoperto"
       },
       {
-       "se": "il primo siluro manca",
-       "allora": "un secondo passaggio, con contraerea più fitta (scelta di gioco)"
+       "se": "il siluro prende dal lato della corazza, o manca, o non parte",
+       "allora": "dieci minuti dopo si pilota il sesto Avenger, che ha ancora il suo"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 4.5,
      "meteo": "nuvole basse e pioggia, visibilità scarsa",
      "nemici": [
-      "MANCA:corazzata classe Yamato (usare la corazzata come segnaposto)",
-      "incrociatore Yahagi",
-      "cacciatorpediniere Fubuki",
+      "MANCA:corazzata classe Yamato (la Haruna fa da riserva)",
+      "MANCA:incrociatore classe Agano, lo Yahagi (il Nagara fa da riserva)",
+      "cacciatorpediniere (il Fubuki fa da riserva)",
       "contraerea"
      ],
      "alleati": [
-      "Avenger del VT-9",
-      "aerei della terza ondata"
+      "cinque Avenger del VT-9 con il giocatore",
+      "gli altri Avenger, sull'incrociatore",
+      "Hellcat e bombardieri in picchiata"
      ],
      "documentato": [
       {
@@ -12348,15 +12357,37 @@
        ]
       },
       {
-       "fatto": "Sei Avenger del VT-9 (Tom Stetson) vengono staccati contro la Yamato; la profondità dei siluri è portata da 10 a 20 piedi per colpire sotto la cintura corazzata.",
+       "fatto": "Sei Avenger del VT-9 (Tom Stetson) vengono staccati contro la Yamato, che pende di circa 20 gradi; la profondità dei siluri è portata da 10 a 20 piedi per colpire sotto la cintura corazzata.",
        "fonti": [
-        "F18"
+        "F18",
+        "F38"
        ]
       },
       {
-       "fatto": "La Yamato affonda verso le 14:30: 3.055 morti su 3.332 uomini. Morirono anche centinaia di marinai sulle altre navi (circa 4.242 giapponesi in totale).",
+       "fatto": "La Yamato pendeva a sinistra: l'ultimo attacco arrivò da dritta, sul fianco che si era alzato.",
        "fonti": [
-        "F17"
+        "F18",
+        "F38"
+       ]
+      },
+      {
+       "fatto": "Lo Yahagi, fermo circa 3000 metri davanti alla Yamato con l'Isokaze vicino, affonda alle 14:05 dopo 12 bombe e 7 siluri.",
+       "fonti": [
+        "F19",
+        "F38"
+       ]
+      },
+      {
+       "fatto": "Il Fuyutsuki a sinistra e lo Yukikaze a dritta erano le due scorte ancora intere.",
+       "fonti": [
+        "F19"
+       ]
+      },
+      {
+       "fatto": "La Yamato si corica fino a 90 gradi, poi esplode, verso le 14:23: 3.055 morti su 3.332 uomini. Morirono anche centinaia di marinai sulle altre navi (circa 4.242 giapponesi in totale).",
+       "fonti": [
+        "F17",
+        "F19"
        ]
       },
       {
@@ -12374,19 +12405,24 @@
       }
      ],
      "inventato": [
-      "Il pilota e l'equipaggio, il punto di sgancio, la rotta tra le nuvole, le condizioni di vittoria a punti",
+      "Il pilota e l'equipaggio, il punto di sgancio, la rotta fra le nuvole, le parole",
+      "Le virate della nave durante l'attacco e i momenti in cui le fa",
+      "Il passaggio ai comandi del sesto Avenger, dieci minuti dopo: è un modo per dare un secondo siluro senza inventarne uno sullo stesso aereo",
+      "Fra l'ultimo siluro e il momento in cui la nave si rovescia passarono circa quindici minuti: qui passano in pochi secondi",
+      "I bombardieri in picchiata si vedono come Dauntless: erano Helldiver, che non hanno ancora un modello",
       "La nave affonda perché la storia è andata così: nessuna festa, niente inquadrature sugli uomini in acqua"
      ],
-     "debriefing_it": "La Yamato si rovesciò verso le 14:30, poi esplose un deposito a prora. Morirono 3.055 dei 3.332 uomini a bordo. Con lei affondarono l'incrociatore Yahagi e quattro cacciatorpediniere. Gli americani persero 10 aerei e 12 aviatori. Fu l'ultima grande uscita della flotta giapponese.",
+     "debriefing_it": "La Yamato si rovesciò ed esplose poco dopo le due del pomeriggio. Dei 3.332 uomini a bordo, 3.055 morirono. Con lei affondarono l'incrociatore Yahagi e quattro cacciatorpediniere. Gli americani persero dieci aerei e dodici uomini. Okinawa non la vide nemmeno da lontano.",
      "riusa": [
-      "attacco a navi con siluro",
+      "siluro",
       "contraerea",
-      "temporali"
+      "taglio dentro la missione",
+      "secondo carico"
      ],
      "nuovo": [
-      "modello Yamato e Yahagi",
-      "sbandamento e capovolgimento della nave",
-      "lato di attacco che cambia"
+      "nave inclinata: un lato è corazza, l'altro è scoperto",
+      "il fianco buono si sposta con le virate",
+      "la nave si rovescia dalla parte dove pendeva"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op10-m2"
