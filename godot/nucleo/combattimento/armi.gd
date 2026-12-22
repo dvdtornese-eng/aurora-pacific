@@ -81,6 +81,20 @@ class Armamento:
 			n += g.colpi
 		return n
 
+	## secondi che i colpi in caccia mettono a fare `d` metri, `aria` = densità relativa. Con cannoni lenti e mitragliatrici veloci
+	## insieme si mira in mezzo, più vicino a chi fa più male. 0 = non c'è niente che spari in avanti
+	func tempo_di_volo(d: float, aria: float) -> float:
+		var somma: float = 0.0
+		var peso: float = 0.0
+		for g: Gruppo in gruppi:
+			if g.colpi <= 0:
+				continue
+			var w: float = g.arma.danno * g.arma.cadenza_vera * g.bocche.size()
+			var x: float = g.arma.resistenza * aria * d
+			somma += w * d / g.arma.velocita * (1.0 + x * (0.5 + x / 6.0))
+			peso += w
+		return somma / peso if peso > 0.0 else 0.0
+
 	## versore di tiro di ogni canna: verso il punto di convergenza, con un filo di alzo per la caduta
 	func versori() -> void:
 		if _conv_calcolata == convergenza:

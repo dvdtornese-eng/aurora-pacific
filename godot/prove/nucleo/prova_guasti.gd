@@ -253,6 +253,78 @@ func prova_due_aerei_che_si_centrano() -> void:
 	verifica(not x.vivo or not y.vivo, "a 180 m/s uno scontro non si supera")
 
 
+## un urto si annuncia una volta, non a ogni passo in cui i due aerei si toccano (22/12: decine di eventi in op1-g1)
+func prova_un_urto_si_conta_una_volta() -> void:
+	var b: Battaglia = _in_volo("a6m", 2)
+	var x: Aereo = _primo(b, &"g")
+	var y: Aereo = b.gruppi[&"g"].membri[1]
+	var ev: Eventi = Eventi.new()
+	x.metti(Vector3(0.0, 2500.0, -9000.0), Vector3.FORWARD, 90.0)
+	var lista: Array[Aereo] = [x, y]
+	for k: int in 20:                                 # uno dentro l'altro, piano
+		y.metti(x.pos + Vector3(4.0 - k * 0.1, 0.6, 1.0), Vector3.FORWARD, 88.0)
+		Danni.collisioni(lista, 1.0 / 60.0, ev)
+	uguale(ev.conta(Eventi.Tipo.COLLISIONE), 1, "un terzo di secondo a contatto è un urto solo")
+	verifica((x.danni as Danni).colpi_presi in range(1, 13), "una botta per parte, non una per passo (%d)" % (x.danni as Danni).colpi_presi)
+	y.metti(x.pos + Vector3(200.0, 0.0, 0.0), Vector3.FORWARD, 90.0)
+	for k: int in 40:
+		Danni.collisioni(lista, 1.0 / 60.0, ev)
+	verifica((x.danni as Danni).urtato.is_empty(), "lontani, l'urto è finito")
+
+
+## l'IA anticipa con la velocità delle armi che ha: i 20 mm dello Zero partono a 600 m/s, i calibro .50 a 890
+func prova_la_mira_conosce_la_propria_arma() -> void:
+	for tipo: String in ["a6m", "a5m", "f4f", "p40", "p38"]:
+		var b: Battaglia = _in_volo(tipo, 1)
+		var x: Aereo = _primo(b, &"g")
+		x.metti(Vector3(0.0, 2500.0, -9000.0), Vector3.FORWARD, 100.0)
+		for d: float in [150.0, 300.0]:
+			var o: Aereo = Aereo.new()
+			o.pos = x.pos + Vector3(0.0, 0.0, -d)
+			o.vel = Vector3(90.0, 0.0, 0.0)
+			var u: Vector3 = PilotaIA.new(x).mira(x, o, false)
+			var forte: Armi.Gruppo = null
+			for g: Armi.Gruppo in (x.danni as Danni).armamento.gruppi:
+				if forte == null or g.arma.danno * g.arma.cadenza_vera * g.bocche.size() > forte.arma.danno * forte.arma.cadenza_vera * forte.bocche.size():
+					forte = g
+			var p: Vector3 = x.pos
+			var v: Vector3 = x.vel + u * forte.arma.velocita
+			var k: float = forte.arma.resistenza * MondoSim.densita_relativa(x.pos.y)
+			var q: Vector3 = o.pos
+			var manca: float = 1e9
+			for i: int in 600:
+				v = (v + Vector3(0.0, -Numeri.G / 600.0, 0.0)) / (1.0 + k * v.length() / 600.0)
+				p += v / 600.0
+				q += o.vel / 600.0
+				manca = minf(manca, p.distance_to(q))
+			verifica(manca < 0.6 + 0.012 * d, "%s a %.0f m: l'arma che fa più male passa a %.1f m" % [tipo, d, manca])
+
+
+
+## indovinare dove sarà il bersaglio è più difficile con un colpo lento: l'errore di mira cresce col tempo che ci mette ad arrivare.
+## Senza, coi cannoni che adesso anticipano giusto, gli Zero facevano dal 22 al 25% di danno in più e tre missioni non tornavano
+func prova_col_colpo_lento_si_sbaglia_di_piu() -> void:
+	var largo: Dictionary[String, float] = {}
+	for tipo: String in ["a6m", "f4f"]:
+		var b: Battaglia = _in_volo(tipo, 1)
+		var x: Aereo = _primo(b, &"g")
+		x.metti(Vector3(0.0, 2500.0, -9000.0), Vector3.FORWARD, 100.0)
+		var o: Aereo = Aereo.new()
+		o.pos = x.pos + Vector3(0.0, 0.0, -300.0)
+		o.carico = 4.0
+		var pi: PilotaIA = PilotaIA.new(x, ProfiliIA.Esperienza.VETERANO, 7)
+		pi.bers = o
+		var somma: float = 0.0
+		for k: int in 400:
+			pi.tempo += 2.0
+			pi._fuoco(x, 1.0 / 60.0)
+			somma += absf(pi._err_x1) + absf(pi._err_y1)
+		largo[tipo] = somma / 800.0
+	var volte: float = largo["a6m"] / largo["f4f"]
+	verifica(volte > 1.15 and volte < 1.8, "a 300 m lo Zero sbaglia %.2f volte quanto un Wildcat (%s)" % [volte, largo])
+	nota("a 300 m lo Zero sbaglia %.2f volte quanto un Wildcat" % volte)
+
+
 ## lo scoppio ferisce i nemici vicini, mai i propri; chi spara a tutti ferisce tutti
 func prova_la_contraerea_sceglie() -> void:
 	for a_tutti: bool in [false, true]:

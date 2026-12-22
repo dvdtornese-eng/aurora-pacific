@@ -244,6 +244,25 @@ func prova_il_volo_si_prepara_quando_e_arrivato() -> void:
 	Pacchetti.usa(null)
 
 
+## una missione che non ha niente da scaricare (i suoi pacchetti sono già qui per un'altra) va preparata lo stesso: l'apertura nel
+## browser prepara solo il menu, e terreno e navi si compilerebbero in battaglia
+func prova_nel_browser_si_prepara_anche_chi_non_ha_niente_da_scaricare() -> void:
+	var g: Principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
+	radice.add_child(g)
+	await fotogrammi(2)
+	g.scegli(&"op3-m1")
+	verifica(await g._fai_arrivare() and g._preparate.is_empty(), "dove il gioco è intero ci ha già pensato l'apertura")
+	PaginaWeb.web = true
+	var esito: Array[bool] = []
+	(func() -> void: esito.append(await g._fai_arrivare())).call()
+	verifica(g._scarico != null and is_zero_approx(g._scarico.arrivo), "nel browser si prepara adesso, e la barra è tutta della preparazione")
+	await _finche(func() -> bool: return not esito.is_empty(), 60)
+	verifica(esito == [true] and g._preparate.has(&"op3-m1") and g._scarico == null, "fatto: ci si ricorda che è pronta")
+	verifica(await g._fai_arrivare() and g._scarico == null, "e la seconda volta non si aspetta niente")
+	PaginaWeb.web = false
+	g.queue_free()
+
+
 func _fasi(p: Preparazione, fai: Callable) -> Array:
 	var viste: Array = []
 	p.avanzata.connect(func(_f: float, g: StringName) -> void:
@@ -302,8 +321,8 @@ func prova_scelta_un_altra_missione_si_lascia_quella_di_prima() -> void:
 	DirAccess.remove_absolute(via)
 
 
-func _finche(vero: Callable) -> void:
-	var fine: int = Time.get_ticks_msec() + 8000
+func _finche(vero: Callable, secondi: int = 8) -> void:
+	var fine: int = Time.get_ticks_msec() + secondi * 1000
 	while not vero.call() and Time.get_ticks_msec() < fine:
 		await fotogrammi(1)
-	verifica(vero.call(), "succede entro 8 secondi")
+	verifica(vero.call(), "succede entro %d secondi" % secondi)

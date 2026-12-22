@@ -55,6 +55,9 @@ func _ready() -> void:
 ## fa arrivare i pacchetti che mancano. Falso se chi gioca ci ha rinunciato
 func porta(nomi: Array[StringName]) -> bool:
 	_mega = Pacchetti.peso(Pacchetti.mancano(nomi)) / 1048576.0
+	if Pacchetti.mancano(nomi).is_empty():   # è già tutto qui: resta solo da preparare il volo
+		arrivo = 0.0
+		_prepara = &"carica"
 	while true:
 		_caduta = false
 		impagina()

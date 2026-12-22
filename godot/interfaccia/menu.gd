@@ -32,7 +32,7 @@ func _ready() -> void:
 	Traduzioni.prepara()
 	KitMenu.azioni_controller()
 	_povero_di_prima = OS.low_processor_usage_mode
-	hangar = (load(SCENA_HANGAR) as PackedScene).instantiate() as HangarScena
+	hangar = HangarScena.prendi()
 	add_child(hangar)
 	var strato: CanvasLayer = CanvasLayer.new()
 	strato.name = "Strato"

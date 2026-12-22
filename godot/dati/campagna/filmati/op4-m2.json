@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mezzogiorno: sole a picco, ombre corte. Numeri di ripresa da rifinire guardandola.",
+ "id": "op4-m2",
+ "comandi_fermi": true,
+ "vero": "I Wildcat dei Marines che salgono da Henderson verso mezzogiorno, con mezz'ora di preavviso, per arrivare sopra i bombardieri.",
+ "inventato": "La sezione del giocatore e le parole.",
+ "inquadrature": [
+  {"dura": 3.8, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [16, 46, -34], "a": [13, 38, -28], "guarda": [-2, -8, 12], "fov": [52, 48], "mano": 0.2, "in_piedi": {"da": [10, 56, -36], "a": [8, 47, -30], "guarda": [-1, -8, 12], "fov": [66, 62]}, "nota": "Dall'alto e da davanti: i Wildcat con il muso in su, e sotto di loro, piccolo, il campo nella giungla. È la cosa da difendere e si allontana. Suono: motori al massimo, che faticano."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-7.5, 1.2, -5.5], "a": [-6.6, 1.1, -4.6], "guarda": [0, 0.4, 0.6], "fov": [44, 40], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [-5.6, 1.7, -8.6], "a": [-4.9, 1.5, -7.4], "guarda": [0, 0.4, 0.2], "fov": [58, 54]}, "nota": "Il capo di profilo, la testa che gira piano: destra, su, sinistra. Suono: il fiato nella maschera."},
+  {"dura": 3.2, "camera": "legata", "chi": "gregario_2", "assetto": "rotta", "da": [14, -3, -18], "a": [11, -2.4, -14.5], "guarda": [-3, 1.5, 8], "fov": [46, 42], "mano": 0.25, "in_piedi": {"da": [9, -4, -23], "a": [7, -3.4, -19], "guarda": [-2, 1.5, 6], "fov": [60, 56]}, "nota": "Il Tre visto da sotto, da davanti: pende un po' da una parte, resta indietro, recupera. Dietro di lui solo cielo. Suono: un motore che perde un colpo."},
+  {"dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.4, 1.5, -5.6], "a": [4.7, 1.4, -4.8], "guarda": [0, 0.7, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [4.2, 2.0, -8.6], "a": [3.6, 1.8, -7.2], "guarda": [0, 0.7, 0], "fov": [58, 54]}, "nota": "Il giocatore di tre quarti, il sole a picco sulla cappottina. Guarda l'altimetro. Suono: il vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 13], "guarda": [0, -1.4, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.2, 3.8, 17], "guarda": [0, -1.8, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: davanti lo stretto, Savo, il cielo vuoto da dove dovrebbero venire. La camera si ferma dove comincia il gioco."}
+ ]
+}
