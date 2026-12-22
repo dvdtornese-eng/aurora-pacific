@@ -74,6 +74,13 @@ func passo(b: Battaglia) -> void:
 		b.evento(Evento.Tipo.FINE, b.giocatore.pos).nome = esito
 
 
+## il giocatore se n'è andato: finisce qui, né vinta né persa. A battaglia già decisa può andare dove vuole
+func abbandona() -> void:
+	if esito == &"":
+		esito = &"abbandono"
+		_fine = _t
+
+
 func _obiettivo(o: Dictionary, b: Battaglia) -> void:
 	var id: String = o["id"]
 	if not stati.has(id):

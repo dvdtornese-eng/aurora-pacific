@@ -4,57 +4,11 @@ extends PilotaFinto
 ## elenco di passi; vale il primo che si può fare adesso. Di un passo:
 ##   dopo, finche   inneschi della missione: il passo comincia col primo e smette col secondo
 ##   fai            vai (dove, quota sul mare, ruote, piano) | caccia (chi, bassa) | fianco (chi) | bombe (su) | mitraglia (su) | guida (chi, dove, quota)
+## I copioni stanno in prove/campagna/piloti/<missione>.json: { "passi": [ … ] }, oppure { "nave": "kaga", "poi": "casa" } per chi porta il
+## carico su quella nave e poi vola a quel punto. Senza file gioca PilotaFinto, che attacca ciò che trova.
 ## Non bara: legge le posizioni che un giocatore vede o si sente dire, e muove gli stessi comandi.
 
-const COPIONI: Dictionary[StringName, Array] = {
-	&"op1-m1": [
-		{"finche": "veloce", "fai": "vai", "dove": [-2600, 1500], "quota": 330},
-		{"dopo": "uno_solo", "finche": "eccolo", "fai": "vai", "dove": "ewa", "quota": 130},
-		{"dopo": "uno_solo", "fai": "caccia", "chi": ["solo"], "bassa": 40},
-		{"dopo": "rompono", "fai": "vai", "dove": "batteria", "quota": 130},
-		{"dopo": "aiuto", "finche": "capo_colpito", "fai": "caccia", "chi": ["zero"]},
-		{"fai": "caccia", "chi": ["giro"], "bassa": 25},
-	],
-	&"op1-m2": [
-		{"finche": "brucia", "fai": "bombe", "su": "trasporto"},
-		{"finche": "brucia", "fai": "mitraglia", "su": "trasporto"},
-		{"dopo": "stagli_davanti", "finche": "sui_sassi", "fai": "guida", "chi": "due", "dove": "spiaggia", "quota": 500},
-		{"finche": "siluri_andati", "fai": "mitraglia", "su": "tenryu"},
-		{"fai": "vai", "dove": "attesa", "quota": 900},
-	],
-	&"op1-m3": [
-		{"finche": "attacco", "fai": "vai", "dove": "pista", "quota": 4270},
-		{"finche": "fatto", "fai": "bombe", "su": ["hangar_sud", "munizioni", "radio", "magazzini", "fila", "hangar_nord"]},
-		{"dopo": "passa_basso", "finche": "segnato", "fai": "vai", "dove": "munizioni", "quota": 250},
-		{"dopo": "attacco", "fai": "vai", "dove": "sole", "quota": 500},
-	],
-	&"op1-m4": [
-		{"dopo": "gira", "fai": "fianco", "chi": ["capofila"]},
-		{"dopo": "nuova", "fai": "fianco", "chi": ["bettyb", "capofila"]},
-		{"fai": "fianco", "chi": ["bettya"]},
-		{"fai": "vai", "dove": "lexington", "quota": 3800},
-	],
-	&"op1-s1": [
-		{"finche": "letto", "alt": "non_letto", "fai": "vai", "dove": "cisterna", "quota": 250},
-		{"finche": "verdi", "fai": "vai", "dove": "barbers", "quota": 250},
-		{"finche": "salvi", "fai": "vai", "dove": "barbers", "quota": 38},
-		{"finche": "sali", "alt": "trasmittente", "fai": "vai", "dove": [-14000, 12000], "quota": 60},
-		{"finche": "ricevuto", "alt": "trasmittente", "fai": "vai", "dove": "nord", "quota": 480},
-		{"finche": "ci_sparano", "fai": "vai", "dove": "ford", "quota": 200},
-		{"finche": "riconosciuti", "fai": "vai", "dove": "ford", "quota": 200, "ruote": true, "piano": true},
-		{"fai": "vai", "dove": "ford", "quota": 150},
-	],
-	&"op1-s2": [
-		{"finche": "onda", "fai": "vai", "dove": "cresta", "quota": 180},
-		{"finche": "passa_1", "alt": "siluri", "fai": "vai", "dove": "periscopio", "quota": 110},
-		{"finche": "si_allarga", "alt": "siluri", "fai": "avanti", "quota": 130},
-		{"finche": "passa_2", "alt": "siluri", "fai": "vai", "dove": "periscopio", "quota": 110},
-		{"finche": "sbucano", "fai": "vai", "dove": "attesa", "quota": 1300},
-		{"dopo": "blue", "finche": "passa_b", "alt": "siluri_b", "fai": "vai", "dove": "ritorno", "quota": 110},
-		{"dopo": "si_stacca", "fai": "fianco", "chi": ["capofila"]},
-		{"fai": "fianco", "chi": ["nell", "capofila"]},
-	],
-}
+const CARTELLA: String = "res://prove/campagna/piloti/%s.json"
 
 const LARGO: float = 850.0          ## di quanto si sta di lato a un bombardiere prima di entrare
 const SOPRA: float = 450.0
@@ -73,9 +27,16 @@ var passo_ora: int = -1             ## quale riga del copione sta facendo, per c
 
 ## `mano`: chi gioca; mani diverse sbagliano in modo diverso
 static func per(missione: StringName, mano: int = 0) -> PilotaFinto:
-	var p: PilotaMissione = PilotaMissione.new()
-	p._caso = Caso.new(4242 + mano)
-	p._copione = COPIONI[missione]
+	if not FileAccess.file_exists(CARTELLA % missione):
+		return PilotaFinto.new()
+	var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CARTELLA % missione))
+	var p: PilotaFinto = PilotaFinto.new()
+	if dati.has("passi"):
+		p = PilotaMissione.new()
+		(p as PilotaMissione)._copione = dati["passi"]
+		p._caso = Caso.new(4242 + mano)
+	p.nave = StringName(dati.get("nave", ""))
+	p.poi = StringName(dati.get("poi", ""))
 	return p
 
 

@@ -100,7 +100,10 @@ func prova_le_voci_sono_complete_in_sette_lingue() -> void:
 					mancate.append("%s/%s" % [chiave, l])
 	verifica(frasi > 80 and mancate.is_empty(), "%d frasi registrate; diverse dal json: %s" % [frasi, mancate.slice(0, 5)])
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/suoni.json"))["radio"]
-	for nome: String in (cfg["nomi"] as Dictionary).values():
+	var nomi: Array = (cfg["nomi"] as Dictionary).values()
+	for m: Dictionary in (cfg["missioni"] as Dictionary).values():
+		nomi.append_array((m["nomi"] as Dictionary).values())
+	for nome: String in nomi:
 		for l: String in Traduzioni.LINGUE:
 			Traduzioni.imposta(l)
 			verifica(_nome_tradotto(nome), "%s: manca il nome «%s»" % [l, nome])

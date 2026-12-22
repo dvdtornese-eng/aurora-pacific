@@ -195,6 +195,9 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
+5. **Nel motore vero.** Il copione del pilota di prova sta in `godot/prove/campagna/piloti/<id>.json` (come si scrive: in testa a `prove/nucleo/pilota_missione.gd`; senza file gioca chi attacca ciò che trova). `godot/strumenti/campagna/semi.sh <id>` la gioca su otto semi: **è pronta quando a bravura 0,5 si vince almeno 6 volte su 8 e volando dritto e basta mai.** Per vedere che cosa succede: `racconta.tscn -- --missione=<id> --bravura=0.5 --seme=1`. Chi resta fuori dall'area più di un minuto ha abbandonato: punti, partenze e ritorno stanno dentro il raggio.
+6. **La prova che resta.** Un metodo per missione in `godot/prove/campagna/prova_op<N>.gd`, che estende `res://prove/nucleo/base_giocate.gd`: `_si_vince_e_si_perde(&"<id>")`, più ciò che conta in quella missione. Ogni operazione ha il suo file, così due persone non si pestano i piedi.
+7. **Che cosa le manca per entrare nel menu** lo stampa `prova_ambiente` (mappa, aerei, navi, bersagli senza modello); un mezzo che somiglia a uno che manca si mette in `ripiego_modelli`. Le voci si registrano dopo: una missione senza nessuna voce non fa fallire le prove, una con le voci a metà sì. Chi parla alla radio deve avere un nome in `audio/suoni.json` (`nomi`, o `missioni` se lì si chiama in un altro modo).
 
 ## 12. Aperto
 

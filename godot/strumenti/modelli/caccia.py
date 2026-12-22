@@ -14,6 +14,7 @@ from mathutils import Matrix, Vector
 from PIL import Image
 
 import base as B
+import lontano as L
 from consegna import consegna
 from prepara_nave import MEZZI, _scatola, dentro_scatole, grandi_pezzi, raddrizza, spoglio
 
@@ -42,8 +43,12 @@ def cubo(q):
     return o
 
 
-def booleano(o, altro, cosa):
-    B.applica(o, 'BOOLEAN', operation=cosa, solver='MANIFOLD', object=altro)
+def booleano(o, altro, cosa, come='MANIFOLD'):
+    """se l'originale non è chiuso MANIFOLD lascia tutto com'era, senza dirlo: allora la ricetta chiede «taglio»: «EXACT»"""
+    prima = len(o.data.polygons)
+    B.applica(o, 'BOOLEAN', operation=cosa, solver=come, object=altro)
+    if len(o.data.polygons) == prima:
+        raise SystemExit(f'{o.name}: il taglio non ha tolto niente (scatola vuota, o originale non chiuso: «taglio»: «EXACT»)')
 
 
 def pulito(o, soglia):
@@ -63,17 +68,18 @@ def pulito(o, soglia):
 
 def forma(r, a, lav):
     B.vuota()
+    come = r.get('taglio', 'MANIFOLD')
     grezzo, mat = B.importa(a.originale)
     B.di('originale', len(grezzo.t), 'triangoli')
     m = raddrizza(grezzo, r)
     B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
-    img = next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image.colorspace_settings.name == 'sRGB')
+    img = B.immagine_colore(mat)
     em = B.materiale_emette('originale', img=img)
     scafo = saldato(m.crea('Scafo_alto', em))
     if 'togli' in r:                                             # per esempio la bandiera con scritte inventate
         for q in r['togli']:
             c = cubo(q)
-            booleano(scafo, c, 'DIFFERENCE')
+            booleano(scafo, c, 'DIFFERENCE', come)
             bpy.data.objects.remove(c)
     alti = []
     for i, t in enumerate(r['torri']):
@@ -82,12 +88,12 @@ def forma(r, a, lav):
         o.name = f'Torre_{i + 1}_alto'
         bpy.context.scene.collection.objects.link(o)
         c = cubo(t)
-        booleano(o, c, 'INTERSECT')
-        booleano(scafo, c, 'DIFFERENCE')
+        booleano(o, c, 'INTERSECT', come)
+        booleano(scafo, c, 'DIFFERENCE', come)
         bpy.data.objects.remove(c)
         for q in t.get('taglia', []):                            # canne doppie inventate dall'originale
             c = cubo(q)
-            booleano(o, c, 'DIFFERENCE')
+            booleano(o, c, 'DIFFERENCE', come)
             bpy.data.objects.remove(c)
         pulito(o, 1.0)
         alti.append(o)
@@ -213,23 +219,9 @@ def esporta(r, a, lav):
         B.solo(c)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         copie.append(c)
-    corpo = B.fondi(copie, 'Corpo')
-    B.solo(corpo)
-    B.applica(corpo, 'WELD', merge_threshold=r['lontano_unisci'])
-    q = B.leggi(corpo)
-    q = q.prendi(grandi_pezzi(q, r['lontano_togli_sotto']))
-    bpy.data.objects.remove(corpo)
-    lont = q.crea('Lontano')
-    B.riduci(lont, r['triangoli']['lontano'] - 50, r['lontano_unisci'])
-    lato = r['texture']['lontano']
-    lont.data.materials.append(spoglio('lontano'))
-    B.srotola(lont, lato, 66, 3)
-    em = B.materiale_emette('e_vernice', img=B.immagine(T + 'colore.webp'))
-    for o in pezzi:
-        o.data.materials[0] = em
-    px = B.cuoci(lont, 'EMIT', lato, pezzi, .5, 2.0, 4, 4)
-    B.salva(px[..., :3], T + 'lontano_colore.webp')
-    lont.data.materials[0] = spoglio('lontano')
+    lont = L.forma(copie, r['triangoli']['lontano'], r.get('lontano_grana', .3), r['lontano_togli_sotto'])
+    c = L.tinta(lont, pezzi, {'vernice': T + 'colore.webp'}, {'vernice': T + 'orm.webp'}, r['texture']['lontano'])
+    B.salva(c, T + 'lontano_colore.webp')
     lont.data.validate(clean_customdata=False)
     B.esporta([lont], f'{fuori}/{r["id"]}_lontano.glb')
     lontano = B.triangoli(lont)
