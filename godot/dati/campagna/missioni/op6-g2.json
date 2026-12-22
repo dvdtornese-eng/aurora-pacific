@@ -76,7 +76,7 @@
  ],
 
  "obiettivi": [
-  { "id": "porto", "genere": "principale", "testo": "op6-g2.obiettivo.porto", "segna": ["primi", "onda_a", "onda_b", "onda_c"], "poi": ["sella"],
+  { "id": "porto", "genere": "principale", "testo": "op6-g2.obiettivo.porto", "segna": [{ "cosa": "primi", "fino": "onda_a" }, "onda_a", "onda_b", "onda_c"], "poi": ["sella"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "una", "di": [
      { "tipo": "dopo", "innesco": "onda_c", "secondi": 5 },
