@@ -21,38 +21,40 @@ const DA = path.resolve(op.da), IN = path.resolve(op.in);
 // poca memoria. Sopra il tetto non si pubblica: si alleggerisce la risorsa, il tetto non si alza per farla passare.
 const TETTI = { partenza: [26, 60], volo: [40, 58], mappa: [14.5, 21.5], aerei: [7.5, 11.5], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], citta: [1, 1], voci: [1.6, 2],
   'edifici-corazzata_in_porto': [7.6, 9] };   // questa è una nave
-const gzip = promisify(zlib.gzip);
+const gzip = promisify(zlib.gzip), brotli = promisify(zlib.brotliCompress), { BROTLI_PARAM_LGWIN, BROTLI_PARAM_SIZE_HINT } = zlib.constants;
 const impronta = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
 
 for (const f of ['index.js', 'index.wasm', 'index.pck']) if (!fs.existsSync(path.join(DA, f))) { console.error('manca ' + path.join(DA, f)); process.exit(1); }
 fs.rmSync(IN, { recursive: true, force: true });
 fs.mkdirSync(path.join(IN, 'pezzi'), { recursive: true });
 
-async function spezza(file, etichetta) {
-  const intero = fs.readFileSync(file);
-  const stretto = await gzip(intero, { level: 9 });
-  const nome = `${etichetta}-${impronta(intero)}`;
-  const pezzi = [];
-  for (let i = 0; i * PEZZO < stretto.length; i++) {
-    const p = stretto.subarray(i * PEZZO, (i + 1) * PEZZO);
-    const n = `pezzi/${nome}-${String(i).padStart(2, '0')}.bin`;
-    fs.writeFileSync(path.join(IN, n), p);
-    pezzi.push({ nome: n, byte: p.length });
-  }
-  return { byte: intero.length, pezzi };
+// `anche_br`: Safari (dalla 18.4) e Firefox sanno aprire anche brotli, che pesa un decimo in meno di gzip e il motore un terzo in meno:
+// per loro c'è una seconda copia, e la pagina sceglie. Si fa solo per ciò che scaricano tutti: comprimere così è lento
+async function spezza(file, etichetta, anche_br = false) {
+  const intero = fs.readFileSync(file), nome = `${etichetta}-${impronta(intero)}`;
+  const taglia = (stretto, coda) => {
+    const pezzi = [];
+    for (let i = 0; i * PEZZO < stretto.length; i++) {
+      const p = stretto.subarray(i * PEZZO, (i + 1) * PEZZO);
+      const n = `pezzi/${nome}${coda}-${String(i).padStart(2, '0')}.bin`;
+      fs.writeFileSync(path.join(IN, n), p);
+      pezzi.push({ nome: n, byte: p.length });
+    }
+    return pezzi;
+  };
+  const [gz, br] = await Promise.all([gzip(intero, { level: 9 }), anche_br && brotli(intero, { params: { [BROTLI_PARAM_LGWIN]: 24, [BROTLI_PARAM_SIZE_HINT]: intero.length } })]);
+  return { byte: intero.length, pezzi: taglia(gz, ''), ...(br && { br: taglia(br, '-br') }) };
 }
 
-const file = {
-  'index.wasm': await spezza(path.join(DA, 'index.wasm'), 'motore'),
-  'index.pck': await spezza(path.join(DA, 'index.pck'), 'gioco'),
-};
+const [motore, gioco] = await Promise.all([spezza(path.join(DA, 'index.wasm'), 'motore', true), spezza(path.join(DA, 'index.pck'), 'gioco', true)]);
+const file = { 'index.wasm': motore, 'index.pck': gioco };
 const pacchetti = {};
 const altri = path.join(DA, 'pacchetti');
 if (fs.existsSync(altri)) {
   for (const f of fs.readdirSync(altri).filter((n) => n.endsWith('.pck')).sort()) {
     const nome = f.slice(0, -4);
     if (!/^[a-z0-9_-]+$/.test(nome)) { console.error(`nome di pacchetto non ammesso: ${f}`); process.exit(1); }
-    pacchetti[nome] = await spezza(path.join(altri, f), nome);
+    pacchetti[nome] = await spezza(path.join(altri, f), nome, nome === 'volo');
   }
 }
 
@@ -94,15 +96,15 @@ for (const f of ['programmi.js', 'motore.js', 'pagina.js', 'pagina.css']) metti(
 fs.writeFileSync(path.join(IN, 'index.html'), html);
 
 const mb = (n) => (n / 1e6).toFixed(1);
-const stretto = (f) => f.pezzi.reduce((a, p) => a + p.byte, 0);
+const stretto = (f, come = 'pezzi') => f[come].reduce((a, p) => a + p.byte, 0);
 const troppi = [], pesa = (chi, tetto, k, aperto) => {
   if (!tetto) troppi.push(`${chi}: tipo di pacchetto senza un tetto (TETTI)`);
   else if (k > tetto[0] * 1e6 || aperto > tetto[1] * 1e6) troppi.push(`${chi}: ${mb(k)} MB da scaricare (tetto ${tetto[0]}), ${mb(aperto)} aperto (tetto ${tetto[1]})`);
 };
-pesa('partenza', TETTI.partenza, stretto(file['index.wasm']) + stretto(file['index.pck']), file['index.wasm'].byte + file['index.pck'].byte);
+pesa('partenza', TETTI.partenza, stretto(motore) + stretto(gioco), motore.byte + gioco.byte);
 for (const [n, f] of Object.entries(pacchetti)) pesa(n, TETTI[n] || TETTI[n.split('-')[0]], stretto(f), f.byte);
-console.log(`motore ${mb(stretto(file['index.wasm']))} MB (aperto ${mb(file['index.wasm'].byte)}) · gioco ${mb(stretto(file['index.pck']))} MB (aperto ${mb(file['index.pck'].byte)})`);
+console.log(`motore ${mb(stretto(motore))} MB (aperto ${mb(motore.byte)}) · gioco ${mb(stretto(gioco))} MB (aperto ${mb(gioco.byte)})`);
 for (const [n, f] of Object.entries(pacchetti)) console.log(`  ${n}: ${mb(stretto(f))} MB (aperto ${mb(f.byte)})`);
-console.log(`PER PARTIRE ${mb(stretto(file['index.wasm']) + stretto(file['index.pck']))} MB · cartella ${IN}`);
+console.log(`PER PARTIRE ${mb(stretto(motore) + stretto(gioco))} MB, ${mb(stretto(motore, 'br') + stretto(gioco, 'br'))} dove il browser apre brotli (Safari, Firefox) · cartella ${IN}`);
 if (troppi.length) { console.error('PESO: FAIL\n  ' + troppi.join('\n  ')); process.exit(1); }
 console.log('PESO: PASS');

@@ -4,6 +4,13 @@
 	'use strict';
 
 	const config = JSON.parse(document.getElementById('configurazione').textContent);
+	// Safari e Firefox aprono anche brotli, che pesa meno: chi lo sa fare prende quella copia. Se una volta è andata male si torna a gzip
+	const SOLO_GZIP = 'aurora-pacific-3d-gzip';
+	const BROTLI = (() => { try { new DecompressionStream('brotli'); return !localStorage.getItem(SOLO_GZIP); } catch (e) { return false; } })();
+	for (const f of [...Object.values(config.file), ...Object.values(config.pacchetti || {})]) {
+		f.come = BROTLI && f.br ? 'brotli' : 'gzip';
+		if (f.come === 'brotli') f.pezzi = f.br;
+	}
 	const elemento = (id) => document.getElementById(id);
 	const attesa = elemento('attesa'), barra = elemento('barra'), nota = elemento('nota'), riprova = elemento('riprova');
 	const tela = elemento('canvas');
@@ -232,6 +239,7 @@
 	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
 	const scesi = {};                               // nome del pezzo → byte arrivati
 	const statoPacchetti = {};
+	let dallaRete = false;                          // si è fermato perché un pezzo non arrivava, non perché non si apriva
 	let motore = null, motoreAcceso = false;
 
 	/** la barra è una sola: lo scarico, poi la preparazione del menu, che racconta il gioco (preparo) */
@@ -264,6 +272,7 @@
 	function fermato(errore) {
 		if (motoreAcceso) return;
 		console.error(errore);
+		if (BROTLI && !dallaRete) try { localStorage.setItem(SOLO_GZIP, '1'); } catch (e) { /* si riprova così com'è */ }
 		if (attesa.classList.contains('guasto')) return;   // vale il primo: quelli che seguono sono la sua eco nel motore
 		if (errore instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 		else if (!(errore instanceof Superata) || !rinnova()) guasto(t('fallito'), t('riprova'), ricarica);
@@ -329,18 +338,18 @@
 			start: lancia,
 			async pull(via) {
 				if (!attesi.length) { via.close(); return; }
-				const dati = await attesi.shift().catch((e) => { fermato(e); throw e; });
+				const dati = await attesi.shift().catch((e) => { dallaRete = true; fermato(e); throw e; });
 				lancia();
 				via.enqueue(new Uint8Array(dati));
 			},
 		}, { highWaterMark: 0 });
 	}
 
-	const aperto = (f, tipo) => new Response(flusso(f).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': tipo } });
+	const aperto = (f, tipo) => new Response(flusso(f).pipeThrough(new DecompressionStream(f.come)), { headers: { 'Content-Type': tipo } });
 
 	/** un file aperto in un blocco solo della misura giusta: su iPhone il momento più pesante è l'apertura, e ogni copia in più conta doppio */
 	async function intero(f) {
-		const dati = new Uint8Array(f.byte), lettore = flusso(f).pipeThrough(new DecompressionStream('gzip')).getReader();
+		const dati = new Uint8Array(f.byte), lettore = flusso(f).pipeThrough(new DecompressionStream(f.come)).getReader();
 		let n = 0;
 		for (;;) {
 			const { done, value } = await lettore.read();
