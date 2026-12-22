@@ -115,12 +115,14 @@ func prova_l_idrovolante_galleggia_sulle_onde_che_si_vedono() -> void:
 		scena.viste[viste.size()] = v
 		viste.append(v)
 	mare.imposta_scena(scena)
+	Mondo.metti_origine(Vector3(20300.0, 0.0, -9100.0))
 	Mondo.imposta(11.0, 2.2)
+	Mondo.tempo = 41.3
 	var peggio: float = 0.0
 	var alto: float = 0.0
 	var ferma: bool = true
 	for i: int in 12:
-		var vero := Vector3(400.0 + i * 37.0, 0.0, -900.0 + i * 53.0)
+		var vero := Vector3(20300.0 + i * 37.0, 0.0, -9100.0 + i * 53.0)       # al largo: vicino all'origine un'altra prova può aver lasciato un atollo
 		mare.imposta_camera(_camera(vero + Vector3(18.0, 5.0, 12.0)))
 		for v: VistaFinta in viste:
 			v.transform = Transform3D(Basis.IDENTITY, Mondo.in_scena(vero))
@@ -135,6 +137,8 @@ func prova_l_idrovolante_galleggia_sulle_onde_che_si_vedono() -> void:
 	nota("onda più alta %.2f m, scarto più grande %.2f m" % [alto, peggio])
 	mare.imposta_scena(null)
 	scena.free()
+	Mondo.metti_origine(Vector3.ZERO)
+	Mondo.tempo = 0.0
 	Mondo.imposta(11.0, 0.0)
 
 
