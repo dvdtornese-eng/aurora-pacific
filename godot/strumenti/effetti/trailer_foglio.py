@@ -17,7 +17,16 @@ CARTA, INCHIOSTRO, TENUE, ACCENTO = (246, 241, 230), (28, 34, 46), (104, 108, 11
 
 
 def carattere(corpo):
+    for nome in ("Inter-Regular.otf", "DejaVuSans.ttf"):      # quello interno di Pillow non ha tutte le lettere accentate
+        try:
+            return ImageFont.truetype(nome, corpo)
+        except OSError:
+            pass
     return ImageFont.load_default(corpo)
+
+
+def virgola(numero, cifre=2):
+    return f"{numero:.{cifre}f}".replace(".", ",")
 
 
 def a_capo(d, testo, font, largo):
@@ -41,20 +50,22 @@ def main():
     largo, piedi, uscita = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     film = json.loads((GODOT / "effetti/trailer/trailer.json").read_text())
     musica = film["musica"]
-    righe = film["riprese"]
+    scheda = json.loads((GODOT / "mezzi/aerei" / film["protagonista"] / "scheda.json").read_text())
+    opaco = not scheda["punti"].get("occhi")          # come RipresaFilm.scritta: col tettuccio opaco il primo piano si gira da fuori
+    righe = [{**r, **(r.get("se_opaco", {}) if opaco else {})} for r in film["riprese"]]
     l16, l9 = round(ALTO * 16 / 9), round(ALTO * 9 / 16)
     W = BORDO * 6 + TESTO + l16 * 3 + l9
     f = Image.new("RGB", (W, 110 + (ALTO + BORDO) * len(righe) + 50), CARTA)
     d = ImageDraw.Draw(f)
     d.text((BORDO, 18), f"{film['titolo']}: il foglio delle inquadrature", font=carattere(40), fill=INCHIOSTRO)
-    d.text((BORDO, 70), f"{righe[-1]['a']:.1f} secondi, {len(righe)} inquadrature. Protagonista: {film['protagonista'].upper()}, avversario: {film['avversario'].upper()}. "
-           f"Ogni taglio cade su un colpo di musica (uno ogni {musica['ogni']:.2f} s).", font=carattere(22), fill=TENUE)
+    d.text((BORDO, 70), f"{virgola(righe[-1]['a'], 1)} secondi, {len(righe)} inquadrature. Protagonista: {film['protagonista'].upper()}, avversario: {film['avversario'].upper()}. "
+           f"Ogni taglio cade su un colpo di musica (uno ogni {virgola(musica['ogni'])} s).", font=carattere(22), fill=TENUE)
     y = 110
     for n, r in enumerate(righe, 1):
         x = BORDO
         d.text((x, y), f"{n}", font=carattere(64), fill=ACCENTO)
         d.text((x + 62, y + 4), r["nome"], font=carattere(32), fill=INCHIOSTRO)
-        d.text((x + 62, y + 44), f"da {r['da']:.2f} a {r['a']:.2f} s, dura {r['a'] - r['da']:.2f}", font=carattere(20), fill=TENUE)
+        d.text((x + 62, y + 44), f"da {virgola(r['da'])} a {virgola(r['a'])} s, dura {virgola(r['a'] - r['da'])}", font=carattere(20), fill=TENUE)
         yy = y + 84
         for testo, colore in ((r["si_vede"], INCHIOSTRO), (r["si_gira"], TENUE)):
             for riga in a_capo(d, testo, carattere(21), TESTO):

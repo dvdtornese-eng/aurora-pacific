@@ -2,8 +2,10 @@ shader_type spatial;
 render_mode unshaded, world_vertex_coords, cull_disabled, depth_draw_never, shadows_disabled;
 // Aurora Pacific 3D: ciò che resta sull'acqua dopo uno scoppio o un tuffo, schiuma o carburante (vedi chiazze.gd).
 // La maglia si muove con le stesse onde del mare e legge la stessa trama di schiuma, quindi galleggia e ha lo stesso bianco.
-// La colonna 3 dell'istanza è il centro in coordinate VERE, la 0 il raggio; CUSTOM = (nata, durata, quanto olio, seme).
+// La colonna 3 dell'istanza è il centro in coordinate VERE, la 0 il raggio; CUSTOM = (nata in due numeri, durata, quanto olio).
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
+#include "res://effetti/sedici_bit.gdshaderinc"
 #include "res://oceano/onde.gdshaderinc"
 
 uniform sampler2D schiuma_trama : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -19,9 +21,10 @@ varying vec3 v_sole;
 varying vec4 v_aria;
 
 void vertex() {
-	float eta = tempo_mondo - INSTANCE_CUSTOM.x;
-	float f = eta / max(INSTANCE_CUSTOM.y, 0.01);
+	float eta = tempo_mondo - ora_di(INSTANCE_CUSTOM.xy);
+	float f = eta / max(INSTANCE_CUSTOM.z, 0.01);
 	vec3 centro = MODEL_MATRIX[3].xyz;
+	float seme = fract(dot(centro.xz, vec2(0.0137, 0.0291)));      // il caso viene dal posto: nel replay la chiazza è la stessa
 	float pieno = length(MODEL_MATRIX[0].xyz);
 	v_lato = UV * 2.0 - 1.0;
 	if (f < 0.0 || f >= 1.0 || pieno <= 0.0) {
@@ -43,7 +46,7 @@ void vertex() {
 		VERTEX = p + verso * clamp(0.004 + 0.35 / max(length(verso), 1.0), 0.0, 0.08);
 	}
 	// il carburante resta minuti, la schiuma no
-	v_dati = vec4(clamp(eta / min(max(INSTANCE_CUSTOM.y, 0.01), 45.0), 0.0, 1.0), INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w, clamp(f, 0.0, 1.0));
+	v_dati = vec4(clamp(eta / min(max(INSTANCE_CUSTOM.z, 0.01), 45.0), 0.0, 1.0), INSTANCE_CUSTOM.w, seme, clamp(f, 0.0, 1.0));
 	v_cielo = (cielo_colore(vec3(0.0, 1.0, 0.0)) + cielo_colore(normalize(vec3(0.3, 0.25, 0.3)))) * 0.5;
 	v_sole = sole_colore * mix(0.62, 1.0, sole_tra_nuvole(VERTEX));      // come nel mare: all'ombra di una nuvola la schiuma resta bianca
 	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
@@ -83,4 +86,9 @@ void fragment() {
 	ALBEDO = mix(sotto, schiuma, bianca / max(a, 1e-4));
 	ALPHA = a;
 	FOG = v_aria;
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(ALBEDO * ALPHA, ALPHA, v_cielo * 0.12);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#endif
 }
