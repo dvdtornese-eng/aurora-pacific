@@ -1,0 +1,340 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Lexington all'inizio della missione, circa 2,8 S 157,5 E [DA VERIFICARE]. La nave naviga verso 234 gradi: i punti del finale tengono conto di dove sarà arrivata. La prima formazione viene da sotto il sole, la seconda dal lato opposto. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "id": "op1-m4",
+ "formato": 2,
+ "durata_prevista_s": [290, 420],
+ "apertura_s": 15,
+ "ambiente": { "mappa": "mare", "data": "1942-02-20", "fuso": 11, "lat": -2.8, "lon": 157.5, "ora": 16.67, "livello": 0.4, "foschia": 0.15, "vento": [0, 0, 0] },
+ "area": { "centro": [-2500, 0], "raggio_m": 18000, "tetto_m": 5500, "richiamo": "op1-m4.radio.torna" },
+ "regole": { "attaccanti_sul_giocatore_max": 2 },
+ "ripiego_modelli": { "f4f": "f6f", "g4m": "g3m", "lexington": "yorktown", "minneapolis": "trento", "indianapolis": "trento", "clark": "fletcher", "bagley": "fletcher" },
+
+ "punti": {
+  "ovest": [-19500, 3300, 6200],
+  "sud_ovest": [-17000, 3200, 12500],
+  "largo_sud": [-3815, 1800, 5176]
+ },
+
+ "giocatore": {
+  "tipo": "f4f", "parte": "usa", "ruolo": "caccia",
+  "pos": [-8693, 4000, 2329], "rotta": 255, "velocita": 105, "manetta": 0.8
+ },
+
+ "gruppi": [
+  { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+   "accanto": { "a": "giocatore", "scarto": [40, -32, 4] },
+   "compito": { "tipo": "rotta", "punti": [[-15165, 3950, 4063]], "poi": "gira" } },
+  { "id": "tre", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino",
+   "accanto": { "a": "giocatore", "scarto": [-30, 60, 6] },
+   "compito": { "tipo": "segui", "capo": "capo", "scarto": [-70, 92, 2] } },
+  { "id": "altri", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale",
+   "accanto": { "a": "giocatore", "scarto": [-90, -190, 30] },
+   "compito": { "tipo": "segui", "capo": "capo", "scarto": [-130, -158, 26] } },
+  { "id": "solo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso",
+   "pos": [1200, 3900, -900], "rotta": 324, "velocita": 95,
+   "compito": { "tipo": "pattuglia", "centro": "lexington", "raggio_m": 1500, "ingaggia_m": 0 } },
+  { "id": "riserva", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+   "accanto": { "a": "solo", "scarto": [-50, 40, 5] },
+   "compito": { "tipo": "segui", "capo": "solo", "scarto": [-50, 40, 5] } },
+
+  { "id": "bettya", "tipo": "g4m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 9, "formazione": "chutai", "esperienza": "veterano",
+   "pos": [-15165, 3500, 4063], "rotta": 75, "velocita": 87, "carico": "bombe_250_250",
+   "compito": { "tipo": "bombarda", "bersagli": ["lexington"], "aerei_per_bersaglio": 9, "separa_a_m": 0, "errore_m": 900, "uscita": "ovest" } },
+  { "id": "bettyb", "tipo": "g4m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 7, "formazione": "chutai", "esperienza": "veterano", "in_attesa": true,
+   "pos": [8744, 3450, -9157], "rotta": 225, "velocita": 98, "carico": "bombe_250_250",
+   "compito": { "tipo": "bombarda", "bersagli": ["lexington"], "aerei_per_bersaglio": 7, "separa_a_m": 0, "errore_m": 60, "uscita": "sud_ovest" } },
+  { "id": "capofila", "tipo": "g4m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "in_attesa": true,
+   "accanto": { "a": "bettyb", "scarto": [45, 0, 5] }, "rotta": 225, "velocita": 98,
+   "compito": { "tipo": "segui", "capo": "bettyb", "scarto": [45, 0, 5] } }
+ ],
+
+ "navi": [
+  { "id": "lexington", "tipo": "lexington", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
+  { "id": "minneapolis", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [-1492, 0, -523], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "indianapolis", "tipo": "indianapolis", "classe": "incrociatore", "parte": "usa", "pos": [418, 0, 1427], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "clark", "tipo": "clark", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-2280, 0, 1286], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "bagley", "tipo": "bagley", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1081, 0, -1404], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+ ],
+
+ "bersagli": [],
+
+ "contraerea": [
+  { "id": "fuoco_lexington", "parte": "usa", "nave": "lexington", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "fuoco_minneapolis", "parte": "usa", "nave": "minneapolis", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "fuoco_indianapolis", "parte": "usa", "nave": "indianapolis", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "mitragliere_lexington", "parte": "usa", "nave": "lexington", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 }
+ ],
+
+ "obiettivi": [
+  { "id": "ponte", "genere": "principale", "testo": "op1-m4.obiettivo.ponte",
+   "riesce": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "gira", "secondi": 1 },
+    { "tipo": "vivi", "gruppo": "capofila", "al_massimo": 0 },
+    { "tipo": "attivi", "gruppo": ["bettya", "bettyb"], "al_massimo": 0 },
+    { "tipo": "ordigni", "gruppo": ["bettya", "bettyb"], "al_massimo": 0 } ] },
+   "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "almeno": 3 } },
+  { "id": "torna", "genere": "dinamico", "testo": "op1-m4.obiettivo.torna",
+   "quando": { "tipo": "dopo", "innesco": "nuova", "secondi": 0 },
+   "riesce": { "tipo": "dopo", "innesco": "arrivato", "secondi": 0 },
+   "fallisce": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "bombe_b", "secondi": 0 },
+    { "tipo": "dopo", "innesco": "gira", "secondi": 0 } ] } },
+  { "id": "ultimo", "genere": "dinamico", "testo": "op1-m4.obiettivo.ultimo",
+   "quando": { "tipo": "dopo", "innesco": "gira", "secondi": 0 },
+   "riesce": { "tipo": "dopo", "innesco": "ultimo_giu", "secondi": 0 },
+   "fallisce": { "tipo": "dopo", "innesco": "schianto", "secondi": 0 } }
+ ],
+
+ "esito": {
+  "vittoria": { "se": { "tipo": "obiettivo", "id": "ponte", "stato": "riuscito" }, "attesa_s": 20 },
+  "sconfitta": { "se": { "tipo": "una", "di": [
+    { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 },
+    { "tipo": "obiettivo", "id": "ponte", "stato": "fallito" } ] }, "attesa_s": 8 }
+ },
+
+ "stelle": [
+  { "testo": "op1-m4.stella.1", "se": { "tipo": "obiettivo", "id": "ponte", "stato": "riuscito" } },
+  { "testo": "op1-m4.stella.2", "se": { "tipo": "non", "di": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "almeno": 1 } } },
+  { "testo": "op1-m4.stella.3", "se": { "tipo": "non", "di": { "tipo": "dopo", "innesco": "coda", "secondi": 0 } } }
+ ],
+
+ "inneschi": [
+  { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
+   { "tipo": "fase", "id": "avvicinamento" },
+   { "tipo": "proteggi", "gruppo": "capo", "secondi": 420, "salute_minima": 0.5 },
+   { "tipo": "proteggi", "gruppo": "tre", "secondi": 90, "salute_minima": 0.5 },
+   { "tipo": "proteggi", "gruppo": "solo", "secondi": 420, "salute_minima": 0.5 },
+   { "tipo": "proteggi", "gruppo": "riserva", "secondi": 420, "salute_minima": 0.5 } ] },
+  { "id": "radar", "se": { "tipo": "tempo", "secondi": 0.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.radar" } ] },
+  { "id": "sotto_il_sole", "se": { "tipo": "tempo", "secondi": 7 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.sotto_il_sole", "da": "capo" } ] },
+  { "id": "regola", "se": { "tipo": "tempo", "secondi": 15.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.regola", "da": "capo" } ] },
+  { "id": "cannone", "se": { "tipo": "tempo", "secondi": 21 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.cannone", "da": "capo" } ] },
+
+  { "id": "giu", "se": { "tipo": "una", "di": [
+    { "tipo": "distanza", "a": "giocatore", "b": "bettya", "sotto_m": 1500 },
+    { "tipo": "distanza", "a": "capo", "b": "bettya", "sotto_m": 1200 } ] }, "allora": [
+   { "tipo": "fase", "id": "prima_formazione" },
+   { "tipo": "radio", "battuta": "op1-m4.radio.giu", "da": "capo" },
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["bettya"], "stile": "passata" } },
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "attacca", "gruppi": ["bettya"], "stile": "passata" } },
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "attacca", "gruppi": ["bettya"], "stile": "passata" } } ] },
+
+  { "id": "coda", "se": { "tipo": "una", "di": [
+    { "tipo": "inseguito", "chi": "bettya", "da": "giocatore", "entro_m": 450, "secondi": 3 },
+    { "tipo": "inseguito", "chi": "bettyb", "da": "giocatore", "entro_m": 450, "secondi": 3 },
+    { "tipo": "inseguito", "chi": "capofila", "da": "giocatore", "entro_m": 450, "secondi": 3 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.coda", "da": "capo", "urgente": true } ] },
+  { "id": "coda_ancora", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "coda", "secondi": 14 },
+    { "tipo": "dopo", "innesco": "tre_colpito", "secondi": 6 },
+    { "tipo": "una", "di": [
+     { "tipo": "inseguito", "chi": "bettya", "da": "giocatore", "entro_m": 450, "secondi": 3 },
+     { "tipo": "inseguito", "chi": "bettyb", "da": "giocatore", "entro_m": 450, "secondi": 3 } ] } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.coda_ancora", "da": "capo", "urgente": true } ] },
+
+  { "id": "primo", "se": { "tipo": "abbattuti", "gruppo": "bettya", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.primo", "da": "tre" } ] },
+  { "id": "stringono", "se": { "tipo": "abbattuti", "gruppo": "bettya", "almeno": 2 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.stringono", "da": "capo" } ] },
+  { "id": "ancora_troppi", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "giu", "secondi": 58 },
+    { "tipo": "attivi", "gruppo": "bettya", "almeno": 6 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.ancora_troppi" } ] },
+
+  { "id": "tre_dietro", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "giu", "secondi": 24 },
+    { "tipo": "vivi", "gruppo": "bettya", "almeno": 1 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "attacca", "gruppi": ["bettya"], "stile": "coda" } },
+   { "tipo": "radio", "battuta": "op1-m4.radio.gli_sto_dietro", "da": "tre" } ] },
+  { "id": "tre_no", "se": { "tipo": "dopo", "innesco": "tre_dietro", "secondi": 6 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.non_da_dietro", "da": "capo", "urgente": true } ] },
+  { "id": "tre_colpito", "se": { "tipo": "dopo", "innesco": "tre_dietro", "secondi": 8.5 }, "allora": [
+   { "tipo": "abbatti", "gruppo": "tre", "paracadute": true } ] },
+  { "id": "paracadute", "se": { "tipo": "dopo", "innesco": "tre_colpito", "secondi": 5 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.paracadute" } ] },
+
+  { "id": "a_tiro", "se": { "tipo": "distanza", "a": "bettya", "b": "lexington", "sotto_m": 5200 }, "allora": [
+   { "tipo": "contraerea", "stato": "fuoco" },
+   { "tipo": "radio", "battuta": "op1-m4.radio.a_tiro" } ] },
+  { "id": "bombe_a", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "bettya", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.bombe_a", "urgente": true } ] },
+  { "id": "scappano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "bombe_a", "secondi": 4 },
+    { "tipo": "vivi", "gruppo": "bettya", "almeno": 1 } ] }, "allora": [
+   { "tipo": "fase", "id": "scappano" },
+   { "tipo": "radio", "battuta": "op1-m4.radio.scappano", "da": "capo" } ] },
+  { "id": "tutti_giu", "se": { "tipo": "tutte", "di": [
+    { "tipo": "vivi", "gruppo": "bettya", "al_massimo": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "bombe_a", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "rotta", "punti": [[-13000, 3600, 5500]], "poi": "gira" } },
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "segui", "capo": "capo" } },
+   { "tipo": "radio", "battuta": "op1-m4.radio.tutti_giu", "da": "capo" } ] },
+
+  { "id": "nuova", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "bombe_a", "secondi": 12 },
+    { "tipo": "dopo", "innesco": "tutti_giu", "secondi": 9 } ] }, "allora": [
+   { "tipo": "fase", "id": "seconda_formazione" },
+   { "tipo": "entra", "gruppo": "bettyb" },
+   { "tipo": "entra", "gruppo": "capofila" },
+   { "tipo": "ripresa" },
+   { "tipo": "compito", "gruppo": "solo", "compito": { "tipo": "attacca", "gruppi": ["bettyb"], "stile": "passata" } },
+   { "tipo": "radio", "battuta": "op1-m4.radio.nuova", "urgente": true } ] },
+  { "id": "tieni_vivo", "ripete_ogni_s": 5, "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "nuova", "secondi": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "gira", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "proteggi", "gruppo": "capofila", "secondi": 6, "salute_minima": 0.35 } ] },
+  { "id": "ho_due", "se": { "tipo": "dopo", "innesco": "nuova", "secondi": 7 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.ho_due" } ] },
+  { "id": "a_vuoto", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "bombe_a", "secondi": 28 },
+    { "tipo": "non", "di": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "almeno": 1 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.a_vuoto" } ] },
+  { "id": "torna_lui", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "nuova", "secondi": 4 },
+    { "tipo": "punta", "chi": "giocatore", "verso": "bettyb", "entro_gradi": 45 },
+    { "tipo": "distanza", "a": "giocatore", "b": "capo", "sopra_m": 1000 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.dove_vai", "da": "capo" } ] },
+  { "id": "un_wildcat", "se": { "tipo": "dopo", "innesco": "torna_lui", "secondi": 7 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.un_wildcat" } ] },
+  { "id": "chi_torna", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "nuova", "secondi": 20 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "torna_lui", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.chi_torna" } ] },
+  { "id": "resta", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "chi_torna", "secondi": 6 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "torna_lui", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.resta", "da": "capo" } ] },
+  { "id": "nessuno", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "nuova", "secondi": 52 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "torna_lui", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.nessuno" } ] },
+  { "id": "li_vediamo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "nuova", "secondi": 40 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "arrivato", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.li_vediamo", "da": "riserva" } ] },
+  { "id": "spara_uno_solo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "nuova", "secondi": 80 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "torna_lui", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.spara_uno_solo", "da": "riserva" } ] },
+  { "id": "e_nostro", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "torna_lui", "secondi": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "arrivato", "secondi": 0 } },
+    { "tipo": "distanza", "a": "giocatore", "b": "lexington", "sotto_m": 2200 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.e_nostro", "urgente": true } ] },
+
+  { "id": "arrivato", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "nuova", "secondi": 0 },
+    { "tipo": "distanza", "a": "giocatore", "b": "bettyb", "sotto_m": 2800 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.inceppate", "da": "riserva" } ] },
+  { "id": "a_sinistra", "se": { "tipo": "dopo", "innesco": "arrivato", "secondi": 6 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.a_sinistra", "da": "riserva" } ] },
+  { "id": "non_cade", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "arrivato", "secondi": 0 },
+    { "tipo": "salute", "chi": "capofila", "almeno": 0.01, "al_massimo": 0.5 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "gira", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.non_cade", "da": "riserva" } ] },
+  { "id": "primo_b", "se": { "tipo": "abbattuti", "gruppo": "bettyb", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.uno_a_sinistra", "da": "riserva" } ] },
+  { "id": "trenta", "se": { "tipo": "distanza", "a": "bettyb", "b": "lexington", "sotto_m": 5200 }, "allora": [
+   { "tipo": "contraerea", "stato": "fuoco" },
+   { "tipo": "radio", "battuta": "op1-m4.radio.trenta" } ] },
+  { "id": "b_finita", "se": { "tipo": "vivi", "gruppo": "bettyb", "al_massimo": 0 }, "allora": [
+   { "tipo": "compito", "gruppo": "capofila", "compito": { "tipo": "rotta", "punti": [[-2900, 3400, 2100]], "poi": "avanti" } },
+   { "tipo": "radio", "battuta": "op1-m4.radio.solo_il_primo", "da": "riserva" } ] },
+  { "id": "bombe_b", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "bettyb", "almeno": 1 }, "allora": [
+   { "tipo": "compito", "gruppo": "capofila", "compito": { "tipo": "rotta", "punti": [[-2900, 3400, 2100]], "poi": "avanti" } },
+   { "tipo": "radio", "battuta": "op1-m4.radio.bombe_b", "urgente": true } ] },
+  { "id": "colpiti", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "schianto", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.colpiti", "urgente": true } ] },
+  { "id": "colpiti_2", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "almeno": 2 },
+    { "tipo": "dopo", "innesco": "colpiti", "secondi": 3 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "schianto", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.ancora_uno", "urgente": true } ] },
+  { "id": "a_poppa", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "bombe_b", "secondi": 28 },
+    { "tipo": "non", "di": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "almeno": 1 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.a_poppa" } ] },
+
+  { "id": "gira", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "bombe_b", "secondi": 34 },
+    { "tipo": "dopo", "innesco": "b_finita", "secondi": 8 } ] }, "allora": [
+   { "tipo": "fase", "id": "ultimo" },
+   { "tipo": "compito", "gruppo": "capofila", "compito": { "tipo": "rotta", "punti": [[-3815, 1800, 5176]], "poi": "avanti" } },
+   { "tipo": "radio", "battuta": "op1-m4.radio.gira", "da": "riserva", "urgente": true } ] },
+  { "id": "ripresa_ultimo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "gira", "secondi": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "gira", "secondi": 5 } },
+    { "tipo": "distanza", "a": "giocatore", "b": "capofila", "sotto_m": 4000 } ] }, "allora": [
+   { "tipo": "ripresa" } ] },
+  { "id": "spara_ancora", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "gira", "secondi": 9 },
+    { "tipo": "vivi", "gruppo": "capofila", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.spara_ancora", "da": "riserva" } ] },
+  { "id": "punta_la_nave", "se": { "tipo": "tutte", "di": [
+    { "tipo": "vivi", "gruppo": "capofila", "almeno": 1 },
+    { "tipo": "una", "di": [
+     { "tipo": "dopo", "innesco": "gira", "secondi": 32 },
+     { "tipo": "tutte", "di": [
+      { "tipo": "dopo", "innesco": "gira", "secondi": 10 },
+      { "tipo": "distanza", "a": "capofila", "b": "largo_sud", "sotto_m": 800 } ] } ] } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "capofila", "compito": { "tipo": "segui", "capo": "lexington", "scarto": [0, 0, 10] } } ] },
+  { "id": "ci_viene_addosso", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "punta_la_nave", "secondi": 0 },
+    { "tipo": "distanza", "a": "capofila", "b": "lexington", "sotto_m": 1900 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.ci_viene_addosso", "urgente": true } ] },
+  { "id": "ultimo_giu", "se": { "tipo": "tutte", "di": [
+    { "tipo": "vivi", "gruppo": "capofila", "al_massimo": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "schianto", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.ultimo_giu" } ] },
+  { "id": "schianto", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "punta_la_nave", "secondi": 3 },
+    { "tipo": "vivi", "gruppo": "capofila", "almeno": 1 },
+    { "tipo": "distanza", "a": "capofila", "b": "lexington", "sotto_m": 200 },
+    { "tipo": "quota", "chi": "capofila", "sotto_m": 300 } ] }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "lexington", "colpi": 2 },
+   { "tipo": "abbatti", "gruppo": "capofila", "paracadute": false },
+   { "tipo": "radio", "battuta": "op1-m4.radio.schianto", "urgente": true } ] },
+
+  { "id": "vinta", "se": { "tipo": "esito", "stato": "vittoria" }, "allora": [
+   { "tipo": "fase", "id": "cessato_allarme" },
+   { "tipo": "contraerea", "stato": "ferma" },
+   { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "segui", "capo": "giocatore" } } ] },
+  { "id": "predica", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 5 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.predica", "da": "capo" } ] },
+  { "id": "lascia_stare", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 11 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.lascia_stare", "da": "capo" } ] },
+  { "id": "bagnato", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "vinta", "secondi": 15.5 },
+    { "tipo": "dopo", "innesco": "tre_colpito", "secondi": 0 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.bagnato" } ] },
+  { "id": "persa", "se": { "tipo": "obiettivo", "id": "ponte", "stato": "fallito" }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.niente_ponte", "urgente": true } ] },
+  { "id": "giocatore_giu", "se": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.due_giu", "da": "capo", "urgente": true } ] }
+ ],
+
+ "storici": [
+  { "campo": "ambiente.data", "fatto": "20 febbraio 1942: la prima passata alle 16:40, la seconda formazione vista dal radar alle 16:49 e affrontata alle 17:00-17:05", "fonti": ["F11", "F12"] },
+  { "campo": "ambiente.livello", "fatto": "Nubi a varie quote fra 850 e 7.600 metri, rotte da grandi schiarite; visibilità da 15 a 20 miglia; mare poco mosso", "fonti": ["F10b"] },
+  { "campo": "gruppi.bettya.quanti", "fatto": "Prima formazione di nove bimotori, in V di V serrata", "fonti": ["F10b", "F12"] },
+  { "campo": "gruppi.bettya.rotta", "fatto": "Il radar li prende a 255 gradi, 75-76 miglia; a 24 miglia partono i caccia. Qui la distanza è accorciata", "fonti": ["F12", "F37"] },
+  { "campo": "gruppi.bettya.pos[1]", "fatto": "Bombardieri a circa 11.500 piedi (3.500 m) e 170 nodi (87 m/s)", "fonti": ["F10b", "F12"] },
+  { "campo": "giocatore.pos[1]", "fatto": "I Wildcat attaccano da 13.000 piedi (circa 4.000 m), dall'alto e di lato", "fonti": ["F12"] },
+  { "campo": "gruppi.bettya.compito.errore_m", "fatto": "Le bombe della prima formazione caddero a 3.000 iarde dalla nave", "fonti": ["F10b"] },
+  { "campo": "gruppi.bettyb.quanti", "fatto": "Seconda formazione di otto bimotori (sette più il capofila); i rapporti d'epoca ne contavano nove", "fonti": ["F11", "F12"] },
+  { "campo": "gruppi.bettyb.pos", "fatto": "Vista a 12 miglia sul lato opposto, da nord-est (15 gradi secondo F37, da est secondo F10b); il suo capo voleva raggiungere la nave da poppa", "fonti": ["F10b", "F12", "F37"] },
+  { "campo": "gruppi.bettyb.velocita", "fatto": "Scendevano a 11.000 piedi, a circa 190 nodi (98 m/s)", "fonti": ["F12"] },
+  { "campo": "gruppi.solo", "fatto": "Due soli Wildcat tenuti di riserva sopra la nave; a uno si incepparono subito le armi", "fonti": ["F10b", "F12", "F37"] },
+  { "campo": "inneschi.tre_colpito", "fatto": "I due Wildcat perduti attaccavano dritti da dietro e furono colpiti dal cannone da 20 mm in coda; un pilota si salvò con il paracadute e lo raccolse un cacciatorpediniere, l'altro morì", "fonti": ["F12"] },
+  { "campo": "inneschi.punta_la_nave", "fatto": "Il bombardiere del comandante, senza un motore, cercò di schiantarsi sulla Lexington e cadde in mare a circa 1.500 iarde dalla prua, a sinistra", "fonti": ["F10b", "F11", "F12"] },
+  { "campo": "inneschi.e_nostro", "fatto": "Dopo la battaglia un mitragliere della Lexington, nervoso, sparò davvero su un Wildcat che rientrava", "fonti": ["F19"] },
+  { "campo": "navi", "fatto": "Con la Lexington c'erano gli incrociatori Minneapolis, Indianapolis, Pensacola e San Francisco e i cacciatorpediniere, fra cui Clark e Bagley. Qui cinque navi, in posti scelti per il gioco", "fonti": ["F10b"] }
+ ]
+}
