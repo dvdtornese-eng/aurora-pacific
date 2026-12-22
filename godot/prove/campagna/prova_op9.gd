@@ -136,6 +136,7 @@ func prova_op9_s1_chi_non_ascolta() -> void:
 	chi._copione = [{"dopo": "due_posti", "finche": "davanti_al_fuoco", "fai": "vai", "dove": "nord", "quota": 900.0}] + dopo
 	chi.bravura = 0.5
 	while not b.finita and b.secondi() < 600.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	nota("al largo: %s a %.0f s" % [b.esito, b.secondi()])
@@ -189,6 +190,7 @@ func _nel_cerchio(passi: Array) -> Battaglia:
 	chi._copione = chi._copione.slice(0, 1) + passi
 	chi.bravura = 0.5
 	while not b.finita and not b.storia.scattati.has(&"rompe") and b.secondi() < 300.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b
@@ -222,6 +224,7 @@ func prova_op9_g1_chi_lo_abbatte() -> void:
 		b.eventi.clear()
 		if b.storia.scattati.has(&"male") and not b.storia.scattati.has(&"chi_glielo_dice"):
 			b.abbatti(&"ricognitore", 1, true)
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 		if b.storia.scattati.has(&"silenzio"):

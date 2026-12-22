@@ -105,6 +105,7 @@ func _entra_due_volte(da: Array) -> Dictionary:
 		elif volta == 2 and d < 2300.0:
 			var sveglie: int = b.batterie.filter(func(x: Batteria) -> bool: return x.accesa and String(x.nome).begins_with("lato_")).size()
 			for i: int in 120:
+				b.eventi.clear()
 				b.passo(chi.decidi(b))
 				b.passo_n += 1
 			return {"sveglie": sveglie, "detto": b.storia.scattati.keys().any(func(id: String) -> bool: return id.begins_with("stesso_"))}
@@ -133,6 +134,7 @@ func prova_op10_g2_le_nuvole_e_l_asashimo() -> void:
 	var dentro: Dictionary = {}
 	var uscite: Dictionary[StringName, StringName] = {&"a": &"fuori_1", &"b": &"fuori_2", &"c": &"fuori_3"}
 	while not b.finita and b.secondi() < 500.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 		for g: StringName in uscite:
@@ -169,6 +171,7 @@ func prova_op10_s1_l_esca() -> void:
 	var cannoni: Batteria = b.batterie.filter(func(x: Batteria) -> bool: return x.nome == &"cannoni")[0]
 	var prima: Aereo = null
 	while not b.finita and b.secondi() < 300.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 		if prima == null and b.secondi() > 8.0:
@@ -179,6 +182,7 @@ func prova_op10_s1_l_esca() -> void:
 	uguale(cannoni._bersaglio(b.aerei), b.giocatore, "op10-s1: chi le passa sopra si prende i cannoni")
 	uguale(b.gruppi[&"b"].compito["tipo"], "mitraglia", "op10-s1: la coppia bassa vuole l'idrovolante")
 	while not b.finita and b.secondi() < 300.0 and not b.storia.scattati.has(&"preso_b"):
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"preso_b"), "op10-s1: una coppia abbocca")
@@ -193,6 +197,7 @@ func prova_op10_s1_senza_esca() -> void:
 	chi._copione = [{"finche": "da_solo", "fai": "vai", "dove": "dumbo", "quota": 500}] + chi._copione.slice(1)
 	chi.bravura = 0.6
 	while not b.finita and b.secondi() < 360.0:
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"da_solo") and not b.storia.scattati.has(&"vado"), "op10-s1: senza esca l'idrovolante parte da solo, più tardi")

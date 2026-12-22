@@ -89,6 +89,7 @@ func _con_passi(id: StringName, passi: Array, fino: StringName, al_massimo: floa
 	chi._copione = passi
 	chi.bravura = 0.6
 	while not b.finita and b.secondi() < al_massimo and not (fino != &"" and b.storia.scattati.has(fino)):
+		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b
