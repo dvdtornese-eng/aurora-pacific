@@ -8541,12 +8541,26 @@
      "ente": "History of War",
      "url": "https://www.historyofwar.org/articles/battles_roi.html",
      "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Hail Storm at Truk (febbraio 1994)",
+     "ente": "USNI Naval History",
+     "url": "https://www.usni.org/magazines/naval-history/1994/february/hail-storm-truk",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "Truk Atoll: the February 1944 strikes (con i ricordi di J. D. Ramage)",
+     "ente": "sito della USS Enterprise CV-6",
+     "url": "https://www.cv6.us/history/1944/truk",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Squadriglie di caccia imbarcate a Tarawa (numeri VF non verificati); il 29 gennaio su Roi è verificata solo la VF-31 della Cabot.",
     "Carico di bombe degli Hellcat su Roi e a Truk; forma della pista di Roi.",
-    "Ora del bombardamento notturno della VT-10 e fase lunare delle notti citate.",
+    "Fase lunare della notte del 18 febbraio 1944: qui vale il conto astronomico (passato da un giorno l'ultimo quarto), non una fonte. Ora esatta degli attacchi della VT-10 sopra la laguna.",
     "Reparti giapponesi di G4M del 25-26 novembre e gruppi di Zero a Truk; quali reparti decollarono da Eten il 17 febbraio.",
     "Recupero di aviatori da parte di sommergibili a Truk: H-026-3 cita Searaven con i tre di un Avenger della Yorktown; DANFS parla di tre aviatori nella pattuglia senza legarli a Truk.",
     "Danni precisi all'Intrepid oltre al timone bloccato (tempi di rientro).",
@@ -8566,7 +8580,10 @@
     "Morti della Liscome Bay: 644 o 702 (H-025-1), 646 (pagina NHHC su Tarawa).",
     "Feriti dell'Independence il 20 novembre: 43 (H-025-1), 23 trasferiti su altre navi (Lambert, F16).",
     "Aerosiluranti del 20 novembre: 16 (H-025-1 e interrogatori giapponesi), 15 visti dal gruppo (Lambert, F16).",
-    "Salvataggio di Blair: 17 febbraio (DANFS Baltimore, Navy Log, Proceedings 1986), 18 febbraio (H-026-3)."
+    "Salvataggio di Blair: 17 febbraio (DANFS Baltimore, Navy Log, Proceedings 1986), 18 febbraio (H-026-3).",
+    "Bombardamento notturno, ora del decollo: 02:07 (Naval History 1994), 04:10 (sito della Enterprise). Due ore di differenza: probabilmente l'ora del posto e quella delle navi, come per lo sweep del mattino prima.",
+    "Bombardamento notturno, notte: fra il 17 e il 18 febbraio (Naval History 1994 e 2014, NHHC), fra il 16 e il 17 per il sito della Enterprise.",
+    "Bombardamento notturno, navi: almeno otto distrutte (Naval History 1994); otto affondate e sei danneggiate (sito della Enterprise)."
    ],
    "missioni": [
     {
@@ -9161,55 +9178,62 @@
      "titolo_it": "Bombe al buio",
      "titolo_en": "MIDNIGHT AVENGERS",
      "data": "1944-02-18",
-     "ora": "notte tra il 17 e il 18 (ora esatta da verificare)",
-     "luogo": "Ancoraggio di Truk",
+     "ora": "circa le 05:00 sugli orologi delle navi, tre ore prima dell'alba (vedi discordanze)",
+     "luogo": "Laguna di Truk: dal passo di nord-est verso Dublon",
      "tipo": "attacco_navi",
      "tipo2": null,
      "aereo": "tbf",
      "reparto": "VT-10 della Enterprise, con equipaggio immaginario",
      "carico": "bombe",
-     "gesto_unico": "Distinguere al buio una nave da un isolotto con il solo aiuto del radar.",
+     "gesto_unico": "Capire al buio, dalla sagoma, dall'acqua intorno e da ciò che dice l'uomo del radar, quale eco è una nave e quale un isolotto.",
      "storicita": "documentata",
-     "briefing_it": "Andiamo nella laguna di notte, con il radar. Quattro bombe da cinquecento libbre a testa. Si attacca bassi, all'altezza degli alberi, uno per volta. Attento agli isolotti: sullo schermo sembrano navi. Guarda bene prima di sganciare, poi vira verso il mare aperto.",
-     "obiettivo": "Colpire le navi all'ancora",
+     "briefing_it": "Stanotte entriamo nella laguna al buio, col radar. Da una portaerei non l'ha mai fatto nessuno. Quattro bombe a testa. All'altezza degli alberi, uno per volta. Il radar trova echi. Una nave da un isolotto non la distingue. Voi sì. Quindi prima guardate, e poi sganciate.",
+     "obiettivo": "Colpisci almeno due navi",
      "stelle": [
-      "3 bombe a segno su 4",
+      "3 navi colpite su 4",
       "Nessuna bomba su un isolotto"
      ],
      "svolgimento": [
-      "0:00 avvicinamento basso nel buio",
-      "1:00 eco radar e scelta del bersaglio",
-      "2:00 primi due sganci",
-      "4:00 checkpoint: contraerea accesa",
-      "5:00 ultimi sganci, attenzione agli isolotti",
-      "6:30 uscita dal passo"
+      "0:00 bassi verso il passo di nord-est, tutto spento: due echi uguali, ma il più vicino si muove",
+      "0:42 prima bomba sul mercantile che esce dal passo; l'altra eco è un isolotto vero, con la schiuma intorno",
+      "0:57 un'eco sola e ferma, in acqua nera: è una nave",
+      "1:23 brucia la nave del capo: la terza si vede come una sagoma davanti al fuoco, ma da Moen si accendono i proiettori",
+      "2:02 punto di ripresa: un'altra eco ferma, grande come le altre. Acqua chiara e schiuma: è un isolotto, e chi guarda tiene la bomba",
+      "2:45 l'ultima eco, davanti a Dublon: una petroliera",
+      "3:16 tutti fuori verso est, e il capo conta i suoi"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:02",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore sgancia su un isolotto",
-       "allora": "la radio lo segnala e la bomba è persa"
+       "se": "il radar dà un'eco ferma, grande come le altre",
+       "allora": "bisogna guardare prima di sganciare: acqua nera e alberi è una nave, acqua chiara e schiuma è un isolotto. Chi ci passa sopra senza sganciare tiene la bomba per la petroliera"
+      },
+      {
+       "se": "una bomba cade su un isolotto",
+       "allora": "l'uomo del radar dice che l'eco è ancora lì: la bomba è persa"
       },
       {
        "se": "una nave brucia",
-       "allora": "illumina le altre ma anche l'aereo"
+       "allora": "illumina quelle davanti; e sulla costa si accendono proiettori e cannoni"
       }
      ],
-     "durata_min": 7,
-     "meteo": "notte, mare calmo in laguna",
+     "durata_min": 3.75,
+     "meteo": "notte con mezza luna, poche nuvole, laguna calma",
      "nemici": [
-      "MANCA:mercantili armati",
-      "trasporto",
-      "contraerea"
+      "4 mercantili (uno in moto) e una petroliera, per ora con il modello della nave da carico",
+      "mitragliere delle navi, solo da vicino",
+      "contraerea e proiettori di Moen e Dublon"
      ],
      "alleati": [
-      "tbf"
+      "3 TBF, giocatore compreso"
      ],
      "documentato": [
       {
        "fatto": "Dodici TBF-1C della VT-10 della Enterprise, con radar, fecero il primo bombardamento notturno di navi condotto da aerei di portaerei americane: 25 passaggi a quota d'albero, 13 centri.",
        "fonti": [
-        "F9"
+        "F7",
+        "F9",
+        "F22"
        ]
       },
       {
@@ -9217,20 +9241,48 @@
        "fonti": [
         "F7"
        ]
+      },
+      {
+       "fatto": "Passaggi a 250 piedi e 180 nodi, per quaranta minuti sopra il bersaglio. I giapponesi li scoprirono mentre passavano la barriera, per le fiamme degli scarichi e perché una nave ospedale accese le luci.",
+       "fonti": [
+        "F22"
+       ]
+      },
+      {
+       "fatto": "I tanti isolotti di corallo confondevano il radar, e le navi ancorate vicino alle isole grandi facevano un'eco sola con loro: molti piloti cercarono per trenta minuti prima di riconoscere un bersaglio.",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Le batterie di terra spararono molto e male; le navi non aprirono il fuoco finché gli aerei non furono a meno di 400 iarde. Un Avenger non tornò.",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Tredici bombe su quarantotto affondarono due petroliere e sei mercantili; altri sei mercantili furono danneggiati.",
+       "fonti": [
+        "F23"
+       ]
       }
      ],
      "inventato": [
-      "Il posto del giocatore nella formazione, le navi precise colpite e la contraerea."
+      "Il giocatore, il suo equipaggio, il capo, il Tre e tutte le parole alla radio.",
+      "Le navi, i loro posti e che una stesse uscendo dal passo. Gli isolotti sono al loro posto vero, sulla mappa di oggi.",
+      "Che ogni nave affondi con una bomba, e che la petroliera esploda subito: le bombe avevano la spoletta ritardata.",
+      "Tutto in meno di quattro minuti: quella notte ne passarono circa quaranta."
      ],
-     "debriefing_it": "Dodici Avenger fecero venticinque passaggi e misero a segno tredici bombe. Era la prima volta che aerei di una portaerei americana bombardavano navi di notte. La storia ufficiale della Enterprise attribuisce a quella squadriglia quasi un terzo del tonnellaggio distrutto a Truk dagli aerei della flotta.",
+     "debriefing_it": "Dodici Avenger fecero venticinque passaggi e misero a segno tredici bombe. Due colpirono isolotti scambiati per navi, e un aereo non tornò. Era la prima volta che aerei di una portaerei americana bombardavano navi di notte. A quei pochi aerei si deve circa un terzo dei danni fatti alle navi a Truk.",
      "riusa": [
       "attacco a navi con bombe",
-      "notte",
-      "contraerea"
+      "contraerea",
+      "mercantili giapponesi",
+      "laguna di Truk"
      ],
      "nuovo": [
-      "schermo radar semplice in cabina",
-      "isolotti come falsi bersagli"
+      "bersagli da riconoscere al buio: isolotti veri che sul radar sembrano navi",
+      "il radar si sente soltanto, dalla voce di chi lo guarda: in cabina non c'è uno schermo"
      ],
      "teatro_kit": "truk",
      "si_apre_dopo": "op7-m3"

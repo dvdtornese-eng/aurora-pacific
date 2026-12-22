@@ -173,7 +173,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Riconoscere: accodarsi ad aerei che il capo crede amici, guardarli due volte e decidere se sparare prima di lui. Poi scegliere a terra chi ha già il motore acceso. |
 | m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua. |
 | s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
-| s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Distinguere al buio una nave da un isolotto con il solo aiuto del radar. |
+| s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Capire al buio, dalla sagoma, dall'acqua intorno e da ciò che dice l'uomo del radar, quale eco è una nave e quale un isolotto. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |
 | g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
 

@@ -51,6 +51,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
 | op7-m4 «Grandine su Truk» | F6F Hellcat | 5.5 minuti | [op7-m4.md](giocabili/op7-m4.md) |
+| op7-s2 «Bombe al buio» | TBF Avenger | 3.75 minuti | [op7-s2.md](giocabili/op7-s2.md) |
 | op8-g1 «La prima ondata» | A6M Zero | 5 minuti | [op8-g1.md](giocabili/op8-g1.md) |
 | op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
@@ -280,6 +281,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op3-s2` per una cosa da riconoscere da lontano (posto scelto dove non ci sono nuvole e `ambiente.fumi` dietro la nave: il fumo di una nave colpita, da 5 km, non si vede), per la contraerea che tace mentre i compagni la mitragliano, per una seconda strada a chi ha finito le bombe e per smettere di sparare quando la nave si ferma (gli inneschi «conta_…»)
    - `op4-m3` per appontare: la voce che legge le palette (`sentiero`), la nave chiusa e quella aperta, gli aerei parcheggiati, il secondo tentativo, e per due parti della stessa missione unite da un taglio in nero
    - `op5-m1` per chi piomba alle spalle: un gruppo che entra accanto a dove si è in quel momento, la fuga dritta come gesto, un compagno da liberare cadendo dall'alto, l'arrivo dei nostri che chiude la caccia
+   - `op7-s2` per un bersaglio da riconoscere al buio: gli isolotti sono `bersagli` di tipo `fumogeno` messi su una secca vera della mappa e segnati come le navi, un'eco per volta (due insieme si tradiscono: il segno piccolo di una nave ha la forma di una barca), con la minimappa spenta perché mostrerebbe solo le navi e rispenta dopo ogni `ripresa`; le navi ferme stanno in asse con chi arriva, perché di traverso una bomba sganciata in piano le scavalca
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.

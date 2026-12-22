@@ -1,0 +1,8 @@
+{ "passi": [
+  { "finche": "passato", "fai": "fila", "su": ["a"], "quota": 100 },
+  { "dopo": "passato", "finche": "oltre_b", "fai": "fila", "su": ["b"], "quota": 100 },
+  { "dopo": "oltre_b", "finche": "oltre_c", "fai": "fila", "su": ["c"], "quota": 100 },
+  { "dopo": "oltre_c", "finche": "oltre_isolotto", "fai": "vai", "dove": "isolotto", "quota": 100 },
+  { "dopo": "oltre_isolotto", "finche": "finite", "fai": "fila", "su": ["d", "c", "b", "a"], "quota": 100 },
+  { "fai": "vai", "dove": "largo", "quota": 250 }
+] }

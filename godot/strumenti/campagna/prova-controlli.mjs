@@ -172,6 +172,17 @@ const GUASTI = { 'op1-m1': {
   'nessuno conta i bombardieri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'dodici'); },
   'la contraerea nel panico con il formato vecchio': m => { m.formato = 2; },
   'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[0].da = [2, 6, 3]; },
+}, 'op7-s2': {
+  'l\'isolotto non si riconosce mai': m => { innesco(m, 'e_un_isolotto').se.di[1].in_piedi.almeno = 2; },
+  'una bomba sull\'isolotto non costa niente': m => { m.bersagli.find(b => b.id === 'isolotto').bombe_per_cadere = 9; },
+  'la petroliera non brucia': m => { nave(m, 'd').resiste = 90; innesco(m, 'd_colpita').se.almeno = 9; },
+  'il capo non accende il fuoco dietro la terza nave': m => { innesco(m, 'oltre_b').allora = innesco(m, 'oltre_b').allora.filter(a => a.tipo !== 'radio'); },
+  'chi non sgancia vola per sempre': m => { innesco(m, 'basta').se = { tipo: 'tempo', secondi: 9000 }; },
+  'nessuno dice che il tempo finisce': m => { m.inneschi = m.inneschi.filter(i => !['gira', 'ultimo_minuto', 'io_esco'].includes(i.id)); },
+  'la seconda ripresa a cose fatte': m => { innesco(m, 'oltre_c').allora.pop(); innesco(m, 'tutti_fuori').allora.push({ tipo: 'ripresa' }); },
+  'uno strumento da spegnere che non c\'è': m => { innesco(m, 'via').allora[1].spegni = ['radar']; },
+  'l\'indovinello segna un\'isola che non c\'è': m => { m.obiettivi[1].segna[0].cosa = 'isola'; },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[2].da = [0, 0, 0]; },
 }, 'op7-g2': {
   'gli Hellcat non mollano mai': m => { for (let i = 1; i < 6; i++) innesco(m, 'rotti_' + i).se.di[0].secondi = 900; },
   'chi è salvo non lo dice e non si unisce': m => { m.inneschi = m.inneschi.filter(i => !i.id.startsWith('su_')); },

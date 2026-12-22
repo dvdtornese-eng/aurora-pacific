@@ -35,3 +35,12 @@ func prova_sveglia_a_truk() -> void:
 	for i: int in range(1, 6):
 		in_volo += b.vivi(StringName("parte_%d" % i))
 	verifica(in_volo >= 3, "almeno tre compagni in volo: %d" % in_volo)
+
+
+## chi guarda prima di sganciare mette a segno due bombe e lascia stare gli isolotti; chi vola dritto non colpisce niente (7 su 8 e 0 su 3 il 22/12)
+func prova_bombe_al_buio() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op7-s2")
+	verifica(b.storia.scattati.has(&"due"), "due bombe a segno sulle navi")
+	verifica(b.storia.scattati.has(&"e_un_isolotto"), "l'eco ferma si è rivelata sabbia, con la bomba ancora appesa")
+	verifica(b.in_piedi(&"isolotto") and not b.storia.scattati.has(&"sabbia"), "e nessuna bomba è finita su un isolotto")
+	verifica(b.storia.scattati.has(&"via_d"), "l'ultima bomba è per la petroliera")

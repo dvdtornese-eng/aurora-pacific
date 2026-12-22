@@ -22,7 +22,7 @@
    { "nome": "Incrociatore leggero giapponese", "ids": ["tenryu", "yubari", "nagara", "isuzu", "tatsuta"], "genere": "nave", "originale": "manca", "nota": "uno solo basta: il Nagara a tre fumaioli" },
    { "nome": "A5M Claude", "ids": ["a5m"], "genere": "aereo", "originale": "manca", "nota": "la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso" },
    { "nome": "Kingfisher OS2U", "ids": ["os2u"], "genere": "nave", "originale": "manca", "nota": "idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile" },
-   { "nome": "Nave da trasporto", "ids": ["kongomaru", "aikokumaru", "mercantile", "trasporto", "azumasan"], "genere": "nave", "originale": "manca", "nota": "è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna" },
+   { "nome": "Nave da trasporto", "ids": ["kongomaru", "aikokumaru", "mercantile", "trasporto", "azumasan", "cisterna"], "genere": "nave", "originale": "manca", "nota": "è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna" },
   { "nome": "Petroliera", "ids": ["patdoheny"], "genere": "nave", "originale": "manca", "nota": "passa e basta" },
   { "nome": "Portaerei classe Lexington", "ids": ["lexington"], "genere": "nave", "originale": "manca", "nota": "il suo fumaiolo enorme si riconosce da lontano" },
    { "nome": "Corazzata classe Kongo", "ids": ["haruna", "kirishima"], "genere": "nave", "originale": "manca; la corazzata Meshy che abbiamo è americana", "nota": "fa da sfondo alle portaerei" },
