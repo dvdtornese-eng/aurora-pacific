@@ -42,6 +42,7 @@ const RESISTENZA_IN_ARIA: float = 1.2  ## m/s² in più per un aereo lento, a mu
 const TERRA: Dictionary[StringName, Array] = {
 	&"sbd": [2.28, 0.191, 0.0, 0.12], &"tbf": [2.26, 0.045, 0.0, 0.1], &"f6f": [2.53, 0.176, 0.0, 0.11], &"f4f": [2.53, 0.176, 0.0, 0.11],
 	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [2.06, 0.188, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [2.43, 0.186, 0.0, 0.12],
+	&"p38": [2.04, 0.0, 0.0, 0.1],                      ## triciclo: fermo e in corsa sta dritto
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
 const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra

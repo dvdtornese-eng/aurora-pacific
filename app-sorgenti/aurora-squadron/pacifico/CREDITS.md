@@ -385,3 +385,4 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Yokosuka D4Y Suisei «Judy» (`godot/mezzi/aerei/d4y`) | «Yokosuka D4Y1 Suisei — c/n 4316» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/395813c2bbea4b5c9ae0b4c9e2cc01f6 | CC0 1.0 |
 | Mitsubishi A5M «Claude», controfigura (`godot/mezzi/aerei/a5m`) | «Nakajima Ki-27 Otsu» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/cdeb6a704bb04442bfa7f65f09fe4160 | CC0 1.0 |
 | Martin B-26 Marauder (`godot/mezzi/aerei/b26`) | «Martin B-26G Marauder — 43-34581» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/ec9cd1afbdab41c7a080d32f28a76a77 | CC0 1.0 |
+| Lockheed P-38J Lightning (`godot/mezzi/aerei/p38`) | «Lockheed P-38 Lightning — 44-53232» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56 | CC0 1.0 |

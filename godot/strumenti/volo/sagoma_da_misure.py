@@ -4,6 +4,7 @@
 Uso: python3 strumenti/volo/sagoma_da_misure.py <id> [<id> …]   (dalla cartella godot/)
 Riscrive solo sagoma.misure e sagoma.parti di dati/aerei/<id>.json, partendo da sagoma.geometria dello stesso file.
 La geometria è in metri: x a destra, y in alto, z indietro; z = 0 è il baricentro.
+«x» in un tratto di fusoliera, nella deriva o in un radiatore vuol dire uno per lato: le travi e le due derive del P-38.
 """
 import json
 import math
@@ -31,6 +32,11 @@ def scatola(parte, lato, c, meta, diedro=0.0):
     return s
 
 
+def doppio(d):
+    """lato e x di un pezzo: al centro, oppure uno a sinistra e uno a destra"""
+    return [(-1, -d["x"]), (1, d["x"])] if d.get("x") else [(0, 0)]
+
+
 def sagoma(g):
     """Le parti nell'ordine degli altri aerei: motori, abitacolo, fusoliera, ali, serbatoi, coda, radiatori, munizioni."""
     fuori = []
@@ -40,7 +46,8 @@ def sagoma(g):
     cab = g["abitacolo"]
     fuori.append(capsula("abitacolo", 0, [0, cab["y"], cab["z"][0]], [0, cab["y"], cab["z"][1]], 0.42))
     for f in g["fusoliera"]:
-        fuori.append(capsula("fusoliera", 0, [0, f["y"][0], f["z"][0]], [0, f["y"][1], f["z"][1]], f["r"]))
+        for lato, x in doppio(f):
+            fuori.append(capsula("fusoliera", lato, [x, f["y"][0], f["z"][0]], [x, f["y"][1], f["z"][1]], f["r"]))
 
     ala = g["ala"]
     semi = g["misure"]["apertura"] / 2.0
@@ -75,10 +82,12 @@ def sagoma(g):
         x = 0.1 + q["semi"] / 2.0
         fuori.append(scatola("coda", lato, [lato * x, q["y"], q["z"] + q["corda"] * 0.3], [q["semi"] / 2.0, 0.08, q["corda"] * 0.3]))
         fuori.append(scatola("equilibratore", lato, [lato * x, q["y"], q["z"] + q["corda"] * 0.8], [q["semi"] / 2.0, 0.06, q["corda"] * 0.2]))
-    fuori.append(scatola("coda", 0, [0, d["y"], d["z"] + d["corda"] * 0.3], [0.07, d["mezza_altezza"], d["corda"] * 0.3]))
-    fuori.append(scatola("timone", 0, [0, d["y"], d["z"] + d["corda"] * 0.8], [0.06, d["mezza_altezza"], d["corda"] * 0.2]))
+    for lato, x in doppio(d):
+        fuori.append(scatola("coda", lato, [x, d["y"], d["z"] + d["corda"] * 0.3], [0.07, d["mezza_altezza"], d["corda"] * 0.3]))
+        fuori.append(scatola("timone", lato, [x, d["y"], d["z"] + d["corda"] * 0.8], [0.06, d["mezza_altezza"], d["corda"] * 0.2]))
     for r in g.get("radiatori", []):
-        fuori.append(scatola("radiatore", 0, [0, r["y"], r["z"]], r["meta"]))
+        for lato, x in doppio(r):
+            fuori.append(scatola("radiatore", lato, [x, r["y"], r["z"]], r["meta"]))
     for m in g["munizioni"]:
         for lato in ((-1, 1) if m["x"] else (0,)):
             y = quota(m["x"]) if m["x"] else m["y"]

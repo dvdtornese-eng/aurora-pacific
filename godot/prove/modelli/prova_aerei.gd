@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "b25"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "b25", "p38"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
@@ -40,7 +40,8 @@ func prova_schede() -> void:
 			var v: VistaAereo = _monta(id, "mobile")
 			var davanti: float = minf(_estremo(v, "Elica*", 2, -1.0), _estremo(v, "Corpo", 2, -1.0))      # nei bimotori il muso sta davanti alle eliche
 			verifica(absf(davanti - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta del muso o dell'elica" % id)
-			verifica(absf(_estremo(v, "Corpo", 1, -1.0) - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
+			var sotto: float = minf(_estremo(v, "Corpo", 1, -1.0), _estremo(v, "Timone*", 1, -1.0))       # nel P-38 i due timoni scendono sotto le travi
+			verifica(absf(sotto - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
 			v.queue_free()
 		var scatola: AABB = AABB(s.centro - s.misure * 0.5, s.misure).grow(0.35)
 		for nome: StringName in NEL_CORPO:
@@ -407,6 +408,8 @@ func prova_ruote_a_terra() -> void:
 			nota("%s: ruote a %.2f m, muso su %.3f rad" % [id, alto, assetto])
 			verifica(absf(float(suoi[0]) - alto - AFFONDA) < 0.08, "%s: a terra le ruote stanno %.2f m sotto, Rullaggio.TERRA dice %.2f" % [id, alto + AFFONDA, suoi[0]])
 			verifica(absf(float(suoi[1]) - assetto) < 0.03, "%s: da fermo il muso sta su di %.3f rad, Rullaggio.TERRA dice %.3f" % [id, assetto, suoi[1]])
+
+
 ## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
 func prova_carrello_chiuso_dentro_la_pianta() -> void:
 	for id: String in _tutti():
