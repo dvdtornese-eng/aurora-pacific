@@ -1,12 +1,13 @@
 extends RefCounted
 ## Le nuvole ricordano i fotogrammi di prima: se la memoria resta dove un aereo si è appena spostato, gli coprono le ali o lasciano una macchia.
 ## Si fotografa lo stesso istante due volte: appena arrivati volando, e dopo un po' a scena ferma, quando la memoria è pulita. Attorno agli
-## aerei le due foto devono essere quasi uguali. Lo chiama il collaudo al posto di pesi.gd (fantasmi.json); le foto servono anche all'occhio.
+## aerei le due foto devono essere quasi uguali. Tappa «aerei_e_nuvole» del piano; le due foto servono anche all'occhio.
 
 const VOLA: int = 12                  ## fotogrammi disegnati in movimento prima della foto
 const FERMA: int = 24                 ## a scena ferma prima del confronto
 const VICINO: float = 900.0           ## metri: più in là un aereo è pochi pixel
 const DIVERSO: float = 0.10           ## differenza di luce (0-1) che si vede
+const AMMESSO: float = 2.0            ## centesimi del riquadro: lontano dalle nuvole ne cambia al massimo 0,5, con il difetto da 4 a 12
 
 var foto: String = ""                 ## lo riempie il collaudo: cartella e inizio del nome delle foto
 
@@ -70,5 +71,10 @@ func _confronta(volo: ScenaVolo, a: Image, b: Image) -> Array[Dictionary]:
 			for x: int in range(r.position.x, r.end.x):
 				if absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()) > DIVERSO:
 					cambiati += 1
-		esito.append({"parte": "aereo a %d m, riquadro %s" % [roundi(lontano), r], "gpu_ms": snappedf(100.0 * cambiati / r.get_area(), 0.1), "ms": 0.0, "chiamate": r.get_area(), "risparmio_ms": 0.0})
+		var quota: float = snappedf(100.0 * cambiati / r.get_area(), 0.1)
+		if quota > AMMESSO:
+			push_error("fantasmi: le nuvole sporcano l'aereo a %d m, %.1f%% del riquadro %s cambia appena la scena si ferma" % [roundi(lontano), quota, r])
+		esito.append({"parte": "aereo a %d m, centesimi cambiati nel riquadro %s" % [roundi(lontano), r], "gpu_ms": quota, "ms": 0.0, "chiamate": 0, "risparmio_ms": 0.0})
+	if esito.is_empty():
+		push_error("fantasmi: nessun aereo vicino da controllare")
 	return esito
