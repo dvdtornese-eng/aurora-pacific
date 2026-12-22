@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mattina serena, sole da est alle spalle, costa bassa, due colonne di fumo su Boram. Numeri di ripresa da rifinire guardandola.",
+ "id": "op5-m4",
+ "comandi_fermi": true,
+ "vero": "I B-25 del 90th bassi verso Wewak dopo che gli altri squadroni hanno colpito Boram, con i P-38 sopra, la mattina del 17 agosto 1943.",
+ "inventato": "L'arrivo dal mare (gli squadroni sbucarono dalle colline), chi vola accanto a chi, e le parole.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [20, 9, 50], "a": [13, 6, 38], "guarda": [-10, -2, -80], "fov": [50, 54], "mano": 0.25, "in_piedi": {"da": [12, 11, 62], "a": [8, 8, 50], "guarda": [-6, -4, -80], "fov": [60, 64]}, "nota": "Dietro ai B-25, bassi: la riva che arriva, dietro le palme due colonne di fumo. Suono: sei motori, vicini."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_3", "assetto": "rotta", "da": [-15, 5, -13], "a": [-13, 6, -9], "guarda": [2, -1.5, 1], "fov": [48, 44], "mano": 0.25, "in_piedi": {"da": [-14, 7, -19], "a": [-12, 8, -15], "guarda": [1, -1.5, 0], "fov": [60, 56]}, "nota": "Un P-38 da davanti, dall'alto: sotto, la costa e la schiuma. Suono: motori più acuti, vento."},
+  {"dura": 3.0, "camera": "ferma", "chi": "giocatore", "davanti": 290, "lato": 14, "su": -36, "guarda": [0, 0, 0], "fov": [42, 56], "mano": 0.35, "in_piedi": {"lato": 9, "fov": [52, 64]}, "nota": "Da terra, fra le palme: gli aerei arrivano dal mare e passano sopra la testa. Suono: il rombo che cresce e strappa."},
+  {"dura": 2.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [7.4, 1.9, -12.5], "a": [6.4, 1.7, -11], "guarda": [0, 0.8, -3], "fov": [44, 40], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [6, 2.8, -17], "a": [5.3, 2.5, -15], "guarda": [0, 0.6, -2], "fov": [58, 54]}, "nota": "Il muso con le mitragliatrici, le cime delle palme che corrono sotto. Suono: una manetta che sale."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-8, 4.6, 27], "guarda": [0, -0.5, -40], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-5.5, 6, 34], "guarda": [0, -1.5, -40], "fov": [58, 60]}, "nota": "Dietro al giocatore: la pista davanti, il capo che si mette in testa. La camera si ferma dove comincia il gioco. Suono: il vento che cresce."}
+ ]
+}

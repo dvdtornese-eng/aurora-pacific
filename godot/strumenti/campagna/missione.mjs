@@ -9,10 +9,12 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11, 'op4-g1': 12 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
+const NAVE_NASCOSTA = 15;   // da questo formato una nave nemica può restare senza segno, anche sulla carta, finché qualcuno non la trova
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
 const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
+const FILA = 19;   // da questo formato ci sono le bombe col paracadutino, che si lasciano a file
 const FERMI = 10;   // da questo formato un gruppo può restare parcheggiato sul ponte («fermi»), anche verso prua
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
@@ -21,18 +23,23 @@ const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
 const FUMI = ['nero', 'grande', 'medio', 'piccolo', 'bianco'];
 const PARTI = ['usa', 'giappone'];
 /** le piste disegnate sulla mappa della missione: il motore le conosce per nome */
-const pisteDi = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')).piste ?? []).map(p => p.nome) : []; };
+const pisteVere = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).piste ?? [] : []; };
+const pisteDi = mappa => pisteVere(mappa).map(p => p.nome);
 const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile', 'idrovolante'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
-const CARICHI = [...readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const CARICHI')[1].split('\n}')[0].matchAll(/&"([a-z0-9_]+)": \[/g)].map(x => x[1]);
+const ORDIGNI = new Map([...readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const CARICHI')[1].split('\n}')[0].matchAll(/&"([a-z0-9_]+)": \[([^\]]*)\]/g)].map(x => [x[1], [...x[2].matchAll(/&"([a-z0-9_]+)"/g)].map(y => y[1])]));
+const CARICHI = [...ORDIGNI.keys()];
 /** i carichi con la spoletta ritardata, che lasciati bassi rimbalzano sull'acqua */
 export const RITARDATI = [...(readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const RITARDATI')[1] ?? '').split('\n')[0].matchAll(/&"([a-z0-9_]+)"/g)].map(x => x[1]);
+/** i carichi di bombe col paracadutino: un tocco ne lascia una fila */
+export const FRENATE = [...(readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const FRENATE')[1] ?? '').split('\n')[0].matchAll(/&"([a-z0-9_]+)"/g)].map(x => x[1]);
+export const A_FILA = +(readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').match(/const A_FILA: int = (\d+)/)?.[1] ?? 1);
 /** le versioni d'arma di un aereo («doolittle» per il B-25) */
 const versioni = tipo => { const f = new URL(`godot/dati/aerei/${tipo}.json`, RADICE); return existsSync(f) ? Object.keys(JSON.parse(readFileSync(f, 'utf8')).armamento?.versioni ?? {}) : []; };
 
 // i modelli che si vedono davvero: hanno la scheda in godot/mezzi/
-const CARTELLE = { aereo: new URL('godot/mezzi/aerei/', RADICE), nave: new URL('godot/mezzi/navi/', RADICE) };
+const CARTELLE = { aereo: new URL('godot/mezzi/aerei/', RADICE), nave: new URL('godot/mezzi/navi/', RADICE), ordigno: new URL('godot/mezzi/ordigni/', RADICE) };
 export const siVede = (id, genere) => existsSync(new URL(`${id}/scheda.json`, CARTELLE[genere]));
 export const mezziDi = m => new Map([...[m.giocatore, ...m.gruppi].map(g => [g.tipo, 'aereo']), ...(m.navi ?? []).map(n => [n.tipo, 'nave'])]);
 /** i mezzi di una missione che non si vedrebbero: né il modello giusto né quello di riserva */
@@ -80,6 +87,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     // il salto dentro una missione: dove si riapre, con che tempo, che cosa si legge sul nero (un testo senza voce)
     area: v => v && terna([...(v.centro ?? []), v.raggio_m]) && numero(v.tetto_m) && Object.keys(v).length === 3, scritta: v => /\.scritta\./.test(v) && esiste(new Set(Object.keys(testi.testi)), v) && !testi.testi[v].voce,
     tempo: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => k === 'vento' ? terna(x) : k === 'rovesci' ? Number.isInteger(x) && x > 0 && x <= 6 : k === 'fumi' ? Array.isArray(x) && x.every(f => FUMI.includes(f.brucia) && f.pos?.length === 2 && f.pos.every(numero)) : ['ora', 'livello', 'foschia'].includes(k) && numero(x) && x >= 0),
+    arrivo: v => m.formato >= 11 && v && (esiste(gruppi, v.a) || esiste(navi, v.a)) && numero(v.m) && v.m >= 1000 && Object.keys(v).every(k => ['a', 'm', 'gradi', 'su'].includes(k)),
     vicino_a: v => v && esiste(gruppi, v.a) && terna(v.scarto) && Object.keys(v).length === 2,
     aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), carico: v => CARICHI.includes(v),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
@@ -90,7 +98,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     strumenti: v => Array.isArray(v) && v.length > 0 && v.every(x => FORMATO.strumenti.includes(x)), numeri: v => Array.isArray(v) && v.every(numero),
     battuta: v => lista(v).length > 0 && lista(v).every(x => esiste(new Set(Object.keys(testi.testi)), x)), soglia: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => ['almeno', 'al_massimo'].includes(k) && numero(x)),
   };
-  function voce(genere, v, dove, navale) {
+  function voce(genere, v, dove, navale, chi) {
     const def = FORMATO[genere][v?.tipo];
     if (!def) return no(dove, `«${v?.tipo}» non è fra ${genere}`);
     if ((VERSIONE[def.dal] ?? 1) > m.formato) no(dove, `«${v.tipo}» c'è dal formato ${VERSIONE[def.dal]}, la missione dichiara il ${m.formato}`);
@@ -100,7 +108,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (v[k] === undefined) { if (!facoltativo) no(dove, `${v.tipo}: manca «${k}»`); continue; }
       if (t === 'condizioni') { if (!v[k].length) no(dove, `${v.tipo}: elenco vuoto`); v[k].forEach(x => voce('condizioni', x, dove)); }
       else if (t === 'condizione') voce('condizioni', v[k], dove);
-      else if (t === 'compito') voce('compiti', v[k], dove, esiste(navi, v.gruppo));
+      else if (t === 'compito') voce('compiti', v[k], dove, esiste(navi, v.gruppo), v.gruppo);
       else if (Array.isArray(t) ? !t.includes(v[k]) : !TIPI[t](v[k])) no(dove, `${v.tipo}: «${k}» non valido (${JSON.stringify(v[k])})`);
     }
     for (const [a, b] of [['almeno', 'al_massimo'], ['sotto_m', 'sopra_m'], ['entro_gradi', 'oltre_gradi'], ['spegni', 'accendi']]) if (campi.has(a) && campi.has(b) && v[a] === undefined && v[b] === undefined) no(dove, `${v.tipo}: serve ${a} o ${b}`);
@@ -118,7 +126,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (genere === 'compiti' && (v.tipo === 'naviga') !== navale) no(dove, `il compito «${v.tipo}» non è per ${navale ? 'una nave' : 'un aereo'}`);
     if (v.tipo === 'fase' && genere === 'azioni') fasi.add(v.id);
     if (v.tipo === 'mitraglia') { if (v.rotta < 0 || v.rotta >= 360 || !(v.quota_m >= 10) || !(v.ogni_s >= 10)) no(dove, 'mitraglia: rotta, quota o giro impossibili'); for (const b of v.bersagli) if (!navi.has(b) && !(m.bersagli.find(x => x.id === b)?.raffiche_per_cadere >= 1)) no(dove, `«${b}» non dice quante raffiche regge`); }
-    if (v.tipo === 'bombarda' && v.quota_m !== undefined) { if (m.formato < VERSIONE['op1-g2']) no(dove, `la quota della corsa c'è dal formato ${VERSIONE['op1-g2']}`); if (!(v.quota_m >= 200 && v.quota_m <= m.area.tetto_m)) no(dove, `bombarda: quota ${v.quota_m} impossibile`); }
+    if (v.tipo === 'bombarda' && v.quota_m !== undefined) { if (m.formato < VERSIONE['op1-g2']) no(dove, `la quota della corsa c'è dal formato ${VERSIONE['op1-g2']}`); if (!(v.quota_m >= (FRENATE.includes(gruppi.get(chi)?.carico) ? 20 : 200) && v.quota_m <= m.area.tetto_m)) no(dove, `bombarda: quota ${v.quota_m} impossibile`); }
     if (v.tipo === 'bombarda' && v.corte_m !== undefined) { if (m.formato < VERSIONE['op4-g1']) no(dove, `le bombe corte ci sono dal formato ${VERSIONE['op4-g1']}`); if (!(v.corte_m >= 200 && v.corte_m <= 2000)) no(dove, 'corte_m va da 200 a 2000 metri: meno, e la rosa prende lo stesso la nave'); }
     if (v.tipo === 'rotta' && v.discesa !== undefined) { if (m.formato < VERSIONE['op1-g2']) no(dove, `la discesa ripida c'è dal formato ${VERSIONE['op1-g2']}`); if (!(v.discesa >= 0.05 && v.discesa <= 0.5)) no(dove, `rotta: discesa ${v.discesa} impossibile`); }
     if (v.tipo === 'naviga' && v.rotta !== undefined) { if (m.formato < 6) no(dove, 'una rotta nuova per una nave c\'è dal formato 6'); if (!(v.rotta >= 0 && v.rotta < 360)) no(dove, 'rotta impossibile'); }
@@ -167,7 +175,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
       continue;
     }
     if (!FORMAZIONI.includes(g.formazione) || !ESPERIENZE.includes(g.esperienza) || !(g.quanti >= 1)) no(dove, 'formazione, esperienza o numero');
-    voce('compiti', g.compito, dove, false);
+    voce('compiti', g.compito, dove, false, id);
     // gli ordini del giocatore: li ascoltano i caccia dalla sua parte. Chi fa strada o recita una scena non può lasciarla
     const ascolta = g.ruolo === 'caccia' && g.parte === m.giocatore.parte, azioni = m.inneschi.flatMap(i => i.allora).filter(a => a.gruppo === id);
     if (g.obbedisce !== undefined && (g.obbedisce !== false || !ascolta)) no(dove, '«obbedisce» è falso oppure non c\'è, e si scrive solo sui caccia amici');
@@ -183,11 +191,15 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!terna(n.pos) || n.pos[1] !== 0) no(dove, 'posizione: serve [x, 0, z]'); else dentro(n.pos, dove);
     if (!numero(n.rotta) || n.rotta < 0 || n.rotta >= 360 || !(n.nodi >= 0 && n.nodi <= 36)) no(dove, 'rotta o nodi');
     if (n.resiste !== undefined && !(n.resiste >= 1)) no(dove, '«resiste» è il numero di colpi che regge');
+    const trovata = m.inneschi.some(i => i.allora.some(a => a.tipo === 'riconosci' && a.gruppo === n.id));
+    if (n.visto_come !== undefined && !(n.visto_come === 'niente' && n.parte !== m.giocatore.parte)) no(dove, '«visto_come» di una nave può essere solo niente, e solo per una nemica');
+    if (n.visto_come && m.formato < NAVE_NASCOSTA) no(dove, `una nave con «visto_come» si può dal formato ${NAVE_NASCOSTA}, la missione dichiara il ${m.formato}`);
+    if (!!n.visto_come !== trovata) no(dove, '«visto_come» e l\'azione «riconosci» vanno insieme');
     if (n.esplode !== undefined && (n.esplode !== true || !n.resiste)) no(dove, '«esplode» è vero oppure non c\'è, e vuole «resiste»');
     if (n.esplode && m.formato < RIMBALZO) no(dove, `«esplode» c'è dal formato ${RIMBALZO}, la missione dichiara il ${m.formato}`);
     voce('compiti', n.compito, dove, true);
   }
-  const mezzi = mezziDi(m);
+  const mezzi = new Map([...mezziDi(m), ...[m.giocatore, ...m.gruppi].flatMap(g => ORDIGNI.get(g.carico) ?? []).map(o => [o, 'ordigno'])]);
   for (const [giusto, riserva] of Object.entries(m.ripiego_modelli ?? {})) {
     if (!mezzi.has(giusto)) no('ripiego_modelli', `«${giusto}» non c'è nella missione`);
     else if (!siVede(riserva, mezzi.get(giusto))) no('ripiego_modelli', `«${giusto}» usa «${riserva}», che non è un modello di ${mezzi.get(giusto)} esistente`);
@@ -200,6 +212,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   if (q.data !== scheda.data) no('ambiente', `data «${q.data}», la scheda dice ${scheda.data}`);
   if (!(Math.abs(q.lat) <= 60 && Math.abs(q.lon) <= 180 && Math.abs(q.fuso) <= 14 && Math.abs(scarto_h) <= 2.5)) no('ambiente', 'luogo e fuso non vanno insieme');
   if (m.formato < RIMBALZO && [m.giocatore, ...m.gruppi].some(g => RITARDATI.includes(g.carico))) no('formato', `le bombe che rimbalzano ci sono dal formato ${RIMBALZO}`);
+  if (m.formato < FILA && [m.giocatore, ...m.gruppi].some(g => FRENATE.includes(g.carico))) no('formato', `le bombe col paracadutino ci sono dal formato ${FILA}`);
   for (const x of q.fumi ?? []) {
     if (!FUMI.includes(x.brucia)) no('ambiente.fumi', `brucia «${x.brucia}»: può essere nero, grande, medio, piccolo o bianco`);
     if (!(Array.isArray(x.pos) && x.pos.length === 2 && x.pos.every(n => Math.abs(n) <= 30000))) no('ambiente.fumi', 'il posto è [x, z], dentro la mappa');
@@ -221,6 +234,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const g of m.gruppi) if (Boolean(g.in_attesa) !== entrati.has(g.id)) no(`gruppo ${g.id}`, '«in_attesa» e l\'azione «entra» vanno insieme');
   for (const o of m.obiettivi) for (const k of ['quando', 'riesce', 'fallisce']) if (o[k]) voce('condizioni', o[k], `obiettivo ${o.id}`); else if (k !== 'quando') no(`obiettivo ${o.id}`, `manca «${k}»`);
   // in volo gli ordini arrivano solo dalla radio: ogni obiettivo dice che cosa segnare, o perché non c'è niente da segnare
+  const scende = (JSON.stringify(m).match(/"tipo":"a_terra","chi":"giocatore","dove":"[^"]*"/g) ?? []).join();   // le piste su cui il giocatore deve scendere
   const segni = (elenco, dove) => {
     for (const x of elenco ?? []) {
       const v = typeof x === 'string' ? { cosa: x } : x;
@@ -228,6 +242,9 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (!['*nave', '*terra'].includes(v.cosa) && (v.cosa === 'giocatore' || !TIPI.luogo(v.cosa))) no(dove, `«${v.cosa}» non c'è nella missione`);
       for (const k of ['dopo', 'fino']) if (v[k] !== undefined && !TIPI.innesco(v[k])) no(dove, `l'innesco «${v[k]}» non esiste`);
       if (v.attesa_s !== undefined && !(v.attesa_s > 0 && v.dopo)) no(dove, 'attesa_s vuole un numero e «dopo»');
+      // chi segue BASE a dito tiene il BOOST fin quasi sul segno, e col BOOST l'aereo non scende da solo: a metà pista lo lascia tardi (22/12, op4-m4)
+      const p = v.casa && m.punti?.[v.cosa];
+      if (p) for (const q of pisteVere(m.ambiente?.mappa)) if (scende.includes(`"${q.nome}"`) && Math.hypot(p[0] - q.centro[0], p[2] - q.centro[1]) < q.lunghezza / 2 + 100) no(dove, `il segno di casa «${v.cosa}» sta sulla pista: va sul sentiero di discesa, qualche centinaio di metri prima`);
       if (v.nascosto && !m.gruppi.some(g => g.id === v.cosa && g.visto_come)) no(dove, `«${v.cosa}» non è nascosto: basta il nome`);
       // 22/12, op2-s2: chi non si sa ancora chi è non ha il segno del suo gruppo, e per due minuti a schermo non c'era niente
       if (!v.nascosto && m.gruppi.some(g => g.id === v.cosa && g.visto_come === 'ignoto')) no(dove, `«${v.cosa}» non si sa ancora chi è: senza «nascosto» a schermo non c'è niente finché non gli si arriva a 3 km`);

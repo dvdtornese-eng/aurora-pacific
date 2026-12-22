@@ -446,5 +446,8 @@
   "piantagioni, strade e pianta della città",
   "i vulcani sono quelli delle misure del 2000: nel 1943 il cono di Tavurvur era un poco diverso",
   "la costa inventata a sud, a ovest e in Nuova Irlanda"
+ ],
+ "case": [
+  "res://mezzi/citta/pacifico/pacifico.glb"
  ]
 }

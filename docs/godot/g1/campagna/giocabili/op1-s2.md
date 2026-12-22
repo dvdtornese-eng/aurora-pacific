@@ -35,7 +35,7 @@
 | periscopio | sommergibile | 3400, -1900 | 100 | 5 |
 | ritorno | sommergibile | 6700, 1150 | 80 | 4 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `g3m` usa `g4m`, `enterprise` usa `yorktown`, `northampton` usa `minneapolis`, `saltlake` usa `minneapolis`, `mccall` usa `fletcher`, `blue` usa `fletcher`.
+Finché manca il modello giusto: `enterprise` usa `yorktown`, `northampton` usa `minneapolis`, `saltlake` usa `minneapolis`, `mccall` usa `fletcher`, `blue` usa `fletcher`.
 
 ## Come va, secondo per secondo
 

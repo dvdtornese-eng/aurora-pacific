@@ -145,18 +145,18 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Fulmini sopra Buna | 27/12/1942 | Combattimento aereo | P-38 Lightning | Uscire con la velocità: con uno Zero alle spalle non si vira, si corre dritti in picchiata, poi si ridà tutto alla quota. |
 | m2 · Il ponte di Wau | 6/2/1943 | Scorta + difesa di una base | P-38 Lightning | Coprire trasporti lenti che si infilano in una valle e si posano in salita. |
 | m3 · Il Mare di Bismarck | 3/3/1943 | Attacco a navi | B-25 Mitchell | Far rimbalzare la bomba sull'acqua contro il fianco della nave, poi saltarne gli alberi. |
-| m4 · Pioggia di paracadute su Wewak (finale) | 17/8/1943 | Attacco a terra | B-25 Mitchell | Attraversare le piste a filo di palme seminando grappoli di bombe appese ai paracadute. |
+| m4 · Pioggia di paracadute su Wewak (finale) | 17/8/1943 | Attacco a terra | B-25 Mitchell | Volare bassi e dritti lungo la fila di aerei parcheggiati, lasciando dietro di sé una fila di bombe appese ai paracadute. |
 | s1 · Allarme su Port Moresby | 12/4/1943 | Difesa di una base + intercettazione | P-38 Lightning | Attaccare i bimotori di muso, tutta la formazione davanti, e rompere un attimo prima dell'urto. |
-| s2 · Gli occhi su Wewak | 13/8/1943 | Ricognizione | F-5 (P-38 da foto) | Volare senza armi: foto ad ali livellate, poi seminare i caccia solo con la velocità. |
+| s2 · Gli occhi su Wewak | 13/8/1943 | Ricognizione | P-38 Lightning | Tenere l'aereo dritto e alla stessa quota da un capo all'altro della pista mentre tutti sparano: chi scansa perde la foto. |
 | g1 · L'inganno dei quadrimotori | 3/3/1943 | Difesa della flotta | A6M Zero | Ignorare i quadrimotori in alto, che attirano lo sguardo, e tuffarsi sui bimotori radenti. |
-| g2 · Scorta su Port Moresby | 12/4/1943 | Scorta + combattimento aereo | A6M Zero | Riportare i bombardieri oltre le creste degli Owen Stanley mentre i P-39 attaccano la ritirata. |
+| g2 · Scorta su Port Moresby | 12/4/1943 | Scorta + combattimento aereo | A6M Zero | Non inseguire i P-38 in discesa: restare in quota accanto ai bimotori e colpirli dove risalgono, quando sono lenti. |
 
 **6. Le Salomone e Rabaul** (febbraio - novembre 1943)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
 | m1 · Il giorno di San Valentino | 14/2/1943 | Scorta + combattimento aereo | F4U Corsair | Portare gli Zero che ti inseguono davanti alle mitragliatrici dei quadrimotori amici. |
-| m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
+| m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i sessanta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
 | m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano. |
 | m4 · Armistice Day (finale) | 11/11/1943 | Difesa della flotta + combattimento aereo | F4U Corsair | Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare. |
 | s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri. |
@@ -183,7 +183,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · Spazzare il cielo | 11/6/1944 | Combattimento aereo + pattugliamento | F6F Hellcat | Combattere sopra un pavimento invisibile: sotto i seicento metri spara la contraerea di Aslito. |
 | m2 · Il giorno del tiro al bersaglio | 19/6/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Scegliere tra attaccanti alti e bassi, e affidare l'altro gruppo ai gregari con un ordine. |
-| m3 · Dove sono le portaerei | 20/6/1944 | Ricognizione | TBF Avenger | Leggere gli indizi sul mare, come la scia di una petroliera, per scegliere dove cercare. |
+| m3 · Dove sono le portaerei | 20/6/1944 | Ricognizione + scorta | F6F Hellcat | Seguire un ricognitore nemico da lontano perché ti porti a casa sua, o abbatterlo prima che parli. |
 | m4 · Accendete le luci (finale) | 20/6/1944 | Da portaerei + siluri | TBF Avenger | Appontare di notte su una flotta illuminata, senza scambiare un cacciatorpediniere per un ponte. |
 | s1 · Catapultati su Saipan | 22/6/1944 | Da portaerei + attacco a terra | P-47D Thunderbolt | Farsi catapultare con un caccia dell'esercito, posarsi sull'isola e ripartire armati per la fanteria. |
 | s2 · Le piste di Tinian | 5/7/1944 | Attacco a terra + bombardamento | P-47D Thunderbolt | Mettere i crateri nei punti giusti per spezzare una pista in tronconi inutilizzabili. |
@@ -214,7 +214,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Uomini in mare | 7/4/1945 | Ricognizione + scorta | F6F Hellcat | Trovare canotti dalla tintura sull'acqua, poi proteggere l'idrovolante fermo in mare. |
 | s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte. |
 | g1 · Cielo di Chiba | 16/2/1945 | Intercettazione | A6M Zero | Usare le nuvole basse di neve per sparire dagli inseguitori e riapparire alle loro spalle. |
-| g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore nel punto in cui uscirà dalle nuvole, indicato dal gregario. |
+| g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore dove finisce la nuvola: la radio dice da dove uscirà, e chi è già lì gli arriva in coda. |
 
 <!-- fine:missioni -->
 
@@ -226,7 +226,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|
 | Combattimento aereo | 9, più 34 miste | 3 | 16 |
 | Intercettazione | 8 | 5 | 12 |
-| Scorta | 11 | 10 | 1 |
+| Scorta | 11 | 10 | 2 |
 | Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |

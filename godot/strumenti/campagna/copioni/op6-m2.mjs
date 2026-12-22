@@ -1,12 +1,12 @@
 // «18 aprile»: come giocano i giocatori finti. Numeri inventati per provare la storia, non misure di gioco.
-//   alto = vola sopra i 30 metri nel tratto a pelo d'acqua; ogni = secondi fra un abbattimento e l'altro;
+//   alto = vola sopra i 90 metri nel tratto a pelo d'acqua; ogni = secondi fra un abbattimento e l'altro;
 //   prima, poi = secondi che ci mette a togliere gli Zero di dosso alla sezione d'attacco e poi ai due lenti;
 //   distratto = resta a girare sulla giungla mentre i due lenti vengono raggiunti
 const dopo = (innesco, secondi = 0) => ({ tipo: 'dopo', innesco, secondi });
 const chi = g => ({ ...g, piano: [
-  { fai: 'vai', a: 'capo', quota: g.alto ? 80 : 24, velocita: 105, finche: dopo('avvistati') },
+  { fai: 'vai', a: 'capo', quota: g.alto ? 130 : 24, velocita: 105, finche: dopo('avvistati') },
   { fai: 'caccia', gruppi: ['scorta_a', 'scorta_b'], velocita: 130, poi_avanti: true, finche: dopo('lenti') },
-  ...(g.distratto ? [{ fai: 'vai', a: 'giungla', quota: 400, velocita: 110, finche: dopo('mollano') }] : []),
+  ...(g.distratto ? [{ fai: 'vai', a: 'giungla', quota: 400, velocita: 110, finche: dopo('raggiunti', 30) }] : []),
   { fai: 'vai', a: 'quattro', quota: 200, velocita: 130, finche: dopo('raggiunti') },
   { fai: 'caccia', gruppi: ['kahili'], velocita: 130, poi_avanti: true, finche: dopo('al_largo') },
   { fai: 'vai', a: 'quattro', quota: 150, velocita: 130 },

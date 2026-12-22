@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-02-01", "fuso": 12, "lat": 10.55, "lon": 171.88, "ora": 13.58, "livello": 0.45, "foschia": 0.15, "vento": [-6, 0, 0] },
  "area": { "centro": [2500, 0], "raggio_m": 13000, "tetto_m": 3500, "richiamo": "op1-s2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "f4f": "f6f", "g3m": "g4m", "enterprise": "yorktown", "northampton": "minneapolis", "saltlake": "minneapolis", "mccall": "fletcher", "blue": "fletcher" },
+ "ripiego_modelli": { "enterprise": "yorktown", "northampton": "minneapolis", "saltlake": "minneapolis", "mccall": "fletcher", "blue": "fletcher" },
 
  "punti": {
   "cresta": [2100, 0, 1900],
