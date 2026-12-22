@@ -78,6 +78,11 @@ disegna il fotogramma e li rimette subito: nuvole, missione e simulazione leggon
 
 Conteggi presi con il renderer Mobile a 844×390 su una scheda grafica simulata: valgono come numeri di chiamate, **non come velocità**.
 
+## OpenGL (telefoni Android vecchi, simulatore di iPhone)
+Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a
+16 bit (`FORMAT_RGBAH`), mai a 32: Godot la converte e il secondo aggiornamento viene rifiutato. A 16 bit gli interi sono esatti fino a 2048.
+Notte e rovescio visti anche nei formati iPad 1180×820 e 820×1180.
+
 ## Non verificato
 - Fotogrammi al secondo, calore e memoria su iPhone vero; sovradisegno col fumo addosso alla camera.
 - Quanto dopo il siluro affiorano le bolle (3 secondi nel codice) [DA VERIFICARE con fotografie dell'epoca].
