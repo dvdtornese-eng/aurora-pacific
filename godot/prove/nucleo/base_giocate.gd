@@ -3,10 +3,14 @@ extends Prova
 
 const COSTO_MASSIMO: float = 4.0     ## ms a passo in media sulla macchina delle prove (qui 1,2): oltre, qualcosa si è rotto
 
+const NON_VINTA: Array[StringName] = [&"sconfitta", &"abbandono"]     ## chi vola dritto e basta perde, o esce dall'area
 
-func _gioca(id: StringName, bravura: float, seme: int, difficolta: String = "medio", nave: StringName = &"", poi: StringName = &"") -> Battaglia:
+
+func _gioca(id: StringName, bravura: float, seme: int, difficolta: String = "medio", nave: StringName = &"", poi: StringName = &"", senza_bordo: bool = false) -> Battaglia:
 	var dati: Dictionary = Campagna.missione(id).duplicate(true)
 	dati["difficolta"] = difficolta
+	if senza_bordo:                       # nessuno lo richiama: si guarda come finisce la battaglia senza di lui
+		(dati["area"] as Dictionary).erase("richiamo")
 	var b: Battaglia = Battaglia.new()
 	b.prepara(dati, seme)
 	var chi: PilotaFinto = PilotaMissione.per(id, seme) if PilotaMissione.COPIONI.has(id) else PilotaFinto.new()

@@ -19,7 +19,9 @@ Tutto quello che sta qui gira solo in lavorazione. Nel gioco restano `personaggi
    cambiare la frase o aggiungere `"velocita": 0.8` («Pull up! Pull up!» diventava «let collapse»).
 5. Importare e cuocere: `godot --headless --path godot --import`, poi `godot --headless --path godot -s res://strumenti/personaggi/cuoci_battute.gd`
 6. Sottotitoli: `python -I godot/strumenti/personaggi/voci.py --csv godot/lingue/voci.csv` li scrive nel formato delle traduzioni.
+   Se una prova dice «caratteri senza disegno», i testi giapponesi hanno segni nuovi: rifare i font con `strumenti/interfaccia/font_giapponese.py`.
 7. `godot/strumenti/prova.sh personaggi`, poi **ascoltarla**: nessun programma sente se una battuta è recitata male.
+   Una missione che Davide non ha ancora ascoltato si scrive in `"provvisorie"`, in cima a `battute.json`; si toglie quando dice che va bene.
 
 Se la voce è registrata da una persona: si mette il file `.ogg` al suo posto e del passo 3 serve solo Rhubarb. La bocca segue qualunque voce.
 

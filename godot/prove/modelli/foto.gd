@@ -5,6 +5,8 @@ extends Node3D
 ## Con --gioco si fotografa la partita vera (ScenaVolo, Battaglia, camera della Regia) ai secondi scelti, giocata da PilotaFinto:
 ##   … --gioco --missione=op3-m1 --secondi=20,60,120 --bravura=0.6 [--seme=1] [--tocco=2] [--lingua=it] [--vista=N] [--nome=…]
 ##   --scala=0.67 cambia la risoluzione del 3D a volo cominciato, come fa Risoluzione quando la scheda grafica non ce la fa
+##   --guarda=hangar,comando[,flak…] [--da=200 --su=60 --giro=225]  invece della camera di gioco: i bersagli a terra e le navi di quella
+##   missione, uno per foto, da quella distanza, altezza e direzione (gradi bussola, da dove si guarda)
 ## Altre opzioni: --livrea=… --solo=cielo (senza mare) --attesa=N fotogrammi.
 
 const PEZZI: Array[StringName] = [&"cielo", &"oceano", &"nuvole"]
@@ -87,6 +89,9 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 		scena.regia.inquadra(scena.viste[battaglia.giocatore.id])
 		while battaglia.secondi() < float(quando):
 			await get_tree().process_frame
+		if _opzioni.has("guarda"):
+			await _guarda(scena, battaglia, quando)
+			continue
 		await RenderingServer.frame_post_draw
 		var via: String = _opzioni.get("foto", "user://").path_join("gioco-%s-%s.png" % [_opzioni.get("nome", profilo.nome), quando])
 		get_viewport().get_texture().get_image().save_png(via)
@@ -95,6 +100,35 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 			conti += " %s %d/%dk" % [["scena", "ombre", "schermo"][genere], get_viewport().get_render_info(genere, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 				get_viewport().get_render_info(genere, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000]
 		print("FOTO %s · chiamate/triangoli%s · aerei %d · colpi %d · %.2f ms a passo" % [via, conti, battaglia.aerei.size(), battaglia.colpi.quanti, costo * 0.001])
+
+
+func _guarda(scena: ScenaVolo, b: Battaglia, quando: String) -> void:
+	for strumenti: Node in scena.find_children("*", "CanvasLayer", true, false):
+		(strumenti as CanvasLayer).hide()
+	var ferma: Ferma = Ferma.new()
+	ferma.da = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(float(_opzioni.get("giro", "225")))) * float(_opzioni.get("da", "200"))
+	ferma.da.y = float(_opzioni.get("su", "60"))
+	for id: String in _opzioni["guarda"].split(","):
+		ferma.dove = (b.per_nave[StringName(id)] if b.per_nave.has(StringName(id)) else b.installazioni[StringName(id)]).pos
+		scena.regia.proietta(ferma)
+		for i: int in int(_opzioni.get("attesa", "12")):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var via: String = _opzioni.get("foto", "user://").path_join("%s-%s-%s.png" % [_opzioni.get("nome", "guarda"), id, quando])
+		get_viewport().get_texture().get_image().save_png(via)
+		print("FOTO ", via)
+
+
+## la camera della Regia tenuta ferma su un punto del mondo
+class Ferma:
+	extends Filmato
+	var dove: Vector3
+	var da: Vector3
+
+	func aggiorna(_delta: float, camera: Camera3D) -> bool:
+		camera.fov = 50.0
+		camera.look_at_from_position(Mondo.in_scena(dove) + da, Mondo.in_scena(dove) + Vector3.UP * 5.0)
+		return true
 
 
 ## è una sorgente da giocatore, così gli strumenti mostrano leva e pulsanti come a chi gioca davvero
