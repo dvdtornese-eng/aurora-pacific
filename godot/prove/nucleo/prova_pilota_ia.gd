@@ -101,37 +101,59 @@ func prova_veterano_batte_novellino() -> void:
 	verifica(c[0] >= 36, "il veterano deve vincere almeno il 75%%: %d su 48" % c[0])
 
 
-func prova_energia_contro_virata() -> void:
-	var e0: float = 0.0
-	var e1: float = 0.0
-	var r0: float = 0.0
-	var r1: float = 0.0
-	var n: float = 0.0
-	var n0: float = 0.0
-	var n1: float = 0.0
-	var vittorie: Array[int] = [0, 0, 0]
-	for k: int in 20:
+## F4U contro A6M, veterani, 40 duelli di due minuti. caso: 0 alla pari, 1 Corsair 800 m più in alto,
+## 2 Corsair lento in virata con lo Zero dietro. Torna [vittorie F4U, vittorie A6M, pari] ai punti
+func _energia_virata(caso: int, misure: PackedFloat64Array) -> Array[int]:
+	var conta: Array[int] = [0, 0, 0]
+	for k: int in 40:
 		var d: Duello = duello(2000 + k, &"f4u", &"a6m", 2, 2)
-		for i: int in 90 * 60:
+		var a: Aereo = d.aerei[0]
+		var b: Aereo = d.aerei[1]
+		if caso == 1:
+			a.metti(a.pos + Vector3(0.0, 800.0, 0.0), a.avanti(), a.tas)
+		elif caso == 2:
+			var r: Caso = Caso.new(2031 + k)
+			var q: float = a.pos.y
+			a.metti(Vector3(0.0, q, 0.0), Vector3.FORWARD, r.tra(60.0, 72.0))
+			b.metti(Vector3(r.tra(-150.0, 150.0), q + r.tra(-80.0, 80.0), r.tra(280.0, 450.0)), Vector3.FORWARD, VoloLontano.vel_crociera(&"a6m"))
+			a.bancata = 1.0 if r.numero() < 0.5 else -1.0
+		for i: int in 120 * 60:
 			d.passo()
-			if i % 30 != 0:
-				continue
-			var a: Aereo = d.aerei[0]
-			var b: Aereo = d.aerei[1]
-			e0 += a.energia()
-			e1 += b.energia()
-			n += 1.0
-			# raggio delle virate vere (bancati oltre 45 gradi e in tiro)
-			if absf(a.bancata) > 0.8 and a.carico > 2.0:
-				r0 += a.tas / maxf(Vector2(a.omega.x, a.omega.y).length(), 0.05)
-				n0 += 1.0
-			if absf(b.bancata) > 0.8 and b.carico > 2.0:
-				r1 += b.tas / maxf(Vector2(b.omega.x, b.omega.y).length(), 0.05)
-				n1 += 1.0
-		vittorie[0 if d.punti[0] > d.punti[1] + 0.05 else (1 if d.punti[1] > d.punti[0] + 0.05 else 2)] += 1
-	nota("energia media F4U %.0f m, A6M %.0f m; raggio di virata F4U %.0f m, A6M %.0f m; a punti F4U %d, A6M %d, pari %d" % [e0 / n, e1 / n, r0 / n0, r1 / n1, vittorie[0], vittorie[1], vittorie[2]])
-	verifica(e0 / n > e1 / n + 150.0, "il caccia di energia tiene più energia")
-	verifica(r1 / n1 < r0 / n0 * 0.92, "lo Zero vira più stretto")
+			if i % 30 == 0:
+				# energia media e raggio delle virate vere (bancati oltre 45 gradi e in tiro)
+				for j: int in 2:
+					var x: Aereo = d.aerei[j]
+					misure[j] += x.energia()
+					if absf(x.bancata) > 0.8 and x.carico > 2.0:
+						misure[2 + j] += x.tas / maxf(Vector2(x.omega.x, x.omega.y).length(), 0.05)
+						misure[4 + j] += 1.0
+				misure[6] += 1.0
+			if d.punti[0] >= PUNTI_VITTORIA or d.punti[1] >= PUNTI_VITTORIA:
+				break
+		verifica(not a.a_terra and not b.a_terra, "nessuno in mare (seme %d)" % (2000 + k))
+		conta[2 if absf(d.punti[0] - d.punti[1]) < 0.05 else (0 if d.punti[0] > d.punti[1] else 1)] += 1
+	return conta
+
+
+func prova_energia_contro_virata_alla_pari() -> void:
+	var m: PackedFloat64Array = PackedFloat64Array([0, 0, 0, 0, 0, 0, 0])
+	var c: Array[int] = _energia_virata(0, m)
+	nota("alla pari: F4U %d, A6M %d, pari %d (F4U %.0f%%); energia media %.0f e %.0f m, raggio di virata %.0f e %.0f m" % [c[0], c[1], c[2], c[0] * 2.5, m[0] / m[6], m[1] / m[6], m[2] / m[4], m[3] / m[5]])
+	verifica(c[0] >= 16 and c[0] <= 26, "alla pari il Corsair sta fra 40 e 65%%: %d su 40" % c[0])
+	verifica(m[0] / m[6] > m[1] / m[6] + 150.0, "il caccia di energia tiene più energia")
+	verifica(m[3] / m[5] < m[2] / m[4] * 0.92, "lo Zero vira più stretto")
+
+
+func prova_energia_contro_virata_dall_alto() -> void:
+	var c: Array[int] = _energia_virata(1, PackedFloat64Array([0, 0, 0, 0, 0, 0, 0]))
+	nota("Corsair 800 m più in alto: F4U %d, A6M %d, pari %d (F4U %.0f%%)" % [c[0], c[1], c[2], c[0] * 2.5])
+	verifica(c[0] >= 28, "dall'alto il Corsair vince almeno il 70%%: %d su 40" % c[0])
+
+
+func prova_energia_contro_virata_lento() -> void:
+	var c: Array[int] = _energia_virata(2, PackedFloat64Array([0, 0, 0, 0, 0, 0, 0]))
+	nota("Corsair lento in virata: F4U %d, A6M %d, pari %d (A6M %.0f%%)" % [c[0], c[1], c[2], c[1] * 2.5])
+	verifica(c[1] >= 26, "lento e in virata vince lo Zero almeno il 65%%: %d su 40" % c[1])
 
 
 func prova_difesa_toglie_dalla_coda() -> void:

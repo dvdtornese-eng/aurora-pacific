@@ -13,6 +13,8 @@ const CERCA: float = 3500.0       ## ATTACK e MY TARGET: entro quanto si guarda
 const COPRE: float = 900.0        ## COVER: si attaccano i nemici entro questa distanza dal capo
 const CODA: float = 1300.0        ## chi ha il capo in coda entro questa distanza ha la precedenza
 const VICINO_BREAK: float = 900.0
+const ROLLIO_CAPO: float = 0.45   ## rad/s: con che rapidità il capo da solo cambia bancata
+const RESPIRO: float = 1.2        ## m/s²: quanto il capo lascia accelerare o frenare il gregario più fuori
 const GUARDA: int = 30            ## ogni quanti passi si riguardano i bersagli
 
 var membri: Array[Aereo] = []                  ## in ordine di grado: l'indice è il posto in formazione
@@ -379,6 +381,14 @@ func _comanda_capo(dt: float) -> void:
 	var it: Intento = capo.intento
 	var r: Vector3 = _rotta.cross(Vector3.UP)
 	var voluta: float = 0.0
+	# da buon capo entra ed esce di virata tanto più piano quanto più è larga la formazione: chi è fuori deve cambiare
+	# velocità di (g/v)·lato·bancata, e il motore e la frenata sono quelli che sono
+	var largo: float = 1.0
+	if formazione != null:
+		for i: int in formazione.destra.size():
+			largo = maxf(largo, absf(formazione.destra[i]) * serra)
+	var passo_v: float = maxf(capo.vel.length(), 40.0)
+	var rollio: float = minf(ROLLIO_CAPO, RESPIRO * passo_v / (Numeri.G * largo))
 	var salita: float = 0.0
 	var v: float = vel_crociera
 	var dove: Vector3 = base if stato == Stato.RIENTRO else meta
@@ -389,14 +399,22 @@ func _comanda_capo(dt: float) -> void:
 		if lontano > 600.0:
 			var err: float = Numeri.arcotan2(d.dot(r), d.dot(_rotta))
 			voluta = clampf(err * 1.8, -bancata_virata, bancata_virata)
+			# chi rolla piano comincia a uscire prima: nel tempo di rimettersi in piano la rotta gira ancora
+			var tetto: float = sqrt(2.0 * rollio * absf(err) * passo_v / Numeri.G)
+			voluta = clampf(voluta, -tetto, tetto)
 		else:
 			voluta = bancata_virata * 0.8      # sul punto: ci gira sopra
 	# il capo dichiara la bancata, con calma: i gregari la copiano nello stesso momento
-	_bancata_dichiarata += clampf(voluta - _bancata_dichiarata, -0.45 * dt, 0.45 * dt)
+	_bancata_dichiarata += clampf(voluta - _bancata_dichiarata, -rollio * dt, rollio * dt)
 	var b: float = _bancata_dichiarata
-	var tg: float = Numeri.sen(b) / Numeri.coseno(b)
-	it.dir = (_rotta + r * clampf(tg * 0.6, -0.6, 0.6) + Vector3(0.0, salita, 0.0)).normalized()
-	it.bancata = b if absf(b) > 0.02 else NAN
+	# si vira di sola inclinazione: il muso chiesto è dove lo porta, in questo passo, la bancata che ha davvero. Con una
+	# direzione più di lato la pedaliera lo farebbe girare di scatto (0,3 rad/s in entrata e in uscita), più di quanto un
+	# gregario possa seguire; con la rotta di adesso lo terrebbe dritto
+	var w: float = Numeri.G * Numeri.sen(capo.bancata) / Numeri.coseno(capo.bancata) / passo_v
+	it.dir = (_rotta + r * (w * dt) + Vector3(0.0, salita, 0.0)).normalized()
+	# col muso lontano dalla salita voluta (dopo una schivata) prima ci si rimette: a bancata imposta il muso non si corregge
+	var piatto: bool = absf(b) <= 0.02 or absf(capo.vel.y / passo_v - salita) > 0.2
+	it.bancata = NAN if piatto else b
 	it.ali_livellate = absf(b) <= 0.02
 	it.virata_max = 1.0
 	it.fuoco = false

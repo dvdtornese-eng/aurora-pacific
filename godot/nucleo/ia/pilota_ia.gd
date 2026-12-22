@@ -12,6 +12,7 @@ extends RefCounted
 
 enum Obiettivo { PATTUGLIA, ATTACCA, ENERGIA, DISIMPEGNO, DIFESA, AIUTO, RIENTRO, RICONGIUNGI, MISSIONE }
 const N_OBIETTIVI: int = 9
+const PORTATA_PASSAGGIO: float = 420.0
 const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo [DA VERIFICARE]: la balistica vera è di un altro pezzo
 
 var profilo: ProfiliIA
@@ -44,6 +45,8 @@ var fase_da: float = 0.0
 var lato: float = 1.0
 var rotta: Vector3 = Vector3.FORWARD      ## rotta orizzontale all'inizio della manovra
 var motivo_fine: StringName = &""
+var tempo_e: int = 0                     ## colpisco e scappo: 0 mi preparo, 1 attacco, 2 esco
+var tempo_e_da: float = 0.0
 var bersaglio_corrente: int = -1
 var minaccia_corrente: int = -1
 var bers: Aereo = null                    ## bersaglio della manovra (riferimento, non copia)
@@ -200,11 +203,7 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 			att += 0.35
 		u[Obiettivo.ATTACCA] = att
 		var deficit: float = -s.d_energia
-		# chi combatte di energia non gira con chi vira meglio: se non ha il colpo facile e non ha vantaggio, va a prenderselo
-		var colpo: bool = s.distanza < 550.0 and s.ata < 0.45 and s.aspetto < 1.6
-		if contro_virata and not colpo and s.d_energia < (250.0 if obiettivo == Obiettivo.ENERGIA else 80.0) and s.distanza < 2200.0:
-			u[Obiettivo.ENERGIA] = att + 0.1
-		elif pr.dottrina == ProfiliIA.Dottrina.ENERGIA and pr.esperienza > 0 and s.distanza > 800.0 and deficit > 120.0:
+		if pr.dottrina == ProfiliIA.Dottrina.ENERGIA and pr.esperienza > 0 and s.distanza > 800.0 and deficit > 120.0:
 			u[Obiettivo.ENERGIA] = 0.5 + 0.25 * pr.prudenza + clampf(deficit / 700.0, 0.0, 0.35)
 		elif deficit > 500.0 and s.distanza > 700.0:
 			u[Obiettivo.ENERGIA] = 0.45 + 0.3 * pr.prudenza
@@ -273,7 +272,8 @@ func _fuoco(a: Aereo, dt: float) -> void:
 		return
 	a.intento.bersaglio = o.id
 	var d2: float = (o.pos - a.pos).length_squared()
-	var portata: float = profilo.portata
+	# nel passaggio la finestra dura poco: le .50 si aprono da lontano (senza, l'asso, che spara solo da vicino, ci perdeva)
+	var portata: float = maxf(profilo.portata, PORTATA_PASSAGGIO) if manovra == Manovre.Tipo.PASSAGGI else profilo.portata
 	if d2 > portata * portata:
 		return
 	var cono: float = 0.012 + 12.0 / maxf(sqrt(d2), 60.0) + (0.03 if profilo.esperienza == 0 else 0.0)

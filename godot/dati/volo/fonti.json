@@ -161,6 +161,27 @@
    "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/b/b-25j-mitchell.html",
    "tipo": "ripiego"
   },
+  "ACP_F4F4": {
+   "titolo": "Airplane Characteristics & Performance F4F-4 (anche FM-1), 1 luglio 1943",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1943",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/f4f/f4f-4.pdf",
+   "tipo": "primaria"
+  },
+  "WWAP_F4F": {
+   "titolo": "F4F Performance Trials (riassunto delle prove dei n. 4058, 5262, 02135 e del capitolato Grumman)",
+   "ente": "wwiiaircraftperformance.org",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/f4f/f4f.html",
+   "tipo": "ripiego"
+  },
+  "WIKI_F4F": {
+   "titolo": "Grumman F4F Wildcat (ripiego dichiarato)",
+   "ente": "Wikipedia",
+   "anno": "2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat",
+   "tipo": "ripiego"
+  },
   "B17E_WF": {
    "titolo": "Prove di accettazione B-17E 41-2399 (PHQ-M-19-1315-A)",
    "ente": "USAAF, Wright Field",

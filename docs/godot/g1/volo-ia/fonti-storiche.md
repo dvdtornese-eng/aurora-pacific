@@ -75,3 +75,10 @@ Cioè: niente duello stretto; sotto 480 km/h indicati non manovrare con lui, sal
 ## Per l'IA del gioco
 
 Proposta, non dato storico: 1942, giapponesi in tre e americani in coppie (non tutti); 1944, coppie da entrambe le parti. Lo Zero cerca la virata a bassa velocità; l'americano tiene la velocità, attacca dall'alto e si allontana in affondata.
+
+## F4F-4 Wildcat (Midway, giugno 1942) e B-17E
+
+- F4F-4, scheda della US Navy del 1 luglio 1943 (primaria, letta con OCR): 7975 lb, 284 mph al mare e 320 mph a 18800 ft, stallo 81,2 mph, sei .50 con 1440 colpi. [ACP F4F-4](https://www.wwiiaircraftperformance.org/f4f/f4f-4.pdf). È di un anno dopo Midway: l'aereo è lo stesso, i valori di motore vanno ricontrollati [DA VERIFICARE].
+- Salita 1820 ft/min (n. 02135, 7933 lb) dal [riassunto delle prove](https://www.wwiiaircraftperformance.org/f4f/f4f.html) (ripiego: i rapporti sono scansioni non lette).
+- Rollio, virata, stallo con flap, velocità limite dell'F4F-4: [DA VERIFICARE].
+- B-17E 41-2399: salita 1430 ft/min a 40260 lb con 1000 hp per motore, 127 mph veri. [Indice delle prove](https://wwiiaircraftperformance.com/org/B-17/B-17.html). La salita a 1200 hp e la velocità al mare a quella potenza: [DA VERIFICARE].
