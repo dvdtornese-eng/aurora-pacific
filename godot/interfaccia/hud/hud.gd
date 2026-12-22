@@ -69,7 +69,8 @@ var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scri
 var picchiata: bool = false
 var _partita: Partita = null         ## quella di cui sono i dati qui sotto
 var _dati: Dictionary = {}           ## la missione in corso, vuota nel volo libero
-var _sagome: PackedByteArray = []    ## il carico di partenza
+var _sagome: PackedByteArray = []    ## il carico di partenza, o l'ultimo appeso a terra
+var _scattati: int = 0               ## inneschi già guardati, per accorgersi di un carico nuovo
 var _sporco: bool = true
 var _giro: int = 0
 var _suolo_m: float = 0.0            ## quota del terreno scritta nella missione, per quando il mondo non ha la mappa
@@ -413,7 +414,8 @@ func aggiorna(delta: float) -> void:
 		_partita = p
 		_dati = Campagna.missione(p.missione) if p.missione != &"" else {}
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
-		_sagome = sagome_del_carico(String((_dati.get("giocatore", {}) as Dictionary).get("carico", "")))
+		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
+		_scattati = 0
 	if comandi != null:
 		comandi.schermo = size
 		comandi.punto = k
@@ -528,6 +530,9 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	if gregari:
 		pulsanti[&"ordine"].metti_testo(ComandiGiocatore.ORDINI[comandi.ordine_n])
 	# il carico: quello scritto nella missione; nel volo libero quanto ne dice il nucleo
+	if p is Battaglia and (p as Battaglia).storia.scattati.size() != _scattati:
+		_scattati = (p as Battaglia).storia.scattati.size()
+		_sagome = sagome_del_carico(carico_adesso(_dati, (p as Battaglia).storia.scattati))
 	var sagome: PackedByteArray = _sagome
 	if _dati.is_empty() and rimasto > 0 and _sagome.size() < rimasto:
 		_sagome.resize(rimasto)   # tutte bombe grandi: non c'è scritto di più
@@ -542,6 +547,20 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 		if pulsanti[&"carrello"].colore != c:
 			pulsanti[&"carrello"].colore = c
 			pulsanti[&"carrello"].queue_redraw()
+
+
+## il carico del giocatore: quello con cui parte, o l'ultimo che gli hanno appeso a terra o sul ponte (azione «carica»)
+static func carico_adesso(dati: Dictionary, scattati: Dictionary) -> String:
+	var carico: String = String((dati.get("giocatore", {}) as Dictionary).get("carico", ""))
+	var quando: float = -1.0
+	for i: Dictionary in dati.get("inneschi", []):
+		if float(scattati.get(i["id"], -1.0)) <= quando:
+			continue
+		for a: Dictionary in i["allora"]:
+			if a["tipo"] == "carica" and a["gruppo"] == "giocatore":
+				carico = String(a["carico"])
+				quando = float(scattati[i["id"]])
+	return carico
 
 
 ## dal carico della missione («siluro_mk13», «bombe_500_100_100») alle sagome del tasto, nell'ordine in cui partono

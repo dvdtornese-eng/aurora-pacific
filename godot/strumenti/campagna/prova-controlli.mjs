@@ -136,6 +136,17 @@ const GUASTI = { 'op1-m1': {
   'nessuno conta i bombardieri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'dodici'); },
   'la contraerea nel panico con il formato vecchio': m => { m.formato = 2; },
   'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[0].da = [2, 6, 3]; },
+}, 'op7-g2': {
+  'gli Hellcat non mollano mai': m => { for (let i = 1; i < 6; i++) innesco(m, 'rotti_' + i).se.di[0].secondi = 900; },
+  'chi è salvo non lo dice e non si unisce': m => { m.inneschi = m.inneschi.filter(i => !i.id.startsWith('su_')); },
+  'i compagni salvi non coprono il Cinque': m => { innesco(m, 'ci_pensano').se.di[1].almeno = 4; },
+  'chi viene preso non cade': m => { for (let i = 1; i < 6; i++) innesco(m, 'preso_' + i).allora.shift(); },
+  'basta un compagno in volo': m => { m.obiettivi[0].fallisce.al_massimo = 0; m.obiettivi[0].riesce.di[1].almeno = 1; },
+  'gli Avenger non sganciano mai': m => { innesco(m, 'bombe').se.di[0].secondi = 900; },
+  'il capo non parte': m => { innesco(m, 'rulla_5').allora.shift(); },
+  'nessuno dice chi sta partendo': m => { for (let i = 1; i < 6; i++) innesco(m, 'rulla_' + i).allora.pop(); },
+  'si ordina ai compagni che decollano': m => { delete gruppo(m, 'parte_1').obbedisce; },
+  'camera sotto la pista': (m, t, f) => { f.inquadrature[0].da = [5, -14, -15]; },
 }, 'op7-m3': {
   'una fila di aerei che regge a tutto': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 9; },
   'il capo non vede mai i cerchi rossi': m => { const c = innesco(m, 'cerchi').se.di[1].di; c[0].sotto_m = 5; c[1].secondi = 900; },
@@ -200,6 +211,10 @@ const GUASTI = { 'op1-m1': {
   'gli Zero di fronte non entrano mai': m => { innesco(m, 'altri_due').se.secondi = 900; },
   'silenzio lungo in uscita': m => { innesco(m, 'non_restare').volte = 1; },
   'il compagno risponde dopo la fine': m => { m.obiettivi[0].riesce.di.pop(); m.obiettivi[0].riesce.di[1].sopra_m = 2500; },
+}, 'op4-m4': {
+  'la voce di una pista che non c\'è': m => { innesco(m, 'sentiero_alto').se.nave = 'carney'; },
+  'la torre aspetta una voce che non esiste': m => { innesco(m, 'pista_ancora_libera').se.di[1].innesco = 'sentiero_buonissimo'; },
+  'nessuno torna a terra a prendere le bombe': m => { innesco(m, 'a_terra').se.di[1].dove = 'largo'; },
 } };
 
 function guai(id, rompi) {

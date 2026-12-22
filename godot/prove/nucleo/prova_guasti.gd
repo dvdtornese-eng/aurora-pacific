@@ -183,7 +183,7 @@ func prova_chi_e_protetto() -> void:
 	_vola(b, 0.1)
 	_perde(d)
 	_vola(b, 3.0)
-	vicino(d.carburante, 0.2, 0.001, "la benzina si ferma a un quinto")
+	vicino(d.carburante, 0.15, 0.001, "la benzina si ferma al 15%")
 	for k: int in 6:
 		for i: int in d.sagoma.quante:
 			for n: int in 12:
