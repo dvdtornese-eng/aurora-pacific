@@ -22,6 +22,10 @@ const TACCA_ROTELLA: float = 0.08
 const SCHIVATA_PASSI: int = 66              ## rotta di evasione: 1,1 s
 const SCHIVATA_TIRA: int = 14               ## prima si inclina, da qui si tira
 const SCHIVATA_RICARICA: int = 150          ## 2,5 s fra una e l'altra, come oggi
+## gli aerei del giocatore coi freni di picchiata: lì il comando del freno si apre e si chiude, non si tiene
+const CON_FRENI_PICCHIATA: Array[StringName] = [&"sbd"]
+const SGUARDO_SOGLIA: float = 10.0          ## punti: oltre, il dito libero muove lo sguardo (e non è più un tocco)
+const SGUARDO_PASSO: float = 0.008          ## rad per punto trascinato
 ## ordini ai gregari nel giro del gioco di oggi; ComandiVolo.ordine = posto in elenco + 1
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
@@ -36,12 +40,12 @@ const TASTI: Dictionary[StringName, Array] = {
 	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT],
 	&"vola_schivata": [KEY_E, KEY_R], &"vola_carrello": [KEY_G], &"vola_flap": [KEY_F], &"vola_ordine": [KEY_T],
 	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3],
-	&"vola_visuale": [KEY_V], &"vola_pausa": [KEY_ESCAPE, KEY_P],
+	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_pausa": [KEY_ESCAPE, KEY_P],
 }
 const PULSANTI_PAD: Dictionary[StringName, Array] = {
 	&"vola_fuoco": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], &"vola_schivata": [JOY_BUTTON_X], &"vola_carrello": [JOY_BUTTON_Y],
 	&"vola_ordine": [JOY_BUTTON_LEFT_SHOULDER], &"vola_sgancio": [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT], &"vola_flap": [JOY_BUTTON_LEFT_STICK],
-	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_DOWN], &"vola_pausa": [JOY_BUTTON_START],
+	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_DOWN], &"vola_dietro": [JOY_BUTTON_B], &"vola_pausa": [JOY_BUTTON_START],
 }
 
 ## guida inclinando il telefono. Non c'è ancora la chiave nelle Impostazioni: la scelta vale finché il gioco resta aperto
@@ -54,6 +58,9 @@ var tocco_presente: bool = false            ## c'è uno schermo a tocco
 var manetta: float = 0.7
 var flap: float = 0.0
 var carrello: bool = false
+var freni_aperti: bool = false              ## freni di picchiata, solo su chi li ha
+var sguardo: Vector2 = Vector2.ZERO         ## dove porta lo sguardo il dito libero: x a destra, y in alto, rad
+var sguardo_tenuto: bool = false
 var ordine_n: int = 0                       ## ordine in corso, posto in ORDINI
 var stick_visibile: bool = false
 var stick_origine: Vector2 = Vector2.ZERO
@@ -76,6 +83,10 @@ var _tenute: Dictionary[String, StringName] = {}   ## tasto o pulsante premuto -
 var _asse: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _pad: int = -1
 var _mouse_fuoco: bool = false
+var _mouse_dietro: bool = false
+var _lt_giu: bool = false
+var _dito_sguardo: int = -1
+var _sguardo_da: Vector2 = Vector2.ZERO
 var _schivata: bool = false
 var _schivata_passo: int = -10000
 var _schivata_verso: float = 1.0
@@ -124,6 +135,15 @@ func registra_pulsanti(mappa: Dictionary[StringName, Control], leva: Control = n
 	_leva = leva
 
 
+static func ha_freni_picchiata(a: Aereo) -> bool:
+	return a != null and a.tipo in CON_FRENI_PICCHIATA
+
+
+## finché è vero si guarda la coda (tasto B, B del controller, rotella premuta; a tocco lo fa il tasto della vista)
+func guarda_dietro() -> bool:
+	return _mouse_dietro or _ha(&"vola_dietro")
+
+
 func mancino() -> bool:
 	return Impostazioni.leggi("comandi/disposizione_tocco") == "sinistra"
 
@@ -156,6 +176,11 @@ func ricevi(e: InputEvent) -> void:
 			if absf(m.axis_value) > (0.4 if m.axis >= JOY_AXIS_TRIGGER_LEFT else 0.2):
 				_pad = m.device
 				dispositivo = &"controller"
+			if m.axis == JOY_AXIS_TRIGGER_LEFT:
+				var tirato: bool = m.axis_value > (0.3 if _lt_giu else 0.4)
+				if tirato and not _lt_giu:
+					_cambia_freni()
+				_lt_giu = tirato
 	elif e is InputEventMouse and e.device != InputEvent.DEVICE_ID_EMULATION:
 		_mouse(e as InputEventMouse)
 
@@ -174,6 +199,7 @@ func _azione(e: InputEvent, chiave: String, giu: bool) -> bool:
 			&"vola_flap": _cambia_flap()
 			&"vola_ordine": _ordine = true
 			&"vola_sgancio": _sgancio = true
+			&"vola_freno": _cambia_freni()
 		return true
 	return false
 
@@ -195,6 +221,8 @@ func _mouse(e: InputEventMouse) -> void:
 		MOUSE_BUTTON_RIGHT:
 			if b.pressed:
 				_schivata = true
+		MOUSE_BUTTON_MIDDLE:
+			_mouse_dietro = b.pressed
 		MOUSE_BUTTON_WHEEL_UP:
 			if b.pressed:
 				manetta = minf(1.0, manetta + TACCA_ROTELLA)
@@ -245,6 +273,9 @@ func _dito_giu(dito: int, p: Vector2) -> void:
 		return
 	# doppio tocco nello spazio libero = schivata. Vale anche col pollice sullo stick (oggi nel gioco web non va)
 	_dita[dito] = &""
+	if _dito_sguardo < 0:
+		_dito_sguardo = dito
+		_sguardo_da = p
 	var ora: float = _adesso()
 	if ora - _doppio_t < DOPPIO_MS and p.distance_to(_doppio_p) < DOPPIO_PUNTI * punto:
 		_schivata = true
@@ -256,7 +287,11 @@ func _dito_giu(dito: int, p: Vector2) -> void:
 
 
 func _premi(nome: StringName) -> void:
+	# un tasto spento (carico finito) tiene il dito ma non fa niente
+	if _pulsanti[nome].get(&"spento") == true:
+		return
 	match nome:
+		&"freno": _cambia_freni()
 		&"schivata": _schivata = true
 		&"carrello": carrello = not carrello
 		&"flap": _cambia_flap()
@@ -279,6 +314,18 @@ func _dito_muovi(dito: int, p: Vector2) -> void:
 			stick_cambiato.emit(true, stick_origine, stick_pomello)
 		&"leva":
 			_tira_leva(p)
+		&"":
+			if dito == _dito_sguardo:
+				_guarda(p)
+
+
+func _guarda(p: Vector2) -> void:
+	var d: Vector2 = (p - _sguardo_da) / punto
+	if not sguardo_tenuto and d.length() < SGUARDO_SOGLIA:
+		return
+	sguardo_tenuto = true
+	_doppio_t = -1000.0   # chi trascina non sta facendo un doppio tocco
+	sguardo = Vector2(clampf(d.x * SGUARDO_PASSO, -2.6, 2.6), clampf(-d.y * SGUARDO_PASSO, -0.6, 1.2))
 
 
 func _dito_su(dito: int, annullato: bool) -> void:
@@ -286,6 +333,9 @@ func _dito_su(dito: int, annullato: bool) -> void:
 		return
 	var nome: StringName = _dita[dito]
 	_dita.erase(dito)
+	if dito == _dito_sguardo:
+		_dito_sguardo = -1
+		sguardo_tenuto = false
 	if nome == &"stick":
 		# un tocco breve e fermo ricentra l'inclinazione
 		var fermo: bool = Vector2(_tocco_x, _tocco_y).distance_to(stick_origine) < 10.0 * punto
@@ -308,6 +358,11 @@ func _cambia_flap() -> void:
 	flap = 0.0 if flap >= 1.0 else flap + 0.5
 
 
+func _cambia_freni() -> void:
+	if ha_freni_picchiata(Sessione.partita.giocatore if Sessione.partita != null else null):
+		freni_aperti = not freni_aperti
+
+
 func tenuto(nome: StringName) -> bool:
 	return _dita.values().has(nome)
 
@@ -321,6 +376,11 @@ func rilascia() -> void:
 	_tenute.clear()
 	_asse.fill(0.0)
 	_mouse_fuoco = false
+	_mouse_dietro = false
+	_lt_giu = false
+	_dito_sguardo = -1
+	sguardo_tenuto = false
+	sguardo = Vector2.ZERO
 	_schivata = false
 	_sgancio = false
 	_ordine = false
@@ -375,6 +435,12 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		var m: Vector2 = mira.stick()
 		sx = m.x
 		sy = m.y
+
+	# coi freni di picchiata il comando resta inserito (aperto o chiuso); il turbo li richiude
+	if ha_freni_picchiata(Sessione.partita.giocatore if Sessione.partita != null else null):
+		if turbo:
+			freni_aperti = false
+		freno = freni_aperti   # quando ComandiVolo avrà il campo: c.freni_picchiata = freni_aperti
 
 	# la tastiera vince sugli assi
 	var kx: int = int(_ha(&"vola_destra")) - int(_ha(&"vola_sinistra"))
