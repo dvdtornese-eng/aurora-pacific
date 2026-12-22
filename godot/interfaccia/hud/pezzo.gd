@@ -228,15 +228,20 @@ func scritta(testo: String, centro: Vector2, corpo: int, colore: Color, massimo:
 
 
 ## targhetta blu notte col filo di carta
-func targa(r: Rect2, raggio: float = 6.0, alfa: float = 0.55) -> void:
+func targa(r: Rect2, raggio: float = 6.0, alfa: float = 0.55, visibile: float = 1.0) -> void:
+	draw_style_box(stile_targa(k, raggio, alfa, visibile), Rect2(r.position * k, r.size * k))
+
+
+## visibile: 1 = intera, 0 = sparita, bordo e ombra compresi (se no, sfumata la scritta, resterebbe una cornice vuota)
+static func stile_targa(punto: float, raggio: float, alfa: float, visibile: float) -> StyleBoxFlat:
 	var s: StyleBoxFlat = StyleBoxFlat.new()
-	s.bg_color = Color(NOTTE, alfa)
-	s.set_corner_radius_all(roundi(raggio * k))
-	s.border_color = Color(CARTA, 0.28)
-	s.set_border_width_all(maxi(1, roundi(k)))
-	s.shadow_color = Color(0, 0, 0, 0.22)
-	s.shadow_size = roundi(4.0 * k)
-	draw_style_box(s, Rect2(r.position * k, r.size * k))
+	s.bg_color = Color(NOTTE, alfa * visibile)
+	s.set_corner_radius_all(roundi(raggio * punto))
+	s.border_color = Color(CARTA, 0.28 * visibile)
+	s.set_border_width_all(maxi(1, roundi(punto)))
+	s.shadow_color = Color(0, 0, 0, 0.22 * visibile)
+	s.shadow_size = roundi(4.0 * punto)
+	return s
 
 
 ## testi che non stanno nemmeno a 11 punti (per la prova della disposizione)

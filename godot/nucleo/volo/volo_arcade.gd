@@ -163,6 +163,11 @@ var _ala_dx: float = 0.0
 var _pronto: bool = false
 var _spinta: float = 1.0         ## 1 = motore sano: allora ogni numero è quello del gioco web
 var _voluta: float = VEL_CROCIERA
+## m/s: quanto bisogna correre per restare dietro a chi si ha davanti (lo dice Battaglia); 0 = nessuno. Senza BOOST né freno il
+## motore ci pensa da sé, come farebbe la mano sulla manetta: con un pollice solo non si può tenere BOOST e sparare insieme
+var accanto: float = 0.0
+const ACCANTO_MIN: float = 0.8           ## della crociera: più piano di così si diventa un bersaglio
+const ACCANTO_MAX: float = 0.97          ## di BOOST: premerlo deve ancora servire
 # risultato di _ruota e assi del volo, per non creare oggetti
 var _ox: float = 0.0
 var _oy: float = 0.0
@@ -413,7 +418,9 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	_componi()
 
 	# velocità
-	var voluta: float = _turbo if ((tasti & TURBO) != 0 or manovra == 2) else (_freno if (tasti & FRENO) != 0 else _croc)
+	# salendo non si rallenta mai sotto la crociera: servirebbe tutta per richiamare
+	var crociera: float = _croc if accanto <= 0.0 else clampf(accanto, _croc * (ACCANTO_MIN if dy < 0.1 else 1.0), _turbo * ACCANTO_MAX)
+	var voluta: float = _turbo if ((tasti & TURBO) != 0 or manovra == 2) else (_freno if (tasti & FRENO) != 0 else crociera)
 	voluta = _consuma(tasti, voluta)
 	if _spinta < 1.0:
 		voluta *= CARB_SECCO_VEL + (1.0 - CARB_SECCO_VEL) * _spinta

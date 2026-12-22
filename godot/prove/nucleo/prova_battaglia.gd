@@ -111,7 +111,7 @@ func prova_inneschi_e_condizioni() -> void:
 	e.append_array(_vola(b, 18.0))
 	uguale(_quanti(e, Evento.Tipo.STRUMENTO), 3, "un innesco che si ripete tre volte")
 	verifica(b.esito == &"" and b.storia.esito == &"vittoria", "vinta, ma si vola ancora qualche secondo")
-	e = _vola(b, 8.0)
+	e.append_array(_vola(b, 8.0))             # il lancio cade proprio sul confine fra i due tratti: contano tutti e due
 	verifica(_quanti(e, Evento.Tipo.PARACADUTE) >= 1, "chi è abbattuto dalla storia si lancia")
 	uguale(_quanti(e, Evento.Tipo.FINE, &"vittoria"), 1, "un solo FINE")
 	verifica(b.finita and b.esito == &"vittoria", "partita finita: %s" % b.esito)
