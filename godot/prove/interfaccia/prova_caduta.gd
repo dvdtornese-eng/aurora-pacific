@@ -235,5 +235,8 @@ func prova_il_siluro_sceglie_e_aspetta() -> void:
 			verifica(r != null and r.incontro.distance_to(x.pos) < 30.0, "mira a quella segnata, " + come)
 			uguale(r.preso == x, schiva == 0.0 or lontano < 1000.0, "acceso, " + come)
 			_metti(b, y.pos + Vector3(0.0, 30.0, -lontano), Vector3(0.0, 0.0, 80.0))
+			r = Caduta.prevedi(b, PackedInt32Array([x.id]))
+			verifica(r != null and r.preso != y, "sulla linea c'è un'altra nave, non quella segnata: non si accende per lei, " + come)
+			_metti(b, y.pos + Vector3(0.0, 30.0, -lontano), Vector3(0.0, 0.0, 80.0))
 			r = Caduta.prevedi(b)
 			verifica(r != null and r.incontro.distance_to(y.pos) < 30.0, "senza una nave segnata, quella sulla linea, " + come)

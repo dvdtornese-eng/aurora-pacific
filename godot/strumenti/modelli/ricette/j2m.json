@@ -1,437 +1,1133 @@
 {
  "id": "j2m",
  "nome": "Mitsubishi J2M3 Raiden «Jack»",
- "rifinisci": {
-  "_perche": "L'originale è un J2M3 col carrello chiuso, sano, ma senza pale: si allunga del 8,5% (era più corto del vero), si toglie il filo dell'antenna e si montano quattro pale dell'F6F.",
-  "posa": {
-   "muso": "-x",
-   "apertura": 10.8
-  },
-  "svuota": [
-   {
-    "scatola": [
-     [
-      -0.08,
-      0.08
-     ],
-     [
-      1.0,
-      1.6
-     ],
-     [
-      0.62,
-      3.12
-     ]
-    ]
-   },
-   {
-    "scatola": [
-     [
-      -0.08,
-      0.08
-     ],
-     [
-      1.33,
-      1.6
-     ],
-     [
-      3.1,
-      3.42
-     ]
-    ]
-   }
-  ],
-  "morbido": {
-   "giri": 1,
-   "spigolo": 40,
-   "ombra": 40,
-   "fermo": true
-  },
-  "tesa": {
-   "onda": 0.4,
-   "fino": 0.012
-  },
-  "stazioni": [
-   {
-    "asse": "z",
-    "punti": [
-     [
-      -4.484,
-      -4.865
-     ],
-     [
-      4.461,
-      4.84
-     ]
-    ]
-   }
-  ],
-  "innesti": [
-   {
-    "file": "f6f-hellcat.glb",
-    "origine": {
-     "muso": "-x",
-     "apertura": 13.06,
-     "beccheggio": 9.7,
-     "centro": [
-      0,
-      -0.35,
-      -2.0
-     ]
-    },
-    "pezzi": [
-     {
-      "cilindro": [
-       0.007,
-       0.055,
-       2.2
-      ],
-      "z": [
-       -3.0,
-       -2.6
-      ],
-      "pala": [
-       200,
-       0.3,
-       0.27
-      ],
-      "angoli": [
-       45,
-       135,
-       225,
-       315
-      ]
-     }
-    ],
-    "facce": 20000,
-    "scala": 0.8,
-    "sposta": [
-     0,
-     -0.504,
-     -2.06
-    ]
-   }
-  ]
- },
  "origine": {
-  "file": "japanese-fighter-over-landscape.glb",
-  "ramo": "nessuno: resta nei file del progetto (godot-modelli/originali-mac/j2m) (passa prima da rifinisci.py)",
-  "muso": "+y",
+  "file": "mitsubishi-j2m3-raiden_aperto.glb",
+  "pagina": "https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513",
+  "muso": "-y",
   "apertura": 10.8,
-  "beccheggio": 0,
+  "beccheggio": 11.4,
   "centro": [
    0,
-   0,
-   -1.55
-  ],
-  "ombra": 40
+   1.45,
+   -2.27
+  ]
  },
  "misure_vere": {
   "apertura": 10.8,
   "lunghezza": 9.7
  },
+ "vernici": [
+  "paint"
+ ],
  "colori": {
   "taglio": {
    "colore": [
     0.033,
-    0.051,
+    0.05,
     0.028
    ],
    "ruvido": 0.6
   },
   "vano": {
    "colore": [
-    0.25,
-    0.28,
-    0.27
+    0.05,
+    0.06,
+    0.05
    ],
-   "ruvido": 0.6
+   "ruvido": 0.7
   },
   "sotto": {
    "colore": [
-    0.033,
-    0.051,
-    0.028
+    0.27,
+    0.29,
+    0.28
    ],
    "ruvido": 0.6
   }
  },
+ "pezzi": [
+  {
+   "nodo": "via",
+   "nota": "coccarde appoggiate",
+   "materiale": "Palette.*001",
+   "facce": [
+    2200,
+    2220
+   ],
+   "scatola": [
+    [
+     3.2,
+     4.6
+    ],
+    [
+     -0.1,
+     0.15
+    ],
+    [
+     -0.38,
+     0.97
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    1820,
+    1830
+   ],
+   "scatola": [
+    [
+     3.3,
+     4.5
+    ],
+    [
+     -0.25,
+     -0.03
+    ],
+    [
+     -0.28,
+     0.87
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    2200,
+    2220
+   ],
+   "scatola": [
+    [
+     0.3,
+     0.7
+    ],
+    [
+     -0.7,
+     0.65
+    ],
+    [
+     2.62,
+     3.97
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "fulmini gialli",
+   "materiale": "Palette.*001",
+   "facce": [
+    6000,
+    6100
+   ],
+   "scatola": [
+    [
+     0.5,
+     0.72
+    ],
+    [
+     -0.7,
+     0.65
+    ],
+    [
+     0.17,
+     2.62
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    140,
+    440
+   ],
+   "scatola": [
+    [
+     0.3,
+     0.6
+    ],
+    [
+     0.45,
+     0.85
+    ],
+    [
+     -0.08,
+     1.17
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "numero sulla deriva",
+   "materiale": "Palette.*001",
+   "facce": [
+    18,
+    700
+   ],
+   "scatola": [
+    [
+     -0.08,
+     0.08
+    ],
+    [
+     0.95,
+     1.4
+    ],
+    [
+     5.07,
+     6.37
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "nota": "filo dell'antenna",
+   "materiale": "Palette.*001",
+   "facce": [
+    24,
+    24
+   ],
+   "scatola": [
+    [
+     -0.01,
+     0.01
+    ],
+    [
+     1.55,
+     1.95
+    ],
+    [
+     2.47,
+     5.77
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "nota": "dischi bianchi davanti al cruscotto",
+   "materiale": "Palette.*001",
+   "facce": [
+    48,
+    48
+   ],
+   "scatola": [
+    [
+     -0.26,
+     0.26
+    ],
+    [
+     0.63,
+     0.79
+    ],
+    [
+     0.91,
+     0.97
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "nota": "strisce nere in rilievo sui giunti del cofano: le fa la livrea",
+   "materiale": "Palette.*001",
+   "facce": [
+    112,
+    112
+   ],
+   "scatola": [
+    [
+     0.28,
+     0.75
+    ],
+    [
+     -0.57,
+     0.8
+    ],
+    [
+     -1.15,
+     -0.35
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "fiori di ciliegio",
+   "materiale": "Palette.*001",
+   "facce": [
+    184,
+    184
+   ],
+   "scatola": [
+    [
+     0.5,
+     0.65
+    ],
+    [
+     0.25,
+     0.55
+    ],
+    [
+     1.47,
+     2.12
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "Palette.*002",
+   "facce": [
+    12,
+    12
+   ],
+   "nota": "vetro del mirino",
+   "scatola": [
+    [
+     -0.16,
+     0.16
+    ],
+    [
+     0.95,
+     1.17
+    ],
+    [
+     0.91,
+     1.1
+    ]
+   ]
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "Palette.*002",
+   "facce": [
+    3300,
+    3350
+   ],
+   "scatola": [
+    [
+     -0.53,
+     0.53
+    ],
+    [
+     0.4,
+     1.3
+    ],
+    [
+     0.57,
+     2.57
+    ]
+   ]
+  },
+  {
+   "gruppo": "pale",
+   "nodo": "Elica",
+   "facce": [
+    3300,
+    3400
+   ],
+   "colore": "#4b342b",
+   "ruvido": 0.5,
+   "vernice": true,
+   "scatola": [
+    [
+     -1.7,
+     1.7
+    ],
+    [
+     -1.65,
+     1.75
+    ],
+    [
+     -2.48,
+     -2.13
+    ]
+   ]
+  },
+  {
+   "gruppo": "ogive",
+   "nodo": "Elica",
+   "facce": [
+    1260,
+    1290
+   ],
+   "colore": "#4b342b",
+   "ruvido": 0.45,
+   "vernice": true,
+   "scatola": [
+    [
+     -0.32,
+     0.32
+    ],
+    [
+     -0.3,
+     0.4
+    ],
+    [
+     -2.93,
+     -2.03
+    ]
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "materiale": "paint",
+   "facce": [
+    7000,
+    8000
+   ],
+   "scatola": [
+    [
+     -2.2,
+     2.2
+    ],
+    [
+     0.15,
+     0.31
+    ],
+    [
+     5.37,
+     5.97
+    ]
+   ]
+  },
+  {
+   "gruppo": "timone",
+   "nodo": "Timone",
+   "materiale": "paint",
+   "facce": [
+    8300,
+    8600
+   ],
+   "scatola": [
+    [
+     -0.08,
+     0.08
+    ],
+    [
+     -0.15,
+     1.95
+    ],
+    [
+     5.72,
+     6.82
+    ]
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    8000,
+    8700
+   ],
+   "scatola": [
+    [
+     2.6,
+     5.05
+    ],
+    [
+     -0.35,
+     0.15
+    ],
+    [
+     0.57,
+     1.47
+    ]
+   ]
+  },
+  {
+   "gruppo": "flap",
+   "nodo": "Flap",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    6900,
+    7200
+   ],
+   "scatola": [
+    [
+     0.7,
+     2.7
+    ],
+    [
+     -0.65,
+     -0.15
+    ],
+    [
+     0.87,
+     1.82
+    ]
+   ]
+  },
+  {
+   "gruppo": "portelli",
+   "nodo": "Portello",
+   "lati": "dx",
+   "materiale": "Palette",
+   "facce": [
+    12,
+    12
+   ],
+   "nota": "portello interno: a carrello su sparisce",
+   "scatola": [
+    [
+     0.7,
+     0.95
+    ],
+    [
+     -1.0,
+     -0.55
+    ],
+    [
+     -0.48,
+     0.27
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "facce": [
+    96,
+    96
+   ],
+   "colore": "#8d928f",
+   "ruvido": 0.6,
+   "nota": "portello della gamba",
+   "scatola": [
+    [
+     1.865,
+     1.885
+    ],
+    [
+     -2.05,
+     -0.35
+    ],
+    [
+     -0.99,
+     -0.08
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nodo": "Carrello",
+   "lati": "dx",
+   "materiale": "Palette",
+   "facce": [
+    36,
+    2240
+   ],
+   "scatola": [
+    [
+     1.58,
+     1.9
+    ],
+    [
+     -2.05,
+     -0.35
+    ],
+    [
+     -0.99,
+     -0.08
+    ]
+   ]
+  },
+  {
+   "gruppo": "ruotino",
+   "nodo": "Carrello_coda",
+   "materiale": "Palette",
+   "scatola": [
+    [
+     -0.06,
+     0.06
+    ],
+    [
+     -0.65,
+     -0.25
+    ],
+    [
+     6.22,
+     6.52
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "materiale": "paint",
+   "facce": [
+    45000,
+    47000
+   ],
+   "scatola": [
+    [
+     -0.74,
+     0.74
+    ],
+    [
+     -0.95,
+     1.15
+    ],
+    [
+     -2.28,
+     6.87
+    ]
+   ]
+  },
+  {
+   "gruppo": "cofano",
+   "materiale": "paint",
+   "facce": [
+    1040,
+    1070
+   ],
+   "scatola": [
+    [
+     -0.46,
+     0.46
+    ],
+    [
+     -0.45,
+     0.53
+    ],
+    [
+     -2.28,
+     -2.13
+    ]
+   ]
+  },
+  {
+   "gruppo": "mento",
+   "materiale": "paint",
+   "facce": [
+    190,
+    1600
+   ],
+   "scatola": [
+    [
+     -0.27,
+     0.27
+    ],
+    [
+     -0.95,
+     -0.45
+    ],
+    [
+     -1.63,
+     -0.43
+    ]
+   ]
+  },
+  {
+   "gruppo": "raccordi",
+   "materiale": "paint",
+   "facce": [
+    2400,
+    2500
+   ],
+   "scatola": [
+    [
+     -1.6,
+     1.6
+    ],
+    [
+     -0.75,
+     -0.15
+    ],
+    [
+     -1.03,
+     3.02
+    ]
+   ]
+  },
+  {
+   "gruppo": "deriva",
+   "materiale": "paint",
+   "facce": [
+    7400,
+    7700
+   ],
+   "scatola": [
+    [
+     -0.08,
+     0.08
+    ],
+    [
+     0.2,
+     1.95
+    ],
+    [
+     4.47,
+     6.02
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "materiale": "paint",
+   "facce": [
+    40000,
+    42000
+   ],
+   "scatola": [
+    [
+     -5.45,
+     5.45
+    ],
+    [
+     -0.8,
+     0.2
+    ],
+    [
+     -0.83,
+     1.97
+    ]
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "materiale": "paint",
+   "facce": [
+    18000,
+    19000
+   ],
+   "scatola": [
+    [
+     -2.3,
+     2.3
+    ],
+    [
+     0.15,
+     0.35
+    ],
+    [
+     4.52,
+     5.97
+    ]
+   ]
+  },
+  {
+   "gruppo": "presa",
+   "materiale": "Palette.*003",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -0.85,
+     0.45
+    ],
+    [
+     -2.28,
+     -1.33
+    ]
+   ]
+  },
+  {
+   "gruppo": "motore",
+   "scatola": [
+    [
+     -0.38,
+     0.38
+    ],
+    [
+     -0.35,
+     0.5
+    ],
+    [
+     -2.23,
+     -1.83
+    ]
+   ]
+  },
+  {
+   "gruppo": "scarichi",
+   "facce": [
+    48,
+    48
+   ],
+   "scatola": [
+    [
+     -0.78,
+     0.78
+    ],
+    [
+     -0.47,
+     0.59
+    ],
+    [
+     -1.08,
+     -0.78
+    ]
+   ]
+  },
+  {
+   "gruppo": "cannoni",
+   "scatola": [
+    [
+     -2.35,
+     2.35
+    ],
+    [
+     -0.4,
+     -0.2
+    ],
+    [
+     -0.98,
+     -0.43
+    ]
+   ]
+  },
+  {
+   "gruppo": "telaio",
+   "facce": [
+    320,
+    880
+   ],
+   "colore": "#33402F",
+   "ruvido": 0.6,
+   "vernice": true,
+   "scatola": [
+    [
+     -0.54,
+     0.54
+    ],
+    [
+     0.45,
+     1.27
+    ],
+    [
+     0.59,
+     2.57
+    ]
+   ]
+  },
+  {
+   "gruppo": "telaio",
+   "facce": [
+    40,
+    130
+   ],
+   "colore": "#33402F",
+   "ruvido": 0.6,
+   "vernice": true,
+   "scatola": [
+    [
+     -0.35,
+     0.35
+    ],
+    [
+     0.9,
+     1.27
+    ],
+    [
+     0.59,
+     2.57
+    ]
+   ]
+  },
+  {
+   "gruppo": "mirino",
+   "scatola": [
+    [
+     -0.16,
+     0.16
+    ],
+    [
+     0.87,
+     1.17
+    ],
+    [
+     0.77,
+     1.12
+    ]
+   ]
+  },
+  {
+   "gruppo": "cruscotto",
+   "facce": [
+    12,
+    12
+   ],
+   "scatola": [
+    [
+     -0.35,
+     0.35
+    ],
+    [
+     0.57,
+     0.87
+    ],
+    [
+     0.9,
+     0.99
+    ]
+   ]
+  },
+  {
+   "gruppo": "vasca",
+   "facce": [
+    1080,
+    1090
+   ],
+   "colore": "#5C6B4E",
+   "ruvido": 0.75,
+   "rovescia": true,
+   "scatola": [
+    [
+     -0.66,
+     0.66
+    ],
+    [
+     -0.52,
+     0.6
+    ],
+    [
+     0.82,
+     1.97
+    ]
+   ]
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -0.4,
+     1.05
+    ],
+    [
+     0.77,
+     2.12
+    ]
+   ]
+  },
+  {
+   "gruppo": "luci",
+   "facce": [
+    72,
+    72
+   ],
+   "scatola": [
+    [
+     -5.4,
+     5.4
+    ],
+    [
+     0.05,
+     0.2
+    ],
+    [
+     0.07,
+     6.62
+    ]
+   ]
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -5.45,
+     5.45
+    ],
+    [
+     -1.05,
+     1.75
+    ],
+    [
+     -2.33,
+     6.97
+    ]
+   ]
+  }
+ ],
  "elica": {
   "centro": [
    0,
-   -0.46,
-   -2.75
+   0.044,
+   -2.33
   ],
-  "raggio": 1.65,
-  "z": -2.55,
+  "raggio": 1.64,
   "pale": 4,
   "verso": 1
  },
- "carrello": {},
- "superfici": {
-  "Alettone_dx": {
-   "tratti": [
-    {
-     "a": [
-      2.56,
-      0,
-      1.0
-     ],
-     "b": [
-      4.75,
-      0,
-      0.75
-     ],
-     "a_dietro": [
-      2.56,
-      0,
-      1.75
-     ],
-     "b_dietro": [
-      4.75,
-      0,
-      1.4
-     ]
-    }
-   ]
+ "superfici": {},
+ "carrello": {
+  "Carrello_dx": {
+   "perno": [
+    1.8,
+    -0.39,
+    -0.41
+   ],
+   "gamba": [
+    -0.1,
+    -1.31,
+    -0.24
+   ],
+   "chiuso": {
+    "lato": 84,
+    "piega": -10.4,
+    "torsione": 0
+   }
   },
-  "Flap_dx": {
-   "tratti": [
-    {
-     "a": [
-      1.0,
-      0,
-      1.05
-     ],
-     "b": [
-      2.572,
-      0,
-      1.01
-     ],
-     "a_dietro": [
-      1.0,
-      0,
-      1.95
-     ],
-     "b_dietro": [
-      2.572,
-      0,
-      1.75
-     ]
-    }
-   ]
+  "Portello_dx": {
+   "perno": [
+    0.85,
+    -0.63,
+    -0.11
+   ],
+   "chiuso": {
+    "piega": 0
+   },
+   "sparisce": true
   },
-  "Equilibratore": {
-   "specchio": true,
-   "tratti": [
-    {
-     "a": [
-      0.36,
-      0,
-      5.27
-     ],
-     "b": [
-      2.0,
-      0,
-      5.27
-     ],
-     "a_dietro": [
-      0.36,
-      0,
-      5.8
-     ],
-     "b_dietro": [
-      2.0,
-      0,
-      5.8
-     ],
-     "mezza_altezza": 0.12
-    }
-   ]
-  },
-  "Timone": {
-   "asse": "y",
-   "tratti": [
-    {
-     "a": [
-      0,
-      0.02,
-      5.65
-     ],
-     "b": [
-      0,
-      1.25,
-      5.65
-     ],
-     "a_dietro": [
-      0,
-      0.02,
-      6.4
-     ],
-     "b_dietro": [
-      0,
-      1.25,
-      6.3
-     ],
-     "mezza_altezza": 0.12
-    }
-   ]
+  "Carrello_coda": {
+   "perno": [
+    0,
+    -0.28,
+    6.32
+   ],
+   "chiuso": {
+    "piega": 70
+   },
+   "sparisce": true
   }
  },
- "triangoli": {
-  "Corpo": 30200,
-  "Elica": 4000,
-  "Alettone_dx": 900,
-  "Flap_dx": 900,
-  "Equilibratore": 1200,
-  "Timone": 900,
-  "lontano": 2300
+ "fodera": [
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.8
+    ],
+    [
+     -0.95,
+     1.15
+    ],
+    [
+     -2.15,
+     2.87
+    ]
+   ],
+   "colore": "#5C6B4E",
+   "dentro": 0.012,
+   "triangoli": 1650
+  }
+ ],
+ "ritocchi": [
+  {
+   "gruppo": "fusoliera",
+   "nota": "il bordo dell'abitacolo era a scalini",
+   "scatola": [
+    [
+     0,
+     0.56
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     0.82,
+     2.57
+    ]
+   ],
+   "orlo": 14
+  }
+ ],
+ "cruscotto": {
+  "disegno": "giappone",
+  "scatola": [
+   [
+    -0.35,
+    0.35
+   ],
+   [
+    0.57,
+    0.87
+   ],
+   [
+    0.9,
+    0.99
+   ]
+  ],
+  "alto": 0.85,
+  "largo": 0.68
  },
+ "triangoli": {
+  "fusoliera": 8200,
+  "cofano": 500,
+  "mento": 800,
+  "raccordi": 1100,
+  "deriva": 1100,
+  "timone": 900,
+  "ali": 6300,
+  "coda": 1500,
+  "presa": 400,
+  "motore": 1600,
+  "scarichi": 500,
+  "cannoni": 700,
+  "telaio": 1800,
+  "mirino": 120,
+  "cruscotto": 12,
+  "vasca": 500,
+  "cabina": 700,
+  "luci": 216,
+  "particolari": 400,
+  "ruotino": 700,
+  "pale": 1600,
+  "ogive": 700,
+  "equilibratore": 900,
+  "alettoni": 900,
+  "flap": 900,
+  "portelli": 24,
+  "carrello": 1700,
+  "vetro": 1200,
+  "lontano": 2800
+ },
+ "lontano": [
+  "fusoliera",
+  "cofano",
+  "mento",
+  "raccordi",
+  "deriva",
+  "timone",
+  "ali",
+  "coda",
+  "equilibratore",
+  "alettoni",
+  "flap"
+ ],
  "texture": 4096,
- "ruvido": 0.55,
+ "ruvido": 0.6,
  "normali_esatte": true,
  "livrea": {
   "nome": "302° Kokutai, Atsugi, 1945",
   "classi": {
-   "verde": "#262b29",
-   "argento": "#8a8c8c",
-   "bianco": "#e6e6e2",
-   "rosso": "#c03038",
-   "giallo": "#e8a838",
-   "ogiva": "#6e3034",
-   "bruno": "#3d2f2c"
+   "verde": "#33402f",
+   "grigio": "#8d928f"
   },
-  "cancella": {
-   "classi": [
-    "bianco",
-    "rosso",
-    "argento"
-   ],
-   "zone": [
-    {
-     "x": [
-      0,
-      6
-     ],
-     "y": [
-      -1.3,
-      0.6
-     ],
-     "z": [
-      -2.5,
-      6.4
-     ],
-     "su": [
-      -0.35,
-      1.1
-     ],
-     "sfuma_su": 0.1
-    },
-    {
-     "x": [
-      0,
-      2.3
-     ],
-     "z": [
-      2.4,
-      6.4
-     ],
-     "su": [
-      -0.35,
-      1.1
-     ],
-     "sfuma_su": 0.1
-    },
-    {
-     "x": [
-      2.7,
-      4.15
-     ],
-     "z": [
-      -0.4,
-      1.05
-     ],
-     "pari": 1,
-     "piana": 0.4,
-     "sfuma": 0.06
-    },
-    {
-     "x": [
-      0.3,
-      0.8
-     ],
-     "y": [
-      -0.8,
-      0.4
-     ],
-     "z": [
-      2.4,
-      3.65
-     ],
-     "pari": 1,
-     "piana": 0.4,
-     "sfuma": 0.05
-    },
-    {
-     "x": [
-      0,
-      0.2
-     ],
-     "y": [
-      0.4,
-      0.92
-     ],
-     "z": [
-      4.7,
-      6.2
-     ],
-     "liscia": true
-    },
-    {
-     "x": [
-      0.8,
-      2.8
-     ],
-     "z": [
-      0.8,
-      1.7
-     ],
-     "pari": 0.8,
-     "sfuma": 0.05
-    },
-    {
-     "x": [
-      0.3,
-      0.7
-     ],
-     "y": [
-      -0.5,
-      -0.1
-     ],
-     "z": [
-      3.85,
-      4.35
-     ],
-     "liscia": true
-    },
-    {
-     "x": [
-      0,
-      0.9
-     ],
-     "y": [
-      -1.3,
-      0.5
-     ],
-     "z": [
-      -2.55,
-      -0.5
-     ],
-     "pari": 0.7,
-     "sfuma": 0.1
-    }
-   ]
-  },
+  "forza": 0.0,
+  "macchie": 0.14,
   "zone": [
    {
     "colore": "#33402F"
@@ -446,39 +1142,369 @@
     "onda": 0.02
    },
    {
-    "colore": "#4b342b",
-    "raggio": [
-     -0.46,
-     0.42
+    "nota": "fianchi bassi della fusoliera",
+    "colore": "#8d928f",
+    "x": [
+     0,
+     0.75
+    ],
+    "y": [
+     -1,
+     -0.52
     ],
     "z": [
-     -3.4,
-     -2.545
+     -2.3,
+     1.2
+    ],
+    "onda": 0.02,
+    "sfuma": 0.04,
+    "su": [
+     -1.1,
+     0.3
     ]
+   },
+   {
+    "colore": "#8d928f",
+    "x": [
+     0,
+     0.6
+    ],
+    "y": [
+     -1,
+     -0.42
+    ],
+    "z": [
+     1.2,
+     5.2
+    ],
+    "onda": 0.02,
+    "sfuma": 0.04,
+    "su": [
+     -1.1,
+     0.3
+    ]
+   },
+   {
+    "nota": "antiriflesso davanti alla cabina",
+    "colore": "#22242A",
+    "su": [
+     0.62,
+     2
+    ],
+    "sfuma_su": 0.06,
+    "x": [
+     0,
+     0.5
+    ],
+    "y": [
+     0.2,
+     1.2
+    ],
+    "z": [
+     -2.3,
+     0.72
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "nota": "bordo d'attacco giallo, segno di riconoscimento",
+    "colore": "#C98F22",
+    "x": [
+     0.78,
+     2.75
+    ],
+    "y": [
+     -0.9,
+     -0.03
+    ],
+    "z": [
+     -1.1,
+     -0.3
+    ],
+    "pianta": [
+     [
+      0.7,
+      -1.1
+     ],
+     [
+      2.75,
+      -1.1
+     ],
+     [
+      2.75,
+      -0.42
+     ],
+     [
+      0.7,
+      -0.6
+     ]
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "nota": "elica e ogiva marroni, punte gialle",
+    "colore": "#4b342b",
+    "raggio": [
+     0.044,
+     1.8,
+     0,
+     0.5
+    ],
+    "z": [
+     -2.7,
+     -2.17
+    ],
+    "sfuma": 0.004
    },
    {
     "colore": "#4b342b",
     "raggio": [
-     -0.46,
-     1.8
+     0.044,
+     1.8,
+     0,
+     0.62
     ],
     "z": [
-     -3.4,
-     -2.6
-    ]
+     -2.7,
+     -2.1
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#4b342b",
+    "raggio": [
+     0.044,
+     0.5
+    ],
+    "z": [
+     -3,
+     -2.26
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "colore": "#4b342b",
+    "raggio": [
+     0.044,
+     0.34
+    ],
+    "z": [
+     -3,
+     -2.05
+    ],
+    "sfuma": 0.004
    },
    {
     "colore": "#D9A520",
     "raggio": [
-     -0.46,
+     0.044,
      1.8,
      0,
      1.5
     ],
     "z": [
-     -3.1,
-     -2.5
+     -2.7,
+     -2.1
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "montanti visti da dentro",
+    "colore": "#5C6B4E",
+    "x": [
+     0,
+     0.54
+    ],
+    "y": [
+     0.42,
+     1.3
+    ],
+    "z": [
+     0.55,
+     2.6
+    ],
+    "sfuma": 0.004,
+    "dentro": 0.55
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     0.7,
+     2.7,
+     4.7
+    ],
+    "davanti": [
+     -0.71,
+     -0.54,
+     -0.34
+    ],
+    "dietro": [
+     1.78,
+     1.41,
+     1.02
     ]
+   },
+   {
+    "x": [
+     0,
+     1.0,
+     2.2
+    ],
+    "davanti": [
+     4.55,
+     4.8,
+     5.3
+    ],
+    "dietro": [
+     5.93,
+     5.93,
+     5.85
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.13,
+     0.33,
+     0.56
+    ],
+    "dove": {
+     "x": [
+      0.72,
+      5.2
+     ],
+     "y": [
+      -0.75,
+      0.25
+     ],
+     "z": [
+      -0.8,
+      1.4
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.05,
+     1.6,
+     2.1,
+     2.65,
+     3.2,
+     3.75,
+     4.3,
+     4.85
+    ],
+    "dove": {
+     "x": [
+      0.72,
+      5.3
+     ],
+     "y": [
+      -0.75,
+      0.25
+     ],
+     "z": [
+      -0.7,
+      1.3
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -1.1,
+     -0.42,
+     0.15,
+     0.62,
+     2.62,
+     3.2,
+     3.9,
+     4.6,
+     5.4,
+     6.2
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.74
+     ],
+     "y": [
+      -1,
+      1.2
+     ],
+     "z": [
+      -2,
+      6.6
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.45,
+     0.05,
+     0.5
+    ],
+    "dove": {
+     "x": [
+      0.15,
+      0.74
+     ],
+     "z": [
+      -1.9,
+      5.9
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.5,
+     0.95,
+     1.4,
+     1.85
+    ],
+    "dove": {
+     "x": [
+      0.15,
+      2.3
+     ],
+     "y": [
+      0.1,
+      0.4
+     ],
+     "z": [
+      4.5,
+      6
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.55,
+     0.95,
+     1.35,
+     1.65
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.09
+     ],
+     "y": [
+      0.35,
+      1.9
+     ],
+     "z": [
+      4.5,
+      6.7
+     ]
+    }
    }
   ],
   "insegne": [
@@ -486,10 +1512,10 @@
     "forma": "hinomaru",
     "lato": "sopra",
     "centro": [
-     3.42,
-     0.3
+     3.9,
+     0.28
     ],
-    "misura": 1.12,
+    "misura": 1.22,
     "bordo": 0.06,
     "specchio": true
    },
@@ -497,21 +1523,27 @@
     "forma": "hinomaru",
     "lato": "sotto",
     "centro": [
-     3.42,
-     0.3
+     3.9,
+     0.28
     ],
-    "misura": 1.0,
+    "misura": 1.1,
     "specchio": true
    },
    {
     "forma": "hinomaru",
     "lato": "fianchi",
     "centro": [
-     3.02,
-     -0.22
+     3.29,
+     0.0
     ],
-    "misura": 1.0,
-    "bordo": 0.06
+    "misura": 1.12,
+    "bordo": 0.06,
+    "solo": {
+     "x": [
+      0.2,
+      0.75
+     ]
+    }
    },
    {
     "forma": "testo",
@@ -519,212 +1551,257 @@
     "colore": "#D9D8D0",
     "lato": "fianchi",
     "centro": [
-     5.42,
-     0.66
+     5.72,
+     1.2
     ],
-    "misura": 0.98,
-    "grassetto": 0.05
+    "misura": 1.05,
+    "grassetto": 0.05,
+    "solo": {
+     "x": [
+      0,
+      0.1
+     ]
+    }
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#8E918F",
+  "scaglie": 0.4,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     0.72,
+     0.2,
+     -0.85
+    ],
+    "lungo": 1.8,
+    "largo": 0.16,
+    "forza": 0.55
+   },
+   {
+    "da": [
+     0.7,
+     -0.1,
+     -0.85
+    ],
+    "lungo": 1.8,
+    "largo": 0.14,
+    "forza": 0.5
    }
   ],
-  "tieni": [
+  "consumo": [
    {
-    "classi": [
-     "giallo"
-    ],
-    "x": [
-     0.6,
-     2.7
-    ],
-    "z": [
-     -1.1,
-     -0.3
-    ]
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.7,
+      5.3
+     ],
+     "z": [
+      -0.8,
+      -0.2
+     ],
+     "y": [
+      -0.75,
+      0.25
+     ]
+    },
+    "quanto": 0.18
    },
    {
-    "classi": [
-     "giallo"
-    ],
-    "x": [
-     0,
-     0.2
-    ],
-    "y": [
-     0.85,
-     1.5
-    ],
-    "z": [
-     4.9,
-     6.3
-    ]
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      0.7,
+      1.8
+     ],
+     "z": [
+      -0.6,
+      1.8
+     ],
+     "y": [
+      -0.75,
+      0.1
+     ]
+    },
+    "quanto": 0.22
    },
    {
-    "classi": [
-     "argento"
-    ],
-    "x": [
-     0.42,
-     1.1
-    ],
-    "y": [
-     -1.1,
-     -0.62
-    ],
-    "z": [
-     1.0,
-     1.95
-    ]
+    "dove": {
+     "x": [
+      0,
+      0.75
+     ],
+     "y": [
+      -0.9,
+      1.0
+     ],
+     "z": [
+      -2.3,
+      0.4
+     ]
+    },
+    "quanto": 0.14
+   },
+   {
+    "dove": {
+     "su": [
+      0.2,
+      2
+     ],
+     "x": [
+      0.15,
+      2.3
+     ],
+     "y": [
+      0.1,
+      0.4
+     ],
+     "z": [
+      4.5,
+      6
+     ]
+    },
+    "quanto": 0.14
    }
-  ],
-  "sopra": [
-   {
-    "classi": [
-     "argento"
-    ],
-    "colore": "#1b252c",
-    "lucido": 0.1,
-    "forza": 0.3,
-    "x": [
-     0,
-     0.56
-    ],
-    "y": [
-     0.08,
-     0.75
-    ],
-    "z": [
-     0.35,
-     2.42
-    ]
-   },
-   {
-    "colore": "#23262a",
-    "forza": 0.5,
-    "x": [
-     1.7,
-     1.9
-    ],
-    "z": [
-     -1.6,
-     -0.75
-    ]
-   },
-   {
-    "colore": "#23262a",
-    "forza": 0.5,
-    "x": [
-     3.7,
-     3.9
-    ],
-    "z": [
-     -1.4,
-     -0.5
-    ]
-   }
-  ],
-  "metallo": 0,
-  "forza": 0.9,
-  "macchie": 0.12,
-  "tagli": {
-   "taglio": "#33402F",
-   "sotto": "#8d928f",
-   "vano": "#5E8283"
-  }
+  ]
  },
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://www.meshy.ai/posts/01a20fc9-697c-737a-8abc-d44ac2d9a7a4 «Japanese Fighter Over Landscape», Community di Meshy. Pale dell'elica dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "Marlowe Barlow (Community di Meshy); pale: Davide Tornese, con Meshy",
+   "origine": "https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513 «Mitsubishi J2M3 Raiden «Jack»»",
+   "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta j2m.json: lunghezza vera, pelle tesa, tolto il filo dell'antenna, quattro pale, superfici mobili sui perni, versione da lontano.",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta j2m.json: messo in linea di volo, tolti fulmini, fiori, coccarde, numero e filo d'antenna appoggiati, strumenti sul cruscotto, parti mobili sui perni, carrello che ruota, meno triangoli, versione da lontano."
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, dischi rossi e codice disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "Marlowe Barlow (Community di Meshy)",
-   "licenza": "cc0"
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ],
  "scheda": {
-  "versione": 1,
+  "versione": 2,
   "dal": "1944-02-01",
   "al": "1945-08-31",
   "licenza": "cc0",
-  "tettuccio": "opaco",
+  "tettuccio": "trasparente",
   "uso": "caccia giapponese degli ultimi due anni: solo missioni del 1944 e 1945",
   "lontano_da": 400,
-  "elica_raggio": 1.65,
-  "mozzo": 0.36,
+  "elica_raggio": 1.64,
+  "mozzo": 0.3,
   "elica_pale": 4,
   "punti": {
-  "coda": [[0.0, 1.89, 6.22]],
-  "muso": [[0.0, 0.84, -0.56]],
-  "ala": [[2.97, 0.16, 1.57]],
-  "dorso": [[0.27, 1.15, 3.51]],
+   "occhi": [
+    [
+     0,
+     0.93,
+     1.59
+    ]
+   ],
    "bocche": [
     [
-     1.8,
-     -0.9,
-     -1.45
+     1.95,
+     -0.32,
+     -0.66
     ],
     [
-     -1.8,
-     -0.9,
-     -1.45
+     -1.95,
+     -0.32,
+     -0.66
     ],
     [
-     3.8,
-     -0.8,
-     -1.1
+     2.28,
+     -0.27,
+     -0.94
     ],
     [
-     -3.8,
-     -0.8,
-     -1.1
+     -2.28,
+     -0.27,
+     -0.94
     ]
    ],
    "scarichi": [
     [
-     0.68,
-     -0.35,
-     -0.85
+     0.72,
+     0.21,
+     -0.83
     ],
     [
-     -0.68,
-     -0.35,
-     -0.85
+     -0.72,
+     0.21,
+     -0.83
     ]
    ],
    "luci": [
     [
-     5.35,
-     -0.65,
-     0.25
+     5.34,
+     0.15,
+     0.15
     ],
     [
-     -5.35,
-     -0.65,
-     0.25
+     -5.34,
+     0.15,
+     0.15
     ],
     [
      0,
-     -0.4,
-     6.35
+     0.13,
+     6.58
     ]
    ],
    "carichi": [
     [
      0,
-     -1.2,
-     0.2
+     -0.9,
+     0.27
+    ]
+   ],
+   "dorso": [
+    [
+     0.27,
+     1.73,
+     3.44
+    ]
+   ],
+   "ala": [
+    [
+     2.43,
+     0.8,
+     1.5
+    ]
+   ],
+   "muso": [
+    [
+     0,
+     1.4,
+     -0.53
+    ]
+   ],
+   "coda": [
+    [
+     0,
+     2.29,
+     6.64
     ]
    ]
   },
   "da_rifare": [
-   "Il tettuccio è opaco: il pilota non si vede.",
-   "Il carrello non c'è: per un decollo o un atterraggio serve un modello migliore."
+   "Codice ヨD-1195 del 302° Kokutai; il giallo sulle ali è il segno di riconoscimento in uso nel 1944-45."
   ],
-  "carrello": "non modellato: vola sempre con le ruote dentro"
+  "fonti": {
+   "misure": "Apertura 10,80 m, lunghezza 9,70 m (J2M3)"
+  }
  }
 }
