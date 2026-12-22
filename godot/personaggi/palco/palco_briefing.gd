@@ -43,18 +43,18 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 
 
 ## Entra chi deve dire la battuta e comincia a parlare.
-func presenta(battuta: StringName, lingua: String = "") -> void:
-	var b: Battuta = Battuta.carica(battuta, lingua)
+func presenta(battuta: StringName) -> void:
+	var b: Battuta = Battuta.carica(battuta)
 	if b == null:
 		finito.emit.call_deferred()
 		return
 	salta()
 	if b.movimenti == null:   # chi parla non ha un volto: resta il fondale con la voce fuori campo
 		_senza_volto()
-		_voce.parla(battuta, lingua)
+		_voce.parla(battuta)
 		return
 	metti(b.chi)
-	personaggio.parla(battuta, lingua)
+	personaggio.parla(battuta)
 
 
 ## Mette in scena un personaggio, zitto.

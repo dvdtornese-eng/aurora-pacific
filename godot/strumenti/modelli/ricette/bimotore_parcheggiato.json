@@ -1,0 +1,225 @@
+{
+ "id": "bimotore_parcheggiato",
+ "categoria": "edificio",
+ "nome": "Bombardiere G4M parcheggiato",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op1-m3 (Roi): un bimotore fermo sulla piazzola. Rovina: bruciato al centro, restano coda e punte delle ali.",
+ "origine": {
+  "avanti": "y",
+  "destra": "x",
+  "alto": "z",
+  "impenna": 4.5,
+  "tappa": true,
+  "togli": [
+   {
+    "y": [
+     9.72,
+     20
+    ]
+   },
+   {
+    "y": [
+     -20,
+     -9.56
+    ]
+   }
+  ]
+ },
+ "triangoli": {
+  "vicino": 6800,
+  "lontano": 795,
+  "rovina_base": 3600,
+  "rovina": 9500
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 600,
+ "sporge": 0.1,
+ "raggio": 0.4,
+ "ombra_m": 2,
+ "lontano_cuoci": [
+  0.3,
+  1.2
+ ],
+ "livrea": {
+  "chiaro": 0.95,
+  "dettaglio": 0.6,
+  "zone": [
+   {
+    "colore": "#35604A",
+    "luce": [
+     0.16,
+     2
+    ],
+    "y": [
+     -9.4,
+     -7.0
+    ],
+    "z": [
+     3.0,
+     5.0
+    ],
+    "forza": 0.95
+   },
+   {
+    "colore": "#22282A",
+    "x": [
+     -0.75,
+     0.75
+    ],
+    "y": [
+     3.9,
+     6.5
+    ],
+    "z": [
+     4.0,
+     5.0
+    ],
+    "forza": 0.7,
+    "ruvido": 0.2
+   },
+   {
+    "colore": "#22282A",
+    "x": [
+     -0.75,
+     0.75
+    ],
+    "y": [
+     1.7,
+     3.0
+    ],
+    "z": [
+     4.25,
+     5.2
+    ],
+    "forza": 0.7,
+    "ruvido": 0.2
+   },
+   {
+    "colore": "#1D1D1D",
+    "z": [
+     -0.1,
+     1.35
+    ],
+    "y": [
+     2.6,
+     4.4
+    ],
+    "forza": 0.9,
+    "ruvido": 0.95
+   },
+   {
+    "colore": "#1D1D1D",
+    "z": [
+     -0.1,
+     0.62
+    ],
+    "y": [
+     -7,
+     -5
+    ],
+    "forza": 0.9,
+    "ruvido": 0.95
+   },
+   {
+    "colore": "#5A3A2C",
+    "y": [
+     6.35,
+     7.6
+    ],
+    "x": [
+     1.5,
+     5
+    ],
+    "forza": 0.95,
+    "ruvido": 0.55
+   },
+   {
+    "colore": "#5A3A2C",
+    "y": [
+     6.35,
+     7.6
+    ],
+    "x": [
+     -5,
+     -1.5
+    ],
+    "forza": 0.95,
+    "ruvido": 0.55
+   }
+  ],
+  "colature": "#4A4538",
+  "sabbia": "#9C8E72"
+ },
+ "rovina": {
+  "seme": 11,
+  "colpi": [
+   [
+    0,
+    2.5,
+    6.5
+   ],
+   [
+    3.5,
+    2.5,
+    3.5
+   ],
+   [
+    -3,
+    2,
+    3
+   ]
+  ],
+  "tetto_da": 3.4,
+  "spessore": 0.05,
+  "celle": [
+   1.5,
+   1.5,
+   1.3
+  ],
+  "soglia": 0.35,
+  "travi": {
+   "asse": 1,
+   "passo": 50,
+   "mezza": 0.01,
+   "passo_corto": 50,
+   "mezza_corta": 0.01
+  },
+  "cede": 1.4,
+  "storce": 0.7,
+  "affonda": 1.7,
+  "macerie": 0.8,
+  "macerie_sparse": 1.2,
+  "suolo": 0.05
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Emerald Warbird», il G4M fatto con Meshy sull'account di Davide, nella versione del gioco web (giocatore-g3m.glb e carrello-g3m.glb)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/aereo_a_terra.py e prepara_edificio.py): carrello fuori, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Texture dello stesso modello; sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Viene dalla versione leggera del gioco web: quando il G4M sarà rifatto dall'originale (oggi su iCloud) va rigenerato.",
+  "Le mitragliere di prua e di coda sono senza canna, come smontate: quelle dell'originale leggero erano due spilli."
+ ],
+ "fonti": {
+  "misure": "G4M1: 25 x 20 m [DA VERIFICARE]"
+ },
+ "lontano_voxel": 0.08,
+ "scala": 1.0,
+ "briciole": 1.2
+}

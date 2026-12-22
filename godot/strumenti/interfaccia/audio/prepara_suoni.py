@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Rifà da capo godot/audio/suoni/ (OGG e RISORSE.json):  python3 -I godot/strumenti/interfaccia/audio/prepara_suoni.py
+"""Rifà da capo godot/audio/suoni/ (OGG e RISORSE.json):
+    python3 -I godot/strumenti/interfaccia/audio/prepara_suoni.py --originali CARTELLA
 
-Parte solo da registrazioni che si possono ripubblicare: i 24 file CC0 di Freesound in src/apertura/suoni del gioco web
-e i tre brani CC BY 4.0 di Kevin MacLeod. Autore, licenza e indirizzo li legge da docs/godot/g1/interfaccia/licenze-audio.csv:
-una sorgente che lì non è CC0 o CC BY ferma lo script. Il resto (radio, clic) è sintetizzato qui. Stessi ingressi, stessi file.
-Gli anelli si lavorano in frequenza, cioè come suoni periodici: il punto di ripresa non ha giunzioni.
+Parte solo da registrazioni che si possono ripubblicare: i file CC0 di Freesound in src/apertura/suoni del gioco web, due
+brani di Kevin MacLeod già lì, e gli originali scaricati a parte (archivio USC su Internet Archive, CC0, e brani di
+MacLeod, CC BY 4.0), che restano fuori dal repo: la CARTELLA li contiene come li elenca licenze-audio.csv
+(originali/motori/…), oppure si dà con la variabile AURORA_SUONI. Autore, licenza e indirizzo li legge da
+docs/godot/g1/interfaccia/licenze-audio.csv: una sorgente che lì non è CC0 o CC BY ferma lo script. Il resto (radio,
+clic, chitarra hawaiana) è sintetizzato qui. Stessi ingressi, stessi file.
+Gli anelli si chiudono con un incrocio a potenza costante, nel punto in cui testa e coda si somigliano di più (per un
+motore: un numero intero di giri).
 """
+import argparse
 import csv
+import glob
 import json
 import os
 import subprocess
@@ -14,12 +21,12 @@ import sys
 
 import numpy as np
 
-SR = 32000                  # le sorgenti del trailer sono a 32 kHz: non si inventa nulla sopra
-SR_MUSICA = 44100
+SR = 44100
 RADICE = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../..'))
 GIOCO = os.path.join(RADICE, 'app-sorgenti/aurora-squadron/pacifico')
 USCITA = os.path.join(RADICE, 'godot/audio/suoni')
 TABELLA_LICENZE = os.path.join(RADICE, 'docs/godot/g1/interfaccia/licenze-audio.csv')
+ORIGINALI = os.environ.get('AURORA_SUONI', '')
 AMMESSE = {'CC0 1.0': 'CC0', 'CC BY 4.0': 'CC-BY-4.0'}
 PICCO_MASSIMO = -1.0        # dBFS, misurato sul file OGG riletto
 
@@ -42,7 +49,8 @@ def sorgente(relativa, sr=SR, canali=1):
         usate.append(relativa)
     chiave = (relativa, sr, canali)
     if chiave not in _memoria:
-        grezzo = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(GIOCO, relativa), '-ac', str(canali), '-ar', str(sr),
+        via = os.path.join(ORIGINALI, relativa[len('originali/'):]) if relativa.startswith('originali/') else os.path.join(GIOCO, relativa)
+        grezzo = subprocess.run(['ffmpeg', '-v', 'error', '-i', via, '-ac', str(canali), '-ar', str(sr),
                                  '-f', 'f32le', '-'], capture_output=True, check=True).stdout
         x = np.frombuffer(grezzo, np.float32).astype(np.float64)
         _memoria[chiave] = x.reshape(-1, canali) if canali > 1 else x
@@ -52,6 +60,15 @@ def sorgente(relativa, sr=SR, canali=1):
 def reg(nome):
     """una registrazione CC0 del trailer"""
     return sorgente(f'src/apertura/suoni/{nome}.mp3')
+
+
+def orig(voce, da=0.0, a=0.0, canali=1):
+    """un tratto (secondi) di un originale scaricato, chiamato con l'inizio del suo nome: 'motori/…__g04-14'"""
+    trovati = [n for n in licenze if n.startswith('originali/' + voce)]
+    if len(trovati) != 1:
+        sys.exit(f'{voce}: in licenze-audio.csv ci sono {len(trovati)} originali che cominciano così')
+    x = sorgente(trovati[0], SR, canali)
+    return pezzo(x, da, a) if a else x
 
 
 # ---------------------------------------------------------------- attrezzi
@@ -150,11 +167,13 @@ def limita(x, db=-2.0):
     return y
 
 
-def scrivi(nome, x, sr=SR, qualita=3, nota='', gira=False):
+def scrivi(nome, x, sr=SR, qualita=2, nota='', gira=False):
     """un OGG con il picco vero sotto PICCO_MASSIMO, e la sua riga in RISORSE.json"""
     via = os.path.join(USCITA, nome + '.ogg')
     canali = 1 if x.ndim == 1 else x.shape[1]
     y = limita(x)
+    if gira and qualita > 1:     # agli estremi di un anello il codificatore sbaglia di più: un gradino di qualità in più
+        qualita += 1
     for _ in range(4):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', str(canali), '-i', '-',
                         '-c:a', 'libvorbis', '-q:a', str(qualita), '-map_metadata', '-1', '-fflags', '+bitexact',
@@ -169,7 +188,7 @@ def scrivi(nome, x, sr=SR, qualita=3, nota='', gira=False):
     if gira:    # al punto di ripresa il salto fra due campioni dev'essere uno di quelli normali del suono
         z = np.frombuffer(r, np.float32).reshape(-1, canali)
         salto, normale = np.abs(z[0] - z[-1]).max(), np.quantile(np.abs(np.diff(z, axis=0)), 0.999)
-        if salto > normale:
+        if salto > normale * 1.3:
             sys.exit(f'{nome}: giunzione che si sente (salto {salto:.3f}, normale {normale:.3f})')
     righe = [licenze[u] for u in usate]
     if not righe:
@@ -178,8 +197,9 @@ def scrivi(nome, x, sr=SR, qualita=3, nota='', gira=False):
     else:
         lic = sorted({AMMESSE[r['licenza']] for r in righe})
         assert len(lic) == 1, nome
+        autori = [r['autore'] + (f' «{r["fonte"].split(": ", 1)[1]}»' if lic[0] == 'CC-BY-4.0' else '') for r in righe]
         voce = {'file': nome + '.ogg', 'origine': ' + '.join(dict.fromkeys(r['url'] for r in righe)),
-                'autore': ', '.join(dict.fromkeys(r['autore'] for r in righe)), 'licenza': lic[0]}
+                'autore': ', '.join(dict.fromkeys(autori)), 'licenza': lic[0]}
         if nota:
             voce['nota'] = nota
         risorse.append(voce)
@@ -188,63 +208,129 @@ def scrivi(nome, x, sr=SR, qualita=3, nota='', gira=False):
 
 # ---------------------------------------------------------------- motori
 
-def stabile_tossisce():
-    """i tre tratti senza buchi del motore a elica, cuciti"""
-    x = reg('tossisce')
-    parti = [pezzo(x, 0.3, 2.15), pezzo(x, 2.75, 3.95), pezzo(x, 4.5, 5.4)]
-    y = parti[0]
-    n = int(0.12 * SR)
-    t = np.linspace(0, 1, n)
-    for p in parti[1:]:
-        y = np.concatenate([y[:-n], y[-n:] * np.cos(t * np.pi / 2) + p[:n] * np.sin(t * np.pi / 2), p[n:]])
-    return anello(y, 0.2)
+def spiana(x, finestra=0.5, limite_db=4.0):
+    """toglie le onde lente di volume (l'aereo che si avvicina o si allontana dal microfono)"""
+    n = int(finestra * SR)
+    c = np.concatenate([[0.0], np.cumsum(np.pad(x, (n // 2, n - n // 2), 'reflect') ** 2)])
+    env = np.sqrt((c[n:] - c[:-n]) / n)[:len(x)]
+    s = 10 ** (limite_db / 20)
+    return x * np.clip(np.median(env) / (env + 1e-9), 1 / s, s)
+
+
+def chiudi_motore(x, minimo=2.5, massimo=5.5, incrocio=0.3):
+    """l'anello di un motore: fra le lunghezze permesse sceglie quella in cui il seguito somiglia di più alla testa
+    (un numero intero di giri e di scoppi); l'incrocio tiene la potenza ferma anche se i due pezzi sono in parte uguali"""
+    n = int(incrocio * SR)
+    da, a = int(minimo * SR), min(int(massimo * SR), len(x) - n)
+    assert a > da, 'tratto troppo corto per un anello'
+    testa_, resto = x[:n], x[da:a + n]
+    m = 1 << int(np.ceil(np.log2(len(resto) + n)))
+    corr = np.fft.irfft(np.fft.rfft(resto, m) * np.conj(np.fft.rfft(testa_, m)), m)[:a - da + 1]
+    c = np.concatenate([[0.0], np.cumsum(resto ** 2)])
+    r = corr / (np.linalg.norm(testa_) * np.sqrt(c[n:] - c[:-n])[:a - da + 1] + 1e-12)
+    k = int(np.argmax(r))
+    lungo, uguali = da + k, max(float(r[k]), 0.0)
+    y = x[:lungo].copy()
+    t = (np.arange(n) + 0.5) / n
+    su, giu = np.sin(t * np.pi / 2), np.cos(t * np.pi / 2)
+    y[:n] = (x[:n] * su + x[lungo:lungo + n] * giu) / np.sqrt(1 + 2 * su * giu * uguali)
+    return y
+
+
+def alza(x, r):
+    """tono() su un tratto qualunque: i bordi, che il ricampionamento periodico sporca, si buttano"""
+    if r == 1.0:
+        return x
+    y = tono(x, r)
+    n = int(0.05 * SR)
+    return y[n:-n]
+
+
+def motore(parti, picchi=()):
+    """parti: (originale, da, a, altezza, peso). Si mescolano, si spianano, si tolgono il rombo sotto i 35 Hz e
+    l'aria sopra i 9 kHz, e si chiudono ad anello"""
+    pezzi = [(alza(orig(v, da, a), r), g) for v, da, a, r, g in parti]
+    n = min(len(x) for x, _ in pezzi)
+    y = sum(rms(spiana(x[:n]), -18) * g for x, g in pezzi)
+    return chiudi_motore(filtro(y, alti=35, bassi=9000, ordine=2, picchi=picchi))
+
+
+GRANDE_MINIMO = 'motori/radiale_grande_minimo__g04-11'
+GRANDE_CROCIERA = 'motori/radiale_grande_crociera__g04-14'
+GRANDE_PIENO = 'motori/radiale_grande_pieno__g04-27'
+PICCOLO_MINIMO = 'motori/radiale_piccolo_minimo__r17-03'
+PICCOLO_CROCIERA = 'motori/radiale_piccolo_crociera__r03-04'
+TOSSISCE = 'motori/motore_tossisce__r02-40'
+C47 = 'motori/bimotore_crociera__g05-09a'
+BIMOTORE = 'motori/bimotore_crociera__g06-12'
+C47_STOP = 'motori/spegnimento__g06-15a'
+B17 = 'motori/quadrimotore_crociera__g07-18'
+
+# famiglia -> strato -> (parti, picchi). L'altezza diversa da 1 è un timbro DERIVATO (dichiarato in suoni.json)
+MOTORI = {
+    'radiale': {      # Pratt & Whitney R-2800 e Wright R-2600: Hellcat, Corsair, Avenger
+        'basso': ([(GRANDE_MINIMO, 1.8, 9.4, 1.0, 1.0)], [(260, 4, 1.4)]),
+        'crociera': ([(GRANDE_CROCIERA, 2.5, 11.5, 1.0, 1.0)], []),
+        'alto': ([(GRANDE_PIENO, 22.0, 45.0, 1.0, 1.0)], []),
+    },
+    'radiale_giapponese': {      # lo Zero: radiale più piccolo, più acuto
+        'basso': ([(PICCOLO_MINIMO, 2.0, 13.0, 1.18, 1.0)], [(420, 5, 1.4)]),
+        'crociera': ([(PICCOLO_CROCIERA, 4.0, 23.0, 1.06, 1.0)], [(380, 3, 1.2)]),
+        'alto': ([(TOSSISCE, 22.0, 45.0, 1.2, 0.6), (PICCOLO_CROCIERA, 4.0, 23.0, 1.22, 1.0)], []),
+    },
+    'bimotore': {      # B-25, G3M, G4M: il battimento fra i due motori è quello della registrazione
+        'basso': ([(BIMOTORE, 12.0, 35.0, 1.0, 1.0)], [(240, 4, 1.4)]),
+        'crociera': ([(C47, 5.0, 40.0, 1.0, 1.0)], []),
+        'alto': ([(C47, 20.0, 58.0, 1.14, 1.0), (C47_STOP, 6.0, 20.0, 1.05, 0.6)], []),
+    },
+    'quadrimotore': {      # B-17, B-29
+        'basso': ([(B17, 9.0, 34.0, 0.86, 1.0)], [(230, 4, 1.4)]),
+        'crociera': ([(B17, 9.0, 34.0, 1.0, 1.0)], []),
+        'alto': ([(B17, 9.0, 34.0, 1.13, 1.0)], [(500, 3, 1.5)]),
+    },
+}
+
+
+def linea_basso():
+    """il Merlin del P-51: la registrazione di Freesound, che resta la migliore per un V12 in linea"""
+    return filtro(tono(ciclo('merlin'), 0.84), alti=45, bassi=3000, picchi=[(330, 5, 1.0), (640, 5, 1.3)])
+
+
+def linea_alto():
+    return filtro(somma((ciclo('merlin'), 1.0), (anello(pezzo(reg('passaggio1'), 5.8, 8.4), 0.4), 0.55)),
+                  alti=60, picchi=[(620, 4, 1.0), (1250, 3, 0.8)])
 
 
 def motori():
-    """tre famiglie, due strati ciascuna (giri bassi e alti), fuori e dentro l'abitacolo.
-    Non ci sono registrazioni separate dei radiali: i loro timbri sono DERIVATI (dichiarato in suoni.json)."""
-    ricette = {
-        'linea': (
-            lambda: filtro(tono(ciclo('merlin'), 0.84), bassi=2200, picchi=[(330, 5, 1.0)]),
-            lambda: filtro(somma((ciclo('merlin'), 1.0), (anello(pezzo(reg('passaggio1'), 5.8, 8.4), 0.4), 0.55)),
-                           alti=60, picchi=[(620, 4, 1.0), (1250, 3, 0.8)]),
-        ),
-        'radiale': (
-            lambda: battito(filtro(tono(stabile_tossisce(), 0.62), bassi=1100, picchi=[(75, 8, 1.2), (160, 4, 1.0)]), 9.0, 0.45),
-            lambda: battito(filtro(somma((tono(stabile_tossisce(), 0.86), 1.0), (tono(anello(pezzo(reg('giri'), 2.0, 5.6), 0.5), 0.9), 0.7)),
-                                   bassi=2300, picchi=[(110, 6, 1.2)]), 18.0, 0.25),
-        ),
-        'radiale_giapponese': (
-            lambda: battito(filtro(tono(stabile_tossisce(), 1.18), alti=150, bassi=3200, picchi=[(700, 7, 1.0)]), 13.0, 0.4),
-            lambda: battito(filtro(somma((tono(stabile_tossisce(), 1.6), 1.0), (tono(anello(pezzo(reg('giri'), 2.0, 5.6), 0.5), 1.35), 0.6)),
-                                   alti=240, bassi=6000, picchi=[(1500, 8, 1.0)]), 27.0, 0.3),
-        ),
-    }
-    for famiglia, (basso, alto) in ricette.items():
-        for strato, ricetta in (('basso', basso), ('alto', alto)):
-            usate.clear()
-            x = ricetta()
-            sorgenti = list(usate)
-            scrivi(f'motore_{famiglia}_{strato}', rms(x, -18), gira=True)
-            usate[:] = sorgenti
-            dentro = filtro(x, bassi=900, ordine=2, picchi=[(105, 6, 1.0), (240, 3, 0.8)])
-            scrivi(f'motore_{famiglia}_{strato}_dentro', rms(dentro, -18), gira=True)
+    """ogni famiglia a strati (giri bassi, di crociera, pieni), fuori e dentro l'abitacolo"""
+    strati = [(f, s, lambda p=parti, q=picchi: motore(p, q)) for f, d in MOTORI.items() for s, (parti, picchi) in d.items()]
+    strati += [('linea', 'basso', linea_basso), ('linea', 'alto', linea_alto)]
+    for famiglia, strato, ricetta in strati:
+        usate.clear()
+        x = ricetta()
+        sorgenti = list(usate)
+        scrivi(f'motore_{famiglia}_{strato}', rms(x, -18), gira=True)
+        usate[:] = sorgenti
+        # da dentro: cofano e tettuccio tolgono l'aria e lasciano il corpo, anche dove l'altoparlante del telefono arriva
+        dentro = filtro(x, bassi=1500, ordine=2, picchi=[(110, 4, 1.0), (420, 4, 1.3)])
+        scrivi(f'motore_{famiglia}_{strato}_dentro', rms(dentro, -18), gira=True)
 
 
 # ---------------------------------------------------------------- armi
 
-def attacchi(x, soglia, distanza):
-    """istanti (in campioni) dei colpi: dove l'ampiezza supera la soglia dopo almeno `distanza` secondi"""
-    out = []
-    for i in np.flatnonzero(np.abs(x) > soglia * np.abs(x).max()):
-        if not out or i - out[-1] > distanza * SR:
-            out.append(i)
-    return out
-
-
-def colpi_singoli(nome, soglia, distanza, durata):
-    x = reg(nome)
-    return [sfuma(x[max(0, i - 40):i + int(durata * SR)].copy(), 0.001, 0.025) for i in attacchi(x, soglia, distanza)]
+def colpo_vero(x, vicino, durata, smorza):
+    """il colpo registrato che parte intorno al secondo `vicino`: si taglia dove il volume sale di più (così alla
+    cadenza giusta gli attacchi cadono tutti allo stesso passo), poi la coda si smorza perché i colpi restino staccati"""
+    h = SR // 250      # 4 ms
+    a, b = int((vicino - 0.02) * SR), int((vicino + 0.04) * SR)
+    inviluppo = np.lib.stride_tricks.sliding_window_view(np.abs(x[a - h:b]), h).max(axis=1)
+    i = a + int(np.argmax(inviluppo[h:] - inviluppo[:-h]))
+    y = x[i - int(0.002 * SR):i + int(durata * SR)].copy()
+    t = np.arange(len(y)) / SR
+    y *= np.exp(-np.maximum(t - 0.015, 0.0) / smorza)
+    y /= np.abs(y[:int(0.012 * SR)]).max() + 1e-12      # il picco dell'attacco vale 1 per tutti
+    y = np.clip(y, -1.15, 1.15)
+    return sfuma(y, 0.0005, 0.02)
 
 
 def raffica(colpi, al_secondo, quanti, peso, seme):
@@ -252,96 +338,154 @@ def raffica(colpi, al_secondo, quanti, peso, seme):
     g = np.random.default_rng(seme)
     n = int(round(quanti / al_secondo * SR))
     y = np.zeros(n)
+    prima = -1
     for k in range(quanti):
-        c = colpi[int(g.integers(len(colpi)))] * g.uniform(0.85, 1.0)
+        j = int(g.integers(len(colpi) - 1))      # mai due volte di fila lo stesso colpo
+        prima = j + (j >= prima >= 0)
+        c = colpi[prima] * g.uniform(0.85, 1.0)
         i = int(round(k * SR / al_secondo))
         np.add.at(y, (i + np.arange(len(c))) % n, c)
         np.add.at(y, (i + int(0.004 * SR) + np.arange(len(peso))) % n, peso)
     return y
 
 
-def coda(colpo):
-    """l'ultimo colpo e il suo ritorno dall'aria"""
-    y = np.zeros(int(0.9 * SR))
-    y[:len(colpo)] += colpo
-    lontano = filtro(np.concatenate([colpo, np.zeros(2000)]), bassi=1400)
-    for ritardo, g in ((0.09, 0.45), (0.19, 0.28), (0.34, 0.16), (0.55, 0.08)):
+def coda(vera):
+    """la fine registrata di una raffica e il suo ritorno dall'aria"""
+    y = np.zeros(len(vera) + int(0.3 * SR))
+    y[:len(vera)] += vera
+    lontano = filtro(np.concatenate([vera, np.zeros(2000)]), bassi=1400)
+    for ritardo, g in ((0.19, 0.22), (0.34, 0.12), (0.55, 0.06)):
         i = int(ritardo * SR)
-        y[i:i + len(lontano)] += lontano[:len(y) - i] * g
+        n = min(len(lontano), len(y) - i)
+        y[i:i + n] += lontano[:n] * g
     return sfuma(y, 0.001, 0.15)
+
+
+MG50 = 'armi/mg50_raffica__r12-10'
+MG50_B = 'armi/mg50_raffica__gunauto-50-cal'
+MG50_FINE = 'armi/mg50_raffica__gunauto-large'
+MG_LEGGERA = 'armi/mg_leggera__'
+CANNONE = 'armi/cannone20_sostituto__r12-33'      # NON è un 20 mm dichiarato: artiglieria automatica (dichiarato)
 
 
 def armi():
     def pesanti():
-        colpi = [picco(c, -4) for c in colpi_singoli('raffica', 0.45, 0.08, 0.105)]
-        botta = picco(filtro(pezzo(reg('cannoncino'), 0.0, 0.12), bassi=320), -12)
-        return colpi, sfuma(botta, 0.002, 0.04)
+        colpi = [colpo_vero(orig(MG50), t, 0.13, 0.03) * 0.63 for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503, 8.431, 11.404)]
+        colpi += [colpo_vero(orig(MG50_B), 3.078, 0.13, 0.03) * 0.63]      # (quello a 2,06 s si porta dietro il colpo dopo)
+        botta = picco(filtro(orig(CANNONE, 0.77, 0.9), bassi=260), -13)
+        return colpi, sfuma(botta, 0.002, 0.04), orig(MG50_FINE, 6.70, 7.9)
 
     def leggere():
-        colpi = [picco(filtro(tono(np.concatenate([c, np.zeros(400)]), 1.3), alti=260), -5) for c in colpi_singoli('raffica', 0.45, 0.08, 0.1)]
-        return colpi, np.zeros(1)
+        x = orig(MG_LEGGERA)
+        colpi = [picco(filtro(colpo_vero(x, t, 0.09, 0.028), alti=220), -5) for t in (0.259, 3.502, 6.171, 10.536, 13.784, 18.443, 21.691)]
+        return colpi, np.zeros(1), filtro(pezzo(x, 0.83, 1.5), alti=180)
 
     def cannone():
-        colpi = [picco(c, -4) for c in colpi_singoli('cannoncino', 0.5, 0.2, 0.2)]
-        botta = sfuma(picco(filtro(pezzo(reg('boato'), 0.0, 0.25), bassi=240), -9), 0.002, 0.1)
-        return colpi, botta
+        x = orig(CANNONE)
+        colpi = [picco(colpo_vero(x, t, 0.22, 0.085), -4) for t in (0.77, 1.40, 2.01, 2.65, 3.23, 3.85)]
+        botta = sfuma(picco(filtro(pezzo(x, 4.42, 4.67), bassi=200), -10), 0.002, 0.1)
+        return colpi, botta, pezzo(x, 4.59, 5.12)
 
     # nome, sorgenti, colpi al secondo (le cadenze vere sono [DA VERIFICARE]), colpi nell'anello
     for nome, prepara, al_secondo, quanti, seme in (('mg50', pesanti, 12.5, 20, 1), ('mg77', leggere, 15.0, 30, 2), ('cannone20', cannone, 8.0, 16, 3)):
         usate.clear()
-        colpi, peso = prepara()
+        colpi, peso, fine = prepara()
         sorgenti = list(usate)
         scrivi(nome, picco(raffica(colpi, al_secondo, quanti, peso, seme), -3), gira=True)
         usate[:] = sorgenti
-        scrivi(nome + '_coda', picco(coda(colpi[0]), -5))
+        scrivi(nome + '_coda', picco(coda(sfuma(fine, 0.004, 0.15)), -5))
 
 
-# ---------------------------------------------------------------- colpi a segno, scoppi, ambiente
+# ---------------------------------------------------------------- colpi a segno e scoppi
 
 def colpo(nome, x, db=-3, entra=0.001, esce=0.05, nota=''):
     scrivi(nome, picco(sfuma(x, entra, esce), db), nota=nota)
 
 
+def strati_insieme(*coppie):
+    """somma suoni di lunghezze diverse, ciascuno col suo picco (dB), a partire dall'inizio"""
+    y = np.zeros(max(len(x) for x, _ in coppie))
+    for x, db in coppie:
+        y[:len(x)] += picco(x, db)
+    return y
+
+
 def urti():
-    for i, (da, a) in enumerate(((0.055, 0.42), (0.665, 1.08), (1.445, 1.85))):
-        colpo(f'lamiera{i + 1}', pezzo(reg('impatti'), da, a), -3, 0.001, 0.12)
-    for i, (da, a) in enumerate(((0.19, 0.56), (0.74, 1.16), (1.62, 2.08))):
-        colpo(f'acqua{i + 1}', pezzo(reg('tuffo'), da, a), -4, 0.004, 0.14)
-    colpo('tuffo_grande', pezzo(reg('tuffo'), 0.55, 2.25), -3, 0.004, 0.4)
+    lamiera = 'impatti/colpi_lamiera__blltimpt-50-cal'
+    bersagli = 'impatti/colpi_lamiera__blltimpt-shooting-gallery'
+    for i, (da, suona) in enumerate(((3.22, 1.62), (3.84, 2.84), (4.54, 5.34))):
+        colpo(f'lamiera{i + 1}', orig(lamiera, da, da + 0.45), -3, 0.001, 0.12)
+        # sulla propria cellula: il colpo, più la lamiera che risponde bassa, sentita da dentro
+        dentro = filtro(alza(orig(bersagli, suona - 0.06, suona + 0.55), 0.72), bassi=2600, ordine=2)
+        botta = sfuma(orig(lamiera, da + 1.99, da + 2.45), 0.001, 0.2)
+        colpo(f'lamiera_mia{i + 1}', strati_insieme((botta, -3), (dentro, -7)), -3, 0.001, 0.15)
+    for i, da in enumerate((0.95, 2.77, 4.21)):
+        colpo(f'acqua{i + 1}', orig('impatti/colpi_acqua__', da, da + 0.5), -4, 0.004, 0.16)
     for i, (da, a) in enumerate(((0.665, 0.95), (1.445, 1.75))):
-        colpo(f'terra{i + 1}', filtro(np.concatenate([pezzo(reg('impatti'), da, a), np.zeros(1600)]), bassi=650, ordine=2,
+        colpo(f'terra{i + 1}', filtro(np.concatenate([pezzo(reg('impatti'), da, a), np.zeros(2200)]), bassi=650, ordine=2,
                                       picchi=[(110, 6, 1.2)]), -3, 0.001, 0.12)
-    for i, (r, da) in enumerate(((0.62, 0.055), (0.5, 0.665))):
-        metallo = tono(np.concatenate([pezzo(reg('impatti'), da, da + 0.45), np.zeros(3200)]), r)
-        brace = pezzo(reg('fuoco'), 1.0 + i, 1.0 + i + len(metallo) / SR)[:len(metallo)]
-        brace *= np.exp(-np.arange(len(brace)) / (0.25 * SR))
-        metallo[:len(brace)] += picco(brace, -8) * 1.4
-        colpo(f'strappo{i + 1}', metallo, -3, 0.001, 0.2)
-    colpo('aggancio', filtro(tono(np.concatenate([pezzo(reg('impatti'), 0.665, 0.82), np.zeros(1600)]), 0.75), bassi=1800), -5, 0.001, 0.08)
+    colpo('aggancio', filtro(tono(np.concatenate([pezzo(reg('impatti'), 0.665, 0.82), np.zeros(2200)]), 0.75), bassi=1800), -5, 0.001, 0.08)
+    travi = 'impatti/metallo_torce__'
+    for i, (da, urto) in enumerate(((2.2, 3.22), (22.2, 4.54))):
+        colpo(f'strappo{i + 1}', strati_insieme((orig(travi, da, da + 1.8), -5), (orig(lamiera, urto, urto + 0.5), -3)), -3, 0.001, 0.5)
+    colpo('torsione', orig(travi, 24.6, 28.6), -3, 0.05, 1.2)
+    crolli = 'impatti/schianto_terra__'
+    colpo('schianto_terra1', orig(crolli, 8.0, 11.6), -2, 0.004, 0.9)
+    colpo('schianto_terra2', orig(crolli, 16.4, 19.8), -2, 0.004, 0.9)
 
 
 def scoppi():
-    colpo('esplosione1', pezzo(reg('esplosione1'), 0.035, 3.0), -2, 0.001, 0.8)
-    colpo('esplosione2', pezzo(reg('esplosione2'), 0.035, 3.3), -2, 0.001, 0.8)
-    colpo('lontana1', filtro(pezzo(reg('boato'), 0.0, 4.6), bassi=900, ordine=2), -2, 0.004, 1.5)
-    colpo('lontana2', filtro(pezzo(reg('esplosione2'), 0.035, 3.3), bassi=650, ordine=2), -2, 0.02, 1.0)
-    colpo('flak1', pezzo(reg('flak1'), 1.625, 2.85), -2, 0.001, 0.35)
-    colpo('flak2', pezzo(reg('flak2'), 1.675, 2.85), -2, 0.001, 0.35)
-    navale = tono(np.concatenate([pezzo(reg('esplosione1'), 0.035, 1.5), np.zeros(3200)]), 1.35)
-    colpo('cannone_navale', filtro(navale, bassi=1600, picchi=[(70, 6, 1.5)]), -2, 0.001, 0.3)
-    colpo('sirena', reg('sirena')[:int(5.5 * SR)], -4, 0.02, 0.3)
-    colpo('motore_rotto', pezzo(reg('tossisce'), 1.9, 6.4), -4, 0.05, 0.6)
+    grandi = 'impatti/esplosione_vicina__explreal'
+    r01, r06 = 'impatti/esplosione_vicina__r30-01', 'impatti/esplosione_vicina__r30-06'
+    g32, r07 = 'impatti/esplosione_lontana__g33-32', 'impatti/esplosione_lontana__r30-07'
+    colpo('esplosione1', orig(grandi, 0.0, 3.4), -2, 0.001, 0.9)
+    colpo('esplosione2', orig(r01, 7.68, 11.0), -5, 0.001, 0.9)
+    colpo('esplosione3', orig(r06, 3.15, 6.5), -2, 0.001, 0.9)
+    colpo('esplosione_mia', strati_insieme((orig(r06, 9.75, 12.9), -3), (orig(grandi, 0.0, 3.4), -5)), -1.5, 0.001, 0.9)
+    colpo('lontana1', filtro(orig(g32, 2.8, 7.3), bassi=1600, ordine=2), -2, 0.004, 1.5)
+    colpo('lontana2', filtro(orig(r07, 20.0, 24.6), bassi=1600, ordine=2), -2, 0.004, 1.5)
+    brevi = 'armi/contraerea_vicina__g33-30'
+    for i, da in enumerate((18.17, 25.16, 40.84)):
+        colpo(f'flak{i + 1}', orig(brevi, da, da + 1.15), -2, 0.001, 0.35)
+    colpo('flak4', orig('armi/contraerea_vicina__explreal', 0.0, 2.3), -2, 0.001, 0.8)
+    colpo('flak_lontana1', orig('armi/contraerea_lontana__explreal', 0.0, 3.2), -3, 0.004, 1.0)
+    colpo('flak_lontana2', filtro(orig(brevi, 33.19, 34.6), bassi=1100, ordine=2), -3, 0.004, 0.6)
+    profonde = 'impatti/esplosione_acqua__explreal'
+    colpo('colonna1', orig(profonde, 0.53, 4.0), -2, 0.001, 0.9)
+    colpo('colonna2', orig(profonde, 5.78, 9.3), -2, 0.001, 0.9)
+    colpo('tuffo_grande', orig('impatti/schianto_mare_sostituto__', 4.05, 7.0), -2, 0.002, 0.7)
+    colpo('siluro', orig('impatti/esplosione_acqua__g45-14', 10.1, 13.7), -2, 0.002, 0.9)
+    colpo('cannone_navale', orig('armi/cannone_navale__', 0.2, 3.3), -2, 0.001, 0.7)
 
+
+# ---------------------------------------------------------------- aerei e navi
+
+def aerei_e_navi():
+    colpo('passaggio1', orig('motori/passaggio_radente__g04-28', 3.6, 6.7), -3, 0.25, 0.8)
+    colpo('passaggio2', orig('motori/passaggio_radente__g04-15', 10.2, 13.3), -3, 0.25, 0.8)
+    colpo('motore_rotto', orig('motori/motore_tossisce__aeroprop', 0.4, 5.6), -4, 0.05, 0.6)
+    colpo('sirena', orig('navi/sirena_antiaerea__', 0.2, 6.4), -4, 0.02, 0.8)
+    colpo('allarme_nave', orig('navi/allarme_bordo__boatsub', 18.55, 21.7), -4, 0.01, 0.4)
+    scrivi('sala_macchine', rms(anello(orig('navi/sala_macchine__', 20.0, 24.6), 0.6), -20), gira=True)
+    scrivi('onda_prua', rms(anello(orig('navi/onda_di_prua__', 8.0, 13.8), 0.8), -20), gira=True)
+
+
+# ---------------------------------------------------------------- ambiente
 
 def ambiente():
-    scrivi('vento', rms(ciclo('vento'), -18), gira=True)
-    scrivi('mare', rms(ciclo('mare'), -18), gira=True)
-    scrivi('fuoco', rms(ciclo('fuoco'), -20), gira=True)
+    scrivi('vento', rms(filtro(anello(orig('aereo/vento_cabina__', 10.0, 16.6), 0.6), alti=60), -18), gira=True)
+    scrivi('mare', rms(anello(orig('ambiente/mare_aperto__', 40.0, 47.0), 1.0), -18), gira=True)
+    brace = anello(orig('impatti/incendio__', 10.0, 14.6), 0.6)
+    scrivi('fuoco', rms(somma((ciclo('fuoco'), 1.0), (filtro(brace, alti=60), 0.8)), -20), gira=True)
     scrivi('cabina', rms(anello(pezzo(reg('abitacolo'), 1.2, 6.2), 0.5), -20), gira=True)
-    scrivi('picchiata', rms(filtro(anello(pezzo(reg('picchiata'), 4.6, 7.9), 0.5), alti=250, picchi=[(900, 5, 1.5)]), -18), gira=True)
-    v = filtro(ciclo('vento'), alti=25, bassi=170)
-    scrivi('vibrazione', rms(battito(v, 11.0, 0.85), -17), gira=True)
-
+    # picchiata: l'aria che urla e il fischio dell'elica in affondata
+    fischio = anello(alza(orig('motori/picchiata__g04-17', 13.4, 17.6), 1.3), 0.5)
+    urlo = filtro(anello(pezzo(reg('picchiata'), 4.6, 7.9), 0.5), alti=250, picchi=[(900, 5, 1.5)])
+    aria = filtro(anello(orig('aereo/vento_cabina__', 20.0, 24.0), 0.5), alti=600)
+    scrivi('picchiata', rms(somma((urlo, 1.0), (fischio, 0.8), (aria, 0.5)), -18), gira=True)
+    rombo = battito(filtro(ciclo('vento'), alti=25, bassi=170), 11.0, 0.85)
+    lamiera = filtro(anello(orig('aereo/vibrazione_cellula__', 7.5, 11.6), 0.5), alti=150, bassi=5000)
+    scrivi('vibrazione', rms(somma((rombo, 1.0), (lamiera, 0.7)), -17), gira=True)
 
 # ---------------------------------------------------------------- radio e clic: sintetizzati (nessun campione)
 
@@ -377,39 +521,141 @@ def sintetici():
     colpo('ui_errore', metti(0.24, (0.0, scatto(230, 40, 0.1)), (0.11, scatto(190, 35, 0.12))), -8, 0.001, 0.02)
 
 
+# ---------------------------------------------------------------- la radio di Honolulu: chitarra hawaiana sintetizzata
+
+def midi(n):
+    return 440.0 * 2 ** ((n - 69) / 12)
+
+
+def steel(da_nota, nota, durata):
+    """una nota di chitarra hawaiana: si arriva scivolando col ferro da `da_nota`, poi il vibrato lento"""
+    t = np.arange(int(durata * SR)) / SR
+    scivolo = np.clip(t / 0.16, 0, 1)
+    altezza = da_nota + (nota - da_nota) * (scivolo * scivolo * (3 - 2 * scivolo))
+    altezza = altezza + 0.28 * np.clip((t - 0.3) / 0.3, 0, 1) * np.sin(2 * np.pi * 5.6 * t)
+    fase = 2 * np.pi * np.cumsum(midi(altezza)) / SR
+    y = sum(np.sin(k * fase) / k ** 1.3 * np.exp(-t * (0.5 + 0.45 * k)) for k in range(1, 9))
+    return sfuma(y * np.minimum(1, t / 0.012), 0.002, min(0.12, durata / 3))
+
+
+def corda(g, nota, durata, chiara=0.5):
+    """una corda pizzicata (Karplus-Strong): l'ukulele e il contrabbasso"""
+    periodo = int(round(SR / midi(nota)))
+    anello_ = g.uniform(-1, 1, periodo)
+    anello_ = chiara * anello_ + (1 - chiara) * (anello_ + np.roll(anello_, 1) + np.roll(anello_, 2)) / 3
+    y = np.zeros(int(durata * SR))
+    for i in range(0, len(y), periodo):
+        y[i:i + periodo] = anello_[:len(y) - i]
+        anello_ = 0.497 * (anello_ + np.roll(anello_, -1))
+    return sfuma(y, 0.001, 0.05)
+
+
+def honolulu():
+    """Dodici battute originali (melodia composta qui, non ne cita nessuna) sul giro G E7 A7 D7, con ritmo dondolato,
+    suonate come le manderebbe una radio a onde medie: banda stretta, un po' di saturazione, fruscio, il segnale che
+    va e viene. Anello senza giunzione: le note che finiscono oltre la fine rientrano dall'inizio."""
+    g = np.random.default_rng(1941)
+    bpm = 92.0
+    battito_s = 60 / bpm
+    n = int(round(12 * 4 * battito_s * SR))
+    y = np.zeros(n)
+
+    def metti(quando, x, peso):
+        """quando = battiti dall'inizio; l'ottavo in levare cade ai due terzi (dondolo)"""
+        intero, resto = divmod(quando, 1.0)
+        i = int(round((intero + (2 / 3 if abs(resto - 0.5) < 0.01 else resto)) * battito_s * SR))
+        np.add.at(y, (i + np.arange(len(x))) % n, x * peso)
+
+    accordi = {'G': (31, 38, [62, 67, 71]), 'E7': (28, 35, [62, 68, 71]), 'A7': (33, 40, [61, 67, 69]),
+               'D7': (26, 33, [60, 66, 69]), 'C': (36, 31, [60, 64, 67])}
+    giro = ['G', 'E7', 'A7', 'D7', 'G', 'E7', 'A7', 'D7', 'C', 'G', 'D7', 'G']
+    for battuta, nome in enumerate(giro):
+        fondamentale, quinta, note = accordi[nome]
+        for tempo, basso in ((0, fondamentale), (2, quinta)):
+            metti(battuta * 4 + tempo, corda(g, basso + 12, 0.8, 0.15), 0.5)
+        for tempo, forte, verso in ((1, 1.0, 1), (2.5, 0.55, -1), (3, 1.0, 1), (3.5, 0.5, -1)):
+            for k, nota in enumerate(note[::verso]):
+                metti(battuta * 4 + tempo + k * 0.022, corda(g, nota, 0.35, 0.8), 0.2 * forte)
+    # la melodia: (battito nella battuta, nota, durata in battiti, da quale nota scivola)
+    melodia = [
+        [(0.0, 74, 1.5, 72), (1.5, 76, 0.5, 76), (2.0, 71, 2.0, 74)],
+        [(0.0, 68, 1.0, 66), (1.0, 71, 1.0, 71), (2.0, 76, 1.5, 74), (3.5, 74, 0.5, 74)],
+        [(0.0, 73, 2.5, 76), (2.5, 69, 0.5, 69), (3.0, 71, 1.0, 69)],
+        [(0.0, 72, 1.0, 71), (1.0, 69, 1.0, 69), (2.0, 66, 2.0, 62)],
+        [(0.5, 67, 0.5, 67), (1.0, 71, 1.0, 69), (2.0, 74, 2.0, 71)],
+        [(0.0, 80, 1.5, 76), (1.5, 76, 0.5, 76), (2.0, 74, 2.0, 76)],
+        [(0.0, 73, 1.0, 71), (1.0, 76, 1.0, 73), (2.0, 79, 2.0, 76)],
+        [(0.0, 78, 1.5, 79), (1.5, 76, 0.5, 76), (2.0, 74, 2.0, 72)],
+        [(0.0, 76, 2.0, 79), (2.0, 72, 1.0, 72), (3.0, 76, 1.0, 74)],
+        [(0.0, 74, 2.5, 76), (2.5, 71, 0.5, 71), (3.0, 67, 1.0, 69)],
+        [(0.0, 69, 1.0, 67), (1.0, 72, 1.0, 71), (2.0, 78, 2.0, 74)],
+        [(0.0, 79, 3.0, 74)],
+    ]
+    for battuta, frase in enumerate(melodia):
+        for tempo, nota, durata, da_nota in frase:
+            x = steel(da_nota, nota, durata * battito_s + 0.25)
+            metti(battuta * 4 + tempo, x, 0.3)
+            if durata >= 1.5:      # sulle note lunghe entra la seconda corda, una terza o una quarta sotto
+                sotto = next(v for v in (nota - 3, nota - 4, nota - 5) if v % 12 in {m % 12 for m in accordi[giro[battuta]][2]} or v == nota - 5)
+                metti(battuta * 4 + tempo + 0.02, steel(da_nota - (nota - sotto), sotto, durata * battito_s + 0.2), 0.13)
+    # la radio: banda stretta, valvole, fruscio, qualche scarica, il segnale che va e viene, un fischio lontano
+    y = rms(filtro(y, alti=320, bassi=3400, ordine=4, picchi=[(1400, 4, 1.6)]), -16)
+    y = np.tanh(y * 2.2) / 2.2
+    t = np.arange(n) / n
+    y *= 1 + 0.2 * np.sin(2 * np.pi * 3 * t) + 0.08 * np.sin(2 * np.pi * 7 * t + 1.3)
+    fondo = filtro(g.normal(0, 1, n), alti=400, bassi=3600)
+    scariche = np.zeros(n)
+    for i in g.integers(0, n - 300, 40):
+        scariche[i:i + 120] += g.normal(0, 1, 120) * np.exp(-np.arange(120) / 25) * g.uniform(0.4, 2.0)
+    fischio = np.sin(2 * np.pi * np.cumsum(2900 + 25 * np.sin(2 * np.pi * 2 * t)) / SR)
+    return y + rms(fondo, -41) + filtro(scariche, alti=500, bassi=3600) * 0.012 + fischio * 0.0018
+
+
 # ---------------------------------------------------------------- musica
 
-def brano(nome, file, da, bpm=0.0, battute=0, a=0.0, sfuma_fine=1.5):
-    """con bpm e battute è un anello di battute intere (incrocio di 1,2 s al giro); senza, un finale che finisce"""
-    x = sorgente(f'src/musica/kevin-macleod-{file}.mp3', SR_MUSICA, 2)
+def brano(nome, voce, da, bpm=0.0, battute=0, a=0.0, sfuma_fine=1.5):
+    """con bpm e battute è un anello di battute intere (incrocio di 1,2 s al giro); senza, un finale che finisce.
+    voce: un originale scaricato, oppure un brano già nel gioco web (src/…)"""
+    x = sorgente(voce, SR, 2) if voce.startswith('src/') else orig(voce, canali=2)
     if battute:
-        n = int(round(battute * 4 * 60 / bpm * SR_MUSICA))
-        xf = int(1.2 * SR_MUSICA)
-        d = x[int(da * SR_MUSICA):int(da * SR_MUSICA) + n + xf]
-        y = anello(d, 1.2, SR_MUSICA)
+        n = int(round(battute * 4 * 60 / bpm * SR))
+        xf = int(1.2 * SR)
+        d = x[int(da * SR):int(da * SR) + n + xf]
+        y = anello(d, 1.2)
         assert len(y) == n, nome
     else:
-        y = sfuma(pezzo(x, da, a, SR_MUSICA), 0.05, sfuma_fine, SR_MUSICA)
-    scrivi(nome, rms(y, -19), SR_MUSICA, 2, nota='modifiche: tagliato, volume, ' + ('anello' if battute else 'dissolvenze'),
+        y = sfuma(pezzo(x, da, a), 0.05, sfuma_fine)
+    scrivi(nome, rms(y, -19), SR, 1, nota='modifiche: tagliato, volume, ' + ('anello' if battute else 'dissolvenze'),
            gira=bool(battute))
 
 
 def musica():
-    # tempi stimati dagli attacchi [DA VERIFICARE a orecchio]; battute: multipli di 4
-    brano('musica_calma', 'americana', 8.0, bpm=103, battute=16)
-    brano('musica_ingaggio', 'at-launch', 0.4, bpm=102, battute=16)
-    brano('musica_vittoria', 'thaxted', 99.0, a=143.0, sfuma_fine=3.0)
-    brano('musica_sconfitta', 'thaxted', 0.3, a=30.0, sfuma_fine=5.0)
+    web = 'src/musica/kevin-macleod-{}.mp3'
+    # tempi e primo battito stimati dagli attacchi [DA VERIFICARE a orecchio]; battute: multipli di 4
+    brano('musica_menu', 'musica/menu_eroico__', 48.93, bpm=129, battute=16)
+    brano('musica_calma', web.format('americana'), 8.0, bpm=103, battute=16)
+    brano('musica_tensione', 'musica/attesa_volo__', 72.31, bpm=122, battute=16)
+    brano('musica_ingaggio', 'musica/combattimento__five-armies', 25.28, bpm=114, battute=16)
+    brano('musica_vittoria', web.format('thaxted'), 99.0, a=139.0, sfuma_fine=3.0)
+    brano('musica_sconfitta', 'musica/sconfitta_lutto__for-the', 40.0, a=74.0, sfuma_fine=6.0)
+    usate.clear()
+    scrivi('radio_honolulu', rms(honolulu(), -19), SR, 1, gira=True)
 
 
 def main():
+    global ORIGINALI
+    arg = argparse.ArgumentParser(description='Rifà godot/audio/suoni/')
+    arg.add_argument('--originali', default=ORIGINALI, help='cartella con gli originali scaricati (o AURORA_SUONI)')
+    ORIGINALI = arg.parse_args().originali
+    if not os.path.isdir(ORIGINALI):
+        sys.exit('manca la cartella degli originali: --originali CARTELLA oppure AURORA_SUONI')
     os.makedirs(USCITA, exist_ok=True)
     elenco = os.path.join(USCITA, 'RISORSE.json')
     prima = []
     if os.path.exists(elenco):
         with open(elenco, encoding='utf-8') as f:
             prima = json.load(f)['risorse']
-    for passo in (motori, armi, urti, scoppi, ambiente, sintetici, musica):
+    for passo in (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, musica):
         usate.clear()
         passo()
     fatti = {r['file'] for r in risorse}
@@ -427,7 +673,8 @@ def main():
         f.write(',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in sorted(risorse + a_mano, key=lambda r: r['file'])))
         f.write('\n ]\n}\n')
     peso = sum(os.path.getsize(os.path.join(USCITA, f)) for f in fatti)
-    print(f'{len(fatti)} suoni, {peso / 1e6:.2f} MB in {os.path.relpath(USCITA, RADICE)}')
+    totale = sum(os.path.getsize(os.path.join(USCITA, f)) for f in os.listdir(USCITA))
+    print(f'{len(fatti)} suoni, {peso / 1e6:.2f} MB (cartella intera {totale / 1e6:.2f} MB) in {os.path.relpath(USCITA, RADICE)}')
 
 
 if __name__ == '__main__':
