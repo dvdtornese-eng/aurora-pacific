@@ -3208,20 +3208,34 @@
      "ente": "NHHC, fotografie",
      "url": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/midway/80-G-17055.html",
      "aperta": true
+    },
+    {
+     "id": "F40",
+     "titolo": "The Forgotten Story of Midway's Marine Defenders",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/the-forgotten-story-of-midways-marine-defenders/",
+     "aperta": true
+    },
+    {
+     "id": "F41",
+     "titolo": "Marine Air's Dark Day at Midway",
+     "ente": "USNI Naval History, giugno 2024",
+     "url": "https://www.usni.org/magazines/naval-history/2024/june/marine-airs-dark-day-midway",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Nome, reparto e ora del PBY del guardiamarina Jack Reid: la pagina non si è aperta; le fonti aperte parlano di ricognitori senza nomi. Per questo nella missione non è citato.",
     "Nomi dei reparti per ciascuna bomba sulla Hiryu",
     "Meteo e nuvole durante le missioni di m2, m3, m4, s2",
-    "Se Tomonaga chiese un secondo attacco (ben noto, ma non verificato nelle pagine aperte)",
     "Unità esatta del gruppo caccia di Akagi e Kaga e nomi dei piloti: non usati",
     "Modello Trento come Mogami: nel 1942 la Mogami aveva cannoni e sagoma diversi",
     "Con che cosa fu coperto il buco nel ponte della Yorktown: le fonti aperte dicono solo «coperto»; la missione parla di assi.",
     "Posizione della Yorktown a mezzogiorno del 4 giugno: la missione usa 31 N 176 O; il rapporto dà quella dell'affondamento con una longitudine che sembra un errore di stampa (167-24 O).",
     "Quanti Zero scortavano gli aerosiluranti: i rapporti americani dicono «circa quanti i siluranti», NHHC che ne tornarono quattro.",
     "Da che parte arrivarono i picchiatori: Enterprise da sud-ovest e Yorktown da nord-est secondo F30, da sud e sud-est secondo F28. La missione usa sud-ovest.",
-    "Numero di bombe sulla Kaga: quattro secondo l'analisi del Naval War College sui documenti giapponesi (F31); almeno otto secondo la narrativa americana (F10)."
+    "Numero di bombe sulla Kaga: quattro secondo l'analisi del Naval War College sui documenti giapponesi (F31); almeno otto secondo la narrativa americana (F10).",
+    "Quanti Zero dei trentasei erano della Hiryu e chi li guidava: le pagine aperte danno nove per l'Akagi e per la Soryu, non per la Hiryu. La missione non dice un numero."
    ],
    "discordanze": [
     "VMF-221 in volo: Marines at Midway dice 26 efficienti (forse 25 decollati); la narrativa della Marina conta 21 F2A e 7 F4F presenti; NHHC avverte che le fonti non concordano.",
@@ -3234,7 +3248,8 @@
     "Mikuma e Mogami: la narrativa del 1943 descrive i bersagli in modo incerto (corazzata, incrociatore leggero); NHHC identifica Mikuma affondata e Mogami danneggiata.",
     "Yorktown silurata da I-168: il rapporto riporta circa le 15:36 (fuso della nave), H-006-4 dice in mattinata del 6.",
     "Orari sulla Yorktown: il rapporto della nave e NHHC H-006-4 usano un fuso due ore avanti (bombe verso le 14:15, siluri verso le 16:20); la narrativa della Marina usa l'ora locale (12:08-12:15 e 14:41-14:45), ed è quella delle missioni.",
-    "Bombardieri arrivati sulla Yorktown: sette per il rapporto della nave e per NHHC, otto per la narrativa della Marina. Aerosiluranti: dieci per NHHC, 12-16 stimati dalla narrativa. Bombe sulla Hiryu: quattro per combinedfleet, sei per la narrativa."
+    "Bombardieri arrivati sulla Yorktown: sette per il rapporto della nave e per NHHC, otto per la narrativa della Marina. Aerosiluranti: dieci per NHHC, 12-16 stimati dalla narrativa. Bombe sulla Hiryu: quattro per combinedfleet, sei per la narrativa.",
+    "A che quota erano gli Zero della scorta all'alba del 4 giugno: sotto e dietro ai bombardieri per la narrativa della Marina e per HistoryNet; un pilota dei Marine li ricordava a 14.000 piedi, sopra (USNI, giugno 2004). La missione li mette sotto."
    ],
    "correzioni_gioco_attuale": [
     {
@@ -4053,86 +4068,136 @@
      "titolo_it": "Scorta su Midway",
      "titolo_en": "DAWN ESCORT",
      "data": "1942-06-04",
-     "ora": "06:10 locali (03:10 di Tokyo, 5 giugno)",
-     "luogo": "In avvicinamento a Midway",
+     "ora": "06:16 locali, l'ora dell'avvistamento; i venti minuti fino alle bombe qui diventano meno di quattro",
+     "luogo": "Trenta miglia a nord-ovest di Midway, poi sopra l'isola di Sand",
      "tipo": "scorta",
      "tipo2": "combattimento",
      "aereo": "a6m",
-     "reparto": "Gruppo caccia dell'Akagi",
+     "reparto": "Gruppo caccia della Hiryu",
      "carico": "nessuno",
-     "gesto_unico": "Mettersi sulla traiettoria di caccia che scendono dall'alto, sparano una volta e spariscono.",
+     "gesto_unico": "Farsi trovare in mezzo: i caccia scendono dall'alto, sparano una volta e tirano dritto. Non serve abbatterli, serve salire prima e stare sulla loro strada.",
      "storicita": "documentata",
-     "briefing_it": "Scortate i bombardieri fino all'atollo e riportateli alle navi. I caccia nemici attaccheranno dall'alto. Non allontanatevi per inseguire: la vostra posizione è accanto alla formazione. Il bersaglio sono le installazioni militari e le piste. Aspettatevi la contraerea sopra le isole. Restate uniti fino alla fine.",
-     "obiettivo": "Porta la formazione sopra l'obiettivo",
+     "briefing_it": "Restiamo sotto e dietro ai bombardieri. I loro caccia saliranno da terra, e noi saremo lì ad aspettarli. Non inseguite nessuno: chi scappa ha già perso. Quello davanti a tutti guida l'intero attacco. È della nostra nave. Con lui partono diciotto bombardieri dal nostro ponte. Stasera vorrei contarne diciotto. Riportatelo.",
+     "obiettivo": "Porta la guida sopra l'isola e riportala fuori",
      "stelle": [
-      "Perdi al massimo 2 bombardieri",
-      "Costringi 4 caccia a rompere l'attacco prima che sparino sui bombardieri"
+      "Cinque bombardieri ancora dietro di lui",
+      "Tutte e due le picchiate costrette a girare prima di sparare"
      ],
      "svolgimento": [
-      "0:00 formazione sul mare all'alba",
-      "1:30 caccia americani dall'alto",
-      "3:00 seconda picchiata sui bombardieri",
-      "4:00 checkpoint: atollo in vista",
-      "5:00 contraerea, bombe sulle installazioni",
-      "7:00 la formazione vira per il rientro"
+      "0:00 sotto e dietro ai bombardieri, come vuole la regola; a guardare giù non c'è nessuno",
+      "0:16 due caccia dall'alto: un bombardiere cade, la guida perde benzina e lascia una riga bianca",
+      "0:39 su, davanti ai bombardieri e più in alto di loro",
+      "1:08 tre caccia di fronte: chi è sulla loro strada li fa girare prima che sparino",
+      "2:15 altri tre, da destra: di nuovo muso contro muso",
+      "2:54 punto di ripresa: l'atollo in vista, i cannoni da terra, la scorta resta fuori",
+      "3:36 bombe su hangar e serbatoi, le piste restano intere",
+      "4:00 tre caccia salgono seguendo la riga bianca: vanno tolti dalla coda della guida",
+      "5:07 il messaggio alle portaerei: serve un secondo attacco"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:54",
      "obiettivi_dinamici": [
       {
-       "se": "un Val resta indietro",
-       "allora": "devi coprirlo finché rientra in formazione"
+       "se": "sei davanti e in alto quando scendono",
+       "allora": "i caccia girano su di te e non sparano sui bombardieri"
       },
       {
-       "se": "ti allontani troppo",
-       "allora": "la radio ti richiama e i bombardieri subiscono perdite"
+       "se": "resti sotto o insegui chi è già passato",
+       "allora": "passano, e un altro bombardiere non torna"
+      },
+      {
+       "se": "lasci sola la guida all'uscita dall'isola",
+       "allora": "la riga bianca li porta dritti a lui e la missione è persa"
       }
      ],
-     "durata_min": 8,
-     "meteo": "Alba, buona visibilità su Midway",
+     "durata_min": 5.5,
+     "meteo": "Alba appena fatta, buona visibilità, poche nuvole",
      "nemici": [
-      "F4F (MANCA:F4F)",
-      "F2A (MANCA:F2A)",
-      "contraerea"
+      "F4F Wildcat dei Marine",
+      "cannoni contraerei dell'atollo"
      ],
      "alleati": [
-      "b5n",
-      "d3a",
-      "a6m"
+      "la guida dell'attacco e altri sei B5N con le bombe",
+      "il capo e il Tre, due Zero",
+      "una pattuglia di tre Zero"
      ],
      "documentato": [
       {
-       "fatto": "Alle 04:30 partì l'attacco contro Midway comandato dal tenente Joichi Tomonaga: 36 Kate, 36 Val, 36 Zero.",
+       "fatto": "Alle 04:30 partirono contro Midway 108 aerei: 36 B5N, 36 D3A e 36 Zero.",
        "fonti": [
-        "F13",
-        "F15"
-       ]
-      },
-      {
-       "fatto": "L'Akagi fornì 18 Val e 9 Zero.",
-       "fonti": [
+        "F6",
         "F13"
        ]
       },
       {
-       "fatto": "I caccia americani intercettarono i bombardieri a circa 30 miglia dall'atollo.",
+       "fatto": "I caccia dei Marine li avvistarono alle 06:16 a circa trenta miglia: i bombardieri in formazione a V verso i 12.000 piedi (3.660 metri), gli Zero più in basso.",
+       "fonti": [
+        "F6",
+        "F7",
+        "F41"
+       ]
+      },
+      {
+       "fatto": "I Marine attaccarono dall'alto, e gli Zero erano nel posto sbagliato, sotto e dietro. Quasi tutti riuscirono a fare un solo passaggio sui bombardieri.",
+       "fonti": [
+        "F6",
+        "F40",
+        "F41"
+       ]
+      },
+      {
+       "fatto": "I bombardieri colpiti per primi erano quelli della Hiryu. Il capo dell'attacco volava con loro, e il suo aereo tornò con un serbatoio bucato.",
+       "fonti": [
+        "F2",
+        "F41"
+       ]
+      },
+      {
+       "fatto": "Le bombe presero l'hangar degli idrovolanti, i serbatoi, un deposito di carburante a nord e la centrale elettrica. Le piste rimasero quasi intatte.",
        "fonti": [
         "F6",
         "F7"
        ]
+      },
+      {
+       "fatto": "Dei venticinque caccia che difesero la base, quindici furono abbattuti; due soltanto erano ancora pronti a volare.",
+       "fonti": [
+        "F40",
+        "F41"
+       ]
+      },
+      {
+       "fatto": "Il capo dell'attacco comunicò che serviva un secondo attacco, e sulle portaerei si cominciò a cambiare l'armamento degli aerei.",
+       "fonti": [
+        "F1"
+       ]
+      },
+      {
+       "fatto": "Nel pomeriggio la Hiryu poté far partire dieci aerosiluranti invece di diciotto. Li guidava lo stesso uomo, con il serbatoio ancora danneggiato, sapendo di non poter tornare.",
+       "fonti": [
+        "F2"
+       ]
       }
      ],
      "inventato": [
-      "Il giocatore è un pilota immaginario del gruppo caccia",
-      "La scorta si gioca da poco prima del contatto"
+      "Il giocatore, il capo e il Tre sono piloti immaginari; la guida non ha nome e le sue parole alla radio sono scritte per il gioco",
+      "I caccia americani qui sono tutti Wildcat: quelli veri erano per la maggior parte Buffalo, un aereo più vecchio di cui non c'è ancora il modello",
+      "Si vedono sette bombardieri dei diciotto della Hiryu, sei Zero e undici caccia nemici; i D3A non ci sono",
+      "Gli attacchi arrivano a ondate ordinate, una da davanti e una da destra; quello vero fu un unico scontro confuso",
+      "Che i caccia seguano la riga bianca all'uscita dall'isola è una scelta del gioco",
+      "Venti minuti di volo diventano meno di quattro"
      ],
-     "debriefing_it": "L'incursione colpì hangar, carburante e centrale elettrica e inflisse perdite pesanti al VMF-221, ma la base continuò a far operare aerei. Intanto velivoli decollati da Midway andavano contro le portaerei giapponesi, senza mettere a segno colpi. La Hiryu avrebbe poi contrattaccato nel corso della giornata.",
+     "debriefing_it": "La base perse hangar, serbatoi e centrale elettrica, ma non le piste. Dei venticinque caccia che la difesero, quindici furono abbattuti. Dopo quel messaggio, sulle portaerei cominciarono a cambiare le armi agli aerei. Nel pomeriggio, dei diciotto bombardieri della Hiryu ne ripartirono dieci. Davanti c'era lo stesso uomo, con lo stesso serbatoio rotto. Sapeva di non tornare.",
      "riusa": [
       "scorta a bombardieri",
-      "ondate di caccia",
-      "contraerea"
+      "contraerea da terra",
+      "gregari"
      ],
      "nuovo": [
-      "cockpit e radio dalla parte giapponese"
+      "far girare i caccia mettendosi sulla loro strada, senza doverli abbattere",
+      "riga bianca del carburante dietro un aereo ferito",
+      "cockpit e radio dalla parte giapponese",
+      "modello F4F",
+      "modello F2A"
      ],
      "teatro_kit": "atollo",
      "si_apre_dopo": "op3-m4"
@@ -6760,13 +6825,41 @@
      "ente": "Pacific Wrecks",
      "url": "https://img.pacificwrecks.com/date/1943/04/07.html",
      "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "History of USMC Operations in WWII, vol. II, parte V cap. 3 (Rabaul, ottobre e novembre 1943)",
+     "ente": "US Marine Corps (HyperWar)",
+     "url": "https://www.ibiblio.org/hyperwar/USMC/II/USMC-II-V-3.html",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "The Army Air Forces in WWII, vol. IV, cap. 10: Rabaul and Cape Gloucester",
+     "ente": "US Air Force (HyperWar)",
+     "url": "https://www.ibiblio.org/hyperwar/AAF/IV/AAF-IV-10.html",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "Valor: Raid on Rabaul (maggiore Raymond H. Wilkins)",
+     "ente": "Air & Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/article/valor-raid-on-rabaul/",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "North from Guadalcanal (luglio 2013)",
+     "ente": "USNI, Naval History",
+     "url": "https://www.usni.org/magazines/naval-history-magazine/2013/july/north-guadalcanal",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Ora dei voli del 14 febbraio 1943, meteo di quasi tutte le missioni.",
     "Ora di decollo dei P-38 il 18 aprile da Guadalcanal (circa 07:25 secondo la memoria comune, non letta).",
     "Ora dell'attacco del 7 aprile e reparto degli Zero di scorta.",
-    "Ora del raid del 2 novembre e perdite giapponesi reali.",
+    "Ora esatta del raid del 2 novembre (nella missione le 13:30), tempo atmosferico, e quali navi da guerra erano in moto nel porto.",
     "Vila (Kolombangara): nessuna fonte aperta utile, quindi scelta Munda.",
     "Il riconoscimento dell'abbattimento a Barber è riportato da H-018-2; la disputa resta aperta per alcuni.",
     "Zero del 1943: scegliere fra modello a6m e a6m46 (verde) in base alla livrea.",
@@ -7554,73 +7647,122 @@
      "titolo_it": "Il cielo di Rabaul",
      "titolo_en": "DEFENSE OF RABAUL",
      "data": "1943-11-02",
-     "ora": "giorno [orario non verificato]",
-     "luogo": "Rabaul, Simpson Harbor e campi vicini",
+     "ora": "primo pomeriggio [ora esatta non verificata]",
+     "luogo": "Rabaul, Simpson Harbor",
      "tipo": "difesa_base",
      "tipo2": "intercettazione",
      "aereo": "a6m",
-     "reparto": "INVENTATO: squadriglia di caccia di base a Rabaul",
+     "reparto": "INVENTATO: due piloti di portaerei prestati a Rabaul e un veterano rimasto senza squadriglia",
      "carico": "nessuno",
-     "gesto_unico": "Inseguire B-25 radenti fra le navi del porto evitando il tiro delle proprie batterie.",
+     "gesto_unico": "Lasciare la preda: attaccare i B-25 bassi prima che arrivino alle navi, mollarli quando le navi sparano a tutto ciò che vola, riprenderli dall'altra parte.",
      "storicita": "ispirata",
-     "briefing_it": "Bombardieri bimotori arrivano bassi sul porto, con caccia a doppia coda in scorta. Decolla subito. Colpisci i bombardieri prima che raggiungano le navi e le piste, poi pensa ai caccia. Le nostre batterie spareranno su tutto ciò che vola basso: tienine conto. Molti compagni sono stanchi, non lasciarli soli.",
-     "obiettivo": "Ferma i bombardieri diretti sul porto.",
+     "briefing_it": "Voi due siete arrivati ieri, dalle portaerei. Io sto qui da un po'. Arrivano bimotori, bassissimi, con caccia a due code sopra di loro. Colpiteli prima che arrivino alle navi. Sopra le navi lasciateli andare: i nostri cannoni sparano a tutto ciò che vola. Riprendeteli dall'altra parte.",
+     "obiettivo": "Ferma i bombardieri diretti sul porto",
      "stelle": [
-      "Abbatti 4 bombardieri prima dello sgancio",
-      "Non subire colpi dalla tua contraerea"
+      "Abbatti tu 4 bombardieri",
+      "Resta fuori dal tiro delle tue navi"
      ],
      "svolgimento": [
-      "0:00 allarme e salita",
-      "1:00 prima formazione di B-25 bassa",
-      "3:00 P-38 in scorta",
-      "4:00 checkpoint: seconda ondata sulle navi",
-      "5:30 B-25 in uscita",
-      "6:30 ritorno al campo"
+      "0:00 pattuglia sul porto: «qui un pilota dura dieci giorni»",
+      "0:16 bimotori da nord, bassissimi, dietro i vulcani",
+      "0:55 i primi quattro B-25 spengono le batterie sulla riva: sulla città resta un muro di fumo",
+      "1:32 punto di ripresa",
+      "1:52 prima coppia dal fumo, diretta al cacciatorpediniere; prima delle navi il vecchio dice di lasciarla",
+      "2:35 seconda coppia, verso l'incrociatore; altri P-38 in alto",
+      "3:20 gli ultimi tre, ancora verso l'incrociatore",
+      "4:25 un B-25 che era già fuori torna indietro da solo e si prende il fuoco delle navi",
+      "5:10 fine: un giorno è passato, ne restano nove"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:32",
      "obiettivi_dinamici": [
       {
-       "se": "i B-25 puntano le piste",
-       "allora": "la radio ordina di lasciare i P-38 e tornare sul campo"
+       "se": "il giocatore colpisce una coppia prima dello sgancio",
+       "allora": "le sue bombe cadono larghe: non serve abbatterla"
+      },
+      {
+       "se": "il giocatore segue i B-25 sopra le navi",
+       "allora": "la contraerea amica spara anche a lui e la terza stella è persa"
       }
      ],
-     "durata_min": 7,
-     "meteo": "[non verificato]",
+     "durata_min": 5.5,
+     "meteo": "sereno con poche nuvole [non verificato]",
      "nemici": [
-      "b25",
-      "p38"
+      "12 B-25 in quattro ondate",
+      "4 P-38 di scorta"
      ],
      "alleati": [
-      "a6m",
-      "contraerea",
-      "incrociatori",
-      "fubuki",
-      "trasporto"
+      "5 A6M, giocatore compreso",
+      "incrociatore Haguro",
+      "cacciatorpediniere Shigure",
+      "una batteria sulla riva"
      ],
      "documentato": [
       {
-       "fatto": "La Quinta Air Force mandò 75 B-25 con 70 P-38 contro campi e navi di Rabaul.",
+       "fatto": "Verso le 11:00 erano in volo ottanta B-25 e ottanta P-38 (altre fonti: 75 e 70).",
        "fonti": [
+        "F22",
         "F16"
        ]
       },
       {
-       "fatto": "La difesa con contraerea e caccia fu la più forte incontrata fin lì; gli americani persero 21 aerei.",
+       "fatto": "Gli assalitori arrivarono dalla penisola dei vulcani, passando sulla città, e uscirono dal porto bassi.",
        "fonti": [
-        "F16"
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Il 345° gruppo coprì di bombe fumogene e raffiche le batterie sulla riva per aprire la strada agli squadroni diretti alle navi.",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Incrociatori e cacciatorpediniere spararono anche con i cannoni grossi nell'acqua, alzando colonne davanti agli aerei bassi.",
+       "fonti": [
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Fra i difensori c'erano i piloti della Prima Divisione portaerei, appena arrivati a Rabaul.",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Il maggiore Raymond Wilkins attaccò un incrociatore per coprire l'uscita del suo squadrone e fu abbattuto.",
+       "fonti": [
+        "F24"
+       ]
+      },
+      {
+       "fatto": "Il comandante Tameichi Hara era nel porto con il suo cacciatorpediniere: dodici minuti, l'azione più spettacolare della sua vita.",
+       "fonti": [
+        "F25"
+       ]
+      },
+      {
+       "fatto": "Perdite: otto B-25 e nove P-38; i giapponesi ammisero venti aerei. Affondati due mercantili e un dragamine.",
+       "fonti": [
+        "F22"
        ]
       }
      ],
      "inventato": [
-      "Reparto, pilota e andamento del combattimento sono nostri."
+      "I tre piloti, i loro discorsi e la regola dei dieci giorni detta così: è il tono del tempo, non una citazione.",
+      "Quanti aerei si vedono, le ondate, i loro tempi e che le bombe di chi viene colpito cadano larghe.",
+      "Che la Shigure e la Haguro possano affondare: nessuna nave da guerra affondò quel giorno.",
+      "Che il giocatore veda il B-25 solitario tornare indietro: il fatto è vero, il posto e il momento no.",
+      "Le due navi hanno per ora la forma di altre: un cacciatorpediniere classe Fubuki e la corazzata Haruna."
      ],
-     "debriefing_it": "Il 2 novembre i caccia e la contraerea di Rabaul inflissero agli americani perdite pesanti, circa venti aerei (18 o 21 secondo le fonti). Nel porto furono comunque affondate alcune navi. Gli americani chiamarono quella giornata il martedì di sangue. Tre giorni dopo arrivarono gli aerei delle portaerei.",
+     "debriefing_it": "Il 2 novembre 1943 circa ottanta B-25 e ottanta P-38 attaccarono Rabaul. I primi coprirono di fumo le batterie, gli altri passarono bassi fra le navi. Gli americani persero otto bombardieri e nove caccia; i giapponesi ammisero venti aerei. Affondarono due mercantili e un dragamine. Il maggiore Wilkins attirò il fuoco di un incrociatore per coprire i suoi, e non tornò.",
      "riusa": [
-      "incursioni di bombardieri in formazione",
-      "difesa base"
+      "bombardieri in formazione",
+      "P-38",
+      "contraerea che spara a tutti",
+      "mappa di Rabaul"
      ],
      "nuovo": [
-      "attacco radente dei B-25"
+      "bombardieri bassi che, colpiti prima dello sgancio, mancano la nave"
      ],
      "teatro_kit": "rabaul",
      "si_apre_dopo": "op6-m4"

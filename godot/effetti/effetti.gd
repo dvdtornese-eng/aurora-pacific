@@ -104,9 +104,19 @@ func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
 func _partita_iniziata(p: Partita) -> void:
 	svuota()
 	aerei.giocatore = p.giocatore.id if p.giocatore != null else -1
-	var ambiente: Dictionary = _scena.missione.get("ambiente", {}) if _scena != null else {}
+	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
+
+
+## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
+func stacco(p: Partita) -> void:
+	for x: Node3D in [scoppi, traccianti, nastri, luci, chiazze, scie]:
+		x.call(&"svuota")
+	_arrivi.clear()
+	terra.sfondo(p.ambiente.get("fumi", []))
+	rovesci.svuota()
+	rovesci.prepara(p.ambiente)
 
 
 func svuota() -> void:
@@ -222,6 +232,9 @@ func evento(e: Evento) -> void:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"terra", e.pos, 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
 		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
+		Evento.Tipo.PERDITA:
+			if _aereo(e.chi):
+				aerei.perdita(e.chi, e.forza, SulModello.punto(_vista(e.chi), _vista(e.chi).global_transform.affine_inverse() * Mondo.in_scena(e.pos)))
 		Evento.Tipo.FUMO:
 			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi)) if _aereo(e.chi) else Vector3.ZERO)
 			if _aereo(e.chi) and e.nome == &"olio":

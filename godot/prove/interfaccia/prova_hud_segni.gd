@@ -151,6 +151,41 @@ func prova_un_nemico_non_riconosciuto() -> void:
 	b.smonta()
 
 
+## chi non si sa di chi è ha un puntino ambra e un anello ambra sulla carta, che sia dei nostri o no: si scopre solo guardandolo
+func prova_chi_non_si_sa_di_chi_e() -> void:
+	var b: Banco = _schieramento()
+	var p: Schieramento = b.partita as Schieramento
+	for a: Aereo in p.aerei:
+		a.vivo = a == p.giocatore
+	var lui: Aereo = p.aerei[p.attaccanti[0] - 1]
+	lui.vivo = true
+	for parte: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+		lui.squadra = parte
+		lui.visto_come = &"ignoto"
+		_rifai_segni(b, [])
+		var s: RefCounted = _del(b, lui.id)
+		verifica(s != null and s.specie == Segni.Specie.PUNTO and s.colore == Segni.AMBRA, "un puntino ambra, uguale per le due parti")
+		uguale(b.hud.segni.bersaglio, -1, "il collimatore non lo prende di mira")
+		verifica(b.hud.obiettivi.quadro(p, {}, false).is_empty(), "e non si conta fra i nemici")
+		b.hud._carta_nautica(p, p.giocatore)
+		uguale(_sulla_carta(b), [4], "sulla carta è l'anello di chi non si sa")
+		lui.visto_come = &""
+		_rifai_segni(b, [])
+		verifica(_del(b, lui.id, Segni.Specie.AMICO if parte == p.giocatore.squadra else Segni.Specie.RIQUADRO) != null, "riconosciuto: il segno della sua parte")
+		b.hud._carta_nautica(p, p.giocatore)
+		uguale(_sulla_carta(b), [1 if parte == p.giocatore.squadra else 0], "e il colore giusto sulla carta")
+	b.smonta()
+
+
+## che specie di aerei ci sono sulla carta
+static func _sulla_carta(b: Banco) -> Array[int]:
+	var r: Array[int] = []
+	for v: Vector3 in b.hud.carta.contatti:
+		if int(v.z) in [0, 1, 4]:
+			r.append(int(v.z))
+	return r
+
+
 ## guasti voluti: il controllo delle regole deve accorgersene
 func prova_il_controllo_dei_segni_vede_i_guasti() -> void:
 	var b: Banco = _schieramento()

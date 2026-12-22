@@ -125,7 +125,8 @@ func avvia(id_missione: StringName = &"") -> void:
 		await get_tree().process_frame
 	if id_missione == &"":
 		id_missione = SceltaVolo.missione_campagna if StatoCampagna.si_gioca(SceltaVolo.missione_campagna) else StatoCampagna.prossima()
-	preparazione.elenca(id_missione)
+	var arrivata: bool = Pacchetti.mancano(Pacchetti.della_missione(Campagna.missione(id_missione))).is_empty()
+	preparazione.elenca(id_missione, true, arrivata)
 	await preparazione.esegui(tetto())
 	if not is_inside_tree():
 		return

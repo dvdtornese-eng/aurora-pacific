@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"dopo": "se_ne_vanno", "fai": "vai", "dove": "casa", "quota": 3500},
+  {"dopo": "da_sotto", "fai": "caccia", "chi": ["ultimi"]},
+  {"dopo": "atollo", "fai": "vai", "dove": "uscita", "quota": 4100, "piano": true},
+  {"dopo": "a_destra", "fai": "caccia", "chi": ["destri"]},
+  {"dopo": "girano", "fai": "vai", "dove": "sand", "quota": 4000},
+  {"dopo": "in_salita", "finche": "via_gli_alti", "fai": "caccia", "chi": ["alti"]},
+  {"dopo": "davanti", "fai": "vai", "dove": "sand", "quota": 3900},
+  {"fai": "vai", "dove": "sand", "quota": 3310, "piano": true}
+ ]
+}

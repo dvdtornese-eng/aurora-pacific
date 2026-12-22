@@ -234,7 +234,7 @@ func _vicina(vere: Dictionary[Vector2i, bool], p: Vector2) -> bool:
 
 
 func prova_origine_mobile_e_triangoli() -> void:
-	for profilo: String in ["high", "mobile"]:
+	for profilo: String in ["high", "mobile", "web"]:
 		var isole: Isole = _monta(profilo)
 		var terreno := isole.find_children("*", "TerrenoIsole", true, false)[0] as TerrenoIsole
 		var camera := Camera3D.new()
@@ -537,3 +537,41 @@ func prova_il_fondale_non_si_ripete() -> void:
 				peggio = Vector2(salto * 8.0, quanto)
 		verifica(peggio.y < 0.5, "x %d: il fondale si ripete ogni %d m (somiglianza %.2f)" % [x, peggio.x, peggio.y])
 	isole.queue_free()
+
+
+## il profilo «web» non era in nessuna tabella: nel browser dell'iPhone le isole giravano con le misure del Mac (420 ordini di
+## disegno guardando Midway dalla riva, contro 90). Ogni profilo deve avere la sua riga, e il telefono si riconosce con p.leggero()
+func prova_il_browser_usa_le_misure_del_telefono() -> void:
+	for f: String in DirAccess.get_files_at("res://profili/"):
+		if f.get_extension() != "tres":
+			continue
+		var nome := StringName(f.get_basename())
+		verifica(TerrenoIsole.VICINANZA.has(nome), "terreno: misure per «%s»" % nome)
+		verifica(TerrenoAlto.SCELTE.has(nome), "terreno alto: misure per «%s»" % nome)
+		verifica(VegetazioneAlta.SCELTE.has(nome), "vegetazione: misure per «%s»" % nome)
+	for cartella: String in ["cielo", "isole", "nuvole", "oceano"]:
+		for f: String in DirAccess.get_files_at("res://%s/" % cartella):
+			if f.get_extension() == "gd":
+				verifica(not FileAccess.get_file_as_string("res://%s/%s" % [cartella, f]).contains('renderer == &"mobile"'),
+						"%s/%s: il telefono si riconosce con p.leggero()" % [cartella, f])
+	var isole: Isole = _monta("web")
+	var lontani: int = 0
+	var alberi: int = 0
+	for n: Node in isole.find_children("*", "MultiMeshInstance3D", true, false):
+		var m := n as MultiMeshInstance3D
+		if (m.material_override as ShaderMaterial).get_shader_parameter(&"cartoncino"):
+			lontani += 1
+			alberi += m.multimesh.instance_count
+	uguale(lontani, 1, "gli alberi lontani sono un ordine solo")
+	verifica(alberi > 1000, "e ci sono tutti (%d)" % alberi)
+	isole.queue_free()
+
+
+## nel browser le quote arrivano col pacchetto della mappa: prima di allora il menu fa già una partita di prova per contare i mezzi, e
+## ogni aereo che chiedeva la quota del suolo leggeva fuori da un elenco vuoto
+func prova_senza_quote_e_mare_aperto() -> void:
+	verifica(GrigliaQuote.di_mappa({"file": "non-ancora-arrivata.bin"}) == null, "una mappa non ancora scaricata non dà una griglia vuota")
+	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/mappe/midway.json"))
+	var una: GrigliaQuote = GrigliaQuote.di_mappa(m)
+	uguale(GrigliaQuote.di_mappa(m), una, "la seconda richiesta riceve la stessa griglia, non un'altra copia")
+	uguale(una.byte.size(), una.nx * una.nz * 2, "due byte per campione")

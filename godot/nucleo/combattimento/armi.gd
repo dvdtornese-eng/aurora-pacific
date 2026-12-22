@@ -75,6 +75,12 @@ class Armamento:
 	var lati_fuori: int = 0
 	var torrette_fuori: int = 0       ## bit per torretta
 
+	## una torretta che c'è ma non spara: i manici di scopa in coda ai B-25 di Doolittle
+	func ammutolisci(nome: String) -> void:
+		for i: int in torrette.size():
+			if torrette[i].nome == nome:
+				torrette_fuori |= 1 << i
+
 	func colpi_rimasti() -> int:
 		var n: int = 0
 		for g: Gruppo in gruppi:
@@ -239,7 +245,8 @@ func _lancia(a: Aereo, bal: Balistica, eventi: Eventi, w: Arma, p: Vector3, vers
 		eventi.aggiungi(Eventi.Tipo.TRACCIANTE, p, versore, a.vel + versore * w.velocita, a.id, w.energia / 45000.0, w.indice)
 
 
-## i mitraglieri: ogni torretta spara da sola al nemico più vicino dentro il suo settore, con anticipo e caduta
+## i mitraglieri: ogni torretta spara da sola al nemico più vicino dentro il suo settore, con anticipo e caduta. Quelli del giocatore
+## vedono ciò che vede lui: a chi nessuno ha ancora riconosciuto non sparano
 func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> void:
 	var d: Danni = a.danni as Danni
 	# i mitraglieri sparano anche coi motori fermi: tacciono solo se l'aereo si è rotto
@@ -256,7 +263,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 		var scelto: Aereo = null
 		var vicino_q: float = t.portata * t.portata
 		for z: Aereo in aerei:
-			if z.squadra == a.squadra or not z.vivo:
+			if z.squadra == a.squadra or not z.vivo or (a.giocatore and not z.pare_nemico(a)):
 				continue
 			var r: Vector3 = z.pos - origine
 			var q: float = r.length_squared()
