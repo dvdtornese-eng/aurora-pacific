@@ -50,3 +50,12 @@ func prova_la_notte_non_li_salvera() -> void:
 	verifica(b.storia.scattati.has(&"sentiero_buono"), "la voce del campo lo guida fino a terra")
 	verifica(b.storia.scattati.has(&"ripartito") and b.storia.scattati.has(&"prima_bomba"), "è ripartito e le ha sganciate")
 	verifica(b.per_nave[&"sado"].bombe > 0 and not b.per_nave[&"sado"].affonda, "la Sado brucia ferma ma non affonda")
+
+
+## si sale due volte contro il tempo: chi arriva sopra i bombardieri salva il campo, la benzina brucia comunque, e alla fine c'è il Tre da salvare
+func prova_cactus_ora_di_pranzo() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-m2", 0.5, 2)
+	verifica(b.storia.scattati.has(&"sopra_a") and b.storia.scattati.has(&"sopra_b"), "è sopra i bombardieri tutte e due le volte")
+	verifica(b.storia.scattati.has(&"la_benzina"), "la benzina brucia, come quel giorno")
+	verifica(b.abbattuti(&"betty_a", &"giocatore") + b.abbattuti(&"betty_b", &"giocatore") >= 2, "i bersagli li salva lui, un bombardiere alla volta")
+	verifica(b.storia.scattati.has(&"uno_dietro") and b.storia.scattati.has(&"pranzo"), "il Tre atterra con uno Zero dietro, e arriva a tavola")

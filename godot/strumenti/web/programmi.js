@@ -24,18 +24,21 @@
 // farne tanti insieme, e mentre scarica e accende il motore non ha altro da fare. Perciò la pagina si ricorda i testi che il gioco ha
 // chiesto le altre volte (stanno su questo dispositivo, in IndexedDB) e all'apertura li fa compilare subito, nella tela vera. Quando Godot
 // chiede un programma con lo stesso testo, parola per parola, riceve quello già pronto; un testo mai visto fa la strada di sempre.
+// Alla prima visita i testi arrivano col gioco: li raccoglie registra-programmi.mjs, aprendo la pagina prima di pubblicarla.
+// Misura del 22/12 su Safari 27.2: menu da 19,5 a 5,8 secondi, briefing da 27 a 13 dopo il tocco su «Vola». Con ?anticipo=0 si spegne.
 // Qualunque cosa vada storta (memoria piena, browser vecchio) si torna alla strada di sempre: qui dentro non si ferma mai il gioco.
 (function () {
 	'use strict';
 	const tipo = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
 	if (!tipo || !window.indexedDB || !window.CompressionStream) return;
-	if (!/[?&]anticipo=1\b/.test(location.search)) return;     // in prova: si accende per tutti quando Safari vero dice che conviene
+	if (/[?&]anticipo=0\b/.test(location.search)) return;
 	const CASA = 'aurora-pacific-3d-programmi', QUANTI = 320, INSIEME = 8, ASSENZE = 4;   // assenze: aperture senza usarlo, poi lo si dimentica
-	const COMPILATO = 0x8b81, FINITO = 0x91b1, VERTICI = 0x8b31, PUNTI = 0x8b30;
+	const COMPILATO = 0x8b81, UNITO = 0x8b82, FINITO = 0x91b1, VERTICI = 0x8b31, PUNTI = 0x8b30;
 	const vere = {};
 	for (const n of ['createProgram', 'createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'attachShader', 'transformFeedbackVaryings', 'linkProgram',
 		'getProgramParameter', 'deleteShader']) vere[n] = tipo[n];
-	const conto = window.auroraProgrammi = { noti: 0, avviati: 0, usati: 0, nuovi: 0, guasto: '' };
+	const conto = window.auroraProgrammi = { noti: 0, avviati: 0, usati: 0, nuovi: 0, falliti: 0, guasto: '' };
+	Object.defineProperty(conto, 'esporta', { value: async () => [...new Uint8Array(await chiudi())] });   // per registra-programmi.mjs
 
 	// ---------------------------------------------------------------- i testi: quasi tutte le righe si ripetono da un programma all'altro
 	const righe = [], posto = new Map();            // ogni riga diversa una volta sola
@@ -69,21 +72,31 @@
 		r.onerror = () => no(r.error);
 	});
 	const passa = (dati, come) => new Response(new Blob([dati]).stream().pipeThrough(come));
+	const apriTesti = async (dati) => JSON.parse(await passa(dati, new DecompressionStream('gzip')).text());
 	async function leggi() {
 		const base = await apri();
 		const r = await new Promise((si, no) => { const q = base.transaction('registro').objectStore('registro').get('testi'); q.onsuccess = () => si(q.result); q.onerror = () => no(q.error); });
 		base.close();
-		if (!r) return null;
-		return JSON.parse(await passa(r, new DecompressionStream('gzip')).text());
+		return r ? apriTesti(r) : null;
+	}
+	// quelli arrivati col gioco: si leggono una volta per versione, poi vale ciò che questo dispositivo ha chiesto davvero
+	const configurazione = document.getElementById('configurazione');
+	const elenco = configurazione ? JSON.parse(configurazione.textContent).programmi || '' : '';
+	async function scarica() {
+		const r = await fetch(elenco);
+		return r.ok ? apriTesti(await r.arrayBuffer()) : null;
 	}
 	let modi = null, daScrivere = 0;
-	async function scrivi() {
+	const chiudi = async () => {
 		const usati = [...noti].filter(([, x]) => x.assenze === 0), altri = [...noti].filter(([, x]) => x.assenze > 0 && x.assenze < ASSENZE);
-		const d = await passa(JSON.stringify({ righe, modi, programmi: [...usati, ...altri].slice(0, QUANTI) }), new CompressionStream('gzip')).arrayBuffer();
+		return passa(JSON.stringify({ righe, modi, elenco, programmi: [...usati, ...altri].slice(0, QUANTI) }), new CompressionStream('gzip')).arrayBuffer();
+	};
+	async function scrivi() {
+		const d = await chiudi();
 		const base = await apri();
 		await new Promise((si, no) => { const t = base.transaction('registro', 'readwrite'); t.objectStore('registro').put(d, 'testi'); t.oncomplete = si; t.onerror = () => no(t.error); });
 		base.close();
-		conto.scritti = usati.length + altri.length;
+		conto.scritti = Math.min(QUANTI, noti.size);
 		conto.peso = d.byteLength;
 	}
 	const scriviPoi = () => {                       // a cose ferme: quando per un po' non ne è nato nessuno
@@ -128,8 +141,10 @@
 		if (gl && nome === 'webgl2' && this.id === 'canvas' && come && !modi) modi = { ...come };
 		return gl;
 	};
-	leggi().then((r) => {
-		if (!r) return;
+	// se l'ultima volta il telefono ha chiuso il gioco da solo (lo dice il diario di pagina.js) si riparte leggeri: niente in anticipo
+	let caduta = false;
+	try { const d = JSON.parse(localStorage.getItem('aurora-pacific-3d-diario')); caduta = !!d && !d.dietro; } catch (e) { /* senza memoria non si sa */ }
+	const innesta = (r) => {
 		// il motore può aver già cominciato a chiedere: le sue righe restano dove sono, quelle del registro si aggiungono
 		const dove = r.righe.map((t) => { let i = posto.get(t); if (i === undefined) { i = righe.push(t) - 1; posto.set(t, i); } return i; });
 		const sposta = (tratti) => {
@@ -141,10 +156,17 @@
 			return t;
 		};
 		for (const [chiave, x] of r.programmi) if (!noti.has(chiave)) noti.set(chiave, { ...x, v: sposta(x.v), p: sposta(x.p), assenze: x.assenze + 1 });
+		return r.modi;
+	};
+	leggi().catch(() => null).then(async (mio) => {
+		const suo = elenco && (!mio || mio.elenco !== elenco) ? await scarica().catch(() => null) : null;
+		if (suo) for (const [, x] of suo.programmi) x.assenze = 0;
+		const come = [mio, suo].map((r) => r && innesta(r)).find(Boolean);
 		conto.noti = noti.size;
+		if (caduta) { conto.guasto = 'l’ultima volta il gioco si è chiuso da solo: niente in anticipo'; return; }
 		tela = document.getElementById('canvas');
 		// la tela si apre con le stesse opzioni che userà Godot: chi arriva dopo riceve la stessa, quelle della prima volta valgono per sempre
-		const gl = tela && r.modi && contesto.call(tela, 'webgl2', modi || r.modi);
+		const gl = tela && come && contesto.call(tela, 'webgl2', modi || come);
 		if (gl) avvia(gl, [...noti].filter(([, x]) => x.assenze > 0));
 	}).catch((e) => { conto.guasto = String(e); });
 
@@ -189,10 +211,11 @@
 		const v = pezzi.find((y) => y && y.genere === VERTICI), f = pezzi.find((y) => y && y.genere === PUNTI);
 		if (!v || !f || v.testo.length + f.testo.length < 400) return vere.linkProgram.call(this, p);   // i programmi vuoti qui sopra non contano
 		const chiave = v.m + '|' + f.m + '|' + (x.giro ? x.giro.join() + x.modo : '');
-		const gemello = pronti.get(chiave);
+		let gemello = pronti.get(chiave);
 		parti.delete(p);
+		pronti.delete(chiave);
+		if (gemello && !vere.getProgramParameter.call(this, gemello, UNITO)) { conto.falliti++; gemello = null; }   // Godot lo chiederebbe subito dopo
 		if (gemello) {
-			pronti.delete(chiave);
 			p.gemello = gemello;
 			conto.usati++;
 		} else {

@@ -4781,11 +4781,38 @@
      "ente": "The National WWII Museum",
      "url": "https://www.nationalww2museum.org/war/articles/eyewitness-uss-hornets-last-battle",
      "aperta": true
+    },
+    {
+     "id": "F41",
+     "titolo": "The Natural: Marion Carl",
+     "ente": "HistoryNet (Aviation History)",
+     "url": "https://historynet.com/the-natural-marion-carl/",
+     "aperta": true
+    },
+    {
+     "id": "F42",
+     "titolo": "Deadly Skies over Guadalcanal: The Zero vs. Wildcat (in giapponese)",
+     "ente": "sito personale, dai registri del Tainan Kokutai",
+     "url": "http://angelof.web.fc2.com/sub52.htm",
+     "aperta": true
+    },
+    {
+     "id": "F43",
+     "titolo": "No Ordinary John Smith",
+     "ente": "USNI",
+     "url": "https://www.usni.org/magazines/naval-history/2012/july/no-ordinary-john-smith",
+     "aperta": true
+    },
+    {
+     "id": "F44",
+     "titolo": "Oral History-First Marine Ace",
+     "ente": "USNI",
+     "url": "https://www.usni.org/magazines/naval-history/1992/september/oral-history-first-marine-ace",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Fuso orario degli orari NHHC del 24 agosto e del 14 novembre.",
-    "26 agosto: numero e ora dei bombardieri (un libro letto solo in estratto di ricerca dice 17 G4M e 9 Zero poco dopo mezzogiorno, non usato come fonte).",
     "Chi fosse esattamente sopra il convoglio alle 12:50 del 14 novembre (Hiyo da Buin, eventualmente anche Junyo).",
     "Numero dei piloti caduti e bombardieri persi il 7 agosto: Pacific Wrecks segna quattro G4M abbattuti e uno atterrato a Buka, serve seconda fonte.",
     "Materiale sbarcato dai quattro trasporti arenati e circa duemila uomini: la cifra degli uomini viene da NHHC, i rifornimenti vanno controllati.",
@@ -4809,7 +4836,8 @@
     "14 novembre, l'ultimo trasporto affondato: la pagina CombinedFleet del Nako Maru lo mette nel gruppo veloce e lo dà affondato dopo le 16:10; le pagine di Shinanogawa e Hirokawa nello stesso passo scrivono Naka Maru. Nel gioco vale Nako.",
     "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC.",
     "26 ottobre, orari: F37 usa un'ora in più (partenza 08:30, attacco verso le 10:30), F2 dice 07:32 e 09:27. Nel gioco vale F2.",
-    "26 ottobre, bombe sulla Shokaku: almeno quattro per F2 e F37, almeno tre per F38. Nel racconto finale si dice «almeno tre»."
+    "26 ottobre, bombe sulla Shokaku: almeno quattro per F2 e F37, almeno tre per F38. Nel racconto finale si dice «almeno tre».",
+    "26 agosto, bombardieri: F42 ne conta 17, ma cita registri con 16 o 18; i Wildcat in volo sono fra 12 e 14 perché manca un conto sicuro. Un'altra ricostruzione mette l'incursione poco dopo mezzogiorno: nel gioco vale l'11:24 di F42."
    ],
    "missioni": [
     {
@@ -4954,7 +4982,7 @@
      "titolo_it": "Cactus, ora di pranzo",
      "titolo_en": "NOON OVER CACTUS",
      "data": "1942-08-26",
-     "ora": "12:00 circa (le incursioni arrivavano tra le 11:30 e le 14:30)",
+     "ora": "11:24 circa (le incursioni arrivavano quasi sempre fra le 11:30 e le 14:30)",
      "luogo": "Henderson Field, Guadalcanal",
      "tipo": "intercettazione",
      "tipo2": "difesa_base",
@@ -4963,29 +4991,34 @@
      "carico": "nessuno",
      "gesto_unico": "Guadagnare quota contro il tempo: chi arriva sopra i bombardieri colpisce per primo.",
      "storicita": "ispirata",
-     "briefing_it": "Gli avvistatori sulle isole segnalano bombardieri in arrivo da Rabaul. I Wildcat salgono lentamente: decolla subito e prendi quota sopra di loro. Una picchiata, spari, poi via prima che arrivino gli Zero. Non girare con lo Zero. Il campo sotto di te deve restare aperto. Il resto lo fa il lavoro di squadra.",
-     "obiettivo": "Ferma la formazione prima che distrugga la pista",
+     "briefing_it": "Vengono verso mezzogiorno, quasi ogni giorno. Quindi si mangia prima, o si mangia dopo. I nostri aerei salgono piano. Quando si alza la bandiera, salite, e nient'altro. Mettetevi sopra i bombardieri, attraversateli, uscite sotto. Mai girare con uno Zero. Di campi ne abbiamo uno solo.",
+     "obiettivo": "Tieni aperto il campo: almeno due bersagli su sei in piedi",
      "stelle": [
-      "pista colpita da non più di un terzo delle bombe",
-      "3 bombardieri abbattuti senza essere colpito dalle code per più di metà corazza"
+      "Abbatti tre bombardieri",
+      "Sei sopra di loro tutte e due le volte"
      ],
      "svolgimento": [
-      "0:00 allarme radio, salita",
-      "1:30 formazione a V avvistata, sei già sopra",
-      "2:00 primo passaggio in picchiata",
-      "3:30 punto di controllo: sgancio sul campo",
-      "4:00 inseguimento della seconda formazione",
-      "6:00 rientro dei bombardieri, ultimi Zero"
+      "0:00 bandiera bianca, si sale verso nord-ovest",
+      "1:00 bandiera nera: arrivano dalle montagne, alle spalle",
+      "2:15 primo passaggio dall'alto",
+      "2:55 bombe sul campo, la benzina brucia",
+      "3:10 altri otto da nord-ovest: si risale",
+      "4:10 secondo passaggio dall'alto",
+      "6:00 il Tre atterra con uno Zero dietro"
      ],
      "punto_di_ripresa": "3:30",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore perde quota nel duello",
-       "allora": "la radio ordina di rompere e risalire"
+       "se": "la bandiera è su",
+       "allora": "si sale: chi arriva sopra i bombardieri attacca per primo"
       },
       {
-       "se": "cadono bombe sul deposito carburante",
-       "allora": "fumo sul campo e la seconda formazione diventa urgente"
+       "se": "la prima ondata ha sganciato",
+       "allora": "si lasciano andare i bombardieri vuoti e si risale contro quelli carichi"
+      },
+      {
+       "se": "uno Zero segue il Tre in atterraggio",
+       "allora": "si spende tutta la quota per arrivare in tempo; se no si salva da solo"
       }
      ],
      "durata_min": 7,
@@ -4996,7 +5029,6 @@
      ],
      "alleati": [
       "altri F4F",
-      "P-400 (MANCA:P-400, solo sullo sfondo)",
       "contraerea dei Marines"
      ],
      "documentato": [
@@ -5019,7 +5051,8 @@
        "fatto": "La tattica era salire sopra la formazione, fare una picchiata sui bombardieri e sganciarsi prima degli Zero.",
        "fonti": [
         "F18",
-        "F20"
+        "F20",
+        "F43"
        ]
       },
       {
@@ -5028,14 +5061,34 @@
         "F20",
         "F10"
        ]
+      },
+      {
+       "fatto": "Quel giorno 17 G4M e 9 Zero arrivarono verso le 11:24 dalle montagne a sud e sganciarono prima di essere attaccati; furono presi mentre viravano a nord sopra Lunga.",
+       "fonti": [
+        "F42"
+       ]
+      },
+      {
+       "fatto": "Due G4M abbattuti, uno finito in mare, uno a Buka; tre Zero e un Wildcat perduti.",
+       "fonti": [
+        "F42"
+       ]
+      },
+      {
+       "fatto": "Marion Carl fu attaccato da uno Zero mentre entrava nel circuito di atterraggio, tirò su le ruote e lo abbatté.",
+       "fonti": [
+        "F41",
+        "F42"
+       ]
       }
      ],
      "inventato": [
-      "Il pilota del giocatore è immaginario.",
-      "Numero di bombardieri e scorta scelto per il gioco.",
-      "La sosta a metà fra due formazioni è nostra."
+      "Il pilota del giocatore, il capo, i compagni e le voci sono immaginari.",
+      "Due ondate, da due parti diverse: quel giorno fu una formazione sola, dalle montagne.",
+      "Le quote sono circa la metà di quelle vere, e la salita dura un minuto invece di mezz'ora.",
+      "I bersagli sul campo e il modo di contarli sono del gioco."
      ],
-     "debriefing_it": "Le incursioni di mezzogiorno continuarono per settimane. Il 26 agosto i Marines persero carburante e aerei a terra ma tennero il campo, e la VMF-223 inflisse perdite ai bombardieri. Il preavviso degli avvistatori costieri fu decisivo. Il campo restò in funzione.",
+     "debriefing_it": "Il 26 agosto, prima di mezzogiorno, diciassette bombardieri e nove Zero arrivarono dalle montagne e incendiarono la benzina di Henderson. I Marines li presero mentre viravano sopra il Lunga: quattro bombardieri e tre Zero non tornarono a Rabaul, e andò perso un Wildcat. Un capitano abbatté l'ultimo Zero, che lo aveva attaccato mentre atterrava.",
      "riusa": [
       "incursioni di bombardieri in formazione",
       "difesa base",
@@ -5043,8 +5096,8 @@
      ],
      "nuovo": [
       "MANCA:F4F",
-      "preavviso e salita con quota da guadagnare",
-      "danni visibili alla pista e al deposito"
+      "salita contro il tempo, due volte",
+      "la quota spesa per salvare chi atterra"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op4-m1"
@@ -5968,10 +6021,38 @@
      "ente": "U.S. Air Force",
      "url": "https://www.af.mil/Medal-of-Honor/Cheli/",
      "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Lockheed P-38 Lightning: Icon of the Pacific Air War",
+     "ente": "R. L. Dunn, storico (rapporti del 39th e registri giapponesi)",
+     "url": "https://rldunn.com/lockheed-p-38-lightning",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "11th Hiko Sentai",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/unit/jaaf/11.html",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "History buff researches career of Valley's World War II ace",
+     "ente": "The Morning Call, 4 marzo 1984",
+     "url": "https://www.mcall.com/1984/03/04/history-buff-researches-career-of-valleys-world-war-ii-ace",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "The Spectacular Combat Career of America's Ace of Aces: Richard Ira Bong",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/richard-ira-bong-american-world-war-ii-ace-of-aces",
+     "aperta": true
     }
    ],
    "da_verificare": [
-    "Perdite giapponesi reali del 27 dicembre 1942 e meteo di quel giorno.",
+    "Meteo del 27 dicembre 1942 su Buna; posto esatto dei cannoni alleati quel giorno.",
     "Il 90th Bomb Squadron al Mare di Bismarck: confermato da Pacific Wrecks, non da una seconda fonte ufficiale aperta. In quella data il reparto madre era il 3rd Attack (Bombardment Light) Group: controllare il nome esatto di gruppo e squadrone.",
     "Il termine mast-height: nessuna pagina aperta lo definisce. Di norma indica lo sgancio diretto contro la nave all'altezza degli alberi, senza rimbalzo, ma va confermato su una fonte.",
     "Numero del 30 Squadron RAAF e dei Beaufighter (13): 30 Squadron da DVA e RAAF, 13 da AWM e A&SF.",
@@ -5987,7 +6068,7 @@
     "Bismarck, convoglio: DVA e HistoryOfWar 8 trasporti e 8 cacciatorpediniere; A&SF descrive avvistamenti diversi (7 mercantili e 8 navi da guerra il 3 marzo).",
     "Bismarck, quota dei B-25: Pacific Wrecks 500-200 piedi per il 90th; DVA skip bombing tra 30 e 60 m; AWM scrive B-25 tra 2.000 e 3.000 piedi (probabilmente i B-25 non modificati del 38th BG).",
     "Bismarck, perdite giapponesi: circa 2.890 morti (DVA, AWM), circa 3.000 (HistoryOfWar), 15.000 stimati all'epoca (A&SF).",
-    "27 dicembre 1942: la stessa pagina di Pacific Wrecks porta a 11 oppure 13 abbattimenti dichiarati.",
+    "27 dicembre 1942: abbattimenti dichiarati 13 (rapporto del 39th in F22), 12 (F25), 11 o 13 (F1), 10 (5th Air Force), 15 (New York Times del 28). Usati 13. I P-38 sono 12 o 10 (F3).",
     "6 febbraio 1943: RAAF parla di 9 bombardieri e circa 20 caccia con 4 bombardieri e 17 caccia persi; Pacific Wrecks 9 Ki-48 e 29 Ki-43 con perdite reali di 4 Ki-43 e 3 Ki-48. Usata la seconda.",
     "Wau, 29 gennaio: RAAF scrive circa 60 voli, Air University 59 atterraggi.",
     "12 aprile 1943: Pacific Wrecks 131 Zero e 44 G4M; HistoryOfWar 131 caccia e 43 bombardieri medi, 5 aerei giapponesi persi contro i 6 bombardieri abbattuti di Pacific Wrecks.",
@@ -6007,87 +6088,122 @@
      "aereo": "p38",
      "reparto": "39th Fighter Squadron, 35th Fighter Group",
      "carico": "nessuno",
-     "gesto_unico": "Vincere solo tuffandosi e risalendo: chi gira stretto con gli Zero perde.",
+     "gesto_unico": "Uscire con la velocità: con uno Zero alle spalle non si vira, si corre dritti in picchiata, poi si ridà tutto alla quota.",
      "storicita": "documentata",
-     "briefing_it": "Oggi il tuo P-38 vola con il 39th sopra Buna. I giapponesi mandano bombardieri in picchiata e caccia contro le nostre truppe e le piste di Dobodura. Il tuo caccia è veloce e sale bene: attacca dall'alto, passa, risali. Non metterti a girare stretto con gli Zero.",
-     "obiettivo": "Abbatti almeno due bombardieri in picchiata prima che colpiscano le piste",
+     "briefing_it": "Arrivano bombardieri in picchiata sui nostri cannoni, vicino alla pista di Buna. Sopra di loro, gli Zero. Oggi si vola con l'aereo nuovo: due motori e tutte le armi nel muso. È più veloce di uno Zero e non sa girare come lui. Quindi non giriamo. Giù, spari, via dritto, e di nuovo su.",
+     "obiettivo": "Abbatti almeno due bombardieri in picchiata",
      "stelle": [
-      "Abbattere tutti i D3A prima che sgancino",
-      "Finire senza perdere gregari"
+      "Nessuna bomba sui cannoni",
+      "Non perdere nessun gregario"
      ],
      "svolgimento": [
-      "0:00 in quota su Buna, la radio avvisa dei contatti",
-      "1:00 primo passaggio dall'alto sui D3A",
-      "2:30 entrano gli Zero a difesa dei bombardieri",
-      "4:00 punto di ripresa, arrivano i Ki-43 da un'altra quota",
-      "5:30 asso nemico, poi i superstiti fuggono sul mare"
+      "0:00 quattro P-38 a 3.850 metri; più in basso sei bombardieri e gli Zero di scorta",
+      "0:20 primo tuffo sui bombardieri, attraverso la scorta",
+      "0:55 tre Zero alle spalle: dritti in picchiata finché restano indietro, poi su",
+      "1:40 il Quattro gira stretto e ne ha uno in coda: si piomba dall'alto",
+      "2:30 punto di ripresa: i bombardieri si buttano sui cannoni, si inseguono fino agli alberi",
+      "3:15 altri quattro Zero dall'alto: si corre bassi e dritti finché la Sezione Bianca passa sopra"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:30",
      "obiettivi_dinamici": [
       {
-       "se": "un D3A inizia la picchiata sulla pista",
-       "allora": "la radio lo segnala e va fermato entro pochi secondi"
+       "se": "il Quattro si mette a girare con uno Zero e non se lo toglie di dosso",
+       "allora": "bisogna piombare dall'alto su quello Zero prima che lo abbatta"
       },
       {
-       "se": "un gregario ha un caccia in coda",
-       "allora": "chiede aiuto; liberarlo conta come prova superata"
+       "se": "si è bassi e quattro Zero arrivano dall'alto",
+       "allora": "si corre dritti verso sud finché la Sezione Bianca è sopra"
       },
       {
-       "se": "il giocatore gira stretto troppo a lungo con uno Zero",
-       "allora": "il gregario consiglia di tuffarsi e risalire"
+       "se": "il giocatore gira stretto con gli Zero dietro",
+       "allora": "il capo gli dice di livellare le ali e correre"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 4.5,
      "meteo": "mezzogiorno, cumuli sparsi, mare calmo [meteo di quel giorno da verificare]",
      "nemici": [
-      "d3a",
-      "a6m",
-      "MANCA:Ki-43"
+      "6 bombardieri in picchiata D3A Val",
+      "3 Zero di scorta",
+      "8 Ki-43 «Oscar» dell'11 Sentai, che arrivano in tre momenti"
      ],
      "alleati": [
-      "P-38 del 39th FS"
+      "il capo, il Tre e il Quattro, su P-38",
+      "due P-38 della Sezione Bianca",
+      "due depositi vicino ai cannoni da salvare"
      ],
      "documentato": [
       {
-       "fatto": "Il 27 dicembre 1942 i P-38 del 39th FS (dodici secondo la cronologia del giorno, dieci secondo la scheda di Bong) affrontarono circa 24 aerei giapponesi su Buna e Dobodura: fu la prima azione importante dei P-38 nel Pacifico sud-occidentale.",
+       "fatto": "Il 27 dicembre 1942 dodici P-38 del 39th Fighter Squadron, in tre sezioni di quattro, affrontarono sopra Buna e Dobodura una formazione giapponese: fu il primo grande combattimento dei P-38 nel Pacifico sud-occidentale.",
        "fonti": [
         "F1",
-        "F2"
+        "F2",
+        "F22"
        ]
       },
       {
-       "fatto": "Erano in volo da 14 Mile Drome, presso Port Moresby; l'intercettazione avvenne verso mezzogiorno e durò circa 15 minuti.",
+       "fatto": "Erano in volo da 14 Mile Drome, presso Port Moresby; il combattimento cominciò verso mezzogiorno e durò circa 15 minuti.",
        "fonti": [
+        "F3",
+        "F22"
+       ]
+      },
+      {
+       "fatto": "I giapponesi avevano mandato dodici bombardieri in picchiata D3A e undici o dodici Zero del 582 Kokutai, più trentuno Ki-43 dell'11 Sentai dell'esercito, contro l'artiglieria alleata vicino al campo di Buna.",
+       "fonti": [
+        "F22",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "I bombardieri mancarono i cannoni; a terra ci furono tre morti e otto feriti.",
+       "fonti": [
+        "F1",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "I P-40, più in basso, avvertirono che gli Zero erano troppo alti per loro, e il capo dei P-38 rispose che li avrebbe portati giù lui.",
+       "fonti": [
+        "F24"
+       ]
+      },
+      {
+       "fatto": "Quasi tutti i piloti del 39th cominciarono l'attacco dall'alto; dichiararono tredici abbattimenti. I giapponesi persero due caccia, e forse altri tre aerei finirono rottamati.",
+       "fonti": [
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Bong, con tre Zero addosso, scappò in picchiata fino agli alberi e lì prese un bombardiere che si raddrizzava: furono le sue prime due vittorie.",
+       "fonti": [
+        "F25",
         "F3"
        ]
       },
       {
-       "fatto": "I giapponesi erano bombardieri in picchiata D3A e caccia Zero della Marina (582 Kokutai) e caccia Ki-43 dell'Esercito (11 Sentai).",
+       "fatto": "I P-40 raccontarono che alcuni P-38 li avevano attaccati per sbaglio.",
        "fonti": [
-        "F3"
-       ]
-      },
-      {
-       "fatto": "Richard Bong ottenne quel giorno le sue prime due vittorie; tra gli altri piloti c'erano Thomas Lynch e Kenneth Sparks.",
-       "fonti": [
-        "F1"
+        "F22"
        ]
       }
      ],
      "inventato": [
-      "Il giocatore è un tredicesimo pilota immaginario aggregato al reparto.",
-      "Ondate, asso nemico e richieste della radio sono composte per il gioco.",
-      "Tutti i nemici si abbattono con armi di bordo a colpi infiniti."
+      "Il giocatore è un tredicesimo pilota immaginario aggregato al reparto; vola nella prima sezione.",
+      "Sei bombardieri invece di dodici, e undici caccia in tutto invece di una quarantina.",
+      "L'ordine dei fatti, le parole, il Quattro che gira stretto e il passaggio sotto la Sezione Bianca.",
+      "La scorta dei bombardieri sono Zero, tutti gli altri Ki-43 con il fulmine dell'11 Sentai. Alla radio sono tutti Zero, come in alcuni rapporti dei piloti.",
+      "I Ki-43 sono la seconda versione, con l'elica a tre pale: lì arrivò nel 1943, a Buna volava ancora la prima.",
+      "Le due posizioni dei depositi vicino ai cannoni."
      ],
-     "debriefing_it": "Il 39th dichiarò almeno undici aerei abbattuti; il conto delle fonti non è coerente e le perdite giapponesi vere restano da controllare. Un P-38 fu danneggiato in atterraggio e il pilota si salvò. Bong segnò le sue prime due vittorie, l'inizio di una lunga serie.",
+     "debriefing_it": "Fu il primo grande combattimento dei P-38 nel Pacifico sud-occidentale. Il reparto dichiarò tredici abbattimenti; i giapponesi persero due caccia, forse altri tre finirono rottamati. I bombardieri mancarono i cannoni ma uccisero tre uomini a terra. Gran parte degli «Zero» erano in realtà Ki-43 dell'esercito. Per Richard Bong furono le prime due di quaranta vittorie.",
      "riusa": [
-      "ondate di caccia con assi",
       "bombardieri in picchiata nemici",
-      "gregari con ordini"
+      "un compagno con un nemico in coda",
+      "contatto con una seconda sezione"
      ],
      "nuovo": [
-      "modello Ki-43",
-      "consigli radio sulla tattica tuffo e risalita"
+      "chi entra accanto a dove si è in quel momento (formato 11)",
+      "fuga dritta in picchiata come gesto"
      ],
      "teatro_kit": "guinea",
      "si_apre_dopo": "op4-m4"
@@ -7052,6 +7168,41 @@
      "ente": "Portland Tribune",
      "url": "https://portlandtribune.com/2023/04/17/the-oregonian-who-changed-history-the-downing-of-admiral-isoroku-yamamoto",
      "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "Solomon Islands Campaign XII: The Bougainville Landing and the Battle of Empress Augusta Bay",
+     "ente": "NHHC (Combat Narrative)",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/solomon-islands-campaign-xii-the-bougainville-landing-and-the-battle-of-empress-augusta-bay-27oct-2nov-1943.html",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "Bougainville and the Northern Solomons (Rentz)",
+     "ente": "US Marine Corps (Marine Corps University)",
+     "url": "https://www.usmcu.edu/Portals/218/Rentz_Bougainville%20and%20the%20Northern%20Solomons.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "Robert Hanson (con un brano di «Airwar» di Edward Jablonski)",
+     "ente": "US Navy Memorial, Navy Log",
+     "url": "https://navylog.navymemorial.org/hanson-robert-8",
+     "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "1stLt Robert Murray Hanson",
+     "ente": "US Marine Corps History Division",
+     "url": "https://www.usmcu.edu/Research/Marine-Corps-History-Division/People/Medal-of-Honor-Recipients-By-Unit/1stLt-Robert-Murray-Hanson",
+     "aperta": true
+    },
+    {
+     "id": "F34",
+     "titolo": "1st Lieutenant Robert Murray Hanson, Medal of Honor",
+     "ente": "This Day in Aviation",
+     "url": "https://www.thisdayinaviation.com/3-february-1944",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -7063,7 +7214,8 @@
     "Il riconoscimento dell'abbattimento a Barber è riportato da H-018-2; la disputa resta aperta per alcuni.",
     "Zero del 1943: scegliere fra modello a6m e a6m46 (verde) in base alla livrea.",
     "Livrea, insegne e versione dei Corsair del VF-17 (vedi trailer_base).",
-    "Presenza di Judy l'11 novembre: nessuna fonte aperta la cita."
+    "Presenza di Judy l'11 novembre: nessuna fonte aperta la cita.",
+    "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina."
    ],
    "discordanze": [
     "Base del VF-17 l'11 novembre: ONI dice Munda, AcePilots Ondonga (Pacific Wrecks conferma il trasferimento a Ondonga il 27 ottobre). Sono vicine, in Nuova Georgia.",
@@ -7729,40 +7881,52 @@
      "aereo": "f4u",
      "reparto": "VMF-215, US Marine Corps",
      "carico": "nessuno",
-     "gesto_unico": "Lasciare la quota per cacciare gli aerei isolati che mitragliano la spiaggia dello sbarco.",
+     "gesto_unico": "Lasciare la quota, da solo, per scendere a cacciare gli Zero che mitragliano la spiaggia, e poi risalire.",
      "storicita": "documentata",
-     "briefing_it": "I Marine stanno scendendo a Cape Torokina e le navi da trasporto sono cariche. Da Rabaul arriveranno di sicuro. Terrai la pattuglia sopra la baia, sotto il vulcano fumante. Se i trasporti manovrano non seguirli troppo in basso: il tuo posto è fra loro e i bombardieri nemici.",
-     "obiettivo": "Fai uscire i trasporti dalla baia: al massimo due colpiti",
+     "briefing_it": "Stamattina i Marine sbarcano a capo Torokina. L'ombrello siamo noi. I bombardieri verranno per i trasporti. Andiamogli incontro lontano dalle navi. Se qualcuno mitraglia la spiaggia, scende uno di noi. Gli altri restano su. E Quattro non canta alla radio.",
+     "obiettivo": "Proteggi lo sbarco: al massimo un trasporto colpito e almeno due cataste in piedi",
      "stelle": [
       "Nessun trasporto colpito",
-      "Ferma almeno 4 Val prima della picchiata"
+      "Almeno tre cataste in piedi"
      ],
      "svolgimento": [
-      "0:00 pattuglia sulla baia, mezzi da sbarco in moto",
-      "1:30 allarme, i trasporti salpano in manovra",
-      "2:00 Val e Zero dal mare",
-      "4:00 checkpoint: seconda formazione",
-      "5:00 caccia isolati che mitragliano la spiaggia",
-      "6:30 cielo libero, fine turno"
+      "0:00 di pattuglia sopra i trasporti in manovra; Quattro canta alla radio",
+      "0:27 puntini nel sole: sei bombardieri in picchiata scendono verso le navi",
+      "1:05 i quattro Corsair ci arrivano addosso, uno per uno",
+      "1:40 chi è rimasto si butta sui trasporti",
+      "2:10 tre Zero in fila mitragliano le cataste sulla spiaggia: scende solo il giocatore",
+      "3:12 punto di ripresa: altri sei bombardieri dal mare, Quattro li attacca da solo",
+      "3:55 tre gettano le bombe e scappano; Quattro, colpito, scende sull'acqua e la radio tace",
+      "4:10 si risale e si fermano gli ultimi tre; gli altri due tengono lontani gli Zero di scorta",
+      "4:45 i trasporti sono al largo; sotto, un canotto giallo che rema fuori tempo"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:10",
      "obiettivi_dinamici": [
       {
-       "se": "un caccia mitraglia la spiaggia",
-       "allora": "la radio dà la direzione, intervenire basso"
+       "se": "sei bombardieri in picchiata arrivano dal sole",
+       "allora": "andargli incontro prima che siano sopra i trasporti"
+      },
+      {
+       "se": "tre Zero mitragliano la spiaggia",
+       "allora": "scendere a cacciarli prima che brucino tre cataste su quattro"
+      },
+      {
+       "se": "tre bombardieri passano oltre Quattro",
+       "allora": "risalire dalla spiaggia e fermarli prima dei trasporti"
       }
      ],
-     "durata_min": 7,
-     "meteo": "mattino [meteo non verificato], vulcano Bagana all'orizzonte",
+     "durata_min": 5.0,
+     "meteo": "mattino chiaro, nuvole alte sul mare [non verificato]",
      "nemici": [
-      "d3a",
-      "a6m"
+      "6 D3A in picchiata",
+      "3 A6M che mitragliano la spiaggia",
+      "6 B5N con le bombe",
+      "2 A6M di scorta"
      ],
      "alleati": [
-      "f4u",
-      "MANCA:p40 (RNZAF)",
-      "trasporto",
-      "fletcher"
+      "tre Corsair della pattuglia: il capo, il gregario e Quattro",
+      "4 trasporti",
+      "2 cacciatorpediniere (Sigourney e Wadsworth)"
      ],
      "documentato": [
       {
@@ -7782,19 +7946,50 @@
        "fonti": [
         "F15"
        ]
+      },
+      {
+       "fatto": "Sei Val scesero in planata dal sole e bombardarono in picchiata Sigourney e Wadsworth; i trasporti manovravano al largo a tutta velocità e tornarono a scaricare alle 09:30.",
+       "fonti": [
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Quattro Corsair del VMF-215 saltarono addosso a sei aerei nemici, uno per ciascuno. I caccia che mitragliarono le spiagge fecero poco danno: chi scaricava si era scavato delle buche.",
+       "fonti": [
+        "F31"
+       ]
+      },
+      {
+       "fatto": "Robert Hanson del VMF-215 attaccò da solo sei bombardieri, alcuni gettarono le bombe in mare, e un mitragliere lo abbatté; dopo quasi sei ore in canotto remò verso la Sigourney cantando «You'd Be So Nice to Come Home To».",
+       "fonti": [
+        "F32",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Hanson morì il 3 febbraio 1944, il giorno prima di compiere 24 anni; la Medaglia d'Onore fu consegnata a sua madre.",
+       "fonti": [
+        "F33",
+        "F34"
+       ]
       }
      ],
      "inventato": [
-      "Il pilota è immaginario e il percorso di pattuglia è nostro."
+      "I piloti sono immaginari: Quattro ricorda Hanson ma non è lui, e la canzone che canta è scritta per il gioco.",
+      "I fatti del mattino e del primo pomeriggio (l'attacco di Hanson) stanno nella stessa mezz'ora.",
+      "Le cataste di rifornimenti, il loro numero, il caffè e il sergente sulla spiaggia.",
+      "I trasporti sono quattro invece di dodici e stanno più vicini alla costa.",
+      "I due bombardamenti possono colpire un trasporto: quel giorno nessuno fu colpito."
      ],
-     "debriefing_it": "I caccia alleati respinsero le incursioni della giornata, tre ondate in poche ore. Alcuni aerei mitragliarono le spiagge e bombardarono in picchiata vicino ai trasporti, senza fermare lo sbarco. Il campo costruito a Torokina portò poi i caccia alleati a portata diretta di Rabaul.",
+     "debriefing_it": "Il pilota che canta è inventato, ma ricorda Robert Hanson del VMF-215. Quel giorno attaccò da solo sei bombardieri, alcuni gettarono le bombe in mare, e lui finì in acqua. Sei ore dopo remava verso la Sigourney cantando Cole Porter. Morì tre mesi più tardi: la Medaglia d'Onore la ricevette sua madre. Lo sbarco riuscì.",
      "riusa": [
       "sbarco",
       "difesa flotta",
-      "ondate di caccia"
+      "bombardieri in picchiata"
      ],
      "nuovo": [
-      "spiaggia di Torokina e vulcano"
+      "Zero in fila che mitragliano la spiaggia, da cacciare bassi mentre gli altri restano in quota",
+      "un compagno che canta alla radio, finché tace"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op6-m2"
@@ -10390,7 +10585,8 @@
     "Che la Zuiho sia il bersaglio adatto alla prima ondata: scelta di gioco",
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
     "Unità kamikaze e nomi dei piloti: non usati",
-    "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva"
+    "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
+    "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10792,41 +10988,41 @@
      "titolo_it": "Il campo di Tacloban",
      "titolo_en": "MUD AT TACLOBAN",
      "data": "1944-10-27",
-     "ora": "tramonto (circa 17:45) [da verificare]",
+     "ora": "tramonto: il sole scende alle 18:16 (calcolato, ora di Tokyo)",
      "luogo": "Pista di Tacloban, Leyte",
      "tipo": "difesa_base",
      "tipo2": "intercettazione",
      "aereo": "p38",
      "reparto": "49th Fighter Group (pilota immaginario, squadriglia non precisata)",
      "carico": "nessuno",
-     "gesto_unico": "Trovare incursori radenti nel crepuscolo e nel fumo, guidati solo dalle direzioni della radio.",
+     "gesto_unico": "Trovare nel crepuscolo chi arriva raso terra, guidati solo dalla voce della torre: acqua, fuochino, fuoco.",
      "storicita": "ispirata",
-     "briefing_it": "Siete appena arrivati e la pista è ancora un cantiere. I giapponesi lo sanno. Al tramonto arriveranno bassi, per colpire gli aerei a terra e le navi nella rada. Tenete i Lightning tra loro e il campo. Se perdiamo la pista, la fanteria resta senza di noi.",
-     "obiettivo": "Difendere la pista e i P-38 parcheggiati",
+     "briefing_it": "Siamo arrivati a mezzogiorno e la pista è ancora un cantiere. I Lightning sono parcheggiati uno attaccato all'altro, perché non c'è altro posto. Al tramonto verranno bassi, dove i radar non li vedono. Sulla torre c'è un uomo con un binocolo: vi guiderà lui, a voce.",
+     "obiettivo": "Difendi la pista: almeno due file di P-38 devono restare intere",
      "stelle": [
-      "Non più di un P-38 a terra distrutto",
-      "Tutti i Val abbattuti prima dello sgancio"
+      "Non più di una fila di P-38 perduta",
+      "I Val abbattuti prima dello sgancio"
      ],
      "svolgimento": [
-      "0:00 in volo sul campo nel tramonto",
-      "1:00 primi Oscar a bassa quota",
-      "3:00 Val in picchiata sulla pista (checkpoint)",
-      "5:00 mitragliamento da due lati",
-      "6:30 il campo segnala cessato allarme"
+      "0:00 in volo sul campo nel tramonto; la carta di bordo non mostra chi vola basso",
+      "0:20 primi due caccia rasenti all'acqua; la torre sbaglia destra e sinistra e passa al gioco dei bambini",
+      "1:40 due gruppi insieme: tre Val dal lato buio, uno per ciascun Lightning da cercare",
+      "2:50 checkpoint: altri tre caccia da due lati, e sparano alla torre; se la benzina brucia, il fumo la copre e lei guida a orecchio",
+      "4:20 il campo segnala cessato allarme, fino a mezzanotte"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "2:50",
      "obiettivi_dinamici": [
       {
-       "se": "un P-38 a terra brucia",
-       "allora": "il fumo riduce la visibilità e la radio guida per direzione"
+       "se": "una bomba prende la benzina",
+       "allora": "il fumo copre la torre, che guida solo a orecchio e più di rado"
       },
       {
-       "se": "i Val vengono fermati",
-       "allora": "restano solo i caccia da inseguire"
+       "se": "la torre viene colpita",
+       "allora": "nessuno guida più: restano gli occhi"
       }
      ],
-     "durata_min": 7,
-     "meteo": "tramonto, nuvole, terreno fangoso",
+     "durata_min": 4.5,
+     "meteo": "tramonto, nuvole [da verificare], terreno fangoso",
      "nemici": [
       "MANCA:Ki-43 Hayabusa",
       "d3a"
@@ -10853,22 +11049,38 @@
        "fonti": [
         "F12"
        ]
+      },
+      {
+       "fatto": "I P-38 erano ammassati lungo la pista perché non c'erano piazzole dove disperderli",
+       "fonti": [
+        "F11"
+       ]
+      },
+      {
+       "fatto": "Quel giorno la difesa aveva già sei radar e un centro di guida caccia provvisorio; la copertura fu poi completata da osservatori a terra",
+       "fonti": [
+        "F11"
+       ]
       }
      ],
      "inventato": [
       "Il giocatore già in volo al momento dell'attacco",
-      "Le fasi e il numero di ondate"
+      "Le fasi, il numero di ondate e da dove arrivano",
+      "La torre, l'uomo con il binocolo, sua figlia e il gioco",
+      "Che chi arrivava basso sfuggisse ai radar proprio quella sera",
+      "Al posto degli Oscar volano Zero, finché manca il Ki-43"
      ],
-     "debriefing_it": "Il 49th fu il primo reparto da caccia dell'esercito di nuovo basato nelle Filippine dal 1942. Le incursioni continuarono nei giorni seguenti. Il 30 ottobre, tra incidenti e maltempo che ritardava i rinforzi, gli aerei in grado di volare erano circa venti.",
+     "debriefing_it": "Il 49th fu il primo reparto da caccia dell'esercito di nuovo basato nelle Filippine dal 1942. Quella sera dodici aerei cercarono più volte di mitragliare la pista. Poco prima di mezzanotte ricominciarono, e andarono avanti quasi fino all'alba. Tre giorni dopo gli aerei in grado di volare erano circa venti.",
      "riusa": [
       "difesa base",
       "alba/tramonto",
       "contraerea"
      ],
      "nuovo": [
-      "pista in piastre metalliche con aerei parcheggiati"
+      "ricerca guidata a voce: acqua, fuochino, fuoco",
+      "torre che si può perdere, e con lei la guida"
      ],
-     "teatro_kit": "salomone",
+     "teatro_kit": "leyte",
      "si_apre_dopo": "op9-m3"
     },
     {

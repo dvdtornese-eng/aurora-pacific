@@ -10,6 +10,7 @@ const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "di
 const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 0.95, "medio": 0.65, "difficile": 0.65}   ## quanto fanno male i suoi colpi, ora che la presa li porta a segno
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
 const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
+const ENTRA_SOPRA: float = 150.0               ## m: chi entra accanto a qualcuno sta almeno così sopra il terreno
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
 const COLPI_BOTTO: float = 1.0
 const RISPARMIA_SU: float = 25.0              ## m: fase di prova, di quanto riparte più su chi avrebbe toccato
@@ -188,7 +189,10 @@ static func _parte(nome: String) -> int:
 func _metti_giocatore(d: Dictionary) -> void:
 	verso_iniziale = Campagna.verso(Campagna.rotta(_dati, &"giocatore"))
 	inizio_giocatore = Campagna.partenza(_dati, &"giocatore")
-	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(d.get("versione", "")))
+	# le sole armi che hanno fatto in tempo a caricare sono una versione dell'aereo come le altre
+	var cariche: String = d.get("armi_cariche", "tutte")
+	var versione: String = d.get("versione", "" if cariche == "tutte" else cariche)
+	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(versione))
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
 	giocatore.ruolo = StringName(d["ruolo"])
@@ -1122,13 +1126,34 @@ func ordina(gruppo: StringName, compito: Dictionary) -> void:
 	(gruppi[gruppo] as GruppoMissione).assegna(compito, passo_n)
 
 
-func entra(gruppo: StringName) -> void:
+## `accanto` = { a, scarto }: comincia dove è adesso quell'aereo (dal formato 11), e non dove dice la missione
+func entra(gruppo: StringName, accanto: Dictionary = {}) -> void:
 	var g: GruppoMissione = gruppi[gruppo]
 	if not g.in_volo:
+		if not accanto.is_empty():
+			_porta_accanto(g, accanto)
 		g.in_volo = true
 		g.da = passo_n
 		_sul_ponte(g)
 		aerei.append_array(g.membri)
+
+
+## tutto il gruppo in formazione, tanti metri avanti, a destra e in su rispetto alla rotta di adesso di quell'aereo, e sulla stessa rotta. Se quello
+## non c'è più il gruppo resta alla sua partenza di riserva; i monti non se lo mangiano
+func _porta_accanto(g: GruppoMissione, accanto: Dictionary) -> void:
+	var chi: Aereo = primo_di(StringName(accanto["a"]))
+	if chi == null:
+		return
+	var f: Vector3 = Vector3(chi.vel.x, 0.0, chi.vel.z)
+	f = f.normalized() if f.length_squared() > 1.0 else verso_iniziale
+	var s: Vector3 = Campagna.punto(accanto["scarto"])
+	var p: Vector3 = chi.pos + f * s.x + f.cross(Vector3.UP) * s.y + Vector3.UP * s.z
+	p.y = maxf(p.y, mondo.quota_suolo(p.x, p.z) + ENTRA_SOPRA)
+	g.sq.capo.metti(p, f, g.velocita)
+	g.sq.schiera()
+	g.inizio = p
+	for a: Aereo in g.membri:
+		(a.pilota as PilotaIA).casa = p
 
 
 func esce(a: Aereo, g: GruppoMissione) -> void:

@@ -401,7 +401,7 @@ async function apri(url, formato, nome, { viewport = FORMATI[formato].viewport, 
   });
   p.on('pageerror', e => { registro.write('[pageerror] ' + e.stack + '\n'); g.errori.push(String(e)); });
   p.on('request', r => { const u = r.url(); if (!/^(http:\/\/127\.0\.0\.1[:/]|blob:|data:)/.test(u)) esterne.add(u); });
-  await p.goto(url + (diretto ? '?diretto' : nome === 'iphone' ? '?anticipo=1' : ''), { waitUntil: 'commit' });
+  await p.goto(url + (diretto ? '?diretto' : ''), { waitUntil: 'commit' });
   await pronto(g);
   return g;
 }
