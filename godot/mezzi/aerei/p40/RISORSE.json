@@ -1,0 +1,19 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/0fb42a17f7834bfb8b3a679e51e8f0c2 «Curtiss P-40E Warhawk (AK875)»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta p40.json: messo in linea di volo, tolti serbatoio, coccarde e scritte appoggiate, parti mobili sui perni, flap ritagliati nell'ala, carrello che ruota e si piega, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e stelle disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ]
+}

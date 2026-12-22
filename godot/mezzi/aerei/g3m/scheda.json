@@ -1,0 +1,180 @@
+{
+ "id": "g3m",
+ "categoria": "aereo",
+ "nome": "Mitsubishi G3M2 modello 22",
+ "versione": 1,
+ "misure": [
+  25.0,
+  3.82,
+  16.45
+ ],
+ "scatola": [
+  [
+   -12.5,
+   -1.412,
+   -5.358
+  ],
+  [
+   12.5,
+   2.41,
+   11.091
+  ]
+ ],
+ "scena": "res://mezzi/aerei/g3m/g3m.tscn",
+ "dal": "1941-12-07",
+ "al": "1943-12-31",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "due_derive": true,
+ "uso": "Bombardiere della Marina giapponese basato a terra: Clark Field (op1-g1) e isole Marshall (op1-s2).",
+ "lontano_da": 425,
+ "elica_raggio": 1.72,
+ "elica_pale": 3,
+ "punti": {
+  "occhi": [
+   [
+    -0.3,
+    0.47,
+    -2.25
+   ]
+  ],
+  "torrette": [
+   [
+    0,
+    1.0,
+    3.14
+   ],
+   [
+    0,
+    0.98,
+    0.24
+   ],
+   [
+    -0.8,
+    0.05,
+    5.44
+   ],
+   [
+    0.8,
+    0.05,
+    4.59
+   ]
+  ],
+  "scarichi": [
+   [
+    3.5,
+    -0.58,
+    -0.76
+   ],
+   [
+    -3.5,
+    -0.58,
+    -0.76
+   ]
+  ],
+  "luci": [
+   [
+    12.43,
+    1.03,
+    0.09
+   ],
+   [
+    -12.43,
+    1.03,
+    0.09
+   ],
+   [
+    0,
+    0.09,
+    11.07
+   ]
+  ],
+  "serbatoi": [
+   [
+    4.6,
+    0.3,
+    0.69
+   ],
+   [
+    -4.6,
+    0.3,
+    0.69
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -1.15,
+    0.39
+   ]
+  ],
+  "dorso": [
+   [
+    0.45,
+    0.75,
+    3.89
+   ]
+  ],
+  "ala": [
+   [
+    6.5,
+    0.7,
+    0.69
+   ]
+  ],
+  "muso": [
+   [
+    0,
+    0.4,
+    -4.51
+   ]
+  ],
+  "coda": [
+   [
+    1.95,
+    1.8,
+    9.59
+   ]
+  ],
+  "eliche": [
+   [
+    2.92,
+    -0.12,
+    -2.38
+   ],
+   [
+    -2.92,
+    -0.12,
+    -2.38
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il ruotino di coda è fisso, come sull'originale.",
+  "Manca l'equipaggio oltre al pilota."
+ ],
+ "fonti": {
+  "misure": "Apertura 25,0 m, lunghezza 16,45 m: come in dati/aerei/g3m.json",
+  "livrea": "Verde e marrone sopra, grigio chiaro sotto per il Gruppo di Genzan nel dicembre 1941: istruzioni Hasegawa 01924 (modelingmadness.com) e J. Brash su aviationofjapan.com, 19/11/2020. G-336: foto citata dall'autore del modello (airmuseums.co.uk). Che G-336 avesse i due colori [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "triangoli": {
+  "vicino": 39672,
+  "lontano": 2746
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "G-336",
+   "centro": [
+    9.81,
+    1.17
+   ],
+   "misura": 0.98
+  }
+ ]
+}
