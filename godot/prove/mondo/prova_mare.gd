@@ -447,7 +447,7 @@ func prova_la_schiuma_da_vicino_sta_sulle_creste() -> void:
 	var funzione: String = s.get_slice("float schiumette(", 1).get_slice("\n}\n", 0)
 	verifica(funzione.length() > 60 and not funzione.contains("rumore2"), "le creste piccole non nascono da un rumore a celle")
 	verifica(s.contains("schiumette(filo, s1.w)"), "stanno dove le onde medie si ripiegano")
-	var vicino: String = s.get_slice("vec4 t = textureGrad(schiuma_trama, p1 / LATO_SCHIUMETTE", 1).get_slice("\n\t}\n", 0)
+	var vicino: String = s.get_slice("vec4 t = textureGrad(schiuma_trama, cresta * p1", 1).get_slice("\n\t}\n", 0)
 	verifica(vicino.contains("bianca *= mix(1.0,") and vicino.contains("presso_q);"), "la trama buca anche il bianco delle onde lunghe")
 
 
@@ -474,6 +474,33 @@ func prova_la_schiuma_di_riva_resta_a_filamenti() -> void:
 		var resta: float = livelli[livello] / livelli[0]
 		nota("pixel di %.1f m: trama larga %d m, contrasto rimasto %d%%" % [pixel, int(lato), int(resta * 100.0)])
 		verifica(resta > 0.85, "pixel di %.1f m: i filamenti si vedono ancora (%d%%)" % [pixel, int(resta * 100.0)])
+
+
+## il difetto: con l'iPhone in piedi, guardando giù da 400 m, le creste piccole che si rompono erano tondi bianchi pieni (puntini
+## duri). Dentro un ciuffo la trama deve lasciare buchi: pochi punti bianchi, il resto trasparente. Qui si rifà `schiumette` dello shader
+func prova_le_creste_piccole_sono_ciuffi_e_non_puntini() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var cerca := RegEx.create_from_string("copre = smoothstep\\(0\\.0, ([0-9.]+), nata\\);\\s+float ciuffo = smoothstep\\(([0-9.]+) - copre \\* ([0-9.]+), ([0-9.]+) - copre \\* ([0-9.]+), filo\\)[^;]*;\\s+return ciuffo \\* ciuffo;")
+	var t: RegExMatch = cerca.search(testo)
+	verifica(t != null, "schiumette() si legge ancora")
+	verifica(testo.contains("vec2(vv.x, vt.x * 0.4)"), "i filamenti sono lunghi come la cresta, di traverso al vento")
+	if t == null:
+		return
+	var trama: Image = (load("res://oceano/dati/schiuma.png") as Texture2D).get_image()
+	trama.decompress()
+	for nata: float in [0.15, 0.3, 0.6]:
+		var copre: float = smoothstep(0.0, t.get_string(1).to_float(), nata)
+		var bianchi: int = 0
+		var somma: float = 0.0
+		for j: int in 64:
+			for i: int in 64:
+				var c: Color = trama.get_pixel(i * trama.get_width() / 64, j * trama.get_height() / 64)
+				var ciuffo: float = smoothstep(t.get_string(2).to_float() - copre * t.get_string(3).to_float(),
+						t.get_string(4).to_float() - copre * t.get_string(5).to_float(), c.r * 0.6 + c.b * 0.4)
+				somma += ciuffo * ciuffo
+				bianchi += int(ciuffo * ciuffo > 0.7)
+		nota("cresta che si rompe %.2f: coperta al %d%%, bianca piena al %d%%" % [nata, int(somma / 40.96), int(bianchi / 40.96)])
+		verifica(bianchi < 4096 * 0.25 and somma < 4096 * 0.45, "cresta %.2f: un ciuffo, non un tondo bianco" % nata)
 
 
 func _contrasto(i: Image) -> float:
