@@ -1,0 +1,97 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. «nave» è la radio di bordo della Shoho: dopo l'ordine non parla più. «io» sono i pensieri di chi vola, a voce bassa e senza filtro. In volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op2-g1",
+ "voci": {
+  "capo": {
+   "chi": "Il capo della pattuglia, l'Uno",
+   "tono": "uomo sui trent'anni, calmo, asciutto; dice le cose brutte con la stessa voce delle altre",
+   "canale": "sul ponte di volo prima dell'alba: vento, un motore che scalda, nessuna radio"
+  },
+  "nave": {
+   "nome": { "en": "SHOHO", "it": "SHOHO", "es": "SHOHO", "fr": "SHOHO", "de": "SHOHO", "ja": "母艦", "pt": "SHOHO" },
+   "chi": "L'ufficiale di volo della Shoho",
+   "tono": "uomo sui quarant'anni, abituato a farsi capire nel rumore; all'inizio svelto e preciso, all'ordine finale piano, quasi gentile",
+   "canale": "radio di bordo debole, con molto fruscio; sotto si sentono le mitragliere della nave. Dopo l'ultima battuta resta solo il fruscio"
+  },
+  "io": {
+   "chi": "Chi vola: il Due",
+   "tono": "ragazzo di ventitré anni, pensa a voce bassa, frasi corte, mai eroico; quella nave è casa sua",
+   "canale": "nessuna radio e nessun filtro: voce vicinissima, con il motore attutito dietro"
+  }
+ },
+ "testi": {
+  "op2-g1.titolo": { "en": "LAST PATROL", "it": "Ultima pattuglia sulla Shoho" },
+  "op2-g1.luogo": { "en": "North of Misima Island, May 7, 1942. About 1110 hours", "it": "A nord dell'isola Misima, 7 maggio 1942. Verso le 11:10" },
+  "op2-g1.briefing": { "voce": "capo", "frasi": [
+   { "en": "We're covering the convoy to Port Moresby. This morning they found us.", "it": "Copriamo il convoglio per Port Moresby. Stamattina ci hanno trovati." },
+   { "en": "There are four of us up there. Three more are waiting on deck.", "it": "Lassù siamo in quattro. Altri tre aspettano sul ponte." },
+   { "en": "They need a deck in one piece to take off. We need one to come home.", "it": "A loro serve un ponte intero per decollare. A noi per tornare." },
+   { "en": "If the ship tells you to leave, you leave. She won't say it twice.", "it": "Se la nave vi dice di andare via, andate. Non lo ripeterà." },
+   { "en": "And watch the wings. Half of you will never hear the radio.", "it": "E guardate le ali. Metà di voi la radio non la sentirà." }
+  ] },
+  "op2-g1.obiettivo.ponte": { "en": "Cover the deck until the last three fighters are up; when the order comes, get out alive", "it": "Copri il ponte finché decollano gli ultimi tre caccia; all'ordine, vai via vivo" },
+  "op2-g1.obiettivo.siluri": { "en": "Stop two torpedo planes before they launch", "it": "Ferma due aerosiluranti prima che lancino" },
+  "op2-g1.obiettivo.raduno": { "en": "Three of ours won't leave the ship: rock your wings beside them", "it": "Tre dei nostri non lasciano la nave: batti le ali accanto a loro" },
+  "op2-g1.stella.1": { "en": "Obey the last order", "it": "Obbedisci all'ultimo ordine" },
+  "op2-g1.stella.2": { "en": "Shoot down three attackers", "it": "Abbatti tre aerei d'attacco" },
+  "op2-g1.stella.3": { "en": "Bring at least one wingman out", "it": "Porta via almeno un gregario" },
+
+  "op2-g1.radio.avvistati": { "voce": "nave", "en": "Enemy aircraft, east-southeast, high. Three in front, many behind.", "it": "Aerei nemici, est-sud-est, alti. Tre davanti, molti dietro." },
+  "op2-g1.radio.siamo_in_quattro": { "voce": "io", "en": "Many. There are four of us. Two still have fixed landing gear.", "it": "Molti. Noi siamo in quattro. E due hanno ancora il carrello fisso." },
+  "op2-g1.radio.i_primi_tre": { "voce": "nave", "en": "Leave the first three to us, we'll dodge them. Break up the group behind.", "it": "I primi tre lasciateli a noi, li schiviamo. Rompete il gruppo dietro." },
+  "op2-g1.radio.sul_ponte": { "voce": "nave", "en": "Three fighters on deck, engines running. We need two minutes.", "it": "Tre caccia sul ponte, motori accesi. Ci servono due minuti." },
+  "op2-g1.radio.dal_basso": { "voce": "io", "en": "There's a gunner facing back. From below, he can't see me.", "it": "C'è un mitragliere girato all'indietro. Dal basso non mi vede." },
+  "op2-g1.radio.uno_via": { "voce": "io", "en": "One down. The others just close up and keep going.", "it": "Uno è giù. Gli altri si stringono e vanno avanti." },
+  "op2-g1.radio.un_minuto": { "voce": "nave", "en": "Fuel hoses are off. One more minute. Keep them away from us.", "it": "Manichette staccate. Ancora un minuto. Teneteli lontani." },
+  "op2-g1.radio.ancora_uniti": { "voce": "nave", "en": "The second group is still in formation. Break it up, any way you can.", "it": "Il secondo gruppo è ancora in formazione. Rompetelo, come potete." },
+  "op2-g1.radio.si_buttano": { "voce": "nave", "en": "They're diving on us! Hard over, hard over!", "it": "Si buttano su di noi! Barra tutta, barra tutta!" },
+  "op2-g1.radio.rotti": { "voce": "io", "en": "Two fewer. The others can't hold formation anymore.", "it": "Due in meno. Gli altri non tengono più la formazione." },
+  "op2-g1.radio.tre_in_mare": { "voce": "nave", "en": "Three bombs, all in the water. We're still turning.", "it": "Tre bombe, tutte in mare. Stiamo ancora virando." },
+  "op2-g1.radio.quasi_sopra": { "voce": "nave", "en": "They're almost over us. Stay on them, stay on them!", "it": "Sono quasi sopra di noi. Stategli addosso, stategli addosso!" },
+  "op2-g1.radio.bruciano": { "voce": "nave", "en": "Hit on the flight deck. The three fighters are burning. Nobody takes off.", "it": "Colpiti sul ponte di volo. I tre caccia bruciano. Non decolla più nessuno." },
+  "op2-g1.radio.si_decolla": { "voce": "nave", "en": "The deck is whole. Go, go! The last three are taking off now.", "it": "Il ponte è intero. Via, via! Gli ultimi tre decollano adesso." },
+  "op2-g1.radio.siluranti": { "voce": "nave", "en": "Torpedo planes, down on the water, both sides of the bow. Get down here!", "it": "Aerosiluranti, a pelo d'acqua, dai due lati della prua. Venite giù!" },
+  "op2-g1.radio.eccoli": { "voce": "io", "en": "There they go: one, two, three. All off the deck.", "it": "Eccoli: uno, due, tre. Si sono staccati tutti." },
+  "op2-g1.radio.lenti": { "voce": "io", "en": "They're so slow. They fly straight, and they don't turn.", "it": "Come sono lenti. Vanno dritti, e non si girano." },
+  "op2-g1.radio.due_in_meno": { "voce": "io", "en": "Two torpedoes fewer. That's all I can give her.", "it": "Due siluri in meno. È tutto quello che posso darle." },
+  "op2-g1.radio.sopra_e_sotto": { "voce": "nave", "en": "More bombers above us, diving! All together, all of them together!", "it": "Altri bombardieri sopra, si buttano! Tutti insieme, tutti insieme!" },
+  "op2-g1.radio.lanciati": { "voce": "nave", "en": "Torpedoes in the water! Both sides, both sides!", "it": "Siluri in acqua! Da due lati, da due lati!" },
+  "op2-g1.radio.colpita": { "voce": "io", "en": "The deck. Two bombs, one after the other. The deck is gone.", "it": "Il ponte. Due bombe, una dopo l'altra. Il ponte non c'è più." },
+  "op2-g1.radio.ordine": { "voce": "nave", "en": "To all fighters. Nobody can land here anymore. Don't come back.", "it": "A tutti i caccia. Qui non si può più atterrare. Non tornate." },
+  "op2-g1.radio.vivi": { "voce": "nave", "en": "Go to Deboyne, west-southwest. We want you alive. That's an order.", "it": "Andate a Deboyne, ovest-sud-ovest. Vi vogliamo vivi. È un ordine." },
+  "op2-g1.radio.girano_ancora": { "voce": "io", "en": "The three who just took off keep circling above her. They won't go.", "it": "I tre appena decollati le girano sopra. Non se ne vanno." },
+  "op2-g1.radio.le_ali": { "voce": "io", "en": "My wings. Two rocks, close, where they can see me.", "it": "Le ali. Due colpi, vicino, che mi vedano." },
+  "op2-g1.radio.mi_seguono": { "voce": "io", "en": "They answered. They're turning after me, all together.", "it": "Hanno risposto. Virano dietro a me, tutti insieme." },
+  "op2-g1.radio.non_risponde": { "voce": "io", "en": "I'm calling the ship. Only static. I'm still calling.", "it": "Chiamo la nave. Solo fruscio. La chiamo ancora." },
+  "op2-g1.radio.solo_fumo": { "voce": "io", "en": "There's only smoke back there now. Eight hundred men.", "it": "Là dietro adesso c'è solo fumo. Erano ottocento uomini." },
+  "op2-g1.radio.ovest": { "voce": "io", "en": "West-southwest. She told me to go. Go.", "it": "Ovest-sud-ovest. Mi ha detto di andare. Vai." },
+  "op2-g1.radio.ancora_qui": { "voce": "io", "en": "There's no deck, and the fuel's going. Why am I still here?", "it": "Il ponte non c'è, e la benzina scende. Che ci faccio ancora qui?" },
+  "op2-g1.radio.uno_di_loro": { "voce": "io", "en": "One of ours is falling, right above the ship. He never left.", "it": "Uno dei nostri cade, proprio sopra la nave. Non se n'è mai andato." },
+  "op2-g1.radio.uno_dei_miei": { "voce": "io", "en": "Only one left behind me. Don't look back, keep going.", "it": "Dietro me ne resta uno solo. Non voltarti, vai avanti." },
+  "op2-g1.radio.mi_ha_preso": { "voce": "io", "en": "I'm hit. No armor, no second chance. Break, hard.", "it": "Mi ha preso. Niente corazza, niente seconda volta. Via, stretto." },
+  "op2-g1.radio.fuori": { "voce": "io", "en": "They've stopped following. All I hear now is my engine.", "it": "Non ci seguono più. Adesso sento solo il motore." },
+  "op2-g1.radio.dietro_di_me": { "voce": "io", "en": "They're still behind me. At Deboyne we'll come down on the water.", "it": "Sono ancora dietro di me. A Deboyne scenderemo sull'acqua." },
+  "op2-g1.radio.nessuno_dietro": { "voce": "io", "en": "Nobody behind me. At Deboyne I'll come down on the water.", "it": "Dietro di me nessuno. A Deboyne scenderò sull'acqua." },
+  "op2-g1.radio.troppo_tardi": { "voce": "io", "en": "Too long. There's not enough fuel left for Deboyne.", "it": "Troppo tempo. Per Deboyne la benzina non basta più." },
+  "op2-g1.radio.lasciata": { "voce": "io", "en": "I can't see the ship anymore. Nobody told me to leave her.", "it": "Non vedo più la nave. Nessuno mi aveva detto di lasciarla." },
+  "op2-g1.radio.dove_vado": { "voce": "io", "en": "Where am I going? The ship is behind me.", "it": "Dove vado? La nave è dietro di me." },
+
+  "op2-g1.debriefing.vittoria": { "voce": "capo", "frasi": [
+   { "en": "Our last planes are in the shallows at Deboyne. We waded ashore.", "it": "I nostri ultimi aerei sono nell'acqua bassa di Deboyne. A riva siamo andati a piedi." },
+   { "en": "Yesterday we had a ship. Today we have wet uniforms.", "it": "Ieri avevamo una nave. Oggi abbiamo le divise bagnate." },
+   { "en": "You left when they told you to. It's harder than staying.", "it": "Sei andato via quando te l'hanno detto. È più difficile che restare." }
+  ] },
+  "op2-g1.debriefing.sconfitta": { "voce": "capo", "frasi": [
+   { "en": "Let the first three go. It's the group behind that breaks the deck.", "it": "Lascia andare i primi tre. È il gruppo dietro che rompe il ponte." },
+   { "en": "Come at them from below, where the gunner can't see you.", "it": "Vai sotto, dove il mitragliere non ti vede." },
+   { "en": "And when the order comes, obey it. She won't say it twice.", "it": "E quando arriva l'ordine, obbedisci. Non lo ripeterà." }
+  ] },
+  "op2-g1.fine.vittoria": { "en": "You got out. The Shoho did not", "it": "Sei fuori. La Shoho no" },
+  "op2-g1.fine.sconfitta": { "en": "The Shoho's fighters were lost with her", "it": "I caccia della Shoho sono andati perduti con lei" },
+  "op2-g1.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },
+  "op2-g1.storia": {
+   "en": "The Shoho went down around 11:35, twenty-five minutes after the first bomb. More than six hundred men died. Three of her fighters were shot down. The other three had no deck to go back to: they came down in the shallows at Deboyne, beside a seaplane base. She was the first aircraft carrier Japan lost in the war.",
+   "it": "La Shoho affondò verso le 11:35, venticinque minuti dopo la prima bomba. Morirono più di seicento uomini. Tre dei suoi caccia caddero. Gli altri tre non avevano più un ponte: ammararono nell'acqua bassa di Deboyne, accanto a una base di idrovolanti. Era la prima portaerei che il Giappone perdeva nella guerra."
+  }
+ }
+}

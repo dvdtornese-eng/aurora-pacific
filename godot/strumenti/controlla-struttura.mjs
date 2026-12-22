@@ -5,6 +5,7 @@
 // permette la pubblicazione (il repository è pubblico, scelta di Davide del 22/12); un file pesa troppo o contiene una chiave.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fuoriTetto } from './pacchetti/rilievi.mjs';
 
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const RAD = path.resolve(arg('--radice') || path.join(import.meta.dirname, '..'));
@@ -97,6 +98,9 @@ controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json
 // circa cinque volte la memoria video. Modelli e mondo: compress/mode 2 (VRAM); le normali anche normal_map=1.
 const importa = file.filter(f => /\.(png|jpe?g|webp|tga)\.import$/i.test(f) && /^(mezzi|personaggi|isole|oceano|cielo|nuvole|effetti)\//.test(f) && /importer="texture"/.test(leggi(f)));
 controlla('texture del mondo e dei modelli compresse per la scheda grafica (compress/mode=2)', importa.filter(f => !/^compress\/mode=2$/m.test(leggi(f)) && !senzaCompressione.some(re => re.test(f.replace(/\.import$/, '')))));
+
+// (22/12) nel browser e sul telefono il rilievo di un aereo pesava il doppio del suo colore: ogni .import ha il suo tetto
+controlla('rilievi e materiali dei mezzi entro il tetto del browser (node strumenti/pacchetti/rilievi.mjs --scrivi)', fuoriTetto(RAD).map(([f, t]) => `${path.relative(RAD, f)}: tetto ${t}`));
 
 const MB = f => fs.statSync(path.join(RAD, f)).size / 1048576;
 controlla('nessun file sopra 25 MB (gli originali stanno nelle Release, non in git)', file.filter(f => MB(f) > 25).map(f => `${f}  ${MB(f).toFixed(1)} MB`));

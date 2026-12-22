@@ -72,7 +72,7 @@ func aggiungi_area(r: Rect2, passo: float, codici: PackedByteArray) -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_scelta = SCELTE.get(p.nome, SCELTE[&"high"])
+	_scelta = SCELTE.get(p.come(), SCELTE[&"high"])
 	for nome: StringName in TONI:
 		_materiali[nome].set_shader_parameter(&"sfuma", float(_scelta[0]) * (KUNAI_VICINO if nome == &"kunai" else 1.0))
 	for c: Node3D in _celle.values():

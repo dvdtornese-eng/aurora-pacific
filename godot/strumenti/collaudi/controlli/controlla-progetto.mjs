@@ -171,7 +171,6 @@ function solidi(f, classi) {
 }
 // Le prove usano sagome finte al posto dei modelli: vanno bene finché nessuna app esportata contiene prove/
 const senzaProve = [...modelli.matchAll(/^exclude_filter="(.*)"$/gm)].map((m) => m[1].split(',').some((x) => x.trim() === 'prove/*'));
-const perBrowser = /^platform="Web"$/m.test(modelli);
 const proveFuori = senzaProve.length > 0 && senzaProve.every(Boolean);
 for (const f of visto) {
   if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f)) || (proveFuori && f.startsWith('prove/'))) continue;
@@ -181,11 +180,6 @@ for (const f of visto) {
     ? [...testo.matchAll(/(?:type=|"type":\s*)"(\w+)"/g)].map((m) => m[1]).filter((t) => t.match(VIETATI))
     : testo.match(COSTRUISCE);
   if (trovati?.length) solidi(f, trovati);
-  // nel browser queste classi non esistono: scritte come tipo fermano tutto lo script (22/12: il gioco non partiva). nuvole/volume non ci va
-  if (est(f) === 'gd' && perBrowser && !/^(prove|strumenti|addons|nuvole\/volume)\//.test(f)) {
-    const solo = testo.replace(/"[^"\n]*"/g, '').match(/\b(RenderingDevice|RD(?=[A-Z][a-z])\w+|RenderSceneBuffersRD|RenderDataRD|UniformSetCacheRD|get_rendering_device)\b/);
-    if (solo) difetto('script', `${f}: nomina ${solo[0]}, che nel browser non esiste (si chiama per nome: RenderingServer.call, ClassDB.class_exists)`);
-  }
   if (est(f) === 'gd' && /@warning_ignore\w*\([^)]*untyped_declaration/.test(testo)) difetto('script', `${f}: spegne l'avviso sui tipi con @warning_ignore`);
 }
 

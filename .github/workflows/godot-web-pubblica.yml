@@ -20,7 +20,6 @@ permissions:
 
 env:
   CARTELLA_SITO: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/gioco/
-  MISSIONE: op3-m1   # per ora una missione sola: si scarica tutto prima di giocare. Poi arrivano i pacchetti
 
 jobs:
   pubblica:
@@ -50,10 +49,10 @@ jobs:
           path: godot-prove/.lavoro/gioco-web/.godot
           key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-web-
-      - name: Esporta per il browser
-        run: node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto gioco --per web --puro true --rilascio true --missione "$MISSIONE" --impacchetta false
+      - name: Esporta e taglia in pacchetti (la partenza, poi ciò che serve a ogni missione)
+        run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
       - name: Prepara la pagina (pezzi compressi, impronte, niente script nell'HTML)
-        run: node godot/strumenti/web/impacchetta.mjs --da "godot-prove/pacchi/gioco-web-app-$MISSIONE" --in uscita-web --versione "${GITHUB_SHA::8}"
+        run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in uscita-web --versione "${GITHUB_SHA::8}"
       - name: Carica su Aruba via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

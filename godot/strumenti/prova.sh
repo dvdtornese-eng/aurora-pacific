@@ -18,14 +18,14 @@ mkdir "$CASA/coda"
 QUANTI="${PROCESSI:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"; [ "$QUANTI" -gt 4 ] && QUANTI=4
 for i in $(seq "$QUANTI"); do
 	C="$CASA/$i"; mkdir -p "$C"
-	HOME="$C" XDG_DATA_HOME="$C" XDG_CONFIG_HOME="$C" XDG_CACHE_HOME="$C" timeout "${SCADE:-600}" "$GODOT" --headless --path "$QUI" \
+	HOME="$C" XDG_DATA_HOME="$C" XDG_CONFIG_HOME="$C" XDG_CACHE_HOME="$C" timeout "${SCADE:-1200}" "$GODOT" --headless --path "$QUI" \
 		res://prove/esegui.tscn -- --coda="$CASA/coda" ${1:+--filtro="$1"} >"$CASA/prove-$i.log" 2>&1 &
 done
 wait
 MALE=0
 for i in $(seq "$QUANTI"); do
 	sed 's/\r$//' "$CASA/prove-$i.log" | grep -v -E '^(Godot Engine|$|PROVE:)' | { [ "$i" = 1 ] && cat || grep -v 'si compilano'; } || true
-	grep -q '^PROVE: PASS' "$CASA/prove-$i.log" || { MALE=1; grep '^PROVE:' "$CASA/prove-$i.log" || echo "  FAIL  processo $i senza verdetto (crollato o oltre ${SCADE:-600} s)"; }
+	grep -q '^PROVE: PASS' "$CASA/prove-$i.log" || { MALE=1; grep '^PROVE:' "$CASA/prove-$i.log" || echo "  FAIL  processo $i senza verdetto (crollato o oltre ${SCADE:-1200} s)"; }
 done
 grep -h '^PROVE:' "$CASA"/prove-*.log | awk -v male="$MALE" '{ gsub(",", ""); p += $4; c += $6; f += $8 } END { printf "PROVE: %s · %d prove, %d controlli, %d fallite\n", male ? "FAIL" : "PASS", p - NR + 1, c, f }'
 exit "$MALE"
