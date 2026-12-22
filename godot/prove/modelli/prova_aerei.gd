@@ -624,6 +624,78 @@ func prova_normali_dalla_parte_giusta() -> void:
 		verifica(storta <= tutta * tetto, "%s: %.2f%% della pelle ha la luce dalla parte sbagliata, il massimo è %.1f%%" % [id, 100.0 * storta / tutta, 100.0 * tetto])
 
 
+## Le zone ritoccate (voce «ritocchi_pelle» delle ricette) restano a posto anche dopo una cottura nuova: né ammaccature né macchie.
+## Se è rossa: python strumenti/modelli/ritocca.py mezzi/aerei/<id> strumenti/modelli/ricette/<id>.json
+func prova_ritocchi_applicati() -> void:
+	for id: String in _tutti():
+		var via: String = "res://strumenti/modelli/ricette/%s.json" % id
+		if not FileAccess.file_exists(via):
+			continue
+		var ricetta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(via))
+		for voce: Dictionary in ricetta.get("ritocchi_pelle", []):
+			var spiana: bool = voce["fai"] == "spiana"
+			var file: String = "%s%s/%s_%s.webp" % [CARTELLA, id, id, "normali" if spiana else "colore"]
+			var img: Image = Image.load_from_file(ProjectSettings.globalize_path(file))
+			img.resize(img.get_width() / 8, img.get_height() / 8, Image.INTERPOLATE_TRILINEAR)
+			var da: Array = voce.get("da", [0.0, 0.0, 0.0])
+			var qui: Array[Color] = _colori_in(id, img, voce, Vector3.ZERO)
+			verifica(qui.size() > 0, "%s: nessun punto nella zona del ritocco %s" % [id, voce["scatola"]])
+			if spiana:
+				var storti: int = 0
+				for c: Color in qui:
+					storti += 1 if Vector2(c.r - 0.5, c.g - 0.5).length() > 0.1 else 0
+				verifica(storti <= qui.size() / 50, "%s: ammaccatura sulla pelle in %s, %d punti su %d" % [id, voce["scatola"], storti, qui.size()])
+			else:
+				var fonte: Array[Color] = _colori_in(id, img, voce, Vector3(da[0], da[1], da[2]))
+				var a: Color = _medio(qui)
+				var b: Color = _medio(fonte)
+				var scarto: float = maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
+				verifica(scarto < 0.03, "%s: macchia di un altro colore in %s, scarto %.3f" % [id, voce["scatola"], scarto])
+
+
+func _medio(colori: Array[Color]) -> Color:
+	var somma: Color = Color(0, 0, 0, 0)
+	for c: Color in colori:
+		somma += c
+	return somma / maxf(1.0, colori.size())
+
+
+## i colori dell'immagine nei punti della pelle che cadono nella scatola della voce (spostata di «da»), a un paio di centimetri l'uno dall'altro
+func _colori_in(id: String, img: Image, voce: Dictionary, da: Vector3) -> Array[Color]:
+	var s: Array = voce["scatola"]
+	var basso: Vector3 = Vector3(s[0][0], s[1][0], s[2][0]) + da
+	var alto: Vector3 = Vector3(s[0][1], s[1][1], s[2][1]) + da
+	var v: Array = voce.get("verso", [0.0, 0.0, 0.0])
+	var verso: Vector3 = Vector3(v[0], v[1], v[2]).normalized()
+	var colori: Array[Color] = []
+	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+	var corpo: MeshInstance3D = m.get_node("Vicino").find_child("Corpo", true, false)
+	var a: Array = corpo.mesh.surface_get_arrays(0)
+	var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for i: int in range(0, ind.size(), 3):
+		var t: Array[Vector3] = [p[ind[i]], p[ind[i + 1]], p[ind[i + 2]]]
+		var minimo: Vector3 = t[0].min(t[1]).min(t[2])
+		var massimo: Vector3 = t[0].max(t[1]).max(t[2])
+		if massimo.x < basso.x or minimo.x > alto.x or massimo.y < basso.y or minimo.y > alto.y or massimo.z < basso.z or minimo.z > alto.z:
+			continue
+		var fuori: Vector3 = (t[2] - t[0]).cross(t[1] - t[0])
+		if verso != Vector3.ZERO and fuori.normalized().dot(verso) < 0.5:
+			continue
+		var passi: int = clampi(ceili(sqrt(fuori.length()) / 0.02), 1, 60)
+		for h: int in passi:
+			for k: int in passi - h:
+				var x: float = (h + 0.33) / passi
+				var y: float = (k + 0.33) / passi
+				var q: Vector3 = t[0] * (1.0 - x - y) + t[1] * x + t[2] * y
+				if q.clamp(basso, alto) == q:
+					var w: Vector2 = uv[ind[i]] * (1.0 - x - y) + uv[ind[i + 1]] * x + uv[ind[i + 2]] * y
+					colori.append(img.get_pixel(clampi(int(w.x * img.get_width()), 0, img.get_width() - 1), clampi(int(w.y * img.get_height()), 0, img.get_height() - 1)))
+	m.free()
+	return colori
+
+
 func prova_occlusione_chiara() -> void:
 	for id: String in _tutti():
 		var t: Texture2D = load("%s%s/%s_orm.webp" % [CARTELLA, id, id]) as Texture2D
