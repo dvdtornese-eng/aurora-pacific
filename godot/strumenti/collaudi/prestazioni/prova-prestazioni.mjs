@@ -15,7 +15,7 @@ const buono = () => ({
 	versione: 1, progetto: 'p', piattaforma: 'ios', formato: 'iphone-lato', profilo: 'mobile', finito: true,
 	dispositivo: { modello: 'finto', scheda: 'x', software: false, debug: false }, avvio_ms: 1200, peso_mb: 100,
 	tappe: [{ nome: 'volo', fotogrammi: 600, ms: { mediano: 16.6, p95: 17, p99: 20, peggiore: 24 }, cpu_ms: { mediano: 5, p95: 6 }, gpu_ms: { mediano: 8, p95: 9 },
-		script_ms: 1, fisica_ms: 0.5, chiamate: 80, triangoli: 100000, oggetti: 60, nodi: 200, nodi_orfani: 0, particelle: 100,
+		script_ms: 1, fisica_ms: 0.5, chiamate: 80, chiamate_scena: 60, chiamate_ombre: 20, chiamate_schermo: 30, triangoli: 100000, oggetti: 60, nodi: 200, nodi_orfani: 0, particelle: 100,
 		memoria_mb: 100, memoria_video_mb: 150, memoria_texture_mb: 100, shader_compilati: 0 }],
 	errori: [], avvisi: [],
 });
@@ -40,7 +40,7 @@ atteso('rapporto buono', sano.codice === 0 && sano.e.esito === 'verde', JSON.str
 // Ogni tetto, superato di poco, deve diventare rosso e nominare la voce.
 const T = TETTI.profili.mobile, sopra = k => T[k].v + 1;
 const guasti = {
-	...Object.fromEntries(['chiamate', 'triangoli', 'oggetti', 'nodi', 'nodi_orfani', 'particelle', 'shader_compilati', 'memoria_mb', 'memoria_video_mb', 'memoria_texture_mb', 'script_ms', 'fisica_ms']
+	...Object.fromEntries(['chiamate', 'chiamate_scena', 'chiamate_ombre', 'chiamate_schermo', 'triangoli', 'oggetti', 'nodi', 'nodi_orfani', 'particelle', 'shader_compilati', 'memoria_mb', 'memoria_video_mb', 'memoria_texture_mb', 'script_ms', 'fisica_ms']
 		.map(k => [k, r => { r.tappe[0][k] = sopra(k); }])),
 	...Object.fromEntries(['mediano', 'p95', 'p99', 'peggiore'].map(k => [`ms_${k}`, r => { r.tappe[0].ms[k] = sopra(`ms_${k}`); }])),
 	cpu_mediano_ms: r => { r.tappe[0].cpu_ms.mediano = 99; }, cpu_p95_ms: r => { r.tappe[0].cpu_ms.p95 = 99; },
@@ -59,6 +59,7 @@ for (const [nome, disp, frase] of [['software', { software: true }, 'disegnato d
 	const y = valuta(r => { Object.assign(r.dispositivo, disp); r.tappe[0].nodi_orfani = 3; });
 	atteso(`${nome}: conteggi giudicati lo stesso`, y.codice === 1);
 }
+atteso('software: memoria del processo non giudicata', valuta(r => { r.dispositivo.software = true; r.tappe[0].processo_mb = sopra('processo_mb'); }).codice === 0);
 const nullo = valuta(r => { r.tappe[0].memoria_video_mb = null; r.tappe[0].gpu_ms = null; });
 atteso('null → non verificato', nullo.codice === 0 && nullo.e.esito === 'non verificato' && nullo.e.righe.some(r => r.esito === 'non verificato' && r.dettaglio.includes('memoria_video_mb')));
 atteso('profilo sconosciuto', valuta(r => { r.profilo = 'boh'; }).e.esito === 'non verificato');

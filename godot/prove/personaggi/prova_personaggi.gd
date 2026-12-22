@@ -48,6 +48,63 @@ func _mandibola(maglia: ArrayMesh, di_chi: String) -> void:
 	verifica(fuori < 0.0005, "%s: aprendo la bocca si muove anche la fronte (%.1f mm)" % [di_chi, fuori * 1000.0])
 
 
+## l'iride sta in mezzo alle palpebre (una volta la pupilla era finita dipinta sopra la palpebra) e gli occhi seguono chi hanno davanti
+func prova_occhi() -> void:
+	for chi: StringName in CHI:
+		for profilo: String in ["high", "mobile"]:
+			var p: Personaggio = _personaggio(chi, profilo)
+			_iride_al_suo_posto(p, "%s %s" % [chi, profilo])
+			p.set_process(false)
+			p.set(&"_cambia_a", INF)       # niente occhiate altrove mentre si misura
+			p.set(&"_tremito_a", INF)
+			p.guarda = Node3D.new()
+			radice.add_child(p.guarda)
+			var ossa: Skeleton3D = p.get_node(^"Modello/Scheletro/Skeleton3D") as Skeleton3D
+			var testa: int = ossa.find_bone("Testa")
+			var riposo: Quaternion = ossa.get_bone_rest(testa).basis.get_rotation_quaternion()
+			for gradi: Vector2 in [Vector2.ZERO, Vector2(15, 0), Vector2(-15, 0), Vector2(0, 9), Vector2(-10, -9), Vector2(70, 0)]:
+				for girata: float in [0.0, 6.0]:
+					ossa.set_bone_pose_rotation(testa, riposo * Quaternion(Vector3.UP, deg_to_rad(girata)))
+					var verso: Vector3 = Basis.from_euler(Vector3(-deg_to_rad(gradi.y), deg_to_rad(gradi.x), 0.0)) * Vector3.BACK
+					p.guarda.global_position = p.to_global(p.fra_gli_occhi + verso * 40.0)
+					for i: int in 12:
+						p.call(&"_guarda_intorno", 0.03)
+					var atteso: Vector2 = Vector2(minf(gradi.x - girata, rad_to_deg(Personaggio.SGUARDO_LARGO)), gradi.y)
+					var letto: Vector2 = Vector2(rad_to_deg(p.sguardo.x), rad_to_deg(p.sguardo.y))
+					verifica(letto.distance_to(atteso) < 1.0, "%s: guarda a %s con la testa girata di %d gradi, gli occhi stanno a %s" % [chi, gradi, girata, letto])
+			p.guarda.queue_free()
+			p.queue_free()
+
+
+func _iride_al_suo_posto(p: Personaggio, di_chi: String) -> void:
+	var pezzi: Array = _volto(p).mesh.surface_get_arrays(0)
+	var punti: PackedVector3Array = pezzi[Mesh.ARRAY_VERTEX]
+	var riquadro: PackedVector2Array = pezzi[Mesh.ARRAY_TEX_UV2]
+	uguale(riquadro.size(), punti.size(), di_chi + ": il volto ha la mappa degli occhi")
+	var mappa: Image = p.mappa_occhi.get_image()
+	mappa.decompress()
+	for centro: Vector2 in [Vector2(p.centri.x, p.centri.y), Vector2(p.centri.z, p.centri.w)]:
+		var quale: int = 0
+		for i: int in riquadro.size():
+			if (riquadro[i] * Vector2(104, 36)).distance_to(centro) < (riquadro[quale] * Vector2(104, 36)).distance_to(centro):
+				quale = i
+		var v: Vector3 = punti[quale]
+		verifica(absf(v.y - p.fra_gli_occhi.y) < 0.004 and absf(absf(v.x) - 0.0325) < 0.006 and v.z > 0.04, "%s: l'iride cade a %s, non nell'occhio" % [di_chi, v])
+		for spostata: Vector2 in [Vector2.ZERO, Vector2(4, 0), Vector2(-4, 0), Vector2(0, 2), Vector2(0, -2)]:
+			var q: Vector2 = (centro + spostata) / Vector2(104, 36)
+			var dentro: float = mappa.get_pixel(int(q.x * mappa.get_width()), int(q.y * mappa.get_height())).r
+			verifica(dentro > 0.9, "%s: a %s mm dal centro l'occhio è già coperto (%.2f)" % [di_chi, spostata, dentro])
+
+
+## la luce che arriva da dietro la testa deve fare ombra: senza, attraversa il cranio e accende l'interno della bocca
+func prova_luce_da_dietro() -> void:
+	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
+	for l: Node in palco.find_children("*", "Light3D", true, false):
+		var luce: Light3D = l as Light3D
+		verifica(luce.position.z > 0.0 or luce.shadow_enabled, "%s sta dietro la testa e non fa ombra" % luce.name)
+	palco.free()
+
+
 ## ogni battuta dell'elenco esiste nelle sue lingue, è lunga quanto la voce e muove cose che ci sono davvero
 func prova_battute_complete() -> void:
 	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
@@ -64,8 +121,9 @@ func prova_battute_complete() -> void:
 				verifica((f.get(lingua, "") as String) != "", dove + ": una frase non ha il testo")
 			for i: int in range(1, b.frasi.size()):
 				verifica(b.frasi[i] > b.frasi[i - 1] + 0.5, dove + ": frasi non in ordine")
-			if scheda.get("tipo", "") == "radio":
-				verifica(b.movimenti == null, dove + ": in radio non servono movimenti")
+			if scheda.has("tipo"):
+				verifica(scheda["tipo"] in ["radio", "voce"], dove + ": tipo sconosciuto")
+				verifica(b.movimenti == null, dove + ": se non si vede chi parla non servono movimenti")
 				vicino(b.durata, b.voce.get_length(), 0.01, dove + ": durata")
 				uguale(b.priorita, int(scheda.get("priorita", 1)), dove + ": priorità")
 				continue
@@ -110,7 +168,7 @@ func prova_testi_e_voci_uguali() -> void:
 			continue
 		uguale(suo.replace(".", "_"), chiave, "il nome della battuta è la chiave della campagna con _ al posto dei punti")
 		var voce: Dictionary = campagna[missione].get(suo, {})
-		if scheda.get("tipo", "") == "radio":
+		if scheda.has("tipo"):
 			uguale(scheda["chi"], voce.get("voce", ""), suo + ": chi parla")
 		var giuste: Array = voce.get("frasi", [voce])
 		uguale(giuste.size(), frasi.size(), suo + ": numero di frasi")
@@ -119,8 +177,8 @@ func prova_testi_e_voci_uguali() -> void:
 				uguale((frasi[i] as Dictionary)[l], (giuste[i] as Dictionary).get(l, ""), "%s %s: la campagna ha cambiato il testo, rilanciare voci.py" % [suo, l])
 	for missione: String in campagna:
 		for chiave: String in campagna[missione]:
-			if ".radio." in chiave:
-				verifica(elenco.has(chiave.replace(".", "_")), chiave + ": battuta radio senza voce")
+			if ".radio." in chiave or ".debriefing." in chiave or chiave.ends_with(".briefing"):
+				verifica(elenco.has(chiave.replace(".", "_")), chiave + ": battuta senza voce")
 
 
 ## M, B e P chiudono le labbra; nelle pause e alla fine la bocca è chiusa; nessuna forma esce dai limiti
@@ -211,6 +269,42 @@ func prova_interrompere() -> void:
 	palco.presenta(&"op3-m1_briefing", "it")
 	await fotogrammi(3)
 	verifica(palco.personaggio.sta_parlando(), "si può ricominciare")
+
+
+## chi non ha un volto si sente e basta: il palco resta vuoto, le frasi arrivano in ordine, finisce una volta sola
+func prova_voce_senza_volto() -> void:
+	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
+	radice.add_child(palco)
+	var sentite: Array[StringName] = []
+	var fini: Array[int] = [0]
+	palco.frase.connect(func(chiave: StringName) -> void: sentite.append(chiave))
+	palco.finito.connect(func() -> void: fini[0] += 1)
+	palco.presenta(&"op3-m1_briefing", "en")
+	await fotogrammi(3)
+	palco.presenta(&"op3-m2_debriefing_vittoria", "en")
+	uguale(fini[0], 1, "la battuta di prima è chiusa")
+	verifica(palco.personaggio == null, "il mitragliere non ha un volto: sul palco non c'è nessuno")
+	sentite.clear()
+	var voce: VoceFuoriCampo = palco.find_children("*", "VoceFuoriCampo", false, false)[0] as VoceFuoriCampo
+	verifica(voce != null and voce.sta_parlando(), "la voce fuori campo parla")
+	await fotogrammi(3)
+	uguale(sentite, [&"op3-m2_debriefing_vittoria_1"] as Array[StringName], "la prima frase arriva subito")
+	voce.seek(voce.battuta.frasi[2] + 0.05)
+	await fotogrammi(6)
+	uguale(sentite.size(), 3, "le frasi seguono la voce")
+	voce.seek(voce.battuta.durata - 0.05)
+	for i: int in 40:
+		if fini[0] == 2:
+			break
+		await fotogrammi(3)
+	uguale(fini[0], 2, "la voce finita chiude la battuta")
+	uguale(sentite.size(), 4, "tutte le frasi, una volta sola")
+	palco.presenta(&"op3-m2_debriefing_sconfitta", "it")
+	palco.salta()
+	palco.salta()
+	uguale(fini[0], 3, "saltare chiude una volta sola")
+	palco.presenta(&"op3-m1_briefing", "it")
+	verifica(palco.personaggio != null and palco.personaggio.sta_parlando(), "dopo la voce torna il volto")
 
 
 ## su ogni schermo il volto è intero e lascia libero il posto del testo

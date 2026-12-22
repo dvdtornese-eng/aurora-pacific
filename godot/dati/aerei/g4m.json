@@ -1,0 +1,211 @@
+{
+ "id": "g4m",
+ "nome": "Mitsubishi G4M1",
+ "nazione": "Giappone",
+ "volo": {
+  "motori": 2,
+  "massa_combattimento_kg": 9500,
+  "superficie_alare_m2": 78.13,
+  "apertura_m": 24.9,
+  "potenza_emergenza_kw": 2280,
+  "potenza_militare_kw": 2140,
+  "vmax_livello_mare_ms": 107,
+  "vmax_quota_ms": 119,
+  "quota_vmax_m": 4200,
+  "salita_iniziale_ms": 9.2,
+  "stallo_pulito_ms": 36.0,
+  "cd0": 0.024,
+  "mach_critico": 0.62,
+  "v_duro_ms": 125,
+  "giratore_rollio": 0.16,
+  "wn_beccheggio": 1.8,
+  "wn_imbardata": 1.5,
+  "coppia": 0.02,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 18], [300, 26], [450, 15]]
+ },
+ "armamento": {
+  "gruppi": [],
+  "torrette": [
+   {"nome": "DORSAL TURRET", "arma": "tipo99_dif", "pos": [0, 1.85, 1.2], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 1, "colpi": 300, "portata": 480},
+   {"nome": "TAIL CANNON", "arma": "tipo99_dif", "pos": [0, 0.3, 10.0], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 1, "colpi": 300, "portata": 480},
+   {
+    "nome": "LEFT WINDOW GUN",
+    "arma": "tipo92",
+    "pos": [-1.1, 0.6, 3.6],
+    "asse": [-1, -0.1, 0.55],
+    "cos": 0.5,
+    "canne": 1,
+    "colpi": 600,
+    "portata": 480
+   },
+   {
+    "nome": "RIGHT WINDOW GUN",
+    "arma": "tipo92",
+    "pos": [1.1, 0.6, 3.6],
+    "asse": [1, -0.1, 0.55],
+    "cos": 0.5,
+    "canne": 1,
+    "colpi": 600,
+    "portata": 480
+   }
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 24.89, "lunghezza": 19.97, "altezza": 6.0},
+  "struttura": {
+   "robustezza": 1.5,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 6.0,
+   "piloti": 2,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-3.32, -0.35, -6.4], "p1": [-3.32, -0.35, -4.9], "r": 0.8},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [3.32, -0.35, -6.4], "p1": [3.32, -0.35, -4.9], "r": 0.8},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.9, -6.8], "p1": [0, 0.9, -5.6], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -9.185], "p1": [0, 0.0, -4.8], "r": 1.05},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.8], "p1": [0, 0.18, 8.585], "r": 0.651},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.785, 0.291, -2.739],
+    "meta": [2.735, 0.17, 1.749],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-9.482, 0.69, -2.821],
+    "meta": [2.963, 0.11, 1.017],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-9.542, 0.694, -1.483],
+    "meta": [2.311, 0.07, 0.321],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.785, 0.291, -2.739],
+    "meta": [2.735, 0.17, 1.749],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [9.482, 0.69, -2.821],
+    "meta": [2.963, 0.11, 1.017],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [9.542, 0.694, -1.483],
+    "meta": [2.311, 0.07, 0.321],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.9, 0.159, -2.96],
+    "meta": [0.8, 0.15, 1.0],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.9, 0.159, -2.96],
+    "meta": [0.8, 0.15, 1.0],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.3, 0.397, -2.96],
+    "meta": [1.6, 0.15, 0.9],
+    "x": [0.998, -0.07, 0.0],
+    "y": [0.07, 0.998, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.3, 0.397, -2.96],
+    "meta": [1.6, 0.15, 0.9],
+    "x": [0.998, 0.07, 0.0],
+    "y": [-0.07, 0.998, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-2.25, 0.3, 7.52], "meta": [2.15, 0.08, 0.72]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-2.25, 0.3, 8.72], "meta": [2.15, 0.06, 0.48]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [2.25, 0.3, 7.52], "meta": [2.15, 0.08, 0.72]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [2.25, 0.3, 8.72], "meta": [2.15, 0.06, 0.48]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.8, 7.44], "meta": [0.07, 1.5, 0.84]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.8, 8.84], "meta": [0.06, 1.5, 0.56]}
+  ]
+ },
+ "storico": {
+  "variante": "G4M1 modello 11 (Betty)",
+  "massa_combattimento_kg": {"v": 9500, "fonte": "PROF210", "note": "carico"},
+  "massa_vuoto_kg": {"v": 6800, "fonte": "PROF210"},
+  "superficie_alare_m2": {"v": 78.12, "fonte": "PROF210"},
+  "apertura_m": {"v": 24.89, "fonte": "PACW_G4M"},
+  "lunghezza_m": {"v": 19.97, "fonte": "PACW_G4M"},
+  "potenza_decollo_kw": {"v": 2282, "fonte": "PACW_G4M", "note": "totale due Kasei; il TAIC dà 1440 hp al decollo al Kasei 15"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 118.9, "fonte": "PROF210", "quota_m": 4200},
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]; Profile 210: 22965 ft in 18 minuti"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "armi": [
+   {
+    "arma": "cannone 20 mm (coda)",
+    "quante": {"v": 1, "fonte": "PROF210"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+    "note": "tamburi da 45 colpi"
+   },
+   {
+    "arma": "mitragliatrice 7,7 mm",
+    "quante": {"v": 4, "fonte": "PROF210"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+    "note": "tamburi da 97 colpi; numero e disposizione cambiano tra le fonti [DA VERIFICARE]"
+   }
+  ],
+  "serbatoi_autosigillanti": {
+   "v": false,
+   "fonte": "AIRPAGES_G4M",
+   "note": "CONTRADDIZIONE: Profile 210 parla di protezione (28 mm) salvo i serbatoi esterni; Pacific Wrecks: protezione aggiunta più tardi"
+  },
+  "corazza": {"v": false, "fonte": "NASM_G4M"}
+ }
+}

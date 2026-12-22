@@ -78,8 +78,20 @@
     "fonte": "ipotesi da validare in G2"
    },
    "chiamate": {
+    "v": 630,
+    "fonte": "somma dei tre tetti qui sotto: Godot conta insieme scena, ombre e schermo"
+   },
+   "chiamate_scena": {
     "v": 350,
-    "fonte": "ipotesi da validare in G2"
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_ombre": {
+    "v": 200,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_schermo": {
+    "v": 80,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
    },
    "triangoli": {
     "v": 900000,
@@ -184,8 +196,20 @@
     "fonte": "ipotesi da validare in G2"
    },
    "chiamate": {
+    "v": 420,
+    "fonte": "somma dei tre tetti qui sotto: Godot conta insieme scena, ombre e schermo"
+   },
+   "chiamate_scena": {
     "v": 220,
-    "fonte": "misure-base.json del gioco web (16/12): tetto «alta»"
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_ombre": {
+    "v": 120,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_schermo": {
+    "v": 80,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
    },
    "triangoli": {
     "v": 450000,
@@ -290,8 +314,20 @@
     "fonte": "ipotesi da validare in G2"
    },
    "chiamate": {
+    "v": 340,
+    "fonte": "somma dei tre tetti qui sotto: Godot conta insieme scena, ombre e schermo"
+   },
+   "chiamate_scena": {
     "v": 180,
-    "fonte": "ipotesi da validare in G2"
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_ombre": {
+    "v": 80,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_schermo": {
+    "v": 80,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
    },
    "triangoli": {
     "v": 320000,
@@ -396,8 +432,20 @@
     "fonte": "ipotesi da validare in G2"
    },
    "chiamate": {
+    "v": 230,
+    "fonte": "somma dei tre tetti qui sotto: Godot conta insieme scena, ombre e schermo"
+   },
+   "chiamate_scena": {
     "v": 130,
-    "fonte": "ipotesi da validare in G2"
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_ombre": {
+    "v": 40,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_schermo": {
+    "v": 60,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
    },
    "triangoli": {
     "v": 200000,
@@ -502,8 +550,20 @@
     "fonte": "ipotesi da validare in G2"
    },
    "chiamate": {
+    "v": 250,
+    "fonte": "somma dei tre tetti qui sotto: Godot conta insieme scena, ombre e schermo"
+   },
+   "chiamate_scena": {
     "v": 150,
-    "fonte": "misure-base.json del gioco web (16/12): tetto «media»"
+    "fonte": "chi costruisce la base (22/12), misurato con 27 aerei a Midway"
+   },
+   "chiamate_ombre": {
+    "v": 40,
+    "fonte": "chi costruisce la base (22/12), misurato con 27 aerei a Midway"
+   },
+   "chiamate_schermo": {
+    "v": 60,
+    "fonte": "chi costruisce la base (22/12), misurato con 27 aerei a Midway"
    },
    "triangoli": {
     "v": 250000,
@@ -608,8 +668,20 @@
     "fonte": "ipotesi da validare in G2"
    },
    "chiamate": {
+    "v": 210,
+    "fonte": "somma dei tre tetti qui sotto: Godot conta insieme scena, ombre e schermo"
+   },
+   "chiamate_scena": {
     "v": 120,
-    "fonte": "ipotesi da validare in G2"
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_ombre": {
+    "v": 30,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
+   },
+   "chiamate_schermo": {
+    "v": 60,
+    "fonte": "in proporzione al telefono: ipotesi da validare in G2"
    },
    "triangoli": {
     "v": 180000,

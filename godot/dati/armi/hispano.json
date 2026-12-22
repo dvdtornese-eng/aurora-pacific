@@ -1,0 +1,19 @@
+{
+ "id": "hispano",
+ "nome": "Hispano M2 da 20 mm",
+ "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
+ "velocita": 870.0,
+ "massa": 0.13,
+ "cadenza_vera": 650,
+ "veri_per_colpo": 2,
+ "cadenza_simulata": 325.0,
+ "dispersione": 0.004,
+ "energia": 49199,
+ "danno": 15.0,
+ "p_incendio": 0.1,
+ "penetrazione": 25.0,
+ "resistenza": 0.0007,
+ "raggio_scoppio": 0.8,
+ "vita": 2.4,
+ "tracciante_ogni": 1
+}

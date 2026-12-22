@@ -40,7 +40,7 @@ func _montato() -> void:
 			if d != null:
 				n.get_parent().add_child(d)
 				d.position = (n as Node3D).position
-				d.visibility_range_end = scheda.grezza.get("lontano_da", 0.0)
+				d.visibility_range_end = Vestito.stacco_di(scheda, profilo)
 				_dischi.append(d)
 		elif String(nome_parte).get_slice("_", 0) in ["Alettone", "Equilibratore", "Timone", "Flap"]:
 			_parti[nome_parte] = n as Node3D

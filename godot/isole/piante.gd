@@ -29,7 +29,8 @@ func _ready() -> void:
 		_maglie[String(f.name)] = m
 		_foto[String(f.name)] = (m.surface_get_material(0) as BaseMaterial3D).albedo_texture
 	radice.free()
-	_maglie["lontano"] = _chioma_lontana()
+	_maglie["lontano"] = _cartoncino_lontano()
+	_foto["lontano"] = load("res://isole/texture/casuarina_lontana.png")
 	_maglie["ciuffo"] = _ciuffo()
 	_foto["ciuffo"] = load("res://isole/texture/ciuffo.png")
 
@@ -145,12 +146,13 @@ func _materiale(specie: int, maglia: String, sfuma: float) -> ShaderMaterial:
 	m.shader = load("res://isole/pianta.gdshader")
 	var a: Array = ASPETTO[specie]
 	var lontano: bool = maglia == "lontano"
-	m.set_shader_parameter(&"foto", _foto["albero-media" if lontano else maglia])
+	m.set_shader_parameter(&"foto", _foto[maglia])
 	m.set_shader_parameter(&"tinta", a[0])
 	m.set_shader_parameter(&"quanto_tinta", a[1])
 	m.set_shader_parameter(&"centro", a[2])
 	m.set_shader_parameter(&"vento_forza", 0.0 if lontano else a[3])
-	m.set_shader_parameter(&"piena", lontano or specie == ROCCIA)
+	m.set_shader_parameter(&"piena", specie == ROCCIA)
+	m.set_shader_parameter(&"cartoncino", lontano)
 	m.set_shader_parameter(&"casuarina", specie == CASUARINA and not lontano)
 	m.set_shader_parameter(&"ciuffo", specie == ERBA)
 	m.set_shader_parameter(&"sfuma", sfuma)
@@ -183,34 +185,10 @@ func _ciuffo() -> ArrayMesh:
 	return am
 
 
-## la chioma di una casuarina vista da lontano: venti facce irregolari, alta e stretta come l'albero
-func _chioma_lontana() -> ArrayMesh:
-	var f: float = (1.0 + sqrt(5.0)) / 2.0
-	var p: Array[Vector3] = [
-		Vector3(-1, f, 0), Vector3(1, f, 0), Vector3(-1, -f, 0), Vector3(1, -f, 0), Vector3(0, -1, f), Vector3(0, 1, f),
-		Vector3(0, -1, -f), Vector3(0, 1, -f), Vector3(f, 0, -1), Vector3(f, 0, 1), Vector3(-f, 0, -1), Vector3(-f, 0, 1)]
-	var facce: PackedInt32Array = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2,
-		10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1]
-	var caso := RandomNumberGenerator.new()
-	caso.seed = 7
-	var v := PackedVector3Array()
-	var nn := PackedVector3Array()
-	var uv := PackedVector2Array()
-	for q: Vector3 in p:
-		var d: Vector3 = q.normalized()
-		var r: float = caso.randf_range(0.55, 1.35)
-		v.append(d * r * Vector3(3.6, 5.4, 3.6) * (1.0 - 0.3 * maxf(d.y, 0.0) * Vector3(1.0, 0.0, 1.0).length()) + Vector3(0.0, 6.6, 0.0))
-		nn.append((d + Vector3(0.0, 0.35, 0.0)).normalized())
-		uv.append(Vector2(0.5, 0.5))
-	var idx := PackedInt32Array()
-	for t: int in range(0, facce.size(), 3):
-		idx.append_array([facce[t], facce[t + 2], facce[t + 1]])
-	var dati: Array = []
-	dati.resize(Mesh.ARRAY_MAX)
-	dati[Mesh.ARRAY_VERTEX] = v
-	dati[Mesh.ARRAY_NORMAL] = nn
-	dati[Mesh.ARRAY_TEX_UV] = uv
-	dati[Mesh.ARRAY_INDEX] = idx
-	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
-	return am
+## la casuarina lontana: un cartoncino solo, che lo shader gira verso la camera, con la fotografia dell'albero vero di lato o
+## dall'alto (cuoci/foto_albero.gd)
+func _cartoncino_lontano() -> QuadMesh:
+	var q := QuadMesh.new()
+	q.size = Vector2(2.0, 2.0)
+	q.custom_aabb = AABB(Vector3(-7.0, 0.0, -7.0), Vector3(14.0, 13.0, 14.0))
+	return q

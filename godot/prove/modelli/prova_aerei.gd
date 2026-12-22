@@ -43,7 +43,9 @@ func prova_schede() -> void:
 		for nome: StringName in NEL_CORPO:
 			for i: int in (s.punti.get(nome, []) as Array).size():
 				verifica(scatola.has_point(s.punto(nome, i)), "%s: il punto %s %d è fuori dall'aereo" % [id, nome, i])
-		verifica(s.punti.has(&"occhi") and s.punti.has(&"eliche"), "%s: mancano occhi o eliche" % id)
+		verifica(s.punti.has(&"eliche"), "%s: mancano le eliche" % id)
+		# con il tettuccio dipinto non c'è un posto per il pilota: la scheda lo dice, e allora «occhi» non deve esserci
+		uguale(s.punti.has(&"occhi"), s.grezza.get("tettuccio", "") != "opaco", "%s: «occhi» e tettuccio non vanno d'accordo" % id)
 
 
 ## la missione dice quale modello fa le veci di quello che manca; appena quello giusto c'è, vince lui
@@ -135,6 +137,26 @@ func prova_texture_secondo_il_dispositivo() -> void:
 
 
 ## l'occlusione cotta male mette al buio tutto l'aereo (22/12: gli originali sovrapposti ai pezzi finiti la portavano a un quarto)
+## 22/12: con 27 aerei in scena il telefono disegnava 850.000 triangoli e mille pezzi, perché teneva il modello vicino fino a 380 metri
+## e faceva fare ombra anche a flap e portelli
+func prova_leggeri_sul_telefono() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		var ombre: Array[String] = []
+		var fino_a: float = 0.0
+		for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
+			var m: MeshInstance3D = n as MeshInstance3D
+			fino_a = maxf(fino_a, m.visibility_range_end)
+			verifica(m.visibility_range_end > 0.0, "%s: %s non sparisce mai da lontano" % [id, m.name])
+			if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				ombre.append(String(m.name))
+		verifica(fino_a <= 150.0, "%s: sul telefono il modello vicino si vede fino a %d m, il tetto è 150" % [id, fino_a])
+		uguale(ombre, ["Corpo"] as Array[String], "%s: sul telefono fa ombra solo il corpo" % id)
+		v.free()
+	var nave: SchedaMezzo = SchedaMezzo.di(&"yorktown", &"nave")
+	verifica(Vestito.stacco_di(nave, load("res://profili/mobile.tres") as ProfiloGrafico) > 3.0 * nave.misure.z, "una portaerei resta quella vera finché è grande sullo schermo")
+
+
 func prova_occlusione_chiara() -> void:
 	for id: String in _tutti():
 		var t: Texture2D = load("%s%s/%s_orm.webp" % [CARTELLA, id, id]) as Texture2D

@@ -1,0 +1,83 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op1-m1",
+ "voci": {
+  "torre": { "chi": "La torre di Wheeler", "tono": "uomo sui quarant'anni, grida per farsi sentire sopra le esplosioni; alla fine, quando tutto tace, parla piano", "canale": "radio di terra, banda stretta, scoppi e sirena dietro la voce" },
+  "capo": { "chi": "Il capo della coppia, l'Uno", "tono": "ragazzo di venticinque anni che ha dormito un'ora, freddo, ironico, non alza la voce", "canale": "radio d'aereo, motore sotto la voce" },
+  "due": { "chi": "Il Due", "tono": "ragazzo, parla in fretta, stupito di quello che vede", "canale": "radio d'aereo, disturbi" }
+ },
+ "testi": {
+  "op1-m1.titolo": { "en": "TAKEOFF UNDER FIRE", "it": "Decollo sotto le bombe" },
+  "op1-m1.luogo": { "en": "Wheeler Field, Oahu, December 7, 1941. About 0900 hours", "it": "Wheeler Field, Oahu, 7 dicembre 1941. Verso le 09:00" },
+  "op1-m1.briefing": { "voce": "capo", "frasi": [
+   { "en": "We only landed at Wheeler to reload, and they're coming back.", "it": "Siamo scesi a Wheeler solo per ricaricare, e stanno tornando." },
+   { "en": "We take off now, straight at them.", "it": "Decolliamo adesso, contro di loro." },
+   { "en": "Stay on the deck until you've got speed.", "it": "Resta rasoterra finché non hai velocità." },
+   { "en": "They circle the field in a line, always to the right, shooting up the fighters we have left.", "it": "Girano intorno al campo in fila, sempre verso destra, e tirano sui caccia che ci restano." },
+   { "en": "Get in line behind them. You've only got your wing guns, so get close.", "it": "Mettiti in fila dietro. Hai solo le armi nelle ali, quindi vai vicino." },
+   { "en": "Watch out for our own flak. This morning it's shooting at everything.", "it": "Attento alla nostra contraerea: stamattina spara a tutto." } ] },
+
+  "op1-m1.obiettivo.difendi": { "en": "Save the fighters on the ground: at least two rows out of six", "it": "Salva i caccia rimasti a terra: almeno due file su sei" },
+  "op1-m1.obiettivo.salva_capo": { "en": "Get the Zero off your leader, over Wahiawa", "it": "Libera il capo dallo Zero, sopra Wahiawa" },
+  "op1-m1.obiettivo.ultimo": { "en": "One bomber left over Ewa: don't let it get away", "it": "Un ultimo bombardiere sopra Ewa: non lasciarlo scappare" },
+  "op1-m1.stella.1": { "en": "Wheeler still has fighters", "it": "Wheeler ha ancora dei caccia" },
+  "op1-m1.stella.2": { "en": "Save at least four rows of fighters", "it": "Salva almeno quattro file di caccia" },
+  "op1-m1.stella.3": { "en": "Shoot down 2 bombers and finish with at least half your armor", "it": "Abbatti 2 bombardieri e chiudi con almeno metà della corazza" },
+
+  "op1-m1.radio.tornano": { "voce": "torre", "en": "They're coming back! They're coming back! Get off the field!", "it": "Tornano! Stanno tornando! Via dalla pista, via!" },
+  "op1-m1.radio.rasoterra": { "voce": "capo", "en": "Stay on the deck. No speed, no climbing. Not yet.", "it": "Restate rasoterra. Senza velocità non si sale. Non ancora." },
+  "op1-m1.radio.solo_ali": { "voce": "torre", "en": "Three, we only loaded your wing guns! You'll have to get close!", "it": "Tre, ti abbiamo caricato solo le armi nelle ali! Devi andare vicino!" },
+  "op1-m1.radio.zero_lassu": { "voce": "capo", "en": "Two Zeros up high. They haven't seen you, Three. Keep it that way.", "it": "Due Zero lassù. Non ti hanno visto, Tre. Fa' che resti così." },
+  "op1-m1.radio.troppo_presto": { "voce": "capo", "en": "Too soon, Three! Nose down, get your speed back!", "it": "Troppo presto, Tre! Giù il muso, riprendi velocità!" },
+  "op1-m1.radio.lento": { "voce": "capo", "en": "You're too slow to fight. Level off and let her run.", "it": "Sei troppo lento per combattere. Livella e lasciala correre." },
+  "op1-m1.radio.veloce": { "voce": "capo", "en": "That's enough speed. They're circling right. Get in line behind them.", "it": "Adesso hai velocità. Girano verso destra. Mettiti in fila dietro." },
+
+  "op1-m1.radio.non_ti_vede": { "voce": "due", "en": "Look at that gunner! He's shooting at the ground. He hasn't even seen you!", "it": "Guarda il mitragliere! Spara a terra. Non ti ha nemmeno visto!" },
+  "op1-m1.radio.primo_giu": { "voce": "due", "en": "You got him! He just lit up!", "it": "L'hai preso! Si è acceso come un fiammifero!" },
+  "op1-m1.radio.sempre_destra": { "voce": "capo", "en": "They always break right. Don't follow him around. Cut inside.", "it": "Scappano sempre a destra. Non seguirlo in tondo, taglia dentro." },
+  "op1-m1.radio.torna_dentro": { "voce": "torre", "en": "They're still over the field! Three, get back in there!", "it": "Sono ancora sopra il campo! Tre, torna dentro!" },
+  "op1-m1.radio.fila_persa": { "voce": "torre", "en": "There goes another row of fighters! Get them off us!", "it": "Un'altra fila di caccia in fumo! Toglieteceli di dosso!" },
+  "op1-m1.radio.ultime_due": { "voce": "torre", "en": "We've got two rows left. Two! Do something!", "it": "Ci restano due file. Due! Fate qualcosa!" },
+
+  "op1-m1.radio.aiuto": { "voce": "capo", "en": "Zero behind me, over Wahiawa! I can't shake him!", "it": "Ho uno Zero dietro, sopra Wahiawa! Non riesco a scrollarmelo!" },
+  "op1-m1.radio.capo_salvo": { "voce": "capo", "en": "He's off me. I took one in the arm. I can still fly.", "it": "Si è staccato. Ne ho presa una nel braccio. Volo ancora." },
+  "op1-m1.radio.capo_colpito": { "voce": "capo", "en": "I'm hit. I'm putting her down at Haleiwa. Two, you've got the lead.", "it": "Mi hanno preso. Scendo a Haleiwa. Due, adesso guidi tu." },
+
+  "op1-m1.radio.rompono": { "voce": "torre", "en": "They're breaking off! They're running for the sea!", "it": "Se ne vanno! Scappano verso il mare!" },
+  "op1-m1.radio.a_sud": { "voce": "due", "en": "South, Three. Let's see them off.", "it": "A sud, Tre. Accompagniamoli alla porta." },
+  "op1-m1.radio.uno_solo": { "voce": "torre", "en": "There's one still over Ewa, going around all by himself.", "it": "Ce n'è uno ancora sopra Ewa. Gira in tondo da solo." },
+  "op1-m1.radio.porto": { "voce": "due", "en": "Look left. Look at the harbor.", "it": "Guarda a sinistra. Guarda il porto." },
+  "op1-m1.radio.non_guardare": { "voce": "capo", "en": "Don't look. Fly.", "it": "Non guardare. Vola." },
+  "op1-m1.radio.nostra_davanti": { "voce": "due", "en": "Flak ahead, and it's ours! They're shooting at anything that flies!", "it": "Contraerea davanti, ed è la nostra! Sparano a tutto quello che vola!" },
+  "op1-m1.radio.passa_sotto": { "voce": "due", "en": "Get under it! Right down on the cane fields!", "it": "Passaci sotto! Giù, a pelo delle canne da zucchero!" },
+  "op1-m1.radio.sparano_a_noi": { "voce": "torre", "en": "Cease fire! Cease fire, those are ours!", "it": "Cessate il fuoco! Fermi, sono dei nostri!" },
+  "op1-m1.radio.passati": { "voce": "due", "en": "We're through. Our side scares me more than theirs.", "it": "Siamo passati. Mi fanno più paura i nostri che loro." },
+  "op1-m1.radio.segui_fumo": { "voce": "due", "en": "Keep going south. See the smoke? That's Ewa.", "it": "Sempre a sud. Vedi il fumo? È Ewa." },
+  "op1-m1.radio.ancora_li": { "voce": "due", "en": "He's still there, going around and around. What's he waiting for?", "it": "È ancora lì che gira. Che cosa aspetta?" },
+
+  "op1-m1.radio.eccolo": { "voce": "due", "en": "There he is. His gunner isn't even moving.", "it": "Eccolo. Il suo mitragliere non si muove nemmeno." },
+  "op1-m1.radio.solo_giu": { "voce": "due", "en": "He's down. Right on the beach.", "it": "È giù. Proprio sulla spiaggia." },
+  "op1-m1.radio.solo_via": { "voce": "due", "en": "He's over the water. Let him go. There's nobody else.", "it": "È sul mare. Lascialo andare. Non c'è più nessuno." },
+  "op1-m1.radio.in_quanti": { "voce": "torre", "en": "Wheeler to anyone still flying. How many of you are up there?", "it": "Wheeler a chi è ancora in volo. In quanti siete, lassù?" },
+  "op1-m1.radio.siamo_tre": { "voce": "capo", "en": "Three, Wheeler. There's three of us.", "it": "Tre, Wheeler. Siamo in tre." },
+  "op1-m1.radio.siamo_due": { "voce": "due", "en": "Two, Wheeler. Just the two of us.", "it": "Due, Wheeler. Siamo solo in due." },
+  "op1-m1.radio.persa": { "voce": "torre", "en": "It's all burning. There's nothing left to save.", "it": "Brucia tutto. Non c'è più niente da salvare." },
+  "op1-m1.radio.torna": { "voce": "due", "en": "Three, there's nobody out there. Come back to the field.", "it": "Tre, laggiù non c'è nessuno. Torna verso il campo." },
+
+  "op1-m1.debriefing.vittoria": { "voce": "due", "frasi": [
+   { "en": "We put down at Haleiwa. They never touched that strip.", "it": "Siamo scesi a Haleiwa. Quella pista non l'hanno mai toccata." },
+   { "en": "We saved a few fighters. Most of the others are scrap.", "it": "Qualche caccia l'abbiamo salvato. Quasi tutti gli altri sono rottami." },
+   { "en": "From up there you could see the whole harbor burning.", "it": "Da lassù si vedeva bruciare tutto il porto." },
+   { "en": "This morning I was asleep. Now we're at war.", "it": "Stamattina dormivo. Adesso siamo in guerra." } ] },
+  "op1-m1.debriefing.sconfitta": { "voce": "torre", "frasi": [
+   { "en": "They went down the line, row after row, and nobody stopped them.", "it": "Hanno passato tutta la linea, una fila dopo l'altra, e nessuno li ha fermati." },
+   { "en": "Get your speed first. Then get in line behind them.", "it": "Prima prendi velocità. Poi mettiti in fila dietro di loro." },
+   { "en": "And get close. Wing guns don't do anything from far away.", "it": "E vai vicino. Le armi nelle ali da lontano non fanno niente." },
+   { "en": "Get ready. We don't know if they're coming back.", "it": "Tieniti pronto. Non sappiamo se tornano." } ] },
+
+  "op1-m1.fine.vittoria": { "en": "Three planes in the air", "it": "Tre aerei in volo" },
+  "op1-m1.fine.sconfitta": { "en": "Wheeler has no fighters left", "it": "Wheeler non ha più caccia" },
+  "op1-m1.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },
+  "op1-m1.storia": { "en": "Only a handful of fighters got off the ground. Welch and Taylor took off from Haleiwa without orders, fought over Ewa, landed at Wheeler to reload and went up again into the attack. Together they were credited with six victories and received the Distinguished Service Cross. Most of the American planes on Oahu were destroyed or damaged, almost all of them on the ground. The war had only begun.", "it": "Pochi caccia riuscirono a decollare. Welch e Taylor partirono da Haleiwa senza ordini, combatterono sopra Ewa, scesero a Wheeler a ricaricare e ripartirono in mezzo all'attacco. Ebbero insieme sei vittorie accreditate e la Distinguished Service Cross. Gran parte degli aerei americani di Oahu fu distrutta o danneggiata, quasi tutta a terra. Era solo l'inizio della guerra." }
+ }
+}

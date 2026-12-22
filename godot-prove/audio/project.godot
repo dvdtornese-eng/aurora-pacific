@@ -1,0 +1,24 @@
+config_version=5
+
+[application]
+config/name="Prova audio Aurora Pacific"
+config/features=PackedStringArray("4.8")
+run/main_scene="res://prove/scena.tscn"
+
+[audio]
+driver/mix_rate=48000
+; sul web il modo «Sample» (predefinito) non ha effetti di bus: serve «Stream» (0)
+general/default_playback_type.web=0
+
+[autoload]
+Audio="*res://audio/audio.gd"
+
+[debug]
+gdscript/warnings/untyped_declaration=2
+
+[editor]
+movie_writer/mix_rate=48000
+movie_writer/speaker_mode=0
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

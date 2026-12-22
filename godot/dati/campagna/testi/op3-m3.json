@@ -38,7 +38,7 @@
   "op3-m3.radio.tira_su": { "voce": "mitragliere", "en": "Pull up! Pull up!", "it": "Tira su! Tira su!" },
   "op3-m3.radio.oltre": { "voce": "mitragliere", "en": "She's right under us! Nose down!", "it": "È proprio sotto di noi! Giù il muso!" },
   "op3-m3.radio.richiama": { "voce": "capo", "en": "Nine, go around and dive again. You still have time.", "it": "Nove, fai il giro e scendi di nuovo. Hai ancora tempo." },
-  "op3-m3.radio.fuori": { "voce": "mitragliere", "en": "Bomb's gone! Pull!", "it": "Bomba fuori! Tira!" },
+  "op3-m3.radio.fuori": { "voce": "mitragliere", "en": "Bomb's gone! Pull up now!", "it": "Bomba fuori! Tira su!" },
   "op3-m3.radio.presa": { "voce": "mitragliere", "en": "Hit! Straight through the flight deck!", "it": "Presa! Dritta nel ponte di volo!" },
   "op3-m3.radio.presa_dopo": { "voce": "mitragliere", "en": "That one's in! We got her!", "it": "Questa è dentro! L'abbiamo presa!" },
   "op3-m3.radio.altra": { "voce": "mitragliere", "en": "That was the other carrier! Well, she's burning all the same.", "it": "Quella era l'altra portaerei! Be', brucia lo stesso." },

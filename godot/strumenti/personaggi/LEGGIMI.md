@@ -8,7 +8,11 @@ Tutto quello che sta qui gira solo in lavorazione. Nel gioco restano `personaggi
    il testo inglese e italiano si scrive in `dati/campagna/testi/<missione>.json` e qui si mette solo la chiave in `testo`: `voci.py` lo ricopia
    ogni volta, e la prova si ferma se i due posti non dicono la stessa cosa o se la voce dice un testo vecchio.
 2. `"tipo": "radio"` per ciò che si sente e basta: niente movimenti della bocca, e la voce accelera se supera 2,7 parole al secondo (il passo
-   con cui la campagna conta i tempi). La voce resta asciutta: il filtro della radio lo mette il gioco.
+   con cui la campagna conta i tempi). La voce resta asciutta: il filtro della radio lo mette il gioco. `"tipo": "voce"` è lo stesso senza
+   fretta, per un debriefing detto da chi non ha un volto: `PalcoBriefing` lascia il fondale e fa sentire la voce.
+   Per recitare: ` ... ` con gli spazi ai lati vale 1,3 secondi di silenzio vero, `"velocita"` il passo, `"volume"` i decibel in più o in meno,
+   `"sforzo"` da 1 (grida) a -1 (a mezza voce): Kokoro ha un tono solo, quindi la voce si tende o si chiude dopo, con ffmpeg (serve `rubberband`).
+   I nomi che legge male (Haleiwa, Ewa, Midway in italiano) hanno la pronuncia in `DETTO`, dentro `voci.py`; il sottotitolo resta giusto.
 3. Voce e tempi della bocca (mezzo minuto per una battuta in faccia, due secondi per una radio):
    `python -I godot/strumenti/personaggi/voci.py --kokoro <cartella> --rhubarb <eseguibile> <chiave>`
 4. `python -I godot/strumenti/personaggi/ascolta.py <chiave>`: un programma che non conosce il testo prova a riconoscerlo. Se non ci riesce,
@@ -27,8 +31,10 @@ piloti seduti in `app-sorgenti/aurora-squadron/pacifico/src/modelli/`, già fatt
 ## Rifare un volto
 
 `PYTHON=<python con bpy 5.3, numpy, scipy, pillow> rifai-volto.sh usa <originale di Meshy>` fa, nell'ordine: `estrai.py` (busto, in metri), `volto.py`
-(alleggerisce, taglia la linea delle labbra, aggiunge le 12 forme), `esporta.py` (texture e osso della testa). `foto.py` fotografa le forme.
-Un volto nuovo chiede una riga in `MODELLI` (`volto.py`) e una in `OCCHI` (`esporta.py`): linea delle labbra, centro e larghezza degli occhi, ciglia.
+(alleggerisce, taglia la linea delle labbra, aggiunge le 12 forme), `esporta.py` (texture, mappa degli occhi e osso della testa). `foto.py` fotografa le forme.
+`occhi.py usa` disegna le due texture degli occhi (contorno delle palpebre e iride): non serve l'originale, i punti del contorno sono scritti dentro.
+Un volto nuovo chiede una riga in `MODELLI` (`volto.py`) una riga in `ZOCC` (`esporta.py`), i contorni in `OCCHI` (`occhi.py`) e, nella
+scena `<id>.tscn`, `centri`, `raggio_iride` e `fra_gli_occhi`: linea delle labbra, centro e larghezza degli occhi, ciglia.
 Gli originali sono sul Mac di Davide in `AURORA PACIFIC/MODELLI TRAILER W5/`; non stanno nel repository.
 
 Alla prima importazione Godot lascia le texture **senza compressione**: nei file `.webp.import` serve `compress/mode=2` e, per `_normali`, `compress/normal_map=1`.

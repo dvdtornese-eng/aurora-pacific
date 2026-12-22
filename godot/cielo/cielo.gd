@@ -302,10 +302,12 @@ func toni_in_corso() -> bool:
 
 ## Godot non ha la densità che cala con la quota come aria_verso: si usa quella alla quota della camera
 func _aggiorna_foschia() -> void:
-	var quota: float = maxf(_camera.global_position.y, 0.0) if _camera else 0.0
+	# ricominciando una missione la scena vecchia è già fuori dall'albero e sente ancora i cambi di Mondo
+	var vede: bool = is_instance_valid(_camera) and _camera.is_inside_tree()
+	var quota: float = maxf(_camera.global_position.y, 0.0) if vede else 0.0
 	var neb: float = 1.0 + 0.45 * Mondo.livello + 3.0 * Mondo.foschia
 	_ambiente.fog_density = densita_foschia(quota, neb, Mondo.tempesta())
-	if _camera:
+	if vede:
 		var avanti: Vector3 = -_camera.global_basis.z
 		if Vector2(avanti.x, avanti.z).length_squared() > 0.01:
 			_verso_foschia = Vector2(avanti.x, avanti.z).normalized()

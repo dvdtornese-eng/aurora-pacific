@@ -107,6 +107,7 @@ for (const f of file) {
 }
 const uidUsati = new Map();
 const attesi = new Set();
+const usati = new Set();   // file e cartelle nominati dagli script del gioco
 const forse = new Set(visto.filter((f) => est(f) === 'gd' && /\b(ResourceLoader\.exists|file_exists|dir_exists\w*)\(/.test(leggi(f))));
 function riferimento(da, s, dopo = '', riga = '') {
   if (s.startsWith('uid://')) { if (/^uid:\/\/[a-z0-9]+$/.test(s)) uidUsati.set(s, da); return; }
@@ -120,7 +121,7 @@ function riferimento(da, s, dopo = '', riga = '') {
   if (variabile >= 0) p = p.slice(0, p.lastIndexOf('/', variabile) + 1);
   else if (/^\s*[+%]/.test(dopo) && !esistenti.has(p)) p = p.slice(0, p.lastIndexOf('/') + 1);
   p = p.replace(/\/+$/, '');
-  if (esistenti.has(p)) return;
+  if (esistenti.has(p)) { if (est(da) === 'gd' && !da.startsWith('prove/')) usati.add(p); return; }
   if (/\b(WRITE|save\w*|make_dir\w*)\b/.test(riga)) return; // file o cartella che il programma crea
   const giusto = minuscole.get(p.toLowerCase());
   // pezzi che arrivano dopo: una cartella ancora vuota (git non la tiene) o un file che lo script cerca prima con exists()
@@ -139,6 +140,18 @@ for (const f of visto) {
   for (const t of parti.stringhe) riferimento(f, t.s, est(f) === 'gd' ? t.dopo : '', est(f) === 'gd' ? t.riga : '');
 }
 
+// Godot mette nell'app solo ciò che riconosce come risorsa: gli altri file letti dagli script vanno nominati nel filtro di esportazione.
+// Nell'editor funziona tutto lo stesso, il difetto si vede solo nell'app (22/12: le nuvole su Windows e Mac).
+const RISORSE_NOTE = new Set(['gd', 'tscn', 'scn', 'tres', 'res', 'gdshader', 'gdshaderinc', 'translation', 'material', 'mesh', 'gdextension',
+  'wav', 'ogg', 'mp3', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'hdr', 'exr', 'glb', 'gltf', 'ttf', 'otf', 'woff', 'woff2', 'csv']);   // questi li importa Godot
+const modelli = file.includes('export_presets.cfg') ? leggi('export_presets.cfg') : '';
+const filtri = [...modelli.matchAll(/^include_filter="(.*)"$/gm)].map((m) => m[1].split(',').map((x) => x.trim()).filter(Boolean)
+  .map((x) => new RegExp(`(^|/)${x.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)));
+for (const f of filtri.length ? visto : []) {
+  if (RISORSE_NOTE.has(est(f)) || file.includes(`${f}.import`) || !/\.\w+$/.test(f) || ['uid', 'import', 'md', 'py'].includes(est(f)) || path.posix.basename(f) === 'RISORSE.json' || /^(\.|LICENZA|LICENSE|OFL)/i.test(path.posix.basename(f))) continue;
+  if (![...usati].some((u) => u === f || (u && f.startsWith(`${u}/`)))) continue;
+  if (!filtri.every((e) => e.some((re) => re.test(f)))) difetto('riferimenti', `${f}: gli script lo leggono ma export_presets.cfg non lo mette nell'app (include_filter)`);
+}
 if (attesi.size) nota('riferimenti', `non ancora presenti, cercati con exists() o cartelle vuote: ${[...attesi].join(', ')}`);
 
 // ---------- regola: mai modelli 3D costruiti in codice ----------
@@ -156,8 +169,11 @@ function solidi(f, classi) {
   if (v) nota('3D costruito in codice', `ammesso ${f} (${v.perche})`);
   else difetto('3D costruito in codice', `${f} usa ${[...new Set(classi)].join(', ')} e non è in permessi.json`);
 }
+// Le prove usano sagome finte al posto dei modelli: vanno bene finché nessuna app esportata contiene prove/
+const senzaProve = [...modelli.matchAll(/^exclude_filter="(.*)"$/gm)].map((m) => m[1].split(',').some((x) => x.trim() === 'prove/*'));
+const proveFuori = senzaProve.length > 0 && senzaProve.every(Boolean);
 for (const f of visto) {
-  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f))) continue;
+  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f)) || (proveFuori && f.startsWith('prove/'))) continue;
   conta('3D costruito in codice');
   const testo = scomposti.get(f)?.codice ?? leggi(f);
   const trovati = est(f) === 'tscn' || est(f) === 'tres'
@@ -316,13 +332,13 @@ process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
 const copia = path.join(temp, 'progetto');
 fs.cpSync(progetto, copia, { recursive: true, filter: (p) => !['.godot', '.git', 'uscite', 'strumenti'].includes(path.basename(p)) && !fs.lstatSync(p).isSymbolicLink() });
 
-function esegui(argomenti) {
+function esegui(argomenti, limite = 120000) {
   // stdout e stderr nello stesso file, così l'ordine delle righe resta quello vero
   const diario = path.join(temp, 'diario.txt');
   const d = fs.openSync(diario, 'w');
   const casa = path.join(temp, 'casa');
   const r = spawnSync(godot, ['--headless', '--path', copia, ...argomenti], {
-    stdio: ['ignore', d, d], timeout: 120000, killSignal: 'SIGKILL',
+    stdio: ['ignore', d, d], timeout: limite, killSignal: 'SIGKILL',
     env: { ...process.env, XDG_DATA_HOME: casa, XDG_CONFIG_HOME: casa, XDG_CACHE_HOME: casa },
   });
   fs.closeSync(d);
@@ -351,7 +367,19 @@ if (prova.status !== 0) {
 }
 if (!prova.stdout.startsWith(attesa)) difetto('progetto Godot', `il Godot usato è ${prova.stdout.trim()}, atteso ${attesa}`);
 
-const imp = esegui(['--import']);
+// Importare da zero dura minuti. In locale si riparte dalle risorse già importate accanto al progetto: Godot confronta le impronte e rifà
+// solo ciò che è cambiato. Su GitHub la cartella è sempre nuova, quindi lì si importa tutto da zero.
+const pronte = path.join(progetto, '.godot/imported');
+if (!process.env.CI && fs.existsSync(pronte)) {
+  fs.cpSync(pronte, path.join(copia, '.godot/imported'), { recursive: true });
+  console.log('  risorse già importate riusate (da zero le importa GitHub a ogni push)');
+}
+const IMPORTA = 900000;   // con i modelli di Midway passano i 2 minuti che bastano al resto
+let imp = esegui(['--import'], IMPORTA);
+if (imp.r.signal || imp.r.status > 128) {        // a volte Godot 4.8 cade mentre importa in parallelo (22/12, SIGABRT su un cambio di lingua): si riprova una volta
+  console.log(`  Godot è caduto mentre importava (${imp.r.signal ?? imp.r.status}): secondo giro`);
+  imp = esegui(['--import'], IMPORTA);
+}
 conta('importazione');
 if (imp.r.status !== 0) difetto('importazione', imp.r.error ? `Godot interrotto: ${imp.r.error.code}` : `Godot è uscito con ${imp.r.status ?? imp.r.signal}`);
 for (const e of errori(imp.righe).filter((x) => x.tipo)) difetto('importazione', `${e.testo}${e.dove ? ` (${e.dove})` : ''}`);

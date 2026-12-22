@@ -16,6 +16,14 @@
     {
       "percorso": "res://nuvole/sagome/sagome.gd",
       "perche": "foglietti piatti su cui si disegnano gli sbuffi delle nuvole"
+    },
+    {
+      "percorso": "res://isole/terreno.gd",
+      "perche": "piastrella piana del terreno: la quota vera di Midway la mette lo shader leggendo la mappa"
+    },
+    {
+      "percorso": "res://isole/piante.gd",
+      "perche": "cartoncini piatti: ciuffi d'erba e fotografia della casuarina vera vista da lontano; gli alberi vicini sono il modello piante.glb"
     }
   ],
   "plugin": []

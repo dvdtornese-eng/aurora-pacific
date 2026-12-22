@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c8fvaas8wcnk0"
+
+[deps]
+
+files=["res://lingue/conto.en.translation", "res://lingue/conto.it.translation", "res://lingue/conto.es.translation", "res://lingue/conto.fr.translation", "res://lingue/conto.de.translation", "res://lingue/conto.ja.translation", "res://lingue/conto.pt.translation"]
+
+source_file="res://lingue/conto.csv"
+dest_files=["res://lingue/conto.en.translation", "res://lingue/conto.it.translation", "res://lingue/conto.es.translation", "res://lingue/conto.fr.translation", "res://lingue/conto.de.translation", "res://lingue/conto.ja.translation", "res://lingue/conto.pt.translation"]
+
+[params]
+
+compress=0
+delimiter=0
+unescape_keys=false
+unescape_translations=true

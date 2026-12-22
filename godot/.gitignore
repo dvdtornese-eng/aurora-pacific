@@ -3,3 +3,4 @@ uscite/
 /android/
 *.tmp
 export_credentials.cfg
+override.cfg

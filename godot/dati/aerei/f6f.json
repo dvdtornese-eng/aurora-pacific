@@ -1,0 +1,237 @@
+{
+ "id": "f6f",
+ "nome": "Grumman F6F-5 Hellcat",
+ "nazione": "USA",
+ "volo": {
+  "motori": 1,
+  "massa_combattimento_kg": 5779,
+  "superficie_alare_m2": 31.03,
+  "apertura_m": 13.06,
+  "potenza_emergenza_kw": 1514,
+  "potenza_militare_kw": 1491,
+  "vmax_livello_mare_ms": 142,
+  "vmax_quota_ms": 169.8,
+  "quota_vmax_m": 7132,
+  "salita_iniziale_ms": 15.1,
+  "stallo_pulito_ms": 40.7,
+  "cd0": 0.023,
+  "mach_critico": 0.71,
+  "v_duro_ms": 170,
+  "giratore_rollio": 0.125,
+  "wn_beccheggio": 3.0,
+  "wn_imbardata": 2.2,
+  "coppia": 0.11,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[250, 60], [370, 75], [470, 75], [600, 55]]
+ },
+ "armamento": {
+  "gruppi": [
+   {
+    "arma": "m2_50",
+    "comando": "fuoco",
+    "colpi": 2400,
+    "bocche": [[-2.94, -0.31, -3.52], [2.94, -0.31, -3.52], [-3.4, -0.31, -3.52], [3.4, -0.31, -3.52], [-3.85, -0.31, -3.52], [3.85, -0.31, -3.52]]
+   }
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 13.05, "lunghezza": 10.2, "altezza": 4.11},
+  "struttura": {
+   "robustezza": 1.4,
+   "autosigillanti": true,
+   "corazza_pilota": 13.0,
+   "parabrezza": 38.0,
+   "corazza_motore": 9.0,
+   "liquido": false,
+   "g_rottura": 12.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.4, -4.6], "p1": [0, 0.4, -3.1], "r": 0.72},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.8, -1.25], "p1": [0, 0.8, -0.55], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.2], "p1": [0, 0.0, 0.25], "r": 0.72},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, 0.25], "p1": [0, 0.18, 3.7], "r": 0.446},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.113, -0.404, -2.067],
+    "meta": [1.393, 0.17, 1.227],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.016, -0.099, -2.157],
+    "meta": [1.509, 0.11, 0.812],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.046, -0.095, -1.088],
+    "meta": [1.177, 0.07, 0.257],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.113, -0.404, -2.067],
+    "meta": [1.393, 0.17, 1.227],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.016, -0.099, -2.157],
+    "meta": [1.509, 0.11, 0.812],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.046, -0.095, -1.088],
+    "meta": [1.177, 0.07, 0.257],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, -0.35, -1.3], "p1": [0, -0.35, 0.2], "r": 0.45},
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.45, -0.473, -2.21],
+    "meta": [0.6, 0.15, 0.55],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.45, -0.473, -2.21],
+    "meta": [0.6, 0.15, 0.55],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.45, 0.3, 3.58], "meta": [1.35, 0.08, 0.48]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.45, 0.3, 4.38], "meta": [1.35, 0.06, 0.32]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.45, 0.3, 3.58], "meta": [1.35, 0.08, 0.48]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.45, 0.3, 4.38], "meta": [1.35, 0.06, 0.32]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.15, 3.54], "meta": [0.07, 0.85, 0.54]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.15, 4.44], "meta": [0.06, 0.85, 0.36]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.4, -0.268, -2.365],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.4, -0.268, -2.365],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   }
+  ]
+ },
+ "storico": {
+  "variante": "F6F-5, motore R-2800-10W, combattimento senza carichi",
+  "massa_combattimento_kg": {"v": 5779, "fonte": "SAC_F6F5"},
+  "massa_vuoto_kg": {"v": 4190, "fonte": "SAC_F6F5"},
+  "superficie_alare_m2": {"v": 31.03, "fonte": "SAC_F6F5"},
+  "apertura_m": {"v": 13.06, "fonte": "SAC_F6F5"},
+  "lunghezza_m": {"v": 10.24, "fonte": "SAC_F6F5"},
+  "potenza_decollo_kw": {"v": 1491, "fonte": "SAC_F6F5", "quota_m": 0},
+  "potenza_militare_kw": {
+   "v": 1491,
+   "fonte": "SAC_F6F5",
+   "quota_m": 305,
+   "altre_quote": [{"kw": 1342, "quota_m": 4724}, {"kw": 1230, "quota_m": 6858}],
+   "note": "potenze nominali; nelle prove in volo 1960 hp a 3400 ft"
+  },
+  "potenza_emergenza_kw": {"v": 1514, "fonte": "SAC_F6F5", "quota_m": 0, "note": "combat power misurata in volo; 2110 hp a 13100 ft"},
+  "vmax_livello_mare_ms": {"v": 142.0, "fonte": "SAC_F6F5"},
+  "vmax_quota_ms": {"v": 169.8, "fonte": "SAC_F6F5", "quota_m": 7132},
+  "salita_iniziale_ms": {"v": 15.1, "fonte": "SAC_F6F5", "note": "combat power"},
+  "stallo_pulito_ms": {
+   "v": 40.7,
+   "fonte": "SAC_F6F5",
+   "massa_kg": 6258,
+   "note": "senza potenza, con serbatoio da 150 gal; configurazione flap non scritta [DA VERIFICARE]"
+  },
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {
+   "v": 226.4,
+   "fonte": "HELLCAT_MAN",
+   "note": "IAS sotto 10000 ft, aerei con la modifica (BuNo 71098 e seguenti); altrimenti 15 kn in meno. Alettoni liberi fino a 260 kn"
+  },
+  "rollio_gradi_s": [
+   {
+    "v": 51,
+    "fonte": "NACA868",
+    "ias_ms": 71.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+   },
+   {
+    "v": 59,
+    "fonte": "NACA868",
+    "ias_ms": 89.4,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+   },
+   {
+    "v": 67,
+    "fonte": "NACA868",
+    "ias_ms": 111.8,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+   },
+   {
+    "v": 67.5,
+    "fonte": "NACA868",
+    "ias_ms": 134.1,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+   },
+   {
+    "v": 64.5,
+    "fonte": "NACA868",
+    "ias_ms": 156.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+   },
+   {
+    "v": 62,
+    "fonte": "NACA868",
+    "ias_ms": 174.3,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+   }
+  ],
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 10272, "fonte": "SAC_F6F5", "note": "quota a cui restano 500 ft/min (ceiling for 500 fpm)"},
+  "armi": [
+   {
+    "arma": "cannone 20 mm",
+    "quante": {"v": 2, "fonte": "SAC_F6F5"},
+    "colpi_totali": {"v": 450, "fonte": "SAC_F6F5"},
+    "note": "allestimento misto; molti aerei hanno invece 6 da 12,7 mm"
+   },
+   {"arma": "Browning M2 12,7 mm", "quante": {"v": 4, "fonte": "SAC_F6F5"}, "colpi_totali": {"v": 1600, "fonte": "SAC_F6F5"}}
+  ],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "SAC_F6F5", "note": "250 gal interni protetti"},
+  "corazza": {"v": true, "fonte": "SAC_F6F5", "note": "corazza pilota: 605 lb davanti, 150 lb dietro (voce 'protection')"}
+ }
+}

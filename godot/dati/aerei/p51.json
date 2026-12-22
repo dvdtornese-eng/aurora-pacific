@@ -1,0 +1,222 @@
+{
+ "id": "p51",
+ "nome": "North American P-51D Mustang",
+ "nazione": "USA",
+ "volo": {
+  "motori": 1,
+  "massa_combattimento_kg": 4427,
+  "superficie_alare_m2": 21.65,
+  "apertura_m": 11.28,
+  "potenza_emergenza_kw": 1215,
+  "potenza_militare_kw": 1119,
+  "vmax_livello_mare_ms": 167.6,
+  "vmax_quota_ms": 197.6,
+  "quota_vmax_m": 7925,
+  "salita_iniziale_ms": 18.3,
+  "stallo_pulito_ms": 44.7,
+  "cd0": 0.017,
+  "mach_critico": 0.76,
+  "v_duro_ms": 185,
+  "giratore_rollio": 0.12,
+  "wn_beccheggio": 3.2,
+  "wn_imbardata": 2.3,
+  "coppia": 0.13,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[250, 65], [370, 90], [470, 100], [600, 95]]
+ },
+ "armamento": {
+  "gruppi": [
+   {
+    "arma": "m2_50",
+    "comando": "fuoco",
+    "colpi": 1880,
+    "bocche": [[-2.078, -0.849, -2.56], [2.078, -0.849, -2.56], [-2.31, -0.836, -2.556], [2.31, -0.836, -2.556], [-2.54, -0.82, -2.55], [2.54, -0.82, -2.55]]
+   }
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 11.28, "lunghezza": 9.83, "altezza": 4.16},
+  "struttura": {
+   "robustezza": 1.0,
+   "autosigillanti": true,
+   "corazza_pilota": 11.0,
+   "parabrezza": 32.0,
+   "corazza_motore": 4.0,
+   "liquido": true,
+   "g_rottura": 12.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.2], "p1": [0, 0.0, -2.7], "r": 0.55},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.25, -1.1], "p1": [0, 0.25, -0.4], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -2.8], "p1": [0, 0.0, 0.4], "r": 0.55},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, 0.4], "p1": [0, 0.18, 3.515], "r": 0.341},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.772, -0.643, -1.537],
+    "meta": [1.222, 0.17, 1.007],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.317, -0.42, -1.597],
+    "meta": [1.323, 0.11, 0.622],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.343, -0.418, -0.778],
+    "meta": [1.032, 0.07, 0.197],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.772, -0.643, -1.537],
+    "meta": [1.222, 0.17, 1.007],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.317, -0.42, -1.597],
+    "meta": [1.323, 0.11, 0.622],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.343, -0.418, -0.778],
+    "meta": [1.032, 0.07, 0.197],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, -0.1, 0.2], "p1": [0, -0.1, 1.1], "r": 0.4},
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.3, -0.684, -1.66],
+    "meta": [0.6, 0.15, 0.55],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.3, -0.684, -1.66],
+    "meta": [0.6, 0.15, 0.55],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.05, 0.3, 3.64], "meta": [0.95, 0.08, 0.39]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.05, 0.3, 4.29], "meta": [0.95, 0.06, 0.26]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.05, 0.3, 3.64], "meta": [0.95, 0.08, 0.39]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.05, 0.3, 4.29], "meta": [0.95, 0.06, 0.26]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 3.58], "meta": [0.07, 0.8, 0.48]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 4.38], "meta": [0.06, 0.8, 0.32]},
+   {"parte": "radiatore", "lato": 0, "forma": "scatola", "c": [0, -0.85, 1.3], "meta": [0.38, 0.3, 0.8]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.8, -0.553, -1.79],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.8, -0.553, -1.79],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   }
+  ]
+ },
+ "storico": {
+  "variante": "P-51D-15, motore V-1650-7, 9760 lb, con i due rastrelli bombe alari",
+  "massa_combattimento_kg": {"v": 4427, "fonte": "T15342", "note": "peso al decollo della prova: ali piene, 25 gal nel serbatoio di fusoliera, munizioni"},
+  "massa_vuoto_kg": {"v": 3463, "fonte": "WIKI_P51"},
+  "superficie_alare_m2": {"v": 21.65, "fonte": "WIKI_P51", "note": "la CAF scrive 235 ft2"},
+  "apertura_m": {"v": 11.28, "fonte": "WIKI_P51"},
+  "lunghezza_m": {"v": 9.83, "fonte": "WIKI_P51"},
+  "potenza_decollo_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_militare_kw": {"v": 1119, "fonte": "T15342", "quota_m": 0, "note": "3000 giri, 61 inHg; 1560 hp a 13200 ft, 1288 hp a 28000 ft"},
+  "potenza_emergenza_kw": {"v": 1215, "fonte": "T15342", "quota_m": 0, "note": "WEP 67 inHg in volo livellato; in salita 1780 hp a livello del mare; 1700 hp a 10000 ft"},
+  "vmax_livello_mare_ms": {"v": 167.6, "fonte": "T15342", "note": "WEP; militare 364 mph"},
+  "vmax_quota_ms": {"v": 197.6, "fonte": "T15342", "quota_m": 7925, "note": "WEP; il museo USAF scrive 437 mph"},
+  "salita_iniziale_ms": {"v": 18.3, "fonte": "T15342", "note": "WEP, 9760 lb"},
+  "stallo_pulito_ms": {"v": 44.7, "fonte": "WIKI_P51", "note": "massa e flap non dichiarati [DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": 225.8, "fonte": "P51_MAN", "note": "IAS sotto circa 5000 ft; più in alto cala (a 35000 ft 290 mph IAS, a 40000 ft 260)"},
+  "rollio_gradi_s": [
+   {
+    "v": 55,
+    "fonte": "NACA868",
+    "ias_ms": 71.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+   },
+   {
+    "v": 71,
+    "fonte": "NACA868",
+    "ias_ms": 89.4,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+   },
+   {
+    "v": 87,
+    "fonte": "NACA868",
+    "ias_ms": 111.8,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+   },
+   {
+    "v": 93.5,
+    "fonte": "NACA868",
+    "ias_ms": 134.1,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+   },
+   {
+    "v": 93,
+    "fonte": "NACA868",
+    "ias_ms": 156.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+   },
+   {
+    "v": 87,
+    "fonte": "NACA868",
+    "ias_ms": 174.3,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+   }
+  ],
+  "virata": {"v": 263, "fonte": "AAF_PERF44", "tipo": "raggio di virata a 4 g, 10000 ft (m)", "note": "dato del P-51B a 9000 lb"},
+  "tangenza_m": {"v": 12680, "fonte": "T15342", "note": "WEP, quota con 100 ft/min"},
+  "armi": [
+   {
+    "arma": "Browning M2 12,7 mm",
+    "quante": {"v": 6, "fonte": "P51_MAN"},
+    "colpi_totali": {"v": 1880, "fonte": "P51_MAN"},
+    "note": "400 per le armi interne, 270 per le altre"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "P51_MAN", "note": "ali 2x92 gal e fusoliera 85 gal; i serbatoi sganciabili no"},
+  "corazza": {"v": true, "fonte": "P51_MAN", "note": "dietro al sedile, sulla paratia motore e dietro l'ogiva"}
+ }
+}
