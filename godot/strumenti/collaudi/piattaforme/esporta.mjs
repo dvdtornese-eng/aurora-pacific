@@ -44,10 +44,13 @@ const rimpicciolisci = (f, testo) => {
   const lato = LATI_WEB.find(([re]) => re.test(f))?.[1];
   return lato ? testo.replace('process/size_limit=0', `process/size_limit=${lato}`) : testo;
 };
-// ciò che nel browser non si usa mai: le nuvole a volume (vogliono RenderingDevice) e le maglie grandi dei rottami che hanno la gemella piccola
+// ciò che nel browser non si usa mai: le nuvole a volume (vogliono RenderingDevice), i volti pieni e le maglie grandi dei rottami che hanno la gemella piccola
 function maiNelBrowser(dove) {
   const maglie = 'effetti/rottami/maglie', ci = fs.existsSync(path.join(dove, maglie)) ? fs.readdirSync(path.join(dove, maglie)) : [];
-  return ['nuvole/volume/*', 'nuvole/risorse/forme.bin', ...ci.filter((f) => ci.includes(f.replace('.res', '_telefono.res'))).map((f) => `${maglie}/${f}`)];
+  // dei volti basta il modello leggero (personaggio.gd usa quello che trova); occhi e iride sono gli stessi per tutti e due
+  const volti = ['pilota-usa', 'pilota-giap'].filter((c) => fs.existsSync(path.join(dove, `personaggi/${c}/${c}_leggero.glb`)))
+    .flatMap((c) => ['.glb', ...['colore', 'normali', 'orm', 'bocca', 'denti'].map((x) => `_${x}.webp`)].map((x) => `personaggi/${c}/${c}${x}`));
+  return [...volti, 'nuvole/volume/*', 'nuvole/risorse/forme.bin', ...ci.filter((f) => ci.includes(f.replace('.res', '_telefono.res'))).map((f) => `${maglie}/${f}`)];
 }
 
 // tutto ciò che una missione non usa: mezzi che non nomina, altre mappe, altre missioni con i loro testi, filmati e voci
