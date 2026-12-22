@@ -1,0 +1,74 @@
+// Onde cotte: lettura degli spostamenti e delle pendenze, uguale in dati_onde.gd (per le navi) e nello shader di prova.
+global uniform sampler2D fondale_mappa : repeat_disable, filter_linear;
+global uniform vec4 fondale_rettangolo;
+global uniform vec2 fondale_quote;
+
+const float FOTOGRAMMI = 32.0;
+const float TEXEL_SPOST = 64.0;            // texel per lato delle texture di spostamento
+const float FINE_ONDE_MEDIE_DA = 120.0;    // le onde medie spostano la maglia solo vicino
+const float FINE_ONDE_MEDIE_A = 360.0;
+
+uniform sampler2DArray spost0 : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray spost1 : filter_linear_mipmap, repeat_enable;
+uniform vec3 onde_lato;
+uniform vec3 onde_periodo;
+uniform vec2 raggio_calmo;
+uniform vec2 raggio_agitato;
+uniform float maglia_passo = 1.0;          // passo più fitto della maglia (m)
+uniform float maglia_m = 32.0;             // mezze celle per anello
+uniform float maglia_raggio = 1900.0;      // oltre non ci sono onde nella maglia (m)
+
+// quota del suolo (m, negativa sott'acqua), distanza dalla costa (m, senza segno), corallo
+vec3 leggi_fondale(vec2 xz) {
+	vec2 uv = (xz - fondale_rettangolo.xy) / fondale_rettangolo.zw;
+	if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
+		return vec3(-1000.0, 512.0, 0.0);
+	}
+	vec3 t = textureLod(fondale_mappa, uv, 0.0).rgb;
+	return vec3(mix(fondale_quote.x, fondale_quote.y, t.r), abs(t.g - 0.5) * 1024.0, t.b);
+}
+
+// indici dei due fotogrammi vicini e quanto pesa il secondo
+vec3 fotogramma(float periodo) {
+	float f = fract(tempo_mondo / periodo) * FOTOGRAMMI;
+	float a = mod(floor(f), FOTOGRAMMI);
+	return vec3(a, mod(a + 1.0, FOTOGRAMMI), fract(f));
+}
+
+// (dx, altezza, dz) di una cascata nei due stati del mare
+vec3 spostamento(sampler2DArray t, vec2 p, float lato, float periodo, float r_calmo, float r_agitato, float mip) {
+	vec3 f = fotogramma(periodo);
+	vec2 uv = p / lato;
+	vec3 somma = vec3(0.0);
+	if (tempesta < 0.999) {
+		vec3 a = mix(textureLod(t, vec3(uv, f.x), mip).rgb, textureLod(t, vec3(uv, f.y), mip).rgb, f.z);
+		somma += (a * 255.0 - 128.0) / 127.0 * r_calmo * (1.0 - tempesta);
+	}
+	if (tempesta > 0.001) {
+		vec3 a = mix(textureLod(t, vec3(uv, f.x + FOTOGRAMMI), mip).rgb, textureLod(t, vec3(uv, f.y + FOTOGRAMMI), mip).rgb, f.z);
+		somma += (a * 255.0 - 128.0) / 127.0 * r_agitato * tempesta;
+	}
+	return somma;
+}
+
+// quanto restano alte le onde lunghe e medie: si spengono sul basso fondale e, con la distanza, nella maglia rada
+vec2 ampiezze(float prof, float dist) {
+	float lunghe = smoothstep(0.5, 14.0, prof) * (1.0 - smoothstep(maglia_raggio * 0.5, maglia_raggio * 0.92, dist));
+	float medie = mix(0.12, 1.0, smoothstep(0.3, 9.0, prof)) * (1.0 - smoothstep(FINE_ONDE_MEDIE_DA, FINE_ONDE_MEDIE_A, dist));
+	return vec2(lunghe, medie);
+}
+
+// lo spostamento totale della superficie nel punto p (non spostato), visto da `dist` metri
+vec3 onda_totale(vec2 p, float dist, vec2 amp) {
+	float passo = max(maglia_passo, dist / (maglia_m * 0.75));
+	vec3 s = vec3(0.0);
+	if (amp.x > 0.0) {
+		float mip = log2(max(1.0, passo / (onde_lato.x / TEXEL_SPOST)));
+		s += spostamento(spost0, p, onde_lato.x, onde_periodo.x, raggio_calmo.x, raggio_agitato.x, mip) * amp.x;
+	}
+	if (amp.y > 0.0) {
+		float mip = log2(max(1.0, passo / (onde_lato.y / TEXEL_SPOST)));
+		s += spostamento(spost1, p, onde_lato.y, onde_periodo.y, raggio_calmo.y, raggio_agitato.y, mip) * amp.y;
+	}
+	return s;
+}
