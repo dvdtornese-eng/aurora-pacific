@@ -36,6 +36,19 @@ func prova_volo_fine_e_ritorno() -> void:
 	Sessione.chiudi()
 
 
+## 22/12, visto su Android: «riprova» cambia ora e tempo mentre la scena vecchia, già tolta, li ascolta ancora
+func prova_riprova_una_missione_vera() -> void:
+	var g: Principale = _principale()
+	g.missione = Campagna.missione(&"op3-m1")
+	radice.add_child(g)
+	for i: int in 2:
+		g.vai(&"volo")
+		await g.scena_cambiata
+		uguale(g.scena, &"volo", "volo numero %d" % (i + 1))
+	Mondo.imposta(12.0, 0.0, 0.0)
+	Sessione.chiudi()
+
+
 func prova_comandi_fermi_nei_filmati() -> void:
 	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
 	radice.add_child(s)
