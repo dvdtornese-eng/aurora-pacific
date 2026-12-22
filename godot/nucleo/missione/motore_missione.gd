@@ -74,6 +74,13 @@ func passo(b: Battaglia) -> void:
 		b.evento(Evento.Tipo.FINE, b.giocatore.pos).nome = esito
 
 
+## il giocatore se n'è andato: finisce qui, né vinta né persa. A battaglia già decisa può andare dove vuole
+func abbandona() -> void:
+	if esito == &"":
+		esito = &"abbandono"
+		_fine = _t
+
+
 func _obiettivo(o: Dictionary, b: Battaglia) -> void:
 	var id: String = o["id"]
 	if not stati.has(id):
@@ -243,6 +250,11 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 			return _durate.get(JSON.stringify(c), 0.0) >= float(c["secondi"])
 		"ali":
 			return b.primo_di(StringName(c["chi"])) != null and _ali[StringName(c["chi"])].contati(_t, c["entro_s"]) >= int(c["volte"])
+		"ordine":
+			return b.elenco.any(func(g: GruppoMissione) -> bool:
+				return g.ordinato != Ordini.Ordine.NESSUNO and g.vivi() > 0 and (not c.has("chi") or String(g.nome) in _nomi(c["chi"])) \
+					and (not c.has("quale") or Ordini.NOMI[g.ordinato] == StringName(c["quale"])) \
+					and (not c.has("contro") or _nomi(c["contro"]).any(func(x: String) -> bool: return x in g.compito.get("gruppi", []) and b.gruppi[StringName(x)].vivi() > 0)))
 		"evento":
 			var n: int = 0
 			for s: Dictionary in successi:

@@ -137,6 +137,24 @@ func prova_il_motore_legge_tutte_le_missioni_giocabili() -> void:
 		verifica(b.giocatore.vivo and b.vivi(&"giocatore") == 1, "%s parte" % id)
 
 
+## fuori dall'area la radio richiama ogni 20 secondi; dopo un minuto la battaglia è abbandonata, se non era già decisa
+func prova_chi_se_ne_va_ha_abbandonato() -> void:
+	var m: Dictionary = _missione([], {"area": {"centro": [0, 0], "raggio_m": 2000, "tetto_m": 6500, "richiamo": "op3-m1.radio.torna"}})
+	var b: Battaglia = _apri(m)
+	var e: Array[Evento] = _vola(b, 55.0)
+	verifica(not b.finita and Compiti.piano(b.giocatore.pos, Vector3.ZERO) > 2000.0, "fuori da mezzo minuto: si può ancora tornare")
+	verifica(_quanti(e, Evento.Tipo.RADIO, &"op3-m1.radio.torna") >= 1, "e la radio lo richiama")
+	b.giocatore.pos = Vector3(0.0, 3000.0, 0.0)
+	_vola(b, 55.0)
+	verifica(not b.finita, "chi rientra ricomincia da capo")
+	_vola(b, 40.0)
+	uguale([b.finita, b.esito], [true, &"abbandono"], "dopo un minuto fuori")
+	b = _apri(m)
+	b.storia.esito = &"vittoria"
+	_vola(b, 100.0)
+	uguale(b.storia.esito, &"vittoria", "a battaglia vinta si va dove si vuole")
+
+
 func prova_urto_col_mare() -> void:
 	var m: Dictionary = _missione([])
 	m["giocatore"]["pos"] = [0, 60, 0]

@@ -49,6 +49,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s. `ora` è quella dell'orologio del posto. `data`, `fuso` (ore rispetto a Greenwich), `lat` e `lon` dicono dove e quando: da lì `SoleVero` calcola il sole di quel giorno |
+| `ambiente.fumi` | colonne di fumo di scena, per ciò che brucia senza essere un bersaglio: `[{ "pos": [x, z], "tipo": "corazzata_in_porto", "brucia": "nero" }]`. Si vedono da 20 km. Servono dove la radio dice «vedi il fumo?» |
+| `ambiente.rovesci` | pioggia sotto le nuvole grosse: un numero (le tre più grosse) oppure `[[x, z]]` (la nuvola grossa più vicina a quel punto). Di notte proiettori, vampe e incendi si accendono da soli |
 | `ambiente.suolo_m` | quota del terreno sotto la partenza del giocatore, quando non è al livello del mare (Wheeler: 255). `y` e le quote delle condizioni restano sempre sul mare |
 | `giocatore.armi_cariche` | quali armi di bordo hanno colpi: `tutte` (se manca), `ali` o `muso`. I colpi restano infiniti: cambia solo quanto fa male e da quanto vicino bisogna sparare |
 | `giocatore.carico` | solo nelle missioni d'attacco: `siluro_mk13`, `bombe_500_100_100` (una bomba da 500 libbre e due da 100: ogni tocco ne lascia una, prima la grossa), `bomba_1000`, `bombe_100_100` (due da 100 libbre, una sotto ogni ala, una per tocco) |
@@ -108,6 +110,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `evento` | `evento` evento, `chi?` gruppo, `da?` gruppo, `nome?` testo, `almeno` numero | quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici | op3-m2 |
 | `ali` | `chi` gruppo, `volte` numero, `entro_s` numero | ha battuto le ali almeno tante volte negli ultimi «entro_s» secondi. Un colpo d'ala è un'inclinazione oltre 38 gradi da una parte; si contano di fila, una parte e poi l'altra, a meno di 1,8 secondi l'uno dall'altro: chi vira resta piegato e non sta salutando | op1-g1 |
 | `a_terra` | `chi` gruppo, `dove` luogo | è fermo a terra entro 500 metri da quel punto della pista, o dal centro di quel ponte. Mai nelle missioni d'aria | op1-s1 |
+| `ordine` | `chi?` gruppi, `quale?` COVER, ATTACK, FORM UP, MY TARGET, BREAK o GO HOME, `contro?` gruppi | sta eseguendo un ordine del giocatore: «chi» quali gregari (se manca, uno qualunque), «quale» che ordine, «contro» il gruppo che stanno attaccando. Finisce quando la missione gli dà un altro compito o il bersaglio non c'è più. Per «entro quanti secondi» si mette insieme a `dopo`; quante volte l'ha dato, che qualcuno lo senta o no, lo conta `evento` con `ORDINE` | op8-m2 |
 
 <!-- fine:condizioni -->
 
@@ -193,6 +196,9 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
+5. **Nel motore vero.** Il copione del pilota di prova sta in `godot/prove/campagna/piloti/<id>.json` (come si scrive: in testa a `prove/nucleo/pilota_missione.gd`; senza file gioca chi attacca ciò che trova). `godot/strumenti/campagna/semi.sh <id>` la gioca su otto semi: **è pronta quando a bravura 0,5 si vince almeno 6 volte su 8 e volando dritto e basta mai.** Per vedere che cosa succede: `racconta.tscn -- --missione=<id> --bravura=0.5 --seme=1`. Chi resta fuori dall'area più di un minuto ha abbandonato: punti, partenze e ritorno stanno dentro il raggio.
+6. **La prova che resta.** Un metodo per missione in `godot/prove/campagna/prova_op<N>.gd`, che estende `res://prove/nucleo/base_giocate.gd`: `_si_vince_e_si_perde(&"<id>")`, più ciò che conta in quella missione. Ogni operazione ha il suo file, così due persone non si pestano i piedi.
+7. **Che cosa le manca per entrare nel menu** lo stampa `prova_ambiente` (mappa, aerei, navi, bersagli senza modello); un mezzo che somiglia a uno che manca si mette in `ripiego_modelli`. Le voci si registrano dopo: una missione senza nessuna voce non fa fallire le prove, una con le voci a metà sì. Chi parla alla radio deve avere un nome in `audio/suoni.json` (`nomi`, o `missioni` se lì si chiama in un altro modo).
 
 ## 12. Aperto
 

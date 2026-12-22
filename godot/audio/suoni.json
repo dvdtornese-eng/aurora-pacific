@@ -7,7 +7,7 @@
  "voce_db": 2.0,
 
  "radio": {
-  "_come_si_legge": "La radio di battaglia (audio/coda_radio.gd). attesa_massima_s: chi aspetta di più si scarta. respiro_s: pausa fra due battute (respiro_urgente_s per le urgenze). ripeti_dopo_s: la stessa frase non prima di così. stacco_s: quanto si sfuma chi viene interrotto. abbassa_ancora_s: il mondo resta basso tanto dopo l'ultima voce. senza_voce: quanto tiene il canale una battuta non registrata. voci: chi ha un timbro suo, «altre» vale per tutti i piloti. timbri: radio = filtro, squelch e fruscio; alti_hz e bassi_hz = la banda; fruscio_db e voce_db = correzioni (alla radio +6: il filtro toglie tanto livello; misurato); sotto = anelli sotto la voce (righe di «suoni»). nomi: chi parla, nei sottotitoli. sistema: le frasi dette da sé (radio_*), pausa_s fra due richieste.",
+  "_come_si_legge": "La radio di battaglia (audio/coda_radio.gd). attesa_massima_s: chi aspetta di più si scarta. respiro_s: pausa fra due battute (respiro_urgente_s per le urgenze). ripeti_dopo_s: la stessa frase non prima di così. stacco_s: quanto si sfuma chi viene interrotto. abbassa_ancora_s: il mondo resta basso tanto dopo l'ultima voce. senza_voce: quanto tiene il canale una battuta non registrata. voci: chi ha un timbro suo, «altre» vale per tutti i piloti. timbri: radio = filtro, squelch e fruscio; alti_hz e bassi_hz = la banda; fruscio_db e voce_db = correzioni (alla radio +6: il filtro toglie tanto livello; misurato); sotto = anelli sotto la voce (righe di «suoni»). nomi: chi parla, nei sottotitoli. missioni: dove qualcuno si chiama in un altro modo, e via_radio = le battute che chi sta a bordo dice alla radio e non all'interfono. sistema: le frasi dette da sé (radio_*), pausa_s fra due richieste.",
   "attesa_massima_s": 8.0,
   "respiro_s": 0.3,
   "respiro_urgente_s": 0.12,
@@ -25,6 +25,11 @@
    "interfono": { "radio": false, "voce_db": -4, "sotto": ["interfono_vento", "interfono_motore"] }
   },
   "nomi": { "controllo": "MIDWAY", "capo": "LEADER", "tre": "RED THREE", "quattro": "RED FOUR", "sei": "SIX", "otto": "EIGHT", "mitragliere": "GUNNER", "gregario": "WINGMAN", "due": "TWO", "torre": "TOWER", "terra": "BASE", "pilota-usa": "LEADER" },
+  "missioni": {
+   "op1-m2": { "nomi": { "terra": "WAKE" } },
+   "op1-m4": { "nomi": { "controllo": "LEXINGTON", "riserva": "RESERVE PILOT" } },
+   "op1-s1": { "nomi": { "sperduto": "LOST PILOT", "coppia": "SEVEN LEADER" }, "via_radio": ["op1-s1.radio.trasmette"] }
+  },
   "sistema": {
    "abbattuto": { "pausa_s": 20, "ogni": 3 },
    "bombardiere_giu": { "pausa_s": 30 },

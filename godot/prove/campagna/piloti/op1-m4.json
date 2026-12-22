@@ -1,0 +1,8 @@
+{
+ "passi": [
+  {"dopo": "gira", "fai": "fianco", "chi": ["capofila"]},
+  {"dopo": "nuova", "fai": "fianco", "chi": ["bettyb", "capofila"]},
+  {"fai": "fianco", "chi": ["bettya"]},
+  {"fai": "vai", "dove": "lexington", "quota": 3800}
+ ]
+}

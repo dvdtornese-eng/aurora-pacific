@@ -80,6 +80,8 @@ export function gioca(m, testi, chi, lingua = 'en') {
     },
     // chi si mette in coda a chi lo dice il copione («dietro»): qui gli aerei finti non hanno un muso da puntare
     inseguito: (g, da, secondi) => { if (!lista(da).includes('giocatore')) throw new Error('inseguito: a secco si sa solo del giocatore'); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
+    // a secco i gregari non obbediscono da soli: chi cade e quando lo dice il copione
+    ordine: c => io.vivo && !!io.ordine && (!c.quale || c.quale === io.ordine.quale) && (!c.chi || lista(c.chi).some(g => s.vivi(g) > 0)) && (!c.contro || (lista(c.contro).includes(io.ordine.contro) && s.vivi(io.ordine.contro) > 0)),
     eventi: c => eventi.filter(e => e.tipo === c.evento && (!c.chi || lista(c.chi).includes(e.chi)) && (!c.da || lista(c.da).includes(e.da)) && (!c.nome || c.nome === e.nome)).length,
   };
   for (const n of C.nuvola ?? []) delete n.da;
@@ -157,7 +159,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     nota({ che: 'il giocatore sgancia su', chi: x.su });
   }
 
-  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali */
+  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali, ordina */
   function giocaPasso() {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
     // un aereo appena staccato da terra non ha subito la velocità che vuole: «accelera» nel copione, m/s ogni secondo
@@ -169,6 +171,8 @@ export function gioca(m, testi, chi, lingua = 'en') {
     else if (x.fai === 'ali') {       // tira dritto e batte le ali «volte» volte
       muovi(io, scarto(io.p, io.rotta, [1000, 0, 0]), v); io.prossimo ??= t + COLPO_D_ALA;
       if (t >= io.prossimo) { io.ali.push(t); io.prossimo = t + COLPO_D_ALA; if (io.ali.filter(k => k > io.da_passo).length >= x.volte) { nota({ che: 'batte le ali', chi: 'giocatore' }); avanti(); } } }
+    else if (x.fai === 'ordina') {    // dà un ordine ai gregari: «quale», e «contro» chi
+      muovi(io, scarto(io.p, io.rotta, [1000, 0, 0]), v); io.ordine = { quale: x.quale, contro: x.contro }; evento('ORDINE', 'giocatore', undefined, x.quale); nota({ che: `ordina ${x.quale}`, chi: x.contro ?? 'gregari' }); avanti(); }
     else if (x.fai === 'fermo') { /* resta in zona senza combattere */ }
     else if (x.fai === 'vai') { const l = Array.isArray(x.a) ? x.a : luogoFisso(x.a) ?? io.p; if (muovi(io, [l[0], x.quota ?? quota(l), l.at(-1)], v, x.storto?.(G) ?? 0) || (x.entro_m && piano(io.p, l) < x.entro_m)) if (!x.finche) avanti(); }
     else if (x.fai === 'sgancia') { const n = luogoFisso(x.su); muovi(io, [n[0], x.quota, n.at(-1)], v);

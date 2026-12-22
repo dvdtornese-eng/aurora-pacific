@@ -60,17 +60,11 @@
         }
       ],
       "attesa": 30,
-      "disegna": 8
-    },
-    {
-      "nome": "aerei_e_nuvole",
-      "formati": [
+      "disegna": 8,
+      "pesi": "res://prove/prestazioni/fantasmi.gd",
+      "pesi_formati": [
         "mac"
-      ],
-      "attesa": 1,
-      "foto": false,
-      "interfaccia": false,
-      "pesi": "res://prove/prestazioni/fantasmi.gd"
+      ]
     },
     {
       "nome": "cambio_scala",

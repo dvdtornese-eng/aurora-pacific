@@ -123,6 +123,12 @@ export function controllaMissione(m, testi, scheda, operazione) {
   const q = m.ambiente, scarto_h = ((q.fuso - q.lon / 15 + 36) % 24) - 12;      // da qui il cielo calcola il sole vero di quel giorno
   if (q.data !== scheda.data) no('ambiente', `data «${q.data}», la scheda dice ${scheda.data}`);
   if (!(Math.abs(q.lat) <= 60 && Math.abs(q.lon) <= 180 && Math.abs(q.fuso) <= 14 && Math.abs(scarto_h) <= 2.5)) no('ambiente', 'luogo e fuso non vanno insieme');
+  for (const x of q.fumi ?? []) {
+    if (!['nero', 'grande', 'medio', 'piccolo'].includes(x.brucia)) no('ambiente.fumi', `brucia «${x.brucia}»: può essere nero, grande, medio o piccolo`);
+    if (!(Array.isArray(x.pos) && x.pos.length === 2 && x.pos.every(n => Math.abs(n) <= 30000))) no('ambiente.fumi', 'il posto è [x, z], dentro la mappa');
+    else if (m.bersagli.some(b => piano(b.pos.length === 2 ? [b.pos[0], 0, b.pos[1]] : b.pos, [x.pos[0], 0, x.pos[1]]) < 60)) no('ambiente.fumi', 'lì c\'è già un bersaglio: brucia lui');
+  }
+  if (q.rovesci !== undefined && !(Number.isInteger(q.rovesci) && q.rovesci > 0 && q.rovesci <= 6) && !(Array.isArray(q.rovesci) && q.rovesci.length && q.rovesci.every(r => r.length === 2 && r.every(n => Math.abs(n) <= 30000)))) no('ambiente.rovesci', 'un numero da 1 a 6, oppure un elenco di [x, z]');
   const nuovi = [m.giocatore.armi_cariche, m.ambiente.suolo_m, ...m.bersagli.map(b => b.raffiche_per_cadere), ...m.contraerea.map(c => c.spara_a_tutti)];
   if (m.formato < 3 && nuovi.some(x => x !== undefined)) no('formato', 'usa campi nati con il formato 3');
   if (!(Number.isInteger(m.formato) && m.formato >= 1 && m.formato <= FORMATO.versione)) no('formato', `versione ${m.formato} sconosciuta`);
@@ -266,6 +272,7 @@ export function vera(c, s) {
     case 'carrello': return s.carrello(c.chi) === c.giu;
     case 'osservato': return s.osservato(c.cosa, c.entro_m) >= c.secondi;
     case 'inseguito': return s.inseguito(c.chi, c.da, c.secondi);
+    case 'ordine': return s.ordine(c);
     case 'evento': return s.eventi(c) >= c.almeno;
     case 'fase': return s.fase === c.id;
     case 'tutte': return c.di.every(x => vera(x, s));

@@ -37,6 +37,21 @@ func prova_ogni_ordine_arriva() -> void:
 	verifica(g.via and b.gregari_in_ascolto() == 0, "GO HOME: se ne va e non ascolta più")
 
 
+## la missione sa quale ordine stanno eseguendo e contro chi, e smette di vederlo quando cambia il compito
+func prova_la_missione_vede_l_ordine() -> void:
+	var b: Battaglia = _con_due_nemici()
+	var vede: Callable = func(c: Dictionary) -> bool: return b.storia.vera(c.merged({"tipo": "ordine"}), b)
+	verifica(not vede.call({}), "nessun ordine: niente")
+	_ordina(b, Ordini.Ordine.IL_MIO_BERSAGLIO)
+	verifica(vede.call({}) and vede.call({"quale": "MY TARGET", "contro": "davanti", "chi": "rosso"}), "MY TARGET contro quello davanti")
+	verifica(not vede.call({"quale": "ATTACK"}) and not vede.call({"contro": ["vicini"]}), "né un altro ordine né un altro bersaglio")
+	for a: Mezzo in b.mezzi_di(&"davanti"):
+		a.vivo = false
+	verifica(not vede.call({"contro": "davanti"}), "chi non c'è più non è un bersaglio")
+	b.gruppi[&"rosso"].assegna({"tipo": "segui", "capo": "giocatore"}, b.passo_n)
+	verifica(not vede.call({}), "un compito della missione cancella l'ordine")
+
+
 func prova_chi_attacca_ci_arriva_e_spara() -> void:
 	var b: Battaglia = _con_due_nemici()
 	b.primo_di(&"vicini").pos = Vector3(900.0, 2900.0, -1000.0)
