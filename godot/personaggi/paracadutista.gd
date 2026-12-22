@@ -14,7 +14,7 @@ enum Fase { CADE, APRE, SCENDE, ARRIVATO }
 
 const MODELLI: Dictionary[int, String] = { Mezzo.USA: "res://personaggi/paracadute/usa.glb", Mezzo.GIAPPONE: "res://personaggi/paracadute/giap.glb" }
 const LONTANI: Dictionary[int, String] = { Mezzo.USA: "res://personaggi/paracadute/usa_lontano.glb", Mezzo.GIAPPONE: "res://personaggi/paracadute/giap_lontano.glb" }
-const CALOTTA: PackedScene = preload("res://personaggi/paracadute/calotta.tscn")   ## zero al centro della bocca; «Cupola» e «Funi», lunghe FUNI
+const CALOTTA: String = "res://personaggi/paracadute/calotta.tscn"   ## zero al centro della bocca; «Cupola» e «Funi», lunghe FUNI
 const G: float = 9.80665
 const SECONDI_CADE: float = 1.5
 const SECONDI_APRE: float = 1.7
@@ -39,7 +39,7 @@ var _nella_fase: float = 0.0
 var _seme: float = 0.0
 var _perno: Node3D = Node3D.new()       ## il centro della calotta: tutto quello che sta sotto oscilla attorno a lui
 var _uomo: Node3D = Node3D.new()
-var _calotta: Node3D = CALOTTA.instantiate() as Node3D
+var _calotta: Node3D = (load(CALOTTA) as PackedScene).instantiate() as Node3D
 var _cupola: Node3D = _calotta.get_node(^"Cupola") as Node3D
 var _funi: Node3D = _calotta.get_node(^"Funi") as Node3D
 var _ossa: Skeleton3D

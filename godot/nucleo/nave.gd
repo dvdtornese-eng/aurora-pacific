@@ -22,6 +22,9 @@ const LUNGHE: Dictionary[StringName, float] = {
 	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0,
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
 }
+## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
+## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu
+const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18}
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione
@@ -57,7 +60,7 @@ func larga() -> float:
 
 ## quanto sta sopra il mare il ponte di coperta (di volo, sulle portaerei)
 func ponte() -> float:
-	return MISURE[classe][2]
+	return PONTI.get(tipo, MISURE[classe][2])
 
 
 func alta() -> float:

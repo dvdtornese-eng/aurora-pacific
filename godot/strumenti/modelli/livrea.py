@@ -28,7 +28,7 @@ nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro
   "nudo":    {"metallo": .9, "ruvido": .36}                  aereo in metallo nudo: la prima zona è metallo dappertutto, il resto (zone, insegne) è vernice sopra.
                                                              Una zona con "metallo": 0..1 resta in parte metallo; «tieni» tiene anche il metallo dell'originale
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
-dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale
+dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale; "dentro": true = solo ciò che guarda la mezzeria
 lato = sopra | sotto | sx | dx | fianchi (tutti e due); una «fascia» usa x, y, z come le zone. centro = [x, z] per sopra e sotto, [z, y] per i fianchi. «immagine»: PNG con trasparenza.
 """
 import hashlib
@@ -98,6 +98,8 @@ def _dove(d, p, n):
         sn = max(d.get('sfuma_su', .15), 1e-3)
         a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
         w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
+    if d.get('dentro'):                                           # solo ciò che guarda la mezzeria: la fodera di una cabina, non la pelle di fuori lì accanto
+        w *= np.clip((.3 - n[..., 0] * np.sign(p[..., 0])) / .1 + .5, 0, 1)
     if 'raggio' in d:                                             # [y dell'asse, raggio] o [y, raggio, x] nei bimotori: dentro il cofano, non il suo labbro
         lato = np.abs(p[..., 0]) - (d['raggio'][2] if len(d['raggio']) > 2 else 0)
         r = np.hypot(lato, p[..., 1] - d['raggio'][0])

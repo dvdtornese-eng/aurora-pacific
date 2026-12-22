@@ -3,7 +3,7 @@ extends "res://prove/nucleo/base_battaglia.gd"
 ## tasti, deve accorgersene. Il 22/12 Davide non riusciva a colpire nessuno mentre tutte le prove erano verdi.
 
 const Misure := preload("res://prove/giocate/misure.gd")
-const PRETESE: String = "segno:20,primo:60,sorpassi:40,tasti:6"
+const PRETESE: String = "segno:20,primo:60,sorpassi:40,tasti:4,vuoto:60"
 
 
 func _buone() -> Misure:
@@ -14,7 +14,8 @@ func _buone() -> Misure:
 	m.primo_abbattuto = 41.0
 	m.agganci = 8
 	m.sorpassi = 2
-	m.tasti = 5
+	m.tasti = 3
+	m.vuoto = 40.0
 	return m
 
 
@@ -30,6 +31,7 @@ func prova_ogni_difetto_si_vede() -> void:
 		"il primo dopo due minuti": func(m: Misure) -> void: m.primo_abbattuto = 140.0,
 		"sempre superato": func(m: Misure) -> void: m.sorpassi = 6,
 		"otto tasti": func(m: Misure) -> void: m.tasti = 8,
+		"due minuti nel vuoto": func(m: Misure) -> void: m.vuoto = 128.0,
 		"schermo mai guardato": func(m: Misure) -> void: m.tasti = 0,
 	}
 	for che: String in casi:

@@ -212,7 +212,8 @@ void vertex() {
 	accanto = 1.0 - smoothstep(1.8, 5.5, distanza / raggio);
 	float vicina = accanto * (1.0 - min(velo * 2.0, 1.0));
 	// legata alla nuvola (coordinate vere meno il vento): lo scatto dell'origine non la muove
-	grana.xy = vec2(q.x * specchio * raggio, q.y * semi_alto) / 1700.0
+	// (sul cumulonembo, tre volte e mezza più grande, la grana cresce con lui: se no sembra ghiaia che si ripete)
+	grana.xy = vec2(q.x * specchio * raggio, q.y * semi_alto) / (torre > 0.5 ? raggio * 1.6 : 1700.0)
 			+ fract((centro.xz + origine.xz - vento * tempo_mondo) * 0.00013) + float(forma) * 0.37;
 	// metà contorno sfilacciato: quello sottovento e quello in basso
 	float sottovento = dot(lungo_vento, destra.xz);

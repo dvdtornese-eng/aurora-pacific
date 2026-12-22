@@ -271,6 +271,9 @@ func prova_il_tracciante_in_piu_finisce_col_suo_colpo() -> void:
 func prova_un_centro_si_vede_da_lontano() -> void:
 	var e: Effetti = _effetti()
 	_aereo(1, &"a6m")
+	# il numero scritto due volte dev'essere lo stesso
+	var codice: String = (load("res://effetti/scoppi/particelle.gdshader") as Shader).code
+	vicino(codice.get_slice("const float SI_VEDE_FINO_A = ", 1).to_float(), Scoppi.SI_VEDE_FINO_A, 1e-6, "SI_VEDE_FINO_A è uguale nello shader")
 	for caso: Array in [[60.0, 2, 2], [300.0, 2, 2], [600.0, 2, 2], [300.0, 9, 2], [14.0, 9, 1]]:
 		e.svuota()
 		e.aerei.giocatore = caso[2]
@@ -281,7 +284,7 @@ func prova_un_centro_si_vede_da_lontano() -> void:
 		var lampo: float = 0.0
 		for i: int in e.scoppi._colpetto_n:               # la 16 dice il disegno, la 2 il raggio alla nascita
 			if (int(e.scoppi._dati[i * Scoppi.NUMERI + 16]) & 63) in RicetteScoppi.LAMPO:
-				lampo = maxf(lampo, e.scoppi._dati[i * Scoppi.NUMERI + 2])
+				lampo = maxf(lampo, e.scoppi._dati[i * Scoppi.NUMERI + 2] * _cresce(e, i, caso[0]))
 		var punti: float = 2.0 * lampo / float(caso[0]) * 195.0 / tan(deg_to_rad(30.0))
 		var chi: String = "preso dal giocatore" if caso[2] == 1 else ("del giocatore" if caso[1] == 2 else "di un altro")
 		nota("un colpo %s a %d m: lampo largo %.0f punti su 390" % [chi, caso[0], punti])
@@ -449,3 +452,32 @@ func prova_mai_piu_di_tre_lampi_al_secondo() -> void:
 	Mondo.tempo = prima
 	luci.queue_free()
 	occhio.queue_free()
+
+
+# quanto particelle.gdshader ingrandisce la particella i vista da `metri`
+func _cresce(e: Effetti, i: int, metri: float) -> float:
+	return clampf(metri / Scoppi.SI_VEDE_FINO_A, 1.0, e.scoppi._dati[i * Scoppi.NUMERI + 18])
+
+
+## 22/12, ripresa di un abbattimento: i colpi ingranditi per essere visti da 300 metri restavano grandi quando la camera ci passava accanto, e i
+## pezzetti sembravano fogli di carta larghi mezza coda. Da vicino un pezzetto è un pezzetto, e ha la vernice del suo aereo
+func prova_da_vicino_i_pezzetti_sono_piccoli_e_dipinti() -> void:
+	for tipo: StringName in [&"g4m", &"f6f"]:
+		for forza: float in [0.4, 0.5]:
+			var e: Effetti = _effetti()
+			_aereo(1, tipo)
+			e.aerei.giocatore = 2
+			e.scoppi._camera.global_position = Mondo.in_scena(POSTO + Vector3(0.0, 0.0, 300.0))
+			var colpo: Evento = _evento(Evento.Tipo.COLPO_AEREO, 1, forza, &"ala")
+			colpo.da = 2
+			e.evento(colpo)
+			var pezzi: int = 0
+			for i: int in e.scoppi._colpetto_n:
+				var o: int = i * Scoppi.NUMERI
+				if not (int(e.scoppi._dati[o + 16]) & 63) in RicetteScoppi.SCHEGGE:
+					continue
+				pezzi += 1
+				var largo: float = e.scoppi._dati[o + 6] * _cresce(e, i, 12.0) * 0.4          # nel disegno il pezzo più grande è un quinto della cella
+				verifica(largo < 0.55, "%s: da vicino un pezzetto è largo %.2f m" % [tipo, largo])
+				verifica(e.scoppi._dati[o + 13] < 0.45, "%s: non è bianco come la carta (%.2f)" % [tipo, e.scoppi._dati[o + 13]])
+			verifica(pezzi > 0, "%s: qualche pezzetto salta" % tipo)

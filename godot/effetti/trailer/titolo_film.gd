@@ -52,4 +52,5 @@ func mostra(t: float, durata: float) -> void:
 	var entra: float = smoothstep(da, da + float(_d.get("entra", 0.35)), t)
 	_scritta.modulate = Color(1.0, 1.0, 1.0, entra)
 	_scritta.scale = Vector2.ONE * (1.0 + 0.035 * maxf(t - da, 0.0) / maxf(durata - da, 0.1) + 0.10 * pow(1.0 - entra, 2.0))
-	_velo.color.a = smoothstep(durata - float(_d.get("nero", 0.45)), durata - 0.03, t)
+	# «nero»: 0 = il titolo resta lì, è l'ultima immagine che si vede mentre il gioco finisce di arrivare
+	_velo.color.a = 0.0 if float(_d.get("nero", 0.45)) <= 0.0 else smoothstep(durata - float(_d.get("nero", 0.45)), durata - 0.03, t)

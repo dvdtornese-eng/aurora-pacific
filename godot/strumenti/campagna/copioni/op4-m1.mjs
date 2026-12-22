@@ -28,7 +28,7 @@ export default {
   ],
   mancano: ['val_corazzata'],                        // come quel giorno: nessuna bomba sulla North Carolina
   a_segno: { val: n => Math.floor(n * 0.5), val_nord: n => Math.floor(n * 0.5) },   // trenta bombardieri, tre bombe; con la nave che vira ne entra una su due
-  solo_vero: ['sganciato', 'ultimi'],                // a secco un gruppo sgancia tutto insieme: nel motore vero uno ogni sette secondi
+  solo_vero: ['sganciato'],                // a secco un gruppo sgancia tutto insieme: nel motore vero uno ogni sette secondi
   attesi: {
     medio: { nave: 'riuscito' }, bravo: { nave: 'riuscito', lato: 'riuscito' }, asso: { lato: 'riuscito' }, risale: { lato: 'fallito' }, scarso: { nave: 'fallito' },
   },

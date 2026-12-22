@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "secondo_bianco", "fai": "vai", "dove": "sopra_bibilo", "quota": 600},
+  {"finche": "due_giu", "fai": "bombe", "su": "cannone_2"},
+  {"finche": "due_giu", "fai": "mitraglia", "su": "cannone_2"},
+  {"finche": "ultimo_nato", "fai": "vai", "dove": "sopra_bibilo", "quota": 600},
+  {"finche": "silenzio", "fai": "bombe", "su": "cannone_3"},
+  {"finche": "silenzio", "fai": "mitraglia", "su": "cannone_3"},
+  {"finche": "bella_coda", "fai": "vai", "dove": "talpa", "quota": 200},
+  {"fai": "vai", "dove": "largo", "quota": 400}
+ ]
+}
