@@ -1845,6 +1845,48 @@
      1.1,
      1.65
     ]
+   ],
+   "razzi": [
+    [
+     -4.4,
+     -0.425,
+     -0.3
+    ],
+    [
+     4.4,
+     -0.425,
+     -0.3
+    ],
+    [
+     -4.0,
+     -0.5,
+     -0.3
+    ],
+    [
+     4.0,
+     -0.5,
+     -0.3
+    ],
+    [
+     -3.6,
+     -0.57,
+     -0.3
+    ],
+    [
+     3.6,
+     -0.57,
+     -0.3
+    ],
+    [
+     -3.2,
+     -0.64,
+     -0.3
+    ],
+    [
+     3.2,
+     -0.64,
+     -0.3
+    ]
    ]
   },
   "da_rifare": [
@@ -2791,5 +2833,15 @@
    ],
    "orlo": 20
   }
+ ],
+ "ritocchi_pelle": [
+  {"_": "portelli e gambe del carrello: bianchi come la pancia, erano rimasti del blu di sopra", "scatola": [[-2.3, 2.3], [-2.4, -0.7], [-1.5, 0.1]], "nodi": ["Carrello"], "fai": "vernicia", "colore": "#C8CCCD", "al_posto_di": "#1F293F"},
+  {"_": "pareti della fessura degli alettoni: nel browser il sole non fa ombre e si accendevano di bianco", "scatola": [[-6.1, 6.1], [-0.42, -0.04], [0.55, 0.85]], "verso": [0, 0, -1], "nodi": ["Alettone"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
+  {"scatola": [[-6.1, 6.1], [-0.42, -0.04], [0.55, 1.4]], "verso": [1, 0, 0], "nodi": ["Alettone"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
+  {"scatola": [[-6.1, 6.1], [-0.42, -0.04], [0.55, 1.4]], "verso": [-1, 0, 0], "nodi": ["Alettone"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
+  {"scatola": [[3.3, 6.1], [-0.42, -0.04], [0.4, 0.85]], "verso": [0, 0, 1], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
+  {"scatola": [[5.7, 6.1], [-0.42, -0.04], [0.4, 1.4]], "verso": [-1, 0, 0], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
+  {"scatola": [[-6.1, -3.3], [-0.42, -0.04], [0.4, 0.85]], "verso": [0, 0, 1], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0},
+  {"scatola": [[-6.1, -5.7], [-0.42, -0.04], [0.4, 1.4]], "verso": [1, 0, 0], "nodi": ["Corpo"], "fai": "vernicia", "colore": "#0C0F13", "ruvido": 1.0}
  ]
 }

@@ -209,6 +209,35 @@ func prova_salto_dentro_una_missione() -> void:
 	Sessione.chiudi()
 
 
+## la scritta sul nero sta tutta dentro un telefono in piedi, in tutte le lingue e in tutte le missioni che saltano
+func prova_scritta_del_taglio_sta_nel_telefono() -> void:
+	var vista: SubViewport = SubViewport.new()
+	vista.size = Vector2i(390, 844)
+	radice.add_child(vista)
+	var nero: Sipario = Sipario.new()
+	vista.add_child(nero)
+	var viste: int = 0
+	for f: String in DirAccess.get_files_at("res://dati/campagna/testi"):
+		if not f.ends_with(".json"):
+			continue
+		var testi: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/testi/" + f)).get("testi", {})
+		for chiave: String in testi:
+			if not chiave.contains(".scritta."):
+				continue
+			for lingua: String in testi[chiave]:
+				nero._scrivi(testi[chiave][lingua])
+				nero._scritta.add_theme_font_size_override("font_size", 20)       # quella vera su un telefono: un punto = un'unità
+				nero._scritta.offset_left = Sipario.MARGINE
+				nero._scritta.offset_right = -Sipario.MARGINE
+				await radice.get_tree().process_frame
+				var r: Rect2 = nero._scritta.get_rect()
+				verifica(r.position.x >= 20.0 and r.end.x <= 370.0, "%s in %s: la scritta sta fra i margini (%.0f-%.0f)" % [chiave, lingua, r.position.x, r.end.x])
+				verifica(nero._scritta.get_line_count() * nero._scritta.get_line_height() < 200, "%s in %s: poche righe" % [chiave, lingua])
+				viste += 1
+	verifica(viste >= 6, "guardate %d scritte" % viste)
+	vista.queue_free()
+
+
 ## una scena tolta non ascolta più: la partita nuova parte nello stesso fotogramma in cui la vecchia aspetta di essere cancellata
 func prova_la_scena_tolta_tace() -> void:
 	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo

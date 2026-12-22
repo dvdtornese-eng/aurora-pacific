@@ -4,12 +4,12 @@ extends Mezzo
 ## Il siluro cade allo stesso modo, poi corre in acqua dritto dove puntava l'aereo.
 ## Il razzo parte dove guarda il muso, spinge per un secondo e poi cade come una bomba, ma va dieci volte più dritto.
 ## Una bomba con la spoletta ritardata, lasciata bassa e veloce, rimbalza sul mare come un sasso piatto finché trova una fiancata.
-## Una bomba frenata (parafrag) apre un paracadutino appena lasciata: si ferma in aria, scende dritta, e scoppia quando chi l'ha lanciata è già via.
+## Una bomba frenata (bomba_par_23) apre un paracadutino appena lasciata: si ferma in aria, scende dritta, e scoppia quando chi l'ha lanciata è già via.
 
 const PESI: Dictionary[StringName, float] = {     ## kg: le giapponesi portano i chili nel nome, le americane le libbre
 	&"bomba_800": 800.0, &"bomba_250": 250.0, &"bomba_60": 60.0, &"bomba_1000": 454.0, &"bomba_500": 227.0, &"bomba_100": 45.0,
 	&"razzo_127": 45.0,      ## l'effetto, non il peso (61 kg): poca carica, ma arriva a quattrocento metri al secondo [scelta di gioco]
-	&"parafrag": 10.4,
+	&"bomba_par_23": 10.4,
 }
 ## i carichi delle missioni: che cosa si stacca a ogni tocco, in ordine
 const CARICHI: Dictionary[StringName, Array] = {
@@ -19,7 +19,8 @@ const CARICHI: Dictionary[StringName, Array] = {
 	&"bomba_500": [&"bomba_500"], &"bombe_500_500": [&"bomba_500", &"bomba_500"], &"bombe_60_60": [&"bomba_60", &"bomba_60"],
 	&"bombe_500_rit_x4": [&"bomba_500", &"bomba_500", &"bomba_500", &"bomba_500"],
 	&"bombe_60_x4": [&"bomba_60", &"bomba_60", &"bomba_60", &"bomba_60"],
-	&"siluro_mk13": [&"siluro_mk13"], &"siluro_91": [&"siluro_91"], &"parafrag_x35": [&"parafrag"],
+	&"siluro_mk13": [&"siluro_mk13"], &"siluro_91": [&"siluro_91"], &"parafrag_x35": [&"bomba_par_23"],
+	&"razzi_x6": [&"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127"],
 	&"razzi_x8": [&"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127"],
 }
 ## i carichi di tante bombe uguali: quante sono, se non sono scritte una per una
@@ -29,10 +30,10 @@ const TANTE: Dictionary[StringName, int] = {&"parafrag_x35": 35}
 const SILURI: Dictionary[StringName, Array] = {
 	&"siluro_mk13": [17.2, 5000.0, 31.0, 92.0], &"siluro_91": [21.6, 2000.0, 46.0, 105.0],
 }
-## i razzi: spinta in m/s² e per quanti secondi. Quello americano da 5 pollici (HVAR, dal luglio 1944) aggiunge circa 420 m/s alla
-## velocità dell'aereo [DA VERIFICARE con i manuali]
+## i razzi: spinta in m/s² e per quanti secondi. Quello americano da 5 pollici (HVAR, dal luglio 1944) aggiunge 1375 piedi al secondo,
+## 419 m/s, alla velocità dell'aereo (U.S. Rocket Ordnance: Development and Use in World War II, 1946)
 const RAZZI: Dictionary[StringName, Array] = {&"razzo_127": [350.0, 1.2]}
-const SOTTO_L_ALA: float = 2.6         ## m dalla mezzeria: metà a sinistra e metà a destra
+const SOTTO_L_ALA: float = 3.9         ## m dalla mezzeria, a metà dei loro attacchi (punti.razzi): metà a sinistra e metà a destra
 ## i carichi con la spoletta ritardata: 3 marzo 1943, bombe da 500 libbre con cinque secondi di ritardo (Rodman, A War of Their Own)
 const RITARDATI: Array[StringName] = [&"bombe_500_rit_x4"]
 ## il rimbalzo [scelta di gioco, attorno a ciò che facevano: sgancio fra 10 e 60 m di quota, 400 m prima della nave]

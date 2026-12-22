@@ -103,12 +103,18 @@ func prova_ordigni() -> void:
 		var s: SchedaMezzo = SchedaMezzo.di(StringName(d), &"ordigno")
 		verifica(Ordigno.PESI.has(s.id) or Ordigno.SILURI.has(s.id), "%s: la simulazione non conosce questo ordigno" % s.id)
 		var n: Node3D = _monta(s)
-		var b: AABB = _scatola(n.get_node("Vicino") as Node3D)
+		# le misure sono del pezzo: calotta e funi delle bombe frenate si aprono solo dopo lo sgancio
+		var vicini: Node3D = n.get_node("Vicino") as Node3D
+		for x: Node in vicini.find_children("*", "MeshInstance3D", true, false):
+			if x.name == &"Cupola" or x.name == &"Funi":
+				x.free()
+		var b: AABB = _scatola(vicini)
 		for k: int in 3:
 			vicino(b.size[k], s.misure[k], 0.05, "%s: misura %d della scheda" % [s.id, k])
 		verifica(b.size.z > b.size.x * 2.0 and b.size.z > b.size.y * 2.0, "%s: è lungo verso −z" % s.id)
 		verifica(absf(b.get_center().x) < 0.05 and absf(b.get_center().y) < 0.12, "%s: lo zero è sull'asse (centro %s)" % [s.id, b.get_center()])
-		var t: int = _triangoli(n.get_node("Vicino") as Node3D)
+		var intero: Node3D = _monta(s)
+		var t: int = _triangoli(intero.get_node("Vicino") as Node3D)
 		nota("%s: %d triangoli da vicino, %d da lontano, lungo %.2f m" % [s.id, t, _triangoli(n.get_node("Lontano") as Node3D), b.size.z])
 		verifica(t <= 1500, "%s: %d triangoli, troppi per un ordigno" % [s.id, t])
 		verifica(_triangoli(n.get_node("Lontano") as Node3D) <= 160, "%s: troppi triangoli da lontano" % s.id)
