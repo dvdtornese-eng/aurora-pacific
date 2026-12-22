@@ -1,7 +1,7 @@
 # Personaggi che parlano (bozza per G1, 22/12/2026)
 
 Risposta breve: sì, in Godot i personaggi muovono la bocca a tempo con la voce, senza MetaHuman e senza comprare nulla. È provato con i due piloti
-di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in inglese e in italiano. Non è ancora stato visto su un iPhone vero.
+di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in inglese. Non è ancora stato visto su un iPhone vero.
 
 ## 1. Da dove si partiva
 
@@ -67,15 +67,15 @@ misurato** `[DA VERIFICARE in G2, con Xcode]`.
 | Francese | nessuna maschile | |
 | Tedesco | nessuna | |
 
-**Proposta:** voce inglese per gli americani, giapponese per i giapponesi, sottotitoli nelle sette lingue. È anche più credibile per il 1942. L'italiano resta pronto
-per confronto. Una voce umana registrata si può mettere al posto di quella sintetica in ogni momento senza rifare il volto.
+**Scelta di Davide (22/12):** voce inglese per gli americani, giapponese per i giapponesi, sottotitoli nelle sette lingue. Le 18 voci italiane di prova sono state tolte.
+La voce giapponese è la sola maschile di Kokoro e nasce da pochi minuti di registrazione: è la più debole e va ascoltata da chi conosce la lingua. Una voce umana registrata si può mettere al posto di quella sintetica in ogni momento senza rifare il volto.
 
 ## 6. Licenze
 
 | Che cosa | Licenza | Va bene in un repository pubblico |
 |---|---|---|
 | Piloti di Meshy | di Davide (piano a pagamento) | sì |
-| Kokoro-82M, modello e voci | Apache 2.0 | sì |
+| Kokoro-82M, modello e voci | Apache 2.0; jm_kumo chiede di citare Koniwa e TNC (CC BY 3.0) | sì |
 | kokoro-onnx, Rhubarb | MIT; non entrano nel gioco | sì |
 | espeak-ng (pronuncia) | GPL-3; usato solo in lavorazione, non distribuito | sì |
 
@@ -119,15 +119,15 @@ il mitragliere am_adam, la stessa voce di «Dieci e ventidue». Il Due e il mitr
 Il mitragliere non grida mai; il Due, quando prende il comando, si abbassa; il Tre grida per il capo colpito e alla fine parla piano. I debriefing li dice il Due,
 che non ha un volto: si sente la voce sul fondale. Il riconoscimento capisce 8 parole su 10; «Roi» non è nel suo vocabolario e conta sempre come errore.
 
-**Lexington, Honolulu e Luzon (provvisorie, solo in inglese).** `op1-m4_…` (54 battute): capo am_michael, il Tre am_fenrir, la riserva am_echo, il controllo del
+**Lexington, Honolulu e Luzon (provvisorie).** `op1-m4_…` (54 battute): capo am_michael, il Tre am_fenrir, la riserva am_echo, il controllo del
 Lexington am_onyx. `op1-s1_…` (61): capo am_michael, mitragliere am_adam, il pilota sperduto am_fenrir, la coppia dell'esercito am_eric. `op1-g1_…` (49), la scorta
-giapponese sopra Luzon: il volto è `pilota-giap` con am_onyx, il pilota che parla fra sé è am_puck a mezza voce. Il riconoscimento capisce circa 8 parole su 10; le
-più deboli sono quelle di Luzon dette piano. Sono in `"provvisorie"` finché Davide non le ascolta; l'italiano aspetta la sua scelta sulla lingua delle voci.
+giapponese sopra Luzon, è tutta in giapponese con jm_kumo: il capo (`pilota-giap`) più grave, il pilota che parla fra sé a mezza voce. Il riconoscimento capisce
+circa 8 parole inglesi su 10; del giapponese sono controllate la lettura dei segni e il passo (6 sillabe al secondo). Sono in `"provvisorie"` finché Davide non le ascolta.
 
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
-**Debriefing.** `op3-m1_debriefing_vittoria` e `op3-m1_debriefing_sconfitta`, in inglese e italiano: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
+**Debriefing.** `op3-m1_debriefing_vittoria` e `op3-m1_debriefing_sconfitta`: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
 `op3-m1.storia`, detti la sera del 4 giugno. `palco.presenta(&"op3-m1_debriefing_vittoria")`.
 
 **Pilota in cabina.** `PilotaInCabina` (`personaggi/pilota_in_cabina.gd`), americano per Wildcat e Buffalo, giapponese per lo Zero: i piloti seduti del gioco

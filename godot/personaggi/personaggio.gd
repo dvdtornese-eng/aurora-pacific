@@ -94,9 +94,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_vesti()
 
 
-## Dice una battuta. Se ne stava già dicendo una, la interrompe. Lingua vuota = quella del gioco.
-func parla(quale: StringName, lingua: String = "") -> void:
-	var b: Battuta = Battuta.carica(quale, lingua)
+## Dice una battuta. Se ne stava già dicendo una, la interrompe.
+func parla(quale: StringName) -> void:
+	var b: Battuta = Battuta.carica(quale)
 	if b == null:
 		finito.emit.call_deferred()
 		return

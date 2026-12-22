@@ -114,7 +114,7 @@ func prova_battute_complete() -> void:
 		for lingua: String in (scheda["voci"] as Dictionary):
 			var dove: String = "%s %s" % [chiave, lingua]
 			verifica(ResourceLoader.exists("%s/%s/%s.res" % [Battuta.CARTELLA, lingua, chiave]), dove + ": non è cotta")
-			var b: Battuta = Battuta.carica(StringName(chiave), lingua)
+			var b: Battuta = Battuta.carica(StringName(chiave))
 			uguale(b.lingua, lingua, dove + ": lingua")
 			uguale(b.frasi.size(), quante, dove + ": numero di frasi")
 			for f: Dictionary in (scheda["frasi"] as Array):
@@ -139,7 +139,27 @@ func prova_battute_complete() -> void:
 						verifica((nodo as MeshInstance3D).find_blend_shape_by_name(via.get_concatenated_subnames()) >= 0, "%s: la traccia %s non trova la forma" % [dove, via])
 				p.queue_free()
 			_bocca_chiusa(b, dove)
-	verifica(Battuta.carica(&"op3-m1_briefing", "de").lingua == "en", "senza voce tedesca si usa quella inglese")
+
+
+## ognuno parla la sua lingua qualunque sia quella del telefono: gli americani inglese, i giapponesi giapponese
+func prova_ognuno_parla_la_sua_lingua() -> void:
+	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
+	for chiave: String in elenco:
+		var voci: Dictionary = (elenco[chiave] as Dictionary)["voci"]
+		uguale(voci.size(), 1, chiave + ": una battuta si recita in una lingua sola")
+		uguale(Battuta.lingua_di(StringName(chiave)), voci.keys()[0], chiave + ": lingua della voce")
+		if (elenco[chiave] as Dictionary)["chi"] == "pilota-giap":
+			uguale(voci.keys()[0], "ja", chiave + ": il pilota giapponese parla giapponese")
+	var prima: String = Traduzioni.lingua
+	for l: String in LINGUE:
+		Traduzioni.imposta(l)
+		for quale: StringName in [&"op3-m1_briefing", &"op1-g1_briefing", &"op1-g1_radio_nemici"]:
+			var b: Battuta = Battuta.carica(quale)
+			uguale(b.lingua, "ja" if String(quale).begins_with("op1-g1") else "en", "%s con il gioco in «%s»" % [quale, l])
+			for i: int in b.frasi.size():
+				verifica(String(TranslationServer.translate(b.chiave_frase(i))) != String(b.chiave_frase(i)), "%s: manca il sottotitolo %d in «%s»" % [quale, i + 1, l])
+	Traduzioni.imposta(prima)
+	uguale(Battuta.lingua_di(&"non_registrata"), "", "una battuta che manca non ha lingua")
 
 
 ## le voci dicono il testo di adesso, il testo c'è in tutte le lingue, e quello delle missioni è quello della campagna
@@ -200,8 +220,9 @@ func _bocca_chiusa(b: Battuta, dove: String) -> void:
 		var q: float = ((c[0] as float) + (c[1] as float)) * 0.5 - 0.045
 		verifica(b.movimenti.blend_shape_track_interpolate(labbra, q) > 0.6 and b.movimenti.blend_shape_track_interpolate(mandibola, q) < 0.12, "%s: a %.2f s le labbra dovevano chiudersi" % [dove, q])
 	# Quante ne servono lo dice il testo: cinque, o tutte se la battuta ha meno di cinque M, B e P («ph» suona F)
-	var suoni: RegEx = RegEx.create_from_string("(?i)(m|b|p(?!h))+")
-	var attese: int = mini(5, suoni.search_all(" ".join(dati["testo"] as Array)).size())
+	# (in giapponese lo dicono i suoni, scritti da voci.py)
+	var chiuse: RegEx = RegEx.create_from_string("(?i)(m|b|p(?!h))+")
+	var attese: int = mini(5, chiuse.search_all(" ".join(dati.get("suoni", dati["testo"]) as Array)).size())
 	verifica(attese > 0 and chiusure >= attese, "%s: %d chiusure di labbra riconosciute, dovevano essere almeno %d" % [dove, chiusure, attese])
 	for t: int in b.movimenti.get_track_count():
 		if b.movimenti.track_get_type(t) != Animation.TYPE_BLEND_SHAPE:
@@ -224,7 +245,7 @@ func prova_parla_fino_in_fondo() -> void:
 	p.finito.connect(func() -> void: fini[0] += 1)
 	Engine.time_scale = FRETTA
 	(p.get_node(^"Voce") as AudioStreamPlayer).pitch_scale = FRETTA
-	p.parla(&"op3-m1_briefing", "it")
+	p.parla(&"op3-m1_briefing")
 	var mandibola: int = _volto(p).find_blend_shape_by_name(&"jawOpen")
 	var massima: float = 0.0
 	var quando: int = Time.get_ticks_msec()
@@ -241,7 +262,7 @@ func prova_parla_fino_in_fondo() -> void:
 ## a velocità vera la bocca sta sulla voce anche dopo che il gioco si è fermato per un terzo di secondo
 func prova_bocca_a_tempo() -> void:
 	var p: Personaggio = _personaggio(&"pilota-usa", "mobile")
-	p.parla(&"op3-m1_briefing", "en")
+	p.parla(&"op3-m1_briefing")
 	var scarti: Array[float] = []
 	var quando: int = Time.get_ticks_msec()
 	var fermato: bool = false
@@ -265,7 +286,7 @@ func prova_interrompere() -> void:
 	radice.add_child(palco)
 	var fini: Array[int] = [0]
 	palco.finito.connect(func() -> void: fini[0] += 1)
-	palco.presenta(&"op3-m1_briefing", "en")
+	palco.presenta(&"op3-m1_briefing")
 	await fotogrammi(20)
 	verifica(palco.personaggio.sta_parlando(), "sta parlando")
 	palco.salta()
@@ -275,7 +296,7 @@ func prova_interrompere() -> void:
 	for i: int in _volto(palco.personaggio).get_blend_shape_count():
 		if i != _volto(palco.personaggio).find_blend_shape_by_name(&"eyeBlink"):
 			vicino(_volto(palco.personaggio).get_blend_shape_value(i), 0.0, 0.001, "dopo il salto il volto torna a riposo")
-	palco.presenta(&"op3-m1_briefing", "it")
+	palco.presenta(&"op3-m1_briefing")
 	await fotogrammi(3)
 	verifica(palco.personaggio.sta_parlando(), "si può ricominciare")
 
@@ -288,9 +309,9 @@ func prova_voce_senza_volto() -> void:
 	var fini: Array[int] = [0]
 	palco.frase.connect(func(chiave: StringName) -> void: sentite.append(chiave))
 	palco.finito.connect(func() -> void: fini[0] += 1)
-	palco.presenta(&"op3-m1_briefing", "en")
+	palco.presenta(&"op3-m1_briefing")
 	await fotogrammi(3)
-	palco.presenta(&"op3-m2_debriefing_vittoria", "en")
+	palco.presenta(&"op3-m2_debriefing_vittoria")
 	uguale(fini[0], 1, "la battuta di prima è chiusa")
 	verifica(palco.personaggio == null, "il mitragliere non ha un volto: sul palco non c'è nessuno")
 	sentite.clear()
@@ -308,11 +329,11 @@ func prova_voce_senza_volto() -> void:
 		await fotogrammi(3)
 	uguale(fini[0], 2, "la voce finita chiude la battuta")
 	uguale(sentite.size(), 4, "tutte le frasi, una volta sola")
-	palco.presenta(&"op3-m2_debriefing_sconfitta", "it")
+	palco.presenta(&"op3-m2_debriefing_sconfitta")
 	palco.salta()
 	palco.salta()
 	uguale(fini[0], 3, "saltare chiude una volta sola")
-	palco.presenta(&"op3-m1_briefing", "it")
+	palco.presenta(&"op3-m1_briefing")
 	verifica(palco.personaggio != null and palco.personaggio.sta_parlando(), "dopo la voce torna il volto")
 
 

@@ -247,10 +247,7 @@ func _gia_detta(chiave: StringName) -> bool:
 
 ## la battuta recitata, o null senza far rumore: una missione nuova può avere battute non ancora registrate
 static func _registrata(chiave: StringName) -> Battuta:
-	for l: String in [TranslationServer.get_locale().left(2), Battuta.LINGUA_DI_RISERVA]:
-		if ResourceLoader.exists("%s/%s/%s.res" % [Battuta.CARTELLA, l, chiave]):
-			return Battuta.carica(chiave, l)
-	return null
+	return Battuta.carica(chiave) if Battuta.lingua_di(chiave) != "" else null
 
 
 static func _nella_campagna(nome: StringName) -> bool:
