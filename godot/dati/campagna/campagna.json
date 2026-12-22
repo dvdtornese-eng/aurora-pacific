@@ -10080,6 +10080,20 @@
      "ente": "US Navy su ibiblio",
      "url": "http://www.ibiblio.org/pha/comms/1944-11.html",
      "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Suicide Attacks (COMINCH P-009), aprile 1945",
+     "ente": "US Navy, NHHC Online Library",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/a/suicide-attacks-apr-1945.html",
+     "aperta": true
+    },
+    {
+     "id": "F20",
+     "titolo": "Aircraft Control Manual (RADEIGHT-A), cap. 26",
+     "ente": "US Navy, copia HyperWar",
+     "url": "https://www.ibiblio.org/hyperwar/USN/ref/RADEIGHTA/RADEIGHTA-26.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10093,7 +10107,8 @@
     "Clark, 5 novembre: con quale ora sono scritte le 7:30 dell'intercettazione (qui si è presa l'ora di Tokyo, +9), e dove stavano di preciso hangar e aerei dispersi",
     "Che la Zuiho sia il bersaglio adatto alla prima ondata: scelta di gioco",
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
-    "Unità kamikaze e nomi dei piloti: non usati"
+    "Unità kamikaze e nomi dei piloti: non usati",
+    "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10581,49 +10596,50 @@
      "titolo_en": "GUARDING THE GULF",
      "data": "1944-11-01",
      "ora": "13:30 locali",
-     "luogo": "Golfo di Leyte meridionale",
+     "luogo": "Baia di San Pedro, golfo di Leyte",
      "tipo": "pattugliamento",
      "tipo2": "difesa_flotta",
-     "aereo": "f6f",
-     "reparto": "INVENTATO: pattuglia da caccia imbarcata",
+     "aereo": "p38",
+     "reparto": "INVENTATO: pattuglia di P-38 di base a Tacloban",
      "carico": "nessuno",
-     "gesto_unico": "Incrociare fra sole e convoglio: ogni attaccante va fermato lontano, mai sopra le navi.",
+     "gesto_unico": "Contare gli amici che rientrano: il nemico si accoda a loro, e chi è di troppo va guardato da vicino.",
      "storicita": "ispirata",
-     "briefing_it": "Sotto di voi ci sono trasporti e cacciatorpediniere. Oggi il nemico attacca le navi fino all'impatto. Il vostro compito è fermarlo lontano. Guardate in alto e nelle nuvole, restate tra il sole e il convoglio. Ogni aereo fermato in tempo significa marinai che tornano a casa.",
-     "obiettivo": "Ferma gli attaccanti lontano dal convoglio: al massimo un trasporto colpito",
+     "briefing_it": "Sotto di voi ci sono due navi da trasporto e un cacciatorpediniere. Oggi il nemico si butta sulle navi, e per arrivarci si nasconde dietro ai nostri che rientrano. Vi diremo quanti sono partiti. Voi contate quanti tornano. Chi è di troppo, andate a guardarlo da vicino.",
+     "obiettivo": "Trova chi si nasconde fra gli aerei che rientrano: al massimo una nave colpita",
      "stelle": [
-      "Nessun trasporto colpito",
-      "Tutti gli attaccanti fermati oltre una distanza di sicurezza dalle navi"
+      "Nessuna nave colpita",
+      "Rosso Quattro arriva a casa"
      ],
      "svolgimento": [
-      "0:00 pattuglia calma in cerchio sul golfo",
-      "1:30 primo contatto alto, lontano",
-      "3:00 attaccanti a gruppi di due da direzioni diverse (checkpoint)",
-      "5:00 un attaccante basso dietro un'isola",
-      "6:30 cielo libero, la radio chiede di restare di guardia"
+      "0:00 di guardia sopra le navi: chi rientra passa di qui per farsi contare",
+      "0:15 i Blu sono partiti in quattro e tornano in cinque",
+      "1:30 due voli insieme, da sud e da ovest: uno dei due ha un aereo di troppo",
+      "2:20 checkpoint: i Rossi tornano in quattro, il conto torna, e due nemici arrivano allo scoperto da est",
+      "3:00 Rosso Quattro chiama da lontano, con un motore solo: allora chi vola al suo posto?",
+      "4:00 Rosso Quattro rientra per ultimo, con due Zero alle spalle"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
       {
-       "se": "un attaccante entra nel raggio della contraerea",
-       "allora": "la radio chiede di allontanarsi e lascia il compito alle navi"
+       "se": "chi è di troppo arriva vicino alle navi senza che nessuno lo guardi",
+       "allora": "si stacca dagli amici e si butta sulla nave più vicina"
       },
       {
-       "se": "una nave è danneggiata",
-       "allora": "il tono della radio resta sobrio e l'obiettivo passa a coprire i soccorsi"
+       "se": "Rosso Quattro chiama da lontano",
+       "allora": "va accompagnato fino alle navi"
       }
      ],
-     "durata_min": 7,
-     "meteo": "primo pomeriggio, nuvole basse sulle isole [da verificare], golfo calmo",
+     "durata_min": 5,
+     "meteo": "primo pomeriggio, nuvole sparse [da verificare], golfo calmo",
      "nemici": [
-      "d3a",
       "a6m",
-      "MANCA:P1Y Frances"
+      "g4m"
      ],
      "alleati": [
       "trasporto",
       "cacciatorpediniere",
-      "f6f gregario"
+      "p38 gregario",
+      "p38 e b25 che rientrano"
      ],
      "documentato": [
       {
@@ -10638,22 +10654,49 @@
        "fonti": [
         "F10"
        ]
+      },
+      {
+       "fatto": "Fra i modi con cui gli attaccanti suicidi arrivano sulle navi, la Marina americana elenca quello di accodarsi agli aerei amici che rientrano, per confondersi con i loro segnali radio.",
+       "fonti": [
+        "F19"
+       ]
+      },
+      {
+       "fatto": "Arrivano anche da sopra la terra più vicina, in piccoli gruppi, da direzioni e quote diverse, e mandano aerei a fare da esca.",
+       "fonti": [
+        "F19"
+       ]
+      },
+      {
+       "fatto": "Dal 27 ottobre la difesa aerea di Leyte passa ai P-38 dell'Esercito, di base a Tacloban.",
+       "fonti": [
+        "F11"
+       ]
+      },
+      {
+       "fatto": "In seguito i gruppi che rientrano devono girare attorno a cacciatorpediniere avanzati, i «Tomcat», dove una pattuglia controlla che nessun nemico li segua.",
+       "fonti": [
+        "F20"
+       ]
       }
      ],
      "inventato": [
-      "La pattuglia del giocatore e i trasporti che protegge, lontani dall'Abner Read",
-      "La presenza di F6F sul golfo in quell'ora"
+      "La pattuglia del giocatore, le tre navi che protegge e tutte le parole alla radio, lontano dall'Abner Read",
+      "I voli che rientrano: quali, quanti e da dove",
+      "Che già il 1° novembre chi rientra passi sopra una nave per farsi contare",
+      "Rosso Quattro e il suo motore"
      ],
-     "debriefing_it": "Quel pomeriggio, nel golfo, l'Abner Read fu colpito e affondò; 22 marinai persero la vita e altri cacciatorpediniere subirono danni. Le navi continuarono per settimane a presidiare Leyte sotto attacco. Fu uno dei primi segni di quanto questa nuova forma di attacco sarebbe durata.",
+     "debriefing_it": "Quel pomeriggio, nel golfo, l'Abner Read fu colpito e affondò; 22 marinai persero la vita e altri cacciatorpediniere subirono danni. Più tardi la flotta mise dei cacciatorpediniere apposta, chiamati Tomcat: chi rientrava ci girava attorno, e una pattuglia controllava che dietro non ci fosse nessuno.",
      "riusa": [
       "pattuglia",
       "difesa flotta",
-      "incursioni nemiche"
+      "nemici con il segno degli amici"
      ],
      "nuovo": [
+      "contare le formazioni che rientrano",
       "attaccante in avvicinamento senza inquadrature dell'impatto"
      ],
-     "teatro_kit": "salomone",
+     "teatro_kit": "leyte",
      "si_apre_dopo": "op9-m3"
     },
     {
