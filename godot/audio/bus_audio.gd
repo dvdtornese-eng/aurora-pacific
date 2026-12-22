@@ -41,7 +41,8 @@ static func prepara() -> void:
 	volumi()
 
 
-## il filtro della radio del 1942 sul bus Voci: banda stretta e un filo di saturazione. Spento finché nessuno trasmette
+## il filtro della radio del 1942 sul bus Voci: la banda stretta. La saturazione resta montata ma spenta: l'OVERDRIVE di Godot ignora
+## `drive` e distorceva forte le voci (Davide, 22/12: voci senza distorsione)
 static func _prepara_radio() -> void:
 	if effetto(&"Voci", "radio_alti") != null:
 		return
@@ -92,7 +93,7 @@ static func accendi(bus: StringName, nome: String, si: bool) -> void:
 
 
 static func radio(si: bool) -> void:
-	for nome: String in ["radio_alti", "radio_sporco", "radio_bassi"]:
+	for nome: String in ["radio_alti", "radio_bassi"]:
 		accendi(&"Voci", nome, si)
 
 

@@ -7,6 +7,7 @@ extends Node3D
 const ARIA_DENSITA := 4.5e-5                 # come in aria.gdshaderinc
 const ARIA_LIMPIDA := 0.6                    # idem: i primi chilometri col bel tempo
 const LUNA_LUCE := Vector3(0.070, 0.102, 0.170)     # la luna che illumina: fioca e fredda
+const NOTTE_NEL_BROWSER := 2.0       # di notte, senza correzione colore, l'immagine si espone di più: su iPhone l'aereo si perdeva nel mare
 ## quanto sole diretto passa a sereno, nuvoloso, pioggia, temporale (le ombre dei singoli cumuli le fa `nuvole/`)
 ## Il tempo cambia durante la missione (Mondo.imposta anche ogni secondo): le due cose care si rifanno solo quando il
 ## cambiamento si vedrebbe. Il cubo colore va a pezzi (2 fette su 17 a fotogramma), tutto subito solo ai salti netti
@@ -275,7 +276,7 @@ func aggiorna() -> void:
 
 	var basso: float = 1.0 - smoothstep(8.0, 28.0, gradi)      # 1 con il sole vicino all'orizzonte
 	_ambiente.tonemap_mode = toni_modo
-	_luce = lerpf(lerpf(1.0, 1.02, basso), 1.95, buio) * lerpf(1.0, 1.3, tempesta)
+	_luce = esposizione(basso, buio, tempesta, not _ambiente.adjustment_enabled)
 	_ombra_del_rovescio()
 	# il cielo è tenuto più luminoso del vero rispetto al sole: la luce d'ambiente si ribassa
 	_ambiente_base = lerpf(lerpf(lerpf(0.62, 0.95, basso), 0.90, smoothstep(1.0, 2.5, livello)), 1.1, buio)
@@ -293,6 +294,12 @@ func aggiorna() -> void:
 	_aggiorna_toni(basso, buio, tempesta)
 	_rifai_radianza(vero)
 	_aggiorna_foschia()
+
+
+## quanto si espone l'immagine. «diretta» è la resa del browser, senza la passata finale: lì di notte serve il doppio
+static func esposizione(basso: float, buio: float, tempesta: float, diretta: bool) -> float:
+	var e: float = lerpf(lerpf(1.0, 1.02, basso), 1.95, buio) * lerpf(1.0, 1.3, tempesta)
+	return e * lerpf(1.0, NOTTE_NEL_BROWSER, buio) if diretta else e
 
 
 func _aggiorna_toni(basso: float, buio: float, tempesta: float) -> void:
