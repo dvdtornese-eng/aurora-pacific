@@ -292,7 +292,7 @@ func prova_vibrazione_nel_browser() -> void:
 ## nella guida dei comandi c'è ogni tasto che in volo fa qualcosa, col nome giusto per il controller in mano
 func prova_guida_del_controller() -> void:
 	var nome: Dictionary = {JOY_BUTTON_A: &"giu", JOY_BUTTON_B: &"destra", JOY_BUTTON_X: &"sinistra", JOY_BUTTON_Y: &"su", JOY_BUTTON_LEFT_SHOULDER: &"l1",
-		JOY_BUTTON_RIGHT_SHOULDER: &"r1", JOY_BUTTON_LEFT_STICK: &"l3", JOY_BUTTON_RIGHT_STICK: &"r3", JOY_BUTTON_START: &"start",
+		JOY_BUTTON_RIGHT_SHOULDER: &"r1", JOY_BUTTON_LEFT_STICK: &"l3", JOY_BUTTON_RIGHT_STICK: &"r3", JOY_BUTTON_START: &"start", JOY_BUTTON_BACK: &"indietro",
 		JOY_BUTTON_DPAD_UP: &"croce_su", JOY_BUTTON_DPAD_LEFT: &"croce_su", JOY_BUTTON_DPAD_RIGHT: &"croce_su", JOY_BUTTON_DPAD_DOWN: &"croce_giu"}
 	var scritti: Array = []
 	for r: Array in GuidaPad.IN_VOLO:

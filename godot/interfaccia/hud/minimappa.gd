@@ -1,11 +1,18 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## La carta tonda, muso in su: nemici rossi, amici blu, navi rettangolini, un anello ambra per chi non è ancora riconosciuto. I contatti più lontani stanno sul bordo.
+## Attorno, come sul cruscotto, stanno attaccati i tre quadranti: toccandola si ingrandiscono tutti insieme (`HudVolo.ingrandisci`).
 
 const PORTATA: float = 4000.0
 
 var contatti: PackedVector3Array = PackedVector3Array()   ## x destra e y avanti in raggi, z = 0 nemico, 1 amico, 2 nave nemica, 3 nave amica, 4 non si sa ancora
 var nord: float = 0.0                                     ## angolo del nord sulla carta, rad in senso orario dall'alto
 var ago: float = -1.0       ## la bussola: secondi da quando si è rotta; < 0 = sana (lo schermo è `guasto`)
+
+
+func _init() -> void:
+	super()
+	tondo = true
+	tocco = true
 
 
 func rompi_bussola(si: bool) -> void:

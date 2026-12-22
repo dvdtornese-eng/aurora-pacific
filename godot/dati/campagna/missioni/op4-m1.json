@@ -202,7 +202,7 @@
    { "tipo": "radio", "battuta": "op4-m1.radio.lasciali" } ] },
   { "id": "di_nuovo", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "seconda", "secondi": 4 },
-    { "tipo": "distanza", "a": "val_nord", "b": "enterprise", "sotto_m": 1900 },
+    { "tipo": "una", "di": [{ "tipo": "distanza", "a": "val_nord", "b": "enterprise", "sotto_m": 1900 }, { "tipo": "salute", "chi": "val_nord", "al_massimo": 0.99 }] },
     { "tipo": "attivi", "gruppo": "val_nord", "almeno": 1 } ] }, "allora": [
    { "tipo": "fase", "id": "seconda_ondata" },
    { "tipo": "radio", "battuta": "op4-m1.radio.di_nuovo", "urgente": true },

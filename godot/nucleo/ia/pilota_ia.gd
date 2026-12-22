@@ -36,6 +36,7 @@ var bersaglio_assegnato: int = -1
 var vietato: int = -1             ## id di un aereo che questo pilota non può scegliere come bersaglio
 var libero: bool = true
 var stile: int = Stile.LIBERO
+var inseguibile: bool = false      ## chi gioca col volo semplice deve poterlo inseguire: davanti a lui serpeggia (Manovre.DANZA)
 var chiede_sgancio: bool = false
 
 # missione (aerei da attacco, siluranti, bombardieri) e casa

@@ -16,6 +16,7 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"comandi/sensibilita": 1.0,
 	"comandi/inverti_beccheggio": false,
 	"comandi/disposizione_tocco": "destra",
+	"comandi/fuoco_automatico": true,   ## col dito: l'aereo spara da sé quando il nemico è nel mirino (chiesto da Davide, 22/12)
 	"comandi/inclinazione": false,      ## si pilota inclinando il telefono
 	"comandi/vibrazione": true,
 	"audio/generale": 1.0,

@@ -98,7 +98,17 @@ vero: `node godot/strumenti/effetti/prova-browser.mjs --motore chromium|webkit -
 fa scoppiare e bruciare, conta fuoco vivo, arancio e fumo scuro (`vede` in `inquadrature.json`). Con le esplosioni nere rimesse apposta segna 4 errori.
 Con `--prepara si` conta invece gli shader nati combattendo, in 16 scene, dopo la preparazione vera del gioco: il 22/12 erano 57 (in 12 scene), ora 0.
 `--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
-Misurato il 22/12 in Chrome: al massimo 21 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
+Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
+
+## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
+- Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
+  fretta (`CEDE`) e si spegne. La contraerea brucia 6-9 secondi. Dietro resta 0,75 secondi un filo di fumo (`FILO`) che si torce e si dirada.
+- `FILO`, `CEDE` e `G` sono scritti sia in `traccianti.gd` sia nello shader: la prova si ferma se non sono uguali.
+- Chi gioca vede i suoi colpi due volte più fitti: ogni colpo del nucleo sono quattro colpi veri, e da qui ne parte un secondo a metà dell'intervallo
+  (`gemello`). È solo disegno: si ferma dove si ferma il colpo del nucleo.
+- Un centro (`_centro`) è lampo, scintille, lamiere e fumo che resta indietro. Oltre 60 m cresce con la distanza, fino a 5,5 volte per chi gioca e 2,4 per
+  gli altri: a 300 m, su un iPhone di lato, il lampo è largo 14 punti su 390. Sull'aereo di chi gioca è ridotto, per non coprirgli la vista.
+- Scene `insegue` e `spari-finiti`: due secondi dopo la raffica nel cielo non deve restare «luce calda». Con lo shader vecchio la prova fallisce.
 
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a
