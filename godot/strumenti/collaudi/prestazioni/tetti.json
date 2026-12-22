@@ -1,0 +1,664 @@
+{
+ "versione": 1,
+ "nota": "«ipotesi da validare in G2» = numero scelto, non misurato su apparecchi veri. memoria_mb = memoria statica di Godot (assente nelle build non di debug); processo_mb = memoria dell'intero processo, facoltativa; peso_mb facoltativo.",
+ "limiti_negozi": {
+  "ios_app_non_compressa_mb": {
+   "v": 4096,
+   "fonte": "https://developer.apple.com/help/app-store-connect/reference/maximum-build-file-sizes/"
+  },
+  "google_play_modulo_base_compresso_mb": {
+   "v": 500,
+   "fonte": "https://support.google.com/googleplay/android-developer/answer/9859372"
+  },
+  "google_play_avviso_rete_mobile_mb": {
+   "v": 200,
+   "fonte": "https://support.google.com/googleplay/android-developer/answer/9859372"
+  },
+  "steam_deck": {
+   "v": "30 fps a 800p con le impostazioni di partenza",
+   "fonte": "https://partner.steamgames.com/doc/steamhardware/compat"
+  },
+  "steam_peso": {
+   "v": null,
+   "fonte": "[DA VERIFICARE]"
+  }
+ },
+ "profili": {
+  "ultra": {
+   "fps": {
+    "v": 60,
+    "fonte": "direttiva del progetto (desktop 60; mobile 60 dove sostenibile; minimo 30 stabili; Steam 60)"
+   },
+   "ms_mediano": {
+    "v": 17.2,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p95": {
+    "v": 18.5,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p99": {
+    "v": 22,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "ms_peggiore": {
+    "v": 50,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "soglia_lungo_ms": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "lunghi_al_minuto": {
+    "v": 2,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_mediano_ms": {
+    "v": 10,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_p95_ms": {
+    "v": 13,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_mediano_ms": {
+    "v": 12,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_p95_ms": {
+    "v": 14,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "script_ms": {
+    "v": 4,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "fisica_ms": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "chiamate": {
+    "v": 350,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "triangoli": {
+    "v": 900000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "particelle": {
+    "v": 8000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "oggetti": {
+    "v": 1500,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi": {
+    "v": 4000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi_orfani": {
+    "v": 0,
+    "fonte": "regola: un nodo orfano è memoria non liberata"
+   },
+   "memoria_mb": {
+    "v": 1024,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "processo_mb": {
+    "v": 4000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "memoria_video_mb": {
+    "v": 1200,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "memoria_texture_mb": {
+    "v": 900,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "shader_compilati": {
+    "v": 0,
+    "fonte": "Godot: le compilazioni durante il disegno sono scatti https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html"
+   },
+   "avvio_ms": {
+    "v": 5000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "peso_mb": {
+    "v": 2000,
+    "fonte": "ipotesi da validare in G2"
+   }
+  },
+  "high": {
+   "fps": {
+    "v": 60,
+    "fonte": "direttiva del progetto (desktop 60; mobile 60 dove sostenibile; minimo 30 stabili; Steam 60)"
+   },
+   "ms_mediano": {
+    "v": 17.2,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p95": {
+    "v": 18.5,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p99": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "ms_peggiore": {
+    "v": 50,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "soglia_lungo_ms": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "lunghi_al_minuto": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_mediano_ms": {
+    "v": 10,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_p95_ms": {
+    "v": 13,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_mediano_ms": {
+    "v": 12,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_p95_ms": {
+    "v": 14,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "script_ms": {
+    "v": 4,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "fisica_ms": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "chiamate": {
+    "v": 220,
+    "fonte": "misure-base.json del gioco web (16/12): tetto «alta»"
+   },
+   "triangoli": {
+    "v": 450000,
+    "fonte": "misure-base.json del gioco web (16/12): tetto «alta»"
+   },
+   "particelle": {
+    "v": 4000,
+    "fonte": "misure-base.json del gioco web (16/12): tetto «alta»"
+   },
+   "oggetti": {
+    "v": 1000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi": {
+    "v": 3000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi_orfani": {
+    "v": 0,
+    "fonte": "regola: un nodo orfano è memoria non liberata"
+   },
+   "memoria_mb": {
+    "v": 768,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "processo_mb": {
+    "v": 3000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "memoria_video_mb": {
+    "v": 700,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "memoria_texture_mb": {
+    "v": 500,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "shader_compilati": {
+    "v": 0,
+    "fonte": "Godot: le compilazioni durante il disegno sono scatti https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html"
+   },
+   "avvio_ms": {
+    "v": 5000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "peso_mb": {
+    "v": 2000,
+    "fonte": "ipotesi da validare in G2"
+   }
+  },
+  "medium": {
+   "fps": {
+    "v": 60,
+    "fonte": "direttiva del progetto (desktop 60; mobile 60 dove sostenibile; minimo 30 stabili; Steam 60)"
+   },
+   "ms_mediano": {
+    "v": 17.2,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p95": {
+    "v": 18.5,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p99": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "ms_peggiore": {
+    "v": 50,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "soglia_lungo_ms": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "lunghi_al_minuto": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_mediano_ms": {
+    "v": 10,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_p95_ms": {
+    "v": 13,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_mediano_ms": {
+    "v": 12,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_p95_ms": {
+    "v": 14,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "script_ms": {
+    "v": 4,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "fisica_ms": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "chiamate": {
+    "v": 180,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "triangoli": {
+    "v": 320000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "particelle": {
+    "v": 2000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "oggetti": {
+    "v": 700,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi": {
+    "v": 2500,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi_orfani": {
+    "v": 0,
+    "fonte": "regola: un nodo orfano è memoria non liberata"
+   },
+   "memoria_mb": {
+    "v": 600,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "processo_mb": {
+    "v": 2000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "memoria_video_mb": {
+    "v": 500,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "memoria_texture_mb": {
+    "v": 380,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "shader_compilati": {
+    "v": 0,
+    "fonte": "Godot: le compilazioni durante il disegno sono scatti https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html"
+   },
+   "avvio_ms": {
+    "v": 5000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "peso_mb": {
+    "v": 1500,
+    "fonte": "ipotesi da validare in G2"
+   }
+  },
+  "low": {
+   "fps": {
+    "v": 60,
+    "fonte": "direttiva del progetto (desktop 60; mobile 60 dove sostenibile; minimo 30 stabili; Steam 60)"
+   },
+   "ms_mediano": {
+    "v": 17.2,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p95": {
+    "v": 18.5,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p99": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "ms_peggiore": {
+    "v": 50,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "soglia_lungo_ms": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "lunghi_al_minuto": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_mediano_ms": {
+    "v": 11,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_p95_ms": {
+    "v": 14,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_mediano_ms": {
+    "v": 12,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_p95_ms": {
+    "v": 15,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "script_ms": {
+    "v": 4,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "fisica_ms": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "chiamate": {
+    "v": 130,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "triangoli": {
+    "v": 200000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "particelle": {
+    "v": 1000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "oggetti": {
+    "v": 500,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi": {
+    "v": 2000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi_orfani": {
+    "v": 0,
+    "fonte": "regola: un nodo orfano è memoria non liberata"
+   },
+   "memoria_mb": {
+    "v": 450,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "processo_mb": {
+    "v": 1500,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "memoria_video_mb": {
+    "v": 320,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "memoria_texture_mb": {
+    "v": 250,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "shader_compilati": {
+    "v": 0,
+    "fonte": "Godot: le compilazioni durante il disegno sono scatti https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html"
+   },
+   "avvio_ms": {
+    "v": 5000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "peso_mb": {
+    "v": 1000,
+    "fonte": "ipotesi da validare in G2"
+   }
+  },
+  "mobile": {
+   "fps": {
+    "v": 60,
+    "fonte": "direttiva del progetto (desktop 60; mobile 60 dove sostenibile; minimo 30 stabili; Steam 60)"
+   },
+   "ms_mediano": {
+    "v": 17.2,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p95": {
+    "v": 20,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p99": {
+    "v": 28,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "ms_peggiore": {
+    "v": 66,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "soglia_lungo_ms": {
+    "v": 25,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "lunghi_al_minuto": {
+    "v": 6,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_mediano_ms": {
+    "v": 10,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_p95_ms": {
+    "v": 13,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_mediano_ms": {
+    "v": 12,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_p95_ms": {
+    "v": 14,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "script_ms": {
+    "v": 4,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "fisica_ms": {
+    "v": 3,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "chiamate": {
+    "v": 150,
+    "fonte": "misure-base.json del gioco web (16/12): tetto «media»"
+   },
+   "triangoli": {
+    "v": 250000,
+    "fonte": "misure-base.json del gioco web (16/12): tetto «media»"
+   },
+   "particelle": {
+    "v": 1500,
+    "fonte": "misure-base.json del gioco web (16/12): tetto «media»"
+   },
+   "oggetti": {
+    "v": 500,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi": {
+    "v": 2000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi_orfani": {
+    "v": 0,
+    "fonte": "regola: un nodo orfano è memoria non liberata"
+   },
+   "memoria_mb": {
+    "v": 400,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "processo_mb": {
+    "v": 1200,
+    "fonte": "ipotesi da validare in G2; sotto le soglie Android vitals per giochi (4 GB di RAM: 2,25 GB) https://developer.android.com/google/play/vitals ; limite iOS per app non pubblicato [DA VERIFICARE]"
+   },
+   "memoria_video_mb": {
+    "v": 320,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "memoria_texture_mb": {
+    "v": 250,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "shader_compilati": {
+    "v": 0,
+    "fonte": "Godot: le compilazioni durante il disegno sono scatti https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html"
+   },
+   "avvio_ms": {
+    "v": 5000,
+    "fonte": "Android vitals: avvio a freddo lento da 5 s (riportato da https://futigo.io/insights/android-vitals-thresholds-2026 ) "
+   },
+   "peso_mb": {
+    "v": 200,
+    "fonte": "sotto l'avviso di Google Play oltre 200 MB https://support.google.com/googleplay/android-developer/answer/9859372 ; ipotesi da validare in G2"
+   }
+  },
+  "minimo": {
+   "fps": {
+    "v": 30,
+    "fonte": "direttiva del progetto (desktop 60; mobile 60 dove sostenibile; minimo 30 stabili; Steam 60)"
+   },
+   "ms_mediano": {
+    "v": 34,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p95": {
+    "v": 36,
+    "fonte": "derivato dai fps (1000/fps) più il margine del vsync; ipotesi da validare in G2"
+   },
+   "ms_p99": {
+    "v": 50,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "ms_peggiore": {
+    "v": 100,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "soglia_lungo_ms": {
+    "v": 50,
+    "fonte": "Android vitals: fotogramma lento oltre 50 ms (20 fps) https://developer.android.com/google/play/vitals/slow-session"
+   },
+   "lunghi_al_minuto": {
+    "v": 6,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_mediano_ms": {
+    "v": 22,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "cpu_p95_ms": {
+    "v": 28,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_mediano_ms": {
+    "v": 26,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "gpu_p95_ms": {
+    "v": 30,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "script_ms": {
+    "v": 8,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "fisica_ms": {
+    "v": 6,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "chiamate": {
+    "v": 120,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "triangoli": {
+    "v": 180000,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "particelle": {
+    "v": 800,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "oggetti": {
+    "v": 400,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi": {
+    "v": 1500,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "nodi_orfani": {
+    "v": 0,
+    "fonte": "regola: un nodo orfano è memoria non liberata"
+   },
+   "memoria_mb": {
+    "v": 300,
+    "fonte": "ipotesi da validare in G2"
+   },
+   "processo_mb": {
+    "v": 900,
+    "fonte": "ipotesi da validare in G2; sotto le soglie Android vitals per giochi (4 GB di RAM: 2,25 GB) https://developer.android.com/google/play/vitals ; limite iOS per app non pubblicato [DA VERIFICARE]"
+   },
+   "memoria_video_mb": {
+    "v": 260,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "memoria_texture_mb": {
+    "v": 200,
+    "fonte": "ancorato a misure-base.json del gioco web (16/12) (telefono fino a 228 MB, PC fino a 494 MB); ipotesi da validare in G2"
+   },
+   "shader_compilati": {
+    "v": 0,
+    "fonte": "Godot: le compilazioni durante il disegno sono scatti https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html"
+   },
+   "avvio_ms": {
+    "v": 5000,
+    "fonte": "Android vitals: avvio a freddo lento da 5 s (riportato da https://futigo.io/insights/android-vitals-thresholds-2026 ) "
+   },
+   "peso_mb": {
+    "v": 200,
+    "fonte": "sotto l'avviso di Google Play oltre 200 MB https://support.google.com/googleplay/android-developer/answer/9859372 ; ipotesi da validare in G2"
+   }
+  }
+ }
+}
