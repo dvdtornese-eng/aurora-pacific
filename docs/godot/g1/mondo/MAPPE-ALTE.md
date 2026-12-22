@@ -66,8 +66,8 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
   `prove/mondo/prova_case_alte.gd`. Primo giro 29 ms, in volo 0,1 ms a fotogramma. Nel browser il sole non fa ombre:
   quelle a terra le mette `isole/ombre_terra.gd` (sotto).
 - **Oahu e Clark** (`isole/cuoci/paesi.py oahu luzon`, pochi secondi, sempre dopo `filari.py`): 13 fra paesi e campi di caserme a Oahu, 7 a Clark,
-  scritti a mano in cima al file; modelli `mezzi/citta/pacifico`. Toglie gli alberi da sotto le case. Sotto i 200 isolati una mappa ha solo
-  paesi e si vedono 1,7 volte più lontano (`PIU_IN_LA`). Le case piccole: capanne di foglie a Clark, la casa grande rimpicciolita a Oahu
+  scritti a mano in cima al file; modelli `mezzi/citta/pacifico`. Toglie gli alberi da sotto le case. Dove ci sono solo
+  paesi le case si vedono 1,7 volte più lontano (`PIU_IN_LA`). Le case piccole: capanne di foglie a Clark, la casa grande rimpicciolita a Oahu
   (`piccole` in `isole.json`). La pianta delle vie è ricostruita [DA VERIFICARE].
 - **Scarico**: pacchetto `citta-tokyo` o `citta-pacifico`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
 - **Centro di Tokyo**: 2.281 palazzi in muratura (`mezzi/citta/tokyo_centro`, quattro forme) nella zona «uffici»: Marunouchi, Ginza, Nihonbashi. Le copie
@@ -86,6 +86,19 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 - **Terreno** (`oahu.gdshader`, per tutte le mappe alte): 5 letture di texture lontano, 7 sotto i 1.500 m circa, 8 a terra. Le altre stanno dietro
   una distanza (lo controlla `prova_oahu`). Il bordo dei boschi lo fanno le chiome, non la maschera sfocata.
 - Le prove stanno in `prove/mondo/prova_alberi_lontani.gd`. Nelle foto (`foto.gd`) piante e case si costruiscono tutte prima dello scatto.
+
+## Alberi e paesi su tutta la mappa (22/12)
+
+Fuori dalle aree fitte la giungla era un tappeto liscio e i paesi una macchia sfocata (Garapan, l'interno di Bougainville).
+- `piante_largo.bin` (lo scrive `cuoci()`; Oahu: `cuoci_oahu.py largo`): un codice per punto della mappa, 60-300 KB compressi, 4 MB in
+  memoria. `VegetazioneAlta.aggiungi_mappa` lo infittisce a una pianta ogni 8 m prendendo a caso fra i quattro punti vicini, così gli
+  orli dei boschi sono sfrangiati. Un'area fitta vale solo per i quartieri che contiene per intero; un quartiere di solo mare non si fa.
+- Bosco da lontano: un albero ogni quattro punti, dovunque fra loro (prima si vedeva la griglia), chioma più larga. Palmeto: in fila, con
+  l'ombra a terra, che dall'alto è ciò che lo fa riconoscere. Giungla fitta tutto attorno: 31 mila fotografie nel browser, tetto 32 mila.
+- Paesi di Saipan, Rabaul, Leyte e Buin: `paesi.py` li ricava dalla ricetta (`PAESI` e `STRADE`), girati come la strada più vicina;
+  a meno di 1.500 m da una pista sono baracche. Dove non c'è una città vera le case si vedono 1,7 volte più lontano (`_solo_paesi`).
+- `KUNAI_VIVO = 0.8` ora è acceso su tutte le mappe di giungla.
+- Ordine: `cuoci_<id>.py`, poi `paesi.py <id>` (rifà le case e toglie gli alberi da sotto), poi `--import`.
 
 ## Ombre a terra nel browser (22/12)
 

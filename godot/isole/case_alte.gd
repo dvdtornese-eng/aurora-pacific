@@ -21,8 +21,7 @@ const SCELTE: Dictionary[StringName, Array] = {
 	&"ultra": [5000.0, 900.0, 420.0], &"high": [3800.0, 600.0, 300.0], &"medium": [3000.0, 420.0, 200.0],
 	&"low": [1200.0, 150.0, 0.0], &"mobile": [1700.0, 240.0, 130.0], &"web": [1500.0, 220.0, 120.0],
 }
-const PAESI := 200                        ## sotto questo numero di isolati la mappa ha solo paesi: pesano poco e si vedono da più lontano…
-const PIU_IN_LA := 1.7                    ## … di quanto
+const PIU_IN_LA := 1.7                    ## dove non ci sono città ma solo paesi e baracche, che pesano poco, si vedono da più lontano: di quanto
 const TEMPO := 1500                       ## microsecondi al più per fotogramma, dopo il primo giro (sempre almeno un pezzo)…
 const TEMPO_TAGLIO := 7000                ## … e quando la camera salta altrove, finché non ha finito
 const SALTO := 400.0                      ## metri in un colpo solo: è un'altra inquadratura
@@ -85,6 +84,13 @@ func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray, picco
 	_rimpicciolita = _maglie[&"casa_piccola"].get_aabb().size / _maglie[&"casa_grande"].get_aabb().size
 
 
+func _solo_paesi() -> bool:
+	for i: int in range(_inizio + 9, _byte.size(), RIGA):          # il tipo sta al nono byte (RIGA in case.py)
+		if _byte[i] != Tipo.VILLAGGIO and _byte[i] != Tipo.CASERME and _byte[i] != Tipo.OFFICINE:
+			return false
+	return true
+
+
 ## un altro file di modelli con la sua fotografia (i palazzi del centro); prima di `imposta_profilo`
 func aggiungi_modelli(modelli: PackedScene) -> void:
 	var materiale := ShaderMaterial.new()
@@ -104,7 +110,7 @@ func fai_ombre(terreno: ShaderMaterial) -> void:
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_scelta = SCELTE.get(p.nome, SCELTE[p.come()])
-	_fin_dove = float(_scelta[0]) * (PIU_IN_LA if _byte.decode_s32(4) < PAESI else 1.0)
+	_fin_dove = float(_scelta[0]) * (PIU_IN_LA if _solo_paesi() else 1.0)
 	_ombre = not p.leggero()
 	for m: ShaderMaterial in _materiali.values():
 		m.set_shader_parameter(&"sfuma", _fin_dove)

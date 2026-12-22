@@ -140,6 +140,10 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 			continue
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
 		_vegetazione.aggiungi_area(r, a["passo"], GrigliaQuote.apri_gz(cartella + "piante_" + nome + ".bin"))
+	if info.has("piante_largo"):
+		var tutta: Vector4 = _globale.rettangolo()
+		_vegetazione.aggiungi_mappa(Rect2(tutta.x, tutta.y, tutta.z, tutta.w), tutta.z / float(info["piante_largo"]),
+				GrigliaQuote.apri_gz(cartella + "piante_largo.bin"))
 	_suolo.add_child(_vegetazione)
 	if info.has("case"):
 		var modelli: PackedScene = load(info["case"]["modelli"]) as PackedScene if ResourceLoader.exists(info["case"]["modelli"]) else null

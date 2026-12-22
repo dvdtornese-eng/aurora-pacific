@@ -2,8 +2,10 @@
 """I paesi e le caserme veri delle mappe americane e filippine: isolati scritti a mano qui sotto, tenuti solo dove il terreno li regge.
 Scrive `case.bin` nel formato di `case.py` (lo legge `case_alte.gd`) e toglie gli alberi da sotto le case. Legge solo i file già cotti,
 quindi si rilancia in pochi secondi:   /opt/venv-mondo/bin/python isole/cuoci/paesi.py oahu
-Le posizioni dei paesi sono quelle dei colori dipinti; la pianta delle vie è ricostruita [DA VERIFICARE]."""
+Le posizioni dei paesi sono quelle dei colori dipinti (sulle mappe di DIPINTI si leggono dalla ricetta: `PAESI` e `STRADE` di
+cuoci_<mappa>.py); la pianta delle vie è ricostruita [DA VERIFICARE]."""
 import gzip
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -20,9 +22,13 @@ DATI = Path(__file__).resolve().parents[1] / "dati"
 MAPPE = Path(__file__).resolve().parents[2] / "dati" / "mappe"
 MODELLI = "res://mezzi/citta/pacifico/pacifico.glb"
 # le capanne col tetto di foglie: a Clark sì, anche da lontano; a Oahu i lavoratori delle piantagioni stavano in case di legno e lamiera
-PICCOLE = {"oahu": "MAI", "luzon": "SEMPRE"}
+PICCOLE = {"oahu": "MAI", "luzon": "SEMPRE", "saipan": "MAI", "rabaul": "VICINO", "leyte": "SEMPRE", "buin": "SEMPRE"}
+# mappe dove ogni paese dipinto ha le sue case, girate come la strada più vicina; a meno di CAMPO metri da una pista sono baracche
+DIPINTI = ("saipan", "rabaul", "leyte", "buin")
+CAMPO = 1500.0
 FORESTA, BOSCAGLIA = 2, 3
 V, C, O = case.VILLAGGIO_FILE, case.CASERME, case.OFFICINE
+VIA = {V: 16.0, C: 30.0, O: 30.0}              # metri di strada fra un isolato e l'altro
 # tipo, centro (x, z), giro in gradi, isolati in largo e in lungo, raggio oltre il quale non si costruisce più
 PAESI = {
     "oahu": [
@@ -52,22 +58,30 @@ class Terreno:
         scala = (self.mappa["quota_max"] - self.mappa["quota_min"]) / 65535.0
         self.h = self.mappa["quota_min"] + np.frombuffer(grezzi, "<u2").reshape(n, n).astype(np.float32) * scala
         self.piante, self.strade = {}, {}
-        for area, a in self.info["aree"].items():
+        # tutta la mappa per prima: dove c'è un'area fitta vale quella
+        self.aree = {"largo": {"x0": self.mappa["rettangolo"][0], "z0": self.mappa["rettangolo"][1], "lati": [n, n], "passo": self.mappa["passo"]}}
+        self.aree |= self.info["aree"]
+        for area, a in self.aree.items():
             via = DATI / nome / f"piante_{area}.bin"
             if via.exists():
                 lato = a["lati"][0]
                 self.piante[area] = np.frombuffer(gzip.decompress(via.read_bytes()), np.uint8).reshape(lato, lato).copy()
+                if area == "largo":
+                    continue
                 rosso = np.asarray(Image.open(DATI / nome / f"maschera_{area}.webp").convert("RGBA"))[..., 0]
                 self.strade[area] = (rosso.astype(np.float32) / 255.0 - 0.5) * 32.0
 
     def quota(self, x, z):
+        """Come la legge il gioco (griglia_quote.gd): fra i quattro punti vicini, non il più vicino, se no a 80 m di passo una casa finisce in mare."""
         x0, z0 = self.mappa["rettangolo"][:2]
-        i = np.clip(((x - x0) / self.mappa["passo"]).astype(int), 0, self.h.shape[0] - 1)
-        j = np.clip(((z - z0) / self.mappa["passo"]).astype(int), 0, self.h.shape[0] - 1)
-        return self.h[j, i]
+        u = np.clip((x - x0) / self.mappa["passo"] - 0.5, 0.0, self.h.shape[0] - 1.001)
+        v = np.clip((z - z0) / self.mappa["passo"] - 0.5, 0.0, self.h.shape[0] - 1.001)
+        i, j = u.astype(int), v.astype(int)
+        fu, fv = u - i, v - j
+        return (self.h[j, i] * (1 - fu) + self.h[j, i + 1] * fu) * (1 - fv) + (self.h[j + 1, i] * (1 - fu) + self.h[j + 1, i + 1] * fu) * fv
 
     def indici(self, area, x, z):
-        a = self.info["aree"][area]
+        a = self.aree[area]
         i, j = np.floor((x - a["x0"]) / a["passo"]).astype(int), np.floor((z - a["z0"]) / a["passo"]).astype(int)
         return np.clip(i, 0, a["lati"][0] - 1), np.clip(j, 0, a["lati"][0] - 1), (i >= 0) & (j >= 0) & (i < a["lati"][0]) & (j < a["lati"][0])
 
@@ -77,8 +91,26 @@ class Terreno:
         for area in self.piante:
             i, j, dentro = self.indici(area, x, z)
             cosa = np.where(dentro, self.piante[area][j, i], cosa)
-            strada = np.where(dentro, self.strade[area][j, i], strada)
+            strada = np.where(dentro, self.strade[area][j, i], strada) if area in self.strade else strada
         return cosa, strada
+
+
+def dai_colori(nome):
+    """L'elenco dei paesi come quello scritto a mano, ricavato dalla ricetta della mappa."""
+    modulo = importlib.import_module(f"cuoci_{nome}")
+    m = next(v for v in vars(modulo).values() if isinstance(v, type) and getattr(v, "ID", None) == nome)
+    tratti = np.array([(*a, *b) for _, punti in m.STRADE.values() for a, b in zip(punti, punti[1:])], float)
+    paesi = []
+    for x, z, raggio, _ in m.PAESI:
+        a, v = tratti[:, :2], tratti[:, 2:] - tratti[:, :2]
+        k = np.clip(((np.array([x, z]) - a) * v).sum(1) / np.maximum((v * v).sum(1), 1.0), 0.0, 1.0)
+        vicino = v[np.argmin(np.hypot(*(a + v * k[:, None] - [x, z]).T))]
+        gradi = (np.degrees(np.arctan2(vicino[1], vicino[0])) + 45.0) % 90.0 - 45.0
+        tipo = C if min((np.hypot(p["centro"][0] - x, p["centro"][1] - z) for p in m.PISTE), default=1e9) < CAMPO else V
+        colonne, righe, passo_x, passo_z = case.POSTI[tipo]
+        via = VIA[tipo]
+        paesi.append((tipo, (x, z), gradi, int(np.ceil(2.0 * raggio / (colonne * passo_x + via))), int(np.ceil(2.0 * raggio / (righe * passo_z + via))), raggio))
+    return paesi
 
 
 def fai(nome):
@@ -87,9 +119,9 @@ def fai(nome):
     vuoti = Campo(418, 512.0, n=512, beta=0.2, minimo=10.0, massimo=200)
     bersagli = case.bersagli(nome)
     tutte, posti = [], []
-    for tipo, (cx, cz), gradi, largo, lungo, raggio in PAESI[nome]:
+    for tipo, (cx, cz), gradi, largo, lungo, raggio in PAESI.get(nome) or dai_colori(nome):
         colonne, righe, a, b = case.POSTI[tipo]
-        via = 16.0 if tipo == V else 30.0
+        via = VIA[tipo]
         du, dv = case._posti(tipo)
         c, s = np.cos(np.radians(gradi)), np.sin(np.radians(gradi))
         i, j = np.meshgrid((np.arange(largo) - (largo - 1) / 2.0) * (colonne * a + via), (np.arange(lungo) - (lungo - 1) / 2.0) * (righe * b + via))
@@ -117,7 +149,7 @@ def fai(nome):
         print(f"{nome} ({cx}, {cz}) tipo {tipo}: {int(si.sum())} edifici su {si.size}")
     conti = case.scrivi_case(DATI / nome, np.concatenate(tutte))
     for area, q in t.piante.items():
-        passo = t.info["aree"][area]["passo"]
+        passo = t.aree[area]["passo"]
         for px, pz, raggio in posti:
             quanti = int(np.ceil(raggio / passo))
             for di in range(-quanti, quanti + 1):
@@ -139,5 +171,5 @@ def fai(nome):
 
 
 if __name__ == "__main__":
-    for nome in sys.argv[1:] or PAESI:
+    for nome in sys.argv[1:] or [*PAESI, *DIPINTI]:
         fai(nome)

@@ -18,7 +18,10 @@ const SCELTE: Dictionary[StringName, Array] = {
 ## fotografie, due triangoli l'una, in un ordine di disegno per specie: gole, paesi e savane non restano nudi a 600 m
 const LONTANI: Dictionary[StringName, float] = {&"ultra": 4000.0, &"high": 3000.0, &"medium": 2200.0, &"low": 0.0, &"mobile": 1900.0, &"web": 1700.0}
 const QUARTIERE := 512.0
+const PASSO_LARGO := 8.0                  ## metri fra una pianta e l'altra fuori dalle aree fitte
+const RIVA_LARGA := 0.8                   ## lì la riva è a passi di 30-47 m: sotto questa quota è spiaggia o mare
 const CHIOMA := Vector3(4.8, 10.5, 4.8)     ## l'albero di piante.glb per la sua ombra: raggio e altezza in metri
+const CHIOMA_PALMA := Vector3(2.9, 11.0, 2.9)
 const SOVRAPPOSTI := 24.0                ## metri in cui un albero c'è sia vero sia in fotografia: meglio due che nessuno
 const RIGHE_PER_FOTOGRAMMA := 16         ## di un quartiere, a costruirlo in volo
 ## alberi isolati: quanti per punto da 8 m, larghezza e altezza (minima, massima) rispetto al modello. Li decide il posto e non la cella,
@@ -108,7 +111,12 @@ func fai_ombre(terreno: ShaderMaterial) -> void:
 
 
 func aggiungi_area(r: Rect2, passo: float, codici: PackedByteArray) -> void:
-	_aree.append({"r": r, "passo": passo, "n": roundi(r.size.x / passo), "codici": codici})
+	_aree.append({"r": r, "passo": passo, "n": roundi(r.size.x / passo), "codici": codici, "maglia": 0.0, "lato": 0})
+
+
+## tutta la mappa, dopo le aree fitte: un codice ogni `maglia` metri (30-47), le piante si mettono lo stesso ogni PASSO_LARGO
+func aggiungi_mappa(r: Rect2, maglia: float, codici: PackedByteArray) -> void:
+	_aree.append({"r": r, "passo": PASSO_LARGO, "n": roundi(r.size.x / PASSO_LARGO), "codici": codici, "maglia": maglia, "lato": roundi(r.size.x / maglia)})
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
@@ -141,8 +149,19 @@ func cosa(x: float, z: float) -> Cosa:
 		if r.has_point(Vector2(x, z)):
 			var i: int = int((x - r.position.x) / float(a["passo"]))
 			var j: int = int((z - r.position.y) / float(a["passo"]))
+			if a["maglia"] > 0.0:
+				return (_codice_largo(a, i, j, hash(Vector2i(i, j))) if float(_quota.call(x, z)) > RIVA_LARGA else Cosa.NIENTE) as Cosa
 			return (a["codici"] as PackedByteArray)[j * int(a["n"]) + i] as Cosa
 	return Cosa.NIENTE
+
+
+## il codice di un punto dell'area larga: a caso fra i quattro più vicini, così gli orli dei boschi sono sfrangiati e non a quadretti
+static func _codice_largo(a: Dictionary, i: int, j: int, dado: int) -> int:
+	var lato: int = a["lato"]
+	var k: float = PASSO_LARGO / float(a["maglia"])
+	var u: int = clampi(int((i + 0.5) * k + (dado >> 3 & 127) / 127.0 - 0.5), 0, lato - 1)
+	var v: int = clampi(int((j + 0.5) * k + (dado >> 11 & 127) / 127.0 - 0.5), 0, lato - 1)
+	return (a["codici"] as PackedByteArray)[v * lato + u]
 
 
 ## `occhio` in coordinate vere
@@ -198,7 +217,7 @@ func _scegli_quartieri(qui: Vector2, alto: float) -> void:
 		for qz: int in range(floori((qui.y - piano) / QUARTIERE), ceili((qui.y + piano) / QUARTIERE)):
 			for qx: int in range(floori((qui.x - piano) / QUARTIERE), ceili((qui.x + piano) / QUARTIERE)):
 				var fuori: Vector2 = ((qui - Vector2(qx + 0.5, qz + 0.5) * QUARTIERE).abs() - Vector2.ONE * QUARTIERE * 0.5).max(Vector2.ZERO)
-				if fuori.length() < piano and not _area_di(Vector2(qx + 0.5, qz + 0.5) * QUARTIERE).is_empty():
+				if fuori.length() < piano and not _area_del_quartiere(Vector2(qx + 0.5, qz + 0.5) * QUARTIERE).is_empty():
 					voluti[Vector2i(qx, qz)] = fuori.length()
 	for q: Vector2i in _quartieri.keys():
 		if not voluti.has(q):
@@ -219,7 +238,7 @@ func _avanti_un_quartiere(righe: int) -> void:
 		_in_corso = [_quartieri_da_fare.pop_back(), 0, PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 	var q: Vector2i = _in_corso[0]
 	var mezzo: Vector2 = Vector2(q.x + 0.5, q.y + 0.5) * QUARTIERE
-	var area: Dictionary = _area_di(mezzo)
+	var area: Dictionary = _area_del_quartiere(mezzo)
 	var passo: float = area["passo"]
 	var quanti: int = ceili(QUARTIERE / passo)
 	var fine: int = mini(int(_in_corso[1]) + righe, quanti)
@@ -263,14 +282,17 @@ func _alberi_lontani(area: Dictionary, mezzo: Vector2, da: int, a: int, alberi: 
 	var i1: int = mini(ceili((mezzo.x + QUARTIERE * 0.5 - r.position.x) / passo - 0.5), n)
 	var j1: int = mini(ceili((mezzo.y + QUARTIERE * 0.5 - r.position.y) / passo - 0.5), n)
 	var foresta: Color = ALTRI_TONI * tono_foresta
+	var larga: bool = area["maglia"] > 0.0
 	for j: int in range(j0 + da, mini(j0 + a, j1)):
 		var riga: int = j * n
 		var pari: bool = j & 1 == 0
 		for i: int in range(i0, i1):
-			var che: int = codici[riga + i]
+			var dado: int = hash(Vector2i(i, j)) if larga else 0
+			var che: int = _codice_largo(area, i, j, dado) if larga else codici[riga + i]
 			if che <= Cosa.CANNA:
 				continue
-			var dado: int = hash(Vector2i(i, j))
+			if not larga:
+				dado = hash(Vector2i(i, j))
 			if ISOLATI.has(che):
 				var uno: Array = _isolato(area, i, j, che, dado)
 				if not uno.is_empty():
@@ -280,22 +302,29 @@ func _alberi_lontani(area: Dictionary, mezzo: Vector2, da: int, a: int, alberi: 
 				continue
 			if not pari or i & 1 == 1:
 				continue
-			var x: float = r.position.x + (i + 1.0 + (dado & 1023) / 1023.0 - 0.5) * passo
-			var z: float = r.position.y + (j + 1.0 + (dado >> 10 & 1023) / 1023.0 - 0.5) * passo
+			# un albero ogni quattro punti può finire dovunque fra loro, se no nel bosco si vede la griglia; il palmeto invece sta in fila
+			var spargi: float = 1.0 if che == Cosa.PALMETO else 2.2
+			var x: float = r.position.x + (i + 1.0 + ((dado & 1023) / 1023.0 - 0.5) * spargi) * passo
+			var z: float = r.position.y + (j + 1.0 + ((dado >> 10 & 1023) / 1023.0 - 0.5) * spargi) * passo
 			var sorte: float = (dado >> 20 & 1023) / 1023.0
 			var tono: float = 0.8 + 0.38 * ((dado >> 5 & 1023) / 1023.0)
 			var y: float = float(_quota.call(x, z)) - 0.25
+			if larga and y < RIVA_LARGA:
+				continue
 			var giro: float = (dado >> 15 & 1023) / 1023.0 * TAU
 			match che:
 				Cosa.FORESTA:
-					if sorte < 0.86:
-						_numeri(alberi, mezzo, [Vector3(x, y, z), giro, 0.95 + 0.6 * sorte, 0.8 + 0.5 * sorte, tono], foresta)
+					if sorte < 0.62:           # pochi e con la chioma larga: la giungla fitta tutto attorno sono 30 mila fotografie
+						_numeri(alberi, mezzo, [Vector3(x, y, z), giro, 1.28 + 0.7 * sorte, 0.82 + 0.6 * sorte, tono], foresta)
 				Cosa.BOSCAGLIA:
 					if sorte < 0.5:
 						_numeri(alberi, mezzo, [Vector3(x, y, z), giro, 0.4 + 0.5 * sorte, 0.28 + 0.3 * sorte, tono], foresta)
 				Cosa.PALMETO, Cosa.PALME:
+					# ognuna sta per quattro, quindi ha la chioma più larga; la sua ombra è ciò che dall'alto fa riconoscere un palmeto
 					if sorte < (0.86 if che == Cosa.PALMETO else 0.4):
-						_numeri(palme, mezzo, [Vector3(x, y, z), giro, 0.9 + 0.4 * sorte, 0.85 + 0.3 * sorte, tono], ALTRI_TONI)
+						_numeri(palme, mezzo, [Vector3(x, y, z), giro, 1.3 + 0.4 * sorte, 0.9 + 0.3 * sorte, tono], ALTRI_TONI)
+						if _ombre != null:
+							OmbreTerra.riga(ombre, palme, palme.size() - 16, CHIOMA_PALMA)
 
 
 ## l'albero isolato del punto (i, j) di un'area, o niente: lo stesso da vicino e da lontano
@@ -313,7 +342,10 @@ func _isolato(area: Dictionary, i: int, j: int, che: int, dado: int) -> Array:
 	var x: float = r.position.x + (i + 0.5 + ((dado & 1023) / 1023.0 - 0.5) * spargi) * passo
 	var z: float = r.position.y + (j + 0.5 + ((dado >> 10 & 1023) / 1023.0 - 0.5) * spargi) * passo
 	var k: float = (dado >> 5 & 1023) / 1023.0
-	return [Vector3(x, float(_quota.call(x, z)) - 0.25, z), (dado >> 15 & 1023) / 1023.0 * TAU, lerpf(come[1], come[2], k), lerpf(come[3], come[4], k), 0.8 + 0.38 * k]
+	var y: float = float(_quota.call(x, z)) - 0.25
+	if area["maglia"] > 0.0 and y < RIVA_LARGA:
+		return []
+	return [Vector3(x, y, z), (dado >> 15 & 1023) / 1023.0 * TAU, lerpf(come[1], come[2], k), lerpf(come[3], come[4], k), 0.8 + 0.38 * k]
 
 
 ## una pianta come la vuole un MultiMesh: 12 numeri di posto e 4 di colore
@@ -330,6 +362,28 @@ func _area_di(p: Vector2) -> Dictionary:
 		if (a["r"] as Rect2).has_point(p):
 			return a
 	return {}
+
+
+## l'area che dà gli alberi lontani di un quartiere: quella che lo contiene tutto (dove non c'è la mappa larga basta il centro);
+## niente se è tutto mare o deserto
+func _area_del_quartiere(mezzo: Vector2) -> Dictionary:
+	var suo := Rect2(mezzo - Vector2.ONE * QUARTIERE * 0.5, Vector2.ONE * QUARTIERE)
+	for a: Dictionary in _aree:
+		if (a["r"] as Rect2).encloses(suo):
+			return a if a["maglia"] == 0.0 or _cresce(a, suo) else {}
+	return _area_di(mezzo) if _aree.is_empty() or _aree[-1]["maglia"] == 0.0 else {}
+
+
+static func _cresce(a: Dictionary, suo: Rect2) -> bool:
+	var maglia: float = a["maglia"]
+	var lato: int = a["lato"]
+	var da: Vector2i = ((suo.position - (a["r"] as Rect2).position) / maglia).floor() - Vector2.ONE
+	var fino: Vector2i = ((suo.end - (a["r"] as Rect2).position) / maglia).ceil() + Vector2.ONE
+	for v: int in range(maxi(da.y, 0), mini(fino.y, lato)):
+		for u: int in range(maxi(da.x, 0), mini(fino.x, lato)):
+			if (a["codici"] as PackedByteArray)[v * lato + u] > Cosa.CANNA:
+				return true
+	return false
 
 
 ## posti e misure di tutte le piante di una cella: nome della maglia -> [posizione, giro, larghezza, altezza, tono]

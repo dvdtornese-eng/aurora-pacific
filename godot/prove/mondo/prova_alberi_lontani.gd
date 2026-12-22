@@ -2,14 +2,21 @@ extends Prova
 ## Gli alberi delle isole alte da vicino e da lontano: fra i modelli veri e le fotografie dei quartieri non resta un anello vuoto,
 ## un albero isolato è lo stesso da vicino e da lontano, niente alberi su piste e strade, e il telefono non ne riceve troppi.
 
-## in mezzo alle piantagioni di Wheeler, sopra la savana di Clark, sulla giungla di Munda e di Guadalcanal
+## in mezzo alle piantagioni di Wheeler, sopra la savana di Clark, sulla giungla di Munda; poi lontano dalle basi, dove non ci sono aree
+## fitte: Garapan, la città di Rabaul, l'interno di Bougainville e di Guadalcanal
 const POSTI: Dictionary[String, Array] = {
 	"oahu": [Vector3(300, 60, -2600), Vector3(-2600, 420, 1400), Vector3(1900, 160, 9500)],
 	"luzon": [Vector3(500, 80, 700), Vector3(-900, 600, 0)],
 	"munda": [Vector3(600, 120, -300)],
+	"saipan": [Vector3(-1700, 170, -8500), Vector3(1400, 300, -9000)],
+	"rabaul": [Vector3(1300, 280, -600), Vector3(8900, 250, 12700)],
+	"buin": [Vector3(4500, 300, -9900)],
+	"guadalcanal": [Vector3(-18000, 300, 24000)],
 }
+## le mappe che hanno alberi anche fuori dalle aree fitte
+const LARGHE: Array[String] = ["oahu", "luzon", "saipan", "rabaul", "buin", "leyte", "buna", "guadalcanal", "truk", "huon", "moresby", "wau", "wewak", "munda", "torokina"]
 ## alberi lontani in tutto il giro attorno alla camera, e ordini di disegno dei quartieri
-const TETTO_ALBERI := 26000
+const TETTO_ALBERI: Dictionary[String, int] = {"web": 32000, "mobile": 38000}      ## due triangoli l'uno, un terzo sullo schermo; giungla fitta tutto attorno
 const TETTO_ORDINI := 110
 
 
@@ -67,7 +74,7 @@ func prova_nessun_anello_vuoto() -> void:
 				for z: float in range(-1500, 1501, 250):
 					var p := Vector2(occhio.x + x, occhio.z + z)
 					var q := Vector2i((p / VegetazioneAlta.QUARTIERE).floor())
-					if Vector2(x, z).length() < 1400.0 and posto.y < 500.0 and not veg._area_di((Vector2(q) + Vector2(0.5, 0.5)) * VegetazioneAlta.QUARTIERE).is_empty():
+					if Vector2(x, z).length() < 1400.0 and posto.y < 500.0 and not veg._area_del_quartiere((Vector2(q) + Vector2(0.5, 0.5)) * VegetazioneAlta.QUARTIERE).is_empty():
 						verifica(veg._quartieri.has(q), "%s da %s: manca il quartiere %s" % [id, posto, q])
 			nota("%s da %s: %d alberi lontani" % [id, posto, lontani])
 		isole.queue_free()
@@ -141,7 +148,7 @@ func prova_mai_troppi() -> void:
 							continue
 						alberi += m.multimesh.instance_count if m.multimesh.use_colors else 0
 						ordini += 1
-				verifica(alberi < TETTO_ALBERI, "%s, %s da %s: %d alberi lontani (tetto %d)" % [id, profilo, posto, alberi, TETTO_ALBERI])
+				verifica(alberi < TETTO_ALBERI[profilo], "%s, %s da %s: %d alberi lontani (tetto %d)" % [id, profilo, posto, alberi, TETTO_ALBERI[profilo]])
 				verifica(ordini < TETTO_ORDINI, "%s, %s da %s: %d ordini di disegno (tetto %d)" % [id, profilo, posto, ordini, TETTO_ORDINI])
 				nota("%s, %s da %s: %d alberi lontani, %d ordini" % [id, profilo, posto, alberi, ordini])
 			isole.queue_free()
@@ -197,3 +204,49 @@ func prova_ombre_degli_isolati() -> void:
 	verifica(ombre > 300 and ombre < alberi, "ombre a terra %d su %d alberi" % [ombre, alberi])
 	uguale(sole, 0, "ombre senza il loro albero")
 	isole.queue_free()
+
+
+## il difetto visto a Garapan e nell'interno di Bougainville: fuori dalle aree fitte la giungla era un tappeto liscio. Ora ogni quartiere di
+## terra ha i suoi alberi, mai in mare, e il bosco non è una scacchiera
+func prova_alberi_su_tutta_la_mappa() -> void:
+	for id: String in LARGHE:
+		var isole: Isole = _monta(id, "web")
+		var veg: VegetazioneAlta = _piante(isole)
+		var larga: Dictionary = veg._aree[-1]
+		verifica(larga["maglia"] > 0.0 and larga["r"].size.x >= isole._globale.rettangolo().z, "%s: la mappa intera ha i suoi alberi" % id)
+		if larga["maglia"] == 0.0:
+			isole.queue_free()
+			continue
+		var codici: PackedByteArray = larga["codici"]
+		uguale(codici.size(), int(larga["lato"]) * int(larga["lato"]), "%s: un codice per punto della mappa" % id)
+		# sei boschi presi a caso, sempre gli stessi, lontano dalle basi
+		var caso := RandomNumberGenerator.new()
+		caso.seed = 1942
+		var visti: int = 0
+		var in_mare: int = 0
+		var resti: Array[int] = [0, 0, 0, 0]
+		for prova: int in 4000:
+			if visti >= 6:
+				break
+			var u: int = caso.randi_range(20, int(larga["lato"]) - 20)
+			var v: int = caso.randi_range(20, int(larga["lato"]) - 20)
+			if codici[v * int(larga["lato"]) + u] != VegetazioneAlta.Cosa.FORESTA:
+				continue
+			var p: Vector2 = (larga["r"] as Rect2).position + (Vector2(u, v) + Vector2(0.5, 0.5)) * float(larga["maglia"])
+			var q := Vector2i((p / VegetazioneAlta.QUARTIERE).floor())
+			var mezzo: Vector2 = (Vector2(q) + Vector2(0.5, 0.5)) * VegetazioneAlta.QUARTIERE
+			if veg._area_del_quartiere(mezzo) != larga:
+				continue
+			visti += 1
+			var alberi: PackedFloat32Array = []
+			var palme: PackedFloat32Array = []
+			var ombre: PackedFloat32Array = []
+			veg._alberi_lontani(larga, mezzo, 0, 64, alberi, palme, ombre)
+			verifica(alberi.size() > 0, "%s: nel bosco di %s ci sono alberi" % [id, p])
+			for i: int in range(0, alberi.size(), 16):
+				in_mare += 1 if isole.quota(alberi[i + 3] + mezzo.x, alberi[i + 11] + mezzo.y) < 0.5 else 0
+				resti[int(fposmod(alberi[i + 3], 16.0) / 4.0)] += 1
+		uguale(visti, 6, "%s: boschi guardati" % id)
+		uguale(in_mare, 0, "%s: alberi in mare" % id)
+		verifica(resti.min() * 2 > resti.max(), "%s: gli alberi del bosco stanno in fila (%s)" % [id, resti])
+		isole.queue_free()

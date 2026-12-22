@@ -1,17 +1,23 @@
 extends Prova
-## Le case vere di Tokyo, Kanoya, Oahu e Clark: stanno a terra, fuori da mare, piste e strade, sono sempre le stesse, e su un telefono non sono mai
+## Le case vere di Tokyo, Kanoya, Oahu, Clark e delle isole: stanno a terra, fuori da mare, piste e strade, sono sempre le stesse, e su un telefono non sono mai
 ## troppe. Dove si vedono non resta mai un quartiere vuoto mentre si costruisce.
 
 const CASE: Dictionary[String, String] = {"tokyo": "res://mezzi/citta/tokyo/tokyo.glb", "kanoya": "res://mezzi/citta/tokyo/tokyo.glb",
-	"oahu": "res://mezzi/citta/pacifico/pacifico.glb", "luzon": "res://mezzi/citta/pacifico/pacifico.glb"}
+	"oahu": "res://mezzi/citta/pacifico/pacifico.glb", "luzon": "res://mezzi/citta/pacifico/pacifico.glb",
+	"saipan": "res://mezzi/citta/pacifico/pacifico.glb", "rabaul": "res://mezzi/citta/pacifico/pacifico.glb",
+	"leyte": "res://mezzi/citta/pacifico/pacifico.glb", "buin": "res://mezzi/citta/pacifico/pacifico.glb"}
 ## dove le case sono poche si guardano tutte, altrimenti una cella ogni nove
-const POCHE: Array[String] = ["oahu", "luzon"]
+const POCHE: Array[String] = ["oahu", "luzon", "saipan", "rabaul", "leyte", "buin"]
 ## fra i palazzi di Marunouchi, in mezzo alla città bassa, sulle officine di Shiba, sul paese accanto al campo di Mobara; Wahiawa e le caserme Schofield; Angeles
 const POSTI: Dictionary[String, Array] = {
 	"tokyo": [Vector3(-25750, 150, -13900), Vector3(-27900, 130, -13300), Vector3(-22300, 150, -11400), Vector3(22300, 180, 12300)],
 	"kanoya": [Vector3(900, 150, -1950)],
 	"oahu": [Vector3(1750, 420, -2250), Vector3(-1900, 420, 350)],
 	"luzon": [Vector3(3000, 300, 4540)],
+	"saipan": [Vector3(-1000, 200, -9250), Vector3(-2900, 200, -3050)],
+	"rabaul": [Vector3(450, 200, -1500), Vector3(9900, 250, 13850)],
+	"leyte": [Vector3(-21000, 200, -27000), Vector3(-22950, 200, -17480)],
+	"buin": [Vector3(3500, 260, -10800)],
 }
 ## triangoli di case in tutto il giro attorno alla camera (sullo schermo ne sta circa un terzo) e ordini di disegno: il più è fra i
 ## palazzi di Marunouchi, che hanno quattro forme
@@ -57,7 +63,7 @@ func prova_stanno_a_terra() -> void:
 						var d := Vector2(pista["direzione"][0], pista["direzione"][1])
 						if absf(rel.dot(d)) < float(pista["lunghezza"]) / 2.0 + 40.0 and absf(rel.dot(d.orthogonal())) < float(pista["larghezza"]) / 2.0 + 30.0:
 							male["su una pista"] += 1
-		verifica(quante > (2200 if id in POCHE else 5000), "%s: case guardate %d" % [id, quante])
+		verifica(quante > (400 if id == "buin" else 2200 if id in POCHE else 5000), "%s: case guardate %d" % [id, quante])
 		for che: String in ["in mare", "su una pista", "non a terra"]:
 			uguale(male[che], 0, "%s: case %s" % [id, che])
 		isole.queue_free()

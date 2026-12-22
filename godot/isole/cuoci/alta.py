@@ -943,12 +943,15 @@ class Alta:
         self._legge_quote()
         self.prepara_suolo()
 
-        c, chiome, coltura, orient, *_ = self._a_fasce(self.X0, self.Z0, self.PASSO / 2, self.N * 2)
+        c, chiome, coltura, orient, *altro = self._a_fasce(self.X0, self.Z0, self.PASSO / 2, self.N * 2)
         largo = _media(c, 2)
         k = self.N * 2 // self.MASCHERA_N
         m_largo = maschera(_media(chiome, k), _media(coltura, k), orient[k // 2::k, k // 2::k],
                            np.full((self.MASCHERA_N, self.MASCHERA_N), -50.0))
-        del c, chiome, coltura, orient
+        # gli alberi fuori dalle aree fitte: un codice per punto della mappa, l'infittimento lo fa vegetazione_alta.gd
+        x, z = (v[::2, ::2] for v in self.centri(self.X0, self.Z0, self.PASSO / 2, self.N * 2))
+        scrivi(self.dati / "piante_largo.bin", self.piante(x, z, *(v[::2, ::2] for v in (chiome, coltura, *altro))))
+        del c, chiome, coltura, orient, altro, x, z
         aree, fatte = {}, []
         for nome, (x0, z0, n, passo, *larga) in self.AREE.items():       # una quinta voce = area larga: solo colori, maschera a metà
             c, chiome, coltura, orient, strada, boscaglia, paese, palmeto, erbalta = self._a_fasce(x0, z0, passo, n)
@@ -976,7 +979,7 @@ class Alta:
         scrivi(self.dati / "albero.bin", self._albero())
         info = {"nota": f"Scritto da isole/cuoci/cuoci_{self.ID}.py: non modificare a mano.", "aree": aree,
                 "fondale": {"lati": [self.FONDALE_N, self.FONDALE_N]}, "albero": {"livelli": self.LIVELLI, "celle": CELLE, "unita": self.unita_albero()},
-                "orizzonte": {"azimut": self.SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO}, "terra": list(self.TERRA_STRADE), "foresta": list(self.TONO_FORESTA)}
+                "orizzonte": {"azimut": self.SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO}, "terra": list(self.TERRA_STRADE), "foresta": list(self.TONO_FORESTA), "piante_largo": self.N}
         case = self.case()
         if case:
             info["case"] = case
