@@ -1929,6 +1929,13 @@
      "ente": "Warfare History Network",
      "url": "https://warfarehistorynetwork.com/article/the-battle-of-the-coral-sea/",
      "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "The Tulagi Raid",
+     "ente": "Pacific Eagles",
+     "url": "https://pacificeagles.net/the-tulagi-raid/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -2090,87 +2097,101 @@
      "aereo": "sbd",
      "reparto": "VB-5 (Bombing Five), USS Yorktown",
      "carico": "bombe",
-     "gesto_unico": "Mitragliare gli idrovolanti mentre corrono sull'acqua della rada, prima che si alzino.",
+     "gesto_unico": "Tornare indietro bassi, dopo la bomba, a guardare che cosa è stato colpito davvero: da quello che si riferisce dipende dove vanno i siluranti.",
      "storicita": "ispirata",
-     "briefing_it": "I giapponesi stanno sbarcando a Tulagi. Per ora non risultano loro portaerei in vista, ma non contarci a lungo. Picchi sulle navi alla fonda, prima le più grosse. Segnala solo quello che hai visto affondare. Attento ai piovaschi e torna sulla nave.",
-     "obiettivo": "Mettere fuori combattimento il cacciatorpediniere nella rada.",
+     "briefing_it": "Ieri i giapponesi sono sbarcati a Tulagi. Stamattina le loro navi sono all'ancora. Prima si buttano gli esploratori, poi noi. Una bomba a testa. Tre navi sono legate fianco a fianco. Mirate al centro. In picchiata tutti vedono bombe a segno. Poi si torna, e le navi sono ancora lì. Quindi uscite bassi, girate, e guardate. Voglio solo la verità.",
+     "obiettivo": "Non lasciare uscire il cacciatorpediniere dalla rada",
      "stelle": [
-      "Colpisci il cacciatorpediniere alla prima picchiata",
-      "Affonda almeno 3 unità minori"
+      "La tua bomba colpisce una delle tre navi",
+      "Nessun aerosilurante perduto"
      ],
      "svolgimento": [
-      "0:00 arrivo sopra le nuvole, apertura sulla rada",
-      "1:00 prima picchiata",
-      "2:30 idrovolanti che tentano di decollare",
-      "4:00 il cacciatorpediniere salpa: checkpoint",
-      "5:30 secondo attacco, poi rientro"
+      "0:00 in quota sopra la rada: gli esploratori si buttano per primi e gridano quattro bombe a segno",
+      "0:40 la picchiata del giocatore: nell'aria calda il mirino si appanna, si punta con il muso e si sgancia più bassi",
+      "1:25 il capo vuole sapere che cosa è stato colpito: si gira e si torna bassi a guardare (punto di ripresa)",
+      "1:55 le navi sono intatte e il cacciatorpediniere salpa: se il giocatore lo riferisce, i sei siluranti vanno tutti su di lui",
+      "2:10 i siluranti sono bassi e lenti: bisogna spazzare il ponte con le armi di prua finché i cannoni tacciono",
+      "3:30 i siluri in acqua; uno non si stacca",
+      "4:10 il colpo a segno, la nave si ferma dentro la rada (punto di ripresa)",
+      "4:40 la conta alla radio: gli altri ne dichiarano sette, il giocatore una"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "4:05",
      "obiettivi_dinamici": [
       {
-       "se": "un piovasco copre il bersaglio",
-       "allora": "la radio indica i dragamine come obiettivo intermedio"
+       "se": "il giocatore torna basso e guarda le navi",
+       "allora": "il cacciatorpediniere che salpa viene visto, e tutti e sei i siluranti vanno su di lui; altrimenti ne vanno solo tre"
       },
       {
-       "se": "gli idrovolanti decollano",
-       "allora": "la radio ordina di abbatterli con le armi di bordo"
+       "se": "i cannoni del cacciatorpediniere sparano ancora quando i siluranti si avvicinano",
+       "allora": "un silurante cade e gli altri fanno il giro"
       }
      ],
-     "durata_min": 7,
-     "meteo": "mattina, piovaschi e nuvole basse, mare mosso al largo, calmo in rada",
+     "durata_min": 5,
+     "meteo": "mattina, rovesci sparsi e nuvole a quote diverse, vento da sud-est alle spalle, acqua calma in rada",
      "nemici": [
-      "cacciatorpediniere Fubuki (al posto del Kikuzuki)",
-      "MANCA:dragamine",
-      "MANCA:mezzi da sbarco",
-      "MANCA:idrovolante A6M2-N e H6K",
-      "contraerea"
+      "posamine Okinoshima (MANCA: al suo posto il Fubuki)",
+      "cacciatorpediniere Kikuzuki e Yuzuki (al loro posto il Fubuki)",
+      "nave da carico Azumasan Maru (MANCA: al suo posto il Fubuki)",
+      "contraerea delle navi"
      ],
      "alleati": [
-      "sbd",
-      "tbf al posto dei TBD (MANCA:TBD)"
+      "7 SBD: gli esploratori, il capo e due compagni",
+      "6 TBD (MANCA: al loro posto il TBF)"
      ],
      "documentato": [
       {
-       "fatto": "La Yorktown attaccò le forze da sbarco a Tulagi e Gavutu in tre ondate. La prima (siluranti TBD di VT-5, SBD di VS-5 e VB-5) colpì tra le 8:45 e dopo le 9:00.",
+       "fatto": "La Yorktown attaccò Tulagi e Gavutu in tre ondate. Nella prima gli esploratori arrivarono alle 8:45, i siluranti TBD poco dopo, i bombardieri del VB-5 alle 9:00.",
        "fonti": [
-        "F10"
+        "F10",
+        "F29"
        ]
       },
       {
-       "fatto": "Gli SBD portavano bombe da 1.000 libbre. Fronte nuvoloso su Guadalcanal, piovaschi, raffiche da 17 a 35 nodi.",
+       "fatto": "Il posamine Okinoshima era ormeggiato con i cacciatorpediniere Kikuzuki e Yuzuki al fianco. Gli esploratori dichiararono quattro bombe a segno: nessuna aveva colpito.",
        "fonti": [
-        "F10"
+        "F10",
+        "F29"
        ]
       },
       {
-       "fatto": "Risultati reali: un cacciatorpediniere danneggiato e poi perso (Kikuzuki), piccoli dragamine e mezzi da sbarco affondati, idrovolanti distrutti. Molto meno di quanto dichiararono i piloti.",
+       "fatto": "Gli SBD portavano bombe da 1.000 libbre. Scendendo dall'aria fredda a quella calda i mirini si appannavano.",
+       "fonti": [
+        "F10",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "Un siluro colpì il Kikuzuki mentre cominciava a muoversi: fu portato a riva e perduto. Un TBD non riuscì a sganciare. I siluri lanciati sull'Azumasan Maru passarono sotto la chiglia.",
        "fonti": [
         "F8",
-        "F13"
+        "F10",
+        "F29"
        ]
       },
       {
-       "fatto": "Un aerosilurante americano ammarò senza carburante e non fu ritrovato; due caccia persi, piloti recuperati dal cacciatorpediniere Hammann.",
+       "fatto": "I risultati veri furono molto meno di quelli dichiarati dai piloti.",
        "fonti": [
-        "F10"
+        "F8",
+        "F10",
+        "F13"
        ]
       }
      ],
      "inventato": [
-      "Il giocatore è un pilota immaginario in più nella formazione di VB-5.",
-      "Il momento in cui il cacciatorpediniere prova a uscire dalla rada è costruito per il gioco.",
-      "Contraerea e idrovolanti in decollo dosati per la difficoltà."
+      "Il giocatore è un pilota immaginario in più nella formazione del VB-5",
+      "I siluranti qui arrivano dopo i bombardieri, e aspettano di sapere che cosa è stato colpito",
+      "Il ritorno a guardare, le raffiche sul ponte e il tentativo di uscire dalla rada sono costruiti per il gioco",
+      "Distanze e tempi compressi, contraerea dosata per la difficoltà; le frasi alla radio"
      ],
-     "debriefing_it": "I piloti tornarono convinti di aver affondato molte navi. In realtà i risultati furono modesti: un cacciatorpediniere perduto, alcune unità piccole e diversi idrovolanti. Persero due caccia e un aerosilurante; i piloti dei caccia furono recuperati.",
+     "debriefing_it": "Quel giorno la Yorktown attaccò Tulagi tre volte. I piloti riferirono una lunga lista di navi affondate. In realtà quasi tutte le bombe avevano mancato, perché in picchiata i mirini si appannavano. Un siluro colpì il cacciatorpediniere Kikuzuki, che fu portato a riva e perduto. Furono affondati anche tre piccoli dragamine. Tre aerei americani non tornarono, ma gli equipaggi si salvarono.",
      "riusa": [
-      "attacco a convogli con bombe",
       "picchiata",
-      "contraerea"
+      "siluranti amici da aiutare",
+      "contraerea delle navi"
      ],
      "nuovo": [
-      "rada di Tulagi",
-      "piovaschi che coprono il bersaglio",
-      "unità navali piccole"
+      "guardare e riferire: la verità del giocatore decide l'attacco degli altri",
+      "il mirino che si appanna, raccontato dalla radio"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op2-m1"

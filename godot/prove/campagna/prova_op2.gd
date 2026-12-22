@@ -49,28 +49,60 @@ func prova_la_scorta_del_mattino() -> void:
 	_si_vince_e_si_perde(&"op2-g2")
 
 
-## un colpo solo basta: la coppia che scende sugli aerosiluranti li lascia e si gira verso chi ha sparato; se nessuno la tocca, uno brucia
+## un colpo solo basta: la coppia che scende sugli aerosiluranti li lascia e si gira verso chi ha sparato; se nessuno la tocca, uno brucia.
+## Quanto si avvicinano dipende da dove scappa chi ha sparato: in due partite su tre almeno, a meno di seicento metri
 func prova_un_colpo_e_ti_inseguono() -> void:
-	for tocca: bool in [true, false]:
+	var addosso: int = 0
+	for seme: int in [1, 2, 3]:
 		var b: Battaglia = Battaglia.new()
-		b.prepara(Campagna.missione(&"op2-g2").duplicate(true), 1)
-		var chi: PilotaFinto = PilotaMissione.per(&"op2-g2", 1)
+		b.prepara(Campagna.missione(&"op2-g2").duplicate(true), seme)
+		var chi: PilotaFinto = PilotaMissione.per(&"op2-g2", seme)
 		chi.bravura = 0.6
-		var fermo: ComandiVolo = ComandiVolo.new()
 		var vicini: float = INF
+		var bersaglio: Array = []
 		while not b.finita and b.secondi() < 68.0:
 			b.eventi.clear()
-			b.passo(chi.decidi(b) if tocca else fermo)
+			b.passo(chi.decidi(b))
 			b.passo_n += 1
 			var alto: Aereo = b.primo_di(&"alti")
-			if alto != null and b.storia.scattati.has(&"mi_guardano"):
+			if alto != null and b.storia.scattati.has(&"mi_guardano") and not b.storia.scattati.has(&"alti_via"):
+				bersaglio = b.gruppi[&"alti"].compito.get("gruppi", [])
 				vicini = minf(vicini, (alto.pos - b.giocatore.pos).length())
-		var caduti: int = 3 - b.vivi(&"kate2")
-		if tocca:
-			verifica(b.storia.scattati.has(&"mi_guardano"), "colpiti, cambiano bersaglio")
-			uguale(b.gruppi[&"alti"].compito.get("gruppi", []), ["giocatore"], "e il bersaglio è chi ha sparato")
-			verifica(vicini < 600.0, "gli vanno addosso (%.0f m)" % vicini)
-			uguale(caduti, 0, "nessun aerosilurante cade")
-		else:
-			verifica(not b.storia.scattati.has(&"mi_guardano"), "chi vola dritto non li distrae")
-			uguale(caduti, 1, "e un aerosilurante brucia")
+		verifica(b.storia.scattati.has(&"mi_guardano"), "colpiti, cambiano bersaglio")
+		uguale(bersaglio, ["giocatore"], "e il bersaglio è chi ha sparato")
+		uguale(b.vivi(&"kate2"), 3, "nessun aerosilurante cade")
+		if vicini < 600.0:
+			addosso += 1
+	verifica(addosso >= 2, "gli vanno addosso (%d partite su 3)" % addosso)
+	var fermo: Battaglia = Battaglia.new()
+	fermo.prepara(Campagna.missione(&"op2-g2").duplicate(true), 1)
+	while not fermo.finita and fermo.secondi() < 68.0:
+		fermo.eventi.clear()
+		fermo.passo(ComandiVolo.new())
+		fermo.passo_n += 1
+	verifica(not fermo.storia.scattati.has(&"mi_guardano"), "chi vola dritto non li distrae")
+	uguale(fermo.vivi(&"kate2"), 2, "e un aerosilurante brucia")
+
+
+## il cacciatorpediniere resta nella rada solo se i siluranti ci arrivano tutti e con i cannoni fermi
+func prova_la_rada_di_tulagi() -> void:
+	_si_vince_e_si_perde(&"op2-m2")
+
+
+## chi torna basso a guardare manda sei siluranti sulla nave che scappa; chi si fida dei racconti ne manda tre, e lei se ne va
+func prova_chi_guarda_decide_dove_vanno_i_siluranti() -> void:
+	for guarda: bool in [true, false]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op2-m2").duplicate(true), 1)
+		var chi: PilotaFinto = PilotaMissione.per(&"op2-m2", 1)
+		chi.bravura = 0.6
+		var fermo: ComandiVolo = ComandiVolo.new()
+		while not b.finita and b.secondi() < 170.0 and not b.storia.scattati.has(&"siluranti_tutti") and not b.storia.scattati.has(&"non_risponde"):
+			b.eventi.clear()
+			b.passo(chi.decidi(b) if guarda else fermo)
+			b.passo_n += 1
+		uguale(b.storia.scattati.has(&"visto"), guarda, "le navi si vedono solo tornando indietro bassi")
+		for _i: int in 4:
+			b.passo(fermo)
+			b.passo_n += 1
+		uguale(b.in_scena(&"siluria").size() + b.in_scena(&"silurib").size(), 6 if guarda else 3, "e i siluranti vanno dove dice chi ha guardato")
