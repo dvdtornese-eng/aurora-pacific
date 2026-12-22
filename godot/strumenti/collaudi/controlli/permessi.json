@@ -14,6 +14,10 @@
       "perche": "teli della pioggia lontana"
     },
     {
+      "percorso": "res://effetti/pioggia/rovesci.gd",
+      "perche": "velo della colonna di pioggia sotto una nuvola (ammesso da Davide il 22/12, solo questo file)"
+    },
+    {
       "percorso": "res://nuvole/sagome/sagome.gd",
       "perche": "foglietti piatti su cui si disegnano gli sbuffi delle nuvole"
     },

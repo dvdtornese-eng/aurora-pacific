@@ -11,16 +11,22 @@ func prova_midway_chi_gioca_bene_vince() -> void:
 
 ## i compagni sanno mirare e una volta su otto se la cavano da soli (misurato su 8 semi): conta la maggioranza di tre
 func prova_midway_chi_non_fa_niente_perde() -> void:
-	var perse: int = 0
-	for seme: int in [1, 2, 3]:
-		var b: Battaglia = _gioca(&"op3-m1", 0.0, seme, "medio", true)
-		if b.esito != &"sconfitta":
-			continue
-		perse += 1
-		verifica(b.storia.stati["difendi"] == &"fallito", "le bombe arrivano sulla base")
-		verifica(b.secondi() > 200.0, "la base cade dopo %.0f s, non prima" % b.secondi())
-	verifica(perse >= 2, "chi non fa niente perde: %d volte su 3" % perse)
-	uguale(_gioca(&"op3-m1", 0.0, 1).esito, &"abbandono", "e chi vola via ha abbandonato")
+	_cade_la_base(1)
+
+
+func prova_midway_perde_anche_in_un_altra_partita() -> void:
+	_cade_la_base(2)
+
+
+func _cade_la_base(seme: int) -> void:
+	var b: Battaglia = _gioca(&"op3-m1", 0.0, seme, "medio", true)
+	uguale(b.esito, &"sconfitta", "chi non fa niente perde")
+	uguale(b.storia.stati["difendi"], &"fallito", "le bombe arrivano sulla base")
+	verifica(b.secondi() > 200.0, "la base cade dopo %.0f s, non prima" % b.secondi())
+
+
+func prova_midway_chi_vola_via_ha_abbandonato() -> void:
+	uguale(_gioca(&"op3-m1", 0.0, 1).esito, &"abbandono", "esito")
 
 
 func prova_siluranti_il_siluro_poi_a_casa() -> void:
