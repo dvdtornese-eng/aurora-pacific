@@ -10631,14 +10631,42 @@
      "ente": "Smithsonian",
      "url": "https://www.si.edu/object/nasm_A19600333000",
      "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Battle Experience: Radar Pickets, cap. 81 (rapporti dei comandanti di Hadley ed Evans)",
+     "ente": "Naval History and Heritage Command",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/b/battle-experience-radar-pickets.html",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "USS Hugh W. Hadley (DD-774), First Person: Capt. Doug Aitken",
+     "ente": "Destroyer History Foundation",
+     "url": "https://destroyerhistory.org/sumner-gearingclass/usshughwhadley/index.asp?pid=77404&r=77400",
+     "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "Radar and the Fighter Directors, cap. 13: Fighter Directors Against the Kamikazes",
+     "ente": "Engineering and Technology History Wiki (dal rapporto dell'ufficiale guida caccia della Hadley)",
+     "url": "https://ethw.org/Fighter_Directors_Against_the_Kamikazes_-_Chapter_13_of_Radar_and_the_Fighter_Directors",
+     "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "A History of Marine Fighter Attack Squadron 323",
+     "ente": "US Marine Corps",
+     "url": "https://www.marines.mil/portals/1/Publications/A%20History%20of%20Marine%20Fighter%20Attack%20Squadron%20323%20%20PCN%2019000309900.pdf",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Orario del combattimento sopra Tokyo il 7 aprile e tipi di caccia giapponesi presenti (quanti Zero)",
     "Reparti veri degli Zero di copertura alla Yamato e dei caccia sopra Chiba il 16 febbraio; che a Chiba ci fossero Zero",
     "VT-9: numero di Avenger, profondità dei siluri e orario hanno una sola fonte (sito di veterani): cercare il rapporto d'azione",
-    "Meteo del mattino a Iwo Jima il 19 febbraio e a Okinawa l'11 maggio; meteo su Kanoya il 13 maggio",
-    "Tipi di aerei attaccanti contro Hadley ed Evans l'11 maggio (la fonte aperta cita solo un E13A abbattuto)",
+    "Meteo del mattino a Iwo Jima il 19 febbraio; meteo su Kanoya il 13 maggio",
+    "Hadley ed Evans, 11 maggio: posizione esatta della stazione 15 (qui circa 27,2 N 127,7 E) e aereo per aereo i tipi degli attaccanti; i rapporti letti citano Kate, Zeke, un Betty e un idrovolante; il Val qui è una scelta di gioco",
     "Salvataggio del pilota W. Delaney (Belleau Wood) accanto alla Yamato: trovato solo in pagine non valide, non usato",
     "Totale navi picchetto affondate e danneggiate a Okinawa",
     "Versione esatta del Corsair del VMF-124 (il gioco ha l'F4U-1)"
@@ -10651,7 +10679,8 @@
     "Sfilata del 2 settembre: 450 imbarcati e 600 B-29 (NHHC); 349 (o 450) e 462 (NASM); previsti 349 e circa 465 (Air & Space)",
     "Stazioni picchetto: 16 nel testo, 15 in una didascalia (NPS)",
     "Superstiti Yamato: 3.332 uomini e 3.055 morti (NHHC, con nota su Morison che conta 269 superstiti)",
-    "Aviatori salvati il 7 aprile: USNI parla di diversi aviatori americani, NHHC cita superstiti giapponesi raccolti da un Mariner"
+    "Aviatori salvati il 7 aprile: USNI parla di diversi aviatori americani, NHHC cita superstiti giapponesi raccolti da un Mariner",
+    "Evans, 11 maggio 1945: 30 morti e 29 feriti (NHHC, H-Gram 46), 32 morti e 27 feriti (NHHC, DANFS)"
    ],
    "epilogo": {
     "titolo_it": "Tutti in cielo",
@@ -10993,7 +11022,7 @@
      "titolo_it": "Il picchetto numero 15",
      "titolo_en": "PICKET LINE",
      "data": "1945-05-11",
-     "ora": "08:00 - 09:20 locali",
+     "ora": "verso le 8:30, durante il combattimento delle 7:50 - 9:25",
      "luogo": "Stazione radar picchetto 15, circa 40 miglia nautiche a nord-ovest della zona dei trasporti di Okinawa",
      "tipo": "difesa_flotta",
      "tipo2": null,
@@ -11009,17 +11038,20 @@
       "Ferma 6 attaccanti entro 2 km dalle navi"
      ],
      "svolgimento": [
-      "0:00 allarme dal Hadley",
-      "1:00 prime formazioni intercettate al largo",
-      "3:00 attacchi bassi da più lati",
-      "4:30 checkpoint: Evans colpito e fermo",
-      "5:00 difesa ravvicinata",
-      "7:30 arrivano le unità di soccorso"
+      "0:00 due Corsair soli sopra due navi: gli altri caccia sono tutti impegnati",
+      "0:22 tre aerei bassi da nord, verso l'Evans",
+      "1:00 una formazione grossa passa alta verso sud: si lascia andare",
+      "1:20 il gruppo si apre a ventaglio, attacchi da più lati",
+      "2:15 altri due, da ovest e da sud",
+      "3:20 checkpoint: Ruby Uno ha finito i colpi e resta",
+      "3:40 gli ultimi quattro, da ogni parte; difesa ravvicinata",
+      "4:15 arrivano altri caccia da Okinawa",
+      "5:00 lo schermo è vuoto"
      ],
-     "punto_di_ripresa": "4:30",
+     "punto_di_ripresa": "3:20",
      "obiettivi_dinamici": [
       {
-       "se": "Evans si ferma",
+       "se": "l'Evans viene colpito due volte e si ferma",
        "allora": "la radio sposta la difesa su di lui"
       },
       {
@@ -11027,8 +11059,8 @@
        "allora": "la radio ti chiede di restare basso vicino alle navi"
       }
      ],
-     "durata_min": 8,
-     "meteo": "mattino, nuvole sparse [da verificare]",
+     "durata_min": 5.3,
+     "meteo": "mattino, mare calmo, vento leggero, cielo coperto per sette decimi a 1.500 metri, foschia",
      "nemici": [
       "a6m",
       "d3a",
@@ -11064,10 +11096,32 @@
         "F13",
         "F14"
        ]
+      },
+      {
+       "fatto": "Finiti i colpi, uno dei due Corsair costrinse per due volte un attaccante a uscire dalla picchiata e la terza volta gli fece mancare la nave: cadde in mare accanto, dopo aver urtato le antenne. Il gregario restò all'altezza degli alberi, in mezzo alla contraerea della nave.",
+       "fonti": [
+        "F29",
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Alle 8:30 tre aerei bassi arrivarono sull'Evans da 350 gradi; verso le 9:00, dopo quattro colpi in rapida successione, l'Evans era fermo, senza luce né radio. L'equipaggio spense gli incendi con catene di secchi, aiutato dalla LCS 84.",
+       "fonti": [
+        "F27"
+       ]
+      },
+      {
+       "fatto": "Con i due cacciatorpediniere c'erano quattro navi piccole di appoggio, che i marinai chiamavano per scherzo «pall-bearers», quelli che portano la bara.",
+       "fonti": [
+        "F27",
+        "F28"
+       ]
       }
      ],
      "inventato": [
-      "Il pilota, il numero di ondate e di aerei sullo schermo, i colpi infiniti (i due Corsair veri finirono le munizioni)",
+      "I due piloti, l'ufficiale guida caccia, il marinaio dell'Evans e tutte le loro parole",
+      "Il numero di ondate e di aerei sullo schermo, quante botte regge una nave, i colpi infiniti di chi gioca (quelli veri finirono le munizioni: qui li finisce Ruby Uno)",
+      "Le navi piccole si sentono nominare ma non si vedono: manca il modello",
       "Gli aerei attaccanti non mostrano il pilota e l'impatto non viene spettacolarizzato"
      ],
      "debriefing_it": "L'attacco durò circa un'ora e mezza. Le due navi restarono a galla ma con danni gravissimi: 60 marinai morti e quasi cento feriti. I caccia della Marina e dei Marines abbatterono molti aerei. A Okinawa la Marina ebbe oltre 4.900 morti: fu la linea dei picchetti a dare l'allarme alla flotta.",
