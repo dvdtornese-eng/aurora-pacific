@@ -91,23 +91,16 @@ jobs:
           path: godot-prove/uscite/
           retention-days: 7
 
-  web:   # la webapp viene prima di tutto (Davide, 22/12): il gioco esportato per il browser, aperto e toccato come da un giocatore
-    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }}
+  # La webapp viene prima di tutto (Davide, 22/12): il gioco esportato per il browser, poi aperto e toccato come da un giocatore
+  pacco:
+    name: Esporta per il browser
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { motore: webkit, schermo: iphone-lato }     # il motore di Safari
-          - { motore: webkit, schermo: ipad-lato }
-          - { motore: chromium, schermo: 'iphone,mac' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
       - uses: actions/cache@v5
         with:
           path: |
@@ -120,15 +113,44 @@ jobs:
           path: godot-prove/.lavoro/gioco-web/.godot
           key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-web-
-      - name: Esporta per il browser (una missione)
-        run: node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto gioco --per web --puro true --rilascio true --missione op3-m1 --impacchetta false
+      - run: node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto gioco --per web --puro true --rilascio true --missione op3-m1 --impacchetta false
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/gioco-web-app-op3-m1/
+          retention-days: 3
+
+  web:
+    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }}
+    needs: pacco
+    runs-on: ${{ matrix.motore == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { motore: webkit, schermo: iphone-lato }     # il motore di Safari
+          - { motore: webkit, schermo: ipad-lato }
+          - { motore: chromium, schermo: 'iphone,mac' }
+          - { motore: safari, schermo: iphone }          # il Safari vero, in un iPhone e in un iPad simulati e su un Mac
+          - { motore: safari, schermo: ipad }
+          - { motore: safari, schermo: mac }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v6
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/gioco-web-app-op3-m1
       - name: Browser
-        run: npm ci && npx playwright install --with-deps ${{ matrix.motore }}
+        run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('npm ci && npx playwright install --with-deps {0}', matrix.motore) }}
       - name: Menu, tocco su «Vola», briefing, volo
         run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1
       - name: Foto nel diario
         if: ${{ !cancelled() }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null; godot/strumenti/collaudi/immagini/foglio.sh tutte
+        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
