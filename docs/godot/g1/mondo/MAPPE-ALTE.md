@@ -67,6 +67,20 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 - **Scarico**: pacchetto `citta-tokyo`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
 - **Non ci sono ancora**: i palazzi in muratura del centro, attorno al palazzo imperiale, che restano dipinti.
 
+## Alberi lontani, savana e bordi netti (22/12)
+
+- **Alberi lontani** (`vegetazione_alta.gd`, `LONTANI`): oltre il raggio dei modelli veri ogni quartiere di 512 m ha le sue fotografie, due
+  triangoli l'una e un ordine di disegno per specie, fino a 1.700 m nel browser (prima il bosco finiva a 600 m). In volo si costruiscono
+  al massimo 1,8 ms a fotogramma; quando la camera salta (`SALTO`) 9 ms, finché hanno finito. Dove una cella ha i modelli veri le sue
+  fotografie si chiudono (`celle_da` in `pianta.gdshader`): i due conti usano lo stesso centro di cella e la quota dell'albero.
+- **Alberi isolati** (`ISOLATI`: paesi, erba alta, filari): li decide il posto, quindi da vicino e da lontano sono lo stesso albero.
+- **Il tono degli alberi** di una mappa è `foresta` in `isole.json` (`TONO_FORESTA`): senza, su un prato chiaro diventano neri.
+- **`KUNAI_VIVO`** (0..1, in `alta.py`; acceso a Luzon e Guadalcanal): l'erba alta ha ruscelli alberati, macchie, bruciature, sentieri e orli
+  frastagliati, e la giungla radure. Va acceso nelle altre mappe quando si ricuociono.
+- **Terreno** (`oahu.gdshader`, per tutte le mappe alte): 5 letture di texture lontano, 7 sotto i 1.500 m circa, 8 a terra. Le altre stanno dietro
+  una distanza (lo controlla `prova_oahu`). Il bordo dei boschi lo fanno le chiome, non la maschera sfocata.
+- Le prove stanno in `prove/mondo/prova_alberi_lontani.gd`. Nelle foto (`foto.gd`) piante e case si costruiscono tutte prima dello scatto.
+
 ## Che cosa è ricostruito `[DA VERIFICARE]`
 - **Guadalcanal**: Henderson è sull'asse della pista di oggi (rotta vera 68) con le misure del settembre 1942 (3.778 x 150 piedi); Fighter One a
   circa un miglio a est; piantagioni, praterie di kunai, strade del perimetro disegnate a mano. Fighter Two (fine 1942) non c'è.

@@ -623,6 +623,10 @@ class Alta:
         verde = sopra(verde, colore(*self.t["vallone"]), liscio(-2.0, -13.0, s.conca) * 0.75)
         # macchie più larghe: la giungla vista dall'alto non è un tappeto
         verde = verde * (1.0 + 0.10 * s.vasto)[..., None]
+        if self.KUNAI_VIVO > 0.0:                    # radure, chiome più chiare e vuoti d'ombra a orli sfrangiati
+            orlo = self.n["orlo"](s.x - 400.0, s.z + 300.0)
+            verde = sopra(verde, colore(*self.t["chiara"]), liscio(0.7, 1.5, orlo + 0.45 * self.n["savana"](s.x, s.z)) * 0.55)
+            verde = verde * (1.0 - 0.20 * liscio(0.6, 1.4, -orlo))[..., None]
         s.c = sopra(s.c, verde, s.bosco)
         s.chiome = np.maximum(s.chiome, s.bosco)
 
@@ -633,6 +637,8 @@ class Alta:
             return
         alto = liscio(-2.5, 1.5, s.conca + 1.6 * s.medio + 0.9 * s.fine + 1.2 * (s.pend < 0.05) + self.KUNAI_GOLE)
         w = w * alto
+        if self.KUNAI_VIVO > 0.0:                    # il limite fra giungla e prateria è una linea frastagliata, non una sfumatura
+            w = liscio(0.42, 0.58, w + 0.14 * self.n["orlo"](s.x, s.z) * (w > 0.02))
         erba = self.tinta(s, "kunai2", "kunai", liscio(-0.7, 0.9, s.fine + 0.5 * s.medio))
         cespi = self.n["cespi"](s.x, s.z)
         erba = sopra(erba, colore(*self.t["kunai_secca"]), liscio(0.4, 2.0, 0.7 * s.minuto + 0.5 * s.fine + 0.6 * cespi) * 0.6)
