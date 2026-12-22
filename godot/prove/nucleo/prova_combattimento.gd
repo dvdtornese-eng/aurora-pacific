@@ -343,10 +343,11 @@ func _colpi_per_abbattere(tipo: StringName, chiave: StringName, prove: int, seme
 		var a: Aereo = _aereo(n, tipo, Aereo.USA, Vector3(0.0, 3000.0, 0.0))
 		var d: Danni = _danni(a)
 		var sag: Sagome.Sagoma = d.sagoma
+		var lungo: Vector2 = sag.limiti_z()
 		var colpi: int = 0
 		while not d.fuori_combattimento() and colpi < 600:
 			var verso: Vector3 = Vector3(caso.tra(-0.6, 0.6), caso.tra(-0.45, 0.45), -1.0).normalized()
-			var p: Vector3 = Vector3(caso.tra(-0.5, 0.5) * sag.apertura, caso.tra(-1.2, 1.8), caso.tra(-0.5, 0.5) * sag.lunghezza)
+			var p: Vector3 = Vector3(caso.tra(-0.5, 0.5) * sag.apertura, caso.tra(-1.2, 1.8), caso.tra(lungo.x, lungo.y))
 			var t: float = sag.primo(p - verso * 30.0, p + verso * 30.0)
 			if t < 0.0:
 				continue

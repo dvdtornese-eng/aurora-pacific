@@ -44,6 +44,18 @@ class Sagoma:
 			return _taglia_scatola(i, q0, q1)
 		return _taglia_capsula(q0, q1 - q0, a[i], b[i], r[i])
 
+	## da dove a dove arriva lungo la fusoliera (x = muso, y = coda), in metri dal baricentro
+	func limiti_z() -> Vector2:
+		var da: float = INF
+		var fino: float = -INF
+		for i: int in quante:
+			var m: float = r[i]
+			if scatola[i] == 1:
+				m = absf(basi[i].x.z) * b[i].x + absf(basi[i].y.z) * b[i].y + absf(basi[i].z.z) * b[i].z
+			da = minf(da, (a[i].z if scatola[i] == 1 else minf(a[i].z, b[i].z)) - m)
+			fino = maxf(fino, (a[i].z if scatola[i] == 1 else maxf(a[i].z, b[i].z)) + m)
+		return Vector2(da, fino)
+
 	## la prima parte toccata: ritorna t*1 e scrive l'indice in ultima; -1 se nessuna
 	var ultima: int = -1
 	func primo(q0: Vector3, q1: Vector3) -> float:
