@@ -209,3 +209,21 @@ func prova_urto_col_mare() -> void:
 	uguale(_quanti(e, Evento.Tipo.FINE, &"sconfitta"), 1, "e la partita finisce")
 	verifica(b.aerei.has(b.giocatore), "l'aereo del giocatore resta per la camera")
 	vicino(b.giocatore.pos.y, 0.0, 3.0, "fermo sull'acqua")
+
+
+## il punto di ripresa: la copia va avanti identica all'originale, e l'originale non se ne accorge
+func prova_istantanea_identica() -> void:
+	var b: Battaglia = _apri(Campagna.missione(&"op3-m1"), 5)
+	var chi: PilotaFinto = PilotaFinto.new()
+	_vola(b, 75.0, chi)
+	var t0: int = Time.get_ticks_usec()
+	var c: Battaglia = b.istantanea() as Battaglia
+	nota("ritratto di %d aerei e %d colpi in %.1f ms" % [b.aerei.size(), b.colpi.quanti, (Time.get_ticks_usec() - t0) * 0.001])
+	uguale(_impronta(c), _impronta(b), "appena fatta è uguale")
+	verifica(c.giocatore != b.giocatore and c.gruppi[&"kate"].membri[0] != b.gruppi[&"kate"].membri[0], "non condivide gli aerei")
+	uguale(c.gruppi[&"giocatore"].membri[0] == c.giocatore, true, "i legami restano dentro la copia")
+	_vola(b, 25.0)
+	var fine: int = _impronta(b)
+	_vola(c, 25.0)
+	uguale(_impronta(c), fine, "stessi comandi, stesso seguito")
+	uguale(c.storia.scattati, b.storia.scattati, "anche la storia")

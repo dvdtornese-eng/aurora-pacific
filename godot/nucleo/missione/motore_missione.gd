@@ -14,7 +14,6 @@ var ultimi: Dictionary[String, float] = {}
 var volte: Dictionary[String, int] = {}
 var stati: Dictionary[String, StringName] = {}    ## obiettivo → aperto, riuscito, fallito
 var successi: Array[Dictionary] = []              ## gli eventi che una condizione potrà contare
-var ripresa_chiesta: bool = false
 
 var _fine: float = INF
 var _t: float = 0.0
@@ -218,7 +217,7 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			fase = StringName(a["id"])
 			b.evento(Evento.Tipo.FASE, b.giocatore.pos).nome = fase
 		"ripresa":
-			ripresa_chiesta = true
+			b.ripresa_chiesta = true
 		"contraerea":
 			for x: Batteria in b.batterie:
 				if not a.has("elenco") or String(x.nome) in (a["elenco"] as Array):

@@ -73,6 +73,8 @@ omni_range = 3.0
 transform = Transform3D(-0.7660, 0.2198, -0.6040, 0, 0.9397, 0.3420, 0.6428, 0.2620, -0.7198, -0.75, 0.42, -0.95)
 light_color = Color(0.75, 0.86, 1, 1)
 light_energy = 1.9
+shadow_enabled = true
+shadow_bias = 0.02
 spot_range = 3.0
 spot_angle = 30.0
 
